@@ -5,13 +5,15 @@ import { getAdminShopOrders } from '@/api/shopApi';
 import { ADMIN_SHOP_PAGE_URL } from '@/utils/constants/routes';
 // Data
 import { helmetData } from '@/utils/data/helmetData';
+// Icons
+import { FaBoxOpen } from 'react-icons/fa';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import AppPageShell from '@/components/common/AppPageShell';
 import PageTitleCard from '@/components/common/PageTitleCard';
 import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import AdminShopOrderItem from '@/components/admin/shop/AdminShopOrderItem';
 import AdminStatusFilter from '@/components/admin/AdminStatusFilter';
 // Utils
@@ -90,9 +92,7 @@ function AdminShopPage() {
                 {state.error}
               </p>
             ) : state.orders === null ? (
-              <div className='grid place-items-center py-4'>
-                <LoadingSpinner lg />
-              </div>
+              <PanelEmptyState busy shape='card' icon={<FaBoxOpen />} title='Loading the orders…' />
             ) : state.orders.length === 0 ? (
               <p className='text-center'>No orders here.</p>
             ) : (

@@ -2,7 +2,9 @@ import React, { useId } from 'react';
 // Components
 import Button from '@/components/common/Button';
 import CheckboxInput from '@/components/ui/CheckboxInput';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
+// Icons
+import { FaCalendarAlt } from 'react-icons/fa';
 // Utils
 import { tripDatesOf } from '@/utils/trips/tripDates';
 
@@ -18,9 +20,8 @@ function UploadTripReview({ review, onToggle, onUpload, onCancel }) {
   const id = useId();
   if (review.reading) {
     return (
-      <div role='status' className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg border px-3 py-3 text-sm' data-upload-trips='reading'>
-        <LoadingSpinner />
-        <span>Reading when your photos were taken…</span>
+      <div className='grid' data-upload-trips='reading'>
+        <PanelEmptyState busy shape='row' icon={<FaCalendarAlt />} title='Reading when your photos were taken…' />
       </div>
     );
   }

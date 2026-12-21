@@ -5,15 +5,15 @@
 # cliffs, the red ledges of the Supai, the deep red Hermit shale, the pale Coconino cliff and the cream
 # Kaibab limestone on top, with its forest of pinyon and juniper. Each band drawn at the heights it
 # has here; heights drawn at 1.25 times their real height, the cliff-forming rocks steeper and the
-# platforms flatter than the open data has them, as the canyon's stair is. The base's rim is the dark
-# schist of the canyon's floor, not grass.
+# platforms flatter than the open data has them, as the canyon's stair is. The ground and the base's
+# rim are one piece (ground_tile), cut straight at the edge, its bands of rock showing down the side.
 # Run: blender -b --factory-startup -P grand-canyon.py -- grand-canyon-1024.png 1024 grand-canyon.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1919)
 M['river'] = material('colorado', '#4f7f6d', 0.15, vary='#5c8d78', vary_scale=20, bump=0.05, bump_scale=60, coat=0.5)
 M['vishnu'] = material('vishnuSchist', '#5c4b4b', 0.9, vary='#6b5857', vary_scale=40, bump=0.4, bump_scale=200)
@@ -26,7 +26,6 @@ M['coconino'] = material('coconino', '#e3d1a6', 0.8, vary='#eadbb5', vary_scale=
 M['kaibab'] = material('kaibab', '#ddd0b0', 0.85, vary='#e7dcc0', vary_scale=40, bump=0.3, bump_scale=200)
 M['pinyon'] = material('pinyonJuniper', '#4c6a37', 0.85, vary='#587a40', vary_scale=14, bump=0.3, bump_scale=90)
 M['scrub'] = material('canyonScrub', '#77804e', 0.9, vary='#848d58', vary_scale=14, bump=0.3, bump_scale=90)
-bpy.data.objects['turf'].data.materials[0] = M['vishnu']      # the base's rim in the canyon's own dark schist, never grass
 
 LAT0, LON0 = 36.087, -112.112      # the disc's middle: the river below Grand Canyon Village, the South Rim behind
 RADIUS_M = 4300.0
@@ -35,7 +34,6 @@ BASE = 700.0                        # the height drawn at the base's top (the ri
 EXAG = 1.25
 elev = elevation('canyon', 13)
 to = geo(LAT0, LON0, MPU, turn=78.0)       # seen from the west-north-west: the river winding away, the South Rim's wall beside it
-RIM = 20.0 / MPU
 
 
 # the canyon's stair: the cliff-forming rocks drawn steeper, the platforms flatter (the open data smooths
@@ -66,14 +64,9 @@ def unstair(d):
     return lo
 
 
-EDGE = 0.06                         # the land cut off at the base's edge, its bands of rock showing
-
-
 def H(x, y):
-    g = max(0.0, stair(elev(*to(x, y))) - BASE) * EXAG
-    fade = min(1.0, max(0.0, (1.47 - math.hypot(x, y)) / EDGE))
-    fade = fade * fade * (3 - 2 * fade)
-    return RIM + (g / MPU - RIM) * fade
+    """The ground's height, cut straight at the base's edge (one piece with the rim: ground_tile)."""
+    return max(0.0, stair(elev(*to(x, y))) - BASE) * EXAG / MPU
 
 
 # the bands of rock (metres above the sea, as they lie here), lowest first
@@ -84,8 +77,6 @@ NAMES = [b[1] for b in BANDS]
 
 def pick(z, nz, x, y):
     m = elev(*to(x, y))                 # the band of the real ground here
-    if math.hypot(x, y) > 1.47 - EDGE - 0.01 and nz < 0.5:
-        m = unstair((z - RIM) * MPU / EXAG)     # the cut at the edge: the bands by their drawn height
     m += 12.0 * math.sin(x * 9.0 + y * 4.0) + 8.0 * math.sin(x * 23.0 - y * 17.0)
     for top, name in BANDS:
         if m < top:
@@ -97,7 +88,16 @@ def pick(z, nz, x, y):
     return len(NAMES) - 1
 
 
-land = terrain('canyon', H, [M[n] for n in NAMES], pick, rings=420, segs=1200)
+def side(z, x, y):
+    """The cut down the base's edge: each band of rock at its drawn height, the dark schist below."""
+    m = unstair(max(0.0, z) * MPU / EXAG) + 6.0 * math.sin(math.atan2(y, x) * 40.0)
+    for top, name in BANDS:
+        if m < top:
+            return NAMES.index('vishnu' if name == 'river' else name)
+    return len(NAMES) - 1
+
+
+land = ground_tile(H, [M[n] for n in NAMES], pick, rings=420, segs=1200, side=side, side_rows=40)
 
 # ------------------------------------------------------------------ the Colorado: water along the gorge's floor, at the lowest ground near it
 import numpy as np
@@ -119,10 +119,8 @@ vid = {}
 def wv(i, j):
     if (i, j) not in vid:
         x, y = xs[j], xs[i]
-        fade = min(1.0, max(0.0, (1.47 - math.hypot(x, y)) / EDGE))
-        fade = fade * fade * (3 - 2 * fade)
         lv = (level[min(i, N - 1), min(j, N - 1)] + level[max(i - 1, 0), max(j - 1, 0)]) / 2.0
-        vid[(i, j)] = bm.verts.new((x, y, G + RIM + ((stair(lv) - BASE) * EXAG / MPU - RIM) * fade + 0.001))
+        vid[(i, j)] = bm.verts.new((x, y, G + (stair(lv) - BASE) * EXAG / MPU + 0.001))
     return vid[(i, j)]
 
 

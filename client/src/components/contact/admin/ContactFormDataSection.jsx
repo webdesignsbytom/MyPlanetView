@@ -8,11 +8,13 @@ import {
   DELETE_ALL_CONTACT_FORM_API,
 } from '@/utils/constants/apiRoutes';
 import { CompanyName } from '@/utils/constants/constants';
+// Icons
+import { FaEnvelope } from 'react-icons/fa';
 // Components
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import PaperCard from '@/components/common/PaperCard';
 import ContactFormItem from './ContactFormItem';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 
 // components/common/Button's `danger` at its `small` size: a delete button's red
 const DANGER_BUTTON =
@@ -123,9 +125,7 @@ function ContactFormDataSection() {
         aria-label={`List of submitted contact forms for ${CompanyName}`}
       >
         {isLoading ? (
-          <div className='grid w-full place-items-center'>
-            <LoadingSpinner lg />
-          </div>
+          <PanelEmptyState busy shape='card' icon={<FaEnvelope />} title='Loading the messages…' />
         ) : contactForms.length === 0 ? (
           <section
             className='grid w-full place-items-center'

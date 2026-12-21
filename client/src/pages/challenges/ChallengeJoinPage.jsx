@@ -11,6 +11,8 @@ import { challengesChanged } from '@/hooks/useMyChallenges';
 // Constants
 import { CHALLENGE_JOIN_PAGE_URL, LOGIN_PAGE_URL, challengePath } from '@/utils/constants/routes';
 import { signUpInvitePath } from '@/utils/sharing/signUpInvite';
+// Icons
+import { FaFlagCheckered } from 'react-icons/fa';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
@@ -19,7 +21,7 @@ import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 // Utils
 import { STATUS_WORDS, challengeName, dateRange, measureDescription, measureLabel, targetWords } from '@/utils/challenges/challengeWords';
 import useViewerDistanceUnit from '@/hooks/useViewerDistanceUnit';
@@ -90,10 +92,7 @@ function ChallengeJoinPage() {
         >
           <div className='grid gap-4'>
             {!challenge && !error ? (
-              <div className='grid place-items-center py-10' role='status'>
-                <LoadingSpinner md />
-                <span className='sr-only'>Opening the challenge…</span>
-              </div>
+              <PanelEmptyState busy shape='card' icon={<FaFlagCheckered />} title='Opening the challenge…' />
             ) : null}
             <InlineAlert>{error}</InlineAlert>
             {challenge ? (

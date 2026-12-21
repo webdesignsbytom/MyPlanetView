@@ -8,10 +8,12 @@ import {
   DELETE_EVENT_API,
   DELETE_ALL_EVENTS_API,
 } from '@/utils/constants/apiRoutes';
+// Icons
+import { FaClipboardList } from 'react-icons/fa';
 // Components
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import PaperCard from '@/components/common/PaperCard';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import AdminPagination from '@/components/admin/users/AdminPagination';
 import EventAdminItem from './EventAdminItem';
 import EventFilters from './EventFilters';
@@ -217,9 +219,7 @@ function AdminEventsMainContainer() {
 
         <section className='grid w-full h-fit gap-y-4' aria-label='List of events' aria-busy={isLoading ? 'true' : 'false'}>
           {isLoading ? (
-            <div className='grid w-full items-center justify-center'>
-              <LoadingSpinner lg />
-            </div>
+            <PanelEmptyState busy shape='card' icon={<FaClipboardList />} title='Loading the events…' />
           ) : loadError ? (
             <div className='grid items-center justify-center' role='alert'>
               <p className='text-status-critical'>{loadError}</p>

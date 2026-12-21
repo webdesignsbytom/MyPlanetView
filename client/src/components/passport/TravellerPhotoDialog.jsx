@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { FaUpload } from 'react-icons/fa';
+import { FaCameraRetro, FaUpload } from 'react-icons/fa';
 // Api
 import { updateTravellerPassport } from '@/api/travelApi';
 // Hooks
@@ -9,7 +9,7 @@ import usePhotoPage from '@/hooks/usePhotoPage';
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import RangeInput from '@/components/ui/RangeInput';
 import PassportPortrait from './PassportPortrait';
 // Utils
@@ -227,10 +227,7 @@ function TravellerPhotoDialog({ mapId, traveller, onSaved, onClose }) {
               <p className='text-sm opacity-80'>{photos.error || 'No photos on the map yet.'}</p>
             )}
             {photos.loading ? (
-              <div className='grid place-items-center py-2' role='status'>
-                <LoadingSpinner />
-                <span className='sr-only'>Loading photos…</span>
-              </div>
+              <PanelEmptyState busy shape='row' icon={<FaCameraRetro />} title='Loading photos…' />
             ) : null}
             {photos.nextCursor && !photos.loading ? (
               <button type='button' onClick={photos.loadMore} className='justify-self-start text-sm font-medium underline underline-offset-2'>

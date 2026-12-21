@@ -6,6 +6,8 @@ import { createMap, getMap, getMyMaps, updateMap } from '@/api/travelApi';
 import { MAP_PAGE_URL, WELCOME_PAGE_URL, scanPath } from '@/utils/constants/routes';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
+// Icons
+import { IoMap } from 'react-icons/io5';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
@@ -13,7 +15,7 @@ import TravelTicket from '@/components/auth/TravelTicket';
 import MapSetupForm from '@/components/onboarding/MapSetupForm';
 import InlineAlert from '@/components/common/InlineAlert';
 import CheckboxInput from '@/components/ui/CheckboxInput';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 // Utils
 import { saveMapSetup } from '@/utils/map/saveMapSetup';
 import { trackMapSetUp } from '@/utils/analytics/siteActions';
@@ -95,10 +97,7 @@ function WelcomePage() {
             ) : null}
             <InlineAlert>{error}</InlineAlert>
             {map === undefined && !error ? (
-              <div className='grid place-items-center py-10' role='status'>
-                <LoadingSpinner md />
-                <span className='sr-only'>Loading…</span>
-              </div>
+              <PanelEmptyState busy shape='card' icon={<IoMap />} title='Opening your map…' />
             ) : null}
             {map !== undefined ? (
               <MapSetupForm

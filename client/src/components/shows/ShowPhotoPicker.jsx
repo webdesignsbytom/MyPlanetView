@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 // Icons
-import { FaCheck, FaPlay } from 'react-icons/fa';
+import { FaCameraRetro, FaCheck, FaPlay } from 'react-icons/fa';
 // Hooks
 import usePhotoPage from '@/hooks/usePhotoPage';
 // Components
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import TagFilterSelect from '@/components/photos/TagFilterSelect';
 // Utils
 import { SHOW_PHOTOS_MAX, choosable } from '@/utils/shows/showRules';
@@ -110,10 +110,7 @@ function ShowPhotoPicker({
         <p className='text-sm opacity-80'>{photos.error || 'No photos here yet.'}</p>
       )}
       {photos.loading ? (
-        <div className='grid place-items-center py-2' role='status'>
-          <LoadingSpinner />
-          <span className='sr-only'>Loading photos…</span>
-        </div>
+        <PanelEmptyState busy shape='row' icon={<FaCameraRetro />} title='Loading photos…' />
       ) : null}
       {photos.nextCursor && !photos.loading ? (
         <button type='button' onClick={photos.loadMore} className={`justify-self-start ${LINK_BUTTON}`}>

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 // Icons
-import { FaDownload, FaInfo, FaPen, FaTrashAlt } from 'react-icons/fa';
+import { FaCameraRetro, FaDownload, FaInfo, FaPen, FaTrashAlt } from 'react-icons/fa';
 import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 // Api
 import { deletePhoto, getPhoto } from '@/api/travelApi';
@@ -11,7 +11,7 @@ import Modal from '@/components/common/Modal';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import MapIconButton from '@/components/map/MapIconButton';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import FittedPhoto from './FittedPhoto';
 import PhotoAlbumViewer from './PhotoAlbumViewer';
 import PhotoDetailsDialog from './PhotoDetailsDialog';
@@ -254,11 +254,11 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
   return (
     <Modal title={title} onClose={onClose} fit bare>
       {/* Opened with only its id (a passport stamp): nothing to show until its reply, in the photo
-          area's place and size, so nothing changes size as it arrives */}
+          area's place and size, so nothing changes size as it arrives: the album's loading stamp, a
+          camera, filling it */}
       {!photo && !loadError ? (
-        <div className={`grid place-items-center rounded-lg bg-photo-stage ${AREA_CLASS}`} role='status'>
-          <LoadingSpinner md />
-          <span className='sr-only'>Opening photo…</span>
+        <div className={`grid ${AREA_CLASS}`} data-photo-opening=''>
+          <PanelEmptyState busy shape='fill' icon={<FaCameraRetro />} title='Opening photo…' />
         </div>
       ) : null}
       {!photo && loadError ? (

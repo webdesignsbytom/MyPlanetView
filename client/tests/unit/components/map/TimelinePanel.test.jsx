@@ -104,12 +104,17 @@ describe('TimelinePanel', () => {
     expect(container.querySelector('select')).toBeNull();
   });
 
-  it('keeps what it shows while more of the story loads, with a small spinner under it', () => {
+  // 21 Dec 2026, the user's wish: no plain spinner outside a button, so a slim row of the
+  // loading stamp under what it has (the timeline's clock)
+  it('keeps what it shows while more of the story loads, with a slim loading row under it', () => {
     useMomentPage.mockReturnValue(list({ moments: MOMENTS.slice(0, 1), nextCursor: 'c2', loading: true }));
     const { container, items } = open();
-    expect(container.querySelector('[data-panel-busy]')).toBeNull();
+    expect(container.querySelector('[data-panel-busy][data-shape="page"]')).toBeNull();
     expect(items()).toEqual(['Italian summer', 'Engaged']);
-    expect(screen.getByText('Loading more of the story…')).toBeTruthy();
+    const more = container.querySelector('[data-panel-busy][data-shape="row"]');
+    expect(more.getAttribute('role')).toBe('status');
+    expect(more.textContent).toContain('Loading more of the story…');
+    expect(container.querySelector('.animate-spin')).toBeNull();
   });
 
   it('says why the moments couldn’t be loaded', () => {

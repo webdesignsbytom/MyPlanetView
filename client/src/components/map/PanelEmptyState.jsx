@@ -20,24 +20,44 @@ import IconStamp from '@/components/common/IconStamp';
  * `wide`: `children` get a box wider than the steps' (the photo album's tags, a row of chips on
  * the page; 17 Dec 2026, the user's wish: a few tags left the album empty under them).
  * `titleId`: the title's id, which names the page (`aria-labelledby`).
+ *
+ * The smaller shapes are for loading anywhere else on the site (21 Dec 2026, the user's wish: the
+ * old spinner only in buttons, everywhere else "a custom loading spinner based on what its loading
+ * ... with a container around it. in the shape of whatever is loading"): `card`, a lower box with a
+ * smaller stamp, for a part of a card or a dialog (a plan, a list); `postcard`, a postcard's shape
+ * (3:2); `row`, a slim strip with the stamp beside its words, under a list while more of it loads
+ * and in a search's results.
  */
 const SHAPES = {
   page: 'min-h-[22rem] rounded-lg',
   passport: 'aspect-[88/125] w-full rounded-xl',
   // As big as the box it's in (the share dialog's loading stamp fills the room its contents will take)
   fill: 'min-h-0 rounded-lg',
+  card: 'min-h-[12rem] rounded-lg',
+  postcard: 'aspect-[3/2] w-full max-w-md justify-self-center rounded-sm',
+  row: 'rounded-lg',
 };
+
+// Each shape's layout, stamp and title: the big ones a 7rem stamp, the smaller a 5rem, a row's 3rem
+// beside its words
+const LOOKS = {
+  big: { box: 'content-center justify-items-center gap-4 px-5 py-8 text-center', stamp: 'w-28', title: 'text-2xl' },
+  small: { box: 'content-center justify-items-center gap-3 px-5 py-5 text-center', stamp: 'w-20', title: 'text-xl' },
+  row: { box: 'grid-cols-[auto_minmax(0,1fr)] items-center justify-items-start gap-3 px-4 py-3 text-left', stamp: 'w-12', title: 'text-base' },
+};
+const lookOf = (shape) => (shape === 'row' ? LOOKS.row : shape === 'card' || shape === 'postcard' ? LOOKS.small : LOOKS.big);
 
 function PanelEmptyState({ icon, title, text = null, steps = [], busy = false, shape = 'page', wide = false, titleId = undefined, children }) {
   const arc = `${useId()}-arc`;
   const Title = busy ? 'p' : 'h3';
+  const look = lookOf(shape);
   return (
     <section
       role={busy ? 'status' : undefined}
       aria-labelledby={titleId}
       data-panel-busy={busy ? '' : undefined}
       data-shape={shape}
-      className={`paper-aged relative grid content-center justify-items-center gap-4 overflow-hidden border-2 border-dashed border-poster-brown/50 px-5 py-8 text-center ${SHAPES[shape] ?? SHAPES.page}`}
+      className={`paper-aged relative grid overflow-hidden border-2 border-dashed border-poster-brown/50 ${look.box} ${SHAPES[shape] ?? SHAPES.page}`}
     >
       <svg aria-hidden='true' viewBox={`0 0 ${TILE_W} ${TILE_H}`} preserveAspectRatio='xMidYMid slice' className='pointer-events-none absolute inset-0 h-full w-full'>
         <defs>
@@ -48,10 +68,12 @@ function PanelEmptyState({ icon, title, text = null, steps = [], busy = false, s
         ))}
       </svg>
 
-      <span className='relative grid w-28'>
+      <span className={`relative grid ${look.stamp}`}>
         <IconStamp icon={icon} busy={busy} />
       </span>
-      <Title id={titleId} className='relative -rotate-1 font-travel text-2xl uppercase leading-tight tracking-wide text-poster-red-deep'>{title}</Title>
+      <Title id={titleId} className={`relative -rotate-1 font-travel ${look.title} uppercase leading-tight tracking-wide text-poster-red-deep`}>
+        {title}
+      </Title>
       {text ? <p className='relative max-w-xs text-sm leading-relaxed'>{text}</p> : null}
       {steps.length ? (
         <ol className='relative grid w-full max-w-xs gap-2 text-left'>

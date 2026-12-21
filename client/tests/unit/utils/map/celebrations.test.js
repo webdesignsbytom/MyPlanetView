@@ -80,16 +80,18 @@ describe('a place completed’s heading and words', () => {
 // 17 Dec 2026, the user's report: Bali's outline was a jagged polygon. The place whose outline
 // is drawn is the one whose detailed outline the map page fetches before the screen opens.
 describe('celebrationOutlineCode', () => {
-  it('is a country’s, a place completed’s, and a bucket list tick’s place when it has no photo', () => {
+  // 21 Dec 2026, the user's choice: a bucket list tick's outline is always there, its photo beside it
+  it('is a country’s, a place completed’s, and a bucket list tick’s place, with its photo or without', () => {
     expect(celebrationOutlineCode({ kind: 'country', code: 'XB', status: 'LIVED' })).toBe('XB');
     expect(celebrationOutlineCode({ kind: 'complete', code: 'IS', total: 3 })).toBe('IS');
     expect(celebrationOutlineCode({ kind: 'bucket', itemId: 'b1', countryCode: 'CY', photoUrl: null })).toBe('CY');
+    expect(celebrationOutlineCode({ kind: 'bucket', itemId: 'b1', countryCode: 'CY', photoUrl: 'blob:x' })).toBe('CY');
   });
 
-  it('is nothing where no outline is drawn: a landmark, a One Shot, a bucket list tick with a photo or no place', () => {
+  it('is nothing where no outline is drawn: a landmark, a One Shot, a bucket list tick with no place', () => {
     expect(celebrationOutlineCode({ kind: 'landmark', landmarkId: 'l1' })).toBeNull();
     expect(celebrationOutlineCode({ kind: 'oneShot', itemKey: 'lion', countryCode: 'KE' })).toBeNull();
-    expect(celebrationOutlineCode({ kind: 'bucket', itemId: 'b1', countryCode: 'CY', photoUrl: 'blob:x' })).toBeNull();
+    expect(celebrationOutlineCode({ kind: 'bucket', itemId: 'b1', countryCode: null, photoUrl: 'blob:x' })).toBeNull();
     expect(celebrationOutlineCode({ kind: 'bucket', itemId: 'b1', countryCode: null, photoUrl: null })).toBeNull();
     expect(celebrationOutlineCode(null)).toBeNull();
   });

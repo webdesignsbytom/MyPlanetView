@@ -66,7 +66,7 @@ describe('CallToAction', () => {
     for (const notch of section.querySelectorAll('[data-call-to-action-line="down"] .atlas-leather')) expect(notch.className).toContain('z-[2]');
   });
 
-  it('has a compass on an old map on its right unless given another photo, only decoration', () => {
+  it('has the site’s own world map on its right unless given another photo, only decoration', () => {
     const { container } = show();
     const photo = container.querySelector('[data-call-to-action-photo]');
     expect(photo.dataset.callToActionPhoto).toBe('world-map');
@@ -76,8 +76,8 @@ describe('CallToAction', () => {
     expect(img.getAttribute('src')).toMatch(/world-map-1600\.webp$/);
     expect(img.getAttribute('alt')).toBe('');
     expect(img.getAttribute('loading')).toBe('lazy');
-    // The compass is on the photo's left, so a narrower part keeps it
-    expect(img.style.objectPosition).toBe('15% 50%');
+    // A part narrower than the map keeps its middle, Europe and Africa
+    expect(img.style.objectPosition).toBe('50% 50%');
   });
 
   it('shows the photo it’s given', () => {

@@ -124,6 +124,21 @@ describe('CountryPageHeader', () => {
     expect(container.querySelector('[data-guide-print="poster"]').className).toContain('left-[28%]');
     expect(container.querySelector('[data-guide-print="landmark"]')).toBeNull();
     expect(container.querySelector('[data-guide-prints] figcaption')).toBeNull();
+    // The postmark low down, half on the poster's left edge
+    expect(container.querySelector('[data-guide-postmark]').getAttribute('class')).toContain('top-[54%]');
+  });
+
+  // 21 Dec 2026, the user's wish: "a travel stamp here", in the room above the landmark's photo
+  it('has a blue "Safe travels" postmark by the prints, hidden from screen readers', () => {
+    const landmarks = [{ slug: 'eiffel-tower', name: 'Eiffel Tower', photo: { width: 480, height: 360, author: 'Jane Doe', licence: 'CC BY-SA 4.0', file: 'Tower.jpg' } }];
+    const { container } = show({ landmarks });
+    const postmark = container.querySelector('[data-guide-prints] svg[data-guide-postmark]');
+    expect(postmark.getAttribute('aria-hidden')).toBe('true');
+    expect(postmark.getAttribute('class')).toContain('postmark-blue');
+    // Above the photo and left of the poster, its lines to the left
+    expect(postmark.getAttribute('class')).toContain('left-[18%]');
+    expect(postmark.getAttribute('viewBox')).toBe('-100 0 300 200');
+    expect([...postmark.querySelectorAll('textPath')].map((path) => path.textContent)).toEqual(['SAFE', 'TRAVELS']);
   });
 
   // 19 Dec 2026, the guides' new look (the user's wish: a cross between About and the bucket list)

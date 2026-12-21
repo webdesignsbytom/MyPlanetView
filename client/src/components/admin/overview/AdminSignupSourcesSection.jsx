@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useId, useState } from 'react';
 // Api
 import { getAdminSignupSources } from '@/api/adminApi';
+// Icons
+import { FaUserPlus } from 'react-icons/fa';
 // Components
 import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 // Utils
 import { FUNNEL_STEPS, STEP_WORDS, shareOf, sourceWords } from '@/utils/admin/signupSources';
 import { PERIOD_OFF, PERIOD_ON } from '@/utils/layout/tabStyles';
@@ -69,9 +71,7 @@ function AdminSignupSourcesSection() {
           {error}
         </p>
       ) : !view ? (
-        <div className='grid place-items-center py-4' aria-busy='true'>
-          <LoadingSpinner lg />
-        </div>
+        <PanelEmptyState busy shape='card' icon={<FaUserPlus />} title='Counting the sign-ups…' />
       ) : (
         <div className='grid gap-4' data-signup-sources=''>
           <p id={noteId} className='text-sm'>

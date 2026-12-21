@@ -13,6 +13,10 @@ import { SiteLookContext } from '@/components/site/siteLook';
 
 vi.mock('@/hooks/useMediaQuery', () => ({ default: vi.fn(() => false) }));
 vi.mock('@/utils/map/saveMapSetup', () => ({ saveMapSetup: vi.fn() }));
+// "Plan"'s invite link (FreeMonthSection's, 21 Dec 2026; tested in pickers.test.jsx): no sign-in
+// or server here
+vi.mock('@/api/referralsApi', () => ({ getReferral: vi.fn(() => new Promise(() => {})), createReferral: vi.fn() }));
+vi.mock('@/hooks/useMustVerifyEmail', () => ({ default: vi.fn(() => false) }));
 // The map's own sections have tests of their own: stand-ins that say they're there
 const { section } = vi.hoisted(() => ({
   section: (name) => ({ default: (props) => <div data-section={name} data-locked={String(Boolean(props.locked))} /> }),

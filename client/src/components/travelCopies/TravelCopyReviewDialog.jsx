@@ -5,7 +5,9 @@ import { approveTravelCopy, continueTravelCopy, declineTravelCopy } from '@/api/
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
+// Icons
+import { FaSuitcaseRolling } from 'react-icons/fa';
 // Utils
 import { formatDay } from '@/utils/functions/dates';
 import { copyContents, copyPlaceName, copyStatusText } from '@/utils/travelCopies/travelCopyWords';
@@ -85,10 +87,7 @@ function TravelCopyReviewDialog({ requestId, onClose, onChanged }) {
         error ? (
           <InlineAlert>{error}</InlineAlert>
         ) : (
-          <div className='grid place-items-center py-4' role='status'>
-            <LoadingSpinner />
-            <span className='sr-only'>Loading the request…</span>
-          </div>
+          <PanelEmptyState busy shape='card' icon={<FaSuitcaseRolling />} title='Loading the request…' />
         )
       ) : (
         <div className='grid gap-4'>

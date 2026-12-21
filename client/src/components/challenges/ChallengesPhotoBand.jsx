@@ -13,9 +13,10 @@ import {
 
 /**
  * Two photos above "How challenges work" (21 Dec 2026, the user's wish: "two images just like the
- * about page hero, with the stamps"): runners in the Brussels marathon and a boat passing an
- * iceberg (utils/challenges/challengePictures.js, the page's own, CC0, needing no credit line;
- * Vs mode's friends and the bucket list's skydive until the user's word the same day) on
+ * about page hero, with the stamps"): runners in the Brussels marathon and a snowboarder resting on
+ * a snowy mountain top (utils/challenges/challengePictures.js, the page's own, CC0 and Pixabay's,
+ * needing no credit line; Vs mode's friends and the bucket list's skydive until the user's word the
+ * same day, and a boat passing an iceberg in the snowboarder's place until the user's wish) on
  * About's two deckle-edged prints, side by side and tilted apart, with four postmarks where
  * About's are: the site's name in brown under the left print's foot, a red "Game on" with a globe
  * and wavy lines over the right one's top corner, a green "First place" with a medal and its lines

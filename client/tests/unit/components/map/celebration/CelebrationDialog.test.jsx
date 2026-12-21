@@ -265,13 +265,73 @@ describe('CelebrationDialog', () => {
       expect(screen.queryByRole('link', { name: 'Open passport' })).toBeNull();
     });
 
-    it('shows the tick’s photo as a print, else the place, else the list’s mark', () => {
-      const photo = open(done({ photoUrl: 'https://photos.example/gondola.webp' }));
-      expect(photo.dialog.querySelector('[data-celebration-picture] img').getAttribute('src')).toBe('https://photos.example/gondola.webp');
-      photo.unmount();
-      const nowhere = open(done({ countryCode: null }));
-      expect(nowhere.dialog.querySelector('[data-celebration-picture] svg')).toBeTruthy();
-      expect(nowhere.dialog.querySelector('[data-celebration-picture] img')).toBeNull();
+    // 21 Dec 2026, the user's report and wish: it showed the country's three tallest models, which
+    // had nothing to do with the thing ticked off. Only what's its own now, in any combination:
+    // the outline of where it was done (always, the user's choice), its landmark's model, its photo
+    describe('its picture: only what’s its own', () => {
+      const PHOTO = 'https://photos.example/gondola.webp';
+      const pictureOf = (dialog) => dialog.querySelector('[data-bucket-picture]');
+      const modelsIn = (dialog) => [...dialog.querySelectorAll('[data-celebration-model]')].map((img) => img.getAttribute('data-celebration-model'));
+
+      it('is the outline of where it was done alone, never the country’s own models', () => {
+        const { dialog } = open(done({ countryCode: 'FR' }));
+        expect(pictureOf(dialog).getAttribute('data-bucket-picture')).toBe('outline');
+        expect(dialog.querySelector('[data-celebration-outline="FR"]')).not.toBeNull();
+        // France has models of its own (a country's celebration shows three): none here
+        expect(modelsIn(dialog)).toEqual([]);
+        expect(dialog.querySelector('[data-celebration-print]')).toBeNull();
+      });
+
+      it('puts its landmark’s model in front of the outline, that model alone', () => {
+        const { dialog } = open(done({ title: 'Kiss at the top of the Eiffel Tower', countryCode: 'FR', landmarkId: 'lm-eiffel' }));
+        expect(pictureOf(dialog).getAttribute('data-bucket-picture')).toBe('outline model');
+        expect(modelsIn(dialog)).toEqual(['eiffel-tower']);
+        const outline = dialog.querySelector('[data-celebration-outline="FR"]');
+        // In front: after the outline
+        expect(outline.compareDocumentPosition(dialog.querySelector('[data-celebration-model]')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      });
+
+      it('shows the outline alone when its landmark has no model yet', () => {
+        const { dialog } = open(done({ countryCode: 'FR', landmarkId: 'lm-chartres' }));
+        expect(pictureOf(dialog).getAttribute('data-bucket-picture')).toBe('outline');
+        expect(modelsIn(dialog)).toEqual([]);
+      });
+
+      it('puts its photo as a print beside the outline', () => {
+        const { dialog } = open(done({ photoUrl: PHOTO }));
+        expect(pictureOf(dialog).getAttribute('data-bucket-picture')).toBe('outline photo');
+        expect(dialog.querySelector('[data-celebration-outline="IT"]')).not.toBeNull();
+        const print = dialog.querySelector('[data-celebration-print]');
+        expect(print.className).toContain('bg-photo-white');
+        expect(print.querySelector('img').getAttribute('src')).toBe(PHOTO);
+        expect(modelsIn(dialog)).toEqual([]);
+      });
+
+      it('shows all three together: the outline, the photo beside it and the model in front', () => {
+        const { dialog } = open(done({ countryCode: 'FR', landmarkId: 'lm-eiffel', photoUrl: PHOTO }));
+        expect(pictureOf(dialog).getAttribute('data-bucket-picture')).toBe('outline model photo');
+        const outline = dialog.querySelector('[data-celebration-outline="FR"]');
+        const print = dialog.querySelector('[data-celebration-print]');
+        const model = dialog.querySelector('[data-celebration-model]');
+        expect(modelsIn(dialog)).toEqual(['eiffel-tower']);
+        expect(outline.compareDocumentPosition(print) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(print.compareDocumentPosition(model) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      });
+
+      it('with no place, shows the model and photo it has, else the big print, else the list’s mark', () => {
+        const both = open(done({ countryCode: null, landmarkId: 'lm-eiffel', photoUrl: PHOTO }));
+        expect(pictureOf(both.dialog).getAttribute('data-bucket-picture')).toBe('model photo');
+        expect(both.dialog.querySelector('[data-celebration-outline]')).toBeNull();
+        both.unmount();
+        const photo = open(done({ countryCode: null, photoUrl: PHOTO }));
+        expect(pictureOf(photo.dialog).getAttribute('data-bucket-picture')).toBe('photo');
+        expect(photo.dialog.querySelector('[data-celebration-picture] img').getAttribute('src')).toBe(PHOTO);
+        photo.unmount();
+        const nowhere = open(done({ countryCode: null }));
+        expect(pictureOf(nowhere.dialog).getAttribute('data-bucket-picture')).toBe('');
+        expect(nowhere.dialog.querySelector('[data-celebration-picture] svg')).toBeTruthy();
+        expect(nowhere.dialog.querySelector('[data-celebration-picture] img')).toBeNull();
+      });
     });
 
     it('shares a picture of it beside “Carry on”, only when it can', () => {

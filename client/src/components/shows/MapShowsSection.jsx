@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 // Icons
-import { FaPlay } from 'react-icons/fa';
+import { FaFilm, FaPlay } from 'react-icons/fa';
 // Api
 import { deletePhotoShow, getMapPhotoShows, resetPhotoShowLink, updatePhotoShow } from '@/api/photoShowsApi';
 // Components
@@ -9,7 +9,7 @@ import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import { Slideshow } from '@/components/map/lazyMapPanels';
 import ShareLinkBox from '@/components/common/ShareLinkBox';
 // Utils
@@ -214,10 +214,7 @@ function MapShowsSection({ mapId, locked = false }) {
       {error ? (
         <InlineAlert>{error}</InlineAlert>
       ) : !shows ? (
-        <div className='grid place-items-center py-2' role='status'>
-          <LoadingSpinner />
-          <span className='sr-only'>Loading the slideshows…</span>
-        </div>
+        <PanelEmptyState busy shape='card' icon={<FaFilm />} title='Loading the slideshows…' />
       ) : shows.length ? (
         <ul className='grid gap-4'>
           {shows.map((show) => (

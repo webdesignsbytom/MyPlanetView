@@ -10,6 +10,8 @@ import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 // Constants
 import { LOGIN_PAGE_URL, VS_JOIN_PAGE_URL, vsPath } from '@/utils/constants/routes';
 import { signUpInvitePath } from '@/utils/sharing/signUpInvite';
+// Icons
+import { FaMedal } from 'react-icons/fa';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
@@ -18,7 +20,7 @@ import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 // Utils
 import { trackGroupJoined } from '@/utils/analytics/siteActions';
 
@@ -85,10 +87,7 @@ function VsJoinPage() {
         >
           <div className='grid gap-4'>
             {!group && !error ? (
-              <div className='grid place-items-center py-10' role='status'>
-                <LoadingSpinner md />
-                <span className='sr-only'>Opening the comparison…</span>
-              </div>
+              <PanelEmptyState busy shape='card' icon={<FaMedal />} title='Opening the comparison…' />
             ) : null}
             <InlineAlert>{error}</InlineAlert>
             {group ? (

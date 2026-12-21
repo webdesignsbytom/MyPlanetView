@@ -1,12 +1,12 @@
 import React, { Suspense, lazy, useState } from 'react';
 // Icons
-import { FaCheck, FaImages, FaUpload } from 'react-icons/fa';
+import { FaCameraRetro, FaCheck, FaImages, FaUpload } from 'react-icons/fa';
 // Hooks
 import usePhotoPage from '@/hooks/usePhotoPage';
 // Components
 import Button from '@/components/common/Button';
 import CheckboxInput from '@/components/ui/CheckboxInput';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import PhotoSourceCard from './PhotoSourceCard';
 import PhotoUploadDialog from '@/components/photos/PhotoUploadDialog';
 // The photo album, opened to choose from, when it's first wanted
@@ -241,10 +241,7 @@ function MomentPhotoPicker({
             <p className='text-sm opacity-80'>{photos.error || 'No photos here yet.'}</p>
           )}
           {photos.loading ? (
-            <div className='grid place-items-center py-2' role='status'>
-              <LoadingSpinner />
-              <span className='sr-only'>Loading photos…</span>
-            </div>
+            <PanelEmptyState busy shape='row' icon={<FaCameraRetro />} title='Loading photos…' />
           ) : null}
           {photos.nextCursor && !photos.loading ? (
             <button type='button' onClick={photos.loadMore} className='justify-self-start text-sm font-medium underline underline-offset-2'>

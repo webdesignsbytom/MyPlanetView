@@ -6,12 +6,14 @@ import { getMyGifts } from '@/api/giftsApi';
 import { GIFTS_PAGE_URL } from '@/utils/constants/routes';
 // Hooks
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
+// Icons
+import { FaGift } from 'react-icons/fa';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
 import PageTitleCard from '@/components/common/PageTitleCard';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PageLoading from '@/components/common/PageLoading';
 import GiftBuyCard from '@/components/gifts/GiftBuyCard';
 import GiftListCard from '@/components/gifts/GiftListCard';
 // Utils
@@ -69,10 +71,7 @@ function GiftsPage() {
         ) : null}
         <InlineAlert>{state.error}</InlineAlert>
         {!state.loaded ? (
-          <div className='grid place-items-center py-10' role='status'>
-            <LoadingSpinner md />
-            <span className='sr-only'>Loading your gifts…</span>
-          </div>
+          <PageLoading icon={<FaGift />} title='Loading your gifts…' />
         ) : (
           <>
             {state.offers.length ? <GiftBuyCard offers={state.offers} paymentsEnabled={state.paymentsEnabled} locked={mustVerify} /> : null}

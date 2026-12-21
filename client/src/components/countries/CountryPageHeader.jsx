@@ -13,6 +13,7 @@ import { landmarkGuidePhoto } from '@/utils/countries/guidePhotos';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 import GoldSwash from '@/components/common/GoldSwash';
 import LinedKicker from '@/components/common/LinedKicker';
+import Postmark from '@/components/common/Postmark';
 import CountryPagePoster from './CountryPagePoster';
 // Styles: the deckle-edged prints
 import '@/styles/prints.css';
@@ -29,9 +30,10 @@ const TITLE_BANDS = 'text-[length:var(--title-xs)] sm:text-[length:var(--title-s
  * burgundy ribbon (the burgundy of the site's main buttons) with the day it was last checked
  * (who writes and checks the guides is at the end of the practical facts, CountryFacts: 21 Dec
  * 2026, the user's wish); beside it from lg (under it before), the country's travel poster and its best-known landmark's
- * photo as deckle-edged prints, tilted apart. No stamp or credit there (19 Dec 2026, the user's
- * wish: the stamp moved to the room under the Overview heading, CountryStamp; the photo is
- * credited on the credits page, with every landmark's).
+ * photo as deckle-edged prints, tilted apart, with a blue "Safe travels" postmark by them (21 Dec
+ * 2026, the user's wish: "a travel stamp here"). No entry stamp or credit there (19 Dec 2026, the
+ * user's wish: the entry stamp moved to the room under the Overview heading, CountryStamp; the
+ * photo is credited on the credits page, with every landmark's).
  *
  * The h1 gives the country's own name after the English where it's spelt otherwise ("Germany –
  * Deutschland", `page.ownName` from scripts/country-pages.mjs; 13 Dec 2026, the user's wish), on
@@ -96,12 +98,22 @@ function CountryPageHeader({ page }) {
   );
 }
 
+// The postmark's place, its wavy lines running off to the left of its ring (21 Dec 2026, the user's
+// wish): with the landmark's photo, in the room above it and left of the poster, its ring's foot on
+// the photo's top edge; with the poster alone, half on the poster's left edge, low down
+const POSTMARK_PLACE = {
+  withPhoto: 'left-[18%] top-[-4%] w-[36%] -rotate-[8deg]',
+  posterOnly: 'left-[4%] top-[54%] w-[36%] -rotate-[8deg]',
+};
+
 /**
  * The top's prints: the travel poster in front, high on the right, the landmark's photo behind it,
- * lower on the left, tilted apart. Without a photo, the poster alone in the middle.
+ * lower on the left, tilted apart, and the postmark over them (POSTMARK_PLACE, decorative). Without
+ * a photo, the poster alone in the middle.
  */
 function CountryHeroPrints({ code, name, featured }) {
   const photo = featured ? landmarkGuidePhoto(featured) : null;
+  const postmarkPlace = photo ? POSTMARK_PLACE.withPhoto : POSTMARK_PLACE.posterOnly;
   return (
     <div className='grid w-full max-w-xl justify-self-center lg:max-w-none' data-guide-prints=''>
       <div className='relative aspect-[4/3] w-full'>
@@ -133,6 +145,17 @@ function CountryHeroPrints({ code, name, featured }) {
             <CountryPagePoster code={code} name={name} className='block overflow-hidden' />
           </div>
         </div>
+        {/* Blue, as it's mostly on the page's ground: laid on in dark mode, where the other inks
+            would vanish on the leather (styles/prints.css) */}
+        <Postmark
+          id='guide-postmark'
+          top='SAFE'
+          bottom='TRAVELS'
+          waves='left'
+          aria-hidden='true'
+          className={`postmark-blue absolute block h-auto ${postmarkPlace}`}
+          data-guide-postmark=''
+        />
       </div>
     </div>
   );

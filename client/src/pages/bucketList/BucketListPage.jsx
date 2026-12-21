@@ -8,12 +8,14 @@ import useDefaultMap from '@/hooks/useDefaultMap';
 import useRememberLastMap from '@/hooks/useRememberLastMap';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import usePrefersReducedMotion from '@/hooks/usePrefersReducedMotion';
+// Icons
+import { FaClipboardCheck } from 'react-icons/fa';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
 import PaperCard from '@/components/common/PaperCard';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PageLoading from '@/components/common/PageLoading';
 import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 import BucketItemForm from '@/components/bucketList/BucketItemForm';
 import BoardingPass from '@/components/auth/BoardingPass';
@@ -95,10 +97,7 @@ function BucketListPage() {
             ) : null}
           </PaperCard>
         ) : loading ? (
-          <div className='grid place-items-center py-10' role='status'>
-            <LoadingSpinner md />
-            <span className='sr-only'>Opening the bucket list…</span>
-          </div>
+          <PageLoading icon={<FaClipboardCheck />} title='Opening the bucket list…' />
         ) : (
           <>
             {/* The numbers card: the design lab's Option 4 (16 Dec 2026, the user's wish), its tickets

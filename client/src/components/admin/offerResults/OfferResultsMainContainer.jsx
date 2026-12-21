@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 // Api
 import { getOfferResults } from '@/api/offerAdminApi';
+// Icons
+import { FaChartBar } from 'react-icons/fa';
 // Components
 import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
 import AppLink from '@/components/common/AppLink';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import ResultsDayBars from './ResultsDayBars';
 import ResultsTables from './ResultsTables';
 // Constants
@@ -97,9 +99,7 @@ function OfferResultsMainContainer() {
               {error}
             </p>
           ) : !results ? (
-            <div className='grid place-items-center py-4' aria-busy='true'>
-              <LoadingSpinner lg />
-            </div>
+            <PanelEmptyState busy shape='card' icon={<FaChartBar />} title='Counting the views and clicks…' />
           ) : (
             <div className='grid gap-4' data-offer-results={`${results.from}:${results.to}`}>
               <p className='text-sm'>

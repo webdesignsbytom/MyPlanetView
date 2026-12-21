@@ -13,12 +13,14 @@ import { ROLE_WITH_ARTICLE } from '@/utils/sharing/shareRoles';
 import { invitePageOfferText } from '@/utils/plans/inviteOffer';
 import { visitorCurrency } from '@/utils/plans/currency';
 import { trackGroupJoined } from '@/utils/analytics/siteActions';
+// Icons
+import { FaEnvelopeOpenText } from 'react-icons/fa';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
 import TravelTicket from '@/components/auth/TravelTicket';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 
 // An emailed invite to a map or trip. Signed out: what it's for (who sent it, the map, the
 // role and, for a co-owner, the traveller: GET /api/invites/:token), then sign in (back here)
@@ -93,10 +95,7 @@ function InviteAcceptPage() {
         >
           <div className='grid gap-4'>
             {loading || (isAuthenticated && !error) ? (
-              <div className='grid place-items-center py-10' role='status'>
-                <LoadingSpinner md />
-                <span className='sr-only'>Accepting the invite…</span>
-              </div>
+              <PanelEmptyState busy shape='card' icon={<FaEnvelopeOpenText />} title='Accepting the invite…' />
             ) : null}
             <InlineAlert>{error}</InlineAlert>
             {!loading && !isAuthenticated ? (

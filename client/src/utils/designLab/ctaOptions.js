@@ -73,7 +73,7 @@ export const CTA_TYPES = [
     id: 'daily',
     look: 'ticket',
     name: 'The daily landmark game',
-    about: `${MAP_PHOTO} “Collect the ones you’ve seen” for everyone. Signed in: “Open your map”. Signed out: “Start your map”. Component: DailyCta.`,
+    about: `The United States’ map with its landmark models on the right (across the top on a phone). “Collect the ones you’ve seen” for everyone. Signed in: “Open your map”. Signed out: “Start your map”. Component: DailyCta.`,
     places: [{ label: 'The daily landmark game', to: `${DAILY_LANDMARK_PAGE_URL}#daily-cta-heading` }],
   },
   {

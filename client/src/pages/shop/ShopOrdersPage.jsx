@@ -4,13 +4,15 @@ import { Link } from 'react-router-dom';
 import { getMyShopOrders } from '@/api/shopApi';
 // Constants
 import { SHOP_ORDERS_PAGE_URL, SHOP_PAGE_URL } from '@/utils/constants/routes';
+// Icons
+import { FaBoxOpen } from 'react-icons/fa';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
 import PageTitleCard from '@/components/common/PageTitleCard';
 import PaperCard from '@/components/common/PaperCard';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PageLoading from '@/components/common/PageLoading';
 import ShopOrderItem from '@/components/shop/ShopOrderItem';
 // Utils
 import { CLAIMS_WORDS } from '@/utils/shop/shopWords';
@@ -36,10 +38,7 @@ function ShopOrdersPage() {
         <PageTitleCard page='Print shop' title='Your orders' headingId='shop-orders-heading' />
         <InlineAlert>{state.error}</InlineAlert>
         {!state.loaded ? (
-          <div className='grid place-items-center py-10' role='status'>
-            <LoadingSpinner md />
-            <span className='sr-only'>Loading your orders…</span>
-          </div>
+          <PageLoading icon={<FaBoxOpen />} title='Loading your orders…' />
         ) : (
           <PaperCard strip title='Orders' titleId='shop-orders-list-title'>
             {state.orders.length ? (

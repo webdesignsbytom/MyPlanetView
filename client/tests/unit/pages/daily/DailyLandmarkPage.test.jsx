@@ -23,7 +23,7 @@ describe('DailyLandmarkPage', () => {
     expect(id).toBe('main-content');
     expect(main.getAttribute('aria-labelledby')).toBe('daily-title');
     expect(main.getAttribute('aria-describedby')).toBe('daily-subtitle');
-    expect(headings()).toEqual(['The daily landmark']);
+    expect(headings()).toEqual(['The daily landmark game']);
   });
 
   // 21 Dec 2026, the user's wish: "a hero similar to" Vs mode's "but with 3 smaller images on each
@@ -31,20 +31,25 @@ describe('DailyLandmarkPage', () => {
   it('opens with Vs mode’s top: the words in the middle, three landmark prints a side, and its stamps', () => {
     renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL });
     const hero = document.querySelector('header[data-daily-hero]');
-    expect(hero.querySelector('h1#daily-title').textContent).toBe('The daily landmark');
+    expect(hero.querySelector('h1#daily-title').textContent).toBe('The daily landmark game');
     expect(hero.querySelector('#daily-subtitle').textContent).toBe(
       'One landmark a day, drawn as a little 3D model. Guess which country it’s in, in six tries, then share your squares with your friends.',
     );
     const prints = hero.querySelector('[data-daily-prints]');
     expect(prints.getAttribute('aria-hidden')).toBe('true');
     const side = (name) => [...prints.querySelectorAll(`[data-daily-side="${name}"] [data-daily-print]`)].map((print) => print.getAttribute('data-daily-print'));
-    expect(side('left')).toEqual(['westminster-palace-and-abbey', 'great-wall-of-china-badaling', 'humayun-s-tomb']);
-    expect(side('right')).toEqual(['alhambra', 'uluru-kata-tjuta-national-park', 'citadelle-laferriere']);
-    // A postmark and a country stamp on each side
-    expect(prints.querySelector('[data-daily-side="left"] [data-daily-postmark="guess"]')).toBeTruthy();
-    expect(prints.querySelector('[data-daily-side="left"] [data-daily-stamp="PE"]')).toBeTruthy();
-    expect(prints.querySelector('[data-daily-side="right"] [data-daily-postmark="new"]')).toBeTruthy();
-    expect(prints.querySelector('[data-daily-side="right"] [data-daily-stamp="JP"]')).toBeTruthy();
+    expect(side('left')).toEqual(['sydney-opera-house', 'taj-mahal', 'humayun-s-tomb']);
+    expect(side('right')).toEqual(['angkor-wat', 'uluru-kata-tjuta-national-park', 'itsukushima-shrine']);
+    // Two postmarks and two country stamps on each side (21 Dec 2026, the user's wish: "add 4 more
+    // stamps"), each over the prints
+    const marks = (name, kind) => [...prints.querySelectorAll(`[data-daily-side="${name}"] [data-daily-${kind}]`)].map((mark) => mark.getAttribute(`data-daily-${kind}`));
+    expect(marks('left', 'postmark')).toEqual(['guess', 'where']);
+    expect(marks('left', 'stamp')).toEqual(['PE', 'EG']);
+    expect(marks('right', 'postmark')).toEqual(['new', 'six']);
+    expect(marks('right', 'stamp')).toEqual(['JP', 'CA']);
+    for (const mark of prints.querySelectorAll('[data-daily-postmark], [data-daily-stamp]')) expect(mark.getAttribute('class')).toContain('z-20');
+    // "Six tries to guess" has the game's six squares in its middle
+    expect(prints.querySelectorAll('[data-daily-postmark="six"] [data-postmark-middle="squares"] rect')).toHaveLength(6);
     // The game and the rest under it, as wide as before
     const content = document.querySelector('[data-daily-content]');
     expect(content.className).toContain('max-w-6xl');
@@ -73,6 +78,18 @@ describe('DailyLandmarkPage', () => {
   it('closes with “Open your map” once signed in', () => {
     renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL, auth: signedIn() });
     expect(document.querySelector('[data-call-to-action] a').textContent).toBe('Open your map');
+  });
+
+  // 21 Dec 2026, the user's wish: "Collect the ones you've seen" is about collecting landmarks, so
+  // its picture is the United States' map with its landmark models, not the other banners' world map
+  it('closes with the United States’ map and its landmarks', () => {
+    renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL });
+    const banner = document.querySelector('[data-call-to-action]');
+    expect(banner.querySelector('h2').textContent).toBe('Collect the ones you’ve seen');
+    const photo = banner.querySelector('[data-call-to-action-photo]');
+    expect(photo.dataset.callToActionPhoto).toBe('united-states-landmarks-map');
+    expect(photo.querySelector('img').getAttribute('src')).toMatch(/united-states-landmarks-map-1485\.webp$/);
+    expect(banner.querySelector('[data-call-to-action-photo="world-map"]')).toBeNull();
   });
 
   it('is indexed, with its structured data', async () => {

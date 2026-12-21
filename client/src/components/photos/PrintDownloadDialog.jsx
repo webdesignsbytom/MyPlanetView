@@ -3,10 +3,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import PrintDownloadSummary from './PrintDownloadSummary';
 import PrintDownloadPart from './PrintDownloadPart';
 import PrintPartnerOffers from './PrintPartnerOffers';
+// Icons
+import { FaImages } from 'react-icons/fa';
 // Utils
 import { PART_MAX_BYTES, listDownloadFiles, splitIntoParts, zipEntries, zipFileName } from '@/utils/photos/photoDownload';
 import { canStreamToDisk, pickZipFile, saveZip } from '@/utils/photos/zipDownload';
@@ -110,10 +112,12 @@ function PrintDownloadDialog({ scope, title, byCountry = false, onClose }) {
   return (
     <Modal title={`Print or download: ${title}`} onClose={onClose}>
       {list.status === 'loading' ? (
-        <div className='grid justify-items-center gap-2 py-4' role='status'>
-          <LoadingSpinner md />
-          <span className='text-sm'>{list.found ? `Listing the photos… ${list.found.toLocaleString('en-GB')} so far` : 'Listing the photos…'}</span>
-        </div>
+        <PanelEmptyState
+          busy
+          shape='card'
+          icon={<FaImages />}
+          title={list.found ? `Listing the photos… ${list.found.toLocaleString('en-GB')} so far` : 'Listing the photos…'}
+        />
       ) : null}
 
       {list.status === 'error' ? (

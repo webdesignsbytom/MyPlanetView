@@ -11,12 +11,14 @@ import useShopPicture from '@/hooks/useShopPicture';
 import useShopSample from '@/hooks/useShopSample';
 // Constants
 import { LOGIN_PAGE_URL, SHOP_PAGE_URL, SHOP_PRODUCT_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
+// Icons
+import { FaStore } from 'react-icons/fa';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
 import PaperCard from '@/components/common/PaperCard';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PageLoading from '@/components/common/PageLoading';
 import ShopBuyCard from '@/components/shop/ShopBuyCard';
 import ShopChoices from '@/components/shop/ShopChoices';
 import ShopOrderCard from '@/components/shop/ShopOrderCard';
@@ -205,10 +207,7 @@ function ShopProductPage() {
         ) : null}
         <InlineAlert>{catalogueError}</InlineAlert>
         {!loaded ? (
-          <div className='grid place-items-center py-10' role='status'>
-            <LoadingSpinner md />
-            <span className='sr-only'>Loading the shop…</span>
-          </div>
+          <PageLoading icon={<FaStore />} title='Loading the shop…' />
         ) : (
           <>
             <div className='grid items-start gap-6 lg:grid-cols-2'>

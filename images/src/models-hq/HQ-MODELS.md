@@ -49,7 +49,13 @@ is for: a model is built to it once, and a request that would lower it gets a wa
   `parts.py` holds these as shared parts, so a model uses them instead of building them again.
 - **The base.** The scene's ground is the base's top, flush to its edge: no lip, no smaller disc on
   it. Anything running off the base (a road, a railway, a quay) is cut on one line at the edge, every
-  piece of it together.
+  piece of it together. **A landscape's ground and the turf are one piece** (21 Dec 2026, the user's
+  report: a terrain laid on the base showed as a second disc with a seam, and one faded down to the
+  rim showed a groove round it "like a router cut"): `setup(base=False)` and `hq.py`'s
+  `ground_tile(height, mats, pick)`, whose surface runs to the edge and drops straight down the turf's
+  depth to the wood in the ground's own material; the height cut straight at the edge, never faded
+  down to it, a mountain there cut as the Grand Canyon is (moved onto it the same day: its cut shows
+  its bands of rock down the side, `ground_tile`'s `side` function and `side_rows`).
 - **Checked before showing.** A preview at 700 px, a look at it against this list, the black pixels
   counted (two surfaces on each other render black), then the final render.
 - **Warning.** If a request would lower any of this (quicker, fewer credits, simpler, less detail),
@@ -484,3 +490,27 @@ Tiwanaku, Tlacotalpan, Tongariro, Torres del Paine, Tràng An and Trinidad. Thim
 walls. Þingvellir is the rift wall, the river and the white church and farmhouse. Tiwanaku is the red walled
 enclosures with the Gate of the Sun. Tongariro is the grey peaks, the red crater and the emerald lakes. Torres del
 Paine is the three towers over a lake. Tràng An is limestone towers in the water with a temple and boats.
+
+The US map's last seven (21 Dec 2026, the user's wish: "all the remaining models in the usa ... hq
+versions") were built here. Some are natural sites, which the user asked for by name, so they are
+drawn as stylised shapes, without elevation data, each on `ground_tile`:
+- Half Dome: its sheer face turned side-on to the camera, its back banded in exfoliated sheets, over
+  the valley, Mirror Lake and Tenaya Creek with their pines.
+- Old Faithful: erupting over its sinter mound, the runoff stained orange, the boardwalk with its
+  crowd, the lodgepole pines.
+- Kīlauea: the caldera, with Halemaʻumaʻu's lava lake glowing through its crust; the plume, the
+  sulphur banks, the flows down the shield and the ʻōhiʻa forest.
+- The Great Smoky Mountains: ridge after ridge, bluer in the haze, with a fog layer in the hollow and
+  Clingmans Dome's tower.
+- The Everglades: sawgrass and sloughs, a hammock with sabal palms, a cypress dome, Shark Valley's
+  tower, alligators, an egret, a heron and an airboat.
+- Cahokia: the city about 1100, as the site's museum shows it. Today's site is a grass mound on a
+  mown field, and modelled that way it came out bare. Monks Mound is in clay, its terraces crisp,
+  with pale trodden tops; its slopes are built in courses, each a riser and a narrow lighter ledge,
+  because flat colour bands read as "smooth mud" from a distance (the user). It has its summit
+  building and fence and a log stair; there are houses of poles and thatch and the chunkey yard. The stockade came off at the
+  user's word ("this pointless fence").
+- Pueblo Bonito: its D of roofless rooms in tiers with T doors, the great and small kivas, the canyon
+  wall and the boulders of Threatening Rock.
+
+The Smokies' and Cahokia's heights are drawn taller than they are.

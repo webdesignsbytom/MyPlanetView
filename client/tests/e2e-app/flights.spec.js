@@ -167,18 +167,19 @@ test('a typed flight needs real airports and a day', async ({ page }) => {
   await expect(dialog.locator('[data-flight-leg]')).toContainText('London (LHR) → Paris');
 });
 
-// 24 Nov 2026, the user's wish: the trips panel's two buttons half the panel's gap apart
-test('the trips panel keeps its two buttons close together', async ({ page }) => {
+// 24 Nov 2026, the user's wish: the trips panel's buttons half the panel's gap apart; since
+// 21 Dec 2026 "See the trips page" is the last of them
+test('the trips panel keeps its buttons close together', async ({ page }) => {
   await openMap(page);
   const trips = await openTrips(page);
   const plan = await trips.getByRole('button', { name: 'Plan a new trip' }).boundingBox();
   // Named for where it goes (15 Dec 2026, the user's wish)
   const scan = await trips.getByRole('button', { name: 'Flight log' }).boundingBox();
+  const tripsPage = await trips.getByRole('link', { name: 'See the trips page' }).boundingBox();
   const firstTrip = await trips.getByRole('listitem').first().boundingBox();
-  const between = scan.y - (plan.y + plan.height);
-  const below = firstTrip.y - (scan.y + scan.height);
-  expect(between).toBeCloseTo(8, 0);
-  expect(below).toBeCloseTo(16, 0);
+  expect(scan.y - (plan.y + plan.height)).toBeCloseTo(8, 0);
+  expect(tripsPage.y - (scan.y + scan.height)).toBeCloseTo(8, 0);
+  expect(firstTrip.y - (tripsPage.y + tripsPage.height)).toBeCloseTo(16, 0);
 });
 
 // 15 Dec 2026, the user's wishes: the numbers as the statistics' tiles, each flight's delete a red

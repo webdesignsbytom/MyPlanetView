@@ -1,6 +1,5 @@
 import React, { useId, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { FaClipboardCheck } from 'react-icons/fa';
 // Hooks
 import useModalA11y from '@/hooks/useModalA11y';
 import useLandmarks from '@/hooks/useLandmarks';
@@ -13,6 +12,7 @@ import Button from '@/components/common/Button';
 import CloseStamp from '@/components/common/CloseStamp';
 import EntryStamp from '@/components/passport/EntryStamp';
 import LandmarkStamp from '@/components/passport/LandmarkStamp';
+import BucketCelebrationPicture from './BucketCelebrationPicture';
 import CelebrationStars from './CelebrationStars';
 import CountryCelebrationPicture from './CountryCelebrationPicture';
 import LandmarkModelImage from './LandmarkModelImage';
@@ -52,10 +52,12 @@ const PHOTO_PRINT = 'grid w-60 max-w-full bg-photo-white p-2 shadow-paper motion
  *     Shots · Wildlife" printed over "Seen it!" and its name, when and where it was seen, a gold
  *     rubber stamp of its own coming down beside them (OneShotStamp), and under a dashed tear line
  *     how far along its list is, in words and as a gold bar;
- *   - `{ kind: 'bucket', itemId, title, countryCode, photoUrl, progress }`: a bucket list item
- *     ticked off (10 Dec 2026, the user's wish): its photo (else its country's outline), how far
- *     the list is and its next reward, and "Share a picture" (`onShare`: "I ticked something off
- *     my bucket list"); no stamp and no passport button;
+ *   - `{ kind: 'bucket', itemId, title, countryCode, landmarkId, photoUrl, progress }`: a bucket
+ *     list item ticked off (10 Dec 2026, the user's wish): only what's its own (21 Dec 2026, the
+ *     user's wish), the outline of the country it was done in, its landmark's model in front when
+ *     there is one, and its photo beside them (BucketCelebrationPicture); how far the list is and
+ *     its next reward, and "Share a picture" (`onShare`: "I ticked something off my bucket
+ *     list"); no stamp and no passport button;
  *   - `{ kind: 'complete', code, total }`: a place completed, every one of its `total` landmarks
  *     stamped (15 Dec 2026, the user's wish: "another animation after the first animation saying
  *     you completed a country. well done. share"), after the landmark's own: "Well done!", its
@@ -94,9 +96,12 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
   const { oneShots: ticks } = useOneShotsHere();
 
   // The landmark (its name, slug, item and place) from the session's list, which its card or
-  // the photo's landmark list has already loaded
-  const { landmarks } = useLandmarks(null, { enabled: isLandmark });
+  // the photo's landmark list has already loaded; a bucket list tick's too, for its model (the
+  // tick form's landmark list loaded it)
+  const bucketLandmarkId = isBucket ? celebration.landmarkId || null : null;
+  const { landmarks } = useLandmarks(null, { enabled: isLandmark || Boolean(bucketLandmarkId) });
   const landmark = isLandmark ? landmarks.find((l) => l.id === celebration.landmarkId) || null : null;
+  const bucketLandmark = bucketLandmarkId ? landmarks.find((l) => l.id === bucketLandmarkId) || null : null;
   // Where it is: a UK landmark's nation on a map that splits the UK. A place completed says how
   // many in its words, so it counts none here
   const place = noStamp || isComplete ? null : isLandmark ? (landmark ? landmarkPlace(landmark, splitUk) : null) : celebration.code;
@@ -125,11 +130,11 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
   const shotProgress = shot ? oneShotProgress(ticks.some((t) => t.itemKey === shot.key) ? ticks : [...ticks, { itemKey: shot.key }])[shot.list] : null;
   // The model whose card the tick was on (a country's own map), else the landmark's own
   const model = isLandmark ? modelById(celebration.modelId) || modelForLandmark(landmark) : null;
-  const bucketCode = isBucket ? celebration.countryCode : null;
-  const countryModels = useMemo(
-    () => (isLandmark ? [] : modelsForPlace(isBucket ? bucketCode : celebration.code)),
-    [isLandmark, isBucket, bucketCode, celebration.code],
-  );
+  // A bucket list tick shows only what's its own (21 Dec 2026, the user's wish): the country it
+  // was done in, its landmark's model, its photo. Never the country's other models
+  const bucketCode = isBucket ? celebration.countryCode || null : null;
+  const bucketModel = bucketLandmark ? modelForLandmark(bucketLandmark) : null;
+  const countryModels = useMemo(() => (isLandmark || isBucket ? [] : modelsForPlace(celebration.code)), [isLandmark, isBucket, celebration.code]);
   const placeName = place ? countryName(place) : '';
   const total = placeLandmarks.length;
 
@@ -171,22 +176,13 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
           <CelebrationStars
             seed={isBucket ? celebration.itemId : isOneShot ? celebration.itemKey : isLandmark ? celebration.landmarkId : isComplete ? `complete-${celebration.code}` : celebration.code}
           />
-          {isBucket && (celebration.photoUrl || !bucketCode) ? (
-            <div className='relative grid h-full place-items-center'>
-              {celebration.photoUrl ? (
-                <span className={`${PHOTO_PRINT} rotate-2`} data-celebration-print=''>
-                  <img src={celebration.photoUrl} alt='' className='block aspect-[4/3] w-full object-cover' referrerPolicy='no-referrer' />
-                </span>
-              ) : (
-                <span className='grid size-32 place-items-center rounded-full border-4 border-double border-poster-cream bg-poster-red-strong text-poster-cream shadow-paper motion-safe:animate-model-pop'>
-                  <FaClipboardCheck className='size-14' />
-                </span>
-              )}
-            </div>
-          ) : isBucket ? (
-            <div className='relative grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] lg:nophone:max-w-80'>
-              <CountryCelebrationPicture code={bucketCode} name={countryName(bucketCode)} models={countryModels} />
-            </div>
+          {isBucket ? (
+            <BucketCelebrationPicture
+              code={bucketCode}
+              name={bucketCode ? countryName(bucketCode) : ''}
+              model={bucketModel}
+              photoUrl={celebration.photoUrl || null}
+            />
           ) : isOneShot ? (
             <div className='relative grid h-full place-items-center'>
               <span className={`${PHOTO_PRINT} -rotate-2`} data-celebration-print=''>

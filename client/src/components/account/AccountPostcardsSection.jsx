@@ -6,7 +6,7 @@ import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 // Components
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import ShareLinkBox from '@/components/common/ShareLinkBox';
 import { FORM_BUTTONS, PART_NOTE } from './accountParts';
 // Icons
@@ -137,12 +137,7 @@ function AccountPostcardsSection() {
 
   if (error) return <InlineAlert>{error}</InlineAlert>;
   if (!cards) {
-    return (
-      <div className='grid place-items-center py-2' role='status'>
-        <LoadingSpinner />
-        <span className='sr-only'>Loading your postcards…</span>
-      </div>
-    );
+    return <PanelEmptyState busy shape='postcard' icon={<FaStamp />} title='Loading your postcards…' />;
   }
   return (
     <div className='grid gap-4' data-account-postcards={cards.length}>

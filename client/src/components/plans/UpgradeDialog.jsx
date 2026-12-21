@@ -6,12 +6,14 @@ import { getBilling, startCheckout, startTrial } from '@/api/plansApi';
 import { useAuth } from '@/auth/AuthContext';
 // Constants
 import { ACCOUNT_PAGE_URL, PRICING_PAGE_URL } from '@/utils/constants/routes';
+// Icons
+import { FaTicketAlt } from 'react-icons/fa';
 // Components
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import AppLink from '@/components/common/AppLink';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import IntervalPicker from '@/components/plans/IntervalPicker';
 // Utils
 import { isTopPlan } from '@/utils/constants/plans';
@@ -159,10 +161,7 @@ function UpgradeDialog({ reason, onClose }) {
 
             <InlineAlert>{loadError || error}</InlineAlert>
             {wantsBilling && !billing && !loadError ? (
-              <div className='grid place-items-center py-4' role='status'>
-                <LoadingSpinner md />
-                <span className='sr-only'>Loading your plan…</span>
-              </div>
+              <PanelEmptyState busy shape='card' icon={<FaTicketAlt />} title='Loading your plan…' />
             ) : null}
 
             {choices.length && founding ? (

@@ -17,13 +17,15 @@ import {
 } from '@/utils/data/metaData';
 // Hooks
 import useNavigateToPage from '@/hooks/useNavigateToPage';
+// Icons
+import { FaEnvelope } from 'react-icons/fa';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
 import PageTitleCard from '@/components/common/PageTitleCard';
 import PaperCard from '@/components/common/PaperCard';
 import AppLink from '@/components/common/AppLink';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import IconStamp from '@/components/common/IconStamp';
 
 
 function VerifyEmailPage() {
@@ -170,9 +172,10 @@ function VerifyEmailPage() {
             aria-atomic='true'
           >
             {isVerifying && (
-              <div className='grid place-items-center' aria-hidden='true'>
-                <LoadingSpinner />
-              </div>
+              // The panels' loading stamp, an envelope, turning while the link is checked
+              <span className='grid w-20 justify-self-center'>
+                <IconStamp icon={<FaEnvelope />} busy />
+              </span>
             )}
 
             <p id='verify-email-message' className={`text-lg font-semibold ${isError ? 'text-status-critical' : ''}`}>

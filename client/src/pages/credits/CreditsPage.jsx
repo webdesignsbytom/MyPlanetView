@@ -2,6 +2,8 @@ import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
 // Constants
 import { CREDITS_PAGE_URL } from '@/utils/constants/routes';
 import { CompanyName } from '@/utils/constants/constants';
+// Icons
+import { FaCamera } from 'react-icons/fa';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
@@ -11,7 +13,7 @@ import InlineAlert from '@/components/common/InlineAlert';
 import Button from '@/components/common/Button';
 import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PageLoading from '@/components/common/PageLoading';
 import CreditSection from '@/components/credits/CreditSection';
 // Utils
 import { loadCredits } from '@/utils/credits/loadCredits';
@@ -108,10 +110,7 @@ function CreditsPage() {
             </Button>
           </div>
         ) : !sections ? (
-          <div className='grid place-items-center py-10' role='status'>
-            <LoadingSpinner md />
-            <span className='sr-only'>Loading the credits…</span>
-          </div>
+          <PageLoading icon={<FaCamera />} title='Loading the credits…' />
         ) : (
           shown.map((section) => <CreditSection key={section.id} section={section} />)
         )}

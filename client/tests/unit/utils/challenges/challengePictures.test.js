@@ -49,20 +49,21 @@ describe('the challenges pages’ photos', () => {
   // the questions on the challenges page"
   // The same day, the user's word: "cant use these 2 images on the challenges page cos we already use
   // them on other pages" (Vs mode's friends and the bucket list's skydive were here)
-  it('above the questions are the page’s own marathon and iceberg, CC0, used on no other page', () => {
-    expect(CHALLENGES_BAND_PHOTOS.map((photo) => photo.key)).toEqual(['brussels-marathon', 'iceberg-zodiac']);
-    for (const photo of CHALLENGES_BAND_PHOTOS) {
-      expect(photo.licence, photo.key).toBe('CC0');
-      expect(photo.source, photo.key).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:.*_\(Unsplash\)\.jpg$/);
-      // What the credits page shows of each
-      expect(photo.title && photo.author, photo.key).toBeTruthy();
-    }
-    const [marathon, iceberg] = challengesBandPictures();
+  // The snowboarder in the iceberg's place (21 Dec 2026, the user's wish), their Pixabay download
+  it('above the questions are the page’s own marathon and snowboarder, needing no credit, used on no other page', () => {
+    expect(CHALLENGES_BAND_PHOTOS.map((photo) => photo.key)).toEqual(['brussels-marathon', 'mountain-snowboarder']);
+    const [runners, snowboarder] = CHALLENGES_BAND_PHOTOS;
+    expect(runners).toMatchObject({ licence: 'CC0', author: 'Martins Zemlickis' });
+    expect(runners.source).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:.*_\(Unsplash\)\.jpg$/);
+    expect(snowboarder).toMatchObject({ licence: 'Pixabay Content License', author: 'mzarkova', source: 'https://pixabay.com/photos/woman-2982387/' });
+    // What the credits page shows of each
+    for (const photo of CHALLENGES_BAND_PHOTOS) expect(photo.title && photo.author, photo.key).toBeTruthy();
+    const [marathon, snow] = challengesBandPictures();
     expect(marathon.avif).toMatch(/challenges\/brussels-marathon-640\.avif 640w, .*challenges\/brussels-marathon-1200\.avif 1200w$/);
-    expect(iceberg.webp).toMatch(/challenges\/iceberg-zodiac-640\.webp 640w, .*challenges\/iceberg-zodiac-1200\.webp 1200w$/);
+    expect(snow.webp).toMatch(/challenges\/mountain-snowboarder-640\.webp 640w, .*challenges\/mountain-snowboarder-1200\.webp 1200w$/);
     // Neither is another page's photo
     const elsewhere = [...vsHeroPictures(), ...heroPictures()].map((picture) => picture.src);
-    for (const picture of [marathon, iceberg]) expect(elsewhere).not.toContain(picture.src);
+    for (const picture of [marathon, snow]) expect(elsewhere).not.toContain(picture.src);
   });
 });
 

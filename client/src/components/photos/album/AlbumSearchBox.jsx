@@ -4,7 +4,7 @@ import { FaSearch } from 'react-icons/fa';
 // Hooks
 import usePhotoSearchResults from '@/hooks/usePhotoSearchResults';
 // Components
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import TextInput from '@/components/ui/TextInput';
 // Utils
 import { PHOTO_SEARCH_MAX, groupResults, photoCountWords, resultWords } from '@/utils/photos/photoSearch';
@@ -96,10 +96,7 @@ function AlbumSearchBox({ source, onChoose, placeholder = 'Search photos…' }) 
           data-search-results=''
         >
           {found.loading && !found.results.length ? (
-            <div className='grid place-items-center py-2' role='status'>
-              <LoadingSpinner />
-              <span className='sr-only'>Searching…</span>
-            </div>
+            <PanelEmptyState busy shape='row' icon={<FaSearch />} title='Searching…' />
           ) : found.error ? (
             <p role='alert' className='text-sm text-status-critical'>
               {found.error}

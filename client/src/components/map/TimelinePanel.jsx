@@ -13,7 +13,6 @@ import PanelEmptyState from './PanelEmptyState';
 import MomentStamp from '@/components/moments/MomentStamp';
 import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
 // Utils
 import { MOMENT_KIND_LABELS } from '@/utils/moments/momentKinds';
 import { formatMomentDate } from '@/utils/moments/momentDates';
@@ -208,10 +207,7 @@ function TimelinePanel({ momentSource, trips = [], travellers = [], shareCode = 
       ) : null}
 
       {loading ? (
-        <div className='grid place-items-center py-2' role='status'>
-          <LoadingSpinner />
-          <span className='sr-only'>Loading more of the story…</span>
-        </div>
+        <PanelEmptyState busy shape='row' icon={<FaHistory />} title='Loading more of the story…' />
       ) : null}
       {nextCursor && !loading ? (
         <button type='button' onClick={list.loadMore} className='justify-self-start text-sm font-medium underline underline-offset-2'>

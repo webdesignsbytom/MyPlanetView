@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useState } from 'react';
 // Icons
-import { FaShareAlt, FaStar } from 'react-icons/fa';
+import { FaAward, FaShareAlt, FaStar } from 'react-icons/fa';
 // Hooks
 import useModalA11y from '@/hooks/useModalA11y';
 import useOneShotPhotos from '@/hooks/useOneShotPhotos';
@@ -8,7 +8,7 @@ import useOneShotPhotos from '@/hooks/useOneShotPhotos';
 import Button from '@/components/common/Button';
 import CloseStamp from '@/components/common/CloseStamp';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import EntryStamp from '@/components/passport/EntryStamp';
 import LandmarkStamp from '@/components/passport/LandmarkStamp';
 import OneShotPicture from '@/components/oneShots/OneShotPicture';
@@ -174,9 +174,8 @@ function BadgeStoryDialog({ badge, where, traveller = null, onShare = null, onCl
                 How you earned it
               </h3>
               {state.loading ? (
-                <div className='grid place-items-center py-4' role='status' data-badge-story-loading=''>
-                  <LoadingSpinner md />
-                  <span className='sr-only'>Finding what earned it…</span>
+                <div className='grid' data-badge-story-loading=''>
+                  <PanelEmptyState busy shape='card' icon={<FaAward />} title='Finding what earned it…' />
                 </div>
               ) : null}
               <InlineAlert>{state.error}</InlineAlert>

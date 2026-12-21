@@ -351,6 +351,10 @@ test.describe('The bucket list', () => {
       await expect(party).toHaveAttribute('data-celebration', 'bucket');
       await expect(party.getByText('Ticked off!')).toBeVisible();
       await expect(party.locator('[data-celebration-progress]')).toHaveText('3 of 8 done.');
+      // Only what's its own (21 Dec 2026, the user's wish): Egypt's outline, none of Egypt's models
+      await expect(party.locator('[data-bucket-picture]')).toHaveAttribute('data-bucket-picture', 'outline');
+      await expect(party.locator('[data-celebration-outline="EG"]')).toBeVisible();
+      await expect(party.locator('[data-celebration-model]')).toHaveCount(0);
       await party.getByRole('button', { name: 'Carry on' }).click();
 
       // Then Egypt's own, as marked from the country list, but dated by the tick's day, not today
@@ -365,6 +369,47 @@ test.describe('The bucket list', () => {
       await expect(panel.locator('[data-bucket-item="bucket-dolphins"]')).toContainText('3 Mar 2024 · Egypt');
       // The first thing done in 2024: that year's badge
       await expect(page.getByRole('status').filter({ hasText: 'Done in 2024' })).toBeVisible();
+    });
+
+    // 21 Dec 2026, the user's report: ticking off "Climb Kilimanjaro" showed Tanzania's three tallest
+    // models, Ngorongoro and the Serengeti with it. Now the outline of where it was done, its own
+    // landmark's model in front, and a photo beside them when one was added
+    test('a tick shows its own landmark’s model in front of the country’s outline, and its photo beside them', async ({ page }) => {
+      await openMap(page);
+      const panel = await openTool(page, 'Bucket list', 'Bucket list');
+      await panel.getByRole('button', { name: 'Tick off Climb Kilimanjaro' }).click();
+      const tick = page.getByRole('dialog', { name: 'Tick it off: Climb Kilimanjaro' });
+      // The item's place and landmark to start with
+      await expect(tick.getByRole('combobox', { name: 'Landmark' })).toHaveValue(/.+/);
+      await tick.getByRole('button', { name: 'Upload new photos' }).click();
+      const uploads = page.getByRole('dialog', { name: 'Upload photos' });
+      await uploads.getByLabel(/choose photos/i).setInputFiles(await makeJpeg(page, { name: 'summit.jpg' }));
+      await expect(uploads.locator('[data-upload-preview="done"]')).toHaveCount(1);
+      await uploads.getByRole('button', { name: 'Done' }).click();
+      await tick.getByRole('button', { name: 'Tick it off', exact: true }).click();
+
+      const party = celebrationOf(page, 'Climb Kilimanjaro');
+      await expect(party).toBeVisible();
+      const picture = party.locator('[data-bucket-picture]');
+      await expect(picture).toHaveAttribute('data-bucket-picture', 'outline model photo');
+      await expect(party.locator('[data-celebration-outline="TZ"]')).toBeVisible();
+      // Its own model alone: never Ngorongoro or the Serengeti
+      await expect(party.locator('[data-celebration-model]')).toHaveCount(1);
+      await expect(party.locator('[data-celebration-model]')).toHaveAttribute('data-celebration-model', 'kilimanjaro');
+      await expect(party.locator('[data-celebration-print] img')).toBeVisible();
+      // All three inside the picture's box, the photo to the right of the outline's middle
+      const box = await party.locator('[data-celebration-picture]').boundingBox();
+      for (const part of ['[data-celebration-outline="TZ"]', '[data-celebration-model]', '[data-celebration-print]']) {
+        const shown = await party.locator(part).boundingBox();
+        expect(shown.width).toBeGreaterThan(0);
+        expect(shown.x).toBeGreaterThanOrEqual(box.x - 24);
+        expect(shown.x + shown.width).toBeLessThanOrEqual(box.x + box.width + 24);
+      }
+      const outline = await party.locator('[data-celebration-outline="TZ"]').boundingBox();
+      const print = await party.locator('[data-celebration-print]').boundingBox();
+      expect(print.x + print.width / 2).toBeGreaterThan(outline.x + outline.width / 2);
+      await party.getByRole('button', { name: 'Carry on' }).click();
+      await expect(page.locator('[data-celebration]')).toHaveCount(0);
     });
 
     // 14 Dec 2026, the user's report: "cant seem to add a photo to the bucket list check off section"

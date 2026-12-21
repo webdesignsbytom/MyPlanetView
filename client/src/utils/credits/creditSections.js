@@ -19,7 +19,7 @@ import {
   plansPicture,
   travellerPicture,
 } from '@/utils/about/aboutPictures';
-import { BACK_TO_MAP_PHOTO, backToMapPicture } from '@/utils/layout/backToMapPhoto';
+import { BACK_TO_MAP_PHOTO, USA_LANDMARKS_MAP_PHOTO, backToMapPicture, usaLandmarksPicture } from '@/utils/layout/backToMapPhoto';
 import {
   CHALLENGES_BAND_PHOTOS,
   CHALLENGES_HERO_SLUGS,
@@ -105,7 +105,10 @@ const entry = (id, name, place, from, { picture = null, note = null, link = null
 
 // Where the banners back to the map are (components/common/CallToAction.jsx)
 export const BACK_TO_MAP_PLACES =
-  'The banner at the foot of the About and FAQ pages, the country guides and their index, the month pages, the daily landmark and every trip’s page';
+  'The banner at the foot of the About and FAQ pages, the country guides and their index, the month pages and every trip’s page';
+
+// Where the United States' map is (components/daily/DailyCta.jsx)
+export const USA_LANDMARKS_MAP_PLACE = 'The banner at the foot of the daily landmark game';
 
 const byName = (a, b) => a.name.localeCompare(b.name, 'en');
 
@@ -158,8 +161,14 @@ function pagesSection({ photos, nameOf }) {
       entry(`about:${photo.key}`, photo.title, 'Under “How it works”', photo, { picture: pictureOf(aboutBandPictures()[at]) }),
     ),
   ];
-  // Every page's banner back to the map (20 Dec 2026): one photo, its own credit, shown whole
-  const banners = [entry('banners:world-map', BACK_TO_MAP_PHOTO.title, BACK_TO_MAP_PLACES, BACK_TO_MAP_PHOTO, { picture: pictureOf(backToMapPicture()) })];
+  // Every page's banner back to the map (20 Dec 2026): one picture, shown whole; the daily
+  // landmark's its own (21 Dec 2026), the United States' map
+  const banners = [
+    entry('banners:world-map', BACK_TO_MAP_PHOTO.title, BACK_TO_MAP_PLACES, BACK_TO_MAP_PHOTO, { picture: pictureOf(backToMapPicture()) }),
+    entry('banners:united-states-landmarks-map', USA_LANDMARKS_MAP_PHOTO.title, USA_LANDMARKS_MAP_PLACE, USA_LANDMARKS_MAP_PHOTO, {
+      picture: pictureOf(usaLandmarksPicture()),
+    }),
+  ];
   const pricing = Object.entries(PRICING_PHOTO_SLUGS).map(([place, slug]) =>
     fromLandmark(slug, { id: `pricing-${place.toLowerCase()}`, place: PRICING_PHOTO_PLACES[place] }, pricingPicture(place)),
   );
@@ -180,8 +189,8 @@ function pagesSection({ photos, nameOf }) {
         ? entry(`challenges:${slug}`, own.title, page.place, own, { picture: pictureOf(challengesHeroPictures()[at]) })
         : fromLandmark(slug, page, challengesHeroPictures()[at]);
     }),
-    // The two above "How challenges work" (21 Dec 2026): Vs mode's and the bucket list's, whole,
-    // with their own credits
+    // The two above "How challenges work" (21 Dec 2026): the page's own, the marathon (CC0) and the
+    // snowboarder (Pixabay's), with their own credits
     ...CHALLENGES_BAND_PHOTOS.map((photo, at) =>
       entry(`challenges-band:${photo.key}`, photo.title, 'Above “How challenges work”', photo, { picture: pictureOf(challengesBandPictures()[at]) }),
     ),

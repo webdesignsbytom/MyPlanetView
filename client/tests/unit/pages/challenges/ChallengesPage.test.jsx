@@ -120,10 +120,10 @@ describe('ChallengesPage', () => {
     const prints = band.querySelectorAll('[data-challenges-band-print] img');
     expect(prints).toHaveLength(2);
     for (const img of prints) expect(img.getAttribute('loading')).toBe('lazy');
-    // Runners in the Brussels marathon, then a boat passing an iceberg: the page's own (21 Dec 2026)
+    // Runners in the Brussels marathon, then a snowboarder on a mountain top: the page's own (21 Dec 2026)
     const keys = [...band.querySelectorAll('[data-challenges-band-print]')].map((print) => print.getAttribute('data-challenges-band-print'));
-    expect(keys).toEqual(['brussels-marathon', 'iceberg-zodiac']);
-    expect(prints[1].getAttribute('src')).toContain('iceberg-zodiac');
+    expect(keys).toEqual(['brussels-marathon', 'mountain-snowboarder']);
+    expect(prints[1].getAttribute('src')).toContain('mountain-snowboarder');
     // The postmarks where About's are, each its own words, ink and drawing
     const about = { name: 'bottom-[17%]', game: 'top-[14%]', first: '-translate-x-2/3', finish: '-translate-x-1/3' };
     const words = { name: 'MY PLANET', game: 'GAME', first: 'FIRST', finish: 'FINISH' };

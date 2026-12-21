@@ -89,9 +89,8 @@ M['lehua'] = material('lehua', '#d23a2f', 0.6)
 M['steam'] = material('volcanicSteam', '#e9ebee', 0.9, vary='#d7dbe0', vary_scale=3, sss=0.12)
 M['gas'] = material('vog', '#c7c4c0', 0.9, vary='#b8b4af', vary_scale=3, sss=0.1)
 
-EDGE = 0.06
 CAL = (0.08, 0.28, 0.98, 0.74)             # the caldera: middle, half axes
-PIT = (0.2, 0.36, 0.38)                     # Halemaʻumaʻu: middle, radius
+PIT = (0.2, 0.36, 0.42)                     # Halemaʻumaʻu: middle, radius
 FLOOR_Z, LAKE_Z = 0.07, -0.035
 SULPHUR = [(-0.62, -0.42, 0.12), (-0.4, -0.58, 0.08), (0.82, -0.36, 0.09)]
 
@@ -122,9 +121,7 @@ def H(x, y):
         if r < 1.0:                                              # Halemaʻumaʻu: a pit inside the caldera, a terrace part way down, its lake at the bottom
             mid = LAKE_Z + 0.5 * (floor - LAKE_Z)
             h = mid + (floor - mid) * smoothstep(0.92, 1.0, r) if r > 0.8 else LAKE_Z + (mid - LAKE_Z) * smoothstep(0.7, 0.8, r)
-    fade = min(1.0, max(0.0, (1.47 - math.hypot(x, y)) / EDGE))
-    fade = fade * fade * (3 - 2 * fade)
-    return h * fade
+    return h                                                     # cut straight at the edge: no slope down to the rim
 
 
 NAMES = ['basalt', 'flowNew', 'wall', 'ash', 'sulphur', 'scrubland', 'lake', 'oldFlow']
@@ -143,6 +140,8 @@ def pick(z, nz, x, y):
     if nz < 0.62:
         return NAMES.index('wall')
     if e < 1.0:
+        if z > FLOOR_Z + 0.04:
+            return NAMES.index('ash')                     # the rim's top, never the floor's fresh black lava
         return NAMES.index('flowNew' if r > 1.05 or nz > 0.9 else 'wall')
     for sx, sy, sr in SULPHUR:
         if math.hypot(x - sx, y - sy) < sr * (1.0 + 0.3 * nz2(x, y, 12)):
@@ -151,11 +150,12 @@ def pick(z, nz, x, y):
         return NAMES.index('scrubland')
     if e < 1.18:
         return NAMES.index('ash')
-    # fresher flows in tongues down the shield
-    flow = math.sin(x * 4.0 + 2.2 * nz2(x, y, 2) + y * 1.5)
-    if flow > 0.6:
+    # fresher flows in narrow tongues running down the shield from the caldera
+    a = math.atan2(y - CAL[1], x - CAL[0])
+    flow = math.sin(a * 9.0 + 2.4 * nz2(x, y, 2.5) + 1.5 * math.hypot(x, y))
+    if flow > 0.8:
         return NAMES.index('flowNew')
-    return NAMES.index('oldFlow' if flow < -0.55 else 'basalt')
+    return NAMES.index('oldFlow' if flow < -0.85 else 'basalt')
 
 
 land = ground_tile(H, [M[n] for n in NAMES], pick, rings=320, segs=960)
@@ -189,7 +189,7 @@ blob_cloud('gasPlume', M['gas'], GAS, subdivisions=2)
 
 # ------------------------------------------------------------------ the ʻōhiʻa forest on the wetter side, scattered trees and scrub elsewhere
 TREES = []
-for p in scatter_on(land, 30000, (-1.5, 1.5, -1.5, 1.5), lambda p, m: math.hypot(p.x, p.y) < 1.42, seed=4):
+for p in scatter_on(land, 30000, (-1.5, 1.5, -1.5, 1.5), lambda p, m: math.hypot(p.x, p.y) < 1.44, seed=4):
     if cal_e(p.x, p.y) < 1.14:
         continue
     dense = forest_side(p.x, p.y)

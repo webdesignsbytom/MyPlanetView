@@ -975,12 +975,14 @@ def layered(name, colours, scale=6.0, distortion=2.0, rough=0.8, bump=0.3, bump_
     return mat
 
 
-def ground_tile(height, mats, pick, rings=300, segs=900, side=None):
+def ground_tile(height, mats, pick, rings=300, segs=900, side=None, side_rows=1):
     """The ground and the base's turf as one piece, for a landscape (use with setup(base=False)): a
     surface over the whole base, height(x, y) above G (below G too, down to the wood), its edge
     rounded as the turf's is and dropping straight down the turf's depth to the wooden base, the side
-    in the ground's own material there (or mats[side]), so no seam or step shows between the model
-    and its rim. Lays the wood too. Bring height to about 0 at the edge for the usual rim's depth."""
+    in the ground's own material there (or mats[side]; or, with side a function side(z, x, y) of a
+    side face's middle, z above G, the cut in bands of rock, side_rows of them down the side), so no
+    seam or step shows between the model and its rim. Lays the wood too. Bring height to about 0 at
+    the edge for the usual rim's depth."""
     cylinder('plinth', M['wood'], PLINTH_R, TURF, (0, 0, G - 2 * TURF), segs=128, bevel=0.01)
     rin = PLINTH_R - 0.01
     bm = bmesh.new()
@@ -1006,13 +1008,22 @@ def ground_tile(height, mats, pick, rings=300, segs=900, side=None):
     rims = [edge]
     for r, dz in prof:
         rims.append([bm.verts.new((r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs), edge[k].co.z + dz)) for k in range(segs)])
-    rims.append([bm.verts.new((PLINTH_R * math.cos(2 * math.pi * k / segs), PLINTH_R * math.sin(2 * math.pi * k / segs), G - TURF)) for k in range(segs)])
+    lip = rims[-1]                                        # the edge's foot, where the side goes straight down
+    for row in range(1, side_rows + 1):
+        rims.append([bm.verts.new((PLINTH_R * math.cos(2 * math.pi * k / segs), PLINTH_R * math.sin(2 * math.pi * k / segs),
+                                   lip[k].co.z + (G - TURF - lip[k].co.z) * row / side_rows)) for k in range(segs)])
     sides = []
     for a, b in zip(rims, rims[1:]):
         for k in range(segs):
             j = (k + 1) % segs
             f = bm.faces.new((a[k], b[k], b[j], a[j]))
-            f.material_index = outer[k].material_index if side is None else side
+            if side is None:
+                f.material_index = outer[k].material_index
+            elif callable(side):
+                c = f.calc_center_median()
+                f.material_index = side(c.z - G, c.x, c.y)
+            else:
+                f.material_index = side
             sides.append(f)
     bottom = bm.faces.new(list(reversed(rims[-1])))
     bottom.material_index = 0

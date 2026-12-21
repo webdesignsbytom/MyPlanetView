@@ -1,28 +1,25 @@
 import React, { useCallback, useEffect, useState } from 'react';
 // Api
 import { getAdminGifts, getAdminReferrals } from '@/api/adminApi';
+// Icons
+import { FaGift } from 'react-icons/fa';
 // Components
 import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import GiftAdminItem from './GiftAdminItem';
 // Utils
 import { referralWords, whenWords } from '@/utils/admin/adminWords';
 import { ADMIN_ROW } from '@/utils/layout/adminStyles';
 
-/** A list that may still be loading, may have failed, or may be empty */
-function ListBody({ items, error, empty, children }) {
+/** A list that may still be loading (the album's loading stamp, a gift, `loading` its words), may
+ * have failed, or may be empty */
+function ListBody({ items, error, empty, loading, children }) {
   if (error) return <InlineAlert>{error}</InlineAlert>;
-  if (items === null) {
-    return (
-      <div className='grid place-items-center py-4' aria-busy='true'>
-        <LoadingSpinner lg />
-      </div>
-    );
-  }
+  if (items === null) return <PanelEmptyState busy shape='card' icon={<FaGift />} title={loading} />;
   if (!items.length) return <p className='text-center'>{empty}</p>;
   return children;
 }
@@ -103,7 +100,7 @@ function AdminGiftsMainContainer() {
           </Button>
         }
       >
-        <ListBody items={latest} error={latestError} empty='No gifts bought yet.'>
+        <ListBody items={latest} error={latestError} empty='No gifts bought yet.' loading='Loading the gifts…'>
           <ul className='grid gap-3 lg:grid-cols-2' aria-label='Gifts bought lately'>
             {(latest || []).map((gift) => (
               <li key={gift.id} className='grid'>
@@ -118,7 +115,7 @@ function AdminGiftsMainContainer() {
         <p className='text-sm'>
           A member earns one when a friend who signed up with their invite link first pays: a month off their bill if they pay, else a month of a plan, at most 12 a year.
         </p>
-        <ListBody items={rewards} error={rewardsError} empty='No referral rewards yet.'>
+        <ListBody items={rewards} error={rewardsError} empty='No referral rewards yet.' loading='Loading the rewards…'>
           <ul className='grid gap-2' aria-label='Referral rewards'>
             {(rewards || []).map((reward) => (
               <li key={reward.id} className={`${ADMIN_ROW} text-sm sm:grid-cols-[minmax(0,1fr)_auto]`} data-admin-reward={reward.kind}>

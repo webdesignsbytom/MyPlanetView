@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 // Api
 import { createPlanGrant, endPlanGrant, getPlanGrants } from '@/api/plansApi';
+// Icons
+import { FaTicketAlt } from 'react-icons/fa';
 // Components
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
@@ -9,7 +11,7 @@ import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
 import CheckboxInput from '@/components/ui/CheckboxInput';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 // Utils
 import { GRANT_MONTHS, MAX_EXTRA_MAPS, PAID_PLAN_IDS, planOf } from '@/utils/constants/plans';
 import { isForLife } from '@/utils/plans/promoCodes';
@@ -95,10 +97,7 @@ function UserPlanDialog({ user, onClose }) {
       {notice ? <InlineAlert tone='good'>{notice}</InlineAlert> : null}
 
       {!state && !error ? (
-        <div className='grid place-items-center py-4' role='status'>
-          <LoadingSpinner md />
-          <span className='sr-only'>Loading their memberships…</span>
-        </div>
+        <PanelEmptyState busy shape='card' icon={<FaTicketAlt />} title='Loading their memberships…' />
       ) : null}
 
       {state ? (

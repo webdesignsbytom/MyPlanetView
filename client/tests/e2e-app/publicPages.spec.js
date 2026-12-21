@@ -37,12 +37,14 @@ test.describe('Public pages', () => {
   // the map, "the same style of this choose your travel class container", with "a image of a map"
   test('every banner back to the map is the ticket with a compass on an old map, its photo on the right or on top', { tag: '@phone' }, async ({ page }) => {
     const wide = page.viewportSize().width >= 1024;
-    for (const path of ['/about', '/faq', '/daily-landmark-game']) {
+    // The daily landmark's is the United States' map with its landmarks (21 Dec 2026, the user's wish)
+    const pictures = { '/about': 'world-map', '/faq': 'world-map', '/daily-landmark-game': 'united-states-landmarks-map' };
+    for (const [path, picture] of Object.entries(pictures)) {
       await page.goto(path);
       const banner = page.locator('section[data-call-to-action]');
       await banner.scrollIntoViewIfNeeded();
       await expect(banner).toHaveClass(/stub-ticket/);
-      const photo = banner.locator('[data-call-to-action-photo="world-map"] img');
+      const photo = banner.locator(`[data-call-to-action-photo="${picture}"] img`);
       await expect.poll(() => photo.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
       // A link to the map (signed in, as mock mode is) and the dashed line under the title
       await expect(banner.locator('a').first()).toHaveAttribute('href', '/map');
@@ -515,14 +517,22 @@ test.describe('Public pages', () => {
       probe.remove();
       return colour;
     }));
-    // The poster and Angkor Wat as prints, both drawn; no stamp or credit there (the user's wish:
-    // the stamp is under the Overview heading, the photo credited on the credits page)
+    // The poster and Angkor Wat as prints, both drawn; no entry stamp or credit there (the user's
+    // wish: the entry stamp is under the Overview heading, the photo credited on the credits page)
     for (const print of ['poster', 'landmark']) {
       const img = hero.locator(`[data-guide-print="${print}"] img`);
       await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
     }
     await expect(hero.locator('figcaption')).toHaveCount(0);
     await expect(hero.locator('[data-guide-stamp]')).toHaveCount(0);
+    // A "Safe travels" postmark (21 Dec 2026, the user's wish: "a travel stamp here"), above the
+    // landmark's photo and left of the poster, overlapping the photo's top
+    const postmark = await hero.locator('[data-guide-postmark]').boundingBox();
+    const photo = await hero.locator('[data-guide-print="landmark"]').boundingBox();
+    const poster = await hero.locator('[data-guide-print="poster"]').boundingBox();
+    expect(postmark.y).toBeLessThan(photo.y);
+    expect(postmark.y + postmark.height).toBeGreaterThan(photo.y);
+    expect(postmark.x + postmark.width).toBeLessThan(poster.x + poster.width / 2);
     await expect(page.locator('[data-guide-overview] [data-guide-stamp]')).toHaveText(/Chum reap suor/i);
 
     // The parts in order, the words straight on the page (mock mode signs the test user in, so

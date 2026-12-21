@@ -61,7 +61,7 @@ test.describe('Friends challenges', () => {
     await expect(prints).toHaveCount(2);
     // The page's own photos (21 Dec 2026, the user's word: no other page's)
     await expect(band.locator('[data-challenges-band-print]').nth(0)).toHaveAttribute('data-challenges-band-print', 'brussels-marathon');
-    await expect(band.locator('[data-challenges-band-print]').nth(1)).toHaveAttribute('data-challenges-band-print', 'iceberg-zodiac');
+    await expect(band.locator('[data-challenges-band-print]').nth(1)).toHaveAttribute('data-challenges-band-print', 'mountain-snowboarder');
     // Both loaded once near the screen
     await expect.poll(() => prints.evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0))).toBe(true);
     // Under Vs mode, over the questions

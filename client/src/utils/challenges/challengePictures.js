@@ -35,10 +35,10 @@ import marathon640Avif from '@/assets/challenges/brussels-marathon-640.avif';
 import marathon640Webp from '@/assets/challenges/brussels-marathon-640.webp';
 import marathon1200Avif from '@/assets/challenges/brussels-marathon-1200.avif';
 import marathon1200Webp from '@/assets/challenges/brussels-marathon-1200.webp';
-import zodiac640Avif from '@/assets/challenges/iceberg-zodiac-640.avif';
-import zodiac640Webp from '@/assets/challenges/iceberg-zodiac-640.webp';
-import zodiac1200Avif from '@/assets/challenges/iceberg-zodiac-1200.avif';
-import zodiac1200Webp from '@/assets/challenges/iceberg-zodiac-1200.webp';
+import snowboarder640Avif from '@/assets/challenges/mountain-snowboarder-640.avif';
+import snowboarder640Webp from '@/assets/challenges/mountain-snowboarder-640.webp';
+import snowboarder1200Avif from '@/assets/challenges/mountain-snowboarder-1200.avif';
+import snowboarder1200Webp from '@/assets/challenges/mountain-snowboarder-1200.webp';
 import { printPicture } from '@/utils/layout/heroPrints';
 
 /**
@@ -84,15 +84,17 @@ export const challengesHeroPictures = () => CHALLENGES_HERO_SLUGS.map((slug) => 
 /**
  * The two prints above "How challenges work" (21 Dec 2026, the user's wish: "two images just like
  * the about page hero, with the stamps"), left then right, each `{ key, files, title, author,
- * licence, source }`: runners in the Brussels marathon and an expedition's boat passing an iceberg,
- * both CC0 from Wikimedia Commons (Unsplash's), the page's own (the same day, the user's word: "cant
- * use these 2 images on the challenges page cos we already use them on other pages": Vs mode's
- * friends and the bucket list's skydive were here). Each a 1920 px copy cut to 3:2 from the middle,
- * AVIF (4:2:0) and WebP at 640 and 1200 wide; the marathon's crowd softened a little (blur 0.6) at
- * AVIF 45, WebP 72, as the zipline's, its detail making it far heavier than the others. The red
- * "Game on" postmark on the right print's top corner sits on the iceberg's pale sky, and the green
- * "First place" half over the left one's top edge on the street's sky. Neither licence asks for a
- * credit, so no credit line; the credits page lists them here too.
+ * licence, source }`: runners in the Brussels marathon, CC0 from Wikimedia Commons (Unsplash's),
+ * and a snowboarder resting on a snowy mountain top, the user's Pixabay download (21 Dec 2026, the
+ * user's wish, in an expedition's boat passing an iceberg's place), the page's own (the same day,
+ * the user's word: "cant use these 2 images on the challenges page cos we already use them on other
+ * pages": Vs mode's friends and the bucket list's skydive were here). The marathon a 1920 px copy
+ * cut to 3:2 from the middle, its crowd softened a little (blur 0.6) at AVIF 45, WebP 72, as the
+ * zipline's, its detail making it far heavier than the others; the snowboarder whole (5205 × 3470,
+ * already 3:2) at AVIF 55 (4:2:0), WebP 80; each at 640 and 1200 wide. The red "Game on" postmark
+ * on the right print's top corner sits on the snowboarder's pale sky, and the green "First place"
+ * half over the left one's top edge on the street's sky. Neither licence asks for a credit, so no
+ * credit line; the credits page lists them here too.
  */
 export const CHALLENGES_BAND_PHOTOS = Object.freeze([
   Object.freeze({
@@ -104,12 +106,12 @@ export const CHALLENGES_BAND_PHOTOS = Object.freeze([
     source: 'https://commons.wikimedia.org/wiki/File:Brussels_marathon_runners_(Unsplash).jpg',
   }),
   Object.freeze({
-    key: 'iceberg-zodiac',
-    files: { 640: [zodiac640Avif, zodiac640Webp], 1200: [zodiac1200Avif, zodiac1200Webp] },
-    title: 'A boat passing an iceberg',
-    author: 'Yuriy Rzhemovskiy',
-    licence: 'CC0',
-    source: 'https://commons.wikimedia.org/wiki/File:Zodiac_passing_by_a_small_piece_of_an_iceberg_(Unsplash).jpg',
+    key: 'mountain-snowboarder',
+    files: { 640: [snowboarder640Avif, snowboarder640Webp], 1200: [snowboarder1200Avif, snowboarder1200Webp] },
+    title: 'A snowboarder resting on a snowy mountain top',
+    author: 'mzarkova',
+    licence: 'Pixabay Content License',
+    source: 'https://pixabay.com/photos/woman-2982387/',
   }),
 ]);
 

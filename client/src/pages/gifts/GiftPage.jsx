@@ -8,13 +8,15 @@ import { useAuth } from '@/auth/AuthContext';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 // Constants
 import { ACCOUNT_PAGE_URL, GIFT_PAGE_URL, LOGIN_PAGE_URL, MAP_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
+// Icons
+import { FaGift } from 'react-icons/fa';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
 import TravelTicket from '@/components/auth/TravelTicket';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 // Utils
 import { giftTitle } from '@/utils/gifts/giftWords';
 import { formatDay } from '@/utils/functions/dates';
@@ -73,10 +75,7 @@ function GiftPage() {
         >
           <div className='grid gap-4' data-gift-status={gift?.status}>
             {!gift && !error ? (
-              <div className='grid place-items-center py-10' role='status'>
-                <LoadingSpinner md />
-                <span className='sr-only'>Opening the gift…</span>
-              </div>
+              <PanelEmptyState busy shape='card' icon={<FaGift />} title='Opening the gift…' />
             ) : null}
             <InlineAlert>{error}</InlineAlert>
             {gift ? (

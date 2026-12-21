@@ -157,18 +157,56 @@ describe('PrintsHero', () => {
     expect([...right.querySelectorAll('[data-test-print]')].map((print) => print.getAttribute('data-test-print'))).toEqual(['d', 'e', 'f']);
     expect(left.className).toContain('lg:col-start-1');
     expect(right.className).toContain('lg:col-start-3');
-    // Each placed in its side's box, stepping down it, the right side the left turned round
+    // From sm each placed in its side's box, stepping down it, the right side the left turned round
     const placeOf = (side) => [...side.querySelectorAll('[data-test-print]')].map((print) => print.className);
     expect(placeOf(left).every((names) => names.includes('absolute'))).toBe(true);
-    expect(placeOf(left)[0]).toContain('left-0 top-0');
-    expect(placeOf(right)[0]).toContain('right-0');
-    expect(placeOf(left)[2]).toContain('top-[58%]');
+    expect(placeOf(left)[0]).toContain('sm:left-0 sm:top-0');
+    expect(placeOf(right)[0]).toContain('sm:right-0');
+    expect(placeOf(left)[2]).toContain('sm:top-[64%]');
+    // The middle ones, nearest the words, the biggest and in front (21 Dec 2026, the user's wish:
+    // "make the middle images bigger")
+    expect(placeOf(left)[1]).toContain('sm:w-[78%]');
+    expect(placeOf(right)[1]).toContain('sm:w-[78%]');
+    expect(placeOf(left)[1]).toContain('z-10');
+    expect(placeOf(right)[1]).toContain('sm:z-10');
+    for (const names of [placeOf(left)[0], placeOf(left)[2]]) expect(names).not.toContain('z-10');
     // Drawn at their own small size, so a browser fetches the smaller copy
-    expect(left.querySelector('img').getAttribute('sizes')).toBe('(min-width: 1024px) 260px, 30vw');
+    const sizesOf = (side) => [...side.querySelectorAll('img')].map((img) => img.getAttribute('sizes'));
+    expect(sizesOf(left)).toEqual([
+      '(min-width: 1024px) 260px, (min-width: 640px) 30vw, 46vw',
+      '(min-width: 1024px) 330px, (min-width: 640px) 36vw, 62vw',
+      '(min-width: 1024px) 260px, (min-width: 640px) 30vw, 46vw',
+    ]);
     // Each side's stamps inside its own box
     expect(left.querySelector('[data-left-stamp]')).toBeTruthy();
     expect(right.querySelector('[data-right-stamp]')).toBeTruthy();
     expect(left.querySelector('[data-right-stamp]')).toBeNull();
+  });
+
+  // The same day, the user's wish: "on small screens i think we will need just 5 images and
+  // arranged from the center"
+  it('on a phone lays five of the six out from the middle of one box, leaving one out', () => {
+    const six = ['a', 'b', 'c', 'd', 'e', 'f'].map(picture);
+    const { container } = show({ printsAt: 'sides', postmark: null, pictures: six });
+    const prints = container.querySelector('[data-test-prints]');
+    // One box below sm, each side's own stepping aside
+    expect(prints.className).toContain('max-sm:block');
+    expect(prints.className).toContain('max-sm:aspect-[10/9]');
+    for (const side of prints.querySelectorAll('[data-test-side]')) expect(side.className).toContain('max-sm:contents');
+    const print = (key) => prints.querySelector(`[data-test-print="${key}"]`);
+    // The left side's middle one in the middle, the biggest
+    expect(print('b').className).toContain('max-sm:left-[19%] max-sm:top-[26%] max-sm:w-[62%]');
+    // The rest in the corners round it, but the left side's bottom one, left out and never
+    // fetched there
+    for (const key of ['a', 'd', 'e', 'f']) expect(print(key).className).toContain('max-sm:w-[46%]');
+    expect(print('c').className).toContain('max-sm:hidden');
+    expect(print('c').querySelector('img').getAttribute('loading')).toBe('lazy');
+    expect(print('a').querySelector('img').getAttribute('loading')).toBeNull();
+  });
+
+  it('keeps two pictures at the sides in one row at every width', () => {
+    const { container } = show({ printsAt: 'sides', postmark: null, pictures: [picture('left'), picture('right')] });
+    expect(container.querySelector('[data-test-prints]').className).not.toContain('max-sm:block');
   });
 
   it('with two pictures at the sides, draws them at the usual print size', () => {

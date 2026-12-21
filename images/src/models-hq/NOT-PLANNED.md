@@ -1,10 +1,10 @@
 # Not planned yet: the models with no high-quality version
 
 Every landmark model still in the cartoon look and on no batch in HQ-MODELS.md, as of 19 Dec 2026
-(363 of the site's 885; batches 48 and 49 left out, as they're planned). When models are picked
+(356 of the site's 885; batches 48 and 49 left out, as they're planned). When models are picked
 for a batch, they come off this list.
 
-## Drawn on the country maps (257)
+## Drawn on the country maps (251)
 
 - `aapravasi-ghat`: Aapravasi Ghat (MU)
 - `abomey`: Royal Palaces of Abomey (BJ)
@@ -39,7 +39,6 @@ for a batch, they come off this list.
 - `brimstone-hill`: Brimstone Hill Fortress (KN)
 - `bunce-island`: Bunce Island (SL)
 - `butrint`: Butrint (AL)
-- `cahokia`: Cahokia Mounds (US)
 - `caracas-university`: Ciudad Universitaria de Caracas (VE)
 - `caral`: Caral (PE)
 - `carbet-falls`: Carbet Falls (GP)
@@ -78,7 +77,6 @@ for a batch, they come off this list.
 - `essaouira`: Skala of Essaouira (MA)
 - `etosha`: Etosha National Park (NA)
 - `everest`: Mount Everest (NP)
-- `everglades`: Everglades (US)
 - `falun`: Falun Copper Mine (SE)
 - `fort-george`: Fort George (GD)
 - `fort-louis`: Fort Louis (MF)
@@ -97,16 +95,13 @@ for a batch, they come off this list.
 - `grand-bassam`: Grand-Bassam (CI)
 - `great-barrier-reef`: Great Barrier Reef (AU)
 - `great-blue-hole`: Great Blue Hole (BZ)
-- `great-smoky-mountains`: Great Smoky Mountains (US)
 - `guilin`: Guilin and the Li River (CN)
 - `gustavia`: Gustavia (BL)
 - `haamonga`: Ha'amonga 'a Maui (TO)
 - `haeinsa`: Haeinsa Temple (KR)
 - `hahoe`: Hahoe Folk Village (KR)
-- `half-dome`: Half Dome (US)
 - `halsingland`: Decorated Farmhouses of Hälsingland (SE)
 - `hattusa`: Lion Gate, Hattusa (TR)
-- `hawaii-volcanoes`: Kīlauea (US)
 - `hercules-kassel`: Hercules, Kassel (DE)
 - `historic-jeddah`: Historic Jeddah (SA)
 - `holasovice`: Holašovice (CZ)
@@ -181,7 +176,6 @@ for a batch, they come off this list.
 - `odesa`: Historic Centre of Odesa (UA)
 - `odzala`: Odzala National Park (CG)
 - `okavango-delta`: Okavango Delta (BW)
-- `old-faithful`: Old Faithful (US)
 - `old-rauma`: Old Rauma (FI)
 - `orheiul-vechi`: Orheiul Vechi (MD)
 - `orkhon-valley`: Orkhon Valley (MN)
@@ -264,7 +258,7 @@ for a batch, they come off this list.
 - `vallee-de-mai`: Vallée de Mai (SC)
 - `weimar`: Goethe and Schiller Monument (DE)
 
-## Not drawn on the maps (106)
+## Not drawn on the maps (105)
 
 These are made but hidden (`"onMap": false`), as a more famous model's picture would overlap them, so
 a high-quality version shows nowhere on the site yet.
@@ -286,7 +280,6 @@ a high-quality version shows nowhere on the site yet.
 - `bruhl`: Augustusburg Palace, Brühl (DE)
 - `casco-viejo`: Casco Viejo (PA)
 - `castel-nuovo`: Castel Nuovo (IT)
-- `chaco`: Pueblo Bonito, Chaco Canyon (US)
 - `champaner`: Champaner-Pavagadh (IN)
 - `changdeokgung`: Changdeokgung (KR)
 - `chengde`: Putuo Zongcheng Temple, Chengde (CN)

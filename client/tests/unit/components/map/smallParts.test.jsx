@@ -210,6 +210,39 @@ describe('PanelEmptyState', () => {
     expect(status.className).not.toContain('min-h-[22rem]');
     expect(status.className).not.toContain('aspect-');
   });
+
+  // 21 Dec 2026, the user's wish: the old spinner only in buttons, everywhere else this stamp "in a
+  // container ... in the shape of whatever is loading"
+  it('can be a smaller card, with a smaller stamp and title', () => {
+    const { container } = render(<PanelEmptyState busy shape='card' icon={<i data-icon='' />} title='Loading your plan…' />);
+    const status = container.querySelector('[role="status"]');
+    expect(status.getAttribute('data-shape')).toBe('card');
+    expect(status.className).toContain('min-h-[12rem]');
+    expect(status.className).not.toContain('min-h-[22rem]');
+    expect(container.querySelector('[data-busy-ring]').parentElement.parentElement.className).toContain('w-20');
+    expect(status.querySelector('p').className).toContain('text-xl');
+    expect(status.querySelector('p').textContent).toBe('Loading your plan…');
+  });
+
+  it('can be a postcard’s shape', () => {
+    const { container } = render(<PanelEmptyState busy shape='postcard' icon={<i data-icon='' />} title='Loading your postcards…' />);
+    const status = container.querySelector('[role="status"]');
+    expect(status.getAttribute('data-shape')).toBe('postcard');
+    expect(status.className).toContain('aspect-[3/2]');
+    expect(container.querySelector('[data-busy-ring]').parentElement.parentElement.className).toContain('w-20');
+  });
+
+  it('can be a slim row, its stamp beside its words', () => {
+    const { container } = render(<PanelEmptyState busy shape='row' icon={<i data-icon='' />} title='Loading more of the story…' />);
+    const status = container.querySelector('[role="status"]');
+    expect(status.getAttribute('data-shape')).toBe('row');
+    expect(status.className).toContain('grid-cols-[auto_minmax(0,1fr)]');
+    expect(status.className).toContain('text-left');
+    expect(status.className).not.toContain('min-h-');
+    expect(container.querySelector('[data-busy-ring]').parentElement.parentElement.className).toContain('w-12');
+    expect(status.querySelector('p').className).toContain('text-base');
+    expect(status.querySelector('p').textContent).toBe('Loading more of the story…');
+  });
 });
 
 describe('PosterPlaceholder', () => {

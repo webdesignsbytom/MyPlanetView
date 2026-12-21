@@ -7,7 +7,6 @@ import useModelFacts from '@/hooks/useModelFacts';
 import useDefaultMap from '@/hooks/useDefaultMap';
 // Components
 import PaperCard from '@/components/common/PaperCard';
-import Button from '@/components/common/Button';
 import AppLink from '@/components/common/AppLink';
 import LandmarkPhotoPrint from '@/components/map/celebration/LandmarkPhotoPrint';
 // API
@@ -20,6 +19,11 @@ import { articleUrl, landmarkOfModel, modelFactRows, wikipediaUrlFor } from '@/u
 import { countryName } from '@/utils/map/countries';
 
 const CREDIT_LINK = 'underline underline-offset-2';
+// "Mark it on your map"'s button (and the link in its place when signed out): the banner back to
+// the map's lettering, 16px, with the site's usual button padding (21 Dec 2026, the user's wish:
+// "buttons are supposed to have the same size text. the map one is the correct size. we need the
+// size from the map button and the padding from the tick button"; it was 18px)
+const MARK_BUTTON = 'btn-poster grid-row justify-center gap-2 [--btn-leading:1.5rem] [--btn-pad-x:1rem] [--btn-pad-y:0.375rem] [--btn-size:1rem]';
 
 /**
  * The day's landmark once the game is over, as a model's card on a country's map says it: a few
@@ -40,7 +44,15 @@ function DailyLandmarkAbout({ model }) {
   return (
     <PaperCard strip title={`About ${model.name}`} titleId='daily-about-title' data-daily-about={model.id}>
       <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start'>
-        <div className='grid content-start gap-4'>
+        {/* The photo first: at the top, over the words, until lg (21 Dec 2026, the user's wish:
+            "on phones the image should be at the top of the component above the first line of
+            info"), then beside them on the right */}
+        {landmark?.slug ? (
+          <div className='justify-self-center lg:col-start-2 lg:row-start-1' data-daily-about-photo=''>
+            <LandmarkPhotoPrint slug={landmark.slug} />
+          </div>
+        ) : null}
+        <div className='grid content-start gap-4 lg:col-start-1 lg:row-start-1' data-daily-about-words=''>
           {facts ? <p className='leading-relaxed'>{facts.text}</p> : null}
           {rows.length ? (
             <dl className='grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 border-y border-dashed border-field-edge py-3 text-sm'>
@@ -72,11 +84,6 @@ function DailyLandmarkAbout({ model }) {
             </a>
           ) : null}
         </div>
-        {landmark?.slug ? (
-          <div className='justify-self-center'>
-            <LandmarkPhotoPrint slug={landmark.slug} />
-          </div>
-        ) : null}
       </div>
     </PaperCard>
   );
@@ -98,7 +105,7 @@ function MarkOnMap({ landmark }) {
       <div className='grid justify-items-start gap-2' data-daily-mark='signed-out'>
         <p className='text-sm'>Been there? Colour it in on your own travel map, and collect a passport stamp for every landmark.</p>
         {/* 21 Dec 2026, the user's wish: it said "Start your map, free" */}
-        <AppLink to={SIGN_UP_PAGE_URL} label='Start your free map' className='btn-poster' />
+        <AppLink to={SIGN_UP_PAGE_URL} label='Start your free map' className={MARK_BUTTON} />
       </div>
     );
   }
@@ -129,9 +136,9 @@ function MarkOnMap({ landmark }) {
           <AppLink to={MAP_PAGE_URL} label='Open your map' />
         </p>
       ) : (
-        <Button busy={state.busy} disabled={!mapId} onClick={tick}>
+        <button type='button' onClick={tick} disabled={!mapId || state.busy} aria-busy={state.busy ? 'true' : undefined} className={MARK_BUTTON}>
           Been there? Tick it on my map
-        </Button>
+        </button>
       )}
       {state.error ? (
         <p role='alert' className='text-sm font-medium text-status-critical'>

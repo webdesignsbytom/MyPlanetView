@@ -8,12 +8,14 @@ import { MAP_PAGE_URL, MAP_WONDERS_PAGE_URL, WELCOME_PAGE_URL, WONDERS_PAGE_URL,
 import useDefaultMap from '@/hooks/useDefaultMap';
 import useRememberLastMap from '@/hooks/useRememberLastMap';
 import useLandmarks from '@/hooks/useLandmarks';
+// Icons
+import { FaLandmark } from 'react-icons/fa';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
 import PaperCard from '@/components/common/PaperCard';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PageLoading from '@/components/common/PageLoading';
 import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import WonderEntry from '@/components/wonders/WonderEntry';
@@ -121,10 +123,7 @@ function WondersPage() {
             ) : null}
           </PaperCard>
         ) : !passport ? (
-          <div className='grid place-items-center py-10' role='status'>
-            <LoadingSpinner md />
-            <span className='sr-only'>Opening the wonders…</span>
-          </div>
+          <PageLoading icon={<FaLandmark />} title='Opening the wonders…' />
         ) : (
           <>
             {seen.length > 1 ? (
@@ -170,10 +169,7 @@ function WondersPage() {
                   <InlineAlert>{landmarksError}</InlineAlert>
                 </PaperCard>
               ) : landmarksLoading && !landmarks.length ? (
-                <div className='grid place-items-center py-10' role='status'>
-                  <LoadingSpinner md />
-                  <span className='sr-only'>Loading the landmarks…</span>
-                </div>
+                <PageLoading shape='card' icon={<FaLandmark />} title='Loading the landmarks…' />
               ) : (
                 <div className='scrap-book'>
                   <div className='scrap-poster poster-look'>

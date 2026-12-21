@@ -4,11 +4,13 @@ import { createPortal } from 'react-dom';
 import { getBilling, setExtraMaps } from '@/api/plansApi';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
+// Icons
+import { FaTicketAlt } from 'react-icons/fa';
 // Components
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import IntervalPicker from './IntervalPicker';
 // Utils
 import { planOf } from '@/utils/constants/plans';
@@ -88,10 +90,7 @@ function ExtraMapDialog({ reason = 'new', pendingMap = null, onPaid, onClose }) 
       {reason === 'restore' ? <p>To restore this map you need a free map slot.</p> : null}
       <InlineAlert>{error}</InlineAlert>
       {!billing && !error ? (
-        <div className='grid place-items-center py-6' role='status'>
-          <LoadingSpinner md />
-          <span className='sr-only'>Loading your plan…</span>
-        </div>
+        <PanelEmptyState busy shape='card' icon={<FaTicketAlt />} title='Loading your plan…' />
       ) : null}
 
       {billing ? (

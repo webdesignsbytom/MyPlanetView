@@ -3,3 +3,5 @@ The closing banners' picture, on the right of every page's banner back to the ma
 world-map-960|1600 (21 Dec 2026, the user's wish): a screenshot of the site's own world map in the starry night style, each country named in its own language. Ours, so no credit line on the page; the credits page lists it.
 
 Before it (20 Dec 2026): "Top view of a compass on a map (Unsplash).jpg" by Himesh Kumar Behera, CC0, https://commons.wikimedia.org/wiki/File:Top_view_of_a_compass_on_a_map_(Unsplash).jpg (its files deleted).
+
+united-states-landmarks-map-960|1485 (21 Dec 2026, the user's wish): the daily landmark game's banner only, "Collect the ones you've seen" (components/daily/DailyCta.jsx). A screenshot of the site's own map of the United States, its states in their pastels and its landmark models standing on it ("Screenshot 2026-12-21 203935.png" in the user's Design Files, Images/maps). Ours, so no credit line on the page; the credits page lists it. Saved whole, 1485 being its own width.

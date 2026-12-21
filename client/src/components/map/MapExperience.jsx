@@ -1265,6 +1265,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
           itemId: item.id,
           title: item.title,
           countryCode: item.moment?.countryCode || item.countryCode || null,
+          // Its landmark, for its model (21 Dec 2026, the user's wish: only what's its own): the
+          // tick's, else the item's (ticked from another country, a mountain seen across a border)
+          landmarkId: item.moment?.landmark?.id || item.landmark?.id || null,
           photoUrl: photo?.displayUrl || photo?.thumbUrl || null,
           progress: answer.progress,
           item,

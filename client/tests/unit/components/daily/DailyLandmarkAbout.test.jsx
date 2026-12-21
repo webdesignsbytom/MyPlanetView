@@ -43,6 +43,18 @@ describe('the landmark’s card', () => {
     expect(screen.getByText('Read more on Wikipedia')).toBeTruthy();
     expect(document.querySelector('figure')).toBeTruthy();
   });
+
+  // 21 Dec 2026, the user's wish: "on phones the image should be at the top of the component above
+  // the first line of info about the landmark"
+  it('has its photo first, over the words until lg, then beside them on the right', () => {
+    show();
+    const photo = document.querySelector('[data-daily-about-photo]');
+    const words = document.querySelector('[data-daily-about-words]');
+    expect(photo.nextElementSibling).toBe(words);
+    expect(photo.querySelector('figure')).toBeTruthy();
+    expect(photo.className).toContain('lg:col-start-2 lg:row-start-1');
+    expect(words.className).toContain('lg:col-start-1 lg:row-start-1');
+  });
 });
 
 describe('marking it on your map', () => {
@@ -74,6 +86,20 @@ describe('marking it on your map', () => {
     fireEvent.click(screen.getByText('Been there? Tick it on my map'));
     expect((await screen.findByRole('alert')).textContent).toBe('Something went wrong.');
     expect(mark().getAttribute('data-daily-mark')).toBe('ready');
+  });
+
+  // 21 Dec 2026, the user's wish: the banner back to the map's 16px lettering, with the site's usual
+  // button padding (it was 18px)
+  it('letters its button and its signed-out link as the banner back to the map, with the usual padding', () => {
+    show(signedIn());
+    const button = screen.getByText('Been there? Tick it on my map');
+    show();
+    const link = screen.getByText('Start your free map');
+    for (const control of [button, link]) {
+      expect(control.className).toContain('[--btn-size:1rem]');
+      expect(control.className).toContain('[--btn-pad-x:1rem] [--btn-pad-y:0.375rem]');
+      expect(control.className).not.toContain('1.125rem');
+    }
   });
 
   it('offers nothing to someone with no map', () => {

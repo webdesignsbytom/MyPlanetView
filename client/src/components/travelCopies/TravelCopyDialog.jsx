@@ -9,8 +9,11 @@ import InlineAlert from '@/components/common/InlineAlert';
 import CheckboxInput from '@/components/ui/CheckboxInput';
 import RadioInput from '@/components/ui/RadioInput';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import TravelCopyPhotoPicker from './TravelCopyPhotoPicker';
+// Icons
+import { FaSuitcase, FaSuitcaseRolling } from 'react-icons/fa';
+import { IoMap } from 'react-icons/io5';
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { copyContents, copyPlaceName } from '@/utils/travelCopies/travelCopyWords';
@@ -20,13 +23,9 @@ const NOTHING = { tripIds: [], momentIds: [], countryCodes: [], photoIds: [] };
 const flip = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 const LEGEND = 'font-travel text-base uppercase tracking-wide text-poster-brown';
 
-function Loading({ label }) {
-  return (
-    <div className='grid place-items-center py-2' role='status'>
-      <LoadingSpinner />
-      <span className='sr-only'>{label}</span>
-    </div>
-  );
+// What's loading, as the album's loading stamp: its icon and words, a slim row or a card
+function Loading({ icon, label, shape = 'row' }) {
+  return <PanelEmptyState busy shape={shape} icon={icon} title={label} />;
 }
 
 const tripLine = (trip) =>
@@ -145,7 +144,7 @@ function TravelCopyDialog({ toMap, onClose, onRequested }) {
             Copy from
           </label>
           {maps === null ? (
-            error ? null : <Loading label='Loading your maps…' />
+            error ? null : <Loading icon={<IoMap />} label='Loading your maps…' />
           ) : maps.length ? (
             <PlainOptionSelect
               id={`${uid}-map`}
@@ -164,7 +163,7 @@ function TravelCopyDialog({ toMap, onClose, onRequested }) {
           )}
         </div>
 
-        {fromMapId && !choices && !error ? <Loading label='Loading its travels…' /> : null}
+        {fromMapId && !choices && !error ? <Loading shape='card' icon={<FaSuitcaseRolling />} label='Loading its travels…' /> : null}
 
         {choices ? (
           <fieldset className='grid gap-1.5'>
@@ -259,7 +258,7 @@ function TravelCopyDialog({ toMap, onClose, onRequested }) {
               {!total ? (
                 <p className='opacity-80'>Tick something to bring.</p>
               ) : !preview ? (
-                <Loading label='Working out what fits…' />
+                <Loading icon={<FaSuitcase />} label='Working out what fits…' />
               ) : preview.error ? null : (
                 <>
                   <p className='font-medium'>
