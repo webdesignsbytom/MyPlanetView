@@ -34,7 +34,7 @@ Last updated: 20 Dec 2026.
 6. Decide EU VAT with an accountant: see [business/VAT.md](business/VAT.md). It also decides whether the euro prices include VAT.
 7. Get a web licence for the travel font (SF Comic Script), or choose another face ([launch/LAUNCH-CHECKLIST.md](launch/LAUNCH-CHECKLIST.md) section 1).
 8. Confirm the posters, map style pictures and logo are yours to publish.
-9. Replace the home page's AI collage (also the print shop's sample picture): give Claude the new picture (LAUNCH-CHECKLIST section 1). Then build the rest of the home page, with words under the hero saying what the site is: see [seo/reports/2026-12-19.md](seo/reports/2026-12-19.md) section 2.1.
+9. Replace the home page's AI collage (also the print shop's sample picture): give Claude the new picture (LAUNCH-CHECKLIST section 1). Then build the rest of the home page, with words under the hero saying what the site is: the h1, sections and wording agreed on 21 Dec 2026 are in [business/SELLING-POINTS.md](business/SELLING-POINTS.md) "The home page" (the footer back, light and dark modes, the screenshots from the showcase account); see also [seo/reports/2026-12-19.md](seo/reports/2026-12-19.md) section 2.1.
 10. Check the operator details the legal page prints (`constants.js`).
 11. Check every claim on the Home, About, FAQ and Pricing pages is true, each page's description says what it answers, and `links.js` has your real profile links (or none).
 
