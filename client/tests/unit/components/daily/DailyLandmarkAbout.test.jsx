@@ -44,16 +44,26 @@ describe('the landmark’s card', () => {
     expect(document.querySelector('figure')).toBeTruthy();
   });
 
-  // 21 Dec 2026, the user's wish: "on phones the image should be at the top of the component above
-  // the first line of info about the landmark"
-  it('has its photo first, over the words until lg, then beside them on the right', () => {
+  // 21 Dec 2026, the user's wishes: "on phones the image should be at the top of the component
+  // above the first line of info about the landmark", then the same day, out of its card, "as
+  // plain text on the page like we do on the about page and country pages"
+  it('is drawn on the page, not in a card: its heading with the photo under it, then the words', () => {
     show();
+    const about = document.querySelector('[data-daily-about]');
+    expect(about.tagName).toBe('SECTION');
+    expect(about.classList.contains('guide-paper')).toBe(true);
+    expect(about.querySelector('[data-card-strip]')).toBeNull();
+    expect(about.getAttribute('aria-labelledby')).toBe('daily-about-title');
+    expect(about.querySelector('#daily-about-title').textContent).toBe('About Eiffel Tower');
+    expect(about.textContent).toContain('Today’s answer');
+    // The photo in the heading's column, under it at every width; the words after it
     const photo = document.querySelector('[data-daily-about-photo]');
     const words = document.querySelector('[data-daily-about-words]');
-    expect(photo.nextElementSibling).toBe(words);
     expect(photo.querySelector('figure')).toBeTruthy();
-    expect(photo.className).toContain('lg:col-start-2 lg:row-start-1');
-    expect(words.className).toContain('lg:col-start-1 lg:row-start-1');
+    const aside = photo.closest('[data-guide-aside]').parentElement;
+    expect(aside.hasAttribute('data-aside-under')).toBe(true);
+    expect(aside.contains(about.querySelector('h2'))).toBe(true);
+    expect(photo.compareDocumentPosition(words) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 

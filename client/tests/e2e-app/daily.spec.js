@@ -191,9 +191,15 @@ test('a day won: the guesses, the result to copy and share, and the landmark tic
   // The landmark's own card, then ticked "been here" on the test user's map
   const about = page.locator('[data-daily-about="verla"]');
   await expect(about.getByRole('heading', { name: 'About Verla Mill' })).toBeVisible();
-  // Its photo over the words on a phone (21 Dec 2026, the user's wish), beside them on a wide screen
-  const [aboutPhoto, aboutWords] = await Promise.all([about.locator('[data-daily-about-photo]'), about.locator('[data-daily-about-words]')].map((part) => part.boundingBox()));
-  if (wide) expect(aboutPhoto.x).toBeGreaterThan(aboutWords.x + aboutWords.width - 1);
+  // On the page, not in a card, as About's story (21 Dec 2026, the user's wish): its photo under
+  // the heading and over the words on a phone (the same day, the user's wish), under the heading
+  // on the left of the words on a wide screen
+  expect(await about.evaluate((el) => el.tagName === 'SECTION' && !el.closest('[data-atlas-card]'))).toBe(true);
+  const [aboutHeading, aboutPhoto, aboutWords] = await Promise.all(
+    [about.locator('#daily-about-title'), about.locator('[data-daily-about-photo]'), about.locator('[data-daily-about-words]')].map((part) => part.boundingBox()),
+  );
+  expect(aboutPhoto.y).toBeGreaterThan(aboutHeading.y + aboutHeading.height - 1);
+  if (wide) expect(aboutWords.x).toBeGreaterThan(aboutPhoto.x + aboutPhoto.width - 1);
   else expect(aboutWords.y).toBeGreaterThan(aboutPhoto.y + aboutPhoto.height - 1);
   // Its button lettered as the banner back to the map's (21 Dec 2026, the user's wish)
   const tickButton = about.getByRole('button', { name: 'Been there? Tick it on my map' });
@@ -497,4 +503,16 @@ test('the page is in the footer, with the rules and the squares’ key', async (
   const how = page.locator('[data-daily-how]');
   await expect(how.getByRole('heading', { name: 'How to play' })).toBeVisible(LOADS);
   await expect(how.locator('[data-daily-key] li')).toHaveText(['🟩Right', '🟨Under 1,000 km away', '🟧Under 3,000 km away', '🟥Further']);
+  // On the page, not in a card (21 Dec 2026, the user's wish), as far from the parts round it as
+  // About's parts are from each other (the same day: "make the gaps match other pages")
+  expect(await how.evaluate((el) => el.tagName === 'SECTION' && !el.closest('[data-atlas-card]'))).toBe(true);
+  const gaps = async (selector) =>
+    page.locator(selector).evaluate((grid) => {
+      const kids = [...grid.children].filter((kid) => kid.getBoundingClientRect().height > 0);
+      return kids.slice(1).map((kid, i) => Math.round(kid.getBoundingClientRect().top - kids[i].getBoundingClientRect().bottom));
+    });
+  const dailyGaps = await gaps('[data-daily-content]');
+  await page.goto('/about');
+  const aboutGaps = await gaps('[data-about-content]');
+  expect(new Set(dailyGaps)).toEqual(new Set([aboutGaps[0]]));
 });

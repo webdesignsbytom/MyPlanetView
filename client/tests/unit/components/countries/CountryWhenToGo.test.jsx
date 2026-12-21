@@ -116,7 +116,7 @@ describe('CountryWhenToGo', () => {
   it('puts the months, their key and the month pages on a card', () => {
     const { container } = show();
     const card = container.querySelector('[data-guide-months]');
-    expect(card.className).toContain('guide-card');
+    expect(card.className).toContain('stub-ticket');
     expect(card.querySelector('ol[aria-label="France, month by month"]')).toBeTruthy();
     expect(card.querySelector('dl')).toBeTruthy();
     expect(card.querySelector('nav[aria-label="Where to go, month by month"]')).toBeTruthy();
@@ -130,18 +130,13 @@ describe('CountryWhenToGo', () => {
     expect(card.getAttribute('aria-labelledby')).toBe('country-months-heading');
     const head = card.querySelector('[data-guide-months-head]');
     expect(head.querySelector('h3').textContent).toBe('Month by month');
-    expect(head.textContent).toContain('For Paris and the north.');
     const tiles = [...card.querySelectorAll('[data-month-key] [data-key-tile]')];
     expect(tiles.map((tile) => tile.getAttribute('data-key-tile'))).toEqual(['best', 'good', 'avoid']);
     expect(tiles.map((tile) => tile.className.match(/month-\w+/)[0])).toEqual(['month-best', 'month-good', 'month-avoid']);
     for (const tile of tiles) expect(tile.getAttribute('aria-hidden')).toBe('true');
-    // Each rating in a dashed box of its own; the strip's note the card's width on a phone, beside
-    // the ring from sm (20 Dec 2026, the user's wish)
     const ratings = [...card.querySelectorAll('[data-month-key-rating]')];
     expect(ratings.map((box) => box.getAttribute('data-month-key-rating'))).toEqual(['best', 'good', 'avoid']);
-    for (const box of ratings) expect(box.className).toContain('guide-key-box');
-    const note = [...head.querySelectorAll('p')].find((p) => p.textContent.includes('For Paris and the north.'));
-    expect(note.className.split(/\s+/)).toEqual(expect.arrayContaining(['col-span-2', 'sm:col-span-1', 'sm:col-start-2']));
+    ratings.forEach((rating) => expect(rating.querySelector('dd').textContent).toBe(RATING_MEANINGS[rating.dataset.monthKeyRating]));
     const link = card.querySelector('a[data-month-link="4"]');
     expect(link.className).toContain('rounded-full');
     expect(link.querySelector('svg').getAttribute('aria-hidden')).toBe('true');

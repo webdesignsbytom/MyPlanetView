@@ -539,8 +539,10 @@ test.describe('Public pages', () => {
     // the closing banner adds the country to their map)
     const parts = page.locator('[data-guide-content] > section');
     await expect(parts.locator('h2')).toHaveText(['Overview', 'When to go', 'Culture and customs', 'Landmarks in Cambodia', 'Practical facts', 'Plan your trip', 'Add it to your map']);
-    // Cards only for the months, what to eat and the practical facts
-    await expect(page.locator('[data-guide-content] .guide-card')).toHaveCount(3);
+    // Cards only for the months (a ticket, as the guides' index's key: 21 Dec 2026), what to eat
+    // and the practical facts
+    await expect(page.locator('[data-guide-content] .guide-card')).toHaveCount(2);
+    await expect(page.locator('[data-guide-months].stub-ticket')).toHaveCount(1);
     await expect(page.locator('[data-guide-months] ol li')).toHaveCount(12);
     // A compass star between the parts, but none under the phrases' table (the user's wish), a
     // line above each subsection after the months' card
@@ -580,12 +582,14 @@ test.describe('Public pages', () => {
       expect(await tile.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     }
     await expect(page.locator('[data-guide-months] [data-month="best"] [data-best-star]').first()).toBeVisible();
-    // Each rating in a box of its own; the strip's note under the ring and title, the card's width
+    // The card a ticket as the guides' index's key (21 Dec 2026, the user's report: the ring and the
+    // title didn't line up): the calendar stamp and the title on one centre line, the ratings behind
+    // its perforation
+    await expect(page.locator('[data-guide-months]')).toHaveClass(/stub-ticket/);
     await expect(page.locator('[data-guide-months] [data-month-key-rating]')).toHaveCount(3);
     const head = page.locator('[data-guide-months-head]');
-    const [ring, note] = await Promise.all([head.locator('.guide-ring').boundingBox(), head.locator('p').boundingBox()]);
-    expect(note.y).toBeGreaterThan(ring.y + ring.height - 1);
-    expect(Math.abs(note.x - ring.x)).toBeLessThanOrEqual(1);
+    const [stamp, title] = await Promise.all([head.locator('[data-heading-stamp]').boundingBox(), head.locator('h3').boundingBox()]);
+    expect(Math.abs(stamp.y + stamp.height / 2 - (title.y + title.height / 2))).toBeLessThanOrEqual(1);
     // Each fact in a box, the fact starting where its icon does (never indented); the voltage whole
     const facts = page.locator('[data-guide-facts] [data-guide-fact]');
     await expect(facts).toHaveCount(7);

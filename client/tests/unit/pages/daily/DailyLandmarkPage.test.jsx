@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import DailyLandmarkPage from '@/pages/daily/DailyLandmarkPage';
 import { AuthContext } from '@/auth/AuthContext';
 import { DAILY_LANDMARK_PAGE_URL } from '@/utils/constants/routes';
+import { UNDER_HERO_GAPS } from '@/components/common/PrintsHero';
 import { MAP_SETTINGS_STORAGE_KEY } from '@/utils/map/mapSettings';
 import { authValue, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
@@ -55,6 +56,30 @@ describe('DailyLandmarkPage', () => {
     expect(content.className).toContain('max-w-6xl');
     expect(hero.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(document.querySelector('main').className).toContain('max-w-[104rem]');
+  });
+
+  // 21 Dec 2026, the user's wish: "make the gaps match other pages so we are uniform"
+  it('spaces its parts as About does', () => {
+    renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL });
+    const content = document.querySelector('[data-daily-content]');
+    for (const name of UNDER_HERO_GAPS.split(' ')) expect(content.classList.contains(name), name).toBe(true);
+    expect(content.className).not.toMatch(/\bgap-6\b/);
+  });
+
+  // 21 Dec 2026, the user's wish: out of its card, "as plain text on the page like we do on the
+  // about page and country pages"
+  it('draws “How to play” on the page, not in a card: its heading on the left, the rules on the right', () => {
+    renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL });
+    const how = document.querySelector('[data-daily-how]');
+    expect(how.tagName).toBe('SECTION');
+    expect(how.classList.contains('guide-paper')).toBe(true);
+    expect(how.className).toContain('lg:grid-cols-[minmax(0,0.75fr)_1px_minmax(0,1.25fr)]');
+    expect(how.querySelector('[data-card-strip]')).toBeNull();
+    expect(how.closest('[data-atlas-card]')).toBeNull();
+    expect(how.getAttribute('aria-labelledby')).toBe('daily-how-title');
+    expect(how.querySelector('h2#daily-how-title').textContent).toBe('How to play');
+    expect(how.textContent).toContain('The rules');
+    expect(how.querySelector('[data-daily-key]')).toBeTruthy();
   });
 
   it('draws the title, the rules and the closing card in the first render, never the day’s game', () => {

@@ -6,7 +6,7 @@ import useLandmarks from '@/hooks/useLandmarks';
 import useModelFacts from '@/hooks/useModelFacts';
 import useDefaultMap from '@/hooks/useDefaultMap';
 // Components
-import PaperCard from '@/components/common/PaperCard';
+import GuideSection from '@/components/countries/GuideSection';
 import AppLink from '@/components/common/AppLink';
 import LandmarkPhotoPrint from '@/components/map/celebration/LandmarkPhotoPrint';
 // API
@@ -19,6 +19,12 @@ import { articleUrl, landmarkOfModel, modelFactRows, wikipediaUrlFor } from '@/u
 import { countryName } from '@/utils/map/countries';
 
 const CREDIT_LINK = 'underline underline-offset-2';
+// A link on the page's ground: its words (AppLink's own colour is the cards' gold, which the
+// cream paper would hide)
+const GROUND_LINK = 'text-ground-ink underline underline-offset-2 hover:brightness-75';
+// An error on the page's ground: the delete button's red on the cream paper, the cards' light red
+// on dark mode's leather
+const GROUND_ALERT = 'font-medium text-(--danger-red) dark:text-(--atlas-alert)';
 // "Mark it on your map"'s button (and the link in its place when signed out): the banner back to
 // the map's lettering, 16px, with the site's usual button padding (21 Dec 2026, the user's wish:
 // "buttons are supposed to have the same size text. the map one is the correct size. we need the
@@ -30,6 +36,10 @@ const MARK_BUTTON = 'btn-poster grid-row justify-center gap-2 [--btn-leading:1.5
  * sentences from its Wikipedia article and its facts (utils/map/landmarkModelFacts.js, loaded
  * then), the landmark's photo from Wikimedia Commons, and "Mark it on your map": ticked "been
  * here" on your own map for someone signed in (it stamps the passport), or a way to start one.
+ * Drawn straight on the page's ground, as About's story and a guide's overview (21 Dec 2026, the
+ * user's wish: it was a card): the heading on the left with the photo under it, a gold line, the
+ * words on the right; on a phone the heading, the photo, then the words (the photo first: the
+ * same day, the user's wish).
  */
 function DailyLandmarkAbout({ model }) {
   const { landmarks } = useLandmarks(null);
@@ -41,51 +51,57 @@ function DailyLandmarkAbout({ model }) {
   const rows = modelFactRows({ model, facts, stateName: null, countryName: where, landmark });
   const readMore = facts ? articleUrl(facts.article) : wikipediaUrlFor(model.landmark);
 
+  // The photo under the heading, before the words (21 Dec 2026, the user's wish: "on phones the
+  // image should be at the top of the component above the first line of info")
+  const photo = landmark?.slug ? (
+    <div className='grid justify-items-center' data-daily-about-photo=''>
+      <LandmarkPhotoPrint slug={landmark.slug} />
+    </div>
+  ) : null;
+
   return (
-    <PaperCard strip title={`About ${model.name}`} titleId='daily-about-title' data-daily-about={model.id}>
-      <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start'>
-        {/* The photo first: at the top, over the words, until lg (21 Dec 2026, the user's wish:
-            "on phones the image should be at the top of the component above the first line of
-            info"), then beside them on the right */}
-        {landmark?.slug ? (
-          <div className='justify-self-center lg:col-start-2 lg:row-start-1' data-daily-about-photo=''>
-            <LandmarkPhotoPrint slug={landmark.slug} />
-          </div>
+    <GuideSection
+      id='daily-about-title'
+      kicker='Today’s answer'
+      title={`About ${model.name}`}
+      columns
+      aside={photo}
+      asideUnder
+      data-daily-about={model.id}
+    >
+      <div className='grid content-start gap-4' data-daily-about-words=''>
+        {facts ? <p className='text-lg leading-relaxed'>{facts.text}</p> : null}
+        {rows.length ? (
+          <dl className='grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 border-y border-dashed border-ground-gold py-3'>
+            {rows.map(([label, words]) => (
+              <React.Fragment key={label}>
+                <dt className='font-semibold text-ground-title'>{label}</dt>
+                <dd className='break-words'>{words}</dd>
+              </React.Fragment>
+            ))}
+          </dl>
         ) : null}
-        <div className='grid content-start gap-4 lg:col-start-1 lg:row-start-1' data-daily-about-words=''>
-          {facts ? <p className='leading-relaxed'>{facts.text}</p> : null}
-          {rows.length ? (
-            <dl className='grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 border-y border-dashed border-field-edge py-3 text-sm'>
-              {rows.map(([label, words]) => (
-                <React.Fragment key={label}>
-                  <dt className='font-semibold'>{label}</dt>
-                  <dd className='break-words'>{words}</dd>
-                </React.Fragment>
-              ))}
-            </dl>
-          ) : null}
-          {landmark ? <MarkOnMap landmark={landmark} /> : null}
-          {facts && textLicence ? (
-            <p className='text-2xs leading-snug opacity-80'>
-              Text from Wikipedia’s article{' '}
-              <a href={readMore} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
-                {facts.article}
-              </a>
-              ,{' '}
-              <a href={textLicence[1]} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
-                {textLicence[0]}
-              </a>
-            </p>
-          ) : null}
-          {readMore ? (
-            <a href={readMore} target='_blank' rel='noopener noreferrer' className='justify-self-start text-sm font-semibold underline underline-offset-2'>
-              Read more on Wikipedia
-              <span className='sr-only'> (opens in a new tab)</span>
+        {landmark ? <MarkOnMap landmark={landmark} /> : null}
+        {facts && textLicence ? (
+          <p className='guide-muted text-xs leading-snug'>
+            Text from Wikipedia’s article{' '}
+            <a href={readMore} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
+              {facts.article}
             </a>
-          ) : null}
-        </div>
+            ,{' '}
+            <a href={textLicence[1]} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
+              {textLicence[0]}
+            </a>
+          </p>
+        ) : null}
+        {readMore ? (
+          <a href={readMore} target='_blank' rel='noopener noreferrer' className='justify-self-start font-semibold underline underline-offset-2'>
+            Read more on Wikipedia
+            <span className='sr-only'> (opens in a new tab)</span>
+          </a>
+        ) : null}
       </div>
-    </PaperCard>
+    </GuideSection>
   );
 }
 
@@ -103,7 +119,7 @@ function MarkOnMap({ landmark }) {
   if (!signedIn) {
     return (
       <div className='grid justify-items-start gap-2' data-daily-mark='signed-out'>
-        <p className='text-sm'>Been there? Colour it in on your own travel map, and collect a passport stamp for every landmark.</p>
+        <p>Been there? Colour it in on your own travel map, and collect a passport stamp for every landmark.</p>
         {/* 21 Dec 2026, the user's wish: it said "Start your map, free" */}
         <AppLink to={SIGN_UP_PAGE_URL} label='Start your free map' className={MARK_BUTTON} />
       </div>
@@ -111,7 +127,7 @@ function MarkOnMap({ landmark }) {
   }
   if (user.emailVerified === false) {
     return (
-      <p className='text-sm' data-daily-mark='unverified'>
+      <p data-daily-mark='unverified'>
         Been there? Verify your email address, then you can tick it on your map.
       </p>
     );
@@ -131,9 +147,9 @@ function MarkOnMap({ landmark }) {
   return (
     <div className='grid justify-items-start gap-2' data-daily-mark={state.done ? 'ticked' : 'ready'}>
       {state.done ? (
-        <p role='status' className='text-sm font-semibold'>
+        <p role='status' className='font-semibold'>
           Ticked on your map: {landmark.name} is stamped in your passport.{' '}
-          <AppLink to={MAP_PAGE_URL} label='Open your map' />
+          <AppLink to={MAP_PAGE_URL} label='Open your map' className={GROUND_LINK} />
         </p>
       ) : (
         <button type='button' onClick={tick} disabled={!mapId || state.busy} aria-busy={state.busy ? 'true' : undefined} className={MARK_BUTTON}>
@@ -141,7 +157,7 @@ function MarkOnMap({ landmark }) {
         </button>
       )}
       {state.error ? (
-        <p role='alert' className='text-sm font-medium text-status-critical'>
+        <p role='alert' className={GROUND_ALERT}>
           {state.error}
         </p>
       ) : null}

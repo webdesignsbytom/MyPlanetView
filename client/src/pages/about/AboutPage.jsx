@@ -7,7 +7,7 @@ import { aboutPageAdditionalMeta, aboutPageStructuredData } from '@/utils/data/m
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
-import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
+import { UNDER_HERO_GAPS, UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
 import AboutHero from '@/components/about/AboutHero';
 import AboutStory from '@/components/about/AboutStory';
 import AboutFeatures from '@/components/about/AboutFeatures';
@@ -46,7 +46,7 @@ function AboutPage() {
 
       <PublicPageLayout ground='paper' width='max-w-[104rem]' mainProps={{ 'aria-labelledby': 'about-title', 'aria-describedby': 'about-subtitle' }}>
         <AboutHero />
-        <div className={`grid gap-16 pt-6 sm:gap-20 lg:pt-10 ${UNDER_HERO_WIDTH}`} data-about-content=''>
+        <div className={`grid ${UNDER_HERO_GAPS} ${UNDER_HERO_WIDTH}`} data-about-content=''>
           <AboutStory />
           <AboutFeatures />
           <AboutGroups />

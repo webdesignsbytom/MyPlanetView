@@ -47,15 +47,16 @@ const capitalsRoom = (heading) =>
   });
 
 test.describe('card titles on the lighter strip', () => {
-  test('the daily landmark: today’s game, its history and how to play', async ({ page }) => {
+  // ("How to play" is drawn on the page itself, not in a card, since 21 Dec 2026, the user's wish)
+  test('the daily landmark: today’s game and its history', async ({ page }) => {
     await page.goto('/daily-landmark-game');
-    await expectStrips(page, ['Today’s landmark', 'Your game history', 'How to play']);
+    await expectStrips(page, ['Today’s landmark', 'Your game history']);
     // The game's own top keeps its two parts, centred on the strip
     await expect(page.locator('[data-daily-header] .paper-aged')).toHaveText('Guess the countryToday’s landmark');
     // The capitals in the middle of the strip, between the card's inner line and the rule (21 Dec
     // 2026, the user's report: with the same padding above and below they sat high)
     await page.evaluate(() => document.fonts.ready);
-    for (const name of ['Today’s landmark', 'How to play']) {
+    for (const name of ['Today’s landmark', 'Your game history']) {
       const { above, below } = await capitalsRoom(page.getByRole('heading', { level: 2, name, exact: true }));
       expect(Math.abs(above - below), `${name}: ${above.toFixed(1)}px above, ${below.toFixed(1)}px below`).toBeLessThanOrEqual(2.5);
     }

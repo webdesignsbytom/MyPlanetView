@@ -86,7 +86,6 @@ Last updated: 20 Dec 2026.
 
 ### Promo material and the weeks before launch
 42. Make the promo material: see [launch/PROMO-MATERIAL.md](launch/PROMO-MATERIAL.md). In the same session, take the pictures of the site that the site itself shows (the founding members' card's is a stand-in until then): see [design/SITE-PICTURES.md](design/SITE-PICTURES.md).
-   - For the showcase account's photos of every page (planned 20 Dec 2026: Hannah's three maps), four passport photos, made with an image generator or found: Hannah (about 34), Ben (about 36), Joel (about 8) and Claire (about 5). Head and shoulders, facing the camera, plain light background, even light, upright, at least 900 × 1200 pixels, named `hannah.jpg`, `ben.jpg`, `joel.jpg` and `claire.jpg`, in `Design Files\MyPlanetView\showcase-photos\passport\`.
 43. Make the first 30 videos: see [launch/LAUNCH-VIDEOS.md](launch/LAUNCH-VIDEOS.md).
 44. Submit to BetaList 4 to 6 weeks before launch.
 45. Contact creator wave 1, 3 to 4 weeks before launch (PROMO-MATERIAL section 8), and link each creator's own account on their code (the admin's promo codes page, "Creator's account").

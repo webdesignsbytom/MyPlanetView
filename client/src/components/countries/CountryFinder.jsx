@@ -7,31 +7,11 @@ import { findCountries, lettersIn, shownWords } from '@/utils/countries/countryF
 import PaperCard from '@/components/common/PaperCard';
 import CountryFinderForm from './CountryFinderForm';
 import CountryIndexList from './CountryIndexList';
+// A part's heading: its icon on a gold rubber stamp, its title and a line under it
+import FinderHeading from './StampHeading';
 
 // Half circles punched where the perforation meets the card's edge, showing the page's ground
 const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-leather';
-
-// A part's heading: its icon on a gold rubber stamp, its title and a line under it
-function FinderHeading({ icon, id, level = 2, title, line = null }) {
-  const Icon = icon;
-  const Heading = `h${level}`;
-  return (
-    <header className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4'>
-      <span
-        aria-hidden='true'
-        className='grid size-12 -rotate-12 place-items-center rounded-full border-4 border-double border-atlas-gold text-lg text-atlas-gold sm:size-14 sm:text-xl'
-      >
-        <Icon />
-      </span>
-      <div className='grid gap-1'>
-        <Heading id={id} className='text-2xl font-bold uppercase leading-tight tracking-wide sm:text-3xl'>
-          {title}
-        </Heading>
-        {line ? <p className='text-sm leading-relaxed opacity-85'>{line}</p> : null}
-      </div>
-    </header>
-  );
-}
 
 const never = () => () => {};
 const thisMonth = () => new Date().getMonth();

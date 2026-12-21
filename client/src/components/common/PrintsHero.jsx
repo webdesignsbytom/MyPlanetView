@@ -12,6 +12,11 @@ import '@/styles/prints.css';
 // one size, the main content is a little smaller")
 export const UNDER_HERO_WIDTH = 'w-full justify-self-center lg:w-3/4';
 
+// The room between the parts under the hero, and above the first: About's (21 Dec 2026, the
+// user's wish: the daily landmark's parts were closer together than About's, "make the gaps match
+// other pages so we are uniform"). For a page whose parts go straight in one grid.
+export const UNDER_HERO_GAPS = 'gap-16 pt-6 sm:gap-20 lg:pt-10';
+
 // Where a postmark goes (the page's own, given as `postmark`): over the front print's top corner,
 // its lines running off the right
 export const POSTMARK_PLACE = 'absolute right-0 top-[-5%] w-[30%]';
