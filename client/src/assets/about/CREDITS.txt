@@ -2,7 +2,7 @@ The About page's photos (17 Dec 2026), from Wikimedia Commons, Pixabay and Pexel
 
 The hero's prints:
 
-The left one (20 Dec 2026, in Neuschwanstein's place) is Vs mode's own photo, its files in src/assets/vs/ (see its CREDITS.txt), not copied here:
+The left one (20 Dec 2026, in Neuschwanstein's place) was Vs mode's photo until the medals took its place there (21 Dec 2026); its files stay in src/assets/vs/ (see its CREDITS.txt), not copied here:
 friends-sunset-640|1200: "Orange sunset celebration (Unsplash).jpg" by Levi Guzman, CC0
 https://commons.wikimedia.org/wiki/File:Orange_sunset_celebration_(Unsplash).jpg
 

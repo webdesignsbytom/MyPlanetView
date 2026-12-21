@@ -14,13 +14,15 @@ import ChallengesHero from '@/components/challenges/ChallengesHero';
 import ChallengeListCard from '@/components/challenges/ChallengeListCard';
 import ChallengeCreateCard from '@/components/challenges/ChallengeCreateCard';
 import VsModeCard from '@/components/challenges/VsModeCard';
+import ChallengesPhotoBand from '@/components/challenges/ChallengesPhotoBand';
 import ChallengeQuestions from '@/components/challenges/ChallengeQuestions';
 
 // Friends challenges (docs/API.md, "Friends challenges"; signed in), redesigned on 19 Dec 2026
 // (the user's wish: "a header like about, a form like the bucket list", Vs mode with its own
 // stamp and button): About's top across the page, then, three quarters of its width from lg,
-// the ones you're in, starting one on the boarding pass, Vs mode, and "How challenges work"
-// (20 Dec 2026, the user's wish: "a faq on how they works and how to use them").
+// the ones you're in, starting one on the boarding pass, Vs mode, two photos with their stamps as
+// About's top has them (21 Dec 2026, the user's wish), and "How challenges work" (20 Dec 2026, the
+// user's wish: "a faq on how they works and how to use them").
 function ChallengesPage() {
   const mustVerify = useMustVerifyEmail();
   const reducedMotion = usePrefersReducedMotion();
@@ -59,6 +61,7 @@ function ChallengesPage() {
             <ChallengeCreateCard locked={mustVerify} />
           </div>
           <VsModeCard />
+          <ChallengesPhotoBand />
           <ChallengeQuestions />
         </div>
       </AppPageShell>

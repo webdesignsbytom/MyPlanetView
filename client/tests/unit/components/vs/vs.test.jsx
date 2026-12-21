@@ -121,6 +121,10 @@ describe('VsMedalTable', () => {
       ['–', 'ZedNo map counting', '0', '0', '0'],
     ]);
     expect([...container.querySelectorAll('thead [data-medal]')].map((m) => m.getAttribute('aria-label'))).toEqual(['Gold', 'Silver', 'Bronze']);
+    // 21 Dec 2026, the user's wish ("now this page need style updates"): the first three's places
+    // with their medal, your row marked
+    expect([...container.querySelectorAll('[data-vs-place] img')].map((img) => img.getAttribute('src'))).toEqual([medalUrl('gold', { ribbon: false }), medalUrl('silver', { ribbon: false })]);
+    expect(container.querySelector('[data-you]').getAttribute('data-vs-member')).toBe('Charlie');
   });
 });
 
@@ -136,6 +140,10 @@ describe('VsCategories', () => {
     expect(distance.textContent).toContain('2 km');
     expect([...distance.querySelectorAll('[data-medal]')].map((m) => m.getAttribute('data-medal'))).toEqual(['gold', 'silver']);
     expect(container.textContent).toContain('Charlie (you)');
+    // On one ticket, facing each other over a "Vs" stamp, each category with its icon
+    expect(container.querySelector('[data-vs-head-to-head]').className).toContain('stub-ticket');
+    expect(container.querySelector('[data-vs-stamp-versus]').textContent).toBe('Vs');
+    expect(distance.querySelector('h3 svg')).not.toBeNull();
   });
 
   it('ranks three or more in each category, ties sharing a place, leaving out anyone with no map', () => {
@@ -149,6 +157,8 @@ describe('VsCategories', () => {
     expect(container.querySelector('[data-vs-head-to-head]')).toBeNull();
     const items = [...container.querySelectorAll('[data-vs-category="countries"] li')].map((li) => li.textContent);
     expect(items).toEqual(['1stCharlie (you)4', '2ndJo2', '2ndSam2']);
+    // Each category a ticket of its own
+    expect(container.querySelector('[data-vs-category="countries"]').className).toContain('stub-ticket');
   });
 });
 
@@ -159,6 +169,8 @@ describe('VsBadges', () => {
     const items = [...container.querySelectorAll('[data-vs-badge]')];
     expect(items.map((li) => li.getAttribute('data-vs-badge'))).toEqual(['globetrotter']);
     expect(items[0].textContent).toContain('Only you');
+    expect(items[0].querySelector('svg')).not.toBeNull();
+    expect(container.querySelector('[data-vs-badges]').className).toContain('stub-ticket');
   });
 
   it('waits for a friend, and says when everyone has the same', () => {
@@ -188,14 +200,24 @@ describe('VsListCard', () => {
     renderPage(<VsListCard />);
     const link = await screen.findByText('The gang');
     expect(link.getAttribute('href')).toBe('/travel-showdown/vs-1');
-    expect(document.querySelector('[data-vs-group="vs-1"]').textContent).toContain('3 people · you started it');
-    expect(document.querySelector('[data-vs-group="vs-2"]').textContent).toContain('Just you so far · no map counting for you');
+    // Each a ticket (21 Dec 2026, the user's wish: the challenges list's look), the whole ticket
+    // pressing its link, who's in it, who started it and your map as fields
+    const fields = (id) => [...document.querySelectorAll(`[data-vs-group="${id}"] [data-vs-field] dd`)].map((dd) => dd.textContent);
+    expect(document.querySelector('[data-vs-group="vs-1"]').className).toContain('stub-ticket');
+    expect(link.className).toContain('after:absolute');
+    expect(fields('vs-1')).toEqual(['3 of 8', 'You', 'Counting']);
+    expect(fields('vs-2')).toEqual(['1 of 8', 'A friend', 'None counting']);
+    expect(document.querySelector('#your-vs-heading').textContent).toBe('Your comparisons');
   });
 
-  it('says when there are none, or they couldn’t load', async () => {
+  it('shows a blank ticket when there are none, whose button goes to the start form, or says they couldn’t load', async () => {
     getMyVsGroups.mockResolvedValue({ groups: [] });
-    const { unmount } = renderPage(<VsListCard />);
+    const onStart = vi.fn();
+    const { unmount } = renderPage(<VsListCard onStart={onStart} />);
     expect(await screen.findByText(/None yet/)).toBeTruthy();
+    expect(document.querySelector('[data-vs-none]').className).toContain('stub-ticket');
+    fireEvent.click(screen.getByText('Start a comparison'));
+    expect(onStart).toHaveBeenCalled();
     unmount();
     getMyVsGroups.mockRejectedValue(failure('Offline.'));
     renderPage(<VsListCard />);
@@ -215,6 +237,14 @@ describe('VsCreateCard', () => {
     fireEvent.click(screen.getByText('Start the comparison'));
     await waitFor(() => expect(elsewhere().getAttribute('data-elsewhere')).toBe('/travel-showdown/vs-new'));
     expect(createVsGroup).toHaveBeenCalledWith({ title: 'The gang', mapId: 'm-edit' });
+  });
+
+  it('is on the site’s boarding pass, as the challenges page’s start form', () => {
+    // 21 Dec 2026, the user's wish: "this page needs its containers updated as well to match the style"
+    renderPage(<VsCreateCard />, { path: '/travel-showdown' });
+    const section = document.querySelector('section[data-vs-start]');
+    expect(section.getAttribute('aria-labelledby')).toBe('vs-create-heading');
+    expect(section.querySelector('h2#vs-create-heading').textContent).toBe('Start a comparison');
   });
 
   it('uses the usual title when none is typed, and says why it failed', async () => {
@@ -294,9 +324,11 @@ describe('VsSettingsCard', () => {
     const onChanged = vi.fn();
     renderPage(<VsSettingsCard group={group({ youStartedIt: true })} onChanged={onChanged} />, { path: '/travel-showdown/vs-1' });
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Gang' } });
-    fireEvent.click(screen.getByText('Save'));
+    fireEvent.click(screen.getByText('Save changes'));
     expect(await screen.findByText('Saved.')).toBeTruthy();
     expect(renameVsGroup).toHaveBeenCalledWith('vs-1', 'Gang');
+    // On the site's boarding pass (21 Dec 2026), as a challenge's "Edit the challenge"
+    expect(document.querySelector('section[data-vs-settings] h2').textContent).toBe('Edit the comparison');
     fireEvent.click(screen.getByText('Delete the comparison'));
     expect(screen.getByText(/for everyone in it\? It can’t be undone/)).toBeTruthy();
     fireEvent.click(screen.getByText('Delete it'));
@@ -319,7 +351,39 @@ describe('VsDetail', () => {
     expect(screen.getByText('Bring your friends')).toBeTruthy();
     expect(screen.getByText('Your map')).toBeTruthy();
     // Only the starter changes it
-    expect(screen.queryByText('Change the comparison')).toBeNull();
+    expect(screen.queryByText('Edit the comparison')).toBeNull();
+  });
+
+  // 21 Dec 2026, the user's wish: "now this page need style updates"; its photos its own ("you cant
+  // use these images we already use them on pages")
+  it('is drawn as Vs mode’s: its top with its own photos, each part on the ground, the link and your map on one ticket', async () => {
+    getVsGroup.mockResolvedValue({ group: group() });
+    renderPage(<VsDetail groupId='vs-1' />, { path: '/travel-showdown/:groupId', at: '/travel-showdown/vs-1' });
+    const hero = await waitFor(() => {
+      const top = document.querySelector('header[data-vs-hero]');
+      expect(top.querySelector('h1').textContent).toBe('Who has travelled most?');
+      return top;
+    });
+    expect([...hero.querySelectorAll('[data-vs-print]')].map((print) => print.getAttribute('data-vs-print'))).toEqual(['hikers-peak', 'friends-trail']);
+    expect(hero.querySelector('#vs-page-standing').textContent).toBe('You’re 1st of 2: 10 gold.');
+    const content = document.querySelector('[data-vs-detail-content]');
+    expect(content.className).toContain('lg:w-3/4');
+    // Each part headed on the page's ground, a compass star between
+    expect([...content.querySelectorAll('section.guide-paper > header h2')].map((h2) => h2.textContent)).toEqual(['Medal table', 'Head to head', 'Badges']);
+    expect(content.querySelectorAll('[data-guide-divider]')).toHaveLength(2);
+    expect(content.querySelector('[data-vs-medals] .stub-ticket [data-vs-medal-table]')).not.toBeNull();
+    // The link and your map, two halves of one ticket, behind a punched perforation
+    const ticket = content.querySelector('[data-vs-you-ticket]');
+    expect(ticket.className).toContain('stub-ticket');
+    expect([...ticket.querySelectorAll('section h2')].map((h2) => h2.textContent)).toEqual(['Bring your friends', 'Your map']);
+    expect(ticket.querySelectorAll('[data-ticket-notch]')).toHaveLength(2);
+  });
+
+  it('opens with its top saying so and the list’s loading stamp', () => {
+    getVsGroup.mockReturnValue(new Promise(() => {}));
+    renderPage(<VsDetail groupId='vs-1' />, { path: '/travel-showdown/:groupId', at: '/travel-showdown/vs-1' });
+    expect(document.querySelector('h1').textContent).toBe('Opening the comparison…');
+    expect(document.querySelector('[data-list-loading="vs"]').textContent).toContain('Loading the comparison…');
   });
 
   it('shares a picture of your medals once you have one', async () => {
@@ -346,7 +410,7 @@ describe('VsDetail', () => {
     renderPage(<VsDetail groupId='vs-1' />, { path: '/travel-showdown/:groupId', at: '/travel-showdown/vs-1' });
     expect(await screen.findByText('Everything compared')).toBeTruthy();
     expect(screen.queryByText('Share a picture')).toBeNull();
-    expect(screen.getByText('Change the comparison')).toBeTruthy();
+    expect(screen.getByText('Edit the comparison')).toBeTruthy();
     expect(screen.getByText('Make a new link')).toBeTruthy();
   });
 

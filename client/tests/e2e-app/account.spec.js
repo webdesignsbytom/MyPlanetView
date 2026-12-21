@@ -82,6 +82,8 @@ test.describe('The account page', () => {
     const plan = card(page, 'Your plan');
     const strip = plan.locator('[data-account-header-strip]');
     await expect(strip.locator('[data-account-kicker]')).toHaveText('Membership');
+    // The first group's cards say "Your" (21 Dec 2026, the user's wish), the index "You"
+    await expect(card(page, 'Profile').locator('[data-account-kicker]')).toHaveText('Your');
     await expect(strip.locator('[data-account-blurb]')).toHaveText('Your travel class, your maps and how you pay.');
     await expect(page.locator('[data-account-header-strip]')).toHaveCount(12);
     const [stripColour, cardColour] = await Promise.all([

@@ -140,7 +140,8 @@ describe('creditSections', () => {
       ['The banners back to the map', 1],
       ['Pricing', 6],
       ['Bucket list', 3],
-      ['Challenges', 4],
+      // The top's four, and the two above "How challenges work" (21 Dec 2026)
+      ['Challenges', 6],
       ['Vs mode', 2],
       ['Passport', 3],
       ['Country guides', 3],
@@ -229,6 +230,10 @@ describe('creditSections', () => {
       // solo traveller, Tokyo and the bucket list's three
       expect(item.note).toBe(
         item.id.startsWith('vs:') ||
+          // A comparison's own two (21 Dec 2026): CC0, whole
+          item.id.startsWith('vs-group:') ||
+          // The challenges page's two above its questions (21 Dec 2026): CC0, nearly whole, nothing to say
+          item.id.startsWith('challenges-band:') ||
           // About's couple, family and three prints under "How it works", some cut to 3:2, but
           // Pexels' licence doesn't ask to say so
           ['about:friends-sunset', 'about:mountain-river', 'about:solo', 'about:couple', 'about:family', 'about:train-backpack', 'about:beach-sunset', 'about:river-boat', 'countries:tokyo-taxi', 'bucket:tandem-skydive', 'bucket:tiger-in-snow', 'bucket:machu-picchu', 'challenges:cappadocia-balloons'].includes(item.id) ||
@@ -241,9 +246,23 @@ describe('creditSections', () => {
       );
       expect(item.place).toBeTruthy();
     }
+    // The challenges page's two above its questions (21 Dec 2026): its own, CC0 from Commons, with
+    // their own credits
+    expect(find(sections, 'challenges-band:brussels-marathon')).toMatchObject({ place: 'Above “How challenges work”', author: 'Martins Zemlickis', licence: 'CC0' });
+    expect(find(sections, 'challenges-band:iceberg-zodiac')).toMatchObject({ place: 'Above “How challenges work”', author: 'Yuriy Rzhemovskiy', licence: 'CC0' });
+    expect(find(sections, 'challenges-band:iceberg-zodiac').picture.src).toContain('iceberg-zodiac-1200.webp');
+    expect(find(sections, 'challenges-band:friends-ridge')).toBeFalsy();
     // Vs mode's top (19 Dec 2026)
     expect(find(sections, 'vs:friends-ridge')).toMatchObject({ place: 'At the top of the page', author: 'Matheus Ferrero', licence: 'CC0' });
-    expect(find(sections, 'vs:friends-sunset').picture.src).toContain('friends-sunset-1200.webp');
+    // The medals in the sunset's place (21 Dec 2026), Pexels', cut to 3:2 with no note needed
+    expect(find(sections, 'vs:medals')).toMatchObject({ place: 'At the top of the page', author: 'DS stories', licence: 'Pexels License', note: null });
+    expect(find(sections, 'vs:medals').picture.src).toContain('medals-1200.webp');
+    expect(find(sections, 'vs:friends-sunset')).toBeFalsy();
+    // A comparison's own page's two (21 Dec 2026, the user: "you cant use these images we already use
+    // them on pages"), CC0 from Commons
+    expect(find(sections, 'vs-group:hikers-peak')).toMatchObject({ place: 'At the top of a comparison’s page', author: 'Mathias Jensen', licence: 'CC0' });
+    expect(find(sections, 'vs-group:friends-trail')).toMatchObject({ place: 'At the top of a comparison’s page', author: 'Altitonantis', licence: 'CC0' });
+    expect(find(sections, 'vs-group:friends-trail').picture.src).toContain('friends-trail-1200.webp');
     // The passport page's top (19 Dec 2026)
     expect(find(sections, 'passport:eiffel-tower').place).toBe('At the top of the passport page');
     expect(find(sections, 'passport:nubian-monuments-abu-simbel').picture.src).toContain('abu-simbel-1200.webp');

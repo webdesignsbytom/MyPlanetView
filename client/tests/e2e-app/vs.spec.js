@@ -23,7 +23,11 @@ test.describe('Vs mode', () => {
     await expect(page).toHaveURL(/\/travel-showdown$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Vs mode' })).toBeVisible(AFTER_THE_MAP);
     const list = page.getByRole('region', { name: 'Your comparisons' });
-    await expect(list).toContainText('3 people · you started it');
+    // Each a ticket, who's in it and who started it as its fields (21 Dec 2026, the challenges list's look)
+    const ticket = list.locator('li[data-vs-group]').first();
+    await expect(ticket).toHaveClass(/stub-ticket/);
+    await expect(ticket.locator('[data-vs-field="people"] dd')).toHaveText('3 of 8');
+    await expect(ticket.locator('[data-vs-field="started"] dd')).toHaveText('You');
     await list.getByRole('link', { name: SEEDED }).click();
 
     await expect(page.getByRole('heading', { level: 1, name: SEEDED })).toBeVisible();
@@ -55,6 +59,9 @@ test.describe('Vs mode', () => {
     const prints = hero.locator('[data-vs-print]');
     await expect(prints).toHaveCount(2);
     await expect(prints.locator('img').first()).toHaveJSProperty('complete', true);
+    // The right one the medals (21 Dec 2026, the user's wish, in the orange sunset's place), drawn
+    await expect(prints.nth(1)).toHaveAttribute('data-vs-print', 'medals');
+    await expect.poll(() => prints.nth(1).locator('img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
     const [left, right, words] = await Promise.all([prints.nth(0).boundingBox(), prints.nth(1).boundingBox(), title.boundingBox()]);
     if (test.info().project.name === 'phone') {
       // Side by side under the words

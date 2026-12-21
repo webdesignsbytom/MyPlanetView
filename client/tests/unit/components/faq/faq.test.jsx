@@ -216,7 +216,7 @@ describe('FaqCta', () => {
     const links = [...container.querySelectorAll('[data-call-to-action] a')].map((a) => [a.textContent, a.getAttribute('href')]);
     expect(links).toEqual([
       ['Start your map, free', SIGN_UP_PAGE_URL],
-      ['Compare the plans', PRICING_PAGE_URL],
+      ['Compare plans', PRICING_PAGE_URL],
     ]);
     expect(container.querySelector('[data-call-to-action]').classList.contains('stub-ticket')).toBe(true);
     const photo = container.querySelector('[data-call-to-action-photo]');
@@ -232,8 +232,8 @@ describe('FaqCta', () => {
     expect(container.querySelector('h2#faq-cta-heading').textContent).toBe(faqCta.signedInTitle);
     const links = [...container.querySelectorAll('[data-call-to-action] a')].map((a) => [a.textContent, a.getAttribute('href')]);
     expect(links).toEqual([
-      ['Open your map', MAP_PAGE_URL],
-      ['Compare the plans', PRICING_PAGE_URL],
+      ['Open map', MAP_PAGE_URL],
+      ['Compare plans', PRICING_PAGE_URL],
     ]);
   });
 });

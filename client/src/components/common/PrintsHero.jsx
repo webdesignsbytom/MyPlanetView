@@ -85,7 +85,8 @@ const PRINT_SIZES = '(min-width: 1024px) 560px, 60vw';
  * 'top', or a 'third' of the way down beside them (the FAQ's, 19 Dec 2026, the user's wish). `printsAt` 'sides' (Vs mode's, 19 Dec
  * 2026, the user's wish: "like the bucket list page, but with text in the center and a image
  * either side") puts the words in the middle, centred, and the first two prints either side of
- * them from `lg`, under them side by side before. `titleSize` 'own' sets a title of someone's
+ * them from `lg`, under them side by side before (a comparison's own title with `titleSize` 'own', 21
+ * Dec 2026). `titleSize` 'own' sets a title of someone's
  * own smaller (the passport's map name, 19 Dec 2026); `children` go under the lines (the
  * passport's "Switch passport" and its links, the user's wish: "with the drop down menu in the
  * hero"). A page may lay its prints out its own way: `printPlaces`, a class per print (back to
@@ -93,7 +94,8 @@ const PRINT_SIZES = '(min-width: 1024px) 560px, 60vw';
  * Dec 2026). `centredOnPhones` centres the words below sm, where they stand alone over the prints
  * (the FAQ's, 20 Dec 2026, the user's wish: "On phones the faq hero might as well have centered
  * text"). `name` names its data-* attributes (data-<name>-hero, -prints, -print), so each page's
- * tests find their own.
+ * tests find their own. `trail` goes over the kicker (the month pages' Breadcrumbs, 21 Dec 2026,
+ * as a country guide's top has them).
  */
 function PrintsHero({
   name,
@@ -111,9 +113,10 @@ function PrintsHero({
   printPlaces = null,
   printsBox = null,
   centredOnPhones = false,
+  trail = null,
   children = null,
 }) {
-  if (printsAt === 'sides') return <SidesHero {...{ name, headingId, kicker, title, lines, linesId, pictures, postmark, photoAspect }} />;
+  if (printsAt === 'sides') return <SidesHero {...{ name, headingId, kicker, title, titleSize, lines, linesId, pictures, postmark, photoAspect }} />;
   const layout = printPlaces ? { box: printsBox || PRINT_LAYOUTS[2].box, places: printPlaces } : PRINT_LAYOUTS[pictures.length] || PRINT_LAYOUTS[2];
   // Drawn back to front, so the front one is over the others
   const drawn = [...pictures].reverse();
@@ -123,6 +126,7 @@ function PrintsHero({
   const words = (
     // In from the page's edge as a card's words are, below lg (ground-inset)
     <div className={`ground-inset grid min-w-0 ${align} gap-5 lg:gap-6 ${at.column}`} data-words-align={centredOnPhones ? 'centred-on-phones' : 'start'}>
+      {trail}
       <LinedKicker line='bg-ground-gold'>{kicker}</LinedKicker>
       <h1
         id={headingId}
@@ -171,8 +175,10 @@ function PrintsHero({
 // one and the prints in the outer two of the same row, through a subgrid (the prints' box over the
 // whole row, see-through to presses, so the words stay selectable); before lg the words, then the
 // two prints side by side under them
-function SidesHero({ name, headingId, kicker, title, lines, linesId, pictures, postmark, photoAspect }) {
+function SidesHero({ name, headingId, kicker, title, titleSize, lines, linesId, pictures, postmark, photoAspect }) {
   const [left, right] = pictures;
+  // A name of someone's own (a comparison's, 21 Dec 2026) wraps in the middle column
+  const own = titleSize === 'own';
   return (
     <header
       {...{ [`data-${name}-hero`]: '' }}
@@ -182,8 +188,8 @@ function SidesHero({ name, headingId, kicker, title, lines, linesId, pictures, p
         <LinedKicker line='bg-ground-gold'>{kicker}</LinedKicker>
         <h1
           id={headingId}
-          className={`${HERO_TITLE_SIZE_CLASS} font-bold leading-none text-ground-title focus:outline-none sm:whitespace-nowrap`}
-          style={heroTitleSizes(title, TITLE_SIZES.large.fit)}
+          className={`${HERO_TITLE_SIZE_CLASS} ${own ? TITLE_SIZES.own.className : 'sm:whitespace-nowrap'} font-bold leading-none text-ground-title focus:outline-none`}
+          style={heroTitleSizes(title, own ? { ...TITLE_SIZES.own.fit, line: 'middle' } : TITLE_SIZES.large.fit)}
         >
           {title}
         </h1>
@@ -219,7 +225,9 @@ export function HeroPrint({ name, picture, photoAspect, className, position = 'a
     <div className={`deckle-shadow ${position} ${className}`} {...{ [`data-${name}-print`]: picture.key }}>
       <div className='deckle-print deckle-print-hero'>
         <div className={`${PHOTO_ASPECTS[photoAspect] || PHOTO_ASPECTS['3/2']} overflow-hidden bg-atlas-deep`}>
-          <picture>
+          {/* Filling the frame, so a photo of another shape is cropped to it (the month pages' guide
+              photos, 21 Dec 2026), never leaving a strip of the frame's navy */}
+          <picture className='block size-full'>
             <source type='image/avif' srcSet={picture.avif} sizes={PRINT_SIZES} />
             <img src={picture.src} srcSet={picture.webp} sizes={PRINT_SIZES} alt='' decoding='async' loading={lazy ? 'lazy' : undefined} className='block size-full object-cover' />
           </picture>

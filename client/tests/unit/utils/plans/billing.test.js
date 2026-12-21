@@ -152,4 +152,16 @@ describe('planCardLabel', () => {
     expect(planCardLabel({ planId: 'FREE', signedIn: true })).toBe('Choose Economy');
     expect(planCardLabel({ planId: 'PREMIUM', signedIn: true, currentPlan: null })).toBe('Choose First Class');
   });
+
+  // 21 Dec 2026, the user's report: "Move to Business" on a First Class for life account led nowhere
+  it('a plan given as a membership has no "Move to" a lower plan: paid, it has', () => {
+    const given = { signedIn: true, currentPlan: 'PREMIUM', planSource: 'COMPLIMENTARY' };
+    expect(planCardLabel({ ...given, planId: 'FREE' })).toBe(null);
+    expect(planCardLabel({ ...given, planId: 'REGULAR' })).toBe(null);
+    expect(planCardLabel({ ...given, planId: 'PREMIUM' })).toBe('Your plan');
+    expect(planCardLabel({ signedIn: true, currentPlan: 'REGULAR', planSource: 'COMPLIMENTARY', planId: 'PREMIUM' })).toBe('Choose First Class');
+    const paid = { signedIn: true, currentPlan: 'PREMIUM', planSource: 'STRIPE' };
+    expect(planCardLabel({ ...paid, planId: 'REGULAR' })).toBe('Move to Business');
+    expect(planCardLabel({ ...paid, planId: 'FREE' })).toBe('Move to Economy');
+  });
 });

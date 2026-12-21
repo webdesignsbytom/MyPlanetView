@@ -21,6 +21,7 @@ import {
   compareRows,
   everyPlanFeatures,
   everyPlanHighlights,
+  extraMaps,
   planTickets,
   pricingCta,
   pricingHero,
@@ -109,10 +110,11 @@ describe('PricingPlanCard', () => {
     expect([...container.querySelectorAll('li')].some((li) => li.textContent === 'Ad free')).toBe(false);
   });
 
-  it('signed in, every plan goes to the account page, and "Choose" until the plan is known', () => {
+  it('signed in, every plan goes to the account page’s plan card, and "Choose" until the plan is known', () => {
     const premium = renderPage(<PricingPlanCard ticket={ticket('PREMIUM')} />, { auth: signedIn() });
     expect(linkText(premium.container)).toBe(`Choose ${PLANS.PREMIUM.name}`);
-    expect(premium.container.querySelector('a').getAttribute('href')).toBe('/account');
+    // Its card, never the page's top (21 Dec 2026, the user's report)
+    expect(premium.container.querySelector('a').getAttribute('href')).toBe('/account#account-plan-heading');
     expect(premium.container.textContent).toContain(price('PREMIUM', 'MONTH'));
     premium.unmount();
     const free = renderPage(<PricingPlanCard ticket={ticket('FREE')} />, { auth: signedIn() });
@@ -132,6 +134,15 @@ describe('PricingPlanCard', () => {
     const higher = renderPage(<PricingPlanCard ticket={ticket('PREMIUM')} currentPlan='REGULAR' />, { auth: signedIn() });
     expect(linkText(higher.container)).toBe(`Choose ${PLANS.PREMIUM.name}`);
     expect(higher.container.querySelector('a').className).toContain('btn-poster');
+  });
+
+  it('a plan below one given as a membership has no button; its stamp stays', () => {
+    const lower = renderPage(<PricingPlanCard ticket={ticket('REGULAR')} currentPlan='PREMIUM' planSource='COMPLIMENTARY' />, { auth: signedIn() });
+    expect(lower.container.querySelector('a')).toBe(null);
+    expect(lower.container.querySelector('[data-ticket-stub] [data-barcode]')).not.toBe(null);
+    lower.unmount();
+    const paid = renderPage(<PricingPlanCard ticket={ticket('REGULAR')} currentPlan='PREMIUM' planSource='STRIPE' />, { auth: signedIn() });
+    expect(linkText(paid.container)).toBe(`Move to ${PLANS.REGULAR.name}`);
   });
 
   it('signed out, a plan passed in changes nothing', () => {
@@ -218,6 +229,15 @@ describe('PricingPlans', () => {
     expect(getBilling).toHaveBeenCalledTimes(1);
     const labels = [...container.querySelectorAll('article a')].map((a) => a.textContent);
     expect(labels).toEqual([`Move to ${PLANS.FREE.name}`, 'Your plan', `Choose ${PLANS.PREMIUM.name}`]);
+  });
+
+  it('signed in with First Class given as a membership, only its own card has a button', async () => {
+    getBilling.mockResolvedValue({ plan: 'PREMIUM', source: 'COMPLIMENTARY' });
+    const { container } = renderPage(<PricingPlans />, { auth: signedIn() });
+    await waitFor(() => expect(container.querySelector('[data-current-plan] h3')?.textContent).toBe(PLANS.PREMIUM.name));
+    const links = [...container.querySelectorAll('article a')];
+    expect(links.map((a) => a.textContent)).toEqual(['Your plan']);
+    expect(links[0].getAttribute('href')).toBe('/account#account-plan-heading');
   });
 
   it('signed in on Economy, the paid plans offer a trial, which goes to Stripe’s Checkout', async () => {
@@ -391,6 +411,17 @@ describe('PricingExtraMaps', () => {
     expect(stamp.getAttribute('aria-hidden')).toBe('true');
     expect(stamp.getAttribute('class')).not.toContain('absolute');
   });
+
+  it('draws the free maps as a gold label inside its sentence', () => {
+    // 21 Dec 2026, the user's wish: "3 maps free needs to be highlighted or something so it stands out"
+    const { container } = render(<PricingExtraMaps />);
+    const label = container.querySelector('strong[data-free-maps]');
+    expect(label.textContent).toBe(`${FREE_MAPS} maps free`);
+    expect(label.className).toContain('bg-(--atlas-gold)');
+    expect(label.className).toContain('whitespace-nowrap');
+    // Still one sentence for screen readers and search engines
+    expect(label.closest('p').textContent).toBe(extraMaps.intro);
+  });
 });
 
 describe('PricingGifts', () => {
@@ -507,6 +538,10 @@ describe('PricingCompare', () => {
     const heads = [...container.querySelectorAll('thead th[data-compare-plan]')];
     expect(heads.map((th) => th.getAttribute('scope'))).toEqual(['col', 'col', 'col']);
     expect(heads.map((th) => th.textContent)).toEqual(['EconomyFree', 'Business£4.00 a monthpaid yearly', 'First Class£5.34 a monthpaid yearly']);
+    // "What you get" as big as the plans' names (21 Dec 2026, the user's wish)
+    const whatYouGet = container.querySelector('thead th[data-compare-heading] span span');
+    expect(whatYouGet.textContent).toBe('What you get');
+    expect(`block ${whatYouGet.className}`).toBe(heads[0].querySelector('span').className);
     const rows = [...container.querySelectorAll('tbody tr')];
     expect(rows.map((tr) => tr.dataset.compareRow)).toEqual(compareRows.map((row) => row.id));
     for (const tr of rows) {

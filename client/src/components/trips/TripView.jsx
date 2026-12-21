@@ -22,6 +22,7 @@ import { SplitUkProvider } from '@/hooks/useSplitUk';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import useSignUpInvite from '@/hooks/useSignUpInvite';
 import useCookieChoiceMade from '@/hooks/useCookieChoiceMade';
+import useTripHeroPhoto from '@/hooks/useTripHeroPhoto';
 import { preloadMapTripList } from '@/hooks/useMapTripList';
 // Utils
 import { canEditRole } from '@/utils/sharing/shareRoles';
@@ -59,6 +60,8 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
   const { due: inviteDue, slideshowEnded, close: closeInvite } = useSignUpInvite({ enabled: inviteVisitor });
   const [photoOverlay, setPhotoOverlay] = useState(false);
   const cookiesAnswered = useCookieChoiceMade();
+  // One of the trip's photos for its top, at random each visit (21 Dec 2026, the user's wish)
+  const heroPhoto = useTripHeroPhoto({ tripId: trip.id, shareCode });
 
   // The Travel Desk (docs/FEATURE-PLAN.md, "Travel Desk"), for everyone who can see the
   // trip: offers for its countries, the links carrying each stop's place, and the trip's
@@ -94,6 +97,7 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
         onDelete={onDelete ? () => setConfirmingDelete(true) : null}
         onShowTrips={tripsOnMap ? () => setShowingTrips(true) : null}
         travelDesk={<TravelDesk fill countryCodes={deskCountries} trip={deskTrip} />}
+        picture={heroPhoto}
         // The trip on your own maps, a half of the header's people ticket (20 Dec 2026, the user's
         // wish: "merge these two")
         myMaps={

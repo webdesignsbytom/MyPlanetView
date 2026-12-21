@@ -304,6 +304,26 @@ test.describe('Trips', () => {
     expect((await people.boundingBox()).y).toBeGreaterThan((await header.boundingBox()).y + (await header.boundingBox()).height - 1);
   });
 
+  // 21 Dec 2026, the user's wish: "this page should have a image on the right in the hero taken from
+  // the trips photo list, a random one each time"
+  test('the trip’s top has one of its own photos on a print, beside the title on a wide screen', { tag: '@phone' }, async ({ page }) => {
+    await openTrip(page, 'trip-italy');
+    const header = page.locator('[data-trip-header]');
+    const title = header.getByRole('heading', { level: 1, name: 'Italian summer' });
+    await expect(title).toBeVisible();
+    const print = header.locator('[data-trip-hero-photo]');
+    await expect(print.locator('img')).toBeVisible();
+    // One of the trip's photos, its picture loaded, under its postmark
+    await expect(print).toHaveAttribute('data-trip-hero-photo', /.+/);
+    await expect.poll(() => print.locator('img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect(print.locator('[data-trip-hero-postmark]')).toBeVisible();
+    // Beside the title on a wide screen, under it on a phone
+    const titleBox = await title.boundingBox();
+    const printBox = await print.boundingBox();
+    if (page.viewportSize().width >= 1024) expect(printBox.x).toBeGreaterThan(titleBox.x + titleBox.width / 2);
+    else expect(printBox.y).toBeGreaterThan(titleBox.y);
+  });
+
   // 15 Dec 2026, the user's report: "on this page i have no way to see my other trips or planned trips"
   test('“All trips” lists the map’s trips, coming up and past, and opens another', { tag: '@phone' }, async ({ page }) => {
     await openTrip(page, 'trip-italy');

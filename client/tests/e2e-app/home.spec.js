@@ -85,7 +85,7 @@ test.describe('The home page', () => {
     await openHome(page);
     const nav = page.getByRole('navigation', { name: 'Main' });
     // Signed in, Passport in Pricing's place (3 Dec 2026, the user's wish)
-    for (const name of ['Home', 'My map', 'Challenges', 'About', 'FAQ', 'Passport', 'Contact', 'Account']) {
+    for (const name of ['Home', 'My Map', 'Challenges', 'About', 'FAQ', 'Passport', 'Contact', 'Account']) {
       await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
     }
     await expect(nav.getByRole('link', { name: 'Pricing', exact: true })).toHaveCount(0);

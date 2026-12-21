@@ -26,8 +26,10 @@ function FaqCta() {
         headingId='faq-cta-heading'
         title={user ? faqCta.signedInTitle : faqCta.title}
         text={user ? faqCta.signedInText : faqCta.text}
-        link={user ? { to: MAP_PAGE_URL, label: 'Open your map' } : { to: SIGN_UP_PAGE_URL, label: 'Start your map, free' }}
-        secondLink={{ to: PRICING_PAGE_URL, label: 'Compare the plans' }}
+        // Short, so the two fit side by side on one line each (21 Dec 2026, the user's wish:
+        // "Open your map" wrapped onto two lines)
+        link={user ? { to: MAP_PAGE_URL, label: 'Open map' } : { to: SIGN_UP_PAGE_URL, label: 'Start your map, free' }}
+        secondLink={{ to: PRICING_PAGE_URL, label: 'Compare plans' }}
       />
     </div>
   );

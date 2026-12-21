@@ -54,6 +54,18 @@ describe('CallToAction', () => {
     expect(section.querySelector('[data-barcode]').getAttribute('aria-hidden')).toBe('true');
   });
 
+  // 21 Dec 2026, the user's report: "these images are supposed to have the dashed line going over them"
+  it('draws its dashed line again over the photo, under the punched notches', () => {
+    const { container } = show();
+    const section = container.querySelector('section');
+    const line = section.lastElementChild;
+    expect(line.matches('span[data-ticket-line].stub-ticket-line')).toBe(true);
+    expect(line.getAttribute('aria-hidden')).toBe('true');
+    // After the photo's part, so painted over it
+    expect(line.previousElementSibling.matches('[data-call-to-action-line="down"]')).toBe(true);
+    for (const notch of section.querySelectorAll('[data-call-to-action-line="down"] .atlas-leather')) expect(notch.className).toContain('z-[2]');
+  });
+
   it('has a compass on an old map on its right unless given another photo, only decoration', () => {
     const { container } = show();
     const photo = container.querySelector('[data-call-to-action-photo]');

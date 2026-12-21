@@ -81,7 +81,7 @@ test('a map opened by its id draws its own loading screen first too', async ({ p
 test('going to the map from another page goes straight into its own loading screen', async ({ page }) => {
   await slowMapPageCode(page);
   await page.goto('/');
-  const link = page.locator('#site-nav').getByRole('link', { name: 'My map', exact: true });
+  const link = page.locator('#site-nav').getByRole('link', { name: 'My Map', exact: true });
   await expect(link).toBeVisible();
   await page.evaluate(watchTheWayIn);
   await link.click();

@@ -14,6 +14,17 @@ import { authValue, elsewhere, renderPage, signedIn } from '../../pages/renderPa
 
 const Secret = () => <p data-secret>The secret page</p>;
 const secret = () => document.querySelector('[data-secret]');
+// While the session is read: the page's frame, the site's bar over the empty page, and only a
+// status for screen readers (21 Dec 2026, the user's wish: no loading page, no spinner)
+const expectFrame = () => {
+  const frame = document.querySelector('[data-page-frame]');
+  expect(frame).toBeTruthy();
+  expect(frame.querySelector('#site-nav, header')).toBeTruthy();
+  expect(frame.querySelector('svg.animate-spin, [data-spinner]')).toBeNull();
+  const status = frame.querySelector('[role="status"]');
+  expect(status.textContent).toBe('Loading the page…');
+  expect(status.className).toContain('sr-only');
+};
 
 const guard = (Guard, { auth, at = '/account?billing=success#plan', props = {} } = {}) =>
   renderPage(
@@ -24,11 +35,10 @@ const guard = (Guard, { auth, at = '/account?billing=success#plan', props = {} }
   );
 
 describe('AuthenticateUser', () => {
-  it('shows a spinner, not the page, while the session is still being read', () => {
+  it('shows the page’s frame, not the page or a spinner, while the session is still being read', () => {
     guard(AuthenticateUser, { auth: authValue({ loading: true }) });
     expect(secret()).toBeNull();
-    const status = document.querySelector('[role="status"]');
-    expect(status.textContent).toContain('Loading…');
+    expectFrame();
     expect(elsewhere()).toBeNull();
   });
 
@@ -36,7 +46,7 @@ describe('AuthenticateUser', () => {
     guard(AuthenticateUser, { auth: authValue({ loading: true }), props: { waiting: <p data-own-loading>Stamps</p> } });
     expect(secret()).toBeNull();
     expect(document.querySelector('[data-own-loading]')).toBeTruthy();
-    expect(document.querySelector('[role="status"]')).toBeNull();
+    expect(document.querySelector('[data-page-frame]')).toBeNull();
     expect(elsewhere()).toBeNull();
   });
 
@@ -77,7 +87,7 @@ describe('RedirectIfSignedIn', () => {
 
   const onLogin = (auth) => guard(RedirectIfSignedIn, { auth, at: LOGIN_PAGE_URL });
 
-  it('shows a spinner, not the form, while the session is still being read', () => {
+  it('shows the page’s frame, not the form, while the session is still being read', () => {
     renderPage(
       <RedirectIfSignedIn>
         <Form />
@@ -85,7 +95,7 @@ describe('RedirectIfSignedIn', () => {
       { path: LOGIN_PAGE_URL, auth: authValue({ loading: true }) },
     );
     expect(form()).toBeNull();
-    expect(document.querySelector('[role="status"]').textContent).toContain('Loading…');
+    expectFrame();
     expect(elsewhere()).toBeNull();
   });
 
@@ -152,7 +162,7 @@ describe('RedirectIfSignedIn', () => {
       // The form's own refresh: loading again, then signed in
       rerender(tree(authValue({ loading: true })));
       expect(form()).toBeTruthy();
-      expect(document.querySelector('[role="status"]')).toBeNull();
+      expect(document.querySelector('[data-page-frame]')).toBeNull();
       rerender(tree(signedIn()));
       expect(form()).toBeTruthy();
       expect(elsewhere()).toBeNull();
@@ -177,10 +187,10 @@ describe('RedirectIfSignedIn', () => {
 describe('AuthenticateAdmin', () => {
   const at = '/admin/users?page=2';
 
-  it('waits for the session with a spinner', () => {
+  it('waits for the session with the page’s frame', () => {
     guard(AuthenticateAdmin, { at, auth: authValue({ loading: true }) });
     expect(secret()).toBeNull();
-    expect(document.querySelector('[role="status"]')).toBeTruthy();
+    expectFrame();
   });
 
   it('sends a signed-out visitor to sign in with state.from', () => {
@@ -215,9 +225,9 @@ describe('AuthenticateAdmin', () => {
 describe('AuthenticateDeveloper', () => {
   const at = '/admin/events';
 
-  it('waits for the session with a spinner', () => {
+  it('waits for the session with the page’s frame', () => {
     guard(AuthenticateDeveloper, { at, auth: authValue({ loading: true }) });
-    expect(document.querySelector('[role="status"]')).toBeTruthy();
+    expectFrame();
     expect(secret()).toBeNull();
   });
 

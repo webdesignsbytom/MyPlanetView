@@ -9,6 +9,7 @@ import { monthsFreeWords, perMonthPrice, planCardLabel } from '@/utils/plans/bil
 import { TRIAL_DAYS } from '@/utils/plans/trials';
 import { FOUNDING_NAME, foundingPrice } from '@/utils/plans/foundingPlaces';
 import { DEAL_NAME, dealPrice } from '@/utils/plans/dealOffers';
+import { sectionHeadingId } from '@/utils/account/accountSections';
 // Components
 import AppLink from '@/components/common/AppLink';
 import Button from '@/components/common/Button';
@@ -36,7 +37,9 @@ import { ClassStamp, TICKET_LABEL as LABEL, TearLine } from '@/components/pricin
 // signed-in account was sent, JOBS.md job 22) the same way, when there's no founding offer.
 // `currency` the prices' (docs/API.md "Prices in your currency"; DEFAULT_CURRENCY, as pre-rendered).
 // Navy in light mode, cream in dark (the paperwork's tokens).
-function PricingPlanCard({ ticket, currency = DEFAULT_CURRENCY, currentPlan = null, founding = null, deal = null, canTry = false, trying = null, onTry }) {
+// Signed in, every button goes to the account page's plan card (#account-plan-heading), never its
+// top; `planSource` (GET /billing's `source`) says whether the plan in force is paid or given.
+function PricingPlanCard({ ticket, currency = DEFAULT_CURRENCY, currentPlan = null, planSource = null, founding = null, deal = null, canTry = false, trying = null, onTry }) {
   const { user } = useAuth();
   const plan = planOf(ticket.id);
   const usual = (interval) => planPrice(plan.id, interval, currency);
@@ -49,6 +52,8 @@ function PricingPlanCard({ ticket, currency = DEFAULT_CURRENCY, currentPlan = nu
   const yearly = priceOf('YEAR');
   const headingId = `plan-${plan.id.toLowerCase()}-heading`;
   const isCurrent = Boolean(user) && Boolean(currentPlan) && planOf(currentPlan).id === plan.id;
+  // The way aboard: null for a plan below one given as a membership, which can't be moved down to
+  const label = planCardLabel({ planId: plan.id, signedIn: Boolean(user), currentPlan, planSource });
   const fields = ticket.fields || [];
 
   return (
@@ -138,11 +143,13 @@ function PricingPlanCard({ ticket, currency = DEFAULT_CURRENCY, currentPlan = nu
       <div className='relative grid content-between gap-5 border-t border-dashed border-atlas-gold-muted px-6 pb-7 pt-6 sm:px-7' data-ticket-stub=''>
         <TearLine />
         <div className='grid gap-2'>
-          <AppLink
-            to={user ? ACCOUNT_PAGE_URL : SIGN_UP_PAGE_URL}
-            label={planCardLabel({ planId: plan.id, signedIn: Boolean(user), currentPlan })}
-            className={`${free || isCurrent ? 'btn-paper' : 'btn-poster'} justify-self-stretch text-center`}
-          />
+          {label ? (
+            <AppLink
+              to={user ? `${ACCOUNT_PAGE_URL}#${sectionHeadingId('plan')}` : SIGN_UP_PAGE_URL}
+              label={label}
+              className={`${free || isCurrent ? 'btn-paper' : 'btn-poster'} justify-self-stretch text-center`}
+            />
+          ) : null}
           {trying?.text ? (
             <InlineAlert tone='good'>{trying.text}</InlineAlert>
           ) : user && canTry && onTry ? (

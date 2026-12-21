@@ -77,6 +77,19 @@ describe('Postmark', () => {
     expect(world.querySelector('ellipse')).not.toBeNull();
   });
 
+  // The challenges page's "First place" (21 Dec 2026)
+  it('can have a medal on its ribbon in the middle, inside the inner ring', () => {
+    const { container } = render(<Postmark id='m' top='FIRST' bottom='PLACE' middle='medal' />);
+    const medal = container.querySelector('[data-postmark-middle="medal"]');
+    expect(medal.getAttribute('fill')).toBe('currentColor');
+    // Two ribbon strips and a star, and the ring round it
+    expect(medal.querySelectorAll('path')).toHaveLength(3);
+    const ring = medal.querySelector('circle');
+    expect([ring.getAttribute('cx'), ring.getAttribute('fill')]).toEqual(['100', 'none']);
+    // Within the inner ring (50 from the middle)
+    expect(Number(ring.getAttribute('cy')) + Number(ring.getAttribute('r'))).toBeLessThan(150);
+  });
+
   it('draws its lines to the right with waves="right", as with true', () => {
     const { container } = render(<Postmark id='r' waves='right' middle='mountains' />);
     const svg = container.querySelector('svg');

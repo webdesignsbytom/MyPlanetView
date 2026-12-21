@@ -589,7 +589,7 @@ test.describe('The bucket list', () => {
         if (document.body.textContent.includes('Opening the bucket list…')) window.__sawSpinner = true;
       }).observe(document.body, { childList: true, subtree: true, characterData: true });
     });
-    await page.locator('#site-nav').getByRole('link', { name: 'Bucket list' }).click();
+    await page.locator('#site-nav').getByRole('link', { name: 'Bucket List' }).click();
     await expect(rows(page)).toHaveCount(8);
     expect(await page.evaluate(() => window.__sawSpinner)).toBe(false);
 
@@ -603,7 +603,7 @@ test.describe('The bucket list', () => {
     await page.evaluate(() => {
       window.__sawSpinner = false;
     });
-    await page.locator('#site-nav').getByRole('link', { name: 'Bucket list' }).click();
+    await page.locator('#site-nav').getByRole('link', { name: 'Bucket List' }).click();
     await expect(rows(page)).toHaveCount(9);
     expect(await page.evaluate(() => window.__sawSpinner)).toBe(false);
   });
@@ -614,7 +614,7 @@ test.describe('The bucket list', () => {
     await page.goto('/account?mockRole=DEVELOPER');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const nav = page.locator('#site-nav');
-    await expect(nav.getByRole('link', { name: 'Bucket list' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Bucket List' })).toBeVisible();
     const fit = await page.evaluate(() => {
       const bar = document.querySelector('[data-site-bar]').getBoundingClientRect();
       const name = document.querySelector('[data-site-bar] .wordmark').getBoundingClientRect();
@@ -626,9 +626,9 @@ test.describe('The bucket list', () => {
     expect(fit.left).toBeGreaterThan(fit.nameRight);
 
     await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Bucket list' })).toHaveAttribute('href', '/bucket-list');
-    await nav.getByRole('link', { name: 'Bucket list' }).click();
+    await nav.getByRole('link', { name: 'Bucket List' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Bucket list' })).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Bucket list' })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: 'Bucket List' })).toHaveAttribute('aria-current', 'page');
   });
 
   // 17 Dec 2026, the user's wish: "the navy version is how we will design pages in dark mode, and

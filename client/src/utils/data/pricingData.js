@@ -177,6 +177,8 @@ export const everyPlanFeatures = [
 export const extraMapsFor = (currency = DEFAULT_CURRENCY) => ({
   kicker: 'More than one map',
   title: 'Create extra maps',
+  // The words in the intro drawn as a gold label, so they stand out (21 Dec 2026, the user's wish)
+  highlight: `${FREE_MAPS} maps free`,
   intro: `Every account has ${FREE_MAPS} maps free: your main map on your plan, and ${FREE_MAPS - INCLUDED_MAPS} more on Economy. Want another of them on your plan, or more maps? Each extra map you pay for is one more map with your plan’s full limits, and nothing is split between them.`,
   prices: [
     { plans: `${PLANS.FREE.name} and ${PLANS.REGULAR.name}`, month: extraPrice('REGULAR', 'MONTH', currency), year: extraPrice('REGULAR', 'YEAR', currency) },

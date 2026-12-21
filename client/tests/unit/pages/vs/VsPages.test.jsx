@@ -52,10 +52,15 @@ describe('VsPage', () => {
     expect(hero.querySelector('#vs-page-intro').textContent).toBe(
       'Everything compared with up to seven friends, with gold, silver and bronze for the top three. They see names and numbers, never your map.',
     );
-    expect([...hero.querySelectorAll('[data-vs-print]')].map((print) => print.getAttribute('data-vs-print'))).toEqual(['friends-ridge', 'friends-sunset']);
+    expect([...hero.querySelectorAll('[data-vs-print]')].map((print) => print.getAttribute('data-vs-print'))).toEqual(['friends-ridge', 'medals']);
+    // Three quarters of the page's width from lg, as the challenges page (21 Dec 2026, the user's wish)
     const content = main.querySelector('[data-vs-content]');
-    expect(content.className).toContain('max-w-3xl');
+    expect(content.className).toContain('lg:w-3/4');
     expect([...content.querySelectorAll('[data-card]')]).toHaveLength(2);
+    // Stamps over the prints (21 Dec 2026, the user's wish: "we need some stamps over the hero image")
+    expect([...hero.querySelectorAll('[data-vs-postmark]')].map((mark) => mark.getAttribute('data-vs-postmark'))).toEqual(['head', 'air']);
+    expect([...hero.querySelectorAll('[data-vs-stamp]')].map((stamp) => stamp.getAttribute('data-vs-stamp'))).toEqual(['BR', 'TH']);
+    for (const stamp of hero.querySelectorAll('[data-vs-postmark], [data-vs-stamp]')) expect(stamp.closest('[data-vs-prints]')).toBeTruthy();
   });
 
   it('locks starting one until the email address is verified, and is never indexed', async () => {

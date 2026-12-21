@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { COUNTRY_BY_CODE } from '../src/utils/map/countries.js';
 import { MONTH_SLUGS, isMonthPublishable, monthContentProblems, monthPicks } from '../src/utils/months/monthContent.js';
 import { monthPagePath } from '../src/utils/constants/routes.js';
-import { COUNTRY_CONTENT_DIR, countryGuideContent } from './country-pages.mjs';
+import { COUNTRY_CONTENT_DIR, countryGuideContent, pageData } from './country-pages.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const MONTH_CONTENT_DIR = path.join(root, 'src', 'content', 'months');
@@ -43,8 +43,23 @@ export function readMonthFiles() {
     .sort((a, b) => (a.content?.month ?? 99) - (b.content?.month ?? 99));
 }
 
+// Each guide as a month needs it: its months, and its festivals with their photos and its
+// best-known landmark with a photo (`landmark`), for the page's top (21 Dec 2026, the user's wish:
+// "these pages need a hero like on the faq page")
 const guideRows = (guides) =>
-  guides.map((guide) => ({ code: guide.code, slug: guide.slug, name: COUNTRY_BY_CODE[guide.code]?.name ?? guide.code, status: guide.status, whenToGo: guide.whenToGo, lastChecked: guide.lastChecked }));
+  guides.map((guide) => {
+    const data = COUNTRY_BY_CODE[guide.code] ? pageData(guide) : { whenToGo: guide.whenToGo, landmarks: [] };
+    const landmark = data.landmarks.find((item) => item.photo);
+    return {
+      code: guide.code,
+      slug: guide.slug,
+      name: COUNTRY_BY_CODE[guide.code]?.name ?? guide.code,
+      status: guide.status,
+      whenToGo: data.whenToGo,
+      lastChecked: guide.lastChecked,
+      landmark: landmark ? { slug: landmark.slug, name: landmark.name, photo: landmark.photo } : null,
+    };
+  });
 
 /**
  * The month pages: each month file (checked, unless drafts are wanted) with `picks` from
@@ -144,7 +159,9 @@ function pagesModule(pages) {
 export function monthPagesPlugin() {
   let includeDrafts = false;
   let logger = console;
-  const pages = () => monthPages({ includeDrafts, onSkip: (message) => logger.warn(`⚠️  Month page left out: ${message}`) });
+  // Built once, then again only after a month or guide file changes (each build reads every guide)
+  let built = null;
+  const pages = () => (built ??= monthPages({ includeDrafts, onSkip: (message) => logger.warn(`⚠️  Month page left out: ${message}`) }));
 
   return {
     name: 'month-pages',
@@ -174,6 +191,7 @@ export function monthPagesPlugin() {
       server.watcher.add(MONTH_CONTENT_DIR);
       server.watcher.on('all', (_event, file) => {
         if (!watched.has(folder(path.dirname(file)))) return;
+        built = null;
         for (const module of server.moduleGraph.idToModuleMap.values()) {
           if (module.id?.startsWith(`${RESOLVED}virtual:month-`)) server.moduleGraph.invalidateModule(module);
         }

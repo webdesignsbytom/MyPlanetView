@@ -272,3 +272,31 @@ describe('TripHeader', () => {
     expect(screen.getByLabelText('Edit trip')).toBeTruthy();
   });
 });
+
+// 21 Dec 2026, the user's wish: "this page should have a image on the right in the hero taken from
+// the trips photo list, a random one each time"
+describe('TripHeader’s photo', () => {
+  const picture = { id: 'p-1', kind: 'PHOTO', caption: 'Sunset over Florence', displayUrl: 'florence.jpg', thumbUrl: 'florence-thumb.jpg' };
+
+  it('puts one of the trip’s photos on a print beside the title, under a postmark, named by its caption', () => {
+    const { container } = show({ picture });
+    const print = container.querySelector('[data-trip-hero-photo="p-1"]');
+    expect(print.querySelector('img').getAttribute('src')).toBe('florence.jpg');
+    expect(print.querySelector('img').getAttribute('alt')).toBe('Sunset over Florence');
+    expect(print.querySelector('.deckle-print')).toBeTruthy();
+    expect(print.querySelector('[data-trip-hero-postmark]').getAttribute('aria-hidden')).toBe('true');
+    // In the header, beside the words from lg
+    expect(print.closest('header[data-trip-header]')).toBeTruthy();
+    expect(print.parentElement.className).toContain('lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]');
+  });
+
+  it('names a photo with no caption as one from the trip, and shows none with no photo or while editing', async () => {
+    const { container, unmount } = show({ picture: { ...picture, caption: null } });
+    expect(container.querySelector('[data-trip-hero-photo] img').getAttribute('alt')).toBe(`A photo from ${TRIP.title}`);
+    fireEvent.click(screen.getByLabelText('Edit trip'));
+    await screen.findByText('Cancel');
+    expect(container.querySelector('[data-trip-hero-photo]')).toBeNull();
+    unmount();
+    expect(show().container.querySelector('[data-trip-hero-photo]')).toBeNull();
+  });
+});

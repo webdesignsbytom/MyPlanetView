@@ -502,7 +502,7 @@ describe('navData', () => {
     // About straight after My map (20 Dec 2026, the user's wish)
     expect(paths(items).slice(0, 5)).toEqual(['/', '/map', '/about', '/bucket-list', '/challenges']);
     expect(paths(items)).not.toContain('/bucket-list-navy');
-    expect(items.find((item) => item.path === '/bucket-list').label).toBe('Bucket list');
+    expect(items.find((item) => item.path === '/bucket-list').label).toBe('Bucket List');
     expect(paths(items).at(-1)).toBe('/account');
     expect(paths(items)).not.toContain('Admin');
   });

@@ -58,9 +58,11 @@ const seasonLine = (whenToGo, month) =>
   (whenToGo.seasons || []).find((season) => (season.months || []).includes(month))?.text || whenToGo.weather || '';
 
 /**
- * What a month lists, from the guides (`[{ code, slug, name, status, whenToGo }]`):
- * `{ best: [{ code, slug, name, status, season, festivals }], good: [{ code, slug, name,
- * status, season }], regions: [{ code, slug, name, region, text }] }`, each A–Z.
+ * What a month lists, from the guides (`[{ code, slug, name, status, whenToGo, landmark? }]`):
+ * `{ best: [{ code, slug, name, status, season, festivals, landmark? }], good: [{ code, slug,
+ * name, status, season }], regions: [{ code, slug, name, region, text }] }`, each A–Z. A
+ * festival keeps its `key` and `photo` where it has one, and a guide's `landmark` (its best-known
+ * one with a photo) goes on its best pick.
  */
 export function monthPicks(month, guides) {
   const at = month - 1;
@@ -72,10 +74,12 @@ export function monthPicks(month, guides) {
     const rating = whenToGo?.months?.[at];
     const base = { code: guide.code, slug: guide.slug, name: guide.name, status: guide.status };
     if (rating === 'best') {
+      // A festival's photo and a landmark's (the build's page data has them) come along for the
+      // page's top (21 Dec 2026)
       const festivals = (whenToGo.festivals || [])
         .filter((festival) => (festival.months || []).includes(month))
-        .map(({ name, when, place }) => ({ name, when, place: place || null }));
-      best.push({ ...base, season: seasonLine(whenToGo, month), festivals });
+        .map(({ name, when, place, key, photo }) => ({ name, when, place: place || null, ...(photo ? { key, photo } : {}) }));
+      best.push({ ...base, season: seasonLine(whenToGo, month), festivals, ...(guide.landmark ? { landmark: guide.landmark } : {}) });
     } else if (rating === 'good') {
       good.push({ ...base, season: seasonLine(whenToGo, month) });
     }

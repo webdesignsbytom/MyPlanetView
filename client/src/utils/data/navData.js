@@ -34,11 +34,11 @@ export const getNavLinkItemsArray = (user) => [
   // Signed in: your map next (then About: 20 Dec 2026, the user's wish, "make about come after my
   // map"), then its bucket list (10 Dec 2026, the user's wish: a way to the list's page from
   // outside the map) and the challenges
-  ...(user ? [{ path: MAP_PAGE_URL, label: 'My map' }] : []),
+  ...(user ? [{ path: MAP_PAGE_URL, label: 'My Map' }] : []),
   { path: ABOUT_PAGE_URL, label: 'About' },
   ...(user
     ? [
-        { path: BUCKET_LIST_PAGE_URL, label: 'Bucket list' },
+        { path: BUCKET_LIST_PAGE_URL, label: 'Bucket List' },
         { path: CHALLENGES_PAGE_URL, label: 'Challenges' },
       ]
     : []),

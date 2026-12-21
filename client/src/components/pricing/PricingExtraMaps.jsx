@@ -14,6 +14,28 @@ import PricingTicketBanner from './PricingTicketBanner';
  * round "Extra maps" stamp whole in its own part on the right, behind a dashed line
  * (PricingTicketBanner, the same day: "inside the container ... dashed lines like this example").
  */
+/**
+ * The intro with its free maps ("3 maps free") as a gold label (21 Dec 2026, the user's wish: "needs
+ * to be highlighted or something so it stands out"): bold navy words on the gold, kept on one line,
+ * the same in light and dark mode (the raw atlas colours, which don't flip).
+ */
+function IntroWords({ intro, highlight }) {
+  const at = intro.indexOf(highlight);
+  if (at < 0) return intro;
+  return (
+    <>
+      {intro.slice(0, at)}
+      <strong
+        data-free-maps=''
+        className='ml-0.5 whitespace-nowrap rounded-md bg-(--atlas-gold) px-2 py-0.5 text-lg font-bold text-(--atlas-deep) shadow-lift-sm'
+      >
+        {highlight}
+      </strong>
+      {intro.slice(at + highlight.length)}
+    </>
+  );
+}
+
 function PricingExtraMaps({ currency = DEFAULT_CURRENCY }) {
   const extraMaps = extraMapsFor(currency);
   return (
@@ -24,7 +46,9 @@ function PricingExtraMaps({ currency = DEFAULT_CURRENCY }) {
       stamp={<ExtraMapsStamp className={BANNER_STAMP_SIZE} />}
       data-pricing-extra-maps=''
     >
-      <p className='max-w-prose leading-relaxed'>{extraMaps.intro}</p>
+      <p className='max-w-prose leading-loose'>
+        <IntroWords intro={extraMaps.intro} highlight={extraMaps.highlight} />
+      </p>
       <dl className='grid w-full gap-3 md:grid-cols-2'>
         {extraMaps.prices.map((row) => (
           // On the plans' tickets' field paper (styles/pricing.css .pricing-fields; 20 Dec 2026, the

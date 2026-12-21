@@ -37,7 +37,6 @@ export const LOADER_TYPES = [
     usedOn: [
       'Extra small, inside a button or under a form while it works: log in, sign up, forgot and reset password, change email and password; the account page’s save name, avatar, resend the verification email, sign out other devices, download my data and delete my account',
       'Medium, while a page loads: the trip page, Wonders, the bucket list page, compare maps, gifts and a gift’s page, an invite, joining a challenge or a Vs, /welcome, the print shop (a product, your orders, an order)',
-      'Medium, the page shown while any other page’s code downloads (“The content is loading, please wait...”), and the sign-in check on signed-in pages other than the map',
       'Medium, the account page’s plan, over the poster preview while a new one draws, and in the trip list dialog (“All trips”)',
       'Large, the admin’s print shop orders',
       'The usual size, in map panels and dialogs: Your maps, the timeline, badges and goals and a badge’s story, a pin’s details, more photos in a gallery, the album’s search results as you type, the photo viewer opened from a stamp, moments and their photo picker, the upload’s trip review, a slideshow before its first slide, saved slideshows and the slideshow photo picker, sharing, the Travel Desk, Print or download, the upgrade dialog, paying for a map, travel copies, a passport photo, a trip’s photos and “On your maps”',

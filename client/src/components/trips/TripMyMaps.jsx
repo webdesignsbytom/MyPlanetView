@@ -6,7 +6,7 @@ import { addTripToMap, getTrip, removeTripFromMap } from '@/api/travelApi';
 // Components
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
-import TicketPartHeading from './TicketPartHeading';
+import TicketPartHeading from '@/components/common/TicketPartHeading';
 import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 import ListLoading from '@/components/common/ListLoading';
 // Utils

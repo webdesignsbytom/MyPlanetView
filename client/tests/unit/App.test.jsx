@@ -277,10 +277,11 @@ describe('App: the route table', () => {
     expect(shown()).toEqual({ page: 'LoginPage', from: '/admin/events' });
   });
 
-  it('shows the guard’s spinner, no page, while the session is being read', () => {
+  // 21 Dec 2026, the user's wish: no loading page; the page's frame (LoadingScreen) instead
+  it('shows the page’s frame, no page, while the session is being read', () => {
     visit('/account', authValue({ loading: true }));
     expect(shown()).toBeNull();
-    expect(document.querySelector('[role="status"]')).toBeTruthy();
+    expect(document.querySelector('[data-loading-screen]')).toBeTruthy();
   });
 
   // 13 Dec 2026, the user's wish: straight into the map's own loading screen, never a spinner page

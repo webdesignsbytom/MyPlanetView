@@ -116,7 +116,7 @@ test.describe('The passport', () => {
     await openMap(page, '/maps/map-morgans');
     await goInApp(page, '/passport');
     await expect(page.getByRole('heading', { level: 1, name: 'The Morgans' })).toBeVisible();
-    await siteBar.getByRole('link', { name: 'My map', exact: true }).click();
+    await siteBar.getByRole('link', { name: 'My Map', exact: true }).click();
     await expect(page).toHaveURL(/\/map$/);
     await expect(page.getByRole('heading', { level: 1, name: 'The Morgans', exact: true })).toBeAttached();
     await expect(page.getByRole('heading', { level: 1, name: HOME_MAP, exact: true })).toHaveCount(0);
@@ -125,7 +125,7 @@ test.describe('The passport', () => {
     await goInApp(page, '/passport');
     await passportFor().selectOption('map-sam');
     await expect(page.getByRole('heading', { level: 1, name: SAM_MAP })).toBeVisible();
-    await siteBar.getByRole('link', { name: 'My map', exact: true }).click();
+    await siteBar.getByRole('link', { name: 'My Map', exact: true }).click();
     await expect(page).toHaveURL(/\/map$/);
     await expect(page.getByRole('heading', { level: 1, name: SAM_MAP, exact: true })).toBeAttached();
 

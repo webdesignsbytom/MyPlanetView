@@ -1,6 +1,15 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { CHALLENGES_HERO_SLUGS, CHALLENGES_OWN_PHOTOS, OUR_LICENCE, challengesHeroPictures } from '@/utils/challenges/challengePictures';
+import {
+  CHALLENGES_BAND_PHOTOS,
+  CHALLENGES_HERO_SLUGS,
+  CHALLENGES_OWN_PHOTOS,
+  OUR_LICENCE,
+  challengesBandPictures,
+  challengesHeroPictures,
+} from '@/utils/challenges/challengePictures';
+import { vsHeroPictures } from '@/utils/vs/vsHeroPictures';
+import { heroPictures } from '@/utils/bucketList/bucketHero';
 import { LANDMARK_PHOTOS, LICENCES } from '@/utils/map/landmarkPhotos';
 import { CompanyName } from '@/utils/constants/constants';
 import { CHALLENGES_PAGE, CHANGE_CHALLENGE, START_CHALLENGE, VS_CARD } from '@/utils/challenges/challengeWords';
@@ -34,6 +43,26 @@ describe('the challenges pages’ photos', () => {
     expect(balloons.webp).toMatch(/cappadocia-balloons-640\.webp 640w, .*cappadocia-balloons-1200\.webp 1200w$/);
     expect(statue.src).toContain('mongol-rally-statue-1200.webp');
     expect(zipline.webp).toMatch(/jungle-zipline-640\.webp 640w, .*jungle-zipline-1200\.webp 1200w$/);
+  });
+
+  // 21 Dec 2026, the user's wish: "two images just like the about page hero, with the stamps. above
+  // the questions on the challenges page"
+  // The same day, the user's word: "cant use these 2 images on the challenges page cos we already use
+  // them on other pages" (Vs mode's friends and the bucket list's skydive were here)
+  it('above the questions are the page’s own marathon and iceberg, CC0, used on no other page', () => {
+    expect(CHALLENGES_BAND_PHOTOS.map((photo) => photo.key)).toEqual(['brussels-marathon', 'iceberg-zodiac']);
+    for (const photo of CHALLENGES_BAND_PHOTOS) {
+      expect(photo.licence, photo.key).toBe('CC0');
+      expect(photo.source, photo.key).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:.*_\(Unsplash\)\.jpg$/);
+      // What the credits page shows of each
+      expect(photo.title && photo.author, photo.key).toBeTruthy();
+    }
+    const [marathon, iceberg] = challengesBandPictures();
+    expect(marathon.avif).toMatch(/challenges\/brussels-marathon-640\.avif 640w, .*challenges\/brussels-marathon-1200\.avif 1200w$/);
+    expect(iceberg.webp).toMatch(/challenges\/iceberg-zodiac-640\.webp 640w, .*challenges\/iceberg-zodiac-1200\.webp 1200w$/);
+    // Neither is another page's photo
+    const elsewhere = [...vsHeroPictures(), ...heroPictures()].map((picture) => picture.src);
+    for (const picture of [marathon, iceberg]) expect(elsewhere).not.toContain(picture.src);
   });
 });
 

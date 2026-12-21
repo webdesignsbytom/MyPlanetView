@@ -1,9 +1,23 @@
-Vs mode's photos (19 Dec 2026), from Wikimedia Commons. Both are CC0 (uploaded from Unsplash), so neither needs a credit line on the page (utils/vs/vsHeroPictures.js; a test checks the licences, and the credits page lists them). Cut to 3:2 from a 1920 px copy and saved as AVIF (4:2:0) and WebP.
+Vs mode's photos (19 Dec 2026). Neither needs a credit line on the page (utils/vs/vsHeroPictures.js; a test checks the licences, and the credits page lists them). Cut to 3:2 and saved as AVIF (4:2:0) and WebP.
 
 The two prints at the top:
 
-friends-ridge-640|1200: "Men laughing by green valley (Unsplash).jpg" by Matheus Ferrero, CC0
+friends-ridge-640|1200 (the left one): "Men laughing by green valley (Unsplash).jpg" by Matheus Ferrero, CC0, from Wikimedia Commons, cut from a 1920 px copy
 https://commons.wikimedia.org/wiki/File:Men_laughing_by_green_valley_(Unsplash).jpg
 
-friends-sunset-640|1200: "Orange sunset celebration (Unsplash).jpg" by Levi Guzman, CC0
+medals-640|1200 (the right one, 21 Dec 2026, in the orange sunset's place): gold, silver and bronze medals, by DS stories, Pexels License (no credit needed). The user's download "pexels-ds-stories-7267538.jpg", 4714 x 3037, cut to 3:2 from the middle.
+https://www.pexels.com/photo/7267538/
+https://www.pexels.com/license/
+
+Kept here for the About page's top (utils/about/aboutPictures.js), no longer on Vs mode's:
+
+friends-sunset-640|1200: "Orange sunset celebration (Unsplash).jpg" by Levi Guzman, CC0, from Wikimedia Commons
 https://commons.wikimedia.org/wiki/File:Orange_sunset_celebration_(Unsplash).jpg
+
+A comparison's own page (21 Dec 2026), its two prints at the top (utils/vs/vsHeroPictures.js VS_GROUP_HERO_PHOTOS), each whole (3:2), from a 1920 px copy:
+
+hikers-peak-640|1200 (the left one): "Hikers at peak (Unsplash).jpg" by Mathias Jensen, CC0, from Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:Hikers_at_peak_(Unsplash).jpg
+
+friends-trail-640|1200 (the right one): "A group of friends on a casual hike.jpg" by Altitonantis, CC0, from Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:A_group_of_friends_on_a_casual_hike.jpg

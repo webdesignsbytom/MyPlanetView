@@ -146,15 +146,20 @@ export const extraMapSentence = (billing) => {
 export const billingFrom = (answer) => answer?.billing ?? null;
 
 // The words on a Pricing card's button. Signed out, each starts a map; signed in, each
-// goes to the account page: the plan the account is on says "Your plan", one below it
-// "Move to …", the rest "Choose …" (and every card "Choose …" until the plan is known).
-export function planCardLabel({ planId, signedIn, currentPlan = null }) {
+// goes to the account page's plan card: the plan the account is on says "Your plan", one below it
+// "Move to …", the rest "Choose …" (and every card "Choose …" until the plan is known). A plan
+// given as a membership (`planSource` 'COMPLIMENTARY', GET /billing's `source`: an admin's grant,
+// a gift, a code for life) can't be moved down from on the account page, which offers only the
+// plans above it, so a plan below it has no button (null; 21 Dec 2026, the user's report: "Move to
+// Business" on a First Class for life account led nowhere).
+export function planCardLabel({ planId, signedIn, currentPlan = null, planSource = null }) {
   const plan = planOf(planId);
   const free = plan.id === 'FREE';
   if (!signedIn) return free ? 'Start your map' : `Start with ${plan.name}`;
   if (!currentPlan) return `Choose ${plan.name}`;
   if (planOf(currentPlan).id === plan.id) return 'Your plan';
-  return plan.rank < planOf(currentPlan).rank ? `Move to ${plan.name}` : `Choose ${plan.name}`;
+  if (plan.rank > planOf(currentPlan).rank) return `Choose ${plan.name}`;
+  return planSource === 'COMPLIMENTARY' ? null : `Move to ${plan.name}`;
 }
 
 /** Off to Stripe (Checkout or the portal), or, in mock mode, straight back to the account page. */

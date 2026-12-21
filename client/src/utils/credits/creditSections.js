@@ -20,10 +20,16 @@ import {
   travellerPicture,
 } from '@/utils/about/aboutPictures';
 import { BACK_TO_MAP_PHOTO, backToMapPicture } from '@/utils/layout/backToMapPhoto';
-import { CHALLENGES_HERO_SLUGS, CHALLENGES_OWN_PHOTOS, challengesHeroPictures } from '@/utils/challenges/challengePictures';
+import {
+  CHALLENGES_BAND_PHOTOS,
+  CHALLENGES_HERO_SLUGS,
+  CHALLENGES_OWN_PHOTOS,
+  challengesBandPictures,
+  challengesHeroPictures,
+} from '@/utils/challenges/challengePictures';
 import { HERO_PHOTOS, heroPictures } from '@/utils/bucketList/bucketHero';
 import { PRICING_PHOTO_PLACES, PRICING_PHOTO_SLUGS, pricingPicture } from '@/utils/pricing/pricingPictures';
-import { VS_HERO_PHOTOS, vsHeroPictures } from '@/utils/vs/vsHeroPictures';
+import { VS_GROUP_HERO_PHOTOS, VS_HERO_PHOTOS, vsGroupHeroPictures, vsHeroPictures } from '@/utils/vs/vsHeroPictures';
 import { PASSPORT_HERO_SLUGS, passportHeroPictures } from '@/utils/passport/passportHero';
 import { COUNTRIES_HERO_SLUGS, COUNTRIES_OWN_PHOTOS, countriesHeroPictures } from '@/utils/countries/countriesPictures';
 import { ONE_SHOTS, ONE_SHOT_LISTS } from '@/utils/oneShots/oneShotItems';
@@ -165,16 +171,29 @@ function pagesSection({ photos, nameOf }) {
   );
   // A landmark's photo credited as the landmark's; the balloons (20 Dec 2026, whole) and the zipline
   // with their own, and the user's own rally photos (20 Dec 2026) as the site's
-  const challenges = CHALLENGES_HERO_SLUGS.map((slug, at) => {
-    const page = { id: 'challenges', place: 'At the top of the challenges pages' };
-    const own = CHALLENGES_OWN_PHOTOS[slug];
-    return own
-      ? entry(`challenges:${slug}`, own.title, page.place, own, { picture: pictureOf(challengesHeroPictures()[at]) })
-      : fromLandmark(slug, page, challengesHeroPictures()[at]);
-  });
-  const vs = Object.entries(VS_HERO_PHOTOS).map(([key, photo], at) =>
-    entry(`vs:${key}`, photo.title, 'At the top of the page', photo, { picture: pictureOf(vsHeroPictures()[at]) }),
-  );
+  const challenges = [
+    ...CHALLENGES_HERO_SLUGS.map((slug, at) => {
+      const page = { id: 'challenges', place: 'At the top of the challenges pages' };
+      const own = CHALLENGES_OWN_PHOTOS[slug];
+      return own
+        ? entry(`challenges:${slug}`, own.title, page.place, own, { picture: pictureOf(challengesHeroPictures()[at]) })
+        : fromLandmark(slug, page, challengesHeroPictures()[at]);
+    }),
+    // The two above "How challenges work" (21 Dec 2026): Vs mode's and the bucket list's, whole,
+    // with their own credits
+    ...CHALLENGES_BAND_PHOTOS.map((photo, at) =>
+      entry(`challenges-band:${photo.key}`, photo.title, 'Above “How challenges work”', photo, { picture: pictureOf(challengesBandPictures()[at]) }),
+    ),
+  ];
+  const vs = [
+    ...Object.entries(VS_HERO_PHOTOS).map(([key, photo], at) =>
+      entry(`vs:${key}`, photo.title, 'At the top of the page', photo, { picture: pictureOf(vsHeroPictures()[at]) }),
+    ),
+    // A comparison's own page's two (21 Dec 2026)
+    ...Object.entries(VS_GROUP_HERO_PHOTOS).map(([key, photo], at) =>
+      entry(`vs-group:${key}`, photo.title, 'At the top of a comparison’s page', photo, { picture: pictureOf(vsGroupHeroPictures()[at]) }),
+    ),
+  ];
   const passport = PASSPORT_HERO_SLUGS.map((slug, at) => fromLandmark(slug, { id: 'passport', place: 'At the top of the passport page' }, passportHeroPictures()[at]));
   const guides = [
     // A landmark's photo credited as the landmark's; Tokyo's (20 Dec 2026, whole) with its own

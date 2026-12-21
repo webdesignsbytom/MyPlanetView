@@ -4,28 +4,17 @@ import { aboutHero } from '@/utils/data/aboutData';
 import { aboutHeroPictures } from '@/utils/about/aboutPictures';
 // Components
 import Postmark from '@/components/common/Postmark';
-import PageHero, { HERO_POSTMARK_LEFT_INWARD as POSTMARK_LEFT } from '@/components/common/PageHero';
+import PageHero, {
+  HERO_POSTMARK_ACROSS as ACROSS_MARK,
+  HERO_POSTMARK_LEFT_INWARD as POSTMARK_LEFT,
+  HERO_POSTMARK_MIDDLE as MIDDLE_MARK,
+  HERO_POSTMARK_RIGHT_LOWER as POSTMARK_RIGHT,
+} from '@/components/common/PageHero';
 
-// "Travel stories": PageHero's HERO_POSTMARK_RIGHT_INWARD, but on a phone a little lower, further
-// over the right print's top (20 Dec 2026, the user's wish: "move travel stories a little lower on
-// phones"); from sm the same
-const POSTMARK_RIGHT = 'absolute right-[7%] top-[14%] block h-auto w-[30%] sm:right-0 sm:top-0 sm:w-[22%]';
-
-// "Memories made" across the two prints' feet, its ring in the middle of the box, its wavy lines
-// running off to the right (20 Dec 2026, the user's wishes: "in the center and with wavy lines and
-// blue", then "25% bigger"): the lines make it half as wide again, so the ring is its first third,
-// which the translate puts on the middle
-const MIDDLE_MARK = 'absolute bottom-0 left-1/2 block h-auto w-[30%] -translate-x-1/3 rotate-6 sm:bottom-[1%] sm:w-[19%]';
-// "Par avion" over the left print's top edge, half way across it, its wavy lines running off to
-// the left (20 Dec 2026, the user's wish: "further right to half way across the image. put wavy
-// lines on the left. make it green"): its ring the last two thirds of its width, put on the print's
-// middle by the translate (PageHero's left print: from sm 9% in and 44% wide, its middle at 31%;
-// on a phone at the left, 58% wide, its middle at 29%, half above its top edge)
-const ACROSS_MARK = 'absolute left-[29%] top-[-6%] block h-auto w-[24%] -translate-x-2/3 -rotate-12 sm:left-[31%] sm:top-[1%] sm:w-[15%]';
-
-// Where its postmarks go, inside the prints' box: from sm as every page hero's; on phones each
-// moved in diagonally, towards the prints (20 Dec 2026, the user's wish: PageHero's
-// HERO_POSTMARK_LEFT_INWARD and _RIGHT_INWARD, which Pricing's top shares)
+// Where its postmarks go, inside the prints' box (PageHero's, each with its story there): the
+// site's name under the left print's foot, "Travel stories" over the right one's top corner, "Par
+// avion" (green, 20 Dec 2026) half way across the left one's top edge and "Memories made" (blue)
+// across their feet. The challenges page's two prints above its questions share them (21 Dec 2026)
 
 /**
  * The About page's top (17 Dec 2026, the user's design; drawn by PageHero, which the challenges

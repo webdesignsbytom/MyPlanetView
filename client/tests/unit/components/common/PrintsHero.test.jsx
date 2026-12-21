@@ -24,6 +24,14 @@ const show = (props = {}) =>
   );
 
 describe('PrintsHero', () => {
+  it('puts a trail over its kicker, and fills each frame with its photo whatever its shape', () => {
+    // The month pages' breadcrumbs, and their guide photos, which aren't all 3:2 (21 Dec 2026)
+    const { container } = show({ trail: <nav data-test-trail=''>Back</nav> });
+    const words = container.querySelector('[data-words-align]');
+    expect(words.firstElementChild.hasAttribute('data-test-trail')).toBe(true);
+    for (const picture of container.querySelectorAll('[data-test-print] picture')) expect(picture.className).toContain('size-full');
+  });
+
   it('has the page’s h1, its kicker between lines and its lines, each on a line of its own', () => {
     const { container } = show();
     const hero = container.querySelector('header[data-test-hero]');

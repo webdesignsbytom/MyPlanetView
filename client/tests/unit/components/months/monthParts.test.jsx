@@ -32,8 +32,6 @@ describe('MonthBestList', () => {
       />,
     );
     expect(container.querySelector('#month-best-heading').textContent).toBe('At their best in May');
-    const items = container.querySelectorAll('#month-best-heading ~ * > li, ul.grid > li');
-    expect(items.length).toBeGreaterThan(0);
     const france = within(container).getByText('France');
     expect(france.closest('a').getAttribute('href')).toBe('/countries/france');
     expect(container.textContent).toContain('Spring: mild days and fewer crowds.');
@@ -42,36 +40,47 @@ describe('MonthBestList', () => {
     expect(lines).toEqual(['Cannes Film Festival, Cannes: mid-May', 'Fête de la Nature: late May']);
   });
 
-  it('shows the poster where there is one, a blank card where not, and tags drafts', () => {
+  it('makes each country a ticket: its poster on a stub, its name a link over the whole ticket, no Draft tag', () => {
+    // 21 Dec 2026, the user's wish: "all the containers need a glow up to match the styles on other pages"
     const { container } = inRouter(
       <MonthBestList label='May' picks={[pick(), pick({ code: 'ZZ', slug: 'nowhere', name: 'Nowhere', status: 'draft', season: null })]} />,
     );
-    const [france, nowhere] = container.querySelectorAll('li.grid');
-    expect(france.querySelector('img')).toBeTruthy();
-    expect(france.textContent).not.toContain('Draft');
-    expect(nowhere.querySelector('img')).toBeNull();
-    expect(nowhere.querySelector('span[aria-hidden="true"]')).toBeTruthy();
-    expect(nowhere.textContent).toContain('Draft');
+    expect(container.querySelector('section[data-month-best]').getAttribute('aria-labelledby')).toBe('month-best-heading');
+    const [france, nowhere] = container.querySelectorAll('li[data-month-country]');
+    expect(france.className).toContain('stub-ticket');
+    expect(france.querySelector('h3 a').getAttribute('href')).toBe('/countries/france');
+    expect(france.querySelector('h3 a').className).toContain('after:absolute');
+    // The poster on the stub, hidden from screen readers; a blank card where there's none
+    expect(france.querySelector('[data-month-poster="poster"] img')).toBeTruthy();
+    expect(france.querySelector('[data-month-poster]').closest('[aria-hidden="true"]')).toBeTruthy();
+    expect(nowhere.querySelector('[data-month-poster="none"]')).toBeTruthy();
+    expect(nowhere.querySelector('[data-month-poster="none"] img')).toBeNull();
+    // Drafts show only on the dev server, untagged (the guides' index's cards, 19 Dec 2026)
+    expect(container.textContent).not.toContain('Draft');
     // No festivals: no festival list
     expect(container.querySelector('[aria-label="Festivals in Nowhere in May"]')).toBeNull();
   });
 });
 
 describe('MonthMoreList', () => {
-  it('lists the good countries with their season line', () => {
+  it('lists the good countries with their season line, each a slim ticket with its flag', () => {
     const { container } = inRouter(
-      <MonthMoreList title='Also good in May' titleId='month-good-heading' kind='good' picks={[pick({ code: 'IT', slug: 'italy', name: 'Italy', season: 'Warm.' })]} />,
+      <MonthMoreList kicker='Worth the trip too' title='Also good in May' titleId='month-good-heading' kind='good' picks={[pick({ code: 'IT', slug: 'italy', name: 'Italy', season: 'Warm.' })]} />,
     );
     expect(container.querySelector('#month-good-heading').textContent).toBe('Also good in May');
+    expect(container.textContent).toContain('Worth the trip too');
     const link = within(container).getByText('Italy').closest('a');
     expect(link.getAttribute('href')).toBe('/countries/italy');
     expect(container.textContent).toContain('Warm.');
-    expect(container.textContent).not.toContain('Draft');
+    const ticket = container.querySelector('li[data-month-country="IT"]');
+    expect(ticket.className).toContain('stub-ticket-slim');
+    expect(ticket.querySelector('[aria-hidden="true"] img').getAttribute('src')).toBe('/flags/it.svg');
   });
 
-  it('names a region with its country and its own line, and tags a draft', () => {
+  it('names a region with its country under it and its own line, untagged', () => {
     const { container } = inRouter(
       <MonthMoreList
+        kicker='Region by region'
         title='Regions at their best'
         titleId='month-regions-heading'
         kind='regions'
@@ -88,8 +97,7 @@ describe('MonthMoreList', () => {
     ]);
     expect(container.textContent).toContain('Dry and sunny.');
     expect(container.textContent).toContain('Long days.');
-    expect(container.querySelectorAll('li')[0].textContent).toContain('Draft');
-    expect(container.querySelectorAll('li')[1].textContent).not.toContain('Draft');
+    expect(container.textContent).not.toContain('Draft');
   });
 });
 
@@ -110,6 +118,10 @@ describe('MonthNav', () => {
     expect(items[1].querySelector('a')).toBeNull();
     expect(items[1].querySelector('[aria-current="page"]').textContent).toBe('May');
     expect(container.querySelector('#month-nav-heading').textContent).toBe('Other months');
+    // A ticket (21 Dec 2026), the month shown burgundy, the site's chosen look
+    expect(container.querySelector('section[data-month-nav]').className).toContain('stub-ticket');
+    expect(items[1].querySelector('[aria-current="page"]').className).toContain('guide-ribbon');
+    expect(items[0].querySelector('a').className).not.toContain('guide-ribbon');
   });
 
   // 17 Dec 2026, the user's report: in capitals at the body's size they ran out of their boxes
@@ -133,17 +145,33 @@ describe('MonthPageHeader', () => {
     picks: { best: [pick(), pick({ code: 'IT' })], good: [pick({ code: 'ES' })] },
     ...over,
   });
+  const words = (text) => text.replace(/\s+/g, ' ');
 
   it('has the page’s one h1, the summary, the counts and the day it was checked', () => {
     const { container } = inRouter(<MonthPageHeader page={page()} />);
     const h1s = container.querySelectorAll('h1');
     expect(h1s.length).toBe(1);
-    expect(h1s[0].textContent).toBe('Where to go in May');
+    // "Where to go" held together, over "in May"
+    expect(words(h1s[0].textContent)).toBe('Where to go in May');
+    expect(h1s[0].textContent).toContain('to\u00a0go');
     expect(h1s[0].id).toBe('month-title');
     expect(container.querySelector('#month-summary').textContent).toBe('Late spring: long days before the summer crowds.');
     expect(container.textContent).toContain(`${CompanyName} · Month by month`);
     const dds = [...container.querySelectorAll('dd')].map((dd) => dd.textContent);
-    expect(dds).toEqual(['2 countries, and 1 more good', '16 November 2026']);
+    expect(dds).toEqual(['2 countries', '1 country', '16 November 2026']);
+    expect(container.querySelector('dd.guide-ribbon').textContent).toBe('2 countries');
+  });
+
+  it('is the FAQ’s top: three prints under postmarks and the month’s countries’ stamps', () => {
+    // 21 Dec 2026, the user's wishes: "a hero like on the faq page", then "put more stamps in the hero"
+    const best = ['FR', 'IT', 'JP', 'ES', 'MA'].map((code) => pick({ code }));
+    const { container } = inRouter(<MonthPageHeader page={page({ picks: { best, good: [] } })} />);
+    const hero = container.querySelector('header[data-month-hero]');
+    expect(hero.querySelectorAll('[data-month-print]').length).toBe(3);
+    expect([...hero.querySelectorAll('[data-month-postmark]')].map((mark) => mark.getAttribute('data-month-postmark'))).toEqual(['air', 'month']);
+    // May (5) starts from the fifth country, round to the first
+    expect([...hero.querySelectorAll('[data-month-stamp]')].map((stamp) => stamp.getAttribute('data-month-stamp'))).toEqual(['MA', 'FR', 'IT', 'JP']);
+    expect(hero.querySelector('[data-month-prints]').getAttribute('aria-hidden')).toBe('true');
   });
 
   it('has a trail back to the countries and to itself', () => {
@@ -152,9 +180,10 @@ describe('MonthPageHeader', () => {
     expect(hrefs).toContain('/countries');
   });
 
-  it('says one country in the singular, and "Not yet" with no check date', () => {
+  it('says one country in the singular, leaves out "Also good" with none, and "Not yet" with no check date', () => {
     const { container } = inRouter(<MonthPageHeader page={page({ lastChecked: null, picks: { best: [pick()], good: [] } })} />);
     const dds = [...container.querySelectorAll('dd')].map((dd) => dd.textContent);
-    expect(dds).toEqual(['1 country, and 0 more good', 'Not yet']);
+    expect(dds).toEqual(['1 country', 'Not yet']);
+    expect(container.textContent).not.toContain('Also good');
   });
 });

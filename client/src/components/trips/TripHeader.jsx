@@ -11,7 +11,8 @@ import { mapPath } from '@/utils/constants/routes';
 import '@/styles/stubTicket.css';
 // Components
 import TripTravellerChips from './TripTravellerChips';
-import TicketPartHeading from './TicketPartHeading';
+import TicketPartHeading from '@/components/common/TicketPartHeading';
+import TripHeroPrint from './TripHeroPrint';
 import Button from '@/components/common/Button';
 import GoldSwash from '@/components/common/GoldSwash';
 import InlineAlert from '@/components/common/InlineAlert';
@@ -59,7 +60,10 @@ const STATUS_ICONS = { PLANNED: FiClock, ACTIVE: FiNavigation, COMPLETED: FiChec
 // the map's other trips (15 Dec 2026, the user's report: "im stuck on this one page").
 // `locked`: an editor whose email address isn't verified yet; the note says why the buttons are missing.
 // `travelDesk`: the Travel Desk's button, for everyone (share-link visitors too).
-function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged, onShare, onDelete, onShowTrips = null, travelDesk = null, myMaps = null }) {
+// `picture`: one of the trip's photos (hooks/useTripHeroPhoto.js), on a print beside the title from
+// lg, under it before (21 Dec 2026, the user's wish: "a image on the right in the hero taken from the
+// trips photo list, a random one each time"); none while it's editing or there's none.
+function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged, onShare, onDelete, onShowTrips = null, travelDesk = null, myMaps = null, picture = null }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState(null);
   const [savingTravellers, setSavingTravellers] = useState(false);
@@ -82,6 +86,7 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
   const canDelete = canEdit && trip.canDelete && onDelete;
   const tools = !editing && (canEdit || canDelete);
   const shared = !editing && (travelDesk || onShare);
+  const shown = !editing && Boolean(picture);
   const dates = tripDatesOf(trip);
   const role = ROLE_SUMMARY[trip.role] || null;
   const StatusIcon = STATUS_ICONS[trip.status] || FiCheck;
@@ -128,7 +133,8 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
           </div>
         ) : null}
 
-        <div className={`grid items-end gap-5 ${shared ? 'sm:grid-cols-[minmax(0,1fr)_auto]' : ''}`}>
+        <div className={`grid items-center gap-8 ${shown ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-12' : ''}`}>
+        <div className={`grid items-end gap-5 ${shared && !shown ? 'sm:grid-cols-[minmax(0,1fr)_auto]' : ''}`}>
           <div className='grid min-w-0 justify-items-start gap-3'>
             <LinedKicker size='small' line='bg-ground-gold' className='text-ground-gold'>
               <span className='grid grid-flow-col items-center gap-2' data-trip-status={trip.status}>
@@ -162,6 +168,8 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
               ) : null}
             </div>
           ) : null}
+        </div>
+        {shown ? <TripHeroPrint photo={picture} tripTitle={trip.title} /> : null}
         </div>
       </header>
 

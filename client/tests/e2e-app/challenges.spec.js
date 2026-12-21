@@ -50,6 +50,37 @@ test.describe('Friends challenges', () => {
     expect(await sawText(page)).toBe(false);
   });
 
+  // 21 Dec 2026, the user's wish: "two images just like the about page hero, with the stamps. above
+  // the questions on the challenges page"
+  test('two photos with their stamps sit between Vs mode and the questions', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/challenges');
+    await expect(page.getByRole('heading', { level: 1, name: 'Challenges' })).toBeVisible();
+    const band = page.locator('[data-challenges-band-prints]');
+    await band.scrollIntoViewIfNeeded();
+    const prints = band.locator('[data-challenges-band-print] img');
+    await expect(prints).toHaveCount(2);
+    // The page's own photos (21 Dec 2026, the user's word: no other page's)
+    await expect(band.locator('[data-challenges-band-print]').nth(0)).toHaveAttribute('data-challenges-band-print', 'brussels-marathon');
+    await expect(band.locator('[data-challenges-band-print]').nth(1)).toHaveAttribute('data-challenges-band-print', 'iceberg-zodiac');
+    // Both loaded once near the screen
+    await expect.poll(() => prints.evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0))).toBe(true);
+    // Under Vs mode, over the questions
+    const vs = await page.getByRole('region', { name: 'Vs mode' }).boundingBox();
+    const box = await band.boundingBox();
+    const questions = await page.locator('[data-challenge-questions]').boundingBox();
+    expect(box.y).toBeGreaterThanOrEqual(vs.y + vs.height);
+    expect(box.y + box.height).toBeLessThanOrEqual(questions.y);
+    // Four stamps, each inside the screen, and nothing wider than it
+    const stamps = band.locator('[data-challenges-band-postmark]');
+    await expect(stamps).toHaveCount(4);
+    for (const stamp of await stamps.all()) {
+      const spot = await stamp.boundingBox();
+      expect(spot.x).toBeGreaterThanOrEqual(0);
+      expect(spot.x + spot.width).toBeLessThanOrEqual(page.viewportSize().width);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
   // 19 Dec 2026, the user's wish: "a header like about, a form like the bucket list", Vs mode
   // with "a bg vs mode stamp like our company stamp on the contact page. and a proper button"
   test('the page: About’s top, the boarding pass, Vs mode’s stamp and button, and no sideways scroll', { tag: '@phone' }, async ({ page }) => {

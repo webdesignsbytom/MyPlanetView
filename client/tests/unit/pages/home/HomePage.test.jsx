@@ -74,7 +74,7 @@ describe('HomePage', () => {
     open(auth);
     const user = { id: 'user-1', name: 'Charlie Reid', email: 'test@myplanetview.local', emailVerified: true, role: 'USER' };
     expect(navLinks()).toEqual(getNavLinkItemsArray(user).map(({ label, path }) => [label, path]));
-    expect(nav().getByText('My map').closest('a').getAttribute('href')).toBe(MAP_PAGE_URL);
+    expect(nav().getByText('My Map').closest('a').getAttribute('href')).toBe(MAP_PAGE_URL);
     fireEvent.click(nav().getByText('Logout'));
     await waitFor(() => expect(auth.logout).toHaveBeenCalled());
   });

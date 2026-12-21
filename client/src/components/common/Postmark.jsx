@@ -55,13 +55,24 @@ const MIDDLES = {
       <path d='M 73 100 H 127 M 77 87 H 123 M 77 113 H 123' />
     </g>
   ),
+  // A medal on its ribbon, as Vs mode's stamp has it (21 Dec 2026, the challenges page's "First
+  // place"): two strips meeting at its ring, a ring round a star
+  medal: (
+    <g fill='currentColor' data-postmark-middle='medal'>
+      <path d='M 83 70 H 93 L 105 90 H 95 Z' />
+      <path d='M 117 70 H 107 L 95 90 H 105 Z' />
+      <circle cx='100' cy='104' r='15' fill='none' stroke='currentColor' strokeWidth='4' />
+      <path d={star(100, 105, 8.5)} />
+    </g>
+  ),
 };
 
 /**
  * A postmark on a page's hero prints (the FAQ's "Travel guide", 17 Dec 2026, the user's design;
  * About's "Travel stories" and "My Planet View" the same day): a double ring with `top` over its
  * top and `bottom` under it, a star either side, a plane, mountains, a ship, a train, a compass
- * rose or a globe in the middle (`middle`: 'plane', 'mountains', 'ship', 'train', 'compass', 'globe'),
+ * rose, a globe or a medal in the middle (`middle`: 'plane', 'mountains', 'ship', 'train', 'compass',
+ * 'globe', 'medal'),
  * and with `waves` wavy lines running off to its right (`waves` true or 'right') or its left
  * ('left'). With no words (the slideshow's end card, 19 Dec 2026, the user's design) the rings
  * sit close and the middle is drawn half as big again. `middle` may be a drawing of its own,

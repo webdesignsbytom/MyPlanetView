@@ -1,4 +1,5 @@
 import { createElement, lazy } from 'react';
+import { matchPath } from 'react-router-dom';
 // Constants
 import {
   ABOUT_PAGE_URL,
@@ -43,6 +44,28 @@ import {
   BUCKET_LIST_PAGE_URL,
   WONDERS_PAGE_URL,
   WELCOME_PAGE_URL,
+  UNSUBSCRIBE_PAGE_URL,
+  MAP_BY_ID_PAGE_URL,
+  MAP_PASSPORT_PAGE_URL,
+  SHARED_PASSPORT_PAGE_URL,
+  MAP_BUCKET_LIST_PAGE_URL,
+  MAP_WONDERS_PAGE_URL,
+  TRIP_PAGE_URL,
+  SHARED_PAGE_URL,
+  EMBED_PAGE_URL,
+  GUESS_PAGE_URL,
+  SHOW_PAGE_URL,
+  POSTCARD_PAGE_URL,
+  INVITE_PAGE_URL,
+  CHALLENGE_JOIN_PAGE_URL,
+  CHALLENGE_PAGE_URL,
+  VS_JOIN_PAGE_URL,
+  VS_GROUP_PAGE_URL,
+  GIFT_PAGE_URL,
+  SHOP_ORDER_PAGE_URL,
+  SHOP_PRODUCT_PAGE_URL,
+  RESET_PASS_PAGE_URL,
+  VERIFY_EMAIL_PAGE_URL,
   countryPagePath,
   monthPagePath,
 } from '../constants/routes';
@@ -200,6 +223,7 @@ const PAGES_BY_PATH = {
   [BUCKET_LIST_PAGE_URL]: BucketListPage,
   [WONDERS_PAGE_URL]: WondersPage,
   [WELCOME_PAGE_URL]: WelcomePage,
+  [UNSUBSCRIBE_PAGE_URL]: UnsubscribePage,
   ...(SelectLabPage ? { [DEV_SELECT_LAB_PAGE_URL]: SelectLabPage } : {}),
   ...(DesignLabPage ? { [DEV_DESIGN_LAB_PAGE_URL]: DesignLabPage } : {}),
   ...(HomeDraftPage ? { [DEV_HOME_DRAFT_PAGE_URL]: HomeDraftPage } : {}),
@@ -221,9 +245,41 @@ const PAGES_BY_PATH = {
 const MAP_BY_ID_PATH = /^\/maps\/[^/]+\/?$/i;
 export const isMapPagePath = (path) => /^\/map\/?$/i.test(path) || MAP_BY_ID_PATH.test(path);
 
-// Load a page's code ahead of time (hover prefetch, first paint of a pre-rendered page); a map
-// by its id too, which has no static path
+// Addresses with an id or a code in them -> page, as App's routes have them (21 Dec 2026, the
+// user's report: a trip's address, opened afresh, showed "The content is loading, please wait..."
+// while its code downloaded, as the first render waited only for pages with a fixed address).
+// Matched as the router matches, ignoring case; a fixed address (PAGES_BY_PATH) first, so
+// /shop/orders is never a product
+const PAGES_BY_PATTERN = [
+  [MAP_BY_ID_PAGE_URL, MapPage],
+  [MAP_PASSPORT_PAGE_URL, PassportPage],
+  [SHARED_PASSPORT_PAGE_URL, PassportPage],
+  [MAP_BUCKET_LIST_PAGE_URL, BucketListPage],
+  [MAP_WONDERS_PAGE_URL, WondersPage],
+  [TRIP_PAGE_URL, TripPage],
+  [SHARED_PAGE_URL, SharedPage],
+  [EMBED_PAGE_URL, EmbedPage],
+  [GUESS_PAGE_URL, GuessPage],
+  [SHOW_PAGE_URL, ShowPage],
+  [POSTCARD_PAGE_URL, PostcardPage],
+  [INVITE_PAGE_URL, InviteAcceptPage],
+  [CHALLENGE_JOIN_PAGE_URL, ChallengeJoinPage],
+  [CHALLENGE_PAGE_URL, ChallengePage],
+  [VS_JOIN_PAGE_URL, VsJoinPage],
+  [VS_GROUP_PAGE_URL, VsGroupPage],
+  [GIFT_PAGE_URL, GiftPage],
+  [SHOP_ORDER_PAGE_URL, ShopOrderPage],
+  [SHOP_PRODUCT_PAGE_URL, ShopProductPage],
+  [RESET_PASS_PAGE_URL, ResetLostPasswordPage],
+  [VERIFY_EMAIL_PAGE_URL, VerifyEmailPage],
+];
+
+// The lazy page an address opens, or null (the home and FAQ pages are in the first download)
+const pageAt = (path) => PAGES_BY_PATH[path] ?? PAGES_BY_PATTERN.find(([pattern]) => matchPath(pattern, path))?.[1] ?? null;
+
+// Load a page's code ahead of time (hover prefetch, and the first render, which waits for it so
+// a page is drawn whole: main.jsx), whatever its address
 export const preloadPage = (path) => {
-  const page = PAGES_BY_PATH[path] ?? (MAP_BY_ID_PATH.test(path) ? MapPage : null);
+  const page = pageAt(path);
   return page ? page.preload().then(() => undefined, () => undefined) : Promise.resolve();
 };

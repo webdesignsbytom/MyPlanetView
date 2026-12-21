@@ -11,10 +11,20 @@ vi.mock('@/pages/countries/CountryPage', () => ({ default: ({ page }) => createE
 vi.mock('@/pages/countries/CountriesIndexPage', () => ({ default: ({ pages }) => createElement('p', null, `${pages.length} guides`) }));
 vi.mock('@/pages/months/MonthPage', () => ({ default: ({ page }) => createElement('p', null, `Month ${page.slug}`) }));
 vi.mock('@/pages/map/MapPage', () => ({ default: () => createElement('p', null, 'Map page') }));
+vi.mock('@/pages/trips/TripPage', () => ({ default: () => createElement('p', null, 'Trip page') }));
+vi.mock('@/pages/challenges/ChallengePage', () => ({ default: () => createElement('p', null, 'Challenge page') }));
+vi.mock('@/pages/challenges/ChallengeJoinPage', () => ({ default: () => createElement('p', null, 'Join page') }));
+vi.mock('@/pages/shop/ShopOrdersPage', () => ({ default: () => createElement('p', null, 'Orders page') }));
+vi.mock('@/pages/shop/ShopProductPage', () => ({ default: () => createElement('p', null, 'Product page') }));
 
 import {
   AboutPage,
   MapPage,
+  TripPage,
+  ChallengePage,
+  ChallengeJoinPage,
+  ShopOrdersPage,
+  ShopProductPage,
   isMapPagePath,
   COUNTRY_GUIDE_PAGES,
   CountriesIndexPage,
@@ -66,8 +76,36 @@ describe('lazyPages', () => {
     await expect(preloadPage('/contact')).resolves.toBeUndefined();
   });
 
+  // 21 Dec 2026, the user's report: a trip's address opened afresh showed "The content is loading,
+  // please wait..." while its code downloaded, as the first render (main.jsx) waited only for
+  // pages with a fixed address
+  it('loads the page’s code for any address with an id or a code in it, as the router matches it', async () => {
+    const drawn = async (Page, words) => {
+      await act(async () => {
+        render(inSuspense(Page));
+      });
+      expect(screen.getByText(words)).toBeTruthy();
+      expect(screen.queryByText('Loading…')).toBeNull();
+    };
+    await expect(preloadPage('/trips/4cab3f37-9b30-4fae-89a4-0a2531db942b')).resolves.toBeUndefined();
+    await drawn(TripPage, 'Trip page');
+    // The router ignores case, so does this
+    await preloadPage('/Challenges/C-1');
+    await drawn(ChallengePage, 'Challenge page');
+    await preloadPage('/challenges/join/CHA2-YR5R-DTRP');
+    await drawn(ChallengeJoinPage, 'Join page');
+    // A fixed address first: /shop/orders is the orders page, never a product called "orders"
+    const orders = vi.spyOn(ShopOrdersPage, 'preload');
+    const product = vi.spyOn(ShopProductPage, 'preload');
+    await preloadPage('/shop/orders');
+    expect(orders).toHaveBeenCalledTimes(1);
+    expect(product).not.toHaveBeenCalled();
+    await preloadPage('/shop/poster');
+    expect(product).toHaveBeenCalledTimes(1);
+  });
+
   it('does nothing for a path with no lazy page', async () => {
-    await expect(preloadPage('/trips/abc')).resolves.toBeUndefined();
+    await expect(preloadPage('/no-such-page/at-all')).resolves.toBeUndefined();
     await expect(preloadPage('/')).resolves.toBeUndefined();
   });
 

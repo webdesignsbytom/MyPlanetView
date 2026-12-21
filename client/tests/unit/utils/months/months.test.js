@@ -74,6 +74,21 @@ describe('monthPicks', () => {
     expect(picks.good).toEqual([{ code: 'IT', slug: 'italy', name: 'Italy', status: 'checked', season: 'Warm.' }]);
   });
 
+  it('keeps a festival’s photo and a guide’s landmark for the page’s top', () => {
+    const photo = { width: 480, height: 320, author: 'A. Person', licence: 'CC BY 4.0', licenceUrl: 'https://x', file: 'x.jpg' };
+    const landmark = { slug: 'alhambra', name: 'Alhambra', photo };
+    const withPhotos = {
+      ...spain,
+      landmark,
+      whenToGo: { ...spain.whenToGo, festivals: [{ name: 'Corpus', when: 'Usually June', months: [6], text: 'x', place: 'Toledo', key: 'es-corpus', photo }] },
+    };
+    const [picked] = monthPicks(6, [withPhotos]).best;
+    expect(picked.festivals).toEqual([{ name: 'Corpus', when: 'Usually June', place: 'Toledo', key: 'es-corpus', photo }]);
+    expect(picked.landmark).toEqual(landmark);
+    // Without them, nothing more than before
+    expect(Object.keys(monthPicks(6, [spain]).best[0])).not.toContain('landmark');
+  });
+
   it('adds the regions at their best where the country isn’t', () => {
     expect(monthPicks(6, [spain, usa]).regions).toEqual([
       { code: 'US', slug: 'united states', name: 'United States', status: 'checked', region: 'Alaska', text: 'Long days.' },

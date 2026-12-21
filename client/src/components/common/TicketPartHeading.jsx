@@ -5,7 +5,8 @@ import React from 'react';
  * user's wish: "merge these two and style them better"): its icon on a tilted gold rubber stamp,
  * its name in gold spaced capitals beside it, as About's groups head their tickets. `as` the
  * element: an h2 where the half is a region named by it, a `p` hidden from screen readers where
- * something else names it (who went: the chips' own legend).
+ * something else names it (who went: the chips' own legend). A comparison's ticket of its link and
+ * your map heads its halves with it too (components/vs/VsDetail.jsx; 21 Dec 2026).
  */
 function TicketPartHeading({ as = 'p', id, icon, children, ...rest }) {
   const Tag = as;

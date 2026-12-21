@@ -50,7 +50,7 @@ export const CTA_TYPES = [
     id: 'faq',
     look: 'ticket',
     name: 'The FAQ',
-    about: `${MAP_PHOTO} Two buttons (“Compare the plans” too). Signed in: “Back to your map”, “Open your map”. Signed out: “Start your map”, “Start your map, free”. Component: FaqCta.`,
+    about: `${MAP_PHOTO} Two buttons (“Compare plans” too). Signed in: “Back to your map”, “Open map”. Signed out: “Start your map”, “Start your map, free”. Component: FaqCta.`,
     places: [{ label: 'The FAQ page', to: `${FAQ_PAGE_URL}#faq-cta-heading` }],
   },
   {

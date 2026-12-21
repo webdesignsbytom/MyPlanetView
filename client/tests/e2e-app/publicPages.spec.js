@@ -52,6 +52,15 @@ test.describe('Public pages', () => {
       const edge = await banner.boundingBox();
       // The photo runs out to the ticket's edge
       expect(Math.abs(shown.x + shown.width - (edge.x + edge.width))).toBeLessThanOrEqual(1.5);
+      // and the ticket's dashed line runs over it, as on About's group cards (21 Dec 2026, the
+      // user's report): drawn again over the whole ticket, above the photo, under the notches
+      const line = banner.locator('[data-ticket-line]');
+      await expect(line).toHaveCSS('outline-style', 'dashed');
+      await expect(line).toHaveCSS('z-index', '1');
+      const drawn = await line.boundingBox();
+      expect(Math.abs(drawn.width - edge.width)).toBeLessThanOrEqual(2.5);
+      expect(Math.abs(drawn.height - edge.height)).toBeLessThanOrEqual(2.5);
+      await expect(banner.locator('[data-call-to-action-line="down"] .atlas-leather').first()).toHaveCSS('z-index', '2');
       if (wide) expect(shown.x).toBeGreaterThan(title.x + title.width);
       else expect(shown.y + shown.height).toBeLessThan(title.y);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -363,6 +372,11 @@ test.describe('Public pages', () => {
     expect(isCream(await fill(page.locator('#faq-your-map .faq-question').first()))).toBe(true);
     const [red, green] = await fill(topics.locator('a[aria-current="true"]'));
     expect(red).toBeGreaterThan(green + 20);
+    // No ring round its icon, just the gold icon on the burgundy (21 Dec 2026, the user's wish:
+    // "remove the circle from around the selected icon on the faq page")
+    const chosenIcon = topics.locator('a[aria-current="true"] .faq-topic-icon');
+    await expect(chosenIcon).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+    await expect(chosenIcon).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 
     // A topic shows its group, its heading in view and focused
     await topics.getByRole('link', { name: 'Plans and prices' }).click();
@@ -380,8 +394,10 @@ test.describe('Public pages', () => {
 
     // The foot: signed in (mock mode), back to the map or the plans
     const cta = page.getByRole('region', { name: 'Back to your map' });
-    await expect(cta.getByRole('link')).toHaveText(['Open your map', 'Compare the plans']);
-    await expect(cta.getByRole('link', { name: 'Compare the plans' })).toHaveAttribute('href', '/pricing');
+    await expect(cta.getByRole('link')).toHaveText(['Open map', 'Compare plans']);
+    // Each on one line (21 Dec 2026, the user's wish: "Open your map" wrapped onto two)
+    for (const link of await cta.getByRole('link').all()) expect(await link.locator('span').first().evaluate((words) => words.getClientRects().length)).toBe(1);
+    await expect(cta.getByRole('link', { name: 'Compare plans' })).toHaveAttribute('href', '/pricing');
 
     // Still have a question? To the contact page
     await page.getByRole('region', { name: 'Still have a question?' }).getByRole('link', { name: 'Contact us' }).click();
@@ -1299,9 +1315,9 @@ test.describe('The atlas look', () => {
       expect(look.radius, where).toBe('999px');
     };
 
-    // The FAQ's "Compare the plans", beside its call to action
+    // The FAQ's "Compare plans", beside its call to action
     await page.goto('/faq');
-    const compare = page.locator('a.btn-paper', { hasText: 'Compare the plans' });
+    const compare = page.locator('a.btn-paper', { hasText: 'Compare plans' });
     await expect(compare).toBeVisible({ timeout: 30_000 });
     expectRaised(await lookOf(compare), '/faq');
 

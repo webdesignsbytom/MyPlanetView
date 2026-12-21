@@ -73,6 +73,24 @@ test.describe('Plans', () => {
     await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Pricing' })).toBeVisible();
   });
 
+  // 21 Dec 2026, the user's report: "Move to Business" opened the account page at its top, and on a
+  // First Class for life account it led nowhere
+  test('a plan’s button opens the account page at its plan card; a plan given as a membership has no “Move to”', async ({ page }) => {
+    await page.goto('/pricing');
+    await page.getByRole('article', { name: 'Economy' }).getByRole('link', { name: 'Move to Economy' }).click();
+    await expect(page).toHaveURL(/\/account#account-plan-heading$/);
+    await expect(page.getByRole('heading', { name: 'Your plan', exact: true })).toBeInViewport();
+
+    await chooseInBadge(page, 'Plan', 'First Class, free');
+    await page.goto('/pricing');
+    const firstClass = page.getByRole('article', { name: 'First Class' });
+    await expect(firstClass.getByRole('link', { name: 'Your plan' })).toHaveAttribute('href', '/account#account-plan-heading');
+    for (const name of ['Economy', 'Business']) {
+      await expect(page.getByRole('article', { name }).getByRole('link')).toHaveCount(0);
+      await expect(page.getByRole('article', { name }).locator('[data-ticket-stub] [data-barcode]')).toBeVisible();
+    }
+  });
+
   test('the account page shows the plan, upgrades it, and adds an extra map', async ({ page }) => {
     await page.goto('/account');
     const card = planCard(page);

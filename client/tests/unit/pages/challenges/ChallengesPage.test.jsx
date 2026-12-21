@@ -83,10 +83,11 @@ describe('ChallengesPage', () => {
   it('ends with Vs mode: its stamp inside it, the ticket’s dashed lines, and a proper button to open it', () => {
     renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
     const card = document.querySelector('main [data-vs-card]');
-    // Then "How challenges work" (docs/JOBS.md job 23)
+    // Then two photos (21 Dec 2026), then "How challenges work" (docs/JOBS.md job 23)
     const content = document.querySelector('main [data-challenges-content]');
     expect(content.lastElementChild.matches('[data-challenge-questions]')).toBe(true);
-    expect(content.lastElementChild.previousElementSibling).toBe(card);
+    expect(content.lastElementChild.previousElementSibling.matches('[data-challenges-band-prints]')).toBe(true);
+    expect(content.lastElementChild.previousElementSibling.previousElementSibling).toBe(card);
     expect(card.getAttribute('aria-labelledby')).toBe('challenges-vs-heading');
     const stamp = card.querySelector('[data-vs-stamp]');
     expect(stamp.getAttribute('aria-hidden')).toBe('true');
@@ -103,6 +104,36 @@ describe('ChallengesPage', () => {
     const open = card.querySelector('a[href="/travel-showdown"]');
     expect(open.textContent).toBe('Open Vs mode');
     expect(open.className).toContain('btn-atlas');
+  });
+
+  // 21 Dec 2026, the user's wish: "two images just like the about page hero, with the stamps. above
+  // the questions on the challenges page"
+  it('has two prints with About’s four postmarks above the questions, hidden from screen readers and fetched late', () => {
+    renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
+    const band = document.querySelector('main [data-challenges-band-prints]');
+    expect(band.nextElementSibling.matches('[data-challenge-questions]')).toBe(true);
+    expect(band.getAttribute('aria-hidden')).toBe('true');
+    // About's two-print box, in the middle of the column
+    expect(band.className).toContain('aspect-[4/3]');
+    expect(band.className).toContain('sm:aspect-[5/2]');
+    expect(band.className).toContain('justify-self-center');
+    const prints = band.querySelectorAll('[data-challenges-band-print] img');
+    expect(prints).toHaveLength(2);
+    for (const img of prints) expect(img.getAttribute('loading')).toBe('lazy');
+    // Runners in the Brussels marathon, then a boat passing an iceberg: the page's own (21 Dec 2026)
+    const keys = [...band.querySelectorAll('[data-challenges-band-print]')].map((print) => print.getAttribute('data-challenges-band-print'));
+    expect(keys).toEqual(['brussels-marathon', 'iceberg-zodiac']);
+    expect(prints[1].getAttribute('src')).toContain('iceberg-zodiac');
+    // The postmarks where About's are, each its own words, ink and drawing
+    const about = { name: 'bottom-[17%]', game: 'top-[14%]', first: '-translate-x-2/3', finish: '-translate-x-1/3' };
+    const words = { name: 'MY PLANET', game: 'GAME', first: 'FIRST', finish: 'FINISH' };
+    const inks = { name: 'postmark-brown', game: 'postmark-red', first: 'postmark-green', finish: 'postmark-blue' };
+    for (const name of Object.keys(about)) {
+      const stamp = band.querySelector(`[data-challenges-band-postmark="${name}"]`);
+      expect(stamp.getAttribute('class').split(' '), name).toEqual(expect.arrayContaining([about[name], inks[name]]));
+      expect(stamp.textContent, name).toContain(words[name]);
+    }
+    expect(band.querySelector('[data-challenges-band-postmark="first"] [data-postmark-middle="medal"]')).not.toBeNull();
   });
 
   // 19 Dec 2026: the empty list's blank ticket has "Start a challenge"
