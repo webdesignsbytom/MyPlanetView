@@ -267,6 +267,12 @@ test.describe('The bucket list', () => {
     await openMap(page);
     const panel = await openTool(page, 'Bucket list', 'Bucket list');
     await expect(panel.locator('[data-bucket-item]')).toHaveCount(8);
+    // 22 Dec 2026, the user's wish: the edit button sits in the middle on every screen
+    const [editBox, editRowBox] = await Promise.all([
+      panel.locator('[data-bucket-edit-link]').boundingBox(),
+      panel.locator('[data-bucket-edit-row]').boundingBox(),
+    ]);
+    expect(Math.abs(editBox.x + editBox.width / 2 - (editRowBox.x + editRowBox.width / 2))).toBeLessThanOrEqual(1);
     const balloon = panel.locator('[data-bucket-item]').filter({ hasText: 'Fly in a hot-air balloon' });
     const tick = balloon.getByRole('button', { name: 'Tick off Fly in a hot-air balloon' });
     const bin = balloon.getByRole('button', { name: 'Delete Fly in a hot-air balloon' });

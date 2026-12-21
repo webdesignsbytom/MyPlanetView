@@ -18,6 +18,10 @@ import { PHOTO_LIST_DESIGNS } from '@/utils/designLab/photoListOptions';
 import { FAQ_PANEL_DESIGNS } from '@/utils/designLab/faqPanelOptions';
 import { CELEBRATION_TICKET_DESIGNS } from '@/utils/designLab/celebrationOptions';
 import { ONE_SHOT_DETAIL_DESIGNS, ONE_SHOT_SAMPLE_KINDS } from '@/utils/designLab/oneShotDetailOptions';
+import { WHERE_NEXT_DESIGNS } from '@/utils/designLab/whereNextOptions';
+import { FLIGHT_LOG_DESIGNS } from '@/utils/designLab/flightLogOptions';
+import { PLAN_TRIP_DESIGNS } from '@/utils/designLab/planTripOptions';
+import { YEAR_RECAP_DESIGNS } from '@/utils/designLab/yearRecapOptions';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import SitePage from '@/components/site/SitePage';
@@ -36,6 +40,10 @@ import PhotoListSample from '@/components/designLab/PhotoListSample';
 import FaqPanelSample from '@/components/designLab/FaqPanelSample';
 import CelebrationTicketSample from '@/components/designLab/CelebrationTicketSample';
 import OneShotDetailSample from '@/components/designLab/OneShotDetailSample';
+import WhereNextSample from '@/components/designLab/WhereNextSample';
+import FlightLogSample from '@/components/designLab/FlightLogSample';
+import PlanTripSample from '@/components/designLab/PlanTripSample';
+import YearRecapSample from '@/components/designLab/YearRecapSample';
 import BackToTop from '@/components/designLab/BackToTop';
 import {
   ShareLinkChatSample,
@@ -55,6 +63,10 @@ const NOTHING = () => {};
 // (22 Dec 2026, the user's wish: "add some selector buttons at the top of the dev page so i dont
 // have to keep scrolling to sections"). A new section goes here too
 const SECTIONS = Object.freeze([
+  { id: 'lab-year-recap', name: 'Year in travel' },
+  { id: 'lab-flight-log', name: 'Flight log' },
+  { id: 'lab-plan-trip', name: 'Plan a trip' },
+  { id: 'lab-where-next', name: 'Where to go next' },
   { id: 'lab-one-shot', name: 'One Shot’s dialog' },
   { id: 'lab-celebration', name: 'Celebration ticket' },
   { id: 'lab-faq-panels', name: 'FAQ panels' },
@@ -111,7 +123,14 @@ const FIRST_WIDTH = 'w-full max-w-6xl';
  * panels"; utils/designLab/faqPanelOptions.js), each with the FAQ's first group at its width there.
  * Above that, "The celebration's ticket" (the same day, the user's wish: "how about some redesigns
  * of the container on the right on the celebration animations"; utils/designLab/celebrationOptions.js),
- * each drawn for a country and a landmark on the dimmed page.
+ * each drawn for a country and a landmark on the dimmed page. First of all since then, "Where to go
+ * next" (the same day, the user's wish: "can you copy this panel into the dev page and do some
+ * redesigns for me"; utils/designLab/whereNextOptions.js), each at the map panel's width or a phone's.
+ * Above it since then, "The flight log" and "Plan a trip" (the same day, the user's wish: "and do the
+ * flight log and the plan a trip panels"; utils/designLab/flightLogOptions.js, planTripOptions.js).
+ * First of all since then, "Your year in travel" (the same day, the user's wish: "the year in travel
+ * container needs redesigning ... try some with a few images in small on the page to show whats to
+ * come"; utils/designLab/yearRecapOptions.js), each its tag on the map and its dialog's cover.
  */
 function DesignLabPage() {
   const pageHelmet = helmetData[DEV_DESIGN_LAB_PAGE_URL];
@@ -195,6 +214,111 @@ function DesignLabPage() {
           </ul>
         </nav>
       </header>
+
+      {/* 22 Dec 2026, the user's wish: "the year in travel container needs redesigning ... try some
+          with a few images in small on the page to show whats to come". Each its tag, then the
+          dialog on its cover, on the dimmed map's dark (data-keep-navy), one to a row */}
+      <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-year-recap'>
+        <h2 id='lab-year-recap' className='font-atlas text-2xl text-ground-title'>
+          Your year in travel
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          The tag the map shows in December and January, then the dialog it opens, on its first slide: first as it is now, then new designs, most with small pictures of what’s coming (the year’s photos, a poster, its passport stamps). A made-up year: 8 countries, 214 photos, 23 stamps, 4 trips, from the test photos. Nothing works here. Tick “As wide as a phone” to see them on one.
+        </p>
+        <ol className='grid gap-y-12'>
+          {YEAR_RECAP_DESIGNS.map((design, i) => (
+            <li key={design.id} className='grid content-start gap-3' data-lab-year-recap-design={design.id}>
+              <h3 className='text-base font-semibold text-ground-title'>
+                {i + 1}. {design.name}
+              </h3>
+              <p className='max-w-3xl text-sm text-ground-muted'>{design.about}</p>
+              <div className='grid justify-items-center rounded-xl bg-photo-stage p-6' data-keep-navy=''>
+                <YearRecapSample design={design.id} narrow={phone} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {divider()}
+
+      {/* 22 Dec 2026, the user's wish: "and do the flight log and the plan a trip panels". Each on
+          the dimmed map's dark, navy as the map page's (data-keep-navy); the log at its dialog's
+          width, one to a row */}
+      <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-flight-log'>
+        <h2 id='lab-flight-log' className='font-atlas text-2xl text-ground-title'>
+          The flight log
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          The map’s Flight log, first as it is now, then new designs, each with your own numbers (90 flights, 63 airports) but eleven made-up flights and their ten airports, in miles. The folds and “Show all” work; the plus, Add flights and the bins do nothing here. Tick “As wide as a phone” to see them on one.
+        </p>
+        <ol className='grid gap-y-12'>
+          {FLIGHT_LOG_DESIGNS.map((design, i) => (
+            <li key={design.id} className='grid content-start gap-3' data-lab-flight-log-design={design.id}>
+              <h3 className='text-base font-semibold text-ground-title'>
+                {i + 1}. {design.name}
+              </h3>
+              <p className='max-w-3xl text-sm text-ground-muted'>{design.about}</p>
+              <div className='grid justify-items-center rounded-xl bg-photo-stage p-6' data-keep-navy=''>
+                <FlightLogSample design={design.id} narrow={phone} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {divider()}
+
+      <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-plan-trip'>
+        <h2 id='lab-plan-trip' className='font-atlas text-2xl text-ground-title'>
+          Plan a trip
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          The map’s trip planner, opened from Peru’s ticket, first as it is now, then new designs. The new ones start filled in (Peru and Bolivia, 4 to 18 May 2027, two stops); their “Add a stop” adds the next made-up stop in turn, where the real one opens the stop form. The fields, stops and steps work; Cancel, Create trip and the close stamp do nothing, and nothing is saved. Tick “As wide as a phone” to see them on one.
+        </p>
+        <ol className='grid grid-cols-[repeat(auto-fill,minmax(min(100%,30rem),1fr))] gap-x-8 gap-y-12'>
+          {PLAN_TRIP_DESIGNS.map((design, i) => (
+            <li key={design.id} className='grid content-start gap-3' data-lab-plan-trip-design={design.id}>
+              <h3 className='text-base font-semibold text-ground-title'>
+                {i + 1}. {design.name}
+              </h3>
+              <p className='text-sm text-ground-muted'>{design.about}</p>
+              <div className='grid justify-items-center rounded-xl bg-photo-stage p-6' data-keep-navy=''>
+                <PlanTripSample design={design.id} narrow={phone} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {divider()}
+
+      {/* 22 Dec 2026, the user's wish: "can you copy this panel into the dev page and do some
+          redesigns for me" (the map's Where to go next). On the dimmed map's dark, navy as the
+          map page's (data-keep-navy) */}
+      <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-where-next'>
+        <h2 id='lab-where-next' className='font-atlas text-2xl text-ground-title'>
+          Where to go next
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          The map’s Where to go next panel, first as it is now, then new designs, each with the same ten “want to go” countries in December, read from the real country guides: Bolivia, Madagascar and South Korea (good now), Mexico, New Zealand and Thailand (best now), Zambia (best in May), the Faroe Islands and Mongolia (best in June), and Antarctica (no guide). The guide and month links open their pages; the names and buttons do nothing here. Tick “As wide as a phone” to see them on one.
+        </p>
+        <ol className='grid grid-cols-[repeat(auto-fill,minmax(min(100%,30rem),1fr))] gap-x-8 gap-y-12'>
+          {WHERE_NEXT_DESIGNS.map((design, i) => (
+            <li key={design.id} className='grid content-start gap-3' data-lab-where-next-design={design.id}>
+              <h3 className='text-base font-semibold text-ground-title'>
+                {i + 1}. {design.name}
+              </h3>
+              <p className='text-sm text-ground-muted'>{design.about}</p>
+              <div className='grid justify-items-center rounded-xl bg-photo-stage p-6' data-keep-navy=''>
+                <WhereNextSample design={design.id} narrow={phone} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {divider()}
 
       {/* 22 Dec 2026, the user's wish: "can you try some redesigns for this more in the sites style"
           (a ticked One Shot's dialog). On the dimmed map's dark, navy as the map page's

@@ -134,7 +134,7 @@ function Thumb({ photo, i, shown, onShow }) {
       type='button'
       aria-pressed={i === shown}
       onClick={() => onShow(i)}
-      className={`relative grid aspect-square w-full overflow-hidden border-2 ${PHOTO_FRAME} shadow-paper ${i === shown ? PHOTO_CHOSEN_RING : 'hover:ring-2 hover:ring-atlas-gold-muted'}`}
+      className={`relative grid aspect-square w-full overflow-hidden border-2 ${PHOTO_FRAME} shadow-paper ${i === shown ? PHOTO_CHOSEN_RING : 'hover:ring-2 hover:ring-photo-white/70'}`}
     >
       {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' className='h-full w-full object-cover' /> : null}
       <span className='sr-only'>{`Show photo ${i + 1}`}</span>

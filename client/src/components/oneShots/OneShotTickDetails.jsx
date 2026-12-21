@@ -90,8 +90,10 @@ function OneShotTickDetails({ list, tick, travellerNames = [], onEdit = null, on
         </div>
       ) : null}
 
-      {/* The perforation, across the whole dialog, punched at both ends */}
-      <div aria-hidden='true' className='relative -mx-5 grid h-6 items-center px-5' data-one-shot-perforation=''>
+      {/* The perforation, across the whole dialog, punched at both ends. Its punches are clipped by
+          its own row, never by the dialog's body, which scrolls: there they'd stick out past its
+          sides and give it a sideways scroll (22 Dec 2026, the user's report) */}
+      <div aria-hidden='true' className='relative -mx-5 grid h-6 items-center overflow-hidden px-5' data-one-shot-perforation=''>
         <span className='border-t-2 border-dashed border-atlas-gold-muted/70' />
         <span className={`${PUNCH} -left-3`} />
         <span className={`${PUNCH} -right-3`} />

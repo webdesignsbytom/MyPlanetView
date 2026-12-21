@@ -6,6 +6,8 @@ import { MAP_SETTINGS_STORAGE_KEY } from '../../src/utils/map/mapSettings.js';
 // (Italy new), 4 photos, 4 stamps, "Paris again" and the "Italian summer" trip, and a moment.
 
 const dialog = (page) => page.getByRole('dialog', { name: 'Your year in travel' });
+// Which slide shows: its own label (no "1 of 6" to see since 22 Dec 2026, the user's wish)
+const slideAt = (recap) => recap.locator('[aria-roledescription="slide"]');
 
 test('the statistics open any year’s recap, slide by slide, to its share card', async ({ page }) => {
   await openMap(page);
@@ -16,7 +18,16 @@ test('the statistics open any year’s recap, slide by slide, to its share card'
 
   await recap.getByRole('combobox', { name: 'Year' }).selectOption('2025');
   await expect(recap.getByRole('heading', { name: '2025' })).toBeVisible();
-  await expect(recap.getByText('1 of 6')).toBeVisible();
+  await expect(slideAt(recap)).toHaveAttribute('aria-label', '1 of 6');
+  await expect(recap.getByText('1 of 6')).toHaveCount(0);
+  // The cover (22 Dec 2026, the user's pick): a photo of the year behind it, the map's name with
+  // no quotes, and the five slides to come, each a button
+  await expect(recap.locator('img[data-recap-cover-photo]')).toBeVisible();
+  await expect(recap.getByText(/^Here’s 2025 on [^“”]+, in five slides\.$/)).toBeVisible();
+  const coming = recap.getByRole('region', { name: 'Coming up' }).getByRole('button');
+  await expect(coming).toHaveCount(5);
+  await expect(coming.first()).toContainText('The places');
+  await expect(coming.first()).toContainText('2 countries on 1 continent');
 
   await recap.getByRole('button', { name: 'Next' }).click();
   await expect(recap.getByRole('heading', { name: '2 countries' })).toBeFocused();
@@ -48,10 +59,21 @@ test('the statistics open any year’s recap, slide by slide, to its share card'
   await expect(picture).not.toHaveAttribute('src', before);
 
   await recap.getByRole('button', { name: 'Back' }).click();
-  await expect(recap.getByText('5 of 6')).toBeVisible();
+  await expect(slideAt(recap)).toHaveAttribute('aria-label', '5 of 6');
   await recap.getByRole('button', { name: 'Next' }).click();
   await recap.getByRole('button', { name: 'Done' }).click();
   await expect(recap).toBeHidden();
+});
+
+test('the cover’s “Coming up” goes straight to a slide', async ({ page }) => {
+  await openMap(page);
+  const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
+  await stats.getByRole('button', { name: 'Year of Travel' }).click();
+  const recap = dialog(page);
+  await recap.getByRole('combobox', { name: 'Year' }).selectOption('2025');
+  await recap.getByRole('region', { name: 'Coming up' }).getByRole('button', { name: /^The stamps/ }).click();
+  await expect(recap.getByRole('heading', { name: '4 landmarks stamped' })).toBeFocused();
+  await expect(slideAt(recap)).toHaveAttribute('aria-label', '4 of 6');
 });
 
 // 10 Dec 2026, job 7: the year as stories, a tall picture for each slide
@@ -61,7 +83,7 @@ test('the share slide makes the year as stories, one 1080 × 1920 picture a slid
   await stats.getByRole('button', { name: 'Year of Travel' }).click();
   const recap = dialog(page);
   await recap.getByRole('combobox', { name: 'Year' }).selectOption('2025');
-  await expect(recap.getByText('1 of 6')).toBeVisible();
+  await expect(slideAt(recap)).toHaveAttribute('aria-label', '1 of 6');
   for (let i = 0; i < 5; i += 1) await recap.getByRole('button', { name: 'Next' }).click();
   await expect(recap.getByRole('heading', { name: 'Share your 2025' })).toBeVisible();
 
@@ -109,6 +131,9 @@ test('in December a tag on the map offers the year, and closes for the visit', a
   await openMap(page);
   const tag = page.locator('[data-recap-tag]');
   await expect(tag).toContainText('Your 2025 in travel is ready.');
+  // Its passport stamp (Italy, new that year) and the year's new stamps and photos (22 Dec 2026, the user's pick)
+  await expect(tag.locator('[data-recap-tag-stamp="IT"]')).toBeVisible();
+  await expect(tag).toContainText('5 new stamps, 4 photos');
   await tag.getByRole('button', { name: 'See your year' }).click();
   await expect(dialog(page).getByRole('heading', { name: '2025' })).toBeVisible();
   await dialog(page).getByRole('button', { name: 'Close' }).click();

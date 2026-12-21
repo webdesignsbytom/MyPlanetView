@@ -19,7 +19,7 @@ import { photoLabel } from '@/utils/photos/photoLabel';
 import { PHOTO_FRAME } from '@/utils/photos/photoTile';
 
 // Each of the map's photos in the site's white photo frame (21 Dec 2026, the user's wish: every
-// photo's frame white), a gold ring round it under the pointer
+// photo's frame white), a white ring round it under the pointer
 const TILE = `relative grid aspect-square w-full overflow-hidden border-4 ${PHOTO_FRAME} shadow-paper`;
 const STEP = 0.02;
 const clamp = (n) => Math.min(1, Math.max(0, n));
@@ -214,7 +214,7 @@ function TravellerPhotoDialog({ mapId, traveller, onSaved, onClose }) {
                     <button
                       type='button'
                       onClick={() => place({ kind: 'map', id: photo.id, url: photo.displayUrl || photo.thumbUrl })}
-                      className={`${TILE} hover:ring-2 hover:ring-atlas-gold-bright`}
+                      className={`${TILE} hover:ring-2 hover:ring-photo-white/70`}
                       data-portrait-choice={photo.id}
                     >
                       {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' draggable={false} className='h-full w-full object-cover' /> : null}

@@ -1,13 +1,14 @@
 // Every photo's frame on the map page is white (21 Dec 2026, the user's report and wish: "Ugh im
 // still finding photos with the yellow ish border. The border for all photos is white"), a chosen
-// one marked by the album's gold ring outside it, never by a frame of another colour.
+// one marked by a white ring outside it, never gold or yellow (22 Dec 2026, the user's wish: "the
+// borders of images should never have this yellow border. its either white or none at all").
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import BucketPhotos from '@/components/bucketList/BucketPhotos';
 import BucketTickPhotos from '@/components/bucketList/tick/BucketTickPhotos';
-import OneShotOwnPhotos from '@/components/oneShots/OneShotOwnPhotos';
+import OneShotPhotoBar from '@/components/oneShots/OneShotPhotoBar';
 import PhotoUploadPreview from '@/components/photos/PhotoUploadPreview';
 import AlbumPhotoRow from '@/components/photos/album/AlbumPhotoRow';
 import TripCard from '@/components/trips/TripCard';
@@ -28,17 +29,17 @@ const expectWhiteFrame = (element) => {
 };
 
 describe('the photo frames on the map page', () => {
-  it('a done bucket list item’s photos, the one shown ringed in gold', () => {
+  it('a done bucket list item’s photos, the one shown ringed in white', () => {
     render(<BucketPhotos photos={PHOTOS} title='Gondola in Venice' />);
     expectWhiteFrame(screen.getByAltText('Photo 1 of 2: Gondola in Venice'));
     const shown = screen.getByRole('button', { name: 'Show photo 1' });
     const other = screen.getByRole('button', { name: 'Show photo 2' });
     expectWhiteFrame(shown);
     expectWhiteFrame(other);
-    expect(shown.className).toContain('ring-atlas-gold-bright');
+    expect(shown.className.split(' ')).toContain('ring-photo-white');
     expect(other.className).not.toContain('ring-2');
     fireEvent.click(other);
-    expect(screen.getByRole('button', { name: 'Show photo 2' }).className).toContain('ring-atlas-gold-bright');
+    expect(screen.getByRole('button', { name: 'Show photo 2' }).className.split(' ')).toContain('ring-photo-white');
   });
 
   it('the photos chosen for a bucket list tick', () => {
@@ -48,14 +49,18 @@ describe('the photo frames on the map page', () => {
     tiles.forEach(expectWhiteFrame);
   });
 
-  it('a One Shot tick’s own photos, the one shown ringed in gold', () => {
-    render(<OneShotOwnPhotos photos={PHOTOS} shown={1} onShow={vi.fn()} />);
+  // The one exception (22 Dec 2026, the user's wish: "remove the white borders from the images
+  // uploaded"): the photo bar under a One Shot's photo has no frame at all
+  it('a One Shot tick’s own photos in its photo bar: no frame, the one shown ringed in white', () => {
+    render(<OneShotPhotoBar photos={PHOTOS} shown={1} onShow={vi.fn()} />);
     const first = screen.getByRole('button', { name: 'Show photo 1' });
     const second = screen.getByRole('button', { name: 'Show photo 2' });
-    expectWhiteFrame(first);
-    expectWhiteFrame(second);
-    expect(second.className).toContain('ring-atlas-gold-bright');
-    expect(first.className).not.toContain('ring-atlas-gold-bright');
+    for (const tile of [first, second]) {
+      expect(tile.className).not.toMatch(/\bborder(-\d)?\b/);
+      expect(tile.className).not.toContain('border-photo-white');
+    }
+    expect(second.className.split(' ')).toContain('ring-photo-white');
+    expect(first.className.split(' ')).not.toContain('ring-photo-white');
   });
 
   it('a photo on its way up, whatever its stage (the seal and cross say how it went)', () => {

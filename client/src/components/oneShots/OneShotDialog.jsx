@@ -66,7 +66,8 @@ function OneShotDialog({ item, photo, tick = null, start = null, canEdit = false
           ownAlt={`Photo ${current + 1} of ${own.length}: ${item.name}`}
           ownCount={own.length}
           stamp={stamp}
-          bar={written ? <OneShotPhotoBar photos={own} shown={current} onShow={setShown} onAdd={openForm} /> : null}
+          // None for a visitor's tick with no photos, so the stamp sits on the photo's corner
+          bar={written && (own.length || openForm) ? <OneShotPhotoBar photos={own} shown={current} onShow={setShown} onAdd={openForm} /> : null}
         />
       )}
     >

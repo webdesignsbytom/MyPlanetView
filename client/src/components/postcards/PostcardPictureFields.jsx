@@ -20,7 +20,7 @@ import { PHOTO_TAB, PHOTO_TABS, PHOTO_TAB_OFF, PHOTO_TAB_ON } from '@/utils/layo
 import { PHOTO_CHOSEN_RING, PHOTO_FRAME } from '@/utils/photos/photoTile';
 
 const PICTURE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp';
-// Each photo in the site's white photo frame, a chosen one with the album's gold ring outside it
+// Each photo in the site's white photo frame, a chosen one with a white ring outside it (PHOTO_CHOSEN_RING)
 // (21 Dec 2026, the user's wish: every photo's frame white, never cream or red)
 const TILE = `relative grid aspect-[3/2] w-full overflow-hidden border-4 ${PHOTO_FRAME} shadow-paper`;
 const OWN_TILE = `relative grid aspect-square w-full overflow-hidden border-4 ${PHOTO_FRAME} shadow-paper`;

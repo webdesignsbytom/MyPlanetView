@@ -27,6 +27,25 @@ const year = (extra = {}) => ({
 });
 const empty = () => year({ places: [], countries: 0, newCountries: [], photos: 0, videos: 0, stamps: { count: 0 }, trips: [], moments: 0 });
 
+// 22 Dec 2026, the user's pick: the map's tag with a passport stamp and the year's stamps and photos
+describe('the tag’s stamp and words', () => {
+  const landmarks = [{ id: 'l1', name: 'Eiffel Tower', countryCode: 'FR' }];
+  it('stamps the first new country, with the year for its date, and counts its new stamps and photos', () => {
+    expect(recap.recapTagParts(year({ stamps: { count: 4, landmarks } }), 2025)).toEqual({ stamp: { code: 'IT', foot: '2025' }, words: '5 new stamps, 4 photos' });
+  });
+
+  it('with no new country, a stamped landmark’s country, then the most photographed one', () => {
+    expect(recap.recapTagParts(year({ newCountries: [], stamps: { count: 1, landmarks } }), 2025)).toEqual({ stamp: { code: 'FR', foot: '2025' }, words: '1 new stamp, 4 photos' });
+    const photosOnly = year({ newCountries: [], stamps: { count: 0, landmarks: [] }, topCountries: [{ countryCode: 'ES', photos: 1 }], photos: 1 });
+    expect(recap.recapTagParts(photosOnly, 2025)).toEqual({ stamp: { code: 'ES', foot: '2025' }, words: '1 photo' });
+  });
+
+  it('with none of them, no stamp and no words', () => {
+    expect(recap.recapTagParts(empty(), 2025)).toEqual({ stamp: null, words: '' });
+    expect(recap.recapTagParts(null, 2025)).toEqual({ stamp: null, words: '' });
+  });
+});
+
 describe('which year, and when', () => {
   it('shows last year in January, this year otherwise', () => {
     expect(recap.recapYearFor(new Date(2027, 0, 31))).toBe(2026);

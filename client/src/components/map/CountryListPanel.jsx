@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FaCity, FaFolderOpen, FaThumbtack } from 'react-icons/fa';
+import { FaCity, FaFolderOpen, FaPlane, FaThumbtack } from 'react-icons/fa';
 // Data
 import { COUNTRY_BY_CODE, REGION_PLACES, SPECIAL_PLACES, countriesOnMap } from '@/utils/map/countries';
 // Hooks
@@ -86,6 +86,9 @@ function CountryListPanel({
   onOpenStrings = null,
   // The capital cities checklist (job 19, 10 Dec 2026), for everyone who can see the map
   onOpenCapitals = null,
+  // The flight log (22 Dec 2026, the user's wish), over the list as from the statistics: the
+  // map's signed-in people, never a share link
+  onOpenFlightLog = null,
   onClose,
 }) {
   const [search, setSearch] = useState('');
@@ -171,10 +174,10 @@ function CountryListPanel({
       {locked ? <VerifyFirstNote action='tick off countries' /> : null}
       {/* Side by side from sm, each as wide as the other; one alone takes the whole row; four
           two to a row, as one row squeezed their words */}
-      {onQuickFill || scanHref || onOpenStrings || onOpenCapitals || passportHref ? (
+      {onQuickFill || scanHref || onOpenStrings || onOpenCapitals || onOpenFlightLog || passportHref ? (
         <div
           className={
-            [onQuickFill, scanHref, onOpenStrings, onOpenCapitals, passportHref].filter(Boolean).length > 3
+            [onQuickFill, scanHref, onOpenStrings, onOpenCapitals, onOpenFlightLog, passportHref].filter(Boolean).length > 3
               ? 'grid gap-2 sm:grid-cols-2'
               : 'grid gap-2 sm:auto-cols-fr sm:grid-flow-col'
           }
@@ -203,6 +206,12 @@ function CountryListPanel({
               {onOpenCapitals ? capitalsButton : null}
             </>
           )}
+          {onOpenFlightLog ? (
+            <MapActionButton quiet onClick={onOpenFlightLog}>
+              <FaPlane aria-hidden='true' className='self-center' />
+              <span>Flight log</span>
+            </MapActionButton>
+          ) : null}
           {passportHref ? <PassportLink href={passportHref} /> : null}
         </div>
       ) : null}

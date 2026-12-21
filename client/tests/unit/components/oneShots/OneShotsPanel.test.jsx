@@ -496,7 +496,10 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     // The binoculars between the two sides, for the eye only
     expect(detail('where').querySelector('dt svg').getAttribute('aria-hidden')).toBe('true');
     // Then the perforation and the stub: the list's name, a barcode and its number
-    expect(details.querySelector('[data-one-shot-perforation]').getAttribute('aria-hidden')).toBe('true');
+    const perforation = details.querySelector('[data-one-shot-perforation]');
+    expect(perforation.getAttribute('aria-hidden')).toBe('true');
+    // Its punches clipped by its own row, so the dialog never scrolls sideways (the user's report)
+    expect(perforation.className.split(' ')).toContain('overflow-hidden');
     expect(details.querySelector('[data-one-shot-stub-line]').textContent).toBe('Life’s One ShotsIE·2013');
     expect(details.querySelector('[data-one-shot-stub-line] .atlas-barcode')).toBeTruthy();
 

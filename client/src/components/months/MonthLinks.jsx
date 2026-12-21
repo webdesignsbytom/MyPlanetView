@@ -30,9 +30,10 @@ export const MONTH_PILL =
  * Links to the published "Where to go in <month>" pages, as a line of month names: all of
  * them in calendar order (the country index), or only `months`, 1–12, in the order given (a
  * guide's best months; Where to go next's this month, then the next). Nothing when none is
- * published, so a page never links to a draft or a missing page.
+ * published, so a page never links to a draft or a missing page. `columns` sets the list's columns
+ * (Where to go next's two pills, side by side in its narrow panel; 22 Dec 2026).
  */
-function MonthLinks({ months = null, lead, look = 'box' }) {
+function MonthLinks({ months = null, lead, look = 'box', columns = null }) {
   const pill = look === 'pill';
   const pages = months
     ? months.map((month) => CHECKED_MONTH_PAGES.find((page) => page.month === month)).filter(Boolean)
@@ -41,7 +42,7 @@ function MonthLinks({ months = null, lead, look = 'box' }) {
   return (
     <nav aria-label='Where to go, month by month' className='grid gap-2'>
       <p className='text-sm leading-relaxed text-colour5'>{lead}</p>
-      <ul className={`grid grid-flow-row gap-2 ${pill ? PILL_COLUMNS : MONTH_COLUMNS}`}>
+      <ul className={`grid grid-flow-row gap-2 ${columns ?? (pill ? PILL_COLUMNS : MONTH_COLUMNS)}`}>
         {pages.map(({ month, slug }) => (
           <li key={slug}>
             {pill ? (

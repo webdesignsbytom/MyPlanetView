@@ -204,7 +204,7 @@ describe('MomentPhotoPicker', () => {
   });
 
   // 21 Dec 2026, the user's wish: "The border for all photos is white"
-  it('frames every photo in white, a chosen one and the card’s cover with the album’s gold ring, never cream or red', () => {
+  it('frames every photo in white, a chosen one and the card’s cover with a white ring, never gold, never cream or red', () => {
     const white = (tile) => {
       expect(tile.className.split(' ')).toEqual(expect.arrayContaining(['border-4', 'border-photo-white', 'bg-photo-white']));
       expect(tile.className).not.toMatch(/border-poster|bg-poster-cream/);
@@ -216,15 +216,15 @@ describe('MomentPhotoPicker', () => {
     const second = screen.getByRole('button', { name: 'Put photo 2 on the card' });
     white(cover);
     white(second);
-    expect(cover.className).toContain('ring-atlas-gold-bright');
-    expect(second.className).not.toContain('ring-atlas-gold-bright');
+    expect(cover.className.split(' ')).toContain('ring-photo-white');
+    expect(second.className.split(' ')).not.toContain('ring-photo-white');
     // The album's photos to choose, a chosen one ringed
     fireEvent.click(screen.getByRole('button', { name: 'Choose from your albums' }));
     const chosen = screen.getByRole('button', { name: 'First' });
     const open = screen.getByRole('button', { name: 'Third' });
     white(chosen);
     white(open);
-    expect(chosen.className).toContain('ring-atlas-gold-bright');
+    expect(chosen.className.split(' ')).toContain('ring-photo-white');
     expect(open.className).not.toContain('ring-2');
   });
 

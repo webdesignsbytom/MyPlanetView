@@ -323,9 +323,9 @@ describe('AlbumPhotoTile', () => {
     const tile = container.querySelector('[data-album-photo="p1"]');
     expect(tile.getAttribute('aria-label')).toMatch(/^Choose /);
     expect(tile.getAttribute('aria-pressed')).toBe('true');
-    // A gold ring just inside its edge, drawn over the photo (no frame, so none outside it)
+    // A white ring just inside its edge (never gold: 22 Dec 2026, the user's wish), drawn over the photo (no frame, so none outside it)
     const ring = tile.querySelector('[data-album-chosen-ring]');
-    expect(ring.className.split(' ')).toEqual(expect.arrayContaining(['ring-inset', 'ring-atlas-gold-bright']));
+    expect(ring.className.split(' ')).toEqual(expect.arrayContaining(['ring-inset', 'ring-photo-white']));
     expect(tile.lastElementChild).toBe(ring);
   });
 

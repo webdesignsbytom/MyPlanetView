@@ -217,7 +217,7 @@ The launch plan is in [launch/GO-LIVE.md](launch/GO-LIVE.md); what to say is in 
 
 When things came, newest first.
 
-- **22 Dec 2026:** the celebration as a boarding pass; "Where have you been?" celebrates each country it adds.
+- **22 Dec 2026:** the celebration as a boarding pass; "Where have you been?" celebrates each country it adds; the flight log redrawn from the design lab (its numbers as ticket stubs, each flight a boarding pass, the plus beside "Flights taken", a stamp loader).
 - **20 Dec:** challenges for almost anything (job 23).
 - **19 Dec:** prices in five currencies (job 5); the yearly price shown first; price numbers on the admin overview (job 21); offer views and Ad Analytics; photo themes deleted; the daily landmark's number gone.
 - **17 Dec:** special offers (job 22); the passport's bearer's request.

@@ -40,8 +40,8 @@ async function openCountry(page, name) {
 }
 
 // 21 Dec 2026, the user's report: a visitor on a shared map read "Your photos · 2/5" of the
-// owner's photos
-test('a visitor reads a tick’s photos as “Photos”, with how many', { tag: '@phone' }, async ({ page }) => {
+// owner's photos; since 22 Dec 2026 the photo bar under the photo, the photos alone
+test('a visitor sees a tick’s photos alone, never “your”, nor a plus', { tag: '@phone' }, async ({ page }) => {
   await openMap(page);
   await page.evaluate((key) => {
     const db = JSON.parse(localStorage.getItem(key));
@@ -56,8 +56,8 @@ test('a visitor reads a tick’s photos as “Photos”, with how many', { tag: 
   await openChapter(panel, 'Birds');
   await card(panel, 'puffin').getByRole('button').first().click();
   const dialog = page.getByRole('dialog', { name: 'Atlantic puffin' });
-  await expect(dialog.locator('[data-one-shot-photos-label]')).toHaveText('Photos · 2');
-  await expect(dialog.getByRole('list', { name: 'Photos of it' }).getByRole('listitem')).toHaveCount(2);
+  await expect(dialog.locator('[data-one-shot-photo-bar]').getByRole('list', { name: 'Photos of it' }).getByRole('listitem')).toHaveCount(2);
+  await expect(dialog.locator('[data-one-shot-add-photo]')).toHaveCount(0);
   await expect(dialog).not.toContainText('Your photos');
 });
 
@@ -185,7 +185,8 @@ test('an item is ticked with when, where and who, and shows on its country’s t
   // Ticked, it's written out with an Edit button, no fields (18 Dec 2026, the user's wish)
   const ticked = page.getByRole('dialog', { name: 'A volcano erupting' });
   await expect(ticked.locator('[data-one-shot-tick]')).toHaveText('Seen: In Italy');
-  await expect(ticked.locator('[data-one-shot-detail="where"] dd')).toHaveText('Italy');
+  await expect(ticked.locator('[data-one-shot-stamp]')).toHaveText('ITALYSEEN');
+  await expect(ticked.locator('[data-one-shot-detail="where"] dd')).toHaveText(['IT', 'Italy']);
   await expect(ticked.getByRole('combobox')).toHaveCount(0);
   await expect(ticked.getByRole('button', { name: 'Edit' })).toBeVisible();
 });
@@ -526,7 +527,7 @@ test('a tick takes photos of you with it: chosen, one put on the card, more uplo
   // Ticked with no photos: written out, with a box offering to add some, which opens the form
   // (18 Dec 2026, the user's wish: "we still have space for the persons images")
   const none = dialog.locator('[data-one-shot-no-photos]');
-  await expect(none).toContainText('None yet: add up to 5 of your photos.');
+  await expect(none).toContainText('None of yours yet: up to 5.');
   await none.getByRole('button', { name: 'Add photos' }).click();
   await expect(dialog.getByRole('combobox', { name: 'When' })).toBeFocused();
   const photos = dialog.getByRole('group', { name: 'Your photos' });
@@ -597,7 +598,9 @@ test('a tick takes photos of you with it: chosen, one put on the card, more uplo
   await expect(card(panel, 'lion').locator('[data-own-photo] img')).toHaveAttribute('src', onCard);
   await card(panel, 'lion').getByRole('button').click();
   await expect(dialog.locator('[data-one-shot-own-photos="5"]')).toBeVisible();
-  await expect(dialog.locator('[data-one-shot-own-photo-list] p')).toHaveText('Your photos · 5/5');
+  // The five in the bar under the photo, and no plus once it's full
+  await expect(dialog.locator('[data-one-shot-photo-bar] [data-one-shot-bar-photo]')).toHaveCount(5);
+  await expect(dialog.locator('[data-one-shot-add-photo]')).toHaveCount(0);
   await expect(dialog.getByRole('img', { name: 'Photo 1 of 5: Lion' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Show photo 5' }).click();
   await expect(dialog.getByRole('img', { name: 'Photo 5 of 5: Lion' })).toBeVisible();
@@ -624,6 +627,58 @@ test('a tick shares a picture of itself from its dialog', { tag: '@phone' }, asy
   await expect(dialog).toBeVisible();
 });
 
+// 22 Dec 2026, the user's pick from the design lab ("Stamped ticket"): the gold seen stamp over the
+// photo, the photo bar joined under it (its photos with no frame: "remove the white borders from
+// the images uploaded"), and the tick written out as a ticket, perforated across before its stub
+test('a tick is written out as a stamped ticket', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  await page.evaluate((key) => {
+    const db = JSON.parse(localStorage.getItem(key));
+    db.oneShots.find((tick) => tick.mapId === 'map-home' && tick.itemKey === 'puffin').photoIds = ['photo-eiffel', 'photo-colosseum'];
+    localStorage.setItem(key, JSON.stringify(db));
+  }, MOCK_STORE_KEY);
+  await page.reload();
+  await mapReady(page);
+  const panel = await oneShots(page);
+  await openChapter(panel, 'Birds');
+  await card(panel, 'puffin').getByRole('button').first().click();
+  const dialog = page.getByRole('dialog', { name: 'Atlantic puffin' });
+  const [hero, stamp, bar] = [dialog.locator('[data-one-shot-hero]'), dialog.locator('[data-one-shot-stamp]'), dialog.locator('[data-one-shot-photo-bar]')];
+  await expect(stamp).toHaveText('IRELANDJUN 2013SEEN');
+  await expect(dialog.locator('[data-one-shot-tick]')).toHaveText('Seen: June 2013, in Ireland');
+  await expect(dialog.locator('[data-one-shot-detail="when"] dd')).toHaveText(['June', '2013']);
+  await expect(dialog.locator('[data-one-shot-detail="where"] dd')).toHaveText(['IE', 'Ireland']);
+  await expect(dialog.locator('[data-one-shot-stub-line]')).toContainText('Life’s One Shots');
+  await expect(dialog.locator('[data-one-shot-number]')).toHaveText('IE·2013');
+
+  // The bar joined under the photo, its photos with no frame, a plus after them
+  const photos = bar.locator('[data-one-shot-bar-photo]');
+  await expect(photos).toHaveCount(2);
+  await expect(photos.first()).toHaveCSS('border-top-width', '0px');
+  await expect(bar.locator('[data-one-shot-add-photo]')).toBeVisible();
+  const [heroBox, stampBox, barBox, lastBox] = await Promise.all([hero.boundingBox(), stamp.boundingBox(), bar.boundingBox(), bar.locator('li').last().boundingBox()]);
+  const foot = heroBox.y + heroBox.height;
+  expect(Math.abs(barBox.y - foot)).toBeLessThan(1);
+  const { width, height } = page.viewportSize();
+  if (width >= 768 && height >= 500) {
+    // Wider than a phone, the stamp hangs off the photo's foot over the bar's empty end
+    expect(stampBox.y + stampBox.height).toBeGreaterThan(foot + 20);
+    expect(lastBox.x + lastBox.width).toBeLessThan(stampBox.x);
+  } else {
+    // On a phone, on the photo's corner
+    expect(stampBox.y + stampBox.height).toBeLessThanOrEqual(foot + 1);
+  }
+
+  // The perforation across the whole dialog
+  const [dialogBox, perfBox] = await Promise.all([dialog.boundingBox(), dialog.locator('[data-one-shot-perforation]').boundingBox()]);
+  expect(Math.abs(perfBox.x - dialogBox.x)).toBeLessThan(2);
+  expect(perfBox.width).toBeGreaterThan(dialogBox.width - 20);
+  // ...its punches never giving the dialog a sideways scroll (22 Dec 2026, the user's report)
+  const body = dialog.locator('[data-modal-body]');
+  const sideways = await body.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(sideways).toBe(0);
+});
+
 test('a tick is changed, and taken off', async ({ page }) => {
   await openMap(page);
   const panel = await oneShots(page);
@@ -631,7 +686,7 @@ test('a tick is changed, and taken off', async ({ page }) => {
   await card(panel, 'puffin').getByRole('button').click();
   const dialog = page.getByRole('dialog', { name: 'Atlantic puffin' });
   // Written out, no fields, until Edit (18 Dec 2026, the user's wish); Cancel goes back
-  await expect(dialog.locator('[data-one-shot-detail="note"] dd')).toHaveText('On the Skelligs');
+  await expect(dialog.locator('[data-one-shot-detail="note"]')).toHaveText('“On the Skelligs”');
   await expect(dialog.getByRole('textbox')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Edit' }).click();
   await expect(dialog.getByRole('combobox', { name: 'When' })).toBeFocused();

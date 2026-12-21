@@ -61,6 +61,21 @@ describe('FlightLogDialog', () => {
     expect(await screen.findByText('Your flight log couldn’t be loaded.')).toBeTruthy();
   });
 
+  // 22 Dec 2026, the user's wish: "it needs one of the custom loading containers we use on other panels"
+  it('shows the stamp loader in a card’s shape with the plane while the log loads', async () => {
+    let answer;
+    getMapFlights.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
+    const loading = document.querySelector('[data-panel-busy]');
+    expect(loading.getAttribute('role')).toBe('status');
+    expect(loading.getAttribute('data-shape')).toBe('card');
+    expect(loading.textContent).toContain('Loading your flights…');
+    expect(loading.querySelector('svg')).toBeTruthy();
+    answer(LOG);
+    expect(await screen.findByText('LHR → FCO · BA 548')).toBeTruthy();
+    expect(document.querySelector('[data-panel-busy]')).toBeNull();
+  });
+
   it('shows the log’s numbers, the airports as stamps, and each flight', async () => {
     render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
     expect(await screen.findByText('LHR → FCO · BA 548')).toBeTruthy();
@@ -72,7 +87,8 @@ describe('FlightLogDialog', () => {
   });
 
   // 25 Nov 2026, the user's wishes: each section folds under an arrow on the far right, kept for
-  // the visit; the list is "Flights taken"; the stamps have more style (AirportStamp)
+  // the visit; the list is "Flights taken"; the stamps have more style (AirportStamp). The flights
+  // still fold as boarding passes (22 Dec 2026, the user's wish: "collapsable like the travel stamps")
   it('folds the airports and the flights taken away, and remembers it for the visit', async () => {
     sessionStorage.clear();
     const { unmount } = render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
@@ -81,9 +97,10 @@ describe('FlightLogDialog', () => {
     const flights = screen.getByRole('button', { name: 'Flights taken' });
     expect(airports.getAttribute('aria-expanded')).toBe('true');
     expect(flights.getAttribute('aria-expanded')).toBe('true');
-    // The name, then the arrow last, on the far right
+    // The name, then the arrow last, on the far right of its button
     expect(airports.lastElementChild.tagName.toLowerCase()).toBe('svg');
     expect(airports.className).toContain('grid-cols-[minmax(0,1fr)_auto]');
+    expect(flights.lastElementChild.tagName.toLowerCase()).toBe('svg');
     // Up to close, down to open (27 Nov 2026, the user's wish)
     expect(flights.querySelector('svg').getAttribute('class')).toContain('rotate-180');
 
@@ -91,6 +108,7 @@ describe('FlightLogDialog', () => {
     expect(flights.getAttribute('aria-expanded')).toBe('false');
     expect(flights.querySelector('svg').getAttribute('class')).not.toContain('rotate-');
     expect(document.getElementById(flights.getAttribute('aria-controls')).hidden).toBe(true);
+    expect(document.querySelector('[data-flight-passes]').closest('[hidden]')).toBeTruthy();
     expect(document.getElementById(airports.getAttribute('aria-controls')).hidden).toBe(false);
     expect(JSON.parse(sessionStorage.getItem('mpv:flightLogClosed'))).toEqual(['flights']);
     unmount();
@@ -104,6 +122,81 @@ describe('FlightLogDialog', () => {
     expect(sessionStorage.getItem('mpv:flightLogClosed')).toBeNull();
   });
 
+  it('puts the plus just after “Flights taken”, the arrow still last, and opens the folded flights to add', async () => {
+    sessionStorage.setItem('mpv:flightLogClosed', JSON.stringify(['flights']));
+    loadedAirports.mockReturnValue(AIRPORTS);
+    render(<FlightLogDialog mapId='m1' canEdit canAdd onSetVisit={vi.fn()} onClose={vi.fn()} />);
+    const flights = screen.getByRole('button', { name: 'Flights taken' });
+    const plus = screen.getByRole('button', { name: 'Add flights' });
+    // On the heading's row, after the folding button, not inside it
+    const row = document.querySelector('[data-flight-add]');
+    expect(row.contains(flights) && row.contains(plus)).toBe(true);
+    expect(flights.contains(plus)).toBe(false);
+    // The row's columns: the name, the plus, the rest, the arrow; the button spans them all
+    expect(row.className).toContain('grid-cols-[auto_auto_minmax(0,1fr)_auto]');
+    expect(flights.className).toContain('grid-cols-subgrid');
+    expect(flights.firstElementChild.className).toContain('col-start-1');
+    expect(flights.lastElementChild.getAttribute('class')).toContain('col-start-4');
+    expect(plus.parentElement.className).toContain('col-start-2');
+    expect(flights.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(plus);
+    expect(flights.getAttribute('aria-expanded')).toBe('true');
+    expect(document.querySelector('[data-flight-sources]')).toBeTruthy();
+    expect(document.querySelector('[data-flight-sources]').closest('[hidden]')).toBeNull();
+    sessionStorage.clear();
+  });
+
+  // 22 Dec 2026, the user's pick from the design lab: the numbers, then the flights, then the airports
+  it('puts the flights taken between the numbers and the airports collected', async () => {
+    render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
+    await screen.findByText('LHR → FCO · BA 548');
+    const order = [
+      document.querySelector('[data-flight-totals]'),
+      document.querySelector('[data-flight-section="flights"]'),
+      document.querySelector('[data-flight-section="airports"]'),
+    ];
+    expect(order[0].compareDocumentPosition(order[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(order[1].compareDocumentPosition(order[2]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  // 22 Dec 2026, the user's pick from the design lab ("the flights taken section from number 3")
+  it('draws each flight as a boarding pass, and says it in words', async () => {
+    render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
+    await screen.findByText('LHR → FCO · BA 548');
+    const pass = document.querySelector('[data-flight="LHR-FCO"]');
+    expect(pass.tagName).toBe('LI');
+    expect(pass.className).toContain('rounded-xl');
+    // The stub: its flight and day, behind a dashed perforation punched top and bottom
+    const stub = pass.querySelector('[data-flight-stub]');
+    expect(stub.getAttribute('aria-hidden')).toBe('true');
+    expect(stub.className).toContain('border-dashed');
+    expect([...stub.children].map((part) => part.textContent)).toEqual(['Flight', 'BA 548', '2 Jul 2025']);
+    expect(pass.querySelectorAll('.stub-ticket-notch')).toHaveLength(2);
+    // The codes large with their cities, a plane between them with the distance
+    const route = pass.querySelector('[data-flight-route]');
+    expect(route.getAttribute('aria-hidden')).toBe('true');
+    expect(route.textContent).toBe('LHRLondon1,444 kmFCORome');
+    expect(route.querySelector('svg')).toBeTruthy();
+    // In words, for screen readers
+    expect(pass.querySelector('.sr-only').textContent).toBe('LHR → FCO · BA 548 2 Jul 2025 · London to Rome · 1,444 km');
+  });
+
+  it('says “Flown” on the stub of a flight with no airline or number', async () => {
+    getMapFlights.mockResolvedValue({ ...LOG, flights: [{ ...LOG.flights[0], carrier: null, flightNumber: null }] });
+    render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
+    expect(await screen.findByText('LHR → FCO')).toBeTruthy();
+    const stub = document.querySelector('[data-flight-stub]');
+    expect([...stub.children].map((part) => part.textContent)).toEqual(['Flown', '2 Jul 2025']);
+  });
+
+  it('says there are no flights yet, with no passes', async () => {
+    getMapFlights.mockResolvedValue({ flights: [], totals: { flights: 0, distanceKm: 0, airports: [], airlines: 0, longest: null } });
+    render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
+    expect(await screen.findByText(/^No flights yet/)).toBeTruthy();
+    expect(document.querySelector('[data-flight-passes]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Airports collected' })).toBeNull();
+  });
+
   it('draws each airport as a stamp with its city and first day flown, and says so in words', async () => {
     render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
     await screen.findByText('LHR → FCO · BA 548');
@@ -114,8 +207,9 @@ describe('FlightLogDialog', () => {
     expect(rome.querySelector('.sr-only').textContent).toBe('Rome Fiumicino (FCO), first flown 2 Jul 2025');
   });
 
-  // 15 Dec 2026, the user's wish: the numbers as the statistics panel's tiles
-  it('shows its numbers as the statistics’ tiles', async () => {
+  // 22 Dec 2026, the user's pick from the design lab ("the stats section from number 3"): the
+  // numbers as ticket stubs, a dashed line inside a fine gold edge (the statistics' tiles until then)
+  it('shows its numbers as four ticket stubs', async () => {
     render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
     await screen.findByText('LHR → FCO · BA 548');
     const totals = document.querySelector('[data-flight-totals]');
@@ -123,7 +217,13 @@ describe('FlightLogDialog', () => {
     expect(totals.className).toContain('sm:grid-cols-4');
     const tiles = [...totals.children];
     expect(tiles.map((tile) => tile.querySelector('dt').textContent)).toEqual(['Flights', 'Flown', 'Airports', 'Airlines']);
-    for (const tile of tiles) expect(tile.className).toContain('border-dashed');
+    for (const tile of tiles) {
+      expect(tile.hasAttribute('data-flight-total')).toBe(true);
+      expect(tile.className).toContain('rounded-xl');
+      expect(tile.className).toContain('outline-dashed');
+      expect(tile.className).not.toContain('border-dashed');
+    }
+    expect(tiles.map((tile) => tile.querySelector('dd').textContent)).toEqual(['1', '1,444 km', '2', '1']);
   });
 
   // 24 Nov 2026, the user's wish: what the distance is like; 15 Dec 2026: in the map's unit alone

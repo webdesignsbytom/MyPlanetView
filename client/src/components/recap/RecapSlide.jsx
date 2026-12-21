@@ -3,6 +3,7 @@ import React, { useId } from 'react';
 import Button from '@/components/common/Button';
 import PosterImage from '@/components/map/PosterImage';
 import ShareCardPreview from '@/components/shareCard/ShareCardPreview';
+import RecapCover from './RecapCover';
 import RecapStories from './RecapStories';
 import RadioInput from '@/components/ui/RadioInput';
 // Utils
@@ -26,8 +27,9 @@ const MAX_POSTERS = 8;
 // the New Year on the cover, `{ kind: 'birthday', age, name }` a birthday (the recap then the
 // year since the last one); `onPlay` (null without photos) plays the slideshow of its photos,
 // from the cover and the photos' slide. `stories` (the share slide's; 10 Dec 2026, job 7) are
-// RecapStories' options: the year as story pictures, one a slide.
-function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, onCloseUp, onPlay = null, stories = null, headingRef }) {
+// RecapStories' options: the year as story pictures, one a slide. The cover is RecapCover's
+// (22 Dec 2026): `slides` (recapSlides' kinds) are what it lists as coming up, `onGo(index)` goes to one.
+function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, onCloseUp, onPlay = null, stories = null, slides = [], onGo, headingRef }) {
   const mapChoiceId = useId();
   const heading = (text) => (
     <h3 ref={headingRef} tabIndex={-1} className='font-travel text-3xl uppercase leading-tight tracking-wide text-poster-red-deep outline-none sm:text-4xl'>
@@ -36,34 +38,8 @@ function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, o
   );
   const playButton = onPlay ? <Button onClick={onPlay}>Play the slideshow</Button> : null;
 
-  if (kind === 'cover' && occasion?.kind === 'birthday') {
-    return (
-      <div className='grid justify-items-center gap-3 py-6 text-center'>
-        <p className='font-semibold uppercase tracking-widest text-poster-brown'>Your year in travel</p>
-        <h3 ref={headingRef} tabIndex={-1} className='font-travel text-5xl leading-none text-poster-red-deep outline-none sm:text-6xl'>
-          Happy birthday{occasion.name ? `, ${occasion.name}` : ''}!
-        </h3>
-        <p className='max-w-md'>
-          You’re {occasion.age}! Here’s your year since your last birthday on “{map.name}”: the places, the photos and the stamps.
-        </p>
-        {playButton}
-      </div>
-    );
-  }
-
   if (kind === 'cover') {
-    return (
-      <div className='grid justify-items-center gap-3 py-6 text-center'>
-        <p className='font-semibold uppercase tracking-widest text-poster-brown'>{occasion?.kind === 'newYear' ? 'Happy New Year!' : 'Your year in travel'}</p>
-        <h3 ref={headingRef} tabIndex={-1} className='font-travel text-7xl leading-none text-poster-red-deep outline-none sm:text-8xl'>
-          {recap.year}
-        </h3>
-        <p className='max-w-md'>
-          {occasion?.kind === 'newYear' ? `Here’s your ${recap.year} in travel` : `Here’s ${recap.year}`} on “{map.name}”: the places, the photos and the stamps.
-        </p>
-        {playButton}
-      </div>
-    );
+    return <RecapCover recap={recap} map={map} occasion={occasion} slides={slides} onGo={onGo} onPlay={onPlay} headingRef={headingRef} />;
   }
 
   if (kind === 'places') {

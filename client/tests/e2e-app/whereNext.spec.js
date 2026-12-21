@@ -1,37 +1,42 @@
 import { test, expect, MOCK_STORE_KEY, openMap, openTool, showTools, toolbar } from './fixtures.js';
 
 // Where to go next (22 Nov 2026, the user's wish): the map's "want to go" countries by the
-// best time for each, from the country guides. The seeded map wants Japan, Peru and Iceland;
+// best time for each, from the country guides, as an airport departures board since 22 Dec
+// 2026 (the user's pick from the design lab). The seeded map wants Japan, Peru and Iceland;
 // in August Iceland and Peru are at their best, and Japan's next best month is October.
 
-test('lists the want-to-go countries good now, then the rest at their next best month', async ({ page }) => {
+test('boards the want-to-go countries good now, then the later departures at their next best month', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-08-10T12:00:00'));
   await openMap(page);
   const panel = await openTool(page, 'Where to go next', 'Where to go next');
 
-  const now = panel.getByRole('region', { name: 'Good in August' });
+  const now = panel.getByRole('region', { name: 'Boarding in August' });
   await expect(now.locator('[data-where-next]')).toHaveCount(2);
   await expect(now.locator('[data-where-next]').nth(0)).toContainText('Iceland');
-  await expect(now.locator('[data-where-next]').nth(0)).toContainText('Best time');
+  await expect(now.locator('[data-where-next]').nth(0)).toContainText('Best now');
   await expect(now.locator('[data-where-next]').nth(1)).toContainText('Peru');
 
-  const october = panel.getByRole('region', { name: 'October' });
-  await expect(october.locator('[data-where-next]')).toHaveText([/Japan.*Best time.*Best: Mar–May, Oct–Nov/]);
-  await expect(october.getByRole('link', { name: 'Read the guide' })).toHaveAttribute('href', '/countries/japan');
+  const later = panel.getByRole('region', { name: 'Later departures' });
+  await expect(later.locator('[data-where-next]')).toHaveText([/Japan.*Oct.*Best time in October/]);
+  await expect(later.getByRole('link', { name: 'Read the guide to Japan' })).toHaveAttribute('href', '/countries/japan');
 
   // A country opens its ticket
-  await october.getByRole('button', { name: 'Japan' }).click();
+  await later.getByRole('button', { name: 'Japan' }).click();
   await expect(page.getByRole('dialog', { name: 'Japan' })).toBeVisible();
 });
 
 // 15 Dec 2026, the user's report and wish: "December" ran out of its box at the foot of the
-// panel, and next month goes beside it
+// panel, and next month goes beside it; the guides' pills since 22 Dec 2026
 test('links this month’s and next month’s ideas at its foot, each name inside its box', { tag: '@phone' }, async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-15T12:00:00'));
   await openMap(page);
   const panel = await openTool(page, 'Where to go next', 'Where to go next');
+  // The board fits the panel's width on a phone
+  const board = panel.locator('[data-where-next-board]');
+  const { scroll, client } = await board.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+  expect(scroll).toBeLessThanOrEqual(client);
   const months = panel.getByRole('navigation', { name: 'Where to go, month by month' });
-  await expect(months.getByText('More ideas for this month and next:')).toBeVisible();
+  await expect(months.getByText('Where else to go in December and January:')).toBeVisible();
   const links = months.getByRole('link');
   await expect(links).toHaveText(['December', 'January']);
   await expect(links.nth(0)).toHaveAttribute('href', '/where-to-go/december');

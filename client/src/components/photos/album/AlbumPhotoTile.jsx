@@ -48,7 +48,7 @@ function AlbumPhotoTile({ photo, caption = null, selecting = false, chosen = fal
         </span>
       ) : null}
       {/* Last, so the caption's shade never dims it */}
-      {chosen ? <span aria-hidden='true' data-album-chosen-ring='' className='pointer-events-none absolute inset-0 ring-4 ring-atlas-gold-bright ring-inset' /> : null}
+      {chosen ? <span aria-hidden='true' data-album-chosen-ring='' className='pointer-events-none absolute inset-0 ring-4 ring-photo-white ring-inset' /> : null}
     </button>
   );
 }

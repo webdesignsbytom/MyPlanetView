@@ -1,9 +1,8 @@
-import React, { Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 // Components
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
-import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import { Slideshow } from '@/components/map/lazyMapPanels';
 import RecapSlide from './RecapSlide';
@@ -26,7 +25,6 @@ const BIRTHDAY_KEY = 'birthday';
 // choose. Either way "Play the slideshow" plays the photos of those days (the Slideshow over it,
 // with their moments and a poster at each new country), back to the slides when it closes.
 function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null, onClose }) {
-  const uid = useId();
   const birthday = lookBack?.kind === 'birthday' ? lookBack : null;
   const [year, setYear] = useState(firstYear ?? lookBack?.year ?? null);
   const key = birthday ? BIRTHDAY_KEY : year;
@@ -92,28 +90,22 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
     <>
       <Modal title='Your year in travel' onClose={onClose} wide fill>
         <div className='grid gap-4' onKeyDown={onKeyDown} data-year-recap={birthday ? `${from}:${to}` : year} data-look-back={lookBack?.kind}>
-          <div className='grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3'>
-            {birthday ? (
-              <p className='pb-2 text-sm font-semibold'>Since your last birthday</p>
-            ) : (
-              <FormField id={`${uid}-year`} label='Year' align='start'>
-                <PlainOptionSelect
-                  value={String(year)}
-                  onChange={(e) => {
-                    movedRef.current = false;
-                    setIndex(0);
-                    setYear(Number(e.target.value));
-                  }}
-                  options={years.map((y) => ({ value: String(y), label: String(y) }))}
-                />
-              </FormField>
-            )}
-            {slides.length ? (
-              <p className='pb-2 text-sm' aria-live='polite'>
-                {at + 1} of {slides.length}
-              </p>
-            ) : null}
-          </div>
+          {/* The year with no "Year" over it, and no "1 of 6" beside it (22 Dec 2026, the user's
+              wish): the cover lists the slides to come, and each slide's heading takes focus */}
+          {birthday ? (
+            <p className='text-sm font-semibold'>Since your last birthday</p>
+          ) : (
+            <PlainOptionSelect
+              ariaLabel='Year'
+              value={String(year)}
+              onChange={(e) => {
+                movedRef.current = false;
+                setIndex(0);
+                setYear(Number(e.target.value));
+              }}
+              options={years.map((y) => ({ value: String(y), label: String(y) }))}
+            />
+          )}
 
           {!answer ? (
             <p aria-live='polite'>{birthday ? 'Gathering your year…' : `Gathering your ${year}…`}</p>
@@ -143,6 +135,11 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
                 onCloseUp={setCloseUp}
                 onPlay={canPlay ? () => setPlaying(true) : null}
                 stories={stories}
+                slides={slides}
+                onGo={(to) => {
+                  movedRef.current = true;
+                  setIndex(to);
+                }}
                 headingRef={headingRef}
               />
             </section>

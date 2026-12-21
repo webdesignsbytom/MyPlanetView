@@ -5,7 +5,7 @@ import { PHOTO_CHOSEN_RING, PHOTO_FRAME } from '@/utils/photos/photoTile';
 /**
  * A ticked item's photos (a bucket list item done): the one shown large, the rest a press
  * away beneath it, as Life's One Shots' own photos, each in the site's white frame, the one
- * shown with the album's gold ring. `photos` are the tick's, `[{ id, thumbUrl, displayUrl }]`;
+ * shown with the white chosen ring (PHOTO_CHOSEN_RING). `photos` are the tick's, `[{ id, thumbUrl, displayUrl }]`;
  * videos show their picture.
  */
 function BucketPhotos({ photos, title }) {

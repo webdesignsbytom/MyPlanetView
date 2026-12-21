@@ -17,6 +17,26 @@ export const recapHasAnything = (recap) =>
 
 const word = (n, one, many) => (n === 1 ? one : many);
 
+/**
+ * The map's tag's stamp and line (RecapTag; 22 Dec 2026, the user's pick of the design lab's
+ * passport-page tag): an entry stamp for the year's first new country, else the country of its
+ * first stamped landmark or its most photographed one, with the year where the date goes (null with
+ * none of them); and the year's new stamps (its new countries' and its landmarks') and photos, in
+ * words ('' with neither).
+ */
+export function recapTagParts(recap, year) {
+  const code = recap?.newCountries?.[0] ?? recap?.stamps?.landmarks?.[0]?.countryCode ?? recap?.topCountries?.[0]?.countryCode ?? null;
+  const stamps = (recap?.newCountries?.length ?? 0) + (recap?.stamps?.count ?? 0);
+  const photos = recap?.photos ?? 0;
+  const words = [
+    stamps ? `${stamps.toLocaleString('en-GB')} new ${word(stamps, 'stamp', 'stamps')}` : null,
+    photos ? `${photos.toLocaleString('en-GB')} ${word(photos, 'photo', 'photos')}` : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  return { stamp: code ? { code, foot: String(year) } : null, words };
+}
+
 /** The slides, in order: only those with something to show, the share card last. */
 export function recapSlides(recap) {
   if (!recapHasAnything(recap)) return [];

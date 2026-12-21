@@ -9,9 +9,10 @@ describe('the photo frame', () => {
     expect(PHOTO_FRAME).not.toMatch(/cream|gold|brown|paper/);
   });
 
-  it('marks a chosen photo with the album’s gold ring outside the frame, never a frame of another colour', () => {
-    expect(PHOTO_CHOSEN_RING.split(' ')).toEqual(['ring-2', 'ring-atlas-gold-bright']);
+  it('marks a chosen photo with a white ring outside the frame, never gold or yellow', () => {
+    expect(PHOTO_CHOSEN_RING.split(' ')).toEqual(['ring-[3px]', 'ring-photo-white']);
     expect(PHOTO_CHOSEN_RING).not.toContain('border');
+    expect(PHOTO_CHOSEN_RING).not.toMatch(/gold|yellow|cream/);
   });
 });
 

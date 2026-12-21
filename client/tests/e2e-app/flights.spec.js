@@ -64,8 +64,58 @@ test('the flight log shows the flights, the distance and the airports collected'
   await expect(dialog.locator('[data-flight="PSA-LGW"]')).toContainText('Pisa (PI) to London');
 });
 
+// 22 Dec 2026, the user's wish: the country list has its own button for the log, which opens over
+// the list and closes back to it
+test('the country list opens the flight log, and closing it comes back to the list', async ({ page }) => {
+  await openMap(page);
+  const list = await openTool(page, 'Country list', 'Countries');
+  await list.getByRole('button', { name: 'Flight log', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Flight log' });
+  await expect(dialog.locator('[data-flight-totals]')).toBeVisible();
+  await dialog.getByRole('button', { name: /^Close/ }).first().click();
+  await expect(dialog).toHaveCount(0);
+  await expect(list).toBeVisible();
+});
+
+// 22 Dec 2026, the user's pick from the design lab: the numbers as ticket stubs, then each flight a
+// boarding pass under "Flights taken" (two to a row on a wide screen), then the airports' stamps
+test('the flight log draws each flight as a boarding pass, two to a row, above the airports', async ({ page }) => {
+  await openMap(page);
+  const dialog = await openFlightLog(page);
+  const rome = dialog.locator('[data-flight="LHR-FCO"]');
+  await expect(rome.locator('[data-flight-stub]')).toContainText('BA 548');
+  await expect(rome.locator('[data-flight-route]')).toContainText('LHR');
+  await expect(rome.locator('[data-flight-route]')).toContainText('Rome');
+  await expect(rome.locator('.stub-ticket-notch')).toHaveCount(2);
+  const passes = dialog.locator('[data-flight-passes] > li');
+  const [first, second] = await Promise.all([passes.nth(0).boundingBox(), passes.nth(1).boundingBox()]);
+  expect(Math.abs(first.y - second.y)).toBeLessThan(1);
+  expect(second.x).toBeGreaterThan(first.x + first.width - 1);
+  // The flights above the airports
+  const stamps = await dialog.locator('[data-airport-stamps]').boundingBox();
+  const lastPass = await passes.last().boundingBox();
+  expect(stamps.y).toBeGreaterThan(lastPass.y + lastPass.height);
+  // The plus just after "Flights taken" on the left, the fold's arrow at the far right (the same
+  // day, the user's wish: "put the add button next to the text on the left")
+  const fold = dialog.getByRole('button', { name: 'Flights taken' });
+  const [title, plus, arrow] = await Promise.all([
+    fold.locator('span').first().boundingBox(),
+    dialog.getByRole('button', { name: 'Add flights' }).boundingBox(),
+    fold.locator('svg').boundingBox(),
+  ]);
+  expect(plus.x).toBeGreaterThan(title.x + title.width);
+  expect(plus.x - (title.x + title.width)).toBeLessThan(24);
+  expect(arrow.x).toBeGreaterThan(plus.x + plus.width + 100);
+  expect(Math.abs(plus.y + plus.height / 2 - (title.y + title.height / 2))).toBeLessThan(4);
+  // Pressing it opens the ways in; the flights stay open
+  await dialog.getByRole('button', { name: 'Add flights' }).click();
+  await expect(dialog.locator('[data-flight-sources]')).toBeVisible();
+  await expect(fold).toHaveAttribute('aria-expanded', 'true');
+});
+
 // 25 Nov 2026, the user's wishes: the airports and the flights taken each fold under an arrow on
-// the far right, kept for the visit; and the stamps have more style (AirportStamp)
+// the far right, kept for the visit; and the stamps have more style (AirportStamp). The flights
+// still fold as boarding passes (22 Dec 2026, the user's wish: "collapsable like the travel stamps")
 test('the airports and the flights taken fold away, and the stamps name the city and the first day flown', async ({ page }) => {
   await openMap(page);
   let dialog = await openFlightLog(page);
@@ -101,6 +151,8 @@ test('the airports and the flights taken fold away, and the stamps name the city
   dialog = page.getByRole('dialog', { name: 'Flight log' });
   await expect(dialog.getByRole('button', { name: 'Airports collected' })).toHaveAttribute('aria-expanded', 'false');
   await expect(dialog.getByRole('button', { name: 'Flights taken' })).toHaveAttribute('aria-expanded', 'false');
+  await dialog.getByRole('button', { name: 'Flights taken' }).click();
+  await expect(dialog.locator('[data-flight="LHR-FCO"]')).toBeVisible();
   await dialog.getByRole('button', { name: 'Airports collected' }).click();
   await expect(dialog.locator('[data-airport-stamps] li')).toHaveCount(26);
 });
@@ -182,15 +234,26 @@ test('the trips panel keeps its buttons close together', async ({ page }) => {
   expect(firstTrip.y - (tripsPage.y + tripsPage.height)).toBeCloseTo(16, 0);
 });
 
-// 15 Dec 2026, the user's wishes: the numbers as the statistics' tiles, each flight's delete a red
-// bin, and adding flights three matching cards side by side, opened from a plus on its heading
-test('the flight log’s numbers are the statistics’ tiles, its deletes red bins, and adding is three cards', { tag: '@phone' }, async ({ page }) => {
+// 15 Dec 2026, the user's wishes: each flight's delete a red bin, and adding flights three matching
+// cards side by side, opened from a plus on its heading ("Flights taken"'s since 22 Dec 2026). The
+// numbers are ticket stubs since then (the user's pick from the design lab): a dashed line inside a
+// fine gold edge. The passes fit the dialog, one to a row on a phone
+test('the flight log’s numbers are ticket stubs, its deletes red bins, and adding is three cards', { tag: '@phone' }, async ({ page }) => {
   await openMap(page);
   const dialog = await openFlightLog(page);
   const tiles = dialog.locator('[data-flight-totals] > div');
   await expect(tiles).toHaveCount(4);
-  const edge = await tiles.first().evaluate((el) => getComputedStyle(el).borderTopStyle);
-  expect(edge).toBe('dashed');
+  const edge = await tiles.first().evaluate((el) => ({ border: getComputedStyle(el).borderTopStyle, outline: getComputedStyle(el).outlineStyle }));
+  expect(edge).toEqual({ border: 'solid', outline: 'dashed' });
+
+  const passes = dialog.locator('[data-flight-passes] > li');
+  const body = await dialog.locator('[data-flight-passes]').boundingBox();
+  const pass = await passes.first().boundingBox();
+  expect(pass.x + pass.width).toBeLessThanOrEqual(body.x + body.width + 1);
+  if (page.viewportSize().width < 1024) {
+    const next = await passes.nth(1).boundingBox();
+    expect(next.y).toBeGreaterThan(pass.y);
+  }
 
   const bin = dialog.getByRole('button', { name: /^Delete the flight LHR to FCO/ });
   await expect(bin).toHaveText('');

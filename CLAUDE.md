@@ -134,7 +134,7 @@ The user runs it (`npx prisma db seed`). It wipes every table and refuses `IS_PR
 - **Form fields** are the `components/ui` ones (`TextInput`, `TextAreaInput`, the `*OptionSelect` dropdowns, `CheckboxInput`, `RadioInput`, `SwitchInput`, `RangeInput`). Dropdowns stay the site's navy select, never a custom pill, even if a mock-up draws one.
 - **Buttons:** choices are the blue secondary buttons with the chosen one burgundy; buttons in a row or group share one `--btn-size` (one size of lettering, any colour); delete is the red `btn-danger`. Never give something another component's look unasked.
 - **Loading:** a plain spinner (`LoadingSpinner`) only inside a button. Elsewhere the stamp loader (`PanelEmptyState` `busy`, `PageLoading`, `ListLoading`) with the icon of what's loading, in a box shaped like what's coming.
-- **Photos:** any frame is white (`PHOTO_FRAME`); a chosen one gets the gold ring.
+- **Photos:** any frame is white (`PHOTO_FRAME`) or none; a chosen one gets a white ring (`PHOTO_CHOSEN_RING`). Never a gold or yellow border or ring on a photo, chosen or hovered.
 - No focus ring after a click (`utils/layout/pointerFocusRing.js`); no container queries (they hung Chrome); never `grid-row-wrap` for buttons; no scrollbars on the map page on a touch screen.
 - Every page's banner back to the map is `components/common/CallToAction.jsx`.
 - The design lab (`/dev/design-lab`) is the user's testing area: **no tests for it**, ever.

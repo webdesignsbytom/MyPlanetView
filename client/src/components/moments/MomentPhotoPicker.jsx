@@ -127,7 +127,7 @@ function MomentPhotoPicker({
                   type='button'
                   onClick={() => putFirst(photo)}
                   title={`Put it ${coverLabel.toLowerCase()}`}
-                  className={`${compact ? CHOSEN_TILE : `${TILE} hover:ring-2 hover:ring-atlas-gold-muted`} w-full`}
+                  className={`${compact ? CHOSEN_TILE : `${TILE} hover:ring-2 hover:ring-photo-white/70`} w-full`}
                 >
                   {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' draggable={false} className='h-full w-full object-cover' /> : null}
                   <span className='sr-only'>{`Put photo ${i + 1} ${coverLabel.toLowerCase()}`}</span>

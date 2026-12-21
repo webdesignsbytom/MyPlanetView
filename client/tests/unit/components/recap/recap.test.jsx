@@ -56,7 +56,58 @@ describe('RecapSlide', () => {
   it('the cover names the year and the map', () => {
     const { container } = slide('cover');
     expect(container.querySelector('h3').textContent).toBe('2025');
-    expect(container.textContent).toContain('Here’s 2025 on “Charlie & Alex’s travels”');
+    // The map's name with no quotes (22 Dec 2026, the user's word)
+    expect(container.textContent).toContain('Here’s 2025 on Charlie & Alex’s travels.');
+  });
+
+  // 22 Dec 2026, the user's pick of the design lab's "3’s dialog with 4’s tag"
+  describe('the cover', () => {
+    const SLIDES = ['cover', 'places', 'photos', 'stamps', 'trips', 'share'];
+    const cover = (props = {}) =>
+      render(<RecapSlide kind='cover' recap={recap()} map={MAP} card={null} slides={SLIDES} onGo={vi.fn()} headingRef={{ current: null }} {...props} />);
+
+    it('stands the year over its first highlight, and says how many slides follow', () => {
+      const { container } = cover();
+      expect(container.querySelector('[data-recap-cover-photo]').getAttribute('src')).toBe('https://img.example/p1.webp');
+      expect(container.querySelector('h3').textContent).toBe('2025');
+      expect(container.textContent).toContain('Here’s 2025 on Charlie & Alex’s travels, in five slides.');
+    });
+
+    it('lists the slides to come with their words, a picture each, and goes to the one pressed', () => {
+      const onGo = vi.fn();
+      const { container } = cover({ onGo });
+      const rows = [...container.querySelectorAll('[data-recap-go]')];
+      expect(rows.map((row) => row.dataset.recapGo)).toEqual(['places', 'photos', 'stamps', 'trips', 'share']);
+      expect(rows.map((row) => row.querySelector('[data-recap-row-words]').textContent)).toEqual([
+        'The places2 countries on 1 continent',
+        'The photos4 photos',
+        'The stamps3 landmarks stamped',
+        'The trips1 trip and 1 moment',
+        'Share your yearA picture of it to post',
+      ]);
+      // Each its slide's number
+      expect(rows.map((row) => row.lastElementChild.textContent)).toEqual(['2', '3', '4', '5', '6']);
+      // The photos' row shows the second highlight, the stamps' a passport stamp
+      expect(rows[1].querySelector('img').getAttribute('src')).toBe('https://img.example/p2.webp');
+      expect(rows[2].querySelector('svg text')).toBeTruthy();
+      fireEvent.click(rows[2]);
+      expect(onGo).toHaveBeenCalledWith(3);
+    });
+
+    it('without photos it is the year alone on the navy, its rows without pictures of them', () => {
+      const plain = recap({ photos: 0, highlights: [], trips: [], moments: 2 });
+      const { container } = cover({ recap: plain, slides: ['cover', 'places', 'stamps', 'trips', 'share'] });
+      expect(container.querySelector('[data-recap-cover-photo]')).toBeNull();
+      expect(container.textContent).toContain('in four slides.');
+      const trips = container.querySelector('[data-recap-go="trips"]');
+      expect(trips.querySelector('[data-recap-row-words]').textContent).toBe('The moments2 moments');
+      expect(trips.querySelector('img')).toBeNull();
+    });
+
+    it('with no slides after it, it lists none', () => {
+      const { container } = cover({ slides: [] });
+      expect(container.querySelector('[data-recap-coming-up]')).toBeNull();
+    });
   });
 
   it('the places: counts, the new ones by name, and their posters', () => {
@@ -105,7 +156,7 @@ describe('RecapSlide', () => {
     const { container } = render(<RecapSlide kind='cover' recap={recap()} map={MAP} card={null} occasion={{ kind: 'newYear' }} headingRef={{ current: null }} />);
     expect(container.querySelector('h3').textContent).toBe('2025');
     expect(container.textContent).toContain('Happy New Year!');
-    expect(container.textContent).toContain('Here’s your 2025 in travel on “Charlie & Alex’s travels”');
+    expect(container.textContent).toContain('Here’s your 2025 in travel on Charlie & Alex’s travels');
   });
 
   it('a birthday’s cover greets it, and its share slide is the year’s', () => {
@@ -113,7 +164,7 @@ describe('RecapSlide', () => {
     const occasion = { kind: 'birthday', age: 36, name: 'Charlie' };
     const cover = render(<RecapSlide kind='cover' recap={since} map={MAP} card={null} occasion={occasion} headingRef={{ current: null }} />);
     expect(cover.container.querySelector('h3').textContent).toBe('Happy birthday, Charlie!');
-    expect(cover.container.textContent).toContain('You’re 36! Here’s your year since your last birthday on “Charlie & Alex’s travels”');
+    expect(cover.container.textContent).toContain('You’re 36! Here’s your year since your last birthday on Charlie & Alex’s travels');
     cover.unmount();
     const unnamed = render(<RecapSlide kind='cover' recap={since} map={MAP} card={null} occasion={{ ...occasion, name: null }} headingRef={{ current: null }} />);
     expect(unnamed.container.querySelector('h3').textContent).toBe('Happy birthday!');
@@ -148,7 +199,10 @@ describe('YearRecapDialog', () => {
     expect(loadYearRecap).toHaveBeenCalledWith('map-1', 2025);
     // cover, places, photos, stamps, trips, share
     expect(stage().getAttribute('aria-label')).toBe('1 of 6');
-    expect(screen.getByText('1 of 6')).toBeTruthy();
+    // No "1 of 6" to see and no "Year" over the year (22 Dec 2026, the user's wish): the select is named for screen readers alone
+    expect(screen.queryByText('1 of 6')).toBeNull();
+    expect(screen.queryByText('Year')).toBeNull();
+    expect(screen.getByLabelText('Year').tagName).toBe('SELECT');
     const back = screen.getByText('Back').closest('button');
     expect(back.disabled).toBe(true);
     fireEvent.click(screen.getByText('Next'));
@@ -158,6 +212,16 @@ describe('YearRecapDialog', () => {
     expect(back.disabled).toBe(false);
     fireEvent.click(back);
     expect(stage().querySelector('h3').textContent).toBe('2025');
+  });
+
+  it('the cover’s “Coming up” goes straight to a slide, its heading focused', async () => {
+    loadYearRecap.mockResolvedValue(recap());
+    open();
+    await waitFor(() => expect(stage()).toBeTruthy());
+    fireEvent.click(stage().querySelector('[data-recap-go="trips"]'));
+    expect(stage().getAttribute('aria-label')).toBe('5 of 6');
+    expect(stage().querySelector('h3').textContent).toBe('1 trip and 1 moment');
+    expect(document.activeElement).toBe(stage().querySelector('h3'));
   });
 
   it('the arrow keys move between slides, but not from a field or button', async () => {
@@ -342,8 +406,22 @@ describe('RecapTag', () => {
     await waitFor(() => expect(container.querySelector('[data-recap-tag]')).toBeTruthy());
     expect(loadYearRecap).toHaveBeenCalledWith('map-1', 2026);
     expect(container.querySelector('[data-recap-tag]').getAttribute('aria-label')).toBe('Your 2026 in travel');
+    // The year's first new country's stamp, and its new stamps (1 country, 3 landmarks) and photos
+    expect(container.querySelector('[data-recap-tag-stamp]').getAttribute('data-recap-tag-stamp')).toBe('IT');
+    expect(container.querySelector('[data-recap-tag]').textContent).toContain('4 new stamps, 4 photos');
     fireEvent.click(screen.getByText('See your year'));
     expect(onOpen).toHaveBeenCalledWith(2026);
+  });
+
+  it('with no stamp to show, it has the words alone', async () => {
+    at('2026-12-10T12:00:00Z');
+    loadYearRecap.mockResolvedValue(recap({ year: 2026, newCountries: [], stamps: { count: 0, landmarks: [] }, topCountries: [], photos: 0, trips: [{ id: 't1', title: 'x' }] }));
+    const { container } = render(<RecapTag mapId='map-1' onOpen={() => {}} />);
+    await waitFor(() => expect(container.querySelector('[data-recap-tag]')).toBeTruthy());
+    expect(container.querySelector('[data-recap-tag-stamp]')).toBeNull();
+    const words = container.querySelector('[data-recap-tag]').textContent;
+    expect(words).toContain('Your 2026 in travel is ready.');
+    expect(words).not.toMatch(/stamp|photo/);
   });
 
   it('in January it is last year’s', async () => {

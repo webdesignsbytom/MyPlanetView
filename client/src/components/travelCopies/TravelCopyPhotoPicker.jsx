@@ -9,7 +9,7 @@ import PanelEmptyState from '@/components/map/PanelEmptyState';
 import { photoLabel } from '@/utils/photos/photoLabel';
 import { PHOTO_CHOSEN_RING, PHOTO_FRAME } from '@/utils/photos/photoTile';
 
-// Each photo in the site's white photo frame, a chosen one with the album's gold ring outside it
+// Each photo in the site's white photo frame, a chosen one with a white ring outside it (PHOTO_CHOSEN_RING)
 // (21 Dec 2026, the user's wish: every photo's frame white)
 const TILE = `relative grid aspect-square w-full overflow-hidden border-4 ${PHOTO_FRAME} shadow-paper`;
 

@@ -1578,6 +1578,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             // each closes back to the list (15 Dec 2026, the user's wish)
             onOpenStrings={canEdit ? () => dispatch({ type: 'fromList', panel: 'strings' }) : null}
             onOpenCapitals={() => dispatch({ type: 'fromList', panel: 'capitals' })}
+            // The flight log over the list, as from the statistics (22 Dec 2026, the user's wish)
+            onOpenFlightLog={shareCode || !currentUser ? null : () => setFlightLogOpen(true)}
             onClose={close}
           />
         );

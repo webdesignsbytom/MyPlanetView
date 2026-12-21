@@ -11,7 +11,7 @@ import { PHOTO_CHOSEN_RING } from '@/utils/photos/photoTile';
  * A tick's own photos as a bar joined under its dialog's photo (22 Dec 2026, the user's pick from
  * the design lab, "the photo bar from 5"), on the lighter strip: small photos with no frame (the
  * same day, the user's wish: "remove the white borders from the images uploaded"), the one showing
- * at the top (`shown`) ringed in gold, each a press away (`onShow`). The owner and editors
+ * at the top (`shown`) ringed in white (never gold), each a press away (`onShow`). The owner and editors
  * (`onAdd`, which opens the form) get a dashed frame with a plus after them while there's room,
  * and with none yet "None of yours yet: up to 5." and Add. Anyone else sees the photos alone, and
  * no bar when there are none. Wider than a phone its end is left empty for the seen stamp, which
@@ -30,7 +30,7 @@ function OneShotPhotoBar({ photos, shown = 0, onShow, onAdd = null }) {
                 type='button'
                 aria-pressed={i === shown}
                 onClick={() => onShow(i)}
-                className={`relative grid aspect-square w-full overflow-hidden bg-photo-stage shadow-paper ${i === shown ? PHOTO_CHOSEN_RING : 'hover:ring-2 hover:ring-atlas-gold-muted'}`}
+                className={`relative grid aspect-square w-full overflow-hidden bg-photo-stage shadow-paper ${i === shown ? PHOTO_CHOSEN_RING : 'hover:ring-2 hover:ring-photo-white/70'}`}
                 data-one-shot-bar-photo=''
               >
                 {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' className='h-full w-full object-cover' /> : null}

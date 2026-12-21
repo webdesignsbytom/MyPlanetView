@@ -3,9 +3,10 @@
 // is white"). `PHOTO_FRAME` is the frame alone, for a tile that sets its own width of edge.
 export const PHOTO_FRAME = 'border-photo-white bg-photo-white';
 
-// A chosen photo in a picker: a gold ring outside its white frame, as the album's chosen ones,
-// never a frame of another colour
-export const PHOTO_CHOSEN_RING = 'ring-2 ring-atlas-gold-bright';
+// A chosen photo in a picker: a white ring outside its frame, never gold or yellow (22 Dec 2026,
+// the user's wish: "the borders of images should never have this yellow border. its either white
+// or none at all")
+export const PHOTO_CHOSEN_RING = 'ring-[3px] ring-photo-white';
 
 // A photo tile's look (PhotoThumb, SortablePhotoTile): framed, a print in the white edge; plain
 // (a country's ticket; 16 Dec 2026, the user's wish: only its landmarks are prints), the photo
