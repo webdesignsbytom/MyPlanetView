@@ -191,6 +191,23 @@ test.describe('Trips', () => {
     await expect(thumb).toBeFocused();
   });
 
+  // 22 Dec 2026, the user's wish: "these buttons can all be on the same row when they will fit"
+  test('the Photos card’s three buttons share a row where they fit, one under another on a phone', { tag: '@phone' }, async ({ page }) => {
+    await openTrip(page, 'trip-italy');
+    const photos = page.getByRole('region', { name: 'Photos' });
+    const buttons = ['Add photos', 'Print or download', 'Make a slideshow'].map((name) => photos.getByRole('button', { name, exact: true }));
+    // The last two come once the photos have (the row is laid out again then)
+    for (const button of buttons) await expect(button).toBeVisible();
+    const tops = [];
+    for (const button of buttons) tops.push((await button.boundingBox()).y);
+    if (test.info().project.name === 'phone') {
+      expect(tops[1]).toBeGreaterThan(tops[0] + 10);
+      expect(tops[2]).toBeGreaterThan(tops[1] + 10);
+    } else {
+      expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2);
+    }
+  });
+
   // 15 Dec 2026, the user's wishes: the trip's map was a still picture of the whole world, its
   // stops tiny, and its frame square among rounded cards
   test('the trip’s map opens on its countries, pans and zooms, in a rounded frame', { tag: '@phone' }, async ({ page }) => {

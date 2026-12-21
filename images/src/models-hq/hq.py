@@ -521,6 +521,10 @@ def raise_rim(turf, by_degree):
             continue
         dz = (found[2] - 0.0005) - (G - 0.001)
         lift.append((found[0], dz) if 0.0005 < dz <= RIM_RAISE_MAX else None)
+    if os.environ.get('RIM_DEBUG'):
+        for k in range(360):
+            print('RIMDBG', k, None if by_degree[k] is None else (round(by_degree[k][0], 3), by_degree[k][1].name, round(by_degree[k][2] - G, 4), by_degree[k][3], by_degree[k][4].name if len(by_degree[k]) > 4 else '-'),
+                  None if lift[k] is None else (round(lift[k][0], 3), round(lift[k][1], 4)))
     mw = turf.matrix_world
     inv = mw.inverted()
     moved = 0
@@ -1042,6 +1046,29 @@ def clip_to_plinth(poly, margin=0.04, center=(0.0, 0.0), radius=None):
             elif inside(prev):
                 out.append(cut(prev, cur))
             prev = cur
+    return tidy_outline(out)
+
+
+def tidy_outline(pts, tol=1e-6):
+    """An outline without points on top of each other or lying on the line between their neighbours
+    (clipping a shape twice leaves such points, and the face filled from them came out with holes:
+    the Terracotta Army's walkway had two at the edge)."""
+    out = []
+    for p in pts:
+        if not out or math.hypot(p[0] - out[-1][0], p[1] - out[-1][1]) > tol:
+            out.append(p)
+    if len(out) > 1 and math.hypot(out[0][0] - out[-1][0], out[0][1] - out[-1][1]) <= tol:
+        out.pop()
+    changed = True
+    while changed and len(out) > 3:
+        changed = False
+        for i in range(len(out)):
+            a, b, c = out[i - 1], out[i], out[(i + 1) % len(out)]
+            cross = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
+            if abs(cross) < tol * tol:
+                out.pop(i)
+                changed = True
+                break
     return out
 
 

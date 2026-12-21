@@ -59,3 +59,24 @@ describe('the atlas look’s main button', () => {
     expect(mainRule()).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
   });
 });
+
+// 22 Dec 2026, the user's report: the month page's current month still wore the old ring. Its
+// copies in other stylesheets take the same thin edge and no ring.
+function ruleIn(file, selector) {
+  const text = fs.readFileSync(path.resolve(process.cwd(), file), 'utf8');
+  const at = text.indexOf(`${selector} {`);
+  expect(at, `${selector} in ${file}`).toBeGreaterThan(-1);
+  return text.slice(at, text.indexOf('\n}', at));
+}
+
+describe('the main button’s copies', () => {
+  it.each([
+    ['src/styles/countryGuide.css', '.guide-ribbon'],
+    ['src/styles/home.css', '[data-home-page] .cta'],
+  ])('%s %s has the thin muted gold edge and no ring inside it', (file, selector) => {
+    const rule = ruleIn(file, selector);
+    expect(rule).toContain('border: 1px solid var(--atlas-gold-muted);');
+    expect(rule).not.toContain('inset');
+    expect(rule).not.toContain('--atlas-ring');
+  });
+});

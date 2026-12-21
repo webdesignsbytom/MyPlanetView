@@ -221,8 +221,9 @@
   --atlas-done-cream: #157a35;
   --atlas-muted: #c9bc9c; /* quieter text: notes, captions (7.5:1 on the raised strip) */
   --atlas-info: #9fd0f2; /* a second accent, information (8.6:1 on the raised strip) */
-  /* The button (the home page's "Open Your Travel Map"): a burgundy pill with a gold edge
-     and a copper ring inside it */
+  /* The button (the home page's "Open Your Travel Map"): a burgundy pill; its edge the muted gold
+     since 21 Dec 2026 (btn-atlas), the bright edge and the copper rings only a One Shot's seal's
+     now (atlas-seal) */
   --atlas-red-top: #742015;
   --atlas-red: #4c0b09;
   --atlas-red-deep: #330707;
