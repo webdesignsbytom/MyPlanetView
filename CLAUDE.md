@@ -5,7 +5,7 @@ Guidance for Claude Code working in this repository.
 **Keep this file short (under about 30 KB).** It is loaded into every session and every turn, so every line here is paid for again and again; at 690 KB it used up the user's credits in minutes (22 Dec 2026). Add here only a rule every session must follow.
 
 - **Feature details** (what was built, its files, rules, tests, the user's decisions and dates) are in `docs/reference/CODEBASE-NOTES.md`, the old CLAUDE.md. **Never read it whole**: Grep it for the feature, file or component name with a few lines of context, then read only that part.
-- **New write-ups go in the docs, never here:** `docs/HISTORY.md` (what was built), `docs/API.md` (the client–server contract), `docs/design/site-design.md` (design decisions and their reasons), or beside the feature's paragraph in CODEBASE-NOTES.md. Keep API.md and site-design.md in step with the code.
+- **New write-ups go in the docs, never here:** `docs/HISTORY.md` (what was built: a line or two each, the details elsewhere), `docs/API.md` (the client–server contract), `docs/design/site-design.md` (design decisions and their reasons), or beside the feature's paragraph in CODEBASE-NOTES.md. Keep API.md and site-design.md in step with the code.
 - Other docs: `docs/todo.md` (the one list of everything left), `docs/FEATURE-PLAN.md` (ideas not built yet), `docs/JOBS.md`, `docs/WAITING-ON-YOU.md` (decisions parked for the user), `docs/reference/seed-logins.md`, `docs/seo/SEO-PLAYBOOK.md` (read sections 1, 3 and 6.22 before SEO work). `docs/notes/` is the user's own: never open it unasked.
 
 ## Spend as few tokens as you can

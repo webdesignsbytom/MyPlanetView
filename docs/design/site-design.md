@@ -4,7 +4,7 @@ How the site is built and why. Update this file whenever a decision changes. The
 
 Last updated: 15 November 2026.
 
-Planned features are in [feature-plan.md](../feature-plan.md); the plans the built ones were made from, in [HISTORY.md](../HISTORY.md).
+Planned features are in [feature-plan.md](../feature-plan.md); what has been built, in [HISTORY.md](../HISTORY.md).
 
 ## What the site does
 
