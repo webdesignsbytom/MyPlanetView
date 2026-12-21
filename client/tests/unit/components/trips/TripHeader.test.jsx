@@ -103,7 +103,7 @@ describe('TripHeader', () => {
   });
 
   it('has no card under the top with no one to list, nothing to edit and nothing to say', () => {
-    const { container } = show({ trip: { ...TRIP, travellers: [] } });
+    const { container } = show({ trip: { ...TRIP, travellers: [] }, canEdit: false, onDelete: null });
     expect(container.querySelector('[data-trip-people]')).toBeNull();
   });
 
@@ -254,14 +254,19 @@ describe('TripHeader', () => {
   });
 
   it('has no perforation with one half alone, and keeps the maps half while the trip is edited', async () => {
-    const { container } = show({ trip: { ...TRIP, travellers: [] }, myMaps: <section data-my-maps-half /> });
-    const ticket = container.querySelector('[data-trip-people]');
+    const viewer = show({ trip: { ...TRIP, travellers: [] }, canEdit: false, onDelete: null, myMaps: <section data-my-maps-half /> });
+    const ticket = viewer.container.querySelector('[data-trip-people]');
     expect(ticket.querySelector('[data-trip-people-part="who"]')).toBeNull();
     expect(ticket.querySelector('[data-ticket-notch]')).toBeNull();
     expect(ticket.querySelector('[data-trip-people-maps]').className).not.toContain('border-dashed');
+    viewer.unmount();
+    const { container } = show({ myMaps: <section data-my-maps-half /> });
     fireEvent.click(screen.getByLabelText('Edit trip'));
     expect(container.querySelector('[data-trip-edit-card]')).toBeTruthy();
+    // Who went goes while the form shows; the maps half stays, alone, with no perforation
+    expect(container.querySelector('[data-trip-people-part="who"]')).toBeNull();
     expect(container.querySelector('[data-trip-people] [data-my-maps-half]')).toBeTruthy();
+    expect(container.querySelector('[data-trip-people] [data-ticket-notch]')).toBeNull();
   });
 
   it('cancels editing', async () => {
@@ -270,6 +275,138 @@ describe('TripHeader', () => {
     fireEvent.click(await screen.findByText('Cancel'));
     expect(screen.queryByLabelText(/^Title/)).toBeNull();
     expect(screen.getByLabelText('Edit trip')).toBeTruthy();
+  });
+});
+
+// 21 Dec 2026, the user's wish: "add the country/s and contenent/s to the hero below the title"
+describe('TripHeader’s places', () => {
+  const stop = (countryCode) => ({ id: countryCode, countryCode });
+
+  it('names its countries and continents under the title, each once in the stops’ order, before the dates', () => {
+    const { container } = show({ trip: { ...TRIP, stops: [stop('US'), stop('MX'), stop('US'), stop('JP')] } });
+    const places = container.querySelector('[data-trip-places]');
+    expect(places.querySelector('[data-trip-countries]').textContent).toBe('United States, Mexico and Japan');
+    expect(places.querySelector('[data-trip-continents]').textContent).toBe('North America and Asia');
+    // Read out as one sentence; its marks are pictures
+    expect(places.textContent).toBe('United States, Mexico and Japan·, in North America and Asia');
+    for (const icon of places.querySelectorAll('svg')) expect(icon.getAttribute('aria-hidden')).toBe('true');
+    const swash = container.querySelector('h1').nextElementSibling;
+    expect(swash.nextElementSibling).toBe(places);
+    expect(places.nextElementSibling).toBe(container.querySelector('[data-trip-dates]'));
+  });
+
+  it('says a UK nation, a region and a special place by their own names', () => {
+    const { container } = show({ trip: { ...TRIP, stops: [stop('XC'), stop('XB'), stop('XN')] } });
+    expect(container.querySelector('[data-trip-countries]').textContent).toBe('Scotland, Bali and North Pole');
+    // The North Pole is on no continent
+    expect(container.querySelector('[data-trip-continents]').textContent).toBe('Europe and Asia');
+  });
+
+  it('has no line with no stops', () => {
+    expect(show().container.querySelector('[data-trip-places]')).toBeNull();
+    expect(show({ trip: { ...TRIP, stops: [] } }).container.querySelector('[data-trip-places]')).toBeNull();
+  });
+});
+
+// 21 Dec 2026, the user's wish: "i want a plus icon to add more people to a trip"
+describe('TripHeader’s people who came along', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('gives an editor a round plus beside “Who went” that opens a box for a name', () => {
+    const { container } = show();
+    const plus = container.querySelector('[data-trip-add-companion]');
+    expect(plus.getAttribute('aria-label')).toBe('Add someone who came along');
+    expect(plus.getAttribute('aria-expanded')).toBe('false');
+    expect(plus.className).toContain('rounded-full');
+    expect(plus.className).toContain('btn-paper');
+    // Level with the heading
+    expect(plus.parentElement.querySelector('[data-ticket-part-heading]')).toBeTruthy();
+    expect(container.querySelector('[data-trip-companion-field]')).toBeNull();
+    fireEvent.click(plus);
+    const field = container.querySelector('[data-trip-companion-field]');
+    expect(plus.getAttribute('aria-expanded')).toBe('true');
+    expect(plus.getAttribute('aria-controls')).toBe(field.id);
+    expect(plus.getAttribute('aria-label')).toBe('Stop adding people');
+    expect(plus.getAttribute('data-trip-add-companion')).toBe('cancel');
+    expect(plus.className).toContain('btn-danger');
+    expect(document.activeElement).toBe(screen.getByLabelText('Someone who came along'));
+    fireEvent.click(plus);
+    expect(container.querySelector('[data-trip-companion-field]')).toBeNull();
+  });
+
+  it('saves a name typed, with Enter or the plus, and keeps the box open for the next', async () => {
+    const updated = { ...TRIP, companions: ['Lena'] };
+    updateTrip.mockResolvedValue({ trip: updated });
+    const { container, onChanged } = show();
+    fireEvent.click(container.querySelector('[data-trip-add-companion]'));
+    const box = screen.getByLabelText('Someone who came along');
+    fireEvent.change(box, { target: { value: '  Lena ' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    await waitFor(() => expect(onChanged).toHaveBeenCalledWith(updated));
+    expect(updateTrip).toHaveBeenCalledWith('trip-1', { companions: ['Lena'] });
+    await waitFor(() => expect(box.value).toBe(''));
+    expect(container.querySelector('[data-trip-companion-field]')).toBeTruthy();
+    fireEvent.change(box, { target: { value: 'Tom' } });
+    fireEvent.click(container.querySelector('[data-trip-companion-add]'));
+    await waitFor(() => expect(updateTrip).toHaveBeenCalledTimes(2));
+    expect(updateTrip).toHaveBeenLastCalledWith('trip-1', { companions: ['Tom'] });
+  });
+
+  it('saves nothing for a name already there, whatever its capitals', () => {
+    const { container } = show({ trip: { ...TRIP, companions: ['Lena'] } });
+    fireEvent.click(container.querySelector('[data-trip-add-companion]'));
+    const box = screen.getByLabelText('Someone who came along');
+    fireEvent.change(box, { target: { value: 'LENA' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(updateTrip).not.toHaveBeenCalled();
+    expect(box.value).toBe('');
+  });
+
+  it('keeps the name typed and says why when it can’t be saved', async () => {
+    updateTrip.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Write up to 20 names of people who came along, each a line of text.' }));
+    const { container } = show();
+    fireEvent.click(container.querySelector('[data-trip-add-companion]'));
+    const box = screen.getByLabelText('Someone who came along');
+    fireEvent.change(box, { target: { value: 'Lena' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect((await screen.findByRole('alert')).textContent).toBe('Write up to 20 names of people who came along, each a line of text.');
+    expect(box.value).toBe('Lena');
+  });
+
+  it('shows the people who came along after the map’s travellers, each with a cross to take them off', async () => {
+    const updated = { ...TRIP, companions: ['Tom'] };
+    updateTrip.mockResolvedValue({ trip: updated });
+    const { container, onChanged } = show({ trip: { ...TRIP, companions: ['Lena', 'Tom'] } });
+    const group = screen.getByRole('group', { name: 'Who went' });
+    const tags = [...group.querySelectorAll('[data-trip-companion]')];
+    expect(tags.map((tag) => tag.getAttribute('data-trip-companion'))).toEqual(['Lena', 'Tom']);
+    // After the travellers' chips, in their row
+    const chips = group.querySelectorAll('[data-traveller-chip]');
+    expect(chips[chips.length - 1].compareDocumentPosition(tags[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(tags[0].parentElement).toBe(chips[0].parentElement);
+    fireEvent.click(screen.getByLabelText('Take Lena off the trip'));
+    await waitFor(() => expect(onChanged).toHaveBeenCalledWith(updated));
+    expect(updateTrip).toHaveBeenCalledWith('trip-1', { companions: ['Tom'] });
+    expect(container.querySelector('[data-trip-companion-field]')).toBeNull();
+  });
+
+  it('shows them to a viewer with nothing to change, and no plus', () => {
+    const { container } = show({ trip: { ...TRIP, companions: ['Lena'] }, canEdit: false, onShare: null, onDelete: null });
+    expect(container.querySelector('[data-trip-companion="Lena"]').textContent).toBe('Lena');
+    expect(container.querySelector('[data-trip-companion-remove]')).toBeNull();
+    expect(container.querySelector('[data-trip-add-companion]')).toBeNull();
+  });
+
+  it('lists them for a viewer when none of the map’s travellers went', () => {
+    const { container } = show({ trip: { ...TRIP, travellerIds: [], travellers: [], companions: ['Lena'] }, canEdit: false, onDelete: null });
+    const who = container.querySelector('[data-trip-people-part="who"]');
+    expect(who.querySelector('[data-ticket-part-heading]').textContent).toBe('Who went');
+    expect(who.querySelector('[data-trip-companion="Lena"]')).toBeTruthy();
+  });
+
+  it('gives an unverified editor no plus', () => {
+    const { container } = show({ canEdit: false, locked: true, onShare: null, onDelete: null });
+    expect(container.querySelector('[data-trip-add-companion]')).toBeNull();
   });
 });
 

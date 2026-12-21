@@ -449,8 +449,10 @@ describe('ChallengeInviteCard', () => {
     const input = screen.getByLabelText('Join link');
     expect(input.value).toBe(`${window.location.origin}/challenges/join/CHA2-YR5R-DTRP`);
     expect(input.readOnly).toBe(true);
-    fireEvent.click(screen.getByText('Copy link'));
-    expect(await screen.findByText('Copied')).toBeTruthy();
+    // The copy icon inside the field
+    const copy = input.parentElement.querySelector('[data-share-link-copy]');
+    fireEvent.click(copy);
+    await waitFor(() => expect(copy.getAttribute('data-copied')).toBe('true'));
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(input.value);
     // Only the starter can make a new link
     expect(screen.queryByText('Make a new link')).toBeNull();

@@ -64,6 +64,20 @@ describe('SiteHeader’s stamp and menu', () => {
     expect(stamp.querySelector(`mask[id="${maskId}"] text`).textContent).toBe('MY PLANET VIEW');
   });
 
+  // 21 Dec 2026, the user's wish: the bar more in the site's theme, drawn as a ticket with a
+  // flight path between the name's stub and the links (styles/siteBar.css)
+  it('puts a flight path with a plane between the name and the links, hidden from screen readers', () => {
+    renderPage(<SiteHeader />, { path: ABOUT_PAGE_URL });
+    const bar = document.querySelector('[data-site-bar]');
+    const route = bar.querySelector('[data-bar-route]');
+    expect(route.getAttribute('aria-hidden')).toBe('true');
+    expect(route.textContent).toBe('');
+    expect(route.querySelector('svg')).toBeTruthy();
+    // After the name, before the menu button and the links
+    expect(route.previousElementSibling.classList.contains('wordmark')).toBe(true);
+    expect(route.nextElementSibling.classList.contains('menu-toggle')).toBe(true);
+  });
+
   it('gives each way on in the menu its icon in a ring and an arrow, its words its own', () => {
     renderPage(<SiteHeader />, { path: ABOUT_PAGE_URL, auth: signedIn({ role: 'ADMIN' }) });
     const links = [...document.querySelectorAll('#site-nav > ul > li > a')];

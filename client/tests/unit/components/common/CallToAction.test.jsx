@@ -69,11 +69,11 @@ describe('CallToAction', () => {
   it('has a compass on an old map on its right unless given another photo, only decoration', () => {
     const { container } = show();
     const photo = container.querySelector('[data-call-to-action-photo]');
-    expect(photo.dataset.callToActionPhoto).toBe('compass-map');
+    expect(photo.dataset.callToActionPhoto).toBe('world-map');
     expect(photo.closest('[aria-hidden="true"]')).not.toBeNull();
-    expect(photo.querySelector('source').getAttribute('srcset')).toMatch(/compass-map-960\.avif 960w, .*compass-map-1600\.avif 1600w$/);
+    expect(photo.querySelector('source').getAttribute('srcset')).toMatch(/world-map-960\.avif 960w, .*world-map-1600\.avif 1600w$/);
     const img = photo.querySelector('img');
-    expect(img.getAttribute('src')).toMatch(/compass-map-1600\.webp$/);
+    expect(img.getAttribute('src')).toMatch(/world-map-1600\.webp$/);
     expect(img.getAttribute('alt')).toBe('');
     expect(img.getAttribute('loading')).toBe('lazy');
     // The compass is on the photo's left, so a narrower part keeps it

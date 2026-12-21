@@ -17,10 +17,10 @@ describe('the banners’ photo of a map', () => {
 
   it('is built into the site at 960 and 1600 wide, the compass kept in view', () => {
     const { key, avif, webp, src, position } = backToMapPicture();
-    expect(key).toBe('compass-map');
-    expect(avif).toMatch(/assets\/backToMap\/compass-map-960\.avif 960w, .*assets\/backToMap\/compass-map-1600\.avif 1600w$/);
-    expect(webp).toMatch(/assets\/backToMap\/compass-map-960\.webp 960w, .*assets\/backToMap\/compass-map-1600\.webp 1600w$/);
-    expect(src).toMatch(/assets\/backToMap\/compass-map-1600\.webp$/);
+    expect(key).toBe('world-map');
+    expect(avif).toMatch(/assets\/backToMap\/world-map-960\.avif 960w, .*assets\/backToMap\/world-map-1600\.avif 1600w$/);
+    expect(webp).toMatch(/assets\/backToMap\/world-map-960\.webp 960w, .*assets\/backToMap\/world-map-1600\.webp 1600w$/);
+    expect(src).toMatch(/assets\/backToMap\/world-map-1600\.webp$/);
     // The compass is on the photo's left
     expect(position).toBe('15% 50%');
     expect([avif, webp, src].join(' ')).not.toMatch(/local-media|postcardPhotos/);

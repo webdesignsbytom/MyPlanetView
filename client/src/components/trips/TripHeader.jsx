@@ -1,8 +1,9 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 // Icons
-import { FaPen, FaShareAlt, FaTrashAlt } from 'react-icons/fa';
-import { FiArrowLeft, FiCalendar, FiCheck, FiClock, FiList, FiNavigation, FiUsers } from 'react-icons/fi';
+import { FaPen, FaPlus, FaShareAlt, FaTrashAlt } from 'react-icons/fa';
+import { FiArrowLeft, FiCalendar, FiCheck, FiClock, FiGlobe, FiList, FiMapPin, FiNavigation, FiUsers } from 'react-icons/fi';
+import { IoClose } from 'react-icons/io5';
 // Api
 import { putTripTravellers, updateTrip } from '@/api/travelApi';
 // Constants
@@ -11,6 +12,7 @@ import { mapPath } from '@/utils/constants/routes';
 import '@/styles/stubTicket.css';
 // Components
 import TripTravellerChips from './TripTravellerChips';
+import TripCompanionField, { CompanionTags } from './TripCompanions';
 import TicketPartHeading from '@/components/common/TicketPartHeading';
 import TripHeroPrint from './TripHeroPrint';
 import Button from '@/components/common/Button';
@@ -23,6 +25,7 @@ import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 // Utils
 import { TRIP_STATUS_LABELS, tripPeopleLabel } from '@/utils/trips/tripStatus';
 import { tripDatesOf } from '@/utils/trips/tripDates';
+import { tripPlacesWords } from '@/utils/trips/tripPlaces';
 import { NAVY_PILL, NAVY_PILL_ICON } from '@/utils/layout/navyPill';
 
 // The editors' form, loaded when editing starts: share links never download it (19 Nov 2026, the audit)
@@ -69,6 +72,9 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState(null);
   const [savingTravellers, setSavingTravellers] = useState(false);
+  // The box for someone who came along, opened by the "Who went" heading's round plus
+  const [addingCompanion, setAddingCompanion] = useState(false);
+  const companionFieldId = useId();
 
   const changeTravellers = async (travellerIds) => {
     setSavingTravellers(true);
@@ -83,6 +89,23 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
     }
   };
 
+  // The people who came along who aren't on the map, the whole list (21 Dec 2026, the user's
+  // wish); false when it couldn't be saved, so the box keeps the name typed
+  const changeCompanions = async (companions) => {
+    setSavingTravellers(true);
+    setError(null);
+    try {
+      const { trip: updated } = await updateTrip(trip.id, { companions });
+      onChanged(updated);
+      return true;
+    } catch (err) {
+      setError(err.friendlyMessage || 'That change could not be saved.');
+      return false;
+    } finally {
+      setSavingTravellers(false);
+    }
+  };
+
   const backLink = linkToMap && trip.canOpenMap && trip.mapName;
   // Only the map's owner and editors may delete it (the server's canDelete); not someone added to the trip alone
   const canDelete = canEdit && trip.canDelete && onDelete;
@@ -92,9 +115,14 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
   const dates = tripDatesOf(trip);
   const role = ROLE_SUMMARY[trip.role] || null;
   const StatusIcon = STATUS_ICONS[trip.status] || FiCheck;
+  // Where it went, under the title: its stops' places and their continents (21 Dec 2026)
+  const places = tripPlacesWords(trip.stops);
+  const companions = trip.companions || [];
 
-  // Who's on it, while not editing; the ticket also holds the trip on your own maps (`myMaps`)
-  const who = !editing && Boolean(trip.travellers?.length || error || locked);
+  // Who's on it, while not editing, and for its editors the round plus to add someone who came
+  // along who isn't on the map; the ticket also holds the trip on your own maps (`myMaps`)
+  const who = !editing && Boolean(trip.travellers?.length || companions.length || canEdit || error || locked);
+  const peopleLabel = tripPeopleLabel(trip.status);
   const ticket = who || Boolean(myMaps);
 
   return (
@@ -151,6 +179,26 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
               {trip.title}
             </h1>
             <GoldSwash className='h-4 w-44 text-ground-gold sm:w-56' />
+            {places ? (
+              <p className='grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 text-lg' data-trip-places=''>
+                <FiMapPin aria-hidden='true' className='translate-y-0.5 text-ground-gold' />
+                <span>
+                  <span data-trip-countries=''>{places.places}</span>
+                  {places.continents ? (
+                    <>
+                      <span aria-hidden='true' className='px-2 text-ground-gold'>
+                        ·
+                      </span>
+                      <span className='sr-only'>, in </span>
+                      <span data-trip-continents=''>
+                        <FiGlobe aria-hidden='true' className='me-1.5 inline align-[-0.125em] text-ground-gold' />
+                        {places.continents}
+                      </span>
+                    </>
+                  ) : null}
+                </span>
+              </p>
+            ) : null}
             {dates || role ? (
               <p className='grid grid-flow-col items-center justify-start gap-2 text-lg' data-trip-dates=''>
                 {dates ? <FiCalendar aria-hidden='true' className='text-ground-gold' /> : null}
@@ -205,20 +253,45 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
         >
           {who ? (
             <div className='grid content-start gap-4 px-6 py-6 sm:px-8' data-trip-people-part='who'>
-              {/* The chips' own legend names them; this is its picture */}
-              {trip.travellers?.length ? (
-                <TicketPartHeading aria-hidden='true' icon={<FiUsers />}>
-                  {tripPeopleLabel(trip.status)}
-                </TicketPartHeading>
+              {/* The chips' own legend names them; this is its picture. Beside it, for the trip's
+                  editors, the round plus to add someone who came along who isn't on the map (21
+                  Dec 2026, the user's wish), a red cross while its box is open */}
+              {trip.travellers?.length || companions.length || canEdit ? (
+                <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3'>
+                  <TicketPartHeading aria-hidden='true' icon={<FiUsers />}>
+                    {peopleLabel}
+                  </TicketPartHeading>
+                  {canEdit ? (
+                    <MapIconButton
+                      quiet={!addingCompanion}
+                      danger={addingCompanion}
+                      small
+                      label={addingCompanion ? 'Stop adding people' : 'Add someone who came along'}
+                      expanded={addingCompanion}
+                      controls={addingCompanion ? companionFieldId : undefined}
+                      onClick={() => setAddingCompanion((on) => !on)}
+                      data-trip-add-companion={addingCompanion ? 'cancel' : ''}
+                    >
+                      {addingCompanion ? <IoClose aria-hidden='true' /> : <FaPlus aria-hidden='true' />}
+                    </MapIconButton>
+                  ) : null}
+                </div>
               ) : null}
               <TripTravellerChips
                 travellers={trip.travellers}
                 selectedIds={trip.travellerIds || []}
                 onChange={canEdit ? changeTravellers : undefined}
                 disabled={savingTravellers}
-                legend={tripPeopleLabel(trip.status)}
+                legend={peopleLabel}
                 legendClassName='sr-only'
-              />
+              >
+                {companions.length ? (
+                  <CompanionTags names={companions} onChange={canEdit ? changeCompanions : undefined} saving={savingTravellers} />
+                ) : null}
+              </TripTravellerChips>
+              {canEdit && addingCompanion ? (
+                <TripCompanionField id={companionFieldId} names={companions} onChange={changeCompanions} saving={savingTravellers} />
+              ) : null}
               <InlineAlert>{error}</InlineAlert>
               {locked ? <VerifyFirstNote action='change this trip, its stops, moments or photos' /> : null}
             </div>

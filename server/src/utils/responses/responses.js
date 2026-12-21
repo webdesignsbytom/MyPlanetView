@@ -170,6 +170,7 @@ export const EVENT_MESSAGES = {
   invalidTripStatus: `Status must be PLANNED, ACTIVE or COMPLETED.`,
   invalidTitle: `Give the trip a title of 1 to 120 characters.`,
   datesOutOfOrder: `The end date can't be before the start date.`,
+  invalidTripCompanions: `Write up to 20 names of people who came along, each a line of text.`,
   // "Guess where I was" (docs/API.md "Guess where I was")
   guessGameNotFound: `That game doesn't exist any more.`,
   guessPhotosInvalid: `Choose 3 to 10 of this map's photos, each one placed in a country and not hidden.`,

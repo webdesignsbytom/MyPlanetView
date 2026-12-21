@@ -42,7 +42,7 @@ test.describe('Public pages', () => {
       const banner = page.locator('section[data-call-to-action]');
       await banner.scrollIntoViewIfNeeded();
       await expect(banner).toHaveClass(/stub-ticket/);
-      const photo = banner.locator('[data-call-to-action-photo="compass-map"] img');
+      const photo = banner.locator('[data-call-to-action-photo="world-map"] img');
       await expect.poll(() => photo.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
       // A link to the map (signed in, as mock mode is) and the dashed line under the title
       await expect(banner.locator('a').first()).toHaveAttribute('href', '/map');
@@ -476,7 +476,7 @@ test.describe('Public pages', () => {
     await expect(questions.getByText(/^From Wikidata/)).toBeVisible();
 
     // The closing banner's photo of a map, then a press on France's summary opens its guide
-    const closing = page.locator('[data-call-to-action-photo="compass-map"] img');
+    const closing = page.locator('[data-call-to-action-photo="world-map"] img');
     await closing.scrollIntoViewIfNeeded();
     await expect.poll(() => closing.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
     const summary = france.locator('p.text-sm').first();
@@ -1479,5 +1479,100 @@ test.describe('The site bar’s menu', () => {
     expect(chosen.shadow).toBe('none');
     expect(chosen.ring).toBe('0px');
     expect(chosen.colour).not.toBe(other.colour);
+  });
+});
+
+// 21 Dec 2026, the user's wishes: "styling the navbar more like our theme", then "move the nav
+// items further right so it only has about pr-4", and no marks between the links (gold diamonds
+// were tried). The bar a ticket: the name's stamp on a stub behind a dashed perforation punched top
+// and bottom, a dashed line inside its edges, a flight path with a plane where there's room, the
+// last link 1rem from the edge (styles/siteBar.css)
+test.describe('The site bar as a ticket', () => {
+  // The bar's drawing, the perforation's place (read by a probe placed at it), the name's and the
+  // route's edges, any mark drawn before a link and the room after the last link
+  const barLook = (page) =>
+    page.evaluate(() => {
+      const bar = document.querySelector('[data-site-bar]');
+      const drawn = getComputedStyle(bar, '::before');
+      const probe = document.createElement('span');
+      probe.style.cssText = 'position:absolute;left:var(--perforation);top:0;width:0;height:0';
+      bar.append(probe);
+      const perforation = probe.getBoundingClientRect().left;
+      probe.remove();
+      const box = bar.getBoundingClientRect();
+      const route = bar.querySelector('[data-bar-route]').getBoundingClientRect();
+      const items = [...bar.querySelectorAll('#site-nav > ul > li')];
+      const last = items.at(-1);
+      const lastWords = (last.querySelector('a.sign-up') ?? last.querySelector('.nav-words')).getBoundingClientRect();
+      const markBefore = (li) => {
+        const style = getComputedStyle(li, '::before');
+        return style.content === 'none' || style.display === 'none' ? null : { width: style.width, rotate: style.rotate };
+      };
+      return {
+        mask: drawn.maskImage,
+        image: drawn.backgroundImage,
+        perforation: perforation - box.left,
+        nameRight: bar.querySelector('.wordmark').getBoundingClientRect().right - box.left,
+        route: route.width ? { left: route.left - box.left, right: route.right - box.left } : null,
+        marks: items.map(markBefore),
+        lastGap: box.right - lastWords.right,
+        navLeft: Math.min(...items.map((li) => li.getBoundingClientRect().left)) - box.left,
+      };
+    });
+
+  test('the name on a punched stub, dashed lines inside the edges, a route; nothing between the links, the last 1rem from the edge', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/about');
+    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' })).toBeVisible();
+    const look = await barLook(page);
+    // Two holes punched out of the bar (a mask), the perforation and the dashed lines drawn, the
+    // leather's grain over the navy
+    expect(look.mask.match(/radial-gradient/g)).toHaveLength(2);
+    expect(look.image).toContain('repeating-linear-gradient');
+    expect(look.image).toContain('dark-leather');
+    // The perforation 20px after the name, the route 20px after it, ending before the links
+    expect(look.perforation - look.nameRight).toBeCloseTo(20, 0);
+    expect(look.route).not.toBeNull();
+    expect(look.route.left - look.perforation).toBeGreaterThanOrEqual(19);
+    expect(look.route.right).toBeLessThan(look.navLeft);
+    // Plain words, no mark between them
+    expect(look.marks.length).toBeGreaterThan(5);
+    for (const mark of look.marks) expect(mark).toBeNull();
+    // Logout's words 1rem from the bar's right edge
+    expect(look.lastGap).toBeCloseTo(16, 0);
+  });
+
+  test('from 1200px to 1439px the links fill the bar, so no route; still 1rem after the last', async ({ page }) => {
+    await page.setViewportSize({ width: 1300, height: 900 });
+    await page.goto('/about');
+    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' })).toBeVisible();
+    const look = await barLook(page);
+    expect(look.route).toBeNull();
+    expect(look.lastGap).toBeCloseTo(16, 0);
+  });
+
+  test('signed out, Sign Up’s pill is 1rem from the edge', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await signOut(page);
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await expect(nav.getByRole('link', { name: 'Sign Up' })).toBeVisible();
+    const look = await barLook(page);
+    for (const mark of look.marks) expect(mark).toBeNull();
+    expect(look.lastGap).toBeCloseTo(16, 0);
+  });
+
+  test('beside the menu button the route crosses the room; on a phone there’s none', { tag: '@phone' }, async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto('/about');
+    const toggle = page.locator('[data-site-bar] .menu-toggle');
+    await expect(toggle).toBeVisible();
+    let look = await barLook(page);
+    expect(look.route).not.toBeNull();
+    expect(look.route.left).toBeGreaterThan(look.perforation);
+    expect(look.route.right).toBeLessThan((await toggle.boundingBox()).x);
+    await page.setViewportSize({ width: 412, height: 915 });
+    await expect(page.locator('[data-bar-route]')).toBeHidden();
+    look = await barLook(page);
+    expect(look.perforation).toBeGreaterThan(look.nameRight);
   });
 });

@@ -14,8 +14,11 @@
 //   right, so they repeat;
 // - "Hannah & Ben's travels" (a couple's) and "The Taylors" (a family's, with Joel and Claire):
 //   lighter, as only their passports are pictured.
-// Five friends (Ben among them, Hannah's husband and the two maps' co-owner) fill the
-// challenges, the Vs group and the guess game's scores.
+// Five friends (Ben among them, Hannah's husband and the two maps' co-owner), each with years
+// of trips (21 Dec 2026, the user's wish: "a rough amount of data"), fill a challenge of every
+// kind, two Vs groups and the guess game's scores, and share maps and trips with her (a group
+// trip among them). Her account also has gifts bought, friends invited, print shop orders, a
+// map in the bin and a request for copies of the family's travels waiting on her answer.
 //
 // The histories are as seed/travelHistory.js takes them (its header says what's what).
 
@@ -24,8 +27,21 @@ const visited = (codes, on) => codes.map((countryCode) => ({ countryCode, status
 
 export const SHOWCASE_PASSWORD = '12345678';
 
+// Everyone's address is an ordinary one made of their name (21 Dec 2026, the user's wish: so
+// nothing looks made up if one shows in a picture). Real people may have them, so the seed only
+// ever removes an account at one of them that signs in with the showcase's password. The first
+// runs' addresses (20 to 21 Dec 2026), which the next run removes:
+export const OLD_SHOWCASE_EMAILS = Object.freeze([
+  'hannah@example.com',
+  'ben@example.com',
+  'priya@example.com',
+  'tom.walsh@example.com',
+  'chloe.martin@example.com',
+  'leo.fischer@example.com',
+]);
+
 export const HANNAH = {
-  email: 'hannah@example.com',
+  email: 'hannahtaylor@gmail.com',
   name: 'Hannah Taylor',
   mapName: 'Hannah’s world',
   traveller: {
@@ -618,6 +634,17 @@ export const HANNAH_TRIPS = [
     status: 'PLANNED',
     stops: [{ countryCode: 'BR', placeName: 'Rio de Janeiro', landmark: 'christ-the-redeemer' }],
   },
+  {
+    // A leaving day only, no return yet ("From 8 Oct 2027")
+    key: 'jordan-2027',
+    title: 'Petra and the Dead Sea',
+    status: 'PLANNED',
+    startDate: '2027-10-08',
+    stops: [
+      { countryCode: 'JO', placeName: 'Petra', landmark: 'petra' },
+      { countryCode: 'JO', placeName: 'The Dead Sea' },
+    ],
+  },
 ];
 
 // Photos with no trip: home in England over the years, and two with no country
@@ -694,7 +721,7 @@ export const HANNAH_ONE_SHOTS = [
   { itemKey: 'hot-air-balloon', seenOn: '2025-10-22', countryCode: 'TR', trip: 'turkey-2025', photos: { landmark: 'goreme-and-cappadocia' } },
   { itemKey: 'cherry-blossom', seenOn: '2026-03-29', countryCode: 'JP', trip: 'japan-2026', photos: [{ picture: 'people/jp-hanami-12' }, { picture: 'people/jp-hanami-1' }] },
   { itemKey: 'shinkansen', seenOn: '2026-04-02', countryCode: 'JP', trip: 'japan-2026' },
-  { itemKey: 'northern-lights', seenOn: '2026-12-16', countryCode: 'NO', trip: 'norway-2026', notes: 'Green, then pink, right over the harbour.' },
+  { itemKey: 'northern-lights', seenOn: '2026-12-16', countryCode: 'NO', trip: 'norway-2026', notes: 'Green, then pink, right over the harbour.', photos: { picture: 'vega-archipelago' } },
 ];
 
 export const HANNAH_MOMENTS = [
@@ -747,6 +774,7 @@ export const HANNAH_SHOWS = [
   { title: 'Cherry blossom in Japan', seconds: 5, order: 'taken', from: { trip: 'japan-2026' } },
   { title: 'Safari and the Cape', seconds: 5, order: 'taken', from: { trip: 'africa-2024' } },
   { title: 'The Inca Trail', seconds: 5, order: 'taken', from: { trip: 'peru-2025' } },
+  { title: 'A year in Australia', seconds: 3, order: 'taken', from: { country: 'AU' } },
   { title: 'Ten years of travel', seconds: 8, order: 'chosen', from: { every: 9 }, max: 60 },
 ];
 
@@ -825,7 +853,7 @@ export const HANNAH_STRINGS = {
     ['XE', 'IN'], ['IN', 'TH'], ['TH', 'VN'], ['VN', 'ID'], ['ID', 'AU'], ['AU', 'NZ'],
     ['XE', 'IS'], ['IS', 'CA'], ['CA', 'US'], ['US', 'MX'], ['MX', 'PE'], ['PE', 'AR'], ['AR', 'AQ'],
   ],
-  planned: [['XE', 'SE'], ['JP', 'KR'], ['PE', 'BR']],
+  planned: [['XE', 'SE'], ['JP', 'KR'], ['PE', 'BR'], ['EG', 'JO']],
 };
 
 // Tags by picture (the first that a photo's picture starts with)
@@ -976,6 +1004,11 @@ export const COUPLE_MAP = {
           { countryCode: 'IT', placeName: 'Rome', landmark: 'colosseum', sights: ['historic-centre-of-rome'], arriveOn: '2026-09-18', leaveOn: '2026-09-22' },
           { countryCode: 'IT', placeName: 'Venice', landmark: 'venice-and-its-lagoon', arriveOn: '2026-09-25', leaveOn: '2026-09-28' },
         ],
+        // Ben's flights in the friends' flights challenge (his challenges count this map)
+        flights: [
+          ['LHR', 'FCO', '2026-09-18', 'BA', 'BA548'],
+          ['VCE', 'LHR', '2026-09-28', 'BA', 'BA2589'],
+        ],
       },
     ],
     loosePhotos: [
@@ -1094,93 +1127,691 @@ export const FAMILY_MAP = {
 
 // --- Friends ------------------------------------------------------------------------------------
 
-// Each a login and a small map of their own (as seed/travelHistory.js takes a history), for
-// the challenges, the Vs group and the guess game. Ben's counts the couple's map.
+// Lived in: a place written out as home
+const home = (countryCode, firstVisitedOn, notes) => ({ countryCode, status: 'LIVED', firstVisitedOn, notes });
+
+// A friend's stop: `sights` are the other landmarks photographed there
+const stop = (countryCode, placeName, landmark, arriveOn, leaveOn, sights) => ({ countryCode, placeName, landmark, arriveOn, leaveOn, ...(sights ? { sights } : {}) });
+
+// A friend's trip, done: four photos of each landmark (the friends aren't pictured, so their
+// photos may be the same as anyone's), flights `[from, to, on, airline]` with a number made up
+const friendTrip = (key, title, startDate, endDate, stops, flights = [], more = {}) => ({
+  key,
+  title,
+  status: 'COMPLETED',
+  startDate,
+  endDate,
+  per: 4,
+  stops,
+  flights: flights.map(([from, to, on, airline], i) => [from, to, on, airline, `${airline}${100 + ((key.length * 37 + i * 211) % 800)}`]),
+  ...more,
+});
+
+// Each a login and a map of their own (as seed/travelHistory.js takes a history), with enough
+// to fill the challenges, the Vs groups and the guess game: trips through the years and in 2026,
+// flights, capitals, One Shots, a bucket list with things ticked off. Ben's challenges count the
+// couple's map (his photos with Hannah are there), his Vs place his own map.
+// `subscription`: a paying friend's plan, made up as Hannah's is.
 export const FRIENDS = [
   {
     key: 'ben',
-    email: 'ben@example.com',
+    email: 'bentaylor@gmail.com',
     name: 'Ben Taylor',
     mapName: 'Ben’s map',
     history: {
-      trips: [],
-      visits: visited(['XE', 'FR', 'ES', 'GR', 'IT', 'NL', 'DE', 'NO', 'EG', 'US', 'NZ', 'AU', 'ID', 'TZ', 'ZA', 'PT', 'JP'], '2010-01-01'),
+      trips: [
+        friendTrip('prague-2017', 'Stag do in Prague', '2017-05-12', '2017-05-15', [stop('CZ', 'Prague', 'prague-castle', '2017-05-12', '2017-05-15', ['historic-centre-of-prague'])], [
+          ['LHR', 'PRG', '2017-05-12', 'BA'],
+          ['PRG', 'LHR', '2017-05-15', 'BA'],
+        ]),
+        friendTrip('berlin-2018', 'Berlin with the lads', '2018-10-05', '2018-10-08', [stop('DE', 'Berlin', 'brandenburg-gate', '2018-10-05', '2018-10-08')], [
+          ['LHR', 'BER', '2018-10-05', 'BA'],
+          ['BER', 'LHR', '2018-10-08', 'BA'],
+        ]),
+        friendTrip('new-york-2022', 'Work trip to New York', '2022-03-14', '2022-03-18', [stop('US', 'New York', 'statue-of-liberty', '2022-03-14', '2022-03-18')], [
+          ['LHR', 'JFK', '2022-03-14', 'BA'],
+          ['JFK', 'LHR', '2022-03-18', 'VS'],
+        ]),
+        friendTrip('austria-2024', 'Ski trip in Austria', '2024-02-10', '2024-02-17', [stop('AT', 'Hallstatt', 'hallstatt-dachstein-salzkammergut', '2024-02-10', '2024-02-17', ['historic-centre-of-salzburg'])], [
+          ['LHR', 'MUC', '2024-02-10', 'LH'],
+          ['MUC', 'LHR', '2024-02-17', 'LH'],
+        ]),
+        friendTrip('portugal-2025', 'Golf in the Algarve', '2025-04-24', '2025-04-28', [stop('PT', 'Lisbon', 'tower-of-belem', '2025-04-24', '2025-04-28')], [
+          ['LGW', 'LIS', '2025-04-24', 'TP'],
+          ['LIS', 'LGW', '2025-04-28', 'TP'],
+        ]),
+        { key: 'dublin-2027', title: 'Lads’ trip to Dublin', status: 'PLANNED', startDate: '2027-03-05', endDate: '2027-03-08', stops: [{ countryCode: 'IE', placeName: 'Dublin', landmark: 'bru-na-boinne', arriveOn: '2027-03-05', leaveOn: '2027-03-08' }] },
+      ],
+      visits: [home('XE', '1990-09-02', 'Born in Leeds, London since 2012.'), ...visited(['FR', 'ES', 'NL', 'GR', 'NZ', 'AU', 'ID', 'NO', 'EG', 'TZ', 'ZA', 'JP', 'IT'], '2014-07-15')],
+      capitals: ['London', 'Edinburgh', 'Paris', 'Madrid', 'Amsterdam', 'Athens', 'Prague', 'Berlin', 'Vienna', 'Lisbon', 'Oslo', 'Cairo', 'Rome', 'Tokyo', 'Washington, D.C.'],
+      oneShots: [
+        { itemKey: 'lion', seenOn: '2024-08-04', countryCode: 'TZ' },
+        { itemKey: 'african-elephant', seenOn: '2024-08-06', countryCode: 'TZ' },
+        { itemKey: 'giraffe', seenOn: '2024-08-04', countryCode: 'TZ' },
+        { itemKey: 'nile-cruise', seenOn: '2022-10-26', countryCode: 'EG' },
+        { itemKey: 'shinkansen', seenOn: '2026-04-02', countryCode: 'JP' },
+      ],
+      bucketList: [
+        { title: 'Ski in the Alps', countryCode: 'AT', tick: { happenedOn: '2024-02-12', trip: 'austria-2024' } },
+        { title: 'See the Pyramids', countryCode: 'EG', landmark: 'pyramids-of-giza', tick: { happenedOn: '2022-10-22' } },
+        { title: 'Watch a Grand Prix at Silverstone', countryCode: 'XE', tick: { happenedOn: '2023-07-09' } },
+        { title: 'Dive the Great Barrier Reef', countryCode: 'AU', landmark: 'great-barrier-reef' },
+        { title: 'A pint of Guinness in Dublin', countryCode: 'IE' },
+      ],
     },
   },
   {
     key: 'priya',
-    email: 'priya@example.com',
+    email: 'priyashah@gmail.com',
     name: 'Priya Shah',
     mapName: 'Priya’s passport',
     history: {
       trips: [
-        { key: 'spain-2026', title: 'Seville in spring', status: 'COMPLETED', startDate: '2026-04-10', endDate: '2026-04-15', per: 3, stops: [{ countryCode: 'ES', placeName: 'Seville', landmark: 'seville-cathedral-and-alcazar', sights: ['alhambra'], arriveOn: '2026-04-10', leaveOn: '2026-04-15' }] },
-        { key: 'greece-2026', title: 'Crete', status: 'COMPLETED', startDate: '2026-09-05', endDate: '2026-09-12', per: 3, stops: [{ countryCode: 'GR', placeName: 'Crete', landmark: 'minoan-palaces-knossos', sights: ['acropolis-of-athens', 'delphi'], arriveOn: '2026-09-05', leaveOn: '2026-09-12' }] },
-        { key: 'morocco-2026', title: 'Fez and Chefchaouen', status: 'COMPLETED', startDate: '2026-10-24', endDate: '2026-10-29', per: 3, stops: [{ countryCode: 'MA', placeName: 'Fez', landmark: 'medina-of-fez', sights: ['volubilis'], arriveOn: '2026-10-24', leaveOn: '2026-10-29' }] },
+        friendTrip(
+          'india-2018',
+          'Diwali with the family',
+          '2018-11-02',
+          '2018-11-14',
+          [stop('IN', 'Delhi', 'qutb-minar', '2018-11-02', '2018-11-08'), stop('IN', 'Agra', 'taj-mahal', '2018-11-08', '2018-11-14', ['agra-fort'])],
+          [
+            ['LHR', 'DEL', '2018-11-02', 'AI'],
+            ['DEL', 'LHR', '2018-11-14', 'AI'],
+          ],
+        ),
+        friendTrip(
+          'sri-lanka-2019',
+          'Sri Lanka by train',
+          '2019-01-05',
+          '2019-01-19',
+          [stop('LK', 'Kandy', 'sacred-city-of-kandy', '2019-01-05', '2019-01-12', ['sigiriya']), stop('LK', 'Galle', 'galle-fort', '2019-01-12', '2019-01-19')],
+          [
+            ['LHR', 'CMB', '2019-01-05', 'UL'],
+            ['CMB', 'LHR', '2019-01-19', 'UL'],
+          ],
+        ),
+        friendTrip(
+          'singapore-2022',
+          'Singapore and Kuala Lumpur',
+          '2022-11-10',
+          '2022-11-20',
+          [stop('SG', 'Singapore', 'marina-bay-sands', '2022-11-10', '2022-11-16', ['singapore-botanic-gardens']), stop('MY', 'Kuala Lumpur', 'petronas-towers', '2022-11-16', '2022-11-20')],
+          [
+            ['LHR', 'SIN', '2022-11-10', 'SQ'],
+            ['SIN', 'KUL', '2022-11-16', 'MH'],
+            ['KUL', 'LHR', '2022-11-20', 'MH'],
+          ],
+        ),
+        friendTrip('dubai-2024', 'New Year in Dubai', '2024-12-28', '2025-01-03', [stop('AE', 'Dubai', 'burj-khalifa', '2024-12-28', '2025-01-03', ['sheikh-zayed-grand-mosque'])], [
+          ['LHR', 'DXB', '2024-12-28', 'EK'],
+          ['DXB', 'LHR', '2025-01-03', 'EK'],
+        ]),
+        friendTrip('amsterdam-2026', 'Work trip to Amsterdam', '2026-03-04', '2026-03-06', [stop('NL', 'Amsterdam', 'rijksmuseum', '2026-03-04', '2026-03-06', ['amsterdam-canal-ring'])], [
+          ['LHR', 'AMS', '2026-03-04', 'KL'],
+          ['AMS', 'LHR', '2026-03-06', 'KL'],
+        ]),
+        friendTrip('spain-2026', 'Seville in spring', '2026-04-10', '2026-04-15', [stop('ES', 'Seville', 'seville-cathedral-and-alcazar', '2026-04-10', '2026-04-15', ['alhambra'])], [
+          ['LHR', 'SVQ', '2026-04-10', 'IB'],
+          ['AGP', 'LHR', '2026-04-15', 'IB'],
+        ]),
+        friendTrip('vienna-2026', 'Vienna for a concert', '2026-05-14', '2026-05-17', [stop('AT', 'Vienna', 'historic-centre-of-vienna', '2026-05-14', '2026-05-17', ['schonbrunn-palace'])], [
+          ['LHR', 'VIE', '2026-05-14', 'OS'],
+          ['VIE', 'LHR', '2026-05-17', 'OS'],
+        ]),
+        friendTrip('greece-2026', 'Crete', '2026-09-05', '2026-09-12', [stop('GR', 'Crete', 'minoan-palaces-knossos', '2026-09-05', '2026-09-12', ['acropolis-of-athens', 'delphi'])], [
+          ['LHR', 'HER', '2026-09-05', 'A3'],
+          ['HER', 'LHR', '2026-09-12', 'A3'],
+        ]),
+        friendTrip('morocco-2026', 'Fez and Chefchaouen', '2026-10-24', '2026-10-29', [stop('MA', 'Fez', 'medina-of-fez', '2026-10-24', '2026-10-29', ['volubilis'])], [
+          ['LGW', 'FEZ', '2026-10-24', 'FR'],
+          ['FEZ', 'LGW', '2026-10-29', 'FR'],
+        ]),
+        friendTrip(
+          'india-2026',
+          'Diwali in Amritsar',
+          '2026-11-06',
+          '2026-11-16',
+          [stop('IN', 'Amritsar', 'golden-temple', '2026-11-06', '2026-11-10'), stop('IN', 'Agra', 'taj-mahal', '2026-11-10', '2026-11-16', ['fatehpur-sikri'])],
+          [
+            ['LHR', 'ATQ', '2026-11-06', 'AI'],
+            ['DEL', 'LHR', '2026-11-16', 'AI'],
+          ],
+        ),
+        // A group trip: Hannah and Chloe are on it, and Hannah has it on her own map too
+        {
+          key: 'marrakech-2027',
+          title: 'Priya’s 35th in Marrakech',
+          description: 'Rooftop dinners, the souks and a hammam. Everyone’s coming.',
+          status: 'PLANNED',
+          startDate: '2027-05-21',
+          endDate: '2027-05-25',
+          stops: [{ countryCode: 'MA', placeName: 'Marrakech', landmark: 'medina-of-marrakesh', arriveOn: '2027-05-21', leaveOn: '2027-05-25' }],
+        },
       ],
-      visits: visited(['XE', 'XC', 'IE', 'FR', 'IT', 'PT', 'NL', 'BE', 'DE', 'CH', 'AT', 'IN', 'LK', 'TH', 'SG', 'MY', 'AE', 'US', 'CA'], '2012-01-01'),
-      ticks: [{ landmark: 'taj-mahal', on: '2018-12-24' }, { landmark: 'eiffel-tower', on: '2015-05-02' }],
-      oneShots: [{ itemKey: 'asian-elephant', seenOn: '2019-01-10', countryCode: 'LK' }, { itemKey: 'peacock', seenOn: '2018-12-26', countryCode: 'IN' }],
+      visits: [home('XE', '1991-03-08', 'London born and bred.'), ...visited(['XC', 'IE', 'FR', 'IT', 'PT', 'NL', 'BE', 'DE', 'CH', 'AT', 'US', 'CA', 'TH'], '2012-06-01')],
+      ticks: [{ landmark: 'eiffel-tower', on: '2015-05-02' }],
+      capitals: [
+        'London', 'Edinburgh', 'Dublin', 'Paris', 'Rome', 'Lisbon', 'Amsterdam', 'Brussels', 'Berlin', 'Bern', 'Vienna',
+        'Madrid', 'Athens', 'New Delhi', 'Colombo', 'Singapore', 'Kuala Lumpur', 'Abu Dhabi', 'Bangkok', 'Ottawa', 'Washington, D.C.',
+      ],
+      oneShots: [
+        { itemKey: 'peacock', seenOn: '2018-11-09', countryCode: 'IN', trip: 'india-2018' },
+        { itemKey: 'asian-elephant', seenOn: '2019-01-10', countryCode: 'LK', trip: 'sri-lanka-2019' },
+        { itemKey: 'desert-camp', seenOn: '2024-12-30', countryCode: 'AE', trip: 'dubai-2024' },
+      ],
+      moments: [
+        { kind: 'MEAL', title: 'Street food in Old Delhi', happenedOn: '2018-11-04', countryCode: 'IN', placeName: 'Delhi', trip: 'india-2018' },
+        { kind: 'BEACH', title: 'Balos lagoon', happenedOn: '2026-09-08', countryCode: 'GR', placeName: 'Crete', trip: 'greece-2026' },
+        { kind: 'CELEBRATION', title: 'Diwali at the Golden Temple', happenedOn: '2026-11-08', countryCode: 'IN', landmark: 'golden-temple', trip: 'india-2026', photos: { landmark: 'golden-temple', trip: 'india-2026' } },
+      ],
+      bucketList: [
+        { title: 'The Taj Mahal at sunrise', countryCode: 'IN', landmark: 'taj-mahal', tick: { happenedOn: '2018-11-09', trip: 'india-2018' } },
+        { title: 'The Alhambra at sunset', countryCode: 'ES', landmark: 'alhambra', tick: { happenedOn: '2026-04-13', trip: 'spain-2026' } },
+        { title: 'Diwali at the Golden Temple', countryCode: 'IN', landmark: 'golden-temple', tick: { happenedOn: '2026-11-08', trip: 'india-2026' } },
+        { title: 'Float in the Dead Sea', countryCode: 'JO' },
+        { title: 'See the northern lights', countryCode: 'IS' },
+        { title: 'Safari in Kenya', countryCode: 'KE', landmark: 'maasai-mara' },
+      ],
     },
   },
   {
     key: 'tom',
-    email: 'tom.walsh@example.com',
+    email: 'tomwalsh@gmail.com',
     name: 'Tom Walsh',
     mapName: 'Tom’s travels',
     history: {
       trips: [
-        { key: 'iceland-2026', title: 'Reykjavík weekend', status: 'COMPLETED', startDate: '2026-02-20', endDate: '2026-02-23', per: 3, stops: [{ countryCode: 'IS', placeName: 'Reykjavík', landmark: 'ingvellir-national-park', arriveOn: '2026-02-20', leaveOn: '2026-02-23' }] },
-        { key: 'croatia-2026', title: 'Dubrovnik stag do', status: 'COMPLETED', startDate: '2026-09-11', endDate: '2026-09-14', per: 3, stops: [{ countryCode: 'HR', placeName: 'Dubrovnik', landmark: 'old-city-of-dubrovnik', sights: ['diocletian-s-palace-split'], arriveOn: '2026-09-11', leaveOn: '2026-09-14' }] },
+        friendTrip('berlin-2016', 'Berlin weekend', '2016-03-11', '2016-03-14', [stop('DE', 'Berlin', 'brandenburg-gate', '2016-03-11', '2016-03-14')], [
+          ['LHR', 'BER', '2016-03-11', 'BA'],
+          ['BER', 'LHR', '2016-03-14', 'BA'],
+        ]),
+        friendTrip('new-york-2017', 'New York for my 30th', '2017-10-12', '2017-10-17', [stop('US', 'New York', 'statue-of-liberty', '2017-10-12', '2017-10-17')], [
+          ['LHR', 'JFK', '2017-10-12', 'VS'],
+          ['JFK', 'LHR', '2017-10-17', 'VS'],
+        ]),
+        friendTrip(
+          'budapest-2018',
+          'Budapest and Vienna',
+          '2018-05-04',
+          '2018-05-10',
+          [stop('HU', 'Budapest', 'buda-castle', '2018-05-04', '2018-05-07', ['budapest-banks-of-the-danube']), stop('AT', 'Vienna', 'historic-centre-of-vienna', '2018-05-07', '2018-05-10')],
+          [
+            ['LHR', 'BUD', '2018-05-04', 'W6'],
+            ['VIE', 'LHR', '2018-05-10', 'OS'],
+          ],
+        ),
+        friendTrip('bangkok-2019', 'Bangkok and the islands', '2019-02-08', '2019-02-20', [stop('TH', 'Bangkok', 'grand-palace', '2019-02-08', '2019-02-20', ['historic-city-of-ayutthaya'])], [
+          ['LHR', 'BKK', '2019-02-08', 'TG'],
+          ['BKK', 'LHR', '2019-02-20', 'TG'],
+        ]),
+        friendTrip('krakow-2022', 'Kraków', '2022-11-18', '2022-11-21', [stop('PL', 'Kraków', 'historic-centre-of-krakow', '2022-11-18', '2022-11-21', ['wieliczka-salt-mine'])], [
+          ['LHR', 'KRK', '2022-11-18', 'BA'],
+          ['KRK', 'LHR', '2022-11-21', 'BA'],
+        ]),
+        friendTrip('mexico-2024', 'Yucatán road trip', '2024-03-01', '2024-03-12', [stop('MX', 'The Yucatán', 'chichen-itza', '2024-03-01', '2024-03-12')], [
+          ['LGW', 'CUN', '2024-03-01', 'BA'],
+          ['CUN', 'LGW', '2024-03-12', 'BA'],
+        ]),
+        friendTrip('iceland-2026', 'Reykjavík weekend', '2026-02-20', '2026-02-23', [stop('IS', 'Reykjavík', 'ingvellir-national-park', '2026-02-20', '2026-02-23')], [
+          ['LHR', 'KEF', '2026-02-20', 'FI'],
+          ['KEF', 'LHR', '2026-02-23', 'FI'],
+        ]),
+        friendTrip('croatia-2026', 'Dubrovnik stag do', '2026-09-11', '2026-09-14', [stop('HR', 'Dubrovnik', 'old-city-of-dubrovnik', '2026-09-11', '2026-09-14', ['diocletian-s-palace-split'])], [
+          ['LGW', 'DBV', '2026-09-11', 'BA'],
+          ['DBV', 'LGW', '2026-09-14', 'BA'],
+        ]),
+        friendTrip('copenhagen-2026', 'Christmas in Copenhagen', '2026-12-04', '2026-12-07', [stop('DK', 'Copenhagen', 'tivoli-gardens', '2026-12-04', '2026-12-07', ['kronborg-castle'])], [
+          ['LHR', 'CPH', '2026-12-04', 'SK'],
+          ['CPH', 'LHR', '2026-12-07', 'SK'],
+        ]),
+        { key: 'rome-2027', title: 'Rome for the Six Nations', status: 'PLANNED', startDate: '2027-03-12', endDate: '2027-03-15', stops: [{ countryCode: 'IT', placeName: 'Rome', landmark: 'colosseum', arriveOn: '2027-03-12', leaveOn: '2027-03-15' }] },
       ],
-      visits: visited(['XE', 'XW', 'IE', 'FR', 'ES', 'PT', 'NL', 'DE', 'CZ', 'PL', 'US', 'MX', 'TH'], '2011-01-01'),
-      ticks: [{ landmark: 'statue-of-liberty', on: '2017-10-14' }],
+      visits: [home('XE', '1990-06-30', 'Manchester, then London.'), ...visited(['XW', 'XC', 'XI', 'IE', 'FR', 'ES', 'PT', 'NL', 'BE', 'CH', 'IT', 'NO', 'SE', 'CZ'], '2008-06-01')],
+      capitals: [
+        'London', 'Cardiff', 'Edinburgh', 'Belfast', 'Dublin', 'Paris', 'Madrid', 'Lisbon', 'Amsterdam', 'Brussels', 'Bern', 'Rome', 'Oslo',
+        'Stockholm', 'Prague', 'Berlin', 'Washington, D.C.', 'Budapest', 'Vienna', 'Bangkok', 'Warsaw', 'Mexico City', 'Reykjavík', 'Zagreb', 'Copenhagen',
+      ],
+      oneShots: [
+        { itemKey: 'skydive', seenOn: '2019-02-15', countryCode: 'TH', trip: 'bangkok-2019' },
+        { itemKey: 'northern-lights', seenOn: '2026-02-21', countryCode: 'IS', trip: 'iceland-2026' },
+        { itemKey: 'geyser', seenOn: '2026-02-22', countryCode: 'IS', trip: 'iceland-2026' },
+      ],
+      moments: [{ kind: 'CELEBRATION', title: 'The stag do', happenedOn: '2026-09-12', countryCode: 'HR', landmark: 'old-city-of-dubrovnik', trip: 'croatia-2026', photos: { landmark: 'old-city-of-dubrovnik', trip: 'croatia-2026' } }],
+      bucketList: [
+        { title: 'See the northern lights', countryCode: 'IS', tick: { happenedOn: '2026-02-21', trip: 'iceland-2026' } },
+        { title: 'Swim off the walls of Dubrovnik', countryCode: 'HR', landmark: 'old-city-of-dubrovnik', tick: { happenedOn: '2026-09-12', trip: 'croatia-2026' } },
+        { title: 'England at Twickenham', countryCode: 'XE', tick: { happenedOn: '2024-03-16' } },
+        { title: 'Drive Route 66', countryCode: 'US' },
+        { title: 'Rome for the Six Nations', countryCode: 'IT', landmark: 'colosseum' },
+      ],
     },
   },
   {
     key: 'chloe',
-    email: 'chloe.martin@example.com',
+    email: 'chloemartin@gmail.com',
     name: 'Chloe Martin',
     mapName: 'Chloe’s world',
     history: {
       trips: [
-        { key: 'peru-2026', title: 'Peru and Bolivia', status: 'COMPLETED', startDate: '2026-05-02', endDate: '2026-05-18', per: 3, stops: [{ countryCode: 'PE', placeName: 'Cusco', landmark: 'machu-picchu', sights: ['historic-centre-of-cusco'], arriveOn: '2026-05-02', leaveOn: '2026-05-10' }] },
-        { key: 'jordan-2026', title: 'Petra and Wadi Rum', status: 'COMPLETED', startDate: '2026-10-10', endDate: '2026-10-16', per: 3, stops: [{ countryCode: 'JO', placeName: 'Petra', landmark: 'petra', sights: ['wadi-rum'], arriveOn: '2026-10-10', leaveOn: '2026-10-16' }] },
-        { key: 'germany-2026', title: 'Christmas markets', status: 'COMPLETED', startDate: '2026-12-04', endDate: '2026-12-07', per: 2, stops: [{ countryCode: 'DE', placeName: 'Cologne', landmark: 'cologne-cathedral', arriveOn: '2026-12-04', leaveOn: '2026-12-07' }] },
+        friendTrip(
+          'australia-2018',
+          'Six weeks in Australia',
+          '2017-12-20',
+          '2018-01-30',
+          [stop('AU', 'Sydney', 'sydney-opera-house', '2017-12-21', '2018-01-05', ['greater-blue-mountains']), stop('AU', 'Cairns', 'great-barrier-reef', '2018-01-06', '2018-01-29')],
+          [
+            ['LHR', 'SYD', '2017-12-20', 'QF'],
+            ['SYD', 'CNS', '2018-01-06', 'QF'],
+            ['CNS', 'SYD', '2018-01-29', 'QF'],
+            ['SYD', 'LHR', '2018-01-30', 'QF'],
+          ],
+        ),
+        friendTrip(
+          'vietnam-2019',
+          'Vietnam and Cambodia',
+          '2019-02-01',
+          '2019-02-20',
+          [
+            stop('VN', 'Hạ Long Bay', 'ha-long-bay', '2019-02-02', '2019-02-07'),
+            stop('VN', 'Hội An', 'hoi-an-ancient-town', '2019-02-07', '2019-02-12'),
+            stop('KH', 'Siem Reap', 'angkor-wat', '2019-02-12', '2019-02-19'),
+          ],
+          [
+            ['LHR', 'HAN', '2019-02-01', 'VN'],
+            ['SAI', 'LHR', '2019-02-20', 'VN'],
+          ],
+        ),
+        friendTrip('kenya-2021', 'Safari in the Maasai Mara', '2021-08-10', '2021-08-20', [stop('KE', 'The Maasai Mara', 'maasai-mara', '2021-08-11', '2021-08-19')], [
+          ['LHR', 'NBO', '2021-08-10', 'KQ'],
+          ['NBO', 'LHR', '2021-08-20', 'KQ'],
+        ]),
+        friendTrip('nepal-2022', 'Everest base camp', '2022-04-05', '2022-04-25', [stop('NP', 'The Khumbu', 'sagarmatha-national-park', '2022-04-07', '2022-04-23')], [
+          ['LHR', 'KTM', '2022-04-05', 'QR'],
+          ['KTM', 'LHR', '2022-04-25', 'QR'],
+        ]),
+        friendTrip('lisbon-2026', 'A weekend in Lisbon', '2026-02-13', '2026-02-16', [stop('PT', 'Lisbon', 'tower-of-belem', '2026-02-13', '2026-02-16', ['sintra'])], [
+          ['LGW', 'LIS', '2026-02-13', 'TP'],
+          ['LIS', 'LGW', '2026-02-16', 'TP'],
+        ]),
+        friendTrip(
+          'peru-2026',
+          'Peru and Bolivia',
+          '2026-05-02',
+          '2026-05-18',
+          [stop('PE', 'Cusco', 'machu-picchu', '2026-05-03', '2026-05-11', ['historic-centre-of-cusco']), stop('BO', 'Salar de Uyuni', 'salar-de-uyuni', '2026-05-12', '2026-05-17')],
+          [
+            ['LHR', 'LIM', '2026-05-02', 'BA'],
+            ['LIM', 'CUZ', '2026-05-03', 'LA'],
+            ['CUZ', 'LPB', '2026-05-11', 'OB'],
+            ['LPB', 'LIM', '2026-05-17', 'LA'],
+            ['LIM', 'LHR', '2026-05-18', 'BA'],
+          ],
+        ),
+        friendTrip('jordan-2026', 'Petra and Wadi Rum', '2026-10-10', '2026-10-16', [stop('JO', 'Petra', 'petra', '2026-10-10', '2026-10-16', ['wadi-rum'])], [
+          ['LHR', 'AMM', '2026-10-10', 'RJ'],
+          ['AQJ', 'LHR', '2026-10-16', 'RJ'],
+        ]),
+        friendTrip('germany-2026', 'Christmas markets', '2026-12-04', '2026-12-07', [stop('DE', 'Cologne', 'cologne-cathedral', '2026-12-04', '2026-12-07')], [
+          ['LHR', 'CGN', '2026-12-04', 'EW'],
+          ['CGN', 'LHR', '2026-12-07', 'EW'],
+        ]),
+        { key: 'uganda-2027', title: 'Gorillas in Uganda', status: 'PLANNED', startDate: '2027-08-14', endDate: '2027-08-24', stops: [{ countryCode: 'UG', placeName: 'Bwindi', arriveOn: '2027-08-14', leaveOn: '2027-08-24' }] },
       ],
-      visits: visited(['XE', 'XC', 'FR', 'ES', 'IT', 'GR', 'HR', 'NL', 'BE', 'CH', 'AT', 'CZ', 'HU', 'TR', 'EG', 'KE', 'ZA', 'IN', 'NP', 'TH', 'VN', 'KH', 'AU', 'NZ', 'BO'], '2010-01-01'),
-      ticks: [{ landmark: 'angkor-wat', on: '2019-02-12' }, { landmark: 'pyramids-of-giza', on: '2017-03-04' }, { landmark: 'sydney-opera-house', on: '2018-01-02' }],
-      oneShots: [{ itemKey: 'everest-base-camp', seenOn: '2022-04-20', countryCode: 'NP' }, { itemKey: 'salt-flat-mirror', seenOn: '2026-05-15', countryCode: 'BO' }, { itemKey: 'great-migration', seenOn: '2021-08-15', countryCode: 'KE' }],
+      visits: [home('XE', '1993-08-21', 'Brighton, then London.'), ...visited(['XC', 'FR', 'ES', 'IT', 'GR', 'HR', 'NL', 'BE', 'CH', 'AT', 'CZ', 'HU', 'TR', 'EG', 'ZA', 'IN', 'TH', 'NZ', 'DE'], '2014-06-01')],
+      ticks: [
+        { landmark: 'pyramids-of-giza', on: '2017-03-04' },
+        { landmark: 'table-mountain', on: '2015-11-10' },
+      ],
+      capitals: ['London', 'Edinburgh', 'Paris', 'Madrid', 'Rome', 'Athens', 'Amsterdam', 'Brussels', 'Vienna', 'Prague', 'Budapest', 'Berlin', 'Lisbon', 'Cairo', 'Nairobi', 'Kathmandu', 'Hanoi', 'Lima', 'La Paz', 'Amman'],
+      oneShots: [
+        { itemKey: 'kangaroo', seenOn: '2017-12-28', countryCode: 'AU', trip: 'australia-2018' },
+        { itemKey: 'koala', seenOn: '2018-01-02', countryCode: 'AU', trip: 'australia-2018' },
+        { itemKey: 'coral-reef', seenOn: '2018-01-10', countryCode: 'AU', trip: 'australia-2018' },
+        { itemKey: 'lion', seenOn: '2021-08-12', countryCode: 'KE', trip: 'kenya-2021' },
+        { itemKey: 'leopard', seenOn: '2021-08-13', countryCode: 'KE', trip: 'kenya-2021' },
+        { itemKey: 'cheetah', seenOn: '2021-08-14', countryCode: 'KE', trip: 'kenya-2021' },
+        { itemKey: 'african-elephant', seenOn: '2021-08-12', countryCode: 'KE', trip: 'kenya-2021' },
+        { itemKey: 'rhino', seenOn: '2021-08-16', countryCode: 'KE', trip: 'kenya-2021' },
+        { itemKey: 'zebra', seenOn: '2021-08-12', countryCode: 'KE', trip: 'kenya-2021' },
+        { itemKey: 'wildebeest', seenOn: '2021-08-15', countryCode: 'KE', trip: 'kenya-2021' },
+        { itemKey: 'giraffe', seenOn: '2021-08-13', countryCode: 'KE', trip: 'kenya-2021' },
+        { itemKey: 'hippo', seenOn: '2021-08-17', countryCode: 'KE', trip: 'kenya-2021' },
+        { itemKey: 'great-migration', seenOn: '2021-08-15', countryCode: 'KE', trip: 'kenya-2021' },
+        { itemKey: 'everest-base-camp', seenOn: '2022-04-18', countryCode: 'NP', trip: 'nepal-2022' },
+        { itemKey: 'andean-condor', seenOn: '2026-05-05', countryCode: 'PE', trip: 'peru-2026' },
+        { itemKey: 'llama', seenOn: '2026-05-07', countryCode: 'PE', trip: 'peru-2026' },
+        { itemKey: 'flamingo', seenOn: '2026-05-14', countryCode: 'BO', trip: 'peru-2026' },
+        { itemKey: 'salt-flat-mirror', seenOn: '2026-05-15', countryCode: 'BO', trip: 'peru-2026' },
+      ],
+      moments: [
+        { kind: 'SAFARI', title: 'The river crossing', happenedOn: '2021-08-15', countryCode: 'KE', landmark: 'maasai-mara', trip: 'kenya-2021', photos: { landmark: 'maasai-mara', trip: 'kenya-2021' } },
+        { kind: 'HIKE', title: 'Everest base camp, finally', happenedOn: '2022-04-18', countryCode: 'NP', landmark: 'sagarmatha-national-park', trip: 'nepal-2022', photos: { landmark: 'sagarmatha-national-park', trip: 'nepal-2022' } },
+      ],
+      bucketList: [
+        { title: 'Everest base camp', countryCode: 'NP', landmark: 'sagarmatha-national-park', tick: { happenedOn: '2022-04-18', trip: 'nepal-2022' } },
+        { title: 'Machu Picchu', countryCode: 'PE', landmark: 'machu-picchu', tick: { happenedOn: '2026-05-08', trip: 'peru-2026' } },
+        { title: 'The salt flats at sunrise', countryCode: 'BO', landmark: 'salar-de-uyuni', tick: { happenedOn: '2026-05-15', trip: 'peru-2026' } },
+        { title: 'Petra by night', countryCode: 'JO', landmark: 'petra', tick: { happenedOn: '2026-10-12', trip: 'jordan-2026' } },
+        { title: 'Christmas markets in Cologne', countryCode: 'DE', landmark: 'cologne-cathedral', tick: { happenedOn: '2026-12-05', trip: 'germany-2026' } },
+        { title: 'Gorillas in Uganda', countryCode: 'UG' },
+        { title: 'Antarctica', countryCode: 'AQ' },
+      ],
     },
   },
   {
     key: 'leo',
-    email: 'leo.fischer@example.com',
+    email: 'leofischer@gmail.com',
     name: 'Leo Fischer',
     mapName: 'Leo’s map',
+    // He joined with Hannah's invite code and pays for Business (her free month)
+    subscription: { plan: 'REGULAR', interval: 'MONTH', since: '2026-04-02' },
     history: {
-      trips: [{ key: 'italy-2026', title: 'Lake Como', status: 'COMPLETED', startDate: '2026-06-12', endDate: '2026-06-16', per: 3, stops: [{ countryCode: 'IT', placeName: 'Milan', landmark: 'santa-maria-delle-grazie-the-last-supper', arriveOn: '2026-06-12', leaveOn: '2026-06-16' }] }],
-      visits: visited(['DE', 'AT', 'CH', 'FR', 'IT', 'ES', 'XE', 'NL', 'DK', 'SE', 'US'], '2012-01-01'),
+      trips: [
+        friendTrip(
+          'usa-2019',
+          'National parks road trip',
+          '2019-08-02',
+          '2019-08-18',
+          [
+            stop('US', 'San Francisco', 'golden-gate-bridge', '2019-08-02', '2019-08-05'),
+            stop('US', 'Yellowstone', 'yellowstone-national-park', '2019-08-06', '2019-08-11'),
+            stop('US', 'The Grand Canyon', 'grand-canyon-national-park', '2019-08-12', '2019-08-17'),
+          ],
+          [
+            ['HAM', 'SFO', '2019-08-02', 'LH'],
+            ['LAS', 'HAM', '2019-08-18', 'LH'],
+          ],
+        ),
+        friendTrip(
+          'scandinavia-2023',
+          'Copenhagen and Stockholm',
+          '2023-06-20',
+          '2023-06-27',
+          [stop('DK', 'Copenhagen', 'tivoli-gardens', '2023-06-20', '2023-06-23'), stop('SE', 'Stockholm', 'drottningholm-palace', '2023-06-23', '2023-06-27', ['visby'])],
+          [
+            ['LHR', 'CPH', '2023-06-20', 'SK'],
+            ['ARN', 'LHR', '2023-06-27', 'SK'],
+          ],
+        ),
+        friendTrip('zermatt-2025', 'Ski week in Zermatt', '2025-02-08', '2025-02-15', [stop('CH', 'Zermatt', 'matterhorn', '2025-02-08', '2025-02-15', ['jungfrau-aletsch'])], [
+          ['LHR', 'GVA', '2025-02-08', 'LX'],
+          ['GVA', 'LHR', '2025-02-15', 'LX'],
+        ]),
+        friendTrip('italy-2026', 'Lake Como', '2026-06-12', '2026-06-16', [stop('IT', 'Milan', 'santa-maria-delle-grazie-the-last-supper', '2026-06-12', '2026-06-16', ['crespi-d-adda'])], [
+          ['LHR', 'MXP', '2026-06-12', 'BA'],
+          ['MXP', 'LHR', '2026-06-16', 'BA'],
+        ]),
+        { key: 'japan-2027', title: 'Japan in spring', status: 'PLANNED', startDate: '2027-03-25', endDate: '2027-04-08', stops: [{ countryCode: 'JP', placeName: 'Tokyo', landmark: 'mount-fuji', arriveOn: '2027-03-25', leaveOn: '2027-04-08' }] },
+      ],
+      visits: [home('DE', '1994-04-11', 'Hamburg, where I grew up.'), home('XE', '2019-09-01', 'London since 2019.'), ...visited(['AT', 'FR', 'IT', 'ES', 'NL', 'NO', 'PL', 'CZ'], '2010-06-01')],
+      capitals: ['Berlin', 'London', 'Vienna', 'Paris', 'Rome', 'Madrid', 'Amsterdam', 'Oslo', 'Warsaw', 'Prague', 'Copenhagen', 'Stockholm', 'Bern', 'Washington, D.C.'],
+      oneShots: [
+        { itemKey: 'geyser', seenOn: '2019-08-07', countryCode: 'US', trip: 'usa-2019' },
+        { itemKey: 'bison', seenOn: '2019-08-07', countryCode: 'US', trip: 'usa-2019' },
+        { itemKey: 'grizzly-bear', seenOn: '2019-08-08', countryCode: 'US', trip: 'usa-2019' },
+        { itemKey: 'bald-eagle', seenOn: '2019-08-09', countryCode: 'US', trip: 'usa-2019' },
+        { itemKey: 'glacier-express', seenOn: '2025-02-08', countryCode: 'CH', trip: 'zermatt-2025' },
+        { itemKey: 'ibex', seenOn: '2025-02-11', countryCode: 'CH', trip: 'zermatt-2025' },
+      ],
+      bucketList: [
+        { title: 'See Old Faithful', countryCode: 'US', landmark: 'yellowstone-national-park', tick: { happenedOn: '2019-08-07', trip: 'usa-2019' } },
+        { title: 'Ski under the Matterhorn', countryCode: 'CH', landmark: 'matterhorn', tick: { happenedOn: '2025-02-10', trip: 'zermatt-2025' } },
+        { title: 'Lake Como by boat', countryCode: 'IT', tick: { happenedOn: '2026-06-14', trip: 'italy-2026' } },
+        { title: 'Cherry blossom in Japan', countryCode: 'JP' },
+        { title: 'Cycle the Danube', countryCode: 'AT' },
+      ],
     },
   },
 ];
 
-// The access Hannah's maps give: her own map to Ben (an editor) and Priya (a viewer), an
-// invite her mum hasn't accepted yet; and Priya's map shared with her
+// The access Hannah's maps and trips give, and what her friends share with her: her own map to
+// Ben (an editor), Priya and Chloe (viewers), an invite her mum hasn't accepted yet; Priya's,
+// Chloe's (as an editor) and Tom's maps shared with her. `trips`: a trip on `on`'s map shared
+// with `with`; `addToMap`, the trip on that person's own map too (a group trip)
 export const SHOWCASE_SHARING = {
   mainMap: [
     { friend: 'ben', role: 'EDITOR' },
     { friend: 'priya', role: 'VIEWER' },
+    { friend: 'chloe', role: 'VIEWER' },
   ],
-  invites: [{ email: 'mum@example.com', role: 'VIEWER' }],
-  sharedWithHannah: [{ friend: 'priya', role: 'VIEWER' }],
+  invites: [{ email: 'sueclarke@gmail.com', role: 'VIEWER' }],
+  sharedWithHannah: [
+    { friend: 'priya', role: 'VIEWER' },
+    { friend: 'chloe', role: 'EDITOR' },
+    { friend: 'tom', role: 'VIEWER' },
+  ],
+  trips: [
+    { on: 'hannah', trip: 'korea-japan-2027', with: 'ben', role: 'EDITOR' },
+    { on: 'chloe', trip: 'jordan-2026', with: 'hannah', role: 'VIEWER' },
+    { on: 'priya', trip: 'marrakech-2027', with: 'hannah', role: 'EDITOR', addToMap: true },
+    { on: 'priya', trip: 'marrakech-2027', with: 'chloe', role: 'EDITOR' },
+  ],
 };
 
-// Friends challenges Hannah started, everyone in them: her main map counts for her, the
-// couple's map for Ben, each other friend's own map
+// Friends challenges (docs/API.md "Friends challenges"): one of every kind, what each counts and
+// where it stands (running, starting in 2027, in its final count, settled), started by Hannah
+// and by her friends. Each counts the map of each person in it (`people`, the starter `by`
+// among them): Hannah's main map, the couple's for Ben, each other friend's own.
+// `proofs`: each person's photos added to a results or list challenge (a pick of their
+// counting map's photos: `trip`, and `picture`, `landmark` or `index`; `amount` a result's
+// number, `item` a list's thing by its place; `fresh`, added in the last day).
+// `news`: what changed since Hannah last looked (her friends' counts before, `gains`, and her
+// place before, `rankBefore`), else she's seen it all. `resultSeen`: she's seen how a settled
+// one ended (else the win's celebration shows once, on its page).
 export const SHOWCASE_CHALLENGES = [
-  { title: 'Most countries in 2026', measure: 'COUNTRIES', startsOn: '2026-01-01', endsOn: '2026-12-31', code: 'HAN2-CTRY-2K26' },
-  { title: 'Autumn landmarks', measure: 'LANDMARKS', startsOn: '2026-09-01', endsOn: '2026-11-30', target: 10, code: 'HAN2-AWTM-MRKS' },
+  {
+    title: 'Most countries in 2026',
+    measure: 'COUNTRIES',
+    startsOn: '2026-01-01',
+    endsOn: '2026-12-31',
+    by: 'hannah',
+    people: ['hannah', 'ben', 'priya', 'tom', 'chloe', 'leo'],
+    code: 'HAN2-CTRY-2K26',
+    createdOn: '2025-12-28',
+    news: { gains: { priya: 1 } },
+  },
+  {
+    title: 'New countries this year',
+    measure: 'NEW_COUNTRIES',
+    startsOn: '2026-01-01',
+    endsOn: '2026-12-31',
+    by: 'chloe',
+    people: ['chloe', 'hannah', 'priya', 'tom', 'leo'],
+    code: 'CHR2-NEWC-TRY6',
+    createdOn: '2026-01-03',
+  },
+  {
+    title: 'Autumn landmarks',
+    measure: 'LANDMARKS',
+    startsOn: '2026-09-01',
+    endsOn: '2026-11-30',
+    target: 10,
+    by: 'hannah',
+    people: ['hannah', 'priya', 'chloe', 'tom'],
+    code: 'HAN2-AWTM-MRKS',
+    createdOn: '2026-08-25',
+    resultSeen: false,
+  },
+  {
+    title: 'Spring flights',
+    measure: 'FLIGHTS',
+    startsOn: '2026-03-01',
+    endsOn: '2026-05-31',
+    by: 'priya',
+    people: ['priya', 'hannah', 'chloe'],
+    code: 'PRY2-SPRN-GF7Y',
+    createdOn: '2026-02-24',
+    resultSeen: true,
+  },
+  {
+    title: 'Most flights in 2026',
+    measure: 'FLIGHTS',
+    startsOn: '2026-01-01',
+    endsOn: '2026-12-31',
+    by: 'ben',
+    people: ['ben', 'hannah', 'priya', 'tom', 'chloe', 'leo'],
+    code: 'BEN2-FTYS-2K26',
+    createdOn: '2026-01-02',
+  },
+  {
+    title: 'Miles before Christmas',
+    measure: 'DISTANCE',
+    startsOn: '2026-10-01',
+    endsOn: '2026-12-20',
+    by: 'hannah',
+    people: ['hannah', 'priya', 'chloe', 'tom'],
+    code: 'HAN2-MXMS-6NW8',
+    createdOn: '2026-09-26',
+    news: { gains: { chloe: 1000 }, rankBefore: 2 },
+  },
+  {
+    title: 'Heritage hunters',
+    measure: 'WORLD_HERITAGE',
+    photosOnly: true,
+    by: 'priya',
+    people: ['priya', 'hannah', 'chloe', 'ben', 'leo'],
+    code: 'PRY2-WHS8-HNTR',
+    createdOn: '2025-06-14',
+  },
+  {
+    title: 'Capital collectors',
+    measure: 'CAPITALS',
+    by: 'tom',
+    people: ['tom', 'hannah', 'priya', 'chloe', 'leo', 'ben'],
+    code: 'TMW2-CAPS-2C8T',
+    createdOn: '2025-09-01',
+  },
+  {
+    title: 'Wildlife spotters',
+    measure: 'ONE_SHOTS',
+    oneShotList: 'WILDLIFE',
+    target: 20,
+    by: 'hannah',
+    people: ['hannah', 'chloe', 'priya', 'leo'],
+    code: 'HAN2-W8DS-PTTR',
+    createdOn: '2025-11-15',
+  },
+  {
+    title: 'Bucket list race',
+    measure: 'BUCKET_LIST',
+    startsOn: '2026-01-01',
+    endsOn: '2026-12-31',
+    by: 'hannah',
+    people: ['hannah', 'chloe', 'priya', 'leo'],
+    code: 'HAN2-BKTR-ACE6',
+    createdOn: '2025-12-30',
+  },
+  {
+    title: 'Most days away in 2027',
+    measure: 'DAYS_AWAY',
+    startsOn: '2027-01-01',
+    endsOn: '2027-12-31',
+    by: 'leo',
+    people: ['leo', 'hannah', 'ben', 'chloe'],
+    code: 'X2EN-DAYS-2K27',
+    createdOn: null,
+  },
+  {
+    title: 'Gelato count',
+    measure: 'OWN_RESULTS',
+    resultName: 'gelatos',
+    startsOn: '2026-06-01',
+    endsOn: '2026-12-31',
+    by: 'leo',
+    people: ['leo', 'hannah', 'ben', 'priya'],
+    code: 'GEXA-T8CN-T2K6',
+    createdOn: '2026-05-28',
+    proofs: {
+      hannah: [
+        { trip: 'italy-2026', picture: 'people/it-food-13', amount: 4, note: 'Pistachio, stracciatella and two I can’t spell.' },
+        { trip: 'italy-2026', picture: 'people/it-food-10', amount: 3, note: 'Venice. It was hot, it counts.' },
+        { trip: 'italy-2026', picture: 'people/it-food-20', amount: 2, note: 'Amalfi lemon.' },
+      ],
+      leo: [
+        { trip: 'italy-2026', index: 0, amount: 3 },
+        { trip: 'italy-2026', index: 4, amount: 2, note: 'By the lake.' },
+      ],
+      ben: [{ trip: 'italy-2026', index: 2, amount: 6, note: 'Hannah had a few of these.' }],
+      priya: [{ trip: 'greece-2026', index: 1, amount: 2, note: 'Greek frozen yoghurt counts.' }],
+    },
+  },
+  {
+    title: '2026 travel bingo',
+    measure: 'CHECKLIST',
+    startsOn: '2026-01-01',
+    endsOn: '2026-12-31',
+    items: [
+      { title: 'Cherry blossom', oneShotKey: 'cherry-blossom' },
+      { title: 'The northern lights', oneShotKey: 'northern-lights' },
+      'Pasta in Italy',
+      'A temple or shrine',
+      'Swim in the sea',
+      'A walled old town',
+      'A mountain top',
+      'A Christmas market',
+      'A night on a train',
+    ],
+    by: 'hannah',
+    people: ['hannah', 'chloe', 'priya', 'tom', 'ben'],
+    code: 'HAN2-BNG8-2K26',
+    createdOn: '2025-12-29',
+    proofs: {
+      hannah: [
+        { item: 2, trip: 'italy-2026', picture: 'people/it-food-9', note: 'Carbonara in Trastevere.' },
+        { item: 3, trip: 'japan-2026', picture: 'people/jp-inari-8' },
+        { item: 4, trip: 'italy-2026', picture: 'people/it-positano-18', note: 'Positano, freezing and worth it.' },
+      ],
+      chloe: [
+        { item: 6, trip: 'peru-2026', landmark: 'machu-picchu' },
+        { item: 5, trip: 'peru-2026', landmark: 'historic-centre-of-cusco' },
+        { item: 7, trip: 'germany-2026', landmark: 'cologne-cathedral', note: 'Glühwein in hand.' },
+      ],
+      priya: [
+        { item: 4, trip: 'greece-2026', landmark: 'minoan-palaces-knossos' },
+        { item: 5, trip: 'morocco-2026', landmark: 'medina-of-fez' },
+        { item: 3, trip: 'india-2026', landmark: 'golden-temple', note: 'Diwali at the Golden Temple.', fresh: true },
+      ],
+      tom: [
+        { item: 5, trip: 'croatia-2026', landmark: 'old-city-of-dubrovnik' },
+        { item: 4, trip: 'croatia-2026', landmark: 'diocletian-s-palace-split' },
+        { item: 7, trip: 'copenhagen-2026', landmark: 'tivoli-gardens' },
+      ],
+      ben: [{ item: 2, trip: 'italy-2026', landmark: 'colosseum' }],
+    },
+    news: { gains: { priya: 1 } },
+  },
 ];
 
-export const SHOWCASE_VS_GROUP = { title: 'The travel crew', code: 'HAN2-CREW-VS22' };
+// Vs mode: the whole crew, and Chloe's head to head with Hannah (two people: the comparison
+// laid out side by side). Each counts their own map
+export const SHOWCASE_VS_GROUPS = [
+  { title: 'The travel crew', code: 'HAN2-CREW-VS22', by: 'hannah', people: ['hannah', 'ben', 'priya', 'tom', 'chloe', 'leo'] },
+  { title: 'Hannah vs Chloe', code: 'CHR2-VSHN-NAH8', by: 'chloe', people: ['chloe', 'hannah'] },
+];
+
+// --- Hannah's account: gifts, invites, the print shop, the bin ------------------------------------
+
+// Gifts she bought: a year of Business for her mum, not used yet, and a year of First Class for
+// Chloe's birthday, which Chloe has redeemed
+export const HANNAH_GIFTS = [
+  { plan: 'REGULAR', months: 12, toName: 'Mum', message: 'Happy Christmas! Now you can map every cruise you’ve ever been on.', paidOn: '2026-12-02' },
+  { plan: 'PREMIUM', months: 12, toName: 'Chloe', message: 'Happy birthday! Go and see the world.', paidOn: '2026-02-10', redeemedBy: 'chloe', redeemedOn: '2026-02-14' },
+];
+
+// "Invite a friend": Leo and Tom signed up with her code, and Leo pays (her month's credit)
+export const HANNAH_INVITES = { joined: ['leo', 'tom'], paid: [{ friend: 'leo', on: '2026-04-02' }] };
+
+const HOME_ADDRESS = { name: 'Hannah Taylor', address1: '14 Elm Grove', city: 'London', zip: 'SE15 4QT', countryCode: 'GB' };
+const MUM_ADDRESS = { name: 'Sue Clarke', address1: '3 Chapel Lane', address2: 'Redland', city: 'Bristol', zip: 'BS6 7AB', countryCode: 'GB' };
+
+// Her print shop orders (one being printed, two posted), `size` and `frame` naming the variant
+export const HANNAH_SHOP_ORDERS = [
+  { productKey: 'canvas', size: '16″ × 20″', quantity: 1, status: 'SHIPPED', paidOn: '2026-04-20', shippedOn: '2026-04-24', recipient: HOME_ADDRESS, carrier: 'Royal Mail', trackingNumber: 'RM389104762GB' },
+  { productKey: 'framed-poster', size: '50 × 70 cm', frame: 'oak', quantity: 1, status: 'SHIPPED', paidOn: '2026-10-12', shippedOn: '2026-10-16', recipient: HOME_ADDRESS, carrier: 'Royal Mail', trackingNumber: 'RM482910375GB' },
+  { productKey: 'mug', size: '11 oz', layout: 'wrap', quantity: 2, status: 'SENT', paidOn: '2026-12-12', recipient: MUM_ADDRESS, giftNote: 'Merry Christmas, Mum! Two of my favourite trips, one for each hand. H x' },
+];
+
+// A map she deleted, still in the bin ("Recently deleted" in Your maps)
+export const HANNAH_BINNED_MAP = { name: 'Hen do ideas', binnedDaysAgo: 6 };
+
+// Ben asking for copies of the family's safari on his own map, waiting on Hannah's answer
+export const SHOWCASE_TRAVEL_COPY = { trip: 'africa-2024', by: 'ben' };

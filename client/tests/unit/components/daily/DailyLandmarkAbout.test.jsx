@@ -49,7 +49,7 @@ describe('marking it on your map', () => {
   it('offers to start a map when signed out', () => {
     show();
     expect(mark().getAttribute('data-daily-mark')).toBe('signed-out');
-    expect(screen.getByText('Start your map, free').getAttribute('href')).toBe('/sign-up');
+    expect(screen.getByText('Start your free map').getAttribute('href')).toBe('/sign-up');
   });
 
   it('asks an unverified account to verify first', () => {

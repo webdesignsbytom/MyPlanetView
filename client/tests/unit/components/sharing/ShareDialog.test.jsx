@@ -256,7 +256,7 @@ describe('ShareDialog', () => {
       expect(generalAccess().disabled).toBe(true);
       expect(screen.queryByText('Make owner')).toBeNull();
       expect(screen.queryByText('Reset link')).toBeNull();
-      expect(screen.getByText('Copy link').closest('button').disabled).toBe(false);
+      expect(document.querySelector('[data-share-link-copy]').disabled).toBe(false);
     });
 
     it('tells a viewer that leaving needs it too', () => {
@@ -304,9 +304,10 @@ describe('ShareDialog: the layout', () => {
     expect(preview.querySelector('[data-share-picture]').getAttribute('data-lit')).toBe('3');
     expect(preview.querySelectorAll('[data-picture-pin]')).toHaveLength(1);
     expect(preview.contains(generalAccess())).toBe(true);
-    // The link under it, its main button Copy link
+    // The link under it, its copy icon inside the field at its right
     const link = document.querySelector('[data-share-link-feature]');
     expect(screen.getByLabelText('Share link').value).toBe(`${window.location.origin}/shared/ABCD-EFGH-JKMN`);
+    expect(link.querySelector('[data-share-link-field] [data-share-link-copy]')).toBeTruthy();
     expect(link.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
     expect(screen.getByText('Reset link')).toBeTruthy();
     // The rows in the design's order, each folded to start with

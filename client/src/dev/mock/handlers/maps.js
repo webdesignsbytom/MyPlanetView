@@ -31,6 +31,7 @@ import { ukNationAt } from '@/utils/map/ukNationLookup';
 import { setMapSplitUk } from '../ukNationSplit';
 import { adsFor } from '../offers';
 import { newTripDatesProblem, tripDay } from '../tripDates';
+import { TRIP_COMPANIONS_INVALID, parseTripCompanions } from '../tripCompanions';
 import { parseRecapRange, parseRecapYear, rangeRecap, yearRecap } from '../recaps';
 import {
   LANDMARK_ROWS,
@@ -705,12 +706,16 @@ export function registerMapRoutes() {
     const datesProblem = newTripDatesProblem(body.startDate, body.endDate);
     if (datesProblem) return fail(400, datesProblem);
     const mapTravellers = new Set(db.travellers.filter((t) => t.mapId === map.id).map((t) => t.id));
+    // People who came along who aren't on the map, as the server
+    const companions = parseTripCompanions(body.companions);
+    if (!companions.ok) return fail(400, TRIP_COMPANIONS_INVALID);
     const trip = {
       id: newId(),
       mapId: map.id,
       createdById: me().id,
       title,
       description: cleanText(body.description, 2000),
+      companions: companions.value ?? [],
       status,
       startDate: tripDay(body.startDate ?? null),
       endDate: tripDay(body.endDate ?? null),

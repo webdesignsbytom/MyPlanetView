@@ -72,7 +72,6 @@ function PostcardRow({ card, locked, onChanged, onDeleted }) {
       </div>
       {/* Its copy icon inside the field (20 Dec 2026, the user's wish: three buttons didn't fit) */}
       <ShareLinkBox
-        copyInField
         {...postcardShare({ link: postcardLink(window.location.origin, card.code), name, place: COUNTRY_BY_CODE[card.countryCode]?.name ?? '' })}
       />
       {asking ? (

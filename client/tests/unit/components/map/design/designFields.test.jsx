@@ -205,10 +205,11 @@ describe('DesignPictureField', () => {
     return { ...result, onChoose, onRemove, input: result.container.querySelector('[data-design-picture-input]') };
   };
 
-  // "The sea", a dashed box with a picture icon (18 Dec 2026, the user's design)
+  // "Ocean Background" (21 Dec 2026, the user's wish), a dashed box with a picture icon (18 Dec 2026, the user's design)
   it('offers to choose a picture for the sea', () => {
     const { input, container } = field();
-    expect(screen.getByText('The sea')).toBeTruthy();
+    expect(screen.getByText('Ocean Background')).toBeTruthy();
+    expect(screen.queryByText('The sea')).toBeNull();
     expect(screen.getByText('No picture selected')).toBeTruthy();
     expect(container.querySelector('[data-design-picture-buttons]')).not.toBeNull();
     expect(input.getAttribute('accept')).toBe('image/*');

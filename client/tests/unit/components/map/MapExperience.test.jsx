@@ -6,6 +6,7 @@ import MapExperience from '@/components/map/MapExperience';
 import { preloadCountryLists } from '@/utils/map/preloadCountryLists';
 import { preloadSharing } from '@/utils/sharing/sharingCache';
 import { preloadPhotoShows } from '@/utils/shows/showsCache';
+import { preloadReferral } from '@/hooks/useReferral';
 import { myMaps } from '@/utils/map/mapListCache';
 import { DEFAULT_MAP_SETTINGS } from '@/utils/map/mapSettings';
 import { WELCOME_SHOWN_KEY } from '@/utils/map/welcome';
@@ -100,6 +101,7 @@ vi.mock('@/utils/map/preloadCountryLists', () => ({
 }));
 vi.mock('@/utils/sharing/sharingCache', () => ({ preloadSharing: vi.fn(() => Promise.resolve()) }));
 vi.mock('@/utils/shows/showsCache', () => ({ preloadPhotoShows: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/hooks/useReferral', () => ({ preloadReferral: vi.fn(() => Promise.resolve()) }));
 vi.mock('@/components/map/WorldMap', async () => {
   // It reads the page's One Shots context too, as a country's ticket does
   const { useOneShotsHere } = await vi.importActual('@/hooks/useOneShots');
@@ -236,6 +238,15 @@ describe('MapExperience', () => {
       // The timeline's every moment, as the timeline asks for them (17 Dec 2026, the user's wish)
       expect(preloadMomentPage).toHaveBeenCalledWith({ mapId: 'map-1', limit: 60, pages: 10 });
       expect(myMaps.load).toHaveBeenCalledWith('user-1');
+      // The owner's invite link, for Settings' "A free month from you" (21 Dec 2026)
+      expect(preloadReferral).toHaveBeenCalled();
+    });
+
+    it('fetches the invite link for the map’s owner alone', async () => {
+      seenDialogs();
+      const { q } = open({ role: 'EDITOR' });
+      await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
+      expect(preloadReferral).not.toHaveBeenCalled();
     });
 
     it('lifts after 20 seconds whatever is still on its way', async () => {
@@ -259,6 +270,7 @@ describe('MapExperience', () => {
       await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
       expect(preloadSharing).not.toHaveBeenCalled();
       expect(preloadPhotoShows).not.toHaveBeenCalled();
+      expect(preloadReferral).not.toHaveBeenCalled();
       expect(myMaps.load).not.toHaveBeenCalled();
       expect(toolbar.props.canShare).toBe(false);
       expect(toolbar.props.canSwitch).toBe(false);

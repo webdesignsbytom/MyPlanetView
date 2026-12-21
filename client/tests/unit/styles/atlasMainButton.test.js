@@ -1,0 +1,48 @@
+// @vitest-environment node
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+// 21 Dec 2026, the user's pick from the button colour lab, "the number 2 button": the main
+// button (btn-atlas, and btn-poster on an atlas page) burgundy with one thin line of muted gold,
+// as the navy pills', and no ring inside its edge ("i hate all the buttons with the inner ring")
+const css = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/index.css'), 'utf8');
+
+function mainRule() {
+  const at = css.indexOf('@utility btn-atlas {');
+  expect(at, 'the main button’s utility').toBeGreaterThan(-1);
+  let depth = 0;
+  for (let i = css.indexOf('{', at); i < css.length; i += 1) {
+    if (css[i] === '{') depth += 1;
+    if (css[i] === '}') depth -= 1;
+    if (depth === 0) return css.slice(at, i + 1);
+  }
+  throw new Error('unclosed rule');
+}
+
+describe('the atlas look’s main button', () => {
+  it('is a burgundy pill with one thin muted gold edge and cream lettering', () => {
+    const rule = mainRule();
+    expect(rule).toContain('border: 1px solid var(--atlas-gold-muted);');
+    expect(rule).toContain('border-radius: 999px;');
+    expect(rule).toContain(
+      'background-image: linear-gradient(var(--atlas-red-top), var(--atlas-red) 65%, var(--atlas-red-deep));'
+    );
+    expect(rule).toContain('color: var(--atlas-cream);');
+  });
+
+  it('has no ring inside its edge, only its shadow', () => {
+    const rule = mainRule();
+    expect(rule).not.toContain('inset');
+    expect(rule).not.toContain('--atlas-ring');
+    expect(rule).toContain('box-shadow: 0 5px 14px var(--atlas-shadow);');
+  });
+
+  it('is what an atlas page draws its btn-poster as', () => {
+    expect(css).toMatch(/& \.btn-poster:not\(\.poster-look \*\) \{\s*@apply btn-atlas;/);
+  });
+
+  it('uses only the atlas tokens, so Black and white greys it', () => {
+    expect(mainRule()).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
+  });
+});

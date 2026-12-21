@@ -159,7 +159,7 @@ function pagesSection({ photos, nameOf }) {
     ),
   ];
   // Every page's banner back to the map (20 Dec 2026): one photo, its own credit, shown whole
-  const banners = [entry('banners:compass-map', BACK_TO_MAP_PHOTO.title, BACK_TO_MAP_PLACES, BACK_TO_MAP_PHOTO, { picture: pictureOf(backToMapPicture()) })];
+  const banners = [entry('banners:world-map', BACK_TO_MAP_PHOTO.title, BACK_TO_MAP_PLACES, BACK_TO_MAP_PHOTO, { picture: pictureOf(backToMapPicture()) })];
   const pricing = Object.entries(PRICING_PHOTO_SLUGS).map(([place, slug]) =>
     fromLandmark(slug, { id: `pricing-${place.toLowerCase()}`, place: PRICING_PHOTO_PLACES[place] }, pricingPicture(place)),
   );

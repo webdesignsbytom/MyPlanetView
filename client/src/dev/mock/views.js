@@ -684,6 +684,8 @@ export function tripView(trip, role, { viaShareLink = false } = {}) {
       .filter((t) => t.mapId === trip.mapId)
       .sort((a, b) => a.position - b.position)
       .map((t, _i, onMap) => ({ id: t.id, name: t.name, ownsMap: map ? ownTravellers(map, onMap).has(t.id) : false })),
+    // People who came along who aren't on the map: names as typed, as the server's
+    companions: [...(trip.companions ?? [])],
     stops: db.stops
       .filter((s) => s.tripId === trip.id)
       .sort((a, b) => a.position - b.position)

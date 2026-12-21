@@ -58,8 +58,9 @@ export const pricingIntro = `Every map starts in Economy, free. Business and Fir
 const AD_FREE = { text: 'Ad free' };
 
 // A ticket's three boarding-pass fields (19 Dec 2026, the user's wish: "a travel ticket style"):
-// the photos each country holds, how they're kept, and videos, from the plans
-const ticketFields = (planId) => {
+// the photos each country holds, how they're kept, and videos, from the plans. The account page's
+// plan tickets print the same (components/account/PlanChoices.jsx; 21 Dec 2026)
+export const ticketFields = (planId) => {
   const { limits } = PLANS[planId];
   return [
     { label: 'Photos per country', value: count(limits.photosPerCountry) },

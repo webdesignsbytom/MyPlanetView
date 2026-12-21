@@ -115,6 +115,28 @@ test.describe('Plans', () => {
     await expect(page).toHaveURL(/\/account$/);
   });
 
+  // 21 Dec 2026, the user's wish: "give this section for upgrading our ticket style"
+  test('each plan to move to is a ticket: its fare class, its rows, and a stub with its buttons', async ({ page }) => {
+    await page.goto('/account');
+    const card = planCard(page);
+    await card.locator('[data-interval-choice="YEAR"]').click();
+    const tickets = card.locator('li[data-plan-choice]');
+    await expect(tickets).toHaveCount(2);
+    const business = card.locator('li[data-plan-choice="REGULAR"]');
+    await expect(business.locator('[data-plan-ticket-label]')).toHaveText('Boarding passFare class J');
+    await expect(business.locator('[data-ticket-stamp="J"]')).toBeVisible();
+    // The Pricing page's tickets' rows
+    await expect(business.locator('dl[data-plan-fields] dt')).toHaveText(['Photos per country', 'Photos kept as', 'Videos per country']);
+    await expect(business.locator('dl[data-plan-fields] dd')).toHaveText(['200', 'Originals', 'None']);
+    const stub = business.locator('[data-plan-stub]');
+    await expect(stub.getByRole('button', { name: 'Pay yearly instead' })).toBeVisible();
+    await expect(stub.locator('[data-barcode]')).toBeVisible();
+    // Side by side, their tear lines level, though First Class's stub has two buttons
+    await expect(card.locator('li[data-plan-choice="PREMIUM"] [data-plan-stub] button')).toHaveCount(2);
+    const tops = await tickets.evaluateAll((items) => items.map((item) => Math.round(item.querySelector('[data-plan-stub]').getBoundingClientRect().top)));
+    expect(tops[0]).toBe(tops[1]);
+  });
+
   test('on Economy, an upgrade goes through Checkout and comes back to the account page', async ({ page }) => {
     await page.goto('/account');
     await chooseInBadge(page, 'Plan', 'Economy');

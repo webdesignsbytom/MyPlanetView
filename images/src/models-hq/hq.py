@@ -16,7 +16,7 @@ __all__ = ['glazed', 'elevation', 'geo', 'blob_cloud', 'scatter_on', 'bpy', 'bme
            'box', 'box_m', 'cylinder', 'lathe', 'annulus', 'bar', 'tube', 'arch_outline', 'add_prism', 'arcade_ring',
            'arcade_path', 'column', 'gable_roof', 'hip_roof', 'pyramid', 'paving_strip', 'tree', 'cypress', 'person', 'windows', 'banded', 'striped',
            'parented', 'water_disc', 'render', 'multi', 'fir', 'spire', 'clip_to_plinth', 'slab', 'rect', 'layered', 'terrain', 'loft', 'subsurf', 'masonry', 'mosaic', 'chequer', 'import_model', 'SOURCES', 'stand_sourced',
-           'sst', 'cavity', 'ashlar', 'as_ground', 'Plan']
+           'sst', 'cavity', 'ashlar', 'as_ground', 'Plan', 'ground_tile']
 
 ARGV = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 SIZE = int(ARGV[1]) if len(ARGV) > 1 else 1024
@@ -476,7 +476,7 @@ def match_rim(scene, dg):
     square does, the model's own grass; the turf keeps its colour where no ground comes near the
     edge (rim_ground). A terrain's flat edge on the turf is painted the same."""
     turf = bpy.data.objects.get('turf')
-    if turf is None or not GROUND:
+    if turf is None or not GROUND or turf.get('one_piece'):
         return
     names = set(GROUND)
     by_degree = [rim_ground(scene, dg, names, math.radians(k + 0.5)) for k in range(360)]
@@ -973,6 +973,54 @@ def layered(name, colours, scale=6.0, distortion=2.0, rough=0.8, bump=0.3, bump_
     l.new(wave.outputs['Fac'], ramp.inputs['Fac'])
     l.new(ramp.outputs['Color'], n['Principled BSDF'].inputs['Base Color'])
     return mat
+
+
+def ground_tile(height, mats, pick, rings=300, segs=900, side=None):
+    """The ground and the base's turf as one piece, for a landscape (use with setup(base=False)): a
+    surface over the whole base, height(x, y) above G (below G too, down to the wood), its edge
+    rounded as the turf's is and dropping straight down the turf's depth to the wooden base, the side
+    in the ground's own material there (or mats[side]), so no seam or step shows between the model
+    and its rim. Lays the wood too. Bring height to about 0 at the edge for the usual rim's depth."""
+    cylinder('plinth', M['wood'], PLINTH_R, TURF, (0, 0, G - 2 * TURF), segs=128, bevel=0.01)
+    rin = PLINTH_R - 0.01
+    bm = bmesh.new()
+    centre = bm.verts.new((0, 0, G + height(0.0, 0.0)))
+    ringv = []
+    for i in range(1, rings + 1):
+        r = rin * i / rings
+        ringv.append([bm.verts.new((r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs),
+                                    G + height(r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs)))) for k in range(segs)])
+    top = [bm.faces.new((centre, ringv[0][k], ringv[0][(k + 1) % segs])) for k in range(segs)]
+    for a, b in zip(ringv, ringv[1:]):
+        for k in range(segs):
+            j = (k + 1) % segs
+            top.append(bm.faces.new((a[k], b[k], b[j], a[j])))
+    for f in top:
+        f.normal_update()
+        c = f.calc_center_median()
+        f.material_index = pick(c.z - G, abs(f.normal.z), c.x, c.y)
+    outer = top[-segs:]
+    edge = ringv[-1]
+    # the turf's rounded top edge (as setup()'s lathe), then straight down to the wood
+    prof = [(PLINTH_R - 0.003, -0.004), (PLINTH_R, -0.011)]
+    rims = [edge]
+    for r, dz in prof:
+        rims.append([bm.verts.new((r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs), edge[k].co.z + dz)) for k in range(segs)])
+    rims.append([bm.verts.new((PLINTH_R * math.cos(2 * math.pi * k / segs), PLINTH_R * math.sin(2 * math.pi * k / segs), G - TURF)) for k in range(segs)])
+    sides = []
+    for a, b in zip(rims, rims[1:]):
+        for k in range(segs):
+            j = (k + 1) % segs
+            f = bm.faces.new((a[k], b[k], b[j], a[j]))
+            f.material_index = outer[k].material_index if side is None else side
+            sides.append(f)
+    bottom = bm.faces.new(list(reversed(rims[-1])))
+    bottom.material_index = 0
+    ob = multi('turf', bm, mats)
+    for f in ob.data.polygons[len(top) + segs:]:          # the side flat-shaded below its rounded edge
+        f.use_smooth = False
+    ob['one_piece'] = True
+    return ob
 
 
 def terrain(name, height, mats, pick, rings=60, segs=192, r_max=None):

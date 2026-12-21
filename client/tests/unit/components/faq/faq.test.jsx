@@ -221,7 +221,7 @@ describe('FaqCta', () => {
     expect(container.querySelector('[data-call-to-action]').classList.contains('stub-ticket')).toBe(true);
     const photo = container.querySelector('[data-call-to-action-photo]');
     expect(photo.closest('[aria-hidden="true"]')).not.toBeNull();
-    expect(photo.querySelector('img').getAttribute('src')).toContain('compass-map-1600');
+    expect(photo.querySelector('img').getAttribute('src')).toContain('world-map-1600');
     expect(container.querySelector('[data-call-to-action] svg[viewBox="-50 -50 100 100"]')).toBeNull();
     // “Still have a question?” is beside the questions now
     expect(container.textContent).not.toContain('Still have a question?');

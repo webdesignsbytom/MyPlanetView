@@ -19,6 +19,7 @@ import { adsFor } from '../offers';
 import { editedTripDatesProblem, tripDay } from '../tripDates';
 import { placeOnMap } from '@/utils/map/ukNations';
 import { tripSeenView } from '../photoGroups';
+import { TRIP_COMPANIONS_INVALID, parseTripCompanions } from '../tripCompanions';
 
 const TRIP_STATUSES = ['PLANNED', 'ACTIVE', 'COMPLETED'];
 const NOT_FOUND = 'This trip could not be found.';
@@ -103,6 +104,10 @@ export function registerTripRoutes() {
     if (reply) return reply;
     const datesProblem = editedTripDatesProblem(trip, body.startDate, body.endDate);
     if (datesProblem) return fail(400, datesProblem);
+    // The people who came along, the whole list each time (null for none), as the server
+    const companions = parseTripCompanions(body.companions);
+    if (!companions.ok) return fail(400, TRIP_COMPANIONS_INVALID);
+    if (companions.value) trip.companions = companions.value;
     if (body.title !== undefined) {
       const title = cleanText(body.title, 120);
       if (!title) return fail(400, 'Give the trip a title.');

@@ -416,7 +416,7 @@ describe('TripView', () => {
     expect(banner.querySelector('a').getAttribute('href')).toBe('/maps/m1');
     // Every banner back to the map's ticket since 20 Dec 2026 (the user's wish)
     expect(banner.classList.contains('stub-ticket')).toBe(true);
-    expect(banner.querySelector('[data-call-to-action-photo="compass-map"]')).toBeTruthy();
+    expect(banner.querySelector('[data-call-to-action-photo="world-map"]')).toBeTruthy();
   });
 
   // Job 3 (10 Dec 2026): "Make your own travel map, free" for someone signed out on a share link

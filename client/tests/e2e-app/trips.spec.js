@@ -296,6 +296,58 @@ test.describe('Trips', () => {
     await expect(page.getByText('Who’s going')).toHaveCount(0);
   });
 
+  // 21 Dec 2026, the user's wish: "i want a plus icon to add more people to a trip"
+  test('a round plus beside “Who went” adds people who came along, and their crosses take them off', { tag: '@phone' }, async ({ page }) => {
+    await openTrip(page, 'trip-italy');
+    const people = page.getByRole('group', { name: 'Who went' });
+    const plus = page.getByRole('button', { name: 'Add someone who came along' });
+    // Level with the heading, at the half's right
+    const heading = page.locator('[data-trip-people-part="who"] [data-ticket-part-heading]');
+    const headingBox = await heading.boundingBox();
+    const plusBox = await plus.boundingBox();
+    expect(Math.abs(plusBox.y + plusBox.height / 2 - (headingBox.y + headingBox.height / 2))).toBeLessThan(4);
+    expect(plusBox.x).toBeGreaterThan(headingBox.x);
+
+    await plus.click();
+    const box = page.getByRole('textbox', { name: 'Someone who came along' });
+    await expect(box).toBeFocused();
+    await box.fill('Lena');
+    await box.press('Enter');
+    await expect(people.locator('[data-trip-companion="Lena"]')).toBeVisible();
+    // The box stays open, empty, for the next
+    await expect(box).toHaveValue('');
+    await expect(box).toBeFocused();
+    await box.fill('Tom');
+    await page.getByRole('button', { name: 'Add this person' }).click();
+    await expect(people.locator('[data-trip-companion]')).toHaveText(['Lena', 'Tom']);
+    // The plus is a red cross while the box is open; it closes it
+    await page.getByRole('button', { name: 'Stop adding people' }).click();
+    await expect(box).toHaveCount(0);
+
+    // Kept: they're there after a reload, after the map's travellers
+    await page.reload();
+    await expect(page.getByRole('group', { name: 'Who went' }).locator('[data-trip-companion]')).toHaveText(['Lena', 'Tom']);
+    await page.getByRole('button', { name: 'Take Lena off the trip' }).click();
+    await expect(page.getByRole('group', { name: 'Who went' }).locator('[data-trip-companion]')).toHaveText(['Tom']);
+  });
+
+  // 21 Dec 2026, the user's wish: "add the country/s and contenent/s to the hero below the title"
+  test('the trip’s countries and continents are under its title', { tag: '@phone' }, async ({ page }) => {
+    await openTrip(page, 'trip-world');
+    const header = page.locator('[data-trip-header]');
+    const places = header.locator('[data-trip-places]');
+    await expect(places.locator('[data-trip-countries]')).toHaveText('Morocco, Jordan, Tanzania, South Africa, India, Malaysia, New Zealand, Mexico and Cuba');
+    await expect(places.locator('[data-trip-continents]')).toHaveText('Africa, Asia, Oceania and North America');
+    const title = await header.getByRole('heading', { level: 1 }).boundingBox();
+    const placesBox = await places.boundingBox();
+    const dates = await header.locator('[data-trip-dates]').boundingBox();
+    expect(placesBox.y).toBeGreaterThan(title.y + title.height - 1);
+    expect(dates.y).toBeGreaterThan(placesBox.y + placesBox.height - 1);
+    // Never wider than the page on a phone
+    const width = await page.evaluate(() => document.documentElement.clientWidth);
+    expect(placesBox.x + placesBox.width).toBeLessThanOrEqual(width);
+  });
+
   // 19 Dec 2026, the user's wish: "The header needs restyling as well to match the theme. Check out
   // the other pages": its top on the page's own paper, who's on it on a card under it
   test('the trip’s top is on the page’s paper, as the other pages’ tops, who went on a card under it', { tag: '@phone' }, async ({ page }) => {

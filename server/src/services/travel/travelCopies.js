@@ -92,6 +92,7 @@ async function copyTrips(request, ctx) {
             mapId: ctx.toMapId,
             title: trip.title,
             description: trip.description,
+            companions: trip.companions ?? [],
             status: trip.status,
             startDate: trip.startDate,
             endDate: trip.endDate,

@@ -341,6 +341,18 @@ describe('Slideshow', () => {
     expect(screen.getByLabelText('Shuffle').getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('flashes every control at the foot while it is pressed, so a press shows', () => {
+    open();
+    const footer = document.querySelector('footer');
+    const controls = [...footer.querySelectorAll('button')];
+    // Previous, Pause, Next, Shuffle and the three speeds (no full screen in jsdom)
+    expect(controls).toHaveLength(7);
+    for (const button of controls) {
+      expect(button.hasAttribute('data-press-flash')).toBe(true);
+      expect(button.className).toContain('enabled:active:bg-(--atlas-red-top)');
+    }
+  });
+
   it('shows one offer on the end card only where the galleries show cards', () => {
     open({ adEvery: 12 });
     expect(document.querySelector('[data-slideshow-offer]')).toBeNull();

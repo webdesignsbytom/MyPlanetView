@@ -63,7 +63,14 @@ describe('IntervalPicker', () => {
     const month = container.querySelector('[data-interval-choice="MONTH"]');
     expect(year.className).toContain('btn-paper');
     expect(month.className).toContain('btn-poster');
-    expect(year.textContent).toBe('YearlyAbout four months free');
+    // What a year saves is under the Yearly button, not in it, and describes its radio
+    // (21 Dec 2026, the user's wish)
+    expect(year.textContent).toBe('Yearly');
+    const hint = container.querySelector('[data-interval-hint="YEAR"]');
+    expect(hint.textContent).toBe('About four months free');
+    expect(year.contains(hint)).toBe(false);
+    expect(year.querySelector('input').getAttribute('aria-describedby')).toBe(hint.id);
+    expect(container.querySelector('[data-interval-hint="MONTH"]')).toBeNull();
     expect(month.querySelector('input').checked).toBe(true);
     fireEvent.click(year.querySelector('input'));
     expect(onChange).toHaveBeenCalledWith('YEAR');

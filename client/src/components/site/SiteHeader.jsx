@@ -30,6 +30,7 @@ import {
   INFO_CIRCLE_ICON,
   MAP_MARKED_ICON,
   PASSPORT_ICON,
+  PLANE_ICON,
   QUESTION_CIRCLE_ICON,
   SIGN_IN_ICON,
   SIGN_OUT_ICON,
@@ -159,6 +160,11 @@ export default function SiteHeader({ current = null }) {
       <Link to={HOME_PAGE_URL} className='wordmark' aria-label={`${CompanyName} homepage`}>
         <SiteStamp />
       </Link>
+      {/* A dashed flight path with a plane across the room between the name's stub and the links,
+          on a wide screen (21 Dec 2026, the user's wish: the bar more in the site's theme) */}
+      <span aria-hidden='true' className='bar-route' data-bar-route=''>
+        <SvgIcon icon={PLANE_ICON} />
+      </span>
       {/* A burger while the menu is shut, a cross while it's open, no words (20 Dec 2026, the
           user's wish); named "Menu" for screen readers, aria-expanded saying which */}
       <button

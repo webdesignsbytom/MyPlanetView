@@ -277,6 +277,7 @@ function copyTrips(db, request, ctx) {
       createdById: ctx.userId,
       title: trip.title,
       description: trip.description ?? null,
+      companions: [...(trip.companions ?? [])],
       status: trip.status,
       startDate: trip.startDate ?? null,
       endDate: trip.endDate ?? null,

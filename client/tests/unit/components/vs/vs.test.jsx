@@ -270,7 +270,8 @@ describe('VsInviteCard', () => {
     render(<VsInviteCard group={group()} onChanged={vi.fn()} />);
     expect(screen.getByLabelText('Join link').value).toBe(`${window.location.origin}/travel-showdown/join/VS22-FRND-8MAX`);
     expect(document.querySelector('[data-vs-count]').textContent).toMatch(/^2 of 8 in\./);
-    fireEvent.click(screen.getByText('Copy link'));
+    // The copy icon inside the field
+    fireEvent.click(screen.getByLabelText('Join link').parentElement.querySelector('[data-share-link-copy]'));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/travel-showdown/join/VS22-FRND-8MAX`));
     expect(await screen.findByText('Copied: send it to the friends you want to compare with.')).toBeTruthy();
     expect(screen.queryByText('Make a new link')).toBeNull();

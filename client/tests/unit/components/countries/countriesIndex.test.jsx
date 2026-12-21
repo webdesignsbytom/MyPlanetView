@@ -157,6 +157,6 @@ describe('the guides’ index', () => {
     );
     const photo = container.querySelector('[data-call-to-action-photo]');
     expect(photo.closest('[aria-hidden="true"]')).not.toBeNull();
-    expect(photo.querySelector('img').getAttribute('src')).toMatch(/compass-map-1600\.webp$/);
+    expect(photo.querySelector('img').getAttribute('src')).toMatch(/world-map-1600\.webp$/);
   });
 });

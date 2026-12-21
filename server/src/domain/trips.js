@@ -131,6 +131,7 @@ export const findTripDetail = async (tripId) => {
         startDate: true,
         endDate: true,
         coverPhotoId: true,
+        companions: true,
       },
     }),
     prisma.tripTraveller.findMany({ where: { tripId }, select: { travellerId: true } }),

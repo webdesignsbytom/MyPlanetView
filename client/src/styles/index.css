@@ -1645,10 +1645,12 @@ textarea:-webkit-autofill {
   );
 }
 
-/* The atlas look's button (the home page's "Open Your Travel Map"): a burgundy pill with a gold
-   edge and a copper ring inside it, cream bold serif lettering (16:1). Every submit and
-   call to action on an atlas page. --btn-size, --btn-pad-y and --btn-pad-x make a smaller one,
-   as btn-poster's */
+/* The atlas look's button (the home page's "Open Your Travel Map"): a burgundy pill with one thin
+   line of muted gold round it, as the navy pills' (21 Dec 2026, the user's pick, "the number 2
+   button", from the button colour lab, /dev/button-colours: "i hate all the buttons with the inner
+   ring"; it had a 2px gold edge and a copper ring inside it), cream bold serif lettering (16:1).
+   Every submit and call to action on an atlas page. --btn-size, --btn-pad-y and --btn-pad-x make
+   a smaller one, as btn-poster's */
 /* A ticked Life's One Shot's seal on its card (OneShotCard; 9 Dec 2026, the user's wish): the
    atlas button's burgundy, gold edge and rings as a small disc, its tick the look's gold */
 @utility atlas-seal {
@@ -1669,14 +1671,11 @@ textarea:-webkit-autofill {
   /* A label that wraps stays centred (8 Dec 2026, the user's report) */
   text-align: center;
   padding: var(--btn-pad-y, 0.65rem) var(--btn-pad-x, 1.75rem);
-  border: 2px solid var(--atlas-red-edge);
+  border: 1px solid var(--atlas-gold-muted);
   border-radius: 999px;
   background-color: var(--atlas-red);
   background-image: linear-gradient(var(--atlas-red-top), var(--atlas-red) 65%, var(--atlas-red-deep));
-  box-shadow:
-    inset 0 0 0 2px var(--atlas-ring-dark),
-    inset 0 0 0 3px var(--atlas-ring),
-    0 5px 14px var(--atlas-shadow);
+  box-shadow: 0 5px 14px var(--atlas-shadow);
   color: var(--atlas-cream);
   font-family: var(--font-atlas);
   font-size: var(--btn-size, 1.125rem);

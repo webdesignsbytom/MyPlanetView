@@ -118,6 +118,7 @@ import { preloadBucketList } from '@/hooks/useBucketList';
 import { preloadPinDetails } from '@/utils/map/pinDetailCache';
 import { preloadFlightLog } from '@/utils/flights/flightLogCache';
 import { preloadTravelCopies } from '@/utils/travelCopies/travelCopyCache';
+import { preloadReferral } from '@/hooks/useReferral';
 import { createValueStore } from '@/utils/map/valueStore';
 import { createLoadingProgress } from '@/utils/map/loadingProgress';
 import { canEditRole, canManageRole } from '@/utils/sharing/shareRoles';
@@ -454,6 +455,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       preloadPinDetails(photoSource),
       userId && !shareCode ? preloadFlightLog(map.id) : null,
       canManage ? preloadTravelCopies(map.id) : null,
+      // The owner's invite link, for Settings' "A free month from you" (21 Dec 2026)
+      isOwner && userId ? preloadReferral() : null,
       userId && !shareCode ? myMaps.load(userId).catch(() => {}) : null,
       userId && !shareCode ? sharedTripList.load(userId).catch(() => {}) : null,
       preloadCountryLists(mapNowRef.current, photoSource, () => left),
@@ -477,7 +480,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       left = true;
       window.clearTimeout(cap);
     };
-  }, [map.id, canManage, canEdit, photoSource, userId, shareCode, loadingProgress]);
+  }, [map.id, canManage, canEdit, isOwner, photoSource, userId, shareCode, loadingProgress]);
 
   // The bucket list's page sends you back to tick things off (`state.openPanel`, 10 Dec 2026) or
   // to the photo album (its "My photos", 16 Dec 2026), and the email about a map deleted opens

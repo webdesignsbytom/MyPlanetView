@@ -18,21 +18,23 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('ShareLinkBox', () => {
-  it('shows the link, copies it, says so for a moment, and tells analytics a plain word', async () => {
+  it('shows the link, copies it from the icon in the field, ticks it for a moment, and tells analytics a plain word', async () => {
     vi.useFakeTimers();
     render(<ShareLinkBox link={LINK} contentType='map' details={<p>Share code ABCD-EFGH-JKMN</p>} />);
     expect(screen.getByLabelText('Share link').value).toBe(LINK);
     expect(screen.getByText('Share code ABCD-EFGH-JKMN')).toBeTruthy();
-    await act(async () => fireEvent.click(screen.getByText('Copy link')));
+    const copy = screen.getByLabelText('Copy link');
+    await act(async () => fireEvent.click(copy));
     expect(writeText).toHaveBeenCalledWith(LINK);
-    expect(screen.getByText('Copied')).toBeTruthy();
-    // Screen readers hear it too
+    expect(copy.getAttribute('data-copied')).toBe('true');
+    expect(copy.getAttribute('data-share-link-copy')).toBe('copied');
+    // Screen readers hear it
     expect(screen.getByText('Copied.').className).toBe('sr-only');
     expect(trackShare).toHaveBeenCalledWith({ method: 'copy', contentType: 'map' });
     act(() => {
       vi.advanceTimersByTime(2500);
     });
-    expect(screen.getByText('Copy link')).toBeTruthy();
+    expect(copy.getAttribute('data-copied')).toBe('false');
   });
 
   it('names its buttons for what the link is to, says what to do once copied, and opens it in a new tab', async () => {
@@ -46,22 +48,40 @@ describe('ShareLinkBox', () => {
   });
 
   // 9 Dec 2026, the user's wish: the field as every other field, never square-cornered, and the
-  // buttons small with icons, not two big ones stretched across
-  it('draws the link as a text field, with small buttons and their icons beside it', () => {
-    render(<ShareLinkBox link={LINK} openable />);
-    expect(screen.getByLabelText('Share link').className).toContain(INPUT_SURFACE_CLASS);
+  // buttons small with icons, not two big ones stretched across; 21 Dec 2026, the user's wish: the
+  // copy icon inside every share link's field, at its right, site wide
+  it('draws the link as a text field with the copy icon inside it at its right, and small buttons with icons beside it', () => {
+    render(<ShareLinkBox link={LINK} label='Link to your postcard' name='your postcard' openable />);
+    const field = document.querySelector('[data-share-link-field]');
+    const input = field.querySelector('input');
+    expect(input.className).toContain(INPUT_SURFACE_CLASS);
+    expect(input.value).toBe(LINK);
+    // Room on the field's right for the icon
+    expect(input.className).toContain('pr-12!');
+    const copy = field.querySelector('button[data-share-link-copy]');
+    expect(copy.getAttribute('aria-label')).toBe('Copy the link to your postcard');
+    expect(copy.className).toContain('absolute');
+    expect(copy.className).toContain('right-1');
+    expect(copy.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
     const row = document.querySelector('[data-share-link-row]');
     expect(row.className).toContain('sm:grid-cols-[minmax(0,1fr)_auto]');
+    // Only Share and Open it are buttons, side by side on phones, under the field
     const actions = row.querySelector('[data-share-link-actions]');
     const buttons = [...actions.querySelectorAll('button, a')];
-    expect(buttons.map((b) => b.textContent)).toEqual(['Copy link', 'Share', 'Open it']);
+    expect(buttons.map((b) => b.textContent)).toEqual(['Share', 'Open it']);
     for (const button of buttons) {
       expect(button.className).toContain('btn-paper');
       expect(button.className).toContain('[--btn-pad-y:0.25rem]');
       expect(button.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
     }
-    // Side by side on phones, under the field
-    expect(actions.className).toContain('grid-cols-3');
+    expect(actions.className).toContain('grid-cols-2');
+  });
+
+  it('without an openable link leaves Share alone, the whole width on a phone', () => {
+    render(<ShareLinkBox link={LINK} />);
+    const actions = document.querySelector('[data-share-link-actions]');
+    expect([...actions.querySelectorAll('button, a')].map((b) => b.textContent)).toEqual(['Share']);
+    expect(actions.className).toContain('grid-cols-1');
   });
 
   it('puts more buttons on a row of their own, under the link’s', () => {
@@ -71,7 +91,7 @@ describe('ShareLinkBox', () => {
       </ShareLinkBox>,
     );
     const actions = document.querySelector('[data-share-link-actions]');
-    expect(actions.className).toContain('grid-cols-2');
+    expect(actions.className).toContain('grid-cols-1');
     expect(actions.contains(screen.getByText('Delete'))).toBe(false);
     expect(document.querySelector('[data-share-link-row]').contains(screen.getByText('Delete'))).toBe(false);
   });
@@ -79,18 +99,25 @@ describe('ShareLinkBox', () => {
   it('says so when it can’t copy', async () => {
     writeText.mockRejectedValueOnce(new Error('denied'));
     render(<ShareLinkBox link={LINK} />);
-    await act(async () => fireEvent.click(screen.getByText('Copy link')));
+    await act(async () => fireEvent.click(screen.getByLabelText('Copy link')));
+    expect(screen.getByLabelText('Copy link').getAttribute('data-copied')).toBe('false');
     expect(screen.getByText('It couldn’t be copied here: select the link and copy it yourself.')).toBeTruthy();
     expect(trackShare).not.toHaveBeenCalled();
   });
 
-  it('can leave the field out, put its data on the field, and take more buttons', () => {
+  it('can leave the field out (its copy then a Copy link button), put its data on the field, and take more buttons', async () => {
     const { rerender } = render(
       <ShareLinkBox link={LINK} field={false}>
         <button type='button'>Delete</button>
       </ShareLinkBox>,
     );
     expect(screen.queryByLabelText('Share link')).toBeNull();
+    expect(document.querySelector('[data-share-link-copy]')).toBeNull();
+    const actions = document.querySelector('[data-share-link-actions]');
+    expect([...actions.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Copy link', 'Share']);
+    await act(async () => fireEvent.click(screen.getByText('Copy link')));
+    expect(writeText).toHaveBeenCalledWith(LINK);
+    expect(screen.getByText('Copied')).toBeTruthy();
     expect(screen.getByText('Delete')).toBeTruthy();
     rerender(<ShareLinkBox link={LINK} label='Your invite link' fieldProps={{ 'data-invite-link': '' }} />);
     expect(screen.getByLabelText('Your invite link').hasAttribute('data-invite-link')).toBe(true);
@@ -130,8 +157,8 @@ describe('ShareLinkBox', () => {
     expect(screen.queryByText('Reset link')).toBeNull();
   });
 
-  // 17 Dec 2026, the user's design for the share dialog
-  it('as the share dialog’s own link: a link icon in the field, the main Copy link, Share as its icon alone, the reset at the right', async () => {
+  // 17 Dec 2026, the user's design for the share dialog; 21 Dec 2026, the copy an icon in the field
+  it('as the share dialog’s own link: a link icon at the field’s left, the copy icon at its right, Share as its icon alone beside it, the reset at the right', async () => {
     const onConfirm = vi.fn().mockResolvedValue();
     const { container } = render(
       <ShareLinkBox feature link={LINK} name='Our map' reset={{ label: 'Reset link', question: 'Make a new link?', onConfirm }} />,
@@ -140,16 +167,21 @@ describe('ShareLinkBox', () => {
     const field = screen.getByLabelText('Share link');
     expect(field.value).toBe(LINK);
     expect(field.className).toContain('pl-10!');
+    expect(field.className).toContain('pr-12!');
     // The link's icon sits in the field, hidden from screen readers
-    expect(field.parentElement.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
-    // Copy link is the main button, not a quiet one
+    expect(field.parentElement.querySelector(':scope > svg[aria-hidden="true"]')).toBeTruthy();
+    // The copy is the icon inside the field at its right, no button of words
     const copy = screen.getByLabelText('Copy the link to Our map');
-    expect(copy.className).toContain('btn-poster');
-    expect(copy.textContent).toBe('Copy link');
-    // Share is its icon alone, still named
+    expect(copy.closest('[data-share-link-field]')).toBe(field.parentElement);
+    expect(copy.className).toContain('right-1');
+    expect(screen.queryByText('Copy link')).toBeNull();
+    // Share is its icon alone, still named, beside the field on every screen
     const share = screen.getByLabelText('Share Our map');
     expect(share.textContent).toBe('');
     expect(share.querySelector('svg')).toBeTruthy();
+    const row = container.querySelector('[data-share-link-feature]');
+    expect(row.className).toContain('grid-cols-[minmax(0,1fr)_auto]');
+    expect(row.className).not.toContain('sm:grid-cols');
     // Reset link under them at the right
     const reset = screen.getByText('Reset link');
     expect(reset.className).toContain('justify-self-end');
@@ -158,43 +190,6 @@ describe('ShareLinkBox', () => {
     await waitFor(() => expect(onConfirm).toHaveBeenCalled());
     await act(async () => fireEvent.click(copy));
     expect(writeText).toHaveBeenCalledWith(LINK);
-  });
-
-  // 20 Dec 2026, the user's wish (the account page's postcards): "there should be a copy icon
-  // people can tap on the right inside the input", so the other buttons fit
-  it('with copyInField, copies from an icon inside the field, a tick once copied, and keeps Share and Open it as buttons', async () => {
-    vi.useFakeTimers();
-    render(<ShareLinkBox copyInField link={LINK} label='Link to your postcard' name='your postcard' openable />);
-    const field = document.querySelector('[data-share-link-field]');
-    const input = field.querySelector('input');
-    expect(input.value).toBe(LINK);
-    // Room on the field's right for the icon
-    expect(input.className).toContain('pr-12!');
-    const copy = field.querySelector('button[data-share-link-copy]');
-    expect(copy.getAttribute('aria-label')).toBe('Copy the link to your postcard');
-    expect(copy.className).toContain('absolute');
-    expect(copy.className).toContain('right-1');
-    expect(copy.querySelector('svg')).not.toBeNull();
-    // Only Share and Open it are buttons under it, side by side on a phone
-    const actions = document.querySelector('[data-share-link-actions]');
-    expect([...actions.querySelectorAll('button, a')].map((b) => b.textContent)).toEqual(['Share', 'Open it']);
-    expect(actions.className).toContain('grid-cols-2');
-    await act(async () => fireEvent.click(copy));
-    expect(writeText).toHaveBeenCalledWith(LINK);
-    expect(copy.getAttribute('data-share-link-copy')).toBe('copied');
-    expect(screen.getByText('Copied.').className).toBe('sr-only');
-    act(() => {
-      vi.advanceTimersByTime(2500);
-    });
-    expect(copy.getAttribute('data-share-link-copy')).toBe('');
-  });
-
-  it('without an openable link, copyInField leaves Share alone, the whole width on a phone', () => {
-    render(<ShareLinkBox copyInField link={LINK} />);
-    expect(document.querySelector('[data-share-link-copy]').getAttribute('aria-label')).toBe('Copy link');
-    const actions = document.querySelector('[data-share-link-actions]');
-    expect([...actions.querySelectorAll('button, a')].map((b) => b.textContent)).toEqual(['Share']);
-    expect(actions.className).toContain('grid-cols-1');
   });
 
   it('Share opens the share dialog with the place’s own message', async () => {

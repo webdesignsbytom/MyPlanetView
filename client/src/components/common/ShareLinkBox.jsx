@@ -16,28 +16,27 @@ const COPY_FAILED = 'It couldn’t be copied here: select the link and copy it y
 
 /**
  * A link to share (29 Nov 2026, the user's wish: one piece for every link, never a copy each;
- * docs/FEATURE-PLAN.md "Sharing links"): the link in a field to select, "Copy link", "Share" (the
- * share dialog: chat apps, a text, email, social sites), and the place's own touches. Each place's
- * words come from utils/sharing/shareLinks.js. Used by the map's sharing dialog, slideshows,
- * postcards, Vs mode, friends challenges, "Invite a friend", guess games and gifts.
+ * docs/FEATURE-PLAN.md "Sharing links"): the link in a field to select, with a copy icon inside it
+ * at its right (21 Dec 2026, the user's wish: "all inputs with a sharing link have the copy icon on
+ * the right of the input", site wide), "Share" (the share dialog: chat apps, a text, email, social
+ * sites), and the place's own touches. Each place's words come from utils/sharing/shareLinks.js.
+ * Used by the map's sharing dialog, slideshows, postcards, Vs mode, friends challenges, "Invite a
+ * friend", guess games and gifts.
  * - `link`, `label` (the field's name), `name` (what the link is to, naming the buttons: "Copy the
  *   link to Paris and Rome"), `message`, `subject`, `contentType` (the share dialog's words);
- * - `field: false` leaves the field out; `openable` adds "Open it" in a new tab; `copiedNote` says
- *   what to do with a copied link (else the button says "Copied" and screen readers hear it);
- *   `fieldProps` go on the field (`data-*`); `details` shows under the buttons (the share code),
- *   with a reset's link at the end of its row;
+ * - `field: false` leaves the field out, and the copy is then a "Copy link" button beside Share (a
+ *   gift's, whose code is shown above it); `openable` adds "Open it" in a new tab; `copiedNote` says
+ *   what to do with a copied link (else screen readers hear "Copied."); `fieldProps` go on the field
+ *   (`data-*`); `details` shows under the buttons (the share code), with a reset's link at the end
+ *   of its row;
  * - `reset` `{ label, question, busy, onConfirm }`: a new link, asked first (`onConfirm` answering
  *   `false` keeps the question open, as when it failed); `children` more buttons, in a row under.
- * The field is a text field like every other (ui/TextInput), and "Copy link", "Share" and
- * "Open it" small buttons with icons beside it from `sm`, under it on phones (9 Dec 2026, the
- * user's wish: a field of its own with square corners, and two big stretched buttons).
- * `feature` (the share dialog's own link, 17 Dec 2026, the user's design): a link icon in the
- * field, "Copy link" the full-size main button, "Share" its icon alone beside it, and the reset's
- * link under them at the right.
- * `copyInField` (the account page's postcards, 20 Dec 2026, the user's wish: "the buttons dont fit.
- * there should be a copy icon people can tap on the right inside the input"): the copy button is an
- * icon inside the field at its right (a tick once copied), so only "Share" (and "Open it") are
- * buttons, side by side on a phone too.
+ * The field is a text field like every other (ui/TextInput); the copy icon (CopyFieldButton, a tick
+ * for a moment once copied) is inside it, and "Share" and "Open it" small buttons with icons beside
+ * it from `sm`, under it on phones, side by side.
+ * `feature` (the share dialog's own link, 17 Dec 2026, the user's design): a link icon at the
+ * field's left too, "Share" its icon alone beside it on every screen, and the reset's link under
+ * them at the right.
  */
 function ShareLinkBox({
   link,
@@ -53,7 +52,6 @@ function ShareLinkBox({
   details = null,
   reset = null,
   feature = false,
-  copyInField = false,
   children = null,
 }) {
   const [copied, setCopied] = useState(false);
@@ -91,39 +89,36 @@ function ShareLinkBox({
     ) : null;
 
   const copyLabel = name ? `Copy the link to ${name}` : undefined;
-  const inField = field && copyInField;
-  // The buttons beside (or under) the field: "Copy link" unless it's inside it, "Share", "Open it"
-  const buttonCount = (inField ? 0 : 1) + 1 + (openable ? 1 : 0);
+  // The buttons beside (or under) the field: "Copy link" only with no field to hold its icon,
+  // "Share", "Open it"
+  const buttonCount = (field ? 0 : 1) + 1 + (openable ? 1 : 0);
   const fieldInput = field ? (
-    <TextInput
-      {...fieldProps}
-      readOnly
-      value={link}
-      aria-label={label}
-      onFocus={(e) => e.target.select()}
-      className={`truncate text-sm ${inField ? 'pr-12!' : ''}`}
-    />
+    <span className='relative grid' data-share-link-field=''>
+      {feature ? <FiLink aria-hidden='true' className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-atlas-gold' /> : null}
+      <TextInput
+        {...fieldProps}
+        readOnly
+        value={link}
+        aria-label={label}
+        onFocus={(e) => e.target.select()}
+        className={`truncate pr-12! ${feature ? 'pl-10!' : 'text-sm'}`}
+      />
+      {/* A copy icon to tap inside the field, at its right */}
+      <CopyFieldButton
+        copied={copied}
+        onCopy={copy}
+        label={copyLabel || 'Copy link'}
+        title='Copy link'
+        data-share-link-copy={copied ? 'copied' : ''}
+      />
+    </span>
   ) : null;
   return (
     <div className='grid gap-2'>
       {feature ? (
-        <div className='grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]' data-share-link-row data-share-link-feature=''>
-          <span className='relative grid'>
-            <FiLink aria-hidden='true' className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-atlas-gold' />
-            <TextInput
-              {...fieldProps}
-              readOnly
-              value={link}
-              aria-label={label}
-              onFocus={(e) => e.target.select()}
-              className='truncate pl-10!'
-            />
-          </span>
-          <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-2' data-share-link-actions>
-            <Button onClick={copy} ariaLabel={copyLabel}>
-              <FaRegCopy aria-hidden='true' className='self-center' />
-              <span>{copied ? 'Copied' : 'Copy link'}</span>
-            </Button>
+        <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-2' data-share-link-row data-share-link-feature=''>
+          {fieldInput}
+          <div className='grid' data-share-link-actions>
             <ShareLinkButton
               iconOnly
               icon={<IoShareSocial aria-hidden='true' className='self-center text-lg' />}
@@ -137,26 +132,12 @@ function ShareLinkBox({
         </div>
       ) : (
         <div className={field ? 'grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]' : 'grid'} data-share-link-row>
-          {inField ? (
-            <span className='relative grid' data-share-link-field=''>
-              {fieldInput}
-              {/* A copy icon to tap inside the field, at its right */}
-              <CopyFieldButton
-                copied={copied}
-                onCopy={copy}
-                label={copyLabel || 'Copy link'}
-                title='Copy link'
-                data-share-link-copy={copied ? 'copied' : ''}
-              />
-            </span>
-          ) : (
-            fieldInput
-          )}
+          {fieldInput}
           <div
             className={`grid gap-2 sm:grid-flow-col sm:grid-cols-none sm:auto-cols-max ${['grid-cols-1', 'grid-cols-2', 'grid-cols-3'][buttonCount - 1]} ${field ? '' : 'sm:justify-start'}`}
             data-share-link-actions
           >
-            {inField ? null : (
+            {field ? null : (
               <Button quiet small onClick={copy} ariaLabel={copyLabel}>
                 <FaRegCopy aria-hidden='true' className='self-center' />
                 <span>{copied ? 'Copied' : 'Copy link'}</span>

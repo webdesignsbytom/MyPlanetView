@@ -245,7 +245,7 @@ describe('creditSections', () => {
           // The user's own and the zipline: cut to 3:2, but neither licence asks to say so
           ['challenges:mongol-rally-cars', 'challenges:mongol-rally-statue', 'challenges:jungle-zipline'].includes(item.id) ||
           // The banners back to the map's compass (20 Dec 2026): kept whole, and CC0 asks nothing
-          item.id === 'banners:compass-map'
+          item.id === 'banners:world-map'
           ? null
           : CROPPED_WORDS,
       );
@@ -336,7 +336,7 @@ describe('creditSections', () => {
     expect(find(sections, 'pricing-bandleft:old-town-of-regensburg').picture.src).toContain('band-regensburg-1200.webp');
     expect(find(sections, 'pricing-bandright:k-gari-fraser-island').place).toBe('The right print under the gifts');
     // Every page's banner back to the map: a compass on an old map, whole, with its own credit
-    expect(find(sections, 'banners:compass-map')).toMatchObject({
+    expect(find(sections, 'banners:world-map')).toMatchObject({
       name: 'Top view of a compass on a map',
       place: BACK_TO_MAP_PLACES,
       author: 'Himesh Kumar Behera',
@@ -345,7 +345,7 @@ describe('creditSections', () => {
       source: 'https://commons.wikimedia.org/wiki/File:Top_view_of_a_compass_on_a_map_(Unsplash).jpg',
       note: null,
     });
-    expect(find(sections, 'banners:compass-map').picture.src).toContain('compass-map-1600.webp');
+    expect(find(sections, 'banners:world-map').picture.src).toContain('world-map-1600.webp');
     expect(find(sections, 'faq:papahanaumokuakea')).toBeFalsy();
     expect(find(sections, 'countries:nahanni-national-park')).toBeFalsy();
   });

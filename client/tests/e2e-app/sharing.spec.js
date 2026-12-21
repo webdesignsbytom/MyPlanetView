@@ -64,9 +64,10 @@ test.describe('Sharing a map', () => {
   });
 
   // 17 Dec 2026, the user's design: the map's picture with its name and who can open it, the link
-  // with a link icon in its field, the main "Copy link" and Share as its icon beside it, "Reset
-  // link" under them at the right, then four rows, each folding open under itself
-  test('the dialog: the map’s picture and name, the link with Copy link and Share, then rows that fold open', async ({ page }) => {
+  // with a link icon in its field and Share as its icon beside it, "Reset link" under them at the
+  // right, then four rows, each folding open under itself; 21 Dec 2026, the user's wish: the copy
+  // an icon inside the field at its right, as every share link's
+  test('the dialog: the map’s picture and name, the link with its copy icon inside and Share beside it, then rows that fold open', async ({ page }) => {
     await openMap(page);
     await pressTool(page, 'Share this map');
     const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
@@ -83,18 +84,20 @@ test.describe('Sharing a map', () => {
     expect(dropdown.x).toBeGreaterThan(picture.x + picture.width);
 
     const field = await dialog.getByRole('textbox', { name: 'Share link' }).boundingBox();
+    // The copy icon inside the field, at its right
     const copy = dialog.getByRole('button', { name: 'Copy link', exact: true });
-    await expect(copy).toHaveClass(/btn-poster/);
+    const copyBox = await copy.boundingBox();
+    expect(copyBox.x).toBeGreaterThan(field.x + field.width / 2);
+    expect(copyBox.x + copyBox.width).toBeLessThanOrEqual(field.x + field.width);
+    expect(Math.abs(copyBox.y + copyBox.height / 2 - (field.y + field.height / 2))).toBeLessThan(2);
+    await expect(dialog.getByText('Copy link', { exact: true })).toHaveCount(0);
+    // Share its icon alone, on the field's line, beside it
     const share = dialog.getByRole('button', { name: 'Share the link', exact: true });
     await expect(share).toHaveText('');
-    for (const button of [copy, share]) {
-      const box = await button.boundingBox();
-      // On the field's line, beside it
-      expect(box.x).toBeGreaterThan(field.x + field.width - 1);
-      expect(Math.abs(box.y + box.height / 2 - (field.y + field.height / 2))).toBeLessThan(4);
-    }
-    const reset = await dialog.getByRole('button', { name: 'Reset link' }).boundingBox();
     const shareBox = await share.boundingBox();
+    expect(shareBox.x).toBeGreaterThan(field.x + field.width - 1);
+    expect(Math.abs(shareBox.y + shareBox.height / 2 - (field.y + field.height / 2))).toBeLessThan(4);
+    const reset = await dialog.getByRole('button', { name: 'Reset link' }).boundingBox();
     expect(reset.y).toBeGreaterThan(field.y + field.height);
     expect(Math.abs(reset.x + reset.width - (shareBox.x + shareBox.width))).toBeLessThan(3);
 
@@ -235,8 +238,9 @@ test.describe('Sharing a map', () => {
     const link = dialog.getByRole('textbox', { name: 'Share link' });
     await expect(link).toHaveValue(new RegExp(`/shared/${HOME_SHARE_CODE}$`));
     await expect(dialog.getByText(HOME_SHARE_CODE, { exact: true })).toBeVisible();
-    await dialog.getByRole('button', { name: 'Copy link' }).click();
-    await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible();
+    const copy = dialog.getByRole('button', { name: 'Copy link' });
+    await copy.click();
+    await expect(copy).toHaveAttribute('data-copied', 'true');
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await link.inputValue());
 
     // Someone with an account is added straight away

@@ -395,7 +395,7 @@ test('signed out it plays the same, and offers a map of your own', async ({ page
   await guess(page, 'Finland');
   const about = page.locator('[data-daily-about="verla"]');
   await expect(about.locator('[data-daily-mark="signed-out"]')).toBeVisible();
-  await expect(about.getByRole('link', { name: 'Start your map, free' })).toHaveAttribute('href', '/sign-up');
+  await expect(about.getByRole('link', { name: 'Start your free map' })).toHaveAttribute('href', '/sign-up');
   await expect(page.locator('[data-call-to-action]').getByRole('link', { name: 'Start your map' })).toBeVisible();
 });
 

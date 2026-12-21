@@ -61,6 +61,35 @@ test.describe('The account page', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
+  // 21 Dec 2026: the sections fill in just after the title shows ("Your plan" alone about 1,200px),
+  // and a jump made in that moment ended far above its card; the page now keeps the card in place
+  test('a jump made as the page opens stays on its card while the sections above fill in', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/account');
+    // In the very frame the index (or "Go to") first shows, before the sections' data arrives
+    await page.waitForFunction(
+      () => {
+        const link = [...document.querySelectorAll('[data-account-nav] a')].find((a) => a.textContent.includes('Your data'));
+        if (link && link.offsetParent) {
+          link.click();
+          return true;
+        }
+        const goTo = document.querySelector('[data-account-go-to] select');
+        if (goTo && goTo.offsetParent) {
+          goTo.value = 'data';
+          goTo.dispatchEvent(new Event('change', { bubbles: true }));
+          return true;
+        }
+        return false;
+      },
+      null,
+      { polling: 'raf', timeout: 30000 },
+    );
+    // The sections fill in above it
+    await expect(card(page, 'Your plan').locator('[data-plan-part="change"]')).toBeAttached();
+    await expect(card(page, 'Your data')).toBeInViewport();
+    await expect(page.locator('#account-data-heading')).toBeFocused();
+  });
+
   // 20 Dec 2026, the user's wishes: as wide as the bucket list page and the others; no ring round
   // the chosen index pill's icon; each card's header on the lighter paper, as a country's ticket is
   // headed; its sections in the site's style
@@ -96,6 +125,13 @@ test.describe('The account page', () => {
     await expect(plan.locator('[data-plan-stamp]')).toBeVisible();
     await expect(plan.locator('[data-account-fact="class"] dd')).toHaveText('Business');
     await expect(plan.locator('[data-interval-choice]')).toHaveCount(2);
+    // What a year saves is a line under the Yearly button, not inside it (21 Dec 2026, the user's wish)
+    const yearly = plan.locator('[data-interval-choice="YEAR"]');
+    const saving = plan.locator('[data-interval-hint="YEAR"]');
+    await expect(yearly).toHaveText('Yearly');
+    await expect(saving).toHaveText(/months free/);
+    const [button, line] = await Promise.all([yearly.boundingBox(), saving.boundingBox()]);
+    expect(line.y).toBeGreaterThanOrEqual(button.y + button.height);
     // The emails are Settings' switches
     await expect(card(page, 'Emails we send').getByRole('switch')).toHaveCount(3);
   });

@@ -61,3 +61,59 @@
   --lab-fill: linear-gradient(#d8ecfa, var(--atlas-info) 65%, #7cb6e0);
   --lab-ink: var(--atlas-deep);
 }
+
+/* Colours to go with the navy, gold and cream (the same day, the user: "just add them"), most with
+   the thin muted gold edge of option 2 */
+
+/* 6. Deep teal: an old map's sea */
+[data-button-colour='teal'] {
+  --lab-edge-width: 1px;
+  --lab-edge: var(--atlas-gold-muted);
+  --lab-mid: #16615c;
+  --lab-fill: linear-gradient(#237f78, #16615c 65%, #0d4541);
+  --lab-ink: var(--atlas-cream);
+}
+
+/* 7. Bottle green: a green passport cover, a leather-bound book */
+[data-button-colour='bottle-green'] {
+  --lab-edge-width: 1px;
+  --lab-edge: var(--atlas-gold-muted);
+  --lab-mid: #1d4f34;
+  --lab-fill: linear-gradient(#2c6a47, #1d4f34 65%, #133824);
+  --lab-ink: var(--atlas-cream);
+}
+
+/* 8. Tan leather: a luggage strap, the passport's tan cover; navy words */
+[data-button-colour='tan'] {
+  --lab-edge-width: 1px;
+  --lab-edge: var(--atlas-gold-muted);
+  --lab-mid: #b98a55;
+  --lab-fill: linear-gradient(#d2a675, #b98a55 65%, #956a3c);
+  --lab-ink: var(--atlas-deep);
+}
+
+/* 9. Copper: warmer and brighter than the burgundy */
+[data-button-colour='copper'] {
+  --lab-edge-width: 1px;
+  --lab-edge: var(--atlas-gold-muted);
+  --lab-mid: #a65028;
+  --lab-fill: linear-gradient(#c96d3f, #a65028 65%, #7d391b);
+  --lab-ink: var(--atlas-cream);
+}
+
+/* 10. Slate blue: lighter and greyer than the cards' navy */
+[data-button-colour='slate'] {
+  --lab-edge-width: 1px;
+  --lab-edge: var(--atlas-gold-muted);
+  --lab-mid: #3f6a8f;
+  --lab-fill: linear-gradient(#5582a8, #3f6a8f 65%, #2d5172);
+  --lab-ink: var(--atlas-cream);
+}
+
+/* 11. Cream with a navy edge and navy words */
+[data-button-colour='cream'] {
+  --lab-edge: var(--atlas-deep);
+  --lab-mid: var(--atlas-paper);
+  --lab-fill: linear-gradient(#fffaf0, var(--atlas-paper) 65%, #efdcbc);
+  --lab-ink: var(--atlas-deep);
+}

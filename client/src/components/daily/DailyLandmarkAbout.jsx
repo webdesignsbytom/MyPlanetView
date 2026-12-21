@@ -97,7 +97,8 @@ function MarkOnMap({ landmark }) {
     return (
       <div className='grid justify-items-start gap-2' data-daily-mark='signed-out'>
         <p className='text-sm'>Been there? Colour it in on your own travel map, and collect a passport stamp for every landmark.</p>
-        <AppLink to={SIGN_UP_PAGE_URL} label='Start your map, free' className='btn-poster' />
+        {/* 21 Dec 2026, the user's wish: it said "Start your map, free" */}
+        <AppLink to={SIGN_UP_PAGE_URL} label='Start your free map' className='btn-poster' />
       </div>
     );
   }

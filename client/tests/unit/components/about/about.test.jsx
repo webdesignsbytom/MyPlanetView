@@ -390,7 +390,7 @@ describe('AboutCta', () => {
     expect(link.getAttribute('href')).toBe('/sign-up');
     const banner = container.querySelector('[data-call-to-action]');
     expect(banner.classList.contains('stub-ticket')).toBe(true);
-    expect(banner.querySelector('[data-call-to-action-photo="compass-map"]')).not.toBeNull();
+    expect(banner.querySelector('[data-call-to-action-photo="world-map"]')).not.toBeNull();
     expect(banner.querySelector('[data-call-to-action-art]')).toBeNull();
   });
 

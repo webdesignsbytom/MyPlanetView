@@ -12,6 +12,7 @@ import { getLeavingOptions, putLeavingPlan } from '@/api/plansApi';
 import { createReferral, getReferral } from '@/api/referralsApi';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import { IMPORT_PAGE_URL, SCAN_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
+import { clearPanelCache } from '@/utils/data/panelCache';
 
 vi.mock('@/api/plansApi', () => ({ getLeavingOptions: vi.fn(), putLeavingPlan: vi.fn() }));
 vi.mock('@/api/referralsApi', () => ({ getReferral: vi.fn(), createReferral: vi.fn() }));
@@ -21,6 +22,8 @@ beforeEach(() => {
   vi.stubGlobal('requestAnimationFrame', (fn) => setTimeout(fn, 0));
   for (const fn of [getLeavingOptions, putLeavingPlan, getReferral, createReferral]) fn.mockReset();
   useMustVerifyEmail.mockReturnValue(false);
+  // The invite is kept for the visit (useReferral), so each test starts with none
+  clearPanelCache();
 });
 
 const withAuth = (value, children) => <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -258,7 +261,7 @@ describe('AccountReferralSection', () => {
     expect(screen.queryByText('Get my invite link')).toBeNull();
   });
 
-  it('copies the link and says so for a moment', async () => {
+  it('copies the link from the icon in its field and ticks it for a moment', async () => {
     vi.useFakeTimers();
     try {
       const writeText = vi.fn().mockResolvedValue();
@@ -266,13 +269,15 @@ describe('AccountReferralSection', () => {
       getReferral.mockResolvedValue({ referral: REFERRAL });
       render(<AccountReferralSection />);
       await act(async () => {});
-      await act(async () => fireEvent.click(screen.getByText('Copy link')));
+      const copy = document.querySelector('[data-share-link-field] [data-share-link-copy]');
+      await act(async () => fireEvent.click(copy));
       expect(writeText).toHaveBeenCalledWith(expect.stringContaining('?code=SAMFRIEND'));
-      expect(screen.getByText('Copied')).toBeTruthy();
+      expect(copy.getAttribute('data-copied')).toBe('true');
+      expect(screen.getByText('Copied.')).toBeTruthy();
       act(() => {
         vi.advanceTimersByTime(2500);
       });
-      expect(screen.getByText('Copy link')).toBeTruthy();
+      expect(copy.getAttribute('data-copied')).toBe('false');
       // Share is always there: the share dialog has chat apps, email and the rest
       expect(screen.getByLabelText('Share the link')).toBeTruthy();
     } finally {
@@ -297,6 +302,20 @@ describe('AccountReferralSection', () => {
     getReferral.mockRejectedValue(new Error('x'));
     render(<AccountReferralSection />);
     expect((await screen.findByText('Your invite couldn’t be loaded.')).getAttribute('role')).toBe('alert');
+  });
+
+  it('shows the link kept from earlier in the visit at once (21 Dec 2026: Settings shows it too)', async () => {
+    let answer;
+    getReferral.mockResolvedValueOnce({ referral: REFERRAL });
+    const { unmount } = render(<AccountReferralSection />);
+    await screen.findByLabelText('Your invite link');
+    unmount();
+    // Opened again: the kept link in the first render, while it asks again quietly
+    getReferral.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    render(<AccountReferralSection />);
+    expect(screen.getByLabelText('Your invite link').value).toContain('?code=SAMFRIEND');
+    await act(async () => answer({ referral: { ...REFERRAL, friendsJoined: 4 } }));
+    expect(document.querySelector('[data-account-fact="joined"] dd').textContent).toBe('4');
   });
 
   it('says so when the link can’t be made', async () => {
