@@ -36,8 +36,9 @@ function placesByContinent(splitUk) {
  * can do both, a lived one saying so by its name. Countries already visited or lived in are
  * ticked and fixed (nothing is taken off here); a "want to go" one ticked becomes visited or
  * lived in. The owner or a co-owner; it needs no verified email (POST
- * /maps/:mapId/visits/quick-fill, `livedCodes` those lived in). Portalled. `onSaved(added)`
- * after the countries are saved; `first` words it for the first time.
+ * /maps/:mapId/visits/quick-fill, `livedCodes` those lived in). Portalled. `onSaved(added,
+ * ticked)` after the countries are saved, `ticked` each `{ code, status }` in the order ticked
+ * (the map celebrates each new one, 22 Dec 2026); `first` words it for the first time.
  */
 function QuickFillDialog({ mapId, splitUk = false, visitsByCode, first = false, onSaved, onClose }) {
   const uid = useId();
@@ -68,7 +69,10 @@ function QuickFillDialog({ mapId, splitUk = false, visitsByCode, first = false, 
       const { added } = await quickFillVisits(mapId, codes, null, lived);
       if (codes.length > lived.length) trackCountriesMarked({ status: 'VISITED', count: codes.length - lived.length, method: 'quick_fill' });
       if (lived.length) trackCountriesMarked({ status: 'LIVED', count: lived.length, method: 'quick_fill' });
-      await onSaved?.(added);
+      await onSaved?.(
+        added,
+        codes.map((code) => ({ code, status: chosen.get(code) })),
+      );
       onClose();
     } catch (err) {
       setError(err.friendlyMessage || 'Your countries couldn’t be saved. Please try again.');

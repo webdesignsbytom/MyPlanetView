@@ -13,6 +13,11 @@ import { readPhotoMeta } from '@/utils/photos/readPhotoMeta';
 import { ORIGINAL_TYPES, isHeic } from '@/utils/photos/makePhotoCopies';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { UK, isUkNation } from '@/utils/map/ukNations';
+import { countsAsVisited } from '@/utils/map/visitStatus';
+import { takenDay, wallClock } from '@/utils/photos/takenDay';
+
+// When a photo was taken, as its camera wrote it (utils/photos/takenDay.js), here too for the scan's users
+export { takenDay, wallClock };
 
 // Photos read at once: exifr reads only a file's first few kilobytes, so the disk is the limit
 export const SCAN_AT_ONCE = 6;
@@ -40,21 +45,6 @@ export const isPhotoFile = (file) => {
 export const canUpload = (file) => !isHeic(file) && ORIGINAL_TYPES.includes((file?.type || '').toLowerCase());
 
 const pad = (n, width = 2) => String(n).padStart(width, '0');
-
-/**
- * The time a photo was taken as its camera wrote it (EXIF has no time zone): exifr reads it as
- * this browser's local time, so the local parts of the date give it back. -> `YYYY-MM-DDTHH:mm:ss`
- * or null.
- */
-export function wallClock(iso) {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  return `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-}
-
-/** The day a photo was taken, where it was taken: `YYYY-MM-DD` or null. */
-export const takenDay = (iso) => wallClock(iso)?.slice(0, 10) ?? null;
 
 /** Tomorrow by this browser's calendar, `YYYY-MM-DD` (a first visit may be no later). */
 export function latestDay(now = new Date()) {
@@ -257,6 +247,26 @@ export function placeChosen(unplaced, places, { splitUk = false } = {}) {
     return [{ ...photo, country: isUkNation(code) ? UK : code, nation: isUkNation(code) ? code : null }];
   });
 }
+
+/**
+ * The countries found split by the map (22 Dec 2026, the user's wish: Step 2 offered countries
+ * already on the map "to add"): `{ fresh, already }`, `fresh` not visited or lived in yet (a "want
+ * to go" too), `already` visited or lived in. `visitsByCode`: code -> the map's status.
+ */
+export function splitByMap(rows, visitsByCode = {}) {
+  const fresh = [];
+  const already = [];
+  for (const row of rows) (countsAsVisited(visitsByCode[row.code]) ? already : fresh).push(row);
+  return { fresh, already };
+}
+
+/**
+ * The countries on the map whose photos are older than the first visit the map has (or which have
+ * none): the quick fill would move it back to the first photo's day. `firstVisitByCode`: code ->
+ * the map's `firstVisitedOn` (YYYY-MM-DD or null).
+ */
+export const earlierFirstVisits = (rows, firstVisitByCode = {}) =>
+  rows.filter((row) => row.firstDay && (!firstVisitByCode[row.code] || row.firstDay < String(firstVisitByCode[row.code]).slice(0, 10)));
 
 /** The quick fill's `firstVisits` for the chosen countries: code -> its first day, where it has one. */
 export const firstVisitsOf = (rows) => Object.fromEntries(rows.filter((row) => row.firstDay).map((row) => [row.code, row.firstDay]));

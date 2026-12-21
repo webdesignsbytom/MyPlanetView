@@ -52,7 +52,7 @@ test('a folder’s photos colour in their countries with first visits, and a cou
   const list = await openTool(page, 'Country list', 'Countries');
   await list.getByRole('link', { name: 'Scan your photos' }).click();
   await expect(page).toHaveURL(/\/scan\?map=map-home$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Colour in your map from your photos' })).toBeVisible(AFTER_THE_MAP);
+  await expect(page.getByRole('heading', { level: 1, name: 'Map your travels from your photos' })).toBeVisible(AFTER_THE_MAP);
   await expect(page.getByText('Your photos stay on your device unless you choose to upload them.')).toBeVisible();
 
   const folder = await photoFolder(
@@ -157,10 +157,10 @@ test('on Economy, a full country meets the upgrade dialog', async ({ page }, tes
 
 test('the welcome page offers the scan after setting the map up', async ({ page }) => {
   await page.goto('/welcome');
-  const box = page.getByRole('checkbox', { name: 'Then scan a folder of my photos to colour in the countries I’ve been to' });
+  const box = page.getByRole('checkbox', { name: 'Then scan a folder of my photos to find the countries I’ve been to' });
   await expect(box).not.toBeChecked();
   await box.check();
   await page.getByRole('button', { name: 'Start my map' }).click();
   await expect(page).toHaveURL(/\/scan\?map=map-home$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Colour in your map from your photos' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Map your travels from your photos' })).toBeVisible();
 });

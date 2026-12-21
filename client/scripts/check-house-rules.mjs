@@ -10,6 +10,9 @@
 // Form fields are the components/ui ones: a bare <input>, <textarea> or <select> elsewhere
 // fails the build (21 Dec 2026), as it draws a field of its own.
 //
+// Progress bars are components/common/ProgressBar: the browser's own <progress> fails the build
+// (22 Dec 2026), as the browser draws it in its own colour.
+//
 // Run: node scripts/check-house-rules.mjs   (also runs in `prebuild`)
 
 import fs from 'node:fs';
@@ -109,6 +112,21 @@ if (fieldProblems.length) {
   console.error(`\n✖ hand-made form field (${fieldProblems.length}): use the components/ui inputs (TextInput, TextAreaInput, CheckboxInput, RangeInput, the *OptionSelects…)`);
   for (const f of fieldProblems) console.error(`   ${f}`);
   console.error('\nHouse rules: every form field is a components/ui one, so they all look alike.');
+  process.exit(1);
+}
+
+// Progress bars are the site's (22 Dec 2026, the user's wish: "uniform style and design across the
+// site"): the browser's own <progress> draws in its own colour (green on Windows), whatever the
+// site asks, so every bar is components/common/ProgressBar.
+const barProblems = [];
+for (const { rel, src } of FILES) {
+  const lineOf = (index) => src.slice(0, index).split('\n').length;
+  for (const m of src.matchAll(/<progress\b/g)) barProblems.push(`${rel}:${lineOf(m.index)}  <progress>`);
+}
+if (barProblems.length) {
+  console.error(`\n✖ the browser's own progress bar (${barProblems.length}): use components/common/ProgressBar`);
+  for (const f of barProblems) console.error(`   ${f}`);
+  console.error('\nHouse rules: every progress bar is the site\'s own, so they all look alike.');
   process.exit(1);
 }
 

@@ -10,6 +10,7 @@ import { readPhotoMeta } from '@/utils/photos/readPhotoMeta';
 import { putFiles } from '@/utils/photos/putFile';
 import { makePhotoCopies } from '@/utils/photos/makePhotoCopies';
 import { LOCKED_MAP, PHOTO_MAX_BYTES, VIDEO_CONTENT_TYPES, VIDEO_MAX_BYTES, uploadPhoto } from '@/utils/photos/uploadPhoto';
+import { takenDay } from '@/utils/photos/takenDay';
 
 const MB = 1024 * 1024;
 const sized = (bytes, type = 'image/webp') => ({ size: bytes, type });
@@ -71,7 +72,7 @@ describe('uploadPhoto', () => {
     readPhotoMeta.mockResolvedValue({ takenAt: '2025-06-14T09:00:00.000Z', latitude: 35, longitude: 135 });
     const result = await uploadPhoto({ mapId: 'm', tripId: 't', file, countryCode: 'JP', uploadRules: { keepsOriginals: true }, onStage: (s) => stages.push(s), onProgress });
 
-    expect(result).toEqual({ photo: { id: 'p1' }, hadLocation: true });
+    expect(result).toEqual({ photo: { id: 'p1' }, hadLocation: true, thumb: expect.objectContaining({ size: 100 }), newPlace: null });
     expect(stages).toEqual(['reading', 'resizing', 'uploading', 'saving']);
     expect(makePhotoCopies).toHaveBeenCalledWith(file, { print: false });
     expect(presignPhoto).toHaveBeenCalledWith('m', {
@@ -90,6 +91,7 @@ describe('uploadPhoto', () => {
       photoId: 'p1',
       tripId: 't',
       takenAt: '2025-06-14T09:00:00.000Z',
+      takenOn: takenDay('2025-06-14T09:00:00.000Z'),
       importedFrom: undefined,
       latitude: 35,
       longitude: 135,
@@ -132,6 +134,22 @@ describe('uploadPhoto', () => {
     await uploadPhoto({ mapId: 'm', file: photoFile(), importedFrom: 'polarsteps:photo:42', fallbackTakenAt: '2019-03-01T12:00:00Z' });
     expect(presignPhoto.mock.calls[0][1].importedFrom).toBe('polarsteps:photo:42');
     expect(createPhoto.mock.calls[0][1]).toMatchObject({ importedFrom: 'polarsteps:photo:42', takenAt: '2019-03-01T12:00:00Z' });
+  });
+
+  // 22 Dec 2026: its country's first visit is the day the camera wrote, and the map celebrates a new one
+  it('sends the day the camera wrote, and passes on the place it made visited', async () => {
+    // 23:30 where this browser is: exifr reads the camera's time as local, so its local day
+    const local = new Date(2019, 4, 4, 23, 30).toISOString();
+    readPhotoMeta.mockResolvedValue({ takenAt: local, latitude: 35, longitude: 135 });
+    createPhoto.mockResolvedValue({ photo: { id: 'p1' }, newPlace: 'JP' });
+    const result = await uploadPhoto({ mapId: 'm', file: photoFile() });
+    expect(createPhoto.mock.calls[0][1]).toMatchObject({ takenAt: local, takenOn: '2019-05-04' });
+    expect(result.newPlace).toBe('JP');
+  });
+
+  it('sends no day for a photo with no date, not even an import’s', async () => {
+    await uploadPhoto({ mapId: 'm', file: photoFile(), fallbackTakenAt: '2019-03-01T12:00:00Z' });
+    expect(createPhoto.mock.calls[0][1].takenOn).toBeUndefined();
   });
 
   it('prefers the file’s own date to an import’s', async () => {

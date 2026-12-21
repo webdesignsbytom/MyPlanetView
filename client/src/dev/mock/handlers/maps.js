@@ -44,6 +44,7 @@ import {
   mapTripsView,
   mapView,
   markParentsVisited,
+  markPhotoPlace,
   markVisited,
   photoDetail,
   photoPage,
@@ -52,6 +53,7 @@ import {
 } from '../views';
 import { sanitizeText } from '../moments';
 import { parseQuickFill, quickFillPlaces } from '../quickFill';
+import { photoDay } from '../photoDay';
 import { MAP_BIN_DAYS, binCutoff, binPurgeAt, binnedMapView } from '../mapBin';
 import { photoGroupsView } from '../photoGroups';
 
@@ -911,7 +913,8 @@ export function registerMapRoutes() {
     photo.tripPosition = photo.tripId ? firstPosition(db.photos, 'trip', photo) : 0;
     db.photos.push(photo);
     session.presigned.delete(body.photoId);
-    markVisited(map.id, countryCode, 'PHOTO');
+    // Its country visited, dated by the day it was taken where that's earlier (../photoDay.js)
+    const newPlace = markPhotoPlace(map.id, countryCode, photoDay({ takenOn: body.takenOn, takenAt: photo.takenAt }));
     if (hasGps) {
       LANDMARK_ROWS.forEach((lm) => {
         const d = distanceM(body.latitude, body.longitude, lm.latitude, lm.longitude);
@@ -920,6 +923,6 @@ export function registerMapRoutes() {
         }
       });
     }
-    return ok({ photo: photoDetail(photo, atLeast(role, 'EDITOR') ? role : 'EDITOR') }, 201);
+    return ok({ photo: photoDetail(photo, atLeast(role, 'EDITOR') ? role : 'EDITOR'), newPlace }, 201);
   });
 }

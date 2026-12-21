@@ -1,11 +1,11 @@
-import React, { useId } from 'react';
+import React from 'react';
 // Components
-import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
 // Utils
 import { count, planLine } from '@/utils/scan/scanWords';
 
-// The photo scan, step 3 (job 17): each country's photos to upload, with what the map's plan
+// The photo scan, "Upload their photos" (job 17; the body of its step in the scan's card,
+// ScanStep, 22 Dec 2026): each country's photos to upload, with what the map's plan
 // leaves room for: the plan's photos per country (a free map's 30), the ones on the map from an
 // earlier scan, and HEIC files, which can't be uploaded. Every country added in Step 2 goes: the
 // list says what happens to each, with no ticks (22 Dec 2026, the user's wish: Step 2 is where the
@@ -29,17 +29,23 @@ function ScanPhotosCard({
   uploading = false,
   children = null,
 }) {
-  const uid = useId();
   const sending = plan.reduce((n, row) => n + row.send.length, 0);
   const overCap = plan.find((row) => row.overCap);
-  const showChoices = !uploading && (!progressPart || sending > 0);
+  // Every photo on the map already (the same folder scanned again): said so, with no button
+  const allThere = !sending && plan.every((row) => row.already === row.total);
+  const showChoices = !uploading && !allThere && (!progressPart || sending > 0);
 
   return (
-    <PaperCard strip title='Upload their photos' titleId={`${uid}-title`} kicker='Step 3'>
+    <>
       {progressPart ? (
         <div className='grid gap-4' data-scan-run>
           {progressPart}
         </div>
+      ) : null}
+      {allThere && !progressPart ? (
+        <p data-scan-all-uploaded>
+          {plan.reduce((n, row) => n + row.total, 0) === 1 ? 'This photo is on your map already.' : 'These photos are all on your map already.'}
+        </p>
       ) : null}
       {showChoices ? (
         <div className={`grid gap-4 ${progressPart ? 'border-t border-dashed border-atlas-gold-muted pt-4' : ''}`} data-scan-choices>
@@ -81,7 +87,7 @@ function ScanPhotosCard({
           )}
         </div>
       ) : null}
-    </PaperCard>
+    </>
   );
 }
 

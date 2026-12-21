@@ -236,7 +236,26 @@ test('a list’s chapters: beside the chapter on a wide screen, in its place on 
   let panel = await oneShots(page);
   const index = panel.getByRole('navigation', { name: 'Chapters' });
   const rows = index.getByRole('button');
-  await expect(rows).toHaveText(['On safari', 'Asia', 'The Americas', 'Australia and New Zealand', 'The cold north and south', 'In the ocean', 'Birds']);
+  // Each named by its chapter alone, in order
+  const names = ['On safari', 'Asia', 'The Americas', 'Australia and New Zealand', 'The cold north and south', 'In the ocean', 'Birds'];
+  await expect(rows).toHaveCount(names.length);
+  for (const [i, name] of names.entries()) await expect(rows.nth(i)).toHaveAccessibleName(name);
+  // 22 Dec 2026, the user's pick from the design lab: each a slim ticket, its icon on a stub
+  // behind a dashed perforation punched at both ends, how many of it are ticked on its right (the
+  // seed's lion, elephant, giraffe and rhino)
+  const safari = rows.first();
+  await expect(safari.locator('[data-one-shot-chapter-count]')).toContainText('4/18');
+  await expect(safari).toHaveAccessibleDescription('4 of 18 ticked');
+  const punch = await safari.evaluate((button) => {
+    const ticket = button.closest('li');
+    const stub = button.querySelector('[data-one-shot-stub]').getBoundingClientRect();
+    const [top] = [...ticket.querySelectorAll('.stub-ticket-notch')].map((n) => n.getBoundingClientRect());
+    return { overflow: getComputedStyle(ticket).overflow, middle: top.left + top.width / 2, line: stub.right - 1, top: top.top + top.height / 2, edge: ticket.getBoundingClientRect().top };
+  });
+  // Each notch a half circle: its middle on the dashed line and on the ticket's top, the rest cut off
+  expect(punch.overflow).toBe('hidden');
+  expect(Math.abs(punch.middle - punch.line)).toBeLessThan(1.5);
+  expect(Math.abs(punch.top - punch.edge)).toBeLessThan(2);
   // The user's own icons in the look's gold
   await expect(index.locator('[data-group-icon="picture"]')).toHaveCount(7);
   await expect(index.locator('[data-group-icon="stand-in"]')).toHaveCount(0);
@@ -260,9 +279,17 @@ test('a list’s chapters: beside the chapter on a wide screen, in its place on 
     await panel.getByRole('button', { name: 'Back to the chapters' }).click();
     await expect(index.getByRole('button', { name: 'The Americas' })).toBeFocused();
   } else {
-    // The first chapter beside the index, the one showing burgundy, its name not said again over
-    // its cards (the user's wish), only for screen readers
+    // The first chapter beside the index, the one showing a burgundy ticket with the brighter gold
+    // edge, its name not said again over its cards (the user's wish), only for screen readers
     await expect(rows.first()).toHaveAttribute('aria-current', 'true');
+    const ticketLook = (row) => row.evaluate((button) => {
+      const style = getComputedStyle(button.closest('li'));
+      return { edge: style.borderTopColor, paper: style.backgroundImage };
+    });
+    const [chosenLook, otherLook] = await Promise.all([ticketLook(rows.first()), ticketLook(rows.nth(1))]);
+    expect(chosenLook.edge).toBe('rgb(237, 189, 100)'); // --atlas-gold
+    expect(chosenLook.paper).not.toBe(otherLook.paper);
+    expect(otherLook.edge).not.toBe('rgb(237, 189, 100)');
     await expect(card(panel, 'lion')).toBeVisible();
     await expect(panel.getByRole('heading', { level: 3, name: 'On safari' })).toHaveClass(/\bsr-only\b/);
     const [indexBox, lionBox] = await Promise.all([index.boundingBox(), card(panel, 'lion').boundingBox()]);
@@ -343,7 +370,11 @@ test('its lists: a button each where they fit, else the site’s dropdown, each 
   // Another list: its first chapter, or on a phone its chapters
   await chooseList(panel, 'JOURNEYS');
   await expect(listPicker(panel)).toHaveValue('JOURNEYS');
-  await expect(panel.getByRole('navigation', { name: 'Chapters' }).getByRole('button')).toHaveText(['By rail', 'On foot', 'On the road', 'On the water', 'Lines on the globe', 'Thrills']);
+  // Each chapter named by itself (its ticket's count is its description)
+  const journeys = panel.getByRole('navigation', { name: 'Chapters' }).getByRole('button');
+  const journeyNames = ['By rail', 'On foot', 'On the road', 'On the water', 'Lines on the globe', 'Thrills'];
+  await expect(journeys).toHaveCount(journeyNames.length);
+  for (const [i, name] of journeyNames.entries()) await expect(journeys.nth(i)).toHaveAccessibleName(name);
   if (!phone) await expect(panel.getByRole('heading', { level: 3, name: 'By rail' })).toHaveCount(1);
   const spills = await panel.evaluate((el) => el.getBoundingClientRect().right > window.innerWidth + 1);
   expect(spills).toBe(false);

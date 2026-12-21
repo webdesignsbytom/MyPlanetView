@@ -617,7 +617,8 @@ describe('PricingQuestions', () => {
   it('is the FAQ page’s card and rows, every answer in the first render, and links to the FAQ’s plans', () => {
     const { container } = renderPage(<PricingQuestions />);
     const card = container.querySelector('section[data-pricing-questions]');
-    expect(card.className).toContain('faq-card');
+    expect(card.className).toContain('atlas-card');
+    expect(card.hasAttribute('data-faq-card')).toBe(true);
     expect(container.querySelector('#pricing-questions-heading').textContent).toBe('Questions about the plans');
     expect(card.textContent).toContain(`${pricingQuestions.items.length} questions`);
     const items = [...container.querySelectorAll('[data-pricing-question] article.faq-question')];

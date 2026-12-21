@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from mathutils.bvhtree import BVHTree
 
-setup(top='sand')
+setup(base=False)
 rng = random.Random(1985)
 M['arkose'] = layered('arkose', ['#a8411f', '#b54a23', '#923a1c', '#ad4521', '#843419'], scale=60.0, distortion=1.2, rough=0.8, bump=0.5, bump_scale=120, axis='X')
 M['redSand'] = material('redSand', '#dd9a60', 0.95, vary='#d18c54', vary_scale=5, bump=0.25, bump_scale=300)
@@ -36,7 +36,7 @@ def pick(z, nz, x, y):
     return 0 if z * MPU / EXAG > 12.0 or nz < 0.6 else 1
 
 
-ground = terrain('uluru', H, [M['arkose'], M['redSand']], pick, rings=240, segs=600)
+ground = ground_tile(H, [M['arkose'], M['redSand']], pick, rings=300, segs=900)
 print('ULURU height', round(max(v.co.z for v in ground.data.vertices) - G, 3), 'plain', round(PLAIN, 1))
 
 # ------------------------------------------------------------------ spinifex and desert oaks on the plain

@@ -88,6 +88,41 @@
 .faq-chevron {
   border: 2px solid currentColor;
 }
+/* The question's "Q" and the answer's "A" (22 Dec 2026, the user's pick from the design lab's FAQ
+   panels): small round rubber stamps in a double ring, the Q the muted gold, the A burgundy */
+.faq-stamp {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 4px double currentColor;
+  border-radius: 999px;
+  font-family: var(--font-atlas);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+}
+@media (min-width: 640px) {
+  .faq-stamp {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.125rem;
+  }
+}
+.faq-stamp-q {
+  color: var(--atlas-gold-muted);
+}
+.faq-stamp-a {
+  color: var(--atlas-red-top);
+}
+/* The letters are drawn here, not written in the page, so a question's button says the question
+   alone (the stamps are hidden from screen readers) */
+.faq-stamp-q::before {
+  content: 'Q';
+}
+.faq-stamp-a::before {
+  content: 'A';
+}
 .faq-answer {
   background-color: color-mix(in srgb, var(--photo-white) 35%, var(--atlas-paper));
 }
@@ -142,5 +177,12 @@
   .atlas-page .faq-answer {
     --focus-ring: var(--atlas-focus);
     background-color: var(--atlas-deep);
+  }
+  /* The stamps on the navy rows: the brighter gold, and a lighter burgundy (as About's ticks) */
+  .atlas-page .faq-stamp-q {
+    color: var(--atlas-gold);
+  }
+  .atlas-page .faq-stamp-a {
+    color: color-mix(in srgb, var(--atlas-red-top), var(--atlas-cream) 40%);
   }
 }

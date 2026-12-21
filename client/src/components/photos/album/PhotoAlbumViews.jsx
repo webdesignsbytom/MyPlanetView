@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 // Hooks
 import usePhotoGroups from '@/hooks/usePhotoGroups';
 import usePhotoTags from '@/hooks/usePhotoTags';
@@ -70,8 +70,12 @@ function PhotoAlbumViews({
   };
 
   const total = groups.groups?.total ?? null;
+  const tripsById = useMemo(() => new Map(trips.map((trip) => [trip.id, trip])), [trips]);
+  const tripName = useCallback((id) => tripsById.get(id)?.title || null, [tripsById]);
   // What every gallery gets: playing chosen photos, a slideshow of them, tagging them
   const gallery = {
+    // A row's trip, by name, in the list (AlbumPhotoRow)
+    tripName,
     onPlay,
     showMapId,
     showSource: { ...photoSource, ...MAP_PHOTOS },

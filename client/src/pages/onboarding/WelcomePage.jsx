@@ -117,7 +117,7 @@ function WelcomePage() {
                       id='welcome-then-scan'
                       checked={thenScan}
                       onChange={(e) => setThenScan(e.target.checked)}
-                      label='Then scan a folder of my photos to colour in the countries I’ve been to'
+                      label='Then scan a folder of my photos to find the countries I’ve been to'
                     />
                     <p className='text-sm opacity-80'>Your photos are read on this computer; nothing is uploaded unless you choose.</p>
                   </div>

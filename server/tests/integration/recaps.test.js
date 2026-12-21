@@ -25,6 +25,9 @@ describe('year in travel', () => {
     expect((await owner.agent.patch(`/api/photos/${paris.id}/landmarks/${eiffel.id}`).send({ confirmed: true })).status).toBe(200);
     await uploadPhoto(owner.agent, map.id, { countryCode: 'JP', takenAt: '2025-10-01T09:00:00.000Z' });
     await uploadPhoto(owner.agent, map.id, { countryCode: 'JP', takenAt: '2025-10-03T09:00:00.000Z' });
+    // Peru first visited long before, so its hidden photo shows a viewer nothing of 2025 (a photo
+    // dates its country's first visit where it's earlier; 22 Dec 2026)
+    expect((await owner.agent.put(`/api/maps/${map.id}/visits/PE`).send({ status: 'VISITED', firstVisitedOn: '2019-04-01' })).status).toBe(200);
     const peru = data(await uploadPhoto(owner.agent, map.id, { countryCode: 'PE', takenAt: '2025-12-30T09:00:00.000Z' })).photo;
     expect((await owner.agent.patch(`/api/photos/${peru.id}`).send({ hidden: true })).status).toBe(200);
     // 2024: one photo in Spain
@@ -52,7 +55,8 @@ describe('year in travel', () => {
     expect(recap.years).toEqual(expect.arrayContaining([2025, 2024]));
     expect(recap.places).toEqual(['FR', 'GR', 'IT', 'JP', 'PE', 'PT']);
     expect(recap.countries).toBe(6);
-    expect(recap.newCountries).toEqual(['JP']);
+    // France too: its photo at the Eiffel Tower dated its first visit (22 Dec 2026)
+    expect(recap.newCountries).toEqual(['FR', 'JP']);
     expect(recap.photos).toBe(4);
     expect(recap.topCountries[0]).toEqual({ countryCode: 'JP', photos: 2 });
     expect(recap.trips.map((t) => t.title)).toEqual(['Rome']);

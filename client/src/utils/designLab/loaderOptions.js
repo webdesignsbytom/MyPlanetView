@@ -65,28 +65,23 @@ export const LOADER_TYPES = [
     id: 'upload',
     name: 'A file’s upload bar',
     about:
-      'A thin bar under each file in the upload list, with its percentage (and megabytes for a big video), filled in the video maker’s bar’s gold. Component: PhotoUploadItem.',
+      'A thin bar under each file in the upload list, with its percentage (and megabytes for a big video), filled in the progress bar’s gold. Component: PhotoUploadItem.',
     usedOn: [
       'Add photos on the map (the upload panel)',
       'Photos uploaded in a moment’s form, a pin’s visit, a Life’s One Shot and a trip page',
     ],
   },
   {
-    id: 'zip',
-    name: 'The browser’s own progress bar',
+    id: 'video',
+    name: 'The progress bar',
     about:
-      'The browser’s own bar, drawn by the browser in its own way (the site asks for its gold), with how far it’s got and Stop. Shown here as Print or download’s. Components: PrintDownloadPart; the import and the photo scan draw the same bar.',
+      'A rounded bar with a thin edge, filling in the site’s deeper gold, with how far it’s got above it. The site’s one progress bar: the browser’s own bar, which drew green, is never used (22 Dec 2026; the house rules fail the build on it). Component: ProgressBar.',
     usedOn: [
+      'The statistics panel’s “Make a video”, while it makes one',
       'Print or download: each zip as it’s made (a country, a trip, the whole map)',
       'Importing from Polarsteps (photos brought)',
       'Scanning a folder of photos (reading them, then uploading them)',
     ],
-  },
-  {
-    id: 'video',
-    name: 'The video maker’s bar',
-    about: 'A rounded bar with a thin edge, filling in the site’s deeper gold as the video is drawn and encoded. Component: VideoProgressBar.',
-    usedOn: ['The statistics panel’s “Make a video”, while it makes one'],
   },
   {
     id: 'picture',

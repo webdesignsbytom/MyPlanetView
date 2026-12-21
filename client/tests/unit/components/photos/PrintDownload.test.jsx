@@ -107,8 +107,11 @@ describe('PrintDownloadPart', () => {
     const onStop = vi.fn();
     render(<PrintDownloadPart label='Download the zip' run={{ done: 3, count: 10, bytes: 5e6, totalBytes: 2e7 }} onStop={onStop} />);
     const progress = screen.getByLabelText('Download the zip');
-    expect(progress.tagName).toBe('PROGRESS');
-    expect(progress.getAttribute('value')).toBe('3');
+    // The site's bar, never the browser's own (22 Dec 2026)
+    expect(progress.getAttribute('role')).toBe('progressbar');
+    expect(progress.getAttribute('aria-valuenow')).toBe('3');
+    expect(progress.getAttribute('aria-valuemax')).toBe('10');
+    expect(progress.firstElementChild.style.width).toBe('30%');
     expect(screen.getByText('3 of 10 photos · 5 MB of 20 MB')).toBeTruthy();
     fireEvent.click(screen.getByText('Stop'));
     expect(onStop).toHaveBeenCalled();

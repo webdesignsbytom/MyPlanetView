@@ -314,6 +314,30 @@ describe('MapExperience', () => {
       expect(sessionStorage.getItem(TIPS_SHOWN_KEY)).toBe('1');
     });
 
+    // 22 Dec 2026: each country it adds is celebrated, and the tips wait for the last of them
+    it('opens the tips only once the countries "Where have you been?" added have been celebrated', async () => {
+      delete panelProps.CelebrationDialog;
+      const { panel, click } = open();
+      await waitFor(() => expect(panel('QuickFillDialog')).not.toBeNull());
+      await act(async () => {
+        await panelProps.QuickFillDialog.onSaved(2, [
+          { code: 'FR', status: 'VISITED' },
+          { code: 'IT', status: 'VISITED' },
+        ]);
+      });
+      click('close QuickFillDialog');
+      await waitFor(() => expect(panelProps.CelebrationDialog?.celebration).toMatchObject({ code: 'FR' }));
+      await act(async () => {});
+      expect(panel('MapTipsDialog')).toBeNull();
+      expect(sessionStorage.getItem(TIPS_SHOWN_KEY)).toBeNull();
+      act(() => panelProps.CelebrationDialog.onClose());
+      await waitFor(() => expect(panelProps.CelebrationDialog.celebration).toMatchObject({ code: 'IT' }));
+      expect(panel('MapTipsDialog')).toBeNull();
+      act(() => panelProps.CelebrationDialog.onClose());
+      await waitFor(() => expect(panel('MapTipsDialog')).not.toBeNull());
+      expect(panel('CelebrationDialog')).toBeNull();
+    });
+
     it('never asks a map with countries on it, or an account asked before, or twice a visit', async () => {
       const full = { ...MAP, visits: ['FR', 'ES', 'IT', 'PT'].map((countryCode) => ({ countryCode, status: 'VISITED' })) };
       for (const props of [{ map: full }, { settings: { ...SETTINGS, countriesAsked: true } }, { role: 'VIEWER' }]) {
@@ -1199,6 +1223,26 @@ describe('MapExperience', () => {
       expect(panelProps.ShareCardDialog.title).toBe('Share your medal');
     });
 
+    // 22 Dec 2026, the user's wish: each country the upload panel's photos put on the map is
+    // celebrated, as one marked by hand, dated by its earliest photo of the batch
+    it('celebrates each country an upload batch made visited, in turn', async () => {
+      const view = await withMarks();
+      view.click('tool photos');
+      act(() => panelProps.MapPhotosPanel.onAddPhotos());
+      expect(view.panel('PhotoUploadPanel')).not.toBeNull();
+      act(() => panelProps.PhotoUploadPanel.onBatchDone([]));
+      expect(view.panel('CelebrationDialog')).toBeNull();
+      act(() =>
+        panelProps.PhotoUploadPanel.onBatchDone([
+          { code: 'KE', firstVisitedOn: '2019-05-04' },
+          { code: 'PE', firstVisitedOn: null },
+        ]),
+      );
+      await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'KE', status: 'VISITED', firstVisitedOn: '2019-05-04' }));
+      act(() => panelProps.CelebrationDialog.onClose());
+      await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'PE', status: 'VISITED', firstVisitedOn: null }));
+    });
+
     it('celebrates a place completed by a photo’s confirmed landmark too, and none with some still to go', async () => {
       const map = { ...MAP, stampedLandmarkIds: ['lm-surtsey'] };
       const { panel } = await withMarks({ map, actions: { ...actions(), setLandmarkBeen: vi.fn() } });
@@ -1342,6 +1386,55 @@ describe('MapExperience', () => {
       acts.setVisit.mockRejectedValueOnce(new Error('offline'));
       await act(async () => {
         await panelProps.CountryListPanel.onChangeStatus('IT', 'VISITED').catch(() => {});
+      });
+      expect(panel('CelebrationDialog')).toBeNull();
+    });
+
+    // 22 Dec 2026, the user's wish: "if i open tick several countries ... and then press the add
+    // button i need the celebration animations to play for each country"
+    it('celebrates each country "Where have you been?" adds, in the order ticked, one after another', async () => {
+      seenDialogs();
+      const acts = actions();
+      const map = { ...MAP, visits: [...MAP.visits, { countryCode: 'PE', status: 'WANT_TO_GO' }] };
+      const { panel, click, q } = open({ map, actions: acts });
+      await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
+      click('tool countries');
+      await waitFor(() => expect(panelProps.CountryListPanel).toBeTruthy());
+      act(() => panelProps.CountryListPanel.onQuickFill());
+      await waitFor(() => expect(panel('QuickFillDialog')).not.toBeNull());
+      await act(async () => {
+        await panelProps.QuickFillDialog.onSaved(3, [
+          { code: 'FR', status: 'VISITED' },
+          // The UK is lived in already: nothing new
+          { code: 'GB', status: 'VISITED' },
+          { code: 'JP', status: 'LIVED' },
+          // A wish, now visited
+          { code: 'PE', status: 'VISITED' },
+        ]);
+      });
+      // Queued before the dialog closes, the map read again meanwhile
+      expect(acts.refresh).toHaveBeenCalled();
+      expect(celebration()).toEqual({ kind: 'country', code: 'FR', status: 'VISITED', firstVisitedOn: null });
+      act(() => panelProps.CelebrationDialog.onClose());
+      await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'JP', status: 'LIVED', firstVisitedOn: null }));
+      act(() => panelProps.CelebrationDialog.onClose());
+      await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'PE', status: 'VISITED', firstVisitedOn: null }));
+      act(() => panelProps.CelebrationDialog.onClose());
+      expect(panel('CelebrationDialog')).toBeNull();
+      // Nothing tied or dated, as before
+      expect(acts.setVisit).not.toHaveBeenCalled();
+    });
+
+    it('celebrates nothing from "Where have you been?" while the viewer has turned it off', async () => {
+      seenDialogs();
+      const { panel, click, q } = open({ settings: { ...SETTINGS, showCelebrations: false } });
+      await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
+      click('tool countries');
+      await waitFor(() => expect(panelProps.CountryListPanel).toBeTruthy());
+      act(() => panelProps.CountryListPanel.onQuickFill());
+      await waitFor(() => expect(panel('QuickFillDialog')).not.toBeNull());
+      await act(async () => {
+        await panelProps.QuickFillDialog.onSaved(1, [{ code: 'FR', status: 'VISITED' }]);
       });
       expect(panel('CelebrationDialog')).toBeNull();
     });

@@ -44,7 +44,8 @@ function ChallengeUnproved({ challenge }) {
         {unprovedWords(challenge, total)}
       </h3>
       <p className='text-xs opacity-80'>{challenge.photosOnly ? 'They count once they have one.' : 'They count already; a photo backs them up.'} Each opens where its photo goes.</p>
-      <ul className='grid grid-flow-row gap-1 text-sm sm:grid-cols-2'>
+      {/* As many columns as fit, each at least 11rem (22 Dec 2026, the user's wish: two looked silly on a wide card) */}
+      <ul className='grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-x-6 gap-y-1 text-sm' data-unproved-list=''>
         {items.map((ref) => {
           const link = linkFor(ref, challenge.myMap.id);
           const key = `${ref.kind}:${ref.code ?? ''}:${ref.landmarkId ?? ref.capitalKey ?? ref.itemKey ?? ref.bucketItemId ?? ref.tripId ?? ''}`;

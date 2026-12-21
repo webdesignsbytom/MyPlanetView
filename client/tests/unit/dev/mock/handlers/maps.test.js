@@ -630,6 +630,26 @@ describe('uploading a photo', () => {
     expect((await post(`/api/maps/${HOME_MAP}/photos`, { photoId: data.photo.id, variants: [] })).status).toBe(400);
   });
 
+  // 22 Dec 2026, the user's wish: an upload dates the country it puts on the map, as the photo scan
+  // does, and says when it's new (the map celebrates it), as the server's markPhotoPlaceInDB
+  it('dates a new country from the camera’s day and says it’s new; an older photo moves it earlier', { timeout: 20000 }, async () => {
+    db().visits = db().visits.filter((v) => !(v.mapId === HOME_MAP && v.countryCode === 'KE'));
+    const nairobi = { latitude: -1.2864, longitude: 36.8172 };
+    const first = await uploadPhoto(HOME_MAP, { save: { ...nairobi, takenAt: '2019-05-04T23:30:00Z', takenOn: '2019-05-05' } });
+    expect(first.status).toBe(201);
+    expect(first.data.newPlace).toBe('KE');
+    expect(visit(HOME_MAP, 'KE')).toMatchObject({ status: 'VISITED', source: 'PHOTO', firstVisitedOn: '2019-05-05' });
+    const older = await uploadPhoto(HOME_MAP, { save: { ...nairobi, takenAt: '2018-02-10T09:00:00Z' } });
+    expect(older.data.newPlace).toBeNull();
+    expect(visit(HOME_MAP, 'KE').firstVisitedOn).toBe('2018-02-10');
+    await uploadPhoto(HOME_MAP, { save: { ...nairobi, takenAt: '2024-07-01T09:00:00Z' } });
+    expect(visit(HOME_MAP, 'KE').firstVisitedOn).toBe('2018-02-10');
+    // A photo with no date marks it, never dates it
+    db().visits = db().visits.filter((v) => !(v.mapId === HOME_MAP && v.countryCode === 'PE'));
+    expect((await uploadPhoto(HOME_MAP, { save: { countryCode: 'PE' } })).data.newPlace).toBe('PE');
+    expect(visit(HOME_MAP, 'PE').firstVisitedOn).toBeNull();
+  });
+
   it('uses the chosen country with no GPS, and keeps an Economy map’s print copy', { timeout: 20000 }, async () => {
     setMockPlan(USER, 'FREE', 0);
     expect((await post(`/api/maps/${HOME_MAP}/photos/presign`, { files: files('ORIGINAL') })).message).toBe('Economy keeps a print-quality copy, not the original.');

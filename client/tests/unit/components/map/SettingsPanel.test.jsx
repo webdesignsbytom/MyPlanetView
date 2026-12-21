@@ -24,6 +24,11 @@ const { section } = vi.hoisted(() => ({
 vi.mock('@/components/map/MapHomeSection', () => section('home'));
 vi.mock('@/components/map/MapDownloadSection', () => section('download'));
 vi.mock('@/components/map/MapImportSection', () => section('import'));
+// Only with a way to add photos, as the real one (tested in MapAddPhotosSection.test.jsx)
+vi.mock('@/components/map/MapAddPhotosSection', () => ({
+  default: ({ onAddPhotos, scanHref }) =>
+    onAddPhotos || scanHref ? <button type='button' data-section='addPhotos' data-scan={scanHref || ''} onClick={onAddPhotos || undefined} /> : null,
+}));
 vi.mock('@/components/map/MapUpgradeSection', () => section('upgrade'));
 vi.mock('@/components/map/MainMapSection', () => section('main'));
 vi.mock('@/components/map/DeleteMapSection', () => section('delete'));
@@ -137,6 +142,27 @@ describe('SettingsPanel', () => {
     expect(container.querySelectorAll('[data-settings-section]').length).toBe(items(container).length);
   });
 
+  // 22 Dec 2026, the user's wish: Life's One Shots' slim tickets, with smaller notches and bigger icons
+  it('draws each part as a slim ticket, its icon on the stub, the one showing burgundy', () => {
+    const { container } = open();
+    const tickets = [...container.querySelectorAll('[data-settings-item]')].map((button) => button.closest('li'));
+    for (const ticket of tickets) {
+      expect(ticket.className.split(' ')).toEqual(expect.arrayContaining(['stub-ticket', 'stub-ticket-slim', 'relative', 'overflow-hidden']));
+      const notches = ticket.querySelectorAll('.stub-ticket-notch');
+      expect(notches).toHaveLength(2);
+      expect(notches[0].className).toContain('size-3.5');
+      const stub = ticket.querySelector('[data-settings-stub]');
+      expect(stub.className).toContain('border-dashed');
+      expect(stub.querySelector('svg').getAttribute('class')).toContain('h-6');
+    }
+    const style = container.querySelector('[data-settings-item="style"]').closest('li');
+    expect(style.className).toContain('stub-ticket-chosen');
+    expect(style.className).not.toContain('stub-ticket-link');
+    choose('Map details');
+    expect(style.className).toContain('stub-ticket-link');
+    expect(container.querySelector('[data-settings-item="details"]').closest('li').className).toContain('stub-ticket-chosen');
+  });
+
   it('keeps room between the part’s words and its scrollbar, and never scrolls sideways', () => {
     const { container } = open();
     const part = container.querySelector('[data-settings-part]');
@@ -198,6 +224,18 @@ describe('SettingsPanel', () => {
     const { container } = open();
     choose('Import and download');
     expect(sections(container)).toEqual(['import', 'copies', 'download']);
+  });
+
+  // 22 Dec 2026, the user's wish: the ways to add photos, first, for anyone lost on a big site
+  it('puts the ways to add photos first under “Import and download”, when the map gives them', () => {
+    const onAddPhotos = vi.fn();
+    const { container } = open({ onAddPhotos, scanHref: '/scan?map=map-1' });
+    choose('Import and download');
+    expect(sections(container)).toEqual(['addPhotos', 'import', 'copies', 'download']);
+    const add = container.querySelector('[data-section="addPhotos"]');
+    expect(add.getAttribute('data-scan')).toBe('/scan?map=map-1');
+    fireEvent.click(add);
+    expect(onAddPhotos).toHaveBeenCalledTimes(1);
   });
 
   // Job 3 (10 Dec 2026): the owner's free month for whoever opens their links

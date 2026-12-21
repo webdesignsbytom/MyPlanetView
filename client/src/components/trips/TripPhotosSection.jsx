@@ -69,6 +69,7 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVer
   // isn't paid for takes no photos, so adding is locked with the reason
   const uploadRules = trip.uploadRules || null;
   const isOwner = trip.role === 'OWNER';
+  const canAdd = canEdit && !uploadRules?.locked;
   const canDownload = (canEdit || locked) && !shareCode && photos.photos.length > 0;
   // Some of its photos as a slideshow with its own link (25 Nov 2026; docs/API.md "Photo
   // slideshows"): the map's editors (`canDelete`: an editor role on the map, or owning it)
@@ -79,17 +80,18 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVer
   return (
     <UpgradeMapContext.Provider value={upgradeMap}>
     <PaperCard strip title='Photos' titleId='trip-photos-heading' action={play}>
-      {canEdit && uploadRules?.locked ? (
-        <LockedMapNote isOwner={isOwner} />
-      ) : canEdit ? (
-        <div className='grid justify-items-start'>
-          <Button onClick={() => setUploading(true)}>Add photos</Button>
-        </div>
-      ) : null}
-      {canDownload || canShareShow ? (
-        <div className='grid justify-start gap-2 sm:grid-flow-col'>
-          {canDownload ? <PrintDownload scope={{ tripId: trip.id }} title={trip.title} /> : null}
-          {canShareShow ? <ShareShow mapId={trip.mapId} source={source} defaultTitle={trip.title} /> : null}
+      {canEdit && uploadRules?.locked ? <LockedMapNote isOwner={isOwner} /> : null}
+      {/* Its buttons on one row where all three fit, from md (22 Dec 2026, the user's wish: "Add
+          photos" had a row to itself); from sm the two after it side by side under it */}
+      {canAdd || canDownload || canShareShow ? (
+        <div className='grid justify-items-start gap-2 md:grid-flow-col md:justify-start' data-trip-photo-buttons=''>
+          {canAdd ? <Button onClick={() => setUploading(true)}>Add photos</Button> : null}
+          {canDownload || canShareShow ? (
+            <div className='grid justify-start gap-2 sm:grid-flow-col'>
+              {canDownload ? <PrintDownload scope={{ tripId: trip.id }} title={trip.title} /> : null}
+              {canShareShow ? <ShareShow mapId={trip.mapId} source={source} defaultTitle={trip.title} /> : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
       <PhotoGrid

@@ -114,6 +114,15 @@ test.describe('Challenges for almost anything', () => {
     await expect(page.getByRole('dialog', { name: 'Austria' })).toBeVisible();
   });
 
+  test('on a wide screen what has no photo is listed in more than two columns', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(TWO_YEARS);
+    const list = page.locator('[data-unproved-list]');
+    await expect(list).toBeVisible();
+    const columns = await list.evaluate((ul) => getComputedStyle(ul).gridTemplateColumns.split(' ').length);
+    expect(columns).toBeGreaterThan(2);
+  });
+
   test('start one of each kind: all time, your own results and a list', async ({ page }) => {
     await page.goto('/challenges');
     const start = page.getByRole('region', { name: 'Start a challenge' });

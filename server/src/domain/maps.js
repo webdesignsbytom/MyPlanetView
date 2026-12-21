@@ -381,6 +381,20 @@ export const createMissingVisits = async (mapId, places, source, db = prisma) =>
 });
 
 /**
+ * A photo's place (an upload, or a photo given a country): marked visited where it isn't visited
+ * or lived in (createMissingVisits: a wish becomes a visit, the South Pole brings Antarctica),
+ * then, with the photo's `day`, each of them given it as its first visit where the visit has none
+ * or a later one (22 Dec 2026, the user's wish: as the photo scan dates them). In the caller's
+ * transaction. -> whether the place itself is newly visited (the map celebrates it)
+ */
+export const markPhotoPlaceInDB = async (tx, mapId, place, day) => {
+  const before = await tx.countryVisit.findUnique({ where: { mapId_countryCode: { mapId, countryCode: place } }, select: { status: true } });
+  await createMissingVisits(mapId, [place], 'PHOTO', tx);
+  if (day) await setFirstVisitsIfEarlierInDB(mapId, new Map(withParentPlaces([place]).map((code) => [code, day])), tx);
+  return !before || before.status === 'WANT_TO_GO';
+};
+
+/**
  * Each place's first visit becomes its date where the visit has none or a later one, in one
  * statement (the photo scan sends up to 300; job 17). `firstVisits` is a Map of place -> Date
  * (a UTC midnight). -> how many visits took their date

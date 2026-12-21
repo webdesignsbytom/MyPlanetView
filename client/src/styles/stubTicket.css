@@ -99,9 +99,27 @@
 .stub-ticket-you {
   border-color: var(--atlas-gold);
 }
+/* A slim ticket's dashed line drawn again over its photo (`stub-ticket-line`, above): the photo
+   album's list down its side (components/photos/album/AlbumSidebar.jsx; 22 Dec 2026). The slim
+   ticket's own line, 5px in from its edge, as the span sits 1px inside the border */
+.stub-ticket-slim > .stub-ticket-line {
+  border-radius: 11px;
+  outline-offset: -4px;
+}
 .stub-ticket-notch {
   border: 1px solid var(--atlas-gold-muted);
   background-color: color-mix(in srgb, var(--set-card, var(--atlas-panel)), var(--set-card-end, var(--atlas-deep)));
+}
+/* The one showing of a list of slim tickets (`stub-ticket-chosen`): Life's One Shots' chapter
+   index (components/oneShots/OneShotChapters.jsx; 22 Dec 2026, the user's pick from the design
+   lab): burgundy, the site's chosen colour, with the brighter gold edge. Wide screens only, where
+   its chapter shows beside it; on a phone the index is all there is until one is pressed (the
+   same test as the `nophone:` variant, styles/index.css) */
+@media (min-width: 768px) and (min-height: 500px) {
+  .stub-ticket-chosen {
+    border-color: var(--atlas-gold);
+    background-image: linear-gradient(var(--atlas-red-top), var(--atlas-red) 70%, var(--atlas-red-deep));
+  }
 }
 /* A ticket whose message the page moved focus to (components/account/accountParts.jsx AccountAlert,
    21 Dec 2026): the keyboard's ring round the whole ticket, never a box round its words; none after

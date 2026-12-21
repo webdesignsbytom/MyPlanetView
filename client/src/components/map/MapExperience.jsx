@@ -188,7 +188,7 @@ const initialUi = {
   // it went back to the bare map), rather than leaving it open under it, for less on the screen:
   // { panel: 'country', code } for a ticket's "Add photos" and "Plan a trip" (BACK_FROM),
   // { panel: 'countries' } for the country list's Strings and Capital cities, { panel:
-  // 'settings' } for Settings' link to Strings, and { panel: 'trips' } for the trips panel's
+  // 'settings' } for Settings' link to Strings and its "Add photos", and { panel: 'trips' } for the trips panel's
   // "Plan a new trip"
   back: null,
 };
@@ -197,7 +197,7 @@ const initialUi = {
 const BACK_FROM = {
   country: ['upload', 'planTrip'],
   countries: ['strings', 'capitals'],
-  settings: ['strings'],
+  settings: ['strings', 'upload'],
   trips: ['planTrip'],
 };
 
@@ -235,7 +235,8 @@ function uiReducer(state, action) {
       return { ...state, panel: action.panel, uploadCountry: null, planCountry: null, back: null };
     case 'fromList':
       // Strings or Capital cities from the country list, or Strings from Settings' Custom design
-      // (18 Dec 2026): closing it opens the list or Settings again
+      // (18 Dec 2026), or the upload panel from Settings' Import and download (22 Dec 2026):
+      // closing it opens the list or Settings again
       return {
         ...state,
         panel: action.panel,
@@ -703,23 +704,31 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       () => setQuickFillChecked(true),
     );
   }, [dataReady, welcomeChecked, welcomeOpen, askCountries, quickFillChecked, onChangeSetting]);
-  const refreshAfterQuickFill = actions?.refresh;
-  const quickFillSaved = useCallback(async () => {
-    await refreshAfterQuickFill?.();
-    checkAchievements();
-  }, [refreshAfterQuickFill, checkAchievements]);
+
+  // The celebration (CelebrationDialog; 24 Nov 2026, the user's wish): stars, the model and the
+  // passport's stamp, when the viewer's own tick or confirmed photo stamps a landmark for the
+  // first time, or they mark a country visited or lived in from its ticket, the country list or
+  // "Where have you been?" (22 Dec 2026, the user's wish: one for each country it adds). Not
+  // while `showCelebrations` is off. They queue (24 Nov 2026, the user's wish): a tick that marks
+  // a new country plays the landmark's, then the country's once it's closed. Here, above the
+  // tips, which wait for them; `celebrate` is further down.
+  const celebrationsWanted = settings.showCelebrations !== false;
+  // Each with its own number, so the next one opens afresh
+  const [celebrations, setCelebrations] = useState([]);
+  const celebrationCount = useRef(0);
+  const celebration = celebrations[0]?.value ?? null;
 
   // The tips (MapTipsDialog; 17 Nov 2026, the user's wish), once the loading screen lifts:
   // once a visit, on whichever map opens first, while the viewer's `showTips` is on. Its box
   // turns the setting off without closing it. After "Where have you been?" when that opens,
-  // and once the cookie pop-up is answered, which would otherwise cover them on a phone
-  // (26 Nov 2026, the audit).
+  // and the celebrations of what it added (22 Dec 2026), and once the cookie pop-up is
+  // answered, which would otherwise cover them on a phone (26 Nov 2026, the audit).
   const tipsWanted = settings.showTips !== false;
   const [tipsOpen, setTipsOpen] = useState(false);
   // Whether the tips have had their turn (shown, or not to show), for the Christmas pop-up below
   const [tipsSettled, setTipsSettled] = useState(false);
   useEffect(() => {
-    if (!dataReady || !quickFillChecked || quickFill || !cookiesAnswered) return;
+    if (!dataReady || !quickFillChecked || quickFill || celebration || !cookiesAnswered) return;
     if (!tipsWanted) {
       setTipsSettled(true);
       return;
@@ -739,7 +748,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         () => {},
       )
       .finally(() => setTipsSettled(true));
-  }, [dataReady, tipsWanted, quickFillChecked, quickFill, cookiesAnswered]);
+  }, [dataReady, tipsWanted, quickFillChecked, quickFill, celebration, cookiesAnswered]);
 
   // "Try the Christmas theme" (ChristmasInviteDialog; 3 Dec 2026, the user's wish: a pop-up from
   // 1 December with a picture of the snowy map): in December, for the owner or a co-owner on a
@@ -904,20 +913,6 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   const stampedLandmarks = useMemo(() => new Set([...photoStamped, ...tickedLandmarks]), [photoStamped, tickedLandmarks]);
   const setLandmarkBeen = canChange ? actions?.setLandmarkBeen : null;
 
-  // The celebration (CelebrationDialog; 24 Nov 2026, the user's wish): stars, the model and the
-  // passport's stamp, when the viewer's own tick or confirmed photo stamps a landmark for the
-  // first time, or they mark a country visited or lived in from its ticket or the country list
-  // (24 Nov 2026, the user's wish). Never for many at once ("Where have you been?"), and not
-  // while `showCelebrations` is off.
-  // What was stamped and visited before a change is read from refs, so the handlers keep
-  // their identity. They queue (24 Nov 2026, the user's wish): a tick that marks a new country
-  // plays the landmark's, then the country's once it's closed.
-  const celebrationsWanted = settings.showCelebrations !== false;
-  // Each with its own number, so the next one opens afresh
-  const [celebrations, setCelebrations] = useState([]);
-  const celebrationCount = useRef(0);
-  const celebration = celebrations[0]?.value ?? null;
-
   // "Make your own map" for someone signed out on a share link (docs/API.md "Where sign-ups
   // come from"; 10 Dec 2026, job 3): a tag in the notes column, and a card from the foot once
   // they've opened three countries, spent a minute on the map, or seen a slideshow's end
@@ -936,15 +931,18 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   useEffect(() => {
     if (ui.panel === 'country' && ui.selectedCode && canChange && celebrationsWanted) preloadOutlineDetail(ui.selectedCode);
   }, [ui.panel, ui.selectedCode, canChange, celebrationsWanted]);
+  // The celebration (its state is above, with the tips). What was stamped and visited before a
+  // change is read from refs, so the handlers keep their identity. -> a promise, settled once
+  // they're queued
   const celebrate = useCallback(
     (...next) => {
-      if (!celebrationsWanted) return;
+      if (!celebrationsWanted || !next.length) return Promise.resolve();
       // The landmarks too (its name, stamp and "Been to 6 of 58"), so it opens at its size
       // (25 Nov 2026, the user's report: it grew a little as it opened), and a small place's
       // detailed outline (17 Dec 2026, the user's report: Bali was a jagged polygon), so it
       // opens with it: waited for up to OUTLINE_WAIT_MS, after which it's drawn when here
       const outlines = Promise.all(next.map(celebrationOutlineCode).filter(Boolean).map(preloadOutlineDetail));
-      Promise.all([CelebrationDialog.preload(), preloadLandmarks(), Promise.race([outlines, wait(OUTLINE_WAIT_MS)])]).then(
+      return Promise.all([CelebrationDialog.preload(), preloadLandmarks(), Promise.race([outlines, wait(OUTLINE_WAIT_MS)])]).then(
         () => setCelebrations((queue) => [...queue, ...next.map((value) => ({ id: (celebrationCount.current += 1), value }))]),
         () => {},
       );
@@ -1152,6 +1150,17 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
     photosChanged();
     checkAchievements();
   }, [photosChanged, checkAchievements]);
+  // The upload panel's batch done: badges and goals asked once, and each place its photos made
+  // visited celebrated, dated by its earliest photo of the batch as the server dated it (22 Dec
+  // 2026, the user's wish: as the photo scan, a country's ticket and the country list celebrate a
+  // new country)
+  const uploadBatchDone = useCallback(
+    (newPlaces = []) => {
+      checkAchievements();
+      celebrate(...newPlaces.map(({ code, firstVisitedOn }) => ({ kind: 'country', code, status: 'VISITED', firstVisitedOn: firstVisitedOn || null })));
+    },
+    [checkAchievements, celebrate],
+  );
 
   const selectCountry = useCallback((code) => dispatch({ type: 'selectCountry', code }), []);
   const showCountry = useCallback(
@@ -1307,6 +1316,27 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
     },
     [tieToPrevious, refreshMap, checkAchievements, celebrate],
   );
+  // "Where have you been?" saved (QuickFillDialog `onSaved`): the map read again and the badges
+  // asked again, and each country it newly marked visited or lived in celebrated in turn, in the
+  // order ticked (22 Dec 2026, the user's wish: "i need the celebration animations to play for
+  // each country"), undated as from the country list. Queued before the dialog closes, so the
+  // tips (and the pop-ups after them) wait until the last is closed.
+  const quickFillSaved = useCallback(
+    async (added, ticked = []) => {
+      const before = visitsRef.current || {};
+      const marked = ticked
+        .filter(({ code, status }) => celebratesVisit(before[code] ?? null, status))
+        .map(({ code, status }) => ({
+          kind: 'country',
+          code,
+          status,
+          firstVisitedOn: visitRowsRef.current.find((v) => v.countryCode === code)?.firstVisitedOn || null,
+        }));
+      await Promise.all([refreshMap?.(), celebrate(...marked)]);
+      checkAchievements();
+    },
+    [refreshMap, celebrate, checkAchievements],
+  );
 
   // A tool from the toolbar or the phone's menu: whatever was open closes (uiReducer 'tool'),
   // string mode too. 'tips' (Settings' "Show the tips", 24 Nov 2026) opens the tips, or shuts them.
@@ -1444,6 +1474,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             onShowShortcuts={() => setShortcutsOpen(true)}
             // The strings' colours, from Custom design (18 Dec 2026): closing Strings comes back here
             onOpenStrings={canEdit ? () => dispatch({ type: 'fromList', panel: 'strings' }) : null}
+            // Import and download's "Add photos" (closing the upload panel comes back) and "Scan a
+            // folder of photos" (22 Dec 2026, the user's wish)
+            onAddPhotos={canEdit ? () => dispatch({ type: 'fromList', panel: 'upload' }) : null}
+            scanHref={canManage ? scanPath(map.id) : null}
             onClose={close}
           />
         );
@@ -1675,7 +1709,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             videoCounts={map.videoCounts || null}
             isOwner={isOwner}
             onUploaded={photosChanged}
-            onBatchDone={checkAchievements}
+            onBatchDone={uploadBatchDone}
             onClose={close}
           />
         ) : null;

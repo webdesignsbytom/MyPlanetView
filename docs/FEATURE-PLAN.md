@@ -8,7 +8,7 @@ Last updated: 10 December 2026.
 
 ## Left from features already built
 
-- **The visited-country animation on the map itself:** a country marked visited or lived in fills in with its colour (or is scratched off) and its star sticker is pressed on like a stamp, a plain change with reduced motion; and one summary screen after "Where have you been?". The celebration screen and the map reveal video are built (HISTORY.md, "A visited-country animation").
+- **The visited-country animation on the map itself:** a country marked visited or lived in fills in with its colour (or is scratched off) and its star sticker is pressed on like a stamp, a plain change with reduced motion. ("Where have you been?" celebrates each country it adds in turn since 22 Dec 2026, the user's choice, instead of one summary screen.) The celebration screen and the map reveal video are built (HISTORY.md, "A visited-country animation").
 - **The 3D landmark models on the world map,** once zoomed in really far (the user's wish: not before), and perhaps on the landmark cards and passport stamps.
 - **Collector's counts:** the Travelers' Century Club's 330 places and NomadMania's regions, once each says we may use its list. The UN's 193 are built.
 - **Capital cities:** Israel's, Palestine's and Western Sahara's wait on the guides' wording (todo.md, section 3).

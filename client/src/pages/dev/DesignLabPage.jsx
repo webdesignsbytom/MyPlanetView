@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 // Constants
 import { DEV_DESIGN_LAB_PAGE_URL, MAP_PAGE_URL } from '@/utils/constants/routes';
 // Data
@@ -12,6 +13,9 @@ import { SIGN_UP_LOOKS } from '@/utils/designLab/signUpOptions';
 import { BAR_NAME_LOOKS } from '@/utils/designLab/barNameOptions';
 import { SHARE_DIALOG_DESIGNS } from '@/utils/designLab/shareDialogOptions';
 import { SHARE_LINK_DESIGNS } from '@/utils/designLab/shareLinkOptions';
+import { CHAPTER_DESIGNS } from '@/utils/designLab/chapterOptions';
+import { PHOTO_LIST_DESIGNS } from '@/utils/designLab/photoListOptions';
+import { FAQ_PANEL_DESIGNS } from '@/utils/designLab/faqPanelOptions';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import SitePage from '@/components/site/SitePage';
@@ -25,6 +29,10 @@ import CtaSample from '@/components/designLab/CtaSample';
 import SignUpSample from '@/components/designLab/SignUpSample';
 import BarNameSample from '@/components/designLab/BarNameSample';
 import ShareDialogSample from '@/components/designLab/shareDialog/ShareDialogSample';
+import ChapterListSample from '@/components/designLab/ChapterListSample';
+import PhotoListSample from '@/components/designLab/PhotoListSample';
+import FaqPanelSample from '@/components/designLab/FaqPanelSample';
+import BackToTop from '@/components/designLab/BackToTop';
 import {
   ShareLinkChatSample,
   ShareLinkListSample,
@@ -39,6 +47,27 @@ const SHARE_LINK_SAMPLES = { now: ShareLinkNowSample, chat: ShareLinkChatSample,
 // The bucket list the numbers cards show: 8 things, 2 ticked off
 const SAMPLE_PROGRESS = { items: 8, done: 2 };
 const NOTHING = () => {};
+// The page's sections in order, each its heading's id and a short name, for the buttons at the top
+// (22 Dec 2026, the user's wish: "add some selector buttons at the top of the dev page so i dont
+// have to keep scrolling to sections"). A new section goes here too
+const SECTIONS = Object.freeze([
+  { id: 'lab-faq-panels', name: 'FAQ panels' },
+  { id: 'lab-photo-list', name: 'Album’s list view' },
+  { id: 'lab-chapters', name: 'Chapter lists' },
+  { id: 'lab-share-dialog', name: 'Share dialog' },
+  { id: 'lab-share-link', name: 'Share the link' },
+  { id: 'lab-bar-name', name: 'Bar’s name' },
+  { id: 'lab-sign-up', name: 'Bar’s Sign Up' },
+  { id: 'lab-albums', name: 'Photos by trip' },
+  { id: 'lab-actions', name: 'Ticket’s buttons' },
+  { id: 'lab-tabs', name: 'Tabs' },
+  { id: 'lab-side-tabs', name: 'Menu tab’s shape' },
+  { id: 'lab-more-tabs', name: 'More new tabs' },
+  { id: 'lab-loaders', name: 'Loading' },
+  { id: 'lab-cards', name: 'Bucket list’s card' },
+  { id: 'lab-ctas', name: 'Closing banners' },
+]);
+
 // The first three sections keep the lab's first width; the numbers cards are as wide as on the
 // bucket list's page, which is wider
 const FIRST_WIDTH = 'w-full max-w-6xl';
@@ -64,7 +93,16 @@ const FIRST_WIDTH = 'w-full max-w-6xl';
  * clear gap"). Last, "Closing banners" (19 Dec 2026, the user's wish: "add each one to the
  * design-lab page with a link to where each of them are"): every page's call to action at its
  * foot, by that page's own component at its width there, with links to it
- * (utils/designLab/ctaOptions.js).
+ * (utils/designLab/ctaOptions.js). At the top, a button for each section, each a link to its
+ * heading (22 Dec 2026, the user's wish), with "Back to top" at the window's foot once scrolled
+ * down (components/designLab/BackToTop.jsx), and first "Chapter lists" (the same day, the user's wish:
+ * "make a section where we try out new designs for these button groups", Life's One Shots' chapter
+ * index; utils/designLab/chapterOptions.js). Above it since then, "The photo album's list view" (the
+ * same day, the user's wish: "any ideas for imporving the list view display of photos? lot of
+ * wasted space and ugly design. maybe do some examples on the dev page for me";
+ * utils/designLab/photoListOptions.js), each at the gallery's width, or a phone's. Above that, "FAQ
+ * panels" (the same day, the user's wish: "can we do some redesigns on the dev page for the faq
+ * panels"; utils/designLab/faqPanelOptions.js), each with the FAQ's first group at its width there.
  */
 function DesignLabPage() {
   const pageHelmet = helmetData[DEV_DESIGN_LAB_PAGE_URL];
@@ -135,7 +173,90 @@ function DesignLabPage() {
         <div className='justify-self-start'>
           <CheckboxInput id='design-lab-phone' checked={phone} onChange={(e) => setPhone(e.target.checked)} label='As wide as a phone' />
         </div>
+        {/* Each a link to its section's heading (#lab-…), which the router scrolls to */}
+        <nav aria-label='Sections' className='pt-2'>
+          <ul className='grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-2' data-lab-sections=''>
+            {SECTIONS.map((section) => (
+              <li key={section.id} className='grid'>
+                <Link to={`${DEV_DESIGN_LAB_PAGE_URL}#${section.id}`} className='btn-paper [--btn-size:1rem]' data-lab-section={section.id}>
+                  {section.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </header>
+
+      {/* 22 Dec 2026, the user's wish: "can we do some redesigns on the dev page for the faq panels" */}
+      <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-faq-panels'>
+        <h2 id='lab-faq-panels' className='font-atlas text-2xl text-ground-title'>
+          FAQ panels
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          The FAQ page’s group of questions, first its rows as they are now, then new designs, each with the page’s own first group, “Your map”, at about its width there, in the site’s card as the account page’s are: the title on the lighter strip with its icon, the gold rule under it. The first question is open to show its answer; press the others, one open at a time as on the page. Tick “As wide as a phone” to see them on one.
+        </p>
+        <ol className='grid gap-y-12'>
+          {FAQ_PANEL_DESIGNS.map((design, i) => (
+            <li key={design.id} className='grid content-start gap-3' data-lab-faq-panel-design={design.id}>
+              <h3 className='text-base font-semibold text-ground-title'>
+                {i + 1}. {design.name}
+              </h3>
+              <p className='max-w-3xl text-sm text-ground-muted'>{design.about}</p>
+              <FaqPanelSample design={design.id} narrow={phone} />
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {divider()}
+
+      {/* 22 Dec 2026, the user's wish: "any ideas for imporving the list view display of photos?
+          lot of wasted space and ugly design. maybe do some examples on the dev page for me" */}
+      <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-photo-list'>
+        <h2 id='lab-photo-list' className='font-atlas text-2xl text-ground-title'>
+          The photo album’s list view
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          The photo album’s list (its list button, beside the tiles), first as it is now, then new designs, each with the same six photos under their months on the album panel’s navy, about as wide as its gallery on a laptop. Tick “As wide as a phone” to see them on one. The trips, tags, the video and the hidden photo are made up; pressing a photo does nothing here.
+        </p>
+        <ol className='grid gap-y-12'>
+          {PHOTO_LIST_DESIGNS.map((design, i) => (
+            <li key={design.id} className='grid content-start gap-3' data-lab-photo-list-design={design.id}>
+              <h3 className='text-base font-semibold text-ground-title'>
+                {i + 1}. {design.name}
+              </h3>
+              <p className='max-w-3xl text-sm text-ground-muted'>{design.about}</p>
+              <PhotoListSample design={design.id} narrow={phone} />
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {divider()}
+
+      {/* 22 Dec 2026, the user's wish, of Life's One Shots' chapter index: "make a section where we
+          try out new designs for these button groups". Each at the index's width */}
+      <section className='grid gap-4' aria-labelledby='lab-chapters'>
+        <h2 id='lab-chapters' className='font-atlas text-2xl text-ground-title'>
+          Chapter lists
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          Life’s One Shots’ chapter index, the list down the side of its panel, first as it was, then new designs. The one marked (now) is the site’s. Each is drawn with the Journeys list on the panel’s navy and can be pressed; the one showing is burgundy in every design. The counts of what’s been done are made up.
+        </p>
+        <ol className='grid grid-cols-[repeat(auto-fill,minmax(20rem,1fr))] gap-x-8 gap-y-10'>
+          {CHAPTER_DESIGNS.map((design, i) => (
+            <li key={design.id} className='grid content-start gap-3' data-lab-chapter-design={design.id}>
+              <h3 className='text-base font-semibold text-ground-title'>
+                {i + 1}. {design.name}
+              </h3>
+              <p className='text-sm text-ground-muted'>{design.about}</p>
+              <ChapterListSample design={design.id} name={design.name} />
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {divider()}
 
       {/* 21 Dec 2026, the user's wish: "i think we need a bit of a redesign for the share modal ...
           copy it onto the design lab page and then do a couple of new designs below it"; then, of
@@ -405,6 +526,8 @@ function DesignLabPage() {
           ))}
         </ol>
       </section>
+
+      <BackToTop />
     </SitePage>
   );
 }

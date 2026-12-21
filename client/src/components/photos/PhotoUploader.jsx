@@ -16,6 +16,7 @@ import useSplitUk from '@/hooks/useSplitUk';
 import { runWithConcurrencyLimit } from '@/utils/functions/runWithConcurrencyLimit';
 import { VIDEO_MAX_SECONDS } from '@/utils/constants/plans';
 import { VIDEO_MAX_BYTES, uploadPhoto } from '@/utils/photos/uploadPhoto';
+import { takenDay } from '@/utils/photos/takenDay';
 import { VIDEOS_ARE_FIRST_CLASS, uploadVideo } from '@/utils/photos/uploadVideo';
 import { isVideoFile } from '@/utils/photos/videoFile';
 import { photoTripChoices } from '@/utils/photos/photoTripChoices';
@@ -60,8 +61,10 @@ function placeNote(photo, { video, hadLocation, chosen }) {
 // Photos without a location, or with one at sea, go in `country` (if chosen); with
 // neither, they're listed under Unplaced photos. Videos keep no location, so they always
 // go in `country` (docs/API.md, "Videos"). `onUploaded` gets each new photo, and
-// `onBatchDone` runs once a batch has finished (whatever came of each), when at least one
-// photo of it was saved.
+// `onBatchDone(newPlaces)` runs once a batch has finished (whatever came of each), when at least
+// one photo of it was saved: `newPlaces` the places its photos made visited, each once, in the
+// order they came, as `{ code, firstVisitedOn }` (the server's `newPlace`, dated by its earliest
+// photo of the batch, as the server dates it; the map page celebrates them, 22 Dec 2026).
 // The map owner's plan (docs/API.md, "Map limits"):
 // - `uploadRules` ({ keepsOriginals, photosPerCountry, videos, locked }): a locked map takes
 //   no photos; Economy keeps a print copy instead of the original; `videos` (First Class
@@ -248,6 +251,9 @@ function PhotoUploader({
     setItems((prev) => (previews ? [...prev, ...added] : [...added, ...prev]));
 
     let saved = 0;
+    const newPlaces = [];
+    // Each place's earliest day taken in this batch, as the camera wrote it (the server's first visit)
+    const earliest = {};
     // The first refusal at a plan's limit (a country filled up mid-batch, the storage): the
     // dialog opens once the batch is done
     let limitError = null;
@@ -262,7 +268,7 @@ function PhotoUploader({
       };
       const onStage = (stage) => update(item.id, { stage });
       try {
-        const { photo, hadLocation } = item.video
+        const { photo, hadLocation, newPlace } = item.video
           ? await uploadVideo({
               mapId,
               tripId: item.tripId,
@@ -280,6 +286,9 @@ function PhotoUploader({
           file: null,
         });
         saved += 1;
+        if (newPlace && !newPlaces.includes(newPlace)) newPlaces.push(newPlace);
+        const day = takenDay(photo?.takenAt);
+        if (photo?.countryCode && day && (!earliest[photo.countryCode] || day < earliest[photo.countryCode])) earliest[photo.countryCode] = day;
         onUploaded?.(photo);
       } catch (err) {
         if (err?.planLimit && !limitError) limitError = err;
@@ -288,7 +297,7 @@ function PhotoUploader({
     });
     if (saved) {
       trackPhotosUploaded(saved);
-      onBatchDone?.();
+      onBatchDone?.(newPlaces.map((code) => ({ code, firstVisitedOn: earliest[code] ?? null })));
     }
     if (limitError) upgrade.fromError(limitError, { isOwner });
   };

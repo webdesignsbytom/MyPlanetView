@@ -315,7 +315,7 @@ export const helmetData = {
   },
   [SCAN_PAGE_URL]: {
     pageName: 'Scan your photos',
-    desc: `Colour in your ${CompanyName} map from a folder of your photos: where and when each was taken, read on your own device.`,
+    desc: `Map your travels on ${CompanyName} from a folder of your photos: where and when each was taken, read on your own device.`,
     indexing: 'noindex,nofollow',
   },
 

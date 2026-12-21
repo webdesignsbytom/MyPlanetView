@@ -61,6 +61,9 @@ function SettingsPanel({
   onShowShortcuts = null,
   // The Strings panel, where the strings' colours are (Custom design's link)
   onOpenStrings = null,
+  // Import and download's ways to add photos: the upload panel, and the photo scan's address (22 Dec 2026)
+  onAddPhotos = null,
+  scanHref = null,
   seasonalStyles = undefined,
   onChristmasSwap = null,
   onClose,
@@ -170,6 +173,8 @@ function SettingsPanel({
             onMapSaved={onMapSaved}
             onMapDeleted={onMapDeleted}
             onUpgradePay={onUpgradePay}
+            onAddPhotos={onAddPhotos}
+            scanHref={scanHref}
             mapSaved={mapSaved}
             onMapSavedChange={setMapSaved}
           />

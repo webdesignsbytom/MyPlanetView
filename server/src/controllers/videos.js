@@ -7,6 +7,7 @@ import { logEvent } from '../utils/events/logEvent.js';
 import { createPhotoEvent } from '../event/travelUtils.js';
 import { canEdit } from '../utils/access.js';
 import { CAPTION_MAX, isUuid, parseDateTime } from '../utils/travelValidation.js';
+import { photoDay } from '../utils/photoDay.js';
 import { sanitizeText } from '../utils/sanitize.js';
 import { VIDEO_MAX_SECONDS } from '../utils/constants/plans.js';
 import { VIDEO_CONTENT_TYPES, VIDEO_MAX_BYTES } from '../utils/constants/mediaConstants.js';
@@ -121,7 +122,7 @@ export const startVideoUploadHandler = handler(D, 'Start video upload', async (r
   return sendDataResponse(res, 200, { photoId, uploadUrl, ticket, expiresAt });
 });
 
-// POST /maps/:mapId/videos { ticket, countryCode?, caption?, takenAt? } -> 201 { photo }:
+// POST /maps/:mapId/videos { ticket, countryCode?, caption?, takenAt? } -> 201 { photo, newPlace }:
 // the upload, checked with Stream, saved as a video (PROCESSING until Stream has converted it)
 export const saveVideoHandler = handler(D, 'Save video', async (req, res) => {
   if (!streamEnabled()) return sendMessageResponse(res, 503, STREAM_NOT_SET_UP);
@@ -172,6 +173,8 @@ export const saveVideoHandler = handler(D, 'Save video', async (req, res) => {
     landmarkMatches: [],
     // The country's 20 videos and the storage safety net, inside the save's transaction
     limits: await videoLimits(target.mapPlan.plan, countryCode),
+    // Its country's first visit, the day it was recorded where that's earlier (an MP4's time is UTC)
+    firstVisitDay: photoDay({ takenAt: takenAt.value ?? null }),
   });
   if (saved.refused) {
     // Unless the same ticket, saved twice at once, was saved by the other request (which
@@ -184,7 +187,7 @@ export const saveVideoHandler = handler(D, 'Save video', async (req, res) => {
     console.error('[stream] meta not set:', err.message)
   );
   logEvent(createPhotoEvent({ user: req.user, action: 'Create Success', id: ticket.photoId, detail: `map=${target.map.id} kind=VIDEO`, statusCode: 201 }));
-  return sendDataResponse(res, 201, { photo: await photoDetailView(await findPhotoDetail(ticket.photoId), 'OWNER') });
+  return sendDataResponse(res, 201, { photo: await photoDetailView(await findPhotoDetail(ticket.photoId), 'OWNER'), newPlace: saved.newPlace ?? null });
 });
 
 // POST /api/videos/stream-webhook (raw body, mounted before the JSON parser): Stream's

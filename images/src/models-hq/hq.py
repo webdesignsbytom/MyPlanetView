@@ -16,7 +16,7 @@ __all__ = ['glazed', 'elevation', 'geo', 'blob_cloud', 'scatter_on', 'bpy', 'bme
            'box', 'box_m', 'cylinder', 'lathe', 'annulus', 'bar', 'tube', 'arch_outline', 'add_prism', 'arcade_ring',
            'arcade_path', 'column', 'gable_roof', 'hip_roof', 'pyramid', 'paving_strip', 'tree', 'cypress', 'person', 'windows', 'banded', 'striped',
            'parented', 'water_disc', 'render', 'multi', 'fir', 'spire', 'clip_to_plinth', 'slab', 'rect', 'layered', 'terrain', 'loft', 'subsurf', 'masonry', 'mosaic', 'chequer', 'import_model', 'SOURCES', 'stand_sourced',
-           'sst', 'cavity', 'ashlar', 'as_ground', 'Plan', 'ground_tile']
+           'sst', 'cavity', 'ashlar', 'as_ground', 'Plan', 'ground_tile', 'thatch']
 
 ARGV = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 SIZE = int(ARGV[1]) if len(ARGV) > 1 else 1024
@@ -151,6 +151,36 @@ def striped(name, colours, axis, scale, rough=0.45, metallic=0.0):
         e.color = lin(colours[i])
     l.new(wave.outputs['Color'], ramp.inputs['Fac'])
     l.new(ramp.outputs['Color'], bsdf.inputs['Base Color'])
+    return mat
+
+
+def thatch(name, light, dark, scale=260.0, streak=14.0, rough=0.95, bump=0.7):
+    """Thatch of grass or reed: straws streaking down the slope (noise stretched along z, so the streaks
+    run down a roof or a dome), between a light and a dark straw colour, bumped by the same."""
+    mat = material(name, light, rough)
+    nt = mat.node_tree
+    n, l = nt.nodes, nt.links
+    bsdf = n['Principled BSDF']
+    coord = [x for x in n if x.bl_idname == 'ShaderNodeTexCoord'][0]
+    mp = n.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (scale, scale, scale / streak)
+    l.new(coord.outputs['Object'], mp.inputs['Vector'])
+    tex = n.new('ShaderNodeTexNoise')
+    tex.inputs['Scale'].default_value = 1.0
+    tex.inputs['Detail'].default_value = 8.0
+    l.new(mp.outputs['Vector'], tex.inputs['Vector'])
+    ramp = n.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position = 0.32
+    ramp.color_ramp.elements[0].color = lin(dark)
+    ramp.color_ramp.elements[1].position = 0.7
+    ramp.color_ramp.elements[1].color = lin(light)
+    l.new(tex.outputs['Fac'], ramp.inputs['Fac'])
+    l.new(ramp.outputs['Color'], bsdf.inputs['Base Color'])
+    bnode = n.new('ShaderNodeBump')
+    bnode.inputs['Strength'].default_value = bump
+    bnode.inputs['Distance'].default_value = 0.002
+    l.new(tex.outputs['Fac'], bnode.inputs['Height'])
+    l.new(bnode.outputs['Normal'], bsdf.inputs['Normal'])
     return mat
 
 
@@ -412,8 +442,9 @@ def edge_ground(scene, dg, names, x, y):
         inward = Vector((-x / r, -y / r, 0))
         side = scene.ray_cast(dg, Vector((x, y, (G + loc.z) / 2)) - inward * 0.5, inward)
         if side[0] and math.hypot(side[1].x, side[1].y) > RING_IN - 0.05:
-            return loc.z, hit_material(side[4], side[3], dg)
-    return loc.z, hit_material(ob, index, dg)
+            return loc.z, hit_material(side[4], side[3], dg), ob.name, hit_material(ob, index, dg)
+    top = hit_material(ob, index, dg)
+    return loc.z, top, ob.name, top
 
 
 def rim_ground(scene, dg, names, a):
@@ -426,12 +457,13 @@ def rim_ground(scene, dg, names, a):
     hits = [edge_ground(scene, dg, names, r * c, r * s) for r in (PLINTH_R * 0.99, PLINTH_R * 0.98, PLINTH_R * 0.97)]
     hits = [h for h in hits if h is not None]
     if hits:
-        return RING_IN, max(hits, key=lambda h: h[0])[1]
+        top = max(hits, key=lambda h: h[0])
+        return RING_IN, top[1], top[0], top[2] not in TERRAINS, top[3]
     for k in range(1, round((RING_IN - RIM_REACH) / RIM_STEP) + 1):
         r = RING_IN - RIM_STEP * k
         hit = edge_ground(scene, dg, names, r * c, r * s)
         if hit is not None:
-            return r, hit[1]
+            return r, hit[1], hit[0], hit[2] not in TERRAINS, hit[3]
     return None
 
 
@@ -470,6 +502,88 @@ def paint_rim(ob, by_degree, flat_only):
     return changed
 
 
+RIM_RAISE_MAX = 1.2    # the most the rim rises to meet a ground laid on the base (a quay, a raised square, a cliff)
+
+
+def raise_rim(turf, by_degree):
+    """Lifts the turf's top, from where the ground meeting the edge ends out over the rounded edge, to
+    that ground's own top (a hair under it), a degree at a time, so a slab laid on the base (a square,
+    a lawn, a sea, a moat) runs out over the rim as one level piece: no step, no lip, no groove between
+    the model's ground and the base's side. A vertex on a degree's boundary takes the higher of its two
+    sides. Terrains are left alone (they are brought down to the turf themselves), and so are roads
+    and railways laid with ground=False (they end on the base's top). Returns how many vertices rose."""
+    if turf is None:
+        return 0
+    lift = []
+    for found in by_degree:
+        if found is None or len(found) < 4 or not found[3]:
+            lift.append(None)
+            continue
+        dz = (found[2] - 0.0005) - (G - 0.001)
+        lift.append((found[0], dz) if 0.0005 < dz <= RIM_RAISE_MAX else None)
+    mw = turf.matrix_world
+    inv = mw.inverted()
+    moved = 0
+    for v in turf.data.vertices:
+        w = mw @ v.co
+        r = math.hypot(w.x, w.y)
+        if r < RIM_REACH - 1e-4 or w.z < G - 0.02:
+            continue
+        deg = math.degrees(math.atan2(w.y, w.x)) % 360
+        k = int(math.floor(deg + 1e-6)) % 360
+        sides = [lift[k]]
+        if abs(deg - round(deg)) < 1e-3:
+            sides.append(lift[(k - 1) % 360])
+        best = max((s for s in sides if s is not None and r >= s[0] - 1e-4), key=lambda s: s[1], default=None)
+        if best is None:
+            continue
+        v.co = inv @ Vector((w.x, w.y, w.z + best[1]))
+        moved += 1
+    turf.data.update()
+    me = turf.data
+    for poly in me.polygons:                                  # the raised top in the ground's top colour (a walk over its bank)
+        if poly.normal.z < 0.6:
+            continue
+        c = mw @ poly.center
+        if c.z < G + 0.0001:
+            continue
+        found = by_degree[int(math.degrees(math.atan2(c.y, c.x)) % 360)]
+        if found is None or len(found) < 5 or math.hypot(c.x, c.y) < found[0] - 1e-4:
+            continue
+        paint_face(me, poly, found[4])
+    return moved
+
+
+def fill_rim_gaps(by_degree):
+    """Fills a degree or two the rays missed between degrees that found the same ground at about the
+    same height (the joint between two pieces of a square, a chord of a clipped slab), and lifts a
+    single degree that found it a little lower than both its neighbours, so the rim never shows a
+    notch there."""
+    out = list(by_degree)
+    n = len(out)
+
+    def same(a, b):
+        return a is not None and b is not None and len(a) >= 5 and len(b) >= 5 and a[1] is b[1] and abs(a[2] - b[2]) < 0.01
+
+    for k in range(n):
+        if out[k] is not None:
+            continue
+        for gap in (1, 2):
+            a, b = by_degree[(k - 1) % n], by_degree[(k + gap) % n]
+            if gap == 2 and by_degree[(k + 1) % n] is not None:
+                break
+            if same(a, b):
+                out[k] = (max(a[0], b[0]), a[1], (a[2] + b[2]) / 2, a[3] and b[3], a[4])
+                if gap == 2:
+                    out[(k + 1) % n] = out[k]
+                break
+    for k in range(n):
+        a, c, b = out[(k - 1) % n], out[k], out[(k + 1) % n]
+        if same(a, b) and c is not None and len(c) >= 5 and c[1] is a[1] and c[2] < min(a[2], b[2]) - 0.0015:
+            out[k] = (c[0], c[1], min(a[2], b[2]), c[3], c[4])
+    return out
+
+
 def match_rim(scene, dg):
     """Colours the base's rim (the turf's side, and its top out from where the ground ends) as the
     ground meeting the edge, a degree at a time: water where the sea reaches it, paving where a
@@ -479,10 +593,13 @@ def match_rim(scene, dg):
     if turf is None or not GROUND or turf.get('one_piece'):
         return
     names = set(GROUND)
-    by_degree = [rim_ground(scene, dg, names, math.radians(k + 0.5)) for k in range(360)]
+    by_degree = fill_rim_gaps([rim_ground(scene, dg, names, math.radians(k + 0.5)) for k in range(360)])
     changed = paint_rim(turf, by_degree, False)
     for name in TERRAINS:
         changed += paint_rim(bpy.data.objects.get(name), by_degree, True)
+    raised = raise_rim(turf, by_degree)
+    if raised:
+        print(f'RIM RAISED: {raised} of the turf\'s vertices lifted to the ground meeting the edge')
     counts = {}
     for found in by_degree:
         key = found[1].name if found else '(turf)'

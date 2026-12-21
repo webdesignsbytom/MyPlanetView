@@ -13,7 +13,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(2563)
 S = 0.0168                      # scene units per metre
 
@@ -103,7 +103,6 @@ M['forestLight'] = material('thuringianForestLight', '#5a8a3e', 0.8, vary='#6696
 M['hillGrass'] = material('wartburgMeadow', '#6f9a48', 0.92, vary='#638e40', vary_scale=25, bump=0.35, bump_scale=600)
 M['rockFace'] = material('wartburgRock', '#8d6a55', 0.9, vary='#74574a', vary_scale=9, bump=0.6, bump_scale=45)
 M['road'] = material('wartburgRoad', '#cbbfa6', 0.9, vary='#bdb097', vary_scale=40, bump=0.2, bump_scale=300)
-bpy.data.objects['turf'].data.materials[0] = M['hillGrass']
 BEFORE = set(bpy.data.objects)
 HT = 16.0                                       # the hilltop, above the base (its hill kept low, so the castle stands in the tile's middle)
 Z0 = G + 0.004
@@ -254,7 +253,7 @@ def pick(z, nz, x, y):
     return 1
 
 
-terrain('hill', ground, [M['court'], M['hillGrass'], M['rockFace']], pick, rings=150, segs=360)
+ground_tile(ground, [M['court'], M['hillGrass'], M['rockFace']], pick, rings=260, segs=720)
 
 # ------------------------------------------------------------------ the curtain walls on the rock
 walls = bmesh.new()

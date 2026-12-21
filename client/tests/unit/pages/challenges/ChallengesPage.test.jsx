@@ -170,7 +170,8 @@ describe('ChallengesPage', () => {
   it('ends with how challenges work: the FAQ’s card, every question closed, each opening one at a time', async () => {
     renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
     const card = document.querySelector('main [data-challenge-questions]');
-    expect(card.classList.contains('faq-card')).toBe(true);
+    expect(card.classList.contains('atlas-card')).toBe(true);
+    expect(card.hasAttribute('data-faq-card')).toBe(true);
     expect(card.querySelector('h2').textContent).toBe('How challenges work');
     const rows = card.querySelectorAll('[data-challenge-question]');
     expect(rows.length).toBeGreaterThanOrEqual(10);

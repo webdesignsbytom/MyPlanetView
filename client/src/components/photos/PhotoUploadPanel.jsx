@@ -11,7 +11,8 @@ import { countryName } from '@/utils/map/countries';
 // `uploadRules`, `photoCounts` and `videoCounts` are the map's (its owner's plan: a map
 // that isn't paid for takes no photos, Economy keeps print copies, each country has a cap,
 // and First Class takes videos, with a cap of their own).
-// `onBatchDone` runs once each batch of photos has finished (the map then checks badges and goals).
+// `onBatchDone(newPlaces)` runs once each batch of photos has finished (the map then checks badges and
+// goals, and celebrates each place the photos made visited).
 // `trips`: the map's own, so photos taken during one come with its box ticked (PhotoUploader).
 // Opened from a country (its ticket's camera), the country is that one, with no field to change
 // it (19 Dec 2026, the user's wish: the title already says where); photos whose own location is

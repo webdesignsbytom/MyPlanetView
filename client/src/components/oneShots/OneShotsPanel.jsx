@@ -207,7 +207,7 @@ function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers =
   ) : null;
 
   const index = (
-    <OneShotChapters list={chapter.list} groups={groups} value={group.group} onChoose={chooseChapter} buttonId={buttonId} controls={chapterId} />
+    <OneShotChapters list={chapter.list} groups={groups} value={group.group} onChoose={chooseChapter} ticked={tickOf} buttonId={buttonId} controls={chapterId} />
   );
 
   // The chapter's heading: on a phone after the way back, under the list; on a wide screen for

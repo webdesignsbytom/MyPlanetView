@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1085)
 M['alcazar'] = material('alcazarStone', '#d9c49b', 0.75, vary='#ccb68c', vary_scale=24, bump=0.08, bump_scale=200)
 M['slateT'] = material('toledoSlate', '#4f5966', 0.5, vary='#46505c', vary_scale=14, bump=0.1, bump_scale=200)
@@ -62,12 +62,17 @@ def ground(x, y):
 
 
 def H(x, y):
+    """The ground over the base, one piece with its rim (ground_tile): the river a level surface at its
+    own height, everything brought down to the river's level at the edge, so the Tagus runs out over
+    the edge and the cut shows down the side in the ground's own colours."""
     rim = smooth((1.48 - math.hypot(x, y)) / 0.1)
-    return (ground(x / S, y / S) + 3.5) * S * rim
+    return (3.5 + max(ground(x / S, y / S), 0.0) * rim) * S
 
 
 def pick(z, nz, x, y):
     mx, my = x / S, y / S
+    if z < 3.5 * S + 0.0004 and nz > 0.98:
+        return 3
     if nz < 0.42 and math.hypot(x, y) < 1.3:
         return 1
     if city_dist(mx, my) < 70.0 and river_dist(mx, my) > HALFW + 10.0:
@@ -75,9 +80,8 @@ def pick(z, nz, x, y):
     return 0
 
 
-land = terrain('ground', H, [M['slopeT'], M['rockT'], M['streetT']], pick, rings=220, segs=540)
+land = ground_tile(H, [M['slopeT'], M['rockT'], M['streetT'], M['tagus']], pick, rings=320, segs=900)
 ZW = G + 3.5 * S        # the river's level
-river = cylinder('tagus', M['tagus'], 1.40, 0.004, (0.0, 0.0, ZW - 0.004), segs=128)
 BEFORE = set(bpy.data.objects)
 
 
@@ -199,6 +203,6 @@ for k, (x, y, shirt) in enumerate(((-6.0, -6.0, 'red'), (8.0, -2.0, 'blue'), (40
     person(f'p{k}', c.x, c.y, rng.random() * 6, shirt, z=c.z, scale=1.4)
 
 R = Matrix.Rotation(math.radians(-32.0 + 10.0), 4, 'Z')
-for ob in [land, river] + list(set(bpy.data.objects) - BEFORE):
+for ob in [land] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('toledo')

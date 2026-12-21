@@ -77,6 +77,8 @@ const open = (props = {}) => {
 };
 const card = (container, key) => container.querySelector(`[data-one-shot="${key}"]`);
 // A chapter of the list showing, from its index
+// A chapter's name: its button's, the count being its description
+const chapterName = (button) => document.getElementById(button.getAttribute('aria-labelledby')).textContent;
 const chapter = (name) => fireEvent.click(within(document.querySelector('[data-one-shot-chapters]')).getByRole('button', { name }));
 const listPicker = () => screen.getByRole('combobox', { name: 'Which list' });
 
@@ -189,13 +191,21 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     const { container } = open();
     const index = within(screen.getByRole('navigation', { name: 'Chapters' }));
     const rows = index.getAllByRole('button');
-    expect(rows.map((b) => b.textContent)).toEqual(['On safari', 'Asia', 'The Americas', 'Australia and New Zealand', 'The cold north and south', 'In the ocean', 'Birds']);
+    expect(rows.map(chapterName)).toEqual(['On safari', 'Asia', 'The Americas', 'Australia and New Zealand', 'The cold north and south', 'In the ocean', 'Birds']);
+    // Each a slim ticket with how many of it are ticked: the puffin among the birds (22 Dec 2026,
+    // the user's pick)
+    expect(rows.every((b) => b.closest('li').classList.contains('stub-ticket-slim'))).toBe(true);
+    const birds = rows[6];
+    expect(birds.querySelector('[data-one-shot-chapter-count] [aria-hidden="true"]').textContent).toMatch(/^1\/\d+$/);
+    expect(document.getElementById(birds.getAttribute('aria-describedby')).textContent).toMatch(/^1 of \d+ ticked$/);
+    expect(rows[0].querySelector('[data-one-shot-chapter-count] [aria-hidden="true"]').textContent).toMatch(/^0\/18$/);
     // The user's own icons, as masks in the look's gold
     expect(rows.every((b) => b.querySelector('[data-group-icon="picture"]'))).toBe(true);
     expect(rows[0].querySelector('[data-group-icon]').style.maskImage).toContain('wildlife-safari.webp');
     // The one showing burgundy, its cards beside the index under its name
     expect(rows[0].getAttribute('aria-current')).toBe('true');
-    expect(rows[0].className).toContain('nophone:from-(--atlas-red-top)');
+    expect(rows[0].closest('li').classList.contains('stub-ticket-chosen')).toBe(true);
+    expect(rows[1].closest('li').classList.contains('stub-ticket-chosen')).toBe(false);
     expect(rows[1].hasAttribute('aria-current')).toBe(false);
     // Its name not said again over its cards on a wide screen (the user's wish), but named for
     // screen readers
@@ -253,7 +263,7 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     fireEvent.change(listPicker(), { target: { value: 'WONDERS' } });
     expect(listPicker().value).toBe('WONDERS');
     const rows = within(screen.getByRole('navigation', { name: 'Chapters' })).getAllByRole('button');
-    expect(rows.map((b) => b.textContent)).toEqual(['In the sky', 'Volcanoes', 'Water and ice', 'Land and life']);
+    expect(rows.map(chapterName)).toEqual(['In the sky', 'Volcanoes', 'Water and ice', 'Land and life']);
     expect(rows.every((b) => b.querySelector('[data-group-icon="picture"]'))).toBe(true);
     expect(rows[0].getAttribute('aria-current')).toBe('true');
     expect(screen.getByRole('heading', { level: 3, name: 'In the sky' })).toBeTruthy();
@@ -312,7 +322,7 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
       chapter('Birds');
       fireEvent.change(listPicker(), { target: { value: 'JOURNEYS' } });
       expect(container.querySelector('[data-one-shots-view]').getAttribute('data-one-shots-view')).toBe('index');
-      expect(within(screen.getByRole('navigation', { name: 'Chapters' })).getAllByRole('button')[0].textContent).toBe('By rail');
+      expect(within(screen.getByRole('navigation', { name: 'Chapters' })).getAllByRole('button')[0]).toBe(screen.getByRole('button', { name: 'By rail' }));
     });
 
     it('opens an item asked for on its chapter', () => {

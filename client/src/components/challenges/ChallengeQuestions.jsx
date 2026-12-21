@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 // Constants
 import { FAQ_PAGE_URL } from '@/utils/constants/routes';
+import { FLAG_CHECKERED_ICON } from '@/utils/data/svgIcons';
 // Components
 import AppLink from '@/components/common/AppLink';
-import LinedKicker from '@/components/common/LinedKicker';
+import FaqCard from '@/components/faq/FaqCard';
 import FaqItem from '@/components/faq/FaqItem';
 // Utils
 import { CHALLENGE_QUESTIONS } from '@/utils/challenges/challengeWords';
@@ -21,27 +22,25 @@ function ChallengeQuestions() {
   const [openId, setOpenId] = useState(null);
   const toggle = (id) => setOpenId((open) => (open === id ? null : id));
   return (
-    <section aria-labelledby='challenge-questions-heading' className='faq-card grid content-start gap-6 px-4 py-8 sm:px-10 sm:py-10' data-challenge-questions=''>
-      <header className='grid justify-items-start gap-3 px-1 sm:px-0'>
-        <LinedKicker size='small' className='text-atlas-gold'>
-          {`${CHALLENGE_QUESTIONS.length} questions`}
-        </LinedKicker>
-        <h2 id='challenge-questions-heading' className='text-3xl font-bold leading-tight sm:text-4xl'>
-          How challenges work
-        </h2>
-        <p className='faq-muted max-w-prose leading-relaxed'>What they can count, how to start one and how the leaderboard keeps up.</p>
-      </header>
-      <div className='grid gap-3'>
-        {CHALLENGE_QUESTIONS.map(({ id, question, answer }) => (
-          <div key={id} data-challenge-question={id} className='grid'>
-            <FaqItem id={id} question={question} answer={answer} isOpen={openId === id} onToggle={toggle} />
-          </div>
-        ))}
-      </div>
-      <p className='px-1 leading-relaxed sm:px-0'>
-        More questions? <AppLink to={FAQ_PAGE_URL} label='Read the FAQ' />
-      </p>
-    </section>
+    <FaqCard
+      headingId='challenge-questions-heading'
+      title='How challenges work'
+      intro='What they can count, how to start one and how the leaderboard keeps up.'
+      count={CHALLENGE_QUESTIONS.length}
+      icon={FLAG_CHECKERED_ICON}
+      data-challenge-questions=''
+      footer={(
+        <p className='leading-relaxed'>
+          More questions? <AppLink to={FAQ_PAGE_URL} label='Read the FAQ' />
+        </p>
+      )}
+    >
+      {CHALLENGE_QUESTIONS.map(({ id, question, answer }, i) => (
+        <div key={id} data-challenge-question={id} className='grid'>
+          <FaqItem id={id} index={i} question={question} answer={answer} isOpen={openId === id} onToggle={toggle} />
+        </div>
+      ))}
+    </FaqCard>
   );
 }
 

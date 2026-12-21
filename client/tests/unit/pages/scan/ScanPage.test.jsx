@@ -101,7 +101,7 @@ describe('ScanPage', () => {
     expect(count).toBe(1);
     expect(id).toBe('main-content');
     expect(main.getAttribute('aria-labelledby')).toBe('scan-page-heading');
-    expect(headings()).toEqual(['Colour in your map from your photos']);
+    expect(headings()).toEqual(['Map your travels from your photos']);
     expect(main.textContent).toContain('Your photos stay on your device unless you choose to upload them.');
     expect(main.querySelector('[data-scan-folder]').hasAttribute('webkitdirectory')).toBe(true);
     expect(main.querySelector('[data-scan-country]')).toBeNull();

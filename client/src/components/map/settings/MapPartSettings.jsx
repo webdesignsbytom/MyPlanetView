@@ -9,6 +9,7 @@ import MapUpgradeSection from '@/components/map/MapUpgradeSection';
 import MapPlanStampSection from '@/components/map/MapPlanStampSection';
 import FreeMonthSection from '@/components/map/FreeMonthSection';
 import MapImportSection from '@/components/map/MapImportSection';
+import MapAddPhotosSection from '@/components/map/MapAddPhotosSection';
 import MapDownloadSection from '@/components/map/MapDownloadSection';
 import TravelCopySection from '@/components/travelCopies/TravelCopySection';
 // Utils
@@ -24,12 +25,28 @@ import { DASHED_STACK, SETTINGS_HEADING, SETTINGS_NOTE } from './settingsLook';
  * - `plan` (its owner): the map's plan as a stamp (19 Dec 2026, the user's wish: "a stamp for your
  *   plan level"), then which plan it's on and making it the main map (neither on the main map),
  *   beside the free month their links offer;
- * - `import`: Polarsteps and bringing travels from another map (the owner and co-owners), beside
+ * - `import`: adding photos (`onAddPhotos`, the upload panel; `scanHref`, the photo scan; 22 Dec
+ *   2026), Polarsteps and bringing travels from another map (the owner and co-owners), beside
  *   every photo as a zip.
  * `mapSaved` and `onMapSavedChange`: the set-up form's "Saved", which outlives the form (it starts
  * afresh after a save that changes the map).
  */
-function MapPartSettings({ part, map, settings, onChangeSetting, isOwner, canManage, locked, onMapSaved, onMapDeleted, onUpgradePay, mapSaved, onMapSavedChange }) {
+function MapPartSettings({
+  part,
+  map,
+  settings,
+  onChangeSetting,
+  isOwner,
+  canManage,
+  locked,
+  onMapSaved,
+  onMapDeleted,
+  onUpgradePay,
+  onAddPhotos = null,
+  scanHref = null,
+  mapSaved,
+  onMapSavedChange,
+}) {
   const uid = useId();
   if (part === 'thisMap') {
     return (
@@ -97,6 +114,8 @@ function MapPartSettings({ part, map, settings, onChangeSetting, isOwner, canMan
     <SettingsColumns
       left={
         <>
+          {/* Photos one by one, or a folder scanned (22 Dec 2026, the user's wish: for anyone lost on a big site) */}
+          <MapAddPhotosSection map={map} onAddPhotos={onAddPhotos} scanHref={scanHref} />
           {/* Trips, photos and stories from Polarsteps (docs/API.md, "Importing from Polarsteps") */}
           <MapImportSection map={map} />
           {/* Bringing travels from another map, and the requests to copy from this one (docs/API.md, "Travel copies") */}

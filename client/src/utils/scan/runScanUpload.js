@@ -13,13 +13,15 @@ const ALREADY = /imported already/i;
 
 /**
  * Upload `plan`'s photos (uploadPlan's rows) to `mapId`, each on its trip from `tripOf` (scan key
- * -> trip id; the scan's trips, utils/scan/scanTrips.js), else on none. `onProgress(progress)` after each.
+ * -> trip id; the scan's trips, utils/scan/scanTrips.js), else on none. `onProgress(progress)` after each;
+ * `onSent({ code, key, thumb })` after each one uploaded (`thumb` its small copy, for the page's
+ * preview of what went: 22 Dec 2026, the user's wish).
  * Resolves the final progress: `{ stage: 'done', sent, total, already, full, failed,
  * failures, limitError }` (`full` counts the plan's left-outs too; `limitError` the last
  * refusal that named a plan's limit, for the upgrade dialog); rejects with an AbortError once
  * `signal` stops it.
  */
-export async function runScanUpload({ mapId, plan, tripOf = null, uploadRules = null, signal, onProgress, upload = uploadPhoto }) {
+export async function runScanUpload({ mapId, plan, tripOf = null, uploadRules = null, signal, onProgress, onSent, upload = uploadPhoto }) {
   const progress = {
     stage: 'photos',
     sent: 0,
@@ -57,8 +59,9 @@ export async function runScanUpload({ mapId, plan, tripOf = null, uploadRules = 
       }
       try {
         const tripId = tripOf?.get(photo.key) ?? null;
-        await patiently(() => upload({ mapId, tripId, file: photo.file, countryCode: row.code, uploadRules, importedFrom: photo.key }));
+        const done = await patiently(() => upload({ mapId, tripId, file: photo.file, countryCode: row.code, uploadRules, importedFrom: photo.key }));
         progress.sent += 1;
+        onSent?.({ code: row.code, key: photo.key, thumb: done?.thumb ?? null });
       } catch (err) {
         if (err?.name === 'AbortError') throw err;
         const status = statusOf(err);

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 // Components
 import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
+import ProgressBar from '@/components/common/ProgressBar';
 // Utils
 import { mapPath } from '@/utils/constants/routes';
 
@@ -22,7 +23,7 @@ function ImportProgressCard({ progress, mapId, error, stoppedEarly, onStop }) {
           {error ? 'The import stopped.' : stoppedEarly ? 'Stopped. Run it again to carry on where it stopped.' : STAGES[progress?.stage] ?? 'Starting…'}
         </p>
         {progress?.photosTotal && share !== null ? (
-          <progress max={100} value={share} className='h-3 w-full accent-poster-red' aria-label='Photos brought' />
+          <ProgressBar value={share} label='Photos brought' />
         ) : null}
         {progress ? (
           <ul className='grid gap-0.5 text-sm'>

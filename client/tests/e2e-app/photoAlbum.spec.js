@@ -263,17 +263,50 @@ test.describe('The photo album', () => {
     await expect(again.getByRole('button', { name: 'Sort: Oldest added first' })).toBeVisible();
   });
 
-  test('shows its photos as a list, each with where and when it was taken', async ({ page }) => {
+  // 22 Dec 2026, the user's pick from the design lab, "option 8": the table's columns, the ticket's look
+  test('shows its photos as a list of slim tickets, under column headings where it has room', async ({ page }) => {
     await openMap(page);
     const album = await openTool(page, 'Photo album', 'Photo album');
     await album.getByRole('group', { name: 'Show the photos as' }).getByRole('button', { name: 'A list' }).click();
     await expect(album.locator('[data-album-layout]')).toHaveAttribute('data-album-layout', 'list');
     const eiffel = album.locator('[data-album-photo="photo-eiffel"]');
+    const row = album.locator('[data-album-photo-row]:has([data-album-photo="photo-eiffel"])');
+    // The whole album is wide enough for its columns: the headings over them, each fact under its own
+    await expect(row).toHaveAttribute('data-album-photo-row', 'wide');
+    const headings = album.locator('[data-album-row-headings] > span');
+    await expect(headings).toHaveText(['Photo', 'Name', 'Where', 'Taken', 'Trip', 'Tags']);
     await expect(eiffel).toContainText('Eiffel Tower, France');
-    await expect(eiffel).toContainText(/Taken \d{1,2} [A-Z][a-z]{2} \d{4}/);
-    // A row, wider than tall
+    await expect(eiffel).toContainText(/\d{1,2} [A-Z][a-z]{2} \d{4}/);
+    await expect(eiffel).toContainText('Paris in spring');
+    const columns = await album.locator('[data-album-row-headings]').evaluate((head, button) => {
+      const cells = [...button.children];
+      return [...head.children].map((heading, i) => Math.round(heading.getBoundingClientRect().left - cells[i].getBoundingClientRect().left));
+    }, await eiffel.elementHandle());
+    // "Photo" is centred over the stub; every other heading starts where its column's words do
+    expect(columns.slice(1).every((gap) => Math.abs(gap) <= 2)).toBe(true);
+    // A ticket, its photo filling the stub behind a punched perforation, wider than tall
+    const look = await eiffel.evaluate((button) => {
+      const ticket = button.closest('[data-album-photo-row]');
+      const stub = button.querySelector('[data-album-row-stub]').getBoundingClientRect();
+      const photo = button.querySelector('[data-album-row-photo] img').getBoundingClientRect();
+      const notch = ticket.querySelector('.stub-ticket-notch').getBoundingClientRect();
+      return { overflow: getComputedStyle(ticket).overflow, stub: stub.width, photo: photo.width, middle: notch.left + notch.width / 2, line: stub.right - 1 };
+    });
+    expect(look.overflow).toBe('hidden');
+    expect(look.stub).toBe(136);
+    expect(Math.abs(look.photo - (look.stub - 2))).toBeLessThan(1);
+    expect(Math.abs(look.middle - look.line)).toBeLessThan(1.5);
     const box = await eiffel.boundingBox();
     expect(box.width).toBeGreaterThan(box.height * 4);
+    // Beside the years there's less room: each ticket's words stacked, no headings
+    await album.getByRole('combobox', { name: 'Show the photos' }).selectOption({ label: 'By date taken' });
+    const stacked = album.locator('[data-album-photo-row]:has([data-album-photo="photo-eiffel"])');
+    const narrow = (await album.locator('[data-album-scroll]').evaluate((el) => el.clientWidth)) < 760;
+    if (narrow) {
+      await expect(stacked).toHaveAttribute('data-album-photo-row', 'stacked');
+      await expect(album.locator('[data-album-row-headings]')).toHaveCount(0);
+      await expect(stacked).toContainText(/Taken \d{1,2} [A-Z][a-z]{2} \d{4}/);
+    }
     await album.getByRole('button', { name: 'Tiles' }).click();
     await expect(album.locator('[data-album-layout]')).toHaveAttribute('data-album-layout', 'grid');
   });
@@ -349,10 +382,14 @@ test.describe('The photo album', () => {
     const album = await openTool(page, 'Photo album', 'Photo album');
     await expect(album.locator('[data-album-photo]').first()).toBeVisible();
     const near = (a, b) => expect(Math.abs(a - b)).toBeLessThan(1);
-    const lineUp = async (grid, item) => {
+    // 22 Dec 2026, the user's wish: where there's a scrollbar (a mouse or trackpad), the photos stop
+    // 8px short of the bar's right edge, 12px clear of the scrollbar's place; a touch screen has none
+    const fine = await page.evaluate(() => matchMedia('(pointer: fine)').matches);
+    const lineUp = async (grid, item, scroller) => {
       const [bar, list, first] = await Promise.all([album.locator('[data-album-bar]').boundingBox(), album.locator(grid).first().boundingBox(), album.locator(item).first().boundingBox()]);
+      const bars = fine ? await album.locator(scroller).evaluate((el) => el.offsetWidth - el.clientWidth) : 0;
       near(list.x, bar.x);
-      near(list.x + list.width, bar.x + bar.width);
+      near(list.x + list.width, bar.x + bar.width - (fine ? 8 + bars : 0));
       near(first.x, list.x);
       if (onPhone(page)) {
         const [select, search] = await Promise.all([viewSelect(album).boundingBox(), album.getByRole('searchbox', { name: 'Search the photos' }).boundingBox()]);
@@ -361,11 +398,11 @@ test.describe('The photo album', () => {
       }
     };
     // Newest added's photos
-    await lineUp('[data-album-scroll] ul', '[data-album-photo]');
+    await lineUp('[data-album-scroll] ul', '[data-album-photo]', '[data-album-scroll]');
     // The albums by country
     await viewSelect(album).selectOption({ label: 'By country' });
     await expect(album.locator('[data-photo-folder]').first()).toBeVisible();
-    await lineUp('[data-album-cards]', '[data-photo-folder]');
+    await lineUp('[data-album-cards]', '[data-photo-folder]', '[data-album-cards-scroll]');
   });
 
   // 21 Dec 2026, the user's wish: "remove the white borders from the images and have no gap

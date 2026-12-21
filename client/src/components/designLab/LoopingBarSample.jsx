@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 // Components
 import PhotoUploadItem from '@/components/photos/PhotoUploadItem';
-import PrintDownloadPart from '@/components/photos/PrintDownloadPart';
-import VideoProgressBar from '@/components/travelVideos/VideoProgressBar';
+import ProgressBar from '@/components/common/ProgressBar';
 
 // The bars fill over BAR_MS, stay full for HOLD_MS, then start again
 export const BAR_MS = 6000;
@@ -10,8 +9,6 @@ const HOLD_MS = 1000;
 const TICK_MS = 100;
 const MB = 1024 * 1024;
 const VIDEO_BYTES = 180 * MB;
-const ZIP_PHOTOS = 87;
-const ZIP_BYTES = 412 * MB;
 
 // How full a looping bar is (0 to 1), for ever
 function useLoopingShare() {
@@ -27,7 +24,7 @@ function useLoopingShare() {
 /**
  * The design lab's progress bars (dev server only, /dev/design-lab), each the site's own
  * component, filling and starting again for ever: `type` `upload` (a file in the upload list),
- * `zip` (Print or download's, the browser's own bar) or `video` (the video maker's).
+ * or `video` (the site's progress bar, ProgressBar, as the video maker shows it).
  */
 function LoopingBarSample({ type }) {
   const share = useLoopingShare();
@@ -40,19 +37,10 @@ function LoopingBarSample({ type }) {
       </ul>
     );
   }
-  if (type === 'zip') {
-    return (
-      <PrintDownloadPart
-        label='Save the photos of Vietnam'
-        run={{ done: Math.round(share * ZIP_PHOTOS), count: ZIP_PHOTOS, bytes: Math.round(share * ZIP_BYTES), totalBytes: ZIP_BYTES }}
-        onStop={() => {}}
-      />
-    );
-  }
   return (
     <div className='grid gap-2'>
       <p className='text-sm'>Making the video… {percent}%</p>
-      <VideoProgressBar percent={percent} />
+      <ProgressBar value={percent} label='Making the video' />
     </div>
   );
 }

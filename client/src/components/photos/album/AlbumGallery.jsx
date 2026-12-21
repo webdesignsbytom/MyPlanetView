@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 // Hooks
 import usePhotoPage from '@/hooks/usePhotoPage';
 import useLoadNearEnd, { canObserve } from '@/hooks/useLoadNearEnd';
+import useWiderThan from '@/hooks/useWiderThan';
 // Components
 import PhotoAlbumViewer from '@/components/photos/PhotoAlbumViewer';
 import AlbumLoading from '@/components/photos/AlbumLoading';
@@ -10,7 +11,7 @@ import AlbumEmpty from '@/components/photos/AlbumEmpty';
 import AlbumGalleryBar from './AlbumGalleryBar';
 import AlbumSelectionBar from './AlbumSelectionBar';
 import AlbumPhotoTile from './AlbumPhotoTile';
-import AlbumPhotoRow from './AlbumPhotoRow';
+import AlbumPhotoRow, { AlbumRowHeadings } from './AlbumPhotoRow';
 import { useAlbumPick } from './albumPick';
 // Utils
 import { ALBUM_CHOOSE_MAX, keepAlbumLayout, keepAlbumSort, keptAlbumLayout, keptAlbumSort, sortChoices, sortFilters } from '@/utils/photos/albumLayout';
@@ -25,7 +26,10 @@ const NO_TAGS = [];
 // The tiles: as many of at least 12rem as fit, two across on a phone (as drawn), touching, with
 // no gap across or down (21 Dec 2026, the user's wish)
 const TILES = 'grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-0 phone:grid-cols-2';
-const ROWS = 'grid gap-2';
+const ROWS = 'grid gap-2.5';
+// The list's columns once the gallery is this wide (22 Dec 2026, the user's pick, "option 8");
+// narrower, each row's words stack beside its photo
+const ROW_COLUMNS_FROM = 760;
 
 /**
  * One of the photo album's galleries (17 Dec 2026, the user's redesign): its photos a page at a
@@ -40,7 +44,9 @@ const ROWS = 'grid gap-2';
  * editors: `canTag`, `tags` the map's, `onTagged(reply)`). `beforeGrid` goes between the bar and
  * the photos (a country's trips); `empty` fills the room with no photos (an AlbumEmpty), the
  * album's loading page while the first page comes. `version` going up fetches it again. The bar
- * stays put while the photos scroll under it. In the album opened to choose photos (AlbumPickContext)
+ * stays put while the photos scroll under it. The list is slim tickets (AlbumPhotoRow), with their
+ * columns' headings over them where the gallery is wide enough (`tripName(id)` names a row's
+ * trip). In the album opened to choose photos (AlbumPickContext)
  * it's always choosing, the choice the dialog's, so it lasts from one view to the next.
  */
 function AlbumGallery({
@@ -64,9 +70,11 @@ function AlbumGallery({
   tags = NO_TAGS,
   onTagged = null,
   headingRef = null,
+  tripName = null,
 }) {
   const [sort, setSort] = useState(() => keptAlbumSort(sortKind));
   const [layout, setLayout] = useState(keptAlbumLayout);
+  const [scrollRef, roomy] = useWiderThan(ROW_COLUMNS_FROM);
   const photos = usePhotoPage({ ...filters, ...sortFilters(sort) });
   const { reload } = photos;
   useEffect(() => {
@@ -120,7 +128,7 @@ function AlbumGallery({
     return (
       <li key={photo.id} className='grid'>
         {layout === 'list' ? (
-          <AlbumPhotoRow photo={photo} place={place} selecting={choosing} chosen={on} onPress={press} />
+          <AlbumPhotoRow photo={photo} place={place} selecting={choosing} chosen={on} onPress={press} wide={roomy} tripName={tripName} />
         ) : (
           <AlbumPhotoTile photo={photo} caption={place} selecting={choosing} chosen={on} onPress={press} />
         )}
@@ -186,10 +194,14 @@ function AlbumGallery({
       </div>
 
       {/* Room either side for the focus ring, reaching out past the bar's edges (-mx-1), so the
-          photos line up with the bar and the controls above on both sides (19 Dec 2026, the
-          user's report: the right side sat a little inside them) */}
-      <div className={`-mx-1 grid min-h-0 gap-4 overflow-y-auto overscroll-contain px-1 ${firstLoad || nothing ? 'content-stretch' : 'content-start pb-4'}`} data-album-scroll=''>
+          photos line up with the bar and the controls above (19 Dec 2026, the user's report);
+          where there's a scrollbar (a mouse or trackpad: a touch screen shows none on the map
+          page) more room on the right, so the photos never touch it (22 Dec 2026, the user's
+          wish: "a little padding between the end of them on the right and the scroll bar so they
+          dont look like they are touching") */}
+      <div className={`-mx-1 grid min-h-0 gap-4 overflow-y-auto overscroll-contain px-1 pointer-fine:pr-3 ${firstLoad || nothing ? 'content-stretch' : 'content-start pb-4'}`} data-album-scroll='' ref={scrollRef}>
         {beforeGrid}
+        {layout === 'list' && roomy && !firstLoad && !nothing ? <AlbumRowHeadings /> : null}
         {firstLoad ? (
           <AlbumLoading />
         ) : nothing ? (

@@ -4,6 +4,7 @@ import { FaDownload } from 'react-icons/fa';
 // Components
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
+import ProgressBar from '@/components/common/ProgressBar';
 // Utils
 import { formatBytes } from '@/utils/photos/photoDownload';
 
@@ -20,12 +21,7 @@ function PrintDownloadPart({ label, detail, run, result, disabled, onSave, onSto
   if (run) {
     return (
       <div className='paper-aged grid gap-2 rounded-md border-2 border-dashed border-poster-brown/60 px-3 py-3'>
-        <progress
-          max={run.count}
-          value={run.done}
-          aria-label={label}
-          className='h-3 w-full accent-poster-red-deep'
-        />
+        <ProgressBar value={run.done} max={run.count} label={label} />
         <p className='text-sm'>
           {run.done.toLocaleString('en-GB')} of {plural(run.count, 'photo')}
           {run.bytes ? ` · ${formatBytes(run.bytes)}${run.totalBytes ? ` of ${formatBytes(run.totalBytes)}` : ''}` : ''}

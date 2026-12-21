@@ -340,6 +340,33 @@ test('marking a country visited from the country list celebrates it too, and dat
   await expect(page.getByRole('dialog', { name: 'Chile' }).getByLabel('First went')).toHaveValue('');
 });
 
+// 22 Dec 2026, the user's wish: "if i open tick several countries ... and then press the add
+// button i need the celebration animations to play for each country"
+test('“Tick several countries” celebrates each country it adds, one after another, in the order ticked', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const list = await openTool(page, 'Country list', 'Countries');
+  await list.getByRole('button', { name: 'Tick several countries' }).click();
+  const asked = page.getByRole('dialog', { name: 'Where have you been?' });
+  await asked.getByRole('checkbox', { name: 'Germany', exact: true }).check();
+  await asked.getByRole('radio', { name: 'Lived there' }).check();
+  await asked.getByRole('checkbox', { name: 'Brazil', exact: true }).check();
+  await asked.getByRole('button', { name: 'Add 2 countries to my map' }).click();
+  await expect(asked).toHaveCount(0);
+
+  const germany = celebrationOf(page, 'You visited Germany!');
+  await expect(germany).toBeVisible();
+  await expect(germany.locator('[data-celebration-outline="DE"]')).toBeVisible();
+  await germany.getByRole('button', { name: 'Carry on' }).click();
+  await expect(germany).toBeHidden();
+
+  const brazil = celebrationOf(page, 'You lived in Brazil!');
+  await expect(brazil).toBeVisible();
+  await expect(brazil.locator('[data-celebration-outline="BR"]')).toBeVisible();
+  await brazil.getByRole('button', { name: 'Carry on' }).click();
+  await expect(brazil).toBeHidden();
+  await expect(page.locator('[data-celebration]')).toHaveCount(0);
+});
+
 test('Settings turns the celebrations off and back on; the screen has no box of its own', async ({ page }) => {
   await openMap(page);
   // In Preferences' Help (18 Dec 2026, the user's redesign of Settings)

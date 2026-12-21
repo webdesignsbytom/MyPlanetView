@@ -81,9 +81,10 @@ describe('the photo frames on the map page', () => {
     expectWhiteFrame(container.querySelector('[data-trip-card-photo]'));
   });
 
-  it('a photo in the album’s list layout', () => {
+  // 22 Dec 2026, the user's pick, "option 8": the list's photo fills its ticket's stub, with no frame
+  it('a photo in the album’s list layout has no frame at all', () => {
     const { container } = render(<AlbumPhotoRow photo={{ id: 'p1', caption: 'Sunrise', thumbUrl: '/1.jpg' }} onPress={vi.fn()} />);
-    expectWhiteFrame(container.querySelector('[data-album-row-photo]'));
+    expect(container.querySelector('[data-album-row-photo]').className).not.toMatch(/border/);
   });
 
   it('a travel offer among a gallery’s photos, framed as they are', () => {

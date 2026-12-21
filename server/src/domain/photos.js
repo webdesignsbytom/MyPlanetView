@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma.js';
-import { LIVE_MAP, createMissingVisits } from './maps.js';
+import { LIVE_MAP, markPhotoPlaceInDB, setFirstVisitsIfEarlierInDB } from './maps.js';
+import { withParentPlaces } from '../utils/specialPlaces.js';
 import { UK, isUkNation } from '../utils/ukNations.js';
 import { POSITION_FIELD, POSITION_STEP, positionBetween, positionFirst } from '../utils/photoOrder.js';
 import { checkCountryCap, checkStorageCap, checkVideoCap, countryCapDetails, storageCapDetails } from '../utils/planLimits.js';
@@ -271,14 +272,14 @@ export const movePhotoInDB = ({ photo, gallery, afterId }) =>
  * nested read three levels deep). Memberships are read only when there's a user: a
  * filter with `userId: undefined` means no filter, and an anonymous caller would get
  * the first member's role.
- * -> `{ id, mapId, tripId, countryCode, hidden, map: { ownerId, members }, trip: { members } | null }`, or null
+ * -> `{ id, mapId, tripId, countryCode, takenAt, hidden, map: { ownerId, members }, trip: { members } | null }`, or null
  */
 export const findPhotoAccess = async (photoId, userId) => {
   const ofPhoto = { photos: { some: { id: photoId } } };
   const [photo, map, mapMember, tripMember] = await Promise.all([
     prisma.photo.findUnique({
       where: { id: photoId },
-      select: { id: true, mapId: true, tripId: true, countryCode: true, hidden: true, kind: true, streamUid: true, videoState: true },
+      select: { id: true, mapId: true, tripId: true, countryCode: true, takenAt: true, hidden: true, kind: true, streamUid: true, videoState: true },
     }),
     prisma.travelMap.findFirst({ where: { ...ofPhoto, ...LIVE_MAP }, select: { ownerId: true, splitUk: true } }),
     userId ? prisma.mapMember.findFirst({ where: { userId, map: ofPhoto }, select: { role: true } }) : null,
@@ -379,12 +380,14 @@ async function photoLimitProblem(tx, { mapId, countryCode, addingBytes = 0, limi
 /**
  * Save a confirmed photo: sizes recorded on its MediaItems, the Photo and its
  * PhotoVariants (first in its country's gallery and its trip's), the country marked
- * visited, GPS landmark suggestions. One transaction. With `limits` (`{ planId,
+ * visited (with `firstVisitDay`, the day it was taken, its first visit where that's earlier;
+ * utils/photoDay.js), GPS landmark suggestions. One transaction. With `limits` (`{ planId,
  * countryName }`), the plan's caps are checked first in the same transaction, and a
- * photo over them isn't saved. -> `{ id }`, or `{ id: null, refused: message, limit }` (`limit`:
- * its limitDetails, for the 409's reply)
+ * photo over them isn't saved. -> `{ id, newPlace }` (`newPlace` its place when the photo made
+ * it visited, else null), or `{ id: null, refused: message, limit }` (`limit`: its limitDetails,
+ * for the 409's reply)
  */
-export const createPhotoInDB = ({ photo, variants, landmarkMatches, limits = null }) =>
+export const createPhotoInDB = ({ photo, variants, landmarkMatches, limits = null, firstVisitDay = null }) =>
   prisma.$transaction(async (tx) => {
     // The map's UK split as it is now, its row locked: if the split was turned off since this
     // photo was placed, a nation's photo goes to the UK remembering its nation, as turning it
@@ -424,8 +427,8 @@ export const createPhotoInDB = ({ photo, variants, landmarkMatches, limits = nul
         },
       },
     });
-    if (photo.countryCode) await createMissingVisits(photo.mapId, [photo.countryCode], 'PHOTO', tx);
-    return { id: photo.id };
+    const newPlace = photo.countryCode ? await markPhotoPlaceInDB(tx, photo.mapId, photo.countryCode, firstVisitDay) : false;
+    return { id: photo.id, newPlace: newPlace ? photo.countryCode : null };
   });
 
 /**
@@ -433,22 +436,32 @@ export const createPhotoInDB = ({ photo, variants, landmarkMatches, limits = nul
  * photo that lands in another gallery (a new country, no country, or a new trip) goes
  * first there, as a new upload does. One transaction, so the photo never moves without
  * its visit. With `limits` (`{ planId, countryName }` of the new country), a move into a
- * country that's full on the map is refused before anything changes.
- * -> `{ id, mapId }`, or `{ refused: message, limit }` (`limit`: its limitDetails)
+ * country that's full on the map is refused before anything changes. With `firstVisitDay` (the
+ * day it was taken, given when its country or date changes; utils/photoDay.js), its country's
+ * first visit becomes that day where it's earlier.
+ * -> `{ id, mapId, newPlace }` (`newPlace` as createPhotoInDB's), or `{ refused: message, limit }`
+ * (`limit`: its limitDetails)
  */
-export const updatePhotoInDB = (photoId, data, { limits = null } = {}) => {
+export const updatePhotoInDB = (photoId, data, { limits = null, firstVisitDay = null } = {}) => {
   const select = { id: true, mapId: true };
   const galleryMayChange = data.countryCode !== undefined || data.tripId !== undefined;
   // shotAt follows takenAt; a date taken away falls back to the upload time
   if (data.takenAt) data = { ...data, shotAt: data.takenAt };
-  if (!galleryMayChange && data.takenAt !== null) return prisma.photo.update({ where: { id: photoId }, data, select });
+  if (!galleryMayChange && data.takenAt !== null && !firstVisitDay) return prisma.photo.update({ where: { id: photoId }, data, select });
   return prisma.$transaction(async (tx) => {
     const current = await tx.photo.findUnique({
       where: { id: photoId },
       select: { mapId: true, countryCode: true, tripId: true, createdAt: true },
     });
     if (data.takenAt === null) data = { ...data, shotAt: current.createdAt };
-    if (!galleryMayChange) return tx.photo.update({ where: { id: photoId }, data, select });
+    if (!galleryMayChange) {
+      const photo = await tx.photo.update({ where: { id: photoId }, data, select });
+      // A new date on a photo in a country dates its visit (never later)
+      if (firstVisitDay && current.countryCode) {
+        await setFirstVisitsIfEarlierInDB(current.mapId, new Map(withParentPlaces([current.countryCode]).map((code) => [code, firstVisitDay])), tx);
+      }
+      return photo;
+    }
     // Into another country, or out of every country (the ones with no country have a cap too)
     if (limits && data.countryCode !== undefined && data.countryCode !== current.countryCode) {
       const problem = await photoLimitProblem(tx, { mapId: current.mapId, countryCode: data.countryCode, limits });
@@ -464,12 +477,17 @@ export const updatePhotoInDB = (photoId, data, { limits = null } = {}) => {
       positions.tripPosition = await firstPosition(tx, 'trip', next, photoId);
     }
     const photo = await tx.photo.update({ where: { id: photoId }, data: { ...data, ...positions }, select });
-    if (data.countryCode) await createMissingVisits(photo.mapId, [data.countryCode], 'PHOTO', tx);
+    // A new country counts as visited (as at upload); a new date on a photo that stays in its country
+    // dates that one's visit, never marking it again (a visit taken off by hand stays off)
+    const newPlace = data.countryCode ? await markPhotoPlaceInDB(tx, photo.mapId, data.countryCode, firstVisitDay) : false;
+    if (data.countryCode === undefined && firstVisitDay && current.countryCode) {
+      await setFirstVisitsIfEarlierInDB(current.mapId, new Map(withParentPlaces([current.countryCode]).map((code) => [code, firstVisitDay])), tx);
+    }
     // A trip's cover is one of its own photos: moving the cover off the trip clears it
     if (data.tripId !== undefined && current.tripId && data.tripId !== current.tripId) {
       await tx.trip.updateMany({ where: { id: current.tripId, coverPhotoId: photoId }, data: { coverPhotoId: null } });
     }
-    return photo;
+    return { ...photo, newPlace: newPlace ? data.countryCode : null };
   });
 };
 

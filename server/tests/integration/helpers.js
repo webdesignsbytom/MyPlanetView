@@ -121,6 +121,8 @@ export async function uploadPhoto(
     countryHint,
     // When it was taken; null for a file with no date
     takenAt = '2026-06-01T12:00:00.000Z',
+    // The day as the camera wrote it (utils/photoDay.js), for its country's first visit
+    takenOn,
     // A First Class video: its length, and its file as the ORIGINAL (pass sizes: VIDEO_SIZES)
     kind,
     durationS,
@@ -154,6 +156,7 @@ export async function uploadPhoto(
     longitude,
     countryCode,
     takenAt,
+    takenOn,
     kind,
     durationS,
     importedFrom,

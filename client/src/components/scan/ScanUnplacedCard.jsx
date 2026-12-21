@@ -1,6 +1,6 @@
 import React, { useId, useMemo } from 'react';
 // Components
-import PaperCard from '@/components/common/PaperCard';
+import Button from '@/components/common/Button';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 // Utils
 import { countryOptionsFor } from '@/utils/map/countries';
@@ -15,14 +15,16 @@ const NOT_SURE = 'Not sure: leave them out';
 // at once. A folder given one joins the countries found (step 2: its first photo's day its first
 // visit) and its photos upload there (step 3). "Not sure" leaves a folder out, as to start with.
 // The places are this map's (a UK nation on a map that splits the UK), as the uploader offers.
-function ScanUnplacedCard({ folders, places, splitUk, onChoose }) {
+// The body of its step in the scan's card (ScanStep; 22 Dec 2026), "Done" (`onDone`) going on,
+// off (`canGoOn` false) while there's nothing to go on with: no photos found with a place, none given one.
+function ScanUnplacedCard({ folders, places, splitUk, onChoose, canGoOn = true, onDone }) {
   const uid = useId();
   const options = useMemo(() => [{ value: '', label: NOT_SURE }, ...countryOptionsFor(splitUk)], [splitUk]);
   const total = folders.reduce((n, row) => n + row.count, 0);
   const given = folders.filter((row) => chosenPlace(places[row.folder], splitUk)).reduce((n, row) => n + row.count, 0);
 
   return (
-    <PaperCard strip title='Photos with no location' titleId={`${uid}-title`} kicker='Optional' data-scan-unplaced>
+    <div className='grid gap-4' data-scan-unplaced>
       <p>
         {total === 1 ? 'This photo doesn’t' : `These ${count(total, 'photo')} don’t`} say where {total === 1 ? 'it was' : 'they were'} taken.
         Choose the country each folder’s photos are from and they’re added with the rest: the country goes on your map from the day
@@ -55,7 +57,16 @@ function ScanUnplacedCard({ folders, places, splitUk, onChoose }) {
       <p className='text-sm' role='status' data-scan-unplaced-given={given}>
         {given ? `${given.toLocaleString('en-GB')} of ${count(total, 'photo')} given a country.` : 'None given a country yet.'}
       </p>
-    </PaperCard>
+      {/* Choosing countries has no end of its own: "Done" goes on to the countries (22 Dec 2026) */}
+      {canGoOn ? null : (
+        <p className='text-sm' data-scan-unplaced-none>
+          Give a folder its country to go on: none of these photos say where they were taken.
+        </p>
+      )}
+      <Button onClick={onDone} disabled={!canGoOn}>
+        Done
+      </Button>
+    </div>
   );
 }
 

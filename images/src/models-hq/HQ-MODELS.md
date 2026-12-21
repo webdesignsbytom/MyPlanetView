@@ -56,6 +56,15 @@ is for: a model is built to it once, and a request that would lower it gets a wa
   depth to the wood in the ground's own material; the height cut straight at the edge, never faded
   down to it, a mountain there cut as the Grand Canyon is (moved onto it the same day: its cut shows
   its bands of rock down the side, `ground_tile`'s `side` function and `side_rows`).
+  **Flat ground laid on the base runs over the rim in one piece, level and in its own colour** (22 Dec
+  2026, the user's report and rule: the Angel of Independence's lawn and Agra Fort's paving stopped a hair
+  inside the edge and above the base's top, so a lip ran round the disc although the rim was painted to
+  match): `hq.py`'s `raise_rim`, run with the rim's painting at every render, lifts the base's top from
+  where a ground (a `slab()`, an `as_ground()` object, a sea) meets the edge out over the rounded edge to
+  that ground's own top, a degree at a time. Nothing to do in a model's script: lay its ground as slabs
+  or mark it with `as_ground()`, and never as a raised ring stopping short of the edge with nothing
+  marking it as ground. Terrains, and roads laid with `ground=False`, keep their own rules. A model
+  rendered before this keeps its lip until it is rendered again.
 - **Checked before showing.** A preview at 700 px, a look at it against this list, the black pixels
   counted (two surfaces on each other render black), then the final render.
 - **Warning.** If a request would lower any of this (quicker, fewer credits, simpler, less detail),
@@ -375,7 +384,7 @@ The models on no batch yet, still in the cartoon look, are listed in `NOT-PLANNE
 46. [x] merv, [x] bahla-fort, [x] al-zubarah, [x] qalat-al-bahrain, [x] quseir-amra, [x] bosra, [x] byblos, [x] hatra, [x] saint-simeon, [x] muliaage-palace
 47. [x] chusonji, [x] mireuksa, [x] temple-of-confucius, [x] jiangjun-tomb, [x] anuradhapura, [x] bagerhat, [x] paharpur, [x] lumbini, [x] ramappa, [x] pattadakal
 48. [x] sarnath, [x] koh-ker, [x] sambor-prei-kuk, [x] nakhon-si-thammarat, [x] paoay-church, [x] port-arthur, [x] kourou-space-centre, [x] california-lighthouse, [x] hospicio-cabanas, [x] trinidad-mission
-49. [ ] gondar, [ ] tomb-of-askia, [ ] kasubi-tombs, [ ] malabo-cathedral, [ ] timgad, [ ] sabratha, [ ] pile-dwellings, [ ] ouro-preto, [ ] lanse-aux-meadows, [ ] ggantija
+49. [x] gondar, [x] tomb-of-askia, [x] kasubi-tombs, [x] malabo-cathedral, [x] timgad, [x] sabratha, [x] pile-dwellings, [x] ouro-preto, [x] lanse-aux-meadows, [x] ggantija
 
 Batch 40 is laid out in metres with `hq.py`'s `Plan` (boxes, prisms and windows placed in metres).
 Voroneț's saints are rows of painted panels, not figures, and its churchyard is drawn smaller. Mafra's
@@ -471,6 +480,18 @@ shorter, so the Ariane 5 stays the tallest thing. The California Lighthouse's ho
 the tower. Hospicio Cabañas has five courtyards of its twenty-three, the whole building drawn much smaller. At
 Trinidad the church is drawn much shorter and the plaza much smaller, with two rows of the Guaraní houses.
 
+Batch 49 (22 Dec 2026) is laid out the same way, and brought `hq.py` its `thatch()`, straw streaking down a roof or a
+dome, used by Kasubi and the pile dwellings. Gondar is Fasilides' Castle with a stretch of the compound's wall, the
+compound's other castles left out. The Tomb of Askia's court is drawn smaller, its two mosques nearer the pyramid,
+and the cemetery is left out. Kasubi's great house is drawn a little taller than it is and its court smaller, the
+court's houses round ones. Malabo's nave is shorter, and a few palms stand behind it on the square. Timgad's arch
+has the colonnade's broken columns and the shops' walls drawn nearer the street than they are. Sabratha's outer
+arcades are drawn all the way round the cavea, though only part of them stands, and its portico is one row of
+broken columns. The pile dwellings are six of the museum's houses, nearer each other than they stand. Ouro Preto's
+carving is drawn simply, the medallion of Saint Francis a relief of a few shapes, and the square's houses are left
+out. At L'Anse aux Meadows the three rebuilt houses stand nearer each other and the bay, the excavated remains left
+out. Ġgantija's two temples are drawn with two pairs of apses and an end apse each, round a central court.
+
 Zamość (19 Dec 2026) is the first model made outside these batches: ChatGPT built it with `hq.py` and `parts.py`
 unchanged, the user chose it for the site, and it was rendered here on Blender 5.2 with the denoiser.
 Wallblake House, the White City and Zabid (19 Dec 2026) came the same way, the three of ChatGPT's next eight the
@@ -514,3 +535,15 @@ drawn as stylised shapes, without elevation data, each on `ground_tile`:
   wall and the boulders of Threatening Rock.
 
 The Smokies' and Cahokia's heights are drawn taller than they are.
+
+## The next 10 (picked 22 Dec 2026: the most famous still in the toon look, single buildings and structures)
+
+50. [x] stupinigi, [x] santo-domingo, [x] thang-long, [x] rohtas, [x] barumini, [x] nan-madol, [x] agadez, [x] dougga, [x] san-pedro-de-la-roca, [x] preah-vihear
+
+Batch 50 (22 Dec 2026) is laid out the same way. Stupinigi's bronze stag is left off its roof (the set's statues come only from scans), its four wings are built straight and turned onto the diagonals, and the low wings round the court of honour are drawn far shorter than they are. Santo Domingo is the Alcázar de Colón alone, a little shorter than it is, on the Plaza de España. Thang Long is Đoan Môn, the citadel's south gate; the Flag Tower is left out. Rohtas is the Sohail Gate with a short stretch of the fort's walls either side. Barumini's village round the nuraghe is drawn as fewer huts than there are. Nan Madol is Nandauwas alone on its islet, its outer wall rising at the corners. Agadez keeps only the houses at the square's sides, so nothing hides the prayer hall. Dougga is the Capitol, the ruins round it drawn fewer than they are. San Pedro de la Roca has fewer terraces and a lower headland than it has. Preah Vihear's axis runs across the view from the great stairway (left) to the sanctuary (right), its causeways drawn far shorter than they are (the whole is some 800 metres), the sanctuary's tower fallen to its lower storey.
+
+## The next 5 (picked 22 Dec 2026, the same way)
+
+51. [ ] maramures, [ ] essaouira, [ ] diriyah, [ ] copan, [ ] djemila
+
+Batch 51 (22 Dec 2026) is laid out the same way. Maramureș is one church standing for the group, its spire's four little corner spires and its churchyard's crosses drawn plainly. Essaouira is the Skala de la Ville's rampart and its bastion, the medina behind cut to three houses. Diriyah is the Salwa Palace, drawn with fewer blocks than it has. Copán's carved stelae, the ball court's macaw heads and the seated figures on the Hieroglyphic Stairway are left out (the set's statues come only from scans), and so is the modern roof over the stairway; its ball court is drawn nearer the temple than it is. Djémila's arch and Septimian temple are drawn nearer each other than they are, the temple's pediment left off, as it is lost.
