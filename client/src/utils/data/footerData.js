@@ -15,6 +15,7 @@ import {
   PRIVACY_POLICIES_PAGE_URL,
   SHOP_PAGE_URL,
   SIGN_UP_PAGE_URL,
+  TRIPS_PAGE_URL,
   TERMS_AND_CONDITIONS_PAGE_URL,
 } from '../constants/routes';
 import { HAS_CHECKED_COUNTRY_PAGES } from '../countries/countryPages';
@@ -50,6 +51,8 @@ export const FooterLinkGroups = [
     ],
     signedInLinks: [
       { name: 'My map', route: MAP_PAGE_URL },
+      // Every trip on your map (21 Dec 2026, the user's wish)
+      { name: 'Trips', route: TRIPS_PAGE_URL },
       { name: 'Bucket list', route: BUCKET_LIST_PAGE_URL },
       { name: 'Challenges', route: CHALLENGES_PAGE_URL },
       { name: 'Account', route: ACCOUNT_PAGE_URL },

@@ -95,7 +95,12 @@ function ShowPage() {
           <PaperCard data-show-page={show.code}>
             <div className='grid justify-items-center gap-5 px-6 py-6 sm:px-8'>
               {show.coverUrl ? (
-                <img src={show.coverUrl} alt='' className='max-h-[50vh] w-auto max-w-full -rotate-1 border-8 border-poster-cream shadow-paper' />
+                <img
+                  src={show.coverUrl}
+                  alt=''
+                  className='max-h-[50vh] w-auto max-w-full -rotate-1 border-8 border-photo-white bg-photo-white shadow-paper'
+                  data-show-cover=''
+                />
               ) : null}
               <Button onClick={() => setPlaying(true)}>
                 <FaPlay aria-hidden='true' className='self-center text-sm' />

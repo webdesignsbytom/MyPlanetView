@@ -26,6 +26,32 @@ describe('DailyLandmarkPage', () => {
     expect(headings()).toEqual(['The daily landmark']);
   });
 
+  // 21 Dec 2026, the user's wish: "a hero similar to" Vs mode's "but with 3 smaller images on each
+  // side of the text. with pictures of landmarks in them"
+  it('opens with Vs mode’s top: the words in the middle, three landmark prints a side, and its stamps', () => {
+    renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL });
+    const hero = document.querySelector('header[data-daily-hero]');
+    expect(hero.querySelector('h1#daily-title').textContent).toBe('The daily landmark');
+    expect(hero.querySelector('#daily-subtitle').textContent).toBe(
+      'One landmark a day, drawn as a little 3D model. Guess which country it’s in, in six tries, then share your squares with your friends.',
+    );
+    const prints = hero.querySelector('[data-daily-prints]');
+    expect(prints.getAttribute('aria-hidden')).toBe('true');
+    const side = (name) => [...prints.querySelectorAll(`[data-daily-side="${name}"] [data-daily-print]`)].map((print) => print.getAttribute('data-daily-print'));
+    expect(side('left')).toEqual(['westminster-palace-and-abbey', 'great-wall-of-china-badaling', 'humayun-s-tomb']);
+    expect(side('right')).toEqual(['alhambra', 'uluru-kata-tjuta-national-park', 'citadelle-laferriere']);
+    // A postmark and a country stamp on each side
+    expect(prints.querySelector('[data-daily-side="left"] [data-daily-postmark="guess"]')).toBeTruthy();
+    expect(prints.querySelector('[data-daily-side="left"] [data-daily-stamp="PE"]')).toBeTruthy();
+    expect(prints.querySelector('[data-daily-side="right"] [data-daily-postmark="new"]')).toBeTruthy();
+    expect(prints.querySelector('[data-daily-side="right"] [data-daily-stamp="JP"]')).toBeTruthy();
+    // The game and the rest under it, as wide as before
+    const content = document.querySelector('[data-daily-content]');
+    expect(content.className).toContain('max-w-6xl');
+    expect(hero.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelector('main').className).toContain('max-w-[104rem]');
+  });
+
   it('draws the title, the rules and the closing card in the first render, never the day’s game', () => {
     const html = renderToString(
       <HeadProvider>

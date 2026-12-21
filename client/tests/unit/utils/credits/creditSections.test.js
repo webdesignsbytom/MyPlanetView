@@ -142,10 +142,15 @@ describe('creditSections', () => {
       ['Bucket list', 3],
       // The top's four, and the two above "How challenges work" (21 Dec 2026)
       ['Challenges', 6],
-      ['Vs mode', 2],
+      // The top's two, and a comparison's own page's two (21 Dec 2026)
+      ['Vs mode', 4],
       ['Passport', 3],
+      // The daily landmark's top (21 Dec 2026, the user's wish): three either side of its words
+      ['Daily landmark', 6],
       ['Country guides', 3],
     ]);
+    expect(find(sections, 'daily:alhambra')).toMatchObject({ place: 'At the top of the page', licence: 'CC0' });
+    expect(find(sections, 'daily:alhambra').picture.src).toContain('alhambra-800.webp');
     // The country guides' index (19 Dec 2026): the top's three prints
     // Giza in Big Ben's place (20 Dec 2026, the user's wish): the home page's globe card's photo, CC BY-SA
     expect(find(sections, 'countries:pyramids-of-giza')).toMatchObject({ place: 'At the top of the page', author: 'KennyOMG', licence: 'CC BY-SA 4.0' });

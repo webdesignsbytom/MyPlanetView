@@ -107,6 +107,38 @@ describe('CountryMapList', () => {
     expect(screen.queryByText('Landmarks')).toBeNull();
   });
 
+  // 21 Dec 2026, the user's report: a viewer pressing a state got a card with nothing to do
+  it('for someone who can’t change the map, lists only the places been to, with nothing to open but the pins', () => {
+    const areas = [...AREAS, { code: 'LU-G', name: 'Grevenmacher' }, { code: 'LU-R', name: 'Remich' }];
+    const marks = new Map([
+      ['LU-D', 'VISITED'],
+      ['LU-G', 'LIVED'],
+      ['LU-R', 'WANT_TO_GO'],
+    ]);
+    const onOpenState = vi.fn();
+    const onOpenPin = vi.fn();
+    const models = [{ id: 'tower', name: 'Tower' }];
+    render(
+      <CountryMapList areas={areas} statuses={marks} pins={[{ id: 'pin1', name: 'Our café' }]} word={['district', 'districts']} models={models} readOnly onOpenState={onOpenState} onOpenPin={onOpenPin} />,
+    );
+    expect([...document.querySelectorAll('[data-list-state]')].map((row) => row.getAttribute('data-list-state'))).toEqual(['LU-D', 'LU-G']);
+    // The count is still of every district
+    expect(document.querySelector('[data-list-state-count] [aria-hidden="true"]').textContent).toBe('2/4 visited');
+    // No buttons but the pin's
+    expect([...document.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Our café']);
+    expect(document.querySelector('[data-list-model="tower"]').textContent).toBe('Tower');
+    fireEvent.click(screen.getByText('Diekirch'));
+    expect(onOpenState).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Our café'));
+    expect(onOpenPin).toHaveBeenCalledWith('pin1');
+  });
+
+  it('for someone who can’t change the map, says when no state has been visited, and has no landmarks without any been to', () => {
+    render(<CountryMapList areas={AREAS} statuses={new Map()} pins={[]} models={[]} readOnly onOpenState={() => {}} onOpenPin={() => {}} />);
+    expect(document.querySelector('[data-list-none="states"]').textContent).toBe('None visited yet.');
+    expect(screen.queryByText('Landmarks')).toBeNull();
+  });
+
   it('lists the pins, each opening its panel', () => {
     const onOpenPin = vi.fn();
     render(<CountryMapList areas={[]} statuses={new Map()} pins={[{ id: 'pin1', name: 'Our café' }]} onOpenState={() => {}} onOpenPin={onOpenPin} />);

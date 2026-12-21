@@ -215,7 +215,7 @@ describe('FaqCta', () => {
     expect(container.querySelector('h2#faq-cta-heading').textContent).toBe(faqCta.title);
     const links = [...container.querySelectorAll('[data-call-to-action] a')].map((a) => [a.textContent, a.getAttribute('href')]);
     expect(links).toEqual([
-      ['Start your map, free', SIGN_UP_PAGE_URL],
+      ['Start your free map', SIGN_UP_PAGE_URL],
       ['Compare plans', PRICING_PAGE_URL],
     ]);
     expect(container.querySelector('[data-call-to-action]').classList.contains('stub-ticket')).toBe(true);

@@ -47,7 +47,7 @@ function LandmarkDialog({ landmark, countryName, moments = [], onClose }) {
                 data-landmark-model={model.id}
               />
             ) : (
-              <LandmarkPhotoPrint slug={landmark.slug} pop={false} white />
+              <LandmarkPhotoPrint slug={landmark.slug} pop={false} />
             )
           }
         >

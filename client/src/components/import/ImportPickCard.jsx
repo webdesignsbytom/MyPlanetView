@@ -17,7 +17,7 @@ function ImportPickCard({ reading, error, onPick }) {
     e.target.value = '';
   };
   return (
-    <PaperCard title='Your Polarsteps download' titleId={`${uid}-title`} kicker='Step 1'>
+    <PaperCard strip title='Your Polarsteps download' titleId={`${uid}-title`} kicker='Step 1'>
       <ol className='grid list-decimal gap-1 pl-5'>
         <li>In Polarsteps, open your account settings and choose “Download my data”, then start your archive.</li>
         <li>Polarsteps emails you a link to a zip of your trips, photos and stories. Download it to this computer.</li>

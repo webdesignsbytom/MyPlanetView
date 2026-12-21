@@ -16,7 +16,7 @@ function ScanUploadCard({ progress, mapId, error, stoppedEarly, isOwner, canMake
   const handled = progress ? progress.sent + progress.already + progress.failed : 0;
   const share = progress?.total ? Math.round((Math.min(handled, progress.total) / progress.total) * 100) : null;
   return (
-    <PaperCard title={running ? 'Uploading your photos' : 'Your photos'} titleId={`${uid}-title`} kicker='Step 3'>
+    <PaperCard strip title={running ? 'Uploading your photos' : 'Your photos'} titleId={`${uid}-title`} kicker='Step 3'>
       <div className='grid gap-2' data-scan-stage={progress?.stage}>
         <p role='status' aria-live='polite' className='font-medium'>
           {error ? 'The upload stopped.' : stoppedEarly ? 'Stopped. Run it again to carry on where it stopped.' : running ? 'Uploading…' : progress ? 'Done.' : 'Starting…'}

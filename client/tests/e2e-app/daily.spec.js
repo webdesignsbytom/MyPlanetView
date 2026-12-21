@@ -69,32 +69,73 @@ test('a day won: the guesses, the result to copy and share, and the landmark tic
   await expect(sweden).not.toContainText('miles');
   await expect(sweden.locator('[data-daily-way]')).toHaveAttribute('data-daily-way', 'E');
   await expect(page.getByText('5 guesses left')).toBeVisible();
+  // A miss in the site's blue button's colours (21 Dec 2026, the user's wish: the guesses didn't
+  // stand out): the raised navy, lit from the top, a muted gold edge, cream words
+  const look = (row) =>
+    row.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { edge: style.borderTopColor, fill: style.backgroundImage, ink: style.color };
+    });
+  const missLook = await look(sweden);
+  expect(missLook.edge).toBe('rgb(185, 148, 79)');
+  expect(missLook.fill).toContain('rgb(12, 55, 98)');
+  expect(missLook.ink).toBe('rgb(255, 237, 201)');
 
   await guess(page, 'Finland');
   const result = page.locator('[data-daily-result]');
   await expect(result).toHaveAttribute('data-daily-result', 'won');
+  // The right one in the gold button's colours, navy words, ticked
+  const finland = page.locator('[data-daily-guess="FI"]');
+  await expect(finland.locator('[data-daily-right]')).toHaveText('Right!');
+  const rightLook = await look(finland);
+  expect(rightLook.edge).toBe('rgb(255, 218, 132)');
+  expect(rightLook.fill).toContain('rgb(237, 189, 100)');
+  expect(rightLook.ink).toBe('rgb(3, 29, 55)');
   await expect(result.getByRole('heading', { name: 'You got it in 2!' })).toBeVisible();
   await expect(page.locator('[data-daily-answer]')).toHaveText('It’s Verla Mill, in Finland.');
   await expect(page.locator('[data-daily-share-text]')).toContainText('Daily landmark, 9 Dec 2026: 2/6');
   await expect(page.locator('[data-daily-stats]')).toContainText('Played1');
-  // The record two by two (the user's drawing), on a phone too: Played and Won side by side,
-  // Streak and Best streak under them, each number on its figure's line, never cut off, and
-  // never run into by its name
-  const cells = await page.locator('[data-daily-stat]').evaluateAll((all) =>
-    all.map((cell) => {
-      const box = cell.getBoundingClientRect();
-      const [dt, dd] = [cell.querySelector('dt'), cell.querySelector('dd')];
-      const fits = [dt, dd, cell].every((part) => part.scrollWidth <= part.clientWidth);
-      const clear = dt.querySelector('span').getBoundingClientRect().right <= dd.getBoundingClientRect().left;
-      return { top: Math.round(box.top), left: Math.round(box.left), fits: fits && clear };
-    }),
-  );
-  expect(cells).toHaveLength(4);
-  expect(cells[0].top).toBe(cells[1].top);
-  expect(cells[2].top).toBe(cells[3].top);
-  expect(cells[2].top).toBeGreaterThan(cells[0].top);
-  expect(cells[1].left).toBeGreaterThan(cells[0].left);
-  expect(cells.every((cell) => cell.fits)).toBe(true);
+  // The record as a postmark (21 Dec 2026, the user's wish), on a phone too: each figure in its
+  // quarter of the inner ring (Played top left, Won top right, Streak bottom left, Best streak
+  // bottom right), wholly inside the dashed ring (60 from the middle, at 100, 100) and clear of
+  // the cross through the middle; and the ring's words clear of the dots between them
+  const stamp = await page.locator('[data-daily-stats] svg').evaluate((svg) => {
+    const figures = [...svg.querySelectorAll('[data-stamp-figure]')].map((text) => {
+      const b = text.getBBox();
+      // The digits' own height, not the line's: the middle half of the box
+      const [top, bottom] = [b.y + b.height * 0.25, b.y + b.height * 0.75];
+      const corners = [
+        [b.x, top],
+        [b.x + b.width, top],
+        [b.x, bottom],
+        [b.x + b.width, bottom],
+      ];
+      return {
+        key: text.dataset.stampFigure,
+        across: Math.sign(b.x + b.width / 2 - 100),
+        down: Math.sign(top + (bottom - top) / 2 - 100),
+        inside: corners.every(([x, y]) => Math.hypot(x - 100, y - 100) < 60),
+        clearOfCross: b.x > 100 || b.x + b.width < 100,
+      };
+    });
+    const dots = [...svg.querySelectorAll('[data-stamp-dot]')].map((dot) => dot.getBoundingClientRect());
+    const words = [...svg.querySelectorAll('textPath')].map((path) => path.parentNode.getBoundingClientRect());
+    // A word's box is its letters' (the box round letters on a curve is a little wider), so it
+    // only has to miss each dot's middle
+    const wordsClear = dots.every((dot) => {
+      const [x, y] = [dot.left + dot.width / 2, dot.top + dot.height / 2];
+      return words.every((word) => x < word.left || x > word.right || y < word.top || y > word.bottom);
+    });
+    return { figures, wordsClear };
+  });
+  expect(stamp.figures.map((figure) => [figure.key, figure.across, figure.down])).toEqual([
+    ['played', -1, -1],
+    ['won', 1, -1],
+    ['streak', -1, 1],
+    ['best', 1, 1],
+  ]);
+  expect(stamp.figures.every((figure) => figure.inside && figure.clearOfCross)).toBe(true);
+  expect(stamp.wordsClear).toBe(true);
   await expect(page.locator('[data-daily-countdown]')).toContainText(/Next landmark in \d\d:\d\d:\d\d/);
   // The headline across the card, then under the model its flag, name and country, the guesses
   // and the score; the result beside them on a wide screen, under them on a phone
@@ -103,7 +144,14 @@ test('a day won: the guesses, the result to copy and share, and the landmark tic
   const flag = landmarkSide.locator('figcaption img');
   await expect(flag).toHaveAttribute('src', '/flags/fi.svg');
   await expect(flag).toBeVisible();
-  await expect(landmarkSide.locator('[data-daily-score]')).toHaveText('Your score: 2/6');
+  // The score a rubber stamp (21 Dec 2026, the user's wish), read as words by screen readers
+  const score = landmarkSide.locator('[data-daily-score]');
+  await expect(score).toHaveAttribute('data-daily-score', 'won');
+  await expect(score).toContainText('Your score: 2/6');
+  await expect(score.locator('[data-score-stamp]')).toBeVisible();
+  await expect(score.locator('[data-score-figure]')).toHaveText('2/6');
+  await expect(score.locator('[data-score-foot]')).toHaveText('FOUND IN 2 GUESSES');
+  await expect(score.locator('[data-score-laurel]')).toHaveCount(2);
   const [headline, landmarkBox, playBox] = await Promise.all(
     [page.locator('[data-daily-headline]'), landmarkSide, playSide].map((part) => part.boundingBox()),
   );
@@ -167,6 +215,12 @@ test('a day lost: the name as a hint after three misses, the answer, and the clo
   await expect(page.locator('[data-daily-share-text]')).toContainText('Daily landmark, 9 Dec 2026: X/6');
   await expect(page.locator('[data-daily-share-text]')).toContainText(/Closest: [\d,]+ km away/);
   await expect(page.locator('[data-daily-guess]')).toHaveCount(6);
+  // The score's stamp says so, with no laurels
+  const score = page.locator('[data-daily-score]');
+  await expect(score).toHaveAttribute('data-daily-score', 'lost');
+  await expect(score.locator('[data-score-figure]')).toHaveText('X/6');
+  await expect(score.locator('[data-score-foot]')).toHaveText('TRY AGAIN TOMORROW');
+  await expect(score.locator('[data-score-laurel]')).toHaveCount(0);
 });
 
 test('in miles when that’s the unit chosen: never both, and a long name whole on a phone', { tag: '@phone' }, async ({ page }) => {
@@ -219,7 +273,9 @@ test('the next day brings the next landmark, the streak grows, and the history l
   await expect(items.nth(0).locator('[data-daily-history-guesses]')).toHaveText('2 of 6');
   await expect(items.nth(1).locator('[data-daily-history-place]')).toHaveText('Verla Mill, Finland');
   await expect(items.nth(1).locator('[data-daily-history-guesses]')).toHaveText('1 of 6');
-  await expect(history.locator('[data-daily-history-count]')).toHaveText('2 games, newest first, kept in this browser.');
+  // No line counting them over the totals (21 Dec 2026, the user's wish), which say 2
+  await expect(history.locator('[data-daily-history-count]')).toHaveCount(0);
+  await expect(history.locator('[data-daily-history-totals] [data-totals-figure="games"]')).toHaveText('2');
   // Nothing in a row runs past its edge, on a phone too
   for (const row of await items.all()) expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
@@ -258,6 +314,14 @@ test('the history: each game a ticket stamped won, lost or unfinished, the total
   const totals = history.locator('[data-daily-history-totals]');
   await expect(totals.locator('dt')).toHaveText(['Games', 'Won', 'Lost', 'Unfinished']);
   await expect(totals.locator('dd')).toHaveText(['3', '1', '1', '1']);
+  // Drawn as a rectangular rubber stamp of results (21 Dec 2026, the user's wish), a column each,
+  // inside the card on a phone too
+  const totalsStamp = totals.locator('[data-totals-stamp]');
+  await expect(totalsStamp).toHaveAttribute('data-totals-stamp', '4');
+  await expect(totalsStamp.locator('[data-totals-figure]')).toHaveText(['3', '1', '1', '1']);
+  const [stampBox, historyBox] = await Promise.all([totalsStamp.boundingBox(), history.boundingBox()]);
+  expect(stampBox.x).toBeGreaterThan(historyBox.x);
+  expect(stampBox.x + stampBox.width).toBeLessThan(historyBox.x + historyBox.width);
 
   // Then what the squares mean, each colour drawn beside its words (in the viewer's unit: miles
   // for the tests' British browser), and the arrow
@@ -333,6 +397,44 @@ test('signed out it plays the same, and offers a map of your own', async ({ page
   await expect(about.locator('[data-daily-mark="signed-out"]')).toBeVisible();
   await expect(about.getByRole('link', { name: 'Start your map, free' })).toHaveAttribute('href', '/sign-up');
   await expect(page.locator('[data-call-to-action]').getByRole('link', { name: 'Start your map' })).toBeVisible();
+});
+
+// 21 Dec 2026, the user's wish: "a hero similar to" Vs mode's "but with 3 smaller images on each
+// side of the text. with pictures of landmarks in them"
+test('its top: the words in the middle, three landmark prints either side, beside them on a wide screen and under them on a phone', { tag: '@phone' }, async ({ page }) => {
+  await page.clock.setFixedTime(DAY_ONE);
+  await openDaily(page);
+  const hero = page.locator('[data-daily-hero]');
+  await expect(hero.getByRole('heading', { level: 1, name: 'The daily landmark' })).toBeVisible(LOADS);
+  for (const [side, three] of [
+    ['left', ['westminster-palace-and-abbey', 'great-wall-of-china-badaling', 'humayun-s-tomb']],
+    ['right', ['alhambra', 'uluru-kata-tjuta-national-park', 'citadelle-laferriere']],
+  ]) {
+    const prints = hero.locator(`[data-daily-side="${side}"] [data-daily-print]`);
+    expect(await prints.evaluateAll((all) => all.map((print) => print.getAttribute('data-daily-print')))).toEqual(three);
+    // Every photo there, drawn
+    await expect
+      .poll(() => prints.locator('img').evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0)), LOADS)
+      .toBe(true);
+  }
+  const [words, left, right] = await Promise.all(
+    [hero.locator('h1'), hero.locator('[data-daily-side="left"]'), hero.locator('[data-daily-side="right"]')].map((part) => part.boundingBox()),
+  );
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    // Either side of the words, level with them
+    expect(left.x + left.width).toBeLessThan(words.x);
+    expect(right.x).toBeGreaterThan(words.x + words.width);
+  } else {
+    // Under the words, side by side
+    expect(left.y).toBeGreaterThan(words.y + words.height);
+    expect(Math.abs(left.y - right.y)).toBeLessThan(2);
+    expect(right.x).toBeGreaterThan(left.x);
+  }
+  // Nothing wider than the screen, the tilted prints and stamps too
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  // The game under it
+  const game = await page.locator('[data-daily-content]').boundingBox();
+  expect(game.y).toBeGreaterThan(Math.max(left.y + left.height, words.y + words.height) - 1);
 });
 
 test('the page is in the footer, with the rules and the squares’ key', async ({ page }) => {

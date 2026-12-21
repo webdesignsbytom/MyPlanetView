@@ -1425,5 +1425,15 @@ describe('MapExperience', () => {
       expect(panelProps.StatsPanel.collected.onToggle).toBeNull();
       expect(panelProps.StatsPanel.collected.onPhotoStamped).toBeNull();
     });
+
+    // 21 Dec 2026, the user's wish: a visitor doesn't need the unplaced photos
+    it('gives the statistics the unplaced photos’ button for an editor alone', async () => {
+      const own = await withMarks();
+      expect(typeof panelProps.StatsPanel.onShowUnplaced).toBe('function');
+      own.unmount();
+      delete panelProps.StatsPanel;
+      await withMarks({ role: 'VIEWER' });
+      expect(panelProps.StatsPanel.onShowUnplaced).toBeUndefined();
+    });
   });
 });

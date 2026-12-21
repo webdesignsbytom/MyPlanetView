@@ -2,6 +2,8 @@ import React from 'react';
 // Components
 import CloseStamp from './CloseStamp';
 import { useAtlasLook } from '@/components/site/siteLook';
+// Utils
+import { CAP_CENTRED } from '@/utils/layout/capCentred';
 
 // The header of a map panel or dialog: an aged-parchment strip with the title in the
 // travel face over a dashed perforation, and the round close stamp. `headingRef` lets
@@ -15,6 +17,9 @@ import { useAtlasLook } from '@/components/site/siteLook';
 // and the title only its own (the photo album's dropdown, search and buttons; the same day).
 // `plainTitle` (the share dialog, 17 Dec 2026, the user's design): in the atlas look, the title
 // bigger, in cream, as written rather than in capitals.
+// A title with no line under it is centred on its row by its letters, not its line box, which
+// left the capitals high beside the close stamp (CAP_CENTRED; 21 Dec 2026, the user's rule:
+// "single lines of text in headers get centered vertically").
 // `compact`: on a phone the title a size smaller and the buttons closer, so a row of round
 // buttons fits beside it (the photo album's; 17 Dec 2026).
 // `icon` and `subtitle` (a country map's list, 18 Dec 2026, the user's design): a picture
@@ -55,6 +60,7 @@ function PaperStripHeader({
       heading
     );
   const lead = Boolean(icon || subtitle);
+  const centred = subtitle ? '' : CAP_CENTRED;
   const columns = actions ? (actionsGrow ? 'grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto_auto]') : 'grid-cols-rev';
   const tools = actions ? (
     <div className={`grid grid-flow-col items-center gap-2 ${actionsGrow ? 'min-w-0' : ''} ${compact ? 'phone:gap-1.5' : ''}`} data-panel-actions=''>
@@ -79,7 +85,7 @@ function PaperStripHeader({
                   : plainTitle
                     ? 'text-2xl text-atlas-cream sm:text-3xl sideways:text-2xl'
                     : 'text-2xl uppercase tracking-wide text-atlas-title sideways:text-xl'
-              } ${compact ? 'phone:text-xl' : ''}`}
+              } ${compact ? 'phone:text-xl' : ''} ${centred}`}
               data-plain-title={plainTitle || lead ? '' : undefined}
             >
               {title}
@@ -99,7 +105,7 @@ function PaperStripHeader({
           id={titleId}
           ref={headingRef}
           tabIndex={headingRef ? -1 : undefined}
-          className={`min-w-0 break-words font-travel text-2xl uppercase leading-tight tracking-wide text-poster-red-deep focus:outline-none sideways:text-xl ${compact ? 'phone:text-xl' : ''}`}
+          className={`min-w-0 break-words font-travel text-2xl uppercase leading-tight tracking-wide text-poster-red-deep focus:outline-none sideways:text-xl ${compact ? 'phone:text-xl' : ''} ${centred}`}
         >
           {title}
         </Heading>,

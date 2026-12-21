@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import CountryFacts from '@/components/countries/CountryFacts';
 import { FACT_FIELDS } from '@/utils/countries/countryContent';
+import { GUIDE_AUTHOR } from '@/utils/constants/constants';
 
 const facts = {
   wikidata: 'Q142',
@@ -87,6 +88,22 @@ describe('CountryFacts', () => {
     }
     // Inside the facts' card, after their source
     expect(line.closest('[data-guide-facts]')).toBeTruthy();
+  });
+
+  // 19 Dec 2026, the user's wish: "i write the guides so add my name"; 21 Dec 2026, moved here
+  // from under the title (the user's wish), beside what the guide rests on
+  it('names who writes and checks the guides, last in the facts’ card, after their sources', () => {
+    expect(GUIDE_AUTHOR).toBe('Tom Harrison');
+    const advice = { uk: 'https://www.gov.uk/foreign-travel-advice/france' };
+    for (const props of [{}, { advice }]) {
+      const { container, unmount } = render(<CountryFacts name='France' facts={facts} {...props} />);
+      const byline = container.querySelector('[data-guide-facts] [data-guide-byline]');
+      expect(byline.textContent).toBe('Written and checked by Tom Harrison.');
+      expect(byline.querySelector('.font-semibold').textContent).toBe('Tom Harrison');
+      expect(byline.nextElementSibling).toBeNull();
+      expect(byline.previousElementSibling.matches(props.advice ? '[data-guide-advice]' : 'p')).toBe(true);
+      unmount();
+    }
   });
 
   it('gives the one link there is, and no line without any', () => {

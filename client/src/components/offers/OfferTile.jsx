@@ -33,7 +33,7 @@ function OfferTile({ offer, href, placement = null }) {
       {...linkProps}
       ref={seenRef}
       data-offer-id={offer.id}
-      className='@container relative grid aspect-square overflow-hidden border-4 border-poster-cream bg-poster-cream text-poster-ink shadow-paper focus-visible:outline-2'
+      className='@container relative grid aspect-square overflow-hidden border-4 border-photo-white bg-photo-white text-poster-ink shadow-paper focus-visible:outline-2'
     >
       {image ? (
         <img src={image} alt='' loading='lazy' decoding='async' draggable={false} className='absolute inset-0 h-full w-full object-cover' />

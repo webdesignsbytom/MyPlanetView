@@ -205,7 +205,7 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
               <div className='relative grid h-full place-items-center'>
                 {/* Smaller below lg (but a phone held upright), so the print and its credit fit
                     the picture's box whole */}
-                <LandmarkPhotoPrint slug={landmark.slug} photoUrl={celebration.photoUrl} white width='w-52 sideways:w-48 nophone:w-48 lg:nophone:w-72' />
+                <LandmarkPhotoPrint slug={landmark.slug} photoUrl={celebration.photoUrl} width='w-52 sideways:w-48 nophone:w-48 lg:nophone:w-72' />
               </div>
             ) : null
           ) : (
@@ -216,7 +216,7 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
         </div>
 
         <div
-          className='ticket-edge paper-fields relative grid max-h-full w-full grid-rows-[minmax(0,1fr)] overflow-hidden rounded-xl bg-paper-cream text-colour4 shadow-paper'
+          className='ticket-edge relative grid max-h-full w-full grid-rows-[minmax(0,1fr)] overflow-hidden rounded-xl bg-paper-cream text-colour4 shadow-paper'
           data-celebration-ticket=''
         >
           {/* Never scrolls (25 Nov 2026, the user's wish: "there should be no scrollbars on any of

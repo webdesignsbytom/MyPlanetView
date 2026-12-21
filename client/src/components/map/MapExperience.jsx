@@ -1,7 +1,7 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 // Constants
-import { MAP_PAGE_URL, VS_PAGE_URL, comparePath, mapBucketListPath, mapPassportPath, mapPath, scanPath, sharedPassportPath } from '@/utils/constants/routes';
+import { MAP_PAGE_URL, VS_PAGE_URL, comparePath, mapBucketListPath, mapPassportPath, mapPath, mapTripsPath, scanPath, sharedPassportPath } from '@/utils/constants/routes';
 // Hooks
 import useMapViewport, { useViewportZoom } from '@/hooks/useMapViewport';
 import usePhotoPage, { preloadPhotoPage } from '@/hooks/usePhotoPage';
@@ -1090,9 +1090,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   const tickedCapitalKeys = map.tickedCapitalKeys;
   const capitalMarks = useMemo(() => ({ ticked: new Set(tickedCapitalKeys || []), onToggle: toggleCapital }), [tickedCapitalKeys, toggleCapital]);
 
-  // Photos with no country: no country panel shows them, so they get their own list
+  // Photos with no country: no country panel shows them, so they get their own list, for the
+  // map's editors alone, who give them one (21 Dec 2026, the user's wish: a visitor has no use
+  // for them), so nothing's fetched for anyone else
   const unplacedFilters = useMemo(() => ({ ...photoSource, ...UNPLACED_PHOTOS }), [photoSource]);
-  const unplaced = usePhotoPage(unplacedFilters);
+  const unplaced = usePhotoPage({ ...unplacedFilters, enabled: canEdit });
   const openUnplacedPhoto = useCallback(
     (photo) => dispatch({ type: 'openPhoto', photo, list: { filters: unplacedFilters } }),
     [unplacedFilters],
@@ -1453,7 +1455,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             onOpenCapitals={() => handleToggle('capitals')}
             unplacedCount={unplacedCount}
             unplacedMore={unplacedMore}
-            onShowUnplaced={showUnplaced}
+            // The map's editors' (21 Dec 2026, the user's wish: no visitor needs it)
+            onShowUnplaced={canEdit ? showUnplaced : undefined}
             onShowBadges={openBadges}
             // Not through a share link: the card is the map of someone who's on it
             onShareCard={shareCode ? undefined : () => setShareCard(mapCardOptions(map, design))}
@@ -1681,6 +1684,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             // The map's owner can take a group trip off it (whoever added it can too, from the trip)
             onRemoveLinked={isOwner && !mustVerify ? actions?.unlinkTrip : null}
             onFlights={canEdit ? () => setFlightLogOpen(true) : null}
+            // Every trip on a page of its own (21 Dec 2026, the user's wish), never through a share link
+            pageHref={shareCode ? null : mapTripsPath(map.id)}
             onClose={close}
           />
         );
@@ -1879,9 +1884,15 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             drawn over the ribbon's tail where a long name brings the two together (4 Dec 2026:
             the atlas look's bold capitals widened the banner, and its tail covered "Welcome
             home"'s close stamp on a 1280-pixel screen) */}
-        {bannerShows && !ui.countryMap ? (
-          <SlideAway className='pointer-events-none absolute inset-x-0 top-3 grid justify-items-center'>
-            <MapBanner map={map} supporter={shownSupporter(map, settings, { role, shareCode })} />
+        {/* "Make your own travel map, free", for someone signed out on a share link, at the top
+            in the middle, under the banner where it shows; on a phone between the goal flag and
+            the Menu stamp, wrapping onto two lines where they leave too little room. It closes
+            for the visit (21 Dec 2026, the user's report: it sat under the flag and couldn't be
+            closed) */}
+        {(bannerShows || inviteVisitor) && !ui.countryMap ? (
+          <SlideAway className='pointer-events-none absolute inset-x-0 top-3 grid justify-items-center gap-2 phone:inset-x-15' data-map-top-middle=''>
+            {bannerShows ? <MapBanner map={map} supporter={shownSupporter(map, settings, { role, shareCode })} /> : null}
+            {inviteVisitor ? <MakeYourOwnTag kind='map' code={invite?.code} closable className='phone:text-sm' /> : null}
           </SlideAway>
         ) : null}
         {/* On phones the column stops short of the Menu stamp at the top right (2.5rem, and a
@@ -1891,8 +1902,6 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         <SlideAway className='pointer-events-none absolute left-3 top-3 grid justify-items-start gap-2 phone:right-15' data-map-tags=''>
           {mustVerify ? <VerifyEmailBanner /> : null}
           {shareCode ? null : <JoinedMapNote mapName={map.name} role={role} />}
-          {/* "Make your own travel map, free", for someone signed out on a share link */}
-          {inviteVisitor && !ui.countryMap ? <MakeYourOwnTag kind='map' code={invite?.code} /> : null}
           {planBanner ? (
             <MapPlanBanner
               locked={mapLocked}

@@ -2,11 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 // Icons
 import { FaExternalLinkAlt, FaRegCopy } from 'react-icons/fa';
 import { IoShareSocial } from 'react-icons/io5';
-import { FiCheck, FiLink } from 'react-icons/fi';
+import { FiLink } from 'react-icons/fi';
 // Components
 import Button from '@/components/common/Button';
+import CopyFieldButton from '@/components/common/CopyFieldButton';
 import ShareLinkButton from '@/components/common/ShareLinkButton';
-import { INPUT_SURFACE_CLASS } from '@/components/ui/TextInput';
+import TextInput from '@/components/ui/TextInput';
 // Utils
 import { trackShare } from '@/utils/analytics/siteActions';
 
@@ -27,7 +28,7 @@ const COPY_FAILED = 'It couldn’t be copied here: select the link and copy it y
  *   with a reset's link at the end of its row;
  * - `reset` `{ label, question, busy, onConfirm }`: a new link, asked first (`onConfirm` answering
  *   `false` keeps the question open, as when it failed); `children` more buttons, in a row under.
- * The field is a text field like every other (INPUT_SURFACE_CLASS), and "Copy link", "Share" and
+ * The field is a text field like every other (ui/TextInput), and "Copy link", "Share" and
  * "Open it" small buttons with icons beside it from `sm`, under it on phones (9 Dec 2026, the
  * user's wish: a field of its own with square corners, and two big stretched buttons).
  * `feature` (the share dialog's own link, 17 Dec 2026, the user's design): a link icon in the
@@ -94,13 +95,13 @@ function ShareLinkBox({
   // The buttons beside (or under) the field: "Copy link" unless it's inside it, "Share", "Open it"
   const buttonCount = (inField ? 0 : 1) + 1 + (openable ? 1 : 0);
   const fieldInput = field ? (
-    <input
+    <TextInput
+      {...fieldProps}
       readOnly
       value={link}
       aria-label={label}
       onFocus={(e) => e.target.select()}
-      className={`${INPUT_SURFACE_CLASS} truncate text-sm ${inField ? 'pr-12!' : ''}`}
-      {...fieldProps}
+      className={`truncate text-sm ${inField ? 'pr-12!' : ''}`}
     />
   ) : null;
   return (
@@ -109,13 +110,13 @@ function ShareLinkBox({
         <div className='grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]' data-share-link-row data-share-link-feature=''>
           <span className='relative grid'>
             <FiLink aria-hidden='true' className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-atlas-gold' />
-            <input
+            <TextInput
+              {...fieldProps}
               readOnly
               value={link}
               aria-label={label}
               onFocus={(e) => e.target.select()}
-              className={`${INPUT_SURFACE_CLASS} truncate pl-10!`}
-              {...fieldProps}
+              className='truncate pl-10!'
             />
           </span>
           <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-2' data-share-link-actions>
@@ -140,16 +141,13 @@ function ShareLinkBox({
             <span className='relative grid' data-share-link-field=''>
               {fieldInput}
               {/* A copy icon to tap inside the field, at its right */}
-              <button
-                type='button'
-                onClick={copy}
-                aria-label={copyLabel || 'Copy link'}
+              <CopyFieldButton
+                copied={copied}
+                onCopy={copy}
+                label={copyLabel || 'Copy link'}
                 title='Copy link'
-                className='absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-md text-base text-atlas-gold transition hover:bg-atlas-gold/15 pointer-coarse:size-10'
                 data-share-link-copy={copied ? 'copied' : ''}
-              >
-                {copied ? <FiCheck aria-hidden='true' strokeWidth={3} /> : <FaRegCopy aria-hidden='true' />}
-              </button>
+              />
             </span>
           ) : (
             fieldInput

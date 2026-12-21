@@ -77,7 +77,7 @@ function AdminGiftsMainContainer() {
 
   return (
     <>
-      <PaperCard title='Find a gift' titleId='admin-find-gift-heading' className='paper-fields'>
+      <PaperCard title='Find a gift' titleId='admin-find-gift-heading'>
         <form className='grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end' onSubmit={find} noValidate aria-labelledby='admin-find-gift-heading'>
           <FormField id='admin-gift-code' label='Gift code' hint='As the buyer or the person given it reads it out: XXXX-XXXX-XXXX, any case.' align='start'>
             <TextInput value={code} onChange={(e) => setCode(e.target.value)} maxLength={40} autoComplete='off' autoCapitalize='characters' spellCheck='false' />

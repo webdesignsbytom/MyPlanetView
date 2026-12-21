@@ -153,6 +153,9 @@ describe('PaperCard in the atlas look', () => {
     expect(paper.contains(document.getElementById('photos'))).toBe(true);
     expect(paper.contains(screen.getByRole('button', { name: 'Play' }))).toBe(true);
     expect(paper.contains(screen.getByText('Your trip'))).toBe(true);
+    // More room above the title than under it, as the plain header has, so its capitals sit in
+    // the middle (21 Dec 2026, the user's report: with the same room either side they sat high)
+    expect(paper.className.split(' ')).toEqual(expect.arrayContaining(['pt-6', 'pb-3']));
     // The rule under the paper, not on it
     const rule = strip.querySelector('.atlas-rule');
     expect(rule.getAttribute('aria-hidden')).toBe('true');

@@ -9,7 +9,7 @@ import { dailyLandmarkPageAdditionalMeta, dailyLandmarkPageStructuredData } from
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
-import PageTitleCard from '@/components/common/PageTitleCard';
+import DailyHero from '@/components/daily/DailyHero';
 import DailyLandmark from '@/components/daily/DailyLandmark';
 import DailyHowToPlay from '@/components/daily/DailyHowToPlay';
 import DailyCta from '@/components/daily/DailyCta';
@@ -35,18 +35,15 @@ function DailyLandmarkPage() {
         canonicalPath={DAILY_LANDMARK_PAGE_URL}
       />
 
-      <PublicPageLayout mainProps={{ 'aria-labelledby': 'daily-title', 'aria-describedby': 'daily-subtitle' }}>
-        <PageTitleCard
-          page='Game'
-          title='The daily landmark'
-          headingId='daily-title'
-          subtitle='One landmark a day, drawn as a little 3D model. Guess which country it’s in, in six tries, then share your squares with your friends.'
-          subtitleId='daily-subtitle'
-          stamp={['New', 'every day']}
-        />
-        <DailyLandmark unit={unit} />
-        <DailyHowToPlay unit={unit} />
-        <DailyCta />
+      {/* As wide as Vs mode's page for its top (21 Dec 2026, the user's wish: a hero like Vs
+          mode's), the game and the rest under it as wide as before */}
+      <PublicPageLayout width='max-w-[104rem]' mainProps={{ 'aria-labelledby': 'daily-title', 'aria-describedby': 'daily-subtitle' }}>
+        <DailyHero headingId='daily-title' linesId='daily-subtitle' />
+        <div className='grid w-full max-w-6xl justify-self-center gap-6 pt-2 lg:pt-6' data-daily-content=''>
+          <DailyLandmark unit={unit} />
+          <DailyHowToPlay unit={unit} />
+          <DailyCta />
+        </div>
       </PublicPageLayout>
     </>
   );

@@ -15,6 +15,7 @@ import PinVisitForm from './PinVisitForm';
 import { countryName } from '@/utils/map/countries';
 import { formatMomentDate } from '@/utils/moments/momentDates';
 import { fetchPin, forgetPin, keptPin, loadPin, rememberPin } from '@/utils/map/pinDetailCache';
+import { PHOTO_FRAME } from '@/utils/photos/photoTile';
 
 const NAME_MAX = 80;
 const NOTES_MAX = 2000;
@@ -100,7 +101,8 @@ function PinVisit({ visit, index, total, canEdit, editing, onEdit, onDelete, onO
               <button
                 type='button'
                 onClick={() => onOpenPhoto?.(photo, { photos: visit.photos })}
-                className='grid aspect-square w-full overflow-hidden border-4 border-poster-cream bg-poster-cream shadow-paper'
+                className={`grid aspect-square w-full overflow-hidden border-4 ${PHOTO_FRAME} shadow-paper`}
+                data-pin-visit-photo={photo.id}
               >
                 {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' className='h-full w-full object-cover' /> : null}
                 <span className='sr-only'>

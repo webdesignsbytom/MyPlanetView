@@ -2,7 +2,7 @@ import React from 'react';
 // Icons
 import { FiCalendar } from 'react-icons/fi';
 // Components
-import { INPUT_SURFACE_CLASS } from '@/components/ui/TextInput';
+import TextInput from '@/components/ui/TextInput';
 
 // The browser's own date field, drawn as the user's design of the trip planner (19 Dec 2026): a
 // calendar at its start, and while it's empty and not focused a word in the placeholder's colour
@@ -20,14 +20,14 @@ function TripDateInput({ id, value, onChange, min, placeholder = '', ariaInvalid
   const empty = !value;
   return (
     <div className='relative grid' data-trip-date=''>
-      <input
+      <TextInput
         id={id}
         type='date'
         value={value}
         onChange={onChange}
         min={min}
-        aria-invalid={ariaInvalid ? 'true' : 'false'}
-        aria-describedby={ariaDescribedBy}
+        ariaInvalid={ariaInvalid}
+        ariaDescribedBy={ariaDescribedBy}
         data-empty={empty ? '' : undefined}
         onClick={(e) => {
           try {
@@ -36,7 +36,7 @@ function TripDateInput({ id, value, onChange, min, placeholder = '', ariaInvalid
             // Not allowed here (a frame from another site): the field still takes the day typed
           }
         }}
-        className={`${INPUT_SURFACE_CLASS} ${FIELD}`}
+        className={FIELD}
       />
       <FiCalendar aria-hidden='true' className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-atlas-gold' />
       {empty ? (

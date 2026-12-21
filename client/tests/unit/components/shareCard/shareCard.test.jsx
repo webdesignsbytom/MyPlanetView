@@ -274,12 +274,15 @@ describe('ShareCardDialog', () => {
     expect(dialog.className).toContain('max-w-md');
   });
 
-  it('a link keeps its title strip and words', () => {
+  // 21 Dec 2026, the user's report: the link's dialog headed as a picture's
+  it('a link is headed as a picture is: its title and words on the lighter strip', () => {
     render(<ShareCardDialog link={{ url: 'https://example.com/x', message: 'Look' }} onClose={() => {}} />);
     const dialog = document.querySelector('[role="dialog"]');
-    expect(dialog.querySelector('[data-share-heading]')).toBeNull();
-    expect(dialog.textContent).toContain('Share the link');
-    expect(dialog.textContent).toContain('Choose how to send it.');
+    const heading = dialog.querySelector('[data-share-heading]');
+    expect(heading.querySelector('h2').textContent).toBe('Share the link');
+    expect(dialog.getAttribute('aria-labelledby')).toBe(heading.querySelector('h2').id);
+    expect(heading.textContent).toContain('Choose how to send it.');
+    expect(dialog.querySelector('[data-modal-close]')).toBeTruthy();
   });
 });
 

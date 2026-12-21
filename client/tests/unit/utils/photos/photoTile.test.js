@@ -1,12 +1,25 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { PHOTO_TILE_FRAMED, PHOTO_TILE_PLAIN, photoGridGap, photoTileLook } from '@/utils/photos/photoTile';
+import { PHOTO_CHOSEN_RING, PHOTO_FRAME, PHOTO_TILE_FRAMED, PHOTO_TILE_PLAIN, photoGridGap, photoTileLook } from '@/utils/photos/photoTile';
 
-// 16 Dec 2026, the user's wish: a country's ticket shows its photos with no cream frame
+// 21 Dec 2026, the user's wish: "The border for all photos is white"
+describe('the photo frame', () => {
+  it('is white, never cream, gold or brown', () => {
+    expect(PHOTO_FRAME.split(' ')).toEqual(['border-photo-white', 'bg-photo-white']);
+    expect(PHOTO_FRAME).not.toMatch(/cream|gold|brown|paper/);
+  });
+
+  it('marks a chosen photo with the album’s gold ring outside the frame, never a frame of another colour', () => {
+    expect(PHOTO_CHOSEN_RING.split(' ')).toEqual(['ring-2', 'ring-atlas-gold-bright']);
+    expect(PHOTO_CHOSEN_RING).not.toContain('border');
+  });
+});
+
+// 16 Dec 2026, the user's wish: a country's ticket shows its photos with no frame
 describe('photoTileLook', () => {
-  it('frames a tile in cream, or leaves the photo alone', () => {
+  it('frames a tile in white, or leaves the photo alone', () => {
     expect(photoTileLook(false)).toBe(PHOTO_TILE_FRAMED);
-    expect(PHOTO_TILE_FRAMED).toContain('border-poster-cream');
+    expect(PHOTO_TILE_FRAMED.split(' ')).toEqual(['border-4', 'border-photo-white', 'bg-photo-white']);
     expect(photoTileLook(true)).toBe(PHOTO_TILE_PLAIN);
     expect(PHOTO_TILE_PLAIN).not.toContain('border');
     expect(PHOTO_TILE_PLAIN).not.toContain('bg-poster-cream');

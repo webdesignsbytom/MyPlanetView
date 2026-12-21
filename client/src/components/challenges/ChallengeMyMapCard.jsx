@@ -54,7 +54,7 @@ function ChallengeMyMapCard({ challenge, locked = false, onChanged }) {
   };
 
   return (
-    <PaperCard title='Your map' titleId='challenge-my-map-heading'>
+    <PaperCard strip title='Your map' titleId='challenge-my-map-heading'>
       <p className='text-sm'>
         {counting
           ? `Counting “${challenge.myMap?.name || 'your map'}”. Only the count is shown to the others.`

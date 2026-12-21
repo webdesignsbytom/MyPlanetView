@@ -43,6 +43,20 @@ describe('the heavy traveller', () => {
     }
   });
 
+  // 21 Dec 2026, the user's report: the viewers showed a thumbnail of another crop and shape round
+  // the photo. Each thumbnail is the display copy made small, as an upload's is
+  it('gives every photo a thumbnail of its display copy’s shape, 400 pixels at most', async () => {
+    const variants = await prisma.photoVariant.findMany({ where: { photo: { mapId: map.id } }, select: { photoId: true, size: true, width: true, height: true } });
+    const byPhoto = Map.groupBy(variants, (v) => v.photoId);
+    expect(byPhoto.size).toBe(planned.length);
+    for (const sizes of byPhoto.values()) {
+      const thumb = sizes.find((v) => v.size === 'THUMB');
+      const display = sizes.find((v) => v.size === 'DISPLAY');
+      expect(Math.max(thumb.width, thumb.height)).toBeLessThanOrEqual(400);
+      expect(Math.abs(thumb.width / thumb.height - display.width / display.height) / (display.width / display.height)).toBeLessThan(0.01);
+    }
+  });
+
   it('is Maya’s solo map, shared by link, with dozens of places and a passport full of stamps', async () => {
     const reply = data(await owner.agent.get(`/api/maps/${map.id}`)).map;
     expect(reply).toMatchObject({ name: "Maya's world", groupType: 'SOLO' });

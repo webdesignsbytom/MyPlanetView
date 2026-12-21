@@ -14,12 +14,15 @@ const TO_SEE_SHOWN = 6;
  * (`open(itemKey)` from the map page's OneShotsContext). Nothing for a place with neither. What's
  * been seen goes two to a row where the ticket has room (15 Dec 2026, the user's wish).
  * `above`: drawn just before it, only when it shows (the ticket's thin gold line, the same day,
- * the user's wish: "a border above Life's One Shots").
+ * the user's wish: "a border above Life's One Shots"). `seenOnly`, for someone who can't change
+ * the map (a viewer, a share link): what's been seen alone, nothing at all without it (21 Dec
+ * 2026, the user's wish: "still to see" is no visitor's).
  */
-function OneShotsHere({ code, countryName, above = null }) {
+function OneShotsHere({ code, countryName, above = null, seenOnly = false }) {
   const headingId = useId();
   const { oneShots, open } = useOneShotsHere();
-  const { seen, toSee } = useMemo(() => oneShotsInPlace(code, oneShots), [code, oneShots]);
+  const { seen, toSee: allToSee } = useMemo(() => oneShotsInPlace(code, oneShots), [code, oneShots]);
+  const toSee = seenOnly ? [] : allToSee;
   if (!seen.length && !toSee.length) return null;
   const item = (shot, children) =>
     open ? (

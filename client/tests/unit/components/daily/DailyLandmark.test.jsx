@@ -111,7 +111,7 @@ describe('the day’s game', () => {
     expect(flag.getAttribute('alt')).toBe('');
     // The guesses, then the score
     expect([...landmark.querySelectorAll('[data-daily-guess]')].map((row) => row.getAttribute('data-daily-guess'))).toEqual(['SE', 'FI']);
-    expect(landmark.querySelector('[data-daily-score]').textContent).toBe('Your score: 2/6');
+    expect(landmark.querySelector('[data-daily-score] .sr-only').textContent).toBe('Your score: 2/6');
     // The result to share, the record (today counted) and the countdown
     const play = game.querySelector('[data-daily-side="play"]');
     expect(play.querySelector('[data-daily-share-text]').textContent).toContain('Daily landmark, 10 Dec 2026: 2/6');

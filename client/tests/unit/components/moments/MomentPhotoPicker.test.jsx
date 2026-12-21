@@ -203,6 +203,31 @@ describe('MomentPhotoPicker', () => {
     expect(screen.getByText('Two at most.')).toBeTruthy();
   });
 
+  // 21 Dec 2026, the user's wish: "The border for all photos is white"
+  it('frames every photo in white, a chosen one and the card’s cover with the album’s gold ring, never cream or red', () => {
+    const white = (tile) => {
+      expect(tile.className.split(' ')).toEqual(expect.arrayContaining(['border-4', 'border-photo-white', 'bg-photo-white']));
+      expect(tile.className).not.toMatch(/border-poster|bg-poster-cream/);
+    };
+    render(<Held start={[{ id: 'p1', thumbUrl: '/p1.webp' }, { id: 'p2', thumbUrl: '/p2.webp' }]} coverLabel='On the card' />);
+    // The chosen strip, the card's cover ringed
+    const strip = screen.getByRole('list', { name: 'Chosen photos' });
+    const cover = strip.querySelector('[data-cover-photo]');
+    const second = screen.getByRole('button', { name: 'Put photo 2 on the card' });
+    white(cover);
+    white(second);
+    expect(cover.className).toContain('ring-atlas-gold-bright');
+    expect(second.className).not.toContain('ring-atlas-gold-bright');
+    // The album's photos to choose, a chosen one ringed
+    fireEvent.click(screen.getByRole('button', { name: 'Choose from your albums' }));
+    const chosen = screen.getByRole('button', { name: 'First' });
+    const open = screen.getByRole('button', { name: 'Third' });
+    white(chosen);
+    white(open);
+    expect(chosen.className).toContain('ring-atlas-gold-bright');
+    expect(open.className).not.toContain('ring-2');
+  });
+
   // Life's One Shots (26 Nov 2026): photos of you with it, the first on its card
   it('can leave videos out, name the set, and put any chosen photo first, on the card', () => {
     const onChange = vi.fn();

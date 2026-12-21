@@ -78,6 +78,26 @@ test.describe('Make your own map', () => {
     const tag = page.getByRole('link', { name: 'Make your own travel map, free' });
     await expect(tag).toBeVisible();
     await expect(tag).toHaveAttribute('href', /^\/sign-up\?code=SAM[2-9A-Z]{4}&utm_source=shared&utm_medium=map$/);
+
+    // At the top in the middle, under the map's banner where it shows (21 Dec 2026, the user's
+    // report: on a phone it sat under the goal flag)
+    const box = await page.locator('[data-make-your-own-tag]').boundingBox();
+    const width = page.viewportSize().width;
+    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(2);
+    const banner = page.getByRole('region', { name: 'Map banner' });
+    if (await banner.isVisible()) {
+      const bannerBox = await banner.boundingBox();
+      expect(box.y).toBeGreaterThanOrEqual(bannerBox.y + bannerBox.height);
+      expect(box.y).toBeLessThan(bannerBox.y + bannerBox.height + 20);
+    } else {
+      expect(box.y).toBeLessThan(20);
+    }
+
+    // Its close stamp puts it away for the visit
+    await page.getByRole('button', { name: 'Close: Make your own travel map, free' }).click();
+    await expect(page.locator('[data-make-your-own]')).toHaveCount(0);
+    await openAndClose(page, 'DZ', 'Algeria');
+    await expect(page.locator('[data-make-your-own]')).toHaveCount(0);
   });
 
   test('a shared trip has the tag too, with its map owner’s code', async ({ page }) => {
@@ -107,6 +127,13 @@ test.describe('Make your own map', () => {
     await expect(card(page).getByRole('heading', { level: 2 })).toHaveText('Like Sam’s map?');
     await expect(card(page)).toContainText('Make your own: it’s free and takes a minute.');
     await expect(card(page)).toContainText('Sam gives you your first month of Business or First Class free.');
+    // Closed with a cross at its top right, never a "Not now" button at its foot (21 Dec 2026,
+    // the user's wish)
+    const close = await card(page).getByRole('button', { name: 'Not now' }).boundingBox();
+    const box = await card(page).boundingBox();
+    expect(close.x + close.width).toBeGreaterThan(box.x + box.width - 30);
+    expect(close.y).toBeLessThan(box.y + 30);
+    await expect(card(page).getByRole('button')).toHaveCount(1);
     // Escape gave the map its focus back. After a press its keyboard hint stays away (15 Dec
     // 2026: no ring or hint after a click, utils/layout/pointerFocusRing.js); moving with the
     // keyboard brings it up at the foot, and the card stands above it, never over it

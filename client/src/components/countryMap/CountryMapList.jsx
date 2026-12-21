@@ -7,8 +7,8 @@ import LandmarkKindIcon from './LandmarkKindIcon';
 import { VISIT_STATUS_LABELS } from '@/utils/map/visitStatus';
 
 // A row of the list: the panel's whole width, thin gold lines between rows (the list's `divide-y`)
-const ROW =
-  'grid w-full cursor-pointer items-center gap-3 px-2 py-2 text-left text-base font-semibold leading-snug text-atlas-cream transition hover:bg-atlas-gold/10 focus-visible:outline-offset-[-3px] motion-reduce:transition-none';
+const LINE = 'grid w-full items-center gap-3 px-2 py-2 text-left text-base font-semibold leading-snug text-atlas-cream';
+const ROW = `${LINE} cursor-pointer transition hover:bg-atlas-gold/10 focus-visible:outline-offset-[-3px] motion-reduce:transition-none`;
 const LIST = 'grid divide-y divide-atlas-gold-muted/30 border-b border-atlas-gold-muted/30';
 
 const been = (status) => status === 'VISITED' || status === 'LIVED';
@@ -58,12 +58,19 @@ function StatusRing({ status }) {
  * each landmark model drawn (`models`) a row with its icon and an arrow, opening its card
  * (`onOpenModel(id, button)`); each pin its panel (`onOpenPin(id)`). `word` is the country's
  * `[one, many]` ("state", "states").
+ *
+ * `readOnly` (someone who can't change the map: a viewer, a share link) makes it a list of the
+ * places the map has been, nothing to open but the pins: the states visited or lived in and the
+ * landmarks `models` been to (CountryMapView passes only those), as plain rows (21 Dec 2026, the
+ * user's report: a viewer pressing a state got a card saying "Not been yet", with nothing to do).
  */
-function CountryMapList({ areas, statuses, pins, word, models = [], onOpenState, onOpenModel, onOpenPin }) {
-  const states = areas.filter((area) => area.code).sort((a, b) => a.name.localeCompare(b.name));
+function CountryMapList({ areas, statuses, pins, word, models = [], readOnly = false, onOpenState, onOpenModel, onOpenPin }) {
+  const allStates = areas.filter((area) => area.code).sort((a, b) => a.name.localeCompare(b.name));
+  const visited = allStates.filter((area) => been(statuses.get(area.code))).length;
+  const states = readOnly ? allStates.filter((area) => been(statuses.get(area.code))) : allStates;
   const landmarks = [...models].sort((a, b) => a.name.localeCompare(b.name));
   const many = word?.[1] || 'states';
-  const visited = states.filter((area) => been(statuses.get(area.code))).length;
+  const total = allStates.length;
 
   return (
     <>
@@ -72,32 +79,61 @@ function CountryMapList({ areas, statuses, pins, word, models = [], onOpenState,
           note={
             <p className='text-sm text-atlas-cream' data-list-state-count=''>
               <span aria-hidden='true'>
-                {visited}/{states.length} visited
+                {visited}/{total} visited
               </span>
               <span className='sr-only'>
-                {visited} of {states.length} {many} visited
+                {visited} of {total} {many} visited
               </span>
             </p>
           }
         >
           {`${many[0].toUpperCase()}${many.slice(1)}`}
         </ListHeading>
-        <ul className={LIST}>
-          {states.map((area) => {
-            const status = statuses.get(area.code);
-            return (
-              <li key={area.code} className='grid'>
-                <button type='button' onClick={(e) => onOpenState(area.code, e.currentTarget)} className={`${ROW} grid-cols-[minmax(0,1fr)_auto]`}>
+        {states.length ? (
+          <ul className={LIST}>
+            {states.map((area) => {
+              const status = statuses.get(area.code);
+              const words = (
+                <>
                   <span className='break-words'>{area.name}</span>
                   <span className='sr-only'>{status ? VISIT_STATUS_LABELS[status] : 'Not been yet'}</span>
                   <StatusRing status={status} />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                </>
+              );
+              return (
+                <li key={area.code} className='grid' data-list-state={area.code}>
+                  {readOnly ? (
+                    <p className={`${LINE} grid-cols-[minmax(0,1fr)_auto]`}>{words}</p>
+                  ) : (
+                    <button type='button' onClick={(e) => onOpenState(area.code, e.currentTarget)} className={`${ROW} grid-cols-[minmax(0,1fr)_auto]`}>
+                      {words}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className='px-2 pt-1 text-base text-atlas-cream' data-list-none='states'>
+            None visited yet.
+          </p>
+        )}
       </section>
-      {landmarks.length && onOpenModel ? (
+      {readOnly && landmarks.length ? (
+        <section className='grid gap-1'>
+          <ListHeading>Landmarks</ListHeading>
+          <ul className={LIST}>
+            {landmarks.map((model) => (
+              <li key={model.id} className='grid' data-list-model={model.id}>
+                <p className={`${LINE} grid-cols-[2rem_minmax(0,1fr)]`}>
+                  <LandmarkKindIcon model={model} className='h-7 w-7 justify-self-center text-atlas-gold' />
+                  <span className='break-words'>{model.name}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : !readOnly && landmarks.length && onOpenModel ? (
         <section className='grid gap-1'>
           <ListHeading>Landmarks</ListHeading>
           <ul className={LIST}>

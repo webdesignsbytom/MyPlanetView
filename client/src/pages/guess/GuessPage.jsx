@@ -113,7 +113,7 @@ function GuessPage() {
             Opening the game…
           </p>
         ) : !play ? (
-          <PaperCard title='How to play' titleId='guess-how'>
+          <PaperCard strip title='How to play' titleId='guess-how'>
             <div className='grid gap-4'>
               <p>
                 {rounds} photos from “{game.mapName}”. For each, press the country on the map where you think it was taken, then
@@ -134,12 +134,13 @@ function GuessPage() {
             </div>
           </PaperCard>
         ) : !play.done ? (
-          <PaperCard title={`Photo ${play.round + 1} of ${rounds}`} titleId='guess-round' data-guess-round={play.round}>
+          <PaperCard strip title={`Photo ${play.round + 1} of ${rounds}`} titleId='guess-round' data-guess-round={play.round}>
             <div className='grid gap-4'>
               <img
                 src={game.rounds[play.round].url}
                 alt={`Photo ${play.round + 1}: where was it taken?`}
-                className='mx-auto max-h-[60vh] w-auto max-w-full border-4 border-poster-cream shadow-paper'
+                className='mx-auto max-h-[60vh] w-auto max-w-full border-4 border-photo-white bg-photo-white shadow-paper'
+                data-guess-photo=''
               />
               <GuessMap
                 chosenCode={play.chosen || null}
@@ -177,7 +178,7 @@ function GuessPage() {
             </div>
           </PaperCard>
         ) : (
-          <PaperCard title='Your score' titleId='guess-score' data-guess-done>
+          <PaperCard strip title='Your score' titleId='guess-score' data-guess-done>
             <div className='grid gap-4'>
               <p className='font-travel text-3xl uppercase text-poster-red-deep' data-guess-total={play.score}>
                 {scoreWords(play.score, rounds)}

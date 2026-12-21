@@ -61,7 +61,9 @@ function GuidePhoto({ photo, alt = '', caption = null, frameClass = 'aspect-[4/3
           </div>
         </div>
       ) : (
-        <div className={`overflow-hidden border-4 border-poster-cream bg-colour9/10 shadow-paper ${frameClass} ${tilt}`}>{picture}</div>
+        <div className={`overflow-hidden border-4 border-photo-white bg-photo-white shadow-paper ${frameClass} ${tilt}`} data-guide-photo-frame=''>
+          {picture}
+        </div>
       )}
       <figcaption className={`grid gap-0.5 text-xs leading-snug [overflow-wrap:anywhere] ${look === 'deckle' ? 'pt-1' : ''}`}>
         {caption ? <span className='text-sm font-medium'>{caption}</span> : null}

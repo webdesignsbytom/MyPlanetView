@@ -7,8 +7,11 @@ import usePhotoPage from '@/hooks/usePhotoPage';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 // Utils
 import { photoLabel } from '@/utils/photos/photoLabel';
+import { PHOTO_CHOSEN_RING, PHOTO_FRAME } from '@/utils/photos/photoTile';
 
-const TILE = 'relative grid aspect-square w-full overflow-hidden border-4 bg-poster-cream shadow-paper';
+// Each photo in the site's white photo frame, a chosen one with the album's gold ring outside it
+// (21 Dec 2026, the user's wish: every photo's frame white)
+const TILE = `relative grid aspect-square w-full overflow-hidden border-4 ${PHOTO_FRAME} shadow-paper`;
 
 /**
  * Photos of the family map picked one by one, for a travel copy (docs/API.md, "Travel
@@ -48,7 +51,7 @@ function TravelCopyPhotoPicker({ mapId, chosenIds, onChange }) {
                       type='button'
                       aria-pressed={on}
                       onClick={() => toggle(photo.id)}
-                      className={`${TILE} ${on ? 'border-poster-red' : 'border-poster-cream'}`}
+                      className={`${TILE} ${on ? PHOTO_CHOSEN_RING : ''}`}
                     >
                       {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' draggable={false} className='h-full w-full object-cover' /> : null}
                       <span className='sr-only'>{photoLabel(photo)}</span>

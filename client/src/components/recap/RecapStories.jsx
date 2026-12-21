@@ -71,7 +71,7 @@ function RecapStories({ options, shareText = '' }) {
                 <img
                   src={story.url}
                   alt={`Story ${i + 1} of ${stories.length}: ${story.label}`}
-                  className='w-full border-2 border-poster-brown'
+                  className='w-full border-2 border-photo-white shadow-paper'
                   data-recap-story={story.kind}
                 />
               </li>

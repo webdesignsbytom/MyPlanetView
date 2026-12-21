@@ -36,7 +36,7 @@ function AlbumPhotoRow({ photo, place = null, selecting = false, chosen = false,
           {chosen ? <FaCheck /> : null}
         </span>
       ) : null}
-      <span className='relative grid aspect-[4/3] w-20 overflow-hidden rounded-md border border-atlas-gold-muted/60 bg-atlas-field'>
+      <span className='relative grid aspect-[4/3] w-20 overflow-hidden border-2 border-photo-white bg-atlas-field shadow-paper' data-album-row-photo=''>
         <PhotoThumbFace photo={photo} quiet />
       </span>
       <span className='grid min-w-0 gap-0.5'>

@@ -136,12 +136,19 @@
   --cover-tan: #6a4528;
   /* Pink (19 Dec 2026, the user's wish: "add a pink passport option"): a rose leather */
   --cover-pink: #b3456f;
+  /* Purple (21 Dec 2026, the user's wish: "need 1 more colour for passports"): a royal purple */
+  --cover-purple: #522a72;
   --foil-gold-light: #fff0c2;
   --foil-gold: #d6aa4c;
   --foil-gold-dark: #85601a;
   --foil-silver-light: #ffffff;
   --foil-silver: #c2c8d2;
   --foil-silver-dark: #6a7380;
+  /* Bronze lettering (21 Dec 2026, the user's wish: "i need bronze lettering option"): the
+     medals' bronze (--medal-bronze, --medal-bronze-edge) as its mid and dark shades */
+  --foil-bronze-light: #f6d2a8;
+  --foil-bronze: #c8874f;
+  --foil-bronze-dark: #7a4520;
   /* Light and shade on the leather: the raised foil's edges, the hinge's crease, the sheen
      across the board and the shadow it casts */
   --cover-shade: rgb(0 0 0 / 0.5);
@@ -207,6 +214,11 @@
   --atlas-focus: #fff4ca; /* the keyboard's focus ring */
   --atlas-alert: #ffb6a3; /* a problem, said on the panel (9.6:1) */
   --atlas-good: #a8e6bf; /* done, said on the panel */
+  /* Done, said strongly: the account page's messages (components/account/accountParts.jsx
+     AccountAlert; 21 Dec 2026, the user's wish: "a proper green not this faded hard to see
+     green"), on light mode's navy cards (7.5:1) and dark mode's cream ones (4.9:1) */
+  --atlas-done: #3ccf6e;
+  --atlas-done-cream: #157a35;
   --atlas-muted: #c9bc9c; /* quieter text: notes, captions (7.5:1 on the raised strip) */
   --atlas-info: #9fd0f2; /* a second accent, information (8.6:1 on the raised strip) */
   /* The button (the home page's "Open Your Travel Map"): a burgundy pill with a gold edge
@@ -544,12 +556,16 @@
   --cover-blue: #3c3c3c;
   --cover-tan: #4b4b4b;
   --cover-pink: #5f5f5f;
+  --cover-purple: #383838;
   --foil-gold-light: #f0f0f0;
   --foil-gold: #adadad;
   --foil-gold-dark: #636363;
   --foil-silver-light: #ffffff;
   --foil-silver: #c7c7c7;
   --foil-silver-dark: #727272;
+  --foil-bronze-light: #d7d7d7;
+  --foil-bronze: #919191;
+  --foil-bronze-dark: #4e4e4e;
   --cover-shade: rgb(0 0 0 / 0.5);
   --cover-sheen: rgb(255 255 255 / 0.16);
   --cover-drop: 0 1px 2px rgb(0 0 0 / 0.35), 0 14px 30px rgb(16 16 16 / 0.38);
@@ -578,6 +594,8 @@
   --atlas-focus: #f3f3f3;
   --atlas-alert: #c4c4c4;
   --atlas-good: #d6d6d6;
+  --atlas-done: #a9a9a9;
+  --atlas-done-cream: #606060;
   --atlas-muted: #bcbcbc;
   --atlas-info: #c8c8c8;
   --atlas-red-top: #313131;
@@ -1524,17 +1542,6 @@ textarea:-webkit-autofill {
   }
 }
 
-/* Form fields on travel paperwork (map panels and dialogs): the inputs and dropdowns
-   inside sit on cream with a brown edge instead of the page's white and grey. */
-@utility paper-fields {
-  --color-field: var(--paper-cream);
-  --color-field-edge: var(--poster-brown);
-  --field-edge-width: 2px; /* matches the dropdowns' 2px edge */
-  --select-bg: var(--paper-cream);
-  --select-list-bg: var(--paper-cream);
-  --select-border: var(--poster-brown);
-}
-
 /* ── The atlas look (the home page's style, for the site's pages; 3 Dec 2026, the login page
    first: components/site/SitePage.jsx, components/auth/BoardingPass.jsx) ── */
 
@@ -1907,11 +1914,15 @@ textarea:-webkit-autofill {
   --set-rule-mid: var(--atlas-gold-muted);
 }
 
-/* Form fields on an atlas card: a dark green fill with a muted gold edge and cream text; the
-   focus ring, links and the password's eye in bright gold; a problem in the look's own pale
-   red; a checkbox gold, with a navy tick (atlas-paperwork). It repoints the tokens the ui/ inputs
-   read (the raw --field, --colour4 and --colour6 too: autofill and the base focus rules read
-   those), as paper-fields does on the map's paperwork. */
+/* Form fields on an atlas card: a lighter navy fill with a 1px muted gold edge and cream text
+   (cream fields with a darker gold edge on dark mode's cream cards); the focus ring, links and
+   the password's eye in bright gold; a problem in the look's own pale red; a checkbox gold, with
+   a navy tick (atlas-paperwork). It repoints the tokens the ui/ inputs read (the raw --field,
+   --colour4 and --colour6 too: autofill and the base focus rules read those). Every field on an
+   atlas page looks so without it, as atlas-paperwork's token sets give the same values: the one
+   look for every form on the site (21 Dec 2026, the user's wish: the contact form's). Nothing
+   repoints the field tokens on a part of a page; the old poster look's paper-fields, which did
+   (a darker fill, a 2px edge) and was still on a dozen containers, went that day. */
 @utility atlas-fields {
   --field: var(--set-field, var(--atlas-field));
   --colour4: var(--set-field-ink, var(--atlas-cream));
@@ -2033,6 +2044,11 @@ textarea:-webkit-autofill {
      user's wish: its square corners didn't match the site); 4px on the 18px box */
   & input[type='checkbox']:not(.poster-look *) {
     border-radius: 4px;
+  }
+  /* A field's placeholder in its set's colour (the cream, or dark mode's navy, at 55%), as
+     atlas-fields' (21 Dec 2026: fields outside an atlas card had the browser's grey) */
+  & :not(.poster-look *)::placeholder {
+    color: var(--set-placeholder);
   }
   & input[type='checkbox']:checked:not(.poster-look *) {
     background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%23031d37' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");

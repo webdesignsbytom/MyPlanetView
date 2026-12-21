@@ -13,6 +13,7 @@ import {
   FAQ_PAGE_URL,
   MAP_PAGE_URL,
   PRICING_PAGE_URL,
+  TRIPS_PAGE_URL,
   countryPagePath,
   monthPagePath,
 } from '@/utils/constants/routes';
@@ -50,7 +51,7 @@ export const CTA_TYPES = [
     id: 'faq',
     look: 'ticket',
     name: 'The FAQ',
-    about: `${MAP_PHOTO} Two buttons (“Compare plans” too). Signed in: “Back to your map”, “Open map”. Signed out: “Start your map”, “Start your map, free”. Component: FaqCta.`,
+    about: `${MAP_PHOTO} Two buttons (“Compare plans” too). Signed in: “Back to your map”, “Open map”. Signed out: “Start your map”, “Start your free map”. Component: FaqCta.`,
     places: [{ label: 'The FAQ page', to: `${FAQ_PAGE_URL}#faq-cta-heading` }],
   },
   {
@@ -81,5 +82,12 @@ export const CTA_TYPES = [
     name: 'A trip’s page',
     about: `${MAP_PHOTO} At the foot of every trip’s page. “Back to the map”, to the trip’s own map; someone added to the trip alone gets “Back to your map”, “Open your map”. Never through a share link. Component: TripBackToMap.`,
     places: [{ label: 'Every trip’s page: open one from your map’s trips', to: MAP_PAGE_URL }],
+  },
+  {
+    id: 'trips',
+    look: 'ticket',
+    name: 'A map’s trips page',
+    about: `${MAP_PHOTO} Under the trips’ tickets, once they’re in (21 Dec 2026). “Back to the map”, to the trips’ own map; /map from your own map’s page, /trips. Component: TripsBackToMap.`,
+    places: [{ label: 'Your map’s trips', to: `${TRIPS_PAGE_URL}#trips-back-to-map-title` }],
   },
 ];

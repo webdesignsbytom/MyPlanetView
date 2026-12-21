@@ -46,6 +46,7 @@ import {
   DEV_SELECT_LAB_PAGE_URL,
   DEV_DESIGN_LAB_PAGE_URL,
   DEV_OLD_BUTTON_LAB_PAGE_URL,
+  DEV_BUTTON_COLOUR_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
@@ -85,6 +86,8 @@ import {
   BUCKET_LIST_PAGE_URL,
   MAP_WONDERS_PAGE_URL,
   WONDERS_PAGE_URL,
+  MAP_TRIPS_PAGE_URL,
+  TRIPS_PAGE_URL,
 } from '@/utils/constants/routes';
 import { COOKIE_CONSENT_STYLE, COOKIE_TIMER } from './utils/constants/constants';
 // Analytics
@@ -131,6 +134,7 @@ import {
   DesignLabPage,
   HomeDraftPage,
   MapErrorDraftPage,
+  ButtonColourLabPage,
   MapPage,
   TripPage,
   WelcomePage,
@@ -160,6 +164,7 @@ import {
   PassportPage,
   BucketListPage,
   WondersPage,
+  MapTripsPage,
   CountriesIndexPage,
   COUNTRY_GUIDE_PAGES,
   MONTH_GUIDE_PAGES,
@@ -477,6 +482,24 @@ function App() {
                 </AuthenticateUser>
               }
             />
+            {/* Every trip on a map (21 Dec 2026), from a trip's "All trips" and the map's trips panel,
+                and your own map's (the footer's "Trips") */}
+            <Route
+              path={MAP_TRIPS_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <MapTripsPage />
+                </AuthenticateUser>
+              }
+            />
+            <Route
+              path={TRIPS_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <MapTripsPage />
+                </AuthenticateUser>
+              }
+            />
             <Route path={SHARED_PAGE_URL} element={<SharedPage />} />
             <Route path={EMBED_PAGE_URL} element={<EmbedPage />} />
             <Route path={GUESS_PAGE_URL} element={<GuessPage />} />
@@ -645,6 +668,7 @@ function App() {
             {/* Its old name's address (the button lab until 16 Dec 2026) */}
             {DesignLabPage ? <Route path={DEV_OLD_BUTTON_LAB_PAGE_URL} element={<Navigate to={DEV_DESIGN_LAB_PAGE_URL} replace />} /> : null}
             {HomeDraftPage ? <Route path={DEV_HOME_DRAFT_PAGE_URL} element={<HomeDraftPage />} /> : null}
+            {ButtonColourLabPage ? <Route path={DEV_BUTTON_COLOUR_LAB_PAGE_URL} element={<ButtonColourLabPage />} /> : null}
             {MapErrorDraftPage ? (
               <>
                 <Route path={DEV_MAP_ERROR_SESSION_PAGE_URL} element={<MapErrorDraftPage reason='session' />} />

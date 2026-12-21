@@ -63,7 +63,7 @@ function CreditsPage() {
           subtitle='The people whose photos are on the site, and the licences they share them under.'
         />
 
-        <PaperCard title='About these credits' titleId='credits-about-title'>
+        <PaperCard strip title='About these credits' titleId='credits-about-title'>
           <p>
             Most photos on {CompanyName} come from Wikimedia Commons, where photographers share them under free licences. Each one is credited
             where it’s shown, and all of them are here in one place: who took it, linked to the photo’s own page, and its licence, linked to
@@ -116,7 +116,7 @@ function CreditsPage() {
           shown.map((section) => <CreditSection key={section.id} section={section} />)
         )}
 
-        <PaperCard title='Words from Wikipedia' titleId='credits-words-title' data-credit-section='words'>
+        <PaperCard strip title='Words from Wikipedia' titleId='credits-words-title' data-credit-section='words'>
           <p>
             The few sentences about each landmark, on its card and on its 3D model’s card, are from its English Wikipedia article, shared under{' '}
             <a href={WIKIPEDIA_LICENCE} target='_blank' rel='noopener noreferrer' className={LINK}>

@@ -53,11 +53,23 @@ test.describe('Sending a link', () => {
     expect(sent.searchParams.get('text')).toBe('Race you!');
     expect(sent.searchParams.get('url')).toBe(link);
 
-    // Or copied, to paste anywhere; the link has its own field and copy button
+    // Or copied, to paste anywhere: each field has its copy icon inside it, at its right
     await expect(dialog.getByRole('textbox', { name: 'The link goes after it' })).toHaveValue(link);
-    await dialog.getByRole('button', { name: 'Copy message' }).click();
-    await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible();
+    const copyMessage = dialog.getByRole('button', { name: 'Copy the message and link' });
+    await copyMessage.click();
+    await expect(copyMessage).toHaveAttribute('data-copied', 'true');
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`Race you! ${link}`);
+    for (const which of ['message', 'link']) {
+      const field = await dialog.locator(`[data-copy-field="${which}"]`).locator('textarea, input').boundingBox();
+      const icon = await dialog.locator(`[data-copy-field="${which}"] button`).boundingBox();
+      expect(icon.x).toBeGreaterThan(field.x + field.width / 2);
+      expect(icon.x + icon.width).toBeLessThanOrEqual(field.x + field.width);
+      expect(icon.y).toBeGreaterThanOrEqual(field.y);
+      expect(icon.y + icon.height).toBeLessThanOrEqual(field.y + field.height);
+    }
+    // The ways to send are one width, in even columns
+    const widths = await ways.locator('[data-send-via]').evaluateAll((buttons) => buttons.map((b) => Math.round(b.getBoundingClientRect().width)));
+    expect(new Set(widths).size).toBe(1);
 
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);

@@ -109,7 +109,7 @@ function CountryTicket({ title, titleLang = null, closeName = null, kicker, subt
     <section
       {...panelProps}
       data-atlas-card={atlas ? '' : undefined}
-      className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge paper-fields rounded-lg bg-paper-cream'} group pointer-events-auto relative grid h-full w-full ${columns} grid-rows-[minmax(0,1fr)] overflow-hidden text-colour4 nophone:h-auto nophone:max-h-full ${width} ${
+      className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge rounded-lg bg-paper-cream'} group pointer-events-auto relative grid h-full w-full ${columns} grid-rows-[minmax(0,1fr)] overflow-hidden text-colour4 nophone:h-auto nophone:max-h-full ${width} ${
         stub ? 'phone:has-[[data-ticket-form]]:grid-cols-1' : ''
       }`}
     >

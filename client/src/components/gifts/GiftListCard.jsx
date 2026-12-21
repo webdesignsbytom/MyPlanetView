@@ -15,7 +15,7 @@ function GiftListCard({ gifts }) {
   const uid = useId();
 
   return (
-    <PaperCard title='Your gifts' titleId={`${uid}-title`}>
+    <PaperCard strip title='Your gifts' titleId={`${uid}-title`}>
       {gifts.length ? (
         <ul className='grid divide-y divide-dashed divide-poster-brown/50' aria-labelledby={`${uid}-title`}>
           {gifts.map((gift) => (

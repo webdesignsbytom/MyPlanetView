@@ -137,10 +137,13 @@ describe('the passport’s cover colour in the mock', () => {
   it('is the owner’s to choose, for everyone who opens it, and null goes back to the plan’s', async () => {
     let passport = (await get(`/api/maps/${HOME_MAP}/passport`)).data.passport;
     expect(passport.map).toMatchObject({ passportColour: null, canChooseCover: true });
-    expect((await patch(`/api/maps/${HOME_MAP}`, { passportColour: 'PURPLE' })).status).toBe(400);
+    expect((await patch(`/api/maps/${HOME_MAP}`, { passportColour: 'ORANGE' })).status).toBe(400);
     // Pink (19 Dec 2026, the user's wish)
     expect((await patch(`/api/maps/${HOME_MAP}`, { passportColour: 'PINK' })).status).toBe(200);
     expect((await get(`/api/maps/${HOME_MAP}/passport`)).data.passport.map.passportColour).toBe('PINK');
+    // Purple (21 Dec 2026, the user's wish: "need 1 more colour for passports")
+    expect((await patch(`/api/maps/${HOME_MAP}`, { passportColour: 'PURPLE' })).status).toBe(200);
+    expect((await get(`/api/maps/${HOME_MAP}/passport`)).data.passport.map.passportColour).toBe('PURPLE');
     expect((await patch(`/api/maps/${HOME_MAP}`, { passportColour: 'GREEN' })).status).toBe(200);
     passport = (await get(`/api/maps/${HOME_MAP}/passport`)).data.passport;
     expect(passport.map.passportColour).toBe('GREEN');
@@ -151,12 +154,15 @@ describe('the passport’s cover colour in the mock', () => {
   });
 
   // 27 Nov 2026, the user's wish: "we need an option for silver or gold lettering"
-  it('takes gold or silver lettering apart from the colour, and null goes back to the plan’s', async () => {
+  it('takes gold, silver or bronze lettering apart from the colour, and null goes back to the plan’s', async () => {
     const lettering = async () => (await get(`/api/maps/${HOME_MAP}/passport`)).data.passport.map.passportLettering;
     expect(await lettering()).toBeNull();
-    const bad = await patch(`/api/maps/${HOME_MAP}`, { passportLettering: 'BRONZE' });
+    const bad = await patch(`/api/maps/${HOME_MAP}`, { passportLettering: 'COPPER' });
     expect(bad.status).toBe(400);
     expect(bad.body.message).toBe(EVENT_MESSAGES.invalidPassportLettering);
+    // Bronze (21 Dec 2026, the user's wish: "i need bronze lettering option")
+    expect((await patch(`/api/maps/${HOME_MAP}`, { passportLettering: 'BRONZE' })).status).toBe(200);
+    expect(await lettering()).toBe('BRONZE');
     expect((await patch(`/api/maps/${HOME_MAP}`, { passportLettering: 'GOLD' })).status).toBe(200);
     expect(await lettering()).toBe('GOLD');
     expect((await patch(`/api/maps/${HOME_MAP}`, { passportColour: 'TAN' })).status).toBe(200);

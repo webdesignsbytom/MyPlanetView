@@ -3,14 +3,19 @@ import { test, expect, HOME_MAP, REGION_COUNT, expectStats, openMap, openStats, 
 const stopsCard = (page) => page.getByRole('region', { name: 'Stops' });
 const stopItems = (page) => stopsCard(page).getByRole('listitem');
 
+// Opens the form when it's closed (a trip with no stops starts with it open)
 async function addStop(page, country, place) {
   const form = stopsCard(page).getByRole('region', { name: 'Add a stop' });
+  const open = stopsCard(page).getByRole('button', { name: 'Add a stop', exact: true });
+  if (await open.isVisible()) await open.click();
   await form.getByRole('combobox', { name: 'Country', exact: true }).selectOption({ label: country });
   await form.getByRole('textbox', { name: 'Town or place' }).fill(place);
   await form.getByRole('button', { name: 'Add stop' }).click();
   await expect(stopItems(page).filter({ hasText: place })).toBeVisible();
-  // The form empties for the next one
-  await expect(form.getByRole('textbox', { name: 'Town or place' })).toHaveValue('');
+  // Saved, the form closes and the focus goes back to its button (21 Dec 2026, the user's wish:
+  // it stayed open)
+  await expect(form).toHaveCount(0);
+  await expect(open).toBeFocused();
 }
 
 test.describe('Trips', () => {
@@ -324,32 +329,62 @@ test.describe('Trips', () => {
     else expect(printBox.y).toBeGreaterThan(titleBox.y);
   });
 
-  // 15 Dec 2026, the user's report: "on this page i have no way to see my other trips or planned trips"
-  test('“All trips” lists the map’s trips, coming up and past, and opens another', { tag: '@phone' }, async ({ page }) => {
+  // 15 Dec 2026, the user's report: "on this page i have no way to see my other trips or planned
+  // trips"; since 21 Dec 2026 (the user's wish: "a new page for all trips. That we go to if we
+  // click the button on the individual trip page") a page of its own, no longer a dialog
+  test('“All trips” opens the map’s trips page: coming up and past, each a ticket opening its trip', { tag: '@phone' }, async ({ page }) => {
     await openTrip(page, 'trip-italy');
     await expect(page.getByRole('heading', { level: 1, name: 'Italian summer' })).toBeVisible();
-    await page.getByRole('navigation', { name: 'Trips' }).getByRole('button', { name: 'All trips' }).click();
-    const list = page.getByRole('dialog', { name: `Trips on ${HOME_MAP}` });
-    // Over the site bar: its title and close stamp are what's on top (19 Dec 2026, the user's
-    // report: inside the page the bar covered them). Measured afresh until the dialog has settled
-    // as it opens; a bar over them never settles
-    for (const part of [list.getByRole('heading', { level: 2 }), list.getByRole('button', { name: 'Close' })]) {
-      await expect
-        .poll(async () => {
-          const box = await part.boundingBox();
-          if (!box || box.y < 0) return false;
-          return part.evaluate((el, [x, y]) => el.contains(document.elementFromPoint(x, y)), [box.x + box.width / 2, box.y + box.height / 2]);
-        })
-        .toBe(true);
-    }
-    await expect(list.getByRole('heading', { name: 'Coming up' })).toBeVisible();
-    await expect(list.getByRole('heading', { name: 'Past trips' })).toBeVisible();
-    await expect(list.locator('[aria-current="page"]')).toContainText('Italian summer');
-    await expect(list.locator('[data-trip-group="coming"]')).toContainText('Japan in spring');
-    await list.getByRole('link', { name: /Japan in spring/ }).click();
-    await expect(list).toBeHidden();
+    await page.getByRole('navigation', { name: 'Trips' }).getByRole('link', { name: 'All trips' }).click();
+    await expect(page).toHaveURL(/\/maps\/map-home\/trips$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'All trips' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-map-trips-header]')).toContainText(HOME_MAP);
+    await expect(page.locator('[data-map-trips-summary]')).toHaveText(/^15 trips: \d+ coming up, \d+ past\.$/);
+    await expect(page.getByRole('heading', { level: 2, name: /^Coming up/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: /^Past trips/ })).toBeVisible();
+    await expect(page.locator('[data-trip-group="coming"]')).toContainText('Japan in spring');
+    await expect(page.locator('[data-trip-group="past"]')).toContainText('Italian summer');
+    await expect(page.locator('[data-map-trip]')).toHaveCount(15);
+    // A ticket with its status stamped and its fields
+    const japan = page.locator('[data-map-trip="trip-japan"]');
+    await expect(japan.locator('[data-trip-ticket-status]')).toHaveText('Planning');
+    await expect(japan.locator('[data-trip-field="where"] dd')).toHaveText('Japan');
+    // Anywhere on the ticket opens it
+    await japan.scrollIntoViewIfNeeded();
+    const box = await japan.boundingBox();
+    await page.mouse.click(box.x + box.width - 20, box.y + box.height - 20);
     await expect(page).toHaveURL(/\/trips\/trip-japan$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Japan in spring' })).toBeVisible();
+  });
+
+  // 21 Dec 2026, the user's wish: "add a see page button on the modal as well to go from the map
+  // to the full page"
+  test('the map’s trips panel goes to the trips page', async ({ page }) => {
+    await openMap(page);
+    const panel = await openTrips(page);
+    await panel.getByRole('link', { name: 'See the trips page' }).click();
+    await expect(page).toHaveURL(/\/maps\/map-home\/trips$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'All trips' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-map-trip]')).toHaveCount(15);
+    // And back to the map
+    await page.locator('[data-map-trips-back]').click();
+    await expect(page).toHaveURL(/\/maps\/map-home$/);
+  });
+
+  // 21 Dec 2026, the user's wish: a link in the footer's "Your map"
+  test('the footer’s “Trips” opens your own map’s trips page', async ({ page }) => {
+    await openTrip(page, 'trip-italy');
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Trips', exact: true }).click();
+    await expect(page).toHaveURL(/\/trips$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'All trips' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-map-trips-header]')).toContainText(HOME_MAP);
+    await expect(page.locator('[data-map-trip]')).toHaveCount(15);
+    await expect(page.locator('[data-map-trips-back]')).toHaveAttribute('href', '/map');
+    // The banner back to the map at its foot (21 Dec 2026, the user's wish)
+    const banner = page.locator('section[data-call-to-action]');
+    await banner.scrollIntoViewIfNeeded();
+    await expect(banner.getByRole('heading', { level: 2, name: 'Back to the map' })).toBeVisible();
+    await expect(banner.locator('a').first()).toHaveAttribute('href', '/map');
   });
 
   // 15 Dec 2026, the user's wish: a stop's arrows stood one above the other and "Edit" and
@@ -411,7 +446,6 @@ test.describe('Trips', () => {
     await expect(page.getByRole('button', { name: 'Edit trip' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Delete trip' })).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Add a stop' }).click();
     await addStop(page, 'Portugal', 'Sintra');
     await expect(stopItems(page)).toHaveText([/Portugal — Tower of Belém, Lisbon/, /Portugal — Sintra/]);
   });

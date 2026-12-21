@@ -88,7 +88,7 @@ describe('TripStopList', { timeout: 20000 }, () => {
     expect(onChanged).toHaveBeenCalledWith(updated);
   });
 
-  it('adds a stop from its own form card, and hands focus back to the button on closing', { timeout: 20000 }, async () => {
+  it('adds a stop from its own form card, which closes once saved, focus back on its button', { timeout: 20000 }, async () => {
     const updated = { ...TRIP, stops: [...STOPS, { id: 's4', countryCode: 'PT' }] };
     createStop.mockResolvedValue({ trip: updated });
     const onChanged = vi.fn();
@@ -102,7 +102,32 @@ describe('TripStopList', { timeout: 20000 }, () => {
     fireEvent.click(screen.getByText('Add stop'));
     await waitFor(() => expect(onChanged).toHaveBeenCalledWith(updated));
     expect(createStop).toHaveBeenCalledWith('trip-1', expect.objectContaining({ countryCode: 'PT' }));
-    fireEvent.click(screen.getByLabelText('Close the new stop form'));
+    // 21 Dec 2026, the user's wish: it stayed open after the save
+    await waitFor(() => expect(screen.queryByLabelText('Close the new stop form')).toBeNull());
     expect(document.activeElement.textContent).toBe('Add a stop');
+  });
+
+  it('closes the new stop form without saving, focus back on its button', { timeout: 20000 }, async () => {
+    render(<TripStopList trip={TRIP} canEdit onChanged={vi.fn()} />);
+    fireEvent.click(screen.getByText('Add a stop'));
+    await screen.findByLabelText(/^Country/, {}, { timeout: 10000 });
+    fireEvent.click(screen.getByLabelText('Close the new stop form'));
+    expect(createStop).not.toHaveBeenCalled();
+    expect(document.activeElement.textContent).toBe('Add a stop');
+  });
+
+  it('keeps the new stop form open, with its words, when the save fails', { timeout: 20000 }, async () => {
+    createStop.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Try again.' }));
+    const onChanged = vi.fn();
+    render(<TripStopList trip={TRIP} canEdit onChanged={onChanged} />);
+    fireEvent.click(screen.getByText('Add a stop'));
+    const country = await screen.findByLabelText(/^Country/, {}, { timeout: 10000 });
+    fireEvent.change(country, { target: { value: 'PT' } });
+    fireEvent.change(screen.getByLabelText('Town or place'), { target: { value: 'Porto' } });
+    fireEvent.click(screen.getByText('Add stop'));
+    await waitFor(() => expect(screen.getAllByText('Try again.').length).toBeGreaterThan(0));
+    expect(screen.getByLabelText('Close the new stop form')).toBeTruthy();
+    expect(screen.getByLabelText('Town or place').value).toBe('Porto');
+    expect(onChanged).not.toHaveBeenCalled();
   });
 });

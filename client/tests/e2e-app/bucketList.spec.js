@@ -291,10 +291,11 @@ test.describe('The bucket list', () => {
     if (test.info().project.name !== 'phone') {
       // A phone has no pointer to hover with
       const kissBin = await kiss.getByRole('button', { name: 'Delete Kiss at the top of the Eiffel Tower' }).boundingBox();
-      const resting = await kiss.evaluate((el) => getComputedStyle(el).backgroundColor);
+      // A slim ticket since 21 Dec 2026, lit by its gradient a shade lighter (styles/stubTicket.css)
+      const resting = await kiss.evaluate((el) => getComputedStyle(el).backgroundImage);
       // The pointer just under the bin, still in the row
       await page.mouse.move(kissBin.x + kissBin.width / 2, Math.min(kissBin.y + kissBin.height + 3, kissBox.y + kissBox.height - 2));
-      await expect.poll(() => kiss.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(resting);
+      await expect.poll(() => kiss.evaluate((el) => getComputedStyle(el).backgroundImage)).not.toBe(resting);
       await page.mouse.move(0, 0);
     }
 

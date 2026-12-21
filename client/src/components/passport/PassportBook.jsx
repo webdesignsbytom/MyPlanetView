@@ -462,7 +462,7 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
       <nav
         ref={barRef}
         aria-label='Passport pages'
-        className='paper-aged paper-fields ticket-edge z-10 grid grid-cols-[auto_minmax(0,1fr)_auto] items-stretch gap-3 rounded-lg px-3 py-3 text-poster-ink sm:px-4'
+        className='paper-aged ticket-edge z-10 grid grid-cols-[auto_minmax(0,1fr)_auto] items-stretch gap-3 rounded-lg px-3 py-3 text-poster-ink sm:px-4'
       >
         <Button quiet onClick={() => go(at - 1)} disabled={at === 0}>
           <IoChevronBack aria-hidden='true' />

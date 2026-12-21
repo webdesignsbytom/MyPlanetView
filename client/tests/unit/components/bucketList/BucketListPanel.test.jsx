@@ -169,8 +169,10 @@ describe('BucketListPanel', () => {
     const { container } = open();
     await waitFor(() => expect(row(container, 'bucket-eiffel')).toBeTruthy());
     const kiss = row(container, 'bucket-eiffel');
-    expect(kiss.className).toContain('hover:bg-poster-paper');
+    // A shade lighter as a whole while its button is pointed at (styles/stubTicket.css)
+    expect(kiss.className).toContain('stub-ticket-link');
     const opener = kiss.querySelector('[data-bucket-open="bucket-eiffel"]');
+    expect(opener.hasAttribute('data-ticket-open')).toBe(true);
     expect(opener.className).toContain('col-span-full');
     expect(opener.className).not.toContain('hover:');
     // Room on its right for the bin, which shares its row
@@ -183,6 +185,40 @@ describe('BucketListPanel', () => {
     const viewer = open({ canEdit: false, mapId: 'm9' });
     await waitFor(() => expect(row(viewer.container, 'bucket-eiffel')).toBeTruthy());
     expect(row(viewer.container, 'bucket-eiffel').querySelector('[data-bucket-open]').className).toContain('pr-3');
+  });
+
+  // 21 Dec 2026, the user's wish: the rows "need some better styling. The dont quite match our theme"
+  it('draws each thing as a slim ticket: its stub behind a punched perforation, its words, then its buttons', async () => {
+    const { container } = open();
+    await waitFor(() => expect(row(container, 'bucket-eiffel')).toBeTruthy());
+    for (const id of ['bucket-dolphins', 'bucket-kili', 'bucket-eiffel']) {
+      const ticket = row(container, id);
+      expect(ticket.className.split(' ')).toEqual(expect.arrayContaining(['stub-ticket', 'stub-ticket-slim']));
+      const stub = ticket.querySelector('[data-bucket-stub]');
+      expect(stub.getAttribute('aria-hidden')).toBe('true');
+      expect(stub.className).toContain('border-dashed');
+      expect(stub.querySelectorAll('.stub-ticket-notch')).toHaveLength(2);
+    }
+    // Still to do: an empty ring; where it is after a gold pin
+    expect(row(container, 'bucket-kili').querySelector('[data-bucket-stub="todo"] [data-bucket-stub-mark="todo"]')).not.toBeNull();
+    expect(row(container, 'bucket-kili').textContent).toContain('Mount Kilimanjaro, Tanzania');
+    // Done: its photo on the stub with no frame, the ticket's words saying it's done
+    const photo = row(container, 'bucket-eiffel').querySelector('[data-bucket-stub="done"] [data-bucket-done-photo] img');
+    expect(photo.getAttribute('src')).toBe('/thumb.webp');
+    expect(photo.closest('[data-bucket-done-photo]').className).not.toMatch(/border-/);
+    expect(within(row(container, 'bucket-eiffel')).getByRole('button', { name: /^Done: Kiss at the top of the Eiffel Tower/ })).toBeTruthy();
+    // Each part headed with its count for the eye, its name alone for screen readers
+    const todo = screen.getByRole('region', { name: 'Still to do' });
+    expect(todo.querySelector('[data-bucket-part-heading]').textContent).toBe('Still to do· 2');
+    expect(screen.getByRole('region', { name: 'Done' }).querySelector('[data-bucket-part-heading]').textContent).toBe('Done· 1');
+  });
+
+  it('gives a thing done with no photo a gold tick stamp on its stub', async () => {
+    getBucketList.mockResolvedValue(reply([{ ...KISS, moment: { ...KISS.moment, photos: [] } }, DOLPHINS]));
+    const { container } = open();
+    await waitFor(() => expect(row(container, 'bucket-eiffel')).toBeTruthy());
+    expect(row(container, 'bucket-eiffel').querySelector('[data-bucket-stub-mark="done"]')).not.toBeNull();
+    expect(row(container, 'bucket-eiffel').querySelector('[data-bucket-done-photo]')).toBeNull();
   });
 
   it('gives a viewer, and an editor still to verify, neither', async () => {

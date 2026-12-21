@@ -80,7 +80,7 @@ function Modal({
         aria-modal='true'
         aria-labelledby={titleId}
         data-atlas-card={atlas ? '' : undefined}
-        className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge paper-fields rounded-lg bg-paper-cream'} relative grid max-h-full ${bare || hero ? 'grid-rows-[minmax(0,1fr)]' : 'grid-rows-[auto_minmax(0,1fr)]'} overflow-hidden text-colour4 ${
+        className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge rounded-lg bg-paper-cream'} relative grid max-h-full ${bare || hero ? 'grid-rows-[minmax(0,1fr)]' : 'grid-rows-[auto_minmax(0,1fr)]'} overflow-hidden text-colour4 ${
           fit ? 'max-w-full' : `w-full ${WIDTHS[widest ? 'widest' : wide ? 'wide' : roomy ? 'roomy' : narrow ? 'narrow' : 'usual']}`
         } ${fill ? 'phone:h-full' : ''}`}
       >

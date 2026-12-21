@@ -37,7 +37,7 @@ function ShopProductDetails({ product, catalogueProduct, variantId, currency }) 
   return (
     <>
       <div className='grid items-start gap-6 lg:grid-cols-2'>
-        <PaperCard title='Sizes and prices' titleId='shop-prices-title' kicker='For one, before postage' data-shop-price-table=''>
+        <PaperCard strip title='Sizes and prices' titleId='shop-prices-title' kicker='For one, before postage' data-shop-price-table=''>
           <table className='w-full border-collapse text-left text-sm sm:text-base'>
             <caption className='sr-only'>{`${product.name} sizes and their prices for one, before postage`}</caption>
             <thead>
@@ -87,7 +87,7 @@ function ShopProductDetails({ product, catalogueProduct, variantId, currency }) 
           </table>
         </PaperCard>
 
-        <PaperCard title='What you get' titleId='shop-details-title' data-shop-details=''>
+        <PaperCard strip title='What you get' titleId='shop-details-title' data-shop-details=''>
           <ul className='grid gap-3'>
             {productDetails(product).map((line) => (
               <li key={line} className='grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3'>

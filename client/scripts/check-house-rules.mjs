@@ -7,6 +7,9 @@
 // Layout is grid and gap (no flex, no vertical margins). New code follows it; the
 // template code that predates the rule is only counted, as a warning.
 //
+// Form fields are the components/ui ones: a bare <input>, <textarea> or <select> elsewhere
+// fails the build (21 Dec 2026), as it draws a field of its own.
+//
 // Run: node scripts/check-house-rules.mjs   (also runs in `prebuild`)
 
 import fs from 'node:fs';
@@ -81,6 +84,32 @@ for (const [label, pattern] of COLOUR_RULES) {
     console.error(`\n✖ ${label} (${found.length}): use a colour token from src/styles/index.css`);
     for (const f of found) console.error(`   ${f}`);
   }
+}
+
+// Form fields are components/ui's (21 Dec 2026, the user's wish: one look for every form, the
+// contact form's): a bare <input>, <textarea> or <select> elsewhere, or ui/'s surface class
+// borrowed for one, draws a field of its own. The exceptions are fields with nothing of their
+// own to draw: a hidden file picker, a colour swatch, a radio card's hidden radio.
+const FIELD_EXEMPT_DIRS = ['components/ui/', 'pages/dev/', 'components/designLab/', 'components/homeDraft/'];
+const BARE_INPUT_TYPES = new Set(['file', 'color', 'radio']);
+const fieldProblems = [];
+for (const { rel, src } of FILES) {
+  if (FIELD_EXEMPT_DIRS.some((dir) => rel.startsWith(dir))) continue;
+  const lineOf = (index) => src.slice(0, index).split('\n').length;
+  for (const m of src.matchAll(/<(input|textarea|select)\b((?:=>|[^>])*)>/g)) {
+    if (m[1] === 'input') {
+      const type = m[2].match(/\btype=(?:'([\w-]+)'|"([\w-]+)"|\{'([\w-]+)'\})/);
+      if (type && BARE_INPUT_TYPES.has(type[1] || type[2] || type[3])) continue;
+    }
+    fieldProblems.push(`${rel}:${lineOf(m.index)}  <${m[1]}${m[1] === 'input' ? ` ${(m[2].match(/\btype=\S+/) || ['(no type)'])[0]}` : ''}>`);
+  }
+  for (const m of src.matchAll(/\bINPUT_SURFACE_CLASS\b/g)) fieldProblems.push(`${rel}:${lineOf(m.index)}  INPUT_SURFACE_CLASS`);
+}
+if (fieldProblems.length) {
+  console.error(`\n✖ hand-made form field (${fieldProblems.length}): use the components/ui inputs (TextInput, TextAreaInput, CheckboxInput, RangeInput, the *OptionSelects…)`);
+  for (const f of fieldProblems) console.error(`   ${f}`);
+  console.error('\nHouse rules: every form field is a components/ui one, so they all look alike.');
+  process.exit(1);
 }
 
 let layoutCount = 0;

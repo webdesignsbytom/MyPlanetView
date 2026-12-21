@@ -92,7 +92,7 @@ describe('AccountEmailsSection', () => {
     const offers = () => screen.getByLabelText(/Special offers/);
     await waitFor(() => expect(offers().disabled).toBe(false));
     expect(offers().checked).toBe(false);
-    expect(screen.getByText('A few times a year, a deal on a paid plan, such as 25% off for as long as you keep it.')).toBeTruthy();
+    expect(screen.getByText('Special offers and marketing from My Planet View.')).toBeTruthy();
     fireEvent.click(offers());
     expect(saveEmailPreferences).toHaveBeenCalledWith({ offers: true });
     expect(await screen.findByText('Saved.')).toBeTruthy();

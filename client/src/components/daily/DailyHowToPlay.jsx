@@ -19,7 +19,7 @@ const RULES = [
  */
 function DailyHowToPlay({ unit = 'km' }) {
   return (
-    <PaperCard title='How to play' titleId='daily-how-title' data-daily-how=''>
+    <PaperCard strip title='How to play' titleId='daily-how-title' data-daily-how=''>
       <ul className='grid list-disc gap-2 pl-5 leading-relaxed'>
         {RULES.map((rule) => (
           <li key={rule}>{rule}</li>

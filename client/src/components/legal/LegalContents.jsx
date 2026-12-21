@@ -8,7 +8,7 @@ import LegalContentsGroup from './LegalContentsGroup';
 // Beside the text (sticky) on wide screens, above it otherwise.
 function LegalContents({ termsGroups, privacyGroups, groupLabels, onJump, isCurrent, className = '' }) {
   return (
-    <PaperCard as='nav' title='Contents' titleId='legal-contents-title' headingLevel={2} className={className}>
+    <PaperCard strip as='nav' title='Contents' titleId='legal-contents-title' headingLevel={2} className={className}>
       <ul className='grid gap-y-5' role='list'>
         <li className='grid gap-y-1'>
           <AppAnchor

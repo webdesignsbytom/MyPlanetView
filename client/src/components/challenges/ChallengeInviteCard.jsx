@@ -39,7 +39,7 @@ function ChallengeInviteCard({ challenge, canReset = false, onChanged }) {
   };
 
   return (
-    <PaperCard title='Invite friends' titleId='challenge-invite-heading'>
+    <PaperCard strip title='Invite friends' titleId='challenge-invite-heading'>
       <p className='text-sm'>
         {full
           ? `This challenge has ${challenge.memberLimit} people, the most it can have.`

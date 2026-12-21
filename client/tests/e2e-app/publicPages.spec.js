@@ -493,9 +493,11 @@ test.describe('Public pages', () => {
     const hero = page.locator('header[data-guide-hero]');
     await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Cambodia – កម្ពុជា');
     await expect(hero.locator('[data-guide-glance] dd').first()).toHaveText('Nov–Feb');
-    // Who writes and checks the guides (19 Dec 2026, the user's wish), and the same in its
+    // Who writes and checks the guides (19 Dec 2026, the user's wish), at the end of the practical
+    // facts since 21 Dec 2026 (the user's wish: it was under the title), and the same in its
     // structured data
-    await expect(hero.locator('[data-guide-byline]')).toHaveText('Written and checked by Tom Harrison');
+    await expect(hero.locator('[data-guide-byline]')).toHaveCount(0);
+    await expect(page.locator('[data-guide-facts] [data-guide-byline]')).toHaveText('Written and checked by Tom Harrison.');
     const schema = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(schema.map((text) => JSON.parse(text)).find((data) => data['@type'] === 'WebPage').author).toEqual({ '@type': 'Person', name: 'Tom Harrison' });
     // The practical facts link the UK's and Canada's official travel advice (20 Dec 2026, the SEO review)
@@ -657,7 +659,7 @@ test.describe('Public pages', () => {
   });
 
   // 3 Dec 2026, the user's wish: a search, the first letter and when to go (CountryFinder)
-  test('the country guides are found by name, first letter and when they’re good to visit', async ({ page }) => {
+  test('the country guides are found by name, first letter and when they’re good to visit', { tag: '@phone' }, async ({ page }) => {
     await page.clock.setFixedTime(new Date(2027, 0, 15, 12));
     await page.goto('/countries');
     const finder = page.getByRole('search', { name: 'Find a country guide' });
@@ -678,6 +680,12 @@ test.describe('Public pages', () => {
     await finder.getByLabel('At their best in January').check();
     await finder.locator('[data-letter="M"]').click();
     await expect(finder.locator('[data-letter="M"]')).toHaveAttribute('aria-pressed', 'true');
+    // A letter takes the page down to the guides it leaves, the focus on their first heading
+    // (21 Dec 2026, the user's wish: on a phone the list was far below the letters)
+    const results = page.locator('[data-country-results]');
+    await expect(results.locator('h2').first()).toBeFocused();
+    await expect.poll(() => results.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBeLessThanOrEqual(40);
+    expect(await results.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
     await expect(link('Mexico')).toBeVisible();
     await expect(link('Malta')).toHaveCount(0);
     await expect(link('Mongolia')).toHaveCount(0);
@@ -1053,6 +1061,18 @@ test.describe('The atlas look', () => {
       expect(mark.x + mark.width).toBeLessThanOrEqual(prints.x + prints.width + 1);
       expect(mark.y + mark.height).toBeLessThanOrEqual(prints.y + prints.height + 1);
     }
+  });
+
+  // 21 Dec 2026, the user's wish: "This button should just say start your free map" (it said
+  // "Start your map, free"). Signed out: mock mode signs it back in on a page load, so move inside
+  // the app
+  test('the FAQ’s foot, signed out: “Start your free map” to sign up, each button on one line', { tag: '@phone' }, async ({ page }) => {
+    await signOut(page);
+    await goInApp(page, '/faq');
+    const cta = page.getByRole('region', { name: 'Start your map' });
+    await expect(cta.getByRole('link')).toHaveText(['Start your free map', 'Compare plans']);
+    await expect(cta.getByRole('link', { name: 'Start your free map' })).toHaveAttribute('href', '/sign-up');
+    for (const link of await cta.getByRole('link').all()) expect(await link.locator('span').first().evaluate((words) => words.getClientRects().length)).toBe(1);
   });
 
   test('Pricing: the currency dropdown shows each currency’s symbol alone', { tag: '@phone' }, async ({ page }) => {

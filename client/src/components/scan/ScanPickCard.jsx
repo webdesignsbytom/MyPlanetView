@@ -21,7 +21,7 @@ function ScanPickCard({ scanning, progress, result, error, onPick, onStop }) {
   const share = progress?.total ? Math.round((progress.read / progress.total) * 100) : 0;
 
   return (
-    <PaperCard title='Your photos' titleId={`${uid}-title`} kicker='Step 1'>
+    <PaperCard strip title='Your photos' titleId={`${uid}-title`} kicker='Step 1'>
       <p>
         Choose the folder you keep your photos in. Each photo’s date and the place it was taken are read here, on your device,
         and we find the country. Nothing is uploaded unless you choose to, country by country, after.

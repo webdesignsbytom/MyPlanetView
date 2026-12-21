@@ -159,6 +159,10 @@ describe('AlbumSidebar', () => {
     expect(second.querySelector('[data-icon]')).not.toBeNull();
     fireEvent.click(second);
     expect(onSelect).toHaveBeenCalled();
+    // 21 Dec 2026, the user's wish: a photo's frame is white; an icon keeps its gold-edged box
+    expect(first.querySelector('img').className.split(' ')).toEqual(expect.arrayContaining(['border-photo-white', 'bg-photo-white']));
+    expect(first.querySelector('img').className).not.toContain('atlas-gold');
+    expect(second.querySelector('[data-icon]').parentElement.className).toContain('border-atlas-gold-muted/60');
   });
 });
 

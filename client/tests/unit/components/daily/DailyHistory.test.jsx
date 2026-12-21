@@ -34,7 +34,9 @@ describe('the game history', () => {
     expect(loading.querySelector('[data-busy-ring]')).toBeTruthy();
     rerender(<DailyHistory plays={playsFor(3)} today={4} models={MODELS} />);
     expect(items()).toEqual(['3', '2', '1']);
-    expect(document.querySelector('[data-daily-history-count]').textContent).toBe('3 games, newest first, kept in this browser.');
+    // No line counting them (21 Dec 2026, the user's wish): the totals' stamp says how many
+    expect(document.querySelector('[data-daily-history-count]')).toBeNull();
+    expect(document.body.textContent).not.toContain('newest first');
     expect(screen.getByRole('list', { name: 'Your games' })).toBeTruthy();
     expect(screen.queryByText(/^Show all/)).toBeNull();
   });

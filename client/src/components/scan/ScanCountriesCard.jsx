@@ -22,7 +22,7 @@ function ScanCountriesCard({ rows, chosen, onToggle, onAll, mapId, mapOptions, o
   const onMapAlready = picked.filter((row) => countsAsVisited(visitsByCode?.[row.code])).length;
 
   return (
-    <PaperCard title='The countries in your photos' titleId={`${uid}-title`} kicker='Step 2'>
+    <PaperCard strip title='The countries in your photos' titleId={`${uid}-title`} kicker='Step 2'>
       <FormField id={`${uid}-map`} label='Colour them in on' align='start'>
         <PlainOptionSelect value={mapId} onChange={(e) => onMap(e.target.value)} options={mapOptions} />
       </FormField>

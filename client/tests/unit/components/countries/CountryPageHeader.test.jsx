@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import CountryPageHeader from '@/components/countries/CountryPageHeader';
 import CountryPagePoster from '@/components/countries/CountryPagePoster';
-import { CompanyName, GUIDE_AUTHOR } from '@/utils/constants/constants';
+import { CompanyName } from '@/utils/constants/constants';
 
 const MONTHS = ['good', 'good', 'good', 'best', 'best', 'best', 'avoid', 'avoid', 'best', 'best', 'good', 'good'];
 
@@ -37,13 +37,13 @@ describe('CountryPageHeader', () => {
     expect(container.querySelector('#country-summary').textContent).toBe('Cafés, castles and coast.');
   });
 
-  // 19 Dec 2026, the user's wish: "i write the guides so add my name"
-  it('names who writes and checks the guides, under the best months and the day last checked', () => {
+  // 21 Dec 2026, the user's wish: who writes the guides moved to the end of the practical facts
+  // (CountryFacts); the day last checked stays at the top, as the guides' index says
+  it('has no byline on the top, only the day last checked', () => {
     const { container } = show();
-    expect(GUIDE_AUTHOR).toBe('Tom Harrison');
-    const byline = container.querySelector('header[data-guide-hero] [data-guide-byline]');
-    expect(byline.textContent).toBe('Written and checked by Tom Harrison');
-    expect(byline.previousElementSibling.matches('[data-guide-glance]')).toBe(true);
+    expect(container.querySelector('[data-guide-byline]')).toBeNull();
+    expect(container.textContent).not.toContain('Written and checked by');
+    expect(container.querySelector('[data-guide-glance]').textContent).toContain('Last checked');
   });
 
   // 13 Dec 2026, the user's wishes: "Germany - Deutschland", on two rows

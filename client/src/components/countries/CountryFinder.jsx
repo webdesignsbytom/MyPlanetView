@@ -1,4 +1,4 @@
-import React, { useDeferredValue, useMemo, useState, useSyncExternalStore } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 // Icons
 import { FiCalendar, FiSearch } from 'react-icons/fi';
 // Utils
@@ -46,7 +46,9 @@ const notYet = () => null;
  * page's others (`stub-ticket`, cream in dark mode), "Find a country" and its filters, then,
  * behind a dashed perforation punched at both ends, "Month by month" (`months`, the month pages'
  * links; none while no month page is published). `children` go between the card and the guides
- * (the months' key).
+ * (the months' key). A press on a letter (All too) takes the page down to the start of the guides
+ * it leaves, the focus on their first heading (21 Dec 2026, the user's wish: on a phone the list
+ * was far below the letters).
  */
 function CountryFinder({ pages, months = null, children }) {
   const [query, setQuery] = useState('');
@@ -55,6 +57,24 @@ function CountryFinder({ pages, months = null, children }) {
   const month = useSyncExternalStore(never, thisMonth, notYet);
   // Typing stays quick; the cards catch up
   const typed = useDeferredValue(query);
+
+  // Counted, so the same letter pressed again still goes down; done once the list is drawn, as
+  // the finder above it grows ("Clear the filters" appears)
+  const resultsRef = useRef(null);
+  const [letterPresses, setLetterPresses] = useState(0);
+  const chooseLetter = (value) => {
+    setLetter(value);
+    setLetterPresses((n) => n + 1);
+  };
+  useEffect(() => {
+    const results = resultsRef.current;
+    if (!letterPresses || !results) return;
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    results.scrollIntoView?.({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+    const start = results.querySelector('h2, [data-country-finder-empty] p');
+    start?.setAttribute('tabindex', '-1');
+    start?.focus({ preventScroll: true });
+  }, [letterPresses]);
 
   const shown = useMemo(() => findCountries(pages, { query: typed, letter, when, month }), [pages, typed, letter, when, month]);
   // The letters left once the search and the month have had their say
@@ -79,7 +99,7 @@ function CountryFinder({ pages, months = null, children }) {
             query={query}
             onQuery={setQuery}
             letter={letter}
-            onLetter={setLetter}
+            onLetter={chooseLetter}
             letters={letters}
             when={when}
             onWhen={setWhen}
@@ -98,13 +118,16 @@ function CountryFinder({ pages, months = null, children }) {
         ) : null}
       </section>
       {children}
-      {shown.length ? (
-        <CountryIndexList pages={shown} />
-      ) : (
-        <PaperCard data-country-finder-empty=''>
-          <p className='text-center'>No guide matches all of that. Try fewer letters, another letter or any month.</p>
-        </PaperCard>
-      )}
+      {/* gap-12 as the page's own between its parts (CountriesIndexPage) */}
+      <div ref={resultsRef} className='grid scroll-mt-6 gap-12' data-country-results=''>
+        {shown.length ? (
+          <CountryIndexList pages={shown} />
+        ) : (
+          <PaperCard data-country-finder-empty=''>
+            <p className='text-center'>No guide matches all of that. Try fewer letters, another letter or any month.</p>
+          </PaperCard>
+        )}
+      </div>
     </>
   );
 }

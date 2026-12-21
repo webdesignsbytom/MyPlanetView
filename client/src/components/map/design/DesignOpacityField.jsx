@@ -1,4 +1,6 @@
 import React from 'react';
+// Components
+import RangeInput from '@/components/ui/RangeInput';
 // Utils
 import { splitOpacity, withOpacity } from '@/utils/map/mapDesign';
 
@@ -21,9 +23,8 @@ function DesignOpacityField({ id, label, value, usual, onChange }) {
       <label htmlFor={`${id}-opacity`} className='text-sm'>
         Opacity
       </label>
-      <input
+      <RangeInput
         id={`${id}-opacity`}
-        type='range'
         min={MIN_OPACITY}
         max='100'
         step='5'
@@ -31,7 +32,6 @@ function DesignOpacityField({ id, label, value, usual, onChange }) {
         aria-label={`${label} opacity`}
         aria-valuetext={`${opacity}%`}
         onChange={(e) => onChange(withOpacity(hex, Number(e.target.value)))}
-        className='w-full cursor-pointer accent-colour6'
       />
       <output htmlFor={`${id}-opacity`} className='text-right text-sm tabular-nums'>
         {opacity}%

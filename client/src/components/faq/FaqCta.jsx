@@ -27,8 +27,9 @@ function FaqCta() {
         title={user ? faqCta.signedInTitle : faqCta.title}
         text={user ? faqCta.signedInText : faqCta.text}
         // Short, so the two fit side by side on one line each (21 Dec 2026, the user's wish:
-        // "Open your map" wrapped onto two lines)
-        link={user ? { to: MAP_PAGE_URL, label: 'Open map' } : { to: SIGN_UP_PAGE_URL, label: 'Start your map, free' }}
+        // "Open your map" wrapped onto two lines); signed out "Start your free map" (the same day,
+        // the user's wish: it said "Start your map, free")
+        link={user ? { to: MAP_PAGE_URL, label: 'Open map' } : { to: SIGN_UP_PAGE_URL, label: 'Start your free map' }}
         secondLink={{ to: PRICING_PAGE_URL, label: 'Compare plans' }}
       />
     </div>

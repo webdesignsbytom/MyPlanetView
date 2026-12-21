@@ -108,9 +108,41 @@ test.describe('The account page', () => {
 
     await file.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not a picture') });
     await expect(profile.getByRole('alert')).toHaveText('Choose a PNG, JPEG, WebP or GIF image.');
+    // Each message a slim ticket with a rubber stamp on its stub (21 Dec 2026, the user's wish: the
+    // green box "looks terrible ... make it look cool"): "Not done" in red here
+    const ticket = profile.locator('[data-account-alert]');
+    await expect(ticket).toHaveAttribute('data-account-alert', 'error');
+    await expect(ticket.locator('[data-account-alert-label]')).toHaveText('Not done');
 
     await file.setInputFiles(await makeJpeg(page, { name: 'me.jpg' }));
     await expect(profile.getByRole('alert')).toHaveText('Your avatar has been updated.');
+    await expect(ticket).toHaveAttribute('data-account-alert', 'success');
+    await expect(ticket.locator('[data-account-alert-label]')).toHaveText('Done');
+    await expect(ticket.locator('[data-account-alert-stamp]')).toBeVisible();
+    // The ticket's dashed line inside its edge, its stub's perforation, a double-ringed stamp in its
+    // word's ink, all inside the card
+    const look = await ticket.evaluate((el) => {
+      const stub = el.querySelector('[data-account-alert-stub]');
+      const stamp = getComputedStyle(el.querySelector('[data-account-alert-stamp]'));
+      const card = el.closest('section').getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      return {
+        outline: getComputedStyle(el).outlineStyle,
+        perforation: getComputedStyle(stub).borderRightStyle,
+        ring: stamp.borderTopStyle,
+        sameInk: stamp.color === getComputedStyle(el.querySelector('[data-account-alert-label]')).color,
+        inside: box.left >= card.left && box.right <= card.right,
+      };
+    });
+    expect(look).toEqual({ outline: 'dashed', perforation: 'dashed', ring: 'double', sameInk: true, inside: true });
+    // In the room under "Save name", beside the photo from sm, never a row of its own (21 Dec 2026,
+    // the user's wish: "why have you put it on a new row when we have all this space on the right")
+    await expect(profile.locator('[data-profile-side] [data-account-alert]')).toBeVisible();
+    if (page.viewportSize().width >= 640) {
+      const [photo, message] = await Promise.all([profile.locator('[data-profile-photo]').boundingBox(), ticket.boundingBox()]);
+      expect(message.x).toBeGreaterThan(photo.x + photo.width);
+      expect(message.y).toBeLessThan(photo.y + photo.height);
+    }
     await expect(profile.getByRole('button', { name: 'Change avatar' })).toBeVisible();
 
     await profile.getByRole('button', { name: 'Remove', exact: true }).click();

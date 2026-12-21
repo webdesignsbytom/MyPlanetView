@@ -18,7 +18,10 @@ import { useAtlasLook } from '@/components/site/siteLook';
  * `strip` (the trip page's cards; 20 Dec 2026, the user's wish: "the headers of each section like
  * photos, and on your maps. should have this lighter colour like the share modal"): in the atlas
  * look the title's row is on the lighter paper (`paper-aged`), the gold rule under it, as a
- * dialog's title strip (PaperStripHeader).
+ * dialog's title strip (PaperStripHeader). More room above the title than under it (24px, 12px,
+ * as the plain header has; 21 Dec 2026, the user's report: with the same room either side the
+ * capitals sat high, as the font keeps room under them for letters' tails), so the capitals are
+ * in the middle between the card's inner gold line and the rule.
  */
 function PaperCard({
   as = 'section',
@@ -48,7 +51,7 @@ function PaperCard({
         {header ||
           (title && strip ? (
             <header className='grid' data-card-strip=''>
-              <div className={`paper-aged grid items-center gap-x-4 px-6 py-4 sm:px-8 ${action ? 'grid-cols-[minmax(0,1fr)_auto]' : ''}`}>
+              <div className={`paper-aged grid items-center gap-x-4 px-6 pb-3 pt-6 sm:px-8 ${action ? 'grid-cols-[minmax(0,1fr)_auto]' : ''}`}>
                 <div className='grid min-w-0 gap-1.5'>
                   {kicker ? <p className='text-2xs uppercase tracking-xl text-atlas-gold'>{kicker}</p> : null}
                   <Heading id={titleId} className='text-2xl uppercase leading-tight tracking-wide text-atlas-title sm:text-[1.75rem]'>

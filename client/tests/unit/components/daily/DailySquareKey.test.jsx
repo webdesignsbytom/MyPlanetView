@@ -40,9 +40,11 @@ describe('the squares’ key', () => {
 describe('the history’s totals', () => {
   const figures = () => [...document.querySelectorAll('[data-daily-history-total]')].map((field) => [field.querySelector('dt').textContent, field.querySelector('dd').textContent]);
 
-  it('counts the games, won and lost', () => {
+  const stamp = () => document.querySelector('[data-daily-history-totals] [data-totals-stamp]');
+
+  it('counts the games, won and lost, read as a list', () => {
     render(<DailyHistoryTotals totals={{ games: 3, won: 1, lost: 2, unfinished: 0 }} />);
-    expect(document.querySelector('[data-daily-history-totals]').getAttribute('aria-label')).toBe('Your totals');
+    expect(document.querySelector('[data-daily-history-totals] dl').getAttribute('aria-label')).toBe('Your totals');
     expect(figures()).toEqual([
       ['Games', '3'],
       ['Won', '1'],
@@ -50,8 +52,40 @@ describe('the history’s totals', () => {
     ]);
   });
 
-  it('and those left unfinished, only when there are some', () => {
+  // 21 Dec 2026, the user's wish: "a cool looking rectangular stamp of results"
+  it('draws them as a rubber stamp, hidden from screen readers: the band, then a column each', () => {
+    render(<DailyHistoryTotals totals={{ games: 3, won: 1, lost: 2, unfinished: 0 }} />);
+    const drawing = stamp();
+    expect(drawing.getAttribute('aria-hidden')).toBe('true');
+    expect(drawing.getAttribute('data-totals-stamp')).toBe('3');
+    expect(drawing.querySelector('mask text').textContent).toBe('YOUR RESULTS');
+    expect(drawing.querySelector('rect[mask]').getAttribute('mask')).toBe(`url(#${drawing.querySelector('mask').id})`);
+    const columns = [...drawing.querySelectorAll('[data-totals-column]')];
+    expect(columns.map((column) => [...column.querySelectorAll('text')].map((text) => text.textContent))).toEqual([
+      ['GAMES', '3'],
+      ['WON', '1'],
+      ['LOST', '2'],
+    ]);
+    // A dashed line between each two columns
+    expect(drawing.querySelectorAll('[data-totals-dashes] path')).toHaveLength(2);
+  });
+
+  it('and those left unfinished, only when there are some, their name squeezed into its column', () => {
     render(<DailyHistoryTotals totals={{ games: 4, won: 1, lost: 2, unfinished: 1 }} />);
     expect(figures().map(([label]) => label)).toEqual(['Games', 'Won', 'Lost', 'Unfinished']);
+    const drawing = stamp();
+    expect(drawing.getAttribute('data-totals-stamp')).toBe('4');
+    expect(drawing.querySelectorAll('[data-totals-dashes] path')).toHaveLength(3);
+    const unfinished = drawing.querySelector('[data-totals-column="unfinished"] text');
+    expect(unfinished.textContent).toBe('UNFINISHED');
+    expect(Number(unfinished.getAttribute('textLength'))).toBeGreaterThan(0);
+    expect(drawing.querySelector('[data-totals-column="won"] text').getAttribute('textLength')).toBeNull();
+  });
+
+  it('draws a long figure smaller, so it stays in its column', () => {
+    render(<DailyHistoryTotals totals={{ games: 1234, won: 9, lost: 1225, unfinished: 0 }} />);
+    const size = (key) => Number(stamp().querySelector(`[data-totals-figure="${key}"]`).getAttribute('font-size'));
+    expect(size('won')).toBe(38);
+    expect(size('games')).toBeLessThan(size('won'));
   });
 });

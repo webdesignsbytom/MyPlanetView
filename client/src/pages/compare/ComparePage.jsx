@@ -128,7 +128,7 @@ function ComparePage() {
           subtitle='Where you’ve both been, where only one of you has, and where you both want to go. Any map you can open: yours, one shared with you, or a share link.'
         />
 
-        <PaperCard title='Choose two maps' titleId='compare-choose-heading'>
+        <PaperCard strip title='Choose two maps' titleId='compare-choose-heading'>
           {listError ? (
             <InlineAlert>{listError}</InlineAlert>
           ) : !maps ? (

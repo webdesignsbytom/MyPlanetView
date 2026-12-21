@@ -139,6 +139,44 @@ describe('PrintsHero', () => {
     expect(right.className).toContain('lg:ml-0');
   });
 
+  // The daily landmark's (21 Dec 2026, the user's wish: "3 smaller images on each side of the text")
+  it('with printsAt sides and six pictures, puts three smaller prints either side, each side’s stamps in its box', () => {
+    const six = ['a', 'b', 'c', 'd', 'e', 'f'].map(picture);
+    const { container } = show({
+      printsAt: 'sides',
+      postmark: null,
+      pictures: six,
+      sidePostmarks: { left: <span data-left-stamp='' />, right: <span data-right-stamp='' /> },
+    });
+    const prints = container.querySelector('[data-test-prints]');
+    const sides = [...prints.querySelectorAll('[data-test-side]')];
+    expect(sides.map((side) => side.getAttribute('data-test-side'))).toEqual(['left', 'right']);
+    const [left, right] = sides;
+    // The left side's three from the top, then the right side's, in the outer columns from lg
+    expect([...left.querySelectorAll('[data-test-print]')].map((print) => print.getAttribute('data-test-print'))).toEqual(['a', 'b', 'c']);
+    expect([...right.querySelectorAll('[data-test-print]')].map((print) => print.getAttribute('data-test-print'))).toEqual(['d', 'e', 'f']);
+    expect(left.className).toContain('lg:col-start-1');
+    expect(right.className).toContain('lg:col-start-3');
+    // Each placed in its side's box, stepping down it, the right side the left turned round
+    const placeOf = (side) => [...side.querySelectorAll('[data-test-print]')].map((print) => print.className);
+    expect(placeOf(left).every((names) => names.includes('absolute'))).toBe(true);
+    expect(placeOf(left)[0]).toContain('left-0 top-0');
+    expect(placeOf(right)[0]).toContain('right-0');
+    expect(placeOf(left)[2]).toContain('top-[58%]');
+    // Drawn at their own small size, so a browser fetches the smaller copy
+    expect(left.querySelector('img').getAttribute('sizes')).toBe('(min-width: 1024px) 260px, 30vw');
+    // Each side's stamps inside its own box
+    expect(left.querySelector('[data-left-stamp]')).toBeTruthy();
+    expect(right.querySelector('[data-right-stamp]')).toBeTruthy();
+    expect(left.querySelector('[data-right-stamp]')).toBeNull();
+  });
+
+  it('with two pictures at the sides, draws them at the usual print size', () => {
+    const { container } = show({ printsAt: 'sides', postmark: null, pictures: [picture('left'), picture('right')] });
+    expect(container.querySelector('[data-test-side]')).toBeNull();
+    expect(container.querySelector('[data-test-print] img').getAttribute('sizes')).toBe('(min-width: 1024px) 560px, 60vw');
+  });
+
   // The passport's (19 Dec 2026): a map's own name for a title, and its switch under the lines
   it('sets a title of someone’s own smaller and wrapping, and puts its children under the lines', () => {
     const { container } = show({ titleSize: 'own', title: 'Tom & Gigie’s travels around the whole wide world', children: <select aria-label='Switch' /> });

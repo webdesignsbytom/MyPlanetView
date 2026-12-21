@@ -19,9 +19,12 @@ function TextAreaInput({
   ariaInvalid = false,
   ariaDescribedBy,
   className = '',
+  // Anything else a textarea takes (aria-label, data-* marks)
+  ...rest
 }) {
   return (
     <textarea
+      {...rest}
       ref={refProp}
       id={id}
       name={name}

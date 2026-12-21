@@ -576,8 +576,9 @@ describe('CountryPanel', () => {
     const lines = (ticket) => [...ticket.querySelectorAll('[data-ticket-rule]')];
     const after = (el) => el.nextElementSibling;
     useLandmarks.mockReturnValue({ landmarks: [{ id: 'l1' }], loading: false, error: null });
-    // France: a capital, landmarks, and One Shots usually seen there (flamingos, the ibex…)
-    const all = open({ code: 'FR' }).ticket;
+    // France: a capital, landmarks, and One Shots usually seen there (flamingos, the ibex…), still
+    // to see for an editor
+    const all = open({ code: 'FR', canEdit: true }).ticket;
     const [first, second, third] = lines(all);
     expect(lines(all)).toHaveLength(3);
     expect(first.getAttribute('aria-hidden')).toBe('true');
@@ -589,10 +590,17 @@ describe('CountryPanel', () => {
 
     // A capital and no landmarks: a line above the capital, and one above the One Shots
     useLandmarks.mockReturnValue({ landmarks: [], loading: false, error: null });
-    const noLandmarks = lines(open({ code: 'FR' }).ticket);
+    const noLandmarks = lines(open({ code: 'FR', canEdit: true }).ticket);
     expect(noLandmarks).toHaveLength(2);
     expect(after(noLandmarks[0]).hasAttribute('data-country-capitals')).toBe(true);
     expect(after(noLandmarks[1]).hasAttribute('data-one-shots-here')).toBe(true);
+    cleanup();
+
+    // A viewer, with nothing seen there: no One Shots, so no line for them (21 Dec 2026, the
+    // user's wish: what's still to see is no visitor's)
+    const viewer = open({ code: 'FR' }).ticket;
+    expect(viewer.querySelector('[data-one-shots-here]')).toBeNull();
+    expect(lines(viewer)).toHaveLength(1);
     cleanup();
 
     // None of them (the North Pole): no line
@@ -753,9 +761,24 @@ describe('CountryPanel', () => {
 
     it('gives a viewer the guide alone, and a UK nation the UK’s', () => {
       const { ticket } = open({ code: 'XC' }, { splitUk: true });
-      const cells = [...ticket.querySelector('[data-ticket-buttons]').children];
+      const row = ticket.querySelector('[data-ticket-buttons]');
+      const cells = [...row.children];
       expect(cells).toHaveLength(1);
       expect(cells[0].querySelector('a').getAttribute('href')).toBe('/countries/united-kingdom');
+      // Round ones alone keep to the row's start: an empty column takes the room left
+      expect(row.style.gridTemplateColumns).toBe('auto minmax(0,1fr)');
+    });
+
+    // 21 Dec 2026, the user's wish: on a shared map, fewer buttons, so one row
+    it('puts a viewer’s slideshow on one row with the landmarks and the guide', () => {
+      photos = list([{ id: 'p1' }]);
+      useLandmarks.mockReturnValue({ landmarks: [{ id: 'l1' }], loading: false, error: null });
+      const { ticket } = open({ visit: { status: 'VISITED' }, onPlay: vi.fn() });
+      const row = ticket.querySelector('[data-ticket-buttons]');
+      const cells = [...row.children];
+      expect(cells.map((cell) => cell.querySelector('a, button')).map((b) => b.getAttribute('aria-label') || b.textContent)).toEqual(['Play slideshow', 'Go to the landmarks', 'Country guide']);
+      expect(cells[0].style.gridColumn).toBe('');
+      expect(row.style.gridTemplateColumns).toBe('minmax(0,1fr) auto auto');
     });
 
     it('puts a region’s stamp at the head of the content', () => {

@@ -83,11 +83,12 @@ function AccountProfileSection() {
   return (
     <div className='grid gap-6'>
       <div className='grid gap-6 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-8'>
-        {/* The photo, as a passport's: a gold-edged print, its buttons and note beside it on a
-            phone and under it from sm */}
+        {/* The photo, as a passport's: a print in the site's white photo frame (21 Dec 2026, the
+            user's wish: every photo's frame white; it was gold-edged), its buttons and note beside
+            it on a phone and under it from sm */}
         <div className='grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-4 sm:grid-cols-1 sm:items-start' data-profile-photo=''>
-          <div className='rounded-md border border-atlas-gold bg-atlas-raised p-1 shadow-[0_6px_16px_var(--atlas-shadow)]' data-profile-photo-frame=''>
-            <div className='grid aspect-[3/4] place-items-center overflow-hidden rounded-sm bg-atlas-field'>
+          <div className='border-4 border-photo-white bg-photo-white shadow-[0_6px_16px_var(--atlas-shadow)]' data-profile-photo-frame=''>
+            <div className='grid aspect-[3/4] place-items-center overflow-hidden bg-atlas-field'>
               {user?.image ? (
                 <AppImage
                   src={mediaUrlFrom({ objectKey: user.image })}
@@ -146,30 +147,34 @@ function AccountProfileSection() {
           </div>
         </div>
 
-        {/* Display name */}
-        <form className='grid content-start gap-4' onSubmit={onSaveName} noValidate>
-          <FormField id='displayName' label='Display name' error={nameError} required align='start'>
-            <TextInput
-              name='displayName'
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                setNameError('');
-              }}
-              autoComplete='name'
-              maxLength={80}
-              required
-            />
-          </FormField>
-          <div className={FORM_BUTTONS}>
-            <button type='submit' className={`btn-poster ${BUTTON_SIZE}`} disabled={busy === 'name'}>
-              {busy === 'name' ? <LoadingSpinner xs /> : 'Save name'}
-            </button>
-          </div>
-        </form>
-      </div>
+        {/* Display name, and under it what the last try came to: beside the photo from sm, in the
+            room under the button (21 Dec 2026, the user's wish: "why have you put it on a new row
+            when we have all this space on the right") */}
+        <div className='grid min-w-0 content-start gap-4' data-profile-side=''>
+          <form className='grid content-start gap-4' onSubmit={onSaveName} noValidate>
+            <FormField id='displayName' label='Display name' error={nameError} required align='start'>
+              <TextInput
+                name='displayName'
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setNameError('');
+                }}
+                autoComplete='name'
+                maxLength={80}
+                required
+              />
+            </FormField>
+            <div className={FORM_BUTTONS}>
+              <button type='submit' className={`btn-poster ${BUTTON_SIZE}`} disabled={busy === 'name'}>
+                {busy === 'name' ? <LoadingSpinner xs /> : 'Save name'}
+              </button>
+            </div>
+          </form>
 
-      <AccountAlert innerRef={alertRef} message={alert.message} variant={alert.variant} />
+          <AccountAlert innerRef={alertRef} message={alert.message} variant={alert.variant} />
+        </div>
+      </div>
     </div>
   );
 }

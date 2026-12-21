@@ -65,6 +65,14 @@ describe('TravellerPhotoDialog', () => {
     expect(more).toHaveBeenCalled();
   });
 
+  // 21 Dec 2026, the user's wish: "The border for all photos is white"
+  it('frames each of the map’s photos in white, never cream or red', () => {
+    open();
+    const tile = document.querySelector('[data-portrait-choice="p-rome"]').className;
+    expect(tile.split(' ')).toEqual(expect.arrayContaining(['border-4', 'border-photo-white', 'bg-photo-white']));
+    expect(tile).not.toMatch(/poster-cream|border-poster-red/);
+  });
+
   it('places the chosen photo in the box by drag, the arrow keys and zoom, then saves it', async () => {
     const { onSaved, onClose } = open();
     fireEvent.click(screen.getByText('First morning in Rome').closest('button'));

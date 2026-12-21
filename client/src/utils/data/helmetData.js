@@ -40,6 +40,7 @@ import {
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
+  DEV_BUTTON_COLOUR_LAB_PAGE_URL,
   MAP_PAGE_URL,
   TRIP_PAGE_URL,
   WELCOME_PAGE_URL,
@@ -73,6 +74,8 @@ import {
   BUCKET_LIST_PAGE_URL,
   MAP_WONDERS_PAGE_URL,
   WONDERS_PAGE_URL,
+  MAP_TRIPS_PAGE_URL,
+  TRIPS_PAGE_URL,
 } from '../constants/routes.js';
 
 export const helmetData = {
@@ -356,6 +359,19 @@ export const helmetData = {
     indexing: 'noindex,nofollow',
   },
 
+  // Every trip on a map (21 Dec 2026)
+  [MAP_TRIPS_PAGE_URL]: {
+    pageName: 'Trips',
+    desc: `Every trip on a ${CompanyName} map: the ones coming up and the ones you've been on, each opening its own page.`,
+    indexing: 'noindex,nofollow',
+  },
+
+  [TRIPS_PAGE_URL]: {
+    pageName: 'Trips',
+    desc: `Every trip on your ${CompanyName} map: the ones coming up and the ones you've been on, each opening its own page.`,
+    indexing: 'noindex,nofollow',
+  },
+
   [SHARED_PASSPORT_PAGE_URL]: {
     pageName: 'Shared Passport',
     desc: `A travel map's passport shared with you on ${CompanyName}: its countries and landmark stamps.`,
@@ -486,6 +502,11 @@ export const helmetData = {
     pageName: 'Home Page Pictures (Dev)',
     indexing: 'noindex,nofollow',
     desc: 'The home page with other pictures to try behind its hero.',
+  },
+  [DEV_BUTTON_COLOUR_LAB_PAGE_URL]: {
+    pageName: 'Button Colours (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'The main button tried in other colours on copies of a few of the site’s containers.',
   },
   [DEV_MAP_ERROR_SESSION_PAGE_URL]: {
     pageName: 'Map Can’t Be Opened: Session Ended (Dev)',

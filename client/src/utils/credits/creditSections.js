@@ -31,6 +31,7 @@ import { HERO_PHOTOS, heroPictures } from '@/utils/bucketList/bucketHero';
 import { PRICING_PHOTO_PLACES, PRICING_PHOTO_SLUGS, pricingPicture } from '@/utils/pricing/pricingPictures';
 import { VS_GROUP_HERO_PHOTOS, VS_HERO_PHOTOS, vsGroupHeroPictures, vsHeroPictures } from '@/utils/vs/vsHeroPictures';
 import { PASSPORT_HERO_SLUGS, passportHeroPictures } from '@/utils/passport/passportHero';
+import { DAILY_HERO_SLUGS, dailyHeroPictures } from '@/utils/daily/dailyHeroPictures';
 import { COUNTRIES_HERO_SLUGS, COUNTRIES_OWN_PHOTOS, countriesHeroPictures } from '@/utils/countries/countriesPictures';
 import { ONE_SHOTS, ONE_SHOT_LISTS } from '@/utils/oneShots/oneShotItems';
 import { ONE_SHOT_LIST_LABELS, ONE_SHOTS_NAME } from '@/utils/oneShots/oneShotWords';
@@ -49,7 +50,7 @@ export const POSTCARD_WORDS = 'Also on postcard fronts, cropped.';
 // Each section's id, title and where its photos show
 export const CREDIT_SECTIONS = Object.freeze([
   { id: 'home', title: 'The home page', where: 'The globe, and the photos its cards open.' },
-  { id: 'pages', title: 'The About, FAQ, Pricing, bucket list, challenges, Vs mode, passport and country guides pages', where: 'The photos at the top, on the cards and in the banners of these pages.' },
+  { id: 'pages', title: 'The About, FAQ, Pricing, bucket list, challenges, Vs mode, passport, daily landmark and country guides pages', where: 'The photos at the top, on the cards and in the banners of these pages.' },
   {
     id: 'landmarks',
     title: 'Landmarks',
@@ -195,6 +196,8 @@ function pagesSection({ photos, nameOf }) {
     ),
   ];
   const passport = PASSPORT_HERO_SLUGS.map((slug, at) => fromLandmark(slug, { id: 'passport', place: 'At the top of the passport page' }, passportHeroPictures()[at]));
+  // The daily landmark's top (21 Dec 2026): six landmark prints, three either side
+  const daily = DAILY_HERO_SLUGS.map((slug, at) => fromLandmark(slug, { id: 'daily', place: 'At the top of the page' }, dailyHeroPictures()[at]));
   const guides = [
     // A landmark's photo credited as the landmark's; Tokyo's (20 Dec 2026, whole) with its own
     ...COUNTRIES_HERO_SLUGS.map((slug, at) => {
@@ -213,6 +216,7 @@ function pagesSection({ photos, nameOf }) {
     { id: 'pages-challenges', title: 'Challenges', entries: challenges.filter(Boolean) },
     { id: 'pages-vs', title: 'Vs mode', entries: vs },
     { id: 'pages-passport', title: 'Passport', entries: passport.filter(Boolean) },
+    { id: 'pages-daily', title: 'Daily landmark', entries: daily.filter(Boolean) },
     { id: 'pages-countries', title: 'Country guides', entries: guides.filter(Boolean) },
   ].filter((group) => group.entries.length);
 }

@@ -41,7 +41,7 @@ function ShopOrdersPage() {
             <span className='sr-only'>Loading your orders…</span>
           </div>
         ) : (
-          <PaperCard title='Orders' titleId='shop-orders-list-title'>
+          <PaperCard strip title='Orders' titleId='shop-orders-list-title'>
             {state.orders.length ? (
               <ul className='grid divide-y divide-dashed divide-atlas-gold-muted/50' aria-labelledby='shop-orders-list-title' data-shop-orders=''>
                 {state.orders.map((order) => (

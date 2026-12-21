@@ -40,6 +40,33 @@ describe('TripsPanel', () => {
     expect(actions.parentElement.className).toContain('gap-4');
   });
 
+  // 21 Dec 2026, the user's wish: "add a see page button on the modal as well to go from the map to
+  // the full page"
+  it('has a link to the map’s trips page, after the editors’ buttons, drawn as one of them', () => {
+    const { container } = show({ onFlights: vi.fn(), pageHref: '/maps/m1/trips' });
+    const actions = container.querySelector('[data-trip-actions]');
+    expect([...actions.children].map((b) => b.textContent)).toEqual(['Plan a new trip', 'Flight log', 'See the trips page']);
+    const link = actions.querySelector('a[data-trips-page-link]');
+    expect(link.getAttribute('href')).toBe('/maps/m1/trips');
+    expect(link.className).toContain('btn-paper');
+  });
+
+  it('gives a viewer the trips page alone, and nothing without trips or an address', () => {
+    const { container, unmount } = show({ canEdit: false, pageHref: '/maps/m1/trips' });
+    expect([...container.querySelector('[data-trip-actions]').children].map((b) => b.textContent)).toEqual(['See the trips page']);
+    unmount();
+    const empty = show({ trips: [], pageHref: '/maps/m1/trips' });
+    expect(empty.container.querySelector('[data-trips-page-link]')).toBeNull();
+    empty.unmount();
+    expect(show({ canEdit: false }).container.querySelector('[data-trip-actions]')).toBeNull();
+  });
+
+  it('keeps an unverified editor’s note beside the trips page link', () => {
+    const { container } = show({ canEdit: false, locked: true, pageHref: '/maps/m1/trips' });
+    expect(container.querySelector('[data-trips-page-link]')).toBeTruthy();
+    expect(screen.getByText('Verify your email address to plan a trip. The link is in the email we sent you.')).toBeTruthy();
+  });
+
   it('shows no plan button to a viewer, and no links on a share link', () => {
     const { container } = show({ canEdit: false, noLinks: true });
     expect(screen.queryByText('Plan a new trip')).toBeNull();

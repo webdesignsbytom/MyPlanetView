@@ -282,9 +282,18 @@ describe('CountryMapView', () => {
     expect((await screen.findByText('Not now.')).getAttribute('role')).toBe('alert');
   });
 
-  it('gives a viewer the card with no stamps, and no “Add a pin”', () => {
+  // 21 Dec 2026, the user's report: a viewer had nothing to do on a state's card
+  it('gives a viewer no card for a state, no pointing hand over it, and no “Add a pin”', () => {
     const { container } = draw({ canEdit: false });
     expect(screen.queryByText('Add a pin')).toBeNull();
+    expect(container.querySelector('[data-state="LU-D"]').getAttribute('class')).not.toContain('cursor-pointer');
+    fireEvent.click(container.querySelector('[data-state="LU-D"] path'));
+    expect(document.querySelector('[data-state-popover]')).toBeNull();
+  });
+
+  it('gives an editor whose email isn’t verified the card with no stamps', () => {
+    const { container } = draw({ locked: true });
+    expect(container.querySelector('[data-state="LU-D"]').getAttribute('class')).toContain('cursor-pointer');
     fireEvent.click(container.querySelector('[data-state="LU-D"] path'));
     expect(document.querySelector('[data-state-popover]').textContent).toContain('Visited');
     expect(document.querySelector('[data-state-popover] [role="group"]')).toBeNull();
@@ -343,6 +352,28 @@ describe('CountryMapView', () => {
     fireEvent.click(screen.getByText('Our café', { selector: 'button span' }));
     expect(onOpenPin).toHaveBeenCalledWith('pin1');
     expect(document.querySelector('[data-map-panel]')).toBeNull();
+  });
+
+  // 21 Dec 2026, the user's report: a viewer pressing a state in the list got a card with nothing
+  // to do. Theirs is the places the map has been: the districts visited, the landmarks been to
+  it('gives a viewer a list of the places been to, opening no card', () => {
+    const handlers = { onOpenPin: vi.fn(), onNewPin: vi.fn(), onVisitsChanged: vi.fn(), onClose: vi.fn() };
+    const marks = { stamped: new Set(['lm-old-town']), ticked: new Set(), onToggle: null, onPhotoStamped: null };
+    render(
+      <LandmarkMarksContext.Provider value={marks}>
+        <CountryMapView code='LU' source={{ mapId: 'map-1' }} {...handlers} />
+      </LandmarkMarksContext.Provider>,
+    );
+    fireEvent.click(screen.getByLabelText('List the districts, landmarks and pins'));
+    expect([...document.querySelectorAll('[data-list-state]')].map((row) => row.getAttribute('data-list-state'))).toEqual(['LU-D']);
+    expect([...document.querySelectorAll('[data-list-model]')].map((row) => row.getAttribute('data-list-model'))).toEqual(['test-tower']);
+    fireEvent.click(screen.getByText('Diekirch', { selector: '[data-list-state] span' }));
+    fireEvent.click(screen.getByText('Test Tower', { selector: '[data-list-model] span' }));
+    expect(document.querySelector('[data-state-popover]')).toBeNull();
+    expect(document.querySelector('[data-landmark-card]')).toBeNull();
+    // A pin still opens its panel
+    fireEvent.click(screen.getByText('Our café', { selector: 'button span' }));
+    expect(handlers.onOpenPin).toHaveBeenCalledWith('pin1');
   });
 
   it('goes back to the world map', () => {

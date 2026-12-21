@@ -57,7 +57,7 @@ function EarnedPicture({ story, item, oneShotPhotos }) {
   }
   if (story.kind === 'oneShots') {
     return (
-      <span className='grid w-full -rotate-2 bg-poster-cream p-1.5 shadow-paper'>
+      <span className='grid w-full -rotate-2 bg-photo-white p-1.5 shadow-paper' data-badge-story-print=''>
         <OneShotPicture photo={oneShotPhotoInfo(oneShotPhotos, item.itemKey)} className='aspect-[4/3] w-full' />
       </span>
     );
@@ -148,7 +148,7 @@ function BadgeStoryDialog({ badge, where, traveller = null, onShare = null, onCl
           )}
         </div>
 
-        <div className='ticket-edge paper-fields relative grid max-h-full w-full grid-rows-[minmax(0,1fr)] overflow-hidden bg-paper-cream text-colour4 shadow-paper'>
+        <div className='ticket-edge relative grid max-h-full w-full grid-rows-[minmax(0,1fr)] overflow-hidden bg-paper-cream text-colour4 shadow-paper'>
           <div className='grid min-h-0 content-start gap-4 overflow-y-auto overscroll-contain px-5 pb-5 pt-4' data-badge-story-body=''>
             <div className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3'>
               <div className='grid content-start justify-items-start gap-2'>
@@ -202,7 +202,7 @@ function BadgeStoryDialog({ badge, where, traveller = null, onShare = null, onCl
                 <div className='grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-3 rounded-lg border-2 border-poster-brown/40 bg-poster-paper/60 p-3' data-badge-earned-with=''>
                   <p className='text-sm font-medium'>{photoHeadline(story)}</p>
                   {story.photo.thumbUrl ? (
-                    <span aria-hidden='true' className='grid rotate-2 bg-poster-cream p-1.5 shadow-paper'>
+                    <span aria-hidden='true' className='grid rotate-2 bg-photo-white p-1.5 shadow-paper' data-badge-story-print=''>
                       <img src={story.photo.thumbUrl} alt='' className='block aspect-square w-full object-cover' referrerPolicy='no-referrer' />
                     </span>
                   ) : null}

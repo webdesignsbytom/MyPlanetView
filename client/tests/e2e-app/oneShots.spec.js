@@ -1,4 +1,4 @@
-import { test, expect, MOCK_STORE_KEY, makeJpeg, mapReady, openMap, openTool } from './fixtures.js';
+import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, makeJpeg, mapReady, openMap, openTool, sharedMapReady, signOut } from './fixtures.js';
 
 // Life's One Shots (24 Nov 2026, the user's wish and name; docs/API.md "Life's One Shots"):
 // wildlife seen, nature's wonders (volcanoes too) and great journeys, ticked on the map. The
@@ -38,6 +38,28 @@ async function openCountry(page, name) {
   await list.getByRole('button', { name, exact: true }).click();
   return page.getByRole('dialog', { name });
 }
+
+// 21 Dec 2026, the user's report: a visitor on a shared map read "Your photos · 2/5" of the
+// owner's photos
+test('a visitor reads a tick’s photos as “Photos”, with how many', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  await page.evaluate((key) => {
+    const db = JSON.parse(localStorage.getItem(key));
+    db.maps.find((m) => m.id === 'map-home').linkAccess = 'ANYONE_WITH_LINK';
+    db.oneShots.find((tick) => tick.mapId === 'map-home' && tick.itemKey === 'puffin').photoIds = ['photo-eiffel', 'photo-colosseum'];
+    localStorage.setItem(key, JSON.stringify(db));
+  }, MOCK_STORE_KEY);
+  await signOut(page);
+  await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+  await sharedMapReady(page);
+  const panel = await oneShots(page);
+  await openChapter(panel, 'Birds');
+  await card(panel, 'puffin').getByRole('button').first().click();
+  const dialog = page.getByRole('dialog', { name: 'Atlantic puffin' });
+  await expect(dialog.locator('[data-one-shot-photos-label]')).toHaveText('Photos · 2');
+  await expect(dialog.getByRole('list', { name: 'Photos of it' }).getByRole('listitem')).toHaveCount(2);
+  await expect(dialog).not.toContainText('Your photos');
+});
 
 test('an item is ticked with when, where and who, and shows on its country’s ticket', { tag: '@phone' }, async ({ page }) => {
   await openMap(page);

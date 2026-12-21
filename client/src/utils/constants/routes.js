@@ -90,6 +90,12 @@ export const mapBucketListPath = (mapId) => `${mapPath(mapId)}/bucket-list`;
 export const MAP_WONDERS_PAGE_URL = '/maps/:mapId/wonders';
 export const WONDERS_PAGE_URL = '/wonders';
 export const mapWondersPath = (mapId) => `${mapPath(mapId)}/wonders`;
+// Every trip on a map, a page of its own (21 Dec 2026, the user's wish: the trip page's "All trips"
+// opens it, and the map's trips panel has a button to it): a map's, and your own map's (found as
+// /map finds it; the footer's "Trips", the same day)
+export const MAP_TRIPS_PAGE_URL = '/maps/:mapId/trips';
+export const TRIPS_PAGE_URL = '/trips';
+export const mapTripsPath = (mapId) => `${mapPath(mapId)}/trips`;
 export const sharedPath = (code) => `/shared/${encodeURIComponent(code)}`;
 export const sharedPassportPath = (code) => `/shared/${encodeURIComponent(code)}/passport`;
 export const tripPath = (tripId) => `/trips/${encodeURIComponent(tripId)}`;
@@ -178,6 +184,8 @@ export const DEV_HOME_DRAFT_PAGE_URL = '/dev/home';
 export const DEV_MAP_ERROR_SESSION_PAGE_URL = '/dev/map-error/session';
 export const DEV_MAP_ERROR_NOT_FOUND_PAGE_URL = '/dev/map-error/not-found';
 export const DEV_MAP_ERROR_OFFLINE_PAGE_URL = '/dev/map-error/offline';
+// The main button tried in other colours on copies of a few containers (21 Dec 2026, the user's wish)
+export const DEV_BUTTON_COLOUR_LAB_PAGE_URL = '/dev/button-colours';
 // For site map
 export const PUBLIC_STATIC_ROUTES = [
   HOME_PAGE_URL,
@@ -284,6 +292,7 @@ export const ANALYTICS_REDACTED_ROUTES = [
   MAP_PASSPORT_PAGE_URL,
   MAP_BUCKET_LIST_PAGE_URL,
   MAP_WONDERS_PAGE_URL,
+  MAP_TRIPS_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
   SHARED_PAGE_URL,
   EMBED_PAGE_URL,

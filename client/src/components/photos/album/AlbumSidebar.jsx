@@ -2,8 +2,10 @@ import React from 'react';
 // Icons
 import { FaChevronDown, FaChevronRight } from 'react-icons/fa';
 
-// A row's picture: its first photo, else its icon, both the same box
-const PICTURE = 'h-10 w-14 rounded-md border border-atlas-gold-muted/60 object-cover';
+// A row's picture: its first photo in the site's white photo frame (21 Dec 2026, the user's wish:
+// every photo's frame white), else its icon in a gold-edged box, both the same size
+const PICTURE = 'h-10 w-14 border-2 border-photo-white bg-photo-white object-cover';
+const ICON_BOX = 'grid h-10 w-14 place-items-center rounded-md border border-atlas-gold-muted/60 bg-atlas-field text-lg text-atlas-gold';
 const NESTED_ICON = 'grid h-7 w-7 place-items-center text-atlas-gold';
 
 /**
@@ -36,7 +38,7 @@ function AlbumSidebar({ label, rows, children = null, name }) {
               {row.picture ? (
                 <img src={row.picture} alt='' loading='lazy' decoding='async' draggable={false} className={PICTURE} />
               ) : (
-                <span aria-hidden='true' className={row.nested ? NESTED_ICON : `${PICTURE} grid place-items-center bg-atlas-field text-lg text-atlas-gold`}>
+                <span aria-hidden='true' className={row.nested ? NESTED_ICON : ICON_BOX}>
                   {row.icon ?? null}
                 </span>
               )}

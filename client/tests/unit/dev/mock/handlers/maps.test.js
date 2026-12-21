@@ -568,7 +568,10 @@ describe('PUT and DELETE /api/maps/:mapId/visits/:countryCode', () => {
 
 describe('the map’s trips', () => {
   it('lists them for anyone on the map', async () => {
-    const ids = (await get(`/api/maps/${HOME_MAP}/trips`)).data.trips.map((t) => t.id);
+    const reply = (await get(`/api/maps/${HOME_MAP}/trips`)).data;
+    // The map's name with them, for the map's trips page (21 Dec 2026)
+    expect(reply.map).toEqual({ id: HOME_MAP, name: "Charlie & Alex's travels" });
+    const ids = reply.trips.map((t) => t.id);
     expect(ids).toHaveLength(15);
     expect(ids.slice(0, 4)).toEqual(['trip-patagonia', 'trip-tom-stag', 'trip-japan', 'trip-norway']);
     expect(ids.at(-1)).toBe('trip-usa');

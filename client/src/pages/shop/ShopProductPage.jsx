@@ -136,13 +136,13 @@ function ShopProductPage() {
   if (picture && catalogue) {
     if (!catalogue.open) {
       ordering = (
-        <PaperCard title='Ordering' titleId='shop-ordering-title' data-shop-closed=''>
+        <PaperCard strip title='Ordering' titleId='shop-ordering-title' data-shop-closed=''>
           <p>The shop isn’t taking orders yet. Try your photos on everything meanwhile; it won’t be long.</p>
         </PaperCard>
       );
     } else if (!isAuthenticated) {
       ordering = (
-        <PaperCard title='Ordering' titleId='shop-ordering-title' data-shop-sign-in=''>
+        <PaperCard strip title='Ordering' titleId='shop-ordering-title' data-shop-sign-in=''>
           <p>Sign in or make a free account to order. You’ll choose your photo again afterwards.</p>
           <div className='grid gap-3 sm:grid-cols-2'>
             <Link to={LOGIN_PAGE_URL} state={back} className='btn-poster text-center'>
@@ -156,7 +156,7 @@ function ShopProductPage() {
       );
     } else if (mustVerify) {
       ordering = (
-        <PaperCard title='Ordering' titleId='shop-ordering-title' data-shop-verify=''>
+        <PaperCard strip title='Ordering' titleId='shop-ordering-title' data-shop-verify=''>
           <p>Verify your email address to order. The link is in the email we sent you.</p>
         </PaperCard>
       );

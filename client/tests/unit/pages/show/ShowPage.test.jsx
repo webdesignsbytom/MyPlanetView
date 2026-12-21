@@ -64,6 +64,10 @@ describe('ShowPage', () => {
     expect(slideshow()).toBeNull();
     expect(screen.getByText('3 photos')).toBeTruthy();
     expect(document.querySelector('[data-show-page] img').getAttribute('src')).toBe('/cover.jpg');
+    // In the site's white photo frame, never cream (21 Dec 2026, the user's wish)
+    const cover = document.querySelector('[data-show-cover]').className;
+    expect(cover).toContain('border-photo-white');
+    expect(cover).not.toContain('poster-cream');
     expect(screen.getByText('Make your own travel map, free').getAttribute('href')).toMatch(/^\/sign-up\?/);
     fireEvent.click(screen.getByText('Play the slideshow').closest('button'));
     expect(slideshow()).toBeTruthy();

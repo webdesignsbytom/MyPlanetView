@@ -17,9 +17,10 @@ describe('the cover colours', () => {
   it('set the board’s colour, or leave the plan’s', () => {
     expect(coverBoard('GREEN')).toEqual({ '--board': 'var(--cover-green)' });
     expect(coverBoard(null)).toBeUndefined();
-    expect(coverBoard('PURPLE')).toBeUndefined();
-    // Pink, a leather of its own (19 Dec 2026, the user's wish)
+    expect(coverBoard('ORANGE')).toBeUndefined();
+    // Pink, a leather of its own (19 Dec 2026, the user's wish), and purple (21 Dec 2026)
     expect(coverBoard('PINK')).toEqual({ '--board': 'var(--cover-pink)' });
+    expect(coverBoard('PURPLE')).toEqual({ '--board': 'var(--cover-purple)' });
   });
 
   it('know each plan’s own', () => {
@@ -31,7 +32,7 @@ describe('the cover colours', () => {
 });
 
 describe('the cover’s lettering', () => {
-  it('is the server’s gold or silver', () => {
+  it('is the server’s gold, silver or bronze', () => {
     expect(COVER_LETTERINGS.map((l) => l.id)).toEqual([...PASSPORT_LETTERINGS]);
   });
 
@@ -45,7 +46,14 @@ describe('the cover’s lettering', () => {
       '--foil-dark': 'var(--foil-gold-dark)',
     });
     expect(coverBoard('TAN', null)).toEqual({ '--board': 'var(--cover-tan)' });
-    expect(coverBoard(null, 'BRONZE')).toBeUndefined();
+    expect(coverBoard(null, 'COPPER')).toBeUndefined();
+    // Bronze (21 Dec 2026, the user's wish: "i need bronze lettering option")
+    expect(coverBoard('PURPLE', 'BRONZE')).toEqual({
+      '--board': 'var(--cover-purple)',
+      '--foil-light': 'var(--foil-bronze-light)',
+      '--foil': 'var(--foil-bronze)',
+      '--foil-dark': 'var(--foil-bronze-dark)',
+    });
   });
 
   it('knows each plan’s own: Business silver, the others gold', () => {
@@ -105,7 +113,7 @@ describe('PassportCoverPicker', () => {
   });
 
   // 19 Dec 2026, the user's wish: "add a pink passport option"
-  it('offers pink, its little passport in the pink leather, and the seven in one row from sm', () => {
+  it('offers pink, its little passport in the pink leather', () => {
     const onChange = vi.fn();
     render(<PassportCoverPicker value={null} lettering={null} plan={{ id: 'FREE' }} onChange={onChange} onLetteringChange={() => {}} />);
     const pink = document.querySelector('[data-cover-colour="PINK"]');
@@ -113,9 +121,32 @@ describe('PassportCoverPicker', () => {
     expect(pink.querySelector('[data-little-passport]').style.backgroundColor).toBe('var(--cover-pink)');
     fireEvent.click(pink.querySelector('input'));
     expect(onChange).toHaveBeenLastCalledWith('PINK');
+  });
+
+  // 21 Dec 2026, the user's wishes: "need 1 more colour for passports and i need bronze lettering option"
+  it('offers purple, eight in two rows of four or one row from md, and bronze lettering beside gold and silver', () => {
+    const onChange = vi.fn();
+    const onLetteringChange = vi.fn();
+    render(<PassportCoverPicker value={null} lettering={null} plan={{ id: 'FREE' }} onChange={onChange} onLetteringChange={onLetteringChange} />);
+    const purple = document.querySelector('[data-cover-colour="PURPLE"]');
+    expect(purple.textContent).toContain('Purple');
+    expect(purple.querySelector('[data-little-passport]').style.backgroundColor).toBe('var(--cover-purple)');
+    fireEvent.click(purple.querySelector('input'));
+    expect(onChange).toHaveBeenLastCalledWith('PURPLE');
     const row = document.querySelector('[data-cover-colours]');
-    expect(row.children).toHaveLength(7);
-    expect(row.className.split(' ')).toEqual(expect.arrayContaining(['grid-cols-4', 'sm:grid-cols-7']));
+    expect(row.children).toHaveLength(8);
+    expect(row.className.split(' ')).toEqual(expect.arrayContaining(['grid-cols-4', 'md:grid-cols-8']));
+    // Bronze: its little passport in the plan's leather with the bronze foil
+    const bronze = document.querySelector('[data-cover-lettering="BRONZE"]');
+    expect(bronze.querySelector(':scope > span:last-child').textContent).toBe('Bronze');
+    const face = bronze.querySelector('[data-little-passport]');
+    expect(face.style.backgroundColor).toBe('var(--cover-burgundy)');
+    expect(face.style.color).toBe('var(--foil-bronze)');
+    fireEvent.click(bronze.querySelector('input'));
+    expect(onLetteringChange).toHaveBeenLastCalledWith('BRONZE');
+    const letterings = document.querySelector('[data-cover-letterings]');
+    expect(letterings.children).toHaveLength(3);
+    expect(letterings.className.split(' ')).toContain('grid-cols-3');
   });
 
   // 19 Dec 2026, the user's wish: "remove this line under the text. we dont need two lines"

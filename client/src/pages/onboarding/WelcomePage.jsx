@@ -86,7 +86,7 @@ function WelcomePage() {
           stamp={['Bon', 'voyage']}
           widthClassName=''
         >
-          <div className='paper-fields grid gap-5'>
+          <div className='grid gap-5'>
             {user?.emailVerified === false ? (
               <p className='tone-info border px-3 py-2 text-sm leading-relaxed'>
                 We’ve emailed a link to {user.email}. Setting up your map works now; once you’ve verified your address,

@@ -174,12 +174,11 @@ function AdminEventsMainContainer() {
   };
 
   // A paper card (inside AppPageShell's <main>, under the page's title) with "Delete All"
-  // on its title strip, its inputs and dropdowns on the paper (paper-fields)
+  // on its title strip, its inputs and dropdowns the site's usual fields
   return (
     <PaperCard
       title='Events'
       titleId='admin-events-list-heading'
-      className='paper-fields'
       action={
         total > 0 ? (
           <div className='grid'>

@@ -31,8 +31,10 @@ describe('trips', () => {
     expect(trip).toMatchObject({ title: 'Spring in Japan', status: 'PLANNED', startDate: '2026-04-01', endDate: '2026-04-14', role: 'OWNER', canOpenMap: true });
     expect(trip.travellerIds).toEqual([travellers[0].id]);
 
-    const list = data(await agent.get(`/api/maps/${map.id}/trips`)).trips;
-    expect(list.map((t) => t.id)).toContain(trip.id);
+    const listed = data(await agent.get(`/api/maps/${map.id}/trips`));
+    expect(listed.trips.map((t) => t.id)).toContain(trip.id);
+    // The map's name with them, for the map's trips page (21 Dec 2026)
+    expect(listed.map).toEqual({ id: map.id, name: map.name });
 
     const renamed = await agent.patch(`/api/trips/${trip.id}`).send({ title: 'Cherry blossom', description: 'Kyoto first' });
     expect(renamed.status).toBe(200);

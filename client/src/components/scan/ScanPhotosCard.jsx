@@ -19,7 +19,7 @@ function ScanPhotosCard({ plan, chosen, onToggle, onAll, isOwner, keepsPrintCopy
   const overCap = picked.find((row) => row.overCap);
 
   return (
-    <PaperCard title='Upload their photos' titleId={`${uid}-title`} kicker='Step 3'>
+    <PaperCard strip title='Upload their photos' titleId={`${uid}-title`} kicker='Step 3'>
       <p>Put each country’s photos on the map too, in its gallery. Choose the countries.</p>
       <fieldset className='grid gap-2'>
         <legend className='pb-2 font-medium'>

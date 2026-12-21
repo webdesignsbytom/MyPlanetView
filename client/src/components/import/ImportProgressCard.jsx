@@ -16,7 +16,7 @@ function ImportProgressCard({ progress, mapId, error, stoppedEarly, onStop }) {
   const running = progress && progress.stage !== 'done' && !error && !stoppedEarly;
   const share = progress?.photosTotal ? Math.round(((progress.photos + progress.already + progress.full + progress.failed) / progress.photosTotal) * 100) : null;
   return (
-    <PaperCard title={running ? 'Bringing your travels' : 'Your import'} titleId={`${uid}-title`} kicker='Step 3'>
+    <PaperCard strip title={running ? 'Bringing your travels' : 'Your import'} titleId={`${uid}-title`} kicker='Step 3'>
       <div className='grid gap-2' data-import-stage={progress?.stage}>
         <p role='status' aria-live='polite' className='font-medium'>
           {error ? 'The import stopped.' : stoppedEarly ? 'Stopped. Run it again to carry on where it stopped.' : STAGES[progress?.stage] ?? 'Starting…'}

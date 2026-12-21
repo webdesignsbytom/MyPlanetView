@@ -12,7 +12,7 @@ import CreditRow from './CreditRow';
 function CreditSection({ section }) {
   const titleId = `credits-${section.id}-title`;
   return (
-    <PaperCard title={section.title} titleId={titleId} id={`credits-${section.id}`} className='scroll-mt-6' data-credit-section={section.id}>
+    <PaperCard strip title={section.title} titleId={titleId} id={`credits-${section.id}`} className='scroll-mt-6' data-credit-section={section.id}>
       <p className='text-atlas-muted'>{section.where}</p>
       {section.groups.map((group) => (
         <div

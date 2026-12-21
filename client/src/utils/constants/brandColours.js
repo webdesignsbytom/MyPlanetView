@@ -256,7 +256,7 @@ export const COMPARE_COLOURS = Object.freeze({
 // the red thread between places (the World map's --map-string) and the gold star pressed on
 // each place (the medal's gold); a photo's dark wash under its words and the corner mark's
 // shadow; the passport's desk (the site's navy, --atlas-night), its pages, their ink and print,
-// each cover's leather (the --cover-* tokens) and foil (--foil-gold, --foil-silver), and the
+// each cover's leather (the --cover-* tokens) and foil (--foil-gold, --foil-silver, --foil-bronze), and the
 // stamps' inks (the passport's: --colour6, --colour7, --colour9, --status-good, light).
 export const TRAVEL_VIDEO_COLOURS = Object.freeze({
   string: '#c8102e',
@@ -284,8 +284,9 @@ export const TRAVEL_VIDEO_COLOURS = Object.freeze({
     BLUE: '#1b3f86',
     TAN: '#6a4528',
     PINK: '#b3456f',
+    PURPLE: '#522a72',
   }),
-  foils: Object.freeze({ GOLD: '#d6aa4c', SILVER: '#c2c8d2' }),
+  foils: Object.freeze({ GOLD: '#d6aa4c', SILVER: '#c2c8d2', BRONZE: '#c8874f' }),
   inks: Object.freeze({
     'text-colour6': '#b91c1c',
     'text-colour7': '#0056b3',

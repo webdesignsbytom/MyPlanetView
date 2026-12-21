@@ -30,14 +30,14 @@
   }
 }
 
-/* An old print on aged cream, its edge a shade darker and finer cut (the slideshow's end card, 19
-   Dec 2026, the user's design: components/slideshow/SlideEndCard.jsx) */
+/* An old print, its edge finer cut (the slideshow's end card, 19 Dec 2026, the user's design:
+   components/slideshow/SlideEndCard.jsx), on white, as every photo's frame on the map page (21
+   Dec 2026, the user's wish: "The border for all photos is white"; it was an aged cream) */
 .deckle-print.deckle-print-aged {
   --bump: 10px;
   --bump-depth: 3px;
   padding: 12px;
-  background-color: color-mix(in srgb, var(--atlas-paper) 85%, var(--atlas-gold-muted));
-  box-shadow: inset 0 0 14px color-mix(in srgb, var(--atlas-ring-dark) 30%, transparent);
+  background-color: var(--photo-white);
 }
 
 /* Soft on the cream paper, as the user's picture's */

@@ -12,6 +12,7 @@ import ConfirmModal from '@/components/modals/ConfirmModal';
 import MapIconButton from '@/components/map/MapIconButton';
 import InlineAlert from '@/components/common/InlineAlert';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import FittedPhoto from './FittedPhoto';
 import PhotoAlbumViewer from './PhotoAlbumViewer';
 import PhotoDetailsDialog from './PhotoDetailsDialog';
 import VideoPlayer from './VideoPlayer';
@@ -239,9 +240,10 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
   const total = list?.filters ? paged.total : null;
   const count = items.length;
   const countWords = Number.isInteger(total) && total >= count ? `${total}` : `${count}${hasMore ? '+' : ''}`;
-  // Its thumbnail (already on screen in the gallery) behind the screen-sized copy, which
-  // paints over it once it has arrived
-  const thumbBehind = photo?.thumbUrl && photo.displayUrl ? { backgroundImage: `url("${photo.thumbUrl}")` } : undefined;
+  // The screen-sized copy: the gallery's link first (the one loaded already, and fetched ahead
+  // for its neighbours), then the photo's own reply's (a fresh link, should the gallery's have
+  // run out), its thumbnail under it until it has loaded (FittedPhoto)
+  const pictureLinks = [item?.displayUrl, own?.displayUrl];
   // The photo's own buttons: an editor's edit (the details dialog with its form), download and
   // delete; anyone else, and an editor not verified yet, an info button (the same dialog, nothing
   // to change) and an editor the download. A photo's download waits for its own reply (the signed
@@ -302,16 +304,15 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
                   setFullScreen(true);
                 }}
               >
-                <img
+                {/* As big as it fits in the area, its thumbnail in its place, the same size, only
+                    until it has loaded */}
+                <FittedPhoto
                   key={photo.id}
-                  src={photo.displayUrl || photo.thumbUrl}
+                  sources={pictureLinks}
+                  placeholder={photo.thumbUrl}
                   alt={caption}
                   width={photo.width || undefined}
                   height={photo.height || undefined}
-                  style={thumbBehind}
-                  // As big as it fits in the area, its thumbnail under it the same size meanwhile
-                  // (contained as the photo is, so nothing shows round it)
-                  className='size-full min-h-0 bg-contain bg-center bg-no-repeat object-contain'
                   data-photo-picture=''
                 />
               </button>

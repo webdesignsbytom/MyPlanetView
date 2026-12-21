@@ -53,6 +53,19 @@ const SIDE_PRINTS = [
   '-ml-[4%] w-[104%] rotate-[5deg] lg:col-start-3 lg:ml-0 lg:w-full lg:translate-y-[8%]',
 ];
 
+// Three smaller prints either side (six `pictures`, the left side's three from the top, then the
+// right side's; the daily landmark's, 21 Dec 2026, the user's wish: "3 smaller images on each side
+// of the text"): each side a box with its three stepping down it in a zigzag, each just over the
+// one above, tilted apart; the right side's the left's turned round. Under the words (before lg)
+// the two boxes side by side
+const SIDE_CLUSTERS = {
+  left: ['left-0 top-0 w-[62%] -rotate-6', 'right-0 top-[29%] w-[60%] rotate-[5deg]', 'left-[7%] top-[58%] w-[60%] -rotate-2'],
+  right: ['right-0 top-[3%] w-[62%] rotate-6', 'left-0 top-[32%] w-[60%] -rotate-[4deg]', 'right-[7%] top-[60%] w-[60%] rotate-3'],
+};
+const CLUSTER_BOX = { left: 'lg:col-start-1 lg:justify-self-end', right: 'lg:col-start-3 lg:justify-self-start' };
+// How wide one of them is drawn: about 260px beside the words from lg, else under a third of the screen
+const CLUSTER_PRINT_SIZES = '(min-width: 1024px) 260px, 30vw';
+
 // The h1: a page's own name, large on one line from sm (the bucket list's), or a name of someone's
 // own (a map's, the passport's), smaller and wrapping, never wider than the page. Its usual size by
 // width in rem, drawn smaller where its widest word (on one line, the whole title) wouldn't fit
@@ -86,7 +99,9 @@ const PRINT_SIZES = '(min-width: 1024px) 560px, 60vw';
  * 2026, the user's wish: "like the bucket list page, but with text in the center and a image
  * either side") puts the words in the middle, centred, and the first two prints either side of
  * them from `lg`, under them side by side before (a comparison's own title with `titleSize` 'own', 21
- * Dec 2026). `titleSize` 'own' sets a title of someone's
+ * Dec 2026); with six `pictures`, three smaller ones either side (the daily landmark's, 21 Dec
+ * 2026, SIDE_CLUSTERS), each side's own stamps (`sidePostmarks`, `{ left, right }`) placed in its
+ * box, so they stay on their prints at every width. `titleSize` 'own' sets a title of someone's
  * own smaller (the passport's map name, 19 Dec 2026); `children` go under the lines (the
  * passport's "Switch passport" and its links, the user's wish: "with the drop down menu in the
  * hero"). A page may lay its prints out its own way: `printPlaces`, a class per print (back to
@@ -107,6 +122,7 @@ function PrintsHero({
   linesId,
   pictures,
   postmark,
+  sidePostmarks = null,
   photoAspect = '3/2',
   wordsAt = 'middle',
   printsAt = 'right',
@@ -116,7 +132,7 @@ function PrintsHero({
   trail = null,
   children = null,
 }) {
-  if (printsAt === 'sides') return <SidesHero {...{ name, headingId, kicker, title, titleSize, lines, linesId, pictures, postmark, photoAspect }} />;
+  if (printsAt === 'sides') return <SidesHero {...{ name, headingId, kicker, title, titleSize, lines, linesId, pictures, postmark, sidePostmarks, photoAspect }} />;
   const layout = printPlaces ? { box: printsBox || PRINT_LAYOUTS[2].box, places: printPlaces } : PRINT_LAYOUTS[pictures.length] || PRINT_LAYOUTS[2];
   // Drawn back to front, so the front one is over the others
   const drawn = [...pictures].reverse();
@@ -175,7 +191,7 @@ function PrintsHero({
 // one and the prints in the outer two of the same row, through a subgrid (the prints' box over the
 // whole row, see-through to presses, so the words stay selectable); before lg the words, then the
 // two prints side by side under them
-function SidesHero({ name, headingId, kicker, title, titleSize, lines, linesId, pictures, postmark, photoAspect }) {
+function SidesHero({ name, headingId, kicker, title, titleSize, lines, linesId, pictures, postmark, sidePostmarks, photoAspect }) {
   const [left, right] = pictures;
   // A name of someone's own (a comparison's, 21 Dec 2026) wraps in the middle column
   const own = titleSize === 'own';
@@ -208,9 +224,30 @@ function SidesHero({ name, headingId, kicker, title, titleSize, lines, linesId, 
         {...{ [`data-${name}-prints`]: '' }}
         className='pointer-events-none relative grid grid-cols-2 items-center gap-0 px-2 sm:px-10 lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:grid-cols-subgrid lg:gap-12 lg:px-0'
       >
-        {[left, right].filter(Boolean).map((picture, index) => (
-          <HeroPrint key={picture.key} name={name} picture={picture} photoAspect={photoAspect} position='relative' className={SIDE_PRINTS[index]} />
-        ))}
+        {pictures.length === 6
+          ? [
+              ['left', pictures.slice(0, 3)],
+              ['right', pictures.slice(3)],
+            ].map(([side, three]) => (
+              <div key={side} className={`relative aspect-[10/11] w-full max-w-[26rem] justify-self-center ${CLUSTER_BOX[side]}`} {...{ [`data-${name}-side`]: side }}>
+                {three.map((picture, index) => (
+                  <HeroPrint
+                    key={picture.key}
+                    name={name}
+                    picture={picture}
+                    photoAspect={photoAspect}
+                    className={SIDE_CLUSTERS[side][index]}
+                    sizes={CLUSTER_PRINT_SIZES}
+                  />
+                ))}
+                {sidePostmarks?.[side] ?? null}
+              </div>
+            ))
+          : [left, right]
+              .filter(Boolean)
+              .map((picture, index) => (
+                <HeroPrint key={picture.key} name={name} picture={picture} photoAspect={photoAspect} position='relative' className={SIDE_PRINTS[index]} />
+              ))}
         {postmark}
       </div>
     </header>
@@ -220,7 +257,7 @@ function SidesHero({ name, headingId, kicker, title, titleSize, lines, linesId, 
 // One print: the photo on an off-white card with a deckle edge (styles/prints.css), its shadow on
 // the element round it, as a mask clips one. Placed by its class (`position` 'absolute', or
 // 'relative' for one in the flow); About lays out its own
-export function HeroPrint({ name, picture, photoAspect, className, position = 'absolute', lazy = false }) {
+export function HeroPrint({ name, picture, photoAspect, className, position = 'absolute', lazy = false, sizes = PRINT_SIZES }) {
   return (
     <div className={`deckle-shadow ${position} ${className}`} {...{ [`data-${name}-print`]: picture.key }}>
       <div className='deckle-print deckle-print-hero'>
@@ -228,8 +265,8 @@ export function HeroPrint({ name, picture, photoAspect, className, position = 'a
           {/* Filling the frame, so a photo of another shape is cropped to it (the month pages' guide
               photos, 21 Dec 2026), never leaving a strip of the frame's navy */}
           <picture className='block size-full'>
-            <source type='image/avif' srcSet={picture.avif} sizes={PRINT_SIZES} />
-            <img src={picture.src} srcSet={picture.webp} sizes={PRINT_SIZES} alt='' decoding='async' loading={lazy ? 'lazy' : undefined} className='block size-full object-cover' />
+            <source type='image/avif' srcSet={picture.avif} sizes={sizes} />
+            <img src={picture.src} srcSet={picture.webp} sizes={sizes} alt='' decoding='async' loading={lazy ? 'lazy' : undefined} className='block size-full object-cover' />
           </picture>
         </div>
       </div>

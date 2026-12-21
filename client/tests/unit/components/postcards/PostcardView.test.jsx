@@ -115,7 +115,7 @@ describe('a postcard’s link box', () => {
     Object.defineProperty(navigator, 'share', { value: share, configurable: true });
     render(<ShareLinkBox {...postcardShare({ link: cardLink, place: 'France' })} />);
     await act(async () => fireEvent.click(screen.getByLabelText('Share your postcard')));
-    const more = await screen.findByText('More');
+    const more = await screen.findByRole('button', { name: 'More' });
     await act(async () => fireEvent.click(more));
     expect(share).toHaveBeenCalledWith({ title: 'A postcard from France', text: 'I’ve sent you a postcard from France. Turn it over on My Planet View:', url: cardLink });
     delete navigator.share;

@@ -170,7 +170,8 @@ export async function mapTripsView(mapId, role, userId, { viaShareLink = false }
 export const getMapTripsHandler = handler(D, 'Get map trips', async (req, res) => {
   const { map, role } = await loadMap(req, req.params.mapId);
   if (!canView(role)) return notFound(req, res, D, EVENT_MESSAGES.mapNotFound);
-  return sendDataResponse(res, 200, { trips: await mapTripsView(map.id, role, req.user.id) });
+  // The map's name for the map's trips page (21 Dec 2026): its title and the way back
+  return sendDataResponse(res, 200, { trips: await mapTripsView(map.id, role, req.user.id), map: { id: map.id, name: map.name } });
 });
 
 export const createTripHandler = handler(D, 'Create trip', async (req, res) => {

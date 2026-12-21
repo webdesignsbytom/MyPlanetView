@@ -221,7 +221,7 @@ describe('a traveller’s passport page', () => {
     expect((await passportOf(owner.agent)).map).toMatchObject({ passportColour: null, canChooseCover: true });
     expect((await passportOf(editor.agent)).map.canChooseCover).toBe(false);
     const choose = (passportColour, agent = owner.agent) => agent.patch(`/api/maps/${map.id}`).send({ passportColour });
-    expect((await choose('PURPLE')).status).toBe(400);
+    expect((await choose('ORANGE')).status).toBe(400);
     expect((await choose('green')).status).toBe(400);
     expect((await choose('GREEN', editor.agent)).status).toBe(403);
     expect((await choose('GREEN')).status).toBe(200);
@@ -235,13 +235,13 @@ describe('a traveller’s passport page', () => {
   });
 
   // 27 Nov 2026, the user's wish: "we need an option for silver or gold lettering"
-  it('lets the owner choose gold or silver lettering, for everyone who opens it', async () => {
+  it('lets the owner choose gold, silver or bronze lettering, for everyone who opens it', async () => {
     expect((await passportOf(owner.agent)).map.passportLettering).toBeNull();
     const choose = (passportLettering, agent = owner.agent) => agent.patch(`/api/maps/${map.id}`).send({ passportLettering });
-    for (const bad of ['BRONZE', 'silver', '']) {
+    for (const bad of ['COPPER', 'silver', '']) {
       const res = await choose(bad);
       expect(res.status).toBe(400);
-      expect(res.body.message).toBe('Choose gold or silver lettering for the passport.');
+      expect(res.body.message).toBe('Choose gold, silver or bronze lettering for the passport.');
     }
     expect((await choose('SILVER', editor.agent)).status).toBe(403);
     expect((await choose('SILVER')).status).toBe(200);
@@ -259,6 +259,12 @@ describe('a traveller’s passport page', () => {
     expect((await owner.agent.patch(`/api/maps/${map.id}`).send({ passportColour: 'PINK' })).status).toBe(200);
     expect((await passportOf(viewer.agent)).map.passportColour).toBe('PINK');
     expect(data(await anon().get(`/api/shared/${shareCode}/passport`)).passport.map.passportColour).toBe('PINK');
+    // Purple with bronze lettering (21 Dec 2026, the user's wishes: "need 1 more colour for
+    // passports", "i need bronze lettering option"), seen through the link and kept in "Your data"
+    expect((await owner.agent.patch(`/api/maps/${map.id}`).send({ passportColour: 'PURPLE', passportLettering: 'BRONZE' })).status).toBe(200);
+    expect((await passportOf(viewer.agent)).map).toMatchObject({ passportColour: 'PURPLE', passportLettering: 'BRONZE' });
+    expect(data(await anon().get(`/api/shared/${shareCode}/passport`)).passport.map).toMatchObject({ passportColour: 'PURPLE', passportLettering: 'BRONZE' });
+    expect(data(await owner.agent.get(`/api/users/export/maps/${map.id}`)).map).toMatchObject({ passportColour: 'PURPLE', passportLettering: 'BRONZE' });
   });
 
   it('keeps a crop and a signature in shape, by the database’s own checks too', async () => {

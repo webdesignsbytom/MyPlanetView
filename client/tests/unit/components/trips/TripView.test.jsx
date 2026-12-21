@@ -17,7 +17,7 @@ import useMapViewport from '@/hooks/useMapViewport';
 import { SiteLookContext } from '@/components/site/siteLook';
 import { tripMapBox } from '@/utils/trips/tripMapBox';
 import { tripStopMarks } from '@/utils/trips/tripStopSpots';
-import useMapTripList, { preloadMapTripList } from '@/hooks/useMapTripList';
+import { preloadMapTripList } from '@/hooks/useMapTripList';
 import MomentList from '@/components/moments/MomentList';
 import { createTraveller, getTrip } from '@/api/travelApi';
 
@@ -28,7 +28,7 @@ vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/useGalleryOffers', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/usePlannedTripPlace', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/useMapViewport', () => ({ default: vi.fn(() => ({})) }));
-vi.mock('@/hooks/useMapTripList', () => ({ default: vi.fn(), preloadMapTripList: vi.fn() }));
+vi.mock('@/hooks/useMapTripList', () => ({ preloadMapTripList: vi.fn() }));
 vi.mock('@/components/map/WorldMap', () => ({ default: vi.fn(({ label }) => <svg data-world-map aria-label={label} />) }));
 vi.mock('@/components/map/MapBackground', () => ({ default: () => null }));
 vi.mock('@/components/moments/MomentList', () => ({
@@ -58,14 +58,10 @@ vi.mock('@/components/map/lazyMapPanels', () => ({
 vi.mock('@/components/offers/TravelDesk', () => ({ default: ({ countryCodes }) => <div data-travel-desk={countryCodes.join(',')} /> }));
 // TripView's own children are tested on their own; here, what it gives each
 vi.mock('@/components/trips/TripHeader', () => ({
-  default: ({ canEdit, locked, onShare, onDelete, onShowTrips, travelDesk, myMaps }) => (
+  default: ({ canEdit, locked, onShare, onDelete, tripsHref, travelDesk, myMaps }) => (
     <header data-trip-header data-can-edit={String(canEdit)} data-locked={String(locked)}>
       {myMaps}
-      {onShowTrips ? (
-        <button type='button' onClick={onShowTrips}>
-          All trips
-        </button>
-      ) : null}
+      {tripsHref ? <span data-trips-href={tripsHref}>All trips</span> : null}
       {onShare ? (
         <button type='button' onClick={onShare}>
           Share the trip
@@ -121,7 +117,6 @@ beforeEach(() => {
   usePhotoPage.mockReturnValue(pageOf(PHOTOS));
   useGalleryOffers.mockReturnValue(null);
   usePlannedTripPlace.mockReturnValue(null);
-  useMapTripList.mockReturnValue({ trips: null, error: null });
 });
 
 describe('TripMiniMap', () => {
@@ -465,30 +460,12 @@ describe('TripView', () => {
     expect(await screen.findByText('Not yours to delete.')).toBeTruthy();
   });
 
-  // 15 Dec 2026, the user's report: "im stuck on this one page"
-  it('lists the map’s trips from the header, fetched as the page opens, this one marked', () => {
-    useMapTripList.mockReturnValue({
-      trips: [
-        { id: 't1', title: 'Italian summer', status: 'COMPLETED', startDate: '2025-07-01', endDate: '2025-07-10' },
-        { id: 't2', title: 'Japan in spring', status: 'PLANNED', startDate: '2027-04-01' },
-      ],
-      error: null,
-    });
+  // 15 Dec 2026, the user's report: "im stuck on this one page"; since 21 Dec 2026 (the user's
+  // wish) "All trips" opens the map's trips page, its list fetched as this page opens
+  it('links the header’s “All trips” to the map’s trips page, its list fetched as the page opens', () => {
     view({ trip: { ...TRIP, canOpenMap: true, mapName: 'Charlie & Alex' } });
     expect(preloadMapTripList).toHaveBeenCalledWith('m1');
-    fireEvent.click(screen.getByText('All trips'));
-    const dialog = screen.getByRole('dialog');
-    // In the page's <body>, over the site bar (19 Dec 2026, the user's report: inside the page the
-    // bar covered its title and close stamp)
-    expect(dialog.parentElement.parentElement).toBe(document.body);
-    expect(dialog.querySelector('h2').textContent).toBe('Trips on Charlie & Alex');
-    expect([...dialog.querySelectorAll('[data-trip-group] h3')].map((h) => h.textContent)).toEqual(['Coming up', 'Past trips']);
-    expect(dialog.querySelector('a[href="/trips/t2"]')).toBeTruthy();
-    // This trip: marked, no link
-    expect(dialog.querySelector('a[href="/trips/t1"]')).toBeNull();
-    expect(dialog.querySelector('[data-current-trip]').getAttribute('aria-current')).toBe('page');
-    // Opening a trip closes the list
-    fireEvent.click(dialog.querySelector('a[href="/trips/t2"]'));
+    expect(screen.getByText('All trips').getAttribute('data-trips-href')).toBe('/maps/m1/trips');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 

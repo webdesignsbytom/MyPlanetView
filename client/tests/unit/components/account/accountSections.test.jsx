@@ -214,6 +214,19 @@ describe('AccountProfileSection', () => {
     expect(auth.updateName).toHaveBeenCalledWith('Sam Carter');
     expect(screen.getByText('Too long.')).toBeTruthy();
   });
+
+  // 21 Dec 2026, the user's wish: "why have you put it on a new row when we have all this space on
+  // the right to put it"
+  it('says what the last try came to under the name’s button, beside the photo, not on a row of its own', async () => {
+    open({ name: 'Sam', email: 's@example.com', emailVerified: true });
+    await act(async () => fireEvent.click(screen.getByText('Save name')));
+    const side = document.querySelector('[data-profile-side]');
+    const ticket = document.querySelector('[data-account-alert]');
+    expect(side.contains(ticket)).toBe(true);
+    expect(side.contains(document.getElementById('displayName'))).toBe(true);
+    expect(side.lastElementChild).toBe(ticket);
+    expect(document.querySelector('[data-profile-photo]').parentElement).toBe(side.parentElement);
+  });
 });
 
 describe('AccountReferralSection', () => {
@@ -276,7 +289,7 @@ describe('AccountReferralSection', () => {
     const words = await screen.findByLabelText('Your message');
     expect(words.value).toBe('Your first month free on My Planet View, a map of everywhere you’ve been. Here’s my invite:');
     // The phone's own share sheet, where the browser has one
-    await act(async () => fireEvent.click(screen.getByText('More')));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'More' })));
     expect(share).toHaveBeenCalledWith(expect.objectContaining({ title: 'A free month of My Planet View', url: expect.stringContaining('SAMFRIEND') }));
   });
 

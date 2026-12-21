@@ -11,8 +11,9 @@ import { SHOW_PHOTOS_MAX, choosable } from '@/utils/shows/showRules';
 import { photoLabel } from '@/utils/photos/photoLabel';
 
 // Edge to edge, no frame (19 Dec 2026, the user's wish): a chosen one shows by its tick, the focus
-// ring drawn inside the tile, as the next one would cover it
-const TILE = 'relative grid aspect-square w-full overflow-hidden bg-poster-cream focus-visible:-outline-offset-4';
+// ring drawn inside the tile, as the next one would cover it; a faint square behind a photo while
+// it loads, as the plain galleries' (never cream: 21 Dec 2026, the user's wish)
+const TILE = 'relative grid aspect-square w-full overflow-hidden bg-poster-ink/10 focus-visible:-outline-offset-4';
 const LINK_BUTTON = 'text-sm font-medium underline underline-offset-2 disabled:no-underline disabled:opacity-50';
 
 /**

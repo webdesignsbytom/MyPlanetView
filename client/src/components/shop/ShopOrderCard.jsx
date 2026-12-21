@@ -110,7 +110,7 @@ function ShopOrderCard({ order, printSignature, preparePrintFile, problem }) {
   const name = itemName(order);
 
   return (
-    <PaperCard title='Where it goes' titleId={`${uid}-title`} data-shop-order=''>
+    <PaperCard strip title='Where it goes' titleId={`${uid}-title`} data-shop-order=''>
       <form className='grid gap-5' onSubmit={askPrice} noValidate>
         <ShopAddressFields idPrefix={`${uid}-to`} address={address} onChange={setAddress} errors={fieldErrors} disabled={busy} />
         <FormField id={`${uid}-quantity`} label='How many' align='start' hint={`Up to ${SHOP_QUANTITY_MAX}, all to this address.`}>

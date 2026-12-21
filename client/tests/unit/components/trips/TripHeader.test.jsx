@@ -83,7 +83,7 @@ describe('TripHeader', () => {
   // 19 Dec 2026, the user's wish: "The header needs restyling as well to match the theme. Check out
   // the other pages"
   it('draws its top as the other pages’ tops, on the page’s paper: the status between gold lines, the h1, the swash', () => {
-    const { container } = show({ onShowTrips: vi.fn() });
+    const { container } = show({ tripsHref: '/maps/map-1/trips' });
     const header = container.querySelector('[data-trip-header]');
     // No card round it; its words the ground's
     expect(header.closest('[data-atlas-card], .ticket-edge')).toBeNull();
@@ -107,17 +107,17 @@ describe('TripHeader', () => {
     expect(container.querySelector('[data-trip-people]')).toBeNull();
   });
 
-  // 15 Dec 2026, the user's report: "on this page i have no way to see my other trips or planned trips"
-  it('puts “All trips” beside the way back, for someone who can open the map', () => {
-    const onShowTrips = vi.fn();
-    const { container } = show({ onShowTrips });
+  // 15 Dec 2026, the user's report: "on this page i have no way to see my other trips or planned
+  // trips"; since 21 Dec 2026 (the user's wish) a link to the map's trips page, no longer a dialog
+  it('puts “All trips” beside the way back, a link to the map’s trips page', () => {
+    const { container } = show({ tripsHref: '/maps/map-1/trips' });
     const nav = container.querySelector('nav[data-trip-nav]');
     expect(nav.getAttribute('aria-label')).toBe('Trips');
     const all = nav.querySelector('[data-all-trips]');
     expect([...nav.children].map((el) => el.textContent)).toEqual(['Back to Charlie & Alex', 'All trips']);
-    expect(all.getAttribute('aria-haspopup')).toBe('dialog');
-    fireEvent.click(all);
-    expect(onShowTrips).toHaveBeenCalledTimes(1);
+    expect(all.tagName).toBe('A');
+    expect(all.getAttribute('href')).toBe('/maps/map-1/trips');
+    expect(all.getAttribute('aria-haspopup')).toBeNull();
   });
 
   it('has no “All trips” without its list', () => {

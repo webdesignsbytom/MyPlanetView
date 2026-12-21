@@ -17,23 +17,37 @@ describe('SignUpInviteCard', () => {
     const aside = container.querySelector('aside[data-signup-invite="code"]');
     expect(aside.getAttribute('aria-labelledby')).toBe(screen.getByRole('heading', { level: 2 }).id);
     expect(screen.getByText('Like Charlie’s map?')).toBeTruthy();
-    expect(screen.getByText('Charlie gives you your first month of Business or First Class free.')).toBeTruthy();
-    expect(screen.getByText('Make my map').getAttribute('href')).toBe('/sign-up?code=CHARLIE2345&utm_source=shared&utm_medium=map');
+    // The free month on its dashed ticket with a gift
+    expect(aside.querySelector('[data-signup-invite-offer]').textContent).toBe('Charlie gives you your first month of Business or First Class free.');
+    expect(screen.getByRole('link', { name: 'Make my map' }).getAttribute('href')).toBe('/sign-up?code=CHARLIE2345&utm_source=shared&utm_medium=map');
+  });
+
+  it('is headed as the site’s panels: the title on the lighter strip, the close stamp at its right, the gold world map by its first line', () => {
+    const { container } = card();
+    const strip = container.querySelector('[data-signup-invite-header] .paper-aged');
+    expect(strip.querySelector('h2').textContent).toBe('Like Charlie’s map?');
+    expect(strip.lastElementChild).toBe(screen.getByRole('button', { name: 'Not now' }));
+    expect(container.querySelector('[data-signup-invite-header] .atlas-rule')).toBeTruthy();
+    expect(container.querySelector('[data-world-map-icon]')).toBeTruthy();
+    // No "Not now" button at the foot: the cross is the way to close it
+    expect(screen.queryByText('Not now')).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 
   it('without a code, has its first two sentences only', () => {
     const { container } = card({ code: null, kind: 'trip' });
     expect(container.querySelector('aside').getAttribute('data-signup-invite')).toBe('');
     expect(container.querySelectorAll('aside p')).toHaveLength(1);
+    expect(container.querySelector('[data-signup-invite-offer]')).toBeNull();
     expect(screen.getByText('Like Charlie’s trip?')).toBeTruthy();
-    expect(screen.getByText('Make my map').getAttribute('href')).toBe('/sign-up?utm_source=shared&utm_medium=trip');
+    expect(screen.getByRole('link', { name: 'Make my map' }).getAttribute('href')).toBe('/sign-up?utm_source=shared&utm_medium=trip');
   });
 
-  it('counts as its turn for the visit as it shows, and “Not now” closes it', () => {
+  it('counts as its turn for the visit as it shows, and its close stamp (“Not now”) closes it', () => {
     const onClose = vi.fn();
     card({ onClose });
     expect(sessionStorage.getItem('mpv:signUpInvite')).toBe('1');
-    fireEvent.click(screen.getByText('Not now'));
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -50,5 +64,26 @@ describe('MakeYourOwnTag', () => {
     const tag = container.querySelector('a[data-make-your-own="map"]');
     expect(tag.textContent).toBe('Make your own travel map, free');
     expect(tag.getAttribute('href')).toBe('/sign-up?code=SAM2345&utm_source=shared&utm_medium=map');
+  });
+
+  it('has no close stamp unless asked (a shared trip’s)', () => {
+    render(<MakeYourOwnTag kind='trip' />, { wrapper: MemoryRouter });
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  // 21 Dec 2026, the user's report: on a shared map it couldn't be closed
+  it('closable, its close stamp puts it away for the visit', () => {
+    const { container, unmount } = render(<MakeYourOwnTag kind='map' code='SAM2345' closable />, { wrapper: MemoryRouter });
+    const tag = container.querySelector('[data-make-your-own-tag="map"]');
+    expect(tag.querySelector('a[data-make-your-own="map"]').getAttribute('href')).toBe('/sign-up?code=SAM2345&utm_source=shared&utm_medium=map');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close: Make your own travel map, free' }));
+    expect(container.querySelector('[data-make-your-own-tag]')).toBeNull();
+    expect(sessionStorage.getItem('mpv:makeYourOwnClosed')).toBe('1');
+    unmount();
+
+    // Not again this visit
+    const again = render(<MakeYourOwnTag kind='map' closable />, { wrapper: MemoryRouter });
+    expect(again.container.querySelector('[data-make-your-own]')).toBeNull();
   });
 });

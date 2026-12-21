@@ -1,0 +1,63 @@
+/* Dev server only: the button colour lab (pages/dev/ButtonColourLabPage.jsx; 21 Dec 2026, the
+   user's wish: "i hate this red burgandy button ... make a new dev page and add these containers
+   and a style switiching button so i can try out differnet colors"). Loaded with that page alone.
+
+   Every option recolours the site's main button (btn-atlas, and btn-poster, which an atlas page
+   draws as btn-atlas) and the lab's copy of the bucket list's "Add an experience" (data-lab-main)
+   inside a box marked data-button-colour, by the --lab-* colours below: an edge, a fill and the
+   words, with no ring inside the edge (the same day, the user: "i hate all the buttons with the
+   inner ring, delete them all"). Not in a layer, so it wins over the buttons' own utilities, and
+   it starts at :root[data-site-look='atlas'] body, so it outranks index.css's unlayered rule there
+   that draws an atlas page's btn-poster; nothing outside the lab's boxes is touched. The colours
+   live here, as the house rules keep them out of components. */
+
+:root[data-site-look='atlas'] body [data-button-colour] :is(.btn-atlas, .btn-poster, [data-lab-main]) {
+  border: var(--lab-edge-width, 2px) solid var(--lab-edge);
+  background-color: var(--lab-mid);
+  background-image: var(--lab-fill);
+  box-shadow: 0 5px 14px var(--atlas-shadow);
+  color: var(--lab-ink);
+}
+
+/* 1. The site's burgundy and gold edge, without the ring inside it */
+[data-button-colour='burgundy'] {
+  --lab-edge: var(--atlas-red-edge);
+  --lab-mid: var(--atlas-red);
+  --lab-fill: linear-gradient(var(--atlas-red-top), var(--atlas-red) 65%, var(--atlas-red-deep));
+  --lab-ink: var(--atlas-cream);
+}
+
+/* 2. The burgundy with the navy pills' edge (utils/layout/navyPill.js NAVY_PILL: the bucket list's
+   "View on map", the passport page's links): one line of muted gold, 1px (the same day, the
+   user's wish: "a burgandy one with just the thin border like this") */
+[data-button-colour='burgundy-thin'] {
+  --lab-edge-width: 1px;
+  --lab-edge: var(--atlas-gold-muted);
+  --lab-mid: var(--atlas-red);
+  --lab-fill: linear-gradient(var(--atlas-red-top), var(--atlas-red) 65%, var(--atlas-red-deep));
+  --lab-ink: var(--atlas-cream);
+}
+
+/* 3. Gold with a navy edge: the bucket list's "Add an experience" (cardParts.jsx GOLD_BUTTON) */
+[data-button-colour='gold-navy'] {
+  --lab-edge: var(--atlas-deep);
+  --lab-mid: var(--atlas-gold);
+  --lab-fill: linear-gradient(var(--atlas-gold-bright), var(--atlas-gold));
+  --lab-ink: var(--atlas-deep);
+}
+
+/* 4. Sunset orange, a navy edge, navy words */
+[data-button-colour='sunset'] {
+  --lab-edge: var(--atlas-deep);
+  --lab-mid: #ec9233;
+  --lab-fill: linear-gradient(#f7b35a, #ec9233 65%, #cf7419);
+  --lab-ink: var(--atlas-deep);
+}
+
+/* 5. Pale sky blue, a navy edge, navy words */
+[data-button-colour='sky'] {
+  --lab-edge: var(--atlas-deep);
+  --lab-mid: var(--atlas-info);
+  --lab-fill: linear-gradient(#d8ecfa, var(--atlas-info) 65%, #7cb6e0);
+  --lab-ink: var(--atlas-deep);
+}

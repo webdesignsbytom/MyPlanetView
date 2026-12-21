@@ -112,7 +112,8 @@ function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, o
                   src={photo.displayUrl || photo.thumbUrl}
                   alt={photoCaption(photo) || `A photo from ${countryName(photo.countryCode)}`}
                   loading='lazy'
-                  className='aspect-square w-full border-2 border-poster-brown object-cover'
+                  className='aspect-square w-full border-4 border-photo-white bg-photo-white object-cover shadow-paper'
+                  data-recap-photo=''
                 />
                 <span>{countryName(photo.countryCode)}</span>
               </li>

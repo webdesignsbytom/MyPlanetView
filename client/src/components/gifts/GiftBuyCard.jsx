@@ -40,7 +40,7 @@ function GiftBuyCard({ offers, paymentsEnabled, locked }) {
   };
 
   return (
-    <PaperCard title='Choose the gift' titleId={`${uid}-title`} kicker='A gift'>
+    <PaperCard strip title='Choose the gift' titleId={`${uid}-title`} kicker='A gift'>
       <p>
         A year of Business or First Class for someone’s whole life of travel on one map: posters, a passport of landmark
         stamps, and room for every photo. Their year starts the day they redeem it.

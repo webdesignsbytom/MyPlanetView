@@ -12,6 +12,7 @@ vi.mock('@/pages/countries/CountriesIndexPage', () => ({ default: ({ pages }) =>
 vi.mock('@/pages/months/MonthPage', () => ({ default: ({ page }) => createElement('p', null, `Month ${page.slug}`) }));
 vi.mock('@/pages/map/MapPage', () => ({ default: () => createElement('p', null, 'Map page') }));
 vi.mock('@/pages/trips/TripPage', () => ({ default: () => createElement('p', null, 'Trip page') }));
+vi.mock('@/pages/trips/MapTripsPage', () => ({ default: () => createElement('p', null, 'Map trips page') }));
 vi.mock('@/pages/challenges/ChallengePage', () => ({ default: () => createElement('p', null, 'Challenge page') }));
 vi.mock('@/pages/challenges/ChallengeJoinPage', () => ({ default: () => createElement('p', null, 'Join page') }));
 vi.mock('@/pages/shop/ShopOrdersPage', () => ({ default: () => createElement('p', null, 'Orders page') }));
@@ -21,6 +22,7 @@ import {
   AboutPage,
   MapPage,
   TripPage,
+  MapTripsPage,
   ChallengePage,
   ChallengeJoinPage,
   ShopOrdersPage,
@@ -67,7 +69,7 @@ describe('lazyPages', () => {
   // (main.jsx), never waiting for the map page's code
   it('knows a map’s own address from its passport’s, its bucket list’s and other pages', () => {
     for (const path of ['/map', '/map/', '/Map', '/maps/map-1', '/maps/map-1/']) expect(isMapPagePath(path)).toBe(true);
-    for (const path of ['/', '/maps', '/maps/map-1/passport', '/maps/map-1/bucket-list', '/maps/map-1/wonders', '/mapping', '/shared/ABCD', '/passport']) {
+    for (const path of ['/', '/maps', '/maps/map-1/passport', '/maps/map-1/bucket-list', '/maps/map-1/wonders', '/maps/map-1/trips', '/mapping', '/shared/ABCD', '/passport']) {
       expect(isMapPagePath(path)).toBe(false);
     }
   });
@@ -89,6 +91,17 @@ describe('lazyPages', () => {
     };
     await expect(preloadPage('/trips/4cab3f37-9b30-4fae-89a4-0a2531db942b')).resolves.toBeUndefined();
     await drawn(TripPage, 'Trip page');
+    // A map's trips page (21 Dec 2026), never the map page
+    const mapPage = vi.spyOn(MapPage, 'preload');
+    await preloadPage('/maps/map-1/trips');
+    expect(mapPage).not.toHaveBeenCalled();
+    await drawn(MapTripsPage, 'Map trips page');
+    // Your own map's (the footer's "Trips"), never a trip called "trips"
+    const tripPage = vi.spyOn(TripPage, 'preload');
+    const tripsPage = vi.spyOn(MapTripsPage, 'preload');
+    await preloadPage('/trips');
+    expect(tripsPage).toHaveBeenCalledTimes(1);
+    expect(tripPage).not.toHaveBeenCalled();
     // The router ignores case, so does this
     await preloadPage('/Challenges/C-1');
     await drawn(ChallengePage, 'Challenge page');

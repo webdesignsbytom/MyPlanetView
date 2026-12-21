@@ -40,9 +40,9 @@ function ShareCardDialog({ card = null, link = null, title = null, intro = null,
       document.body,
     );
   }
+  // A link's dialog headed as a picture's: its title and line on the lighter strip (21 Dec 2026)
   return createPortal(
-    <Modal title={heading} onClose={onClose}>
-      <p className='text-sm'>{words}</p>
+    <Modal title={heading} onClose={onClose} hero={(titleId) => <ShareDialogHeading titleId={titleId} title={heading} intro={words} />}>
       {link ? <ShareLinkChoices url={link.url} message={link.message} subject={link.subject} contentType={link.contentType} /> : null}
     </Modal>,
     document.body,

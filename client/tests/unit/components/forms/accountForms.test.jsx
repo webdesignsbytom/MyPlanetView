@@ -26,7 +26,9 @@ const press = async (el) => {
     fireEvent.click(el);
   });
 };
-const formAlert = () => document.querySelector('form > [role="alert"]');
+// The form's message: the sign-in forms' FormAlert, or the account page's, in its ticket
+// (accountParts.jsx AccountAlert)
+const formAlert = () => document.querySelector('form > [role="alert"], form > [data-account-alert] [role="alert"]');
 
 beforeEach(() => {
   navigateToPage.mockReset();

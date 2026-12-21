@@ -89,6 +89,71 @@ describe('CountryFinder', () => {
     expect(links(container)).toEqual(['Japan', 'France', 'Finland', 'Peru']);
   });
 
+  // 21 Dec 2026, the user's wish: on a phone the list was far below the letters
+  describe('a letter pressed', () => {
+    // jsdom has no scrolling: a stand-in notes each call
+    let scrolled;
+    const original = Element.prototype.scrollIntoView;
+    beforeEach(() => {
+      scrolled = [];
+      Element.prototype.scrollIntoView = function scrollIntoView(options) {
+        scrolled.push({ element: this, options });
+      };
+    });
+    afterEach(() => {
+      Element.prototype.scrollIntoView = original;
+    });
+
+    it('takes the page down to the guides it leaves, the focus on their first heading', async () => {
+      const { container } = show();
+      // Nothing moves on the way in
+      expect(scrolled).toEqual([]);
+      fireEvent.click(letter(container, 'F'));
+      await waitFor(() => expect(scrolled).toHaveLength(1));
+      const results = container.querySelector('[data-country-results]');
+      expect(scrolled[0].element).toBe(results);
+      expect(scrolled[0].options.block).toBe('start');
+      expect(results.className).toContain('scroll-mt-6');
+      expect(document.activeElement.tagName).toBe('H2');
+      expect(document.activeElement.textContent).toBe('Europe');
+      expect(document.activeElement.getAttribute('tabindex')).toBe('-1');
+    });
+
+    it('goes down again for the same letter, for All, and for a letter let go', async () => {
+      const { container } = show();
+      fireEvent.click(letter(container, 'J'));
+      await waitFor(() => expect(scrolled).toHaveLength(1));
+      expect(document.activeElement.textContent).toBe('Asia');
+      fireEvent.click(letter(container, 'J'));
+      await waitFor(() => expect(scrolled).toHaveLength(2));
+      fireEvent.click(letter(container, 'all'));
+      await waitFor(() => expect(scrolled).toHaveLength(3));
+      fireEvent.click(letter(container, 'all'));
+      await waitFor(() => expect(scrolled).toHaveLength(4));
+      expect(document.activeElement.textContent).toBe('Asia');
+    });
+
+    // A letter with nothing under it is off, but All never is
+    it('focuses the note when no guide is left', async () => {
+      const { container, getByLabelText } = show();
+      fireEvent.change(getByLabelText('Search by name'), { target: { value: 'zzz' } });
+      await waitFor(() => expect(links(container)).toEqual([]));
+      fireEvent.click(letter(container, 'all'));
+      await waitFor(() => expect(scrolled).toHaveLength(1));
+      expect(document.activeElement.textContent).toContain('No guide matches');
+    });
+
+    it('never moves the page for the search, the month or clearing', async () => {
+      const { container, getByLabelText, getByRole } = show();
+      fireEvent.change(getByLabelText('Search by name'), { target: { value: 'fra' } });
+      fireEvent.click(getByLabelText('Good to visit in January'));
+      await waitFor(() => expect(links(container)).toEqual(['France']));
+      fireEvent.click(getByRole('button', { name: 'Clear the filters' }));
+      expect(links(container)).toEqual(['Japan', 'France', 'Finland', 'Peru']);
+      expect(scrolled).toEqual([]);
+    });
+  });
+
   it('keeps the guides good to visit this month, or only those at their best', () => {
     const { container, getByLabelText } = show();
     fireEvent.click(getByLabelText('Good to visit in January'));

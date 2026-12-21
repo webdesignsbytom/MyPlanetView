@@ -78,7 +78,7 @@ function ShopOrderPage() {
             <span className='sr-only'>Loading your order…</span>
           </div>
         ) : order ? (
-          <PaperCard title={status.label} titleId='shop-order-status' data-shop-status={order.status}>
+          <PaperCard strip title={status.label} titleId='shop-order-status' data-shop-status={order.status}>
             <p>{status.text}</p>
             {order.trackingUrl || order.trackingNumber ? (
               <p data-shop-tracking=''>

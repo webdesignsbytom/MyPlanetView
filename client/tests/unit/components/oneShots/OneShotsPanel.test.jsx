@@ -516,6 +516,18 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     expect(dialog.querySelector('[data-one-shot-form]')).toBeTruthy();
   });
 
+  // 21 Dec 2026, the user's report: a visitor read "Your photos · 2/5" of the owner's photos
+  it('heads a viewer’s photos “Photos” with how many, never “your” nor the most there can be', () => {
+    const photos = [1, 2].map((n) => ({ id: `o${n}`, thumbUrl: `/o${n}.webp`, displayUrl: `/o${n}d.webp` }));
+    const { container } = open({ oneShots: { oneShots: [{ ...PUFFIN, photos, photo: photos[0] }], suggestions: [] } });
+    chapter('Birds');
+    fireEvent.click(within(card(container, 'puffin')).getByRole('button'));
+    const dialog = screen.getByRole('dialog', { name: 'Atlantic puffin' });
+    const list = dialog.querySelector('[data-one-shot-own-photo-list]');
+    expect(list.querySelector('[data-one-shot-photos-label]').textContent).toBe('Photos · 2');
+    expect(within(list).getByRole('list', { name: 'Photos of it' })).toBeTruthy();
+  });
+
   it('shows a viewer no photos box when the tick has none', () => {
     const { container } = open();
     chapter('Birds');

@@ -62,6 +62,24 @@ describe('OneShotsHere', () => {
     expect(luxembourg.container.innerHTML).toBe('');
   });
 
+  // 21 Dec 2026, the user's wish: "still to see" is no visitor's, just what's been seen
+  it('for someone who can’t change the map, lists only what’s been seen, and nothing without it', () => {
+    const view = render(
+      <OneShotsContext.Provider value={{ oneShots: [{ itemKey: 'puffin', seenOn: '2013-06-01', datePrecision: 'MONTH', countryCode: 'IS' }], open: vi.fn() }}>
+        <OneShotsHere code='IS' countryName='Iceland' seenOnly />
+      </OneShotsContext.Provider>,
+    );
+    expect(screen.getByRole('list', { name: 'Seen or done in Iceland' }).textContent).toContain('Atlantic puffin');
+    expect(view.container.textContent).not.toContain('Still to see');
+    view.unmount();
+    const none = render(
+      <OneShotsContext.Provider value={{ oneShots: [], open: vi.fn() }}>
+        <OneShotsHere code='IS' countryName='Iceland' above={<hr />} seenOnly />
+      </OneShotsContext.Provider>,
+    );
+    expect(none.container.innerHTML).toBe('');
+  });
+
   it('shows nothing for a place with nothing to see, and plain names where the panel can’t open', () => {
     const { container } = show('LU', 'Luxembourg');
     expect(container.innerHTML).toBe('');

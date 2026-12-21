@@ -158,7 +158,7 @@ function VideoMakerDialog({ map, design = null, showStrings = true, hasPhotos = 
               muted
               loop
               aria-label={`Your video: ${map.name}`}
-              className='aspect-[9/16] max-h-[60vh] max-w-full justify-self-center border-2 border-poster-brown bg-field'
+              className='aspect-[9/16] max-h-[60vh] max-w-full justify-self-center border-4 border-photo-white bg-photo-white shadow-paper'
               data-video-preview
             />
             {work.video.webm ? (

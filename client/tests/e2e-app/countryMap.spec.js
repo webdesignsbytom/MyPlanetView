@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { test, expect, openMap, openTool, expectStats, watchForWords } from './fixtures.js';
+import { test, expect, openMap, openTool, expectStats, watchForWords, HOME_SHARE_CODE, MOCK_STORE_KEY, signOut, goInApp, sharedMapReady } from './fixtures.js';
 import { COUNTRIES } from '../../src/utils/map/countries.js';
 
 // Every landmark model's model.json (images/src/models/<id>/), as the export reads them: the maps
@@ -1286,6 +1286,37 @@ test('the trips that went there are at the bottom left of a country’s own map,
   await trips.nth(0).getByRole('link', { name: 'Paris in spring' }).click();
   await expect(page).toHaveURL(/\/trips\/trip-paris$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Paris in spring' })).toBeVisible({ timeout: 15000 });
+});
+
+// 21 Dec 2026, the user's report: on a friend's shared map, signed out, a state pressed in the list
+// opened a card saying "Not been yet", with nothing to do. A viewer's list is the places the map
+// has been: the states visited or lived in, the landmarks been to, nothing to open but the pins
+test('on a shared map the list is the places been to, and opens no card', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  await page.evaluate((key) => {
+    const db = JSON.parse(localStorage.getItem(key));
+    db.maps.find((m) => m.id === 'map-home').linkAccess = 'ANYONE_WITH_LINK';
+    localStorage.setItem(key, JSON.stringify(db));
+  }, MOCK_STORE_KEY);
+  await signOut(page);
+  await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+  await sharedMapReady(page);
+  const map = await openCountryMap(page, 'United States');
+  await map.getByRole('button', { name: 'List the states, landmarks and pins' }).click();
+  const list = page.getByRole('dialog', { name: 'United States' });
+  await expect(list.locator('[data-list-state]')).toHaveText(['CaliforniaVisited', 'MassachusettsVisited', 'New YorkVisited']);
+  await expect(list.locator('[data-list-state-count]')).toContainText('3/51 visited');
+  await expect(list.locator('[data-list-state] button, button[data-list-model]')).toHaveCount(0);
+  await list.getByText('California', { exact: true }).click();
+  await expect(page.locator('[data-state-popover]')).toHaveCount(0);
+  // Nor a state pressed on the map itself, visited or not
+  await list.getByRole('button', { name: /^Close/ }).first().click();
+  for (const state of ['US-CO', 'US-NY']) {
+    await pressState(page, state);
+    // An editor's card comes 300 ms after a press (the wait for a double-tap)
+    await page.waitForTimeout(400);
+    await expect(page.locator('[data-state-popover]')).toHaveCount(0);
+  }
 });
 
 test('a country opens on its own on a phone too', { tag: '@phone' }, async ({ page }) => {

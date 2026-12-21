@@ -1,6 +1,8 @@
 import React from 'react';
 // Icons
 import { FaCar, FaClock, FaCoins, FaLanguage, FaPhoneAlt, FaPlug, FaPlusCircle } from 'react-icons/fa';
+// Constants
+import { GUIDE_AUTHOR } from '@/utils/constants/constants';
 // Utils
 import { FACT_FIELDS, formatDay } from '@/utils/countries/countryContent';
 // Components
@@ -33,7 +35,8 @@ const unitsTogether = (text = '') => text.replace(/(\d) (?=(?:V|Hz)\b)/g, '$1\u0
  * going), each in a dashed box with its icon in a gold ring, as a list of terms, then their source: Wikidata
  * (CC0), the country's item and the day it was queried; then the official travel advice for it,
  * the UK government's and Canada's (`advice`, `{ uk, ca }`, either may be missing; 20 Dec 2026, the
- * SEO review: scripts/generate-travel-advice.mjs), each opening in a new tab.
+ * SEO review: scripts/generate-travel-advice.mjs), each opening in a new tab; then who writes and
+ * checks the guides (GUIDE_AUTHOR; 21 Dec 2026, the user's wish: moved here from under the title).
  */
 function CountryFacts({ name, facts, advice = null }) {
   const adviceLinks = ADVICE_SOURCES.filter(({ key }) => advice?.[key]);
@@ -88,6 +91,11 @@ function CountryFacts({ name, facts, advice = null }) {
               .
             </p>
           ) : null}
+          {/* Who writes and checks the guides (SEO playbook C7), beside what they rest on (21 Dec
+              2026, the user's wish: it was under the title) */}
+          <p data-guide-byline=''>
+            Written and checked by <span className='font-semibold'>{GUIDE_AUTHOR}</span>.
+          </p>
         </div>
       </div>
     </GuideSection>

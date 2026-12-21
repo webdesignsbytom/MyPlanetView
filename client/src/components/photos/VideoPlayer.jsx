@@ -8,7 +8,9 @@ import useVideoSource, { isHlsUrl } from '@/hooks/useVideoSource';
 // Utils
 import { spokenVideoLength } from '@/utils/photos/videoLength';
 
-const FRAME = 'max-h-[70vh] w-full border-8 border-poster-cream bg-poster-cream object-contain shadow-paper';
+// The album's full-screen viewer: on its black with no frame, as its photos are (21 Dec 2026, the
+// user's wish: no cream frame round a photo; it had one)
+const FRAME = 'max-h-[70vh] w-full bg-photo-stage object-contain';
 // `fill` (the photo viewer's black photo area, a fixed size: 17 Dec 2026): as big as the area allows
 const FILL_FRAME = 'size-full min-h-0 object-contain';
 const CARD = 'grid min-h-48 content-center justify-items-center gap-3 border-8 border-poster-cream bg-poster-cream p-6 text-center text-poster-ink shadow-paper';
@@ -84,6 +86,10 @@ function VideoPlayer({ photo, checking = false, onRefresh, fill = false }) {
       key={photo.videoUrl}
       ref={videoRef}
       poster={photo.displayUrl || undefined}
+      // Its own shape from the start, so its box doesn't change size as its poster and first
+      // frame arrive (a video with no size is 300 by 150 until then: 21 Dec 2026)
+      width={photo.width || undefined}
+      height={photo.height || undefined}
       controls
       playsInline
       preload='metadata'

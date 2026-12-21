@@ -56,14 +56,16 @@ const STATUS_ICONS = { PLANNED: FiClock, ACTIVE: FiNavigation, COMPLETED: FiChec
 // both ends, `myMaps` (TripMyMaps: the trip on your own maps), each half headed by its icon on a
 // gold rubber stamp. Editors edit the trip on a card of its own in the ticket's place
 // (`data-trip-edit-card`), so the h1 stays; the buttons go while the form shows.
-// Every change hands back the whole trip. Beside the way back, "All trips" (`onShowTrips`) lists
-// the map's other trips (15 Dec 2026, the user's report: "im stuck on this one page").
+// Every change hands back the whole trip. Beside the way back, "All trips" (`tripsHref`) opens the
+// map's trips page (15 Dec 2026, the user's report: "im stuck on this one page"; a dialog until 21
+// Dec 2026, the user's wish: "a new page for all trips. That we go to if we click the button on the
+// individual trip page").
 // `locked`: an editor whose email address isn't verified yet; the note says why the buttons are missing.
 // `travelDesk`: the Travel Desk's button, for everyone (share-link visitors too).
 // `picture`: one of the trip's photos (hooks/useTripHeroPhoto.js), on a print beside the title from
 // lg, under it before (21 Dec 2026, the user's wish: "a image on the right in the hero taken from the
 // trips photo list, a random one each time"); none while it's editing or there's none.
-function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged, onShare, onDelete, onShowTrips = null, travelDesk = null, myMaps = null, picture = null }) {
+function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged, onShare, onDelete, tripsHref = null, travelDesk = null, myMaps = null, picture = null }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState(null);
   const [savingTravellers, setSavingTravellers] = useState(false);
@@ -106,11 +108,11 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
                   <FiArrowLeft aria-hidden='true' className={TOP_ICON} />
                   Back to {trip.mapName}
                 </Link>
-                {onShowTrips ? (
-                  <button type='button' onClick={onShowTrips} aria-haspopup='dialog' className={TOP_LINK} data-all-trips=''>
+                {tripsHref ? (
+                  <Link to={tripsHref} className={TOP_LINK} data-all-trips=''>
                     <FiList aria-hidden='true' className={TOP_ICON} />
                     All trips
-                  </button>
+                  </Link>
                 ) : null}
               </nav>
             ) : (
@@ -174,7 +176,7 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
       </header>
 
       {editing ? (
-        <PaperCard as='div' className='paper-fields' bodyClassName='gap-5' data-trip-edit-card=''>
+        <PaperCard as='div' bodyClassName='gap-5' data-trip-edit-card=''>
           <section className='grid gap-3' aria-labelledby='trip-edit-heading'>
             <h2 id='trip-edit-heading' className='text-xl uppercase tracking-wide text-atlas-title'>
               Edit trip

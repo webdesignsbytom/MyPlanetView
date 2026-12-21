@@ -135,7 +135,7 @@ function MapPanel({
       {...panelProps}
       aria-describedby={subtitle ? subtitleId : undefined}
       data-atlas-card={atlas ? '' : undefined}
-      className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge paper-fields bg-paper-cream'} pointer-events-auto grid h-full w-full overflow-hidden text-colour4 ${aside ? ASIDE_GRID : 'grid-rows-a1a'} ${height} ${width}`}
+      className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge bg-paper-cream'} pointer-events-auto grid h-full w-full overflow-hidden text-colour4 ${aside ? ASIDE_GRID : 'grid-rows-a1a'} ${height} ${width}`}
     >
       {aside ? (
         <>

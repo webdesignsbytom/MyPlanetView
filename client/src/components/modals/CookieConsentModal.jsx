@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 // Images
 import CookieSVG from '@/assets/images/icons/cookie-icon.svg';
@@ -16,11 +16,13 @@ import {
 // Components
 import AppLink from '@/components/common/AppLink';
 import AppAnchor from '@/components/common/AppAnchor';
+import CheckboxInput from '@/components/ui/CheckboxInput';
 // Utils
 import { saveConsent } from '@/utils/analytics/consent';
 
 function CookieConsentModal({ onChoice }) {
   const location = useLocation();
+  const uid = useId();
 
   // bar mode on ALL legal routes (declare BEFORE effects)
   const onLegal = [
@@ -111,40 +113,38 @@ function CookieConsentModal({ onChoice }) {
         >
           <div className='grid gap-2 pl-2'>
             {/* checkboxes */}
-            <label className='grid grid-cols-reg gap-2 items-start text-xs lg:text-sm'>
-              <input
-                type='checkbox'
-                checked={acceptCookies}
-                onChange={(e) => setAcceptCookies(e.target.checked)}
-                className='accent-colour6'
-              />
-              <span>I consent to cookies for functionality/analytics</span>
-            </label>
+            <CheckboxInput
+              id={`${uid}-bar-cookies`}
+              checked={acceptCookies}
+              onChange={(e) => setAcceptCookies(e.target.checked)}
+              label='I consent to cookies for functionality/analytics'
+              wrapperClassName='text-xs lg:text-sm'
+            />
 
-            <label className='grid grid-cols-reg gap-2 items-start text-xs lg:text-sm'>
-              <input
-                type='checkbox'
-                checked={agreeTerms}
-                onChange={(e) => setAgreeTerms(e.target.checked)}
-                className='accent-colour6'
-              />
-              <span>
-                I agree to the{' '}
-                <AppLink
-                  to={LEGAL_AGREEMENTS_PAGE_URL}
-                  label='Terms & Conditions'
-                  description='Terms & Conditions page'
-                  className='underline'
-                />{' '}
-                and{' '}
-                <AppLink
-                  to={PRIVACY_POLICIES_PAGE_URL}
-                  label='Privacy Policy'
-                  description='Privacy Policy page'
-                  className='underline'
-                />
-              </span>
-            </label>
+            <CheckboxInput
+              id={`${uid}-bar-terms`}
+              checked={agreeTerms}
+              onChange={(e) => setAgreeTerms(e.target.checked)}
+              label={
+                <span>
+                  I agree to the{' '}
+                  <AppLink
+                    to={LEGAL_AGREEMENTS_PAGE_URL}
+                    label='Terms & Conditions'
+                    description='Terms & Conditions page'
+                    className='underline'
+                  />{' '}
+                  and{' '}
+                  <AppLink
+                    to={PRIVACY_POLICIES_PAGE_URL}
+                    label='Privacy Policy'
+                    description='Privacy Policy page'
+                    className='underline'
+                  />
+                </span>
+              }
+              wrapperClassName='text-xs lg:text-sm'
+            />
 
             {/* buttons */}
             <div className='grid grid-cols-2 gap-2 pt-2'>
@@ -226,47 +226,40 @@ function CookieConsentModal({ onChoice }) {
 
                     {/* REQUIRED CHECKBOXES */}
                     <div className='grid gap-y-4 h-fit pl-2'>
-                      <label className='grid grid-cols-reg gap-2 items-start'>
-                        <input
-                          ref={firstInteractiveRef}
-                          type='checkbox'
-                          checked={acceptCookies}
-                          onChange={(e) => setAcceptCookies(e.target.checked)}
-                          aria-required='true'
-                          className='accent-colour6'
-                        />
-                        <span>
-                          I consent to the use of cookies for functionality and
-                          analytics.
-                        </span>
-                      </label>
+                      <CheckboxInput
+                        refProp={firstInteractiveRef}
+                        id={`${uid}-cookies`}
+                        checked={acceptCookies}
+                        onChange={(e) => setAcceptCookies(e.target.checked)}
+                        required
+                        label='I consent to the use of cookies for functionality and analytics.'
+                      />
 
-                      <label className='grid grid-cols-reg gap-2 items-start'>
-                        <input
-                          type='checkbox'
-                          checked={agreeTerms}
-                          onChange={(e) => setAgreeTerms(e.target.checked)}
-                          aria-required='true'
-                          className='accent-colour6 ring-0'
-                        />
-                        <span>
-                          I have read and agree to the{' '}
-                          <AppLink
-                            to={LEGAL_AGREEMENTS_PAGE_URL}
-                            label='Terms & Conditions'
-                            description='Terms & Conditions page'
-                            className='underline'
-                          />{' '}
-                          and{' '}
-                          <AppLink
-                            to={PRIVACY_POLICIES_PAGE_URL}
-                            label='Privacy Policy'
-                            description='Privacy Policy page'
-                            className='underline'
-                          />
-                          .
-                        </span>
-                      </label>
+                      <CheckboxInput
+                        id={`${uid}-terms`}
+                        checked={agreeTerms}
+                        onChange={(e) => setAgreeTerms(e.target.checked)}
+                        required
+                        label={
+                          <span>
+                              I have read and agree to the{' '}
+                              <AppLink
+                                to={LEGAL_AGREEMENTS_PAGE_URL}
+                                label='Terms & Conditions'
+                                description='Terms & Conditions page'
+                                className='underline'
+                              />{' '}
+                              and{' '}
+                              <AppLink
+                                to={PRIVACY_POLICIES_PAGE_URL}
+                                label='Privacy Policy'
+                                description='Privacy Policy page'
+                                className='underline'
+                              />
+                              .
+                            </span>
+                        }
+                      />
                     </div>
 
                     <div>

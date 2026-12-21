@@ -62,11 +62,34 @@ export function webpSize(buffer) {
 /** Whether a picture is one of the showcase's own photos of people (`people/<name>`). */
 export const isPeoplePicture = (picture) => typeof picture === 'string' && picture.startsWith(PEOPLE);
 
+// An upload's thumbnail: its longest side 400 pixels (the browser's THUMB_EDGE in
+// client/src/utils/photos/makePhotoCopies.js), never enlarged, WebP at the browser's quality
+const THUMB_EDGE = 400;
+const THUMB_QUALITY = 75;
+
+/**
+ * A picture's thumbnail, made from the picture itself as an upload's is: the same picture and
+ * shape, only smaller. -> `{ body, width, height }`. Sharp loads on the first one (a dev tool:
+ * only the seeds make thumbnails on the server).
+ */
+export async function thumbnailOf(picture) {
+  const { default: sharp } = await import('sharp');
+  const { data, info } = await sharp(picture.body)
+    .resize({ width: THUMB_EDGE, height: THUMB_EDGE, fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: THUMB_QUALITY })
+    .toBuffer({ resolveWithObject: true });
+  return { body: data, width: info.width, height: info.height };
+}
+
 // A picture's files: a landmark's postcard photo for the display copy and the original (else
-// its photo in the landmark list), and its landmark-list photo for the thumbnail; a photo of
-// people, its own two (`dirs.people`: <name>-thumb.webp and <name>-display.webp, made by
-// images/src/tools/showcase-photos.mjs). Read once each.
-async function picturesFinder(dirs) {
+// its photo in the landmark list), and that same picture made small for the thumbnail
+// (thumbnailOf); a photo of people, its own two (`dirs.people`: <name>-thumb.webp and
+// <name>-display.webp, made by images/src/tools/showcase-photos.mjs). Read once each.
+// The thumbnail was the landmark list's photo until 21 Dec 2026 (the user's report: photos
+// "keep seeming to try to resize after loading … blurry or cropped or load a smaller version
+// over the top"): a different crop and shape from the postcard photo, so the viewers showed
+// one picture round the other.
+export async function picturesFinder(dirs) {
   const landmarkFiles = await fs.readdir(dirs.landmark);
   const postcardFiles = new Set(await fs.readdir(dirs.postcard));
   const cache = new Map();
@@ -92,9 +115,8 @@ async function picturesFinder(dirs) {
         .sort((a, b) => Number(b[1]) - Number(a[1]))[0];
       const postcard = postcardFiles.has(`${slug}-1200.webp`) ? path.join(dirs.postcard, `${slug}-1200.webp`) : null;
       if (!listed && !postcard) throw new Error(`No picture for ${slug} in assets/media/`);
-      const thumb = await read(listed ? path.join(dirs.landmark, listed[0]) : postcard);
-      const display = postcard ? await read(postcard) : thumb;
-      cache.set(slug, { thumb, display });
+      const display = await read(postcard ?? path.join(dirs.landmark, listed[0]));
+      cache.set(slug, { thumb: await thumbnailOf(display), display });
     }
     return cache.get(slug);
   };

@@ -38,7 +38,7 @@ function DailyLandmarkAbout({ model }) {
   const readMore = facts ? articleUrl(facts.article) : wikipediaUrlFor(model.landmark);
 
   return (
-    <PaperCard title={`About ${model.name}`} titleId='daily-about-title' data-daily-about={model.id}>
+    <PaperCard strip title={`About ${model.name}`} titleId='daily-about-title' data-daily-about={model.id}>
       <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start'>
         <div className='grid content-start gap-4'>
           {facts ? <p className='leading-relaxed'>{facts.text}</p> : null}

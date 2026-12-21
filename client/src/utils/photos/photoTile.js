@@ -1,9 +1,18 @@
-// A photo tile's look (PhotoThumb, SortablePhotoTile): framed, a print in a cream edge; plain
+// A photo's frame, wherever a photo has one: white (`--photo-white`, the landmark cards' and the
+// album's), never cream, gold or brown (21 Dec 2026, the user's wish: "The border for all photos
+// is white"). `PHOTO_FRAME` is the frame alone, for a tile that sets its own width of edge.
+export const PHOTO_FRAME = 'border-photo-white bg-photo-white';
+
+// A chosen photo in a picker: a gold ring outside its white frame, as the album's chosen ones,
+// never a frame of another colour
+export const PHOTO_CHOSEN_RING = 'ring-2 ring-atlas-gold-bright';
+
+// A photo tile's look (PhotoThumb, SortablePhotoTile): framed, a print in the white edge; plain
 // (a country's ticket; 16 Dec 2026, the user's wish: only its landmarks are prints), the photo
 // alone, edge to edge, a faint square behind it while it loads. Plain tiles touch, with no gap
 // between them across or down (18 Dec 2026, the user's wish), so a focused one is raised over
 // its neighbours, or they'd cover its ring.
-export const PHOTO_TILE_FRAMED = 'border-4 border-poster-cream bg-poster-cream';
+export const PHOTO_TILE_FRAMED = `border-4 ${PHOTO_FRAME}`;
 export const PHOTO_TILE_PLAIN = 'bg-poster-ink/10 focus-visible:z-10';
 
 export const photoTileLook = (plain) => (plain ? PHOTO_TILE_PLAIN : PHOTO_TILE_FRAMED);

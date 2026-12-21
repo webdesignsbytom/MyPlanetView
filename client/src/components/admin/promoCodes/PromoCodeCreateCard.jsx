@@ -57,7 +57,7 @@ function PromoCodeCreateCard({ onCreated }) {
   };
 
   return (
-    <PaperCard title='New code' titleId='admin-new-promo-heading' className='paper-fields'>
+    <PaperCard title='New code' titleId='admin-new-promo-heading'>
       <p className='text-sm'>
         One code per creator, so you can see who brings sign-ups. Their followers get their first two months free on
         Business or First Class: a {CREATOR_TRIAL_DAYS}-day trial when they first upgrade, with a card, in place of the

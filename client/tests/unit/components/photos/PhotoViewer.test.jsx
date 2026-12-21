@@ -93,6 +93,31 @@ describe('PhotoViewer', () => {
     expect(screen.queryByText('Opening photo…')).toBeNull();
   });
 
+  // 21 Dec 2026, the user's report: photos "keep seeming to try to resize after loading … blurry or
+  // cropped or load a smaller version over the top": the thumbnail stayed behind the photo
+  it('lets the thumbnail go once the photo has loaded', () => {
+    getPhoto.mockReturnValue(new Promise(() => {}));
+    open();
+    const img = screen.getByAltText('Photo 2');
+    fireEvent.load(img);
+    expect(img.style.backgroundImage).toBe('');
+    expect(img.hasAttribute('data-photo-loaded')).toBe(true);
+  });
+
+  it('keeps the gallery’s link it has loaded when the photo’s own reply brings a fresh one, and uses that if the first fails', async () => {
+    getPhoto.mockImplementation((id) => Promise.resolve({ photo: { id, countryCode: 'FR', displayUrl: `/fresh/${id}.jpg`, thumbUrl: `/fresh-t/${id}.jpg` } }));
+    open();
+    const img = screen.getByAltText('Photo 2');
+    fireEvent.load(img);
+    await waitFor(() => expect(getPhoto).toHaveBeenCalledWith('p2', { shareCode: undefined }));
+    await act(async () => {});
+    // Nothing loads again, nothing goes under it
+    expect(img.getAttribute('src')).toBe('/d/2.jpg');
+    expect(img.style.backgroundImage).toBe('');
+    fireEvent.error(img);
+    expect(img.getAttribute('src')).toBe('/fresh/p2.jpg');
+  });
+
   it('shows a spinner when opened by id alone, until the photo arrives', async () => {
     let resolve;
     getPhoto.mockReturnValue(new Promise((r) => (resolve = r)));

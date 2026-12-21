@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, openMap, openTool, openTrips, pressTool } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, openMap, openTool, openTrips, pressTool, sharedMapReady, signOut } from './fixtures.js';
 
 // France's ticket, from the country list
 async function openFrance(page) {
@@ -286,6 +286,47 @@ test('on a phone a country ticket has its poster, stamp and first visit at the t
   const guide = france.locator('[data-ticket-buttons] a[data-country-guide]');
   await expect(guide).toHaveAttribute('href', '/countries/france');
   await expect(guide).toHaveAccessibleName('Country guide');
+});
+
+// 21 Dec 2026, the user's wish: on a shared map a ticket has fewer buttons, so on a phone too the
+// slideshow, the landmarks and the guide (a phone held upright's) share one row
+test('on a shared map a country ticket’s slideshow and round buttons share one row', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  await page.evaluate((key) => {
+    const db = JSON.parse(localStorage.getItem(key));
+    db.maps.find((m) => m.id === 'map-home').linkAccess = 'ANYONE_WITH_LINK';
+    localStorage.setItem(key, JSON.stringify(db));
+  }, MOCK_STORE_KEY);
+  await signOut(page);
+  await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+  await sharedMapReady(page);
+  const list = await openTool(page, 'Country list', 'Countries');
+  await list.getByRole('button', { name: 'France', exact: true }).click();
+  const france = page.getByRole('dialog', { name: 'France' });
+  const row = france.locator('[data-ticket-buttons]');
+  const play = row.getByRole('button', { name: 'Play slideshow' });
+  const landmarks = row.getByRole('button', { name: 'Go to the landmarks' });
+  await expect(play).toBeVisible();
+  const [playBox, landmarksBox] = await Promise.all([play.boundingBox(), landmarks.boundingBox()]);
+  expect(Math.abs(playBox.y + playBox.height / 2 - (landmarksBox.y + landmarksBox.height / 2))).toBeLessThan(2);
+  expect(landmarksBox.x).toBeGreaterThan(playBox.x + playBox.width);
+  if (page.viewportSize().width < 768) {
+    const guideBox = await row.locator('a[data-country-guide]').boundingBox();
+    expect(Math.abs(guideBox.y - landmarksBox.y)).toBeLessThan(2);
+    expect(guideBox.x).toBeGreaterThan(landmarksBox.x + landmarksBox.width);
+  }
+  // Life's One Shots: what's been seen alone, so nothing in France, where nothing has (21 Dec
+  // 2026, the user's wish: "still to see" is no visitor's)
+  await expect(france.locator('[data-landmark-open]').first()).toBeVisible();
+  await expect(france.locator('[data-one-shots-here]')).toHaveCount(0);
+  await expect(france).not.toContainText('Still to see');
+
+  // The statistics have no unplaced photos for a visitor (21 Dec 2026, the user's wish)
+  await page.keyboard.press('Escape');
+  await expect(france).toHaveCount(0);
+  const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
+  await expect(stats.getByRole('button', { name: 'Badges & Goals' })).toBeVisible();
+  await expect(stats.getByRole('button', { name: /^Unplaced/ })).toHaveCount(0);
 });
 
 // 19 Dec 2026, the user's wish: a moment's photos "edge to edge", not starting right of its stamp

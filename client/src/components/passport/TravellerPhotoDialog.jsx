@@ -10,13 +10,17 @@ import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import RangeInput from '@/components/ui/RangeInput';
 import PassportPortrait from './PassportPortrait';
 // Utils
 import { PORTRAIT_ZOOM_MAX, PORTRAIT_ZOOM_MIN, dragFocus } from '@/utils/passport/travellerDetails';
 import { NOT_A_PICTURE, preparePortrait, uploadPortrait } from '@/utils/passport/uploadPortrait';
 import { photoLabel } from '@/utils/photos/photoLabel';
+import { PHOTO_FRAME } from '@/utils/photos/photoTile';
 
-const TILE = 'relative grid aspect-square w-full overflow-hidden border-4 bg-poster-cream shadow-paper';
+// Each of the map's photos in the site's white photo frame (21 Dec 2026, the user's wish: every
+// photo's frame white), a gold ring round it under the pointer
+const TILE = `relative grid aspect-square w-full overflow-hidden border-4 ${PHOTO_FRAME} shadow-paper`;
 const STEP = 0.02;
 const clamp = (n) => Math.min(1, Math.max(0, n));
 // A new photo starts in the middle, not zoomed
@@ -72,16 +76,14 @@ function PortraitCropper({ name, url, crop, onChange }) {
         <label htmlFor={`${id}-zoom`} className='text-sm'>
           Zoom
         </label>
-        <input
+        <RangeInput
           id={`${id}-zoom`}
-          type='range'
           min={PORTRAIT_ZOOM_MIN}
           max={PORTRAIT_ZOOM_MAX}
           step='0.05'
           value={crop.zoom}
           aria-valuetext={`${crop.zoom.toFixed(1)} times`}
           onChange={(e) => onChange({ ...crop, zoom: Number(e.target.value) })}
-          className='w-full cursor-pointer accent-colour6'
         />
       </div>
     </div>
@@ -212,7 +214,7 @@ function TravellerPhotoDialog({ mapId, traveller, onSaved, onClose }) {
                     <button
                       type='button'
                       onClick={() => place({ kind: 'map', id: photo.id, url: photo.displayUrl || photo.thumbUrl })}
-                      className={`${TILE} border-poster-cream hover:border-poster-red`}
+                      className={`${TILE} hover:ring-2 hover:ring-atlas-gold-bright`}
                       data-portrait-choice={photo.id}
                     >
                       {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' draggable={false} className='h-full w-full object-cover' /> : null}

@@ -7,6 +7,7 @@ import { clearPanelCache } from '@/utils/data/panelCache';
 vi.mock('@/api/travelApi', () => ({ getMapTrips: vi.fn() }));
 
 const TRIPS = [{ id: 't1', title: 'Italian summer' }];
+const MAP = { id: 'm1', name: 'Charlie & Alex' };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -14,16 +15,18 @@ beforeEach(() => {
 });
 
 describe('useMapTripList', () => {
-  it('fetches the map’s trips', async () => {
-    getMapTrips.mockResolvedValue({ trips: TRIPS });
+  // With the map's name, for the map's trips page (21 Dec 2026)
+  it('fetches the map’s trips and its name', async () => {
+    getMapTrips.mockResolvedValue({ trips: TRIPS, map: MAP });
     const { result } = renderHook(() => useMapTripList('m1'));
-    expect(result.current).toEqual({ trips: null, error: null });
+    expect(result.current).toEqual({ trips: null, map: null, error: null });
     await waitFor(() => expect(result.current.trips).toEqual(TRIPS));
+    expect(result.current.map).toEqual(MAP);
     expect(getMapTrips).toHaveBeenCalledWith('m1');
   });
 
   it('shows the copy kept from the page’s preload at once, and asks again quietly', async () => {
-    getMapTrips.mockResolvedValue({ trips: TRIPS });
+    getMapTrips.mockResolvedValue({ trips: TRIPS, map: MAP });
     preloadMapTripList('m1');
     await waitFor(() => expect(getMapTrips).toHaveBeenCalledTimes(1));
     await Promise.resolve();
@@ -31,6 +34,7 @@ describe('useMapTripList', () => {
     getMapTrips.mockResolvedValue({ trips: newer });
     const { result } = renderHook(() => useMapTripList('m1'));
     expect(result.current.trips).toEqual(TRIPS);
+    expect(result.current.map).toEqual(MAP);
     await waitFor(() => expect(result.current.trips).toEqual(newer));
   });
 

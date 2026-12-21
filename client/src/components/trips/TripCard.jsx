@@ -12,8 +12,6 @@ import { tripDatesOf } from '@/utils/trips/tripDates';
 
 // Filled as the map's tips box is (paper-aged; 17 Dec 2026, the user's wish: every dashed box)
 const CARD = 'paper-aged grid grid-cols-reg gap-3 border-2 border-dashed border-poster-brown/60 p-2';
-// The trip whose page is open, in the trip page's "All trips": a solid gold edge
-const CURRENT_CARD = 'grid grid-cols-reg gap-3 border-2 border-solid border-atlas-gold p-2';
 
 // A small stamp saying the trip is a group trip, added from someone else's map
 function GroupTripStamp() {
@@ -30,12 +28,11 @@ function GroupTripStamp() {
  * share-link visitor of a map can't open its trips). A group trip added from another map
  * (`trip.linked`) says so, and whose map it's from; one the viewer isn't on
  * (`canOpen: false`) shows only its title, dates, status and countries, and isn't a link.
- * `onRemove` adds "Take it off this map" (the map's owner, for a group trip). `current`: the
- * trip whose page this is (the trip page's "All trips"), marked so and no link.
+ * `onRemove` adds "Take it off this map" (the map's owner, for a group trip).
  */
-function TripCard({ trip, noLink = false, subtitle, onRemove, removing = false, current = false }) {
+function TripCard({ trip, noLink = false, subtitle, onRemove, removing = false }) {
   const limited = trip.linked && trip.canOpen === false;
-  const opens = !noLink && !current && trip.canOpen !== false;
+  const opens = !noLink && trip.canOpen !== false;
   const details = limited
     ? [TRIP_STATUS_LABELS[trip.status], tripDatesOf(trip), (trip.countryCodes || []).map(countryName).join(', ')]
     : [TRIP_STATUS_LABELS[trip.status], tripDatesOf(trip), plural(trip.stopCount ?? 0, 'stop'), plural(trip.photoCount ?? 0, 'photo')];
@@ -43,7 +40,7 @@ function TripCard({ trip, noLink = false, subtitle, onRemove, removing = false, 
   const body = (
     <>
       {trip.coverThumbUrl ? (
-        <img src={trip.coverThumbUrl} alt='' loading='lazy' className='h-16 w-16 border-2 border-poster-cream object-cover shadow-paper' />
+        <img src={trip.coverThumbUrl} alt='' loading='lazy' className='h-16 w-16 border-2 border-photo-white bg-photo-white object-cover shadow-paper' data-trip-card-photo='' />
       ) : (
         <span aria-hidden='true' className='paper-aged grid h-16 w-16 place-items-center border-2 border-poster-brown text-2xl text-poster-red'>
           🧭
@@ -57,7 +54,6 @@ function TripCard({ trip, noLink = false, subtitle, onRemove, removing = false, 
         ) : subtitle ? (
           <span className='text-xs opacity-80'>{subtitle}</span>
         ) : null}
-        {current ? <span className='text-xs font-semibold text-atlas-gold'>You’re looking at this trip</span> : null}
         <span className='text-xs opacity-80'>{details.filter(Boolean).join(' · ')}</span>
       </span>
     </>
@@ -73,7 +69,7 @@ function TripCard({ trip, noLink = false, subtitle, onRemove, removing = false, 
           {body}
         </Link>
       ) : (
-        <div className={current ? CURRENT_CARD : CARD} aria-current={current ? 'page' : undefined} data-current-trip={current ? '' : undefined}>
+        <div className={CARD}>
           {body}
         </div>
       )}

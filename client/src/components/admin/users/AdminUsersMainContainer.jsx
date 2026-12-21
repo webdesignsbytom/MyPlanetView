@@ -216,9 +216,9 @@ function AdminUsersMainContainer() {
   };
 
   // A paper card (inside AppPageShell's <main>, under the page's title), its inputs and
-  // dropdowns on the paper (paper-fields)
+  // dropdowns the site's usual fields
   return (
-    <PaperCard title='Users' titleId='admin-users-list-heading' className='paper-fields'>
+    <PaperCard title='Users' titleId='admin-users-list-heading'>
       <div className='grid w-full gap-y-4'>
         <UserFilters
           search={searchInput}
