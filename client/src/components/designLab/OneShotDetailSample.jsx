@@ -8,11 +8,13 @@ import Button from '@/components/common/Button';
 import CloseStamp from '@/components/common/CloseStamp';
 import Postmark from '@/components/common/Postmark';
 import OneShotHero from '@/components/oneShots/OneShotHero';
+import OneShotPhotoBar from '@/components/oneShots/OneShotPhotoBar';
 import OneShotPicture from '@/components/oneShots/OneShotPicture';
 import OneShotTickDetails from '@/components/oneShots/OneShotTickDetails';
 // Utils
 import * as PHOTO_DATA from '@/utils/oneShots/oneShotPhotos';
 import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
+import { oneShotTicket } from '@/utils/oneShots/oneShotTicket';
 import { PHOTO_CHOSEN_RING, PHOTO_FRAME } from '@/utils/photos/photoTile';
 
 const NOTHING = () => {};
@@ -177,8 +179,54 @@ function Slots({ sample, shown, onShow }) {
   );
 }
 
-// The photos as a strip of small prints, one dashed frame after them while there's room
-function Strip({ sample, shown, onShow }) {
+// The seen line as a gold rubber stamp: the place over its top, the day under it, "Seen" in its
+// middle; `className` places and sizes it
+const SeenStamp = ({ sample, id, className = '' }) => (
+  <div aria-hidden='true' className={`absolute z-[1] grid -rotate-12 place-items-center rounded-full bg-atlas-panel/90 p-1 shadow-paper ${className}`}>
+    <Postmark
+      id={id}
+      top={sample.where.toUpperCase()}
+      bottom={sample.day.toUpperCase()}
+      middle={
+        <text x='100' y='108' textAnchor='middle' fill='currentColor' className='font-atlas' fontSize='24' fontWeight='700' letterSpacing='2'>
+          {sample.seen.toUpperCase()}
+        </text>
+      }
+      className='w-full text-atlas-gold-bright'
+    />
+  </div>
+);
+
+// The pass's route: the day and the place as its From and To
+const Route = ({ sample }) => (
+  <div className='grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 text-center'>
+    <div className='grid gap-0.5'>
+      <p className={SMALL_CAPS}>{sample.seen}</p>
+      <p className='font-atlas text-2xl font-bold'>{sample.dayShort}</p>
+      <p className='text-sm text-atlas-muted'>{sample.year}</p>
+    </div>
+    <FaBinoculars aria-hidden='true' className='text-xl text-atlas-gold' />
+    <div className='grid gap-0.5'>
+      <p className={SMALL_CAPS}>Where</p>
+      <p className='font-atlas text-2xl font-bold'>{sample.code}</p>
+      <p className='text-sm text-atlas-muted'>{sample.where}</p>
+    </div>
+  </div>
+);
+
+// The pass's perforation, punched at both ends through to the dark behind
+const NOTCH = 'absolute top-0 size-6 rounded-full border border-atlas-gold bg-photo-stage';
+const Perforation = () => (
+  <div aria-hidden='true' className='relative grid h-6 items-center px-6'>
+    <span className='border-t-2 border-dashed border-atlas-gold-muted/70' />
+    <span className={`${NOTCH} -left-3`} />
+    <span className={`${NOTCH} -right-3`} />
+  </div>
+);
+
+// The photos as a strip of small prints, one dashed frame after them while there's room; `fit`
+// lets the prints shrink to fit beside something
+function Strip({ sample, shown, onShow, fit = false }) {
   if (!sample.own.length) {
     return (
       <div className='grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3'>
@@ -192,7 +240,7 @@ function Strip({ sample, shown, onShow }) {
     );
   }
   return (
-    <ul className='grid auto-cols-[4rem] grid-flow-col justify-start gap-2' aria-label='Your photos of it'>
+    <ul className={`grid grid-flow-col justify-start gap-2 ${fit ? 'auto-cols-[minmax(0,4rem)]' : 'auto-cols-[4rem]'}`} aria-label='Your photos of it'>
       {sample.own.map((photo, i) => (
         <li key={photo.id} className='grid'>
           <Thumb photo={photo} i={i} shown={shown} onShow={onShow} />
@@ -283,15 +331,14 @@ function NowDesign({ sample, kind, shown, onShow, narrow }) {
             ownPhoto={sample.own[shown] || null}
             ownAlt={`Photo ${shown + 1} of ${sample.own.length}: ${sample.name}`}
             ownCount={sample.own.length}
+            stamp={{ ...oneShotTicket(sample.tick).stamp, word: sample.seen }}
+            bar={<OneShotPhotoBar photos={sample.own} shown={shown} onShow={onShow} onAdd={NOTHING} />}
           />
         </div>
         <OneShotTickDetails
           list='WILDLIFE'
           tick={sample.tick}
           travellerNames={sample.who}
-          photos={sample.own}
-          shown={shown}
-          onShow={onShow}
           onEdit={NOTHING}
           onRemove={NOT_HERE}
           onShare={NOTHING}
@@ -353,19 +400,7 @@ function StampDesign({ sample, kind, shown, onShow, narrow }) {
           <div aria-hidden='true' className='atlas-rule absolute inset-x-0 bottom-0 h-px' />
         </div>
         {/* The stamp, pressed half on the photo, half on the card */}
-        <div aria-hidden='true' className='absolute -bottom-14 right-4 z-[1] grid size-32 -rotate-12 place-items-center rounded-full bg-atlas-panel/90 p-1 shadow-paper'>
-          <Postmark
-            id={`lab-one-shot-stamp-${kind}`}
-            top={sample.where.toUpperCase()}
-            bottom={sample.day.toUpperCase()}
-            middle={
-              <text x='100' y='108' textAnchor='middle' fill='currentColor' className='font-atlas' fontSize='24' fontWeight='700' letterSpacing='2'>
-                {sample.seen.toUpperCase()}
-              </text>
-            }
-            className='w-full text-atlas-gold-bright'
-          />
-        </div>
+        <SeenStamp sample={sample} id={`lab-one-shot-stamp-${kind}`} className='-bottom-14 right-4 size-32' />
       </div>
       <div className='grid gap-5 px-5 pt-5 pb-6'>
         <div className={`grid min-h-16 content-start gap-2 ${narrow ? 'pt-12' : 'pr-36'}`}>
@@ -385,7 +420,6 @@ function StampDesign({ sample, kind, shown, onShow, narrow }) {
 
 // 4. Sighting pass: the sign-in pages' pass, with a stub behind a perforation
 function PassDesign({ sample, shown, onShow, narrow }) {
-  const notch = 'absolute top-0 size-6 rounded-full border border-atlas-gold bg-photo-stage';
   return (
     <Frame narrow={narrow}>
       <div className='relative grid aspect-[2/1] grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-photo-stage text-(--atlas-cream)'>
@@ -403,29 +437,11 @@ function PassDesign({ sample, shown, onShow, narrow }) {
           <Name sample={sample} className='text-3xl tracking-[0.12em] text-atlas-title' />
           <span aria-hidden='true' className='atlas-rule h-px' />
         </div>
-        {/* The route: the day and the place as a pass's From and To */}
-        <div className='grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3'>
-          <div className='grid gap-0.5'>
-            <p className={SMALL_CAPS}>{sample.seen}</p>
-            <p className='font-atlas text-2xl font-bold'>{sample.dayShort}</p>
-            <p className='text-sm text-atlas-muted'>{sample.year}</p>
-          </div>
-          <FaBinoculars aria-hidden='true' className='text-xl text-atlas-gold' />
-          <div className='grid gap-0.5'>
-            <p className={SMALL_CAPS}>Where</p>
-            <p className='font-atlas text-2xl font-bold'>{sample.code}</p>
-            <p className='text-sm text-atlas-muted'>{sample.where}</p>
-          </div>
-        </div>
+        <Route sample={sample} />
         {sample.who.length ? <p className='text-sm'>{`With ${sample.who.join(' and ')}`}</p> : null}
         {sample.note ? <p className='italic'>{`“${sample.note}”`}</p> : null}
       </div>
-      {/* The perforation, punched at both ends */}
-      <div aria-hidden='true' className='relative grid h-6 items-center px-6'>
-        <span className='border-t-2 border-dashed border-atlas-gold-muted/70' />
-        <span className={`${notch} -left-3`} />
-        <span className={`${notch} -right-3`} />
-      </div>
+      <Perforation />
       <div className='grid gap-4 px-6 pt-3 pb-6'>
         <div className='grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4'>
           <div className='grid gap-2'>
@@ -583,6 +599,45 @@ function SplitDesign({ sample, shown, onShow, narrow }) {
   );
 }
 
+// 8. Stamped ticket (22 Dec 2026, the user's pick: "i like option 1. i like the photo bar from 5.
+// i like the seen stamp from 3. and the ticket style from 4"): the dialog as it is now, the gold
+// stamp over the photo's foot for its seen line, the photo bar joined under the photo, and the
+// rest as the pass, a perforation before its stub
+function TicketDesign({ sample, kind, shown, onShow, narrow }) {
+  return (
+    <Frame narrow={narrow}>
+      <div className='relative grid'>
+        <div className='relative grid aspect-[4/3] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-photo-stage text-(--atlas-cream)'>
+          <Picture sample={sample} shown={shown} />
+          <TopWords sample={sample} />
+          <Credit sample={sample} className={`relative row-start-3 bg-linear-to-t from-photo-stage/80 to-transparent pt-6 pb-2 pl-5 ${narrow ? 'pr-28' : 'pr-40'} ${ON_PHOTO}`} />
+        </div>
+        {/* Over the photo's corner on a phone; wider, hanging over the photo bar's empty end */}
+        <SeenStamp sample={sample} id={`lab-one-shot-stamp-${kind}`} className={narrow ? 'right-3 bottom-3 size-24' : '-bottom-12 right-4 size-32'} />
+      </div>
+      <div className={`grid border-y border-atlas-gold-muted/50 bg-atlas-raised py-3 pl-5 ${narrow ? 'pr-5' : 'pr-40'}`}>
+        <Strip sample={sample} shown={shown} onShow={onShow} fit />
+      </div>
+      <div className='grid gap-4 px-6 pt-5 pb-5 text-center'>
+        <Route sample={sample} />
+        {sample.who.length ? <p className='text-sm'>{`With ${sample.who.join(' and ')}`}</p> : null}
+        {sample.note ? <p className='italic'>{`“${sample.note}”`}</p> : null}
+      </div>
+      <Perforation />
+      <div className='grid gap-4 px-6 pt-3 pb-6'>
+        <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4'>
+          <p className={SMALL_CAPS}>Life’s One Shots</p>
+          <div className='grid justify-items-end gap-1'>
+            <span aria-hidden='true' className='atlas-barcode h-8 w-16' />
+            <span className='text-[0.6rem] tracking-[0.2em] text-atlas-muted'>{`${sample.code}·${sample.year}`}</span>
+          </div>
+        </div>
+        <Actions narrow={narrow} />
+      </div>
+    </Frame>
+  );
+}
+
 const DESIGNS = {
   now: NowDesign,
   log: LogDesign,
@@ -591,6 +646,7 @@ const DESIGNS = {
   gallery: GalleryDesign,
   postcard: PostcardDesign,
   split: SplitDesign,
+  ticket: TicketDesign,
 };
 
 /**

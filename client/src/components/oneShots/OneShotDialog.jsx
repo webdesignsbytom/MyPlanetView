@@ -6,9 +6,11 @@ import TravelDesk from '@/components/offers/TravelDesk';
 import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 import OneShotHero from './OneShotHero';
 import OneShotForm from './OneShotForm';
+import OneShotPhotoBar from './OneShotPhotoBar';
 import OneShotTickDetails from './OneShotTickDetails';
 // Utils
 import { ONE_SHOT_LIST_LABELS, ONE_SHOT_NOT_YET_WORDS, ONE_SHOT_TICK_WORDS, oneShotGroupLabel, seenWords } from '@/utils/oneShots/oneShotWords';
+import { oneShotTicket } from '@/utils/oneShots/oneShotTicket';
 import { othersOnMap } from '@/utils/map/mapPeople';
 
 /**
@@ -17,8 +19,10 @@ import { othersOnMap } from '@/utils/map/mapPeople';
  * (OneShotHero: the map's own photos of it once its tick has some, 26 Nov 2026, else its Commons
  * photo with the credit its licence asks for; a gold line along its foot), then the map's tick.
  * The owner and editors (`canEdit`) tick it (OneShotForm, `uploader` for new photos). A tick is
- * written out (OneShotTickDetails: when, where, who, its note and its photos, each a press away
- * from the top), and theirs has "Edit", which
+ * written out as a ticket (22 Dec 2026, the user's pick from the design lab, "Stamped ticket"): the
+ * gold seen stamp over the photo, its photos in a bar under it (OneShotPhotoBar, each a press away
+ * from the top), then when, where, who and its note, and a stub (OneShotTickDetails); theirs has
+ * "Edit", which
  * swaps the form in, Cancel going back, and "Take it off" (18 Dec 2026, the user's wish: "hide all
  * the inputs. print the info and have a edit button"). One whose email isn't verified yet
  * (`locked`) is told why. Not ticked, the Travel Desk offers trips to where it's usually seen.
@@ -36,6 +40,10 @@ function OneShotDialog({ item, photo, tick = null, start = null, canEdit = false
   const own = tick?.photos?.length ? tick.photos : tick?.photo ? [tick.photo] : [];
   const current = Math.min(shown, Math.max(own.length - 1, 0));
   const editing = canEdit && !locked;
+  const openForm = editing ? () => setChanging(true) : null;
+  // The tick written out (not its form): the stamp's words, and its photos' bar under the photo
+  const written = Boolean(tick) && !(editing && changing);
+  const stamp = tick ? { ...oneShotTicket(tick).stamp, word: ONE_SHOT_TICK_WORDS[item.list] } : null;
   // Not ticked, the Travel Desk offers trips to where it's usually seen
   const desk = !tick && item.countries.length ? item.countries.slice(0, 3) : null;
   return createPortal(
@@ -57,18 +65,17 @@ function OneShotDialog({ item, photo, tick = null, start = null, canEdit = false
           ownPhoto={own[current] || null}
           ownAlt={`Photo ${current + 1} of ${own.length}: ${item.name}`}
           ownCount={own.length}
+          stamp={stamp}
+          bar={written ? <OneShotPhotoBar photos={own} shown={current} onShow={setShown} onAdd={openForm} /> : null}
         />
       )}
     >
-      {tick && !(editing && changing) ? (
+      {written ? (
         <OneShotTickDetails
           list={item.list}
           tick={tick}
           travellerNames={travellerNames}
-          photos={own}
-          shown={current}
-          onShow={setShown}
-          onEdit={editing ? () => setChanging(true) : null}
+          onEdit={openForm}
           onRemove={editing ? onRemove : null}
           onShare={onShare}
           focusEdit={back}

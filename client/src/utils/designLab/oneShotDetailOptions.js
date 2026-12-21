@@ -11,7 +11,7 @@ export const ONE_SHOT_DETAIL_DESIGNS = Object.freeze([
   {
     id: 'now',
     name: 'As it is now',
-    about: 'The dialog as the map shows it: the photo with the name, list and seen line over its top, then When and Where, the note, “Your photos · 3/5” over the photos three to a row, and the three buttons.',
+    about: 'The dialog as the map shows it, from its own parts: since 22 Dec 2026 your pick, the stamped ticket (8), its photos with no white frame.',
   },
   {
     id: 'log',
@@ -42,5 +42,10 @@ export const ONE_SHOT_DETAIL_DESIGNS = Object.freeze([
     id: 'split',
     name: 'Side by side',
     about: 'Wider, for a computer, so nothing needs scrolling: the photo and its strip of photos on the left; on the right the list, the name in gold capitals over a gold rule, when, where and who in rows ruled in gold, the note and the buttons. As wide as a phone, it’s one column, as now.',
+  },
+  {
+    id: 'ticket',
+    name: 'Stamped ticket (your mix, now on the site)',
+    about: 'Your pick of the others: the dialog as it is now (1), with the gold “Seen” stamp (3) pressed over the photo’s foot in place of the seen line, the photo bar (5) joined under the photo, and the rest as the pass (4): the day and place as its route, who saw it and the note, a perforation punched at both ends, and a stub with “Life’s One Shots”, a barcode and the buttons. Wider, the stamp hangs over the photo bar’s empty end; on a phone it sits on the photo’s corner.',
   },
 ]);
