@@ -34,22 +34,35 @@ describe('ShareLinkChoices', () => {
     expect(screen.getByLabelText('The link goes after it').value).toBe(URL_);
   });
 
-  it('draws each way as its mark alone on a gold circle, named for screen readers and in a tooltip, listed as "Send it with" under a rule', () => {
+  it('is a boarding pass: the message and link, then behind a punched perforation the ways as tilted gold stamps with their names', () => {
     render(<ShareLinkChoices url={URL_} message={MESSAGE} />);
+    const pass = document.querySelector('[data-send-pass]');
+    expect(pass.className).toContain('stub-ticket');
+    // "Boarding pass" is printed on the ticket, never part of the field's name
+    expect(pass.textContent).toContain('Boarding pass · Your message');
+    const print = screen.getByText('Boarding pass ·');
+    expect(print.getAttribute('aria-hidden')).toBe('true');
+    // From sm, with the barcode: on a phone the label is "Your message" alone, on one line
+    expect(print.className).toBe('hidden sm:inline');
+    expect(pass.querySelector('.atlas-barcode').className.split(' ')).toEqual(expect.arrayContaining(['hidden', 'sm:block']));
+    // The perforation: a dashed line with a punched notch at each end
+    const stub = pass.querySelector('[data-send-rule]');
+    expect(stub.className).toContain('border-dashed');
+    expect(stub.querySelectorAll('.stub-ticket-notch')).toHaveLength(2);
     const list = screen.getByRole('list', { name: 'Send it with' });
+    expect(stub.contains(list)).toBe(true);
+    expect(list.className).toContain('grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))]');
     const whatsapp = list.querySelector('[data-send-via="whatsapp"]');
-    expect(whatsapp.getAttribute('aria-label')).toBe('WhatsApp');
     expect(whatsapp.getAttribute('title')).toBe('WhatsApp');
-    expect(whatsapp.className).toContain('rounded-full');
-    expect(whatsapp.className).toContain('bg-(--atlas-gold)');
-    expect(whatsapp.querySelector('svg')).toBeTruthy();
-    // No words beside the marks
-    expect(whatsapp.textContent).toBe('');
-    expect(list.textContent).toBe('');
-    // As many to a row as fit, spread from edge to edge
-    expect(list.className).toContain('grid-cols-[repeat(auto-fill,3.5rem)]');
-    expect(list.className).toContain('justify-between');
-    expect(document.querySelector('[data-send-rule]')).toBeTruthy();
+    // Its name under its stamp, which is the mark in a double gold ring, tilted one way then the other
+    expect(whatsapp.textContent).toBe('WhatsApp');
+    const stamps = [...list.querySelectorAll('[data-send-stamp]')];
+    expect(stamps[0].getAttribute('aria-hidden')).toBe('true');
+    expect(stamps[0].className).toContain('border-double');
+    expect(stamps[0].querySelector('svg')).toBeTruthy();
+    expect(stamps[0].className).toContain('-rotate-6');
+    expect(stamps[1].className).toContain('rotate-6');
+    expect(stamps[1].className).not.toContain('-rotate-6');
   });
 
   it('puts each copy inside its field, at its right: no copy buttons beside the fields', () => {

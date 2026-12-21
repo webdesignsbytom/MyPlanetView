@@ -8,53 +8,59 @@ import ShareLinkBox from '@/components/common/ShareLinkBox';
 import PanelEmptyState from '@/components/map/PanelEmptyState';
 import ShareFoldRow from './ShareFoldRow';
 import ShareGeneralAccess from './ShareGeneralAccess';
-import SharePreview from './SharePreview';
+import SharePass from './SharePass';
 // Constants
 import { FULL_BUSINESS_URL } from '@/utils/constants/constants';
 // Utils
 import { FOR_THE_VISIT, recall } from '@/utils/data/panelCache';
 import { sharingKey } from '@/utils/sharing/sharingCache';
 import { ROLE_LABELS, ROLE_WITH_ARTICLE, canManageRole } from '@/utils/sharing/shareRoles';
-import { SHARE_ROW_ICONS, SHARE_ROW_TITLES, accessSummary, shareRowsFor } from '@/utils/sharing/shareRows';
+import { SHARE_ROW_ICONS, SHARE_ROW_TITLES, rowSummary, shareRowsFor } from '@/utils/sharing/shareRows';
 
 const nothing = () => {};
 
 /**
- * The dialog's contents laid out unseen, with the real name, so the loading box is exactly as tall
- * as the dialog will open (the name on one line or two, a phone's width): the picture card, the
- * link (or a member's note), then the rows the person will have (shareRowsFor), folded. The link
- * setting is the one kept from an earlier opening this visit, else Restricted, as a new map starts.
+ * The dialog's contents laid out unseen, so the loading box is exactly as tall as the dialog will
+ * open (a phone's width too): the boarding pass with its facts (SharePass), the link (or a
+ * member's note and leaving), then the rows the person will have (shareRowsFor), folded, each with
+ * its line. The link setting is the one kept from an earlier opening this visit, else Restricted, as
+ * a new map starts. The facts and the rows' lines are one line whatever they will say, so the
+ * stand-ins' numbers lay them out as tall.
  */
-function UnseenLayout({ id, name, role, resource, picture }) {
+function UnseenLayout({ id, role, resource, picture }) {
   const isMap = resource === 'maps';
   const kind = isMap ? 'map' : 'trip';
   const manages = canManageRole(role);
   const linkAccess = (id && recall(sharingKey(resource, id), FOR_THE_VISIT)?.linkAccess) || 'RESTRICTED';
   const rows = shareRowsFor(resource, role);
+  const facts = [
+    { key: 'role', label: 'Role', value: ROLE_LABELS[role] || 'Viewer' },
+    ...(manages ? [{ key: 'people', label: 'People', value: 0 }] : []),
+    ...(picture ? [{ key: 'places', label: 'Places', value: 0 }] : []),
+  ];
   return (
     <div aria-hidden='true' inert className='invisible grid content-start gap-4 [grid-area:1/1]' data-share-unseen=''>
       <div className='grid gap-4'>
-        <SharePreview name={name} picture={picture ? {} : null} placeholder>
+        <SharePass picture={picture ? {} : null} placeholder facts={facts}>
           {manages ? (
             <ShareGeneralAccess value={linkAccess} busy onChange={nothing} />
           ) : (
-            <p className='text-sm'>Your role: {ROLE_LABELS[role] || 'Viewer'}</p>
-          )}
-        </SharePreview>
-        {manages ? (
-          <ShareLinkBox feature link={`${FULL_BUSINESS_URL}/shared/XXXX-XXXX-XXXX`} reset={{ label: 'Reset link', question: '', onConfirm: nothing }} />
-        ) : (
-          <div className='grid gap-3 text-sm'>
-            <p>
+            <p className='text-sm'>
               You’re {ROLE_WITH_ARTICLE[role] || 'a viewer'} on this {kind}. Only its owner{isMap ? ' and co-owners' : ''} can change who
               has access.
             </p>
+          )}
+        </SharePass>
+        {manages ? (
+          <ShareLinkBox feature title='Share link' link={`${FULL_BUSINESS_URL}/shared/XXXX-XXXX-XXXX`} reset={{ label: 'Make a new link', question: '', onConfirm: nothing }} />
+        ) : (
+          <div className='grid justify-start'>
             <Button quiet>Remove me from this {kind}</Button>
           </div>
         )}
       </div>
       {rows.length ? (
-        <div className='grid border-t border-atlas-gold-muted/60'>
+        <div className='grid gap-3 py-1'>
           {rows.map((row) => {
             const Icon = SHARE_ROW_ICONS[row];
             return (
@@ -63,7 +69,7 @@ function UnseenLayout({ id, name, role, resource, picture }) {
                 id={row}
                 icon={<Icon />}
                 title={SHARE_ROW_TITLES[row]}
-                summary={row === 'access' ? accessSummary(role, linkAccess) : null}
+                summary={rowSummary(row, { resource, role, linkOn: linkAccess === 'ANYONE_WITH_LINK' })}
                 open={false}
                 onToggle={nothing}
               />
@@ -90,7 +96,7 @@ function ShareLoading({ id = null, name = '', role = 'VIEWER', resource = 'maps'
   return (
     <Modal title={`Share ${name}`} onClose={() => onClose?.()} roomy plainTitle fixedBody='grid-rows-[minmax(0,max-content)]'>
       <div className='grid min-h-0 grid-rows-[minmax(0,1fr)] overflow-hidden' data-share-loading=''>
-        <UnseenLayout id={id} name={name} role={role} resource={resource} picture={picture} />
+        <UnseenLayout id={id} role={role} resource={resource} picture={picture} />
         <div className='grid min-h-0 [grid-area:1/1]'>
           <PanelEmptyState busy shape='fill' icon={<IoShareSocial />} title='Opening sharing…' />
         </div>

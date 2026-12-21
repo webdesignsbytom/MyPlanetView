@@ -158,7 +158,7 @@ describe('ShareLinkBox', () => {
   });
 
   // 17 Dec 2026, the user's design for the share dialog; 21 Dec 2026, the copy an icon in the field
-  it('as the share dialog’s own link: a link icon at the field’s left, the copy icon at its right, Share as its icon alone beside it, the reset at the right', async () => {
+  it('as the share dialog’s own link: a link icon at the field’s left, the copy icon at its right, the burgundy Share beside it, the reset at the right', async () => {
     const onConfirm = vi.fn().mockResolvedValue();
     const { container } = render(
       <ShareLinkBox feature link={LINK} name='Our map' reset={{ label: 'Reset link', question: 'Make a new link?', onConfirm }} />,
@@ -175,10 +175,12 @@ describe('ShareLinkBox', () => {
     expect(copy.closest('[data-share-link-field]')).toBe(field.parentElement);
     expect(copy.className).toContain('right-1');
     expect(screen.queryByText('Copy link')).toBeNull();
-    // Share is its icon alone, still named, beside the field on every screen
+    // Share is the burgundy button with its icon and word (21 Dec 2026, the design lab's boarding
+    // pass), still named for what it shares, beside the field on every screen
     const share = screen.getByLabelText('Share Our map');
-    expect(share.textContent).toBe('');
+    expect(share.textContent).toBe('Share');
     expect(share.querySelector('svg')).toBeTruthy();
+    expect(share.className).toContain('btn-poster');
     const row = container.querySelector('[data-share-link-feature]');
     expect(row.className).toContain('grid-cols-[minmax(0,1fr)_auto]');
     expect(row.className).not.toContain('sm:grid-cols');
@@ -190,6 +192,26 @@ describe('ShareLinkBox', () => {
     await waitFor(() => expect(onConfirm).toHaveBeenCalled());
     await act(async () => fireEvent.click(copy));
     expect(writeText).toHaveBeenCalledWith(LINK);
+  });
+
+  // 21 Dec 2026, the user's wish: "put make a new link on the top right on the same row as the
+  // text 'share link'"
+  it('with a title, names the field over it, the reset at the right of that row and not under it', async () => {
+    const onConfirm = vi.fn();
+    const { container } = render(
+      <ShareLinkBox feature title='Share link' link={LINK} reset={{ label: 'Make a new link', question: 'Make a new link?', onConfirm }} />,
+    );
+    const row = container.querySelector('[data-share-link-title]');
+    expect(row.querySelector('label').textContent).toBe('Share link');
+    expect(row.querySelector('label').getAttribute('for')).toBe(screen.getByLabelText('Share link').id);
+    expect(row.querySelector('button').textContent).toBe('Make a new link');
+    expect(container.querySelector('[data-share-link-foot]')).toBeNull();
+    // Asked first, under the link as before
+    fireEvent.click(screen.getByText('Make a new link'));
+    expect(row.querySelector('button')).toBeNull();
+    expect(screen.getByText('Make a new link?')).toBeTruthy();
+    fireEvent.click(screen.getByText('Make a new link'));
+    await waitFor(() => expect(onConfirm).toHaveBeenCalled());
   });
 
   it('Share opens the share dialog with the place’s own message', async () => {

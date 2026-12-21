@@ -8,7 +8,8 @@ import { count } from '@/utils/scan/scanWords';
 
 // The photo scan from a folder, step 1 (job 17): choosing the folder (or some photos), then
 // reading them here, with how far it's got and Stop. Says first that nothing leaves the
-// device. Phones come later: their pickers can take the location off a photo.
+// device (the camera's location setting is the card above it, ScanLocationCard). Phones come
+// later: their pickers can take the location off a photo.
 function ScanPickCard({ scanning, progress, result, error, onPick, onStop }) {
   const uid = useId();
   const folderRef = useRef(null);
@@ -27,8 +28,7 @@ function ScanPickCard({ scanning, progress, result, error, onPick, onStop }) {
         and we find the country. Nothing is uploaded unless you choose to, country by country, after.
       </p>
       <p className='text-sm opacity-80'>
-        It reads JPEG and HEIC photos (an iPhone’s) that have their location. A computer works best: a phone’s photo picker
-        can take the location off.
+        It reads JPEG and HEIC photos (an iPhone’s). A computer works best: a phone’s photo picker can take the location off.
       </p>
       <input
         ref={folderRef}

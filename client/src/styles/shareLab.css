@@ -1,0 +1,23 @@
+/* The design lab's share dialogs (components/designLab/shareDialog/; 21 Dec 2026, the user's wish:
+   "a bit of a redesign for the share modal"). Loaded with the lab alone. On the map the dialog is
+   navy in light and dark mode alike, so the lab marks each one data-keep-navy; a ticket in it
+   (styles/stubTicket.css) turns cream in dark mode on a site page, so it's put back to the navy
+   ticket here, as it shows on the map. */
+
+@media (prefers-color-scheme: dark) {
+  .atlas-page [data-lab-share-dialog] .stub-ticket {
+    outline-color: color-mix(in srgb, var(--atlas-gold-muted) 70%, transparent);
+    background-color: var(--atlas-panel);
+    background-image: linear-gradient(165deg, var(--atlas-raised), var(--atlas-deep) 70%);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--atlas-gold) 18%, transparent),
+      0 4px 12px color-mix(in srgb, var(--atlas-shadow) 40%, transparent);
+    color: var(--atlas-cream);
+  }
+  .atlas-page [data-lab-share-dialog] .stub-ticket :where(h2, h3) {
+    color: var(--atlas-title);
+  }
+  .atlas-page [data-lab-share-dialog] .stub-ticket-stub {
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--atlas-raised) 70%, transparent), transparent);
+  }
+}

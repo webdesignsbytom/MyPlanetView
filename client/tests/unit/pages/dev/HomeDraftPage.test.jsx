@@ -9,6 +9,9 @@ import { authValue, headings, onlyMain, renderPage } from '../renderPage';
 // The community count (docs/API.md "Community counts") is asked for after the first render:
 // none here, so the page tries no network
 vi.mock('@/api/communityApi', () => ({ getCommunityCounts: () => Promise.resolve({ countriesColouredIn: null }) }));
+// The founding members' offer over the plans (components/home/HomePlans.jsx), asked after the first
+// render: none here
+vi.mock('@/api/plansApi', () => ({ getFoundingOffer: () => Promise.resolve({ founding: null }) }));
 
 // The home page with other pictures to try behind its hero (dev server only, /dev/home). It shares
 // the home page's components, which HomePage.test.jsx tests; jsdom loads no pictures, so the globe
@@ -22,7 +25,7 @@ describe('HomeDraftPage (dev server only)', () => {
     expect(count).toBe(1);
     expect(id).toBe('main-content');
     expect(main.getAttribute('aria-labelledby')).toBe('home-heading');
-    expect(headings()).toEqual(['Picture Your Travel']);
+    expect(headings()).toEqual(['Your travel Photo Album on your own world map']);
     expect(document.querySelectorAll('[data-destination]')).toHaveLength(3);
     await waitFor(() => expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('noindex,nofollow'));
     // The picture tried isn't preloaded: that's the real page's own
@@ -33,7 +36,7 @@ describe('HomeDraftPage (dev server only)', () => {
 // 27 Nov 2026, the user's wish: "under the hero add some buttons so i can swap between all these
 // images and not have the buttons in the way on the hero"
 describe('HomeDraftPage: the background pictures to try', () => {
-  const hero = () => document.querySelector('main');
+  const hero = () => document.querySelector('main .hero');
   const shown = () => hero().querySelector('[data-hero-picture]').getAttribute('data-hero-picture');
   const shownSrc = () => hero().querySelector('[data-hero-picture]').getAttribute('src');
   const picker = () => document.querySelector('[data-background-picker]');

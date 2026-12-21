@@ -80,7 +80,7 @@ function QuickFillDialog({ mapId, splitUk = false, visitsByCode, first = false, 
   return createPortal(
     <Modal title='Where have you been?' onClose={onClose} wide fill>
       <p className='text-sm'>
-        {first ? 'Your map is ready. ' : ''}Tick the countries you’ve already been to and they’re coloured in on your map. For the places
+        {first ? 'Your map is ready. ' : ''}Tick the countries you’ve already been to and they’re added to your map. For the places
         you’ve lived, choose “Lived there” before ticking them.{' '}
         {first ? 'Skip it if you like: you can tick more any time from the country list.' : ''}
       </p>
@@ -120,7 +120,7 @@ function QuickFillDialog({ mapId, splitUk = false, visitsByCode, first = false, 
         </FormField>
         <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-3'>
           <Button busy={busy} disabled={!count} onClick={save}>
-            {count ? `Colour in ${count} ${count === 1 ? 'country' : 'countries'}` : 'Colour them in'}
+            {count ? `Add ${count} ${count === 1 ? 'country' : 'countries'} to my map` : 'Add them to my map'}
           </Button>
           <Button quiet onClick={onClose}>
             {first ? 'Skip' : 'Cancel'}

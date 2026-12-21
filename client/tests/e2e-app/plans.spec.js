@@ -323,7 +323,7 @@ test.describe('Plans', () => {
     await openMap(page);
     await pressTool(page, 'Share this map');
     const share = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
-    await openShareRow(share, 'Manage access');
+    await openShareRow(share, 'People with access');
     await expect(share.getByRole('region', { name: 'People with access' })).toBeVisible();
 
     // Escape closes the question only
@@ -357,7 +357,7 @@ test.describe('Plans', () => {
     });
     await pressTool(page, 'Share this map');
     const share = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
-    await openShareRow(share, 'Manage access');
+    await openShareRow(share, 'People with access');
     await share.getByRole('combobox', { name: 'Role for Sam Rivers' }).selectOption('Editor');
     await expect(share.getByRole('alert')).toHaveText('A map can have up to 5 editors.');
     await expect(share.getByRole('combobox', { name: 'Role for Sam Rivers' })).toHaveValue('VIEWER');

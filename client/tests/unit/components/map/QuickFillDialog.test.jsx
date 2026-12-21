@@ -55,11 +55,11 @@ describe('QuickFillDialog', { timeout: 60000 }, () => {
   it('saves the ticked countries, then closes', async () => {
     quickFillVisits.mockResolvedValue({ added: 2 });
     const { dialog, onSaved, onClose } = open();
-    const save = within(dialog).getByText('Colour them in').closest('button');
+    const save = within(dialog).getByText('Add them to my map').closest('button');
     expect(save.disabled).toBe(true);
     fireEvent.click(within(dialog).getByLabelText('France'));
     fireEvent.click(within(dialog).getByLabelText('Peru'));
-    fireEvent.click(within(dialog).getByText('Colour in 2 countries'));
+    fireEvent.click(within(dialog).getByText('Add 2 countries to my map'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(quickFillVisits).toHaveBeenCalledWith('map-1', ['FR', 'PE'], null, []);
     expect(onSaved).toHaveBeenCalledWith(2);
@@ -91,7 +91,7 @@ describe('QuickFillDialog', { timeout: 60000 }, () => {
     fireEvent.click(box(dialog, 'PE'));
     expect(words(dialog, 'PE')).toBe('Peru');
     expect(box(dialog, 'PE').checked).toBe(true);
-    fireEvent.click(within(dialog).getByText('Colour in 3 countries'));
+    fireEvent.click(within(dialog).getByText('Add 3 countries to my map'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(quickFillVisits).toHaveBeenCalledWith('map-1', ['FR', 'IE', 'PE'], null, ['IE']);
   });
@@ -108,7 +108,7 @@ describe('QuickFillDialog', { timeout: 60000 }, () => {
     quickFillVisits.mockRejectedValue(Object.assign(new Error('no'), { friendlyMessage: 'Try later.' }));
     const { dialog, onClose } = open();
     fireEvent.click(within(dialog).getByLabelText('Peru'));
-    fireEvent.click(within(dialog).getByText('Colour in 1 country'));
+    fireEvent.click(within(dialog).getByText('Add 1 country to my map'));
     expect((await within(dialog).findByText('Try later.')).getAttribute('role')).toBe('alert');
     expect(onClose).not.toHaveBeenCalled();
   });

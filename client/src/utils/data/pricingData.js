@@ -24,6 +24,7 @@ import {
 import { REFUND_DAYS, monthsFreeWords } from '../plans/billing.js';
 import { TRIAL_DAYS } from '../plans/trials.js';
 import { travelClass } from '../plans/planStamp.js';
+import { FARE_CLASSES } from '../plans/fareClasses.js';
 
 const count = (n) => n.toLocaleString('en-GB');
 const perCountry = (planId) => `${count(PLANS[planId].limits.photosPerCountry)} photos of each country, on each map`;
@@ -69,10 +70,8 @@ export const ticketFields = (planId) => {
   ];
 };
 
-// Each plan's fare class, as an airline's ticket writes it: Y economy, J business, F first (for
-// the look; no plan is recommended over another, the user's word, 19 Dec 2026). The plans'
-// tickets, "Which plan is right for you?" and members' quotes print it
-export const FARE_CLASSES = Object.freeze({ FREE: 'Y', REGULAR: 'J', PREMIUM: 'F' });
+// Each plan's fare class (Y, J, F): utils/plans/fareClasses.js, shared with the home page
+export { FARE_CLASSES };
 
 // The three tickets, side by side, each with its fare class
 export const planTickets = [

@@ -2,33 +2,32 @@ import React from 'react';
 // Icons
 import { FiTrash2 } from 'react-icons/fi';
 // Components
-import { ACCESS_ROW_CLASS, BIN_BUTTON_CLASS } from './ShareMemberRow';
+import MapIconButton from '@/components/map/MapIconButton';
+import PersonDisc from './PersonDisc';
+import { ACCESS_ROW_CLASS, ROW_BIN, ROW_NAME } from './ShareMemberRow';
 // Utils
 import { ROLE_LABELS } from '@/utils/sharing/shareRoles';
 import { formatDay } from '@/utils/functions/dates';
 
-// An invite emailed to someone without an account yet, until they accept it. The
-// details take the name and role columns; the bin lines up with the members' bins.
+// An invite emailed to someone without an account yet, until they accept it: an envelope in a
+// dashed ring, the address and what they were invited as, taking the name and role columns; the
+// bin lines up with the members' bins.
 function ShareInviteRow({ invite, busy, onCancel }) {
   return (
-    <li className={ACCESS_ROW_CLASS}>
-      <span className='col-span-2 grid min-w-0'>
-        <span className='truncate font-medium'>{invite.email}</span>
-        <span className='text-xs opacity-80'>
+    <li className={ACCESS_ROW_CLASS} data-access-invite={invite.id}>
+      <PersonDisc invite />
+      <span className='grid min-w-0 sm:col-span-2'>
+        <span className={ROW_NAME}>{invite.email}</span>
+        <span className='text-xs text-atlas-muted'>
           Invited as {ROLE_LABELS[invite.role]?.toLowerCase()}
           {invite.travellerName ? ` (${invite.travellerName})` : ''}, until {formatDay(invite.expiresAt)}
         </span>
       </span>
-      <button
-        type='button'
-        onClick={onCancel}
-        disabled={busy}
-        className={BIN_BUTTON_CLASS}
-        aria-label={`Cancel the invite to ${invite.email}`}
-        title='Cancel the invite'
-      >
-        <FiTrash2 aria-hidden='true' />
-      </button>
+      <span className={ROW_BIN}>
+        <MapIconButton danger small disabled={busy} label={`Cancel the invite to ${invite.email}`} onClick={onCancel}>
+          <FiTrash2 aria-hidden='true' />
+        </MapIconButton>
+      </span>
     </li>
   );
 }

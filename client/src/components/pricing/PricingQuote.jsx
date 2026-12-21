@@ -1,6 +1,6 @@
 import React from 'react';
 // Data
-import { FARE_CLASSES } from '@/utils/data/pricingData';
+import { FARE_CLASSES } from '@/utils/plans/fareClasses';
 // Utils
 import { quotePlanWords, quoteWho } from '@/utils/members/membersSay';
 // Components
@@ -14,7 +14,8 @@ import { AFTER_TEAR, ClassStamp, TearLine } from './TicketParts';
  * words, then a tear line punched at both ends and the stub, who said it (`data-member-byline`:
  * their name and place over their plan in gold capitals, read as one line) beside their plan's
  * class stamp (Y, J, F, as the plans' tickets print it). The words take the room, so the stubs of
- * a row's tickets line up.
+ * a row's tickets line up. The home page shows it too (components/home/HomeQuotes.jsx), so it
+ * imports nothing heavy.
  */
 function PricingQuote({ quote }) {
   return (

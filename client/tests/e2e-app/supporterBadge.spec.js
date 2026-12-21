@@ -26,8 +26,8 @@ test('a paying member’s badge is in their banner, for everyone, until Settings
   // Through its share link too
   await pressTool(page, 'Share this map');
   const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
-  await dialog.getByRole('combobox', { name: 'General access' }).selectOption('Anyone with the link');
-  await expect(dialog.getByRole('combobox', { name: 'General access' })).toHaveValue('ANYONE_WITH_LINK');
+  await dialog.getByRole('combobox', { name: 'Who can open it' }).selectOption('Anyone with the link');
+  await expect(dialog.getByRole('combobox', { name: 'Who can open it' })).toHaveValue('ANYONE_WITH_LINK');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
   await sharedMapReady(page);
@@ -59,7 +59,7 @@ test('through a share link, Settings has no badge switch, even for the owner', a
   await openMap(page);
   await pressTool(page, 'Share this map');
   const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
-  await dialog.getByRole('combobox', { name: 'General access' }).selectOption('Anyone with the link');
+  await dialog.getByRole('combobox', { name: 'Who can open it' }).selectOption('Anyone with the link');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
   await sharedMapReady(page);

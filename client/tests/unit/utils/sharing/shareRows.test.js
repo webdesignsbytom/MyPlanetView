@@ -1,7 +1,7 @@
 // The share dialog's one open row, kept for the visit (17 Dec 2026, the user's wishes): utils/sharing/shareRows.js
 import { beforeEach, describe, expect, it } from 'vitest';
 import { SHARE_ROW_KEY, keepOpenRow, keptOpenRow, nextOpenRow } from '@/utils/sharing/shareRows';
-import { SHARE_ROW_ICONS, SHARE_ROW_TITLES, accessSummary, shareRowsFor } from '@/utils/sharing/shareRows';
+import { SHARE_ROW_ICONS, SHARE_ROW_TITLES, peopleWords, rowSummary, shareRowsFor } from '@/utils/sharing/shareRows';
 
 beforeEach(() => sessionStorage.clear());
 
@@ -39,10 +39,45 @@ describe('shareRowsFor', () => {
   });
 });
 
-describe('accessSummary', () => {
-  it('says the role and the link setting, Restricted when unknown', () => {
-    expect(accessSummary('OWNER', 'ANYONE_WITH_LINK')).toBe('Owner · Anyone with the link');
-    expect(accessSummary('CO_OWNER', 'RESTRICTED')).toBe('Co-owner · Restricted');
-    expect(accessSummary('OWNER', undefined)).toBe('Owner · Restricted');
+// 21 Dec 2026, the user's pick from the design lab's boarding pass: each row says what's in it
+describe('SHARE_ROW_TITLES', () => {
+  it('names the rows plainly', () => {
+    expect(SHARE_ROW_TITLES).toEqual({
+      invite: 'Invite people',
+      access: 'People with access',
+      embed: 'Put it on your website',
+      slideshows: 'Slideshows',
+    });
+  });
+});
+
+describe('peopleWords', () => {
+  it('counts the people a map is shared with', () => {
+    expect(peopleWords(0)).toBe('No one yet');
+    expect(peopleWords(undefined)).toBe('No one yet');
+    expect(peopleWords(1)).toBe('1 person');
+    expect(peopleWords(4)).toBe('4 people');
+    expect(peopleWords(1200)).toBe('1,200 people');
+  });
+});
+
+describe('rowSummary', () => {
+  it('says the roles someone can be invited as: a trip has no co-owners', () => {
+    expect(rowSummary('invite', { resource: 'maps' })).toBe('By email, as a viewer, editor or co-owner');
+    expect(rowSummary('invite', { resource: 'trips' })).toBe('By email, as a viewer or editor');
+  });
+  it('says how many have access and your part in it', () => {
+    expect(rowSummary('access', { role: 'OWNER', people: 4 })).toBe('4 people · you’re the owner');
+    expect(rowSummary('access', { role: 'CO_OWNER', people: 1 })).toBe('1 person · you’re the co-owner');
+    expect(rowSummary('access', { role: 'OWNER', people: 0 })).toBe('No one yet · you’re the owner');
+  });
+  it('says the website code needs the link on, until it is', () => {
+    expect(rowSummary('embed', { linkOn: false })).toBe('Needs “Anyone with the link” above');
+    expect(rowSummary('embed', { linkOn: true })).toBe('Your map on a blog or website, kept up to date');
+  });
+  it('counts the slideshows once known', () => {
+    expect(rowSummary('slideshows', { shows: 2 })).toBe('2 saved, each with its own link');
+    expect(rowSummary('slideshows', { shows: null })).toBe('Each with its own link');
+    expect(rowSummary('nothing')).toBe('');
   });
 });

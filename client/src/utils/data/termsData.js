@@ -35,9 +35,11 @@ const CURRENCY_LIST = `${CURRENCIES.slice(0, -1).map((code) => CURRENCY_NAMES[co
 // payment's analytics say monthly or yearly (JOBS.md job 21)
 // 1.20.0 (20 Dec 2026): friends challenges count much more from the map, show the photos people add
 // as proof to the others in them, and keep each person's final place (JOBS.md job 23)
+// 1.21.0 (21 Dec 2026): your content is never used in our own marketing, said plainly (the user's
+// wish, for the home page's promise; docs/business/SELLING-POINTS.md "Your photos are yours")
 export const LEGAL_VERSION = {
-  lastUpdated: '2026-12-20',
-  version: '1.20.0',
+  lastUpdated: '2026-12-21',
+  version: '1.21.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -102,7 +104,7 @@ export const TermsSectionsArray = [
     group: 'agreements',
     content: [
       'You keep ownership of everything you upload: photos, captions, trips and notes.',
-      `You give us permission to store your content, make the smaller copies needed to show it, and show it to you and to the people you share it with. We use it only to run ${CompanyName}, and never sell it or use it for advertising.`,
+      `You give us permission to store your content, make the smaller copies needed to show it, and show it to you and to the people you share it with. We use it only to run ${CompanyName}: we never sell it, and never use it for advertising or in our own marketing.`,
       'Only upload photos you have the right to share. Please think before uploading pictures of other people, especially children, to anything you plan to share.',
     ],
   },

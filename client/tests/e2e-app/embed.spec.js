@@ -9,11 +9,11 @@ test('the share dialog gives the code for a website once the map is shared by li
   await openMap(page);
   await pressTool(page, 'Share this map');
   const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
-  // The dialog's "Embed on your website" row, folded until opened (17 Dec 2026, the user's design)
-  const section = await openShareRow(dialog, 'Embed on your website');
+  // The dialog's "Put it on your website" row ("Embed on your website" until 21 Dec 2026), folded until opened
+  const section = await openShareRow(dialog, 'Put it on your website');
   await expect(section).toContainText('Choose “Anyone with the link” above');
 
-  await dialog.getByRole('combobox', { name: 'General access' }).selectOption('Anyone with the link');
+  await dialog.getByRole('combobox', { name: 'Who can open it' }).selectOption('Anyone with the link');
   const code = section.getByRole('textbox', { name: 'Code for your website' });
   await expect(code).toHaveValue(/<iframe src="http:\/\/[^"]+\/embed\/K7QX-M2PA-9RTW" title="Charlie &amp; Alex's travels: travel map"/);
   await expect(code).toHaveValue(/<a href="http:\/\/[^"]+\/\?utm_source=embed&amp;utm_medium=link&amp;utm_campaign=made-with">Made with My Planet View<\/a>/);

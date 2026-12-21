@@ -8,6 +8,9 @@ import { onlyMain, renderPage } from '../../pages/renderPage';
 // The community count (docs/API.md "Community counts") is asked for after the first render:
 // none here, so the page tries no network
 vi.mock('@/api/communityApi', () => ({ getCommunityCounts: () => Promise.resolve({ countriesColouredIn: null }) }));
+// The founding members' offer over the plans (components/home/HomePlans.jsx), asked after the first
+// render: none here
+vi.mock('@/api/plansApi', () => ({ getFoundingOffer: () => Promise.resolve({ founding: null }) }));
 
 describe('HomeHeroPicture', () => {
   it('draws the home page’s picture, AVIF first, and preloads it', () => {
@@ -32,7 +35,9 @@ describe('HomeHeroPicture', () => {
 });
 
 describe('HomeView', () => {
-  it('puts what it is given under the hero', () => {
+  // Since 21 Dec 2026 everything is in the one main: the hero, then what it's given (the dev
+  // page's picker), then the sections under the hero, then the footer outside it
+  it('puts what it is given under the hero, before the sections', () => {
     const { container } = renderPage(
       <HomeView picture={{ id: 'picture-03', src: '/picture-03.webp' }}>
         <section data-under-hero=''>Pictures to try</section>
@@ -40,8 +45,11 @@ describe('HomeView', () => {
     );
     const { main } = onlyMain(container);
     const under = container.querySelector('[data-under-hero]');
-    expect(main.contains(under)).toBe(false);
-    expect(main.compareDocumentPosition(under) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const hero = main.querySelector('.hero');
+    expect(main.contains(under)).toBe(true);
+    expect(hero.nextElementSibling).toBe(under);
+    expect(under.nextElementSibling).toBe(main.querySelector('[data-home-sections]'));
+    expect(main.contains(container.querySelector('footer'))).toBe(false);
     expect(main.querySelector('[data-hero-picture]').getAttribute('data-hero-picture')).toBe('picture-03');
     expect(container.querySelector('[data-home-page]')).toBeTruthy();
   });

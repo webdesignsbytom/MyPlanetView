@@ -128,22 +128,6 @@ describe('Modal', () => {
     expect(backdrop.className).toContain('bg-scrim');
   });
 
-  // 17 Dec 2026, the user's wish: opening a row of the share dialog scrolled its picture away
-  it('split: beyond a phone the first part stays and the second scrolls, never anchored; usual otherwise', () => {
-    const { dialog, unmount } = open({ split: true });
-    const body = dialog.querySelector('[data-modal-body]');
-    expect(body.hasAttribute('data-split')).toBe(true);
-    for (const name of ['nophone:grid-rows-[auto_minmax(0,1fr)]', 'nophone:overflow-hidden', 'nophone:content-stretch', '[overflow-anchor:none]']) {
-      expect(body.className).toContain(name);
-    }
-    // On a phone it scrolls as a whole, as any dialog
-    expect(body.className).toContain('overflow-y-auto');
-    unmount();
-    const plain = open().dialog.querySelector('[data-modal-body]');
-    expect(plain.hasAttribute('data-split')).toBe(false);
-    expect(plain.className).not.toContain('nophone:overflow-hidden');
-  });
-
   // 17 Dec 2026, the user's wish: the share dialog's loading box as big as the open dialog
   it('fixedBody: the body is one row of the given size that never scrolls', () => {
     const { dialog, unmount } = open({ fixedBody: 'grid-rows-[minmax(0,20rem)]' });

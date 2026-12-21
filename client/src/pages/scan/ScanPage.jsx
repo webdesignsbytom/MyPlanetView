@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { IoMap } from 'react-icons/io5';
 // Api
 import { createStop, createTrip, getMap, getMapTrips, quickFillVisits } from '@/api/travelApi';
 import { getScannedPhotos } from '@/api/importsApi';
@@ -8,25 +9,40 @@ import { SCAN_PAGE_URL } from '@/utils/constants/routes';
 // Hooks
 import useCountableMaps from '@/hooks/useCountableMaps';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
+import useMapSettings from '@/hooks/useMapSettings';
+import useCelebrationQueue from '@/hooks/useCelebrationQueue';
 import useUpgradeDialog, { UpgradeMapContext, upgradeMapOf } from '@/hooks/useUpgradeDialog';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
+import PageLoading from '@/components/common/PageLoading';
 import PageTitleCard from '@/components/common/PageTitleCard';
 import ScanPickCard from '@/components/scan/ScanPickCard';
 import ScanCountriesCard from '@/components/scan/ScanCountriesCard';
 import ScanPhotosCard from '@/components/scan/ScanPhotosCard';
-import ScanUploadCard from '@/components/scan/ScanUploadCard';
+import ScanUploadCard, { ScanUploadProgress } from '@/components/scan/ScanUploadCard';
+import ScanLocationCard from '@/components/scan/ScanLocationCard';
+import { CelebrationDialog } from '@/components/map/lazyMapPanels';
 import ScanTripChoices from '@/components/scan/ScanTripChoices';
+import ScanUnplacedCard from '@/components/scan/ScanUnplacedCard';
 // Utils
-import { firstVisitsOf, scanCountries, scanPhotos, uploadPlan } from '@/utils/scan/photoScan';
+import { firstVisitsOf, placeChosen, scanCountries, scanPhotos, unplacedFolders, uploadPlan } from '@/utils/scan/photoScan';
 import { runScanUpload } from '@/utils/scan/runScanUpload';
 import { scanTripPlan, startingTripChoice, tripOfPhotos } from '@/utils/scan/scanTrips';
 import { forgetMapLists } from '@/utils/map/mapListCache';
+import { celebratesVisit } from '@/utils/map/celebrations';
 import { trackCountriesMarked, trackPhotosUploaded } from '@/utils/analytics/siteActions';
 
-const NOTHING_FOUND = 'None of these photos say where they were taken, so there’s nothing to colour in. Photos sent through a chat app or saved from the web often lose it.';
+const ALL_AT_SEA = 'These photos were all taken at sea, so there are no countries to add.';
 const NO_PHOTOS = 'There are no JPEG or HEIC photos in that folder.';
+const NONE = [];
+
+/** What to say when a scan has nothing to offer: no photos, or every one taken at sea (a photo with no location can be given its country). */
+function scanProblem(result) {
+  if (!result.total) return NO_PHOTOS;
+  if (result.found.length || result.unplaced?.length || !result.read) return '';
+  return ALL_AT_SEA;
+}
 
 // The photo scan from a folder (job 17, 10 Dec 2026, the user's priority; docs/API.md "The
 // photo scan"). Step 1 reads a folder's photos on this device (utils/scan/photoScan.js), only
@@ -36,6 +52,8 @@ const NO_PHOTOS = 'There are no JPEG or HEIC photos in that folder.';
 // map (the country list's and the welcome page's links). Leaving while it uploads asks first.
 // Before uploading, the photos go on the map's trips their dates fall in, and runs of photos away
 // from home can be made new trips (15 Dec 2026, the user's wish; utils/scan/scanTrips.js).
+// Photos with no location are listed by folder, each folder given a country at once
+// (ScanUnplacedCard; 21 Dec 2026, the user's wish), and then join the photos found.
 function ScanPage() {
   const mustVerify = useMustVerifyEmail();
   const upgrade = useUpgradeDialog();
@@ -51,12 +69,16 @@ function ScanPage() {
   const isOwner = map?.role === 'OWNER';
 
   const [scan, setScan] = useState({ scanning: false, progress: null, result: null, error: '' });
+  // The country given to each folder of photos with no location: folder -> place code
+  const [folderPlaces, setFolderPlaces] = useState({});
   const [chosen, setChosen] = useState(() => new Set());
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(null);
   const [saveError, setSaveError] = useState('');
-  const [uploadChoice, setUploadChoice] = useState(() => new Set());
   const [run, setRun] = useState(null);
+  // A country new on the map plays its celebration, as on the map page, unless turned off there
+  const { settings } = useMapSettings({ remote: true });
+  const celebrations = useCelebrationQueue({ wanted: settings.showCelebrations !== false });
   const scanStopRef = useRef(null);
   const uploadStopRef = useRef(null);
   const uploading = Boolean(run && !run.error && !run.stopped && run.progress?.stage !== 'done');
@@ -92,8 +114,23 @@ function ScanPage() {
     [],
   );
 
+  // The photos with no location by folder, and those whose folder has been given a country,
+  // which join the ones found
+  const unplaced = scan.result?.unplaced ?? NONE;
+  const folders = useMemo(() => unplacedFolders(unplaced), [unplaced]);
+  const allFound = useMemo(
+    () => (scan.result ? [...scan.result.found, ...placeChosen(unplaced, folderPlaces, { splitUk })] : NONE),
+    [scan.result, unplaced, folderPlaces, splitUk],
+  );
+  const chooseFolderPlace = (folder, code) => {
+    setFolderPlaces((was) => ({ ...was, [folder]: code }));
+    // The countries have changed: added to the map again (nothing is ever done twice)
+    setSaved(null);
+    setRun(null);
+  };
+
   // The countries found, as this map keeps places (a UK photo in its nation on a map that splits it)
-  const rows = useMemo(() => (scan.result ? scanCountries(scan.result.found, { splitUk }) : []), [scan.result, splitUk]);
+  const rows = useMemo(() => (scan.result ? scanCountries(allFound, { splitUk }) : []), [scan.result, allFound, splitUk]);
   useEffect(() => setChosen(new Set(rows.map((row) => row.code))), [rows]);
   const visitsByCode = useMemo(() => Object.fromEntries((map?.visits ?? []).map((visit) => [visit.countryCode, visit.status])), [map]);
   // What colouring in did, on the map it did it on
@@ -101,20 +138,20 @@ function ScanPage() {
 
   const plan = useMemo(() => {
     if (!savedHere || !scan.result || !info) return [];
-    return uploadPlan(scan.result.found, {
+    return uploadPlan(allFound, {
       codes: savedHere.codes,
       splitUk,
       keysOnMap: info.keys,
       photoCounts: map?.photoCounts ?? null,
       cap: map?.uploadRules?.photosPerCountry ?? null,
     });
-  }, [savedHere, scan.result, info, splitUk, map]);
+  }, [savedHere, scan.result, allFound, info, splitUk, map]);
 
   // The scan's trips for the photos about to go (every chosen country's)
   const tripPlan = useMemo(() => {
-    const photos = plan.filter((row) => uploadChoice.has(row.code)).flatMap((row) => row.send);
+    const photos = plan.flatMap((row) => row.send);
     return scanTripPlan(photos, info?.trips ?? [], { splitUk, home: map?.stats?.homeCountryCode ?? map?.homeCountryCode ?? null });
-  }, [plan, uploadChoice, info, splitUk, map]);
+  }, [plan, info, splitUk, map]);
   // The trips ticked: every existing trip's to start with, again whenever the trips on offer change
   const tripPlanKeys = [...tripPlan.existing, ...tripPlan.suggested].map((choice) => choice.key).join('|');
   const [tripTicks, setTripTicks] = useState({ keys: null, chosen: new Set() });
@@ -144,12 +181,12 @@ function ScanPage() {
     const controller = new AbortController();
     scanStopRef.current = controller;
     setScan({ scanning: true, progress: null, result: null, error: '' });
+    setFolderPlaces({});
     setSaved(null);
     setRun(null);
     try {
       const result = await scanPhotos(files, { signal: controller.signal, onProgress: (progress) => setScan((was) => ({ ...was, progress })) });
-      const error = result.found.length ? '' : result.total ? NOTHING_FOUND : NO_PHOTOS;
-      setScan({ scanning: false, progress: null, result, error });
+      setScan({ scanning: false, progress: null, result, error: scanProblem(result) });
     } catch (err) {
       setScan({ scanning: false, progress: null, result: null, error: err?.message || 'Those photos couldn’t be read.' });
     } finally {
@@ -167,6 +204,8 @@ function ScanPage() {
 
   const colourIn = async () => {
     const picked = rows.filter((row) => chosen.has(row.code));
+    // The ones new on the map (not visited or lived in yet), for their celebrations
+    const fresh = picked.filter((row) => celebratesVisit(visitsByCode[row.code] ?? null, 'VISITED'));
     setSaving(true);
     setSaveError('');
     try {
@@ -177,8 +216,9 @@ function ScanPage() {
       );
       // How many, never which (utils/analytics/siteActions.js)
       trackCountriesMarked({ status: 'VISITED', count: picked.length, method: 'photo_scan' });
+      // Each new country's celebration, the earliest first (22 Dec 2026, the user's wish)
+      celebrations.celebrate(fresh.map((row) => ({ kind: 'country', code: row.code, status: 'VISITED', firstVisitedOn: row.firstDay || null })));
       setSaved({ mapId, added, dated, codes: picked.map((row) => row.code) });
-      setUploadChoice(new Set(picked.map((row) => row.code)));
       setRun(null);
       // The switcher's counts are out of date, and the map's visits here
       forgetMapLists();
@@ -196,7 +236,8 @@ function ScanPage() {
   const firstOverCap = (chosenPlan) => chosenPlan.find((row) => row.overCap);
 
   const startUpload = async () => {
-    const chosenPlan = plan.filter((row) => uploadChoice.has(row.code) && row.send.length);
+    // Every country added in Step 2 that has photos to send (22 Dec 2026: no ticks here)
+    const chosenPlan = plan.filter((row) => row.send.length);
     const controller = new AbortController();
     uploadStopRef.current = controller;
     setRun({ progress: null, error: '', stopped: false, mapId, plan: chosenPlan });
@@ -234,7 +275,19 @@ function ScanPage() {
   };
 
   const upgradeMap = useMemo(() => upgradeMapOf(map, { isOwner }), [map, isOwner]);
-  const showCountries = Boolean(scan.result?.found.length) && !scan.scanning;
+  const showCountries = rows.length > 0 && !scan.scanning;
+  const runProps = run
+    ? {
+        progress: run.progress,
+        mapId: run.mapId,
+        error: run.error,
+        stoppedEarly: run.stopped,
+        isOwner,
+        canMakeRoom: upgrade.available,
+        onMakeRoom: runMakeRoom,
+        onStop: () => uploadStopRef.current?.abort(),
+      }
+    : null;
 
   return (
     <>
@@ -247,6 +300,8 @@ function ScanPage() {
             headingId='scan-page-heading'
             subtitle='Choose a folder of photos: the countries they were taken in are coloured in on your map, each with the day you first went. Your photos stay on your device unless you choose to upload them.'
           />
+          {/* Before Step 1, so it stays short (22 Dec 2026, the user's wish) */}
+          {uploading ? null : <ScanLocationCard />}
           {uploading ? null : (
             <ScanPickCard
               scanning={scan.scanning}
@@ -257,52 +312,40 @@ function ScanPage() {
               onStop={() => scanStopRef.current?.abort()}
             />
           )}
+          {folders.length && !uploading && !scan.scanning ? (
+            <ScanUnplacedCard folders={folders} places={folderPlaces} splitUk={splitUk} onChoose={chooseFolderPlace} />
+          ) : null}
           {showCountries ? (
             maps.options.length ? (
-              map ? (
-                <ScanCountriesCard
-                  rows={rows}
-                  chosen={chosen}
-                  onToggle={toggle(setChosen)}
-                  onAll={(all) => setChosen(all ? new Set(rows.map((row) => row.code)) : new Set())}
-                  mapId={mapId}
-                  mapOptions={maps.options}
-                  onMap={setMapChoice}
-                  visitsByCode={visitsByCode}
-                  saving={saving}
-                  saved={savedHere}
-                  error={saveError}
-                  onSave={colourIn}
-                />
-              ) : (
-                <p className='ticket-edge bg-paper-cream px-6 py-4'>Loading your map…</p>
-              )
+              // While the chosen map's details load (a map just picked too), the card stays with
+              // its dropdown and the loading stamp in place of the countries
+              <ScanCountriesCard
+                loading={!map}
+                rows={rows}
+                chosen={chosen}
+                onToggle={toggle(setChosen)}
+                mapId={mapId}
+                mapOptions={maps.options}
+                onMap={setMapChoice}
+                visitsByCode={visitsByCode}
+                saving={saving}
+                saved={savedHere}
+                error={saveError}
+                onSave={colourIn}
+              />
+            ) : maps.loading ? (
+              <PageLoading shape='card' icon={<IoMap />} title='Loading your maps…' data-scan-maps-loading />
             ) : (
-              <p className='ticket-edge bg-paper-cream px-6 py-4'>
-                {maps.loading ? 'Loading your maps…' : maps.error || 'You need a map of your own (or one you co-own) to colour in.'}
-              </p>
+              <p className='ticket-edge bg-paper-cream px-6 py-4'>{maps.error || 'You need a map of your own (or one you co-own) to add them to.'}</p>
             )
           ) : null}
-          {run ? (
-            <ScanUploadCard
-              progress={run.progress}
-              mapId={run.mapId}
-              error={run.error}
-              stoppedEarly={run.stopped}
-              isOwner={isOwner}
-              canMakeRoom={upgrade.available}
-              onMakeRoom={runMakeRoom}
-              onStop={() => uploadStopRef.current?.abort()}
-            />
-          ) : null}
-          {/* Again after a run, to carry on or upload more once there's room: what's on the map
-              already is counted, never sent twice */}
-          {savedHere && plan.length && !uploading ? (
+          {/* Step 3, one card (22 Dec 2026, the user's report: a run's progress was a second
+              "Step 3" card): the countries' photos, then a run's progress in their place, then
+              its result, with the countries again while some are left to send (to carry on, or
+              once there's room: what's on the map already is counted, never sent twice) */}
+          {savedHere && plan.length ? (
             <ScanPhotosCard
               plan={plan}
-              chosen={uploadChoice}
-              onToggle={toggle(setUploadChoice)}
-              onAll={(all) => setUploadChoice(all ? new Set(plan.map((row) => row.code)) : new Set())}
               isOwner={isOwner}
               keepsPrintCopy={map?.uploadRules?.keepsOriginals === false}
               mustVerify={mustVerify}
@@ -310,11 +353,28 @@ function ScanPage() {
               canMakeRoom={upgrade.available}
               onMakeRoom={makeRoom}
               onStart={startUpload}
+              uploading={uploading}
+              progressPart={run ? <ScanUploadProgress {...runProps} /> : null}
             >
               <ScanTripChoices tripPlan={tripPlan} chosen={tripChoice} onToggle={toggleTrip} />
             </ScanPhotosCard>
+          ) : run ? (
+            // A run on a map no longer chosen keeps a card of its own
+            <ScanUploadCard {...runProps} />
           ) : null}
         </AppPageShell>
+        {celebrations.current ? (
+          <Suspense fallback={null}>
+            <CelebrationDialog
+              key={celebrations.id}
+              celebration={celebrations.current}
+              passportHref={null}
+              waiting={celebrations.waiting}
+              onSkipRest={celebrations.skipRest}
+              onClose={celebrations.close}
+            />
+          </Suspense>
+        ) : null}
       </UpgradeMapContext.Provider>
     </>
   );

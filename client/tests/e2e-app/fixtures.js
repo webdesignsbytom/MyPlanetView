@@ -18,6 +18,8 @@ export const REGION_COUNT = REGION_CODES.length;
 export { expect };
 
 export const HOME_MAP = "Charlie & Alex's travels";
+// The home page's h1 (21 Dec 2026, the user's message: utils/data/homeData.js homeHero), read as one line
+export const HOME_TITLE = 'Your travel Photo Album on your own world map';
 // Seeded maps and codes (seed.js): Sam's map is shared with anyone who has the link
 export const SAM_MAP = "Sam's gap year";
 export const SAM_SHARE_CODE = 'SAMG-4PYE-AR22';
@@ -333,8 +335,9 @@ export async function pressTool(page, label) {
 
 /**
  * Opens a row of the share dialog (17 Dec 2026, the user's design and wishes: Invite people,
- * Manage access, Embed on your website and Slideshows each fold open under their row, one at a
- * time), only if it's folded: the row left open stays open for the visit. Returns its section.
+ * People with access, Put it on your website and Slideshows each fold open under their row, one at
+ * a time; slim tickets since 21 Dec 2026), only if it's folded: the row left open stays open for the
+ * visit. Returns its section.
  */
 export async function openShareRow(dialog, name) {
   const section = dialog.getByRole('region', { name, exact: true });
@@ -616,7 +619,7 @@ export async function signOut(page) {
   // shows the sign-in page first, and the move home comes 300 ms later (useNavigateToPage), in a
   // transition. A test that went on at the address typed its email into that sign-in form,
   // which the home page then replaced (29 Nov 2026, a CI run: the email box empty on signing in)
-  await expect(page.getByRole('heading', { level: 1, name: 'Picture Your Travel' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: HOME_TITLE })).toBeVisible();
 }
 
 /** Change the address inside the app, as a link would (no page load). */

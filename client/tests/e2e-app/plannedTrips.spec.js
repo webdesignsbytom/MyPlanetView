@@ -204,8 +204,8 @@ test('a share link shows no planned trips', async ({ page }) => {
   await expect(outlined(page, 'JP')).toHaveCount(1);
   await pressTool(page, 'Share this map');
   const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
-  await dialog.getByRole('combobox', { name: 'General access' }).selectOption('Anyone with the link');
-  await expect(dialog.getByRole('combobox', { name: 'General access' })).toHaveValue('ANYONE_WITH_LINK');
+  await dialog.getByRole('combobox', { name: 'Who can open it' }).selectOption('Anyone with the link');
+  await expect(dialog.getByRole('combobox', { name: 'Who can open it' })).toHaveValue('ANYONE_WITH_LINK');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);

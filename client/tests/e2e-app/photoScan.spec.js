@@ -82,9 +82,9 @@ test('a folder’s photos colour in their countries with first visits, and a cou
   await expect(country(page, 'IT')).toContainText('1 photo, 1 Jul 2008');
   await expect(country(page, 'DE')).toContainText('2 photos, 2 May 2011 – 3 May 2011');
   await expect(country(page, 'DE').getByRole('checkbox')).toBeChecked();
-  await expect(page.getByRole('combobox', { name: 'Colour them in on' })).toHaveValue('map-home');
-  await page.getByRole('button', { name: 'Colour in 2 countries' }).click();
-  await expect(page.locator('[data-scan-saved]')).toContainText('1 country coloured in, 2 countries given their first visit from your photos.');
+  await expect(page.getByRole('combobox', { name: 'Add them to' })).toHaveValue('map-home');
+  await page.getByRole('button', { name: 'Add 2 countries to my map' }).click();
+  await expect(page.locator('[data-scan-saved]')).toContainText('1 country added to your map, 2 countries given their first visit from your photos.');
 
   // Step 3: Germany's two photos only
   await expect(upload(page, 'DE')).toHaveAttribute('data-scan-sends', '2');
@@ -98,7 +98,7 @@ test('a folder’s photos colour in their countries with first visits, and a cou
   await goInApp(page, '/scan?map=map-home');
   await expect(page.locator('[data-scan-folder]')).toBeAttached(AFTER_THE_MAP);
   await page.locator('[data-scan-folder]').setInputFiles(folder);
-  await page.getByRole('button', { name: 'Colour in 2 countries' }).click();
+  await page.getByRole('button', { name: 'Add 2 countries to my map' }).click();
   await expect(page.locator('[data-scan-saved]')).toContainText('They were all on your map already.');
   await expect(upload(page, 'DE')).toHaveAttribute('data-scan-sends', '0');
   await expect(upload(page, 'DE')).toContainText('nothing to upload, 2 on the map already');
@@ -133,7 +133,7 @@ test('on Economy, a full country meets the upgrade dialog', async ({ page }, tes
     { name: 'paris-2.jpg', gps: PARIS, takenAt: '2009-04-11T10:00:00' },
   ]);
   await page.locator('[data-scan-folder]').setInputFiles(folder);
-  await page.getByRole('button', { name: 'Colour in 1 country' }).click();
+  await page.getByRole('button', { name: 'Add 1 country to my map' }).click();
   await expect(page.locator('[data-scan-saved]')).toBeVisible();
 
   // Room for one: the older goes, the other stays on the device

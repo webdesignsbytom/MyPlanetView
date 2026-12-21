@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+// Icons
+import { FiMail } from 'react-icons/fi';
 // Components
 import TextInput from '@/components/ui/TextInput';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
@@ -10,7 +12,8 @@ import { SHARE_ROLE_OPTIONS } from '@/utils/sharing/shareRoles';
 // anyone else is emailed an invite. On a map, `roleOptions` adds Co-owner, and `coOwner`
 // (`{ options, room }`, utils/sharing/shareRoles.js coOwnerChoices) the travellers a co-owner
 // could be: choosing Co-owner asks which one (19 Nov 2026). Re-adding someone already on the
-// map as a co-owner is how an editor or viewer becomes one.
+// map as a co-owner is how an editor or viewer becomes one. Since 21 Dec 2026 (the user's pick: the
+// design lab's boarding pass) an envelope in the address's field, and "Invite".
 function ShareAddPersonForm({ onAdd, roleOptions = SHARE_ROLE_OPTIONS, coOwner = null }) {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState('VIEWER');
@@ -38,25 +41,28 @@ function ShareAddPersonForm({ onAdd, roleOptions = SHARE_ROLE_OPTIONS, coOwner =
   };
 
   return (
-    // The same columns as the "People with access" rows (ACCESS_ROW_CLASS), so the role
-    // dropdowns line up down the dialog; the row's items stretch, so the input, the
-    // dropdown and the button are all the same height
-    <form onSubmit={handleSubmit} className='grid gap-2 sm:grid-cols-[minmax(0,1fr)_9rem_6rem]' noValidate>
+    // The row's items stretch, so the field, the dropdown and the button are all one height; the
+    // dropdown as wide as the "People with access" rows' (ACCESS_ROW_CLASS)
+    <form onSubmit={handleSubmit} className='grid gap-2 sm:grid-cols-[minmax(0,1fr)_8.5rem_auto]' noValidate>
       <label htmlFor='share-email' className='sr-only'>
         Email address
       </label>
-      <TextInput
-        id='share-email'
-        type='email'
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder='Add people by email'
-        autoComplete='off'
-        inputMode='email'
-      />
+      <span className='relative grid'>
+        <FiMail aria-hidden='true' className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-atlas-gold' />
+        <TextInput
+          id='share-email'
+          type='email'
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder='Their email address'
+          autoComplete='off'
+          inputMode='email'
+          className='pl-10!'
+        />
+      </span>
       <PlainOptionSelect id='share-role' value={role} onChange={(e) => setRole(e.target.value)} options={roleOptions} ariaLabel='Role' />
       <Button type='submit' busy={busy} disabled={!email.trim() || noRoom}>
-        Share
+        Invite
       </Button>
       {asCoOwner ? (
         <div className='grid gap-1 text-sm sm:col-span-3'>

@@ -11,11 +11,12 @@
   --green: var(--atlas-night);
   /* The bar's height (styles/siteBar.css) */
   --header: var(--site-bar-height);
-  /* Measured (27 Nov 2026): the introduction ends about 37vw down, "TRAVEL" is 5.04 times its
-     size wide (in a 35.8vw column), and "Your Photos" 6.4 times its size (7.7vw, in a 9.9vw cell
-     of the features' 40vw: 0.9vw either side of it, and room to spare) */
+  /* Measured (27 Nov 2026): the introduction ends about 37vw down, and "Your Photos" is 6.4 times
+     its size (7.7vw, in a 9.9vw cell of the features' 40vw: 0.9vw either side of it, and room to
+     spare). The h1's large line, "PHOTO ALBUM" since 21 Dec 2026 ("TRAVEL" before), is about 9
+     times its size wide, in the 35.8vw column */
   --hero-min: 39vw;
-  --travel-size: 6.8vw;
+  --travel-size: 3.8vw;
   --feature-size: 1.2vw;
   --feature-pad: 0.9vw;
   color-scheme: dark;
@@ -27,19 +28,24 @@
      Android hasn't, to the same widths */
   font-family: var(--font-atlas);
 }
-[data-home-page] :is(button, a) {
+/* The hero's, its photo dialog's and the dev page's picker's own buttons and links only:
+   everything else under the hero (the home page's sections and the footer, since 21 Dec 2026) is
+   the site's, styled as every other page (components/home/HomeSections.jsx), and these rules,
+   outside any layer, would beat its utilities. :where() keeps them as light as they were before
+   (the hero's own rules, the button's size, must still beat them) */
+[data-home-page] :where(.hero, dialog, .backgrounds) :is(button, a) {
   font: inherit;
   color: inherit;
 }
-[data-home-page] button {
+[data-home-page] :where(.hero, dialog, .backgrounds) button {
   cursor: pointer;
   background: transparent;
   border: 0;
 }
-[data-home-page] a {
+[data-home-page] :where(.hero, dialog, .backgrounds) a {
   text-decoration: none;
 }
-[data-home-page] :is(button, a):focus-visible {
+[data-home-page] :where(.hero, dialog, .backgrounds) :is(button, a):focus-visible {
   outline: 3px solid #fff4ca;
   outline-offset: 3px;
 }
@@ -112,6 +118,22 @@
   line-height: 0.97;
   letter-spacing: 0.09em;
   text-indent: 0.09em;
+}
+/* The h1's last line, "on your own world map" (21 Dec 2026): in italics as it's written, no gold
+   lines either side */
+[data-home-page] h1 .h1-under {
+  display: block;
+  margin-top: 0.3em;
+  font-size: 2.1vw;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+}
+[data-home-page] h1 .h1-under::before,
+[data-home-page] h1 .h1-under::after {
+  content: none;
 }
 [data-home-page] .tagline {
   margin: 1vw 0 0;
@@ -388,7 +410,7 @@
 /* Stacked, the globe under the introduction: phones, and tablets held upright */
 @media (max-width: 760px), (orientation: portrait) and (max-width: 1199px) {
   [data-home-page] {
-    --travel-size: min(15vw, 90px);
+    --travel-size: min(9vw, 54px);
     --feature-size: clamp(12px, 3.1vw, 16px);
     --feature-pad: 0;
   }
@@ -410,6 +432,9 @@
   }
   [data-home-page] h1 span {
     font-size: clamp(22px, 6vw, 34px);
+  }
+  [data-home-page] h1 .h1-under {
+    font-size: clamp(17px, 4.8vw, 28px);
   }
   [data-home-page] .tagline {
     font-size: clamp(10px, 2.8vw, 17px);

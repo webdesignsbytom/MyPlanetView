@@ -72,8 +72,11 @@ const PHOTO_PRINT = 'grid w-60 max-w-full bg-photo-white p-2 shadow-paper motion
  * wide screen the picture and its stars stand beside the ticket, never behind it, the pair in
  * the middle of the screen (4 Dec 2026, the user's wish), and on a phone held sideways (8 Dec
  * 2026, the user's wish); on phones held upright and tablets, above it.
+ * The photo scan (22 Dec 2026, the user's wish: a country it adds plays its celebration) gives
+ * no `passportHref` (leaving would lose the scan: no passport button) and, with more queued
+ * behind this one (`waiting`), `onSkipRest`: "Skip the other 4".
  */
-function CelebrationDialog({ celebration, passportHref, onShare = null, onClose }) {
+function CelebrationDialog({ celebration, passportHref, onShare = null, onClose, waiting = 0, onSkipRest = null }) {
   const titleId = useId();
   const textId = useId();
   const dialogRef = useModalA11y(onClose);
@@ -90,6 +93,8 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
   const noStamp = isOneShot || isBucket;
   // Shared as a picture (`onShare`): a bucket list item ticked off, a place completed
   const canShare = (isBucket || isComplete) && Boolean(onShare);
+  // To the passport: a landmark's or a country's, where the page gives the way
+  const showPassport = !noStamp && !isComplete && Boolean(passportHref);
   const shot = isOneShot ? ONE_SHOT_BY_KEY.get(celebration.itemKey) : null;
   const shotPhotos = useOneShotPhotos({ enabled: isOneShot });
   const shotPhoto = shot ? oneShotPhotoInfo(shotPhotos, shot.key) : null;
@@ -338,7 +343,7 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
                 i completed a item") beside "Carry on" */}
             {/* A place completed: "Share a picture" of its gold medal (15 Dec 2026, the user's
                 wish: "well done. share") beside "Carry on" */}
-            <div className={`grid gap-2 ${isOneShot || ((isBucket || isComplete) && !canShare) ? '' : 'grid-cols-[minmax(0,1fr)_auto]'}`}>
+            <div className={`grid gap-2 ${canShare || showPassport ? 'grid-cols-[minmax(0,1fr)_auto]' : ''}`}>
               {canShare ? (
                 <Button quiet onClick={onShare}>
                   Share a picture
@@ -346,7 +351,7 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
               ) : null}
               {/* To the place's own page: the passport opens from its cover straight to it
                   (24 Nov 2026, the user's wish), a landmark's the page its stamp is on */}
-              {noStamp || isComplete ? null : (
+              {!showPassport ? null : (
                 <Link
                   to={passportHref}
                   state={place ? { openAt: place } : undefined}
@@ -357,6 +362,13 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
               )}
               <Button onClick={onClose}>Carry on</Button>
             </div>
+            {onSkipRest && waiting > 0 ? (
+              <div className='grid' data-celebration-skip={waiting}>
+                <Button small quiet onClick={onSkipRest}>
+                  Skip the other {waiting}
+                </Button>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

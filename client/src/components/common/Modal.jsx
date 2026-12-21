@@ -25,10 +25,9 @@ import { useAtlasLook } from '@/components/site/siteLook';
 // (its first row). `widest` (the photo viewer too): 72rem, room for a big picture. `roomy` (the
 // share dialog, 17 Dec 2026, the user's design): 42rem, room for its picture of the map beside its
 // name, with `plainTitle` (PaperStripHeader's: the title bigger, in cream, not in capitals).
-// `split` (the share dialog too, the same day: "why does opening the slideshow one lose the map
-// part at the top"): beyond a phone, its body's first child stays put and only its second scrolls
-// (that child scrolls itself); on a phone, where there's no room to keep it, the whole body
-// scrolls as usual. Never anchored, so a part folding open never scrolls it by itself.
+// (`split`, the share dialog's top kept put while its rows scrolled on their own, 17 Dec 2026, went
+// on 21 Dec 2026, the user's wish: "i dont like the section at the bottom having a scroll bar. the
+// whole component should scroll instead. except the header fixed at the top", as every dialog does.)
 // `fixedBody` (the share dialog's loading stamp, the same day: "the loading container … should be
 // the same shape and size as the open modal"): the body's one row, as Tailwind classes
 // (`grid-rows-[minmax(0,32rem)]`): that tall, less where the screen is shorter, never scrolling.
@@ -55,7 +54,6 @@ function Modal({
   roomy = false,
   narrow = false,
   plainTitle = false,
-  split = false,
   fixedBody = null,
   fill = false,
   fit = false,
@@ -112,12 +110,9 @@ function Modal({
           className={`grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] gap-4 ${fit ? 'px-4 pb-4' : 'px-5 pb-6'} sideways:pb-3 ${hero ? 'pt-0' : `sideways:pt-3 ${bare ? 'pt-4' : 'pt-5'}`} ${
             fixedBody
               ? `overflow-hidden ${fixedBody}`
-              : `content-start overflow-y-auto overscroll-contain ${
-                  split ? '[overflow-anchor:none] nophone:grid-rows-[auto_minmax(0,1fr)] nophone:content-stretch nophone:overflow-hidden' : ''
-                }`
+              : 'content-start overflow-y-auto overscroll-contain'
           }`}
           data-modal-body=''
-          data-split={split ? '' : undefined}
         >
           {hero ? (
             // Edge to edge: out over the body's padding at both sides

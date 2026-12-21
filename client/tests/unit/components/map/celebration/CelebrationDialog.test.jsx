@@ -497,4 +497,35 @@ describe('CelebrationDialog', () => {
       expect(screen.getByRole('link', { name: 'Open passport' })).toBeTruthy();
     });
   });
+
+  // The photo scan (22 Dec 2026, the user’s wish): a country it adds plays its celebration, with
+  // no way to the passport (leaving would lose the scan) and “Skip the other N” while more wait
+  describe('off the map page', () => {
+    const country = { kind: 'country', code: 'FR', status: 'VISITED', firstVisitedOn: '2015-03-12' };
+    const show = (props) => {
+      const onClose = vi.fn();
+      const onSkipRest = vi.fn();
+      render(withProviders(<CelebrationDialog celebration={country} onClose={onClose} onSkipRest={onSkipRest} {...props} />));
+      return { onClose, onSkipRest };
+    };
+
+    it('has no passport button without a way there', () => {
+      show({ passportHref: null });
+      expect(screen.queryByRole('link', { name: 'Open passport' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Carry on' })).toBeTruthy();
+    });
+
+    it('offers to skip the ones waiting behind it', () => {
+      const { onSkipRest, onClose } = show({ passportHref: null, waiting: 4 });
+      expect(document.querySelector('[data-celebration-skip]').getAttribute('data-celebration-skip')).toBe('4');
+      fireEvent.click(screen.getByRole('button', { name: 'Skip the other 4' }));
+      expect(onSkipRest).toHaveBeenCalledTimes(1);
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('offers no skip with nothing waiting', () => {
+      show({ passportHref: null, waiting: 0 });
+      expect(document.querySelector('[data-celebration-skip]')).toBeNull();
+    });
+  });
 });

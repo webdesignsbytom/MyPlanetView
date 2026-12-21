@@ -7,12 +7,15 @@ export const count = (n, one, many = `${one}s`) => `${Number(n).toLocaleString('
 /** A country found: "48 photos, 12 Mar 2015 – 2 Apr 2019" (or "no dates"). */
 export const countryLine = (row) => `${count(row.count, 'photo')}, ${row.firstDay ? formatDayRange(row.firstDay, row.lastDay) : 'no dates'}`;
 
-/** "Colour in 12 countries" */
-export const colourInLabel = (n) => `Colour in ${count(n, 'country', 'countries')}`;
+/** A folder of photos with no location: its path ("travel/bali"), or the photos chosen one by one. */
+export const folderName = (folder) => folder || 'The photos you chose';
 
-/** What colouring in did: "12 countries coloured in, 3 given an earlier first visit." */
+/** "Add 12 countries to my map" (21 Dec 2026, the user's wish: it was "Colour in 12 countries") */
+export const addCountriesLabel = (n) => `Add ${count(n, 'country', 'countries')} to my map`;
+
+/** What adding them did: "12 countries added to your map, 3 given their first visit from your photos." */
 export function savedWords({ added, dated }) {
-  const parts = [added ? `${count(added, 'country', 'countries')} coloured in` : 'They were all on your map already'];
+  const parts = [added ? `${count(added, 'country', 'countries')} added to your map` : 'They were all on your map already'];
   if (dated) parts.push(`${count(dated, 'country', 'countries')} given ${dated === 1 ? 'its' : 'their'} first visit from your photos`);
   return `${parts.join(', ')}.`;
 }

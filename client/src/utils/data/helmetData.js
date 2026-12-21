@@ -82,8 +82,8 @@ export const helmetData = {
   // Main public pages
   [HOME_PAGE_URL]: {
     pageName: 'Home',
-    title: `${CompanyName} | Your Private Travel Map and Photos`,
-    desc: 'A private map of every country you have been to, with your photos in their places. Anyone you send the link to can see it, no app or account needed.',
+    title: `${CompanyName} | Your Travel Photo Album on a World Map`,
+    desc: 'Your travel photos sorted by country and trip on your own world map, shared privately with the people you choose. Your map is free, with nothing to install.',
     indexing: 'index,follow',
   },
 

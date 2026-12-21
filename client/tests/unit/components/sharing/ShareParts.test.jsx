@@ -8,6 +8,8 @@ import ShareGeneralAccess from '@/components/sharing/ShareGeneralAccess';
 import ShareFoldRow from '@/components/sharing/ShareFoldRow';
 import ShareInviteRow from '@/components/sharing/ShareInviteRow';
 import ShareMemberRow from '@/components/sharing/ShareMemberRow';
+import SharePass from '@/components/sharing/SharePass';
+import PersonDisc from '@/components/sharing/PersonDisc';
 import { MAP_SHARE_ROLE_OPTIONS } from '@/utils/sharing/shareRoles';
 
 const optionsOf = (select) => [...select.querySelectorAll('option')].map((o) => o.textContent);
@@ -16,8 +18,10 @@ describe('ShareAddPersonForm', () => {
   it('adds someone by email as a viewer, lower-cased, and clears the field', async () => {
     const onAdd = vi.fn().mockResolvedValue({});
     render(<ShareAddPersonForm onAdd={onAdd} />);
-    const share = screen.getByText('Share').closest('button');
+    // An envelope in the field, and "Invite" (21 Dec 2026, the design lab's boarding pass)
+    const share = screen.getByText('Invite').closest('button');
     expect(share.disabled).toBe(true);
+    expect(screen.getByLabelText('Email address').getAttribute('placeholder')).toBe('Their email address');
     expect(optionsOf(screen.getByLabelText('Role'))).toEqual(['Viewer', 'Editor']);
     fireEvent.change(screen.getByLabelText('Email address'), { target: { value: ' Jo@Example.com ' } });
     fireEvent.click(share);
@@ -30,7 +34,7 @@ describe('ShareAddPersonForm', () => {
     render(<ShareAddPersonForm onAdd={onAdd} />);
     fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'jo@example.com' } });
     fireEvent.change(screen.getByLabelText('Role'), { target: { value: 'EDITOR' } });
-    fireEvent.click(screen.getByText('Share'));
+    fireEvent.click(screen.getByText('Invite'));
     await waitFor(() => expect(onAdd).toHaveBeenCalledWith({ email: 'jo@example.com', role: 'EDITOR' }));
     expect(screen.getByLabelText('Email address').value).toBe('jo@example.com');
   });
@@ -46,7 +50,7 @@ describe('ShareAddPersonForm', () => {
     expect(screen.getByText(/A co-owner can change everything on this map/)).toBeTruthy();
     fireEvent.change(traveller, { target: { value: 'tr2' } });
     fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'mia@example.com' } });
-    fireEvent.click(screen.getByText('Share'));
+    fireEvent.click(screen.getByText('Invite'));
     await waitFor(() => expect(onAdd).toHaveBeenCalledWith({ email: 'mia@example.com', role: 'CO_OWNER', travellerId: 'tr2' }));
   });
 
@@ -56,7 +60,7 @@ describe('ShareAddPersonForm', () => {
     fireEvent.change(screen.getByLabelText('Role'), { target: { value: 'CO_OWNER' } });
     fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'mia@example.com' } });
     expect(screen.getByText(/every traveller here has one, or the map has no room for another/).getAttribute('role')).toBe('status');
-    expect(screen.getByText('Share').closest('button').disabled).toBe(true);
+    expect(screen.getByText('Invite').closest('button').disabled).toBe(true);
   });
 });
 
@@ -70,6 +74,9 @@ describe('ShareMemberRow', () => {
 
   it('shows the name and address, changes the role and removes them', () => {
     const h = row(JO);
+    // Their initials on a disc, for the eye
+    expect(document.querySelector('[data-person-disc]').textContent).toBe('JO');
+    expect(document.querySelector('[data-person-disc]').getAttribute('aria-hidden')).toBe('true');
     expect(screen.getByText('jo@example.com')).toBeTruthy();
     const role = screen.getByLabelText('Role for Jo');
     expect(role.value).toBe('EDITOR');
@@ -122,6 +129,8 @@ describe('ShareInviteRow', () => {
       </ul>,
     );
     expect(screen.getByText('Invited as co-owner (Gigie), until 1 Dec 2026')).toBeTruthy();
+    // An envelope in a dashed ring, not initials
+    expect(document.querySelector('[data-person-disc]').getAttribute('data-person-disc')).toBe('invite');
     fireEvent.click(screen.getByLabelText('Cancel the invite to new@example.com'));
     expect(onCancel).toHaveBeenCalled();
   });
@@ -131,18 +140,33 @@ describe('ShareGeneralAccess', () => {
   it('shows the link access with its hint, and changes it', () => {
     const onChange = vi.fn();
     const { rerender } = render(<ShareGeneralAccess value='RESTRICTED' onChange={onChange} />);
-    expect(screen.getByText('Only people added here can open it')).toBeTruthy();
-    fireEvent.change(screen.getByLabelText('General access'), { target: { value: 'ANYONE_WITH_LINK' } });
+    // Named by what it asks, over the dropdown (21 Dec 2026, the design lab's boarding pass)
+    expect(screen.getByText('Only people added here can open it.')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Who can open it'), { target: { value: 'ANYONE_WITH_LINK' } });
     expect(onChange).toHaveBeenCalledWith('ANYONE_WITH_LINK');
     rerender(<ShareGeneralAccess value='ANYONE_WITH_LINK' busy onChange={onChange} />);
-    expect(screen.getByText('Anyone with the link can view it in their browser: no app or account needed')).toBeTruthy();
-    expect(screen.getByLabelText('General access').disabled).toBe(true);
+    expect(screen.getByText('Anyone with the link can view it in their browser: no app or account needed.')).toBeTruthy();
+    expect(screen.getByLabelText('Who can open it').disabled).toBe(true);
   });
 });
 
 // 17 Dec 2026, the user's design and choice: the share dialog's rows fold open under themselves,
-// one at a time (the dialog keeps which: `open`, `onToggle`)
+// one at a time (the dialog keeps which: `open`, `onToggle`); slim tickets since 21 Dec 2026
 describe('ShareFoldRow', () => {
+  it('is a slim ticket: its icon stamped on the stub, behind a perforation punched at both ends while folded', () => {
+    const { container, rerender } = render(
+      <ShareFoldRow id='invite' icon={<svg data-test-icon='' />} title='Invite people' summary='By email' open={false} onToggle={() => {}} />,
+    );
+    const row = container.querySelector('[data-share-row]');
+    expect(row.className).toContain('stub-ticket-slim');
+    const stub = row.querySelector('[data-share-row-stub]');
+    expect(stub.querySelector('[data-test-icon]')).toBeTruthy();
+    expect(stub.querySelectorAll('.stub-ticket-notch')).toHaveLength(2);
+    // Open, the perforation runs into the dashed line over what it holds: its lower punch goes
+    rerender(<ShareFoldRow id='invite' icon={<svg data-test-icon='' />} title='Invite people' summary='By email' open onToggle={() => {}} />);
+    expect(stub.querySelectorAll('.stub-ticket-notch')).toHaveLength(1);
+  });
+
   it('is a heading’s button with its icon, name, summary and arrow, folding what it holds as it’s told', () => {
     const onToggle = vi.fn();
     const { container, rerender } = render(
@@ -160,8 +184,11 @@ describe('ShareFoldRow', () => {
     expect(body.hidden).toBe(true);
     expect(body.textContent).toBe('Inside');
     expect(toggle.querySelector(':scope > svg').getAttribute('class')).not.toContain('rotate-180');
-    // Named by its name alone
+    // Named by its name alone, the section and its button, the summary the button's description
+    // (a name with it made "Save" match "1 saved")
     expect(screen.getByRole('region', { name: 'Manage access' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Manage access' })).toBe(toggle);
+    expect(document.getElementById(toggle.getAttribute('aria-describedby')).textContent).toBe('Owner · Restricted');
 
     fireEvent.click(toggle);
     expect(onToggle).toHaveBeenCalledWith('access');
@@ -175,6 +202,7 @@ describe('ShareFoldRow', () => {
     expect(toggle.querySelector(':scope > svg').getAttribute('class')).toContain('rotate-180');
     expect(container.querySelector('[data-share-row]').getAttribute('data-open')).toBe('true');
     expect(container.querySelector('[data-share-row-summary]')).toBeNull();
+    expect(toggle.hasAttribute('aria-describedby')).toBe(false);
   });
 });
 
@@ -238,5 +266,58 @@ describe('RemoveAccessDialog', () => {
     render(<RemoveAccessDialog member={{ name: 'Jo' }} kind='map' name='Our map' onConfirm={() => Promise.reject(new Error('x'))} onClose={() => {}} />);
     fireEvent.click(screen.getByText('Remove'));
     expect(await screen.findByText('That change could not be saved.')).toBeTruthy();
+  });
+});
+
+// 21 Dec 2026, the user's pick from the design lab ("easy use option 2"): the dialog's top as a
+// boarding pass
+describe('SharePass', () => {
+  const PICTURE = { codes: ['FR', 'IT'], pins: [] };
+  const FACTS = [
+    { key: 'role', label: 'Role', value: 'Owner' },
+    { key: 'people', label: 'People', value: 3 },
+  ];
+
+  it('is a ticket: its label, what it holds, its facts, and the picture on its stub', () => {
+    const { container } = render(
+      <SharePass picture={PICTURE} facts={FACTS}>
+        <p>Who can open it</p>
+      </SharePass>,
+    );
+    const pass = container.querySelector('[data-share-pass]');
+    expect(pass.className).toContain('stub-ticket');
+    expect(screen.getByText('Boarding pass · Sharing')).toBeTruthy();
+    expect(screen.getByText('Who can open it')).toBeTruthy();
+    const facts = [...container.querySelectorAll('[data-share-fact]')].map((f) => [f.querySelector('dt').textContent, f.querySelector('dd').textContent]);
+    expect(facts).toEqual([
+      ['Role', 'Owner'],
+      ['People', '3'],
+    ]);
+    const stub = container.querySelector('[data-share-stub]');
+    expect(stub.querySelector('[data-share-picture]').getAttribute('data-lit')).toBe('2');
+    expect(stub.querySelectorAll('.stub-ticket-notch')).toHaveLength(2);
+    // No name said a second time: the title strip has it
+    expect(container.querySelector('[data-share-name]')).toBeNull();
+  });
+
+  it('has no stub with no picture, and only the picture’s room as a placeholder', () => {
+    const { container, rerender } = render(<SharePass facts={FACTS} />);
+    expect(container.querySelector('[data-share-stub]')).toBeNull();
+    rerender(<SharePass picture={{}} placeholder facts={[]} />);
+    expect(container.querySelector('[data-share-stub]')).toBeTruthy();
+    expect(container.querySelector('[data-share-picture]')).toBeNull();
+    expect(container.querySelector('[data-share-facts]')).toBeNull();
+  });
+});
+
+describe('PersonDisc', () => {
+  it('shows initials, or an envelope for an invite, hidden from screen readers', () => {
+    const { container, rerender } = render(<PersonDisc person={{ name: 'Priya Shah' }} />);
+    const disc = container.querySelector('[data-person-disc]');
+    expect(disc.textContent).toBe('PS');
+    expect(disc.getAttribute('aria-hidden')).toBe('true');
+    rerender(<PersonDisc invite />);
+    expect(disc.getAttribute('data-person-disc')).toBe('invite');
+    expect(disc.querySelector('svg')).toBeTruthy();
   });
 });

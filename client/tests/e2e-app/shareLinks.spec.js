@@ -70,6 +70,18 @@ test.describe('Sending a link', () => {
     // The ways to send are one width, in even columns
     const widths = await ways.locator('[data-send-via]').evaluateAll((buttons) => buttons.map((b) => Math.round(b.getBoundingClientRect().width)));
     expect(new Set(widths).size).toBe(1);
+    // A boarding pass: the ways are its stub, behind the perforation, each a stamp with its name under it
+    await expect(dialog.locator('[data-send-pass] [data-send-rule]').getByRole('list', { name: 'Send it with' })).toBeVisible();
+    const whatsapp = ways.getByRole('button', { name: 'WhatsApp' });
+    const stamp = await whatsapp.locator('[data-send-stamp]').boundingBox();
+    const name = await whatsapp.getByText('WhatsApp').boundingBox();
+    expect(name.y).toBeGreaterThanOrEqual(stamp.y + stamp.height - 1);
+    // Every way stays inside the ticket
+    const pass = await dialog.locator('[data-send-pass]').boundingBox();
+    for (const box of await ways.locator('[data-send-via]').evaluateAll((buttons) => buttons.map((b) => b.getBoundingClientRect().toJSON()))) {
+      expect(box.left).toBeGreaterThanOrEqual(pass.x);
+      expect(box.right).toBeLessThanOrEqual(pass.x + pass.width);
+    }
 
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
@@ -80,7 +92,7 @@ test.describe('Sending a link', () => {
     await openMap(page);
     await pressTool(page, 'Share this map');
     const sharing = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
-    await openShareRow(sharing, 'Manage access');
+    await openShareRow(sharing, 'People with access');
     await expect(sharing.getByRole('region', { name: 'People with access' })).toBeVisible();
     const link = await sharing.getByRole('textbox', { name: 'Share link' }).inputValue();
     await catchOpened(page);

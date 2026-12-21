@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 // Icons
 import { FaExternalLinkAlt, FaRegCopy } from 'react-icons/fa';
 import { IoShareSocial } from 'react-icons/io5';
@@ -35,8 +35,11 @@ const COPY_FAILED = 'It couldn’t be copied here: select the link and copy it y
  * for a moment once copied) is inside it, and "Share" and "Open it" small buttons with icons beside
  * it from `sm`, under it on phones, side by side.
  * `feature` (the share dialog's own link, 17 Dec 2026, the user's design): a link icon at the
- * field's left too, "Share" its icon alone beside it on every screen, and the reset's link under
- * them at the right.
+ * field's left too, "Share" beside it on every screen, and the reset's link under them at the
+ * right. Since 21 Dec 2026 (the user's pick from the design lab's boarding pass) "Share" is the
+ * burgundy button with its word, no longer its icon alone. `title` (the share dialog's "Share
+ * link") names the field over it, with the reset's link at the right of that row (the user's wish,
+ * the same day: "put make a new link on the top right on the same row as the text 'share link'").
  */
 function ShareLinkBox({
   link,
@@ -52,8 +55,10 @@ function ShareLinkBox({
   details = null,
   reset = null,
   feature = false,
+  title = null,
   children = null,
 }) {
+  const fieldId = useId();
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState({ text: '', shown: false });
   const [confirming, setConfirming] = useState(false);
@@ -97,6 +102,7 @@ function ShareLinkBox({
       {feature ? <FiLink aria-hidden='true' className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-atlas-gold' /> : null}
       <TextInput
         {...fieldProps}
+        id={title ? fieldId : fieldProps?.id}
         readOnly
         value={link}
         aria-label={label}
@@ -115,13 +121,22 @@ function ShareLinkBox({
   ) : null;
   return (
     <div className='grid gap-2'>
+      {title ? (
+        // The field's name, and the reset's link at the right of its row
+        <div className='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3' data-share-link-title=''>
+          <label htmlFor={fieldId} className='text-sm font-semibold'>
+            {title}
+          </label>
+          {resetButton}
+        </div>
+      ) : null}
       {feature ? (
         <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-2' data-share-link-row data-share-link-feature=''>
           {fieldInput}
           <div className='grid' data-share-link-actions>
             <ShareLinkButton
-              iconOnly
-              icon={<IoShareSocial aria-hidden='true' className='self-center text-lg' />}
+              quiet={false}
+              icon={<IoShareSocial aria-hidden='true' className='self-center' />}
               link={link}
               message={message}
               subject={subject}
@@ -161,10 +176,10 @@ function ShareLinkBox({
       )}
       {children ? <div className='grid gap-2 sm:auto-cols-fr sm:grid-flow-col'>{children}</div> : null}
       {/* The share code and "Reset link" on one row, the link at its end (9 Dec 2026, the user's wish) */}
-      {details || resetButton ? (
-        <div className={details && resetButton ? 'grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3' : 'grid'} data-share-link-foot>
+      {details || (resetButton && !title) ? (
+        <div className={details && resetButton && !title ? 'grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3' : 'grid'} data-share-link-foot>
           {details}
-          {resetButton}
+          {title ? null : resetButton}
         </div>
       ) : null}
       <p className={note.shown ? 'text-sm' : 'sr-only'} aria-live='polite'>

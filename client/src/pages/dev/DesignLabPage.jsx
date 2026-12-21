@@ -10,6 +10,8 @@ import { CARD_OPTIONS } from '@/components/bucketList/cardOptions/cardOptionList
 import { CTA_LOOKS, CTA_TYPES } from '@/utils/designLab/ctaOptions';
 import { SIGN_UP_LOOKS } from '@/utils/designLab/signUpOptions';
 import { BAR_NAME_LOOKS } from '@/utils/designLab/barNameOptions';
+import { SHARE_DIALOG_DESIGNS } from '@/utils/designLab/shareDialogOptions';
+import { SHARE_LINK_DESIGNS } from '@/utils/designLab/shareLinkOptions';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import SitePage from '@/components/site/SitePage';
@@ -22,8 +24,17 @@ import MoreTabsSample from '@/components/designLab/MoreTabsSample';
 import CtaSample from '@/components/designLab/CtaSample';
 import SignUpSample from '@/components/designLab/SignUpSample';
 import BarNameSample from '@/components/designLab/BarNameSample';
+import ShareDialogSample from '@/components/designLab/shareDialog/ShareDialogSample';
+import {
+  ShareLinkChatSample,
+  ShareLinkListSample,
+  ShareLinkNowSample,
+} from '@/components/designLab/shareLink/ShareLinkSamples';
 import AppLink from '@/components/common/AppLink';
 import CheckboxInput from '@/components/ui/CheckboxInput';
+
+// The "Share the link" dialog's samples, by design id (utils/designLab/shareLinkOptions.js)
+const SHARE_LINK_SAMPLES = { now: ShareLinkNowSample, chat: ShareLinkChatSample, list: ShareLinkListSample };
 
 // The bucket list the numbers cards show: 8 things, 2 ticked off
 const SAMPLE_PROGRESS = { items: 8, done: 2 };
@@ -125,6 +136,60 @@ function DesignLabPage() {
           <CheckboxInput id='design-lab-phone' checked={phone} onChange={(e) => setPhone(e.target.checked)} label='As wide as a phone' />
         </div>
       </header>
+
+      {/* 21 Dec 2026, the user's wish: "i think we need a bit of a redesign for the share modal ...
+          copy it onto the design lab page and then do a couple of new designs below it"; then, of
+          the three new ones, "easy use option 2": the copy of the old dialog went. Each at the
+          dialog's own width, two side by side on a wide window */}
+      <section className='grid gap-4' aria-labelledby='lab-share-dialog'>
+        <h2 id='lab-share-dialog' className='font-atlas text-2xl text-ground-title'>
+          The share dialog
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          The map’s share dialog as its owner sees it, drawn three ways with the same made-up map. The one marked (now) is the site’s. Everything can be pressed, typed in and opened; nothing is saved or sent. They follow the window’s width: make the window narrow to see them on a phone.
+        </p>
+        <ol className='grid items-start gap-10 min-[1440px]:grid-cols-2'>
+          {SHARE_DIALOG_DESIGNS.map((design, i) => (
+            <li key={design.id} className='grid content-start gap-3' data-lab-share={design.id}>
+              <h3 className='text-base font-semibold text-ground-title'>
+                {i + 1}. {design.name}
+              </h3>
+              <p className='max-w-2xl text-sm text-ground-muted'>{design.about}</p>
+              <ShareDialogSample design={design.id} />
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {divider()}
+
+      {/* 21 Dec 2026, the user's wish: "not a fan of this share section as well .. can we also copy
+          it to the dev page and do a few redesigns": the dialog "Share" opens over the share
+          dialog, at its own width, two side by side on a wide window */}
+      <section className='grid gap-4' aria-labelledby='lab-share-link'>
+        <h2 id='lab-share-link' className='font-atlas text-2xl text-ground-title'>
+          “Share the link”
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          The dialog the share dialog’s “Share” opens (and every other link’s Share on the site), first as it is now, then redesigns, all sending a map’s link. Pressing an app opens it with the message, as on the site; nothing is saved. They follow the window’s width: make the window narrow to see them on a phone.
+        </p>
+        <ol className='grid items-start gap-10 lg:grid-cols-2'>
+          {SHARE_LINK_DESIGNS.map((design, i) => {
+            const Sample = SHARE_LINK_SAMPLES[design.id];
+            return (
+              <li key={design.id} className='grid content-start gap-3' data-lab-share-link-design={design.id}>
+                <h3 className='text-base font-semibold text-ground-title'>
+                  {i + 1}. {design.name}
+                </h3>
+                <p className='max-w-xl text-sm text-ground-muted'>{design.about}</p>
+                <Sample />
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      {divider()}
 
       {/* 21 Dec 2026, the user's wish, the bar drawn as a ticket: "need to do something about the
           logo it doesnt fit. and it doesnt look great". As wide as the page, as the bar is */}

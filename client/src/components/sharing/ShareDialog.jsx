@@ -1,6 +1,4 @@
 import React, { useCallback, useEffect, useState } from 'react';
-// Icons
-import { FiCode, FiImage, FiKey, FiUsers } from 'react-icons/fi';
 // Api
 import {
   addMember,
@@ -23,7 +21,7 @@ import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import AppLink from '@/components/common/AppLink';
 import ShareAddPersonForm from './ShareAddPersonForm';
-import ShareMemberRow, { ACCESS_ROW_CLASS } from './ShareMemberRow';
+import ShareMemberRow, { ACCESS_ROW_CLASS, ROW_LINE, ROW_NAME } from './ShareMemberRow';
 import ShareInviteRow from './ShareInviteRow';
 import ShareGeneralAccess from './ShareGeneralAccess';
 import ShareLinkBox from '@/components/common/ShareLinkBox';
@@ -32,8 +30,9 @@ import MakeOwnerDialog from './MakeOwnerDialog';
 import RemoveAccessDialog from './RemoveAccessDialog';
 import MapShowsSection from '@/components/shows/MapShowsSection';
 import ShareLoading from './ShareLoading';
-import SharePreview from './SharePreview';
+import SharePass from './SharePass';
 import ShareFoldRow from './ShareFoldRow';
+import PersonDisc from './PersonDisc';
 // Utils
 import {
   MAP_SHARE_ROLE_OPTIONS,
@@ -49,7 +48,7 @@ import { trackShare } from '@/utils/analytics/siteActions';
 import { inFlight, recall, remember } from '@/utils/data/panelCache';
 import { sharingKey } from '@/utils/sharing/sharingCache';
 import { keepPhotoShows, keptPhotoShows, showsKey } from '@/utils/shows/showsCache';
-import { SHARE_ROW_TITLES, accessSummary, keepOpenRow, keptOpenRow, nextOpenRow } from '@/utils/sharing/shareRows';
+import { SHARE_ROW_ICONS, SHARE_ROW_TITLES, keepOpenRow, keptOpenRow, nextOpenRow, rowSummary } from '@/utils/sharing/shareRows';
 import { mapShare } from '@/utils/sharing/shareLinks';
 
 // Sharing a map or a trip, Google Docs style. The owner, or a map's co-owner (19 Nov 2026),
@@ -67,12 +66,16 @@ import { mapShare } from '@/utils/sharing/shareLinks';
 // member, cancelling an invite) asks first (RemoveAccessDialog). Until what it shows is here
 // (the sharing settings, and a map's slideshows for its editors), it's ShareLoading's stamp, never
 // the dialog half filled (17 Dec 2026, the user's wish); kept copies show at once, as before.
-// Laid out as the user's design (17 Dec 2026): a card with a picture of what's shared (`picture`:
-// `{ codes, pins }`, the places in gold and a map's pins; SharePreview) beside its name and who can
-// open it, the link with "Copy link" and Share, then rows that each fold open under their row
-// (the user's choice), one at a time (opening one closes the others; the one left open kept for
-// the visit): Invite people, Manage access (who has it, the share code), Embed on your website (a
-// map) and Slideshows (a map's editors).
+// Laid out as the design lab's boarding pass since 21 Dec 2026 (the user's pick: "easy use option 2
+// anywhere we have the share modal like that"; the user's design of 17 Dec 2026 before it): the name
+// said once, in the title strip; the top a ticket (SharePass): who can open it and what that means,
+// then your role, the people it's shared with and the places shown as a boarding pass's facts, the
+// picture of what's shared (`picture`: `{ codes, pins }`, the places in gold and a map's pins) on its
+// stub; then the link with its copy icon and the burgundy "Share", "Make a new link" under it; then
+// the parts as slim tickets (ShareFoldRow), each with a line saying what's in it, folding open under
+// their row (the user's choice), one at a time (opening one closes the others; the one left open
+// kept for the visit): Invite people, People with access (who has it, the share code), Put it on
+// your website (a map) and Slideshows (a map's editors).
 function ShareDialog({ resource, id, name, role, travellers = null, picture = null, currentUserId, onLeft, onTransferred, onClose }) {
   const { user } = useAuth();
   const isOwner = role === 'OWNER';
@@ -131,11 +134,19 @@ function ShareDialog({ resource, id, name, role, travellers = null, picture = nu
   // dialog anyway, and the section asks again and says why
   const listsShows = isMap && canEditRole(role);
   const [showsIn, setShowsIn] = useState(() => !listsShows || Boolean(keptPhotoShows(id)));
+  // How many, for the Slideshows row's line: the kept list's, then MapShowsSection's as it changes
+  const [showCount, setShowCount] = useState(() => keptPhotoShows(id)?.shows?.length ?? null);
   useEffect(() => {
     if (showsIn) return undefined;
     let alive = true;
     (inFlight(showsKey(id)) || getMapPhotoShows(id))
-      .then((reply) => keepPhotoShows(id, reply), () => {})
+      .then(
+        (reply) => {
+          keepPhotoShows(id, reply);
+          if (alive) setShowCount(reply?.shows?.length ?? null);
+        },
+        () => {},
+      )
       .then(() => {
         if (alive) setShowsIn(true);
       });
@@ -177,11 +188,32 @@ function ShareDialog({ resource, id, name, role, travellers = null, picture = nu
   const hasRows = Boolean((canManage && sharing) || listsShows);
   if ((canManage && !sharing && !error) || !showsIn) return <ShareLoading id={id} name={name} role={role} resource={resource} picture={Boolean(picture)} onClose={onClose} />;
 
+  // The boarding pass's facts: your role; the people it's shared with (a manager's, who sees them);
+  // the places in its picture
+  const people = sharing ? (sharing.members?.length || 0) + (sharing.invites?.length || 0) : 0;
+  const places = picture?.codes?.length || 0;
+  const facts = [
+    { key: 'role', label: 'Role', value: ROLE_LABELS[role] || 'Viewer' },
+    ...(canManage && sharing ? [{ key: 'people', label: 'People', value: people }] : []),
+    ...(places ? [{ key: 'places', label: 'Places', value: places }] : []),
+  ];
+  // One part, by its row's id (not the map's or trip's `id`)
+  const row = (rowId, children, extra = {}) => {
+    const Icon = SHARE_ROW_ICONS[rowId];
+    return (
+      <ShareFoldRow {...rowProps(rowId)} icon={<Icon />} title={SHARE_ROW_TITLES[rowId]} summary={rowSummary(rowId, { resource, role, ...extra })}>
+        {children}
+      </ShareFoldRow>
+    );
+  };
+  const owner = isOwner ? { name: user?.name, email: user?.email } : sharing?.owner || {};
+
   return (
     // The name without quote marks round it (9 Dec 2026, the user's wish)
-    // Its picture, name and link stay put while the rows scroll under them (17 Dec 2026, the user's
-    // wish: opening Slideshows scrolled them away); on a phone the whole dialog scrolls
-    <Modal title={`Share ${name}`} onClose={onClose} roomy plainTitle split={hasRows}>
+    // The whole dialog scrolls under its title strip, which stays put (21 Dec 2026, the user's wish:
+    // "i dont like the section at the bottom having a scroll bar"; from 17 Dec the rows scrolled on
+    // their own under the top)
+    <Modal title={`Share ${name}`} onClose={onClose} roomy plainTitle>
       <div className='grid gap-4' data-share-top=''>
         <InlineAlert>{error}</InlineAlert>
         {notice ? <InlineAlert tone='good'>{notice}</InlineAlert> : null}
@@ -194,7 +226,7 @@ function ShareDialog({ resource, id, name, role, travellers = null, picture = nu
           </InlineAlert>
         ) : null}
 
-        <SharePreview name={name} picture={picture}>
+        <SharePass picture={picture} facts={facts}>
           {canManage && sharing ? (
             <ShareGeneralAccess
               value={sharing.linkAccess}
@@ -208,140 +240,126 @@ function ShareDialog({ resource, id, name, role, travellers = null, picture = nu
               }
             />
           ) : (
-            <p className='text-sm text-atlas-muted' data-share-role=''>
-              Your role: {ROLE_LABELS[role] || 'Viewer'}
+            <p className='text-sm' data-share-role=''>
+              You’re {ROLE_WITH_ARTICLE[role] || 'a viewer'} on this {kind}. Only its owner{isMap ? ' and co-owners' : ''} can
+              change who has access.
             </p>
           )}
-        </SharePreview>
+        </SharePass>
 
         {canManage && sharing ? (
           // The link is on the site this page came from (17 Nov 2026, the user's wish: the server's
           // was the domain the site isn't on yet), so it opens wherever the site runs
-          <ShareLinkBox
-            feature
-            {...mapShare({ link: sharing.shareCode ? `${window.location.origin}/shared/${sharing.shareCode}` : sharing.shareUrl, kind, name })}
-            reset={
-              mustVerifyEmail
-                ? null
-                : {
-                    label: 'Reset link',
-                    question: 'Make a new link? Anyone using the old one loses access, unless they were added by email.',
-                    busy,
-                    onConfirm: () => run(() => resetShareLink(resource, id), 'A new link is ready. The old one no longer works.').catch(() => {}),
-                  }
-            }
-          />
+          // Its name over it with "Make a new link" at the right of that row (21 Dec 2026, the user's wish)
+          <div className='grid' data-share-link-part=''>
+            <ShareLinkBox
+              feature
+              title='Share link'
+              {...mapShare({ link: sharing.shareCode ? `${window.location.origin}/shared/${sharing.shareCode}` : sharing.shareUrl, kind, name })}
+              reset={
+                mustVerifyEmail
+                  ? null
+                  : {
+                      label: 'Make a new link',
+                      question: 'Make a new link? Anyone using the old one loses access, unless they were added by email.',
+                      busy,
+                      onConfirm: () => run(() => resetShareLink(resource, id), 'A new link is ready. The old one no longer works.').catch(() => {}),
+                    }
+              }
+            />
+          </div>
         ) : null}
 
-        {!canManage ? (
-          <div className='grid gap-3 text-sm'>
-            <p>
-              You’re {ROLE_WITH_ARTICLE[role] || 'a viewer'} on this {kind}. Only its owner{isMap ? ' and co-owners' : ''} can
-              change who has access.
-            </p>
-            {currentUserId && onLeft && mustVerifyEmail ? (
-              <InlineAlert tone='info'>Leaving it needs a verified email address. The link is in the email we sent you.</InlineAlert>
-            ) : currentUserId && onLeft ? (
+        {!canManage && currentUserId && onLeft ? (
+          mustVerifyEmail ? (
+            <InlineAlert tone='info'>Leaving it needs a verified email address. The link is in the email we sent you.</InlineAlert>
+          ) : (
+            <div className='grid justify-start'>
               <Button quiet busy={busy} onClick={leave}>
                 Remove me from this {kind}
               </Button>
-            ) : null}
-          </div>
+            </div>
+          )
         ) : null}
       </div>
 
       {hasRows ? (
-        // Scrolls on its own beyond a phone (Modal `split`); a little wider than its rows, so their
-        // focus rings aren't cut off
-        // (beyond a phone only: on one, squeezed into the dialog's foot, they ran over its padding
-        // instead of the dialog scrolling)
-        <div className='-mx-2 grid content-start px-2 [overflow-anchor:none] nophone:min-h-0 nophone:overflow-y-auto nophone:overscroll-contain' data-share-scroll=''>
-          <div className='grid border-t border-atlas-gold-muted/60' data-share-rows=''>
-            {canManage && sharing ? (
-              <>
-                <ShareFoldRow {...rowProps('invite')} icon={<FiUsers />} title={SHARE_ROW_TITLES.invite}>
-                  {mustVerifyEmail ? (
-                    <p className='text-sm'>Inviting people needs a verified email address.</p>
-                  ) : (
-                    <ShareAddPersonForm
-                      roleOptions={isMap ? MAP_SHARE_ROLE_OPTIONS : SHARE_ROLE_OPTIONS}
-                      coOwner={isMap ? coOwnerChoices(travellers || [], sharing) : null}
-                      onAdd={(body) =>
-                        run(async () => {
-                          const result = await addMember(resource, id, body);
-                          trackShare({ method: 'invite', contentType: kind });
-                          return result;
-                        }, `Shared with ${body.email}. They’ve been emailed.`)
-                      }
-                    />
-                  )}
-                </ShareFoldRow>
+        <div className='grid gap-3' data-share-rows=''>
+          {canManage && sharing ? (
+            <>
+              {row(
+                'invite',
+                mustVerifyEmail ? (
+                  <p className='text-sm'>Inviting people needs a verified email address.</p>
+                ) : (
+                  <ShareAddPersonForm
+                    roleOptions={isMap ? MAP_SHARE_ROLE_OPTIONS : SHARE_ROLE_OPTIONS}
+                    coOwner={isMap ? coOwnerChoices(travellers || [], sharing) : null}
+                    onAdd={(body) =>
+                      run(async () => {
+                        const result = await addMember(resource, id, body);
+                        trackShare({ method: 'invite', contentType: kind });
+                        return result;
+                      }, `Shared with ${body.email}. They’ve been emailed.`)
+                    }
+                  />
+                ),
+              )}
 
-                <ShareFoldRow
-                  {...rowProps('access')}
-                  icon={<FiKey />}
-                  title={SHARE_ROW_TITLES.access}
-                  summary={accessSummary(role, sharing.linkAccess)}
-                >
-                  <section className='grid gap-2' aria-labelledby='people-with-access'>
-                    <h4 id='people-with-access' className='text-sm uppercase tracking-wide text-atlas-title'>
-                      People with access
-                    </h4>
-                    <ul className='grid divide-y divide-dashed divide-poster-brown/40'>
-                      {/* "Owner" sits in the role column, where the members' dropdowns are */}
-                      <li className={ACCESS_ROW_CLASS}>
-                        <span className='grid min-w-0'>
-                          <span className='truncate font-medium'>{isOwner ? 'You' : sharing.owner?.name || sharing.owner?.email || 'The owner'}</span>
-                          {!isOwner && sharing.owner?.name ? <span className='truncate text-xs opacity-80'>{sharing.owner.email}</span> : null}
-                        </span>
-                        <span className='px-3.5 opacity-80'>Owner</span>
-                      </li>
-                      {sharing.members.map((member) => (
-                        <ShareMemberRow
-                          key={member.userId}
-                          member={member}
-                          busy={busy || mustVerifyEmail}
-                          isYou={member.userId === currentUserId}
-                          locked={!isOwner && member.role === 'CO_OWNER' && member.userId !== currentUserId}
-                          onChangeRole={(next) => run(() => updateMember(resource, id, member.userId, next)).catch(() => {})}
-                          onRemove={() => setRemoving({ member })}
-                          onMakeOwner={canTransfer ? () => setNewOwner(member) : undefined}
-                        />
-                      ))}
-                      {sharing.invites.map((invite) => (
-                        <ShareInviteRow
-                          key={invite.id}
-                          invite={invite}
-                          busy={busy || mustVerifyEmail}
-                          onCancel={() => setRemoving({ invite })}
-                        />
-                      ))}
-                    </ul>
-                  </section>
+              {row(
+                'access',
+                <>
+                  <ul className='grid divide-y divide-dashed divide-atlas-gold-muted/50' aria-label='People with access'>
+                    {/* "Owner" sits in the role column, where the members' dropdowns are */}
+                    <li className={ACCESS_ROW_CLASS} data-access-owner=''>
+                      <PersonDisc person={owner} />
+                      <span className='grid min-w-0'>
+                        <span className={ROW_NAME}>{isOwner ? 'You' : owner.name || owner.email || 'The owner'}</span>
+                        {isOwner ? (
+                          owner.email ? <span className={ROW_LINE}>{owner.email}</span> : null
+                        ) : owner.name && owner.email ? (
+                          <span className={ROW_LINE}>{owner.email}</span>
+                        ) : null}
+                      </span>
+                      <span className='px-3 text-sm text-atlas-muted sm:col-span-2'>Owner</span>
+                    </li>
+                    {sharing.members.map((member) => (
+                      <ShareMemberRow
+                        key={member.userId}
+                        member={member}
+                        busy={busy || mustVerifyEmail}
+                        isYou={member.userId === currentUserId}
+                        locked={!isOwner && member.role === 'CO_OWNER' && member.userId !== currentUserId}
+                        onChangeRole={(next) => run(() => updateMember(resource, id, member.userId, next)).catch(() => {})}
+                        onRemove={() => setRemoving({ member })}
+                        onMakeOwner={canTransfer ? () => setNewOwner(member) : undefined}
+                      />
+                    ))}
+                    {sharing.invites.map((invite) => (
+                      <ShareInviteRow key={invite.id} invite={invite} busy={busy || mustVerifyEmail} onCancel={() => setRemoving({ invite })} />
+                    ))}
+                  </ul>
                   {sharing.shareCode ? (
-                    <p className='text-xs opacity-80'>
+                    <p className='text-xs text-atlas-muted'>
                       Share code <span className='font-mono font-semibold'>{sharing.shareCode}</span>
                     </p>
                   ) : null}
-                </ShareFoldRow>
+                </>,
+                { people },
+              )}
 
-                {/* A map on a blog or website, framed, with a link back to us (23 Nov 2026) */}
-                {isMap ? (
-                  <ShareFoldRow {...rowProps('embed')} icon={<FiCode />} title={SHARE_ROW_TITLES.embed}>
-                    <ShareEmbedBox shareCode={sharing.shareCode} name={name} linkOn={sharing.linkAccess === 'ANYONE_WITH_LINK'} />
-                  </ShareFoldRow>
-                ) : null}
-              </>
-            ) : null}
+              {/* A map on a blog or website, framed, with a link back to us (23 Nov 2026) */}
+              {isMap
+                ? row('embed', <ShareEmbedBox shareCode={sharing.shareCode} name={name} linkOn={sharing.linkAccess === 'ANYONE_WITH_LINK'} />, {
+                    linkOn: sharing.linkAccess === 'ANYONE_WITH_LINK',
+                  })
+                : null}
+            </>
+          ) : null}
 
-            {/* A map's slideshows of chosen photos, each with its own link (25 Nov 2026): its editors'.
-                No "Done" under it (14 Dec 2026, the user's wish): the close stamp, Escape or a press outside */}
-            {listsShows ? (
-              <ShareFoldRow {...rowProps('slideshows')} icon={<FiImage />} title={SHARE_ROW_TITLES.slideshows}>
-                <MapShowsSection mapId={id} locked={mustVerifyEmail} />
-              </ShareFoldRow>
-            ) : null}
-          </div>
+          {/* A map's slideshows of chosen photos, each with its own link (25 Nov 2026): its editors'.
+              No "Done" under it (14 Dec 2026, the user's wish): the close stamp, Escape or a press outside */}
+          {listsShows ? row('slideshows', <MapShowsSection mapId={id} locked={mustVerifyEmail} onCount={setShowCount} />, { shows: showCount }) : null}
         </div>
       ) : null}
 

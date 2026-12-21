@@ -205,7 +205,7 @@ test.describe('How photos are organised', () => {
     for (const { name, gps, takenAt } of photos) fs.writeFileSync(path.join(folder, name), (await makeJpeg(page, { name, gps, takenAt })).buffer);
     await page.locator('[data-scan-folder]').setInputFiles(folder);
     await expect(page.locator('[data-scan-found]')).toHaveAttribute('data-scan-found', '9');
-    await page.getByRole('button', { name: 'Colour in 2 countries' }).click();
+    await page.getByRole('button', { name: 'Add 2 countries to my map' }).click();
     await expect(page.locator('[data-scan-saved]')).toBeVisible();
 
     const trips = page.locator('[data-scan-trips]');

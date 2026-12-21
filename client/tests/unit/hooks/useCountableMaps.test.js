@@ -8,7 +8,7 @@ vi.mock('@/api/travelApi', () => ({ getMyMaps: vi.fn() }));
 beforeEach(() => vi.resetAllMocks());
 
 describe('useCountableMaps', () => {
-  it('offers the maps someone owns, co-owns or edits, saying which', async () => {
+  it('offers the maps someone owns, co-owns or edits, saying which, each with its own name', async () => {
     getMyMaps.mockResolvedValue({
       maps: [
         { id: 'm1', name: 'My map', role: 'OWNER' },
@@ -21,9 +21,9 @@ describe('useCountableMaps', () => {
     expect(result.current.loading).toBe(true);
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.options).toEqual([
-      { value: 'm1', label: 'My map' },
-      { value: 'm2', label: 'Our map (you co-own it)' },
-      { value: 'm3', label: 'Jo’s map (you edit it)' },
+      { value: 'm1', label: 'My map', name: 'My map' },
+      { value: 'm2', label: 'Our map (you co-own it)', name: 'Our map' },
+      { value: 'm3', label: 'Jo’s map (you edit it)', name: 'Jo’s map' },
     ]);
     expect(result.current.error).toBeNull();
   });

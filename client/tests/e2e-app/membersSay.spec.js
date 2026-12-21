@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.js';
+import { test, expect, HOME_TITLE } from './fixtures.js';
 
 // What members say, and the countries coloured in (docs/JOBS.md job 15; docs/API.md "Community
 // counts"). Mock mode counts the store's maps and 48,173 more of other people's; the quotes and
@@ -96,7 +96,7 @@ test.describe('What members say', () => {
   test('below the minimum, neither page says a count', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('mpv:mockColouredIn', '0'));
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Picture Your Travel' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: HOME_TITLE })).toBeVisible();
     expect(await countAnswered(page)).toEqual({ countriesColouredIn: null });
     await expect(page.locator('[data-community-count]')).toHaveCount(0);
     await page.goto('/pricing');

@@ -311,12 +311,12 @@ export const ANALYTICS_REDACTED_ROUTES = [
 // the SEO review, from each page's history). The guides' index takes the later of its own date
 // and its newest guide's check (scripts/lib/sitemapEntries.mjs).
 export const ROUTE_SITEMAP_META = {
-  [HOME_PAGE_URL]: { lastmod: '2026-11-29' },
+  [HOME_PAGE_URL]: { lastmod: '2026-12-21' },
   [ABOUT_PAGE_URL]: { lastmod: '2026-12-19' },
   [FAQ_PAGE_URL]: { lastmod: '2026-12-19' },
   [PRICING_PAGE_URL]: { lastmod: '2026-12-19' },
   [DAILY_LANDMARK_PAGE_URL]: { lastmod: '2026-12-19' },
   [CONTACT_PAGE_URL]: { lastmod: '2026-11-16' },
-  [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2026-12-19' },
+  [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2026-12-21' },
   [COUNTRIES_PAGE_URL]: { lastmod: '2026-12-19' },
 };
