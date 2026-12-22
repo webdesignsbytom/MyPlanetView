@@ -213,7 +213,10 @@ for x in (HX0 + 1.5, HX1 - 2.4):
 K.window(HX0, HY0 + 2.5, HF + 1.0, 1.0, 1.5, -1.0, 0.0, frame='white', glass='glass', sill=True, bars=False)
 K.opening('door', HX0 + 4.1, HY0, HF - 0.3, 1.0, 2.6, 0.0, -1.0, 'rect', 0.25)
 K.opening('white', HX0 + 4.1, HY0, HF - 0.45, 1.5, 2.95, 0.0, -1.0, 'rect', 0.18)
-K.chimney(HX0 + 1.2, HY1 - 1.0, HH, 1.3, w=0.8, role='white', cap='white')
+cx, cy = HX0 + 1.2, HY1 - 1.0                                              # the chimney, its cap and its flue
+K.box('white', cx - 0.4, cy - 0.4, cx + 0.4, cy + 0.4, HH, HH + 1.3)
+K.box('white', cx - 0.52, cy - 0.52, cx + 0.52, cy + 0.52, HH + 1.05, HH + 1.35)
+K.box('white', cx - 0.12, cy - 0.12, cx + 0.12, cy + 0.12, HH + 1.3, HH + 1.7)
 
 # ------------------------------------------------------------------ carob trees, shrubs; visitors
 for k, (x, y) in enumerate(((-23.5, 7.0), (22.5, 6.0), (-15.0, 19.0), (16.0, 17.0))):

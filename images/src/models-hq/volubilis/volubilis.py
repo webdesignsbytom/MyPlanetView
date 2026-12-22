@@ -268,7 +268,7 @@ for x, y, a in ((-7.5, 11.5, 0.3), (5.0, 22.5, 1.4), (-23.0, -2.0, 0.9)):       
                           matrix=Matrix.Translation(PL.p(x, y, 0.37)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
 
 # ------------------------------------------------------------------ olive trees, visitors
-for k, (x, y) in enumerate(((-22.0, -6.0), (-14.0, 23.0), (22.0, -10.0), (20.0, 21.0), (-9.0, -21.0), (10.0, -20.0))):
+for k, (x, y) in enumerate(((-6.0, 25.0), (22.0, -10.0), (-9.0, -21.0), (10.0, -20.0))):
     if PL.r(x, y) < PL.reach - 3.5:
         c = PL.p(x, y, height_m(x, y))
         tree(f'olive{k}', c.x, c.y, h=5.5 * S, r=3.0 * S, mat='vbOlive', z=c.z)

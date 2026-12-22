@@ -42,7 +42,9 @@ describe('modelsForPlace', () => {
   it('gives a country’s models its map draws, the tallest first, at most three', () => {
     const models = modelsForPlace('FR');
     expect(models).toHaveLength(3);
-    expect(models[0].id).toBe('eiffel-tower');
+    // The tallest of every model France's map draws (renders change heights: no one landmark named)
+    const drawn = LANDMARK_MODELS.filter((model) => model.maps.includes('FR') && model.onMap !== false);
+    expect(models[0].size).toBe(Math.max(...drawn.map((model) => model.size)));
     expect(models.every((model) => model.maps.includes('FR') && model.onMap !== false)).toBe(true);
     for (let i = 1; i < models.length; i++) expect(models[i - 1].size).toBeGreaterThanOrEqual(models[i].size);
   });

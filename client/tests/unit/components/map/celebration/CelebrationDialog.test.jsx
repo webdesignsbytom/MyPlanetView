@@ -6,6 +6,7 @@ import { medalUrl } from '@/utils/achievements/medalArt';
 import { LandmarkMarksContext } from '@/hooks/useLandmarkMarks';
 import { SplitUkProvider } from '@/hooks/useSplitUk';
 import { burstStars } from '@/utils/map/celebrations';
+import { modelsForPlace } from '@/utils/map/celebrationModels';
 import { withProviders } from '../helpers';
 
 // The landmarks the session has (useLandmarks: every one, or a place's)
@@ -175,7 +176,8 @@ describe('CelebrationDialog', () => {
       // The outline comes first, the models under it
       const models = [...dialog.querySelectorAll('[data-celebration-model]')];
       expect(models.map((img) => img.getAttribute('data-celebration-model'))).toHaveLength(3);
-      expect(models[0].getAttribute('data-celebration-model')).toBe('eiffel-tower');
+      // The tallest first: whichever of France's models stands tallest (renders change heights)
+      expect(models.map((img) => img.getAttribute('data-celebration-model'))).toEqual(modelsForPlace('FR').map((model) => model.id));
       expect(outline.compareDocumentPosition(models[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 

@@ -26,7 +26,26 @@ FY0, FY1 = -32.5, -21.0                               # the forum's south and no
 FX0, FX1 = -26.0, 19.5                                # and its west and east ends
 RY0, RY1 = -20.0, -16.5                               # the paved street
 
-M['phRuin'] = cavity(striped('phRuin', ['#c4b69c', '#bbac91', '#c4b69c', '#b8a98d', '#ad6a50'], 'Z', 0.314 / (1.4 * S), rough=0.85), 0.04, 0.4)
+def tops_plain(mat, colour):
+    """Gives a material's upward faces one plain colour (the broken tops of banded walls stay stone, not brick)."""
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    base = n['Principled BSDF'].inputs['Base Color']
+    src = base.links[0].from_socket
+    geo, sep, cmp, mix = n.new('ShaderNodeNewGeometry'), n.new('ShaderNodeSeparateXYZ'), n.new('ShaderNodeMath'), n.new('ShaderNodeMix')
+    cmp.operation = 'GREATER_THAN'
+    cmp.inputs[1].default_value = 0.6
+    mix.data_type = 'RGBA'
+    l.new(geo.outputs['Normal'], sep.inputs[0])
+    l.new(sep.outputs['Z'], cmp.inputs[0])
+    l.new(cmp.outputs[0], mix.inputs['Factor'])
+    l.new(src, mix.inputs[6])
+    mix.inputs[7].default_value = lin(colour)
+    l.new(mix.outputs[2], base)
+    return mat
+
+
+M['phRuin'] = cavity(tops_plain(banded(striped('phRuin', ['#c4b69c', '#bbac91', '#c4b69c', '#b8a98d', '#a4825f'], 'Z', 0.314 / (1.4 * S), rough=0.85), 'Z',
+                                       0.314 / (0.35 * S), strength=0.25), '#c1b398'), 0.04, 0.4)      # rubble banded with muted brown brick
 M['phStone'] = cavity(ashlar('phStone', '#d2c6ae', '#ab9f88', '#c7bba2', 1.0, 0.5, S), 0.02, 0.5)
 M['phMarble'] = cavity(material('phMarble', '#eee8dc', 0.45, vary='#e2dacb', vary_scale=18, bump=0.08, bump_scale=120), 0.02, 0.5)
 M['phFloor'] = ashlar('phFloor', '#e2dccf', '#bdb5a5', '#d8d1c2', 1.2, 0.9, S)

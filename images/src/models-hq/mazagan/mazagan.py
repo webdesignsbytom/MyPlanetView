@@ -25,7 +25,7 @@ WK, SILL, PT = 8.6, 9.3, 10.4                          # the rampart walk, the e
 T, BAT = 8.0, 1.8                                      # the rampart's thickness, the scarp's batter
 CURTAIN = 27.5                                         # how far each curtain runs back from its bastion
 
-M['mjWall'] = cavity(ashlar('mjWall', '#c8a773', '#b8976a', '#bf9c69', 1.7, 0.75, S, rough=0.88), 0.04, 0.42)     # big weathered ashlar courses
+M['mjWall'] = cavity(ashlar('mjWall', '#c8a773', '#bf9e6d', '#be9b68', 2.6, 0.95, S, rough=0.88), 0.04, 0.42)     # big weathered ashlar courses
 M['mjTrim'] = cavity(material('mjTrim', '#dcc597', 0.75, vary='#d0b888', vary_scale=14, bump=0.08, bump_scale=200), 0.02, 0.5)
 M['mjWhite'] = cavity(material('mjWhite', '#f4f0e6', 0.75, vary='#ebe6d9', vary_scale=14, bump=0.05, bump_scale=220), 0.02, 0.5)
 M['mjCream'] = cavity(material('mjCream', '#eadcbc', 0.8, vary='#e0d0ac', vary_scale=14, bump=0.05, bump_scale=220), 0.02, 0.5)
