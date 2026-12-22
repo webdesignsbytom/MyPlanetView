@@ -81,7 +81,7 @@ def pick(z, nz, x, y):
 
 
 land = ground_tile(lambda x, y: height_m(*plan_of(x, y)) * S, [M['paGrass'], M['paPave'], M['paRock'], M['paPath'], M['paGreen']], pick,
-                   rings=320, segs=960)
+                   rings=320, segs=960, side=lambda z, x, y: 3 if pick(z, 1.0, x, y) == 1 else pick(z, 1.0, x, y))   # the paving's edge shows the earth under it
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 

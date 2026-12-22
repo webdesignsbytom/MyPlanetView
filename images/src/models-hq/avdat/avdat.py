@@ -12,7 +12,7 @@
 # gate; tumbled blocks below the walls; the cliffs of layered limestone round the hilltop with the
 # burial caves cut in them, the scree below. At the hill's foot the Byzantine bathhouse with its
 # vaulted room and its well; the wadi below with the ancient farm's terraced fields behind their
-# stone dams, an orchard in two of them, acacias; the dark stony desert with its shrubs, the visitors'
+# stone dams, furrowed and sown, an orchard in two of them, acacias; the dark stony desert with its shrubs, the visitors'
 # path and people.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P avdat.py -- avdat-1024.png 1024 avdat.blend [samples]
@@ -24,7 +24,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(477578)
-PL = Plan(0.019, origin=(-4.0, -10.0))
+PL = Plan(0.0205, origin=(-4.0, -9.0))
 S = PL.S
 
 M['avStone'] = cavity(ashlar('avStone', '#e3d5b5', '#d3c4a2', '#d9caa8', 1.1, 0.5, S), 0.03, 0.45)
@@ -33,12 +33,12 @@ M['avTrim'] = cavity(material('avTrim', '#ece1c7', 0.75, vary='#dfd2b5', vary_sc
 M['avPave'] = ashlar('avPave', '#d6c7a6', '#b8a785', '#ccbc9a', 0.9, 0.7, S)
 M['avHamada'] = material('avHamada', '#806b55', 0.92, vary='#6b5846', vary_scale=60, bump=0.4, bump_scale=420)
 M['avSand'] = material('avSand', '#bba380', 0.9, vary='#ad9572', vary_scale=8, bump=0.2, bump_scale=300)
-M['avTop'] = material('avTop', '#a68c69', 0.9, vary='#977d5c', vary_scale=24, bump=0.3, bump_scale=300)
+M['avTop'] = material('avTop', '#8c7356', 0.9, vary='#7a6349', vary_scale=24, bump=0.35, bump_scale=300)
 M['avRock'] = layered('avRock', ['#c9ad86', '#9c8063', '#bb9d77', '#86694f', '#b09270'], scale=0.314 / (1.4 * S), distortion=1.2, rough=0.9, bump=0.5,
                       bump_scale=70, detail=2.0)
 M['avScree'] = material('avScree', '#97806a', 0.92, vary='#836d57', vary_scale=30, bump=0.45, bump_scale=200)
-M['avField'] = material('avField', '#ad9870', 0.92, vary='#9f8a63', vary_scale=40, bump=0.3, bump_scale=260)
-M['avCrop'] = material('avCrop', '#9d9b5e', 0.9, vary='#8b8c50', vary_scale=40, bump=0.35, bump_scale=200)
+M['avField'] = banded(material('avField', '#8d7250', 0.92, vary='#7b6243', vary_scale=40, bump=0.3, bump_scale=260), 'X', 0.314 / (1.6 * S), 0.35, 'SIN')
+M['avCrop'] = banded(material('avCrop', '#7e8f44', 0.9, vary='#6b7c38', vary_scale=40, bump=0.35, bump_scale=200), 'X', 0.314 / (1.6 * S), 0.4, 'SIN')
 M['avShade'] = material('avShade', '#3a2f26', 0.9)
 M['avShrub'] = material('avShrub', '#7d8550', 0.9, vary='#6b7342', vary_scale=14, bump=0.4, bump_scale=90)
 M['avAcacia'] = material('avAcacia', '#7b974a', 0.85, vary='#6c8840', vary_scale=14, bump=0.35, bump_scale=90)
@@ -93,7 +93,7 @@ def cliff(s):
 
 
 def wadi(x):
-    return -70.0 + 4.0 * math.sin(x / 16.0)
+    return -64.0 + 4.0 * math.sin(x / 16.0)
 
 
 def field(x):
@@ -402,7 +402,7 @@ klathe('shade', WX, WY, wz + 0.45, [(0.92, 0.0), (0.92, 0.07)], segs=16)
 for k in range(1, NF):
     x = FARM0 + FW * k
     y = wadi(x)
-    K.box('rubble', x - 0.35, y - 6.0, x + 0.35, y + 6.0, field_level(k) - 0.4, field_level(k - 1) + 0.5)
+    K.box('rubble', x - 0.35, y - 5.5, x + 0.35, y + 5.5, field_level(k) - 0.4, field_level(k - 1) + 0.5)
 for k in (1, 4):
     for i in range(4):
         for j in (-1, 1):
@@ -413,7 +413,7 @@ for k in (1, 4):
             K.blob('olive', x, y, z + 1.6, rng.uniform(0.8, 1.0), 0.75)
 
 # ------------------------------------------------------------------ the desert: shrubs, acacias, people
-for _ in range(170):
+for _ in range(340):
     x, y = rng.uniform(-82.0, 78.0), rng.uniform(-90.0, 70.0)
     if PL.r(x, y) > PL.reach - 2.5 or sval(x, y) < 0.95 or path_dist(x, y) < 2.2 or abs(y - wadi(x)) < 7.0:
         continue

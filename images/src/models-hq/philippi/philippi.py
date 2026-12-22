@@ -63,7 +63,8 @@ def pick(z, nz, x, y):
     return 4 if math.sin(X * 0.23) + math.sin(Y * 0.19 + X * 0.07) > 1.2 else 0
 
 
-land = ground_tile(lambda x, y: height_m(*plan_of(x, y)) * S, [M['phGrass'], M['phFloor'], M['phRoad'], M['phPath'], M['phGreen']], pick, rings=320, segs=960)
+land = ground_tile(lambda x, y: height_m(*plan_of(x, y)) * S, [M['phGrass'], M['phFloor'], M['phRoad'], M['phPath'], M['phGreen']], pick, rings=320, segs=960,
+                   side=lambda z, x, y: 3 if pick(z, 1.0, x, y) in (1, 2) else pick(z, 1.0, x, y))   # the paving's edge shows the earth under it, not a wall
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 
