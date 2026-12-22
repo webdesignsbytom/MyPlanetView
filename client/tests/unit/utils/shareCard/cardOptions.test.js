@@ -466,7 +466,9 @@ describe('the ticket designs’ words', () => {
     const card = badgeCardOptions({ key: 'countries-3', group: 'countries', earnedAt: '2026-12-22T10:00:00.000Z' }, map);
     expect(card.kind).toBe('badge');
     expect(card.ticket).toMatchObject({ kicker: 'New badge', corner: '22 DEC 2026', badgeCountries: ['FR', 'IT', 'ES'] });
-    expect(card.ticket.captions).toEqual([{ style: 'note', text: card.note }]);
+    // Its note under it, where it has one; a badge about anything else draws its icon
+    const continent = badgeCardOptions({ key: 'continent-south-america', group: 'continents' }, map);
+    expect(continent.ticket).toMatchObject({ corner: '', captions: [{ style: 'note', text: 'A first country in South America.' }], badgeCountries: null });
   });
 
   it('gives a goal its corner date and its places by name', () => {

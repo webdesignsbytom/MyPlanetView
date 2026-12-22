@@ -46,6 +46,11 @@ def soffit(x):
 # one piece with the base: the Grand Canal and the fondamente run out to the rim, its side theirs
 ground_tile(lambda x, y: Z0 - G + (QZ * S if abs(x) > SPAN * S else 0.0), [M['canal'], M['fondamenta']],
             lambda z, nz, x, y: 1 if abs(x) > SPAN * S else 0, rings=300, segs=900)
+RQ = (PLINTH_R - 0.006) / S - 0.3                                        # the quays' walls stop just inside the rim
+for sx in (-1, 1):                                                       # the quays' stone faces down into the canal, over the ground's step, and their coping
+    yh = math.sqrt(RQ ** 2 - (SPAN + 0.45) ** 2)
+    box(f'quayWall{sx}', M['fondamenta'], P(sx * (SPAN - 0.12), 0.0, (QZ - 0.4) / 2), (0.46 * S, 2 * yh * S, (QZ + 0.4) * S))
+    box(f'quayCoping{sx}', M['istrian'], P(sx * (SPAN - 0.05), 0.0, QZ + 0.06), (0.8 * S, 2 * yh * S, 0.16 * S))
 
 # ------------------------------------------------------------------ the bridge's body: the arch and the walkways' fill
 prof = [(-HALF, -0.5), (-SPAN, -0.5)] + [(x, soffit(x)) for x in [-SPAN + 2 * SPAN * k / 24 for k in range(25)]] + [(SPAN, -0.5), (HALF, -0.5)]

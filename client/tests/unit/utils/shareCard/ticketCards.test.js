@@ -106,12 +106,12 @@ describe('drawTicketCard', () => {
 
   it('draws the design’s own words over the card’s: a year cover’s year, trips and months', async () => {
     await drawTicketCard({ ...YEAR, design: 'yearStack' });
-    expect(texts()).toEqual(expect.arrayContaining(['2025', 'MY YEAR IN TRAVEL', 'Italian summer', 'Somewhere', 'JUL', 'TRIP', '2 TRIPS']));
+    expect(texts()).toEqual(expect.arrayContaining(['2025', 'My year in travel', 'Italian summer', '1 – 14 JULY 2025  ·  ITALY', 'Somewhere', 'JUL', 'TRIP', '2 TRIPS']));
     expect(texts()).not.toContain('2025 in travel');
     contexts = [];
     await drawTicketCard({ ...YEAR, design: 'yearShapesCream' });
     // A country with no month says none
-    expect(texts()).toEqual(expect.arrayContaining(['France', 'Italy', 'March', 'new']));
+    expect(texts()).toEqual(expect.arrayContaining(['France', 'Italy', 'March', 'NEW']));
     expect(texts().some((text) => String(text).includes('undefined'))).toBe(false);
   });
 

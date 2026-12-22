@@ -6,6 +6,7 @@ import RecapTag from '@/components/recap/RecapTag';
 import YearRecapDialog from '@/components/recap/YearRecapDialog';
 import { loadRangeRecap, loadYearRecap } from '@/utils/recap/recap';
 import { drawTicketCard } from '@/utils/shareCard/ticketCards';
+import { drawShareCard } from '@/utils/shareCard/drawShareCard';
 import { drawRecapStories } from '@/utils/recap/recapStories';
 import { DistanceUnitProvider } from '@/hooks/useDistanceUnit';
 
@@ -53,6 +54,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   window.localStorage.clear();
   drawTicketCard.mockReturnValue(new Promise(() => {}));
+  drawShareCard.mockReturnValue(new Promise(() => {}));
 });
 
 describe('RecapSlide', () => {
