@@ -21,7 +21,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(2391)
-PL = Plan(0.04, origin=(0.0, 0.0))
+PL = Plan(0.044, origin=(0.0, 0.0))
 S = PL.S
 
 M['btStone'] = cavity(ashlar('btStone', '#cfc3a6', '#a39579', '#c2b495', 1.2, 0.45, S), 0.03, 0.45)
@@ -39,27 +39,25 @@ M['btWater'] = material('btWater', '#3f8088', 0.06, vary='#4a8e92', vary_scale=4
 M['btPool'] = material('btPool', '#5a7552', 0.08, vary='#66805a', vary_scale=5, coat=0.8, bump=0.04, bump_scale=40)
 M['btBank'] = material('btBank', '#8b8259', 0.95, vary='#7b744f', vary_scale=10)
 M['btPave'] = ashlar('btPave', '#cdc2a8', '#a99d84', '#c1b59a', 1.1, 0.8, S)
-M['btMosaic'] = mosaic('btMosaic', ((0.45, '#e6d8b8'), (0.2, '#c9703f'), (0.15, '#d9a64e'), (0.1, '#7d5b3b'), (0.1, '#4d4740')), scale=180.0, mortar='#d9cfb8')
-M['btBorder'] = material('btBorder', '#3f3a35', 0.5, vary='#4a443d', vary_scale=60)
+M['btMosaic'] = mosaic('btMosaic', ((0.55, '#ece0c4'), (0.2, '#d9a95a'), (0.15, '#c98a5a'), (0.1, '#9a9088')), scale=260.0, mortar='#e2d8c2')
+M['btBorder'] = material('btBorder', '#4a4f57', 0.5, vary='#565b63', vary_scale=60)
 M['btOchre'] = material('btOchre', '#d29a4c', 0.5, vary='#c58c40', vary_scale=60)
 M['btReed'] = material('btReed', '#7c8c45', 0.8, vary='#a39a58', vary_scale=8)
-M['btHull'] = material('btHull', '#e9e4d8', 0.5, vary='#ddd7ca', vary_scale=20)
-M['btBoat'] = material('btBoat', '#3d6f96', 0.6, vary='#35648a', vary_scale=20)
 
-TX, TY = -3.0, 6.0                          # the theatre's middle
+TX, TY = -3.0, 5.0                          # the theatre's middle
 R0, R1, D, H, N = 5.4, 6.3, 0.72, 0.42, 14  # the orchestra, the first row, a row's depth and rise, the rows
 RT, ZT = R1 + N * D, N * H                  # the top row's back and height
 A0, A1 = math.radians(-8.0), math.radians(188.0)
 AXES = [math.radians(a) for a in (24.0, 57.0, 90.0, 123.0, 156.0)]
 HW, GAP = 0.42, 0.03                        # a stairway's half width, the joint beside it
 WL, CHL = -0.35, -1.4                       # the orchestra's water, the channel's
-BX, BY, BR_IN, BR_OUT, BFL = 7.0, -21.0, 6.6, 7.3, -0.45     # the baptistery: middle, wall, floor
-VX, VY = 21.5, 3.0                          # the Venetian tower
-CITY = [(-14.0, -28.0), (-27.6, -17.8), (-32.0, 0.0), (-31.0, 12.0)]
-PATHS = [([(-2.0, -38.0), (-3.5, -28.0), (-3.0, -16.0), (-3.0, -8.5)], 2.6),
-         ([(-3.0, -16.0), (8.0, -11.0), (15.0, -6.5), (VX, -2.5)], 2.4),
-         ([(-30.4, -35.5), (-20.8, -22.9), (-15.5, -16.5), (-3.0, -16.0)], 2.4),
-         ([(-3.0, -21.0), (BX - BR_OUT, BY)], 1.8)]
+BX, BY, BR_IN, BR_OUT, BFL = 6.0, -19.5, 6.6, 7.3, -0.3     # the baptistery: middle, wall, floor
+VX, VY = 19.5, 1.5                          # the Venetian tower
+CITY = [(-12.5, -26.5), (-24.5, -17.5), (-28.5, 0.0), (-27.5, 11.0)]
+PATHS = [([(-2.0, -36.0), (-3.5, -27.0), (-3.0, -15.0), (-3.0, -8.6)], 2.6),
+         ([(-3.0, -15.0), (8.0, -10.5), (14.0, -6.0), (VX, -3.2)], 2.4),
+         ([(-28.0, -34.5), (-18.5, -22.0), (-14.5, -17.0), (-3.0, -15.0)], 2.4),
+         ([(-3.0, -19.5), (BX - BR_OUT, BY)], 1.8)]
 
 
 # ------------------------------------------------------------------ the ground: grass, the hill, the channel, the orchestra's water, the baptistery's floor
@@ -73,7 +71,7 @@ def ease(t):
 
 
 def chx(Y):
-    return 27.0 + 0.12 * Y
+    return 25.0 + 0.12 * Y
 
 
 def hill(X, Y):
@@ -99,7 +97,7 @@ def gh(X, Y):
         return 0.0 if r < R1 - 0.05 else -0.5
     h = hill(X, Y)
     if r >= RT - 0.2:
-        h = max(h, (ZT - 0.12) * (1.0 - ease((r - RT) / 7.0)) * ease((Y - TY + 3.0) / 3.0))
+        h = max(h, (ZT - 0.12) * (1.0 - ease((r - RT - 1.5) / 8.0)) * ease((Y - TY + 5.0) / 3.0))
     if r < RT:
         h = min(h, ZT - 0.12)
     if math.hypot(X - BX, Y - BY) < BR_IN + 0.1:
@@ -170,14 +168,16 @@ def ring_solid(role, cx, cy, r0, r1, z0, z1, n=48):
         K.solid(role, [(cx + r * math.cos(a), cy + r * math.sin(a)) for r, a in ((r0, a0), (r1, a0), (r1, a1), (r0, a1))], z0, z1)
 
 
-def ruin_line(role, ax, ay, bx, by, t, hfun, z0=-0.4, step=1.1, q=0.45):
+def ruin_line(role, ax, ay, bx, by, t, hfun, z0=-0.4, step=1.1, q=0.3):
     """A ruined wall from a to b, t thick, in blocks about `step` long, each topped at hfun(fraction along) cut to whole courses."""
     L = math.hypot(bx - ax, by - ay)
     ux, uy = (bx - ax) / L, (by - ay) / L
-    n = max(1, round(L / step))
-    for i in range(n):
-        ta, tb = L * i / n, L * (i + 1) / n
-        top = max(q, round(hfun((ta + tb) / 2 / L) / q) * q)
+    cuts = [0.0]
+    while cuts[-1] < L - 1.4 * step:
+        cuts.append(cuts[-1] + step * rng.uniform(0.6, 1.4))
+    cuts.append(L)
+    for ta, tb in zip(cuts, cuts[1:]):
+        top = max(q, round((hfun((ta + tb) / 2 / L) + rng.uniform(-0.35, 0.35)) / q) * q)
         K.solid(role, [(ax + ux * s + uy * o, ay + uy * s - ux * o) for s, o in ((ta, -t / 2), (tb, -t / 2), (tb, t / 2), (ta, t / 2))], z0, top)
 
 
@@ -304,8 +304,8 @@ wall_run(*CITY[1], *CITY[2], lambda t: 4.3 + 0.5 * math.sin(8.0 * t + 0.5))
 wall_run(*CITY[2], *CITY[3], lambda t: 3.8 - 2.4 * t + 0.4 * math.sin(10.0 * t))
 LZ0, LZ1 = GZ + 2.2, GZ + 3.1           # the lintel
 WTOP = round((GZ + 4.8) / 0.9) * 0.9
-bm = K.bm('wall')
-for z0, z1, s0, s1, o in ((LZ0, LZ1, GS - 1.6, GS + 1.6, 0.12), (LZ1 - 0.05, WTOP, GS - GW - 0.02, GS + GW + 0.02, 0.0)):
+for role, z0, z1, s0, s1, o in (('quoin', LZ0, LZ1, GS - 1.6, GS + 1.6, 0.12), ('wall', LZ1 - 0.05, WTOP, GS - GW - 0.02, GS + GW + 0.02, 0.0)):
+    bm = K.bm(role)
     rings = [[bm.verts.new(PL.p(ax + ux * s + uy * sg * (half(z) + o), ay + uy * s - ux * sg * (half(z) + o), z)) for sg, z in ((-1, z0), (1, z0), (1, z1), (-1, z1))]
              for s in (s0, s1)]
     add_prism(bm, rings[0], rings[1])
@@ -355,11 +355,11 @@ for k in range(56):
     am = (a0 + a1) / 2
     if abs(math.atan2(math.sin(am - math.pi), math.cos(am - math.pi))) < 0.11:
         continue
-    top = max(0.3, round((0.9 + 0.6 * math.sin(2 * am + 1.0) + 0.35 * math.sin(5 * am + 0.4)) / 0.3) * 0.3)
+    top = max(0.25, round((0.6 + 0.35 * math.sin(2 * am + 1.0) + 0.25 * math.sin(5 * am + 0.4) + rng.uniform(-0.15, 0.15)) / 0.25) * 0.25)
     K.solid('rubble', [(BX + r * math.cos(a), BY + r * math.sin(a)) for r, a in ((BR_IN, a0), (BR_OUT, a0), (BR_OUT, a1), (BR_IN, a1))], BFL - 0.3, top)
 ring_solid('stone', BX, BY, 4.3, 4.9, BFL - 0.1, BFL + 0.22, 48)
 ring_solid('stone', BX, BY, 2.7, 3.3, BFL - 0.1, BFL + 0.22, 40)
-BROKEN = {3: 0.9, 7: 1.4, 12: 0.6, 18: 1.1, 21: 0.7}
+BROKEN = {3: 1.1, 7: 1.7, 12: 0.8, 18: 1.3, 21: 0.9}
 for k in range(24):
     inner = k >= 16
     r, n, j = (3.0, 8, k - 16) if inner else (4.6, 16, k)
@@ -368,7 +368,7 @@ for k in range(24):
     if k in BROKEN:
         cylinder(f'bapStump{k}', M['btGranite'], 0.21 * S, BROKEN[k] * S, PL.p(x, y, BFL + 0.2), segs=14, r2=0.2 * S)
     else:
-        column(f'bapCol{k}', M['btGranite'], *PL.xy(x, y), PL.p(0, 0, BFL + 0.2).z, 2.3 * S, 0.21 * S, cap_mat=M['btMarble'], segs=14)
+        column(f'bapCol{k}', M['btGranite'], *PL.xy(x, y), PL.p(0, 0, BFL + 0.2).z, 2.8 * S, 0.22 * S, cap_mat=M['btMarble'], segs=14)
 CROSS = [(-0.45, -1.3), (0.45, -1.3), (0.45, -0.45), (1.3, -0.45), (1.3, 0.45), (0.45, 0.45), (0.45, 1.3), (-0.45, 1.3), (-0.45, 0.45), (-1.3, 0.45), (-1.3, -0.45),
          (-0.45, -0.45)]
 K.solid('marble', [(BX + 1.25 * x, BY + 1.25 * y) for x, y in CROSS], BFL - 0.1, BFL + 0.3)
@@ -386,17 +386,16 @@ for k in range(26):
         a = rng.uniform(0.0, 2 * math.pi)
         bx_, by_ = X + 0.35 * math.cos(a), Y + 0.35 * math.sin(a)
         bar(f'reed{k}_{j}', M['btReed'], PL.p(bx_, by_, CHL - 0.1), PL.p(bx_ + 0.3 * math.cos(a), by_ + 0.3 * math.sin(a), CHL + rng.uniform(1.4, 2.3)), 0.09 * S)
-K.boat(chx(-12.0) + 4.5, -12.0, math.radians(84.0), length=5.0, hull='hull', cabin='boat')
-for k, (x, y, h, r, m) in enumerate(((-15.0, 26.0, 9.5, 3.4, 'leaf'), (-7.0, 29.5, 10.0, 3.6, 'leafDark'), (1.0, 28.5, 9.0, 3.4, 'leaf'), (9.0, 26.0, 10.0, 3.6, 'leafDark'),
-                                     (16.0, 21.0, 8.5, 3.2, 'leaf'), (-21.0, 22.0, 9.0, 3.2, 'leafDark'), (-24.5, 10.0, 8.0, 3.0, 'leaf'), (22.5, 15.0, 8.0, 3.0, 'leafDark'),
-                                     (-8.0, 22.5, 7.5, 2.8, 'leaf'), (6.0, 21.5, 7.0, 2.8, 'leaf'), (-26.0, 0.5, 6.5, 2.6, 'leafDark'), (17.0, -16.0, 5.5, 2.4, 'leaf'),
-                                     (-11.0, -26.0, 4.5, 2.2, 'leafDark'))):
+for k, (x, y, h, r, m) in enumerate(((-17.0, 21.5, 9.0, 3.3, 'leaf'), (-10.5, 25.5, 9.5, 3.4, 'leafDark'), (-2.0, 26.8, 8.0, 3.0, 'leaf'), (6.5, 24.5, 9.5, 3.4, 'leafDark'),
+                                     (13.5, 20.0, 8.0, 3.0, 'leaf'), (-22.5, 14.5, 8.5, 3.1, 'leafDark'), (-23.5, 4.0, 7.0, 2.7, 'leaf'), (19.5, 12.5, 7.5, 2.9, 'leafDark'),
+                                     (-6.0, 24.0, 6.0, 2.4, 'leafDark'), (2.5, 23.5, 6.5, 2.5, 'leaf'), (10.5, 23.0, 6.0, 2.3, 'leaf'), (16.0, -15.0, 5.5, 2.4, 'leaf'),
+                                     (-10.0, -24.5, 4.5, 2.0, 'leafDark'), (-19.0, 10.0, 5.0, 2.2, 'leaf'))):
     p = PL.p(x, y, gh(x, y))
     tree(f'tree{k}', p.x, p.y, h=h * S, r=r * S, z=p.z, mat=m)
-K.people([(-3.2, -30.0), (-2.6, -24.0), (-3.4, -13.0), (5.0, -12.5), (12.0, -8.0), (-18.0, -20.0), (-12.0, -16.0), (2.5, -19.5, BFL), (9.5, -23.5, BFL),
-          (-6.0, 14.0, 1.68), (1.0, 16.5, 2.94), (-9.0, 3.0, 0.0), (19.5, -3.0)], PL.people_scale(), seed=2391)
+K.people([(-3.2, -29.0), (-2.6, -23.0), (-3.4, -12.0), (5.0, -11.5), (12.0, -7.0), (-16.5, -19.0), (-11.0, -16.0), (1.8, -18.5, BFL), (8.5, -22.5, BFL),
+          (-6.0, 13.0, 1.68), (1.0, 15.5, 2.94), (-9.0, 2.0, 0.0), (17.5, -4.0)], PL.people_scale(), seed=2391)
 K.build({'stone': M['btStone'], 'wall': M['btWall'], 'rubble': M['btRubble'], 'quoin': M['btQuoin'], 'marble': M['btMarble'], 'gravel': M['btGravel'],
-         'shade': M['shadow'], 'door': M['door'], 'hull': M['btHull'], 'boat': M['btBoat']})
+         'shade': M['shadow'], 'door': M['door']})
 
 R = Matrix.Rotation(math.radians(-20.0), 4, 'Z')
 for ob in [land] + list(set(bpy.data.objects) - BEFORE):

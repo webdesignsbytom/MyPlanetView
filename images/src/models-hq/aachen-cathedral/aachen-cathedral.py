@@ -2,10 +2,10 @@
 # Charlemagne's Palatine Chapel in its warm coursed stone: the sixteen-sided ambulatory on its blue-stone
 # plinth, its two storeys of round-arched windows between corner lesenes, the string course and the
 # cornice, its coursed slate roof rising to the octagon; the octagon with its pilasters, its tall
-# round-arched windows under their archivolts, the moulded cornice, the eight stone gables with their
+# round-arched windows with their glazing bars under their archivolts, the moulded cornice, the eight stone gables with their
 # coping, crockets, finials and round windows, the slate roof folding between them, the eight-sided slate
 # dome with its lead ribs and the lantern with its arched openings, bell cap, ball and cross. To the east
-# the Gothic choir, the "glass house": its thirteen windows twenty-odd metres tall with four lights,
+# the Gothic choir, the "glass house": its thirteen leaded windows twenty-odd metres tall with four lights,
 # transoms and a tracery oculus, the blind arcading under them, the stepped buttresses rising to piers
 # with crocketed pinnacles, the traceried gables (wimpergs) over every window and the balustrade along the
 # eaves, the steep coursed slate roof with its dormers, its stone west gable and the open ridge turret
@@ -36,7 +36,7 @@ M['acTrim'] = cavity(material('acTrim', '#e9e1cf', 0.7, vary='#dcd3be', vary_sca
 M['acBlue'] = cavity(ashlar('acBlue', '#7f807d', '#6d6d6a', '#767774', 1.2, 0.55, S), 0.02, 0.5)
 M['acSlate'] = cavity(banded(material('acSlate', '#4b5664', 0.55, vary='#414b58', vary_scale=14, bump=0.12, bump_scale=220), 'Z', 0.314 / (0.45 * S), strength=0.3), 0.02, 0.55)
 M['acLead'] = material('acLead', '#9da3a6', 0.45, vary='#8f9598', vary_scale=10, metallic=0.3)
-M['acGlass'] = material('acGlass', '#3f5468', 0.3, vary='#4e6479', vary_scale=5)
+M['acGlass'] = ashlar('acGlass', '#41566b', '#2c343d', '#4f657b', 0.45, 0.6, S, rough=0.3)
 M['acShade'] = material('acShade', '#2c2926', 0.85)
 M['acLouvre'] = banded(material('acLouvre', '#4a3b2e', 0.8, vary='#3e3126', vary_scale=20), 'Z', 0.314 / (0.35 * S), strength=0.7)
 M['acCopper'] = banded(material('acCopper', '#6ea58e', 0.5, vary='#5e957e', vary_scale=12, metallic=0.2), 'Z', 0.314 / (0.5 * S), strength=0.25)
@@ -169,6 +169,9 @@ for k in range(8):
     fx, fy = fr * nx, fr * ny
     if nx < 0.9:
         K.window(fx, fy, AZ + 6.3, 3.2, 7.4, nx, ny, shape='round', frame='trim', glass='glass', bars=False)
+        K.opening('trim', fx, fy, AZ + 6.3, 0.16, 7.4, nx, ny, 'rect', 0.44)                    # its glazing bars
+        for z in (AZ + 8.7, AZ + 11.1):
+            K.opening('trim', fx, fy, z, 3.2, 0.14, nx, ny, 'rect', 0.43)
         K.relief('trim', fx, fy, nx, ny, -0.2, 0.42, [(u, AZ + 5.9 + z) for u, z in K.arch_band(4.2, 8.5, 4.8, 8.85, 'round')])
     K.relief('slate', fx, fy, nx, ny, -(fr - 1.2), 0.1, coursed_profile(-GW / 2 + 0.15, GW / 2 - 0.15, DZ1 - 0.2, 0.0, DZ1 + 5.3, 7, lip=0.12))
     gable(fx, fy, nx, ny, GW - 0.6, DZ1 - 0.2, 5.6, wall='oct', d0=-0.3, d1=0.35, oculus=1.2)

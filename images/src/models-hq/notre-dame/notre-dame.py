@@ -28,8 +28,9 @@ M['seine'] = material('seine', '#4f8f8a', 0.06, vary='#5c9c95', vary_scale=4, co
 
 SOUTH = 0.62         # the island's south quay: the Seine beyond it
 BANK = 1.12          # the Left Bank's quay
-Z = G + 0.078        # the island's top
-WL = 0.004           # the Seine, above G
+Z = G + 0.048        # the island's top
+WL = -0.026          # the Seine, above G (below it: the quays stand 0.074 over the water)
+ZW = G + WL
 QW = 0.012           # half a quay wall's thickness
 
 # ------------------------------------------------------------------ the island, the Seine, the Left Bank: one piece with the base
@@ -54,7 +55,7 @@ RQ = PLINTH_R - 0.012
 BY = -0.74           # the Petit-Pont's middle
 for k, (x0, side) in enumerate(((SOUTH, 1), (BANK, -1))):
     yh = math.sqrt(RQ ** 2 - (x0 + QW) ** 2)
-    box(f'quayWall{k}', M['quayWall'], (x0, 0.0, (G + WL - 0.004 + Z + 0.001) / 2), (2 * QW, 2 * yh, Z + 0.001 - (G + WL - 0.004)), bevel=0.002)
+    box(f'quayWall{k}', M['quayWall'], (x0, 0.0, (ZW - 0.004 + Z + 0.001) / 2), (2 * QW, 2 * yh, Z + 0.001 - (ZW - 0.004)), bevel=0.002)
     for j, (y0, y1) in enumerate(((-yh, BY - 0.07), (BY + 0.07, yh))):
         box(f'parapet{k}{j}', M['quay'], (x0 + side * QW / 2, (y0 + y1) / 2, Z + 0.012), (QW, y1 - y0, 0.024), bevel=0.002)
 # the bouquinistes' green boxes on the Left Bank's parapet, and its plane trees
@@ -68,18 +69,18 @@ for k in range(8):
     if math.hypot(x, y) < 1.38:
         tree(f'quayTree{k}', x, y, h=0.22, r=0.07, z=Z)
 # the Petit-Pont: one stone arch over the Seine, by the parvis
-prof = [(SOUTH - 0.02, G - 0.004), (SOUTH + 0.06, G - 0.004)]
+prof = [(SOUTH - 0.02, ZW - 0.008), (SOUTH + 0.06, ZW - 0.008)]
 for j in range(17):
     a = math.pi - math.pi * j / 16
-    prof.append(((SOUTH + BANK) / 2 + 0.19 * math.cos(a), G + 0.002 + 0.05 * math.sin(a)))
-prof += [(BANK - 0.06, G - 0.004), (BANK + 0.02, G - 0.004), (BANK + 0.02, Z + 0.004), (SOUTH - 0.02, Z + 0.004)]
+    prof.append(((SOUTH + BANK) / 2 + 0.19 * math.cos(a), ZW - 0.002 + 0.05 * math.sin(a)))
+prof += [(BANK - 0.06, ZW - 0.008), (BANK + 0.02, ZW - 0.008), (BANK + 0.02, Z + 0.004), (SOUTH - 0.02, Z + 0.004)]
 bm = bmesh.new()
 add_prism(bm, [bm.verts.new((x, BY - 0.07, z)) for x, z in prof], [bm.verts.new((x, BY + 0.07, z)) for x, z in prof])
 finish('petitPont', bm, M['quay'], bevel=0.003, smooth_sides=False)
 for s_ in (-1, 1):
     box(f'bridgeParapet{s_}', M['quay'], ((SOUTH + BANK) / 2, BY + s_ * 0.064, Z + 0.016), (BANK - SOUTH + 0.04, 0.012, 0.024), bevel=0.002)
 # the trees on the island's lawns
-for k, (x, y) in enumerate(((-0.25, 1.24), (0.05, 1.3), (0.32, 1.2), (-1.1, 0.75), (-1.22, 0.3), (-1.25, -0.2), (-0.8, 1.15))):
+for k, (x, y) in enumerate(((-0.25, 1.24), (0.05, 1.3), (0.32, 1.2), (-1.1, 0.75), (-1.22, 0.3), (-1.25, -0.2), (-0.78, 1.1))):
     tree(f'tree{k}', x, y, h=0.2, r=0.08, z=Z)
 
 # ------------------------------------------------------------------ the cathedral

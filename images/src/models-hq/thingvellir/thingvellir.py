@@ -25,7 +25,7 @@ setup(base=False)
 rng = random.Random(1152)
 PL = Plan(0.042, origin=(0.0, 0.0))
 S = PL.S
-ROT = math.radians(-18.0)             # the scene is turned at the end so the wall faces the camera
+ROT = math.radians(-10.0)             # the scene is turned at the end so the wall faces the camera
 
 
 def node_of(mat, kind):
@@ -58,16 +58,16 @@ def mottle(mat, colour, scale, lo=0.5, hi=0.68):
 
 
 # ------------------------------------------------------------------ materials
-M['tvHeath'] = mottle(mottle(material('tvHeath', '#7f9158', 0.93, vary='#6c7d4b', vary_scale=80, bump=0.5, bump_scale=700),
-                             '#a3a86c', 240, 0.56, 0.7), '#5d5f55', 330, 0.66, 0.74)
-M['tvGrass'] = mottle(mottle(material('tvGrass', '#6f9a47', 0.92, vary='#5f893d', vary_scale=90, bump=0.45, bump_scale=700),
-                             '#8bb05a', 260, 0.56, 0.7), '#557a37', 150, 0.6, 0.72)
+M['tvHeath'] = mottle(mottle(mottle(material('tvHeath', '#7b8f55', 0.93, vary='#687b48', vary_scale=60, bump=0.6, bump_scale=800),
+                                    '#a9ad70', 170, 0.55, 0.67), '#56604a', 420, 0.65, 0.72), '#93a45e', 35, 0.58, 0.72)
+M['tvGrass'] = mottle(mottle(mottle(material('tvGrass', '#6c9946', 0.92, vary='#5a873b', vary_scale=60, bump=0.6, bump_scale=800),
+                                    '#8db55c', 300, 0.52, 0.66), '#4c7534', 120, 0.6, 0.72), '#a3c06a', 700, 0.62, 0.7)
 M['tvMoss'] = mottle(material('tvMoss', '#7f9a52', 0.95, vary='#91a65c', vary_scale=60, bump=0.6, bump_scale=500), '#64793f', 200, 0.55, 0.7)
 M['tvBasaltA'] = cavity(thatch('tvBasaltA', '#5c5e5a', '#3d3f3d', scale=55.0, streak=9.0, rough=0.85, bump=0.5), 0.03, 0.4)
 M['tvColumn'] = cavity(banded(material('tvColumn', '#53554f', 0.8, vary='#62635c', vary_scale=30, bump=0.3, bump_scale=300), 'Z', 0.314 / (0.55 * S), strength=0.45), 0.02, 0.4)
 M['tvColumnTop'] = material('tvColumnTop', '#6f7068', 0.85, vary='#7d8a5a', vary_scale=40, bump=0.3, bump_scale=300)
 M['tvBasaltB'] = cavity(thatch('tvBasaltB', '#64655f', '#464844', scale=45.0, streak=6.0, rough=0.85, bump=0.5), 0.03, 0.4)
-M['tvBasaltC'] = cavity(masonry('tvBasaltC', '#5f5b55', '#2e2d2b', scale=16.0, rough=0.88, vary='#6c6760'), 0.03, 0.4)
+M['tvBasaltC'] = cavity(masonry('tvBasaltC', '#65615a', '#47443f', scale=10.0, rough=0.88, vary='#716c64'), 0.03, 0.4)
 M['tvScoria'] = material('tvScoria', '#6d5a4b', 0.92, vary='#5d4c40', vary_scale=40, bump=0.6, bump_scale=300)
 M['tvCleft'] = material('tvCleft', '#2a2b29', 0.9, vary='#353633', vary_scale=40)
 M['tvTalus'] = mottle(material('tvTalus', '#6d6c65', 0.95, vary='#5c5b55', vary_scale=120, bump=0.8, bump_scale=500), '#7d8c55', 90, 0.6, 0.72)
@@ -78,7 +78,7 @@ M['tvBank'] = mottle(material('tvBank', '#8a8478', 0.95, vary='#77726a', vary_sc
 M['tvFall'] = thatch('tvFall', '#f4f8f8', '#a8cad3', scale=380.0, streak=25.0, rough=0.3, bump=0.25)
 M['tvFoam'] = material('tvFoam', '#eef4f4', 0.6)
 M['tvMist'] = material('tvMist', '#f3f7f8', 0.7)
-M['tvMist'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = 0.35
+M['tvMist'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = 0.3
 M['tvBlock'] = cavity(material('tvBlock', '#4f514d', 0.85, vary='#5f605a', vary_scale=40, bump=0.5, bump_scale=200), 0.03, 0.45)
 M['tvWetRock'] = material('tvWetRock', '#3c3e3c', 0.35, vary='#4a4b47', vary_scale=40, bump=0.3, bump_scale=200)
 M['tvBoard'] = cavity(banded(material('tvBoard', '#f1efe7', 0.7, vary='#e6e3d9', vary_scale=40, bump=0.05, bump_scale=200), 'Z', 0.314 / (0.17 * S), strength=0.4), 0.02, 0.5)
@@ -120,19 +120,29 @@ def lerp(a, b, t):
 
 def face(X):
     """Where the Almannagjá wall's foot runs (its y)."""
-    return 16.5 + 0.8 * math.sin(0.15 * X) + 0.5 * math.sin(0.37 * X + 1.0)
+    return 16.5 + 0.8 * math.sin(0.15 * X) + 0.5 * math.sin(0.37 * X + 1.0) - 0.0025 * X * X
+
+
+def lip_y(X):
+    """Where the Lögberg block's lip over the gorge runs (its y)."""
+    return face(X) - 7.0 + 0.4 * math.sin(0.5 * X)
+
+
+def shore(X):
+    """Where Þingvallavatn's shore runs across the front of the tile (the lake lies below this y)."""
+    return -2.0 - (X + 36.0) * 0.81 + 1.4 * math.sin(0.3 * X) + 0.8 * math.sin(0.7 * X + 1.0)
 
 
 def ztop(X):
-    return 11.5 + 0.3 * math.sin(0.13 * X)
+    return 11.5 + 0.5 * math.sin(0.13 * X) + 0.25 * math.sin(0.41 * X + 2.0)
 
 
 def zA(X):
-    return 3.95 + 0.3 * math.sin(0.21 * X + 1.0)
+    return 3.95 + 0.45 * math.sin(0.21 * X + 1.0) + 0.2 * math.sin(0.53 * X)
 
 
 def zB(X):
-    return 7.95 + 0.25 * math.sin(0.17 * X + 3.0)
+    return 7.95 + 0.4 * math.sin(0.17 * X + 3.0) + 0.2 * math.sin(0.47 * X + 1.0)
 
 
 def fA(X):
@@ -148,7 +158,7 @@ def fC(X):
 
 
 FALL_X = -2.5
-CLEFTS = [(-27.5, 0.8, 1.5), (-20.0, 0.6, 1.1), (-10.5, 0.9, 1.7), (FALL_X, 3.2, 0.5), (7.0, 0.7, 1.2), (13.5, 0.9, 1.6), (21.5, 0.6, 1.1),
+CLEFTS = [(-27.5, 0.8, 1.5), (-20.0, 0.6, 1.1), (-10.5, 0.9, 1.7), (FALL_X, 3.8, 0.5), (7.0, 0.7, 1.2), (13.5, 0.9, 1.6), (21.5, 0.6, 1.1),
           (27.5, 0.8, 1.4)]
 CRACKS = [(-28.0, -9.0, 5.2), (10.0, 26.0, 5.8)]          # open fissures across the plateau: from x, to x, how far behind the wall's foot
 
@@ -224,12 +234,13 @@ def point_on(segs, s):
 
 POOL = (FALL_X, face(FALL_X) - 2.6, 3.0)
 WL0 = -0.25                                                  # the pool's water
+WLL = -0.55                                                  # the lake's
 WLT = ztop(FALL_X) - 0.8                                     # the river's water on the plateau
 TOP = segs_of([(-6.5, 40.0), (-5.6, 31.0), (-3.8, 23.5), (FALL_X, face(FALL_X) + 1.5)])
 RIVER = segs_of([(POOL[0], POOL[1]), (-1.5, 9.0), (-3.4, 3.0), (-2.4, -3.0), (0.2, -9.5), (1.6, -15.5), (0.4, -21.5), (0.8, -28.0), (0.2, -42.0)])
-PATHS = [(segs_of([(-36.0, 13.4), (-20.0, 12.8), (-9.5, 12.6), (-6.0, 11.0), (-6.6, 5.0), (-6.4, -1.0), (-5.6, -6.0)]), 0.75),
+PATHS = [(segs_of([(X, face(X) - 3.7) for X in (-38.0, -30.0, -22.0, -15.0, -10.0)] + [(-6.0, 10.3), (-6.6, 5.0), (-6.4, -1.0), (-5.6, -6.0)]), 0.75),
          (segs_of([(2.9, -6.0), (6.5, -12.5), (10.5, -20.8), (16.5, -21.2), (16.5, -19.3)]), 0.65),
-         (segs_of([(2.9, -6.0), (3.9, -1.0), (5.0, 2.3), (28.5, 2.3)]), 0.7)]
+         (segs_of([(2.9, -6.0), (3.9, -1.0), (5.0, 2.1), (28.5, 2.1)]), 0.7)]
 FIELD = (2.5, -24.0)                                         # the home field: x beyond, y beyond
 
 
@@ -251,7 +262,7 @@ def lip(X, Y, f, fl):
     fade = ease((-5.0 - X) / 4.0)
     if fade <= 0.0:
         return fl
-    ye = f - 7.0 + 0.4 * math.sin(0.5 * X)
+    ye = lip_y(X)
     if Y < ye - 9.0 or Y > ye + 0.45:
         return fl
     if Y <= ye:
@@ -273,7 +284,7 @@ def gh(X, Y):
         d, s = near(TOP, X, Y)
         if d < 2.6:
             z = min(z, WLT if d < 1.4 else WLT + 1.2 * ease((d - 1.4) / 1.2))
-    if Y < f + fA(X) - 0.05:
+    if Y < f + cleft(X) + fA(X) - 0.05:
         dp = math.hypot(X - POOL[0], Y - POOL[1])
         if dp < POOL[2] + 1.6:
             z = min(z, WL0 if dp < POOL[2] else WL0 + 0.12 + 1.4 * ease((dp - POOL[2]) / 1.6))
@@ -282,6 +293,9 @@ def gh(X, Y):
         if d < hw + 1.3:
             w = wlr(s)
             z = min(z, w if d < hw else w + 0.1 + 0.4 * ease((d - hw) / 1.3))
+    ds = shore(X) - Y
+    if ds > -2.2:
+        z = min(z, WLL if ds > 0.0 else WLL + 0.12 + 0.45 * ease(-ds / 2.2))
     return z
 
 
@@ -309,9 +323,11 @@ def strata(X, zm):
 
 def is_water(X, Y, zm):
     f = face(X)
+    if Y < shore(X) + 0.05 and zm < WLL + 0.04:
+        return True
     if Y > f and zm < WLT + 0.04 and near(TOP, X, Y)[0] < 1.45:
         return True
-    if Y < f + fA(X) and zm < WL0 + 0.04:
+    if Y < f + cleft(X) + fA(X) and zm < WL0 + 0.04:
         if math.hypot(X - POOL[0], Y - POOL[1]) < POOL[2] + 0.05:
             return True
         d, s = near(RIVER, X, Y)
@@ -338,7 +354,7 @@ def pick(z, nz, x, y):
     if Y > f - 0.2 and zm > 2.5:
         return MOSS
     d, s = near(RIVER, X, Y)
-    if Y < f and d < hwr(s) + 0.6:
+    if Y < f and (d < hwr(s) + 0.6 or Y < shore(X) + 1.6):
         return BANK
     if Y > f - 3.4 and zm > floor_z(X, Y, f) + 0.12:
         return TALUS
@@ -355,9 +371,9 @@ def side(z, x, y):
     zm = z / S
     if is_water(X, Y, zm + 0.02):
         return WATER
-    if zm > 1.2:
+    if Y > face(X) - 0.5:
         return strata(X, zm)
-    return SOIL if zm < -0.6 else (GRASS if X > FIELD[0] and Y > FIELD[1] else HEATH)
+    return GRASS if X > FIELD[0] and Y > FIELD[1] else HEATH
 
 
 land = ground_tile(lambda x, y: gh(*plan_of(x, y)) * S,
@@ -549,7 +565,7 @@ def bargeboards(xc, y, hw, h, rise, eave=0.3, ny=-1.0):
     K.relief('trim', xc, y, 0.0, ny, -0.05, 0.12, [(-0.07, h + rise - 0.3), (0.07, h + rise - 0.3), (0.07, h + rise + 0.55), (0.0, h + rise + 0.8), (-0.07, h + rise + 0.55)])
 
 
-FY, BY, HW, HWALL, RISE = 3.6, 11.0, 2.3, 3.0, 3.5
+FY, BY, HW, HWALL, RISE = 2.8, 10.0, 2.3, 3.0, 3.5
 UNITS = [5.6 + 2 * HW * j for j in range(5)]
 K.band('stone', [(UNITS[0] - HW, FY), (UNITS[-1] + HW, FY), (UNITS[-1] + HW, BY), (UNITS[0] - HW, BY)], -0.2, 0.45, 0.1)
 for j, xc in enumerate(UNITS):
@@ -587,6 +603,7 @@ for x in (CX - CW, CX + CW):
         K.window(x, y, 1.35, 0.95, 1.85, -1.0 if x < CX else 1.0, 0.0, shape='rect', frame='green', glass='glass', sill=True, hood='pediment', bars=True, depth=0.22)
 sheet_gable(CX, CY0, CY1, CW, CH, CR, over=0.25, eave=0.35, courses=5)
 bargeboards(CX, CY1 + 0.25, CW, CH, CR, eave=0.35, ny=1.0)
+bargeboards(CX, CY0 - 0.25, CW, CH, CR, eave=0.35)
 TX0, TX1, TY0, TY1 = CX - 1.6, CX + 1.6, CY0 - 3.3, CY0 + 0.1
 TO = [(TX0, TY0), (TX1, TY0), (TX1, TY1), (TX0, TY1)]
 K.box('board', TX0, TY0, TX1, TY1, -0.2, 5.4)
@@ -625,7 +642,7 @@ for x0, y0, x1, y1 in ((YX0, YY0, CX - GATE, YY0 + 0.6), (CX + GATE, YY0, YX1, Y
     else:
         K.prism_y('turf', y0 - 0.04, y1 + 0.04, [(x0 - 0.04, 0.72), (x1 + 0.04, 0.72), (x1 - 0.08, 0.94), (x0 + 0.08, 0.94)])
 for s in (-1, 1):
-    gx = CX + s * (GATE + 0.25)
+    gx = CX + s * (GATE + 0.22)
     K.box('trim', gx - 0.25, YY0 - 0.05, gx + 0.25, YY0 + 0.65, -0.2, 1.4)
     K.hip('trim', gx - 0.3, YY0 - 0.1, gx + 0.3, YY0 + 0.7, 1.4, 0.35, over=0.0)
 for k, (x, y) in enumerate([(11.4 + 1.3 * (i % 2), -17.0 + 2.6 * (i // 2)) for i in range(12)] + [(20.8 + 1.3 * (i % 2), -17.0 + 2.6 * (i // 2)) for i in range(12)]):
@@ -638,7 +655,8 @@ for k, (x, y) in enumerate([(11.4 + 1.3 * (i % 2), -17.0 + 2.6 * (i // 2)) for i
     K.box('turf', x - 0.45, y + 0.15, x + 0.45, y + 1.7, -0.1, 0.12)
 
 # ------------------------------------------------------------------ the Lögberg: flagpole and flag, viewing deck, boardwalk; the footbridge
-FPX, FPY = -15.8, 8.5
+FPX = -17.6
+FPY = lip_y(FPX) - 0.7
 FPZ = gh(FPX, FPY)
 K.box('stone', FPX - 0.5, FPY - 0.5, FPX + 0.5, FPY + 0.5, FPZ - 0.3, FPZ + 0.25)
 cylinder('flagpole', M['tvTrim'], 0.08 * S, 8.0 * S, PL.p(FPX, FPY, FPZ + 0.25), segs=10, r2=0.05 * S)
@@ -646,7 +664,7 @@ lathe('flagpoleKnob', M['tvGilt'], [(0.0, 0.0), (0.16 * S, 0.1 * S), (0.16 * S, 
 FLAG = bmesh.new()
 US = sorted({0.0, 7 / 25, 8 / 25, 10 / 25, 11 / 25, 1.0} | {k / 10 for k in range(1, 10)})
 VS = sorted({0.0, 7 / 18, 8 / 18, 10 / 18, 11 / 18, 1.0} | {k / 6 for k in range(1, 6)})
-FW, FH, FA = 2.0, 1.45, math.radians(-30.0)
+FW, FH, FA = 2.0, 1.45, math.radians(-10.0)
 grid = [[FLAG.verts.new(PL.p(FPX + 0.1 + u * FW * math.cos(FA) - 0.18 * math.sin(u * 7.0) * u * math.sin(FA),
                               FPY + u * FW * math.sin(FA) + 0.18 * math.sin(u * 7.0) * u * math.cos(FA), FPZ + 7.9 - v * FH - 0.15 * u * u)) for u in US] for v in VS]
 for i in range(len(VS) - 1):
@@ -657,7 +675,8 @@ for i in range(len(VS) - 1):
         FLAG.faces.new((grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j])).material_index = 2 if red else (1 if white else 0)
 multi('flag', FLAG, [M['tvFlagBlue'], M['tvFlagWhite'], M['tvFlagRed']], smooth=True)
 # the viewing deck on the lip and the boardwalk up to it
-DX0, DY0 = -14.6, 7.4
+DX0 = -14.6
+DY0 = lip_y(DX0) - 1.6
 DZ = max(gh(x, y) for x in (DX0 - 1.6, DX0 + 1.6) for y in (DY0 - 1.2, DY0 + 1.2)) + 0.3
 K.box('wood', DX0 - 1.8, DY0 - 1.3, DX0 + 1.8, DY0 + 1.3, DZ - 0.1, DZ)
 for x, y in ((DX0 - 1.7, DY0 - 1.2), (DX0 + 1.7, DY0 - 1.2), (DX0 - 1.7, DY0 + 1.2), (DX0 + 1.7, DY0 + 1.2)):
@@ -698,7 +717,7 @@ while x < BX1:
     x += 0.26
 
 # ------------------------------------------------------------------ people
-SPOTS = [(-1.0, BYC, 1.0), (7.5, -13.5), (13.0, -21.0), (16.5, -20.5), (10.0, 2.3), (20.0, 2.0), (-6.3, 8.5, gh(-6.3, 8.5)), (-14.0, 12.6, gh(-14.0, 12.6)),
+SPOTS = [(-1.0, BYC, 1.0), (7.5, -13.5), (13.0, -21.0), (16.5, -20.5), (10.0, 2.1), (20.0, 2.0), (-6.3, 8.5, gh(-6.3, 8.5)), (-14.0, 12.6, gh(-14.0, 12.6)),
          (DX0 - 0.6, DY0 - 0.2, DZ), (DX0 + 0.8, DY0 + 0.3, DZ), (-9.0, 4.4, gh(-9.0, 4.4) + 0.3), (-5.2, 1.0, gh(-5.2, 1.0))]
 K.people(SPOTS, PL.people_scale(), seed=1152)
 

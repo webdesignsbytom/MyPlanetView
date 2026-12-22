@@ -72,7 +72,7 @@ M['cvOar'] = material('cvOar', '#b08a5a', 0.7)
 Z0 = 0.06                       # the square's level above the turf
 SEA = -0.55                     # the sea's
 PF = -7.5                       # the square's front, where the beach begins
-PX, PY, F = 1.0, -2.0, 1.4      # the pillory, and how much larger than life it is drawn
+PX, PY, F = 7.2, -2.6, 1.5      # the pillory, and how much larger than life it is drawn
 LANE = [(-9.6, -7.5), (-9.8, 3.0), (-11.4, 9.0), (-15.5, 12.0)]
 
 
@@ -116,9 +116,9 @@ def pick(z, nz, x, y):
         return SHALLOW if d < 3.8 + 0.6 * math.sin(mx / 3.0) else DEEP
     if my < PF:
         return PEBBLES
-    if 4.7 < math.hypot(mx - PX, my - PY) < 5.3:
+    if 4.0 < math.hypot(mx - PX, my - PY) < 4.5:
         return BASALT
-    if -8.5 < mx < 11.0 and my < 6.5:
+    if -8.5 < mx < 13.0 and my < 6.5:
         return SETTS
     if lane_d(mx, my) < 1.3:
         return LANE_
@@ -392,7 +392,7 @@ def banana(x, y, h, seed):
     K.blob('shade', x + 0.55 * math.cos(a), y + 0.55 * math.sin(a), Z0 + h - 1.25, 0.14, 1.6)
 
 
-for k, (x, y, h) in enumerate(((-10.6, -4.6, 3.4), (-17.0, 2.2, 3.0), (-14.6, 10.0, 3.2), (-6.4, 12.2, 3.6))):
+for k, (x, y, h) in enumerate(((-17.0, 2.2, 3.0), (-14.6, 10.0, 3.2), (-6.4, 12.2, 3.6))):
     banana(x, y, h, 60 + k)
 
 
@@ -420,7 +420,7 @@ def palm(x, y, h, lean, a_lean, seed):
         K.blob('coco', tx + 0.42 * math.cos(a), ty + 0.42 * math.sin(a), Z0 + h - 0.3 + lr.uniform(-0.15, 0.15), 0.22)
 
 
-for k, (x, y, h, lean, a) in enumerate(((10.2, -4.6, 9.2, 1.2, 0.4), (13.0, 2.0, 10.4, 1.0, 2.6), (9.2, 12.4, 9.0, 0.9, 1.0), (-14.2, -5.8, 8.6, 1.6, 0.6))):
+for k, (x, y, h, lean, a) in enumerate(((14.2, -4.0, 9.2, 1.0, 2.84), (13.0, 2.0, 10.4, 1.0, 2.6), (9.2, 12.4, 9.0, 0.9, 1.0), (-9.0, 15.6, 8.6, 1.4, -0.6))):
     palm(x, y, h, lean, a, 70 + k)
 finish('fronds', FRONDS[0], M['cvFrond'], smooth_all=True)
 finish('frondsLight', FRONDS[1], M['cvFrondLight'], smooth_all=True)
@@ -428,12 +428,12 @@ finish('bananaLeaves', LEAVES, M['cvBanana'], smooth_all=True)
 
 
 # ------------------------------------------------------------------ the square: its kerb, benches and lamps; the beach: rocks, boats; people
-K.box('dress', -8.5, PF - 0.32, 11.0, PF + 0.05, Z0 - 0.4, Z0 + 0.12)
-for x, y, a in ((-6.6, -2.6, math.pi / 2), (7.4, 1.6, math.pi / 2), (-2.6, 4.6, 0.0)):
+K.box('dress', -8.5, PF - 0.32, 13.0, PF + 0.05, Z0 - 0.4, Z0 + 0.12)
+for x, y, a in ((-6.6, -2.0, math.pi / 2), (1.0, -6.4, 0.0), (-3.4, 3.6, 0.0)):
     K.turned_box('dress', x, y, 2.0, 0.55, Z0 + 0.42, Z0 + 0.56, a)
     for s in (-0.7, 0.7):
         K.turned_box('dress', x + s * math.cos(a), y + s * math.sin(a), 0.25, 0.45, Z0 - 0.1, Z0 + 0.43, a)
-for x, y in ((-7.4, 5.2), (9.6, -6.4), (6.4, 5.4)):
+for x, y in ((-7.4, 5.2), (12.2, -6.0), (-3.0, -6.6)):
     K.lamp(x, y, 4.0, 'iron')
 for k in range(46):
     x = rng.uniform(-16.0, 15.0)
@@ -483,8 +483,8 @@ boat('boatA', -4.2, -9.5, 0.45, 4.6, 1.5, 0.7, 'cvBoatBlue', 'cvBoatYellow')
 boat('boatB', 5.2, -9.3, 2.75, 4.4, 1.45, 0.68, 'cvBoatWhite', 'cvBoatBlue')
 boat('boatC', -1.2, -14.6, 0.2, 4.8, 1.55, 0.72, 'cvBoatYellow', 'cvBoatGreen', afloat=True)
 boat('boatD', 6.2, -13.4, 2.9, 4.4, 1.45, 0.68, 'cvBoatGreen', 'cvBoatWhite', afloat=True)
-K.people([(-2.4, -4.4, Z0), (4.4, -0.6, Z0), (-1.2, 3.4, Z0), (6.6, -5.2, Z0), (-6.0, 0.6, Z0), (-9.7, 2.0, Z0), (3.4, -8.8, gh(3.4, -8.8)),
-          (-2.2, -9.0, gh(-2.2, -9.0)), (-3.6, 5.6, Z0)], PL.people_scale() * 0.75, seed=5408)
+K.people([(-2.4, -4.4, Z0), (2.2, -0.8, Z0), (-1.0, 3.0, Z0), (3.6, -6.4, Z0), (-6.0, 0.6, Z0), (-9.7, 2.0, Z0), (3.4, -8.8, gh(3.4, -8.8)),
+          (-2.2, -9.0, gh(-2.2, -9.0)), (-3.6, 5.6, Z0), (10.8, 1.2, Z0)], PL.people_scale() * 0.75, seed=5408)
 K.build({'white': M['cvWhite'], 'dress': M['cvDress'], 'dressDark': M['cvDressDark'], 'tile': M['cvTile'], 'door': M['cvDoor'], 'glass': M['cvGlass'],
          'shade': M['cvShade'], 'rubble': M['cvRubble'], 'thatch': M['cvThatch'], 'blue': M['cvBlue'], 'green': M['cvGreen'], 'wood': M['cvWood'],
          'iron': M['cvIron'], 'lampGlass': M['cvLampGlass'], 'marble': M['cvMarble'], 'rock': M['cvRock'], 'coco': M['cvCoco'], 'bunch': M['cvBunch'],

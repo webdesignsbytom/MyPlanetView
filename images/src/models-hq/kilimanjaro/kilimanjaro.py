@@ -92,11 +92,11 @@ kept = 0
 for p in scatter_on(land, 80000, (-1.5, 1.5, -1.5, 1.5), lambda p, m: m == HEATH and math.hypot(p.x, p.y) < 1.46, seed=9):
     low = min(1.0, max(0.0, (3900.0 - elev(*to(p.x, p.y))) / 900.0))      # 1 at the heath's foot, 0 high on the moorland
     d = patches(p, 6.0, 1.7) * 0.7 + patches(p, 21.0, 5.3) * 0.3 + 0.35 * low
-    if rng.random() > (d - 0.5) * 2.5:
+    if rng.random() > (d - 0.55) * 4.0:
         continue
-    r = rng.uniform(0.006, 0.011) * (1.0 + 0.4 * low)
+    r = rng.uniform(0.008, 0.014) * (1.0 + 0.3 * low)
     kind = 'groundsel' if rng.random() < 0.15 * (1.0 - low) else ('heatherDark' if rng.random() < 0.3 + 0.4 * low else 'heather')
-    CROWNS[kind].append(((p.x, p.y, p.z + r * 0.25), r, 0.6))
+    CROWNS[kind].append(((p.x, p.y, p.z + r * 0.2), r, 0.5))
     kept += 1
     if kept >= 11000:
         break

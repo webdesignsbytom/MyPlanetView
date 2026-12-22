@@ -45,9 +45,11 @@ def plan_of(x, y):
 
 
 def pick(z, nz, x, y):
-    """The square's setts, and flagstones along the Town Hall's front and the guild houses'."""
+    """The square's setts, and a pavement of flagstones along the Town Hall's front and the guild houses'."""
     X, Y = plan_of(x, y)
-    return 1 if Y > -5.6 or X > 30.2 else 0
+    hall = -44.0 < X < 40.0 and -5.6 < Y < 0.0
+    guild = 30.2 < X < 40.0 and -64.5 < Y < 0.0
+    return 1 if hall or guild else 0
 
 
 ground_tile(lambda x, y: 0.0, [M['settsGP'], M['flagsGP']], pick, rings=320, segs=960)

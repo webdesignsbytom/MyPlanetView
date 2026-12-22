@@ -19,19 +19,23 @@ rng = random.Random(552)
 PL = Plan(0.041, origin=(0.0, 0.0))
 S = PL.S
 
-M['dbStone'] = cavity(ashlar('dbStone', '#d6be88', '#b09a69', '#cab27c', 1.4, 0.8, S), 0.03, 0.45)
+M['dbStone'] = cavity(ashlar('dbStone', '#d6be88', '#c4ab78', '#ccb47f', 2.6, 1.1, S), 0.03, 0.6)
 M['dbHouse'] = cavity(rubble('dbHouse', '#c9b48c', '#a3906c', 0.6, 0.35, S, vary='#bca780'), 0.03, 0.45)
 M['dbRoof'] = cavity(material('dbRoof', '#9c8f7c', 0.9, vary='#8e8270', vary_scale=14, bump=0.3, bump_scale=180), 0.02, 0.5)
 M['dbPlaster'] = cavity(material('dbPlaster', '#e5dcc8', 0.7, vary='#dbd1bb', vary_scale=14, bump=0.06, bump_scale=220), 0.02, 0.5)
 M['dbGrass'] = material('dbGrass', '#9ea45e', 0.95, vary='#8f9552', vary_scale=10, bump=0.35, bump_scale=180)
 M['dbPath'] = material('dbPath', '#c7b693', 0.95, vary='#bba985', vary_scale=14, bump=0.3, bump_scale=200)
-M['dbCobble'] = ashlar('dbCobble', '#b9aa8c', '#8f8268', '#ad9e80', 0.5, 0.4, S)
+M['dbCobble'] = material('dbCobble', '#b3a383', 0.95, vary='#a69676', vary_scale=40, bump=0.5, bump_scale=420)
+M['dbGreen'] = material('dbGreen', '#3f6b4a', 0.6, vary='#375f41', vary_scale=20)
+M['dbMetal'] = material('dbMetal', '#8a9196', 0.45, metallic=0.6)
 M['dbRock'] = cavity(material('dbRock', '#b09a72', 0.95, vary='#9c8762', vary_scale=6, bump=0.6, bump_scale=60), 0.03, 0.5)
 M['dbWood'] = material('dbWood', '#5c3b23', 0.7, vary='#4f321d', vary_scale=30)
 
 CIT = [(-20.0, 4.0), (20.0, 2.0), (24.0, 15.0), (14.0, 26.0), (-12.0, 27.0), (-24.0, 15.0)]
 LONG = [((-20.0, 4.0), (-17.0, -29.0)), ((20.0, 2.0), (17.0, -29.5))]
 WH, WT = 9.0, 3.4                          # the walls' height over the ground and their thickness
+GX = -4.0                                  # the gate, and the main lane up to it
+MQ = (4.5, -18.0, 12.5, -12.0)             # the little mosque in the town
 
 
 # ------------------------------------------------------------------ the ground: the hill, the citadel's top, the town's lanes
@@ -52,8 +56,20 @@ def inside(X, Y, poly):
     return c
 
 
+def edge_dist(X, Y, poly):
+    best = 1e9
+    for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+        dx, dy = bx - ax, by - ay
+        t = max(0.0, min(1.0, ((X - ax) * dx + (Y - ay) * dy) / (dx * dx + dy * dy)))
+        best = min(best, math.hypot(X - ax - dx * t, Y - ay - dy * t))
+    return best
+
+
 def gh(X, Y):
-    return 14.0 * ease((Y + 30.0) / 36.0) + 0.6 * math.sin(X * 0.21 + Y * 0.13) + 0.4 * math.sin(X * 0.5 - Y * 0.3)
+    g = 14.0 * ease((Y + 30.0) / 36.0) + 0.6 * math.sin(X * 0.21 + Y * 0.13) + 0.4 * math.sin(X * 0.5 - Y * 0.3)
+    if inside(X, Y, CIT):
+        g += 5.0 * ease((edge_dist(X, Y, CIT) - 0.3) / 1.3)
+    return g
 
 
 def pick(z, nz, x, y):
@@ -62,8 +78,10 @@ def pick(z, nz, x, y):
         return 3
     if inside(X, Y, CIT):
         return 1 if abs(X + 4.0 + (Y - 3.0) * 0.2) < 1.2 or abs(Y - 14.0) < 1.0 else 0
-    if -17.0 < X < 17.0 and Y < 3.0:
+    if abs(X - GX) < 1.8 and Y < 3.0:
         return 2
+    if -17.0 < X < 17.0 and Y < 3.0:
+        return 1
     return 0
 
 
@@ -126,7 +144,6 @@ for p0, p1 in LONG:
     wall([p0, p1])
 
 # ------------------------------------------------------------------ the gate in the wall facing the town
-GX = -4.0
 GY = 4.0 + (2.0 - 4.0) * (GX + 20.0) / 40.0
 ga = math.atan2(-2.0, 40.0)
 gz = gh(GX, GY)
@@ -160,9 +177,14 @@ for row, y in enumerate((-24.0, -17.5, -11.0, -4.5)):
     x = -13.0 + (row % 2) * 2.5
     while x < 12.5:
         w, d = rng.uniform(4.5, 6.5), rng.uniform(4.5, 5.5)
-        if abs(x + w / 2) < 1.6:
-            x += 3.2
+        if x < GX + 2.2 and x + w > GX - 2.2:
+            x = GX + 2.2
             continue
+        if x < MQ[2] and x + w > MQ[0] and y < MQ[3] and y + d > MQ[1]:
+            x = MQ[2] + 1.6
+            continue
+        y_ = y
+        y = y_ + rng.uniform(-0.8, 0.8)
         g0 = min(gh(x, y), gh(x + w, y), gh(x, y + d), gh(x + w, y + d)) - 0.6
         g1 = max(gh(x, y), gh(x + w, y), gh(x, y + d), gh(x + w, y + d)) + rng.uniform(3.8, 5.2)
         role = 'house' if rng.random() < 0.6 else 'plaster'
@@ -175,7 +197,34 @@ for row, y in enumerate((-24.0, -17.5, -11.0, -4.5)):
             K.window(wx, y, g1 - 2.2, 0.7, 1.1, 0.0, -1.0, shape='rect', frame='plaster', glass='wood', sill=True, bars=False)
         if rng.random() < 0.5:
             K.window(x + w * 0.5, y, gh(x + w * 0.5, y) + 0.05, 1.0, 2.0, 0.0, -1.0, shape='round', frame='plaster', glass='wood', sill=False, bars=False)
+        elif w > 5.0:
+            # a wooden gallery on the front, as on Derbent's old houses
+            gz_ = g1 - 2.6
+            K.box('wood', x + 0.6, y - 1.1, x + w - 0.6, y, gz_ - 0.15, gz_)
+            for k in range(int((w - 1.2) / 0.9) + 1):
+                px = x + 0.6 + k * (w - 1.2) / int((w - 1.2) / 0.9)
+                K.box('wood', px - 0.06, y - 1.1, px + 0.06, y - 0.98, gz_, gz_ + 1.0)
+            K.box('wood', x + 0.6, y - 1.1, x + w - 0.6, y - 0.96, gz_ + 0.95, gz_ + 1.08)
+        y = y_
         x += w + 1.6
+
+# ------------------------------------------------------------------ the little mosque: a stone hall under a dome, a slim minaret
+mx0, my0, mx1, my1 = MQ[0] + 0.5, MQ[1] + 0.5, MQ[2] - 0.5, MQ[3] - 0.5
+mg0 = min(gh(mx0, my0), gh(mx1, my0), gh(mx0, my1), gh(mx1, my1)) - 0.6
+mg1 = max(gh(mx0, my0), gh(mx1, my0), gh(mx0, my1), gh(mx1, my1)) + 4.6
+K.box('stone', mx0, my0, mx1, my1, mg0, mg1)
+K.box('stone', mx0 - 0.15, my0 - 0.15, mx1 + 0.15, my1 + 0.15, mg1, mg1 + 0.35)
+mcx, mcy = (mx0 + mx1) / 2 + 0.6, (my0 + my1) / 2
+K.dome(mcx, mcy, mg1 + 0.35, 2.3, 2.2, M['dbGreen'], drum=0.9, drum_mat=M['dbStone'], name='mosqueDome')
+for k in range(3):
+    K.window(mx0 + 2.3 + k * 1.9, my0, gh(mx0 + 2.3 + k * 1.9, my0) + 1.3, 0.9, 2.0, 0.0, -1.0, shape='pointed', frame='stone', glass='shade', sill=True, bars=False)
+K.portal(mx0 + 0.9, my0, gh(mx0 + 0.9, my0), 1.2, 2.4, 0.0, -1.0, orders=1, shape='pointed', frame='stone', inner='shade', door='wood')
+mnx, mny = mx0 + 0.9, my0 + 0.9
+p0 = PL.p(mnx, mny, mg1)
+lathe('minaret', M['dbStone'], [(1.0 * S, 0.0), (1.0 * S, 0.3 * S), (0.75 * S, 0.5 * S), (0.7 * S, 7.2 * S), (1.15 * S, 7.6 * S), (1.15 * S, 8.0 * S),
+                                 (0.6 * S, 8.0 * S), (0.6 * S, 10.0 * S), (0.75 * S, 10.3 * S), (0.0, 10.3 * S)], p0, segs=32)
+cylinder('minaretRail', M['dbWood'], 1.12 * S, 0.7 * S, PL.p(mnx, mny, mg1 + 8.0), segs=32)
+lathe('minaretCap', M['dbMetal'], [(0.85 * S, 0.0), (0.0, 1.9 * S)], PL.p(mnx, mny, mg1 + 10.3), segs=32)
 
 # ------------------------------------------------------------------ trees, people
 for k, (x, y) in enumerate(((-2.0, 13.0), (16.0, 8.0), (-17.0, 10.0), (-24.5, -8.0), (23.5, -12.0), (0.5, -28.0))):
@@ -184,7 +233,7 @@ for k, (x, y) in enumerate(((-2.0, 13.0), (16.0, 8.0), (-17.0, 10.0), (-24.5, -8
 spots = [(0.0, -27.0), (-0.6, -20.0), (0.8, -13.5), (-0.5, -7.0), (-4.5, -1.0), (-3.0, 8.0), (4.0, 15.0), (-8.0, 14.5), (10.0, 6.5)]
 K.people([(x, y, gh(x, y)) for x, y in spots], PL.people_scale(), seed=552)
 K.build({'stone': M['dbStone'], 'house': M['dbHouse'], 'plaster': M['dbPlaster'], 'roof': M['dbRoof'], 'wood': M['dbWood'], 'door': M['dbWood'],
-         'shade': M['shadow'], 'trim': M['dbStone'], 'dark': M['shadow'], 'glass': M['dbWood']})
+         'shade': M['shadow'], 'trim': M['dbStone'], 'dark': M['shadow'], 'glass': M['dbWood'], 'iron': M['dbMetal']})
 
 R = Matrix.Rotation(math.radians(-18.0), 4, 'Z')
 for ob in [land] + list(set(bpy.data.objects) - BEFORE):

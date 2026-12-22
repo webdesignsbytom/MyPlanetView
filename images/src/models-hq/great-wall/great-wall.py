@@ -2,18 +2,30 @@
 # base's edge, and the wall winding over them along the ridges: its body of grey stone following the
 # ground, the walkway on top, crenellations on the outer side and a low parapet on the inner,
 # square watchtowers on the heights with their arched openings and battlements, a pavilion with red
-# posts and a dark roof on the highest; trees in summer green with a few turning, and walkers.
+# posts and a dark roof on the highest; woods in summer green with a few trees turning, glades of grass,
+# granite cropping out on the steep slopes, a cleared strip of grass along the wall, and walkers. The
+# hills cut straight at the base's edge, their soil, loess and granite showing down the side.
+# The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P great-wall.py -- great-wall-1024.png 1024 great-wall.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
+from mathutils import noise
+from mathutils.kdtree import KDTree
 
-setup()
+setup(base=False)
 rng = random.Random(1505)
 M['wallStone'] = material('wallStone', '#c4b9a3', 0.8, vary='#978c78', vary_scale=30, bump=0.35, bump_scale=150)
 M['walkway'] = material('walkway', '#8d8473', 0.85, vary='#7c7465', vary_scale=40, bump=0.3, bump_scale=200)
-M['forest'] = material('forestFloor', '#5aa53e', 0.85, vary='#4f9636', vary_scale=7, bump=0.25, bump_scale=200)
+M['gwFloor'] = material('gwForestFloor', '#4f7c35', 0.9, vary='#5a863b', vary_scale=9, bump=0.45, bump_scale=180)
+M['gwGrass'] = material('gwGrass', '#79a84a', 0.88, vary='#87b455', vary_scale=10, bump=0.35, bump_scale=260)
+M['gwRock'] = cavity(material('gwGranite', '#9a9284', 0.88, vary='#857d70', vary_scale=6, bump=0.7, bump_scale=60), 0.03, 0.55)
+M['gwSoil'] = material('gwSoil', '#5f4a37', 0.95, vary='#6b5540', vary_scale=12, bump=0.4, bump_scale=120)
+M['gwLoess'] = banded(material('gwLoess', '#a68c69', 0.93, vary='#b19874', vary_scale=10, bump=0.35, bump_scale=110), 'Z', 0.314 / 0.006, strength=0.25)
+M['gwBedrock'] = cavity(banded(material('gwBedrock', '#857e74', 0.88, vary='#918a7f', vary_scale=8, bump=0.5, bump_scale=70), 'Z', 0.314 / 0.005, strength=0.35), 0.03, 0.5)
+M['gwBedrockDark'] = cavity(banded(material('gwBedrockDark', '#6a645d', 0.88, vary='#766f67', vary_scale=8, bump=0.5, bump_scale=70), 'Z', 0.314 / 0.005, strength=0.35), 0.03, 0.5)
+M['gwLeafOlive'] = material('gwLeafOlive', '#5e8a3a', 0.8, vary='#6a9642', vary_scale=14, bump=0.4, bump_scale=90)
 M['postRed'] = material('postRed', '#b8322a', 0.5)
 M['tiles'] = material('tiles', '#3d4148', 0.5, vary='#353840', vary_scale=20, bump=0.12, bump_scale=300)
 M['autumn'] = material('autumn', '#d9822e', 0.8, vary='#c86d24', vary_scale=14, bump=0.4, bump_scale=90)
@@ -21,18 +33,17 @@ M['autumnRed'] = material('autumnRed', '#c0482c', 0.8, vary='#a83e26', vary_scal
 
 
 def H(x, y):
-    r = math.hypot(x, y)
-    taper = max(0.0, 1 - (r / 1.49) ** 6)
+    """The ground's height, cut straight at the base's edge (one piece with the rim: ground_tile): the
+    hills the wall follows, on country rolling on past the edge."""
     h = (0.44 * math.exp(-((x + 0.55) ** 2 / 0.2 + (y + 0.12) ** 2 / 0.32))
          + 0.62 * math.exp(-((x - 0.52) ** 2 / 0.18 + (y - 0.36) ** 2 / 0.26))
          + 0.38 * math.exp(-((x - 0.05) ** 2 / 0.3 + (y - 0.95) ** 2 / 0.12))
          + 0.3 * math.exp(-((x + 0.75) ** 2 / 0.15 + (y - 0.75) ** 2 / 0.15))
          + 0.12 * math.exp(-((x - 0.0) ** 2 / 0.2 + (y + 0.95) ** 2 / 0.1))
          + 0.025 * math.sin(7 * x + 1) * math.cos(6 * y))
-    return max(0.0, h) * taper
+    rolls = 0.07 + 0.035 * math.sin(1.6 * x + 0.5) * math.cos(1.2 * y - 0.3) + 0.015 * math.sin(2.7 * x - 1.9 * y)
+    return max(0.0, h + rolls)
 
-
-terrain('hills', H, [M['forest'], M['rock']], lambda z, nz, x, y: 1 if nz < 0.62 else 0, rings=64, segs=200)
 
 # ------------------------------------------------------------------ the wall along the ridges
 CTRL = [(-1.3, -0.46), (-0.92, -0.3), (-0.55, -0.14), (-0.22, -0.04), (0.06, 0.1), (0.3, 0.24), (0.53, 0.36), (0.84, 0.46), (1.22, 0.6)]
@@ -61,6 +72,52 @@ for i, p in enumerate(path):
     n = Vector((-q.y, q.x))
     z = G + H(p.x, p.y)
     samples.append((p, q, n, z))
+WALL = KDTree(len(path))
+for i, p in enumerate(path):
+    WALL.insert((p.x, p.y, 0.0), i)
+WALL.balance()
+
+
+def from_wall(x, y):
+    return WALL.find((x, y, 0.0))[2]
+
+
+def patches(x, y, scale, seed):
+    """A smooth field over the tile, 0 to 1: woods and glades."""
+    return 0.5 + 0.5 * noise.noise(Vector((x * scale + seed, y * scale - seed, 0.37 * seed)))
+
+
+NAMES = ['gwFloor', 'gwGrass', 'gwRock', 'gwSoil', 'gwLoess', 'gwBedrock', 'gwBedrockDark']
+FLOOR, GRASS, ROCK, SOIL, LOESS, BEDROCK, BEDROCK_DARK = range(len(NAMES))
+
+
+def glade(x, y):
+    return patches(x, y, 2.6, 4.2) > 0.68
+
+
+def pick(z, nz, x, y):
+    if nz < 0.74:
+        return ROCK                                     # granite cropping out on the steep slopes
+    if from_wall(x, y) < 0.14 + 0.03 * patches(x, y, 9.0, 1.1) or glade(x, y):
+        return GRASS                                    # the cleared strip along the wall, and the glades
+    return FLOOR
+
+
+def side(z, x, y):
+    """The cut down the base's edge: the ground's own cover, its soil, the loess, then the granite."""
+    top = H(x, y)
+    if z > top - 0.012:
+        return pick(z, 1.0, x, y)
+    if z > top - 0.03:
+        return SOIL
+    a = math.atan2(y, x)
+    if z > top - 0.075 + 0.012 * math.sin(a * 5.0 + 0.8):
+        return LOESS
+    u = z + 0.01 * math.sin(a * 7.0 + 0.4) + 0.005 * math.sin(a * 19.0)
+    return BEDROCK_DARK if math.sin(u * 120.0) + 0.4 * math.sin(u * 290.0 + 1.0) > 0.45 else BEDROCK
+
+
+land = ground_tile(H, [M[k] for k in NAMES], pick, rings=320, segs=1000, side=side, side_rows=20)
 for i, (p, q, n, z) in enumerate(samples):
     L = p + n * (W / 2)
     R = p - n * (W / 2)
@@ -122,23 +179,43 @@ def watchtower(name, x, y, pavilion=False):
 for k, (x, y, pav) in enumerate(((-0.55, -0.14, False), (0.06, 0.1, False), (0.53, 0.36, True), (-1.0, -0.32, False), (0.95, 0.5, False))):
     watchtower(f'tower{k}', x, y, pav)
 
-# ------------------------------------------------------------------ the forest, and walkers on the wall
-def near_wall(x, y, d):
-    return any((p.x - x) ** 2 + (p.y - y) ** 2 < d * d for p, _, _, _ in samples[::2])
+# ------------------------------------------------------------------ the woods: trees in stands and thickets, glades between, clear of the wall
+SHADES = ('leaf', 'leafDark', 'gwLeafOlive')
+CROWNS = {k: [] for k in SHADES + ('autumn', 'autumnRed')}
+TRUNKS = bmesh.new()
+STEP = 0.042
+count = 0
+for i in range(-36, 37):
+    for j in range(-36, 37):
+        x, y = i * STEP + rng.uniform(-0.45, 0.45) * STEP, j * STEP + rng.uniform(-0.45, 0.45) * STEP
+        w = from_wall(x, y)
+        wood = patches(x, y, 3.4, 2.6) * 0.75 + patches(x, y, 11.0, 7.7) * 0.25
+        if w < 0.17 or glade(x, y) or rng.random() > (wood - 0.3) * 2.2:
+            continue
+        r = rng.uniform(0.028, 0.042) * min(1.0, 0.75 + (w - 0.17) * 1.2)
+        if math.hypot(x, y) > PLINTH_R - 0.012 - r * 1.25:
+            continue
+        gx = (H(x + 0.01, y) - H(x - 0.01, y)) / 0.02
+        gy = (H(x, y + 0.01) - H(x, y - 0.01)) / 0.02
+        if gx * gx + gy * gy > 0.82:
+            continue                                     # none on the bare rock
+        z = G + H(x, y) - 0.008
+        h = r * rng.uniform(2.2, 2.9)
+        roll = rng.random()
+        shade = ('autumn' if roll < 0.035 else 'autumnRed' if roll < 0.05 else
+                 SHADES[int(patches(x, y, 6.0, 3.3) * 2.99)] if rng.random() < 0.7 else rng.choice(SHADES))
+        bmesh.ops.create_cone(TRUNKS, cap_ends=True, segments=8, radius1=r * 0.14, radius2=r * 0.09, depth=h * 0.55, matrix=Matrix.Translation((x, y, z + h * 0.275)))
+        for k in range(4):
+            a = k * math.pi / 2 + rng.uniform(0.0, 1.2)
+            CROWNS[shade].append(((x + math.cos(a) * r * 0.45, y + math.sin(a) * r * 0.45, z + h * rng.uniform(0.62, 0.77)), r * rng.uniform(0.55, 0.75), 0.95))
+        CROWNS[shade].append(((x, y, z + h * 0.85), r * 0.7, 0.95))
+        count += 1
+finish('trunks', TRUNKS, M['trunk'], smooth_sides=False)
+for key, blobs in CROWNS.items():
+    blob_cloud('woods' + key, M[key], blobs)
+print('TREES', count)
 
-
-placed = 0
-for k in range(400):
-    a = rng.uniform(0, 2 * math.pi)
-    r = 1.38 * math.sqrt(rng.random())
-    x, y = r * math.cos(a), r * math.sin(a)
-    if near_wall(x, y, 0.17):
-        continue
-    mat = 'leaf' if rng.random() < 0.8 else rng.choice(('autumn', 'autumnRed', 'leafDark'))
-    tree(f'tree{k}', x, y, h=0.1 + 0.04 * rng.random(), r=0.038 + 0.015 * rng.random(), mat=mat, z=G + H(x, y) - 0.01)
-    placed += 1
-    if placed > 95:
-        break
+# ------------------------------------------------------------------ walkers on the wall
 for k, i in enumerate((14, 22, 30, 60, 75, 95, 120)):
     p, q, n, z = samples[i]
     person(f'walker{k}', p.x + n.x * 0.015 * (k % 2), p.y, rng.random() * 6, ('red', 'blue', 'yellow', 'green')[k % 4], z=z + WH)

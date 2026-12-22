@@ -223,7 +223,7 @@ TREES, SHRUBS = [], []
 
 def thick(x, y):
     """How thick the woods stand here (0 to 1): a slow swell, so they gather in stands with glades between."""
-    return 0.5 + 0.3 * math.sin(x / 6.5 + 1.3) * math.sin(y / 8.0 + 0.4) + 0.2 * math.sin((x + y) / 4.1)
+    return 0.6 + 0.3 * math.sin(x / 6.5 + 1.3) * math.sin(y / 8.0 + 0.4) + 0.2 * math.sin((x + y) / 4.1)
 
 
 for p in scatter_on(land, 40000, (-1.5, 1.5, -1.5, 1.5), lambda p, m: m == 3 and math.hypot(p.x, p.y) < 1.4, seed=8):
@@ -235,7 +235,7 @@ for p in scatter_on(land, 40000, (-1.5, 1.5, -1.5, 1.5), lambda p, m: m == 3 and
     d = abs(x - cx(y)) - (8.5 if y > LEDGE else 10.0)
     if d < 5.0:
         r = rng.uniform(0.9, 1.8)
-        if len(SHRUBS) < 70 and rng.random() < thick(x, y) and all(math.hypot(x - a, y - b) > r + c for a, b, c, q in SHRUBS):
+        if len(SHRUBS) < 70 and rng.random() < thick(x, y) and all(math.hypot(x - t[0], y - t[1]) > r + t[2] for t in SHRUBS):
             SHRUBS.append((x, y, r, p))
         continue
     kind = 'fir' if rng.random() < 0.3 else 'tree'
@@ -243,14 +243,14 @@ for p in scatter_on(land, 40000, (-1.5, 1.5, -1.5, 1.5), lambda p, m: m == 3 and
     r = h * (0.2 if kind == 'fir' else 0.3)
     if math.hypot(p.x, p.y) + r * 1.25 * S > 1.47 or rng.random() > thick(x, y):
         continue
-    if len(TREES) < 110 and all(math.hypot(x - a, y - b) > 0.85 * (r + c) for a, b, c, q, k, hh in TREES):
+    if len(TREES) < 140 and all(math.hypot(x - t[0], y - t[1]) > 0.85 * (r + t[2]) for t in TREES):
         TREES.append((x, y, r, p, kind, h))
-for j, (x, y, r, p, kind, h) in enumerate(TREES):
+for j, (r, p, kind, h) in enumerate(t[2:] for t in TREES):
     if kind == 'fir':
-        fir(f'hemlock{j}', p.x, p.y, h=h * S, r=r * S, z=p.z - 0.3 * S, mat='leafDark')
+        fir(f'hemlock{j}', p.x, p.y, h=h * S, r=r * S, z=p.z - 0.3 * S)
     else:
         tree(f'tree{j}', p.x, p.y, h=h * S, r=r * S, z=p.z - 0.3 * S, mat=rng.choice(('woods', 'woods', 'woodsLight', 'leaf', 'woodsGold')))
-blob_cloud('rhododendrons', M['rhodo'], [((p.x, p.y, p.z + r * 0.35 * S), r * S, 0.65) for x, y, r, p in SHRUBS])
+blob_cloud('rhododendrons', M['rhodo'], [((p.x, p.y, p.z + r * 0.35 * S), r * S, 0.65) for r, p in (t[2:] for t in SHRUBS)])
 for k, (x, y) in enumerate(((-4.0, -1.0), (0.0, 2.0))):
     c = P(x, y, F1)
     person(f'p{k}', c.x, c.y, rng.random() * 6, ('red', 'blue')[k], z=c.z, scale=0.9)

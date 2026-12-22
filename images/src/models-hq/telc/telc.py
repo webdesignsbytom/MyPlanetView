@@ -19,7 +19,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(1530)
-PL = Plan(0.053, origin=(0.0, -3.0))
+PL = Plan(0.056, origin=(0.0, -2.5))
 S = PL.S
 
 PAINTS = ['#eab9a6', '#efd98f', '#bfdcc0', '#f3eee3', '#b9cfe2', '#e3b175']
@@ -43,7 +43,7 @@ YF = 0.0                                   # the houses' fronts (each a little i
 RC = 55.0                                  # the row bends round the square: its fronts on a circle this far in front
 COLUMN = (12.0, -14.0)
 FOUNTAIN = (-10.5, -15.0)
-TREES = [(-19.5, -15.0), (20.0, -14.0)]
+TREES = [(-12.0, -20.5), (20.0, -14.0)]
 roles = {f'paint{k}': M[f'tePaint{k}'] for k in range(len(PAINTS))}
 roles.update({'sgraffito': M['teSgraffito'], 'trim': M['teTrim'], 'stone': M['teStone'], 'roof': M['teRoof'], 'glass': M['teGlass'], 'door': M['teDoor'],
               'shade': M['teShade'], 'iron': M['teIron'], 'lampGlass': M['teLampGlass']})
@@ -133,7 +133,7 @@ def attic(hw, z0, H):
 
 
 # ------------------------------------------------------------------ a house: its arcade, storeys, gable and roof
-def house(x0, x1, yf, floors, kind, paint, rise, depth):
+def house(x0, x1, yf, floors, kind, paint, rise, depth, side=0):
     w, xc = x1 - x0, (x0 + x1) / 2
     hw = w / 2
     yb = yf + depth
@@ -176,6 +176,13 @@ def house(x0, x1, yf, floors, kind, paint, rise, depth):
             K.relief('trim', xc, yf, 0.0, -1.0, -0.1, 0.18, [(-hw, 8.25 + 3.4 * f), (hw, 8.25 + 3.4 * f), (hw, 8.45 + 3.4 * f), (-hw, 8.45 + 3.4 * f)])
     K.relief('trim', xc, yf, 0.0, -1.0, -0.1, 0.25, [(-hw, eave - 0.45), (hw, eave - 0.45), (hw, eave - 0.2), (-hw, eave - 0.2)])
     K.relief('trim', xc, yf, 0.0, -1.0, -0.1, 0.5, [(-hw - 0.05, eave - 0.2), (hw + 0.05, eave - 0.2), (hw + 0.05, eave + 0.05), (-hw - 0.05, eave + 0.05)])
+    if side:                                                                 # an end house's open side: its windows
+        xe = x1 if side > 0 else x0
+        for i in range(3):
+            y = yf + depth * (i + 0.5) / 3
+            K.window(xe, y, 1.0, 1.2, 1.6, side, 0.0, frame='trim', glass='glass', sill=True)
+            for f in range(floors):
+                K.window(xe, y, 5.9 + 3.4 * f, 1.1, 1.65, side, 0.0, frame='trim', glass='glass', sill=True, hood='cornice')
     # the gable and the roof behind it
     H = rise + 2.2
     if kind == 'volute':
@@ -213,7 +220,7 @@ for k, (w, kind, paint, floors, dy, rise) in enumerate(HOUSES):           # each
     role = 'sgraffito' if paint == 6 else f'paint{paint}'
     made = set(bpy.data.objects)
     K = Kit(PL)
-    house(-w / 2 + 0.02, w / 2 - 0.02, dy, floors, kind, role, rise, 8.0 if k in (0, len(HOUSES) - 1) else 10.0)
+    house(-w / 2 + 0.02, w / 2 - 0.02, dy, floors, kind, role, rise, 8.0 if k in (0, len(HOUSES) - 1) else 10.0, side=-1 if k == 0 else (1 if k == len(HOUSES) - 1 else 0))
     K.build(roles, name=f'house{k}')
     a = (s_ + w / 2) / RC
     (cx, cy), (tx, ty) = PL.xy(0.0, 0.0), PL.xy(RC * math.sin(a), YF - RC * (1.0 - math.cos(a)))
@@ -252,7 +259,7 @@ for k, (x, y) in enumerate(TREES):
 for x in (-15.0, -4.0, 7.0, 17.5):
     K.lamp(x, arc_y(x) - 3.2, h=4.0, role='iron')
 K.people([(x, arc_y(x) + dy) for x, dy in ((-17.0, -1.5), (-9.0, 1.6), (-2.0, -2.0), (4.0, 1.6), (11.0, -1.8), (15.5, 1.5))]
-         + [(-6.0, -10.0), (-4.5, -11.0), (3.0, -15.0), (8.0, -9.0), (-14.0, -21.0), (5.0, -23.0), (16.0, -20.5), (-1.0, -20.0)], PL.people_scale(), seed=1530)
+         + [(-6.0, -10.0), (-4.5, -11.0), (3.0, -15.0), (8.0, -9.0), (-7.5, -19.0), (5.0, -22.0), (16.0, -20.5), (-1.0, -20.0)], PL.people_scale(), seed=1530)
 K.build(roles)
 
 R = Matrix.Rotation(math.radians(-6.0), 4, 'Z')

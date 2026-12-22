@@ -66,10 +66,10 @@ def mottle(mat, colour, scale, lo=0.5, hi=0.68):
     return mat
 
 
-def cloisonne(name, stone, vary, brick, joint=0.1):
+def cloisonne(name, stone, vary, brick, joint=0.075):
     """Cloisonné masonry: stone blocks each framed in brick (wide brick joints), and every 1.25 m a band
     of three brick courses across the wall."""
-    mat = ashlar(name, stone, brick, vary, 0.44, 0.3, S)
+    mat = ashlar(name, stone, brick, vary, 0.5, 0.34, S)
     for nd in mat.node_tree.nodes:
         if nd.bl_idname == 'ShaderNodeTexBrick':
             nd.inputs['Mortar Size'].default_value = joint * S
@@ -95,17 +95,17 @@ def cloisonne(name, stone, vary, brick, joint=0.1):
     l.new(coord, courses.inputs['Vector'])
     ramp = n.new('ShaderNodeValToRGB')
     ramp.color_ramp.elements[0].position = 0.12
-    ramp.color_ramp.elements[0].color = lin('#7d4f38')
+    ramp.color_ramp.elements[0].color = lin('#9a6544')
     ramp.color_ramp.elements[1].position = 0.2
-    ramp.color_ramp.elements[1].color = lin('#a8673f')
+    ramp.color_ramp.elements[1].color = lin('#bd7a4c')
     l.new(courses.outputs['Fac'], ramp.inputs['Fac'])
     colour_mix(mat, ramp.outputs['Color'], band.outputs[0])
     return cavity(mat, 0.02, 0.45)
 
 
-M['bwWall'] = cloisonne('bwWall', '#cdb894', '#bba582', '#a9653f')
-M['bwRecess'] = cloisonne('bwRecess', '#a8936f', '#998563', '#8f5636')
-M['bwBrick'] = cavity(ashlar('bwBrick', '#ad6a42', '#8a5436', '#a3603c', 0.24, 0.075, S), 0.02, 0.45)
+M['bwWall'] = cloisonne('bwWall', '#d8c7a2', '#c6b38e', '#b8754a')
+M['bwRecess'] = cloisonne('bwRecess', '#ad9a77', '#9f8b69', '#9a6443')
+M['bwBrick'] = cavity(ashlar('bwBrick', '#c47d4f', '#b58663', '#b87148', 0.24, 0.075, S), 0.02, 0.55)
 M['bwRender'] = cavity(material('bwRender', '#eee7d8', 0.85, vary='#e2d9c6', vary_scale=40, bump=0.08, bump_scale=300), 0.02, 0.45)
 M['bwDressing'] = cavity(material('bwDressing', '#c9c1b0', 0.8, vary='#b9b09e', vary_scale=30, bump=0.15, bump_scale=200), 0.02, 0.45)
 M['bwTiles'] = cavity(banded(material('bwTiles', '#b8623f', 0.75, vary='#a3553b', vary_scale=40, bump=0.25, bump_scale=300), 'Z', 0.314 / (0.33 * S), strength=0.3), 0.02, 0.4)
@@ -114,8 +114,8 @@ M['bwIron'] = material('bwIron', '#2f3032', 0.5, metallic=0.6)
 M['bwWood'] = cavity(wood_material('bwWood', '#8a6a48', '#6a4f35'), 0.02, 0.5)
 M['bwDoor'] = material('bwDoor', '#5a3b26', 0.7, vary='#4b3120', vary_scale=40, bump=0.2, bump_scale=200)
 M['bwGlass'] = material('bwGlass', '#43505a', 0.35, vary='#53616b', vary_scale=8)
-M['bwGrass'] = mottle(mottle(material('bwGrass', '#5f9440', 0.92, vary='#4f8236', vary_scale=90, bump=0.45, bump_scale=700),
-                             '#7aa851', 260, 0.55, 0.7), '#476f31', 140, 0.6, 0.72)
+M['bwGrass'] = mottle(mottle(mottle(material('bwGrass', '#5c9140', 0.92, vary='#4c7e35', vary_scale=60, bump=0.6, bump_scale=800),
+                                    '#82ad55', 300, 0.52, 0.66), '#43692e', 120, 0.6, 0.72), '#9dbb63', 700, 0.62, 0.7)
 M['bwGravel'] = mottle(material('bwGravel', '#d3c7ad', 0.95, vary='#c2b59a', vary_scale=150, bump=0.5, bump_scale=900), '#b3a68c', 420, 0.55, 0.7)
 M['bwSoil'] = material('bwSoil', '#5e4632', 0.95, vary='#4e3a29', vary_scale=200, bump=0.6, bump_scale=800)
 M['bwEdge'] = material('bwEdge', '#b2ab9c', 0.85, vary='#a19a8b', vary_scale=60, bump=0.2, bump_scale=300)

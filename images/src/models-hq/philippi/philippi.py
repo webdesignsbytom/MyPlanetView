@@ -1,11 +1,11 @@
 # Philippi in the high-quality look (hq.py, parts.py), laid out in metres: the ruins of Basilica B, the
 # great domed church of the 540s that was never finished, standing for the ancient city, with the Roman
-# forum before it across the Via Egnatia. The basilica's walls of rubble stone banded with brick standing
+# forum before it across a paved street. The basilica's walls of rubble stone banded with brick standing
 # to ragged heights round the narthex, the aisles and the apse with its windows; the four great piers of
 # the domed bay with their impost mouldings, the arch still standing across the nave to the apse and the
 # springers of the fallen arches along the sides; the nave's colonnades on their stylobates, a few
 # shafts standing and capitals lying in the grass, the marble paving of the floor, the bema, the
-# narthex door. Before it a paved street, and the forum's marble paving with the row of Corinthian
+# narthex doors. Before it the street, and the forum's marble paving with the row of Corinthian
 # columns standing on its north side under their architrave, the podia of its temples at the ends, the
 # steps down into it. Dry grass rising to the acropolis's foot, olive trees and cypresses, a path, visitors.
 # The ground is one piece with the base (ground_tile).
@@ -18,14 +18,15 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(540)
-PL = Plan(0.037, origin=(-3.0, -8.0))
+PL = Plan(0.043, origin=(-4.5, -6.5))
 S = PL.S
-XN, XW, XD, XA, XE = -30.0, -24.0, -3.0, 13.0, 21.0   # the narthex's front, the nave's west wall, the domed bay's west and east piers, the apse's tip
+XN, XW, XD, XA = -30.0, -24.0, -3.0, 13.0           # the narthex's front, the nave's west wall, the domed bay's west and east piers (the apse's chord)
 NW, AW = 7.0, 14.0                                    # the nave's and the aisles' half widths
-FY0, FY1 = -33.0, -21.0                               # the forum's south and north edges
+FY0, FY1 = -30.0, -21.0                               # the forum's south and north edges (drawn shallower than it is)
+FX0, FX1 = -26.0, 19.5                                # and its west and east ends
 RY0, RY1 = -20.0, -16.5                               # the paved street
 
-M['phRuin'] = cavity(striped('phRuin', ['#c4b69c', '#bbac91', '#c4b69c', '#b8a98d', '#a95c40'], 'Z', 0.314 / (1.4 * S), rough=0.85), 0.04, 0.4)
+M['phRuin'] = cavity(striped('phRuin', ['#c4b69c', '#bbac91', '#c4b69c', '#b8a98d', '#ad6a50'], 'Z', 0.314 / (1.4 * S), rough=0.85), 0.04, 0.4)
 M['phStone'] = cavity(ashlar('phStone', '#d2c6ae', '#ab9f88', '#c7bba2', 1.0, 0.5, S), 0.02, 0.5)
 M['phMarble'] = cavity(material('phMarble', '#eee8dc', 0.45, vary='#e2dacb', vary_scale=18, bump=0.08, bump_scale=120), 0.02, 0.5)
 M['phFloor'] = ashlar('phFloor', '#e2dccf', '#bdb5a5', '#d8d1c2', 1.2, 0.9, S)
@@ -55,7 +56,7 @@ def pick(z, nz, x, y):
         return 1
     if RY0 < Y < RY1:
         return 2
-    if -28.0 < X < 22.0 and FY0 < Y < FY1 + 0.5:
+    if FX0 - 0.5 < X < FX1 + 0.5 and FY0 < Y < FY1 + 0.5:
         return 1
     if abs(Y) < 1.3 and X < XN or abs(X - (XN + 1.0)) < 1.2 and Y < RY0 and not FY0 < Y < FY1 + 0.5:
         return 3
@@ -67,20 +68,46 @@ BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 
 
-def ruin(ax, ay, bx, by, thick, low, high, step=1.3, gaps=()):
-    """A ruined wall from a to b: stretches about `step` long standing to ragged heights between low and
-    high, rising and falling as the masonry has broken away; none where a gap (from, to metres along it) is."""
+def ruin(ax, ay, bx, by, thick, low, high, gaps=()):
+    """A ruined wall from a to b in one piece, its top broken to a ragged line between low and high,
+    rising and falling as the masonry has fallen away; open where a gap (from, to metres along it) is."""
     length = math.hypot(bx - ax, by - ay)
-    n = max(1, round(length / step))
-    ang = math.atan2(by - ay, bx - ax)
+    dx, dy = (bx - ax) / length, (by - ay) / length
+    n = max(2, round(length / 0.7))
     phase = rng.uniform(0.0, 6.0)
-    for k in range(n):
-        t = (k + 0.5) / n
-        if any(g0 < t * length < g1 for g0, g1 in gaps):
-            continue
-        wave = 0.5 + 0.35 * math.sin(phase + k * 0.7) + 0.15 * math.sin(phase * 2.0 + k * 1.9)
-        h = low + (high - low) * wave + rng.uniform(-0.2, 0.2)
-        K.turned_box('ruin', ax + (bx - ax) * t, ay + (by - ay) * t, length / n + 0.02, thick, -0.3, h, ang)
+    tops = []
+    for k in range(n + 1):
+        wave = 0.5 + 0.35 * math.sin(phase + k * 0.45) + 0.15 * math.sin(phase * 2.0 + k * 1.3)
+        tops.append((length * k / n, low + (high - low) * wave + rng.uniform(-0.25, 0.25)))
+
+    def top_at(u):
+        k = min(n - 1, int(u / length * n))
+        (u0, h0), (u1, h1) = tops[k], tops[k + 1]
+        return h0 + (h1 - h0) * (u - u0) / (u1 - u0)
+
+    cuts = [0.0] + [g for gap in gaps for g in gap] + [length]
+    for u0, u1 in zip(cuts[::2], cuts[1::2]):
+        top = [(u0, top_at(u0))]
+        for u, h in tops:
+            if u0 < u < u1:
+                top += [(max(u0, u - 0.22), top[-1][1]), (u, h)]           # a short ledge, then the broken slope up or down
+        top.append((u1, top_at(u1)))
+        K.relief('ruin', ax, ay, dy, -dx, -thick / 2, thick / 2, [(u0, -0.3), (u1, -0.3)] + top[::-1])
+
+
+def ragged_arc(cx, cy, r0, r1, a0, a1, n, height):
+    """A curved ruined wall between radii r0 and r1 from angle a0 to a1, standing to height(t) (t 0 to 1 along it)."""
+    bm, ring = K.bm('ruin'), []
+    for i in range(n + 1):
+        a = a0 + (a1 - a0) * i / n
+        h = height(i / n)
+        c, s_ = math.cos(a), math.sin(a)
+        ring.append([bm.verts.new(PL.p(cx + r * c, cy + r * s_, z)) for r, z in ((r0, -0.3), (r1, -0.3), (r1, h), (r0, h))])
+    for i in range(n):
+        for j in range(4):
+            bm.faces.new((ring[i][j], ring[i][(j + 1) % 4], ring[i + 1][(j + 1) % 4], ring[i + 1][j]))
+    bm.faces.new(ring[0])
+    bm.faces.new(ring[-1][::-1])
 
 
 def arch(x, y, nx, ny, half, spring, thick, depth, a0=0.0, a1=180.0, role='ruin'):
@@ -93,20 +120,17 @@ def arch(x, y, nx, ny, half, spring, thick, depth, a0=0.0, a1=180.0, role='ruin'
 
 
 # ------------------------------------------------------------------ the basilica's walls: the narthex, the aisles, the apse
-ruin(XN, -AW, XN, AW, 1.3, 3.5, 7.5, gaps=((AW - 1.7, AW + 1.7),))       # the narthex's west front and its door
+ruin(XN, -AW - 0.6, XN, AW + 0.6, 1.3, 3.5, 7.5, gaps=((AW + 0.6 - 1.7, AW + 0.6 + 1.7),))       # the narthex's west front and its door
 for s in (-1, 1):
-    ruin(XN, s * AW, XA, s * AW, 1.2, 1.2, 5.5)                          # the aisles' outer walls
+    ruin(XN, s * AW, XA + 0.6, s * AW, 1.2, 1.2, 5.5)                    # the aisles' outer walls
     ruin(XA, s * AW, XA, s * NW, 1.2, 2.5, 6.0)                           # the east walls either side of the apse
     K.box('marble', XN - 0.8, s * 1.7 - 0.25, XN + 0.8, s * 1.7 + 0.25, -0.3, 3.6)      # the door's jambs
     K.box('marble', XW - 0.7, s * 1.6 - 0.25, XW + 0.7, s * 1.6 + 0.25, -0.3, 3.4)
 ruin(XW, -AW + 0.6, XW, -1.8, 1.1, 2.0, 5.0)                             # the narthex's inner wall, its middle door
 ruin(XW, 1.8, XW, AW - 0.6, 1.1, 2.0, 5.0)
 K.box('marble', XW - 0.8, -2.1, XW + 0.8, 2.1, 3.4, 3.9)                  # the inner door's lintel, still in place
-for k in range(13):                                                       # the apse, standing higher at its middle
-    a0, a1 = -math.pi / 2 + math.pi * k / 13, -math.pi / 2 + math.pi * (k + 1) / 13
-    am = (a0 + a1) / 2
-    h = 3.0 + 3.5 * math.sin(math.pi * (k + 0.5) / 13) + rng.uniform(-0.4, 0.4)
-    K.turned_box('ruin', XA + (NW + 0.6) * math.cos(am), (NW + 0.6) * math.sin(am), 2.0 * (NW + 1.2) * math.sin(math.pi / 26) + 0.05, 1.2, -0.3, h, am + math.pi / 2)
+APSE = [rng.uniform(-0.35, 0.35) for _ in range(41)]                      # the apse, standing higher at its middle
+ragged_arc(XA, 0.0, NW, NW + 1.2, -math.pi / 2, math.pi / 2, 40, lambda t: 3.0 + 3.5 * math.sin(math.pi * t) + APSE[round(t * 40)])
 for a in (-38.0, 0.0, 38.0):                                              # its windows
     c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
     K.opening('shade', XA + (NW + 0.6) * c, (NW + 0.6) * s_, 2.2, 1.2, 2.2, c, s_, 'round', 1.4)
@@ -156,9 +180,9 @@ for _ in range(26):                                                       # bloc
         K.turned_box('ruin', x, y, rng.uniform(0.8, 1.6), rng.uniform(0.6, 1.0), -0.1, rng.uniform(0.4, 0.8), rng.uniform(0.0, math.pi))
 
 # ------------------------------------------------------------------ the forum: the row of Corinthian columns and its architrave, the temples' podia and their steps
-K.box('stone', -27.5, FY1 - 0.2, 21.5, FY1 + 0.6, -0.3, 0.6)               # the stylobate along its north side
-K.box('stone', -27.5, FY1 - 1.2, 21.5, FY1 + 0.1, -0.3, 0.3)
-CX = [-24.0 + 3.0 * k for k in range(5)]
+K.box('stone', FX0 - 0.5, FY1 - 0.2, FX1 + 0.5, FY1 + 0.6, -0.3, 0.6)      # the stylobate along its north side
+K.box('stone', FX0 - 0.5, FY1 - 1.2, FX1 + 0.5, FY1 + 0.1, -0.3, 0.3)
+CX = [FX0 + 3.0 + 3.0 * k for k in range(5)]
 for x in CX:
     K.box('marble', x - 0.55, FY1 - 0.35, x + 0.55, FY1 + 0.75, 0.6, 1.1)
     bmesh.ops.create_cone(K.bm('marble'), cap_ends=True, segments=16, radius1=0.42 * S, radius2=0.37 * S, depth=6.4 * S, matrix=Matrix.Translation(PL.p(x, FY1 + 0.2, 4.3)))
@@ -168,10 +192,10 @@ K.box('marble', CX[0] - 0.9, FY1 - 0.5, CX[2] + 0.9, FY1 + 0.9, 8.75, 9.6)      
 K.box('marble', CX[0] - 1.1, FY1 - 0.75, CX[2] + 1.1, FY1 + 1.15, 9.6, 10.0)
 for k in range(13):                                                       # the bases of the rest of the row, fallen
     x = CX[-1] + 3.0 * (k + 1)
-    if x < 20.5:
+    if x < FX1 - 1.0:
         K.box('marble', x - 0.55, FY1 - 0.35, x + 0.55, FY1 + 0.75, 0.6, 1.1 + 0.9 * (k % 4 == 1))
-PY0, PY1 = FY0 + 2.0, FY1 - 2.5
-for x0, x1, step in ((-27.0, -20.0, 1.0), (14.0, 21.0, -1.0)):            # the temples' podia at its ends
+PY0, PY1 = FY0 + 1.5, FY1 - 2.5
+for x0, x1, step in ((FX0, FX0 + 6.5, 1.0), (FX1 - 6.5, FX1, -1.0)):            # the temples' podia at its ends
     K.box('stone', x0, PY0, x1, PY1, -0.3, 2.2)
     ring = [(x0, PY0), (x1, PY0), (x1, PY1), (x0, PY1)]
     K.band('marble', ring, 1.95, 2.35, 0.3)
@@ -182,26 +206,26 @@ for x0, x1, step in ((-27.0, -20.0, 1.0), (14.0, 21.0, -1.0)):            # the 
     for j in range(4):
         prof += [(xf + step * (2.0 - 0.5 * j), 0.44 * (j + 1)), (xf + step * (1.5 - 0.5 * j), 0.44 * (j + 1))]
     prof += [(xf - step * 0.2, 1.76)]
-    K.prism_y('stone', ym - 2.4, ym + 2.4, prof if step < 0 else prof[::-1])
+    K.prism_y('stone', ym - 2.4, ym + 2.4, prof)
     for j in range(3):                                                    # column drums left on the podium
         K.box('marble', x0 + 1.5 + 2.0 * j - 0.45, PY0 + 1.2 - 0.45, x0 + 1.5 + 2.0 * j + 0.45, PY0 + 1.2 + 0.45, 2.3, 2.9 + 0.7 * j)
 
 # ------------------------------------------------------------------ olive trees and cypresses; visitors
-for k, (x, y) in enumerate(((-37.0, -6.0), (25.0, 12.0), (27.0, -16.0), (-16.0, 21.0), (12.0, 21.0), (-33.0, 9.0))):
+for k, (x, y) in enumerate(((-35.5, -8.0), (24.0, -10.0), (-12.0, 20.5), (8.0, 20.5))):
     if PL.r(x, y) < PL.reach - 3.5:
         c = PL.p(x, y, height_m(x, y))
         tree(f'olive{k}', c.x, c.y, h=6.0 * S, r=3.3 * S, mat='phOlive', z=c.z)
-for k, (x, y) in enumerate(((-36.0, -20.0), (-34.5, -24.0), (26.0, -4.0), (4.0, 24.0))):
+for k, (x, y) in enumerate(((-32.0, -17.5), (-30.0, -22.0), (23.0, 6.0), (-1.5, 21.0))):
     if PL.r(x, y) < PL.reach - 2.5:
         lathe(f'cypress{k}', M['phCypress'], [(0.0, 0.0), (1.0 * S, 1.2 * S), (1.15 * S, 3.5 * S), (0.85 * S, 7.5 * S), (0.0, 11.5 * S)],
               PL.p(x, y, height_m(x, y)), segs=12, smooth=True)
-for _ in range(30):                                                       # dry shrubs among the stones
+for _ in range(40):                                                       # dry shrubs among the stones
     x, y = rng.uniform(-38.0, 30.0), rng.uniform(-38.0, 26.0)
-    inside = XN - 1.0 < x < XA + NW + 1.5 and -AW - 1.0 < y < AW + 1.0 or -28.5 < x < 22.5 and FY0 - 0.5 < y < RY1 + 0.5
-    if PL.r(x, y) < PL.reach - 2.0 and not inside and abs(y) > 2.0:
-        K.blob('bush', x, y, height_m(x, y) + 0.3, rng.uniform(0.6, 1.2), 0.7)
-spots = [(rng.uniform(-20.0, 8.0), rng.uniform(-4.5, 4.5)) for _ in range(6)] + [(rng.uniform(-18.0, 12.0), rng.uniform(-31.0, -24.0)) for _ in range(6)]
-spots += [(rng.uniform(-25.0, 18.0), rng.uniform(RY0 + 0.6, RY1 - 0.6)) for _ in range(5)] + [(-40.0, 0.5), (-36.0, -0.6)]
+    inside = XN - 2.0 < x < XA + NW + 2.5 and -AW - 2.0 < y < AW + 2.0 or FX0 - 1.5 < x < FX1 + 1.5 and FY0 - 1.5 < y < RY1 + 1.5
+    if PL.r(x, y) < PL.reach - 3.0 and not inside and abs(y) > 2.5:
+        K.blob('bush', x, y, height_m(x, y) + 0.4, rng.uniform(1.1, 1.8), 0.6)
+spots = [(rng.uniform(-20.0, 8.0), rng.uniform(-4.5, 4.5)) for _ in range(6)] + [(rng.uniform(-18.0, 12.0), rng.uniform(FY0 + 1.0, FY1 - 3.0)) for _ in range(6)]
+spots += [(rng.uniform(-25.0, 18.0), rng.uniform(RY0 + 0.6, RY1 - 0.6)) for _ in range(5)] + [(-34.0, 0.5), (-32.5, -0.6)]
 K.people(spots, PL.people_scale(), seed=541)
 K.build({'ruin': M['phRuin'], 'stone': M['phStone'], 'marble': M['phMarble'], 'shade': M['phShade'], 'bush': M['leafDark']})
 

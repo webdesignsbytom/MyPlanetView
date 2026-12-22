@@ -24,9 +24,10 @@ M['cvSoil'] = material('corcovadoSoil', '#6a4e38', 0.95, vary='#77593f', vary_sc
 M['cvSaprolite'] = banded(material('corcovadoSaprolite', '#a08a6c', 0.93, vary='#ad9877', vary_scale=10, bump=0.35, bump_scale=110), 'Z', 0.314 / 0.006, strength=0.25)
 M['cvGneiss'] = cavity(banded(material('corcovadoGneiss', '#827b72', 0.88, vary='#8f887e', vary_scale=8, bump=0.5, bump_scale=70), 'Z', 0.314 / 0.005, strength=0.35), 0.03, 0.5)
 M['cvGneissDark'] = cavity(banded(material('corcovadoGneissDark', '#5f5a55', 0.88, vary='#6c6660', vary_scale=8, bump=0.5, bump_scale=70), 'Z', 0.314 / 0.005, strength=0.35), 0.03, 0.5)
-M['tijuca'] = material('tijucaCanopy', '#3a7a33', 0.85, vary='#468a3b', vary_scale=14, bump=0.4, bump_scale=90)
-M['tijucaDark'] = material('tijucaCanopyDark', '#2b6430', 0.85, vary='#336f35', vary_scale=14, bump=0.4, bump_scale=90)
-M['tijucaLight'] = material('tijucaCanopyLight', '#5a9140', 0.85, vary='#679c48', vary_scale=14, bump=0.4, bump_scale=90)
+M['tijuca'] = material('tijucaCanopy', '#3b7032', 0.88, vary='#447a37', vary_scale=14, bump=0.5, bump_scale=90)
+M['tijucaDark'] = material('tijucaCanopyDark', '#30622c', 0.88, vary='#386b31', vary_scale=14, bump=0.5, bump_scale=90)
+M['tijucaLight'] = material('tijucaCanopyLight', '#4a7c37', 0.88, vary='#55863e', vary_scale=14, bump=0.5, bump_scale=90)
+M['ipe'] = material('ipeFlowering', '#d6b23c', 0.85, vary='#e0bf4a', vary_scale=14, bump=0.5, bump_scale=90)
 M['liftGreen'] = material('liftGreen', '#4f8a5e', 0.35, vary='#457a52', vary_scale=20, metallic=0.3, coat=0.4)
 M['greenGlass'] = material('greenGlass', '#8fc4a8', 0.08, metallic=0.4, coat=0.8, transmission=0.3)
 HS = 1.0                 # the summit's height
@@ -45,8 +46,8 @@ def H(x, y):
     r = math.hypot(x, y)
     a = math.atan2(y, x)
     d = r * (1 + 0.07 * math.sin(5 * a + 1) + 0.05 * math.sin(9 * a) + 0.03 * math.sin(17 * a))
-    h = HS * math.exp(-((max(0.0, d - 0.3)) / 0.55) ** 1.15)
-    shelf = (HS - 0.14) * math.exp(-((x + 0.38) ** 2 + (y + 0.42) ** 2) / 0.012)
+    h = (HS - 0.005) * math.exp(-((max(0.0, d - 0.3)) / 0.55) ** 1.15)       # a hair under the terrace's paving
+    shelf = (HS - 0.145) * math.exp(-((x + 0.38) ** 2 + (y + 0.42) ** 2) / 0.012)
     ribs = 0.03 * (0.5 - abs(math.sin(7 * a + 2.2 * r))) * ease((r - 0.45) / 0.4)
     return max(h + ribs, shelf)
 
@@ -81,22 +82,24 @@ land = ground_tile(H, [M[n] for n in NAMES], pick, rings=360, segs=1000, side=si
 # ------------------------------------------------------------------ the Tijuca forest: a closed canopy of crowns over the slopes, up to the granite
 CLEAR = ((0.38, 0.2, 0.12), (-0.38, -0.42, 0.2), (0.0, 0.0, 0.42))
 SHADES = ('tijuca', 'tijucaDark', 'tijucaLight')
-CROWNS = {k: [] for k in SHADES}
+CROWNS = {k: [] for k in SHADES + ('ipe',)}
 TRUNKS = bmesh.new()
 count = 0
 for p in scatter_on(land, 70000, (-1.5, 1.5, -1.5, 1.5), lambda p, m: m == FLOOR, seed=5):
-    rr = rng.uniform(0.024, 0.036)
+    rr = rng.uniform(0.024, 0.032)
     if math.hypot(p.x, p.y) > PLINTH_R - 0.012 - rr * 1.15 or any(math.hypot(p.x - cx, p.y - cy) < cr for cx, cy, cr in CLEAR):
         continue
-    shade = SHADES[int((0.5 + 0.5 * math.sin(p.x * 7.0 + 1.3) * math.cos(p.y * 6.0 - 0.4)) * 2.99)] if rng.random() < 0.65 else rng.choice(SHADES)
+    shade = SHADES[int((0.5 + 0.5 * math.sin(p.x * 7.0 + 1.3) * math.cos(p.y * 6.0 - 0.4)) * 2.99)] if rng.random() < 0.75 else rng.choice(SHADES)
+    if rng.random() < 0.012:
+        shade = 'ipe'                                    # an ipê in flower
     h = rr * rng.uniform(1.1, 1.5)
     bmesh.ops.create_cone(TRUNKS, cap_ends=True, segments=6, radius1=rr * 0.12, radius2=rr * 0.08, depth=h, matrix=Matrix.Translation((p.x, p.y, p.z + h / 2 - 0.01)))
     for k in range(3):
         b = k * 2.1 + rng.uniform(0.0, 1.0)
-        CROWNS[shade].append(((p.x + 0.35 * rr * math.cos(b), p.y + 0.35 * rr * math.sin(b), p.z + h * rng.uniform(0.8, 0.95)), rr * rng.uniform(0.62, 0.78), 0.8))
-    CROWNS[shade].append(((p.x, p.y, p.z + h * 1.05), rr * 0.7, 0.85))
+        CROWNS[shade].append(((p.x + 0.35 * rr * math.cos(b), p.y + 0.35 * rr * math.sin(b), p.z + h * rng.uniform(0.8, 0.95)), rr * rng.uniform(0.62, 0.78), 0.7))
+    CROWNS[shade].append(((p.x, p.y, p.z + h * 1.02), rr * 0.7, 0.75))
     count += 1
-    if count >= 2600:
+    if count >= 4200:
         break
 finish('tijucaTrunks', TRUNKS, M['trunk'], smooth_sides=False)
 for key, blobs in CROWNS.items():

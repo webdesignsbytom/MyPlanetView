@@ -20,7 +20,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(1350)
-PL = Plan(0.07, origin=(0.0, 1.5))
+PL = Plan(0.09, origin=(0.0, 2.5))
 S = PL.S
 
 M['hlStone'] = cavity(rubble('hlStone', '#bbae95', '#857a66', 1.7, 1.05, S, vary='#ad9f86', joint=0.06), 0.03, 0.42)
@@ -38,7 +38,7 @@ GW = 3.2                       # the gate chamber's half-width (the towers' inne
 TW = 13.2                      # the towers' outer sides
 YF, YB = -5.0, 10.0            # the towers' front and back
 WF, WB = 0.0, 8.0              # the casemate wall's outer and inner faces
-XE = 20.0                      # where the wall runs off the base
+XE = 15.5                      # where the wall runs off the base
 INSIDE = 1.6                   # the city's ground behind the wall
 
 
@@ -50,7 +50,7 @@ def gh(X, Y):
     """The rampart: falling away outside, the city's ground higher inside, the passage ramping up through the gate."""
     if abs(X) < GW and YF - 1.0 < Y < YB:
         return INSIDE * sst(YF - 1.0, YB, Y)
-    return INSIDE * sst(WB - 1.0, WB + 3.0, Y) - 1.0 * sst(YF + 1.0, -19.0, Y)
+    return INSIDE * sst(WB - 1.0, WB + 3.0, Y) - 0.75 * sst(YF + 1.0, -13.0, Y)
 
 
 def path_x(Y):
@@ -106,7 +106,7 @@ def blocks(ax, ay, bx, by, t, top, seed):
     s = 0.6
     while s < L - 0.6:
         w = r.uniform(1.3, 2.3)
-        if r.random() < 0.8:
+        if r.random() < 0.8 and s + w < L - 0.3:
             u = (s + w / 2) / L
             cx, cy = ax + (bx - ax) * u, ay + (by - ay) * u
             h = r.uniform(0.7, 1.2)
@@ -145,7 +145,7 @@ for sx in (-1, 1):
         ya, yb = YF - 0.8 + 0.92 * k, YF - 0.8 + 0.92 * (k + 1)
         K.box('shade', xa, ya, xb, yb + 0.02, gh(0.0, ya) - 0.06, gh(0.0, (ya + yb) / 2) + 0.03)
 for k in range(5):                                                                  # the fallen corbel blocks of the arch
-    x, y = rng.uniform(-11.0, -5.0) if k % 2 else rng.uniform(5.0, 11.0), rng.uniform(-11.0, -7.0)
+    x, y = rng.uniform(-9.0, -4.5) if k % 2 else rng.uniform(4.5, 9.0), rng.uniform(-9.5, -6.8)
     K.turned_box('jamb', x, y, rng.uniform(1.4, 2.0), rng.uniform(0.9, 1.3), gh(x, y) - 0.3, gh(x, y) + rng.uniform(0.6, 0.9), rng.uniform(0, math.pi))
 
 LIONS = []
@@ -183,20 +183,19 @@ for sx in (-1, 1):
     ruin(xa, WF + 0.9, xb, WF + 0.9, 1.8, ragged(1.6, 3.2, 31 + sx))
     ruin(xa, WB - 0.75, xb, WB - 0.75, 1.5, ragged(1.1, 2.4, 41 + sx), z0=-0.5)
     blocks(xa, WF + 0.9, xb, WF + 0.9, 1.5, 2.2, 51 + sx)
-    for x in (sx * 15.0, sx * 19.3):
-        ruin(x, WF + 1.8, x, WB - 1.5, 1.0, ragged(0.9, 1.8, int(x)), z0=-0.5)
+    ruin(sx * 14.6, WF + 1.8, sx * 14.6, WB - 1.5, 1.0, ragged(0.9, 1.8, 61 + sx), z0=-0.5)       # a cross wall
     K.box('stone', min(xa, xb), WF - 0.5, max(xa, xb), WF + 0.4, -1.2, 0.3)        # the outer wall's foot
 
 # ------------------------------------------------------------------ boulders, shrubs, visitors
 for _ in range(16):
-    x, y = rng.uniform(-19.0, 19.0), rng.uniform(-18.0, 19.0)
+    x, y = rng.uniform(-15.0, 15.0), rng.uniform(-12.0, 17.0)
     if (WF - 6.0 < y < YB + 1.5 and abs(x) < 21.0) or abs(x - path_x(y)) < 3.0 or PL.r(x, y) > PL.reach - 1.5:
         continue
     K.blob('rock', x, y, gh(x, y), rng.uniform(0.4, 0.9), 0.6)
-for x, y in ((-14.0, -12.0), (12.0, -14.0), (16.0, 14.0), (-12.0, 16.0), (6.0, 17.5)):
+for x, y in ((-9.0, -8.0), (9.0, -8.5), (11.0, 12.0), (-9.0, 13.5), (3.0, 15.5)):
     for _ in range(5):
         K.blob('shrub', x + rng.uniform(-0.8, 0.8), y + rng.uniform(-0.8, 0.8), gh(x, y) + rng.uniform(0.3, 0.8), rng.uniform(0.5, 0.8), 0.8)
-spots = [(-6.0, -11.5), (-4.4, -9.8), (-1.0, -7.4), (1.6, -8.2), (0.4, -1.0, gh(0.0, -1.0)), (-9.0, -16.0), (5.0, 13.5, INSIDE), (-6.5, 15.0, INSIDE)]
+spots = [(-5.0, -10.0), (-3.6, -8.6), (-1.0, -7.4), (1.6, -8.2), (0.4, -1.0, gh(0.0, -1.0)), (-2.5, -11.0), (5.0, 13.5, INSIDE), (-6.5, 14.0, INSIDE)]
 K.people([(s[0], s[1], s[2] if len(s) > 2 else gh(s[0], s[1])) for s in spots], PL.people_scale(), seed=1350)
 K.build({'stone': M['hlStone'], 'jamb': M['hlJamb'], 'fill': M['hlFill'], 'shade': M['shadow'], 'rock': M['hlRock'], 'shrub': M['hlShrub']})
 

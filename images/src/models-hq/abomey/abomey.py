@@ -19,7 +19,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(5509)
-PL = Plan(0.072, origin=(0.0, 0.5))
+PL = Plan(0.08, origin=(0.0, 0.5))
 S = PL.S
 
 
@@ -69,14 +69,14 @@ PY0, PY1 = -3.1, -2.3                      # the gallery's piers, front and back
 ZF = Z0 + 0.45                             # the gallery's floor
 ZT = Z0 + 3.1                              # the piers' tops
 ZE = ZT + 0.85                             # the eaves
-FY = -15.0                                 # the enclosure wall's line
-FX0, FX1 = -11.0, 6.2                      # its ends
-GX = -4.6                                  # the gate
+FY = -13.2                                 # the enclosure wall's line
+FX0, FX1 = -9.6, 4.8                       # its ends
+GX = -3.2                                  # the gate
 FH = Z0 + 3.3                              # the wall's top
-TX, TY = 12.0, -8.3                        # the round tomb house
+TX, TY = 11.6, -9.2                        # the round tomb house
 DOOR = math.radians(-112.0)                # the way its door faces
 PATHS = [((GX, -21.0), (GX, -12.5), 1.25), ((GX, -12.5), (-1.0, -4.6), 1.1), ((-11.5, -4.7), (11.5, -4.7), 0.75),
-         ((2.0, -6.5), (TX + 2.6 * math.cos(DOOR), TY + 2.6 * math.sin(DOOR)), 0.8)]
+         ((2.0, -6.0), (TX + 2.2 * math.cos(DOOR), TY + 2.2 * math.sin(DOOR)), 0.8)]
 
 
 def seg_dist(px, py, ax, ay, bx, by):
@@ -89,7 +89,7 @@ def pick(z, nz, x, y):
     mx, my = x / S + PL.ox, y / S + PL.oy
     if any(seg_dist(mx, my, *a, *b) < w for a, b, w in PATHS):
         return 2
-    if my < FY - 0.45 or PL.r(mx, my) > 19.0:
+    if my < FY - 0.45 or PL.r(mx, my) > 17.2:
         return 0
     return 1
 
@@ -246,30 +246,29 @@ for x0, x1 in ((FX0, GX - 1.9), (GX + 1.9, FX1)):
         if k < n:
             panel(x + (x1 - x0 - 1.0) / n / 2, FY - 0.45, 0.0, -1.0, Z0 + 1.75, 1.15, 1.2, LOOK[(count * 3 + 1) % len(LOOK)], 1.0 if count % 2 else -1.0)
             count += 1
-K.box('wall', FX0, FY - 0.6, FX0 + 0.8, FY + 0.6, Z0 - 0.3, FH + 0.35)                        # the wall's end piers
-K.box('wall', FX1 - 0.8, FY - 0.6, FX1, FY + 0.6, Z0 - 0.3, FH + 0.35)
-K.box('wall', GX - 2.0, FY - 0.9, GX + 2.0, FY + 1.5, Z0 - 0.3, Z0 + 3.9)
+K.box('wall', GX - 2.0, FY - 0.9, GX + 2.0, FY + 1.5, Z0 - 0.3, Z0 + 3.7)
 K.box('plaster', GX - 2.1, FY - 1.0, GX + 2.1, FY + 1.6, Z0 - 0.3, Z0 + 0.35)
 K.opening('shade', GX, FY - 0.9, Z0, 1.9, 2.7, 0.0, -1.0, 'rect', 0.3)
 K.opening('shade', GX, FY + 1.5, Z0, 1.9, 2.7, 0.0, 1.0, 'rect', 0.3)
 K.relief('plaster', GX, FY - 0.9, 0.0, -1.0, -0.05, 0.12, [(-1.25, Z0), (-0.95, Z0), (-0.95, Z0 + 2.7), (0.95, Z0 + 2.7), (0.95, Z0), (1.25, Z0),
                                                          (1.25, Z0 + 3.0), (-1.25, Z0 + 3.0)])
 K.box('wood', GX - 1.2, FY - 1.08, GX + 1.2, FY - 0.9, Z0 + 2.72, Z0 + 2.95)
-thatch_hip(GX, FY + 0.3, 2.85, 2.05, Z0 + 3.9, 1.5, 3, lip=0.25, th=0.35)
+K.prism_x('thatch', GX - 2.6, GX + 2.6, [(FY - 1.75, Z0 + 3.45), (FY + 2.35, Z0 + 3.45), (FY + 2.35, Z0 + 3.7), (FY + 0.3, Z0 + 4.75), (FY - 1.75, Z0 + 3.7)])
+K.prism_x('thatch', GX - 2.75, GX + 2.75, [(FY + 0.3 + 0.4 * math.cos(math.pi * k / 4), Z0 + 4.7 + 0.28 * math.sin(math.pi * k / 4)) for k in range(8)])
 
 # ------------------------------------------------------------------ the round tomb house, its cone of thatch in tiers, the pots
-cylinder('tombFoot', M['abPlaster'], 2.65 * S, 0.65 * S, PL.p(TX, TY, Z0 - 0.3), segs=48)
-cylinder('tombWall', M['abWall'], 2.4 * S, 3.0 * S, PL.p(TX, TY, Z0 - 0.3), segs=48)
-thatch_cone('tombRoof', TX, TY, 3.35, Z0 + 2.55, 4.6, 4)
+cylinder('tombFoot', M['abPlaster'], 2.25 * S, 0.65 * S, PL.p(TX, TY, Z0 - 0.3), segs=48)
+cylinder('tombWall', M['abWall'], 2.0 * S, 2.75 * S, PL.p(TX, TY, Z0 - 0.3), segs=48)
+thatch_cone('tombRoof', TX, TY, 2.75, Z0 + 2.2, 3.6, 3)
 lathe('tombPot', M['abPot'], [(0.0, 0.0), (0.3 * S, 0.12 * S), (0.42 * S, 0.4 * S), (0.3 * S, 0.68 * S), (0.18 * S, 0.76 * S), (0.22 * S, 0.84 * S), (0.0, 0.84 * S)],
-      PL.p(TX, TY, Z0 + 2.55 + 4.6 + 0.1), segs=20, smooth=True)
+      PL.p(TX, TY, Z0 + 2.2 + 3.6 + 0.1), segs=20, smooth=True)
 cd, sd = math.cos(DOOR), math.sin(DOOR)
-K.opening('door', TX + 2.4 * cd, TY + 2.4 * sd, Z0 + 0.1, 0.95, 1.75, cd, sd, 'rect', 0.4)
+K.opening('door', TX + 2.0 * cd, TY + 2.0 * sd, Z0 + 0.1, 0.9, 1.6, cd, sd, 'rect', 0.4)
 for s in (-1, 1):
-    a = DOOR + s * 0.52
-    panel(TX + 2.4 * math.cos(a), TY + 2.4 * math.sin(a), math.cos(a), math.sin(a), Z0 + 1.35, 0.75, 0.85, LOOK[2 if s < 0 else 0], -s)
+    a = DOOR + s * 0.6
+    panel(TX + 2.0 * math.cos(a), TY + 2.0 * math.sin(a), math.cos(a), math.sin(a), Z0 + 1.2, 0.62, 0.7, LOOK[2 if s < 0 else 0], -s)
 for k, (u, r_) in enumerate(((-1.3, 0.45), (-1.85, 0.35), (1.35, 0.4))):
-    px, py = TX + 2.4 * cd - sd * u + cd * 0.7, TY + 2.4 * sd + cd * u + sd * 0.7
+    px, py = TX + 2.0 * cd - sd * u + cd * 0.7, TY + 2.0 * sd + cd * u + sd * 0.7
     lathe(f'pot{k}', M['abPot'], [(0.0, 0.0), (r_ * 0.6 * S, 0.0), (r_ * S, r_ * 0.7 * S), (r_ * 0.75 * S, r_ * 1.3 * S), (r_ * 0.55 * S, r_ * 1.45 * S),
                                   (r_ * 0.62 * S, r_ * 1.55 * S), (0.0, r_ * 1.5 * S)], PL.p(px, py, Z0 - 0.05), segs=16, smooth=True)
 
@@ -277,7 +276,7 @@ for k, (u, r_) in enumerate(((-1.3, 0.45), (-1.85, 0.35), (1.35, 0.4))):
 # ------------------------------------------------------------------ shade trees: branching trunks, crowns of leaves
 def shade_tree(name, x, y, h, spread, seed):
     r = random.Random(seed)
-    fork = PL.p(x + 0.15, y - 0.1, Z0 + h * 0.42)
+    fork = PL.p(x + 0.15, y - 0.1, Z0 + h * 0.36)
     tube(name + 'Trunk', M['abBark'], [PL.p(x, y, Z0 - 0.2).to_tuple(), PL.p(x + 0.1, y, Z0 + h * 0.2).to_tuple(), fork.to_tuple()], 0.32 * S)
     crowns = [bmesh.new(), bmesh.new()]
     for j in range(4):
@@ -285,20 +284,20 @@ def shade_tree(name, x, y, h, spread, seed):
         ex, ey, ez = x + math.cos(a) * spread * 0.55, y + math.sin(a) * spread * 0.55, Z0 + h * r.uniform(0.66, 0.76)
         tube(f'{name}Branch{j}', M['abBark'], [fork.to_tuple(), PL.p(x + math.cos(a) * spread * 0.3, y + math.sin(a) * spread * 0.3, Z0 + h * 0.56).to_tuple(),
                                                 PL.p(ex, ey, ez - 0.3).to_tuple()], 0.12 * S)
-        for i in range(3):
-            q = PL.p(ex + r.uniform(-0.6, 0.6), ey + r.uniform(-0.6, 0.6), ez + r.uniform(-0.1, 0.8))
-            bmesh.ops.create_icosphere(crowns[(i + j) % 2], subdivisions=2, radius=spread * r.uniform(0.3, 0.38) * S, matrix=Matrix.Translation(q))
-    for i in range(3):
-        q = PL.p(x + r.uniform(-0.8, 0.8), y + r.uniform(-0.8, 0.8), Z0 + h * r.uniform(0.84, 0.92))
-        bmesh.ops.create_icosphere(crowns[0], subdivisions=2, radius=spread * 0.4 * S, matrix=Matrix.Translation(q))
+        for i in range(4):
+            q = PL.p(ex + r.uniform(-0.7, 0.7), ey + r.uniform(-0.7, 0.7), ez + r.uniform(-0.5, 0.9))
+            bmesh.ops.create_icosphere(crowns[(i + j) % 2], subdivisions=2, radius=spread * r.uniform(0.33, 0.42) * S, matrix=Matrix.Translation(q))
+    for i in range(4):
+        q = PL.p(x + r.uniform(-0.9, 0.9), y + r.uniform(-0.9, 0.9), Z0 + h * r.uniform(0.8, 0.92))
+        bmesh.ops.create_icosphere(crowns[i % 2], subdivisions=2, radius=spread * 0.44 * S, matrix=Matrix.Translation(q))
     finish(name + 'Leaf', crowns[0], M['abLeaf'], smooth_all=True)
     finish(name + 'LeafDark', crowns[1], M['abLeafDark'], smooth_all=True)
 
 
-for k, (x, y, h, sp) in enumerate(((-14.2, 8.5, 9.5, 3.2), (14.0, 9.5, 10.0, 3.3), (15.2, -1.0, 7.0, 2.5), (-15.0, -5.5, 7.5, 2.7))):
+for k, (x, y, h, sp) in enumerate(((-13.5, 7.0, 9.5, 3.0), (13.0, 8.0, 10.0, 3.0), (14.6, -1.5, 7.0, 2.3), (-14.0, -5.0, 7.5, 2.4))):
     shade_tree(f'shade{k}', x, y, h, sp, 5509 + k)
-K.people([(GX - 1.6, -18.2, Z0), (GX + 1.3, -17.4, Z0), (GX + 0.3, -12.8, Z0), (-2.4, -8.0, Z0), (3.0, -7.2, Z0), (8.0, -5.6, Z0),
-          (2.0, -1.6, ZF), (-6.3, -1.4, ZF), (9.6, -10.6, Z0), (-8.5, -6.0, Z0)], PL.people_scale() * 0.85, seed=5509)
+K.people([(GX - 1.6, -15.6, Z0), (GX + 1.3, -15.0, Z0), (GX + 0.3, -10.8, Z0), (-1.6, -7.6, Z0), (3.0, -6.6, Z0), (7.5, -5.6, Z0),
+          (2.0, -1.6, ZF), (-6.3, -1.4, ZF), (9.2, -11.2, Z0), (-8.0, -6.0, Z0)], PL.people_scale() * 0.85, seed=5509)
 K.build({'wall': M['abWall'], 'plaster': M['abPlaster'], 'floor': M['abFloor'], 'thatch': M['abThatch'], 'wood': M['abWood'],
          'door': M['door'], 'shade': M['shadow'], 'glass': M['shadow'], **{key: M[key] for key in PAINT}})
 
