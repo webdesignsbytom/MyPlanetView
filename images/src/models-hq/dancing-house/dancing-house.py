@@ -156,6 +156,10 @@ parapet = bmesh.new()
 half = math.sqrt((RC - 0.8) ** 2 - (QY + 0.3 + YO) ** 2)
 mbox(parapet, -half - XO, half - XO, QY, QY + 0.6, ZL, ZL + 0.95)
 finish('quayParapet', parapet, M['quay'], smooth_sides=False)
+wall = bmesh.new()                                  # the quay's granite face down into the river, over the ground's step
+half = math.sqrt((RC - 0.3) ** 2 - (QY - 0.35 + YO) ** 2)
+mbox(wall, -half - XO, half - XO, QY - 0.35, QY + 0.1, 0.35, ZL + 0.18)
+finish('quayWall', wall, M['quay'], smooth_sides=False)
 
 # ------------------------------------------------------------------ Ginger: the glass tower
 GX, GY, GRX, GRY = -8.5, 6.8, 6.6, 6.0

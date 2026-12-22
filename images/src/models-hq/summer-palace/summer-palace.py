@@ -26,7 +26,7 @@ M['spRed'] = cavity(material('spRed', '#a8322a', 0.7, vary='#962b24', vary_scale
 M['spYellow'] = cavity(material('spYellow', '#e2a92e', 0.35, vary='#d29a24', vary_scale=10, bump=0.1, bump_scale=240, metallic=0.1), 0.02, 0.5)
 M['spGreen'] = cavity(material('spGreen', '#2f7d5a', 0.4, vary='#286c4e', vary_scale=10), 0.02, 0.5)
 M['spPaint'] = cavity(chequer('spPaint', '#2f6f8f', '#3f8f6a', scale=1.0 / (0.6 * S)), 0.02, 0.5)
-M['spStone'] = cavity(ashlar('spStone', '#cfc8ba', '#b0a999', '#c4bdae', 1.4, 0.6, S), 0.03, 0.45)
+M['spStone'] = cavity(ashlar('spStone', '#bba98a', '#94866d', '#ae9d80', 1.4, 0.6, S), 0.03, 0.45)
 M['spMarble'] = cavity(material('spMarble', '#f1efe9', 0.5, vary='#e6e3dc', vary_scale=16), 0.02, 0.55)
 M['spTile'] = cavity(banded(material('spTile', '#6d7175', 0.6, vary='#62666a', vary_scale=10), 'X', 0.314 / (0.35 * S), strength=0.35), 0.02, 0.5)
 M['spLattice'] = chequer('spLattice', '#7a2a22', '#c79a52', scale=1.0 / (0.18 * S))
@@ -164,6 +164,8 @@ TY = 22.0
 BZ = 32.0                                                                   # the base's top
 K.solid('stone', [(-16.0, TY - 15.0), (16.0, TY - 15.0), (16.0, TY + 15.0), (-16.0, TY + 15.0)], -2.0, BZ - 0.6)
 K.box('marble', -16.3, TY - 15.3, 16.3, TY + 15.3, BZ - 0.6, BZ)
+for zb in (11.0, 21.5):                                                     # its string courses
+    K.box('marble', -16.25, TY - 15.25, 16.25, TY + 15.25, zb, zb + 0.5)
 K.parapet([(-16.0, TY - 15.0), (16.0, TY - 15.0), (16.0, TY + 15.0), (-16.0, TY + 15.0)], BZ, closed=True, h=1.1, spacing=1.0, role='marble')
 for k in range(5):
     K.opening('dark', -10.0 + 5.0 * k, TY - 15.0, BZ - 9.0, 1.6, 3.0, 0.0, -1.0, 'round', 0.5)
