@@ -105,7 +105,7 @@ function drawMedalIn(ctx, box, picture) {
 }
 
 // A map style's colours (MAP_STYLES) for drawMap: its land, borders and places, and its sea
-function styledMap(style) {
+export function styledMap(style) {
   return {
     palette: { ...CARD_MAP_LOOK.palette, land: style.land, landEdge: style.edge, ice: style.land, iceEdge: style.edge, brown: style.edge, visits: spread(style.visits) },
     seaPainter: style.sea,

@@ -1,18 +1,15 @@
 // Dev server only (22 Dec 2026, the user's wish: the medal, share and social images "are terrible",
-// so try new ones): four new looks for the share cards, each drawn for the medal card, the map card
-// and the year's cover, as a post or a story. Drawn with the share card's own parts (the map, the
-// medal, the fonts) so a look the user picks can be moved into drawShareCard. No tests: the design lab's rule.
-import { cardLayout, cardCanvas, cardMap, drawMap, fittedText, fittedLabel, loadFonts, canvasPng, paintWatercolour, CARD_MAP_LOOK, cardMapBox, roundedRectPath, namesOf, mapTransform, drawCountryMap, font, textLines, MAP_TOP, MAP_WIDTH, MAP_BOTTOM_NO_ANTARCTICA, loadCardPhoto } from '@/utils/shareCard/drawShareCard';
+// so try new ones): the share cards' designs (utils/shareCard/ticketCards.js, the site's own, since
+// the same day) drawn with sample cards, each kind in its designs, as a post or a story, and the
+// map styles a card's map can take. No tests: the design lab's rule.
+import { drawMap, canvasPng, namesOf } from '@/utils/shareCard/drawShareCard';
 import { badgeCardOptions, bucketCardOptions, challengeCardOptions, goalCardOptions, oneShotCardOptions, vsCardOptions } from '@/utils/shareCard/cardOptions';
+import { MAP_STYLES, YEAR_LAYOUTS, YEAR_LOOKS, drawTicketCard, styledMap } from '@/utils/shareCard/ticketCards';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
 import * as ONE_SHOT_PHOTO_DATA from '@/utils/oneShots/oneShotPhotos';
 import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
-import { COUNTRY_BY_CODE } from '@/utils/map/countries';
-import { loadMedalPicture, medalAspect } from '@/utils/achievements/medalArt';
-import { WORLD_VIEW, placeBox } from '@/utils/shareCard/cardMapView';
-import { COUNTRY_SHAPES } from '@/utils/map/countryShapes';
-import { projectToMap } from '@/utils/map/projection';
-import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
+
+export { MAP_STYLES };
 
 // The sample trip, by its saved name (Trip.title, up to 120 letters), and the same trip with a long one
 const TRIP_SAMPLE = {
@@ -162,29 +159,16 @@ export async function drawMapStyle(styleId) {
   canvas.width = width;
   canvas.height = box.height;
   const ctx = canvas.getContext('2d');
-  const palette = { ...CARD_MAP_LOOK.palette, land: style.land, landEdge: style.edge, ice: style.land, iceEdge: style.edge, brown: style.edge, visits: spread(style.visits) };
-  drawMap(ctx, { box, highlight: new Set(SAMPLE_CARDS.map.highlight), splitUk: false, colours: {}, withAntarctica: false, view: null, detail: null, palette, seaPainter: style.sea, radius: 0, edgeWidth: 1.1, frameWidth: 0 });
+  drawMap(ctx, { box, highlight: new Set(SAMPLE_CARDS.map.highlight), splitUk: false, colours: {}, withAntarctica: false, view: null, detail: null, ...styledMap(style), radius: 0, edgeWidth: 1.1, frameWidth: 0 });
   return canvasPng(canvas);
 }
 
-/** One design of one kind of card as a PNG blob. kind: 'medal' | 'map' | 'year' | 'trip' | 'yearTrips', or an EXTRA_KINDS id; format: 'post' | 'story'. */
-export async function drawDesignCard({ design, kind, format = 'post' }) {
+// The kind of card each of the page's samples is
+const SAMPLE_KIND = { tripLong: 'trip', yearTrips: 'year' };
+
+/** One design of one kind of card as a PNG blob, as the site draws it. kind: 'medal' | 'map' | 'trip' | 'tripLong' | 'yearTrips', or an EXTRA_KINDS id; format: 'post' | 'story'. */
+export function drawDesignCard({ design, kind, format = 'post' }) {
   const extra = EXTRA_KINDS.some((entry) => entry.id === kind);
   const card = extra ? extraSample().ticket[kind] : SAMPLE_CARDS[kind];
-  const layout = cardLayout(format);
-  const [, medalPicture, photo, landmarks] = await Promise.all([
-    loadFonts().then(() => document.fonts?.load?.('700 80px Gelasio')),
-    card.medal ? loadMedalPicture(card.medal) : null,
-    extra && card.photo ? loadCardPhoto(card.photo) : null,
-    kind === 'challenge' ? loadLandmarkPictures(CHALLENGE_LANDMARKS) : null,
-  ]);
-  const { canvas, ctx } = cardCanvas(layout);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'alphabetic';
-  const fit = design.startsWith('tripRoute') || (extra && card.highlight?.length) ? await cardMap(new Set(card.highlight), 'fit') : null;
-  DRAW[design](ctx, layout, kind, card, { medalPicture, shown: WORLD_VIEW, fit, photo, landmarks });
-  return canvasPng(canvas);
+  return drawTicketCard({ ...card, kind: SAMPLE_KIND[kind] ?? kind, design, format });
 }
-
-// Kept so a picked design can reuse these without another import
-export { cardMap, cardMapBox, namesOf, paintWatercolour };

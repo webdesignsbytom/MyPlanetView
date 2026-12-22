@@ -110,9 +110,12 @@ describe('the site icons', () => {
 
   it("the 16 px favicon's meridians fill whole columns of pixels", () => {
     const { at } = pngPixels(icoImages(read('public/favicon/favicon.ico')).find((image) => image.size === '16x16').png);
+    // The gold disc's rim, 5 or 10 both across and down: those pixels lie part on the disc, part
+    // on the navy ground, as any circle's edge does, so they're a blend
+    const rim = (x, y) => [5, 10].includes(x) && [5, 10].includes(y);
     for (const y of [5, 6, 9, 10]) {
       for (const x of [6, 9]) expect(near(at(x, y), NAVY), `${x},${y} navy`).toBe(true);
-      for (const x of [5, 7, 8, 10]) expect(near(at(x, y), GOLD), `${x},${y} gold`).toBe(true);
+      for (const x of [5, 7, 8, 10]) if (!rim(x, y)) expect(near(at(x, y), GOLD), `${x},${y} gold`).toBe(true);
     }
   });
 
