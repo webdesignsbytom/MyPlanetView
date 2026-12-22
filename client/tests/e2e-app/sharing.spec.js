@@ -251,8 +251,18 @@ test.describe('Sharing a map', () => {
     await expect(loading.getByRole('button', { name: 'Close' })).toBeVisible();
     await expect(loading.locator('[data-share-unseen]')).toBeHidden();
     await expect(loading.locator('[data-share-rows]')).toHaveCount(0);
-    const before = await loading.boundingBox();
-    expect(before).not.toBeNull();
+    // Measured once two readings agree: while the dialog's code arrives, the map's stand-in loading
+    // box (MapOverlayBoundary) gives way to the dialog's own, the same box, and in that instant
+    // there's none to measure (audit 2, 22 Dec 2026: a phone run caught it)
+    let before = null;
+    await expect
+      .poll(async () => {
+        const box = await loading.boundingBox();
+        const settled = Boolean(box && before && ['x', 'y', 'width', 'height'].every((side) => Math.abs(box[side] - before[side]) < 0.5));
+        before = box;
+        return settled;
+      })
+      .toBe(true);
 
     await page.evaluate(() => window.__releaseShare());
     await expect(page.locator('[data-share-loading]')).toHaveCount(0);

@@ -6,6 +6,8 @@ A full pass over the site and the API: bugs, security, missing APIs and routes, 
 
 **Severity:** **High** = fix before launch. **Medium** = fix soon. **Low** = tidy-up or polish.
 
+**Status (22 Dec 2026, later):** every job below is fixed, with tests. The questions were built with a default each, listed in [WAITING-ON-YOU.md](WAITING-ON-YOU.md) section 8. B1 still needs a push to `dev` for CI to see its fixes.
+
 ---
 
 ## Summary
