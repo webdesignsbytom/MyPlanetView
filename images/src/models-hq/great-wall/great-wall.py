@@ -95,9 +95,14 @@ def glade(x, y):
     return patches(x, y, 2.6, 4.2) > 0.68
 
 
+def rocky(x, y, nz):
+    """Granite cropping out in patches on the steepest slopes."""
+    return nz < 0.66 and patches(x, y, 7.0, 9.1) > 0.42 - (0.66 - nz) * 2.0
+
+
 def pick(z, nz, x, y):
-    if nz < 0.74:
-        return ROCK                                     # granite cropping out on the steep slopes
+    if rocky(x, y, nz):
+        return ROCK
     if from_wall(x, y) < 0.14 + 0.03 * patches(x, y, 9.0, 1.1) or glade(x, y):
         return GRASS                                    # the cleared strip along the wall, and the glades
     return FLOOR
@@ -197,12 +202,12 @@ for i in range(-36, 37):
             continue
         gx = (H(x + 0.01, y) - H(x - 0.01, y)) / 0.02
         gy = (H(x, y + 0.01) - H(x, y - 0.01)) / 0.02
-        if gx * gx + gy * gy > 0.82:
+        if rocky(x, y, 1.0 / math.sqrt(1.0 + gx * gx + gy * gy)):
             continue                                     # none on the bare rock
         z = G + H(x, y) - 0.008
         h = r * rng.uniform(2.2, 2.9)
-        roll = rng.random()
-        shade = ('autumn' if roll < 0.035 else 'autumnRed' if roll < 0.05 else
+        turning = patches(x, y, 9.0, 5.5) > 0.74 and rng.random() < 0.5         # a few stands turning early
+        shade = (rng.choice(('autumn', 'autumn', 'autumnRed')) if turning else
                  SHADES[int(patches(x, y, 6.0, 3.3) * 2.99)] if rng.random() < 0.7 else rng.choice(SHADES))
         bmesh.ops.create_cone(TRUNKS, cap_ends=True, segments=8, radius1=r * 0.14, radius2=r * 0.09, depth=h * 0.55, matrix=Matrix.Translation((x, y, z + h * 0.275)))
         for k in range(4):

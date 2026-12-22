@@ -50,7 +50,7 @@ M['cvBasalt'] = ashlar('cvBasalt', '#4f4a45', '#36322e', '#5a544d', 0.5, 0.35, S
 M['cvLane'] = masonry('cvLane', '#9a8f80', '#655c52', scale=40.0, rough=0.9, vary='#877c6e')
 M['cvEarth'] = material('cvEarth', '#b38f66', 0.95, vary='#a2805c', vary_scale=14, bump=0.4, bump_scale=300)
 M['cvScrub'] = material('cvScrub', '#9b9a5a', 0.95, vary='#86894c', vary_scale=40, bump=0.6, bump_scale=300)
-M['cvPebbles'] = masonry('cvPebbles', '#57524c', '#25231f', scale=60.0, rough=0.6, vary='#6f685f')
+M['cvPebbles'] = masonry('cvPebbles', '#5a554e', '#221f1c', scale=48.0, rough=0.6, vary='#7d756a')
 M['cvFoam'] = material('cvFoam', '#f4f7f6', 0.4, vary='#d6ebee', vary_scale=40, bump=0.2, bump_scale=200)
 M['cvShallow'] = material('cvShallow', '#3eaeb4', 0.06, vary='#52c0c0', vary_scale=5, coat=0.8, bump=0.04, bump_scale=40)
 M['cvSea'] = material('cvSea', '#1f7ea3', 0.06, vary='#2a8db0', vary_scale=4, coat=0.8, bump=0.05, bump_scale=40)
@@ -72,7 +72,7 @@ M['cvOar'] = material('cvOar', '#b08a5a', 0.7)
 Z0 = 0.06                       # the square's level above the turf
 SEA = -0.55                     # the sea's
 PF = -7.5                       # the square's front, where the beach begins
-PX, PY, F = 7.2, -2.6, 1.5      # the pillory, and how much larger than life it is drawn
+PX, PY, F = 7.2, -2.6, 1.65     # the pillory, and how much larger than life it is drawn
 LANE = [(-9.6, -7.5), (-9.8, 3.0), (-11.4, 9.0), (-15.5, 12.0)]
 
 
@@ -108,7 +108,7 @@ def pick(z, nz, x, y):
     s = shore(mx)
     if my < s + 0.04:
         d = s - my
-        if d < 0.45 + 0.12 * math.sin(mx * 2.3):
+        if d < 0.6 + 0.15 * math.sin(mx * 2.3):
             return FOAM
         wave = s - 2.5 - 0.35 * math.sin(mx / 2.2 + 1.3)
         if abs(my - wave) < 0.2 and math.sin(mx * 1.3) + 0.6 * math.sin(mx * 3.1 + 1.0) > -0.4:
@@ -116,7 +116,7 @@ def pick(z, nz, x, y):
         return SHALLOW if d < 3.8 + 0.6 * math.sin(mx / 3.0) else DEEP
     if my < PF:
         return PEBBLES
-    if 4.0 < math.hypot(mx - PX, my - PY) < 4.5:
+    if 4.25 < math.hypot(mx - PX, my - PY) < 4.75:
         return BASALT
     if -8.5 < mx < 13.0 and my < 6.5:
         return SETTS
@@ -435,11 +435,12 @@ for x, y, a in ((-6.6, -2.0, math.pi / 2), (1.0, -6.4, 0.0), (-3.4, 3.6, 0.0)):
         K.turned_box('dress', x + s * math.cos(a), y + s * math.sin(a), 0.25, 0.45, Z0 - 0.1, Z0 + 0.43, a)
 for x, y in ((-7.4, 5.2), (12.2, -6.0), (-3.0, -6.6)):
     K.lamp(x, y, 4.0, 'iron')
-for k in range(46):
+for k in range(80):
     x = rng.uniform(-16.0, 15.0)
-    y = shore(x) + rng.uniform(-0.8, 1.6)
-    if PL.r(x, y) < PL.reach - 1.0:
-        K.blob('rock', x, y, gh(x, y) - 0.05, rng.uniform(0.14, 0.34), 0.55)
+    y = shore(x) + rng.uniform(-0.9, 3.2)
+    clear = all(math.hypot(x - bx, y - by) > 2.9 for bx, by in ((-4.2, -9.5), (5.2, -9.3), (3.4, -8.8), (-2.2, -9.0)))
+    if clear and PL.r(x, y) < PL.reach - 1.0:
+        K.blob('rock', x, y, gh(x, y) - 0.05, rng.uniform(0.18, 0.42), 0.55)
 
 
 def boat(name, x, y, heading, length, width, depth, body, stripe, afloat=False):

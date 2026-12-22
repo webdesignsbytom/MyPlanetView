@@ -262,7 +262,7 @@ def coursed_cone(name, x, y, z, R, h, segs=56, lip=0.2):
     for c in range(n):
         t0, t1 = c / n, (c + 1) / n
         prof += [(R * (1 - t0) ** 1.25, h * t0), (R * (1 - t0) ** 1.25, h * t0 + lip), (R * (1 - t1) ** 1.25 if c < n - 1 else 0.0, h * t1)]
-    lathe(name, M['brRoof'], prof, PL.p(x, y, z), segs=segs)
+    lathe(name, M['brRoof'], [(r * S, zz * S) for r, zz in prof], PL.p(x, y, z), segs=segs)
 
 
 def finial(name, x, y, z, h=2.8):

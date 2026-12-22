@@ -21,9 +21,9 @@ rng = random.Random(1250)
 PL = Plan(0.054, origin=(0.0, 2.0))
 S = PL.S
 
-M['tbBrick'] = cavity(ashlar('tbBrick', '#cba676', '#a98b63', '#c29d6c', 0.45, 0.14, S), 0.03, 0.5)
-M['tbDome'] = cavity(banded(material('tbDome', '#cda673', 0.85, vary='#bb9461', vary_scale=12, bump=0.2, bump_scale=200), 'Z', 0.314 / (0.18 * S), strength=0.3), 0.03, 0.5)
-M['tbRoof'] = cavity(material('tbRoof', '#c4a681', 0.95, vary='#b49672', vary_scale=10, bump=0.3, bump_scale=200), 0.03, 0.5)
+M['tbBrick'] = cavity(ashlar('tbBrick', '#dcc196', '#b09772', '#d2b588', 0.62, 0.21, S), 0.03, 0.5)
+M['tbDome'] = cavity(banded(material('tbDome', '#d8b98a', 0.85, vary='#c9a676', vary_scale=12, bump=0.2, bump_scale=200), 'Z', 0.314 / (0.3 * S), strength=0.45), 0.03, 0.5)
+M['tbRoof'] = cavity(material('tbRoof', '#cbb390', 0.95, vary='#bda482', vary_scale=10, bump=0.3, bump_scale=200), 0.03, 0.5)
 M['tbTile'] = cavity(material('tbTile', '#2f8aa3', 0.35, vary='#3c9db5', vary_scale=30), 0.02, 0.5)
 M['tbCobalt'] = cavity(material('tbCobalt', '#24507f', 0.35, vary='#2e5f92', vary_scale=30), 0.02, 0.5)
 M['tbWhite'] = material('tbWhite', '#f1ede2', 0.5)
@@ -38,7 +38,7 @@ SH = 6.4                                   # the shops' roofs
 AY0, AY1 = -9.0, 22.0                      # block A's front and back
 XY0, XY1 = 4.0, 12.0                       # the cross aisle's sides
 TX0, TX1, TY0, TY1 = 9.0, 22.0, -12.0, 1.0  # the timcheh
-TREES = [(-17.0, -10.0), (-21.0, 0.0), (-9.0, -19.0)]
+TREES = [(-20.0, -12.0), (-22.0, -2.5)]
 
 
 # ------------------------------------------------------------------ the ground: the square's paving, tree beds
@@ -145,21 +145,27 @@ bazaar_dome(CH[0], CH[1], AH + 4.75, 4.1, 3.2)
 PY = AY0 - 1.6
 K.box('brick', -5.8, PY, 5.8, AY0 + 0.5, -0.2, 13.0)
 K.band('brickTrim', quad(-5.8, PY, 5.8, AY0 + 0.5), -0.2, 0.9, 0.12)
-K.relief('tile', 0.0, PY, 0.0, -1.0, -0.1, 0.12, [(-5.8, 0.9), (5.8, 0.9), (5.8, 13.0), (-5.8, 13.0)])
-K.relief('brick', 0.0, PY, 0.0, -1.0, -0.1, 0.18, [(-5.3, 0.9), (5.3, 0.9), (5.3, 10.6), (-5.3, 10.6)])
-K.relief('cobalt', 0.0, PY, 0.0, -1.0, -0.1, 0.22, [(-4.6, 1.0), (4.6, 1.0), (4.6, 10.0), (-4.6, 10.0)])
+for s in (-1, 1):                                                           # the turquoise frame, the brick piers, the cobalt spandrels
+    K.relief('tile', 0.0, PY, 0.0, -1.0, -0.1, 0.12, [(s * 5.2, 0.9), (s * 5.8, 0.9), (s * 5.8, 13.0), (s * 5.2, 13.0)][::s])
+    K.relief('brickTrim', 0.0, PY, 0.0, -1.0, -0.1, 0.16, [(s * 3.3, 0.9), (s * 5.2, 0.9), (s * 5.2, 5.59), (s * 3.3, 5.59)][::s])
+    K.relief('cobalt', 0.0, PY, 0.0, -1.0, -0.1, 0.2, [(s * 5.2, 5.59), (s * 3.3, 5.59), (s * 1.98, 8.36), (0.0, 9.68), (0.0, 10.8), (s * 5.2, 10.8)][::s])
+    K.relief('tile', 0.0, PY, 0.0, -1.0, -0.1, 0.24, [(s * 4.7, 9.6), (s * 4.0, 9.6), (s * 4.0, 10.3), (s * 4.7, 10.3)][::s])
+K.relief('tile', 0.0, PY, 0.0, -1.0, -0.1, 0.12, [(-5.2, 10.8), (5.2, 10.8), (5.2, 13.0), (-5.2, 13.0)])
 K.relief('cobalt', 0.0, PY, 0.0, -1.0, -0.1, 0.2, [(-5.6, 11.0), (5.6, 11.0), (5.6, 12.6), (-5.6, 12.6)])
+K.relief('white', 0.0, PY, 0.0, -1.0, -0.1, 0.25, [(-5.1, 11.3), (5.1, 11.3), (5.1, 11.42), (-5.1, 11.42)])
 x = -5.0
-while x < 4.9:                                                              # the inscription in white over the cobalt
-    w = rng.choice((0.12, 0.18, 0.3))
-    h = rng.choice((0.5, 0.9, 1.2))
-    K.relief('white', x + w / 2, PY, 0.0, -1.0, -0.1, 0.26, [(-w / 2, 11.2), (w / 2, 11.2), (w / 2, 11.2 + h), (-w / 2, 11.2 + h)])
-    x += w + rng.uniform(0.12, 0.35)
+while x < 4.9:                                                              # the inscription in white over the cobalt: its uprights on the line, dots between
+    h = rng.choice((0.35, 0.5, 0.75, 0.95))
+    K.relief('white', x + 0.04, PY, 0.0, -1.0, -0.1, 0.25, [(-0.04, 11.4), (0.04, 11.4), (0.04, 11.4 + h), (-0.04, 11.4 + h)])
+    if rng.random() < 0.4:
+        K.relief('white', x + 0.2, PY, 0.0, -1.0, -0.1, 0.25, [(0.0, 11.75), (0.07, 11.82), (0.0, 11.89), (-0.07, 11.82)])
+    x += rng.uniform(0.25, 0.45)
 K.portal(0.0, PY, 0.0, 5.0, 8.8, 0.0, -1.0, orders=2, shape='pointed', frame='brickTrim', inner='tile', door='shade', step=0.4)
 for k, (u, z, w, h) in enumerate(((0.0, 5.9, 1.4, 1.6), (-1.1, 5.0, 0.8, 1.0), (1.1, 5.0, 0.8, 1.0), (-0.55, 4.0, 0.7, 0.8), (0.55, 4.0, 0.7, 0.8))):
-    K.opening('brickTrim', u, PY + 0.6, z, w + 0.2, h + 0.15, 0.0, -1.0, 'pointed', 0.25)
-    K.opening('tile', u, PY + 0.6, z, w, h, 0.0, -1.0, 'pointed', 0.3)
-K.opening('wood', 0.0, PY + 1.2, 0.0, 2.6, 3.4, 0.0, -1.0, 'pointed', 0.2)
+    K.opening('brickTrim', u, PY, z, w + 0.2, h + 0.15, 0.0, -1.0, 'pointed', 0.25)
+    K.opening('tile', u, PY, z, w, h, 0.0, -1.0, 'pointed', 0.3)
+K.opening('brickTrim', 0.0, PY, 0.0, 3.0, 3.7, 0.0, -1.0, 'pointed', 0.3)
+K.opening('wood', 0.0, PY, 0.0, 2.6, 3.4, 0.0, -1.0, 'pointed', 0.35)
 for s in (-1, 1):
     K.opening('shade', s * 4.0, PY, 2.2, 0.9, 1.6, 0.0, -1.0, 'pointed', 0.3)
     K.opening('shade', s * 4.0, PY, 5.6, 0.9, 1.6, 0.0, -1.0, 'pointed', 0.3)

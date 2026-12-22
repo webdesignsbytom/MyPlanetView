@@ -18,11 +18,11 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(540)
-PL = Plan(0.043, origin=(-4.5, -6.5))
+PL = Plan(0.043, origin=(-4.5, -8.5))
 S = PL.S
 XN, XW, XD, XA = -30.0, -24.0, -3.0, 13.0           # the narthex's front, the nave's west wall, the domed bay's west and east piers (the apse's chord)
 NW, AW = 7.0, 14.0                                    # the nave's and the aisles' half widths
-FY0, FY1 = -30.0, -21.0                               # the forum's south and north edges (drawn shallower than it is)
+FY0, FY1 = -32.5, -21.0                               # the forum's south and north edges (drawn shallower than it is)
 FX0, FX1 = -26.0, 19.5                                # and its west and east ends
 RY0, RY1 = -20.0, -16.5                               # the paved street
 
@@ -210,6 +210,16 @@ for x0, x1, step in ((FX0, FX0 + 6.5, 1.0), (FX1 - 6.5, FX1, -1.0)):            
     for j in range(3):                                                    # column drums left on the podium
         K.box('marble', x0 + 1.5 + 2.0 * j - 0.45, PY0 + 1.2 - 0.45, x0 + 1.5 + 2.0 * j + 0.45, PY0 + 1.2 + 0.45, 2.3, 2.9 + 0.7 * j)
 
+SX0, SX1 = FX0 + 7.5, FX1 - 7.5                                          # the footings of its south stoa: its bases and its back wall
+K.box('stone', SX0, FY0 + 0.4, SX1, FY0 + 2.0, -0.3, 0.35)
+for k in range(13):
+    x = SX0 + 1.0 + 3.1 * k
+    if x < SX1 - 0.8:
+        K.box('marble', x - 0.5, FY0 + 0.7, x + 0.5, FY0 + 1.7, 0.3, 0.8 + 1.4 * (k % 5 == 2))
+ruin(SX0, FY0 - 1.6, SX1, FY0 - 1.6, 0.9, 0.4, 1.3, gaps=((14.0, 16.0),))
+for x in (SX0 + 0.45, SX1 - 0.45):
+    ruin(x, FY0 - 1.15, x, FY0 + 0.4, 0.9, 0.4, 1.0)
+
 # ------------------------------------------------------------------ olive trees and cypresses; visitors
 for k, (x, y) in enumerate(((-35.5, -8.0), (24.0, -10.0), (-12.0, 20.5), (8.0, 20.5))):
     if PL.r(x, y) < PL.reach - 3.5:
@@ -219,15 +229,14 @@ for k, (x, y) in enumerate(((-32.0, -17.5), (-30.0, -22.0), (23.0, 6.0), (-1.5, 
     if PL.r(x, y) < PL.reach - 2.5:
         lathe(f'cypress{k}', M['phCypress'], [(0.0, 0.0), (1.0 * S, 1.2 * S), (1.15 * S, 3.5 * S), (0.85 * S, 7.5 * S), (0.0, 11.5 * S)],
               PL.p(x, y, height_m(x, y)), segs=12, smooth=True)
-for _ in range(40):                                                       # dry shrubs among the stones
-    x, y = rng.uniform(-38.0, 30.0), rng.uniform(-38.0, 26.0)
-    inside = XN - 2.0 < x < XA + NW + 2.5 and -AW - 2.0 < y < AW + 2.0 or FX0 - 1.5 < x < FX1 + 1.5 and FY0 - 1.5 < y < RY1 + 1.5
-    if PL.r(x, y) < PL.reach - 3.0 and not inside and abs(y) > 2.5:
-        K.blob('bush', x, y, height_m(x, y) + 0.4, rng.uniform(1.1, 1.8), 0.6)
+for k, (x, y) in enumerate(((-33.5, -26.0), (21.5, -29.0), (24.0, -18.5), (-35.0, 4.5), (17.0, 17.0))):   # dry shrubs
+    if PL.r(x, y) < PL.reach - 2.0:
+        c = PL.p(x, y, height_m(x, y))
+        tree(f'shrub{k}', c.x, c.y, h=1.5 * S, r=1.1 * S, mat='phOlive', z=c.z)
 spots = [(rng.uniform(-20.0, 8.0), rng.uniform(-4.5, 4.5)) for _ in range(6)] + [(rng.uniform(-18.0, 12.0), rng.uniform(FY0 + 1.0, FY1 - 3.0)) for _ in range(6)]
 spots += [(rng.uniform(-25.0, 18.0), rng.uniform(RY0 + 0.6, RY1 - 0.6)) for _ in range(5)] + [(-34.0, 0.5), (-32.5, -0.6)]
 K.people(spots, PL.people_scale(), seed=541)
-K.build({'ruin': M['phRuin'], 'stone': M['phStone'], 'marble': M['phMarble'], 'shade': M['phShade'], 'bush': M['leafDark']})
+K.build({'ruin': M['phRuin'], 'stone': M['phStone'], 'marble': M['phMarble'], 'shade': M['phShade']})
 
 R = Matrix.Rotation(math.radians(-14.0), 4, 'Z')
 for ob in [land] + list(set(bpy.data.objects) - BEFORE):

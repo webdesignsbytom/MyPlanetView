@@ -18,7 +18,6 @@ from hq import *
 from parts import *
 
 setup(base=False)
-rng = random.Random(5509)
 PL = Plan(0.08, origin=(0.0, 0.5))
 S = PL.S
 

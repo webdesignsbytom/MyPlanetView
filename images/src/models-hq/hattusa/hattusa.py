@@ -25,7 +25,7 @@ S = PL.S
 
 M['hlStone'] = cavity(rubble('hlStone', '#bbae95', '#857a66', 1.7, 1.05, S, vary='#ad9f86', joint=0.06), 0.03, 0.42)
 M['hlJamb'] = cavity(material('hlJamb', '#c2b8a5', 0.85, vary='#aea492', vary_scale=7, bump=0.45, bump_scale=55), 0.03, 0.42)
-M['hlLion'] = cavity(material('hlLion', '#b3a996', 0.85, vary='#a1978a', vary_scale=20, bump=0.3, bump_scale=120), 0.02, 0.45)
+M['hlLion'] = cavity(material('hlLion', '#a69c88', 0.85, vary='#968c7a', vary_scale=20, bump=0.3, bump_scale=120), 0.02, 0.45)
 M['hlPave'] = cavity(ashlar('hlPave', '#ada08a', '#857a67', '#a19580', 1.3, 0.9, S), 0.02, 0.5)
 M['hlGrass'] = material('hlGrass', '#bba965', 0.95, vary='#a89956', vary_scale=10, bump=0.35, bump_scale=220)
 M['hlGreen'] = material('hlGreen', '#97a35a', 0.95, vary='#86934c', vary_scale=12, bump=0.35, bump_scale=220)
@@ -120,9 +120,11 @@ for sx in (-1, 1):
     K.box('stone', xa, YF, xb, YB, -1.2, 2.9)
     outline = [(xa, YF), (xb, YF), (xb, YB), (xa, YB)]
     for k, ((ax, ay), (bx, by)) in enumerate(zip(outline, outline[1:] + outline[:1])):
-        ruin(ax, ay, bx, by, 1.9, ragged(3.0, 4.4, 10 * k + sx), z0=2.0)
-        blocks(ax, ay, bx, by, 1.6, 3.6, 20 * k + sx)
-    K.box('fill', xa + 1.0, YF + 1.0, xb - 1.0, YB - 1.0, 2.85, 3.3)
+        ruin(ax, ay, bx, by, 1.9, ragged(2.5, 3.9, 10 * k + sx), z0=2.0)
+        blocks(ax, ay, bx, by, 1.6, 3.1, 20 * k + sx)
+    K.box('turf', xa + 1.0, YF + 1.0, xb - 1.0, YB - 1.0, 2.85, 3.25)
+    for _ in range(14):                                                           # tumbled stones on the socle's grassy top
+        K.blob('rock', rng.uniform(xa + 1.6, xb - 1.6), rng.uniform(YF + 1.6, YB - 1.6), 3.25, rng.uniform(0.35, 0.7), 0.6)
     K.band('stone', outline, -1.2, 0.5, 0.5)                                      # the socle's foot, stepping out
 
 # ------------------------------------------------------------------ the gate chamber: the outer jambs with their lions, the inner jambs, the passage
@@ -137,8 +139,8 @@ def jamb(sx, y0, y1, top, apex, half=1.5, role='jamb'):
 
 
 for sx in (-1, 1):
-    jamb(sx, YF - 0.2, YF + 1.5, 4.5, 6.2)
-    K.box('jamb', sx * GW - 0.5, YF - 0.25, sx * GW + 0.5, YF + 1.6, -1.0, 4.62)        # where the jamb meets the tower
+    jamb(sx, YF - 0.2, YF + 1.5, 5.0, 6.8)
+    K.box('jamb', sx * GW - 0.5, YF - 0.25, sx * GW + 0.5, YF + 1.6, -1.0, 5.12)        # where the jamb meets the tower
     jamb(sx, 2.0, 3.6, 3.6, 5.6, role='stone')
     xa, xb = sorted((sx * 1.62, sx * 1.42))                                        # the chariot grooves, following the passage up
     for k in range(10):
@@ -173,7 +175,7 @@ LION = lion_mesh()
 for sx in (-1, 1):
     ob = bpy.data.objects.new(f'lion{sx:+d}', LION)
     bpy.context.scene.collection.objects.link(ob)
-    ob.matrix_world = Matrix.Translation(PL.p(sx * 2.4, YF + 0.15, gh(0.0, YF) - 0.1)) @ Matrix.Scale(2.9, 4)
+    ob.matrix_world = Matrix.Translation(PL.p(sx * 2.4, YF + 0.05, gh(0.0, YF) - 0.1)) @ Matrix.Scale(3.4, 4)
     LIONS.append(ob)
     K.box('jamb', sx * 2.4 - 0.75, YF - 1.25, sx * 2.4 + 0.75, YF - 0.15, -1.0, gh(0.0, YF) + 0.05)    # the paws' block
 
@@ -186,6 +188,14 @@ for sx in (-1, 1):
     ruin(sx * 14.6, WF + 1.8, sx * 14.6, WB - 1.5, 1.0, ragged(0.9, 1.8, 61 + sx), z0=-0.5)       # a cross wall
     K.box('stone', min(xa, xb), WF - 0.5, max(xa, xb), WF + 0.4, -1.2, 0.3)        # the outer wall's foot
 
+# ------------------------------------------------------------------ the foundations of the city's buildings inside the wall
+for x0, y0, x1, y1, seed in ((-9.0, 11.5, -2.5, 15.5, 71), (2.5, 11.5, 8.5, 15.0, 81)):
+    outline = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    for k, ((ax, ay), (bx, by)) in enumerate(zip(outline, outline[1:] + outline[:1])):
+        ruin(ax, ay, bx, by, 0.9, ragged(INSIDE + 0.3, INSIDE + 1.1, seed + k), z0=INSIDE - 0.6)
+    xm = (x0 + x1) / 2
+    ruin(xm, y0, xm, y1, 0.8, ragged(INSIDE + 0.2, INSIDE + 0.8, seed + 9), z0=INSIDE - 0.6)
+
 # ------------------------------------------------------------------ boulders, shrubs, visitors
 for _ in range(16):
     x, y = rng.uniform(-15.0, 15.0), rng.uniform(-12.0, 17.0)
@@ -195,9 +205,9 @@ for _ in range(16):
 for x, y in ((-9.0, -8.0), (9.0, -8.5), (11.0, 12.0), (-9.0, 13.5), (3.0, 15.5)):
     for _ in range(5):
         K.blob('shrub', x + rng.uniform(-0.8, 0.8), y + rng.uniform(-0.8, 0.8), gh(x, y) + rng.uniform(0.3, 0.8), rng.uniform(0.5, 0.8), 0.8)
-spots = [(-5.0, -10.0), (-3.6, -8.6), (-1.0, -7.4), (1.6, -8.2), (0.4, -1.0, gh(0.0, -1.0)), (-2.5, -11.0), (5.0, 13.5, INSIDE), (-6.5, 14.0, INSIDE)]
+spots = [(-5.0, -10.0), (-6.4, -8.4), (6.5, -9.5), (-0.6, -1.0, gh(0.0, -1.0)), (0.8, 1.2, gh(0.0, 1.2)), (-3.0, -12.0), (0.5, 13.0, INSIDE), (-1.5, 15.5, INSIDE)]
 K.people([(s[0], s[1], s[2] if len(s) > 2 else gh(s[0], s[1])) for s in spots], PL.people_scale(), seed=1350)
-K.build({'stone': M['hlStone'], 'jamb': M['hlJamb'], 'fill': M['hlFill'], 'shade': M['shadow'], 'rock': M['hlRock'], 'shrub': M['hlShrub']})
+K.build({'stone': M['hlStone'], 'jamb': M['hlJamb'], 'turf': M['hlGreen'], 'shade': M['shadow'], 'rock': M['hlRock'], 'shrub': M['hlShrub']})
 
 R = Matrix.Rotation(math.radians(-24.0), 4, 'Z')
 for ob in [land] + list(set(bpy.data.objects) - BEFORE):

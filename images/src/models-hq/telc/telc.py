@@ -220,7 +220,7 @@ for k, (w, kind, paint, floors, dy, rise) in enumerate(HOUSES):           # each
     role = 'sgraffito' if paint == 6 else f'paint{paint}'
     made = set(bpy.data.objects)
     K = Kit(PL)
-    house(-w / 2 + 0.02, w / 2 - 0.02, dy, floors, kind, role, rise, 8.0 if k in (0, len(HOUSES) - 1) else 10.0, side=-1 if k == 0 else (1 if k == len(HOUSES) - 1 else 0))
+    house(-w / 2 + 0.02, w / 2 - 0.02, dy, floors, kind, role, rise, 7.4 if k in (0, len(HOUSES) - 1) else 10.0, side=-1 if k == 0 else (1 if k == len(HOUSES) - 1 else 0))
     K.build(roles, name=f'house{k}')
     a = (s_ + w / 2) / RC
     (cx, cy), (tx, ty) = PL.xy(0.0, 0.0), PL.xy(RC * math.sin(a), YF - RC * (1.0 - math.cos(a)))

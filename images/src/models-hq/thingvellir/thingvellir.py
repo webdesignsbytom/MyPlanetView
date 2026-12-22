@@ -6,13 +6,15 @@
 # mossy plateau behind with its own open fissures, all cut cleanly at the tile's edge in the same layers.
 # The Öxará running across the plateau and over the wall as Öxarárfoss, falling in strands down the
 # layers onto two ledges and into its pool in spray and foam; the river then winding through the valley
-# with rocks, riffles and gravel banks, out over the front edge. In front of the wall the low block of the
+# with rocks, riffles and gravel banks into the shallows of Þingvallavatn at the front, stones along its
+# shore. In front of the wall the low block of the
 # Lögberg with its flagpole and Iceland's flag, a boardwalk up to its viewing deck, the gravel path along
 # the gorge's floor; the wooden footbridge over the Öxará. Þingvallabær, the farmhouse of five white
 # gables: clapboard walls, bargeboards and finials, framed windows and doors, chimneys and dark green
 # roofs in sheet courses with ridge caps; the little white church of Þingvellir, its tower with louvred
 # belfry and spire, its framed windows and door, inside its churchyard's low stone wall under turf with
-# gate posts, crosses and headstones. Mossy heath and grass, dwarf birch, birches by the farm, people.
+# gate posts, crosses and headstones. Mossy heath with fields of frost hummocks (þúfur) and outcrops of
+# old lava, the farm's grass, dwarf birch in clumps, birches by the farm, people.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P thingvellir.py -- thingvellir-1024.png 1024 thingvellir.blend [samples]
 import os, sys, random
@@ -59,7 +61,7 @@ def mottle(mat, colour, scale, lo=0.5, hi=0.68):
 
 # ------------------------------------------------------------------ materials
 M['tvHeath'] = mottle(mottle(mottle(material('tvHeath', '#7b8f55', 0.93, vary='#687b48', vary_scale=60, bump=0.6, bump_scale=800),
-                                    '#a9ad70', 170, 0.55, 0.67), '#56604a', 420, 0.65, 0.72), '#93a45e', 35, 0.58, 0.72)
+                                    '#a9ad70', 170, 0.55, 0.67), '#56604a', 420, 0.65, 0.72), '#8f9d63', 1100, 0.6, 0.7)
 M['tvGrass'] = mottle(mottle(mottle(material('tvGrass', '#6c9946', 0.92, vary='#5a873b', vary_scale=60, bump=0.6, bump_scale=800),
                                     '#8db55c', 300, 0.52, 0.66), '#4c7534', 120, 0.6, 0.72), '#a3c06a', 700, 0.62, 0.7)
 M['tvMoss'] = mottle(material('tvMoss', '#7f9a52', 0.95, vary='#91a65c', vary_scale=60, bump=0.6, bump_scale=500), '#64793f', 200, 0.55, 0.7)
@@ -388,17 +390,27 @@ def inside(x, y, margin):
 
 
 # ------------------------------------------------------------------ the colonnade of basalt columns in the middle flow
+def on_heath(X, Y):
+    """Whether a point lies on the open heath of the valley (not the field, the river, the lake, a path or the Lögberg's boardwalk)."""
+    d, s = near(RIVER, X, Y)
+    return Y < face(X) - 3.6 and not (X > FIELD[0] and Y > FIELD[1]) and d > hwr(s) + 1.6 and Y > shore(X) + 2.5 \
+        and all(near(segs, X, Y)[0] > hw + 0.6 for segs, hw in PATHS) and not (-19.0 < X < -5.0 and -1.0 < Y < lip_y(X) + 1.0)
+
+
 COLS = bmesh.new()
-x = -34.0
-while x < 34.0:
-    x += 0.78
-    yc = face(x) + cleft(x) + fB(x) - 0.12 + (0.08 if round(x / 0.78) % 2 else -0.08)
-    if abs(x - FALL_X) < 2.4 or cleft(x) > 0.05 or not inside(x, yc, 1.2):
+x = -35.0
+while x < 35.0:
+    r = rng.uniform(0.37, 0.46)
+    x += r * 1.8
+    yc = face(x) + cleft(x) + fB(x) - 0.12 + rng.uniform(-0.1, 0.1)
+    if abs(x - FALL_X) < 2.6 or cleft(x) > 0.05 or not inside(x, yc, 1.2) or rng.random() < 0.06:
         continue
-    z0, z1 = zA(x) - 0.4, zB(x) - 0.05 - rng.choice((0.0, 0.0, 0.25, 0.5))
-    ring = lambda rr, z: [COLS.verts.new(PL.p(x + rr * math.cos(math.pi / 6 + k * math.pi / 3), yc + rr * math.sin(math.pi / 6 + k * math.pi / 3), z)) for k in range(6)]
-    low, mid, top = ring(0.43, z0), ring(0.43, z1 - 0.1), ring(0.35, z1)
-    centre = COLS.verts.new(PL.p(x, yc, z1 + 0.04))
+    z0 = zA(x) - 0.4
+    z1 = zA(x) + rng.uniform(0.6, 1.8) if rng.random() < 0.1 else zB(x) - 0.05 - rng.choice((0.0, 0.0, 0.0, 0.3, 0.6, 1.1))
+    turn = rng.uniform(0, math.pi / 3)
+    ring = lambda rr, z: [COLS.verts.new(PL.p(x + rr * math.cos(turn + k * math.pi / 3), yc + rr * math.sin(turn + k * math.pi / 3), z)) for k in range(6)]
+    low, mid, top = ring(r, z0), ring(r, z1 - 0.1), ring(r - 0.08, z1)
+    centre = COLS.verts.new(PL.p(x, yc, z1 + rng.uniform(-0.03, 0.06)))
     for k in range(6):
         n = (k + 1) % 6
         COLS.faces.new((low[k], low[n], mid[n], mid[k])).material_index = 0
@@ -407,7 +419,7 @@ while x < 34.0:
 multi('columns', COLS, [M['tvColumn'], M['tvColumnTop']], smooth=False)
 
 
-# ------------------------------------------------------------------ fallen blocks, scree, rocks in the river
+# ------------------------------------------------------------------ fallen blocks, scree, lava on the heath, rocks in the river and the lake
 def block(bm, x, y, z, sx, sy, sz, a, tilt, lr):
     """An angular block of basalt (moss on its top faces when built with multi)."""
     m = Matrix.Translation(PL.p(x, y, z)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(tilt, 4, 'X') @ Matrix.Diagonal((sx * S, sy * S, sz * S, 1))
@@ -417,8 +429,8 @@ def block(bm, x, y, z, sx, sy, sz, a, tilt, lr):
 
 
 BLOCKS = bmesh.new()
-for _ in range(150):
-    X = rng.uniform(-34.0, 32.0)
+for _ in range(170):
+    X = rng.uniform(-35.0, 33.0)
     Y = face(X) - rng.uniform(0.3, 7.0) * rng.random() ** 0.6
     size = rng.uniform(0.4, 1.3) * (2.2 if rng.random() < 0.12 else 1.0)
     if not inside(X, Y, size + 1.0) or math.hypot(X - POOL[0], Y - POOL[1]) < POOL[2] + 1.8 or abs(X - FALL_X) < 3.0:
@@ -427,16 +439,23 @@ for _ in range(150):
         continue
     block(BLOCKS, X, Y, gh(X, Y) + size * 0.25, size * rng.uniform(0.9, 1.5), size * rng.uniform(0.8, 1.2), size * rng.uniform(0.6, 1.0),
           rng.uniform(0, math.pi), rng.uniform(-0.25, 0.25), rng)
+for _ in range(40):                                                                     # outcrops of old lava on the heath
+    X, Y = rng.uniform(-34.0, 8.0), rng.uniform(-34.0, 8.0)
+    if not inside(X, Y, 3.0) or not on_heath(X, Y):
+        continue
+    for k in range(rng.randint(2, 5)):
+        x, y, size = X + rng.uniform(-1.6, 1.6), Y + rng.uniform(-1.2, 1.2), rng.uniform(0.35, 0.9)
+        block(BLOCKS, x, y, gh(x, y) + size * 0.1, size * 1.4, size, size * 0.6, rng.uniform(0, math.pi), rng.uniform(-0.15, 0.15), rng)
 for f in BLOCKS.faces:
     f.normal_update()
     f.material_index = 1 if f.normal.z > 0.65 else 0
 multi('fallenBlocks', BLOCKS, [M['tvBlock'], M['tvMoss']], smooth=False)
 WET = bmesh.new()
-for s in [rng.uniform(3.0, 38.0) for _ in range(22)]:
+for s in [rng.uniform(3.0, 38.0) for _ in range(24)]:
     x, y, tx, ty = point_on(RIVER, s)
     u = rng.uniform(-0.75, 0.75) * hwr(s)
     x, y = x - ty * u, y + tx * u
-    if inside(x, y, 1.5):
+    if inside(x, y, 1.5) and y > shore(x) + 0.5:
         r = rng.uniform(0.3, 0.6)
         block(WET, x, y, wlr(s) + r * 0.05, r * 1.3, r, r * 0.8, rng.uniform(0, math.pi), rng.uniform(-0.2, 0.2), rng)
 for k in range(24):                                                                     # rocks round the pool
@@ -446,13 +465,19 @@ for k in range(24):                                                             
     if y < face(x) - 0.2:
         rr = rng.uniform(0.35, 0.8)
         block(WET, x, y, WL0 + rr * 0.15, rr * 1.2, rr, rr * 0.9, rng.uniform(0, math.pi), rng.uniform(-0.3, 0.3), rng)
+for _ in range(40):                                                                     # stones in the lake's shallows
+    x = rng.uniform(-34.0, 6.0)
+    y = shore(x) - rng.uniform(0.2, 2.5)
+    if inside(x, y, 1.5):
+        rr = rng.uniform(0.3, 0.75)
+        block(WET, x, y, WLL + rr * 0.1, rr * 1.3, rr, rr * 0.8, rng.uniform(0, math.pi), rng.uniform(-0.2, 0.2), rng)
 multi('riverRocks', WET, [M['tvWetRock']], smooth=False)
 
 # ------------------------------------------------------------------ Öxarárfoss: strands down the layers, spray and foam, riffles on the river
 FALL = bmesh.new()
 FOAM, MIST = [], []
-for i in range(9):
-    xs = FALL_X - 1.25 + 2.5 * (i + 0.5) / 9 + rng.uniform(-0.08, 0.08)
+for i in range(11):
+    xs = FALL_X - 1.6 + 3.2 * (i + 0.5) / 11 + rng.uniform(-0.08, 0.08)
     ws = rng.uniform(0.3, 0.55)
     base = face(xs) + cleft(xs)
     a, b, c = fA(xs), fB(xs), fC(xs)
@@ -470,8 +495,8 @@ for i in range(9):
         FOAM.append((PL.p(xs, base + d, z), r * S, 0.6))
 finish('Öxarárfoss', FALL, M['tvFall'], smooth_all=True)
 FB = face(FALL_X) + cleft(FALL_X)
-for _ in range(45):
-    a, r = rng.uniform(0, 2 * math.pi), 2.0 * math.sqrt(rng.random())
+for _ in range(55):
+    a, r = rng.uniform(0, 2 * math.pi), 2.2 * math.sqrt(rng.random())
     x, y = FALL_X + r * math.cos(a) * 1.2, FB - 1.4 + r * math.sin(a) * 0.8
     if y < FB - 0.2:
         FOAM.append((PL.p(x, y, WL0 + 0.03), rng.uniform(0.2, 0.45) * S, 0.35))
@@ -480,11 +505,11 @@ for k in range(28):                                                             
     x, y = FALL_X + 2.4 * math.cos(a), FB - 1.4 + 1.9 * math.sin(a)
     if y < FB - 0.3 and math.hypot(x - POOL[0], y - POOL[1]) < POOL[2] - 0.3:
         FOAM.append((PL.p(x, y, WL0 + 0.02), 0.16 * S, 0.3))
-for _ in range(12):
-    MIST.append((PL.p(FALL_X + rng.uniform(-1.4, 1.4), FB - rng.uniform(0.6, 1.8), rng.uniform(0.3, 2.2)), rng.uniform(0.6, 1.2) * S, 0.8))
+for _ in range(8):
+    MIST.append((PL.p(FALL_X + rng.uniform(-1.5, 1.5), FB - rng.uniform(0.5, 1.6), rng.uniform(0.2, 1.4)), rng.uniform(0.35, 0.7) * S, 0.8))
 for s in (5.0, 11.0, 17.5, 24.0, 31.0, 38.0):                                          # riffles across the river
     x, y, tx, ty = point_on(RIVER, s)
-    if not inside(x, y, 3.5):
+    if not inside(x, y, 3.5) or y < shore(x) + 1.0:
         continue
     hw = hwr(s)
     for k in range(10):
@@ -494,33 +519,47 @@ for s in (5.0, 11.0, 17.5, 24.0, 31.0, 38.0):                                   
 blob_cloud('foam', M['tvFoam'], FOAM, subdivisions=1)
 blob_cloud('spray', M['tvMist'], MIST, subdivisions=2)
 
-# ------------------------------------------------------------------ moss on the ledges and the plateau's edge, dwarf birch, birches
+# ------------------------------------------------------------------ moss on the ledges and the plateau's edge, dwarf birch in clumps, birches
 MOSSB, SHRUBS, SHRUBS2 = [], [], []
-x = -34.0
-while x < 34.0:
+x = -35.0
+while x < 35.0:
     x += rng.uniform(0.5, 1.1)
-    if abs(x - FALL_X) < 2.2 or cleft(x) > 0.05:
+    if abs(x - FALL_X) < 2.4 or cleft(x) > 0.05:
         continue
     base = face(x) + cleft(x)
     for d, z in (((fB(x) + 0.1 + fC(x)) / 2, zB(x) + 0.22), (fC(x) + 0.32, ztop(x) + 0.05)):
         if inside(x, base + d, 1.0) and rng.random() < 0.75:
             MOSSB.append((PL.p(x, base + d, z), rng.uniform(0.28, 0.5) * S, 0.55))
 blob_cloud('mossTufts', M['tvMoss'], MOSSB, subdivisions=2)
-for _ in range(420):
+for _ in range(60):
     X, Y = rng.uniform(-35.0, 35.0), rng.uniform(-35.0, 35.0)
-    if not inside(X, Y, 1.5):
-        continue
     f = face(X)
-    on_plateau = Y > f + fC(X) + 1.0 and crack(X, Y) == 0.0 and near(TOP, X, Y)[0] > 2.8
-    on_heath = Y < f - 3.6 and not (X > FIELD[0] and Y > FIELD[1]) and near(RIVER, X, Y)[0] > hwr(near(RIVER, X, Y)[1]) + 1.6 \
-        and all(near(segs, X, Y)[0] > hw + 0.6 for segs, hw in PATHS) and not (-17.0 < X < -5.0 and -1.0 < Y < 10.0)
-    if not (on_plateau or on_heath):
+    plateau = Y > f + fC(X) + 1.5
+    if not inside(X, Y, 3.0) or not (on_heath(X, Y) or plateau):
         continue
-    z = gh(X, Y)
-    for k in range(rng.randint(2, 4)):
-        (SHRUBS if rng.random() < 0.6 else SHRUBS2).append((PL.p(X + rng.uniform(-0.5, 0.5), Y + rng.uniform(-0.5, 0.5), z + 0.15), rng.uniform(0.3, 0.6) * S, 0.6))
+    for _ in range(rng.randint(3, 7)):
+        x, y = X + rng.uniform(-2.2, 2.2), Y + rng.uniform(-1.6, 1.6)
+        if not inside(x, y, 1.5) or crack(x, y) > 0.0 or near(TOP, x, y)[0] < 2.8 or (plateau and y < face(x) + fC(x) + 1.0) or (not plateau and not on_heath(x, y)):
+            continue
+        z = gh(x, y)
+        for k in range(rng.randint(2, 4)):
+            (SHRUBS if rng.random() < 0.6 else SHRUBS2).append((PL.p(x + rng.uniform(-0.45, 0.45), y + rng.uniform(-0.45, 0.45), z + 0.12),
+                                                                rng.uniform(0.28, 0.55) * S, 0.55))
 blob_cloud('dwarfBirch', M['tvShrub'], SHRUBS, subdivisions=2)
 blob_cloud('dwarfBirchLight', M['tvShrubLight'], SHRUBS2, subdivisions=2)
+HUMMOCKS = []                                                                           # þúfur: fields of low frost hummocks on the heath and the plateau
+Y = -35.0
+while Y < 35.0:
+    X = -35.0 + rng.uniform(0.0, 1.1)
+    while X < 35.0:
+        x, y = X + rng.uniform(-0.3, 0.3), Y + rng.uniform(-0.3, 0.3)
+        plateau = y > face(x) + fC(x) + 1.5 and crack(x, y) <= 0.0 and near(TOP, x, y)[0] > 2.6
+        patch = math.sin(0.23 * x + 0.7) * math.sin(0.19 * y + 1.3) + 0.4 * math.sin(0.5 * x - 0.4 * y)
+        if patch > 0.05 and inside(x, y, 1.5) and (plateau or on_heath(x, y)):
+            HUMMOCKS.append((PL.p(x, y, gh(x, y) - 0.05), rng.uniform(0.38, 0.6) * S, 0.42))
+        X += rng.uniform(0.95, 1.25)
+    Y += 1.0
+blob_cloud('hummocks', M['tvHeath'], HUMMOCKS, subdivisions=1)
 
 
 def birch(name, x, y, h, r, seed):

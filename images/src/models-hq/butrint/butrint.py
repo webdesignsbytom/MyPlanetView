@@ -24,13 +24,14 @@ rng = random.Random(2391)
 PL = Plan(0.044, origin=(0.0, 0.0))
 S = PL.S
 
-M['btStone'] = cavity(ashlar('btStone', '#cfc3a6', '#a39579', '#c2b495', 1.2, 0.45, S), 0.03, 0.45)
+M['btStone'] = cavity(ashlar('btStone', '#d2c6a9', '#b3a689', '#c6b899', 1.5, 0.55, S), 0.03, 0.45)
 M['btSeat'] = material('btSeat', '#d6cdb6', 0.85, vary='#beb498', vary_scale=18, bump=0.3, bump_scale=400)
 M['btRiser'] = cavity(material('btRiser', '#ada38a', 0.9, vary='#9a9078', vary_scale=14, bump=0.3, bump_scale=300), 0.02, 0.5)
 M['btStair'] = material('btStair', '#c2b89f', 0.85, vary='#b0a68c', vary_scale=18, bump=0.3, bump_scale=400)
-M['btWall'] = cavity(ashlar('btWall', '#c6b99b', '#8e846d', '#b4a788', 1.9, 0.95, S), 0.03, 0.45)
+M['btWall'] = cavity(ashlar('btWall', '#c8bb9d', '#a5987b', '#b9ac8d', 2.2, 1.0, S), 0.03, 0.45)
 M['btRubble'] = cavity(rubble('btRubble', '#bba98a', '#8a7e69', 0.7, 0.35, S, vary='#a7967a'), 0.03, 0.45)
 M['btQuoin'] = cavity(ashlar('btQuoin', '#ddd2b8', '#b0a387', '#d2c6aa', 1.0, 0.5, S), 0.02, 0.5)
+M['btLintel'] = cavity(material('btLintel', '#ddd3ba', 0.8, vary='#cfc4a8', vary_scale=14, bump=0.15, bump_scale=200), 0.05, 0.35)
 M['btGranite'] = material('btGranite', '#8e8b88', 0.55, vary='#77746f', vary_scale=60, bump=0.12, bump_scale=400)
 M['btMarble'] = material('btMarble', '#ece6d8', 0.45, vary='#dcd4c2', vary_scale=20, bump=0.05, bump_scale=200)
 M['btGrass'] = material('btGrass', '#7a9f4c', 0.9, vary='#6a9045', vary_scale=12, bump=0.25, bump_scale=200)
@@ -295,16 +296,16 @@ def wall_run(ax, ay, bx, by, hfun, f0=0.0, f1=1.0, step=1.7, q=0.9):
 L0 = math.hypot(bx - ax, by - ay)
 ux, uy = (bx - ax) / L0, (by - ay) / L0
 onx, ony = -uy, ux                      # the wall's outer face, towards the camera
-GS, GW = L0 / 2, 0.85                   # the gate's place along the wall, its half width
+GS, GW = L0 / 2, 1.1                   # the gate's place along the wall, its half width
 gx, gy = ax + ux * GS, ay + uy * GS
 GZ = gh(gx, gy)
 wall_run(ax, ay, bx, by, lambda t: 2.4 + 9.0 * t if t < 0.25 else 4.6 + 0.4 * math.sin(9.0 * t), 0.0, (GS - GW) / L0)
 wall_run(ax, ay, bx, by, lambda t: 4.8 - 0.6 * math.sin(6.0 * t), (GS + GW) / L0)
 wall_run(*CITY[1], *CITY[2], lambda t: 4.3 + 0.5 * math.sin(8.0 * t + 0.5))
 wall_run(*CITY[2], *CITY[3], lambda t: 3.8 - 2.4 * t + 0.4 * math.sin(10.0 * t))
-LZ0, LZ1 = GZ + 2.2, GZ + 3.1           # the lintel
-WTOP = round((GZ + 4.8) / 0.9) * 0.9
-for role, z0, z1, s0, s1, o in (('quoin', LZ0, LZ1, GS - 1.6, GS + 1.6, 0.12), ('wall', LZ1 - 0.05, WTOP, GS - GW - 0.02, GS + GW + 0.02, 0.0)):
+LZ0, LZ1 = GZ + 2.7, GZ + 3.8           # the lintel
+WTOP = round((GZ + 5.2) / 0.9) * 0.9
+for role, z0, z1, s0, s1, o in (('lintel', LZ0, LZ1, GS - 2.2, GS + 2.2, 0.14), ('wall', LZ1 - 0.05, WTOP, GS - GW - 0.02, GS + GW + 0.02, 0.0)):
     bm = K.bm(role)
     rings = [[bm.verts.new(PL.p(ax + ux * s + uy * sg * (half(z) + o), ay + uy * s - ux * sg * (half(z) + o), z)) for sg, z in ((-1, z0), (1, z0), (1, z1), (-1, z1))]
              for s in (s0, s1)]
@@ -313,10 +314,10 @@ K.box('gravel', gx - 1.0, gy - 1.0, gx + 1.0, gy + 1.0, GZ - 0.4, GZ + 0.04)
 LION = [(-1.05, 0.35), (-1.0, 0.62), (-0.92, 0.66), (-0.94, 0.5), (-0.82, 0.42), (-0.55, 0.52), (-0.1, 0.5), (0.1, 0.62), (0.3, 0.74), (0.5, 0.7),
         (0.66, 0.56), (0.7, 0.42), (0.55, 0.36), (0.45, 0.22), (0.5, 0.02), (0.36, 0.02), (0.28, 0.2), (-0.4, 0.2), (-0.5, 0.02), (-0.64, 0.02), (-0.7, 0.28)]
 BULL = [(0.6, 0.05), (0.86, 0.05), (0.92, 0.25), (1.05, 0.42), (0.9, 0.36), (0.74, 0.38), (0.6, 0.48), (0.62, 0.34), (0.55, 0.22)]
-FACE = half(LZ0 + 0.45) + 0.12
-K.relief('quoin', gx, gy, onx, ony, FACE - 0.05, FACE + 0.2, [(u, LZ0 + 0.06 + v) for u, v in LION])
-K.relief('quoin', gx, gy, onx, ony, FACE - 0.05, FACE + 0.15, [(u, LZ0 + 0.06 + v) for u, v in BULL])
-K.opening('shade', gx, gy, GZ, 2 * GW - 0.04, 2.2, onx, ony, 'rect', 0.2)
+FACE = half(LZ0 + 0.55) + 0.14
+K.relief('lintel', gx, gy, onx, ony, FACE - 0.05, FACE + 0.32, [(1.4 * u, LZ0 + 0.08 + 1.3 * v) for u, v in LION])
+K.relief('lintel', gx, gy, onx, ony, FACE - 0.05, FACE + 0.24, [(1.4 * u, LZ0 + 0.08 + 1.3 * v) for u, v in BULL])
+K.opening('shade', gx, gy, GZ, 2 * GW - 0.04, 2.7, onx, ony, 'rect', 0.2)
 
 # ------------------------------------------------------------------ the Venetian tower by the channel
 B0, B1, BZ, TOP = 3.8, 3.35, 3.2, 13.0
@@ -394,7 +395,7 @@ for k, (x, y, h, r, m) in enumerate(((-17.0, 21.5, 9.0, 3.3, 'leaf'), (-10.5, 25
     tree(f'tree{k}', p.x, p.y, h=h * S, r=r * S, z=p.z, mat=m)
 K.people([(-3.2, -29.0), (-2.6, -23.0), (-3.4, -12.0), (5.0, -11.5), (12.0, -7.0), (-16.5, -19.0), (-11.0, -16.0), (1.8, -18.5, BFL), (8.5, -22.5, BFL),
           (-6.0, 13.0, 1.68), (1.0, 15.5, 2.94), (-9.0, 2.0, 0.0), (17.5, -4.0)], PL.people_scale(), seed=2391)
-K.build({'stone': M['btStone'], 'wall': M['btWall'], 'rubble': M['btRubble'], 'quoin': M['btQuoin'], 'marble': M['btMarble'], 'gravel': M['btGravel'],
+K.build({'stone': M['btStone'], 'wall': M['btWall'], 'rubble': M['btRubble'], 'quoin': M['btQuoin'], 'marble': M['btMarble'], 'gravel': M['btGravel'], 'lintel': M['btLintel'],
          'shade': M['shadow'], 'door': M['door']})
 
 R = Matrix.Rotation(math.radians(-20.0), 4, 'Z')
