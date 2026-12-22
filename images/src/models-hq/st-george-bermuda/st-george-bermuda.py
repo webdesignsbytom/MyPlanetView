@@ -4,8 +4,8 @@
 # two wings, the low chancel at the east end; the clock tower at the west end with its iron balcony under
 # the pale blue clock faces with gilt hands, its hipped cap and weather vane; tall round-headed windows
 # with their sills, the cedar doors, the porch on the north wing; the broad flight of steps up from the
-# street through the churchyard's retaining wall, the churchyard's white box and vaulted tombs, a
-# limestone garden wall, palmettos and Bermuda cedars, visitors on the steps.
+# street through the churchyard's retaining wall, the churchyard's white box and vaulted tombs,
+# palmettos and Bermuda cedars, visitors on the steps.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P st-george-bermuda.py -- st-george-bermuda-1024.png 1024 st-george-bermuda.blend [samples]
 import os, sys, random
@@ -27,7 +27,7 @@ TX0, TX1, TY = 10.0, 16.0, 3.0                         # the tower
 WALL, EAVE = UP + 7.0, UP + 6.6                        # the walls' top, the eaves
 
 M['bmWall'] = cavity(material('bmWall', '#f3f0e8', 0.8, vary='#e9e5d9', vary_scale=10, bump=0.08, bump_scale=160), 0.03, 0.5)
-M['bmRoof'] = cavity(banded(material('bmRoof', '#f6f5f1', 0.75, vary='#ecebe5', vary_scale=12, bump=0.1, bump_scale=200), 'Z', 0.314 / (0.28 * S), strength=0.3), 0.03, 0.5)
+M['bmRoof'] = cavity(material('bmRoof', '#f6f5f1', 0.75, vary='#ecebe5', vary_scale=12, bump=0.1, bump_scale=200), 0.02, 0.66)   # its courses' steps go faintly grey
 M['bmTrim'] = cavity(material('bmTrim', '#e4ddcc', 0.7, vary='#dad2c0', vary_scale=14, bump=0.05, bump_scale=200), 0.02, 0.5)
 M['bmStone'] = cavity(ashlar('bmStone', '#e7e1d3', '#d3ccbd', '#ddd6c7', 0.9, 0.4, S), 0.02, 0.5)
 M['bmGlass'] = material('bmGlass', '#3d4b56', 0.25, vary='#4a5966', vary_scale=4)
@@ -36,7 +36,9 @@ M['bmIron'] = material('bmIron', '#2d3033', 0.45, metallic=0.6)
 M['bmClock'] = material('bmClock', '#9cc4dc', 0.5)
 M['bmShade'] = material('bmShade', '#3a3530', 0.85)
 M['bmGrass'] = material('bmGrass', '#6e9c48', 0.9, vary='#7caa53', vary_scale=12, bump=0.3, bump_scale=200)
-M['bmStreet'] = material('bmStreet', '#b9b4aa', 0.9, vary='#aea99f', vary_scale=40, bump=0.2, bump_scale=300)
+M['bmStreet'] = material('bmStreet', '#66686a', 0.9, vary='#76786f', vary_scale=5, bump=0.35, bump_scale=420)        # worn asphalt, patched
+M['bmWalk'] = ashlar('bmWalk', '#ddd7c9', '#c9c2b2', '#d4cdbd', 1.0, 0.7, S)                                           # the limestone pavement
+M['bmLine'] = material('bmLine', '#ecebe4', 0.7)
 M['bmPath'] = material('bmPath', '#e2dccd', 0.9, vary='#d8d1c0', vary_scale=40, bump=0.2, bump_scale=300)
 M['bmCypress'] = material('bmCypress', '#3e5a34', 0.85, vary='#34502c', vary_scale=40, bump=0.5, bump_scale=200)
 M['bmPalm'] = material('bmPalm', '#5e8d3c', 0.75)
@@ -55,32 +57,32 @@ def height_m(X, Y):
 def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
     if Y < YT - 0.4:
-        return 1 if Y < YT - 7.5 or abs(X + 2.0) > 4.0 else 2
+        return 1 if Y < YT - 8.1 else 3
     if abs(X + 2.0) < 2.6 and Y < -WY or abs(Y + WY + 1.5) < 1.2 or abs(X - TX1 - 1.5) < 1.1 and Y < -2.0:
         return 2
     return 0
 
 
-land = ground_tile(lambda x, y: height_m(*plan_of(x, y)) * S, [M['bmGrass'], M['bmStreet'], M['bmPath']], pick, rings=320, segs=960)
+land = ground_tile(lambda x, y: height_m(*plan_of(x, y)) * S, [M['bmGrass'], M['bmStreet'], M['bmPath'], M['bmWalk']], pick, rings=320, segs=960,
+                   side=lambda z, x, y: 1 if plan_of(x, y)[1] < YT + 0.5 else pick(z, 1.0, x, y))   # under the wall's ends the rim shows the street, not a green sliver
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 
 
 def gable_roof(x0, x1, y0, y1, z, rise, along_x, over=0.5):
-    """A white stepped roof of limestone slates over a rectangle, its ridge along x or y, and the walls'
-    gables under its ends."""
+    """A white roof of limestone slates over a rectangle, its ridge along x or y, stepped in courses
+    down each slope as Bermuda's are, and the walls' gables under its ends."""
+    a0, a1 = (y0, y1) if along_x else (x0, x1)
+    courses = round(math.hypot((a1 - a0) / 2 + over, rise + 0.25 + over * 0.9) / 0.55)
+    prof = coursed_profile(a0 - over, a1 + over, z - over * 0.9, (a0 + a1) / 2, z + rise + 0.25, courses, lip=0.2)
     if along_x:
-        ym = (y0 + y1) / 2
-        K.prism_x('roof', x0 - over, x1 + over, [(y0 - over, z - over * 0.9), (y1 + over, z - over * 0.9), (y1 + over, z - over * 0.9 + 0.25), (ym, z + rise + 0.25),
-                                                 (y0 - over, z - over * 0.9 + 0.25)])
+        K.prism_x('roof', x0 - over, x1 + over, prof)
         for x in (x0, x1 - 0.3):
-            K.prism_x('wall', x, x + 0.3, [(y0, z - 0.05), (y1, z - 0.05), (ym, z + rise - 0.1)])
+            K.prism_x('wall', x, x + 0.3, [(y0, z - 0.05), (y1, z - 0.05), ((y0 + y1) / 2, z + rise - 0.1)])
     else:
-        xm = (x0 + x1) / 2
-        K.prism_y('roof', y0 - over, y1 + over, [(x0 - over, z - over * 0.9), (x1 + over, z - over * 0.9), (x1 + over, z - over * 0.9 + 0.25), (xm, z + rise + 0.25),
-                                                 (x0 - over, z - over * 0.9 + 0.25)])
+        K.prism_y('roof', y0 - over, y1 + over, prof)
         for y in (y0, y1 - 0.3):
-            K.prism_y('wall', y, y + 0.3, [(x0, z - 0.05), (x1, z - 0.05), (xm, z + rise - 0.1)])
+            K.prism_y('wall', y, y + 0.3, [(x0, z - 0.05), (x1, z - 0.05), ((x0 + x1) / 2, z + rise - 0.1)])
 
 
 def tall_window(x, y, nx, ny, z=UP + 1.4, w=1.4, h=3.6):
@@ -123,7 +125,7 @@ for x, y in ((NX0, -NY), (NX0, NY), (NX1, -NY), (NX1, NY), (WX0, -WY), (WX1, -WY
 PX = (WX0 + WX1) / 2 + 1.6
 K.box('wall', PX - 1.9, -WY - 2.6, PX + 1.9, -WY + 0.2, UP - 0.4, UP + 3.6)
 K.band('trim', [(PX - 1.9, -WY - 2.6), (PX + 1.9, -WY - 2.6), (PX + 1.9, -WY + 0.2), (PX - 1.9, -WY + 0.2)], UP + 3.25, UP + 3.6, 0.15)
-K.prism_y('roof', -WY - 3.0, -WY + 0.3, [(PX - 2.3, UP + 3.4), (PX + 2.3, UP + 3.4), (PX + 2.3, UP + 3.65), (PX, UP + 5.2), (PX - 2.3, UP + 3.65)])
+K.prism_y('roof', -WY - 3.0, -WY + 0.3, coursed_profile(PX - 2.3, PX + 2.3, UP + 3.4, PX, UP + 5.2, 5, lip=0.18))
 K.opening('trim', PX, -WY - 2.6, UP - 0.1, 2.2, 3.0, 0.0, -1.0, 'round', 0.24)
 K.opening('door', PX, -WY - 2.6, UP, 1.6, 2.6, 0.0, -1.0, 'round', 0.3)
 K.opening('door', NX1 - 5.5, -NY, UP, 1.3, 2.5, 0.0, -1.0, 'rect', 0.3)
@@ -159,7 +161,9 @@ for x, y, nx, ny in ((TX1 - 0.4, 0.0, 1.0, 0.0), ((TX0 + TX1) / 2, -TY + 0.4, 0.
     K.opening('clock', x, y, UP + 18.15, 1.9, 1.9, nx, ny, 'round', 0.22)
     for u, z, w, h in ((0.0, UP + 19.05, 0.1, 0.8), (0.3, UP + 19.05, 0.6, 0.1)):   # its gilt hands
         K.opening('gold', x - ny * u, y + nx * u, z, w, h, nx, ny, 'rect', 0.27)
-K.hip('roof', TX0 + 0.4, -TY + 0.4, TX1 - 0.4, TY - 0.4, UP + 20.6, 2.3, over=0.45)
+R0 = math.sqrt(2.0) * ((TX1 - TX0) / 2 - 0.4 + 0.45)                    # the tower's hipped cap, stepped in courses like the rest
+lathe('towerCap', M['bmRoof'], [(r * S, z * S) for r, z in coursed_profile(R0, -R0, 0.0, 0.0, 2.3, 6, lip=0.18)[:13]], (0.0, 0.0, 0.0), segs=4,
+      matrix=Matrix.Translation(PL.p((TX0 + TX1) / 2, 0.0, UP + 20.6)) @ Matrix.Rotation(math.radians(45.0), 4, 'Z'))
 cylinder('vaneRod', M['bmIron'], 0.06 * S, 2.2 * S, PL.p((TX0 + TX1) / 2, 0.0, UP + 22.7), segs=6)
 lathe('vaneBall', M['gold'], [(0.0, -0.22 * S), (0.2 * S, -0.15 * S), (0.22 * S, 0.0), (0.2 * S, 0.15 * S), (0.0, 0.22 * S)], PL.p((TX0 + TX1) / 2, 0.0, UP + 23.6), segs=12, smooth=True)
 bar('vaneArrow', M['gold'], PL.p((TX0 + TX1) / 2 - 0.8, 0.0, UP + 24.4), PL.p((TX0 + TX1) / 2 + 0.8, 0.0, UP + 24.4), 0.1 * S)
@@ -167,21 +171,31 @@ K.relief('gold', (TX0 + TX1) / 2 - 0.55, 0.0, 0.0, -1.0, -0.02, 0.02, [(-0.25, U
 
 # ------------------------------------------------------------------ the churchyard's retaining wall and the broad flight of steps through it
 SX0, SX1 = -6.0, 2.0
-for x0, x1 in ((-26.0, SX0 - 0.6), (SX1 + 0.6, 24.0)):
-    K.box('stone', x0, YT - 0.7, x1, YT + 0.5, -0.3, UP + 0.7)
-    K.box('trim', x0 - 0.1, YT - 0.8, x1 + 0.1, YT + 0.6, UP + 0.7, UP + 0.9)
+def clipped(poly):
+    """A plan outline cut to the base's circle, so the wall runs out to the rim and no further."""
+    cut = clip_to_plinth([((x - PL.ox) * S, (y - PL.oy) * S) for x, y in poly], margin=0.008)
+    return [(x / S + PL.ox, y / S + PL.oy) for x, y in cut]
+
+
+for x0, x1 in ((-60.0, SX0 - 0.6), (SX1 + 0.6, 60.0)):                    # it runs out to the rim both ways
+    K.solid('stone', clipped([(x0, YT - 0.7), (x1, YT - 0.7), (x1, YT + 0.5), (x0, YT + 0.5)]), -0.3, UP + 0.7)
+    c0, c1 = (x0, x1 + 0.1) if x0 < 0 else (x0 - 0.1, x1)
+    K.solid('trim', clipped([(c0, YT - 0.8), (c1, YT - 0.8), (c1, YT + 0.6), (c0, YT + 0.6)]), UP + 0.7, UP + 0.9)
+K.solid('trim', clipped([(-60.0, YT - 8.3), (60.0, YT - 8.3), (60.0, YT - 8.0), (-60.0, YT - 8.0)]), -0.3, 0.15)   # the pavement's kerb
+for k in range(-6, 7):                                                     # the road's dashed middle line
+    x = 5.0 * k - 1.5
+    if PL.r(x, YT - 13.0) < PL.reach - 2.0:
+        K.box('line', x - 1.2, YT - 13.08, x + 1.2, YT - 12.92, -0.05, 0.03)
 for x in (SX0 - 0.3, SX1 + 0.3):                                           # the steps' cheek walls, their newels
     K.box('stone', x - 0.3, YT - 7.2, x + 0.3, YT + 0.45, -0.3, 0.9)
     K.prism_x('stone', x - 0.3, x + 0.3, [(YT - 7.2, 0.9), (YT + 0.45, 0.9), (YT + 0.45, UP + 0.75), (YT - 0.5, UP + 0.75)])
     K.box('trim', x - 0.4, YT - 7.3, x + 0.4, YT - 6.5, 0.9, 1.25)
 prof = [(YT + 0.5, -0.3), (YT + 0.5, UP + 0.03), (YT, UP + 0.03)]
-for j in range(12):                                                        # twelve risers up to the churchyard
+for j in range(11):                                                        # twelve risers up to the churchyard
     z = UP - UP / 12 * (j + 1)
     prof += [(YT - 0.55 * j, z), (YT - 0.55 * (j + 1), z)]
-prof += [(YT - 6.6, -0.3)]
+prof += [(YT - 6.05, -0.3)]
 K.prism_x('stone', SX0, SX1, prof)
-K.box('stone', -26.0, -WY - 6.0, -25.4, YT, UP - 0.4, UP + 1.1)            # the churchyard's garden walls
-K.box('stone', 23.4, -WY - 6.0, 24.0, YT, UP - 0.4, UP + 1.1)
 
 # ------------------------------------------------------------------ the churchyard's tombs
 for k, (x, y) in enumerate(((-22.0, -11.0), (-18.5, -10.0), (-22.0, -5.5), (-23.0, 1.5), (-21.5, 9.0), (6.0, -10.5), (9.5, -11.0), (13.0, -9.5), (19.0, -8.0),
@@ -206,7 +220,7 @@ spots = [(rng.uniform(SX0 + 0.8, SX1 - 0.8), YT - 0.55 * j - 0.3, UP - UP / 12 *
 spots += [(PX + rng.uniform(-3.0, 3.0), -WY - rng.uniform(3.5, 5.5), UP) for _ in range(3)] + [(rng.uniform(-20.0, 18.0), YT - rng.uniform(2.0, 9.0)) for _ in range(6)]
 K.people(spots, PL.people_scale(), seed=1613)
 K.build({'wall': M['bmWall'], 'roof': M['bmRoof'], 'trim': M['bmTrim'], 'stone': M['bmStone'], 'tomb': M['bmWall'], 'glass': M['bmGlass'], 'door': M['bmCedar'],
-         'iron': M['bmIron'], 'clock': M['bmClock'], 'gold': M['gold'], 'shade': M['bmShade'], 'palm': M['bmPalm']})
+         'iron': M['bmIron'], 'clock': M['bmClock'], 'gold': M['gold'], 'shade': M['bmShade'], 'palm': M['bmPalm'], 'line': M['bmLine']})
 
 R = Matrix.Rotation(math.radians(-14.0), 4, 'Z')
 for ob in [land] + list(set(bpy.data.objects) - BEFORE):

@@ -94,9 +94,9 @@ test.describe('The photo album', () => {
     const album = await openTool(page, 'Photo album', 'Photo album');
     await expect(album.locator('[data-album-photo]').first()).toBeVisible();
 
-    // Half the other panels' room: 3rem above while the banner shows, 2.25rem below
+    // Half the other panels' room: 2.25rem above and below (the map has no banner since 23 Dec 2026)
     const box = await album.boundingBox();
-    expect(Math.round(box.y)).toBe(48);
+    expect(Math.round(box.y)).toBe(36);
     expect(Math.round(viewport.height - box.y - box.height)).toBe(36);
 
     // One row: the name, the dropdown, the search, the buttons and the close stamp, level
@@ -210,7 +210,7 @@ test.describe('The photo album', () => {
     await expect(album.locator('[data-album-photo]').first()).toBeVisible();
     const sameSize = async () => {
       const box = await album.boundingBox();
-      expect(Math.round(box.y)).toBe(48);
+      expect(Math.round(box.y)).toBe(36);
       expect(Math.round(viewport.height - box.y - box.height)).toBe(36);
       return box;
     };

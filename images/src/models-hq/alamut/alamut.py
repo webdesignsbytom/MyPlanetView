@@ -19,27 +19,28 @@ setup(base=False)
 rng = random.Random(1090)
 PL = Plan(0.047, origin=(0.0, -1.5))
 S = PL.S
-M['alRock'] = cavity(layered('alRock', ['#a88f72', '#bba386', '#94806a', '#c4ae93', '#8b7762'], scale=0.314 / (1.1 * S), distortion=1.8, rough=0.92,
-                             bump=0.6, bump_scale=90), 0.05, 0.45)
+M['alRock'] = cavity(layered('alRock', ['#8f826e', '#85796a', '#998c77', '#7e7264'], scale=0.314 / (6.0 * S), distortion=1.2, rough=0.92,
+                             bump=0.6, bump_scale=90, detail=1.5), 0.05, 0.45)
 M['alTop'] = material('alTop', '#aaa168', 0.95, vary='#958c58', vary_scale=9, bump=0.5, bump_scale=300)
 M['alScree'] = material('alScree', '#b8a88b', 0.95, vary='#a39477', vary_scale=12, bump=0.7, bump_scale=420)
 M['alMeadow'] = material('alMeadow', '#8fae55', 0.9, vary='#7b9a48', vary_scale=8, bump=0.4, bump_scale=300)
 M['alPath'] = material('alPath', '#d0bb95', 0.95, vary='#c2ac86', vary_scale=12, bump=0.5, bump_scale=500)
-M['alWall'] = cavity(rubble('alWall', '#bfac8d', '#8d7d64', 0.55, 0.3, S, vary='#a8977a'), 0.03, 0.45)
+M['alWall'] = cavity(rubble('alWall', '#cbc0a8', '#978b75', 0.55, 0.3, S, vary='#b7ab93'), 0.03, 0.45)
 M['alStone'] = cavity(material('alStone', '#c9b99c', 0.85, vary='#b8a88b', vary_scale=14, bump=0.3, bump_scale=200), 0.02, 0.45)
+M['alBoulder'] = cavity(material('alBoulder', '#857a69', 0.92, vary='#968a77', vary_scale=20, bump=0.8, bump_scale=160), 0.03, 0.5)
 M['alWater'] = material('alWater', '#4f7c84', 0.08, vary='#5b8a90', vary_scale=6)
 M['alBark'] = material('alBark', '#6d5a46', 0.9, vary='#5c4b3a', vary_scale=30, bump=0.4, bump_scale=300)
 M['alLeaf'] = material('alLeaf', '#5b8a3a', 0.85, vary='#679a44', vary_scale=12, bump=0.3, bump_scale=110)
 M['alLeafDark'] = material('alLeafDark', '#476f2f', 0.85, vary='#527d36', vary_scale=12, bump=0.3, bump_scale=110)
 Z0 = 0.05
-H = 14.0                                     # the crag's top
+H = 10.5                                     # the crag's top
 UP = 2.4                                     # the upper castle stands this much higher, at the west end
 CLIFF = 1.4                                  # the cliff's width, from its top to its foot
 TAL = 6.5                                    # the scree's reach beyond the cliff's top
 TOP = [(-22.0, -2.0), (-17.0, -7.5), (-6.0, -9.5), (8.0, -9.5), (18.0, -7.5), (22.0, -3.0), (22.5, 2.5), (16.0, 7.5), (2.0, 9.0),
        (-12.0, 8.5), (-20.0, 6.0), (-23.0, 2.0)]
 CIST = (1.0, -1.0, 5.5, 2.5)                 # the cistern
-GATE = (9.6, -8.2)
+GATE = (9.6, -7.4)
 STAIR = [(14.0, -19.0), (23.0, -14.5), (12.0, -10.6), GATE]        # the foot, the turn, the top of the flights, the gate
 LEGS = [math.hypot(bx - ax, by - ay) for (ax, ay), (bx, by) in zip(STAIR, STAIR[1:])]
 CLIMB = LEGS[0] + LEGS[1]
@@ -74,7 +75,8 @@ def signed(px, py):
     """Distance outside the crag's top (negative inside), its edge made ragged."""
     d = min(seg_dist(px, py, *a, *b) for a, b in zip(TOP, TOP[1:] + TOP[:1]))
     d = -d if inside(px, py, TOP) else d
-    return d + 0.6 * math.sin(0.35 * px + 1.3) * math.sin(0.5 * py) + 0.35 * math.sin(0.9 * px + 0.4 * py)
+    return (d + 0.6 * math.sin(0.35 * px + 1.3) * math.sin(0.5 * py) + 0.35 * math.sin(0.9 * px + 0.4 * py)
+            + 0.35 * abs(math.sin(1.6 * px + 0.9 * py)) * math.sin(0.7 * px - 1.1 * py))
 
 
 def upper(px):
@@ -151,10 +153,11 @@ def sector(cx, cy, ro, ri, a0, a1, n=2):
     return outer + inner
 
 
-def ragged(pts, thick, lo, hi, seed, skip=None, breach=0.12):
+def ragged(pts, thick, lo, hi, seed, skip=None, breach=0.12, slits=False):
     """A ruined wall along a line of points, of rubble from the rock up: its top ragged, standing between
     lo and hi above the ground as a slow wave runs along it, sloping down into the breaches where the
-    wave falls below `breach` and the wall is gone."""
+    wave falls below `breach` and the wall is gone; with slits, arrow slits in its outer face (the left
+    of the line's way, as the outline runs round anticlockwise) where it stands high enough."""
     r_ = random.Random(seed)
     for (ax, ay), (bx, by) in zip(pts, pts[1:]):
         L = math.hypot(bx - ax, by - ay)
@@ -176,6 +179,10 @@ def ragged(pts, thick, lo, hi, seed, skip=None, breach=0.12):
                             for j, (u_, x_, y_, h_) in enumerate(run)]
                     floor = min(floor_under(x_, y_, thick * 0.7) for _, x_, y_, _ in run)
                     K.relief('wall', ax, ay, dy, -dx, -thick / 2, thick / 2, [(run[0][0], floor), (run[-1][0], floor)] + tops[::-1])
+                    for j in range(2, k - 2, 6 if slits else k):
+                        _, x_, y_, _ = run[j]
+                        if tops[j][1] > gh(x_, y_) + 2.8:
+                            K.opening('shade', x_ + dy * thick / 2, y_ - dx * thick / 2, gh(x_, y_) + 1.3, 0.28, 1.0, dy, -dx, 'rect', 0.25)
                 run = []
 
 
@@ -194,22 +201,24 @@ def tower(cx, cy, r, h, seed):
         if c < -0.75:
             top = g + h - 0.9 + r_.uniform(0.0, 0.3)
         K.solid('wall', sector(cx, cy, r, r - 0.7, a0, a0 + 2 * math.pi / 20 + 0.004), g + h - 1.3, top)
+    for a in (-0.5 * math.pi - 0.7, -0.5 * math.pi + 0.5):
+        K.opening('shade', cx + r * math.cos(a), cy + r * math.sin(a), g + 1.6, 0.3, 1.1, math.cos(a), math.sin(a), 'rect', 0.25)
 
 
 # ------------------------------------------------------------------ the curtain wall round the top, its towers, the gate
-RING = offset_outline(TOP, -1.0)
-ragged(RING + RING[:1], 1.4, 2.0, 4.8, 7, skip=lambda x, y: math.hypot(x - GATE[0], y - GATE[1]) < 2.6)
-for k, (x, y) in enumerate(offset_outline(TOP, -1.7)):
+RING = offset_outline(TOP, -1.9)
+ragged(RING + RING[:1], 1.4, 2.4, 5.4, 7, skip=lambda x, y: math.hypot(x - GATE[0], y - GATE[1]) < 2.6, slits=True)
+for k, (x, y) in enumerate(offset_outline(TOP, -2.3)):
     if math.hypot(x - GATE[0], y - GATE[1]) > 5.0 and k % 2 == 0:
-        tower(x, y, rng.uniform(1.9, 2.4), rng.uniform(4.0, 6.5), 20 + k)
+        tower(x, y, rng.uniform(1.9, 2.4), rng.uniform(4.8, 7.2), 20 + k)
 ga = math.atan2(2.0, 10.0)                                                # the gate's wall runs with the edge
 gx, gy = GATE
 for s in (-1, 1):
-    tower(gx + s * 2.3 * math.cos(ga), gy + s * 2.3 * math.sin(ga), 1.7, 5.4 + 0.6 * s, 60 + s)
-K.turned_box('wall', gx, gy, 2.8, 1.8, H - 1.0, H + 5.0, ga)
+    tower(gx + s * 2.3 * math.cos(ga), gy + s * 2.3 * math.sin(ga), 1.8, 6.2 + 0.6 * s, 60 + s)
+K.turned_box('wall', gx, gy, 2.8, 1.8, H - 1.0, H + 5.6, ga)
 fx, fy = gx + 0.9 * math.sin(ga), gy - 0.9 * math.cos(ga)              # the gate's outer face
 K.opening('shade', fx, fy, H + 0.15, 1.5, 2.6, math.sin(ga), -math.cos(ga), 'round', 0.3)
-K.relief('stone', fx, fy, math.sin(ga), -math.cos(ga), -0.1, 0.15, Kit.arch_band(2.1, 2.9, 1.5, 2.6, 'round'))
+K.relief('stone', fx, fy, math.sin(ga), -math.cos(ga), -0.1, 0.15, [(u, H + 0.15 + v) for u, v in Kit.arch_band(2.1, 2.9, 1.5, 2.6, 'round')])
 
 # ------------------------------------------------------------------ the upper castle: its wall across the crag, the keep's shell
 ragged([(-7.5, -9.0), (-7.8, -3.0), (-8.6, 3.0), (-9.0, 8.0)], 1.3, 2.6, 4.6, 11)
@@ -282,12 +291,12 @@ def walnut(name, x, y, h, spread, seed):
 
 
 placed = 0
-while placed < 46:
+while placed < 34:
     x, y = rng.uniform(-30.0, 30.0), rng.uniform(-18.0, 17.0)
     sd = signed(x, y)
     if CLIFF + 0.6 < sd < TAL - 0.3 and stair_near(x, y)[0] > 3.6 and PL.r(x, y) < PL.reach - 2.0:
         r = rng.uniform(0.35, 1.0)
-        K.blob('rock', x, y, Z0 + gh(x, y) + r * 0.15, r, 0.6)
+        K.blob('rock', x, y, Z0 + gh(x, y) + r * 0.25, r, 0.85)
         placed += 1
 for x, y in ((-12.0, -19.5), (-9.5, -19.0), (4.0, -18.5), (18.5, -19.5), (25.0, -12.0), (-25.5, -9.0), (-26.5, 5.0), (8.5, -18.0)):
     K.blob('bush', x, y, Z0 + gh(x, y) + 0.3, rng.uniform(0.7, 1.0), 0.75)
@@ -298,7 +307,7 @@ for k, (x, y, h, sp) in enumerate(((-17.0, -23.0, 6.0, 2.6), (-4.0, -28.0, 5.5, 
     walnut(f'walnut{k}', x, y, h, sp, 1090 + k)
 SPOTS = [(10.0, -30.0), (17.5, -17.2), (19.5, -13.3), (gx - 1.0, gy + 2.0), (3.0, -4.0), (-3.0, 0.5), (-14.5, -5.0), (12.0, -3.0), (-10.0, -24.0), (2.0, -25.0)]
 K.people([(x, y, Z0 + gh(x, y)) for x, y in SPOTS], PL.people_scale() * 0.95, seed=1090)
-K.build({'wall': M['alWall'], 'stone': M['alStone'], 'shade': M['shadow'], 'water': M['alWater'], 'iron': M['iron'], 'rock': M['alRock'],
+K.build({'wall': M['alWall'], 'stone': M['alStone'], 'shade': M['shadow'], 'water': M['alWater'], 'iron': M['iron'], 'rock': M['alBoulder'],
          'bush': M['alLeafDark']})
 
 # turned so the crag's long south face and the stair face the camera

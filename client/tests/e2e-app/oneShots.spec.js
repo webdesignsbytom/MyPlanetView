@@ -447,8 +447,8 @@ test('stands as tall and wide as the photo album, a tick’s seal never cut off'
 
   const panel = await oneShots(page);
   const box = await panel.boundingBox();
-  // Half the other panels' room: 3rem above while the banner shows, 2.25rem below; the album's width
-  expect(Math.round(box.y)).toBe(48);
+  // Half the other panels' room: 2.25rem above and below (the map has no banner since 23 Dec 2026); the album's width
+  expect(Math.round(box.y)).toBe(36);
   expect(Math.round(viewport.height - box.y - box.height)).toBe(36);
   expect(Math.round(box.x)).toBe(Math.round(albumBox.x));
   expect(Math.round(box.width)).toBe(Math.round(albumBox.width));
@@ -474,7 +474,7 @@ test('keeps its whole height on every list and chapter', async ({ page }) => {
   await expect(card(panel, 'lion')).toBeVisible();
   const sameSize = async () => {
     const box = await panel.boundingBox();
-    expect(Math.round(box.y)).toBe(48);
+    expect(Math.round(box.y)).toBe(36);
     expect(Math.round(viewport.height - box.y - box.height)).toBe(36);
   };
   await sameSize();
@@ -505,7 +505,7 @@ test('shows the album’s loading page round its binoculars, at its whole height
   await expect(busy.locator('[data-busy-ring]')).toBeVisible();
   await expect(panel.locator('[data-one-shot-chapters]')).toHaveCount(0);
   const box = await panel.boundingBox();
-  expect(Math.round(box.y)).toBe(48);
+  expect(Math.round(box.y)).toBe(36);
   expect(Math.round(viewport.height - box.y - box.height)).toBe(36);
   // The loading page fills the panel under its words
   const page_ = await busy.boundingBox();

@@ -259,7 +259,7 @@ export async function watchForWords(page, words) {
 export const toolbar = (page) => page.getByRole('navigation', { name: 'Map tools' });
 
 
-/** The map that's open, by the page's h1 (the banner shows the same name on wide screens). */
+/** The map that's open, by the page's h1. */
 export const expectMapOpen = (page, name) => expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeAttached();
 
 /** Opens "Your maps", a tool like the others (openTool), on every screen. */

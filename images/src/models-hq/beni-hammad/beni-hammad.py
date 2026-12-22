@@ -92,7 +92,7 @@ STEPPE, EARTH, FLAGS, ROCK, PATHS, SOIL, LIME, MARL = range(len(NAMES))
 
 def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
-    if nz < 0.8 and patches(X, Y, 0.25, 2.2) > 0.5 or Y > 13.0 and patches(X, Y, 0.3, 6.1) > 0.74:
+    if nz < 0.8 and patches(X, Y, 0.6, 2.2) > 0.55 or Y > 13.0 and patches(X, Y, 0.7, 6.1) > 0.72:
         return ROCK                                         # limestone ledges on the mountain
     if seg_dist(X, Y, PATH) < 0.9 + 0.15 * math.sin(X * 1.7):
         return PATHS
@@ -289,14 +289,14 @@ for k in range(5000):
     z = gh(X, Y)
     clump = patches(X, Y, 0.22, 4.4) * 0.7 + patches(X, Y, 0.8, 9.2) * 0.3
     roll = rng.random()
-    if roll < (clump - 0.5) * 0.35:                                    # a bush of juniper and lentisk: a few crowns run together
+    if roll < (clump - 0.4) * 0.5:                                    # a bush of juniper and lentisk: a few crowns run together
         dark = rng.random() < 0.7
         for j in range(rng.randint(3, 6)):
             a, e = rng.uniform(0, math.tau), rng.uniform(0.0, 0.9)
             bx, by = X + e * math.cos(a), Y + e * math.sin(a)
             r = rng.uniform(0.45, 0.85)
             (SCRUB if dark else SCRUB_LIGHT).append((PL.p(bx, by, gh(bx, by) + r * 0.3), r * S, 0.65))
-    elif Y > 11.0 and roll > 0.988 and clump > 0.45 and PL.r(X, Y) < PL.reach - 3.0:
+    elif Y > 11.0 and roll > 0.975 and clump > 0.4 and PL.r(X, Y) < PL.reach - 3.0:
         h = rng.uniform(5.5, 7.5)
         bmesh.ops.create_cone(TRUNKS, cap_ends=True, segments=8, radius1=0.22 * S, radius2=0.12 * S, depth=h * 0.8 * S,
                               matrix=Matrix.Translation(PL.p(X + 0.2, Y, z + h * 0.4 - 0.2)) @ Matrix.Rotation(0.06, 4, 'Y'))
