@@ -69,7 +69,7 @@ M['tvBasaltA'] = cavity(thatch('tvBasaltA', '#5c5e5a', '#3d3f3d', scale=55.0, st
 M['tvColumn'] = cavity(banded(material('tvColumn', '#53554f', 0.8, vary='#62635c', vary_scale=30, bump=0.3, bump_scale=300), 'Z', 0.314 / (0.55 * S), strength=0.45), 0.02, 0.4)
 M['tvColumnTop'] = material('tvColumnTop', '#6f7068', 0.85, vary='#7d8a5a', vary_scale=40, bump=0.3, bump_scale=300)
 M['tvBasaltB'] = cavity(thatch('tvBasaltB', '#64655f', '#464844', scale=45.0, streak=6.0, rough=0.85, bump=0.5), 0.03, 0.4)
-M['tvBasaltC'] = cavity(masonry('tvBasaltC', '#65615a', '#47443f', scale=10.0, rough=0.88, vary='#716c64'), 0.03, 0.4)
+M['tvBasaltC'] = cavity(masonry('tvBasaltC', '#65615a', '#55524c', scale=10.0, rough=0.88, vary='#716c64'), 0.03, 0.4)
 M['tvScoria'] = material('tvScoria', '#6d5a4b', 0.92, vary='#5d4c40', vary_scale=40, bump=0.6, bump_scale=300)
 M['tvCleft'] = material('tvCleft', '#2a2b29', 0.9, vary='#353633', vary_scale=40)
 M['tvTalus'] = mottle(material('tvTalus', '#6d6c65', 0.95, vary='#5c5b55', vary_scale=120, bump=0.8, bump_scale=500), '#7d8c55', 90, 0.6, 0.72)

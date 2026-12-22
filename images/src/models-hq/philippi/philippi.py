@@ -18,7 +18,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(540)
-PL = Plan(0.043, origin=(-4.5, -8.5))
+PL = Plan(0.042, origin=(-4.5, -8.0))
 S = PL.S
 XN, XW, XD, XA = -30.0, -24.0, -3.0, 13.0           # the narthex's front, the nave's west wall, the domed bay's west and east piers (the apse's chord)
 NW, AW = 7.0, 14.0                                    # the nave's and the aisles' half widths

@@ -17,7 +17,7 @@ from hq import *
 from parts import *
 
 setup(base=False)
-PL = Plan(0.108, origin=(0.0, 0.0))
+PL = Plan(0.115, origin=(0.0, 0.0))
 S = PL.S
 
 
@@ -60,11 +60,11 @@ M['asFrondDark'] = material('asFrondDark', '#3d7229', 0.8, vary='#467e2f', vary_
 M['asPlantain'] = material('asPlantain', '#6aa841', 0.75, vary='#5c9838', vary_scale=10)
 M['asStem'] = material('asStem', '#7f9a4a', 0.8)
 Z0 = 0.05
-CX, CY = 4.0, 5.2                 # the courtyard's half width and half depth
+CX, CY = 4.0, 5.8                 # the courtyard's half width and half depth
 D = 2.8                           # each room's depth
 WT = 0.4                          # the walls' thickness
-ZR = Z0 + 1.05                    # the top of the polished red dado
-ZW = Z0 + 3.0                     # the walls' top
+ZR = Z0 + 1.2                     # the top of the polished red dado
+ZW = Z0 + 3.5                     # the walls' top
 ZP = Z0 + 0.85                    # the open rooms' platforms
 OX, OY = CX + D, CY + D           # the house's outer faces
 
@@ -75,7 +75,7 @@ def pick(z, nz, x, y):
         return 2
     if my < -OY and abs(mx) < 0.9 + 0.06 * (-OY - my):           # the path from the door, widening
         return 3
-    if PL.r(mx, my) > 12.2:
+    if PL.r(mx, my) > 12.4:
         return 0
     return 1
 
@@ -298,12 +298,12 @@ for sx in (-1, 1):                                                              
     walls(min(sx * CX, sx * (CX + WT)), CY, max(sx * CX, sx * (CX + WT)), OY - WT)
 # the roofs
 for sy in (-1, 1):
-    thatch_hip(0.0, sy * (CY + D / 2), OX + 0.6, D / 2 + 0.65, ZW + 0.3, (D / 2 + 0.65) * 1.6, 5)
+    thatch_hip(0.0, sy * (CY + D / 2), OX + 0.5, D / 2 + 0.5, ZW + 0.3, (D / 2 + 0.5) * 1.75, 5)
 for sx in (-1, 1):
-    thatch_hip(sx * (CX + D / 2), 0.0, CY + 0.3, D / 2 + 0.65, ZW + 0.3, (D / 2 + 0.65) * 1.6, 5, along_y=True)
+    thatch_hip(sx * (CX + D / 2), 0.0, CY + 0.3, D / 2 + 0.5, ZW + 0.3, (D / 2 + 0.5) * 1.75, 5, along_y=True)
 
 # ------------------------------------------------------------------ the shrine in the courtyard: a forked post with its brass basin, pots
-NX, NY = 1.3, 3.3
+NX, NY = 1.3, 3.9
 tube('shrinePost', M['asWood'], [PL.p(NX, NY, Z0 - 0.2).to_tuple(), PL.p(NX + 0.05, NY, Z0 + 1.3).to_tuple()], 0.09 * S)
 for s in (-1, 1):
     tube(f'shrineFork{s}', M['asWood'], [PL.p(NX + 0.05, NY, Z0 + 1.25).to_tuple(), PL.p(NX + 0.05 + s * 0.3, NY, Z0 + 1.75).to_tuple()], 0.06 * S)
@@ -357,12 +357,12 @@ def plantain(name, x, y, h, seed):
     finish(name + 'Leaves', bm, M['asPlantain'], smooth_all=True)
 
 
-for k, (x, y, h, c) in enumerate(((-10.6, 0.8, 9.0, 2.7), (10.4, -0.6, 8.2, 2.6), (-3.2, 10.0, 10.0, 2.6), (4.2, 10.2, 9.4, 2.6))):
+for k, (x, y, h, c) in enumerate(((-9.5, 3.0, 9.5, 2.6), (9.9, -0.6, 8.6, 2.6), (-2.5, 9.6, 10.5, 2.6), (3.0, 9.6, 9.8, 2.6))):
     oil_palm(f'palm{k}', x, y, h, c, 5510 + k)
-for k, (x, y, h) in enumerate(((-9.4, -6.6, 3.4), (9.6, -6.2, 3.2), (-10.6, -3.6, 2.8), (10.8, 3.2, 3.0))):
+for k, (x, y, h) in enumerate(((-9.0, -6.6, 3.4), (9.2, -6.2, 3.2), (-10.0, -3.4, 2.8), (10.3, 3.0, 3.0))):
     plantain(f'plantain{k}', x, y, h, 6510 + k)
-K.people([(-0.6, -10.2, Z0), (1.4, -11.0, Z0), (-4.2, -9.4, Z0), (4.6, -9.6, Z0), (-0.8, 6.4, ZP), (-2.0, 2.6, Z0), (-8.6, 2.0, Z0)],
-         PL.people_scale() * 0.8, seed=5510)
+K.people([(-0.6, -10.4, Z0), (1.3, -11.2, Z0), (-4.2, -10.0, Z0), (4.6, -10.0, Z0), (-0.8, 7.0, ZP), (-2.0, 3.4, Z0), (-8.4, 1.0, Z0)],
+         PL.people_scale() * 0.65, seed=5510)
 K.build({'white': M['asWhite'], 'red': M['asRed'], 'thatch': M['asThatch'], 'wood': M['asWood'], 'door': M['door'], 'shade': M['shadow'],
          'glass': M['shadow']})
 

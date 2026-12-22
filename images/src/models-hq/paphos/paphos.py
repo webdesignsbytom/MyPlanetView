@@ -15,11 +15,12 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(1888)
-PL = Plan(0.041, origin=(0.0, -1.0))
+PL = Plan(0.05, origin=(0.0, 0.0))
 S = PL.S
 OX, OY = 0.0, -4.0                                     # the orchestra's centre
 R0, RD, RH, ROWS = 7.5, 0.85, 0.42, 12                 # the first row's radius, a row's depth and rise, the rows
 RB = R0 + RD * ROWS                                    # the back of the top row
+CY = -17.0                                             # the agora's north colonnade
 LX, LY = 6.0, 23.0                                     # the lighthouse
 
 M['paSeat'] = cavity(ashlar('paSeat', '#ddcca8', '#b9a782', '#d4c29c', 1.2, RH, S), 0.03, 0.45)
@@ -61,8 +62,8 @@ def seg_dist(X, Y, a, b):
     return math.hypot(X - ax - t * (bx - ax), Y - ay - t * (by - ay))
 
 
-PATHS = [((-40.0, -12.5), (30.0, -12.5)), ((-20.0, -12.5), (-20.5, -2.0)), ((-20.5, -2.0), (-12.0, 15.0)), ((-12.0, 15.0), (-5.0, 20.0)),
-         ((14.0, -12.5), (21.0, 2.0))]
+PATHS = [((-40.0, -12.0), (30.0, -12.0)), ((-20.0, -12.0), (-20.5, -2.0)), ((-20.5, -2.0), (-12.0, 15.0)), ((-12.0, 15.0), (-5.0, 20.0)),
+         ((14.0, -12.0), (21.0, 2.0))]
 
 
 def pick(z, nz, x, y):
@@ -70,11 +71,11 @@ def pick(z, nz, x, y):
     d = math.hypot(X - OX, Y - OY)
     if d < R0 + 0.2 and Y > OY - 0.5 or abs(X) < 14.5 and OY - 7.0 < Y < OY + 0.5:
         return 1
-    if any(seg_dist(X, Y, a, b) < 1.3 for a, b in PATHS):
+    if any(seg_dist(X, Y, a, b) < 1.0 for a, b in PATHS):
         return 3
-    if Y < -15.0 and math.sin(X * 0.31) + math.sin(Y * 0.27 + X * 0.11) > 0.4:
-        return 1
-    if height_m(X, Y) > 0.8 and math.sin(X * 0.37 + Y * 0.11) + math.sin(Y * 0.43 - X * 0.17) > 0.9 or nz < 0.93:
+    if -21.5 < X < 20.0 and Y < CY + 1.2 and math.sin(X * 0.5) + math.sin(Y * 0.6 + X * 0.2) > -1.3:
+        return 1                                                          # the agora's paving, grass breaking through it
+    if nz < 0.96:
         return 2
     return 4 if math.sin(X * 0.21) + math.sin(Y * 0.17 + X * 0.07) > 1.2 else 0
 
@@ -153,20 +154,19 @@ for j in range(3):
     K.box('seat', -1.6, OY - 1.5 + 0.4 * j, 1.6, OY - 1.1 + 0.4 * j, -0.3, 0.75 - 0.25 * j)
 
 # ------------------------------------------------------------------ the agora's north colonnade: bases, broken granite shafts, the stoa's back wall
-CY = -17.0
-K.box('marble', -25.0, CY - 1.0, 21.0, CY + 1.0, -0.3, 0.3)              # the stylobate
+K.box('marble', -20.5, CY - 1.0, 19.0, CY + 1.0, -0.3, 0.3)              # the stylobate
 STUMP = {1: 2.8, 3: 1.4, 4: 3.6, 6: 2.1, 9: 3.2, 10: 1.1, 12: 2.5}
-for k in range(15):
-    x = -23.5 + 3.1 * k
+for k in range(13):
+    x = -19.2 + 3.1 * k
     K.box('marble', x - 0.55, CY - 0.55, x + 0.55, CY + 0.55, 0.2, 0.7)
     if k in STUMP:
         h = STUMP[k]
         bmesh.ops.create_cone(K.bm('granite'), cap_ends=True, segments=16, radius1=0.33 * S, radius2=0.31 * S, depth=h * S, matrix=Matrix.Translation(PL.p(x, CY, 0.7 + h / 2)))
-ruin(-25.0, CY + 3.5, 21.0, CY + 3.5, 0.9, 0.3, 1.0, gaps=((14.0, 16.5), (30.0, 32.0)))
-for k, (x, y, a) in enumerate(((-12.0, -22.0, 0.3), (6.0, -24.5, 1.2), (16.0, -21.0, 2.0))):          # shafts lying where they fell
+ruin(-20.5, CY + 3.5, 19.0, CY + 3.5, 0.9, 0.3, 1.0, gaps=((10.0, 12.5), (26.0, 28.0)))
+for k, (x, y, a) in enumerate(((-12.0, -21.5, 0.3), (6.0, -23.0, 1.2), (14.0, -20.5, 2.0))):          # shafts lying where they fell
     bmesh.ops.create_cone(K.bm('granite'), cap_ends=True, segments=14, radius1=0.33 * S, radius2=0.3 * S, depth=3.8 * S,
                           matrix=Matrix.Translation(PL.p(x, y, 0.3)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
-for x, y, a in ((-3.0, -21.0, 0.6), (-19.0, -23.0, 0.2)):                # capitals in the grass
+for x, y, a in ((-3.0, -21.0, 0.6), (-16.0, -22.0, 0.2)):                # capitals in the grass
     K.turned_box('marble', x, y, 0.9, 0.9, 0.0, 0.7, a)
     K.turned_box('marble', x, y, 1.2, 1.2, 0.65, 0.9, a)
 
@@ -216,11 +216,11 @@ K.opening('white', HX0 + 4.1, HY0, HF - 0.45, 1.5, 2.95, 0.0, -1.0, 'rect', 0.18
 K.chimney(HX0 + 1.2, HY1 - 1.0, HH, 1.3, w=0.8, role='white', cap='white')
 
 # ------------------------------------------------------------------ carob trees, shrubs; visitors
-for k, (x, y) in enumerate(((-27.0, 4.0), (24.5, 4.0), (-20.0, 20.0), (17.0, 19.0), (-29.0, -20.0))):
+for k, (x, y) in enumerate(((-23.0, 6.0), (22.5, 6.0), (-15.0, 19.0), (16.0, 17.0), (-22.0, -13.0))):
     if PL.r(x, y) < PL.reach - 3.5:
         c = PL.p(x, y, height_m(x, y))
         tree(f'carob{k}', c.x, c.y, h=6.5 * S, r=3.4 * S, mat='paCarob', z=c.z)
-for k, (x, y) in enumerate(((-24.0, 12.0), (14.0, 12.5), (27.0, -8.0), (-31.0, -6.0), (22.0, -27.0), (-12.0, 25.0))):
+for k, (x, y) in enumerate(((-24.0, 12.0), (14.0, 12.5), (24.0, -9.0), (-24.0, -6.0), (21.0, -14.0), (-12.0, 23.0))):
     if PL.r(x, y) < PL.reach - 2.0:
         c = PL.p(x, y, height_m(x, y))
         tree(f'shrub{k}', c.x, c.y, h=1.6 * S, r=1.2 * S, mat='paCarob', z=c.z)
@@ -230,9 +230,9 @@ for k in range(9):                                                        # visi
     r = R0 + RD * (row + 0.5)
     if min(abs(a - b) for b in STAIRS) > 0.06:
         spots.append((OX + r * math.cos(a), OY + r * math.sin(a), 0.45 + RH * row))
-spots += [(rng.uniform(-5.0, 5.0), rng.uniform(OY + 0.5, OY + 6.0)) for _ in range(4)] + [(rng.uniform(-22.0, 18.0), rng.uniform(-13.3, -11.7)) for _ in range(6)]
+spots += [(rng.uniform(-5.0, 5.0), rng.uniform(OY + 0.5, OY + 6.0)) for _ in range(4)] + [(rng.uniform(-22.0, 18.0), rng.uniform(-12.6, -11.4)) for _ in range(6)]
 spots += [(-19.5, 4.0, height_m(-19.5, 4.0)), (-13.0, 14.0, height_m(-13.0, 14.0)), (1.0, LY - 4.0, height_m(1.0, LY - 4.0)), (9.5, LY - 3.0, height_m(9.5, LY - 3.0))]
-spots += [(rng.uniform(-20.0, 16.0), rng.uniform(-28.0, -20.0)) for _ in range(5)]
+spots += [(rng.uniform(-18.0, 16.0), rng.uniform(-25.0, -19.5)) for _ in range(5)]
 K.people(spots, PL.people_scale(), seed=1889)
 K.build({'seat': M['paSeat'], 'old': M['paOld'], 'marble': M['paMarble'], 'granite': M['paGranite'], 'white': M['paWhite'], 'house': M['paHouse'],
          'iron': M['paIron'], 'glass': M['paGlass'], 'shutter': M['paShutter'], 'door': M['paShutter'], 'shade': M['paShade']})

@@ -54,11 +54,11 @@ def pick(z, nz, x, y):
     x0, x1, y0, y1 = MANY
     if x0 < X < x1 and y0 < Y < y1:
         return 0
-    if nz < 0.97 or gh(X, Y) < -0.5 and math.sin(2.1 * X) * math.sin(1.7 * Y) > 0.2:
+    if nz < 0.97:
         return 3
-    if math.sin(0.9 * X + 1.3) * math.sin(0.8 * Y) > 0.15:
-        return 2
-    return 1
+    trodden = -20.5 < X < 22.0 and -18.5 < Y < 19.0                         # the trodden earth round the ruins, the path up to them
+    path = abs(X - 3.2 - 0.25 * (Y + 18.0)) < 1.1 and Y < -18.0
+    return 1 if trodden or path else 2
 
 
 land = ground_tile(lambda x, y: gh(*plan_of(x, y)) * S, [M['tkFloor'], M['tkEarth'], M['tkGrass'], M['tkRock']], pick, rings=320, segs=960)
@@ -84,8 +84,8 @@ def wall(ax, ay, bx, by, t, z0, hfun, doors=(), door_h=2.3):
         if any(d0 < mid < d1 for d0, d1 in doors):
             za = z0 + door_h
         rings = []
+        h = max(za + 0.4, z0 + 0.4 * round(hfun(mid) / 0.4))                # broken off course by course
         for s in (sa, sb):
-            h = max(za + 0.4, z0 + hfun(s))
             px, py = ax + ux * s, ay + uy * s
             rings.append([bm.verts.new(PL.p(px + uy * off, py - ux * off, z)) for off, z in ((-t / 2, za), (t / 2, za), (t / 2, h), (-t / 2, h))])
         add_prism(bm, rings[0], rings[1])
@@ -94,13 +94,15 @@ def wall(ax, ay, bx, by, t, z0, hfun, doors=(), door_h=2.3):
 def ruin_box(x0, y0, x1, y1, z0, top, along='x'):
     """A solid block of masonry whose top is broken: sliced along x (or y), each slice's top at top(s)."""
     if along == 'x':
-        xs = [x0 + (x1 - x0) * k / 8 for k in range(9)]
+        xs = [x0 + (x1 - x0) * k / 6 for k in range(7)]
         for a, b in zip(xs, xs[1:]):
-            K.prism_y('stone', y0, y1, [(a, z0), (b, z0), (b, top(b - x0)), (a, top(a - x0))])
+            t = 0.4 * round(top((a + b) / 2 - x0) / 0.4)
+            K.prism_y('stone', y0, y1, [(a, z0), (b, z0), (b, t), (a, t)])
     else:
-        ys = [y0 + (y1 - y0) * k / 8 for k in range(9)]
+        ys = [y0 + (y1 - y0) * k / 6 for k in range(7)]
         for a, b in zip(ys, ys[1:]):
-            K.prism_x('stone', x0, x1, [(a, z0), (b, z0), (b, top(b - y0)), (a, top(a - y0))])
+            t = 0.4 * round(top((a + b) / 2 - y0) / 0.4)
+            K.prism_x('stone', x0, x1, [(a, z0), (b, z0), (b, t), (a, t)])
 
 
 def ragged(base, amp, seed):
@@ -144,7 +146,7 @@ votive(-6.65, -7.7, 4.4, 3.0, 2)
 for k in range(5):                                                          # the chapels along the court's left side
     y = my0 + 3.0 + 3.3 * k
     x = mx0 - 0.4
-    ruin_box(x - 3.0, y - 1.5, x, y + 1.5, -0.3, ragged(4.4, 1.1, 50 + k), along='y')
+    ruin_box(x - 3.0, y - 1.5, x, y + 1.5, -0.3, ragged(3.4, 0.6, 50 + k), along='y')
     K.opening('shade', x, y, 0.2, 1.4, 2.6, 1.0, 0.0, 'round', 0.8)
     K.relief('dressed', x, y, 1.0, 0.0, -0.1, 0.15, [(u, z + 0.2) for u, z in Kit.arch_band(1.9, 2.85, 1.4, 2.6, 'round')])
 
@@ -169,10 +171,10 @@ for k in range(7):                                                          # th
 lathe('mainDrum', M['tkStone'], [(2.9 * S, 0.0), (2.9 * S, 1.8 * S), (0.0, 1.8 * S)], PL.p(*SC, STU_Z + 3.55), segs=32)
 lathe('mainDrumBand', M['tkDressed'], [(3.05 * S, 0.0), (3.05 * S, 0.3 * S), (0.0, 0.3 * S)], PL.p(*SC, STU_Z + 3.55), segs=32)
 lathe('mainDrum2', M['tkStone'], [(2.6 * S, 0.0), (2.6 * S, 0.9 * S), (2.2 * S, 1.3 * S), (0.0, 1.3 * S)], PL.p(*SC, STU_Z + 5.3), segs=32)
-for k in range(12):
-    a = 2 * math.pi * k / 12
-    K.box('dressed', SC[0] + 2.95 * math.cos(a) - 0.12, SC[1] + 2.95 * math.sin(a) - 0.12, SC[0] + 2.95 * math.cos(a) + 0.12, SC[1] + 2.95 * math.sin(a) + 0.12,
-          STU_Z + 3.8, STU_Z + 5.2)
+for k in range(16):                                                         # the drum's pilasters
+    a = 2 * math.pi * k / 16
+    c, s_ = math.cos(a), math.sin(a)
+    K.relief('dressed', SC[0] + 2.9 * c, SC[1] + 2.9 * s_, c, s_, -0.15, 0.15, [(-0.18, STU_Z + 3.85), (0.18, STU_Z + 3.85), (0.18, STU_Z + 5.2), (-0.18, STU_Z + 5.2)])
 CH = []                                                                     # the chapels on three sides, their niches turned to the stupa
 for k in range(4):
     CH.append((sx0 + 2.4 + 3.9 * k, sy1 - 1.6, 0.0, -1.0))
@@ -181,7 +183,7 @@ for k in range(3):
     CH.append((sx1 - 1.6, sy0 + 3.0 + 3.6 * k, -1.0, 0.0))
 for k, (x, y, nx, ny) in enumerate(CH):
     h = 5.8 + 1.6 * math.sin(1.3 * k + 0.5) + 0.8 * math.sin(3.1 * k)
-    ruin_box(x - 1.6, y - 1.6, x + 1.6, y + 1.6, STU_Z - 0.1, ragged(STU_Z + h, 0.9, 60 + k), along='x' if ny else 'y')
+    ruin_box(x - 1.6, y - 1.6, x + 1.6, y + 1.6, STU_Z - 0.1, ragged(STU_Z + h, 0.55, 60 + k), along='x' if ny else 'y')
     K.band('dressed', quad(x - 1.6, y - 1.6, x + 1.6, y + 1.6), STU_Z - 0.1, STU_Z + 0.5, 0.12)
     K.relief('dressed', x + nx * 1.6, y + ny * 1.6, nx, ny, -0.1, 0.18, [(u, z + STU_Z + 0.4) for u, z in Kit.arch_band(2.2, 3.7, 1.6, 3.35, 'round')])
     K.opening('shade', x + nx * 1.6, y + ny * 1.6, STU_Z + 0.4, 1.6, 3.35, nx, ny, 'round', 1.4)
