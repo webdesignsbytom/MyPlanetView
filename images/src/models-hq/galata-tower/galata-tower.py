@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1348)
 M['galataStone'] = material('galataStone', '#cfc3ad', 0.7, vary='#bfb29b', vary_scale=18, bump=0.2, bump_scale=140)
 M['galataRubble'] = masonry('galataRubble', '#b9ab93', '#8f826d', scale=60, rough=0.85, vary='#ab9c84')
@@ -18,7 +18,7 @@ M['ironG'] = material('ironG', '#2b2c2f', 0.5, metallic=0.5)
 M['cobbles'] = masonry('galataCobbles', '#9c958b', '#6f6a63', scale=140, rough=0.85, vary='#8f887e')
 Z0 = G + 0.006
 
-slab('square', M['cobbles'], [(-2, -2), (2, -2), (2, 2), (-2, 2)], G - 0.004, Z0, margin=0.04)
+ground_tile(lambda x, y: Z0 - G, [M['cobbles']], lambda z, nz, x, y: 0, rings=300, segs=900)     # one piece with the base
 annulus('towerApron', M['paving'], 0.55, 0.0, Z0 - 0.002, Z0 + 0.003, segs=96)
 for k, (x, y) in enumerate(((-0.95, -0.75), (0.95, -0.7), (-1.1, 0.4), (1.1, 0.45), (-0.5, 1.15), (0.55, 1.12))):
     tree(f'tree{k}', x, y, h=0.17, r=0.07, z=Z0)

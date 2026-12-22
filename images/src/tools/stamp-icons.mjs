@@ -6,8 +6,8 @@
 //
 // It writes, into client/public/favicon/ or `outDir`:
 // - favicon.svg, favicon.ico (16–64) and favicon-96x96.png: the stamp without its words (a
-//   navy disc, the gold rings and the globe), as words can't be read at 16–32 px; the smallest
-//   sizes drop the thin ring and the globe's finer lines, which would only blur;
+//   navy disc, the gold rings and the globe), as words can't be read at 16–32 px, each size
+//   drawn on its own pixel grid so its lines are crisp (FAVICON_GRIDS);
 // - apple-touch-icon.png (180) and the manifest's 192 and 512: the whole stamp, tilted as on the
 //   site, on a navy square (opaque, as iOS fills transparency with black);
 // - web-app-manifest-maskable-512x512.png: the same with the stamp inside the safe circle
@@ -88,30 +88,44 @@ function stampSvg() {
 
 /**
  * The favicon: the stamp without its words, on a navy disc (so it shows on light and dark tab
- * bars alike), on a 64 grid: the thick outer ring and the globe, solid gold with its lines in
- * navy (an outlined globe blurs into a grid at 16 px). The finer the size, the fewer its lines:
- * `small` (16 and 24 px) the equator and one meridian, a pixel wide; `medium` (32 px and the
- * SVG, which tabs draw at 16 or 32) adds the middle meridian; `full` (48 px up) the parallels.
+ * bars alike): the thick outer ring and the globe, solid gold with its lines in navy (an
+ * outlined globe blurs into a grid at 16 px). The finer the size, the fewer its lines.
+ *
+ * Each size is drawn on its own pixel grid, one unit a pixel (22 Dec 2026, the user's wish: the
+ * lines on the pixels), so every straight line fills whole rows or columns and comes out crisp,
+ * not as two half-tone rows. The middle of an even size falls between two pixels, so a line
+ * through it is an even width (an odd one is set half a pixel up or left), and the lines off the
+ * middle come in mirror pairs on whole pixels. `ring` and `thin`: [the stroke's middle radius,
+ * its width]; `globe`: its radius; `equator` and `middle` (the meridian through the middle):
+ * widths; `ellipse`: the meridians either side, [rx, width]; `parallels`: [distance from the
+ * middle, width]. The 96 px one is the 48 drawn twice as big, so its lines stay on the pixels.
  */
-function faviconSvg(detail = 'full') {
-  const small = detail === 'small';
-  const lines = {
-    small: `<path d="M16 32H48" stroke-width="4"/>
-    <ellipse cx="32" cy="32" rx="7" ry="16" stroke-width="4"/>`,
-    medium: `<path d="M16 32H48M32 16V48" stroke-width="2.6"/>
-    <ellipse cx="32" cy="32" rx="8" ry="16" stroke-width="2.6"/>`,
-    full: `<path d="M16 32H48M18.1 24H45.9M18.1 40H45.9M32 16V48" stroke-width="2"/>
-    <ellipse cx="32" cy="32" rx="8" ry="16" stroke-width="2.2"/>`,
-  }[detail];
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <circle cx="32" cy="32" r="32" fill="${NAVY}"/>
+export const FAVICON_GRIDS = {
+  16: { ring: [6.5, 1], globe: 4, equator: 2, ellipse: [1.5, 1] },
+  24: { ring: [10, 2], globe: 6, equator: 2, ellipse: [2.5, 1] },
+  32: { ring: [14, 2], thin: [11.5, 1], globe: 8, equator: 2, ellipse: [4, 2] },
+  48: { ring: [20.5, 3], thin: [16.5, 1], globe: 12, equator: 2, middle: 2, ellipse: [5.5, 1], parallels: [6.5, 1] },
+  64: { ring: [28, 4], thin: [23, 2], globe: 16, equator: 2, middle: 2, ellipse: [8, 2], parallels: [8, 2] },
+};
+
+export function faviconSvg(size, spec = FAVICON_GRIDS[size]) {
+  const c = size / 2;
+  const { ring, thin, globe: r, equator, middle = 0, ellipse, parallels } = spec;
+  const circle = ([radius, width]) => `<circle cx="${c}" cy="${c}" r="${radius}" stroke-width="${width}"/>`;
+  const across = (y, width) => `<path d="M${c - r} ${y}H${c + r}" stroke-width="${width}"/>`;
+  const onMiddle = (width) => c - (width % 2) / 2;
+  const lines = [across(onMiddle(equator), equator)];
+  if (middle) lines.push(`<path d="M${onMiddle(middle)} ${c - r}V${c + r}" stroke-width="${middle}"/>`);
+  if (parallels) lines.push(across(c - parallels[0], parallels[1]), across(c + parallels[0], parallels[1]));
+  lines.push(`<ellipse cx="${c}" cy="${c}" rx="${ellipse[0]}" ry="${r}" stroke-width="${ellipse[1]}"/>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">
+  <circle cx="${c}" cy="${c}" r="${c}" fill="${NAVY}"/>
   <g fill="none" stroke="${GOLD}">
-    <circle cx="32" cy="32" r="28" stroke-width="4"/>
-    ${small ? '' : '<circle cx="32" cy="32" r="22.5" stroke-width="1.5"/>'}
+    ${[ring, thin].filter(Boolean).map(circle).join('\n    ')}
   </g>
-  <circle cx="32" cy="32" r="16" fill="${GOLD}"/>
+  <circle cx="${c}" cy="${c}" r="${r}" fill="${GOLD}"/>
   <g fill="none" stroke="${NAVY}">
-    ${lines}
+    ${lines.join('\n    ')}
   </g>
 </svg>
 `;
@@ -144,11 +158,13 @@ async function save(name, data) {
 }
 
 const pngOf = (buf) => sharp(buf).removeAlpha().png({ compressionLevel: 9 }).toBuffer();
-const faviconAt = (size) =>
-  sharp(Buffer.from(faviconSvg(size <= 24 ? 'small' : size <= 32 ? 'medium' : 'full')), { density: (72 * size) / 64 })
+const faviconAt = (size) => {
+  const grid = FAVICON_GRIDS[size] ? size : size / 2;
+  return sharp(Buffer.from(faviconSvg(grid)), { density: (72 * size) / grid })
     .resize(size, size)
     .png({ compressionLevel: 9 })
     .toBuffer();
+};
 
 /** The whole stamp on the navy square, `share` of the width across the stamp's box. */
 async function drawIcons(targets) {
@@ -182,7 +198,8 @@ async function main() {
   await fs.mkdir(OUT, { recursive: true });
 
   // Favicons: the stamp without its words
-  await save('favicon.svg', Buffer.from(faviconSvg('medium')));
+  // The SVG is the 32's grid, crisp where tabs draw it at 32 px
+  await save('favicon.svg', Buffer.from(faviconSvg(32)));
   const icoPngs = [];
   for (const size of [16, 24, 32, 48, 64]) icoPngs.push({ size, data: await faviconAt(size) });
   await save('favicon.ico', icoFrom(icoPngs));
@@ -203,7 +220,10 @@ async function main() {
   for (const line of written) console.log(`  ${line}`);
 }
 
-main().catch((err) => {
-  console.error('Making the icons failed:', err.message);
-  process.exitCode = 1;
-});
+// Run, not imported (a preview can import faviconSvg)
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error('Making the icons failed:', err.message);
+    process.exitCode = 1;
+  });
+}

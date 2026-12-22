@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1890)
 M['forthRed'] = material('forthRed', '#b2412c', 0.55, vary='#a63a27', vary_scale=40, metallic=0.2)
 M['granite'] = material('forthGranite', '#9d968b', 0.85, vary='#8f887e', vary_scale=30, bump=0.2, bump_scale=200)
@@ -29,7 +29,7 @@ def P(x, y, z):
     return Vector((x * S, y * S, Z0 + z * S))
 
 
-slab('sea', M['sea'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], Z0 - 0.003, Z0 + 0.2 * S, margin=0.02)
+ground_tile(lambda x, y: Z0 - G + 0.2 * S, [M['sea']], lambda z, nz, x, y: 0, rings=300, segs=900)     # one piece with the base
 BEFORE = set(bpy.data.objects)
 TUBE = 2.6              # the big tubes' radius
 

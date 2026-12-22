@@ -15,7 +15,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1195)
 S = 0.03                # metres to the tile's units
 RC = (PLINTH_R - 0.04) / S
@@ -65,7 +65,8 @@ BEFORE = set(bpy.data.objects)
 
 # ------------------------------------------------------------------ the esplanade, its paving and the lawns round it
 EX0, EX1, EY0, EY1 = -37.0, 38.0, -48.0, 31.0
-slab('esplanade', M['htPaving'], [(x * S, y * S) for x, y in ((EX0, EY0), (EX1, EY0), (EX1, EY1), (EX0, EY1))], G - 0.002, Z0)
+ground_tile(lambda x, y: Z0 - G, [M['grass'], M['htPaving']],                      # the esplanade and the lawns, one piece with the base
+            lambda z, nz, x, y: 1 if EX0 <= x / S <= EX1 and EY0 <= y / S <= EY1 else 0, rings=300, segs=900)
 
 # ------------------------------------------------------------------ the tower
 TX, TY, TW, TH = -17.0, 12.0, 16.0, 44.0

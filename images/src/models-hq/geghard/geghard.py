@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1215)
 S = 0.026               # metres to the tile's units
 OX, OY = -4.0, -10.0    # the tile's middle in the map's metres
@@ -120,7 +120,7 @@ def P(x, y, z):
     return Vector(((x - OX) * S, (y - OY) * S, G + z * S))
 
 
-land = terrain('ground', lambda x, y: ground(x / S + OX, y / S + OY) * S + 0.0006, [M['grassAM'], M['rock'], M['path'], M['shingle']], pick, rings=360, segs=1250)
+land = ground_tile(lambda x, y: ground(x / S + OX, y / S + OY) * S + 0.0006, [M['grassAM'], M['rock'], M['path'], M['shingle']], pick, rings=360, segs=1250)
 
 
 def offset(line, d):
@@ -136,7 +136,6 @@ def offset(line, d):
 near = [p for p in GOGHT if math.hypot(p[0] - OX, p[1] - OY) < RC + 30.0]
 water = offset(near, RIVER + 0.6) + list(reversed(offset(near, -(RIVER + 0.6))))
 goght = slab('goght', M['goght'], [P(x, y, 0.0).xy[:] for x, y in water], G - 0.002, G + 0.35 * S, margin=0.006)
-bpy.data.objects['turf'].data.materials[0] = M['lawn']   # hq.py paints the rim as the ground meeting it
 # the cut down the base's rim where the ground stands above it
 RIM = PLINTH_R * 0.995
 bm = bmesh.new()

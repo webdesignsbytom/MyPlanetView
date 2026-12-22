@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='water')
+setup(base=False)
 rng = random.Random(1311)
 M['lakeH'] = material('hallstaetterSee', '#3f6f6c', 0.05, vary='#4a7b77', vary_scale=3, coat=0.7, bump=0.08, bump_scale=40)
 M['meadowH'] = material('meadowH', '#6b9440', 0.85, vary='#5f873a', vary_scale=14, bump=0.2, bump_scale=200)
@@ -41,7 +41,7 @@ def bumps(x, y):
             + 0.012 * math.sin(41.0 * x - 13.0 * y) + 0.008 * math.sin(67.0 * x + 29.0 * y))
 
 
-def H(x, y):
+def H(x, y, with_rim=True):
     rim = smooth((1.47 - math.hypot(x, y)) / 0.16)
     s0 = shore(x)
     if y < s0:
@@ -49,7 +49,7 @@ def H(x, y):
     town = 0.02 + 0.09 * smooth((y - s0) / 0.24)
     massif = 0.55 + 0.45 * smooth((1.25 - abs(x - 0.1)) / 0.9)          # highest behind the town, falling away at the sides
     mountain = (1.05 * smooth((y - s0 - 0.2) / 1.0) ** 1.2 + bumps(x, y) * smooth((y - s0 - 0.3) / 0.4) * 1.6) * massif
-    return max(town, town + mountain) * rim
+    return max(town, town + mountain) * (rim if with_rim else 1.0)
 
 
 def pick(z, nz, x, y):
@@ -62,8 +62,19 @@ def pick(z, nz, x, y):
     return 1 if y < shore(x) + 0.26 else 2
 
 
-ground = terrain('mountain', H, [M['lakeH'], M['meadowH'], M['slopeH'], M['rockH'], M['snowH']], pick, rings=240, segs=600)
-slab('lake', M['lakeH'], [(-2, -2), (2, -2), (2, 2), (-2, 2)], G - 0.004, LAKE + 0.004, margin=0.02)
+LAKE_TOP = LAKE - G + 0.004                           # the lake's surface over the base
+
+
+def lake_pick(z, nz, x, y):
+    """The lake only where the lake is; the land easing down at the edge stays meadow, never water."""
+    if y < shore(x):
+        return 0
+    if z <= LAKE_TOP + 0.0005:
+        return 1
+    return pick(z, nz, x, y)
+
+
+ground = ground_tile(lambda x, y: max(H(x, y), LAKE_TOP), [M['lakeH'], M['meadowH'], M['slopeH'], M['rockH'], M['snowH']], lake_pick, rings=340, segs=960)
 spruces = [((p.x, p.y, p.z + r * 1.4), r, 2.2) for p in scatter_on(ground, 26000, (-1.5, 1.5, -0.3, 1.5), lambda p, m: m == 2 and math.hypot(p.x, p.y) < 1.42, seed=4)
            for r in (rng.uniform(0.011, 0.017),)]
 blob_cloud('spruces', M['spruce'], spruces, subdivisions=1)

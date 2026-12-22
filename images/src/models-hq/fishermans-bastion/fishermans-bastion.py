@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1902)
 S = 0.034               # metres to the tile's units
 RC = (PLINTH_R - 0.04) / S
@@ -114,13 +114,26 @@ YB = EDGE + 8.6         # its back wall, and the hill behind
 BEFORE = set(bpy.data.objects)
 
 # ------------------------------------------------------------------ the ground: the slope in front, the hill held up by its walls
+# One piece with the base: the slope in front, and under the walls' blocks the ground stands just inside
+# them (its steps hidden in them), so out at the edge the rim carries the walk, the hill's cobbles and
+# their stone straight down to the wood.
 def H(xt, yt):
     y = yt / S
+    if y >= YB + 0.7:
+        return (TOP - 0.065) * S
+    if y >= EDGE + 0.5:
+        return (ZL - 0.08) * S
     rim = sst(0.0, 0.12, 1.48 - math.hypot(xt, yt))
     return 0.8 * S * sst(EDGE - 30.0, EDGE - 1.0, y) * rim + 0.001
 
 
-terrain('slope', H, [M['fbSlope']], lambda z, nz, x, y: 0, rings=120, segs=320)
+def fb_zone(y):
+    return 2 if y >= YB + 0.7 else (1 if y >= EDGE + 0.5 else 0)
+
+
+ground_tile(H, [M['fbSlope'], M['fbWalk'], M['fbCobbles'], M['fbStone'], M['fbRetain']],
+            lambda z, nz, x, y: fb_zone(y / S), rings=340, segs=960,
+            side=lambda z, x, y: (0, 3, 4)[fb_zone(y / S)])
 slab('hill', M['fbRetain'], plan(((-60.0, YB + 0.2), (60.0, YB + 0.2), (60.0, 60.0), (-60.0, 60.0))), G, G + (TOP - 0.06) * S, margin=0.006)
 slab('hillTop', M['fbCobbles'], plan(((-60.0, YB + 0.2), (60.0, YB + 0.2), (60.0, 60.0), (-60.0, 60.0))), G + (TOP - 0.07) * S, G + TOP * S, margin=0.01)
 
