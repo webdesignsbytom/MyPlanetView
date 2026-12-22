@@ -29,6 +29,9 @@ const COLOUR_EXEMPT = new Set([
   'pages/dev/SelectLabPage.jsx',
   // The home page's globe is drawn on a canvas, which can't read the tokens.
   'utils/home/globeColours.js',
+  // The design lab's share-card looks (dev server only): drawn on a canvas too, the user's
+  // test area (audit 2, 22 Dec 2026).
+  'utils/designLab/shareCardDesigns.js',
 ]);
 
 function sourceFiles(dir = SRC, out = []) {

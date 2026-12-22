@@ -1,5 +1,6 @@
 // "On this day" emails and email preferences (docs/API.md "Emails"): thin queries.
 import { prisma } from '../prisma.js';
+import { LIVE_MAP } from './maps.js';
 
 /**
  * Photos taken on this day in an earlier year, on maps their owners own, for owners who want
@@ -71,11 +72,12 @@ export async function claimOnThisDayInDB(userId, { now, sentBefore }) {
   }
 }
 
-/** A photo's DISPLAY file, for the email's picture (null when the photo or file has gone). */
+/** A photo's DISPLAY file, for the email's picture (null when the photo or file has gone, the
+ * photo has been hidden since, or its map is in the bin). */
 export const findMemoryPhotoKey = async (photoId) =>
   (
     await prisma.photoVariant.findFirst({
-      where: { size: 'DISPLAY', photo: { id: photoId, kind: 'PHOTO' } },
+      where: { size: 'DISPLAY', photo: { id: photoId, kind: 'PHOTO', hidden: false, map: LIVE_MAP } },
       select: { media: { select: { key: true } } },
     })
   )?.media?.key ?? null;

@@ -354,7 +354,7 @@ SEGS = 1800
 # the town's ground and the base's turf as one piece: its edge carries the streets, yards and scrub straight down to the wood
 land = ground_tile(lambda x, y: float(np.asarray(ground(np.array([x / S]), np.array([y / S])))[0]) * S,
                    [M['scrub'], M['cobbles'], M['flags'], M['yard'], M['park'], M['rock']],
-                   lambda z, nz, x, y: int(np.asarray(materials_of(np.array([nz]), np.array([x / S]), np.array([y / S])))[0]), rings=330, segs=SEGS)
+                   lambda z, nz, x, y: int(np.asarray(materials_of(np.array([nz]), np.array([x / S]), np.array([y / S])))[0]), rings=330, segs=SEGS, side=0)    # the side all the hillside's scrub, not striped by street
 
 BEFORE = set(bpy.data.objects)
 

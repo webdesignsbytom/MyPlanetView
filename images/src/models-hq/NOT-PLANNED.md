@@ -1,10 +1,10 @@
 # Not planned yet: the models with no high-quality version
 
-Every landmark model still in the cartoon look and on no batch in HQ-MODELS.md: 326 of the site's 885
-on 22 Dec 2026, after batch 53 was picked. When models are picked
+Every landmark model still in the cartoon look and on no batch in HQ-MODELS.md: 316 of the site's 885
+on 22 Dec 2026, after batch 54 was picked. When models are picked
 for a batch, they come off this list.
 
-## Drawn on the country maps (221)
+## Drawn on the country maps (211)
 
 - `aapravasi-ghat`: Aapravasi Ghat (MU)
 - `abomey`: Royal Palaces of Abomey (BJ)
@@ -13,7 +13,6 @@ for a batch, they come off this list.
 - `alamut`: Alamut Castle (IR)
 - `ambohimanga`: Royal Hill of Ambohimanga (MG)
 - `angel-falls`: Angel Falls (VE)
-- `anjar`: Anjar (LB)
 - `antequera-dolmens`: Dolmen of Menga, Antequera (ES)
 - `arequipa`: Historic Centre of Arequipa (PE)
 - `as-salt`: As-Salt (JO)
@@ -32,7 +31,6 @@ for a batch, they come off this list.
 - `bonaire-salt-pans`: Salt Pans of Bonaire (BQ)
 - `botanic-gardens`: Singapore Botanic Gardens (SG)
 - `bremen-roland`: Bremen Roland (DE)
-- `bridgetown`: Historic Bridgetown and its Garrison (BB)
 - `bunce-island`: Bunce Island (SL)
 - `butrint`: Butrint (AL)
 - `caracas-university`: Ciudad Universitaria de Caracas (VE)
@@ -43,7 +41,6 @@ for a batch, they come off this list.
 - `chan-chan`: Chan Chan (PE)
 - `chavin`: Chavín de Huántar (PE)
 - `choirokoitia`: Choirokoitia (CY)
-- `cidade-velha`: Cidade Velha (CV)
 - `ciudad-perdida`: Ciudad Perdida (CO)
 - `colonia`: Colonia del Sacramento (UY)
 - `command-ridge`: Command Ridge (NR)
@@ -85,7 +82,6 @@ for a batch, they come off this list.
 - `great-blue-hole`: Great Blue Hole (BZ)
 - `guilin`: Guilin and the Li River (CN)
 - `gustavia`: Gustavia (BL)
-- `haamonga`: Ha'amonga 'a Maui (TO)
 - `hahoe`: Hahoe Folk Village (KR)
 - `halsingland`: Decorated Farmhouses of Hälsingland (SE)
 - `hattusa`: Lion Gate, Hattusa (TR)
@@ -96,10 +92,8 @@ for a batch, they come off this list.
 - `holy-trinity-column`: Holy Trinity Column, Olomouc (CZ)
 - `huangshan`: Huangshan (CN)
 - `humahuaca`: Quebrada de Humahuaca (AR)
-- `humberstone`: Humberstone Saltpeter Works (CL)
 - `ilulissat`: Ilulissat Icefjord (GL)
 - `ivanovo`: Rock-Hewn Churches of Ivanovo (BG)
-- `jelling`: Jelling Mounds and Runic Stones (DK)
 - `jiuzhaigou`: Jiuzhaigou (CN)
 - `joya-de-ceren`: Joya de Cerén (SV)
 - `jungfrau`: Jungfrau and the Aletsch Glacier (CH)
@@ -116,7 +110,6 @@ for a batch, they come off this list.
 - `kissama`: Kissama National Park (AO)
 - `kokoda-track`: Kokoda Track (PG)
 - `komodo`: Komodo National Park (ID)
-- `koutammakou`: Koutammakou (TG)
 - `kunta-kinteh-island`: Kunta Kinteh Island (GM)
 - `la-soufriere-svg`: La Soufrière (VC)
 - `laas-geel`: Laas Geel (SO)
@@ -140,7 +133,6 @@ for a batch, they come off this list.
 - `manovo-gounda`: Manovo-Gounda St Floris National Park (CF)
 - `matobo-hills`: Matobo Hills (ZW)
 - `mazagan`: Mazagan (El Jadida) (MA)
-- `mbanza-kongo`: Mbanza Kongo (AO)
 - `milford-sound`: Milford Sound (NZ)
 - `mlilwane`: Mlilwane Wildlife Sanctuary (SZ)
 - `mont-choungui`: Mont Choungui (YT)
@@ -177,7 +169,6 @@ for a batch, they come off this list.
 - `pola-island`: Pola Island (AS)
 - `potosi`: Potosí (BO)
 - `providence-island`: Providence Island (LR)
-- `qalhat`: Ancient City of Qalhat (OM)
 - `quedlinburg`: Quedlinburg (DE)
 - `quirigua`: Quiriguá (GT)
 - `rideau-canal`: Rideau Canal (CA)
@@ -213,7 +204,6 @@ for a batch, they come off this list.
 - `tabriz-bazaar`: Tabriz Bazaar (IR)
 - `takht-e-soleyman`: Takht-e Soleyman (IR)
 - `takht-i-bahi`: Takht-i-Bahi (PK)
-- `talayotic-menorca`: Naveta d'Es Tudons, Menorca (ES)
 - `taputapuatea`: Taputapuātea (PF)
 - `taroko`: Taroko Gorge (TW)
 - `teide`: Teide National Park (IC)

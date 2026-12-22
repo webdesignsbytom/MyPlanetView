@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(2320)
 M['bgLawn'] = material('bgLawn', '#68ad3a', 0.8, vary='#76ba45', vary_scale=30, bump=0.2, bump_scale=300)
 M['bgGravel'] = material('bgGravel', '#c4704a', 0.9, vary='#b5633f', vary_scale=60, bump=0.3, bump_scale=500)
@@ -24,7 +24,6 @@ M['bgDark'] = material('bgDark', '#2b3330', 0.6)
 M['bgPine'] = material('bgPine', '#3d5a2e', 0.85, vary='#4a6a36', vary_scale=40, bump=0.4, bump_scale=300)
 M['bgHouse'] = [material(f'bgHouse{i}', c, 0.8, vary=v, vary_scale=50) for i, (c, v) in
                 enumerate((('#ece6d8', '#e0d9ca'), ('#e2d6bf', '#d6c9b1'), ('#f3efe6', '#e8e3d8')))]
-bpy.data.objects['turf'].data.materials[0] = M['bgScrub']
 
 S = 0.0166              # metres to the tile's units
 Z0 = G + 0.002
@@ -260,7 +259,7 @@ def pick(z, nz, x, y):
     return 0
 
 
-terrain('ground', ground, [M['bgLawn'], M['bgGravel'], M['bgFlowers'], M['bgScrub'], M['bgPaving']], pick, rings=240, segs=1080)
+ground_tile(ground, [M['bgLawn'], M['bgGravel'], M['bgFlowers'], M['bgScrub'], M['bgPaving']], pick, rings=320, segs=1080)    # the hillside and the rim one piece
 
 # ------------------------------------------------------------------ cypresses, round shrubs and palms in the gardens; pines and houses on the hillside
 cyp = []

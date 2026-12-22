@@ -15,10 +15,9 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 from hq import *
-import hq
 import numpy as np
 
-setup()
+setup(base=False)
 rng = random.Random(3916)
 S = 0.00622             # metres to the tile's units
 TURN = -132.0           # seen from the east, across the bowl's floor to the terraces climbing its west and south walls
@@ -205,46 +204,40 @@ def materials_of(nz, x, y):
     return np.select([label == 1, nz < 0.75, label == 4, label == 3, label == 2, label == 5, lip], [6, 4, 9, 8, 7, 10, 5], default=field_kind(n, x, y))
 
 
-def polar_ground(name, mats, rings, segs):
-    """hq's terrain() worked out over whole arrays at once: the middle, then `rings` rings of `segs`
-    points out to the base's edge, each face's material from materials_of()."""
-    radius = PLINTH_R * 0.995 * np.arange(1, rings + 1) / rings
-    ang = 2 * np.pi * np.arange(segs) / segs
-    x = np.concatenate(([0.0], (radius[:, None] * np.cos(ang)).ravel()))
-    y = np.concatenate(([0.0], (radius[:, None] * np.sin(ang)).ravel()))
-    verts = np.stack([x, y, G + ground(x / S, y / S) * S], axis=-1)
-    idx = 1 + np.arange(rings * segs).reshape(rings, segs)
-    nxt = np.roll(idx, -1, axis=1)
-    fans = np.stack([np.zeros(segs, dtype=int), idx[0], nxt[0]], axis=-1)
-    quads = np.stack([idx[:-1], idx[1:], nxt[1:], nxt[:-1]], axis=-1).reshape(-1, 4)
-    centres = np.concatenate([verts[fans].mean(axis=1), verts[quads].mean(axis=1)])
-    normals = np.concatenate([np.cross(verts[fans[:, 1]] - verts[fans[:, 0]], verts[fans[:, 2]] - verts[fans[:, 0]]),
-                              np.cross(verts[quads[:, 2]] - verts[quads[:, 0]], verts[quads[:, 3]] - verts[quads[:, 1]])])
-    me = bpy.data.meshes.new(name)
-    me.from_pydata(verts.tolist(), [], fans.tolist() + quads.tolist())
-    me.polygons.foreach_set('material_index', materials_of(np.abs(normals[:, 2]) / np.linalg.norm(normals, axis=1), centres[:, 0] / S, centres[:, 1] / S).astype(np.int32))
-    me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), dtype=bool))
-    for m in mats:
-        me.materials.append(m)
-    ob = bpy.data.objects.new(name, me)
-    hq.COL.objects.link(ob)
-    hq.GROUND.append(ob.name)
-    hq.TERRAINS.append(ob.name)
-    return ob
+# the ground and the rim one piece (ground_tile), its side the cut earth's strata. The heights and the
+# materials are worked out over ground_tile's whole grid at once, then looked up point by point.
+TR, TS = 360, 1800                                   # ground_tile's rings and segments
+RIN = PLINTH_R - 0.01                                # as ground_tile lays them
+_rad = RIN * np.arange(1, TR + 1) / TR
+_ang = 2 * np.pi * np.arange(TS) / TS
+_vx, _vy = _rad[:, None] * np.cos(_ang), _rad[:, None] * np.sin(_ang)
+VH = (ground(_vx.ravel() / S, _vy.ravel() / S) * S).reshape(TR, TS)           # each ring point's height, [ring, segment]
+H_MID = float(np.asarray(ground(np.array([0.0]), np.array([0.0])))[0]) * S
+_v = np.stack([_vx, _vy, VH], axis=-1)
+_n = np.roll(_v, -1, axis=1)
+_c0 = np.array([0.0, 0.0, H_MID])
+_centres = np.concatenate([((_c0 + _v[0] + _n[0]) / 3)[None], (_v[:-1] + _v[1:] + _n[1:] + _n[:-1]) / 4])
+_normals = np.concatenate([np.cross(_v[0] - _c0, _n[0] - _c0)[None], np.cross(_n[1:] - _v[:-1], _n[:-1] - _v[1:])])
+_nz = np.abs(_normals[..., 2]) / np.linalg.norm(_normals, axis=-1)
+FACE_MAT = materials_of(_nz.ravel(), _centres[..., 0].ravel() / S, _centres[..., 1].ravel() / S).reshape(TR, TS)
 
 
-SEGS = 2000
-land = polar_ground('ground', [M['paddy'], M['young'], M['ripe'], M['flooded'], M['terraceWall'], M['bund'], M['forestFloor'], M['yard'], M['path'], M['channel'], M['court']],
-                    420, SEGS)
-RIM = PLINTH_R * 0.995
-rim_a = 2 * np.pi * np.arange(SEGS + 1) / SEGS
-rim_x, rim_y = RIM * np.cos(rim_a), RIM * np.sin(rim_a)
-ring = list(zip(rim_x, rim_y, np.maximum(0.0, ground(rim_x / S, rim_y / S) * S)))
-bm = bmesh.new()
-for (x0, y0, h0), (x1, y1, h1) in zip(ring, ring[1:]):
-    if h0 > 0.0005 or h1 > 0.0005:
-        bm.faces.new((bm.verts.new((x0, y0, G)), bm.verts.new((x1, y1, G)), bm.verts.new((x1, y1, G + h1)), bm.verts.new((x0, y0, G + h0))))
-rim_cut = finish('rimCut', bm, M['strata'], smooth_sides=False)
+def _polar(x, y):
+    return math.hypot(x, y) * TR / RIN, (math.atan2(y, x) % (2 * math.pi)) * TS / (2 * math.pi)
+
+
+def tile_height(x, y):
+    r, a = _polar(x, y)
+    return H_MID if r < 0.5 else float(VH[int(round(r)) - 1, int(round(a)) % TS])
+
+
+def tile_pick(z, nz, x, y):
+    r, a = _polar(x, y)
+    return int(FACE_MAT[min(int(r), TR - 1), int(a) % TS])
+
+
+land = ground_tile(tile_height, [M['paddy'], M['young'], M['ripe'], M['flooded'], M['terraceWall'], M['bund'], M['forestFloor'], M['yard'], M['path'], M['channel'], M['court'], M['strata']],
+                   tile_pick, rings=TR, segs=TS, side=11)
 
 BEFORE = set(bpy.data.objects)
 
@@ -483,6 +476,6 @@ while len(PEOPLE) < 60 and tries < 40000:
 print('PEOPLE', len(PEOPLE))
 
 R = Matrix.Rotation(math.radians(TURN), 4, 'Z')
-for ob in [land, rim_cut] + list(set(bpy.data.objects) - BEFORE):
+for ob in [land] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('banaue')

@@ -90,6 +90,25 @@ describe('VerifyEmailPage', () => {
     expect(elsewhere().getAttribute('data-elsewhere')).toBe('/account');
   });
 
+  // Audit 2 (22 Dec 2026), B4: the effects list their dependencies. StrictMode runs them, cleans
+  // them up and runs them again: still one request, and the clean-up doesn't stop the countdown.
+  it('sends one request under StrictMode and still counts down to the account page', async () => {
+    vi.useFakeTimers();
+    const verifyEmail = vi.fn().mockResolvedValue({ ok: true, signedIn: true });
+    renderPage(
+      <React.StrictMode>
+        <VerifyEmailPage />
+      </React.StrictMode>,
+      { path: PATH, at: linkFor(), auth: authValue({ verifyEmail }) },
+    );
+    await act(async () => {});
+    expect(verifyEmail).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(/Redirecting in 5s/)).toBeTruthy();
+    for (let second = 0; second < 5; second += 1) await act(async () => vi.advanceTimersByTime(1000));
+    await act(async () => vi.advanceTimersByTime(300));
+    expect(elsewhere().getAttribute('data-elsewhere')).toBe('/account');
+  });
+
   it('goes to the login page instead when the verify left them signed out', async () => {
     vi.useFakeTimers();
     const verifyEmail = vi.fn().mockResolvedValue({ ok: true, signedIn: false });

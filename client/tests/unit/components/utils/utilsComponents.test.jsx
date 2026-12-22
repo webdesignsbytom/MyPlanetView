@@ -267,4 +267,13 @@ describe('LoadingScreen and LoadingSpinner', () => {
     expect(plain.container.querySelector('svg').getAttribute('class')).toContain('w-8 h-8');
     expect(plain.container.querySelector('svg').getAttribute('class')).toContain('animate-spin');
   });
+
+  // Audit 2 (22 Dec 2026), B4: the size used to be set once, on the first draw
+  it('follows a size prop that changes after it first draws', () => {
+    const { container, rerender } = render(<LoadingSpinner xs />);
+    expect(container.querySelector('svg').getAttribute('class')).toContain('w-6 h-6');
+    rerender(<LoadingSpinner md />);
+    expect(container.querySelector('svg').getAttribute('class')).toContain('w-12 h-12');
+    expect(container.querySelector('svg').getAttribute('class')).not.toContain('w-6');
+  });
 });

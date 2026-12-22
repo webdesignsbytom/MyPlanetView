@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1836)
 M['limestoneA'] = masonry('alamoLimestone', '#cdbf9c', '#a99b7c', scale=220, rough=0.85, vary='#c3b592')
 M['limestoneSmooth'] = material('alamoSmooth', '#e2d9c0', 0.8, vary='#d8ceb4', vary_scale=24, bump=0.1, bump_scale=200)
@@ -38,8 +38,13 @@ def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0004):
 
 
 BEFORE = set(bpy.data.objects)
-slab('plaza', M['plaza'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], Z0 - 0.003, Z0, margin=0.02)
-slab('lawn', M['lawnA'], [T(12.0, -2.0), T(40.0, -2.0), T(40.0, 30.0), T(12.0, 30.0)], Z0, Z0 + 0.08 * S, margin=0.03)
+def on_lawn(x, y):
+    mx, my = x / S, y / S + FY
+    return 12.0 <= mx <= 40.0 and -2.0 <= my <= 30.0
+
+
+land = ground_tile(lambda x, y: Z0 - G + (0.08 * S if on_lawn(x, y) else 0.0), [M['plaza'], M['lawnA']],
+                   lambda z, nz, x, y: 1 if on_lawn(x, y) else 0, rings=300, segs=900)    # the plaza, the lawn and the rim one piece
 DOORS, NICHES = [], []
 
 # ------------------------------------------------------------------ the chapel's front: its storeys, cornice, columns, niches, doorway, choir window

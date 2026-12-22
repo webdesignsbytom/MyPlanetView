@@ -535,6 +535,5 @@ glazed('blueDoor', BLUE, M['timberJ'], glass=M['blueDoor'], depth=0.1 * S, bars=
 R = Matrix.Rotation(TURN, 4, 'Z')
 for ob in set(bpy.data.objects) - BEFORE:
     ob.matrix_world = R @ ob.matrix_world
-for ob in (land, bpy.data.objects['turf'], bpy.data.objects['rivers']):
-    ob.matrix_world = R @ ob.matrix_world
+land.matrix_world = R @ land.matrix_world              # the ground (one piece with the base, the rivers in it) turns with the rest
 render('minaret-of-jam')

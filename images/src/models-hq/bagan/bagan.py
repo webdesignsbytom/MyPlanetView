@@ -30,9 +30,7 @@ def ground(x, y):
 
 
 def H(x, y):
-    r = math.hypot(x, y)
-    rim = min(1.0, max(0.0, (1.48 - r) / 0.08))
-    return ground(x / S, y / S) * S * rim
+    return ground(x / S, y / S) * S          # full height to the edge: no slope down at the rim to read as a lip
 
 
 land = ground_tile(H, [M['plain'], M['scrub']], lambda z, nz, x, y: 1 if (math.sin(x * 37.0) * math.sin(y * 29.0)) > 0.55 else 0, rings=300, segs=900, side=0)

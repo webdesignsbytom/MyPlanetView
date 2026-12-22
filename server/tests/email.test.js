@@ -100,6 +100,20 @@ describe('emailHandler: real templates, faked Resend', () => {
     expect(fake.sent[1].options.idempotencyKey).toBe(fake.sent[0].options.idempotencyKey);
   });
 
+  // Audit 2 (22 Dec 2026), S1: never an email address in a log, sent or failed
+  it('logs a reference for the address, never the address, when it sends or fails', async () => {
+    const logged = () =>
+      [...console.log.mock.calls, ...console.error.mock.calls].map((args) => args.map(String).join(' ')).join('\n');
+    await sendUserEmail('friend@example.test', 'x', 'shareEmail', {});
+    fake.results.push(failure('validation_error', 422));
+    await sendUserEmail('friend@example.test', 'x', 'shareEmail', {});
+    await sendUserEmail('friend@example.test', 'x', 'does-not-exist', {});
+    expect(logged()).toMatch(/sent "shareEmail" to email#[0-9a-f]{12}/);
+    expect(logged()).toMatch(/failed to send "shareEmail" to email#[0-9a-f]{12}/);
+    expect(logged()).toMatch(/failed to send "does-not-exist" to email#[0-9a-f]{12}/);
+    expect(logged()).not.toContain('@');
+  });
+
   it('does not retry a validation error or a used-up quota', async () => {
     fake.results.push(failure('validation_error', 422));
     expect(await sendUserEmail('friend@example.test', 'x', 'shareEmail', {})).toBe(false);

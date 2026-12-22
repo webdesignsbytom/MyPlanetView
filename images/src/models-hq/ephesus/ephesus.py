@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(117)
 M['marbleE'] = masonry('ephesusMarble', '#e6dccb', '#c3b8a5', scale=70, rough=0.6, vary='#ddd2bf')
 M['marbleCol'] = material('columnMarbleE', '#ece4d4', 0.45, vary='#e2d9c6', vary_scale=40, bump=0.05, bump_scale=200)
@@ -35,8 +35,17 @@ def ground(x, y):
     return 6.0 * smooth((y - 18.0) / 10.0) + 1.5 * smooth((abs(x) - 18.0) / 8.0) * smooth((y + 4.0) / 6.0)
 
 
-land = terrain('site', lambda x, y: ground(x / S, y / S - FY) * S * smooth((1.48 - math.hypot(x, y)) / 0.1), [M['dryGrass']], lambda z, nz, x, y: 0, rings=120, segs=300)
 Z0 = G + 0.004
+
+
+def on_street(x, y):
+    """The paved street in front of the library (tile units), out to the base's edge."""
+    return abs(x / S) <= 40.0 and -30.0 <= y / S - FY <= -3.6
+
+
+# the hill, the dry grass and the street: one piece with the base, out over the edge
+land = ground_tile(lambda x, y: (Z0 - G) if on_street(x, y) else ground(x / S, y / S - FY) * S * smooth((1.48 - math.hypot(x, y)) / 0.1),
+                   [M['dryGrass'], M['street']], lambda z, nz, x, y: 1 if on_street(x, y) else 0, rings=320, segs=900)
 BEFORE = set(bpy.data.objects)
 
 
@@ -58,7 +67,7 @@ def column(name, x, y, z0, h, r, cap=True):
 
 
 # ------------------------------------------------------------------ the street, the podium's steps, the façade's back wall
-slab('street', M['street'], [(x * S, (y + FY) * S) for x, y in ((-40.0, -30.0), (40.0, -30.0), (40.0, -3.6), (-40.0, -3.6))], G - 0.003, Z0, margin=0.02)
+
 W = 10.6
 for k in range(9):
     block(f'step{k}', M['marbleE'], -W - 0.4, W + 0.4, -3.6 + 0.4 * k, 1.0, -0.3, 0.2 * (k + 1), bevel=0)

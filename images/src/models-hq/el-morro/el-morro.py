@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='grass')
+setup(base=False)
 rng = random.Random(1539)
 M['emStone'] = masonry('emStone', '#ccb38b', '#b09872', scale=150.0, vary='#bea57d')
 M['emTop'] = masonry('emTop', '#d8c7a6', '#bfae8d', scale=120.0, vary='#cfbe9c')
@@ -70,13 +70,18 @@ def H0(x, y):
 
 
 def H(x, y):
-    return H0(x, y) * (1.0 - smoothstep(1.30, 1.49, rad(x, y) * S))
+    """The ground, the land easing down to the sea's level at the base's edge (never below it), so the sea
+    stays level out to the rim."""
+    h = H0(x, y)
+    return max(W, W + (h - W) * (1.0 - smoothstep(1.30, 1.49, rad(x, y) * S))) if h > W else W
 
 
 def ground(z, nz, x, y):
     x, y, zm = x / S + CX0, y / S + CY0, z / S
+    if H0(x, y) < W + 0.12:
+        return 1                                              # the sea only where the sea is
     if zm < W + 0.12:
-        return 1
+        return 2                                              # land eased down at the edge: rock, never water
     if nz < 0.4 or zm < 3.4:
         return 2
     if x > 36.5:
@@ -86,7 +91,7 @@ def ground(z, nz, x, y):
     return 0
 
 
-land = terrain('headland', lambda xs, ys: H(xs / S + CX0, ys / S + CY0) * S, [M['emLawn'], M['water'], M['emRock'], M['emStreet']], ground, rings=230, segs=760)
+land = ground_tile(lambda xs, ys: H(xs / S + CX0, ys / S + CY0) * S, [M['emLawn'], M['water'], M['emRock'], M['emStreet']], ground, rings=340, segs=960)
 BEFORE = set(bpy.data.objects)
 STONE, TOP, DOMES, LIGHT, DARKBM, WHITEBM = (bmesh.new() for _ in range(6))
 FRONTBM = [bmesh.new() for _ in FRONTS]

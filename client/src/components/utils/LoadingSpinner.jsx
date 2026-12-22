@@ -1,39 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+
+// The size follows the props on every render (it used to be set once, so a spinner whose size
+// prop changed kept its first size)
+export function spinnerSize({ xs, sm, md, lg }) {
+  if (xs) return 'w-6 h-6';
+  if (sm) return 'w-8 h-8';
+  if (md) return 'w-12 h-12';
+  if (lg) return 'w-20 h-20';
+  return 'w-8 h-8';
+}
 
 function LoadingSpinner({ xs, sm, md, lg }) {
-  const [size, setSize] = useState({
-    width: 'w-8',
-    height: 'h-8',
-  });
-
-  useEffect(() => {
-    if (xs) {
-      setSize({
-        width: 'w-6',
-        height: 'h-6',
-      });
-    } else if (sm) {
-      setSize({
-        width: 'w-8',
-        height: 'h-8',
-      });
-    } else if (md) {
-      setSize({
-        width: 'w-12',
-        height: 'h-12',
-      });
-    } else if (lg) {
-      setSize({
-        width: 'w-20',
-        height: 'h-20',
-      });
-    }
-  }, []);
-
   return (
     <>
       <svg
-        className={`${size.width} ${size.height} text-colour3 animate-spin fill-colour6`}
+        className={`${spinnerSize({ xs, sm, md, lg })} text-colour3 animate-spin fill-colour6`}
         viewBox='0 0 100 101'
         fill='none'
         xmlns='http://www.w3.org/2000/svg'

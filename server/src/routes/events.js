@@ -3,7 +3,6 @@ import { Router } from 'express';
 import {
   deleteAllEventsHandler,
   deleteEventByIdHandler,
-  getAllEvents,
   getEventByIdHandler,
   getPaginatedEvents,
   updateEventStatusHandler,
@@ -17,7 +16,6 @@ import {
 const router = Router();
 
 // Developer-only (hidden from admins)
-router.get('/get-all-events', validateAuthentication, validateDeveloperRole, getAllEvents);
 router.get('/get-paginated-events', validateAuthentication, validateDeveloperRole, getPaginatedEvents);
 router.get('/get-event-by-id/:eventId', validateAuthentication, validateDeveloperRole, getEventByIdHandler);
 router.patch(

@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1533)
 M['coral'] = material('coralStone', '#bba98a', 0.9, vary='#a8977a', vary_scale=24, bump=0.3, bump_scale=160)
 M['coralDark'] = material('coralStoneDark', '#9e8f73', 0.9, vary='#8f8166', vary_scale=24, bump=0.3, bump_scale=160)
@@ -54,7 +54,7 @@ def battered(name, mat, x0, x1, y_front, y_back, z1, batter):
 
 
 BEFORE = set(bpy.data.objects)
-slab('plaza', M['plazaC'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], Z0 - 0.003, Z0, margin=0.02)
+land = ground_tile(lambda x, y: Z0 - G, [M['plazaC']], lambda z, nz, x, y: 0, rings=160, segs=720)    # the plaza and the rim one piece
 WIN, DOORS = [], []
 
 # ------------------------------------------------------------------ the walls: battered coral stone, the walk and its parapet, the sentry boxes

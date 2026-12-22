@@ -8,6 +8,7 @@ import {
   ON_THIS_DAY_BUDGET_MS,
   ON_THIS_DAY_MAX_EMAILS,
   memoryEmailsPerDay,
+  photoLinkLive,
   photoLinkToken,
   tokenMatches,
   unsubscribeToken,
@@ -104,11 +105,15 @@ export const onThisDayCronHandler = async (req, res) => {
   return res.json({ status: 'success', data: { ...onThisDay, tripShare, deals, trials, limit } });
 };
 
-// GET /api/emails/photos/:photoId?t= : the email's picture, a fresh signed link to its DISPLAY
-// copy each time (so the email shows it however long after it's opened). 404 otherwise.
+// GET /api/emails/photos/:photoId?e=&t= : the email's picture, a fresh signed link to its DISPLAY
+// copy each time, until the link's expiry (`e`, PHOTO_LINK_DAYS after sending), while the photo
+// isn't hidden and its map isn't in the bin. 404 otherwise.
 export const memoryPhotoHandler = handler(D, 'Memory photo', async (req, res) => {
   const { photoId } = req.params;
-  if (!tokenMatches(req.query?.t, photoLinkToken(photoId, secret()))) return sendMessageResponse(res, 404, EVENT_MESSAGES.photoNotFound);
+  const { e: expires, t } = req.query || {};
+  if (!photoLinkLive(expires) || !tokenMatches(t, photoLinkToken(photoId, expires, secret()))) {
+    return sendMessageResponse(res, 404, EVENT_MESSAGES.photoNotFound);
+  }
   const key = await findMemoryPhotoKey(photoId);
   if (!key) return sendMessageResponse(res, 404, EVENT_MESSAGES.photoNotFound);
   return res.redirect(302, await signPhotoUrl(key));

@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(2341)
 S = 0.0145                      # scene units per metre
 
@@ -102,7 +102,6 @@ M['wood2'] = material('gorgeWood', '#3f6b31', 0.8, vary='#4c7a39', vary_scale=40
 M['wood3'] = material('gorgeWoodLight', '#577f38', 0.8, vary='#638b40', vary_scale=40, bump=0.45, bump_scale=300)
 M['hull'] = material('boatHull', '#e9e4d6', 0.4)
 M['hull2'] = material('boatHullBlue', '#2f5d8a', 0.45)
-bpy.data.objects['turf'].data.materials[0] = M['meadow']
 BEFORE = set(bpy.data.objects)
 ZB = 22.0                                       # the peninsula's top, above the river
 Z0 = G + 0.004
@@ -366,7 +365,7 @@ def pick(z, nz, x, y):
     return 4
 
 
-terrain('ground', ground, [M['lawn2'], M['bank'], M['wear'], M['path'], M['meadow']], pick, rings=150, segs=360)
+ground_tile(ground, [M['lawn2'], M['bank'], M['wear'], M['path'], M['meadow']], pick, rings=340, segs=960)
 # paths on the peninsula's top, round the cathedral
 slab('closePath', M['path'], [((x + XO) * S, (y + YO) * S) for x, y in ((-72.0, -36.0), (64.0, -36.0), (64.0, -33.0), (-72.0, -33.0))], G + ZB * S + 0.0005, G + ZB * S + 0.0035, margin=0.04)
 

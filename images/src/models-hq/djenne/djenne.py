@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='sand')
+setup(base=False)
 rng = random.Random(1907)
 M['mud'] = material('djenneMud', '#b98b5c', 0.95, vary='#ab7d50', vary_scale=14, bump=0.4, bump_scale=160)
 M['mudDark'] = material('djenneMudDark', '#9e7449', 0.95, vary='#916a42', vary_scale=14, bump=0.4, bump_scale=160)
@@ -63,7 +63,7 @@ def torons_side(y0, y1, x_face, z0, z1, nx, step=2.2):
 
 
 BEFORE = set(bpy.data.objects)
-slab('ground', M['groundD'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], Z0 - 0.003, Z0, margin=0.02)
+ground_tile(lambda x, y: Z0 - G, [M['groundD']], lambda z, nz, x, y: 0, rings=300, segs=900)     # one piece with the base
 # ------------------------------------------------------------------ the platform and its stairs
 block('platform', M['mudDark'], -36.0, 36.0, -26.0, 30.0, -0.3, PLAT)
 for j in range(5):

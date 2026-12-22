@@ -82,14 +82,14 @@ NAMES = ['soil', 'plazaSoil', 'kivaFloor', 'cliff', 'mesaTop']
 def pick(z, nz, x, y):
     if z < -0.005:
         return NAMES.index('kivaFloor')
-    if z > 0.06:
+    if z > 0.072:
         return NAMES.index('cliff' if nz < 0.8 else 'mesaTop')
     if in_d(x, y):
         return NAMES.index('plazaSoil')
     return NAMES.index('soil')
 
 
-land = ground_tile(H, [M[n] for n in NAMES], pick, rings=300, segs=900)
+land = ground_tile(H, [M[n] for n in NAMES], pick, rings=460, segs=1800)     # fine enough that the canyon wall shows no facets or ragged foot
 
 # ------------------------------------------------------------------ the walls: fine banded sandstone, every room roofless, broken to its own height
 M['wall'] = banded(masonry('chacoMasonry', '#ab8964', '#5a4634', scale=420.0), 'Z', 260.0, strength=0.3)

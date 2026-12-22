@@ -1223,9 +1223,58 @@ function countryBadges(ctx, box, t, story) {
   });
 }
 
+// ---- Landmarks beside the challenge's medal (22 Dec 2026, the user's wish): the map's little 3D
+// models, two each side, the taller one higher and further out, the other lower and in front
+const CHALLENGE_LANDMARKS = ['eiffel-tower', 'colosseum', 'big-ben', 'sagrada-familia'];
+
+async function loadLandmarkPictures(ids) {
+  const { LANDMARK_MODELS } = await import('@/utils/map/landmarkModels');
+  return Promise.all(
+    ids.map(async (id) => {
+      const model = LANDMARK_MODELS.find((entry) => entry.id === id);
+      if (!model) return null;
+      const image = new Image();
+      image.src = model.images[320];
+      await image.decode();
+      return image;
+    }),
+  );
+}
+
+// The medal's box: no more than half the width, so the landmarks keep their room in a tall story
+function medalBesideLandmarks(box) {
+  return { ...box, x: box.x + box.width / 4, width: box.width / 2 };
+}
+
+function landmarksBeside(ctx, box, pictures) {
+  if (!pictures?.length) return;
+  const aspect = medalAspect({ ribbon: true });
+  const medalBox = medalBesideLandmarks(box);
+  const medalW = Math.min(medalBox.height, medalBox.width / aspect) * aspect;
+  const sideW = (box.width - medalW) / 2 + 20;
+  const place = (picture, { right, upper }) => {
+    if (!picture) return;
+    const pa = picture.naturalWidth / picture.naturalHeight;
+    const width = Math.min(sideW * (upper ? 0.92 : 1), box.height * 0.6 * pa);
+    const height = width / pa;
+    const inset = upper ? 0 : sideW - width;
+    const x = right ? box.x + box.width - inset - width : box.x + inset;
+    const y = upper ? box.y + box.height * 0.04 : box.y + box.height - height;
+    ctx.drawImage(picture, x, y, width, height);
+  };
+  const [leftUpper, leftLower, rightUpper, rightLower] = pictures;
+  place(leftUpper, { right: false, upper: true });
+  place(rightUpper, { right: true, upper: true });
+  place(leftLower, { right: false, upper: false });
+  place(rightLower, { right: true, upper: false });
+}
+
 function extraPicture(ctx, kind, box, card, extras, { t, story }) {
   if (kind === 'badge') countryBadges(ctx, box, t, story);
-  else if (kind === 'challenge' || kind === 'vs') drawMedalIn(ctx, box, extras.medalPicture);
+  else if (kind === 'challenge') {
+    landmarksBeside(ctx, box, extras.landmarks);
+    drawMedalIn(ctx, medalBesideLandmarks(box), extras.medalPicture);
+  } else if (kind === 'vs') drawMedalIn(ctx, box, extras.medalPicture);
   else if (extras.photo) photoPrint(ctx, box, extras.photo);
   else closeUpMap(ctx, box, card, extras.fit);
 }
@@ -1381,19 +1430,19 @@ export async function drawMapStyle(styleId) {
 /** One design of one kind of card as a PNG blob. kind: 'medal' | 'map' | 'year' | 'trip' | 'yearTrips', or an EXTRA_KINDS id; format: 'post' | 'story'. */
 export async function drawDesignCard({ design, kind, format = 'post' }) {
   const extra = EXTRA_KINDS.some((entry) => entry.id === kind);
-  // The other cards' originals: the site's own drawing of the site's own words
   const card = extra ? extraSample().ticket[kind] : SAMPLE_CARDS[kind];
   const layout = cardLayout(format);
-  const [, medalPicture, photo] = await Promise.all([
+  const [, medalPicture, photo, landmarks] = await Promise.all([
     loadFonts().then(() => document.fonts?.load?.('700 80px Gelasio')),
     card.medal ? loadMedalPicture(card.medal) : null,
     extra && card.photo ? loadCardPhoto(card.photo) : null,
+    kind === 'challenge' ? loadLandmarkPictures(CHALLENGE_LANDMARKS) : null,
   ]);
   const { canvas, ctx } = cardCanvas(layout);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   const fit = design.startsWith('tripRoute') || (extra && card.highlight?.length) ? await cardMap(new Set(card.highlight), 'fit') : null;
-  DRAW[design](ctx, layout, kind, card, { medalPicture, shown: WORLD_VIEW, fit, photo });
+  DRAW[design](ctx, layout, kind, card, { medalPicture, shown: WORLD_VIEW, fit, photo, landmarks });
   return canvasPng(canvas);
 }
 

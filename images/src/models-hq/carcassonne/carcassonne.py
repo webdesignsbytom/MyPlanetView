@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from mathutils.bvhtree import BVHTree
 
-setup()
+setup(base=False)
 rng = random.Random(1209)
 M['citeStone'] = material('citeStone', '#c9b99a', 0.85, vary='#b9a98b', vary_scale=18, bump=0.3, bump_scale=150)
 M['citeStoneDark'] = material('citeStoneDark', '#ad9e82', 0.9, vary='#9f9075', vary_scale=18, bump=0.3, bump_scale=150)
@@ -64,7 +64,7 @@ def pick(z, nz, x, y):
     return 2 if z > 0.006 else 3
 
 
-ground = terrain('hill', H, [M['streets'], M['lices'], M['vineSoil'], M['plain']], pick, rings=220, segs=560)
+ground = ground_tile(H, [M['streets'], M['lices'], M['vineSoil'], M['plain']], pick, rings=320, segs=900)    # the hill and the rim one piece
 bm = bmesh.new()
 bm.from_mesh(ground.data)
 bm.faces.ensure_lookup_table()

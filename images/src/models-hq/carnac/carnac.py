@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(4500)
 S = 0.038
 TURN = math.radians(-20.0)
@@ -104,7 +104,7 @@ def pick(z, nz, x, y):
     return 2 if (math.sin(xm * 0.31 + 2.0 * math.sin(ym * 0.17)) + math.sin(ym * 0.27 + 1.3)) > 0.9 else 0
 
 
-land = terrain('ground', lambda x, y: height(x / S, y / S) * S, [M['heath'], M['mown'], M['heather'], M['path']], pick, rings=180, segs=540)
+land = ground_tile(lambda x, y: height(x / S, y / S) * S, [M['heath'], M['mown'], M['heather'], M['path']], pick, rings=320, segs=900)    # the ground and the rim one piece
 BEFORE = set(bpy.data.objects)
 
 

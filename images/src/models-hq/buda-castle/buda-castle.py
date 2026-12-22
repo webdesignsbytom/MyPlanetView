@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1265)
 M['bcStone'] = material('bcStone', '#e9dfc7', 0.8, vary='#ddd2b8', vary_scale=20, bump=0.1, bump_scale=200)
 M['bcRustic'] = banded(material('bcRustic', '#d6c8aa', 0.85, vary='#cbbc9c', vary_scale=20, bump=0.2, bump_scale=200), 'Z', 39.0, 0.35)
@@ -116,7 +116,7 @@ def pick(z, nz, xs, ys):
     return GRASS
 
 
-land = terrain('hill', Hs, [M['bcGrass'], M['bcRiver'], M['bcPave']], pick, rings=200, segs=560)
+land = ground_tile(Hs, [M['bcGrass'], M['bcRiver'], M['bcPave']], pick, rings=320, segs=960)    # the hill, the Danube and the rim one piece
 BEFORE = set(bpy.data.objects)
 WALLS, STONE, RUST, TRIM, TRUNKS = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
 WIN, DARK = [], []

@@ -8,7 +8,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(2010)
 M['burjGlass'] = material('burjGlass', '#7f9fb8', 0.18, vary='#93b1c6', vary_scale=3, metallic=0.55, coat=0.3)
 M['burjSteel'] = material('burjSteel', '#c9cfd5', 0.3, vary='#b9c0c7', vary_scale=20, metallic=0.85)
@@ -23,9 +23,29 @@ SOURCE_TURN = 20.0      # a wing towards the camera
 
 # ------------------------------------------------------------------ the plaza, the park and the lake
 LAKE = [(-1.6, -0.42), (-1.0, -0.5), (-0.5, -0.38), (0.0, -0.42), (0.45, -0.3), (0.8, -0.05), (1.1, 0.25), (1.6, 0.35), (1.6, -1.6), (-1.6, -1.6)]
-slab('lake', M['lake'], LAKE, G - 0.004, G + 0.002, margin=0.02)
-slab('park', M['lawn'], [(-1.6, 1.6), (1.6, 1.6)] + list(reversed(LAKE[:8])), G - 0.004, G + 0.006, margin=0.02)
-slab('plaza', M['plaza'], rect(0.0, 0.2, 0.95, 0.9, rot=math.radians(20)), G + 0.004, G + 0.01, margin=0.05)
+
+def in_poly(x, y, poly):
+    inside = False
+    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            inside = not inside
+    return inside
+
+
+def on_plaza(x, y):
+    c, s_ = math.cos(math.radians(20)), math.sin(math.radians(20))
+    u, v = c * x + s_ * (y - 0.2), -s_ * x + c * (y - 0.2)
+    return abs(u) < 0.475 and abs(v) < 0.45
+
+
+def burj_pick(z, nz, x, y):
+    if on_plaza(x, y):
+        return 2
+    return 1 if in_poly(x, y, LAKE) else 0
+
+
+HEIGHTS = (0.006, 0.002, 0.01)                  # the park, the lake, the plaza
+land = ground_tile(lambda x, y: HEIGHTS[burj_pick(0.0, 1.0, x, y)], [M['lawn'], M['lake'], M['plaza']], burj_pick, rings=320, segs=900)    # the park, the lake, the plaza and the rim one piece
 for k in range(len(LAKE) - 3):     # the lake's stone edge
     (x0, y0), (x1, y1) = LAKE[k], LAKE[k + 1]
     if math.hypot(x0, y0) < 1.47 and math.hypot(x1, y1) < 1.47:
