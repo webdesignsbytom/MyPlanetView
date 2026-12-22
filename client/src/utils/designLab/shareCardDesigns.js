@@ -2,7 +2,8 @@
 // so try new ones): four new looks for the share cards, each drawn for the medal card, the map card
 // and the year's cover, as a post or a story. Drawn with the share card's own parts (the map, the
 // medal, the fonts) so a look the user picks can be moved into drawShareCard. No tests: the design lab's rule.
-import { cardLayout, cardCanvas, cardMap, drawMap, fittedText, loadFonts, canvasPng, paintWatercolour, CARD_MAP_LOOK, cardMapBox, roundedRectPath, namesOf } from '@/utils/shareCard/drawShareCard';
+import { cardLayout, cardCanvas, cardMap, drawMap, fittedText, loadFonts, canvasPng, paintWatercolour, CARD_MAP_LOOK, cardMapBox, roundedRectPath, namesOf, mapTransform, drawCountryMap } from '@/utils/shareCard/drawShareCard';
+import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { loadMedalPicture, medalAspect } from '@/utils/achievements/medalArt';
 import { WORLD_VIEW } from '@/utils/shareCard/cardMapView';
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
@@ -20,6 +21,7 @@ export const SAMPLE_CARDS = Object.freeze({
     title: '2025',
     tagline: 'My year in travel',
     highlight: ['FR', 'IT'],
+    trips: [{ code: 'FR', name: 'France', month: 3, isNew: false }, { code: 'IT', name: 'Italy', month: 8, isNew: true }],
     stats: [{ value: 2, label: 'Countries' }, { value: 1, label: 'New country' }, { value: 4, label: 'Photos' }],
   },
 });
@@ -32,6 +34,8 @@ export const DESIGNS = Object.freeze([
   { id: 'ticketCreamMap', name: 'Map ticket: cream', note: 'The cream site ticket with the world in navy outline across its face. Medal card only.', group: 'ticket', kinds: ['medal'] },
   { id: 'ticketNavyMap', name: 'Map ticket: navy', note: 'The navy site ticket with the world in gold outline across its face, under the medal and words. Medal card only: the map and year cards already have a map.', group: 'ticket', kinds: ['medal'] },
   { id: 'ticketStubMap', name: 'Map ticket: torn stub', note: 'The torn navy ticket and cream stub, the world in gold outline across the ticket. Medal card only.', group: 'ticket', kinds: ['medal'] },
+  { id: 'yearRouteNavy', name: 'Year route: navy', note: 'A close-up map of the year’s places with a dotted route, the trips listed like boarding-pass legs, and a row of 12 months with the travelled ones stamped.', group: 'ticket', kinds: ['year'] },
+  { id: 'yearRouteBurgundy', name: 'Year route: burgundy', note: 'The same year layout as a burgundy ticket on navy, the map in cream.', group: 'ticket', kinds: ['year'] },
   { id: 'ticketWindow', name: 'Site ticket: admit one', note: 'Navy ticket with an ADMIT ONE band, the picture straight on the navy.', group: 'ticket', kinds: ['map', 'year'] },
 ]);
 
@@ -354,6 +358,170 @@ function ticketCard(ctx, layout, kind, card, extras, look) {
   spaced(ctx, DISPLAY_BUSINESS_URL, 3, (text) => fittedText(ctx, text, { x: w / 2, y: bottom + (story ? 70 : 78), width: tw - 140, max: 30, min: 18, family: 'Gelasio', weight: '700' }));
 }
 
+// ---- The year cover as a journey (22 Dec 2026, the user's wish: map cards and year covers were
+// "basically the same"): the year's places close up with a dotted route between them, the trips
+// listed like boarding-pass legs, and the twelve months with the ones travelled stamped
+const MONTH_LETTERS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+const MONTH_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const ROUTE_LOOKS = {
+  navy: { bg: ['#fbf3e3', '#f1e1c3'], from: '#17436f', to: '#081f3a', ink: '#fdf3dc', sub: '#e6c36f', muted: '#b9c6d8', rule: '#c9a35c', route: '#e6c36f', siteInk: '#8a6a2c', mapStyle: 'night-gold' },
+  burgundy: { bg: ['#16406e', '#0a2c50'], from: '#8a2a20', to: '#4d100c', ink: '#fdf3dc', sub: '#f0cf84', muted: '#ecd2c8', rule: '#e6c36f', route: '#fff4d6', siteInk: '#e6c36f', mapStyle: 'cream-route' },
+};
+const ROUTE_CREAM_MAP = { id: 'cream-route', sea: flat('#f1e6cc'), land: '#fffdf6', edge: '#5b3a30', visits: ['#c9a35c', '#8a2a20', '#2f6a6a', '#d98c5f', '#6d7fa3', '#a65b7a'] };
+
+function yearRouteCard(ctx, layout, card, extras, look) {
+  const L = ROUTE_LOOKS[look];
+  const { width: w, height: h } = layout;
+  const story = layout.id === 'story';
+  const t = { ink: L.ink, sub: L.sub, muted: L.muted, rule: L.rule, titleWidth: w - 168 - 110 };
+  paper(ctx, w, h, L.bg);
+  grain(ctx, w, h, '#000000', 160, 31);
+  const x = 84;
+  const tw = w - 168;
+  const top = story ? 250 : 150;
+  const bottom = h - (story ? 340 : 170);
+  const statsTop = bottom - 200;
+  const perf = statsTop - 24;
+  drawTicket(ctx, { x, y: top, w: tw, h: bottom - top, from: L.from, to: L.to, py: perf, pr: 28 });
+  perforation(ctx, x + 40, x + tw - 40, perf, L.rule);
+  barcode(ctx, x + 60, top + 44, 250, 38, 5, L.sub);
+  ctx.fillStyle = L.sub;
+  ctx.textAlign = 'right';
+  ctx.font = '700 26px Gelasio';
+  const n = card.highlight.length;
+  ctx.fillText(`${n} ${n === 1 ? 'COUNTRY' : 'COUNTRIES'}`, x + tw - 60, top + 72);
+  ctx.textAlign = 'center';
+  heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: true, y: top + 130, ...YEAR_HEAD });
+
+  // From the bottom up: the months, the legs, then the map takes the room left
+  const gap = 8;
+  const cell = (tw - 120 - gap * 11) / 12;
+  const cellH = story ? 56 : 46;
+  const monthsTop = perf - 26 - cellH;
+  const travelled = new Set(card.trips.map((trip) => trip.month));
+  MONTH_LETTERS.forEach((letter, i) => {
+    const cx = x + 60 + i * (cell + gap);
+    if (travelled.has(i)) {
+      ctx.fillStyle = L.sub;
+      roundedRectPath(ctx, cx, monthsTop, cell, cellH, 8);
+      ctx.fill();
+      ctx.fillStyle = L.from;
+    } else {
+      ctx.save();
+      ctx.strokeStyle = L.rule;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      roundedRectPath(ctx, cx + 1, monthsTop + 1, cell - 2, cellH - 2, 8);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = L.muted;
+    }
+    ctx.font = '700 22px Gelasio';
+    ctx.fillText(letter, cx + cell / 2, monthsTop + cellH / 2 + 8);
+  });
+
+  const rowH = story ? 64 : 52;
+  const rows = card.trips.slice(0, story ? 5 : 3);
+  const legsBottom = monthsTop - 22;
+  const legsTop = legsBottom - rows.length * rowH;
+  rows.forEach((trip, i) => {
+    const y = legsTop + i * rowH;
+    const baseline = y + rowH / 2 + 12;
+    ctx.save();
+    ctx.strokeStyle = L.rule;
+    ctx.globalAlpha = 0.4;
+    ctx.setLineDash([6, 6]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x + 60, y + rowH);
+    ctx.lineTo(x + tw - 60, y + rowH);
+    ctx.stroke();
+    ctx.restore();
+    ctx.textAlign = 'left';
+    ctx.fillStyle = L.sub;
+    ctx.beginPath();
+    ctx.arc(x + 78, y + rowH / 2, 17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = L.from;
+    ctx.font = '700 20px Gelasio';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(i + 1), x + 78, baseline - 4);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = L.sub;
+    ctx.font = '700 24px Gelasio';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
+    ctx.fillText(MONTH_NAMES[trip.month], x + 118, baseline - 2);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    ctx.fillStyle = L.ink;
+    ctx.font = '700 34px Gelasio';
+    ctx.fillText(trip.name, x + 230, baseline);
+    if (trip.isNew) {
+      ctx.textAlign = 'right';
+      ctx.strokeStyle = L.sub;
+      ctx.lineWidth = 2;
+      roundedRectPath(ctx, x + tw - 60 - 92, y + rowH / 2 - 17, 92, 34, 17);
+      ctx.stroke();
+      ctx.fillStyle = L.sub;
+      ctx.font = '700 18px Gelasio';
+      ctx.textAlign = 'center';
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
+      ctx.fillText('NEW', x + tw - 60 - 46 + 1, y + rowH / 2 + 6);
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    }
+  });
+  ctx.textAlign = 'center';
+
+  // The map, close up on the year's places, the route over it
+  const mapTop = top + 345;
+  const mapBox = { x: x + 50, y: mapTop, width: tw - 100, height: Math.max(200, legsTop - 22 - mapTop) };
+  const style = look === 'navy' ? MAP_STYLES.find((m) => m.id === L.mapStyle) : ROUTE_CREAM_MAP;
+  const palette = { ...CARD_MAP_LOOK.palette, land: style.land, landEdge: style.edge, ice: style.land, iceEdge: style.edge, brown: style.edge, visits: spread(style.visits) };
+  const shown = extras.fit ?? { kind: 'world', view: null };
+  const marked = new Set(card.highlight);
+  if (shown.kind === 'country') {
+    drawCountryMap(ctx, { box: mapBox, geo: shown.geo, palette, seaPainter: style.sea, radius: 18, frameWidth: 0 });
+  } else {
+    drawMap(ctx, { box: mapBox, highlight: marked, splitUk: false, colours: {}, withAntarctica: false, view: shown.view ?? null, detail: shown.detail ?? null, palette, seaPainter: style.sea, radius: 18, edgeWidth: 1.1, frameWidth: 0 });
+    const tf = mapTransform({ box: mapBox, view: shown.view ?? null });
+    const pins = card.trips.map((trip) => {
+      const place = COUNTRY_BY_CODE[trip.code];
+      return place ? { x: tf.x + place.pinX * tf.scale, y: tf.y + place.pinY * tf.scale } : null;
+    }).filter(Boolean);
+    ctx.save();
+    roundedRectPath(ctx, mapBox.x, mapBox.y, mapBox.width, mapBox.height, 18);
+    ctx.clip();
+    ctx.strokeStyle = L.route;
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.setLineDash([2, 14]);
+    for (let i = 1; i < pins.length; i++) {
+      const a = pins[i - 1];
+      const b = pins[i];
+      const lift = Math.hypot(b.x - a.x, b.y - a.y) * 0.3;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.quadraticCurveTo((a.x + b.x) / 2, Math.min(a.y, b.y) - lift, b.x, b.y);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    pins.forEach((pin, i) => {
+      ctx.fillStyle = L.route;
+      ctx.beginPath();
+      ctx.arc(pin.x, pin.y, 19, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = L.from;
+      ctx.font = '700 22px Gelasio';
+      ctx.fillText(String(i + 1), pin.x, pin.y + 8);
+    });
+    ctx.restore();
+  }
+
+  stats(ctx, layout, t, { top: statsTop, items: card.stats, figure: 100 });
+  ctx.fillStyle = L.siteInk;
+  spaced(ctx, DISPLAY_BUSINESS_URL, 3, (text) => fittedText(ctx, text, { x: w / 2, y: bottom + (story ? 70 : 78), width: tw - 140, max: 30, min: 18, family: 'Gelasio', weight: '700' }));
+}
+
 const DRAW = {
   ticketNavy: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navy'),
   ticketCream: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'cream'),
@@ -362,6 +530,8 @@ const DRAW = {
   ticketNavyMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navyMap'),
   ticketCreamMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'creamMap'),
   ticketStubMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'stubMap'),
+  yearRouteNavy: (ctx, layout, kind, card, extras) => yearRouteCard(ctx, layout, card, extras, 'navy'),
+  yearRouteBurgundy: (ctx, layout, kind, card, extras) => yearRouteCard(ctx, layout, card, extras, 'burgundy'),
   ticketWindow: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'window'),
 };
 
@@ -418,7 +588,8 @@ export async function drawDesignCard({ design, kind, format = 'post' }) {
   const { canvas, ctx } = cardCanvas(layout);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  DRAW[design](ctx, layout, kind, card, { medalPicture, shown: WORLD_VIEW });
+  const fit = design.startsWith('yearRoute') ? await cardMap(new Set(card.highlight), 'fit') : null;
+  DRAW[design](ctx, layout, kind, card, { medalPicture, shown: WORLD_VIEW, fit });
   return canvasPng(canvas);
 }
 
