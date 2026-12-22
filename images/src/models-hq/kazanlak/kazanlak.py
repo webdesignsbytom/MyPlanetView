@@ -47,11 +47,13 @@ M['kzRose'] = material('kzRose', '#d8578a', 0.8, vary='#e77aa4', vary_scale=60, 
 M['kzRoseLeaf'] = material('kzRoseLeaf', '#3f7a36', 0.85, vary='#4b8840', vary_scale=40, bump=0.3, bump_scale=200)
 
 CX, CY = 0.0, 2.0              # the mound's middle and the chamber's
-R, H = 9.5, 4.6                # the mound's radius and height
+R, H = 9.5, 6.4                # the mound's radius and height
 A0, A1 = -90.0, 180.0          # what's left of it: the quarter between is cut away towards the camera
-YE = CY - 5.8                  # where the passage meets the protective building
-YA, YD = CY - 5.2, CY - 3.4    # the antechamber's ends
-BX, BY0, BY1 = 2.7, CY - 12.0, YE
+TS = 1.35                      # the tomb drawn this much larger than it is, so it reads inside its mound
+YE = CY - 4.6                  # where the passage meets the protective building (in the tomb's own metres)
+YA, YD = CY - 4.3, CY - 2.9    # the antechamber's ends
+BX, BY1 = 2.7, CY + TS * (YE - CY)
+BY0 = BY1 - 6.2
 CUT = 0.02                     # the earth's cut faces stand this far into the cut, clear of the tomb's own
 
 
@@ -134,17 +136,24 @@ def dome_points(fn, z0, z1, n=12):
     return [(fn(z0 + (z1 - z0) * k / n), z0 + (z1 - z0) * k / n) for k in range(n + 1)]
 
 
-west = [(CX, H)] + [(CX - r, z) for r, z in profile[1:]] + [(CX - r, z) for r, z in dome_points(outer_r, 0.0, TOP_OUT)]
+def big(y, z):
+    """A point of the tomb's section as drawn, TS times larger about the chamber's foot."""
+    return CY + TS * (y - CY), TS * z
+
+
+west = [(CX, H)] + [(CX - r, z) for r, z in profile[1:]] + [(CX - TS * r, TS * z) for r, z in dome_points(outer_r, 0.0, TOP_OUT)]
 bm = bmesh.new()
 bm.faces.new([bm.verts.new(PL.p(x, CY - CUT, z)) for x, z in distinct(west)])
 finish('cutWest', bm, M['kzEarth'], smooth_sides=False)
-south = [(CY, H)] + [(CY - r, z) for r, z in profile[1:]] + [(YE, 0.0), (YE, 2.7), (YA, 2.7), (YA, 2.9), (YD, 2.9), (YD, 2.75)] + \
-        [(CY - r, z) for r, z in dome_points(outer_r, 2.75, TOP_OUT, 8)]
+south = [(CY, H)] + [(CY - r, z) for r, z in profile[1:]] + [big(y, z) for y, z in ((YE, 0.0), (YE, 2.7), (YA, 2.7), (YA, 2.9), (YD, 2.9), (YD, 2.75))] + \
+        [big(CY - r, z) for r, z in dome_points(outer_r, 2.75, TOP_OUT, 8)]
 bm = bmesh.new()
 bm.faces.new([bm.verts.new(PL.p(CX - CUT, y, z)) for y, z in distinct(south)])
 finish('cutSouth', bm, M['kzEarth'], smooth_sides=False)
 
 # ------------------------------------------------------------------ the beehive chamber: its brick shell, painted inside, the doorway from the corridor
+TOMB = set(bpy.data.objects)
+KT = Kit(PL)
 lower = [(1.9, 0.0), (1.9, 1.4), (outer_r(2.1), 2.1), (inner_r(2.1), 2.1), (1.33, 1.1), (1.33, 0.0)]
 upper = dome_points(outer_r, 2.1, TOP_OUT, 10) + list(reversed(dome_points(inner_r, 2.1, TOP_IN, 10)))
 revolve('chamberLower', M['kzBrick'], lower, -64.0, A1, steps=48)
@@ -156,14 +165,18 @@ for name, mat, z0, z1 in (('Dado', 'kzSanguine', 0.0, 0.9), ('White', 'kzWhiteBa
 cylinder('chamberFloor', M['kzFloor'], 1.34 * S, 0.06 * S, PL.p(CX, CY, -0.03), segs=40)
 
 # ------------------------------------------------------------------ the corridor, the antechamber and the modern passage, their east halves standing in the cut
-K.prism_y('brick', YD, CY - 1.2, [(0.56, -0.3), (1.05, -0.3), (1.05, 2.75), (0.0, 2.75), (0.0, 2.25), (0.22, 2.18), (0.4, 1.95), (0.52, 1.6), (0.56, 1.3)])
-K.prism_y('brick', YA, YD, [(0.95, -0.3), (1.5, -0.3), (1.5, 2.9), (0.0, 2.9), (0.0, 2.45), (0.35, 2.38), (0.7, 2.15), (0.9, 1.8), (0.95, 1.5)])
-K.prism_y('concrete', YE, YA, [(0.6, -0.3), (1.2, -0.3), (1.2, 2.7), (0.0, 2.7), (0.0, 2.3), (0.6, 2.3)])
+KT.prism_y('brick', YD, CY - 1.2, [(0.56, -0.3), (1.05, -0.3), (1.05, 2.75), (0.0, 2.75), (0.0, 2.25), (0.22, 2.18), (0.4, 1.95), (0.52, 1.6), (0.56, 1.3)])
+KT.prism_y('brick', YA, YD, [(0.95, -0.3), (1.5, -0.3), (1.5, 2.9), (0.0, 2.9), (0.0, 2.45), (0.35, 2.38), (0.7, 2.15), (0.9, 1.8), (0.95, 1.5)])
+KT.prism_y('concrete', YE, YA, [(0.6, -0.3), (1.2, -0.3), (1.2, 2.7), (0.0, 2.7), (0.0, 2.3), (0.6, 2.3)])
 for y0, y1, x in ((YD, CY - 1.4, 0.545), (YA, YD, 0.935)):                  # the warriors painted along the walls
-    K.box('sanguine', x, y0, x + 0.02, y1, 0.05, 0.75)
-    K.box('frieze', x, y0, x + 0.02, y1, 0.75, 1.35)
-K.box('floor', 0.0, YE, 1.0, CY - 1.3, -0.1, 0.03)
-K.box('floor', 0.0, YA, 0.98, YD, -0.1, 0.04)
+    KT.box('sanguine', x, y0, x + 0.02, y1, 0.05, 0.75)
+    KT.box('frieze', x, y0, x + 0.02, y1, 0.75, 1.35)
+KT.box('floor', 0.0, YE, 1.0, CY - 1.3, -0.1, 0.03)
+KT.box('floor', 0.0, YA, 0.98, YD, -0.1, 0.04)
+KT.build({'brick': M['kzBrick'], 'concrete': M['kzConcrete'], 'sanguine': M['kzSanguine'], 'frieze': M['kzFrieze'], 'floor': M['kzFloor']}, name='tomb')
+foot = PL.p(CX, CY, 0.0)
+for ob in set(bpy.data.objects) - TOMB:
+    ob.matrix_world = Matrix.Translation(foot) @ Matrix.Scale(TS, 4) @ Matrix.Translation(-foot) @ ob.matrix_world
 
 # ------------------------------------------------------------------ the protective building at the mound's foot
 OUT = [(-BX, BY0), (BX, BY0), (BX, BY1), (-BX, BY1)]
@@ -192,7 +205,7 @@ for a, b, c, d in BEDS:
             K.blob('rose', x + rng.uniform(-0.15, 0.15), y + rng.uniform(-0.15, 0.15), 0.62, 0.24, 0.8)
             y += 0.75
         x += 0.75
-for k, (x, y) in enumerate(((8.0, 9.5), (-5.0, 11.8), (11.5, 2.5), (2.0, 12.5), (-10.0, 6.5), (10.0, -7.5))):
+for k, (x, y) in enumerate(((7.2, 8.6), (-5.0, 11.8), (11.5, 2.5), (2.0, 12.5), (-10.0, 6.5), (10.0, -7.5))):
     p = PL.p(x, y, 0.0)
     if k % 2:
         fir(f'pine{k}', p.x, p.y, h=rng.uniform(8.0, 9.5) * S, r=1.8 * S, z=p.z)
@@ -206,8 +219,7 @@ for x, y, a in ((-3.2, -13.0, 0.0), (3.2, -13.0, 0.0), (-10.5, -3.5, math.pi / 2
     for u in (-0.7, 0.7):
         K.turned_box('iron', x + u * math.cos(a), y + u * math.sin(a), 0.1, 0.4, 0.0, 0.4, a)
 K.people([(0.6, -11.5), (-0.9, -12.8), (-5.0, -8.5), (5.2, -8.8), (-9.5, -7.0), (10.0, -1.0), (-11.0, 1.0), (7.5, 8.5)], PL.people_scale(), seed=1944)
-K.build({'brick': M['kzBrick'], 'concrete': M['kzConcrete'], 'sanguine': M['kzSanguine'], 'frieze': M['kzFrieze'], 'floor': M['kzFloor'],
-         'plaster': M['kzPlaster'], 'stone': M['kzStone'], 'roof': M['kzRoof'], 'door': M['kzDoor'], 'glass': M['kzGlass'], 'iron': M['kzIron'],
+K.build({'plaster': M['kzPlaster'], 'stone': M['kzStone'], 'roof': M['kzRoof'], 'door': M['kzDoor'], 'glass': M['kzGlass'], 'iron': M['kzIron'],
          'lampGlass': M['kzLampGlass'], 'wood': M['kzWood'], 'rose': M['kzRose'], 'roseLeaf': M['kzRoseLeaf']})
 
 R_ = Matrix.Rotation(math.radians(-77.0), 4, 'Z') @ Matrix.Scale(-1.0, 4, Vector((1.0, 0.0, 0.0)))     # mirrored and turned: the cut faces the camera, the building to its left

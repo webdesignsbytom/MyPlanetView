@@ -228,10 +228,12 @@ for u in (-3.0, 3.0):                                                      # its
 
 
 def boat(x, y, a, length):
-    """A blue fishing boat: its hull, the white strake along its gunwale, its pointed bow, a thwart."""
+    """A blue fishing boat: its hull, the white strakes along its gunwales, its pointed bow, a thwart."""
     c, s_ = math.cos(a), math.sin(a)
     K.turned_box('boat', x, y, length, length * 0.33, -0.25, 0.55, a)
-    K.turned_box('white', x, y, length + 0.06, length * 0.33 + 0.06, 0.4, 0.62, a)
+    for side in (-1, 1):
+        off = side * length * 0.165
+        K.turned_box('white', x - s_ * off, y + c * off, length + 0.04, 0.12, 0.38, 0.62, a)
     K.turned_box('boat', x + c * length * 0.5, y + s_ * length * 0.5, length * 0.23, length * 0.23, -0.2, 0.7, a + math.pi / 4)
     K.turned_box('wood', x - c * length * 0.1, y - s_ * length * 0.1, 0.25, length * 0.3, 0.55, 0.7, a)
 

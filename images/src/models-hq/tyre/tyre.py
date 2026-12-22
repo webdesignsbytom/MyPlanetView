@@ -46,7 +46,7 @@ def plan_of(x, y):
 
 
 def pick(z, nz, x, y):
-    X, Y = plan_of(x, y)
+    X = plan_of(x, y)[0]
     if abs(X) < RW:
         return 0
     if abs(X) < CX + 1.6:

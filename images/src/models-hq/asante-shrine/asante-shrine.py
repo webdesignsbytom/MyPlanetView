@@ -317,16 +317,17 @@ for k, (x, y, r_) in enumerate(((NX + 0.9, NY + 0.4, 0.3), (NX + 1.4, NY - 0.1, 
 
 
 # ------------------------------------------------------------------ oil palms and plantains
-def leaf(bm, base, a, elev, length, width, droop, serrate, fold=0.3, n=14):
+def leaf(bm, base, a, elev, length, width, droop, serrate, fold=0.3, n=14, stalk=0.0):
     """A frond or a leaf: a strip arching out from `base` at azimuth a, rising at `elev` and drooping,
-    folded along its midrib, its edges cut in leaflets when `serrate`."""
+    folded along its midrib, its edges cut in leaflets when `serrate`, bare for its first `stalk`."""
     d = Vector((math.cos(a), math.sin(a), 0.0))
     side = Vector((-math.sin(a), math.cos(a), 0.0))
     rows = []
     for i in range(n + 1):
         t = i / n
         c = base + d * (length * t * math.cos(elev)) + Vector((0, 0, length * (t * math.sin(elev) - droop * t * t)))
-        w = width * math.sin(math.pi * min(t * 1.15, 1.0)) ** 0.6
+        tb = max(0.0, (t - stalk) / (1.0 - stalk))
+        w = width * (math.sin(math.pi * min(tb * 1.15, 1.0)) ** 0.6 if t > stalk else 0.04)
         if serrate and i % 2:
             w *= 0.45
         rows.append((bm.verts.new(c - side * w + Vector((0, 0, -fold * w))), bm.verts.new(c + Vector((0, 0, 0.02 * S))), bm.verts.new(c + side * w + Vector((0, 0, -fold * w)))))
@@ -352,17 +353,17 @@ def oil_palm(name, x, y, h, crown, seed):
 
 def plantain(name, x, y, h, seed):
     r = random.Random(seed)
-    cylinder(name + 'Stem', M['asStem'], 0.2 * S, h * 0.55 * S, PL.p(x, y, Z0 - 0.1), segs=10, r2=0.14 * S)
+    cylinder(name + 'Stem', M['asStem'], 0.2 * S, h * 0.48 * S, PL.p(x, y, Z0 - 0.1), segs=10, r2=0.14 * S)
     bm = bmesh.new()
     for j in range(6):
         a = 2 * math.pi * j / 6 + r.uniform(-0.3, 0.3)
-        leaf(bm, PL.p(x, y, Z0 + h * 0.5), a, math.radians(r.uniform(62, 80)), h * 0.62 * S, 0.42 * S, 0.75, False, fold=0.12, n=10)
+        leaf(bm, PL.p(x, y, Z0 + h * 0.42), a, math.radians(r.uniform(50, 62)), h * 0.95 * S, 0.45 * S, 0.8, False, fold=0.1, n=12, stalk=0.22)
     finish(name + 'Leaves', bm, M['asPlantain'], smooth_all=True)
 
 
 for k, (x, y, h, c) in enumerate(((-9.5, 3.0, 9.5, 2.6), (9.9, -0.6, 8.6, 2.6), (-2.5, 9.6, 10.5, 2.6), (3.0, 9.6, 9.8, 2.6))):
     oil_palm(f'palm{k}', x, y, h, c, 5510 + k)
-for k, (x, y, h) in enumerate(((-9.0, -6.6, 3.9), (9.2, -6.2, 3.7), (-10.0, -3.4, 3.3), (10.3, 3.0, 3.5))):
+for k, (x, y, h) in enumerate(((-8.9, -6.4, 3.0), (9.0, -6.0, 3.0), (-10.0, -3.4, 2.8), (10.0, 3.0, 3.0))):
     plantain(f'plantain{k}', x, y, h, 6510 + k)
 K.people([(-0.6, -10.4, Z0), (1.3, -11.2, Z0), (-4.2, -10.0, Z0), (4.6, -10.0, Z0), (-0.8, 7.0, ZP), (-2.0, 3.4, Z0), (-8.4, 1.0, Z0)],
          PL.people_scale() * 0.65, seed=5510)

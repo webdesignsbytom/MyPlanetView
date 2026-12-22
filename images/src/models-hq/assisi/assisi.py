@@ -1,17 +1,18 @@
 # Assisi in the high-quality look (hq.py, parts.py), laid out in metres: the Basilica of San Francesco
-# on the end of its hill, in pink-and-white Subasio stone laid in courses. The Upper Church's front on
-# its lawn: the gabled facade with its corner pilasters, string course and dentilled cornice, the twin
-# Gothic portal in its orders of arches with the oculus in its tympanum, the great rose window in two
-# rings of tracery with its beaded frame and the four evangelists' medallions, the oculus and cross in
-# the gable. The nave's flank over the lower piazza: tall two-light Gothic windows between the round
-# buttresses and their flying arches, the arched corbel table under the eaves, the Lower Church's small
-# windows and twin portal below; the transept with its window, gable rose and buttresses; the polygonal
-# apse; the Romanesque bell tower with its Lombard bands and paired belfry arches under a low pyramid
-# roof; coursed tile roofs. The Sacro Convento beside it: its long range of great arches between stepped
-# buttresses on the hillside, the windows over them and the parapet, the friary above with its rows of
-# framed windows, string courses, cornice, hipped roof and chimneys. The stairs from the lower piazza up
-# to the lawn with its Tau of clipped box; the hillside below in terraces of dry-stone walls with olive
-# trees (gnarled trunks, silvery crowns), a path and steps down through them, cypresses, and people.
+# on the end of its hill, in pale pink-and-white Subasio stone laid in large courses. The Upper Church's
+# front on its lawn: the gabled facade with its corner pilasters, string course and dentilled cornice,
+# the twin Gothic portal in its orders of arches with the oculus in its tympanum, the great rose window
+# in two rings of tracery with its beaded frame and the four evangelists' medallions, the oculus and
+# cross in the gable. The nave's flank over the lower piazza: tall two-light Gothic windows between the
+# round buttresses and their flying arches, the arched corbel table under the eaves, the Lower Church's
+# small windows and twin portal below; the transept with its window, gable rose and buttresses; the
+# polygonal apse; the Romanesque bell tower beside the transept with its Lombard bands and paired belfry
+# arches under a low pyramid roof; coursed tile roofs. The Sacro Convento's range coming down the
+# hillside: its great arches between stepped buttresses, the windows over them, the parapeted walk, the
+# friary above with its rows of framed windows, string courses, cornice, hipped roof and chimneys. The
+# double flight of stairs from the lower piazza up to the lawn with its Tau of clipped box; the hillside
+# in terraces of dry-stone walls with olive trees (gnarled trunks, silvery crowns), a path and steps
+# down through them, cypresses, and people.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P assisi.py -- assisi-1024.png 1024 assisi.blend [samples]
 import os, sys, random
@@ -22,12 +23,13 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(2297)
-PL = Plan(0.026, origin=(4.0, -2.0))
+PL = Plan(0.026, origin=(8.0, -4.0))
 S = PL.S
 TOP = 17.0               # the hilltop: the upper piazza and the Upper Church's floor
 LOW = 8.0                # the lower piazza
 SPLIT = 19.0             # east of this the hill falls to the terraces under the convent
 PX = -6.0                # the path down through the terraces
+LAWN_X = -46.0           # the lawn's west end, over its retaining wall
 
 
 def subasio(name, w, h, base, pink, mortar, vary):
@@ -39,7 +41,7 @@ def subasio(name, w, h, base, pink, mortar, vary):
     return mat
 
 
-M['asStone'] = cavity(subasio('asStone', 1.2, 0.5, '#f6ece4', '#eec1b2', '#c7b2a6', '#f1e1d6'), 0.03, 0.55)
+M['asStone'] = cavity(subasio('asStone', 1.7, 0.62, '#f6ede6', '#f2d2c5', '#e0cfc4', '#f3e6dc'), 0.03, 0.6)
 M['asTrim'] = cavity(material('asTrim', '#f8f2e9', 0.7, vary='#efe6da', vary_scale=10, bump=0.15, bump_scale=150), 0.02, 0.6)
 M['asPink'] = cavity(material('asPink', '#e6bcac', 0.75, vary='#dbae9e', vary_scale=10, bump=0.15, bump_scale=150), 0.02, 0.6)
 M['asRecess'] = material('asRecess', '#c9a191', 0.85)
@@ -81,9 +83,10 @@ def terrace_w(X, Y):
 
 def H(X, Y):
     w = terrace_w(X, Y)
-    z = 2.0 * (stepf(w + 50.0) + stepf(w + 41.5) + stepf(w + 33.0))
-    z += (LOW - 6.0) * stepf(Y + 25.0) * (1.0 - stepf(X - SPLIT, 0.5))
-    hill = stepf(Y - edge_y(X)) * stepf(X + 50.0, 0.5)
+    wl = X - LAWN_X + 1.2 * math.sin(Y / 9.0 + 0.4)                                 # west of the lawn the terraces fall westwards too
+    z = min(2.0 * (stepf(w + 50.0) + stepf(w + 41.5) + stepf(w + 33.0)), 2.0 + 2.0 * (stepf(wl + 8.0) + stepf(wl)))
+    z += (LOW - 6.0) * stepf(Y + 25.0) * (1.0 - stepf(X - SPLIT, 0.5)) * stepf(X - LAWN_X, 0.5)
+    hill = stepf(Y - edge_y(X)) * stepf(X - LAWN_X, 0.5)
     return z + (TOP - z) * hill
 
 
@@ -97,10 +100,8 @@ def pick(z, nz, x, y):
     if nz < 0.55:
         return 5 if zz > LOW + 0.3 else 4
     if zz > TOP - 0.3:
-        return 2 if -41.0 < X < -32.0 and abs(Y) < 11.0 else 0
-    if X < -50.0:
-        return 0
-    if X < SPLIT and Y > -25.2 and zz > LOW - 0.3:
+        return 2 if -37.5 < X < -32.0 and abs(Y) < 11.0 else 0
+    if LAWN_X < X < SPLIT and Y > -25.2 and zz > LOW - 0.3:
         return 2
     if abs(X - PX) < 1.4 and Y < -24.0:
         return 3
@@ -292,7 +293,8 @@ for k in range(5):
     K.gothic_window(TX1 + 6.5 * math.cos(a), 6.5 * math.sin(a), TOP + 8.5, 1.8, 7.5, math.cos(a), math.sin(a), lights=2, frame='trim', glass='glass')
 
 # ------------------------------------------------------------------ the bell tower
-CX0, CY0, CX1, CY1, CT = 30.0, -23.0, 37.0, -16.0, TOP + 28.0
+CX0, CY0, CX1, CY1, CT = 29.9, -16.0, 37.0, -9.0, TOP + 28.0
+CMX, CMY = (CX0 + CX1) / 2, (CY0 + CY1) / 2
 CO = [(CX0, CY0), (CX1, CY0), (CX1, CY1), (CX0, CY1)]
 K.box('stone', CX0, CY0, CX1, CY1, 5.0, CT)
 K.band('trim', CO, 5.0, 6.8, 0.3)
@@ -301,7 +303,7 @@ for (x, y, nx, ny) in ((CX0, CY0, 0.0, -1.0), (CX1, CY0, 0.0, -1.0), (CX0, CY0, 
     K.relief('trim', x, y, nx, ny, -0.2, 0.25, bar_u(u - 0.45, u + 0.45, 6.8, CT - 0.6))
 for z in (TOP + 3.0, TOP + 12.0, TOP + 20.5):
     K.lombard(CO, z, size=1.15, h=0.75, role='trim', recess='recess')
-for (x, y, nx, ny) in ((33.5, CY0, 0.0, -1.0), (CX0, -19.5, -1.0, 0.0), (CX1, -19.5, 1.0, 0.0), (33.5, CY1, 0.0, 1.0)):
+for (x, y, nx, ny) in ((CMX, CY0, 0.0, -1.0), (CX0, CMY, -1.0, 0.0), (CX1, CMY, 1.0, 0.0), (CMX, CY1, 0.0, 1.0)):
     tx, ty = -ny, nx
     for z in (TOP - 4.0, TOP + 6.5, TOP + 15.0):
         K.opening('shade', x, y, z, 0.38, 1.7, nx, ny, 'round', 0.3)
@@ -314,69 +316,105 @@ for (x, y, nx, ny) in ((33.5, CY0, 0.0, -1.0), (CX0, -19.5, -1.0, 0.0), (CX1, -1
     K.relief('trim', x, y, nx, ny, -0.1, 0.12, [(u, TOP + 21.8 + z) for u, z in K.arch_band(5.0, 5.1, 4.6, 4.9, 'round')])
 K.cornice('trim', CO, CT + 0.6, out=0.6, h=0.9)
 top = coursed_hip('roof', CX0, CY0, CX1, CY1, CT + 1.2, 3.0, over=0.8)
-cylinder('towerCross', M['asIron'], 0.1 * S, 2.6 * S, PL.p(33.5, -19.5, top - 0.3), segs=6)
-K.box('iron', 33.5 - 0.6, -19.55, 33.5 + 0.6, -19.45, top + 1.4, top + 1.6)
+cylinder('towerCross', M['asIron'], 0.1 * S, 2.6 * S, PL.p(CMX, CMY, top - 0.3), segs=6)
+K.box('iron', CMX - 0.6, CMY - 0.05, CMX + 0.6, CMY + 0.05, top + 1.4, top + 1.6)
 
-# ------------------------------------------------------------------ the Sacro Convento: its great arches on the hillside, the friary over them
-SY, SF = -14.0, -15.3                                                                # the arches' back wall, their face
-PIERS = [35.0 + 5.2 * k for k in range(5)]
-ZA, HW = 6.0, 1.7                                                                    # the arches' foot and half span
-ZS = TOP - 5.6                                                                       # where they spring
-K.box('stone', 34.0, SY, 56.7, -11.0, 5.0, TOP - 0.3)
-for x in PIERS:
-    K.buttress(x, SY, 0.0, -1.0, 1.8, 2.6, TOP - 0.6, steps=2, role='stone', z0=5.0)
-for xa, xb in zip(PIERS, PIERS[1:]):
-    xm = (xa + xb) / 2
-    hw = (xb - xa) / 2 - 0.88
-    arch = [(hw * math.cos(math.pi * j / 16), ZS + hw * math.sin(math.pi * j / 16)) for j in range(1, 16)]
-    K.relief('stone', xm, SY, 0.0, -1.0, 0.0, SY - SF, [(-hw, ZS), (-hw, TOP - 0.05), (hw, TOP - 0.05), (hw, ZS)] + arch)
-    K.relief('trim', xm, SF, 0.0, -1.0, -0.1, 0.18, [(u, ZA + z) for u, z in K.arch_band(2 * hw + 0.9, ZS + hw - ZA + 0.45, 2 * hw, ZS + hw - ZA, 'round')])
-    K.opening('shade', xm, SY, ZA, 2 * hw, ZS + hw - ZA, 0.0, -1.0, 'round', 0.1)
-    K.window(xm, SF, TOP - 2.3, 0.9, 1.3, 0.0, -1.0, frame='trim', glass='glass', sill=True, bars=True, depth=0.3)
-K.relief('trim', 45.0, SF, 0.0, -1.0, -0.1, 0.25, bar_u(-11.0, 11.7, TOP - 3.0, TOP - 2.65))
-K.box('stone', 34.0, SF - 0.05, 56.7, SF + 0.35, TOP - 0.1, TOP + 1.0)
-K.box('trim', 34.0, SF - 0.2, 56.7, SF + 0.5, TOP + 0.98, TOP + 1.2)
-VX0, VY0, VX1, VY1, VH = 36.5, -12.0, 55.5, 13.0, 14.0
+# ------------------------------------------------------------------ the Sacro Convento: its range down the hillside on great arches, the friary over them
+WX0, WX1, WY0, WY1 = 37.0, 49.0, -38.0, 12.0                                         # the range's arcaded west wall, its far side, its end, its back
+AD = 1.3                                                                            # how far the arches' face stands out from their back wall
+ZS = TOP - 5.0                                                                      # where the arches spring
+K.box('stone', WX0, WY0, WX1, -14.0, 1.0, TOP - 0.05)
+
+
+def great_arches(piers, along_y, wall):
+    """Stepped buttresses at `piers` along the west wall (along_y) or the end wall, round arches
+    between them from the ground, their archivolts, the dark vaults inside, a small window over each."""
+    nx, ny = (-1.0, 0.0) if along_y else (0.0, -1.0)
+    for c in piers:
+        x, y = (wall, c) if along_y else (c, wall)
+        K.buttress(x, y, nx, ny, 1.8, 2.6, TOP - 0.6, steps=2, role='stone', z0=1.0)
+    for a, b in zip(piers, piers[1:]):
+        m = (a + b) / 2
+        hw = abs(b - a) / 2 - 0.88
+        x, y = (wall, m) if along_y else (m, wall)
+        za = max(H(x + nx * 2.0 + ny * u, y + ny * 2.0 - nx * u) for u in (-hw, 0.0, hw))
+        arch = [(hw * math.cos(math.pi * j / 16), ZS + hw * math.sin(math.pi * j / 16)) for j in range(1, 16)]
+        K.relief('stone', x, y, nx, ny, 0.0, AD, [(-hw, ZS), (-hw, TOP - 0.05), (hw, TOP - 0.05), (hw, ZS)] + arch)
+        K.relief('trim', x + nx * AD, y + ny * AD, nx, ny, -0.1, 0.18, [(u, za + z) for u, z in K.arch_band(2 * hw + 0.9, ZS + hw - za + 0.45, 2 * hw, ZS + hw - za, 'round')])
+        K.opening('shade', x, y, za, 2 * hw, ZS + hw - za, nx, ny, 'round', 0.1)
+        K.window(x + nx * AD, y + ny * AD, TOP - 2.3, 0.9, 1.3, nx, ny, frame='trim', glass='glass', sill=True, bars=True, depth=0.3)
+
+
+great_arches([-37.1 + 4.95 * k for k in range(5)], True, WX0)
+great_arches([37.9, 43.0, 48.1], False, WY0)
+K.relief('trim', WX0 - AD, -27.2, -1.0, 0.0, -0.1, 0.25, bar_u(-10.8, 10.8, TOP - 3.0, TOP - 2.65))
+K.relief('trim', 43.0, WY0 - AD, 0.0, -1.0, -0.1, 0.25, bar_u(-6.0, 6.0, TOP - 3.0, TOP - 2.65))
+PA = WX0 - AD                                                                         # the parapets along the walk on the arches
+K.box('stone', PA - 0.05, WY0 - AD - 0.05, PA + 0.35, -16.4, TOP - 0.1, TOP + 1.0)
+K.box('trim', PA - 0.2, WY0 - AD - 0.2, PA + 0.5, -16.4, TOP + 0.98, TOP + 1.2)
+K.box('stone', PA + 0.35, WY0 - AD - 0.05, WX1, WY0 - AD + 0.35, TOP - 0.1, TOP + 1.0)
+K.box('trim', PA + 0.5, WY0 - AD - 0.2, WX1, WY0 - AD + 0.5, TOP + 0.98, TOP + 1.2)
+VX0, VY0, VX1, VY1, VH = WX0 + 0.6, WY0 + 0.6, WX1, WY1, 12.0
 VO = rect(VX0, VY0, VX1, VY1)
 K.box('stone', VX0, VY0, VX1, VY1, TOP - 0.5, TOP + VH)
 K.band('trim', VO, TOP - 0.5, TOP + 0.6, 0.2)
-for z in (TOP + 3.6, TOP + 7.1, TOP + 10.6):
+for z in (TOP + 3.9, TOP + 7.6):
     K.string_course('trim', VO, z, out=0.2, h=0.3)
 K.cornice('trim', VO, TOP + VH, out=0.6, h=0.9)
-coursed_hip('roof', VX0, VY0, VX1, VY1, TOP + VH + 0.4, 5.5, over=0.9)
-for k in range(6):
-    K.window(38.0 + 3.0 * k, VY0, TOP + 1.2, 1.0, 1.7, 0.0, -1.0, frame='trim', glass='glass', sill=True, hood='cornice', bars=True)
-    for z in (TOP + 4.6, TOP + 8.1, TOP + 11.5):
-        K.window(38.0 + 3.0 * k, VY0, z, 1.0, 1.7, 0.0, -1.0, frame='trim', glass='glass', sill=True, bars=True)
-for x, y in ((41.0, 2.0), (47.5, 6.0), (52.0, -1.0)):
+coursed_hip('roof', VX0, VY0, VX1, VY1, TOP + VH + 0.4, 4.5, over=0.9)
+for k in range(15):
+    y = VY0 + 1.6 + 3.1 * k
+    K.window(VX0, y, TOP + 1.2, 1.0, 1.7, -1.0, 0.0, frame='trim', glass='glass', sill=True, hood='cornice', bars=True)
+    for z in (TOP + 4.8, TOP + 8.5):
+        K.window(VX0, y, z, 1.0, 1.7, -1.0, 0.0, frame='trim', glass='glass', sill=True, bars=True)
+for x in (40.3, 43.3, 46.3):
+    for z in (TOP + 1.2, TOP + 4.8, TOP + 8.5):
+        K.window(x, VY0, z, 1.0, 1.7, 0.0, -1.0, frame='trim', glass='glass', sill=True, bars=True)
+for x, y in ((43.0, -28.0), (44.5, -12.0), (42.0, 5.0)):
     K.chimney(x, y, TOP + VH + 1.0, 4.2, w=1.0, role='stone', cap='trim')
 
 # ------------------------------------------------------------------ the stairs from the lower piazza to the lawn; parapets; the Tau
-NS, TREAD = 18, 0.85
-for k in range(NS):
-    x1 = -35.0 - TREAD * k
-    K.box('trim' if k % 2 else 'step', x1 - TREAD - 0.01, -13.6 + 0.01 * (k % 2), x1, -11.1, LOW - 0.3, TOP - 0.5 * (k + 1) + 0.08)
-K.box('step', -35.0, -13.6, -31.6, -11.1, LOW - 0.3, TOP + 0.08)
-bm = K.bm('stone')
-xb = -35.0 - TREAD * NS
-wall = [[bm.verts.new(PL.p(x, y, z)) for x, z in ((-35.0, LOW - 0.3), (xb, LOW - 0.3), (xb, LOW + 1.0), (-35.0, TOP + 1.0))] for y in (-13.6, -14.0)]
-add_prism(bm, wall[0], wall[1])
-K.box('stone', -35.0, -14.0, -31.6, -13.6, LOW - 0.3, TOP + 1.0)
-K.box('trim', -35.1, -14.15, -31.6, -13.45, TOP + 0.98, TOP + 1.2)
-K.box('stone', -50.0, -11.25, -35.0, -10.9, TOP - 0.3, TOP + 1.0)
-K.box('trim', -50.1, -11.4, -35.0, -10.75, TOP + 0.98, TOP + 1.2)
-K.clipped('stone', [(-50.35, -11.25), (-50.0, -11.25), (-50.0, 40.0), (-50.35, 40.0)], TOP - 0.3, TOP + 1.0)
-K.clipped('trim', [(-50.5, -11.4), (-49.85, -11.4), (-49.85, 40.0), (-50.5, 40.0)], TOP + 0.98, TOP + 1.2)
-for x0, x1 in ((-70.0, PX - 1.6), (PX + 1.6, SPLIT - 0.4)):                           # the lower piazza's parapet
-    K.clipped('stone', [(x0, -25.35), (x1, -25.35), (x1, -24.95), (x0, -24.95)], LOW - 0.3, LOW + 1.0)
-    K.clipped('trim', [(x0, -25.5), (x1, -25.5), (x1, -24.8), (x0, -24.8)], LOW + 0.98, LOW + 1.2)
+NS, TREAD, RISE = 9, 0.83, (TOP - LOW) / 18                                     # two flights of nine steps and a landing
+X0 = -35.0
+XL = X0 - NS * TREAD
+for k in range(NS):                                                                 # the upper flight, down westwards
+    x1 = X0 - TREAD * k
+    K.box('step', x1 - TREAD - 0.01, -13.6 + 0.01 * (k % 2), x1, -11.1, LOW - 0.3, TOP - RISE * (k + 1) + 0.08)
+K.box('step', XL - 2.6, -16.4, XL, -11.1, LOW - 0.3, TOP - RISE * NS + 0.08)        # the landing
+for k in range(NS):                                                                 # the lower flight, back eastwards
+    x0 = XL + TREAD * k
+    K.box('step', x0, -16.4 + 0.01 * (k % 2), x0 + TREAD + 0.01, -13.9, LOW - 0.3, TOP - RISE * (NS + k + 1) + 0.08)
+K.box('step', X0, -13.6, -31.6, -11.1, LOW - 0.3, TOP + 0.08)                         # the top landing
+
+
+def sloped_wall(xa, za, xb, zb, y0, y1, role='stone'):
+    """A parapet whose top falls from za at xa to zb at xb, from below the piazza up."""
+    bm = K.bm(role)
+    w = [[bm.verts.new(PL.p(x, y, z)) for x, z in ((xa, LOW - 0.3), (xb, LOW - 0.3), (xb, zb), (xa, za))] for y in (y0, y1)]
+    add_prism(bm, w[0], w[1])
+
+
+sloped_wall(X0, TOP + 1.0, XL, TOP - RISE * NS + 1.0, -13.9, -13.6)
+sloped_wall(XL, TOP - RISE * NS + 1.0, X0, LOW + 1.0, -16.8, -16.4)
+K.box('stone', XL - 2.95, -16.8, XL - 2.6, -11.1, LOW - 0.3, TOP - RISE * NS + 1.0)
+K.box('stone', X0, -14.0, -31.6, -13.6, LOW - 0.3, TOP + 1.0)
+K.box('trim', X0 - 0.1, -14.15, -31.6, -13.45, TOP + 0.98, TOP + 1.2)
+K.box('stone', LAWN_X, -11.25, X0, -10.9, TOP - 0.3, TOP + 1.0)                        # the lawn's parapets
+K.box('trim', LAWN_X - 0.1, -11.4, X0, -10.75, TOP + 0.98, TOP + 1.2)
+K.clipped('stone', [(LAWN_X - 0.35, -11.25), (LAWN_X, -11.25), (LAWN_X, 40.0), (LAWN_X - 0.35, 40.0)], TOP - 0.3, TOP + 1.0)
+K.clipped('trim', [(LAWN_X - 0.5, -11.4), (LAWN_X + 0.15, -11.4), (LAWN_X + 0.15, 40.0), (LAWN_X - 0.5, 40.0)], TOP + 0.98, TOP + 1.2)
+K.box('stone', LAWN_X - 0.35, -25.35, LAWN_X, -11.3, LOW - 0.3, LOW + 1.0)             # the lower piazza's parapets
+K.box('trim', LAWN_X - 0.5, -25.5, LAWN_X + 0.15, -11.3, LOW + 0.98, LOW + 1.2)
+for x0, x1 in ((LAWN_X, PX - 1.6), (PX + 1.6, SPLIT - 0.4)):                           # the lower piazza's parapet
+    K.box('stone', x0, -25.35, x1, -24.95, LOW - 0.3, LOW + 1.0)
+    K.box('trim', x0 + 0.16, -25.5, x1, -24.8, LOW + 0.98, LOW + 1.2)
 K.box('stone', SPLIT - 0.8, -24.95, SPLIT - 0.4, -16.0, LOW - 0.3, LOW + 1.0)
 K.box('trim', SPLIT - 0.95, -24.95, SPLIT - 0.25, -16.0, LOW + 0.98, LOW + 1.2)
 for y0, z0 in ((-25.0, 6.0), (-33.0 - 1.4 * math.sin(PX / 11.0 + 0.6), 4.0), (-41.5 - 1.4 * math.sin(PX / 11.0 + 0.6), 2.0),
                (-50.0 - 1.4 * math.sin(PX / 11.0 + 0.6), 0.0)):                      # the path's steps down the terrace walls
     for j in range(4):
         K.box('step', PX - 1.2, y0 - 1.2 + 0.6 * j, PX + 1.2, y0 - 0.6 + 0.6 * j, z0 - 0.3, z0 + 0.06 + 0.5 * (j + 1))
-for x0, y0, x1, y1 in ((-44.5, -5.5, -43.4, 5.5), (-50.0, -0.6, -44.5, 0.6)):          # the Tau in clipped box on the lawn
+for x0, y0, x1, y1 in ((-40.2, -5.5, -39.1, 5.5), (-45.0, -0.6, -40.2, 0.6)):          # the Tau in clipped box on the lawn
     K.box('hedge', x0, y0, x1, y1, TOP - 0.1, TOP + 0.75)
 
 # ------------------------------------------------------------------ olive trees on the terraces, cypresses
@@ -425,30 +463,30 @@ for w, z in ((-29.0, 6.0), (-37.3, 4.0), (-45.8, 2.0), (-54.6, 0.0)):
     for x in range(-60, 64, 10):
         X = x + rng.uniform(-1.8, 1.8) + (5.0 if z in (4.0, 0.0) else 0.0)
         Y = w + rng.uniform(-0.8, 0.8) - 1.4 * math.sin(X / 11.0 + 0.6)
-        if PL.r(X, Y) > PL.reach - 3.8 or abs(X - PX) < 3.6 or rng.random() < 0.2:
+        if PL.r(X, Y) > PL.reach - 3.8 or abs(X - PX) < 3.6 or (X > 29.0 and Y > -45.0) or rng.random() < 0.2:
             continue
         olive(X, Y, z, 2297 + k)
         k += 1
 finish('oliveWood', wood, M['asOliveWood'], smooth_all=True)
 blob_cloud('oliveKnobs', M['asOliveWood'], knobs, subdivisions=1)
 blob_cloud('oliveCrowns', M['asOlive'], leaves, subdivisions=2)
-for k, (X, Y, h) in enumerate(((-47.0, -20.0, 12.0), (-52.0, -14.5, 10.5), (-45.5, 9.0, 13.0), (-48.0, 15.0, 11.5), (-27.0, -39.5, 11.0), (33.0, -37.0, 12.0),
+for k, (X, Y, h) in enumerate(((-47.0, -20.0, 12.0), (-52.0, -14.5, 10.5), (-45.5, 9.0, 13.0), (-48.0, 15.0, 11.5), (-27.0, -39.5, 11.0), (24.0, -45.0, 12.0),
                                (-38.0, -47.5, 10.0))):
     if PL.r(X, Y) < PL.reach - 2.5:
         c = PL.p(X, Y, H(X, Y))
         cypress(f'cypress{k}', c.x, c.y, h=h * S, r=1.25 * S, z=c.z)
 
 # ------------------------------------------------------------------ people: the lawn, the stairs, the lower piazza, the terraces
-spots = [(-36.5, -4.0, TOP), (-38.0, 2.5, TOP), (-40.5, -7.0, TOP), (-45.5, 3.0, TOP), (-34.5, 6.0, TOP)]
-spots += [(-38.0 - TREAD * 2, -12.3, TOP - 1.0), (-38.0 - TREAD * 9, -12.4, TOP - 5.0)]
+spots = [(-35.5, -4.0, TOP), (-36.5, 2.5, TOP), (-41.5, -7.0, TOP), (-43.5, 4.0, TOP), (-34.5, 6.5, TOP)]
+spots += [(X0 - TREAD * 2.5, -12.3, TOP - RISE * 2), (XL + TREAD * 4.5, -15.1, TOP - RISE * 14)]
 spots += [(-14.0, -18.0, LOW), (-4.0, -21.0, LOW), (6.0, -15.5, LOW), (11.0, -13.0, LOW), (-24.0, -20.5, LOW), (0.0, -13.0, LOW)]
-spots += [(PX + 0.3, -29.0, 6.0), (PX - 0.4, -46.0, 2.0), (24.0, -20.0, 6.0), (42.0, -19.0, 6.0)]
+spots += [(PX + 0.3, -29.0, 6.0), (PX - 0.4, -46.0, 2.0), (24.0, -20.0, 6.0), (31.0, -24.0, 6.0), (36.6, -24.0, TOP), (36.5, -31.0, TOP)]
 K.people(spots, PL.people_scale(), seed=2297)
 K.build({'stone': M['asStone'], 'trim': M['asTrim'], 'pink': M['asPink'], 'tymp': M['asPink'], 'recess': M['asRecess'], 'roof': M['asRoof'],
          'roofY': M['asRoofY'], 'glass': M['asGlass'], 'door': M['asDoor'], 'shade': M['asShade'], 'dark': M['asShade'], 'iron': M['asIron'],
          'step': M['asPaving'], 'hedge': M['asBox']})
 
-R = Matrix.Rotation(math.radians(15.0), 4, 'Z')
+R = Matrix.Rotation(math.radians(22.0), 4, 'Z')
 for ob in [land] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('assisi')

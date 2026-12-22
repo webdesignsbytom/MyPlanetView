@@ -20,9 +20,9 @@ S = PL.S
 XS = [-20.0, -15.0, -10.5, -6.0, -1.0, 3.5, 8.0, 12.5, 16.0, 20.0]     # the room block's wall lines
 YS = [-7.0, -2.5, 2.0, 6.0, 10.5, 15.0, 19.0]
 PLAZA = {(5, 0), (6, 0), (5, 1), (6, 1)}                                # the cells left open as the plaza
-COURT = [(-14.0, -21.0), (-10.0, -21.0), (-10.0, -18.5), (10.0, -18.5), (10.0, -21.0), (14.0, -21.0), (14.0, -12.0), (10.0, -12.0), (10.0, -14.5),
-         (-10.0, -14.5), (-10.0, -12.0), (-14.0, -12.0)]               # the I-shaped ball court
-CX_, CY_ = -21.0, -16.0                                                 # the Mound of the Cross
+COURT = [(-12.0, -21.0), (-8.0, -21.0), (-8.0, -18.5), (10.0, -18.5), (10.0, -21.0), (14.0, -21.0), (14.0, -12.0), (10.0, -12.0), (10.0, -14.5),
+         (-8.0, -14.5), (-8.0, -12.0), (-12.0, -12.0)]                 # the I-shaped ball court (drawn shorter than it is)
+CX_, CY_ = -20.0, -15.0                                                 # the Mound of the Cross
 
 M['pqAdobe'] = cavity(banded(material('pqAdobe', '#c79c6b', 0.95, vary='#b98d5e', vary_scale=7, bump=0.45, bump_scale=110), 'Z', 0.314 / (0.55 * S), strength=0.22), 0.04, 0.45)
 M['pqStone'] = cavity(rubble('pqStone', '#a99479', '#7f6e59', 0.35, 0.25, S, vary='#988368'), 0.03, 0.5)
@@ -55,7 +55,7 @@ def seg_dist(X, Y, a, b):
     return math.hypot(X - ax - t * (bx - ax), Y - ay - t * (by - ay))
 
 
-PATHS = [((-29.0, -9.5), (25.0, -9.5)), ((-23.0, -9.5), (-23.0, 21.0)), ((23.0, -9.5), (23.0, 14.0)), ((16.0, -24.0), (16.0, -9.5)), ((-16.5, -9.5), (-17.5, -16.0))]
+PATHS = [((-29.0, -9.5), (25.0, -9.5)), ((-23.0, -9.5), (-23.0, 21.0)), ((23.0, -9.5), (23.0, 14.0)), ((16.0, -24.0), (16.0, -9.5)), ((-17.0, -9.5), (-18.5, -12.5))]
 
 
 # ------------------------------------------------------------------ the ground: desert, the rooms' floors, the plaza, the ball court, the paths
@@ -162,13 +162,7 @@ for i, x in enumerate(XS):                                                 # wal
         details(x, YS[j0] - e, x, YS[j1 + 1] + e, t, top_at, [(YS[j] - YS[j0] + e, YS[j + 1] - YS[j0] + e) for j in range(j0, j1 + 1)])
 
 # ------------------------------------------------------------------ the macaws' nesting pens in the plaza, their stone lids
-for k in range(6):
-    x, y = XS[5] + 1.3 + 1.25 * k, YS[0] + 1.6
-    K.box('adobe', x - 0.4, y - 0.4, x + 0.4, y + 0.4, -0.2, 0.6)
-    K.box('stone', x - 0.45, y - 0.45, x + 0.45, y + 0.45, 0.6, 0.72)
-    K.opening('shade', x, y - 0.4, 0.15, 0.24, 0.24, 0.0, -1.0, 'round', 0.1)
-for k in range(4):
-    x, y = XS[5] + 1.3 + 1.25 * k, YS[0] + 3.0
+for x, y in [(XS[5] + 1.3 + 1.25 * k, YS[0] + 1.6) for k in range(6)] + [(XS[5] + 1.3 + 1.25 * k, YS[0] + 3.0) for k in range(4)]:
     K.box('adobe', x - 0.4, y - 0.4, x + 0.4, y + 0.4, -0.2, 0.6)
     K.box('stone', x - 0.45, y - 0.45, x + 0.45, y + 0.45, 0.6, 0.72)
     K.opening('shade', x, y - 0.4, 0.15, 0.24, 0.24, 0.0, -1.0, 'round', 0.1)
@@ -176,19 +170,20 @@ for k in range(4):
 # ------------------------------------------------------------------ the I-shaped ball court in its banks
 K.band('stone', COURT, -0.3, 1.05, 0.8)
 K.band('adobe', offset_outline(COURT, 0.6), -0.3, 0.55, 1.1)
-for x in (-12.0, 12.0):                                                    # the stones set at its ends' middles
+for x in (-10.0, 12.0):                                                    # the stones set at its ends' middles
     K.box('stone', x - 0.35, -16.85, x + 0.35, -16.15, -0.2, 0.35)
-K.box('stone', -0.4, -16.9, 0.4, -16.1, -0.2, 0.25)
+K.box('stone', 0.6, -16.9, 1.4, -16.1, -0.2, 0.25)
 
 # ------------------------------------------------------------------ the Mound of the Cross and the round mounds at its arms' ends
 for a in range(4):
     c, s_ = math.cos(a * math.pi / 2), math.sin(a * math.pi / 2)
-    K.turned_box('stone', CX_ + c * 2.4, CY_ + s_ * 2.4, 3.6, 2.2, -0.3, 0.9 + 0.03 * (a % 2), a * math.pi / 2)
-    lathe(f'mound{a}', M['pqStone'], [(1.3 * S, -0.3 * S), (1.3 * S, 0.2 * S), (0.9 * S, 0.55 * S), (0.0, 0.65 * S)], PL.p(CX_ + c * 5.6, CY_ + s_ * 5.6, 0.0), segs=20)
+    K.turned_box('stone', CX_ + c * 2.0, CY_ + s_ * 2.0, 3.0, 2.2, -0.3, 0.9, a * math.pi / 2)
+    lathe(f'mound{a}', M['pqStone'], [(1.1 * S, -0.3 * S), (1.1 * S, 0.2 * S), (0.75 * S, 0.5 * S), (0.0, 0.6 * S)], PL.p(CX_ + c * 4.6, CY_ + s_ * 4.6, 0.0), segs=20)
 K.box('stone', CX_ - 1.1, CY_ - 1.1, CX_ + 1.1, CY_ + 1.1, -0.3, 1.0)
 
 # ------------------------------------------------------------------ mesquite and creosote scrub; visitors on the paths
-SCRUB = [(-27.0, 4.0), (-26.5, 12.0), (25.5, 2.0), (26.0, 9.0), (-6.0, -25.0), (5.0, -26.0), (21.0, -18.0), (-28.0, -6.0), (19.0, 21.5), (-14.0, 24.0), (8.0, 24.0)]
+SCRUB = [(-27.0, 4.0), (-26.5, 12.0), (25.5, 2.0), (26.0, 9.0), (-6.0, -25.0), (5.0, -26.0), (21.0, -18.0), (-28.0, -6.0), (19.0, 21.5), (-14.0, 24.0), (8.0, 24.0), (24.0, -14.0), (-26.0, -2.0),
+         (18.0, -22.5), (0.0, -27.0), (-12.0, -25.0), (-25.0, 14.0)]
 for k, (x, y) in enumerate(SCRUB):
     if PL.r(x, y) < PL.reach - 2.5:
         c = PL.p(x, y, 0.0)

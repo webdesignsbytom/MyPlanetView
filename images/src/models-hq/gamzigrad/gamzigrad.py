@@ -59,7 +59,7 @@ TOWERS = [(-9.0, -28.6, 6.2, 12.0), (9.0, -28.6, 6.2, 11.5), (-21.5, -28.4, 5.6,
           (-XW, YK, 6.8, 4.5), (XW, YK, 6.8, 3.8), (0.0, YK + 2.4, 6.0, 3.2)]
 OX, OF, OK = 23.0, -13.0, 12.0                  # the older wall: sides, front, where its sides stop
 TPX0, TPX1, TPY0, TPY1, TPZ = -18.0, -6.0, 3.0, 17.5, 3.0      # the temple's podium
-PAL = (4.0, 22.0, 0.0, 19.0)                    # the palace's outer walls: x0, x1, y0, y1
+PAL = (4.0, 21.0, 0.0, 19.0)                    # the palace's outer walls: x0, x1, y0, y1
 APX, APY, APR = 13.0, 19.0, 4.0                 # the hall's apse
 PATHS = [([(0.0, -64.0), (0.0, -24.0), (0.0, -8.0), (-12.0, -6.0), (-12.0, -1.0)], 4.0), ([(0.0, -8.0), (14.0, -6.0), (14.0, 2.0)], 3.0)]
 
@@ -188,8 +188,8 @@ K.opening('shade', 0.0, YF - WT / 2, 7.6, 0.9, 1.1, 0.0, -1.0, 'round', 0.25)
 
 # ------------------------------------------------------------------ the older fortification: its low ruined wall and small square towers
 for sx in (-1, 1):
-    ruin_run('old', sx * 2.0, OF, sx * OX, OF, 2.4, lambda t: 2.0 - 0.8 * t, step=1.8, q=0.4)
-    ruin_run('old', sx * OX, OF, sx * OX, OK, 2.4, lambda t: 1.8 - 1.2 * t + 0.4 * math.sin(11.0 * t), step=1.8, q=0.4)
+    ruin_run('old', sx * 2.0, OF, sx * OX, OF, 2.4, lambda t: 2.0 - 0.8 * t, step=1.8, q=0.4, off=0.07)
+    ruin_run('old', sx * OX, OF, sx * OX, OK, 2.4, lambda t: 1.8 - 1.2 * t + 0.4 * math.sin(11.0 * t), step=1.8, q=0.4, off=0.07)
     for x, y in ((sx * 12.0, OF - 2.6), (sx * OX, OF), (sx * (OX + 2.6), 2.0)):
         K.box('old', x - 2.6, y - 2.6, x + 2.6, y + 2.6, -0.5, rng.choice((1.5, 1.9, 2.3, 2.7)))
 

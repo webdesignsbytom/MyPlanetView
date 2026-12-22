@@ -21,8 +21,32 @@ rng = random.Random(1232)
 PL = Plan(0.03, origin=(0.0, 0.0))
 S = PL.S
 
-M['ivRock'] = cavity(layered('ivRock', ['#dad2c0', '#c9c0ab', '#e3dccc', '#bdb49e', '#d5ccb8'], scale=0.314 / (2.7 * S), distortion=1.4, rough=0.9, bump=0.6,
-                             bump_scale=70), 0.05, 0.5)
+def streaked(mat, colour, size):
+    """Dark weathering streaks running down a rock face: a noise stretched upright mixes in `colour`."""
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    base = n['Principled BSDF'].inputs['Base Color']
+    src = base.links[0].from_socket
+    coord = [x for x in n if x.bl_idname == 'ShaderNodeTexCoord'][0]
+    mp, noise, ramp, mix = n.new('ShaderNodeMapping'), n.new('ShaderNodeTexNoise'), n.new('ShaderNodeValToRGB'), n.new('ShaderNodeMix')
+    mp.inputs['Scale'].default_value = (1.0 / size, 1.0 / size, 0.12 / size)
+    noise.inputs['Scale'].default_value = 1.0
+    noise.inputs['Detail'].default_value = 4.0
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.52, 0.72
+    ramp.color_ramp.elements[1].color = (0.75, 0.75, 0.75, 1.0)
+    mix.data_type = 'RGBA'
+    l.new(coord.outputs['Object'], mp.inputs['Vector'])
+    l.new(mp.outputs['Vector'], noise.inputs['Vector'])
+    l.new(noise.outputs['Fac'], ramp.inputs['Fac'])
+    l.new(ramp.outputs['Color'], mix.inputs['Factor'])
+    l.new(src, mix.inputs[6])
+    mix.inputs[7].default_value = lin(colour)
+    l.new(mix.outputs[2], base)
+    return mat
+
+
+M['ivRock'] = cavity(streaked(layered('ivRock', ['#d6cdb8', '#bfb59e', '#e0d8c6', '#b0a68e', '#d0c6b0'], scale=0.314 / (2.7 * S), distortion=2.2, rough=0.9,
+                                      bump=0.7, bump_scale=70), '#8f8a7c', 2.2 * S), 0.05, 0.45)
+M['ivBoulder'] = cavity(material('ivBoulder', '#a99f88', 0.95, vary='#958b75', vary_scale=8, bump=0.6, bump_scale=60), 0.05, 0.5)
 M['ivWall'] = cavity(rubble('ivWall', '#d8ccb2', '#ab9e83', 0.6, 0.3, S, vary='#c9bb9e'), 0.03, 0.45)
 M['ivIron'] = material('ivIron', '#3b3f44', 0.45, metallic=0.6)
 M['ivWood'] = cavity(material('ivWood', '#7a5a3c', 0.8, vary='#6b4f35', vary_scale=20), 0.02, 0.5)
@@ -40,7 +64,7 @@ ALCOVES = [(-4.0, 12.8, 12.0, 8.5, 2.5),         # the Holy Virgin: middle x, fl
            (8.0, 18.5, 3.4, 2.8, 1.0)]           # a cell
 RIVER0, RIVER1, WL = -22.0, -12.0, -1.0          # the river's banks and water
 FOOT = 4.2                                       # the scree's top at the cliff's foot
-PATH = [(-60.0, -2.0), (-34.0, -3.0), (-25.0, 1.0), (-16.0, 1.5), (0.0, 1.0), (14.0, 2.0), (30.0, 4.5), (60.0, 9.0)]
+PATH = [(-60.0, -6.0), (-34.0, -6.0), (-25.0, -2.5), (-16.0, -2.5), (0.0, -2.0), (14.0, -1.0), (30.0, 1.5), (60.0, 6.0)]
 BRIDGE_X = -22.0
 
 
@@ -103,7 +127,7 @@ def pick(z, nz, x, y):
     if Y > RIVER1 + 1.2:
         if nz < 0.7:
             return 3
-        return 3 if math.sin(X * 0.5 + 1.3 * math.sin(Y * 0.4)) + math.sin(Y * 0.7 + X * 0.2) > 0.2 - 0.12 * (Y - RIVER1) else 0
+        return 3 if math.sin(X * 0.5 + 1.3 * math.sin(Y * 0.4)) + math.sin(Y * 0.7 + X * 0.2) > 1.2 - 0.12 * (Y - RIVER1) else 0
     return 0
 
 
@@ -133,7 +157,9 @@ def face_d(X, z):
     band = z / 2.7 + 0.25 * math.sin(X * 0.08)
     f = band - math.floor(band)
     d = 0.6 * (1.0 - f) ** 3 + 0.35 * math.sin(X * 0.31 + z * 0.17) * math.sin(z * 0.9 + X * 0.05) + 0.2 * math.sin(X * 0.9 + 2.0 * z)
-    d += 0.7 * max(0.0, math.sin(X * 0.13 + 1.0)) * ease((z - 3.0) / 6.0)
+    d += (0.9 * max(0.0, math.sin(X * 0.13 + 1.0)) + 0.5 * math.sin(X * 0.05 + 2.0)) * ease((z - 3.0) / 6.0)
+    for xf, wf in ((-37.0, 0.8), (-19.0, 0.6), (-12.5, 0.5), (4.5, 0.7), (23.5, 0.6), (35.0, 0.9), (42.0, 0.5)):
+        d -= 0.9 * math.exp(-((X - xf - 0.6 * math.sin(z * 0.4)) / wf) ** 2)
     d += 1.1 * ease((z - ztop(X) + 4.5) / 3.0)
     for cx, cz, w, h, dep in ALCOVES:
         m = arch_inside((X - cx) / (w / 2), (z - cz) / h)
@@ -187,7 +213,7 @@ K.parapet([(HX - 7.0, PY0), (HX + 2.5, PY0), (HX + 2.5, PY1)], HZ - 0.05, h=1.05
 for x in (HX - 6.6, HX + 2.1):
     K.box('iron', x - 0.08, PY0 + 0.1, x + 0.08, PY0 + 0.26, FOOT - 1.0, HZ - 0.25)
 SY = PY0 + 0.75                                     # the stair's middle line, along the face
-FL = [(-25.0, FOOT + 0.3, -16.5, 8.6), (-15.0, 8.6, HX - 7.0, HZ - 0.05)]
+FL = [(-25.0, talus(-25.0, SY) + 0.2, -16.5, 8.6), (-15.0, 8.6, HX - 7.0, HZ - 0.05)]
 for k, (xa, za, xb, zb) in enumerate(FL):
     n = int((zb - za) / 0.28)
     for i in range(n):
@@ -242,11 +268,13 @@ for k in range(22):
     K.blob('boulder', X, Y, talus(X, Y) + 0.2, rng.uniform(0.6, 1.3), squat=0.7)
 for k, (x, z) in enumerate(((-34.0, 8.2), (-30.0, 13.6), (-18.0, 16.2), (-12.0, 5.6), (3.0, 10.9), (11.0, 13.6), (22.0, 10.9), (25.0, 19.0), (36.0, 8.2),
                             (-38.0, 18.9), (14.0, 21.6), (-20.0, 24.0))):
-    p = PL.p(x, face_y(x, z) - 0.4, z)
-    tree(f'ledgeBush{k}', p.x, p.y, h=rng.uniform(1.6, 2.6) * S, r=rng.uniform(0.9, 1.4) * S, z=p.z, mat='leafDark' if k % 2 else 'leaf')
-for k in range(40):
-    X = rng.uniform(-44.0, 44.0)
-    Y = rng.uniform(yc(X) + 6.0, 46.0)
+    y = face_y(x, z) - 0.3
+    for j in range(3):
+        K.blob('bush' if k % 2 else 'bushDark', x + rng.uniform(-0.9, 0.9), y - rng.uniform(0.0, 0.5), z + rng.uniform(0.1, 0.6), rng.uniform(0.6, 1.0), squat=0.8)
+OAKS = [(X + rng.uniform(-2.5, 2.5), Y + rng.uniform(-2.0, 2.0)) for X in range(-44, 45, 8) for Y in range(10, 48, 7)]
+for k, (X, Y) in enumerate(OAKS):
+    if Y < yc(X) + 6.0:
+        continue
     h = rng.uniform(9.0, 12.5)
     r = h * 0.36
     if PL.r(X, Y) > PL.reach - 1.25 * r - 0.5:
@@ -257,9 +285,10 @@ for k, (x, y, h, r) in enumerate(((-38.0, -5.0, 8.0, 3.0), (-42.0, 2.0, 9.0, 3.2
                                   (31.0, -29.0, 7.0, 2.6), (8.0, -30.0, 5.5, 2.2))):
     p = PL.p(x, y, gh(x, y))
     tree(f'tree{k}', p.x, p.y, h=h * S, r=r * S, z=p.z, mat='leaf' if k % 2 else 'leafDark')
-K.people([(BRIDGE_X, -17.5, BZ0), (-30.0, -2.0, talus(-30.0, -2.0)), (2.0, 1.0, talus(2.0, 1.0)), (-21.0, SY, 6.0), (-11.0, SY, 10.7), (HX - 4.0, PY0 + 1.0, HZ),
-          (20.0, 2.5, talus(20.0, 2.5)), (-6.0, -28.0, 0.3)], PL.people_scale(), seed=1232)
-K.build({'wall': M['ivWall'], 'trim': M['ivWall'], 'shade': M['shadow'], 'iron': M['ivIron'], 'wood': M['ivWood'], 'boulder': M['ivRock']})
+K.people([(BRIDGE_X, -17.5, BZ0), (-30.0, -5.0, talus(-30.0, -5.0)), (2.0, -2.0, talus(2.0, -2.0)), (-20.75, SY, (FL[0][1] + 8.6) / 2), (-13.0, SY, 10.7),
+          (HX - 4.0, PY0 + 1.0, HZ), (20.0, -0.5, talus(20.0, -0.5)), (-6.0, -28.0, 0.3)], PL.people_scale(), seed=1232)
+K.build({'wall': M['ivWall'], 'trim': M['ivWall'], 'shade': M['shadow'], 'iron': M['ivIron'], 'wood': M['ivWood'], 'boulder': M['ivBoulder'], 'bush': M['leaf'],
+         'bushDark': M['leafDark']})
 
 R = Matrix.Rotation(math.radians(-18.0), 4, 'Z')
 for ob in [land] + list(set(bpy.data.objects) - BEFORE):
