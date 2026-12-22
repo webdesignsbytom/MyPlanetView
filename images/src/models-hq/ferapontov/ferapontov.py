@@ -162,9 +162,19 @@ def kokoshnik(x, y, nx, ny, z, w, h, depth=2.0, niche=True):
     """A keel-arched gable (a zakomara, a kokoshnik) standing on a wall at z, running `depth` back into the
     roof, its edge capped in shingle; a keel-headed niche in it."""
     K.relief('white', x, y, nx, ny, -depth, 0.05, [(u, z + v) for u, v in keel(w, h)])
-    K.relief('shingle', x, y, nx, ny, -depth - 0.2, 0.38, [(u, z + v) for u, v in keel_band(w + 0.55, h + 0.42, w - 0.1, h - 0.08)])
+    K.relief('shingle', x, y, nx, ny, -depth - 0.2, 0.38, [(u, z + v) for u, v in keel_band(w + 0.4, h + 0.32, w - 0.1, h - 0.08)])
     if niche:
         K.relief('recess', x, y, nx, ny, -0.1, 0.09, [(u, z + 0.45 + v) for u, v in keel(w * 0.34, h * 0.55)])
+
+
+def valleys(ax, ay, bx, by, z, depth, h=1.3):
+    """The roof's shingle between the feet of a row of kokoshniks along the wall from (ax, ay) to (bx, by),
+    its outward normal to the right, so no deep dark slot shows between them; the east and west walls'
+    a few centimetres higher, so two walls' pieces never share a top where they meet at a corner."""
+    length = math.hypot(bx - ax, by - ay)
+    nx, ny = (by - ay) / length, -(bx - ax) / length
+    top = z + h + 0.04 * round(abs(nx))
+    K.relief('shingle', (ax + bx) / 2, (ay + by) / 2, nx, ny, -depth + 0.2, -0.25, [(-length / 2, z), (length / 2, z), (length / 2, top), (-length / 2, top)])
 
 
 def onion(name, mat, x, y, z0, r, h):
@@ -259,6 +269,7 @@ for (ax, ay), (bx, by) in zip(BODY, BODY[1:] + BODY[:1]):
         t = (k + 0.5) / 3
         px, py = ax + (bx - ax) * t, ay + (by - ay) * t
         kokoshnik(px, py, nx, ny, CH - 0.1, length / 3 - 0.45, 3.9, depth=2.2)
+    valleys(ax, ay, bx, by, CH - 0.1, 2.2)
         if nx > -0.5:                                                           # the apses cover the east wall's windows
             K.window(px, py, 9.3, 0.75, 1.6, nx, ny, shape='round', frame='trim', glass='glass', sill=False, bars=False, depth=0.5)
             if not (ny < -0.5 and k == 1):
@@ -287,6 +298,7 @@ for (ax, ay), (bx, by) in zip(PO, PO[1:] + PO[:1]):
     nx, ny = (by - ay) / length, -(bx - ax) / length
     for t in (0.25, 0.75):
         kokoshnik(ax + (bx - ax) * t, ay + (by - ay) * t, nx, ny, 16.5, 3.7, 2.9, depth=1.6)
+    valleys(ax, ay, bx, by, 16.5, 1.6, h=1.0)
 K.hip('shingle', CCX - PW, CCY - PW, CCX + PW, CCY + PW, 16.55, 2.2, over=0.15)
 drum('mainDrum', CCX, CCY, 17.4, 25.4, 2.5)
 onion('mainDome', M['fpShingle'], CCX, CCY, 25.5, 2.9, 6.8)
@@ -347,6 +359,7 @@ for y, ny in ((GY0, -1.0), (GY1, 1.0)):
 facade(GX0, GY0, GX1, GY0, 0.8, 7.6, 4, lesene=0.6)
 for x in (5.5, 10.0, 14.5):
     kokoshnik(x, GY0, 0.0, -1.0, 7.5, 4.0, 2.9, depth=1.6)
+valleys(GX0, GY0, GX1, GY0, 7.5, 1.6, h=1.0)
 kokoshnik(GX0, (GY0 + GY1) / 2, -1.0, 0.0, 7.5, 3.6, 2.6, depth=1.4)
 K.hip('shingle', GX0, GY0, GX1, GY1, 7.55, 2.6, over=0.3)
 for x in (7.0, 13.0):

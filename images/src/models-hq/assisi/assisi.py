@@ -478,6 +478,21 @@ for k, (X, Y, h) in enumerate(((-47.0, -20.0, 12.0), (-52.0, -14.5, 10.5), (-45.
         c = PL.p(X, Y, H(X, Y))
         cypress(f'cypress{k}', c.x, c.y, h=h * S, r=1.25 * S, z=c.z)
 
+# ------------------------------------------------------------------ the holm oaks and cypresses on the hilltop behind the nave
+hr = random.Random(2298)
+k = 0
+for X in range(-44, -4, 7):
+    for Y in range(11, 50, 7):
+        X_, Y_ = X + hr.uniform(-2.0, 2.0), Y + hr.uniform(-2.0, 2.0)
+        if PL.r(X_, Y_) > PL.reach - 4.0 or Y_ < 9.5 or hr.random() < 0.15:
+            continue
+        c = PL.p(X_, Y_, H(X_, Y_))
+        if hr.random() < 0.3:
+            cypress(f'hillCypress{k}', c.x, c.y, h=hr.uniform(10.0, 13.0) * S, r=1.25 * S, z=c.z)
+        else:
+            tree(f'holmOak{k}', c.x, c.y, h=hr.uniform(7.5, 9.5) * S, r=hr.uniform(3.0, 3.8) * S, mat='leafDark', z=c.z)
+        k += 1
+
 # ------------------------------------------------------------------ people: the lawn, the stairs, the lower piazza, the terraces
 spots = [(-35.5, -4.0, TOP), (-36.5, 2.5, TOP), (-41.5, -7.0, TOP), (-43.5, 4.0, TOP), (-34.5, 6.5, TOP)]
 spots += [(X0 - TREAD * 2.5, -12.3, TOP - RISE * 2), (XL + TREAD * 4.5, -15.1, TOP - RISE * 14)]
