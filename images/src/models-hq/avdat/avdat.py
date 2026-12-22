@@ -329,6 +329,12 @@ ruin(FX0 + 4.0, FY1 - 6.0, FX1 - 4.0, FY1 - 6.0, 0.8, 1.6, gaps=(0.3, 0.7))
 for k in range(5):
     y = FY0 + 4.0 + (FY1 - FY0 - 8.0) * k / 4
     ruin(FX1 - 1.0, y, FX1 - 6.0, y, 0.8, 1.7)
+for y in (-13.0, -6.0, 6.0, 13.0):                                               # and along the west wall, the gate's lane left open
+    ruin(FX0 + 1.0, y, FX0 + 6.0, y, 0.8, 1.5)
+ruin(FX0 + 6.0, -16.5, FX0 + 6.0, -3.0, 0.8, 1.3, gaps=(0.5,))
+ruin(FX0 + 6.0, 3.0, FX0 + 6.0, 16.5, 0.8, 1.3, gaps=(0.5,))
+for x, y in ((14.0, -6.0), (27.0, 7.0), (36.0, -9.0)):                          # tumbled blocks in the yard
+    blocks(x, y, rng.uniform(0, math.pi), 0.8, 5)
 for x, y in ((12.0, 2.0), (30.0, -4.0)):
     K.box('trim', x - 1.5, y - 1.5, x + 1.5, y + 1.5, H - 0.3, H + 0.5)
     K.box('shade', x - 0.8, y - 0.8, x + 0.8, y + 0.8, H + 0.15, H + 0.53)
