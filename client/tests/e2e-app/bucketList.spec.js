@@ -96,8 +96,9 @@ test.describe('The bucket list', () => {
     await expect(hero.locator('[data-bucket-print]').last()).toHaveAttribute('data-bucket-print', 'tandem-skydive');
     await expect(hero.locator('[data-bucket-postmark]')).toBeVisible();
     // A green one on the prints' left, beside the skydive's print and clear of the words, with
-    // nothing past the page's sides (20 Dec 2026, the user's wish)
-    const green = hero.locator('[data-bucket-postmark-third]');
+    // nothing past the page's sides (20 Dec 2026, the user's wish): Peru's country stamp, for
+    // Machu Picchu, since 22 Dec 2026
+    const green = hero.locator('[data-bucket-stamp="PE"]');
     await expect(green).toBeVisible();
     const greenBox = await green.boundingBox();
     const skydive = await hero.locator('[data-bucket-print]').last().boundingBox();
@@ -106,7 +107,7 @@ test.describe('The bucket list', () => {
     expect(greenBox.x).toBeGreaterThanOrEqual(0);
     const words = await hero.locator('h1 ~ p').boundingBox();
     const clear = greenBox.x >= words.x + words.width || greenBox.y >= words.y + words.height;
-    expect(clear, 'the green postmark clear of the words').toBe(true);
+    expect(clear, 'the green stamp clear of the words').toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     await expect(hero).not.toContainText('Photo');
     await expect(statOf(page, 'done')).toHaveText('2 Completed adventures');

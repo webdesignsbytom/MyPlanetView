@@ -204,7 +204,9 @@ describe('share links', () => {
     signOut();
     expect((await get('/api/shared/K7QXM2PA9RTW/moments')).data.moments.some((m) => m.id === 'moment-party')).toBe(false);
     expect((await get('/api/shared/K7QXM2PA9RTW/subdivisions', { country: 'US' })).data.subdivisions).toHaveLength(3);
-    expect((await get('/api/shared/K7QXM2PA9RTW/subdivisions', { country: 'AQ' })).status).toBe(400);
+    // Antarctica's map has no states; a magnetic pole has no map
+    expect((await get('/api/shared/K7QXM2PA9RTW/subdivisions', { country: 'AQ' })).data.subdivisions).toEqual([]);
+    expect((await get('/api/shared/K7QXM2PA9RTW/subdivisions', { country: 'QS' })).status).toBe(400);
     expect((await get('/api/shared/K7QXM2PA9RTW/pins', { country: 'FR' })).data.pins.map((p) => p.id)).toEqual(['pin-paris']);
     expect((await get('/api/shared/K7QXM2PA9RTW/pins/pin-paris')).data.pin.visits).toHaveLength(2);
     db().pins[0].hidden = true;

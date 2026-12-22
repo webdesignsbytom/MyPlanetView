@@ -74,51 +74,54 @@ function CountryMapList({ areas, statuses, pins, word, models = [], readOnly = f
 
   return (
     <>
-      <section className='grid gap-1'>
-        <ListHeading
-          note={
-            <p className='text-sm text-atlas-cream' data-list-state-count=''>
-              <span aria-hidden='true'>
-                {visited}/{total} visited
-              </span>
-              <span className='sr-only'>
-                {visited} of {total} {many} visited
-              </span>
+      {/* A map with no states (Antarctica's, the North Pole's: 22 Dec 2026) has no states' list */}
+      {total ? (
+        <section className='grid gap-1'>
+          <ListHeading
+            note={
+              <p className='text-sm text-atlas-cream' data-list-state-count=''>
+                <span aria-hidden='true'>
+                  {visited}/{total} visited
+                </span>
+                <span className='sr-only'>
+                  {visited} of {total} {many} visited
+                </span>
+              </p>
+            }
+          >
+            {`${many[0].toUpperCase()}${many.slice(1)}`}
+          </ListHeading>
+          {states.length ? (
+            <ul className={LIST}>
+              {states.map((area) => {
+                const status = statuses.get(area.code);
+                const words = (
+                  <>
+                    <span className='break-words'>{area.name}</span>
+                    <span className='sr-only'>{status ? VISIT_STATUS_LABELS[status] : 'Not been yet'}</span>
+                    <StatusRing status={status} />
+                  </>
+                );
+                return (
+                  <li key={area.code} className='grid' data-list-state={area.code}>
+                    {readOnly ? (
+                      <p className={`${LINE} grid-cols-[minmax(0,1fr)_auto]`}>{words}</p>
+                    ) : (
+                      <button type='button' onClick={(e) => onOpenState(area.code, e.currentTarget)} className={`${ROW} grid-cols-[minmax(0,1fr)_auto]`}>
+                        {words}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className='px-2 pt-1 text-base text-atlas-cream' data-list-none='states'>
+              None visited yet.
             </p>
-          }
-        >
-          {`${many[0].toUpperCase()}${many.slice(1)}`}
-        </ListHeading>
-        {states.length ? (
-          <ul className={LIST}>
-            {states.map((area) => {
-              const status = statuses.get(area.code);
-              const words = (
-                <>
-                  <span className='break-words'>{area.name}</span>
-                  <span className='sr-only'>{status ? VISIT_STATUS_LABELS[status] : 'Not been yet'}</span>
-                  <StatusRing status={status} />
-                </>
-              );
-              return (
-                <li key={area.code} className='grid' data-list-state={area.code}>
-                  {readOnly ? (
-                    <p className={`${LINE} grid-cols-[minmax(0,1fr)_auto]`}>{words}</p>
-                  ) : (
-                    <button type='button' onClick={(e) => onOpenState(area.code, e.currentTarget)} className={`${ROW} grid-cols-[minmax(0,1fr)_auto]`}>
-                      {words}
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className='px-2 pt-1 text-base text-atlas-cream' data-list-none='states'>
-            None visited yet.
-          </p>
-        )}
-      </section>
+          )}
+        </section>
+      ) : null}
       {readOnly && landmarks.length ? (
         <section className='grid gap-1'>
           <ListHeading>Landmarks</ListHeading>

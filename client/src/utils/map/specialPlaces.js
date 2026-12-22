@@ -35,6 +35,16 @@ export const isAntarctic = (code) => ANTARCTIC_CODES.includes(code);
 // Indonesia: regionPlaces.js)
 export const PARENT_PLACE = Object.freeze({ XS: 'AQ', ...REGION_PARENT });
 
+// The special places with a map of their own (22 Dec 2026, the user's wish): Antarctica, seen
+// from above the South Pole, which the South Pole opens too, and the North Pole, the Arctic
+// round it (the client's utils/map/countryMaps/AQ.js and XN.js). The magnetic poles have none.
+const POLAR_MAP_OF = Object.freeze({ AQ: 'AQ', XS: 'AQ', XN: 'XN' });
+/** The map a special place opens ('AQ' or 'XN'), or null. */
+export const polarMapOf = (code) => POLAR_MAP_OF[code] ?? null;
+// A pin, or a moment's spot, at the North Pole goes anywhere north of this: the last degree,
+// where the ski trips to the pole start (22 Dec 2026, the user's decision)
+export const LAST_DEGREE = 89;
+
 /** The codes plus the parents they imply, each once. */
 export const withParentPlaces = (codes) => [
   ...new Set(codes.flatMap((code) => (PARENT_PLACE[code] ? [code, PARENT_PLACE[code]] : [code]))),

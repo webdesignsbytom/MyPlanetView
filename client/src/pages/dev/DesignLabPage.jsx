@@ -44,6 +44,8 @@ import WhereNextSample from '@/components/designLab/WhereNextSample';
 import FlightLogSample from '@/components/designLab/FlightLogSample';
 import PlanTripSample from '@/components/designLab/PlanTripSample';
 import YearRecapSample from '@/components/designLab/YearRecapSample';
+import PostcardMakerSample from '@/components/designLab/PostcardMakerSample';
+import { POSTCARD_MAKER_DESIGNS } from '@/utils/designLab/postcardMakerOptions';
 import BackToTop from '@/components/designLab/BackToTop';
 import {
   ShareLinkChatSample,
@@ -63,6 +65,7 @@ const NOTHING = () => {};
 // (22 Dec 2026, the user's wish: "add some selector buttons at the top of the dev page so i dont
 // have to keep scrolling to sections"). A new section goes here too
 const SECTIONS = Object.freeze([
+  { id: 'lab-postcard-maker', name: 'Postcard maker' },
   { id: 'lab-year-recap', name: 'Year in travel' },
   { id: 'lab-flight-log', name: 'Flight log' },
   { id: 'lab-plan-trip', name: 'Plan a trip' },
@@ -215,6 +218,32 @@ function DesignLabPage() {
         </nav>
       </header>
 
+      {/* 22 Dec 2026, the user's wish: "need some redesign for the postcard creation page .. do them
+          in the dev page as usual". Each drawn as its dialog, one to a row */}
+      <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-postcard-maker'>
+        <h2 id='lab-postcard-maker' className='font-atlas text-2xl text-ground-title'>
+          Send a postcard
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          The postcard maker’s design, folding tickets, the one now on the site, drawn as its dialog with a postcard from Russia. Every choice works and the card follows it (it takes a moment to draw the first time); Cancel, Send and the close stamp do nothing here. Tick “As wide as a phone” to see it on one.
+        </p>
+        <ol className='grid gap-y-12'>
+          {POSTCARD_MAKER_DESIGNS.map((design, i) => (
+            <li key={design.id} className='grid content-start gap-3' data-lab-postcard-maker-design={design.id}>
+              <h3 className='text-base font-semibold text-ground-title'>
+                {i + 1}. {design.name}
+              </h3>
+              <p className='max-w-3xl text-sm text-ground-muted'>{design.about}</p>
+              <div className='grid' data-keep-navy=''>
+                <PostcardMakerSample design={design.id} narrow={phone} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {divider()}
+
       {/* 22 Dec 2026, the user's wish: "the year in travel container needs redesigning ... try some
           with a few images in small on the page to show whats to come". Each its tag, then the
           dialog on its cover, on the dimmed map's dark (data-keep-navy), one to a row */}
@@ -223,7 +252,7 @@ function DesignLabPage() {
           Your year in travel
         </h2>
         <p className='max-w-2xl text-sm'>
-          The tag the map shows in December and January, then the dialog it opens, on its first slide, drawn several ways with small pictures of what’s coming (the year’s photos, a poster, its passport stamps). The last, marked (now), is the one the site has. A made-up year: 8 countries, 214 photos, 23 stamps, 4 trips, from the test photos. Nothing works here. Tick “As wide as a phone” to see them on one.
+          The tag the map shows in December and January, then the dialog it opens, on its first slide, as the site has it, with small pictures of what’s coming (the year’s photos, a poster, its passport stamps). A made-up year: 8 countries, 214 photos, 23 stamps, 4 trips, from the test photos. Nothing works here. Tick “As wide as a phone” to see them on one.
         </p>
         <ol className='grid gap-y-12'>
           {YEAR_RECAP_DESIGNS.map((design, i) => (
@@ -250,7 +279,7 @@ function DesignLabPage() {
           The flight log
         </h2>
         <p className='max-w-2xl text-sm'>
-          The map’s Flight log, first as it is now, then new designs, each with your own numbers (90 flights, 63 airports) but eleven made-up flights and their ten airports, in miles. The folds and “Show all” work; the plus, Add flights and the bins do nothing here. Tick “As wide as a phone” to see them on one.
+          The map’s Flight log, first as it is now, then new designs, each with your own numbers (90 flights, 63 airports) but eleven made-up flights and their ten airports, in miles. The folds work; the plus and the bins do nothing here. Tick “As wide as a phone” to see them on one.
         </p>
         <ol className='grid gap-y-12'>
           {FLIGHT_LOG_DESIGNS.map((design, i) => (
@@ -274,7 +303,7 @@ function DesignLabPage() {
           Plan a trip
         </h2>
         <p className='max-w-2xl text-sm'>
-          The map’s trip planner, opened from Peru’s ticket, first as it is now, then new designs. The new ones start filled in (Peru and Bolivia, 4 to 18 May 2027, two stops); their “Add a stop” adds the next made-up stop in turn, where the real one opens the stop form. The fields, stops and steps work; Cancel, Create trip and the close stamp do nothing, and nothing is saved. Tick “As wide as a phone” to see them on one.
+          The map’s trip planner, opened from Peru’s ticket, in new designs. They start filled in (Peru and Bolivia, 4 to 18 May 2027, two stops); their “Add a stop” adds the next made-up stop in turn, where the real one opens the stop form. The fields, stops and steps work; Cancel, Create trip and the close stamp do nothing, and nothing is saved. Tick “As wide as a phone” to see them on one.
         </p>
         <ol className='grid grid-cols-[repeat(auto-fill,minmax(min(100%,30rem),1fr))] gap-x-8 gap-y-12'>
           {PLAN_TRIP_DESIGNS.map((design, i) => (

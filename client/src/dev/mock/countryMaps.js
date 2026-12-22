@@ -8,13 +8,13 @@ import { atLeast, canSeePhoto, countryExists, photoThumbUrl } from './views';
 import { spotFitsPlace } from './momentSpots';
 import { serverText } from '@/utils/regex/regex';
 import { parseMomentDate } from '@/utils/moments/momentDates';
-import { isSpecialPlace, withParentPlaces } from '@/utils/map/specialPlaces';
+import { isSpecialPlace, polarMapOf, withParentPlaces } from '@/utils/map/specialPlaces';
 import { UK, isUkNation, placeOnMap } from '@/utils/map/ukNations';
 import { ukNationAt } from '@/utils/map/ukNationLookup';
 
 export const MESSAGES = {
   mapNotFound: "That map doesn't exist, or it hasn't been shared with you.",
-  countryMapNotFound: 'Only a country has a map of its own.',
+  countryMapNotFound: 'That place has no map of its own.',
   subdivisionNotFound: "That state or province isn't on any country's map.",
   invalidStatus: 'Choose visited, lived there or want to go.',
   pinNotFound: "That pin doesn't exist, or it hasn't been shared with you.",
@@ -23,7 +23,7 @@ export const MESSAGES = {
   notes: 'A note is text, up to 2,000 characters.',
   position: 'A pin needs a place on the map: a latitude and a longitude.',
   hidden: 'hidden must be true or false.',
-  wrongCountry: "That spot isn't in this country. Put the pin inside it.",
+  wrongCountry: "That spot isn't in this place. Put the pin inside it.",
   pinsFull: 'A map can have up to 1,000 pins.',
   visitsFull: 'A pin can have up to 100 visits.',
   date: "A visit's date is a year (2019), a month (2019-06) or a day (2019-06-14), from 1800 to 2200, with DAY, MONTH or YEAR saying how much of it is known. Leave it empty if you're not sure.",
@@ -45,7 +45,8 @@ const state = (code) => (typeof code === 'string' && Object.hasOwn(SUBDIVISIONS,
 export function countryMapOf(code, splitUk) {
   if (typeof code !== 'string' || !countryExists(code)) return null;
   const place = isUkNation(code) ? (splitUk ? code : UK) : placeOnMap(code, false);
-  return isSpecialPlace(place) ? null : place;
+  // Antarctica (the South Pole's too) and the North Pole have maps (22 Dec 2026, the user's wish)
+  return isSpecialPlace(place) ? polarMapOf(place) : place;
 }
 
 const onCountryMap = (code, country) => {

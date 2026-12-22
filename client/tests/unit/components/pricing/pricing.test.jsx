@@ -7,7 +7,7 @@ import PricingExtraMaps from '@/components/pricing/PricingExtraMaps';
 import PricingFeature from '@/components/pricing/PricingFeature';
 import PricingGifts from '@/components/pricing/PricingGifts';
 import PricingHero from '@/components/pricing/PricingHero';
-import { HERO_POSTMARK_FEET, HERO_POSTMARK_LEFT_INWARD, HERO_POSTMARK_RIGHT_INWARD } from '@/components/common/PageHero';
+import { HERO_POSTMARK_LEFT_INWARD, HERO_POSTMARK_RIGHT_INWARD } from '@/components/common/PageHero';
 import PricingCompare from '@/components/pricing/PricingCompare';
 import PricingChoose from '@/components/pricing/PricingChoose';
 import PricingQuestions from '@/components/pricing/PricingQuestions';
@@ -473,17 +473,19 @@ describe('PricingHero', () => {
     const prints = container.querySelector('[data-pricing-prints]');
     expect(prints.getAttribute('aria-hidden')).toBe('true');
     expect([...prints.querySelectorAll('[data-pricing-print]')].map((print) => print.dataset.pricingPrint)).toEqual(['fanjingshan', 'trunk-bay']);
-    // and two more (20 Dec 2026, the user's wishes): a green "All aboard" with wavy lines in the
-    // middle of the left print's top edge, and a blue "Bon voyage" across their feet
-    expect([...prints.querySelectorAll('[data-pricing-postmark]')].map((mark) => mark.dataset.pricingPostmark)).toEqual(['pass', 'plans', 'aboard', 'voyage']);
+    // and two country stamps, each its print's country (22 Dec 2026, the user's wish: "a combination
+    // of these country stamps and the little stamps"): China's for Fanjingshan, in the middle of the
+    // left print's top edge, and the United States' for Trunk Bay, across their feet
+    expect([...prints.querySelectorAll('[data-pricing-postmark]')].map((mark) => mark.dataset.pricingPostmark)).toEqual(['pass', 'plans']);
+    expect([...prints.querySelectorAll('[data-pricing-hero-stamp]')].map((mark) => mark.dataset.pricingHeroStamp)).toEqual(['CN', 'US']);
     // On phones moved in diagonally towards the prints, as About's (20 Dec 2026, the user's wish)
     const place = (name) => prints.querySelector(`[data-pricing-postmark="${name}"]`).getAttribute('class').split(/\s+/);
     for (const part of HERO_POSTMARK_LEFT_INWARD.split(' ')) expect(place('pass')).toContain(part);
     for (const part of HERO_POSTMARK_RIGHT_INWARD.split(' ')) expect(place('plans')).toContain(part);
-    expect(place('aboard')).toEqual(expect.arrayContaining(['postmark-green', 'sm:left-[31%]', 'sm:top-[8%]', '-translate-x-1/3', '-translate-y-1/2']));
-    expect(prints.querySelector('[data-pricing-postmark="aboard"]').getAttribute('viewBox')).toBe('0 0 300 200');
-    for (const part of HERO_POSTMARK_FEET.split(' ')) expect(place('voyage')).toContain(part);
-    expect(place('voyage')).toContain('postmark-blue');
+    const china = prints.querySelector('[data-pricing-hero-stamp="CN"]').getAttribute('class').split(/\s+/);
+    expect(china).toEqual(expect.arrayContaining(['sm:left-[31%]', 'sm:top-[8%]', '-translate-x-1/2', '-translate-y-1/2', 'stamp-cream-in-dark']));
+    expect(prints.querySelector('[data-pricing-hero-stamp="CN"]').textContent).toContain('CHINA');
+    expect(prints.querySelector('[data-pricing-hero-stamp="US"]').getAttribute('class')).toContain('stamp-cream-in-dark');
     // 19 Dec 2026, the user's wish: Cradle Mountain is never to be used on the site again
     expect(container.innerHTML).not.toContain('tasmanian-wilderness');
   });

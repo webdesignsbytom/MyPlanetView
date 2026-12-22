@@ -2,6 +2,7 @@ import React from 'react';
 // Utils
 import { homeShot } from '@/utils/home/homeShots';
 // Components
+import CountryStamp from '@/components/common/CountryStamp';
 import Postmark from '@/components/common/Postmark';
 // Styles: the deckle-edged prints and the postmarks' inks
 import '@/styles/prints.css';
@@ -18,6 +19,9 @@ const PLACES = {
 };
 // The postmark on the bigger print's outer top corner
 const POSTMARK = { plain: 'right-[10%] -top-6 rotate-12', flipped: 'left-[10%] -top-6 -rotate-12' };
+// The country stamp under the bigger print, over the smaller one's inner bottom corner, half on the
+// page (so in the cream ink in dark mode, .stamp-cream-in-dark), and its tilt
+const STAMP = { plain: { place: 'left-[30%] bottom-[-5%]', rotate: -8 }, flipped: { place: 'right-[30%] bottom-[-5%]', rotate: 8 } };
 
 /**
  * One picture of the site on a deckle-edged print, as a page's hero lays its photos (PrintsHero),
@@ -45,9 +49,10 @@ export function HomePrint({ shot, size = 'large', className = '', tilt = '' }) {
  * A feature's two pictures of the site (21 Dec 2026, the user's wish: "lots of images to show off
  * features"): the first bigger, the second over its lower corner, tilted apart, and a postmark on
  * the first's top corner (`postmark`: Postmark's `top`, `bottom`, `middle`, `waves` and its `ink`,
- * styles/prints.css postmark-<ink>). `flip` lays them the other way round.
+ * styles/prints.css postmark-<ink>), and a country stamp under them where they show a country
+ * (`stamp`: CountryStamp's `code` and `ink`; 22 Dec 2026). `flip` lays them the other way round.
  */
-function HomeShots({ name, shots, postmark = null, flip = false }) {
+function HomeShots({ name, shots, postmark = null, stamp = null, flip = false }) {
   const side = flip ? 'flipped' : 'plain';
   const [large, small] = shots;
   return (
@@ -66,6 +71,16 @@ function HomeShots({ name, shots, postmark = null, flip = false }) {
             data-home-postmark={name}
           />
         </span>
+      ) : null}
+      {stamp ? (
+        <CountryStamp
+          id={`home-${name}-stamp`}
+          code={stamp.code}
+          ink={stamp.ink}
+          rotate={STAMP[side].rotate}
+          className={`stamp-cream-in-dark absolute block h-auto w-[32%] ${STAMP[side].place}`}
+          data-home-country-stamp={stamp.code}
+        />
       ) : null}
     </div>
   );

@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(98)
 M['granite'] = masonry('segoviaGranite', '#a39b8d', '#6f685d', scale=150, rough=0.9, vary='#968e80')
 M['slopeS'] = material('castilianSlope', '#7c9a4c', 0.9, vary='#8fa65a', vary_scale=12, bump=0.3, bump_scale=120)
@@ -50,7 +50,7 @@ def pick(z, nz, x, y):
     return 0 if (nz > 0.8 or math.hypot(x, y) > 1.3) else 1
 
 
-land = terrain('ground', H, [M['slopeS'], M['earth'], M['squareS']], pick, rings=170, segs=430)
+land = ground_tile(H, [M['slopeS'], M['earth'], M['squareS']], pick, rings=300, segs=900)
 BEFORE = set(bpy.data.objects)
 
 

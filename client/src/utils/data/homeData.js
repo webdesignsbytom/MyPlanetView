@@ -49,11 +49,16 @@ export const homeIntroduction = {
 
 // The features, each a row of words beside pictures of the site (components/home/HomeFeature.jsx).
 // `points` are short lines with an icon each (`icon`, utils/data/svgIcons.js by name); `shots`
-// the pictures, the first the bigger (utils/home/homeShots.js keys), each with what it shows
+// the pictures, the first the bigger (utils/home/homeShots.js keys), each with what it shows;
+// `postmark` the postmark on them and `stamp`, where a picture shows a country, its country stamp
+// from the map's loading screen (22 Dec 2026, the user's wish: "a combination of these country
+// stamps and the little stamps ... relevant to the page")
 export const homeFeatures = [
   {
     id: 'album',
     postmark: { top: 'PHOTO', bottom: 'ALBUM', middle: 'globe', ink: 'red' },
+    // France's country stamp, as its second picture shows France (22 Dec 2026)
+    stamp: { code: 'FR', ink: 'deep' },
     kicker: 'Your photo album',
     title: 'Your travel album, organised by your map',
     paragraphs: [
@@ -115,6 +120,8 @@ export const homeFeatures = [
   {
     id: 'moments',
     postmark: { top: 'ONCE IN A', bottom: 'LIFETIME', middle: 'mountains', ink: 'green' },
+    // Kenya's country stamp, for the safari in its first picture (22 Dec 2026)
+    stamp: { code: 'KE', ink: 'orange' },
     kicker: 'Moments',
     title: 'The moments you only get once',
     paragraphs: [

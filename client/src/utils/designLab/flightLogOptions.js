@@ -1,6 +1,7 @@
 // Dev only (the design lab, pages/dev/DesignLabPage.jsx): the map's Flight log, drawn several ways
 // (22 Dec 2026, the user's wish: "and do the flight log and the plan a trip panels"). The first is
-// the log as it is now; the one the user picks will say (now).
+// the log as it is now; the one the user picks will say (now). Pilot's logbook, Side by side and
+// Year by year were deleted the same day at the user's word.
 
 // Made-up airports, as utils/flights/airports.js airportFrom gives them ({ code, name, city, place })
 export const SAMPLE_AIRPORTS = Object.freeze({
@@ -41,28 +42,13 @@ export const FLIGHT_LOG_DESIGNS = Object.freeze([
     about: 'The log as it is: four dashed number boxes, then “Add flights” with its round plus, then “Airports collected” and “Flights taken”, each folding away under its arrow (both open here), the flights as plain lines with a bin.',
   },
   {
-    id: 'logbook',
-    name: 'Pilot’s logbook',
-    about: 'The numbers as one band of big gold figures split by gold rules, the Moon line under it, and “Add flights” as a full button. The flights as a ruled logbook table, Date, Route, Flight and Distance, by year; the stamps in a row under it.',
-  },
-  {
     id: 'passes',
     name: 'Boarding passes',
     about: 'Every flight a slim boarding pass: the two airports’ codes large with a plane between and their cities under, the flight and the day on a stub behind a punched perforation, the distance at its end. The numbers as four ticket stubs; the airports as stamps on a cream passport page.',
   },
   {
-    id: 'split',
-    name: 'Side by side',
-    about: 'Two columns on a wide screen: down the left the numbers one under another and “Add flights”; on the right the flights, newest first, each a row with a route line between its airports. The stamps across the foot. On a phone, one column.',
-  },
-  {
-    id: 'years',
-    name: 'Year by year',
-    about: 'The flights grouped under each year’s heading with that year’s flights and distance (“2026 · 4 flights · 26,850 miles”), each a line with the day, LHR ✈ NRT and the flight. The numbers as the passport’s back page’s big figures; the stamps on a cream passport page, the first few shown and the rest under “Show all”.',
-  },
-  {
     id: 'mixed',
-    name: 'Mixed: 3’s numbers and flights, 1’s airports',
+    name: 'Mixed: 2’s numbers and flights, 1’s airports',
     about: 'Your pick (22 Dec 2026): the numbers as Boarding passes’ four ticket stubs, then its “Flights taken” with the round plus and every flight a boarding pass, then “Airports collected” as it is now, the stamps on the navy, folding away under its arrow.',
   },
 ]);

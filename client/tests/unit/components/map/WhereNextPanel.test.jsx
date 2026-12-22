@@ -68,10 +68,18 @@ describe('WhereNextPanel', () => {
     expect(page.parentElement.className).toContain('grid-rows-[minmax(0,1fr)]');
   });
 
-  it('waits for the guides it knows are coming', () => {
+  // 22 Dec 2026, the user's wish: a line of text made the panel small until the board came
+  it('waits for the guides it knows are coming with the stamp loader filling the panel', () => {
     useCountryGuides.mockReturnValue([]);
-    open({ visits: visits(['JP']) });
-    expect(screen.getByRole('status').textContent).toBe('Reading the country guides…');
+    const { container } = open({ visits: visits(['JP']), passportHref: '/maps/m1/passport' });
+    const loader = container.querySelector('[data-panel-busy]');
+    expect(loader.getAttribute('role')).toBe('status');
+    expect(loader.getAttribute('data-shape')).toBe('page');
+    expect(loader.textContent).toContain('Opening where to go next…');
+    // The passport link on top, the loader below, the two filling the panel; no board yet
+    expect(loader.parentElement.className).toContain('grid-rows-[auto_minmax(0,1fr)]');
+    expect(loader.parentElement.parentElement.className).toContain('content-stretch');
+    expect(container.querySelector('[data-where-next-board]')).toBeNull();
   });
 
   // A row's name, its "When" box as seen and as heard, and its guide link

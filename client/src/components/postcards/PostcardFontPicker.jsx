@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 // Utils
 import { FRONT_FACES, MESSAGE_FACES } from '@/utils/postcards/drawPostcard';
 import { POSTCARD_FRONT_FONT_CHOICES, POSTCARD_MESSAGE_FONT_CHOICES } from '@/utils/postcards/postcardRules';
+import { CHOICE_LABEL, postcardChoice } from '@/utils/postcards/postcardLook';
 
 const GROUPS = Object.freeze({
   front: { legend: 'Lettering on the front', choices: POSTCARD_FRONT_FONT_CHOICES, faces: FRONT_FACES },
@@ -25,7 +26,8 @@ function PostcardFontPicker({ group, value, onChange, disabled = false }) {
   const { legend, choices, faces } = GROUPS[group];
   return (
     <fieldset className='grid gap-2' data-postcard-fonts={group}>
-      <legend className='text-sm font-medium'>{legend}</legend>
+      {/* Its ticket names it (PostcardPartTicket) */}
+      <legend className='sr-only'>{legend}</legend>
       <div className={`grid grid-cols-2 gap-2 ${choices.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-4'}`}>
         {choices.map((choice) => {
           const chosen = value === choice.value;
@@ -33,9 +35,8 @@ function PostcardFontPicker({ group, value, onChange, disabled = false }) {
             <label
               key={choice.value}
               data-postcard-font={choice.value}
-              className={`relative grid min-w-0 cursor-pointer content-start gap-1 border-2 p-2 transition has-[:focus-visible:not([data-pointer-focus])]:outline-2 has-[:focus-visible:not([data-pointer-focus])]:outline-colour6 ${
-                chosen ? 'paper-aged border-poster-red shadow-paper' : 'border-dashed border-poster-brown/60 hover:border-solid hover:border-poster-brown'
-              }`}
+              title={choice.hint}
+              className={`${postcardChoice(chosen)} ${CHOICE_LABEL} min-w-0 grid-flow-row!`}
             >
               <input
                 type='radio'
@@ -46,11 +47,11 @@ function PostcardFontPicker({ group, value, onChange, disabled = false }) {
                 onChange={() => onChange(choice.value)}
                 className='sr-only'
               />
-              <span aria-hidden='true' className='grid min-h-10 place-items-center overflow-hidden text-2xl leading-tight' style={swatchStyle(faces[choice.value])}>
+              <span aria-hidden='true' className='grid place-items-center overflow-hidden text-xl leading-none' style={swatchStyle(faces[choice.value])}>
                 {choice.sample}
               </span>
-              <span className='min-w-0 break-words font-travel text-sm uppercase leading-tight tracking-wide'>{choice.label}</span>
-              <span className='text-2xs opacity-80'>{choice.hint}</span>
+              <span className='min-w-0 break-words text-xs'>{choice.label}</span>
+              <span className='sr-only'>{choice.hint}</span>
             </label>
           );
         })}

@@ -82,6 +82,15 @@ describe('HomeSections', () => {
     const marks = [...sections().querySelectorAll('[data-home-postmark]')];
     expect(marks).toHaveLength(5);
     for (const mark of marks) expect(mark.closest('[aria-hidden="true"]')).not.toBeNull();
+    // and a country stamp where the pictures show a country (22 Dec 2026, the user's wish: "a
+    // combination of these country stamps and the little stamps"): France on the album's, Kenya's
+    // safari on the moments'
+    const stamps = [...sections().querySelectorAll('[data-home-country-stamp]')];
+    expect(stamps.map((stamp) => [stamp.closest('[data-home-shots]').dataset.homeShots, stamp.dataset.homeCountryStamp])).toEqual([
+      ['album', 'FR'],
+      ['moments', 'KE'],
+    ]);
+    for (const stamp of stamps) expect(stamp.getAttribute('aria-hidden')).toBe('true');
     // The gallery's captions say what each is
     expect(sections().querySelectorAll('[data-home-gallery] figcaption')).toHaveLength(6);
     // A print never stretches when a neighbour's caption is longer (21 Dec 2026, the user's report:

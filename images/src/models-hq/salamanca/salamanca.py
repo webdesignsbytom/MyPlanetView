@@ -13,7 +13,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1513)
 S = 0.0145
 TURN = math.radians(20.0)
@@ -27,7 +27,6 @@ M['plaza'] = masonry('salamancaPlaza', '#d9cbb0', '#b3a588', scale=95, rough=0.8
 M['frame'] = material('windowFrame', '#f1ead8', 0.45)
 HOUSE = [material(f'salamancaHouse{k}', c, 0.85, vary=v, vary_scale=16, bump=0.08, bump_scale=200) for k, (c, v) in enumerate((
     ('#e2c48d', '#d6b780'), ('#efe2c2', '#e2d5b5'), ('#d8a56d', '#cb9860'), ('#e8d3a6', '#dbc699'), ('#c9955f', '#bc8852')))]
-bpy.data.objects['turf'].data.materials[0] = M['plaza']
 
 
 def P(x, y, z):
@@ -370,7 +369,8 @@ for x, y in [(-70.0, 52.0 - 9.0 * i) for i in range(8)] + [(-50.0 + 9.0 * i, -24
     (blobs if x < 0 else blobs2).append(((x * S, y * S, G + (2.6 + r * 0.9) * S), r * S, 0.95))
 for b in blobs + blobs2:
     cylinder(f'trunk{b[0][0]:.3f}{b[0][1]:.3f}', M['trunk'], 0.35 * S, 3.0 * S, (b[0][0], b[0][1], G), segs=8)
-slab('huerto', M['lawn'], [(P(x, y, 0).x, P(x, y, 0).y) for x, y in ((-200.0, -58.0), (-80.0, -58.0), (-80.0, 64.0), (-200.0, 64.0))], G, G + 0.4 * S, margin=0.03)
+ground_tile(lambda x, y: 0.0, [M['plaza'], M['lawn']], lambda z, nz, x, y: 1 if (-200.0 * S <= x <= -80.0 * S and -58.0 * S <= y <= 64.0 * S) else 0,
+            rings=320, segs=900)     # one piece with the base: the garden runs out over the edge
 for k2 in range(900):                                    # the garden by the old walls, west of the cathedrals
     x, y = rng.uniform(-110.0, -82.0), rng.uniform(-56.0, 62.0)
     if math.hypot(x * S, y * S) > 1.36 or rng.random() > 0.35:

@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(2297)
 S = 0.0155                      # scene units per metre
 
@@ -101,7 +101,6 @@ M['cypress2'] = material('cypressDark', '#2f5130', 0.8, vary='#3a5e37', vary_sca
 M['hedge'] = material('boxHedge', '#3f6b33', 0.8, vary='#4a7a3a', vary_scale=40, bump=0.4, bump_scale=300)
 HOUSE = [ashlar(f'house{i}', c, m, v, 1.1, 0.5) for i, (c, m, v) in
          enumerate((('#e8d6c8', '#d2bdad', '#f0e2d6'), ('#ddb9a6', '#c8a28e', '#e6c6b5'), ('#e3cfb7', '#ccb69d', '#ecdcc7')))]
-bpy.data.objects['turf'].data.materials[0] = M['field']
 BEFORE = set(bpy.data.objects)
 UP = 34.0                                       # the upper piazza and the upper church's floor, above the plain
 Z0 = G + 0.004
@@ -389,7 +388,7 @@ def pick(z, nz, x, y):
     return 1
 
 
-terrain('ground', ground, [M['lawn'], M['slope'], M['sagrato'], M['field']], pick, rings=150, segs=360)
+ground_tile(ground, [M['lawn'], M['slope'], M['sagrato'], M['field']], pick, rings=300, segs=900)
 hd = bmesh.new()                                # the box hedges round the piazza's lawn
 for x0, x1, y0, y1 in ((XF - 28.0, XF - 7.0, -17.4, -16.6), (XF - 28.0, XF - 7.0, 16.6, 17.4), (XF - 28.4, XF - 27.6, -17.4, 17.4)):
     bmesh.ops.create_cube(hd, size=1.0, matrix=Matrix.Translation(Q((x0 + x1) / 2, (y0 + y1) / 2, 0.45)) @ Matrix.Diagonal(((x1 - x0) * S, (y1 - y0) * S, 0.9 * S, 1)))

@@ -16,20 +16,33 @@ const CODE_LINK = /\/postcard\/[2-9A-Z]{4}-[2-9A-Z]{4}-[2-9A-Z]{4}$/;
 // modules the first time, so a card can take a while to draw (a built site has them in one file)
 const DRAWN = { timeout: 45_000 };
 
+// The maker's parts are folding tickets (22 Dec 2026, the user's pick of the design lab's): photo,
+// style, lettering, words, writing, message, one open at a time
+async function openPart(maker, id) {
+  const part = maker.locator(`[data-postcard-part="${id}"]`);
+  if ((await part.getAttribute('data-open')) !== 'true') await part.locator('[data-postcard-part-toggle]').click();
+  await expect(part).toHaveAttribute('data-open', 'true');
+}
+// Which ticket holds a radio card: the style's, or a font's (the front's lettering or the message's hand)
+const partOf = (attribute, value) => (attribute === 'style' ? 'style' : ['block', 'serif', 'comic'].includes(value) ? 'lettering' : 'writing');
+
 /** Press one of the maker's radio cards (the radio itself is hidden: its card is what's seen). */
 async function choose(maker, attribute, value) {
+  await openPart(maker, partOf(attribute, value));
   await maker.locator(`[data-postcard-${attribute}="${value}"]`).click();
   await expect(maker.locator(`[data-postcard-${attribute}="${value}"] input`)).toBeChecked();
 }
 
 /** Open one of the front's photo tabs (c a city, w the wilderness, l landmarks, own your photo). */
 async function photoTab(maker, value) {
+  await openPart(maker, 'photo');
   await maker.locator(`[data-postcard-tab="${value}"]`).click();
   await expect(maker.locator(`[data-postcard-tab="${value}"]`)).toHaveAttribute('aria-pressed', 'true');
 }
 
 /** Choose a photo for the front. -> its tile */
 async function pickPhoto(maker, slug) {
+  await openPart(maker, 'photo');
   const tile = slug ? maker.locator(`[data-postcard-pick="${slug}"]`) : maker.locator('[data-postcard-pick]').first();
   await tile.click();
   await expect(tile).toHaveAttribute('aria-pressed', 'true');
@@ -61,7 +74,8 @@ async function openMaker(page, country) {
 /** Send the maker's card with its message and who it's to. -> the card's link */
 /** Show the card's back, where its words (the message, to and from) are written; the front's are on the front. */
 async function toBack(maker) {
-  // Choosing the message's handwriting already turns the card to its back (22 Dec 2026)
+  // The Message ticket holds them; opening it turns the card to its back
+  await openPart(maker, 'message');
   if ((await maker.locator('[data-postcard-view]').getAttribute('data-postcard-side')) === 'back') return;
   await maker.getByRole('button', { name: 'Turn it over to see the back' }).click();
   await expect(maker.locator('[data-postcard-view]')).toHaveAttribute('data-postcard-side', 'back');
@@ -117,21 +131,24 @@ test.describe('Postcards', () => {
     // The big letters' font and the message's hand, each redrawing the preview
     await choose(maker, 'font', 'serif');
     await choose(maker, 'font', 'typed');
-    // The words on the front: a preset, then one row changed
-    // (choosing the handwriting turned the card to its back: the front's words are on the front)
-    if ((await maker.locator('[data-postcard-view]').getAttribute('data-postcard-side')) === 'back') {
-      await maker.getByRole('button', { name: 'Turn it over to see the front' }).click();
-    }
+    // Each ticket says what's chosen
+    await expect(maker.locator('[data-postcard-part="style"] [data-postcard-part-summary]')).toHaveText('Airmail');
+    await expect(maker.locator('[data-postcard-part="writing"] [data-postcard-part-summary]')).toHaveText('Typed');
+    // The words on the front: a preset, then one row changed, in their ticket, which turns the
+    // card back to its front (choosing the handwriting turned it to its back)
+    await openPart(maker, 'words');
+    await expect(maker.locator('[data-postcard-view]')).toHaveAttribute('data-postcard-side', 'front');
     await maker.locator('[data-postcard-preset="hello"]').click();
     await expect(maker.locator('[data-postcard-front-line="0"]')).toHaveValue('Hello from');
     await maker.locator('[data-postcard-front-line="2"]').fill('Café time');
     await expect(maker.locator('[data-postcard-drawn="true"]')).toBeVisible(DRAWN);
-    // The back's words (to, from, the message) show with the back, the front's inputs go
+    // One ticket open at a time: the Message ticket folds the front's words away
     await expect(maker.getByRole('textbox', { name: 'Your message' })).toBeHidden();
     await toBack(maker);
     await expect(maker.locator('[data-postcard-front-line="0"]')).toBeHidden();
     await maker.getByRole('textbox', { name: 'Your message' }).fill('Bonjour!');
     await expect(maker.getByText('8 of 400 characters')).toBeVisible();
+    await expect(maker.locator('[data-postcard-part="message"] [data-postcard-part-summary]')).toHaveText('Bonjour!');
     await maker.getByRole('button', { name: 'Turn it over to see the front' }).click();
     await expect(maker.locator('[data-postcard-view]')).toHaveAttribute('data-postcard-side', 'front');
 

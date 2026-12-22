@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import CountryPageHeader from '@/components/countries/CountryPageHeader';
 import CountryPagePoster from '@/components/countries/CountryPagePoster';
@@ -139,6 +139,34 @@ describe('CountryPageHeader', () => {
     expect(postmark.getAttribute('class')).toContain('left-[18%]');
     expect(postmark.getAttribute('viewBox')).toBe('-100 0 300 200');
     expect([...postmark.querySelectorAll('textPath')].map((path) => path.textContent)).toEqual(['SAFE', 'TRAVELS']);
+  });
+
+  // 22 Dec 2026, the user's wish: "the country pages only have stamps for that country and custom
+  // ones. we need at least 3 stamps. 1 circle one and 2 city stamps"
+  it('has the circle postmark and two city stamps of the country, the map’s own one among them', () => {
+    const landmarks = [{ slug: 'eiffel-tower', name: 'Eiffel Tower', photo: { width: 480, height: 360, author: 'Jane Doe', licence: 'CC BY-SA 4.0', file: 'Tower.jpg' } }];
+    const stampsOf = (root) => [...root.querySelectorAll('[data-guide-prints] svg[data-guide-hero-stamp]')];
+    let stamps = stampsOf(show({ landmarks }).container);
+    // France: the map's Paris stamp, then Nice
+    expect(stamps.map((stamp) => stamp.dataset.guideHeroStamp)).toEqual(['PARIS', 'NICE']);
+    for (const stamp of stamps) {
+      expect(stamp.getAttribute('aria-hidden')).toBe('true');
+      expect(stamp.getAttribute('class')).toContain('stamp-cream-in-dark');
+    }
+    expect(stamps[1].textContent).toContain('FRANCE');
+    expect(stamps[0].getAttribute('class').split(' ')).toEqual(expect.arrayContaining(['bottom-[-4%]', 'right-0']));
+    expect(stamps[1].getAttribute('class').split(' ')).toEqual(expect.arrayContaining(['bottom-[1%]', 'left-0']));
+    expect(document.querySelectorAll('[data-guide-prints] [data-guide-postmark]')).toHaveLength(1);
+    cleanup();
+    // The poster alone: over its bottom right and top right corners
+    stamps = stampsOf(show().container);
+    expect(stamps[0].getAttribute('class')).toContain('right-[8%]');
+    expect(stamps[1].getAttribute('class')).toContain('top-[2%]');
+    cleanup();
+    // A country the map has no stamp for gets two of its cities all the same
+    stamps = stampsOf(show({ code: 'AO', slug: 'angola', name: 'Angola' }).container);
+    expect(stamps.map((stamp) => stamp.dataset.guideHeroStamp)).toEqual(['LUANDA', 'BENGUELA']);
+    expect(stamps.every((stamp) => stamp.textContent.includes('ANGOLA'))).toBe(true);
   });
 
   // 19 Dec 2026, the guides' new look (the user's wish: a cross between About and the bucket list)

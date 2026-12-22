@@ -123,3 +123,37 @@ test('with nothing wanted, fills the panel with what to do, and opens the countr
   await expect(page.getByRole('dialog', { name: 'Countries', exact: true })).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Where to go next', exact: true })).toHaveCount(0);
 });
+
+// 22 Dec 2026, the user's report: while the guides loaded, the panel was a small line of text,
+// then grew when the board came. Now the stamp loader fills it, as the card while its code loads
+test('while the guides load, the stamp loader fills the panel, then the board takes its place', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-08-10T12:00:00'));
+  // The guides' index held back until let through
+  let release;
+  const released = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route(/virtual:country-index/, async (route) => {
+    await released;
+    await route.continue();
+  });
+  await openMap(page);
+  const panel = await openTool(page, 'Where to go next', 'Where to go next');
+
+  const loader = panel.locator('[data-panel-busy]');
+  await expect(loader).toBeVisible();
+  await expect(loader).toContainText('Opening where to go next…');
+  await expect(panel.locator('[data-where-next-board]')).toHaveCount(0);
+  // Under the passport link, down to the foot of the panel
+  const [box, link, body] = await Promise.all([
+    loader.boundingBox(),
+    panel.getByRole('link', { name: 'Passport', exact: true }).boundingBox(),
+    panel.boundingBox(),
+  ]);
+  expect(box.y).toBeGreaterThan(link.y + link.height - 1);
+  expect(box.y + box.height).toBeGreaterThan(body.y + body.height - 60);
+
+  release();
+  await expect(panel.locator('[data-where-next-board]')).toBeVisible();
+  await expect(loader).toHaveCount(0);
+});

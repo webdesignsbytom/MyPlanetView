@@ -52,20 +52,22 @@ describe('ChallengesPage', () => {
     expect(document.getElementById('challenges-page-intro').textContent).toBe(CHALLENGES_PAGE.intro);
     expect(hero.querySelectorAll('[data-challenges-print] img')).toHaveLength(4);
     expect(hero.querySelector('[data-challenges-postmark="race"]').textContent).toContain('RACE YOUR');
-    // 20 Dec 2026, the user's wishes: on phones the site's name in the middle, tilted, and a green one
-    // on the top left; on large screens that one on the second print's top left corner and a brown one
-    // small under the third; neither in between
+    // 20 Dec 2026, the user's wishes: on phones one in the middle, and a green one on the top left; on
+    // large screens that one on the second print's top left corner and a brown one small under the
+    // third; neither in between. The first two since 22 Dec 2026 country stamps (the user's wish: "a
+    // combination of these country stamps and the little stamps"): Mongolia's for the Mongol Rally,
+    // Turkey's for Cappadocia's balloons
     const stamp = (name) => hero.querySelector(`[data-challenges-postmark="${name}"]`);
     const classes = (name) => stamp(name).getAttribute('class').split(' ');
-    expect(classes('name')).toEqual(expect.arrayContaining(['left-[41%]', 'top-[36%]', '-rotate-12', 'sm:bottom-0', 'sm:left-0', 'sm:top-auto', 'sm:-rotate-6']));
-    expect(stamp('go').textContent).toContain('READY, SET');
-    expect(classes('go')).toEqual(expect.arrayContaining(['block', 'left-0', 'w-[24%]', '-rotate-[7deg]', 'sm:hidden', 'lg:block', 'lg:left-[27%]', 'lg:w-[13.5%]']));
-    // With wavy lines on every screen, running off to its right
-    expect(stamp('go').getAttribute('viewBox')).toBe('0 0 300 200');
+    expect([...hero.querySelectorAll('[data-challenges-postmark]')].map((mark) => mark.dataset.challengesPostmark)).toEqual(['race', 'world']);
+    expect([...hero.querySelectorAll('[data-challenges-stamp]')].map((mark) => mark.dataset.challengesStamp)).toEqual(['MN', 'TR']);
+    const country = (code) => hero.querySelector(`[data-challenges-stamp="${code}"]`).getAttribute('class').split(' ');
+    expect(country('MN')).toEqual(expect.arrayContaining(['left-[37%]', 'top-[33%]', 'sm:left-[-1%]', 'sm:top-auto', 'stamp-cream-in-dark']));
+    expect(country('TR')).toEqual(expect.arrayContaining(['block', 'left-0', 'sm:hidden', 'lg:block', 'lg:left-[25%]', 'stamp-cream-in-dark']));
     expect(stamp('world').textContent).toContain('AROUND THE');
     // Each tilted a little, none straight and level (the same day, the user's wish)
     expect(classes('race')).toContain('rotate-[8deg]');
-    for (const name of ['name', 'race', 'go', 'world']) expect(classes(name).some((one) => /rotate-(?!0)/.test(one)), name).toBe(true);
+    for (const name of ['race', 'world']) expect(classes(name).some((one) => /rotate-(?!0)/.test(one)), name).toBe(true);
     // The ship one on phones on the bottom left print's foot, on large screens under the third
     // (20 Dec 2026, the user's wish: blue and a fifth bigger, round the same middle)
     expect(classes('world')).toEqual(
@@ -124,10 +126,15 @@ describe('ChallengesPage', () => {
     const keys = [...band.querySelectorAll('[data-challenges-band-print]')].map((print) => print.getAttribute('data-challenges-band-print'));
     expect(keys).toEqual(['brussels-marathon', 'mountain-snowboarder']);
     expect(prints[1].getAttribute('src')).toContain('mountain-snowboarder');
-    // The postmarks where About's are, each its own words, ink and drawing
-    const about = { name: 'bottom-[17%]', game: 'top-[14%]', first: '-translate-x-2/3', finish: '-translate-x-1/3' };
-    const words = { name: 'MY PLANET', game: 'GAME', first: 'FIRST', finish: 'FINISH' };
-    const inks = { name: 'postmark-brown', game: 'postmark-red', first: 'postmark-green', finish: 'postmark-blue' };
+    // The postmarks where About's were, each its own words, ink and drawing
+    const about = { first: '-translate-x-2/3', finish: '-translate-x-1/3' };
+    const words = { first: 'FIRST', finish: 'FINISH' };
+    const inks = { first: 'postmark-green', finish: 'postmark-blue' };
+    expect([...band.querySelectorAll('[data-challenges-band-postmark]')].map((mark) => mark.dataset.challengesBandPostmark)).toEqual(['first', 'finish']);
+    // and two country stamps for what the prints show (22 Dec 2026): Belgium's under the marathon's
+    // foot, Austria's over the snowboarder's top corner
+    expect([...band.querySelectorAll('[data-challenges-band-stamp]')].map((mark) => mark.dataset.challengesBandStamp)).toEqual(['BE', 'AT']);
+    for (const mark of band.querySelectorAll('[data-challenges-band-stamp]')) expect(mark.getAttribute('class')).toContain('stamp-cream-in-dark');
     for (const name of Object.keys(about)) {
       const stamp = band.querySelector(`[data-challenges-band-postmark="${name}"]`);
       expect(stamp.getAttribute('class').split(' '), name).toEqual(expect.arrayContaining([about[name], inks[name]]));

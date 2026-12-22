@@ -759,10 +759,11 @@ const PHOTO_CREDIT_ROOM = 44;
 
 /**
  * A photo as a print where the map goes: in a white border with a soft shadow, cropped to fill
- * its box as CSS's `cover` does, a close-up's most height tall. -> its height in pixels
+ * its box as CSS's `cover` does, `height` tall (a close-up's most height, unless the card has
+ * less room). -> its height in pixels
  */
-export function drawCardPhoto(ctx, { layout, top, picture }) {
-  const box = { x: 90, y: top, width: layout.width - 180, height: layout.closeUpMax };
+export function drawCardPhoto(ctx, { layout, top, picture, height: printHeight = layout.closeUpMax }) {
+  const box = { x: 90, y: top, width: layout.width - 180, height: printHeight };
   const border = 18;
   const frame = [box.x - border, box.y - border, box.width + border * 2, box.height + border * 2];
   // The shadow, faint (the colours are plain hex), then the border over it at full strength
@@ -848,10 +849,11 @@ export async function drawShareCard({
   // tall as its places' shape asks, within limits), and how tall it is
   const withAntarctica = marked.has('AQ') || marked.has('XS');
   const story = layout.id === 'story';
+  let photoHeight = layout.closeUpMax;
   let pictureHeight;
   if (medal) pictureHeight = story ? CARD_MEDAL_HEIGHT.story : CARD_MEDAL_HEIGHT.post;
   else if (badge) pictureHeight = layout.badgeBoxHeight;
-  else if (picture) pictureHeight = layout.closeUpMax + 36 + (photoCredit ? PHOTO_CREDIT_ROOM : 0);
+  else if (picture) pictureHeight = photoHeight + 36 + (photoCredit ? PHOTO_CREDIT_ROOM : 0);
   else pictureHeight = cardMapBox({ layout, top: 0, shownMap, marked }).height;
 
   // Up to three big numbers, then the places' names (or a badge's note): the picture, the numbers
@@ -870,7 +872,15 @@ export async function drawShareCard({
       : [];
   const linesHeight = lines.length ? 24 + lines.length * 40 : 0;
   const below = statsHeight || linesHeight;
-  const blockHeight = pictureHeight + (below ? CARD_GAP : 0) + statsHeight + linesHeight;
+  let blockHeight = pictureHeight + (below ? CARD_GAP : 0) + statsHeight + linesHeight;
+  // A print at its full height, its credit, the numbers and a line of names are more than a
+  // post has room for (22 Dec 2026: a One Shot's place was written over the site's address):
+  // the print gives up what's over
+  if (picture && blockHeight > room) {
+    photoHeight -= blockHeight - room;
+    pictureHeight -= blockHeight - room;
+    blockHeight = room;
+  }
   // The room left over shared evenly: over the picture, between it and the numbers, and under
   // them (a story's tall room otherwise left wide bands round a block in its middle)
   const spare = Math.max(0, room - blockHeight);
@@ -882,10 +892,10 @@ export async function drawShareCard({
     if (medal) drawMedal(ctx, { box, picture: medalPicture });
     else drawBadgeSticker(ctx, { box, badge });
   } else if (picture) {
-    drawCardPhoto(ctx, { layout, top: top + 18, picture });
+    drawCardPhoto(ctx, { layout, top: top + 18, picture, height: photoHeight });
     if (photoCredit) {
       ctx.fillStyle = A.muted;
-      fittedText(ctx, photoCredit, { x: middle, y: top + layout.closeUpMax + 36 + PHOTO_CREDIT_ROOM - 8, width: width - 180, max: 22, min: 16, family: 'Gelasio', weight: '400' });
+      fittedText(ctx, photoCredit, { x: middle, y: top + photoHeight + 36 + PHOTO_CREDIT_ROOM - 8, width: width - 180, max: 22, min: 16, family: 'Gelasio', weight: '400' });
     }
   } else {
     drawCardMap(ctx, { layout, top, shownMap, marked, splitUk, colours: ownColours, look: CARD_MAP_LOOK });

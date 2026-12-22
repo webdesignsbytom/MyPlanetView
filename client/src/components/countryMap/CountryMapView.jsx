@@ -61,6 +61,9 @@ const HEADER_BUTTON = `${STAMP_PILL} h-10 whitespace-nowrap border-4 px-3 text-s
 // wears one of the seven pastels (`colour`, no two neighbours alike), a visited or lived-in
 // one its star (StateBadges), and a wanted one a dashed outline
 function stateClass(colour, status) {
+  // Antarctica's and the North Pole's last degree (their maps' one area each, with no code) wear
+  // the world map's ice
+  if (colour === 'ice') return 'fill-map-ice stroke-map-ice-edge';
   if (status === 'WANT_TO_GO') return `${pastelFill(colour)} stroke-map-wish stroke-[1.4] [stroke-dasharray:3_2]`;
   return `${pastelFill(colour)} stroke-map-land-edge`;
 }
@@ -559,6 +562,22 @@ function CountryMapView({
                 className='fill-map-sea-ink/10 stroke-poster-brown stroke-[1.5] [stroke-dasharray:6_3]'
               />
             ))}
+            {/* A polar map's grid and, on the North Pole's, the lands round it, faint, for
+                bearings (images/src/tools/polar-maps.mjs; 22 Dec 2026, the user's wish) */}
+            {geo.grid ? (
+              <g aria-hidden='true' className='pointer-events-none fill-none stroke-map-grid stroke-[0.6] opacity-40 [stroke-dasharray:4_4]' data-polar-grid=''>
+                {geo.grid.map((d, i) => (
+                  <path key={i} d={d} />
+                ))}
+              </g>
+            ) : null}
+            {geo.backdrop ? (
+              <g aria-hidden='true' className='pointer-events-none fill-map-land stroke-none opacity-50' data-polar-backdrop=''>
+                {geo.backdrop.map((d, i) => (
+                  <path key={i} d={d} />
+                ))}
+              </g>
+            ) : null}
             <g className='stroke-[0.8]'>
               <StateShapes areas={geo.areas} statuses={statuses} pressable={canEdit} />
             </g>
@@ -570,8 +589,8 @@ function CountryMapView({
         ) : null}
       </svg>
       <MapKeyboardHint id={hintId}>
-        Drag, or use the arrow keys, to move the map. Plus and minus zoom; 0 shows all of it. Every {info?.[0] || 'state'}
-        {models.length ? ', landmark' : ''} and pin is also in the list, top left.
+        Drag, or use the arrow keys, to move the map. Plus and minus zoom; 0 shows all of it. {/* A map with no states (Antarctica's, the North Pole's) lists only its landmarks and pins */}
+        {info ? `Every ${info[0]}${models.length ? ', landmark' : ''} and pin` : `Every ${models.length ? 'landmark and ' : ''}pin`} is also in the list, top left.
       </MapKeyboardHint>
 
       {/* The header, centred: back to the world, the country and how many of its states, a

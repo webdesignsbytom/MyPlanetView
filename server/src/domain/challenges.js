@@ -304,7 +304,7 @@ export const markSeenInDB = (challengeId, userId, { rank, counts, settled }) =>
 export const findUserEntries = (userId) =>
   prisma.friendChallengeEntry.findMany({
     where: { userId },
-    select: { mapId: true, joinedAt: true, ...ENTRY_KEPT, challenge: { select: CHALLENGE_SELECT } },
+    select: { userId: true, mapId: true, joinedAt: true, ...ENTRY_KEPT, challenge: { select: CHALLENGE_SELECT } },
     orderBy: { joinedAt: 'desc' },
   });
 

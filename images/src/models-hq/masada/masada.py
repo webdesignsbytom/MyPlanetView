@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='sand')
+setup(base=False)
 rng = random.Random(73)
 M['sea'] = material('deadSea', '#79b9be', 0.08, vary='#8cc6c6', vary_scale=3, bump=0.03, bump_scale=40, coat=0.7)
 M['cliff'] = layered('masadaCliff', ['#b88b5c', '#caa070', '#a97c51', '#c3976a', '#b2855a'], scale=40.0, distortion=1.4, rough=0.9, bump=0.45, bump_scale=60, detail=2.0)
@@ -33,7 +33,6 @@ M['cabin'] = material('cableCabin', '#d8452e', 0.45, coat=0.3)
 M['cable'] = material('cableSteel', '#3b3d40', 0.4, metallic=0.6)
 M['acacia'] = material('acacia', '#7d9a4a', 0.85, vary='#6f8c40', vary_scale=14, bump=0.35, bump_scale=90)
 M['pathStone'] = material('snakePath', '#e7d8b6', 0.85)
-bpy.data.objects['turf'].data.materials[0] = M['desert']
 
 S = 0.0038             # metres to the tile's units
 YO = 0.0
@@ -158,13 +157,15 @@ BEFORE = set(bpy.data.objects)
 
 
 def H(x, y):
+    if x / S < shore(y / S - YO):
+        return Z0 - G - 0.3 * S                       # the Dead Sea, one piece with the ground, out over the edge
     return (Z0 - G) + ground(x / S, y / S - YO) * S
 
 
 def pick(z, nz, x, y):
     px, py = x / S, y / S - YO
     if px < shore(py):
-        return 0
+        return 4
     if px < -240.0 and py > 40.0 and z < 5.0 * S + 0.004:
         return 3
     h0, talus, rp = parts(px, py)
@@ -173,9 +174,8 @@ def pick(z, nz, x, y):
     return 0
 
 
-terrain('desert', H, [M['desert'], M['desert'], M['scree'], M['saltFlat']], pick, rings=170, segs=520)
+ground_tile(H, [M['desert'], M['desert'], M['scree'], M['saltFlat'], M['sea']], pick, rings=340, segs=960)
 sea = [(shore(y), y) for y in [-420.0 + 6.0 * k for k in range(80)] if y < 60.0] + [(-420.0, 60.0), (-420.0, -420.0)]
-slab('sea', M['sea'], [tuple(P(x, y, 0).xy) for x, y in sea], G - 0.002, Z0 - 0.3 * S, margin=0.012)
 
 # ------------------------------------------------------------------ the rock: its cliffs in bands of stone, the summit and the palace's terraces
 MID, LOW = TOP - 20.0, TOP - 38.0           # the Northern Palace's middle and lower terraces

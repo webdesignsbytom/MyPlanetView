@@ -64,6 +64,16 @@ describe('the rules', () => {
     const entry = { seenAt: day('2027-01-10'), seenRank: 1, rank: 2, seenCounts: { me: 5 } };
     const others = [{ userId: 'me', count: 5, joinedAt: day('2027-01-01') }];
     expect(client.listNews(entry, others)).toEqual(server.listNews(entry, others));
+    // Your own gain, and the rank it took you to, are no news on either side
+    const mine = { userId: 'me', count: 7, seenAt: day('2027-01-10'), seenRank: 2, rank: 1, seenCounts: { me: 5, sam: 6 } };
+    const board = [
+      { userId: 'me', count: 7, joinedAt: day('2027-01-01') },
+      { userId: 'sam', count: 6, joinedAt: day('2027-01-01') },
+    ];
+    expect(client.listNews(mine, board)).toBeNull();
+    expect(client.listNews(mine, board)).toEqual(server.listNews(mine, board));
+    const samMoved = [board[0], { ...board[1], count: 8 }];
+    expect(client.listNews(mine, samMoved)).toEqual(server.listNews(mine, samMoved));
   });
 
   it('read a challenge’s details as the server does', () => {

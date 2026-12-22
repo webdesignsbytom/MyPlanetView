@@ -224,14 +224,18 @@ export function boardNews(rows, { userId, seenAt, seenRank, seenCounts }, { newP
 
 /**
  * The list's mark for one challenge, from the kept standings: `{ rankBefore, rankNow }` when
- * anything changed since they last looked (their rank, anyone's count, someone joining, a
- * proof added), else null. `others`: everyone's kept `{ userId, count, joinedAt }`.
+ * someone else did something since they last looked (another's count, someone joining, a proof
+ * added, their rank moving while their own count stayed), else null. What they did themselves
+ * is no news: their own count, and the rank it moved them to. `entry`: theirs, with `userId`
+ * and `count`; `others`: everyone's kept `{ userId, count, joinedAt }`.
  */
 export function listNews(entry, others, newProofs = 0) {
   if (!entry.seenAt) return null;
   const seen = entry.seenCounts && typeof entry.seenCounts === 'object' ? entry.seenCounts : {};
-  const counts = others.some((o) => seen[o.userId] === undefined ? new Date(o.joinedAt) > new Date(entry.seenAt) : o.count !== seen[o.userId]);
-  const rankMoved = entry.rank != null && entry.seenRank != null && entry.rank !== entry.seenRank;
+  const counts = others.some((o) => o.userId !== entry.userId && (seen[o.userId] === undefined ? new Date(o.joinedAt) > new Date(entry.seenAt) : o.count !== seen[o.userId]));
+  const mineBefore = seen[entry.userId];
+  const mineMoved = mineBefore !== undefined && entry.count !== mineBefore;
+  const rankMoved = !mineMoved && entry.rank != null && entry.seenRank != null && entry.rank !== entry.seenRank;
   return counts || rankMoved || newProofs > 0 ? { rankBefore: entry.seenRank ?? null, rankNow: entry.rank ?? null } : null;
 }
 

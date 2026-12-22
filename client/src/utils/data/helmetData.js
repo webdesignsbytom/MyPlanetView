@@ -38,6 +38,7 @@ import {
   DEV_DESIGN_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
   DEV_SHARE_CARD_LAB_PAGE_URL,
+  DEV_STAMP_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
@@ -498,6 +499,11 @@ export const helmetData = {
     pageName: 'Design Lab (Dev)',
     indexing: 'noindex,nofollow',
     desc: 'Buttons, loading looks and cards drawn several ways, to pick a design from.',
+  },
+  [DEV_STAMP_LAB_PAGE_URL]: {
+    pageName: 'Stamps (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'Every stamp the site draws, grouped by kind, with where each is used.',
   },
   [DEV_SHARE_CARD_LAB_PAGE_URL]: {
     pageName: 'Share Card Lab (Dev)',

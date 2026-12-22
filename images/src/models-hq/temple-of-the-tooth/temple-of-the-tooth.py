@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='grass')
+setup(base=False)
 rng = random.Random(1271)
 M['ktGrass'] = material('ktGrass', '#6f9e45', 0.85, vary='#5f8f3b', vary_scale=12, bump=0.3, bump_scale=120)
 M['ktForest'] = material('ktForest', '#557f37', 0.85, vary='#4a7330', vary_scale=12, bump=0.3, bump_scale=120)
@@ -84,8 +84,8 @@ def ground(z, nz, x, y):
     return 5 if y > 15.0 else 0
 
 
-land = terrain('ground', lambda xs, ys: H(xs / S + CX0, ys / S + CY0) * S,
-               [M['ktGrass'], M['water'], M['ktStone'], M['ktRoad'], M['ktSand'], M['ktForest']], ground, rings=160, segs=520)
+land = ground_tile(lambda xs, ys: H(xs / S + CX0, ys / S + CY0) * S,
+                   [M['ktGrass'], M['water'], M['ktStone'], M['ktRoad'], M['ktSand'], M['ktForest']], ground, rings=320, segs=900)
 BEFORE = set(bpy.data.objects)
 WHITE, ROOF, STONE, WOOD, GOLD, BLACK = (bmesh.new() for _ in range(6))
 TUKBM = [bmesh.new() for _ in TUKS]

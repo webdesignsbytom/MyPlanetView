@@ -65,10 +65,6 @@ export const HERO_POSTMARK_RIGHT = 'absolute right-0 top-0 block h-auto w-[30%] 
 // left, just over the right print's top, both still on the paper
 export const HERO_POSTMARK_LEFT_INWARD = 'absolute bottom-[17%] left-[13%] block h-auto w-[18%] sm:bottom-0 sm:left-0 sm:w-[12%]';
 export const HERO_POSTMARK_RIGHT_INWARD = 'absolute right-[7%] top-[8%] block h-auto w-[30%] sm:right-0 sm:top-0 sm:w-[22%]';
-// One more for two prints (Pricing's, 20 Dec 2026, the user's wish: "need 2 more stamps"): across
-// the two prints' feet where they meet (on a phone, where they're staggered, mostly on the paper
-// under the right print's foot)
-export const HERO_POSTMARK_FEET = 'absolute bottom-0 left-[44%] block h-auto w-[17%] rotate-[8deg] sm:bottom-[1%] sm:left-[47%] sm:w-[10%]';
 // About's other three round two prints (20 Dec 2026, the user's wishes), which the challenges
 // page's two prints above "How challenges work" share (21 Dec 2026, the user's wish: "just like
 // the about page hero, with the stamps"), with the left one HERO_POSTMARK_LEFT_INWARD:

@@ -32,8 +32,14 @@ describe('countryMapCodeFor', () => {
     expect(countryMapCodeFor('XH')).toBe('US');
   });
 
-  it('has none for Antarctica, the poles, or an unknown code', () => {
-    for (const code of ['AQ', 'XN', 'QS', 'ZZ', undefined]) expect(countryMapCodeFor(code)).toBeNull();
+  it('opens Antarctica’s map for it and the South Pole, and the North Pole’s own', () => {
+    expect(countryMapCodeFor('AQ')).toBe('AQ');
+    expect(countryMapCodeFor('XS')).toBe('AQ');
+    expect(countryMapCodeFor('XN')).toBe('XN');
+  });
+
+  it('has none for the magnetic poles or an unknown code', () => {
+    for (const code of ['QN', 'QS', 'ZZ', undefined]) expect(countryMapCodeFor(code)).toBeNull();
   });
 });
 
@@ -66,7 +72,36 @@ describe('loadCountryMap', () => {
   });
 
   it('refuses a place with no map', async () => {
-    await expect(loadCountryMap('AQ')).rejects.toThrow('No country map for AQ');
+    await expect(loadCountryMap('QN')).rejects.toThrow('No country map for QN');
+  });
+
+  it('loads Antarctica’s and the North Pole’s maps: one area with no code in the ice, seen from above the pole', async () => {
+    const [aq, xn] = await Promise.all([loadCountryMap('AQ'), loadCountryMap('XN')]);
+    for (const [map, lat] of [
+      [aq, -90],
+      [xn, 90],
+    ]) {
+      expect(map.word).toBeNull();
+      expect(map.frames).toHaveLength(1);
+      expect(map.frames[0].lat).toBe(lat);
+      expect(map.areas).toHaveLength(1);
+      expect(map.areas[0]).toMatchObject({ code: null, colour: 'ice' });
+    }
+    expect(aq.areas[0].name).toBe('Antarctica');
+    // The North Pole's lands round it faint for bearings, under a grid
+    expect(xn.backdrop.length).toBeGreaterThan(0);
+    expect(xn.grid.length).toBeGreaterThan(0);
+    // The pole at the middle of its last degree, and back
+    const pole = placeOnCountryMap(xn, 90, 0);
+    const { latitude } = positionOnCountryMap(xn, pole.x, pole.y);
+    expect(latitude).toBeCloseTo(90, 5);
+    const edge = positionOnCountryMap(xn, ...Object.values(placeOnCountryMap(xn, 89, 45)));
+    expect(edge.latitude).toBeCloseTo(89, 5);
+    expect(edge.longitude).toBeCloseTo(45, 5);
+    // Port Lockroy, on the Antarctic Peninsula, inside the map's box
+    const { x, y } = placeOnCountryMap(aq, -64.825, -63.494);
+    const [vx, vy, vw, vh] = aq.view;
+    expect(x > vx && x < vx + vw && y > vy && y < vy + vh).toBe(true);
   });
 
   it('places Paris on France’s canvas, and back', { timeout: 20000 }, async () => {

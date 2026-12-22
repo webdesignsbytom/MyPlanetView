@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1044)
 M['brickB'] = material('baganBrick', '#a65a3c', 0.9, vary='#94503a', vary_scale=20, bump=0.3, bump_scale=200)
 M['brickBDark'] = material('baganBrickDark', '#874a33', 0.9, vary='#7a432f', vary_scale=20)
@@ -35,7 +35,7 @@ def H(x, y):
     return ground(x / S, y / S) * S * rim
 
 
-land = terrain('plain', H, [M['plain'], M['scrub']], lambda z, nz, x, y: 1 if (math.sin(x * 37.0) * math.sin(y * 29.0)) > 0.55 else 0, rings=120, segs=300)
+land = ground_tile(H, [M['plain'], M['scrub']], lambda z, nz, x, y: 1 if (math.sin(x * 37.0) * math.sin(y * 29.0)) > 0.55 else 0, rings=300, segs=900, side=0)
 BEFORE = set(bpy.data.objects)
 
 

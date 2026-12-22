@@ -141,9 +141,20 @@ describe('CountryMapList', () => {
 
   it('lists the pins, each opening its panel', () => {
     const onOpenPin = vi.fn();
-    render(<CountryMapList areas={[]} statuses={new Map()} pins={[{ id: 'pin1', name: 'Our café' }]} onOpenState={() => {}} onOpenPin={onOpenPin} />);
+    render(<CountryMapList areas={AREAS} statuses={new Map()} pins={[{ id: 'pin1', name: 'Our café' }]} onOpenState={() => {}} onOpenPin={onOpenPin} />);
     expect(screen.getByText('States')).toBeTruthy();
     fireEvent.click(screen.getByText('Our café'));
+    expect(onOpenPin).toHaveBeenCalledWith('pin1');
+  });
+
+  it('on a map with no states (Antarctica’s, the North Pole’s), has no states’ list, only its landmarks and pins', () => {
+    const onOpenPin = vi.fn();
+    const ice = [{ code: null, name: 'Antarctica', at: [0, 0], width: 10, colour: 'ice', paths: [] }];
+    render(<CountryMapList areas={ice} statuses={new Map()} pins={[{ id: 'pin1', name: 'Port Lockroy' }]} onOpenState={() => {}} onOpenPin={onOpenPin} />);
+    expect(screen.queryByText('States')).toBeNull();
+    expect(document.querySelector('[data-list-state-count]')).toBeNull();
+    expect(document.querySelector('[data-list-none="states"]')).toBeNull();
+    fireEvent.click(screen.getByText('Port Lockroy'));
     expect(onOpenPin).toHaveBeenCalledWith('pin1');
   });
 });

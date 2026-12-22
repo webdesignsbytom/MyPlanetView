@@ -1,7 +1,7 @@
 import React, { useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 // Icons
-import { FaCheck, FaLock } from 'react-icons/fa';
+import { FaCamera, FaCheck, FaCity, FaLandmark, FaLock, FaMountain } from 'react-icons/fa';
 // Hooks
 import useLandmarkPhotos from '@/hooks/useLandmarkPhotos';
 import usePhotoPage from '@/hooks/usePhotoPage';
@@ -16,9 +16,11 @@ import { POSTCARD_PHOTO_TABS, isFreePhotoGroup } from '@/utils/postcards/postcar
 import { landmarkPhotoInfo } from '@/utils/map/landmarkPhotoInfo';
 import { isPictureFile, photoAsBlob, uploadPostcardPicture } from '@/utils/postcards/uploadPostcardPicture';
 import { photoLabel } from '@/utils/photos/photoLabel';
-import { PHOTO_TAB, PHOTO_TABS, PHOTO_TAB_OFF, PHOTO_TAB_ON } from '@/utils/layout/tabStyles';
+import { postcardChoice } from '@/utils/postcards/postcardLook';
 import { PHOTO_CHOSEN_RING, PHOTO_FRAME } from '@/utils/photos/photoTile';
 
+// Each tab's icon: a city, the wilderness, a landmark, your own photo
+const TAB_ICONS = { c: FaCity, w: FaMountain, l: FaLandmark, own: FaCamera };
 const PICTURE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp';
 // Each photo in the site's white photo frame, a chosen one with a white ring outside it (PHOTO_CHOSEN_RING)
 // (21 Dec 2026, the user's wish: every photo's frame white, never cream or red)
@@ -192,13 +194,15 @@ function PostcardPictureFields({ items, choice, onChoose, picture, onPicture, pa
 
   return (
     <div className='grid gap-3'>
-      <p id={`${uid}-label`} className='text-sm font-medium'>
+      {/* Its ticket names it (PostcardPartTicket) */}
+      <p id={`${uid}-label`} className='sr-only'>
         The photo on the front
       </p>
-      <div role='group' aria-labelledby={`${uid}-label`} className={PHOTO_TABS}>
+      <div role='group' aria-labelledby={`${uid}-label`} className='grid grid-cols-2 gap-2'>
         {tabs.map((t) => {
           const count = t.value === 'own' ? null : byGroup[t.value].length;
           const isLocked = paidCards === false && !t.free;
+          const TabIcon = TAB_ICONS[t.value];
           return (
             <button
               key={t.value}
@@ -209,9 +213,9 @@ function PostcardPictureFields({ items, choice, onChoose, picture, onPicture, pa
                 if (isLocked && upgrade.available) openUpgrade();
               }}
               data-postcard-tab={t.value}
-              className={`${PHOTO_TAB} ${tab === t.value ? PHOTO_TAB_ON : PHOTO_TAB_OFF}`}
+              className={postcardChoice(tab === t.value)}
             >
-              {isLocked ? <FaLock aria-hidden='true' className='text-xs' /> : null}
+              {isLocked ? <FaLock aria-hidden='true' className='text-xs' data-postcard-lock='' /> : <TabIcon aria-hidden='true' className='text-sm' />}
               <span>{t.label}</span>
               {count ? <span className='text-xs font-normal'>({count})</span> : null}
             </button>

@@ -25,6 +25,7 @@
 // - server/src/data/subdivisions.json: every state's code → its map, and the region it is
 //   (Hawaii is the region XH's visit) or is in (New Caledonia's provinces), and its nation;
 //   and the same list for mock mode, client/src/dev/mock/data/subdivisions.js.
+// - Antarctica's and the North Pole's maps, by running polar-maps.mjs.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -716,6 +717,11 @@ fs.writeFileSync(
 export default ${JSON.stringify(server)};
 `
 );
+
+// Antarctica's and the North Pole's maps, made from the world map's outlines, as the folder was
+// emptied above (polar-maps.mjs)
+const { writePolarMaps } = await import('./polar-maps.mjs');
+await writePolarMaps();
 
 console.log(`Wrote ${byMap.size} country maps, ${Object.keys(server).length} states, ${totalPoints} points, ${Math.round(sizes.reduce((n, [, s]) => n + s, 0) / 1000)}k characters`);
 console.log('Biggest:', sizes.sort((a, b) => b[1] - a[1]).slice(0, 8).map(([m, s, n, i]) => `${m} ${Math.round(s / 1000)}k (${n} states, ${i} insets)`).join(', '));

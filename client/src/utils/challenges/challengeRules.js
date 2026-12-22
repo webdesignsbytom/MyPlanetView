@@ -175,8 +175,10 @@ export function boardNews(rows, { userId, seenAt, seenRank, seenCounts }, { newP
 export function listNews(entry, others, newProofs = 0) {
   if (!entry.seenAt) return null;
   const seen = entry.seenCounts && typeof entry.seenCounts === 'object' ? entry.seenCounts : {};
-  const counts = others.some((o) => (seen[o.userId] === undefined ? new Date(o.joinedAt) > new Date(entry.seenAt) : o.count !== seen[o.userId]));
-  const rankMoved = entry.rank != null && entry.seenRank != null && entry.rank !== entry.seenRank;
+  const counts = others.some((o) => o.userId !== entry.userId && (seen[o.userId] === undefined ? new Date(o.joinedAt) > new Date(entry.seenAt) : o.count !== seen[o.userId]));
+  const mineBefore = seen[entry.userId];
+  const mineMoved = mineBefore !== undefined && entry.count !== mineBefore;
+  const rankMoved = !mineMoved && entry.rank != null && entry.seenRank != null && entry.rank !== entry.seenRank;
   return counts || rankMoved || newProofs > 0 ? { rankBefore: entry.seenRank ?? null, rankNow: entry.rank ?? null } : null;
 }
 

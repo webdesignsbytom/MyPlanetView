@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isPole, isSpecialPlace, poleAt, withParentPlaces } from '../src/utils/specialPlaces.js';
+import { LAST_DEGREE, isPole, isSpecialPlace, polarMapOf, poleAt, withParentPlaces } from '../src/utils/specialPlaces.js';
 
 describe('special places', () => {
   it('knows Antarctica and the four poles, and which are points', () => {
@@ -23,5 +23,15 @@ describe('special places', () => {
     expect(poleAt(-89.9)).toBe('XS');
     expect(poleAt(0)).toBe(null);
     expect(poleAt(Number.NaN)).toBe(null);
+  });
+
+  it('gives Antarctica and the North Pole maps of their own, the South Pole opening Antarctica’s', () => {
+    expect(polarMapOf('AQ')).toBe('AQ');
+    expect(polarMapOf('XS')).toBe('AQ');
+    expect(polarMapOf('XN')).toBe('XN');
+    expect(polarMapOf('QN')).toBe(null);
+    expect(polarMapOf('QS')).toBe(null);
+    expect(polarMapOf('FR')).toBe(null);
+    expect(LAST_DEGREE).toBe(89);
   });
 });

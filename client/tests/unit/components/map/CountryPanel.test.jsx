@@ -673,6 +673,27 @@ describe('CountryPanel', () => {
     expect(button.classList.contains('btn-paper')).toBe(false);
   });
 
+  it('opens Antarctica’s and the North Pole’s maps as “Open map”, the South Pole opening Antarctica’s, with no count of states', () => {
+    for (const [code, label, opens] of [
+      ['AQ', 'Open Antarctica on its own map', 'AQ'],
+      ['XS', 'Open the map of Antarctica', 'AQ'],
+      ['XN', 'Open North Pole on its own map', 'XN'],
+    ]) {
+      const onOpenCountryMap = vi.fn();
+      const { ticket, unmount } = open({ code, onOpenCountryMap });
+      const button = screen.getByLabelText(label);
+      expect(button.textContent, code).toBe('Open map');
+      expect(ticket.querySelector('[data-states-marked]'), code).toBeNull();
+      fireEvent.click(button);
+      expect(onOpenCountryMap, code).toHaveBeenCalledWith(opens);
+      unmount();
+    }
+    expect(getSubdivisions).not.toHaveBeenCalled();
+    // The magnetic poles have none
+    open({ code: 'QN', onOpenCountryMap: vi.fn() });
+    expect(document.querySelector('[data-open-country]')).toBeNull();
+  });
+
   it('gives a region its own visit, and its country’s photos and moments', async () => {
     const onOpenPlace = vi.fn();
     const onOpenCountryMap = vi.fn();

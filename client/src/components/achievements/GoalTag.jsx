@@ -4,9 +4,28 @@ import { FaFlagCheckered, FaSuitcase } from 'react-icons/fa';
 // Components
 import LuggageTag from '@/components/map/LuggageTag';
 import MapRoundButton from '@/components/map/MapRoundButton';
+import CloseStamp from '@/components/common/CloseStamp';
 import GoalProgressBar from './GoalProgressBar';
 // Utils
 import { goalFraction, goalName, goalProgressText, nearestGoal } from '@/utils/achievements/goals';
+
+// The tag folded behind its stamp for the rest of the visit (sessionStorage)
+export const GOAL_TAG_CLOSED_KEY = 'mpv:goalTagClosed';
+const readClosed = () => {
+  try {
+    return sessionStorage.getItem(GOAL_TAG_CLOSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+const saveClosed = (closed) => {
+  try {
+    if (closed) sessionStorage.setItem(GOAL_TAG_CLOSED_KEY, '1');
+    else sessionStorage.removeItem(GOAL_TAG_CLOSED_KEY);
+  } catch {
+    // Storage blocked: it stays closed for now
+  }
+};
 
 /**
  * Progress on the map, as a luggage tag under its title (docs/FEATURE-PLAN.md, "Personal
@@ -17,9 +36,12 @@ import { goalFraction, goalName, goalProgressText, nearestGoal } from '@/utils/a
  * like the zoom stamps (MapRoundButton, on its own; pressed in while the tag shows),
  * which shows it and hides it again; with none, phones show nothing (the badges stay a tap
  * away in the stats panel). By CSS below md, so the first render is the same on every screen.
+ * Its close stamp (22 Dec 2026, the user's wish) folds it behind that stamp on every screen
+ * for the rest of the visit (a suitcase when it counts badges); the stamp brings it back.
  */
 function GoalTag({ goals, badges, onOpen, onIntent }) {
-  const [open, setOpen] = useState(false);
+  // null: as the screen has it (phones folded, wider screens shown); true: shown; false: closed
+  const [shown, setShown] = useState(() => (readClosed() ? false : null));
   if (!goals || !badges) return null;
   const goal = nearestGoal(goals);
   const earned = badges.filter((b) => b.earnedAt).length;
@@ -27,40 +49,51 @@ function GoalTag({ goals, badges, onOpen, onIntent }) {
   const title = goal ? goalName(goal) : `${earned} of ${badges.length} earned`;
   const detail = goal ? goalProgressText(goal) : null;
   const fraction = goal ? goalFraction(goal) : badges.length ? earned / badges.length : 0;
-  // Phones: shown only once the flag opens it, and only when there's a goal
-  const onPhones = goal && open ? '' : 'phone:hidden';
+  const closed = shown === false;
+  const show = (next) => {
+    saveClosed(next === false);
+    setShown(next);
+  };
+  // The stamp: on phones whenever there's a goal; on wider screens once the tag is closed
+  const stampClass = `${closed ? '' : 'nophone:hidden'} ${goal ? '' : 'phone:hidden'}`;
+  // Phones: the tag shows only once the flag opens it, and only when there's a goal
+  const onPhones = goal && shown === true ? '' : 'phone:hidden';
 
   return (
     <div className='grid justify-items-start gap-2'>
-      {goal ? (
-        <div className='pointer-events-auto grid nophone:hidden'>
-          <MapRoundButton label='Next goal' pressed={open} onClick={() => setOpen((shown) => !shown)}>
-            <FaFlagCheckered aria-hidden='true' />
+      {goal || closed ? (
+        <div className={`pointer-events-auto grid ${stampClass}`}>
+          <MapRoundButton label={kicker} pressed={shown === true} onClick={() => show(shown === true ? false : true)}>
+            {goal ? <FaFlagCheckered aria-hidden='true' /> : <FaSuitcase aria-hidden='true' />}
           </MapRoundButton>
         </div>
       ) : null}
-      <LuggageTag
-        as='button'
-        type='button'
-        onClick={onOpen}
-        onPointerEnter={onIntent}
-        onFocus={onIntent}
-        onPointerDown={onIntent}
-        className={`max-w-[min(18rem,calc(100vw-1.5rem))] text-sm transition hover:brightness-105 ${onPhones}`}
-        aria-label={`${kicker}: ${title}${detail ? `, ${detail}` : ''}. Open Badges & Goals`}
-      >
-        <span className='grid gap-1'>
-          <span className='grid grid-cols-reg items-center gap-1.5 font-travel text-xs uppercase tracking-wide text-poster-brown'>
-            {goal ? <FaFlagCheckered aria-hidden='true' /> : <FaSuitcase aria-hidden='true' />}
-            <span>{kicker}</span>
+      {closed ? null : (
+        <LuggageTag className={`max-w-[min(18rem,calc(100vw-1.5rem))] text-sm transition hover:brightness-105 ${onPhones}`} data-goal-tag=''>
+          <span className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2'>
+            <button
+              type='button'
+              onClick={onOpen}
+              onPointerEnter={onIntent}
+              onFocus={onIntent}
+              onPointerDown={onIntent}
+              className='grid min-w-0 gap-1 text-left'
+              aria-label={`${kicker}: ${title}${detail ? `, ${detail}` : ''}. Open Badges & Goals`}
+            >
+              <span className='grid grid-cols-reg items-center gap-1.5 font-travel text-xs uppercase tracking-wide text-poster-brown'>
+                {goal ? <FaFlagCheckered aria-hidden='true' /> : <FaSuitcase aria-hidden='true' />}
+                <span>{kicker}</span>
+              </span>
+              <span className='truncate font-medium'>{title}</span>
+              <span className='grid grid-cols-rev items-center gap-2'>
+                <GoalProgressBar fraction={fraction} />
+                {detail ? <span className='text-xs'>{detail}</span> : null}
+              </span>
+            </button>
+            <CloseStamp small onClick={() => show(false)} label={`Close: ${kicker.toLowerCase()}`} />
           </span>
-          <span className='truncate font-medium'>{title}</span>
-          <span className='grid grid-cols-rev items-center gap-2'>
-            <GoalProgressBar fraction={fraction} />
-            {detail ? <span className='text-xs'>{detail}</span> : null}
-          </span>
-        </span>
-      </LuggageTag>
+        </LuggageTag>
+      )}
     </div>
   );
 }

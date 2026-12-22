@@ -267,14 +267,21 @@ describe('PassportPage', () => {
         'nubian-monuments-abu-simbel',
         'eiffel-tower',
       ]);
-      // Seven of the map's loading screen's country stamps (19 Dec 2026, the user's wishes), no
-      // postmarks: three along the top, Spain's, France's and Egypt's for the prints' landmarks, and Japan's, in the poster look
+      // Four of the map's loading screen's country stamps (19 Dec 2026, the user's wishes): Morocco's
+      // at the top, Spain's, France's and Egypt's for the prints' landmarks, in the poster look; and
+      // since 22 Dec 2026 three postmarks in the others' places (the user's wish: "a combination of
+      // these country stamps and the little stamps")
       const stamps = [...hero.querySelectorAll('[data-passport-stamp]')];
-      expect(stamps.map((stamp) => stamp.getAttribute('data-passport-stamp'))).toEqual(['MA', 'SG', 'AU', 'ES', 'FR', 'EG', 'JP']);
+      expect(stamps.map((stamp) => stamp.getAttribute('data-passport-stamp'))).toEqual(['MA', 'ES', 'FR', 'EG']);
       for (const stamp of stamps) expect(stamp.getAttribute('class')).toContain('poster-look');
       expect(hero.querySelector('[data-passport-stamp="FR"]').textContent).toContain('PARIS');
       expect(hero.querySelector('[data-passport-stamp="EG"]').textContent).toContain('CAIRO');
-      expect(hero.querySelector('[data-passport-postmark]')).toBeNull();
+      const postmarks = [...hero.querySelectorAll('[data-passport-postmark]')];
+      expect(postmarks.map((mark) => [mark.getAttribute('data-passport-postmark'), mark.textContent])).toEqual([
+        ['control', 'PASSPORTCONTROL'],
+        ['voyage', 'BONVOYAGE'],
+        ['air', 'AIRMAIL'],
+      ]);
       // The book under it, as wide as before
       expect(main.querySelector('[data-passport-content]').className).toContain('max-w-4xl');
       expect(main.querySelector('[data-passport-content]').contains(book())).toBe(true);

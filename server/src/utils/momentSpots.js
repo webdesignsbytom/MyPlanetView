@@ -4,7 +4,7 @@
 // off by default). Pure, so it's unit-tested.
 import { isValidLatLng } from './projection.js';
 import { COASTLINE_TOLERANCE, countryAtPosition, distanceToCountry } from './countryLookup.js';
-import { PARENT_PLACE } from './specialPlaces.js';
+import { LAST_DEGREE, PARENT_PLACE } from './specialPlaces.js';
 import { UK, isUkNation, ukNationAt } from './ukNations.js';
 
 // Stored to six decimals: about 10 cm, finer than any phone's fix
@@ -30,10 +30,12 @@ export function parseMomentSpot(input) {
  * Is a spot in a moment's place (a country, a special place or, on a map that splits the
  * UK, a nation)? The map's outlines are accurate to about 20–35 km, so a spot also fits
  * when it's within the coastline tolerance of the place's own shapes (a border café the
- * lookup gives to the neighbour, a pier, a beach). The South Pole is in Antarctica. A
+ * lookup gives to the neighbour, a pier, a beach). The South Pole is in Antarctica. The North
+ * Pole's spot is anywhere in its last degree (LAST_DEGREE; 22 Dec 2026, the user's decision). A
  * nation's spot must be in the UK, and in that nation by the nations' real outlines.
  */
 export function spotFitsPlace({ latitude, longitude }, countryCode) {
+  if (countryCode === 'XN') return latitude >= LAST_DEGREE;
   if (isUkNation(countryCode)) return spotFitsPlace({ latitude, longitude }, UK) && ukNationAt(latitude, longitude) === countryCode;
   const found = countryAtPosition(latitude, longitude);
   if (found === countryCode || PARENT_PLACE[found] === countryCode) return true;

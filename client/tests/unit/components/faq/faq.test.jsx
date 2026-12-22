@@ -332,14 +332,19 @@ describe('FaqPageHeader', () => {
     const postmarks = [...prints.querySelectorAll('svg[data-faq-postmark]')];
     // and (20 Dec 2026, the user's wish) a green "Passport control" with wavy lines in the
     // passport print's bottom-left corner
-    expect(postmarks.map((mark) => mark.getAttribute('data-faq-postmark'))).toEqual(['name', 'air', 'answered', 'guide', 'passport']);
+    // Since 22 Dec 2026 (the user's wish: "a combination of these country stamps and the little
+    // stamps") the United States' country stamp on its map's print, "Air mail" in the site's name's
+    // place on the world map's corner
+    expect(postmarks.map((mark) => mark.getAttribute('data-faq-postmark'))).toEqual(['air', 'answered', 'guide', 'passport']);
+    const usa = prints.querySelector('svg[data-faq-stamp="US"]');
+    expect(usa.textContent).toContain('UNITED STATES');
+    expect(usa.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['right-0', 'top-[1%]', 'stamp-cream-in-dark']));
     const mark = (which) => prints.querySelector(`svg[data-faq-postmark="${which}"]`);
     expect(mark('guide').textContent).toContain('TRAVEL');
     expect(mark('guide').textContent).toContain('GUIDE');
     expect(mark('guide').getAttribute('class')).toContain('postmark-red');
-    expect(mark('name').textContent).toContain('MY PLANET');
-    expect(mark('name').getAttribute('class')).toContain('postmark-brown');
     expect(mark('air').textContent).toContain('MAIL');
+    expect(mark('air').getAttribute('class')).toContain('left-[1%] top-[4%]');
     expect(mark('answered').textContent).toContain('ANSWERED');
     expect(mark('answered').getAttribute('class')).toContain('postmark-red');
     expect(mark('passport').textContent).toContain('PASSPORT');

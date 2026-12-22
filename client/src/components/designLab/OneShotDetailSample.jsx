@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 // Icons
-import { FaBinoculars, FaCalendarAlt, FaCheck, FaImages, FaMapMarkerAlt, FaPen, FaPlus, FaQuoteLeft, FaShareAlt, FaUndo, FaUserFriends } from 'react-icons/fa';
+import { FaBinoculars, FaCheck, FaImages, FaPen, FaPlus, FaQuoteLeft, FaShareAlt, FaUndo } from 'react-icons/fa';
 // Styles: the postmarks' inks
 import '@/styles/prints.css';
 // Components
@@ -153,31 +153,6 @@ const AddSlot = () => (
     <span className='sr-only'>Add a photo</span>
   </button>
 );
-
-// The photos as five frames, the empty ones dashed
-function Slots({ sample, shown, onShow }) {
-  const free = MAX - sample.own.length;
-  return (
-    <div className='grid gap-2'>
-      <p className='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-2'>
-        <span className={SMALL_CAPS}>Your photos</span>
-        <span className='text-xs text-atlas-muted'>{sample.own.length ? `${sample.own.length} of ${MAX}` : `None yet · up to ${MAX}`}</span>
-      </p>
-      <ul className='grid grid-cols-5 gap-2' aria-label='Your photos of it'>
-        {sample.own.map((photo, i) => (
-          <li key={photo.id} className='grid'>
-            <Thumb photo={photo} i={i} shown={shown} onShow={onShow} />
-          </li>
-        ))}
-        {Array.from({ length: free }, (_, i) => (
-          <li key={`free-${i}`} className='grid'>
-            <AddSlot />
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 // The seen line as a gold rubber stamp: the place over its top, the day under it, "Seen" in its
 // middle; `className` places and sizes it
@@ -348,128 +323,6 @@ function NowDesign({ sample, kind, shown, onShow, narrow }) {
   );
 }
 
-// 2. Sighting log: the facts side by side on the lighter strip, five photo frames
-function LogDesign({ sample, shown, onShow, narrow }) {
-  const facts = [
-    { key: 'when', icon: FaCalendarAlt, label: sample.seen, value: sample.when },
-    { key: 'where', icon: FaMapMarkerAlt, label: 'Where', value: sample.where },
-    sample.who.length ? { key: 'who', icon: FaUserFriends, label: 'Who saw it', value: sample.who.join(', ') } : null,
-  ].filter(Boolean);
-  const three = facts.length === 3;
-  return (
-    <Frame narrow={narrow}>
-      <div className='relative grid aspect-video grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-photo-stage text-(--atlas-cream)'>
-        <Picture sample={sample} shown={shown} />
-        <TopWords sample={sample} />
-        <Credit sample={sample} className={`relative row-start-3 bg-linear-to-t from-photo-stage/80 to-transparent px-5 pt-6 pb-2 ${ON_PHOTO}`} />
-        <div aria-hidden='true' className='atlas-rule absolute inset-x-0 bottom-0 h-px' />
-      </div>
-      {/* Hairlines between the facts: the strip's gaps over a muted gold */}
-      <dl className={`grid gap-px bg-atlas-gold-muted/30 ${three && !narrow ? 'grid-cols-3' : 'grid-cols-2'}`}>
-        {facts.map((fact) => {
-          const Icon = fact.icon;
-          return (
-            <div key={fact.key} className={`grid content-start justify-items-center gap-1 bg-atlas-raised px-3 py-3 text-center ${three && narrow && fact.key === 'who' ? 'col-span-2' : ''}`}>
-              <dt className='grid justify-items-center gap-1'>
-                <Icon aria-hidden='true' className='text-atlas-gold' />
-                <span className={SMALL_CAPS}>{fact.label}</span>
-              </dt>
-              <dd className='text-sm [overflow-wrap:anywhere]'>{fact.value}</dd>
-            </div>
-          );
-        })}
-      </dl>
-      <div className='grid gap-5 px-5 pt-5 pb-6'>
-        <Note sample={sample} />
-        <Slots sample={sample} shown={shown} onShow={onShow} />
-        <Actions narrow={narrow} pair />
-      </div>
-    </Frame>
-  );
-}
-
-// 3. Stamped: the seen line as a gold rubber stamp over the photo's foot
-function StampDesign({ sample, kind, shown, onShow, narrow }) {
-  return (
-    <Frame narrow={narrow}>
-      <div className='relative grid'>
-        <div className='relative grid aspect-[4/3] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-photo-stage text-(--atlas-cream)'>
-          <Picture sample={sample} shown={shown} />
-          <TopWords sample={sample} />
-          <Credit sample={sample} className={`relative row-start-3 bg-linear-to-t from-photo-stage/80 to-transparent pt-6 pr-36 pb-2 pl-5 ${ON_PHOTO}`} />
-          <div aria-hidden='true' className='atlas-rule absolute inset-x-0 bottom-0 h-px' />
-        </div>
-        {/* The stamp, pressed half on the photo, half on the card */}
-        <SeenStamp sample={sample} id={`lab-one-shot-stamp-${kind}`} className='-bottom-14 right-4 size-32' />
-      </div>
-      <div className='grid gap-5 px-5 pt-5 pb-6'>
-        <div className={`grid min-h-16 content-start gap-2 ${narrow ? 'pt-12' : 'pr-36'}`}>
-          <p className='font-atlas text-lg'>{`${sample.seen} in ${sample.where}, ${sample.when}`}</p>
-          <WhoLine sample={sample} />
-          <Note sample={sample} />
-        </div>
-        <div className='grid gap-2'>
-          <p className={SMALL_CAPS}>{`Your photos · ${sample.own.length}/${MAX}`}</p>
-          <Strip sample={sample} shown={shown} onShow={onShow} />
-        </div>
-        <Actions narrow={narrow} />
-      </div>
-    </Frame>
-  );
-}
-
-// 4. Sighting pass: the sign-in pages' pass, with a stub behind a perforation
-function PassDesign({ sample, shown, onShow, narrow }) {
-  return (
-    <Frame narrow={narrow}>
-      <div className='relative grid aspect-[2/1] grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-photo-stage text-(--atlas-cream)'>
-        <Picture sample={sample} shown={shown} />
-        <Credit sample={sample} className={`relative row-start-2 bg-linear-to-t from-photo-stage/80 to-transparent px-5 pt-6 pb-2 ${ON_PHOTO}`} />
-        <div aria-hidden='true' className='atlas-rule absolute inset-x-0 bottom-0 h-px' />
-      </div>
-      <div className='grid gap-4 px-6 pt-5 pb-5 text-center'>
-        <p className='grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3'>
-          <span aria-hidden='true' className='h-px bg-atlas-gold-muted' />
-          <span className={SMALL_CAPS}>{sample.kicker}</span>
-          <span aria-hidden='true' className='h-px bg-atlas-gold-muted' />
-        </p>
-        <div className='grid gap-2'>
-          <Name sample={sample} className='text-3xl tracking-[0.12em] text-atlas-title' />
-          <span aria-hidden='true' className='atlas-rule h-px' />
-        </div>
-        <Route sample={sample} />
-        {sample.who.length ? <p className='text-sm'>{`With ${sample.who.join(' and ')}`}</p> : null}
-        {sample.note ? <p className='italic'>{`“${sample.note}”`}</p> : null}
-      </div>
-      <Perforation />
-      <div className='grid gap-4 px-6 pt-3 pb-6'>
-        <div className='grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4'>
-          <div className='grid gap-2'>
-            <p className={SMALL_CAPS}>{`Your photos · ${sample.own.length}/${MAX}`}</p>
-            <ul className={`grid gap-1.5 ${narrow ? 'grid-cols-3' : 'grid-cols-5'}`} aria-label='Your photos of it'>
-              {sample.own.map((photo, i) => (
-                <li key={photo.id} className='grid'>
-                  <Thumb photo={photo} i={i} shown={shown} onShow={onShow} />
-                </li>
-              ))}
-              {sample.own.length < MAX ? (
-                <li className='grid'>
-                  <AddSlot />
-                </li>
-              ) : null}
-            </ul>
-          </div>
-          <div className='grid justify-items-end gap-1'>
-            <span aria-hidden='true' className='atlas-barcode h-8 w-16' />
-            <span className='text-[0.6rem] tracking-[0.2em] text-atlas-muted'>{`${sample.code}·${sample.year}`}</span>
-          </div>
-        </div>
-        <Actions narrow={narrow} />
-      </div>
-    </Frame>
-  );
-}
-
 // 5. Photos first: the words at the photo's foot, the strip of photos joined under it
 function GalleryDesign({ sample, shown, onShow, narrow }) {
   return (
@@ -496,104 +349,6 @@ function GalleryDesign({ sample, shown, onShow, narrow }) {
         <WhoLine sample={sample} />
         <Note sample={sample} />
         <Actions narrow={narrow} icons />
-      </div>
-    </Frame>
-  );
-}
-
-// 6. Postcard home: the note on a cream postcard with its stamp and postmark
-function PostcardDesign({ sample, kind, shown, onShow, narrow }) {
-  const ADDRESS_LABEL = 'text-[0.65rem] font-semibold uppercase tracking-[0.15em] text-(--atlas-red)';
-  return (
-    <Frame narrow={narrow}>
-      <div className='relative grid aspect-video grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-photo-stage text-(--atlas-cream)'>
-        <Picture sample={sample} shown={shown} />
-        <TopWords sample={sample} />
-        <Credit sample={sample} className={`relative row-start-3 bg-linear-to-t from-photo-stage/80 to-transparent px-5 pt-6 pb-2 ${ON_PHOTO}`} />
-        <div aria-hidden='true' className='atlas-rule absolute inset-x-0 bottom-0 h-px' />
-      </div>
-      <div className='grid gap-5 px-5 pt-5 pb-6'>
-        <div className={`grid gap-4 rounded-md bg-(--atlas-paper) p-4 text-(--atlas-panel) shadow-paper ${narrow ? '' : 'grid-cols-[minmax(0,1fr)_1px_9.5rem]'}`}>
-          <div className='grid content-between gap-3'>
-            <p className={`font-atlas text-lg leading-snug italic ${sample.note ? '' : 'opacity-60'}`}>{sample.note || 'No note on it yet.'}</p>
-            {sample.who.length ? <p className='text-sm'>{`With ${sample.who.join(' and ')}`}</p> : null}
-          </div>
-          {narrow ? null : <span aria-hidden='true' className='bg-(--atlas-gold-muted)/60' />}
-          <div className='grid content-start gap-3'>
-            {/* The postage stamp: the item's own picture, perforated, a postmark over its corner */}
-            <div aria-hidden='true' className='relative grid justify-items-end pb-4'>
-              <div className='grid w-20 border-4 border-dotted border-photo-white bg-photo-white bg-clip-padding p-0.5 shadow-paper'>
-                <OneShotPicture photo={sample.photo} className='aspect-[4/5] w-full' />
-              </div>
-              <Postmark
-                id={`lab-one-shot-postmark-${kind}`}
-                top={sample.where.toUpperCase()}
-                bottom={sample.day.toUpperCase()}
-                middle='compass'
-                className='postmark-red absolute right-12 -bottom-2 w-24 -rotate-12'
-              />
-            </div>
-            <dl className='grid gap-2 text-sm'>
-              <div className='grid gap-0.5 border-b border-dashed border-(--atlas-gold-muted) pb-1'>
-                <dt className={ADDRESS_LABEL}>{sample.seen}</dt>
-                <dd>{sample.when}</dd>
-              </div>
-              <div className='grid gap-0.5 border-b border-dashed border-(--atlas-gold-muted) pb-1'>
-                <dt className={ADDRESS_LABEL}>Where</dt>
-                <dd>{sample.where}</dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-        <Slots sample={sample} shown={shown} onShow={onShow} />
-        <Actions narrow={narrow} />
-      </div>
-    </Frame>
-  );
-}
-
-// 7. Side by side: the photos on the left, the words on the right
-function SplitDesign({ sample, shown, onShow, narrow }) {
-  const rows = [
-    { key: 'when', icon: FaCalendarAlt, label: sample.seen, value: sample.when },
-    { key: 'where', icon: FaMapMarkerAlt, label: 'Where', value: sample.where },
-    sample.who.length ? { key: 'who', icon: FaUserFriends, label: 'Who saw it', value: sample.who.join(', ') } : null,
-  ].filter(Boolean);
-  return (
-    <Frame wide narrow={narrow}>
-      <div className={`grid ${narrow ? '' : 'grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]'}`}>
-        <div className='grid content-start'>
-          <div className='relative grid aspect-[4/3] grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-photo-stage text-(--atlas-cream)'>
-            <Picture sample={sample} shown={shown} />
-            <Credit sample={sample} className={`relative row-start-2 bg-linear-to-t from-photo-stage/80 to-transparent px-5 pt-6 pb-2 ${ON_PHOTO}`} />
-          </div>
-          <div className='grid border-t border-atlas-gold-muted/50 bg-atlas-raised px-4 py-3'>
-            <Strip sample={sample} shown={shown} onShow={onShow} />
-          </div>
-        </div>
-        <div className={`grid content-start gap-4 px-6 py-6 ${narrow ? '' : 'border-l border-atlas-gold-muted/50'}`}>
-          <div className='grid gap-1 pr-14'>
-            <p className={SMALL_CAPS}>{sample.kicker}</p>
-            <Name sample={sample} className='text-3xl text-atlas-title' />
-          </div>
-          <span aria-hidden='true' className='atlas-rule h-px' />
-          <dl className='grid'>
-            {rows.map((row) => {
-              const Icon = row.icon;
-              return (
-                <div key={row.key} className='grid grid-cols-[8rem_minmax(0,1fr)] items-baseline gap-3 border-b border-atlas-gold-muted/30 py-2.5'>
-                  <dt className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 ${SMALL_CAPS}`}>
-                    <Icon aria-hidden='true' className='text-sm' />
-                    <span>{row.label}</span>
-                  </dt>
-                  <dd className='[overflow-wrap:anywhere]'>{row.value}</dd>
-                </div>
-              );
-            })}
-          </dl>
-          <Note sample={sample} />
-          <Actions narrow={narrow} pair />
-        </div>
       </div>
     </Frame>
   );
@@ -640,12 +395,7 @@ function TicketDesign({ sample, kind, shown, onShow, narrow }) {
 
 const DESIGNS = {
   now: NowDesign,
-  log: LogDesign,
-  stamp: StampDesign,
-  pass: PassDesign,
   gallery: GalleryDesign,
-  postcard: PostcardDesign,
-  split: SplitDesign,
   ticket: TicketDesign,
 };
 

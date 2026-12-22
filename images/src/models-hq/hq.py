@@ -1084,7 +1084,7 @@ def slab(name, mat, poly, z0, z1, bevel=0.0, margin=0.04, ground=True):
     bm = bmesh.new()
     add_prism(bm, [bm.verts.new((x, y, z0)) for x, y in pts], [bm.verts.new((x, y, z1)) for x, y in pts])
     ob = finish(name, bm, mat, bevel=bevel, smooth_sides=False)
-    if ground and (z0 <= G + 0.02 or any(abs(z0 - t) < 1e-4 for t in GROUND_TOPS)):
+    if ground and (z0 <= G + 0.02 or any(t - 0.005 <= z0 <= t + 1e-4 for t in GROUND_TOPS)):
         GROUND.append(ob.name)          # laid on the base, or on ground laid on it (a walkway on its bank)
         GROUND_TOPS.append(z1)
     return ob

@@ -188,6 +188,8 @@ export const DEV_MAP_ERROR_NOT_FOUND_PAGE_URL = '/dev/map-error/not-found';
 export const DEV_MAP_ERROR_OFFLINE_PAGE_URL = '/dev/map-error/offline';
 // The main button tried in other colours on copies of a few containers (21 Dec 2026, the user's wish)
 export const DEV_BUTTON_COLOUR_LAB_PAGE_URL = '/dev/button-colours';
+// Every stamp the site draws, grouped by kind (22 Dec 2026, the user's wish)
+export const DEV_STAMP_LAB_PAGE_URL = '/dev/stamps';
 // For site map
 export const PUBLIC_STATIC_ROUTES = [
   HOME_PAGE_URL,

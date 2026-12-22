@@ -1,5 +1,6 @@
 import React from 'react';
 // Components
+import CountryStamp from '@/components/common/CountryStamp';
 import Postmark from '@/components/common/Postmark';
 
 // Where each goes in the prints' box (components/common/PrintsHero.jsx PRINT_LAYOUTS[4]: the world
@@ -7,8 +8,12 @@ import Postmark from '@/components/common/Postmark';
 // right), each its own size and tilt, clear of the passport's own stamps, all inside the hero (the user's report: one over the top
 // print ran out over the bar)
 const GUIDE = 'absolute bottom-[4%] right-[8%] block h-auto w-[22%]';
-const NAME = 'absolute left-[1%] top-[4%] block h-auto w-[12%] -rotate-[8deg]';
-const AIR_MAIL = 'absolute right-[3%] top-[5%] block h-auto w-[10%] rotate-12';
+// "Air mail" in the site's name's place on the world map's corner since 22 Dec 2026, so the hero
+// keeps its one blue stamp
+const AIR_MAIL = 'absolute left-[1%] top-[4%] block h-auto w-[12%] -rotate-[8deg]';
+// The United States' country stamp, for the country map's print under it (22 Dec 2026), where "Air
+// mail" was, over its top corner
+const USA_STAMP = 'stamp-cream-in-dark absolute right-0 top-[1%] block h-auto w-[20%]';
 const ANSWERED = 'absolute left-[31%] top-[24%] block h-auto w-[19%] -rotate-[6deg]';
 // In the passport print's bottom-left corner, half off it over its foot, its wavy lines running
 // off to the right (20 Dec 2026, the user's wishes: "need stamp on the bottom left image in the
@@ -28,13 +33,16 @@ const PASSPORT = 'absolute bottom-[1%] left-[8%] block h-auto w-[16.5%] -rotate-
  * them up ... and make 1 blue") only "Air mail" has a plane, and it's blue; "Questions answered"
  * has a compass rose, "Travel guide" a globe and "Passport control" a ship. Red, brown, green or
  * blue, letting the prints show through (styles/prints.css; the brown turns gold, the green a sage
- * and the blue a lighter one in dark mode). Decorative, inside the hero's hidden prints.
+ * and the blue a lighter one in dark mode). Since 22 Dec 2026 (the user's wish: "a combination of
+ * these country stamps and the little stamps") the United States' country stamp from the map's
+ * loading screen is on the country map's print, the United States', in "Air mail"'s place, and
+ * "Air mail" in the site's name's, which went. Decorative, inside the hero's hidden prints.
  */
 function FaqPostmarks() {
   return (
     <>
-      <Postmark id='faq-postmark-name' top='MY PLANET' bottom='VIEW' middle='mountains' className={`postmark-brown ${NAME}`} data-faq-postmark='name' />
       <Postmark id='faq-postmark-air' top='AIR' bottom='MAIL' className={`postmark-blue ${AIR_MAIL}`} data-faq-postmark='air' />
+      <CountryStamp id='faq-hero-stamp-us' code='US' ink='deep' rotate={10} className={USA_STAMP} data-faq-stamp='US' />
       <Postmark id='faq-postmark-answered' top='QUESTIONS' bottom='ANSWERED' middle='compass' waves='left' className={`postmark-red ${ANSWERED}`} data-faq-postmark='answered' />
       <Postmark id='faq-postmark' top='TRAVEL' bottom='GUIDE' middle='globe' waves className={`postmark-red ${GUIDE}`} data-faq-postmark='guide' />
       <Postmark id='faq-postmark-passport' top='PASSPORT' bottom='CONTROL' middle='ship' waves className={`postmark-green ${PASSPORT}`} data-faq-postmark='passport' />

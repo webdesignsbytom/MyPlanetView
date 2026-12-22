@@ -49,11 +49,13 @@ test.describe('The passport', () => {
     await expect(hero.getByRole('link', { name: 'Wonders: every landmark seen' })).toBeVisible();
     const prints = hero.locator('[data-passport-print]');
     await expect(prints).toHaveCount(3);
-    // Seven of the map's loading screen's country stamps (19 Dec 2026, the user's wishes: "add more
-    // stamps", "country stamps from the loading map page", then "some more at the top"), every one
-    // inside the top
-    const stamps = hero.locator('[data-passport-stamp]');
-    await expect(stamps).toHaveCount(7);
+    // Four of the map's loading screen's country stamps (19 Dec 2026, the user's wishes: "add more
+    // stamps", "country stamps from the loading map page", then "some more at the top") and three
+    // postmarks (22 Dec 2026, the user's wish: "a combination of these country stamps and the
+    // little stamps"), every one inside the top
+    await expect(hero.locator('[data-passport-stamp]')).toHaveCount(4);
+    await expect(hero.locator('[data-passport-postmark]')).toHaveCount(3);
+    const stamps = hero.locator('[data-passport-stamp], [data-passport-postmark]');
     const heroBox = await hero.boundingBox();
     for (const stamp of await stamps.all()) {
       await expect(stamp).toBeVisible();

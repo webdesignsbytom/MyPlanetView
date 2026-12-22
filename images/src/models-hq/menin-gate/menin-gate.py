@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='grass')
+setup(base=False)
 rng = random.Random(1927)
 S = 0.029
 TURN = math.radians(-14.0)
@@ -66,13 +66,13 @@ GF, GB, GW = -17.0, 17.0, 20.0   # the gate's front, back and half-width
 MY1, MY0 = -18.6, -34.0           # the moat: the ramparts' wall and the far bank
 
 
-RIM = 0.1                         # the ground's fall to the turf at the base's edge
-RC = PLINTH_R - 0.012             # how far out the walls, the water and the road run
+RC = PLINTH_R - 0.002             # how far out the walls, the water and the road run
 
 
 def rim_at(x, y):
-    """The ground's share of its height at (x, y) in metres: 1 inland, 0 at the base's edge."""
-    return smooth((PLINTH_R * 0.985 - math.hypot(x * S, y * S)) / RIM)
+    """The ground's share of its height at (x, y) in metres: the ground is one piece with the base (ground_tile),
+    so it keeps its height right out to the edge."""
+    return 1.0
 
 
 def drape(name, mat, x0, x1, y0, y1, lo, hi, along='x', n=90, m=8):
@@ -109,7 +109,7 @@ def H(x, y):
     mx, my = x / S, y / S
     rim = rim_at(mx, my)
     if MY0 - 0.4 < my < MY1 + 0.4:
-        h = 0.0
+        h = 0.12                                     # the moat's water
     else:
         h = Z0
         if my > MY1 + 0.4:
@@ -121,14 +121,14 @@ def H(x, y):
 
 def pick(z, nz, x, y):
     my = y / S
+    if MY0 - 0.4 < my < MY1 + 0.4 and z < 0.5 * S:
+        return 2
     if z > (Z0 + 0.4) * S and nz > 0.2:
         return 1
     return 0
 
 
-terrain('ground', H, [M['grass'], M['lawn']], pick, rings=230, segs=640)
-# the moat's water, level with the turf, so it runs out to the base's edge without standing on the grass
-slab('moat', M['moat'], [(-80.0 * S, (MY0 + 0.4) * S), (80.0 * S, (MY0 + 0.4) * S), (80.0 * S, (MY1 - 0.4) * S), (-80.0 * S, (MY1 - 0.4) * S)], G - 0.001, G + 0.12 * S, margin=PLINTH_R - RC)
+ground_tile(H, [M['grass'], M['lawn'], M['moat']], pick, rings=340, segs=960)
 # the ramparts' wall and the far bank's wall run to the base's edge, coming down with the ground there;
 # the far bank's wall stops at the bridge
 WALL_LO = lambda x, y: -0.05

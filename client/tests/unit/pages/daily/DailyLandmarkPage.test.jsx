@@ -45,9 +45,9 @@ describe('DailyLandmarkPage', () => {
     // stamps"), each over the prints
     const marks = (name, kind) => [...prints.querySelectorAll(`[data-daily-side="${name}"] [data-daily-${kind}]`)].map((mark) => mark.getAttribute(`data-daily-${kind}`));
     expect(marks('left', 'postmark')).toEqual(['guess', 'where']);
-    expect(marks('left', 'stamp')).toEqual(['PE', 'EG']);
+    expect(marks('left', 'stamp')).toEqual(['IN', 'AU']);
     expect(marks('right', 'postmark')).toEqual(['new', 'six']);
-    expect(marks('right', 'stamp')).toEqual(['JP', 'CA']);
+    expect(marks('right', 'stamp')).toEqual(['JP', 'KH']);
     for (const mark of prints.querySelectorAll('[data-daily-postmark], [data-daily-stamp]')) expect(mark.getAttribute('class')).toContain('z-20');
     // "Six tries to guess" has the game's six squares in its middle
     expect(prints.querySelectorAll('[data-daily-postmark="six"] [data-postmark-middle="squares"] rect')).toHaveLength(6);

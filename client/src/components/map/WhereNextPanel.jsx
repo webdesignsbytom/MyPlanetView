@@ -19,6 +19,7 @@ import { MONTH_TONES } from '@/utils/countries/monthTones';
 import { whereNext } from '@/utils/countries/whereNext';
 import { countryName } from '@/utils/map/countries';
 import { countryOf } from '@/utils/map/ukNations';
+import { PANEL_LOADING } from '@/utils/map/panelLoading';
 
 const RATING_WORDS = { best: 'Best time', good: 'Good time' };
 // The board's columns: Destination, When, Guide
@@ -120,12 +121,15 @@ function WhereNextPanel({ visits = [], onShowCountry, passportHref = null, canEd
   const noGuide = useMemo(() => plan.noGuide.map((code) => ({ code, rating: null, guide: null })), [plan]);
   const nextMonth = (month + 1) % 12;
   const empty = !codes.length;
+  // The empty page and the loading stamp each fill the panel
+  const filled = empty || waiting;
   const topRow = Boolean(passportHref || onOpenTrips);
+  const { Icon: LoadingIcon, title: loadingTitle } = PANEL_LOADING.next;
 
   return (
-    <MapPanel title='Where to go next' onClose={onClose} fill={empty}>
-      {/* Empty, one cell that fills the panel: the passport link on top, the empty page below it */}
-      <div className={`grid gap-4 ${empty ? (topRow ? 'grid-rows-[auto_minmax(0,1fr)]' : 'grid-rows-[minmax(0,1fr)]') : 'content-start'}`}>
+    <MapPanel title='Where to go next' onClose={onClose} fill={filled}>
+      {/* Empty or loading, one cell that fills the panel: the passport link on top, the page below it */}
+      <div className={`grid gap-4 ${filled ? (topRow ? 'grid-rows-[auto_minmax(0,1fr)]' : 'grid-rows-[minmax(0,1fr)]') : 'content-start'}`}>
       {topRow ? (
         <div className={`grid gap-2 ${passportHref && onOpenTrips ? 'grid-cols-2' : ''}`} data-where-next-actions>
           {/* "Passport" (19 Dec 2026, the user's wish) */}
@@ -160,9 +164,10 @@ function WhereNextPanel({ visits = [], onShowCountry, passportHref = null, canEd
           {canEdit && onOpenCountries ? <MapActionButton onClick={onOpenCountries}>Open the country list</MapActionButton> : null}
         </PanelEmptyState>
       ) : waiting ? (
-        <p className='text-sm' role='status'>
-          Reading the country guides…
-        </p>
+        // While the guides load, the stamp loader filling the panel, the same as the card shown
+        // while the panel's code loads (MapPanelFallback), so the panel neither shrinks to a line
+        // of text nor grows when the board arrives (22 Dec 2026, the user's wish)
+        <PanelEmptyState busy icon={<LoadingIcon />} title={loadingTitle} />
       ) : (
         <div className='grid gap-5'>
           <div className='grid overflow-hidden rounded-lg border border-atlas-gold-muted bg-atlas-deep' data-where-next-board>

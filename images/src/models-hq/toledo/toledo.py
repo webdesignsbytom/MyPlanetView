@@ -63,15 +63,14 @@ def ground(x, y):
 
 def H(x, y):
     """The ground over the base, one piece with its rim (ground_tile): the river a level surface at its
-    own height, everything brought down to the river's level at the edge, so the Tagus runs out over
-    the edge and the cut shows down the side in the ground's own colours."""
+    own height, the slopes brought down to the river's level at the edge, the Tagus running out over it."""
     rim = smooth((1.48 - math.hypot(x, y)) / 0.1)
     return (3.5 + max(ground(x / S, y / S), 0.0) * rim) * S
 
 
 def pick(z, nz, x, y):
     mx, my = x / S, y / S
-    if z < 3.5 * S + 0.0004 and nz > 0.98:
+    if z < 3.5 * S + 0.0004 and nz > 0.98 and river_dist(mx, my) < HALFW + 2.0:
         return 3
     if nz < 0.42 and math.hypot(x, y) < 1.3:
         return 1

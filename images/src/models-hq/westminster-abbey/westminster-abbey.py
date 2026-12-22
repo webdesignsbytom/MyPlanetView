@@ -61,7 +61,7 @@ def tower(name, x, y, w, h):
 
 
 # ------------------------------------------------------------------ the green and the sanctuary's paving
-slab('green', M['lawn'], [(-2, -2), (2, -2), (2, 2), (-2, 2)], G - 0.004, Z0, margin=0.04)
+slab('green', M['lawn'], [(-2, -2), (2, -2), (2, 2), (-2, 2)], G - 0.004, Z0, margin=0.045)   # a hair inside the paving, so the rim takes the paving's edge
 slab('sanctuary', M['paving'], [(-2, -2), (-56 * S, -2), (-56 * S, 2), (-2, 2)], Z0 - 0.002, Z0 + 0.003, margin=0.04)
 slab('northPath', M['paving'], rect(14 * S, -36 * S, 1.0, 9 * S), Z0 - 0.002, Z0 + 0.003, margin=0.05)
 

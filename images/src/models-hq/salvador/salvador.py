@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1873)
 S = 0.016
 TURN = math.radians(6.0)
@@ -92,9 +92,9 @@ def cliff(x, y):
 
 
 def ground(x, y):
-    if y < YQ + 0.5:
-        return -1.4 * rim_lo(x, y)
-    return ZL * rim_lo(x, y) + cliff(x, y) * rim_hi(x, y)
+    if y < YQ:
+        return WL                                     # the bay, one piece with the ground, out over the edge
+    return ZL + cliff(x, y) * rim_hi(x, y)
 
 
 def H(x, y):
@@ -104,6 +104,8 @@ def H(x, y):
 def pick(z, nz, x, y):
     X, Y = x / S, y / S
     r = math.hypot(x, y)
+    if Y < YQ + 0.6 and z < (ZL + 0.3) * S:
+        return 3 if (Y < YQ and z < (WL + 0.1) * S) else 0
     if r > PLINTH_R * 0.985 - 0.42 and z > 6 * S and Y > yf(X) + 4:
         return 1                                      # the upper city's edge: a green hillside down to the base
     if nz > 0.88:
@@ -113,9 +115,7 @@ def pick(z, nz, x, y):
     return 1
 
 
-GROUND = terrain('ground', H, [M['setts'], M['jungle'], M['earth']], pick, rings=240, segs=720)
-slab('bay', M['bay'], [(-2.0, -2.0), (2.0, -2.0), (2.0, YQ * S), (-2.0, YQ * S)], G - 0.002, G + WL * S, margin=0.008)
-bpy.data.objects['turf'].data.materials[0] = M['setts']   # hq.py paints the rim as the ground meeting it
+GROUND = ground_tile(H, [M['setts'], M['jungle'], M['earth'], M['bay']], pick, rings=340, segs=960)
 RC = PLINTH_R - 0.012
 
 

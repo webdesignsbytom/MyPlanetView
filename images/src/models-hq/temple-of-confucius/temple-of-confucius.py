@@ -73,8 +73,8 @@ def stair(cx, yt, yb, zt, zb, half, ramp=0.0, n=8):
 
 
 # ------------------------------------------------------------------ the courtyard and the two tiers of terrace
-slab('courtyard', M['tcPaving'], [PL.xy(x, y) for x, y in ((-42.0, -40.0), (42.0, -40.0), (42.0, 44.0), (-42.0, 44.0))], G - 0.003, G + 0.0006,
-     margin=0.006, ground=False)
+slab('courtyard', M['tcPaving'], [PL.xy(x, y) for x, y in ((-90.0, -90.0), (90.0, -90.0), (90.0, 90.0), (-90.0, 90.0))], G - 0.003, G + 0.0006,
+     margin=0.006)
 HX, HY, W, D = 0.0, 8.0, 44.0, 24.0
 T1, T2, T3 = 1.4, 2.8, 3.4                                                                         # the two tiers' tops, the hall's plinth
 K.box('marble', -30.0, -16.0, 30.0, 25.0, -0.2, T1)

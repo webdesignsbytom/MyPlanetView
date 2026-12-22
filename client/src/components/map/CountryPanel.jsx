@@ -493,7 +493,8 @@ function CountryPanel({
             data-open-country=''
           >
             <FaMapMarkedAlt aria-hidden='true' className='self-center' />
-            <span className='phone:sr-only'>Open country</span>
+            {/* Antarctica and the North Pole aren't countries (22 Dec 2026) */}
+            <span className='phone:sr-only'>{special ? 'Open map' : 'Open country'}</span>
           </button>
         ) : null
       }

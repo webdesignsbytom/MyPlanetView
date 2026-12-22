@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='sand')
+setup(base=False)
 rng = random.Random(1190)
 S = 0.031
 TURN = math.radians(-25.0)
@@ -140,9 +140,8 @@ def mountains(x, y):
 
 def ground(x, y):
     """Metres over the turf."""
-    rim = smooth((PLINTH_R * 0.985 - math.hypot(x * S, y * S)) / 0.14)
-    floor = L0 * (1.0 - smooth((1.05 - wet(x, y)) / 0.5)) * rim
-    return floor + mountains(x, y)
+    floor = L0 * (1.0 - smooth((1.05 - wet(x, y)) / 0.5))
+    return max(floor + mountains(x, y), WATER)          # the rivers' water is the ground itself, level, out over the edge
 
 
 def Zg(x, y):
@@ -165,6 +164,8 @@ ROCK_BEDS = (2, 7)                                    # the two rocks' places in
 
 def pick(z, nz, x, y):
     xm, ym = x / S, y / S
+    if wet(xm, ym) < 1.15 and z < (WATER + 0.05) * S + 0.0006:
+        return 8
     if wet(xm, ym) < 1.15:
         return 1
     if on_track(xm, ym):
@@ -177,28 +178,8 @@ def pick(z, nz, x, y):
     return 0
 
 
-land = terrain('ground', lambda x, y: ground(x / S, y / S) * S + 0.0006, [M['valley'], M['gravelJ'], M['rockJ'], M['scree'], M['track'], M['wheat'], M['ripe'], M['rockJ2']], pick, rings=230, segs=700)
-bpy.data.objects['turf'].data.materials[0] = M['valley']   # hq.py paints the rim as the ground meeting it
+land = ground_tile(lambda x, y: ground(x / S, y / S) * S + 0.0006, [M['valley'], M['gravelJ'], M['rockJ'], M['scree'], M['track'], M['wheat'], M['ripe'], M['rockJ2'], M['river']], pick, rings=340, segs=960)
 
-# the rivers' water: a sheet over the polar grid where the rivers run, its edges dropped to the turf, so
-# no gap shows where the banks slope down to it at the base's edge
-RINGS, SEGS, RW = 200, 700, PLINTH_R * 0.995
-bm = bmesh.new()
-grid = [[bm.verts.new((RW * i / RINGS * math.cos(2 * math.pi * k / SEGS), RW * i / RINGS * math.sin(2 * math.pi * k / SEGS), G + WATER * S))
-         for k in range(SEGS)] for i in range(1, RINGS + 1)]
-for i in range(RINGS - 1):
-    for k in range(SEGS):
-        j = (k + 1) % SEGS
-        a, b = grid[i][k].co, grid[i + 1][j].co
-        if wet((a.x + b.x) / 2 / S, (a.y + b.y) / 2 / S) < 1.0:
-            bm.faces.new((grid[i][k], grid[i + 1][k], grid[i + 1][j], grid[i][j]))
-loose = [v for v in bm.verts if not v.link_faces]
-bmesh.ops.delete(bm, geom=loose, context='VERTS')
-for e in [e for e in bm.edges if len(e.link_faces) == 1]:
-    v0, v1 = e.verts
-    lo = [bm.verts.new((v.co.x, v.co.y, G + 0.0004)) for v in (v0, v1)]
-    bm.faces.new((v1, v0, lo[0], lo[1]))
-as_ground(finish('rivers', bm, M['river'], smooth_sides=False))
 
 BEFORE = set(bpy.data.objects)
 NICHES, OPENINGS = [], []                             # dark niches and openings, as windows() takes them

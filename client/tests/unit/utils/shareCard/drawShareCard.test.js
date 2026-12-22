@@ -598,6 +598,58 @@ describe('a card with a photo', () => {
     expect(fillsOf(ctx, COUNTRY_SHAPES.IT).length).toBeGreaterThan(0);
   });
 
+  // 22 Dec 2026: a One Shot's print, its credit, its two numbers and its place were more than a
+  // post's room, and the place's name was written over the site's address
+  it('makes the print shorter when it, its credit, the numbers and the place don’t all fit, so the place clears the site', async () => {
+    photoAsBlob.mockResolvedValue(new Blob(['jpeg'], { type: 'image/jpeg' }));
+    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue(PICTURE));
+    const credit = 'Photo: Giles Laurent, CC BY-SA 4.0';
+    for (const format of ['post', 'story']) {
+      const layout = cardLayout(format);
+      await drawShareCard({
+        kicker: 'Life’s One Shots',
+        title: 'African elephant',
+        highlight: ['TZ'],
+        stats: [
+          { value: 11, label: 'animals seen' },
+          { value: 80, label: 'on the list' },
+        ],
+        photo: '/elephant.webp',
+        photoCredit: credit,
+        format,
+      });
+      const ctx = contexts.at(-1);
+      const texts = ctx.calls.filter((c) => c.name === 'fillText');
+      const place = texts.find((c) => c.args[0] === 'Tanzania');
+      const site = texts.find((c) => c.args[0] === 'myplanetview.me');
+      expect(place.args[2]).toBeLessThanOrEqual(layout.contentBottom);
+      expect(site.args[2] - place.args[2]).toBeGreaterThanOrEqual(64);
+      // The credit still under the print, the numbers under the credit
+      const frame = ctx.calls.find((c) => c.name === 'fillRect' && c.fillStyle === C.print);
+      const creditLine = texts.find((c) => c.args[0] === credit);
+      const figure = texts.find((c) => c.args[0] === '11');
+      expect(creditLine.args[2]).toBeGreaterThan(frame.args[1] + frame.args[3]);
+      expect(figure.args[2]).toBeGreaterThan(creditLine.args[2]);
+      if (format === 'post') expect(frame.args[3]).toBeLessThan(layout.closeUpMax + 36);
+    }
+  });
+
+  it('leaves a print at its full height when everything fits', async () => {
+    photoAsBlob.mockResolvedValue(new Blob(['jpeg'], { type: 'image/jpeg' }));
+    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue(PICTURE));
+    await drawShareCard({ title: 'Ride a gondola in Venice', highlight: ['IT'], photo: '/display.webp', format: 'story' });
+    const frame = contexts.at(-1).calls.find((c) => c.name === 'fillRect' && c.fillStyle === C.print);
+    expect(frame.args[3]).toBe(cardLayout('story').closeUpMax + 36);
+  });
+
+  it('draws a print of the height it’s given', () => {
+    const ctx = fakeContext();
+    const layout = cardLayout('post');
+    expect(drawCardPhoto(ctx, { layout, top: 300, picture: PICTURE, height: 500 })).toBe(518);
+    const frame = ctx.calls.find((c) => c.name === 'fillRect' && c.fillStyle === C.print);
+    expect(frame.args[3]).toBe(500 + 36);
+  });
+
   it('crops a picture to cover its box, as CSS’s cover does, and says how tall it is', () => {
     const ctx = fakeContext();
     const layout = cardLayout('post');

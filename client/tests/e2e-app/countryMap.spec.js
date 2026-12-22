@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import { test, expect, openMap, openTool, expectStats, watchForWords, HOME_SHARE_CODE, MOCK_STORE_KEY, signOut, goInApp, sharedMapReady } from './fixtures.js';
 import { COUNTRIES } from '../../src/utils/map/countries.js';
+import AQ_MAP from '../../src/utils/map/countryMaps/AQ.js';
+import XN_MAP from '../../src/utils/map/countryMaps/XN.js';
 
 // Every landmark model's model.json (images/src/models/<id>/), as the export reads them: the maps
 // each is on (`maps`), and whether a more famous one's picture keeps it off them (`onMap: false`;
@@ -1242,6 +1244,52 @@ test('an editor drops a pin and saves its first visit', async ({ page }) => {
   await expect(pin.getByText('United States · 2 visits')).toBeVisible();
   await expect(pin.locator('[data-pin-visit]').getByRole('heading')).toHaveText(['2025', '2024']);
 });
+
+// 22 Dec 2026, the user's wish: Antarctica and the North Pole open maps of their own, seen from
+// above the pole, in the world map's ice, with no states; the North Pole's pins go anywhere in
+// its last degree, north of 89°N
+for (const { name, label, title, geo } of [
+  { name: 'Antarctica', label: 'Open Antarctica on its own map', title: 'Antarctica', geo: AQ_MAP },
+  { name: 'North Pole', label: 'Open North Pole on its own map', title: 'North Pole', geo: XN_MAP },
+]) {
+  test(`${name} opens a map of its own, with no states, and takes a pin at the pole`, async ({ page }) => {
+    await openMap(page);
+    const list = await openTool(page, 'Country list', 'Countries');
+    await list.getByRole('button', { name, exact: true }).click();
+    const ticket = page.getByRole('dialog', { name });
+    const open = ticket.getByRole('button', { name: label });
+    await expect(open).toHaveText('Open map');
+    await open.click();
+    const map = page.locator('[data-country-map]');
+    await expect(map.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    const ice = map.locator('g.fill-map-ice path').first();
+    await expect(ice).toBeVisible({ timeout: 15000 });
+    await expect(map.locator('[data-state]')).toHaveCount(0);
+    await expect(map.locator('[data-state-count]')).toHaveCount(0);
+    if (name === 'North Pole') {
+      // The lands round it, faint, under a grid, for bearings
+      await expect(map.locator('[data-polar-grid] path').first()).toBeAttached();
+      await expect(map.locator('[data-polar-backdrop] path').first()).toBeAttached();
+    }
+
+    // A pin at the pole itself, the map's middle (its frame's centre), in the ice
+    await map.getByRole('button', { name: 'Add a pin' }).click();
+    const { x: poleX, y: poleY } = geo.frames[0];
+    const at = await map.locator('svg[role="application"]').evaluate((svg, [x, y]) => {
+      const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM());
+      return { x: p.x, y: p.y };
+    }, [poleX, poleY]);
+    await page.mouse.click(at.x, at.y);
+    const panel = page.getByRole('dialog', { name: `New pin in ${title}` });
+    await panel.getByRole('textbox', { name: 'Name' }).fill('At the pole');
+    await panel.getByRole('button', { name: 'Next: the first visit' }).click();
+    await panel.getByRole('combobox', { name: 'When' }).selectOption('Only the year');
+    await panel.getByRole('textbox', { name: 'Year' }).fill('2024');
+    await panel.getByRole('button', { name: 'Save the pin' }).click();
+    await expect(page.getByRole('dialog', { name: 'At the pole' }).getByText(`${title} · 1 visit`)).toBeVisible();
+    await expect(map.locator('[data-pin]')).toHaveCount(1);
+  });
+}
 
 // 15 Dec 2026, the user's wish: "when looking at a open country ... in the left hand side a
 // little section for my 3 trips ... the first image from each trip and the title ... just do

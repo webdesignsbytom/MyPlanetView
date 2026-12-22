@@ -1,6 +1,6 @@
-import React, { useId, useMemo, useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 // Icons
-import { FaHome, FaMinus, FaPlane, FaPlus } from 'react-icons/fa';
+import { FaHome, FaPlus } from 'react-icons/fa';
 import { FiX } from 'react-icons/fi';
 // Components
 import Button from '@/components/common/Button';
@@ -11,25 +11,17 @@ import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import TextAreaInput from '@/components/ui/TextAreaInput';
 import TextInput from '@/components/ui/TextInput';
 import PlanTripHero from '@/components/trips/PlanTripHero';
-import PlanTripStops from '@/components/trips/PlanTripStops';
 import TripDateInput from '@/components/trips/TripDateInput';
-import TripForm from '@/components/trips/TripForm';
 import { LabDialogFrame, TICKET_LABEL } from './shareDialog/labParts';
 // Hooks
 import usePlanTripPicture from '@/hooks/usePlanTripPicture';
 // Utils
-import { COUNTRY_SHAPES } from '@/utils/map/countryShapes';
 import { countryName } from '@/utils/map/countries';
-import { projectToMap } from '@/utils/map/projection';
-import { pastelFill, pastelNumberFor } from '@/utils/map/visitStatus';
-import { PHOTO_FRAME } from '@/utils/photos/photoTile';
-import { firstStopFor } from '@/utils/trips/plannedTrips';
-import { STOP_FORM_BOX, plannedStop } from '@/utils/trips/plannedStops';
+import { STOP_FORM_BOX } from '@/utils/trips/plannedStops';
 import { TRIP_STATUSES } from '@/utils/trips/tripStatus';
 import { FIRST_SAMPLE_STOPS, SAMPLE_STOPS } from '@/utils/designLab/planTripOptions';
 
 const NOTHING = () => {};
-const SAVE_NOTHING = async () => {};
 // The site's buttons at their usual size: the blue secondary one, the chosen one burgundy
 const CHOICE_SIZE = '[--btn-leading:1.25rem] [--btn-pad-x:0.5rem] [--btn-pad-y:0.5rem] [--btn-size:1rem]';
 const choice = (on) => `${on ? 'btn-poster' : 'btn-paper'} ${CHOICE_SIZE}`;
@@ -39,8 +31,6 @@ const NARROW_CHOICE = 'whitespace-nowrap [--btn-pad-x:0.25rem] [--btn-size:0.812
 const STACKED = 'grid grid-cols-1 gap-y-2';
 // The planner is 28rem wide; a phone's screen across
 const SIZES = '(max-width: 28rem) 100vw, 28rem';
-// A title over the dialog's top left, clear of the close stamp
-const PLAIN_TITLE = 'font-atlas text-2xl font-bold leading-tight text-atlas-cream';
 const DAY_MS = 86400000;
 const daysWords = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
 const stopsWords = (n) => `${n} ${n === 1 ? 'stop' : 'stops'}`;
@@ -85,7 +75,7 @@ function Frame({ design, narrow, hero, children }) {
   );
 }
 
-// The first round's designs and the dialog as it is, under the planner's own top (PlanTripHero:
+// The first round's designs, under the planner's own top (PlanTripHero:
 // Peru's picture, "First stop: Peru")
 function HeroFrame({ design, narrow, children }) {
   const picture = usePlanTripPicture('PE');
@@ -242,21 +232,6 @@ function Credit({ picture, className = '' }) {
   );
 }
 
-// 1. As it is now (components/trips/PlanTripPanel.jsx), opened from Peru's ticket
-function NowDesign() {
-  const [stops, setStops] = useState(() => [plannedStop(firstStopFor('PE', 'Peru'), 'PE')]);
-  return (
-    <TripForm
-      planner
-      submitLabel='Create trip'
-      initial={{ title: 'Trip to Peru' }}
-      onCancel={NOTHING}
-      beforeButtons={<PlanTripStops stops={stops} onChange={setStops} />}
-      onSubmit={SAVE_NOTHING}
-    />
-  );
-}
-
 // The first round (22 Dec 2026), each under the planner's own top: the user found they kept too
 // much of it, and asked for more designs, keeping these
 // The days side by side, or one under the other on a phone, where two date fields side by side ran
@@ -276,252 +251,8 @@ const Disc = ({ children, on = false, dashed = false }) => (
   </span>
 );
 
-// 2. Boarding pass: the trip as a ticket being filled in
-function TicketDesign({ narrow }) {
-  const uid = useId();
-  const { trip, set, setTrip, stops, add, remove } = useSampleTrip();
-  const notch = 'stub-ticket-notch absolute top-[-0.6875rem] z-[2] size-5 rounded-full';
-  return (
-    <>
-      <div className='relative grid overflow-hidden rounded-xl border border-atlas-gold-muted bg-linear-to-br from-atlas-raised to-atlas-deep'>
-        <div className='grid gap-3 px-4 pb-4 pt-3'>
-          <FormField id={`${uid}-title`} label='Trip name' required align='start' className='grid grid-cols-1 gap-y-2'>
-            <TextInput value={trip.title} onChange={set('title')} className='font-atlas text-xl!' />
-          </FormField>
-          <div className={`grid items-end gap-2 ${narrow ? '' : 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'}`}>
-            <FormField id={`${uid}-from`} label='Depart' align='start' className='grid grid-cols-1 gap-y-2'>
-              <TripDateInput value={trip.from} onChange={set('from')} placeholder='Start date' />
-            </FormField>
-            {narrow ? null : (
-              <span aria-hidden='true' className='grid h-11 place-items-center text-atlas-gold'>
-                <FaPlane />
-              </span>
-            )}
-            <FormField id={`${uid}-to`} label='Return' align='start' className='grid grid-cols-1 gap-y-2'>
-              <TripDateInput value={trip.to} onChange={set('to')} min={trip.from || undefined} placeholder='End date' />
-            </FormField>
-          </div>
-          <fieldset className='grid gap-2'>
-            <legend className='pb-2 text-sm font-semibold'>Status</legend>
-            <div className='grid grid-cols-3 gap-2'>
-              {TRIP_STATUSES.map((status) => (
-                <button
-                  key={status.value}
-                  type='button'
-                  aria-pressed={trip.status === status.value}
-                  onClick={() => setTrip((prev) => ({ ...prev, status: status.value }))}
-                  className={`${choice(trip.status === status.value)} ${narrow ? NARROW_CHOICE : ''}`}
-                >
-                  {status.label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        </div>
-        {/* The perforation, punched at both ends */}
-        <div className='relative border-t-2 border-dashed border-atlas-gold-muted'>
-          <span aria-hidden='true' className={`${notch} left-[-0.6875rem]`} />
-          <span aria-hidden='true' className={`${notch} right-[-0.6875rem]`} />
-        </div>
-        <section className='grid gap-2 px-4 pb-4 pt-3' aria-labelledby={`${uid}-stops`}>
-          <h5 id={`${uid}-stops`} className={TICKET_LABEL}>
-            Itinerary · {stops.length} {stops.length === 1 ? 'stop' : 'stops'}
-          </h5>
-          <ol className='grid gap-2'>
-            {stops.map((stop, i) => (
-              <li key={stop.id} className='grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3'>
-                <Disc>{i + 1}</Disc>
-                <span className='grid min-w-0'>
-                  <span className='truncate font-semibold'>{stop.place}</span>
-                  <span className='text-xs text-atlas-muted'>{countryName(stop.code)}</span>
-                </span>
-                <span className='text-sm text-atlas-muted'>{daysWords(stop.days)}</span>
-                <RemoveStop stop={stop} onRemove={remove} />
-              </li>
-            ))}
-          </ol>
-          <button
-            type='button'
-            onClick={add}
-            className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg border-2 border-dashed border-atlas-gold-muted px-2 py-1.5 text-left font-semibold text-atlas-gold transition-colors hover:border-atlas-gold hover:text-atlas-gold-bright'
-          >
-            <FaPlus aria-hidden='true' className='mx-2' />
-            Add a stop
-          </button>
-        </section>
-      </div>
-      <FormField id={`${uid}-notes`} label='Notes' align='start'>
-        <TextAreaInput value={trip.notes} onChange={set('notes')} rows={2} placeholder='Notes (optional)' />
-      </FormField>
-      <Buttons />
-    </>
-  );
-}
-
-// 3. Three steps: where, when, name it
+// The three steps' names (the mix's: where, when, name it)
 const STEPS = ['Where', 'When', 'Name it'];
-
-function StepsDesign({ narrow }) {
-  const uid = useId();
-  const { trip, set, stops, add, remove } = useSampleTrip();
-  const [step, setStep] = useState(0);
-  const last = step === STEPS.length - 1;
-  return (
-    <>
-      <ol className='relative grid grid-cols-3' aria-label='Steps'>
-        <span aria-hidden='true' className='absolute left-[16.6%] right-[16.6%] top-4 border-t-2 border-dashed border-atlas-gold-muted' />
-        {STEPS.map((name, i) => (
-          <li key={name} className='grid justify-items-center gap-1' aria-current={i === step ? 'step' : undefined}>
-            <span className={i === step ? 'rounded-full outline-2 outline-offset-2 outline-atlas-gold-bright' : ''}>
-              <Disc on={i < step} dashed={i > step}>
-                {i + 1}
-              </Disc>
-            </span>
-            <span className={`text-xs font-semibold uppercase tracking-wide ${i === step ? 'text-atlas-gold-bright' : 'text-atlas-muted'}`}>{name}</span>
-          </li>
-        ))}
-      </ol>
-
-      {step === 0 ? (
-        <section className='grid gap-2' aria-labelledby={`${uid}-where`}>
-          <h5 id={`${uid}-where`} className={HEAD}>
-            Where are you going?
-          </h5>
-          <ol className='grid divide-y divide-dashed divide-atlas-gold-muted/50'>
-            {stops.map((stop, i) => (
-              <li key={stop.id} className='grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2'>
-                <Disc>{i + 1}</Disc>
-                <span className='grid min-w-0'>
-                  <span className='truncate font-semibold'>{stop.place}</span>
-                  <span className='text-xs text-atlas-muted'>
-                    {countryName(stop.code)} · {daysWords(stop.days)}
-                  </span>
-                </span>
-                <RemoveStop stop={stop} onRemove={remove} />
-              </li>
-            ))}
-          </ol>
-          <span className='grid justify-self-start'>
-            <Button quiet small onClick={add}>
-              <FaPlus aria-hidden='true' className='self-center' />
-              <span>Add a stop</span>
-            </Button>
-          </span>
-        </section>
-      ) : step === 1 ? (
-        <section className='grid gap-3' aria-labelledby={`${uid}-when`}>
-          <h5 id={`${uid}-when`} className={HEAD}>
-            When?
-          </h5>
-          <div className={`grid gap-3 ${DATE_COLUMNS(narrow)}`}>
-            <FormField id={`${uid}-from`} label='From' align='start' className='grid grid-cols-1 gap-y-2'>
-              <TripDateInput value={trip.from} onChange={set('from')} placeholder='Start date' />
-            </FormField>
-            <FormField id={`${uid}-to`} label='To' align='start' className='grid grid-cols-1 gap-y-2'>
-              <TripDateInput value={trip.to} onChange={set('to')} min={trip.from || undefined} placeholder='End date' />
-            </FormField>
-          </div>
-          <FormField id={`${uid}-status`} label='Status' align='start' className='grid grid-cols-1 gap-y-2'>
-            <PlainOptionSelect value={trip.status} onChange={set('status')} options={TRIP_STATUSES} />
-          </FormField>
-        </section>
-      ) : (
-        <section className='grid gap-3' aria-labelledby={`${uid}-name`}>
-          <h5 id={`${uid}-name`} className={HEAD}>
-            Name it
-          </h5>
-          <FormField id={`${uid}-title`} label='Title' required align='start' className='grid grid-cols-1 gap-y-2'>
-            <TextInput value={trip.title} onChange={set('title')} />
-          </FormField>
-          <FormField id={`${uid}-notes`} label='Notes' align='start'>
-            <TextAreaInput value={trip.notes} onChange={set('notes')} rows={3} placeholder='Notes (optional)' />
-          </FormField>
-        </section>
-      )}
-
-      <Buttons
-        back={
-          step ? (
-            <Button quiet onClick={() => setStep(step - 1)}>
-              Back
-            </Button>
-          ) : null
-        }
-        next={last ? null : <Button onClick={() => setStep(step + 1)}>Next</Button>}
-      />
-    </>
-  );
-}
-
-// 4. The route first: Home, each stop, Add a stop, Home, on a gold line
-function RouteDesign({ narrow }) {
-  const uid = useId();
-  const { trip, set, stops, add, remove } = useSampleTrip();
-  const days = stops.reduce((sum, stop) => sum + stop.days, 0);
-  const node = 'relative grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3';
-  return (
-    <>
-      <section className='grid gap-2' aria-labelledby={`${uid}-route`}>
-        <h5 id={`${uid}-route`} className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-2 ${HEAD}`}>
-          <span>The route</span>
-          <span className='font-main text-xs normal-case tracking-normal text-atlas-muted'>{daysWords(days)} of stops</span>
-        </h5>
-        <ol className='relative grid gap-3'>
-          <span aria-hidden='true' className='absolute bottom-4 left-[0.9375rem] top-4 w-0.5 bg-atlas-gold-muted/70' />
-          <li className={node}>
-            <Disc>
-              <FaHome />
-            </Disc>
-            <span className='text-sm text-atlas-muted'>Home</span>
-          </li>
-          {stops.map((stop, i) => (
-            <li key={stop.id} className={node}>
-              <Disc on>{i + 1}</Disc>
-              <span className='grid min-w-0 rounded-lg border border-atlas-gold-muted/70 bg-atlas-raised px-3 py-1.5'>
-                <span className='truncate font-semibold'>{stop.place}</span>
-                <span className='text-xs text-atlas-muted'>
-                  {countryName(stop.code)} · {daysWords(stop.days)}
-                </span>
-              </span>
-              <RemoveStop stop={stop} onRemove={remove} />
-            </li>
-          ))}
-          <li className={node}>
-            <Disc dashed>
-              <FaPlus />
-            </Disc>
-            <button type='button' onClick={add} className='justify-self-start font-semibold text-atlas-gold underline underline-offset-2 hover:text-atlas-gold-bright'>
-              Add a stop
-            </button>
-          </li>
-          <li className={node}>
-            <Disc>
-              <FaHome />
-            </Disc>
-            <span className='text-sm text-atlas-muted'>Home again</span>
-          </li>
-        </ol>
-      </section>
-      <div className='grid gap-3 border-t-2 border-dashed border-poster-brown/40 pt-4'>
-        <FormField id={`${uid}-title`} label='Title' required align='start' className='grid grid-cols-1 gap-y-2'>
-          <TextInput value={trip.title} onChange={set('title')} />
-        </FormField>
-        <div className={`grid gap-3 ${DATE_COLUMNS(narrow)}`}>
-          <FormField id={`${uid}-from`} label='From' align='start' className='grid grid-cols-1 gap-y-2'>
-            <TripDateInput value={trip.from} onChange={set('from')} placeholder='Start date' />
-          </FormField>
-          <FormField id={`${uid}-to`} label='To' align='start' className='grid grid-cols-1 gap-y-2'>
-            <TripDateInput value={trip.to} onChange={set('to')} min={trip.from || undefined} placeholder='End date' />
-          </FormField>
-        </div>
-        <FormField id={`${uid}-notes`} label='Notes' align='start'>
-          <TextAreaInput value={trip.notes} onChange={set('notes')} rows={2} placeholder='Notes (optional)' />
-        </FormField>
-      </div>
-      <Buttons />
-    </>
-  );
-}
 
 // 5. Numbered sections, in the moment form's dashed boxes
 function SectionBox({ number, title, extra = null, children }) {
@@ -659,348 +390,6 @@ function CoverDesign({ narrow }) {
   );
 }
 
-// 7. Route map: the stops' corner of the world, their route drawn on it
-const MAP_ASPECT = 3 / 2;
-// In map units (projection.js): at least about 33° of longitude across, and room round the pins
-const MAP_MIN_WIDTH = 190;
-const MAP_PAD = 34;
-// Peru's middle, for a trip with no stops yet
-const NO_STOPS = { lat: -9.2, lng: -75 };
-let land = null;
-// Every country but Antarctica, its pieces as one path, worked out once
-const allLand = () => {
-  land ||= Object.entries(COUNTRY_SHAPES)
-    .filter(([code]) => code !== 'AQ')
-    .map(([code, pieces]) => ({ code, d: pieces.join(' ') }));
-  return land;
-};
-
-/** The map box round the stops (`viewBox`, in MAP_ASPECT), the route's points, and each pin's place in the box in percent. */
-function routeBox(stops) {
-  const points = (stops.length ? stops : [NO_STOPS]).map((stop) => projectToMap(stop.lat, stop.lng));
-  const xs = points.map((p) => p.x);
-  const ys = points.map((p) => p.y);
-  const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const width = Math.max(maxX - minX + 2 * MAP_PAD, (maxY - minY + 2 * MAP_PAD) * MAP_ASPECT, MAP_MIN_WIDTH);
-  const height = width / MAP_ASPECT;
-  const x = (minX + maxX) / 2 - width / 2;
-  const y = (minY + maxY) / 2 - height / 2;
-  return {
-    viewBox: `${x} ${y} ${width} ${height}`,
-    route: stops.length > 1 ? points.map((p) => `${p.x},${p.y}`).join(' ') : '',
-    pins: stops.map((stop, i) => ({ id: stop.id, left: ((points[i].x - x) / width) * 100, top: ((points[i].y - y) / height) * 100 })),
-  };
-}
-
-function RouteMap({ stops }) {
-  const { viewBox, route, pins } = useMemo(() => routeBox(stops), [stops]);
-  const codes = new Set(stops.map((stop) => stop.code));
-  return (
-    <div className='relative aspect-[3/2] overflow-hidden rounded-lg border border-atlas-gold-muted/60 bg-map-sea' data-lab-route-map=''>
-      <svg viewBox={viewBox} preserveAspectRatio='xMidYMid slice' aria-hidden='true' focusable='false' className='absolute inset-0 size-full'>
-        {allLand().map(({ code, d }) => (
-          <path
-            key={code}
-            d={d}
-            className={`${codes.has(code) ? pastelFill(pastelNumberFor(code)) : 'fill-map-land'} stroke-map-edge`}
-            strokeWidth={0.75}
-            vectorEffect='non-scaling-stroke'
-          />
-        ))}
-        {route ? (
-          <polyline
-            points={route}
-            fill='none'
-            className='stroke-atlas-gold'
-            strokeWidth={2.5}
-            strokeDasharray='5 4'
-            strokeLinecap='round'
-            strokeLinejoin='round'
-            vectorEffect='non-scaling-stroke'
-          />
-        ) : null}
-      </svg>
-      {pins.map((pin, i) => (
-        <span
-          key={pin.id}
-          aria-hidden='true'
-          style={{ left: `${pin.left}%`, top: `${pin.top}%` }}
-          className='absolute grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-atlas-gold bg-(--atlas-red) text-xs font-bold leading-none text-atlas-cream'
-        >
-          {i + 1}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-// A stop's number, as its pin on the map
-const PinNumber = ({ n }) => (
-  <span aria-hidden='true' className='grid size-6 place-items-center rounded-full border-2 border-atlas-gold bg-(--atlas-red) text-xs font-bold leading-none text-atlas-cream'>
-    {n}
-  </span>
-);
-
-function MapDesign({ narrow }) {
-  const uid = useId();
-  const { trip, set, stops, add, remove, days, when } = useSampleTrip();
-  const hero = (titleId) => (
-    <div className='grid gap-3 px-5 pt-5'>
-      <div className='grid gap-0.5 pr-14 text-left'>
-        <h2 id={titleId} className={PLAIN_TITLE}>
-          Plan a trip
-        </h2>
-        <p className='text-sm text-atlas-muted'>{when ? `${when} · ${daysWords(days)}` : 'No dates yet'}</p>
-      </div>
-      <RouteMap stops={stops} />
-    </div>
-  );
-  return (
-    <Frame design='map' narrow={narrow} hero={hero}>
-      <section className='grid gap-2' aria-labelledby={`${uid}-stops`}>
-        <h3 id={`${uid}-stops`} className={TICKET_LABEL}>
-          The route · {stopsWords(stops.length)}
-        </h3>
-        {stops.length ? (
-          <ol className='grid gap-2'>
-            {stops.map((stop, i) => (
-              <li key={stop.id} className='grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3'>
-                <PinNumber n={i + 1} />
-                <StopName stop={stop} extra={daysWords(stop.days)} />
-                <RemoveStop stop={stop} onRemove={remove} />
-              </li>
-            ))}
-          </ol>
-        ) : null}
-        <AddStop onAdd={add} />
-      </section>
-      <div className='grid gap-4 border-t border-atlas-gold-muted/40 pt-4'>
-        <TitleField uid={uid} trip={trip} set={set} />
-        <DateFields uid={uid} trip={trip} set={set} narrow={narrow} />
-        <StatusSelect uid={uid} trip={trip} set={set} />
-        <NotesFold uid={uid} trip={trip} set={set} />
-      </div>
-      <Buttons />
-    </Frame>
-  );
-}
-
-// 8. Plain rows: no picture across the top, the fields and the stops as labelled rows
-const PANEL = 'grid rounded-xl border border-atlas-gold-muted/40 bg-atlas-deep/50';
-const PANEL_LINES = 'divide-y divide-atlas-gold-muted/30';
-const row = (narrow, align = 'items-center') => `grid ${narrow ? 'grid-cols-[4.25rem_minmax(0,1fr)]' : 'grid-cols-[5.5rem_minmax(0,1fr)]'} ${align} gap-x-3 px-3 py-2.5`;
-
-function RowsDesign({ narrow }) {
-  const uid = useId();
-  const picture = usePlanTripPicture('PE');
-  const { trip, set, stops, add, remove, days } = useSampleTrip();
-  const planned = stops.reduce((sum, stop) => sum + stop.days, 0);
-  const hero = (titleId) => (
-    <div className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 px-5 pr-16 pt-5'>
-      <span className={`relative grid size-16 overflow-hidden rounded-md border-2 ${PHOTO_FRAME}`}>
-        <StopPhoto picture={picture} sizes='4rem' />
-      </span>
-      <div className='grid gap-1 text-left'>
-        <h2 id={titleId} className={PLAIN_TITLE}>
-          Plan a trip
-        </h2>
-        <p className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-sm text-atlas-muted'>
-          <CountryFlag code='PE' className='h-3 w-4 rounded-xs' />
-          <span>Starting in {countryName('PE')}</span>
-        </p>
-      </div>
-    </div>
-  );
-  return (
-    <Frame design='rows' narrow={narrow} hero={hero}>
-      <div className={`${PANEL} ${PANEL_LINES}`}>
-        <FormField id={`${uid}-title`} label='Name' required align='start' className={row(narrow)}>
-          <TextInput value={trip.title} onChange={set('title')} />
-        </FormField>
-        <FormField id={`${uid}-from`} label='Leaving' align='start' className={row(narrow)}>
-          <TripDateInput value={trip.from} onChange={set('from')} placeholder='Start date' />
-        </FormField>
-        <FormField id={`${uid}-to`} label='Back' align='start' className={row(narrow)}>
-          <TripDateInput value={trip.to} onChange={set('to')} min={trip.from || undefined} placeholder='End date' />
-        </FormField>
-        <FormField id={`${uid}-status`} label='Status' align='start' className={row(narrow)}>
-          <PlainOptionSelect value={trip.status} onChange={set('status')} options={TRIP_STATUSES} />
-        </FormField>
-        <FormField id={`${uid}-notes`} label='Notes' align='start' className={row(narrow, 'items-start')}>
-          <TextAreaInput value={trip.notes} onChange={set('notes')} rows={2} placeholder='Optional' />
-        </FormField>
-      </div>
-
-      <section className={PANEL} aria-labelledby={`${uid}-stops`}>
-        <div className='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-2 border-b border-atlas-gold-muted/30 px-3 py-2'>
-          <h3 id={`${uid}-stops`} className={TICKET_LABEL}>
-            Stops
-          </h3>
-          <span className='text-xs text-atlas-muted'>{days ? `${planned} of ${daysWords(days)} planned` : daysWords(planned)}</span>
-        </div>
-        {stops.length ? (
-          <ol className={`grid ${PANEL_LINES}`}>
-            {stops.map((stop, i) => (
-              <li key={stop.id} className='grid grid-cols-[1.5rem_minmax(0,1fr)_auto_auto] items-center gap-3 py-2 pl-3 pr-2'>
-                <span aria-hidden='true' className='text-center font-atlas text-lg font-bold text-atlas-gold'>
-                  {i + 1}
-                </span>
-                <StopName stop={stop} />
-                <span className='text-sm text-atlas-muted'>{daysWords(stop.days)}</span>
-                <RemoveStop stop={stop} onRemove={remove} />
-              </li>
-            ))}
-          </ol>
-        ) : null}
-        <button
-          type='button'
-          onClick={add}
-          className={`grid grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-3 rounded-b-xl px-3 py-2.5 text-left font-semibold text-atlas-gold transition-colors hover:text-atlas-gold-bright ${
-            stops.length ? 'border-t border-atlas-gold-muted/30' : ''
-          }`}
-        >
-          <FaPlus aria-hidden='true' className='justify-self-center' />
-          Add a stop
-        </button>
-      </section>
-
-      <Buttons />
-      <Credit picture={picture} className='text-center text-atlas-muted' />
-    </Frame>
-  );
-}
-
-// 9. Days timeline: the trip's days, each stop's share marked in its own colour: a raised navy
-// block with the map's pastel only as its thick left edge (whole pastel blocks shouted), and the
-// same pastel as the stop's swatch in the list
-const STOP_COLOURS = [
-  { edge: 'border-map-visit-1', swatch: 'bg-map-visit-1' },
-  { edge: 'border-map-visit-3', swatch: 'bg-map-visit-3' },
-  { edge: 'border-map-visit-5', swatch: 'bg-map-visit-5' },
-  { edge: 'border-map-visit-2', swatch: 'bg-map-visit-2' },
-  { edge: 'border-map-visit-6', swatch: 'bg-map-visit-6' },
-  { edge: 'border-map-visit-4', swatch: 'bg-map-visit-4' },
-  { edge: 'border-map-visit-7', swatch: 'bg-map-visit-7' },
-];
-const stopColour = (i) => STOP_COLOURS[i % STOP_COLOURS.length];
-// Past this many days the strip stops drawing more (a long trip's days would be slivers)
-const MAX_DAYS_DRAWN = 42;
-
-/** Each stop's share of the trip's first `days`, in turn, cut at its end: `[{ i, start, span }]`. */
-function shares(stops, days) {
-  const out = [];
-  let start = 0;
-  stops.forEach((stop, i) => {
-    const span = Math.min(stop.days, days - start);
-    if (span > 0) out.push({ i, start, span });
-    start += stop.days;
-  });
-  return out;
-}
-
-function DayStrip({ from, days, stops }) {
-  if (!days) {
-    return <p className='rounded-lg border-2 border-dashed border-atlas-gold-muted/60 px-3 py-4 text-center text-sm text-atlas-muted'>Choose the trip’s days to see them here.</p>;
-  }
-  const drawn = Math.min(days, MAX_DAYS_DRAWN);
-  const parts = shares(stops, drawn);
-  const planned = stops.reduce((sum, stop) => sum + stop.days, 0);
-  const free = drawn - parts.reduce((sum, part) => sum + part.span, 0);
-  const start = Date.parse(`${from}T00:00:00Z`);
-  // Every date under a short trip; under a long one, every seventh
-  const dated = (d) => drawn <= 21 || d % 7 === 0;
-  const columns = { gridTemplateColumns: `repeat(${drawn}, minmax(0, 1fr))` };
-  return (
-    <div className='grid gap-1.5' data-lab-day-strip=''>
-      <div aria-hidden='true' className='grid gap-x-0.5 gap-y-1' style={columns}>
-        {parts.map((part) => (
-          <span
-            key={stops[part.i].id}
-            style={{ gridColumn: `${part.start + 1} / span ${part.span}` }}
-            className={`grid h-10 min-w-0 items-center overflow-hidden rounded-md border-l-4 bg-atlas-raised px-1.5 text-xs font-semibold text-atlas-cream ${stopColour(part.i).edge}`}
-          >
-            <span className='truncate'>{stops[part.i].place}</span>
-          </span>
-        ))}
-        {free > 0 ? (
-          <span
-            style={{ gridColumn: `${drawn - free + 1} / span ${free}` }}
-            className='grid h-10 min-w-0 items-center overflow-hidden rounded-md border-2 border-dashed border-atlas-gold-muted/70 px-1.5 text-xs text-atlas-muted'
-          >
-            <span className='truncate'>{daysWords(free)} free</span>
-          </span>
-        ) : null}
-        {Array.from({ length: drawn }, (_, d) => (
-          <span key={d} style={{ gridRow: 2, gridColumn: d + 1 }} className='text-center text-[0.625rem] leading-none text-atlas-muted'>
-            {dated(d) ? new Date(start + d * DAY_MS).getUTCDate() : ''}
-          </span>
-        ))}
-      </div>
-      <p className={`text-xs ${planned > days ? 'font-semibold text-atlas-alert' : 'text-atlas-muted'}`}>
-        {planned > days
-          ? `The stops need ${daysWords(planned - days)} more than the trip has.`
-          : planned === days
-            ? `All ${daysWords(days)} planned.`
-            : `${planned} of ${daysWords(days)} planned.`}
-      </p>
-    </div>
-  );
-}
-
-function DaysDesign({ narrow }) {
-  const uid = useId();
-  const { trip, set, stops, add, remove, changeDays, days, when } = useSampleTrip();
-  const hero = (titleId) => (
-    <div className='grid gap-3 px-5 pt-5'>
-      <div className='grid gap-1 pr-14 text-left'>
-        <h2 id={titleId} className={TICKET_LABEL}>
-          Plan a trip
-        </h2>
-        <p className='font-atlas text-2xl font-bold leading-tight text-atlas-cream [overflow-wrap:anywhere]'>{trip.title.trim() || 'Your trip'}</p>
-        <p className='text-sm text-atlas-muted'>{when ? `${when} · ${daysWords(days)}` : 'No dates yet'}</p>
-      </div>
-      <DayStrip from={trip.from} days={days} stops={stops} />
-    </div>
-  );
-  return (
-    <Frame design='days' narrow={narrow} hero={hero}>
-      <section className='grid gap-2' aria-labelledby={`${uid}-stops`}>
-        <h3 id={`${uid}-stops`} className={TICKET_LABEL}>
-          Stops
-        </h3>
-        {stops.length ? (
-          <ol className='grid gap-2'>
-            {stops.map((stop, i) => (
-              <li key={stop.id} className='grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2'>
-                <span aria-hidden='true' className={`size-3.5 rounded-sm ${stopColour(i).swatch}`} />
-                <StopName stop={stop} />
-                <span className='grid grid-cols-[auto_3.75rem_auto] items-center'>
-                  <MapIconButton quiet small label={`One day less at ${stop.place}`} onClick={() => changeDays(stop.id, -1)}>
-                    <FaMinus aria-hidden='true' />
-                  </MapIconButton>
-                  <span className='text-center text-sm'>{daysWords(stop.days)}</span>
-                  <MapIconButton quiet small label={`One day more at ${stop.place}`} onClick={() => changeDays(stop.id, 1)}>
-                    <FaPlus aria-hidden='true' />
-                  </MapIconButton>
-                </span>
-                <RemoveStop stop={stop} onRemove={remove} />
-              </li>
-            ))}
-          </ol>
-        ) : null}
-        <AddStop onAdd={add} />
-      </section>
-      <div className='grid gap-4 border-t border-atlas-gold-muted/40 pt-4'>
-        <TitleField uid={uid} trip={trip} set={set} />
-        <DateFields uid={uid} trip={trip} set={set} narrow={narrow} />
-        <StatusSelect uid={uid} trip={trip} set={set} />
-        <NotesFold uid={uid} trip={trip} set={set} />
-      </div>
-      <Buttons />
-    </Frame>
-  );
-}
-
 // 10. The route first (4) under the live cover's top (6), with the three steps (3) under the photo
 function MixDesign({ narrow }) {
   const uid = useId();
@@ -1110,10 +499,10 @@ function MixDesign({ narrow }) {
   );
 }
 
-// Under the planner's own top (HeroFrame): the dialog as it is and the first round
-const UNDER_HERO = { now: NowDesign, ticket: TicketDesign, steps: StepsDesign, route: RouteDesign, sections: SectionsDesign };
+// Under the planner's own top (HeroFrame): the first round's one left
+const UNDER_HERO = { sections: SectionsDesign };
 // Each with its own top
-const OWN_TOP = { cover: CoverDesign, map: MapDesign, rows: RowsDesign, days: DaysDesign, mix: MixDesign };
+const OWN_TOP = { cover: CoverDesign, mix: MixDesign };
 
 /**
  * The map's "Plan a trip" dialog drawn on the design lab's page (22 Dec 2026, the user's wish: "and
@@ -1124,7 +513,7 @@ const OWN_TOP = { cover: CoverDesign, map: MapDesign, rows: RowsDesign, days: Da
 function PlanTripSample({ design, narrow = false }) {
   const Own = OWN_TOP[design];
   if (Own) return <Own narrow={narrow} />;
-  const Body = UNDER_HERO[design] ?? NowDesign;
+  const Body = UNDER_HERO[design] ?? SectionsDesign;
   return (
     <HeroFrame design={design} narrow={narrow}>
       <Body narrow={narrow} />

@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1609)
 M['plaster'] = material('himejiPlaster', '#f6f5f0', 0.6, vary='#eeede7', vary_scale=30)
 M['roofTile'] = material('himejiTile', '#6d7378', 0.5, vary='#62686d', vary_scale=60)
@@ -22,7 +22,7 @@ M['pine'] = material('himejiPine', '#2f5f34', 0.85, vary='#3a6d3e', vary_scale=1
 M['hill'] = material('himejiHill', '#6c9a45', 0.85, vary='#79a750', vary_scale=12, bump=0.3, bump_scale=200)
 M['gravelH'] = material('himejiGravel', '#d8cfbe', 0.9, vary='#cec4b2', vary_scale=60)
 
-S = 0.042               # metres to the tile's units
+S = 0.038               # metres to the tile's units (the side keeps' stone bases kept clear of the edge)
 Z0 = G
 
 
@@ -40,7 +40,7 @@ def H(x, y):
     return ground(x / S, y / S) * S * rim
 
 
-land = terrain('hill', H, [M['hill']], lambda z, nz, x, y: 0, rings=120, segs=300)
+land = ground_tile(H, [M['hill']], lambda z, nz, x, y: 0, rings=300, segs=900)
 BEFORE = set(bpy.data.objects)
 
 
@@ -57,8 +57,15 @@ def frustum(name, mat, cx, cy, w0, d0, w1, d1, z0, z1, flare=0.0):
     return finish(name, bm, mat, smooth_sides=False)
 
 
+def foot(cx, cy, w, d, splay):
+    """Where a stone base's walls meet the hill: a little under its lowest corner, so they stand on
+    the ground where the hill falls away, never hang in the air."""
+    return min(ground(cx + sx * (w / 2 + splay), cy + sy * (d / 2 + splay)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))) - 0.6
+
+
 def curved_base(name, cx, cy, w, d, z0, z1, splay):
-    """The stone base: its walls curving out towards the foot (the ishigaki's fan)."""
+    """The stone base: its walls curving out towards the foot (the ishigaki's fan), from the ground."""
+    z0 = min(z0, foot(cx, cy, w, d, splay))
     rings = []
     for i in range(9):
         t = i / 8

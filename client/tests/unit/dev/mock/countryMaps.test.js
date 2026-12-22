@@ -30,9 +30,16 @@ describe('countryMapOf', () => {
     expect(countryMapOf('XC', true)).toBe('XC');
     expect(countryMapOf('XC', false)).toBe('GB');
     expect(countryMapOf('XH', false)).toBe('US');
-    expect(countryMapOf('AQ', false)).toBeNull();
     expect(countryMapOf('ZZ', false)).toBeNull();
     expect(countryMapOf(5, false)).toBeNull();
+  });
+
+  it('opens Antarctica’s map for it and the South Pole, and the North Pole’s own; the magnetic poles have none', () => {
+    expect(countryMapOf('AQ', false)).toBe('AQ');
+    expect(countryMapOf('XS', false)).toBe('AQ');
+    expect(countryMapOf('XN', false)).toBe('XN');
+    expect(countryMapOf('QN', false)).toBeNull();
+    expect(countryMapOf('QS', false)).toBeNull();
   });
 });
 
@@ -135,13 +142,26 @@ describe('pins', () => {
 
   it('refuses a pin outside its country, or with a bad field', { timeout: 20000 }, async () => {
     expect(await createPin(home(), { ...paris, countryCode: 'IT' })).toEqual({ status: 400, error: MESSAGES.wrongCountry });
-    expect(await createPin(home(), { ...paris, countryCode: 'AQ' })).toEqual({ status: 400, error: MESSAGES.countryMapNotFound });
+    expect(await createPin(home(), { ...paris, countryCode: 'QN' })).toEqual({ status: 400, error: MESSAGES.countryMapNotFound });
     expect((await createPin(home(), { ...paris, name: '' })).error).toBe(MESSAGES.name);
     expect((await createPin(home(), { ...paris, latitude: 95 })).error).toBe(MESSAGES.position);
     expect((await createPin(home(), { ...paris, hidden: 'no' })).error).toBe(MESSAGES.hidden);
     expect((await createPin(home(), { ...paris, notes: 5 })).error).toBe(MESSAGES.notes);
     expect((await createPin(home(), { ...paris, visit: { photoIds: ['photo-bangkok'] } })).error).toBe(MESSAGES.photos);
     expect((await createPin(home(), { ...paris, visit: { visitedOn: '2024-13', datePrecision: 'MONTH' } })).error).toBe(MESSAGES.date);
+  });
+
+  it('puts pins in Antarctica, the South Pole’s with them, and anywhere in the North Pole’s last degree', { timeout: 20000 }, async () => {
+    const lockroy = await createPin(home(), { name: 'Port Lockroy', countryCode: 'AQ', latitude: -64.825, longitude: -63.494 });
+    expect(lockroy.pin.countryCode).toBe('AQ');
+    const southPole = await createPin(home(), { name: 'The pole', countryCode: 'XS', latitude: -89.99, longitude: 139.27 });
+    expect(southPole.pin.countryCode).toBe('AQ');
+    expect(pinList(HOME_MAP, 'AQ', 'OWNER').map((p) => p.id).sort()).toEqual([lockroy.pin.id, southPole.pin.id].sort());
+
+    const lastDegree = await createPin(home(), { name: 'Barneo', countryCode: 'XN', latitude: 89.3, longitude: 40 });
+    expect(lastDegree.pin.countryCode).toBe('XN');
+    expect(await createPin(home(), { name: 'Short', countryCode: 'XN', latitude: 88.5, longitude: 40 })).toEqual({ status: 400, error: MESSAGES.wrongCountry });
+    expect(pinList(HOME_MAP, 'XN', 'OWNER').map((p) => p.id)).toEqual([lastDegree.pin.id]);
   });
 
   it('holds 1,000 pins a map', { timeout: 20000 }, async () => {

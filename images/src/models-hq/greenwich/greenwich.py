@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1675)
 S = 0.031                        # scene units per metre
 
@@ -101,7 +101,6 @@ M['parkPath'] = material('parkPath', '#d3c3a2', 0.95, vary='#c4b391', vary_scale
 M['chestnut'] = material('chestnut', '#4e7d38', 0.8, vary='#5a8a40', vary_scale=40, bump=0.45, bump_scale=300)
 M['chestnut2'] = material('chestnutDark', '#3f6d31', 0.8, vary='#4a7a39', vary_scale=40, bump=0.45, bump_scale=300)
 M['iron2'] = material('railings', '#2b2d30', 0.5, metallic=0.5)
-bpy.data.objects['turf'].data.materials[0] = M['park']
 BEFORE = set(bpy.data.objects)
 HT = 18.0                                       # the observatory's terrace, above the park's lower lawns
 Z0 = G + 0.004
@@ -310,7 +309,7 @@ def pick(z, nz, x, y):
     return 1 if near_path(u, v) else 0
 
 
-terrain('park', ground, [M['park'], M['parkPath']], pick, rings=150, segs=360)
+ground_tile(ground, [M['park'], M['parkPath']], pick, rings=300, segs=900)
 
 # ------------------------------------------------------------------ chestnuts, visitors
 crowns, crowns2 = [], []

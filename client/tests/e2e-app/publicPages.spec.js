@@ -90,22 +90,21 @@ test.describe('Public pages', () => {
       expect(mark.x + mark.width).toBeLessThanOrEqual(prints.x + prints.width + 1);
       expect(mark.y + mark.height).toBeLessThanOrEqual(prints.y + prints.height + 1);
     }
-    // Two more (20 Dec 2026, the user's wishes), inside the hero (on a phone "Par avion" pokes
-    // above the prints, half over the left one's top edge): the blue "Memories made" with its ring,
-    // the first third of its picture, in the middle
+    // France's and Turkey's country stamps (22 Dec 2026, the user's wish: "a combination of these
+    // country stamps and the little stamps"), inside the hero (on a phone France's pokes above the
+    // prints, half over the left one's top edge): Turkey's in the middle, across the feet, and
+    // France's half way across the left print
     const heroBox = await hero.boundingBox();
-    for (const name of ['avion', 'memories']) {
-      const mark = await hero.locator(`[data-about-postmark="${name}"]`).boundingBox();
+    for (const code of ['FR', 'TR']) {
+      const mark = await hero.locator(`[data-about-stamp="${code}"]`).boundingBox();
       expect(mark.y).toBeGreaterThanOrEqual(heroBox.y);
       expect(mark.x).toBeGreaterThanOrEqual(heroBox.x - 1);
       expect(mark.x + mark.width).toBeLessThanOrEqual(heroBox.x + heroBox.width + 1);
     }
-    const memories = await hero.locator('[data-about-postmark="memories"]').boundingBox();
-    expect(Math.abs(memories.x + memories.width / 3 - (prints.x + prints.width / 2))).toBeLessThan(prints.width * 0.04);
-    // "Par avion" half way across the left print (its lines to the left, so its ring the last two
-    // thirds of its picture)
-    const [avion, sunset] = await Promise.all([hero.locator('[data-about-postmark="avion"]').boundingBox(), hero.locator('[data-about-print="friends-sunset"]').boundingBox()]);
-    expect(Math.abs(avion.x + (avion.width * 2) / 3 - (sunset.x + sunset.width / 2))).toBeLessThan(sunset.width * 0.08);
+    const turkey = await hero.locator('[data-about-stamp="TR"]').boundingBox();
+    expect(Math.abs(turkey.x + turkey.width / 2 - (prints.x + prints.width / 2))).toBeLessThan(prints.width * 0.04);
+    const [france, sunset] = await Promise.all([hero.locator('[data-about-stamp="FR"]').boundingBox(), hero.locator('[data-about-print="friends-sunset"]').boundingBox()]);
+    expect(Math.abs(france.x + france.width / 2 - (sunset.x + sunset.width / 2))).toBeLessThan(sunset.width * 0.08);
     // The sunset, then the mountain river (20 Dec 2026, the user's wishes: in Neuschwanstein's and
     // Humayun's Tomb's places)
     await expect(hero.locator('[data-about-print]').first()).toHaveAttribute('data-about-print', 'friends-sunset');
@@ -313,10 +312,12 @@ test.describe('Public pages', () => {
     await expect(page.locator('[data-site-page]')).toHaveCSS('background-color', 'rgb(250, 245, 238)'); // --atlas-ground, light mode
     const hero = page.locator('[data-faq-hero]');
     await expect(hero.locator('[data-faq-print] img')).toHaveCount(4);
-    // Five postmarks (19 Dec 2026, the user's wish: "add some more stamps"; the fifth, "Passport
-    // control" on the passport, 20 Dec 2026), every one inside it
-    const postmarks = hero.locator('[data-faq-postmark]');
-    await expect(postmarks).toHaveCount(5);
+    // Five stamps (19 Dec 2026, the user's wish: "add some more stamps"; the fifth, "Passport
+    // control" on the passport, 20 Dec 2026), since 22 Dec 2026 four postmarks and the United
+    // States' country stamp on its map's print, every one inside it
+    await expect(hero.locator('[data-faq-postmark]')).toHaveCount(4);
+    await expect(hero.locator('[data-faq-stamp="US"]')).toHaveCount(1);
+    const postmarks = hero.locator('[data-faq-postmark], [data-faq-stamp]');
     const heroBox = await hero.boundingBox();
     for (const postmark of await postmarks.all()) {
       await expect(postmark).toBeVisible();
@@ -366,7 +367,7 @@ test.describe('Public pages', () => {
         context.fillStyle = getComputedStyle(element, pseudoElement).backgroundColor;
         context.fillRect(0, 0, 1, 1);
         return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
-      });
+      }, pseudo);
     const isNavy = ([red, , blue]) => blue > red + 30 && red < 40;
     const isCream = ([red, green, blue]) => red > 200 && green > 180 && blue > 140;
     expect(isNavy(await fill(topics))).toBe(true);
@@ -443,7 +444,9 @@ test.describe('Public pages', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Countries' })).toBeVisible();
     const hero = page.locator('[data-countries-hero]');
     await expect(hero.locator('[data-countries-print] img')).toHaveCount(3);
-    await expect(hero.locator('[data-countries-postmark]')).toHaveCount(5);
+    await expect(hero.locator('[data-countries-postmark]')).toHaveCount(3);
+    // Egypt's and Japan's country stamps, for Giza and Tokyo (22 Dec 2026, the user's wish)
+    for (const code of ['EG', 'JP']) await expect(hero.locator(`[data-countries-stamp="${code}"]`)).toBeVisible();
     // "All aboard" only where the prints are in a row (20 Dec 2026, the user's wish)
     const train = hero.locator('[data-countries-postmark="train"]');
     if (page.viewportSize().width < 640) await expect(train).toBeHidden();
@@ -534,6 +537,22 @@ test.describe('Public pages', () => {
     expect(postmark.y).toBeLessThan(photo.y);
     expect(postmark.y + postmark.height).toBeGreaterThan(photo.y);
     expect(postmark.x + postmark.width).toBeLessThan(poster.x + poster.width / 2);
+    // Two city stamps of Cambodia and the circle postmark (22 Dec 2026, the user's wish: "1 circle
+    // one and 2 city stamps"): the map's Siem Reap stamp below the poster's middle, right of the
+    // photo's middle; Phnom Penh on the photo's lower left corner; both inside the top
+    await expect(hero.locator('[data-guide-hero-stamp]')).toHaveCount(2);
+    await expect(hero.locator('[data-guide-postmark]')).toHaveCount(1);
+    const stamp = await hero.locator('[data-guide-hero-stamp="SIEM REAP"]').boundingBox();
+    const city = await hero.locator('[data-guide-hero-stamp="PHNOM PENH"]').boundingBox();
+    const heroBox = await hero.boundingBox();
+    expect(stamp.y + stamp.height / 2).toBeGreaterThan(poster.y + poster.height / 2);
+    expect(stamp.x + stamp.width / 2).toBeGreaterThan(photo.x + photo.width / 2);
+    expect(city.x + city.width / 2).toBeLessThan(photo.x + photo.width / 2);
+    expect(city.y + city.height / 2).toBeGreaterThan(photo.y + photo.height / 2);
+    for (const box of [stamp, city]) {
+      expect(box.x).toBeGreaterThanOrEqual(heroBox.x - 1);
+      expect(box.x + box.width).toBeLessThanOrEqual(heroBox.x + heroBox.width + 1);
+    }
     await expect(page.locator('[data-guide-overview] [data-guide-stamp]')).toHaveText(/Chum reap suor/i);
 
     // The parts in order, the words straight on the page (mock mode signs the test user in, so
@@ -1130,13 +1149,14 @@ test.describe('The atlas look', () => {
     const prints = page.locator('[data-pricing-print]');
     await expect(prints).toHaveCount(2);
     for (const img of await prints.locator('img').all()) await expect.poll(() => loaded(img)).toBe(true);
-    await expect(page.locator('[data-pricing-postmark]')).toHaveCount(4);
-    // "All aboard" (20 Dec 2026, the user's wish: "center the one of the top left half way over the
-    // first image. center on the top of the image"): its ring, the first third of its picture, on
-    // the middle of the left print's top edge
-    const [aboard, firstPrint] = await Promise.all([page.locator('[data-pricing-postmark="aboard"]').boundingBox(), prints.first().boundingBox()]);
-    expect(Math.abs(aboard.x + aboard.width / 3 - (firstPrint.x + firstPrint.width / 2))).toBeLessThan(firstPrint.width * 0.08);
-    expect(Math.abs(aboard.y + aboard.height / 2 - firstPrint.y)).toBeLessThan(firstPrint.height * 0.15);
+    await expect(page.locator('[data-pricing-postmark]')).toHaveCount(2);
+    await expect(page.locator('[data-pricing-hero-stamp]')).toHaveCount(2);
+    // China's stamp, for Fanjingshan (22 Dec 2026, in "All aboard"'s place; 20 Dec 2026, the user's
+    // wish: "center the one of the top left half way over the first image. center on the top of the
+    // image"): its middle on the middle of the left print's top edge
+    const [china, firstPrint] = await Promise.all([page.locator('[data-pricing-hero-stamp="CN"]').boundingBox(), prints.first().boundingBox()]);
+    expect(Math.abs(china.x + china.width / 2 - (firstPrint.x + firstPrint.width / 2))).toBeLessThan(firstPrint.width * 0.08);
+    expect(Math.abs(china.y + china.height / 2 - firstPrint.y)).toBeLessThan(firstPrint.height * 0.15);
     expect(await page.content()).not.toContain('tasmanian-wilderness');
 
     // The three plans as boarding passes, none marked over the others, side by side, their tear
@@ -1193,7 +1213,7 @@ test.describe('The atlas look', () => {
     await expect(table.locator('tbody tr[data-compare-row]')).toHaveCount(11);
     // The extra maps and gifts are tickets as Vs mode's card, each stamp whole inside its card
     // (19 Dec 2026, the user's wish: "these stamps need to be inside the container")
-    await expect(page.locator('[data-pricing-stamp]')).toHaveCount(2);
+    await expect(page.locator('[data-pricing-hero-stamp]')).toHaveCount(2);
     for (const banner of ['[data-pricing-extra-maps]', '[data-pricing-gifts]']) {
       const card = await page.locator(banner).boundingBox();
       const stamp = await page.locator(`${banner} [data-pricing-stamp]`).boundingBox();

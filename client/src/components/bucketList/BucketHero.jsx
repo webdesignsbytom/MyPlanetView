@@ -4,6 +4,7 @@ import postmarkPicture from '@/assets/bucketList/travel-postmark-640.png';
 // Utils
 import { heroPictures } from '@/utils/bucketList/bucketHero';
 // Components
+import CountryStamp from '@/components/common/CountryStamp';
 import PrintsHero, { POSTMARK_PLACE } from '@/components/common/PrintsHero';
 import Postmark from '@/components/common/Postmark';
 // Styles: the page's own
@@ -33,14 +34,16 @@ const SECOND_MARK = 'postmark-red absolute left-[55%] top-[54%] block h-auto w-[
 // side of the images"), on the page beside the skydive's print, clear of the photos' dark greens,
 // which swallow the green ink: from lg across that print's lower left corner, below the words
 // beside it; before lg (the prints under the words, the box at the page's edge) inside the box,
-// left of that print
-const THIRD_MARK = 'postmark-green absolute left-[2%] top-[62%] block h-auto w-[19%] -rotate-12 lg:left-[-6%] lg:top-[74%] lg:w-[13%]';
+// left of that print. Peru's country stamp from the map's loading screen, for Machu Picchu above it
+// (22 Dec 2026, the user's wish: "a combination of these country stamps and the little stamps";
+// "Adventure awaits" before), taking the cream ink in dark mode (.stamp-cream-in-dark)
+const PERU_STAMP = 'stamp-cream-in-dark absolute left-0 top-[58%] block h-auto w-[27%] lg:left-[-6%] lg:top-[71%] lg:w-[19%]';
 
 /**
  * The bucket list page's top (16 Dec 2026, the user's design): "One day, someday" between gold
  * lines, the page's one h1 large, a short gold rule and two lines under it; beside it from `lg`
- * (under it before), three photos on deckle-edged prints, tilted, under an airmail postmark and a
- * red "One day, someday" one (the
+ * (under it before), three photos on deckle-edged prints, tilted, under an airmail postmark, a
+ * red "One day, someday" one and Peru's country stamp (the
  * photos utils/bucketList/bucketHero.js `HERO_PHOTOS`, which need no credit, built into the
  * site with the page). The look is components/common/PrintsHero.jsx, which the FAQ's top shares
  * (17 Dec 2026). Its words are the ground's: navy with the darker gold on light mode's paper, as in
@@ -61,7 +64,7 @@ function BucketHero({ headingId }) {
         <>
           <HeroPostmark />
           <Postmark id='bucket-postmark-someday' top='ONE DAY' bottom='SOMEDAY' className={SECOND_MARK} data-bucket-postmark-second='' />
-          <Postmark id='bucket-postmark-adventure' top='ADVENTURE' bottom='AWAITS' middle='mountains' className={THIRD_MARK} data-bucket-postmark-third='' />
+          <CountryStamp id='bucket-hero-stamp-pe' code='PE' ink='green' rotate={-12} className={PERU_STAMP} data-bucket-stamp='PE' />
         </>
       }
     />

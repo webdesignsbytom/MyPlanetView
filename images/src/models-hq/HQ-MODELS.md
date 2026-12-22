@@ -552,6 +552,16 @@ Batch 50 (22 Dec 2026) is laid out the same way. Stupinigi's bronze stag is left
 
 ## The next 5 (picked 22 Dec 2026, the same way)
 
-51. [ ] maramures, [ ] essaouira, [ ] diriyah, [ ] copan, [ ] djemila
+51. [x] maramures, [x] essaouira, [x] diriyah, [x] copan, [x] djemila
 
 Batch 51 (22 Dec 2026) is laid out the same way. Maramureș is one church standing for the group, its spire's four little corner spires and its churchyard's crosses drawn plainly. Essaouira is the Skala de la Ville's rampart and its bastion, the medina behind cut to three houses. Diriyah is the Salwa Palace, drawn with fewer blocks than it has. Copán's carved stelae, the ball court's macaw heads and the seated figures on the Hieroglyphic Stairway are left out (the set's statues come only from scans), and so is the modern roof over the stairway; its ball court is drawn nearer the temple than it is. Djémila's arch and Septimian temple are drawn nearer each other than they are, the temple's pediment left off, as it is lost.
+
+## The next 5 (picked 22 Dec 2026, single buildings and structures)
+
+52. [x] hvalsey, [x] chinguetti, [x] bellinzona, [x] chiloe-churches, [x] semmering
+
+Batch 52 (22 Dec 2026), each with its ground one piece with the base (`ground_tile`). Hattusa's Lion Gate was passed over, as its lions are carved figures and the set's figures come only from scans. Hvalsey's farm halls are drawn as tumbled footings, the fell behind cut short, and the visitors' landing stage and boat added. Chinguetti is the Friday mosque alone, its old town's houses left out but for a few dry-stone walls. Bellinzona is Castelgrande on a rock drawn lower than it is, the town at its foot left out. Chiloé is one church standing for the group, its village's houses and palafitos left out. The Kalte Rinne viaduct is drawn shorter and lower than it is, with tunnels at both ends.
+
+## The next 10 (picked 22 Dec 2026, single buildings and structures)
+
+53. [ ] nessebar, [ ] troodos, [ ] paramaribo, [ ] saint-louis, [ ] goree, [ ] lednice, [ ] port-royal, [ ] umm-er-rasas, [ ] haeinsa, [ ] brimstone-hill

@@ -70,8 +70,10 @@ test.describe('Friends challenges', () => {
     const questions = await page.locator('[data-challenge-questions]').boundingBox();
     expect(box.y).toBeGreaterThanOrEqual(vs.y + vs.height);
     expect(box.y + box.height).toBeLessThanOrEqual(questions.y);
-    // Four stamps, each inside the screen, and nothing wider than it
-    const stamps = band.locator('[data-challenges-band-postmark]');
+    // Four stamps, two postmarks and two country stamps (22 Dec 2026), each inside the screen, and
+    // nothing wider than it
+    await expect(band.locator('[data-challenges-band-postmark]')).toHaveCount(2);
+    const stamps = band.locator('[data-challenges-band-postmark], [data-challenges-band-stamp]');
     await expect(stamps).toHaveCount(4);
     for (const stamp of await stamps.all()) {
       const spot = await stamp.boundingBox();

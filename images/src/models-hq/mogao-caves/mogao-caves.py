@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(366)
 S = 0.024
 TURN = math.radians(-24.0)
@@ -104,7 +104,7 @@ def pick(z, nz, x, y):
     return 1
 
 
-land = terrain('ground', lambda x, y: height(x / S, y / S) * S, [M['cliff'], M['plain'], M['desert'], M['dune'], M['square'], M['road']], pick, rings=230, segs=700)
+land = ground_tile(lambda x, y: height(x / S, y / S) * S, [M['cliff'], M['plain'], M['desert'], M['dune'], M['square'], M['road']], pick, rings=340, segs=960)
 BEFORE = set(bpy.data.objects)
 
 # ------------------------------------------------------------------ the faced middle of the cliff in four storeys, its doorways, walkways and stairs

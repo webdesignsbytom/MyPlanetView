@@ -429,6 +429,24 @@ test.describe('Badges & Goals', () => {
     await expect(page.getByRole('dialog', { name: 'Badges & Goals' })).toBeVisible();
   });
 
+  test('the goal tag closes behind its flag for the visit, and the flag brings it back', async ({ page }) => {
+    await openMap(page);
+    const flag = page.getByRole('button', { name: 'Next goal', exact: true });
+    await expect(goalTag(page)).toBeVisible();
+    await expect(flag).toBeHidden();
+    await page.getByRole('button', { name: 'Close: next goal' }).click();
+    await expect(goalTag(page)).toHaveCount(0);
+    await expect(flag).toBeVisible();
+    // Still closed after a reload in the same visit
+    await page.reload();
+    await expect(page.getByRole('application', { name: /: world map$/ })).toBeVisible();
+    await expect(flag).toBeVisible();
+    await expect(goalTag(page)).toHaveCount(0);
+    await flag.click();
+    await expect(goalTag(page)).toBeVisible();
+    await expect(flag).toBeHidden();
+  });
+
   test('a couple shares its badges; on a family’s map each traveller has their own, from the completed trips they were on', async ({ page }) => {
     await openMap(page);
     // A couple travels together: one set of badges, no one's own (18 Nov 2026, the user's wish)

@@ -322,10 +322,17 @@ test.describe('Trips', () => {
     await openTrip(page, 'trip-italy');
     const people = page.getByRole('group', { name: 'Who went' });
     const plus = page.getByRole('button', { name: 'Add someone who came along' });
-    // Level with the heading, at the half's right
-    const heading = page.locator('[data-trip-people-part="who"] [data-ticket-part-heading]');
-    const headingBox = await heading.boundingBox();
-    const plusBox = await plus.boundingBox();
+    // Level with the heading, at the half's right. Both measured in the same frame: on a slow first
+    // run the page above can still be settling, and two separate measurements caught the ticket
+    // before and after it moved down (CI, 22 Dec 2026: 99 px off on desktop, 336 px on a phone)
+    await expect(plus).toBeVisible();
+    const { headingBox, plusBox } = await page.evaluate(() => {
+      const box = (selector) => {
+        const { x, y, height } = document.querySelector(`[data-trip-people-part="who"] ${selector}`).getBoundingClientRect();
+        return { x, y, height };
+      };
+      return { headingBox: box('[data-ticket-part-heading]'), plusBox: box('[data-trip-add-companion]') };
+    });
     expect(Math.abs(plusBox.y + plusBox.height / 2 - (headingBox.y + headingBox.height / 2))).toBeLessThan(4);
     expect(plusBox.x).toBeGreaterThan(headingBox.x);
 
@@ -395,6 +402,14 @@ test.describe('Trips', () => {
     await expect(print).toHaveAttribute('data-trip-hero-photo', /.+/);
     await expect.poll(() => print.locator('img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
     await expect(print.locator('[data-trip-hero-postmark]')).toBeVisible();
+    // and the photo's country's stamp, where its country has one (22 Dec 2026, the user's wish),
+    // never past the screen's side
+    const stamp = print.locator('[data-trip-hero-stamp]');
+    if (await stamp.count()) {
+      await expect(stamp).toBeVisible();
+      const stampBox = await stamp.boundingBox();
+      expect(stampBox.x).toBeGreaterThanOrEqual(0);
+    }
     // Beside the title on a wide screen, under it on a phone
     const titleBox = await title.boundingBox();
     const printBox = await print.boundingBox();

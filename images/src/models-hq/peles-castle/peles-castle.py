@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1883)
 S = 0.0175              # metres to the tile's units
 TURN = math.radians(-32.0)
@@ -78,7 +78,7 @@ def H(x, y):
     return max(0.03, hills, 0.03 + side) * rim
 
 
-ground = terrain('hills', lambda x, y: H(*unturn(x, y)), [M['lawnP']], lambda z, nz, x, y: 0, rings=200, segs=520)
+ground = ground_tile(lambda x, y: H(*unturn(x, y)), [M['lawnP']], lambda z, nz, x, y: 0, rings=320, segs=900)
 firs = []
 for p in scatter_on(ground, 24000, (-1.5, 1.5, -1.5, 1.5), lambda p, m: math.hypot(p.x, p.y) < 1.42, seed=6):
     lx, ly = unturn(p.x, p.y)

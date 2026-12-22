@@ -42,7 +42,8 @@ test('the note, its arrows and the goal tag under them are evenly spaced', async
   await openMap(page);
   const note = page.getByRole('region', { name: 'On this day' });
   const stepper = page.getByRole('group', { name: 'More notes' });
-  const goal = page.getByRole('button', { name: /^Next goal:/ });
+  // The tag itself: its button is the words inside it, beside the close stamp
+  const goal = page.locator('[data-goal-tag]');
   await expect(note).toBeVisible();
   await expect(stepper).toBeVisible();
   await expect(goal).toBeVisible();

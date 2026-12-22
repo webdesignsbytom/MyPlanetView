@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CONTINENT_TOTAL,
+  LAST_DEGREE,
   PARENT_PLACE,
   POLE_CODES,
   POLE_LATITUDE,
@@ -15,6 +16,7 @@ import {
   isMagneticPole,
   isPole,
   isSpecialPlace,
+  polarMapOf,
   poleAt,
   withParentPlaces,
 } from '@/utils/map/specialPlaces';
@@ -129,5 +131,20 @@ describe('poleAt', () => {
 
   it('answers as the server does', () => {
     for (const latitude of [90, 89.95, 89.9, 89.89, 0, -89.89, -89.9, -90]) expect(poleAt(latitude)).toBe(server.poleAt(latitude));
+  });
+});
+
+describe('polarMapOf', () => {
+  it('gives Antarctica and the North Pole maps of their own, the South Pole opening Antarctica’s', () => {
+    expect(polarMapOf('AQ')).toBe('AQ');
+    expect(polarMapOf('XS')).toBe('AQ');
+    expect(polarMapOf('XN')).toBe('XN');
+    for (const code of ['QN', 'QS', 'FR', undefined]) expect(polarMapOf(code)).toBe(null);
+  });
+
+  it('answers as the server does, the North Pole’s pins going north of the same line', () => {
+    for (const code of ['AQ', 'XS', 'XN', 'QN', 'QS', 'FR']) expect(polarMapOf(code)).toBe(server.polarMapOf(code));
+    expect(LAST_DEGREE).toBe(89);
+    expect(LAST_DEGREE).toBe(server.LAST_DEGREE);
   });
 });

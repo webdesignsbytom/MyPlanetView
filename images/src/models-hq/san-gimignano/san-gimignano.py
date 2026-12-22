@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(2316)
 M['sgTower'] = [material(f'sgTower{i}', c, 0.85, vary=v, vary_scale=60, bump=0.4, bump_scale=500) for i, (c, v) in
                 enumerate((('#c2b195', '#b3a285'), ('#b8a27f', '#a89270'), ('#a88a6a', '#98795b')))]
@@ -27,7 +27,6 @@ M['sgRoad'] = material('sgRoad', '#cbbd9e', 0.9, vary='#bfb091', vary_scale=40)
 M['sgOliveTree'] = material('sgOliveTree', '#7f8c5c', 0.85, vary='#8c9a68', vary_scale=40, bump=0.3, bump_scale=300)
 M['sgCypress'] = material('sgCypress', '#2f5130', 0.8, vary='#3a5e37', vary_scale=40, bump=0.4, bump_scale=300)
 M['sgDark'] = material('sgDark', '#2d241e', 0.9)
-bpy.data.objects['turf'].data.materials[0] = M['sgMeadow']
 
 S = 0.0172              # metres to the tile's units
 XO, YO = 0.0, -4.0
@@ -220,7 +219,7 @@ def pick(z, nz, x, y):
     return field(u, v)
 
 
-terrain('hill', ground, [M['sgPaving'], M['sgVines'], M['sgOlive'], M['sgMeadow'], M['sgWheat'], M['sgRoad']], pick, rings=130, segs=360)
+ground_tile(ground, [M['sgPaving'], M['sgVines'], M['sgOlive'], M['sgMeadow'], M['sgWheat'], M['sgRoad']], pick, rings=300, segs=900)
 
 # ------------------------------------------------------------------ olives, cypresses, people
 OLIVES = []

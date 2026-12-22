@@ -252,13 +252,19 @@ test.describe('Sharing a map', () => {
     await expect(loading.locator('[data-share-unseen]')).toBeHidden();
     await expect(loading.locator('[data-share-rows]')).toHaveCount(0);
     const before = await loading.boundingBox();
+    expect(before).not.toBeNull();
 
     await page.evaluate(() => window.__releaseShare());
     await expect(page.locator('[data-share-loading]')).toHaveCount(0);
     const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
     await expect(dialog.locator('[data-share-rows]')).toBeVisible();
-    const after = await dialog.boundingBox();
-    for (const side of ['x', 'y', 'width', 'height']) expect(Math.abs(after[side] - before[side])).toBeLessThanOrEqual(1);
+    // Measured once the open dialog has settled: on a slow first run (CI, 22 Dec 2026) the swap from
+    // the loading box could still be under way, and the dialog had no box at that instant
+    const furthestSide = async () => {
+      const after = await dialog.boundingBox();
+      return after ? Math.max(...['x', 'y', 'width', 'height'].map((side) => Math.abs(after[side] - before[side]))) : Infinity;
+    };
+    await expect.poll(furthestSide).toBeLessThanOrEqual(1);
   });
 
   test('the owner copies the link and adds, changes and removes people', async ({ page }) => {

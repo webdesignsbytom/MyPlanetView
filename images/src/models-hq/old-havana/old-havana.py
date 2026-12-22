@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1519)
 M['capStone'] = material('capitolioStone', '#ebe6dc', 0.7, vary='#e0dace', vary_scale=24, bump=0.06, bump_scale=200)
 M['capStoneShade'] = material('capitolioShade', '#d6d0c3', 0.75, vary='#cbc4b6', vary_scale=24)
@@ -43,8 +43,9 @@ def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0004):
 
 
 BEFORE = set(bpy.data.objects)
-slab('street', M['street'], [T(-140.0, -64.0), T(140.0, -64.0), T(140.0, -44.0), T(-140.0, -44.0)], Z0 - 0.002, Z0 + 0.05 * S, margin=0.02)
-slab('plaza', M['sidewalk'], [T(-140.0, -44.0), T(140.0, -44.0), T(140.0, 80.0), T(-140.0, 80.0)], Z0 - 0.002, Z0 + 0.12 * S, margin=0.02)
+# one piece with the base: the Paseo's carriageway and the plaza run out over the edge
+ground_tile(lambda x, y: Z0 - G + 0.05 * S, [M['paving'], M['street'], M['sidewalk']],
+            lambda z, nz, x, y: 1 if -64.0 <= y / S + FY < -44.0 else (2 if -44.0 <= y / S + FY <= 80.0 else 0), rings=300, segs=900)
 for side in (-1, 1):
     xa, xb = sorted((side * 27.0, side * 96.0))
     slab(f'lawn{side}', M['lawnH'], [T(xa, -40.0), T(xb, -40.0), T(xb, -6.0), T(xa, -6.0)], Z0, Z0 + 0.2 * S, margin=0.03)

@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1914)
 M['travertineW'] = material('chateauLandon', '#f2eee6', 0.6, vary='#e6e1d6', vary_scale=18, bump=0.07, bump_scale=200)
 M['travertineShade'] = material('chateauLandonShade', '#e2ddd2', 0.65, vary='#d8d2c5', vary_scale=18, bump=0.07, bump_scale=200)
@@ -62,7 +62,7 @@ def pick(z, nz, x, y):
     return 0 if parvis else 1
 
 
-ground = terrain('montmartre', lambda x, y: H(*unturn(x, y)), [M['parvis'], M['hillLawn']], lambda z, nz, x, y: pick(z, nz, *unturn(x, y)), rings=200, segs=520)
+ground = ground_tile(lambda x, y: H(*unturn(x, y)), [M['parvis'], M['hillLawn']], lambda z, nz, x, y: pick(z, nz, *unturn(x, y)), rings=320, segs=900)
 GROUND_Z = lambda x, y: G + H(x, y)
 BEFORE = set(bpy.data.objects)
 

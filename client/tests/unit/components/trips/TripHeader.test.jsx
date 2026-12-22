@@ -1,6 +1,6 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import TripHeader from '@/components/trips/TripHeader';
 import { putTripTravellers, updateTrip } from '@/api/travelApi';
@@ -415,6 +415,16 @@ describe('TripHeader’s people who came along', () => {
 describe('TripHeader’s photo', () => {
   const picture = { id: 'p-1', kind: 'PHOTO', caption: 'Sunset over Florence', displayUrl: 'florence.jpg', thumbUrl: 'florence-thumb.jpg' };
 
+  // 22 Dec 2026, the user's wish: "a combination of these country stamps and the little stamps"
+  it('puts the photo’s country’s stamp on its print’s bottom corner, inside it on a phone, where its country has one', () => {
+    const stamp = show({ picture: { ...picture, countryCode: 'IT' } }).container.querySelector('[data-trip-hero-photo] svg[data-trip-hero-stamp="IT"]');
+    expect(stamp.getAttribute('aria-hidden')).toBe('true');
+    expect(stamp.textContent).toContain('ROME');
+    expect(stamp.getAttribute('class').split(' ')).toEqual(expect.arrayContaining(['left-0', 'sm:left-[-4%]', 'stamp-cream-in-dark']));
+    cleanup();
+    expect(show({ picture: { ...picture, countryCode: 'BD' } }).container.querySelector('[data-trip-hero-stamp]')).toBeNull();
+  });
+
   it('puts one of the trip’s photos on a print beside the title, under a postmark, named by its caption', () => {
     const { container } = show({ picture });
     const print = container.querySelector('[data-trip-hero-photo="p-1"]');
@@ -426,6 +436,8 @@ describe('TripHeader’s photo', () => {
     // Inside the print's corner on a phone, where the print is the column's whole width (hanging
     // past it made the page wider than the screen), over its edge from sm
     expect(postmark.getAttribute('class').split(' ')).toEqual(expect.arrayContaining(['right-0', 'sm:right-[-4%]']));
+    // No country, no country stamp
+    expect(print.querySelector('[data-trip-hero-stamp]')).toBeNull();
     // In the header, beside the words from lg
     expect(print.closest('header[data-trip-header]')).toBeTruthy();
     expect(print.parentElement.className).toContain('lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]');

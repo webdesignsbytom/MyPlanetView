@@ -47,7 +47,7 @@ function HomeFeature({ feature, flip = false, children = null }) {
         {children}
       </div>
       <div className={`grid ${flip ? 'lg:col-start-1 lg:row-start-1' : ''}`}>
-        <HomeShots name={feature.id} shots={feature.shots} postmark={feature.postmark} flip={flip} />
+        <HomeShots name={feature.id} shots={feature.shots} postmark={feature.postmark} stamp={feature.stamp} flip={flip} />
       </div>
     </section>
   );

@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from mathutils.bvhtree import BVHTree
 
-setup()
+setup(base=False)
 rng = random.Random(79)
 M['meadow'] = material('pompeiiMeadow', '#a3a565', 0.9, vary='#8f9457', vary_scale=14, bump=0.15, bump_scale=200)
 M['dirt'] = material('pompeiiDirt', '#a38c6d', 0.95, vary='#957f62', vary_scale=20, bump=0.15, bump_scale=200)
@@ -85,7 +85,7 @@ def pick(z, nz, x, y):
     return 1 if real < 380.0 else 2
 
 
-ground = terrain('ground', H, [M['meadow'], M['slopes'], M['scrub'], M['ash'], M['ashDark']], pick, rings=230, segs=560)
+ground = ground_tile(H, [M['meadow'], M['slopes'], M['scrub'], M['ash'], M['ashDark']], pick, rings=320, segs=900)
 print('VESUVIUS height', round(max(v.co.z for v in ground.data.vertices) - G, 3))
 # pines on the mountain's lower slopes
 bm = bmesh.new()
@@ -109,7 +109,7 @@ bm.free()
 STREETS = (((-95.0, -64.0), (160.0, -58.0)), ((62.0, -64.0), (68.0, 120.0)), ((-95.0, -26.0), (-25.0, -20.0)), ((25.0, -8.0), (62.0, -2.0)),
            ((68.0, -4.0), (160.0, 2.0)), ((-10.0, -140.0), (-4.0, -64.0)), ((-68.0, -20.0), (-62.0, 120.0)))
 for k, ((x0, y0), (x1, y1)) in enumerate(STREETS):
-    slab(f'street{k}', M['basalt'], [T(x0, y0), T(x1, y0), T(x1, y1), T(x0, y1)], G - 0.002, G + 0.1 * S, margin=0.06)
+    slab(f'street{k}', M['basalt'], [T(x0, y0), T(x1, y0), T(x1, y1), T(x0, y1)], G - 0.002, G + (0.1 + 0.03 * k) * S, margin=0.06)   # each a hair apart: crossing streets never share a top
     long_x = (x1 - x0) > (y1 - y0)
     for side in (0, 1):
         if long_x:
@@ -118,7 +118,7 @@ for k, ((x0, y0), (x1, y1)) in enumerate(STREETS):
         else:
             a, b = (x0 - 1.4, x0) if side == 0 else (x1, x1 + 1.4)
             pts = [T(a, y0), T(b, y0), T(b, y1), T(a, y1)]
-        slab(f'pavement{k}{side}', M['tufa'], pts, G - 0.002, G + 0.4 * S, margin=0.06)
+        slab(f'pavement{k}{side}', M['tufa'], pts, G - 0.002, G + (0.4 + 0.03 * k + 0.015 * side) * S, margin=0.06)
 STONES = bmesh.new()
 for x, y, along_x in ((40.0, -61.0, False), (100.0, -61.0, False), (65.0, -30.0, True), (65.0, 30.0, True), (-45.0, -23.0, False), (110.0, -1.0, False)):
     for j in (-1.6, 0.0, 1.6):

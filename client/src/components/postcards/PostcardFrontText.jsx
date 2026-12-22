@@ -4,7 +4,7 @@ import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
 // Utils
 import { POSTCARD_FRONT_PRESETS, POSTCARD_LIMITS } from '@/utils/postcards/postcardRules';
-import { PHOTO_TAB, PHOTO_TABS, PHOTO_TAB_OFF, PHOTO_TAB_ON } from '@/utils/layout/tabStyles';
+import { postcardChoice } from '@/utils/postcards/postcardLook';
 
 const ROWS = Object.freeze([
   { label: 'Ribbon', placeholder: 'Greetings from' },
@@ -24,8 +24,9 @@ function PostcardFrontText({ lines, place, landmark, onChange, disabled = false 
   const isPreset = (preset) => presetLines(preset).every((line, i) => line === lines[i]);
   return (
     <fieldset className='grid gap-2' data-postcard-front-text=''>
-      <legend className='text-sm font-medium'>The words on the front</legend>
-      <div role='group' aria-label='Wording to start from' className={PHOTO_TABS}>
+      {/* Its ticket names it (PostcardPartTicket) */}
+      <legend className='sr-only'>The words on the front</legend>
+      <div role='group' aria-label='Wording to start from' className='grid grid-cols-2 gap-2'>
         {POSTCARD_FRONT_PRESETS.map((preset) => (
           <button
             key={preset.value}
@@ -34,7 +35,7 @@ function PostcardFrontText({ lines, place, landmark, onChange, disabled = false 
             aria-pressed={isPreset(preset)}
             data-postcard-preset={preset.value}
             onClick={() => onChange(presetLines(preset))}
-            className={`${PHOTO_TAB} ${isPreset(preset) ? PHOTO_TAB_ON : PHOTO_TAB_OFF}`}
+            className={postcardChoice(isPreset(preset))}
           >
             {preset.label}
           </button>
