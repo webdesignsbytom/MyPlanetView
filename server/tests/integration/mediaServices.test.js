@@ -34,7 +34,7 @@ async function withRole(label, role = 'USER') {
 async function upload(agent, resource) {
   const presign = await agent.post('/api/media-services/presign-url').send({ resource, filename: 'shot.png', ...PNG });
   expect(presign.status).toBe(200);
-  const { key } = presign.body;
+  const { key } = presign.body.data;
   if (resource === 'contact') anonymousKeys.add(key);
   globalThis.__fakeR2.set(key, { ...PNG });
   expect((await agent.post('/api/media-services/confirm-upload').send({ key })).status).toBe(200);
@@ -57,8 +57,8 @@ describe('GET /api/media-services/get-url', () => {
 
     const res = await getUrl(viewer.agent, { key });
     expect(res.status).toBe(200);
-    expect(res.body.expiresIn).toBe(300);
-    const url = new URL(res.body.url);
+    expect(res.body.data.expiresIn).toBe(300);
+    const url = new URL(res.body.data.url);
     expect(url.pathname).toContain(key);
     expect(url.searchParams.get('X-Amz-Expires')).toBe('300');
   });
@@ -66,10 +66,10 @@ describe('GET /api/media-services/get-url', () => {
   it('keeps the life of a link between 1 second and 7 days', async () => {
     const owner = await withRole('Ttl');
     const key = await upload(owner.agent, 'avatar');
-    expect((await getUrl(owner.agent, { key, ttl: 60 })).body.expiresIn).toBe(60);
-    expect((await getUrl(owner.agent, { key, ttl: 999999999 })).body.expiresIn).toBe(7 * 24 * 60 * 60);
-    expect((await getUrl(owner.agent, { key, ttl: -5 })).body.expiresIn).toBe(1);
-    expect((await getUrl(owner.agent, { key, ttl: 'soon' })).body.expiresIn).toBe(300);
+    expect((await getUrl(owner.agent, { key, ttl: 60 })).body.data.expiresIn).toBe(60);
+    expect((await getUrl(owner.agent, { key, ttl: 999999999 })).body.data.expiresIn).toBe(7 * 24 * 60 * 60);
+    expect((await getUrl(owner.agent, { key, ttl: -5 })).body.data.expiresIn).toBe(1);
+    expect((await getUrl(owner.agent, { key, ttl: 'soon' })).body.data.expiresIn).toBe(300);
   });
 
   it('shows contact images to admins and developers only', async () => {

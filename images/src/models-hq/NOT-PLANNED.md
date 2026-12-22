@@ -1,13 +1,12 @@
 # Not planned yet: the models with no high-quality version
 
-Every landmark model still in the cartoon look and on no batch in HQ-MODELS.md: 316 of the site's 885
-on 22 Dec 2026, after batch 54 was picked. When models are picked
+Every landmark model still in the cartoon look and on no batch in HQ-MODELS.md: 306 of the site's 885
+on 22 Dec 2026, after batch 55 was picked. When models are picked
 for a batch, they come off this list.
 
-## Drawn on the country maps (211)
+## Drawn on the country maps (201)
 
 - `aapravasi-ghat`: Aapravasi Ghat (MU)
-- `abomey`: Royal Palaces of Abomey (BJ)
 - `acre`: Old City of Acre (IL)
 - `ala-archa`: Tien Shan (Ala-Archa) (KG)
 - `alamut`: Alamut Castle (IR)
@@ -16,7 +15,6 @@ for a batch, they come off this list.
 - `antequera-dolmens`: Dolmen of Menga, Antequera (ES)
 - `arequipa`: Historic Centre of Arequipa (PE)
 - `as-salt`: As-Salt (JO)
-- `asante-shrine`: Asante Traditional Buildings (GH)
 - `avdat`: Avdat (IL)
 - `bali-subak`: Jatiluwih Rice Terraces (ID)
 - `bamiyan`: Buddhas of Bamiyan (AF)
@@ -29,7 +27,6 @@ for a batch, they come off this list.
 - `bock-casemates`: Bock Casemates (LU)
 - `boma`: Boma National Park (SS)
 - `bonaire-salt-pans`: Salt Pans of Bonaire (BQ)
-- `botanic-gardens`: Singapore Botanic Gardens (SG)
 - `bremen-roland`: Bremen Roland (DE)
 - `bunce-island`: Bunce Island (SL)
 - `butrint`: Butrint (AL)
@@ -45,7 +42,6 @@ for a batch, they come off this list.
 - `colonia`: Colonia del Sacramento (UY)
 - `command-ridge`: Command Ridge (NR)
 - `corfu`: Old Fortress of Corfu (GR)
-- `cornwall-mines`: Botallack Mine (GB,XE)
 - `cristo-rei-dili`: Cristo Rei of Dili (TL)
 - `cyrene`: Cyrene (LY)
 - `dakhla`: Dakhla Bay (EH)
@@ -63,13 +59,11 @@ for a batch, they come off this list.
 - `erbil-citadel`: Erbil Citadel (IQ)
 - `etosha`: Etosha National Park (NA)
 - `everest`: Mount Everest (NP)
-- `falun`: Falun Copper Mine (SE)
 - `fort-george`: Fort George (GD)
 - `fort-louis`: Fort Louis (MF)
 - `fouta-djallon`: Fouta Djallon Highlands (GN)
 - `funafuti`: Funafuti Conservation Area (TV)
 - `galapagos`: Galápagos Islands (EC)
-- `gammelstad`: Gammelstad Church Town (SE)
 - `gamzigrad`: Gamzigrad-Romuliana (RS)
 - `gebel-barkal`: Gebel Barkal (SD)
 - `geirangerfjord`: Geirangerfjord (NO)
@@ -86,7 +80,6 @@ for a batch, they come off this list.
 - `halsingland`: Decorated Farmhouses of Hälsingland (SE)
 - `hattusa`: Lion Gate, Hattusa (TR)
 - `hercules-kassel`: Hercules, Kassel (DE)
-- `historic-jeddah`: Historic Jeddah (SA)
 - `holasovice`: Holašovice (CZ)
 - `holloko`: Hollókő (HU)
 - `holy-trinity-column`: Holy Trinity Column, Olomouc (CZ)
@@ -110,7 +103,6 @@ for a batch, they come off this list.
 - `kissama`: Kissama National Park (AO)
 - `kokoda-track`: Kokoda Track (PG)
 - `komodo`: Komodo National Park (ID)
-- `kunta-kinteh-island`: Kunta Kinteh Island (GM)
 - `la-soufriere-svg`: La Soufrière (VC)
 - `laas-geel`: Laas Geel (SO)
 - `lake-assal`: Lake Assal (DJ)
@@ -123,7 +115,6 @@ for a batch, they come off this list.
 - `loango`: Loango National Park (GA)
 - `longmen`: Longmen Grottoes (CN)
 - `loropeni`: Ruins of Loropéni (BF)
-- `lugo-walls`: Roman Walls of Lugo (ES)
 - `lunenburg`: Old Town Lunenburg (CA)
 - `maasai-mara`: Maasai Mara (KE)
 - `madara-rider`: Madara Rider (BG)
@@ -145,7 +136,6 @@ for a batch, they come off this list.
 - `muskau`: Muskau Park (PL)
 - `mzab-valley`: M'Zab Valley (DZ)
 - `nazca-lines`: Nazca Lines (PE)
-- `nelsons-dockyard`: Nelson's Dockyard (AG)
 - `ngorongoro`: Ngorongoro Crater (TZ)
 - `odesa`: Historic Centre of Odesa (UA)
 - `odzala`: Odzala National Park (CG)

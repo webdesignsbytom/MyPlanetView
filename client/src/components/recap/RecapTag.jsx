@@ -63,7 +63,8 @@ function RecapTag({ mapId, onOpen }) {
           <button
             type='button'
             onClick={() => onOpen(year)}
-            className='justify-self-start text-xs font-semibold text-poster-red-deep underline underline-offset-2'
+            // 24 px tall at least, by padding (audit 2, 22 Dec 2026, D1)
+            className='justify-self-start py-1 text-xs font-semibold text-poster-red-deep underline underline-offset-2'
           >
             See your year
           </button>

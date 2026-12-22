@@ -37,7 +37,7 @@ async function sendForm(message, { image = false } = {}) {
   if (image) {
     const presign = await anon().post('/api/media-services/presign-url').send({ resource: 'contact', filename: 'shot.png', ...PNG });
     expect(presign.status).toBe(200);
-    imageKey = presign.body.key;
+    imageKey = presign.body.data.key;
     anonymousKeys.add(imageKey);
     globalThis.__fakeR2.set(imageKey, { ...PNG });
     expect((await anon().post('/api/media-services/confirm-upload').send({ key: imageKey })).status).toBe(200);

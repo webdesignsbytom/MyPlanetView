@@ -29,21 +29,22 @@ import { sendDueReminders } from '../services/system/reminders.js';
 import { sanitizeText } from '../utils/sanitize.js';
 import { logEvent } from '../utils/events/logEvent.js';
 import { ServerErrorEvent, createGenericErrorEvent } from '../event/errorUtils.js';
-import { DOMAINS, RESPONSE_MESSAGES } from '../utils/responses/responses.js';
+import { DOMAINS, RESPONSE_MESSAGES, sendDataResponse, sendMessageResponse } from '../utils/responses/responses.js';
 
 // A 4xx from the media service is meant for the client (fixed messages, no internals).
 // Anything else is logged, and the client only gets the generic 500 message.
+// The site's usual replies, { status, data } or { status, message } (audit 2, 22 Dec 2026, A2;
+// these routes used to answer { error, message } and the bare result)
 const sendFailure = (req, res, err, what) => {
   const status = Number(err?.status);
   if (Number.isInteger(status) && status >= 400 && status < 500) {
-    return res.status(status).json({ error: err.message, message: err.message });
+    return sendMessageResponse(res, status, err.message);
   }
   console.error(`[media] ${what} failed:`, err);
   logEvent(createGenericErrorEvent(
     new ServerErrorEvent(req.user, DOMAINS.system, `[media] ${what} failed: ${String(err?.message || err)}`)
   ));
-  const message = RESPONSE_MESSAGES.ServerErrorEvent;
-  return res.status(500).json({ error: message, message });
+  return sendMessageResponse(res, 500, RESPONSE_MESSAGES.ServerErrorEvent);
 };
 
 const matchesSecret = (header, secret) => {
@@ -161,8 +162,7 @@ export const presignUploadHandler = async (req, res) => {
     const { resource, filename, contentType, bytes, cache } = req.body || {};
 
     if (typeof resource !== 'string' || typeof contentType !== 'string' || bytes === undefined) {
-      const message = 'resource, contentType and bytes are required';
-      return res.status(400).json({ error: message, message });
+      return sendMessageResponse(res, 400, 'resource, contentType and bytes are required');
     }
 
     const userId = req?.user?.id || null;
@@ -176,7 +176,7 @@ export const presignUploadHandler = async (req, res) => {
       cache,
     });
 
-    return res.status(200).json({
+    return sendDataResponse(res, 200, {
       ...out,
       method: 'PUT',
       headers: { 'Content-Type': out.contentType },
@@ -190,9 +190,7 @@ export const signViewHandler = async (req, res) => {
   try {
     const { key, ttl } = req.query || {};
 
-    if (!key) {
-      return res.status(400).json({ error: 'key required', message: 'key required' });
-    }
+    if (!key) return sendMessageResponse(res, 400, 'key required');
 
     const out = await signDownloadUrl({
       key: String(key),
@@ -200,7 +198,7 @@ export const signViewHandler = async (req, res) => {
       user: req.user,
     });
 
-    return res.status(200).json(out);
+    return sendDataResponse(res, 200, out);
   } catch (e) {
     return sendFailure(req, res, e, 'sign view');
   }
@@ -212,13 +210,11 @@ export const confirmUploadHandler = async (req, res) => {
   try {
     const { key } = req.body || {};
 
-    if (!key) {
-      return res.status(400).json({ error: 'key required', message: 'key required' });
-    }
+    if (!key) return sendMessageResponse(res, 400, 'key required');
 
     const out = await confirmUpload({ key: String(key), user: req.user });
 
-    return res.status(200).json(out);
+    return sendDataResponse(res, 200, out);
   } catch (e) {
     return sendFailure(req, res, e, 'confirm upload');
   }
@@ -228,9 +224,7 @@ export const deleteMediaHandler = async (req, res) => {
   try {
     const { key } = req.query || {};
 
-    if (!key) {
-      return res.status(400).json({ error: 'key required', message: 'key required' });
-    }
+    if (!key) return sendMessageResponse(res, 400, 'key required');
 
     // A file still in use stays (409): removing an avatar or a contact form has its own route
     await hardDeleteObject({ key: String(key), user: req.user, keepIfInUse: true });

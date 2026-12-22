@@ -6,7 +6,8 @@ import { openCookieSettings } from '@/utils/analytics/consent';
 import { useAtlasLook } from '@/components/site/siteLook';
 import { ATLAS_HEADING } from './footerLook';
 
-const linkClass = 'text-sm hover:text-poster-red-deep hover:underline';
+// 24 px tall at least, by padding (WCAG 2.2 target size; audit 2, 22 Dec 2026, D1)
+const linkClass = 'inline-block py-0.5 text-sm hover:text-poster-red-deep hover:underline';
 const ACTIONS = { 'cookie-settings': openCookieSettings };
 
 // One titled column of footer links (groups in utils/data/footerData.js)

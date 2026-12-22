@@ -157,12 +157,12 @@ describe('avatars and generic uploads', () => {
   it('saves the user’s own confirmed avatar, and removes it', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { body } = await presign({ resource: 'avatar', contentType: 'image/png', bytes: 3 });
-    expect(body.key).toMatch(new RegExp(`^myplanetview/avatars/${USER}/.+\\.png$`));
-    expect((await post('/api/users/user/upload-or-change-avatar', { key: body.key })).status).toBe(400);
-    await receiveMockUpload(body.url, new Blob(['abc']), 'image/png');
-    expect((await post('/api/media-services/confirm-upload', { key: body.key })).body).toEqual({ key: body.key, bytes: 3 });
-    const saved = await post('/api/users/user/upload-or-change-avatar', { key: body.key });
-    expect(saved.data.avatar.media).toMatchObject({ key: body.key, contentType: 'image/png' });
+    expect(body.data.key).toMatch(new RegExp(`^myplanetview/avatars/${USER}/.+\\.png$`));
+    expect((await post('/api/users/user/upload-or-change-avatar', { key: body.data.key })).status).toBe(400);
+    await receiveMockUpload(body.data.url, new Blob(['abc']), 'image/png');
+    expect((await post('/api/media-services/confirm-upload', { key: body.data.key })).body).toEqual({ status: 'success', data: { key: body.data.key, bytes: 3 } });
+    const saved = await post('/api/users/user/upload-or-change-avatar', { key: body.data.key });
+    expect(saved.data.avatar.media).toMatchObject({ key: body.data.key, contentType: 'image/png' });
     expect(testUser().image).toMatch(/^blob:/);
     await del('/api/users/user/remove-avatar');
     expect(testUser().image).toBeNull();
@@ -181,8 +181,8 @@ describe('avatars and generic uploads', () => {
     signOut();
     expect((await presign({ resource: 'avatar', contentType: 'image/png', bytes: 3 })).status).toBe(401);
     const contact = await presign({ resource: 'contact', contentType: 'image/gif', bytes: 3 });
-    expect(contact.body.key).toMatch(/^myplanetview\/contact\/anon\/.+\.gif$/);
-    expect((await post('/api/media-services/confirm-upload', { key: contact.body.key })).status).toBe(400);
+    expect(contact.body.data.key).toMatch(/^myplanetview\/contact\/anon\/.+\.gif$/);
+    expect((await post('/api/media-services/confirm-upload', { key: contact.body.data.key })).status).toBe(400);
     expect((await post('/api/media-services/confirm-upload', { key: 'unknown' })).status).toBe(404);
   });
 });

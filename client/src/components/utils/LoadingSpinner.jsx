@@ -2,7 +2,7 @@ import React from 'react';
 
 // The size follows the props on every render (it used to be set once, so a spinner whose size
 // prop changed kept its first size)
-export function spinnerSize({ xs, sm, md, lg }) {
+function spinnerSize({ xs, sm, md, lg }) {
   if (xs) return 'w-6 h-6';
   if (sm) return 'w-8 h-8';
   if (md) return 'w-12 h-12';

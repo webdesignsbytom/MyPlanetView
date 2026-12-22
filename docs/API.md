@@ -1,6 +1,6 @@
 # My Planet View API
 
-The contract between the client and the server for the travel features. The template's own endpoints (auth, users, events, contact, media) keep their existing shapes, with the checks listed under "Accounts" and "Generic uploads and the contact form". Keep this file in step with the code.
+The contract between the client and the server for the travel features. The template's own endpoints (auth, users, events, contact) keep their existing shapes, with the checks listed under "Accounts" and "Generic uploads and the contact form". Keep this file in step with the code.
 
 All paths are under `/api`. Responses use the template's envelope: `{ status, data }` on success, `{ status, message }` on error. The client reads errors through `error.friendlyMessage`. Dates are ISO strings; date-only fields are `YYYY-MM-DD`.
 
@@ -1448,7 +1448,7 @@ better-auth's own routes (`/api/auth/*`, better-auth 1.7.20) keep its reply shap
 
 ## Generic uploads and the contact form
 
-Avatars and contact-form images go to the **public** bucket through `/api/media-services`. These routes answer with raw JSON (no `{ status, data }` envelope); errors are `{ error, message }`. A 4xx carries a fixed message; anything else is a generic 500 (the detail is only logged).
+Avatars and contact-form images go to the **public** bucket through `/api/media-services`. These routes answer in the site's usual shape (since audit 2, 22 Dec 2026): `{ status, data }` with what each row below returns, and errors `{ status, message }`; `DELETE /media-services/delete-object?key=` answers 204 with no body. A 4xx carries a fixed message; anything else is a generic 500 (the detail is only logged).
 
 | Method and path | Who | Body / returns |
 | --- | --- | --- |

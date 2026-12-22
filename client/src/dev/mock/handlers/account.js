@@ -281,11 +281,12 @@ export function registerAccountRoutes() {
     return ok({ mapSettings: clean });
   });
 
-  // The generic media service (avatars, contact screenshots): raw JSON, like the server
+  // The generic media service (avatars, contact screenshots): the site's usual replies, like the
+  // server ({ status, data } or { status, message }, since audit 2, 22 Dec 2026)
   // As the server (docs/API.md, "Generic uploads"): an allowed image type and its size in
   // bytes; the extension comes from the type; the URL is signed for both (../uploads.js)
   const MEDIA_FOLDERS = { avatar: 'avatars', contact: 'contact' };
-  const mediaError = (status, message) => raw({ error: message, message }, status);
+  const mediaError = (status, message) => fail(status, message);
   route('POST', '/api/media-services/presign-url', ({ body }) => {
     // As the server: a signed-in account needs a verified email for anything but a contact image
     const unverified = body.resource === 'contact' ? null : verifyFirst();
@@ -301,17 +302,18 @@ export function registerAccountRoutes() {
     const ownerId = session.signedIn ? me().id : null;
     const key = `myplanetview/${folder}/${ownerId || 'anon'}/${newId()}.${ext}`;
     const url = presignMockUpload(key, { resource: body.resource, contentType, bytes: body.bytes, ownerId });
-    return raw({ url, key, expiresIn: 600, contentType, bytes: body.bytes, visibility: 'public', maxBytes: GENERIC_MAX_BYTES, publicUrl: null, method: 'PUT', headers: { 'Content-Type': contentType } });
+    return ok({ url, key, expiresIn: 600, contentType, bytes: body.bytes, visibility: 'public', maxBytes: GENERIC_MAX_BYTES, publicUrl: null, method: 'PUT', headers: { 'Content-Type': contentType } });
   });
   route('POST', '/api/media-services/confirm-upload', ({ body }) => {
     const upload = mockUpload(body.key);
     const ownerId = session.signedIn ? me().id : null;
     if (!upload || (upload.ownerId && upload.ownerId !== ownerId)) return mediaError(404, 'Unknown media key.');
     if (!confirmMockUpload(body.key, session.blobs.has(body.key))) return mediaError(400, 'The upload didn’t arrive. Please try again.');
-    return raw({ key: body.key, bytes: upload.bytes });
+    return ok({ key: body.key, bytes: upload.bytes });
   });
-  route('GET', '/api/media-services/get-url', ({ query }) => raw({ url: session.blobs.get(query.key) || null }));
-  route('DELETE', '/api/media-services/delete-object', () => raw({ ok: true }));
+  route('GET', '/api/media-services/get-url', ({ query }) => ok({ url: session.blobs.get(query.key) || null, expiresIn: 300 }));
+  // As the server: deleted, nothing to say
+  route('DELETE', '/api/media-services/delete-object', () => raw('', 204));
 
   // Reference data
   // As the server: every row has its kind (COUNTRY, or SPECIAL for Antarctica and the

@@ -564,10 +564,12 @@ Batch 52 (22 Dec 2026), each with its ground one piece with the base (`ground_ti
 
 ## The next 10 (picked 22 Dec 2026, single buildings and structures)
 
-53. [ ] nessebar, [ ] troodos, [ ] paramaribo, [ ] saint-louis, [ ] goree, [ ] lednice, [ ] port-royal, [ ] umm-er-rasas, [ ] haeinsa, [ ] brimstone-hill
+53. [x] nessebar, [x] troodos, [x] paramaribo, [x] saint-louis, [x] goree, [x] lednice, [x] port-royal, [x] umm-er-rasas, [x] haeinsa, [x] brimstone-hill
 
 Batch 53 (22 Dec 2026), each with its ground one piece with the base (`ground_tile`). The Old Fortress of Corfu was passed over for Gorée, as it is two rocky peaks. Nessebar is the Church of Christ Pantocrator alone, its old town left out. Troodos is one of its painted churches, Asinou's, standing for the group. Paramaribo is the cathedral alone. Saint-Louis is the Faidherbe Bridge drawn shorter, the town on its island left out. Gorée is the House of Slaves, the island's other houses left out. Lednice is the garden front and the palm house, the courtyard, the riding school and the park's minaret left out. Port Royal is Fort Charles with the Giddy House, the drowned town left out. Umm er-Rasas is the stylite tower with the ruined church at its foot, the walled camp and its mosaics left out. Haeinsa is the Janggyeong Panjeon with one stone pagoda, the main hall left out. Brimstone Hill is Fort George on a hill drawn lower than it is, the fortress's other works left out.
 
 ## The next 10 (picked 22 Dec 2026, single buildings and structures)
 
 54. [ ] talayotic-menorca, [ ] haamonga, [ ] qalhat, [ ] anjar, [ ] humberstone, [ ] koutammakou, [ ] mbanza-kongo, [ ] cidade-velha, [ ] bridgetown, [ ] jelling
+
+55. [ ] nelsons-dockyard, [ ] kunta-kinteh-island, [ ] cornwall-mines, [ ] falun, [ ] gammelstad, [ ] lugo-walls, [ ] botanic-gardens, [ ] historic-jeddah, [ ] abomey, [ ] asante-shrine

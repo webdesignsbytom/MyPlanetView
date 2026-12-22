@@ -42,9 +42,9 @@ const sendContactForm = (body) => anon().post('/api/contact/create-new-contact-f
 async function upload(agent, resource, { put, ...declared } = {}) {
   const res = await presign(agent, { resource, filename: 'shot.png', ...PNG, ...declared });
   expect(res.status).toBe(200);
-  const { key } = res.body;
+  const { key } = res.body.data;
   if (resource === 'contact') anonymousKeys.add(key);
-  globalThis.__fakeR2.set(key, put ?? { bytes: res.body.bytes, contentType: res.body.contentType });
+  globalThis.__fakeR2.set(key, put ?? { bytes: res.body.data.bytes, contentType: res.body.data.contentType });
   return { key, confirmed: await confirm(agent, key) };
 }
 
@@ -52,10 +52,10 @@ describe('generic upload presign', () => {
   it('signs the declared type and size; the extension comes from the type, not the name', async () => {
     const res = await presign(anon(), { resource: 'contact', filename: 'evil.html', ...PNG });
     expect(res.status).toBe(200);
-    anonymousKeys.add(res.body.key);
-    expect(res.body.key).toMatch(/^myplanetview\/contact\/anon\/\d{4}\/\d{2}\/evil_[A-Za-z0-9]+\.png$/);
-    expect(new URL(res.body.url).searchParams.get('X-Amz-SignedHeaders')).toBe('content-length;content-type;host');
-    expect(res.body).toMatchObject({ bytes: 2048, contentType: 'image/png', maxBytes: 5 * MB, headers: { 'Content-Type': 'image/png' } });
+    anonymousKeys.add(res.body.data.key);
+    expect(res.body.data.key).toMatch(/^myplanetview\/contact\/anon\/\d{4}\/\d{2}\/evil_[A-Za-z0-9]+\.png$/);
+    expect(new URL(res.body.data.url).searchParams.get('X-Amz-SignedHeaders')).toBe('content-length;content-type;host');
+    expect(res.body.data).toMatchObject({ bytes: 2048, contentType: 'image/png', maxBytes: 5 * MB, headers: { 'Content-Type': 'image/png' } });
   });
 
   it('refuses other types, a missing size, an oversized file and the wrong resource', async () => {
@@ -74,7 +74,8 @@ describe('confirm-upload', () => {
   it('confirms a file that arrived as presigned', async () => {
     const { key, confirmed } = await upload(anon(), 'contact');
     expect(confirmed.status).toBe(200);
-    expect(confirmed.body).toEqual({ key, bytes: 2048 });
+    // The site's usual reply (audit 2, 22 Dec 2026, A2)
+    expect(confirmed.body).toEqual({ status: 'success', data: { key, bytes: 2048 } });
     expect((await prisma.mediaItem.findUnique({ where: { key } })).bytes).toBe(2048);
   });
 
@@ -90,8 +91,8 @@ describe('confirm-upload', () => {
 
   it('answers 400 when nothing arrived', async () => {
     const res = await presign(anon(), { resource: 'contact', ...PNG });
-    anonymousKeys.add(res.body.key);
-    expect((await confirm(anon(), res.body.key)).status).toBe(400);
+    anonymousKeys.add(res.body.data.key);
+    expect((await confirm(anon(), res.body.data.key)).status).toBe(400);
   });
 
   it("treats someone else's upload as unknown", async () => {
@@ -99,10 +100,10 @@ describe('confirm-upload', () => {
     const other = await signUp('Someone else');
     userIds.add(owner.user.id);
     const res = await presign(owner.agent, { resource: 'avatar', ...PNG });
-    globalThis.__fakeR2.set(res.body.key, PNG);
-    expect((await confirm(other.agent, res.body.key)).status).toBe(404);
-    expect((await confirm(anon(), res.body.key)).status).toBe(404);
-    expect((await confirm(owner.agent, res.body.key)).status).toBe(200);
+    globalThis.__fakeR2.set(res.body.data.key, PNG);
+    expect((await confirm(other.agent, res.body.data.key)).status).toBe(404);
+    expect((await confirm(anon(), res.body.data.key)).status).toBe(404);
+    expect((await confirm(owner.agent, res.body.data.key)).status).toBe(200);
   });
 
   it('answers an unknown key with 404 and a fixed message', async () => {
@@ -125,8 +126,8 @@ describe('contact form', () => {
 
   it('refuses an unconfirmed, stale or non-contact image', async () => {
     const unconfirmed = await presign(anon(), { resource: 'contact', ...PNG });
-    anonymousKeys.add(unconfirmed.body.key);
-    expect((await sendContactForm({ ...CONTACT, imageKey: unconfirmed.body.key })).status).toBe(400);
+    anonymousKeys.add(unconfirmed.body.data.key);
+    expect((await sendContactForm({ ...CONTACT, imageKey: unconfirmed.body.data.key })).status).toBe(400);
 
     const { key: stale } = await upload(anon(), 'contact');
     await prisma.mediaItem.update({ where: { key: stale }, data: { createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000) } });
@@ -158,7 +159,7 @@ describe('avatar', () => {
     const setAvatar = (key) => user.agent.post('/api/users/user/upload-or-change-avatar').send({ key });
 
     const unconfirmed = await presign(user.agent, { resource: 'avatar', ...PNG });
-    expect((await setAvatar(unconfirmed.body.key)).status).toBe(400);
+    expect((await setAvatar(unconfirmed.body.data.key)).status).toBe(400);
 
     const { key: wrongType } = await upload(user.agent, 'avatar');
     await prisma.mediaItem.update({ where: { key: wrongType }, data: { contentType: 'text/html' } });

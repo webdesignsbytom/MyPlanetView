@@ -50,13 +50,13 @@ describe('deleteMediaObject', () => {
 
 describe('getSignedViewUrl', () => {
   it('gets a signed link for a key, for as long as the server says', async () => {
-    client.get.mockResolvedValue({ data: { url: 'https://bucket/signed', expiresIn: 120 } });
+    client.get.mockResolvedValue({ data: { status: 'success', data: { url: 'https://bucket/signed', expiresIn: 120 } } });
     await expect(getSignedViewUrl({ key: 'k', ttl: 600 })).resolves.toEqual({ url: 'https://bucket/signed', expiresIn: 120 });
     expect(client.get).toHaveBeenCalledWith(GET_MEDIA_URL_API, true, { params: { key: 'k', ttl: 600 } });
   });
 
   it('asks for five minutes unless told, and assumes them when the server doesn’t say', async () => {
-    client.get.mockResolvedValue({ data: { url: 'https://bucket/signed' } });
+    client.get.mockResolvedValue({ data: { status: 'success', data: { url: 'https://bucket/signed' } } });
     await expect(getSignedViewUrl({ key: 'k' })).resolves.toEqual({ url: 'https://bucket/signed', expiresIn: 300 });
     expect(client.get.mock.calls[0][2].params.ttl).toBe(300);
   });
@@ -73,8 +73,8 @@ describe('presignAndUpload', () => {
   const file = new File(['12345678'], 'me.png', { type: 'image/png' });
 
   it('presigns the exact type and size, puts the file as declared, then confirms it', async () => {
-    client.post.mockResolvedValueOnce({ data: { url: 'https://bucket/put', key: 'myplanetview/avatars/k.png', maxBytes: 5242880, publicUrl: 'https://cdn/k.png' } });
-    client.post.mockResolvedValueOnce({ data: { bytes: 8 } });
+    client.post.mockResolvedValueOnce({ data: { status: 'success', data: { url: 'https://bucket/put', key: 'myplanetview/avatars/k.png', maxBytes: 5242880, publicUrl: 'https://cdn/k.png' } } });
+    client.post.mockResolvedValueOnce({ data: { status: 'success', data: { bytes: 8 } } });
     putFile.mockImplementation(async (url, blob, type, onLoaded) => onLoaded?.(4));
     const progress = vi.fn();
 
@@ -88,7 +88,7 @@ describe('presignAndUpload', () => {
   });
 
   it('takes a given type and name, and falls back to the declared size and nulls', async () => {
-    client.post.mockResolvedValueOnce({ data: { url: 'https://bucket/put', key: 'k' } });
+    client.post.mockResolvedValueOnce({ data: { status: 'success', data: { url: 'https://bucket/put', key: 'k' } } });
     client.post.mockResolvedValueOnce({});
     const result = await presignAndUpload({ resource: 'contact', file, filename: 'shot.png', contentType: 'image/webp' });
     expect(client.post.mock.calls[0][1]).toMatchObject({ filename: 'shot.png', contentType: 'image/webp' });

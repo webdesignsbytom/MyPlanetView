@@ -36,6 +36,11 @@ Options -Indexes
   RewriteEngine On
   RewriteBase /
 
+  # /index.html asked for by name -> / (one URL for the home page; SEO review 19 Dec 2026, audit 2).
+  # Matched on the request line, so the internal rewrites to index.html below still work.
+  RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+  RewriteRule ^index\.html$ / [R=301,L]
+
   RewriteRule ^(index|404|app-shell)\.html$ - [L]
 
   # Public pages that moved, a 301 each (filled in at build from MOVED_PAGES), before the page
@@ -71,8 +76,11 @@ ErrorDocument 404 /404.html
 # address (posters, landmark and festival photos); the private bucket's R2 endpoint (signed
 # photo links and presigned uploads); Cloudflare Stream (video playback, thumbnails, tus
 # uploads). The bucket and Stream hosts are whole Cloudflare domains, as their exact names
-# live in the env files: narrow them to the real ones, and add a custom media domain if
-# VITE_MEDIA_CDN becomes one (docs/audits/AUDIT.md, D1). worker-src allows blob: for hls.js. Google
+# live in the env files: narrow them to the real ones (docs/audits/AUDIT.md, D1). The site's own
+# subdomains (*.myplanetview.me) are allowed ahead of the launch, for the API on
+# api.myplanetview.me and the public bucket on its custom domain (todo 14 and 16; audit 2, E3):
+# once both have moved, take my-planet-view.vercel.app and *.r2.dev out, here and in
+# netlify.toml together (tests/unit/utils/seo/securityPolicy.test.js). worker-src allows blob: for hls.js. Google
 # Analytics' hosts are the ones Google's CSP guide lists for GA4, *.analytics.google.com included:
 # GA4 sends some regions' page views there (docs/audits/AUDIT-2026-11-26.md, A8).
 <IfModule mod_headers.c>
@@ -80,13 +88,13 @@ ErrorDocument 404 /404.html
     script-src 'self' https://www.googletagmanager.com; \
     style-src  'self' 'unsafe-inline'; \
     font-src   'self'; \
-    img-src    'self' https://*.r2.dev https://*.eu.r2.cloudflarestorage.com https://*.cloudflarestream.com https://*.google-analytics.com https://*.googletagmanager.com data: blob:; \
+    img-src    'self' https://*.myplanetview.me https://*.r2.dev https://*.eu.r2.cloudflarestorage.com https://*.cloudflarestream.com https://*.google-analytics.com https://*.googletagmanager.com data: blob:; \
     connect-src 'self' \
-      https://my-planet-view.vercel.app \
+      https://my-planet-view.vercel.app https://*.myplanetview.me \
       https://*.r2.dev https://*.eu.r2.cloudflarestorage.com \
       https://*.cloudflarestream.com https://upload.videodelivery.net \
       https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; \
-    media-src  'self' https://*.cloudflarestream.com https://*.eu.r2.cloudflarestorage.com blob: data:; \
+    media-src  'self' https://*.myplanetview.me https://*.cloudflarestream.com https://*.eu.r2.cloudflarestorage.com blob: data:; \
     worker-src 'self' blob:; \
     form-action 'self'; \
     frame-ancestors 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests"

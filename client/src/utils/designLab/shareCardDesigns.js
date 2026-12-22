@@ -92,7 +92,6 @@ const YEAR_LAYOUTS = Object.freeze([
 const YEAR_LOOKS = Object.freeze([
   { suffix: '', look: 'navy', name: 'navy' },
   { suffix: 'Cream', look: 'cream', name: 'cream', note: 'The same in the cream ticket with navy words, laid on navy leather: the small tickets navy, the shapes navy (a new country gold), the months travelled in gold-brown.' },
-  { suffix: 'Stub', look: 'stub', name: 'torn stub', note: 'The same as a navy ticket and its cream stub torn apart, the numbers or the twelve months on the stub.' },
   { suffix: 'Window', look: 'window', name: 'admit one', note: 'The same navy ticket with an ADMIT ONE band, on burgundy.' },
 ]);
 
@@ -103,28 +102,26 @@ const NOT_BADGE = EXTRA_KINDS.map((kind) => kind.id).filter((id) => id !== 'badg
 export const DESIGNS = Object.freeze([
   { id: 'ticketNavy', name: 'Site ticket: navy', note: 'The site’s navy ticket: side punches, dashed gold line inside a fine gold edge, barcode, a stub for the numbers.', group: 'ticket', kinds: ['map'] },
   { id: 'ticketCream', name: 'Site ticket: cream', note: 'The same ticket in cream with navy words, laid on navy leather.', group: 'ticket', kinds: ['map'] },
-  { id: 'ticketStub', name: 'Site ticket: torn stub', note: 'A navy ticket and its cream stub torn apart, the numbers on the stub.', group: 'ticket', kinds: ['map'] },
   { id: 'ticketWindowMap', name: 'Map ticket: admit one', note: 'The admit one ticket with the world in gold outline across its face, with the medal straight on the navy. Medal card only.', group: 'ticket', kinds: ['medal'] },
   { id: 'ticketCreamMap', name: 'Map ticket: cream', note: 'The cream site ticket with the world in navy outline across its face. Medal card only.', group: 'ticket', kinds: ['medal'] },
   { id: 'ticketNavyMap', name: 'Map ticket: navy', note: 'The navy site ticket with the world in gold outline across its face, under the medal and words. Medal card only: the map and year cards already have a map.', group: 'ticket', kinds: ['medal'] },
-  { id: 'ticketStubMap', name: 'Map ticket: torn stub', note: 'The torn navy ticket and cream stub, the world in gold outline across the ticket. Medal card only.', group: 'ticket', kinds: ['medal'] },
   { id: 'ticketWindow', name: 'Site ticket: admit one', note: 'Navy ticket with an ADMIT ONE band, the picture straight on the navy.', group: 'ticket', kinds: ['map'] },
   { id: 'tripRouteNavy', name: 'Trip route: navy', note: 'A close-up map of the trip’s places with a dotted route, the stops listed like boarding-pass legs with their dates and nights, and a strip of the trip’s days with the arrival days stamped.', section: 'tripJourney', kinds: ['trip', 'tripLong'] },
+  { id: 'tripRouteCream', name: 'Trip route: cream', note: 'The same trip layout as a cream ticket with navy words, laid on navy leather, the map in navy and gold.', section: 'tripJourney', kinds: ['trip', 'tripLong'] },
   { id: 'tripRouteBurgundy', name: 'Trip route: burgundy', note: 'The same trip layout as a burgundy ticket on navy, the map in cream.', section: 'tripJourney', kinds: ['trip', 'tripLong'] },
   { id: 'ticketNavyOpen', name: 'Site ticket: navy', note: 'The navy ticket with the bigger map: no box, the world across the ticket’s width on the ticket’s own navy, cream land with navy borders, the places in gold and burgundy, a gold pin on the small ones.', section: 'mapOpen', kinds: ['map'] },
   { id: 'ticketCreamOpen', name: 'Site ticket: cream', note: 'The cream ticket with the bigger map: white land outlined in navy on the cream, the places in gold and burgundy, gold pins on the small ones.', section: 'mapOpen', kinds: ['map'] },
-  { id: 'ticketStubOpen', name: 'Site ticket: torn stub', note: 'The torn navy ticket and cream stub with the bigger map on the navy.', section: 'mapOpen', kinds: ['map'] },
   { id: 'ticketWindowOpen', name: 'Site ticket: admit one', note: 'The admit one ticket with the bigger map on the navy.', section: 'mapOpen', kinds: ['map'] },
   ...YEAR_LAYOUTS.flatMap((layout) =>
     YEAR_LOOKS.map((look) => ({ id: `${layout.id}${look.suffix}`, name: `${layout.name}: ${look.name}`, note: look.note ?? layout.note, section: 'yearLayouts', kinds: ['yearTrips'] })),
   ),
   { id: 'extraNavy', name: 'Site ticket: navy', note: 'The navy site ticket: the picture on the navy, the lines under it, the numbers on the stub. A photo is a white-edged print, slightly turned; a place is a close-up map on the Navy atlas sea.', section: 'extra', kinds: NOT_BADGE },
   { id: 'extraCream', name: 'Site ticket: cream', note: 'The same ticket in cream with navy words, laid on navy leather.', section: 'extra', kinds: NOT_BADGE },
-  { id: 'extraStub', name: 'Site ticket: torn stub', note: 'A navy ticket and its cream stub torn apart, the numbers on the stub.', section: 'extra', kinds: NOT_BADGE },
+  { id: 'extraWindow', name: 'Site ticket: admit one', note: 'The same navy ticket with an ADMIT ONE band, on burgundy.', section: 'extra', kinds: NOT_BADGE },
   ...[
     ['Navy', 'navy', 'The badge as little round badges, one for each country it counts, the country’s outline inside: navy with a gold rim, the tenth (the one that earned it) gold. Navy, cream and gold only.'],
     ['Cream', 'cream', 'The same little badges on the cream ticket, laid on navy leather.'],
-    ['Stub', 'torn stub', 'The same little badges on the torn navy ticket, the numbers on the cream stub.'],
+    ['Window', 'admit one', 'The same little badges on the navy ticket with an ADMIT ONE band, on burgundy.'],
   ].map(([suffix, look, note]) => ({ id: `extra${suffix}Circles`, name: `Country badges: ${look}`, note, section: 'extra', kinds: ['badge'] })),
 ]);
 
@@ -343,7 +340,6 @@ function perforation(ctx, x1, x2, y, colour) {
 const TICKET_LOOKS = {
   navy: { siteInk: '#8a6a2c', mapLine: 'rgba(10,44,80,0.42)', mapFill: 'rgba(10,44,80,0.05)', bg: ['#fbf3e3', '#f1e1c3'], from: '#17436f', to: '#081f3a', ink: '#fdf3dc', sub: '#e6c36f', muted: '#b9c6d8', rule: '#c9a35c', land: '#f5ecd6', landEdge: '#6c819b', perf: '#c9a35c', accent: '#e6c36f' },
   cream: { siteInk: '#e6c36f', mapLine: 'rgba(230,195,111,0.45)', mapFill: 'rgba(230,195,111,0.06)', bg: ['#16406e', '#0a2c50'], from: '#fffaf0', to: '#f1e1c3', ink: '#0a2c50', sub: '#8a6a2c', muted: '#4b5b6c', rule: '#c9a35c', land: '#fdf9f1', landEdge: '#6f8399', perf: '#b8a37a', accent: '#8a6a2c' },
-  stub: { siteInk: '#8a6a2c', mapLine: 'rgba(10,44,80,0.42)', mapFill: 'rgba(10,44,80,0.05)', bg: ['#efe2c6', '#e2d0a8'], from: '#17436f', to: '#081f3a', ink: '#fdf3dc', sub: '#e6c36f', muted: '#b9c6d8', rule: '#c9a35c', land: '#f5ecd6', landEdge: '#6c819b', perf: '#c9a35c', accent: '#e6c36f' },
   window: { siteInk: '#e6c36f', mapLine: 'rgba(230,195,111,0.45)', mapFill: 'rgba(230,195,111,0.06)', bg: ['#7d1f17', '#4d100c'], from: '#17436f', to: '#081f3a', ink: '#fdf3dc', sub: '#e6c36f', muted: '#b9c6d8', rule: '#c9a35c', land: '#fdf9f1', landEdge: '#6f8399', perf: '#c9a35c', accent: '#e6c36f' },
 };
 
@@ -351,7 +347,6 @@ const TICKET_LOOKS = {
 TICKET_LOOKS.windowMap = { ...TICKET_LOOKS.window, faceLine: 'rgba(230,195,111,0.34)', faceFill: 'rgba(230,195,111,0.06)' };
 TICKET_LOOKS.navyMap = { ...TICKET_LOOKS.navy, faceLine: 'rgba(230,195,111,0.34)', faceFill: 'rgba(230,195,111,0.06)' };
 TICKET_LOOKS.creamMap = { ...TICKET_LOOKS.cream, faceLine: 'rgba(10,44,80,0.26)', faceFill: 'rgba(10,44,80,0.05)' };
-TICKET_LOOKS.stubMap = { ...TICKET_LOOKS.stub, faceLine: 'rgba(230,195,111,0.34)', faceFill: 'rgba(230,195,111,0.06)' };
 
 // The world in outline across a ticket's face, cut to its shape, under what's drawn next
 function mapOnTicket(ctx, L, { x, y, w, h, py, pr }) {
@@ -385,34 +380,6 @@ function ticketCard(ctx, layout, kind, card, extras, look, { openMap = false } =
   const ticketNo = kind === 'medal' ? card.earned.toUpperCase() : `${countries} ${countries === 1 ? 'COUNTRY' : 'COUNTRIES'}`;
   const stripY = top + 64;
   const stripInk = look.startsWith('cream') ? '#0a2c50' : '#e6c36f';
-
-  if (look === 'stub' || look === 'stubMap') {
-    // Two pieces torn apart: the main ticket and its stub below
-    const gap = 26;
-    const mainH = perf - top - gap / 2 + 12;
-    drawTicket(ctx, { x, y: top, w: tw, h: mainH, from: L.from, to: L.to, py: top + mainH - 70, pr: 26 });
-    mapOnTicket(ctx, L, { x, y: top, w: tw, h: mainH, py: top + mainH - 70, pr: 26 });
-    const stubTop = top + mainH + gap;
-    drawTicket(ctx, { x, y: stubTop, w: tw, h: bottom - stubTop, from: '#fffaf0', to: '#f1e1c3', py: stubTop + (bottom - stubTop) / 2, pr: 22, dash: 'rgba(138,106,44,0.6)' });
-    barcode(ctx, x + 60, stripY - 20, 250, 38, 5, L.sub);
-    ctx.fillStyle = L.sub;
-    ctx.textAlign = 'right';
-    ctx.font = '700 26px Gelasio';
-    ctx.fillText(ticketNo, x + tw - 60, stripY + 8);
-    ctx.textAlign = 'center';
-    const headBottom = heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year', y: top + 130, ...(kind === 'year' ? YEAR_HEAD : { titleDy: 72 }) });
-    const slot = pictureSlot(layout, kind);
-    const sTop = Math.max(slot.top + 20, top + (kind === 'year' ? 350 : kind === 'medal' ? 285 : 240));
-    const avail = top + mainH - 100 - sTop - (kind === 'medal' ? NAME_ROOM : 0);
-    // The open map stays clear of the side punches (26px round, 70px above the tear)
-    if (openMap && kind === 'map') openWorld(ctx, { x: x + 16, y: headBottom + 30, width: tw - 32, height: top + mainH - 70 - 40 - (headBottom + 30) }, card, false);
-    else picture(ctx, kind, { x: x + 50, y: sTop, width: tw - 100, height: Math.min(slot.height, avail) }, card, extras, t, { radius: 18 });
-    if (kind === 'medal') nameLine(ctx, t, { x: w / 2, y: top + mainH - 100, width: tw - 140, name: card.person });
-    stats(ctx, layout, { ...t, ink: '#0a2c50', muted: '#4b5b6c', rule: '#c9a35c' }, { top: stubTop + (bottom - stubTop) / 2 - 100, items: card.stats, figure: 90 });
-    ctx.fillStyle = '#8a6a2c';
-    spaced(ctx, DISPLAY_BUSINESS_URL, 3, (text) => fittedText(ctx, text, { x: w / 2, y: bottom + (layout.id === 'story' ? 70 : 78), width: tw - 140, max: 30, min: 18, family: 'Gelasio', weight: '700' }));
-    return;
-  }
 
   // One ticket with a stub punched off at the perforation
   drawTicket(ctx, { x, y: top, w: tw, h: bottom - top, from: L.from, to: L.to, py: perf, pr: 28 });
@@ -456,6 +423,7 @@ function ticketCard(ctx, layout, kind, card, extras, look, { openMap = false } =
 // its stops listed like boarding-pass legs, and a strip of its days with the arrival days stamped
 const ROUTE_LOOKS = {
   navy: { bg: ['#fbf3e3', '#f1e1c3'], from: '#17436f', to: '#081f3a', ink: '#fdf3dc', sub: '#e6c36f', muted: '#b9c6d8', rule: '#c9a35c', route: '#e6c36f', siteInk: '#8a6a2c', mapStyle: 'night-gold' },
+  cream: { bg: ['#16406e', '#0a2c50'], from: '#fffaf0', to: '#f1e1c3', ink: '#0a2c50', sub: '#8a6a2c', muted: '#4b5b6c', rule: '#c9a35c', route: '#e6c36f', pinInk: '#0a2c50', siteInk: '#e6c36f', mapStyle: 'night-gold' },
   burgundy: { bg: ['#16406e', '#0a2c50'], from: '#8a2a20', to: '#4d100c', ink: '#fdf3dc', sub: '#f0cf84', muted: '#ecd2c8', rule: '#e6c36f', route: '#fff4d6', siteInk: '#e6c36f', mapStyle: 'cream-route' },
 };
 // The room between the trip card's kicker and the trip's name
@@ -615,7 +583,7 @@ function tripRouteCard(ctx, layout, card, extras, look) {
   // The map, close up on the trip's places, the route over it
   const mapTop = headBottom + 46;
   const mapBox = { x: x + 50, y: mapTop, width: tw - 100, height: Math.max(200, legsTop - 22 - mapTop) };
-  const style = look === 'navy' ? MAP_STYLES.find((m) => m.id === L.mapStyle) : ROUTE_CREAM_MAP;
+  const style = look === 'burgundy' ? ROUTE_CREAM_MAP : MAP_STYLES.find((m) => m.id === L.mapStyle);
   const palette = { ...CARD_MAP_LOOK.palette, land: style.land, landEdge: style.edge, ice: style.land, iceEdge: style.edge, brown: style.edge, visits: spread(style.visits) };
   const shown = extras.fit ?? { kind: 'world', view: null };
   const marked = new Set(card.highlight);
@@ -650,7 +618,7 @@ function tripRouteCard(ctx, layout, card, extras, look) {
       ctx.beginPath();
       ctx.arc(pin.x, pin.y, 19, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = L.from;
+      ctx.fillStyle = L.pinInk ?? L.from;
       ctx.font = '700 22px Gelasio';
       ctx.fillText(String(i + 1), pin.x, pin.y + 8);
     });
@@ -742,7 +710,7 @@ function siteLine(ctx, { w, bottom, story, ink }) {
 }
 
 /**
- * The year's ticket in one of the map card's looks (`look`: navy, cream, stub, window), its barcode
+ * The year's ticket in one of the map card's looks (`look`: navy, cream, window), its barcode
  * and count of trips, and "2025" under the kicker, with the tagline or (`statsLine`) the year's
  * numbers in one line under it. Gelasio's figures hang below the line (the 5 of 2025), so what's
  * under the year sits lower than on the first year covers. -> the sizes: the room in the middle
@@ -764,22 +732,8 @@ function yearTicketBase(ctx, layout, card, { statsLine = false, look = 'navy' } 
   const statsTop = bottom - 200;
   const perf = statsTop - 24;
   const cream = look === 'cream';
-  const torn = look === 'stub';
-  const gapBelow = story ? 56 : 34;
-  let areaBottom = perf - gapBelow;
-  let stubTop = statsTop;
-  if (torn) {
-    // Two pieces torn apart, as the map card's torn stub; the punches are in the sides, clear of the middle
-    const gap = 26;
-    const mainH = perf - top - gap / 2 + 12;
-    drawTicket(ctx, { x, y: top, w: tw, h: mainH, from: L.from, to: L.to, py: top + mainH - 70, pr: 26 });
-    stubTop = top + mainH + gap;
-    drawTicket(ctx, { x, y: stubTop, w: tw, h: bottom - stubTop, from: '#fffaf0', to: '#f1e1c3', py: stubTop + (bottom - stubTop) / 2, pr: 22, dash: 'rgba(138,106,44,0.6)' });
-    areaBottom = top + mainH - (story ? 60 : 40);
-  } else {
-    drawTicket(ctx, { x, y: top, w: tw, h: bottom - top, from: L.from, to: L.to, py: perf, pr: 28 });
-    perforation(ctx, x + 40, x + tw - 40, perf, L.perf);
-  }
+  drawTicket(ctx, { x, y: top, w: tw, h: bottom - top, from: L.from, to: L.to, py: perf, pr: 28 });
+  perforation(ctx, x + 40, x + tw - 40, perf, L.perf);
   const stripInk = cream ? '#0a2c50' : '#e6c36f';
   barcode(ctx, x + 60, top + 44, 250, 38, 5, stripInk);
   const trips = card.trips.length;
@@ -801,15 +755,12 @@ function yearTicketBase(ctx, layout, card, { statsLine = false, look = 'navy' } 
     const words = card.stats.map((s) => `${s.value.toLocaleString('en-GB')} ${s.label}`).join('  ·  ');
     spaced(ctx, words, 4, (text) => fittedText(ctx, text, { x: w / 2, y: headBottom, width: tw - 120, max: 28, min: 18, family: 'Gelasio', weight: '700' }));
   }
-  // What's drawn on the stub: on the torn stub's cream piece, navy and gold-brown
-  const onStub = torn ? { ink: '#0a2c50', muted: '#4b5b6c', rule: '#c9a35c', sub: '#8a6a2c', fill: '#fffaf0' } : { ink: L.ink, muted: L.muted, rule: L.rule, sub: L.sub, fill: L.from };
+  // What's drawn on the stub
+  const onStub = { ink: L.ink, muted: L.muted, rule: L.rule, sub: L.sub, fill: L.from };
   // The countries' shapes: cream land on a navy ticket, navy on the cream one; a new one in gold
   const shape = cream ? { fill: '#16406e', edge: '#0a2c50', newFill: '#c9a35c', newEdge: '#0a2c50' } : { fill: L.land, edge: L.sub, newFill: L.sub, newEdge: '#fdf3dc' };
-  const drawStats = (items) =>
-    torn
-      ? stats(ctx, layout, { ...t, ink: '#0a2c50', muted: '#4b5b6c', rule: '#c9a35c' }, { top: stubTop + (bottom - stubTop) / 2 - 100, items, figure: 90 })
-      : stats(ctx, layout, t, { top: statsTop, items, figure: 100 });
-  return { L, t, w, x, tw, top, bottom, statsTop, perf, story, headBottom, cream, areaTop: headBottom + (story ? 80 : 46), areaBottom, stub: { top: stubTop, bottom, ...onStub }, shape, drawStats };
+  const drawStats = (items) => stats(ctx, layout, t, { top: statsTop, items, figure: 100 });
+  return { L, t, w, x, tw, top, bottom, statsTop, perf, story, headBottom, cream, areaTop: headBottom + (story ? 80 : 46), areaBottom: perf - (story ? 56 : 34), stub: { top: statsTop, bottom, ...onStub }, shape, drawStats };
 }
 
 // A landscape ticket with half-circle punches in its top and bottom edges at `px`, where its stub tears off
@@ -1310,22 +1261,9 @@ function extraTicketCard(ctx, layout, kind, card, extras, look) {
   const bottom = h - (story ? 305 : 148);
   const statsTop = bottom - 200;
   const perf = statsTop - 24;
-  const torn = look === 'stub';
-  let stubTop = null;
-  let contentBottom;
-  if (torn) {
-    // Two pieces torn apart, as the medal and map cards' torn stub
-    const gap = 26;
-    const mainH = perf - top - gap / 2 + 12;
-    drawTicket(ctx, { x, y: top, w: tw, h: mainH, from: L.from, to: L.to, py: top + mainH - 70, pr: 26 });
-    stubTop = top + mainH + gap;
-    drawTicket(ctx, { x, y: stubTop, w: tw, h: bottom - stubTop, from: '#fffaf0', to: '#f1e1c3', py: stubTop + (bottom - stubTop) / 2, pr: 22, dash: 'rgba(138,106,44,0.6)' });
-    contentBottom = top + mainH - 70 - 34;
-  } else {
-    drawTicket(ctx, { x, y: top, w: tw, h: bottom - top, from: L.from, to: L.to, py: perf, pr: 28 });
-    perforation(ctx, x + 40, x + tw - 40, perf, L.perf);
-    contentBottom = perf - 30;
-  }
+  drawTicket(ctx, { x, y: top, w: tw, h: bottom - top, from: L.from, to: L.to, py: perf, pr: 28 });
+  perforation(ctx, x + 40, x + tw - 40, perf, L.perf);
+  const contentBottom = perf - 30;
   const stripInk = look === 'cream' ? '#0a2c50' : '#e6c36f';
   barcode(ctx, x + 60, top + 44, 250, 38, 5, stripInk);
   ctx.fillStyle = stripInk;
@@ -1333,7 +1271,13 @@ function extraTicketCard(ctx, layout, kind, card, extras, look) {
   ctx.font = '700 26px Gelasio';
   ctx.fillText(card.corner, x + tw - 60, top + 72);
   ctx.textAlign = 'center';
-  const headBottom = heading(ctx, layout, t, { kicker: card.kicker, title: card.title, y: top + 130, titleDy: 72 });
+  let kickerY = top + 130;
+  if (look === 'window') {
+    ctx.fillStyle = '#e6c36f';
+    spaced(ctx, 'Admit one', 10, (text) => fittedText(ctx, text, { x: w / 2, y: top + 126, width: tw - 200, max: 34, min: 22, family: 'Gelasio', weight: '700' }));
+    kickerY = top + 172;
+  }
+  const headBottom = heading(ctx, layout, t, { kicker: card.kicker, title: card.title, y: kickerY, titleDy: 72 });
 
   const captions = card.captions ?? [];
   const captionsHeight = captions.reduce((sum, caption) => sum + CAPTION_HEIGHT[caption.style], 0) + (captions.length ? 14 : 0);
@@ -1343,30 +1287,27 @@ function extraTicketCard(ctx, layout, kind, card, extras, look) {
   extraPicture(ctx, kind, box, card, extras, { t, story });
   drawCaptions(ctx, { captions, top: box.y + box.height + 14, x: w / 2, width: tw - 140, t });
 
-  if (torn) stats(ctx, layout, { ...t, ink: '#0a2c50', muted: '#4b5b6c', rule: '#c9a35c' }, { top: stubTop + (bottom - stubTop) / 2 - 100, items: card.stats, figure: 90 });
-  else stats(ctx, layout, t, { top: statsTop, items: card.stats, figure: 100 });
+  stats(ctx, layout, t, { top: statsTop, items: card.stats, figure: 100 });
   siteLine(ctx, { w, bottom, story, ink: L.siteInk });
 }
 
 const DRAW = {
   extraNavy: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'navy'),
   extraCream: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'cream'),
-  extraStub: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'stub'),
   extraNavyCircles: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'navy'),
   extraCreamCircles: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'cream'),
-  extraStubCircles: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'stub'),
+  extraWindowCircles: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'window'),
+  extraWindow: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'window'),
   ticketNavyOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navy', { openMap: true }),
   ticketCreamOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'cream', { openMap: true }),
-  ticketStubOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'stub', { openMap: true }),
   ticketWindowOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'window', { openMap: true }),
   ticketNavy: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navy'),
   ticketCream: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'cream'),
-  ticketStub: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'stub'),
   ticketWindowMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'windowMap'),
   ticketNavyMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navyMap'),
   ticketCreamMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'creamMap'),
-  ticketStubMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'stubMap'),
   tripRouteNavy: (ctx, layout, kind, card, extras) => tripRouteCard(ctx, layout, card, extras, 'navy'),
+  tripRouteCream: (ctx, layout, kind, card, extras) => tripRouteCard(ctx, layout, card, extras, 'cream'),
   tripRouteBurgundy: (ctx, layout, kind, card, extras) => tripRouteCard(ctx, layout, card, extras, 'burgundy'),
   ticketWindow: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'window'),
 };

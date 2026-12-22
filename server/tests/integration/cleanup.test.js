@@ -60,7 +60,7 @@ async function contactImage({ onForm = false } = {}) {
   const visitor = anon();
   const res = await visitor.post('/api/media-services/presign-url').send({ resource: 'contact', contentType: 'image/png', bytes: 2048 });
   expect(res.status).toBe(200);
-  const { key } = res.body;
+  const { key } = res.body.data;
   anonymousKeys.add(key);
   globalThis.__fakeR2.set(key, { bytes: 2048, contentType: 'image/png' });
   expect((await visitor.post('/api/media-services/confirm-upload').send({ key })).status).toBe(200);
