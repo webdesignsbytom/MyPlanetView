@@ -65,8 +65,10 @@ function MapHero({ headingId }) {
   const lit = useMemo(() => BEEN_TO.map((code) => (COUNTRY_SHAPES[code] || []).join(' ')).join(' '), []);
   const pins = PINNED.map((id) => ({ id, ...spotOf(...PHOTO[id].point) }));
   return (
-    <section aria-labelledby={headingId} className='relative grid overflow-hidden rounded-2xl bg-(--atlas-night) text-atlas-cream'>
-      <div className='relative aspect-[2000/840] w-full max-lg:w-[170%] max-lg:-ml-[35%]'>
+    <section aria-labelledby={headingId} className='relative grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-2xl bg-(--atlas-night) text-atlas-cream'>
+      {/* On a phone the map is drawn bigger than the screen, Europe to Australia in view */}
+      <div className='grid overflow-hidden'>
+      <div className='relative aspect-[2000/840] w-full max-lg:w-[170%] max-lg:-ml-[66%]'>
         <svg viewBox={WORLD_VIEW_BOX} aria-hidden='true' className='absolute inset-0 h-full w-full'>
           {land.map(({ pastel, d }) => (
             <path key={pastel} d={d} className={`${pastelFill(pastel)} opacity-25`} />
@@ -88,6 +90,7 @@ function MapHero({ headingId }) {
             <Print id={pin.id} tilt={i % 2 ? 'rotate-3' : '-rotate-3'} className='border-4' />
           </span>
         ))}
+      </div>
       </div>
       {/* The words: over the map's corner on a wide screen, under it on a phone */}
       <div className='grid gap-4 p-6 lg:absolute lg:bottom-8 lg:left-8 lg:max-w-lg lg:rounded-xl lg:border lg:border-atlas-gold-muted lg:bg-(--atlas-night)/90 lg:p-7 lg:shadow-paper'>

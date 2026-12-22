@@ -71,7 +71,7 @@ const SITE_MANIFEST = JSON.stringify(
       { src: '/favicon/favicon.ico', sizes: '64x64 48x48 32x32 24x24 16x16', type: 'image/x-icon' },
       { src: '/favicon/web-app-manifest-192x192.png', sizes: '192x192', type: 'image/png' },
       { src: '/favicon/web-app-manifest-512x512.png', sizes: '512x512', type: 'image/png' },
-      // The logo inside the safe circle, for launchers that crop icons to their own shape
+      // The stamp inside the safe circle, for launchers that crop icons to their own shape
       { src: '/favicon/web-app-manifest-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     shortcuts: [ABOUT_PAGE_URL, CONTACT_PAGE_URL].map((url) => ({ name: helmetData[url].pageName, url })),
