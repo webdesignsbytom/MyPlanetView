@@ -54,7 +54,11 @@ M['bmMarble'] = cavity(material('bmMarble', '#eee8dc', 0.45, vary='#e2dccd', var
 M['bmShade'] = material('bmShade', '#2a1d15', 0.95)
 M['bmDoor'] = material('bmDoor', '#5b3a1e', 0.7, vary='#4c3018', vary_scale=40, bump=0.2, bump_scale=300)
 M['bmGreenTile'] = cavity(banded(material('bmGreenTile', '#2a7653', 0.35, vary='#226546', vary_scale=20), 'X', 0.314 / (0.25 * S), strength=0.3), 0.02, 0.5)
-M['bmPave'] = ashlar('bmPave', '#bcb2a2', '#a99f8f', '#b2a898', 2.4, 2.4, S)
+M['bmPave'] = ashlar('bmPave', '#bdb3a3', '#a69c8c', '#b3a999', 2.2, 2.2, S)
+for nd in M['bmPave'].node_tree.nodes:                   # square flags laid in a grid, each its own shade: never a brick bond
+    if nd.bl_idname == 'ShaderNodeTexBrick':
+        nd.offset = 0.0
+        nd.inputs['Color2'].default_value = (0.8, 0.78, 0.75, 1.0)
 M['bmEarth'] = material('bmEarth', '#b99a72', 0.95, vary='#a98a63', vary_scale=20, bump=0.3, bump_scale=200)
 M['bmGarden'] = material('bmGarden', '#7a9a4a', 0.9, vary='#6c8c40', vary_scale=12, bump=0.3, bump_scale=200)
 M['bmIron'] = material('bmIron', '#2d2f31', 0.5, metallic=0.6)
