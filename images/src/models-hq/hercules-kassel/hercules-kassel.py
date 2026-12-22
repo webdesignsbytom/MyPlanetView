@@ -20,7 +20,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(1717)
-PL = Plan(0.0265, origin=(0.0, 0.0))
+PL = Plan(0.024, origin=(0.0, 0.0))
 S = PL.S
 
 M['hkTuff'] = cavity(rubble('hkTuff', '#8f8673', '#6b6455', 1.5, 0.85, S, vary='#857c69'), 0.03, 0.45)
@@ -37,12 +37,17 @@ M['hkWood'] = material('hkWood', '#557a36', 0.95, vary='#4b6d2f', vary_scale=10,
 M['hkGravel'] = material('hkGravel', '#cbbfa5', 0.95, vary='#bdb196', vary_scale=30, bump=0.4, bump_scale=300)
 M['hkPool'] = material('hkPool', '#7fa9b8', 0.08, vary='#90b8c6', vary_scale=6, coat=0.8)
 
-H0 = 7.0                       # the hilltop's level
-OCY = 14.0                     # the Octagon's middle
+H0 = 9.0                       # the hilltop's level
+OCY = 20.0                     # the Octagon's middle
 AP = 35.0                      # its outer apothem (70 m across)
 AI = 22.0                      # the courtyard's
-SLOPE = (H0 + 2.3) / 31.4      # the hill falling to the front edge
-GX, GY, GR = 0.0, -30.0, 8.0   # the grotto's horseshoe
+FY = OCY - AP                  # its front (east) face
+Y1 = -61.4                     # where the cascades run off the base
+SLOPE = (H0 + 2.3) / (FY - 3.0 - Y1)
+GX, GY, GR = 0.0, FY - 9.0, 8.0   # the grotto's horseshoe
+Y0 = GY - 6.5                  # the great cascades' top
+Z0 = H0 + (Y0 - FY + 3.0) * SLOPE
+PLATEAU, COURT = Z0 + 0.3, Z0 + 1.7
 
 
 def octagon(ap, cy=OCY):
@@ -70,11 +75,11 @@ def plan_of(x, y):
 
 
 def gh(X, Y):
-    h = H0 if Y >= -24.0 else H0 + (Y + 24.0) * SLOPE
+    h = H0 if Y >= FY - 3.0 else H0 + (Y - FY + 3.0) * SLOPE
     if math.hypot(X - GX, Y - GY) < GR + 0.6 and Y > GY - 1.0:
-        h = 5.0
-    elif abs(X) < 9.5 and GY - 6.5 < Y <= GY - 1.0:
-        h = 3.6
+        h = COURT
+    elif abs(X) < 9.5 and Y0 < Y <= GY - 1.0:
+        h = PLATEAU
     return h
 
 
@@ -82,9 +87,9 @@ def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
     if in_octagon(X, Y, 10.0):
         return 4
-    if in_octagon(X, Y, AP + 7.0) or (abs(X) < 11.0 and Y > -37.0):
+    if in_octagon(X, Y, AP + 7.0) or (abs(X) < 11.0 and Y > Y0 - 1.0):
         return 2
-    if abs(X) > 17.0 and Y < -12.0 or abs(X) > 42.0:
+    if abs(X) > 17.0 and Y < FY + 4.0 or abs(X) > 42.0:
         return 1
     return 0
 
@@ -160,7 +165,7 @@ K.box('trim', -1.9, PY - 1.9, 1.9, PY + 1.9, ZP - 0.05, ZP + 0.6)
 K.box('tuff', -1.5, PY - 1.5, 1.5, PY + 1.5, ZP + 0.55, ZP + 2.6)
 K.box('trim', -1.85, PY - 1.85, 1.85, PY + 1.85, ZP + 2.55, ZP + 3.0)
 src = import_model('st-cyril', 'herculesScan')
-stand_sourced(src, cut=0.2, turn=180.0, height=8.3 * S, z=0.0, mat=M['hkCopper'], report=False)
+stand_sourced(src, cut=0.2, turn=180.0, height=9.5 * S, z=0.0, mat=M['hkCopper'], report=False)
 src.matrix_world = Matrix.Translation(PL.p(0.0, PY, ZP + 3.0)) @ Matrix.Rotation(-0.3, 4, 'Z')      # facing down the hill, turned a little
 
 # ------------------------------------------------------------------ the trick-water grotto: its horseshoe of niches, the artichoke basin and fountain
@@ -170,37 +175,35 @@ for k in range(25):
     ring_out.append((GX + (GR + 1.4) * math.cos(a), GY + (GR + 1.4) * math.sin(a)))
     ring_in.append((GX + GR * math.cos(a), GY + GR * math.sin(a)))
 for k in range(24):
-    K.solid('tuff', [ring_in[k], ring_in[k + 1], ring_out[k + 1], ring_out[k]], 4.6, H0 + 0.9)
+    K.solid('tuff', [ring_in[k], ring_in[k + 1], ring_out[k + 1], ring_out[k]], COURT - 0.4, H0 + 0.9)
 K.solid('trim', [(x, y) for x, y in ring_out] + list(reversed(ring_in)), H0 + 0.85, H0 + 1.3)
 for k in range(7):                                                               # the niches round the horseshoe
     a = math.pi * (k + 0.5) / 7
     nx, ny = -math.cos(a), -math.sin(a)
-    K.window(GX + GR * math.cos(a), GY + GR * math.sin(a), 5.4, 1.8, 2.0, nx, ny, shape='round', frame='trim', glass='shade', sill=False, bars=False)
+    K.window(GX + GR * math.cos(a), GY + GR * math.sin(a), COURT + 0.4, 1.8, 2.0, nx, ny, shape='round', frame='trim', glass='shade', sill=False, bars=False)
 K.parapet([(GX + (GR + 0.7) * math.cos(math.pi * k / 12), GY + (GR + 0.7) * math.sin(math.pi * k / 12)) for k in range(13)], H0 + 1.3, h=1.0, spacing=0.6, role='trim')
-annulus('artichokeKerb', M['hkTrim'], 3.4 * S, 2.9 * S, PL.p(0, 0, 4.9).z, PL.p(0, 0, 5.6).z, segs=40, center=PL.xy(GX, GY + 2.5))
-cylinder('artichokeWater', M['hkWater'], 2.95 * S, 0.55 * S, PL.p(GX, GY + 2.5, 4.95), segs=40)
-cylinder('artichokeFountain', M['hkFoam'], 0.35 * S, 7.0 * S, PL.p(GX, GY + 2.5, 5.4), segs=12, r2=0.05 * S)
+annulus('artichokeKerb', M['hkTrim'], 3.4 * S, 2.9 * S, PL.p(0, 0, COURT - 0.1).z, PL.p(0, 0, COURT + 0.6).z, segs=40, center=PL.xy(GX, GY + 2.5))
+cylinder('artichokeWater', M['hkWater'], 2.95 * S, 0.55 * S, PL.p(GX, GY + 2.5, COURT - 0.05), segs=40)
+cylinder('artichokeFountain', M['hkFoam'], 0.35 * S, 7.0 * S, PL.p(GX, GY + 2.5, COURT + 0.4), segs=12, r2=0.05 * S)
 for sx in (-1, 1):
-    cylinder(f'sideFountain{sx:+d}', M['hkFoam'], 0.25 * S, 4.5 * S, PL.p(GX + sx * 1.9, GY + 2.5, 5.4), segs=10, r2=0.04 * S)
+    cylinder(f'sideFountain{sx:+d}', M['hkFoam'], 0.25 * S, 4.5 * S, PL.p(GX + sx * 1.9, GY + 2.5, COURT + 0.4), segs=10, r2=0.04 * S)
 
 # ------------------------------------------------------------------ the giant's-head plateau: its rock face and basin
 for k in range(26):
     x = rng.uniform(-9.0, 9.0)
-    K.blob('rock', x, GY - 1.0 + rng.uniform(-0.5, 0.4), rng.uniform(3.8, 5.0), rng.uniform(0.7, 1.3), 0.8)
-K.band('trim', [(-4.6, GY - 6.2), (4.6, GY - 6.2), (4.6, GY - 2.2), (-4.6, GY - 2.2)], 3.3, 3.95, 0.45)
-K.box('pool', -4.6, GY - 6.2, 4.6, GY - 2.2, 3.0, 3.75)
-K.box('foam', -0.8, GY - 2.3, 0.8, GY - 1.9, 3.7, 4.9)
+    K.blob('rock', x, GY - 1.0 + rng.uniform(-0.5, 0.4), rng.uniform(PLATEAU + 0.2, COURT), rng.uniform(0.7, 1.3), 0.8)
+K.band('trim', [(-4.6, GY - 6.2), (4.6, GY - 6.2), (4.6, GY - 2.2), (-4.6, GY - 2.2)], PLATEAU - 0.3, PLATEAU + 0.35, 0.45)
+K.box('pool', -4.6, GY - 6.2, 4.6, GY - 2.2, PLATEAU - 0.6, PLATEAU + 0.15)
+K.box('foam', -0.8, GY - 2.3, 0.8, GY - 1.9, PLATEAU + 0.1, COURT - 0.1)
 for sx in (-1, 1):                                                               # the plateau's retaining walls
     xa, xb = sorted((sx * 9.5, sx * 10.2))
-    K.box('tuff', xa, GY - 6.5, xb, GY - 0.6, 2.8, 5.4)
-    K.box('trim', xa - 0.1, GY - 6.6, xb + 0.1, GY - 0.5, 5.35, 5.7)
+    K.box('tuff', xa, Y0, xb, GY - 0.6, PLATEAU - 0.8, COURT + 0.4)
+    K.box('trim', xa - 0.1, Y0 - 0.1, xb + 0.1, GY - 0.5, COURT + 0.35, COURT + 0.7)
 
 # ------------------------------------------------------------------ the great cascades: the main and side cascades, the walls, the stairs either side, the basin
-Y0, Y1 = GY - 6.5, -55.4
-Z0 = 3.3
-N = 12
+N = 20
 STEP = (Y0 - Y1) / N
-BASIN = (5, 7)                       # the steps the basin half-way down takes
+BASIN = (9, 11)                      # the steps the basin half-way down takes
 
 
 def level(i):
@@ -241,8 +244,8 @@ for i in range(N):                                                              
         K.box('foam', x0, y - 0.2, x1, y + 0.25, level(i + 1) - 0.1, level(i) + 0.06)
 
 # ------------------------------------------------------------------ the Bergpark's woods, people
-TREES = [(-22.0, -20.0), (-27.0, -30.0), (-21.0, -40.0), (-32.0, -38.0), (-38.0, -22.0), (-46.0, -12.0), (-19.0, -48.0), (-30.0, -46.0),
-         (22.0, -18.0), (28.0, -28.0), (20.0, -38.0), (33.0, -36.0), (40.0, -20.0), (46.0, -8.0), (19.0, -48.0), (29.0, -45.0),
+TREES = [(-22.0, -16.0), (-27.0, -27.0), (-21.0, -38.0), (-33.0, -37.0), (-40.0, -18.0), (-48.0, -6.0), (-19.0, -50.0), (-31.0, -48.0), (-24.0, -58.0),
+         (22.0, -14.0), (28.0, -25.0), (20.0, -36.0), (34.0, -34.0), (42.0, -16.0), (49.0, -4.0), (19.0, -49.0), (30.0, -46.0), (23.0, -57.0),
          (-46.0, 8.0), (-44.0, 22.0), (46.0, 10.0), (44.0, 24.0), (-38.0, 34.0), (38.0, 36.0), (-26.0, 46.0), (24.0, 47.0), (0.0, 54.0)]
 for k, (x, y) in enumerate(TREES):
     if PL.r(x, y) > PL.reach - 4.0:
@@ -257,9 +260,9 @@ def on_stairs(y):
     return level(int((Y0 - y) / STEP)) + 0.3
 
 
-spots = [(-8.5, -38.0, gh(-8.5, -38.0)), (9.0, -42.0, gh(9.0, -42.0)), (-6.0, -46.0, on_stairs(-46.0)), (6.1, -50.0, on_stairs(-50.0)), (-3.0, GY + 3.5, 5.0),
-         (3.5, GY + 4.5, 5.0), (-15.0, -22.0, H0), (14.0, -23.0, H0), (-30.0, -10.0, H0), (31.0, -5.0, H0), (-12.0, -21.8, H0), (5.0, -27.0, H0 + 1.3),
-         (-9.0, -20.0, H0 + 31.0), (12.0, -19.0, H0 + 31.0), (-24.0, -8.0, H0 + 31.0)]
+spots = [(-9.0, -40.0, gh(-9.0, -40.0)), (9.5, -46.0, gh(9.5, -46.0)), (-6.0, -44.0, on_stairs(-44.0)), (6.1, -52.0, on_stairs(-52.0)), (-3.0, GY + 3.5, COURT),
+         (3.5, GY + 4.5, COURT), (-15.0, FY - 2.0, H0), (14.0, FY - 2.5, H0), (-30.0, FY + 8.0, H0), (31.0, FY + 12.0, H0), (-12.0, FY - 1.0, H0),
+         (5.0, GY + 3.0, H0 + 1.3), (-8.0, -58.0, gh(-8.0, -58.0)), (-9.0, FY + 1.0, H0 + 31.0), (12.0, FY + 2.0, H0 + 31.0), (-24.0, FY + 11.0, H0 + 31.0)]
 K.people(spots, PL.people_scale(), seed=1717)
 K.build({'tuff': M['hkTuff'], 'ashlar': M['hkAshlar'], 'trim': M['hkTrim'], 'pyramid': M['hkPyramid'], 'shade': M['hkShade'], 'rock': M['hkRock'],
          'pool': M['hkWater'], 'foam': M['hkFoam']})
