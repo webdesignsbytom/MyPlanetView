@@ -127,6 +127,9 @@ None of these holds the launch up: each has a default in the code.
 
 None of these is agreed or scheduled.
 
+**The map's look**
+- Quick colour options for the map's countries: Scandi soft and Sunset first, picked in one press (FEATURE-PLAN.md "Quick colour options for the map's countries"; pictures in `Design Files/MyPlanetView/Quick map colours/`).
+
 **Selling and keeping members**
 - Count who reaches a limit: the admin overview counts the free accounts that hit a plan limit, and how many then paid.
 - More of our own cards in the gallery's empty ad slots (the founding members' card is built): "No ads with Business", a gift year, the print shop or the poster.

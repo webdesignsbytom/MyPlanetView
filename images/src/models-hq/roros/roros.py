@@ -28,7 +28,7 @@ TH = 27.0                     # the stone tower's top
 M['roWall'] = cavity(material('roWall', '#f3f0e8', 0.7, vary='#e9e5da', vary_scale=14, bump=0.05, bump_scale=220), 0.02, 0.5)
 M['roTrim'] = cavity(material('roTrim', '#c9c4b6', 0.7, vary='#bdb8aa', vary_scale=14, bump=0.06, bump_scale=200), 0.02, 0.5)
 M['roSlate'] = cavity(banded(material('roSlate', '#45484c', 0.7, vary='#3b3e42', vary_scale=9, bump=0.15, bump_scale=160), 'Z', 0.314 / (0.3 * S), strength=0.35), 0.02, 0.5)
-M['roHelm'] = cavity(material('roHelm', '#2c2d30', 0.55, vary='#35363a', vary_scale=10, bump=0.05, bump_scale=160), 0.02, 0.5)
+M['roHelm'] = cavity(material('roHelm', '#36383d', 0.55, vary='#35363a', vary_scale=10, bump=0.05, bump_scale=160), 0.02, 0.5)
 M['roStone'] = cavity(rubble('roStone', '#8e8a82', '#6d6a64', 0.7, 0.4, S, vary='#9a958c'), 0.03, 0.45)
 M['roShade'] = material('roShade', '#2f2b27', 0.85)
 M['roGlass'] = material('roGlass', '#43505a', 0.3, vary='#4f5d68', vary_scale=4)
@@ -199,11 +199,12 @@ bar('helmVane', M['gold'], PL.p(HX, 0.0, SZ + 8.4), PL.p(HX + 1.4, 0.0, SZ + 8.4
 x0, y0, x1, y1 = YARD
 
 
-def wall(ax, ay, bx, by):
+def wall(ax, ay, bx, by, dz):
+    """A stretch of the stone wall with its coping, lifted dz so no two stretches' tops lie on each other at a corner."""
     a = math.atan2(by - ay, bx - ax)
     length = math.hypot(bx - ax, by - ay)
-    K.turned_box('stone', (ax + bx) / 2, (ay + by) / 2, length + 0.7, 0.7, -0.2, 1.2, a)
-    K.turned_box('trim', (ax + bx) / 2, (ay + by) / 2, length + 0.9, 0.9, 1.2, 1.4, a)
+    K.turned_box('stone', (ax + bx) / 2, (ay + by) / 2, length + 0.7, 0.7, -0.2, 1.2 + dz, a)
+    K.turned_box('trim', (ax + bx) / 2, (ay + by) / 2, length + 0.9, 0.9, 1.2 + dz, 1.4 + dz, a)
 
 
 def gate(ax, ay, bx, by, name):
@@ -219,7 +220,7 @@ def gate(ax, ay, bx, by, name):
 
 
 for a, b in (((x0, y0), (-3.0, y0)), ((3.0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, 1.5)), ((x0, -3.5), (x0, y0))):
-    wall(*a, *b)
+    wall(*a, *b, 0.05 if a[0] == b[0] else 0.0)                         # the stretches along y a hair higher
 gate(-3.0, y0, 3.0, y0, 'southGate')
 gate(x0, -3.5, x0, 1.5, 'westGate')
 for k in range(70):

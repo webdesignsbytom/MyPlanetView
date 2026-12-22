@@ -18,7 +18,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(6000)
-PL = Plan(0.025, origin=(0.0, -4.0))
+PL = Plan(0.0275, origin=(0.0, -2.0))
 S = PL.S
 
 M['erBrick'] = cavity(ashlar('erBrick', '#d2b077', '#a88a59', '#c8a56c', 0.6, 0.25, S), 0.025, 0.45)
@@ -48,8 +48,8 @@ YC, A, B = 40.0, 85.0, 46.0              # the rim: an ellipse about (0, YC)
 SLOPE = 15.0                             # the slope's run from the rim to its foot
 GY = -9.0                                # the gate's front
 RY0 = -27.0                              # the ramp's foot
-POOL = (-22.0, -45.0, 22.0, -40.0)
-LAWNS = [(-36.0, -46.0, -26.0, -34.0), (26.0, -46.0, 36.0, -34.0)]
+POOL = (-18.0, -43.0, 18.0, -38.5)
+LAWNS = [(-32.0, -42.0, -24.0, -33.0), (24.0, -42.0, 32.0, -33.0)]
 
 
 def rim_e(x, y):
@@ -253,13 +253,13 @@ lathe('minaretTop', M['erBrick'], [(1.0 * S, 0.0), (1.0 * S, 2.4 * S), (0.0, 2.4
 lathe('minaretCap', M['erTile'], [(1.25 * S, 0.0), (1.1 * S, 0.9 * S), (0.5 * S, 2.2 * S), (0.0, 2.8 * S)], PL.p(MX, MY, TOP + 17.2), segs=16, smooth=True)
 
 # ------------------------------------------------------------------ trees, lamps and people on the square
-for k, (x, y) in enumerate(((-33.0, -38.0), (-37.0, -46.0), (33.0, -38.0), (37.0, -46.0), (-28.0, -24.0), (28.0, -24.0), (-44.0, -30.0), (44.0, -30.0))):
+for k, (x, y) in enumerate(((-28.0, -37.5), (28.0, -37.5), (-36.0, -28.0), (36.0, -28.0), (-22.0, -24.0), (22.0, -24.0), (-44.0, -22.0), (44.0, -22.0))):
     if PL.r(x, y) < PL.reach - 4.5:
         c = PL.p(x, y, 0.0)
         tree(f'tree{k}', c.x, c.y, h=7.5 * S, r=3.2 * S, mat='leaf', z=c.z)
 for x in (-24.0, -12.0, 12.0, 24.0):
     K.lamp(x, -31.0, 4.2, 'iron')
-spots = [(rng.uniform(-30.0, 30.0), rng.uniform(-36.0, -28.0)) for _ in range(12)] + [(rng.uniform(-20.0, 20.0), rng.uniform(-50.0, -46.0)) for _ in range(6)]
+spots = [(rng.uniform(-30.0, 30.0), rng.uniform(-36.0, -28.0)) for _ in range(12)] + [(rng.uniform(-20.0, 20.0), rng.uniform(-48.0, -44.5)) for _ in range(6)]
 ramp_people = [(rng.uniform(-2.5, 2.5), y, 0.12 + (TOP - 0.07) * (y - RY0) / (GY + 0.3 - RY0) + 0.06) for y in (-24.0, -19.5, -15.0, -12.0)]
 K.people(spots + ramp_people + [(rng.uniform(-10.0, 10.0), rng.uniform(5.0, 10.0), TOP) for _ in range(4)], PL.people_scale(), seed=6000)
 K.build({'brick': M['erBrick'], 'brickPale': M['erBrickPale'], 'brickDark': M['erBrickDark'], 'trim': M['erTrim'], 'tile': M['erTile'], 'shade': M['erShade'], 'dark': M['erDark'],

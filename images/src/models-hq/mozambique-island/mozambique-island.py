@@ -37,7 +37,7 @@ def rot(p, k):
 TEMPLATE = [(H, H - G_), (H + F, H - G_), (H + T, H + T), (H - G_, H + F), (H - G_, H)]
 OUTER = [rot(p, k) for k in range(4) for p in TEMPLATE]
 
-M['mzCoral'] = cavity(rubble('mzCoral', '#cbb791', '#a8977a', 0.7, 0.42, S, vary='#bba67f'), 0.03, 0.45)
+M['mzCoral'] = cavity(rubble('mzCoral', '#bea681', '#97856a', 0.7, 0.42, S, vary='#ae9672'), 0.03, 0.45)
 M['mzPlaster'] = cavity(material('mzPlaster', '#dccdab', 0.85, vary='#c9b892', vary_scale=6, bump=0.2, bump_scale=120), 0.03, 0.45)
 M['mzTrim'] = cavity(material('mzTrim', '#ece2c9', 0.7, vary='#e0d4b7', vary_scale=14, bump=0.06, bump_scale=200), 0.02, 0.5)
 M['mzWhite'] = cavity(material('mzWhite', '#f5f2ea', 0.7, vary='#ebe7dc', vary_scale=14, bump=0.05, bump_scale=220), 0.02, 0.5)
@@ -77,7 +77,7 @@ def edge_dist(x, y, poly):
 
 
 def shore(x):
-    return -27.0 + 1.6 * math.sin(x / 9.0) + 0.8 * math.sin(x / 3.7 + 1.0)
+    return -12.0 + 1.6 * math.sin(x / 9.0) + 0.8 * math.sin(x / 3.7 + 1.0)
 
 
 def plan_of(x, y):
@@ -133,27 +133,28 @@ K.band('trim', OUTER, 5.9, 6.4, 0.3)                                      # the 
 K.band('trim', OUTER, 6.4, 6.55, 0.15)
 
 
-def parapet_run(a, b, embrasures):
-    """The thick parapet along the outline from a to b (anticlockwise), cut by `embrasures` evenly spread."""
+def parapet_run(a, b, embrasures, dz):
+    """The thick parapet along the outline from a to b (anticlockwise), cut by `embrasures` evenly spread; dz
+    lifts it a hair, so where two runs cross at a corner no two faces lie on each other."""
     (ax, ay), (bx, by) = a, b
     length = math.hypot(bx - ax, by - ay)
     ux, uy = (bx - ax) / length, (by - ay) / length
     ix, iy = -uy, ux
     ang = math.atan2(uy, ux)
     cuts = [length * (j + 0.5) / embrasures for j in range(embrasures)]
-    stops = [-0.9] + [c for cut in cuts for c in (cut - 0.7, cut + 0.7)] + [length + 0.9]
+    stops = [-0.8] + [c for cut in cuts for c in (cut - 0.7, cut + 0.7)] + [length + 0.8]
     for s0, s1 in zip(stops[::2], stops[1::2]):
         m = (s0 + s1) / 2
-        K.turned_box('coral', ax + ux * m + ix * 0.72, ay + uy * m + iy * 0.72, s1 - s0, 1.6, WK - 0.1, PT, ang)
-        K.turned_box('trim', ax + ux * m + ix * 0.72, ay + uy * m + iy * 0.72, s1 - s0 + 0.1, 1.75, PT, PT + 0.22, ang)
+        K.turned_box('coral', ax + ux * m + ix * 0.72, ay + uy * m + iy * 0.72, s1 - s0, 1.6, WK - 0.1, PT + dz, ang)
+        K.turned_box('trim', ax + ux * m + ix * 0.72, ay + uy * m + iy * 0.72, s1 - s0 + 0.1, 1.75, PT + dz, PT + 0.22 + dz, ang)
     for cut in cuts:
-        K.turned_box('trim', ax + ux * cut + ix * 0.72, ay + uy * cut + iy * 0.72, 1.4, 1.7, WK - 0.1, WK + 0.55, ang)
+        K.turned_box('trim', ax + ux * cut + ix * 0.72, ay + uy * cut + iy * 0.72, 1.4, 1.7, WK - 0.1, WK + 0.55 + dz, ang)
 
 
 for k in range(len(OUTER)):
     a, b = OUTER[k], OUTER[(k + 1) % len(OUTER)]
     length = math.hypot(b[0] - a[0], b[1] - a[1])
-    parapet_run(a, b, 0 if length < 6.0 else max(1, int(length / 7.0)))
+    parapet_run(a, b, 0 if length < 6.0 else max(1, int(length / 7.0)), 0.04 * (k % 2))
 
 # ------------------------------------------------------------------ the sentry boxes at the bastions' points
 for k in range(4):
@@ -172,16 +173,17 @@ for k in range(4):
         K.opening('shade', cx + 1.35 * math.cos(a), cy + 1.35 * math.sin(a), WK + 1.0, 0.25, 1.1, math.cos(a), math.sin(a), 'rect', 0.2)
 
 # ------------------------------------------------------------------ the gate in the landward curtain, its frontispiece; the ramp inside
-GY = -H
-K.portal(0.0, GY, FL, 3.4, 4.8, 0.0, -1.0, orders=2, shape='round', frame='trim', inner='plaster', door='door', step=0.4)
-for x in (-3.3, 3.3):
-    K.relief('trim', x, GY, 0.0, -1.0, -0.2, 0.45, [(-0.45, FL), (0.45, FL), (0.45, FL + 6.4), (-0.45, FL + 6.4)])
-K.relief('trim', 0.0, GY, 0.0, -1.0, -0.2, 0.55, [(-4.0, FL + 6.4), (4.0, FL + 6.4), (4.0, FL + 7.1), (-4.0, FL + 7.1)])
-K.relief('trim', 0.0, GY, 0.0, -1.0, -0.2, 0.4, [(-1.1, FL + 7.1), (1.1, FL + 7.1), (1.1, FL + 8.6), (0.0, FL + 9.2), (-1.1, FL + 8.6)])   # the royal arms
-K.relief('plaster', 0.0, GY, 0.0, -1.0, -0.2, 0.5, [(-0.6, FL + 7.4), (0.6, FL + 7.4), (0.6, FL + 8.4), (0.0, FL + 8.8), (-0.6, FL + 8.4)])
-K.relief('trim', 0.0, GY, 0.0, -1.0, -0.2, 0.5, [(-4.2, PT - 0.1), (4.2, PT - 0.1), (0.0, PT + 1.6)])
+GY, GZ = -H - 1.8, 1.1                                                   # the frontispiece stands out over the talus
+K.box('plaster', -4.8, GY, 4.8, -H + 0.5, -1.0, PT - 0.2)
+K.portal(0.0, GY, GZ, 3.2, 4.6, 0.0, -1.0, orders=2, shape='round', frame='trim', inner='coral', door='door', step=0.4)
+for x in (-3.6, 3.6):
+    K.relief('trim', x, GY, 0.0, -1.0, -0.2, 0.45, [(-0.5, GZ), (0.5, GZ), (0.5, GZ + 6.2), (-0.5, GZ + 6.2)])
+K.relief('trim', 0.0, GY, 0.0, -1.0, -0.2, 0.55, [(-4.5, GZ + 6.2), (4.5, GZ + 6.2), (4.5, GZ + 6.9), (-4.5, GZ + 6.9)])
+K.relief('trim', 0.0, GY, 0.0, -1.0, -0.2, 0.4, [(-1.0, GZ + 6.9), (1.0, GZ + 6.9), (1.0, GZ + 8.0), (0.0, GZ + 8.5), (-1.0, GZ + 8.0)])   # the royal arms
+K.relief('plaster', 0.0, GY, 0.0, -1.0, -0.2, 0.5, [(-0.55, GZ + 7.1), (0.55, GZ + 7.1), (0.55, GZ + 7.9), (0.0, GZ + 8.2), (-0.55, GZ + 7.9)])
+K.relief('trim', 0.0, GY, 0.0, -1.0, -0.2, 0.45, [(-5.0, PT - 0.25), (5.0, PT - 0.25), (5.0, PT + 0.1), (0.0, PT + 1.7), (-5.0, PT + 0.1)])
 K.prism_y('coral', -H + WT - 0.1, -H + WT + 3.5, [(-15.0, FL - 0.2), (-4.0, FL - 0.2), (-4.0, WK - 0.15)])
-K.box('coral', -15.4, -H + WT + 3.2, -4.0, -H + WT + 3.5, FL - 0.2, FL + 0.9)
+K.prism_y('coral', -H + WT + 3.3, -H + WT + 3.6, [(-15.0, FL - 0.2), (-4.0, WK - 0.15), (-4.0, WK + 0.8), (-15.0, FL + 0.9)])
 
 # ------------------------------------------------------------------ within: the cistern and its well house, the church, the quarters
 K.box('plaster', -1.0, -8.0, 13.0, 2.0, FL - 0.2, FL + 1.3)               # the great cistern
@@ -226,7 +228,7 @@ for k in range(8):
 K.box('white', -1.0, QY0 - 2.2, 15.5, QY0 - 1.6, FL + 3.0, FL + 4.4)
 
 # ------------------------------------------------------------------ the Chapel of Nossa Senhora do Baluarte on the north-east bastion
-PX, PY = 27.5, 27.5
+PX, PY = 22.5, 22.5
 PA = math.radians(45.0)
 cos_, sin_ = math.cos(PA), math.sin(PA)
 
@@ -235,19 +237,19 @@ def chapel_pt(u, v):
     return (PX + u * cos_ - v * sin_, PY + u * sin_ + v * cos_)
 
 
-CL = [chapel_pt(u, v) for u, v in ((-5.0, -2.8), (5.0, -2.8), (5.0, 2.8), (-5.0, 2.8))]
+CL = [chapel_pt(u, v) for u, v in ((-5.0, -2.4), (5.0, -2.4), (5.0, 2.4), (-5.0, 2.4))]
 K.solid('white', CL, WK - 0.2, WK + 4.2)
 K.band('ochre', CL, WK - 0.2, WK + 0.5, 0.15)
 K.band('ochre', CL, WK + 3.9, WK + 4.2, 0.2)
 bm = K.bm('white')
 ring = []
 for u in (-5.3, 5.3):
-    ring.append([bm.verts.new(PL.p(*chapel_pt(u, 3.1 * math.cos(math.pi * j / 10)), WK + 4.1 + 1.9 * math.sin(math.pi * j / 10))) for j in range(11)])
+    ring.append([bm.verts.new(PL.p(*chapel_pt(u, 2.7 * math.cos(math.pi * j / 10)), WK + 4.1 + 1.7 * math.sin(math.pi * j / 10))) for j in range(11)])
 add_prism(bm, ring[0], ring[1])
 for s in (-1, 1):
     for u in (-2.6, 0.0, 2.6):
-        x, y = chapel_pt(u, s * 2.8)
-        K.buttress(x, y, -sin_ * s, cos_ * s, 0.8, 1.0, WK + 3.8, steps=2, role='white', z0=WK - 0.2)
+        x, y = chapel_pt(u, s * 2.4)
+        K.buttress(x, y, -sin_ * s, cos_ * s, 0.8, 0.7, WK + 3.8, steps=2, role='white', z0=WK - 0.2)
 fx, fy = chapel_pt(-5.0, 0.0)
 K.portal(fx, fy, WK, 1.4, 2.6, -cos_, -sin_, orders=2, shape='pointed', frame='ochre', inner='white', door='door', step=0.3)
 bx, by = chapel_pt(-5.2, 0.0)
@@ -256,9 +258,9 @@ K.opening('shade', bx, by, WK + 6.1, 1.0, 1.5, -cos_, -sin_, 'round', 0.9)
 K.side_prism('ochre', bx, by, -cos_, -sin_, 2.4, [(-0.6, WK + 8.0), (0.4, WK + 8.0), (0.4, WK + 8.25), (-0.6, WK + 8.25)])
 
 # ------------------------------------------------------------------ the shore: palms, dhows, people
-for k, (x, y) in enumerate(((-26.0, -36.0), (-18.0, -42.0), (-30.0, -30.0), (24.0, -37.0), (16.0, -43.0), (31.0, -31.0), (-9.0, -47.0), (9.0, -47.5))):
+for k, (x, y) in enumerate(((-44.0, -18.0), (-40.0, -30.0), (-24.0, -44.0), (-12.0, -48.0), (12.0, -48.0), (24.0, -44.0), (40.0, -30.0), (44.0, -18.0))):
     if PL.r(x, y) < PL.reach - 4.0:
-        K.palm(x, y, rng.uniform(8.0, 10.5), z=1.1, name=f'palm{k}')
+        K.palm(x, y, rng.uniform(11.0, 13.0), z=1.1, name=f'palm{k}')
 
 
 def dhow(name, x, y, heading, size):
@@ -275,9 +277,9 @@ def dhow(name, x, y, heading, size):
     finish(name + 'Sail', bm, M['mzSail'], smooth_sides=False)
 
 
-dhow('dhowA', -44.0, 14.0, math.radians(110.0), 7.0)
-dhow('dhowB', 44.0, -10.0, math.radians(250.0), 6.0)
-spots = [(rng.uniform(-2.0, 2.0), rng.uniform(-36.0, -25.0), 1.1) for _ in range(4)] + [(rng.uniform(-22.0, 22.0), rng.uniform(-42.0, -32.0), 1.1) for _ in range(8)]
+dhow('dhowA', -40.0, 12.0, math.radians(110.0), 7.0)
+dhow('dhowB', 42.0, 6.0, math.radians(250.0), 6.0)
+spots = [(rng.uniform(-2.0, 2.0), rng.uniform(-38.0, -27.0), 1.1) for _ in range(4)] + [(rng.uniform(-22.0, 22.0), rng.uniform(-44.0, -38.0), 1.1) for _ in range(8)]
 spots += [(x, y, FL) for x, y in ((-2.0, -12.0), (3.0, 6.0), (-8.0, -1.0), (14.0, 6.0))] + [(x, y, WK) for x, y in ((-20.0, -10.0), (10.0, -20.0), (26.0, 24.0))]
 K.people(spots, PL.people_scale(), seed=1558)
 K.build({'coral': M['mzCoral'], 'plaster': M['mzPlaster'], 'trim': M['mzTrim'], 'white': M['mzWhite'], 'ochre': M['mzOchre'], 'roof': M['mzRoof'],

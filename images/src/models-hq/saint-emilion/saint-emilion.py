@@ -201,7 +201,7 @@ for k, (x, y) in enumerate(((-4.0, -16.0), (3.0, -19.0), (10.0, -15.0), (-11.0, 
     lathe(f'umbrella{k}', M['seCanvas'] if k % 2 else M['seCanvasLight'], [(1.6 * S, 0.0), (0.0, 0.7 * S)], PL.p(x, y, 2.3), segs=8)
     K.box('aged', x - 0.5, y - 0.5, x + 0.5, y + 0.5, 0.7, 0.75)
     K.box('iron', x - 0.05, y - 0.05, x + 0.05, y + 0.05, 0.0, 0.7)
-for k, (x, y) in enumerate(((22.0, -14.0), (-17.0, -20.0), (16.0, -23.0), (-24.0, 6.0), (26.0, 4.0))):
+for k, (x, y) in enumerate(((27.5, -11.0), (11.0, -28.0), (-24.0, 6.0), (26.0, 4.0))):
     c = PL.p(x, y, CH if y > CF else 0.0)
     tree(f'plane{k}', c.x, c.y, h=8.0 * S, r=3.0 * S, mat='leaf', z=c.z)
 spots = [(rng.uniform(-18.0, 18.0), rng.uniform(-28.0, -10.0)) for _ in range(14)]

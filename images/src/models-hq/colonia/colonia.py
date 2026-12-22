@@ -16,10 +16,10 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(1680)
-PL = Plan(0.041, origin=(-4.0, -2.0))
+PL = Plan(0.046, origin=(-3.0, 0.0))
 S = PL.S
 
-PAINTS = ['#e0a945', '#de9a86', '#efe4c8', '#a9bcc4', '#c9764f', '#f2efe8']
+PAINTS = ['#e0a540', '#e08f7a', '#8fb0c2', '#c8693f', '#efe0bd', '#e7c15a']
 for k, c in enumerate(PAINTS):
     M[f'coPaint{k}'] = cavity(material(f'coPaint{k}', c, 0.75, vary=c, vary_scale=14, bump=0.08, bump_scale=220), 0.02, 0.5)
 M['coTrim'] = cavity(material('coTrim', '#f4efe3', 0.6, vary='#ebe5d6', vary_scale=14, bump=0.05, bump_scale=220), 0.02, 0.55)
@@ -28,6 +28,8 @@ M['coDressed'] = cavity(ashlar('coDressed', '#cfc3ab', '#a99e88', '#c5b9a0', 1.2
 M['coTile'] = cavity(banded(material('coTile', '#b65a36', 0.75, vary='#a54c2c', vary_scale=9, bump=0.15, bump_scale=160), 'Z', 0.314 / (0.3 * S), strength=0.35), 0.02, 0.5)
 M['coWhite'] = cavity(material('coWhite', '#f3f1ec', 0.55, vary='#e9e6df', vary_scale=12, bump=0.05, bump_scale=200), 0.02, 0.55)
 M['coIron'] = material('coIron', '#2e3134', 0.5, metallic=0.6)
+M['coLampGlass'] = material('coLampGlass', '#f4e7c4', 0.3)
+M['coFlat'] = cavity(material('coFlat', '#8f857a', 0.9, vary='#81786d', vary_scale=14, bump=0.2, bump_scale=200), 0.02, 0.5)
 M['coLantern'] = material('coLantern', '#cfe0e3', 0.15, vary='#bfd2d6', vary_scale=4, coat=0.8)
 M['coShutter'] = material('coShutter', '#3f6b50', 0.7, vary='#365f46', vary_scale=30)
 M['coDoor'] = material('coDoor', '#5c3b23', 0.7, vary='#4f321d', vary_scale=30)
@@ -35,12 +37,12 @@ M['coWood'] = cavity(material('coWood', '#76583b', 0.8, vary='#674c33', vary_sca
 M['coRiver'] = material('coRiver', '#7f8f86', 0.08, vary='#8b9a8f', vary_scale=4, coat=0.8, bump=0.05, bump_scale=40)
 M['coShore'] = material('coShore', '#9d917e', 0.95, vary='#8a7f6d', vary_scale=8, bump=0.5, bump_scale=120)
 M['coGrass'] = material('coGrass', '#6fa04c', 0.9, vary='#62913f', vary_scale=12, bump=0.3, bump_scale=200)
-M['coCobble'] = rubble('coCobble', '#a59c8c', '#7b7368', 0.42, 0.36, S, vary='#968d7d')
+M['coCobble'] = ashlar('coCobble', '#b1a690', '#887e6c', '#a69b85', 0.45, 0.35, S)
 M['coGutter'] = material('coGutter', '#7c7568', 0.9, vary='#6f695d', vary_scale=20, bump=0.3, bump_scale=200)
 
 CX = -19.5                                  # the Calle's middle; its houses' fronts at CX -/+ 2.5
 WL = -0.9
-MOAT = (-6.0, 22.0, -24.0, -18.5)
+MOAT = (-6.0, 18.5, -23.0, -18.5)
 
 
 # ------------------------------------------------------------------ the ground: the river, its rocky edge, cobbles, the gutter, grass, the moat
@@ -61,7 +63,7 @@ def gh(X, Y):
     h = -1.8 * ease((Y - shore(X)) / 3.0)
     x0, x1, y0, y1 = MOAT
     if x0 < X < x1 and y0 < Y < y1:
-        h -= 1.8 * ease(min(Y - y0, y1 - Y) / 1.0) * ease(min(X - x0, x1 - X) / 1.0)
+        h -= 0.8 * ease(min(Y - y0, y1 - Y) / 1.0) * ease(min(X - x0, x1 - X) / 1.0)
     return h
 
 
@@ -101,8 +103,10 @@ def casa(xf, y0, y1, nx, depth, h, paint, tiled):
         K.hip('tile', x0, y0, x1, y1, h + 0.1, 1.7, over=0.35)
     else:
         K.cornice('trim', outline, h, out=0.22, h=0.35)
-        K.box(paint, x0, y0, x1, y1, h + 0.35, h + 0.85)
-        K.box('trim', x0 - 0.05, y0 - 0.05, x1 + 0.05, y1 + 0.05, h + 0.85, h + 0.97)
+        K.box('flat', x0, y0, x1, y1, h + 0.35, h + 0.5)
+        for a0, b0, a1, b1 in ((x0, y0, x1, y0 + 0.3), (x0, y1 - 0.3, x1, y1), (x0, y0, x0 + 0.3, y1), (x1 - 0.3, y0, x1, y1)):
+            K.box(paint, a0, b0, a1, b1, h + 0.35, h + 0.95)
+            K.box('trim', a0 - 0.04, b0 - 0.04, a1 + 0.04, b1 + 0.04, h + 0.95, h + 1.05)
     n = max(2, int((y1 - y0) / 2.0))
     door = rng.randrange(n)
     for k in range(n):
@@ -115,11 +119,12 @@ def casa(xf, y0, y1, nx, depth, h, paint, tiled):
             K.window(xf - nx * depth, y, 1.1, 0.85, 1.35, -nx, 0.0, frame='trim', glass='shutter', bars=False)
 
 
+PAINT = iter([0, 1, 2, 3, 4, 5, 3, 0, 2, 5, 1, 4, 0, 2, 3, 1, 5, 4, 2, 0, 1, 3])
 for nx, xf in ((1.0, CX - 2.5), (-1.0, CX + 2.5)):
-    y = -21.0 if nx > 0 else -19.0
+    y = -19.0 if nx > 0 else -17.5
     while y < 15.0:
         L = min(rng.uniform(4.5, 7.0), 16.5 - y)
-        casa(xf, y, y + L, nx, 6.5, rng.uniform(4.2, 5.3), f'paint{rng.randrange(len(PAINTS))}', rng.random() < 0.5)
+        casa(xf, y, y + L, nx, 6.5, rng.uniform(4.2, 5.3), f'paint{next(PAINT)}', rng.random() < 0.5)
         y += L
 for x, y in ((CX - 2.35, -8.0), (CX + 2.35, 4.0), (CX - 2.35, 11.5)):
     K.lamp(x, y, h=3.6, role='iron')
@@ -175,26 +180,26 @@ K.window(FX + 2.3 * math.cos(-1.6), FY + 2.3 * math.sin(-1.6), 1.15, 1.0, 2.1, m
 
 # ------------------------------------------------------------------ the Portón de Campo in the town wall, the drawbridge over the moat
 GX = 8.0
-K.box('stone', -6.0, -18.0, 22.0, -16.0, -0.3, 5.0)
-K.box('stone', -6.2, -18.2, 22.0, -15.8, 5.0, 5.3)
+K.box('stone', -6.0, -18.0, 20.0, -16.0, -0.3, 5.0)
+K.box('stone', -6.2, -18.2, 20.2, -15.8, 5.0, 5.3)
 for x in (GX - 2.4, GX + 1.7):
     K.box('dressed', x, -18.5, x + 0.7, -18.0, -0.3, 5.6)
 K.box('dressed', GX - 2.7, -18.7, GX + 2.7, -18.0, 5.6, 6.2)
 K.relief('dressed', GX, -18.0, 0.0, -1.0, 0.0, 0.55, [(-2.5, 6.2), (2.5, 6.2), (0.0, 7.3)])
 K.portal(GX, -18.5, 0.0, 2.8, 3.8, 0.0, -1.0, orders=1, shape='round', frame='dressed', inner='shade', door='shade')
-K.box('wood', GX - 1.4, -24.3, GX + 1.4, -18.5, -0.1, 0.12)
+K.box('wood', GX - 1.4, -23.3, GX + 1.4, -18.5, -0.1, 0.12)
 for sx in (-1, 1):
-    bar(f'chain{sx:+d}', M['coIron'], PL.p(GX + sx * 1.25, -24.0, 0.12), PL.p(GX + sx * 1.55, -18.6, 5.1), 0.08 * S)
+    bar(f'chain{sx:+d}', M['coIron'], PL.p(GX + sx * 1.25, -23.0, 0.12), PL.p(GX + sx * 1.55, -18.6, 5.1), 0.08 * S)
 
 # ------------------------------------------------------------------ the plaza's plane trees, people
-for k, (x, y) in enumerate(((-6.0, -11.0), (-1.5, -4.0), (-5.5, -3.0), (-0.5, -11.5))):
+for k, (x, y) in enumerate(((-6.5, -12.0), (-1.0, -1.5), (-6.0, -2.0), (-1.0, -12.5), (-11.0, -22.0))):
     p = PL.p(x, y, 0.0)
-    tree(f'plane{k}', p.x, p.y, h=9.5 * S, r=3.0 * S, z=p.z, mat='leaf')
+    tree(f'plane{k}', p.x, p.y, h=8.5 * S, r=2.5 * S, z=p.z, mat='leaf')
 K.people([(CX + 0.6, -10.0), (CX - 0.8, 1.5), (CX + 0.9, 9.0), (CX - 0.5, -18.0), (-3.0, -8.0), (-4.5, -6.5), (10.0, 4.0), (7.0, 11.5),
-          (GX + 0.3, -21.5, 0.12), (2.0, -26.0), (14.0, -26.5), (-10.0, -14.5)], PL.people_scale(), seed=1680)
+          (GX + 0.3, -21.0, 0.12), (2.0, -25.0), (12.0, -25.5), (-10.0, -14.5), (-14.0, -24.0)], PL.people_scale(), seed=1680)
 roles = {f'paint{k}': M[f'coPaint{k}'] for k in range(len(PAINTS))}
 roles.update({'trim': M['coTrim'], 'stone': M['coStone'], 'dressed': M['coDressed'], 'tile': M['coTile'], 'iron': M['coIron'], 'shade': M['shadow'],
-              'door': M['coDoor'], 'shutter': M['coShutter'], 'glass': M['coLantern'], 'wood': M['coWood'], 'dark': M['shadow']})
+              'door': M['coDoor'], 'shutter': M['coShutter'], 'glass': M['coLantern'], 'wood': M['coWood'], 'dark': M['shadow'], 'lampGlass': M['coLampGlass'], 'flat': M['coFlat']})
 K.build(roles)
 
 R = Matrix.Rotation(math.radians(-20.0), 4, 'Z')

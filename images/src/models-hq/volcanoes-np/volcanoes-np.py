@@ -25,8 +25,8 @@ CAMERA = math.atan2(-0.85, -0.53)               # the side the camera looks from
 CLEAR = (-4.0, -51.0, 43.0, 26.0)               # the clearing: its middle and half sizes
 # the volcanoes: middle, half sizes of the foot, height, crater (its share of the foot, its depth, the dip in
 # its rim on the camera's side), gullies, seed
-KARISIMBI = (-40.0, 38.0, 48.0, 44.0, 53.0, 0.07, 3.0, 0.0, 13, 1.3)
-BISOKE = (24.0, 31.0, 40.0, 36.0, 47.0, 0.27, 8.0, 3.0, 12, 4.1)
+KARISIMBI = (-40.0, 38.0, 48.0, 44.0, 58.0, 0.07, 3.0, 0.0, 13, 1.3)
+BISOKE = (24.0, 31.0, 40.0, 36.0, 52.0, 0.27, 8.0, 3.0, 12, 4.1)
 SABYINYO = (58.0, 31.0, 30.0, 30.0, 30.0, 0.0, 0.0, 0.0, 9, 2.6)
 TEETH = ((45.0, 30.0, 11.0, 10.0, 24.0, 0.7), (57.0, 35.0, 10.0, 9.0, 28.0, 1.9), (69.0, 37.0, 10.0, 9.0, 21.0, 3.1))
 
@@ -34,20 +34,20 @@ M['vnMeadow'] = material('vnMeadow', '#7aa14c', 0.9, vary='#8db25a', vary_scale=
 M['vnEarth'] = material('vnEarth', '#8a7254', 0.93, vary='#93a15c', vary_scale=7, bump=0.4, bump_scale=240)
 M['vnTrample'] = material('vnTrample', '#99a35d', 0.92, vary='#aeac6b', vary_scale=14, bump=0.35, bump_scale=240)
 M['vnForest'] = material('vnForest', '#3c6334', 0.92, vary='#4c733c', vary_scale=10, bump=0.5, bump_scale=120)
-M['vnBamboo'] = material('vnBamboo', '#8fae4e', 0.9, vary='#a3bd5e', vary_scale=12, bump=0.6, bump_scale=260)
-M['vnHagenia'] = material('vnHagenia', '#6a914a', 0.9, vary='#7ba157', vary_scale=10, bump=0.5, bump_scale=180)
-M['vnHeath'] = material('vnHeath', '#808a4d', 0.92, vary='#909858', vary_scale=9, bump=0.55, bump_scale=200)
-M['vnAlpine'] = material('vnAlpine', '#9c9a6e', 0.93, vary='#8b8c63', vary_scale=8, bump=0.45, bump_scale=160)
-M['vnSummit'] = material('vnSummit', '#c4c2b5', 0.9, vary='#b1afa0', vary_scale=7, bump=0.4, bump_scale=140)
-M['vnRock'] = cavity(material('vnRock', '#625c53', 0.9, vary='#4e4943', vary_scale=6, bump=0.7, bump_scale=60), 0.04, 0.45)
+M['vnBamboo'] = material('vnBamboo', '#7ea447', 0.9, vary='#8fb052', vary_scale=12, bump=0.6, bump_scale=260)
+M['vnHagenia'] = material('vnHagenia', '#5f8a44', 0.9, vary='#6c9650', vary_scale=10, bump=0.5, bump_scale=180)
+M['vnHeath'] = material('vnHeath', '#66773f', 0.92, vary='#728247', vary_scale=9, bump=0.55, bump_scale=200)
+M['vnAlpine'] = material('vnAlpine', '#7c8160', 0.93, vary='#6f7557', vary_scale=8, bump=0.45, bump_scale=160)
+M['vnSummit'] = material('vnSummit', '#8f8a7c', 0.9, vary='#7f7a6d', vary_scale=7, bump=0.4, bump_scale=140)
+M['vnRock'] = cavity(banded(material('vnRock', '#6e675c', 0.9, vary='#5a544b', vary_scale=6, bump=0.7, bump_scale=60), 'Z', 0.314 / (1.2 * S), strength=0.5), 0.04, 0.45)
 M['vnLake'] = material('vnLake', '#4d878c', 0.06, vary='#5d979a', vary_scale=4, coat=0.7, bump=0.05, bump_scale=40)
 M['vnCanopy1'] = material('vnCanopy1', '#3a6a33', 0.88, vary='#46773a', vary_scale=14, bump=0.45, bump_scale=90)
 M['vnCanopy2'] = material('vnCanopy2', '#2d5730', 0.88, vary='#356236', vary_scale=14, bump=0.45, bump_scale=90)
 M['vnCanopy3'] = material('vnCanopy3', '#4f7f3a', 0.88, vary='#5c8c42', vary_scale=14, bump=0.45, bump_scale=90)
-M['vnBambooLeaf'] = material('vnBambooLeaf', '#9cbb55', 0.87, vary='#b1c76a', vary_scale=16, bump=0.5, bump_scale=140)
+M['vnBambooLeaf'] = material('vnBambooLeaf', '#86ad4c', 0.87, vary='#97ba58', vary_scale=16, bump=0.5, bump_scale=140)
 M['vnHageniaLeaf'] = material('vnHageniaLeaf', '#557f3f', 0.88, vary='#648d48', vary_scale=14, bump=0.45, bump_scale=110)
-M['vnShrub'] = material('vnShrub', '#6f7a3f', 0.9, vary='#808a4a', vary_scale=14, bump=0.5, bump_scale=120)
-M['vnCelery'] = material('vnCelery', '#8cbf56', 0.85, vary='#a2cc68', vary_scale=14, bump=0.4, bump_scale=120)
+M['vnShrub'] = material('vnShrub', '#5a6a35', 0.9, vary='#66763c', vary_scale=14, bump=0.5, bump_scale=120)
+M['vnCelery'] = material('vnCelery', '#6aa443', 0.85, vary='#7db350', vary_scale=14, bump=0.4, bump_scale=120)
 M['vnMoss'] = material('vnMoss', '#6e9a3e', 0.9, vary='#82aa4c', vary_scale=12, bump=0.5, bump_scale=160)
 M['vnRosette'] = material('vnRosette', '#8aa66a', 0.8, vary='#9fb57c', vary_scale=14)
 M['vnSkirt'] = material('vnSkirt', '#8b7a5a', 0.95, vary='#a08e6a', vary_scale=24, bump=0.6, bump_scale=200)
@@ -101,8 +101,8 @@ def tooth(x, y, cx, cy, rx, ry, h, seed):
     if math.hypot(dx, dy) > 1.6:
         return 0.0
     a = math.atan2(dy, dx)
-    rho = math.hypot(dx, dy) * (1.0 + 0.22 * math.sin(3 * a + seed) + 0.12 * math.sin(5 * a + 2 * seed))
-    return h * max(0.0, 1.0 - rho) ** 1.15
+    rho = math.hypot(dx, dy) * (1.0 + 0.22 * math.sin(3 * a + seed) + 0.12 * math.sin(5 * a + 2 * seed) + 0.06 * math.sin(9 * a + 3 * seed))
+    return h * max(0.0, 1.0 - rho) ** 1.15 * (1.0 - 0.14 * max(0.0, math.cos(6 * a + seed)) ** 2)      # its faces cut by gullies
 
 
 def ground_m(x, y):
@@ -162,7 +162,7 @@ def pick(z, nz, x, y):
 
 land = ground_tile(lambda x, y: height(x / S, y / S) * S,
                    [M[k] for k in ('vnMeadow', 'vnEarth', 'vnTrample', 'vnForest', 'vnBamboo', 'vnHagenia', 'vnHeath', 'vnAlpine', 'vnSummit', 'vnRock', 'vnLake')],
-                   pick, rings=400, segs=1100)
+                   pick, rings=400, segs=1100, side=lambda z, x, y: pick(z, 1.0, x, y) if z > height(x / S, y / S) * S - 0.012 else FOREST)
 
 
 def slope_nz(x, y):
@@ -220,18 +220,22 @@ for i in range(-32, 33):
                 CROWNS[shade if k % 2 else rng.choice(('vnCanopy1', 'vnCanopy2', 'vnCanopy3'))].append(
                     (PL.p(x + 0.45 * r * math.cos(a), y + 0.45 * r * math.sin(a), zm + h * rng.uniform(0.55, 0.7)), r * rng.uniform(0.5, 0.66) * S, 0.9))
             CROWNS[shade].append((PL.p(x, y, zm + h * 0.8), r * 0.62 * S, 0.9))
-        elif kind == BAMBOO and rng.random() < 0.7:                                           # the bamboo belt: tall, feathery clumps
-            for k in range(4):
+        elif kind == BAMBOO:                                           # the bamboo belt: thickets of tall, feathery clumps
+            for k in range(6):
                 a = rng.uniform(0, math.tau)
-                CROWNS['vnBambooLeaf'].append((PL.p(x + 0.9 * math.cos(a), y + 0.9 * math.sin(a), zm + rng.uniform(1.6, 2.4)), rng.uniform(0.5, 0.7) * S, 3.0))
-        elif kind == HAGENIA and rng.random() < 0.5:                   # Hagenia woodland: flat, spreading crowns
-            h = rng.uniform(4.2, 5.6)
-            stem(x, y, zm - 0.3, zm + h, 0.28)
-            CROWNS['vnHageniaLeaf'].append((PL.p(x, y, zm + h + 0.3), rng.uniform(2.3, 2.9) * S, 0.42))
+                d = rng.uniform(0.3, 1.5)
+                CROWNS['vnBambooLeaf'].append((PL.p(x + d * math.cos(a), y + d * math.sin(a), zm + rng.uniform(1.2, 2.0)), rng.uniform(0.45, 0.6) * S, 2.4))
+        elif kind == HAGENIA and rng.random() < 0.6:                   # Hagenia woodland: low trees with flat, spreading crowns
+            h = rng.uniform(3.4, 4.4)
+            stem(x, y, zm - 0.3, zm + h, 0.24)
+            CROWNS['vnHageniaLeaf'].append((PL.p(x, y, zm + h + 0.2), rng.uniform(1.4, 1.8) * S, 0.55))
+            for k in range(3):
+                a = k * math.tau / 3 + rng.uniform(-0.5, 0.5)
+                CROWNS['vnHageniaLeaf'].append((PL.p(x + 1.2 * math.cos(a), y + 1.2 * math.sin(a), zm + h - 0.1), rng.uniform(1.0, 1.3) * S, 0.55))
+        elif kind == HEATH and rng.random() < 0.65:                    # the tree-heath: low, fluffy shrubs
+            CROWNS['vnShrub'].append((PL.p(x, y, zm + 0.6), rng.uniform(1.0, 1.4) * S, 0.8))
             a = rng.uniform(0, math.tau)
-            CROWNS['vnHageniaLeaf'].append((PL.p(x + 1.4 * math.cos(a), y + 1.4 * math.sin(a), zm + h - 0.3), 1.5 * S, 0.5))
-        elif kind == HEATH and rng.random() < 0.45:                    # the tree-heath: low, fluffy shrubs
-            CROWNS['vnShrub'].append((PL.p(x, y, zm + 0.7), rng.uniform(1.0, 1.4) * S, 0.85))
+            CROWNS['vnShrub'].append((PL.p(x + 1.3 * math.cos(a), y + 1.3 * math.sin(a), zm + 0.4), rng.uniform(0.7, 0.9) * S, 0.8))
 
 
 def groundsel(x, y, h, seed):
@@ -260,7 +264,7 @@ def lobelia(x, y, h):
 
 
 done = []
-for tries in range(4000):                                              # the alpine grassland's giant plants
+for _ in range(4000):                                                  # the alpine grassland's giant plants
     x, y = rng.uniform(-90.0, 85.0), rng.uniform(-5.0, 80.0)
     zm = height(x, y)
     if zone(x, y, zm, slope_nz(x, y)) == ALPINE and room(x, y, 2.5) and all(math.hypot(x - a, y - b) > 6.0 for a, b in done):
@@ -282,13 +286,14 @@ for k in range(44):
         zm = height(x, y)
         for j in range(4):
             b = rng.uniform(0, math.tau)
-            CROWNS['vnCelery'].append((PL.p(x + 0.9 * math.cos(b), y + 0.9 * math.sin(b), zm + 0.45), rng.uniform(0.7, 1.05) * S, 0.75))
-LOG = [(-41.0, -40.0), (-34.0, -36.5), (-27.0, -34.0)]
-tube('Fallen mossy log', M['vnBark'], [PL.p(x, y, height(x, y) + 0.45) for x, y in LOG], 0.55 * S, 3)
-for k in range(9):
-    t = k / 8
-    x, y = LOG[0][0] + (LOG[2][0] - LOG[0][0]) * t, LOG[0][1] + (LOG[2][1] - LOG[0][1]) * t + 0.6
-    CROWNS['vnMoss'].append((PL.p(x, y, height(x, y) + 0.85), rng.uniform(0.35, 0.55) * S, 0.6))
+            CROWNS['vnCelery'].append((PL.p(x + 1.2 * math.cos(b), y + 1.2 * math.sin(b), zm + 0.6), rng.uniform(1.0, 1.4) * S, 0.7))
+LOG = [(-44.0, -41.0), (-35.0, -36.5), (-26.0, -33.5)]
+tube('Fallen mossy log', M['vnBark'], [PL.p(x, y, height(x, y) + 0.8) for x, y in LOG], 1.0 * S, 3)
+tube('Fallen log branch', M['vnBark'], [PL.p(-33.0, -36.0, height(-33.0, -36.0) + 1.2), PL.p(-34.5, -39.5, height(-34.5, -39.5) + 2.2)], 0.35 * S, 2)
+for k in range(10):
+    t = k / 9
+    x, y = LOG[0][0] + (LOG[2][0] - LOG[0][0]) * t, LOG[0][1] + (LOG[2][1] - LOG[0][1]) * t + 0.3
+    CROWNS['vnMoss'].append((PL.p(x, y, height(x, y) + 1.55), rng.uniform(0.6, 0.85) * S, 0.55))
 for i, (x, y) in enumerate(HAGENIAS):                                  # old Hagenias hung with beard lichen
     z = height(x, y)
     r, h = 3.7 + (i % 3) * 0.7, 8.5 + i % 3
