@@ -19,7 +19,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(305)
-PL = Plan(0.028, origin=(0.0, 0.0))
+PL = Plan(0.028, origin=(0.0, 4.0))
 S = PL.S
 
 def tops_plain(mat, colour):
@@ -135,9 +135,9 @@ def free_spans(ax, ay, bx, by):
     return spans
 
 
-def ruin_run(role, ax, ay, bx, by, t, hfun, z0=-0.5, step=2.4, q=0.55, avoid=False):
+def ruin_run(role, ax, ay, bx, by, t, hfun, z0=-0.5, step=2.4, q=0.55, avoid=False, off=0.0):
     """A wall from a to b, t thick, in blocks about `step` long, each topped at hfun(fraction along)
-    cut to whole courses: a ruined top in steps. With `avoid` it leaves out the towers' insides."""
+    cut to whole courses (shifted by `off`): a ruined top in steps. With `avoid` it leaves out the towers' insides."""
     L = math.hypot(bx - ax, by - ay)
     ux, uy = (bx - ax) / L, (by - ay) / L
     for sa, sb in (free_spans(ax, ay, bx, by) if avoid else [(0.0, L)]):
@@ -146,7 +146,7 @@ def ruin_run(role, ax, ay, bx, by, t, hfun, z0=-0.5, step=2.4, q=0.55, avoid=Fal
             cuts.append(cuts[-1] + step * rng.uniform(0.6, 1.4))
         cuts.append(sb)
         for ta, tb in zip(cuts, cuts[1:]):
-            top = max(q, round((hfun((ta + tb) / 2 / L) + rng.uniform(-0.4, 0.4)) / q) * q)
+            top = max(q, round((hfun((ta + tb) / 2 / L) + rng.uniform(-0.4, 0.4)) / q) * q) + off
             K.solid(role, [(ax + ux * s + uy * o, ay + uy * s - ux * o) for s, o in ((ta, -t / 2), (tb, -t / 2), (tb, t / 2), (ta, t / 2))], z0, top)
 
 
@@ -173,9 +173,9 @@ for i, (cx, cy, R, top) in enumerate(TOWERS):
 
 # ------------------------------------------------------------------ the later walls: the front with the gate, the sides, the back
 for sx in (-1, 1):
-    ruin_run('band', sx * GH, YF, sx * XW, YF, WT, lambda t: 9.0 - 3.6 * t, avoid=True)
-    ruin_run('band', sx * XW, YF, sx * XW, YK, WT, lambda t: 6.6 - 4.2 * t + 0.5 * math.sin(9.0 * t), avoid=True)
-    ruin_run('band', 0.0, YK, sx * XW, YK, WT, lambda t: 2.2 + 0.6 * math.sin(7.0 * t), avoid=True)
+    ruin_run('band', sx * GH, YF, sx * XW, YF, WT, lambda t: 9.0 - 3.6 * t, avoid=True, off=0.17)
+    ruin_run('band', sx * XW, YF, sx * XW, YK, WT, lambda t: 6.6 - 4.2 * t + 0.5 * math.sin(9.0 * t), avoid=True, off=0.17)
+    ruin_run('band', 0.0, YK, sx * XW, YK, WT, lambda t: 2.2 + 0.6 * math.sin(7.0 * t), avoid=True, off=0.17)
     K.box('stone', sx * GH, YF - WT / 2 - 0.4, sx * XW, YF - WT / 2 + 0.1, -0.5, 0.9)
 K.box('stone', -XW - WT / 2 - 0.4, YF, -XW - WT / 2 + 0.1, YK, -0.5, 0.9)
 # the gate: the wall over the passage, the arch of stone voussoirs, the dark way through, the threshold
@@ -217,9 +217,9 @@ for sx in (TPX0 + 1.45, TPX1 - 1.45):
 for k, (x, hc) in enumerate(((-16.4, 2.6), (-13.3, 1.2), (-10.7, 3.4), (-7.6, 0.9))):
     K.box('stone', x - 0.75, TPY0 + 1.0, x + 0.75, TPY0 + 2.5, TPZ - 0.1, TPZ + 0.45)
     cylinder(f'templeCol{k}', M['gzMarble'], 0.55 * S, hc * S, PL.p(x, TPY0 + 1.75, TPZ + 0.45), segs=18, r2=0.52 * S)
-for x0, y0, x1, y1, hf in ((TPX0 + 0.9, 7.0, TPX0 + 0.9, TPY1 - 0.9, lambda t: 1.4 + 0.8 * t), (TPX1 - 0.9, 7.0, TPX1 - 0.9, TPY1 - 0.9, lambda t: 1.0 + 0.6 * t),
-                           (TPX0 + 0.9, TPY1 - 0.9, TPX1 - 0.9, TPY1 - 0.9, lambda t: 1.8 - 0.4 * t), (TPX0 + 0.9, 7.0, -13.6, 7.0, lambda t: 1.2),
-                           (-10.4, 7.0, TPX1 - 0.9, 7.0, lambda t: 0.9)):
+for x0, y0, x1, y1, hf in ((TPX0 + 0.9, 7.0, TPX0 + 0.9, TPY1 - 0.9, lambda t: TPZ + 1.4 + 0.8 * t), (TPX1 - 0.9, 7.0, TPX1 - 0.9, TPY1 - 0.9, lambda t: TPZ + 1.0 + 0.6 * t),
+                           (TPX0 + 0.9, TPY1 - 0.9, TPX1 - 0.9, TPY1 - 0.9, lambda t: TPZ + 1.8 - 0.4 * t), (TPX0 + 0.9, 7.0, -13.6, 7.0, lambda t: TPZ + 1.2),
+                           (-10.4, 7.0, TPX1 - 0.9, 7.0, lambda t: TPZ + 0.9)):
     ruin_run('stone', x0, y0, x1, y1, 0.9, hf, z0=TPZ - 0.2, step=1.3, q=0.3)
 
 # ------------------------------------------------------------------ Galerius's palace: the peristyle, the rooms, the apsed hall

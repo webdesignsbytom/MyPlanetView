@@ -17,7 +17,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(1944)
-PL = Plan(0.085, origin=(0.0, 0.0))
+PL = Plan(0.1, origin=(0.0, 0.0))
 S = PL.S
 
 M['kzLawn'] = material('kzLawn', '#6f9d48', 0.9, vary='#62903f', vary_scale=12, bump=0.3, bump_scale=200)
@@ -46,11 +46,12 @@ M['kzWood'] = cavity(material('kzWood', '#6e5137', 0.8, vary='#5f4530', vary_sca
 M['kzRose'] = material('kzRose', '#d8578a', 0.8, vary='#e77aa4', vary_scale=60, bump=0.3, bump_scale=200)
 M['kzRoseLeaf'] = material('kzRoseLeaf', '#3f7a36', 0.85, vary='#4b8840', vary_scale=40, bump=0.3, bump_scale=200)
 
-CX, CY = 0.0, 3.0              # the mound's middle and the chamber's
-R, H = 12.0, 5.6               # the mound's radius and height
+CX, CY = 0.0, 2.0              # the mound's middle and the chamber's
+R, H = 9.5, 4.6                # the mound's radius and height
 A0, A1 = -90.0, 180.0          # what's left of it: the quarter between is cut away towards the camera
-YE = -5.0                      # where the passage meets the protective building
-BX, BY0, BY1 = 3.4, -13.0, -5.0
+YE = CY - 5.8                  # where the passage meets the protective building
+YA, YD = CY - 5.2, CY - 3.4    # the antechamber's ends
+BX, BY0, BY1 = 2.7, CY - 12.0, YE
 CUT = 0.02                     # the earth's cut faces stand this far into the cut, clear of the tomb's own
 
 
@@ -75,7 +76,7 @@ def plan_of(x, y):
     return x / S + PL.ox, y / S + PL.oy
 
 
-BEDS = [(-8.0, -12.5, -4.6, -16.0), (4.6, -12.5, 8.0, -16.0), (-13.5, 1.0, -10.5, 9.0), (12.8, -6.0, 15.0, 4.0)]
+BEDS = [(-6.0, -10.0, -3.5, -12.5), (3.5, -10.0, 6.0, -12.5), (-12.0, 0.0, -9.8, 6.0), (10.2, -5.0, 12.0, 3.0)]
 
 
 def pick(z, nz, x, y):
@@ -85,7 +86,7 @@ def pick(z, nz, x, y):
         return 1
     if any(min(a, c) < X < max(a, c) and min(b, d) < Y < max(b, d) for a, b, c, d in BEDS):
         return 3
-    if abs(rm - 13.6) < 1.0 or (abs(X) < 1.6 and Y < BY0):
+    if abs(rm - R - 1.6) < 0.9 or (abs(X) < 1.4 and Y < BY0):
         return 2
     return 0
 
@@ -137,7 +138,7 @@ west = [(CX, H)] + [(CX - r, z) for r, z in profile[1:]] + [(CX - r, z) for r, z
 bm = bmesh.new()
 bm.faces.new([bm.verts.new(PL.p(x, CY - CUT, z)) for x, z in distinct(west)])
 finish('cutWest', bm, M['kzEarth'], smooth_sides=False)
-south = [(CY, H)] + [(CY - r, z) for r, z in profile[1:]] + [(YE, 0.0), (YE, 2.7), (-4.0, 2.7), (-4.0, 2.9), (-2.0, 2.9), (-2.0, 2.75)] + \
+south = [(CY, H)] + [(CY - r, z) for r, z in profile[1:]] + [(YE, 0.0), (YE, 2.7), (YA, 2.7), (YA, 2.9), (YD, 2.9), (YD, 2.75)] + \
         [(CY - r, z) for r, z in dome_points(outer_r, 2.75, TOP_OUT, 8)]
 bm = bmesh.new()
 bm.faces.new([bm.verts.new(PL.p(CX - CUT, y, z)) for y, z in distinct(south)])
@@ -155,30 +156,30 @@ for name, mat, z0, z1 in (('Dado', 'kzSanguine', 0.0, 0.9), ('White', 'kzWhiteBa
 cylinder('chamberFloor', M['kzFloor'], 1.34 * S, 0.06 * S, PL.p(CX, CY, -0.03), segs=40)
 
 # ------------------------------------------------------------------ the corridor, the antechamber and the modern passage, their east halves standing in the cut
-K.prism_y('brick', -2.0, CY - 1.2, [(0.56, -0.3), (1.05, -0.3), (1.05, 2.75), (0.0, 2.75), (0.0, 2.25), (0.22, 2.18), (0.4, 1.95), (0.52, 1.6), (0.56, 1.3)])
-K.prism_y('brick', -4.0, -2.0, [(0.95, -0.3), (1.5, -0.3), (1.5, 2.9), (0.0, 2.9), (0.0, 2.45), (0.35, 2.38), (0.7, 2.15), (0.9, 1.8), (0.95, 1.5)])
-K.prism_y('concrete', YE, -4.0, [(0.6, -0.3), (1.2, -0.3), (1.2, 2.7), (0.0, 2.7), (0.0, 2.3), (0.6, 2.3)])
-for y0, y1, x in ((-2.0, CY - 1.4, 0.545), (-4.0, -2.0, 0.935)):                  # the warriors painted along the walls
+K.prism_y('brick', YD, CY - 1.2, [(0.56, -0.3), (1.05, -0.3), (1.05, 2.75), (0.0, 2.75), (0.0, 2.25), (0.22, 2.18), (0.4, 1.95), (0.52, 1.6), (0.56, 1.3)])
+K.prism_y('brick', YA, YD, [(0.95, -0.3), (1.5, -0.3), (1.5, 2.9), (0.0, 2.9), (0.0, 2.45), (0.35, 2.38), (0.7, 2.15), (0.9, 1.8), (0.95, 1.5)])
+K.prism_y('concrete', YE, YA, [(0.6, -0.3), (1.2, -0.3), (1.2, 2.7), (0.0, 2.7), (0.0, 2.3), (0.6, 2.3)])
+for y0, y1, x in ((YD, CY - 1.4, 0.545), (YA, YD, 0.935)):                  # the warriors painted along the walls
     K.box('sanguine', x, y0, x + 0.02, y1, 0.05, 0.75)
     K.box('frieze', x, y0, x + 0.02, y1, 0.75, 1.35)
 K.box('floor', 0.0, YE, 1.0, CY - 1.3, -0.1, 0.03)
-K.box('floor', 0.0, -4.0, 0.98, -2.0, -0.1, 0.04)
+K.box('floor', 0.0, YA, 0.98, YD, -0.1, 0.04)
 
 # ------------------------------------------------------------------ the protective building at the mound's foot
 OUT = [(-BX, BY0), (BX, BY0), (BX, BY1), (-BX, BY1)]
-K.box('plaster', -BX, BY0, BX, BY1, -0.2, 3.6)
+K.box('plaster', -BX, BY0, BX, BY1, -0.2, 3.2)
 K.plinth('stone', OUT, h=0.7, out=0.18)
-K.cornice('stone', OUT, 3.75, out=0.35, h=0.45)
-K.hip('roof', -BX, BY0, BX, BY1, 3.7, 1.9, over=0.5)
-K.portal(0.0, BY0, 0.35, 1.5, 2.4, 0.0, -1.0, orders=1, shape='rect', frame='stone', inner='stone', door='door', step=0.3)
-K.side_prism('roof', 0.0, BY0, 0.0, -1.0, 2.6, [(-0.1, 3.05), (1.2, 2.9), (1.2, 2.78), (-0.1, 2.93)])
+K.cornice('stone', OUT, 3.35, out=0.3, h=0.4)
+K.hip('roof', -BX, BY0, BX, BY1, 3.3, 1.6, over=0.45)
+K.portal(0.0, BY0, 0.35, 1.3, 2.2, 0.0, -1.0, orders=1, shape='rect', frame='stone', inner='stone', door='door', step=0.3)
+K.side_prism('roof', 0.0, BY0, 0.0, -1.0, 2.3, [(-0.1, 2.85), (1.1, 2.7), (1.1, 2.58), (-0.1, 2.73)])
 for k in range(3):                                                                # the steps up to it
-    K.box('stone', -1.4 - 0.1 * k, BY0 - 0.4 * (k + 1), 1.4 + 0.1 * k, BY0 - 0.4 * k + 0.02, -0.2, 0.35 - 0.12 * k)
+    K.box('stone', -1.2 - 0.1 * k, BY0 - 0.4 * (k + 1), 1.2 + 0.1 * k, BY0 - 0.4 * k + 0.02, -0.2, 0.35 - 0.12 * k)
 for nx, x in ((-1.0, -BX), (1.0, BX)):
-    for y in (-11.4, -8.8):
-        K.window(x, y, 1.9, 1.0, 1.0, nx, 0.0, frame='stone', glass='glass', sill=True, bars=True)
-for x in (-2.2, 2.2):
-    K.window(x, BY0, 1.9, 0.9, 1.0, 0.0, -1.0, frame='stone', glass='glass', sill=True, bars=True)
+    for y in (BY0 + 2.0, BY0 + 4.4):
+        K.window(x, y, 1.7, 0.9, 0.9, nx, 0.0, frame='stone', glass='glass', sill=True, bars=True)
+for x in (-1.85, 1.85):
+    K.window(x, BY0, 1.7, 0.7, 0.9, 0.0, -1.0, frame='stone', glass='glass', sill=True, bars=True)
 
 # ------------------------------------------------------------------ the park: rose beds, pines and limes, benches, lamps, people
 for a, b, c, d in BEDS:
@@ -191,25 +192,25 @@ for a, b, c, d in BEDS:
             K.blob('rose', x + rng.uniform(-0.15, 0.15), y + rng.uniform(-0.15, 0.15), 0.62, 0.24, 0.8)
             y += 0.75
         x += 0.75
-for k, (x, y) in enumerate(((10.0, 10.0), (-6.0, 13.6), (13.6, 2.0), (2.5, 14.6), (-11.5, 8.5), (12.0, -8.5))):
+for k, (x, y) in enumerate(((8.0, 9.5), (-5.0, 11.8), (11.5, 2.5), (2.0, 12.5), (-10.0, 6.5), (10.0, -7.5))):
     p = PL.p(x, y, 0.0)
     if k % 2:
-        fir(f'pine{k}', p.x, p.y, h=rng.uniform(9.0, 11.0) * S, r=2.0 * S, z=p.z)
+        fir(f'pine{k}', p.x, p.y, h=rng.uniform(8.0, 9.5) * S, r=1.8 * S, z=p.z)
     else:
-        tree(f'lime{k}', p.x, p.y, h=rng.uniform(7.5, 9.0) * S, r=2.8 * S, z=p.z, mat='leaf')
-for x, y in ((-2.0, -16.4), (2.0, -16.4), (-9.6, -6.6), (9.0, 13.0)):
+        tree(f'lime{k}', p.x, p.y, h=rng.uniform(6.5, 7.5) * S, r=2.4 * S, z=p.z, mat='leaf')
+for x, y in ((-2.0, -13.4), (2.0, -13.4), (-9.0, -5.5), (6.5, 10.8)):
     K.lamp(x, y, 3.4, 'iron')
-for x, y, a in ((-3.6, -16.2, 0.0), (3.6, -16.2, 0.0), (-11.2, -5.0, math.pi / 2)):
+for x, y, a in ((-3.2, -13.0, 0.0), (3.2, -13.0, 0.0), (-10.5, -3.5, math.pi / 2)):
     K.turned_box('wood', x, y, 1.8, 0.45, 0.4, 0.5, a)
     K.turned_box('wood', x - 0.18 * math.sin(a), y + 0.18 * math.cos(a), 1.8, 0.1, 0.5, 0.95, a)
     for u in (-0.7, 0.7):
         K.turned_box('iron', x + u * math.cos(a), y + u * math.sin(a), 0.1, 0.4, 0.0, 0.4, a)
-K.people([(0.6, -15.4), (-0.9, -16.8), (-6.0, -10.6), (6.2, -11.0), (-12.5, -9.0), (11.5, -1.0), (-2.6, -3.0)], PL.people_scale(), seed=1944)
+K.people([(0.6, -11.5), (-0.9, -12.8), (-5.0, -8.5), (5.2, -8.8), (-9.5, -7.0), (10.0, -1.0), (-11.0, 1.0), (7.5, 8.5)], PL.people_scale(), seed=1944)
 K.build({'brick': M['kzBrick'], 'concrete': M['kzConcrete'], 'sanguine': M['kzSanguine'], 'frieze': M['kzFrieze'], 'floor': M['kzFloor'],
          'plaster': M['kzPlaster'], 'stone': M['kzStone'], 'roof': M['kzRoof'], 'door': M['kzDoor'], 'glass': M['kzGlass'], 'iron': M['kzIron'],
          'lampGlass': M['kzLampGlass'], 'wood': M['kzWood'], 'rose': M['kzRose'], 'roseLeaf': M['kzRoseLeaf']})
 
-R_ = Matrix.Rotation(math.radians(12.0), 4, 'Z')
+R_ = Matrix.Rotation(math.radians(-77.0), 4, 'Z') @ Matrix.Scale(-1.0, 4, Vector((1.0, 0.0, 0.0)))     # mirrored and turned: the cut faces the camera, the building to its left
 for ob in [land] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R_ @ ob.matrix_world
 render('kazanlak')

@@ -76,7 +76,7 @@ def side(z, x, y):
     return GNEISS_DARK if math.sin(u * 140.0) + 0.4 * math.sin(u * 330.0 + 1.0) > 0.35 else GNEISS
 
 
-land = ground_tile(H, [M[n] for n in NAMES], pick, rings=360, segs=1000, side=side, side_rows=24)
+land = ground_tile(H, [M[n] for n in NAMES], pick, rings=360, segs=1000, side=side, side_rows=48)
 
 # ------------------------------------------------------------------ the Tijuca forest: a closed canopy of crowns over the slopes, up to the granite
 CLEAR = ((0.38, 0.2, 0.12), (-0.38, -0.42, 0.2), (0.0, 0.0, 0.42))
@@ -86,7 +86,7 @@ TRUNKS = bmesh.new()
 count = 0
 for p in scatter_on(land, 90000, (-1.5, 1.5, -1.5, 1.5), lambda p, m: m == FLOOR, seed=5):
     rr = rng.uniform(0.024, 0.032)
-    if math.hypot(p.x, p.y) > PLINTH_R - 0.012 - rr * 1.15 or any(math.hypot(p.x - cx, p.y - cy) < cr for cx, cy, cr in CLEAR):
+    if math.hypot(p.x, p.y) > PLINTH_R - 0.006 - rr * 1.15 or any(math.hypot(p.x - cx, p.y - cy) < cr for cx, cy, cr in CLEAR):
         continue
     shade = SHADES[int((0.5 + 0.5 * math.sin(p.x * 7.0 + 1.3) * math.cos(p.y * 6.0 - 0.4)) * 2.99)] if rng.random() < 0.75 else rng.choice(SHADES)
     h = rr * rng.uniform(1.1, 1.5)

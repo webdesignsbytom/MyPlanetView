@@ -47,14 +47,23 @@ def tval(x, y):
     """Under 1 on the hilltop, rising through the slopes to 1.5 at their foot."""
     a = math.atan2(y - PCY, x - PCX)
     t = ((abs(x - PCX) / PA) ** 4 + (abs(y - PCY) / PB) ** 4) ** 0.25 + 0.02 * math.sin(5 * a + 0.7) + 0.012 * math.sin(13 * a)
-    return t - 0.25 * math.exp(-((x + 47.0) ** 2 + (y + 25.0) ** 2) / 196.0)
+    return t - 0.45 * math.exp(-((x + 47.0) ** 2 + (y + 27.0) ** 2) / 450.0)
+
+
+SX = -24.0                                 # the stair up the south slope: its top on the hilltop's edge, its foot
+SY1 = next(-20.0 - 0.1 * k for k in range(400) if tval(SX, -20.0 - 0.1 * k) > 1.0)
+SY0 = next(SY1 - 0.1 * k for k in range(400) if tval(SX, SY1 - 0.1 * k) > 1.5)
+
+
+def stair_z(y):
+    return H * (y - SY0) / (SY1 - SY0)
 
 
 def wadi(x):
     return -63.0 + 5.0 * math.sin(x / 18.0)
 
 
-PATH = [(-38.0, -71.0), (-33.0, -60.0), (-27.0, -48.0), (-26.0, -42.0)]
+PATH = [(-36.0, -71.0), (-31.0, -60.0), (-25.0, -50.0), (SX, SY0)]
 
 
 def path_dist(x, y):
@@ -69,7 +78,7 @@ def path_dist(x, y):
 def gh(x, y):
     t = tval(x, y)
     if t <= 1.0:
-        return H + 0.12 * math.sin(x * 0.3) * math.sin(y * 0.27)
+        return H + 0.05 * math.sin(x * 0.3) * math.sin(y * 0.27)
     s = min(1.0, (t - 1.0) / 0.5)
     hs = H * (1.0 - s) ** 1.25
     k = hs / 3.0
@@ -77,7 +86,10 @@ def gh(x, y):
     h = ((fl + sst(0.0, 0.45, k - fl)) * 3.0) * 0.75 + hs * 0.25          # ledges every 3 m: a cliff band, then a bench
     plain = 0.35 * math.sin(x * 0.21 + y * 0.13) + 0.25 * math.sin(x * 0.07 - y * 0.19)
     dip = 0.7 * (1.0 - sst(1.5, 4.0, abs(y - wadi(x))))
-    return h + plain * s - dip * s
+    h = h + plain * s - dip * s
+    if abs(x - SX) < 2.9 and SY0 - 1.0 < y < SY1 + 0.5:
+        h = min(h, stair_z(y) - 0.25)                                   # the stair's cut
+    return h
 
 
 def plan_of(x, y):
@@ -185,12 +197,24 @@ def arch(ax, ay, bx, by, z, r=0.32):
     K.relief('stone', (ax + bx) / 2, (ay + by) / 2, nx, ny, -r * 1.1, r * 1.1, [(u, z + v) for u, v in K.arch_band(wi, wi / 2, wo, wo / 2, 'round')])
 
 
-def church(x0, x1, y0, y1, atrium, name):
+def gate(x, y, nx, ny, r, spring, d):
+    """A gateway: two piers and the wall over them with a round arch cut up from the springing, its
+    voussoirs standing proud."""
+    z0 = H + spring
+    for s in (-1, 1):
+        u0, u1 = sorted((s * r, s * (r + 1.8)))
+        K.relief('stone', x, y, nx, ny, -d, d, [(u0, Z0), (u1, Z0), (u1, z0), (u0, z0)])
+    semi = [(r * math.cos(math.pi * k / 12), z0 + r * math.sin(math.pi * k / 12)) for k in range(13)]
+    K.relief('stone', x, y, nx, ny, -d, d, [(-r - 1.8, z0), (-r - 1.8, z0 + r + 1.2), (r + 1.8, z0 + r + 1.2), (r + 1.8, z0)] + semi)
+    K.relief('trim', x, y, nx, ny, -d - 0.05, d + 0.12, [(u, z0 + v) for u, v in K.arch_band(2 * r - 0.06, r - 0.03, 2 * r + 0.8, r + 0.4, 'round')])
+
+
+def church(x0, x1, y0, y1, atrium):
     """A Byzantine basilica in ruins: its walls broken off, the apse standing high with the bema before
     it, the nave's columns raised again with arches between some, the stumps of the rest, the floor of
     flagstones; the atrium to the west with its porticoes and cistern."""
     cy, w = (y0 + y1) / 2, y1 - y0
-    K.box('pave', atrium, y0, x1, y1, H - 0.4, H + 0.06)
+    K.box('pave', atrium, y0, x1, y1, H - 0.4, H + 0.12)
     ruin(x0, y0, x1, y0, 0.9, 3.2)
     ruin(x1, y1, x0, y1, 0.9, 3.4)
     ruin(x0, y1, x0, y0, 0.9, 2.8, gaps=(0.5,))
@@ -230,27 +254,23 @@ def church(x0, x1, y0, y1, atrium, name):
 
 
 # ------------------------------------------------------------------ the sacred area and its two churches
-rect_ruin(-50.0, -21.0, -6.0, 21.0, 1.2, 2.6, gaps={0: (0.53,)})
-church(-30.0, -13.0, 4.0, 18.0, -45.0, 'north')
-church(-28.0, -13.0, -17.0, -4.0, -41.0, 'south')
-K.box('pave', -45.0, -3.0, -8.0, 3.0, H - 0.4, H + 0.04)                        # the paved court between them
+rect_ruin(-50.0, -21.0, -6.0, 21.0, 1.2, 2.6, gaps={0: tuple((SX + d + 50.0) / 44.0 for d in (-1.3, 0.0, 1.3))})
+church(-30.0, -13.0, 4.0, 18.0, -45.0)
+church(-28.0, -13.0, -17.0, -4.0, -41.0)
+K.box('pave', -45.0, -3.0, -8.0, 3.0, H - 0.4, H + 0.1)                        # the paved court between them
 for x in (-38.0, -32.0, -26.0, -20.0):
     column(x, 0.0, rng.uniform(0.5, 1.4), capital=False)
 
 # ------------------------------------------------------------------ the fortress
 FX0, FX1, FY0, FY1 = -4.0, 46.0, -19.0, 19.0
-rect_ruin(FX0, FY0, FX1, FY1, 2.0, 4.2, jag=0.8, role='stone', gaps={3: (0.5,)})
+GX = 20.0
+rect_ruin(FX0, FY0, FX1, FY1, 2.0, 4.2, jag=0.8, role='stone', gaps={0: tuple((GX + d - FX0) / (FX1 - FX0) for d in (-1.4, 0.0, 1.4)), 3: (0.5,)})
 for cx, cy in ((FX0, FY0), (FX1, FY0), (FX1, FY1), (FX0, FY1)):                 # its corner towers
     K.box('stone', cx - 3.6, cy - 3.6, cx + 3.6, cy + 3.6, Z0, H + 5.8 + rng.uniform(-0.6, 0.6))
-    K.box('stone', cx - 3.6, cy - 3.6, cx + 0.2, cy + 0.2, H + 5.0, H + 6.6 + rng.uniform(0.0, 0.6))
+    K.box('stone', cx - 3.55, cy - 3.55, cx + 0.2, cy + 0.2, H + 5.0, H + 6.6 + rng.uniform(0.0, 0.6))
     for nx, ny in ((0.0, -1.0), (-1.0, 0.0), (1.0, 0.0), (0.0, 1.0)):
         K.opening('shade', cx + nx * 3.6, cy + ny * 3.6, H + 2.6, 0.35, 1.4, nx, ny, 'rect', 0.3)
-GX = 20.0                                                                         # its gate in the south wall, the arch over it
-for s in (-1, 1):
-    K.box('stone', GX + s * 2.0 - 1.0, FY0 - 1.6, GX + s * 2.0 + 1.0, FY0 + 1.6, Z0, H + 4.0)
-K.relief('stone', GX, FY0 - 1.0, 0.0, -1.0, -0.6, 1.2, [(u, H + 3.0 + v) for u, v in K.arch_band(3.0, 1.5, 5.0, 2.6, 'round')])
-K.box('stone', GX - 3.0, FY0 - 1.0, GX + 3.0, FY0 + 1.0, H + 5.55, H + 5.9)
-K.opening('door', GX, FY0 + 0.6, H - 0.2, 2.6, 4.2, 0.0, -1.0, 'round', 0.2)
+gate(GX, FY0, 0.0, -1.0, 1.5, 3.4, 1.6)                                          # its gate in the south wall
 for k in range(9):                                                                # the casemate rooms along its walls
     x = FX0 + 4.0 + (FX1 - FX0 - 8.0) * k / 8
     ruin(x, FY1 - 1.0, x, FY1 - 6.0, 0.8, 1.8)
@@ -269,7 +289,7 @@ K.box('pave', -6.0, -3.0, FX0 + 1.0, 3.0, H - 0.4, H + 0.04)
 TX, TY, TH = -47.0, -27.0, 11.5
 TWR = [(TX - 4.0, TY - 4.0), (TX + 4.0, TY - 4.0), (TX + 4.0, TY + 4.0), (TX - 4.0, TY + 4.0)]
 K.solid('stone', TWR, H - 4.0, H + TH)
-K.plinth('trim', TWR, h=0.8, out=0.3)
+K.band('trim', TWR, H - 0.4, H + 0.8, 0.3)
 for z in (H + 3.9, H + 7.7):
     K.string_course('trim', TWR, z, out=0.2, h=0.3)
 K.cornice('trim', TWR, H + TH, out=0.35, h=0.5)
@@ -281,22 +301,21 @@ K.opening('door', TX, TY - 4.0, H - 0.1, 1.2, 2.2, 0.0, -1.0, 'rect', 0.3)
 K.relief('trim', TX, TY - 4.0, 0.0, -1.0, -0.1, 0.35, [(-1.1, H + 2.1), (1.1, H + 2.1), (1.1, H + 2.6), (-1.1, H + 2.6)])
 for u in (-0.85, 0.85):
     K.relief('trim', TX + u, TY - 4.0, 0.0, -1.0, -0.1, 0.3, [(-0.2, H - 0.1), (0.2, H - 0.1), (0.2, H + 2.1), (-0.2, H + 2.1)])
-rect_ruin(-56.0, -36.0, -39.0, -19.0, 0.9, 1.6, jag=0.6)                       # the Roman houses round it
+ruin(-54.0, -20.0, -54.0, -32.0, 0.8, 1.6, jag=0.6)                             # the Roman houses by it
+ruin(-54.0, -32.0, -52.0, -32.0, 0.8, 1.4, jag=0.6)
+ruin(-54.0, -26.0, -52.0, -26.0, 0.8, 1.2, jag=0.6)
 
 # ------------------------------------------------------------------ the stair up the slope and the gate
-SX, SY0, SY1 = -27.0, -42.5, -26.0
 NST = 30
 for k in range(NST):
     y = SY0 + (SY1 - SY0) * k / NST
-    K.box('trim' if k % 3 == 0 else 'stone', SX - 2.4, y, SX + 2.4, SY1 + 0.6, -1.0, H * (k + 1) / (NST + 1))
+    K.box('trim' if k % 3 == 0 else 'stone', SX - 2.4, y, SX + 2.4, SY1 + 0.6, stair_z(y) - 2.0, H * (k + 1) / NST - 0.15)
 for s in (-1, 1):
     for k in range(6):
         y0, y1 = SY0 + (SY1 - SY0) * k / 6, SY0 + (SY1 - SY0) * (k + 1) / 6
-        K.box('rubble', SX + s * 2.4 - 0.45, y0, SX + s * 2.4 + 0.45, y1 + 0.1, -1.0, H * (k + 1) / 6.0 + 0.4)
-K.box('pave', SX - 3.0, SY1, SX + 3.0, -21.0, H - 0.4, H + 0.05)
-for s in (-1, 1):                                                                 # the arched gate at its head
-    K.box('stone', SX + s * 2.2 - 0.9, -22.0, SX + s * 2.2 + 0.9, -20.0, Z0, H + 4.6)
-K.relief('stone', SX, -21.0, 0.0, -1.0, -0.9, 0.9, [(u, H + 3.9 + v) for u, v in K.arch_band(2.6, 1.3, 6.2, 2.8, 'round')])
+        K.box('rubble', SX + s * 2.4 - 0.45, y0, SX + s * 2.4 + 0.45, y1 + 0.1, stair_z(y0) - 2.0, stair_z(y1) + 0.4)
+K.box('pave', SX - 3.0, SY1, SX + 3.0, -21.6, H - 0.4, H + 0.11)
+gate(SX, -21.0, 0.0, -1.0, 1.3, 2.9, 0.9)                                        # the arched gate at its head
 
 # ------------------------------------------------------------------ burial caves in the ledges
 for x, y in ((-6.0, -29.5), (4.0, -29.0), (14.0, -28.8), (30.0, -28.0), (-60.0, -6.0)):
@@ -325,8 +344,8 @@ for k, x in enumerate((-58.0, -12.0, 22.0, 52.0)):
     if PL.r(x, y) < PL.reach - 6.0:
         acacia(f'acacia{k}', x, y, rng.uniform(3.0, 4.0))
 SPOTS = [(rng.uniform(-44.0, -10.0), rng.uniform(-2.5, 2.5), H + 0.05) for _ in range(5)] + [(rng.uniform(4.0, 40.0), rng.uniform(-10.0, 10.0), H) for _ in range(4)] + \
-        [(SX + rng.uniform(-1.5, 1.5), SY0 + (SY1 - SY0) * f, H * f + 0.3) for f in (0.3, 0.65)] + [(-30.0, -56.0, gh(-30.0, -56.0)), (-35.0, -64.0, gh(-35.0, -64.0)),
-                                                                                                   (-44.0, -31.0, H)]
+        [(SX + rng.uniform(-1.5, 1.5), SY0 + (SY1 - SY0) * (k + 0.5) / NST, H * (k + 1) / NST - 0.15) for k in (9, 19)] + [(-30.0, -56.0, gh(-30.0, -56.0)), (-35.0, -64.0, gh(-35.0, -64.0)),
+                                                                                                   (-38.0, -25.0, H)]
 K.people(SPOTS, PL.people_scale(), seed=477)
 K.build({'stone': M['avStone'], 'rubble': M['avRubble'], 'trim': M['avTrim'], 'pave': M['avPave'], 'shade': M['avShade'], 'door': M['door'], 'shrub': M['avShrub']})
 

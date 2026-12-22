@@ -83,7 +83,7 @@ def side(z, x, y):
     return LAVA
 
 
-land = ground_tile(H, [M[n] for n in NAMES], pick, rings=400, segs=1000, side=side, side_rows=40)
+land = ground_tile(H, [M[n] for n in NAMES], pick, rings=400, segs=1000, side=side, side_rows=64)
 
 
 def patches(p, scale, seed):

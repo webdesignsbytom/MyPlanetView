@@ -54,7 +54,7 @@ def pick(z, nz, x, y):
     x0, x1, y0, y1 = MANY
     if x0 < X < x1 and y0 < Y < y1:
         return 0
-    if nz < 0.97:
+    if nz < 0.9:
         return 3
     trodden = -20.5 < X < 22.0 and -18.5 < Y < 19.0                         # the trodden earth round the ruins, the path up to them
     path = abs(X - 3.2 - 0.25 * (Y + 18.0)) < 1.1 and Y < -18.0
@@ -156,7 +156,7 @@ for k in range(5):                                                          # th
     y = my0 + 3.0 + 3.3 * k
     x = mx0 - 0.4
     ruin_box(x - 3.0, y - 1.5, x, y + 1.5, -0.3, ragged(2.6, 0.6, 50 + k), along='y')
-    K.opening('shade', x, y, 0.2, 1.4, 2.6, 1.0, 0.0, 'round', 0.8)
+    K.opening('shade', x, y, 0.2, 1.4, 2.6, 1.0, 0.0, 'round', 0.3)
     K.relief('dressed', x, y, 1.0, 0.0, -0.1, 0.15, [(u, z + 0.2) for u, z in Kit.arch_band(1.9, 2.85, 1.4, 2.6, 'round')])
 
 # ------------------------------------------------------------------ the Main Stupa Court on its terrace: the great stupa, the chapels round it
@@ -169,7 +169,7 @@ for k in range(5):                                                          # th
 SC = ((sx0 + sx1) / 2, (sy0 + sy1) / 2 + 0.5)
 B = 3.6
 out = quad(SC[0] - B, SC[1] - B, SC[0] + B, SC[1] + B)
-K.box('stone', SC[0] - B, SC[1] - B, SC[0] + B, SC[1] + B, STU_Z - 0.1, STU_Z + 3.6)
+K.box('plaster', SC[0] - B, SC[1] - B, SC[0] + B, SC[1] + B, STU_Z - 0.1, STU_Z + 3.6)
 K.band('dressed', out, STU_Z - 0.1, STU_Z + 0.6, 0.3)
 K.band('dressed', out, STU_Z + 0.58, STU_Z + 0.8, 0.15)
 K.cornice('dressed', out, STU_Z + 3.6, out=0.5, h=0.6)
@@ -177,9 +177,9 @@ for (x0, y0), (x1, y1) in zip(out, out[1:] + out[:1]):
     K.pilasters(x0, y0, x1, y1, 6, STU_Z + 0.8, STU_Z + 3.0, w=0.35, out=0.15, role='dressed')
 for k in range(7):                                                          # the great stupa's own stair
     K.box('dressed', SC[0] - 1.1, SC[1] - B - 2.4 + 0.34 * k, SC[0] + 1.1, SC[1] - B + 0.1, STU_Z - 0.1, STU_Z + 3.6 * (k + 1) / 7 - 0.02)
-lathe('mainDrum', M['tkStone'], [(2.9 * S, 0.0), (2.9 * S, 1.8 * S), (0.0, 1.8 * S)], PL.p(*SC, STU_Z + 3.55), segs=32)
+lathe('mainDrum', M['tkPlaster'], [(2.9 * S, 0.0), (2.9 * S, 1.8 * S), (0.0, 1.8 * S)], PL.p(*SC, STU_Z + 3.55), segs=32)
 lathe('mainDrumBand', M['tkDressed'], [(3.05 * S, 0.0), (3.05 * S, 0.3 * S), (0.0, 0.3 * S)], PL.p(*SC, STU_Z + 3.55), segs=32)
-lathe('mainDrum2', M['tkStone'], [(2.6 * S, 0.0), (2.6 * S, 0.9 * S), (2.2 * S, 1.3 * S), (0.0, 1.3 * S)], PL.p(*SC, STU_Z + 5.3), segs=32)
+lathe('mainDrum2', M['tkPlaster'], [(2.6 * S, 0.0), (2.6 * S, 0.9 * S), (2.2 * S, 1.3 * S), (0.0, 1.3 * S)], PL.p(*SC, STU_Z + 5.3), segs=32)
 for k in range(16):                                                         # the drum's pilasters
     a = 2 * math.pi * k / 16
     c, s_ = math.cos(a), math.sin(a)
@@ -195,7 +195,7 @@ for k, (x, y, nx, ny) in enumerate(CH):
     ruin_box(x - 1.6, y - 1.6, x + 1.6, y + 1.6, STU_Z - 0.1, ragged(STU_Z + h, 0.55, 60 + k), along='x' if ny else 'y')
     K.band('dressed', quad(x - 1.6, y - 1.6, x + 1.6, y + 1.6), STU_Z - 0.1, STU_Z + 0.5, 0.12)
     K.relief('dressed', x + nx * 1.6, y + ny * 1.6, nx, ny, -0.1, 0.18, [(u, z + STU_Z + 0.4) for u, z in Kit.arch_band(2.2, 3.7, 1.6, 3.35, 'round')])
-    K.opening('shade', x + nx * 1.6, y + ny * 1.6, STU_Z + 0.4, 1.6, 3.35, nx, ny, 'round', 1.4)
+    K.opening('shade', x + nx * 1.6, y + ny * 1.6, STU_Z + 0.4, 1.6, 3.35, nx, ny, 'round', 0.3)
 
 # ------------------------------------------------------------------ the monastery on its terrace: the cells round the courtyard, the tank
 qx0, qx1, qy0, qy1 = MON

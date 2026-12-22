@@ -24,7 +24,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(1653)
-PL = Plan(0.0135, origin=(0.0, -24.0))
+PL = Plan(0.015, origin=(0.0, -18.0))
 S = PL.S
 
 
@@ -107,7 +107,7 @@ W2, CH, D = 28.5, 8.0, 5.0       # the tomb's half side, its chamfers, the great
 ROOF = PZ + 26.0
 IW, IH = 12.4, 23.0              # the great iwans' arches
 NW, NH1, NH2 = 6.2, 10.8, 10.0   # the niches' arches, below and above
-YC = -100.0                      # the garden's crossing, its raised tank
+YC = -92.0                       # the garden's crossing, its raised tank
 OCT = Matrix.Rotation(math.pi / 8, 4, 'Z')
 
 
@@ -462,7 +462,7 @@ for s in (-1, 1):
     K.clipped('edge', [(s * 11.0, -200.0), (s * 11.35, -200.0), (s * 11.35, YC - 11.0), (s * 11.0, YC - 11.0)], GZ - 0.2, GZ + 0.12)
     K.box('edge', s * 11.0, TY0 - 12.35, s * TX, TY0 - 12.0, GZ - 0.2, GZ + 0.12)
     K.box('edge', s * TX, TY0 - 12.35, s * (TX + 0.35), TY0, GZ - 0.2, GZ + 0.12)
-JETS = [(0.0, y) for y in (-62.0, -68.0, -74.0, -80.0, -86.0)] + [(0.0, y) for y in (-114.0, -120.0, -126.0)] + [(s * x, YC) for s in (-1, 1) for x in (16.0, 24.0, 32.0)]
+JETS = [(0.0, y) for y in (-62.0, -68.0, -74.0, -80.0)] + [(0.0, y) for y in (-106.0, -112.0)] + [(s * x, YC) for s in (-1, 1) for x in (16.0, 24.0, 32.0, 40.0, 48.0)]
 JETS += [(0.0, YC), (-3.6, YC - 3.6), (3.6, YC - 3.6), (-3.6, YC + 3.6), (3.6, YC + 3.6)]
 for k, (x, y) in enumerate(JETS):
     base = GZ + 1.05 if abs(y - YC) < 8.0 and abs(x) < 8.0 else GZ - 0.45
@@ -484,17 +484,17 @@ def cypress(x, y, h):
 
 
 for s in (-1, 1):
-    for y in [-74.0, -80.0, -86.0] + [-114.0, -120.0, -126.0]:
+    for y in (-73.5, -79.5, -106.0, -112.0):
         if PL.r(s * 12.3, y) < PL.reach - 3.0:
             cypress(s * 12.3, y, rng.uniform(8.0, 9.5))
     for e in (-1, 1):
         for x in range(16, 100, 6):
             if PL.r(s * x, YC + e * 12.3) < PL.reach - 3.0:
                 cypress(s * x, YC + e * 12.3, rng.uniform(8.0, 9.5))
-for k in range(900):                                                     # the flowers in their beds
-    x, y = rng.uniform(-100.0, 100.0), rng.uniform(-135.0, TY0 - 14.0)
+for k in range(1400):                                                    # the flowers in their beds
+    x, y = rng.uniform(-100.0, 100.0), rng.uniform(-118.0, TY0 - 14.0)
     if ground(x, y) == SOIL and PL.r(x, y) < PL.reach - 2.0:
-        K.blob(f'flower{k % 4}', x, y, GZ + 0.25, rng.uniform(0.3, 0.45), 0.7)
+        K.blob(f'flower{k % 4}', x, y, GZ + 0.3, rng.uniform(0.45, 0.65), 0.7)
 
 
 def shade_tree(x, y, h, r, seed):
@@ -507,12 +507,11 @@ def shade_tree(x, y, h, r, seed):
                r * lr.uniform(0.38, 0.5), 0.85)
 
 
-for k, (x, y) in enumerate(((-40.0, -78.0), (42.0, -76.0), (-70.0, -76.0), (70.0, -78.0), (-28.0, -118.0), (30.0, -118.0), (-84.0, -40.0), (84.0, -40.0),
-                            (-86.0, 8.0), (86.0, 8.0), (-78.0, 40.0), (78.0, 40.0))):
+for k, (x, y) in enumerate(((-72.0, -64.0), (72.0, -64.0), (-76.0, -30.0), (76.0, -30.0), (-78.0, 5.0), (78.0, 5.0), (-70.0, 36.0), (70.0, 36.0))):
     shade_tree(x, y, rng.uniform(11.0, 13.0), rng.uniform(5.5, 6.5), 300 + k)
-spots = [(rng.uniform(-9.5, 9.5), rng.uniform(-70.0, -60.0), GZ) for _ in range(6)] + [(s * rng.uniform(5.0, 10.0), rng.uniform(-130.0, -72.0), GZ) for s in (-1, 1) for _ in range(5)]
+spots = [(rng.uniform(-9.5, 9.5), rng.uniform(-70.0, -60.0), GZ) for _ in range(6)] + [(s * rng.uniform(5.0, 10.0), rng.uniform(-112.0, -72.0), GZ) for s in (-1, 1) for _ in range(5)]
 spots += [(rng.uniform(-60.0, 60.0), rng.uniform(-57.0, -50.0), TZ) for _ in range(6)] + [(rng.uniform(-40.0, 40.0), rng.uniform(-46.0, -31.0), PZ) for _ in range(6)]
-spots += [(s * rng.uniform(20.0, 60.0), YC + e * rng.uniform(5.0, 10.0), GZ) for s in (-1, 1) for e in (-1, 1)]
+spots += [(s * rng.uniform(20.0, 55.0), YC + e * rng.uniform(5.0, 10.0), GZ) for s in (-1, 1) for e in (-1, 1)]
 K.people(spots, PL.people_scale(), seed=1653)
 finish('halfDomes', DOMES, M['tjRecess'], smooth_all=True)
 finish('lotusPetals', PETALS, M['tjMarble'], smooth_all=True)

@@ -122,7 +122,7 @@ def side(z, x, y):
     return BEDROCK_DARK if math.sin(u * 120.0) + 0.4 * math.sin(u * 290.0 + 1.0) > 0.45 else BEDROCK
 
 
-land = ground_tile(H, [M[k] for k in NAMES], pick, rings=320, segs=1000, side=side, side_rows=20)
+land = ground_tile(H, [M[k] for k in NAMES], pick, rings=320, segs=1000, side=side, side_rows=40)
 for i, (p, q, n, z) in enumerate(samples):
     L = p + n * (W / 2)
     R = p - n * (W / 2)
