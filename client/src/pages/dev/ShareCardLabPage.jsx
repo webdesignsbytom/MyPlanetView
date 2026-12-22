@@ -7,6 +7,12 @@ import { DESIGNS, MAP_STYLES, drawDesignCard, drawMapStyle } from '@/utils/desig
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 
+// The trip cards' two samples: a short saved name and a long one
+const TRIP_SAMPLES = [
+  { id: 'trip', name: 'short name' },
+  { id: 'tripLong', name: 'long name' },
+];
+
 const KINDS = [
   { id: 'medal', name: 'Medal card' },
   { id: 'map', name: 'Map card' },
@@ -106,18 +112,22 @@ function ShareCardLabPage() {
           </section>
         ))}
         <section className='grid gap-4'>
-          <h2 className='font-atlas text-2xl'>Year cover · journey layouts</h2>
+          <h2 className='font-atlas text-2xl'>Trip card · journey layouts</h2>
           <div className='grid grid-cols-2 gap-6 xl:grid-cols-4'>
-            {DESIGNS.filter((design) => design.section === 'yearJourney').map((design) => (
-              <figure key={design.id} className='grid content-start gap-2'>
-                <CardPicture design={design.id} kind='year' format={format} />
-                <figcaption>
-                  <strong>Year cover · {design.name}</strong>
-                  <br />
-                  <span className='text-sm opacity-80'>{design.note}</span>
-                </figcaption>
-              </figure>
-            ))}
+            {DESIGNS.filter((design) => design.section === 'tripJourney').flatMap((design) =>
+              TRIP_SAMPLES.map((sample) => (
+                <figure key={`${design.id}-${sample.id}`} className='grid content-start gap-2'>
+                  <CardPicture design={design.id} kind={sample.id} format={format} />
+                  <figcaption>
+                    <strong>
+                      Trip card · {design.name} · {sample.name}
+                    </strong>
+                    <br />
+                    <span className='text-sm opacity-80'>{design.note}</span>
+                  </figcaption>
+                </figure>
+              )),
+            )}
           </div>
         </section>
       </main>

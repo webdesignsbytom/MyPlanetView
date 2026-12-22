@@ -5,6 +5,7 @@ import PosterPlaceholder from '@/components/map/PosterPlaceholder';
 // Hooks
 import useCountryOutline from '@/hooks/useCountryOutline';
 // Utils
+import { ANTARCTICA_POLAR } from '@/utils/map/antarcticaPolar';
 import { postersFor } from '@/utils/map/posterData';
 import { pastelFill, pastelNumberFor } from '@/utils/map/visitStatus';
 
@@ -21,6 +22,25 @@ function CelebrationOutline({ code, name }) {
   const outline = useCountryOutline(code);
   const [poster] = outline ? [] : postersFor(code);
   const ice = code === 'AQ';
+  // Antarctica is drawn as seen from above the South Pole (22 Dec 2026, the user's wish: the
+  // map's flat strip looked nothing like it)
+  if (ice) {
+    return (
+      <svg
+        viewBox={ANTARCTICA_POLAR.viewBox}
+        preserveAspectRatio='xMidYMid meet'
+        data-celebration-outline={code}
+        data-outline-detail='polar'
+        className='h-full w-full min-h-0 overflow-visible motion-safe:animate-model-pop'
+      >
+        <g data-code={code} className='fill-map-ice stroke-map-ice-edge'>
+          {ANTARCTICA_POLAR.paths.map((d, i) => (
+            <path key={i} d={d} strokeWidth={1.5} strokeLinejoin='round' vectorEffect='non-scaling-stroke' />
+          ))}
+        </g>
+      </svg>
+    );
+  }
   return outline ? (
     <svg
       viewBox={outline.viewBox}
@@ -29,7 +49,7 @@ function CelebrationOutline({ code, name }) {
       data-outline-detail={outline.detailed ? 'detailed' : 'usual'}
       className='h-full w-full min-h-0 overflow-visible motion-safe:animate-model-pop'
     >
-      <g data-code={code} className={ice ? 'fill-map-ice stroke-map-ice-edge' : `${pastelFill(pastelNumberFor(code))} stroke-map-land-edge`}>
+      <g data-code={code} className={`${pastelFill(pastelNumberFor(code))} stroke-map-land-edge`}>
         {outline.paths.map((d, i) => (
           <path key={i} d={d} strokeWidth={1.5} strokeLinejoin='round' vectorEffect='non-scaling-stroke' />
         ))}

@@ -2,13 +2,30 @@
 // so try new ones): four new looks for the share cards, each drawn for the medal card, the map card
 // and the year's cover, as a post or a story. Drawn with the share card's own parts (the map, the
 // medal, the fonts) so a look the user picks can be moved into drawShareCard. No tests: the design lab's rule.
-import { cardLayout, cardCanvas, cardMap, drawMap, fittedText, loadFonts, canvasPng, paintWatercolour, CARD_MAP_LOOK, cardMapBox, roundedRectPath, namesOf, mapTransform, drawCountryMap } from '@/utils/shareCard/drawShareCard';
+import { cardLayout, cardCanvas, cardMap, drawMap, fittedText, loadFonts, canvasPng, paintWatercolour, CARD_MAP_LOOK, cardMapBox, roundedRectPath, namesOf, mapTransform, drawCountryMap, font, textLines } from '@/utils/shareCard/drawShareCard';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { loadMedalPicture, medalAspect } from '@/utils/achievements/medalArt';
 import { WORLD_VIEW } from '@/utils/shareCard/cardMapView';
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
 
+// The sample trip, by its saved name (Trip.title, up to 120 letters), and the same trip with a long one
+const TRIP_SAMPLE = {
+  kicker: 'Charlie & Alex’s trip',
+  title: 'Easter in Europe',
+  tagline: '12 – 20 April 2025',
+  started: 'Apr 2025',
+  days: 9,
+  highlight: ['FR', 'IT'],
+  stops: [
+    { code: 'FR', name: 'France', date: '12 APR', day: 1, nights: 5, isNew: false },
+    { code: 'IT', name: 'Italy', date: '17 APR', day: 6, nights: 3, isNew: true },
+  ],
+  stats: [{ value: 9, label: 'Days' }, { value: 2, label: 'Countries' }, { value: 4, label: 'Photos' }],
+};
+
 export const SAMPLE_CARDS = Object.freeze({
+  trip: TRIP_SAMPLE,
+  tripLong: { ...TRIP_SAMPLE, title: 'Charlie’s 40th birthday trip: a slow spring wander through Provence, the Riviera and the Amalfi Coast' },
   medal: { kicker: 'Silver medal', title: 'Malta', medal: 'silver', earned: '22 Dec 2026', person: 'Charlie', stats: [{ value: 2, label: 'Landmarks stamped' }, { value: 3, label: 'Landmarks in Malta' }] },
   map: {
     kicker: 'My travel map',
@@ -21,7 +38,6 @@ export const SAMPLE_CARDS = Object.freeze({
     title: '2025',
     tagline: 'My year in travel',
     highlight: ['FR', 'IT'],
-    trips: [{ code: 'FR', name: 'France', month: 3, isNew: false }, { code: 'IT', name: 'Italy', month: 8, isNew: true }],
     stats: [{ value: 2, label: 'Countries' }, { value: 1, label: 'New country' }, { value: 4, label: 'Photos' }],
   },
 });
@@ -35,8 +51,8 @@ export const DESIGNS = Object.freeze([
   { id: 'ticketNavyMap', name: 'Map ticket: navy', note: 'The navy site ticket with the world in gold outline across its face, under the medal and words. Medal card only: the map and year cards already have a map.', group: 'ticket', kinds: ['medal'] },
   { id: 'ticketStubMap', name: 'Map ticket: torn stub', note: 'The torn navy ticket and cream stub, the world in gold outline across the ticket. Medal card only.', group: 'ticket', kinds: ['medal'] },
   { id: 'ticketWindow', name: 'Site ticket: admit one', note: 'Navy ticket with an ADMIT ONE band, the picture straight on the navy.', group: 'ticket', kinds: ['map', 'year'] },
-  { id: 'yearRouteNavy', name: 'Year route: navy', note: 'A close-up map of the year’s places with a dotted route, the trips listed like boarding-pass legs, and a row of 12 months with the travelled ones stamped.', section: 'yearJourney', kinds: ['year'] },
-  { id: 'yearRouteBurgundy', name: 'Year route: burgundy', note: 'The same year layout as a burgundy ticket on navy, the map in cream.', section: 'yearJourney', kinds: ['year'] },
+  { id: 'tripRouteNavy', name: 'Trip route: navy', note: 'A close-up map of the trip’s places with a dotted route, the stops listed like boarding-pass legs with their dates and nights, and a strip of the trip’s days with the arrival days stamped.', section: 'tripJourney', kinds: ['trip', 'tripLong'] },
+  { id: 'tripRouteBurgundy', name: 'Trip route: burgundy', note: 'The same trip layout as a burgundy ticket on navy, the map in cream.', section: 'tripJourney', kinds: ['trip', 'tripLong'] },
 ]);
 
 const rand = (seed) => {
@@ -358,18 +374,47 @@ function ticketCard(ctx, layout, kind, card, extras, look) {
   spaced(ctx, DISPLAY_BUSINESS_URL, 3, (text) => fittedText(ctx, text, { x: w / 2, y: bottom + (story ? 70 : 78), width: tw - 140, max: 30, min: 18, family: 'Gelasio', weight: '700' }));
 }
 
-// ---- The year cover as a journey (22 Dec 2026, the user's wish: map cards and year covers were
-// "basically the same"): the year's places close up with a dotted route between them, the trips
-// listed like boarding-pass legs, and the twelve months with the ones travelled stamped
-const MONTH_LETTERS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
-const MONTH_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+// ---- The trip card as a journey (22 Dec 2026, the user's wish; tried first as the year cover, but a
+// route and legs are one trip's story): the trip's places close up with a dotted route between them,
+// its stops listed like boarding-pass legs, and a strip of its days with the arrival days stamped
 const ROUTE_LOOKS = {
   navy: { bg: ['#fbf3e3', '#f1e1c3'], from: '#17436f', to: '#081f3a', ink: '#fdf3dc', sub: '#e6c36f', muted: '#b9c6d8', rule: '#c9a35c', route: '#e6c36f', siteInk: '#8a6a2c', mapStyle: 'night-gold' },
   burgundy: { bg: ['#16406e', '#0a2c50'], from: '#8a2a20', to: '#4d100c', ink: '#fdf3dc', sub: '#f0cf84', muted: '#ecd2c8', rule: '#e6c36f', route: '#fff4d6', siteInk: '#e6c36f', mapStyle: 'cream-route' },
 };
 const ROUTE_CREAM_MAP = { id: 'cream-route', sea: (c, b) => { c.fillStyle = '#f1e6cc'; c.fillRect(b.x, b.y, b.width, b.height); }, land: '#fffdf6', edge: '#5b3a30', visits: ['#c9a35c', '#8a2a20', '#2f6a6a', '#d98c5f', '#6d7fa3', '#a65b7a'] };
 
-function yearRouteCard(ctx, layout, card, extras, look) {
+/**
+ * A trip's saved name, centred at `x`: on one line as big as fits (110 down to 72px), else on two
+ * lines (72 down to 46px), else two lines at 46px with the rest cut with "…". -> its last baseline
+ */
+function tripTitle(ctx, { title, x, top, width, ink }) {
+  ctx.fillStyle = ink;
+  for (let size = 110; size >= 72; size -= 2) {
+    ctx.font = font(size, 'Gelasio', '700');
+    if (ctx.measureText(title).width <= width) {
+      const baseline = top + 16 + size * 0.76;
+      ctx.fillText(title, x, baseline);
+      return baseline;
+    }
+  }
+  let size = 72;
+  let lines = [];
+  for (; size >= 46; size -= 2) {
+    ctx.font = font(size, 'Gelasio', '700');
+    lines = textLines(ctx, title, width, 99);
+    if (lines.length <= 2) break;
+  }
+  if (lines.length > 2) {
+    size = 46;
+    ctx.font = font(size, 'Gelasio', '700');
+    lines = textLines(ctx, title, width, 2);
+  }
+  const first = top + 16 + size * 0.76;
+  lines.forEach((line, i) => ctx.fillText(line, x, first + i * size * 1.1));
+  return first + (lines.length - 1) * size * 1.1;
+}
+
+function tripRouteCard(ctx, layout, card, extras, look) {
   const L = ROUTE_LOOKS[look];
   const { width: w, height: h } = layout;
   const story = layout.id === 'story';
@@ -388,20 +433,29 @@ function yearRouteCard(ctx, layout, card, extras, look) {
   ctx.fillStyle = L.sub;
   ctx.textAlign = 'right';
   ctx.font = '700 26px Gelasio';
-  const n = card.highlight.length;
-  ctx.fillText(`${n} ${n === 1 ? 'COUNTRY' : 'COUNTRIES'}`, x + tw - 60, top + 72);
+  ctx.fillText(card.started.toUpperCase(), x + tw - 60, top + 72);
   ctx.textAlign = 'center';
-  heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: true, y: top + 130, ...YEAR_HEAD });
+  // The kicker, the trip's saved name (one or two lines) and its dates
+  const mid = w / 2;
+  ctx.fillStyle = L.sub;
+  spaced(ctx, card.kicker, 7, (text) => fittedText(ctx, text, { x: mid, y: top + 130, width: tw - 160, max: 28, min: 18, family: 'Gelasio', weight: '700' }));
+  const titleBottom = tripTitle(ctx, { title: card.title, x: mid, top: top + 130, width: tw - 110, ink: L.ink });
+  ctx.fillStyle = L.sub;
+  ctx.font = 'italic 400 40px Gelasio';
+  ctx.fillText(card.tagline, mid, titleBottom + 52);
+  const headBottom = titleBottom + 52;
 
-  // From the bottom up: the months, the legs, then the map takes the room left
+  // From the bottom up: the days, the legs, then the map takes the room left
   const gap = 8;
-  const cell = (tw - 120 - gap * 11) / 12;
+  const dayCount = Math.min(card.days, 14);
+  const cell = Math.min(64, (tw - 120 - gap * (dayCount - 1)) / dayCount);
   const cellH = story ? 56 : 46;
+  const daysLeft = x + (tw - (cell * dayCount + gap * (dayCount - 1))) / 2;
   const monthsTop = perf - 26 - cellH;
-  const travelled = new Set(card.trips.map((trip) => trip.month));
-  MONTH_LETTERS.forEach((letter, i) => {
-    const cx = x + 60 + i * (cell + gap);
-    if (travelled.has(i)) {
+  const arrivals = new Set(card.stops.map((stop) => stop.day));
+  for (let i = 0; i < dayCount; i++) {
+    const cx = daysLeft + i * (cell + gap);
+    if (arrivals.has(i + 1)) {
       ctx.fillStyle = L.sub;
       roundedRectPath(ctx, cx, monthsTop, cell, cellH, 8);
       ctx.fill();
@@ -418,14 +472,14 @@ function yearRouteCard(ctx, layout, card, extras, look) {
       ctx.fillStyle = L.muted;
     }
     ctx.font = '700 22px Gelasio';
-    ctx.fillText(letter, cx + cell / 2, monthsTop + cellH / 2 + 8);
-  });
+    ctx.fillText(String(i + 1), cx + cell / 2, monthsTop + cellH / 2 + 8);
+  }
 
   const rowH = story ? 64 : 52;
-  const rows = card.trips.slice(0, story ? 5 : 3);
+  const rows = card.stops.slice(0, story ? 5 : 3);
   const legsBottom = monthsTop - 22;
   const legsTop = legsBottom - rows.length * rowH;
-  rows.forEach((trip, i) => {
+  rows.forEach((stop, i) => {
     const y = legsTop + i * rowH;
     const baseline = y + rowH / 2 + 12;
     ctx.save();
@@ -438,7 +492,6 @@ function yearRouteCard(ctx, layout, card, extras, look) {
     ctx.lineTo(x + tw - 60, y + rowH);
     ctx.stroke();
     ctx.restore();
-    ctx.textAlign = 'left';
     ctx.fillStyle = L.sub;
     ctx.beginPath();
     ctx.arc(x + 78, y + rowH / 2, 17, 0, Math.PI * 2);
@@ -449,31 +502,37 @@ function yearRouteCard(ctx, layout, card, extras, look) {
     ctx.fillText(String(i + 1), x + 78, baseline - 4);
     ctx.textAlign = 'left';
     ctx.fillStyle = L.sub;
-    ctx.font = '700 24px Gelasio';
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
-    ctx.fillText(MONTH_NAMES[trip.month], x + 118, baseline - 2);
+    ctx.font = '700 22px Gelasio';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
+    ctx.fillText(stop.date, x + 112, baseline - 2);
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
     ctx.fillStyle = L.ink;
     ctx.font = '700 34px Gelasio';
-    ctx.fillText(trip.name, x + 230, baseline);
-    if (trip.isNew) {
-      ctx.textAlign = 'right';
+    ctx.fillText(stop.name, x + 250, baseline);
+    if (stop.isNew) {
+      const tagX = x + 250 + ctx.measureText(stop.name).width + 18;
       ctx.strokeStyle = L.sub;
       ctx.lineWidth = 2;
-      roundedRectPath(ctx, x + tw - 60 - 92, y + rowH / 2 - 17, 92, 34, 17);
+      roundedRectPath(ctx, tagX, y + rowH / 2 - 15, 70, 30, 15);
       ctx.stroke();
       ctx.fillStyle = L.sub;
-      ctx.font = '700 18px Gelasio';
+      ctx.font = '700 16px Gelasio';
       ctx.textAlign = 'center';
       if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
-      ctx.fillText('NEW', x + tw - 60 - 46 + 1, y + rowH / 2 + 6);
+      ctx.fillText('NEW', tagX + 36, y + rowH / 2 + 5);
       if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
     }
+    ctx.textAlign = 'right';
+    ctx.fillStyle = L.muted;
+    ctx.font = '700 22px Gelasio';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
+    ctx.fillText(`${stop.nights} ${stop.nights === 1 ? 'NIGHT' : 'NIGHTS'}`, x + tw - 60, baseline - 2);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   });
   ctx.textAlign = 'center';
 
-  // The map, close up on the year's places, the route over it
-  const mapTop = top + 362;
+  // The map, close up on the trip's places, the route over it
+  const mapTop = headBottom + 46;
   const mapBox = { x: x + 50, y: mapTop, width: tw - 100, height: Math.max(200, legsTop - 22 - mapTop) };
   const style = look === 'navy' ? MAP_STYLES.find((m) => m.id === L.mapStyle) : ROUTE_CREAM_MAP;
   const palette = { ...CARD_MAP_LOOK.palette, land: style.land, landEdge: style.edge, ice: style.land, iceEdge: style.edge, brown: style.edge, visits: spread(style.visits) };
@@ -484,8 +543,8 @@ function yearRouteCard(ctx, layout, card, extras, look) {
   } else {
     drawMap(ctx, { box: mapBox, highlight: marked, splitUk: false, colours: {}, withAntarctica: false, view: shown.view ?? null, detail: shown.detail ?? null, palette, seaPainter: style.sea, radius: 18, edgeWidth: 1.1, frameWidth: 0 });
     const tf = mapTransform({ box: mapBox, view: shown.view ?? null });
-    const pins = card.trips.map((trip) => {
-      const place = COUNTRY_BY_CODE[trip.code];
+    const pins = card.stops.map((stop) => {
+      const place = COUNTRY_BY_CODE[stop.code];
       return place ? { x: tf.x + place.pinX * tf.scale, y: tf.y + place.pinY * tf.scale } : null;
     }).filter(Boolean);
     ctx.save();
@@ -530,8 +589,8 @@ const DRAW = {
   ticketNavyMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navyMap'),
   ticketCreamMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'creamMap'),
   ticketStubMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'stubMap'),
-  yearRouteNavy: (ctx, layout, kind, card, extras) => yearRouteCard(ctx, layout, card, extras, 'navy'),
-  yearRouteBurgundy: (ctx, layout, kind, card, extras) => yearRouteCard(ctx, layout, card, extras, 'burgundy'),
+  tripRouteNavy: (ctx, layout, kind, card, extras) => tripRouteCard(ctx, layout, card, extras, 'navy'),
+  tripRouteBurgundy: (ctx, layout, kind, card, extras) => tripRouteCard(ctx, layout, card, extras, 'burgundy'),
   ticketWindow: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'window'),
 };
 
@@ -588,7 +647,7 @@ export async function drawDesignCard({ design, kind, format = 'post' }) {
   const { canvas, ctx } = cardCanvas(layout);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  const fit = design.startsWith('yearRoute') ? await cardMap(new Set(card.highlight), 'fit') : null;
+  const fit = design.startsWith('tripRoute') ? await cardMap(new Set(card.highlight), 'fit') : null;
   DRAW[design](ctx, layout, kind, card, { medalPicture, shown: WORLD_VIEW, fit });
   return canvasPng(canvas);
 }
