@@ -27,6 +27,7 @@ import { ScanUploadProgress } from '@/components/scan/ScanUploadCard';
 import ScanSentPreview from '@/components/scan/ScanSentPreview';
 import { CelebrationDialog } from '@/components/map/lazyMapPanels';
 import ScanTripChoices from '@/components/scan/ScanTripChoices';
+import ScanAddToTrip from '@/components/scan/ScanAddToTrip';
 import ScanUnplacedCard from '@/components/scan/ScanUnplacedCard';
 // Utils
 import { earlierFirstVisits, firstVisitsOf, placeChosen, scanCountries, scanPhotos, splitByMap, unplacedFolders, uploadPlan } from '@/utils/scan/photoScan';
@@ -228,6 +229,12 @@ function ScanPage() {
       return { keys: tripPlanKeys, chosen: next };
     });
 
+  // "Add these photos to a trip" (22 Dec 2026, the user's wish): every photo on the one trip
+  // chosen, in place of the dates' trips; a trip made in its dialog joins the map's list here
+  const [addToTrip, setAddToTrip] = useState({ on: false, tripId: '' });
+  const manualTripId = addToTrip.on && (info?.trips ?? NONE).some((trip) => trip.id === addToTrip.tripId) ? addToTrip.tripId : null;
+  const noteNewTrip = (trip) => setMapInfo((was) => (was[mapId] ? { ...was, [mapId]: { ...was[mapId], trips: [...was[mapId].trips, trip] } } : was));
+
   // The new trips ticked, made with a stop for each place, before their photos go: key -> trip id
   const makeChosenTrips = async () => {
     const created = new Map();
@@ -320,7 +327,9 @@ function ScanPage() {
     // Another run on the same map adds to the preview; on another map it starts afresh
     if (previewRef.current.mapId !== mapId) resetPreview(mapId);
     try {
-      const tripOf = tripOfPhotos(tripPlan, tripChoice, await makeChosenTrips());
+      const tripOf = manualTripId
+        ? new Map(chosenPlan.flatMap((row) => row.send.map((photo) => [photo.key, manualTripId])))
+        : tripOfPhotos(tripPlan, tripChoice, await makeChosenTrips());
       const done = await runScanUpload({
         mapId,
         plan: chosenPlan,
@@ -345,6 +354,18 @@ function ScanPage() {
       // Its photo counts and the scan's photos on it, for another run
       loadMapInfo(mapId);
     }
+  };
+
+  // "Upload more": back to choosing a folder, with the last scan's photos and run cleared
+  const uploadMore = () => {
+    scanStopRef.current?.abort();
+    resetPreview();
+    setScan({ scanning: false, progress: null, result: null, error: '' });
+    setFolderPlaces({});
+    setUnplacedDone(false);
+    setSaved(null);
+    setRun(null);
+    advanceTo('photos');
   };
 
   const runMakeRoom = () => {
@@ -384,6 +405,7 @@ function ScanPage() {
         canMakeRoom: upgrade.available,
         onMakeRoom: runMakeRoom,
         onStop: () => uploadStopRef.current?.abort(),
+        onUploadMore: uploadMore,
       }
     : null;
 
@@ -545,7 +567,8 @@ function ScanPage() {
                     ) : null
                   }
                 >
-                  <ScanTripChoices tripPlan={tripPlan} chosen={tripChoice} onToggle={toggleTrip} />
+                  <ScanAddToTrip mapId={mapId} trips={info?.trips ?? NONE} value={addToTrip} onChange={setAddToTrip} onCreated={noteNewTrip} />
+                  {manualTripId ? null : <ScanTripChoices tripPlan={tripPlan} chosen={tripChoice} onToggle={toggleTrip} />}
                 </ScanPhotosCard>
               ) : run ? (
                 // A run on a map no longer chosen

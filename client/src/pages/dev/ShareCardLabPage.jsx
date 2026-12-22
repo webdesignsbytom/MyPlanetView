@@ -92,7 +92,7 @@ function ShareCardLabPage() {
           <section key={kind.id} className='grid gap-4'>
             <h2 className='font-atlas text-2xl'>{kind.name}</h2>
             <div className='grid grid-cols-2 gap-6 xl:grid-cols-4'>
-              {DESIGNS.filter((design) => !design.kinds || design.kinds.includes(kind.id)).map((design) => (
+              {DESIGNS.filter((design) => !design.section && (!design.kinds || design.kinds.includes(kind.id))).map((design) => (
                 <figure key={design.id} className='grid content-start gap-2'>
                   <CardPicture design={design.id} kind={kind.id} format={format} />
                   <figcaption>
@@ -105,6 +105,21 @@ function ShareCardLabPage() {
             </div>
           </section>
         ))}
+        <section className='grid gap-4'>
+          <h2 className='font-atlas text-2xl'>Year cover · journey layouts</h2>
+          <div className='grid grid-cols-2 gap-6 xl:grid-cols-4'>
+            {DESIGNS.filter((design) => design.section === 'yearJourney').map((design) => (
+              <figure key={design.id} className='grid content-start gap-2'>
+                <CardPicture design={design.id} kind='year' format={format} />
+                <figcaption>
+                  <strong>Year cover · {design.name}</strong>
+                  <br />
+                  <span className='text-sm opacity-80'>{design.note}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
       </main>
     </>
   );

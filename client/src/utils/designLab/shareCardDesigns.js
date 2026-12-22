@@ -34,9 +34,9 @@ export const DESIGNS = Object.freeze([
   { id: 'ticketCreamMap', name: 'Map ticket: cream', note: 'The cream site ticket with the world in navy outline across its face. Medal card only.', group: 'ticket', kinds: ['medal'] },
   { id: 'ticketNavyMap', name: 'Map ticket: navy', note: 'The navy site ticket with the world in gold outline across its face, under the medal and words. Medal card only: the map and year cards already have a map.', group: 'ticket', kinds: ['medal'] },
   { id: 'ticketStubMap', name: 'Map ticket: torn stub', note: 'The torn navy ticket and cream stub, the world in gold outline across the ticket. Medal card only.', group: 'ticket', kinds: ['medal'] },
-  { id: 'yearRouteNavy', name: 'Year route: navy', note: 'A close-up map of the year’s places with a dotted route, the trips listed like boarding-pass legs, and a row of 12 months with the travelled ones stamped.', group: 'ticket', kinds: ['year'] },
-  { id: 'yearRouteBurgundy', name: 'Year route: burgundy', note: 'The same year layout as a burgundy ticket on navy, the map in cream.', group: 'ticket', kinds: ['year'] },
   { id: 'ticketWindow', name: 'Site ticket: admit one', note: 'Navy ticket with an ADMIT ONE band, the picture straight on the navy.', group: 'ticket', kinds: ['map', 'year'] },
+  { id: 'yearRouteNavy', name: 'Year route: navy', note: 'A close-up map of the year’s places with a dotted route, the trips listed like boarding-pass legs, and a row of 12 months with the travelled ones stamped.', section: 'yearJourney', kinds: ['year'] },
+  { id: 'yearRouteBurgundy', name: 'Year route: burgundy', note: 'The same year layout as a burgundy ticket on navy, the map in cream.', section: 'yearJourney', kinds: ['year'] },
 ]);
 
 const rand = (seed) => {
@@ -286,8 +286,8 @@ function ticketCard(ctx, layout, kind, card, extras, look) {
   mapBackdrop(ctx, w, h, L.mapLine, L.mapFill);
   const x = 84;
   const tw = w - 168;
-  const top = story ? 250 : 150;
-  const bottom = h - (story ? 340 : 170);
+  const top = story ? 215 : 118;
+  const bottom = h - (story ? 305 : 148);
   const statsTop = bottom - 200;
   const perf = statsTop - 24;
   // The corner's words: a medal's date earned, else how many countries the card counts (a map's
@@ -367,7 +367,7 @@ const ROUTE_LOOKS = {
   navy: { bg: ['#fbf3e3', '#f1e1c3'], from: '#17436f', to: '#081f3a', ink: '#fdf3dc', sub: '#e6c36f', muted: '#b9c6d8', rule: '#c9a35c', route: '#e6c36f', siteInk: '#8a6a2c', mapStyle: 'night-gold' },
   burgundy: { bg: ['#16406e', '#0a2c50'], from: '#8a2a20', to: '#4d100c', ink: '#fdf3dc', sub: '#f0cf84', muted: '#ecd2c8', rule: '#e6c36f', route: '#fff4d6', siteInk: '#e6c36f', mapStyle: 'cream-route' },
 };
-const ROUTE_CREAM_MAP = { id: 'cream-route', sea: flat('#f1e6cc'), land: '#fffdf6', edge: '#5b3a30', visits: ['#c9a35c', '#8a2a20', '#2f6a6a', '#d98c5f', '#6d7fa3', '#a65b7a'] };
+const ROUTE_CREAM_MAP = { id: 'cream-route', sea: (c, b) => { c.fillStyle = '#f1e6cc'; c.fillRect(b.x, b.y, b.width, b.height); }, land: '#fffdf6', edge: '#5b3a30', visits: ['#c9a35c', '#8a2a20', '#2f6a6a', '#d98c5f', '#6d7fa3', '#a65b7a'] };
 
 function yearRouteCard(ctx, layout, card, extras, look) {
   const L = ROUTE_LOOKS[look];
@@ -378,8 +378,8 @@ function yearRouteCard(ctx, layout, card, extras, look) {
   grain(ctx, w, h, '#000000', 160, 31);
   const x = 84;
   const tw = w - 168;
-  const top = story ? 250 : 150;
-  const bottom = h - (story ? 340 : 170);
+  const top = story ? 215 : 118;
+  const bottom = h - (story ? 305 : 148);
   const statsTop = bottom - 200;
   const perf = statsTop - 24;
   drawTicket(ctx, { x, y: top, w: tw, h: bottom - top, from: L.from, to: L.to, py: perf, pr: 28 });
@@ -473,7 +473,7 @@ function yearRouteCard(ctx, layout, card, extras, look) {
   ctx.textAlign = 'center';
 
   // The map, close up on the year's places, the route over it
-  const mapTop = top + 345;
+  const mapTop = top + 362;
   const mapBox = { x: x + 50, y: mapTop, width: tw - 100, height: Math.max(200, legsTop - 22 - mapTop) };
   const style = look === 'navy' ? MAP_STYLES.find((m) => m.id === L.mapStyle) : ROUTE_CREAM_MAP;
   const palette = { ...CARD_MAP_LOOK.palette, land: style.land, landEdge: style.edge, ice: style.land, iceEdge: style.edge, brown: style.edge, visits: spread(style.visits) };

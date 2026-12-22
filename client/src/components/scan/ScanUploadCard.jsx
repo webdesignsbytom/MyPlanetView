@@ -14,7 +14,7 @@ import { count } from '@/utils/scan/scanWords';
  * `progressPart`; 22 Dec 2026, the user's report: it was a second "Step 3" card under the
  * first), and so does the scan card's upload step for a run on a map no longer chosen.
  */
-export function ScanUploadProgress({ progress, mapId, error, stoppedEarly, isOwner, canMakeRoom, onMakeRoom, onStop }) {
+export function ScanUploadProgress({ progress, mapId, error, stoppedEarly, isOwner, canMakeRoom, onMakeRoom, onStop, onUploadMore = null }) {
   const running = progress && progress.stage !== 'done' && !error && !stoppedEarly;
   const handled = progress ? progress.sent + progress.already + progress.failed : 0;
   const share = progress?.total ? Math.round((Math.min(handled, progress.total) / progress.total) * 100) : null;
@@ -58,6 +58,11 @@ export function ScanUploadProgress({ progress, mapId, error, stoppedEarly, isOwn
           {progress?.full && canMakeRoom ? (
             <Button quiet onClick={onMakeRoom}>
               {isOwner ? 'Make room for more' : 'How to add more'}
+            </Button>
+          ) : null}
+          {onUploadMore ? (
+            <Button quiet onClick={onUploadMore}>
+              Upload more
             </Button>
           ) : null}
           {mapId ? (
