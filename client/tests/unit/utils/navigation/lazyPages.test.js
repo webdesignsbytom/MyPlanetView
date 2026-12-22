@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 // Stand-ins for the pages' code: the real pages would pull in the whole app
 vi.mock('@/pages/about/AboutPage', () => ({ default: () => createElement('p', null, 'About page') }));
+vi.mock('@/pages/faq/FaqPage', () => ({ default: () => createElement('p', null, 'FAQ page') }));
 vi.mock('@/pages/contact/ContactPage', () => {
   throw new Error('The chunk could not be downloaded');
 });
@@ -20,6 +21,7 @@ vi.mock('@/pages/shop/ShopProductPage', () => ({ default: () => createElement('p
 
 import {
   AboutPage,
+  FaqPage,
   MapPage,
   TripPage,
   MapTripsPage,
@@ -53,6 +55,17 @@ describe('lazyPages', () => {
       render(inSuspense(AboutPage));
     });
     expect(screen.getByText('About page')).toBeTruthy();
+    expect(screen.queryByText('Loading…')).toBeNull();
+  });
+
+  // Audit 2 (22 Dec 2026), P2: the FAQ is no longer in every page's first download
+  it('loads the FAQ page’s code only when its address is opened', async () => {
+    expect(typeof FaqPage.preload).toBe('function');
+    await preloadPage('/faq');
+    await act(async () => {
+      render(inSuspense(FaqPage));
+    });
+    expect(screen.getByText('FAQ page')).toBeTruthy();
     expect(screen.queryByText('Loading…')).toBeNull();
   });
 

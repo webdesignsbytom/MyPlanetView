@@ -2,7 +2,7 @@
 // so try new ones): four new looks for the share cards, each drawn for the medal card, the map card
 // and the year's cover, as a post or a story. Drawn with the share card's own parts (the map, the
 // medal, the fonts) so a look the user picks can be moved into drawShareCard. No tests: the design lab's rule.
-import { cardLayout, cardCanvas, cardMap, drawMap, fittedText, loadFonts, canvasPng, paintWatercolour, CARD_MAP_LOOK, cardMapBox, roundedRectPath, namesOf, mapTransform, drawCountryMap, font, textLines, MAP_TOP, MAP_WIDTH, MAP_BOTTOM_NO_ANTARCTICA, loadCardPhoto } from '@/utils/shareCard/drawShareCard';
+import { cardLayout, cardCanvas, cardMap, drawMap, fittedText, fittedLabel, loadFonts, canvasPng, paintWatercolour, CARD_MAP_LOOK, cardMapBox, roundedRectPath, namesOf, mapTransform, drawCountryMap, font, textLines, MAP_TOP, MAP_WIDTH, MAP_BOTTOM_NO_ANTARCTICA, loadCardPhoto } from '@/utils/shareCard/drawShareCard';
 import { badgeCardOptions, bucketCardOptions, challengeCardOptions, goalCardOptions, oneShotCardOptions, vsCardOptions } from '@/utils/shareCard/cardOptions';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
 import * as ONE_SHOT_PHOTO_DATA from '@/utils/oneShots/oneShotPhotos';
@@ -193,7 +193,7 @@ function stats(ctx, layout, t, { top, items, figure = 112, dividers = true }) {
     ctx.fillStyle = t.accent === t.ink ? t.ink : t.ink;
     fittedText(ctx, typeof s.value === 'number' ? s.value.toLocaleString('en-GB') : s.value, { x, y: top + 100, width: column - 40, max: figure, min: 48, family: 'Gelasio', weight: '700' });
     ctx.fillStyle = t.muted;
-    spaced(ctx, s.label, 3, (text) => fittedText(ctx, text, { x, y: top + 156, width: column - 30, max: 24, min: 16, family: 'Gelasio', weight: '700' }));
+    spaced(ctx, s.label, 3, (text) => fittedLabel(ctx, text, { x, y: top + 156, width: column - 30, max: 24, min: 16, family: 'Gelasio', weight: '700' }));
   });
 }
 

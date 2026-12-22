@@ -57,28 +57,36 @@ const TITLE_SIZES = {
  * gold lines in the middle, a gold line after it on the left, as the home page's sections'), the
  * title in big capitals, the gold swash, the line in bold italics, the words under it in italics,
  * then `children` (if any) and the buttons. On the page's ground in its colours (navy on the cream
- * paper, cream on the leather); `onCard` inside a ticket, in the ticket's (its gold and cream).
+ * paper, cream on the leather), the words' block and the buttons in from the page's edge as a
+ * card's words are below lg (ground-inset), never a card among them; `onCard` inside a ticket, in
+ * the ticket's (its gold and cream).
  */
 function Words({ headingId, centred = false, size = 'large', onCard = false, children = null }) {
   const inset = onCard ? '' : 'ground-inset';
+  const align = centred ? 'justify-items-center text-center' : 'justify-items-start';
   return (
-    <div className={`grid gap-5 ${onCard ? '' : 'text-ground-ink'} ${centred ? 'justify-items-center text-center' : 'justify-items-start'}`}>
-      {centred ? (
-        <LinedKicker line={onCard ? 'bg-atlas-gold' : 'bg-atlas-gold-muted'}>{W.kicker}</LinedKicker>
-      ) : (
-        <p className={`grid grid-cols-[auto_minmax(2rem,4rem)] items-center gap-3 text-sm uppercase tracking-xl ${onCard ? 'text-atlas-gold' : 'text-ground-muted'}`}>
-          <span>{W.kicker}</span>
-          <span aria-hidden='true' className={`h-0.5 ${onCard ? 'bg-atlas-gold' : 'bg-ground-gold'}`} />
-        </p>
-      )}
-      <h2 id={headingId} className={`${inset} max-w-full text-balance font-bold uppercase leading-none tracking-wide ${onCard ? '' : 'text-ground-title'} ${TITLE_SIZES[size]}`}>
-        {W.title}
-      </h2>
-      <GoldSwash className={`h-4 w-48 sm:w-64 ${onCard ? 'text-atlas-gold' : 'text-ground-gold'}`} />
-      <p className={`${inset} max-w-3xl text-2xl font-bold italic leading-snug sm:text-3xl`}>{W.tagline}</p>
-      <p className={`${inset} max-w-2xl text-lg italic leading-relaxed sm:text-xl ${onCard ? 'opacity-85' : 'text-ground-muted'}`}>{W.lede}</p>
+    <div className={`grid gap-6 ${onCard ? '' : 'text-ground-ink'} ${align}`}>
+      <div className={`grid gap-5 ${inset} ${align}`}>
+        {centred ? (
+          <LinedKicker line={onCard ? 'bg-atlas-gold' : 'bg-atlas-gold-muted'}>{W.kicker}</LinedKicker>
+        ) : (
+          <p className={`grid grid-cols-[auto_minmax(2rem,4rem)] items-center gap-3 text-sm uppercase tracking-xl ${onCard ? 'text-atlas-gold' : 'text-ground-muted'}`}>
+            <span>{W.kicker}</span>
+            <span aria-hidden='true' className={`h-0.5 ${onCard ? 'bg-atlas-gold' : 'bg-ground-gold'}`} />
+          </p>
+        )}
+        <h2 id={headingId} className={`grid max-w-full gap-[0.2em] font-bold leading-none ${onCard ? '' : 'text-ground-title'} ${TITLE_SIZES[size]}`}>
+          <span className='text-balance uppercase tracking-wide'>{W.title}</span>{' '}
+          <span className='text-[0.42em] italic leading-tight'>{W.under}</span>
+        </h2>
+        <GoldSwash className={`h-4 w-48 sm:w-64 ${onCard ? 'text-atlas-gold' : 'text-ground-gold'}`} />
+        <p className='max-w-3xl text-3xl font-bold italic leading-snug sm:text-4xl'>{W.tagline}</p>
+        <p className={`max-w-2xl text-lg italic leading-relaxed sm:text-xl ${onCard ? 'opacity-85' : 'text-ground-muted'}`}>{W.lede}</p>
+      </div>
       {children}
-      <Buttons centred={centred} />
+      <div className={`grid ${inset}`}>
+        <Buttons centred={centred} />
+      </div>
     </div>
   );
 }
@@ -158,6 +166,7 @@ function RollHero({ headingId }) {
         <h2 id={headingId} className='max-w-4xl font-atlas text-4xl font-bold leading-tight text-ground-title sm:text-6xl'>
           Your camera roll, finally sorted by where you were.
         </h2>
+        <p className='text-2xl font-bold italic text-ground-ink sm:text-3xl'>{W.tagline}</p>
         <p className='max-w-2xl text-lg'>{W.lede}</p>
         <Buttons centred />
       </div>
@@ -282,7 +291,7 @@ function TicketHero({ headingId }) {
         <div aria-hidden='true' className='relative aspect-[5/4] w-full'>
           <Print id='764' className='left-0 top-[4%] w-[72%] -rotate-3' />
           <Print id='392' className='bottom-[4%] right-0 w-[64%] rotate-3' />
-          <Postmark id='hero-ticket-wish' top='WISH YOU' bottom='WERE HERE' waves className='postmark-red absolute right-[2%] top-0 block h-auto w-[34%] rotate-6' />
+          <Postmark id='hero-ticket-wish' top='WISH YOU' bottom='WERE HERE' waves className='postmark-red absolute left-[50%] top-[1%] block h-auto w-[30%] rotate-6' />
         </div>
       </div>
     </StubTicket>
@@ -305,7 +314,7 @@ function FrameHero({ headingId }) {
         <Print id='392' className='right-0 top-[2%] w-[90%] rotate-6' />
         <Print id='764' className='bottom-[12%] left-0 w-[86%] -rotate-3' />
         <Postmark id='hero-frame-wish' top='WISH YOU' bottom='WERE HERE' waves className='postmark-red absolute right-0 top-[38%] block h-auto w-[44%] rotate-6' />
-        <CountryStamp id='hero-frame-th' code='TH' ink='orange' rotate={8} className='stamp-cream-in-dark absolute bottom-0 right-[8%] block h-auto w-[38%]' />
+        <CountryStamp id='hero-frame-th' code='TH' ink='orange' rotate={8} className='stamp-cream-in-dark absolute bottom-[4%] right-[8%] block h-auto w-[38%]' />
       </div>
       {/* On a phone the four in two rows under the words */}
       <div aria-hidden='true' className='relative aspect-[50/47] w-full lg:hidden'>
@@ -362,7 +371,7 @@ function StampedHero({ headingId }) {
   return (
     <section aria-labelledby={headingId} className='grid grid-cols-[minmax(0,1fr)] justify-items-center gap-10 py-6'>
       <Words headingId={headingId} centred />
-      <div aria-hidden='true' className='relative aspect-[4/3] w-full max-w-6xl sm:aspect-[16/9]'>
+      <div aria-hidden='true' className='relative aspect-[4/3] w-full max-w-5xl sm:aspect-[16/9]'>
         <ShotPrint shot='world' className='left-[14%] top-[3%] w-[72%] -rotate-1' />
         <Print id='250' className='left-0 top-0 w-[27%] -rotate-6' />
         <Print id='392' className='right-0 top-[3%] w-[27%] rotate-6' />

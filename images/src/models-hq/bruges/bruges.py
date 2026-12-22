@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1240)
 M['brickB'] = material('brugesBrick', '#a5553d', 0.8, vary='#954a34', vary_scale=24, bump=0.12, bump_scale=220)
 M['brickDark'] = material('brugesBrickDark', '#8a4433', 0.8, vary='#7d3c2d', vary_scale=24, bump=0.12, bump_scale=220)
@@ -88,9 +88,17 @@ def stepped_house(name, mat, x, y, w, d, h, gh, facing, steps=5):
 
 
 # ------------------------------------------------------------------ the ground: the Markt's cobbles, the canal and its quays
-slab('canal', M['canal'], rect(0.0, (CY0 + CY1) / 2 * S, 4.0, (CY1 - CY0) * S), Z0 - 0.003, Z0 - 0.0005, margin=0.03)
-slab('nearQuay', M['quay'], [(-2.0, -2.0), (2.0, -2.0), (2.0, CY0 * S), (-2.0, CY0 * S)], Z0 - 0.003, Z0 + 1.2 * S, margin=0.02)
-slab('markt', M['cobble'], [(-2.0, CY1 * S), (2.0, CY1 * S), (2.0, 2.0), (-2.0, 2.0)], Z0 - 0.003, Z0 + 1.2 * S, margin=0.02)
+def bruges_pick(z, nz, x, y):
+    if y < CY0 * S:
+        return 2
+    return 0 if y > CY1 * S else 1
+
+
+land = ground_tile(lambda x, y: Z0 - G - 0.0005 if bruges_pick(0.0, 1.0, x, y) == 1 else Z0 - G + 1.2 * S, [M['cobble'], M['canal'], M['quay']], bruges_pick,
+                   rings=360, segs=1000)    # the Markt, the canal, the near quay and the rim one piece
+for y in (CY0, CY1):                       # the banks' walls, straight and clean down to the water
+    half = math.sqrt(max(0.0, (PLINTH_R - 0.015) ** 2 - (y * S) ** 2))
+    box(f'bank{int(y)}', M['quay'], (0.0, y * S, Z0 + 0.35 * S), (2 * half, 0.8 * S, 1.9 * S), bevel=0)
 
 # ------------------------------------------------------------------ the houses rising from the canal, their stepped gables to the water
 x = -70.0

@@ -4,6 +4,7 @@
 // need to look like part of the site", so the rest are drawn from the site's own parts: About's
 // top, its deckle-edged prints, postmarks and country stamps, the stub tickets and the home page's
 // pictures of the site). Each is components/heroLab/LabHeroes.jsx's by its id.
+import { CompanyTagLine } from '@/utils/constants/constants';
 import { homeHero } from '@/utils/data/homeData';
 
 export const HERO_DESIGNS = Object.freeze([
@@ -45,11 +46,14 @@ export const HERO_DESIGNS = Object.freeze([
 ]);
 
 // The words every design uses: the home page's own (utils/data/homeData.js homeHero), in About's
-// order: the site's name, the title in capitals, a line in italics, the words under it
+// order: the site's name, the title in capitals with "on your own world map" under it (the home
+// page's h1 whole), the site's tag line in bold italics (the same day, the user's wish: "you dont
+// use my tag line 'picture your travel' on any of them"), the words under it
 export const HERO_WORDS = Object.freeze({
   kicker: 'My Planet View',
   title: `${homeHero.titleTop} ${homeHero.titleMain}`,
-  tagline: 'On your own world map.',
+  under: homeHero.titleBottom,
+  tagline: CompanyTagLine,
   lede: `${homeHero.lede} Free to start, with nothing to install.`,
   cta: homeHero.cta,
   second: 'See how it works',

@@ -155,6 +155,35 @@ export function fittedText(ctx, text, { x, y, width, max, min, family, weight, s
   return size;
 }
 
+/**
+ * A number's name (CARD_STATS_HEIGHT's room under the figure): on one line as big as fits from
+ * `max` down to `min`, as fittedText; one too long at `min` ("Countries in Scandinavia", 22 Dec
+ * 2026: cut short before) goes on two lines, split between its words where the longer line is
+ * shortest, the pair centred on `y` at up to 4px over `min`, a line still too long cut with "…".
+ * -> the size drawn
+ */
+export function fittedLabel(ctx, text, { x, y, width, max, min, family, weight }) {
+  const words = String(text).split(' ').filter(Boolean);
+  ctx.font = font(min, family, weight);
+  if (words.length < 2 || ctx.measureText(text).width <= width) return fittedText(ctx, text, { x, y, width, max, min, family, weight });
+  let best = null;
+  for (let i = 1; i < words.length; i++) {
+    const lines = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+    const longest = Math.max(...lines.map((line) => ctx.measureText(line).width));
+    if (!best || longest < best.longest) best = { lines, longest };
+  }
+  let size = Math.min(max, min + 4);
+  ctx.font = font(size, family, weight);
+  while (size > min && Math.max(...best.lines.map((line) => ctx.measureText(line).width)) > width) {
+    size -= 2;
+    ctx.font = font(size, family, weight);
+  }
+  const [first, second] = best.lines;
+  fittedText(ctx, first, { x, y: y - size * 0.6, width, max: size, min: size, family, weight });
+  fittedText(ctx, second, { x, y: y + size * 0.75, width, max: size, min: size, family, weight });
+  return size;
+}
+
 /** The places' names, A to Z: countries, the UK's nations and special places (a region's country is listed already). */
 export const namesOf = (codes) =>
   [...codes]
@@ -724,7 +753,7 @@ export function drawCardStats(ctx, { layout, top, stats, max = 116 }) {
     fittedText(ctx, value, { x, y: top + 100, width: column - 40, max, min: 48, family: 'Gelasio', weight: '700' });
     ctx.fillStyle = A.muted;
     if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
-    fittedText(ctx, String(stat.label).toUpperCase(), { x, y: top + 156, width: column - 30, max: 24, min: 16, family: 'Gelasio', weight: '700' });
+    fittedLabel(ctx, String(stat.label).toUpperCase(), { x, y: top + 156, width: column - 30, max: 24, min: 16, family: 'Gelasio', weight: '700' });
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   });
 }

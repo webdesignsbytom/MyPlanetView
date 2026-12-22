@@ -18,7 +18,7 @@ PL = Plan(0.07, origin=(0.0, 0.0))
 S = PL.S
 M['cmGranite'] = masonry('cmGranite', '#8b8577', '#6c675c', scale=30, rough=0.9, vary='#7e786b')
 M['cmBrick'] = masonry('cmBrick', '#8e4a34', '#b8a58a', scale=80, rough=0.85, vary='#7f412e')
-M['cmRock'] = layered('cmRock', ['#4c4a47', '#5b5853', '#45423f', '#625e58'], scale=3.0, distortion=3.0, rough=0.9, bump=0.5, bump_scale=60)
+M['cmRock'] = layered('cmRock', ['#76716a', '#7e7971', '#6f6a63', '#837d74'], scale=2.0, distortion=4.0, rough=0.9, bump=0.5, bump_scale=60)
 M['cmHeath'] = material('cmHeath', '#7d8a4c', 0.92, vary='#8a7656', vary_scale=7, bump=0.45, bump_scale=200)
 M['cmPath'] = material('cmPath', '#a38f73', 0.93, vary='#968267', vary_scale=18, bump=0.45, bump_scale=320)
 M['cmSea'] = material('cmSea', '#1f6c84', 0.08, vary='#2b7b93', vary_scale=5, bump=0.06, bump_scale=30, coat=0.5)

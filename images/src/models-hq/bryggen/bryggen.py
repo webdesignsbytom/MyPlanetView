@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='water')
+setup(base=False)
 rng = random.Random(1360)
 COLOURS = {'red': '#9c3326', 'ochre': '#d39a3c', 'white': '#ece6da', 'cream': '#e3cf9c', 'brownred': '#7e3a27', 'yellow': '#e1b748'}
 CLAD = {k: banded(material(f'clad{k}', c, 0.8, vary=c, vary_scale=30, bump=0.2, bump_scale=160), 'X', 520.0, strength=0.3) for k, c in COLOURS.items()}
@@ -40,35 +40,34 @@ def smooth(t):
     return t * t * (3 - 2 * t)
 
 
-def unturn(x, y):
-    c, s_ = math.cos(-TURN), math.sin(-TURN)
-    return x * c - y * s_, x * s_ + y * c
-
-
 # ------------------------------------------------------------------ the ground: the harbour in front, the wharf, Fløyen rising behind
 QUAY = FY - 9.0 * S
 
 
 def H(x, y):
-    rim = smooth((1.47 - math.hypot(x, y)) / 0.2)
+    """The ground above the turf (before the turn): the harbour, the wharf, the ground behind and Fløyen rising,
+    eased down at the rim to the ground's level, never below it."""
     if y < QUAY:
-        return 0.0
-    base = 0.03
-    rise = 0.42 * smooth((y - (FY + 60.0 * S)) / 0.85)
-    return (base + rise) * rim
+        return Z0 - G
+    if y < FY + 0.5 * S:
+        return ZQ + 0.004 - G
+    rim = smooth((1.47 - math.hypot(x, y)) / 0.2)
+    return 0.03 + 0.42 * smooth((y - (FY + 60.0 * S)) / 0.85) * rim
 
 
 def pick(z, nz, x, y):
-    if y < QUAY + 0.002:
+    if y < QUAY:
         return 0
+    if y < FY + 0.5 * S:
+        return 3
     return 1 if z < 0.035 else 2
 
 
-ground = terrain('ground', lambda x, y: H(*unturn(x, y)), [M['vagen'], M['cobbleB'], M['hillside']], lambda z, nz, x, y: pick(z, nz, *unturn(x, y)), rings=200, segs=520)
 GZ = lambda x, y: G + H(x, y)
 BEFORE = set(bpy.data.objects)
-slab('harbour', M['vagen'], [(-2.0, -2.0), (2.0, -2.0), (2.0, QUAY - 0.001), (-2.0, QUAY - 0.001)], G - 0.004, Z0, margin=0.02)
-slab('quay', M['quay'], [(-2.0, QUAY), (2.0, QUAY), (2.0, FY + 0.5 * S), (-2.0, FY + 0.5 * S)], G - 0.004, ZQ + 0.004, margin=0.03)
+ground_tile(H, [M['vagen'], M['cobbleB'], M['hillside'], M['quay']], pick, rings=360, segs=1000)    # the harbour, the wharf, the hill and the rim one piece (turned with the rest)
+half = math.sqrt(max(0.0, (PLINTH_R - 0.015) ** 2 - QUAY ** 2))
+box('wharfEdge', M['quay'], (0.0, QUAY, (Z0 + ZQ + 0.004) / 2 - 0.004), (2 * half, 0.012, ZQ + 0.004 - Z0 + 0.008), bevel=0)    # its edge straight and clean
 trees = []
 for k in range(9000):
     x, y = rng.uniform(-1.5, 1.5), rng.uniform(FY + 62.0 * S, 1.5)

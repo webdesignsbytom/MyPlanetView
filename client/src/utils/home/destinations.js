@@ -62,7 +62,7 @@ export const LICENCES = {
 
 const COMMONS = 'https://commons.wikimedia.org/wiki/File:';
 
-// The globe's picture of the Earth (assets/home/earth.jpg, hooks/useHomeGlobe.js): Solar System
+// The globe's picture of the Earth (assets/home/earth-*.webp, utils/home/globeTexture.js): Solar System
 // Scope's Earth textures, put together and colour graded (assets/home/CREDITS.txt). Credited on the
 // credits page (utils/credits/creditSections.js), as the home page has no footer.
 export const GLOBE_CREDIT = Object.freeze({

@@ -104,12 +104,12 @@ import {
   AuthenticateUser,
   RedirectIfSignedIn,
 } from './utils/user/AuthenticateUser';
-// Eager pages (entry/critical)
+// Eager page (entry/critical)
 import HomePage from './pages/home/HomePage';
-import FaqPage from './pages/faq/FaqPage';
 // Lazy pages (listed once in lazyPages.js)
 import {
   AboutPage,
+  FaqPage,
   AdminDashboardPage,
   ContactFormAdminPage,
   AdminUsersPage,

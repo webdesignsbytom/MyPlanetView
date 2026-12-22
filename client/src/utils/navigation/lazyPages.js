@@ -3,6 +3,7 @@ import { matchPath } from 'react-router-dom';
 // Constants
 import {
   ABOUT_PAGE_URL,
+  FAQ_PAGE_URL,
   ACCOUNT_PAGE_URL,
   ADMIN_CONTACT_FORM_PAGE_URL,
   ADMIN_EVENTS_PAGE_URL,
@@ -90,6 +91,9 @@ const lazyPage = (load) => {
 
 // Public pages
 export const AboutPage = lazyPage(() => import('@/pages/about/AboutPage'));
+// Lazy since audit 2 (22 Dec 2026): in the first download, every page paid for its words. Its
+// FAQPage structured data is written at build time, so search is unaffected.
+export const FaqPage = lazyPage(() => import('@/pages/faq/FaqPage'));
 export const ContactPage = lazyPage(() => import('@/pages/contact/ContactPage'));
 export const PricingPage = lazyPage(() => import('@/pages/pricing/PricingPage'));
 export const DailyLandmarkPage = lazyPage(() => import('@/pages/daily/DailyLandmarkPage'));
@@ -201,6 +205,7 @@ export const MONTH_GUIDE_PAGES = HAS_MONTH_PAGES
 // Static paths -> page ('*' is the 404 page)
 const PAGES_BY_PATH = {
   [ABOUT_PAGE_URL]: AboutPage,
+  [FAQ_PAGE_URL]: FaqPage,
   [CONTACT_PAGE_URL]: ContactPage,
   [PRICING_PAGE_URL]: PricingPage,
   [DAILY_LANDMARK_PAGE_URL]: DailyLandmarkPage,
@@ -292,7 +297,7 @@ const PAGES_BY_PATTERN = [
   [VERIFY_EMAIL_PAGE_URL, VerifyEmailPage],
 ];
 
-// The lazy page an address opens, or null (the home and FAQ pages are in the first download)
+// The lazy page an address opens, or null (the home page is in the first download)
 const pageAt = (path) => PAGES_BY_PATH[path] ?? PAGES_BY_PATTERN.find(([pattern]) => matchPath(pattern, path))?.[1] ?? null;
 
 // Load a page's code ahead of time (hover prefetch, and the first render, which waits for it so

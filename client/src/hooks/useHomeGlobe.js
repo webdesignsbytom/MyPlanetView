@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import usePrefersReducedMotion from '@/hooks/usePrefersReducedMotion';
 import { HOME_PLACES } from '@/utils/home/destinations';
 import { CARD_COUNT, CARD_SECONDS, chooseNextCard, INITIAL_CARDS, START_LONGITUDE, TURN_SPEED } from '@/utils/home/globeCards';
-import earthTexture from '@/assets/home/earth.jpg';
+import { globeTextureFor } from '@/utils/home/globeTexture';
 
 // The globe's drawing, d3-geo and the world's outlines: fetched once the page has drawn, never in
 // the code every page loads (the home page is eager)
@@ -133,6 +133,9 @@ export default function useHomeGlobe({ dialogRef }) {
             redraw();
           });
     resize?.observe(stageRef.current);
+    // The picture as sharp as the globe is drawn, and no bigger (utils/home/globeTexture.js)
+    const box = canvasRef.current.getBoundingClientRect();
+    const earthTexture = globeTextureFor({ width: box.width, height: box.height, pixelRatio: window.devicePixelRatio });
     Promise.all([loadPlanet(), loadTexture(earthTexture)])
       .then(([{ makePlanet }, earth]) => {
         if (dead || !canvasRef.current) return;

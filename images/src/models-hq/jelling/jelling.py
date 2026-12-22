@@ -99,7 +99,7 @@ lathe('gormStone', M['jlGranite'], [(0.8 * S, 0.0), (0.72 * S, 1.3 * S), (0.42 *
 K.box('gravel', 0.0, -12.2, 8.4, -9.4, Z0 - 0.2, Z0 + 0.06)
 
 # ------------------------------------------------------------------ the churchyard wall, its tiled coping, the gate; lime trees, people
-WALL = [(-17.5, -13.0), (18.5, -13.0), (18.5, 10.0), (-17.5, 10.0)]
+WALL = [(-16.0, -12.5), (18.5, -12.5), (18.5, 10.0), (-16.0, 10.0)]
 for (x0, y0), (x1, y1) in zip(WALL, WALL[1:] + WALL[:1]):
     L = math.hypot(x1 - x0, y1 - y0)
     n = max(1, int(L / 2.0))
@@ -107,15 +107,15 @@ for (x0, y0), (x1, y1) in zip(WALL, WALL[1:] + WALL[:1]):
     for k in range(n):
         t = (k + 0.5) / n
         x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
-        if abs(y + 13.0) < 0.1 and abs(x - 2.0) < 1.6:
+        if abs(y + 12.5) < 0.1 and abs(x - 2.0) < 1.6:
             continue
         z = gh(x, y)
         K.turned_box('white', x, y, L / n + 0.02, 0.6, z - 0.3, z + 1.2, a)
         K.turned_box('tile', x, y, L / n + 0.02, 0.8, z + 1.2, z + 1.42, a)
-for k, (x, y) in enumerate(((-15.0, -6.0), (15.8, -6.5), (-14.2, 6.0), (15.0, 6.5))):
+for k, (x, y) in enumerate(((-13.8, -6.0), (15.8, -6.5), (-13.4, 6.0), (15.0, 6.5))):
     p = PL.p(x, y, Z0)
     tree(f'lime{k}', p.x, p.y, h=0.62, r=0.24, z=p.z, mat='jlLeaf')
-K.people([(1.0, -12.6, Z0), (3.4, -9.6, Z0), (5.2, -11.6, Z0), (-6.0, -9.0, Z0), (10.0, -8.8, Z0)], PL.people_scale() * 0.8, seed=5409)
+K.people([(1.0, -13.4, Z0), (3.4, -9.6, Z0), (5.2, -11.6, Z0), (-6.0, -9.0, Z0), (10.0, -8.8, Z0)], PL.people_scale() * 0.8, seed=5409)
 K.build({'white': M['jlWhite'], 'lead': M['jlLead'], 'tile': M['jlTile'], 'gravel': M['jlGravel'], 'door': M['door'], 'shade': M['shadow'],
          'glass': M['shadow'], 'trim': M['jlWhite']})
 

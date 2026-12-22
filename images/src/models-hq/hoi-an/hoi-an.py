@@ -11,10 +11,9 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1999)
 M['haPave'] = material('haPave', '#d7cbb2', 0.8, vary='#c9bca1', vary_scale=30, bump=0.15, bump_scale=300)
-bpy.data.objects['turf'].data.materials[0] = M['haPave']
 M['haRiver'] = material('haRiver', '#4f8d86', 0.06, vary='#5a9a90', vary_scale=3, coat=0.7, bump=0.06, bump_scale=40)
 M['haStone'] = masonry('haStone', '#b9ad96', '#8f846f', scale=60.0, vary='#ab9f88')
 M['haWood'] = material('haWood', '#5a3826', 0.7, vary='#4c2f20', vary_scale=40, bump=0.15, bump_scale=200)
@@ -55,12 +54,11 @@ def rad(x, y):
 
 
 def H(x, y):
-    h = W if (y < RIVER or abs(x) < CREEK) else L
-    return h * (1.0 - smoothstep(1.30, 1.49, rad(x, y) * S))
+    return W if (y < RIVER or abs(x) < CREEK) else L          # to the edge: the rim's side is the river's or the paving's
 
 
-land = terrain('town', lambda xs, ys: H(xs / S + CX0, ys / S + CY0) * S, [M['haPave'], M['haRiver']],
-               lambda z, nz, x, y: 1 if z / S < 0.9 and ((y / S + CY0) < RIVER + 0.2 or abs(x / S + CX0) < CREEK - 0.2) else 0, rings=170, segs=520)
+land = ground_tile(lambda xs, ys: H(xs / S + CX0, ys / S + CY0) * S, [M['haPave'], M['haRiver']],
+               lambda z, nz, x, y: 1 if z / S < 0.9 and ((y / S + CY0) < RIVER + 0.2 or abs(x / S + CX0) < CREEK - 0.2) else 0, rings=360, segs=1000)
 BEFORE = set(bpy.data.objects)
 STONE, WOOD, LACQ, PINK, RIDGE, TEAL = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
 WALLBM = [bmesh.new() for _ in WALLS]

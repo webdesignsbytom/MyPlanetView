@@ -24,6 +24,7 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
     };
   const names = [
     'AboutPage',
+    'FaqPage',
     'AdminDashboardPage',
     'ContactFormAdminPage',
     'AdminUsersPage',
@@ -93,7 +94,6 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
   };
 });
 vi.mock('@/pages/home/HomePage', () => ({ default: () => <div data-page='HomePage' data-from='' /> }));
-vi.mock('@/pages/faq/FaqPage', () => ({ default: () => <div data-page='FaqPage' data-from='' /> }));
 vi.mock('@/components/utils/LoadingScreen', () => ({ default: () => <div data-loading-screen /> }));
 // The map's own loading screen (its stamps), in App's own code, never a chunk to wait for
 vi.mock('@/components/map/MapLoadingScreen', () => ({ default: () => <div data-map-loading-screen /> }));

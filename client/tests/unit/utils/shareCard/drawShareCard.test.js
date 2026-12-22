@@ -13,8 +13,10 @@ import {
   MAP_TOP,
   MAP_WIDTH,
   drawCardPhoto,
+  drawCardStats,
   drawMap,
   drawShareCard,
+  fittedLabel,
   fittedText,
   font,
   loadFonts,
@@ -192,6 +194,66 @@ describe('drawMap', () => {
 
 // The map's own scale (the same both ways), past the paper's and the watercolour's stretches
 const mapScale = (ctx) => ctx.calls.find((c) => c.name === 'scale' && c.args.length === 2 && c.args[0] === c.args[1]).args[0];
+
+// 22 Dec 2026: the goal card's "Countries in Scandinavia" was cut short under its number
+describe('fittedLabel', () => {
+  const style = { x: 50, y: 200, max: 24, min: 16, family: 'Gelasio', weight: '700' };
+
+  it('draws a name that fits on one line, as big as fits', () => {
+    const ctx = fakeContext();
+    // Nine characters at half the size each: 108 px wide at 24
+    expect(fittedLabel(ctx, 'COUNTRIES', { ...style, width: 150 })).toBe(24);
+    expect(ctx.fillText).toHaveBeenCalledTimes(1);
+    expect(ctx.fillText).toHaveBeenCalledWith('COUNTRIES', 50, 200);
+  });
+
+  it('puts one too long at the smallest size on two lines, split where the longer line is shortest', () => {
+    const ctx = fakeContext();
+    // 192 px wide at 16; "COUNTRIES IN" and "SCANDINAVIA" are the evenest pair, 120 px at 20
+    expect(fittedLabel(ctx, 'COUNTRIES IN SCANDINAVIA', { ...style, width: 150 })).toBe(20);
+    expect(ctx.fillText.mock.calls).toEqual([
+      ['COUNTRIES IN', 50, 188],
+      ['SCANDINAVIA', 50, 215],
+    ]);
+  });
+
+  it('draws the two lines smaller when they need it, down to the smallest size', () => {
+    const ctx = fakeContext();
+    // The pair's longer line is 12 characters: 108 px at 18
+    expect(fittedLabel(ctx, 'COUNTRIES IN SCANDINAVIA', { ...style, width: 110 })).toBe(18);
+    for (const [line] of ctx.fillText.mock.calls) expect(ctx.measureText(line).width).toBeLessThanOrEqual(110);
+  });
+
+  it('cuts a line still too long at the smallest size, and a single long word, with "…"', () => {
+    const ctx = fakeContext();
+    expect(fittedLabel(ctx, 'COUNTRIES IN THE IBERIAN PENINSULA', { ...style, width: 100 })).toBe(16);
+    const [first, second] = ctx.fillText.mock.calls.map(([line]) => line);
+    expect(ctx.fillText).toHaveBeenCalledTimes(2);
+    expect([first, second].some((line) => line.endsWith('…'))).toBe(true);
+    const one = fakeContext();
+    fittedLabel(one, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', { ...style, width: 100 });
+    expect(one.fillText).toHaveBeenCalledTimes(1);
+    expect(one.fillText.mock.calls[0][0].endsWith('…')).toBe(true);
+  });
+});
+
+describe('drawCardStats', () => {
+  it('draws a number’s name too long for its column on two lines, not cut short', () => {
+    const ctx = fakeContext();
+    // Three columns 170 px wide: "COUNTRIES IN SCANDINAVIA" is 192 px at 16 here
+    drawCardStats(ctx, {
+      layout: { width: 760 },
+      top: 0,
+      stats: [
+        { value: 3, label: 'countries in Scandinavia' },
+        { value: 15, label: 'countries' },
+        { value: 5, label: 'continents' },
+      ],
+    });
+    const texts = textsDrawn(ctx);
+    expect(texts).toEqual(['3', 'COUNTRIES IN', 'SCANDINAVIA', '15', 'COUNTRIES', '5', 'CONTINENTS']);
+  });
+});
 
 describe('drawShareCard', () => {
   it('draws a 1080 × 1350 PNG with the kicker, title, numbers, names and the site', async () => {
