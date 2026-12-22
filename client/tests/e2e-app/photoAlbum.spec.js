@@ -195,11 +195,11 @@ test.describe('The photo album', () => {
       expect(Math.abs(tile.width - boxes[0].width)).toBeLessThan(1);
       expect(Math.abs(tile.width / tile.height - 4 / 3)).toBeLessThan(0.02);
     }
-    // The picture fills its tile, inside the landmark cards' white frame, 4px a side (19 Dec 2026)
+    // The picture fills its tile with no frame (21 Dec 2026, the user's wish)
     const first = tiles.first();
     const [tile, picture] = await Promise.all([first.boundingBox(), first.locator('img').boundingBox()]);
-    expect(Math.abs(tile.width - picture.width - 8)).toBeLessThan(1);
-    await expect(first).toHaveCSS('border-top-width', '4px');
+    expect(Math.abs(tile.width - picture.width)).toBeLessThan(1);
+    await expect(first).toHaveCSS('border-top-width', '0px');
     await expect(album.locator('[data-album-photo="photo-eiffel"] [data-album-caption]')).toHaveText('Eiffel Tower, France');
   });
 
@@ -432,7 +432,7 @@ test.describe('The photo album', () => {
     await viewSelect(album).selectOption({ label: 'By country' });
     const folder = album.locator('[data-photo-folder]').first();
     await expect(folder).toHaveCSS('border-top-width', '4px');
-    await expect(folder).toHaveCSS('border-top-color', 'rgb(255, 255, 255)');
+    await expect(folder).toHaveCSS('border-top-color', 'color(srgb 0.997176 0.987294 0.972471)');
     await straight(folder);
   });
 });

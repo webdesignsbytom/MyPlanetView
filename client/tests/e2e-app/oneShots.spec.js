@@ -84,7 +84,7 @@ test('an item is ticked with when, where and who, and shows on its country’s t
   for (const key of ['puffin', 'bald-eagle']) {
     const print = card(panel, key).locator('button > span').first().locator(':scope > *').first();
     await expect(print).toHaveCSS('border-top-width', '4px');
-    await expect(print).toHaveCSS('border-top-color', 'rgb(255, 255, 255)');
+    await expect(print).toHaveCSS('border-top-color', 'color(srgb 0.997176 0.987294 0.972471)');
     await expect(print).toHaveCSS('border-top-left-radius', '0px');
     await expect(print).toHaveCSS('transform', 'none');
   }

@@ -63,11 +63,18 @@ const photo = (key, country, day) => ({ file: jpg(`${key}.jpg`), key, takenAt: `
 // France: three photos, one on the map from an earlier scan, room for one more of its 30
 const FOUND = [photo('fr-1', 'FR', '2015-03-12'), photo('fr-2', 'FR', '2016-04-01'), photo('fr-3', 'FR', '2019-04-02'), photo('it-1', 'IT', '2012-08-01')];
 const RESULT = { total: 6, read: 6, others: 1, noLocation: 1, atSea: 1, found: FOUND, stopped: false };
+// The countries added during a test: the map has them when it's loaded again
+let addedCodes = [];
 const mapDetail = (id) => ({
-  map: { id, role: id === 'm-1' ? 'OWNER' : 'CO_OWNER', splitUk: false, visits: [{ countryCode: 'FR', status: 'VISITED' }], photoCounts: { FR: 29 }, uploadRules: { photosPerCountry: 30 } },
+  map: { id, role: id === 'm-1' ? 'OWNER' : 'CO_OWNER', splitUk: false, visits: [{ countryCode: 'FR', status: 'VISITED' }, ...addedCodes.map((countryCode) => ({ countryCode, status: 'VISITED' }))], photoCounts: { FR: 29 }, uploadRules: { photosPerCountry: 30 } },
 });
 
 let upgrade;
+const fillOk = (result) =>
+  quickFillVisits.mockImplementation(async (id, codes) => {
+    addedCodes.push(...codes);
+    return result;
+  });
 const open = (at = SCAN_PAGE_URL) => renderPage(<ScanPage />, { path: SCAN_PAGE_URL, at, auth: signedIn() });
 const pickFolder = (files = [jpg('a.jpg')]) => {
   fireEvent.change(document.querySelector('[data-scan-folder]'), { target: { files } });
@@ -75,13 +82,14 @@ const pickFolder = (files = [jpg('a.jpg')]) => {
 };
 const countries = () => [...document.querySelectorAll('[data-scan-country]')].map((li) => li.getAttribute('data-scan-country'));
 const colourIn = async () => {
-  await waitFor(() => expect(countries()).toEqual(['IT', 'FR']));
-  fireEvent.click(await screen.findByText('Add 2 countries to my map'));
-  await screen.findByText('1 country added to your map, 2 countries given their first visit from your photos.');
+  await waitFor(() => expect(countries()).toEqual(['IT']));
+  fireEvent.click(await screen.findByText('Add 1 country to my map'));
+  expect((await screen.findAllByText('1 country added to your map, 2 countries given their first visit from your photos.')).length).toBeGreaterThan(0);
 };
 
 beforeEach(() => {
   vi.clearAllMocks();
+  addedCodes = [];
   upgrade = { open: vi.fn(), fromError: vi.fn(() => false), available: true };
   useUpgradeDialog.mockReturnValue(upgrade);
   useMustVerifyEmail.mockReturnValue(false);
@@ -91,7 +99,7 @@ beforeEach(() => {
   getMapTrips.mockResolvedValue({ trips: [] });
   getScannedPhotos.mockResolvedValue({ photos: ['fr-1'] });
   scanPhotos.mockResolvedValue(RESULT);
-  quickFillVisits.mockResolvedValue({ added: 1, dated: 2 });
+  fillOk({ added: 1, dated: 2 });
 });
 
 describe('ScanPage', () => {
@@ -110,13 +118,13 @@ describe('ScanPage', () => {
   it('reads the folder and lists the countries found, all ticked, the earliest first', async () => {
     open(`${SCAN_PAGE_URL}?map=m-2`);
     const files = pickFolder();
-    await waitFor(() => expect(countries()).toEqual(['IT', 'FR']));
+    await waitFor(() => expect(countries()).toEqual(['IT']));
     expect(scanPhotos).toHaveBeenCalledWith(files, expect.objectContaining({ signal: expect.any(AbortSignal) }));
     expect(document.querySelector('[data-scan-found]').getAttribute('data-scan-found')).toBe('4');
     expect(document.querySelector('[data-scan-summary]').textContent).toContain('1 photo with no location.');
     expect([...document.querySelectorAll('[data-scan-country] input')].every((input) => input.checked)).toBe(true);
     // France is on the map already
-    expect(document.querySelector('[data-scan-country="FR"]').textContent).toContain('· on your map');
+    expect(document.querySelector('[data-scan-already]').getAttribute('data-scan-already')).toBe('FR');
     expect(screen.getByLabelText('Add them to').value).toBe('m-2');
     // The maps you own or co-own, never one you only edit
     expect([...screen.getByLabelText('Add them to').options].map((o) => o.value)).toEqual(['m-1', 'm-2']);
@@ -164,7 +172,7 @@ describe('ScanPage', () => {
     getMap.mockImplementation((id) => (id === 'm-2' ? new Promise((resolve) => (finish = () => resolve(mapDetail(id)))) : Promise.resolve(mapDetail(id))));
     open();
     pickFolder();
-    await waitFor(() => expect(countries()).toEqual(['IT', 'FR']));
+    await waitFor(() => expect(countries()).toEqual(['IT']));
     fireEvent.change(screen.getByLabelText('Add them to'), { target: { value: 'm-2' } });
     const loading = await waitFor(() => {
       const box = document.querySelector('[data-scan-map-loading]');
@@ -177,7 +185,7 @@ describe('ScanPage', () => {
     expect(screen.getByLabelText('Add them to').value).toBe('m-2');
     expect(countries()).toEqual([]);
     finish();
-    await waitFor(() => expect(countries()).toEqual(['IT', 'FR']));
+    await waitFor(() => expect(countries()).toEqual(['IT']));
     expect(document.querySelector('[data-scan-map-loading]')).toBeNull();
   });
 
@@ -186,7 +194,7 @@ describe('ScanPage', () => {
     pickFolder();
     await colourIn();
     expect(quickFillVisits).toHaveBeenCalledWith('m-1', ['IT', 'FR'], { IT: '2012-08-01', FR: '2015-03-12' });
-    expect(trackCountriesMarked).toHaveBeenCalledWith({ status: 'VISITED', count: 2, method: 'photo_scan' });
+    expect(trackCountriesMarked).toHaveBeenCalledWith({ status: 'VISITED', count: 1, method: 'photo_scan' });
     expect(forgetMapLists).toHaveBeenCalled();
     // Step 3: Italy's one photo; France's room for one (29 of 30), one on the map already
     await waitFor(() => expect(document.querySelectorAll('[data-scan-upload]').length).toBe(2));
@@ -199,12 +207,13 @@ describe('ScanPage', () => {
   });
 
   it('colours in only the countries left ticked', async () => {
+    scanPhotos.mockResolvedValue({ ...RESULT, found: [...FOUND, photo('jp-1', 'JP', '2018-05-10')] });
     open();
     pickFolder();
-    await waitFor(() => expect(countries()).toEqual(['IT', 'FR']));
-    fireEvent.click(document.querySelector('[data-scan-country="FR"] input'));
+    await waitFor(() => expect(countries()).toEqual(['IT', 'JP']));
+    fireEvent.click(document.querySelector('[data-scan-country="JP"] input'));
     fireEvent.click(screen.getByText('Add 1 country to my map'));
-    await waitFor(() => expect(quickFillVisits).toHaveBeenCalledWith('m-1', ['IT'], { IT: '2012-08-01' }));
+    await waitFor(() => expect(quickFillVisits).toHaveBeenCalledWith('m-1', ['IT', 'FR'], { IT: '2012-08-01', FR: '2015-03-12' }));
   });
 
   it('uploads the chosen countries’ photos, then opens the upgrade dialog for the ones left out', async () => {
@@ -218,13 +227,15 @@ describe('ScanPage', () => {
     pickFolder();
     await colourIn();
     await waitFor(() => expect(document.querySelectorAll('[data-scan-upload]').length).toBe(2));
-    // Only France's
-    fireEvent.click(document.querySelector('[data-scan-upload="IT"] input'));
-    fireEvent.click(screen.getByText('Upload 1 photo'));
+    // Every country added goes: no ticks in Step 3
+    fireEvent.click(screen.getByText('Upload 2 photos'));
     await waitFor(() => expect(document.querySelector('[data-scan-stage]').getAttribute('data-scan-stage')).toBe('done'));
     const [{ mapId, plan, uploadRules }] = runScanUpload.mock.calls[0];
     expect(mapId).toBe('m-1');
-    expect(plan.map((row) => [row.code, row.send.map((p) => p.key)])).toEqual([['FR', ['fr-2']]]);
+    expect(plan.map((row) => [row.code, row.send.map((p) => p.key)])).toEqual([
+      ['IT', ['it-1']],
+      ['FR', ['fr-2']],
+    ]);
     expect(uploadRules).toEqual({ photosPerCountry: 30 });
     expect(document.querySelector('[data-scan-sent]').getAttribute('data-scan-sent')).toBe('1');
     expect(document.querySelector('[data-scan-full]').getAttribute('data-scan-full')).toBe('1');
@@ -256,7 +267,7 @@ describe('ScanPage: the photos’ trips', () => {
 
   it('puts the photos on the map’s trips their days fall in, and offers a run of photos as a new trip', async () => {
     scanPhotos.mockResolvedValue({ ...RESULT, found: [...FOUND, ...JAPAN] });
-    quickFillVisits.mockResolvedValue({ added: 2, dated: 2 });
+    fillOk({ added: 2, dated: 2 });
     getMap.mockImplementation((id) =>
       Promise.resolve({ map: { ...mapDetail(id).map, photoCounts: {}, uploadRules: { photosPerCountry: 200 }, stats: { homeCountryCode: 'GB' } } }),
     );
@@ -266,8 +277,8 @@ describe('ScanPage: the photos’ trips', () => {
     runScanUpload.mockResolvedValue({ stage: 'done', sent: 13, full: 0 });
     open();
     pickFolder();
-    await waitFor(() => expect(countries()).toEqual(['IT', 'FR', 'JP']));
-    fireEvent.click(await screen.findByText('Add 3 countries to my map'));
+    await waitFor(() => expect(countries()).toEqual(['IT', 'JP']));
+    fireEvent.click(await screen.findByText('Add 2 countries to my map'));
     await waitFor(() => expect(document.querySelector('[data-scan-trips]')).toBeTruthy());
     const existing = document.querySelector('[data-scan-trip="trip-it"]');
     expect(existing.textContent).toContain('Put 1 photo on Italian summer');
@@ -320,7 +331,7 @@ describe('ScanPage: photos with no location', () => {
 
   it('adds a folder given a country to the map with its first photo’s day, and uploads its photos there', async () => {
     runScanUpload.mockResolvedValue({ stage: 'done', sent: 3, full: 0 });
-    quickFillVisits.mockResolvedValue({ added: 2, dated: 2 });
+    fillOk({ added: 2, dated: 2 });
     open();
     pickFolder();
     await waitFor(() => expect(folderRow('travel/bali')).toBeTruthy());
@@ -349,12 +360,12 @@ describe('ScanPage: photos with no location', () => {
     fireEvent.click(screen.getByText('Add 1 country to my map'));
     await waitFor(() => expect(document.querySelector('[data-scan-saved]')).toBeTruthy());
     choose('travel/philippines', 'PH');
-    await waitFor(() => expect(countries()).toEqual(['IT', 'PH']));
+    await waitFor(() => expect(countries()).toEqual(['PH']));
     expect(document.querySelector('[data-scan-saved]')).toBeNull();
-    expect(screen.getByText('Add 2 countries to my map')).toBeTruthy();
+    expect(screen.getByText('Add 1 country to my map')).toBeTruthy();
     // Back to "Not sure" leaves it out again
     choose('travel/philippines', '');
-    await waitFor(() => expect(countries()).toEqual(['IT']));
+    await waitFor(() => expect(countries()).toEqual([]));
   });
 
   it('offers the UK’s nations on a map that splits the UK', async () => {
@@ -388,8 +399,8 @@ describe('ScanPage: a new country’s celebration', () => {
     scanPhotos.mockResolvedValue({ ...RESULT, found: [...FOUND, photo('jp-1', 'JP', '2018-05-10')] });
     open();
     pickFolder();
-    await waitFor(() => expect(countries()).toEqual(['IT', 'FR', 'JP']));
-    fireEvent.click(screen.getByText('Add 3 countries to my map'));
+    await waitFor(() => expect(countries()).toEqual(['IT', 'JP']));
+    fireEvent.click(screen.getByText('Add 2 countries to my map'));
     await waitFor(() => expect(celebrating()).toEqual(['IT']));
     const dialog = document.querySelector('[data-celebration]');
     expect(dialog.getAttribute('data-celebration')).toBe('country');
@@ -408,7 +419,7 @@ describe('ScanPage: a new country’s celebration', () => {
     scanPhotos.mockResolvedValue({ ...RESULT, found: [...FOUND, photo('jp-1', 'JP', '2018-05-10'), photo('pe-1', 'PE', '2019-01-01')] });
     open();
     pickFolder();
-    fireEvent.click(await screen.findByText('Add 4 countries to my map'));
+    fireEvent.click(await screen.findByText('Add 3 countries to my map'));
     await waitFor(() => expect(celebrating()).toEqual(['IT']));
     fireEvent.click(screen.getByText('Skip the other 2'));
     await waitFor(() => expect(celebrating()).toEqual([]));
@@ -418,8 +429,7 @@ describe('ScanPage: a new country’s celebration', () => {
     scanPhotos.mockResolvedValue({ ...RESULT, found: FOUND.filter((p) => p.country === 'FR') });
     open();
     pickFolder();
-    fireEvent.click(await screen.findByText('Add 1 country to my map'));
-    await waitFor(() => expect(document.querySelector('[data-scan-saved]')).toBeTruthy());
+    expect(await screen.findByText('France is on your map already.')).toBeTruthy();
     expect(celebrating()).toEqual([]);
   });
 
@@ -435,7 +445,7 @@ describe('ScanPage: a new country’s celebration', () => {
 });
 
 describe('ScanPage: step 3 is one card', () => {
-  const stepThrees = () => [...document.querySelectorAll('main section')].filter((s) => /Step 3/.test(s.textContent));
+  const stepThrees = () => [...document.querySelectorAll('[data-scan-step="upload"]')];
 
   it('shows the upload’s progress and result in the card, the countries only while some are left to send', async () => {
     let finish;
@@ -472,9 +482,8 @@ describe('ScanPage: step 3 is one card', () => {
     open();
     pickFolder();
     await colourIn();
-    // Italy's only: France's one with room stays to send
-    fireEvent.click(await waitFor(() => document.querySelector('[data-scan-upload="FR"] input')));
-    fireEvent.click(screen.getByText('Upload 1 photo'));
+    // Both countries go; the ones left out of the run (the plan's cap) stay to send
+    fireEvent.click(await screen.findByText('Upload 2 photos'));
     await waitFor(() => expect(document.querySelector('[data-scan-stage]')?.getAttribute('data-scan-stage')).toBe('done'));
     expect(stepThrees()).toHaveLength(1);
     expect(document.querySelector('[data-scan-run]')).toBeTruthy();

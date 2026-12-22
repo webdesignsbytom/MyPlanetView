@@ -7,7 +7,8 @@ import { test, expect, openMap, openTool, openTrips } from './fixtures.js';
 // bucket list item done with photos (the kiss at the top of the Eiffel Tower), and trips with
 // covers.
 
-const WHITE = 'rgb(255, 255, 255)';
+// 22 Dec 2026, the user's wish: the print edge is 82% white, 18% the atlas paper (--photo-white)
+const WHITE = 'color(srgb 0.997176 0.987294 0.972471)';
 
 /** Every frame in `frames` drawn white on all four sides. */
 async function expectWhiteFrames(frames) {
