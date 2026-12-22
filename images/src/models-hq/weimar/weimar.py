@@ -93,7 +93,10 @@ def wing(x0, x1, side):
         K.window(xe + side * 0.18, y, 1.2, 1.5, 2.5, side, 0.0, shape='round', frame='trim', glass='glass', sill=True, bars=False)
         K.window(xe, y, 6.4, 1.5, 2.7, side, 0.0, frame='trim', glass='glass', sill=True, hood='pediment')
         K.window(xe, y, 11.4, 1.4, 2.2, side, 0.0, frame='trim', glass='glass', sill=True, hood='cornice')
-    K.chimney(x0 + (x1 - x0) * 0.3, y1 - 2.0, h + 2.0, 3.6, w=0.9, role='front', cap='trim')
+    cx, cy = x0 + (x1 - x0) * 0.3, y1 - 2.0                                  # a chimney: its stack, cap and pot
+    K.box('front', cx - 0.45, cy - 0.45, cx + 0.45, cy + 0.45, h + 2.0, h + 5.55)
+    K.box('trim', cx - 0.57, cy - 0.57, cx + 0.57, cy + 0.57, h + 5.35, h + 5.6)
+    K.box('trim', cx - 0.15, cy - 0.15, cx + 0.15, cy + 0.15, h + 5.55, h + 5.95)
 
 
 wing(-18.0, -9.5, -1.0)
@@ -210,7 +213,7 @@ K.people([(-4.0, -16.5), (-2.5, -17.0), (6.8, -12.0), (-10.0, -4.0), (10.5, -6.0
           (0.5, -18.5), (-6.0, -19.5), (7.0, -20.0), (16.0, -15.0), (-15.0, 0.0)], PL.people_scale(), seed=1857)
 K.build({'front': M['wmFront'], 'rust': M['wmRust'], 'trim': M['wmTrim'], 'slate': M['wmSlate'], 'lead': M['wmLead'], 'granite': M['wmGranite'],
          'graniteDark': M['wmGraniteDark'], 'bronze': M['wmBronze'], 'gilt': M['wmGilt'], 'glass': M['wmGlass'], 'door': M['wmDoor'],
-         'shade': M['wmShade'], 'iron': M['wmIron'], 'lampGlass': M['wmLampGlass'], 'brick': M['wmFront']})
+         'shade': M['wmShade'], 'iron': M['wmIron'], 'lampGlass': M['wmLampGlass']})
 
 R = Matrix.Rotation(math.radians(-8.0), 4, 'Z')
 for ob in [land] + list(set(bpy.data.objects) - BEFORE):

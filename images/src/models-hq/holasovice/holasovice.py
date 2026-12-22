@@ -16,7 +16,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(1840)
-PL = Plan(0.038, origin=(0.0, 3.0))
+PL = Plan(0.048, origin=(0.0, 8.0))
 S = PL.S
 
 PAINTS = ['#f2efe6', '#ead08a', '#e8b9a8', '#b9cfa2', '#b4c8d8', '#efd9b0']
@@ -35,7 +35,7 @@ M['hoIron'] = material('hoIron', '#2e3134', 0.5, metallic=0.6)
 M['hoCopper'] = cavity(material('hoCopper', '#5f8a78', 0.55, vary='#6b9784', vary_scale=10, metallic=0.3), 0.02, 0.5)
 
 GY = 11.0                                   # the back row's gable fronts
-POND = (-12.0, -4.0, 6.5, 3.6)
+POND = (-11.0, -15.0, 6.0, 3.2)
 WL = -0.5
 
 # the gable's half outline, (u from the middle, z), from the eaves to the top
@@ -63,7 +63,7 @@ def pick(z, nz, x, y):
     t = pond_t(X, Y)
     if t < 1.0:
         return 2 if gh(X, Y) <= WL + 0.01 else 3
-    if 8.0 < Y < GY or -12.5 < Y < -9.0 or (abs(X) > 21.0 and -12.5 < Y < GY) or abs(X - 6.0) < 1.0 and -9.0 < Y < -2.0:
+    if 8.0 < Y < GY or -9.5 < Y < -6.0 or (abs(X) > 20.5 and -9.5 < Y < GY) or (abs(X - 6.0) < 1.0 and -6.0 < Y < -2.0):
         return 1
     return 0
 
@@ -129,12 +129,12 @@ def gateway(xa, ya, xb, yb, nx, ny, paint):
 x = -24.0
 for k in range(4):
     paint = f'paint{(k * 2 + 1) % len(PAINTS)}'
-    farmhouse(x + 3.6, GY, 7.2, 13.0, 0.0, -1.0, paint)
+    farmhouse(x + 3.6, GY, 7.2, 10.0, 0.0, -1.0, paint)
     gateway(x + 7.2, GY, x + 12.0, GY, 0.0, -1.0, f'paint{(k * 2 + 2) % len(PAINTS)}')
     x += 12.0
 for sx, paint in ((-1, 'paint4'), (1, 'paint2')):
-    farmhouse(sx * 24.5, -3.5, 7.0, 9.0, -sx, 0.0, paint)
-    gateway(sx * 24.5, 0.0, sx * 24.5, 4.5, -sx, 0.0, 'paint0')
+    farmhouse(sx * 23.0, 2.5, 7.0, 6.0, -sx, 0.0, paint)
+    gateway(sx * 23.0, 6.0, sx * 23.0, 10.5, -sx, 0.0, 'paint0')
 
 # ------------------------------------------------------------------ the chapel of St John of Nepomuk, its bell turret
 CXc, CYc = 6.0, -2.0
@@ -158,13 +158,13 @@ lathe('chapelCap', M['hoCopper'], [(1.05 * S, 0.0), (1.1 * S, 0.3 * S), (0.75 * 
 bar('chapelCross', M['hoIron'], PL.p(CXc, CYc + 2.4, 12.5), PL.p(CXc, CYc + 2.4, 13.4), 0.08 * S)
 
 # ------------------------------------------------------------------ lindens, the wayside cross, people
-for k, (x, y) in enumerate(((-3.0, 2.0), (15.0, 3.0), (-19.0, 4.0), (13.0, -6.0), (-22.0, -18.0), (18.0, -19.0), (0.0, -20.0))):
+for k, (x, y) in enumerate(((-3.0, 2.0), (15.0, 3.0), (-16.0, 3.0), (13.0, -4.5), (-19.0, -12.0), (15.0, -14.0), (2.0, -16.0))):
     p = PL.p(x, y, 0.0)
     tree(f'linden{k}', p.x, p.y, h=rng.uniform(7.5, 9.0) * S, r=rng.uniform(2.4, 3.0) * S, z=p.z, mat='leaf')
-K.box('stone', -6.4, -11.0, -5.6, -10.2, 0.0, 0.6)
-bar('crossPost', M['hoIron'], PL.p(-6.0, -10.6, 0.6), PL.p(-6.0, -10.6, 3.2), 0.12 * S)
-bar('crossArm', M['hoIron'], PL.p(-6.6, -10.6, 2.5), PL.p(-5.4, -10.6, 2.5), 0.1 * S)
-K.people([(-10.0, 9.5), (2.0, 9.6), (14.0, 9.4), (-4.0, -10.5), (9.0, -11.0), (6.3, -4.5), (-17.0, -8.0), (21.5, -2.0)], PL.people_scale(), seed=1840)
+K.box('stone', -2.4, -12.0, -1.6, -11.2, 0.0, 0.6)
+bar('crossPost', M['hoIron'], PL.p(-2.0, -11.6, 0.6), PL.p(-2.0, -11.6, 3.2), 0.12 * S)
+bar('crossArm', M['hoIron'], PL.p(-2.6, -11.6, 2.5), PL.p(-1.4, -11.6, 2.5), 0.1 * S)
+K.people([(-10.0, 9.5), (2.0, 9.6), (14.0, 9.4), (-4.0, -8.0), (9.0, -7.5), (6.3, -4.5), (-17.0, -7.0), (19.5, 1.0), (-5.0, -14.0)], PL.people_scale(), seed=1840)
 roles = {f'paint{k}': M[f'hoPaint{k}'] for k in range(len(PAINTS))}
 roles.update({'white': M['hoWhite'], 'tile': M['hoTile'], 'stone': M['hoStone'], 'wood': M['hoWood'], 'glass': M['hoGlass'], 'shade': M['shadow'],
               'trim': M['hoWhite'], 'door': M['hoWood'], 'dark': M['shadow'], 'brick': M['hoWhite']})

@@ -41,7 +41,7 @@ H0 = 7.0                       # the hilltop's level
 OCY = 14.0                     # the Octagon's middle
 AP = 35.0                      # its outer apothem (70 m across)
 AI = 22.0                      # the courtyard's
-SLOPE = (H0 + 2.3) / 30.6      # the hill falling to the front edge
+SLOPE = (H0 + 2.3) / 31.4      # the hill falling to the front edge
 GX, GY, GR = 0.0, -30.0, 8.0   # the grotto's horseshoe
 
 
@@ -95,14 +95,13 @@ BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 
 # ------------------------------------------------------------------ the Octagon: three storeys round its courtyard
-STOREYS = ((0.0, 11.0, AP, 'tuff'), (11.0, 21.0, AP - 0.4, 'ashlar'), (21.0, 31.0, AP - 0.8, 'ashlar'))
-for z0, z1, ap, role in STOREYS:
-    K.band(role, octagon(AI), H0 + z0 - (0.5 if z0 == 0.0 else 0.05), H0 + z1, ap - AI)
+for z0, z1, ap, role in ((-0.5, 11.0, AP, 'tuff'), (10.95, 21.0, AP - 0.4, 'ashlar'), (20.95, 31.0, AP - 0.8, 'ashlar')):
+    K.band(role, octagon(AI), H0 + z0, H0 + z1, ap - AI)
 K.band('tuff', octagon(AP - 0.01), H0 - 0.5, H0 + 1.4, 0.6)                    # the rough plinth
 for z, ap in ((11.0, AP), (21.0, AP - 0.4)):
     K.cornice('trim', octagon(ap), H0 + z + 0.5, out=0.6, h=0.9)
 K.cornice('trim', octagon(AP - 0.8), H0 + 31.0, out=1.0, h=1.3)
-for z0, z1, ap, role in STOREYS:                                                # the courtyard's side
+for z1 in (11.0, 21.0, 31.0):                                                   # the courtyard's side
     K.band('trim', octagon(AI + 0.01), H0 + z1 - 0.6, H0 + z1, -0.4)
 for cx, cy, nx, ny, a, b in octa_faces(AP):
     tx, ty = -ny, nx
@@ -162,10 +161,9 @@ K.box('tuff', -1.5, PY - 1.5, 1.5, PY + 1.5, ZP + 0.55, ZP + 2.6)
 K.box('trim', -1.85, PY - 1.85, 1.85, PY + 1.85, ZP + 2.55, ZP + 3.0)
 src = import_model('st-cyril', 'herculesScan')
 stand_sourced(src, cut=0.2, turn=180.0, height=8.3 * S, z=0.0, mat=M['hkCopper'], report=False)
-src.matrix_world = Matrix.Translation(PL.p(0.0, PY, ZP + 3.0)) @ Matrix.Rotation(-math.pi / 2 + math.pi / 2 - 0.3, 4, 'Z')
+src.matrix_world = Matrix.Translation(PL.p(0.0, PY, ZP + 3.0)) @ Matrix.Rotation(-0.3, 4, 'Z')      # facing down the hill, turned a little
 
 # ------------------------------------------------------------------ the trick-water grotto: its horseshoe of niches, the artichoke basin and fountain
-bm = K.bm('tuff')
 ring_out, ring_in = [], []
 for k in range(25):
     a = math.pi * k / 24
@@ -177,7 +175,7 @@ K.solid('trim', [(x, y) for x, y in ring_out] + list(reversed(ring_in)), H0 + 0.
 for k in range(7):                                                               # the niches round the horseshoe
     a = math.pi * (k + 0.5) / 7
     nx, ny = -math.cos(a), -math.sin(a)
-    K.window(GX + GR * math.cos(a), GY + GR * math.sin(a), 5.3, 1.8, 2.8, nx, ny, shape='round', frame='trim', glass='shade', sill=False, bars=False)
+    K.window(GX + GR * math.cos(a), GY + GR * math.sin(a), 5.4, 1.8, 2.0, nx, ny, shape='round', frame='trim', glass='shade', sill=False, bars=False)
 K.parapet([(GX + (GR + 0.7) * math.cos(math.pi * k / 12), GY + (GR + 0.7) * math.sin(math.pi * k / 12)) for k in range(13)], H0 + 1.3, h=1.0, spacing=0.6, role='trim')
 annulus('artichokeKerb', M['hkTrim'], 3.4 * S, 2.9 * S, PL.p(0, 0, 4.9).z, PL.p(0, 0, 5.6).z, segs=40, center=PL.xy(GX, GY + 2.5))
 cylinder('artichokeWater', M['hkWater'], 2.95 * S, 0.55 * S, PL.p(GX, GY + 2.5, 4.95), segs=40)
@@ -192,13 +190,17 @@ for k in range(26):
 K.band('trim', [(-4.6, GY - 6.2), (4.6, GY - 6.2), (4.6, GY - 2.2), (-4.6, GY - 2.2)], 3.3, 3.95, 0.45)
 K.box('pool', -4.6, GY - 6.2, 4.6, GY - 2.2, 3.0, 3.75)
 K.box('foam', -0.8, GY - 2.3, 0.8, GY - 1.9, 3.7, 4.9)
+for sx in (-1, 1):                                                               # the plateau's retaining walls
+    xa, xb = sorted((sx * 9.5, sx * 10.2))
+    K.box('tuff', xa, GY - 6.5, xb, GY - 0.6, 2.8, 5.4)
+    K.box('trim', xa - 0.1, GY - 6.6, xb + 0.1, GY - 0.5, 5.35, 5.7)
 
 # ------------------------------------------------------------------ the great cascades: the main and side cascades, the walls, the stairs either side, the basin
-Y0, Y1 = GY - 6.5, -54.4
+Y0, Y1 = GY - 6.5, -55.4
 Z0 = 3.3
-STEP = 1.5
-N = int((Y0 - Y1) / STEP)
-BASIN = (12, 14)                     # the steps the basin half-way down takes
+N = 12
+STEP = (Y0 - Y1) / N
+BASIN = (5, 7)                       # the steps the basin half-way down takes
 
 
 def level(i):
@@ -237,9 +239,6 @@ for i in range(N):                                                              
     y = Y0 - (i + 1) * STEP
     for x0, x1 in ((-2.75, 2.75), (-4.9, -3.15), (3.15, 4.9)):
         K.box('foam', x0, y - 0.2, x1, y + 0.25, level(i + 1) - 0.1, level(i) + 0.06)
-bx0, bx1 = BASIN
-K.band('trim', [(-9.0, Y0 - bx1 * STEP), (9.0, Y0 - bx1 * STEP), (9.0, Y0 - bx0 * STEP), (-9.0, Y0 - bx0 * STEP)], level(bx0) - 0.4, level(bx0) + 0.5, 0.5)
-K.box('pool', -9.0, Y0 - bx1 * STEP, 9.0, Y0 - bx0 * STEP, level(bx0) - 1.5, level(bx0) + 0.02)
 
 # ------------------------------------------------------------------ the Bergpark's woods, people
 TREES = [(-22.0, -20.0), (-27.0, -30.0), (-21.0, -40.0), (-32.0, -38.0), (-38.0, -22.0), (-46.0, -12.0), (-19.0, -48.0), (-30.0, -46.0),
@@ -254,7 +253,11 @@ for k, (x, y) in enumerate(TREES):
         fir(f'fir{k}', p.x, p.y, h=h * 1.2 * S, r=2.6 * S, z=p.z)
     else:
         tree(f'beech{k}', p.x, p.y, h=h * S, r=4.0 * S, z=p.z, mat='leafDark' if k % 2 else 'leaf')
-spots = [(-8.5, -36.0, gh(-8.5, -36.0)), (9.0, -40.0, gh(9.0, -40.0)), (-6.0, -46.0, level(16) + 0.3), (6.1, -50.0, level(19) + 0.3), (-3.0, GY + 3.5, 5.0),
+def on_stairs(y):
+    return level(int((Y0 - y) / STEP)) + 0.3
+
+
+spots = [(-8.5, -38.0, gh(-8.5, -38.0)), (9.0, -42.0, gh(9.0, -42.0)), (-6.0, -46.0, on_stairs(-46.0)), (6.1, -50.0, on_stairs(-50.0)), (-3.0, GY + 3.5, 5.0),
          (3.5, GY + 4.5, 5.0), (-15.0, -22.0, H0), (14.0, -23.0, H0), (-30.0, -10.0, H0), (31.0, -5.0, H0), (-12.0, -21.8, H0), (5.0, -27.0, H0 + 1.3),
          (-9.0, -20.0, H0 + 31.0), (12.0, -19.0, H0 + 31.0), (-24.0, -8.0, H0 + 31.0)]
 K.people(spots, PL.people_scale(), seed=1717)

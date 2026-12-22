@@ -195,16 +195,18 @@ for x, y, along, slid in ((-9.8, -5.5, True, 0.0), (-13.0, -8.5, True, 0.0), (-1
 
 # ------------------------------------------------------------------ the hippodrome's stands: the podium, its vaulted entrances, the tiers
 TD, TR, NT = 0.85, 0.5, 14                                                  # a tier's depth and rise, and how many
-K.box('seat', STX, -14.0, STX + 1.0, 17.0, -0.3, 2.8)
-for y in (-10.0, -4.0, 2.0, 8.0, 14.0):
+K.box('seat', STX, -13.0, STX + 1.0, 15.5, -0.3, 2.8)
+for y in (-9.5, -3.5, 2.5, 8.5, 13.5):
     K.portal(STX, y, 0.0, 1.6, 2.3, -1.0, 0.0, orders=1, shape='round', frame='dressed', inner='seat', door='shade')
-K.box('dressed', STX - 0.25, -14.0, STX + 1.0, 17.0, 2.8, 3.1)
+K.box('dressed', STX - 0.25, -13.0, STX + 1.0, 15.5, 2.8, 3.1)
 for t in range(NT):
     x0 = STX + 1.0 + TD * t
     x1 = x0 + TD
+    if x1 > PL.reach - 1.5:
+        break
     lim = math.sqrt((PL.reach - 0.8) ** 2 - x1 ** 2)
-    y0 = max(-lim, -14.0 + 0.55 * t + 1.2 * math.sin(1.7 * t))
-    y1 = min(lim, 17.0 - 0.45 * t - 1.0 * math.sin(2.3 * t + 1.0))
+    y0 = max(PL.oy - lim, -14.0 + 0.55 * t + 1.2 * math.sin(1.7 * t))
+    y1 = min(PL.oy + lim, 17.0 - 0.45 * t - 1.0 * math.sin(2.3 * t + 1.0))
     if y1 - y0 > 1.0:
         K.box('seat', x0, y0, x1, y1, -0.3, 3.1 + TR * (t + 1))
         K.box('dressed', x0 - 0.12, y0, x0 + 0.2, y1, 3.0 + TR * (t + 1), 3.18 + TR * (t + 1))
