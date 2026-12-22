@@ -14,6 +14,8 @@ const continentByCode = new Map(COUNTRIES.map((c) => [c.code, c.continent]));
 const COUNTED = ['VISITED', 'LIVED'];
 const HIGHLIGHTS = 6;
 const STAMPS_LISTED = 12;
+// The server's RECAP_MOMENTS_LISTED (utils/recaps.js momentListOf)
+const MOMENTS_LISTED = 8;
 const RANGE_MAX_DAYS = 366;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -128,6 +130,18 @@ function recapOf(map, role, range, year) {
     // The year's reply alone lists every year the map has anything in
     ...(year ? { years: [...years].filter(Boolean).sort((a, b) => b - a) } : {}),
     stamps: { count: stampList.length, landmarks: stampList.slice(0, STAMPS_LISTED) },
+    // The moments listed, by date then title, as the server's momentListOf (22 Dec 2026)
+    momentList: [...yearMoments]
+      .sort((a, b) => String(a.happenedOn ?? '').localeCompare(String(b.happenedOn ?? '')) || String(a.title).localeCompare(String(b.title)))
+      .slice(0, MOMENTS_LISTED)
+      .map((m) => ({
+        id: m.id,
+        kind: m.kind,
+        title: m.title,
+        happenedOn: m.happenedOn ? String(m.happenedOn).slice(0, 10) : null,
+        datePrecision: m.datePrecision ?? null,
+        countryCode: m.countryCode,
+      })),
     highlights,
   };
 }

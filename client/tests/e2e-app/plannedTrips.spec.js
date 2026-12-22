@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, HOME_SHARE_CODE, goInApp, mapReady, openMap, openTool, openTrips, pressCountry, pressTool, sharedMapReady } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, goInApp, mapReady, openMap, openTool, openTrips, planNext, pressCountry, pressTool, sharedMapReady } from './fixtures.js';
 
 // Planned trips on the map (22 Nov 2026, the user's wish): a place a planned trip goes to gets
 // its own outline (never a visited one, whose look stays as it is), the map key says so, its
@@ -29,10 +29,14 @@ test('a planned trip’s places are outlined, listed on their tickets, and a tri
   await expect(germany.getByRole('region', { name: /Planned trip/ })).toHaveCount(0);
   await germany.getByRole('button', { name: 'Plan a trip' }).click();
   const plan = page.getByRole('dialog', { name: 'Plan a trip', exact: true });
-  await expect(plan.locator('[data-plan-trip-first-stop]')).toHaveText('First stop: Germany');
-  await expect(plan.getByRole('textbox', { name: 'Title' })).toHaveValue('Trip to Germany');
+  await expect(plan.locator('[data-plan-trip-name]')).toHaveText('Trip to Germany');
+  await expect(plan.locator('[data-trip-stop]')).toHaveText([/Stop 1: Germany/]);
+  await planNext(plan);
   await plan.getByLabel(/^From/).fill('2027-09-01');
   await plan.getByLabel(/^To\b/).fill('2027-09-08');
+  await expect(plan.locator('[data-plan-trip-facts]')).toHaveText('1 – 8 Sept 2027 · 8 days · 1 stop');
+  await planNext(plan);
+  await expect(plan.getByRole('textbox', { name: 'Title' })).toHaveValue('Trip to Germany');
   await plan.getByRole('button', { name: 'Create trip', exact: true }).click();
 
   await expect(page).toHaveURL(/\/trips\/[^/]+$/);
@@ -57,7 +61,9 @@ test('the trip planned to a place, its moments and its album are evenly spaced o
   await openMap(page);
   let france = await openFrance();
   await france.getByRole('button', { name: 'Plan a trip' }).click();
-  await page.getByRole('dialog', { name: 'Plan a trip', exact: true }).getByRole('button', { name: 'Create trip', exact: true }).click();
+  const planFrance = page.getByRole('dialog', { name: 'Plan a trip', exact: true });
+  await planNext(planFrance, 2);
+  await planFrance.getByRole('button', { name: 'Create trip', exact: true }).click();
   await expect(page).toHaveURL(/\/trips\/[^/]+$/);
   await page.getByRole('link', { name: `Back to ${HOME_MAP}` }).click();
   await mapReady(page);
@@ -88,9 +94,9 @@ test('the trip planned to a place, its moments and its album are evenly spaced o
 });
 
 // 19 Dec 2026, the user's design: the planner "should work a lot like the one shot container", a
-// dialog with the place's landmark across its top, "Plan a trip", its first stop on a ribbon, and
-// the days each with a calendar and a word while empty
-test('“Plan a trip” opens a dialog with the place’s landmark across its top and its first stop on a ribbon', { tag: '@phone' }, async ({ page }) => {
+// dialog with the place's landmark across its top and "Plan a trip"; 23 Dec 2026, "Route, cover and
+// steps": the trip's name and days over the picture, then three steps
+test('“Plan a trip” opens a dialog with the place’s landmark across its top, its trip filling in over it, and three steps', { tag: '@phone' }, async ({ page }) => {
   await openMap(page);
   // From the country list, as Peru is under the map's notes on a phone's opening view
   const list = await openTool(page, 'Country list', 'Countries');
@@ -112,30 +118,52 @@ test('“Plan a trip” opens a dialog with the place’s landmark across its to
   const closeBox = await plan.getByRole('button', { name: 'Close', exact: true }).boundingBox();
   expect(closeBox.y + closeBox.height).toBeLessThan(pictureBox.y + pictureBox.height / 2);
   expect(closeBox.x).toBeGreaterThan(pictureBox.x + pictureBox.width / 2);
-  // The title over the picture's faded foot, as drawn
+  // The title over the picture's foot
   const titleBox = await plan.getByRole('heading', { name: 'Plan a trip', exact: true }).boundingBox();
   expect(titleBox.y).toBeGreaterThan(pictureBox.y + pictureBox.height / 2);
   expect(titleBox.y).toBeLessThan(pictureBox.y + pictureBox.height);
-  await expect(plan.locator('[data-plan-trip-first-stop]')).toHaveText('First stop: Peru');
-  await expect(plan.getByText('Add more stops below, or on your trip page.')).toBeVisible();
-  // The place is the first stop in the planner's list
-  await expect(plan.getByRole('region', { name: /^Stops/ }).getByRole('listitem')).toHaveText([/Stop 1: Peru/]);
-  // A narrow card as drawn (28rem), inside the screen, and the picture inside its gold lines
+  await expect(plan.locator('[data-plan-trip-name]')).toHaveText('Trip to Peru');
+  await expect(plan.locator('[data-plan-trip-steps] li')).toHaveText(['1Where', '2When', '3Name it']);
+  // The place is the first stop on the route
+  await expect(plan.locator('[data-trip-stop]')).toHaveText([/Stop 1: Peru/]);
+  // A narrow card as drawn (28rem, 36rem on a laptop), inside the screen, and the picture across its top
   const planBox = await plan.boundingBox();
-  expect(planBox.width).toBeLessThanOrEqual(448.5);
+  expect(planBox.width).toBeLessThanOrEqual(576.5);
   expect(planBox.y + planBox.height).toBeLessThanOrEqual(page.viewportSize().height);
-  expect(pictureBox.x).toBeGreaterThan(planBox.x + 6);
-  expect(pictureBox.y).toBeGreaterThan(planBox.y + 6);
+  // The picture fills the card's top edge to edge, no padding round it, over the inner gold line
+  expect(pictureBox.x - planBox.x).toBeLessThan(3);
+  expect(pictureBox.y - planBox.y).toBeLessThan(3);
+  expect(pictureBox.x + pictureBox.width).toBeGreaterThan(planBox.x + planBox.width - 3);
 
+  // Opening a stop's form doesn't change it either: the card is one height whatever's inside
+  await plan.getByText('Add a stop', { exact: true }).click();
+  await expect(plan.getByRole('region', { name: 'Add a stop' })).toBeVisible();
+  // The form's top comes to a tenth of the way down the card's scrolling part (tests run with reduced motion, so at once)
+  await expect
+    .poll(async () => {
+      const [form, body] = await Promise.all([plan.getByRole('region', { name: 'Add a stop' }).boundingBox(), plan.locator('[data-modal-body]').boundingBox()]);
+      return Math.abs(form.y - body.y - body.height * 0.1) < 24 || (form.y - body.y) < body.height * 0.1;
+    })
+    .toBe(true);
+  expect(Math.abs((await plan.boundingBox()).height - planBox.height)).toBeLessThan(1.5);
+  await plan.getByText('Cancel the new stop', { exact: true }).click();
+  await planNext(plan);
+  // The card keeps the first step's height as the steps change (23 Dec 2026, the user's wish)
+  expect(Math.abs((await plan.boundingBox()).height - planBox.height)).toBeLessThan(1.5);
+  await planNext(plan);
+  expect(Math.abs((await plan.boundingBox()).height - planBox.height)).toBeLessThan(1.5);
+  await plan.getByRole('button', { name: 'Back', exact: true }).click();
   // The days: a word while empty, the day once there is one, side by side as drawn
   await expect(plan.locator('[data-trip-date-placeholder]')).toHaveText(['Start date', 'End date']);
   await plan.getByLabel(/^From/).fill('2027-09-01');
   await expect(plan.locator('[data-trip-date-placeholder]')).toHaveText(['End date']);
   const [from, to] = [await plan.getByLabel(/^From/).boundingBox(), await plan.getByLabel(/^To\b/).boundingBox()];
-  expect(Math.abs(from.y - to.y)).toBeLessThan(1);
-  // Cancel the navy and "Create trip" the burgundy, side by side and one size
-  const cancel = plan.getByRole('button', { name: 'Cancel', exact: true });
-  const create = plan.getByRole('button', { name: 'Create trip', exact: true });
+  // Side by side on a laptop, one under the other on a phone (23 Dec 2026, the user's wish)
+  if (test.info().project.name === 'phone') expect(to.y).toBeGreaterThan(from.y + from.height);
+  else expect(Math.abs(from.y - to.y)).toBeLessThan(1);
+  // Back the navy and Next the burgundy, side by side and one size
+  const cancel = plan.getByRole('button', { name: 'Back', exact: true });
+  const create = plan.getByRole('button', { name: 'Next', exact: true });
   await expect(cancel).toHaveClass(/btn-paper/);
   await expect(create).toHaveClass(/btn-poster/);
   const [c, k] = [await cancel.boundingBox(), await create.boundingBox()];
@@ -157,15 +185,14 @@ test('the planner takes stops in many countries and several in one, the first on
   await trips.getByRole('button', { name: 'Plan a new trip' }).click();
   const plan = page.getByRole('dialog', { name: 'Plan a trip', exact: true });
   await expect(plan.locator('[data-plan-trip-picture]')).toHaveAttribute('data-plan-trip-picture', 'world');
-  await expect(plan.getByText('Add its stops below, or on your trip page.')).toBeVisible();
-  await plan.getByRole('textbox', { name: 'Title' }).fill('Paris, Nice and Rome');
+  await expect(plan.locator('[data-plan-trip-name]')).toHaveText('Your trip');
 
-  const stops = plan.getByRole('region', { name: /^Stops/ });
+  const stops = plan.locator('[data-plan-trip-stops]');
   const addStop = async (country, { place, landmark, arrive } = {}) => {
-    await stops.getByRole('button', { name: 'Add a stop', exact: true }).click();
+    await stops.getByText('Add a stop', { exact: true }).click();
     const form = stops.getByRole('region', { name: 'Add a stop' });
     // As a ticket's moment form: the plus a red cross while it's open, the focus on its country
-    await expect(stops.getByRole('button', { name: 'Cancel the new stop' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(stops.getByText('Cancel the new stop', { exact: true })).toHaveAttribute('aria-expanded', 'true');
     await expect(form.getByLabel(/^Country/)).toBeFocused();
     await form.getByLabel(/^Country/).selectOption(country);
     if (landmark) await form.getByLabel('Landmark').selectOption({ label: landmark });
@@ -175,24 +202,25 @@ test('the planner takes stops in many countries and several in one, the first on
     await expect(form).toHaveCount(0);
   };
   await addStop('FR', { place: 'Paris', arrive: '2027-05-01' });
-  // The first stop names the ribbon and picks the picture
-  await expect(plan.locator('[data-plan-trip-first-stop]')).toHaveText('First stop: France');
+  // The first stop picks the picture
   await expect(plan.locator('[data-plan-trip-picture]')).toHaveAttribute('data-plan-trip-picture', 'eiffel-tower');
   await expect(plan.locator('[data-plan-trip-credit]')).toContainText(/^Photo: /);
   await addStop('FR', { place: 'Nice' });
   await addStop('IT', { landmark: 'Colosseum' });
-  const rows = stops.getByRole('listitem');
-  await expect(rows).toHaveText([/Stop 1: France — Paris/, /Stop 2: France — Nice/, /Stop 3: Italy — Colosseum/]);
+  const rows = stops.locator('[data-trip-stop]');
+  await expect(rows).toHaveText([/Stop 1: Paris/, /Stop 2: Nice/, /Stop 3: Colosseum/]);
+  await expect(plan.locator('[data-plan-trip-facts]')).toHaveText('3 stops');
   // Focus goes back to the way to add another
-  await expect(stops.getByRole('button', { name: 'Add a stop', exact: true })).toBeFocused();
+  await expect(stops.getByText('Add a stop', { exact: true })).toBeFocused();
 
-  // Rome first: the ribbon and the picture follow
+  // Rome first: the picture follows
   await rows.nth(2).getByRole('button', { name: 'Move stop 3, Italy up' }).click();
   await rows.nth(1).getByRole('button', { name: 'Move stop 2, Italy up' }).click();
-  await expect(rows).toHaveText([/Stop 1: Italy — Colosseum/, /Stop 2: France — Paris/, /Stop 3: France — Nice/]);
-  await expect(plan.locator('[data-plan-trip-first-stop]')).toHaveText('First stop: Italy');
+  await expect(rows).toHaveText([/Stop 1: Colosseum/, /Stop 2: Paris/, /Stop 3: Nice/]);
   await expect(plan.locator('[data-plan-trip-picture]')).not.toHaveAttribute('data-plan-trip-picture', 'eiffel-tower');
 
+  await planNext(plan, 2);
+  await plan.getByRole('textbox', { name: 'Title' }).fill('Paris, Nice and Rome');
   await plan.getByRole('button', { name: 'Create trip', exact: true }).click();
   await expect(page).toHaveURL(/\/trips\/[^/]+$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Paris, Nice and Rome' })).toBeVisible();

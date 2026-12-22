@@ -602,18 +602,16 @@ function SectionsDesign({ narrow }) {
   );
 }
 
-// 6. Live cover: the photo, sharp to its edge, filling in with the trip as it's typed
-function CoverDesign({ narrow }) {
-  const uid = useId();
-  const picture = usePlanTripPicture('PE');
-  const { trip, set, setTrip, stops, add, remove, days, when } = useSampleTrip();
-  const facts = [when, days ? daysWords(days) : '', stopsWords(stops.length)].filter(Boolean).join(' · ');
-  const hero = (titleId) => (
+const tripFacts = (when, days, stopCount) => [when, days ? daysWords(days) : '', stopsWords(stopCount)].filter(Boolean).join(' · ');
+
+// The live cover's top: the photo, dark only under the words, which fill in with the trip
+const coverHero =
+  ({ picture, trip, narrow, facts }) =>
+  (titleId) => (
     <div
       className={`relative mx-2 mt-2 grid overflow-hidden rounded-t-[10px] border-b border-atlas-gold-muted bg-atlas-deep ${narrow ? 'aspect-[5/4]' : 'aspect-[16/11]'}`}
     >
       <StopPhoto picture={picture} />
-      {/* Dark only under the words, so the photo stays itself above them */}
       <span aria-hidden='true' className='absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-photo-stage/95 via-photo-stage/60 to-transparent' />
       <Credit picture={picture} className='absolute left-3 right-16 top-2 text-atlas-cream [text-shadow:0_1px_4px_var(--photo-stage)]' />
       <div className='relative grid content-end gap-1 px-4 pb-4 text-left'>
@@ -625,6 +623,13 @@ function CoverDesign({ narrow }) {
       </div>
     </div>
   );
+
+// 6. Live cover: the photo, sharp to its edge, filling in with the trip as it's typed
+function CoverDesign({ narrow }) {
+  const uid = useId();
+  const picture = usePlanTripPicture('PE');
+  const { trip, set, setTrip, stops, add, remove, days, when } = useSampleTrip();
+  const hero = coverHero({ picture, trip, narrow, facts: tripFacts(when, days, stops.length) });
   return (
     <Frame design='cover' narrow={narrow} hero={hero}>
       <TitleField uid={uid} trip={trip} set={set} />
@@ -996,10 +1001,119 @@ function DaysDesign({ narrow }) {
   );
 }
 
+// 10. The route first (4) under the live cover's top (6), with the three steps (3) under the photo
+function MixDesign({ narrow }) {
+  const uid = useId();
+  const picture = usePlanTripPicture('PE');
+  const { trip, set, stops, add, remove, days, when } = useSampleTrip();
+  const [step, setStep] = useState(0);
+  const last = step === STEPS.length - 1;
+  const totalDays = stops.reduce((sum, stop) => sum + stop.days, 0);
+  const node = 'relative grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3';
+  const hero = coverHero({ picture, trip, narrow, facts: tripFacts(when, days, stops.length) });
+  return (
+    <Frame design='mix' narrow={narrow} hero={hero}>
+      <ol className='relative grid grid-cols-3' aria-label='Steps'>
+        <span aria-hidden='true' className='absolute left-[16.6%] right-[16.6%] top-4 border-t-2 border-dashed border-atlas-gold-muted' />
+        {STEPS.map((name, i) => (
+          <li key={name} className='grid justify-items-center gap-1' aria-current={i === step ? 'step' : undefined}>
+            <span className={i === step ? 'rounded-full outline-2 outline-offset-2 outline-atlas-gold-bright' : ''}>
+              <Disc on={i < step} dashed={i > step}>
+                {i + 1}
+              </Disc>
+            </span>
+            <span className={`text-xs font-semibold uppercase tracking-wide ${i === step ? 'text-atlas-gold-bright' : 'text-atlas-muted'}`}>{name}</span>
+          </li>
+        ))}
+      </ol>
+
+      {step === 0 ? (
+        <section className='grid gap-2' aria-labelledby={`${uid}-route`}>
+          <h5 id={`${uid}-route`} className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-2 ${HEAD}`}>
+            <span>The route</span>
+            <span className='font-main text-xs normal-case tracking-normal text-atlas-muted'>{daysWords(totalDays)} of stops</span>
+          </h5>
+          <ol className='relative grid gap-3'>
+            <span aria-hidden='true' className='absolute bottom-4 left-[0.9375rem] top-4 w-0.5 bg-atlas-gold-muted/70' />
+            <li className={node}>
+              <Disc>
+                <FaHome />
+              </Disc>
+              <span className='text-sm text-atlas-muted'>Home</span>
+            </li>
+            {stops.map((stop, i) => (
+              <li key={stop.id} className={node}>
+                <Disc on>{i + 1}</Disc>
+                {/* A small ticket: the place, then a stub with its days past a dashed perforation */}
+                <span className='relative grid min-w-0 grid-cols-[minmax(0,1fr)_auto] overflow-hidden rounded-lg border border-atlas-gold-muted/70 bg-atlas-raised'>
+                  <span className='grid min-w-0 px-3 py-1.5'>
+                    <span className='truncate font-semibold'>{stop.place}</span>
+                    <span className='truncate text-xs text-atlas-muted'>{countryName(stop.code)}</span>
+                  </span>
+                  <span className='relative grid min-w-14 content-center justify-items-center border-l-2 border-dashed border-atlas-gold-muted/70 px-3 text-center'>
+                    <span className='stub-ticket-notch absolute -top-1.5 -left-[0.4375rem] size-3 rounded-full' aria-hidden='true' />
+                    <span className='stub-ticket-notch absolute -bottom-1.5 -left-[0.4375rem] size-3 rounded-full' aria-hidden='true' />
+                    <span className='font-atlas text-lg font-bold leading-none text-atlas-gold'>{stop.days}</span>
+                    <span className='text-[0.625rem] uppercase tracking-wide text-atlas-muted'>{stop.days === 1 ? 'day' : 'days'}</span>
+                  </span>
+                </span>
+                <RemoveStop stop={stop} onRemove={remove} />
+              </li>
+            ))}
+            <li className={node}>
+              <Disc dashed>
+                <FaPlus />
+              </Disc>
+              <button type='button' onClick={add} className='justify-self-start font-semibold text-atlas-gold underline underline-offset-2 hover:text-atlas-gold-bright'>
+                Add a stop
+              </button>
+            </li>
+            <li className={node}>
+              <Disc>
+                <FaHome />
+              </Disc>
+              <span className='text-sm text-atlas-muted'>Home again</span>
+            </li>
+          </ol>
+        </section>
+      ) : step === 1 ? (
+        <section className='grid gap-3' aria-labelledby={`${uid}-when`}>
+          <h5 id={`${uid}-when`} className={HEAD}>
+            When?
+          </h5>
+          <DateFields uid={uid} trip={trip} set={set} narrow={narrow} />
+          <StatusSelect uid={uid} trip={trip} set={set} />
+        </section>
+      ) : (
+        <section className='grid gap-3' aria-labelledby={`${uid}-name`}>
+          <h5 id={`${uid}-name`} className={HEAD}>
+            Name it
+          </h5>
+          <TitleField uid={uid} trip={trip} set={set} label='Title' />
+          <FormField id={`${uid}-notes`} label='Notes' align='start'>
+            <TextAreaInput value={trip.notes} onChange={set('notes')} rows={3} placeholder='Notes (optional)' />
+          </FormField>
+        </section>
+      )}
+
+      <Buttons
+        back={
+          step ? (
+            <Button quiet onClick={() => setStep(step - 1)}>
+              Back
+            </Button>
+          ) : null
+        }
+        next={last ? null : <Button onClick={() => setStep(step + 1)}>Next</Button>}
+      />
+    </Frame>
+  );
+}
+
 // Under the planner's own top (HeroFrame): the dialog as it is and the first round
 const UNDER_HERO = { now: NowDesign, ticket: TicketDesign, steps: StepsDesign, route: RouteDesign, sections: SectionsDesign };
 // Each with its own top
-const OWN_TOP = { cover: CoverDesign, map: MapDesign, rows: RowsDesign, days: DaysDesign };
+const OWN_TOP = { cover: CoverDesign, map: MapDesign, rows: RowsDesign, days: DaysDesign, mix: MixDesign };
 
 /**
  * The map's "Plan a trip" dialog drawn on the design lab's page (22 Dec 2026, the user's wish: "and

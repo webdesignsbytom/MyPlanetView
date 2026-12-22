@@ -310,4 +310,127 @@ describe('ShareCardPreview’s buttons', () => {
     const words = screen.getByLabelText('Words to go with it');
     expect(words.parentElement.querySelector('[data-words-pencil]').getAttribute('aria-hidden')).toBe('true');
   });
+
+  it('without split, the picture keeps its height on every screen', () => {
+    render(<ShareCardPreview card={CARD} />);
+    const frame = document.querySelector('[data-share-frame]');
+    expect(frame.className).toContain('h-[clamp(11rem,calc(100dvh-34rem),20rem)]');
+    expect(frame.className.split(' ')).not.toContain('w-full');
+  });
+
+  it('without split, the words are in the post and nothing is beside it', () => {
+    render(
+      <ShareCardPreview card={CARD} options={<p data-test-options=''>Choice</p>}>
+        <p data-test-more=''>More</p>
+      </ShareCardPreview>,
+    );
+    const outer = document.querySelector('[data-share-picture]');
+    expect(outer.hasAttribute('data-share-split')).toBe(false);
+    expect(outer.className).not.toContain('md:grid-cols');
+    expect(document.querySelector('[data-post-preview]').contains(screen.getByLabelText('Words to go with it'))).toBe(true);
+    expect(document.querySelector('[data-share-side]')).toBeNull();
+    // The options above the picture, the rest after the buttons
+    const parts = [...outer.children].map((el) => el.getAttribute('aria-label') || Object.keys(el.dataset)[0]);
+    expect(parts).toEqual(['testOptions', 'Preview of your post', 'shareActions', 'testMore']);
+  });
+});
+
+// 22 Dec 2026, the user's wish for the year recap's share slide
+describe('ShareCardPreview split', () => {
+  const renderSplit = () =>
+    render(
+      <ShareCardPreview card={CARD} split options={<p data-test-options=''>Choice</p>}>
+        <p data-test-more=''>More</p>
+      </ShareCardPreview>,
+    );
+
+  it('Share and Save picture side by side, one size', () => {
+    setNavigator('canShare', vi.fn(() => true));
+    setNavigator('share', vi.fn().mockResolvedValue());
+    renderSplit();
+    const actions = document.querySelector('[data-share-actions]');
+    expect(actions.className).toContain('grid-cols-2');
+    const buttons = [...actions.querySelectorAll('button')];
+    // "Save" with its icon, like the stories' Save, still "Save picture" to a screen reader
+    expect(buttons.map((b) => b.textContent)).toEqual(['Share', 'Save']);
+    expect(buttons[1].getAttribute('aria-label')).toBe('Save picture');
+    expect(buttons[1].querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+    expect(buttons[1].className).toContain('btn-paper');
+    // Neither is the small size: buttons in a row share one
+    expect(buttons[0].className).toContain('[--btn-size:1.125rem]');
+    expect(buttons[1].className).toContain('[--btn-size:1.125rem]');
+    // What happened, for screen readers only: no words under the buttons
+    expect(actions.querySelector('[data-share-note]').className).toBe('sr-only');
+  });
+
+  it('without a share sheet, Save alone across, and what it did for screen readers only', async () => {
+    renderSplit();
+    const actions = document.querySelector('[data-share-actions]');
+    expect(actions.className).not.toContain('grid-cols-2');
+    expect([...actions.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Save']);
+    const save = screen.getByLabelText('Save picture');
+    await waitFor(() => expect(save.disabled).toBe(false));
+    fireEvent.click(save);
+    expect(saved).toEqual([{ href: 'blob:share-card', download: 'my-planet-view-2026.png' }]);
+    expect(screen.getByText('Saved to your downloads.').className).toBe('sr-only');
+  });
+
+  it('the picture and its shape on the left on a wide screen, the rest on the right in order', () => {
+    renderSplit();
+    const outer = document.querySelector('[data-share-picture]');
+    expect(outer.hasAttribute('data-share-split')).toBe(true);
+    expect(outer.className).toContain('md:grid-cols-[18rem_minmax(0,1fr)]');
+    const post = document.querySelector('[data-post-preview]');
+    expect(post.className).toContain('md:grid-rows-[minmax(20rem,1fr)_auto]');
+    const frame = post.querySelector('[data-share-slot] [data-share-frame]');
+    expect(frame.className).toContain('md:h-[var(--fit-h,20rem)]');
+    // On a phone as wide as it can be, its height from its shape ("full width on phones")
+    expect(frame.className).toContain('w-full h-auto');
+    expect(frame.className).not.toContain('h-[clamp(');
+    expect(post.querySelector('[data-card-format-choice]')).toBeTruthy();
+    expect(post.contains(screen.getByLabelText('Words to go with it'))).toBe(false);
+    const side = document.querySelector('[data-share-side]');
+    expect([...outer.children]).toEqual([post, side]);
+    const parts = [...side.children].map((el) => Object.keys(el.dataset)[0] || (el.querySelector('textarea') ? 'words' : ''));
+    expect(parts).toEqual(['testOptions', 'words', 'shareActions', 'testMore']);
+  });
+
+  // The same day, the user's wish: "lets fill the space available"
+  it('the picture fills the room above Post and Story, in its shape, as the room changes', () => {
+    const observers = [];
+    const original = window.ResizeObserver;
+    window.ResizeObserver = class {
+      constructor(callback) {
+        this.callback = callback;
+        observers.push(this);
+      }
+      observe() {}
+      disconnect() {}
+    };
+    const room = { width: 288, height: 400 };
+    const size = (name) => ({ configurable: true, get: () => room[name] });
+    try {
+      renderSplit();
+      const slot = document.querySelector('[data-share-slot]');
+      Object.defineProperty(slot, 'clientWidth', size('width'));
+      Object.defineProperty(slot, 'clientHeight', size('height'));
+      const frame = slot.querySelector('[data-share-frame]');
+      const fitted = () => [frame.style.getPropertyValue('--fit-w'), frame.style.getPropertyValue('--fit-h')];
+      // A post (4:5) in a 288 × 400 room: as wide as the room
+      observers.at(-1).callback();
+      expect(fitted()).toEqual(['288px', '360px']);
+      // A shorter room: as tall as it
+      room.height = 300;
+      observers.at(-1).callback();
+      expect(fitted()).toEqual(['240px', '300px']);
+      // A story (9:16): measured again for its shape
+      fireEvent.click(screen.getByLabelText('Story'));
+      room.height = 400;
+      observers.at(-1).callback();
+      expect(fitted()).toEqual(['225px', '400px']);
+      expect(frame.className).toContain('md:w-[var(--fit-w,11.25rem)]');
+    } finally {
+      window.ResizeObserver = original;
+    }
+  });
 });

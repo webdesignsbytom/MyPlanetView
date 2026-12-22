@@ -681,6 +681,7 @@ A map's own list of things to do in a lifetime, in its own words (10 Dec 2026, t
 - `photos` and `videos` count the year's; `topCountries` the three countries with most photos (`[{ countryCode, photos }]`); `highlights` one photo from each of up to six countries with photos, most first, the earliest shot that year, as the slideshows' lists give them (with `displayUrl`).
 - `stamps`: `{ count, landmarks }`, the landmarks confirmed on the year's photos, A to Z, the first 12 listed.
 - `trips`: `[{ id, title, status, startDate, endDate }]`; `moments`: a count.
+- `momentList` (22 Dec 2026): `[{ id, kind, title, happenedOn, datePrecision, countryCode }]`, the year's moments by date then title, the first 8 listed (never a moment's words or spot); hidden ones for the owner and editors only, as the count.
 - `years`: every year the map has anything in (photos, first visits, trips done or under way, moments), newest first, so the client can offer them.
 - `from` and `to`: the days it covers, `to` not included (a year's are its 1 January and the next).
 - A year from 1900 to next year (else 400); one with nothing is answered empty. No role → 404.

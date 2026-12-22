@@ -217,7 +217,7 @@ describe('TripForm', () => {
     for (const label of container.querySelectorAll('label')) expect(label.className).toContain('text-left');
     expect(container.querySelector('[data-trip-form-top]').className).not.toContain('grid-cols');
     // Side by side on every screen, as drawn
-    expect(container.querySelector('[data-trip-form-days]').className).toContain(' grid-cols-2');
+    expect(container.querySelector('[data-trip-form-days]').className).toContain('min-[30rem]:grid-cols-2');
     expect([...container.querySelectorAll('[data-trip-date-placeholder]')].map((el) => el.textContent)).toEqual(['Start date', 'End date']);
     expect(screen.getByLabelText('Notes').getAttribute('placeholder')).toBe('Notes (optional)');
     // Cancel the navy, the save the burgundy, full size, side by side

@@ -1,4 +1,4 @@
-import React, { useId, useRef } from 'react';
+import React, { useId, useState } from 'react';
 // Icons
 import { FaPlay, FaShareAlt } from 'react-icons/fa';
 // Components
@@ -7,7 +7,7 @@ import CloseStamp from '@/components/common/CloseStamp';
 import LuggageTag from '@/components/map/LuggageTag';
 import PosterImage from '@/components/map/PosterImage';
 import EntryStamp from '@/components/passport/EntryStamp';
-import RecapSlide from '@/components/recap/RecapSlide';
+import RecapYearTickets from '@/components/recap/RecapYearTickets';
 import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import { LabDialogFrame, TICKET_LABEL } from './shareDialog/labParts';
@@ -19,6 +19,8 @@ import { YEAR_RECAP_SAMPLE as Y } from '@/utils/designLab/yearRecapOptions';
 
 const NOTHING = () => {};
 const YEARS = [2026, 2025, 2024].map((y) => ({ value: String(y), label: String(y) }));
+// Enough years for the tickets to scroll: sideways on a wide screen, down on a phone
+const PICK_YEARS = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017];
 const count = (n) => n.toLocaleString('en-GB');
 const STAMP_INK = 'text-atlas-gold';
 // The year large, in the travel face, gold
@@ -98,23 +100,7 @@ function Tag({ picture = null, extra = null }) {
   );
 }
 
-// 1. As it is now (components/recap/YearRecapDialog.jsx, RecapSlide's cover)
-function NowDesign() {
-  const headingRef = useRef(null);
-  return (
-    <>
-      <TopRow counter={<OneOfSix />} />
-      <section className='paper-aged grid min-h-72 content-start border-2 border-poster-brown p-4 sm:p-6'>
-        <RecapSlide kind='cover' recap={{ year: Y.year }} map={{ name: Y.mapName }} card={null} onPlay={NOTHING} headingRef={headingRef} />
-      </section>
-      <BackNext />
-    </>
-  );
-}
-
-const NowTag = () => <Tag />;
-
-// 2. Snapshots on the table: a fan of white-framed prints over the year
+// Snapshots on the table: a fan of white-framed prints over the year
 const FAN = [
   { tilt: -9, drop: 10 },
   { tilt: -4, drop: 2 },
@@ -501,9 +487,11 @@ function MosaicTag() {
 // dropdown, its left a portrait photo with the year over its foot; 4's tag
 function PickDesign({ narrow }) {
   const cover = Y.shots[1];
+  // The years as the site's tickets (RecapYearTickets; the same day, the user's wish), pressable here
+  const [year, setYear] = useState(Y.year);
   return (
     <>
-      <PlainOptionSelect ariaLabel='Year' value={String(Y.year)} onChange={NOTHING} options={YEARS} />
+      <RecapYearTickets years={PICK_YEARS} value={year} onChange={setYear} />
       <section className={`grid gap-5 rounded-sm border border-atlas-gold-muted bg-atlas-raised p-5 ${narrow ? '' : 'grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]'}`}>
         <div className={`relative grid overflow-hidden rounded-sm ${narrow ? 'aspect-[3/4]' : ''}`}>
           <img src={cover.displayUrl} alt='' className='absolute inset-0 size-full object-cover' />
@@ -516,7 +504,7 @@ function PickDesign({ narrow }) {
             <p className={TICKET_LABEL}>Your year in travel</p>
             <h3 className={`${BIG_YEAR} ${narrow ? 'text-7xl' : 'text-8xl'}`}>{Y.year}</h3>
             <p className='max-w-xs text-sm text-atlas-cream'>
-              Here’s {Y.year} on “{Y.mapName}”, in five slides.
+              Here’s {Y.year} on {Y.mapName}, in five slides.
             </p>
             <PlayButton />
           </div>
@@ -529,7 +517,6 @@ function PickDesign({ narrow }) {
 }
 
 const DESIGNS = {
-  now: [NowDesign, NowTag],
   snapshots: [SnapshotsDesign, SnapshotsTag],
   contents: [ContentsDesign, ContentsTag],
   stamps: [StampsDesign, StampsTag],
@@ -546,7 +533,7 @@ const DESIGNS = {
  * year, the buttons and the close stamps do nothing.
  */
 function YearRecapSample({ design, narrow = false }) {
-  const [Design, DesignTag] = DESIGNS[design] ?? DESIGNS.now;
+  const [Design, DesignTag] = DESIGNS[design] ?? DESIGNS.pick;
   return (
     <div className='grid w-full justify-items-center gap-6'>
       <div className={`grid w-full ${narrow ? 'max-w-[21rem]' : 'max-w-4xl'}`}>

@@ -1,15 +1,16 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 // Icons
-import { FaPlus } from 'react-icons/fa';
-import { IoClose } from 'react-icons/io5';
+import { FaHome, FaPlus, FaSuitcaseRolling } from 'react-icons/fa';
 // Hooks
 import useLandmarks from '@/hooks/useLandmarks';
 // Components
-import MapIconButton from '@/components/map/MapIconButton';
-import TripStopItem from './TripStopItem';
+import Button from '@/components/common/Button';
+import PlanTripRouteStop from './PlanTripRouteStop';
+import { Disc } from './PlanTripSteps';
 import TripStopForm from './TripStopForm';
 // Utils
 import { STOP_FORM_BOX, plannedStop } from '@/utils/trips/plannedStops';
+import { stopDays } from '@/utils/trips/planTripFacts';
 
 /**
  * The trip planner's stops (19 Dec 2026, the user's wish: "we dont have anywhere to add a new
@@ -41,6 +42,21 @@ function PlanTripStops({ stops, onChange }) {
       addRef.current?.focus();
     }
   }, [adding, stops.length]);
+  // Opening the form scrolls the card so its top is a tenth of the way down the card's scrolling
+  // part (23 Dec 2026, the user's wish), after the focus has gone to its first field, which scrolls
+  // too; gently, or at once for someone who asks for less motion
+  useEffect(() => {
+    if (!adding) return undefined;
+    const frame = requestAnimationFrame(() => {
+      const form = document.getElementById(formId);
+      const body = form?.closest('[data-modal-body]');
+      if (!form || !body) return;
+      const top = form.getBoundingClientRect().top - body.getBoundingClientRect().top;
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      body.scrollTo({ top: body.scrollTop + top - body.clientHeight * 0.1, behavior: reduced ? 'auto' : 'smooth' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [adding, formId]);
   const closeAdding = () => {
     refocusRef.current = true;
     setAdding(false);
@@ -64,58 +80,80 @@ function PlanTripStops({ stops, onChange }) {
     onChange(stops.filter((_, i) => i !== index));
   };
 
+  const node = 'relative grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3';
+  const planned = stops.reduce((sum, stop) => sum + stopDays(stop), 0);
   return (
     <section aria-labelledby={headingId} className='grid gap-2' data-plan-trip-stops=''>
-      <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2'>
-        <h3 id={headingId} className='text-left text-sm font-medium'>
-          Stops{stops.length ? ` (${stops.length})` : ''}
-        </h3>
-        <MapIconButton
-          small
-          quiet={!adding}
-          danger={adding}
-          buttonRef={addRef}
-          label={adding ? 'Cancel the new stop' : 'Add a stop'}
-          expanded={adding}
-          controls={adding ? formId : undefined}
-          onClick={() => (adding ? closeAdding() : setAdding(true))}
-          data-add-stop={adding ? 'cancel' : ''}
-        >
-          {adding ? <IoClose aria-hidden='true' /> : <FaPlus aria-hidden='true' />}
-        </MapIconButton>
-      </div>
-      {adding ? (
-        <section id={formId} aria-label='Add a stop' className={STOP_FORM_BOX} data-plan-stop-adding=''>
-          <TripStopForm
-            idPrefix='plan-stop'
-            planner
-            submitLabel='Add stop'
-            onCancel={closeAdding}
-            onSubmit={async (body) => {
-              onChange([...stops, plannedStop(body)]);
-              closeAdding();
-            }}
+      <h3 id={headingId} className='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-2 text-left font-travel text-lg tracking-wide text-colour9 uppercase'>
+        <span>Plan the route</span>
+        {planned ? <span className='font-main text-xs tracking-normal text-atlas-muted normal-case'>{planned === 1 ? '1 day' : `${planned} days`} of stops</span> : null}
+      </h3>
+      <ol className='relative grid gap-3' data-plan-trip-stop-list=''>
+        <span aria-hidden='true' className='absolute top-4 bottom-4 left-[0.9375rem] w-0.5 bg-atlas-gold-muted/70' />
+        <li className={node}>
+          <Disc>
+            <FaHome />
+          </Disc>
+          <span className='text-sm text-atlas-muted'>Home</span>
+        </li>
+        {shown.map((stop, index) => (
+          <PlanTripRouteStop
+            key={stop.id}
+            stop={stop}
+            index={index}
+            count={stops.length}
+            onMove={(direction) => move(index, direction)}
+            onSave={(body) => save(index, body)}
+            onRemove={() => remove(index)}
           />
-        </section>
-      ) : null}
-      {stops.length ? (
-        <ol className='grid gap-2' data-plan-trip-stop-list=''>
-          {shown.map((stop, index) => (
-            <TripStopItem
-              key={stop.id}
-              stop={stop}
-              index={index}
-              count={stops.length}
-              canEdit
-              planner
-              busy={false}
-              onMove={(direction) => move(index, direction)}
-              onSave={(body) => save(index, body)}
-              onRemove={() => remove(index)}
-            />
-          ))}
-        </ol>
-      ) : null}
+        ))}
+        <li className={node}>
+          <Disc dashed>{/* The trip's suitcase while the form is open, in place of the plus (the user's wish) */}
+          {adding ? <FaSuitcaseRolling /> : <FaPlus />}</Disc>
+          {adding ? (
+            // The delete red, as every cancel
+            <span className='grid justify-self-start'>
+              <Button small danger ref={addRef} ariaExpanded ariaControls={formId} onClick={closeAdding}>
+                Cancel the new stop
+              </Button>
+            </span>
+          ) : (
+            <button
+              ref={addRef}
+              type='button'
+              aria-expanded='false'
+              onClick={() => setAdding(true)}
+              className='justify-self-start font-semibold text-atlas-gold underline underline-offset-2 hover:text-atlas-gold-bright'
+            >
+              Add a stop
+            </button>
+          )}
+        </li>
+        {adding ? (
+          <li>
+            <section id={formId} aria-label='Add a stop' className={`${STOP_FORM_BOX} ml-11`} data-plan-stop-adding=''>
+              <TripStopForm
+                idPrefix='plan-stop'
+                planner
+                // Starts the day the stop before it ends (23 Dec 2026, the user's wish)
+                initial={{ arriveOn: stops.at(-1)?.leaveOn || '' }}
+                submitLabel='Add stop'
+                onCancel={closeAdding}
+                onSubmit={async (body) => {
+                  onChange([...stops, plannedStop(body)]);
+                  closeAdding();
+                }}
+              />
+            </section>
+          </li>
+        ) : null}
+        <li className={node}>
+          <Disc>
+            <FaHome />
+          </Disc>
+          <span className='text-sm text-atlas-muted'>Home again</span>
+        </li>
+      </ol>
     </section>
   );
 }

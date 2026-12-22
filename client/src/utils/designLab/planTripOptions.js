@@ -63,4 +63,9 @@ export const PLAN_TRIP_DESIGNS = Object.freeze([
     name: 'Days timeline',
     about: 'The top is the trip’s days: its name large, its dates, and a strip of its days with each stop’s share in its own colour, the days not planned yet left open, and the dates under it. Each stop has − and + for its days, and the strip follows; it warns when the stops need more days than the trip has.',
   },
+  {
+    id: 'mix',
+    name: 'Route, cover and steps',
+    about: 'The route first (4) as the main design, under the live cover’s photo top (6), with the three steps (3) between them: Where is the route with its stops, When the days and status, Name it the title and notes. Back and Next move between the steps.',
+  },
 ]);

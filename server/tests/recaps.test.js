@@ -1,6 +1,17 @@
 // "Your year in travel": the counting (src/utils/recaps.js), pure.
 import { describe, expect, it } from 'vitest';
-import { buildRecap, parseRecapRange, parseRecapYear, recapHasAnything, stampsOf, tripsInRange, tripsInYear, yearRange } from '../src/utils/recaps.js';
+import {
+  RECAP_MOMENTS_LISTED,
+  buildRecap,
+  momentListOf,
+  parseRecapRange,
+  parseRecapYear,
+  recapHasAnything,
+  stampsOf,
+  tripsInRange,
+  tripsInYear,
+  yearRange,
+} from '../src/utils/recaps.js';
 
 const NOW = new Date('2026-11-21T12:00:00Z');
 const continents = new Map([
@@ -162,6 +173,37 @@ describe('buildRecap', () => {
     const range = { from: new Date('2026-03-01T00:00:00Z'), to: new Date('2027-03-01T00:00:00Z') };
     const recap = buildRecap({ range, visits, continentByCode: continents });
     expect(recap).toMatchObject({ year: null, from: '2026-03-01', to: '2027-03-01', newCountries: ['JP'], places: ['JP'] });
+  });
+});
+
+// 22 Dec 2026, the user's wish: the moments as items, as the trips are
+describe('momentListOf', () => {
+  const row = (id, title, happenedOn, extra = {}) => ({
+    id,
+    kind: 'SAW_OR_DID',
+    title,
+    happenedOn: new Date(`${happenedOn}T00:00:00Z`),
+    datePrecision: 'DAY',
+    countryCode: 'PT',
+    text: 'Never sent',
+    latitude: 38.7,
+    ...extra,
+  });
+
+  it('lists them by date, then title, with only what the list shows', () => {
+    const rows = [row('b', 'Tram 28', '2025-06-01'), row('a', 'Pastéis', '2025-03-10', { kind: 'MEAL', datePrecision: 'MONTH', countryCode: 'PT' }), row('c', 'Alfama', '2025-06-01')];
+    expect(momentListOf(rows)).toEqual([
+      { id: 'a', kind: 'MEAL', title: 'Pastéis', happenedOn: '2025-03-10', datePrecision: 'MONTH', countryCode: 'PT' },
+      { id: 'c', kind: 'SAW_OR_DID', title: 'Alfama', happenedOn: '2025-06-01', datePrecision: 'DAY', countryCode: 'PT' },
+      { id: 'b', kind: 'SAW_OR_DID', title: 'Tram 28', happenedOn: '2025-06-01', datePrecision: 'DAY', countryCode: 'PT' },
+    ]);
+  });
+
+  it('lists the first few only, and nothing for none', () => {
+    const many = Array.from({ length: RECAP_MOMENTS_LISTED + 3 }, (_, i) => row(`m${i}`, `Moment ${i}`, `2025-01-${String(i + 1).padStart(2, '0')}`));
+    expect(momentListOf(many)).toHaveLength(RECAP_MOMENTS_LISTED);
+    expect(momentListOf(many)[0].id).toBe('m0');
+    expect(momentListOf([])).toEqual([]);
   });
 });
 

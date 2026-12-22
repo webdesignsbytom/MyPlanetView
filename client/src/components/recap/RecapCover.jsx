@@ -7,23 +7,25 @@ import PosterImage from '@/components/map/PosterImage';
 import EntryStamp from '@/components/passport/EntryStamp';
 // Utils
 import { postersFor } from '@/utils/map/posterData';
-import { PHOTO_FRAME } from '@/utils/photos/photoTile';
+// Styles
+import '@/styles/stubTicket.css';
 
 const count = (n) => Number(n || 0).toLocaleString('en-GB');
 const word = (n, one, many) => (n === 1 ? one : many);
 const SLIDE_WORDS = ['one', 'two', 'three', 'four', 'five'];
 const LABEL = 'text-2xs font-bold uppercase tracking-xl text-atlas-gold';
 const THUMB = 'grid size-14 place-items-center overflow-hidden';
-const PHOTO_THUMB = `relative ${THUMB} border-2 ${PHOTO_FRAME} shadow-paper`;
+// No frame round the list's pictures (22 Dec 2026, the user's wish: "remove the white borders"), rounded as the icons' boxes
+const PHOTO_THUMB = `relative ${THUMB} rounded-md`;
 const ICON_THUMB = `${THUMB} rounded-md border border-atlas-gold-muted bg-atlas-deep text-xl text-atlas-gold`;
+// A row's punched notch, its middle on the number's stub's 2px dashed line (3rem from the right),
+// cut to the half inside the ticket by its overflow-hidden
+const NOTCH = 'stub-ticket-notch absolute right-[calc(3rem-1px-0.5rem)] size-4 rounded-full';
 // Navy rising from the photo's foot, so the year reads over it (higher on a phone, where the words take more of it)
 const FADE = 'bg-linear-to-t from-atlas-deep via-atlas-deep/75 to-transparent from-35% via-65% to-95% md:from-25% md:via-55% md:to-80%';
 
-const Icon = ({ icon: Glyph }) => (
-  <span className={ICON_THUMB}>
-    <Glyph aria-hidden='true' />
-  </span>
-);
+// A slide's icon in its gold-ruled box, where it has no picture of its own
+const Icon = ({ children }) => <span className={ICON_THUMB}>{children}</span>;
 
 const PhotoThumb = ({ photo }) => (
   <span className={PHOTO_THUMB}>
@@ -42,13 +44,13 @@ function slideRow(kind, recap) {
     return {
       name: 'The places',
       words,
-      picture: poster ? <PosterImage poster={poster} ratio='1/1' alt='' className={`${THUMB} border-2 ${PHOTO_FRAME}`} imgClassName='object-cover' /> : <Icon icon={FaMapMarkedAlt} />,
+      picture: poster ? <PosterImage poster={poster} ratio='1/1' alt='' className={`${THUMB} rounded-md`} imgClassName='object-cover' /> : <Icon><FaMapMarkedAlt aria-hidden='true' /></Icon>,
     };
   }
   if (kind === 'photos') {
     const videos = recap.videos ? ` and ${count(recap.videos)} ${word(recap.videos, 'video', 'videos')}` : '';
     const photo = second || first;
-    return { name: 'The photos', words: `${count(recap.photos)} ${word(recap.photos, 'photo', 'photos')}${videos}`, picture: photo ? <PhotoThumb photo={photo} /> : <Icon icon={FaImages} /> };
+    return { name: 'The photos', words: `${count(recap.photos)} ${word(recap.photos, 'photo', 'photos')}${videos}`, picture: photo ? <PhotoThumb photo={photo} /> : <Icon><FaImages aria-hidden='true' /></Icon> };
   }
   if (kind === 'stamps') {
     const [landmark] = recap.stamps.landmarks;
@@ -60,7 +62,7 @@ function slideRow(kind, recap) {
           <EntryStamp countryCode={landmark.countryCode} status='VISITED' foot={String(recap.year ?? recap.from?.slice(0, 4) ?? '')} inkClass='text-atlas-gold' />
         </span>
       ) : (
-        <Icon icon={FaStamp} />
+        <Icon><FaStamp aria-hidden='true' /></Icon>
       ),
     };
   }
@@ -70,9 +72,9 @@ function slideRow(kind, recap) {
       recap.moments ? `${count(recap.moments)} ${word(recap.moments, 'moment', 'moments')}` : null,
     ].filter(Boolean);
     const photo = third || first;
-    return { name: recap.trips.length ? 'The trips' : 'The moments', words: parts.join(' and '), picture: photo ? <PhotoThumb photo={photo} /> : <Icon icon={FaRoute} /> };
+    return { name: recap.trips.length ? 'The trips' : 'The moments', words: parts.join(' and '), picture: photo ? <PhotoThumb photo={photo} /> : <Icon><FaRoute aria-hidden='true' /></Icon> };
   }
-  return { name: 'Share your year', words: 'A picture of it to post', picture: <Icon icon={FaShareAlt} /> };
+  return { name: 'Share your year', words: 'A picture of it to post', picture: <Icon><FaShareAlt aria-hidden='true' /></Icon> };
 }
 
 /**
@@ -123,23 +125,31 @@ function RecapCover({ recap, map, occasion = null, slides = [], onGo, onPlay = n
           <ol className='grid gap-2' data-recap-coming-up=''>
             {coming.map(({ kind, index }) => {
               const row = slideRow(kind, recap);
+              // A slim ticket each (22 Dec 2026, the user's wish: "a tiny bit more of a ticket style"),
+              // as the years' and Life's One Shots' chapters: a shade lighter pointed at, its slide's
+              // number on a stub at the right behind a punched perforation
               return (
-                <li key={kind}>
+                <li key={kind} className='stub-ticket stub-ticket-slim stub-ticket-link relative grid overflow-hidden'>
                   <button
                     type='button'
                     onClick={() => onGo?.(index)}
-                    className='grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-atlas-gold-muted/60 bg-atlas-deep/50 p-2 text-left transition-colors hover:border-atlas-gold'
+                    data-ticket-open=''
+                    // The keyboard's ring inside the ticket, as it cuts off anything outside it
+                    className='grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_3rem] gap-3 rounded-[11px] text-left text-atlas-cream focus-visible:outline-offset-[-3px]'
                     data-recap-go={kind}
                   >
-                    {row.picture}
-                    <span className='grid min-w-0' data-recap-row-words=''>
+                    <span className='grid items-center py-2 pl-2'>{row.picture}</span>
+                    <span className='grid min-w-0 content-center py-2' data-recap-row-words=''>
                       <span className='font-semibold'>{row.name}</span>
                       <span className='text-xs text-atlas-muted'>{row.words}</span>
                     </span>
-                    <span aria-hidden='true' className='pr-1 font-travel text-lg text-atlas-gold'>
+                    <span aria-hidden='true' className='grid place-items-center border-l-2 border-dashed border-atlas-gold-muted font-travel text-lg text-atlas-gold'>
                       {index + 1}
                     </span>
                   </button>
+                  {/* The perforation's punched ends, showing the slide's navy */}
+                  <span aria-hidden='true' className={`${NOTCH} -top-2`} />
+                  <span aria-hidden='true' className={`${NOTCH} -bottom-2`} />
                 </li>
               );
             })}

@@ -144,7 +144,7 @@ describe('TripStopForm', { timeout: 20000 }, () => {
     // Opened by a press, so the focus starts on its country
     expect(document.activeElement.id).toBe('plan-stop-country');
     expect(container.querySelector('form > div').className).not.toContain('grid-cols');
-    expect(container.querySelector('[data-stop-form-days]').className).toContain(' grid-cols-2');
+    expect(container.querySelector('[data-stop-form-days]').className).toContain('min-[30rem]:grid-cols-2');
     expect(screen.getByText('Cancel').className).toContain('btn-danger');
     expect(screen.getByText('Cancel').className).toContain('[--btn-size:1rem]');
     expect(screen.getByText('Add stop').className).toContain('btn-paper');

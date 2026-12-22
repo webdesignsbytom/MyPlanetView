@@ -3,12 +3,9 @@
 // container needs redesigning its very plain and boring ... try some with a few images in small on
 // the page to show whats to come"). The first is as it is now; the one the user picks will say (now).
 
+// The same day the user picked the last, "yes use number 7 one the site": it's the site's now
+// (components/recap/RecapCover.jsx, RecapTag.jsx), and the old look ("As it is now") went.
 export const YEAR_RECAP_DESIGNS = Object.freeze([
-  {
-    id: 'now',
-    name: 'As it is now',
-    about: 'The tag on the map, then the dialog as it is: the Year dropdown and “1 of 6”, the cover with “Your year in travel”, the year large, a line of words and Play the slideshow, then Back and Next. No pictures until the second slide.',
-  },
   {
     id: 'snapshots',
     name: 'Snapshots on the table',
@@ -39,7 +36,7 @@ export const YEAR_RECAP_DESIGNS = Object.freeze([
     // from number 3. but we dont need the numbers in the circles and we dont need it to say year
     // above the drop down ... lets add a portrait image being the left hand side"
     id: 'pick',
-    name: '3’s dialog with 4’s tag',
+    name: '3’s dialog with 4’s tag (now)',
     about: 'Your mix: the passport page’s tag with its stamp, and What’s inside with no numbered circles and no “Year” over the dropdown. The left-hand side is a portrait photo from the year, the year, its line and Play the slideshow over its foot; “Coming up” on the right as before. On a phone the photo sits above the list.',
   },
 ]);

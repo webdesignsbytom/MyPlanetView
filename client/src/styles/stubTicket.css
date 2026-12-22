@@ -106,6 +106,13 @@
   border-radius: 11px;
   outline-offset: -4px;
 }
+/* A slim ticket chosen on every screen (`stub-ticket-picked`): the year in travel's years
+   (components/recap/RecapYearTickets.jsx; 22 Dec 2026, the user's wish): burgundy, the site's
+   chosen colour, with the brighter gold edge, as `stub-ticket-chosen` (below) is on wide screens */
+.stub-ticket-picked {
+  border-color: var(--atlas-gold);
+  background-image: linear-gradient(var(--atlas-red-top), var(--atlas-red) 70%, var(--atlas-red-deep));
+}
 .stub-ticket-notch {
   border: 1px solid var(--atlas-gold-muted);
   background-color: color-mix(in srgb, var(--set-card, var(--atlas-panel)), var(--set-card-end, var(--atlas-deep)));

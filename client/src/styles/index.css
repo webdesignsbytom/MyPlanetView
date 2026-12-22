@@ -112,7 +112,9 @@
      landmark's own card; 15 Dec 2026, the user's wish: white, not the atlas's cream), never
      repointed by the atlas look, which makes poster-cream cream; and the credit's lettering on
      a print's edge, never the atlas's cream (poster-ink there: the credit didn't show) */
-  --photo-white: #ffffff;
+  /* 22 Dec 2026, the user's wish: every photo border is the main pages' creamier print edge
+     (82% white, 18% the atlas cream), not pure white */
+  --photo-white: color-mix(in srgb, #ffffff 82%, var(--atlas-paper));
   --photo-ink: #000000;
   /* Ink on poster red (the poster buttons): poster-ink, white in black and white, where
      the red turns black */

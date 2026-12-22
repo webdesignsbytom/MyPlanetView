@@ -61,6 +61,12 @@ describe('year in travel', () => {
     expect(recap.topCountries[0]).toEqual({ countryCode: 'JP', photos: 2 });
     expect(recap.trips.map((t) => t.title)).toEqual(['Rome']);
     expect(recap.moments).toBe(2);
+    // The moments listed too (22 Dec 2026), by date, the owner's hidden one with them
+    expect(recap.momentList).toEqual([
+      expect.objectContaining({ kind: 'SAW_OR_DID', title: 'Tram 28', happenedOn: '2025-06-01', countryCode: 'PT' }),
+      expect.objectContaining({ title: 'Secret', happenedOn: '2025-07-01', countryCode: 'GR' }),
+    ]);
+    expect(Object.keys(recap.momentList[0]).sort()).toEqual(['countryCode', 'datePrecision', 'happenedOn', 'id', 'kind', 'title']);
     expect(recap.stamps.count).toBe(1);
     expect(recap.stamps.landmarks[0].name).toContain('Eiffel');
     // A photo from each country with photos, with its display copy
@@ -73,6 +79,7 @@ describe('year in travel', () => {
     expect(recap.places).toEqual(['FR', 'IT', 'JP', 'PT']);
     expect(recap.photos).toBe(3);
     expect(recap.moments).toBe(1);
+    expect(recap.momentList.map((m) => m.title)).toEqual(['Tram 28']);
     expect(recap.highlights.map((p) => p.countryCode)).not.toContain('PE');
   });
 

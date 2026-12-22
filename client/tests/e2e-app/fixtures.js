@@ -358,6 +358,11 @@ export async function openTool(page, label, panelTitle) {
   return panel;
 }
 
+/** The trip planner's Next, `times` times: Where, When, Name it (23 Dec 2026, the user's design "Route, cover and steps"). */
+export async function planNext(plan, times = 1) {
+  for (let i = 0; i < times; i += 1) await plan.getByRole('button', { name: 'Next', exact: true }).click();
+}
+
 /**
  * The Trips panel, from Where to go next's "Plan a trip" ("See the trips" for someone who
  * can't edit; the toolbar's own "Trips" stamp until 9 Dec 2026, the user's wish).

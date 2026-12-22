@@ -140,6 +140,98 @@ describe('RecapSlide', () => {
     expect(container.textContent).toContain('And 1 moment on the map’s timeline.');
   });
 
+  // 22 Dec 2026, the user's wishes: "all the header text can be smaller", "and less gap between
+  // the 2 lines"
+  it('each slide’s title is the smaller size, close to the line under it', () => {
+    for (const kind of ['places', 'photos', 'stamps', 'trips']) {
+      const { container, unmount } = slide(kind);
+      const h3 = container.querySelector('h3');
+      expect(h3.className).toContain('text-xl');
+      expect(h3.className).toContain('sm:text-2xl');
+      expect(h3.className).toContain('md:text-3xl');
+      expect(h3.className).not.toContain('text-4xl');
+      const head = h3.parentElement;
+      if (kind === 'trips') {
+        // No line under it: the trips' tickets follow at the slide's own gap; centred
+        expect(head.hasAttribute('data-recap-slide-head')).toBe(false);
+        expect(h3.className).toContain('text-center');
+      } else {
+        expect(head.hasAttribute('data-recap-slide-head')).toBe(true);
+        // The places' and stamps' centred, title and line (the user's wish); the photos' beside
+        // their play button
+        expect(head.className).toBe(kind === 'photos' ? 'grid gap-1' : 'grid gap-1 text-center');
+        expect(head.children).toHaveLength(2);
+      }
+      unmount();
+    }
+  });
+
+  // The same day, the user's wish: the lists "redesigning to match the theme of the site better"
+  it('the landmarks stamped are slim tickets, an icon for the kind of place on each stub', () => {
+    const { container } = slide('stamps');
+    const tickets = [...container.querySelectorAll('[data-recap-stamp-list] > li')];
+    expect(tickets).toHaveLength(recap().stamps.landmarks.length);
+    for (const ticket of tickets) {
+      expect(ticket.className).toContain('stub-ticket stub-ticket-slim');
+      expect(ticket.querySelectorAll('.stub-ticket-notch')).toHaveLength(2);
+      expect(ticket.firstElementChild.getAttribute('aria-hidden')).toBe('true');
+      expect(ticket.firstElementChild.querySelector('svg')).toBeTruthy();
+    }
+    const [first] = recap().stamps.landmarks;
+    const words = tickets[0].querySelector('[data-recap-ticket-words]');
+    expect(tickets[0].getAttribute('data-recap-stamp')).toBe(first.countryCode);
+    // Not the passport stamps, too small there (the user's wish): icons, varied by the place
+    expect(tickets.map((ticket) => ticket.getAttribute('data-recap-stamp-icon'))).toEqual(['tower', 'monument']);
+    expect(words.firstElementChild.textContent).toBe(first.name);
+    // The country under the name, a comma between them for screen readers
+    expect(words.textContent).toBe('Eiffel Tower, France');
+    expect(words.querySelector('.sr-only').textContent).toBe(', ');
+  });
+
+  // The same day, the user's wish: "can we add items for the moments as well?"
+  it('the moments are tickets too, their kind’s picture on the stub, the date and country under the name', () => {
+    const momentList = [
+      { id: 'm1', kind: 'MEAL', title: 'Pizza in Naples', happenedOn: '2025-07-03', datePrecision: 'DAY', countryCode: 'IT' },
+      { id: 'm2', kind: 'HIKE', title: 'Up Vesuvius', happenedOn: '2025-07-01', datePrecision: 'MONTH', countryCode: 'IT' },
+    ];
+    const { container } = slide('trips', recap({ moments: 5, momentList }));
+    const tickets = [...container.querySelectorAll('[data-recap-moment-list] > li')];
+    expect(tickets.map((ticket) => ticket.getAttribute('data-recap-moment'))).toEqual(['MEAL', 'HIKE']);
+    for (const ticket of tickets) {
+      expect(ticket.className).toContain('stub-ticket-slim');
+      expect(ticket.firstElementChild.querySelector('svg')).toBeTruthy();
+    }
+    const words = tickets.map((ticket) => ticket.querySelector('[data-recap-ticket-words]').textContent);
+    expect(words).toEqual(['Pizza in Naples, 3 Jul 2025, Italy', 'Up Vesuvius, July 2025, Italy']);
+    // The rest counted under them; the trips' list stays its own
+    expect(container.textContent).toContain('And 3 more on the map’s timeline.');
+    expect(container.querySelector('[data-recap-trip-list]').contains(tickets[0])).toBe(false);
+  });
+
+  it('moments all listed: no line under them; none listed: the count alone', () => {
+    const one = [{ id: 'm1', kind: 'SAW_OR_DID', title: 'Tram 28', happenedOn: '2025-06-01', datePrecision: 'DAY', countryCode: 'PT' }];
+    const all = slide('trips', recap({ moments: 1, momentList: one }));
+    expect(all.container.textContent).not.toContain('on the map’s timeline');
+    all.unmount();
+    const counted = slide('trips', recap({ moments: 2 }));
+    expect(counted.container.querySelector('[data-recap-moment-list]')).toBeNull();
+    expect(counted.container.textContent).toContain('And 2 moments on the map’s timeline.');
+  });
+
+  it('the trips are slim tickets, a route on the stub and the dates under the name', () => {
+    const { container } = slide('trips');
+    const tickets = [...container.querySelectorAll('[data-recap-trip-list] > li')];
+    expect(tickets.map((ticket) => ticket.querySelector('[data-recap-ticket-words] > span').textContent)).toEqual(recap().trips.map((trip) => trip.title));
+    for (const ticket of tickets) {
+      expect(ticket.className).toContain('stub-ticket-slim');
+      expect(ticket.firstElementChild.querySelector('svg')).toBeTruthy();
+    }
+    // A title with no list or line under it stands alone
+    const alone = slide('trips', recap({ trips: [], moments: 2 }));
+    expect(alone.container.querySelector('[data-recap-trip-list]')).toBeNull();
+    expect(alone.container.querySelector('[data-recap-slide-head]')).toBeNull();
+  });
+
   it('a year of moments alone', () => {
     const { container } = slide('trips', recap({ trips: [], moments: 2 }));
     expect(container.querySelector('h3').textContent).toBe('2 moments');
@@ -149,6 +241,22 @@ describe('RecapSlide', () => {
     const { container } = render(<RecapSlide kind='share' recap={recap()} map={MAP} card={{ title: 'x', fileName: 'x.png' }} headingRef={{ current: null }} />);
     expect(container.querySelector('h3').textContent).toBe('Share your 2025');
     expect(screen.getByText('Making your picture…')).toBeTruthy();
+  });
+
+  // 22 Dec 2026, the user's wish: no words over it, the picture on the left, the rest on the right
+  it('the share slide’s heading is for screen readers only, with no words under it, and the card is split', () => {
+    const headingRef = { current: null };
+    const { container } = render(
+      <RecapSlide kind='share' recap={recap()} map={MAP} card={{ title: 'x', fileName: 'x.png' }} closeUp={false} onCloseUp={() => {}} headingRef={headingRef} />,
+    );
+    const h3 = container.querySelector('h3');
+    expect(h3.className).toBe('sr-only');
+    expect(headingRef.current).toBe(h3);
+    expect(h3.getAttribute('tabindex')).toBe('-1');
+    expect(container.textContent).not.toContain('Instagram');
+    expect(container.querySelector('[data-share-split]')).toBeTruthy();
+    // The map's choice at the top of the right-hand side
+    expect(container.querySelector('[data-share-side]').firstElementChild.hasAttribute('data-recap-map-choice')).toBe(true);
   });
 
   // The looks back (8 Dec 2026, the user's wish): the New Year's and a birthday's
@@ -180,7 +288,18 @@ describe('RecapSlide', () => {
     expect(onPlay).toHaveBeenCalledTimes(1);
     cover.unmount();
     const photos = render(<RecapSlide kind='photos' recap={recap()} map={MAP} card={null} onPlay={onPlay} headingRef={{ current: null }} />);
-    expect(screen.getByText('Play the slideshow')).toBeTruthy();
+    // The photos' button the cover's, its play icon and all (22 Dec 2026, the user's wish)
+    const play = screen.getByText('Play the slideshow').closest('button');
+    expect(play.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+    expect(play.textContent).toBe('Play the slideshow');
+    expect(play.parentElement.className).toBe('grid justify-items-center');
+    // On a wide screen beside the title and its line, at the right, level with their middle
+    const row = play.parentElement.parentElement;
+    expect(row.className).toContain('md:grid-cols-[minmax(0,1fr)_auto]');
+    expect(row.className).toContain('md:items-center');
+    expect(row.firstElementChild.hasAttribute('data-recap-slide-head')).toBe(true);
+    fireEvent.click(play);
+    expect(onPlay).toHaveBeenCalledTimes(2);
     photos.unmount();
     slide('cover');
     expect(screen.queryByText('Play the slideshow')).toBeNull();
@@ -190,6 +309,7 @@ describe('RecapSlide', () => {
 describe('YearRecapDialog', () => {
   const open = (props = {}) => render(<YearRecapDialog map={MAP} year={2025} onClose={vi.fn()} {...props} />);
   const stage = () => document.querySelector('[aria-roledescription="slide"]');
+  const yearTicket = (y) => document.querySelector(`[data-recap-year="${y}"] button`);
 
   it('gathers the year, then shows its slides one at a time, with Back and Next', async () => {
     loadYearRecap.mockResolvedValue(recap());
@@ -202,7 +322,10 @@ describe('YearRecapDialog', () => {
     // No "1 of 6" to see and no "Year" over the year (22 Dec 2026, the user's wish): the select is named for screen readers alone
     expect(screen.queryByText('1 of 6')).toBeNull();
     expect(screen.queryByText('Year')).toBeNull();
-    expect(screen.getByLabelText('Year').tagName).toBe('SELECT');
+    // The years as tickets (the same day), the one showing pressed
+    expect(document.querySelector('[role="group"][aria-label="Year"] [data-recap-years]')).toBeTruthy();
+    expect(yearTicket(2025).getAttribute('aria-pressed')).toBe('true');
+    expect(yearTicket(2024).getAttribute('aria-pressed')).toBe('false');
     const back = screen.getByText('Back').closest('button');
     expect(back.disabled).toBe(true);
     fireEvent.click(screen.getByText('Next'));
@@ -212,6 +335,111 @@ describe('YearRecapDialog', () => {
     expect(back.disabled).toBe(false);
     fireEvent.click(back);
     expect(stage().querySelector('h3').textContent).toBe('2025');
+  });
+
+  // 22 Dec 2026, the user's wish: the dialog keeps its size while a year loads, with the stamp loader
+  it('while another year loads: the stamp loader, the years still there, Back and Next pressed in', async () => {
+    let release;
+    loadYearRecap.mockImplementation((_, y) =>
+      y === 2025
+        ? Promise.resolve(recap())
+        : new Promise((resolve) => {
+            release = () => resolve(recap({ year: 2024 }));
+          }),
+    );
+    open();
+    await waitFor(() => expect(stage()).toBeTruthy());
+    fireEvent.click(yearTicket(2024));
+    expect(document.querySelector('[data-recap-stage] [data-panel-busy]').textContent).toContain('Gathering your 2024…');
+    expect(yearTicket(2025)).toBeTruthy();
+    expect(yearTicket(2024).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('Back').closest('button').disabled).toBe(true);
+    expect(screen.getByText('Next').closest('button').disabled).toBe(true);
+    await act(async () => release());
+    expect(stage().querySelector('h3').textContent).toBe('2024');
+    expect(screen.getByText('Next').closest('button').disabled).toBe(false);
+  });
+
+  // The stage's height: still on a wide screen, each slide its own on a phone (22 Dec 2026, the
+  // user's wishes: "it should stay the same size", then on phones "these ones dont need to have
+  // all this empty space")
+  describe('the stage’s height', () => {
+    let observers;
+    let height;
+    let wide;
+    const originals = {};
+    beforeEach(() => {
+      observers = [];
+      height = 0;
+      originals.ResizeObserver = window.ResizeObserver;
+      originals.matchMedia = window.matchMedia;
+      window.ResizeObserver = class {
+        constructor(callback) {
+          this.callback = callback;
+          this.targets = [];
+          observers.push(this);
+        }
+        observe(target) {
+          this.targets.push(target);
+        }
+        disconnect() {}
+      };
+      window.matchMedia = (query) => ({ matches: query === '(min-width: 48rem)' && wide });
+    });
+    afterEach(() => {
+      window.ResizeObserver = originals.ResizeObserver;
+      window.matchMedia = originals.matchMedia;
+    });
+    const stageBox = () => document.querySelector('[data-recap-stage]');
+    const resize = (to) => {
+      height = to;
+      for (const observer of observers) if (observer.targets.includes(stageBox())) observer.callback();
+    };
+    const openWithHeight = async () => {
+      loadYearRecap.mockResolvedValue(recap());
+      open();
+      await waitFor(() => expect(stage()).toBeTruthy());
+      Object.defineProperty(stageBox(), 'offsetHeight', { configurable: true, get: () => height });
+    };
+
+    it('on a wide screen, never shorter than the tallest it has been', async () => {
+      wide = true;
+      await openWithHeight();
+      expect(stageBox().className).toContain('md:min-h-[max(30rem,var(--stage-tallest,0px))]');
+      resize(600);
+      expect(stageBox().style.getPropertyValue('--stage-tallest')).toBe('600px');
+      resize(450);
+      expect(stageBox().style.getPropertyValue('--stage-tallest')).toBe('600px');
+      resize(700);
+      expect(stageBox().style.getPropertyValue('--stage-tallest')).toBe('700px');
+    });
+
+    it('on a phone, each slide its own height; a year loading keeps the last one', async () => {
+      wide = false;
+      let release;
+      loadYearRecap.mockImplementation((_, y) =>
+        y === 2025
+          ? Promise.resolve(recap())
+          : new Promise((resolve) => {
+              release = () => resolve(recap({ year: 2024 }));
+            }),
+      );
+      open();
+      await waitFor(() => expect(stage()).toBeTruthy());
+      Object.defineProperty(stageBox(), 'offsetHeight', { configurable: true, get: () => height });
+      resize(900);
+      resize(400);
+      // Nothing held on a phone: no tallest, no height of its own while a slide shows
+      expect(stageBox().style.getPropertyValue('--stage-tallest')).toBe('');
+      expect(stageBox().className).not.toMatch(/(^|\s)min-h-/);
+      expect(stage().className).not.toMatch(/(^|\s)min-h-/);
+      expect(stageBox().style.getPropertyValue('--stage-last')).toBe('400px');
+      // A year loading holds the height it had
+      fireEvent.click(yearTicket(2024));
+      expect(stageBox().className).toContain('min-h-[max(18rem,var(--stage-last,0px))]');
+      await act(async () => release());
+      expect(stageBox().className).not.toMatch(/(^|\s)min-h-/);
+    });
   });
 
   it('the cover’s “Coming up” goes straight to a slide, its heading focused', async () => {
@@ -233,7 +461,7 @@ describe('YearRecapDialog', () => {
     expect(stage().getAttribute('aria-label')).toBe('3 of 6');
     fireEvent.keyDown(stage(), { key: 'ArrowLeft' });
     expect(stage().getAttribute('aria-label')).toBe('2 of 6');
-    fireEvent.keyDown(screen.getByLabelText('Year'), { key: 'ArrowRight' });
+    fireEvent.keyDown(yearTicket(2025), { key: 'ArrowRight' });
     expect(stage().getAttribute('aria-label')).toBe('2 of 6');
     // Never past either end
     fireEvent.keyDown(stage(), { key: 'ArrowLeft' });
@@ -246,8 +474,15 @@ describe('YearRecapDialog', () => {
     loadYearRecap.mockResolvedValue(recap());
     open();
     await waitFor(() => expect(stage()).toBeTruthy());
+    // The other slides sit at the top; the share slide fills the stage, down to its picture
+    // (22 Dec 2026, the user's wish: "fill the space available")
+    expect(stage().className).toContain('content-start');
     for (let i = 0; i < 5; i += 1) fireEvent.click(screen.getByText('Next'));
     expect(stage().querySelector('h3').textContent).toBe('Share your 2025');
+    expect(stage().className).toContain('grid-rows-[minmax(0,1fr)]');
+    expect(stage().className).not.toContain('content-start');
+    expect(stage().querySelector('[data-recap-share-slide]').className).toBe('grid grid-rows-[minmax(0,1fr)]');
+    expect(stage().querySelector('[data-share-picture]').className).toContain('md:content-stretch');
     const world = screen.getByLabelText('Whole world');
     const close = screen.getByLabelText('Close up');
     expect(world.checked).toBe(true);
@@ -309,9 +544,8 @@ describe('YearRecapDialog', () => {
     open();
     await waitFor(() => expect(stage()).toBeTruthy());
     fireEvent.click(screen.getByText('Next'));
-    const select = screen.getByLabelText('Year');
-    expect([...select.querySelectorAll('option')].map((o) => o.value)).toEqual(['2025', '2024']);
-    fireEvent.change(select, { target: { value: '2024' } });
+    expect([...document.querySelectorAll('[data-recap-year]')].map((ticket) => ticket.dataset.recapYear)).toEqual(['2025', '2024']);
+    fireEvent.click(yearTicket(2024));
     await waitFor(() => expect(stage()?.querySelector('h3').textContent).toBe('2024'));
     expect(loadYearRecap).toHaveBeenLastCalledWith('map-1', 2024);
     expect(stage().getAttribute('aria-label')).toBe('1 of 6');
@@ -336,7 +570,7 @@ describe('YearRecapDialog', () => {
     expect(loadYearRecap).toHaveBeenCalledWith('map-1', 2025);
     expect(stage().textContent).toContain('Happy New Year!');
     expect(document.querySelector('[data-look-back]').getAttribute('data-look-back')).toBe('newYear');
-    fireEvent.change(screen.getByLabelText('Year'), { target: { value: '2024' } });
+    fireEvent.click(yearTicket(2024));
     await waitFor(() => expect(stage()?.querySelector('h3').textContent).toBe('2024'));
     expect(stage().textContent).not.toContain('Happy New Year!');
   });
@@ -348,7 +582,7 @@ describe('YearRecapDialog', () => {
     await waitFor(() => expect(stage()).toBeTruthy());
     expect(loadRangeRecap).toHaveBeenCalledWith('map-1', '2025-01-14', '2026-01-14');
     expect(loadYearRecap).not.toHaveBeenCalled();
-    expect(screen.queryByLabelText('Year')).toBeNull();
+    expect(document.querySelector('[data-recap-years]')).toBeNull();
     expect(screen.getByText('Since your last birthday')).toBeTruthy();
     expect(stage().querySelector('h3').textContent).toBe('Happy birthday, Charlie!');
     for (let i = 0; i < 5; i += 1) fireEvent.click(screen.getByText('Next'));

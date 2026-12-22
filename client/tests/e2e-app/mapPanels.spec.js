@@ -478,7 +478,7 @@ test('the trips’ “Plan a new trip” opens a dialog of its own, and closing 
   await expect(plan.locator('[data-plan-trip-picture]')).toHaveAttribute('data-plan-trip-picture', 'world');
   await expect(plan.locator('[data-plan-trip-world]')).toBeVisible();
   await expect(plan.locator('[data-plan-trip-credit]')).toHaveCount(0);
-  await expect(plan.locator('[data-plan-trip-first-stop]')).toHaveCount(0);
+  await expect(plan.locator('[data-plan-trip-name]')).toHaveText('Your trip');
   await plan.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Trips', exact: true })).toBeVisible();
 });

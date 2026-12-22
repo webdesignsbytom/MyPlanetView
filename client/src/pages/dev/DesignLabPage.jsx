@@ -223,7 +223,7 @@ function DesignLabPage() {
           Your year in travel
         </h2>
         <p className='max-w-2xl text-sm'>
-          The tag the map shows in December and January, then the dialog it opens, on its first slide: first as it is now, then new designs, most with small pictures of what’s coming (the year’s photos, a poster, its passport stamps). A made-up year: 8 countries, 214 photos, 23 stamps, 4 trips, from the test photos. Nothing works here. Tick “As wide as a phone” to see them on one.
+          The tag the map shows in December and January, then the dialog it opens, on its first slide, drawn several ways with small pictures of what’s coming (the year’s photos, a poster, its passport stamps). The last, marked (now), is the one the site has. A made-up year: 8 countries, 214 photos, 23 stamps, 4 trips, from the test photos. Nothing works here. Tick “As wide as a phone” to see them on one.
         </p>
         <ol className='grid gap-y-12'>
           {YEAR_RECAP_DESIGNS.map((design, i) => (

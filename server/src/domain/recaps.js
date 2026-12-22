@@ -75,7 +75,8 @@ export const findTripsForRecap = (mapId) =>
 export const findYearMoments = (mapId, { from, to, includeHidden }) =>
   prisma.moment.findMany({
     where: { mapId, happenedOn: { gte: from, lt: to }, ...(includeHidden ? {} : { hidden: false }) },
-    select: { countryCode: true },
+    // The country for the year's places; the rest for its list (utils/recaps.js momentListOf)
+    select: { id: true, kind: true, title: true, happenedOn: true, datePrecision: true, countryCode: true },
   });
 
 /** The landmarks stamped by the year's photos: confirmed matches, one row each. */

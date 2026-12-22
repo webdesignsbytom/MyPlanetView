@@ -4,7 +4,7 @@
 // owner and editors hidden photos and moments too, others never.
 import { DOMAINS, EVENT_MESSAGES, sendDataResponse } from '../utils/responses/responses.js';
 import { canEdit, canView } from '../utils/access.js';
-import { RECAP_HIGHLIGHTS, buildRecap, parseRecapRange, parseRecapYear, stampsOf, tripsInRange, yearRange } from '../utils/recaps.js';
+import { RECAP_HIGHLIGHTS, buildRecap, momentListOf, parseRecapRange, parseRecapYear, stampsOf, tripsInRange, yearRange } from '../utils/recaps.js';
 import {
   findDatedVisits,
   findRecapYears,
@@ -49,7 +49,7 @@ async function recapOf(map, role, range, year = null) {
     select: DISPLAY_LIST_SELECT,
   });
   const highlights = await Promise.all(highlightRows.map((photo) => photoListItem(photo, role)));
-  return { ...recap, stamps: stampsOf(stampRows), highlights };
+  return { ...recap, stamps: stampsOf(stampRows), momentList: momentListOf(moments), highlights };
 }
 
 // GET /maps/:mapId/recap/:year -> { recap } (with `years`, every year the map has anything in)

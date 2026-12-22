@@ -12,6 +12,7 @@ export const RECAP_FIRST_YEAR = 1900;
 export const RECAP_TOP_COUNTRIES = 3;
 export const RECAP_HIGHLIGHTS = 6;
 export const RECAP_STAMPS_LISTED = 12;
+export const RECAP_MOMENTS_LISTED = 8;
 
 /** A year from a request: a whole number from 1900 to next year, else null. */
 export function parseRecapYear(value, now = new Date()) {
@@ -143,6 +144,26 @@ export function buildRecap({
       endDate: trip.endDate ?? null,
     })),
   };
+}
+
+/**
+ * The year's moments to list (22 Dec 2026, the user's wish: "can we add items for the moments as
+ * well?"): the first RECAP_MOMENTS_LISTED by date (then title), each `{ id, kind, title,
+ * happenedOn, datePrecision, countryCode }`, never its words or its spot. `moments` (the count)
+ * stays whole beside it.
+ */
+export function momentListOf(rows) {
+  return [...rows]
+    .sort((a, b) => String(toDateOnly(a.happenedOn) ?? '').localeCompare(String(toDateOnly(b.happenedOn) ?? '')) || String(a.title).localeCompare(String(b.title)))
+    .slice(0, RECAP_MOMENTS_LISTED)
+    .map((row) => ({
+      id: row.id,
+      kind: row.kind,
+      title: row.title,
+      happenedOn: toDateOnly(row.happenedOn),
+      datePrecision: row.datePrecision ?? null,
+      countryCode: row.countryCode,
+    }));
 }
 
 /** The landmarks stamped from the year's photos: `{ count, landmarks }` (A to Z, the first RECAP_STAMPS_LISTED). */

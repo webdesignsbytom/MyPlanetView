@@ -33,7 +33,8 @@ export const SHARE_CARD_COLOURS = Object.freeze({
   sticker: Object.freeze({ ring: '#ef4444', face: '#dcbc90', ink: '#991b1b', tick: '#ef4444', tickInk: '#ffffff' }),
   // A photo's print where the map goes (a bucket list item ticked off, 10 Dec 2026): its white
   // border and the shadow under it (drawn at PRINT_SHADOW_ALPHA)
-  print: '#ffffff',
+  // (22 Dec 2026: the same creamy white as every photo border, --photo-white: 82% white, 18% the atlas cream)
+  print: '#fefcf8',
   printShadow: '#000000',
 });
 

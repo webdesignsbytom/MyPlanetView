@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, REGION_COUNT, expectStats, openMap, openStats, openTool, openTrip, openTrips } from './fixtures.js';
+import { test, expect, HOME_MAP, REGION_COUNT, expectStats, openMap, openStats, openTool, openTrip, openTrips, planNext } from './fixtures.js';
 
 const stopsCard = (page) => page.getByRole('region', { name: 'Stops' });
 const stopItems = (page) => stopsCard(page).getByRole('listitem');
@@ -26,14 +26,16 @@ test.describe('Trips', () => {
     await trips.getByRole('button', { name: 'Plan a new trip' }).click();
     // A panel of its own (15 Dec 2026, the user's wish)
     const plan = page.getByRole('dialog', { name: 'Plan a trip', exact: true });
-    await plan.getByRole('textbox', { name: 'Title' }).fill('Nordic loop');
+    await planNext(plan);
     await expect(plan.getByRole('combobox', { name: 'Status' })).toHaveValue('PLANNED');
+    await plan.getByLabel(/^From/).fill('2027-06-01');
+    await plan.getByLabel(/^To\b/).fill('2027-06-12');
+    await planNext(plan);
+    await plan.getByRole('textbox', { name: 'Title' }).fill('Nordic loop');
     // A couple's map: both are the map's own, obviously going, so not offered (15 Dec 2026, the
     // user's wish)
     await expect(plan.getByRole('group', { name: 'Who’s going' })).toHaveCount(0);
     const fieldCorner = await plan.getByRole('textbox', { name: 'Title' }).evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
-    await plan.getByLabel(/^From/).fill('2027-06-01');
-    await plan.getByLabel(/^To\b/).fill('2027-06-12');
     await plan.getByRole('button', { name: 'Create trip', exact: true }).click();
 
     // The trip's own page
@@ -108,7 +110,7 @@ test.describe('Trips', () => {
     const trips = await openTrips(page);
     await trips.getByRole('button', { name: 'Plan a new trip' }).click();
     const plan = page.getByRole('dialog', { name: 'Plan a trip', exact: true });
-    await plan.getByRole('textbox', { name: 'Title' }).fill('Someday in Peru');
+    await planNext(plan);
     // No words under the days, and the two boxes level and the same height (15 Dec 2026, the
     // user's wish: "these containers for dates are not even and dont need the text below them")
     await expect(plan.getByText(/if you know it/)).toHaveCount(0);
@@ -117,13 +119,15 @@ test.describe('Trips', () => {
     expect(Math.abs(from.height - to.height)).toBeLessThan(1);
     // The planner's buttons (19 Dec 2026, the user's design): Cancel and "Create trip" side by
     // side, one size (the navy's lettering a little smaller, as every quiet button's)
-    const cancel = plan.getByRole('button', { name: 'Cancel', exact: true });
-    const create = plan.getByRole('button', { name: 'Create trip', exact: true });
+    const cancel = plan.getByRole('button', { name: 'Back', exact: true });
+    const create = plan.getByRole('button', { name: 'Next', exact: true });
     const [c, k] = [await cancel.boundingBox(), await create.boundingBox()];
     expect(Math.abs(c.y - k.y)).toBeLessThan(1);
     expect(Math.abs(c.height - k.height)).toBeLessThan(1);
     expect(Math.abs(c.width - k.width)).toBeLessThan(1);
     await create.click();
+    await plan.getByRole('textbox', { name: 'Title' }).fill('Someday in Peru');
+    await plan.getByRole('button', { name: 'Create trip', exact: true }).click();
     await expect(page).toHaveURL(/\/trips\/[^/]+$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Someday in Peru' })).toBeVisible();
     await expect(page.locator('[data-trip-status]')).toHaveText('Planning');

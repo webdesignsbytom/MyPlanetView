@@ -52,7 +52,7 @@ describe('RecapStories', () => {
     render(<RecapStories options={OPTIONS} />);
     fireEvent.click(screen.getByText('Make my stories'));
     expect(section().getAttribute('data-recap-stories')).toBe('making');
-    expect(screen.getByText('Making your stories…')).toBeTruthy();
+    expect(screen.getByText('Making your stories…').className).toBe('sr-only');
     await shown();
     expect(drawRecapStories).toHaveBeenCalledWith(OPTIONS);
     const list = screen.getByLabelText('Your stories');
@@ -68,8 +68,13 @@ describe('RecapStories', () => {
     fireEvent.click(screen.getByText('Make my stories'));
     await shown();
     expect(screen.queryByText('Share them')).toBeNull();
-    fireEvent.click(screen.getByText('Save them'));
-    await waitFor(() => expect(screen.getByText('Saved 3 pictures to your downloads.')).toBeTruthy());
+    // "Save" with its icon, named for screen readers (22 Dec 2026, the user's wish)
+    const save = screen.getByLabelText('Save your stories');
+    expect(save.textContent).toBe('Save');
+    expect(save.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+    fireEvent.click(save);
+    // What happened, for screen readers only: no words under the buttons
+    await waitFor(() => expect(screen.getByText('Saved 3 pictures to your downloads.').className).toBe('sr-only'));
     expect(downloadImages).toHaveBeenCalledWith([expect.objectContaining({ kind: 'cover', fileName: 'my-planet-view-2025-story-1.png' }), expect.anything(), expect.anything()]);
   });
 

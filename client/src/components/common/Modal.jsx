@@ -42,8 +42,12 @@ import { useAtlasLook } from '@/components/site/siteLook';
 // id that draws the dialog's top, a picture across its whole width with the title in it (an h2
 // with that id). No title strip: the body starts with it, edge to edge, and it scrolls away with
 // the body; the close stamp stays in the dialog's top right corner over it.
-// `narrow` (the trip planner; 19 Dec 2026, the user's design): 28rem, a tall card as drawn.
-const WIDTHS = { narrow: 'max-w-md', usual: 'max-w-lg', roomy: 'max-w-2xl', wide: 'max-w-4xl', widest: 'max-w-6xl' };
+// `planner` (the trip planner, 23 Dec 2026, the user's wish: "slightly wider on large screens"): narrow's
+// 28rem, 36rem from a laptop's width up, and always the same height (52rem, or the screen's): the
+// steps change what's inside, never the card (the user: "fix them all to the size of the first one"),
+// the second row of its body (the form) filling what the cover leaves.
+// `narrow` (earlier the trip planner; 19 Dec 2026, the user's design): 28rem, a tall card as drawn.
+const WIDTHS = { narrow: 'max-w-md', planner: 'max-w-md lg:max-w-xl', usual: 'max-w-lg', roomy: 'max-w-2xl', wide: 'max-w-4xl', widest: 'max-w-6xl' };
 
 function Modal({
   title,
@@ -53,6 +57,7 @@ function Modal({
   widest = false,
   roomy = false,
   narrow = false,
+  planner = false,
   plainTitle = false,
   fixedBody = null,
   fill = false,
@@ -79,8 +84,8 @@ function Modal({
         aria-labelledby={titleId}
         data-atlas-card={atlas ? '' : undefined}
         className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge rounded-lg bg-paper-cream'} relative grid max-h-full ${bare || hero ? 'grid-rows-[minmax(0,1fr)]' : 'grid-rows-[auto_minmax(0,1fr)]'} overflow-hidden text-colour4 ${
-          fit ? 'max-w-full' : `w-full ${WIDTHS[widest ? 'widest' : wide ? 'wide' : roomy ? 'roomy' : narrow ? 'narrow' : 'usual']}`
-        } ${fill ? 'phone:h-full' : ''}`}
+          fit ? 'max-w-full' : `w-full ${WIDTHS[widest ? 'widest' : wide ? 'wide' : roomy ? 'roomy' : planner ? 'planner' : narrow ? 'narrow' : 'usual']}`
+        } ${fill ? 'phone:h-full' : ''} ${planner ? 'h-[min(100%,52rem)]' : ''}`}
       >
         {hero ? (
           // On the dialog, not in the body, so it stays in its corner while the body scrolls
@@ -110,7 +115,7 @@ function Modal({
           className={`grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] gap-4 ${fit ? 'px-4 pb-4' : 'px-5 pb-6'} sideways:pb-3 ${hero ? 'pt-0' : `sideways:pt-3 ${bare ? 'pt-4' : 'pt-5'}`} ${
             fixedBody
               ? `overflow-hidden ${fixedBody}`
-              : 'content-start overflow-y-auto overscroll-contain'
+              : `content-start overflow-y-auto overscroll-contain ${planner ? 'grid-rows-[auto_1fr]' : ''}`
           }`}
           data-modal-body=''
         >

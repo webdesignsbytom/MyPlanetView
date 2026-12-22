@@ -1,9 +1,27 @@
 import React, { useId } from 'react';
+import {
+  FaArchway,
+  FaChessRook,
+  FaChurch,
+  FaGopuram,
+  FaLandmark,
+  FaMonument,
+  FaMosque,
+  FaMountain,
+  FaPlay,
+  FaRoute,
+  FaSynagogue,
+  FaToriiGate,
+  FaTree,
+  FaUniversity,
+  FaWater,
+} from 'react-icons/fa';
 // Components
 import Button from '@/components/common/Button';
 import PosterImage from '@/components/map/PosterImage';
 import ShareCardPreview from '@/components/shareCard/ShareCardPreview';
 import RecapCover from './RecapCover';
+import RecapListTicket from './RecapListTicket';
 import RecapStories from './RecapStories';
 import RadioInput from '@/components/ui/RadioInput';
 // Utils
@@ -12,10 +30,33 @@ import { postersFor } from '@/utils/map/posterData';
 import { joinNames } from '@/utils/map/travellerNames';
 import { tripDatesOf } from '@/utils/trips/tripDates';
 import { photoCaption } from '@/utils/photos/photoCaption';
+import { landmarkIcon } from '@/utils/recap/landmarkIcon';
+import { formatMomentDate } from '@/utils/moments/momentDates';
+import { momentKindIcon } from '@/components/moments/momentKindIcons';
 
 const count = (n) => Number(n || 0).toLocaleString('en-GB');
 const word = (n, one, many) => (n === 1 ? one : many);
 const MAX_POSTERS = 8;
+// A landmark stamped's icon, by landmarkIcon's word for it
+const LANDMARK_ICONS = {
+  church: FaChurch,
+  mosque: FaMosque,
+  temple: FaGopuram,
+  shrine: FaToriiGate,
+  synagogue: FaSynagogue,
+  castle: FaChessRook,
+  bridge: FaArchway,
+  water: FaWater,
+  mountain: FaMountain,
+  tree: FaTree,
+  tower: FaMonument,
+  hall: FaUniversity,
+  landmark: FaLandmark,
+  monument: FaMonument,
+};
+// The slides' titles, smaller than they were (22 Dec 2026, the user's wish: "all the header text
+// can be smaller"), so most stay on one line on a phone
+const SLIDE_HEADING = 'font-travel text-xl uppercase leading-tight tracking-wide text-poster-red-deep outline-none sm:text-2xl md:text-3xl';
 
 // One slide of "Your year in travel" (YearRecapDialog), by `kind` (utils/recap/recap.js
 // recapSlides): the cover, the places (their posters), the photos (a highlight from each
@@ -31,12 +72,37 @@ const MAX_POSTERS = 8;
 // (22 Dec 2026): `slides` (recapSlides' kinds) are what it lists as coming up, `onGo(index)` goes to one.
 function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, onCloseUp, onPlay = null, stories = null, slides = [], onGo, headingRef }) {
   const mapChoiceId = useId();
-  const heading = (text) => (
-    <h3 ref={headingRef} tabIndex={-1} className='font-travel text-3xl uppercase leading-tight tracking-wide text-poster-red-deep outline-none sm:text-4xl'>
+  // `hidden`: for screen readers only (the share slide's), still taking focus
+  // `centred`: the places', stamps' and trips' titles (22 Dec 2026, the user's wish: "center the
+  // title text on this page on all screen sizes")
+  const heading = (text, { hidden = false, centred = false } = {}) => (
+    <h3
+      ref={headingRef}
+      tabIndex={-1}
+      className={hidden ? 'sr-only' : `${SLIDE_HEADING}${centred ? ' text-center' : ''}`}
+      data-recap-slide-heading=''
+    >
       {text}
     </h3>
   );
-  const playButton = onPlay ? <Button onClick={onPlay}>Play the slideshow</Button> : null;
+  // The title with the line under it, closer together than the rest (22 Dec 2026, the user's
+  // wish: "less gap between the 2 lines")
+  const titled = (text, line, { centred = false } = {}) =>
+    line ? (
+      <div className={`grid gap-1${centred ? ' text-center' : ''}`} data-recap-slide-head=''>
+        {heading(text)}
+        {line}
+      </div>
+    ) : (
+      heading(text, { centred })
+    );
+  // The cover's button, its play icon and all (22 Dec 2026, the user's wish: "make the play buttons match")
+  const playButton = onPlay ? (
+    <Button onClick={onPlay}>
+      <FaPlay aria-hidden='true' className='self-center text-xs' />
+      <span>Play the slideshow</span>
+    </Button>
+  ) : null;
 
   if (kind === 'cover') {
     return <RecapCover recap={recap} map={map} occasion={occasion} slides={slides} onGo={onGo} onPlay={onPlay} headingRef={headingRef} />;
@@ -47,12 +113,15 @@ function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, o
     const others = recap.specialPlaces ? `, and ${count(recap.specialPlaces)} special ${word(recap.specialPlaces, 'place', 'places')}` : '';
     return (
       <div className='grid gap-3'>
-        {heading(`${count(recap.countries)} ${word(recap.countries, 'country', 'countries')}`)}
-        <p>
-          On {count(recap.continents)} {word(recap.continents, 'continent', 'continents')}
-          {others}.
-          {recap.newCountries.length ? ` New this year: ${joinNames(recap.newCountries.map(countryName))}.` : ''}
-        </p>
+        {titled(
+          `${count(recap.countries)} ${word(recap.countries, 'country', 'countries')}`,
+          <p>
+            On {count(recap.continents)} {word(recap.continents, 'continent', 'continents')}
+            {others}.
+            {recap.newCountries.length ? ` New this year: ${joinNames(recap.newCountries.map(countryName))}.` : ''}
+          </p>,
+          { centred: true },
+        )}
         {withPosters.length ? (
           <ul className='grid grid-cols-3 gap-2 sm:grid-cols-4' aria-label='Posters of the places'>
             {withPosters.slice(0, MAX_POSTERS).map(({ code, poster }) => (
@@ -71,15 +140,28 @@ function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, o
   if (kind === 'photos') {
     const [top] = recap.topCountries;
     const videos = recap.videos ? ` and ${count(recap.videos)} ${word(recap.videos, 'video', 'videos')}` : '';
+    const head = titled(
+      `${count(recap.photos)} ${word(recap.photos, 'photo', 'photos')}${videos}`,
+      top ? (
+        <p>
+          Most of them in {countryName(top.countryCode)}: {count(top.photos)}.
+        </p>
+      ) : null,
+    );
     return (
       <div className='grid gap-3'>
-        {heading(`${count(recap.photos)} ${word(recap.photos, 'photo', 'photos')}${videos}`)}
-        {top ? (
-          <p>
-            Most of them in {countryName(top.countryCode)}: {count(top.photos)}.
-          </p>
-        ) : null}
-        {playButton ? <div className='grid justify-items-start'>{playButton}</div> : null}
+        {/* "Play the slideshow": on a phone in the middle under the title and its line; on a wide
+            screen at the top right, level with their middle (22 Dec 2026, the user's wishes) */}
+        {playButton ? (
+          <div className='grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center'>
+            {head}
+            <div className='grid justify-items-center' data-recap-play=''>
+              {playButton}
+            </div>
+          </div>
+        ) : (
+          head
+        )}
         {recap.highlights.length ? (
           <ul className='grid grid-cols-2 gap-2 sm:grid-cols-3' aria-label='A photo from each country'>
             {recap.highlights.map((photo) => (
@@ -104,15 +186,25 @@ function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, o
     const more = recap.stamps.count - recap.stamps.landmarks.length;
     return (
       <div className='grid gap-3'>
-        {heading(`${count(recap.stamps.count)} ${word(recap.stamps.count, 'landmark', 'landmarks')} stamped`)}
-        <p>New stamps in your passport, from the year’s photos:</p>
-        <ul className='grid gap-1 sm:grid-cols-2'>
-          {recap.stamps.landmarks.map((landmark) => (
-            <li key={landmark.id} className='border-b border-dashed border-poster-brown/50 py-1'>
-              <span className='font-medium'>{landmark.name}</span>
-              <span className='text-sm opacity-80'>, {countryName(landmark.countryCode)}</span>
-            </li>
-          ))}
+        {titled(`${count(recap.stamps.count)} ${word(recap.stamps.count, 'landmark', 'landmarks')} stamped`, <p>New stamps in your passport, from the year’s photos:</p>, {
+          centred: true,
+        })}
+        {/* A slim ticket each, an icon for the kind of place on the stub (22 Dec 2026, the user's wish) */}
+        <ul className='grid gap-2.5 sm:grid-cols-2' aria-label='Landmarks stamped' data-recap-stamp-list=''>
+          {recap.stamps.landmarks.map((landmark, i) => {
+            const icon = landmarkIcon(landmark.name, i);
+            const Glyph = LANDMARK_ICONS[icon];
+            return (
+              <RecapListTicket
+                key={landmark.id}
+                picture={<Glyph />}
+                name={landmark.name}
+                words={countryName(landmark.countryCode)}
+                data-recap-stamp={landmark.countryCode}
+                data-recap-stamp-icon={icon}
+              />
+            );
+          })}
         </ul>
         {more > 0 ? <p className='text-sm'>And {count(more)} more.</p> : null}
       </div>
@@ -124,58 +216,83 @@ function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, o
       recap.trips.length ? `${count(recap.trips.length)} ${word(recap.trips.length, 'trip', 'trips')}` : null,
       recap.moments ? `${count(recap.moments)} ${word(recap.moments, 'moment', 'moments')}` : null,
     ].filter(Boolean);
+    // The moments listed (22 Dec 2026, the user's wish: "can we add items for the moments as
+    // well?"), the first few by date; the rest counted under them
+    const listed = recap.momentList ?? [];
+    const unlisted = recap.moments - listed.length;
     return (
       <div className='grid gap-3'>
-        {heading(parts.join(' and '))}
+        {heading(parts.join(' and '), { centred: true })}
+        {/* A slim ticket each, a route on the stub, its dates under its name (22 Dec 2026, the user's wish) */}
         {recap.trips.length ? (
-          <ul className='grid gap-1'>
+          <ul className='grid gap-2.5' aria-label='Trips' data-recap-trip-list=''>
             {recap.trips.map((trip) => (
-              <li key={trip.id} className='border-b border-dashed border-poster-brown/50 py-1'>
-                <span className='font-medium'>{trip.title}</span>
-                {tripDatesOf(trip) ? <span className='text-sm opacity-80'>, {tripDatesOf(trip)}</span> : null}
-              </li>
+              <RecapListTicket key={trip.id} picture={<FaRoute />} name={trip.title} words={tripDatesOf(trip) || ''} data-recap-trip={trip.id} />
             ))}
           </ul>
         ) : null}
-        {recap.moments ? (
-          <p>
-            And {count(recap.moments)} {word(recap.moments, 'moment', 'moments')} on the map’s timeline.
+        {/* The same tickets for the moments, its kind's picture on the stub, its date and country
+            under its name */}
+        {listed.length ? (
+          <ul className='grid gap-2.5' aria-label='Moments' data-recap-moment-list=''>
+            {listed.map((moment) => {
+              const Glyph = momentKindIcon(moment.kind);
+              return (
+                <RecapListTicket
+                  key={moment.id}
+                  picture={<Glyph />}
+                  name={moment.title}
+                  words={[formatMomentDate(moment), countryName(moment.countryCode)].filter(Boolean).join(', ')}
+                  data-recap-moment={moment.kind}
+                />
+              );
+            })}
+          </ul>
+        ) : null}
+        {unlisted > 0 ? (
+          <p className='text-center text-sm'>
+            {listed.length
+              ? `And ${count(unlisted)} more on the map’s timeline.`
+              : `And ${count(unlisted)} ${word(unlisted, 'moment', 'moments')} on the map’s timeline.`}
           </p>
         ) : null}
       </div>
     );
   }
 
-  // The share card
+  // The share card: its heading for screen readers only, no words over it (22 Dec 2026, the
+  // user's wish), the picture and its shape on the left on a wide screen, the rest on the right
+  const mapChoice =
+    closeUp !== null ? (
+      <fieldset className='grid gap-2' data-recap-map-choice>
+        <legend className='text-sm font-semibold'>The map on the picture</legend>
+        <div className='grid grid-cols-[repeat(auto-fit,minmax(9rem,max-content))] gap-x-6 gap-y-2'>
+          <RadioInput
+            id={`${mapChoiceId}-world`}
+            name={`${mapChoiceId}-map`}
+            value='world'
+            checked={!closeUp}
+            onChange={() => onCloseUp(false)}
+            label={<span className='text-sm'>Whole world</span>}
+          />
+          <RadioInput
+            id={`${mapChoiceId}-close`}
+            name={`${mapChoiceId}-map`}
+            value='close'
+            checked={closeUp}
+            onChange={() => onCloseUp(true)}
+            label={<span className='text-sm'>Close up</span>}
+          />
+        </div>
+      </fieldset>
+    ) : null;
   return (
-    <div className='grid gap-3'>
-      {heading(recap.year ? `Share your ${recap.year}` : 'Share your year')}
-      <p className='text-sm'>A picture of your year for Instagram, WhatsApp or anywhere you like: the places and counts, never your photos.</p>
-      {closeUp !== null ? (
-        <fieldset className='grid gap-2' data-recap-map-choice>
-          <legend className='text-sm font-semibold'>The map on the picture</legend>
-          <div className='grid grid-cols-[repeat(auto-fit,minmax(9rem,max-content))] gap-x-6 gap-y-2'>
-            <RadioInput
-              id={`${mapChoiceId}-world`}
-              name={`${mapChoiceId}-map`}
-              value='world'
-              checked={!closeUp}
-              onChange={() => onCloseUp(false)}
-              label={<span className='text-sm'>Whole world</span>}
-            />
-            <RadioInput
-              id={`${mapChoiceId}-close`}
-              name={`${mapChoiceId}-map`}
-              value='close'
-              checked={closeUp}
-              onChange={() => onCloseUp(true)}
-              label={<span className='text-sm'>Close up</span>}
-            />
-          </div>
-        </fieldset>
-      ) : null}
-      <ShareCardPreview card={card} />
-      {stories ? <RecapStories key={stories.closeUp ? 'close' : 'world'} options={stories} shareText={card.shareText} /> : null}
+    // Filling the slide (one row, the heading being out of the way), so the card's picture can too
+    <div className='grid grid-rows-[minmax(0,1fr)]' data-recap-share-slide=''>
+      {heading(recap.year ? `Share your ${recap.year}` : 'Share your year', { hidden: true })}
+      <ShareCardPreview card={card} split options={mapChoice}>
+        {stories ? <RecapStories key={stories.closeUp ? 'close' : 'world'} options={stories} shareText={card.shareText} /> : null}
+      </ShareCardPreview>
     </div>
   );
 }
