@@ -139,7 +139,7 @@ describe('the showcase account', () => {
     expect(passport.totals.landmarks).toBeGreaterThan(40);
 
     // Her postcards in every lettering and hand, one with its own words on the front
-    const cards = await prisma.postcard.findMany({ where: { mapId: result.mapIds.main }, select: { frontFont: true, messageFont: true, frontLines: true } });
+    const cards = await prisma.postcard.findMany({ where: { sender: { email: HANNAH.email } }, select: { frontFont: true, messageFont: true, frontLines: true } });
     expect(new Set(cards.map((c) => c.frontFont))).toEqual(new Set(POSTCARD_FRONT_FONTS));
     expect(new Set(cards.map((c) => c.messageFont))).toEqual(new Set(POSTCARD_MESSAGE_FONTS));
     expect(cards.filter((c) => c.frontLines.length)).toEqual([expect.objectContaining({ frontLines: ['Ciao from', 'Roma', 'Gelato count: 9'] })]);

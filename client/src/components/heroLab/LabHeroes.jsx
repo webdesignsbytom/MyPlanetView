@@ -11,7 +11,10 @@ import GoldSwash from '@/components/common/GoldSwash';
 import LinedKicker from '@/components/common/LinedKicker';
 import Postmark from '@/components/common/Postmark';
 import StubTicket from '@/components/common/StubTicket';
+import PassportOfficeStamp from '@/components/passport/PassportOfficeStamp';
 import { HERO_POSTMARK_LEFT, HERO_POSTMARK_RIGHT } from '@/components/common/PageHero';
+// The leather's grain, for the navy half of "Navy and paper" (the lab's frame lays it on the others)
+import leatherTile from '@/assets/site/dark-leather.png';
 // Utils
 import { ABOUT_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
 import { HOME_PLACES } from '@/utils/home/destinations';
@@ -20,7 +23,7 @@ import { projectToMap } from '@/utils/map/projection';
 import { pastelFill } from '@/utils/map/visitStatus';
 import { PHOTO_FRAME } from '@/utils/photos/photoTile';
 import { WORLD_VIEW_BOX, worldByPastel } from '@/utils/trips/planTripWorld';
-import { HERO_THINGS, HERO_WORDS } from '@/utils/heroLab/heroOptions';
+import { HERO_THINGS, HERO_WORDS, NAVY_BAND } from '@/utils/heroLab/heroOptions';
 
 // The home page's own travel photos (utils/home/destinations.js), by their place's number
 const PHOTO = Object.fromEntries(HOME_PLACES.map((p) => [p.id, p]));
@@ -75,7 +78,7 @@ function Words({ headingId, centred = false, size = 'large', onCard = false, chi
             <span aria-hidden='true' className={`h-0.5 ${onCard ? 'bg-atlas-gold' : 'bg-ground-gold'}`} />
           </p>
         )}
-        <h2 id={headingId} className={`grid max-w-full gap-[0.2em] font-bold leading-none ${onCard ? '' : 'text-ground-title'} ${TITLE_SIZES[size]}`}>
+        <h2 id={headingId} className={`grid max-w-full gap-[0.2em] font-bold leading-none ${onCard ? 'text-atlas-title' : 'text-ground-title'} ${TITLE_SIZES[size]}`}>
           <span className='text-balance uppercase tracking-wide'>{W.title}</span>{' '}
           <span className='text-[0.42em] italic leading-tight'>{W.under}</span>
         </h2>
@@ -105,12 +108,12 @@ function Print({ id, className = '', position = 'absolute' }) {
 }
 
 /** One of the home page's pictures of the site (utils/home/homeShots.js) on a deckle-edged print. */
-function ShotPrint({ shot, className = '' }) {
+function ShotPrint({ shot, className = '', position = 'absolute' }) {
   const picture = homeShot(shot);
   if (!picture) return null;
   const sizes = '(min-width: 1024px) 50rem, 90vw';
   return (
-    <div className={`deckle-shadow absolute ${className}`}>
+    <div className={`deckle-shadow ${position} ${className}`}>
       <div className='deckle-print deckle-print-hero'>
         <picture className='block aspect-[3/2] overflow-hidden bg-atlas-deep'>
           <source type='image/avif' srcSet={picture.avif} sizes={sizes} />
@@ -502,6 +505,243 @@ function StripHero({ headingId, navy = false }) {
   );
 }
 
+// ---- 18. Navy and paper, side by side -----------------------------------------------------------
+
+const LEATHER = { backgroundImage: `url(${leatherTile})` };
+
+/** Edge to edge (the lab draws it with no room round it): the navy half, then the paper half. */
+function HalvesHero({ headingId }) {
+  return (
+    <section aria-labelledby={headingId} className='grid grid-cols-[minmax(0,1fr)] lg:grid-cols-2'>
+      <div className={`grid content-center px-4 py-12 sm:px-8 lg:py-20 lg:pl-12 lg:pr-24 ${NAVY_BAND}`} style={LEATHER}>
+        <Words headingId={headingId} size='side' />
+      </div>
+      {/* The prints on the paper, the map print's left edge reaching across onto the navy */}
+      <div aria-hidden='true' className='grid content-center px-4 py-12 sm:px-8 lg:py-16 lg:pr-12'>
+        <div className='relative aspect-[5/4] w-full'>
+          <ShotPrint shot='world' className='left-0 top-[10%] w-[72%] -rotate-3 lg:-left-[14%]' />
+          <Print id='764' className='right-0 top-0 w-[46%] rotate-6' />
+          <Print id='604' className='bottom-[2%] right-[4%] w-[50%] -rotate-2' />
+          <Print id='392' className='bottom-0 left-[6%] w-[40%] rotate-3 lg:left-[-4%]' />
+          <Mark id={`${headingId}-wish`} top='WISH YOU' bottom='WERE HERE' waves className='right-[30%] top-[-4%] w-[22%] -rotate-6' />
+          <Stamp id={`${headingId}-pe`} code='PE' ink='orange' rotate={8} className='bottom-[-6%] left-[42%] w-[22%]' />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ---- 19. Your map, big, with the words on a card ------------------------------------------------
+
+function BigMapHero({ headingId }) {
+  return (
+    <section aria-labelledby={headingId} className='relative grid grid-cols-[minmax(0,1fr)] py-6 lg:py-10'>
+      <div aria-hidden='true' className='relative w-full lg:ml-auto lg:w-[78%]'>
+        <ShotPrint shot='world' position='relative' className='rotate-1' />
+        <Print id='764' className='-top-[7%] right-[14%] hidden w-[22%] -rotate-3 sm:block' />
+        <Print id='392' className='-bottom-[8%] right-[-1%] w-[30%] rotate-6' />
+        <Mark id={`${headingId}-stories`} top='TRAVEL' bottom='STORIES' waves className='-top-[6%] right-[0%] hidden w-[13%] rotate-12 sm:block' />
+      </div>
+      {/* The site's card over the map's left side; under it on a phone, over its foot */}
+      <div className='atlas-card relative z-10 mx-3 -mt-12 grid p-7 sm:mx-8 sm:p-10 lg:absolute lg:left-0 lg:top-1/2 lg:m-0 lg:w-[46%] lg:-translate-y-1/2'>
+        <Words headingId={headingId} size='card' onCard />
+      </div>
+    </section>
+  );
+}
+
+// ---- 20. A wall of photos -----------------------------------------------------------------------
+
+// Every home page photo, each hung a little crooked; on a phone the first nine
+const WALL = ['250', '804', '818', '512', '356', '764', '360', '410', '392', '840', '604', '036', '076', '152', '242', '484', '504', '554', '740', '882'];
+const WALL_TILTS = ['-rotate-2', 'rotate-1', '-rotate-1', 'rotate-2', 'rotate-[0.5deg]', '-rotate-[1.5deg]', 'rotate-[1.5deg]'];
+
+function WallHero({ headingId }) {
+  return (
+    <section aria-labelledby={headingId} className='relative grid grid-cols-[minmax(0,1fr)] gap-8 py-6'>
+      <div aria-hidden='true' className='grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-5 lg:grid-cols-5'>
+        {WALL.map((id, i) => (
+          <Print key={id} id={id} position='relative' className={`${WALL_TILTS[i % WALL_TILTS.length]} ${i >= 9 ? 'max-sm:hidden' : ''}`} />
+        ))}
+      </div>
+      <div className='atlas-card grid p-7 max-lg:order-first sm:p-10 lg:absolute lg:left-1/2 lg:top-1/2 lg:w-[min(42rem,54%)] lg:-translate-x-1/2 lg:-translate-y-1/2'>
+        <Words headingId={headingId} centred size='card' onCard />
+      </div>
+    </section>
+  );
+}
+
+// ---- 21. Words over a faint world map -------------------------------------------------------------
+
+// The photos pinned beside their places: those on the left hang to the left of their pin, those on
+// the right to the right, so the words in the middle stay clear
+const ATLAS_PINS = [
+  { id: '840', side: 'left', tilt: '-rotate-3' },
+  { id: '604', side: 'left', tilt: 'rotate-2' },
+  { id: '392', side: 'right', tilt: 'rotate-3' },
+  { id: '764', side: 'right', tilt: '-rotate-2' },
+  { id: '036', side: 'right', tilt: 'rotate-2' },
+];
+
+function AtlasHero({ headingId }) {
+  const land = useMemo(() => worldByPastel().map(({ d }) => d).join(' '), []);
+  return (
+    <section aria-labelledby={headingId} className='relative grid grid-cols-[minmax(0,1fr)] gap-10 py-10 lg:py-16'>
+      <div aria-hidden='true' className='absolute inset-x-0 top-1/2 aspect-[2000/840] -translate-y-1/2 max-sm:hidden'>
+        <svg viewBox={WORLD_VIEW_BOX} className='absolute inset-0 size-full'>
+          <path d={land} className='fill-ground-ink opacity-[0.08]' />
+        </svg>
+        {ATLAS_PINS.map(({ id, side, tilt }) => {
+          const spot = spotOf(...PHOTO[id].point);
+          return (
+            <React.Fragment key={id}>
+              <span className={`absolute w-[11%] -translate-y-1/2 ${side === 'left' ? '-translate-x-[108%]' : 'translate-x-[8%]'}`} style={{ left: spot.left, top: spot.top }}>
+                <Print id={id} position='relative' className={tilt} />
+              </span>
+              <span className='absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-atlas-cream bg-(--atlas-red-top) shadow-paper' style={{ left: spot.left, top: spot.top }} />
+            </React.Fragment>
+          );
+        })}
+      </div>
+      <div className='relative'>
+        <Words headingId={headingId} centred size='side' />
+      </div>
+      {/* On a phone the map's too small to pin anything on: the four prints under the words */}
+      <div aria-hidden='true' className='relative aspect-[50/47] w-full sm:hidden'>
+        {ROW_PRINTS.map(([id, place]) => (
+          <Print key={id} id={id} className={place} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ---- 22. A flight path through your photos --------------------------------------------------------
+
+const STOPS = [
+  { id: '250', place: 'Mont Saint-Michel', year: '2019', className: 'right-0 top-0 rotate-3' },
+  { id: '818', place: 'Giza', year: '2021', className: 'left-0 top-[24%] -rotate-3' },
+  { id: '392', place: 'Mount Fuji', year: '2023', className: 'right-[2%] top-[48%] rotate-2' },
+  { id: '764', place: 'Railay', year: '2025', className: 'left-[3%] top-[72%] -rotate-2' },
+];
+
+function RouteHero({ headingId }) {
+  return (
+    <section aria-labelledby={headingId} className='grid grid-cols-[minmax(0,1fr)] items-center gap-12 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]'>
+      <Words headingId={headingId} size='side' />
+      <div aria-hidden='true' className='relative aspect-[20/27] w-full max-w-xl justify-self-center'>
+        {/* The bar's dashed flight path, winding from stop to stop down to the plane */}
+        <svg viewBox='0 0 100 100' preserveAspectRatio='none' className='absolute inset-0 size-full text-ground-gold'>
+          <path d='M 75 3 C 75 22, 25 18, 25 36 S 75 46, 75 60 S 27 70, 27 84 L 27 96' fill='none' stroke='currentColor' strokeWidth='2' strokeDasharray='7 7' vectorEffect='non-scaling-stroke' />
+        </svg>
+        {STOPS.map((stop) => (
+          <figure key={stop.id} className={`absolute m-0 grid w-[50%] gap-2 ${stop.className}`}>
+            <Print id={stop.id} position='relative' />
+            <figcaption className='text-center text-xs font-bold uppercase tracking-xl text-ground-gold'>
+              {stop.place} · {stop.year}
+            </figcaption>
+          </figure>
+        ))}
+        <FaPlane className='absolute bottom-0 left-[27%] -translate-x-1/2 rotate-90 text-3xl text-ground-gold' />
+      </div>
+    </section>
+  );
+}
+
+// ---- 23. Your travels in numbers --------------------------------------------------------------------
+
+const NUMBERS = [
+  ['34', 'Countries'],
+  ['2,816', 'Photos'],
+  ['19', 'Trips'],
+  ['57', 'Stamps'],
+];
+
+function NumbersHero({ headingId }) {
+  return (
+    <section aria-labelledby={headingId} className='grid grid-cols-[minmax(0,1fr)] items-center gap-12 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]'>
+      <Words headingId={headingId} size='side' />
+      {/* Two photos tucked behind the ticket's top edge, the ticket in front of their feet */}
+      <div aria-hidden='true' className='relative grid pt-[20%]'>
+        <Print id='604' className='left-[8%] top-0 w-[42%] -rotate-6' />
+        <Print id='392' className='right-[6%] top-[2%] w-[42%] rotate-3' />
+        <StubTicket as='div' icon={FaGlobeEurope} number={1} className='z-10'>
+          <p className='text-xs font-bold uppercase tracking-xl text-atlas-gold'>A map like yours, in numbers</p>
+          <dl className='grid grid-cols-2 gap-x-8 gap-y-5 pt-3'>
+            {NUMBERS.map(([number, label]) => (
+              <div key={label} className='grid gap-1 border-b border-dashed border-atlas-gold-muted pb-3'>
+                <dt className='order-2 text-sm uppercase tracking-xl opacity-85'>{label}</dt>
+                <dd className='order-1 text-4xl font-bold leading-none text-atlas-title sm:text-5xl'>{number}</dd>
+              </div>
+            ))}
+          </dl>
+        </StubTicket>
+        <Mark ink='brown' id={`${headingId}-name`} top='MY PLANET' bottom='VIEW' middle='mountains' className='-bottom-8 -right-4 z-20 w-[24%] rotate-12' />
+      </div>
+    </section>
+  );
+}
+
+// ---- 24. Framed, with the passport office's seal ------------------------------------------------
+
+function SealHero({ headingId }) {
+  return (
+    <section aria-labelledby={headingId} className='relative grid justify-items-center py-16 sm:py-20'>
+      {/* Four prints tucked behind the frame's corners, from sm */}
+      <div aria-hidden='true' className='absolute inset-0 max-sm:hidden'>
+        <Print id='250' className='left-[1%] top-[6%] w-[24%] -rotate-6' />
+        <Print id='392' className='right-[1%] top-[10%] w-[24%] rotate-6' />
+        <Print id='604' className='bottom-[6%] left-[3%] w-[24%] rotate-3' />
+        <Print id='764' className='bottom-[4%] right-[2%] w-[24%] -rotate-3' />
+      </div>
+      {/* The frame on the page's own ground (atlas-leather: the paper, or the leather in dark mode) */}
+      <div className='atlas-leather relative w-full max-w-4xl rounded-2xl border-4 border-double border-ground-gold px-6 pb-12 pt-24 shadow-paper sm:px-12'>
+        <span aria-hidden='true' className='atlas-leather absolute left-1/2 top-0 grid -translate-x-1/2 -translate-y-1/2 rounded-full p-2'>
+          <PassportOfficeStamp ink='text-ground-gold' className='w-32 sm:w-40' />
+        </span>
+        <Words headingId={headingId} centred size='side' />
+      </div>
+    </section>
+  );
+}
+
+// ---- 25. Photos between the words ----------------------------------------------------------------
+
+/** A travel photo the size of a word, on its deckle-edged print, set in a line of words. */
+function WordPrint({ id, tilt }) {
+  return (
+    <span aria-hidden='true' className={`deckle-shadow mx-[0.12em] inline-block w-[1.6em] align-middle ${tilt}`}>
+      <span className='deckle-print deckle-print-hero block'>
+        <span className='block aspect-[3/2] overflow-hidden bg-atlas-deep'>
+          <img src={photo(id)} alt='' loading='lazy' decoding='async' className='block size-full object-cover' />
+        </span>
+      </span>
+    </span>
+  );
+}
+
+function InlineHero({ headingId }) {
+  const [first, second, ...rest] = W.tagline.split(' ');
+  return (
+    <section aria-labelledby={headingId} className='grid grid-cols-[minmax(0,1fr)] justify-items-center gap-8 py-6 text-center text-ground-ink'>
+      <div className='ground-inset grid justify-items-center gap-6'>
+        <LinedKicker>{W.kicker}</LinedKicker>
+        <p className='text-[clamp(2.75rem,8vw,7.5rem)] font-bold italic leading-[1.2] text-ground-title'>
+          {first} <WordPrint id='392' tilt='-rotate-6' /> {second} <WordPrint id='764' tilt='rotate-3' /> {rest.join(' ')}
+        </p>
+        <h2 id={headingId} className='grid gap-2 text-2xl font-bold leading-tight sm:text-4xl'>
+          <span className='uppercase tracking-wide'>{W.title}</span> <span className='text-xl italic sm:text-2xl'>{W.under}</span>
+        </h2>
+        <GoldSwash className='h-4 w-48 text-ground-gold sm:w-64' />
+        <p className='max-w-2xl text-lg italic leading-relaxed text-ground-muted sm:text-xl'>{W.lede}</p>
+      </div>
+      <div className='ground-inset grid'>
+        <Buttons centred />
+      </div>
+    </section>
+  );
+}
+
 // The heroes, by their design's id (utils/heroLab/heroOptions.js HERO_DESIGNS: a blue one names
 // the hero it draws on the navy as its `hero`)
 const LAB_HEROES = {
@@ -516,6 +756,14 @@ const LAB_HEROES = {
   collage: CollageHero,
   mirror: MirrorHero,
   strip: StripHero,
+  halves: HalvesHero,
+  bigmap: BigMapHero,
+  wall: WallHero,
+  atlas: AtlasHero,
+  route: RouteHero,
+  numbers: NumbersHero,
+  seal: SealHero,
+  inline: InlineHero,
 };
 
 /**

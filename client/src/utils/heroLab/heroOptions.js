@@ -109,6 +109,51 @@ export const HERO_DESIGNS = Object.freeze([
     name: 'Blue: words beside a collage',
     about: 'The words beside the map and its photos (9) on the navy.',
   },
+  // Each built a new way, still from the site's own parts (23 Dec 2026, the user's wish: "those are
+  // kinda just the same thing but in blue. add some more. go a bit different. try some new things")
+  {
+    id: 'halves',
+    bleed: true,
+    name: 'Navy and paper, side by side',
+    about: 'The top split down the middle: the words on the navy leather on the left, the prints on the paper on the right, the map print reaching across onto the navy.',
+  },
+  {
+    id: 'bigmap',
+    name: 'Your map, big, with the words on a card',
+    about: 'The real world map on one big print across most of the top, and the words on the site’s card (navy, cream in dark mode) laid over its left side, two travel photos tucked round the map’s edges.',
+  },
+  {
+    id: 'wall',
+    navy: true,
+    name: 'A wall of photos',
+    about: 'Twenty travel prints hung in rows on the navy like a gallery wall, each a little crooked, and the words on the site’s card in the middle of them.',
+  },
+  {
+    id: 'atlas',
+    name: 'Words over a faint world map',
+    about: 'The world drawn faintly across the paper like an atlas’s page, the words in the middle over it, and travel photos pinned beside the places they show, a red pin on each, as the map page marks them.',
+  },
+  {
+    id: 'route',
+    navy: true,
+    name: 'A flight path through your photos',
+    about: 'The words on the left; on the right a dashed gold flight path, as the site’s bar draws one, winding down through four travel photos, each with its place and year, a plane at the end.',
+  },
+  {
+    id: 'numbers',
+    name: 'Your travels in numbers',
+    about: 'The words on the left; on the right one of the site’s tickets with a map’s travels in big gold numbers (countries, photos, trips, stamps), two travel photos tucked behind its top edge.',
+  },
+  {
+    id: 'seal',
+    name: 'Framed, with the passport office’s seal',
+    about: 'The words inside a double gold frame on the paper, the passport office’s seal over its top edge, and four travel photos tucked behind its corners.',
+  },
+  {
+    id: 'inline',
+    name: 'Photos between the words',
+    about: 'The tag line huge, with travel photos set in between its words (“Picture [Fuji] your [Railay] travel.”), then the title, the swash, the words and the buttons smaller under it.',
+  },
 ]);
 
 // The navy the blue designs stand on, in light and dark mode alike (the hero lab's frame draws it,

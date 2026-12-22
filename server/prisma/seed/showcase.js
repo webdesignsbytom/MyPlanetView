@@ -35,6 +35,7 @@ import { REFERRAL_LABEL, referralCodeFor, referralRewardFor } from '../../src/ut
 import { itemPricePence, parseRecipient, postagePence } from '../../src/utils/shop.js';
 import { parseSignature } from '../../src/utils/travellerPassport.js';
 import { generateInviteToken, generateShareCode, hashInviteToken, normaliseShareCode } from '../../src/utils/shareCodes.js';
+import { mapsNamed } from './specialAccountRules.js';
 import { createSpecialAccount } from './specialAccounts.js';
 import { day } from './travel.js';
 import { historyLandmarkSlugs, historyPeoplePictures, isPeoplePicture, MEDIA_PICTURE_DIRS, plannedHistoryPhotos, seedTravelHistory, seededRandom, webpSize } from './travelHistory.js';
@@ -329,7 +330,7 @@ export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, aga
   const userOf = (key) => (key === 'hannah' ? hannahId : friendIds[key]);
 
   // The maps set up: the UK in its nations, England home, the extra two on the plan
-  const [main, couple, family] = await mapsOf(hannahId);
+  const [main, couple, family] = mapsNamed(await mapsOf(hannahId), [HANNAH.mapName, COUPLE_MAP.name, FAMILY_MAP.name]);
   const mapSetUp = { splitUk: true, homeCountryCode: 'GB' };
   await prisma.travelMap.update({ where: { id: main.id }, data: { ...mapSetUp, linkAccess: 'ANYONE_WITH_LINK', visitedLook: 'BOTH' } });
   await prisma.travelMap.update({ where: { id: couple.id }, data: { ...mapSetUp, passportColour: COUPLE_MAP.passportColour, upgradedAt: new Date(now.getTime() - 2 * 60 * 1000) } });

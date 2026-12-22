@@ -64,8 +64,9 @@ function HeroLabPage() {
               <div inert aria-hidden='true'>
                 <SiteHeader current={HOME_PAGE_URL} />
               </div>
-              {/* A blue one on the site's navy leather, in light and dark mode alike */}
-              <div className={`grid px-4 pb-16 pt-10 sm:px-8 lg:pt-14 ${design.navy ? NAVY_BAND : ''}`} style={design.navy ? LEATHER : undefined}>
+              {/* A blue one on the site's navy leather, in light and dark mode alike; one that draws
+                  its own grounds (`bleed`) edge to edge, with no room round it */}
+              <div className={`grid ${design.bleed ? '' : 'px-4 pb-16 pt-10 sm:px-8 lg:pt-14'} ${design.navy ? NAVY_BAND : ''}`} style={design.navy ? LEATHER : undefined}>
                 <LabHero design={design.hero || design.id} navy={design.navy} headingId={`hero-${design.id}-title`} />
               </div>
             </div>
