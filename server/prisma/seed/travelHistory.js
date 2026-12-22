@@ -17,7 +17,9 @@
 // - `who` on a trip, moment or One Shot: the travellers (keys of `travellerIds`), else all;
 // - `strings: { visited: [[a, b]], planned: [[a, b]] }`: the strings written out, else made
 //   from the trips and places (autoStringPairs);
-// - `photoTags: [[picturePrefix, ['tag']]]`: tags for every photo whose picture starts so.
+// - `photoTags: [[picturePrefix, ['tag']]]`: tags for every photo whose picture starts so;
+// - a trip's `companions` (the people who came along who aren't on the map), and a postcard's
+//   `frontFont`, `messageFont` and `frontLines` (each the site's default when left out).
 // On a map with `splitUk`, a UK photo's place is its nation (from its position, else its stop's).
 // Without STORAGE_PRIVATE_BUCKET the photos are skipped, and so is what holds them.
 import fs from 'node:fs/promises';
@@ -32,6 +34,7 @@ import { countryAtPosition } from '../../src/utils/countryLookup.js';
 import { airportByCode, flightDistanceKm } from '../../src/utils/flights.js';
 import { autoStringPairs } from '../../src/utils/mapStrings.js';
 import { POSITION_STEP } from '../../src/utils/photoOrder.js';
+import { POSTCARD_DEFAULT_FRONT_FONT, POSTCARD_DEFAULT_MESSAGE_FONT } from '../../src/utils/postcards.js';
 import { generateShareCode } from '../../src/utils/shareCodes.js';
 import { isUkNation, ukNationAt, UK } from '../../src/utils/ukNations.js';
 import { day } from './travel.js';
@@ -357,6 +360,7 @@ export async function seedTravelHistory({
         endDate: day(trip.endDate),
         linkAccess: trip.link ? 'ANYONE_WITH_LINK' : 'RESTRICTED',
         shareCode: generateShareCode(),
+        companions: trip.companions ?? [],
         travellers: { create: peopleOf(trip.who) },
         stops: {
           create: trip.stops.map((stop, position) => ({
@@ -618,6 +622,9 @@ export async function seedTravelHistory({
       countryCode: card.countryCode,
       landmarkId: landmarkId(card.landmark),
       style: card.style,
+      frontFont: card.frontFont ?? POSTCARD_DEFAULT_FRONT_FONT,
+      messageFont: card.messageFont ?? POSTCARD_DEFAULT_MESSAGE_FONT,
+      frontLines: card.frontLines ?? [],
       message: card.message,
       toName: card.toName,
       fromName: card.fromName,

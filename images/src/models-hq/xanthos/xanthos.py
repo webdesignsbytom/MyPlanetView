@@ -10,8 +10,8 @@ if os.environ.get('MPV_LOCAL_NO_DENOISE') == '1':
     bpy.context.scene.cycles.use_denoising = False
     bpy.context.scene.render.threads_mode = 'FIXED'
     bpy.context.scene.render.threads = int(os.environ.get('MPV_RENDER_THREADS', '4'))
-S = 0.090
-PL = Plan(S, (0, 0))
+S = 0.118
+PL = Plan(S, (1.6, 3.0))
 K = Kit(PL)
 def outline(x0,y0,x1,y1):
     return [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]
@@ -216,11 +216,11 @@ pillar(2.55,-4.75,1.95,2.1,5.93,False)
 # Only a few fallen blocks at the perimeter, not another tomb or a connecting wall.
 rng=random.Random(42)
 for i in range(21):
-    x,y=rng.uniform(-12.2,12.2),rng.uniform(-12.2,-8)
-    if PL.r(x,y)<13.8:
+    x,y=rng.uniform(-9.0,12.0),rng.uniform(-8.6,-7.0)
+    if PL.r(x,y)<11.6:
         w=rng.uniform(.25,.69);K.turned_box('shaft',x,y,w,w*.76,-.065,w*.32,rng.uniform(0,math.pi))
-for i,(x,y) in enumerate([(-11.0,1.9),(-9.9,5.5)]):
+for i,(x,y) in enumerate([(-6.9,-4.2),(10.4,-3.4)]):
     leafy_tree('Mediterranean olive',x,y,2.65,1.12,seed=10+i,kind='leaf')
-dry_scrub([(-10.5,-6.5,.62),(8,-10,.54),(-7,-10,.45)])
+dry_scrub([(-7.8,-2.0,.62),(7.6,-6.8,.54),(-2.0,-8.0,.45)])
 K.build(roles({'stone':M['stone2'],'trim':M['cut'],'shaft':M['shaft'],'relief':M['relief']}))
 rotate_and_render('xanthos')

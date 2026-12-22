@@ -99,6 +99,11 @@ def lead_roof_x(x0, x1, y0, y1, ze, rise, over=0.45):
     for x in (x0, x1):
         for y in (y0 - over, y1 + over):
             bar(f'verge{x:.0f}{y:.0f}', M['jlLead'], PL.p(x, y, ze - 0.2), PL.p(x, cy, ze + rise + 0.05), 0.09 * S)
+    n = int((x1 - x0) / 0.75)
+    for j in range(1, n):
+        x = x0 + (x1 - x0) * j / n
+        for y in (y0 - over, y1 + over):
+            bar(f'seam{x:.1f}{y:.0f}', M['jlLead'], PL.p(x, y, ze - 0.2), PL.p(x, cy, ze + rise), 0.07 * S)
 
 
 def window(x, y, z, w, h, nx, ny):
@@ -147,6 +152,10 @@ plinth_and_eaves(rect(TX0, -TY, TX1, TY), ZT)
 K.string_course('white', rect(TX0, -TY, TX1, TY), ZT - 4.2, out=0.14, h=0.25)
 K.prism_y('leadY', -TY + 0.25, TY - 0.25, [(TX0 - 0.3, ZT - 0.2), (TX1 + 0.3, ZT - 0.2), (TCX, ZT + 4.4)])
 bar('towerRidge', M['jlLead'], PL.p(TCX, -TY + 0.3, ZT + 4.42), PL.p(TCX, TY - 0.3, ZT + 4.42), 0.13 * S)
+for j in range(1, 8):
+    y = -TY + 0.25 + (2 * TY - 0.5) * j / 8
+    for x in (TX0 - 0.3, TX1 + 0.3):
+        bar(f'towerSeam{j}{x:.0f}', M['jlLead'], PL.p(x, y, ZT - 0.15), PL.p(TCX, y, ZT + 4.4), 0.07 * S)
 for ny in (-1.0, 1.0):
     xa, xb = (TX0, TX1) if ny < 0 else (TX1, TX0)
     K.stepped_gable('white', xa, ny * TY, xb, ny * TY, ZT - 0.05, 4.8, steps=5, d0=-0.4, d1=0.3, coping='tileX')
@@ -169,10 +178,6 @@ for nx, ny, cx, cy in ((0.0, -1.0, TCX, -TY), (0.0, 1.0, TCX, TY), (-1.0, 0.0, T
 window(TX0, 0.0, Z0 + 5.2, 0.7, 1.6, -1.0, 0.0)
 for ny in (-1.0, 1.0):
     window(TCX, ny * TY, Z0 + 7.6, 0.4, 1.0, 0.0, ny)
-for k in range(2):                                         # the iron wall anchors on the tower's south face
-    x = TCX + (k - 0.5) * 3.4
-    K.opening('iron', x, -TY, Z0 + 9.6, 0.12, 1.1, 0.0, -1.0, 'rect', 0.1)
-    K.opening('iron', x, -TY, Z0 + 10.1, 0.7, 0.12, 0.0, -1.0, 'rect', 0.1)
 
 # ------------------------------------------------------------------ the rune stones by the south door, each on its granite base
 K.box('granite', 0.2, -11.8, 3.4, -8.9, Z0 - 0.2, Z0 + 0.25)
@@ -228,12 +233,12 @@ for sx in (-1, 1):
 
 # ------------------------------------------------------------------ the ship setting's white markers in the lawns outside, trees, lamps, benches, people
 for xc, bend in ((-19.0, 0.004), (20.3, -0.004)):
-    for j in range(-7, 8):
-        y = j * 1.55
+    for j in range(-4, 5):
+        y = j * 2.6
         x = xc + bend * y * y
         if math.hypot(x - PL.ox, y - PL.oy) < 21.8:
-            K.box('marker', x - 0.22, y - 0.3, x + 0.22, y + 0.3, gh(x, y) - 0.2, gh(x, y) + 0.75)
-for j, (x, y, h, r) in enumerate(((-13.8, -6.6, 0.62, 0.24), (16.0, -6.6, 0.6, 0.23), (-13.4, 7.8, 0.6, 0.24), (16.2, 7.6, 0.62, 0.24),
+            K.box('marker', x - 0.25, y - 0.35, x + 0.25, y + 0.35, gh(x, y) - 0.2, gh(x, y) + 0.55)
+for j, (x, y, h, r) in enumerate(((16.0, -6.6, 0.6, 0.23), (-13.4, 7.8, 0.6, 0.24), (16.2, 7.6, 0.62, 0.24),
                                   (6.0, 13.5, 0.5, 0.2))):
     p = PL.p(x, y, gh(x, y))
     tree(f'lime{j}', p.x, p.y, h=h, r=r, z=p.z, mat='jlLeaf')

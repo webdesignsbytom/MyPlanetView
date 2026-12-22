@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(711)
 M['vermilionF'] = material('inariVermilion', '#e04a26', 0.5, vary='#d64322', vary_scale=40)
 M['blackF'] = material('inariBlack', '#24211f', 0.5)
@@ -35,12 +35,17 @@ def ground(x, y):
     return 14.0 * smooth((y + 8.0) / 34.0) + 2.0 * math.sin(x / 7.0) * smooth((y + 4.0) / 20.0)
 
 
+def in_court(x, y):
+    return abs(x) < 12.0 * S and -32.0 * S < y < -10.0 * S
+
+
 def H(x, y):
     rim = smooth((1.48 - math.hypot(x, y)) / 0.12)
-    return ground(x / S, y / S) * S * rim
+    return max(ground(x / S, y / S) * S * rim, 0.15 * S if in_court(x, y) else 0.0)
 
 
-land = terrain('hill', H, [M['slopeF']], lambda z, nz, x, y: 0, rings=140, segs=360)
+# the hill and the gate's forecourt, one piece with the base
+land = ground_tile(H, [M['slopeF'], M['plazaF']], lambda z, nz, x, y: 1 if in_court(x, y) else 0, rings=300, segs=900)
 BEFORE = set(bpy.data.objects)
 
 
@@ -109,7 +114,6 @@ for j, path in enumerate(PATHS):
 print('TORII', n)
 
 # ------------------------------------------------------------------ the tower gate at the foot, its forecourt
-slab('forecourt', M['plazaF'], [(-12.0 * S, -32.0 * S), (12.0 * S, -32.0 * S), (12.0 * S, -10.0 * S), (-12.0 * S, -10.0 * S)], Z0, Z0 + 0.15 * S, margin=0.02)
 RY = -22.0
 box('gateBase', M['whiteF'], P(0.0, RY, 0.5), (12.0 * S, 6.0 * S, 1.0 * S), bevel=0)
 for x in (-5.0, -1.6, 1.6, 5.0):

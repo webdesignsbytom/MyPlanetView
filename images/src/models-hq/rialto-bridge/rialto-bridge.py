@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='water')
+setup(base=False)
 rng = random.Random(1591)
 M['istrian'] = material('istrianStone', '#ece7dc', 0.5, vary='#ded8cb', vary_scale=20, bump=0.1, bump_scale=150)
 M['istrianShade'] = material('istrianShade', '#d6cfc0', 0.55, vary='#c9c1b1', vary_scale=20, bump=0.1, bump_scale=150)
@@ -43,9 +43,9 @@ def soffit(x):
 
 
 # ------------------------------------------------------------------ the canal and the quays
-slab('canal', M['canal'], [(-SPAN * S, -2), (SPAN * S, -2), (SPAN * S, 2), (-SPAN * S, 2)], G - 0.004, Z0, margin=0.02)
-for sx in (-1, 1):
-    slab(f'quay{sx}', M['fondamenta'], [(sx * SPAN * S, -2), (sx * 2.0, -2), (sx * 2.0, 2), (sx * SPAN * S, 2)], G - 0.004, Z0 + QZ * S, bevel=0.003, margin=0.02)
+# one piece with the base: the Grand Canal and the fondamente run out to the rim, its side theirs
+ground_tile(lambda x, y: Z0 - G + (QZ * S if abs(x) > SPAN * S else 0.0), [M['canal'], M['fondamenta']],
+            lambda z, nz, x, y: 1 if abs(x) > SPAN * S else 0, rings=300, segs=900)
 
 # ------------------------------------------------------------------ the bridge's body: the arch and the walkways' fill
 prof = [(-HALF, -0.5), (-SPAN, -0.5)] + [(x, soffit(x)) for x in [-SPAN + 2 * SPAN * k / 24 for k in range(25)]] + [(SPAN, -0.5), (HALF, -0.5)]

@@ -14,7 +14,7 @@ from bpy_extras.object_utils import world_to_camera_view
 
 __all__ = ['glazed', 'elevation', 'geo', 'blob_cloud', 'scatter_on', 'bpy', 'bmesh', 'math', 'random', 'Vector', 'Matrix', 'M', 'G', 'PLINTH_R', 'setup', 'lin', 'material', 'finish',
            'box', 'box_m', 'cylinder', 'lathe', 'annulus', 'bar', 'tube', 'arch_outline', 'add_prism', 'arcade_ring',
-           'arcade_path', 'column', 'gable_roof', 'hip_roof', 'pyramid', 'paving_strip', 'tree', 'cypress', 'person', 'windows', 'banded', 'striped',
+           'arcade_path', 'column', 'gable_roof', 'hip_roof', 'pyramid', 'paving_strip', 'tree', 'cypress', 'person', 'windows', 'banded', 'boarded', 'rubble', 'striped',
            'parented', 'water_disc', 'render', 'multi', 'fir', 'spire', 'clip_to_plinth', 'slab', 'rect', 'layered', 'terrain', 'loft', 'subsurf', 'masonry', 'mosaic', 'chequer', 'import_model', 'SOURCES', 'stand_sourced',
            'sst', 'cavity', 'ashlar', 'as_ground', 'Plan', 'ground_tile', 'thatch']
 

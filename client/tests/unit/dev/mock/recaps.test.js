@@ -26,6 +26,10 @@ describe('yearRecap', () => {
     expect(recap.videos).toBe(0);
     expect(recap.stamps.count).toBe(4);
     expect(recap.trips.map((t) => t.title)).toEqual(['Paris again', 'Italian summer']);
+    // Each trip's countries, and the day each place was first reached (22 Dec 2026, as the server's)
+    expect(recap.trips.map((t) => t.countryCodes)).toEqual([['FR'], ['IT']]);
+    expect(recap.firstReached.map((row) => row.countryCode)).toEqual(['FR', 'IT']);
+    expect(recap.firstReached.every((row) => /^2025-\d\d-\d\d$/.test(row.on))).toBe(true);
     expect(recap.moments).toBe(1);
     expect(recap.continents).toBe(1);
     expect(recap.topCountries[0]).toEqual({ countryCode: 'IT', photos: 3 });

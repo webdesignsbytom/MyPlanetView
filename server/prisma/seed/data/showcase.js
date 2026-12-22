@@ -464,6 +464,8 @@ export const HANNAH_TRIPS = [
     key: 'peru-2025',
     title: 'The Inca Trail',
     description: 'Four days on foot to Machu Picchu.',
+    // The people who came along who aren't on the map (the trip page's "Who went")
+    companions: ['Emma Hughes', 'Raúl, our guide'],
     status: 'COMPLETED',
     startDate: '2025-08-08',
     endDate: '2025-08-20',
@@ -510,6 +512,7 @@ export const HANNAH_TRIPS = [
     key: 'japan-2026',
     title: 'Cherry blossom in Japan',
     description: 'Two weeks of temples, ramen and the shinkansen.',
+    companions: ['Sophie Wright', 'Emily Carter'],
     status: 'COMPLETED',
     startDate: '2026-03-27',
     endDate: '2026-04-09',
@@ -792,10 +795,11 @@ export const HANNAH_GUESS_GAME = {
 };
 
 export const HANNAH_POSTCARDS = [
-  { kind: 'LANDMARK', countryCode: 'PE', landmark: 'machu-picchu', style: 'classic', message: 'Made it! Four days of walking and my legs have officially resigned. Worth every step.', toName: 'Mum', fromName: 'Hannah', sentOn: '2025-08-17' },
-  { kind: 'COUNTRY', countryCode: 'JP', style: 'vintage', message: 'Cherry blossom everywhere and I have eaten ramen for breakfast. Twice. Miss you!', toName: 'Ben', fromName: 'Hannah', sentOn: '2026-03-30' },
-  { kind: 'LANDMARK', countryCode: 'IT', landmark: 'colosseum', style: 'airmail', message: 'Rome is ridiculous. Gelato count: 9. The Colosseum underground was unreal.', toName: 'Priya', fromName: 'Hannah', sentOn: '2026-09-20' },
-  { kind: 'COUNTRY', countryCode: 'NO', style: 'night', message: 'Minus twelve and the sky just turned green. I may never come home.', toName: 'Mum and Dad', fromName: 'Hannah', sentOn: '2026-12-16' },
+  { kind: 'LANDMARK', countryCode: 'PE', landmark: 'machu-picchu', style: 'classic', frontFont: 'block', messageFont: 'script', message: 'Made it! Four days of walking and my legs have officially resigned. Worth every step.', toName: 'Mum', fromName: 'Hannah', sentOn: '2025-08-17' },
+  { kind: 'COUNTRY', countryCode: 'JP', style: 'vintage', frontFont: 'serif', messageFont: 'pen', message: 'Cherry blossom everywhere and I have eaten ramen for breakfast. Twice. Miss you!', toName: 'Ben', fromName: 'Hannah', sentOn: '2026-03-30' },
+  // Its own words on the front (the ribbon, the big name, the line under it)
+  { kind: 'LANDMARK', countryCode: 'IT', landmark: 'colosseum', style: 'airmail', frontFont: 'comic', messageFont: 'typed', frontLines: ['Ciao from', 'Roma', 'Gelato count: 9'], message: 'Rome is ridiculous. Gelato count: 9. The Colosseum underground was unreal.', toName: 'Priya', fromName: 'Hannah', sentOn: '2026-09-20' },
+  { kind: 'COUNTRY', countryCode: 'NO', style: 'night', frontFont: 'serif', messageFont: 'letter', message: 'Minus twelve and the sky just turned green. I may never come home.', toName: 'Mum and Dad', fromName: 'Hannah', sentOn: '2026-12-16' },
 ];
 
 // Pins on the country maps. A visit's `photos`: its trip's photos by picture

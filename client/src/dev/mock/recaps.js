@@ -91,6 +91,24 @@ function recapOf(map, role, range, year) {
   const countries = countedCountryCodes(places.filter((code) => !isSpecialPlace(code)), map.splitUk);
   const continents = new Set(places.filter((code) => !isRegion(code)).map((code) => continentByCode.get(code)).filter(Boolean));
 
+  // The day each place was first reached in the range, as the server's buildRecap `firstReached`
+  const firstOn = new Map();
+  const reached = (code, date) => {
+    if (!code || !date) return;
+    const day = new Date(date);
+    if (Number.isNaN(day.getTime()) || day >= range.to) return;
+    const on = day < range.from ? range.from : day;
+    if (!firstOn.has(code) || on < firstOn.get(code)) firstOn.set(code, on);
+  };
+  for (const photo of yearPhotos) reached(photo.countryCode, photo.shotAt ?? photo.takenAt ?? photo.createdAt);
+  for (const { trip } of trips) {
+    for (const stop of db.stops.filter((s) => s.tripId === trip.id)) {
+      if (!stop.arriveOn || inRange(stop.arriveOn, range)) reached(stop.countryCode, stop.arriveOn ?? trip.startDate ?? range.from);
+    }
+  }
+  for (const moment of yearMoments) reached(moment.countryCode, moment.happenedOn);
+  for (const visit of visits) if (inRange(visit.firstVisitedOn, range)) reached(visit.countryCode, visit.firstVisitedOn);
+
   const stills = yearPhotos.filter((p) => (p.kind || 'PHOTO') === 'PHOTO');
   const byCountry = new Map();
   for (const photo of stills) if (photo.countryCode) byCountry.set(photo.countryCode, (byCountry.get(photo.countryCode) ?? 0) + 1);
@@ -130,7 +148,8 @@ function recapOf(map, role, range, year) {
     videos: yearPhotos.length - stills.length,
     topCountries: top.slice(0, 3),
     moments: yearMoments.length,
-    trips: trips.map(({ trip }) => ({ id: trip.id, title: trip.title, status: trip.status, startDate: trip.startDate ?? null, endDate: trip.endDate ?? null })),
+    trips: trips.map(({ trip, codes }) => ({ id: trip.id, title: trip.title, status: trip.status, startDate: trip.startDate ?? null, endDate: trip.endDate ?? null, countryCodes: [...new Set(codes)] })),
+    firstReached: places.filter((code) => firstOn.has(code)).map((code) => ({ countryCode: code, on: dayOf(firstOn.get(code)) })),
     // The year's reply alone lists every year the map has anything in
     ...(year ? { years: [...years].filter(Boolean).sort((a, b) => b - a) } : {}),
     stamps: { count: stampList.length, landmarks: stampList.slice(0, STAMPS_LISTED) },

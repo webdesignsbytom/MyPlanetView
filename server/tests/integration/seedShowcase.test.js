@@ -25,6 +25,7 @@ import {
   SHOWCASE_VS_GROUPS,
 } from '../../prisma/seed/data/showcase.js';
 import { CHALLENGE_MEASURES } from '../../src/utils/challenges.js';
+import { POSTCARD_FRONT_FONTS, POSTCARD_MESSAGE_FONTS } from '../../src/utils/postcards.js';
 
 // A WebP file's header and no more: enough for the seed to read its size and store it
 function fakeWebp(width, height) {
@@ -136,6 +137,16 @@ describe('the showcase account', () => {
 
     const { passport } = data(await hannah.get(`/api/maps/${result.mapIds.main}/passport`));
     expect(passport.totals.landmarks).toBeGreaterThan(40);
+
+    // Her postcards in every lettering and hand, one with its own words on the front
+    const cards = await prisma.postcard.findMany({ where: { mapId: result.mapIds.main }, select: { frontFont: true, messageFont: true, frontLines: true } });
+    expect(new Set(cards.map((c) => c.frontFont))).toEqual(new Set(POSTCARD_FRONT_FONTS));
+    expect(new Set(cards.map((c) => c.messageFont))).toEqual(new Set(POSTCARD_MESSAGE_FONTS));
+    expect(cards.filter((c) => c.frontLines.length)).toEqual([expect.objectContaining({ frontLines: ['Ciao from', 'Roma', 'Gelato count: 9'] })]);
+
+    // The people who came along on her trips
+    const withCompanions = await prisma.trip.findMany({ where: { mapId: result.mapIds.main, NOT: { companions: { isEmpty: true } } }, select: { companions: true } });
+    expect(withCompanions.map((t) => t.companions)).toEqual(expect.arrayContaining([['Emma Hughes', 'Raúl, our guide'], ['Sophie Wright', 'Emily Carter']]));
   });
 
   it('shares her map with Ben as an editor, Priya and Chloe as viewers, and invites her mum', async () => {

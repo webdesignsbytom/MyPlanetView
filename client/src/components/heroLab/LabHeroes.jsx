@@ -48,7 +48,7 @@ function Buttons({ centred = false }) {
 // The title's sizes: across the page, in a column beside pictures, inside a ticket
 const TITLE_SIZES = {
   large: 'text-[clamp(3rem,7.5vw,6.5rem)]',
-  side: 'text-[clamp(2.75rem,5vw,4.75rem)]',
+  side: 'text-[clamp(2.75rem,4.4vw,4.5rem)]',
   card: 'text-[clamp(2.5rem,4.4vw,4.25rem)]',
 };
 
@@ -119,6 +119,19 @@ function ShotPrint({ shot, className = '' }) {
       </div>
     </div>
   );
+}
+
+/**
+ * A country stamp over the prints, placed by `className`: in its `ink` on the paper (the cream ink in
+ * dark mode, as About's), in the cream ink always on the navy (`navy`), where green or orange vanish.
+ */
+function Stamp({ navy = false, ink, className = '', ...rest }) {
+  return <CountryStamp ink={navy ? 'cream' : ink} className={`absolute block h-auto ${navy ? '' : 'stamp-cream-in-dark'} ${className}`} {...rest} />;
+}
+
+/** A postmark over the prints, placed by `className`: in its `ink` on the paper, gold on the navy (`navy`). */
+function Mark({ navy = false, ink = 'red', className = '', ...rest }) {
+  return <Postmark className={`absolute block h-auto ${navy ? 'text-atlas-gold opacity-90' : `postmark-${ink}`} ${className}`} {...rest} />;
 }
 
 // A punched notch on a ticket lying on the page: it shows the page's ground (StubTicket's)
@@ -219,7 +232,9 @@ const ROW_PRINTS = [
   ['764', 'right-0 top-[8.5%] w-[54%] rotate-[4deg] sm:left-[25%] sm:right-auto sm:top-[4%] sm:w-[28%] sm:rotate-2'],
 ];
 
-function PrintsHero({ headingId }) {
+// The stamps and postmarks' ids are the hero's heading's with their own name on the end, as a blue
+// copy of a design is on the same page as the design
+function PrintsHero({ headingId, navy = false }) {
   return (
     <section aria-labelledby={headingId} className='grid grid-cols-[minmax(0,1fr)] justify-items-center gap-10 py-6'>
       <Words headingId={headingId} centred />
@@ -227,10 +242,10 @@ function PrintsHero({ headingId }) {
         {ROW_PRINTS.map(([id, place]) => (
           <Print key={id} id={id} className={place} />
         ))}
-        <Postmark id='hero-prints-name' top='MY PLANET' bottom='VIEW' middle='mountains' className={`postmark-brown ${HERO_POSTMARK_LEFT}`} />
-        <Postmark id='hero-prints-wish' top='WISH YOU' bottom='WERE HERE' waves className={`postmark-red ${HERO_POSTMARK_RIGHT}`} />
-        <CountryStamp id='hero-prints-jp' code='JP' ink='green' rotate={-10} className='stamp-cream-in-dark absolute left-[22%] top-[-3%] block h-auto w-[26%] sm:left-[12%] sm:top-[3%] sm:w-[12%]' />
-        <CountryStamp id='hero-prints-pe' code='PE' ink='orange' rotate={7} className='stamp-cream-in-dark absolute bottom-[-2%] left-1/2 block h-auto w-[26%] -translate-x-1/2 sm:bottom-[-4%] sm:left-[58%] sm:w-[12%]' />
+        <Mark navy={navy} ink='brown' id={`${headingId}-name`} top='MY PLANET' bottom='VIEW' middle='mountains' className={HERO_POSTMARK_LEFT} />
+        <Mark navy={navy} id={`${headingId}-wish`} top='WISH YOU' bottom='WERE HERE' waves className={HERO_POSTMARK_RIGHT} />
+        <Stamp navy={navy} id={`${headingId}-jp`} code='JP' ink='green' rotate={-10} className='left-[22%] top-[-3%] w-[26%] sm:left-[12%] sm:top-[3%] sm:w-[12%]' />
+        <Stamp navy={navy} id={`${headingId}-pe`} code='PE' ink='orange' rotate={7} className='bottom-[-2%] left-1/2 w-[26%] -translate-x-1/2 sm:bottom-[-4%] sm:left-[58%] sm:w-[12%]' />
       </div>
     </section>
   );
@@ -238,45 +253,72 @@ function PrintsHero({ headingId }) {
 
 // ---- 3. Words beside your map --------------------------------------------------------------------
 
-/** The four things it does, on a navy ticket as the home page's sections list theirs. */
-function ThingsTicket() {
+/**
+ * The four things it does, each with its icon in a gold ring: on a navy ticket as the home page's
+ * sections list theirs, or straight on the navy (`navy`), where a navy ticket wouldn't show.
+ */
+function ThingsTicket({ navy = false }) {
+  const list = (
+    <ul className='grid gap-3'>
+      {HERO_THINGS.map((thing) => {
+        const Icon = THING_ICONS[thing.id];
+        return (
+          <li key={thing.id} className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3'>
+            <span aria-hidden='true' className='grid size-10 place-items-center rounded-full border-2 border-atlas-gold text-atlas-gold'>
+              <Icon />
+            </span>
+            <span className='leading-snug'>
+              <strong className='font-bold'>{thing.name}:</strong> {thing.line.charAt(0).toLowerCase() + thing.line.slice(1)}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+  if (navy) return <div className='ground-inset grid w-full max-w-xl'>{list}</div>;
   return (
     <div className='stub-ticket relative grid w-full max-w-xl px-7 py-6'>
-      <ul className='grid gap-3'>
-        {HERO_THINGS.map((thing) => {
-          const Icon = THING_ICONS[thing.id];
-          return (
-            <li key={thing.id} className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3'>
-              <span aria-hidden='true' className='grid size-10 place-items-center rounded-full border-2 border-atlas-gold text-atlas-gold'>
-                <Icon />
-              </span>
-              <span className='leading-snug'>
-                <strong className='font-bold'>{thing.name}:</strong> {thing.line.charAt(0).toLowerCase() + thing.line.slice(1)}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      {list}
       <span aria-hidden='true' className={`${NOTCH} -left-2.5 top-1/2 -translate-y-1/2`} />
       <span aria-hidden='true' className={`${NOTCH} -right-2.5 top-1/2 -translate-y-1/2`} />
     </div>
   );
 }
 
-function ProductHero({ headingId }) {
+/** The map print with Fuji over its lower corner, as the home page's sections lay their pictures; `flip` mirrors it. */
+function MapWithPhoto({ headingId, navy = false, flip = false }) {
+  return (
+    <div aria-hidden='true' className='relative aspect-[4/3] w-full'>
+      <ShotPrint shot='world' className={`top-[3%] w-[88%] ${flip ? 'right-0 rotate-2' : 'left-0 -rotate-2'}`} />
+      <Print id='392' className={`bottom-[2%] w-[46%] ${flip ? 'left-0 -rotate-3' : 'right-0 rotate-3'}`} />
+      <Mark navy={navy} id={`${headingId}-stories`} top='TRAVEL' bottom='STORIES' waves className={`-top-5 w-[24%] ${flip ? 'left-[8%] -rotate-12' : 'right-[8%] rotate-12'}`} />
+      <Stamp navy={navy} id={`${headingId}-jp`} code='JP' ink='green' rotate={flip ? 8 : -8} className={`bottom-[-4%] w-[26%] ${flip ? 'right-[30%]' : 'left-[30%]'}`} />
+    </div>
+  );
+}
+
+function ProductHero({ headingId, navy = false }) {
   return (
     <section aria-labelledby={headingId} className='grid grid-cols-[minmax(0,1fr)] items-center gap-12 py-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]'>
       <Words headingId={headingId} size='side'>
-        <ThingsTicket />
+        <ThingsTicket navy={navy} />
       </Words>
-      {/* As the home page's sections lay their pictures (components/home/HomeShots.jsx): the bigger
-          print at the top, the smaller over its lower corner, a postmark and a country stamp */}
-      <div aria-hidden='true' className='relative aspect-[4/3] w-full'>
-        <ShotPrint shot='world' className='left-0 top-[3%] w-[88%] -rotate-2' />
-        <Print id='392' className='bottom-[2%] right-0 w-[46%] rotate-3' />
-        <Postmark id='hero-product-stories' top='TRAVEL' bottom='STORIES' waves className='postmark-red absolute -top-5 right-[8%] block h-auto w-[24%] rotate-12' />
-        <CountryStamp id='hero-product-jp' code='JP' ink='green' rotate={-8} className='stamp-cream-in-dark absolute bottom-[-4%] left-[30%] block h-auto w-[26%]' />
+      <MapWithPhoto headingId={headingId} navy={navy} />
+    </section>
+  );
+}
+
+// ---- 10. Your map on the left --------------------------------------------------------------------
+
+function MirrorHero({ headingId, navy = false }) {
+  return (
+    <section aria-labelledby={headingId} className='grid grid-cols-[minmax(0,1fr)] items-center gap-12 py-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]'>
+      <div className='max-lg:order-2'>
+        <MapWithPhoto headingId={headingId} navy={navy} flip />
       </div>
+      <Words headingId={headingId} size='side'>
+        <ThingsTicket navy={navy} />
+      </Words>
     </section>
   );
 }
@@ -300,21 +342,21 @@ function TicketHero({ headingId }) {
 
 // ---- 5. Photos either side ------------------------------------------------------------------------
 
-function FrameHero({ headingId }) {
+function FrameHero({ headingId, navy = false }) {
   return (
     <section aria-labelledby={headingId} className='grid grid-cols-[minmax(0,1fr)] items-center gap-10 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,40rem)_minmax(0,1fr)]'>
       <div aria-hidden='true' className='relative hidden aspect-[3/4] lg:block'>
         <Print id='250' className='left-0 top-[6%] w-[90%] -rotate-6' />
         <Print id='818' className='bottom-[10%] right-0 w-[86%] rotate-3' />
-        <Postmark id='hero-frame-name' top='MY PLANET' bottom='VIEW' middle='mountains' className='postmark-brown absolute bottom-[2%] left-[2%] block h-auto w-[36%] -rotate-12' />
-        <CountryStamp id='hero-frame-fr' code='FR' ink='green' rotate={-10} className='stamp-cream-in-dark absolute right-[2%] top-0 block h-auto w-[38%]' />
+        <Mark navy={navy} ink='brown' id={`${headingId}-name`} top='MY PLANET' bottom='VIEW' middle='mountains' className='bottom-[2%] left-[2%] w-[36%] -rotate-12' />
+        <Stamp navy={navy} id={`${headingId}-fr`} code='FR' ink='green' rotate={-10} className='right-[2%] top-0 w-[38%]' />
       </div>
       <Words headingId={headingId} centred size='side' />
       <div aria-hidden='true' className='relative hidden aspect-[3/4] lg:block'>
         <Print id='392' className='right-0 top-[2%] w-[90%] rotate-6' />
         <Print id='764' className='bottom-[12%] left-0 w-[86%] -rotate-3' />
-        <Postmark id='hero-frame-wish' top='WISH YOU' bottom='WERE HERE' waves className='postmark-red absolute right-0 top-[38%] block h-auto w-[44%] rotate-6' />
-        <CountryStamp id='hero-frame-th' code='TH' ink='orange' rotate={8} className='stamp-cream-in-dark absolute bottom-[4%] right-[8%] block h-auto w-[38%]' />
+        <Mark navy={navy} id={`${headingId}-wish`} top='WISH YOU' bottom='WERE HERE' waves className='right-0 top-[38%] w-[44%] rotate-6' />
+        <Stamp navy={navy} id={`${headingId}-th`} code='TH' ink='orange' rotate={8} className='bottom-[4%] right-[8%] w-[38%]' />
       </div>
       {/* On a phone the four in two rows under the words */}
       <div aria-hidden='true' className='relative aspect-[50/47] w-full lg:hidden'>
@@ -367,7 +409,7 @@ function ListHero({ headingId }) {
 
 // ---- 7. Your map, with photos round it ------------------------------------------------------------
 
-function StampedHero({ headingId }) {
+function StampedHero({ headingId, navy = false }) {
   return (
     <section aria-labelledby={headingId} className='grid grid-cols-[minmax(0,1fr)] justify-items-center gap-10 py-6'>
       <Words headingId={headingId} centred />
@@ -377,14 +419,91 @@ function StampedHero({ headingId }) {
         <Print id='392' className='right-0 top-[3%] w-[27%] rotate-6' />
         <Print id='604' className='bottom-[3%] left-[2%] w-[27%] rotate-3' />
         <Print id='764' className='bottom-0 right-[2%] w-[27%] -rotate-3' />
-        <Postmark id='hero-stamped-wish' top='WISH YOU' bottom='WERE HERE' waves className='postmark-red absolute left-[40%] top-[-3%] block h-auto w-[18%] rotate-6' />
-        <CountryStamp id='hero-stamped-fr' code='FR' ink='green' rotate={-8} className='stamp-cream-in-dark absolute bottom-[-4%] left-[42%] block h-auto w-[15%]' />
+        <Mark navy={navy} id={`${headingId}-wish`} top='WISH YOU' bottom='WERE HERE' waves className='left-[40%] top-[-3%] w-[18%] rotate-6' />
+        <Stamp navy={navy} id={`${headingId}-fr`} code='FR' ink='green' rotate={-8} className='bottom-[-4%] left-[42%] w-[15%]' />
       </div>
     </section>
   );
 }
 
-// The heroes, by their design's id (utils/heroLab/heroOptions.js HERO_DESIGNS)
+// ---- 8. Prints fanned out -------------------------------------------------------------------------
+
+// Five prints fanned like a hand of cards, drawn outside in so the world map in the middle lies on
+// top: the outer two lowest and most tilted, the next two higher, the map highest and straight.
+// On a phone the four photos in a tighter fan with the map over their feet
+const FAN_PRINTS = [
+  ['250', 'left-0 top-[30%] w-[40%] -rotate-[14deg] sm:top-[22%] sm:w-[26%] sm:-rotate-[12deg]'],
+  ['764', 'right-0 top-[30%] w-[40%] rotate-[14deg] sm:top-[22%] sm:w-[26%] sm:rotate-[12deg]'],
+  ['818', 'left-[8%] top-[10%] w-[42%] -rotate-[7deg] sm:left-[14%] sm:top-[8%] sm:w-[27%] sm:-rotate-6'],
+  ['604', 'right-[8%] top-[10%] w-[42%] rotate-[7deg] sm:right-[14%] sm:top-[8%] sm:w-[27%] sm:rotate-6'],
+];
+
+function FanHero({ headingId, navy = false }) {
+  return (
+    <section aria-labelledby={headingId} className='grid grid-cols-[minmax(0,1fr)] justify-items-center gap-10 py-6'>
+      <Words headingId={headingId} centred />
+      <div aria-hidden='true' className='relative aspect-[5/4] w-full max-w-6xl sm:aspect-[5/2]'>
+        {FAN_PRINTS.map(([id, place]) => (
+          <Print key={id} id={id} className={place} />
+        ))}
+        <ShotPrint shot='world' className='left-[19%] top-[36%] w-[62%] sm:left-[31%] sm:top-0 sm:w-[38%]' />
+        <Mark navy={navy} id={`${headingId}-wish`} top='WISH YOU' bottom='WERE HERE' waves className='right-[6%] top-0 w-[24%] rotate-12 sm:right-[14%] sm:top-[-2%] sm:w-[12%]' />
+        <Mark navy={navy} ink='brown' id={`${headingId}-name`} top='MY PLANET' bottom='VIEW' middle='mountains' className='bottom-0 left-[2%] w-[20%] -rotate-12 sm:bottom-[12%] sm:left-[9%] sm:w-[10%]' />
+        <Stamp navy={navy} id={`${headingId}-pe`} code='PE' ink='orange' rotate={-6} className='bottom-[-4%] right-[4%] w-[26%] sm:bottom-[12%] sm:right-[10%] sm:w-[12%]' />
+      </div>
+    </section>
+  );
+}
+
+// ---- 9. Words beside a collage --------------------------------------------------------------------
+
+function CollageHero({ headingId, navy = false }) {
+  return (
+    <section aria-labelledby={headingId} className='grid grid-cols-[minmax(0,1fr)] items-center gap-12 py-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]'>
+      <Words headingId={headingId} size='side' />
+      {/* The map with a photo over three of its corners, as 7 lays them; the fourth for a postmark */}
+      <div aria-hidden='true' className='relative aspect-[5/4] w-full'>
+        <ShotPrint shot='world' className='left-[8%] top-[14%] w-[84%] -rotate-1' />
+        <Print id='392' className='right-0 top-0 w-[40%] rotate-6' />
+        <Print id='604' className='bottom-[3%] left-0 w-[40%] rotate-3' />
+        <Print id='764' className='bottom-0 right-[3%] w-[40%] -rotate-3' />
+        <Mark navy={navy} id={`${headingId}-wish`} top='WISH YOU' bottom='WERE HERE' waves className='left-[3%] top-[4%] w-[26%] -rotate-12' />
+        <Stamp navy={navy} id={`${headingId}-th`} code='TH' ink='orange' rotate={8} className='bottom-[-4%] left-[38%] w-[24%]' />
+      </div>
+    </section>
+  );
+}
+
+// ---- 11. Your map with snapshots along its foot ----------------------------------------------------
+
+// Five small prints in a row over the map's bottom edge, each its own tilt and height; on a phone
+// three, bigger
+const STRIP_PRINTS = [
+  ['250', 'bottom-[2%] left-0 w-[34%] -rotate-[5deg] sm:left-[1%] sm:w-[19%]'],
+  ['818', 'hidden sm:block sm:bottom-0 sm:left-[20.5%] sm:w-[19%] sm:rotate-3'],
+  ['604', 'bottom-0 left-[33%] w-[34%] rotate-2 sm:bottom-[3%] sm:left-[40.5%] sm:w-[19%] sm:-rotate-2'],
+  ['764', 'hidden sm:block sm:bottom-[1%] sm:left-[60.5%] sm:w-[19%] sm:rotate-[4deg]'],
+  ['392', 'bottom-[3%] right-0 w-[34%] rotate-[4deg] sm:bottom-[2%] sm:right-[1%] sm:w-[19%] sm:-rotate-[4deg]'],
+];
+
+function StripHero({ headingId, navy = false }) {
+  return (
+    <section aria-labelledby={headingId} className='grid grid-cols-[minmax(0,1fr)] justify-items-center gap-10 py-6'>
+      <Words headingId={headingId} centred />
+      <div aria-hidden='true' className='relative aspect-[4/3] w-full max-w-5xl sm:aspect-[16/9]'>
+        <ShotPrint shot='world' className='left-[6%] top-0 w-[88%] -rotate-1 sm:left-[14%] sm:w-[72%]' />
+        {STRIP_PRINTS.map(([id, place]) => (
+          <Print key={id} id={id} className={place} />
+        ))}
+        <Mark navy={navy} id={`${headingId}-wish`} top='WISH YOU' bottom='WERE HERE' waves className='right-[2%] top-[-3%] w-[26%] rotate-6 sm:right-[10%] sm:w-[14%]' />
+        <Stamp navy={navy} id={`${headingId}-fr`} code='FR' ink='green' rotate={-10} className='left-0 top-[2%] w-[24%] sm:left-[9%] sm:w-[12%]' />
+      </div>
+    </section>
+  );
+}
+
+// The heroes, by their design's id (utils/heroLab/heroOptions.js HERO_DESIGNS: a blue one names
+// the hero it draws on the navy as its `hero`)
 const LAB_HEROES = {
   roll: RollHero,
   prints: PrintsHero,
@@ -393,10 +512,17 @@ const LAB_HEROES = {
   frame: FrameHero,
   list: ListHero,
   stamped: StampedHero,
+  fan: FanHero,
+  collage: CollageHero,
+  mirror: MirrorHero,
+  strip: StripHero,
 };
 
-/** Dev only (the hero lab): one of the home page's top's designs, `design` its id; its heading `headingId`. */
-export default function LabHero({ design, headingId }) {
+/**
+ * Dev only (the hero lab): one of the home page's top's designs, `design` its hero's id; its heading
+ * `headingId`; `navy` when it stands on the navy (the lab's frame draws the navy itself).
+ */
+export default function LabHero({ design, headingId, navy = false }) {
   const Hero = LAB_HEROES[design] || RollHero;
-  return <Hero headingId={headingId} />;
+  return <Hero headingId={headingId} navy={navy} />;
 }

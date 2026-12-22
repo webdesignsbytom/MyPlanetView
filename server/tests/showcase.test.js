@@ -20,7 +20,8 @@ const { slugify } = await import('../src/utils/slug.js');
 const { isOneShotKey } = await import('../src/utils/constants/oneShots.js');
 const { isMomentKind } = await import('../src/utils/constants/momentKinds.js');
 const { REGION_KEYS } = await import('../src/utils/constants/regions.js');
-const { POSTCARD_STYLES } = await import('../src/utils/postcards.js');
+const { POSTCARD_FRONT_FONTS, POSTCARD_MESSAGE_FONTS, POSTCARD_STYLES, parsePostcardInput } = await import('../src/utils/postcards.js');
+const { parsePeopleMet } = await import('../src/utils/moments.js');
 const { SHOW_SECONDS } = await import('../src/utils/photoShows.js');
 const { normaliseShareCode } = await import('../src/utils/shareCodes.js');
 const { parseSignature } = await import('../src/utils/travellerPassport.js');
@@ -90,6 +91,20 @@ describe('the showcase’s data', () => {
       expect(onTrips.filter((key) => !tripKeys.has(key))).toEqual([]);
     }
     expect(hannah.postcards.every((p) => POSTCARD_STYLES.includes(p.style) && p.message.length <= 400)).toBe(true);
+    // Each card as the site would take it (a landmark's id stands in for its slug), and between
+    // them every lettering on the front and every hand on the back
+    for (const card of hannah.postcards) {
+      const checked = parsePostcardInput({ ...card, landmarkId: card.landmark ? '00000000-0000-4000-8000-000000000000' : undefined });
+      expect(checked.ok, `${card.countryCode}: ${checked.error}`).toBe(true);
+      expect(checked.value.frontLines).toEqual(card.frontLines ?? []);
+    }
+    expect(new Set(hannah.postcards.map((p) => p.frontFont))).toEqual(new Set(POSTCARD_FRONT_FONTS));
+    expect(new Set(hannah.postcards.map((p) => p.messageFont))).toEqual(new Set(POSTCARD_MESSAGE_FONTS));
+    expect(hannah.postcards.some((p) => p.frontLines?.length)).toBe(true);
+    // The people who came along on a trip, as the trip page takes them
+    const withCompanions = hannah.trips.filter((t) => t.companions);
+    expect(withCompanions.length).toBeGreaterThan(0);
+    for (const trip of withCompanions) expect(parsePeopleMet(trip.companions), trip.key).toEqual({ ok: true, value: trip.companions });
     expect(hannah.shows.every((s) => SHOW_SECONDS.includes(s.seconds))).toBe(true);
     expect(cleanMapSettings(data.HANNAH.mapSettings)).toEqual({ ok: true, value: data.HANNAH.mapSettings });
   });

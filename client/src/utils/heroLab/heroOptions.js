@@ -43,7 +43,79 @@ export const HERO_DESIGNS = Object.freeze([
     name: 'Your map, with photos round it',
     about: 'The words in the middle, then the real world map on one wide print, a travel photo tucked over each corner, postmarks and country stamps on its edges.',
   },
+  // More in the way of 2, 3, 5 and 7 (22 Dec 2026, the user's wish: "i like 7,5,3 and 2. use them
+  // as examples and make more, also make some in blue backgorunds")
+  {
+    id: 'fan',
+    name: 'Prints fanned out',
+    about: 'The words in the middle, then five prints fanned out like a hand of cards, the real world map in the middle of them and two travel photos either side, a postmark and stamps over them.',
+  },
+  {
+    id: 'collage',
+    name: 'Words beside a collage',
+    about: 'The words on the left as in 3; on the right the real world map with three travel photos tucked over its corners, as 7 lays them, a postmark and stamps on top.',
+  },
+  {
+    id: 'mirror',
+    name: 'Your map on the left',
+    about: '3 the other way round: the map print and its photo on the left, the words and the four things on the right.',
+  },
+  {
+    id: 'strip',
+    name: 'Your map with snapshots along its foot',
+    about: 'The words in the middle, the real world map on a wide print, and five small travel photos in a row overlapping its bottom edge, each tilted its own way.',
+  },
+  // On the site's navy, as its bar and footer are, in light and dark mode alike: the words gold and
+  // cream, the stamps in their cream ink, the postmarks gold
+  {
+    id: 'prints-navy',
+    hero: 'prints',
+    navy: true,
+    name: 'Blue: About’s top, made for home',
+    about: '2 on the site’s navy: the title gold, the words cream, the four prints in a row under them, the stamps in cream ink and the postmarks gold.',
+  },
+  {
+    id: 'product-navy',
+    hero: 'product',
+    navy: true,
+    name: 'Blue: words beside your map',
+    about: '3 on the navy: the four things listed straight on the navy with their gold rings, the map print and its photo on the right.',
+  },
+  {
+    id: 'frame-navy',
+    hero: 'frame',
+    navy: true,
+    name: 'Blue: photos either side',
+    about: '5 on the navy: the words in the middle, the prints down both sides.',
+  },
+  {
+    id: 'stamped-navy',
+    hero: 'stamped',
+    navy: true,
+    name: 'Blue: your map, with photos round it',
+    about: '7 on the navy: the map print with a photo over each corner, under the words.',
+  },
+  {
+    id: 'fan-navy',
+    hero: 'fan',
+    navy: true,
+    name: 'Blue: prints fanned out',
+    about: 'The fan of prints (8) on the navy.',
+  },
+  {
+    id: 'collage-navy',
+    hero: 'collage',
+    navy: true,
+    name: 'Blue: words beside a collage',
+    about: 'The words beside the map and its photos (9) on the navy.',
+  },
 ]);
+
+// The navy the blue designs stand on, in light and dark mode alike (the hero lab's frame draws it,
+// with the leather's grain): the ground's colours set to the leather's, as dark mode sets them on a
+// page (styles/index.css atlas-page), so the words drawn on it are gold and cream
+export const NAVY_BAND =
+  'bg-(--atlas-night) [--ground-ink:var(--atlas-cream)] [--ground-title:var(--atlas-title)] [--ground-gold:var(--atlas-gold)] [--ground-muted:var(--atlas-muted)] text-ground-ink';
 
 // The words every design uses: the home page's own (utils/data/homeData.js homeHero), in About's
 // order: the site's name, the title in capitals with "on your own world map" under it (the home

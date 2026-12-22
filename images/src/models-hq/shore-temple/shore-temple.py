@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='grass')
+setup(base=False)
 rng = random.Random(700)
 M['stGranite'] = material('stGranite', '#9b8b7b', 0.82, vary='#857667', vary_scale=7, bump=0.3, bump_scale=120)
 M['stGraniteLight'] = material('stGraniteLight', '#ad9d8b', 0.8, vary='#968676', vary_scale=7, bump=0.3, bump_scale=120)
@@ -64,7 +64,7 @@ def ground(z, nz, x, y):
     return 0
 
 
-land = terrain('ground', lambda xs, ys: H(xs / S + CX0, ys / S + CY0) * S, [M['stLawn'], M['water'], M['stSand'], M['stPath']], ground, rings=150, segs=480)
+land = ground_tile(lambda xs, ys: H(xs / S + CX0, ys / S + CY0) * S, [M['stLawn'], M['water'], M['stSand'], M['stPath']], ground, rings=300, segs=900)
 BEFORE = set(bpy.data.objects)
 GR, GRL = bmesh.new(), bmesh.new()
 

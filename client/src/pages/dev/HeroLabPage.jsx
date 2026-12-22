@@ -4,7 +4,12 @@ import { Link } from 'react-router-dom';
 import { DEV_HERO_LAB_PAGE_URL, HOME_PAGE_URL } from '@/utils/constants/routes';
 // Data
 import { helmetData } from '@/utils/data/helmetData';
-import { HERO_DESIGNS } from '@/utils/heroLab/heroOptions';
+import { HERO_DESIGNS, NAVY_BAND } from '@/utils/heroLab/heroOptions';
+// The leather's grain over the navy (styles/index.css atlas-leather's tile, which on light mode's
+// paper the page turns cream, so it's laid on here)
+import leatherTile from '@/assets/site/dark-leather.png';
+
+const LEATHER = { backgroundImage: `url(${leatherTile})` };
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import SitePage from '@/components/site/SitePage';
@@ -59,8 +64,9 @@ function HeroLabPage() {
               <div inert aria-hidden='true'>
                 <SiteHeader current={HOME_PAGE_URL} />
               </div>
-              <div className='grid px-4 pb-16 pt-10 sm:px-8 lg:pt-14'>
-                <LabHero design={design.id} headingId={`hero-${design.id}-title`} />
+              {/* A blue one on the site's navy leather, in light and dark mode alike */}
+              <div className={`grid px-4 pb-16 pt-10 sm:px-8 lg:pt-14 ${design.navy ? NAVY_BAND : ''}`} style={design.navy ? LEATHER : undefined}>
+                <LabHero design={design.hero || design.id} navy={design.navy} headingId={`hero-${design.id}-title`} />
               </div>
             </div>
           </li>

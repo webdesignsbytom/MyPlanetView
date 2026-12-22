@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1250)
 M['khondalite'] = material('khondalite', '#8f6c52', 0.9, vary='#7f5f48', vary_scale=24, bump=0.4, bump_scale=200)
 M['carved'] = material('konarkCarving', '#8a6750', 0.9, vary='#6e523f', vary_scale=160, bump=0.7, bump_scale=300)
@@ -30,8 +30,15 @@ def P(x, y, z):
 
 
 BEFORE = set(bpy.data.objects)
-slab('lawn', M['lawnK'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], Z0 - 0.003, Z0, margin=0.02)
-slab('path', M['pathK'], [(-5.0 * S, -60.0 * S), (5.0 * S, -60.0 * S), (5.0 * S, -24.0 * S), (-5.0 * S, -24.0 * S)], Z0, Z0 + 0.12 * S, margin=0.03)
+
+
+def on_path(x, y):
+    return abs(x) < 5.0 * S and y < -24.0 * S
+
+
+# the lawn and the path out to the rim, one piece with the base
+ground_tile(lambda x, y: Z0 - G + (0.12 * S if on_path(x, y) else 0.0), [M['lawnK'], M['pathK']],
+            lambda z, nz, x, y: 1 if on_path(x, y) else 0, rings=300, segs=900)
 
 # ------------------------------------------------------------------ the chariot platform: its carved bands, the wheels along its sides
 PX, PY0, PY1 = 17.0, -16.0, 30.0

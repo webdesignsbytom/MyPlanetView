@@ -81,6 +81,17 @@ describe('year in travel', () => {
     expect(recap.photos).toBe(4);
     expect(recap.topCountries[0]).toEqual({ countryCode: 'JP', photos: 2 });
     expect(recap.trips.map((t) => t.title)).toEqual(['Rome']);
+    // Each trip's countries and the day each place was first reached (22 Dec 2026, the year cover
+    // share cards): a photo, a trip's first stop, a moment
+    expect(recap.trips[0].countryCodes).toEqual(['IT']);
+    expect(recap.firstReached).toEqual([
+      { countryCode: 'FR', on: '2025-05-02' },
+      { countryCode: 'GR', on: '2025-07-01' },
+      { countryCode: 'IT', on: '2025-03-01' },
+      { countryCode: 'JP', on: '2025-10-01' },
+      { countryCode: 'PE', on: '2025-12-30' },
+      { countryCode: 'PT', on: '2025-06-01' },
+    ]);
     expect(recap.moments).toBe(2);
     // The moments listed too (22 Dec 2026), by date, the owner's hidden one with them
     expect(recap.momentList).toEqual([
@@ -104,6 +115,7 @@ describe('year in travel', () => {
   it('a viewer never sees the hidden photo or moment', async () => {
     const { recap } = data(await recapOf(viewer, 2025));
     expect(recap.places).toEqual(['FR', 'IT', 'JP', 'PT']);
+    expect(recap.firstReached.map((row) => row.countryCode)).toEqual(['FR', 'IT', 'JP', 'PT']);
     expect(recap.photos).toBe(3);
     expect(recap.moments).toBe(1);
     expect(recap.momentList.map((m) => m.title)).toEqual(['Tram 28']);

@@ -151,8 +151,58 @@ describe('buildRecap', () => {
     ]);
     expect(recap.photoCountries).toEqual(['JP', 'FR']);
     expect(recap.moments).toBe(1);
-    expect(recap.trips).toEqual([{ id: 't', title: 'Japan', status: 'COMPLETED', startDate: null, endDate: null }]);
+    expect(recap.trips).toEqual([{ id: 't', title: 'Japan', status: 'COMPLETED', startDate: null, endDate: null, countryCodes: ['JP', 'ID'] }]);
     expect(recapHasAnything(recap)).toBe(true);
+  });
+
+  // 22 Dec 2026: the year cover share cards' months and countries
+  it('gives each place the day it was first reached in the year, from its photos, trips, moments and first visit', () => {
+    const recap = buildRecap({
+      year: 2026,
+      photoGroups: [
+        { countryCode: 'FR', kind: 'PHOTO', count: 3, firstShotAt: new Date('2026-05-10T09:00:00Z') },
+        { countryCode: 'FR', kind: 'VIDEO', count: 1, firstShotAt: new Date('2026-05-02T09:00:00Z') },
+        { countryCode: 'ES', kind: 'PHOTO', count: 0, firstShotAt: new Date('2026-01-02T09:00:00Z') },
+      ],
+      visits: [
+        { countryCode: 'PT', status: 'VISITED', firstVisitedOn: new Date('2026-08-20') },
+        { countryCode: 'FR', status: 'VISITED', firstVisitedOn: new Date('2026-06-01') },
+      ],
+      trips: [
+        // Dated stops; an undated one takes its trip's start
+        { id: 'a', title: 'Spring', status: 'COMPLETED', startDate: new Date('2026-03-01'), endDate: new Date('2026-03-09'), codes: ['IT', 'GR', 'IT'], stops: [
+          { countryCode: 'IT', arriveOn: new Date('2026-03-04') },
+          { countryCode: 'GR', arriveOn: null },
+          { countryCode: 'IT', arriveOn: new Date('2026-03-08') },
+        ] },
+        // Begun the year before: from the year's first day
+        { id: 'b', title: 'New Year', status: 'COMPLETED', startDate: new Date('2025-12-28'), endDate: new Date('2026-01-03'), codes: ['IS'] },
+      ],
+      moments: [{ countryCode: 'MA', happenedOn: new Date('2026-11-11') }, { countryCode: 'PT', happenedOn: new Date('2026-07-30') }],
+    });
+    expect(recap.firstReached).toEqual([
+      { countryCode: 'FR', on: '2026-05-02' },
+      { countryCode: 'GR', on: '2026-03-01' },
+      { countryCode: 'IS', on: '2026-01-01' },
+      { countryCode: 'IT', on: '2026-03-04' },
+      { countryCode: 'MA', on: '2026-11-11' },
+      { countryCode: 'PT', on: '2026-07-30' },
+    ]);
+    // Each trip's countries once, in stop order
+    expect(recap.trips.map((trip) => trip.countryCodes)).toEqual([['IT', 'GR'], ['IS']]);
+  });
+
+  it('leaves out a place with no day, and keeps every day inside a range', () => {
+    const range = { from: new Date('2026-04-01T00:00:00Z'), to: new Date('2027-04-01T00:00:00Z') };
+    const recap = buildRecap({
+      range,
+      photoGroups: [{ countryCode: 'JP', kind: 'PHOTO', count: 2 }],
+      trips: [{ id: 'c', title: 'Undated', status: 'COMPLETED', startDate: null, endDate: null, codes: ['KE'] }],
+      moments: [{ countryCode: 'NO' }],
+    });
+    expect(recap.places).toEqual(['JP', 'KE', 'NO']);
+    // An undated trip in the range counts from the range's first day
+    expect(recap.firstReached).toEqual([{ countryCode: 'KE', on: '2026-04-01' }]);
   });
 
   it('counts the UK as the map does', () => {

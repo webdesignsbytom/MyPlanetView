@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='water')
+setup(base=False)
 rng = random.Random(1956)
 M['strata'] = layered('calderaStrata', ['#7c4a39', '#5a4b45', '#a59784', '#8d5a3f', '#d3c7b1', '#6b3f33', '#4a403c'], scale=4.2, distortion=3.2, rough=0.9, bump=0.5, bump_scale=70, axis='Z', detail=4.0)
 M['scrubS'] = material('cycladicScrub', '#b8a682', 0.95, vary='#a89571', vary_scale=14, bump=0.3, bump_scale=160)
@@ -32,6 +32,7 @@ def smooth(t):
 
 # ------------------------------------------------------------------ the caldera's rim: sheer from the sea, easing at the top where the village sits
 TOP = 0.46
+WL = SEA + 0.004 - G           # the sea's surface above the turf
 
 
 def edge_y(x):
@@ -49,17 +50,16 @@ def H(x, y):
         h = TOP * (1.0 - (1.0 - t) ** 1.7)
     else:
         h = TOP - (y - e) * 0.42
-    return max(0.0, h) * rim
+    return max(max(0.0, h) * rim, WL)            # never below the sea: the Aegean is the ground's own, out to the rim
 
 
 def pick(z, nz, x, y):
-    if z < 0.004:
-        return 0
+    if z < WL + 1e-4:
+        return 2
     return 0 if (nz < 0.7 and y < edge_y(x) - 0.02) else 1
 
 
-ground = terrain('caldera', H, [M['strata'], M['scrubS']], pick, rings=240, segs=600)
-slab('aegean', M['aegean'], [(-2, -2), (2, -2), (2, 2), (-2, 2)], G - 0.004, SEA + 0.004, margin=0.02)
+ground = ground_tile(H, [M['strata'], M['scrubS'], M['aegean']], pick, rings=320, segs=900)
 
 
 def GZ(x, y):

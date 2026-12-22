@@ -10,7 +10,22 @@
 from hq import *
 from hq import window_outline
 
-__all__ = ['Kit', 'offset_outline']
+__all__ = ['Kit', 'offset_outline', 'coursed_profile']
+
+
+def coursed_profile(a0, a1, z0, ridge, z1, courses, lip=0.12):
+    """A gable roof's end profile as (across, z) points for prism_x or prism_y: eaves at a0 and a1 at
+    height z0, the ridge at `ridge` at height z1, each slope stepped in `courses` courses (shingles,
+    tiles, slates), each course's lower edge standing `lip` metres proud of the one below, so every
+    course casts its own shadow line."""
+    def slope(a):
+        pts = [(a, z0)]
+        for i in range(courses):
+            t0, t1 = i / courses, (i + 1) / courses
+            pts.append((a + (ridge - a) * t0, z0 + (z1 - z0) * t0 + lip))
+            pts.append((a + (ridge - a) * t1, z0 + (z1 - z0) * t1))
+        return pts
+    return slope(a0) + list(reversed(slope(a1)))[1:]
 
 
 def offset_outline(pts, out):

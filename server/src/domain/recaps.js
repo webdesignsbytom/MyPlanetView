@@ -27,14 +27,15 @@ export async function findRecapYears(mapId, { includeHidden }) {
   return rows.map((row) => Number(row.y));
 }
 
-/** The year's photos and videos per country and kind: `[{ countryCode, kind, count }]`. */
+/** The year's photos and videos per country and kind: `[{ countryCode, kind, count, firstShotAt }]` (the earliest shot in it). */
 export async function findYearPhotoGroups(mapId, { from, to, includeHidden }) {
   const groups = await prisma.photo.groupBy({
     by: ['countryCode', 'kind'],
     where: { mapId, shotAt: { gte: from, lt: to }, ...photoVisibility(includeHidden) },
     _count: { _all: true },
+    _min: { shotAt: true },
   });
-  return groups.map((group) => ({ countryCode: group.countryCode, kind: group.kind, count: group._count._all }));
+  return groups.map((group) => ({ countryCode: group.countryCode, kind: group.kind, count: group._count._all, firstShotAt: group._min.shotAt }));
 }
 
 /** The first photo shot that year in each of these countries, for the highlights (as the slideshows' lists select it). */

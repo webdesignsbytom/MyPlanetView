@@ -88,7 +88,7 @@ CYM = (CY0 + CY1) / 2
 ZE = Z0 + 7.5
 K.box('white', CX0, CY0, CX1, CY1, Z0 - 0.3, ZE)
 plinth_and_eaves(rect(CX0, CY0, CX1, CY1), ZE)
-K.prism_x('shingle', CX0 + 0.3, CX1 - 0.3, [(CY0 - 0.7, ZE - 0.35), (CY1 + 0.7, ZE - 0.35), (CYM, ZE + 9.5)])
+K.prism_x('shingle', CX0 + 0.3, CX1 - 0.3, coursed_profile(CY0 - 0.7, CY1 + 0.7, ZE - 0.35, CYM, ZE + 9.5, 20, 0.14))
 bar('ridge', M['gsTar'], PL.p(CX0 + 0.3, CYM, ZE + 9.5), PL.p(CX1 - 0.3, CYM, ZE + 9.5), 0.16 * S)
 K.stepped_gable('white', CX1, CY0, CX1, CY1, ZE - 0.3, 10.2, steps=7, d0=-0.5, d1=0.3, coping='shingle')
 K.stepped_gable('white', CX0, CY1, CX0, CY0, ZE - 0.3, 10.2, steps=7, d0=-0.5, d1=0.3, coping='shingle')
@@ -109,17 +109,17 @@ PX0, PX1, PY = -6.5, -1.5, CY0 - 3.5
 ZP = Z0 + 4.0
 K.box('white', PX0, PY, PX1, CY0 + 0.1, Z0 - 0.3, ZP)
 plinth_and_eaves(rect(PX0, PY, PX1, CY0), ZP)
-K.prism_y('shingle', PY + 0.2, CY0 + 0.4, [(PX0 - 0.45, ZP - 0.25), (PX1 + 0.45, ZP - 0.25), ((PX0 + PX1) / 2, ZP + 3.3)])
+K.prism_y('shingle', PY + 0.2, CY0 + 0.4, coursed_profile(PX0 - 0.45, PX1 + 0.45, ZP - 0.25, (PX0 + PX1) / 2, ZP + 3.3, 8, 0.12))
 K.stepped_gable('white', PX0, PY, PX1, PY, ZP - 0.1, 3.6, steps=4, d0=-0.4, d1=0.25, coping='shingle')
 for u, h in ((-1.4, 1.2), (-0.7, 1.9), (0.0, 2.5), (0.7, 1.9), (1.4, 1.2)):
     K.opening('niche', (PX0 + PX1) / 2 + u, PY - 0.25, ZP + 0.3, 0.42, h, 0.0, -1.0, 'pointed', 0.12)
 K.portal((PX0 + PX1) / 2, PY, Z0, 1.5, 2.6, 0.0, -1.0, orders=2, shape='round', frame='white', inner='niche', door='door', step=0.35)
 K.box('white', 4.0, CY1 - 0.1, 9.0, CY1 + 3.6, Z0 - 0.3, Z0 + 4.0)
 plinth_and_eaves(rect(4.0, CY1, 9.0, CY1 + 3.6), Z0 + 4.0)
-K.prism_x('shingle', 3.6, 9.4, [(CY1 - 0.3, Z0 + 3.75), (CY1 + 4.1, Z0 + 3.75), (CY1 + 1.8, Z0 + 6.4)])
+K.prism_x('shingle', 3.6, 9.4, coursed_profile(CY1 - 0.3, CY1 + 4.1, Z0 + 3.75, CY1 + 1.8, Z0 + 6.4, 7, 0.12))
 
 # ------------------------------------------------------------------ the bell tower: tarred boards on a stone foot, its skirt roof, louvred belfry, flared spire, vane
-TX, TY = 17.2, 0.5
+TX, TY = 16.2, 0.5
 K.box('stone', TX - 2.9, TY - 2.9, TX + 2.9, TY + 2.9, Z0 - 0.3, Z0 + 0.6)
 K.box('tar', TX - 2.5, TY - 2.5, TX + 2.5, TY + 2.5, Z0 + 0.5, Z0 + 3.2)
 K.hip('shingle', TX - 3.2, TY - 3.2, TX + 3.2, TY + 3.2, Z0 + 3.2, 2.6, over=0.0)
@@ -150,7 +150,7 @@ def wall_run(x0, y0, x1, y1):
         K.prism_y('shingle', a - 0.5, b + 0.5, [(x0 - 0.6, Z0 + 1.05), (x0 + 0.6, Z0 + 1.05), (x0, Z0 + 1.55)])
 
 
-WX0, WX1, WY1 = -16.5, 21.5, 14.0
+WX0, WX1, WY1 = -16.5, 20.0, 14.0
 wall_run(WX0, WY0, GATE - 2.0, WY0)
 wall_run(GATE + 2.0, WY0, WX1, WY0)
 wall_run(WX0, WY0, WX0, WY1)
@@ -163,8 +163,8 @@ for ny in (-1.0, 1.0):
     K.opening('niche', GATE, WY0 + ny * 1.4, Z0, 2.0, 2.3, 0.0, ny, 'round', 0.3)
     K.opening('shade', GATE, WY0 + ny * 1.4, Z0, 1.6, 2.1, 0.0, ny, 'round', 0.36)
 for j, (x, y) in enumerate(((-15.0, -8.8), (-12.6, -8.6), (-10.4, -8.9), (-8.4, -8.6), (0.6, -8.8), (2.8, -8.6), (5.0, -8.9), (7.4, -8.7),
-                            (9.6, -8.8), (11.8, -8.6), (14.2, -8.9), (16.6, -8.6), (19.0, -8.8), (-15.0, -6.4), (-12.4, -6.6),
-                            (14.6, -6.2), (19.6, -5.4), (14.8, 4.5), (19.8, 5.6), (-15.0, 0.0), (-15.0, 4.0), (-15.0, 8.0))):
+                            (9.6, -8.8), (11.8, -8.6), (14.2, -8.9), (16.6, -8.6), (18.4, -8.8), (-15.0, -6.4), (-12.4, -6.6),
+                            (13.8, -6.2), (18.6, -5.4), (13.9, 4.5), (18.6, 5.6), (-15.0, 0.0), (-15.0, 4.0), (-15.0, 8.0))):
     if j % 4 == 3:
         bar(f'cross{j}', M['iron'], PL.p(x, y, Z0), PL.p(x, y, Z0 + 1.2), 0.05 * S)
         bar(f'crossArm{j}', M['iron'], PL.p(x - 0.35, y, Z0 + 0.9), PL.p(x + 0.35, y, Z0 + 0.9), 0.05 * S)
@@ -197,6 +197,8 @@ def cottage(x, y, w, d, h, face, door, along_x=True):
         K.box('trim', x0 - 0.35, fy - 0.05 * face, x1 + 0.35, fy + 0.5 * face, Z0 + h - 0.32, Z0 + h - 0.12)
         K.window(x0 + w * 0.25, fy, Z0 + 1.15, 0.8, 1.0, 0.0, face, 'rect', frame='trim', sill=True, bars=True, depth=0.25)
         K.window(x0 + w * 0.5, fy, Z0 + 1.15, 0.8, 1.0, 0.0, face, 'rect', frame='trim', sill=True, bars=True, depth=0.25)
+        for t in (0.3, 0.7):
+            K.window(x0 + w * t, y0 + y1 - fy, Z0 + 1.15, 0.8, 1.0, 0.0, -face, 'rect', frame='trim', sill=True, bars=True, depth=0.25)
         K.opening('trim', x0 + w * 0.78, fy, Z0 + 0.35, 1.1, 2.1, 0.0, face, 'rect', 0.24)
         K.opening(door, x0 + w * 0.78, fy, Z0 + 0.35, 0.85, 1.9, 0.0, face, 'rect', 0.3)
         K.box('stone', x0 + w * 0.78 - 0.6, fy, x0 + w * 0.78 + 0.6, fy + 0.6 * face, Z0 - 0.2, Z0 + 0.3)
@@ -212,6 +214,8 @@ def cottage(x, y, w, d, h, face, door, along_x=True):
         fx = x1 if face > 0 else x0
         K.window(fx, y0 + w * 0.25, Z0 + 1.15, 0.8, 1.0, face, 0.0, 'rect', frame='trim', sill=True, bars=True, depth=0.25)
         K.window(fx, y0 + w * 0.5, Z0 + 1.15, 0.8, 1.0, face, 0.0, 'rect', frame='trim', sill=True, bars=True, depth=0.25)
+        for t in (0.3, 0.7):
+            K.window(x0 + x1 - fx, y0 + w * t, Z0 + 1.15, 0.8, 1.0, -face, 0.0, 'rect', frame='trim', sill=True, bars=True, depth=0.25)
         K.opening('trim', fx, y0 + w * 0.78, Z0 + 0.35, 1.1, 2.1, face, 0.0, 'rect', 0.24)
         K.opening(door, fx, y0 + w * 0.78, Z0 + 0.35, 0.85, 1.9, face, 0.0, 'rect', 0.3)
         for gy, gn in ((y0, -1.0), (y1, 1.0)):
@@ -220,13 +224,8 @@ def cottage(x, y, w, d, h, face, door, along_x=True):
 
 
 DOORS = ('door', 'doorG', 'doorB')
-x = -17.4
-for j in range(8):                                   # the row along the lane, facing it
-    w, d = rng.uniform(4.6, 6.8), rng.uniform(4.0, 4.6)
-    if x + w > 14.0:
-        break
-    cottage(x + w / 2, -14.8 - d / 2, w, d, rng.uniform(2.5, 2.9), 1, DOORS[j % 3])
-    x += w + rng.uniform(0.9, 1.5)
+for j, (x0, w) in enumerate(((-16.2, 4.6), (-10.8, 4.4), (-1.4, 5.0), (4.6, 5.2))):     # the row south of the lane, the way to the gate left open
+    cottage(x0 + w / 2, -16.9, w, 4.2, 2.6 + 0.1 * (j % 3), -1, DOORS[j % 3])
 for j, y in enumerate((-5.6, 0.4, 6.4)):              # the row west of the churchyard, facing its lane
     cottage(-21.0, y, rng.uniform(4.6, 5.4), 4.2, 2.6, 1, DOORS[(j + 1) % 3], along_x=False)
 
@@ -238,7 +237,7 @@ def birch(name, x, y, h, r):
     cylinder(name + 'Bark', M['gsBark'], r * 0.16, h * 0.5, (p.x, p.y, p.z), segs=10, r2=r * 0.1)
 
 
-for j, (x, y) in enumerate(((-14.8, 11.5), (12.0, 12.0), (-9.0, 12.2), (19.5, -3.0), (15.0, -19.5), (-19.5, -10.0))):
+for j, (x, y) in enumerate(((-14.8, 11.5), (12.0, 12.0), (-9.0, 12.2), (19.5, -3.0), (11.8, -16.5), (-19.5, -10.0))):
     birch(f'birch{j}', x, y, 0.52, 0.16)
 K.people([(GATE - 0.4, -13.2, Z0), (GATE + 0.6, -9.2, Z0), (-1.0, -12.6, Z0), (6.5, -13.4, Z0), (-12.0, -12.8, Z0), (2.0, -7.6, Z0),
           (-18.0, -2.0, Z0), (15.0, -2.6, Z0)], PL.people_scale() * 0.8, seed=5505)

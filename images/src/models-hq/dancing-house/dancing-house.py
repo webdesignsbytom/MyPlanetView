@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1996)
 S = 0.032                       # scene units per metre
 
@@ -125,22 +125,28 @@ def mbox(bm, x0, x1, y0, y1, z0, z1):
     bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)) @ Matrix.Diagonal(((x1 - x0) * S, (y1 - y0) * S, (z1 - z0) * S, 1)))
 
 
-def ground(name, mat, x0, x1, y0, y1, z0, z1):
-    """A flat piece of ground, cut to the base."""
-    return slab(name, mat, [Q(x0, y0), Q(x1, y0), Q(x1, y1), Q(x0, y1)], Z0 + z0 * S, Z0 + z1 * S, margin=0.008)
-
-
-# ------------------------------------------------------------------ the river, the quay and the streets
+# ------------------------------------------------------------------ the river, the quay and the streets: one piece with the base, out to the rim
 QY = -24.0
-ground('vltava', M['water'], -99, 99, -99, QY + 0.5, -0.2, 0.6)
-ground('embankment', M['quay'], -99, 99, QY, 99, 0.0, ZL)
-ground('quayWalk', M['paving'], -99, 99, QY, -21.0, ZL, ZL + 0.15)
-ground('road', M['asphalt'], -99, 99, -21.0, -7.0, ZL, ZL + 0.08)
-ground('resslova', M['asphalt'], -26.0, -17.0, -7.0, 99, ZL, ZL + 0.08)
-ground('pavementFront', M['paving'], -15.0, 99, -7.0, 99, ZL, ZL + 0.15)
-ground('pavementOpposite', M['paving'], -99, -28.0, -7.0, 99, ZL, ZL + 0.15)
-ground('pavementResslovaW', M['paving'], -28.0, -26.0, -7.0, 99, ZL, ZL + 0.15)
-ground('pavementResslovaE', M['paving'], -17.0, -15.0, -7.0, 99, ZL, ZL + 0.15)
+
+
+def street(px, py):
+    """What lies at the plan's (px, py): 0 the Vltava, 2 paving, 3 asphalt; and its height (metres)."""
+    if py < QY:
+        return 0, 0.6
+    if py < -21.0:
+        return 2, ZL + 0.15                         # the walk along the quay
+    if py < -7.0 or -26.0 < px < -17.0:
+        return 3, ZL + 0.08                         # the embankment road and Resslova
+    return 2, ZL + 0.15                             # the pavements
+
+
+def street_pick(z, nz, x, y):
+    if nz < 0.5:
+        return 1                                    # the quay's wall
+    return street(x / S - XO, y / S - YO)[0]
+
+
+ground_tile(lambda x, y: Z0 - G + street(x / S - XO, y / S - YO)[1] * S, [M['water'], M['quay'], M['paving'], M['asphalt']], street_pick, rings=420, segs=1100)
 rails = bmesh.new()
 for yc in (-16.5, -11.5):
     for d in (-0.72, 0.72):
