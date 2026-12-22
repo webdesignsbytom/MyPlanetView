@@ -62,6 +62,8 @@ import { countryPagePath } from '@/utils/constants/routes';
 const STATUS_RANK = { WANT_TO_GO: 1, VISITED: 2, LIVED: 3 };
 
 const NO_TRIPS = [];
+// How many round buttons fit beside "Play slideshow" on a phone 360px wide (each 2.5rem)
+const PHONE_ROUND_BESIDE_PLAY = 3;
 // A thin gold line between two parts of the ticket, as under its name (the atlas look's rule)
 const TICKET_RULE = <span aria-hidden='true' className='atlas-rule h-px' data-ticket-rule='' />;
 
@@ -367,8 +369,10 @@ function CountryPanel({
 
   // Text buttons share the row's room; the round icon buttons keep their own size, each named
   // for screen readers and in its tooltip by its label. One row from md up; on a phone the
-  // slideshow has a row of its own and "Plan a trip" shares the next with the two round ones, as
-  // four in one row there squeezed the words onto three lines
+  // slideshow has a row of its own when "Plan a trip" is there too, or more round ones than fit
+  // beside it, as four in one row there squeezed the words onto three lines. Otherwise (a
+  // viewer's ticket: the slideshow, the landmarks and the guide) it shares the row (21 Dec 2026,
+  // the user's wish)
   const onPhone = !controlsInStub;
   const actions = [
     canPlay
@@ -437,17 +441,19 @@ function CountryPanel({
         }
       : null,
   ].filter(Boolean);
-  const ownRow = onPhone && actions.length > 1 ? actions.find((action) => action.key === 'play') : null;
+  const otherWords = actions.some((action) => !action.icon && action.key !== 'play');
+  const roundOnes = actions.filter((action) => action.icon).length;
+  const ownRow = onPhone && (otherWords || roundOnes > PHONE_ROUND_BESIDE_PLAY) ? actions.find((action) => action.key === 'play') : null;
   const inRow = ownRow ? actions.filter((action) => action !== ownRow) : actions;
   if (onPhone) inRow.sort((a, b) => Number(Boolean(a.icon)) - Number(Boolean(b.icon)));
+  // Round ones alone keep to the row's start, an empty column taking the room left (21 Dec 2026:
+  // two of them each took half the row, the second standing in its middle)
+  const columns = inRow.map((action) => (action.icon ? 'auto' : 'minmax(0,1fr)'));
+  if (inRow.every((action) => action.icon)) columns.push('minmax(0,1fr)');
   // Its rows as far apart as the ticket's own parts (19 Dec 2026, the user's wish: on a phone the
   // slideshow's row sat closer to the next than the fields above and the note below did)
   const actionRow = actions.length ? (
-    <div
-      className='grid items-center gap-x-2 gap-y-4'
-      style={{ gridTemplateColumns: inRow.map((action) => (action.icon ? 'auto' : 'minmax(0,1fr)')).join(' ') }}
-      data-ticket-buttons=''
-    >
+    <div className='grid items-center gap-x-2 gap-y-4' style={{ gridTemplateColumns: columns.join(' ') }} data-ticket-buttons=''>
       {ownRow ? (
         <div className='grid' style={{ gridColumn: '1 / -1' }}>
           {ownRow.node}
@@ -487,7 +493,8 @@ function CountryPanel({
             data-open-country=''
           >
             <FaMapMarkedAlt aria-hidden='true' className='self-center' />
-            <span className='phone:sr-only'>Open country</span>
+            {/* Antarctica and the North Pole aren't countries (22 Dec 2026) */}
+            <span className='phone:sr-only'>{special ? 'Open map' : 'Open country'}</span>
           </button>
         ) : null
       }
@@ -705,8 +712,10 @@ function CountryPanel({
       {/* A region's: its country's landmarks inside it (useLandmarks) */}
       <CountryLandmarks countryCode={code} moments={parent ? [] : moments.moments} openLandmarkId={openLandmarkId} />
       {/* Life's One Shots seen here, and still to see (24 Nov 2026), with a thin line above
-          them when they show (15 Dec 2026, the user's wish) */}
-      <OneShotsHere code={code} countryName={country.name} above={TICKET_RULE} />
+          them when they show (15 Dec 2026, the user's wish). Someone who can't change the map
+          gets what's been seen alone (21 Dec 2026, the user's wish); an editor whose email isn't
+          verified yet (`locked`) still gets what's left to see */}
+      <OneShotsHere code={code} countryName={country.name} above={TICKET_RULE} seenOnly={!canEdit && !locked} />
     </CountryTicket>
   );
 }

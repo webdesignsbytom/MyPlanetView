@@ -1,11 +1,13 @@
 import React, { useEffect, useId, useState } from 'react';
 // Api
 import { deleteFeedbackReport, getFeedbackReport, updateFeedbackReport } from '@/api/feedbackApi';
+// Icons
+import { FaCommentDots } from 'react-icons/fa';
 // Components
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import TextAreaInput from '@/components/ui/TextAreaInput';
@@ -104,9 +106,7 @@ function FeedbackReportDialog({ reportId, onChanged, onDeleted, onClose }) {
       {loadError ? (
         <InlineAlert>{loadError}</InlineAlert>
       ) : !report ? (
-        <div className='grid place-items-center py-6'>
-          <LoadingSpinner lg />
-        </div>
+        <PanelEmptyState busy shape='card' icon={<FaCommentDots />} title='Opening the report…' />
       ) : (
         <div className='grid gap-4' data-feedback-report={report.id}>
           <p className='text-xs opacity-80'>

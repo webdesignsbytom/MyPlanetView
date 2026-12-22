@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 // Stand-ins for the pages' code: the real pages would pull in the whole app
 vi.mock('@/pages/about/AboutPage', () => ({ default: () => createElement('p', null, 'About page') }));
+vi.mock('@/pages/faq/FaqPage', () => ({ default: () => createElement('p', null, 'FAQ page') }));
 vi.mock('@/pages/contact/ContactPage', () => {
   throw new Error('The chunk could not be downloaded');
 });
@@ -11,10 +12,23 @@ vi.mock('@/pages/countries/CountryPage', () => ({ default: ({ page }) => createE
 vi.mock('@/pages/countries/CountriesIndexPage', () => ({ default: ({ pages }) => createElement('p', null, `${pages.length} guides`) }));
 vi.mock('@/pages/months/MonthPage', () => ({ default: ({ page }) => createElement('p', null, `Month ${page.slug}`) }));
 vi.mock('@/pages/map/MapPage', () => ({ default: () => createElement('p', null, 'Map page') }));
+vi.mock('@/pages/trips/TripPage', () => ({ default: () => createElement('p', null, 'Trip page') }));
+vi.mock('@/pages/trips/MapTripsPage', () => ({ default: () => createElement('p', null, 'Map trips page') }));
+vi.mock('@/pages/challenges/ChallengePage', () => ({ default: () => createElement('p', null, 'Challenge page') }));
+vi.mock('@/pages/challenges/ChallengeJoinPage', () => ({ default: () => createElement('p', null, 'Join page') }));
+vi.mock('@/pages/shop/ShopOrdersPage', () => ({ default: () => createElement('p', null, 'Orders page') }));
+vi.mock('@/pages/shop/ShopProductPage', () => ({ default: () => createElement('p', null, 'Product page') }));
 
 import {
   AboutPage,
+  FaqPage,
   MapPage,
+  TripPage,
+  MapTripsPage,
+  ChallengePage,
+  ChallengeJoinPage,
+  ShopOrdersPage,
+  ShopProductPage,
   isMapPagePath,
   COUNTRY_GUIDE_PAGES,
   CountriesIndexPage,
@@ -44,6 +58,17 @@ describe('lazyPages', () => {
     expect(screen.queryByText('Loading…')).toBeNull();
   });
 
+  // Audit 2 (22 Dec 2026), P2: the FAQ is no longer in every page's first download
+  it('loads the FAQ page’s code only when its address is opened', async () => {
+    expect(typeof FaqPage.preload).toBe('function');
+    await preloadPage('/faq');
+    await act(async () => {
+      render(inSuspense(FaqPage));
+    });
+    expect(screen.getByText('FAQ page')).toBeTruthy();
+    expect(screen.queryByText('Loading…')).toBeNull();
+  });
+
   it('loads the map page’s code for a map opened by its id, which has no static path', async () => {
     await expect(preloadPage('/maps/map-1')).resolves.toBeUndefined();
     await act(async () => {
@@ -57,7 +82,7 @@ describe('lazyPages', () => {
   // (main.jsx), never waiting for the map page's code
   it('knows a map’s own address from its passport’s, its bucket list’s and other pages', () => {
     for (const path of ['/map', '/map/', '/Map', '/maps/map-1', '/maps/map-1/']) expect(isMapPagePath(path)).toBe(true);
-    for (const path of ['/', '/maps', '/maps/map-1/passport', '/maps/map-1/bucket-list', '/maps/map-1/wonders', '/mapping', '/shared/ABCD', '/passport']) {
+    for (const path of ['/', '/maps', '/maps/map-1/passport', '/maps/map-1/bucket-list', '/maps/map-1/wonders', '/maps/map-1/trips', '/mapping', '/shared/ABCD', '/passport']) {
       expect(isMapPagePath(path)).toBe(false);
     }
   });
@@ -66,8 +91,47 @@ describe('lazyPages', () => {
     await expect(preloadPage('/contact')).resolves.toBeUndefined();
   });
 
+  // 21 Dec 2026, the user's report: a trip's address opened afresh showed "The content is loading,
+  // please wait..." while its code downloaded, as the first render (main.jsx) waited only for
+  // pages with a fixed address
+  it('loads the page’s code for any address with an id or a code in it, as the router matches it', async () => {
+    const drawn = async (Page, words) => {
+      await act(async () => {
+        render(inSuspense(Page));
+      });
+      expect(screen.getByText(words)).toBeTruthy();
+      expect(screen.queryByText('Loading…')).toBeNull();
+    };
+    await expect(preloadPage('/trips/4cab3f37-9b30-4fae-89a4-0a2531db942b')).resolves.toBeUndefined();
+    await drawn(TripPage, 'Trip page');
+    // A map's trips page (21 Dec 2026), never the map page
+    const mapPage = vi.spyOn(MapPage, 'preload');
+    await preloadPage('/maps/map-1/trips');
+    expect(mapPage).not.toHaveBeenCalled();
+    await drawn(MapTripsPage, 'Map trips page');
+    // Your own map's (the footer's "Trips"), never a trip called "trips"
+    const tripPage = vi.spyOn(TripPage, 'preload');
+    const tripsPage = vi.spyOn(MapTripsPage, 'preload');
+    await preloadPage('/trips');
+    expect(tripsPage).toHaveBeenCalledTimes(1);
+    expect(tripPage).not.toHaveBeenCalled();
+    // The router ignores case, so does this
+    await preloadPage('/Challenges/C-1');
+    await drawn(ChallengePage, 'Challenge page');
+    await preloadPage('/challenges/join/CHA2-YR5R-DTRP');
+    await drawn(ChallengeJoinPage, 'Join page');
+    // A fixed address first: /shop/orders is the orders page, never a product called "orders"
+    const orders = vi.spyOn(ShopOrdersPage, 'preload');
+    const product = vi.spyOn(ShopProductPage, 'preload');
+    await preloadPage('/shop/orders');
+    expect(orders).toHaveBeenCalledTimes(1);
+    expect(product).not.toHaveBeenCalled();
+    await preloadPage('/shop/poster');
+    expect(product).toHaveBeenCalledTimes(1);
+  });
+
   it('does nothing for a path with no lazy page', async () => {
-    await expect(preloadPage('/trips/abc')).resolves.toBeUndefined();
+    await expect(preloadPage('/no-such-page/at-all')).resolves.toBeUndefined();
     await expect(preloadPage('/')).resolves.toBeUndefined();
   });
 

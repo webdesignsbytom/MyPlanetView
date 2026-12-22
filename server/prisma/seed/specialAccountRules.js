@@ -71,3 +71,17 @@ export function specialAccountProblem(account) {
   }
   return null;
 }
+
+/**
+ * An account's maps found by the names it was set up with, in the order asked. Never by when
+ * they were made: maps created one after another can share a millisecond, and then their order
+ * is anyone's (the showcase seed failed that way on CI).
+ * -> one map for each name; throws when a name has no map
+ */
+export function mapsNamed(maps, names) {
+  return names.map((name) => {
+    const map = maps.find((candidate) => candidate.name === name);
+    if (!map) throw new Error(`No map named "${name}"`);
+    return map;
+  });
+}

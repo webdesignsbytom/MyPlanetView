@@ -9,6 +9,7 @@ import PhotoUploadDialog from '@/components/photos/PhotoUploadDialog';
 const AlbumPickerDialog = lazy(() => import('@/components/photos/album/AlbumPickerDialog'));
 // Utils
 import { MOMENT_PHOTOS_MAX } from '@/utils/moments/momentKinds';
+import { PHOTO_FRAME } from '@/utils/photos/photoTile';
 
 // The two buttons, as tall as the form's fields and as rounded, each filling its half
 const SOURCE = 'grid [&>button]:w-full [&>button]:items-center [&>button]:rounded-md! [&>button]:[--btn-pad-y:0.55rem]';
@@ -53,7 +54,7 @@ function BucketTickPhotos({ source, chosen, onChange, upload = null, trips = nul
       {chosen.length ? (
         <ul className='grid grid-cols-5 gap-2 sm:grid-cols-6' aria-label='Chosen photos'>
           {chosen.map((photo, i) => (
-            <li key={photo.id} className='relative grid aspect-square overflow-hidden rounded-md border border-atlas-gold-muted bg-atlas-field' data-tick-photo={photo.id}>
+            <li key={photo.id} className={`relative grid aspect-square overflow-hidden border-2 ${PHOTO_FRAME} shadow-paper`} data-tick-photo={photo.id}>
               {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' className='h-full w-full object-cover' /> : null}
               <button
                 type='button'

@@ -1,6 +1,8 @@
 import React from 'react';
 // Icons
-import { FaCheck } from 'react-icons/fa';
+import { FaCheck, FaExclamation } from 'react-icons/fa';
+// Styles
+import '@/styles/stubTicket.css';
 
 /**
  * The account page's own parts (20 Dec 2026, the user's wish: its sections "lazily designed and
@@ -85,27 +87,69 @@ export function AccountRow({ id, title, headingId, action, children }) {
   );
 }
 
+// A punched notch at each end of the alert's perforation, showing the card's own colour
+const ALERT_NOTCH = 'stub-ticket-notch absolute -right-1.5 size-3 rounded-full';
+// Each kind's ink (`ink` its words, `ring` its stamp) and word: done in a strong green with a tick
+// (21 Dec 2026, the user's wish: "a proper green not this faded hard to see green"; --atlas-done on
+// light mode's navy cards, --atlas-done-cream on dark mode's cream ones), not done in the look's
+// pale red with an exclamation mark
+const ALERT_LOOKS = {
+  success: {
+    label: 'Done',
+    ink: 'text-(--atlas-done) dark:text-(--atlas-done-cream)',
+    ring: 'border-(--atlas-done) dark:border-(--atlas-done-cream)',
+    Icon: FaCheck,
+  },
+  error: { label: 'Not done', ink: 'text-status-critical', ring: 'border-status-critical', Icon: FaExclamation },
+};
+
 /**
- * What a form's last try came to, in a box on the card's left as its fields are (the forms'
- * FormAlert, centred under a centred form until 20 Dec 2026): announced, and focusable through
- * `innerRef` so a form can move focus to it. `variant` 'error' or 'success'; nothing without a
- * message.
+ * What a form's last try came to (21 Dec 2026, the user's wish: the green box "looks terrible. And
+ * not really in our site style ... make it look cool"; then "doesnt need to be that big"): a small
+ * slim ticket, as a challenge's leaderboard rows are (styles/stubTicket.css), on the card's left as
+ * its fields are, as wide as its words. On its stub, behind a dashed perforation punched at both
+ * ends, a small round rubber stamp pressed on as it shows (a tick in green, or an exclamation mark
+ * in red, tilted); beside it "Done" or "Not done" in spaced capitals over the message. Only the
+ * message is the alert, announced (an error at once, news politely) and focusable through
+ * `innerRef` so a form can move focus to it, its ring drawn round the whole ticket
+ * (styles/stubTicket.css), never a box round the words; the stamp and its word are for the eye.
+ * `variant` 'error' or 'success'; nothing without a message.
  */
 export function AccountAlert({ innerRef, message, variant = 'error' }) {
   if (!message) return null;
   const isError = variant === 'error';
+  const { label, ink, ring, Icon } = ALERT_LOOKS[isError ? 'error' : 'success'];
   return (
-    <p
-      ref={innerRef}
-      role='alert'
-      aria-live={isError ? 'assertive' : 'polite'}
-      aria-atomic='true'
-      tabIndex={-1}
-      className={`rounded-lg border px-3 py-2 text-sm ${isError ? 'tone-danger' : 'tone-good'}`}
+    <div
+      className={`stub-ticket stub-ticket-slim relative grid w-fit min-w-0 max-w-full grid-cols-[2.75rem_minmax(0,1fr)] overflow-hidden ${isError ? '' : 'stub-ticket-you'}`}
       data-account-alert={isError ? 'error' : 'success'}
     >
-      {message}
-    </p>
+      <span aria-hidden='true' className='stub-ticket-stub relative grid place-items-center border-r-2 border-dashed px-1.5 py-2' data-account-alert-stub=''>
+        {/* Pressed on afresh for each new message, at once rather than after the celebration's wait */}
+        <span key={message} className='grid motion-safe:animate-stamp-slam' style={{ animationDelay: '0.05s' }}>
+          <span className={`grid size-7 -rotate-12 place-items-center rounded-full border-[3px] border-double text-xs ${ink} ${ring}`} data-account-alert-stamp=''>
+            <Icon />
+          </span>
+        </span>
+        <span className={`${ALERT_NOTCH} -top-1.5`} />
+        <span className={`${ALERT_NOTCH} -bottom-1.5`} />
+      </span>
+      <span className='grid min-w-0 content-center px-3 py-2'>
+        <span aria-hidden='true' className={`text-2xs font-bold uppercase leading-tight tracking-xl ${ink}`} data-account-alert-label=''>
+          {label}
+        </span>
+        <p
+          ref={innerRef}
+          role='alert'
+          aria-live={isError ? 'assertive' : 'polite'}
+          aria-atomic='true'
+          tabIndex={-1}
+          className='break-words text-sm font-semibold leading-snug outline-none'
+        >
+          {message}
+        </p>
+      </span>
+    </div>
   );
 }
 

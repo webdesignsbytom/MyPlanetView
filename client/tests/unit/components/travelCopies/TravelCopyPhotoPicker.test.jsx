@@ -63,6 +63,21 @@ describe('TravelCopyPhotoPicker', () => {
     expect(onChange).toHaveBeenLastCalledWith([]);
   });
 
+  // 21 Dec 2026, the user's wish: "The border for all photos is white"
+  it('frames every photo in white, a picked one with a white ring, never gold, never a cream or red frame', () => {
+    page();
+    pick(['p-3']);
+    fireEvent.click(screen.getByText('Pick photos'));
+    const picked = screen.getByText('Beach').closest('button').className.split(' ');
+    const other = screen.getByText('Churros').closest('button').className.split(' ');
+    for (const classes of [picked, other]) {
+      expect(classes).toEqual(expect.arrayContaining(['border-4', 'border-photo-white', 'bg-photo-white']));
+      expect(classes.join(' ')).not.toMatch(/border-poster|bg-poster-cream/);
+    }
+    expect(picked).toEqual(expect.arrayContaining(['ring-[3px]', 'ring-photo-white']));
+    expect(other).not.toContain('ring-2');
+  });
+
   it('says what it picks before anything is picked', () => {
     page();
     pick();

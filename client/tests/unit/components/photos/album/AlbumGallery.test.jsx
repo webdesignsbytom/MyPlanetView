@@ -153,6 +153,8 @@ describe('AlbumGallery', () => {
     const classes = container.querySelector('[data-album-scroll]').className.split(' ');
     expect(classes).toEqual(expect.arrayContaining(['-mx-1', 'px-1']));
     expect(classes).not.toContain('pr-1');
+    // 22 Dec 2026, the user's wish: where there's a scrollbar, room before it on the right
+    expect(classes).toContain('pointer-fine:pr-3');
   });
 
   it('fills its room with the loading page, then its empty page with no photos', () => {

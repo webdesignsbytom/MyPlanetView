@@ -13,8 +13,10 @@ import {
   MAP_TOP,
   MAP_WIDTH,
   drawCardPhoto,
+  drawCardStats,
   drawMap,
   drawShareCard,
+  fittedLabel,
   fittedText,
   font,
   loadFonts,
@@ -192,6 +194,66 @@ describe('drawMap', () => {
 
 // The map's own scale (the same both ways), past the paper's and the watercolour's stretches
 const mapScale = (ctx) => ctx.calls.find((c) => c.name === 'scale' && c.args.length === 2 && c.args[0] === c.args[1]).args[0];
+
+// 22 Dec 2026: the goal card's "Countries in Scandinavia" was cut short under its number
+describe('fittedLabel', () => {
+  const style = { x: 50, y: 200, max: 24, min: 16, family: 'Gelasio', weight: '700' };
+
+  it('draws a name that fits on one line, as big as fits', () => {
+    const ctx = fakeContext();
+    // Nine characters at half the size each: 108 px wide at 24
+    expect(fittedLabel(ctx, 'COUNTRIES', { ...style, width: 150 })).toBe(24);
+    expect(ctx.fillText).toHaveBeenCalledTimes(1);
+    expect(ctx.fillText).toHaveBeenCalledWith('COUNTRIES', 50, 200);
+  });
+
+  it('puts one too long at the smallest size on two lines, split where the longer line is shortest', () => {
+    const ctx = fakeContext();
+    // 192 px wide at 16; "COUNTRIES IN" and "SCANDINAVIA" are the evenest pair, 120 px at 20
+    expect(fittedLabel(ctx, 'COUNTRIES IN SCANDINAVIA', { ...style, width: 150 })).toBe(20);
+    expect(ctx.fillText.mock.calls).toEqual([
+      ['COUNTRIES IN', 50, 188],
+      ['SCANDINAVIA', 50, 215],
+    ]);
+  });
+
+  it('draws the two lines smaller when they need it, down to the smallest size', () => {
+    const ctx = fakeContext();
+    // The pair's longer line is 12 characters: 108 px at 18
+    expect(fittedLabel(ctx, 'COUNTRIES IN SCANDINAVIA', { ...style, width: 110 })).toBe(18);
+    for (const [line] of ctx.fillText.mock.calls) expect(ctx.measureText(line).width).toBeLessThanOrEqual(110);
+  });
+
+  it('cuts a line still too long at the smallest size, and a single long word, with "…"', () => {
+    const ctx = fakeContext();
+    expect(fittedLabel(ctx, 'COUNTRIES IN THE IBERIAN PENINSULA', { ...style, width: 100 })).toBe(16);
+    const [first, second] = ctx.fillText.mock.calls.map(([line]) => line);
+    expect(ctx.fillText).toHaveBeenCalledTimes(2);
+    expect([first, second].some((line) => line.endsWith('…'))).toBe(true);
+    const one = fakeContext();
+    fittedLabel(one, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', { ...style, width: 100 });
+    expect(one.fillText).toHaveBeenCalledTimes(1);
+    expect(one.fillText.mock.calls[0][0].endsWith('…')).toBe(true);
+  });
+});
+
+describe('drawCardStats', () => {
+  it('draws a number’s name too long for its column on two lines, not cut short', () => {
+    const ctx = fakeContext();
+    // Three columns 170 px wide: "COUNTRIES IN SCANDINAVIA" is 192 px at 16 here
+    drawCardStats(ctx, {
+      layout: { width: 760 },
+      top: 0,
+      stats: [
+        { value: 3, label: 'countries in Scandinavia' },
+        { value: 15, label: 'countries' },
+        { value: 5, label: 'continents' },
+      ],
+    });
+    const texts = textsDrawn(ctx);
+    expect(texts).toEqual(['3', 'COUNTRIES IN', 'SCANDINAVIA', '15', 'COUNTRIES', '5', 'CONTINENTS']);
+  });
+});
 
 describe('drawShareCard', () => {
   it('draws a 1080 × 1350 PNG with the kicker, title, numbers, names and the site', async () => {
@@ -543,6 +605,7 @@ describe('cardOptions', () => {
       ],
     };
     expect(mapCardOptions(map, { countries: { FR: '#112233' } })).toEqual({
+      kind: 'map',
       kicker: 'My travel map',
       title: 'Our map',
       highlight: ['FR'],
@@ -596,6 +659,58 @@ describe('a card with a photo', () => {
     const ctx = contexts.at(-1);
     expect(ctx.calls.some((c) => c.name === 'drawImage')).toBe(false);
     expect(fillsOf(ctx, COUNTRY_SHAPES.IT).length).toBeGreaterThan(0);
+  });
+
+  // 22 Dec 2026: a One Shot's print, its credit, its two numbers and its place were more than a
+  // post's room, and the place's name was written over the site's address
+  it('makes the print shorter when it, its credit, the numbers and the place don’t all fit, so the place clears the site', async () => {
+    photoAsBlob.mockResolvedValue(new Blob(['jpeg'], { type: 'image/jpeg' }));
+    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue(PICTURE));
+    const credit = 'Photo: Giles Laurent, CC BY-SA 4.0';
+    for (const format of ['post', 'story']) {
+      const layout = cardLayout(format);
+      await drawShareCard({
+        kicker: 'Life’s One Shots',
+        title: 'African elephant',
+        highlight: ['TZ'],
+        stats: [
+          { value: 11, label: 'animals seen' },
+          { value: 80, label: 'on the list' },
+        ],
+        photo: '/elephant.webp',
+        photoCredit: credit,
+        format,
+      });
+      const ctx = contexts.at(-1);
+      const texts = ctx.calls.filter((c) => c.name === 'fillText');
+      const place = texts.find((c) => c.args[0] === 'Tanzania');
+      const site = texts.find((c) => c.args[0] === 'myplanetview.me');
+      expect(place.args[2]).toBeLessThanOrEqual(layout.contentBottom);
+      expect(site.args[2] - place.args[2]).toBeGreaterThanOrEqual(64);
+      // The credit still under the print, the numbers under the credit
+      const frame = ctx.calls.find((c) => c.name === 'fillRect' && c.fillStyle === C.print);
+      const creditLine = texts.find((c) => c.args[0] === credit);
+      const figure = texts.find((c) => c.args[0] === '11');
+      expect(creditLine.args[2]).toBeGreaterThan(frame.args[1] + frame.args[3]);
+      expect(figure.args[2]).toBeGreaterThan(creditLine.args[2]);
+      if (format === 'post') expect(frame.args[3]).toBeLessThan(layout.closeUpMax + 36);
+    }
+  });
+
+  it('leaves a print at its full height when everything fits', async () => {
+    photoAsBlob.mockResolvedValue(new Blob(['jpeg'], { type: 'image/jpeg' }));
+    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue(PICTURE));
+    await drawShareCard({ title: 'Ride a gondola in Venice', highlight: ['IT'], photo: '/display.webp', format: 'story' });
+    const frame = contexts.at(-1).calls.find((c) => c.name === 'fillRect' && c.fillStyle === C.print);
+    expect(frame.args[3]).toBe(cardLayout('story').closeUpMax + 36);
+  });
+
+  it('draws a print of the height it’s given', () => {
+    const ctx = fakeContext();
+    const layout = cardLayout('post');
+    expect(drawCardPhoto(ctx, { layout, top: 300, picture: PICTURE, height: 500 })).toBe(518);
+    const frame = ctx.calls.find((c) => c.name === 'fillRect' && c.fillStyle === C.print);
+    expect(frame.args[3]).toBe(500 + 36);
   });
 
   it('crops a picture to cover its box, as CSS’s cover does, and says how tall it is', () => {

@@ -31,8 +31,10 @@ describe('trips', () => {
     expect(trip).toMatchObject({ title: 'Spring in Japan', status: 'PLANNED', startDate: '2026-04-01', endDate: '2026-04-14', role: 'OWNER', canOpenMap: true });
     expect(trip.travellerIds).toEqual([travellers[0].id]);
 
-    const list = data(await agent.get(`/api/maps/${map.id}/trips`)).trips;
-    expect(list.map((t) => t.id)).toContain(trip.id);
+    const listed = data(await agent.get(`/api/maps/${map.id}/trips`));
+    expect(listed.trips.map((t) => t.id)).toContain(trip.id);
+    // The map's name with them, for the map's trips page (21 Dec 2026)
+    expect(listed.map).toEqual({ id: map.id, name: map.name });
 
     const renamed = await agent.patch(`/api/trips/${trip.id}`).send({ title: 'Cherry blossom', description: 'Kyoto first' });
     expect(renamed.status).toBe(200);
@@ -52,6 +54,35 @@ describe('trips', () => {
     const foreign = data(await other.agent.get(`/api/maps/${otherMap.id}`)).map.travellers[0];
     const res = await agent.post(`/api/maps/${map.id}/trips`).send({ startDate: '2019-04-10', endDate: '2019-04-12', title: 'Mixed', travellerIds: [foreign.id] });
     expect(res.status).toBe(400);
+  });
+
+  // 21 Dec 2026, the user's wish: a plus on the trip page's "Who went" for people who came along
+  it('keeps the people who came along who aren’t on the map, names as typed', async () => {
+    const created = await agent.post(`/api/maps/${map.id}/trips`).send({ title: 'Interrail', companions: ['  Lena ', '<b>Tom</b>', 'LENA', ''] });
+    expect(created.status).toBe(201);
+    const trip = data(created).trip;
+    expect(trip.companions).toEqual(['Lena', 'Tom']);
+    expect(data(await agent.get(`/api/trips/${trip.id}`)).trip.companions).toEqual(['Lena', 'Tom']);
+
+    const patch = (body) => agent.patch(`/api/trips/${trip.id}`).send(body);
+    expect(data(await patch({ companions: ['Tom', 'Priya'] })).trip.companions).toEqual(['Tom', 'Priya']);
+    // Another change leaves them; null takes them all off
+    expect(data(await patch({ title: 'Interrail 2008' })).trip.companions).toEqual(['Tom', 'Priya']);
+    expect(data(await patch({ companions: null })).trip.companions).toEqual([]);
+
+    for (const companions of ['Lena', [1], Array.from({ length: 21 }, (_, i) => `Person ${i}`)]) {
+      const refused = await patch({ companions });
+      expect(refused.status).toBe(400);
+      expect(refused.body.message).toBe('Write up to 20 names of people who came along, each a line of text.');
+    }
+    expect((await agent.post(`/api/maps/${map.id}/trips`).send({ title: 'x', companions: 'Lena' })).status).toBe(400);
+    expect(await prisma.trip.findUnique({ where: { id: trip.id }, select: { companions: true } })).toEqual({ companions: [] });
+
+    // Someone not on the map gets nothing
+    const stranger = await signUp('Stranger');
+    expect((await stranger.agent.patch(`/api/trips/${trip.id}`).send({ companions: ['Lena'] })).status).toBe(404);
+    // The database holds 20 at most
+    await expect(prisma.trip.update({ where: { id: trip.id }, data: { companions: Array(21).fill('x') } })).rejects.toThrow();
   });
 
   it('adds, edits, reorders and removes stops', async () => {

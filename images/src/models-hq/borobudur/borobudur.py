@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(825)
 M['andesite'] = material('andesite', '#77726a', 0.9, vary='#5f5b55', vary_scale=14, bump=0.3, bump_scale=200)
 M['andesiteLight'] = material('andesiteLight', '#8c867c', 0.9, vary='#77716a', vary_scale=14, bump=0.3, bump_scale=200)
@@ -72,11 +72,20 @@ def instance(name, data, at, scale=1.0):
 
 
 BEFORE = set(bpy.data.objects)
-slab('lawn', M['lawnB'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], Z0 - 0.003, Z0, margin=0.02)
-for k in range(4):
-    c, s_ = math.cos(k * math.pi / 2), math.sin(k * math.pi / 2)
-    poly = [(x * c - y * s_, x * s_ + y * c) for x, y in ((-3.0, -100.0), (3.0, -100.0), (3.0, -62.0), (-3.0, -62.0))]
-    slab(f'path{k}', M['pathB'], [(x * S, y * S) for x, y in poly], Z0, Z0 + 0.1 * S, margin=0.02)
+
+
+def on_path(x, y):
+    """The four paths out from the stairs to the base's edge (x, y in metres)."""
+    for k in range(4):
+        c, s_ = math.cos(k * math.pi / 2), math.sin(k * math.pi / 2)
+        u, v = x * c + y * s_, -x * s_ + y * c
+        if abs(u) < 3.0 and -100.0 < v < -62.0:
+            return True
+    return False
+
+
+land = ground_tile(lambda x, y: Z0 - G + (0.1 * S if on_path(x / S, y / S) else 0.0), [M['lawnB'], M['pathB']],
+                   lambda z, nz, x, y: 1 if on_path(x / S, y / S) else 0, rings=320, segs=900)    # the lawn, the paths and the rim one piece
 
 # ------------------------------------------------------------------ the foot and the five square terraces, their balustrades with little stupas
 LEVELS = [(62.0, 5.0, 0.0, 4.0), (54.0, 4.6, 4.0, 8.6), (47.0, 4.0, 8.6, 12.8), (40.5, 3.5, 12.8, 16.6), (34.5, 3.0, 16.6, 20.0), (29.0, 2.6, 20.0, 23.0)]

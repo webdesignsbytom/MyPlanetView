@@ -61,6 +61,9 @@ const HEADER_BUTTON = `${STAMP_PILL} h-10 whitespace-nowrap border-4 px-3 text-s
 // wears one of the seven pastels (`colour`, no two neighbours alike), a visited or lived-in
 // one its star (StateBadges), and a wanted one a dashed outline
 function stateClass(colour, status) {
+  // Antarctica's and the North Pole's last degree (their maps' one area each, with no code) wear
+  // the world map's ice
+  if (colour === 'ice') return 'fill-map-ice stroke-map-ice-edge';
   if (status === 'WANT_TO_GO') return `${pastelFill(colour)} stroke-map-wish stroke-[1.4] [stroke-dasharray:3_2]`;
   return `${pastelFill(colour)} stroke-map-land-edge`;
 }
@@ -69,14 +72,16 @@ function stateClass(colour, status) {
 // the world map (CountryShape), takes the map's visited colour or metal (utils/map/mapDesign.js
 // visitedCss; 14 Dec 2026, the user's report: "Colours of map dont change when visited country
 // region": a visited state kept its pastel)
-const StateShapes = memo(function StateShapes({ areas, statuses }) {
+// `pressable`: a press opens the state's card, an editor's only (21 Dec 2026, the user's report:
+// a viewer had nothing to do on it), so the pointing hand is theirs alone
+const StateShapes = memo(function StateShapes({ areas, statuses, pressable }) {
   return areas.map((area, i) => (
     <g
       key={area.code ?? i}
       data-state={area.code ?? undefined}
       data-status={area.code ? (statuses.get(area.code) ?? 'NONE') : undefined}
       data-been={area.code ? (countsAsVisited(statuses.get(area.code)) ? 'true' : 'false') : undefined}
-      className={`${stateClass(area.colour, area.code ? statuses.get(area.code) : null)} ${area.code ? 'cursor-pointer hover:fill-map-hover' : ''}`}
+      className={`${stateClass(area.colour, area.code ? statuses.get(area.code) : null)} ${area.code ? `hover:fill-map-hover ${pressable ? 'cursor-pointer' : ''}` : ''}`}
     >
       {area.paths.map((d, j) => (
         <path key={j} d={d} />
@@ -215,7 +220,8 @@ const TRIPS_CLOSED_KEY = 'mpv:countryTripsClosed';
  * country alone, as big as the screen allows, on its own projection, its far-off parts in
  * insets, its states or provinces drawn and coloured as the map stands with them, and its
  * pins. It takes the world map's place on the page (MapExperience), with its own pan and
- * zoom. A press on a state opens StatePopover (editors mark it); on a landmark model,
+ * zoom. A press on a state opens StatePopover for an editor, who marks it (a viewer's press opens
+ * nothing: 21 Dec 2026, the user's report); on a landmark model,
  * LandmarkModelCard (editors tick "Been here"); on a pin, `onOpenPin(id)`.
  * "Add a pin" (editors; `locked` while the email isn't verified) waits for a press on the
  * map, then `onNewPin({ latitude, longitude, countryCode })`. `pinsVersion` going up reloads
@@ -289,6 +295,13 @@ function CountryMapView({
   // The list's panel is headed by the country's outline and name, this under it (18 Dec 2026,
   // the user's design: "Regions, landmarks & pins")
   const listSubtitle = `${many[0].toUpperCase()}${many.slice(1)}${models.length ? ', landmarks' : ''} & pins`;
+  // For someone who can't change the map the list holds only the places it has been (21 Dec
+  // 2026, the user's report): the models of the landmarks been to, by a passport stamp or a tick
+  const beenModels = useMemo(() => {
+    if (canEdit) return models;
+    const beenItems = new Set(landmarks.filter((landmark) => stamped.has(landmark.id) || ticked.has(landmark.id)).map((landmark) => landmark.wikidataId));
+    return models.filter((model) => model.landmark && beenItems.has(model.landmark));
+  }, [canEdit, models, landmarks, stamped, ticked]);
   const marked = geo ? geo.areas.filter((a) => a.code && ['VISITED', 'LIVED'].includes(statuses.get(a.code))).length : 0;
   const total = geo ? geo.areas.filter((a) => a.code).length : 0;
 
@@ -467,7 +480,9 @@ function CountryMapView({
         openModelCard({ id: model.id, stateName: modelStateName(model) }, document.activeElement);
         return;
       }
-      if (stateCode) {
+      // A state's card is an editor's: someone who can't change the map has nothing to do on it
+      // (21 Dec 2026, the user's report), so a press there only puts the cards away
+      if (stateCode && canEdit) {
         const area = geo.areas.find((a) => a.code === stateCode);
         openPopover({ code: stateCode, name: area?.name ?? stateCode, ...at }, document.activeElement);
       } else dropCards();
@@ -547,8 +562,24 @@ function CountryMapView({
                 className='fill-map-sea-ink/10 stroke-poster-brown stroke-[1.5] [stroke-dasharray:6_3]'
               />
             ))}
+            {/* A polar map's grid and, on the North Pole's, the lands round it, faint, for
+                bearings (images/src/tools/polar-maps.mjs; 22 Dec 2026, the user's wish) */}
+            {geo.grid ? (
+              <g aria-hidden='true' className='pointer-events-none fill-none stroke-map-grid stroke-[0.6] opacity-40 [stroke-dasharray:4_4]' data-polar-grid=''>
+                {geo.grid.map((d, i) => (
+                  <path key={i} d={d} />
+                ))}
+              </g>
+            ) : null}
+            {geo.backdrop ? (
+              <g aria-hidden='true' className='pointer-events-none fill-map-land stroke-none opacity-50' data-polar-backdrop=''>
+                {geo.backdrop.map((d, i) => (
+                  <path key={i} d={d} />
+                ))}
+              </g>
+            ) : null}
             <g className='stroke-[0.8]'>
-              <StateShapes areas={geo.areas} statuses={statuses} />
+              <StateShapes areas={geo.areas} statuses={statuses} pressable={canEdit} />
             </g>
             <StateBadges areas={geo.areas} statuses={statuses} countryCode={code} viewport={viewport} />
             <StateNames areas={geo.areas} statuses={statuses} viewport={viewport} />
@@ -558,8 +589,8 @@ function CountryMapView({
         ) : null}
       </svg>
       <MapKeyboardHint id={hintId}>
-        Drag, or use the arrow keys, to move the map. Plus and minus zoom; 0 shows all of it. Every {info?.[0] || 'state'}
-        {models.length ? ', landmark' : ''} and pin is also in the list, top left.
+        Drag, or use the arrow keys, to move the map. Plus and minus zoom; 0 shows all of it. {/* A map with no states (Antarctica's, the North Pole's) lists only its landmarks and pins */}
+        {info ? `Every ${info[0]}${models.length ? ', landmark' : ''} and pin` : `Every ${models.length ? 'landmark and ' : ''}pin`} is also in the list, top left.
       </MapKeyboardHint>
 
       {/* The header, centred: back to the world, the country and how many of its states, a
@@ -648,7 +679,8 @@ function CountryMapView({
               statuses={statuses}
               pins={pins}
               word={info}
-              models={models}
+              models={beenModels}
+              readOnly={!canEdit}
               onOpenState={openStateFromList}
               onOpenModel={openModelFromList}
               onOpenPin={(id) => {

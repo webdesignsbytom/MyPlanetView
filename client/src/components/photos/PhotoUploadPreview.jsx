@@ -6,10 +6,11 @@ import { stageLabel } from '@/utils/photos/uploadStages';
 
 /**
  * One photo on its way up, small (18 Dec 2026, the user's wish: "they have a very small preview
- * below"): its picture (`item.preview`, the file's own, else a picture icon), dimmed with a thin
- * bar filling while it's sent, a gold seal with a tick once it's added, a red cross if it wasn't.
- * Its name and where it's got to are its words, for screen readers (and why it failed, under
- * the previews: PhotoUploader).
+ * below"): its picture (`item.preview`, the file's own, else a picture icon) in the site's white
+ * photo frame whatever its stage (21 Dec 2026, the user's wish: every photo's frame white), dimmed
+ * with a thin bar filling while it's sent, a gold seal with a tick once it's added, a red cross if
+ * it wasn't. Its name and where it's got to are its words, for screen readers (and why it failed,
+ * under the previews: PhotoUploader).
  */
 function PhotoUploadPreview({ item }) {
   const done = item.stage === 'done';
@@ -17,9 +18,7 @@ function PhotoUploadPreview({ item }) {
   const percent = Math.round((item.progress || 0) * 100);
   return (
     <li
-      className={`relative grid aspect-square overflow-hidden rounded-md border-2 bg-photo-stage ${
-        failed ? 'border-status-critical' : done ? 'border-(--atlas-gold-bright)' : 'border-poster-cream/60'
-      }`}
+      className='relative grid aspect-square overflow-hidden border-2 border-photo-white bg-photo-stage shadow-paper'
       data-upload-preview={item.stage}
       title={item.name}
     >

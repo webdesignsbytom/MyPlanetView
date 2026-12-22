@@ -11,8 +11,9 @@
   --bump: 16px;
   --bump-depth: 4px;
   padding: 14px;
-  /* A slightly off white (16 Dec 2026, the user's wish: it was the atlas cream) */
-  background-color: color-mix(in srgb, var(--photo-white) 82%, var(--atlas-paper));
+  /* A slightly off white (16 Dec 2026, the user's wish: it was the atlas cream); now the
+     colour of every photo border (--photo-white, 22 Dec 2026) */
+  background-color: var(--photo-white);
   mask:
     radial-gradient(closest-side, black 97%, transparent) 0 0 / var(--bump) var(--bump) round,
     linear-gradient(black 0 0) center / calc(100% - var(--bump-depth) * 2) calc(100% - var(--bump-depth) * 2) no-repeat;
@@ -30,14 +31,14 @@
   }
 }
 
-/* An old print on aged cream, its edge a shade darker and finer cut (the slideshow's end card, 19
-   Dec 2026, the user's design: components/slideshow/SlideEndCard.jsx) */
+/* An old print, its edge finer cut (the slideshow's end card, 19 Dec 2026, the user's design:
+   components/slideshow/SlideEndCard.jsx), on white, as every photo's frame on the map page (21
+   Dec 2026, the user's wish: "The border for all photos is white"; it was an aged cream) */
 .deckle-print.deckle-print-aged {
   --bump: 10px;
   --bump-depth: 3px;
   padding: 12px;
-  background-color: color-mix(in srgb, var(--atlas-paper) 85%, var(--atlas-gold-muted));
-  box-shadow: inset 0 0 14px color-mix(in srgb, var(--atlas-ring-dark) 30%, transparent);
+  background-color: var(--photo-white);
 }
 
 /* Soft on the cream paper, as the user's picture's */

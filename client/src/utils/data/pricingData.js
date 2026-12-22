@@ -24,6 +24,7 @@ import {
 import { REFUND_DAYS, monthsFreeWords } from '../plans/billing.js';
 import { TRIAL_DAYS } from '../plans/trials.js';
 import { travelClass } from '../plans/planStamp.js';
+import { FARE_CLASSES } from '../plans/fareClasses.js';
 
 const count = (n) => n.toLocaleString('en-GB');
 const perCountry = (planId) => `${count(PLANS[planId].limits.photosPerCountry)} photos of each country, on each map`;
@@ -58,8 +59,9 @@ export const pricingIntro = `Every map starts in Economy, free. Business and Fir
 const AD_FREE = { text: 'Ad free' };
 
 // A ticket's three boarding-pass fields (19 Dec 2026, the user's wish: "a travel ticket style"):
-// the photos each country holds, how they're kept, and videos, from the plans
-const ticketFields = (planId) => {
+// the photos each country holds, how they're kept, and videos, from the plans. The account page's
+// plan tickets print the same (components/account/PlanChoices.jsx; 21 Dec 2026)
+export const ticketFields = (planId) => {
   const { limits } = PLANS[planId];
   return [
     { label: 'Photos per country', value: count(limits.photosPerCountry) },
@@ -68,10 +70,8 @@ const ticketFields = (planId) => {
   ];
 };
 
-// Each plan's fare class, as an airline's ticket writes it: Y economy, J business, F first (for
-// the look; no plan is recommended over another, the user's word, 19 Dec 2026). The plans'
-// tickets, "Which plan is right for you?" and members' quotes print it
-export const FARE_CLASSES = Object.freeze({ FREE: 'Y', REGULAR: 'J', PREMIUM: 'F' });
+// Each plan's fare class (Y, J, F): utils/plans/fareClasses.js, shared with the home page
+export { FARE_CLASSES };
 
 // The three tickets, side by side, each with its fare class
 export const planTickets = [
@@ -177,6 +177,8 @@ export const everyPlanFeatures = [
 export const extraMapsFor = (currency = DEFAULT_CURRENCY) => ({
   kicker: 'More than one map',
   title: 'Create extra maps',
+  // The words in the intro drawn as a gold label, so they stand out (21 Dec 2026, the user's wish)
+  highlight: `${FREE_MAPS} maps free`,
   intro: `Every account has ${FREE_MAPS} maps free: your main map on your plan, and ${FREE_MAPS - INCLUDED_MAPS} more on Economy. Want another of them on your plan, or more maps? Each extra map you pay for is one more map with your plan’s full limits, and nothing is split between them.`,
   prices: [
     { plans: `${PLANS.FREE.name} and ${PLANS.REGULAR.name}`, month: extraPrice('REGULAR', 'MONTH', currency), year: extraPrice('REGULAR', 'YEAR', currency) },

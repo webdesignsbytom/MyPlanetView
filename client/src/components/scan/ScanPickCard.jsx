@@ -1,16 +1,17 @@
-import React, { useId, useRef } from 'react';
+import React, { useRef } from 'react';
 // Components
-import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
+import ProgressBar from '@/components/common/ProgressBar';
 // Utils
 import { count } from '@/utils/scan/scanWords';
 
-// The photo scan from a folder, step 1 (job 17): choosing the folder (or some photos), then
-// reading them here, with how far it's got and Stop. Says first that nothing leaves the
-// device. Phones come later: their pickers can take the location off a photo.
+// The photo scan from a folder, "Your photos" (job 17): choosing the folder (or some photos),
+// then reading them here, with how far it's got and Stop. Says first that nothing leaves the
+// device (the camera's location setting is the step before, ScanLocationTip). The body of its
+// step in the scan's card (ScanStep; 22 Dec 2026). Phones come later: their pickers can take
+// the location off a photo.
 function ScanPickCard({ scanning, progress, result, error, onPick, onStop }) {
-  const uid = useId();
   const folderRef = useRef(null);
   const photosRef = useRef(null);
   const picked = (e) => {
@@ -21,14 +22,13 @@ function ScanPickCard({ scanning, progress, result, error, onPick, onStop }) {
   const share = progress?.total ? Math.round((progress.read / progress.total) * 100) : 0;
 
   return (
-    <PaperCard title='Your photos' titleId={`${uid}-title`} kicker='Step 1'>
+    <>
       <p>
         Choose the folder you keep your photos in. Each photo’s date and the place it was taken are read here, on your device,
         and we find the country. Nothing is uploaded unless you choose to, country by country, after.
       </p>
       <p className='text-sm opacity-80'>
-        It reads JPEG and HEIC photos (an iPhone’s) that have their location. A computer works best: a phone’s photo picker
-        can take the location off.
+        It reads JPEG and HEIC photos (an iPhone’s). A computer works best: a phone’s photo picker can take the location off.
       </p>
       <input
         ref={folderRef}
@@ -60,7 +60,7 @@ function ScanPickCard({ scanning, progress, result, error, onPick, onStop }) {
               ? `Read ${progress.read.toLocaleString('en-GB')} of ${count(progress.total, 'photo')}, ${progress.found.toLocaleString('en-GB')} with a place…`
               : 'Looking through the folder…'}
           </p>
-          <progress max={100} value={share} className='h-3 w-full accent-poster-red' aria-label='Photos read' />
+          <ProgressBar value={share} label='Photos read' />
           <Button quiet onClick={onStop}>
             Stop
           </Button>
@@ -87,7 +87,7 @@ function ScanPickCard({ scanning, progress, result, error, onPick, onStop }) {
         </ul>
       ) : null}
       <InlineAlert>{error}</InlineAlert>
-    </PaperCard>
+    </>
   );
 }
 

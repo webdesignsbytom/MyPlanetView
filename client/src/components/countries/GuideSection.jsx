@@ -13,9 +13,11 @@ export const GUIDE_SUBHEADING = 'text-2xl font-bold leading-tight text-ground-ti
  * from lg, a fine gold line between them (the overview); else the words under the heading, the
  * whole width, `gap` apart (a Tailwind gap class). With `columns`, `aside` goes in the heading's
  * column (the overview's country stamp; 19 Dec 2026, the user's wish: the room under the heading
- * was empty): beside the heading below lg, in the middle of the room under it from lg.
+ * was empty): beside the heading below lg, in the middle of the room under it from lg; with
+ * `asideUnder`, under the heading below lg too (the daily landmark's photo, too wide to sit beside
+ * a heading on a phone, and first there before the words: 21 Dec 2026, the user's wish).
  */
-function GuideSection({ id, kicker, title, columns = false, aside = null, gap = 'gap-10', className = '', children, ...rest }) {
+function GuideSection({ id, kicker, title, columns = false, aside = null, asideUnder = false, gap = 'gap-10', className = '', children, ...rest }) {
   // Its heading and words in from the page's edge as a card's words are, below lg (ground-inset;
   // 19 Dec 2026, the user's wish): the heading, or with an aside the heading and aside together,
   // and the overview's words; a part's own text blocks take it themselves, never its cards
@@ -39,7 +41,10 @@ function GuideSection({ id, kicker, title, columns = false, aside = null, gap = 
         {...rest}
       >
         {aside ? (
-          <div className='ground-inset grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 lg:grid-cols-1 lg:grid-rows-[auto_minmax(0,1fr)] lg:items-stretch'>
+          <div
+            className={`ground-inset grid gap-6 lg:grid-rows-[auto_minmax(0,1fr)] ${asideUnder ? '' : 'grid-cols-[minmax(0,1fr)_auto] items-center lg:grid-cols-1 lg:items-stretch'}`}
+            data-aside-under={asideUnder ? '' : undefined}
+          >
             {heading}
             <div className='grid place-items-center' data-guide-aside=''>
               {aside}

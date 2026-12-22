@@ -25,7 +25,8 @@ const TITLE_ID = 'daily-game-title';
  * saves, only says it's opening), the game, and once it's over the landmark's own card. The
  * card's top is "Guess the country" beside "Today's landmark" (19 Dec 2026, the user's
  * drawing); the game history is under it (the same day, the user's
- * wish), before the landmark's card. Guesses are kept in this browser; the first and the last
+ * wish), before the landmark's own part, drawn on the page's ground (21 Dec 2026, the user's
+ * wish: it was a card). Guesses are kept in this browser; the first and the last
  * are counted (never which landmark, or a country). Distances are in the viewer's `unit`.
  */
 function DailyLandmark({ unit = 'km' }) {

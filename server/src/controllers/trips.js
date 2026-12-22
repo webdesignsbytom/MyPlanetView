@@ -59,6 +59,7 @@ import { placeOnMap } from '../utils/ukNations.js';
 import { linkedTripSummary, tripDetailView, tripSummary } from './helpers/views.js';
 import { loadUploadRules } from '../services/travel/plans.js';
 import { tripNotOverYet } from '../utils/tripShare.js';
+import { parsePeopleMet } from '../utils/moments.js';
 
 const D = DOMAINS.trips;
 
@@ -170,7 +171,8 @@ export async function mapTripsView(mapId, role, userId, { viaShareLink = false }
 export const getMapTripsHandler = handler(D, 'Get map trips', async (req, res) => {
   const { map, role } = await loadMap(req, req.params.mapId);
   if (!canView(role)) return notFound(req, res, D, EVENT_MESSAGES.mapNotFound);
-  return sendDataResponse(res, 200, { trips: await mapTripsView(map.id, role, req.user.id) });
+  // The map's name for the map's trips page (21 Dec 2026): its title and the way back
+  return sendDataResponse(res, 200, { trips: await mapTripsView(map.id, role, req.user.id), map: { id: map.id, name: map.name } });
 });
 
 export const createTripHandler = handler(D, 'Create trip', async (req, res) => {
@@ -192,6 +194,9 @@ export const createTripHandler = handler(D, 'Create trip', async (req, res) => {
   if (!isSubsetOf(travellerIds, await findTravellerIds(map.id))) {
     return badRequest(req, res, D, EVENT_MESSAGES.travellersNotOnMap);
   }
+  // People who came along who aren't on the map: names as typed, as a moment's people met
+  const companions = parsePeopleMet(body.companions);
+  if (!companions.ok) return badRequest(req, res, D, EVENT_MESSAGES.invalidTripCompanions);
 
   const created = await createTripInDB({
     mapId: map.id,
@@ -203,6 +208,7 @@ export const createTripHandler = handler(D, 'Create trip', async (req, res) => {
     endDate: endDate.value,
     shareCode: await newUniqueShareCode(),
     travellerIds,
+    companions: companions.value ?? [],
   });
   logEvent(createTripEvent({ user: req.user, action: 'Create Success', id: created.id, statusCode: 201 }));
   // Created from the map, so the caller's trip role is their map role
@@ -241,6 +247,10 @@ export const updateTripHandler = handler(D, 'Update trip', async (req, res) => {
     data.title = title;
   }
   if (body.description !== undefined) data.description = cleanText(body.description, DESCRIPTION_MAX);
+  // The people who came along (21 Dec 2026, the user's wish), the whole list each time; null for none
+  const companions = parsePeopleMet(body.companions);
+  if (!companions.ok) return badRequest(req, res, D, EVENT_MESSAGES.invalidTripCompanions);
+  if (companions.value) data.companions = companions.value;
   if (body.status !== undefined) {
     if (!isOneOf(body.status, TRIP_STATUSES)) return badRequest(req, res, D, EVENT_MESSAGES.invalidTripStatus);
     data.status = body.status;

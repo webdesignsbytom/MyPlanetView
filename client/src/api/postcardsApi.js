@@ -10,7 +10,7 @@ const enc = encodeURIComponent;
 export const getMyPostcards = () => data(client.get(POSTCARDS_API));
 /** A photo of your own for a card (a paid plan): `{ contentType, bytes }` -> `{ key, upload }` */
 export const presignPostcardPicture = (body) => data(client.post(`${POSTCARDS_API}/picture/presign`, body));
-/** `{ kind, countryCode, landmarkId?, pictureKey?, style, message, toName?, fromName? }` -> `{ postcard }` */
+/** `{ kind, countryCode, landmarkId?, pictureKey?, style, frontFont?, messageFont?, message, toName?, fromName? }` -> `{ postcard }` */
 export const sendPostcard = (body) => data(client.post(POSTCARDS_API, body));
 /** A new link (the old one finds nothing) -> `{ postcard }` */
 export const resetPostcardLink = (postcardId) => data(client.post(`${POSTCARDS_API}/${enc(postcardId)}/reset-link`));

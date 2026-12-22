@@ -136,7 +136,8 @@ describe('MapPosterDialog', () => {
     const shown = dialog().querySelector('[data-poster-preview]');
     expect(shown.getAttribute('src')).toBe('blob:poster-2');
     expect(shown.className).not.toContain('opacity-60');
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:poster-1');
+    // Revoked in an effect's clean-up, which React runs just after the new picture is in the page
+    await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:poster-1'));
   });
 
   it('shows no spinner before the first preview, only its words', () => {

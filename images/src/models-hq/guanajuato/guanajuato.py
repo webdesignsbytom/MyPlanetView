@@ -20,7 +20,7 @@ from hq import *
 import hq
 import numpy as np
 
-setup()
+setup(base=False)
 rng = random.Random(1741)
 RC = 270.0              # the tile's radius in metres
 S = PLINTH_R * 0.995 / RC
@@ -351,16 +351,10 @@ def polar_ground(name, mats, rings, segs):
 
 
 SEGS = 1800
-land = polar_ground('ground', [M['scrub'], M['cobbles'], M['flags'], M['yard'], M['park'], M['rock']], 330, SEGS)
-RIM = PLINTH_R * 0.995
-rim_a = 2 * np.pi * np.arange(SEGS + 1) / SEGS
-rim_x, rim_y = RIM * np.cos(rim_a), RIM * np.sin(rim_a)
-ring = list(zip(rim_x, rim_y, np.maximum(0.0, ground(rim_x / S, rim_y / S) * S)))
-bm = bmesh.new()
-for (x0, y0, h0), (x1, y1, h1) in zip(ring, ring[1:]):
-    if h0 > 0.0005 or h1 > 0.0005:
-        bm.faces.new((bm.verts.new((x0, y0, G)), bm.verts.new((x1, y1, G)), bm.verts.new((x1, y1, G + h1)), bm.verts.new((x0, y0, G + h0))))
-rim_cut = finish('rimCut', bm, M['strata'], smooth_sides=False)
+# the town's ground and the base's turf as one piece: its edge carries the streets, yards and scrub straight down to the wood
+land = ground_tile(lambda x, y: float(np.asarray(ground(np.array([x / S]), np.array([y / S])))[0]) * S,
+                   [M['scrub'], M['cobbles'], M['flags'], M['yard'], M['park'], M['rock']],
+                   lambda z, nz, x, y: int(np.asarray(materials_of(np.array([nz]), np.array([x / S]), np.array([y / S])))[0]), rings=330, segs=SEGS, side=0)    # the side all the hillside's scrub, not striped by street
 
 BEFORE = set(bpy.data.objects)
 
@@ -856,6 +850,6 @@ for a in (0.3, 1.4, 2.6, 3.9, 5.1):
 print('PEOPLE', len(PEOPLE))
 
 R = Matrix.Rotation(math.radians(TURN), 4, 'Z')
-for ob in [land, rim_cut] + list(set(bpy.data.objects) - BEFORE):
+for ob in [land] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('guanajuato')

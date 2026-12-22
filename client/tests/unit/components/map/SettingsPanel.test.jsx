@@ -13,6 +13,10 @@ import { SiteLookContext } from '@/components/site/siteLook';
 
 vi.mock('@/hooks/useMediaQuery', () => ({ default: vi.fn(() => false) }));
 vi.mock('@/utils/map/saveMapSetup', () => ({ saveMapSetup: vi.fn() }));
+// "Plan"'s invite link (FreeMonthSection's, 21 Dec 2026; tested in pickers.test.jsx): no sign-in
+// or server here
+vi.mock('@/api/referralsApi', () => ({ getReferral: vi.fn(() => new Promise(() => {})), createReferral: vi.fn() }));
+vi.mock('@/hooks/useMustVerifyEmail', () => ({ default: vi.fn(() => false) }));
 // The map's own sections have tests of their own: stand-ins that say they're there
 const { section } = vi.hoisted(() => ({
   section: (name) => ({ default: (props) => <div data-section={name} data-locked={String(Boolean(props.locked))} /> }),
@@ -20,6 +24,11 @@ const { section } = vi.hoisted(() => ({
 vi.mock('@/components/map/MapHomeSection', () => section('home'));
 vi.mock('@/components/map/MapDownloadSection', () => section('download'));
 vi.mock('@/components/map/MapImportSection', () => section('import'));
+// Only with a way to add photos, as the real one (tested in MapAddPhotosSection.test.jsx)
+vi.mock('@/components/map/MapAddPhotosSection', () => ({
+  default: ({ onAddPhotos, scanHref }) =>
+    onAddPhotos || scanHref ? <button type='button' data-section='addPhotos' data-scan={scanHref || ''} onClick={onAddPhotos || undefined} /> : null,
+}));
 vi.mock('@/components/map/MapUpgradeSection', () => section('upgrade'));
 vi.mock('@/components/map/MainMapSection', () => section('main'));
 vi.mock('@/components/map/DeleteMapSection', () => section('delete'));
@@ -133,6 +142,27 @@ describe('SettingsPanel', () => {
     expect(container.querySelectorAll('[data-settings-section]').length).toBe(items(container).length);
   });
 
+  // 22 Dec 2026, the user's wish: Life's One Shots' slim tickets, with smaller notches and bigger icons
+  it('draws each part as a slim ticket, its icon on the stub, the one showing burgundy', () => {
+    const { container } = open();
+    const tickets = [...container.querySelectorAll('[data-settings-item]')].map((button) => button.closest('li'));
+    for (const ticket of tickets) {
+      expect(ticket.className.split(' ')).toEqual(expect.arrayContaining(['stub-ticket', 'stub-ticket-slim', 'relative', 'overflow-hidden']));
+      const notches = ticket.querySelectorAll('.stub-ticket-notch');
+      expect(notches).toHaveLength(2);
+      expect(notches[0].className).toContain('size-3.5');
+      const stub = ticket.querySelector('[data-settings-stub]');
+      expect(stub.className).toContain('border-dashed');
+      expect(stub.querySelector('svg').getAttribute('class')).toContain('h-6');
+    }
+    const style = container.querySelector('[data-settings-item="style"]').closest('li');
+    expect(style.className).toContain('stub-ticket-chosen');
+    expect(style.className).not.toContain('stub-ticket-link');
+    choose('Map details');
+    expect(style.className).toContain('stub-ticket-link');
+    expect(container.querySelector('[data-settings-item="details"]').closest('li').className).toContain('stub-ticket-chosen');
+  });
+
   it('keeps room between the part’s words and its scrollbar, and never scrolls sideways', () => {
     const { container } = open();
     const part = container.querySelector('[data-settings-part]');
@@ -194,6 +224,18 @@ describe('SettingsPanel', () => {
     const { container } = open();
     choose('Import and download');
     expect(sections(container)).toEqual(['import', 'copies', 'download']);
+  });
+
+  // 22 Dec 2026, the user's wish: the ways to add photos, first, for anyone lost on a big site
+  it('puts the ways to add photos first under “Import and download”, when the map gives them', () => {
+    const onAddPhotos = vi.fn();
+    const { container } = open({ onAddPhotos, scanHref: '/scan?map=map-1' });
+    choose('Import and download');
+    expect(sections(container)).toEqual(['addPhotos', 'import', 'copies', 'download']);
+    const add = container.querySelector('[data-section="addPhotos"]');
+    expect(add.getAttribute('data-scan')).toBe('/scan?map=map-1');
+    fireEvent.click(add);
+    expect(onAddPhotos).toHaveBeenCalledTimes(1);
   });
 
   // Job 3 (10 Dec 2026): the owner's free month for whoever opens their links
@@ -373,38 +415,15 @@ describe('SettingsPanel', () => {
     expect(onShowShortcuts).toHaveBeenCalled();
   });
 
-  // The supporter badge (24 Nov 2026, the user's wish): a paying owner's, on unless turned off
-  describe('the supporter badge, in Preferences', () => {
+  // The supporter badge went with the map's banner (23 Dec 2026, the user's wish: "delete this
+  // banner on the top of the map"): no Travel class or badge switch, even for a paying owner
+  it('has no supporter badge or banner switch, even for a paying owner', () => {
     const PAID = { ...MAP, supporter: { plan: 'PREMIUM', name: 'First Class', shown: true } };
-
-    it('shows a paying owner their badge, on, with its switch', () => {
-      const { container, onChangeSetting } = open({ map: PAID });
-      choose('Preferences');
-      const section = container.querySelector('[data-supporter-settings]');
-      // "Travel class", as the user drew it (18 Dec 2026)
-      expect(section.querySelector('legend').textContent).toBe('Travel class');
-      // The badge as it looks, not a link here
-      const badge = section.querySelector('[data-supporter-badge]');
-      expect(badge.getAttribute('data-supporter-badge')).toBe('PREMIUM');
-      expect(badge.tagName).toBe('SPAN');
-      expect(badge.textContent).toContain('First Class member');
-      const box = screen.getByLabelText('Show my First Class badge');
-      expect(box.checked).toBe(true);
-      expect(document.getElementById(box.getAttribute('aria-describedby')).textContent).toMatch(/every map you own/);
-      fireEvent.click(box);
-      expect(onChangeSetting).toHaveBeenCalledWith('showSupporterBadge', false);
-    });
-
-    it('shows the switch off once it’s turned off', () => {
-      open({ map: PAID, settings: { ...DEFAULT_MAP_SETTINGS, showSupporterBadge: false } });
-      expect(screen.getByLabelText('Show my First Class badge').checked).toBe(false);
-    });
-
-    it('isn’t there for an owner on Economy, or for anyone but the owner', () => {
-      const { container } = open();
-      expect(container.querySelector('[data-supporter-settings]')).toBeNull();
-      const { container: coOwner } = open({ map: PAID, isOwner: false, canManage: true });
-      expect(coOwner.querySelector('[data-supporter-settings]')).toBeNull();
-    });
+    const { container } = open({ map: PAID });
+    choose('Preferences');
+    expect(container.querySelector('[data-supporter-settings]')).toBeNull();
+    expect(screen.queryByText('Travel class')).toBeNull();
+    choose('Map details');
+    expect(container.querySelector('#setting-showUserBanner')).toBeNull();
   });
 });

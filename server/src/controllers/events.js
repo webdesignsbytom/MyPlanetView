@@ -11,7 +11,6 @@ import {
 import {
   deleteAllEventsFromDB,
   deleteEventId,
-  findAllEvents,
   findEventById,
   findEventsPage,
   updateEventStatusById,
@@ -50,15 +49,6 @@ const notFound = (req) => new NotFoundEvent(req.user, DOMAINS.events, EVENT_MESS
 const pickEnum = (value, allowed) => {
   const upper = String(value || '').trim().toUpperCase();
   return allowed.includes(upper) ? upper : undefined;
-};
-
-export const getAllEvents = async (req, res) => {
-  try {
-    const events = await findAllEvents();
-    return sendDataResponse(res, 200, { events });
-  } catch (err) {
-    return failServer(req, res, `Get all events failed ${err.message}`);
-  }
 };
 
 // ?page=&pageSize=&level=&domain=&status=&search=

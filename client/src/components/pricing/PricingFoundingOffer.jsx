@@ -1,8 +1,12 @@
 import React from 'react';
-// Icons
-import { FaTag } from 'react-icons/fa';
+// Data: the site's own icons, not react-icons, as the home page (eager) shows it too
+import { TAG_ICON } from '@/utils/data/svgIcons';
 // Utils
 import { FOUNDING_NAME, FOUNDING_PROMISE, placesLeftText } from '@/utils/plans/foundingPlaces';
+// Components
+import SvgIcon from '@/components/common/SvgIcon';
+// Styles: its ticket (.pricing-ticket), so it looks the same wherever it's shown
+import '@/styles/pricing.css';
 
 /**
  * The founding members' price above the plans, while places are left (`offer`, GET
@@ -14,6 +18,8 @@ import { FOUNDING_NAME, FOUNDING_PROMISE, placesLeftText } from '@/utils/plans/f
  * all centred (the user's wishes): its name in the headings' gold, the places left on a line of
  * their own (no colon between them), and the promise. No gold glow round it (the user: "i dont
  * like it glowing").
+ * The home page shows it over its plans too (components/home/HomePlans.jsx; 21 Dec 2026, the
+ * user's wish), so it imports nothing heavy.
  */
 function PricingFoundingOffer({ offer }) {
   return (
@@ -22,7 +28,7 @@ function PricingFoundingOffer({ offer }) {
       data-founding-offer={offer.left}
     >
       <span aria-hidden='true' className='grid size-10 place-items-center rounded-full bg-atlas-gold text-lg text-atlas-deep' data-founding-icon>
-        <FaTag />
+        <SvgIcon icon={TAG_ICON} />
       </span>
       <p className='grid justify-items-center gap-0.5 text-sm leading-relaxed text-atlas-cream'>
         <strong className='text-base font-semibold text-atlas-title sm:text-lg'>{FOUNDING_NAME}</strong>{' '}

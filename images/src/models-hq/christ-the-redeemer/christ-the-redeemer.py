@@ -5,42 +5,102 @@
 # is: the tunic falling to the feet in deep straight pleats, the mantle over the shoulders and down the
 # front, its drapes hanging straight down from the arms beside the body, the heart on the chest, the
 # arms spread level and slender with the open hands, the head bowed a little with the long hair and
-# the beard. Turned to face the camera.
+# the beard. Turned to face the camera. The mountain cut straight at the base's edge, the Tijuca forest's
+# crowns running to the cut, its soil, weathered rock and banded gneiss showing down the side.
+# The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P christ-the-redeemer.py -- christ-the-redeemer-1024.png 1024 christ-the-redeemer.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1931)
 M['soapstone'] = masonry('soapstone', '#e2dfd6', '#c4bfb3', scale=150.0, rough=0.6, vary='#d6d2c8')
 M['pedestalDark'] = material('pedestalDark', '#3a3b40', 0.3, vary='#2e2f33', vary_scale=20, coat=0.4)
-M['forest'] = material('forest', '#3f8d38', 0.85, vary='#2a6a28', vary_scale=14, bump=0.9, bump_scale=60)
-M['granite'] = material('corcovadoGranite', '#8c8478', 0.85, vary='#756e63', vary_scale=4, bump=0.7, bump_scale=25)
+M['forestFloor'] = material('tijucaFloor', '#2f4f27', 0.92, vary='#36572b', vary_scale=12, bump=0.5, bump_scale=140)
+M['granite'] = cavity(material('corcovadoGranite', '#8c8478', 0.85, vary='#756e63', vary_scale=4, bump=0.7, bump_scale=25), 0.03, 0.55)
+M['cvSoil'] = material('corcovadoSoil', '#6a4e38', 0.95, vary='#77593f', vary_scale=12, bump=0.4, bump_scale=120)
+M['cvSaprolite'] = banded(material('corcovadoSaprolite', '#a08a6c', 0.93, vary='#ad9877', vary_scale=10, bump=0.35, bump_scale=110), 'Z', 0.314 / 0.006, strength=0.25)
+M['cvGneiss'] = cavity(banded(material('corcovadoGneiss', '#827b72', 0.88, vary='#8f887e', vary_scale=8, bump=0.5, bump_scale=70), 'Z', 0.314 / 0.005, strength=0.35), 0.03, 0.5)
+M['cvGneissDark'] = cavity(banded(material('corcovadoGneissDark', '#5f5a55', 0.88, vary='#6c6660', vary_scale=8, bump=0.5, bump_scale=70), 'Z', 0.314 / 0.005, strength=0.35), 0.03, 0.5)
+M['tijuca'] = material('tijucaCanopy', '#3b7032', 0.88, vary='#447a37', vary_scale=14, bump=0.5, bump_scale=90)
+M['tijucaDark'] = material('tijucaCanopyDark', '#30622c', 0.88, vary='#386b31', vary_scale=14, bump=0.5, bump_scale=90)
+M['tijucaLight'] = material('tijucaCanopyLight', '#4a7c37', 0.88, vary='#55863e', vary_scale=14, bump=0.5, bump_scale=90)
 M['liftGreen'] = material('liftGreen', '#4f8a5e', 0.35, vary='#457a52', vary_scale=20, metallic=0.3, coat=0.4)
 M['greenGlass'] = material('greenGlass', '#8fc4a8', 0.08, metallic=0.4, coat=0.8, transmission=0.3)
 HS = 1.0                 # the summit's height
 ZT = G + HS              # the terrace
 
 
+def ease(t):
+    t = min(1.0, max(0.0, t))
+    return t * t * (3 - 2 * t)
+
+
 def H(x, y):
+    """The ground's height, cut straight at the base's edge (one piece with the rim: ground_tile): the
+    granite peak, its shoulder under the lower terrace, and its slopes running on past the edge, scored
+    by ridges and gullies."""
     r = math.hypot(x, y)
-    taper = max(0.0, 1 - (r / 1.49) ** 6)
     a = math.atan2(y, x)
     d = r * (1 + 0.07 * math.sin(5 * a + 1) + 0.05 * math.sin(9 * a) + 0.03 * math.sin(17 * a))
-    h = HS * math.exp(-((max(0.0, d - 0.3)) / 0.45) ** 1.3)
-    shelf = (HS - 0.14) * math.exp(-((x + 0.38) ** 2 + (y + 0.42) ** 2) / 0.012)
-    return max(h, shelf) * taper
+    h = (HS - 0.005) * math.exp(-((max(0.0, d - 0.3)) / 0.55) ** 1.15)       # a hair under the terrace's paving
+    shelf = (HS - 0.145) * math.exp(-((x + 0.38) ** 2 + (y + 0.42) ** 2) / 0.012)
+    ribs = 0.03 * (0.5 - abs(math.sin(7 * a + 2.2 * r))) * ease((r - 0.45) / 0.4)
+    return max(h + ribs, shelf)
+
+
+NAMES = ['forestFloor', 'granite', 'cvSoil', 'cvSaprolite', 'cvGneiss', 'cvGneissDark']
+FLOOR, GRANITE, SOIL, SAPROLITE, GNEISS, GNEISS_DARK = range(len(NAMES))
 
 
 def pick(z, nz, x, y):
     a = math.atan2(y, x)
     line = HS * (0.66 + 0.1 * math.sin(6 * a + 0.5) + 0.06 * math.sin(11 * a))
-    return 1 if (z > line or nz < 0.5) else 0
+    return GRANITE if (z > line or nz < 0.5) else FLOOR
 
 
-terrain('corcovado', H, [M['forest'], M['granite']], pick, rings=120, segs=320)
+def side(z, x, y):
+    """The cut down the base's edge: the forest floor, its soil, the weathered rock, then the gneiss
+    in its folded bands."""
+    top = H(x, y)
+    if z > top - 0.012:
+        return pick(z, 1.0, x, y)
+    if z > top - 0.035:
+        return SOIL
+    a = math.atan2(y, x)
+    if z > top - 0.075 + 0.01 * math.sin(a * 6.0):
+        return SAPROLITE
+    u = z + 0.012 * math.sin(a * 9.0 + 0.4) + 0.006 * math.sin(a * 23.0)
+    return GNEISS_DARK if math.sin(u * 140.0) + 0.4 * math.sin(u * 330.0 + 1.0) > 0.35 else GNEISS
+
+
+land = ground_tile(H, [M[n] for n in NAMES], pick, rings=360, segs=1000, side=side, side_rows=48)
+
+# ------------------------------------------------------------------ the Tijuca forest: a closed canopy of crowns over the slopes, up to the granite
+CLEAR = ((0.38, 0.2, 0.12), (-0.38, -0.42, 0.2), (0.0, 0.0, 0.42))
+SHADES = ('tijuca', 'tijucaDark', 'tijucaLight')
+CROWNS = {k: [] for k in SHADES}
+TRUNKS = bmesh.new()
+count = 0
+for p in scatter_on(land, 90000, (-1.5, 1.5, -1.5, 1.5), lambda p, m: m == FLOOR, seed=5):
+    rr = rng.uniform(0.024, 0.032)
+    if math.hypot(p.x, p.y) > PLINTH_R - 0.006 - rr * 1.15 or any(math.hypot(p.x - cx, p.y - cy) < cr for cx, cy, cr in CLEAR):
+        continue
+    shade = SHADES[int((0.5 + 0.5 * math.sin(p.x * 7.0 + 1.3) * math.cos(p.y * 6.0 - 0.4)) * 2.99)] if rng.random() < 0.75 else rng.choice(SHADES)
+    h = rr * rng.uniform(1.1, 1.5)
+    bmesh.ops.create_cone(TRUNKS, cap_ends=True, segments=6, radius1=rr * 0.12, radius2=rr * 0.08, depth=h, matrix=Matrix.Translation((p.x, p.y, p.z + h / 2 - 0.01)))
+    for k in range(2):
+        b = k * math.pi + rng.uniform(0.0, 1.5)
+        CROWNS[shade].append(((p.x + 0.35 * rr * math.cos(b), p.y + 0.35 * rr * math.sin(b), p.z + h * rng.uniform(0.8, 0.95)), rr * rng.uniform(0.62, 0.78), 0.7))
+    CROWNS[shade].append(((p.x, p.y, p.z + h * 1.02), rr * 0.7, 0.75))
+    count += 1
+    if count >= 5600:
+        break
+finish('tijucaTrunks', TRUNKS, M['trunk'], smooth_sides=False)
+for key, blobs in CROWNS.items():
+    blob_cloud(key, M[key], blobs)
 
 
 # ------------------------------------------------------------------ the summit's terraces, balustrades and stairs

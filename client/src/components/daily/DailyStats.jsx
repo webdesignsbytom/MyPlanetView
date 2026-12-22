@@ -1,52 +1,79 @@
 import React from 'react';
-import { FaFire, FaMedal, FaTrophy } from 'react-icons/fa';
-import { FiGlobe } from 'react-icons/fi';
+// Components
+import WavyPostmark, { POSTMARK_MIDDLE as MIDDLE } from '@/components/common/WavyPostmark';
 
-// The record's four figures, two to a row: the days on the navy, the runs on the burgundy
+// The record's four figures, each in its quarter of the stamp under its name on the ring:
+// Played top left, Won top right, Streak bottom left, Best streak bottom right
 const STAT_ITEMS = [
-  { key: 'played', label: 'Played', Icon: FiGlobe },
-  { key: 'won', label: 'Won', Icon: FaTrophy },
-  { key: 'streak', label: 'Streak', Icon: FaFire },
-  { key: 'best', label: 'Best streak', Icon: FaMedal },
+  { key: 'played', label: 'Played', across: -1, down: -1 },
+  { key: 'won', label: 'Won', across: 1, down: -1 },
+  { key: 'streak', label: 'Streak', across: -1, down: 1 },
+  { key: 'best', label: 'Best streak', across: 1, down: 1 },
 ];
-const NAVY_ROW = 'bg-(--atlas-panel)';
-// The drawing's deep plum burgundy: the passport's burgundy leather over the box's dark navy
-const BURGUNDY_ROW = 'bg-(--cover-burgundy)/75';
-// The gold line between a row's two figures, short of its top and foot
-const ROW_LINE = 'before:absolute before:inset-y-3 before:left-0 before:w-px before:bg-(--atlas-gold)';
+// A figure's middle, out from the stamp's middle, in the drawing's units (the inner dashed ring
+// is 60 out): a little nearer the cross than the quarter's middle, where the ring is widest
+const FIGURE_ACROSS = 26;
+const FIGURE_DOWN = 24;
+// A figure's size by its digits, so a long one stays inside its quarter
+const figureSize =(value) => [34, 34, 30, 22, 17][Math.min(String(value).length, 4)];
+// The cross between the four figures: from the star in the middle to just inside the dashed ring
+const CROSS_FROM = 10;
+const CROSS_TO = 56;
+const CROSS = [
+  [0, -1],
+  [0, 1],
+  [-1, 0],
+  [1, 0],
+].map(([x, y]) => `M ${MIDDLE + x * CROSS_FROM} ${MIDDLE + y * CROSS_FROM} L ${MIDDLE + x * CROSS_TO} ${MIDDLE + y * CROSS_TO}`);
+// The four-pointed star of the statistics' rules, at the cross's middle
+const STAR = 'M 0 -6 L 1.3 -1.3 L 6 0 L 1.3 1.3 L 0 6 L -1.3 1.3 L -6 0 L -1.3 -1.3 Z';
 
 /**
- * This browser's record: days played and won, the run of days won and the best (19 Dec 2026, the
- * user's drawing): one box with a gold edge, Played and Won on the navy, Streak and Best streak
- * on the burgundy, each figure its gold icon, its name in capitals and its number on the right,
- * a gold line between the two in a row. Shown while the day is played too (the same day, the
- * user's wish), counting the days finished. In the raw colours, so the same navy and burgundy in
- * light and dark mode (a navy box on dark mode's cream card). Narrower than 360px, as a figure's
- * room is then about 125px, each icon stands over its name.
+ * This browser's record: days played and won, the run of days won and the best, as a passport
+ * postmark (21 Dec 2026, the user's wish: "a stamp like at the top of the stats panel", in place
+ * of the navy and burgundy box): the statistics' World coverage stamp (`WavyPostmark`) with
+ * "Played" and "Won" over its top, "Streak" and "Best streak" under it, a dot at each of the
+ * compass's points, and inside the inner ring a dashed cross with a star in its middle, each
+ * figure large in its quarter under its name. Shown while the day is played too, counting the
+ * days finished. In the card's own colours: gold on the navy card, and dark gold and navy on dark
+ * mode's cream one. The picture is hidden from screen readers; the record is read as a list.
  */
 function DailyStats({ stats }) {
   return (
-    <dl
-      className='grid grid-cols-2 overflow-hidden rounded-xl border-[1.5px] border-(--atlas-gold) bg-(--atlas-deep) shadow-[0_4px_12px_var(--atlas-shadow)]'
-      aria-label='Your record'
-      data-daily-stats=''
-    >
-      {STAT_ITEMS.map((item, index) => (
-        <div
-          key={item.key}
-          className={`relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2.5 py-3 min-[380px]:px-3 sm:gap-3 sm:px-5 sm:py-4 ${index < 2 ? NAVY_ROW : BURGUNDY_ROW} ${
-            index % 2 ? ROW_LINE : ''
-          }`}
-          data-daily-stat={item.key}
-        >
-          <dt className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-xs uppercase leading-tight tracking-wide text-(--atlas-cream) max-[359px]:grid-cols-1 max-[359px]:gap-1 min-[380px]:text-sm sm:gap-3 sm:text-base'>
-            <item.Icon aria-hidden='true' className='h-5 w-5 text-(--atlas-gold) min-[380px]:h-6 min-[380px]:w-6 sm:h-7 sm:w-7' />
-            <span>{item.label}</span>
-          </dt>
-          <dd className='text-2xl font-bold leading-none tabular-nums text-(--atlas-title) min-[380px]:text-3xl sm:text-4xl'>{stats[item.key]}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className='mx-auto w-full max-w-[25rem]' data-daily-stats=''>
+      {/* The ring's words a little smaller than the statistics' stamp's, so "Best streak" keeps
+          clear of the dots either end of its quarter */}
+      <WavyPostmark top={['PLAYED', 'WON']} bottom={['STREAK', 'BEST STREAK']} dots='compass' wordSize={12} wordSpacing={1.5}>
+        <g fill='none' stroke='currentColor' strokeWidth='1' strokeDasharray='2 2.5' opacity='0.75' data-stamp-cross=''>
+          {CROSS.map((d) => (
+            <path key={d} d={d} />
+          ))}
+        </g>
+        <path d={STAR} transform={`translate(${MIDDLE} ${MIDDLE}) scale(1.15)`} fill='currentColor' />
+        <g fill='currentColor' className='font-atlas text-atlas-title' fontWeight='700' textAnchor='middle' dominantBaseline='central'>
+          {STAT_ITEMS.map((item) => (
+            <text
+              key={item.key}
+              x={MIDDLE + item.across * FIGURE_ACROSS}
+              y={MIDDLE + item.down * FIGURE_DOWN}
+              fontSize={figureSize(stats[item.key])}
+              className='[font-variant-numeric:lining-nums_tabular-nums]'
+              data-stamp-figure={item.key}
+            >
+              {stats[item.key]}
+            </text>
+          ))}
+        </g>
+      </WavyPostmark>
+      <dl className='sr-only' aria-label='Your record'>
+        {STAT_ITEMS.map((item) => (
+          <div key={item.key} data-daily-stat={item.key}>
+            <dt>{item.label}</dt>
+            <dd>{stats[item.key]}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 

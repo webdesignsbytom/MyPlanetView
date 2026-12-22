@@ -24,6 +24,14 @@ const show = (props = {}) =>
   );
 
 describe('PrintsHero', () => {
+  it('puts a trail over its kicker, and fills each frame with its photo whatever its shape', () => {
+    // The month pages' breadcrumbs, and their guide photos, which aren't all 3:2 (21 Dec 2026)
+    const { container } = show({ trail: <nav data-test-trail=''>Back</nav> });
+    const words = container.querySelector('[data-words-align]');
+    expect(words.firstElementChild.hasAttribute('data-test-trail')).toBe(true);
+    for (const picture of container.querySelectorAll('[data-test-print] picture')) expect(picture.className).toContain('size-full');
+  });
+
   it('has the page’s h1, its kicker between lines and its lines, each on a line of its own', () => {
     const { container } = show();
     const hero = container.querySelector('header[data-test-hero]');
@@ -129,6 +137,136 @@ describe('PrintsHero', () => {
     expect(right.className).toContain('-ml-[4%]');
     for (const print of [left, right]) expect(print.className).toContain('lg:w-full');
     expect(right.className).toContain('lg:ml-0');
+  });
+
+  // The daily landmark's (21 Dec 2026, the user's wish: "3 smaller images on each side of the text")
+  it('with printsAt sides and six pictures, puts three smaller prints either side, each side’s stamps in its box', () => {
+    const six = ['a', 'b', 'c', 'd', 'e', 'f'].map(picture);
+    const { container } = show({
+      printsAt: 'sides',
+      postmark: null,
+      pictures: six,
+      sidePostmarks: { left: <span data-left-stamp='' />, right: <span data-right-stamp='' /> },
+    });
+    const prints = container.querySelector('[data-test-prints]');
+    const sides = [...prints.querySelectorAll('[data-test-side]')];
+    expect(sides.map((side) => side.getAttribute('data-test-side'))).toEqual(['left', 'right']);
+    const [left, right] = sides;
+    // The left side's three from the top, then the right side's, in the outer columns from lg
+    expect([...left.querySelectorAll('[data-test-print]')].map((print) => print.getAttribute('data-test-print'))).toEqual(['a', 'b', 'c']);
+    expect([...right.querySelectorAll('[data-test-print]')].map((print) => print.getAttribute('data-test-print'))).toEqual(['d', 'e', 'f']);
+    expect(left.className).toContain('lg:col-start-1');
+    expect(right.className).toContain('lg:col-start-3');
+    // From sm each placed in its side's box, stepping down it, the right side the left turned round
+    const placeOf = (side) => [...side.querySelectorAll('[data-test-print]')].map((print) => print.className);
+    expect(placeOf(left).every((names) => names.includes('absolute'))).toBe(true);
+    expect(placeOf(left)[0]).toContain('sm:left-0 sm:top-0');
+    expect(placeOf(right)[0]).toContain('sm:right-0');
+    expect(placeOf(left)[2]).toContain('sm:top-[64%]');
+    // The middle ones, nearest the words, the biggest and in front (21 Dec 2026, the user's wish:
+    // "make the middle images bigger")
+    expect(placeOf(left)[1]).toContain('sm:w-[78%]');
+    expect(placeOf(right)[1]).toContain('sm:w-[78%]');
+    expect(placeOf(left)[1]).toContain('z-10');
+    expect(placeOf(right)[1]).toContain('sm:z-10');
+    for (const names of [placeOf(left)[0], placeOf(left)[2]]) expect(names).not.toContain('z-10');
+    // Drawn at their own small size, so a browser fetches the smaller copy
+    const sizesOf = (side) => [...side.querySelectorAll('img')].map((img) => img.getAttribute('sizes'));
+    expect(sizesOf(left)).toEqual([
+      '(min-width: 1024px) 260px, (min-width: 640px) 30vw, 46vw',
+      '(min-width: 1024px) 330px, (min-width: 640px) 36vw, 62vw',
+      '(min-width: 1024px) 260px, (min-width: 640px) 30vw, 46vw',
+    ]);
+    // Each side's stamps inside its own box
+    expect(left.querySelector('[data-left-stamp]')).toBeTruthy();
+    expect(right.querySelector('[data-right-stamp]')).toBeTruthy();
+    expect(left.querySelector('[data-right-stamp]')).toBeNull();
+  });
+
+  // The same day, the user's wish: "on small screens i think we will need just 5 images and
+  // arranged from the center"
+  it('on a phone lays five of the six out from the middle of one box, leaving one out', () => {
+    const six = ['a', 'b', 'c', 'd', 'e', 'f'].map(picture);
+    const { container } = show({ printsAt: 'sides', postmark: null, pictures: six });
+    const prints = container.querySelector('[data-test-prints]');
+    // One box below sm, each side's own stepping aside
+    expect(prints.className).toContain('max-sm:block');
+    expect(prints.className).toContain('max-sm:aspect-[10/9]');
+    for (const side of prints.querySelectorAll('[data-test-side]')) expect(side.className).toContain('max-sm:contents');
+    const print = (key) => prints.querySelector(`[data-test-print="${key}"]`);
+    // The left side's middle one in the middle, the biggest
+    expect(print('b').className).toContain('max-sm:left-[19%] max-sm:top-[26%] max-sm:w-[62%]');
+    // The rest in the corners round it, but the left side's bottom one, left out and never
+    // fetched there
+    for (const key of ['a', 'd', 'e', 'f']) expect(print(key).className).toContain('max-sm:w-[46%]');
+    expect(print('c').className).toContain('max-sm:hidden');
+    expect(print('c').querySelector('img').getAttribute('loading')).toBe('lazy');
+    expect(print('a').querySelector('img').getAttribute('loading')).toBeNull();
+  });
+
+  // Vs mode's (21 Dec 2026, the user's wish: "make it 4 images in both")
+  it('with printsAt sides and four pictures, puts two either side, the lower one in front, each side’s stamps in its box', () => {
+    const four = ['a', 'b', 'c', 'd'].map(picture);
+    const { container } = show({
+      printsAt: 'sides',
+      postmark: null,
+      pictures: four,
+      sidePostmarks: { left: <span data-left-stamp='' />, right: <span data-right-stamp='' /> },
+    });
+    const prints = container.querySelector('[data-test-prints]');
+    const [left, right] = [...prints.querySelectorAll('[data-test-side]')];
+    expect([left, right].map((side) => side.getAttribute('data-test-side'))).toEqual(['left', 'right']);
+    expect([...left.querySelectorAll('[data-test-print]')].map((print) => print.getAttribute('data-test-print'))).toEqual(['a', 'b']);
+    expect([...right.querySelectorAll('[data-test-print]')].map((print) => print.getAttribute('data-test-print'))).toEqual(['c', 'd']);
+    // Each side a square box in its outer column from lg
+    expect(left.className).toContain('aspect-square');
+    expect(left.className).toContain('lg:col-start-1');
+    expect(right.className).toContain('lg:col-start-3');
+    const placeOf = (side) => [...side.querySelectorAll('[data-test-print]')].map((print) => print.className);
+    // The top one out towards the page's edge, the lower one nearer the words, in front
+    expect(placeOf(left)[0]).toContain('sm:left-0 sm:top-0');
+    expect(placeOf(left)[1]).toContain('sm:right-0 sm:top-[45%]');
+    expect(placeOf(right)[0]).toContain('sm:right-0');
+    expect(placeOf(right)[1]).toContain('sm:left-0');
+    for (const side of [left, right]) {
+      expect(placeOf(side)[1]).toContain('z-10');
+      expect(placeOf(side)[0]).not.toContain('z-10');
+    }
+    for (const img of prints.querySelectorAll('img')) {
+      expect(img.getAttribute('sizes')).toBe('(min-width: 1024px) 340px, (min-width: 640px) 36vw, 52vw');
+      // None left out on a phone, so none waits to be fetched
+      expect(img.getAttribute('loading')).toBeNull();
+    }
+    expect(left.querySelector('[data-left-stamp]')).toBeTruthy();
+    expect(right.querySelector('[data-right-stamp]')).toBeTruthy();
+    expect(left.querySelector('[data-right-stamp]')).toBeNull();
+  });
+
+  it('on a phone lays the four out as two rows of two in one box', () => {
+    const four = ['a', 'b', 'c', 'd'].map(picture);
+    const { container } = show({ printsAt: 'sides', postmark: null, pictures: four });
+    const prints = container.querySelector('[data-test-prints]');
+    expect(prints.className).toContain('max-sm:block');
+    expect(prints.className).toContain('max-sm:aspect-[8/5]');
+    for (const side of prints.querySelectorAll('[data-test-side]')) expect(side.className).toContain('max-sm:contents');
+    const print = (key) => prints.querySelector(`[data-test-print="${key}"]`).className;
+    // The two sides' top ones the top row, their lower ones the bottom row
+    expect(print('a')).toContain('max-sm:left-0 max-sm:top-0');
+    expect(print('c')).toContain('max-sm:right-0 max-sm:top-[3%]');
+    expect(print('b')).toContain('max-sm:top-[46%]');
+    expect(print('d')).toContain('max-sm:top-[49%]');
+    for (const key of ['a', 'b', 'c', 'd']) expect(print(key)).not.toContain('max-sm:hidden');
+  });
+
+  it('keeps two pictures at the sides in one row at every width', () => {
+    const { container } = show({ printsAt: 'sides', postmark: null, pictures: [picture('left'), picture('right')] });
+    expect(container.querySelector('[data-test-prints]').className).not.toContain('max-sm:block');
+  });
+
+  it('with two pictures at the sides, draws them at the usual print size', () => {
+    const { container } = show({ printsAt: 'sides', postmark: null, pictures: [picture('left'), picture('right')] });
+    expect(container.querySelector('[data-test-side]')).toBeNull();
+    expect(container.querySelector('[data-test-print] img').getAttribute('sizes')).toBe('(min-width: 1024px) 560px, 60vw');
   });
 
   // The passport's (19 Dec 2026): a map's own name for a title, and its switch under the lines

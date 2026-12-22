@@ -67,6 +67,7 @@ function ShopPage() {
                     product in a white box of one shape, so the buttons and words start level
                     across a row, and the price at the card's foot */}
                 <PaperCard
+                  strip
                   as='article'
                   title={product.name}
                   titleId={`shop-${product.key}-title`}
@@ -113,7 +114,7 @@ function ShopPage() {
             );
           })}
         </ul>
-        <PaperCard title='How it works' titleId='shop-how-title'>
+        <PaperCard strip title='How it works' titleId='shop-how-title'>
           <ol className='grid list-decimal gap-2 pl-5'>
             <li>Choose a product and one of your photos. It stays on your device while you try it.</li>
             <li>Choose the size; we only offer the sizes your photo has the pixels for, and say when one may look soft.</li>

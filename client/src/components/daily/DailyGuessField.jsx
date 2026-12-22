@@ -1,7 +1,7 @@
 import React, { useId, useMemo, useRef, useState } from 'react';
 // Components
 import Button from '@/components/common/Button';
-import { INPUT_SURFACE_CLASS } from '@/components/ui/TextInput';
+import TextInput from '@/components/ui/TextInput';
 // Utils
 import { findCountry, matchCountries } from '@/utils/daily/dailyRules';
 import { guessesLeftWords } from '@/utils/daily/dailyWords';
@@ -71,8 +71,8 @@ function DailyGuessField({ guessed, left, onGuess }) {
       {/* The button beside the box on every screen: under it, the open list covered it */}
       <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-2'>
         <div className='relative'>
-          <input
-            ref={inputRef}
+          <TextInput
+            refProp={inputRef}
             id={`${id}-input`}
             type='text'
             role='combobox'
@@ -83,8 +83,8 @@ function DailyGuessField({ guessed, left, onGuess }) {
             aria-expanded={showList}
             aria-controls={listId}
             aria-activedescendant={showList && active >= 0 ? `${id}-option-${matches[active]}` : undefined}
-            aria-describedby={[hintId, error ? errorId : null].filter(Boolean).join(' ')}
-            aria-invalid={error ? 'true' : undefined}
+            ariaDescribedBy={[hintId, error ? errorId : null].filter(Boolean).join(' ')}
+            ariaInvalid={Boolean(error)}
             value={text}
             onChange={(e) => {
               setText(e.target.value);
@@ -96,7 +96,6 @@ function DailyGuessField({ guessed, left, onGuess }) {
             onFocus={() => setOpen(true)}
             onBlur={() => setOpen(false)}
             placeholder='Type a country'
-            className={INPUT_SURFACE_CLASS}
           />
           <ul
             id={listId}

@@ -1,7 +1,9 @@
 import { createElement, lazy } from 'react';
+import { matchPath } from 'react-router-dom';
 // Constants
 import {
   ABOUT_PAGE_URL,
+  FAQ_PAGE_URL,
   ACCOUNT_PAGE_URL,
   ADMIN_CONTACT_FORM_PAGE_URL,
   ADMIN_EVENTS_PAGE_URL,
@@ -27,10 +29,14 @@ import {
   COUNTRIES_PAGE_URL,
   DEV_SELECT_LAB_PAGE_URL,
   DEV_DESIGN_LAB_PAGE_URL,
+  DEV_HERO_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
+  DEV_SHARE_CARD_LAB_PAGE_URL,
+  DEV_STAMP_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
+  DEV_BUTTON_COLOUR_LAB_PAGE_URL,
   FORGOT_PASS_PAGE_URL,
   LEGAL_AGREEMENTS_PAGE_URL,
   LOGIN_PAGE_URL,
@@ -42,7 +48,31 @@ import {
   PASSPORT_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
   WONDERS_PAGE_URL,
+  TRIPS_PAGE_URL,
   WELCOME_PAGE_URL,
+  UNSUBSCRIBE_PAGE_URL,
+  MAP_BY_ID_PAGE_URL,
+  MAP_PASSPORT_PAGE_URL,
+  SHARED_PASSPORT_PAGE_URL,
+  MAP_BUCKET_LIST_PAGE_URL,
+  MAP_WONDERS_PAGE_URL,
+  MAP_TRIPS_PAGE_URL,
+  TRIP_PAGE_URL,
+  SHARED_PAGE_URL,
+  EMBED_PAGE_URL,
+  GUESS_PAGE_URL,
+  SHOW_PAGE_URL,
+  POSTCARD_PAGE_URL,
+  INVITE_PAGE_URL,
+  CHALLENGE_JOIN_PAGE_URL,
+  CHALLENGE_PAGE_URL,
+  VS_JOIN_PAGE_URL,
+  VS_GROUP_PAGE_URL,
+  GIFT_PAGE_URL,
+  SHOP_ORDER_PAGE_URL,
+  SHOP_PRODUCT_PAGE_URL,
+  RESET_PASS_PAGE_URL,
+  VERIFY_EMAIL_PAGE_URL,
   countryPagePath,
   monthPagePath,
 } from '../constants/routes';
@@ -61,6 +91,9 @@ const lazyPage = (load) => {
 
 // Public pages
 export const AboutPage = lazyPage(() => import('@/pages/about/AboutPage'));
+// Lazy since audit 2 (22 Dec 2026): in the first download, every page paid for its words. Its
+// FAQPage structured data is written at build time, so search is unaffected.
+export const FaqPage = lazyPage(() => import('@/pages/faq/FaqPage'));
 export const ContactPage = lazyPage(() => import('@/pages/contact/ContactPage'));
 export const PricingPage = lazyPage(() => import('@/pages/pricing/PricingPage'));
 export const DailyLandmarkPage = lazyPage(() => import('@/pages/daily/DailyLandmarkPage'));
@@ -126,11 +159,17 @@ export const PassportPage = lazyPage(() => import('@/pages/passport/PassportPage
 export const BucketListPage = lazyPage(() => import('@/pages/bucketList/BucketListPage'));
 // The wonders seen on a map (/maps/:mapId/wonders, and your own at /wonders)
 export const WondersPage = lazyPage(() => import('@/pages/wonders/WondersPage'));
+// Every trip on a map (/maps/:mapId/trips, and your own at /trips)
+export const MapTripsPage = lazyPage(() => import('@/pages/trips/MapTripsPage'));
 // Dev server only: null in production builds, so the page isn't bundled
 export const SelectLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/SelectLabPage')) : null;
 export const DesignLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/DesignLabPage')) : null;
+export const HeroLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/HeroLabPage')) : null;
 export const HomeDraftPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/HomeDraftPage')) : null;
+export const ShareCardLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/ShareCardLabPage')) : null;
+export const StampLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/StampLabPage')) : null;
 export const MapErrorDraftPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/MapErrorDraftPage')) : null;
+export const ButtonColourLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/ButtonColourLabPage')) : null;
 
 // Country guides (src/content/countries/): a page's code and its content load together, so
 // its first render is complete, as the pre-render needs. One page per guide, from the
@@ -166,6 +205,7 @@ export const MONTH_GUIDE_PAGES = HAS_MONTH_PAGES
 // Static paths -> page ('*' is the 404 page)
 const PAGES_BY_PATH = {
   [ABOUT_PAGE_URL]: AboutPage,
+  [FAQ_PAGE_URL]: FaqPage,
   [CONTACT_PAGE_URL]: ContactPage,
   [PRICING_PAGE_URL]: PricingPage,
   [DAILY_LANDMARK_PAGE_URL]: DailyLandmarkPage,
@@ -199,10 +239,16 @@ const PAGES_BY_PATH = {
   [PASSPORT_PAGE_URL]: PassportPage,
   [BUCKET_LIST_PAGE_URL]: BucketListPage,
   [WONDERS_PAGE_URL]: WondersPage,
+  [TRIPS_PAGE_URL]: MapTripsPage,
   [WELCOME_PAGE_URL]: WelcomePage,
+  [UNSUBSCRIBE_PAGE_URL]: UnsubscribePage,
   ...(SelectLabPage ? { [DEV_SELECT_LAB_PAGE_URL]: SelectLabPage } : {}),
   ...(DesignLabPage ? { [DEV_DESIGN_LAB_PAGE_URL]: DesignLabPage } : {}),
+  ...(HeroLabPage ? { [DEV_HERO_LAB_PAGE_URL]: HeroLabPage } : {}),
   ...(HomeDraftPage ? { [DEV_HOME_DRAFT_PAGE_URL]: HomeDraftPage } : {}),
+  ...(ShareCardLabPage ? { [DEV_SHARE_CARD_LAB_PAGE_URL]: ShareCardLabPage } : {}),
+  ...(StampLabPage ? { [DEV_STAMP_LAB_PAGE_URL]: StampLabPage } : {}),
+  ...(ButtonColourLabPage ? { [DEV_BUTTON_COLOUR_LAB_PAGE_URL]: ButtonColourLabPage } : {}),
   ...(MapErrorDraftPage
     ? {
         [DEV_MAP_ERROR_SESSION_PAGE_URL]: MapErrorDraftPage,
@@ -221,9 +267,42 @@ const PAGES_BY_PATH = {
 const MAP_BY_ID_PATH = /^\/maps\/[^/]+\/?$/i;
 export const isMapPagePath = (path) => /^\/map\/?$/i.test(path) || MAP_BY_ID_PATH.test(path);
 
-// Load a page's code ahead of time (hover prefetch, first paint of a pre-rendered page); a map
-// by its id too, which has no static path
+// Addresses with an id or a code in them -> page, as App's routes have them (21 Dec 2026, the
+// user's report: a trip's address, opened afresh, showed "The content is loading, please wait..."
+// while its code downloaded, as the first render waited only for pages with a fixed address).
+// Matched as the router matches, ignoring case; a fixed address (PAGES_BY_PATH) first, so
+// /shop/orders is never a product
+const PAGES_BY_PATTERN = [
+  [MAP_BY_ID_PAGE_URL, MapPage],
+  [MAP_PASSPORT_PAGE_URL, PassportPage],
+  [SHARED_PASSPORT_PAGE_URL, PassportPage],
+  [MAP_BUCKET_LIST_PAGE_URL, BucketListPage],
+  [MAP_WONDERS_PAGE_URL, WondersPage],
+  [MAP_TRIPS_PAGE_URL, MapTripsPage],
+  [TRIP_PAGE_URL, TripPage],
+  [SHARED_PAGE_URL, SharedPage],
+  [EMBED_PAGE_URL, EmbedPage],
+  [GUESS_PAGE_URL, GuessPage],
+  [SHOW_PAGE_URL, ShowPage],
+  [POSTCARD_PAGE_URL, PostcardPage],
+  [INVITE_PAGE_URL, InviteAcceptPage],
+  [CHALLENGE_JOIN_PAGE_URL, ChallengeJoinPage],
+  [CHALLENGE_PAGE_URL, ChallengePage],
+  [VS_JOIN_PAGE_URL, VsJoinPage],
+  [VS_GROUP_PAGE_URL, VsGroupPage],
+  [GIFT_PAGE_URL, GiftPage],
+  [SHOP_ORDER_PAGE_URL, ShopOrderPage],
+  [SHOP_PRODUCT_PAGE_URL, ShopProductPage],
+  [RESET_PASS_PAGE_URL, ResetLostPasswordPage],
+  [VERIFY_EMAIL_PAGE_URL, VerifyEmailPage],
+];
+
+// The lazy page an address opens, or null (the home page is in the first download)
+const pageAt = (path) => PAGES_BY_PATH[path] ?? PAGES_BY_PATTERN.find(([pattern]) => matchPath(pattern, path))?.[1] ?? null;
+
+// Load a page's code ahead of time (hover prefetch, and the first render, which waits for it so
+// a page is drawn whole: main.jsx), whatever its address
 export const preloadPage = (path) => {
-  const page = PAGES_BY_PATH[path] ?? (MAP_BY_ID_PATH.test(path) ? MapPage : null);
+  const page = pageAt(path);
   return page ? page.preload().then(() => undefined, () => undefined) : Promise.resolve();
 };

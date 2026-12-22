@@ -17,6 +17,7 @@ import { guessLink, playablePhotos, points, suggestGamePhotos } from '@/utils/gu
 import { guessShare } from '@/utils/sharing/shareLinks';
 import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
 import { photoCaption } from '@/utils/photos/photoCaption';
+import { PHOTO_CHOSEN_RING, PHOTO_FRAME } from '@/utils/photos/photoTile';
 
 const word = (n, one, many) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 
@@ -155,7 +156,7 @@ function GuessGameDialog({ mapId, canMake = true, onClose }) {
                         aria-pressed={on}
                         aria-label={`Photo in ${countryName(photo.countryCode)}${photoCaption(photo) ? `: ${photoCaption(photo)}` : ''}`}
                         onClick={() => toggle(photo.id)}
-                        className={`relative grid aspect-square w-full overflow-hidden border-4 ${on ? 'border-poster-red' : 'border-transparent opacity-70'}`}
+                        className={`relative grid aspect-square w-full overflow-hidden border-4 ${PHOTO_FRAME} shadow-paper ${on ? PHOTO_CHOSEN_RING : 'opacity-70'}`}
                       >
                         {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' className='h-full w-full object-cover' /> : null}
                         {on ? (

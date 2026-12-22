@@ -7,6 +7,7 @@ import useModalA11y from '@/hooks/useModalA11y';
 // Components
 import CloseStamp from '@/components/common/CloseStamp';
 import MapRoundButton from '@/components/map/MapRoundButton';
+import FittedPhoto from './FittedPhoto';
 import VideoPlayer from './VideoPlayer';
 // Utils
 import { countryName } from '@/utils/map/countries';
@@ -92,8 +93,8 @@ function PhotoAlbumViewer({ photos, index, onIndex, hasMore = false, total = nul
       // The atlas's cream and gold on the black in light or dark mode
       data-keep-navy=''
     >
-      {/* The photo's one row and column fill the whole screen, so its max-h-full and max-w-full
-          have a size to keep to (an auto row grew to the photo: 19 Nov 2026, the audit) */}
+      {/* The photo's one row and column fill the whole screen, so the photo has a size to fill
+          (an auto row grew to the photo: 19 Nov 2026, the audit) */}
       <div
         className='grid min-h-0 touch-pan-y grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden'
         onPointerDown={(e) => {
@@ -115,11 +116,17 @@ function PhotoAlbumViewer({ photos, index, onIndex, hasMore = false, total = nul
             <VideoPlayer key={photo.id} photo={photo} />
           </div>
         ) : (
-          <img
+          // The whole screen, the photo as big as it fits in it, its own shape; its thumbnail (the
+          // gallery's tile) in its place, the same size, only until it has loaded (21 Dec 2026, the
+          // user's report: it sat at its own size, popping in, a small photo left small)
+          <FittedPhoto
             key={photo.id}
-            src={(!isVideo && photo.displayUrl) || photo.thumbUrl}
+            sources={isVideo ? [] : [photo.displayUrl]}
+            placeholder={photo.thumbUrl}
             alt={title}
-            className='max-h-full max-w-full object-contain'
+            width={photo.width || undefined}
+            height={photo.height || undefined}
+            data-album-picture=''
           />
         )}
       </div>

@@ -123,11 +123,26 @@ export function anniversaryWords({ years, title, countryName = null }) {
   };
 }
 
-// Links in the emails, signed so they can't be made up: the photo (it stays the reader's own,
-// and works however long after the email is opened) and the unsubscribe link (no sign-in)
+// Links in the emails, signed so they can't be made up: the photo and the unsubscribe link (no sign-in)
 const sign = (purpose, value, secret) => crypto.createHmac('sha256', secret || 'on-this-day').update(`${purpose}:${value}`).digest('base64url').slice(0, 32);
 
-export const photoLinkToken = (photoId, secret) => sign('memory-photo', photoId, secret);
+// The photo link works for PHOTO_LINK_DAYS after the email is sent (audit 2, 22 Dec 2026, S3):
+// long enough to open the email for weeks, not for as long as the photo exists, as an email can
+// be forwarded or its reader taken off the map. Its expiry (`e`, whole seconds since 1970) is
+// signed with the photo's id, so it can't be pushed back.
+export const PHOTO_LINK_DAYS = 30;
+
+/** The expiry of a photo link sent at `now`. */
+export const photoLinkExpiry = (now = new Date(), days = PHOTO_LINK_DAYS) => Math.floor(now.getTime() / 1000) + days * 24 * 60 * 60;
+
+export const photoLinkToken = (photoId, expires, secret) => sign('memory-photo', `${photoId}:${expires}`, secret);
+
+/** True while a link's expiry is a whole number of seconds still to come. */
+export function photoLinkLive(expires, now = new Date()) {
+  const text = typeof expires === 'number' ? String(expires) : expires;
+  if (typeof text !== 'string' || !/^\d{1,12}$/.test(text)) return false;
+  return Number(text) * 1000 > now.getTime();
+}
 
 // The emails someone can stop, each its own unsubscribe link (`l`; none is "On this day", as
 // the first emails' links say): "On this day", the "Welcome home" reminder after a trip, and

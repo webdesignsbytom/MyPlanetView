@@ -52,20 +52,22 @@ describe('ChallengesPage', () => {
     expect(document.getElementById('challenges-page-intro').textContent).toBe(CHALLENGES_PAGE.intro);
     expect(hero.querySelectorAll('[data-challenges-print] img')).toHaveLength(4);
     expect(hero.querySelector('[data-challenges-postmark="race"]').textContent).toContain('RACE YOUR');
-    // 20 Dec 2026, the user's wishes: on phones the site's name in the middle, tilted, and a green one
-    // on the top left; on large screens that one on the second print's top left corner and a brown one
-    // small under the third; neither in between
+    // 20 Dec 2026, the user's wishes: on phones one in the middle, and a green one on the top left; on
+    // large screens that one on the second print's top left corner and a brown one small under the
+    // third; neither in between. The first two since 22 Dec 2026 country stamps (the user's wish: "a
+    // combination of these country stamps and the little stamps"): Mongolia's for the Mongol Rally,
+    // Turkey's for Cappadocia's balloons
     const stamp = (name) => hero.querySelector(`[data-challenges-postmark="${name}"]`);
     const classes = (name) => stamp(name).getAttribute('class').split(' ');
-    expect(classes('name')).toEqual(expect.arrayContaining(['left-[41%]', 'top-[36%]', '-rotate-12', 'sm:bottom-0', 'sm:left-0', 'sm:top-auto', 'sm:-rotate-6']));
-    expect(stamp('go').textContent).toContain('READY, SET');
-    expect(classes('go')).toEqual(expect.arrayContaining(['block', 'left-0', 'w-[24%]', '-rotate-[7deg]', 'sm:hidden', 'lg:block', 'lg:left-[27%]', 'lg:w-[13.5%]']));
-    // With wavy lines on every screen, running off to its right
-    expect(stamp('go').getAttribute('viewBox')).toBe('0 0 300 200');
+    expect([...hero.querySelectorAll('[data-challenges-postmark]')].map((mark) => mark.dataset.challengesPostmark)).toEqual(['race', 'world']);
+    expect([...hero.querySelectorAll('[data-challenges-stamp]')].map((mark) => mark.dataset.challengesStamp)).toEqual(['MN', 'TR']);
+    const country = (code) => hero.querySelector(`[data-challenges-stamp="${code}"]`).getAttribute('class').split(' ');
+    expect(country('MN')).toEqual(expect.arrayContaining(['left-[37%]', 'top-[33%]', 'sm:left-[-1%]', 'sm:top-auto', 'stamp-cream-in-dark']));
+    expect(country('TR')).toEqual(expect.arrayContaining(['block', 'left-0', 'sm:hidden', 'lg:block', 'lg:left-[25%]', 'stamp-cream-in-dark']));
     expect(stamp('world').textContent).toContain('AROUND THE');
     // Each tilted a little, none straight and level (the same day, the user's wish)
     expect(classes('race')).toContain('rotate-[8deg]');
-    for (const name of ['name', 'race', 'go', 'world']) expect(classes(name).some((one) => /rotate-(?!0)/.test(one)), name).toBe(true);
+    for (const name of ['race', 'world']) expect(classes(name).some((one) => /rotate-(?!0)/.test(one)), name).toBe(true);
     // The ship one on phones on the bottom left print's foot, on large screens under the third
     // (20 Dec 2026, the user's wish: blue and a fifth bigger, round the same middle)
     expect(classes('world')).toEqual(
@@ -83,10 +85,11 @@ describe('ChallengesPage', () => {
   it('ends with Vs mode: its stamp inside it, the ticket’s dashed lines, and a proper button to open it', () => {
     renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
     const card = document.querySelector('main [data-vs-card]');
-    // Then "How challenges work" (docs/JOBS.md job 23)
+    // Then two photos (21 Dec 2026), then "How challenges work" (docs/JOBS.md job 23)
     const content = document.querySelector('main [data-challenges-content]');
     expect(content.lastElementChild.matches('[data-challenge-questions]')).toBe(true);
-    expect(content.lastElementChild.previousElementSibling).toBe(card);
+    expect(content.lastElementChild.previousElementSibling.matches('[data-challenges-band-prints]')).toBe(true);
+    expect(content.lastElementChild.previousElementSibling.previousElementSibling).toBe(card);
     expect(card.getAttribute('aria-labelledby')).toBe('challenges-vs-heading');
     const stamp = card.querySelector('[data-vs-stamp]');
     expect(stamp.getAttribute('aria-hidden')).toBe('true');
@@ -103,6 +106,41 @@ describe('ChallengesPage', () => {
     const open = card.querySelector('a[href="/travel-showdown"]');
     expect(open.textContent).toBe('Open Vs mode');
     expect(open.className).toContain('btn-atlas');
+  });
+
+  // 21 Dec 2026, the user's wish: "two images just like the about page hero, with the stamps. above
+  // the questions on the challenges page"
+  it('has two prints with About’s four postmarks above the questions, hidden from screen readers and fetched late', () => {
+    renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
+    const band = document.querySelector('main [data-challenges-band-prints]');
+    expect(band.nextElementSibling.matches('[data-challenge-questions]')).toBe(true);
+    expect(band.getAttribute('aria-hidden')).toBe('true');
+    // About's two-print box, in the middle of the column
+    expect(band.className).toContain('aspect-[4/3]');
+    expect(band.className).toContain('sm:aspect-[5/2]');
+    expect(band.className).toContain('justify-self-center');
+    const prints = band.querySelectorAll('[data-challenges-band-print] img');
+    expect(prints).toHaveLength(2);
+    for (const img of prints) expect(img.getAttribute('loading')).toBe('lazy');
+    // Runners in the Brussels marathon, then a snowboarder on a mountain top: the page's own (21 Dec 2026)
+    const keys = [...band.querySelectorAll('[data-challenges-band-print]')].map((print) => print.getAttribute('data-challenges-band-print'));
+    expect(keys).toEqual(['brussels-marathon', 'mountain-snowboarder']);
+    expect(prints[1].getAttribute('src')).toContain('mountain-snowboarder');
+    // The postmarks where About's were, each its own words, ink and drawing
+    const about = { first: '-translate-x-2/3', finish: '-translate-x-1/3' };
+    const words = { first: 'FIRST', finish: 'FINISH' };
+    const inks = { first: 'postmark-green', finish: 'postmark-blue' };
+    expect([...band.querySelectorAll('[data-challenges-band-postmark]')].map((mark) => mark.dataset.challengesBandPostmark)).toEqual(['first', 'finish']);
+    // and two country stamps for what the prints show (22 Dec 2026): Belgium's under the marathon's
+    // foot, Austria's over the snowboarder's top corner
+    expect([...band.querySelectorAll('[data-challenges-band-stamp]')].map((mark) => mark.dataset.challengesBandStamp)).toEqual(['BE', 'AT']);
+    for (const mark of band.querySelectorAll('[data-challenges-band-stamp]')) expect(mark.getAttribute('class')).toContain('stamp-cream-in-dark');
+    for (const name of Object.keys(about)) {
+      const stamp = band.querySelector(`[data-challenges-band-postmark="${name}"]`);
+      expect(stamp.getAttribute('class').split(' '), name).toEqual(expect.arrayContaining([about[name], inks[name]]));
+      expect(stamp.textContent, name).toContain(words[name]);
+    }
+    expect(band.querySelector('[data-challenges-band-postmark="first"] [data-postmark-middle="medal"]')).not.toBeNull();
   });
 
   // 19 Dec 2026: the empty list's blank ticket has "Start a challenge"
@@ -139,7 +177,8 @@ describe('ChallengesPage', () => {
   it('ends with how challenges work: the FAQ’s card, every question closed, each opening one at a time', async () => {
     renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
     const card = document.querySelector('main [data-challenge-questions]');
-    expect(card.classList.contains('faq-card')).toBe(true);
+    expect(card.classList.contains('atlas-card')).toBe(true);
+    expect(card.hasAttribute('data-faq-card')).toBe(true);
     expect(card.querySelector('h2').textContent).toBe('How challenges work');
     const rows = card.querySelectorAll('[data-challenge-question]');
     expect(rows.length).toBeGreaterThanOrEqual(10);

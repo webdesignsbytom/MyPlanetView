@@ -72,10 +72,10 @@ export async function uploadVideo({ mapId, tripId, file, countryCode, uploadRule
   await sendToStream(cleaned, uploadUrl, { onProgress });
 
   onStage?.('saving');
-  const { photo } = await saveVideo(mapId, {
+  const { photo, newPlace = null } = await saveVideo(mapId, {
     ticket,
     countryCode: countryCode || undefined,
     takenAt: info.recordedAt || undefined,
   });
-  return { photo };
+  return { photo, newPlace };
 }

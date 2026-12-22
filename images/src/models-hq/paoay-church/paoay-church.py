@@ -14,7 +14,7 @@ from hq import *
 from parts import *
 from hq import wood_material
 
-setup(top='grass')
+setup(base=False)
 rng = random.Random(1710)
 PL = Plan(0.047, origin=(3.0, 12.0))
 S = PL.S
@@ -49,8 +49,8 @@ def buttress(x, y, nx, ny, w=2.6, d=4.8, h=10.4):
 
 
 # ------------------------------------------------------------------ the plaza
-slab('plaza', M['pyPlaza'], [PL.xy(x, y) for x, y in ((-20.0, -24.0), (24.0, -24.0), (24.0, Y0 - 0.5), (-20.0, Y0 - 0.5))], G - 0.003, G + 0.0008,
-     margin=0.006, ground=False)
+ground_tile(lambda x, y: 0.0008, [M['grass'], M['pyPlaza']],          # one piece with the base: the plaza runs out over the edge
+            lambda z, nz, x, y: 1 if (-20.0 <= x / S + PL.ox <= 24.0 and -24.0 <= y / S + PL.oy <= Y0 - 0.5) else 0, rings=300, segs=900)
 
 # ------------------------------------------------------------------ the walls, their windows, the buttresses
 K.box('coral', -HW, Y0 + 1.5, HW, Y1, -0.2, ZW)

@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1833)
 S = 0.0185                      # scene units per metre
 
@@ -209,9 +209,20 @@ COLS, RIDGES, DARK = [], [], []
 
 # ------------------------------------------------------------------ the ground: the esplanade, the moat and its lotus, the lawns
 M['grass'] = material('citadelGrass', '#6f9a48', 0.9, vary='#7ea655', vary_scale=30, bump=0.3, bump_scale=600)
-bpy.data.objects['turf'].data.materials[0] = M['grass']
-slab('esplanade', M['flags'], [Q(-300.0, -300.0), Q(300.0, -300.0), Q(300.0, -36.0), Q(-300.0, -36.0)], Z0, Z0 + 0.12 * S, margin=0.01)
-slab('moat', M['moat'], [Q(-300.0, -34.0), Q(300.0, -34.0), Q(300.0, -21.0), Q(-300.0, -21.0)], Z0, Z0 + 0.1 * S, margin=0.01)
+
+
+def hue_ground(x, y):
+    """What lies at the tile's (x, y): 1 the esplanade's flags, 2 the moat, 0 the lawns; and its height above the turf."""
+    py = y / S - YO
+    if py < -36.0:
+        return 1, Z0 - G + 0.12 * S
+    if -34.0 < py < -21.0:
+        return 2, Z0 - G + 0.1 * S
+    return 0, 0.0
+
+
+# the esplanade, the moat and the lawns out to the rim, one piece with the base
+ground_tile(lambda x, y: hue_ground(x, y)[1], [M['grass'], M['flags'], M['moat']], lambda z, nz, x, y: hue_ground(x, y)[0], rings=360, segs=1000)
 slab('approach', M['flags'], [Q(-7.0, -21.0), Q(7.0, -21.0), Q(7.0, -3.0), Q(-7.0, -3.0)], Z0, Z0 + 0.12 * S, margin=0.01)
 slab('wayIn', M['flags'], [Q(-5.0, 13.0), Q(5.0, 13.0), Q(5.0, 40.0), Q(-5.0, 40.0)], Z0, Z0 + 0.5 * S, margin=0.01)
 slab('greatCourt', M['flags'], [Q(-26.0, 34.0), Q(26.0, 34.0), Q(26.0, 66.0), Q(-26.0, 66.0)], Z0, Z0 + 0.12 * S, margin=0.01)

@@ -334,6 +334,7 @@ export function exportMapView(rows, { userId }) {
       id: t.id,
       title: t.title,
       description: t.description ?? null,
+      companions: t.companions ?? [],
       status: t.status,
       startDate: day(t.startDate),
       endDate: day(t.endDate),

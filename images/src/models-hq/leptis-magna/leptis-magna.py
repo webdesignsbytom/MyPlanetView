@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='grass')
+setup(base=False)
 rng = random.Random(1912)
 M['lmGrass'] = material('lmGrass', '#b7b072', 0.9, vary='#a3a361', vary_scale=6, bump=0.25, bump_scale=300)
 M['lmSand'] = material('lmSand', '#ead2a0', 0.9, vary='#dcc08b', vary_scale=4, bump=0.2, bump_scale=300)
@@ -25,7 +25,6 @@ M['lmMarble'] = material('lmMarble', '#eee8dc', 0.4, vary='#e0d8c8', vary_scale=
 M['lmPalm'] = material('lmPalm', '#5d8c3c', 0.8, vary='#4e7c33', vary_scale=14, bump=0.3, bump_scale=90)
 M['lmSea'] = material('lmSea', '#1c6a99', 0.3, vary='#2683b3', vary_scale=3, bump=0.05, bump_scale=40)
 M['lmGarden'] = material('lmGarden', '#8fa858', 0.9, vary='#7f9a4c', vary_scale=6, bump=0.25, bump_scale=300)
-bpy.data.objects['turf'].data.materials[0] = M['lmGrass']
 
 S = 0.0285              # metres to the tile's units
 CX0, CY0 = 0.0, 1.0
@@ -181,7 +180,6 @@ add_prism
 
 # ------------------------------------------------------------------ the portico garden behind the stage, the beach and the sea
 box3(PV, -38.0, -22.0, 38.0, -19.6, 0.0, 0.18)
-slab('garden', M['lmGarden'], [P(x, y, 0)[:2] for x, y in ((-38.0, -19.6), (38.0, -19.6), (38.0, YF), (-38.0, YF))], G - 0.004, G + 0.001)
 for k, x in enumerate(range(-36, 38, 6)):
     if k in (3, 8):
         continue
@@ -198,10 +196,17 @@ def shore(x):
     return -29.0 + 2.4 * math.sin(x * 0.09 + 0.6) + 1.2 * math.sin(x * 0.23)
 
 
-beach = [(x, shore(x) + 7.0) for x in range(-60, 61, 4)] + [(60.0, -70.0), (-60.0, -70.0)]
-slab('beach', M['lmSand'], [P(x, y, 0)[:2] for x, y in beach], G - 0.004, G + 0.0009)
-sea = [(x, shore(x)) for x in range(-60, 61, 3)] + [(60.0, -70.0), (-60.0, -70.0)]
-slab('sea', M['lmSea'], [P(x, y, 0)[:2] for x, y in sea], G - 0.004, G + 0.0018)
+def lm_pick(z, nz, x, y):
+    """The sea, the beach, the portico's garden, the grass: one piece with the base, running out over the edge."""
+    mx, my = x / S + CX0, y / S + CY0
+    if my < shore(mx):
+        return 3
+    if my < shore(mx) + 7.0:
+        return 2
+    return 1 if -38.0 <= mx <= 38.0 and min(YF, -19.6) <= my <= max(YF, -19.6) else 0
+
+
+ground_tile(lambda x, y: 0.001, [M['lmGrass'], M['lmGarden'], M['lmSand'], M['lmSea']], lm_pick, rings=320, segs=900)
 
 PALMS = [(-44.0, -12.0), (-48.0, -2.0), (44.0, -12.0), (47.0, -3.0), (-40.0, -19.0), (41.0, -19.0), (-26.0, -26.0), (24.0, -25.5), (-50.0, 16.0), (50.0, 14.0)]
 FRONDS = []

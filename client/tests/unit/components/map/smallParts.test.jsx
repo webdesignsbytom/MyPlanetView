@@ -8,7 +8,6 @@ import UnplacedPhotosButton from '@/components/map/UnplacedPhotosButton';
 import PanelEmptyState from '@/components/map/PanelEmptyState';
 import PosterPlaceholder from '@/components/map/PosterPlaceholder';
 import PosterImage from '@/components/map/PosterImage';
-import MapBanner from '@/components/map/MapBanner';
 import { SiteLookContext } from '@/components/site/siteLook';
 import MapActionButton from '@/components/map/MapActionButton';
 import MapKeyboardHint from '@/components/map/MapKeyboardHint';
@@ -210,6 +209,39 @@ describe('PanelEmptyState', () => {
     expect(status.className).not.toContain('min-h-[22rem]');
     expect(status.className).not.toContain('aspect-');
   });
+
+  // 21 Dec 2026, the user's wish: the old spinner only in buttons, everywhere else this stamp "in a
+  // container ... in the shape of whatever is loading"
+  it('can be a smaller card, with a smaller stamp and title', () => {
+    const { container } = render(<PanelEmptyState busy shape='card' icon={<i data-icon='' />} title='Loading your plan…' />);
+    const status = container.querySelector('[role="status"]');
+    expect(status.getAttribute('data-shape')).toBe('card');
+    expect(status.className).toContain('min-h-[12rem]');
+    expect(status.className).not.toContain('min-h-[22rem]');
+    expect(container.querySelector('[data-busy-ring]').parentElement.parentElement.className).toContain('w-20');
+    expect(status.querySelector('p').className).toContain('text-xl');
+    expect(status.querySelector('p').textContent).toBe('Loading your plan…');
+  });
+
+  it('can be a postcard’s shape', () => {
+    const { container } = render(<PanelEmptyState busy shape='postcard' icon={<i data-icon='' />} title='Loading your postcards…' />);
+    const status = container.querySelector('[role="status"]');
+    expect(status.getAttribute('data-shape')).toBe('postcard');
+    expect(status.className).toContain('aspect-[3/2]');
+    expect(container.querySelector('[data-busy-ring]').parentElement.parentElement.className).toContain('w-20');
+  });
+
+  it('can be a slim row, its stamp beside its words', () => {
+    const { container } = render(<PanelEmptyState busy shape='row' icon={<i data-icon='' />} title='Loading more of the story…' />);
+    const status = container.querySelector('[role="status"]');
+    expect(status.getAttribute('data-shape')).toBe('row');
+    expect(status.className).toContain('grid-cols-[auto_minmax(0,1fr)]');
+    expect(status.className).toContain('text-left');
+    expect(status.className).not.toContain('min-h-');
+    expect(container.querySelector('[data-busy-ring]').parentElement.parentElement.className).toContain('w-12');
+    expect(status.querySelector('p').className).toContain('text-base');
+    expect(status.querySelector('p').textContent).toBe('Loading more of the story…');
+  });
 });
 
 describe('PosterPlaceholder', () => {
@@ -260,79 +292,6 @@ describe('PosterImage', () => {
     const { container } = render(<PosterImage poster={{ name: 'fr-paris', ratio: '1024/1536' }} alt='Paris' />);
     expect(container.querySelector('[data-picture-loading]')).toBeNull();
     expect(container.querySelector('img').className).toContain('blur-sm');
-  });
-});
-
-describe('MapBanner', () => {
-  // In the atlas look (the map page's since 4 Dec 2026) the name is the book serif's bold
-  // capitals; its colours are atlas-paperwork's --banner tokens
-  it('sets the name in the atlas look’s bold capitals on the map page, the travel face elsewhere', () => {
-    const name = (look) => {
-      const { container, unmount } = render(
-        <SiteLookContext.Provider value={look}>
-          <MapBanner map={{ name: 'Our travels' }} />
-        </SiteLookContext.Provider>,
-      );
-      const classes = container.querySelector('[data-banner-band] p').className;
-      unmount();
-      return classes;
-    };
-    expect(name('atlas')).toContain('font-bold');
-    expect(name('atlas')).not.toContain('font-travel');
-    expect(name('poster')).toContain('font-travel');
-  });
-
-  it('shows the map’s name alone between two stars', () => {
-    const { container } = render(<MapBanner map={{ name: 'Charlie & Alex’s travels' }} />);
-    const banner = container.querySelector('section');
-    expect(banner.getAttribute('aria-label')).toBe('Map banner');
-    expect(banner.querySelector('[data-banner-band] p').textContent).toBe('Charlie & Alex’s travels');
-    expect([...banner.querySelectorAll('span[aria-hidden="true"]')].filter((s) => s.textContent === '★').length).toBe(2);
-    expect(banner.querySelector('[data-supporter-badge]')).toBeNull();
-  });
-
-  // 4 Dec 2026, the user's wish: a drag or a double-click highlighted the banner's words
-  it('can’t be selected, the name or the supporter badge', () => {
-    const { container } = render(<MapBanner map={{ name: 'Our travels' }} supporter={{ plan: 'PREMIUM', name: 'First Class', shown: true }} />);
-    const banner = container.querySelector('section');
-    expect(banner.className).toContain('select-none');
-    expect(banner.contains(banner.querySelector('[data-supporter-badge]'))).toBe(true);
-  });
-
-  // The supporter badge (24 Nov 2026, the user's wish): a paying member's plan, stitched into
-  // the band under the name (27 Nov 2026, the user's wish: it hung below the band)
-  it('carries a paying member’s badge in its band, under the name: a link to the plans, in a new tab', () => {
-    const { container } = render(<MapBanner map={{ name: 'Our travels' }} supporter={{ plan: 'PREMIUM', name: 'First Class', shown: true }} />);
-    const band = container.querySelector('section [data-banner-band]');
-    const badge = band.querySelector('[data-supporter-badge]');
-    expect(badge.getAttribute('data-supporter-badge')).toBe('PREMIUM');
-    // After the name, in the same band
-    expect(band.querySelector('p').compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(badge.tagName).toBe('A');
-    expect(badge.getAttribute('href')).toBe('/pricing');
-    expect(badge.getAttribute('target')).toBe('_blank');
-    expect(badge.getAttribute('rel')).toBe('noopener');
-    expect(badge.getAttribute('aria-label')).toBe('First Class member. About our plans (opens in a new tab)');
-    expect(badge.textContent).toContain('First Class member');
-    // Cut from the First Class passport's cover
-    expect(badge.getAttribute('class')).toContain('passport-first');
-  });
-
-  it('gives Business its own, cut from the navy cover', () => {
-    const { container } = render(<MapBanner map={{ name: 'Our travels' }} supporter={{ plan: 'REGULAR', name: 'Business', shown: true }} />);
-    const badge = container.querySelector('[data-banner-band] [data-supporter-badge]');
-    expect(badge.textContent).toContain('Business Class member');
-    expect(badge.getAttribute('class')).toContain('passport-business');
-  });
-
-  // 14 Dec 2026, the user's report: "text isnt vertically centered" (capitals sit high in their line)
-  it('lowers the words an eighth of an em into the middle of the tag, the stars as they are', () => {
-    const { container } = render(<MapBanner map={{ name: 'Our travels' }} supporter={{ plan: 'PREMIUM', name: 'First Class', shown: true }} />);
-    const parts = [...container.querySelectorAll('[data-supporter-badge] > span')];
-    expect(parts.map((part) => part.textContent)).toEqual(['★', 'First Class member', '★']);
-    expect(parts[1].getAttribute('class')).toBe('relative top-[0.125em]');
-    expect(parts[0].getAttribute('class')).not.toContain('top-');
-    expect(parts[2].getAttribute('class')).not.toContain('top-');
   });
 });
 

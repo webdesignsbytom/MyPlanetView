@@ -51,7 +51,11 @@ describe('AdminUsersMainContainer', () => {
     client.get.mockReturnValue(new Promise(() => {}));
     const { container } = page();
     expect(container.querySelector('[aria-label="List of users"]').getAttribute('aria-busy')).toBe('true');
-    expect(screen.getByText('Loading...')).toBeTruthy();
+    // The loading stamp in its box, saying what's coming (21 Dec 2026: no plain spinner)
+    const busy = container.querySelector('[data-panel-busy]');
+    expect(busy.getAttribute('role')).toBe('status');
+    expect(busy.querySelector('p').textContent).toBe('Loading the users…');
+    expect(container.querySelector('.animate-spin')).toBeNull();
   });
 
   it('says why the list couldn’t load', async () => {

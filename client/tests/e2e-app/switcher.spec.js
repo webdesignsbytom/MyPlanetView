@@ -66,8 +66,6 @@ test.describe('The map switcher', () => {
     await settings.getByRole('textbox', { name: 'Map name' }).fill('Road trips 2027');
     await settings.getByRole('button', { name: 'Save map' }).click();
     await expectMapOpen(page, 'Road trips 2027');
-    // The banner shows the new name
-    await expect(page.getByRole('region', { name: 'Map banner' })).toContainText('Road trips 2027');
 
     const renamed = await openSwitcher(page);
     await expect(renamed.getByRole('link', { name: /^Road trips 2027/ })).toHaveAttribute('aria-current', 'page');

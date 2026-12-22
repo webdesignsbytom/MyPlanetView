@@ -49,7 +49,30 @@ is for: a model is built to it once, and a request that would lower it gets a wa
   `parts.py` holds these as shared parts, so a model uses them instead of building them again.
 - **The base.** The scene's ground is the base's top, flush to its edge: no lip, no smaller disc on
   it. Anything running off the base (a road, a railway, a quay) is cut on one line at the edge, every
-  piece of it together.
+  piece of it together. **A landscape's ground and the turf are one piece** (21 Dec 2026, the user's
+  report: a terrain laid on the base showed as a second disc with a seam, and one faded down to the
+  rim showed a groove round it "like a router cut"): `setup(base=False)` and `hq.py`'s
+  `ground_tile(height, mats, pick)`, whose surface runs to the edge and drops straight down the turf's
+  depth to the wood in the ground's own material; the height cut straight at the edge, never faded
+  down to it, a mountain there cut as the Grand Canyon is (moved onto it the same day: its cut shows
+  its bands of rock down the side, `ground_tile`'s `side` function and `side_rows`).
+  **Flat ground laid on the base runs over the rim in one piece, level and in its own colour** (22 Dec
+  2026, the user's report and rule: the Angel of Independence's lawn and Agra Fort's paving stopped a hair
+  inside the edge and above the base's top, so a lip ran round the disc although the rim was painted to
+  match): `hq.py`'s `raise_rim`, run with the rim's painting at every render, lifts the base's top from
+  where a ground (a `slab()`, an `as_ground()` object, a sea) meets the edge out over the rounded edge to
+  that ground's own top, a degree at a time. Nothing to do in a model's script: lay its ground as slabs
+  or mark it with `as_ground()`, and never as a raised ring stopping short of the edge with nothing
+  marking it as ground. Terrains, and roads laid with `ground=False`, keep their own rules. A model
+  rendered before this keeps its lip until it is rendered again. The raised top takes the ground's top
+  colour and the side the colour of its cut face; a slab laid on another ground slab (a walkway on its
+  bank) counts as ground too, so the rim rises to the top one (the Terracotta Army's rose to its bank
+  and left a step); ground up to 1.2 units high (a cliff) is raised; a degree or two the rays miss
+  between two degrees of the same ground is filled; and `clip_to_plinth` tidies its outline (points on
+  top of each other left holes in the Terracotta Army's walkway at the edge). **A landscape is one
+  piece with its base**: `setup(base=False)` and `ground_tile()`, never `terrain()` over the turf, whose
+  edge left a ring round Toledo, Uluru and the Wartburg; a river crossing the edge is the ground's own
+  level surface in the water's colour (Toledo's Tagus), so it runs out over the edge and down the side.
 - **Checked before showing.** A preview at 700 px, a look at it against this list, the black pixels
   counted (two surfaces on each other render black), then the final render.
 - **Warning.** If a request would lower any of this (quicker, fewer credits, simpler, less detail),
@@ -369,7 +392,7 @@ The models on no batch yet, still in the cartoon look, are listed in `NOT-PLANNE
 46. [x] merv, [x] bahla-fort, [x] al-zubarah, [x] qalat-al-bahrain, [x] quseir-amra, [x] bosra, [x] byblos, [x] hatra, [x] saint-simeon, [x] muliaage-palace
 47. [x] chusonji, [x] mireuksa, [x] temple-of-confucius, [x] jiangjun-tomb, [x] anuradhapura, [x] bagerhat, [x] paharpur, [x] lumbini, [x] ramappa, [x] pattadakal
 48. [x] sarnath, [x] koh-ker, [x] sambor-prei-kuk, [x] nakhon-si-thammarat, [x] paoay-church, [x] port-arthur, [x] kourou-space-centre, [x] california-lighthouse, [x] hospicio-cabanas, [x] trinidad-mission
-49. [ ] gondar, [ ] tomb-of-askia, [ ] kasubi-tombs, [ ] malabo-cathedral, [ ] timgad, [ ] sabratha, [ ] pile-dwellings, [ ] ouro-preto, [ ] lanse-aux-meadows, [ ] ggantija
+49. [x] gondar, [x] tomb-of-askia, [x] kasubi-tombs, [x] malabo-cathedral, [x] timgad, [x] sabratha, [x] pile-dwellings, [x] ouro-preto, [x] lanse-aux-meadows, [x] ggantija
 
 Batch 40 is laid out in metres with `hq.py`'s `Plan` (boxes, prisms and windows placed in metres).
 Voroneț's saints are rows of painted panels, not figures, and its churchyard is drawn smaller. Mafra's
@@ -465,6 +488,18 @@ shorter, so the Ariane 5 stays the tallest thing. The California Lighthouse's ho
 the tower. Hospicio Cabañas has five courtyards of its twenty-three, the whole building drawn much smaller. At
 Trinidad the church is drawn much shorter and the plaza much smaller, with two rows of the Guaraní houses.
 
+Batch 49 (22 Dec 2026) is laid out the same way, and brought `hq.py` its `thatch()`, straw streaking down a roof or a
+dome, used by Kasubi and the pile dwellings. Gondar is Fasilides' Castle with a stretch of the compound's wall, the
+compound's other castles left out. The Tomb of Askia's court is drawn smaller, its two mosques nearer the pyramid,
+and the cemetery is left out. Kasubi's great house is drawn a little taller than it is and its court smaller, the
+court's houses round ones. Malabo's nave is shorter, and a few palms stand behind it on the square. Timgad's arch
+has the colonnade's broken columns and the shops' walls drawn nearer the street than they are. Sabratha's outer
+arcades are drawn all the way round the cavea, though only part of them stands, and its portico is one row of
+broken columns. The pile dwellings are six of the museum's houses, nearer each other than they stand. Ouro Preto's
+carving is drawn simply, the medallion of Saint Francis a relief of a few shapes, and the square's houses are left
+out. At L'Anse aux Meadows the three rebuilt houses stand nearer each other and the bay, the excavated remains left
+out. Ġgantija's two temples are drawn with two pairs of apses and an end apse each, round a central court.
+
 Zamość (19 Dec 2026) is the first model made outside these batches: ChatGPT built it with `hq.py` and `parts.py`
 unchanged, the user chose it for the site, and it was rendered here on Blender 5.2 with the denoiser.
 Wallblake House, the White City and Zabid (19 Dec 2026) came the same way, the three of ChatGPT's next eight the
@@ -484,3 +519,57 @@ Tiwanaku, Tlacotalpan, Tongariro, Torres del Paine, Tràng An and Trinidad. Thim
 walls. Þingvellir is the rift wall, the river and the white church and farmhouse. Tiwanaku is the red walled
 enclosures with the Gate of the Sun. Tongariro is the grey peaks, the red crater and the emerald lakes. Torres del
 Paine is the three towers over a lake. Tràng An is limestone towers in the water with a temple and boats.
+
+The US map's last seven (21 Dec 2026, the user's wish: "all the remaining models in the usa ... hq
+versions") were built here. Some are natural sites, which the user asked for by name, so they are
+drawn as stylised shapes, without elevation data, each on `ground_tile`:
+- Half Dome: its sheer face turned side-on to the camera, its back banded in exfoliated sheets, over
+  the valley, Mirror Lake and Tenaya Creek with their pines.
+- Old Faithful: erupting over its sinter mound, the runoff stained orange, the boardwalk with its
+  crowd, the lodgepole pines.
+- Kīlauea: the caldera, with Halemaʻumaʻu's lava lake glowing through its crust; the plume, the
+  sulphur banks, the flows down the shield and the ʻōhiʻa forest.
+- The Great Smoky Mountains: ridge after ridge, bluer in the haze, with a fog layer in the hollow and
+  Clingmans Dome's tower.
+- The Everglades: sawgrass and sloughs, a hammock with sabal palms, a cypress dome, Shark Valley's
+  tower, alligators, an egret, a heron and an airboat.
+- Cahokia: the city about 1100, as the site's museum shows it. Today's site is a grass mound on a
+  mown field, and modelled that way it came out bare. Monks Mound is in clay, its terraces crisp,
+  with pale trodden tops; its slopes are built in courses, each a riser and a narrow lighter ledge,
+  because flat colour bands read as "smooth mud" from a distance (the user). It has its summit
+  building and fence and a log stair; there are houses of poles and thatch and the chunkey yard. The stockade came off at the
+  user's word ("this pointless fence").
+- Pueblo Bonito: its D of roofless rooms in tiers with T doors, the great and small kivas, the canyon
+  wall and the boulders of Threatening Rock.
+
+The Smokies' and Cahokia's heights are drawn taller than they are.
+
+## The next 10 (picked 22 Dec 2026: the most famous still in the toon look, single buildings and structures)
+
+50. [x] stupinigi, [x] santo-domingo, [x] thang-long, [x] rohtas, [x] barumini, [x] nan-madol, [x] agadez, [x] dougga, [x] san-pedro-de-la-roca, [x] preah-vihear
+
+Batch 50 (22 Dec 2026) is laid out the same way. Stupinigi's bronze stag is left off its roof (the set's statues come only from scans), its four wings are built straight and turned onto the diagonals, and the low wings round the court of honour are drawn far shorter than they are. Santo Domingo is the Alcázar de Colón alone, a little shorter than it is, on the Plaza de España. Thang Long is Đoan Môn, the citadel's south gate; the Flag Tower is left out. Rohtas is the Sohail Gate with a short stretch of the fort's walls either side. Barumini's village round the nuraghe is drawn as fewer huts than there are. Nan Madol is Nandauwas alone on its islet, its outer wall rising at the corners. Agadez keeps only the houses at the square's sides, so nothing hides the prayer hall. Dougga is the Capitol, the ruins round it drawn fewer than they are. San Pedro de la Roca has fewer terraces and a lower headland than it has. Preah Vihear's axis runs across the view from the great stairway (left) to the sanctuary (right), its causeways drawn far shorter than they are (the whole is some 800 metres), the sanctuary's tower fallen to its lower storey.
+
+## The next 5 (picked 22 Dec 2026, the same way)
+
+51. [x] maramures, [x] essaouira, [x] diriyah, [x] copan, [x] djemila
+
+Batch 51 (22 Dec 2026) is laid out the same way. Maramureș is one church standing for the group, its spire's four little corner spires and its churchyard's crosses drawn plainly. Essaouira is the Skala de la Ville's rampart and its bastion, the medina behind cut to three houses. Diriyah is the Salwa Palace, drawn with fewer blocks than it has. Copán's carved stelae, the ball court's macaw heads and the seated figures on the Hieroglyphic Stairway are left out (the set's statues come only from scans), and so is the modern roof over the stairway; its ball court is drawn nearer the temple than it is. Djémila's arch and Septimian temple are drawn nearer each other than they are, the temple's pediment left off, as it is lost.
+
+## The next 5 (picked 22 Dec 2026, single buildings and structures)
+
+52. [x] hvalsey, [x] chinguetti, [x] bellinzona, [x] chiloe-churches, [x] semmering
+
+Batch 52 (22 Dec 2026), each with its ground one piece with the base (`ground_tile`). Hattusa's Lion Gate was passed over, as its lions are carved figures and the set's figures come only from scans. Hvalsey's farm halls are drawn as tumbled footings, the fell behind cut short, and the visitors' landing stage and boat added. Chinguetti is the Friday mosque alone, its old town's houses left out but for a few dry-stone walls. Bellinzona is Castelgrande on a rock drawn lower than it is, the town at its foot left out. Chiloé is one church standing for the group, its village's houses and palafitos left out. The Kalte Rinne viaduct is drawn shorter and lower than it is, with tunnels at both ends.
+
+## The next 10 (picked 22 Dec 2026, single buildings and structures)
+
+53. [x] nessebar, [x] troodos, [x] paramaribo, [x] saint-louis, [x] goree, [x] lednice, [x] port-royal, [x] umm-er-rasas, [x] haeinsa, [x] brimstone-hill
+
+Batch 53 (22 Dec 2026), each with its ground one piece with the base (`ground_tile`). The Old Fortress of Corfu was passed over for Gorée, as it is two rocky peaks. Nessebar is the Church of Christ Pantocrator alone, its old town left out. Troodos is one of its painted churches, Asinou's, standing for the group. Paramaribo is the cathedral alone. Saint-Louis is the Faidherbe Bridge drawn shorter, the town on its island left out. Gorée is the House of Slaves, the island's other houses left out. Lednice is the garden front and the palm house, the courtyard, the riding school and the park's minaret left out. Port Royal is Fort Charles with the Giddy House, the drowned town left out. Umm er-Rasas is the stylite tower with the ruined church at its foot, the walled camp and its mosaics left out. Haeinsa is the Janggyeong Panjeon with one stone pagoda, the main hall left out. Brimstone Hill is Fort George on a hill drawn lower than it is, the fortress's other works left out.
+
+## The next 10 (picked 22 Dec 2026, single buildings and structures)
+
+54. [ ] talayotic-menorca, [ ] haamonga, [ ] qalhat, [ ] anjar, [ ] humberstone, [ ] koutammakou, [ ] mbanza-kongo, [ ] cidade-velha, [ ] bridgetown, [ ] jelling
+
+55. [ ] nelsons-dockyard, [ ] kunta-kinteh-island, [ ] cornwall-mines, [ ] falun, [ ] gammelstad, [ ] lugo-walls, [ ] botanic-gardens, [ ] historic-jeddah, [ ] abomey, [ ] asante-shrine

@@ -1,19 +1,14 @@
-import { test, expect, HOME_MAP, MOCK_STORE_KEY, REGION_COUNT, expectStats, openMap, openSettings, openStats, openTool, pressCountry, showsBanner, settingsPart, showTools, toolbar } from './fixtures.js';
+import { test, expect, HOME_MAP, MOCK_STORE_KEY, REGION_COUNT, expectStats, openMap, openSettings, openStats, openTool, pressCountry, settingsPart, showTools, toolbar } from './fixtures.js';
 
 test.describe('The map page', () => {
   test('opens the default map with its stats', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
     await expect(page).toHaveTitle(new RegExp(HOME_MAP.replace(/[&']/g, '.')));
     await expect(page.getByRole('heading', { level: 1, name: HOME_MAP })).toBeAttached();
-    // Wide screens show the map's name on the banner, top centre; there's no title tag on any
-    // screen ("Your maps" opens from the toolbar)
-    if (showsBanner(page)) {
-      const banner = page.getByRole('region', { name: 'Map banner' });
-      await expect(banner).toContainText(HOME_MAP);
-      // Its words can't be highlighted (4 Dec 2026, the user's wish): a triple-click selects nothing
-      await banner.locator('[data-banner-band] p').click({ clickCount: 3 });
-      expect(await page.evaluate(() => window.getSelection().toString())).toBe('');
-    } else await expect(page.getByRole('region', { name: 'Map banner' })).toHaveCount(0);
+    // No banner along the top on any screen (it went on 23 Dec 2026, the user's wish: "delete
+    // this banner on the top of the map"), and no title tag ("Your maps" opens from the toolbar)
+    await expect(page.getByRole('region', { name: 'Map banner' })).toHaveCount(0);
+    await expect(page.locator('[data-banner-band]')).toHaveCount(0);
     await expect(page.getByRole('button', { name: /\. Switch map$/ })).toHaveCount(0);
     await expectStats(page, '20 countries, 5 continents, 16 photos');
 

@@ -45,8 +45,12 @@ import {
   VERIFY_EMAIL_PAGE_URL,
   DEV_SELECT_LAB_PAGE_URL,
   DEV_DESIGN_LAB_PAGE_URL,
+  DEV_HERO_LAB_PAGE_URL,
   DEV_OLD_BUTTON_LAB_PAGE_URL,
+  DEV_BUTTON_COLOUR_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
+  DEV_SHARE_CARD_LAB_PAGE_URL,
+  DEV_STAMP_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
@@ -85,6 +89,8 @@ import {
   BUCKET_LIST_PAGE_URL,
   MAP_WONDERS_PAGE_URL,
   WONDERS_PAGE_URL,
+  MAP_TRIPS_PAGE_URL,
+  TRIPS_PAGE_URL,
 } from '@/utils/constants/routes';
 import { COOKIE_CONSENT_STYLE, COOKIE_TIMER } from './utils/constants/constants';
 // Analytics
@@ -98,12 +104,12 @@ import {
   AuthenticateUser,
   RedirectIfSignedIn,
 } from './utils/user/AuthenticateUser';
-// Eager pages (entry/critical)
+// Eager page (entry/critical)
 import HomePage from './pages/home/HomePage';
-import FaqPage from './pages/faq/FaqPage';
 // Lazy pages (listed once in lazyPages.js)
 import {
   AboutPage,
+  FaqPage,
   AdminDashboardPage,
   ContactFormAdminPage,
   AdminUsersPage,
@@ -129,8 +135,12 @@ import {
   Error404,
   SelectLabPage,
   DesignLabPage,
+  HeroLabPage,
   HomeDraftPage,
+  ShareCardLabPage,
+  StampLabPage,
   MapErrorDraftPage,
+  ButtonColourLabPage,
   MapPage,
   TripPage,
   WelcomePage,
@@ -160,6 +170,7 @@ import {
   PassportPage,
   BucketListPage,
   WondersPage,
+  MapTripsPage,
   CountriesIndexPage,
   COUNTRY_GUIDE_PAGES,
   MONTH_GUIDE_PAGES,
@@ -477,6 +488,24 @@ function App() {
                 </AuthenticateUser>
               }
             />
+            {/* Every trip on a map (21 Dec 2026), from a trip's "All trips" and the map's trips panel,
+                and your own map's (the footer's "Trips") */}
+            <Route
+              path={MAP_TRIPS_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <MapTripsPage />
+                </AuthenticateUser>
+              }
+            />
+            <Route
+              path={TRIPS_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <MapTripsPage />
+                </AuthenticateUser>
+              }
+            />
             <Route path={SHARED_PAGE_URL} element={<SharedPage />} />
             <Route path={EMBED_PAGE_URL} element={<EmbedPage />} />
             <Route path={GUESS_PAGE_URL} element={<GuessPage />} />
@@ -642,9 +671,13 @@ function App() {
             {/* Dev server only */}
             {SelectLabPage ? <Route path={DEV_SELECT_LAB_PAGE_URL} element={<SelectLabPage />} /> : null}
             {DesignLabPage ? <Route path={DEV_DESIGN_LAB_PAGE_URL} element={<DesignLabPage />} /> : null}
+            {HeroLabPage ? <Route path={DEV_HERO_LAB_PAGE_URL} element={<HeroLabPage />} /> : null}
             {/* Its old name's address (the button lab until 16 Dec 2026) */}
             {DesignLabPage ? <Route path={DEV_OLD_BUTTON_LAB_PAGE_URL} element={<Navigate to={DEV_DESIGN_LAB_PAGE_URL} replace />} /> : null}
             {HomeDraftPage ? <Route path={DEV_HOME_DRAFT_PAGE_URL} element={<HomeDraftPage />} /> : null}
+            {ShareCardLabPage ? <Route path={DEV_SHARE_CARD_LAB_PAGE_URL} element={<ShareCardLabPage />} /> : null}
+            {StampLabPage ? <Route path={DEV_STAMP_LAB_PAGE_URL} element={<StampLabPage />} /> : null}
+            {ButtonColourLabPage ? <Route path={DEV_BUTTON_COLOUR_LAB_PAGE_URL} element={<ButtonColourLabPage />} /> : null}
             {MapErrorDraftPage ? (
               <>
                 <Route path={DEV_MAP_ERROR_SESSION_PAGE_URL} element={<MapErrorDraftPage reason='session' />} />

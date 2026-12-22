@@ -5,10 +5,19 @@ import {
   FREE_PHOTO_GROUPS,
   PAID_POSTCARD_KINDS,
   POSTCARDS_PER_PERSON,
+  POSTCARD_DEFAULT_FRONT_FONT,
+  POSTCARD_DEFAULT_MESSAGE_FONT,
   POSTCARD_DEFAULT_STYLE,
+  POSTCARD_FRONT_FONTS,
+  POSTCARD_FRONT_PRESETS,
+  POSTCARD_FRONT_LINES,
+  frontLinesFrom,
+  POSTCARD_FRONT_FONT_CHOICES,
   POSTCARD_KINDS,
   POSTCARD_LIMITS,
   POSTCARD_MESSAGES,
+  POSTCARD_MESSAGE_FONTS,
+  POSTCARD_MESSAGE_FONT_CHOICES,
   POSTCARD_PICTURE_MAX_BYTES,
   POSTCARD_PHOTO_TABS,
   POSTCARD_PICTURE_TYPES,
@@ -37,6 +46,14 @@ describe('the server’s rules, copied', () => {
     expect([...PAID_POSTCARD_KINDS]).toEqual([...server.PAID_POSTCARD_KINDS]);
     expect([...POSTCARD_STYLES]).toEqual([...server.POSTCARD_STYLES]);
     expect(POSTCARD_DEFAULT_STYLE).toBe(server.POSTCARD_DEFAULT_STYLE);
+    expect([...POSTCARD_FRONT_FONTS]).toEqual([...server.POSTCARD_FRONT_FONTS]);
+    expect([...POSTCARD_MESSAGE_FONTS]).toEqual([...server.POSTCARD_MESSAGE_FONTS]);
+    expect(POSTCARD_DEFAULT_FRONT_FONT).toBe(server.POSTCARD_DEFAULT_FRONT_FONT);
+    expect(POSTCARD_FRONT_LINES).toBe(server.POSTCARD_FRONT_LINES);
+    for (const lines of [undefined, null, [], ['', '', ''], ['Hello from', 'Peru'], ['<b>Hi</b>', '  Peru  ', 'Cusco\nCity'], ['a', 'b', 'c', 'd'], ['x'.repeat(41)], 'text', [5]]) {
+      expect(frontLinesFrom(lines)).toEqual(server.frontLinesFrom(lines));
+    }
+    expect(POSTCARD_DEFAULT_MESSAGE_FONT).toBe(server.POSTCARD_DEFAULT_MESSAGE_FONT);
     expect({ ...POSTCARD_LIMITS }).toEqual({ ...server.POSTCARD_LIMITS });
     expect(POSTCARDS_PER_PERSON).toBe(server.POSTCARDS_PER_PERSON);
     expect([...POSTCARD_PICTURE_TYPES]).toEqual([...server.POSTCARD_PICTURE_TYPES]);
@@ -73,6 +90,12 @@ describe('the server’s rules, copied', () => {
       { kind: 'POSTER', countryCode: 'FR', message: 'Hi' },
       { kind: 'COUNTRY', countryCode: 'fr', message: 'Hi' },
       { kind: 'COUNTRY', countryCode: 'FR', message: 'Hi', style: 'neon' },
+      { kind: 'COUNTRY', countryCode: 'FR', message: 'Hi', frontFont: 'serif', messageFont: 'typed' },
+      { kind: 'COUNTRY', countryCode: 'FR', message: 'Hi', frontFont: 'gothic' },
+      { kind: 'COUNTRY', countryCode: 'FR', message: 'Hi', frontLines: ['Hello from', 'Peru', ''] },
+      { kind: 'COUNTRY', countryCode: 'FR', message: 'Hi', frontLines: ['a', 'b', 'c', 'd'] },
+      { kind: 'COUNTRY', countryCode: 'FR', message: 'Hi', messageFont: 'comic' },
+      { kind: 'COUNTRY', countryCode: 'FR', message: 'Hi', frontFont: null, messageFont: null },
       { kind: 'COUNTRY', countryCode: 'FR', message: '' },
       { kind: 'COUNTRY', countryCode: 'FR', message: 'x'.repeat(401) },
       { kind: 'COUNTRY', countryCode: 'FR', message: 'Hi', toName: 'x'.repeat(41) },
@@ -133,5 +156,8 @@ describe('the words', () => {
     for (const tab of POSTCARD_PHOTO_TABS) expect(isFreePhotoGroup(tab.value)).toBe(tab.free);
     expect(isFreePhotoGroup(undefined)).toBe(false);
     expect(POSTCARD_STYLE_CHOICES.map((c) => c.value)).toEqual([...POSTCARD_STYLES]);
+    expect(POSTCARD_FRONT_PRESETS[0].lines('Peru', 'Machu Picchu')).toEqual(['Greetings from', 'Peru', 'Machu Picchu']);
+    expect(POSTCARD_FRONT_FONT_CHOICES.map((c) => c.value)).toEqual([...POSTCARD_FRONT_FONTS]);
+    expect(POSTCARD_MESSAGE_FONT_CHOICES.map((c) => c.value)).toEqual([...POSTCARD_MESSAGE_FONTS]);
   });
 });

@@ -3,15 +3,16 @@
 # pool sliding over the sandstone ledge in a white fall to the pool below; the house on its rock above
 # the bank, its cream concrete terraces with their rounded parapets cantilevered one over another out
 # over the falls, the stone core and the tall chimney rising through them, the bands of glass in their
-# Cherokee-red frames, the hatch's stair hanging down to the water; boulders in the stream, the woods and
-# rhododendrons all round.
+# Cherokee-red frames, the hatch's stair hanging down to the water; boulders in the stream, the woods of
+# broadleaves and hemlocks on the banks and rhododendrons along the water, the banks cut at the tile's
+# edge to their soil and sandstone. The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P fallingwater.py -- fallingwater-1024.png 1024 fallingwater.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1937)
 M['concreteFW'] = material('fallingwaterConcrete', '#e6d9b0', 0.75, vary='#ddcfa4', vary_scale=30, bump=0.05, bump_scale=200)
 M['stoneFW'] = layered('fallingwaterStone', ['#9c8566', '#aa9373', '#8d775a', '#b39e7f'], scale=60.0, distortion=0.6, rough=0.9, bump=0.35, bump_scale=200)
@@ -26,6 +27,8 @@ M['woodsLight'] = material('fallingwaterWoodsLight', '#6a9a3e', 0.85, vary='#79a
 M['woodsGold'] = material('fallingwaterWoodsGold', '#c99a34', 0.85, vary='#d8a93e', vary_scale=14, bump=0.3, bump_scale=90)
 M['rhodo'] = material('rhododendron', '#2c5a2c', 0.85, vary='#356634', vary_scale=14, bump=0.3, bump_scale=90)
 M['boulder'] = material('boulder', '#8a8478', 0.9, vary='#7a7468', vary_scale=20, bump=0.4, bump_scale=120)
+M['soilFW'] = material('fallingwaterSoil', '#5a4632', 0.95, vary='#4d3c2b', vary_scale=20, bump=0.4, bump_scale=160)
+M['sandstoneFW'] = layered('fallingwaterSandstone', ['#a08a6a', '#b19b7a', '#94805f'], scale=30.0, distortion=0.8, rough=0.9, bump=0.35, bump_scale=160)
 
 
 def falls_material():
@@ -68,33 +71,57 @@ def cx(y):
     return -6.0 + 3.0 * math.sin(y / 17.0)
 
 
-def ground(x, y):
-    """Bear Run's valley: the two pools, the ledge between them, the banks rising into wooded hills."""
-    level = LOW + (UPW - LOW) * smooth((y - (LEDGE - 1.4)) / 1.4)
-    w = 8.5 if y > LEDGE else 10.0
-    d = abs(x - cx(y)) - w
-    bank = 5.5 * smooth(d / 6.0) + 4.5 * smooth((d - 10.0) / 14.0)
-    rock = 4.0 * smooth((x - 6.0) / 6.0) * smooth((26.0 - y) / 8.0) * smooth((y + 4.0) / 6.0)   # the house's rock on the right bank
-    return level + max(0.0, bank + rock * (1.0 if d > 0 else 0.0))
+def level(y):
+    """The stream's surface: the upper pool, sliding over the ledge to the lower pool."""
+    return LOW + (UPW - LOW) * smooth((y - (LEDGE - 1.4)) / 1.4)
+
+
+def lift(x, y):
+    """How far the ground rises above the stream: the steep banks of the glen (lower downstream, where the
+    valley opens), the wooded hills beyond them, and the house's rock on the right bank."""
+    d = abs(x - cx(y)) - (8.5 if y > LEDGE else 10.0)
+    if d <= 0.0:
+        return 0.0
+    near = 3.5 + 2.0 * smooth((y + 16.0) / 12.0)
+    far = 1.0 + 3.5 * smooth((y + 8.0) / 22.0)
+    rock = 4.0 * smooth((x - 6.0) / 6.0) * smooth((26.0 - y) / 8.0) * smooth((y + 4.0) / 6.0)
+    return near * smooth(d / 6.0) + far * smooth((d - 10.0) / 14.0) + rock
+
+
+def plan_of(x, y):
+    return x / S + OX, y / S + OY
 
 
 def H(x, y):
-    rim = smooth((1.48 - math.hypot(x, y)) / 0.22)
-    return ground(x / S + OX, y / S + OY) * S * rim
+    """The ground's height, cut straight at the tile's edge: the stream is its own level surface."""
+    X, Y = plan_of(x, y)
+    return (level(Y) + lift(X, Y)) * S
 
 
 def pick(z, nz, x, y):
-    zm, ym = z / S, y / S + OY
-    if math.hypot(x, y) > 1.24 and zm > LOW + 0.12:
-        return 3                        # eased down to the edge: the wooded bank
-    if nz < 0.6:
-        return 0
-    if abs(zm - UPW) < 0.12 or zm < LOW + 0.12:
-        return 2 if LEDGE - 7.0 < ym < LEDGE - 1.0 else 1
-    return 3
+    X, Y = plan_of(x, y)
+    if lift(X, Y) < 0.06 and nz > 0.6:
+        return 2 if LEDGE - 7.0 < Y < LEDGE - 1.0 else 1
+    return 0 if nz < 0.6 else 3
 
 
-land = terrain('valley', H, [M['ledge'], M['pool'], M['foamFW'], M['forestFloorFW']], pick, rings=320, segs=900)
+EDGE = (PLINTH_R - 0.01) / PLINTH_R
+
+
+def side(z, x, y):
+    """The cut down the tile's edge: the stream's water where it runs out, else a skin of soil over beds of
+    sandstone and grey ledge rock."""
+    X, Y = plan_of(x * EDGE, y * EDGE)
+    if lift(X, Y) < 0.06:
+        return 1
+    if H(x * EDGE, y * EDGE) - z < 0.8 * S:
+        return 4
+    bed = z / S + 0.5 * math.sin(math.atan2(y, x) * 9.0)
+    return 5 if int(math.floor(bed / 1.7)) % 3 else 0
+
+
+land = ground_tile(H, [M['ledge'], M['pool'], M['foamFW'], M['forestFloorFW'], M['soilFW'], M['sandstoneFW']], pick, rings=320, segs=960,
+                   side=side, side_rows=30)
 BEFORE = set(bpy.data.objects)
 Z0 = G
 
@@ -190,23 +217,40 @@ for k in range(3):
 tray('terrace3', 8.0, 16.0, 2.0, 8.0, F3, open_side='n')
 glazed('glazing', GL, M['cherokee'], glass=M['glassFW'], depth=0.15 * S, bars=False)
 
-# ------------------------------------------------------------------ the woods: trees on the banks, rhododendrons along the water
-CROWNS, SHRUBS = [], []
-for p in scatter_on(land, 30000, (-1.5, 1.5, -1.5, 1.5), lambda p, m: m == 3 and math.hypot(p.x, p.y) < 1.33, seed=8):
-    x, y = p.x / S + OX, p.y / S + OY
+# ------------------------------------------------------------------ the woods: broadleaves and hemlocks on the banks, rhododendrons along the water
+TREES, SHRUBS = [], []
+
+
+def thick(x, y):
+    """How thick the woods stand here (0 to 1): a slow swell, so they gather in stands with glades between."""
+    return 0.6 + 0.3 * math.sin(x / 6.5 + 1.3) * math.sin(y / 8.0 + 0.4) + 0.2 * math.sin((x + y) / 4.1)
+
+
+for p in scatter_on(land, 40000, (-1.5, 1.5, -1.5, 1.5), lambda p, m: m == 3 and math.hypot(p.x, p.y) < 1.4, seed=8):
+    x, y = plan_of(p.x, p.y)
     if -12.0 < x < 28.0 and -12.0 < y < 26.0:
         continue
     if y < -4.0 and abs(x - cx(y)) < 18.0:
         continue                        # the view of the falls kept open
     d = abs(x - cx(y)) - (8.5 if y > LEDGE else 10.0)
-    if d < 6.0 and len(SHRUBS) < 160:
-        SHRUBS.append(((p.x, p.y, p.z + 0.5 * S), rng.uniform(1.0, 1.7) * S, 0.7))
-    elif d > 7.0 and len(CROWNS) < 380:
-        CROWNS.append(((p.x, p.y, p.z + rng.uniform(4.0, 7.0) * S), rng.uniform(2.2, 3.6) * S, 0.85))
-blob_cloud('woods', M['woods'], CROWNS[::2])
-blob_cloud('woodsLight', M['woodsLight'], CROWNS[1::4])
-blob_cloud('woodsGold', M['woodsGold'], CROWNS[3::4])
-blob_cloud('rhododendrons', M['rhodo'], SHRUBS)
+    if d < 5.0:
+        r = rng.uniform(0.9, 1.8)
+        if len(SHRUBS) < 70 and rng.random() < thick(x, y) and all(math.hypot(x - t[0], y - t[1]) > r + t[2] for t in SHRUBS):
+            SHRUBS.append((x, y, r, p))
+        continue
+    kind = 'fir' if rng.random() < 0.3 else 'tree'
+    h = rng.uniform(12.0, 17.0) if kind == 'fir' else rng.uniform(9.0, 14.0)
+    r = h * (0.2 if kind == 'fir' else 0.3)
+    if math.hypot(p.x, p.y) + r * 1.25 * S > 1.47 or rng.random() > thick(x, y):
+        continue
+    if len(TREES) < 140 and all(math.hypot(x - t[0], y - t[1]) > 0.85 * (r + t[2]) for t in TREES):
+        TREES.append((x, y, r, p, kind, h))
+for j, (r, p, kind, h) in enumerate(t[2:] for t in TREES):
+    if kind == 'fir':
+        fir(f'hemlock{j}', p.x, p.y, h=h * S, r=r * S, z=p.z - 0.3 * S)
+    else:
+        tree(f'tree{j}', p.x, p.y, h=h * S, r=r * S, z=p.z - 0.3 * S, mat=rng.choice(('woods', 'woods', 'woodsLight', 'leaf', 'woodsGold')))
+blob_cloud('rhododendrons', M['rhodo'], [((p.x, p.y, p.z + r * 0.35 * S), r * S, 0.65) for r, p in (t[2:] for t in SHRUBS)])
 for k, (x, y) in enumerate(((-4.0, -1.0), (0.0, 2.0))):
     c = P(x, y, F1)
     person(f'p{k}', c.x, c.y, rng.random() * 6, ('red', 'blue')[k], z=c.z, scale=0.9)

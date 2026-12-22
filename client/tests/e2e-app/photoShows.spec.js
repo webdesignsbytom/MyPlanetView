@@ -182,7 +182,7 @@ test.describe('Shared slideshows', () => {
     await fold.click();
     await expect(section.getByText('Our favourite photos')).toBeHidden();
     // The rest of the dialog is as it was
-    await expect(dialog.getByRole('combobox', { name: 'General access' })).toBeVisible();
+    await expect(dialog.getByRole('combobox', { name: 'Who can open it' })).toBeVisible();
   });
 
   // 27 Nov 2026, the user's wish: "We need to be able to save slide shows. 2, 10, 25 is the

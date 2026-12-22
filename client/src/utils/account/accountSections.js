@@ -8,7 +8,8 @@
 // lighter paper, as a country's ticket is headed). Pure.
 
 export const ACCOUNT_GROUPS = Object.freeze([
-  { id: 'you', label: 'You' },
+  // Its cards' eyebrow reads "Your" (21 Dec 2026, the user's wish); the index's group stays "You"
+  { id: 'you', label: 'You', kicker: 'Your' },
   { id: 'membership', label: 'Membership' },
   { id: 'travels', label: 'Your travels' },
   { id: 'privacy', label: 'Privacy' },
@@ -23,7 +24,7 @@ export const ACCOUNT_SECTIONS = Object.freeze([
   { id: 'gifts', title: 'Gifts', group: 'membership', blurb: 'Open a gift you were given, or give a year of travel.' },
   { id: 'invite', title: 'Invite a friend', group: 'membership', blurb: 'Give a friend a free month, and earn one yourself.' },
   { id: 'postcards', title: 'Postcards you sent', group: 'travels', blurb: 'Every postcard you’ve sent, each by a link of its own.' },
-  { id: 'import', title: 'Bring your travels', group: 'travels', blurb: 'Colour in your map from your photos, or bring it from Polarsteps.' },
+  { id: 'import', title: 'Bring your travels', group: 'travels', blurb: 'Map your travels from your photos, or bring them from Polarsteps.' },
   { id: 'emails', title: 'Emails we send', group: 'privacy', blurb: 'Choose which of our emails you get.' },
   { id: 'data', title: 'Your data', group: 'privacy', blurb: 'A copy of everything your account holds.' },
   { id: 'delete', title: 'Delete account', group: 'privacy', danger: true, blurb: 'Close your account for good, and choose what happens to your maps.' },
@@ -33,8 +34,14 @@ export const ACCOUNT_SECTIONS = Object.freeze([
 export const sectionId = (id) => `account-${id}`;
 export const sectionHeadingId = (id) => `account-${id}-heading`;
 
-/** A section's group's name, its card's kicker ("Membership"). */
+/** A section's group's name, as the index heads it ("Membership"). */
 export const groupLabel = (groupId) => ACCOUNT_GROUPS.find((group) => group.id === groupId)?.label ?? '';
+
+/** A section's card's kicker: its group's own `kicker` ("Your"), else the group's name. */
+export const groupKicker = (groupId) => {
+  const group = ACCOUNT_GROUPS.find((item) => item.id === groupId);
+  return group?.kicker ?? group?.label ?? '';
+};
 
 /** The groups with their sections, in order, for the index. */
 export const accountGroups = () =>

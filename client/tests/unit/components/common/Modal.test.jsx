@@ -99,6 +99,15 @@ describe('Modal', () => {
     expect(dialog.querySelector('[data-modal-close]').className).toContain('right-6 top-6 sideways:top-5');
   });
 
+  // 22 Dec 2026, the user's wish: the year in travel's Back and Next at the bottom on a phone
+  it('stretchBody: on a phone, the body’s content at least as tall as the body; not otherwise', () => {
+    const bodyOf = (view) => view.dialog.querySelector('[data-modal-body]').className.split(' ');
+    const stretched = open({ fill: true, stretchBody: true });
+    expect(bodyOf(stretched)).toContain('phone:grid-rows-[1fr]');
+    stretched.unmount();
+    expect(bodyOf(open({ fill: true }))).not.toContain('phone:grid-rows-[1fr]');
+  });
+
   it('comes in five widths', () => {
     for (const [props, width] of [
       // The trip planner's narrow card (19 Dec 2026, the user's design)
@@ -126,22 +135,6 @@ describe('Modal', () => {
     expect(backdrop.className).not.toContain('overflow-y-auto');
     expect(backdrop.className).toContain('fixed');
     expect(backdrop.className).toContain('bg-scrim');
-  });
-
-  // 17 Dec 2026, the user's wish: opening a row of the share dialog scrolled its picture away
-  it('split: beyond a phone the first part stays and the second scrolls, never anchored; usual otherwise', () => {
-    const { dialog, unmount } = open({ split: true });
-    const body = dialog.querySelector('[data-modal-body]');
-    expect(body.hasAttribute('data-split')).toBe(true);
-    for (const name of ['nophone:grid-rows-[auto_minmax(0,1fr)]', 'nophone:overflow-hidden', 'nophone:content-stretch', '[overflow-anchor:none]']) {
-      expect(body.className).toContain(name);
-    }
-    // On a phone it scrolls as a whole, as any dialog
-    expect(body.className).toContain('overflow-y-auto');
-    unmount();
-    const plain = open().dialog.querySelector('[data-modal-body]');
-    expect(plain.hasAttribute('data-split')).toBe(false);
-    expect(plain.className).not.toContain('nophone:overflow-hidden');
   });
 
   // 17 Dec 2026, the user's wish: the share dialog's loading box as big as the open dialog

@@ -17,7 +17,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1755)
 S = 0.0125              # metres to the tile's units
 OY = 10.0               # the plan's middle, north of the statue, so the Arc Héré fits
@@ -123,7 +123,6 @@ WIN, ARCHED = [], []
 BAY = 4.4
 
 # ------------------------------------------------------------------ the ground: the town's setts, the square's limestone and its bands
-slab('town', M['setts'], plan(corners(-140.0, 140.0, -140.0, 160.0)), G - 0.001, G + 0.0012, margin=0.006)
 C_NE, NICHE = (48.0, 39.0), 14.0         # the north-east corner's niche of grilles, round the fountain
 
 
@@ -142,14 +141,33 @@ for k, (x, y) in enumerate(((47.0, 37.0), (-47.0, 37.0), (53.0, -46.0), (-53.0, 
     pts = [(r * cs - w * sn, r * sn + w * cs) for r, w in ((14.0, -1.3), (d, -1.3), (d, 1.3), (14.0, 1.3))]
     slab(f'band{k}', M['band'], plan(pts), G - 0.001, G + 0.0024, margin=0.01)
 # the carriageways of the streets round about
-for name, pts in (('rueSteCatherine', corners(64.0, 140.0, -3.5, 3.5)), ('rueStanislas', corners(-140.0, -64.0, -3.5, 3.5)),
-                  ('backStreet', corners(-140.0, 140.0, -84.0, -78.0)), ('eastStreet', corners(88.0, 94.0, -84.0, 40.0)),
-                  ('westStreet', corners(-94.0, -88.0, -84.0, 40.0)), ('northEastStreet', corners(62.0, 140.0, 40.0, 44.0))):
-    slab(name, M['asphalt'], plan(pts), G - 0.001, G + 0.0016, margin=0.01)
-# the Pépinière's lawns behind the north-east grille, a garden behind the north-west one, the Carrière's gravel
-slab('pepiniere', M['lawn'], plan([(26.0, 62.0), (48.0, 62.0)] + niche_arc(1, 90.0, 0.0) + [(62.0, 44.0), (150.0, 44.0), (150.0, 160.0), (26.0, 160.0)]), G - 0.001, G + 0.0014, margin=0.01)
-slab('westGarden', M['lawn'], plan([(-48.0, 62.0), (-86.0, 62.0), (-86.0, 39.0)] + niche_arc(-1, 0.0, 90.0)), G - 0.001, G + 0.0014, margin=0.01)
-slab('carriere', M['gravel'], plan(corners(-26.0, 26.0, 93.0, 160.0)), G - 0.001, G + 0.0017, margin=0.01)
+# the town's setts, the streets round about, the Pépinière's lawns behind the north-east grille, a garden behind
+# the north-west one, the Carrière's gravel: all one piece with the base, running out over the edge
+STREETS = [corners(64.0, 140.0, -3.5, 3.5), corners(-140.0, -64.0, -3.5, 3.5), corners(-140.0, 140.0, -84.0, -78.0),
+           corners(88.0, 94.0, -84.0, 40.0), corners(-94.0, -88.0, -84.0, 40.0), corners(62.0, 140.0, 40.0, 44.0)]
+LAWNS = [[(26.0, 62.0), (48.0, 62.0)] + niche_arc(1, 90.0, 0.0) + [(62.0, 44.0), (150.0, 44.0), (150.0, 160.0), (26.0, 160.0)],
+         [(-48.0, 62.0), (-86.0, 62.0), (-86.0, 39.0)] + niche_arc(-1, 0.0, 90.0)]
+CARRIERE = corners(-26.0, 26.0, 93.0, 160.0)
+
+
+def inside(px, py, poly):
+    hit = False
+    for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+        if (ay > py) != (by > py) and px < ax + (py - ay) * (bx - ax) / (by - ay):
+            hit = not hit
+    return hit
+
+
+def town_pick(z, nz, x, y):
+    mx, my = x / S, y / S + OY
+    if any(inside(mx, my, p) for p in STREETS):
+        return 1
+    if any(inside(mx, my, p) for p in LAWNS):
+        return 2
+    return 3 if inside(mx, my, CARRIERE) else 0
+
+
+ground_tile(lambda x, y: 0.0014, [M['setts'], M['asphalt'], M['lawn'], M['gravel']], town_pick, rings=320, segs=900)
 
 
 # ------------------------------------------------------------------ the square's one elevation

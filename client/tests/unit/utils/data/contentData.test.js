@@ -257,9 +257,16 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.20.0');
+    expect(LEGAL_VERSION.version).toBe('1.21.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
+  });
+
+  // 1.21.0 (21 Dec 2026): the home page promises people's photos are never in our marketing, so the terms say it
+  it('says content stays the person’s, and is never sold, advertised with or used in our marketing', () => {
+    const content = text('your-content');
+    expect(content).toContain('You keep ownership of everything you upload');
+    expect(content).toContain('we never sell it, and never use it for advertising or in our own marketing');
   });
 
   // 1.18.0 (19 Dec 2026): the offer cards seen are counted as the clicks are, nothing about the person
@@ -502,7 +509,7 @@ describe('navData', () => {
     // About straight after My map (20 Dec 2026, the user's wish)
     expect(paths(items).slice(0, 5)).toEqual(['/', '/map', '/about', '/bucket-list', '/challenges']);
     expect(paths(items)).not.toContain('/bucket-list-navy');
-    expect(items.find((item) => item.path === '/bucket-list').label).toBe('Bucket list');
+    expect(items.find((item) => item.path === '/bucket-list').label).toBe('Bucket List');
     expect(paths(items).at(-1)).toBe('/account');
     expect(paths(items)).not.toContain('Admin');
   });
@@ -541,8 +548,9 @@ describe('svgIcons and socialMediaData', () => {
   it('draws each icon from a viewBox and its paths, fixed', () => {
     const all = Object.entries(icons);
     // Every page's six, the FAQ page's ten (17 Dec 2026), the site bar's menu's twelve (19 Dec 2026)
-    // and its button's burger and cross (20 Dec 2026), and the postmarks' ship and train (20 Dec 2026)
-    expect(all.length).toBe(32);
+    // and its button's burger and cross (20 Dec 2026), the postmarks' ship and train (20 Dec 2026),
+    // the home page's eleven for its features' points and the founders' price tag (21 Dec 2026)
+    expect(all.length).toBe(44);
     for (const [name, icon] of all) {
       expect(icon.viewBox, name).toMatch(/^0 0 \d+ \d+$/);
       expect(icon.paths.length, name).toBeGreaterThan(0);

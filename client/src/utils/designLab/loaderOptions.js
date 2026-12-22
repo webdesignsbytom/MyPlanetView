@@ -22,26 +22,26 @@ export const LOADER_TYPES = [
     id: 'album',
     name: 'A dashed ring round a stamp',
     about:
-      'An empty page while the first list loads: a dashed red ring turning round a rubber stamp with an icon, over faint passport stamps. A map panel’s fills the panel; the passport page’s is a closed passport’s shape. Stands still under reduced motion. Component: PanelEmptyState (busy; shape page or passport).',
+      'A dashed red ring turning round a rubber stamp with the icon of what’s loading, over faint passport stamps, in a dashed box the shape of what’s coming: a panel’s whole page, a closed passport, a smaller card (a plan, a list, a dialog’s part), a postcard, or a slim row with the words beside the stamp (more of a list, search results). On a page with nothing else yet, in the site’s gold-edged card. The site’s loader everywhere but buttons (21 Dec 2026, the user’s wish). Stands still under reduced motion. Components: PanelEmptyState (busy; shape page, passport, fill, card, postcard or row), PageLoading (in the card).',
     usedOn: [
       'The photo album on the map (“Opening the album…”, a camera), and every wait inside it, filling the room under its buttons: a view’s or a folder’s photos and the photos a search chose (“Loading the photos…”), the folders (“Loading the folders…”), the tags (“Loading the tags…”)',
       'Life’s One Shots on the map, while its ticks or its photos’ credits load (“Opening Life’s One Shots…”, binoculars)',
       'The bucket list on the map (“Opening the bucket list…”, a clipboard)',
       'The passport page, passport-shaped (“Opening the passport…”, a passport)',
+      'A page loading, in the gold-edged card: the trip page (a suitcase), the bucket list page (a clipboard), Wonders (a landmark), the credits (a camera), gifts (a gift), the print shop’s product, orders and an order (a shop, a parcel), comparing two maps (scales)',
+      'A card, inside a card or dialog: the account page’s plan and leaving choices, the upgrade dialog, paying for a map and an admin’s membership dialog (a ticket); joining a challenge (a chequered flag) or a Vs (a medal), a gift’s page (a gift), an invite (an envelope), /welcome (a map); your maps and compare’s map list (a map); badges and goals (a suitcase), a badge’s story (an award), a pin (a pin); the Travel Desk (a plane), Print or download (photos), saved slideshows (a film), travel copies (a suitcase); every admin list (each its own icon)',
+      'A postcard’s shape: the account page’s postcards (a stamp)',
+      'The photo viewer opened from a stamp, filling the photo’s room (a camera)',
+      'A slim row: more of the timeline (a clock), photos in the moment, slideshow, travel copy and passport photo pickers (a camera), the upload’s trip review (a calendar), the album’s search results as you type (a magnifier), travel copies’ map list and what fits (a map, a suitcase)',
+      'The stamp alone, no box, where the thing itself is the box: over the poster preview while a new one draws (a printer), the verify email page (an envelope)',
     ],
   },
   {
     id: 'spinner',
     name: 'The standard spinner',
-    about: 'A ring with a turning arc, in four sizes. Spins under reduced motion too. Component: LoadingSpinner (xs, sm, md, lg).',
+    about: 'A ring with a turning arc. Spins under reduced motion too. Only ever inside a button while it works (21 Dec 2026, the user’s wish); anywhere else is the dashed ring round a stamp. Component: LoadingSpinner (xs in buttons).',
     usedOn: [
-      'Extra small, inside a button or under a form while it works: log in, sign up, forgot and reset password, change email and password; the account page’s save name, avatar, resend the verification email, sign out other devices, download my data and delete my account',
-      'Medium, while a page loads: the trip page, Wonders, the bucket list page, compare maps, gifts and a gift’s page, an invite, joining a challenge or a Vs, /welcome, the print shop (a product, your orders, an order)',
-      'Medium, the page shown while any other page’s code downloads (“The content is loading, please wait...”), and the sign-in check on signed-in pages other than the map',
-      'Medium, the account page’s plan, over the poster preview while a new one draws, and in the trip list dialog (“All trips”)',
-      'Large, the admin’s print shop orders',
-      'The usual size, in map panels and dialogs: Your maps, the timeline, badges and goals and a badge’s story, a pin’s details, more photos in a gallery, the album’s search results as you type, the photo viewer opened from a stamp, moments and their photo picker, the upload’s trip review, a slideshow before its first slide, saved slideshows and the slideshow photo picker, sharing, the Travel Desk, Print or download, the upgrade dialog, paying for a map, travel copies, a passport photo, a trip’s photos and “On your maps”',
-      'The usual size elsewhere: the verify email page, the account page’s postcards and leaving choices, every admin page, challenges and Vs (lists and details)',
+      'Inside a button while it works: log in, sign up, forgot and reset password, change email and password; the account page’s save name, avatar, resend the verification email, sign out other devices, download my data and delete my account',
     ],
   },
   {
@@ -65,28 +65,23 @@ export const LOADER_TYPES = [
     id: 'upload',
     name: 'A file’s upload bar',
     about:
-      'A thin bar under each file in the upload list, with its percentage (and megabytes for a big video), filled in the video maker’s bar’s gold. Component: PhotoUploadItem.',
+      'A thin bar under each file in the upload list, with its percentage (and megabytes for a big video), filled in the progress bar’s gold. Component: PhotoUploadItem.',
     usedOn: [
       'Add photos on the map (the upload panel)',
       'Photos uploaded in a moment’s form, a pin’s visit, a Life’s One Shot and a trip page',
     ],
   },
   {
-    id: 'zip',
-    name: 'The browser’s own progress bar',
+    id: 'video',
+    name: 'The progress bar',
     about:
-      'The browser’s own bar, drawn by the browser in its own way (the site asks for its gold), with how far it’s got and Stop. Shown here as Print or download’s. Components: PrintDownloadPart; the import and the photo scan draw the same bar.',
+      'A rounded bar with a thin edge, filling in the site’s deeper gold, with how far it’s got above it. The site’s one progress bar: the browser’s own bar, which drew green, is never used (22 Dec 2026; the house rules fail the build on it). Component: ProgressBar.',
     usedOn: [
+      'The statistics panel’s “Make a video”, while it makes one',
       'Print or download: each zip as it’s made (a country, a trip, the whole map)',
       'Importing from Polarsteps (photos brought)',
       'Scanning a folder of photos (reading them, then uploading them)',
     ],
-  },
-  {
-    id: 'video',
-    name: 'The video maker’s bar',
-    about: 'A rounded bar with a thin edge, filling in the site’s deeper gold as the video is drawn and encoded. Component: VideoProgressBar.',
-    usedOn: ['The statistics panel’s “Make a video”, while it makes one'],
   },
   {
     id: 'picture',

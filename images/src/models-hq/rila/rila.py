@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(927)
 M['stripes'] = striped('rilaStripes', ['#f2ede2', '#a8402e', '#f2ede2', '#2a2a2a'], 'X', 70.0, rough=0.6)
 M['whiteR'] = material('rilaWhite', '#efe9dc', 0.7, vary='#e4ddcf', vary_scale=24)
@@ -41,7 +41,7 @@ def H(x, y):
     return ground(x / S, y / S) * S * rim
 
 
-land = terrain('valley', H, [M['slopeR']], lambda z, nz, x, y: 0, rings=160, segs=400)
+land = ground_tile(H, [M['slopeR']], lambda z, nz, x, y: 0, rings=300, segs=900)
 BEFORE = set(bpy.data.objects)
 
 

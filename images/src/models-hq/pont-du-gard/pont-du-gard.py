@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(50)
 M['romanStone'] = masonry('gardStone', '#d6b883', '#a98c5e', scale=95, rough=0.85, vary='#cbab74')
 M['bankRock'] = material('gardonRock', '#cfc3a8', 0.9, vary='#bfb194', vary_scale=10, bump=0.6, bump_scale=60)
@@ -43,20 +43,26 @@ def ground(x, y):
     return max(rocks + hills, 0.9)                  # the banks clearly above the water
 
 
+WL = 2.3 * S             # the Gardon's surface above the turf
+
+
 def H(x, y):
+    """The valley eased down at the rim to the river's level, never below it: the river is the ground's own."""
     rim = smooth((1.48 - math.hypot(x, y)) / 0.1)
-    return (ground(x / S, y / S) + 2.0) * S * rim
+    return max(WL + ((ground(x / S, y / S) + 2.0) * S - WL) * rim, WL)
 
 
 def pick(z, nz, x, y):
     mx, my = x / S, y / S
     g = ground(mx, my)          # the valley's own height, not the edge's fall
+    if g < 0.3:
+        return 3
     if g < 1.5:
         return 2
     return 0 if (g < 5.5 or (nz < 0.55 and math.hypot(x, y) < 1.36)) else 1
 
 
-land = terrain('valley', H, [M['bankRock'], M['garrigue'], M['pebbles']], pick, rings=420, segs=1100)     # fine enough that the materials' edges don't step
+land = ground_tile(H, [M['bankRock'], M['garrigue'], M['pebbles'], M['gardon']], pick, rings=420, segs=1100)     # fine enough that the materials' edges don't step
 BEFORE = set(bpy.data.objects)
 ZR = G + 2.0 * S        # the river's level
 
@@ -109,12 +115,6 @@ box('channel', M['romanStone'], P((top_piers[0] + top_piers[-1]) / 2, 0.0, (CANA
 box('channelSlabs', M['romanStone'], P((top_piers[0] + top_piers[-1]) / 2, 0.0, TOP3 + 0.2), ((top_piers[-1] - top_piers[0] + 2.9) * S, 3.6 * S, 0.4 * S), bevel=0)
 
 # ------------------------------------------------------------------ the river, the holm oaks on the slopes, people
-water = []
-for k in range(41):
-    y = -1.6 / S + (3.2 / S) * k / 40
-    water.append((bank(y) * S + 0.004, y * S))
-water += [(-bank(y / S) * S - 0.004, y) for x, y in reversed(water)]
-slab('gardon', M['gardon'], water, G - 0.003, ZR + 0.3 * S, margin=0.02)
 OAKS = []
 for p in scatter_on(land, 6000, (-1.45, 1.45, -1.45, 1.45), lambda p, m: m == 1 and math.hypot(p.x, p.y) < 1.36, seed=21):
     mx, my = p.x / S, p.y / S

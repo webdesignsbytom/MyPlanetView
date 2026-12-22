@@ -75,17 +75,16 @@
   color: var(--atlas-gold);
 }
 
-/* A burgundy ribbon (a festival's day, the best months): the burgundy of the site's main buttons
-   (index.css btn-atlas: its gradient, gold edge and inner rings; 19 Dec 2026, the user's report:
-   the lighter red-brown wasn't one of the site's colours) with cream words, the same in both modes */
+/* A burgundy ribbon (a festival's day, the best months, the month page's current month): the
+   burgundy of the site's main buttons (index.css btn-atlas: its gradient and one thin line of
+   muted gold, no ring inside it; 19 Dec 2026, the user's report: the lighter red-brown wasn't one
+   of the site's colours; 22 Dec 2026, the user's report: its old ring "still in use") with cream
+   words, the same in both modes */
 .guide-ribbon {
-  border: 2px solid var(--atlas-red-edge);
+  border: 1px solid var(--atlas-gold-muted);
   background-color: var(--atlas-red);
   background-image: linear-gradient(var(--atlas-red-top), var(--atlas-red) 65%, var(--atlas-red-deep));
-  box-shadow:
-    inset 0 0 0 2px var(--atlas-ring-dark),
-    inset 0 0 0 3px var(--atlas-ring),
-    0 3px 8px color-mix(in srgb, var(--atlas-shadow) 30%, transparent);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--atlas-shadow) 30%, transparent);
   color: var(--atlas-cream);
 }
 

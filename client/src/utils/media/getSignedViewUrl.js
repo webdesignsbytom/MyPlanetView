@@ -13,8 +13,8 @@ export async function getSignedViewUrl({ key, ttl = 300 }) {
   await client
     .get(GET_MEDIA_URL_API, true, { params: { key, ttl } })
     .then((res) => {
-      url = res?.data?.url || null;
-      expiresIn = res?.data?.expiresIn || ttl;
+      url = res?.data?.data?.url || null;
+      expiresIn = res?.data?.data?.expiresIn || ttl;
     })
     .catch(() => {
       url = null;

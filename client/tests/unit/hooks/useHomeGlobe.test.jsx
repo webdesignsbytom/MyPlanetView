@@ -95,6 +95,8 @@ describe('useHomeGlobe', () => {
     expect(makePlanet).toHaveBeenCalledTimes(1);
     expect(makePlanet.mock.calls[0][0].tagName).toBe('CANVAS');
     expect(globe.drawn).toBe(true);
+    // A WebP copy sized to the globe, never the 2.1 MB JPEG (audit 2, 22 Dec 2026, P1)
+    expect(makePlanet.mock.calls[0][1].src).toMatch(/earth-(1024|2048)\.webp/);
     const [lon, cards, anchors] = lastDraw();
     expect(lon).toBe(START_LONGITUDE);
     expect(ids(cards)).toEqual(['392', '764', '036']);

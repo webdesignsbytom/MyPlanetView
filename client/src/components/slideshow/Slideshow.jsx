@@ -383,7 +383,7 @@ function Slideshow({
         // A plain brown edge, not ticket-edge: its dashed inner frame ran just under the top
         // edge, the stage covered it, and the header's and footer's perforations cut across
         // it (16 Nov 2026, the user: the dashed border merged with the real one)
-        className={`paper-fields grid h-full min-h-0 w-full grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden border-2 border-poster-brown bg-paper-cream text-colour4 shadow-paper ${
+        className={`grid h-full min-h-0 w-full grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden border-2 border-poster-brown bg-paper-cream text-colour4 shadow-paper ${
           filled ? '' : 'sm:mx-auto sm:max-w-6xl'
         }`}
       >

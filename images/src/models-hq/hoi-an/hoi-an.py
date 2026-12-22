@@ -11,10 +11,9 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1999)
 M['haPave'] = material('haPave', '#d7cbb2', 0.8, vary='#c9bca1', vary_scale=30, bump=0.15, bump_scale=300)
-bpy.data.objects['turf'].data.materials[0] = M['haPave']
 M['haRiver'] = material('haRiver', '#4f8d86', 0.06, vary='#5a9a90', vary_scale=3, coat=0.7, bump=0.06, bump_scale=40)
 M['haStone'] = masonry('haStone', '#b9ad96', '#8f846f', scale=60.0, vary='#ab9f88')
 M['haWood'] = material('haWood', '#5a3826', 0.7, vary='#4c2f20', vary_scale=40, bump=0.15, bump_scale=200)
@@ -41,11 +40,6 @@ L, W = 1.6, 0.3          # the land's and the water's heights
 RIVER, CREEK = -27.0, 5.0
 
 
-def smoothstep(e0, e1, x):
-    t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
-    return t * t * (3 - 2 * t)
-
-
 def P(x, y, z):
     return Vector(((x - CX0) * S, (y - CY0) * S, G + z * S))
 
@@ -55,12 +49,11 @@ def rad(x, y):
 
 
 def H(x, y):
-    h = W if (y < RIVER or abs(x) < CREEK) else L
-    return h * (1.0 - smoothstep(1.30, 1.49, rad(x, y) * S))
+    return W if (y < RIVER or abs(x) < CREEK) else L          # to the edge: the rim's side is the river's or the paving's
 
 
-land = terrain('town', lambda xs, ys: H(xs / S + CX0, ys / S + CY0) * S, [M['haPave'], M['haRiver']],
-               lambda z, nz, x, y: 1 if z / S < 0.9 and ((y / S + CY0) < RIVER + 0.2 or abs(x / S + CX0) < CREEK - 0.2) else 0, rings=170, segs=520)
+land = ground_tile(lambda xs, ys: H(xs / S + CX0, ys / S + CY0) * S, [M['haPave'], M['haRiver']],
+               lambda z, nz, x, y: 1 if z / S < 0.9 and ((y / S + CY0) < RIVER + 0.2 or abs(x / S + CX0) < CREEK - 0.2) else 0, rings=360, segs=1000)
 BEFORE = set(bpy.data.objects)
 STONE, WOOD, LACQ, PINK, RIDGE, TEAL = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
 WALLBM = [bmesh.new() for _ in WALLS]
@@ -111,13 +104,13 @@ def lantern(x, y, ztop, k=None, size=1.0):
 
 # ------------------------------------------------------------------ the river's and the creek's stone banks
 for s in (-1, 1):
-    for k in range(30):
-        xa, xb = s * (CREEK - 0.5 + 3.0 * k), s * (CREEK - 0.5 + 3.0 * (k + 1))
-        if rad(xb, RIVER) < RC - 3.0:
+    for k in range(90):
+        xa, xb = s * (CREEK - 0.5 + 1.0 * k), s * (CREEK - 0.5 + 1.0 * (k + 1))
+        if rad(xb, RIVER) < RC - 0.6:
             box(STONE, xa, RIVER - 0.5, xb, RIVER + 0.5, -0.3, max(H(xa, RIVER + 0.7), H(xb, RIVER + 0.7)) + 0.15)
-    for k in range(40):
-        ya, yb = RIVER - 0.5 + 3.0 * k, RIVER - 0.5 + 3.0 * (k + 1)
-        if rad(s * CREEK, yb) < RC - 3.0:
+    for k in range(120):
+        ya, yb = RIVER - 0.5 + 1.0 * k, RIVER - 0.5 + 1.0 * (k + 1)
+        if rad(s * CREEK, yb) < RC - 0.6:
             box(STONE, s * (CREEK - 0.5), ya, s * (CREEK + 0.5), yb, -0.3, max(H(s * (CREEK + 0.7), ya), H(s * (CREEK + 0.7), yb)) + 0.15)
 
 # ------------------------------------------------------------------ the Japanese Covered Bridge

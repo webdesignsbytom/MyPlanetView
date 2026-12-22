@@ -6,7 +6,7 @@ import { logEvent } from '../utils/events/logEvent.js';
 import { createCountryMapEvent } from '../event/travelUtils.js';
 import { canEdit, canSeeMoment, canView, mapRoleFor } from '../utils/access.js';
 import { COUNTED_VISIT_STATUSES, VISIT_STATUSES, isOneOf, isUuid } from '../utils/travelValidation.js';
-import { isSpecialPlace } from '../utils/specialPlaces.js';
+import { isSpecialPlace, polarMapOf } from '../utils/specialPlaces.js';
 import { UK, isUkNation, placeOnMap, ukNationAt } from '../utils/ukNations.js';
 import { isOnCountryMap, placesOfSubdivision, regionStatesOn, sameAsRegion, subdivisionCountry } from '../utils/subdivisions.js';
 import { PINS_PER_MAP, VISITS_PER_PIN, parsePin, parsePinVisit } from '../utils/pins.js';
@@ -38,12 +38,13 @@ const D = DOMAINS.countryMaps;
 
 /**
  * The country a country map is asked for (`?country=`): a country, or on a map that splits
- * the UK a nation; a region's is its country's. -> the code, or null (unknown, a special place).
+ * the UK a nation; a region's is its country's. -> the code, or null (unknown, a magnetic pole).
  */
 async function countryMapOf(code, splitUk) {
   if (!(await isKnownCountry(code))) return null;
   const place = isUkNation(code) ? (splitUk ? code : UK) : placeOnMap(code, false);
-  return isSpecialPlace(place) ? null : place;
+  // Antarctica (the South Pole's too) and the North Pole have maps (22 Dec 2026, the user's wish)
+  return isSpecialPlace(place) ? polarMapOf(place) : place;
 }
 
 // ── States ────────────────────────────────────────────────────────────────────────────

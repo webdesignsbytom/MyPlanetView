@@ -32,6 +32,15 @@ describe('a moment’s pin', () => {
     expect(spotFitsPlace({ latitude: -89.95, longitude: 0 }, 'AQ')).toBe(true);
   });
 
+  it('at the North Pole, may be anywhere in its last degree (north of 89°N)', () => {
+    expect(spotFitsPlace({ latitude: 90, longitude: 0 }, 'XN')).toBe(true);
+    expect(spotFitsPlace({ latitude: 89.4, longitude: -120 }, 'XN')).toBe(true);
+    expect(spotFitsPlace({ latitude: 89, longitude: 45 }, 'XN')).toBe(true);
+    expect(spotFitsPlace({ latitude: 88.9, longitude: 45 }, 'XN')).toBe(false);
+    // Svalbard is Norway's, not the North Pole's
+    expect(spotFitsPlace({ latitude: 78.22, longitude: 15.65 }, 'XN')).toBe(false);
+  });
+
   it('on a map that splits the UK, must be in that nation', () => {
     expect(spotFitsPlace(EDINBURGH, 'GB')).toBe(true);
     expect(spotFitsPlace(EDINBURGH, 'XC')).toBe(true);

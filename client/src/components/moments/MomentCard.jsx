@@ -15,10 +15,12 @@ import { formatMomentDate } from '@/utils/moments/momentDates';
 import { countryName } from '@/utils/map/countries';
 import { googleMapsUrl, spotAudience } from '@/utils/moments/momentSpots';
 import { listNames, momentCompany } from '@/utils/moments/peopleMet';
+import { PHOTO_FRAME } from '@/utils/photos/photoTile';
 
-// A photo's tile: a cream frame, or the photo alone (`plainPhotos`), the tiles touching with no gap
-// across or down (18 Dec 2026, the user's wish), a focused one raised so its ring isn't covered
-const FRAMED_PHOTO = 'border-2 border-poster-cream bg-poster-cream';
+// A photo's tile: the site's white frame, or the photo alone (`plainPhotos`), the tiles touching
+// with no gap across or down (18 Dec 2026, the user's wish), a focused one raised so its ring
+// isn't covered
+const FRAMED_PHOTO = `border-2 ${PHOTO_FRAME}`;
 const PLAIN_PHOTO = 'relative bg-poster-ink/10 focus-visible:z-10';
 
 /**

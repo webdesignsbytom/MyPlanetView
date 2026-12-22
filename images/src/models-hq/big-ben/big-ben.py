@@ -16,7 +16,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1859)
 M['ston'] = material('ston', '#dcc38f', 0.6, vary='#cdb27c', vary_scale=22, bump=0.08, bump_scale=160)
 M['stonShade'] = material('stonShade', '#bea474', 0.65, vary='#b29766', vary_scale=22, bump=0.06, bump_scale=160)
@@ -85,19 +85,34 @@ def panelled(cx, cy, hw, tiers, bays, lancet_rows=(), rib=0.011):
 
 
 # ------------------------------------------------------------------ the ground: the Thames, the road, the lawns
-slab('thames', M['water'], rect(0, 1.17, 3.4, 0.86), G - 0.004, G + 0.004, margin=0.006)
-slab('embankment', M['granite'], rect(0, 0.735, 3.4, 0.04), G - 0.004, G + 0.04, bevel=0.002, margin=0.006)
-slab('terrace', M['paving'], rect(-0.45, 0.7, 1.4, 0.04), G - 0.002, G + 0.01, margin=0.01)
-slab('road', M['asphalt'], rect(0, -0.86, 3.4, 0.27), G - 0.003, G + 0.006)
-for s in (-1, 1):
-    slab(f'pavement{s}', M['paving'], rect(0, -0.86 + s * 0.17, 3.4, 0.07), G - 0.003, G + 0.014, bevel=0.002)
+GRASS, WATER, GRANITE, PAVING, ROAD = range(5)
+
+
+def bb_zone(x, y):
+    """What lies at (x, y) and how high: the Thames, the embankment, the terrace, the road and its pavements,
+    the yard and the palace's walk, else the lawns."""
+    if y > 0.755:
+        return WATER, 0.004
+    if y > 0.715:
+        return GRANITE, 0.04
+    if -1.15 < x < 0.25 and 0.68 < y < 0.72:
+        return PAVING, 0.01
+    if -0.995 < y < -0.725:
+        return ROAD, 0.006
+    if -1.065 < y < -0.655:
+        return PAVING, 0.014
+    if (-0.4 < x < 0.5 and -0.31 < y < 0.19) or (-1.05 < x < 0.09 and 0.07 < y < 0.17):
+        return PAVING, 0.008
+    return GRASS, 0.0
+
+
+land = ground_tile(lambda x, y: bb_zone(x, y)[1], [M['grass'], M['water'], M['granite'], M['paving'], M['asphalt']],
+                   lambda z, nz, x, y: bb_zone(x, y)[0], rings=420, segs=1200)    # the lawns, the road, the Thames and the rim one piece
 x = -1.5
 while x < 1.5:
     if math.hypot(abs(x) + 0.05, 0.86) < 1.4:
         box(f'dash{x:.2f}', M['white'], (x, -0.86, G + 0.0065), (0.07, 0.008, 0.002), bevel=0)
     x += 0.14
-slab('yard', M['paving'], rect(0.05, -0.06, 0.9, 0.5), G - 0.002, G + 0.008, margin=0.05)
-slab('palaceWalk', M['paving'], rect(-0.48, 0.12, 1.14, 0.1), G - 0.002, G + 0.008)
 
 # ------------------------------------------------------------------ the Elizabeth Tower
 BX, BY, HW = 0.3, -0.08, 0.17

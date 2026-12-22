@@ -1,0 +1,5 @@
+# Folders that content searches from the repo root skip (ripgrep reads this file: Claude Code's
+# Grep, VS Code's search, rg). 22 Dec 2026, the user's wish: images/ (the image tools and the 3D
+# landmark models, about 2 GB) is never searched through for anything else. Search it on purpose
+# by giving its path (images/src/tools, images/src/models-hq, …), which these rules don't stop.
+/images/

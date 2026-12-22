@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1388)
 M['khStone'] = material('khStone', '#ddd1b5', 0.75, vary='#cfc2a3', vary_scale=22, bump=0.25, bump_scale=260)
 M['khShade'] = material('khShade', '#c9bb98', 0.8, vary='#b9aa87', vary_scale=22, bump=0.25, bump_scale=260)
@@ -98,7 +98,7 @@ def pick(z, nz, xs, ys):
     return GRASS
 
 
-land = terrain('terrace', lambda xs, ys: H(xs / S + CX0, ys / S + CY0) * S, [M['khGrass'], M['khSoil'], M['khPave']], pick, rings=200, segs=560)
+land = ground_tile(lambda xs, ys: H(xs / S + CX0, ys / S + CY0) * S, [M['khGrass'], M['khSoil'], M['khPave']], pick, rings=320, segs=900)
 BEFORE = set(bpy.data.objects)
 stone, shade, spires, slate, WALL, college, trim, tiles = (bmesh.new() for _ in range(8))
 WIN, GLAZE, FIN, CROCK = [], [], [], []

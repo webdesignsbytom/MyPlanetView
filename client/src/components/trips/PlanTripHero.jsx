@@ -18,7 +18,7 @@ const RIBBON = '[clip-path:polygon(0_0,100%_0,calc(100%_-_0.75rem)_50%,100%_100%
  * The world map in its countries' colours, on the sea (the planner's picture before it has a
  * place; utils/trips/planTripWorld.js). Decorative.
  */
-function WorldPicture() {
+export function WorldPicture() {
   const land = useMemo(() => worldByPastel(), []);
   return (
     <svg viewBox={WORLD_VIEW_BOX} preserveAspectRatio='xMidYMid slice' aria-hidden='true' focusable='false' className='absolute inset-0 size-full bg-map-sea' data-plan-trip-world=''>

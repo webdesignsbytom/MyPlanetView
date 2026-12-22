@@ -31,7 +31,8 @@ export async function presignAndUpload({
     true // AUTHENTICATED
   );
 
-  const { url, key, maxBytes, publicUrl } = presignResp?.data || {};
+  // The site's usual reply, { status, data } (audit 2, 22 Dec 2026)
+  const { url, key, maxBytes, publicUrl } = presignResp?.data?.data || {};
   if (!url || !key) throw new Error('Presign failed: url/key not returned');
 
   // 2) upload the file directly (no cookies), exactly as declared
@@ -42,7 +43,7 @@ export async function presignAndUpload({
 
   // 3) the server checks the real type and size in the bucket
   const confirmResp = await client.post(CONFIRM_UPLOAD_API, { key }, true);
-  const confirmedBytes = confirmResp?.data?.bytes ?? bytes;
+  const confirmedBytes = confirmResp?.data?.data?.bytes ?? bytes;
 
   return {
     key,

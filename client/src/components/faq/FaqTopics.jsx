@@ -2,19 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 // Data
 import { topicPillClass } from '@/utils/layout/topicPills';
-import { CAMERA_ICON, COMPASS_ICON, CREDIT_CARD_ICON, MAP_MARKED_ICON, SHIELD_ICON, USER_CIRCLE_ICON } from '@/utils/data/svgIcons';
+import { COMPASS_ICON } from '@/utils/data/svgIcons';
+import { TOPIC_ICONS } from '@/utils/faq/topicIcons';
 // Components
 import SvgIcon from '@/components/common/SvgIcon';
 import { TopicPillParts, TopicsHeading } from '@/components/common/TopicNav';
-
-// Each group's icon, by its id (utils/data/faqData.js)
-const TOPIC_ICONS = {
-  'faq-your-map': MAP_MARKED_ICON,
-  'faq-privacy': SHIELD_ICON,
-  'faq-photos': CAMERA_ICON,
-  'faq-plans': CREDIT_CARD_ICON,
-  'faq-account': USER_CIRCLE_ICON,
-};
 
 /**
  * The FAQ's topics (17 Dec 2026, the user's design: "Browse topics" beside the questions): a paper

@@ -3,10 +3,11 @@ import React, { useState } from 'react';
 import { FiCheck } from 'react-icons/fi';
 // Constants
 import { SHOP_ORDERS_PAGE_URL } from '@/utils/constants/routes';
+import { PRINT_ICON } from '@/utils/data/svgIcons';
 // Components
 import PaperCard from '@/components/common/PaperCard';
 import AppLink from '@/components/common/AppLink';
-import LinedKicker from '@/components/common/LinedKicker';
+import FaqCard from '@/components/faq/FaqCard';
 import FaqItem from '@/components/faq/FaqItem';
 // Utils
 import { formatPence } from '@/utils/shop/shopRules';
@@ -37,7 +38,7 @@ function ShopProductDetails({ product, catalogueProduct, variantId, currency }) 
   return (
     <>
       <div className='grid items-start gap-6 lg:grid-cols-2'>
-        <PaperCard title='Sizes and prices' titleId='shop-prices-title' kicker='For one, before postage' data-shop-price-table=''>
+        <PaperCard strip title='Sizes and prices' titleId='shop-prices-title' kicker='For one, before postage' data-shop-price-table=''>
           <table className='w-full border-collapse text-left text-sm sm:text-base'>
             <caption className='sr-only'>{`${product.name} sizes and their prices for one, before postage`}</caption>
             <thead>
@@ -87,7 +88,7 @@ function ShopProductDetails({ product, catalogueProduct, variantId, currency }) 
           </table>
         </PaperCard>
 
-        <PaperCard title='What you get' titleId='shop-details-title' data-shop-details=''>
+        <PaperCard strip title='What you get' titleId='shop-details-title' data-shop-details=''>
           <ul className='grid gap-3'>
             {productDetails(product).map((line) => (
               <li key={line} className='grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3'>
@@ -101,27 +102,25 @@ function ShopProductDetails({ product, catalogueProduct, variantId, currency }) 
         </PaperCard>
       </div>
 
-      <section aria-labelledby='shop-questions-heading' className='faq-card grid content-start gap-6 px-4 py-8 sm:px-10 sm:py-10' data-shop-questions=''>
-        <header className='grid justify-items-start gap-3 px-1 sm:px-0'>
-          <LinedKicker size='small' className='text-atlas-gold'>
-            {`${questions.length} questions`}
-          </LinedKicker>
-          <h2 id='shop-questions-heading' className='text-3xl font-bold leading-tight sm:text-4xl'>
-            Questions about ordering
-          </h2>
-          <p className='faq-muted max-w-prose leading-relaxed'>Postage, presents, photos and what happens after you pay, answered.</p>
-        </header>
-        <div className='grid gap-3'>
-          {questions.map(({ id, question, answer }) => (
-            <div key={id} data-shop-question={id} className='grid'>
-              <FaqItem id={questionId(id)} question={question} answer={answer} isOpen={openId === questionId(id)} onToggle={toggle} />
-            </div>
-          ))}
-        </div>
-        <p className='px-1 leading-relaxed sm:px-0'>
-          Ordered already? <AppLink to={SHOP_ORDERS_PAGE_URL} label='See your orders' />
-        </p>
-      </section>
+      <FaqCard
+        headingId='shop-questions-heading'
+        title='Questions about ordering'
+        intro='Postage, presents, photos and what happens after you pay, answered.'
+        count={questions.length}
+        icon={PRINT_ICON}
+        data-shop-questions=''
+        footer={
+          <p className='leading-relaxed'>
+            Ordered already? <AppLink to={SHOP_ORDERS_PAGE_URL} label='See your orders' />
+          </p>
+        }
+      >
+        {questions.map(({ id, question, answer }, i) => (
+          <div key={id} data-shop-question={id} className='grid'>
+            <FaqItem id={questionId(id)} index={i} question={question} answer={answer} isOpen={openId === questionId(id)} onToggle={toggle} />
+          </div>
+        ))}
+      </FaqCard>
     </>
   );
 }

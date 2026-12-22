@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useId, useState } from 'react';
 // Api
 import { getAdminFeedback } from '@/api/feedbackApi';
+// Icons
+import { FaCommentDots } from 'react-icons/fa';
 // Components
 import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
 import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import FeedbackItem from './FeedbackItem';
 import FeedbackReportDialog from './FeedbackReportDialog';
 import AdminStatusFilter from '../AdminStatusFilter';
@@ -114,9 +116,7 @@ function AdminFeedbackMainContainer() {
               {loadError}
             </p>
           ) : reports === null ? (
-            <div className='grid place-items-center py-4'>
-              <LoadingSpinner lg />
-            </div>
+            <PanelEmptyState busy shape='card' icon={<FaCommentDots />} title='Loading the feedback…' />
           ) : reports.length === 0 ? (
             <p className='text-center'>{status === 'NEW' ? 'No new feedback. All caught up.' : 'No reports here.'}</p>
           ) : (

@@ -23,7 +23,7 @@ function ImportChooseCard({ trips, chosen, onToggle, onAll, mapId, mapOptions, o
   const unreadable = sum('unreadable');
 
   return (
-    <PaperCard title='What to bring' titleId={`${uid}-title`} kicker='Step 2'>
+    <PaperCard strip title='What to bring' titleId={`${uid}-title`} kicker='Step 2'>
       <FormField id={`${uid}-map`} label='Bring them to' align='start'>
         <PlainOptionSelect value={mapId} onChange={(e) => onMap(e.target.value)} options={mapOptions} />
       </FormField>

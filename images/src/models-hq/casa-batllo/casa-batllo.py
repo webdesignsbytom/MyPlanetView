@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1906)
 M['panot'] = masonry('panotGaudi', '#a3aa9d', '#7e857a', scale=150, rough=0.8, vary='#979e91')
 M['asphaltG'] = material('asphaltGracia', '#4f4e53', 0.8, vary='#46454a', vary_scale=40, bump=0.1, bump_scale=300)
@@ -22,12 +22,11 @@ FRONT = -0.12             # the house's front on the tile, before the turn
 
 # ------------------------------------------------------------------ the pavement and the avenue
 BEFORE = set(bpy.data.objects)
-slab('pavement', M['panot'], [(-2, -0.75), (2, -0.75), (2, 2), (-2, 2)], G - 0.004, Z0, margin=0.03)
-slab('kerb', M['kerbG'], [(-2, -0.79), (2, -0.79), (2, -0.75), (-2, -0.75)], G - 0.004, Z0 - 0.001, margin=0.03)
-slab('road', M['asphaltG'], [(-2, -2), (2, -2), (2, -0.79), (-2, -0.79)], G - 0.004, Z0 - 0.008, margin=0.03)
+land = ground_tile(lambda x, y: Z0 - G, [M['panot'], M['kerbG'], M['asphaltG']],
+                   lambda z, nz, x, y: 2 if y < -0.79 else (1 if y < -0.75 else 0), rings=300, segs=900)    # pavement, kerb, road and rim one piece
 LINES = bmesh.new()
 for k in range(-4, 5):
-    bmesh.ops.create_cube(LINES, size=1.0, matrix=Matrix.Translation((k * 0.22, -1.08, Z0 - 0.0075)) @ Matrix.Diagonal((0.12, 0.012, 0.002, 1)))
+    bmesh.ops.create_cube(LINES, size=1.0, matrix=Matrix.Translation((k * 0.22, -1.08, Z0 + 0.0005)) @ Matrix.Diagonal((0.12, 0.012, 0.002, 1)))
 finish('roadLines', LINES, M['white'], smooth_sides=False)
 for k, x in enumerate((-0.78, 0.78)):
     base = Vector((x, -0.62, Z0))

@@ -6,25 +6,21 @@ import { LOGIN_PAGE_URL, HOME_PAGE_URL, MAP_PAGE_URL } from '../constants/routes
 import { useAuth } from '../../auth/AuthContext';
 import { hasRole, ROLES } from './permissions';
 // Components
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import LoadingScreen from '@/components/utils/LoadingScreen';
 
 // Where sign-in sends you back to: the whole address, its query and hash too (back from
 // Stripe at /account?billing=success, the waiting new map is made only with ?billing=;
 // 19 Nov 2026, the audit)
 const returnPath = (location) => `${location.pathname}${location.search}${location.hash}`;
 
-function GuardSpinner() {
-  return (
-    <div className='grid place-items-center min-h-screen' role='status'>
-      <LoadingSpinner md />
-      <span className='sr-only'>Loading…</span>
-    </div>
-  );
-}
+// While the session is read: the page's frame, the site's bar over its empty ground, never a
+// spinner page (21 Dec 2026, the user's wish: "all pages should just load and then have empty
+// panels while we wait for content"; components/utils/LoadingScreen.jsx)
+const WAITING = <LoadingScreen />;
 
-// Normal auth guard (login returns you here). `waiting`: what shows while the session is read, a
-// spinner unless the page has a loading screen of its own (the map's stamps: App's map routes)
-export function AuthenticateUser({ children, redirectPath = LOGIN_PAGE_URL, waiting = <GuardSpinner /> }) {
+// Normal auth guard (login returns you here). `waiting`: what shows while the session is read, the
+// page's frame unless the page has a loading screen of its own (the map's stamps: App's map routes)
+export function AuthenticateUser({ children, redirectPath = LOGIN_PAGE_URL, waiting = WAITING }) {
   const { user, loading, isAuthenticated } = useAuth();
   const location = useLocation();
 
@@ -41,7 +37,7 @@ export function AuthenticateUser({ children, redirectPath = LOGIN_PAGE_URL, wait
 // their forms): someone already signed in goes on to their map, or back to the page that sent
 // them (`state.from`), never seeing the form. Decided once per page, when it opens and the
 // session has been read: signing in or up on the page itself then goes where the form sends it
-// (sign-up to /welcome, an invite to its map or trip), never here. A spinner until then
+// (sign-up to /welcome, an invite to its map or trip), never here. The page's frame until then
 export function RedirectIfSignedIn({ children, redirectPath = MAP_PAGE_URL }) {
   const { user, loading, isAuthenticated } = useAuth();
   const { pathname, state } = useLocation();
@@ -52,7 +48,7 @@ export function RedirectIfSignedIn({ children, redirectPath = MAP_PAGE_URL }) {
     setArrival({ pathname, signedIn: Boolean(isAuthenticated && user) });
   }
 
-  if (arrival?.pathname !== pathname) return <GuardSpinner />;
+  if (arrival?.pathname !== pathname) return WAITING;
   if (arrival.signedIn) return <Navigate to={state?.from || redirectPath} replace />;
   return <>{children}</>;
 }
@@ -62,7 +58,7 @@ export function AuthenticateAdmin({ children, redirectPath = HOME_PAGE_URL }) {
   const { user, loading, isAuthenticated } = useAuth();
   const location = useLocation();
 
-  if (loading) return <GuardSpinner />;
+  if (loading) return WAITING;
 
   if (!isAuthenticated || !user) {
     return <Navigate to={LOGIN_PAGE_URL} replace state={{ from: returnPath(location) }} />;
@@ -81,7 +77,7 @@ export function AuthenticateDeveloper({ children, redirectPath = HOME_PAGE_URL }
   const { user, loading, isAuthenticated } = useAuth();
   const location = useLocation();
 
-  if (loading) return <GuardSpinner />;
+  if (loading) return WAITING;
 
   if (!isAuthenticated || !user) {
     return <Navigate to={LOGIN_PAGE_URL} replace state={{ from: returnPath(location) }} />;

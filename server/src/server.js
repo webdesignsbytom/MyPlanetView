@@ -51,6 +51,7 @@ import {
 } from './utils/responses/responses.js';
 import { FRONTEND_ORIGINS } from './utils/config.js';
 import { requestContextMiddleware } from './utils/requestContext.js';
+import { BODY_LIMIT, LARGE_BODY_LIMIT, takesLargeBody } from './utils/bodyLimits.js';
 import { createAppEvent } from './event/events.js';
 import { globalRateLimiter } from './middleware/rateLimit.js';
 import { originCheck } from './middleware/originCheck.js';
@@ -129,7 +130,12 @@ app.post(
 
 // JSON only, and no urlencoded parser: every client sends JSON, while a plain HTML
 // form can only post urlencoded, multipart or text/plain bodies, which stay unparsed.
-app.use(express.json({ limit: '2000kb' }));
+// 100 KB, but 2 MB for the two imports (utils/bodyLimits.js).
+const smallJson = express.json({ limit: BODY_LIMIT });
+const largeJson = express.json({ limit: LARGE_BODY_LIMIT });
+app.use(function jsonParser(req, res, next) {
+  return (takesLargeBody(req.path) ? largeJson : smallJson)(req, res, next);
+});
 
 // Global rate limit
 app.use(globalRateLimiter);
@@ -221,11 +227,14 @@ app.get('/health', async (_req, res) => {
   }
 });
 
-// 404
+// 404. Anything under /api answers JSON: the site's requests accept */*, which counts as HTML,
+// and the client shows the reply's message (audit 2, 22 Dec 2026)
 app.use((req, res) => {
   res.status(404);
 
-  if (req.accepts('html')) {
+  if (req.path === '/api' || req.path.startsWith('/api/')) {
+    sendMessageResponse(res, 404, '404 Not Found');
+  } else if (req.accepts('html')) {
     res.sendFile(join(__dirname, 'views', '404.html'));
   } else if (req.accepts('json')) {
     sendMessageResponse(res, 404, '404 Not Found');

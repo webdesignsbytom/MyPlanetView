@@ -14,7 +14,8 @@ const TAG = 'grid grid-flow-col items-center gap-1.5 rounded-md border px-3 py-1
 // "Who it’s about"). `inline` puts the name of the group and its tags on one row (the trip's
 // header; 15 Dec 2026, the user's wish), the legend then read out alone. `legendClassName` (the
 // bucket list's tick form, 18 Dec 2026, the user's design: its headings with an icon) draws the
-// legend another way.
+// legend another way. `children` go after the tags in their row: the trip page's people who came
+// along who aren't on the map (TripCompanions' CompanionTags; 21 Dec 2026).
 const LEGEND = 'font-travel text-base uppercase tracking-wide text-poster-brown';
 
 function TripTravellerChips({
@@ -25,8 +26,9 @@ function TripTravellerChips({
   legend = 'Who’s going',
   inline = false,
   legendClassName = LEGEND,
+  children = null,
 }) {
-  if (!travellers?.length) return null;
+  if (!travellers?.length && !children) return null;
   const toggle = (id) =>
     onChange(selectedIds.includes(id) ? selectedIds.filter((x) => x !== id) : [...selectedIds, id]);
 
@@ -39,7 +41,7 @@ function TripTravellerChips({
         </span>
       ) : null}
       <div className='grid grid-row-wrap gap-2'>
-        {travellers.map((traveller) => {
+        {(travellers || []).map((traveller) => {
           const on = selectedIds.includes(traveller.id);
           return onChange ? (
             <button
@@ -64,6 +66,7 @@ function TripTravellerChips({
             </span>
           ) : null;
         })}
+        {children}
       </div>
     </fieldset>
   );

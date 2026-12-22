@@ -4,11 +4,13 @@ import { Link } from 'react-router-dom';
 import { getCreatorPayouts, releaseBounty } from '@/api/creatorPayoutsApi';
 // Constants
 import { ADMIN_PROMO_CODES_PAGE_URL } from '@/utils/constants/routes';
+// Icons
+import { FaBullhorn } from 'react-icons/fa';
 // Components
 import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import CreatorPayoutItem from './CreatorPayoutItem';
 import MarkPaidDialog from './MarkPaidDialog';
 import CancelBountyDialog from './CancelBountyDialog';
@@ -113,9 +115,7 @@ function AdminCreatorsMainContainer() {
 
       <PaperCard title='Creators' titleId='admin-creators-heading'>
         {payouts === null && !error ? (
-          <div className='grid place-items-center py-4' aria-busy='true'>
-            <LoadingSpinner lg />
-          </div>
+          <PanelEmptyState busy shape='card' icon={<FaBullhorn />} title='Loading the creators…' />
         ) : null}
         {payouts && !creators.length ? <p className='text-center'>No creator’s code yet: make one on the promo codes page.</p> : null}
         {creators.length ? (

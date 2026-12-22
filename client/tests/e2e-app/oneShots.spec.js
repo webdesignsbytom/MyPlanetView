@@ -1,4 +1,4 @@
-import { test, expect, MOCK_STORE_KEY, makeJpeg, mapReady, openMap, openTool } from './fixtures.js';
+import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, makeJpeg, mapReady, openMap, openTool, sharedMapReady, signOut } from './fixtures.js';
 
 // Life's One Shots (24 Nov 2026, the user's wish and name; docs/API.md "Life's One Shots"):
 // wildlife seen, nature's wonders (volcanoes too) and great journeys, ticked on the map. The
@@ -39,6 +39,28 @@ async function openCountry(page, name) {
   return page.getByRole('dialog', { name });
 }
 
+// 21 Dec 2026, the user's report: a visitor on a shared map read "Your photos · 2/5" of the
+// owner's photos; since 22 Dec 2026 the photo bar under the photo, the photos alone
+test('a visitor sees a tick’s photos alone, never “your”, nor a plus', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  await page.evaluate((key) => {
+    const db = JSON.parse(localStorage.getItem(key));
+    db.maps.find((m) => m.id === 'map-home').linkAccess = 'ANYONE_WITH_LINK';
+    db.oneShots.find((tick) => tick.mapId === 'map-home' && tick.itemKey === 'puffin').photoIds = ['photo-eiffel', 'photo-colosseum'];
+    localStorage.setItem(key, JSON.stringify(db));
+  }, MOCK_STORE_KEY);
+  await signOut(page);
+  await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+  await sharedMapReady(page);
+  const panel = await oneShots(page);
+  await openChapter(panel, 'Birds');
+  await card(panel, 'puffin').getByRole('button').first().click();
+  const dialog = page.getByRole('dialog', { name: 'Atlantic puffin' });
+  await expect(dialog.locator('[data-one-shot-photo-bar]').getByRole('list', { name: 'Photos of it' }).getByRole('listitem')).toHaveCount(2);
+  await expect(dialog.locator('[data-one-shot-add-photo]')).toHaveCount(0);
+  await expect(dialog).not.toContainText('Your photos');
+});
+
 test('an item is ticked with when, where and who, and shows on its country’s ticket', { tag: '@phone' }, async ({ page }) => {
   await openMap(page);
   const panel = await oneShots(page);
@@ -62,7 +84,7 @@ test('an item is ticked with when, where and who, and shows on its country’s t
   for (const key of ['puffin', 'bald-eagle']) {
     const print = card(panel, key).locator('button > span').first().locator(':scope > *').first();
     await expect(print).toHaveCSS('border-top-width', '4px');
-    await expect(print).toHaveCSS('border-top-color', 'rgb(255, 255, 255)');
+    await expect(print).toHaveCSS('border-top-color', 'color(srgb 0.997176 0.987294 0.972471)');
     await expect(print).toHaveCSS('border-top-left-radius', '0px');
     await expect(print).toHaveCSS('transform', 'none');
   }
@@ -163,7 +185,8 @@ test('an item is ticked with when, where and who, and shows on its country’s t
   // Ticked, it's written out with an Edit button, no fields (18 Dec 2026, the user's wish)
   const ticked = page.getByRole('dialog', { name: 'A volcano erupting' });
   await expect(ticked.locator('[data-one-shot-tick]')).toHaveText('Seen: In Italy');
-  await expect(ticked.locator('[data-one-shot-detail="where"] dd')).toHaveText('Italy');
+  await expect(ticked.locator('[data-one-shot-stamp]')).toHaveText('ITALYSEEN');
+  await expect(ticked.locator('[data-one-shot-detail="where"] dd')).toHaveText(['IT', 'Italy']);
   await expect(ticked.getByRole('combobox')).toHaveCount(0);
   await expect(ticked.getByRole('button', { name: 'Edit' })).toBeVisible();
 });
@@ -214,7 +237,26 @@ test('a list’s chapters: beside the chapter on a wide screen, in its place on 
   let panel = await oneShots(page);
   const index = panel.getByRole('navigation', { name: 'Chapters' });
   const rows = index.getByRole('button');
-  await expect(rows).toHaveText(['On safari', 'Asia', 'The Americas', 'Australia and New Zealand', 'The cold north and south', 'In the ocean', 'Birds']);
+  // Each named by its chapter alone, in order
+  const names = ['On safari', 'Asia', 'The Americas', 'Australia and New Zealand', 'The cold north and south', 'In the ocean', 'Birds'];
+  await expect(rows).toHaveCount(names.length);
+  for (const [i, name] of names.entries()) await expect(rows.nth(i)).toHaveAccessibleName(name);
+  // 22 Dec 2026, the user's pick from the design lab: each a slim ticket, its icon on a stub
+  // behind a dashed perforation punched at both ends, how many of it are ticked on its right (the
+  // seed's lion, elephant, giraffe and rhino)
+  const safari = rows.first();
+  await expect(safari.locator('[data-one-shot-chapter-count]')).toContainText('4/18');
+  await expect(safari).toHaveAccessibleDescription('4 of 18 ticked');
+  const punch = await safari.evaluate((button) => {
+    const ticket = button.closest('li');
+    const stub = button.querySelector('[data-one-shot-stub]').getBoundingClientRect();
+    const [top] = [...ticket.querySelectorAll('.stub-ticket-notch')].map((n) => n.getBoundingClientRect());
+    return { overflow: getComputedStyle(ticket).overflow, middle: top.left + top.width / 2, line: stub.right - 1, top: top.top + top.height / 2, edge: ticket.getBoundingClientRect().top };
+  });
+  // Each notch a half circle: its middle on the dashed line and on the ticket's top, the rest cut off
+  expect(punch.overflow).toBe('hidden');
+  expect(Math.abs(punch.middle - punch.line)).toBeLessThan(1.5);
+  expect(Math.abs(punch.top - punch.edge)).toBeLessThan(2);
   // The user's own icons in the look's gold
   await expect(index.locator('[data-group-icon="picture"]')).toHaveCount(7);
   await expect(index.locator('[data-group-icon="stand-in"]')).toHaveCount(0);
@@ -238,9 +280,17 @@ test('a list’s chapters: beside the chapter on a wide screen, in its place on 
     await panel.getByRole('button', { name: 'Back to the chapters' }).click();
     await expect(index.getByRole('button', { name: 'The Americas' })).toBeFocused();
   } else {
-    // The first chapter beside the index, the one showing burgundy, its name not said again over
-    // its cards (the user's wish), only for screen readers
+    // The first chapter beside the index, the one showing a burgundy ticket with the brighter gold
+    // edge, its name not said again over its cards (the user's wish), only for screen readers
     await expect(rows.first()).toHaveAttribute('aria-current', 'true');
+    const ticketLook = (row) => row.evaluate((button) => {
+      const style = getComputedStyle(button.closest('li'));
+      return { edge: style.borderTopColor, paper: style.backgroundImage };
+    });
+    const [chosenLook, otherLook] = await Promise.all([ticketLook(rows.first()), ticketLook(rows.nth(1))]);
+    expect(chosenLook.edge).toBe('rgb(237, 189, 100)'); // --atlas-gold
+    expect(chosenLook.paper).not.toBe(otherLook.paper);
+    expect(otherLook.edge).not.toBe('rgb(237, 189, 100)');
     await expect(card(panel, 'lion')).toBeVisible();
     await expect(panel.getByRole('heading', { level: 3, name: 'On safari' })).toHaveClass(/\bsr-only\b/);
     const [indexBox, lionBox] = await Promise.all([index.boundingBox(), card(panel, 'lion').boundingBox()]);
@@ -321,7 +371,11 @@ test('its lists: a button each where they fit, else the site’s dropdown, each 
   // Another list: its first chapter, or on a phone its chapters
   await chooseList(panel, 'JOURNEYS');
   await expect(listPicker(panel)).toHaveValue('JOURNEYS');
-  await expect(panel.getByRole('navigation', { name: 'Chapters' }).getByRole('button')).toHaveText(['By rail', 'On foot', 'On the road', 'On the water', 'Lines on the globe', 'Thrills']);
+  // Each chapter named by itself (its ticket's count is its description)
+  const journeys = panel.getByRole('navigation', { name: 'Chapters' }).getByRole('button');
+  const journeyNames = ['By rail', 'On foot', 'On the road', 'On the water', 'Lines on the globe', 'Thrills'];
+  await expect(journeys).toHaveCount(journeyNames.length);
+  for (const [i, name] of journeyNames.entries()) await expect(journeys.nth(i)).toHaveAccessibleName(name);
   if (!phone) await expect(panel.getByRole('heading', { level: 3, name: 'By rail' })).toHaveCount(1);
   const spills = await panel.evaluate((el) => el.getBoundingClientRect().right > window.innerWidth + 1);
   expect(spills).toBe(false);
@@ -393,8 +447,8 @@ test('stands as tall and wide as the photo album, a tick’s seal never cut off'
 
   const panel = await oneShots(page);
   const box = await panel.boundingBox();
-  // Half the other panels' room: 3rem above while the banner shows, 2.25rem below; the album's width
-  expect(Math.round(box.y)).toBe(48);
+  // Half the other panels' room: 2.25rem above and below (the map has no banner since 23 Dec 2026); the album's width
+  expect(Math.round(box.y)).toBe(36);
   expect(Math.round(viewport.height - box.y - box.height)).toBe(36);
   expect(Math.round(box.x)).toBe(Math.round(albumBox.x));
   expect(Math.round(box.width)).toBe(Math.round(albumBox.width));
@@ -420,7 +474,7 @@ test('keeps its whole height on every list and chapter', async ({ page }) => {
   await expect(card(panel, 'lion')).toBeVisible();
   const sameSize = async () => {
     const box = await panel.boundingBox();
-    expect(Math.round(box.y)).toBe(48);
+    expect(Math.round(box.y)).toBe(36);
     expect(Math.round(viewport.height - box.y - box.height)).toBe(36);
   };
   await sameSize();
@@ -451,7 +505,7 @@ test('shows the album’s loading page round its binoculars, at its whole height
   await expect(busy.locator('[data-busy-ring]')).toBeVisible();
   await expect(panel.locator('[data-one-shot-chapters]')).toHaveCount(0);
   const box = await panel.boundingBox();
-  expect(Math.round(box.y)).toBe(48);
+  expect(Math.round(box.y)).toBe(36);
   expect(Math.round(viewport.height - box.y - box.height)).toBe(36);
   // The loading page fills the panel under its words
   const page_ = await busy.boundingBox();
@@ -473,7 +527,7 @@ test('a tick takes photos of you with it: chosen, one put on the card, more uplo
   // Ticked with no photos: written out, with a box offering to add some, which opens the form
   // (18 Dec 2026, the user's wish: "we still have space for the persons images")
   const none = dialog.locator('[data-one-shot-no-photos]');
-  await expect(none).toContainText('None yet: add up to 5 of your photos.');
+  await expect(none).toContainText('None of yours yet: up to 5.');
   await none.getByRole('button', { name: 'Add photos' }).click();
   await expect(dialog.getByRole('combobox', { name: 'When' })).toBeFocused();
   const photos = dialog.getByRole('group', { name: 'Your photos' });
@@ -544,7 +598,9 @@ test('a tick takes photos of you with it: chosen, one put on the card, more uplo
   await expect(card(panel, 'lion').locator('[data-own-photo] img')).toHaveAttribute('src', onCard);
   await card(panel, 'lion').getByRole('button').click();
   await expect(dialog.locator('[data-one-shot-own-photos="5"]')).toBeVisible();
-  await expect(dialog.locator('[data-one-shot-own-photo-list] p')).toHaveText('Your photos · 5/5');
+  // The five in the bar under the photo, and no plus once it's full
+  await expect(dialog.locator('[data-one-shot-photo-bar] [data-one-shot-bar-photo]')).toHaveCount(5);
+  await expect(dialog.locator('[data-one-shot-add-photo]')).toHaveCount(0);
   await expect(dialog.getByRole('img', { name: 'Photo 1 of 5: Lion' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Show photo 5' }).click();
   await expect(dialog.getByRole('img', { name: 'Photo 5 of 5: Lion' })).toBeVisible();
@@ -571,6 +627,58 @@ test('a tick shares a picture of itself from its dialog', { tag: '@phone' }, asy
   await expect(dialog).toBeVisible();
 });
 
+// 22 Dec 2026, the user's pick from the design lab ("Stamped ticket"): the gold seen stamp over the
+// photo, the photo bar joined under it (its photos with no frame: "remove the white borders from
+// the images uploaded"), and the tick written out as a ticket, perforated across before its stub
+test('a tick is written out as a stamped ticket', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  await page.evaluate((key) => {
+    const db = JSON.parse(localStorage.getItem(key));
+    db.oneShots.find((tick) => tick.mapId === 'map-home' && tick.itemKey === 'puffin').photoIds = ['photo-eiffel', 'photo-colosseum'];
+    localStorage.setItem(key, JSON.stringify(db));
+  }, MOCK_STORE_KEY);
+  await page.reload();
+  await mapReady(page);
+  const panel = await oneShots(page);
+  await openChapter(panel, 'Birds');
+  await card(panel, 'puffin').getByRole('button').first().click();
+  const dialog = page.getByRole('dialog', { name: 'Atlantic puffin' });
+  const [hero, stamp, bar] = [dialog.locator('[data-one-shot-hero]'), dialog.locator('[data-one-shot-stamp]'), dialog.locator('[data-one-shot-photo-bar]')];
+  await expect(stamp).toHaveText('IRELANDJUN 2013SEEN');
+  await expect(dialog.locator('[data-one-shot-tick]')).toHaveText('Seen: June 2013, in Ireland');
+  await expect(dialog.locator('[data-one-shot-detail="when"] dd')).toHaveText(['June', '2013']);
+  await expect(dialog.locator('[data-one-shot-detail="where"] dd')).toHaveText(['IE', 'Ireland']);
+  await expect(dialog.locator('[data-one-shot-stub-line]')).toContainText('Life’s One Shots');
+  await expect(dialog.locator('[data-one-shot-number]')).toHaveText('IE·2013');
+
+  // The bar joined under the photo, its photos with no frame, a plus after them
+  const photos = bar.locator('[data-one-shot-bar-photo]');
+  await expect(photos).toHaveCount(2);
+  await expect(photos.first()).toHaveCSS('border-top-width', '0px');
+  await expect(bar.locator('[data-one-shot-add-photo]')).toBeVisible();
+  const [heroBox, stampBox, barBox, lastBox] = await Promise.all([hero.boundingBox(), stamp.boundingBox(), bar.boundingBox(), bar.locator('li').last().boundingBox()]);
+  const foot = heroBox.y + heroBox.height;
+  expect(Math.abs(barBox.y - foot)).toBeLessThan(1);
+  const { width, height } = page.viewportSize();
+  if (width >= 768 && height >= 500) {
+    // Wider than a phone, the stamp hangs off the photo's foot over the bar's empty end
+    expect(stampBox.y + stampBox.height).toBeGreaterThan(foot + 20);
+    expect(lastBox.x + lastBox.width).toBeLessThan(stampBox.x);
+  } else {
+    // On a phone, on the photo's corner
+    expect(stampBox.y + stampBox.height).toBeLessThanOrEqual(foot + 1);
+  }
+
+  // The perforation across the whole dialog
+  const [dialogBox, perfBox] = await Promise.all([dialog.boundingBox(), dialog.locator('[data-one-shot-perforation]').boundingBox()]);
+  expect(Math.abs(perfBox.x - dialogBox.x)).toBeLessThan(2);
+  expect(perfBox.width).toBeGreaterThan(dialogBox.width - 20);
+  // ...its punches never giving the dialog a sideways scroll (22 Dec 2026, the user's report)
+  const body = dialog.locator('[data-modal-body]');
+  const sideways = await body.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(sideways).toBe(0);
+});
+
 test('a tick is changed, and taken off', async ({ page }) => {
   await openMap(page);
   const panel = await oneShots(page);
@@ -578,7 +686,7 @@ test('a tick is changed, and taken off', async ({ page }) => {
   await card(panel, 'puffin').getByRole('button').click();
   const dialog = page.getByRole('dialog', { name: 'Atlantic puffin' });
   // Written out, no fields, until Edit (18 Dec 2026, the user's wish); Cancel goes back
-  await expect(dialog.locator('[data-one-shot-detail="note"] dd')).toHaveText('On the Skelligs');
+  await expect(dialog.locator('[data-one-shot-detail="note"]')).toHaveText('“On the Skelligs”');
   await expect(dialog.getByRole('textbox')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Edit' }).click();
   await expect(dialog.getByRole('combobox', { name: 'When' })).toBeFocused();
@@ -655,7 +763,7 @@ test.describe('with the celebration on', () => {
     if (page.viewportSize().width < 1024 && page.viewportSize().height >= 500) expect(printBox.y + printBox.height).toBeLessThanOrEqual(ticket.y + 1);
     else expect(printBox.x + printBox.width <= ticket.x + 1 || printBox.y + printBox.height <= ticket.y + 1).toBe(true);
     await expect(party).toHaveAccessibleDescription('Ticked in Life’s One Shots.');
-    await expect(party.locator('[data-celebration-progress]')).toHaveText('6 of 80 animals ticked.');
+    await expect(party.locator('[data-celebration-progress]')).toHaveText('6 of 80 animals ticked');
     // Nothing of the passport's (24 Nov 2026, the user: not yet)
     await expect(party.getByRole('link', { name: 'Open passport' })).toHaveCount(0);
     await party.getByRole('button', { name: 'Carry on' }).click();

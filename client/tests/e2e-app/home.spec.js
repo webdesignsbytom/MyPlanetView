@@ -1,4 +1,4 @@
-import { test, expect, signOut, HOME_MAP } from './fixtures.js';
+import { test, expect, signOut, HOME_MAP, HOME_TITLE } from './fixtures.js';
 
 // The home page (29 Nov 2026, the user's wish: the draft at /dev/home with its picture 19 made the
 // real one; components/home/): the user's travel collage behind the title, the Earth turning on a
@@ -20,9 +20,12 @@ const globeBand = (page) =>
 
 async function openHome(page) {
   await page.goto(HOME);
-  await expect(page.getByRole('heading', { level: 1, name: 'Picture Your Travel' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: HOME_TITLE })).toBeVisible();
   await expect(page.locator('[data-globe-drawn]')).toBeAttached({ timeout: 30000 });
 }
+
+// The hero, the top of the page's one main (since 21 Dec 2026 everything else is under it)
+const hero = (page) => page.locator('[data-home-page] .hero');
 
 const cardIds = (page) => page.locator('[data-destination]').evaluateAll((cards) => cards.map((card) => card.getAttribute('data-destination')));
 
@@ -39,7 +42,7 @@ test.describe('The home page', () => {
     expect(await picture.evaluate((img) => getComputedStyle(img).objectFit)).toBe('cover');
     await expect(page.locator('[data-background-picker]')).toHaveCount(0);
     await expect(page.getByText('Photo credits')).toHaveCount(0);
-    await expect(page.getByText('One map for a lifetime of travel: every country, photo and trip, kept private.')).toBeVisible();
+    await expect(page.getByText('Every photo sorted by country and trip, and shared privately with the people you choose.')).toBeVisible();
     expect(await cardIds(page)).toEqual(['392', '764', '036']);
     await expect(page.getByRole('button', { name: /Japan\s*Mount Fuji/ })).toBeVisible();
     // The Earth is painted at the right-hand side of the canvas
@@ -48,13 +51,19 @@ test.describe('The home page', () => {
       return pixel.data[3];
     });
     expect(alpha).toBe(255);
-    // A wide screen shows the hero exactly, the picture covering it, "TRAVEL" on one line, no
-    // pause button
-    const heroBox = await page.locator('[data-home-page] main').boundingBox();
+    // A wide screen shows the hero exactly, the picture covering it, "PHOTO ALBUM" ("TRAVEL" until
+    // 21 Dec 2026) on one line, and "on your own world map" too, no pause button
+    const heroBox = await hero(page).boundingBox();
     expect(Math.round(heroBox.y + heroBox.height)).toBe(page.viewportSize().height);
     expect(await picture.boundingBox()).toEqual(heroBox);
-    const travel = page.locator('[data-home-page] h1 strong');
-    expect(await travel.evaluate((word) => word.getClientRects().length)).toBe(1);
+    for (const part of ['h1 strong', 'h1 .h1-under']) {
+      const line = page.locator(`[data-home-page] ${part}`);
+      expect(await line.evaluate((words) => words.getClientRects().length)).toBe(1);
+      // ...inside the introduction's column
+      const [lineBox, introBox] = [await line.boundingBox(), await page.locator('[data-home-page] .intro').boundingBox()];
+      expect(lineBox.x).toBeGreaterThanOrEqual(introBox.x - 1);
+      expect(lineBox.x + lineBox.width).toBeLessThanOrEqual(introBox.x + introBox.width + 1);
+    }
     await expect(page.getByRole('button', { name: /rotation/ })).toHaveCount(0);
     // The button a quarter smaller than the design's (27 Nov 2026, the user's wish): 1.46vw
     const ctaSize = await page.locator('[data-home-page] .cta').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
@@ -85,7 +94,7 @@ test.describe('The home page', () => {
     await openHome(page);
     const nav = page.getByRole('navigation', { name: 'Main' });
     // Signed in, Passport in Pricing's place (3 Dec 2026, the user's wish)
-    for (const name of ['Home', 'My map', 'Challenges', 'About', 'FAQ', 'Passport', 'Contact', 'Account']) {
+    for (const name of ['Home', 'My Map', 'Challenges', 'About', 'FAQ', 'Passport', 'Contact', 'Account']) {
       await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
     }
     await expect(nav.getByRole('link', { name: 'Pricing', exact: true })).toHaveCount(0);
@@ -98,7 +107,7 @@ test.describe('The home page', () => {
 
     // Signed in, the button opens the map (its address checked: the map page is the heaviest)
     await openHome(page);
-    await expect(page.getByRole('link', { name: /Open Your Travel Map/ })).toHaveAttribute('href', '/map');
+    await expect(hero(page).getByRole('link', { name: /Open Your Travel Map/ })).toHaveAttribute('href', '/map');
   });
 
   test('signed out, the bar’s Sign Up is a small solid gold pill as tall as its other links', async ({ page }) => {
@@ -180,15 +189,172 @@ test.describe('The home page', () => {
     expect(await globeBand(page)).toBe(still);
   });
 
+  // 21 Dec 2026, the user's wish: the home page "made for perfect seo", showing off the features
+  // with lots of pictures, the reasons to use it, the plans, a few questions, and the footer back
+  test.describe('under the hero', () => {
+    const sections = (page) => page.locator('[data-home-sections]');
+    // Every picture under the hero loaded: they're fetched as they near the screen, so the page is
+    // scrolled to each first
+    async function loadEveryPicture(page) {
+      for (const shot of await page.locator('[data-home-shot]').all()) {
+        await shot.scrollIntoViewIfNeeded();
+        await expect.poll(() => shot.locator('img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+      }
+    }
+
+    test('says what the site is, shows each feature beside pictures of the site, then the plans, questions and footer', async ({ page }) => {
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(String(error)));
+      await openHome(page);
+      // The one main holds it all, after the hero
+      const main = page.locator('main#main-content');
+      await expect(main.locator('[data-home-sections]')).toHaveCount(1);
+      expect(
+        await sections(page)
+          .locator('h2')
+          .evaluateAll((all) => all.map((h2) => h2.textContent.trim())),
+      ).toEqual([
+        'A travel photo album for everyone',
+        'Your travel album, organised by your map',
+        'Share it privately, with the people you choose',
+        'Your map is free',
+        'Plan your next adventure',
+        'The moments you only get once',
+        'Collect the world as you go',
+        'Turn your travels into keepsakes',
+        'Start free. Keep everything when you are ready.',
+        'Questions, answered',
+        'Back to your travels',
+      ]);
+      // Every picture of the site says what it shows, and loads
+      const alts = await sections(page).locator('[data-home-shot] img').evaluateAll((imgs) => imgs.map((img) => img.alt));
+      expect(alts.length).toBeGreaterThanOrEqual(16);
+      for (const alt of alts) expect(alt.length).toBeGreaterThan(10);
+      await loadEveryPicture(page);
+      // The plans in the visitor's currency (pounds here), the yearly price as its month
+      await expect(page.locator('[data-home-plan="REGULAR"] [data-home-plan-price]')).toHaveText('£4.00 a month, paid yearly');
+      await expect(page.locator('[data-home-plan="PREMIUM"] [data-home-plan-price]')).toHaveText('£5.34 a month, paid yearly');
+      await expect(page.locator('[data-home-plan="FREE"] [data-home-plan-price]')).toHaveText('Free for good');
+      await expect(page.locator('[data-home-plans-buttons]').getByRole('link', { name: 'Compare the plans' })).toHaveAttribute('href', '/pricing');
+      // The passport office stamp under "What it is"'s heading, on its left (the user's wish, 21 Dec 2026)
+      const heading = await page.locator('#home-introduction-heading').boundingBox();
+      const stamp = await page.locator('[data-home-introduction] [data-passport-office-stamp]').boundingBox();
+      expect(stamp.y).toBeGreaterThan(heading.y + heading.height);
+      const words = await page.locator('[data-home-introduction]').getByText(/is a travel photo album organised/).boundingBox();
+      expect(stamp.x + stamp.width).toBeLessThan(words.x);
+      // The daily game, from collecting
+      await expect(page.getByRole('link', { name: /Guess today’s landmark/ })).toHaveAttribute('href', '/daily-landmark-game');
+      // The footer is back (it went with the hero-only page, 27 Nov 2026)
+      await expect(page.locator('footer[data-atlas-footer]')).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+
+    // 21 Dec 2026, the user's wish: "this section should have the banner for founders offer while its available"
+    test.describe('while founding places are left', () => {
+      test.use({ foundingTaken: 137 });
+
+      test('the plans have the Pricing page’s founders’ banner and their founding prices, the tear lines level', async ({ page }) => {
+        await openHome(page);
+        const plans = page.locator('[data-home-plans]');
+        await plans.scrollIntoViewIfNeeded();
+        const banner = plans.locator('[data-founding-offer]');
+        await expect(banner).toHaveAttribute('data-founding-offer', '113');
+        await expect(banner).toContainText('113 of 250 places left');
+        // Over the tickets
+        const bannerBox = await banner.boundingBox();
+        expect((await plans.locator('[data-home-plan="FREE"]').boundingBox()).y).toBeGreaterThan(bannerBox.y + bannerBox.height);
+        // The paid tickets' founding prices, the usual one struck through
+        await expect(plans.locator('[data-home-plan="REGULAR"] [data-home-plan-price]')).toHaveText('£3.00 a month, paid yearly');
+        await expect(plans.locator('[data-home-plan="REGULAR"] s')).toHaveText('£4.00');
+        await expect(plans.locator('[data-home-founding-price="PREMIUM"]')).toBeVisible();
+        // Side by side, the three tickets' tear lines level (their notches at one height)
+        const notchTops = await plans.locator('[data-home-plan] > div + div').evaluateAll((parts) => parts.map((part) => Math.round(part.getBoundingClientRect().top)));
+        expect(new Set(notchTops).size).toBe(1);
+        // No price runs out of its ticket (the struck one did, beside the price, on a wide screen):
+        // each price line's words end inside the ticket's padding
+        for (const ticket of await plans.locator('[data-home-plan]').all()) {
+          const ends = await ticket.evaluate((el) => {
+            const range = document.createRange();
+            range.selectNodeContents(el.querySelector('[data-home-plan-price]').parentElement);
+            return { words: range.getBoundingClientRect().right, ticket: el.getBoundingClientRect().right };
+          });
+          expect(ends.words).toBeLessThan(ends.ticket - 16);
+        }
+      });
+    });
+
+    test('opens one question at a time', async ({ page }) => {
+      await openHome(page);
+      const questions = page.locator('[data-home-questions]');
+      await questions.scrollIntoViewIfNeeded();
+      const free = questions.getByRole('button', { name: 'Is it free?' });
+      const install = questions.getByRole('button', { name: 'Do I need to download anything?' });
+      await free.click();
+      await expect(free).toHaveAttribute('aria-expanded', 'true');
+      await expect(questions.getByText(/Your map is free for as long as you like/)).toBeVisible();
+      await install.click();
+      await expect(install).toHaveAttribute('aria-expanded', 'true');
+      await expect(free).toHaveAttribute('aria-expanded', 'false');
+      await expect(questions.getByText(/where it opens full screen with its own icon/)).toBeVisible();
+    });
+
+    test('is the cream paper with navy tickets in light mode, the leather with cream tickets in dark', async ({ page }) => {
+      const fill = (locator) =>
+        locator.evaluate((element) => {
+          const context = document.createElement('canvas').getContext('2d');
+          context.fillStyle = getComputedStyle(element).backgroundColor;
+          context.fillRect(0, 0, 1, 1);
+          return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+        });
+      const isNavy = ([red, , blue]) => blue > red + 30 && red < 40;
+      const isCream = ([red, green, blue]) => red > 200 && green > 180 && blue > 140;
+      await page.emulateMedia({ colorScheme: 'light' });
+      await openHome(page);
+      await expect(sections(page)).toHaveCSS('background-color', 'rgb(250, 245, 238)'); // --atlas-ground
+      const ticket = page.locator('[data-home-plan="FREE"]');
+      expect(isNavy(await fill(ticket))).toBe(true);
+      expect(isNavy(await fill(page.locator('footer[data-atlas-footer]')))).toBe(true);
+
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await expect(sections(page)).toHaveCSS('background-color', 'rgb(4, 41, 91)'); // --atlas-night
+      expect(isCream(await fill(ticket))).toBe(true);
+      // The bar and the footer stay navy bands
+      expect(isNavy(await fill(page.locator('footer[data-atlas-footer]')))).toBe(true);
+    });
+
+    test('lays the words over each feature’s pictures on a phone, none wider than the screen', { tag: '@phone' }, async ({ page }) => {
+      test.skip(page.viewportSize().width > 760, 'phone only');
+      await openHome(page);
+      await loadEveryPicture(page);
+      // The page never scrolls sideways
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+      // Each feature's words come before its pictures
+      for (const id of ['album', 'share', 'plan', 'moments', 'keepsakes']) {
+        const feature = page.locator(`[data-home-feature="${id}"]`);
+        const words = await feature.locator('h2').boundingBox();
+        const shots = await feature.locator('[data-home-shots]').boundingBox();
+        expect(shots.y, id).toBeGreaterThan(words.y);
+      }
+    });
+  });
+
   test('puts the links behind a menu and the globe under the introduction on a phone', { tag: '@phone' }, async ({ page }) => {
     // The page stacks below 761px (and on upright tablets), the picture behind both
     test.skip(page.viewportSize().width > 760, 'phone only');
     await openHome(page);
-    const button = await page.getByRole('link', { name: /Open Your Travel Map/ }).boundingBox();
+    const button = await hero(page).getByRole('link', { name: /Open Your Travel Map/ }).boundingBox();
     const globe = await page.getByRole('region', { name: 'Rotating Earth with highlighted countries' }).boundingBox();
     expect(globe.y).toBeGreaterThanOrEqual(button.y + button.height);
-    const hero = await page.locator('[data-home-page] main').boundingBox();
-    expect(await page.locator('[data-hero-picture="home"]').boundingBox()).toEqual(hero);
+    const heroBox = await hero(page).boundingBox();
+    expect(await page.locator('[data-hero-picture="home"]').boundingBox()).toEqual(heroBox);
+    // The title's two long lines each on one line, inside the screen
+    for (const part of ['h1 strong', 'h1 .h1-under']) {
+      const line = page.locator(`[data-home-page] ${part}`);
+      expect(await line.evaluate((words) => words.getClientRects().length)).toBe(1);
+      const box = await line.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+    }
 
     const nav = page.getByRole('navigation', { name: 'Main' });
     await expect(nav).toBeHidden();

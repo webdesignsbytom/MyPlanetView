@@ -8,7 +8,7 @@ Last updated: 10 December 2026.
 
 ## Left from features already built
 
-- **The visited-country animation on the map itself:** a country marked visited or lived in fills in with its colour (or is scratched off) and its star sticker is pressed on like a stamp, a plain change with reduced motion; and one summary screen after "Where have you been?". The celebration screen and the map reveal video are built (HISTORY.md, "A visited-country animation").
+- **The visited-country animation on the map itself:** a country marked visited or lived in fills in with its colour (or is scratched off) and its star sticker is pressed on like a stamp, a plain change with reduced motion. ("Where have you been?" celebrates each country it adds in turn since 22 Dec 2026, the user's choice, instead of one summary screen.) The celebration screen and the map reveal video are built (HISTORY.md, "A visited-country animation").
 - **The 3D landmark models on the world map,** once zoomed in really far (the user's wish: not before), and perhaps on the landmark cards and passport stamps.
 - **Collector's counts:** the Travelers' Century Club's 330 places and NomadMania's regions, once each says we may use its list. The UN's 193 are built.
 - **Capital cities:** Israel's, Palestine's and Western Sahara's wait on the guides' wording (todo.md, section 3).
@@ -31,7 +31,10 @@ Last updated: 10 December 2026.
 From the talks on what else could compete (21 and 22 Nov 2026), a look at the competition (23 Nov 2026), the talk on reaching 1,000 paying members (7 Dec 2026) and the user's own additions. The ones being built as jobs say so; the rest wait for the user's go-ahead.
 
 **Quick**
-- **The supporter badge as a Blender picture, if the live site turns out slow** (24 Nov 2026, the user's note): the badge is drawn in CSS with plain foil-coloured lettering (the passport's shiny `foil-text` held Settings' first paint back about five seconds in the phone tests, so it was dropped). If the live site is slow on real phones, swap the drawn tag for a small toon-shaded enamel pin rendered like the landmark models (`images/src/models/toon.py`: a gold compass star for First Class, silver for Business; two WebP sizes, a few KB each), keeping "First Class member" as real text beside it, so it stays sharp and translatable. Also worth checking then: the passport cover uses `foil-text` throughout.
+- **Quick colour options for the map's countries** (23 Dec 2026, the user's wish: "store 11 and 14 as potential quick colour options for users to switch to. dont install that now"): a few ready-made sets of the seven country colours (`--map-visit-1` to `-7`) and their edge (`--map-land-edge`) that a member picks in one press, beside the World style's own. The first two, from the country colour tests, with pictures in `Design Files/MyPlanetView/Quick map colours/`:
+  - Scandi soft: `#ffe8a3`, `#a8e6cf`, `#ffc3a0`, `#ffb7c5`, `#d4f0b0`, `#cdb4db`, `#fde2b8`, white edges;
+  - Sunset: `#ffcf70`, `#ff9a76`, `#f67280`, `#c06c84`, `#f8b195`, `#ffd3b6`, `#e9a6a6`, slate blue edges (`#355c7d`).
+  Never red or burgundy edges (the user's rule). Not for the World style's own colours, which stay bold and of mixed families (the user: "no to pale colours like these or all in a theme of colours like the sunset one").
 - **Seasonal pushes:** Valentine's Day (a couple's poster, a gift year) and Mother's and Father's Day (a family's poster); marketing on what's built.
 - **Share links that expire or need a word** (23 Nov 2026, from a look at the competition and thinking wider): a map's or trip's link that stops working on a date, or asks for a word first; Polarsteps' summer 2026 release made privacy a selling point.
 - **Your life in travel by age** (23 Nov 2026, from a look at the competition and thinking wider): a chart of countries by the age you first went ("20 countries by 30"), from first visits and a traveller's birth date, side by side for a couple; as a share card too.

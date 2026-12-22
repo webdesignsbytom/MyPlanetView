@@ -16,6 +16,62 @@ const AFTER_THE_MAP = { timeout: 30_000 };
 const storeOf = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), MOCK_STORE_KEY);
 
 test.describe('How photos are organised', () => {
+  // 22 Dec 2026, the user's wish: the side list "similar" to Life's One Shots' chapters, with
+  // "more room for a photo, the photo needs to be big enough to notice clearly"
+  test('the album’s list down its side is slim tickets, each photo filling a big stub', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const phone = (page.viewportSize()?.width ?? 0) < 768;
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    await album.getByRole('combobox', { name: 'Show the photos' }).selectOption({ label: 'By date taken' });
+    const years = album.getByRole('navigation', { name: 'Years and months' });
+    const year = years.locator('[data-album-date="2025"]');
+    await expect(year).toBeVisible();
+    const look = await year.evaluate((button) => {
+      const ticket = button.closest('li');
+      const stub = button.querySelector('[data-album-row-stub]');
+      const box = stub.getBoundingClientRect();
+      const photo = stub.querySelector('img').getBoundingClientRect();
+      const notches = [...ticket.querySelectorAll('.stub-ticket-notch')].map((n) => n.getBoundingClientRect());
+      return {
+        classes: [...ticket.classList],
+        overflow: getComputedStyle(ticket).overflow,
+        kind: stub.getAttribute('data-album-row-stub'),
+        width: photo.width,
+        height: photo.height,
+        stubWidth: box.width,
+        middle: notches[0].left + notches[0].width / 2,
+        line: box.right - 1,
+        top: notches[0].top + notches[0].height / 2,
+        edge: ticket.getBoundingClientRect().top,
+        line2: Boolean(ticket.querySelector('[data-ticket-line].stub-ticket-line')),
+      };
+    });
+    expect(look.classes).toEqual(expect.arrayContaining(['stub-ticket', 'stub-ticket-slim']));
+    expect(look.kind).toBe('photo');
+    // The photo fills the stub to the perforation, 7.5rem wide and at least 5rem tall, with no frame
+    expect(look.stubWidth).toBe(120);
+    expect(Math.abs(look.width - (look.stubWidth - 2))).toBeLessThan(1);
+    expect(look.height).toBeGreaterThanOrEqual(78);
+    // A notch at the perforation's top, half of it cut off; the ticket's dashed line drawn over the photo
+    expect(look.overflow).toBe('hidden');
+    expect(Math.abs(look.middle - look.line)).toBeLessThan(1.5);
+    expect(Math.abs(look.top - look.edge)).toBeLessThan(2);
+    expect(look.line2).toBe(true);
+    // "Every photo" has no photo: its icon as a stamp
+    await expect(years.locator('[data-album-date="all"] [data-album-row-stub]')).toHaveAttribute('data-album-row-stub', 'icon');
+    // A year's months are smaller tickets set in under it, each with its own photo
+    await year.click();
+    const month = years.locator('[data-album-date="2025-07"]');
+    await expect(month.locator('[data-album-row-stub]')).toHaveAttribute('data-album-row-stub', 'photo');
+    const [yearBox, monthBox] = await Promise.all([year.boundingBox(), month.boundingBox()]);
+    expect(monthBox.x).toBeGreaterThan(yearBox.x + 20);
+    if (!phone) {
+      // The one showing burgundy with the brighter gold edge
+      await expect(years.locator('[data-album-ticket="chosen"] [data-album-date]')).toHaveAttribute('data-album-date', '2025');
+      await expect(years.locator('[data-album-ticket="chosen"]')).toHaveCSS('border-top-color', 'rgb(237, 189, 100)');
+    }
+  });
+
   // The album's views (17 Dec 2026, the user's redesign): a dropdown, and the years, countries
   // and trips down the side on a wide screen; on a phone the list alone until one is pressed
   test('the photo album shows its photos by date taken, by country and by trip', async ({ page }) => {
@@ -205,8 +261,10 @@ test.describe('How photos are organised', () => {
     for (const { name, gps, takenAt } of photos) fs.writeFileSync(path.join(folder, name), (await makeJpeg(page, { name, gps, takenAt })).buffer);
     await page.locator('[data-scan-folder]').setInputFiles(folder);
     await expect(page.locator('[data-scan-found]')).toHaveAttribute('data-scan-found', '9');
-    await page.getByRole('button', { name: 'Colour in 2 countries' }).click();
-    await expect(page.locator('[data-scan-saved]')).toBeVisible();
+    // Only Germany is new: Italy is on the map already (22 Dec 2026); adding it opens the upload step
+    await page.getByRole('button', { name: 'Add 1 country to my map' }).click();
+    await expect(page.locator('[data-scan-saved]')).toBeAttached();
+    await expect(page.locator('[data-scan-step="upload"]')).toHaveAttribute('data-step-open', 'true');
 
     const trips = page.locator('[data-scan-trips]');
     await expect(trips.getByRole('checkbox', { name: /Put 1 photo on Italian summer/ })).toBeChecked();

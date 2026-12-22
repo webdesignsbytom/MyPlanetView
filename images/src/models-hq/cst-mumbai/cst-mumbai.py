@@ -6,14 +6,15 @@
 # the gabled pavilions on the street with their corner turrets; the gate piers and railings, the long
 # platform sheds behind, rain trees, the road in front with a red double-decker bus and the black and
 # yellow taxis, and people. (The figure of Progress on the dome is left out: a plain finial stands in
-# for it, as no scan of it is to be had.)
+# for it, as no scan of it is to be had.) The forecourt's flagstones, the footpaths, the road, the lawns
+# and the paved yard behind. The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P cst-mumbai.py -- cst-mumbai-1024.png 1024 cst-mumbai.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1887)
 M['buff'] = material('cstBuff', '#dbbb7e', 0.75, vary='#cdab6c', vary_scale=16, bump=0.1, bump_scale=200)
 M['buffLight'] = material('cstBuffLight', '#e8d6b0', 0.7, vary='#dccaa2', vary_scale=16, bump=0.08, bump_scale=200)
@@ -26,9 +27,9 @@ M['shedRoof'] = material('cstShed', '#8f979c', 0.5, vary='#848c91', vary_scale=1
 M['shedColumn'] = material('cstShedColumn', '#3f5f6e', 0.6)
 M['arcade'] = material('cstArcade', '#4c3d2e', 0.9)
 M['frameC'] = material('cstFrame', '#f1e9d6', 0.6)
-M['forecourt'] = masonry('cstForecourt', '#d3cbbd', '#b6ad9e', scale=110, rough=0.8, vary='#c9c1b2')
-M['asphalt'] = material('cstAsphalt', '#6f6e6c', 0.85, vary='#666563', vary_scale=20, bump=0.05, bump_scale=300)
-M['kerb'] = material('cstKerb', '#e6e1d6', 0.7)
+M['asphalt'] = material('cstAsphalt', '#6f6e6c', 0.85, vary='#666563', vary_scale=40, bump=0.1, bump_scale=300)
+M['kerb'] = material('cstKerb', '#e6e1d6', 0.7, vary='#d9d3c6', vary_scale=30, bump=0.05, bump_scale=200)
+M['lawnC'] = material('cstLawn', '#6aa548', 0.9, vary='#5d963e', vary_scale=12, bump=0.3, bump_scale=200)
 M['busRed'] = material('bestRed', '#c1352b', 0.45, coat=0.3)
 M['taxiBlack'] = material('taxiBlack', '#1f1f22', 0.35, coat=0.4)
 M['taxiYellow'] = material('taxiYellow', '#f0c419', 0.4, coat=0.3)
@@ -39,7 +40,10 @@ M['zebra'] = material('zebra', '#f2f0ea', 0.6)
 
 S = 0.0155             # metres to the tile's units
 YO = 0.0               # the plan's middle on the tile's
-Z0 = G + 0.004
+Z0 = G
+M['forecourt'] = ashlar('cstForecourt', '#d6cebf', '#ada492', '#cbc3b3', 1.2, 0.8, S)
+M['footpath'] = ashlar('cstFootpath', '#c9c0ae', '#a29985', '#beb5a3', 0.6, 0.6, S)
+M['yard'] = ashlar('cstYard', '#a9a59c', '#86827a', '#9f9b92', 3.0, 2.0, S)
 R_MAX = (PLINTH_R - 0.05) / S
 
 
@@ -116,19 +120,27 @@ def turret(name, x, y, z0, h, r, cap=2.6):
         win(x + (ap + 0.05) * math.cos(a), y + (ap + 0.05) * math.sin(a), z0 + h - 3.6, r * 0.45, 2.2, (math.cos(a), math.sin(a)))
 
 
-# ------------------------------------------------------------------ the ground: the forecourt, the road in front, lawns
-slab('forecourt', M['forecourt'], [(x * S, (y + YO) * S) for x, y in ((-36.0, -44.0), (36.0, -44.0), (36.0, 12.0), (-36.0, 12.0))], G - 0.002, Z0 - 0.0002)
-slab('road', M['asphalt'], [(x * S, (y + YO) * S) for x, y in ((-120.0, -65.0), (120.0, -65.0), (120.0, -49.0), (-120.0, -49.0))], G - 0.002, Z0 - 0.0002)
-for y0, y1 in ((-49.0, -48.2), (-65.8, -65.0)):
-    slab(f'kerb{y0:.0f}', M['kerb'], [(x * S, (y + YO) * S) for x, y in ((-120.0, y0), (120.0, y0), (120.0, y1), (-120.0, y1))], G - 0.002, Z0 + 0.2 * S)
+# ------------------------------------------------------------------ the ground: the forecourt, the road in front, footpaths, lawns, the yard behind
+def pick(z, nz, x, y):
+    X, Y = x / S, y / S - YO
+    if -65.0 < Y < -49.0:
+        return 1                                    # the road
+    if -65.8 < Y < -48.2 or -72.6 < Y < -72.0:
+        return 2                                    # the kerbs
+    if Y < -72.6 or (abs(X) > 56.0 and Y > -44.0):
+        return 3                                    # the lawns
+    if abs(X) < 36.0 and -44.0 < Y < 12.0:
+        return 0                                    # the forecourt
+    return 5 if Y > 37.0 and abs(X) < 52.0 else 4  # the yard under the platform sheds, the footpaths
+
+
+ground_tile(lambda x, y: 0.0, [M['forecourt'], M['asphalt'], M['kerb'], M['lawnC'], M['footpath'], M['yard']], pick, rings=320, segs=960)
 for k in range(8):                          # the zebra crossing to the gate
     x = -7.0 + 2.0 * k
     blk(f'zebra{k}', M['zebra'], x, x + 1.0, -64.5, -49.5, -0.1, 0.03, bevel=0)
 for k in range(-9, 10):                     # the lane lines
     if abs(11.0 * k) + 2.0 < math.sqrt(R_MAX ** 2 - (-57.0 + YO) ** 2) - 2.0:
         blk(f'lane{k}', M['zebra'], 11.0 * k - 2.0, 11.0 * k + 2.0, -57.2, -56.8, -0.1, 0.02, bevel=0)
-for sx in (-1, 1):
-    slab(f'lawn{sx}', M['lawn'], [(x * S, (y + YO) * S) for x, y in ((sx * 56.0, -44.0), (sx * 120.0, -44.0), (sx * 120.0, 40.0), (sx * 56.0, 40.0))], G - 0.002, Z0 - 0.0002)
 
 # ------------------------------------------------------------------ the central block, its towers and gable
 blk('central', M['buff'], -22.0, 22.0, 10.0, 36.0, -0.1, 22.0)

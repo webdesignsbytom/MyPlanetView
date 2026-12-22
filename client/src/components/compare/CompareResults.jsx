@@ -58,7 +58,7 @@ function CompareResults({ a, b }) {
   }, [key]);
 
   return (
-    <PaperCard title='How they compare' titleId='compare-results-heading'>
+    <PaperCard strip title='How they compare' titleId='compare-results-heading'>
       <div className='grid gap-5'>
         <p className='font-medium' data-compare-summary>
           Both have been to {countWord(groups.both.length)}. {a.label} has {countWord(groups.onlyA.length)} the other doesn’t, and {b.label}{' '}

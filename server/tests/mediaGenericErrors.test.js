@@ -58,7 +58,8 @@ describe('media-services error replies', () => {
       const res = fakeRes();
       await handle(req, res);
       expect(res.statusCode).toBe(400);
-      expect(res.body.message).toBe('That file type can’t be uploaded here.');
+      // The site's usual reply, no `error` of its own (audit 2, 22 Dec 2026, A2)
+      expect(res.body).toEqual({ status: 'fail', message: 'That file type can’t be uploaded here.' });
     });
 
     it(`${name}: anything else is a generic 500`, async () => {
@@ -66,7 +67,7 @@ describe('media-services error replies', () => {
       const res = fakeRes();
       await handle(req, res);
       expect(res.statusCode).toBe(500);
-      expect(res.body.message).toBe('Internal Server Error.');
+      expect(res.body).toEqual({ status: 'error', message: 'Internal Server Error.' });
       expect(JSON.stringify(res.body)).not.toMatch(/ECONNREFUSED|secret/);
     });
   }
@@ -75,5 +76,6 @@ describe('media-services error replies', () => {
     const res = fakeRes();
     await presignUploadHandler({ body: { resource: 'contact', contentType: 'image/png' } }, res);
     expect(res.statusCode).toBe(400);
+    expect(res.body).toEqual({ status: 'fail', message: 'resource, contentType and bytes are required' });
   });
 });

@@ -5,13 +5,14 @@
 # the octagonal mausoleum that became the cathedral of St Domnius, ringed by its colonnade, and the white
 # Romanesque bell tower rising in its arcaded stages above everything; the Temple of Jupiter, the old
 # town's lanes, boats, and people on the Riva.
+# The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P diocletians-palace.py -- diocletians-palace-1024.png 1024 diocletians-palace.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(305)
 M['wall'] = material('dpWall', '#d6c9ae', 0.78, vary='#c4b597', vary_scale=14, bump=0.14, bump_scale=160)
 M['brac'] = material('dpBrac', '#efeadf', 0.55, vary='#e2dccd', vary_scale=18, bump=0.06, bump_scale=160)
@@ -19,15 +20,17 @@ M['bracShade'] = material('dpBracShade', '#ddd6c6', 0.6, vary='#d0c8b6', vary_sc
 M['granite'] = material('dpGranite', '#8c5a4a', 0.5, vary='#7a4b3e', vary_scale=30)
 M['dpShadow'] = material('dpShadow', '#3f3a33', 0.9)
 M['tile'] = banded(material('dpTile', '#c0603e', 0.7, vary='#a9533a', vary_scale=12, bump=0.12, bump_scale=200), 'Z', 380.0, strength=0.25)
-M['riva'] = masonry('dpRiva', '#e4ddd0', '#c4bcae', scale=80, rough=0.7, vary='#d9d1c3')
 M['palmTrunk'] = banded(material('dpPalmTrunk', '#8a6a48', 0.85, vary='#76593b', vary_scale=20), 'Z', 900.0, strength=0.3)
 M['frond'] = material('dpFrond', '#4c8a34', 0.8, vary='#5a983e', vary_scale=20)
 M['shutter'] = material('dpShutter', '#4f7a5a', 0.7)
 HOUSES = [material(f'dpHouse{k}', c, 0.8, vary=c, vary_scale=30, bump=0.08, bump_scale=200) for k, c in enumerate(('#e1d6c0', '#d2c5aa', '#ebe2d0', '#cdbf9f', '#e6d8bb', '#d9ccb4'))]
-bpy.data.objects['turf'].data.materials[0] = M['water']
 
 S = 0.018              # metres to the tile's units
 Z0 = G + 0.004
+WL = -0.008            # the sea, above G
+M['riva'] = ashlar('dpRiva', '#e4ddd0', '#c4bcae', '#d9d1c3', 1.0, 0.6, S, rough=0.7)
+M['quayStone'] = ashlar('dpQuay', '#d2c6ab', '#a99c81', '#c7ba9e', 1.2, 0.5, S)
+M['dpSea'] = material('dpSea', '#2f7fb8', 0.05, vary='#3b92c8', vary_scale=3, bump=0.05, bump_scale=40, coat=0.8)
 
 
 def P(x, y, z):
@@ -70,10 +73,12 @@ def house(name, x0, x1, y0, y1, h, mat, faces=((0, -1),)):
 
 # ------------------------------------------------------------------ the sea, the quay and the Riva with its palms
 WY = -46.0                 # the wall's seaward face
-slab('land', M['riva'], [(x * S, y * S) for x, y in ((-100.0, -62.5), (100.0, -62.5), (100.0, 100.0), (-100.0, 100.0))], G - 0.002, Z0 - 0.0002)
-slab('quay', M['wall'], [(x * S, y * S) for x, y in ((-100.0, -63.5), (100.0, -63.5), (100.0, -62.2), (-100.0, -62.2))], G - 0.002, Z0 + 0.5 * S)
+QY = -62.85               # the quay's middle: the sea beyond it
+ground_tile(lambda x, y: Z0 - 0.0002 - G if y / S > QY else WL, [M['dpSea'], M['riva']], lambda z, nz, x, y: 0 if z < WL + 0.002 else 1, rings=400, segs=1200)
+# the quay's stone wall down into the sea, over the ground's step, stopping just inside the rim
+slab('quay', M['quayStone'], [(x * S, y * S) for x, y in ((-100.0, QY - 0.75), (100.0, QY - 0.75), (100.0, QY + 0.75), (-100.0, QY + 0.75))], G + WL - 0.004, Z0 + 0.5 * S, margin=0.012, ground=False)
 for k, (x, y, rot, col) in enumerate(((-26.0, -68.0, 0.2, 'white'), (12.0, -71.0, -0.15, 'blue'), (34.0, -66.5, 0.1, 'red'))):
-    c = Vector((x * S, y * S, G - 0.6 * S))
+    c = Vector((x * S, y * S, G + WL - 0.6 * S))
     if math.hypot(c.x, c.y) + 5.0 * S > PLINTH_R - 0.06:
         continue
     bm = bmesh.new()

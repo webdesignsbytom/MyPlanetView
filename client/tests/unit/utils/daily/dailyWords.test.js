@@ -12,6 +12,7 @@ import {
   guessesLeftWords,
   resultText,
   resultTitle,
+  scoreStampFoot,
   scoreWords,
   squareKey,
 } from '@/utils/daily/dailyWords';
@@ -65,6 +66,12 @@ describe('the result to share', () => {
   it('scores a day found or not', () => {
     expect(scoreWords([miss('ES', 1, 'N'), right('FR')], true)).toBe('2/6');
     expect(scoreWords([miss('ES', 1, 'N')], false)).toBe('X/6');
+  });
+
+  it('says on the score stamp how the day went', () => {
+    expect(scoreStampFoot([right('FR')], true)).toBe('FOUND FIRST TIME');
+    expect(scoreStampFoot([miss('ES', 1, 'N'), right('FR')], true)).toBe('FOUND IN 2 GUESSES');
+    expect(scoreStampFoot([miss('ES', 1, 'N')], false)).toBe('TRY AGAIN TOMORROW');
   });
 
   it('gives the squares and arrows, and the page’s address, never the answer', () => {

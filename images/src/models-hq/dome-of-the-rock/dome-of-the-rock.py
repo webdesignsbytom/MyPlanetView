@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(691)
 M['marbleD'] = material('domeMarble', '#ece6da', 0.5, vary='#e2dccf', vary_scale=30)
 M['tileD'] = mosaic('domeTiles', [(5, '#2a5fa8'), (3, '#3a8fc0'), (2, '#f0ecdf'), (1, '#2f8a6a'), (1, '#e2b23e')], scale=70, mortar='#d9d3c3', rough=0.35)
@@ -39,7 +39,7 @@ def prism(name, mat, poly, z0, z1):
 
 
 BEFORE = set(bpy.data.objects)
-slab('platform', M['stoneD'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], Z0 - 0.003, Z0 + PLAT * S, margin=0.03)
+ground_tile(lambda x, y: Z0 - G + PLAT * S, [M['stoneD']], lambda z, nz, x, y: 0, rings=300, segs=900)     # one piece with the base
 WIN = []
 
 # ------------------------------------------------------------------ the octagon: marble below, tiles above, windows, the inscription band, the portals

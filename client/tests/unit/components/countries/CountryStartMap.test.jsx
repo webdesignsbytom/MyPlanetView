@@ -46,6 +46,6 @@ describe('CountryStartMap', () => {
   it('is the ticket every banner back to the map is, with the compass on an old map', () => {
     const { container } = show({ named: 'France' });
     expect(container.querySelector('[data-call-to-action]').classList.contains('stub-ticket')).toBe(true);
-    expect(container.querySelector('[data-call-to-action-photo="compass-map"] img').getAttribute('src')).toMatch(/compass-map-1600\.webp$/);
+    expect(container.querySelector('[data-call-to-action-photo="world-map"] img').getAttribute('src')).toMatch(/world-map-1600\.webp$/);
   });
 });

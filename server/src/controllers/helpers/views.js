@@ -243,6 +243,9 @@ export async function tripDetailView(trip, role, { mapRole = null, uploadRules =
     // Names for display (the trip's map's travellers), each saying whether it's one of the map's
     // own people (utils/mapPeople.js), never the account it's linked to
     travellers: travellersOfMap(trip.map),
+    // People who came along who aren't on the map: names as typed (21 Dec 2026), for everyone who
+    // sees the trip, as a moment's people met
+    companions: trip.companions ?? [],
     stops: trip.stops.map((s) => ({
       id: s.id,
       position: s.position,

@@ -43,6 +43,10 @@ describe('the cover and its inks', () => {
     // Pink (19 Dec 2026, the user's wish), the same leather as the page's --cover-pink
     expect(coverLook({ plan: { id: 'PREMIUM' }, passportColour: 'PINK' })).toEqual({ colour: V.covers.PINK, foil: V.foils.GOLD });
     expect(V.covers.PINK).toBe('#b3456f');
+    // Purple and bronze lettering (21 Dec 2026, the user's wishes), the page's --cover-purple and --foil-bronze
+    expect(coverLook({ plan: { id: 'FREE' }, passportColour: 'PURPLE', passportLettering: 'BRONZE' })).toEqual({ colour: V.covers.PURPLE, foil: V.foils.BRONZE });
+    expect(V.covers.PURPLE).toBe('#522a72');
+    expect(V.foils.BRONZE).toBe('#c8874f');
   });
 
   it('has the video’s leather for every cover colour the passport offers', () => {

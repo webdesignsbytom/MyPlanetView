@@ -31,9 +31,9 @@ describe('the About page’s photos', () => {
     const pictures = aboutHeroPictures();
     expect(pictures.map((picture) => picture.key)).toEqual(['friends-sunset', 'mountain-river']);
     expect(pictures[0].webp).toMatch(/friends-sunset-640\.webp 640w, .*friends-sunset-1200\.webp 1200w$/);
-    // Vs mode's very files, so a browser fetches the photo once for both pages
-    const vsSunset = vsHeroPictures().find((picture) => picture.key === 'friends-sunset');
-    expect(pictures[0]).toEqual(vsSunset);
+    // Its files stay in assets/vs/, where Vs mode had them until its medals took its place (21 Dec 2026)
+    expect(pictures[0].src).toMatch(/\/vs\/friends-sunset-1200\.webp$/);
+    expect(vsHeroPictures().map((picture) => picture.key)).not.toContain('friends-sunset');
     expect(pictures[1].avif).toMatch(/mountain-river-640\.avif 640w, .*mountain-river-1200\.avif 1200w$/);
     expect(pictures[1].src).toContain('mountain-river-1200.webp');
   });

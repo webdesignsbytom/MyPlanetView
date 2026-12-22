@@ -12,10 +12,12 @@ import {
   ADMIN_REACTIVATE_USER_API,
   ADMIN_DELETE_USER_API,
 } from '@/utils/constants/apiRoutes';
+// Icons
+import { FaUsers } from 'react-icons/fa';
 // Components
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import PaperCard from '@/components/common/PaperCard';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import AdminPagination from './AdminPagination';
 import UserAdminItem from './UserAdminItem';
 import UserFilters from './UserFilters';
@@ -216,9 +218,9 @@ function AdminUsersMainContainer() {
   };
 
   // A paper card (inside AppPageShell's <main>, under the page's title), its inputs and
-  // dropdowns on the paper (paper-fields)
+  // dropdowns the site's usual fields
   return (
-    <PaperCard title='Users' titleId='admin-users-list-heading' className='paper-fields'>
+    <PaperCard title='Users' titleId='admin-users-list-heading'>
       <div className='grid w-full gap-y-4'>
         <UserFilters
           search={searchInput}
@@ -242,9 +244,7 @@ function AdminUsersMainContainer() {
 
         <section className='grid w-full h-fit gap-y-4' aria-label='List of users' aria-busy={isLoading ? 'true' : 'false'}>
           {isLoading ? (
-            <div className='grid w-full items-center justify-center'>
-              <LoadingSpinner lg />
-            </div>
+            <PanelEmptyState busy shape='card' icon={<FaUsers />} title='Loading the users…' />
           ) : loadError ? (
             <div className='grid items-center justify-center' role='alert'>
               <p className='text-status-critical'>{loadError}</p>

@@ -9,13 +9,13 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1248)
 M['cologne'] = material('cologneStone', '#837b70', 0.8, vary='#6f685f', vary_scale=14, bump=0.3, bump_scale=160)
 M['domplatte'] = masonry('domplatte', '#c9c3b8', '#a9a397', scale=70, rough=0.75, vary='#bdb7ab')
 Z0 = G + 0.006
 
-slab('domplatte', M['domplatte'], [(-2, -2), (2, -2), (2, 2), (-2, 2)], G - 0.004, Z0, margin=0.04)
+ground_tile(lambda x, y: Z0 - G, [M['domplatte']], lambda z, nz, x, y: 0, rings=300, segs=900)     # one piece with the base
 for k, (x, y) in enumerate(((-1.15, -0.55), (-1.2, 0.35), (1.15, -0.6), (1.2, 0.4), (-0.9, 0.95), (0.9, 0.95), (0.0, 1.3))):
     tree(f'tree{k}', x, y, h=0.15, r=0.06, z=Z0)
 

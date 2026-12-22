@@ -1,46 +1,81 @@
 import React, { useId } from 'react';
-import { Link } from 'react-router-dom';
+import { IoMap } from 'react-icons/io5';
 // Components
-import PaperCard from '@/components/common/PaperCard';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import CheckboxInput from '@/components/ui/CheckboxInput';
 import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 // Utils
-import { mapPath } from '@/utils/constants/routes';
-import { countsAsVisited } from '@/utils/map/visitStatus';
-import { colourInLabel, countryLine, savedWords } from '@/utils/scan/scanWords';
+import { addCountriesLabel, allOnMapWords, andList, countryLine, earlierWords, savedWords } from '@/utils/scan/scanWords';
 
-// The photo scan, step 2 (job 17): the countries the photos were taken in, each with its
-// photos and its first and last day, all ticked; "Colour in N countries" marks them visited
-// with the first day as the first visit (only when it's earlier than the one the map has: the
-// quick fill, which needs no verified email). The map: one you own or co-own.
-function ScanCountriesCard({ rows, chosen, onToggle, onAll, mapId, mapOptions, onMap, visitsByCode, saving, saved, error, onSave }) {
+// The photo scan, step 2 (job 17): the countries the photos were taken in. Only the ones new to
+// the map are ticked to add (22 Dec 2026, the user's wish: countries already on it were offered
+// "to add"); the rest are named as on the map already. "Add N countries to my map" marks the
+// ticked ones visited, each with its first photo's day as its first visit, and gives a country
+// already on the map the photos' earlier day where its first visit is later (`earlier`; the quick
+// fill, which needs no verified email). With nothing new, it says so, and offers only that
+// earlier day (`onUseDates`); Step 3 shows at once. The map: one you own or co-own. While the
+// chosen map's details load (`loading`, a map just picked too: 21 Dec 2026, the user's wish),
+// its dropdown stays and the site's loading stamp takes the countries' place. The body of its
+// step in the scan's card (ScanStep; 22 Dec 2026).
+function ScanCountriesCard({ loading = false, fresh, already, earlier, chosen, onToggle, mapId, mapOptions, onMap, saving, saved, error, onSave, onUseDates }) {
   const uid = useId();
-  const picked = rows.filter((row) => chosen.has(row.code));
-  const onMapAlready = picked.filter((row) => countsAsVisited(visitsByCode?.[row.code])).length;
+  const mapName = mapOptions.find((option) => option.value === mapId)?.name || 'your map';
 
   return (
-    <PaperCard title='The countries in your photos' titleId={`${uid}-title`} kicker='Step 2'>
-      <FormField id={`${uid}-map`} label='Colour them in on' align='start'>
+    <>
+      <FormField id={`${uid}-map`} label='Add them to' align='start'>
         <PlainOptionSelect value={mapId} onChange={(e) => onMap(e.target.value)} options={mapOptions} />
       </FormField>
-
-      <fieldset className='grid gap-2'>
-        <legend className='pb-2 font-medium'>
-          Countries ({picked.length} of {rows.length})
-        </legend>
-        <div className='grid grid-cols-2 gap-2'>
-          <Button small quiet onClick={() => onAll(true)}>
-            All of them
-          </Button>
-          <Button small quiet onClick={() => onAll(false)}>
-            None
-          </Button>
+      {loading ? (
+        <div className='grid' data-scan-map-loading>
+          <PanelEmptyState busy shape='card' icon={<IoMap />} title={`Loading ${mapName}…`} />
         </div>
+      ) : saved ? (
+        // What it did, and no way off the page here (22 Dec 2026, the user's wish: "Open the map"
+        // here led away before the photos were uploaded; Step 3's result has it)
+        <div className='grid gap-2' data-scan-saved>
+          <p role='status' className='font-medium'>
+            {savedWords(saved)}
+          </p>
+        </div>
+      ) : fresh.length ? (
+        <NewCountries uid={uid} fresh={fresh} already={already} earlier={earlier} chosen={chosen} onToggle={onToggle} mapId={mapId} saving={saving} onSave={onSave} />
+      ) : (
+        <div className='grid gap-3' data-scan-all-on-map>
+          <p className='font-medium'>{allOnMapWords(already)}</p>
+          {earlier.length ? (
+            <>
+              <p className='text-sm' data-scan-earlier>
+                {earlierWords(earlier).text}
+              </p>
+              <Button quiet busy={saving} onClick={onUseDates}>
+                {earlierWords(earlier).button}
+              </Button>
+            </>
+          ) : null}
+        </div>
+      )}
+      <InlineAlert>{error}</InlineAlert>
+    </>
+  );
+}
+
+// The countries new to the map, ticked, the ones on it already named, and the button
+function NewCountries({ uid, fresh, already, earlier, chosen, onToggle, mapId, saving, onSave }) {
+  const picked = fresh.filter((row) => chosen.has(row.code));
+  return (
+    <>
+      {/* One plain line over the ticks (22 Dec 2026, the user's report: "Countries (3 of 3)"
+          with "All of them" and "None" made no sense to anyone) */}
+      <fieldset className='grid gap-2'>
+        <legend className='pb-2' data-scan-countries-hint>
+          {fresh.length === 1 ? 'New to your map. Untick it if you don’t want it added.' : 'New to your map. Untick any you don’t want added.'}
+        </legend>
         <ul className='grid max-h-96 divide-y divide-dashed divide-poster-brown/50 overflow-y-auto border-y-2 border-dashed border-poster-brown/50 px-1'>
-          {rows.map((row) => (
+          {fresh.map((row) => (
             <li key={row.code} className='py-2' data-scan-country={row.code}>
               <CheckboxInput
                 id={`${uid}-${row.code}`}
@@ -48,10 +83,7 @@ function ScanCountriesCard({ rows, chosen, onToggle, onAll, mapId, mapOptions, o
                 onChange={() => onToggle(row.code)}
                 label={
                   <span className='grid'>
-                    <span className='font-medium'>
-                      {row.name}
-                      {countsAsVisited(visitsByCode?.[row.code]) ? <span className='text-sm font-normal opacity-80'> · on your map</span> : null}
-                    </span>
+                    <span className='font-medium'>{row.name}</span>
                     <span className='text-sm opacity-80'>{countryLine(row)}</span>
                   </span>
                 }
@@ -60,30 +92,19 @@ function ScanCountriesCard({ rows, chosen, onToggle, onAll, mapId, mapOptions, o
           ))}
         </ul>
       </fieldset>
-
+      {already.length ? (
+        <p className='text-sm' data-scan-already={already.map((row) => row.code).join(' ')}>
+          On your map already: {andList(already.map((row) => row.name))}.
+        </p>
+      ) : null}
       <p className='text-sm'>
-        Each one’s first visit is the day of its first photo, unless your map has an earlier day.
-        {onMapAlready
-          ? ` ${onMapAlready === 1 ? 'One is' : `${onMapAlready} are`} on your map already: ${onMapAlready === 1 ? 'it keeps' : 'they keep'} how ${onMapAlready === 1 ? 'it’s' : 'they’re'} marked.`
-          : ''}
+        Each one’s first visit will be the day of its first photo.
+        {earlier.length ? ` ${earlierWords(earlier).text} ${earlier.length === 1 ? 'That date is' : 'Those dates are'} used too.` : ''}
       </p>
-
-      {saved ? (
-        <div className='grid gap-2' data-scan-saved>
-          <p role='status' className='font-medium'>
-            {savedWords(saved)}
-          </p>
-          <Link to={mapPath(saved.mapId)} className='btn-paper justify-self-start'>
-            Open the map
-          </Link>
-        </div>
-      ) : (
-        <Button busy={saving} disabled={!picked.length || !mapId} onClick={onSave}>
-          {colourInLabel(picked.length)}
-        </Button>
-      )}
-      <InlineAlert>{error}</InlineAlert>
-    </PaperCard>
+      <Button busy={saving} disabled={!picked.length || !mapId} onClick={onSave}>
+        {addCountriesLabel(picked.length)}
+      </Button>
+    </>
   );
 }
 

@@ -1,5 +1,6 @@
-// A map's trips for the trip page's "All trips" (15 Dec 2026, the user's report: "on this page i
-// have no way to see my other trips or planned trips. im stuck on this one page"). Pure.
+// A map's trips for the map's trips page, where the trip page's "All trips" goes (15 Dec 2026, the
+// user's report: "on this page i have no way to see my other trips or planned trips. im stuck on
+// this one page"; a dialog until 21 Dec 2026). Pure.
 
 // Days as text compare as days ('2027-06-01'); an undated trip goes last in either group
 const byDay = (day) => day || '';

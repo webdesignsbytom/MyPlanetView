@@ -1,6 +1,6 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import TripHeader from '@/components/trips/TripHeader';
 import { putTripTravellers, updateTrip } from '@/api/travelApi';
@@ -83,7 +83,7 @@ describe('TripHeader', () => {
   // 19 Dec 2026, the user's wish: "The header needs restyling as well to match the theme. Check out
   // the other pages"
   it('draws its top as the other pages’ tops, on the page’s paper: the status between gold lines, the h1, the swash', () => {
-    const { container } = show({ onShowTrips: vi.fn() });
+    const { container } = show({ tripsHref: '/maps/map-1/trips' });
     const header = container.querySelector('[data-trip-header]');
     // No card round it; its words the ground's
     expect(header.closest('[data-atlas-card], .ticket-edge')).toBeNull();
@@ -103,21 +103,21 @@ describe('TripHeader', () => {
   });
 
   it('has no card under the top with no one to list, nothing to edit and nothing to say', () => {
-    const { container } = show({ trip: { ...TRIP, travellers: [] } });
+    const { container } = show({ trip: { ...TRIP, travellers: [] }, canEdit: false, onDelete: null });
     expect(container.querySelector('[data-trip-people]')).toBeNull();
   });
 
-  // 15 Dec 2026, the user's report: "on this page i have no way to see my other trips or planned trips"
-  it('puts “All trips” beside the way back, for someone who can open the map', () => {
-    const onShowTrips = vi.fn();
-    const { container } = show({ onShowTrips });
+  // 15 Dec 2026, the user's report: "on this page i have no way to see my other trips or planned
+  // trips"; since 21 Dec 2026 (the user's wish) a link to the map's trips page, no longer a dialog
+  it('puts “All trips” beside the way back, a link to the map’s trips page', () => {
+    const { container } = show({ tripsHref: '/maps/map-1/trips' });
     const nav = container.querySelector('nav[data-trip-nav]');
     expect(nav.getAttribute('aria-label')).toBe('Trips');
     const all = nav.querySelector('[data-all-trips]');
     expect([...nav.children].map((el) => el.textContent)).toEqual(['Back to Charlie & Alex', 'All trips']);
-    expect(all.getAttribute('aria-haspopup')).toBe('dialog');
-    fireEvent.click(all);
-    expect(onShowTrips).toHaveBeenCalledTimes(1);
+    expect(all.tagName).toBe('A');
+    expect(all.getAttribute('href')).toBe('/maps/map-1/trips');
+    expect(all.getAttribute('aria-haspopup')).toBeNull();
   });
 
   it('has no “All trips” without its list', () => {
@@ -254,14 +254,19 @@ describe('TripHeader', () => {
   });
 
   it('has no perforation with one half alone, and keeps the maps half while the trip is edited', async () => {
-    const { container } = show({ trip: { ...TRIP, travellers: [] }, myMaps: <section data-my-maps-half /> });
-    const ticket = container.querySelector('[data-trip-people]');
+    const viewer = show({ trip: { ...TRIP, travellers: [] }, canEdit: false, onDelete: null, myMaps: <section data-my-maps-half /> });
+    const ticket = viewer.container.querySelector('[data-trip-people]');
     expect(ticket.querySelector('[data-trip-people-part="who"]')).toBeNull();
     expect(ticket.querySelector('[data-ticket-notch]')).toBeNull();
     expect(ticket.querySelector('[data-trip-people-maps]').className).not.toContain('border-dashed');
+    viewer.unmount();
+    const { container } = show({ myMaps: <section data-my-maps-half /> });
     fireEvent.click(screen.getByLabelText('Edit trip'));
     expect(container.querySelector('[data-trip-edit-card]')).toBeTruthy();
+    // Who went goes while the form shows; the maps half stays, alone, with no perforation
+    expect(container.querySelector('[data-trip-people-part="who"]')).toBeNull();
     expect(container.querySelector('[data-trip-people] [data-my-maps-half]')).toBeTruthy();
+    expect(container.querySelector('[data-trip-people] [data-ticket-notch]')).toBeNull();
   });
 
   it('cancels editing', async () => {
@@ -270,5 +275,181 @@ describe('TripHeader', () => {
     fireEvent.click(await screen.findByText('Cancel'));
     expect(screen.queryByLabelText(/^Title/)).toBeNull();
     expect(screen.getByLabelText('Edit trip')).toBeTruthy();
+  });
+});
+
+// 21 Dec 2026, the user's wish: "add the country/s and contenent/s to the hero below the title"
+describe('TripHeader’s places', () => {
+  const stop = (countryCode) => ({ id: countryCode, countryCode });
+
+  it('names its countries and continents under the title, each once in the stops’ order, before the dates', () => {
+    const { container } = show({ trip: { ...TRIP, stops: [stop('US'), stop('MX'), stop('US'), stop('JP')] } });
+    const places = container.querySelector('[data-trip-places]');
+    expect(places.querySelector('[data-trip-countries]').textContent).toBe('United States, Mexico and Japan');
+    expect(places.querySelector('[data-trip-continents]').textContent).toBe('North America and Asia');
+    // Read out as one sentence; its marks are pictures
+    expect(places.textContent).toBe('United States, Mexico and Japan·, in North America and Asia');
+    for (const icon of places.querySelectorAll('svg')) expect(icon.getAttribute('aria-hidden')).toBe('true');
+    const swash = container.querySelector('h1').nextElementSibling;
+    expect(swash.nextElementSibling).toBe(places);
+    expect(places.nextElementSibling).toBe(container.querySelector('[data-trip-dates]'));
+  });
+
+  it('says a UK nation, a region and a special place by their own names', () => {
+    const { container } = show({ trip: { ...TRIP, stops: [stop('XC'), stop('XB'), stop('XN')] } });
+    expect(container.querySelector('[data-trip-countries]').textContent).toBe('Scotland, Bali and North Pole');
+    // The North Pole is on no continent
+    expect(container.querySelector('[data-trip-continents]').textContent).toBe('Europe and Asia');
+  });
+
+  it('has no line with no stops', () => {
+    expect(show().container.querySelector('[data-trip-places]')).toBeNull();
+    expect(show({ trip: { ...TRIP, stops: [] } }).container.querySelector('[data-trip-places]')).toBeNull();
+  });
+});
+
+// 21 Dec 2026, the user's wish: "i want a plus icon to add more people to a trip"
+describe('TripHeader’s people who came along', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('gives an editor a round plus beside “Who went” that opens a box for a name', () => {
+    const { container } = show();
+    const plus = container.querySelector('[data-trip-add-companion]');
+    expect(plus.getAttribute('aria-label')).toBe('Add someone who came along');
+    expect(plus.getAttribute('aria-expanded')).toBe('false');
+    expect(plus.className).toContain('rounded-full');
+    expect(plus.className).toContain('btn-paper');
+    // Level with the heading
+    expect(plus.parentElement.querySelector('[data-ticket-part-heading]')).toBeTruthy();
+    expect(container.querySelector('[data-trip-companion-field]')).toBeNull();
+    fireEvent.click(plus);
+    const field = container.querySelector('[data-trip-companion-field]');
+    expect(plus.getAttribute('aria-expanded')).toBe('true');
+    expect(plus.getAttribute('aria-controls')).toBe(field.id);
+    expect(plus.getAttribute('aria-label')).toBe('Stop adding people');
+    expect(plus.getAttribute('data-trip-add-companion')).toBe('cancel');
+    expect(plus.className).toContain('btn-danger');
+    expect(document.activeElement).toBe(screen.getByLabelText('Someone who came along'));
+    fireEvent.click(plus);
+    expect(container.querySelector('[data-trip-companion-field]')).toBeNull();
+  });
+
+  it('saves a name typed, with Enter or the plus, and keeps the box open for the next', async () => {
+    const updated = { ...TRIP, companions: ['Lena'] };
+    updateTrip.mockResolvedValue({ trip: updated });
+    const { container, onChanged } = show();
+    fireEvent.click(container.querySelector('[data-trip-add-companion]'));
+    const box = screen.getByLabelText('Someone who came along');
+    fireEvent.change(box, { target: { value: '  Lena ' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    await waitFor(() => expect(onChanged).toHaveBeenCalledWith(updated));
+    expect(updateTrip).toHaveBeenCalledWith('trip-1', { companions: ['Lena'] });
+    await waitFor(() => expect(box.value).toBe(''));
+    expect(container.querySelector('[data-trip-companion-field]')).toBeTruthy();
+    fireEvent.change(box, { target: { value: 'Tom' } });
+    fireEvent.click(container.querySelector('[data-trip-companion-add]'));
+    await waitFor(() => expect(updateTrip).toHaveBeenCalledTimes(2));
+    expect(updateTrip).toHaveBeenLastCalledWith('trip-1', { companions: ['Tom'] });
+  });
+
+  it('saves nothing for a name already there, whatever its capitals', () => {
+    const { container } = show({ trip: { ...TRIP, companions: ['Lena'] } });
+    fireEvent.click(container.querySelector('[data-trip-add-companion]'));
+    const box = screen.getByLabelText('Someone who came along');
+    fireEvent.change(box, { target: { value: 'LENA' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(updateTrip).not.toHaveBeenCalled();
+    expect(box.value).toBe('');
+  });
+
+  it('keeps the name typed and says why when it can’t be saved', async () => {
+    updateTrip.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Write up to 20 names of people who came along, each a line of text.' }));
+    const { container } = show();
+    fireEvent.click(container.querySelector('[data-trip-add-companion]'));
+    const box = screen.getByLabelText('Someone who came along');
+    fireEvent.change(box, { target: { value: 'Lena' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect((await screen.findByRole('alert')).textContent).toBe('Write up to 20 names of people who came along, each a line of text.');
+    expect(box.value).toBe('Lena');
+  });
+
+  it('shows the people who came along after the map’s travellers, each with a cross to take them off', async () => {
+    const updated = { ...TRIP, companions: ['Tom'] };
+    updateTrip.mockResolvedValue({ trip: updated });
+    const { container, onChanged } = show({ trip: { ...TRIP, companions: ['Lena', 'Tom'] } });
+    const group = screen.getByRole('group', { name: 'Who went' });
+    const tags = [...group.querySelectorAll('[data-trip-companion]')];
+    expect(tags.map((tag) => tag.getAttribute('data-trip-companion'))).toEqual(['Lena', 'Tom']);
+    // After the travellers' chips, in their row
+    const chips = group.querySelectorAll('[data-traveller-chip]');
+    expect(chips[chips.length - 1].compareDocumentPosition(tags[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(tags[0].parentElement).toBe(chips[0].parentElement);
+    fireEvent.click(screen.getByLabelText('Take Lena off the trip'));
+    await waitFor(() => expect(onChanged).toHaveBeenCalledWith(updated));
+    expect(updateTrip).toHaveBeenCalledWith('trip-1', { companions: ['Tom'] });
+    expect(container.querySelector('[data-trip-companion-field]')).toBeNull();
+  });
+
+  it('shows them to a viewer with nothing to change, and no plus', () => {
+    const { container } = show({ trip: { ...TRIP, companions: ['Lena'] }, canEdit: false, onShare: null, onDelete: null });
+    expect(container.querySelector('[data-trip-companion="Lena"]').textContent).toBe('Lena');
+    expect(container.querySelector('[data-trip-companion-remove]')).toBeNull();
+    expect(container.querySelector('[data-trip-add-companion]')).toBeNull();
+  });
+
+  it('lists them for a viewer when none of the map’s travellers went', () => {
+    const { container } = show({ trip: { ...TRIP, travellerIds: [], travellers: [], companions: ['Lena'] }, canEdit: false, onDelete: null });
+    const who = container.querySelector('[data-trip-people-part="who"]');
+    expect(who.querySelector('[data-ticket-part-heading]').textContent).toBe('Who went');
+    expect(who.querySelector('[data-trip-companion="Lena"]')).toBeTruthy();
+  });
+
+  it('gives an unverified editor no plus', () => {
+    const { container } = show({ canEdit: false, locked: true, onShare: null, onDelete: null });
+    expect(container.querySelector('[data-trip-add-companion]')).toBeNull();
+  });
+});
+
+// 21 Dec 2026, the user's wish: "this page should have a image on the right in the hero taken from
+// the trips photo list, a random one each time"
+describe('TripHeader’s photo', () => {
+  const picture = { id: 'p-1', kind: 'PHOTO', caption: 'Sunset over Florence', displayUrl: 'florence.jpg', thumbUrl: 'florence-thumb.jpg' };
+
+  // 22 Dec 2026, the user's wish: "a combination of these country stamps and the little stamps"
+  it('puts the photo’s country’s stamp on its print’s bottom corner, inside it on a phone, where its country has one', () => {
+    const stamp = show({ picture: { ...picture, countryCode: 'IT' } }).container.querySelector('[data-trip-hero-photo] svg[data-trip-hero-stamp="IT"]');
+    expect(stamp.getAttribute('aria-hidden')).toBe('true');
+    expect(stamp.textContent).toContain('ROME');
+    expect(stamp.getAttribute('class').split(' ')).toEqual(expect.arrayContaining(['left-0', 'sm:left-[-4%]', 'stamp-cream-in-dark']));
+    cleanup();
+    expect(show({ picture: { ...picture, countryCode: 'BD' } }).container.querySelector('[data-trip-hero-stamp]')).toBeNull();
+  });
+
+  it('puts one of the trip’s photos on a print beside the title, under a postmark, named by its caption', () => {
+    const { container } = show({ picture });
+    const print = container.querySelector('[data-trip-hero-photo="p-1"]');
+    expect(print.querySelector('img').getAttribute('src')).toBe('florence.jpg');
+    expect(print.querySelector('img').getAttribute('alt')).toBe('Sunset over Florence');
+    expect(print.querySelector('.deckle-print')).toBeTruthy();
+    const postmark = print.querySelector('[data-trip-hero-postmark]');
+    expect(postmark.getAttribute('aria-hidden')).toBe('true');
+    // Inside the print's corner on a phone, where the print is the column's whole width (hanging
+    // past it made the page wider than the screen), over its edge from sm
+    expect(postmark.getAttribute('class').split(' ')).toEqual(expect.arrayContaining(['right-0', 'sm:right-[-4%]']));
+    // No country, no country stamp
+    expect(print.querySelector('[data-trip-hero-stamp]')).toBeNull();
+    // In the header, beside the words from lg
+    expect(print.closest('header[data-trip-header]')).toBeTruthy();
+    expect(print.parentElement.className).toContain('lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]');
+  });
+
+  it('names a photo with no caption as one from the trip, and shows none with no photo or while editing', async () => {
+    const { container, unmount } = show({ picture: { ...picture, caption: null } });
+    expect(container.querySelector('[data-trip-hero-photo] img').getAttribute('alt')).toBe(`A photo from ${TRIP.title}`);
+    fireEvent.click(screen.getByLabelText('Edit trip'));
+    await screen.findByText('Cancel');
+    expect(container.querySelector('[data-trip-hero-photo]')).toBeNull();
+    unmount();
+    expect(show().container.querySelector('[data-trip-hero-photo]')).toBeNull();
   });
 });

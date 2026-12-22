@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.js';
+import { test, expect, HOME_TITLE } from './fixtures.js';
 
 // What members say, and the countries coloured in (docs/JOBS.md job 15; docs/API.md "Community
 // counts"). Mock mode counts the store's maps and 48,173 more of other people's; the quotes and
@@ -96,7 +96,7 @@ test.describe('What members say', () => {
   test('below the minimum, neither page says a count', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('mpv:mockColouredIn', '0'));
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Picture Your Travel' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: HOME_TITLE })).toBeVisible();
     expect(await countAnswered(page)).toEqual({ countriesColouredIn: null });
     await expect(page.locator('[data-community-count]')).toHaveCount(0);
     await page.goto('/pricing');
@@ -107,6 +107,17 @@ test.describe('What members say', () => {
 
   test.describe('the test site’s samples', () => {
     test.use({ memberSamples: true });
+
+    // Audit 2 (22 Dec 2026), D1: WCAG 2.2's 24 px target size, on a phone too
+    test('the review links on the Pricing page are 24 px tall at least', { tag: '@phone' }, async ({ page }) => {
+      await page.goto('/pricing');
+      const card = page.getByRole('region', { name: 'What members say' });
+      const links = card.getByRole('link', { name: /opens in a new tab/ });
+      await expect(links.first()).toBeVisible();
+      const heights = await links.evaluateAll((all) => all.map((link) => link.getBoundingClientRect().height));
+      expect(heights.length).toBeGreaterThan(1);
+      for (const height of heights) expect(height).toBeGreaterThanOrEqual(24);
+    });
 
     test('fill the Pricing page and the home page while there’s nothing real yet', { tag: '@phone' }, async ({ page }) => {
       await page.goto('/pricing');

@@ -225,3 +225,14 @@ Listed here so nothing is missed. The details are in `docs/launch/LAUNCH-CHECKLI
 - **Through the whole model:** every press goes to the state underneath; a model's card opens only from the list (the round stamp at the top left).
 
 **Until then:** the whole picture takes the press and opens the model's card; the states under it can still be opened from the list. Models lower down the map are drawn in front of the ones above them (built 15 Dec 2026). When this is built, `countryMap.spec.js` "a model lower down the map is drawn in front of the ones above it" checks which picture a press lands on, so it changes with it.
+
+## 8. Audit 2's open questions (22 Dec 2026)
+
+Every job in [audit2.md](audit2.md) is done. These are the choices it asked you about, each built with the default below; say if you want any changed.
+
+- **"On this day" photo links (S3):** an email's photo link works for **30 days** after the email is sent (`PHOTO_LINK_DAYS`, `server/src/utils/onThisDay.js`), and stops at once if the photo is hidden or its map goes in the bin. The other choices were a year, or for as long as the photo exists.
+- **The guides' share pictures (E2):** each published country guide shares its travel poster, framed in cream over a blurred band of the same poster; each month page shares three posters of its best countries. The landmark photos are only 480 px wide, too small for a 1200 × 630 picture. They're in `client/public/brand/countries/` and `brand/months/`: have a look. After a guide or month is checked, run `node images/src/tools/guide-share-pictures.mjs` from the repo root (a unit test fails until it's run).
+- **The security policy (E3):** it now also allows the site's own subdomains (`https://*.myplanetview.me`) for the API, images and videos, so moving the API to `api.myplanetview.me` and the bucket to its custom domain (todo items 14 and 16) can't block the site. Once both have moved, the old hosts (`my-planet-view.vercel.app`, `*.r2.dev`) come out of `.htaccess` and `netlify.toml`.
+- **The design lab's colours (B2):** the house-rules check skips `utils/designLab/shareCardDesigns.js` only, as it draws on a canvas, like the home globe. Other design-lab files are still checked.
+- **`npm audit` (S4):** `overrides` in `server/package.json` lift `effect` and `mysql2` inside the Prisma CLI to patched versions, and the seed's `sharp` is 0.35.6: 0 issues. Take the overrides out when Prisma 7 ships its own fix.
+- **The globe's picture (P1):** the 2.1 MB `earth.jpg` is now two WebP copies (302 KB, and 81 KB for a small globe). The hand-coloured source moved to `WorkTop/Design Files/MyPlanetView/home-globe/earth.jpg`.

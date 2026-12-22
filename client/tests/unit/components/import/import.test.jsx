@@ -146,7 +146,8 @@ describe('ImportProgressCard', () => {
     expect(container.querySelector('[data-import-stage]').getAttribute('data-import-stage')).toBe('photos');
     expect(container.querySelector('[role="status"]').textContent).toBe('Bringing the photos…');
     expect(container.textContent).toContain('Bringing your travels');
-    expect(container.querySelector('progress').value).toBe(50);
+    expect(container.querySelector('progress')).toBeNull();
+    expect(screen.getByRole('progressbar', { name: 'Photos brought' }).getAttribute('aria-valuenow')).toBe('50');
     expect(container.textContent).toContain('Trips: 2 trips of 2 (1 was there already)');
     expect(container.querySelector('[data-import-photos]').getAttribute('data-import-photos')).toBe('40');
     expect(container.textContent).toContain('Photos: 40 photos of 100, 5 there already, 3 left out');

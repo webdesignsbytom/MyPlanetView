@@ -14,7 +14,9 @@ import HomeView from '@/components/home/HomeView';
 
 // The home page (29 Nov 2026, the user's wish: the draft at /dev/home with its picture 19 made
 // the real one): its own bar, the travel collage behind the title, and the turning globe
-// (HomeView). How it works, who it's for and the privacy promise are on the About page.
+// (HomeView); since 21 Dec 2026 (the user's wish: "made for perfect seo", showing off the
+// features) what the site is, its features with pictures of the site, the plans, a few questions
+// and the footer under it (HomeSections). Why it exists and who runs it are on the About page.
 const HomePage = React.memo(() => {
   const pageHelmet = helmetData[HOME_PAGE_URL];
 

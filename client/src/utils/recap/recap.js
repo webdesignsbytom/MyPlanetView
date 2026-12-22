@@ -4,6 +4,10 @@
 // calendar year's, or the year since a birthday's (8 Dec 2026: `year` null, its days `from` and
 // `to`; utils/recap/lookBacks.js).
 import { getRangeRecap, getYearRecap } from '@/api/travelApi';
+import { recapStats } from './recapStats';
+import { tripDates } from '@/utils/shareCard/cardOptions';
+import { countryName } from '@/utils/map/countries';
+import { isSpecialPlace } from '@/utils/map/specialPlaces';
 
 /** The year to show: last year in January, this year otherwise. */
 export const recapYearFor = (now = new Date()) => (now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear());
@@ -17,6 +21,26 @@ export const recapHasAnything = (recap) =>
 
 const word = (n, one, many) => (n === 1 ? one : many);
 
+/**
+ * The map's tag's stamp and line (RecapTag; 22 Dec 2026, the user's pick of the design lab's
+ * passport-page tag): an entry stamp for the year's first new country, else the country of its
+ * first stamped landmark or its most photographed one, with the year where the date goes (null with
+ * none of them); and the year's new stamps (its new countries' and its landmarks') and photos, in
+ * words ('' with neither).
+ */
+export function recapTagParts(recap, year) {
+  const code = recap?.newCountries?.[0] ?? recap?.stamps?.landmarks?.[0]?.countryCode ?? recap?.topCountries?.[0]?.countryCode ?? null;
+  const stamps = (recap?.newCountries?.length ?? 0) + (recap?.stamps?.count ?? 0);
+  const photos = recap?.photos ?? 0;
+  const words = [
+    stamps ? `${stamps.toLocaleString('en-GB')} new ${word(stamps, 'stamp', 'stamps')}` : null,
+    photos ? `${photos.toLocaleString('en-GB')} ${word(photos, 'photo', 'photos')}` : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  return { stamp: code ? { code, foot: String(year) } : null, words };
+}
+
 /** The slides, in order: only those with something to show, the share card last. */
 export function recapSlides(recap) {
   if (!recapHasAnything(recap)) return [];
@@ -25,6 +49,8 @@ export function recapSlides(recap) {
   if (recap.photos || recap.videos) slides.push('photos');
   if (recap.stamps?.count) slides.push('stamps');
   if (recap.trips.length || recap.moments) slides.push('trips');
+  // The year in numbers (22 Dec 2026, the user's wish), when there are two or more to show
+  if (recapStats(recap).length > 1) slides.push('stats');
   slides.push('share');
   return slides;
 }
@@ -36,6 +62,27 @@ export function recapSlides(recap) {
  * world (a one-country year on that country's own map, neighbours cropped round them). The year
  * since a birthday is the year at `age` (8 Dec 2026: "My year at 34").
  */
+// What the year cover's designs draw (ticketCards.js; 22 Dec 2026): the year big with "My year in
+// travel" under it, its trips (each with its month, days and countries) and its countries (each
+// with the month first reached that year, the server's `firstReached`, and whether it was new)
+const firstMonthOf = (on) => (on ? Number(String(on).slice(5, 7)) - 1 : null);
+function recapTicket(recap, { ofYear, age }) {
+  const reached = new Map((recap.firstReached || []).map((row) => [row.countryCode, row.on]));
+  const fresh = new Set(recap.newCountries || []);
+  const counted = (recap.places || []).filter((code) => !isSpecialPlace(code) && countryName(code));
+  return {
+    title: ofYear ? String(recap.year) : `My year at ${age}`,
+    tagline: ofYear ? 'My year in travel' : '',
+    trips: (recap.trips || []).map((trip) => ({
+      title: trip.title,
+      month: firstMonthOf(trip.startDate) ?? firstMonthOf(reached.get(trip.countryCodes?.[0])),
+      dates: tripDates(trip.startDate, trip.endDate),
+      places: (trip.countryCodes || []).map((code) => countryName(code)).filter(Boolean),
+    })),
+    countries: counted.map((code) => ({ code, name: countryName(code), month: firstMonthOf(reached.get(code)), isNew: fresh.has(code) })),
+  };
+}
+
 export function recapCardOptions(recap, map, design = null, { closeUp = false, age = null } = {}) {
   const stats = [{ value: recap.countries, label: word(recap.countries, 'country', 'countries') }];
   if (recap.newCountries.length) stats.push({ value: recap.newCountries.length, label: word(recap.newCountries.length, 'new country', 'new countries') });
@@ -45,6 +92,8 @@ export function recapCardOptions(recap, map, design = null, { closeUp = false, a
   const countries = `${recap.countries} ${word(recap.countries, 'country', 'countries')}`;
   const ofYear = recap.year !== null && recap.year !== undefined;
   return {
+    kind: 'year',
+    ticket: recapTicket(recap, { ofYear, age }),
     kicker: map.name,
     title: ofYear ? `${recap.year} in travel` : `My year at ${age}`,
     highlight: recap.places,

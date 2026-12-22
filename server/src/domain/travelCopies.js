@@ -293,6 +293,7 @@ export const findTripsToCopy = (ids, mapId) =>
       id: true,
       title: true,
       description: true,
+      companions: true,
       status: true,
       startDate: true,
       endDate: true,

@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 // Utils
 import { POSTCARD_STYLE_CHOICES } from '@/utils/postcards/postcardRules';
 import { paletteFor } from '@/utils/postcards/drawPostcard';
+import { CHOICE_LABEL, postcardChoice } from '@/utils/postcards/postcardLook';
 
 /**
  * The postcard's style (26 Nov 2026): Classic, Vintage, Airmail or Night, each a radio card with a
@@ -12,8 +13,9 @@ function PostcardStylePicker({ value, onChange, disabled = false }) {
   const uid = useId();
   return (
     <fieldset className='grid gap-2'>
-      <legend className='text-sm font-medium'>Style</legend>
-      <div className='grid grid-cols-2 gap-2 sm:grid-cols-4'>
+      {/* Its ticket names it (PostcardPartTicket) */}
+      <legend className='sr-only'>Style</legend>
+      <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
         {POSTCARD_STYLE_CHOICES.map((choice) => {
           const p = paletteFor(choice.value);
           const chosen = value === choice.value;
@@ -21,9 +23,7 @@ function PostcardStylePicker({ value, onChange, disabled = false }) {
             <label
               key={choice.value}
               data-postcard-style={choice.value}
-              className={`relative grid cursor-pointer content-start gap-1 border-2 p-2 transition has-[:focus-visible:not([data-pointer-focus])]:outline-2 has-[:focus-visible:not([data-pointer-focus])]:outline-colour6 ${
-                chosen ? 'paper-aged border-poster-red shadow-paper' : 'border-dashed border-poster-brown/60 hover:border-solid hover:border-poster-brown'
-              }`}
+              className={`${postcardChoice(chosen)} ${CHOICE_LABEL} justify-start! text-left`}
             >
               <input
                 type='radio'
@@ -38,13 +38,15 @@ function PostcardStylePicker({ value, onChange, disabled = false }) {
               <span
                 aria-hidden='true'
                 data-keep-colour=''
-                className='grid aspect-[3/2] place-items-center border-4 font-travel text-sm'
+                className='grid h-6 w-9 place-items-center border-2 text-2xs'
                 style={{ background: p.paper, borderColor: choice.value === 'airmail' ? p.stripes[0] : p.edge, color: p.lettering }}
               >
                 Aa
               </span>
-              <span className='font-travel text-sm uppercase leading-tight tracking-wide'>{choice.label}</span>
-              <span className='text-2xs opacity-80'>{choice.hint}</span>
+              <span className='grid leading-tight'>
+                <span>{choice.label}</span>
+                <span className='text-2xs font-normal opacity-80'>{choice.hint}</span>
+              </span>
             </label>
           );
         })}

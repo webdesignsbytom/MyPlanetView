@@ -27,6 +27,22 @@ describe('PATCH /api/photos/:photoId', () => {
     expect(db().visits.find((v) => v.mapId === HOME_MAP && v.countryCode === 'BE')).toMatchObject({ source: 'PHOTO' });
   });
 
+  // 22 Dec 2026: the day it was taken dates its new country, and a new date moves its country's
+  // earlier, as the server's; a visit taken off by hand isn't put back
+  it('dates a country it’s given, says when it’s new, and moves the date for an earlier one', async () => {
+    db().visits = db().visits.filter((v) => !(v.mapId === HOME_MAP && v.countryCode === 'CL'));
+    photo('photo-dam').takenAt = '2016-03-03T23:30:00Z';
+    const given = await patch('/api/photos/photo-dam', { countryCode: 'CL', takenOn: '2016-03-04' });
+    expect(given.data.newPlace).toBe('CL');
+    expect(db().visits.find((v) => v.mapId === HOME_MAP && v.countryCode === 'CL')).toMatchObject({ source: 'PHOTO', firstVisitedOn: '2016-03-04' });
+    expect((await patch('/api/photos/photo-dam', { caption: 'Santiago' })).data.newPlace).toBeNull();
+    await patch('/api/photos/photo-dam', { takenAt: '2010-09-09T12:00:00Z' });
+    expect(db().visits.find((v) => v.mapId === HOME_MAP && v.countryCode === 'CL').firstVisitedOn).toBe('2010-09-09');
+    db().visits = db().visits.filter((v) => !(v.mapId === HOME_MAP && v.countryCode === 'CL'));
+    await patch('/api/photos/photo-dam', { takenAt: '2009-01-01T12:00:00Z' });
+    expect(db().visits.some((v) => v.mapId === HOME_MAP && v.countryCode === 'CL')).toBe(false);
+  });
+
   // 15 Dec 2026, the user's wish: "display and image tags and allow people to add new tags"
   it('sets its tags as the server does, the whole list, and shows them to a viewer too', async () => {
     expect((await get('/api/photos/photo-dam')).data.photo.tags).toEqual([]);

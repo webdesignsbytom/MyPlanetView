@@ -10,8 +10,11 @@ import ConfirmModal from '@/components/modals/ConfirmModal';
 import FormField from '@/components/ui/FormField';
 import PasswordInput from '@/components/ui/PasswordInput';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import LeavingChoices from './LeavingChoices';
 import { AccountAlert, BUTTON_SIZE, FORM_BUTTONS, PARTS } from './accountParts';
+// Icons
+import { IoMap } from 'react-icons/io5';
 // Utils
 import { DELETE_MAP, defaultChoiceFor, leavingPlanFrom } from '@/utils/plans/leaving';
 
@@ -124,10 +127,7 @@ function AccountDeleteSection() {
             {optionsError}
           </p>
         ) : (
-          <div className='grid place-items-center' role='status'>
-            <LoadingSpinner />
-            <span className='sr-only'>Loading your maps…</span>
-          </div>
+          <PanelEmptyState busy shape='card' icon={<IoMap />} title='Loading your maps…' />
         )}
       </div>
 

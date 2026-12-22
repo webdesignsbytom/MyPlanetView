@@ -8,6 +8,8 @@ import TextInput from '@/components/ui/TextInput';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import GroupedOptionSelect from '@/components/ui/GroupedOptionSelect';
 import Button from '@/components/common/Button';
+import MapIconButton from '@/components/map/MapIconButton';
+import { FaTrashAlt } from 'react-icons/fa';
 import InlineAlert from '@/components/common/InlineAlert';
 import TripDateInput from './TripDateInput';
 // Utils
@@ -20,7 +22,7 @@ import { countryOptionGroupsFor } from '@/utils/map/countries';
 // a row in the narrow card but the days side by side, the days the planner's calendar boxes saying
 // "Arrive" and "Leave" while empty (TripDateInput), and the moment form's small buttons, Cancel
 // the red and the save the navy; it starts with the focus on its country.
-function TripStopForm({ initial = {}, onSubmit, onCancel, submitLabel = 'Add stop', idPrefix = 'stop', planner = false }) {
+function TripStopForm({ initial = {}, onSubmit, onCancel, submitLabel = 'Add stop', idPrefix = 'stop', planner = false, onRemove = null, removeLabel = 'Remove stop' }) {
   const [form, setForm] = useState({
     countryCode: initial.countryCode || '',
     landmarkId: initial.landmarkId || '',
@@ -92,7 +94,7 @@ function TripStopForm({ initial = {}, onSubmit, onCancel, submitLabel = 'Add sto
       <FormField id={`${idPrefix}-place`} align={align} label='Town or place'>
         <TextInput value={form.placeName} onChange={set('placeName')} maxLength={120} />
       </FormField>
-      <div className={`grid gap-3 ${planner ? 'grid-cols-2' : 'sm:grid-cols-2'}`} data-stop-form-days=''>
+      <div className={`grid gap-3 ${planner ? 'grid-cols-1 min-[30rem]:grid-cols-2' : 'sm:grid-cols-2'}`} data-stop-form-days=''>
         <FormField id={`${idPrefix}-arrive`} align={align} label='Arrive'>
           <DateInput type='date' value={form.arriveOn} onChange={set('arriveOn')} placeholder={planner ? 'Arrive' : undefined} />
         </FormField>
@@ -105,7 +107,8 @@ function TripStopForm({ initial = {}, onSubmit, onCancel, submitLabel = 'Add sto
       </FormField>
       <InlineAlert>{error}</InlineAlert>
       {planner ? (
-        <div className='grid grid-row justify-end gap-2' data-stop-form-buttons=''>
+        // Cancel and the save share the row; `onRemove` (a stop being edited) puts a bin, an icon alone, at its right
+        <div className={`grid items-center gap-2 ${onRemove ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]' : 'grid-cols-2'}`} data-stop-form-buttons=''>
           {onCancel ? (
             <Button small danger onClick={onCancel}>
               Cancel
@@ -114,6 +117,11 @@ function TripStopForm({ initial = {}, onSubmit, onCancel, submitLabel = 'Add sto
           <Button small quiet type='submit' busy={saving}>
             {submitLabel}
           </Button>
+          {onRemove ? (
+            <MapIconButton danger small label={removeLabel} onClick={onRemove}>
+              <FaTrashAlt aria-hidden='true' />
+            </MapIconButton>
+          ) : null}
         </div>
       ) : (
         <div className='grid grid-row justify-end gap-2' data-stop-form-buttons=''>

@@ -2,7 +2,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 // Components
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
-import { INPUT_SURFACE_CLASS } from '@/components/ui/TextInput';
+import TextInput from '@/components/ui/TextInput';
 // Utils
 import { findPlace, matchPlaces } from '@/utils/map/goToCountry';
 import { COUNTRY_BY_CODE, countryName } from '@/utils/map/countries';
@@ -59,8 +59,8 @@ function GoToCountryDialog({ splitUk = false, onGo, onClose }) {
           Country or its code
         </label>
         <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-2'>
-          <input
-            ref={inputRef}
+          <TextInput
+            refProp={inputRef}
             id={`${id}-input`}
             type='text'
             role='combobox'
@@ -71,8 +71,8 @@ function GoToCountryDialog({ splitUk = false, onGo, onClose }) {
             aria-expanded={matches.length > 0}
             aria-controls={listId}
             aria-activedescendant={active >= 0 && matches[active] ? `${id}-option-${matches[active]}` : undefined}
-            aria-describedby={[hintId, error ? errorId : null].filter(Boolean).join(' ')}
-            aria-invalid={error ? 'true' : undefined}
+            ariaDescribedBy={[hintId, error ? errorId : null].filter(Boolean).join(' ')}
+            ariaInvalid={Boolean(error)}
             value={text}
             onChange={(e) => {
               setText(e.target.value);
@@ -81,7 +81,6 @@ function GoToCountryDialog({ splitUk = false, onGo, onClose }) {
             }}
             onKeyDown={onKeyDown}
             placeholder='France, or FR'
-            className={INPUT_SURFACE_CLASS}
           />
           <Button type='submit'>Go</Button>
         </div>

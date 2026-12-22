@@ -30,6 +30,7 @@ import {
   INFO_CIRCLE_ICON,
   MAP_MARKED_ICON,
   PASSPORT_ICON,
+  PLANE_ICON,
   QUESTION_CIRCLE_ICON,
   SIGN_IN_ICON,
   SIGN_OUT_ICON,
@@ -41,7 +42,7 @@ import {
 } from '@/utils/data/svgIcons';
 import { prefetchRoute } from '@/utils/navigation/prefetchRoute';
 import SvgIcon from '@/components/common/SvgIcon';
-import SiteStamp from './SiteStamp';
+import SiteName from './SiteName';
 // The bar's look, scoped to [data-site-bar]
 import '@/styles/siteBar.css';
 
@@ -122,6 +123,8 @@ function SiteNavLink({ path, label, current, end = false, icon = null, news = fa
  * each its icon in a ring and an arrow, the page you're on burgundy with a gold edge).
  * Since 20 Dec 2026 (the user's wishes): the menu button a gold burger or cross alone, no words or
  * pill; the chosen pill's icon with no ring, its arrow its edge's gold; no arrow on Logout.
+ * Since 21 Dec 2026 (the user's pick from the design lab): the name a small round seal beside the
+ * name and "Travel map" (SiteName), in place of the rubber stamp.
  */
 export default function SiteHeader({ current = null }) {
   const { user, logout } = useAuth();
@@ -157,8 +160,18 @@ export default function SiteHeader({ current = null }) {
         Skip to main content
       </a>
       <Link to={HOME_PAGE_URL} className='wordmark' aria-label={`${CompanyName} homepage`}>
-        <SiteStamp />
+        <SiteName />
       </Link>
+      {/* A dashed flight path with a plane across the room between the name's stub and the links,
+          on a wide screen (21 Dec 2026, the user's wish: the bar more in the site's theme), two
+          diamonds on it, evenly spaced, as the stops made on the way (the same day, the user's wish) */}
+      <span aria-hidden='true' className='bar-route' data-bar-route=''>
+        <span className='bar-route-stops'>
+          <span data-bar-stop='' />
+          <span data-bar-stop='' />
+        </span>
+        <SvgIcon icon={PLANE_ICON} />
+      </span>
       {/* A burger while the menu is shut, a cross while it's open, no words (20 Dec 2026, the
           user's wish); named "Menu" for screen readers, aria-expanded saying which */}
       <button

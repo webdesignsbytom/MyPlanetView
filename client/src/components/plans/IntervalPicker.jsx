@@ -17,26 +17,43 @@ const capitalised = (words) => (words ? words[0].toUpperCase() + words.slice(1) 
 // worked out from `prices`.
 // `look='buttons'` (the account page's plan, 20 Dec 2026, its sections in the site's style): the
 // two as the site's choice buttons instead, the blue one and the chosen one burgundy, side by side
-// at their own size, the legend in the account's part look.
+// at their own size, the legend in the account's part look. What a year saves goes in gold on a
+// line of its own under the Yearly button, never inside it (21 Dec 2026, the user's wish), and
+// describes its radio (`aria-describedby`), so a screen reader still hears it with the choice.
 function IntervalPicker({ value, onChange, name, legend = 'How do you want to pay?', prices = null, currency, yearlyHint, disabled = false, look = 'cards' }) {
   const hints = { YEAR: capitalised(yearlyHint === undefined ? monthsFreeWords(prices) : yearlyHint) };
   if (look === 'buttons') {
     return (
       <fieldset className='grid min-w-0 gap-2' disabled={disabled} data-interval-picker='buttons'>
         <legend className='pb-2 text-sm font-medium'>{legend}</legend>
-        <div className='grid grid-cols-2 gap-2 sm:grid-cols-[repeat(2,minmax(0,12rem))]'>
+        <div className='grid grid-cols-2 items-start gap-2 sm:grid-cols-[repeat(2,minmax(0,12rem))]'>
           {CHOICES.map((choice) => {
             const chosen = value === choice.value;
+            const hint = hints[choice.value];
+            const hintId = hint ? `${name}-${choice.value.toLowerCase()}-hint` : undefined;
             return (
-              <label
-                key={choice.value}
-                data-interval-choice={choice.value}
-                className={`${chosen ? 'btn-poster' : 'btn-paper'} grid cursor-pointer content-center gap-0.5 [--btn-leading:1.4rem] [--btn-pad-x:0.75rem] [--btn-pad-y:0.4rem] [--btn-size:1.05rem] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 has-[:focus-visible:not([data-pointer-focus])]:outline-2 has-[:focus-visible:not([data-pointer-focus])]:outline-offset-2 has-[:focus-visible:not([data-pointer-focus])]:outline-(--focus-ring)`}
-              >
-                <input type='radio' name={name} value={choice.value} checked={chosen} onChange={() => onChange(choice.value)} className='sr-only' />
-                <span>{choice.label}</span>
-                {hints[choice.value] ? <span className='text-xs leading-tight opacity-85'>{hints[choice.value]}</span> : null}
-              </label>
+              <div key={choice.value} className='grid gap-1.5'>
+                <label
+                  data-interval-choice={choice.value}
+                  className={`${chosen ? 'btn-poster' : 'btn-paper'} grid cursor-pointer content-center [--btn-leading:1.4rem] [--btn-pad-x:0.75rem] [--btn-pad-y:0.4rem] [--btn-size:1.05rem] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 has-[:focus-visible:not([data-pointer-focus])]:outline-2 has-[:focus-visible:not([data-pointer-focus])]:outline-offset-2 has-[:focus-visible:not([data-pointer-focus])]:outline-(--focus-ring)`}
+                >
+                  <input
+                    type='radio'
+                    name={name}
+                    value={choice.value}
+                    checked={chosen}
+                    onChange={() => onChange(choice.value)}
+                    aria-describedby={hintId}
+                    className='sr-only'
+                  />
+                  <span>{choice.label}</span>
+                </label>
+                {hint ? (
+                  <span id={hintId} className='text-center text-sm leading-tight text-atlas-gold' data-interval-hint={choice.value}>
+                    {hint}
+                  </span>
+                ) : null}
+              </div>
             );
           })}
         </div>

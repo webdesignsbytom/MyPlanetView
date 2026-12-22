@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 // Data
 import { faqGroups, faqsArray } from '@/utils/data/faqData';
+import { TOPIC_ICONS } from '@/utils/faq/topicIcons';
 // Hooks
 import useHydrated from '@/hooks/useHydrated';
 // Components
-import LinedKicker from '@/components/common/LinedKicker';
 import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
+import FaqCard from './FaqCard';
 import FaqItem from './FaqItem';
 import FaqTopics from './FaqTopics';
 import FaqContactCard from './FaqContactCard';
@@ -25,8 +26,6 @@ function idIn(hash) {
     return id;
   }
 }
-
-const questionCount = (n) => (n === 1 ? '1 question' : `${n} questions`);
 
 /**
  * The FAQ's questions (17 Dec 2026, the user's design), three quarters of the hero's width from lg
@@ -73,36 +72,33 @@ function FaqComponent() {
 
       <div className='grid min-w-0 content-start lg:col-start-2 lg:row-span-2 lg:row-start-1'>
         {faqGroups.map((group) => (
-          <section
+          <FaqCard
             key={group.id}
             id={group.id}
             hidden={group.id !== shown}
-            aria-labelledby={`${group.id}-title`}
-            className='faq-card grid scroll-mt-6 content-start gap-6 px-4 py-8 sm:px-10 sm:py-10'
+            headingId={`${group.id}-title`}
+            headingProps={{ tabIndex: -1 }}
+            title={group.title}
+            intro={group.intro}
+            count={group.faqs.length}
+            icon={TOPIC_ICONS[group.id]}
+            className='scroll-mt-6'
             data-faq-group={group.id}
           >
-            <header className='grid justify-items-start gap-3 px-1 sm:px-0'>
-              <LinedKicker size='small' className='text-atlas-gold'>{questionCount(group.faqs.length)}</LinedKicker>
-              <h2 id={`${group.id}-title`} tabIndex={-1} className='text-3xl font-bold leading-tight focus:outline-none sm:text-4xl'>
-                {group.title}
-              </h2>
-              <p className='faq-muted max-w-prose leading-relaxed'>{group.intro}</p>
-            </header>
-            <div className='grid gap-3'>
-              {group.faqs.map((faq) => (
-                <FaqItem
-                  key={faq.id}
-                  id={faq.id}
-                  question={faq.question}
-                  answer={faq.answer}
-                  links={faq.links}
-                  shortcuts={faq.shortcuts}
-                  isOpen={openId === faq.id}
-                  onToggle={toggleFaq}
-                />
-              ))}
-            </div>
-          </section>
+            {group.faqs.map((faq, i) => (
+              <FaqItem
+                key={faq.id}
+                id={faq.id}
+                index={i}
+                question={faq.question}
+                answer={faq.answer}
+                links={faq.links}
+                shortcuts={faq.shortcuts}
+                isOpen={openId === faq.id}
+                onToggle={toggleFaq}
+              />
+            ))}
+          </FaqCard>
         ))}
       </div>
 

@@ -8,7 +8,6 @@ import TripPhotosSection from './TripPhotosSection';
 import TripMoments from './TripMoments';
 import TripSeen from './TripSeen';
 import TripMyMaps from './TripMyMaps';
-import TripListDialog from './TripListDialog';
 import TripBackToMap from './TripBackToMap';
 import MakeYourOwnTag from '@/components/signUpInvite/MakeYourOwnTag';
 import SignUpInviteCard from '@/components/signUpInvite/SignUpInviteCard';
@@ -22,7 +21,10 @@ import { SplitUkProvider } from '@/hooks/useSplitUk';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import useSignUpInvite from '@/hooks/useSignUpInvite';
 import useCookieChoiceMade from '@/hooks/useCookieChoiceMade';
+import useTripHeroPhoto from '@/hooks/useTripHeroPhoto';
 import { preloadMapTripList } from '@/hooks/useMapTripList';
+// Constants
+import { mapTripsPath } from '@/utils/constants/routes';
 // Utils
 import { canEditRole } from '@/utils/sharing/shareRoles';
 import { isUpcomingPlannedTrip, placeCountries, todayString, tripPlace } from '@/utils/offers/offerContext';
@@ -49,8 +51,8 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
   const [photosVersion, setPhotosVersion] = useState(0);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
-  // "All trips": the map's trips, fetched as the page opens so the list shows at once
-  const [showingTrips, setShowingTrips] = useState(false);
+  // "All trips": the map's trips page (21 Dec 2026), its list fetched as this page opens so it
+  // opens whole
   const tripsOnMap = !shareCode && trip.canOpenMap && trip.mapId;
   useEffect(() => {
     if (tripsOnMap) preloadMapTripList(tripsOnMap);
@@ -59,6 +61,8 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
   const { due: inviteDue, slideshowEnded, close: closeInvite } = useSignUpInvite({ enabled: inviteVisitor });
   const [photoOverlay, setPhotoOverlay] = useState(false);
   const cookiesAnswered = useCookieChoiceMade();
+  // One of the trip's photos for its top, at random each visit (21 Dec 2026, the user's wish)
+  const heroPhoto = useTripHeroPhoto({ tripId: trip.id, shareCode });
 
   // The Travel Desk (docs/FEATURE-PLAN.md, "Travel Desk"), for everyone who can see the
   // trip: offers for its countries, the links carrying each stop's place, and the trip's
@@ -92,8 +96,9 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
         onChanged={onTripChange}
         onShare={currentUser && !shareCode ? () => setSharing(true) : null}
         onDelete={onDelete ? () => setConfirmingDelete(true) : null}
-        onShowTrips={tripsOnMap ? () => setShowingTrips(true) : null}
+        tripsHref={tripsOnMap ? mapTripsPath(tripsOnMap) : null}
         travelDesk={<TravelDesk fill countryCodes={deskCountries} trip={deskTrip} />}
+        picture={heroPhoto}
         // The trip on your own maps, a half of the header's people ticket (20 Dec 2026, the user's
         // wish: "merge these two")
         myMaps={
@@ -117,9 +122,6 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
         />
       ) : null}
       {deleteError ? <InlineAlert>{deleteError}</InlineAlert> : null}
-      {showingTrips ? (
-        <TripListDialog mapId={trip.mapId} mapName={trip.mapName} currentId={trip.id} onClose={() => setShowingTrips(false)} />
-      ) : null}
 
       <TripMiniMap trip={trip} styleId={styleId} showAntarctica={showAntarctica} />
       <TripStopList trip={trip} canEdit={canEdit} onChanged={onTripChange} />

@@ -58,7 +58,7 @@ function AdminTransferMapCard() {
   };
 
   return (
-    <PaperCard title='Transfer a map' titleId='admin-transfer-map-heading' className='paper-fields'>
+    <PaperCard title='Transfer a map' titleId='admin-transfer-map-heading'>
       <p className='text-sm'>
         For an owner who can’t hand their map over themselves. Check who you’re dealing with off the site first: the
         new owner gets everything on the map.

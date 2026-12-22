@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='water')
+setup(base=False)
 rng = random.Random(1904)
 
 
@@ -76,11 +76,21 @@ def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0):
 
 
 # ------------------------------------------------------------------ the Danube, the embankment, its road and lawns
-slab('danube', M['danube'], [(-2, -2), (2, -2), (2, YF - 30.0 * S), (-2, YF - 30.0 * S)], G - 0.004, Z0, margin=0.02)
-slab('embankment', M['quay'], [(-2, YF - 30.0 * S), (2, YF - 30.0 * S), (2, 2), (-2, 2)], G - 0.004, ZE, bevel=0.002, margin=0.02)
-slab('road', M['asphaltB'], [T(-300.0, -26.0), T(300.0, -26.0), T(300.0, -17.0), T(-300.0, -17.0)], ZE - 0.001, ZE + 0.0012, margin=0.03)
-slab('lawn', M['lawn'], [T(-300.0, -14.0), T(300.0, -14.0), T(300.0, -7.0), T(-300.0, -7.0)], ZE - 0.001, ZE + 0.0015, margin=0.03)
-slab('squareBehind', M['paving'], [T(-300.0, 104.0), T(300.0, 104.0), T(300.0, 200.0), T(-300.0, 200.0)], ZE - 0.001, ZE + 0.0008, margin=0.03)
+# the Danube, the embankment and its road, lawns and the square behind: one piece with the base, out over the edge
+def hp_pick(z, nz, x, y):
+    my = (y - YF) / S
+    if z < (Z0 - G) + 0.002:
+        return 0
+    if nz < 0.6:
+        return 1
+    if -26.0 <= my < -17.0:
+        return 2
+    if -14.0 <= my < -7.0:
+        return 3
+    return 4 if my >= 104.0 else 1
+
+
+ground_tile(lambda x, y: (Z0 - G) if y < YF - 30.0 * S else (ZE - G), [M['danube'], M['quay'], M['asphaltB'], M['lawn'], M['paving']], hp_pick, rings=380, segs=1100)
 
 # ------------------------------------------------------------------ the river front: the long wing, the central block, the pavilions
 WIN = []

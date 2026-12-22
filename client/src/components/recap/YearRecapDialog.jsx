@@ -1,10 +1,12 @@
-import React, { Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 // Components
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
-import FormField from '@/components/ui/FormField';
-import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
+import RecapYearTickets from './RecapYearTickets';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
+// Icons
+import { FaCalendarAlt } from 'react-icons/fa';
 import { Slideshow } from '@/components/map/lazyMapPanels';
 import RecapSlide from './RecapSlide';
 // Utils
@@ -12,6 +14,8 @@ import { loadRangeRecap, loadYearRecap, recapCardOptions, recapSlides } from '@/
 import { cardMapView } from '@/utils/shareCard/cardMapView';
 
 const BIRTHDAY_KEY = 'birthday';
+// A wide screen, as Tailwind's md: (the stage keeps still there)
+const WIDE_STAGE = '(min-width: 48rem)';
 
 // "Your year in travel" (docs/API.md "Year in travel"; 21 Nov 2026, the user's wish): one year
 // of the map as a few slides (RecapSlide), Back and Next (or the arrow keys), ending on its
@@ -26,7 +30,6 @@ const BIRTHDAY_KEY = 'birthday';
 // choose. Either way "Play the slideshow" plays the photos of those days (the Slideshow over it,
 // with their moments and a poster at each new country), back to the slides when it closes.
 function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null, onClose }) {
-  const uid = useId();
   const birthday = lookBack?.kind === 'birthday' ? lookBack : null;
   const [year, setYear] = useState(firstYear ?? lookBack?.year ?? null);
   const key = birthday ? BIRTHDAY_KEY : year;
@@ -60,7 +63,12 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
   // A close-up only when it shows something the whole world doesn't (places near each other)
   const canCloseUp = useMemo(() => Boolean(recap) && cardMapView(recap.places).kind !== 'world', [recap]);
   const at = Math.min(index, Math.max(0, slides.length - 1));
-  const years = recap?.years?.length ? [...new Set([year, ...recap.years])].sort((a, b) => b - a) : [year];
+  // Every year any answer so far has listed, so the tickets stay while another year loads
+  const years = useMemo(
+    () =>
+      [...new Set([year, ...Object.values(loaded).flatMap((one) => one.recap?.years ?? [])])].filter((y) => y !== null && y !== undefined).sort((a, b) => b - a),
+    [loaded, year],
+  );
   // What the slides are of, in words, and the greeting on the cover (the New Year's on its own year alone)
   const occasion = useMemo(
     () => (birthday ? { kind: 'birthday', age: birthday.age, name: birthday.name } : lookBack?.kind === 'newYear' && year === lookBack.year ? { kind: 'newYear' } : null),
@@ -71,6 +79,28 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
   const showTitle = birthday ? `Your year at ${age}` : `${year} in travel`;
   // The slideshow's days: the recap's own (`to` not included)
   const canPlay = Boolean(recap && (recap.photos || recap.videos));
+
+  // On a wide screen the stage never shrinks while the dialog is open (22 Dec 2026, the user's
+  // wish: "the container reloads on a new year or pressing next. it shrinks down. it should stay
+  // the same size"): as tall as the tallest it has been (`--stage-tallest`), so a shorter slide or a
+  // year loading keeps the dialog still. On a phone each slide is its own height (the same day:
+  // "these ones dont need to have all this empty space"), only a year loading keeping the height
+  // the stage had (`--stage-last`)
+  const stageRef = useRef(null);
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || typeof ResizeObserver === 'undefined') return undefined;
+    let tallest = 0;
+    const observer = new ResizeObserver(() => {
+      const height = stage.offsetHeight;
+      stage.style.setProperty('--stage-last', `${height}px`);
+      if (height <= tallest || !window.matchMedia?.(WIDE_STAGE)?.matches) return;
+      tallest = height;
+      stage.style.setProperty('--stage-tallest', `${height}px`);
+    });
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
 
   // A slide moved to puts focus on its heading, so it's read out
   useEffect(() => {
@@ -90,33 +120,38 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
 
   return createPortal(
     <>
-      <Modal title='Your year in travel' onClose={onClose} wide fill>
-        <div className='grid gap-4' onKeyDown={onKeyDown} data-year-recap={birthday ? `${from}:${to}` : year} data-look-back={lookBack?.kind}>
-          <div className='grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3'>
-            {birthday ? (
-              <p className='pb-2 text-sm font-semibold'>Since your last birthday</p>
-            ) : (
-              <FormField id={`${uid}-year`} label='Year' align='start'>
-                <PlainOptionSelect
-                  value={String(year)}
-                  onChange={(e) => {
-                    movedRef.current = false;
-                    setIndex(0);
-                    setYear(Number(e.target.value));
-                  }}
-                  options={years.map((y) => ({ value: String(y), label: String(y) }))}
-                />
-              </FormField>
-            )}
-            {slides.length ? (
-              <p className='pb-2 text-sm' aria-live='polite'>
-                {at + 1} of {slides.length}
-              </p>
-            ) : null}
-          </div>
+      <Modal title='Your year in travel' onClose={onClose} wide fill stretchBody>
+        {/* One column no wider than the dialog: the years' row scrolls inside it, never the dialog.
+            On a phone (the dialog the screen's height) the stage takes the room a short slide
+            leaves, so Back and Next stay at the bottom (22 Dec 2026, the user's wish) */}
+        <div
+          className={`grid grid-cols-[minmax(0,1fr)] gap-3 ${slides.length || !answer ? 'grid-rows-[auto_1fr_auto]' : 'grid-rows-[auto_1fr]'}`}
+          onKeyDown={onKeyDown} data-year-recap={birthday ? `${from}:${to}` : year} data-look-back={lookBack?.kind}>
+          {/* The years as little tickets, with no "Year" over them, and no "1 of 6" (22 Dec 2026, the
+              user's wishes): the cover lists the slides to come, and each slide's heading takes focus */}
+          {birthday ? (
+            <p className='text-sm font-semibold'>Since your last birthday</p>
+          ) : (
+            <RecapYearTickets
+              years={years}
+              value={year}
+              onChange={(y) => {
+                movedRef.current = false;
+                setIndex(0);
+                setYear(y);
+              }}
+            />
+          )}
 
+          {/* The slides' stage, never shrinking while the dialog is open (stageRef): a year loading
+              is the stamp loader filling it, a calendar on the stamp, as the Year of Travel button */}
+          <div
+            ref={stageRef}
+            className={`grid md:min-h-[max(30rem,var(--stage-tallest,0px))] ${answer ? 'content-start md:content-stretch' : 'min-h-[max(18rem,var(--stage-last,0px))]'}`}
+            data-recap-stage=''
+          >
           {!answer ? (
-            <p aria-live='polite'>{birthday ? 'Gathering your year…' : `Gathering your ${year}…`}</p>
+            <PanelEmptyState busy shape='fill' icon={<FaCalendarAlt />} title={birthday ? 'Gathering your year…' : `Gathering your ${year}…`} />
           ) : answer.error ? (
             <p role='alert' className='font-medium text-status-critical'>
               {answer.error}
@@ -131,7 +166,14 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
               </p>
             )
           ) : (
-            <section aria-roledescription='slide' aria-label={`${at + 1} of ${slides.length}`} className='paper-aged grid min-h-72 content-start border-2 border-poster-brown p-4 sm:p-6'>
+            // The share slide fills the stage, so its picture can take the room (22 Dec 2026, the
+            // user's wish: "fill the space available"); the others sit at its top
+            <section
+              aria-roledescription='slide'
+              aria-label={`${at + 1} of ${slides.length}`}
+              className={`grid md:min-h-72 lg:paper-aged lg:rounded-2xl lg:border-2 lg:border-poster-brown lg:p-6 ${slides[at] === 'share' ? 'grid-rows-[minmax(0,1fr)]' : 'content-start'}`}
+              data-recap-slide-kind={slides[at]}
+            >
               <RecapSlide
                 key={`${key}-${slides[at]}`}
                 kind={slides[at]}
@@ -143,17 +185,30 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
                 onCloseUp={setCloseUp}
                 onPlay={canPlay ? () => setPlaying(true) : null}
                 stories={stories}
+                slides={slides}
+                onGo={(to) => {
+                  movedRef.current = true;
+                  setIndex(to);
+                }}
                 headingRef={headingRef}
               />
             </section>
           )}
+          </div>
 
-          {slides.length ? (
+          {/* Back and Next stay, pressed in, while a year loads, so the dialog keeps its size */}
+          {slides.length || !answer ? (
             <div className='grid grid-cols-2 gap-2'>
-              <Button quiet disabled={at === 0} onClick={() => go(-1)}>
+              <Button quiet disabled={!answer || at === 0} onClick={() => go(-1)}>
                 Back
               </Button>
-              {at < slides.length - 1 ? <Button onClick={() => go(1)}>Next</Button> : <Button onClick={onClose}>Done</Button>}
+              {!answer || at < slides.length - 1 ? (
+                <Button disabled={!answer} onClick={() => go(1)}>
+                  Next
+                </Button>
+              ) : (
+                <Button onClick={onClose}>Done</Button>
+              )}
             </div>
           ) : null}
         </div>

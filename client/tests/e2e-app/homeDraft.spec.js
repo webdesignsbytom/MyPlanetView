@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.js';
+import { test, expect, HOME_TITLE } from './fixtures.js';
 
 // The home page with other pictures to try behind its hero (dev server only, /dev/home): the
 // draft the home page was made from (29 Nov 2026), now sharing its components, so home.spec.js
@@ -7,7 +7,7 @@ const DRAFT = '/dev/home';
 
 async function openDraft(page) {
   await page.goto(DRAFT);
-  await expect(page.getByRole('heading', { level: 1, name: 'Picture Your Travel' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: HOME_TITLE })).toBeVisible();
   await expect(page.locator('[data-globe-drawn]')).toBeAttached({ timeout: 30000 });
 }
 
@@ -20,7 +20,7 @@ test.describe('The home page’s dev copy', () => {
     await expect(page.locator('[data-destination]')).toHaveCount(3);
     // The picture tried isn't preloaded: that's the real page's own
     await expect(page.locator('link[rel="preload"][as="image"]')).toHaveCount(0);
-    const heroBox = await page.locator('[data-home-page] main').boundingBox();
+    const heroBox = await page.locator('[data-home-page] .hero').boundingBox();
     expect(Math.round(heroBox.y + heroBox.height)).toBe(page.viewportSize().height);
     expect((await page.locator('[data-background-picker]').boundingBox()).y).toBeGreaterThanOrEqual(heroBox.y + heroBox.height);
     expect(errors).toEqual([]);
@@ -30,7 +30,7 @@ test.describe('The home page’s dev copy', () => {
   // images and not have the buttons in the way on the hero"
   test('tries the background pictures from under the hero, and the arrow keys flick through them', async ({ page }) => {
     await openDraft(page);
-    const pictureOf = () => page.locator('[data-home-page] main [data-hero-picture]').getAttribute('src');
+    const pictureOf = () => page.locator('[data-home-page] .hero [data-hero-picture]').getAttribute('src');
     // The first picture to start with: the design's own explorer's desk is no longer offered
     // (27 Nov 2026, the user's wish)
     expect(await pictureOf()).toContain('picture-01');
@@ -49,7 +49,7 @@ test.describe('The home page’s dev copy', () => {
     await expect.poll(pictureOf).toContain('picture-20');
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
     await expect(page.locator('[data-background-current]')).toHaveText('20 of 21: Travel ribbon on dusty denim paper');
-    expect(await page.locator('[data-hero-picture]').boundingBox()).toEqual(await page.locator('[data-home-page] main').boundingBox());
+    expect(await page.locator('[data-hero-picture]').boundingBox()).toEqual(await page.locator('[data-home-page] .hero').boundingBox());
     // The words get a soft shade behind them, feathered to nothing (never a box), and a halo round
     // each letter, over every picture
     const shade = () => page.locator('[data-home-page] .intro').evaluate((el) => getComputedStyle(el, '::before').backgroundImage);

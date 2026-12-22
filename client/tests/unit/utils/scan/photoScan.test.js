@@ -5,21 +5,30 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   canUpload,
+  chosenPlace,
   firstVisitsOf,
+  folderOf,
   isPhotoFile,
   latestDay,
   placeAt,
+  placeChosen,
   placeFor,
   scanCountries,
   scanKey,
   scanPhotos,
   takenDay,
+  unplacedFolders,
   uploadPlan,
   usableDay,
   wallClock,
 } from '@/utils/scan/photoScan';
 
-const file = (name, type = 'image/jpeg', size = 10) => new File([new Uint8Array(size)], name, { type });
+// A file as a chosen folder gives it: its name may hold the folders it's in ("travel/bali/a.jpg")
+const file = (name, type = 'image/jpeg', size = 10) => {
+  const f = new File([new Uint8Array(size)], name.split('/').pop(), { type });
+  if (name.includes('/')) Object.defineProperty(f, 'webkitRelativePath', { value: name });
+  return f;
+};
 // A camera's time, as exifr gives it: this browser's local time, as an ISO string
 const local = (y, m, d, h = 12, min = 0) => new Date(y, m - 1, d, h, min).toISOString();
 const NOW = new Date(2026, 11, 10, 12);
@@ -102,6 +111,29 @@ describe('the scan keys', () => {
     ]);
     expect(keys.size).toBe(5);
   });
+
+  it('are made for a photo with no location too, from its size and time', () => {
+    const lost = { size: 2048, takenAt: local(2019, 5, 4, 10), latitude: null, longitude: null };
+    expect(scanKey(lost)).toMatch(/^scan:photo:[0-9a-f]{32}$/);
+    expect(scanKey({ ...lost })).toBe(scanKey(lost));
+    expect(scanKey(lost)).not.toBe(scanKey(photo));
+    expect(scanKey({ ...lost, takenAt: local(2019, 5, 4, 11) })).not.toBe(scanKey(lost));
+    expect(scanKey({ ...lost, size: 2049 })).not.toBe(scanKey(lost));
+  });
+
+  it('are the same as before for a photo with its location, so one on a map already is never sent twice', () => {
+    // The key this photo had before photos with no location had keys of their own (21 Dec 2026)
+    expect(scanKey(photo)).toBe('scan:photo:b572e11f52ea0a3c849718cb33e96aa9');
+  });
+});
+
+describe('the folder a photo is in', () => {
+  it('is its path without its name, or none for photos chosen one by one', () => {
+    expect(folderOf(file('travel/bali/a.jpg'))).toBe('travel/bali');
+    expect(folderOf(file('bali/a.jpg'))).toBe('bali');
+    expect(folderOf(file('a.jpg'))).toBe('');
+    expect(folderOf(null)).toBe('');
+  });
 });
 
 describe('placeAt: the map’s own lookup', () => {
@@ -139,6 +171,42 @@ describe('scanPhotos: reading the folder', () => {
       ]),
     );
     expect(result.found.find((f) => f.file.name === 'paris.jpg').key).toBe(scanKey({ size: 10, takenAt: local(2015, 3, 12), ...PARIS }));
+    // The photo with no location is kept, with its day, its key and its folder
+    expect(result.unplaced).toEqual([
+      {
+        file: expect.any(File),
+        key: scanKey({ size: 10, takenAt: local(2019, 4, 2), latitude: null, longitude: null }),
+        takenAt: local(2019, 4, 2),
+        day: '2019-04-02',
+        latitude: null,
+        longitude: null,
+        country: null,
+        nation: null,
+        folder: '',
+      },
+    ]);
+  });
+
+  it('keeps each photo with no location under the folder it’s in', async () => {
+    const { files, readMeta } = folder([
+      ['travel/bali/a.jpg', { takenAt: local(2026, 5, 15) }],
+      ['travel/bali/b.jpg', { takenAt: local(2026, 11, 8) }],
+      ['travel/philippines/c.jpg', { takenAt: local(2026, 5, 30) }],
+      ['travel/paris.jpg', { takenAt: local(2015, 3, 12), ...PARIS }],
+      ['travel/never-set.jpg', { takenAt: local(1890, 1, 1) }],
+    ]);
+    const result = await scanPhotos(files, { readMeta, place, now: NOW });
+    expect(result).toMatchObject({ total: 5, noLocation: 4, atSea: 0 });
+    expect(result.found.map((f) => f.file.name)).toEqual(['paris.jpg']);
+    expect(result.unplaced.map((f) => [f.file.name, f.folder, f.day])).toEqual(
+      expect.arrayContaining([
+        ['a.jpg', 'travel/bali', '2026-05-15'],
+        ['b.jpg', 'travel/bali', '2026-11-08'],
+        ['c.jpg', 'travel/philippines', '2026-05-30'],
+        // A clock that was never set gives no day, as a found photo's
+        ['never-set.jpg', 'travel', null],
+      ]),
+    );
   });
 
   it('says how far it’s got, and reads a few at a time', async () => {
@@ -218,9 +286,82 @@ describe('the countries found', () => {
     expect(italy).toMatchObject({ total: 1, notUploadable: 1, send: [], overCap: 0, used: 0 });
   });
 
+  it('plans a country given to a folder of photos with no location as one found', () => {
+    const lost = (name, day) => ({ file: file(`travel/bali/${name}`), key: name, takenAt: local(2026, 5, 15), day, latitude: null, longitude: null, country: null, nation: null, folder: 'travel/bali' });
+    const placed = placeChosen([lost('a.jpg', '2026-05-15'), lost('b.jpg', '2026-11-08')], { 'travel/bali': 'ID' });
+    expect(scanCountries([...found, ...placed]).find((row) => row.code === 'ID')).toEqual({
+      code: 'ID',
+      name: 'Indonesia',
+      count: 2,
+      firstDay: '2026-05-15',
+      lastDay: '2026-11-08',
+      uploadable: 2,
+    });
+    expect(uploadPlan(placed, { codes: ['ID'] })[0].send.map((p) => p.key)).toEqual(['a.jpg', 'b.jpg']);
+  });
+
   it('sends everything with no cap, and nothing to a country already full', () => {
     expect(uploadPlan(found, { codes: ['FR'] })[0]).toMatchObject({ send: [expect.anything(), expect.anything()], overCap: 0, cap: null });
     expect(uploadPlan(found, { codes: ['FR'], photoCounts: { FR: 31 }, cap: 30 })[0]).toMatchObject({ send: [], overCap: 2 });
     expect(uploadPlan(found, { codes: ['XC'], splitUk: true })[0].send.map((p) => p.key)).toEqual(['k4']);
+  });
+});
+
+describe('photos with no location, by folder', () => {
+  const lost = (path, day) => {
+    const f = file(path);
+    return { file: f, key: path, takenAt: null, day, latitude: null, longitude: null, country: null, nation: null, folder: folderOf(f) };
+  };
+  const unplaced = [
+    lost('travel/Trip 10/a.jpg', '2020-01-02'),
+    lost('travel/bali/b.jpg', '2026-11-08'),
+    lost('travel/bali/c.jpg', '2026-05-15'),
+    lost('travel/bali/d.jpg', null),
+    lost('travel/Trip 2/e.jpg', null),
+    lost('f.jpg', '2018-06-01'),
+  ];
+
+  it('lists each folder with its photos and days, by name, numbers in order', () => {
+    expect(unplacedFolders(unplaced)).toEqual([
+      { folder: '', count: 1, firstDay: '2018-06-01', lastDay: '2018-06-01' },
+      { folder: 'travel/bali', count: 3, firstDay: '2026-05-15', lastDay: '2026-11-08' },
+      { folder: 'travel/Trip 2', count: 1, firstDay: null, lastDay: null },
+      { folder: 'travel/Trip 10', count: 1, firstDay: '2020-01-02', lastDay: '2020-01-02' },
+    ]);
+    expect(unplacedFolders([])).toEqual([]);
+  });
+
+  it('places only the folders given a country, each photo with it', () => {
+    const placed = placeChosen(unplaced, { 'travel/bali': 'ID', 'travel/Trip 2': '', '': 'FR' });
+    expect(placed.map((p) => [p.key, p.country, p.nation])).toEqual([
+      ['travel/bali/b.jpg', 'ID', null],
+      ['travel/bali/c.jpg', 'ID', null],
+      ['travel/bali/d.jpg', 'ID', null],
+      ['f.jpg', 'FR', null],
+    ]);
+    // The photos keep their day and key, for the first visit and the upload
+    expect(placed[1]).toMatchObject({ day: '2026-05-15', key: 'travel/bali/c.jpg', folder: 'travel/bali' });
+    expect(placeChosen(unplaced, {})).toEqual([]);
+    expect(placeChosen(unplaced, null)).toEqual([]);
+  });
+
+  it('keeps a UK nation as the UK’s with its nation, so either kind of map places it', () => {
+    const [photo] = placeChosen([lost('wales/a.jpg', null)], { wales: 'XW' }, { splitUk: true });
+    expect(photo).toMatchObject({ country: 'GB', nation: 'XW' });
+    expect(placeFor(photo, true)).toBe('XW');
+    expect(placeFor(photo, false)).toBe('GB');
+  });
+
+  it('takes a choice as the map keeps places: a nation is the UK on a map that doesn’t split it', () => {
+    expect(chosenPlace('XE', false)).toBe('GB');
+    expect(chosenPlace('XE', true)).toBe('XE');
+    // On a map that splits the UK, the UK is no choice: a nation is chosen there
+    expect(chosenPlace('GB', true)).toBe('');
+    expect(chosenPlace('GB', false)).toBe('GB');
+    expect(chosenPlace('FR', true)).toBe('FR');
+    expect(chosenPlace('', false)).toBe('');
+    expect(chosenPlace(undefined, false)).toBe('');
+    expect(placeChosen([lost('uk/a.jpg', null)], { uk: 'GB' }, { splitUk: true })).toEqual([]);
+    expect(placeChosen([lost('uk/a.jpg', null)], { uk: 'XE' }, { splitUk: false })[0]).toMatchObject({ country: 'GB', nation: null });
   });
 });

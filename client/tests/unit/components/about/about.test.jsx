@@ -33,7 +33,7 @@ describe('AboutHero', () => {
     expect(container.querySelector('[data-about-hero]').className).toContain('about-paper');
   });
 
-  it('draws two prints and two postmarks, hidden from screen readers, with no credit line', () => {
+  it('draws two prints, two postmarks and two country stamps, hidden from screen readers, with no credit line', () => {
     const { container } = renderPage(<AboutHero />);
     const prints = container.querySelector('[data-about-prints]');
     expect(prints.getAttribute('aria-hidden')).toBe('true');
@@ -47,24 +47,16 @@ describe('AboutHero', () => {
     expect(name.textContent).toContain('MY PLANET');
     expect(name.textContent).toContain('VIEW');
     expect(name.getAttribute('class')).toContain('postmark-brown');
-    // Two more (20 Dec 2026, the user's wishes: "need 2 more stamps", then "the about one should
-    // be in the center and with wavy lines and blue", then "move the par one ... half way across
-    // the image. put wavy lines on the left. make it green and make the blue boat one 25% bigger"):
-    // a green "Par avion" with its lines to the left, its ring on the left print's middle, and a
-    // blue "Memories made" with wavy lines, its ring on the middle
-    expect([...prints.querySelectorAll('[data-about-postmark]')].map((mark) => mark.dataset.aboutPostmark)).toEqual(['name', 'stories', 'avion', 'memories']);
-    const avion = prints.querySelector('[data-about-postmark="avion"]');
-    expect(avion.textContent).toContain('AVION');
-    expect(avion.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['postmark-green', 'sm:left-[31%]', '-translate-x-2/3']));
-    expect(avion.getAttribute('viewBox')).toBe('-100 0 300 200');
-    const memories = prints.querySelector('[data-about-postmark="memories"]');
-    expect(memories.textContent).toContain('MEMORIES');
-    expect(memories.getAttribute('class')).toContain('postmark-blue');
-    expect(memories.getAttribute('class')).toContain('left-1/2');
-    expect(memories.getAttribute('class')).toContain('-translate-x-1/3');
-    expect(memories.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['w-[30%]', 'sm:w-[19%]']));
-    // Its wavy lines: the wider picture, 300 by 200
-    expect(memories.getAttribute('viewBox')).toBe('0 0 300 200');
+    // Two country stamps (22 Dec 2026, the user's wish: "a combination of these country stamps and
+    // the little stamps", in "Par avion"'s and "Memories made"'s places): France's for "par avion",
+    // its middle on the left print's middle, and Turkey's, for the page's Cappadocia, across the feet
+    expect([...prints.querySelectorAll('[data-about-postmark]')].map((mark) => mark.dataset.aboutPostmark)).toEqual(['name', 'stories']);
+    expect([...prints.querySelectorAll('[data-about-stamp]')].map((mark) => mark.dataset.aboutStamp)).toEqual(['FR', 'TR']);
+    const france = prints.querySelector('[data-about-stamp="FR"]');
+    expect(france.textContent).toContain('PARIS');
+    expect(france.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['sm:left-[31%]', '-translate-x-1/2', 'stamp-cream-in-dark']));
+    const turkey = prints.querySelector('[data-about-stamp="TR"]');
+    expect(turkey.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['left-1/2', '-translate-x-1/2', 'stamp-cream-in-dark']));
     expect(container.textContent).not.toMatch(/Photo:/);
   });
 });
@@ -334,11 +326,13 @@ describe('AboutPhotoBand', () => {
     expect(new Set(tilts).size).toBe(3);
     // Fetched only as they near the screen
     for (const img of band.querySelectorAll('img')) expect(img.getAttribute('loading')).toBe('lazy');
-    expect([...band.querySelectorAll('[data-about-band-postmark]')].map((mark) => mark.dataset.aboutBandPostmark)).toEqual(['name', 'aboard', 'wish', 'voyage', 'air']);
-    // "All aboard" with its lines to the left, "Air mail" blue (20 Dec 2026, the user's wish)
+    expect([...band.querySelectorAll('[data-about-band-postmark]')].map((mark) => mark.dataset.aboutBandPostmark)).toEqual(['aboard', 'wish', 'voyage']);
+    // "All aboard" with its lines to the left (20 Dec 2026, the user's wish)
     const bandMark = (name) => band.querySelector(`[data-about-band-postmark="${name}"]`);
     expect(bandMark('aboard').getAttribute('viewBox')).toBe('-100 0 300 200');
-    expect(bandMark('air').getAttribute('class')).toContain('postmark-blue');
+    // Switzerland's stamp by the train and, from sm, the Maldives' by the beach (22 Dec 2026)
+    expect([...band.querySelectorAll('[data-about-band-stamp]')].map((mark) => mark.dataset.aboutBandStamp)).toEqual(['CH', 'MV']);
+    expect(band.querySelector('[data-about-band-stamp="MV"]').getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['hidden', 'sm:block']));
   });
 });
 
@@ -390,7 +384,7 @@ describe('AboutCta', () => {
     expect(link.getAttribute('href')).toBe('/sign-up');
     const banner = container.querySelector('[data-call-to-action]');
     expect(banner.classList.contains('stub-ticket')).toBe(true);
-    expect(banner.querySelector('[data-call-to-action-photo="compass-map"]')).not.toBeNull();
+    expect(banner.querySelector('[data-call-to-action-photo="world-map"]')).not.toBeNull();
     expect(banner.querySelector('[data-call-to-action-art]')).toBeNull();
   });
 

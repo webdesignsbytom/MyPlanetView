@@ -41,7 +41,7 @@ describe('CountriesIndexPage', { timeout: 20000 }, () => {
     expect(main.querySelector('[data-countries-content]').className).toContain('lg:w-3/4');
     expect(main.querySelectorAll('[data-countries-print] img')).toHaveLength(3);
     // The banner back to the map, a compass on an old map (Nahanni until 20 Dec 2026)
-    expect(main.querySelector('[data-call-to-action-photo="compass-map"]')).toBeTruthy();
+    expect(main.querySelector('[data-call-to-action-photo="world-map"]')).toBeTruthy();
 
     // Its own words, whatever guides there are
     const own = ['[data-countries-hero]', '[data-countries-contents]', '[data-countries-month-key]', '[data-countries-questions]']
@@ -129,7 +129,7 @@ describe('CountryPage', { timeout: 20000 }, () => {
     expect(stamp.querySelector('[data-stamp-foot]').textContent).toBe(guideStampFoot('FR', page.stamp));
     expect(content.querySelector('[data-guide-divider]').getAttribute('aria-hidden')).toBe('true');
     // The closing banner is every banner back to the map's ticket (20 Dec 2026, the user's wish)
-    expect(content.querySelector('[data-call-to-action-photo="compass-map"]')).toBeTruthy();
+    expect(content.querySelector('[data-call-to-action-photo="world-map"]')).toBeTruthy();
   });
 
   it('in its top, the first landmark with a photo, credited', async () => {
@@ -148,5 +148,16 @@ describe('CountryPage', { timeout: 20000 }, () => {
     renderPage(<CountryPage page={{ ...page, status: 'checked' }} />, { path: '/countries/france' });
     await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('index,follow'));
     expect(document.head.querySelector('link[rel="canonical"]').getAttribute('href')).toMatch(/\/countries\/france$/);
+  });
+
+  // Audit 2 (22 Dec 2026), E2: a published guide shares its own picture, a draft the site's
+  it('shares its own poster picture once checked', async () => {
+    const page = await loadCountryPage('france');
+    const draft = renderPage(<CountryPage page={{ ...page, status: 'draft' }} />, { path: '/countries/france' });
+    await waitFor(() => expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toMatch(/og-default\.jpg$/));
+    draft.unmount();
+    renderPage(<CountryPage page={{ ...page, status: 'checked' }} />, { path: '/countries/france' });
+    await waitFor(() => expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe('https://myplanetview.me/brand/countries/france.jpg'));
+    expect(document.head.querySelector('meta[name="twitter:image"]').getAttribute('content')).toBe('https://myplanetview.me/brand/countries/france.jpg');
   });
 });

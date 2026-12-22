@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaPlus } from 'react-icons/fa';
+import { IoMap } from 'react-icons/io5';
 // Api
 import { createMap } from '@/api/travelApi';
 // Constants
@@ -13,7 +14,7 @@ import NewMapForm from './NewMapForm';
 import VerifyFirstNote from './VerifyFirstNote';
 import TripCard from '@/components/trips/TripCard';
 import ExtraMapDialog from '@/components/plans/ExtraMapDialog';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from './PanelEmptyState';
 // Utils
 import { forgetMapLists, myMaps, sharedTrips as sharedTripList } from '@/utils/map/mapListCache';
 
@@ -86,10 +87,7 @@ function MapSwitcher({ currentMapId, userId, userName, locked = false, onClose }
         </p>
       ) : null}
       {!maps && !error ? (
-        <div className='grid place-items-center py-4' role='status'>
-          <LoadingSpinner />
-          <span className='sr-only'>Loading your maps…</span>
-        </div>
+        <PanelEmptyState busy shape='card' icon={<IoMap />} title='Loading your maps…' />
       ) : null}
 
       {own.length ? list(own) : null}

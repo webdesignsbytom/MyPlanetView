@@ -1,6 +1,6 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import MapStylePicker from '@/components/map/MapStylePicker';
 import MapTypePicker from '@/components/map/MapTypePicker';
 import LandmarkPinsPicker from '@/components/map/LandmarkPinsPicker';
@@ -13,6 +13,14 @@ import CountryStatusControl from '@/components/map/CountryStatusControl';
 import CountryListItem from '@/components/map/CountryListItem';
 import { DEFAULT_MAP_SETTINGS } from '@/utils/map/mapSettings';
 import { SEASON_STYLES } from '@/utils/map/mapStyles';
+import { createReferral, getReferral } from '@/api/referralsApi';
+import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
+import { clearPanelCache } from '@/utils/data/panelCache';
+import { SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
+
+// FreeMonthSection's invite link (useReferral)
+vi.mock('@/api/referralsApi', () => ({ getReferral: vi.fn(), createReferral: vi.fn() }));
+vi.mock('@/hooks/useMustVerifyEmail', () => ({ default: vi.fn(() => false) }));
 
 // Settings' pickers and the visit status controls
 
@@ -188,9 +196,11 @@ describe('SettingsSwitchList', () => {
     expect(onChange).toHaveBeenCalledWith('ownCountryNames', true);
   });
 
-  it('hides the banner’s switch below wide screens', () => {
+  // The map's banner went on 23 Dec 2026 (the user's wish), and its switch with it
+  it('has no switch for the old banner', () => {
     const { container } = group('map');
-    expect(container.querySelector('#setting-showUserBanner').closest('.max-lg\\:hidden')).not.toBeNull();
+    expect(container.querySelector('#setting-showUserBanner')).toBeNull();
+    expect(container.querySelector('.max-lg\\:hidden')).toBeNull();
   });
 
   // 25 Nov 2026, the user's wish: switches for the next trip's countdown and the map key,
@@ -238,18 +248,16 @@ describe('LookSettings', () => {
     expect(legends(column(container, 'right'))).toEqual(['Sea and hover']);
   });
 
-  it('puts the looks back beside Help, a paying owner’s Travel class above them', () => {
+  // The supporter badge's Travel class went with the map's banner (23 Dec 2026, the user's wish)
+  it('puts the looks back beside Help, and no Travel class, even for a paying owner', () => {
     const { container, unmount } = part('preferences');
     expect(legends(column(container, 'left'))).toEqual(['Looking back']);
     expect(legends(column(container, 'right'))).toEqual(['Help']);
     unmount();
     const supporter = { plan: 'PREMIUM', name: 'First Class', shown: true };
-    const { container: owner, unmount: done } = part('preferences', { map: { supporter }, isOwner: true });
-    expect(legends(column(owner, 'left'))).toEqual(['Travel class', 'Looking back']);
-    done();
-    // Never for anyone but the owner
-    const { container: other } = part('preferences', { map: { supporter } });
-    expect(legends(column(other, 'left'))).toEqual(['Looking back']);
+    const { container: owner } = part('preferences', { map: { supporter } });
+    expect(legends(column(owner, 'left'))).toEqual(['Looking back']);
+    expect(owner.querySelector('[data-supporter-settings]')).toBeNull();
   });
 
   // 24 Nov 2026, the user's wish: the tips' own toolbar stamp moved here
@@ -293,9 +301,20 @@ describe('LookSettings', () => {
 });
 
 describe('FreeMonthSection', () => {
+  const REFERRAL = { code: 'CHARLIE2345', perYear: 12, friendsJoined: 0, friendsPaid: 0, monthsEarned: 0, monthsLeftThisYear: 12 };
+  beforeEach(() => {
+    getReferral.mockReset();
+    createReferral.mockReset();
+    useMustVerifyEmail.mockReturnValue(false);
+    clearPanelCache();
+  });
+  // The other pickers below see a verified account
+  afterEach(() => useMustVerifyEmail.mockReturnValue(false));
+
   // 18 Dec 2026, the user's design: no line above it (the Plan part's columns part it), its
   // switch on the right as every other
-  it('is a fieldset in a plain wrapper, its words on the left and the switch on the right', () => {
+  it('is a fieldset in a plain wrapper, its words on the left and the switch on the right', async () => {
+    getReferral.mockResolvedValue({ referral: REFERRAL });
     const onChange = vi.fn();
     const { container } = render(<FreeMonthSection checked onChange={onChange} />);
     const section = container.querySelector('[data-free-month-section]');
@@ -305,6 +324,39 @@ describe('FreeMonthSection', () => {
     expect(container.querySelector('label[for="setting-offerFreeMonth"]').nextElementSibling.contains(box)).toBe(true);
     fireEvent.click(box);
     expect(onChange).toHaveBeenCalledWith(false);
+    await act(async () => {});
+  });
+
+  // 21 Dec 2026, the user's wish: a link to give out, not only the offer on shared maps
+  it('gives the invite link under the switch, with the copy button inside the field', async () => {
+    getReferral.mockResolvedValue({ referral: REFERRAL });
+    const { container } = render(<FreeMonthSection checked={false} onChange={() => {}} />);
+    const invite = container.querySelector('section[data-free-month-invite]');
+    expect(invite.previousElementSibling.matches('fieldset[data-free-month-settings]')).toBe(true);
+    expect(screen.getByRole('region', { name: 'Your invite link' })).toBe(invite);
+    // The same link whether the switch is on or off
+    const link = await screen.findByLabelText('Your invite link', { selector: 'input' });
+    expect(link.value).toBe(`${window.location.origin}${SIGN_UP_PAGE_URL}?code=CHARLIE2345`);
+    expect(invite.contains(link)).toBe(true);
+    expect(invite.querySelector('[data-share-link-field] [data-share-link-copy]')).not.toBeNull();
+    expect(screen.getByLabelText('Share the link')).toBeTruthy();
+  });
+
+  it('makes the link when there’s none yet, and asks an unverified owner to verify first', async () => {
+    getReferral.mockResolvedValue({ referral: { code: null, perYear: 12 } });
+    createReferral.mockResolvedValue({ referral: REFERRAL });
+    const { unmount } = render(<FreeMonthSection checked onChange={() => {}} />);
+    const make = await screen.findByText('Get my invite link');
+    await act(async () => fireEvent.click(make));
+    expect(createReferral).toHaveBeenCalled();
+    expect(screen.getByLabelText('Your invite link', { selector: 'input' }).value).toContain('?code=CHARLIE2345');
+    unmount();
+
+    clearPanelCache();
+    useMustVerifyEmail.mockReturnValue(true);
+    render(<FreeMonthSection checked onChange={() => {}} />);
+    expect(await screen.findByText(/to get your invite link/)).toBeTruthy();
+    expect(screen.queryByText('Get my invite link')).toBeNull();
   });
 });
 

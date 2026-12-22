@@ -4,13 +4,15 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { getMyShopOrder } from '@/api/shopApi';
 // Constants
 import { CONTACT_PAGE_URL, SHOP_ORDERS_PAGE_URL, SHOP_ORDER_PAGE_URL, SHOP_PAGE_URL } from '@/utils/constants/routes';
+// Icons
+import { FaBoxOpen } from 'react-icons/fa';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
 import PageTitleCard from '@/components/common/PageTitleCard';
 import PaperCard from '@/components/common/PaperCard';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PageLoading from '@/components/common/PageLoading';
 // Utils
 import { trackCheckoutPaid } from '@/utils/analytics/siteActions';
 import { formatDay } from '@/utils/functions/dates';
@@ -73,12 +75,9 @@ function ShopOrderPage() {
         ) : null}
         <InlineAlert>{state.error}</InlineAlert>
         {!state.loaded ? (
-          <div className='grid place-items-center py-10' role='status'>
-            <LoadingSpinner md />
-            <span className='sr-only'>Loading your order…</span>
-          </div>
+          <PageLoading icon={<FaBoxOpen />} title='Loading your order…' />
         ) : order ? (
-          <PaperCard title={status.label} titleId='shop-order-status' data-shop-status={order.status}>
+          <PaperCard strip title={status.label} titleId='shop-order-status' data-shop-status={order.status}>
             <p>{status.text}</p>
             {order.trackingUrl || order.trackingNumber ? (
               <p data-shop-tracking=''>

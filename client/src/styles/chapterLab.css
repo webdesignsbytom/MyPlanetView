@@ -1,0 +1,39 @@
+/* The design lab's chapter lists (components/designLab/ChapterListSample.jsx, 22 Dec 2026): the
+   shapes Tailwind can't draw. Fixed colours: the atlas look's, as on the map's panels. */
+
+/* A book's contents: the one showing a burgundy ribbon, cut with a V at its right end */
+.lab-chapter-ribbon {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.8rem) 50%, 100% 100%, 0 100%);
+  background-image: linear-gradient(var(--atlas-red-top), var(--atlas-red) 70%, var(--atlas-red-deep));
+  color: var(--atlas-cream);
+}
+
+/* Luggage tags: the left end cut to a point. The tag is its edge's colour, cut to the shape; its
+   paper a layer 1px inside it, cut the same, so the edge follows the point */
+.lab-chapter-tag {
+  --tag-point: 1.1rem;
+  position: relative;
+  isolation: isolate;
+  clip-path: polygon(var(--tag-point) 0, 100% 0, 100% 100%, var(--tag-point) 100%, 0 50%);
+  background-color: var(--atlas-gold-muted);
+}
+.lab-chapter-tag::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  clip-path: polygon(calc(var(--tag-point) - 0.5px) 0, 100% 0, 100% 100%, calc(var(--tag-point) - 0.5px) 100%, 0 50%);
+  background-image: linear-gradient(var(--atlas-raised), var(--atlas-deep));
+}
+.lab-chapter-tag:hover::before {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--atlas-raised) 92%, var(--atlas-cream)),
+    color-mix(in srgb, var(--atlas-deep) 92%, var(--atlas-cream))
+  );
+}
+.lab-chapter-tag[aria-current='true'] {
+  background-color: var(--atlas-gold);
+}
+.lab-chapter-tag[aria-current='true']::before {
+  background-image: linear-gradient(var(--atlas-red-top), var(--atlas-red) 70%, var(--atlas-red-deep));
+}

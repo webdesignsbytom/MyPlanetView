@@ -17,7 +17,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1387)
 S = 0.0135              # metres to the tile's units
 TURN = 45.0             # seen from the west-south-west, across the square to the portico, the hill behind
@@ -50,7 +50,6 @@ M['path'] = material('hillPath', '#c9b98f', 0.9, vary='#bcab80', vary_scale=20, 
 M['earth'] = material('hillEarth', '#8a6f4d', 0.9, vary='#7b6142', vary_scale=14, bump=0.4, bump_scale=120)
 M['river'] = material('neris', '#2f6f8c', 0.06, vary='#3a7f9c', vary_scale=3, coat=0.7, bump=0.1, bump_scale=40)
 M['quay'] = ashlar('nerisQuay', '#b3aa9a', '#9a917f', '#bdb5a5', 1.2, 0.6, S, rough=0.85)
-M['strata'] = banded(material('hillStrata', '#8f7350', 0.9, vary='#7e6444', vary_scale=10, bump=0.4, bump_scale=100), 'Z', 0.314 / (1.2 * S), strength=0.5)
 M['pole'] = material('lampIron', '#2d2f30', 0.5, metallic=0.6)
 M['lamp'] = material('lampGlass', '#f4ecd0', 0.3)
 HOUSE_COLOURS = ['#e7b65a', '#e3a19a', '#a8c49a', '#9fbad4', '#f0e2bf', '#cd7a4f', '#efe9dc', '#f1d27a', '#c9a6cf', '#e8c9a0']
@@ -117,26 +116,29 @@ def pick(z, nz, x, y):
     return 0
 
 
-land = terrain('ground', lambda x, y: ground(x / S, y / S) * S + 0.0006, [M['lawn'], M['earth'], M['path'], M['quay']], pick, rings=300, segs=1200)
-river = [(RA[0] + (RB[0] - RA[0]) * t, RA[1] + (RB[1] - RA[1]) * t) for t in (-0.6, 1.6)]
-tx, ty = (RB[0] - RA[0]) / math.dist(RA, RB), (RB[1] - RA[1]) / math.dist(RA, RB)
-half = RIVER + 0.6
-water = [(river[0][0] + ty * half, river[0][1] - tx * half), (river[1][0] + ty * half, river[1][1] - tx * half),
-         (river[1][0] - ty * half, river[1][1] + tx * half), (river[0][0] - ty * half, river[0][1] + tx * half)]
-neris = slab('neris', M['river'], [(x * S, y * S) for x, y in water], G - 0.002, G + 0.3 * S, margin=0.006)
-bpy.data.objects['turf'].data.materials[0] = M['lawn']   # hq.py paints the rim as the ground meeting it
-# the cut down the base's rim where the hill stands above it
-RIM = PLINTH_R * 0.995
-bm = bmesh.new()
-ring = []
-for k in range(721):
-    a = 2 * math.pi * k / 720
-    x, y = RIM * math.cos(a), RIM * math.sin(a)
-    ring.append((x, y, max(0.0, ground(x / S, y / S) * S + 0.0006)))
-for (x0, y0, h0), (x1, y1, h1) in zip(ring, ring[1:]):
-    if h0 > 0.001 or h1 > 0.001:
-        bm.faces.new((bm.verts.new((x0, y0, G)), bm.verts.new((x1, y1, G)), bm.verts.new((x1, y1, G + h1)), bm.verts.new((x0, y0, G + h0))))
-rim_cut = finish('rimCut', bm, M['strata'], smooth_sides=False)
+def vil_ground(x, y):
+    """What lies at the tile's (x, y), one piece with the base out to the rim: the square, the street and
+    the pavements, the Neris, else the ground's own (None); and the height above the turf."""
+    X, Y = x / S, y / S
+    h = ground(X, Y) * S + 0.0006
+    if -140.0 < X < 2.0 and -76.0 < Y < 10.0:
+        return 4, max(h, 0.0018)
+    if -140.0 < X < 6.0 and 10.0 < Y < 19.0:
+        return 5, max(h, 0.0016)
+    if Y < -76.0:
+        return 6, max(h, 0.0012)
+    if across(X, Y) < RIVER + 0.6 and h <= 0.3 * S:
+        return 7, 0.3 * S
+    return None, h
+
+
+def vil_pick(z, nz, x, y):
+    k = vil_ground(x, y)[0]
+    return pick(z, nz, x, y) if k is None else k
+
+
+land = ground_tile(lambda x, y: vil_ground(x, y)[1], [M['lawn'], M['earth'], M['path'], M['quay'], M['square'], M['road'], M['cobbles'], M['river']],
+                   vil_pick, rings=360, segs=1200)
 
 BEFORE = set(bpy.data.objects)
 
@@ -196,9 +198,6 @@ TILES = bmesh.new()
 WIN, ARCHED, DARK, NICHES = [], [], [], []
 
 # ------------------------------------------------------------------ the paving: the square, the street to the north, the old town's lanes
-slab('square', M['square'], plan(corners(-140.0, 2.0, -76.0, 10.0)), G - 0.001, G + 0.0018, margin=0.006)
-slab('street', M['road'], plan(corners(-140.0, 6.0, 10.0, 19.0)), G - 0.001, G + 0.0016, margin=0.006)
-slab('pavement', M['cobbles'], plan(corners(-140.0, 140.0, -140.0, -76.0)), G - 0.001, G + 0.0012, margin=0.006)
 slab('palaceLane', M['cobbles'], plan(corners(2.0, 70.0, -46.0, -38.0)), G - 0.001, G + 0.0012, margin=0.006)
 
 
@@ -515,6 +514,6 @@ while k < 40:
     k += 1
 
 R = Matrix.Rotation(math.radians(TURN), 4, 'Z')
-for ob in [land, rim_cut, neris] + list(set(bpy.data.objects) - BEFORE):
+for ob in [land] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('vilnius')

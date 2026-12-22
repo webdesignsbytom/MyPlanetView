@@ -66,7 +66,7 @@ function Legend({ children }) {
 /**
  * The passport cover's colour (26 Nov 2026, the user's wish: "just the cover colour") and its
  * lettering, gold or silver (27 Nov 2026, the user's wish: "we need an option for silver or gold
- * lettering"), for the map's owner and co-owners. Its own card in the boarding pass's look (19 Dec
+ * lettering"; bronze too since 21 Dec 2026), for the map's owner and co-owners. Its own card in the boarding pass's look (19 Dec
  * 2026, the user's wish: "match our cool style more"): the pass's header (a kicker between gold
  * lines, "Passport design" in gold capitals, the gold swash, a line in italics), then each colour as a
  * little closed passport in that leather with the lettering in use, and each lettering as one in
@@ -99,9 +99,9 @@ function PassportCoverPicker({ value, lettering = null, plan, onChange, onLetter
           user's wish: "we dont need two lines") */}
       <fieldset className='grid'>
         <Legend>Cover colour</Legend>
-        {/* Seven colours since pink (19 Dec 2026, the user's wish): four then three on a phone,
-            all in one row from sm */}
-        <div className='grid grid-cols-4 justify-items-center gap-x-3 gap-y-6 sm:grid-cols-7' data-cover-colours=''>
+        {/* Eight colours since purple (21 Dec 2026, the user's wish): two rows of four, all in
+            one row from md (at sm the eight names don't fit) */}
+        <div className='grid grid-cols-4 justify-items-center gap-x-3 gap-y-6 md:grid-cols-8' data-cover-colours=''>
           {COVER_COLOURS.map((colour) => {
             const on = colour.id === current;
             return (
@@ -126,7 +126,8 @@ function PassportCoverPicker({ value, lettering = null, plan, onChange, onLetter
       </fieldset>
       <fieldset className='grid'>
         <Legend>Lettering</Legend>
-        <div className='grid grid-cols-2 justify-items-center gap-3 justify-self-center sm:w-80'>
+        {/* Gold, silver and bronze (21 Dec 2026, the user's wish), one row on every screen */}
+        <div className='grid grid-cols-3 justify-items-center gap-3 justify-self-center sm:w-96' data-cover-letterings=''>
           {COVER_LETTERINGS.map((each) => {
             const on = each.id === currentFoil;
             return (

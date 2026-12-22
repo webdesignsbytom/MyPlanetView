@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { anon, cleanUp, data, defaultMapOf, prisma, sentEmails, signUp, uploadPhoto } from './helpers.js';
 
 const { sendOnThisDayEmails } = await import('../../src/services/memories/onThisDay.js');
-const { photoLinkToken, unsubscribeToken } = await import('../../src/utils/onThisDay.js');
+const { photoLinkExpiry, photoLinkToken, unsubscribeToken } = await import('../../src/utils/onThisDay.js');
 
 afterAll(cleanUp);
 
@@ -53,7 +53,7 @@ describe('emails people can stop', () => {
       template: 'onThisDayEmail',
       context: { headline: '3 years ago today you were in Italy', caption: 'Colosseum, Italy', takenOn: '17 March 2023' },
     });
-    expect(email.context.photoUrl).toContain(`/api/emails/photos/${photo.id}?t=`);
+    expect(email.context.photoUrl).toMatch(new RegExp(`/api/emails/photos/${photo.id}\\?e=\\d+&t=.+`));
     expect(email.context.unsubscribeUrl).toMatch(/\/unsubscribe\?u=.+&t=.+/);
     expect(email.headers['List-Unsubscribe']).toMatch(/^<.+\/api\/emails\/unsubscribe\?u=.+&t=.+>$/);
     expect(email.headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
@@ -67,11 +67,44 @@ describe('emails people can stop', () => {
     expect(memoriesTo(traveller.email)).toHaveLength(1);
   });
 
+  const photoLink = (expires, id = photo.id) =>
+    `/api/emails/photos/${id}?e=${expires}&t=${photoLinkToken(id, expires, process.env.BETTER_AUTH_SECRET)}`;
+
   it('the picture link works with its signature, for anyone', async () => {
-    const good = await anon().get(`/api/emails/photos/${photo.id}?t=${photoLinkToken(photo.id, process.env.BETTER_AUTH_SECRET)}`);
+    const good = await anon().get(photoLink(photoLinkExpiry()));
     expect(good.status).toBe(302);
     expect(good.headers.location).toContain('display-');
-    expect((await anon().get(`/api/emails/photos/${photo.id}?t=wrong`)).status).toBe(404);
+    expect((await anon().get(`/api/emails/photos/${photo.id}?e=${photoLinkExpiry()}&t=wrong`)).status).toBe(404);
+  });
+
+  // Audit 2 (22 Dec 2026), S3: the link stops once it's expired, the photo is hidden or its map is in the bin
+  it('the picture link stops after its expiry, or its date pushed back without a new signature', async () => {
+    expect((await anon().get(photoLink(photoLinkExpiry(new Date(Date.now() - 31 * 24 * 60 * 60 * 1000))))).status).toBe(404);
+    const expires = photoLinkExpiry();
+    const token = photoLinkToken(photo.id, expires, process.env.BETTER_AUTH_SECRET);
+    expect((await anon().get(`/api/emails/photos/${photo.id}?e=${expires + 86400}&t=${token}`)).status).toBe(404);
+    expect((await anon().get(`/api/emails/photos/${photo.id}?t=${token}`)).status).toBe(404);
+  });
+
+  it('the picture link stops while the photo is hidden or its map is in the bin', async () => {
+    const link = photoLink(photoLinkExpiry());
+    await prisma.photo.update({ where: { id: photo.id }, data: { hidden: true } });
+    try {
+      expect((await anon().get(link)).status).toBe(404);
+    } finally {
+      await prisma.photo.update({ where: { id: photo.id }, data: { hidden: false } });
+    }
+    expect((await anon().get(link)).status).toBe(302);
+
+    // A photo on a map then put in the bin, as its owner does it
+    const made = await traveller.agent.post('/api/maps').send({ name: 'Old travels', groupType: 'SOLO', travellers: [{ name: 'Me' }] });
+    expect(made.status).toBe(201);
+    const mapId = data(made).map.id;
+    const binned = data(await uploadPhoto(traveller.agent, mapId, { ...COLOSSEUM, takenAt: '2023-06-01T12:00:00.000Z' })).photo;
+    const binnedLink = photoLink(photoLinkExpiry(), binned.id);
+    expect((await anon().get(binnedLink)).status).toBe(302);
+    expect((await traveller.agent.delete(`/api/maps/${mapId}`)).status).toBe(200);
+    expect((await anon().get(binnedLink)).status).toBe(404);
   });
 
   it('the unsubscribe link turns it off, in one click and without signing in', async () => {

@@ -21,7 +21,7 @@ function AccountImportSection() {
           </Link>
         }
       >
-        <p>Colour in your map from a folder of your photos: where and when each was taken is read on your own device, and nothing is uploaded unless you choose.</p>
+        <p>Map your travels from a folder of your photos: where and when each was taken is read on your own device, and nothing is uploaded unless you choose.</p>
       </AccountRow>
       <AccountRow
         id='polarsteps'

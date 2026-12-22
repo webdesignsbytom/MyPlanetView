@@ -4,7 +4,6 @@ import SettingsColumns from './SettingsColumns';
 import SettingsSwitchList from './SettingsSwitchList';
 import LandmarkPinsPicker from '@/components/map/LandmarkPinsPicker';
 import DistanceUnitPicker from '@/components/map/DistanceUnitPicker';
-import SupporterBadgeSection from '@/components/map/SupporterBadgeSection';
 import Button from '@/components/common/Button';
 // Utils
 import { distanceUnitFor } from '@/utils/map/distanceUnits';
@@ -12,12 +11,11 @@ import { distanceUnitFor } from '@/utils/map/distanceUnits';
 /**
  * The viewer's own Settings parts (18 Dec 2026, the user's design), each in two columns:
  * - `overlays` ("Map overlays"): what the map shows, beside the landmark pins and the distances;
- * - `details` ("Map details"): the lines, names, key and banner, beside the sea and the hover card;
- * - `preferences`: a paying owner's Travel class and the looks back, beside Help, its switches
- *   and "Show the tips" and "Keyboard shortcuts" (the list, while they're on; phones have no
- *   keyboard).
+ * - `details` ("Map details"): the lines, names and key, beside the sea and the hover card;
+ * - `preferences`: the looks back, beside Help, its switches and "Show the tips" and "Keyboard
+ *   shortcuts" (the list, while they're on; phones have no keyboard).
  */
-function LookSettings({ part, settings, onChangeSetting, map = null, isOwner = false, onShowTips = null, onShowShortcuts = null }) {
+function LookSettings({ part, settings, onChangeSetting, map = null, onShowTips = null, onShowShortcuts = null }) {
   if (part === 'overlays') {
     return (
       <SettingsColumns
@@ -62,17 +60,7 @@ function LookSettings({ part, settings, onChangeSetting, map = null, isOwner = f
   return (
     <SettingsColumns
       left={
-        <>
-          {/* A paying owner's badge on their maps' banner, and its switch (24 Nov 2026, the user's wish) */}
-          {map?.supporter && isOwner ? (
-            <SupporterBadgeSection
-              supporter={map.supporter}
-              checked={settings.showSupporterBadge !== false}
-              onChange={(on) => onChangeSetting('showSupporterBadge', on)}
-            />
-          ) : null}
-          <SettingsSwitchList group='lookBack' settings={settings} onChange={onChangeSetting} />
-        </>
+        <SettingsSwitchList group='lookBack' settings={settings} onChange={onChangeSetting} />
       }
       right={
         <SettingsSwitchList group='help' settings={settings} onChange={onChangeSetting}>

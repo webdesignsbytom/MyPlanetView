@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(2000)
 M['eyeWhite'] = material('eyeWhite', '#eef0f2', 0.35, metallic=0.4)
 M['capsule'] = material('capsuleGlass', '#a9c6d6', 0.08, vary='#bcd3e0', vary_scale=4, metallic=0.4, coat=0.6)
@@ -30,10 +30,9 @@ def P(x, y, z):
 
 # ------------------------------------------------------------------ the river, the embankment, the walk and the gardens
 RIVER_Y = -0.45
-slab('thames', M['thames'], [(-2, -2), (2, -2), (2, RIVER_Y), (-2, RIVER_Y)], G - 0.004, G + 0.002, margin=0.02)
-slab('embankment', M['embankment'], [(-2, RIVER_Y), (2, RIVER_Y), (2, RIVER_Y + 0.03), (-2, RIVER_Y + 0.03)], G - 0.004, ZB + 0.006, margin=0.02)
-slab('walk', M['paving'], [(-2, RIVER_Y + 0.03), (2, RIVER_Y + 0.03), (2, 0.3), (-2, 0.3)], G - 0.004, ZB, margin=0.02)
-slab('gardens', M['lawn'], [(-2, 0.3), (2, 0.3), (2, 2), (-2, 2)], G - 0.004, ZB + 0.002, margin=0.02)
+# the Thames, the embankment, the Queen's Walk and the Jubilee Gardens: one piece with the base, out over the edge
+ground_tile(lambda x, y: 0.002 if y < RIVER_Y else ZB - G, [M['thames'], M['embankment'], M['paving'], M['lawn']],
+            lambda z, nz, x, y: 0 if z < 0.004 else (1 if y < RIVER_Y + 0.03 else (2 if y < 0.3 else 3)), rings=380, segs=1100)
 for k in range(13):
     x = -1.35 + k * 0.225
     if abs(x) > 0.18 and math.hypot(x + 0.11, RIVER_Y + 0.12) < 1.38:

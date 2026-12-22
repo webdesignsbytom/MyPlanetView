@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1743)
 M['yellow'] = material('schonbrunnYellow', '#e9c45a', 0.75, vary='#e0b94e', vary_scale=18, bump=0.06, bump_scale=200)
 M['trim'] = material('schonbrunnTrim', '#f4efe3', 0.6, vary='#ebe5d8', vary_scale=18)
@@ -83,7 +83,7 @@ def unturn(x, y):
     return x * c - y * s_, x * s_ + y * c
 
 
-ground = terrain('ground', lambda x, y: H(*unturn(x, y)), [M['gravelS'], M['hillGrass'], M['hedge']], lambda z, nz, x, y: pick(z, nz, *unturn(x, y)), rings=200, segs=520)
+ground = ground_tile(lambda x, y: H(*unturn(x, y)), [M['gravelS'], M['hillGrass'], M['hedge']], lambda z, nz, x, y: pick(z, nz, *unturn(x, y)), rings=300, segs=900)
 wood_rng = random.Random(29)
 blob_cloud('parkWoods', M['hedge'], [(p + Vector((0, 0, r * 0.7)), r, 0.9) for p in scatter_on(ground, 14000, (-1.5, 1.5, -1.5, 1.5), lambda p, m: m == 2 and math.hypot(p.x, p.y) < 1.42)
                                      for r in (wood_rng.uniform(0.014, 0.022),)])

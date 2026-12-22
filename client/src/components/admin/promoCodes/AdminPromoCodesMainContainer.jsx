@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 // Api
 import { getPromoCodes, updatePromoCode } from '@/api/promoApi';
+// Icons
+import { FaTags } from 'react-icons/fa';
 // Components
 import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import PromoCodeCreateCard from './PromoCodeCreateCard';
 import PromoCodeItem from './PromoCodeItem';
 import PromoCodeEditDialog from './PromoCodeEditDialog';
@@ -88,9 +90,7 @@ function AdminPromoCodesMainContainer() {
               {loadError}
             </p>
           ) : codes === null ? (
-            <div className='grid place-items-center py-4'>
-              <LoadingSpinner lg />
-            </div>
+            <PanelEmptyState busy shape='card' icon={<FaTags />} title='Loading the codes…' />
           ) : codes.length === 0 ? (
             <p className='text-center'>No codes yet. Make one above.</p>
           ) : (

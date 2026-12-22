@@ -3,6 +3,7 @@ import React from 'react';
 import { countriesHeroPictures } from '@/utils/countries/countriesPictures';
 import { countriesHero } from '@/utils/countries/countriesIndexWords';
 // Components
+import CountryStamp from '@/components/common/CountryStamp';
 import Postmark from '@/components/common/Postmark';
 import PageHero from '@/components/common/PageHero';
 
@@ -22,20 +23,19 @@ const SCATTERED_PRINTS = [
 // Their box: taller on a phone, where they're stacked more
 const SCATTERED_BOX = 'aspect-[8/7] max-w-6xl sm:aspect-[5/2]';
 
-// The four postmarks, each its own size and tilt, round the prints' edges (the same day, the
-// user's wish: "a couple more stamps randomly placed"): the site's name on Giza's foot,
-// "Where next?" over Tokyo's top corner (on a phone Paharpur's), "Air mail" above Giza (on
-// a phone half on Giza and half over its top edge: 20 Dec 2026, the user's wish), "Bon
-// voyage" (a ship since 20 Dec 2026, the user's wish) with its lines to the left over Tokyo's foot. The site's name green (20 Dec 2026, the
-// user's wish), "Where next?" red, on its prints, "Bon voyage" blue (the same day, the user's
-// wish), the rest brown: partly on the page's ground, the brown, green and blue turn lighter in
-// dark mode, laid on, where they'd vanish
-// (its wavy lines to the right, 20 Dec 2026, the user's wish, make it half as wide again, its ring
-// the same)
-const NAME_MARK = 'absolute bottom-0 left-[1%] block h-auto w-[28.5%] -rotate-6 sm:bottom-[1%] sm:left-[1%] sm:w-[16.5%]';
+// The stamps, each its own size and tilt, round the prints' edges (the same day, the user's wish:
+// "a couple more stamps randomly placed"): "Where next?" over Tokyo's top corner (on a phone
+// Paharpur's) and "Air mail" above Giza (on a phone half on Giza and half over its top edge: 20 Dec
+// 2026, the user's wish), two postmarks; and two of the map loading screen's country stamps (22 Dec
+// 2026, the user's wish: "a combination of these country stamps and the little stamps", in the
+// site's name's and "Bon voyage"'s places), each its print's country: Egypt's, green, on Giza's
+// foot, and Japan's, red, over Tokyo's foot. "Where next?" red, on its prints, the rest brown:
+// partly on the page's ground, the brown turns lighter in dark mode, laid on, where it'd vanish, and
+// the country stamps take the cream ink (.stamp-cream-in-dark)
+const EGYPT_STAMP = 'absolute bottom-[-3%] left-0 block h-auto w-[27%] sm:bottom-[-2%] sm:left-0 sm:w-[16%]';
 const NEXT_MARK = 'absolute right-0 top-[8%] block h-auto w-[30%] rotate-[6deg] sm:right-[4%] sm:top-[13%] sm:w-[21%]';
 const AIR_MAIL = 'absolute left-[14%] top-[-5%] block h-auto w-[17%] -rotate-12 sm:left-[16%] sm:top-[3%] sm:w-[9%]';
-const BON_VOYAGE = 'absolute bottom-[1%] right-[1%] block h-auto w-[30%] rotate-[8deg] sm:bottom-0 sm:right-[2%] sm:w-[19%]';
+const JAPAN_STAMP = 'absolute bottom-[-2%] right-0 block h-auto w-[27%] sm:bottom-[-2%] sm:right-[1%] sm:w-[17%]';
 // "All aboard" with a train, under Paharpur's print (20 Dec 2026, the user's wish), only where the
 // prints are in a row: on a phone, stacked, there's no room under it
 const ALL_ABOARD = 'absolute hidden h-auto sm:left-[41%] sm:top-[69%] sm:block sm:w-[9%] sm:-rotate-[8deg]';
@@ -45,7 +45,7 @@ const ALL_ABOARD = 'absolute hidden h-auto sm:left-[41%] sm:top-[69%] sm:block s
  * About's (PageHero), "Countries" as its h1 (`title`, the meta's page name; 'wide', so it fits a
  * phone), Giza, the Paharpur Buddhist Vihara and a taxi in Tokyo at night (20 Dec 2026, the user's wishes, in Big Ben's, Paraty's and Ayutthaya's places) on three prints at their own angles and sizes,
  * scattered (the same day, the user's wishes: "3 images ... all at different angles", then "have
- * them random layout"), and four postmarks round them (above). Its intro (#countries-subtitle) is
+ * them random layout"), and three postmarks and two country stamps round them (above). Its intro (#countries-subtitle) is
  * the page's description.
  */
 function CountriesHero({ title }) {
@@ -64,10 +64,10 @@ function CountriesHero({ title }) {
       printsBox={SCATTERED_BOX}
       postmarks={
         <>
-          <Postmark id='countries-postmark-name' top='MY PLANET' bottom='VIEW' middle='mountains' waves className={`postmark-green ${NAME_MARK}`} data-countries-postmark='name' />
+          <CountryStamp id='countries-hero-stamp-eg' code='EG' ink='green' rotate={-6} className={`stamp-cream-in-dark ${EGYPT_STAMP}`} data-countries-stamp='EG' />
           <Postmark id='countries-postmark-next' top='WHERE' bottom='NEXT?' waves className={`postmark-red ${NEXT_MARK}`} data-countries-postmark='next' />
           <Postmark id='countries-postmark-air' top='AIR' bottom='MAIL' className={`postmark-brown ${AIR_MAIL}`} data-countries-postmark='air' />
-          <Postmark id='countries-postmark-voyage' top='BON' bottom='VOYAGE' middle='ship' waves='left' className={`postmark-blue ${BON_VOYAGE}`} data-countries-postmark='voyage' />
+          <CountryStamp id='countries-hero-stamp-jp' code='JP' ink='deep' rotate={8} className={`stamp-cream-in-dark ${JAPAN_STAMP}`} data-countries-stamp='JP' />
           <Postmark id='countries-postmark-train' top='ALL' bottom='ABOARD' middle='train' className={`postmark-brown ${ALL_ABOARD}`} data-countries-postmark='train' />
         </>
       }

@@ -1,0 +1,27 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest';
+import { HOME_SHOT_KEYS, homeShot } from '@/utils/home/homeShots';
+
+// The home page's pictures of the site (21 Dec 2026): images/src/tools/home-pictures.mjs makes
+// each at two widths in AVIF and WebP, listed in homeShotFiles.js
+describe('the home page’s pictures', () => {
+  it('has every picture the page names', () => {
+    for (const key of ['album', 'country', 'share', 'slideshow', 'world', 'trip', 'bucket', 'oneshots', 'timeline', 'passport', 'countrymap', 'flights', 'badges', 'stats', 'starry', 'poster', 'postcard']) {
+      expect(HOME_SHOT_KEYS).toContain(key);
+    }
+  });
+
+  it('gives each one as a print’s sources, AVIF and WebP at both widths', () => {
+    for (const key of HOME_SHOT_KEYS) {
+      const shot = homeShot(key);
+      expect(shot.key).toBe(key);
+      expect(shot.avif).toMatch(new RegExp(`${key}-640\\.avif 640w, .*${key}-1200\\.avif 1200w`));
+      expect(shot.webp).toMatch(new RegExp(`${key}-640\\.webp 640w, .*${key}-1200\\.webp 1200w`));
+      expect(shot.src).toMatch(new RegExp(`${key}-1200\\.webp$`));
+    }
+  });
+
+  it('gives nothing for a picture it hasn’t', () => {
+    expect(homeShot('nowhere')).toBeNull();
+  });
+});

@@ -65,10 +65,22 @@ export const HERO_POSTMARK_RIGHT = 'absolute right-0 top-0 block h-auto w-[30%] 
 // left, just over the right print's top, both still on the paper
 export const HERO_POSTMARK_LEFT_INWARD = 'absolute bottom-[17%] left-[13%] block h-auto w-[18%] sm:bottom-0 sm:left-0 sm:w-[12%]';
 export const HERO_POSTMARK_RIGHT_INWARD = 'absolute right-[7%] top-[8%] block h-auto w-[30%] sm:right-0 sm:top-0 sm:w-[22%]';
-// One more for two prints (Pricing's, 20 Dec 2026, the user's wish: "need 2 more stamps"): across
-// the two prints' feet where they meet (on a phone, where they're staggered, mostly on the paper
-// under the right print's foot)
-export const HERO_POSTMARK_FEET = 'absolute bottom-0 left-[44%] block h-auto w-[17%] rotate-[8deg] sm:bottom-[1%] sm:left-[47%] sm:w-[10%]';
+// About's other three round two prints (20 Dec 2026, the user's wishes), which the challenges
+// page's two prints above "How challenges work" share (21 Dec 2026, the user's wish: "just like
+// the about page hero, with the stamps"), with the left one HERO_POSTMARK_LEFT_INWARD:
+// The right one as HERO_POSTMARK_RIGHT_INWARD, but on a phone a little lower, further over the
+// right print's top ("move travel stories a little lower on phones"); from sm the same
+export const HERO_POSTMARK_RIGHT_LOWER = 'absolute right-[7%] top-[14%] block h-auto w-[30%] sm:right-0 sm:top-0 sm:w-[22%]';
+// One across the two prints' feet, its ring in the middle of the box, its wavy lines running off
+// to the right ("in the center and with wavy lines", then "25% bigger"): the lines make it half as
+// wide again, so the ring is its first third, which the translate puts on the middle
+export const HERO_POSTMARK_MIDDLE = 'absolute bottom-0 left-1/2 block h-auto w-[30%] -translate-x-1/3 rotate-6 sm:bottom-[1%] sm:w-[19%]';
+// One over the left print's top edge, half way across it, its wavy lines running off to the left
+// ("further right to half way across the image. put wavy lines on the left"): its ring the last two
+// thirds of its width, put on the print's middle by the translate (the left print: from sm 9% in
+// and 44% wide, its middle at 31%; on a phone at the left, 58% wide, its middle at 29%, half above
+// its top edge)
+export const HERO_POSTMARK_ACROSS = 'absolute left-[29%] top-[-6%] block h-auto w-[24%] -translate-x-2/3 -rotate-12 sm:left-[31%] sm:top-[1%] sm:w-[15%]';
 
 // The h1's usual size by width, in rem: a page's name large (About's), or a longer title of
 // someone's own smaller ('medium', a challenge's name). Either is drawn smaller where its widest

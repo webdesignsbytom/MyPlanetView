@@ -4,6 +4,7 @@ import { countryPageMeta, nameInSentence } from '@/utils/countries/countryMeta';
 import { countryPageSchema } from '@/utils/countries/countrySchema';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
+import { countrySharePicture } from '@/utils/seo/sharePictures';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
 import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
 import CountryPageHeader from '@/components/countries/CountryPageHeader';
@@ -47,6 +48,7 @@ function CountryPage({ page }) {
         title={meta.title}
         desc={meta.desc}
         indexing={isDraft ? 'noindex,nofollow' : 'index,follow'}
+        ogImage={isDraft ? undefined : countrySharePicture(page.slug)}
         structuredData={[countryPageSchema(page, meta)]}
         canonicalPath={meta.path}
       />

@@ -4,6 +4,8 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import LU from '@/utils/map/countryMaps/LU.js';
 import BE from '@/utils/map/countryMaps/BE.js';
+import XN from '@/utils/map/countryMaps/XN.js';
+import AQ from '@/utils/map/countryMaps/AQ.js';
 
 // A country's own map (components/countryMap/CountryMapView.jsx) on a phone (23 Nov 2026, the
 // user's report: panning was jerky and delayed, unlike the world map's): a finger's drag is
@@ -56,7 +58,7 @@ vi.mock('@/hooks/useMapViewport', async (importOriginal) => {
 });
 
 vi.mock('@/hooks/useCountryMapData', () => ({
-  default: ({ code }) => ({ geo: code === 'BE' ? BE : LU, statuses: new Map([['LU-D', 'VISITED']]), pins: [], error: null, setStatus: () => {} }),
+  default: ({ code }) => ({ geo: { BE, XN, AQ }[code] ?? LU, statuses: new Map([['LU-D', 'VISITED']]), pins: [], error: null, setStatus: () => {} }),
 }));
 
 // A model's card, which loads its facts and photos, as its name alone
@@ -138,6 +140,27 @@ describe('CountryMapView', () => {
     expect(scale()).toBeCloseTo(before / 4, 6);
     expect(viewRenders.count).toBe(rendersBefore);
     expect(draw().container.querySelector('pattern#mpv-xmas-red')).toBeNull();
+  });
+
+  // 22 Dec 2026, the user's wish: Antarctica and the North Pole open maps of their own, seen from
+  // above the pole, in the world map's ice, with no states
+  it('draws Antarctica’s and the North Pole’s maps in the ice, with no states, the North Pole’s lands faint under a grid', () => {
+    for (const code of ['AQ', 'XN']) {
+      const { container, unmount } = render(<CountryMapView code={code} source={{ mapId: 'map-1' }} canEdit onClose={() => {}} />);
+      const svg = container.querySelector('svg[role="application"]');
+      expect(container.querySelector('[data-state]'), code).toBeNull();
+      expect(svg.querySelector('g.fill-map-ice path'), code).not.toBeNull();
+      // Nothing to press on the ice: it isn't a state
+      expect(svg.querySelector('g.fill-map-ice').classList.contains('cursor-pointer'), code).toBe(false);
+      expect(container.querySelector('[data-state-count]'), code).toBeNull();
+      expect(svg.getAttribute('aria-label'), code).not.toMatch(/its /);
+      const hint = document.getElementById(svg.getAttribute('aria-describedby'))?.textContent ?? container.textContent;
+      expect(hint, code).toMatch(/Every (landmark and )?pin is also in the list, top left\./);
+      unmount();
+    }
+    const { container } = render(<CountryMapView code='XN' source={{ mapId: 'map-1' }} canEdit onClose={() => {}} />);
+    expect(container.querySelectorAll('[data-polar-grid] path').length).toBe(XN.grid.length);
+    expect(container.querySelectorAll('[data-polar-backdrop] path').length).toBe(XN.backdrop.length);
   });
 
   it('still draws every state, as the map stands with it', () => {

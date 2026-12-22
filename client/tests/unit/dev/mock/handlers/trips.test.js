@@ -73,6 +73,26 @@ describe('changing a trip', () => {
     expect((await put('/api/trips/trip-italy/travellers', { travellerIds: ['trav-alex', 'trav-alex'] })).data.trip.travellerIds).toEqual(['trav-alex']);
     expect((await put('/api/trips/trip-italy/travellers', { travellerIds: ['trav-sam'] })).status).toBe(400);
   });
+
+  // 21 Dec 2026, the user's wish: a plus on the trip page's "Who went"
+  it('keeps the people who came along who aren’t on the map, cleaned as the server does', async () => {
+    expect((await get('/api/trips/trip-italy')).data.trip.companions).toEqual([]);
+    const { data } = await patch('/api/trips/trip-italy', { companions: ['  Lena ', '<i>Tom</i>', 'lena', ''] });
+    expect(data.trip.companions).toEqual(['Lena', 'Tom']);
+    // Another change keeps them; null takes them all off
+    expect((await patch('/api/trips/trip-italy', { title: 'Italy' })).data.trip.companions).toEqual(['Lena', 'Tom']);
+    expect((await patch('/api/trips/trip-italy', { companions: null })).data.trip.companions).toEqual([]);
+    for (const companions of ['Lena', [1], Array.from({ length: 21 }, (_, i) => `Person ${i}`)]) {
+      const refused = await patch('/api/trips/trip-italy', { companions });
+      expect(refused.status).toBe(400);
+      expect(refused.message).toBe('Write up to 20 names of people who came along, each a line of text.');
+    }
+    expect((await patch('/api/trips/trip-sam-asia', { companions: ['Lena'] })).status).toBe(403);
+    // A new trip may start with them
+    const made = await post(`/api/maps/${HOME_MAP}/trips`, { title: 'Weekend away', companions: ['Priya'] });
+    expect(made.data.trip.companions).toEqual(['Priya']);
+    expect((await post(`/api/maps/${HOME_MAP}/trips`, { title: 'Weekend away', companions: 'Priya' })).status).toBe(400);
+  });
 });
 
 describe('deleting a trip', () => {

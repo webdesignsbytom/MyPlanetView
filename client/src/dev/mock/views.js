@@ -15,8 +15,7 @@ import { byPosition, byShotAt } from './photoOrder';
 import { pageAfter, parseShuffleSeed, shuffled } from './shuffle';
 import { parseDateOnly } from './days';
 import { parsePhotoSearchFilters, photoSearchFilter } from './photoSearch';
-import { effectivePlan, mapPlanFields, mapSlots, uploadRules } from './plans';
-import { supporterBadge } from '@/utils/plans/supporterBadge';
+import { mapPlanFields, mapSlots, uploadRules } from './plans';
 import { mapOwnTravellerIds } from '@/utils/map/mapPeople';
 import { unMembersVisited } from '@/utils/map/unMembers';
 import { mockPlayback } from './stream';
@@ -472,13 +471,6 @@ export function mapView(map, role, { withPlan = false } = {}) {
     visitedFinish: map.visitedFinish ?? null,
     role,
     ownerName: userName(map.ownerId),
-    // The owner's paid plan on the banner, unless they turned it off (docs/API.md "The
-    // supporter badge"): the mock keeps map settings for the test user alone
-    supporter: supporterBadge({
-      accountPlan: effectivePlan(map.ownerId).plan,
-      ownerSettings: map.ownerId === me().id ? db.mapSettings : null,
-      role,
-    }),
     travellers: db.travellers
       .filter((t) => t.mapId === map.id)
       .sort((a, b) => a.position - b.position)
@@ -684,6 +676,8 @@ export function tripView(trip, role, { viaShareLink = false } = {}) {
       .filter((t) => t.mapId === trip.mapId)
       .sort((a, b) => a.position - b.position)
       .map((t, _i, onMap) => ({ id: t.id, name: t.name, ownsMap: map ? ownTravellers(map, onMap).has(t.id) : false })),
+    // People who came along who aren't on the map: names as typed, as the server's
+    companions: [...(trip.companions ?? [])],
     stops: db.stops
       .filter((s) => s.tripId === trip.id)
       .sort((a, b) => a.position - b.position)
@@ -727,6 +721,29 @@ export function markVisited(mapId, countryCode, source) {
     }
   }
   return changed;
+}
+
+// A photo's place, as the server's markPhotoPlaceInDB (22 Dec 2026): marked visited as
+// markVisited does, then with the photo's `day` (`YYYY-MM-DD`, ./photoDay.js) each of them given
+// it as its first visit where the visit has none or a later one. -> the place when the photo made
+// it visited (the map celebrates it), else null
+export function markPhotoPlace(mapId, countryCode, day) {
+  if (!countryCode) return null;
+  const db = getDb();
+  const place = placeOnMap(countryCode, Boolean(db.maps.find((m) => m.id === mapId)?.splitUk));
+  const changed = markVisited(mapId, place, 'PHOTO');
+  if (day) datePhotoPlace(mapId, place, day);
+  return changed.some((visit) => visit.countryCode === place) ? place : null;
+}
+
+// A photo's day as its place's first visit (and its parent's), where that's earlier; never
+// marks a place visited
+export function datePhotoPlace(mapId, place, day) {
+  if (!place || !day) return;
+  for (const code of withParentPlaces([place])) {
+    const visit = getDb().visits.find((v) => v.mapId === mapId && v.countryCode === code);
+    if (visit && (!visit.firstVisitedOn || visit.firstVisitedOn > day)) visit.firstVisitedOn = day;
+  }
 }
 
 // A status set by hand: the places it brings with it (the South Pole visited or lived:

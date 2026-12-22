@@ -57,9 +57,11 @@ def place(name, data, x, y, z, turn, scale=1.0):
 
 BEFORE = set(bpy.data.objects)
 # ------------------------------------------------------------------ the roundabout: paving, the lawn and flower beds round it
-annulus('lawnRing', M['lawnA'], 1.47, 18.5 * S, Z0, Z0 + 0.15 * S, segs=128)
-annulus('bedRed', M['flowersR'], 20.6 * S, 19.2 * S, Z0 + 0.15 * S, Z0 + 0.55 * S, segs=128)
-annulus('bedYellow', M['flowersY'], 21.8 * S, 20.6 * S, Z0 + 0.15 * S, Z0 + 0.45 * S, segs=128)
+# the lawn is the base's own top, so it runs out over the rim in one piece; the paving is a disc laid in the middle
+bpy.data.objects['turf'].data.materials[0] = M['lawnA']
+cylinder('plazaDisc', M['paving'], 18.5 * S, Z0 - (G - 0.002), (0.0, 0.0, G - 0.002), segs=128)
+annulus('bedRed', M['flowersR'], 20.6 * S, 19.2 * S, G - 0.002, G + 0.4 * S, segs=128)
+annulus('bedYellow', M['flowersY'], 21.8 * S, 20.6 * S, G - 0.002, G + 0.3 * S, segs=128)
 
 # ------------------------------------------------------------------ the round steps, the square pedestal, its corner seats and allegories
 for k, r in enumerate((14.0, 12.9, 11.8)):

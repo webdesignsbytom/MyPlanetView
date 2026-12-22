@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1541)
 M['basalt'] = layered('iguazuBasalt', ['#4a4038', '#5b5045', '#3f3730', '#64584b'], scale=9.0, distortion=1.5, rough=0.9, bump=0.4, bump_scale=70)
 M['upperRiver'] = material('upperRiver', '#5f8466', 0.12, vary='#6c9070', vary_scale=10, bump=0.05, bump_scale=40, coat=0.5)
@@ -128,7 +128,7 @@ def pick(z, nz, x, y):
     return 5
 
 
-land = terrain('throat', H, [M['basalt'], M['upperRiver'], M['rapids'], M['lowerRiver'], M['foam'], M['forestFloor']], pick, rings=380, segs=1100)
+land = ground_tile(H, [M['basalt'], M['upperRiver'], M['rapids'], M['lowerRiver'], M['foam'], M['forestFloor']], pick, rings=380, segs=1100)
 BEFORE = set(bpy.data.objects)
 
 

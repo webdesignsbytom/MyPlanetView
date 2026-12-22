@@ -90,7 +90,7 @@ describe('uploadVideo', () => {
     const file = video({ type: '', name: 'clip.MOV' });
     const result = await uploadVideo({ mapId: 'm', tripId: 't', file, countryCode: 'IT', uploadRules: rules, videoCount: 3, onStage: (s) => stages.push(s), onProgress });
 
-    expect(result).toEqual({ photo: { id: 'v1', videoState: 'PROCESSING' } });
+    expect(result).toEqual({ photo: { id: 'v1', videoState: 'PROCESSING' }, newPlace: null });
     expect(stages).toEqual(['reading', 'cleaning', 'uploading', 'saving']);
     expect(stripVideoLocation).toHaveBeenCalledWith(file, { type: 'video/quicktime' });
     expect(startVideoUpload).toHaveBeenCalledWith('m', { bytes: 4000, contentType: 'video/quicktime', durationS: 42, tripId: 't', countryCode: 'IT' });

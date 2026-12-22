@@ -5,14 +5,18 @@ import { FaGlobeAsia, FaLandmark } from 'react-icons/fa';
 import {
   awardCardOptions,
   badgeCardOptions,
+  badgeCountriesOf,
   bucketCardOptions,
+  challengeCardOptions,
   collectionCardOptions,
   goalCardOptions,
   mapCardOptions,
   oneShotCardOptions,
   mapCardStats,
   tripCardOptions,
+  tripDates,
   tripDayCount,
+  tripStopRows,
   vsCardOptions,
 } from '@/utils/shareCard/cardOptions';
 import { iconShape } from '@/utils/shareCard/iconShape';
@@ -99,6 +103,8 @@ describe('collectionCardOptions', () => {
 
   it('draws the medal where the map goes, with how many of the place’s landmarks are stamped', () => {
     expect(collectionCardOptions(italy)).toEqual({
+      kind: 'medal',
+      ticket: { corner: '30 OF 58', person: null },
       kicker: 'Silver medal',
       title: 'Italy',
       medal: 'silver',
@@ -136,6 +142,8 @@ describe('vsCardOptions', () => {
 
   it('draws your best medal, the counts and your place of those counted', () => {
     expect(vsCardOptions(group({ gold: 2, silver: 3, bronze: 1 }))).toEqual({
+      kind: 'vs',
+      ticket: { corner: '2ND OF 2', captions: [{ style: 'note', text: '2nd of 2 in the medal table, comparing our travels.' }] },
       kicker: 'Vs mode',
       title: 'The gang',
       medal: 'gold',
@@ -174,6 +182,14 @@ describe('oneShotCardOptions', () => {
 
   it('with no photo of its own, is its Commons photo with the credit its licence asks for', () => {
     expect(oneShotCardOptions(ONE_SHOT_BY_KEY.get('route-66'), TICKS[2], { photo: COMMONS, ticks: TICKS, map: { splitUk: true } })).toEqual({
+      kind: 'oneShot',
+      ticket: {
+        corner: 'DONE IT',
+        captions: [
+          { style: 'place', text: 'United States' },
+          { style: 'credit', text: 'Photo: Dietmar Rabich, CC BY-SA 4.0' },
+        ],
+      },
       kicker: 'Life’s One Shots',
       title: 'Route 66',
       highlight: ['US'],
@@ -321,8 +337,10 @@ describe('awardCardOptions', () => {
   });
 
   it('gives a country collection’s tier its medal, the one announced', () => {
-    const card = awardCardOptions({ type: 'badge', key: 'collect-MT-bronze' }, { badges, map: MAP });
-    expect(card).toMatchObject({ kicker: 'Bronze medal', title: 'Malta', medal: 'bronze', dialogTitle: 'Share your medal' });
+    const card = awardCardOptions({ type: 'badge', key: 'collect-MT-bronze' }, { badges, map: MAP, person: 'Charlie' });
+    expect(card).toMatchObject({ kind: 'medal', kicker: 'Bronze medal', title: 'Malta', medal: 'bronze', dialogTitle: 'Share your medal' });
+    // The ticket designs' "Awarded to"
+    expect(card.ticket.person).toBe('Charlie');
     expect(card.stats[0]).toEqual({ value: 2, label: 'landmarks stamped' });
     // Without the place's tiers (the badges not in yet): the badge's sticker
     expect(awardCardOptions({ type: 'badge', key: 'collect-MT-bronze' }, { map: MAP })).toMatchObject({ title: 'Bronze for Malta', dialogTitle: 'Share your badge' });
@@ -351,6 +369,8 @@ describe('bucketCardOptions', () => {
 
   it('puts the tick’s first photo where the map goes, with how far the list is', () => {
     expect(bucketCardOptions(ITEM, { items: 8, done: 3 }, { splitUk: true })).toEqual({
+      kind: 'bucket',
+      ticket: { corner: '3 OF 8', captions: [{ style: 'place', text: 'Italy' }] },
       kicker: 'Ticked off my bucket list',
       title: 'Ride a gondola in Venice',
       highlight: ['IT'],
@@ -373,5 +393,104 @@ describe('bucketCardOptions', () => {
     const noPhoto = bucketCardOptions({ ...ITEM, moment: { countryCode: 'FR', photos: [] } }, null);
     expect(noPhoto).toMatchObject({ photo: null, highlight: ['FR'], stats: [], shareText: 'Ticked off my bucket list: Ride a gondola in Venice!' });
     expect(bucketCardOptions({ title: 'Fly in a hot-air balloon', countryCode: null, moment: { countryCode: null, photos: [] } }).highlight).toEqual([]);
+  });
+});
+
+// What the ticket designs (ticketCards.js; 22 Dec 2026, the user's wish: the share card lab's
+// designs "put in") draw besides each card's own words
+describe('the ticket designs’ words', () => {
+  it('says a trip’s days in words, short across two years', () => {
+    expect(tripDates('2025-04-12', '2025-04-20')).toBe('12 – 20 April 2025');
+    expect(tripDates('2025-04-28', '2025-05-03')).toBe('28 April – 3 May 2025');
+    expect(tripDates('2025-12-28', '2026-01-03')).toBe('28 Dec 2025 – 3 Jan 2026');
+    expect(tripDates('2025-04-12', '2025-04-12')).toBe('12 April 2025');
+    expect(tripDates('2025-04-12T00:00:00.000Z', null)).toBe('12 April 2025');
+    expect(tripDates(null, null)).toBe('');
+  });
+
+  it('lists a trip’s stops a country to a row, with the day reached, the trip’s day, the nights and whether it was new', () => {
+    const trip = {
+      startDate: '2025-04-12',
+      endDate: '2025-04-20',
+      stops: [
+        { countryCode: 'IT', position: 2, arriveOn: '2025-04-15' },
+        { countryCode: 'FR', position: 0, arriveOn: '2025-04-12' },
+        { countryCode: 'FR', position: 1, arriveOn: '2025-04-13' },
+        { countryCode: 'CH', position: 3, arriveOn: null },
+      ],
+    };
+    const firstVisits = new Map([
+      ['IT', '2025-04-15'],
+      ['FR', '2019-06-01'],
+    ]);
+    expect(tripStopRows(trip, firstVisits)).toEqual([
+      { code: 'FR', name: 'France', date: '12 APR', day: 1, nights: 3, isNew: false },
+      { code: 'IT', name: 'Italy', date: '15 APR', day: 4, nights: 5, isNew: true },
+      { code: 'CH', name: 'Switzerland', date: '', day: null, nights: null, isNew: false },
+    ]);
+    expect(tripStopRows({ stops: [{ countryCode: 'FR', arriveOn: '2025-04-12' }] })).toEqual([{ code: 'FR', name: 'France', date: '12 APR', day: null, nights: null, isNew: false }]);
+  });
+
+  it('gives a trip’s card its dates, days and stops, its countries as stops without the trip’s own', () => {
+    const map = { visits: [{ countryCode: 'IT', status: 'VISITED', firstVisitedOn: '2025-04-15T00:00:00.000Z' }] };
+    const trip = { title: 'Spring', startDate: '2025-04-12', endDate: '2025-04-20', countryCodes: ['FR', 'IT'] };
+    const withStops = tripCardOptions({ ...trip, stops: [{ countryCode: 'FR', arriveOn: '2025-04-12' }, { countryCode: 'IT', arriveOn: '2025-04-15' }] }, map);
+    expect(withStops.kind).toBe('trip');
+    expect(withStops.ticket).toMatchObject({ tagline: '12 – 20 April 2025', started: 'Apr 2025', days: 9 });
+    expect(withStops.ticket.stops.map((stop) => [stop.code, stop.nights, stop.isNew])).toEqual([
+      ['FR', 3, false],
+      ['IT', 5, true],
+    ]);
+    expect(tripCardOptions(trip, map).ticket.stops).toEqual([
+      { code: 'FR', name: 'France', date: '', day: null, nights: null, isNew: false },
+      { code: 'IT', name: 'Italy', date: '', day: null, nights: null, isNew: false },
+    ]);
+  });
+
+  it('gives a country badge the countries in the order first visited, up to the one that earned it', () => {
+    const visits = ['FR', 'IT', 'ES', 'PT'].map((countryCode, i) => ({ countryCode, status: 'VISITED', firstVisitedOn: `201${4 - i}-01-01` }));
+    const map = { visits: [...visits, { countryCode: 'JP', status: 'WANT_TO_GO' }, { countryCode: 'GR', status: 'LIVED', firstVisitedOn: null }] };
+    expect(badgeCountriesOf({ key: 'countries-3' }, map)).toEqual(['PT', 'ES', 'IT']);
+    // Undated ones after the dated
+    expect(badgeCountriesOf({ key: 'countries-10' }, map)).toEqual(['PT', 'ES', 'IT', 'FR', 'GR']);
+    // Ten at most: the last ten of a bigger badge
+    const many = { visits: Array.from({ length: 25 }, (_, i) => ({ countryCode: ['FR', 'IT', 'ES', 'PT', 'GR', 'DE', 'US', 'JP', 'TH', 'MA', 'MX', 'PE', 'BR', 'AR', 'CL', 'CA', 'AU', 'NZ', 'ZA', 'KE', 'EG', 'IN', 'CN', 'KR', 'VN'][i], status: 'VISITED', firstVisitedOn: `2000-01-${String(i + 1).padStart(2, '0')}` })) };
+    expect(badgeCountriesOf({ key: 'countries-25' }, many)).toEqual(['CA', 'AU', 'NZ', 'ZA', 'KE', 'EG', 'IN', 'CN', 'KR', 'VN']);
+    // A badge about anything else draws its icon
+    expect(badgeCountriesOf({ key: 'continents-all' }, map)).toBeNull();
+    expect(badgeCountriesOf({ key: 'countries-3' }, { visits: [] })).toBeNull();
+  });
+
+  it('gives a badge its corner date, its note under it and its countries', () => {
+    const map = { stats: { countries: 3 }, visits: ['FR', 'IT', 'ES'].map((countryCode) => ({ countryCode, status: 'VISITED' })) };
+    const card = badgeCardOptions({ key: 'countries-3', group: 'countries', earnedAt: '2026-12-22T10:00:00.000Z' }, map);
+    expect(card.kind).toBe('badge');
+    expect(card.ticket).toMatchObject({ kicker: 'New badge', corner: '22 DEC 2026', badgeCountries: ['FR', 'IT', 'ES'] });
+    // Its note under it, where it has one; a badge about anything else draws its icon
+    const continent = badgeCardOptions({ key: 'continent-south-america', group: 'continents' }, map);
+    expect(continent.ticket).toMatchObject({ corner: '', captions: [{ style: 'note', text: 'A first country in South America.' }], badgeCountries: null });
+  });
+
+  it('gives a goal its corner date and its places by name', () => {
+    const card = goalCardOptions({ kind: 'REGION', region: 'scandinavia', progress: { have: 3, need: 3, done: ['SE', 'DK', 'NO'] }, achievedAt: '2026-12-22T10:00:00.000Z' }, { stats: {} });
+    expect(card.kind).toBe('goal');
+    expect(card.ticket).toEqual({ kicker: 'Goal reached', corner: '22 DEC 2026', captions: [{ style: 'place', text: 'Denmark, Norway, Sweden' }] });
+  });
+
+  it('gives a challenge its place in the corner and who it’s awarded to', () => {
+    const challenge = { title: 'most landmarks', measure: 'LANDMARKS', result: { medal: 'GOLD', rank: 1, memberCount: 6, count: 12 } };
+    const card = challengeCardOptions(challenge, { person: 'Charlie' });
+    expect(card.kind).toBe('challenge');
+    expect(card.ticket.corner).toBe('1ST OF 6');
+    expect(card.ticket.captions).toEqual([
+      { style: 'awarded', text: 'Charlie' },
+      { style: 'note', text: card.note },
+    ]);
+    expect(challengeCardOptions(challenge).ticket.captions).toEqual([{ style: 'note', text: card.note }]);
+  });
+
+  it('gives a medal its count in the corner and the name it’s awarded to', () => {
+    expect(collectionCardOptions({ place: 'MT', name: 'Malta', have: 2, total: 3, best: 'silver' }, { person: 'Charlie' }).ticket).toEqual({ corner: '2 OF 3', person: 'Charlie' });
+    expect(collectionCardOptions({ place: 'MT', name: 'Malta', have: 2, total: 3, best: 'silver' }).ticket.person).toBeNull();
   });
 });

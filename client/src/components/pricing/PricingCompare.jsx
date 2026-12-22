@@ -57,10 +57,12 @@ function PricingCompare({ yearly = {}, currency = DEFAULT_CURRENCY }) {
           </colgroup>
           <thead className='bg-atlas-raised'>
             <tr>
-              <th scope='col' className='px-3 py-4 text-xs font-semibold uppercase tracking-wider sm:px-6'>
+              {/* As big as the plans' names beside it (21 Dec 2026, the user's wish: "it should be big
+                  like the other titles") */}
+              <th scope='col' className='px-3 py-4 sm:px-6' data-compare-heading=''>
                 <span className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2'>
-                  <FiGrid aria-hidden='true' className='hidden text-atlas-gold sm:block' />
-                  <span>What you get</span>
+                  <FiGrid aria-hidden='true' className='hidden text-lg text-atlas-gold sm:block' />
+                  <span className='text-[0.7rem] font-bold uppercase leading-tight text-atlas-title sm:text-lg sm:tracking-wide'>What you get</span>
                 </span>
               </th>
               {PLAN_IDS.map((id) => (

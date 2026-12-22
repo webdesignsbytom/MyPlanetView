@@ -1,6 +1,18 @@
 // "Your year in travel": the counting (src/utils/recaps.js), pure.
 import { describe, expect, it } from 'vitest';
-import { buildRecap, parseRecapRange, parseRecapYear, recapHasAnything, stampsOf, tripsInRange, tripsInYear, yearRange } from '../src/utils/recaps.js';
+import {
+  RECAP_MOMENTS_LISTED,
+  buildRecap,
+  flightsOf,
+  momentListOf,
+  parseRecapRange,
+  parseRecapYear,
+  recapHasAnything,
+  stampsOf,
+  tripsInRange,
+  tripsInYear,
+  yearRange,
+} from '../src/utils/recaps.js';
 
 const NOW = new Date('2026-11-21T12:00:00Z');
 const continents = new Map([
@@ -139,8 +151,58 @@ describe('buildRecap', () => {
     ]);
     expect(recap.photoCountries).toEqual(['JP', 'FR']);
     expect(recap.moments).toBe(1);
-    expect(recap.trips).toEqual([{ id: 't', title: 'Japan', status: 'COMPLETED', startDate: null, endDate: null }]);
+    expect(recap.trips).toEqual([{ id: 't', title: 'Japan', status: 'COMPLETED', startDate: null, endDate: null, countryCodes: ['JP', 'ID'] }]);
     expect(recapHasAnything(recap)).toBe(true);
+  });
+
+  // 22 Dec 2026: the year cover share cards' months and countries
+  it('gives each place the day it was first reached in the year, from its photos, trips, moments and first visit', () => {
+    const recap = buildRecap({
+      year: 2026,
+      photoGroups: [
+        { countryCode: 'FR', kind: 'PHOTO', count: 3, firstShotAt: new Date('2026-05-10T09:00:00Z') },
+        { countryCode: 'FR', kind: 'VIDEO', count: 1, firstShotAt: new Date('2026-05-02T09:00:00Z') },
+        { countryCode: 'ES', kind: 'PHOTO', count: 0, firstShotAt: new Date('2026-01-02T09:00:00Z') },
+      ],
+      visits: [
+        { countryCode: 'PT', status: 'VISITED', firstVisitedOn: new Date('2026-08-20') },
+        { countryCode: 'FR', status: 'VISITED', firstVisitedOn: new Date('2026-06-01') },
+      ],
+      trips: [
+        // Dated stops; an undated one takes its trip's start
+        { id: 'a', title: 'Spring', status: 'COMPLETED', startDate: new Date('2026-03-01'), endDate: new Date('2026-03-09'), codes: ['IT', 'GR', 'IT'], stops: [
+          { countryCode: 'IT', arriveOn: new Date('2026-03-04') },
+          { countryCode: 'GR', arriveOn: null },
+          { countryCode: 'IT', arriveOn: new Date('2026-03-08') },
+        ] },
+        // Begun the year before: from the year's first day
+        { id: 'b', title: 'New Year', status: 'COMPLETED', startDate: new Date('2025-12-28'), endDate: new Date('2026-01-03'), codes: ['IS'] },
+      ],
+      moments: [{ countryCode: 'MA', happenedOn: new Date('2026-11-11') }, { countryCode: 'PT', happenedOn: new Date('2026-07-30') }],
+    });
+    expect(recap.firstReached).toEqual([
+      { countryCode: 'FR', on: '2026-05-02' },
+      { countryCode: 'GR', on: '2026-03-01' },
+      { countryCode: 'IS', on: '2026-01-01' },
+      { countryCode: 'IT', on: '2026-03-04' },
+      { countryCode: 'MA', on: '2026-11-11' },
+      { countryCode: 'PT', on: '2026-07-30' },
+    ]);
+    // Each trip's countries once, in stop order
+    expect(recap.trips.map((trip) => trip.countryCodes)).toEqual([['IT', 'GR'], ['IS']]);
+  });
+
+  it('leaves out a place with no day, and keeps every day inside a range', () => {
+    const range = { from: new Date('2026-04-01T00:00:00Z'), to: new Date('2027-04-01T00:00:00Z') };
+    const recap = buildRecap({
+      range,
+      photoGroups: [{ countryCode: 'JP', kind: 'PHOTO', count: 2 }],
+      trips: [{ id: 'c', title: 'Undated', status: 'COMPLETED', startDate: null, endDate: null, codes: ['KE'] }],
+      moments: [{ countryCode: 'NO' }],
+    });
+    expect(recap.places).toEqual(['JP', 'KE', 'NO']);
+    // An undated trip in the range counts from the range's first day
+    expect(recap.firstReached).toEqual([{ countryCode: 'KE', on: '2026-04-01' }]);
   });
 
   it('counts the UK as the map does', () => {
@@ -165,6 +227,37 @@ describe('buildRecap', () => {
   });
 });
 
+// 22 Dec 2026, the user's wish: the moments as items, as the trips are
+describe('momentListOf', () => {
+  const row = (id, title, happenedOn, extra = {}) => ({
+    id,
+    kind: 'SAW_OR_DID',
+    title,
+    happenedOn: new Date(`${happenedOn}T00:00:00Z`),
+    datePrecision: 'DAY',
+    countryCode: 'PT',
+    text: 'Never sent',
+    latitude: 38.7,
+    ...extra,
+  });
+
+  it('lists them by date, then title, with only what the list shows', () => {
+    const rows = [row('b', 'Tram 28', '2025-06-01'), row('a', 'Pastéis', '2025-03-10', { kind: 'MEAL', datePrecision: 'MONTH', countryCode: 'PT' }), row('c', 'Alfama', '2025-06-01')];
+    expect(momentListOf(rows)).toEqual([
+      { id: 'a', kind: 'MEAL', title: 'Pastéis', happenedOn: '2025-03-10', datePrecision: 'MONTH', countryCode: 'PT' },
+      { id: 'c', kind: 'SAW_OR_DID', title: 'Alfama', happenedOn: '2025-06-01', datePrecision: 'DAY', countryCode: 'PT' },
+      { id: 'b', kind: 'SAW_OR_DID', title: 'Tram 28', happenedOn: '2025-06-01', datePrecision: 'DAY', countryCode: 'PT' },
+    ]);
+  });
+
+  it('lists the first few only, and nothing for none', () => {
+    const many = Array.from({ length: RECAP_MOMENTS_LISTED + 3 }, (_, i) => row(`m${i}`, `Moment ${i}`, `2025-01-${String(i + 1).padStart(2, '0')}`));
+    expect(momentListOf(many)).toHaveLength(RECAP_MOMENTS_LISTED);
+    expect(momentListOf(many)[0].id).toBe('m0');
+    expect(momentListOf([])).toEqual([]);
+  });
+});
+
 describe('stampsOf', () => {
   it('counts each landmark once and lists them A to Z', () => {
     const rows = [
@@ -178,6 +271,22 @@ describe('stampsOf', () => {
         { id: 'a', name: 'Eiffel Tower', countryCode: 'FR' },
         { id: 'b', name: 'Fushimi Inari', countryCode: 'JP' },
       ],
+    });
+  });
+
+  // The year's flights in numbers (22 Dec 2026, the user's wish)
+  describe('flightsOf', () => {
+    it('counts the flights, adds up the distance, and each airport and airline once', () => {
+      const rows = [
+        { fromAirport: 'LHR', toAirport: 'FCO', carrier: 'BA', distanceKm: 1446 },
+        { fromAirport: 'FCO', toAirport: 'LHR', carrier: 'BA', distanceKm: 1446 },
+        { fromAirport: 'LHR', toAirport: 'HND', carrier: null, distanceKm: 9593 },
+      ];
+      expect(flightsOf(rows)).toEqual({ count: 3, distanceKm: 12485, airports: 3, airlines: 1 });
+    });
+
+    it('is all noughts with no flights', () => {
+      expect(flightsOf([])).toEqual({ count: 0, distanceKm: 0, airports: 0, airlines: 0 });
     });
   });
 });

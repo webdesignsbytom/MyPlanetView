@@ -155,6 +155,35 @@ export function fittedText(ctx, text, { x, y, width, max, min, family, weight, s
   return size;
 }
 
+/**
+ * A number's name (CARD_STATS_HEIGHT's room under the figure): on one line as big as fits from
+ * `max` down to `min`, as fittedText; one too long at `min` ("Countries in Scandinavia", 22 Dec
+ * 2026: cut short before) goes on two lines, split between its words where the longer line is
+ * shortest, the pair centred on `y` at up to 4px over `min`, a line still too long cut with "…".
+ * -> the size drawn
+ */
+export function fittedLabel(ctx, text, { x, y, width, max, min, family, weight }) {
+  const words = String(text).split(' ').filter(Boolean);
+  ctx.font = font(min, family, weight);
+  if (words.length < 2 || ctx.measureText(text).width <= width) return fittedText(ctx, text, { x, y, width, max, min, family, weight });
+  let best = null;
+  for (let i = 1; i < words.length; i++) {
+    const lines = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+    const longest = Math.max(...lines.map((line) => ctx.measureText(line).width));
+    if (!best || longest < best.longest) best = { lines, longest };
+  }
+  let size = Math.min(max, min + 4);
+  ctx.font = font(size, family, weight);
+  while (size > min && Math.max(...best.lines.map((line) => ctx.measureText(line).width)) > width) {
+    size -= 2;
+    ctx.font = font(size, family, weight);
+  }
+  const [first, second] = best.lines;
+  fittedText(ctx, first, { x, y: y - size * 0.6, width, max: size, min: size, family, weight });
+  fittedText(ctx, second, { x, y: y + size * 0.75, width, max: size, min: size, family, weight });
+  return size;
+}
+
 /** The places' names, A to Z: countries, the UK's nations and special places (a region's country is listed already). */
 export const namesOf = (codes) =>
   [...codes]
@@ -724,7 +753,7 @@ export function drawCardStats(ctx, { layout, top, stats, max = 116 }) {
     fittedText(ctx, value, { x, y: top + 100, width: column - 40, max, min: 48, family: 'Gelasio', weight: '700' });
     ctx.fillStyle = A.muted;
     if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
-    fittedText(ctx, String(stat.label).toUpperCase(), { x, y: top + 156, width: column - 30, max: 24, min: 16, family: 'Gelasio', weight: '700' });
+    fittedLabel(ctx, String(stat.label).toUpperCase(), { x, y: top + 156, width: column - 30, max: 24, min: 16, family: 'Gelasio', weight: '700' });
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   });
 }
@@ -759,10 +788,11 @@ const PHOTO_CREDIT_ROOM = 44;
 
 /**
  * A photo as a print where the map goes: in a white border with a soft shadow, cropped to fill
- * its box as CSS's `cover` does, a close-up's most height tall. -> its height in pixels
+ * its box as CSS's `cover` does, `height` tall (a close-up's most height, unless the card has
+ * less room). -> its height in pixels
  */
-export function drawCardPhoto(ctx, { layout, top, picture }) {
-  const box = { x: 90, y: top, width: layout.width - 180, height: layout.closeUpMax };
+export function drawCardPhoto(ctx, { layout, top, picture, height: printHeight = layout.closeUpMax }) {
+  const box = { x: 90, y: top, width: layout.width - 180, height: printHeight };
   const border = 18;
   const frame = [box.x - border, box.y - border, box.width + border * 2, box.height + border * 2];
   // The shadow, faint (the colours are plain hex), then the border over it at full strength
@@ -848,10 +878,11 @@ export async function drawShareCard({
   // tall as its places' shape asks, within limits), and how tall it is
   const withAntarctica = marked.has('AQ') || marked.has('XS');
   const story = layout.id === 'story';
+  let photoHeight = layout.closeUpMax;
   let pictureHeight;
   if (medal) pictureHeight = story ? CARD_MEDAL_HEIGHT.story : CARD_MEDAL_HEIGHT.post;
   else if (badge) pictureHeight = layout.badgeBoxHeight;
-  else if (picture) pictureHeight = layout.closeUpMax + 36 + (photoCredit ? PHOTO_CREDIT_ROOM : 0);
+  else if (picture) pictureHeight = photoHeight + 36 + (photoCredit ? PHOTO_CREDIT_ROOM : 0);
   else pictureHeight = cardMapBox({ layout, top: 0, shownMap, marked }).height;
 
   // Up to three big numbers, then the places' names (or a badge's note): the picture, the numbers
@@ -870,7 +901,15 @@ export async function drawShareCard({
       : [];
   const linesHeight = lines.length ? 24 + lines.length * 40 : 0;
   const below = statsHeight || linesHeight;
-  const blockHeight = pictureHeight + (below ? CARD_GAP : 0) + statsHeight + linesHeight;
+  let blockHeight = pictureHeight + (below ? CARD_GAP : 0) + statsHeight + linesHeight;
+  // A print at its full height, its credit, the numbers and a line of names are more than a
+  // post has room for (22 Dec 2026: a One Shot's place was written over the site's address):
+  // the print gives up what's over
+  if (picture && blockHeight > room) {
+    photoHeight -= blockHeight - room;
+    pictureHeight -= blockHeight - room;
+    blockHeight = room;
+  }
   // The room left over shared evenly: over the picture, between it and the numbers, and under
   // them (a story's tall room otherwise left wide bands round a block in its middle)
   const spare = Math.max(0, room - blockHeight);
@@ -882,10 +921,10 @@ export async function drawShareCard({
     if (medal) drawMedal(ctx, { box, picture: medalPicture });
     else drawBadgeSticker(ctx, { box, badge });
   } else if (picture) {
-    drawCardPhoto(ctx, { layout, top: top + 18, picture });
+    drawCardPhoto(ctx, { layout, top: top + 18, picture, height: photoHeight });
     if (photoCredit) {
       ctx.fillStyle = A.muted;
-      fittedText(ctx, photoCredit, { x: middle, y: top + layout.closeUpMax + 36 + PHOTO_CREDIT_ROOM - 8, width: width - 180, max: 22, min: 16, family: 'Gelasio', weight: '400' });
+      fittedText(ctx, photoCredit, { x: middle, y: top + photoHeight + 36 + PHOTO_CREDIT_ROOM - 8, width: width - 180, max: 22, min: 16, family: 'Gelasio', weight: '400' });
     }
   } else {
     drawCardMap(ctx, { layout, top, shownMap, marked, splitUk, colours: ownColours, look: CARD_MAP_LOOK });

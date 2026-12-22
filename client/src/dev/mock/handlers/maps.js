@@ -31,6 +31,7 @@ import { ukNationAt } from '@/utils/map/ukNationLookup';
 import { setMapSplitUk } from '../ukNationSplit';
 import { adsFor } from '../offers';
 import { newTripDatesProblem, tripDay } from '../tripDates';
+import { TRIP_COMPANIONS_INVALID, parseTripCompanions } from '../tripCompanions';
 import { parseRecapRange, parseRecapYear, rangeRecap, yearRecap } from '../recaps';
 import {
   LANDMARK_ROWS,
@@ -43,6 +44,7 @@ import {
   mapTripsView,
   mapView,
   markParentsVisited,
+  markPhotoPlace,
   markVisited,
   photoDetail,
   photoPage,
@@ -51,6 +53,7 @@ import {
 } from '../views';
 import { sanitizeText } from '../moments';
 import { parseQuickFill, quickFillPlaces } from '../quickFill';
+import { photoDay } from '../photoDay';
 import { MAP_BIN_DAYS, binCutoff, binPurgeAt, binnedMapView } from '../mapBin';
 import { photoGroupsView } from '../photoGroups';
 
@@ -424,10 +427,10 @@ export function registerMapRoutes() {
     if (body.passportColour !== undefined && body.passportColour !== null && !coverIds.includes(body.passportColour)) {
       return fail(400, 'Choose one of the passport’s cover colours.');
     }
-    // ...and its lettering, gold or silver (27 Nov 2026; null: the plan's own)
+    // ...and its lettering, gold, silver or bronze (27 Nov 2026, bronze 21 Dec; null: the plan's own)
     const letteringIds = COVER_LETTERINGS.map((l) => l.id);
     if (body.passportLettering !== undefined && body.passportLettering !== null && !letteringIds.includes(body.passportLettering)) {
-      return fail(400, 'Choose gold or silver lettering for the passport.');
+      return fail(400, 'Choose gold, silver or bronze lettering for the passport.');
     }
     // A seasonal style in its place until the season ends, and the Christmas map switched round
     // (docs/API.md "Seasonal map styles"; the server's utils/seasonStyles.js parseSeasonStyle, by
@@ -688,7 +691,8 @@ export function registerMapRoutes() {
     const role = mapRole(map);
     const denied = deny(role, 'VIEWER', NOT_FOUND);
     if (denied) return denied;
-    return ok({ trips: mapTripsView(map, role) });
+    // The map's name too, for the map's trips page (21 Dec 2026), as the server's
+    return ok({ trips: mapTripsView(map, role), map: { id: map.id, name: map.name } });
   });
 
   route('POST', '/api/maps/:mapId/trips', ({ params, body }) => {
@@ -704,12 +708,16 @@ export function registerMapRoutes() {
     const datesProblem = newTripDatesProblem(body.startDate, body.endDate);
     if (datesProblem) return fail(400, datesProblem);
     const mapTravellers = new Set(db.travellers.filter((t) => t.mapId === map.id).map((t) => t.id));
+    // People who came along who aren't on the map, as the server
+    const companions = parseTripCompanions(body.companions);
+    if (!companions.ok) return fail(400, TRIP_COMPANIONS_INVALID);
     const trip = {
       id: newId(),
       mapId: map.id,
       createdById: me().id,
       title,
       description: cleanText(body.description, 2000),
+      companions: companions.value ?? [],
       status,
       startDate: tripDay(body.startDate ?? null),
       endDate: tripDay(body.endDate ?? null),
@@ -905,7 +913,8 @@ export function registerMapRoutes() {
     photo.tripPosition = photo.tripId ? firstPosition(db.photos, 'trip', photo) : 0;
     db.photos.push(photo);
     session.presigned.delete(body.photoId);
-    markVisited(map.id, countryCode, 'PHOTO');
+    // Its country visited, dated by the day it was taken where that's earlier (../photoDay.js)
+    const newPlace = markPhotoPlace(map.id, countryCode, photoDay({ takenOn: body.takenOn, takenAt: photo.takenAt }));
     if (hasGps) {
       LANDMARK_ROWS.forEach((lm) => {
         const d = distanceM(body.latitude, body.longitude, lm.latitude, lm.longitude);
@@ -914,6 +923,6 @@ export function registerMapRoutes() {
         }
       });
     }
-    return ok({ photo: photoDetail(photo, atLeast(role, 'EDITOR') ? role : 'EDITOR') }, 201);
+    return ok({ photo: photoDetail(photo, atLeast(role, 'EDITOR') ? role : 'EDITOR'), newPlace }, 201);
   });
 }

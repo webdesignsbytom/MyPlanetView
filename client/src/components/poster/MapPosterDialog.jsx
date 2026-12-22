@@ -1,5 +1,7 @@
 import React, { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
+// Icons
+import { FaPrint } from 'react-icons/fa';
 // Components
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
@@ -8,7 +10,7 @@ import TextInput from '@/components/ui/TextInput';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import CheckboxInput from '@/components/ui/CheckboxInput';
 import PrintPartnerOffers from '@/components/photos/PrintPartnerOffers';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import IconStamp from '@/components/common/IconStamp';
 // Utils
 import {
   CUSTOM_CM_MAX,
@@ -178,10 +180,10 @@ function MapPosterDialog({ poster, onClose }) {
               data-poster-preview
             />
             {redrawing ? (
-              <div role='status' className='col-start-1 row-start-1 grid place-items-center self-center rounded-full bg-scrim p-3' data-poster-redrawing>
-                <span aria-hidden='true' className='grid'>
-                  <LoadingSpinner md />
-                </span>
+              // The panels' loading stamp, the poster's printer, turning over the old poster, which
+              // is the box it waits in
+              <div role='status' className='col-start-1 row-start-1 grid w-20 place-self-center' data-poster-redrawing>
+                <IconStamp icon={<FaPrint />} busy />
                 <span className='sr-only'>Drawing the new preview…</span>
               </div>
             ) : null}

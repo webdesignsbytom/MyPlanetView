@@ -54,18 +54,30 @@ describe('CallToAction', () => {
     expect(section.querySelector('[data-barcode]').getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('has a compass on an old map on its right unless given another photo, only decoration', () => {
+  // 21 Dec 2026, the user's report: "these images are supposed to have the dashed line going over them"
+  it('draws its dashed line again over the photo, under the punched notches', () => {
+    const { container } = show();
+    const section = container.querySelector('section');
+    const line = section.lastElementChild;
+    expect(line.matches('span[data-ticket-line].stub-ticket-line')).toBe(true);
+    expect(line.getAttribute('aria-hidden')).toBe('true');
+    // After the photo's part, so painted over it
+    expect(line.previousElementSibling.matches('[data-call-to-action-line="down"]')).toBe(true);
+    for (const notch of section.querySelectorAll('[data-call-to-action-line="down"] .atlas-leather')) expect(notch.className).toContain('z-[2]');
+  });
+
+  it('has the site’s own world map on its right unless given another photo, only decoration', () => {
     const { container } = show();
     const photo = container.querySelector('[data-call-to-action-photo]');
-    expect(photo.dataset.callToActionPhoto).toBe('compass-map');
+    expect(photo.dataset.callToActionPhoto).toBe('world-map');
     expect(photo.closest('[aria-hidden="true"]')).not.toBeNull();
-    expect(photo.querySelector('source').getAttribute('srcset')).toMatch(/compass-map-960\.avif 960w, .*compass-map-1600\.avif 1600w$/);
+    expect(photo.querySelector('source').getAttribute('srcset')).toMatch(/world-map-960\.avif 960w, .*world-map-1600\.avif 1600w$/);
     const img = photo.querySelector('img');
-    expect(img.getAttribute('src')).toMatch(/compass-map-1600\.webp$/);
+    expect(img.getAttribute('src')).toMatch(/world-map-1600\.webp$/);
     expect(img.getAttribute('alt')).toBe('');
     expect(img.getAttribute('loading')).toBe('lazy');
-    // The compass is on the photo's left, so a narrower part keeps it
-    expect(img.style.objectPosition).toBe('15% 50%');
+    // A part narrower than the map keeps its middle, Europe and Africa
+    expect(img.style.objectPosition).toBe('50% 50%');
   });
 
   it('shows the photo it’s given', () => {

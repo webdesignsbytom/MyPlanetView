@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(683)
 M['lime'] = material('palenqueLimestone', '#cfc8b2', 0.85, vary='#a9a38f', vary_scale=9, bump=0.2, bump_scale=160)
 M['limeDark'] = material('palenqueLimestoneDark', '#aaa391', 0.85, vary='#8f8a78', vary_scale=9, bump=0.2, bump_scale=160)
@@ -40,7 +40,7 @@ def H(x, y):
     return ground(x / S, y / S) * S * rim
 
 
-land = terrain('plaza', H, [M['lawnP'], M['forestFloorP']], lambda z, nz, x, y: 0 if z < 0.02 else 1, rings=140, segs=360)
+land = ground_tile(H, [M['lawnP'], M['forestFloorP']], lambda z, nz, x, y: 0 if z < 0.02 else 1, rings=320, segs=900)    # the plaza, the hill and the rim one piece
 BEFORE = set(bpy.data.objects)
 
 

@@ -10,12 +10,34 @@
   --site-bar-height: 60px;
 }
 
+/* The bar drawn as a long ticket (21 Dec 2026, the user's wish: "styling the navbar more like our
+   theme"): the navy lit along its top under the dark leather's grain, a fine gold edge along its
+   foot and a dashed line inside it top and bottom, as the site's tickets (styles/stubTicket.css);
+   the name stamp on a stub behind a dashed perforation punched top and bottom, the punched holes
+   showing whatever is behind the bar (the page's ground). All of it on ::before, under the bar's
+   contents, so the punching (a mask) never clips the open menu. Its dashes 4px on, 4px off, bigger
+   than the tickets' own (the same day, the user's choice, having seen the tickets' finer ones) */
 [data-site-bar] {
+  --bar-pad: clamp(16px, 3vw, 48px);
+  /* The name (SiteName): its seal's size, the capitals' size and the room between them. Its width
+     is worked out from them, not measured, so the perforation after it stands in its place in the
+     pre-rendered page too: the title's width is 11.7 of its size in Gelasio bold, spaced 0.14em
+     (11.67, measured in Chrome, 21 Dec 2026), the wider of its two lines. The design lab's bar
+     names set --name-width themselves */
+  --seal-size: 36px;
+  --name-size: 15px;
+  --name-gap: 10px;
+  --name-width: calc(var(--seal-size) + var(--name-gap) + var(--name-size) * 11.7);
+  /* Room either side of the perforation */
+  --stub-room: 1.25rem;
+  --perforation: calc(var(--bar-pad) + var(--name-width) + var(--stub-room));
+  --notch: 7px;
+  /* The room either side of each link's words in the row (the links' 15px em) */
+  --link-pad: 0.9em;
+  --bar-dash: color-mix(in srgb, var(--atlas-gold-muted) 60%, transparent);
   position: relative;
   z-index: 20;
   height: var(--site-bar-height);
-  border-bottom: 1px solid color-mix(in srgb, var(--atlas-gold-muted) 40%, transparent);
-  background: var(--atlas-bar);
   color: var(--atlas-cream);
   color-scheme: dark;
   font-family: var(--font-atlas);
@@ -23,7 +45,112 @@
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
-  padding: 0 clamp(16px, 3vw, 48px);
+  padding: 0 var(--bar-pad);
+}
+[data-site-bar]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--atlas-bar);
+  background-image:
+    /* Each punched hole's gold rim */
+    radial-gradient(circle at var(--perforation) 0, transparent var(--notch), var(--atlas-gold-muted) var(--notch) calc(var(--notch) + 1px), transparent calc(var(--notch) + 1px)),
+    radial-gradient(circle at var(--perforation) 100%, transparent var(--notch), var(--atlas-gold-muted) var(--notch) calc(var(--notch) + 1px), transparent calc(var(--notch) + 1px)),
+    /* The perforation */
+    repeating-linear-gradient(to bottom, var(--bar-dash) 0 4px, transparent 4px 8px),
+    /* The dashed line inside the edge, top and bottom */
+    repeating-linear-gradient(to right, var(--bar-dash) 0 4px, transparent 4px 8px),
+    repeating-linear-gradient(to right, var(--bar-dash) 0 4px, transparent 4px 8px),
+    /* The edge along the foot */
+    linear-gradient(var(--atlas-gold-muted), var(--atlas-gold-muted)),
+    /* The leather's grain over the navy, lit along the top */
+    url('../assets/site/dark-leather.png'),
+    linear-gradient(to bottom, var(--atlas-raised), var(--atlas-bar) 55%, var(--atlas-deep));
+  background-size:
+    auto,
+    auto,
+    1px 100%,
+    100% 1px,
+    100% 1px,
+    100% 1px,
+    auto,
+    auto;
+  background-position:
+    0 0,
+    0 0,
+    calc(var(--perforation) - 0.5px) 0,
+    0 6px,
+    0 calc(100% - 7px),
+    0 100%,
+    0 0,
+    0 0;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat;
+  mask-image:
+    radial-gradient(circle at var(--perforation) 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+    radial-gradient(circle at var(--perforation) 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px));
+  mask-composite: intersect;
+}
+/* The name's stub: room after the stamp for the perforation, the same again after it */
+[data-site-bar] .wordmark {
+  margin-right: calc(2 * var(--stub-room) - 2rem);
+}
+
+/* A dashed flight path with a plane across the room between the stub and the links (or the menu
+   button), where there's room for it: not on a phone, nor from 1200px to 1439px, where the row of
+   links fills the bar; decoration */
+[data-site-bar] .bar-route {
+  display: none;
+}
+@media (min-width: 640px) and (max-width: 1199px), (min-width: 1440px) {
+  [data-site-bar] .bar-route {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 30rem;
+    margin-inline: auto;
+    color: var(--atlas-gold-muted);
+  }
+  [data-site-bar] .bar-route::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+  }
+  [data-site-bar] .bar-route::after {
+    content: '';
+    grid-column: 2;
+    grid-row: 1;
+    border-top: 1.5px dashed currentColor;
+  }
+  [data-site-bar] .bar-route svg {
+    grid-column: 3;
+    width: 1rem;
+    height: 1rem;
+  }
+  /* Two stops on the way (21 Dec 2026, the user's wish): small gold diamonds on the dashed line,
+     the same room before, between and after them */
+  [data-site-bar] .bar-route-stops {
+    grid-column: 2;
+    grid-row: 1;
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: space-evenly;
+    align-items: center;
+  }
+  [data-site-bar] .bar-route-stops > span {
+    width: 6px;
+    height: 6px;
+    rotate: 45deg;
+    background: currentColor;
+  }
 }
 [data-site-bar] :is(button, a, summary) {
   font: inherit;
@@ -55,27 +182,49 @@
   background: var(--atlas-panel);
 }
 
-/* The name: a rectangular rubber stamp in the headings' gold (SiteStamp, 19 Dec 2026, the user's
-   wish), a little tilted, its ink a touch uneven as a stamp's; brighter when pointed at */
+/* The name (SiteName, 21 Dec 2026, the user's pick from the design lab's "The bar's name": "Round
+   seal and the name"; a rectangular rubber stamp before): a small round seal with a compass star,
+   tilted as a stamp pressed by hand, beside the name in the headings' gold capitals over "Travel
+   map" in small muted ones, all inside the bar's dashed lines; brighter when pointed at */
 [data-site-bar] .wordmark {
   display: block;
   flex: none;
-  padding: 0.2em 0;
+  line-height: 1;
   color: var(--atlas-title);
 }
 [data-site-bar] .wordmark:hover {
   color: var(--atlas-gold-bright);
 }
-[data-site-bar] .site-stamp {
-  display: block;
-  height: 46px;
-  width: auto;
-  aspect-ratio: 300 / 64;
-  overflow: visible;
-  transform: rotate(-1.5deg);
+[data-site-bar] .site-name {
+  display: grid;
+  grid-template-columns: var(--seal-size) auto;
+  align-items: center;
+  gap: var(--name-gap);
+  width: var(--name-width);
 }
-[data-site-bar] .site-stamp-ink {
-  opacity: 0.92;
+[data-site-bar] .site-seal {
+  display: block;
+  width: var(--seal-size);
+  height: var(--seal-size);
+  rotate: -8deg;
+}
+[data-site-bar] .site-name-lines {
+  display: grid;
+  gap: calc(var(--name-size) / 3);
+}
+[data-site-bar] .site-name-title {
+  font-size: var(--name-size);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+[data-site-bar] .site-name-kicker {
+  color: var(--atlas-gold-muted);
+  font-size: calc(var(--name-size) * 0.64);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 /* The menu's icon rings and arrows, hidden in the row of links on a wide screen */
@@ -96,9 +245,11 @@
   align-items: center;
   gap: 0.2em;
 }
+/* Each link's room above and below its words: a quarter rem, one step less than it was (21 Dec
+   2026, the user's wish), so the pill under the pointer and Sign Up's are slimmer */
 [data-site-bar] nav :is(a, button, summary) {
   display: block;
-  padding: 0.4em 0.9em;
+  padding: 0.25rem var(--link-pad);
   border-radius: 999px;
   white-space: nowrap;
   cursor: pointer;
@@ -112,6 +263,18 @@
   color: var(--atlas-gold-bright);
   background: none;
   box-shadow: none;
+}
+/* The row runs nearly to the bar's right edge, the last link's words about 1rem from it (21 Dec
+   2026, the user's wish: "move the nav items further right so it only has about pr-4"): the bar's
+   own room there less the link's padding, which is room too; Sign Up's pill 1rem from it. No
+   marks between the links (the same day, the user's wish: gold diamonds there were tried) */
+@media (min-width: 1200px) {
+  [data-site-bar] {
+    padding-right: calc(1rem - var(--link-pad) * 15 / 16);
+  }
+  [data-site-bar]:has(a.sign-up) {
+    padding-right: 1rem;
+  }
 }
 /* Sign Up: the bar's one call to action, a solid gold pill with bold navy words, a lighter gold
    when pointed at or open (20 Dec 2026, the user's pick from the design lab: a gold-edged pill
@@ -355,20 +518,31 @@
     --site-bar-height: 52px;
   }
   [data-site-bar] {
+    --seal-size: 32px;
+    --name-size: 14px;
+    --name-gap: 9px;
     gap: 1rem;
   }
-  [data-site-bar] .site-stamp {
-    height: 40px;
+  /* The stub's room after the perforation, with the bar's smaller gap */
+  [data-site-bar] .wordmark {
+    margin-right: calc(2 * var(--stub-room) - 1rem);
   }
 }
 
-/* Last, so it beats the rules above: the stamp smaller where the row of links is at its tightest,
+/* The narrowest phones (320px): the name a size smaller, so it and the menu button fit */
+@media (max-width: 359px) {
+  [data-site-bar] {
+    --name-size: 13px;
+  }
+}
+
+/* Last, so it beats the rules above: the name smaller where the row of links is at its tightest,
    and a little less room round each link, so a developer's twelve fit beside it from 1200px */
 @media (min-width: 1200px) and (max-width: 1439px) {
-  [data-site-bar] .site-stamp {
-    height: 38px;
-  }
-  [data-site-bar] nav :is(a, button, summary) {
-    padding-inline: 0.62em;
+  [data-site-bar] {
+    --seal-size: 32px;
+    --name-size: 13px;
+    --name-gap: 9px;
+    --link-pad: 0.62em;
   }
 }

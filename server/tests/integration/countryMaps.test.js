@@ -42,7 +42,8 @@ describe('states on a country map', () => {
   it('refuses a state that does not exist, a bad status, and a viewer', async () => {
     expect((await owner.agent.put(`/api/maps/${map.id}/subdivisions/ZZ-NOPE`).send({ status: 'VISITED' })).status).toBe(404);
     expect((await owner.agent.put(`/api/maps/${map.id}/subdivisions/US-NY`).send({ status: 'SOMETIMES' })).status).toBe(400);
-    expect((await owner.agent.get(`/api/maps/${map.id}/subdivisions?country=AQ`)).status).toBe(400);
+    // A magnetic pole has no map (Antarctica's has no states: below)
+    expect((await owner.agent.get(`/api/maps/${map.id}/subdivisions?country=QS`)).status).toBe(400);
     const stranger = await signUp('StatesStranger');
     expect((await stranger.agent.put(`/api/maps/${map.id}/subdivisions/US-NY`).send({ status: 'VISITED' })).status).toBe(404);
   });
@@ -160,5 +161,40 @@ describe('pins with visits', () => {
     // New maps split the UK: Wales's map has it, England's doesn't
     expect(data(await owner.agent.get(`/api/maps/${map.id}/pins?country=XW`)).pins.map((p) => p.name)).toEqual(['Cardiff Bay']);
     expect(data(await owner.agent.get(`/api/maps/${map.id}/pins?country=XE`)).pins).toEqual([]);
+  });
+});
+
+describe('Antarctica’s and the North Pole’s maps', () => {
+  let owner;
+  let map;
+  beforeAll(async () => {
+    owner = await signUp('Polar');
+    map = await defaultMapOf(owner.agent);
+  });
+
+  it('opens them, with no states, the South Pole opening Antarctica’s; the magnetic poles have none', async () => {
+    for (const code of ['AQ', 'XS', 'XN']) {
+      const res = await owner.agent.get(`/api/maps/${map.id}/subdivisions?country=${code}`);
+      expect(res.status, code).toBe(200);
+      expect(data(res).subdivisions).toEqual([]);
+    }
+    expect((await owner.agent.get(`/api/maps/${map.id}/subdivisions?country=QN`)).status).toBe(400);
+  });
+
+  it('puts pins in Antarctica, the South Pole’s with them, and anywhere in the North Pole’s last degree', async () => {
+    const pin = (body) => owner.agent.post(`/api/maps/${map.id}/pins`).send({ name: 'Spot', ...body });
+    const lockroy = await pin({ countryCode: 'AQ', latitude: -64.825, longitude: -63.494 });
+    expect(lockroy.status).toBe(201);
+    expect(data(lockroy).pin.countryCode).toBe('AQ');
+    const southPole = await pin({ countryCode: 'XS', latitude: -89.99, longitude: 139.27 });
+    expect(southPole.status).toBe(201);
+    expect(data(southPole).pin.countryCode).toBe('AQ');
+    expect(data(await owner.agent.get(`/api/maps/${map.id}/pins?country=AQ`)).pins).toHaveLength(2);
+
+    const lastDegree = await pin({ countryCode: 'XN', latitude: 89.3, longitude: 40 });
+    expect(lastDegree.status).toBe(201);
+    expect(data(lastDegree).pin.countryCode).toBe('XN');
+    expect((await pin({ countryCode: 'XN', latitude: 88.5, longitude: 40 })).status).toBe(400);
+    expect(data(await owner.agent.get(`/api/maps/${map.id}/pins?country=XN`)).pins.map((p) => p.id)).toEqual([data(lastDegree).pin.id]);
   });
 });

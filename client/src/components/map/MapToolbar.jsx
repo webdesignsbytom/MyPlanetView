@@ -74,7 +74,7 @@ function shutDialog(node) {
 }
 
 // A tool in the phone's menu: its round stamp, its name under it
-const TOOL_CLASS = 'group grid content-start justify-items-center gap-1.5 rounded-sm px-1 pb-1.5 pt-2 text-center transition';
+const TOOL_CLASS = 'group grid content-start justify-items-center gap-2.5 rounded-sm px-1 pb-1.5 pt-2 text-center transition';
 const TOOL_NAME_CLASS = 'font-travel text-sm uppercase leading-tight tracking-wide text-poster-red-deep';
 
 /**

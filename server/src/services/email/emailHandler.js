@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 // Constants
 import { BusinessName } from '../../utils/constants/siteConstants.js';
+import { emailRef } from '../../utils/emailRef.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -74,7 +75,7 @@ async function renderTemplate(templatesDir, template, context) {
 const ACTION_LINKS = ['confirmationUrl', 'resetUrl', 'actionUrl'];
 
 function logInsteadOfSending(profileKey, recipient, subject, context) {
-  console.log(`[email:${profileKey}] not sent (no RESEND_API_KEY / EMAIL_FROM): "${subject}" to ${recipient}`);
+  console.log(`[email:${profileKey}] not sent (no RESEND_API_KEY / EMAIL_FROM): "${subject}" to ${emailRef(recipient)}`);
   for (const key of ACTION_LINKS) {
     if (context[key]) console.log(`  ${key}: ${context[key]}`);
   }
@@ -101,7 +102,7 @@ async function sendEmail(profileKey, recipient, subject, template, context = {},
     if (!recipient) throw new Error('No recipient');
     html = await renderTemplate(profile.templatesDir, template, context);
   } catch (err) {
-    console.error(`[email:${profileKey}] failed to send "${template}" to ${recipient}:`, err);
+    console.error(`[email:${profileKey}] failed to send "${template}" to ${emailRef(recipient)}:`, err);
     if (report) report.error = 'not_rendered';
     return false;
   }
@@ -132,13 +133,13 @@ async function sendEmail(profileKey, recipient, subject, template, context = {},
     }
 
     if (!error) {
-      console.log(`[email:${profileKey}] sent "${template}" to ${recipient}`);
+      console.log(`[email:${profileKey}] sent "${template}" to ${emailRef(recipient)}`);
       return true;
     }
 
     const willRetry = attempt < MAX_SEND_ATTEMPTS && isRetryable(error);
     console.error(
-      `[email:${profileKey}] failed to send "${template}" to ${recipient}` +
+      `[email:${profileKey}] failed to send "${template}" to ${emailRef(recipient)}` +
         ` (attempt ${attempt}/${MAX_SEND_ATTEMPTS}${willRetry ? ', retrying...' : ''}):`,
       `${error.name} ${error.statusCode ?? ''} ${error.message}`.trim()
     );

@@ -36,10 +36,14 @@ import {
   FAQ_PAGE_URL,
   DEV_SELECT_LAB_PAGE_URL,
   DEV_DESIGN_LAB_PAGE_URL,
+  DEV_HERO_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
+  DEV_SHARE_CARD_LAB_PAGE_URL,
+  DEV_STAMP_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
+  DEV_BUTTON_COLOUR_LAB_PAGE_URL,
   MAP_PAGE_URL,
   TRIP_PAGE_URL,
   WELCOME_PAGE_URL,
@@ -73,14 +77,16 @@ import {
   BUCKET_LIST_PAGE_URL,
   MAP_WONDERS_PAGE_URL,
   WONDERS_PAGE_URL,
+  MAP_TRIPS_PAGE_URL,
+  TRIPS_PAGE_URL,
 } from '../constants/routes.js';
 
 export const helmetData = {
   // Main public pages
   [HOME_PAGE_URL]: {
     pageName: 'Home',
-    title: `${CompanyName} | Your Private Travel Map and Photos`,
-    desc: 'A private map of every country you have been to, with your photos in their places. Anyone you send the link to can see it, no app or account needed.',
+    title: `${CompanyName} | Your Travel Photo Album on a World Map`,
+    desc: 'Your travel photos sorted by country and trip on your own world map, shared privately with the people you choose. Your map is free, with nothing to install.',
     indexing: 'index,follow',
   },
 
@@ -312,7 +318,7 @@ export const helmetData = {
   },
   [SCAN_PAGE_URL]: {
     pageName: 'Scan your photos',
-    desc: `Colour in your ${CompanyName} map from a folder of your photos: where and when each was taken, read on your own device.`,
+    desc: `Map your travels on ${CompanyName} from a folder of your photos: where and when each was taken, read on your own device.`,
     indexing: 'noindex,nofollow',
   },
 
@@ -353,6 +359,19 @@ export const helmetData = {
   [WONDERS_PAGE_URL]: {
     pageName: 'Wonders',
     desc: `Your ${CompanyName} wonders: every landmark you've seen, a scrapbook page each with its model and your photos.`,
+    indexing: 'noindex,nofollow',
+  },
+
+  // Every trip on a map (21 Dec 2026)
+  [MAP_TRIPS_PAGE_URL]: {
+    pageName: 'Trips',
+    desc: `Every trip on a ${CompanyName} map: the ones coming up and the ones you've been on, each opening its own page.`,
+    indexing: 'noindex,nofollow',
+  },
+
+  [TRIPS_PAGE_URL]: {
+    pageName: 'Trips',
+    desc: `Every trip on your ${CompanyName} map: the ones coming up and the ones you've been on, each opening its own page.`,
     indexing: 'noindex,nofollow',
   },
 
@@ -477,15 +496,35 @@ export const helmetData = {
     indexing: 'noindex,nofollow',
     desc: 'Trials for fully styled dropdowns (customizable select).',
   },
+  [DEV_HERO_LAB_PAGE_URL]: {
+    pageName: 'Hero Lab (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'The home page’s top drawn several very different ways, to pick a design from.',
+  },
   [DEV_DESIGN_LAB_PAGE_URL]: {
     pageName: 'Design Lab (Dev)',
     indexing: 'noindex,nofollow',
     desc: 'Buttons, loading looks and cards drawn several ways, to pick a design from.',
   },
+  [DEV_STAMP_LAB_PAGE_URL]: {
+    pageName: 'Stamps (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'Every stamp the site draws, grouped by kind, with where each is used.',
+  },
+  [DEV_SHARE_CARD_LAB_PAGE_URL]: {
+    pageName: 'Share Card Lab (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'New looks for the medal, share and social images, to pick from.',
+  },
   [DEV_HOME_DRAFT_PAGE_URL]: {
     pageName: 'Home Page Pictures (Dev)',
     indexing: 'noindex,nofollow',
     desc: 'The home page with other pictures to try behind its hero.',
+  },
+  [DEV_BUTTON_COLOUR_LAB_PAGE_URL]: {
+    pageName: 'Button Colours (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'The main button tried in other colours on copies of a few of the site’s containers.',
   },
   [DEV_MAP_ERROR_SESSION_PAGE_URL]: {
     pageName: 'Map Can’t Be Opened: Session Ended (Dev)',

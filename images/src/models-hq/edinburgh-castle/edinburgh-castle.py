@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1093)
 M['basalt'] = layered('castleRock', ['#5d5853', '#6a645d', '#524d49', '#64605a'], scale=22.0, distortion=2.5, rough=0.9, bump=0.6, bump_scale=60)
 M['crag'] = material('cragGrass', '#6f9a48', 0.9, vary='#628c3e', vary_scale=10, bump=0.25, bump_scale=200)
@@ -49,6 +49,10 @@ def H(x, y):
 
 
 def pick(z, nz, x, y):
+    u = x * math.cos(0.08) + (y + 0.7) * math.sin(0.08)
+    v = -x * math.sin(0.08) + (y + 0.7) * math.cos(0.08)
+    if z < 0.012 and abs(v) < 0.03 and abs(u) < 1.3:
+        return 4                        # the gardens' path, the ground's own to the rim
     if z < 0.012:
         return 2                        # the gardens
     if nz < 0.5:
@@ -58,13 +62,12 @@ def pick(z, nz, x, y):
     return 3                            # the summit's ground
 
 
-terrain('castleRock', H, [M['basalt'], M['crag'], M['lawn'], M['summitGround']], pick, rings=200, segs=480)
+ground_tile(H, [M['basalt'], M['crag'], M['lawn'], M['summitGround'], M['paving']], pick, rings=300, segs=900)
 ZT = G + TOP
 
 # ------------------------------------------------------------------ the gardens below, their trees
 for k, (x, y) in enumerate(((-0.9, -0.75), (-0.55, -0.95), (-0.15, -1.05), (0.3, -0.95), (0.75, -0.8), (1.05, -0.5), (-1.15, -0.35), (-1.2, 0.45), (-0.8, 0.95), (0.2, 1.15), (0.85, 0.9))):
     tree(f'garden{k}', x, y, h=0.13, r=0.055, z=G)
-slab('gardenPath', M['paving'], rect(0.0, -0.7, 2.6, 0.06, rot=0.08), G - 0.004, G + 0.004, margin=0.05)
 
 # ------------------------------------------------------------------ the castle's walls along the summit's edge, with battlements
 def edge_wall(name, a0, a1, h, n=18):

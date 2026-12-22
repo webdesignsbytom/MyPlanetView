@@ -13,7 +13,7 @@ import SocialMediaCTA from '@/components/socialMedia/SocialMediaCTA';
 // Beside the contact form: the email address, the FAQ, and what to include
 function ContactBlurbSection() {
   return (
-    <PaperCard as='article' title='Get in touch' titleId='contact-blurb-title' kicker='Other ways' bodyClassName='gap-y-6'>
+    <PaperCard strip as='article' title='Get in touch' titleId='contact-blurb-title' kicker='Other ways' bodyClassName='gap-y-6'>
       <p className='leading-relaxed'>
         Use the form, or email us directly. If something on your map looks wrong, tell us which page you were on and
         what you expected to see.

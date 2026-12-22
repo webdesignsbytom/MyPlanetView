@@ -24,7 +24,7 @@ function Breadcrumbs({ items = [], className = '' }) {
             return (
               <li
                 key={crumb.href}
-                className={isCurrent ? 'flex min-w-[8ch] flex-1 gap-x-2' : 'flex shrink-0 gap-x-2'}
+                className={isCurrent ? 'flex min-w-[8ch] flex-1 items-center gap-x-2' : 'flex shrink-0 items-center gap-x-2'}
               >
                 {i > 0 && <span aria-hidden='true'>/</span>}
                 {isCurrent ? (
@@ -32,7 +32,8 @@ function Breadcrumbs({ items = [], className = '' }) {
                     {crumb.name}
                   </span>
                 ) : (
-                  <AppLink to={crumb.href} label={crumb.name} className='underline hover:opacity-80' />
+                  // 24 px tall at least, by padding (audit 2, 22 Dec 2026, D1)
+                  <AppLink to={crumb.href} label={crumb.name} className='py-0.5 underline hover:opacity-80' />
                 )}
               </li>
             );

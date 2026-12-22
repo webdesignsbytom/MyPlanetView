@@ -3,7 +3,7 @@
 // and coasts; the South Pole in Antarctica; a nation by the nations' real outlines), and
 // shown to editors always, to anyone else only when shared.
 import { isValidLatLng } from '@/utils/map/projection';
-import { PARENT_PLACE } from '@/utils/map/specialPlaces';
+import { LAST_DEGREE, PARENT_PLACE } from '@/utils/map/specialPlaces';
 import { UK, isUkNation } from '@/utils/map/ukNations';
 import { COASTLINE_TOLERANCE, countryAtPosition, distanceToCountry } from '@/utils/map/countryLookup';
 import { ukNationAt } from '@/utils/map/ukNationLookup';
@@ -22,6 +22,8 @@ export function parseMomentSpot(input) {
 
 /** Is the spot in the moment's place? */
 export async function spotFitsPlace({ latitude, longitude }, countryCode) {
+  // The North Pole's is anywhere in its last degree
+  if (countryCode === 'XN') return latitude >= LAST_DEGREE;
   if (isUkNation(countryCode)) return (await spotFitsPlace({ latitude, longitude }, UK)) && ukNationAt(latitude, longitude) === countryCode;
   const found = await countryAtPosition(latitude, longitude);
   if (found === countryCode || PARENT_PLACE[found] === countryCode) return true;

@@ -25,10 +25,9 @@ export const MAP_SETTING_FLAGS = Object.freeze([
   // ticket's title (13 Dec 2026, the user's wish; off unless turned on). Only the view changes
   'ownCountryNames',
   'hoverPreview',
-  // From my_planet: the visited / not-visited filters and the map's banner
+  // From my_planet: the visited / not-visited filters
   'showVisited',
   'showUnvisited',
-  'showUserBanner',
   // Draw Antarctica and the south poles (on unless turned off); only the view changes
   'showAntarctica',
   // The pinned-note mark beside places with moments (on unless turned off)
@@ -61,10 +60,7 @@ export const MAP_SETTING_FLAGS = Object.freeze([
   // places' and, apart, the planned ones' (25 Nov 2026)
   'showStrings',
   'showPlannedStrings',
-  // The owner's own: the supporter badge on the banner of every map they own, for everyone
-  // who opens them (docs/API.md "The supporter badge"; 24 Nov 2026; on unless turned off)
-  'showSupporterBadge',
-  // The owner's own too: a free month from them, through their invite code, for anyone signed
+  // The owner's own: a free month from them, through their invite code, for anyone signed
   // out who opens one of their share links (docs/API.md "Where sign-ups come from"; 10 Dec
   // 2026, job 3; on unless turned off)
   'offerFreeMonth',

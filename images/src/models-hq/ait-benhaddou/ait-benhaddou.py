@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1987)
 M['earth'] = material('ksarEarth', '#bb7a52', 0.95, vary='#ad6d48', vary_scale=14, bump=0.4, bump_scale=160)
 M['earthLight'] = material('ksarEarthLight', '#c98c62', 0.95, vary='#bd7f56', vary_scale=14, bump=0.4, bump_scale=160)
@@ -54,7 +54,7 @@ def pick(z, nz, x, y):
     return 0
 
 
-land = terrain('hill', H, [M['hillA'], M['fieldA'], M['bed']], pick, rings=200, segs=500)
+land = ground_tile(H, [M['hillA'], M['fieldA'], M['bed']], pick, rings=320, segs=900)    # the ground and the rim one piece
 BEFORE = set(bpy.data.objects)
 
 

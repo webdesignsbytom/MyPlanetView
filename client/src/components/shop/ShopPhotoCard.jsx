@@ -14,6 +14,7 @@ import { LOGIN_PAGE_URL } from '@/utils/constants/routes';
 import PaperCard from '@/components/common/PaperCard';
 import InlineAlert from '@/components/common/InlineAlert';
 import PhotoSourceCard from '@/components/moments/PhotoSourceCard';
+import RangeInput from '@/components/ui/RangeInput';
 import ShopPreview from './ShopPreview';
 // Utils
 import { photoAsBlob } from '@/utils/postcards/uploadPostcardPicture';
@@ -79,7 +80,7 @@ function ShopPhotoCard({ product, variant, printFile, choice, onCrop, photo, sam
         : 'Opening your albums…';
 
   return (
-    <PaperCard title='Your photo' titleId={`${uid}-title`} data-shop-photo={picture ? 'chosen' : 'none'}>
+    <PaperCard strip title='Your photo' titleId={`${uid}-title`} data-shop-photo={picture ? 'chosen' : 'none'}>
       <div className='mx-auto grid w-full max-w-md overflow-hidden rounded-lg bg-photo-white shadow-lift-sm' data-shop-preview-board=''>
         <ShopPreview
           // A new photo draws afresh, so "drawn" is the photo's, never the sample's
@@ -104,9 +105,8 @@ function ShopPhotoCard({ product, variant, printFile, choice, onCrop, photo, sam
             <label htmlFor={`${uid}-zoom`} className='text-sm'>
               Zoom
             </label>
-            <input
+            <RangeInput
               id={`${uid}-zoom`}
-              type='range'
               min={1}
               max={MAX_ZOOM}
               step='0.05'
@@ -114,7 +114,6 @@ function ShopPhotoCard({ product, variant, printFile, choice, onCrop, photo, sam
               aria-valuetext={`${choice.crop.zoom.toFixed(1)} times`}
               onChange={(e) => onCrop({ ...choice.crop, zoom: Number(e.target.value) })}
               data-shop-zoom=''
-              className='w-full cursor-pointer accent-atlas-gold'
             />
           </div>
           {note ? (

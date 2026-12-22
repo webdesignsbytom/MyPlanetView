@@ -19,12 +19,19 @@ import {
   plansPicture,
   travellerPicture,
 } from '@/utils/about/aboutPictures';
-import { BACK_TO_MAP_PHOTO, backToMapPicture } from '@/utils/layout/backToMapPhoto';
-import { CHALLENGES_HERO_SLUGS, CHALLENGES_OWN_PHOTOS, challengesHeroPictures } from '@/utils/challenges/challengePictures';
+import { BACK_TO_MAP_PHOTO, USA_LANDMARKS_MAP_PHOTO, backToMapPicture, usaLandmarksPicture } from '@/utils/layout/backToMapPhoto';
+import {
+  CHALLENGES_BAND_PHOTOS,
+  CHALLENGES_HERO_SLUGS,
+  CHALLENGES_OWN_PHOTOS,
+  challengesBandPictures,
+  challengesHeroPictures,
+} from '@/utils/challenges/challengePictures';
 import { HERO_PHOTOS, heroPictures } from '@/utils/bucketList/bucketHero';
 import { PRICING_PHOTO_PLACES, PRICING_PHOTO_SLUGS, pricingPicture } from '@/utils/pricing/pricingPictures';
-import { VS_HERO_PHOTOS, vsHeroPictures } from '@/utils/vs/vsHeroPictures';
+import { VS_GROUP_HERO_PHOTOS, VS_HERO_PHOTOS, vsGroupHeroPictures, vsHeroPictures } from '@/utils/vs/vsHeroPictures';
 import { PASSPORT_HERO_SLUGS, passportHeroPictures } from '@/utils/passport/passportHero';
+import { DAILY_HERO_SLUGS, dailyHeroPictures } from '@/utils/daily/dailyHeroPictures';
 import { COUNTRIES_HERO_SLUGS, COUNTRIES_OWN_PHOTOS, countriesHeroPictures } from '@/utils/countries/countriesPictures';
 import { ONE_SHOTS, ONE_SHOT_LISTS } from '@/utils/oneShots/oneShotItems';
 import { ONE_SHOT_LIST_LABELS, ONE_SHOTS_NAME } from '@/utils/oneShots/oneShotWords';
@@ -34,6 +41,7 @@ const LICENCE_PAGES = {
   CC0: 'https://creativecommons.org/publicdomain/zero/1.0/',
   'Pixabay Content License': 'https://pixabay.com/service/license-summary/',
   'Pexels License': 'https://www.pexels.com/license/',
+  'Unsplash License': 'https://unsplash.com/license',
 };
 
 // Said of a photo the site shows cut to another shape (Creative Commons 4.0 asks for it)
@@ -43,7 +51,7 @@ export const POSTCARD_WORDS = 'Also on postcard fronts, cropped.';
 // Each section's id, title and where its photos show
 export const CREDIT_SECTIONS = Object.freeze([
   { id: 'home', title: 'The home page', where: 'The globe, and the photos its cards open.' },
-  { id: 'pages', title: 'The About, FAQ, Pricing, bucket list, challenges, Vs mode, passport and country guides pages', where: 'The photos at the top, on the cards and in the banners of these pages.' },
+  { id: 'pages', title: 'The About, FAQ, Pricing, bucket list, challenges, Vs mode, passport, daily landmark and country guides pages', where: 'The photos at the top, on the cards and in the banners of these pages.' },
   {
     id: 'landmarks',
     title: 'Landmarks',
@@ -98,7 +106,10 @@ const entry = (id, name, place, from, { picture = null, note = null, link = null
 
 // Where the banners back to the map are (components/common/CallToAction.jsx)
 export const BACK_TO_MAP_PLACES =
-  'The banner at the foot of the About and FAQ pages, the country guides and their index, the month pages, the daily landmark and every trip’s page';
+  'The banner at the foot of the About and FAQ pages, the country guides and their index, the month pages and every trip’s page';
+
+// Where the United States' map is (components/daily/DailyCta.jsx)
+export const USA_LANDMARKS_MAP_PLACE = 'The banner at the foot of the daily landmark game';
 
 const byName = (a, b) => a.name.localeCompare(b.name, 'en');
 
@@ -151,8 +162,14 @@ function pagesSection({ photos, nameOf }) {
       entry(`about:${photo.key}`, photo.title, 'Under “How it works”', photo, { picture: pictureOf(aboutBandPictures()[at]) }),
     ),
   ];
-  // Every page's banner back to the map (20 Dec 2026): one photo, its own credit, shown whole
-  const banners = [entry('banners:compass-map', BACK_TO_MAP_PHOTO.title, BACK_TO_MAP_PLACES, BACK_TO_MAP_PHOTO, { picture: pictureOf(backToMapPicture()) })];
+  // Every page's banner back to the map (20 Dec 2026): one picture, shown whole; the daily
+  // landmark's its own (21 Dec 2026), the United States' map
+  const banners = [
+    entry('banners:world-map', BACK_TO_MAP_PHOTO.title, BACK_TO_MAP_PLACES, BACK_TO_MAP_PHOTO, { picture: pictureOf(backToMapPicture()) }),
+    entry('banners:united-states-landmarks-map', USA_LANDMARKS_MAP_PHOTO.title, USA_LANDMARKS_MAP_PLACE, USA_LANDMARKS_MAP_PHOTO, {
+      picture: pictureOf(usaLandmarksPicture()),
+    }),
+  ];
   const pricing = Object.entries(PRICING_PHOTO_SLUGS).map(([place, slug]) =>
     fromLandmark(slug, { id: `pricing-${place.toLowerCase()}`, place: PRICING_PHOTO_PLACES[place] }, pricingPicture(place)),
   );
@@ -165,17 +182,32 @@ function pagesSection({ photos, nameOf }) {
   );
   // A landmark's photo credited as the landmark's; the balloons (20 Dec 2026, whole) and the zipline
   // with their own, and the user's own rally photos (20 Dec 2026) as the site's
-  const challenges = CHALLENGES_HERO_SLUGS.map((slug, at) => {
-    const page = { id: 'challenges', place: 'At the top of the challenges pages' };
-    const own = CHALLENGES_OWN_PHOTOS[slug];
-    return own
-      ? entry(`challenges:${slug}`, own.title, page.place, own, { picture: pictureOf(challengesHeroPictures()[at]) })
-      : fromLandmark(slug, page, challengesHeroPictures()[at]);
-  });
-  const vs = Object.entries(VS_HERO_PHOTOS).map(([key, photo], at) =>
-    entry(`vs:${key}`, photo.title, 'At the top of the page', photo, { picture: pictureOf(vsHeroPictures()[at]) }),
-  );
+  const challenges = [
+    ...CHALLENGES_HERO_SLUGS.map((slug, at) => {
+      const page = { id: 'challenges', place: 'At the top of the challenges pages' };
+      const own = CHALLENGES_OWN_PHOTOS[slug];
+      return own
+        ? entry(`challenges:${slug}`, own.title, page.place, own, { picture: pictureOf(challengesHeroPictures()[at]) })
+        : fromLandmark(slug, page, challengesHeroPictures()[at]);
+    }),
+    // The two above "How challenges work" (21 Dec 2026): the page's own, the marathon (CC0) and the
+    // snowboarder (Pixabay's), with their own credits
+    ...CHALLENGES_BAND_PHOTOS.map((photo, at) =>
+      entry(`challenges-band:${photo.key}`, photo.title, 'Above “How challenges work”', photo, { picture: pictureOf(challengesBandPictures()[at]) }),
+    ),
+  ];
+  const vs = [
+    ...Object.entries(VS_HERO_PHOTOS).map(([key, photo], at) =>
+      entry(`vs:${key}`, photo.title, 'At the top of the page', photo, { picture: pictureOf(vsHeroPictures()[at]) }),
+    ),
+    // A comparison's own page's four (21 Dec 2026)
+    ...Object.entries(VS_GROUP_HERO_PHOTOS).map(([key, photo], at) =>
+      entry(`vs-group:${key}`, photo.title, 'At the top of a comparison’s page', photo, { picture: pictureOf(vsGroupHeroPictures()[at]) }),
+    ),
+  ];
   const passport = PASSPORT_HERO_SLUGS.map((slug, at) => fromLandmark(slug, { id: 'passport', place: 'At the top of the passport page' }, passportHeroPictures()[at]));
+  // The daily landmark's top (21 Dec 2026): six landmark prints, three either side
+  const daily = DAILY_HERO_SLUGS.map((slug, at) => fromLandmark(slug, { id: 'daily', place: 'At the top of the page' }, dailyHeroPictures()[at]));
   const guides = [
     // A landmark's photo credited as the landmark's; Tokyo's (20 Dec 2026, whole) with its own
     ...COUNTRIES_HERO_SLUGS.map((slug, at) => {
@@ -194,6 +226,7 @@ function pagesSection({ photos, nameOf }) {
     { id: 'pages-challenges', title: 'Challenges', entries: challenges.filter(Boolean) },
     { id: 'pages-vs', title: 'Vs mode', entries: vs },
     { id: 'pages-passport', title: 'Passport', entries: passport.filter(Boolean) },
+    { id: 'pages-daily', title: 'Daily landmark', entries: daily.filter(Boolean) },
     { id: 'pages-countries', title: 'Country guides', entries: guides.filter(Boolean) },
   ].filter((group) => group.entries.length);
 }

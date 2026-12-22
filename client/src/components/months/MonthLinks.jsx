@@ -23,16 +23,17 @@ const MONTH_LINK = `${MONTH_BOX} border-2 border-dashed border-poster-brown/60 t
 // `look='pill'` (a country guide's When to go card; 19 Dec 2026, the user's report: the dashed
 // boxes looked like empty fields): each month a pill in the card's own colours with an arrow
 const PILL_COLUMNS = 'grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] sm:grid-cols-3 lg:grid-cols-6';
-const MONTH_PILL =
+export const MONTH_PILL =
   'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-full border border-colour9 bg-colour3 py-1.5 pl-4 pr-3 text-sm font-semibold text-colour4 transition-colors hover:border-colour6';
 
 /**
  * Links to the published "Where to go in <month>" pages, as a line of month names: all of
  * them in calendar order (the country index), or only `months`, 1–12, in the order given (a
  * guide's best months; Where to go next's this month, then the next). Nothing when none is
- * published, so a page never links to a draft or a missing page.
+ * published, so a page never links to a draft or a missing page. `columns` sets the list's columns
+ * (Where to go next's two pills, side by side in its narrow panel; 22 Dec 2026).
  */
-function MonthLinks({ months = null, lead, look = 'box' }) {
+function MonthLinks({ months = null, lead, look = 'box', columns = null }) {
   const pill = look === 'pill';
   const pages = months
     ? months.map((month) => CHECKED_MONTH_PAGES.find((page) => page.month === month)).filter(Boolean)
@@ -41,7 +42,7 @@ function MonthLinks({ months = null, lead, look = 'box' }) {
   return (
     <nav aria-label='Where to go, month by month' className='grid gap-2'>
       <p className='text-sm leading-relaxed text-colour5'>{lead}</p>
-      <ul className={`grid grid-flow-row gap-2 ${pill ? PILL_COLUMNS : MONTH_COLUMNS}`}>
+      <ul className={`grid grid-flow-row gap-2 ${columns ?? (pill ? PILL_COLUMNS : MONTH_COLUMNS)}`}>
         {pages.map(({ month, slug }) => (
           <li key={slug}>
             {pill ? (

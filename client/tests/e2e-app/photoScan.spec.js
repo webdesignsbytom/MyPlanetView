@@ -52,7 +52,7 @@ test('a folder’s photos colour in their countries with first visits, and a cou
   const list = await openTool(page, 'Country list', 'Countries');
   await list.getByRole('link', { name: 'Scan your photos' }).click();
   await expect(page).toHaveURL(/\/scan\?map=map-home$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Colour in your map from your photos' })).toBeVisible(AFTER_THE_MAP);
+  await expect(page.getByRole('heading', { level: 1, name: 'Map your travels from your photos' })).toBeVisible(AFTER_THE_MAP);
   await expect(page.getByText('Your photos stay on your device unless you choose to upload them.')).toBeVisible();
 
   const folder = await photoFolder(
@@ -75,36 +75,38 @@ test('a folder’s photos colour in their countries with first visits, and a cou
   await expect(summary).toContainText('1 photo with no location.');
   await expect(summary).toContainText('1 other file, not photos, left alone.');
 
-  // Step 2: the countries, the earliest first, all ticked; Italy is on the map already
-  await expect(page.locator('[data-scan-country]')).toHaveCount(2);
-  await expect(page.locator('[data-scan-country]').first()).toHaveAttribute('data-scan-country', 'IT');
-  await expect(country(page, 'IT')).toContainText('Italy · on your map');
-  await expect(country(page, 'IT')).toContainText('1 photo, 1 Jul 2008');
+  // Step 2: only the countries new to the map are ticked; Italy is on it already, named under them
+  await expect(page.locator('[data-scan-country]')).toHaveCount(1);
+  await expect(page.locator('[data-scan-country]').first()).toHaveAttribute('data-scan-country', 'DE');
+  await expect(page.locator('[data-scan-already]')).toContainText('On your map already: Italy.');
   await expect(country(page, 'DE')).toContainText('2 photos, 2 May 2011 – 3 May 2011');
-  await expect(country(page, 'DE').getByRole('checkbox')).toBeChecked();
-  await expect(page.getByRole('combobox', { name: 'Colour them in on' })).toHaveValue('map-home');
-  await page.getByRole('button', { name: 'Colour in 2 countries' }).click();
-  await expect(page.locator('[data-scan-saved]')).toContainText('1 country coloured in, 2 countries given their first visit from your photos.');
+  await expect(country(page, 'DE').locator('input[type=checkbox]')).toBeChecked();
+  // The photos with no location open their own step first: the countries' step is one tap away
+  const countriesStep = page.locator('[data-scan-step-header="countries"]');
+  if ((await countriesStep.getAttribute('aria-expanded')) !== 'true') await countriesStep.click();
+  await page.getByRole('button', { name: 'Add 1 country to my map' }).click();
+  await expect(page.locator('[data-scan-saved]')).toContainText('1 country added to your map, 2 countries given their first visit from your photos.');
 
-  // Step 3: Germany's two photos only
+  // Step 3: every country added or on the map goes, with no ticks: Germany's two photos and Italy's one
   await expect(upload(page, 'DE')).toHaveAttribute('data-scan-sends', '2');
-  await upload(page, 'IT').getByRole('checkbox').uncheck();
-  await page.getByRole('button', { name: 'Upload 2 photos' }).click();
+  await page.getByRole('button', { name: 'Upload 3 photos' }).click();
   const progress = page.locator('[data-scan-stage]');
   await expect(progress).toHaveAttribute('data-scan-stage', 'done', { timeout: 60_000 });
-  await expect(page.locator('[data-scan-sent]')).toHaveAttribute('data-scan-sent', '2');
+  await expect(page.locator('[data-scan-sent]')).toHaveAttribute('data-scan-sent', '3');
 
   // Scanned again in the same visit (mock mode's uploads last as long as the page): nothing twice
   await goInApp(page, '/scan?map=map-home');
   await expect(page.locator('[data-scan-folder]')).toBeAttached(AFTER_THE_MAP);
   await page.locator('[data-scan-folder]').setInputFiles(folder);
-  await page.getByRole('button', { name: 'Colour in 2 countries' }).click();
-  await expect(page.locator('[data-scan-saved]')).toContainText('They were all on your map already.');
-  await expect(upload(page, 'DE')).toHaveAttribute('data-scan-sends', '0');
-  await expect(upload(page, 'DE')).toContainText('nothing to upload, 2 on the map already');
+  // Nothing new this time: straight on to the upload step
+  const uploadStep = page.locator('[data-scan-step-header="upload"]');
+  if ((await uploadStep.getAttribute('aria-expanded')) !== 'true') await uploadStep.click();
+  await expect(page.locator('[data-scan-all-uploaded]')).toContainText('These photos are all on your map already.');
 
   // On the map: Germany visited, first in May 2011, with its two photos; Italy first in 2008
-  await page.getByRole('link', { name: 'Open the map' }).click();
+  // Nothing left to upload, so no result card with its link: back to the map inside the page, as the
+  // mock's uploads last as long as the page does
+  await goInApp(page, '/map');
   await expect(page.getByRole('application', { name: /: world map$/ })).toBeVisible(AFTER_THE_MAP);
   const countries = await openTool(page, 'Country list', 'Countries');
   await countries.getByRole('searchbox', { name: 'Search countries' }).fill('germany');
@@ -114,7 +116,7 @@ test('a folder’s photos colour in their countries with first visits, and a cou
   await expect(germany.getByRole('region', { name: 'Album' }).getByRole('button', { name: /^Open / })).toHaveCount(2, { timeout: 15_000 });
   const store = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), MOCK_STORE_KEY);
   expect(store.visits.find((v) => v.mapId === 'map-home' && v.countryCode === 'IT').firstVisitedOn).toBe('2008-07-01');
-  expect(store.photos.filter((p) => p.mapId === 'map-home' && /^scan:photo:[0-9a-f]{32}$/.test(p.importedFrom ?? ''))).toHaveLength(2);
+  expect(store.photos.filter((p) => p.mapId === 'map-home' && /^scan:photo:[0-9a-f]{32}$/.test(p.importedFrom ?? ''))).toHaveLength(3);
 });
 
 test('on Economy, a full country meets the upgrade dialog', async ({ page }, testInfo) => {
@@ -133,7 +135,8 @@ test('on Economy, a full country meets the upgrade dialog', async ({ page }, tes
     { name: 'paris-2.jpg', gps: PARIS, takenAt: '2009-04-11T10:00:00' },
   ]);
   await page.locator('[data-scan-folder]').setInputFiles(folder);
-  await page.getByRole('button', { name: 'Colour in 1 country' }).click();
+  // France is on the map already, with a first visit later than the photos: they date it
+  await page.getByRole('button', { name: 'Make 10 Apr 2009 its first visit' }).click();
   await expect(page.locator('[data-scan-saved]')).toBeVisible();
 
   // Room for one: the older goes, the other stays on the device
@@ -157,10 +160,10 @@ test('on Economy, a full country meets the upgrade dialog', async ({ page }, tes
 
 test('the welcome page offers the scan after setting the map up', async ({ page }) => {
   await page.goto('/welcome');
-  const box = page.getByRole('checkbox', { name: 'Then scan a folder of my photos to colour in the countries I’ve been to' });
+  const box = page.getByRole('checkbox', { name: 'Then scan a folder of my photos to find the countries I’ve been to' });
   await expect(box).not.toBeChecked();
   await box.check();
   await page.getByRole('button', { name: 'Start my map' }).click();
   await expect(page).toHaveURL(/\/scan\?map=map-home$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Colour in your map from your photos' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Map your travels from your photos' })).toBeVisible();
 });

@@ -74,6 +74,12 @@ export const historyGuessWords = (guess, index, unit = 'km') => `Guess ${index +
 /** "3/6", or "X/6" when it wasn't found. */
 export const scoreWords = (guesses, won) => `${won ? guesses.length : 'X'}/${DAILY_GUESSES}`;
 
+/** The score stamp's line under the score: how the day went, in capitals. */
+export const scoreStampFoot = (guesses, won) => {
+  if (!won) return 'TRY AGAIN TOMORROW';
+  return guesses.length === 1 ? 'FOUND FIRST TIME' : `FOUND IN ${guesses.length} GUESSES`;
+};
+
 /** The daily landmark's address in full. */
 export const DAILY_URL = `${FULL_BUSINESS_URL}${DAILY_LANDMARK_PAGE_URL}`;
 

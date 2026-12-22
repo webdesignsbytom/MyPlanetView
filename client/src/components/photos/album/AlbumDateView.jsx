@@ -96,6 +96,7 @@ function AlbumDateView({ groups, loading, error, source, version, onPhone, total
         key: month.month,
         label: month.label,
         sub: photoCountWords(month.count),
+        picture: month.cover?.thumbUrl ?? null,
         icon: <FaCalendarAlt />,
         nested: true,
         chevron: 'right',
@@ -166,7 +167,7 @@ function AlbumDateView({ groups, loading, error, source, version, onPhone, total
     return main ?? <div className='grid min-h-0 content-start gap-3 overflow-y-auto pb-4' data-album-list=''>{list}</div>;
   }
   return (
-    <div className='grid min-h-0 grid-cols-[minmax(13rem,17rem)_minmax(0,1fr)] gap-5' data-album-columns=''>
+    <div className='grid min-h-0 grid-cols-[minmax(15rem,20rem)_minmax(0,1fr)] gap-5' data-album-columns=''>
       <div className='grid min-h-0 content-start gap-3 overflow-y-auto border-r border-atlas-gold-muted/50 pb-4 pr-4' data-album-list=''>
         {list}
       </div>

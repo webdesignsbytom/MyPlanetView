@@ -7,7 +7,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1994)
 M['limestoneH'] = layered('halongLimestone', ['#9a978d', '#8a877e', '#a8a59a', '#7e7b73'], scale=30.0, distortion=1.5, rough=0.9, bump=0.4, bump_scale=120, axis='X')
 M['jungleH'] = material('halongForest', '#3f7a36', 0.85, vary='#4d8a40', vary_scale=14, bump=0.3, bump_scale=90)
@@ -27,7 +27,7 @@ def P(x, y, z):
     return Vector((x * S, y * S, Z0 + z * S))
 
 
-slab('bay', M['bay'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], Z0 - 0.003, Z0 + 0.3 * S, margin=0.02)
+ground_tile(lambda x, y: Z0 - G + 0.3 * S, [M['bay']], lambda z, nz, x, y: 0, rings=300, segs=900)     # one piece with the base
 BEFORE = set(bpy.data.objects)
 
 

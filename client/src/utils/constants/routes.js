@@ -90,6 +90,12 @@ export const mapBucketListPath = (mapId) => `${mapPath(mapId)}/bucket-list`;
 export const MAP_WONDERS_PAGE_URL = '/maps/:mapId/wonders';
 export const WONDERS_PAGE_URL = '/wonders';
 export const mapWondersPath = (mapId) => `${mapPath(mapId)}/wonders`;
+// Every trip on a map, a page of its own (21 Dec 2026, the user's wish: the trip page's "All trips"
+// opens it, and the map's trips panel has a button to it): a map's, and your own map's (found as
+// /map finds it; the footer's "Trips", the same day)
+export const MAP_TRIPS_PAGE_URL = '/maps/:mapId/trips';
+export const TRIPS_PAGE_URL = '/trips';
+export const mapTripsPath = (mapId) => `${mapPath(mapId)}/trips`;
 export const sharedPath = (code) => `/shared/${encodeURIComponent(code)}`;
 export const sharedPassportPath = (code) => `/shared/${encodeURIComponent(code)}/passport`;
 export const tripPath = (tripId) => `/trips/${encodeURIComponent(tripId)}`;
@@ -172,12 +178,21 @@ export const DEV_SELECT_LAB_PAGE_URL = '/dev/select-lab';
 // the button lab until 16 Dec 2026, whose address still opens it)
 export const DEV_DESIGN_LAB_PAGE_URL = '/dev/design-lab';
 export const DEV_OLD_BUTTON_LAB_PAGE_URL = '/dev/button-lab';
+// The hero lab: the home page's top drawn radically different ways, to pick from (22 Dec 2026, the
+// user's wish)
+export const DEV_HERO_LAB_PAGE_URL = '/dev/hero-lab';
 // A draft of a new home page, to design with (the user's design)
 export const DEV_HOME_DRAFT_PAGE_URL = '/dev/home';
+// New looks for the medal, share and social images, to pick from (22 Dec 2026)
+export const DEV_SHARE_CARD_LAB_PAGE_URL = '/dev/share-cards';
 // The map page's "This map can't be opened" screen, a page for each reason it shows, to design with
 export const DEV_MAP_ERROR_SESSION_PAGE_URL = '/dev/map-error/session';
 export const DEV_MAP_ERROR_NOT_FOUND_PAGE_URL = '/dev/map-error/not-found';
 export const DEV_MAP_ERROR_OFFLINE_PAGE_URL = '/dev/map-error/offline';
+// The main button tried in other colours on copies of a few containers (21 Dec 2026, the user's wish)
+export const DEV_BUTTON_COLOUR_LAB_PAGE_URL = '/dev/button-colours';
+// Every stamp the site draws, grouped by kind (22 Dec 2026, the user's wish)
+export const DEV_STAMP_LAB_PAGE_URL = '/dev/stamps';
 // For site map
 export const PUBLIC_STATIC_ROUTES = [
   HOME_PAGE_URL,
@@ -284,6 +299,7 @@ export const ANALYTICS_REDACTED_ROUTES = [
   MAP_PASSPORT_PAGE_URL,
   MAP_BUCKET_LIST_PAGE_URL,
   MAP_WONDERS_PAGE_URL,
+  MAP_TRIPS_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
   SHARED_PAGE_URL,
   EMBED_PAGE_URL,
@@ -302,12 +318,12 @@ export const ANALYTICS_REDACTED_ROUTES = [
 // the SEO review, from each page's history). The guides' index takes the later of its own date
 // and its newest guide's check (scripts/lib/sitemapEntries.mjs).
 export const ROUTE_SITEMAP_META = {
-  [HOME_PAGE_URL]: { lastmod: '2026-11-29' },
+  [HOME_PAGE_URL]: { lastmod: '2026-12-21' },
   [ABOUT_PAGE_URL]: { lastmod: '2026-12-19' },
   [FAQ_PAGE_URL]: { lastmod: '2026-12-19' },
   [PRICING_PAGE_URL]: { lastmod: '2026-12-19' },
   [DAILY_LANDMARK_PAGE_URL]: { lastmod: '2026-12-19' },
   [CONTACT_PAGE_URL]: { lastmod: '2026-11-16' },
-  [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2026-12-19' },
+  [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2026-12-21' },
   [COUNTRIES_PAGE_URL]: { lastmod: '2026-12-19' },
 };

@@ -12,10 +12,9 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='water')
+setup(base=False)
 rng = random.Random(1166)
 M['ktBay'] = material('bokaBay', '#2c6f8f', 0.06, vary='#357d9c', vary_scale=3, coat=0.7, bump=0.08, bump_scale=40)
-bpy.data.objects['turf'].data.materials[0] = M['ktBay']
 M['ktStone'] = material('ktStone', '#d9d0bd', 0.85, vary='#cbc1ac', vary_scale=18, bump=0.25, bump_scale=150)
 M['ktWall'] = material('ktWall', '#c9bea6', 0.85, vary='#b9ad93', vary_scale=18, bump=0.3, bump_scale=150)
 M['ktRock'] = material('ktRock', '#6f7d45', 0.9, vary='#62703c', vary_scale=12, bump=0.5, bump_scale=60)
@@ -154,8 +153,19 @@ def pick(z, nz, xs, ys):
 
 
 height_rock(M['ktRock'], '#878175', G + 26.0 * S, G + 60.0 * S)
-ground = terrain('ground', Hs, [M['ktBay'], M['ktRock'], M['ktScrub'], M['ktPave']], pick, rings=240, segs=600)
-slab('bay', M['ktBay'], [(-2, -2), (2, -2), (2, 2), (-2, 2)], G - 0.004, SEA + 0.004, margin=0.02)
+WATER_TOP = SEA - G + 0.004                           # the bay's surface over the base
+
+
+def bay_pick(z, nz, xs, ys):
+    """The bay only where the bay is; the land easing down at the edge stays scrub, never water."""
+    if Hm(*to_m(xs, ys)) < 0.4:
+        return 0
+    if z <= WATER_TOP + 0.0005:
+        return 2
+    return pick(z, nz, xs, ys)
+
+
+ground = ground_tile(lambda xs, ys: max(Hs(xs, ys), WATER_TOP), [M['ktBay'], M['ktRock'], M['ktScrub'], M['ktPave']], bay_pick, rings=340, segs=960)
 
 
 def GZ(x, y):

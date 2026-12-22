@@ -4,9 +4,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import ShareCardDialog from '@/components/shareCard/ShareCardDialog';
 import ShareCardPreview from '@/components/shareCard/ShareCardPreview';
 import { drawShareCard } from '@/utils/shareCard/drawShareCard';
+import { drawTicketCard } from '@/utils/shareCard/ticketCards';
 
-// The canvas drawing is drawShareCard's own test's; here it hands back a PNG blob
+// The canvas drawing is drawShareCard's and ticketCards' own tests'; here it hands back a PNG blob
 vi.mock('@/utils/shareCard/drawShareCard', () => ({ drawShareCard: vi.fn() }));
+vi.mock('@/utils/shareCard/ticketCards', async (importOriginal) => ({ ...(await importOriginal()), drawTicketCard: vi.fn() }));
 
 const CARD = {
   title: '2026 in travel',
@@ -26,6 +28,7 @@ let saved;
 beforeEach(() => {
   vi.clearAllMocks();
   drawShareCard.mockResolvedValue(PNG);
+  drawTicketCard.mockResolvedValue(PNG);
   URL.createObjectURL = vi.fn(() => 'blob:share-card');
   URL.revokeObjectURL = vi.fn();
   saved = [];
@@ -37,6 +40,7 @@ beforeEach(() => {
 
 afterEach(() => {
   window.sessionStorage.clear();
+  window.localStorage.clear();
   delete navigator.canShare;
   delete navigator.share;
   delete URL.createObjectURL;
@@ -274,12 +278,15 @@ describe('ShareCardDialog', () => {
     expect(dialog.className).toContain('max-w-md');
   });
 
-  it('a link keeps its title strip and words', () => {
+  // 21 Dec 2026, the user's report: the link's dialog headed as a picture's
+  it('a link is headed as a picture is: its title and words on the lighter strip', () => {
     render(<ShareCardDialog link={{ url: 'https://example.com/x', message: 'Look' }} onClose={() => {}} />);
     const dialog = document.querySelector('[role="dialog"]');
-    expect(dialog.querySelector('[data-share-heading]')).toBeNull();
-    expect(dialog.textContent).toContain('Share the link');
-    expect(dialog.textContent).toContain('Choose how to send it.');
+    const heading = dialog.querySelector('[data-share-heading]');
+    expect(heading.querySelector('h2').textContent).toBe('Share the link');
+    expect(dialog.getAttribute('aria-labelledby')).toBe(heading.querySelector('h2').id);
+    expect(heading.textContent).toContain('Choose how to send it.');
+    expect(dialog.querySelector('[data-modal-close]')).toBeTruthy();
   });
 });
 
@@ -306,5 +313,246 @@ describe('ShareCardPreview’s buttons', () => {
     render(<ShareCardPreview card={CARD} />);
     const words = screen.getByLabelText('Words to go with it');
     expect(words.parentElement.querySelector('[data-words-pencil]').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('without split, the picture keeps its height on every screen', () => {
+    render(<ShareCardPreview card={CARD} />);
+    const frame = document.querySelector('[data-share-frame]');
+    expect(frame.className).toContain('h-[clamp(11rem,calc(100dvh-34rem),20rem)]');
+    expect(frame.className.split(' ')).not.toContain('w-full');
+  });
+
+  it('without split, the words are in the post and nothing is beside it', () => {
+    render(
+      <ShareCardPreview card={CARD} options={<p data-test-options=''>Choice</p>}>
+        <p data-test-more=''>More</p>
+      </ShareCardPreview>,
+    );
+    const outer = document.querySelector('[data-share-picture]');
+    expect(outer.hasAttribute('data-share-split')).toBe(false);
+    expect(outer.className).not.toContain('md:grid-cols');
+    expect(document.querySelector('[data-post-preview]').contains(screen.getByLabelText('Words to go with it'))).toBe(true);
+    expect(document.querySelector('[data-share-side]')).toBeNull();
+    // The options above the picture, the rest after the buttons
+    const parts = [...outer.children].map((el) => el.getAttribute('aria-label') || Object.keys(el.dataset)[0]);
+    expect(parts).toEqual(['testOptions', 'Preview of your post', 'shareActions', 'testMore']);
+  });
+});
+
+// 22 Dec 2026, the user's wish for the year recap's share slide
+describe('ShareCardPreview split', () => {
+  const renderSplit = () =>
+    render(
+      <ShareCardPreview card={CARD} split options={<p data-test-options=''>Choice</p>}>
+        <p data-test-more=''>More</p>
+      </ShareCardPreview>,
+    );
+
+  it('Share and Save picture side by side, one size', () => {
+    setNavigator('canShare', vi.fn(() => true));
+    setNavigator('share', vi.fn().mockResolvedValue());
+    renderSplit();
+    const actions = document.querySelector('[data-share-actions]');
+    expect(actions.className).toContain('grid-cols-2');
+    const buttons = [...actions.querySelectorAll('button')];
+    // "Save" with its icon, like the stories' Save, still "Save picture" to a screen reader
+    expect(buttons.map((b) => b.textContent)).toEqual(['Share', 'Save']);
+    expect(buttons[1].getAttribute('aria-label')).toBe('Save picture');
+    expect(buttons[1].querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+    expect(buttons[1].className).toContain('btn-paper');
+    // Neither is the small size: buttons in a row share one
+    expect(buttons[0].className).toContain('[--btn-size:1.125rem]');
+    expect(buttons[1].className).toContain('[--btn-size:1.125rem]');
+    // What happened, for screen readers only: no words under the buttons
+    expect(actions.querySelector('[data-share-note]').className).toBe('sr-only');
+  });
+
+  it('without a share sheet, Save alone across, and what it did for screen readers only', async () => {
+    renderSplit();
+    const actions = document.querySelector('[data-share-actions]');
+    expect(actions.className).not.toContain('grid-cols-2');
+    expect([...actions.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Save']);
+    const save = screen.getByLabelText('Save picture');
+    await waitFor(() => expect(save.disabled).toBe(false));
+    fireEvent.click(save);
+    expect(saved).toEqual([{ href: 'blob:share-card', download: 'my-planet-view-2026.png' }]);
+    expect(screen.getByText('Saved to your downloads.').className).toBe('sr-only');
+  });
+
+  it('the picture and its shape on the left on a wide screen, the rest on the right in order', () => {
+    renderSplit();
+    const outer = document.querySelector('[data-share-picture]');
+    expect(outer.hasAttribute('data-share-split')).toBe(true);
+    expect(outer.className).toContain('md:grid-cols-[18rem_minmax(0,1fr)]');
+    const post = document.querySelector('[data-post-preview]');
+    expect(post.className).toContain('md:grid-rows-[minmax(20rem,1fr)_auto]');
+    const frame = post.querySelector('[data-share-slot] [data-share-frame]');
+    expect(frame.className).toContain('md:h-[var(--fit-h,20rem)]');
+    // On a phone as wide as it can be, its height from its shape ("full width on phones")
+    expect(frame.className).toContain('w-full h-auto');
+    expect(frame.className).not.toContain('h-[clamp(');
+    expect(post.querySelector('[data-card-format-choice]')).toBeTruthy();
+    expect(post.contains(screen.getByLabelText('Words to go with it'))).toBe(false);
+    const side = document.querySelector('[data-share-side]');
+    expect([...outer.children]).toEqual([post, side]);
+    const parts = [...side.children].map((el) => Object.keys(el.dataset)[0] || (el.querySelector('textarea') ? 'words' : ''));
+    expect(parts).toEqual(['testOptions', 'words', 'shareActions', 'testMore']);
+  });
+
+  // The same day, the user's wish: "lets fill the space available"
+  it('the picture fills the room above Post and Story, in its shape, as the room changes', () => {
+    const observers = [];
+    const original = window.ResizeObserver;
+    window.ResizeObserver = class {
+      constructor(callback) {
+        this.callback = callback;
+        observers.push(this);
+      }
+      observe() {}
+      disconnect() {}
+    };
+    const room = { width: 288, height: 400 };
+    const size = (name) => ({ configurable: true, get: () => room[name] });
+    try {
+      renderSplit();
+      const slot = document.querySelector('[data-share-slot]');
+      Object.defineProperty(slot, 'clientWidth', size('width'));
+      Object.defineProperty(slot, 'clientHeight', size('height'));
+      const frame = slot.querySelector('[data-share-frame]');
+      const fitted = () => [frame.style.getPropertyValue('--fit-w'), frame.style.getPropertyValue('--fit-h')];
+      // A post (4:5) in a 288 × 400 room: as wide as the room
+      observers.at(-1).callback();
+      expect(fitted()).toEqual(['288px', '360px']);
+      // A shorter room: as tall as it
+      room.height = 300;
+      observers.at(-1).callback();
+      expect(fitted()).toEqual(['240px', '300px']);
+      // A story (9:16): measured again for its shape
+      fireEvent.click(screen.getByLabelText('Story'));
+      room.height = 400;
+      observers.at(-1).callback();
+      expect(fitted()).toEqual(['225px', '400px']);
+      expect(frame.className).toContain('md:w-[var(--fit-w,11.25rem)]');
+    } finally {
+      window.ResizeObserver = original;
+    }
+  });
+});
+
+// The designs (22 Dec 2026, the user's wish: "people will have the option of which one they
+// share… shows the first image and there are arrows to switch to the next one… save their
+// preference… for each share option it loads the previous style first"; and a map style "if a
+// share card has a map on it")
+describe('ShareCardPreview’s designs', () => {
+  const MAP_CARD = { ...CARD, kind: 'map', title: 'Our map', fileName: 'my-planet-view-map.png' };
+  const MEDAL_CARD = { ...CARD, kind: 'medal', title: 'Malta', medal: 'silver' };
+  const shownCard = () =>
+    waitFor(() => {
+      const found = document.querySelector('[data-share-card]');
+      if (!found) throw new Error('not yet');
+      return found;
+    });
+  const designShown = () => document.querySelector('[data-card-design-name]').textContent;
+
+  it('draws a card with a kind in its first design, the arrows going through the rest and round', async () => {
+    render(<ShareCardPreview card={MAP_CARD} />);
+    const img = await shownCard();
+    expect(drawTicketCard).toHaveBeenCalledWith({ ...MAP_CARD, design: 'ticketNavy', format: 'post', mapStyle: null });
+    expect(drawShareCard).not.toHaveBeenCalled();
+    expect(img.getAttribute('data-card-design')).toBe('ticketNavy');
+    expect(designShown()).toBe('Design 1 of 6: Navy ticket');
+    // The site's photo arrows, on the picture's sides
+    expect(screen.getByLabelText('Previous design').className).toContain('btn-paper');
+    expect(document.querySelector('[data-card-design-arrow="back"]').className).toContain('left-1.5');
+    expect(document.querySelector('[data-card-design-arrow="next"]').className).toContain('right-1.5');
+
+    fireEvent.click(screen.getByLabelText('Next design'));
+    // Nothing to share or save until it's drawn
+    expect(document.querySelector('[data-share-card]')).toBeNull();
+    await waitFor(() => expect(document.querySelector('[data-card-design="ticketCream"]')).toBeTruthy());
+    expect(designShown()).toBe('Design 2 of 6: Cream ticket');
+    fireEvent.click(screen.getByLabelText('Previous design'));
+    fireEvent.click(screen.getByLabelText('Previous design'));
+    await waitFor(() => expect(document.querySelector('[data-card-design="ticketWindowOpen"]')).toBeTruthy());
+    expect(designShown()).toBe('Design 6 of 6: Admit one ticket, bigger map');
+  });
+
+  it('keeps the design chosen for that kind of card, and offers it first next time', async () => {
+    const { unmount } = render(<ShareCardPreview card={MAP_CARD} />);
+    await shownCard();
+    fireEvent.click(screen.getByLabelText('Next design'));
+    fireEvent.click(screen.getByLabelText('Next design'));
+    await waitFor(() => expect(document.querySelector('[data-card-design="ticketWindow"]')).toBeTruthy());
+    expect(JSON.parse(window.localStorage.getItem('mpv:shareCardDesigns'))).toEqual({ map: { design: 'ticketWindow', mapStyle: null } });
+    unmount();
+    drawTicketCard.mockClear();
+    render(<ShareCardPreview card={MAP_CARD} />);
+    await shownCard();
+    expect(drawTicketCard).toHaveBeenCalledWith(expect.objectContaining({ design: 'ticketWindow' }));
+    expect(designShown()).toBe('Design 1 of 6: Admit one ticket');
+    // The rest after it, in their order
+    fireEvent.click(screen.getByLabelText('Next design'));
+    await waitFor(() => expect(document.querySelector('[data-card-design="ticketNavy"]')).toBeTruthy());
+  });
+
+  it('each kind of card keeps its own', async () => {
+    window.localStorage.setItem('mpv:shareCardDesigns', JSON.stringify({ map: { design: 'ticketCream', mapStyle: null } }));
+    render(<ShareCardPreview card={MEDAL_CARD} />);
+    await shownCard();
+    expect(drawTicketCard).toHaveBeenCalledWith(expect.objectContaining({ kind: 'medal', design: 'ticketNavyMap' }));
+  });
+
+  it('offers the map styles under Post and Story when the design has a map, and keeps the one chosen', async () => {
+    const { unmount } = render(<ShareCardPreview card={MAP_CARD} />);
+    await shownCard();
+    const select = screen.getByLabelText('Map style');
+    expect(select.className).toContain('app-select');
+    expect(select.value).toBe('');
+    const options = [...select.querySelectorAll('option')].map((option) => option.textContent);
+    expect(options).toHaveLength(13);
+    expect(options[0]).toBe('Map: the design’s own');
+    expect(options).toContain('Map: Sepia chart');
+    // Under Post and Story, and the picture a little shorter to make room
+    const choices = document.querySelector('[data-card-format-choice]');
+    expect(choices.nextElementSibling.getAttribute('data-card-map-style-choice')).toBe('');
+    expect(document.querySelector('[data-share-frame]').className).toContain('h-[clamp(11rem,calc(100dvh-37rem),20rem)]');
+
+    fireEvent.change(select, { target: { value: 'sepia' } });
+    await waitFor(() => expect(document.querySelector('[data-card-map-style="sepia"]')).toBeTruthy());
+    expect(drawTicketCard).toHaveBeenLastCalledWith(expect.objectContaining({ design: 'ticketNavy', mapStyle: 'sepia' }));
+    expect(JSON.parse(window.localStorage.getItem('mpv:shareCardDesigns')).map).toEqual({ design: 'ticketNavy', mapStyle: 'sepia' });
+    unmount();
+    render(<ShareCardPreview card={MAP_CARD} />);
+    expect(screen.getByLabelText('Map style').value).toBe('sepia');
+    await waitFor(() => expect(drawTicketCard).toHaveBeenLastCalledWith(expect.objectContaining({ mapStyle: 'sepia' })));
+  });
+
+  it('has no map style for a design with no map, whatever was kept', async () => {
+    window.localStorage.setItem('mpv:shareCardDesigns', JSON.stringify({ medal: { design: 'ticketCreamMap', mapStyle: 'sepia' } }));
+    render(<ShareCardPreview card={MEDAL_CARD} />);
+    const img = await shownCard();
+    expect(screen.queryByLabelText('Map style')).toBeNull();
+    expect(drawTicketCard).toHaveBeenCalledWith(expect.objectContaining({ design: 'ticketCreamMap', mapStyle: null }));
+    expect(img.getAttribute('data-card-map-style')).toBe('own');
+    expect(document.querySelector('[data-share-frame]').className).toContain('h-[clamp(11rem,calc(100dvh-34rem),20rem)]');
+  });
+
+  it('a card with no kind is drawn as before, with no arrows and no map style', async () => {
+    render(<ShareCardPreview card={CARD} />);
+    const img = await shownCard();
+    expect(drawShareCard).toHaveBeenCalledWith({ ...CARD, format: 'post' });
+    expect(drawTicketCard).not.toHaveBeenCalled();
+    expect(img.hasAttribute('data-card-design')).toBe(false);
+    expect(screen.queryByLabelText('Next design')).toBeNull();
+    expect(screen.queryByLabelText('Map style')).toBeNull();
+  });
+
+  it('a new card starts at its own kind’s first design', async () => {
+    const { rerender } = render(<ShareCardPreview card={MAP_CARD} />);
+    await shownCard();
+    fireEvent.click(screen.getByLabelText('Next design'));
+    await waitFor(() => expect(document.querySelector('[data-card-design="ticketCream"]')).toBeTruthy());
+    rerender(<ShareCardPreview card={MEDAL_CARD} />);
+    await waitFor(() => expect(document.querySelector('[data-card-design="ticketNavyMap"]')).toBeTruthy());
   });
 });

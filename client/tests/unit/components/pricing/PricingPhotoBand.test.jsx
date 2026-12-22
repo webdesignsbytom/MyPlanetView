@@ -25,18 +25,20 @@ describe('PricingPhotoBand', () => {
       expect(img.getAttribute('alt')).toBe('');
     }
     const marks = [...band.querySelectorAll('[data-pricing-band-postmark]')];
-    // and two more (20 Dec 2026, the user's wishes: "need 2 more stamps"; "see the world needs
-    // wavy lines", and "Off we go" too)
+    // Two postmarks ("see the world needs wavy lines", 20 Dec 2026, the user's wish)
     expect(marks.map((mark) => [mark.dataset.pricingBandPostmark, mark.textContent])).toEqual([
       ['world', 'SEE THEWORLD'],
       ['wish', 'WISH YOUWERE HERE'],
-      ['air', 'AIRMAIL'],
-      ['go', 'OFFWE GO'],
     ]);
     expect(marks[1].getAttribute('class')).toContain('postmark-red');
-    expect(marks[3].getAttribute('class')).toContain('postmark-green');
-    for (const mark of [marks[0], marks[1], marks[3]]) expect(mark.getAttribute('viewBox')).toBe('0 0 300 200');
-    expect(marks[2].getAttribute('viewBox')).toBe('0 0 200 200');
+    for (const mark of marks) expect(mark.getAttribute('viewBox')).toBe('0 0 300 200');
+    // and each print's country's stamp (22 Dec 2026, the user's wish: "a combination of these
+    // country stamps and the little stamps"): Regensburg's Germany, Las Médulas' Spain and K'gari's
+    // Australia, the last only where the prints are in a row
+    const stamps = [...band.querySelectorAll('[data-pricing-band-stamp]')];
+    expect(stamps.map((stamp) => stamp.dataset.pricingBandStamp)).toEqual(['DE', 'ES', 'AU']);
+    for (const stamp of stamps) expect(stamp.getAttribute('class')).toContain('stamp-cream-in-dark');
+    expect(stamps[2].getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['hidden', 'sm:block']));
   });
 
   it('is the very row a page’s top draws, so the two stay alike', () => {

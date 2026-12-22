@@ -13,7 +13,8 @@
 import { POSTCARD_COLOURS, SHARE_CARD_COLOURS } from '@/utils/constants/brandColours';
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
 import { fittedText, font, loadFonts as loadCardFonts, textLines } from '@/utils/shareCard/drawShareCard';
-import { POSTCARD_DEFAULT_STYLE } from './postcardRules';
+import '@/styles/handwriting-fonts.css';
+import { POSTCARD_DEFAULT_FRONT_FONT, POSTCARD_DEFAULT_MESSAGE_FONT, POSTCARD_DEFAULT_STYLE } from './postcardRules';
 
 export const POSTCARD_WIDTH = 1200;
 export const POSTCARD_HEIGHT = 800;
@@ -23,6 +24,37 @@ const H = POSTCARD_HEIGHT;
 // The message and the names: a handwriting face from the device (the passport's signature's, as
 // --font-signature in index.css: nothing to download)
 export const HAND = "'Segoe Script', 'Snell Roundhand', 'Bradley Hand', 'Lucida Handwriting', 'Brush Script MT', cursive";
+
+// The lettering of the big place name on the front (22 Dec 2026, the user's wish: different fonts)
+// and the hand the message and the names are written in on the back, by the choices' values
+// (postcardRules.js). `max` and `min` are the message's sizes: a narrow hand starts larger, a wide
+// typeface smaller. The site's own faces are drawn from files it carries (fonts.css,
+// handwriting-fonts.css), so a card looks the same on every device; the script is the device's.
+export const FRONT_FACES = Object.freeze({
+  block: { family: 'Poppins', weight: '700' },
+  serif: { family: 'Gelasio', weight: '700' },
+  comic: { family: 'TravelFont', weight: '' },
+});
+export const MESSAGE_FACES = Object.freeze({
+  script: { family: HAND, weight: '', max: 40, min: 22 },
+  pen: { family: "'Caveat', cursive", weight: '700', max: 50, min: 28 },
+  typed: { family: "'Special Elite', 'Courier New', monospace", weight: '', max: 32, min: 19 },
+  letter: { family: 'Gelasio', weight: 'italic 400', max: 38, min: 22 },
+});
+export const DEFAULT_RIBBON = 'Greetings from';
+
+/**
+ * The three rows on the front: the ribbon, the big name and the line under it. A card with its
+ * own words (`frontLines`, three strings) has them (a blank row is left out, and a blank name is
+ * the place's); otherwise the place's own: "Greetings from", its name and what its photo is of.
+ */
+export function frontWordsOf(card, art) {
+  const own = Array.isArray(card?.frontLines) && card.frontLines.length ? card.frontLines.map((line) => String(line ?? '').trim()) : null;
+  if (!own) return { ribbon: DEFAULT_RIBBON, name: art.placeName, subtitle: art.subtitle || '' };
+  return { ribbon: own[0] || '', name: own[1] || art.placeName, subtitle: own[2] || '' };
+}
+export const frontFaceOf = (card) => FRONT_FACES[card?.frontFont] ?? FRONT_FACES[POSTCARD_DEFAULT_FRONT_FONT];
+export const messageFaceOf = (card) => MESSAGE_FACES[card?.messageFont] ?? MESSAGE_FACES[POSTCARD_DEFAULT_MESSAGE_FONT];
 
 // How far in from the card's edge its picture and words start, per style (airmail's stripes are
 // the widest edge)
@@ -112,10 +144,10 @@ export function drawOutline(ctx, outline, box, { fill, edge, edgeWidth = 2 }) {
  * at the largest size from `max` down to `min` whose lines all fit; at `min` the last line is
  * cut short. -> `{ size, lineHeight, lines }`
  */
-export function messageLayout(ctx, message, { w, h, max = 40, min = 22, family = HAND }) {
+export function messageLayout(ctx, message, { w, h, max = 40, min = 22, family = HAND, weight = '' }) {
   const paragraphs = String(message || '').split('\n');
   for (let size = max; size >= min; size -= 2) {
-    ctx.font = font(size, family);
+    ctx.font = font(size, family, weight);
     const lineHeight = Math.round(size * 1.4);
     const room = Math.max(1, Math.floor(h / lineHeight));
     const lines = paragraphs.flatMap((p) => (p.trim() ? textLines(ctx, p, w, 99) : ['']));
@@ -249,10 +281,10 @@ function drawCoverPicture(ctx, art, images, box, p) {
  * The place's name in big block capitals: one line when it fits, else two or three, at the
  * largest size from `max` down whose lines fit `width`. -> `{ size, lines }`
  */
-export function blockLetterLines(ctx, name, { width, max = 250, min = 56, maxLines = 3 }) {
+export function blockLetterLines(ctx, name, { width, max = 250, min = 56, maxLines = 3, face = FRONT_FACES.block }) {
   const text = String(name || '').toUpperCase();
   for (let size = max; size >= min; size -= 6) {
-    ctx.font = font(size, 'Poppins', '700');
+    ctx.font = font(size, face.family, face.weight);
     for (let count = 1; count <= maxLines; count++) {
       const lines = textLines(ctx, text, width, count);
       if (lines.length <= count && lines.every((line) => ctx.measureText(line).width <= width) && !lines.at(-1).endsWith('…')) {
@@ -261,7 +293,7 @@ export function blockLetterLines(ctx, name, { width, max = 250, min = 56, maxLin
       }
     }
   }
-  ctx.font = font(min, 'Poppins', '700');
+  ctx.font = font(min, face.family, face.weight);
   return { size: min, lines: textLines(ctx, text, width, maxLines) };
 }
 
@@ -269,11 +301,11 @@ export function blockLetterLines(ctx, name, { width, max = 250, min = 56, maxLin
  * The big letters as an old "Greetings from" card has them: a deep 3D side, a thick outline, and
  * the card's own photo showing through their faces (brighter, a little closer up).
  */
-function drawBlockLetters(ctx, lines, size, { cx, top, lineGap }, images, art, box, p) {
+function drawBlockLetters(ctx, lines, size, { cx, top, lineGap }, images, art, box, p, face) {
   const depth = Math.max(7, Math.round(size * 0.1));
   const baseline = (i) => top + size * 0.82 + i * lineGap;
   ctx.save();
-  ctx.font = font(size, 'Poppins', '700');
+  ctx.font = font(size, face.family, face.weight);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.lineJoin = 'round';
@@ -318,7 +350,7 @@ function drawBlockLetters(ctx, lines, size, { cx, top, lineGap }, images, art, b
   // lines before it
   const mask = makeCanvas(W, H);
   const m = mask.getContext('2d');
-  m.font = font(size, 'Poppins', '700');
+  m.font = font(size, face.family, face.weight);
   m.textAlign = 'center';
   m.textBaseline = 'alphabetic';
   m.fillStyle = p.outline;
@@ -328,7 +360,7 @@ function drawBlockLetters(ctx, lines, size, { cx, top, lineGap }, images, art, b
   ctx.drawImage(faces, 0, 0);
   // A thin dark line inside the outline, as printed
   ctx.save();
-  ctx.font = font(size, 'Poppins', '700');
+  ctx.font = font(size, face.family, face.weight);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.lineJoin = 'round';
@@ -339,24 +371,42 @@ function drawBlockLetters(ctx, lines, size, { cx, top, lineGap }, images, art, b
 }
 
 /** A ribbon with notched ends, its words in the travel face: "Greetings from" over the letters. */
-function drawRibbon(ctx, text, { x, y, size }, p) {
+function drawRibbon(ctx, text, { x, y, size, minX = 0, maxX = W }, p) {
   ctx.save();
-  ctx.font = font(size, 'TravelFont');
-  const width = ctx.measureText(text).width + size * 1.2;
-  const height = size * 1.35;
-  const notch = height * 0.35;
+  // Smaller for long words, so the ribbon and both its tails stay on the photo
+  let width;
+  let height;
+  let notch;
+  const measure = () => {
+    ctx.font = font(size, 'TravelFont');
+    width = ctx.measureText(text).width + size * 1.2;
+    height = size * 1.35;
+    notch = height * 0.35;
+  };
+  measure();
+  while (size > 18 && width + notch * 3 > maxX - minX) {
+    size -= 2;
+    measure();
+  }
+  // The left tail reaches 1.4 notches left of the ribbon, the right 1.4 right of it
+  x = Math.min(Math.max(x, minX + notch * 1.4), maxX - width - notch * 1.4);
   ctx.translate(x, y);
   ctx.rotate(-0.05);
   // The tails behind, a shade darker
   ctx.fillStyle = p.extrude;
   for (const side of [-1, 1]) {
     const from = side < 0 ? -notch * 1.4 : width - notch * 0.2;
+    // The swallow-tail's V is cut into the outer end: the left's, or the right's
+    const to = from + notch * 1.6;
+    const outer = side < 0 ? from : to;
+    const inner = side < 0 ? to : from;
+    const cut = side < 0 ? from + notch * 0.7 : to - notch * 0.7;
     ctx.beginPath();
-    ctx.moveTo(from, height * 0.2);
-    ctx.lineTo(from + notch * 1.6, height * 0.2);
-    ctx.lineTo(from + notch * 1.6, height * 1.15);
-    ctx.lineTo(from, height * 1.15);
-    ctx.lineTo(from + (side < 0 ? notch * 0.7 : notch * 0.9), height * 0.68);
+    ctx.moveTo(outer, height * 0.2);
+    ctx.lineTo(inner, height * 0.2);
+    ctx.lineTo(inner, height * 1.15);
+    ctx.lineTo(outer, height * 1.15);
+    ctx.lineTo(cut, height * 0.68);
     ctx.closePath();
     ctx.fill();
   }
@@ -401,28 +451,30 @@ export function drawFront(ctx, card, art, images) {
   drawCoverPicture(ctx, art, images, box, p);
 
   const width = box.w - 140;
-  const { size, lines } = blockLetterLines(ctx, art.placeName, { width });
+  const face = frontFaceOf(card);
+  const words = frontWordsOf(card, art);
+  const { size, lines } = blockLetterLines(ctx, words.name, { width, face });
   const lineGap = Math.round(size * 0.98);
   const blockHeight = lines.length * lineGap;
   const ribbonSize = Math.round(Math.min(58, Math.max(38, size * 0.3)));
-  const subtitleSize = art.subtitle ? Math.round(Math.min(56, Math.max(34, size * 0.26))) : 0;
+  const subtitleSize = words.subtitle ? Math.round(Math.min(56, Math.max(34, size * 0.26))) : 0;
   const total = ribbonSize * 1.6 + blockHeight + (subtitleSize ? subtitleSize * 1.5 : 0);
   const top = Math.max(box.y + 40, (H - total) / 2) + ribbonSize * 1.6;
 
   // The widest line's left edge: the ribbon starts above it
-  ctx.font = font(size, 'Poppins', '700');
+  ctx.font = font(size, face.family, face.weight);
   const widest = Math.max(...lines.map((line) => ctx.measureText(line).width));
   const left = W / 2 - widest / 2;
-  drawRibbon(ctx, 'Greetings from', { x: Math.max(box.x + 30, left - 10), y: top - ribbonSize * 1.75, size: ribbonSize }, p);
-  drawBlockLetters(ctx, lines, size, { cx: W / 2, top, lineGap }, images, art, box, p);
+  if (words.ribbon) drawRibbon(ctx, words.ribbon, { x: Math.max(box.x + 30, left - 10), y: top - ribbonSize * 1.75, size: ribbonSize, minX: box.x + 12, maxX: box.x + box.w - 12 }, p);
+  drawBlockLetters(ctx, lines, size, { cx: W / 2, top, lineGap }, images, art, box, p, face);
 
-  if (art.subtitle) {
+  if (words.subtitle) {
     ctx.save();
     ctx.textAlign = 'right';
     ctx.textBaseline = 'alphabetic';
     const right = Math.min(box.x + box.w - 30, W / 2 + widest / 2 + 10);
     ctx.font = font(subtitleSize, 'TravelFont');
-    let shown = art.subtitle;
+    let shown = words.subtitle;
     const room = box.w - 80;
     while (shown.length > 3 && ctx.measureText(shown).width > room) shown = `${shown.slice(0, -2).trimEnd()}…`;
     outlinedText(ctx, shown, right, top + blockHeight + subtitleSize * 0.95, { size: subtitleSize, fill: p.ribbonInk, edge: p.ribbon });
@@ -561,16 +613,17 @@ export function drawBack(ctx, card, art, images) {
   ctx.textAlign = 'left';
   ctx.fillStyle = p.ink;
   const box = { x: inset + 46, y: inset + 110, w: middle - inset - 46 - 40, h: 470 };
-  const { size, lineHeight, lines } = messageLayout(ctx, card.message, { w: box.w, h: box.h });
-  ctx.font = font(size, HAND);
+  const hand = messageFaceOf(card);
+  const { size, lineHeight, lines } = messageLayout(ctx, card.message, { w: box.w, h: box.h, max: hand.max, min: hand.min, family: hand.family, weight: hand.weight });
+  ctx.font = font(size, hand.family, hand.weight);
   lines.forEach((line, i) => ctx.fillText(line, box.x, box.y + size + i * lineHeight));
   if (card.fromName) {
     ctx.textAlign = 'right';
-    fittedText(ctx, card.fromName, { x: middle - 40, y: H - inset - 96, width: box.w - 60, max: 44, min: 26, family: HAND });
+    fittedText(ctx, card.fromName, { x: middle - 40, y: H - inset - 96, width: box.w - 60, max: 44, min: 26, family: hand.family, weight: hand.weight });
   }
 
   // The stamp and postmark
-  const stamp = { x: W - inset - 46 - 168, y: inset + 92, w: 168, h: 208 };
+  const stamp = { x: W - inset - 46 - 168, y: inset + 30, w: 168, h: 208 };
   drawStamp(ctx, art, images, stamp, p);
   drawPostmark(ctx, art, card.sentAt, { cx: stamp.x - 26, cy: stamp.y + 150, r: 76, linesTo: stamp.x + stamp.w - 10 }, p);
 
@@ -584,7 +637,7 @@ export function drawBack(ctx, card, art, images) {
   ctx.fillText('To:', lineLeft, first - 12);
   if (card.toName) {
     ctx.fillStyle = p.ink;
-    fittedText(ctx, card.toName, { x: lineLeft + 56, y: first - 12, width: lineRight - lineLeft - 56, max: 44, min: 24, family: HAND });
+    fittedText(ctx, card.toName, { x: lineLeft + 56, y: first - 12, width: lineRight - lineLeft - 56, max: 44, min: 24, family: hand.family, weight: hand.weight });
   }
   ctx.fillStyle = p.rule;
   for (let i = 0; i < 4; i++) ctx.fillRect(lineLeft, first + i * 66, lineRight - lineLeft, 2);
@@ -603,12 +656,18 @@ export function drawBack(ctx, card, art, images) {
   });
 }
 
-/** The faces the card uses: the share card's, and the bold of the big letters. */
-export async function loadFonts() {
+/** The faces the card uses: the share card's, the bold of the big letters and the hand the card (when given) is written in. */
+export async function loadFonts(card = null) {
   await loadCardFonts();
   if (typeof document === 'undefined' || !document.fonts?.load) return;
+  const front = frontFaceOf(card);
+  const hand = messageFaceOf(card);
   try {
-    await document.fonts.load('700 200px Poppins');
+    await Promise.all([
+      document.fonts.load('700 200px Poppins'),
+      document.fonts.load(`${front.weight} 200px ${front.family}`),
+      document.fonts.load(`${hand.weight} 40px ${hand.family}`),
+    ]);
   } catch {
     // Drawn in the browser's own bold
   }
@@ -626,7 +685,7 @@ const canvasOf = () => {
  * (loadPostcardImages); loaded here when not given. Waits for the site's fonts first.
  */
 export async function drawPostcard(card, art, images = null) {
-  const [, pictures] = await Promise.all([loadFonts(), images ?? loadPostcardImages(art)]);
+  const [, pictures] = await Promise.all([loadFonts(card), images ?? loadPostcardImages(art)]);
   const front = canvasOf();
   const back = canvasOf();
   drawFront(front.getContext('2d'), card, art, pictures);

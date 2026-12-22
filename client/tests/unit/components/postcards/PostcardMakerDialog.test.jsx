@@ -36,9 +36,14 @@ vi.mock('@/utils/postcards/uploadPostcardPicture', async (importOriginal) => ({
 }));
 // The card itself is drawn on a canvas, which jsdom hasn't: shown as its words here
 vi.mock('@/components/postcards/PostcardView', () => ({
-  default: ({ card, side }) => (
+  default: ({ card, side, onTurn }) => (
     <div data-postcard-preview={card.kind} data-side={side ?? 'front'}>
       {card.message} {card.landmark?.name} {card.pictureUrl} {card.style}
+      {onTurn ? (
+        <button type='button' aria-label={side === 'back' ? 'Turn it over to see the front' : 'Turn it over to see the back'} onClick={onTurn}>
+          Turn it over
+        </button>
+      ) : null}
     </div>
   ),
 }));
@@ -69,9 +74,87 @@ const tab = (value) => document.querySelector(`[data-postcard-tab="${value}"]`);
 const pick = (slug) => document.querySelector(`[data-postcard-pick="${slug}"]`);
 const preview = () => document.querySelector('[data-postcard-preview]');
 const sendButton = () => screen.getByText('Send the postcard').closest('button');
-const write = (value) => fireEvent.change(screen.getByLabelText('Your message'), { target: { value } });
+// The parts are folding tickets (22 Dec 2026): every part's choices stay in the page, folded or not
+const part = (id) => document.querySelector(`[data-postcard-part="${id}"]`);
+const toggle = (id) => fireEvent.click(part(id).querySelector('[data-postcard-part-toggle]'));
+const summary = (id) => part(id).querySelector('[data-postcard-part-summary]').textContent;
+const toBack = () => {
+  if (part('message').getAttribute('data-open') !== 'true') toggle('message');
+};
+const write = (value) => {
+  toBack();
+  fireEvent.change(screen.getByLabelText('Your message'), { target: { value } });
+};
 
 describe('PostcardMakerDialog', () => {
+  // 22 Dec 2026, the user's pick of the design lab's "Folding tickets"
+  it('lays its parts out as folding tickets, the photo open, each saying what’s chosen', async () => {
+    await open();
+    expect([...document.querySelectorAll('[data-postcard-part]')].map((p) => p.getAttribute('data-postcard-part'))).toEqual([
+      'photo',
+      'style',
+      'lettering',
+      'words',
+      'writing',
+      'message',
+    ]);
+    expect(part('photo').getAttribute('data-open')).toBe('true');
+    expect(part('photo').querySelector('[data-postcard-part-toggle]').getAttribute('aria-expanded')).toBe('true');
+    expect(part('style').querySelector('[data-postcard-part-toggle]').getAttribute('aria-expanded')).toBe('false');
+    // A folded part's choices are hidden but still in the page
+    expect(document.querySelector('[data-postcard-style="classic"]').closest('[hidden]')).not.toBeNull();
+    expect(summary('photo')).toBe('Paris, Banks of the Seine');
+    expect(summary('style')).toBe('Classic');
+    expect(summary('lettering')).toBe('Block');
+    expect(summary('words')).toBe('Greetings from · France · Paris, Banks of the Seine');
+    expect(summary('writing')).toBe('Script');
+    expect(summary('message')).toBe('Not written yet');
+  });
+
+  it('opens one part at a time, showing the side of the card it’s for, and folds it again', async () => {
+    await open();
+    toggle('style');
+    expect(part('style').getAttribute('data-open')).toBe('true');
+    expect(part('photo').getAttribute('data-open')).toBe('false');
+    expect(preview().getAttribute('data-side')).toBe('front');
+    toggle('writing');
+    expect(part('style').getAttribute('data-open')).toBe('false');
+    expect(preview().getAttribute('data-side')).toBe('back');
+    toggle('writing');
+    expect(document.querySelector('[data-postcard-part][data-open="true"]')).toBeNull();
+  });
+
+  it('says the choices made on each ticket', async () => {
+    await open();
+    fireEvent.click(document.querySelector('[data-postcard-style="night"] input'));
+    fireEvent.click(document.querySelector('[data-postcard-font="comic"] input'));
+    fireEvent.click(document.querySelector('[data-postcard-font="typed"] input'));
+    fireEvent.change(screen.getByLabelText('To'), { target: { value: 'Gran' } });
+    fireEvent.change(screen.getByLabelText('Your message'), { target: { value: 'Bonjour!' } });
+    expect(summary('style')).toBe('Night');
+    expect(summary('lettering')).toBe('Comic');
+    expect(summary('writing')).toBe('Typed');
+    expect(summary('message')).toBe('To Gran: Bonjour!');
+  });
+
+  it('a send with no message opens the Message ticket to say so', async () => {
+    await open();
+    await act(async () => fireEvent.click(sendButton()));
+    expect(screen.getByText('Write a message on the back of your postcard.')).toBeTruthy();
+    expect(part('message').getAttribute('data-open')).toBe('true');
+    expect(part('photo').getAttribute('data-open')).toBe('false');
+    expect(preview().getAttribute('data-side')).toBe('back');
+  });
+
+  it('draws its choices as the site’s choice buttons, the chosen one burgundy', async () => {
+    await open();
+    expect(tab('c').className).toContain('btn-poster');
+    expect(tab('w').className).toContain('btn-paper');
+    expect(document.querySelector('[data-postcard-style="classic"]').className).toContain('btn-poster');
+    expect(document.querySelector('[data-postcard-style="night"]').className).toContain('btn-paper');
+    expect(document.querySelector('[data-postcard-preset="greetings"]').className).toContain('btn-poster');
+  });
+
   it('starts with the place’s first city photo, the classic style and the sender’s first name, and previews it', async () => {
     await open();
     expect(document.querySelector('[role="dialog"]').textContent).toContain('Send a postcard from France');
@@ -81,6 +164,9 @@ describe('PostcardMakerDialog', () => {
     expect(pick('paris-banks-of-the-seine').getAttribute('aria-pressed')).toBe('true');
     expect(pick('no-picture')).toBeNull();
     expect(document.querySelector('[data-postcard-style="classic"] input').checked).toBe(true);
+    // The front's words show with the front
+    expect(document.querySelector('[data-postcard-front-line="1"]').value).toBe('France');
+    toBack();
     expect(screen.getByLabelText('From').value).toBe('Charlie');
     expect(preview().getAttribute('data-postcard-preview')).toBe('COUNTRY');
     expect(preview().textContent).toContain('Paris, Banks of the Seine');
@@ -94,9 +180,12 @@ describe('PostcardMakerDialog', () => {
   it('sends a country’s card with its city photo, in the style chosen, then shows its link', async () => {
     const { onClose } = await open();
     fireEvent.click(document.querySelector('[data-postcard-style="night"] input'));
+    fireEvent.click(document.querySelector('[data-postcard-font="comic"] input'));
+    fireEvent.click(document.querySelector('[data-postcard-font="typed"] input'));
     write('Bonjour!');
     // Writing turns the preview over
     expect(preview().getAttribute('data-side')).toBe('back');
+    toBack();
     fireEvent.change(screen.getByLabelText('To'), { target: { value: ' Gran ' } });
     await act(async () => fireEvent.click(sendButton()));
     expect(sendPostcard).toHaveBeenCalledWith({
@@ -105,6 +194,9 @@ describe('PostcardMakerDialog', () => {
       landmarkId: 'lm-seine',
       pictureKey: undefined,
       style: 'night',
+      frontFont: 'comic',
+      messageFont: 'typed',
+      frontLines: undefined,
       message: 'Bonjour!',
       toName: 'Gran',
       fromName: 'Charlie',
@@ -196,10 +288,10 @@ describe('PostcardMakerDialog', () => {
     getMyPostcards.mockResolvedValue({ postcards: [], paidCards: false });
     await open();
     // A city's and the wilderness's stay free
-    expect(tab('c').querySelector('svg')).toBeNull();
-    expect(tab('w').querySelector('svg')).toBeNull();
-    expect(tab('l').querySelector('svg')).not.toBeNull();
-    expect(tab('own').querySelector('svg')).not.toBeNull();
+    expect(tab('c').querySelector('[data-postcard-lock]')).toBeNull();
+    expect(tab('w').querySelector('[data-postcard-lock]')).toBeNull();
+    expect(tab('l').querySelector('[data-postcard-lock]')).not.toBeNull();
+    expect(tab('own').querySelector('[data-postcard-lock]')).not.toBeNull();
     expect(pick('paris-banks-of-the-seine').disabled).toBe(false);
     expect(document.querySelector('[data-postcard-locked]')).toBeNull();
 
@@ -226,7 +318,7 @@ describe('PostcardMakerDialog', () => {
         </UpgradeDialogContext.Provider>
       </MemoryRouter>,
     );
-    await waitFor(() => expect(tab('l').querySelector('svg')).not.toBeNull());
+    await waitFor(() => expect(tab('l').querySelector('[data-postcard-lock]')).not.toBeNull());
     fireEvent.click(tab('c'));
     expect(show).not.toHaveBeenCalled();
     fireEvent.click(tab('l'));
@@ -250,7 +342,7 @@ describe('PostcardMakerDialog', () => {
       </MemoryRouter>,
     );
     await waitFor(() => expect(tab('l')).toBeTruthy());
-    expect(tab('l').querySelector('svg')).toBeNull();
+    expect(tab('l').querySelector('[data-postcard-lock]')).toBeNull();
     fireEvent.click(tab('l'));
     expect(show).not.toHaveBeenCalled();
     expect(document.querySelector('[data-postcard-locked]')).toBeNull();

@@ -9,11 +9,14 @@ import { countedCountryCodes } from '@/utils/map/ukNations';
 import { getDb } from './store';
 import { atLeast, canSeePhoto, landmarkById, photoListItem, photoUrls } from './views';
 import { parseDateOnly } from './days';
+import { tripLegsKm } from './tripDistance';
 
 const continentByCode = new Map(COUNTRIES.map((c) => [c.code, c.continent]));
 const COUNTED = ['VISITED', 'LIVED'];
 const HIGHLIGHTS = 6;
 const STAMPS_LISTED = 12;
+// The server's RECAP_MOMENTS_LISTED (utils/recaps.js momentListOf)
+const MOMENTS_LISTED = 8;
 const RANGE_MAX_DAYS = 366;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -74,6 +77,9 @@ function recapOf(map, role, range, year) {
   const yearMoments = moments.filter((m) => inRange(m.happenedOn, range));
 
   const firstVisits = visits.filter((v) => inRange(v.firstVisitedOn, range)).map((v) => v.countryCode);
+  // The flight log's and Life's One Shots' share of the range, as the server's flightsOf (22 Dec 2026)
+  const yearFlights = (db.flights ?? []).filter((f) => f.mapId === map.id && inRange(f.flownOn, range));
+  const oneShots = (db.oneShots ?? []).filter((shot) => shot.mapId === map.id && inRange(shot.seenOn, range)).length;
   const places = [
     ...new Set([
       ...yearPhotos.map((p) => p.countryCode).filter(Boolean),
@@ -84,6 +90,24 @@ function recapOf(map, role, range, year) {
   ].sort();
   const countries = countedCountryCodes(places.filter((code) => !isSpecialPlace(code)), map.splitUk);
   const continents = new Set(places.filter((code) => !isRegion(code)).map((code) => continentByCode.get(code)).filter(Boolean));
+
+  // The day each place was first reached in the range, as the server's buildRecap `firstReached`
+  const firstOn = new Map();
+  const reached = (code, date) => {
+    if (!code || !date) return;
+    const day = new Date(date);
+    if (Number.isNaN(day.getTime()) || day >= range.to) return;
+    const on = day < range.from ? range.from : day;
+    if (!firstOn.has(code) || on < firstOn.get(code)) firstOn.set(code, on);
+  };
+  for (const photo of yearPhotos) reached(photo.countryCode, photo.shotAt ?? photo.takenAt ?? photo.createdAt);
+  for (const { trip } of trips) {
+    for (const stop of db.stops.filter((s) => s.tripId === trip.id)) {
+      if (!stop.arriveOn || inRange(stop.arriveOn, range)) reached(stop.countryCode, stop.arriveOn ?? trip.startDate ?? range.from);
+    }
+  }
+  for (const moment of yearMoments) reached(moment.countryCode, moment.happenedOn);
+  for (const visit of visits) if (inRange(visit.firstVisitedOn, range)) reached(visit.countryCode, visit.firstVisitedOn);
 
   const stills = yearPhotos.filter((p) => (p.kind || 'PHOTO') === 'PHOTO');
   const byCountry = new Map();
@@ -124,10 +148,42 @@ function recapOf(map, role, range, year) {
     videos: yearPhotos.length - stills.length,
     topCountries: top.slice(0, 3),
     moments: yearMoments.length,
-    trips: trips.map(({ trip }) => ({ id: trip.id, title: trip.title, status: trip.status, startDate: trip.startDate ?? null, endDate: trip.endDate ?? null })),
+    trips: trips.map(({ trip, codes }) => ({ id: trip.id, title: trip.title, status: trip.status, startDate: trip.startDate ?? null, endDate: trip.endDate ?? null, countryCodes: [...new Set(codes)] })),
+    firstReached: places.filter((code) => firstOn.has(code)).map((code) => ({ countryCode: code, on: dayOf(firstOn.get(code)) })),
     // The year's reply alone lists every year the map has anything in
     ...(year ? { years: [...years].filter(Boolean).sort((a, b) => b - a) } : {}),
     stamps: { count: stampList.length, landmarks: stampList.slice(0, STAMPS_LISTED) },
+    flights: {
+      count: yearFlights.length,
+      distanceKm: yearFlights.reduce((sum, f) => sum + (f.distanceKm || 0), 0),
+      airports: new Set(yearFlights.flatMap((f) => [f.from, f.to])).size,
+      airlines: new Set(yearFlights.map((f) => f.carrier).filter(Boolean)).size,
+    },
+    oneShots,
+    // The km between the range's trips' stops the flight log doesn't hold, as the server's
+    tripDistanceKm: tripLegsKm({
+      trips: trips.map(({ trip }) => ({ ...trip, stops: db.stops.filter((stop) => stop.tripId === trip.id) })),
+      flights: yearFlights.map((f) => ({ tripId: f.tripId, flownOn: f.flownOn, fromAirport: f.from, toAirport: f.to })),
+      range,
+      landmarkPositions: new Map(
+        db.stops
+          .filter((stop) => stop.landmarkId && trips.some(({ trip }) => trip.id === stop.tripId))
+          .map((stop) => [stop.landmarkId, landmarkById(stop.landmarkId)])
+          .filter(([, landmark]) => landmark),
+      ),
+    }),
+    // The moments listed, by date then title, as the server's momentListOf (22 Dec 2026)
+    momentList: [...yearMoments]
+      .sort((a, b) => String(a.happenedOn ?? '').localeCompare(String(b.happenedOn ?? '')) || String(a.title).localeCompare(String(b.title)))
+      .slice(0, MOMENTS_LISTED)
+      .map((m) => ({
+        id: m.id,
+        kind: m.kind,
+        title: m.title,
+        happenedOn: m.happenedOn ? String(m.happenedOn).slice(0, 10) : null,
+        datePrecision: m.datePrecision ?? null,
+        countryCode: m.countryCode,
+      })),
     highlights,
   };
 }

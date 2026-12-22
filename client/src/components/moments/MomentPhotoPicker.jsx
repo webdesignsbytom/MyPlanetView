@@ -1,12 +1,12 @@
 import React, { Suspense, lazy, useState } from 'react';
 // Icons
-import { FaCheck, FaImages, FaUpload } from 'react-icons/fa';
+import { FaCameraRetro, FaCheck, FaImages, FaUpload } from 'react-icons/fa';
 // Hooks
 import usePhotoPage from '@/hooks/usePhotoPage';
 // Components
 import Button from '@/components/common/Button';
 import CheckboxInput from '@/components/ui/CheckboxInput';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import PhotoSourceCard from './PhotoSourceCard';
 import PhotoUploadDialog from '@/components/photos/PhotoUploadDialog';
 // The photo album, opened to choose from, when it's first wanted
@@ -14,11 +14,14 @@ const AlbumPickerDialog = lazy(() => import('@/components/photos/album/AlbumPick
 // Utils
 import { MOMENT_PHOTOS_MAX } from '@/utils/moments/momentKinds';
 import { photoLabel } from '@/utils/photos/photoLabel';
+import { PHOTO_CHOSEN_RING, PHOTO_FRAME } from '@/utils/photos/photoTile';
 
-const TILE = 'relative grid aspect-square overflow-hidden border-4 bg-poster-cream shadow-paper';
-// A chosen photo, compact (Life's One Shots' form): in the white frame the site's photos have
-// (the landmark cards', the album's)
-const CHOSEN_TILE = 'relative grid aspect-square overflow-hidden border-4 border-photo-white bg-photo-white shadow-paper';
+// Every photo in the white frame the site's photos have (the landmark cards', the album's; 21 Dec
+// 2026, the user's wish: never cream), a chosen one, and the card's cover, with the album's gold
+// ring outside it
+const TILE = `relative grid aspect-square overflow-hidden border-4 ${PHOTO_FRAME} shadow-paper`;
+// A chosen photo, compact (Life's One Shots' form)
+const CHOSEN_TILE = TILE;
 // Compact, each button shaped as the form's fields are: their rounded corners and their height
 // (18 Dec 2026, the user's wish: "shape the buttons like the inputs as a rounded rectangle")
 const FIELD_SHAPED = 'grid [&>button]:rounded-md! [&>button]:[--btn-pad-y:0.5rem]';
@@ -124,7 +127,7 @@ function MomentPhotoPicker({
                   type='button'
                   onClick={() => putFirst(photo)}
                   title={`Put it ${coverLabel.toLowerCase()}`}
-                  className={`${compact ? CHOSEN_TILE : `${TILE} border-poster-cream hover:border-poster-red`} w-full`}
+                  className={`${compact ? CHOSEN_TILE : `${TILE} hover:ring-2 hover:ring-photo-white/70`} w-full`}
                 >
                   {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' draggable={false} className='h-full w-full object-cover' /> : null}
                   <span className='sr-only'>{`Put photo ${i + 1} ${coverLabel.toLowerCase()}`}</span>
@@ -133,7 +136,7 @@ function MomentPhotoPicker({
             ) : (
               <li
                 key={photo.id}
-                className={compact ? CHOSEN_TILE : `${TILE} ${coverLabel ? 'border-poster-red' : 'border-poster-cream'}`}
+                className={compact ? CHOSEN_TILE : `${TILE} ${coverLabel ? PHOTO_CHOSEN_RING : ''}`}
                 data-cover-photo={coverLabel ? '' : undefined}
               >
                 {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' className='h-full w-full object-cover' /> : null}
@@ -224,7 +227,7 @@ function MomentPhotoPicker({
                       aria-pressed={on}
                       disabled={!on && full}
                       onClick={() => toggle(photo)}
-                      className={`${TILE} w-full disabled:cursor-not-allowed disabled:opacity-40 ${on ? 'border-poster-red' : 'border-poster-cream'}`}
+                      className={`${TILE} w-full disabled:cursor-not-allowed disabled:opacity-40 ${on ? PHOTO_CHOSEN_RING : ''}`}
                     >
                       {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' draggable={false} className='h-full w-full object-cover' /> : null}
                       <span className='sr-only'>{photo.caption !== undefined ? photoLabel(photo) : 'A chosen photo'}</span>
@@ -238,10 +241,7 @@ function MomentPhotoPicker({
             <p className='text-sm opacity-80'>{photos.error || 'No photos here yet.'}</p>
           )}
           {photos.loading ? (
-            <div className='grid place-items-center py-2' role='status'>
-              <LoadingSpinner />
-              <span className='sr-only'>Loading photos…</span>
-            </div>
+            <PanelEmptyState busy shape='row' icon={<FaCameraRetro />} title='Loading photos…' />
           ) : null}
           {photos.nextCursor && !photos.loading ? (
             <button type='button' onClick={photos.loadMore} className='justify-self-start text-sm font-medium underline underline-offset-2'>

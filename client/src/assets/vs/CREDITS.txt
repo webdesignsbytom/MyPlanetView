@@ -1,9 +1,38 @@
-Vs mode's photos (19 Dec 2026), from Wikimedia Commons. Both are CC0 (uploaded from Unsplash), so neither needs a credit line on the page (utils/vs/vsHeroPictures.js; a test checks the licences, and the credits page lists them). Cut to 3:2 from a 1920 px copy and saved as AVIF (4:2:0) and WebP.
+Vs mode's photos (19 Dec 2026). None needs a credit line on the page (utils/vs/vsHeroPictures.js; a test checks the licences, and the credits page lists them). Cut to 3:2 and saved as AVIF (4:2:0) and WebP, each file named for what it shows (21 Dec 2026, the user's wish: "rename all the images something good for seo").
 
-The two prints at the top:
+Vs mode's top, four prints since 21 Dec 2026 (the user's wish: "make it 4 images in both"), the left side's two from the top, then the right side's:
 
-friends-ridge-640|1200: "Men laughing by green valley (Unsplash).jpg" by Matheus Ferrero, CC0
+friends-laughing-mountain-ridge-640|1200 (was friends-ridge): "Men laughing by green valley (Unsplash).jpg" by Matheus Ferrero, CC0, from Wikimedia Commons, cut from a 1920 px copy
 https://commons.wikimedia.org/wiki/File:Men_laughing_by_green_valley_(Unsplash).jpg
 
-friends-sunset-640|1200: "Orange sunset celebration (Unsplash).jpg" by Levi Guzman, CC0
+friends-jumping-at-sunset-640|1200: friends jumping for joy at sunset, by geralt, Pixabay Content License (no credit needed). The user's download "geralt-people-3509144_1920.jpg", 1920 x 1280, whole.
+https://pixabay.com/photos/people-3509144/
+https://pixabay.com/service/license-summary/
+
+trophies-and-medals-640|1200 (21 Dec 2026, in the medals' place): trophies and medals, by Mick Haupt, Unsplash License (no credit needed). The user's download "mick-haupt-6FZ3kl_ppBM-unsplash.jpg", 7919 x 5282, whole.
+https://unsplash.com/photos/6FZ3kl_ppBM
+https://unsplash.com/license
+
+friends-dancing-in-the-street-640|1200: friends dancing in the street, by surprising_media, Pixabay Content License (no credit needed). The user's download "surprising_media-snapshot-9635223_1920.jpg", 1920 x 1280, whole.
+https://pixabay.com/photos/snapshot-9635223/
+
+A comparison's own page (21 Dec 2026), its four prints at the top (utils/vs/vsHeroPictures.js VS_GROUP_HERO_PHOTOS), the left side's two from the top, then the right side's:
+
+hikers-climbing-mountain-peak-640|1200 (was hikers-peak): "Hikers at peak (Unsplash).jpg" by Mathias Jensen, CC0, from Wikimedia Commons, whole, from a 1920 px copy
+https://commons.wikimedia.org/wiki/File:Hikers_at_peak_(Unsplash).jpg
+
+friends-group-selfie-640|1200: friends taking a group selfie, by Vitaly Gariev, Unsplash License (no credit needed). The user's download "vitaly-gariev-FFbz6BIRCV0-unsplash.jpg", 3800 x 2138, cut to 3:2 from the middle.
+https://unsplash.com/photos/FFbz6BIRCV0
+
+friends-hiking-together-640|1200 (was friends-trail): "A group of friends on a casual hike.jpg" by Altitonantis, CC0, from Wikimedia Commons, whole, from a 1920 px copy
+https://commons.wikimedia.org/wiki/File:A_group_of_friends_on_a_casual_hike.jpg
+
+friends-dancing-lake-sunset-640|1200: friends dancing by a lake at sunset, by Vitaly Gariev, Unsplash License (no credit needed). The user's download "vitaly-gariev-iqr2NaFrCKE-unsplash.jpg", 3840 x 2160, cut to 3:2 from the middle.
+https://unsplash.com/photos/iqr2NaFrCKE
+
+The medals (pexels-ds-stories-7267538.jpg, Pexels) that were on Vs mode's top until 21 Dec 2026 went; their files were deleted.
+
+Kept here for the About page's top (utils/about/aboutPictures.js), never on Vs mode's:
+
+friends-sunset-640|1200: "Orange sunset celebration (Unsplash).jpg" by Levi Guzman, CC0, from Wikimedia Commons
 https://commons.wikimedia.org/wiki/File:Orange_sunset_celebration_(Unsplash).jpg

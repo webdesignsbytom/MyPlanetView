@@ -35,7 +35,7 @@ import { trackTrialCheckout, trackTrialStarted } from '@/utils/analytics/siteAct
 function PricingPlans({ currency = DEFAULT_CURRENCY }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
-  const [current, setCurrent] = useState({ userId: null, plan: null, trials: [], deal: null });
+  const [current, setCurrent] = useState({ userId: null, plan: null, source: null, trials: [], deal: null });
   // The trial being started or started: { plan, busy, text, error }
   const [trying, setTrying] = useState(null);
   // GET /billing/founding's offer, or null (off, gone, or not asked yet)
@@ -52,7 +52,11 @@ function PricingPlans({ currency = DEFAULT_CURRENCY }) {
   }, []);
   const offer = foundingOffered(founding) ? founding : null;
 
-  const take = useCallback((billing) => setCurrent({ userId, plan: billing?.plan ?? null, trials: billing?.trials ?? [], deal: billing?.deal ?? null }), [userId]);
+  const take = useCallback(
+    (billing) =>
+      setCurrent({ userId, plan: billing?.plan ?? null, source: billing?.source ?? null, trials: billing?.trials ?? [], deal: billing?.deal ?? null }),
+    [userId],
+  );
 
   useEffect(() => {
     if (!userId) return undefined;
@@ -68,6 +72,8 @@ function PricingPlans({ currency = DEFAULT_CURRENCY }) {
   // Another account's answer (or none, signed out) is never shown
   const mine = Boolean(userId) && current.userId === userId;
   const currentPlan = mine ? current.plan : null;
+  // Paid ('STRIPE') or given ('COMPLIMENTARY'): a given plan has no "Move to" a lower one
+  const planSource = mine ? current.source : null;
   const trials = mine ? current.trials : [];
   // A special offer the account was sent (JOBS.md job 22): its prices, never with the founding ones
   const deal = mine && !offer ? current.deal : null;
@@ -116,6 +122,7 @@ function PricingPlans({ currency = DEFAULT_CURRENCY }) {
               ticket={ticket}
               currency={currency}
               currentPlan={currentPlan}
+              planSource={planSource}
               founding={offer}
               deal={deal}
               canTry={trials.includes(ticket.id)}

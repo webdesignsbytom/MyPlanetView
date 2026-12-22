@@ -6,6 +6,7 @@ import MapExperience from '@/components/map/MapExperience';
 import { preloadCountryLists } from '@/utils/map/preloadCountryLists';
 import { preloadSharing } from '@/utils/sharing/sharingCache';
 import { preloadPhotoShows } from '@/utils/shows/showsCache';
+import { preloadReferral } from '@/hooks/useReferral';
 import { myMaps } from '@/utils/map/mapListCache';
 import { DEFAULT_MAP_SETTINGS } from '@/utils/map/mapSettings';
 import { WELCOME_SHOWN_KEY } from '@/utils/map/welcome';
@@ -81,7 +82,7 @@ vi.mock('@/hooks/useMustVerifyEmail', () => ({ default: vi.fn(() => false) }));
 vi.mock('@/hooks/useOneShots', async (importOriginal) => ({ ...(await importOriginal()), default: () => oneShotsState }));
 // The looks back at a year: what the recap holds, as a test sets it
 vi.mock('@/utils/recap/recap', async (importOriginal) => ({ ...(await importOriginal()), loadYearRecap: vi.fn(), loadRangeRecap: vi.fn() }));
-// A wide screen only where a test asks for one (the banner's query)
+// A wide screen only where a test asks for one
 const { media } = vi.hoisted(() => ({ media: { wide: false } }));
 vi.mock('@/hooks/useMediaQuery', () => ({ default: (query) => media.wide && query.startsWith('(min-width: 1024px)') }));
 vi.mock('@/hooks/useAchievements', () => ({
@@ -100,6 +101,7 @@ vi.mock('@/utils/map/preloadCountryLists', () => ({
 }));
 vi.mock('@/utils/sharing/sharingCache', () => ({ preloadSharing: vi.fn(() => Promise.resolve()) }));
 vi.mock('@/utils/shows/showsCache', () => ({ preloadPhotoShows: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/hooks/useReferral', () => ({ preloadReferral: vi.fn(() => Promise.resolve()) }));
 vi.mock('@/components/map/WorldMap', async () => {
   // It reads the page's One Shots context too, as a country's ticket does
   const { useOneShotsHere } = await vi.importActual('@/hooks/useOneShots');
@@ -236,6 +238,15 @@ describe('MapExperience', () => {
       // The timeline's every moment, as the timeline asks for them (17 Dec 2026, the user's wish)
       expect(preloadMomentPage).toHaveBeenCalledWith({ mapId: 'map-1', limit: 60, pages: 10 });
       expect(myMaps.load).toHaveBeenCalledWith('user-1');
+      // The owner's invite link, for Settings' "A free month from you" (21 Dec 2026)
+      expect(preloadReferral).toHaveBeenCalled();
+    });
+
+    it('fetches the invite link for the map’s owner alone', async () => {
+      seenDialogs();
+      const { q } = open({ role: 'EDITOR' });
+      await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
+      expect(preloadReferral).not.toHaveBeenCalled();
     });
 
     it('lifts after 20 seconds whatever is still on its way', async () => {
@@ -259,6 +270,7 @@ describe('MapExperience', () => {
       await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
       expect(preloadSharing).not.toHaveBeenCalled();
       expect(preloadPhotoShows).not.toHaveBeenCalled();
+      expect(preloadReferral).not.toHaveBeenCalled();
       expect(myMaps.load).not.toHaveBeenCalled();
       expect(toolbar.props.canShare).toBe(false);
       expect(toolbar.props.canSwitch).toBe(false);
@@ -300,6 +312,30 @@ describe('MapExperience', () => {
       await waitFor(() => expect(panel('MapTipsDialog')).not.toBeNull());
       expect(panel('QuickFillDialog')).toBeNull();
       expect(sessionStorage.getItem(TIPS_SHOWN_KEY)).toBe('1');
+    });
+
+    // 22 Dec 2026: each country it adds is celebrated, and the tips wait for the last of them
+    it('opens the tips only once the countries "Where have you been?" added have been celebrated', async () => {
+      delete panelProps.CelebrationDialog;
+      const { panel, click } = open();
+      await waitFor(() => expect(panel('QuickFillDialog')).not.toBeNull());
+      await act(async () => {
+        await panelProps.QuickFillDialog.onSaved(2, [
+          { code: 'FR', status: 'VISITED' },
+          { code: 'IT', status: 'VISITED' },
+        ]);
+      });
+      click('close QuickFillDialog');
+      await waitFor(() => expect(panelProps.CelebrationDialog?.celebration).toMatchObject({ code: 'FR' }));
+      await act(async () => {});
+      expect(panel('MapTipsDialog')).toBeNull();
+      expect(sessionStorage.getItem(TIPS_SHOWN_KEY)).toBeNull();
+      act(() => panelProps.CelebrationDialog.onClose());
+      await waitFor(() => expect(panelProps.CelebrationDialog.celebration).toMatchObject({ code: 'IT' }));
+      expect(panel('MapTipsDialog')).toBeNull();
+      act(() => panelProps.CelebrationDialog.onClose());
+      await waitFor(() => expect(panel('MapTipsDialog')).not.toBeNull());
+      expect(panel('CelebrationDialog')).toBeNull();
     });
 
     it('never asks a map with countries on it, or an account asked before, or twice a visit', async () => {
@@ -1038,27 +1074,18 @@ describe('MapExperience', () => {
       expect(other.q('[data-map-design]')).toBeNull();
     });
 
-    // The supporter badge (24 Nov 2026, the user's wish): in the banner, on wide screens
-    it('puts a paying owner’s badge in the banner, following their switch at once', () => {
+    // The map's banner and the supporter badge on it went on 23 Dec 2026 (the user's wish:
+    // "delete this banner on the top of the map"), whatever the old switches say
+    it('draws no banner along the top, not even a paying owner’s on a wide screen', () => {
       media.wide = true;
-      const supporter = { plan: 'PREMIUM', name: 'First Class', shown: true };
-      const on = open({ map: { ...MAP, supporter } });
-      expect(on.q('section[aria-label="Map banner"] [data-banner-band] [data-supporter-badge]').getAttribute('data-supporter-badge')).toBe('PREMIUM');
-      on.unmount();
-      // Turned off in their Settings: gone from their banner straight away
-      const off = open({ map: { ...MAP, supporter }, settings: { ...SETTINGS, showSupporterBadge: false } });
-      expect(off.q('section[aria-label="Map banner"]')).not.toBeNull();
-      expect(off.q('[data-supporter-badge]')).toBeNull();
-    });
-
-    it('shows the badge through a share link as the server gives it, and none for Economy', () => {
-      media.wide = true;
-      const shared = open({ map: { ...MAP, supporter: { plan: 'REGULAR', name: 'Business', shown: true } }, role: 'VIEWER', actions: null, shareCode: 'ABCD-EFGH-JKMN' });
-      expect(shared.q('[data-supporter-badge]').getAttribute('data-supporter-badge')).toBe('REGULAR');
-      shared.unmount();
-      const economy = open({ map: { ...MAP, supporter: null } });
-      expect(economy.q('section[aria-label="Map banner"]')).not.toBeNull();
-      expect(economy.q('[data-supporter-badge]')).toBeNull();
+      const old = { ...SETTINGS, showUserBanner: true, showSupporterBadge: true };
+      const own = open({ map: { ...MAP, supporter: { plan: 'PREMIUM', name: 'First Class', shown: true } }, settings: old });
+      expect(own.q('section[aria-label="Map banner"]')).toBeNull();
+      expect(own.q('[data-banner-band]')).toBeNull();
+      expect(own.q('[data-supporter-badge]')).toBeNull();
+      own.unmount();
+      const shared = open({ map: MAP, role: 'VIEWER', actions: null, shareCode: 'ABCD-EFGH-JKMN', settings: old });
+      expect(shared.q('section[aria-label="Map banner"]')).toBeNull();
     });
 
     it('filters only the pictures in Black and white', () => {
@@ -1185,6 +1212,26 @@ describe('MapExperience', () => {
       expect(panel('CelebrationDialog')).toBeNull();
       await waitFor(() => expect(panelProps.ShareCardDialog?.card).toMatchObject({ kicker: 'Gold medal', title: 'Iceland', medal: 'gold' }));
       expect(panelProps.ShareCardDialog.title).toBe('Share your medal');
+    });
+
+    // 22 Dec 2026, the user's wish: each country the upload panel's photos put on the map is
+    // celebrated, as one marked by hand, dated by its earliest photo of the batch
+    it('celebrates each country an upload batch made visited, in turn', async () => {
+      const view = await withMarks();
+      view.click('tool photos');
+      act(() => panelProps.MapPhotosPanel.onAddPhotos());
+      expect(view.panel('PhotoUploadPanel')).not.toBeNull();
+      act(() => panelProps.PhotoUploadPanel.onBatchDone([]));
+      expect(view.panel('CelebrationDialog')).toBeNull();
+      act(() =>
+        panelProps.PhotoUploadPanel.onBatchDone([
+          { code: 'KE', firstVisitedOn: '2019-05-04' },
+          { code: 'PE', firstVisitedOn: null },
+        ]),
+      );
+      await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'KE', status: 'VISITED', firstVisitedOn: '2019-05-04' }));
+      act(() => panelProps.CelebrationDialog.onClose());
+      await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'PE', status: 'VISITED', firstVisitedOn: null }));
     });
 
     it('celebrates a place completed by a photo’s confirmed landmark too, and none with some still to go', async () => {
@@ -1334,6 +1381,55 @@ describe('MapExperience', () => {
       expect(panel('CelebrationDialog')).toBeNull();
     });
 
+    // 22 Dec 2026, the user's wish: "if i open tick several countries ... and then press the add
+    // button i need the celebration animations to play for each country"
+    it('celebrates each country "Where have you been?" adds, in the order ticked, one after another', async () => {
+      seenDialogs();
+      const acts = actions();
+      const map = { ...MAP, visits: [...MAP.visits, { countryCode: 'PE', status: 'WANT_TO_GO' }] };
+      const { panel, click, q } = open({ map, actions: acts });
+      await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
+      click('tool countries');
+      await waitFor(() => expect(panelProps.CountryListPanel).toBeTruthy());
+      act(() => panelProps.CountryListPanel.onQuickFill());
+      await waitFor(() => expect(panel('QuickFillDialog')).not.toBeNull());
+      await act(async () => {
+        await panelProps.QuickFillDialog.onSaved(3, [
+          { code: 'FR', status: 'VISITED' },
+          // The UK is lived in already: nothing new
+          { code: 'GB', status: 'VISITED' },
+          { code: 'JP', status: 'LIVED' },
+          // A wish, now visited
+          { code: 'PE', status: 'VISITED' },
+        ]);
+      });
+      // Queued before the dialog closes, the map read again meanwhile
+      expect(acts.refresh).toHaveBeenCalled();
+      expect(celebration()).toEqual({ kind: 'country', code: 'FR', status: 'VISITED', firstVisitedOn: null });
+      act(() => panelProps.CelebrationDialog.onClose());
+      await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'JP', status: 'LIVED', firstVisitedOn: null }));
+      act(() => panelProps.CelebrationDialog.onClose());
+      await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'PE', status: 'VISITED', firstVisitedOn: null }));
+      act(() => panelProps.CelebrationDialog.onClose());
+      expect(panel('CelebrationDialog')).toBeNull();
+      // Nothing tied or dated, as before
+      expect(acts.setVisit).not.toHaveBeenCalled();
+    });
+
+    it('celebrates nothing from "Where have you been?" while the viewer has turned it off', async () => {
+      seenDialogs();
+      const { panel, click, q } = open({ settings: { ...SETTINGS, showCelebrations: false } });
+      await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
+      click('tool countries');
+      await waitFor(() => expect(panelProps.CountryListPanel).toBeTruthy());
+      act(() => panelProps.CountryListPanel.onQuickFill());
+      await waitFor(() => expect(panel('QuickFillDialog')).not.toBeNull());
+      await act(async () => {
+        await panelProps.QuickFillDialog.onSaved(1, [{ code: 'FR', status: 'VISITED' }]);
+      });
+      expect(panel('CelebrationDialog')).toBeNull();
+    });
+
     it('never shows while the viewer has turned it off in Settings; it has no box of its own', async () => {
       const setLandmarkBeen = vi.fn().mockResolvedValue({ landmarkId: 'lm-eiffel', been: true, countryCode: 'FR' });
       const view = await withMarks({ actions: { ...actions(), setLandmarkBeen } });
@@ -1424,6 +1520,16 @@ describe('MapExperience', () => {
       await withMarks({ role: 'VIEWER' });
       expect(panelProps.StatsPanel.collected.onToggle).toBeNull();
       expect(panelProps.StatsPanel.collected.onPhotoStamped).toBeNull();
+    });
+
+    // 21 Dec 2026, the user's wish: a visitor doesn't need the unplaced photos
+    it('gives the statistics the unplaced photos’ button for an editor alone', async () => {
+      const own = await withMarks();
+      expect(typeof panelProps.StatsPanel.onShowUnplaced).toBe('function');
+      own.unmount();
+      delete panelProps.StatsPanel;
+      await withMarks({ role: 'VIEWER' });
+      expect(panelProps.StatsPanel.onShowUnplaced).toBeUndefined();
     });
   });
 });

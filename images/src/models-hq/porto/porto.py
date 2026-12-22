@@ -12,10 +12,9 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1886)
 M['poGranite'] = masonry('poGranite', '#b7b0a3', '#8e877a', scale=60.0, vary='#a9a295')
-bpy.data.objects['turf'].data.materials[0] = M['poGranite']
 M['poRiver'] = material('poRiver', '#3f6f6a', 0.06, vary='#4a7d77', vary_scale=3, coat=0.7, bump=0.06, bump_scale=40)
 M['poHill'] = material('poHill', '#6f8f48', 0.85, vary='#5f7f3c', vary_scale=14, bump=0.3, bump_scale=120)
 M['poIron'] = material('poIron', '#45474a', 0.45, vary='#3c3e41', vary_scale=20, metallic=0.4)
@@ -67,14 +66,14 @@ def H(x, y):
 
 def ground(z, nz, x, y):
     x, y = x / S + CX0, y / S + CY0
-    if RS + 0.3 < y < RN - 0.3:
+    if RS + 0.3 < y < RN - 0.3 and rad(x, y) * S < 1.30:
         return 1
     if y < RS and (nz < 0.8 or (x > -4.0 and z / S > Q + 1.0)):
         return 2
     return 0
 
 
-land = terrain('banks', lambda xs, ys: H(xs / S + CX0, ys / S + CY0) * S, [M['poGranite'], M['poRiver'], M['poHill']], ground, rings=180, segs=560)
+land = ground_tile(lambda xs, ys: H(xs / S + CX0, ys / S + CY0) * S, [M['poGranite'], M['poRiver'], M['poHill']], ground, rings=320, segs=900)
 BEFORE = set(bpy.data.objects)
 GRANITE, IRON, WHITE, ROOFX, ROOFY, WOOD, SAIL = (bmesh.new() for _ in range(7))
 FRONTBM = [bmesh.new() for _ in FRONTS]

@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='water')
+setup(base=False)
 rng = random.Random(1280)
 S = 0.036
 TURN = math.radians(-26.0)
@@ -19,7 +19,6 @@ RC = PLINTH_R * 0.995 / S
 R2 = math.sqrt(2.0)
 
 M['lake'] = material('lakeOhrid', '#2f8fa0', 0.05, vary='#3a9cab', vary_scale=6, bump=0.04, bump_scale=40, coat=0.8)
-M['lakebed'] = material('lakeBed', '#6f8f86', 0.9)
 M['limestone'] = layered('kaneoLimestone', ['#9a917f', '#837a69', '#a89f8b', '#8c8371'], scale=14.0, distortion=3.5, rough=0.9, bump=0.9, bump_scale=110)
 M['grassO'] = material('kaneoGrass', '#6f9440', 0.88, vary='#7ea24a', vary_scale=10, bump=0.4, bump_scale=240)
 M['dryGrass'] = material('kaneoDryGrass', '#9a9a58', 0.9, vary='#a8a463', vary_scale=10, bump=0.4, bump_scale=240)
@@ -114,9 +113,8 @@ def pick(z, nz, x, y):
     return 3 if math.sin(xm * 0.4 + math.sin(ym * 0.3)) > 0.4 else 0
 
 
-land = terrain('ground', lambda x, y: max(-0.004, (height(x / S, y / S) + SEA) * S),
-               [M['grassO'], M['lakebed'], M['limestone'], M['dryGrass'], M['pathO'], M['pebbles']], pick, rings=210, segs=630)
-slab('lake', M['lake'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], G - 0.003, G + SEA * S, margin=0.015)
+land = ground_tile(lambda x, y: max(height(x / S, y / S) + SEA, SEA) * S,         # never below the lake's surface: the lake is the ground's own
+                   [M['grassO'], M['lake'], M['limestone'], M['dryGrass'], M['pathO'], M['pebbles']], pick, rings=360, segs=1000)
 BEFORE = set(bpy.data.objects)
 
 # ------------------------------------------------------------------ the Church of Saint John at Kaneo: e along its axis towards the apse (the lake), w across

@@ -26,31 +26,29 @@ describe('the guides’ index', () => {
     expect(hero.querySelector('[data-gold-swash]')).toBeTruthy();
     expect(hero.textContent).toContain('Where to go next, and when to go.');
     expect(container.querySelector('#countries-subtitle').textContent).toMatch(/^When to go, month by month/);
-    // Three prints and four postmarks (19 Dec 2026, the user's wish), scattered rather than the
+    // Three prints and their stamps (19 Dec 2026, the user's wish), scattered rather than the
     // other pages' row ("have them random layout"): their own box, each its own tilt
     expect(hero.querySelectorAll('[data-countries-print] img')).toHaveLength(3);
     expect(hero.querySelector('[data-countries-prints]').className).toContain('aspect-[8/7]');
     const tilts = [...hero.querySelectorAll('[data-countries-print]')].map((print) => print.className.match(/sm:-?rotate-\[-?\d+deg\]/)?.[0]);
     expect(new Set(tilts).size).toBe(3);
-    expect([...hero.querySelectorAll('[data-countries-postmark]')].map((mark) => mark.dataset.countriesPostmark)).toEqual(['name', 'next', 'air', 'voyage', 'train']);
-    // 20 Dec 2026, the user's wishes: "Bon voyage" a ship, and "All aboard" a train under the
-    // middle print, only where the prints are in a row (from sm)
-    expect(hero.querySelector('[data-countries-postmark="voyage"] svg').getAttribute('viewBox')).toBe('0 0 640 512');
+    expect([...hero.querySelectorAll('[data-countries-postmark]')].map((mark) => mark.dataset.countriesPostmark)).toEqual(['next', 'air', 'train']);
+    // 22 Dec 2026, the user's wish ("a combination of these country stamps and the little stamps"):
+    // the prints' own countries' stamps, Egypt's on Giza's foot and Japan's on Tokyo's
+    expect([...hero.querySelectorAll('[data-countries-stamp]')].map((mark) => mark.dataset.countriesStamp)).toEqual(['EG', 'JP']);
+    for (const mark of hero.querySelectorAll('[data-countries-stamp]')) expect(mark.getAttribute('class')).toContain('stamp-cream-in-dark');
+    // 20 Dec 2026, the user's wish: "All aboard" a train under the middle print, only where the
+    // prints are in a row (from sm)
     const train = hero.querySelector('[data-countries-postmark="train"]');
     expect(train.textContent).toBe('ALLABOARD');
     expect(train.querySelector('svg').getAttribute('viewBox')).toBe('0 0 448 512');
     expect(train.getAttribute('class')).toMatch(/(^| )hidden( |$)/);
     expect(train.getAttribute('class')).toContain('sm:block');
-    // 20 Dec 2026, the user's wishes: the site's name green; on a phone "Air mail" half on
-    // Westminster's print and half over its top edge
-    expect(hero.querySelector('[data-countries-postmark="name"]').getAttribute('class')).toContain('postmark-green');
+    // 20 Dec 2026, the user's wish: on a phone "Air mail" half on Giza's print and half over its top
+    // edge
     const air = hero.querySelector('[data-countries-postmark="air"]').getAttribute('class');
     expect(air).toContain('left-[14%] top-[-5%]');
     expect(air).toContain('sm:left-[16%] sm:top-[3%]');
-    // and "Bon voyage" blue, and the site's name with wavy lines to its right (the same day, the
-    // user's wishes)
-    expect(hero.querySelector('[data-countries-postmark="voyage"]').getAttribute('class')).toContain('postmark-blue');
-    expect(hero.querySelector('[data-countries-postmark="name"]').getAttribute('viewBox')).toBe('0 0 300 200');
   });
 
   it('says what a guide tells you, a ticket for each part', () => {
@@ -157,6 +155,6 @@ describe('the guides’ index', () => {
     );
     const photo = container.querySelector('[data-call-to-action-photo]');
     expect(photo.closest('[aria-hidden="true"]')).not.toBeNull();
-    expect(photo.querySelector('img').getAttribute('src')).toMatch(/compass-map-1600\.webp$/);
+    expect(photo.querySelector('img').getAttribute('src')).toMatch(/world-map-1600\.webp$/);
   });
 });

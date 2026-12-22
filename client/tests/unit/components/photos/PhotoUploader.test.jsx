@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import PhotoUploader from '@/components/photos/PhotoUploader';
 import PhotoUploadItem from '@/components/photos/PhotoUploadItem';
-import VideoProgressBar from '@/components/travelVideos/VideoProgressBar';
+import ProgressBar from '@/components/common/ProgressBar';
 import PhotoUploadPanel from '@/components/photos/PhotoUploadPanel';
 import { UpgradeDialogContext, UpgradeMapContext } from '@/hooks/useUpgradeDialog';
 import { uploadPhoto } from '@/utils/photos/uploadPhoto';
@@ -189,6 +189,27 @@ describe('PhotoUploader', () => {
     expect(uploadPhoto.mock.calls[0][0]).toMatchObject({ mapId: 'm1', countryCode: 'FR', uploadRules: RULES });
     expect(screen.getAllByText('Placed in Italy from its location.').length).toBe(2);
     expect(screen.getAllByText('Added').length).toBe(2);
+  });
+
+  // 22 Dec 2026, the user's wish: the map celebrates each place the photos made visited, dated by
+  // its earliest photo of the batch as the server dates it
+  it('ends a batch with each place its photos made visited, once, with its earliest day', async () => {
+    const day = (d) => new Date(2019, 4, d, 12).toISOString();
+    const replies = {
+      'a.jpg': { photo: { id: 'a', countryCode: 'KE', takenAt: day(9) }, hadLocation: true, newPlace: 'KE' },
+      'b.jpg': { photo: { id: 'b', countryCode: 'KE', takenAt: day(4) }, hadLocation: true, newPlace: null },
+      'c.jpg': { photo: { id: 'c', countryCode: 'FR', takenAt: day(1) }, hadLocation: true, newPlace: null },
+      'd.jpg': { photo: { id: 'd', countryCode: 'PE', takenAt: null }, hadLocation: false, newPlace: 'PE' },
+    };
+    uploadPhoto.mockImplementation(async ({ file }) => replies[file.name]);
+    const onBatchDone = vi.fn();
+    renderUploader({ defaultCountryCode: 'PE', uploadRules: RULES, onBatchDone });
+    fireEvent.change(fileInput(), { target: { files: ['a.jpg', 'b.jpg', 'c.jpg', 'd.jpg'].map((name) => jpeg(name)) } });
+    await waitFor(() => expect(onBatchDone).toHaveBeenCalledTimes(1));
+    expect(onBatchDone).toHaveBeenCalledWith([
+      { code: 'KE', firstVisitedOn: '2019-05-04' },
+      { code: 'PE', firstVisitedOn: null },
+    ]);
   });
 
   it('says why a photo wasn’t added, and skips the batch callback when none was', async () => {
@@ -390,11 +411,11 @@ describe('PhotoUploadItem', () => {
   });
 
   // 16 Dec 2026, the user's wish: the same colour as the video maker's bar
-  it('fills its bar in the video maker’s bar’s colour', () => {
+  it('fills its bar in the site’s progress bar’s colour', () => {
     const { container } = item({ stage: 'uploading', progress: 0.42 });
     const fill = container.querySelector('[data-upload-bar] > div');
     expect(fill.style.width).toBe('42%');
-    const videoFill = render(<VideoProgressBar percent={42} />).container.querySelector('[role="progressbar"] > div');
+    const videoFill = render(<ProgressBar value={42} label='Making the video' />).container.querySelector('[role="progressbar"] > div');
     const fillColour = (el) => el.className.split(' ').find((c) => c.startsWith('bg-'));
     expect(fillColour(fill)).toBe('bg-poster-red-deep');
     expect(fillColour(fill)).toBe(fillColour(videoFill));

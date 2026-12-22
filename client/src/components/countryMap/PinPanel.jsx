@@ -9,12 +9,15 @@ import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
 import TextAreaInput from '@/components/ui/TextAreaInput';
 import CheckboxInput from '@/components/ui/CheckboxInput';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import PinVisitForm from './PinVisitForm';
+// Icons
+import { FaMapMarkerAlt } from 'react-icons/fa';
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { formatMomentDate } from '@/utils/moments/momentDates';
 import { fetchPin, forgetPin, keptPin, loadPin, rememberPin } from '@/utils/map/pinDetailCache';
+import { PHOTO_FRAME } from '@/utils/photos/photoTile';
 
 const NAME_MAX = 80;
 const NOTES_MAX = 2000;
@@ -100,7 +103,8 @@ function PinVisit({ visit, index, total, canEdit, editing, onEdit, onDelete, onO
               <button
                 type='button'
                 onClick={() => onOpenPhoto?.(photo, { photos: visit.photos })}
-                className='grid aspect-square w-full overflow-hidden border-4 border-poster-cream bg-poster-cream shadow-paper'
+                className={`grid aspect-square w-full overflow-hidden border-4 ${PHOTO_FRAME} shadow-paper`}
+                data-pin-visit-photo={photo.id}
               >
                 {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' className='h-full w-full object-cover' /> : null}
                 <span className='sr-only'>
@@ -205,10 +209,13 @@ function PinPanel({ pinId = null, draft = null, source, mapId, canEdit = false, 
   return (
     <MapPanel title={title} onClose={onClose}>
       {!pin ? (
-        <div className='grid place-items-center py-6' role='status'>
-          {error ? <p className='text-sm'>{error}</p> : <LoadingSpinner />}
-          {error ? null : <span className='sr-only'>Loading the pin…</span>}
-        </div>
+        error ? (
+          <p role='alert' className='text-sm'>
+            {error}
+          </p>
+        ) : (
+          <PanelEmptyState busy icon={<FaMapMarkerAlt />} title='Loading the pin…' />
+        )
       ) : (
         <div className='grid gap-4' data-pin-panel={pin.id}>
           <p className='font-travel text-sm uppercase tracking-wide text-poster-brown'>

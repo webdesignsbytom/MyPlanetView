@@ -752,6 +752,10 @@ model Trip {
   shareCode  String     @unique
 
   travellers TripTraveller[] // who went (or is going)
+  // People who came along who aren't on the map (21 Dec 2026, the user's wish: a plus on the trip
+  // page's "Who went"): names as typed, as a moment's people met, each one line of up to 60, at
+  // most 20 (utils/moments.js parsePeopleMet, CHECK trip_companions)
+  companions String[]        @default([])
   members    TripMember[]
   stops      TripStop[]
   photos     Photo[]         @relation("TripPhotos")
@@ -2572,10 +2576,17 @@ model Postcard {
   pictureId   String?      @unique
   picture     MediaItem?   @relation(fields: [pictureId], references: [id], onDelete: SetNull)
 
-  style    String
-  message  String
-  toName   String?
-  fromName String?
+  style String
+  // The big letters on the front and the hand the message is written in (utils/postcards.js);
+  // cards sent before they could be chosen keep the look they had
+  frontFont   String @default("block")
+  messageFont String @default("script")
+  // The words on the front, three rows (the ribbon, the big name, the line under it); empty: the
+  // place's own
+  frontLines  String[] @default([])
+  message     String
+  toName      String?
+  fromName    String?
 
   createdAt DateTime @default(now())
 

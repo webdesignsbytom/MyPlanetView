@@ -82,7 +82,7 @@ describe('an account whose email is not verified yet', () => {
   it('can still attach an image to the contact form, like a visitor', async () => {
     const res = await user.agent.post('/api/media-services/presign-url').send({ resource: 'contact', filename: 'shot.png', ...PNG });
     expect(res.status).toBe(200);
-    contactKeys.add(res.body.key);
+    contactKeys.add(res.body.data.key);
   });
 
   it("gets the same 403 for someone else's trip or photo id, or one that doesn't exist", async () => {

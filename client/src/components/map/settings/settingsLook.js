@@ -2,7 +2,7 @@
 // (no capitals), cream words, quieter notes, and dashed gold lines between rows, parts and the
 // two columns. In the map's own colours (the atlas card's), so Black and white's greys reach them.
 
-// A part's heading ("Map style", "Places you’ve been") and a heading inside it ("Map type", "The sea")
+// A part's heading ("Map style", "Places you’ve been") and a heading inside it ("Map type", "Ocean Background")
 export const SETTINGS_HEADING = 'text-xl leading-tight text-atlas-gold';
 export const SETTINGS_SUBHEADING = 'text-lg leading-tight text-atlas-gold';
 // The line under a heading ("Visible to everyone you share this map with.")

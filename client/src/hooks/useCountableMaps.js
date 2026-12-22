@@ -4,8 +4,8 @@ import { getMyMaps } from '@/api/travelApi';
 
 /**
  * The maps someone can count in a friends challenge (docs/API.md, "Friends challenges"):
- * the ones they own or edit, as `[{ value, label }]` for a dropdown ("My map", "Our map
- * (you edit it)"). Nothing loads while `enabled` is false (signed out). `manage`: only the
+ * the ones they own or edit, as `[{ value, label, name }]` for a dropdown ("My map", "Our map
+ * (you edit it)"; `name` the map's own). Nothing loads while `enabled` is false (signed out). `manage`: only the
  * ones they own or co-own (the photo scan colours countries in, which is theirs alone).
  * -> `{ options, loading, error }`
  */
@@ -26,6 +26,7 @@ export default function useCountableMaps({ enabled = true, manage = false } = {}
           .map((map) => ({
             value: map.id,
             label: map.role === 'OWNER' ? map.name : `${map.name} (${map.role === 'CO_OWNER' ? 'you co-own it' : 'you edit it'})`,
+            name: map.name,
           }));
         setState({ options, loaded: true, error: null });
       })

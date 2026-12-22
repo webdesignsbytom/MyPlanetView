@@ -1,10 +1,10 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import CountryPageHeader from '@/components/countries/CountryPageHeader';
 import CountryPagePoster from '@/components/countries/CountryPagePoster';
-import { CompanyName, GUIDE_AUTHOR } from '@/utils/constants/constants';
+import { CompanyName } from '@/utils/constants/constants';
 
 const MONTHS = ['good', 'good', 'good', 'best', 'best', 'best', 'avoid', 'avoid', 'best', 'best', 'good', 'good'];
 
@@ -37,13 +37,13 @@ describe('CountryPageHeader', () => {
     expect(container.querySelector('#country-summary').textContent).toBe('Cafés, castles and coast.');
   });
 
-  // 19 Dec 2026, the user's wish: "i write the guides so add my name"
-  it('names who writes and checks the guides, under the best months and the day last checked', () => {
+  // 21 Dec 2026, the user's wish: who writes the guides moved to the end of the practical facts
+  // (CountryFacts); the day last checked stays at the top, as the guides' index says
+  it('has no byline on the top, only the day last checked', () => {
     const { container } = show();
-    expect(GUIDE_AUTHOR).toBe('Tom Harrison');
-    const byline = container.querySelector('header[data-guide-hero] [data-guide-byline]');
-    expect(byline.textContent).toBe('Written and checked by Tom Harrison');
-    expect(byline.previousElementSibling.matches('[data-guide-glance]')).toBe(true);
+    expect(container.querySelector('[data-guide-byline]')).toBeNull();
+    expect(container.textContent).not.toContain('Written and checked by');
+    expect(container.querySelector('[data-guide-glance]').textContent).toContain('Last checked');
   });
 
   // 13 Dec 2026, the user's wishes: "Germany - Deutschland", on two rows
@@ -124,6 +124,49 @@ describe('CountryPageHeader', () => {
     expect(container.querySelector('[data-guide-print="poster"]').className).toContain('left-[28%]');
     expect(container.querySelector('[data-guide-print="landmark"]')).toBeNull();
     expect(container.querySelector('[data-guide-prints] figcaption')).toBeNull();
+    // The postmark low down, half on the poster's left edge
+    expect(container.querySelector('[data-guide-postmark]').getAttribute('class')).toContain('top-[54%]');
+  });
+
+  // 21 Dec 2026, the user's wish: "a travel stamp here", in the room above the landmark's photo
+  it('has a blue "Safe travels" postmark by the prints, hidden from screen readers', () => {
+    const landmarks = [{ slug: 'eiffel-tower', name: 'Eiffel Tower', photo: { width: 480, height: 360, author: 'Jane Doe', licence: 'CC BY-SA 4.0', file: 'Tower.jpg' } }];
+    const { container } = show({ landmarks });
+    const postmark = container.querySelector('[data-guide-prints] svg[data-guide-postmark]');
+    expect(postmark.getAttribute('aria-hidden')).toBe('true');
+    expect(postmark.getAttribute('class')).toContain('postmark-blue');
+    // Above the photo and left of the poster, its lines to the left
+    expect(postmark.getAttribute('class')).toContain('left-[18%]');
+    expect(postmark.getAttribute('viewBox')).toBe('-100 0 300 200');
+    expect([...postmark.querySelectorAll('textPath')].map((path) => path.textContent)).toEqual(['SAFE', 'TRAVELS']);
+  });
+
+  // 22 Dec 2026, the user's wish: "the country pages only have stamps for that country and custom
+  // ones. we need at least 3 stamps. 1 circle one and 2 city stamps"
+  it('has the circle postmark and two city stamps of the country, the map’s own one among them', () => {
+    const landmarks = [{ slug: 'eiffel-tower', name: 'Eiffel Tower', photo: { width: 480, height: 360, author: 'Jane Doe', licence: 'CC BY-SA 4.0', file: 'Tower.jpg' } }];
+    const stampsOf = (root) => [...root.querySelectorAll('[data-guide-prints] svg[data-guide-hero-stamp]')];
+    let stamps = stampsOf(show({ landmarks }).container);
+    // France: the map's Paris stamp, then Nice
+    expect(stamps.map((stamp) => stamp.dataset.guideHeroStamp)).toEqual(['PARIS', 'NICE']);
+    for (const stamp of stamps) {
+      expect(stamp.getAttribute('aria-hidden')).toBe('true');
+      expect(stamp.getAttribute('class')).toContain('stamp-cream-in-dark');
+    }
+    expect(stamps[1].textContent).toContain('FRANCE');
+    expect(stamps[0].getAttribute('class').split(' ')).toEqual(expect.arrayContaining(['bottom-[-4%]', 'right-0']));
+    expect(stamps[1].getAttribute('class').split(' ')).toEqual(expect.arrayContaining(['bottom-[1%]', 'left-0']));
+    expect(document.querySelectorAll('[data-guide-prints] [data-guide-postmark]')).toHaveLength(1);
+    cleanup();
+    // The poster alone: over its bottom right and top right corners
+    stamps = stampsOf(show().container);
+    expect(stamps[0].getAttribute('class')).toContain('right-[8%]');
+    expect(stamps[1].getAttribute('class')).toContain('top-[2%]');
+    cleanup();
+    // A country the map has no stamp for gets two of its cities all the same
+    stamps = stampsOf(show({ code: 'AO', slug: 'angola', name: 'Angola' }).container);
+    expect(stamps.map((stamp) => stamp.dataset.guideHeroStamp)).toEqual(['LUANDA', 'BENGUELA']);
+    expect(stamps.every((stamp) => stamp.textContent.includes('ANGOLA'))).toBe(true);
   });
 
   // 19 Dec 2026, the guides' new look (the user's wish: a cross between About and the bucket list)

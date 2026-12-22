@@ -115,6 +115,8 @@ describe('RegisterForm', { timeout: 20000 }, () => {
     expect(offers.checked).toBe(false);
     expect(offers.required).toBe(false);
     expect(screen.getByLabelText(OFFER_EMAILS_SIGN_UP_LABEL)).toBe(offers);
+    // Never the deal itself (21 Dec 2026, the user's wish)
+    expect(OFFER_EMAILS_SIGN_UP_LABEL).toBe('Email me special offers and marketing.');
     fill(field);
     fireEvent.click(offers);
     await submit();

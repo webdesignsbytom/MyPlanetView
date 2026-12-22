@@ -14,9 +14,9 @@ from bpy_extras.object_utils import world_to_camera_view
 
 __all__ = ['glazed', 'elevation', 'geo', 'blob_cloud', 'scatter_on', 'bpy', 'bmesh', 'math', 'random', 'Vector', 'Matrix', 'M', 'G', 'PLINTH_R', 'setup', 'lin', 'material', 'finish',
            'box', 'box_m', 'cylinder', 'lathe', 'annulus', 'bar', 'tube', 'arch_outline', 'add_prism', 'arcade_ring',
-           'arcade_path', 'column', 'gable_roof', 'hip_roof', 'pyramid', 'paving_strip', 'tree', 'cypress', 'person', 'windows', 'banded', 'striped',
+           'arcade_path', 'column', 'gable_roof', 'hip_roof', 'pyramid', 'paving_strip', 'tree', 'cypress', 'person', 'windows', 'banded', 'boarded', 'rubble', 'striped',
            'parented', 'water_disc', 'render', 'multi', 'fir', 'spire', 'clip_to_plinth', 'slab', 'rect', 'layered', 'terrain', 'loft', 'subsurf', 'masonry', 'mosaic', 'chequer', 'import_model', 'SOURCES', 'stand_sourced',
-           'sst', 'cavity', 'ashlar', 'as_ground', 'Plan']
+           'sst', 'cavity', 'ashlar', 'as_ground', 'Plan', 'ground_tile', 'thatch']
 
 ARGV = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 SIZE = int(ARGV[1]) if len(ARGV) > 1 else 1024
@@ -31,6 +31,7 @@ RIM_STEP = 0.01    # the turf's top has a ring every RIM_STEP in from RING_IN, d
 RIM_REACH = 1.34   # so ground cut a margin inside the edge (a slab, a sea) takes the turf out from it
 COL = None
 GROUND = []        # the names of the scene's ground (terrain, slabs on the turf, water): the rim takes its colour
+GROUND_TOPS = []   # the tops of the ground slabs, so a slab laid on one counts as ground too
 TERRAINS = []      # the terrains among them, whose edge brought down onto the turf is painted as the rim
 rng = random.Random(1173)
 
@@ -125,6 +126,97 @@ def banded(mat, axis, scale, strength=0.35, profile='SAW', wave_type='BANDS'):
     return mat
 
 
+def boarded(mat, period, strength=0.35, gap=0.3):
+    """Upright boards on every wall, whichever way it faces (Falu red board walls): bands across x + y,
+    so a wall turned to x and one turned to y both show them, each board's edge a dark line (`gap`)
+    pressed in. `period` is a board's width in the tile's units."""
+    nt = mat.node_tree
+    n, l = nt.nodes, nt.links
+    bsdf = n['Principled BSDF']
+    coord = n.new('ShaderNodeTexCoord')
+    sep = n.new('ShaderNodeSeparateXYZ')
+    l.new(coord.outputs['Object'], sep.inputs['Vector'])
+    add = n.new('ShaderNodeMath')
+    add.operation = 'ADD'
+    l.new(sep.outputs['X'], add.inputs[0])
+    l.new(sep.outputs['Y'], add.inputs[1])
+    comb = n.new('ShaderNodeCombineXYZ')
+    l.new(add.outputs['Value'], comb.inputs['X'])
+    wave = n.new('ShaderNodeTexWave')
+    wave.wave_type = 'BANDS'
+    wave.bands_direction = 'X'
+    wave.wave_profile = 'SAW'
+    wave.inputs['Scale'].default_value = math.pi / 10.0 / period
+    l.new(comb.outputs['Vector'], wave.inputs['Vector'])
+    edge = n.new('ShaderNodeMath')
+    edge.operation = 'GREATER_THAN'
+    edge.inputs[1].default_value = 0.88
+    l.new(wave.outputs['Fac'], edge.inputs[0])
+    dark = n.new('ShaderNodeMath')
+    dark.operation = 'MULTIPLY'
+    dark.inputs[1].default_value = gap
+    l.new(edge.outputs['Value'], dark.inputs[0])
+    mix = n.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    mix.inputs['B'].default_value = (0.0, 0.0, 0.0, 1.0)
+    if bsdf.inputs['Base Color'].links:
+        l.new(bsdf.inputs['Base Color'].links[0].from_socket, mix.inputs['A'])
+    else:
+        mix.inputs['A'].default_value = bsdf.inputs['Base Color'].default_value
+    l.new(dark.outputs['Value'], mix.inputs['Factor'])
+    l.new(mix.outputs['Result'], bsdf.inputs['Base Color'])
+    bnode = n.new('ShaderNodeBump')
+    bnode.inputs['Strength'].default_value = strength
+    bnode.inputs['Distance'].default_value = 0.002
+    l.new(wave.outputs['Fac'], bnode.inputs['Height'])
+    if bsdf.inputs['Normal'].links:
+        l.new(bsdf.inputs['Normal'].links[0].from_socket, bnode.inputs['Normal'])
+    l.new(bnode.outputs['Normal'], bsdf.inputs['Normal'])
+    return mat
+
+
+def rubble(name, base, mortar, w, h, unit, rough=0.88, vary=None, joint=0.08):
+    """Coursed rubble (schist slabs, fieldstone): flat stones about w x h metres (`unit`: metres to the
+    tile's units) lying in courses, each stone its own shade between `base` and `vary`, the joints dark
+    and pressed in."""
+    mat = material(name, base, rough)
+    nt = mat.node_tree
+    n, l = nt.nodes, nt.links
+    bsdf = n['Principled BSDF']
+    coord = n.new('ShaderNodeTexCoord')
+    mp = n.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (1.0 / (w * unit), 1.0 / (w * unit), 1.0 / (h * unit))
+    l.new(coord.outputs['Object'], mp.inputs['Vector'])
+    cells = n.new('ShaderNodeTexVoronoi')
+    l.new(mp.outputs['Vector'], cells.inputs['Vector'])
+    edges = n.new('ShaderNodeTexVoronoi')
+    edges.feature = 'DISTANCE_TO_EDGE'
+    l.new(mp.outputs['Vector'], edges.inputs['Vector'])
+    shade = n.new('ShaderNodeMix')
+    shade.data_type = 'RGBA'
+    shade.inputs['A'].default_value = lin(base)
+    shade.inputs['B'].default_value = lin(vary or base)
+    l.new(cells.outputs['Color'], shade.inputs['Factor'])
+    ramp = n.new('ShaderNodeValToRGB')
+    els = ramp.color_ramp.elements
+    els[0].position, els[0].color = 0.0, lin(mortar)
+    els[1].position, els[1].color = joint, (1, 1, 1, 1)
+    l.new(edges.outputs['Distance'], ramp.inputs['Fac'])
+    mul = n.new('ShaderNodeMix')
+    mul.data_type = 'RGBA'
+    mul.blend_type = 'MULTIPLY'
+    mul.inputs['Factor'].default_value = 1.0
+    l.new(shade.outputs['Result'], mul.inputs['A'])
+    l.new(ramp.outputs['Color'], mul.inputs['B'])
+    l.new(mul.outputs['Result'], bsdf.inputs['Base Color'])
+    bnode = n.new('ShaderNodeBump')
+    bnode.inputs['Strength'].default_value = 0.6
+    bnode.inputs['Distance'].default_value = 0.002
+    l.new(ramp.outputs['Color'], bnode.inputs['Height'])
+    l.new(bnode.outputs['Normal'], bsdf.inputs['Normal'])
+    return mat
+
+
 def striped(name, colours, axis, scale, rough=0.45, metallic=0.0):
     """Crisp stripes of colours (onion domes), by a wave texture through a constant ramp."""
     mat = bpy.data.materials.new(name)
@@ -151,6 +243,36 @@ def striped(name, colours, axis, scale, rough=0.45, metallic=0.0):
         e.color = lin(colours[i])
     l.new(wave.outputs['Color'], ramp.inputs['Fac'])
     l.new(ramp.outputs['Color'], bsdf.inputs['Base Color'])
+    return mat
+
+
+def thatch(name, light, dark, scale=260.0, streak=14.0, rough=0.95, bump=0.7):
+    """Thatch of grass or reed: straws streaking down the slope (noise stretched along z, so the streaks
+    run down a roof or a dome), between a light and a dark straw colour, bumped by the same."""
+    mat = material(name, light, rough)
+    nt = mat.node_tree
+    n, l = nt.nodes, nt.links
+    bsdf = n['Principled BSDF']
+    coord = [x for x in n if x.bl_idname == 'ShaderNodeTexCoord'][0]
+    mp = n.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (scale, scale, scale / streak)
+    l.new(coord.outputs['Object'], mp.inputs['Vector'])
+    tex = n.new('ShaderNodeTexNoise')
+    tex.inputs['Scale'].default_value = 1.0
+    tex.inputs['Detail'].default_value = 8.0
+    l.new(mp.outputs['Vector'], tex.inputs['Vector'])
+    ramp = n.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position = 0.32
+    ramp.color_ramp.elements[0].color = lin(dark)
+    ramp.color_ramp.elements[1].position = 0.7
+    ramp.color_ramp.elements[1].color = lin(light)
+    l.new(tex.outputs['Fac'], ramp.inputs['Fac'])
+    l.new(ramp.outputs['Color'], bsdf.inputs['Base Color'])
+    bnode = n.new('ShaderNodeBump')
+    bnode.inputs['Strength'].default_value = bump
+    bnode.inputs['Distance'].default_value = 0.002
+    l.new(tex.outputs['Fac'], bnode.inputs['Height'])
+    l.new(bnode.outputs['Normal'], bsdf.inputs['Normal'])
     return mat
 
 
@@ -251,6 +373,7 @@ def setup(top='grass', base=True):
     global COL
     bpy.ops.wm.read_factory_settings(use_empty=True)
     GROUND.clear()
+    GROUND_TOPS.clear()
     TERRAINS.clear()
     scene = bpy.context.scene
     COL = scene.collection
@@ -412,8 +535,9 @@ def edge_ground(scene, dg, names, x, y):
         inward = Vector((-x / r, -y / r, 0))
         side = scene.ray_cast(dg, Vector((x, y, (G + loc.z) / 2)) - inward * 0.5, inward)
         if side[0] and math.hypot(side[1].x, side[1].y) > RING_IN - 0.05:
-            return loc.z, hit_material(side[4], side[3], dg)
-    return loc.z, hit_material(ob, index, dg)
+            return loc.z, hit_material(side[4], side[3], dg), ob.name, hit_material(ob, index, dg)
+    top = hit_material(ob, index, dg)
+    return loc.z, top, ob.name, top
 
 
 def rim_ground(scene, dg, names, a):
@@ -426,12 +550,13 @@ def rim_ground(scene, dg, names, a):
     hits = [edge_ground(scene, dg, names, r * c, r * s) for r in (PLINTH_R * 0.99, PLINTH_R * 0.98, PLINTH_R * 0.97)]
     hits = [h for h in hits if h is not None]
     if hits:
-        return RING_IN, max(hits, key=lambda h: h[0])[1]
+        top = max(hits, key=lambda h: h[0])
+        return RING_IN, top[1], top[0], top[2] not in TERRAINS, top[3]
     for k in range(1, round((RING_IN - RIM_REACH) / RIM_STEP) + 1):
         r = RING_IN - RIM_STEP * k
         hit = edge_ground(scene, dg, names, r * c, r * s)
         if hit is not None:
-            return r, hit[1]
+            return r, hit[1], hit[0], hit[2] not in TERRAINS, hit[3]
     return None
 
 
@@ -470,19 +595,108 @@ def paint_rim(ob, by_degree, flat_only):
     return changed
 
 
+RIM_RAISE_MAX = 1.2    # the most the rim rises to meet a ground laid on the base (a quay, a raised square, a cliff)
+
+
+def raise_rim(turf, by_degree):
+    """Lifts the turf's top, from where the ground meeting the edge ends out over the rounded edge, to
+    that ground's own top (a hair under it), a degree at a time, so a slab laid on the base (a square,
+    a lawn, a sea, a moat) runs out over the rim as one level piece: no step, no lip, no groove between
+    the model's ground and the base's side. A vertex on a degree's boundary takes the higher of its two
+    sides. Terrains are left alone (they are brought down to the turf themselves), and so are roads
+    and railways laid with ground=False (they end on the base's top). Returns how many vertices rose."""
+    if turf is None:
+        return 0
+    lift = []
+    for found in by_degree:
+        if found is None or len(found) < 4 or not found[3]:
+            lift.append(None)
+            continue
+        dz = (found[2] - 0.0005) - (G - 0.001)
+        lift.append((found[0], dz) if 0.0005 < dz <= RIM_RAISE_MAX else None)
+    if os.environ.get('RIM_DEBUG'):
+        for k in range(360):
+            print('RIMDBG', k, None if by_degree[k] is None else (round(by_degree[k][0], 3), by_degree[k][1].name, round(by_degree[k][2] - G, 4), by_degree[k][3], by_degree[k][4].name if len(by_degree[k]) > 4 else '-'),
+                  None if lift[k] is None else (round(lift[k][0], 3), round(lift[k][1], 4)))
+    mw = turf.matrix_world
+    inv = mw.inverted()
+    moved = 0
+    for v in turf.data.vertices:
+        w = mw @ v.co
+        r = math.hypot(w.x, w.y)
+        if r < RIM_REACH - 1e-4 or w.z < G - 0.02:
+            continue
+        deg = math.degrees(math.atan2(w.y, w.x)) % 360
+        k = int(math.floor(deg + 1e-6)) % 360
+        sides = [lift[k]]
+        if abs(deg - round(deg)) < 1e-3:
+            sides.append(lift[(k - 1) % 360])
+        best = max((s for s in sides if s is not None and r >= s[0] - 1e-4), key=lambda s: s[1], default=None)
+        if best is None:
+            continue
+        v.co = inv @ Vector((w.x, w.y, w.z + best[1]))
+        moved += 1
+    turf.data.update()
+    me = turf.data
+    for poly in me.polygons:                                  # the raised top in the ground's top colour (a walk over its bank)
+        if poly.normal.z < 0.6:
+            continue
+        c = mw @ poly.center
+        if c.z < G + 0.0001:
+            continue
+        found = by_degree[int(math.degrees(math.atan2(c.y, c.x)) % 360)]
+        if found is None or len(found) < 5 or math.hypot(c.x, c.y) < found[0] - 1e-4:
+            continue
+        paint_face(me, poly, found[4])
+    return moved
+
+
+def fill_rim_gaps(by_degree):
+    """Fills a degree or two the rays missed between degrees that found the same ground at about the
+    same height (the joint between two pieces of a square, a chord of a clipped slab), and lifts a
+    single degree that found it a little lower than both its neighbours, so the rim never shows a
+    notch there."""
+    out = list(by_degree)
+    n = len(out)
+
+    def same(a, b):
+        return a is not None and b is not None and len(a) >= 5 and len(b) >= 5 and a[1] is b[1] and abs(a[2] - b[2]) < 0.01
+
+    for k in range(n):
+        if out[k] is not None:
+            continue
+        for gap in (1, 2):
+            a, b = by_degree[(k - 1) % n], by_degree[(k + gap) % n]
+            if gap == 2 and by_degree[(k + 1) % n] is not None:
+                break
+            if same(a, b):
+                out[k] = (max(a[0], b[0]), a[1], (a[2] + b[2]) / 2, a[3] and b[3], a[4])
+                if gap == 2:
+                    out[(k + 1) % n] = out[k]
+                break
+    for k in range(n):
+        a, c, b = out[(k - 1) % n], out[k], out[(k + 1) % n]
+        if same(a, b) and c is not None and len(c) >= 5 and c[1] is a[1] and c[2] < min(a[2], b[2]) - 0.0015:
+            out[k] = (c[0], c[1], min(a[2], b[2]), c[3], c[4])
+    return out
+
+
 def match_rim(scene, dg):
     """Colours the base's rim (the turf's side, and its top out from where the ground ends) as the
     ground meeting the edge, a degree at a time: water where the sea reaches it, paving where a
     square does, the model's own grass; the turf keeps its colour where no ground comes near the
     edge (rim_ground). A terrain's flat edge on the turf is painted the same."""
     turf = bpy.data.objects.get('turf')
-    if turf is None or not GROUND:
+    if turf is None or not GROUND or turf.get('one_piece'):
         return
     names = set(GROUND)
-    by_degree = [rim_ground(scene, dg, names, math.radians(k + 0.5)) for k in range(360)]
+    by_degree = fill_rim_gaps([rim_ground(scene, dg, names, math.radians(k + 0.5)) for k in range(360)])
     changed = paint_rim(turf, by_degree, False)
     for name in TERRAINS:
         changed += paint_rim(bpy.data.objects.get(name), by_degree, True)
+    raised = raise_rim(turf, by_degree)
+    if raised:
+        print(f'RIM RAISED: {raised} of the turf\'s vertices lifted to the ground meeting the edge')
     counts = {}
     for found in by_degree:
         key = found[1].name if found else '(turf)'
@@ -925,6 +1139,29 @@ def clip_to_plinth(poly, margin=0.04, center=(0.0, 0.0), radius=None):
             elif inside(prev):
                 out.append(cut(prev, cur))
             prev = cur
+    return tidy_outline(out)
+
+
+def tidy_outline(pts, tol=1e-6):
+    """An outline without points on top of each other or lying on the line between their neighbours
+    (clipping a shape twice leaves such points, and the face filled from them came out with holes:
+    the Terracotta Army's walkway had two at the edge)."""
+    out = []
+    for p in pts:
+        if not out or math.hypot(p[0] - out[-1][0], p[1] - out[-1][1]) > tol:
+            out.append(p)
+    if len(out) > 1 and math.hypot(out[0][0] - out[-1][0], out[0][1] - out[-1][1]) <= tol:
+        out.pop()
+    changed = True
+    while changed and len(out) > 3:
+        changed = False
+        for i in range(len(out)):
+            a, b, c = out[i - 1], out[i], out[(i + 1) % len(out)]
+            cross = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
+            if abs(cross) < tol * tol:
+                out.pop(i)
+                changed = True
+                break
     return out
 
 
@@ -938,8 +1175,9 @@ def slab(name, mat, poly, z0, z1, bevel=0.0, margin=0.04, ground=True):
     bm = bmesh.new()
     add_prism(bm, [bm.verts.new((x, y, z0)) for x, y in pts], [bm.verts.new((x, y, z1)) for x, y in pts])
     ob = finish(name, bm, mat, bevel=bevel, smooth_sides=False)
-    if ground and z0 <= G + 0.02:
-        GROUND.append(ob.name)
+    if ground and (z0 <= G + 0.02 or any(t - 0.005 <= z0 <= t + 1e-4 for t in GROUND_TOPS)):
+        GROUND.append(ob.name)          # laid on the base, or on ground laid on it (a walkway on its bank)
+        GROUND_TOPS.append(z1)
     return ob
 
 
@@ -973,6 +1211,65 @@ def layered(name, colours, scale=6.0, distortion=2.0, rough=0.8, bump=0.3, bump_
     l.new(wave.outputs['Fac'], ramp.inputs['Fac'])
     l.new(ramp.outputs['Color'], n['Principled BSDF'].inputs['Base Color'])
     return mat
+
+
+def ground_tile(height, mats, pick, rings=300, segs=900, side=None, side_rows=1):
+    """The ground and the base's turf as one piece, for a landscape (use with setup(base=False)): a
+    surface over the whole base, height(x, y) above G (below G too, down to the wood), its edge
+    rounded as the turf's is and dropping straight down the turf's depth to the wooden base, the side
+    in the ground's own material there (or mats[side]; or, with side a function side(z, x, y) of a
+    side face's middle, z above G, the cut in bands of rock, side_rows of them down the side), so no
+    seam or step shows between the model and its rim. Lays the wood too. Bring height to about 0 at
+    the edge for the usual rim's depth."""
+    cylinder('plinth', M['wood'], PLINTH_R, TURF, (0, 0, G - 2 * TURF), segs=128, bevel=0.01)
+    rin = PLINTH_R - 0.01
+    bm = bmesh.new()
+    centre = bm.verts.new((0, 0, G + height(0.0, 0.0)))
+    ringv = []
+    for i in range(1, rings + 1):
+        r = rin * i / rings
+        ringv.append([bm.verts.new((r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs),
+                                    G + height(r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs)))) for k in range(segs)])
+    top = [bm.faces.new((centre, ringv[0][k], ringv[0][(k + 1) % segs])) for k in range(segs)]
+    for a, b in zip(ringv, ringv[1:]):
+        for k in range(segs):
+            j = (k + 1) % segs
+            top.append(bm.faces.new((a[k], b[k], b[j], a[j])))
+    for f in top:
+        f.normal_update()
+        c = f.calc_center_median()
+        f.material_index = pick(c.z - G, abs(f.normal.z), c.x, c.y)
+    outer = top[-segs:]
+    edge = ringv[-1]
+    # the turf's rounded top edge (as setup()'s lathe), then straight down to the wood
+    prof = [(PLINTH_R - 0.003, -0.004), (PLINTH_R, -0.011)]
+    rims = [edge]
+    for r, dz in prof:
+        rims.append([bm.verts.new((r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs), edge[k].co.z + dz)) for k in range(segs)])
+    lip = rims[-1]                                        # the edge's foot, where the side goes straight down
+    for row in range(1, side_rows + 1):
+        rims.append([bm.verts.new((PLINTH_R * math.cos(2 * math.pi * k / segs), PLINTH_R * math.sin(2 * math.pi * k / segs),
+                                   lip[k].co.z + (G - TURF - lip[k].co.z) * row / side_rows)) for k in range(segs)])
+    sides = []
+    for a, b in zip(rims, rims[1:]):
+        for k in range(segs):
+            j = (k + 1) % segs
+            f = bm.faces.new((a[k], b[k], b[j], a[j]))
+            if side is None:
+                f.material_index = outer[k].material_index
+            elif callable(side):
+                c = f.calc_center_median()
+                f.material_index = side(c.z - G, c.x, c.y)
+            else:
+                f.material_index = side
+            sides.append(f)
+    bottom = bm.faces.new(list(reversed(rims[-1])))
+    bottom.material_index = 0
+    ob = multi('turf', bm, mats)
+    for f in ob.data.polygons[len(top) + segs:]:          # the side flat-shaded below its rounded edge
+        f.use_smooth = False
+    ob['one_piece'] = True
+    return ob
 
 
 def terrain(name, height, mats, pick, rings=60, segs=192, r_max=None):

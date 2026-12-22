@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 M['rockMH'] = material('matterhornRock', '#6b5e52', 0.85, vary='#7a6c5f', vary_scale=10, bump=0.5, bump_scale=80)
 M['snowMH'] = material('matterhornSnow', '#f3f5f7', 0.55, vary='#e6ebef', vary_scale=20, bump=0.1, bump_scale=120)
 M['scree'] = material('scree', '#9a948c', 0.9, vary='#8a847c', vary_scale=40, bump=0.4, bump_scale=300)
@@ -60,5 +60,5 @@ def pick(z, nz, x, y):
     return 2                            # scree
 
 
-terrain('matterhorn', H, [M['rockMH'], M['snowMH'], M['scree'], M['alpineMeadow']], pick, rings=440, segs=1100)
+ground_tile(H, [M['rockMH'], M['snowMH'], M['scree'], M['alpineMeadow']], pick, rings=440, segs=1100)
 render('matterhorn')

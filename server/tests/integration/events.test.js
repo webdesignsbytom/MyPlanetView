@@ -28,7 +28,6 @@ async function makeEvent(fields = {}) {
 }
 
 const ROUTES = (id) => [
-  ['get', '/api/events/get-all-events'],
   ['get', '/api/events/get-paginated-events'],
   ['get', `/api/events/get-event-by-id/${id}`],
   ['patch', `/api/events/update-event-status/${id}`],
@@ -54,16 +53,17 @@ describe('who may use the event log', () => {
 });
 
 describe('reading events', () => {
+  // Audit 2 (22 Dec 2026), A1: get-all-events is gone; the event log page reads the paged route
   it('lists the newest events, with their actor and target', async () => {
     const developer = await withRole('Events developer', 'DEVELOPER');
     const subject = await signUp('Events subject');
     const older = await makeEvent({ message: 'Older', createdAt: new Date(Date.now() - 60_000) });
     const newer = await makeEvent({ message: 'Newer', actorId: developer.user.id, targetId: subject.user.id });
 
-    const res = await developer.agent.get('/api/events/get-all-events');
+    expect((await developer.agent.get('/api/events/get-all-events')).status).toBe(404);
+    const res = await developer.agent.get(`/api/events/get-paginated-events?pageSize=100&domain=${DOMAIN}`);
     expect(res.status).toBe(200);
     const { events } = data(res);
-    expect(events.length).toBeLessThanOrEqual(500);
     const ids = events.map((e) => e.id);
     expect(ids.indexOf(newer.id)).toBeLessThan(ids.indexOf(older.id));
     const shown = events.find((e) => e.id === newer.id);

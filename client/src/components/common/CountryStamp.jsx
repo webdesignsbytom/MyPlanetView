@@ -13,10 +13,11 @@ const BY_CODE = new Map(LOADING_STAMPS.map((stamp) => [stamp.code, stamp]));
  * passport page's top puts them on its prints (19 Dec 2026, the user's wish: "country stamps from
  * the loading map page instead of these little ones"). Decorative; `className` places and sizes
  * it, and anything else given (a data-* mark) goes on the drawing. `id` names its words' arc,
- * unique on the page. Nothing for a code with no stamp.
+ * unique on the page. Nothing for a code with no stamp. `stamp` draws another stamp of the same
+ * kind instead, from its data (a country guide's city stamps, utils/countries/cityStamps.js).
  */
-function CountryStamp({ id, code, rotate = 0, ink, className = '', ...rest }) {
-  const stamp = BY_CODE.get(code);
+function CountryStamp({ id, code, stamp: given = null, rotate = 0, ink, className = '', ...rest }) {
+  const stamp = given || BY_CODE.get(code);
   if (!stamp) return null;
   const arcId = `${id}-arc`;
   return (
@@ -24,7 +25,7 @@ function CountryStamp({ id, code, rotate = 0, ink, className = '', ...rest }) {
       <defs>
         <path id={arcId} d={ARC_PATH} />
       </defs>
-      {drawStamp({ ...stamp, x: 0, y: 0, rotate }, arcId, 'opacity-90', ink || stamp.loadingInk)}
+      {drawStamp({ ...stamp, x: 0, y: 0, rotate }, arcId, 'opacity-90', ink || stamp.loadingInk || stamp.ink)}
     </svg>
   );
 }

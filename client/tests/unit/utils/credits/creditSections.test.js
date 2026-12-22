@@ -136,15 +136,27 @@ describe('creditSections', () => {
       // The hero's two, the three cards, the banner to the plans, and the three under "How it
       // works" (20 Dec 2026)
       ['About', 9],
-      // Every page's banner back to the map (20 Dec 2026, the user's wish), the FAQ's sunset before
-      ['The banners back to the map', 1],
+      // Every page's banner back to the map (20 Dec 2026, the user's wish), the FAQ's sunset before;
+      // and the daily landmark's own, the United States' map (21 Dec 2026)
+      ['The banners back to the map', 2],
       ['Pricing', 6],
       ['Bucket list', 3],
-      ['Challenges', 4],
-      ['Vs mode', 2],
+      // The top's four, and the two above "How challenges work" (21 Dec 2026)
+      ['Challenges', 6],
+      // The top's four, and a comparison's own page's four (21 Dec 2026, the user's wish: "make it
+      // 4 images in both")
+      ['Vs mode', 8],
       ['Passport', 3],
+      // The daily landmark's top (21 Dec 2026, the user's wish): three either side of its words
+      ['Daily landmark', 6],
       ['Country guides', 3],
     ]);
+    expect(find(sections, 'daily:humayun-s-tomb')).toMatchObject({ place: 'At the top of the page', licence: 'CC0' });
+    expect(find(sections, 'daily:humayun-s-tomb').picture.src).toContain('humayun-s-tomb-800.webp');
+    // Angkor Wat in the Alhambra's place (21 Dec 2026, the user's wish), CC BY-SA, credited here alone
+    expect(find(sections, 'daily:angkor-wat')).toMatchObject({ place: 'At the top of the page', author: 'Fuzheado', licence: 'CC BY-SA 2.0' });
+    expect(find(sections, 'daily:angkor-wat').picture.src).toContain('angkor-wat-800.webp');
+    expect(find(sections, 'daily:alhambra')).toBeFalsy();
     // The country guides' index (19 Dec 2026): the top's three prints
     // Giza in Big Ben's place (20 Dec 2026, the user's wish): the home page's globe card's photo, CC BY-SA
     expect(find(sections, 'countries:pyramids-of-giza')).toMatchObject({ place: 'At the top of the page', author: 'KennyOMG', licence: 'CC BY-SA 4.0' });
@@ -220,30 +232,73 @@ describe('creditSections', () => {
     expect(find(sections, 'challenges:okavango-delta')).toBeFalsy();
     for (const item of groups.flatMap((group) => group.entries)) {
       // The pages' photos need no credit beside them, but Giza's and Paharpur's on the guides' index
-      // and Machu Picchu on the bucket list (the user's picks), credited here
-      // (the user's own rally photos have none: 20 Dec 2026)
-      if (!['countries:pyramids-of-giza', 'countries:paharpur-buddhist-vihara', 'bucket:machu-picchu', 'challenges:mongol-rally-cars', 'challenges:mongol-rally-statue'].includes(item.id)) {
-        expect(['Public domain', 'CC0', 'Pixabay Content License', 'Pexels License']).toContain(item.licence);
+      // and Machu Picchu on the bucket list (the user's picks), credited here, and the daily
+      // landmark's four CC BY-SA prints (21 Dec 2026, the user's picks)
+      // (the user's own rally photos have none: 20 Dec 2026; nor the banners' maps, ours: 21 Dec 2026)
+      const creditedHere = [
+        'countries:pyramids-of-giza',
+        'countries:paharpur-buddhist-vihara',
+        'bucket:machu-picchu',
+        'daily:sydney-opera-house',
+        'daily:taj-mahal',
+        'daily:angkor-wat',
+        'daily:itsukushima-shrine',
+      ];
+      if (![...creditedHere, 'challenges:mongol-rally-cars', 'challenges:mongol-rally-statue', 'banners:world-map', 'banners:united-states-landmarks-map'].includes(item.id)) {
+        expect(['Public domain', 'CC0', 'Pixabay Content License', 'Pexels License', 'Unsplash License']).toContain(item.licence);
       }
-      // Vs mode's two keep their whole frame (both 3:2 already), and so do About's top two and its
+      // Vs mode's four keep their whole frame (3:2 already), and so do About's top two and its
       // solo traveller, Tokyo and the bucket list's three
       expect(item.note).toBe(
         item.id.startsWith('vs:') ||
+          // A comparison's own four (21 Dec 2026): CC0 whole, or Unsplash's cut to 3:2, which its
+          // licence doesn't ask to say
+          item.id.startsWith('vs-group:') ||
+          // The challenges page's two above its questions (21 Dec 2026): CC0, nearly whole, nothing to say
+          item.id.startsWith('challenges-band:') ||
           // About's couple, family and three prints under "How it works", some cut to 3:2, but
           // Pexels' licence doesn't ask to say so
           ['about:friends-sunset', 'about:mountain-river', 'about:solo', 'about:couple', 'about:family', 'about:train-backpack', 'about:beach-sunset', 'about:river-boat', 'countries:tokyo-taxi', 'bucket:tandem-skydive', 'bucket:tiger-in-snow', 'bucket:machu-picchu', 'challenges:cappadocia-balloons'].includes(item.id) ||
           // The user's own and the zipline: cut to 3:2, but neither licence asks to say so
           ['challenges:mongol-rally-cars', 'challenges:mongol-rally-statue', 'challenges:jungle-zipline'].includes(item.id) ||
-          // The banners back to the map's compass (20 Dec 2026): kept whole, and CC0 asks nothing
-          item.id === 'banners:compass-map'
+          // The banners back to the map's pictures (21 Dec 2026, ours): kept whole
+          ['banners:world-map', 'banners:united-states-landmarks-map'].includes(item.id)
           ? null
           : CROPPED_WORDS,
       );
       expect(item.place).toBeTruthy();
     }
-    // Vs mode's top (19 Dec 2026)
-    expect(find(sections, 'vs:friends-ridge')).toMatchObject({ place: 'At the top of the page', author: 'Matheus Ferrero', licence: 'CC0' });
-    expect(find(sections, 'vs:friends-sunset').picture.src).toContain('friends-sunset-1200.webp');
+    // The challenges page's two above its questions (21 Dec 2026): its own, the marathon CC0 from
+    // Commons and the snowboarder Pixabay's (in the iceberg's place, the same day), with their own
+    // credits
+    expect(find(sections, 'challenges-band:brussels-marathon')).toMatchObject({ place: 'Above “How challenges work”', author: 'Martins Zemlickis', licence: 'CC0' });
+    expect(find(sections, 'challenges-band:mountain-snowboarder')).toMatchObject({ place: 'Above “How challenges work”', author: 'mzarkova', licence: 'Pixabay Content License' });
+    expect(find(sections, 'challenges-band:mountain-snowboarder').picture.src).toContain('mountain-snowboarder-1200.webp');
+    expect(find(sections, 'challenges-band:iceberg-zodiac')).toBeFalsy();
+    expect(find(sections, 'challenges-band:friends-ridge')).toBeFalsy();
+    // Vs mode's top (19 Dec 2026), four prints since 21 Dec 2026 (the user's wish: "make it 4
+    // images in both"), each file named for what it shows
+    expect(find(sections, 'vs:friends-laughing-mountain-ridge')).toMatchObject({ place: 'At the top of the page', author: 'Matheus Ferrero', licence: 'CC0' });
+    // The trophies in the medals' place (the same day), Unsplash's, with its licence's page
+    expect(find(sections, 'vs:trophies-and-medals')).toMatchObject({
+      place: 'At the top of the page',
+      author: 'Mick Haupt',
+      licence: 'Unsplash License',
+      licenceUrl: 'https://unsplash.com/license',
+      note: null,
+    });
+    expect(find(sections, 'vs:trophies-and-medals').picture.src).toContain('trophies-and-medals-1200.webp');
+    expect(find(sections, 'vs:friends-jumping-at-sunset')).toMatchObject({ author: 'geralt', licence: 'Pixabay Content License' });
+    expect(find(sections, 'vs:friends-dancing-in-the-street')).toMatchObject({ author: 'surprising_media', licence: 'Pixabay Content License' });
+    expect(find(sections, 'vs:medals')).toBeFalsy();
+    expect(find(sections, 'vs:friends-sunset')).toBeFalsy();
+    // A comparison's own page's four (21 Dec 2026, the user: "you cant use these images we already
+    // use them on pages")
+    expect(find(sections, 'vs-group:hikers-climbing-mountain-peak')).toMatchObject({ place: 'At the top of a comparison’s page', author: 'Mathias Jensen', licence: 'CC0' });
+    expect(find(sections, 'vs-group:friends-hiking-together')).toMatchObject({ place: 'At the top of a comparison’s page', author: 'Altitonantis', licence: 'CC0' });
+    expect(find(sections, 'vs-group:friends-hiking-together').picture.src).toContain('friends-hiking-together-1200.webp');
+    expect(find(sections, 'vs-group:friends-group-selfie')).toMatchObject({ author: 'Vitaly Gariev', licence: 'Unsplash License', note: null });
+    expect(find(sections, 'vs-group:friends-dancing-lake-sunset')).toMatchObject({ author: 'Vitaly Gariev', licence: 'Unsplash License', note: null });
     // The passport page's top (19 Dec 2026)
     expect(find(sections, 'passport:eiffel-tower').place).toBe('At the top of the passport page');
     expect(find(sections, 'passport:nubian-monuments-abu-simbel').picture.src).toContain('abu-simbel-1200.webp');
@@ -311,17 +366,31 @@ describe('creditSections', () => {
     expect(find(sections, 'pricing-bandmiddle:las-medulas')).toMatchObject({ place: 'The middle print under the gifts', licence: 'Public domain' });
     expect(find(sections, 'pricing-bandleft:old-town-of-regensburg').picture.src).toContain('band-regensburg-1200.webp');
     expect(find(sections, 'pricing-bandright:k-gari-fraser-island').place).toBe('The right print under the gifts');
-    // Every page's banner back to the map: a compass on an old map, whole, with its own credit
-    expect(find(sections, 'banners:compass-map')).toMatchObject({
-      name: 'Top view of a compass on a map',
+    // Every page's banner back to the map: since 21 Dec 2026 (the user's wish) the site's own world
+    // map in the starry night style, whole, ours, so no licence or source to link
+    expect(find(sections, 'banners:world-map')).toMatchObject({
+      name: 'The world on My Planet View in the starry night style, each country in its own language',
       place: BACK_TO_MAP_PLACES,
-      author: 'Himesh Kumar Behera',
-      licence: 'CC0',
-      licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
-      source: 'https://commons.wikimedia.org/wiki/File:Top_view_of_a_compass_on_a_map_(Unsplash).jpg',
+      author: 'My Planet View',
+      licence: 'All rights reserved',
+      licenceUrl: '',
+      source: '',
       note: null,
     });
-    expect(find(sections, 'banners:compass-map').picture.src).toContain('compass-map-1600.webp');
+    expect(find(sections, 'banners:world-map').picture.src).toContain('world-map-1600.webp');
+    // The daily landmark's own banner (21 Dec 2026, the user's wish): the United States' map with
+    // its landmark models, ours too
+    expect(BACK_TO_MAP_PLACES).not.toContain('daily landmark');
+    expect(find(sections, 'banners:united-states-landmarks-map')).toMatchObject({
+      name: 'The United States on My Planet View, its states and landmark models',
+      place: 'The banner at the foot of the daily landmark game',
+      author: 'My Planet View',
+      licence: 'All rights reserved',
+      licenceUrl: '',
+      source: '',
+      note: null,
+    });
+    expect(find(sections, 'banners:united-states-landmarks-map').picture.src).toContain('united-states-landmarks-map-1485.webp');
     expect(find(sections, 'faq:papahanaumokuakea')).toBeFalsy();
     expect(find(sections, 'countries:nahanni-national-park')).toBeFalsy();
   });

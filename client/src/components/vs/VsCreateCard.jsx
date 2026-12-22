@@ -7,7 +7,7 @@ import useCountableMaps from '@/hooks/useCountableMaps';
 // Constants
 import { vsPath } from '@/utils/constants/routes';
 // Components
-import PaperCard from '@/components/common/PaperCard';
+import BoardingPass from '@/components/auth/BoardingPass';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import FormField from '@/components/ui/FormField';
@@ -15,10 +15,12 @@ import TextInput from '@/components/ui/TextInput';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 // Utils
 import { VS_DEFAULT_TITLE, VS_LIMITS } from '@/utils/vs/vsRules';
+import { VS_START } from '@/utils/vs/vsWords';
 
 /**
  * Starting a comparison (26 Nov 2026): a title and the map that counts for you, then it opens
- * with its link to send. `locked`: an unverified email address can't start one yet.
+ * with its link to send. On the site's boarding pass since 21 Dec 2026, as the challenges page's
+ * (words utils/vs/vsWords.js VS_START). `locked`: an unverified email address can't start one yet.
  */
 function VsCreateCard({ locked = false }) {
   const navigate = useNavigate();
@@ -43,29 +45,40 @@ function VsCreateCard({ locked = false }) {
   };
 
   return (
-    <PaperCard title='Start a comparison' titleId='vs-create-heading'>
-      <p className='text-sm'>
-        Compare everything with up to {VS_LIMITS.members - 1} friends: countries, landmarks, badges, flights and more, with gold, silver and bronze in each. Everyone sees names and numbers, never a map or photos.
-      </p>
-      {locked ? (
-        <p className='text-sm'>Verify your email address to start one.</p>
-      ) : (
-        <form className='grid gap-3' onSubmit={start} noValidate>
-          <FormField id='vs-new-title' label='Title' align='start'>
-            <TextInput value={title} onChange={(e) => setTitle(e.target.value)} maxLength={VS_LIMITS.title} placeholder={VS_DEFAULT_TITLE} autoComplete='off' />
-          </FormField>
-          <FormField id='vs-new-map' label='The map that counts for you' hint='One you own or edit. You can change it later.' align='start'>
-            <PlainOptionSelect value={chosen} onChange={(e) => setMapId(e.target.value)} options={maps.options} placeholder='Choose a map' />
-          </FormField>
-          <InlineAlert>{error || maps.error}</InlineAlert>
-          <div className='grid justify-items-end'>
-            <Button type='submit' busy={busy} disabled={maps.loading || !chosen}>
-              Start the comparison
-            </Button>
-          </div>
-        </form>
-      )}
-    </PaperCard>
+    // The site's boarding pass, as the challenges page's start form (21 Dec 2026, the user's wish:
+    // "this page needs its containers updated as well to match the style")
+    <section aria-labelledby='vs-create-heading' data-vs-start=''>
+      <BoardingPass
+        kicker={VS_START.kicker}
+        title={VS_START.title}
+        headingId='vs-create-heading'
+        headingLevel={2}
+        subtitle={VS_START.subtitle}
+        route={VS_START.route}
+        stub={VS_START.stub}
+        stamp={VS_START.stamp}
+        widthClassName=''
+      >
+        {locked ? (
+          <p className='text-sm'>Verify your email address to start one.</p>
+        ) : (
+          <form className='grid gap-3' onSubmit={start} noValidate>
+            <FormField id='vs-new-title' label='Title' align='start'>
+              <TextInput value={title} onChange={(e) => setTitle(e.target.value)} maxLength={VS_LIMITS.title} placeholder={VS_DEFAULT_TITLE} autoComplete='off' />
+            </FormField>
+            <FormField id='vs-new-map' label='The map that counts for you' hint='One you own or edit. You can change it later.' align='start'>
+              <PlainOptionSelect value={chosen} onChange={(e) => setMapId(e.target.value)} options={maps.options} placeholder='Choose a map' />
+            </FormField>
+            <InlineAlert>{error || maps.error}</InlineAlert>
+            <div className='grid justify-items-end'>
+              <Button type='submit' busy={busy} disabled={maps.loading || !chosen}>
+                Start the comparison
+              </Button>
+            </div>
+          </form>
+        )}
+      </BoardingPass>
+    </section>
   );
 }
 

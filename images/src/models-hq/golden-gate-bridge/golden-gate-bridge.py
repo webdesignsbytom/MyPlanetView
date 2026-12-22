@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='water')
+setup(base=False)
 rng = random.Random(1937)
 M['orange'] = material('intlOrange', '#d0432c', 0.45, vary='#c23a26', vary_scale=24, bump=0.04, bump_scale=200, metallic=0.15, coat=0.2)
 M['orangeDark'] = material('orangeDark', '#8c2a1c', 0.55)
@@ -36,39 +36,43 @@ def smooth(e0, e1, x):
     return t * t * (3 - 2 * t)
 
 
-def headland(name, side, X0, H, seed):
+HEADLANDS = ((-1, 0.9, 0.36, 1.3), (1, 0.92, 0.27, 4.1))     # Marin to the north (west on the tile), the Presidio
+
+
+def gg_land(x, y):
+    """The headlands' height above the water (0 on the strait): a ridge rising from cliffs at the water,
+    running on out to the base's edge, where the cliff carries straight down to the wood."""
     R = PLINTH_R * 0.993
-    nu, nv = 24, 44
-    bm = bmesh.new()
-    grid = []
-    for i in range(nu + 1):
-        xa = X0 + (R * 0.999 - X0) * i / nu
-        ymax = math.sqrt(max(1e-6, R * R - xa * xa))
-        row = []
-        for j in range(nv + 1):
-            v = -1 + 2 * j / nv
-            d = xa - X0
-            rise = smooth(0.0, 0.13, d)
-            ridge = math.sqrt(max(0.0, 1 - v * v))
-            taper = math.sqrt(max(0.0, 1 - ((xa - X0) / (R - X0)) ** 4))
-            bumps = 1 + 0.18 * math.sin(5.3 * v + seed) * math.sin(9.0 * d + seed * 0.7)
-            z = G - 0.008 + (H * ridge ** 0.6 * taper * bumps + 0.008) * rise
-            row.append(bm.verts.new((side * xa, v * ymax, z)))
-        grid.append(row)
-    for i in range(nu):
-        for j in range(nv):
-            q = (grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]) if side > 0 else (grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1])
-            f = bm.faces.new(q)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    for f in bm.faces:
-        f.material_index = 1 if (abs(f.normal.z) < 0.55 or f.calc_center_median().z < G + 0.05) else 0
-    tops = [(v.co.x, v.co.y, v.co.z) for row in grid[4::3] for v in row[6:-6:5]]
-    multi(name, bm, [M['hill'], M['cliff']], smooth=True)
-    return tops
+    for side, X0, H, seed in HEADLANDS:
+        xa = side * x
+        if xa <= X0:
+            continue
+        ymax = math.sqrt(max(1e-6, R * R - min(xa, R) ** 2))
+        v = max(-1.0, min(1.0, y / ymax))
+        d = xa - X0
+        rise = smooth(0.0, 0.13, d)
+        ridge = math.sqrt(max(0.0, 1 - (0.8 * v) ** 2))
+        taper = math.sqrt(max(0.0, 1 - (0.85 * min(1.0, d / (R - X0))) ** 4))
+        bumps = 1 + 0.18 * math.sin(5.3 * v + seed) * math.sin(9.0 * d + seed * 0.7)
+        return max(0.0, -0.008 + (H * ridge ** 0.6 * taper * bumps + 0.008) * rise)
+    return 0.0
 
 
-north = headland('marin', -1, 0.9, 0.36, 1.3)
-south = headland('presidio', 1, 0.92, 0.27, 4.1)
+def gg_pick(z, nz, x, y):
+    if z < 0.002:
+        return 0
+    return 2 if (nz < 0.55 or z < 0.05) else 1
+
+
+ground_tile(gg_land, [M['water'], M['hill'], M['cliff']], gg_pick, rings=340, segs=960,
+            side=lambda z, x, y: 2 if gg_land(x * 0.99, y * 0.99) > 0.004 else 0)
+south = []
+for i in range(4, 25, 3):                                  # the Presidio's trees, where the old headland's grid had them
+    xa = 0.92 + (PLINTH_R * 0.993 * 0.999 - 0.92) * i / 24
+    ymax = math.sqrt(max(1e-6, (PLINTH_R * 0.993) ** 2 - xa * xa))
+    for j in range(6, 39, 5):
+        y = (-1 + 2 * j / 44) * ymax
+        south.append((xa, y, G + gg_land(xa, y)))
 for k, (x, y, z) in enumerate(south):
     if abs(y) > 0.2 and math.hypot(x, y) < 1.36 and rng.random() < 0.5:
         (cypress if rng.random() < 0.5 else tree)(f'presidioTree{k}', x, y, h=0.16, r=0.06 if rng.random() < 0.5 else 0.035, z=z - 0.01)

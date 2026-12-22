@@ -225,4 +225,21 @@ describe('CountryListPanel', { timeout: 30000 }, () => {
     const viewer = open({ onOpenCapitals, passportHref: '/shared/ABCD-EFGH-JKMN/passport' });
     expect(viewer.panel.querySelector('[data-passport-link]').parentElement.textContent).toBe('Capital citiesOpen passport');
   });
+
+  // The flight log (22 Dec 2026, the user's wish): after Capital cities, before the passport
+  it('opens the flight log, after Capital cities', () => {
+    const onOpenFlightLog = vi.fn();
+    const all = open({ onQuickFill: vi.fn(), onOpenStrings: vi.fn(), onOpenCapitals: vi.fn(), onOpenFlightLog, passportHref: '/maps/m1/passport' });
+    const row = all.panel.querySelector('[data-passport-link]').parentElement;
+    expect(row.textContent).toBe('Tick several countriesStringsCapital citiesFlight logOpen passport');
+    expect(row.className).toContain('sm:grid-cols-2');
+    const flights = [...row.querySelectorAll('button')].find((b) => b.textContent === 'Flight log');
+    expect(flights.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    fireEvent.click(flights);
+    expect(onOpenFlightLog).toHaveBeenCalledTimes(1);
+    all.unmount();
+    // Not without it (a share link)
+    const viewer = open({ onOpenCapitals: vi.fn(), passportHref: '/shared/ABCD-EFGH-JKMN/passport' });
+    expect([...viewer.panel.querySelectorAll('button')].some((b) => b.textContent === 'Flight log')).toBe(false);
+  });
 });

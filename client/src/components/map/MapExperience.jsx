@@ -1,7 +1,7 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 // Constants
-import { MAP_PAGE_URL, VS_PAGE_URL, comparePath, mapBucketListPath, mapPassportPath, mapPath, scanPath, sharedPassportPath } from '@/utils/constants/routes';
+import { MAP_PAGE_URL, VS_PAGE_URL, comparePath, mapBucketListPath, mapPassportPath, mapPath, mapTripsPath, scanPath, sharedPassportPath } from '@/utils/constants/routes';
 // Hooks
 import useMapViewport, { useViewportZoom } from '@/hooks/useMapViewport';
 import usePhotoPage, { preloadPhotoPage } from '@/hooks/usePhotoPage';
@@ -28,7 +28,6 @@ import WorldMap from './WorldMap';
 import MapBackground from './MapBackground';
 import MapDesignStyle from './MapDesignStyle';
 import MonoPictureFilter from './MonoPictureFilter';
-import MapBanner from './MapBanner';
 import MapToolbar from './MapToolbar';
 import SlideAway from './chrome/SlideAway';
 import MenusTab from './chrome/MenusTab';
@@ -101,7 +100,6 @@ import { nearestGoal } from '@/utils/achievements/goals';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { countryMapTrips } from '@/utils/map/countryMapTrips';
 import { countsAsVisited } from '@/utils/map/visitStatus';
-import { shownSupporter } from '@/utils/plans/supporterBadge';
 import { firstVisitOfTick } from '@/utils/map/firstVisit';
 import { hasString, previousPlannedPlace, previousVisitedPlace, stringKindOf } from '@/utils/map/mapStrings';
 import { distanceUnitFor } from '@/utils/map/distanceUnits';
@@ -118,6 +116,7 @@ import { preloadBucketList } from '@/hooks/useBucketList';
 import { preloadPinDetails } from '@/utils/map/pinDetailCache';
 import { preloadFlightLog } from '@/utils/flights/flightLogCache';
 import { preloadTravelCopies } from '@/utils/travelCopies/travelCopyCache';
+import { preloadReferral } from '@/hooks/useReferral';
 import { createValueStore } from '@/utils/map/valueStore';
 import { createLoadingProgress } from '@/utils/map/loadingProgress';
 import { canEditRole, canManageRole } from '@/utils/sharing/shareRoles';
@@ -129,6 +128,7 @@ import { awardCardOptions, bucketCardOptions, collectionCardOptions, mapCardOpti
 import { mapPosterOptions } from '@/utils/poster/posterOptions';
 import { loadRangeRecap, loadYearRecap, recapHasAnything, recapYearFor } from '@/utils/recap/recap';
 import { LOOK_BACK_SHOWN_KEY, lookBackDue, ownTraveller, shownSettingFor } from '@/utils/recap/lookBacks';
+import { getTrip } from '@/api/travelApi';
 import { NOT_PHONE_QUERY } from '@/utils/layout/phone';
 import RecapTag from '@/components/recap/RecapTag';
 import AnniversaryTag from '@/components/moments/AnniversaryTag';
@@ -187,7 +187,7 @@ const initialUi = {
   // it went back to the bare map), rather than leaving it open under it, for less on the screen:
   // { panel: 'country', code } for a ticket's "Add photos" and "Plan a trip" (BACK_FROM),
   // { panel: 'countries' } for the country list's Strings and Capital cities, { panel:
-  // 'settings' } for Settings' link to Strings, and { panel: 'trips' } for the trips panel's
+  // 'settings' } for Settings' link to Strings and its "Add photos", and { panel: 'trips' } for the trips panel's
   // "Plan a new trip"
   back: null,
 };
@@ -196,7 +196,7 @@ const initialUi = {
 const BACK_FROM = {
   country: ['upload', 'planTrip'],
   countries: ['strings', 'capitals'],
-  settings: ['strings'],
+  settings: ['strings', 'upload'],
   trips: ['planTrip'],
 };
 
@@ -234,7 +234,8 @@ function uiReducer(state, action) {
       return { ...state, panel: action.panel, uploadCountry: null, planCountry: null, back: null };
     case 'fromList':
       // Strings or Capital cities from the country list, or Strings from Settings' Custom design
-      // (18 Dec 2026): closing it opens the list or Settings again
+      // (18 Dec 2026), or the upload panel from Settings' Import and download (22 Dec 2026):
+      // closing it opens the list or Settings again
       return {
         ...state,
         panel: action.panel,
@@ -310,9 +311,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   // The country under the pointer: followed by the hover postcard only (MapHoverLayer)
   const [hover] = useState(() => createValueStore(null));
   const [photosVersion, setPhotosVersion] = useState(0);
-  // Wide screens (lg) show the map's banner, while it's switched on. The map has no title tag
-  // anywhere (the user's wish, 16 Nov 2026, phones too): "Your maps" opens from the toolbar.
-  const bannerShows = useMediaQuery('(min-width: 1024px) and (min-height: 500px)') && settings.showUserBanner;
+  // The map shows no title of its own (the user's wish, 16 Nov 2026; its banner went on 23 Dec
+  // 2026, the user: "delete this banner on the top of the map"): "Your maps" opens from the toolbar.
   // The menus slid out of the way (25 Nov 2026, the user's wish: the tab on the toolbar's left
   // edge, MenusTab; every menu leaves by its closest side, components/map/chrome/SlideAway).
   // Not saved: a reload shows them. Wide screens only: phones have the Menu stamp, so a window
@@ -454,6 +454,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       preloadPinDetails(photoSource),
       userId && !shareCode ? preloadFlightLog(map.id) : null,
       canManage ? preloadTravelCopies(map.id) : null,
+      // The owner's invite link, for Settings' "A free month from you" (21 Dec 2026)
+      isOwner && userId ? preloadReferral() : null,
       userId && !shareCode ? myMaps.load(userId).catch(() => {}) : null,
       userId && !shareCode ? sharedTripList.load(userId).catch(() => {}) : null,
       preloadCountryLists(mapNowRef.current, photoSource, () => left),
@@ -477,7 +479,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       left = true;
       window.clearTimeout(cap);
     };
-  }, [map.id, canManage, canEdit, photoSource, userId, shareCode, loadingProgress]);
+  }, [map.id, canManage, canEdit, isOwner, photoSource, userId, shareCode, loadingProgress]);
 
   // The bucket list's page sends you back to tick things off (`state.openPanel`, 10 Dec 2026) or
   // to the photo album (its "My photos", 16 Dec 2026), and the email about a map deleted opens
@@ -700,23 +702,31 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       () => setQuickFillChecked(true),
     );
   }, [dataReady, welcomeChecked, welcomeOpen, askCountries, quickFillChecked, onChangeSetting]);
-  const refreshAfterQuickFill = actions?.refresh;
-  const quickFillSaved = useCallback(async () => {
-    await refreshAfterQuickFill?.();
-    checkAchievements();
-  }, [refreshAfterQuickFill, checkAchievements]);
+
+  // The celebration (CelebrationDialog; 24 Nov 2026, the user's wish): stars, the model and the
+  // passport's stamp, when the viewer's own tick or confirmed photo stamps a landmark for the
+  // first time, or they mark a country visited or lived in from its ticket, the country list or
+  // "Where have you been?" (22 Dec 2026, the user's wish: one for each country it adds). Not
+  // while `showCelebrations` is off. They queue (24 Nov 2026, the user's wish): a tick that marks
+  // a new country plays the landmark's, then the country's once it's closed. Here, above the
+  // tips, which wait for them; `celebrate` is further down.
+  const celebrationsWanted = settings.showCelebrations !== false;
+  // Each with its own number, so the next one opens afresh
+  const [celebrations, setCelebrations] = useState([]);
+  const celebrationCount = useRef(0);
+  const celebration = celebrations[0]?.value ?? null;
 
   // The tips (MapTipsDialog; 17 Nov 2026, the user's wish), once the loading screen lifts:
   // once a visit, on whichever map opens first, while the viewer's `showTips` is on. Its box
   // turns the setting off without closing it. After "Where have you been?" when that opens,
-  // and once the cookie pop-up is answered, which would otherwise cover them on a phone
-  // (26 Nov 2026, the audit).
+  // and the celebrations of what it added (22 Dec 2026), and once the cookie pop-up is
+  // answered, which would otherwise cover them on a phone (26 Nov 2026, the audit).
   const tipsWanted = settings.showTips !== false;
   const [tipsOpen, setTipsOpen] = useState(false);
   // Whether the tips have had their turn (shown, or not to show), for the Christmas pop-up below
   const [tipsSettled, setTipsSettled] = useState(false);
   useEffect(() => {
-    if (!dataReady || !quickFillChecked || quickFill || !cookiesAnswered) return;
+    if (!dataReady || !quickFillChecked || quickFill || celebration || !cookiesAnswered) return;
     if (!tipsWanted) {
       setTipsSettled(true);
       return;
@@ -736,7 +746,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         () => {},
       )
       .finally(() => setTipsSettled(true));
-  }, [dataReady, tipsWanted, quickFillChecked, quickFill, cookiesAnswered]);
+  }, [dataReady, tipsWanted, quickFillChecked, quickFill, celebration, cookiesAnswered]);
 
   // "Try the Christmas theme" (ChristmasInviteDialog; 3 Dec 2026, the user's wish: a pop-up from
   // 1 December with a picture of the snowy map): in December, for the owner or a co-owner on a
@@ -901,20 +911,6 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   const stampedLandmarks = useMemo(() => new Set([...photoStamped, ...tickedLandmarks]), [photoStamped, tickedLandmarks]);
   const setLandmarkBeen = canChange ? actions?.setLandmarkBeen : null;
 
-  // The celebration (CelebrationDialog; 24 Nov 2026, the user's wish): stars, the model and the
-  // passport's stamp, when the viewer's own tick or confirmed photo stamps a landmark for the
-  // first time, or they mark a country visited or lived in from its ticket or the country list
-  // (24 Nov 2026, the user's wish). Never for many at once ("Where have you been?"), and not
-  // while `showCelebrations` is off.
-  // What was stamped and visited before a change is read from refs, so the handlers keep
-  // their identity. They queue (24 Nov 2026, the user's wish): a tick that marks a new country
-  // plays the landmark's, then the country's once it's closed.
-  const celebrationsWanted = settings.showCelebrations !== false;
-  // Each with its own number, so the next one opens afresh
-  const [celebrations, setCelebrations] = useState([]);
-  const celebrationCount = useRef(0);
-  const celebration = celebrations[0]?.value ?? null;
-
   // "Make your own map" for someone signed out on a share link (docs/API.md "Where sign-ups
   // come from"; 10 Dec 2026, job 3): a tag in the notes column, and a card from the foot once
   // they've opened three countries, spent a minute on the map, or seen a slideshow's end
@@ -933,15 +929,18 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   useEffect(() => {
     if (ui.panel === 'country' && ui.selectedCode && canChange && celebrationsWanted) preloadOutlineDetail(ui.selectedCode);
   }, [ui.panel, ui.selectedCode, canChange, celebrationsWanted]);
+  // The celebration (its state is above, with the tips). What was stamped and visited before a
+  // change is read from refs, so the handlers keep their identity. -> a promise, settled once
+  // they're queued
   const celebrate = useCallback(
     (...next) => {
-      if (!celebrationsWanted) return;
+      if (!celebrationsWanted || !next.length) return Promise.resolve();
       // The landmarks too (its name, stamp and "Been to 6 of 58"), so it opens at its size
       // (25 Nov 2026, the user's report: it grew a little as it opened), and a small place's
       // detailed outline (17 Dec 2026, the user's report: Bali was a jagged polygon), so it
       // opens with it: waited for up to OUTLINE_WAIT_MS, after which it's drawn when here
       const outlines = Promise.all(next.map(celebrationOutlineCode).filter(Boolean).map(preloadOutlineDetail));
-      Promise.all([CelebrationDialog.preload(), preloadLandmarks(), Promise.race([outlines, wait(OUTLINE_WAIT_MS)])]).then(
+      return Promise.all([CelebrationDialog.preload(), preloadLandmarks(), Promise.race([outlines, wait(OUTLINE_WAIT_MS)])]).then(
         () => setCelebrations((queue) => [...queue, ...next.map((value) => ({ id: (celebrationCount.current += 1), value }))]),
         () => {},
       );
@@ -1090,9 +1089,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   const tickedCapitalKeys = map.tickedCapitalKeys;
   const capitalMarks = useMemo(() => ({ ticked: new Set(tickedCapitalKeys || []), onToggle: toggleCapital }), [tickedCapitalKeys, toggleCapital]);
 
-  // Photos with no country: no country panel shows them, so they get their own list
+  // Photos with no country: no country panel shows them, so they get their own list, for the
+  // map's editors alone, who give them one (21 Dec 2026, the user's wish: a visitor has no use
+  // for them), so nothing's fetched for anyone else
   const unplacedFilters = useMemo(() => ({ ...photoSource, ...UNPLACED_PHOTOS }), [photoSource]);
-  const unplaced = usePhotoPage(unplacedFilters);
+  const unplaced = usePhotoPage({ ...unplacedFilters, enabled: canEdit });
   const openUnplacedPhoto = useCallback(
     (photo) => dispatch({ type: 'openPhoto', photo, list: { filters: unplacedFilters } }),
     [unplacedFilters],
@@ -1147,6 +1148,17 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
     photosChanged();
     checkAchievements();
   }, [photosChanged, checkAchievements]);
+  // The upload panel's batch done: badges and goals asked once, and each place its photos made
+  // visited celebrated, dated by its earliest photo of the batch as the server dated it (22 Dec
+  // 2026, the user's wish: as the photo scan, a country's ticket and the country list celebrate a
+  // new country)
+  const uploadBatchDone = useCallback(
+    (newPlaces = []) => {
+      checkAchievements();
+      celebrate(...newPlaces.map(({ code, firstVisitedOn }) => ({ kind: 'country', code, status: 'VISITED', firstVisitedOn: firstVisitedOn || null })));
+    },
+    [checkAchievements, celebrate],
+  );
 
   const selectCountry = useCallback((code) => dispatch({ type: 'selectCountry', code }), []);
   const showCountry = useCallback(
@@ -1260,6 +1272,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
           itemId: item.id,
           title: item.title,
           countryCode: item.moment?.countryCode || item.countryCode || null,
+          // Its landmark, for its model (21 Dec 2026, the user's wish: only what's its own): the
+          // tick's, else the item's (ticked from another country, a mountain seen across a border)
+          landmarkId: item.moment?.landmark?.id || item.landmark?.id || null,
           photoUrl: photo?.displayUrl || photo?.thumbUrl || null,
           progress: answer.progress,
           item,
@@ -1277,6 +1292,21 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   }, [momentsChanged, checkAchievements]);
   // "I ticked something off my bucket list" as a picture to post (the user's wish)
   const shareBucket = useCallback((item, progress) => setShareCard(bucketCardOptions(item, progress, map)), [map]);
+  // A trip's picture: its stops fetched first (GET /trips/:tripId) for the route designs' legs and
+  // days (22 Dec 2026); without them (an error) the trip as the map knows it. One at a time.
+  const sharingTripRef = useRef(null);
+  const shareTrip = useCallback(
+    async (trip) => {
+      if (sharingTripRef.current) return;
+      sharingTripRef.current = trip.id;
+      const fresh = await getTrip(trip.id)
+        .then((reply) => reply.trip ?? null)
+        .catch(() => null);
+      sharingTripRef.current = null;
+      setShareCard(tripCardOptions({ ...trip, ...(fresh ? { stops: fresh.stops, startDate: fresh.startDate ?? trip.startDate, endDate: fresh.endDate ?? trip.endDate } : {}) }, map, design));
+    },
+    [map, design],
+  );
   // A state's change on a country's map moved the map's visits: the world map and the badges
   // catch up (19 Nov 2026, the audit: badges were never checked after one). Each place it brought
   // that's newly visited or lived in (the country, and first a region: Hawaii) is celebrated (27
@@ -1298,6 +1328,27 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       if (marked.length) celebrate(...marked);
     },
     [tieToPrevious, refreshMap, checkAchievements, celebrate],
+  );
+  // "Where have you been?" saved (QuickFillDialog `onSaved`): the map read again and the badges
+  // asked again, and each country it newly marked visited or lived in celebrated in turn, in the
+  // order ticked (22 Dec 2026, the user's wish: "i need the celebration animations to play for
+  // each country"), undated as from the country list. Queued before the dialog closes, so the
+  // tips (and the pop-ups after them) wait until the last is closed.
+  const quickFillSaved = useCallback(
+    async (added, ticked = []) => {
+      const before = visitsRef.current || {};
+      const marked = ticked
+        .filter(({ code, status }) => celebratesVisit(before[code] ?? null, status))
+        .map(({ code, status }) => ({
+          kind: 'country',
+          code,
+          status,
+          firstVisitedOn: visitRowsRef.current.find((v) => v.countryCode === code)?.firstVisitedOn || null,
+        }));
+      await Promise.all([refreshMap?.(), celebrate(...marked)]);
+      checkAchievements();
+    },
+    [refreshMap, celebrate, checkAchievements],
   );
 
   // A tool from the toolbar or the phone's menu: whatever was open closes (uiReducer 'tool'),
@@ -1436,6 +1487,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             onShowShortcuts={() => setShortcutsOpen(true)}
             // The strings' colours, from Custom design (18 Dec 2026): closing Strings comes back here
             onOpenStrings={canEdit ? () => dispatch({ type: 'fromList', panel: 'strings' }) : null}
+            // Import and download's "Add photos" (closing the upload panel comes back) and "Scan a
+            // folder of photos" (22 Dec 2026, the user's wish)
+            onAddPhotos={canEdit ? () => dispatch({ type: 'fromList', panel: 'upload' }) : null}
+            scanHref={canManage ? scanPath(map.id) : null}
             onClose={close}
           />
         );
@@ -1453,7 +1508,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             onOpenCapitals={() => handleToggle('capitals')}
             unplacedCount={unplacedCount}
             unplacedMore={unplacedMore}
-            onShowUnplaced={showUnplaced}
+            // The map's editors' (21 Dec 2026, the user's wish: no visitor needs it)
+            onShowUnplaced={canEdit ? showUnplaced : undefined}
             onShowBadges={openBadges}
             // Not through a share link: the card is the map of someone who's on it
             onShareCard={shareCode ? undefined : () => setShareCard(mapCardOptions(map, design))}
@@ -1506,11 +1562,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             // One person's badges only on a family's map: a couple travels together
             perPerson={map.groupType === 'FAMILY'}
             // A country's medal as a picture to post: the map's own people, never a share link
-            onShareCollection={canEdit && !shareCode ? (collection) => setShareCard(collectionCardOptions(collection)) : null}
+            onShareCollection={canEdit && !shareCode ? (collection) => setShareCard(collectionCardOptions(collection, { person: ownName })) : null}
             // An earned badge's card shares its sticker, or the medal, as the award pop-up does
             onShareBadge={
               canEdit && !shareCode
-                ? (badge) => setShareCard(awardCardOptions({ type: 'badge', key: badge.key }, { badges: achievements.badges || [], map, design }))
+                ? (badge) => setShareCard(awardCardOptions({ type: 'badge', key: badge.key }, { badges: achievements.badges || [], map, design, person: ownName }))
                 : null
             }
             onClose={close}
@@ -1535,6 +1591,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             // each closes back to the list (15 Dec 2026, the user's wish)
             onOpenStrings={canEdit ? () => dispatch({ type: 'fromList', panel: 'strings' }) : null}
             onOpenCapitals={() => dispatch({ type: 'fromList', panel: 'capitals' })}
+            // The flight log over the list, as from the statistics (22 Dec 2026, the user's wish)
+            onOpenFlightLog={shareCode || !currentUser ? null : () => setFlightLogOpen(true)}
             onClose={close}
           />
         );
@@ -1666,7 +1724,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             videoCounts={map.videoCounts || null}
             isOwner={isOwner}
             onUploaded={photosChanged}
-            onBatchDone={checkAchievements}
+            onBatchDone={uploadBatchDone}
             onClose={close}
           />
         ) : null;
@@ -1681,6 +1739,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             // The map's owner can take a group trip off it (whoever added it can too, from the trip)
             onRemoveLinked={isOwner && !mustVerify ? actions?.unlinkTrip : null}
             onFlights={canEdit ? () => setFlightLogOpen(true) : null}
+            // Every trip on a page of its own (21 Dec 2026, the user's wish), never through a share link
+            pageHref={shareCode ? null : mapTripsPath(map.id)}
             onClose={close}
           />
         );
@@ -1875,13 +1935,14 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         {christmas && settings.animatedSea ? <FallingFlakes /> : null}
         {/* Every piece of the page's furniture below slides off by its closest side while the
             menus are hidden (SlideAway, MenusTab) */}
-        {/* A country's own map has its own header there. Before the notes column, so a note is
-            drawn over the ribbon's tail where a long name brings the two together (4 Dec 2026:
-            the atlas look's bold capitals widened the banner, and its tail covered "Welcome
-            home"'s close stamp on a 1280-pixel screen) */}
-        {bannerShows && !ui.countryMap ? (
-          <SlideAway className='pointer-events-none absolute inset-x-0 top-3 grid justify-items-center'>
-            <MapBanner map={map} supporter={shownSupporter(map, settings, { role, shareCode })} />
+        {/* "Make your own travel map, free", for someone signed out on a share link, at the top
+            in the middle (a country's own map has its own header there); on a phone between the
+            goal flag and the Menu stamp, wrapping onto two lines where they leave too little
+            room. It closes for the visit (21 Dec 2026, the user's report: it sat under the flag
+            and couldn't be closed) */}
+        {inviteVisitor && !ui.countryMap ? (
+          <SlideAway className='pointer-events-none absolute inset-x-0 top-3 grid justify-items-center gap-2 phone:inset-x-15' data-map-top-middle=''>
+            <MakeYourOwnTag kind='map' code={invite?.code} closable className='phone:text-sm' />
           </SlideAway>
         ) : null}
         {/* On phones the column stops short of the Menu stamp at the top right (2.5rem, and a
@@ -1891,8 +1952,6 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         <SlideAway className='pointer-events-none absolute left-3 top-3 grid justify-items-start gap-2 phone:right-15' data-map-tags=''>
           {mustVerify ? <VerifyEmailBanner /> : null}
           {shareCode ? null : <JoinedMapNote mapName={map.name} role={role} />}
-          {/* "Make your own travel map, free", for someone signed out on a share link */}
-          {inviteVisitor && !ui.countryMap ? <MakeYourOwnTag kind='map' code={invite?.code} /> : null}
           {planBanner ? (
             <MapPlanBanner
               locked={mapLocked}
@@ -1930,7 +1989,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
                 <TripHomeTag
                   key='home'
                   trips={trips}
-                  onSharePicture={(trip) => setShareCard(tripCardOptions(trip, map, design))}
+                  onSharePicture={shareTrip}
                   onShareLink={canShare ? () => dispatch({ type: 'share', open: true }) : null}
                 />
               ) : null}
@@ -2043,14 +2102,13 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
 
         {/* Wide screens centre every panel on the screen, the map switcher too: the same space
             above and below (4.5rem, clear of the tags at the top and the zoom stamps at the
-            bottom; 6rem at the top while the map's banner shows there), and clear of the toolbar
+            bottom), and clear of the toolbar
             on the right. The wrapper has a definite height, so a panel's `nophone:max-h-full` keeps it
             on screen. On phones every panel fills the screen but for a 0.75rem margin all round, over the
             Menu stamp (17 Nov 2026, the user's wish; it started below it), and is shut with its
             own close stamp; a country's ticket fills it right to the edges (18 Nov 2026, the
             user's wish: the margin was wasted room there). The photo album has half that space
-            above and below (15 Dec 2026, the user's wish: taller), over the dimmed banner and
-            zoom stamps, and so does Life's One Shots (the same day, the user's wish: "the same
+            above and below (15 Dec 2026, the user's wish: taller), over the dimmed zoom stamps, and so does Life's One Shots (the same day, the user's wish: "the same
             size as the album container"; TALL_PANELS), each always that whole height (MapPanel
             `tall`; 17 Dec 2026, the user's wish: they changed size with what they showed), and so
             does Settings (ROOMY_PANELS), so a short screen has room for its 39rem (18 Dec 2026). */}
@@ -2075,15 +2133,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             data-map-panels=''
             className={`pointer-events-none absolute z-30 grid grid-rows-[minmax(0,1fr)] nophone:inset-x-24 nophone:z-10 nophone:grid-cols-[minmax(0,1fr)] nophone:place-items-center ${
               ui.panel === 'country' ? 'inset-0' : 'inset-3'
-            } ${
-              ROOMY_PANELS.has(ui.panel)
-                ? bannerShows
-                  ? 'nophone:bottom-9 nophone:top-12'
-                  : 'nophone:inset-y-9'
-                : bannerShows
-                  ? 'nophone:bottom-18 nophone:top-24'
-                  : 'nophone:inset-y-18'
-            }`}
+            } ${ROOMY_PANELS.has(ui.panel) ? 'nophone:inset-y-9' : 'nophone:inset-y-18'}`}
           >
             {/* A panel whose code failed to arrive says so; the next panel tries afresh */}
             <ErrorBoundary key={ui.panel} fallback={<MapPanelFallback failed onClose={close} />}>
@@ -2225,7 +2275,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
 
         {awardShare ? (
           <MapOverlayBoundary onClose={() => setAwardShare(null)}>
-            <AwardShareDialog news={awardShare} badges={achievements.badges || []} map={map} design={design} onClose={() => setAwardShare(null)} />
+            <AwardShareDialog news={awardShare} badges={achievements.badges || []} map={map} design={design} person={ownName} onClose={() => setAwardShare(null)} />
           </MapOverlayBoundary>
         ) : null}
 
@@ -2327,7 +2377,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
                 : celebration.kind === 'complete' && canEdit && !shareCode
                   ? () => {
                       closeCelebration();
-                      setShareCard(collectionCardOptions(goldCollection(celebration.code, celebration.total)));
+                      setShareCard(collectionCardOptions(goldCollection(celebration.code, celebration.total), { person: ownName }));
                     }
                   : null
             }

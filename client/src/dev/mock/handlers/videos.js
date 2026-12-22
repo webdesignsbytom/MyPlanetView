@@ -4,7 +4,8 @@
 import { deny, fail, ok, route } from '../mockAdapter';
 import { placeOnMap } from '@/utils/map/ukNations';
 import { getDb, me, newId } from '../store';
-import { atLeast, countryExists, mapRole, markVisited, photoDetail, tripRole } from '../views';
+import { atLeast, countryExists, mapRole, markPhotoPlace, photoDetail, tripRole } from '../views';
+import { photoDay } from '../photoDay';
 import { LOCKED_MAP_MESSAGE, VIDEO_CONTENT_TYPES, VIDEO_MAX_BYTES, VIDEO_MESSAGES, countryCapDetails, countryCapProblem, isMapLocked, limitDetails, videoNotAllowed } from '../plans';
 import { firstPosition, setShotAt } from '../photoOrder';
 import { MOCK_CONVERT_MS, convertMockVideo, createMockStreamUpload, deleteMockStreamVideo, mockStreamVideo } from '../stream';
@@ -124,8 +125,9 @@ export function registerVideoRoutes() {
     db.photos.push(photo);
     tickets.delete(body.ticket);
     convertMockVideo(ticket.uid, { seconds: ticket.durationS });
-    markVisited(photo.mapId, photo.countryCode, 'PHOTO');
+    // Its country visited, dated by the day it was recorded where that's earlier, as the server
+    const newPlace = markPhotoPlace(photo.mapId, photo.countryCode, photoDay({ takenAt: photo.takenAt }));
     const role = ticket.tripId ? tripRole(target.trip) : mapRole(target.map);
-    return ok({ photo: photoDetail(photo, atLeast(role, 'EDITOR') ? role : 'EDITOR') }, 201);
+    return ok({ photo: photoDetail(photo, atLeast(role, 'EDITOR') ? role : 'EDITOR'), newPlace }, 201);
   });
 }

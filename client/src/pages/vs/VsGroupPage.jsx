@@ -8,13 +8,14 @@ import AppPageShell from '@/components/common/AppPageShell';
 import VsDetail from '@/components/vs/VsDetail';
 
 // One Vs mode comparison (signed in, and in it): the medal table, everything compared, the
-// badges, the link, your map and the starter's changes (VsDetail).
+// badges, the link, your map and the starter's changes (VsDetail). As wide as Vs mode's own page,
+// under its top (21 Dec 2026, the user's wish: "now this page need style updates").
 function VsGroupPage() {
   const { groupId } = useParams();
   return (
     <>
       <AppPageHead route={VS_GROUP_PAGE_URL} />
-      <AppPageShell width='max-w-3xl' mainProps={{ 'aria-labelledby': 'vs-page-heading' }}>
+      <AppPageShell width='max-w-[104rem]' mainProps={{ 'aria-labelledby': 'vs-page-heading' }}>
         <VsDetail groupId={groupId} />
       </AppPageShell>
     </>

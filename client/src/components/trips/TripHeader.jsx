@@ -1,8 +1,9 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 // Icons
-import { FaPen, FaShareAlt, FaTrashAlt } from 'react-icons/fa';
-import { FiArrowLeft, FiCalendar, FiCheck, FiClock, FiList, FiNavigation, FiUsers } from 'react-icons/fi';
+import { FaPen, FaPlus, FaShareAlt, FaTrashAlt } from 'react-icons/fa';
+import { FiArrowLeft, FiCalendar, FiCheck, FiClock, FiGlobe, FiList, FiMapPin, FiNavigation, FiUsers } from 'react-icons/fi';
+import { IoClose } from 'react-icons/io5';
 // Api
 import { putTripTravellers, updateTrip } from '@/api/travelApi';
 // Constants
@@ -11,7 +12,9 @@ import { mapPath } from '@/utils/constants/routes';
 import '@/styles/stubTicket.css';
 // Components
 import TripTravellerChips from './TripTravellerChips';
-import TicketPartHeading from './TicketPartHeading';
+import TripCompanionField, { CompanionTags } from './TripCompanions';
+import TicketPartHeading from '@/components/common/TicketPartHeading';
+import TripHeroPrint from './TripHeroPrint';
 import Button from '@/components/common/Button';
 import GoldSwash from '@/components/common/GoldSwash';
 import InlineAlert from '@/components/common/InlineAlert';
@@ -22,6 +25,7 @@ import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 // Utils
 import { TRIP_STATUS_LABELS, tripPeopleLabel } from '@/utils/trips/tripStatus';
 import { tripDatesOf } from '@/utils/trips/tripDates';
+import { tripPlacesWords } from '@/utils/trips/tripPlaces';
 import { NAVY_PILL, NAVY_PILL_ICON } from '@/utils/layout/navyPill';
 
 // The editors' form, loaded when editing starts: share links never download it (19 Nov 2026, the audit)
@@ -55,14 +59,22 @@ const STATUS_ICONS = { PLANNED: FiClock, ACTIVE: FiNavigation, COMPLETED: FiChec
 // both ends, `myMaps` (TripMyMaps: the trip on your own maps), each half headed by its icon on a
 // gold rubber stamp. Editors edit the trip on a card of its own in the ticket's place
 // (`data-trip-edit-card`), so the h1 stays; the buttons go while the form shows.
-// Every change hands back the whole trip. Beside the way back, "All trips" (`onShowTrips`) lists
-// the map's other trips (15 Dec 2026, the user's report: "im stuck on this one page").
+// Every change hands back the whole trip. Beside the way back, "All trips" (`tripsHref`) opens the
+// map's trips page (15 Dec 2026, the user's report: "im stuck on this one page"; a dialog until 21
+// Dec 2026, the user's wish: "a new page for all trips. That we go to if we click the button on the
+// individual trip page").
 // `locked`: an editor whose email address isn't verified yet; the note says why the buttons are missing.
 // `travelDesk`: the Travel Desk's button, for everyone (share-link visitors too).
-function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged, onShare, onDelete, onShowTrips = null, travelDesk = null, myMaps = null }) {
+// `picture`: one of the trip's photos (hooks/useTripHeroPhoto.js), on a print beside the title from
+// lg, under it before (21 Dec 2026, the user's wish: "a image on the right in the hero taken from the
+// trips photo list, a random one each time"); none while it's editing or there's none.
+function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged, onShare, onDelete, tripsHref = null, travelDesk = null, myMaps = null, picture = null }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState(null);
   const [savingTravellers, setSavingTravellers] = useState(false);
+  // The box for someone who came along, opened by the "Who went" heading's round plus
+  const [addingCompanion, setAddingCompanion] = useState(false);
+  const companionFieldId = useId();
 
   const changeTravellers = async (travellerIds) => {
     setSavingTravellers(true);
@@ -77,17 +89,40 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
     }
   };
 
+  // The people who came along who aren't on the map, the whole list (21 Dec 2026, the user's
+  // wish); false when it couldn't be saved, so the box keeps the name typed
+  const changeCompanions = async (companions) => {
+    setSavingTravellers(true);
+    setError(null);
+    try {
+      const { trip: updated } = await updateTrip(trip.id, { companions });
+      onChanged(updated);
+      return true;
+    } catch (err) {
+      setError(err.friendlyMessage || 'That change could not be saved.');
+      return false;
+    } finally {
+      setSavingTravellers(false);
+    }
+  };
+
   const backLink = linkToMap && trip.canOpenMap && trip.mapName;
   // Only the map's owner and editors may delete it (the server's canDelete); not someone added to the trip alone
   const canDelete = canEdit && trip.canDelete && onDelete;
   const tools = !editing && (canEdit || canDelete);
   const shared = !editing && (travelDesk || onShare);
+  const shown = !editing && Boolean(picture);
   const dates = tripDatesOf(trip);
   const role = ROLE_SUMMARY[trip.role] || null;
   const StatusIcon = STATUS_ICONS[trip.status] || FiCheck;
+  // Where it went, under the title: its stops' places and their continents (21 Dec 2026)
+  const places = tripPlacesWords(trip.stops);
+  const companions = trip.companions || [];
 
-  // Who's on it, while not editing; the ticket also holds the trip on your own maps (`myMaps`)
-  const who = !editing && Boolean(trip.travellers?.length || error || locked);
+  // Who's on it, while not editing, and for its editors the round plus to add someone who came
+  // along who isn't on the map; the ticket also holds the trip on your own maps (`myMaps`)
+  const who = !editing && Boolean(trip.travellers?.length || companions.length || canEdit || error || locked);
+  const peopleLabel = tripPeopleLabel(trip.status);
   const ticket = who || Boolean(myMaps);
 
   return (
@@ -101,11 +136,11 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
                   <FiArrowLeft aria-hidden='true' className={TOP_ICON} />
                   Back to {trip.mapName}
                 </Link>
-                {onShowTrips ? (
-                  <button type='button' onClick={onShowTrips} aria-haspopup='dialog' className={TOP_LINK} data-all-trips=''>
+                {tripsHref ? (
+                  <Link to={tripsHref} className={TOP_LINK} data-all-trips=''>
                     <FiList aria-hidden='true' className={TOP_ICON} />
                     All trips
-                  </button>
+                  </Link>
                 ) : null}
               </nav>
             ) : (
@@ -128,7 +163,8 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
           </div>
         ) : null}
 
-        <div className={`grid items-end gap-5 ${shared ? 'sm:grid-cols-[minmax(0,1fr)_auto]' : ''}`}>
+        <div className={`grid items-center gap-8 ${shown ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-12' : ''}`}>
+        <div className={`grid items-end gap-5 ${shared && !shown ? 'sm:grid-cols-[minmax(0,1fr)_auto]' : ''}`}>
           <div className='grid min-w-0 justify-items-start gap-3'>
             <LinedKicker size='small' line='bg-ground-gold' className='text-ground-gold'>
               <span className='grid grid-flow-col items-center gap-2' data-trip-status={trip.status}>
@@ -143,6 +179,26 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
               {trip.title}
             </h1>
             <GoldSwash className='h-4 w-44 text-ground-gold sm:w-56' />
+            {places ? (
+              <p className='grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 text-lg' data-trip-places=''>
+                <FiMapPin aria-hidden='true' className='translate-y-0.5 text-ground-gold' />
+                <span>
+                  <span data-trip-countries=''>{places.places}</span>
+                  {places.continents ? (
+                    <>
+                      <span aria-hidden='true' className='px-2 text-ground-gold'>
+                        ·
+                      </span>
+                      <span className='sr-only'>, in </span>
+                      <span data-trip-continents=''>
+                        <FiGlobe aria-hidden='true' className='me-1.5 inline align-[-0.125em] text-ground-gold' />
+                        {places.continents}
+                      </span>
+                    </>
+                  ) : null}
+                </span>
+              </p>
+            ) : null}
             {dates || role ? (
               <p className='grid grid-flow-col items-center justify-start gap-2 text-lg' data-trip-dates=''>
                 {dates ? <FiCalendar aria-hidden='true' className='text-ground-gold' /> : null}
@@ -163,10 +219,12 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
             </div>
           ) : null}
         </div>
+        {shown ? <TripHeroPrint photo={picture} tripTitle={trip.title} /> : null}
+        </div>
       </header>
 
       {editing ? (
-        <PaperCard as='div' className='paper-fields' bodyClassName='gap-5' data-trip-edit-card=''>
+        <PaperCard as='div' bodyClassName='gap-5' data-trip-edit-card=''>
           <section className='grid gap-3' aria-labelledby='trip-edit-heading'>
             <h2 id='trip-edit-heading' className='text-xl uppercase tracking-wide text-atlas-title'>
               Edit trip
@@ -195,20 +253,45 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
         >
           {who ? (
             <div className='grid content-start gap-4 px-6 py-6 sm:px-8' data-trip-people-part='who'>
-              {/* The chips' own legend names them; this is its picture */}
-              {trip.travellers?.length ? (
-                <TicketPartHeading aria-hidden='true' icon={<FiUsers />}>
-                  {tripPeopleLabel(trip.status)}
-                </TicketPartHeading>
+              {/* The chips' own legend names them; this is its picture. Beside it, for the trip's
+                  editors, the round plus to add someone who came along who isn't on the map (21
+                  Dec 2026, the user's wish), a red cross while its box is open */}
+              {trip.travellers?.length || companions.length || canEdit ? (
+                <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3'>
+                  <TicketPartHeading aria-hidden='true' icon={<FiUsers />}>
+                    {peopleLabel}
+                  </TicketPartHeading>
+                  {canEdit ? (
+                    <MapIconButton
+                      quiet={!addingCompanion}
+                      danger={addingCompanion}
+                      small
+                      label={addingCompanion ? 'Stop adding people' : 'Add someone who came along'}
+                      expanded={addingCompanion}
+                      controls={addingCompanion ? companionFieldId : undefined}
+                      onClick={() => setAddingCompanion((on) => !on)}
+                      data-trip-add-companion={addingCompanion ? 'cancel' : ''}
+                    >
+                      {addingCompanion ? <IoClose aria-hidden='true' /> : <FaPlus aria-hidden='true' />}
+                    </MapIconButton>
+                  ) : null}
+                </div>
               ) : null}
               <TripTravellerChips
                 travellers={trip.travellers}
                 selectedIds={trip.travellerIds || []}
                 onChange={canEdit ? changeTravellers : undefined}
                 disabled={savingTravellers}
-                legend={tripPeopleLabel(trip.status)}
+                legend={peopleLabel}
                 legendClassName='sr-only'
-              />
+              >
+                {companions.length ? (
+                  <CompanionTags names={companions} onChange={canEdit ? changeCompanions : undefined} saving={savingTravellers} />
+                ) : null}
+              </TripTravellerChips>
+              {canEdit && addingCompanion ? (
+                <TripCompanionField id={companionFieldId} names={companions} onChange={changeCompanions} saving={savingTravellers} />
+              ) : null}
               <InlineAlert>{error}</InlineAlert>
               {locked ? <VerifyFirstNote action='change this trip, its stops, moments or photos' /> : null}
             </div>

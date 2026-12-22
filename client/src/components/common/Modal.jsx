@@ -25,10 +25,9 @@ import { useAtlasLook } from '@/components/site/siteLook';
 // (its first row). `widest` (the photo viewer too): 72rem, room for a big picture. `roomy` (the
 // share dialog, 17 Dec 2026, the user's design): 42rem, room for its picture of the map beside its
 // name, with `plainTitle` (PaperStripHeader's: the title bigger, in cream, not in capitals).
-// `split` (the share dialog too, the same day: "why does opening the slideshow one lose the map
-// part at the top"): beyond a phone, its body's first child stays put and only its second scrolls
-// (that child scrolls itself); on a phone, where there's no room to keep it, the whole body
-// scrolls as usual. Never anchored, so a part folding open never scrolls it by itself.
+// (`split`, the share dialog's top kept put while its rows scrolled on their own, 17 Dec 2026, went
+// on 21 Dec 2026, the user's wish: "i dont like the section at the bottom having a scroll bar. the
+// whole component should scroll instead. except the header fixed at the top", as every dialog does.)
 // `fixedBody` (the share dialog's loading stamp, the same day: "the loading container … should be
 // the same shape and size as the open modal"): the body's one row, as Tailwind classes
 // (`grid-rows-[minmax(0,32rem)]`): that tall, less where the screen is shorter, never scrolling.
@@ -43,8 +42,12 @@ import { useAtlasLook } from '@/components/site/siteLook';
 // id that draws the dialog's top, a picture across its whole width with the title in it (an h2
 // with that id). No title strip: the body starts with it, edge to edge, and it scrolls away with
 // the body; the close stamp stays in the dialog's top right corner over it.
-// `narrow` (the trip planner; 19 Dec 2026, the user's design): 28rem, a tall card as drawn.
-const WIDTHS = { narrow: 'max-w-md', usual: 'max-w-lg', roomy: 'max-w-2xl', wide: 'max-w-4xl', widest: 'max-w-6xl' };
+// `planner` (the trip planner, 23 Dec 2026, the user's wish: "slightly wider on large screens"): narrow's
+// 28rem, 36rem from a laptop's width up, and always the same height (52rem, or the screen's): the
+// steps change what's inside, never the card (the user: "fix them all to the size of the first one"),
+// the second row of its body (the form) filling what the cover leaves.
+// `narrow` (earlier the trip planner; 19 Dec 2026, the user's design): 28rem, a tall card as drawn.
+const WIDTHS = { narrow: 'max-w-md', planner: 'max-w-md lg:max-w-xl', usual: 'max-w-lg', roomy: 'max-w-2xl', wide: 'max-w-4xl', widest: 'max-w-6xl' };
 
 function Modal({
   title,
@@ -54,10 +57,15 @@ function Modal({
   widest = false,
   roomy = false,
   narrow = false,
+  planner = false,
   plainTitle = false,
-  split = false,
   fixedBody = null,
   fill = false,
+  // On a phone (with `fill`, the dialog the screen's height) its body's content at least as tall
+  // as the body, so a last row can sit at the bottom (the year in travel's Back and Next; 22 Dec
+  // 2026, the user's wish). A 1fr row, never minmax(100%, auto): that one stayed the body's height
+  // and a taller slide ran past it, its bottom padding left behind ("i cant scroll down all the way")
+  stretchBody = false,
   fit = false,
   closeOutside = true,
   bare = false,
@@ -80,9 +88,9 @@ function Modal({
         aria-modal='true'
         aria-labelledby={titleId}
         data-atlas-card={atlas ? '' : undefined}
-        className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge paper-fields rounded-lg bg-paper-cream'} relative grid max-h-full ${bare || hero ? 'grid-rows-[minmax(0,1fr)]' : 'grid-rows-[auto_minmax(0,1fr)]'} overflow-hidden text-colour4 ${
-          fit ? 'max-w-full' : `w-full ${WIDTHS[widest ? 'widest' : wide ? 'wide' : roomy ? 'roomy' : narrow ? 'narrow' : 'usual']}`
-        } ${fill ? 'phone:h-full' : ''}`}
+        className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge rounded-lg bg-paper-cream'} relative grid max-h-full ${bare || hero ? 'grid-rows-[minmax(0,1fr)]' : 'grid-rows-[auto_minmax(0,1fr)]'} overflow-hidden text-colour4 ${
+          fit ? 'max-w-full' : `w-full ${WIDTHS[widest ? 'widest' : wide ? 'wide' : roomy ? 'roomy' : planner ? 'planner' : narrow ? 'narrow' : 'usual']}`
+        } ${fill ? 'phone:h-full' : ''} ${planner ? 'h-[min(100%,52rem)]' : ''}`}
       >
         {hero ? (
           // On the dialog, not in the body, so it stays in its corner while the body scrolls
@@ -112,12 +120,9 @@ function Modal({
           className={`grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] gap-4 ${fit ? 'px-4 pb-4' : 'px-5 pb-6'} sideways:pb-3 ${hero ? 'pt-0' : `sideways:pt-3 ${bare ? 'pt-4' : 'pt-5'}`} ${
             fixedBody
               ? `overflow-hidden ${fixedBody}`
-              : `content-start overflow-y-auto overscroll-contain ${
-                  split ? '[overflow-anchor:none] nophone:grid-rows-[auto_minmax(0,1fr)] nophone:content-stretch nophone:overflow-hidden' : ''
-                }`
+              : `content-start overflow-y-auto overscroll-contain ${planner ? 'grid-rows-[auto_1fr]' : ''} ${stretchBody ? 'phone:grid-rows-[1fr]' : ''}`
           }`}
           data-modal-body=''
-          data-split={split ? '' : undefined}
         >
           {hero ? (
             // Edge to edge: out over the body's padding at both sides

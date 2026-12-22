@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1854)
 M['penaRed'] = material('penaRed', '#b8473a', 0.8, vary='#a83f33', vary_scale=24, bump=0.08, bump_scale=200)
 M['penaYellow'] = material('penaYellow', '#e5b74c', 0.8, vary='#d9aa42', vary_scale=24, bump=0.08, bump_scale=200)
@@ -42,7 +42,7 @@ def H(x, y):
     return ground(x / S, y / S) * S * rim
 
 
-land = terrain('peak', H, [M['forestFloor'], M['granitePeak']], lambda z, nz, x, y: 1 if nz < 0.35 else 0, rings=180, segs=440)
+land = ground_tile(H, [M['forestFloor'], M['granitePeak']], lambda z, nz, x, y: 1 if nz < 0.35 else 0, rings=320, segs=900)
 BEFORE = set(bpy.data.objects)
 
 

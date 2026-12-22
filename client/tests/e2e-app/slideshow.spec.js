@@ -313,6 +313,27 @@ test.describe('Slideshows', () => {
   // 19 Dec 2026, the user's report: with the page full screen (the phone menu's Full screen, the F
   // key), leaving the show's full screen took the page's away too, a phone's bars coming back. So
   // inside the page's the show only fills the screen, and never asks the browser
+  test('a control at the foot turns burgundy while it is held down, and back when let go', async ({ page }) => {
+    // The main button's burgundy top, --atlas-red-top (21 Dec 2026, the user's report: you
+    // couldn't tell a press did anything)
+    const BURGUNDY = 'rgb(116, 32, 21)';
+    const fill = (button) => button.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await openMap(page);
+    const show = await playMyWorld(page);
+    // Not Pause: pressed, it's renamed Play
+    for (const name of ['Next', '5 seconds a photo']) {
+      const button = show.getByRole('button', { name, exact: true });
+      await expect(button).toHaveAttribute('data-press-flash', '');
+      const before = await fill(button);
+      expect(before).not.toBe(BURGUNDY);
+      await button.hover();
+      await page.mouse.down();
+      await expect.poll(() => fill(button)).toBe(BURGUNDY);
+      await page.mouse.up();
+      await expect.poll(() => fill(button)).not.toBe(BURGUNDY);
+    }
+  });
+
   test('the show’s full screen leaves the page’s own full screen alone', async ({ page }) => {
     const fullOne = () => page.evaluate(() => (document.fullscreenElement ? document.fullscreenElement.getAttribute('role') || document.fullscreenElement.tagName : 'none'));
     await openMap(page);

@@ -7,7 +7,7 @@ import PricingExtraMaps from '@/components/pricing/PricingExtraMaps';
 import PricingFeature from '@/components/pricing/PricingFeature';
 import PricingGifts from '@/components/pricing/PricingGifts';
 import PricingHero from '@/components/pricing/PricingHero';
-import { HERO_POSTMARK_FEET, HERO_POSTMARK_LEFT_INWARD, HERO_POSTMARK_RIGHT_INWARD } from '@/components/common/PageHero';
+import { HERO_POSTMARK_LEFT_INWARD, HERO_POSTMARK_RIGHT_INWARD } from '@/components/common/PageHero';
 import PricingCompare from '@/components/pricing/PricingCompare';
 import PricingChoose from '@/components/pricing/PricingChoose';
 import PricingQuestions from '@/components/pricing/PricingQuestions';
@@ -21,6 +21,7 @@ import {
   compareRows,
   everyPlanFeatures,
   everyPlanHighlights,
+  extraMaps,
   planTickets,
   pricingCta,
   pricingHero,
@@ -109,10 +110,11 @@ describe('PricingPlanCard', () => {
     expect([...container.querySelectorAll('li')].some((li) => li.textContent === 'Ad free')).toBe(false);
   });
 
-  it('signed in, every plan goes to the account page, and "Choose" until the plan is known', () => {
+  it('signed in, every plan goes to the account page’s plan card, and "Choose" until the plan is known', () => {
     const premium = renderPage(<PricingPlanCard ticket={ticket('PREMIUM')} />, { auth: signedIn() });
     expect(linkText(premium.container)).toBe(`Choose ${PLANS.PREMIUM.name}`);
-    expect(premium.container.querySelector('a').getAttribute('href')).toBe('/account');
+    // Its card, never the page's top (21 Dec 2026, the user's report)
+    expect(premium.container.querySelector('a').getAttribute('href')).toBe('/account#account-plan-heading');
     expect(premium.container.textContent).toContain(price('PREMIUM', 'MONTH'));
     premium.unmount();
     const free = renderPage(<PricingPlanCard ticket={ticket('FREE')} />, { auth: signedIn() });
@@ -132,6 +134,15 @@ describe('PricingPlanCard', () => {
     const higher = renderPage(<PricingPlanCard ticket={ticket('PREMIUM')} currentPlan='REGULAR' />, { auth: signedIn() });
     expect(linkText(higher.container)).toBe(`Choose ${PLANS.PREMIUM.name}`);
     expect(higher.container.querySelector('a').className).toContain('btn-poster');
+  });
+
+  it('a plan below one given as a membership has no button; its stamp stays', () => {
+    const lower = renderPage(<PricingPlanCard ticket={ticket('REGULAR')} currentPlan='PREMIUM' planSource='COMPLIMENTARY' />, { auth: signedIn() });
+    expect(lower.container.querySelector('a')).toBe(null);
+    expect(lower.container.querySelector('[data-ticket-stub] [data-barcode]')).not.toBe(null);
+    lower.unmount();
+    const paid = renderPage(<PricingPlanCard ticket={ticket('REGULAR')} currentPlan='PREMIUM' planSource='STRIPE' />, { auth: signedIn() });
+    expect(linkText(paid.container)).toBe(`Move to ${PLANS.REGULAR.name}`);
   });
 
   it('signed out, a plan passed in changes nothing', () => {
@@ -218,6 +229,15 @@ describe('PricingPlans', () => {
     expect(getBilling).toHaveBeenCalledTimes(1);
     const labels = [...container.querySelectorAll('article a')].map((a) => a.textContent);
     expect(labels).toEqual([`Move to ${PLANS.FREE.name}`, 'Your plan', `Choose ${PLANS.PREMIUM.name}`]);
+  });
+
+  it('signed in with First Class given as a membership, only its own card has a button', async () => {
+    getBilling.mockResolvedValue({ plan: 'PREMIUM', source: 'COMPLIMENTARY' });
+    const { container } = renderPage(<PricingPlans />, { auth: signedIn() });
+    await waitFor(() => expect(container.querySelector('[data-current-plan] h3')?.textContent).toBe(PLANS.PREMIUM.name));
+    const links = [...container.querySelectorAll('article a')];
+    expect(links.map((a) => a.textContent)).toEqual(['Your plan']);
+    expect(links[0].getAttribute('href')).toBe('/account#account-plan-heading');
   });
 
   it('signed in on Economy, the paid plans offer a trial, which goes to Stripe’s Checkout', async () => {
@@ -391,6 +411,17 @@ describe('PricingExtraMaps', () => {
     expect(stamp.getAttribute('aria-hidden')).toBe('true');
     expect(stamp.getAttribute('class')).not.toContain('absolute');
   });
+
+  it('draws the free maps as a gold label inside its sentence', () => {
+    // 21 Dec 2026, the user's wish: "3 maps free needs to be highlighted or something so it stands out"
+    const { container } = render(<PricingExtraMaps />);
+    const label = container.querySelector('strong[data-free-maps]');
+    expect(label.textContent).toBe(`${FREE_MAPS} maps free`);
+    expect(label.className).toContain('bg-(--atlas-gold)');
+    expect(label.className).toContain('whitespace-nowrap');
+    // Still one sentence for screen readers and search engines
+    expect(label.closest('p').textContent).toBe(extraMaps.intro);
+  });
 });
 
 describe('PricingGifts', () => {
@@ -442,17 +473,19 @@ describe('PricingHero', () => {
     const prints = container.querySelector('[data-pricing-prints]');
     expect(prints.getAttribute('aria-hidden')).toBe('true');
     expect([...prints.querySelectorAll('[data-pricing-print]')].map((print) => print.dataset.pricingPrint)).toEqual(['fanjingshan', 'trunk-bay']);
-    // and two more (20 Dec 2026, the user's wishes): a green "All aboard" with wavy lines in the
-    // middle of the left print's top edge, and a blue "Bon voyage" across their feet
-    expect([...prints.querySelectorAll('[data-pricing-postmark]')].map((mark) => mark.dataset.pricingPostmark)).toEqual(['pass', 'plans', 'aboard', 'voyage']);
+    // and two country stamps, each its print's country (22 Dec 2026, the user's wish: "a combination
+    // of these country stamps and the little stamps"): China's for Fanjingshan, in the middle of the
+    // left print's top edge, and the United States' for Trunk Bay, across their feet
+    expect([...prints.querySelectorAll('[data-pricing-postmark]')].map((mark) => mark.dataset.pricingPostmark)).toEqual(['pass', 'plans']);
+    expect([...prints.querySelectorAll('[data-pricing-hero-stamp]')].map((mark) => mark.dataset.pricingHeroStamp)).toEqual(['CN', 'US']);
     // On phones moved in diagonally towards the prints, as About's (20 Dec 2026, the user's wish)
     const place = (name) => prints.querySelector(`[data-pricing-postmark="${name}"]`).getAttribute('class').split(/\s+/);
     for (const part of HERO_POSTMARK_LEFT_INWARD.split(' ')) expect(place('pass')).toContain(part);
     for (const part of HERO_POSTMARK_RIGHT_INWARD.split(' ')) expect(place('plans')).toContain(part);
-    expect(place('aboard')).toEqual(expect.arrayContaining(['postmark-green', 'sm:left-[31%]', 'sm:top-[8%]', '-translate-x-1/3', '-translate-y-1/2']));
-    expect(prints.querySelector('[data-pricing-postmark="aboard"]').getAttribute('viewBox')).toBe('0 0 300 200');
-    for (const part of HERO_POSTMARK_FEET.split(' ')) expect(place('voyage')).toContain(part);
-    expect(place('voyage')).toContain('postmark-blue');
+    const china = prints.querySelector('[data-pricing-hero-stamp="CN"]').getAttribute('class').split(/\s+/);
+    expect(china).toEqual(expect.arrayContaining(['sm:left-[31%]', 'sm:top-[8%]', '-translate-x-1/2', '-translate-y-1/2', 'stamp-cream-in-dark']));
+    expect(prints.querySelector('[data-pricing-hero-stamp="CN"]').textContent).toContain('CHINA');
+    expect(prints.querySelector('[data-pricing-hero-stamp="US"]').getAttribute('class')).toContain('stamp-cream-in-dark');
     // 19 Dec 2026, the user's wish: Cradle Mountain is never to be used on the site again
     expect(container.innerHTML).not.toContain('tasmanian-wilderness');
   });
@@ -507,6 +540,10 @@ describe('PricingCompare', () => {
     const heads = [...container.querySelectorAll('thead th[data-compare-plan]')];
     expect(heads.map((th) => th.getAttribute('scope'))).toEqual(['col', 'col', 'col']);
     expect(heads.map((th) => th.textContent)).toEqual(['EconomyFree', 'Business£4.00 a monthpaid yearly', 'First Class£5.34 a monthpaid yearly']);
+    // "What you get" as big as the plans' names (21 Dec 2026, the user's wish)
+    const whatYouGet = container.querySelector('thead th[data-compare-heading] span span');
+    expect(whatYouGet.textContent).toBe('What you get');
+    expect(`block ${whatYouGet.className}`).toBe(heads[0].querySelector('span').className);
     const rows = [...container.querySelectorAll('tbody tr')];
     expect(rows.map((tr) => tr.dataset.compareRow)).toEqual(compareRows.map((row) => row.id));
     for (const tr of rows) {
@@ -582,7 +619,8 @@ describe('PricingQuestions', () => {
   it('is the FAQ page’s card and rows, every answer in the first render, and links to the FAQ’s plans', () => {
     const { container } = renderPage(<PricingQuestions />);
     const card = container.querySelector('section[data-pricing-questions]');
-    expect(card.className).toContain('faq-card');
+    expect(card.className).toContain('atlas-card');
+    expect(card.hasAttribute('data-faq-card')).toBe(true);
     expect(container.querySelector('#pricing-questions-heading').textContent).toBe('Questions about the plans');
     expect(card.textContent).toContain(`${pricingQuestions.items.length} questions`);
     const items = [...container.querySelectorAll('[data-pricing-question] article.faq-question')];

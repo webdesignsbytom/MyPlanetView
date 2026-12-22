@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1132)
 S = 0.023
 TURN = math.radians(-20.0)
@@ -110,7 +110,7 @@ def pick(z, nz, x, y):
     return 0
 
 
-land = terrain('ground', lambda x, y: height(x / S, y / S) * S, [M['lawn'], M['skell'], M['mudBank'], M['garth'], M['gravel']], pick, rings=200, segs=600)
+land = ground_tile(lambda x, y: height(x / S, y / S) * S, [M['lawn'], M['skell'], M['mudBank'], M['garth'], M['gravel']], pick, rings=300, segs=900)
 BEFORE = set(bpy.data.objects)
 STONE, DARKSTONE, RECESS = bmesh.new(), bmesh.new(), []
 

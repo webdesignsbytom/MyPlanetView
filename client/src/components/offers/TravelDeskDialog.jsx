@@ -7,7 +7,7 @@ import useCountryGuides from '@/hooks/useCountryGuides';
 // Components
 import Modal from '@/components/common/Modal';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import TravelDeskShelf from './TravelDeskShelf';
 import TravelDeskWhenToGo from './TravelDeskWhenToGo';
 // Utils
@@ -55,10 +55,7 @@ function TravelDeskDialog({ countryCodes, trip = null, guideOnPage = null, onClo
 
       {error ? <InlineAlert>{error}</InlineAlert> : null}
       {loading && !offers.length ? (
-        <div className='grid place-items-center py-6' role='status'>
-          <LoadingSpinner md />
-          <span className='sr-only'>Fetching the offers…</span>
-        </div>
+        <PanelEmptyState busy shape='card' icon={<FaPlane />} title='Fetching the offers…' />
       ) : null}
       {!loading && !error && !shelves.length ? (
         <p className='text-sm'>No partner offers for {place || 'this trip'} yet. Have a look another time.</p>

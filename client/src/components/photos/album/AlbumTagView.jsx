@@ -199,7 +199,7 @@ function AlbumTagView({ source, tags = null, tagsLoading = false, tagsError = nu
     );
   }
   return (
-    <div className='grid min-h-0 grid-cols-[minmax(13rem,17rem)_minmax(0,1fr)] gap-5' data-album-search='' data-album-columns=''>
+    <div className='grid min-h-0 grid-cols-[minmax(15rem,20rem)_minmax(0,1fr)] gap-5' data-album-search='' data-album-columns=''>
       <div className='grid min-h-0 content-start overflow-y-auto border-r border-atlas-gold-muted/50 pb-4 pr-4' data-album-list=''>
         {tagList}
       </div>

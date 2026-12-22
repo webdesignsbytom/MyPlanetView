@@ -12,6 +12,11 @@ import '@/styles/prints.css';
 // one size, the main content is a little smaller")
 export const UNDER_HERO_WIDTH = 'w-full justify-self-center lg:w-3/4';
 
+// The room between the parts under the hero, and above the first: About's (21 Dec 2026, the
+// user's wish: the daily landmark's parts were closer together than About's, "make the gaps match
+// other pages so we are uniform"). For a page whose parts go straight in one grid.
+export const UNDER_HERO_GAPS = 'gap-16 pt-6 sm:gap-20 lg:pt-10';
+
 // Where a postmark goes (the page's own, given as `postmark`): over the front print's top corner,
 // its lines running off the right
 export const POSTMARK_PLACE = 'absolute right-0 top-[-5%] w-[30%]';
@@ -53,6 +58,90 @@ const SIDE_PRINTS = [
   '-ml-[4%] w-[104%] rotate-[5deg] lg:col-start-3 lg:ml-0 lg:w-full lg:translate-y-[8%]',
 ];
 
+// Three smaller prints either side (six `pictures`, the left side's three from the top, then the
+// right side's; the daily landmark's, 21 Dec 2026, the user's wish: "3 smaller images on each side
+// of the text"): from sm each side a box with its three stepping down it in a zigzag, tilted
+// apart, the middle one, nearest the words, the biggest and in front of the other two (the same
+// day, the user's wish: "make the middle images bigger"); the right side's the left's turned round.
+// Under the words (sm to lg) the two boxes side by side
+const SIDE_CLUSTERS = {
+  left: ['sm:left-0 sm:top-0 sm:w-[62%] sm:-rotate-6', 'z-10 sm:right-0 sm:top-[25%] sm:w-[78%] sm:rotate-[4deg]', 'sm:left-[4%] sm:top-[64%] sm:w-[60%] sm:-rotate-2'],
+  right: ['sm:right-0 sm:top-[1%] sm:w-[62%] sm:rotate-6', 'sm:z-10 sm:left-0 sm:top-[27%] sm:w-[78%] sm:-rotate-[4deg]', 'sm:right-[4%] sm:top-[65%] sm:w-[60%] sm:rotate-3'],
+};
+// On a phone (below sm) five of the six in one box under the words, laid out from its middle (the
+// same day, the user's wish: "on small screens i think we will need just 5 images and arranged from
+// the center"): the left side's middle print the biggest, in the middle and in front, the others
+// in the corners round it, each tilted outwards; the left side's bottom one left out. By picture,
+// as `pictures` come
+const PHONE_FIVE = [
+  'max-sm:left-0 max-sm:top-0 max-sm:w-[46%] max-sm:-rotate-6',
+  'max-sm:left-[19%] max-sm:top-[26%] max-sm:w-[62%] max-sm:rotate-1',
+  'max-sm:hidden',
+  'max-sm:right-0 max-sm:top-[2%] max-sm:w-[46%] max-sm:rotate-6',
+  'max-sm:bottom-[1%] max-sm:left-[1%] max-sm:w-[46%] max-sm:rotate-3',
+  'max-sm:bottom-0 max-sm:right-[1%] max-sm:w-[46%] max-sm:-rotate-3',
+];
+// The one a phone leaves out
+const PHONE_LEFT_OUT = 2;
+// Each side's box from sm; on a phone it steps aside (`contents`), so its prints and stamps are
+// placed in the one box round them all
+const CLUSTER_BOX = { left: 'lg:col-start-1 lg:justify-self-end', right: 'lg:col-start-3 lg:justify-self-start' };
+// How wide each is drawn: from lg about 260px beside the words (the middle ones 330px), from sm
+// under a third of the screen; on a phone the middle one 62% of it, the corners' 46%
+const CLUSTER_PRINT_SIZES = [
+  '(min-width: 1024px) 260px, (min-width: 640px) 30vw, 46vw',
+  '(min-width: 1024px) 330px, (min-width: 640px) 36vw, 62vw',
+  '(min-width: 1024px) 260px, (min-width: 640px) 30vw, 46vw',
+  '(min-width: 1024px) 260px, (min-width: 640px) 30vw, 46vw',
+  '(min-width: 1024px) 330px, (min-width: 640px) 36vw, 46vw',
+  '(min-width: 1024px) 260px, (min-width: 640px) 30vw, 46vw',
+];
+
+// Two prints either side (four `pictures`, the left side's two from the top, then the right
+// side's; Vs mode's, 21 Dec 2026, the user's wish: "make it 4 images in both"): from sm each side a
+// square box, the top print out towards the page's edge and the lower one nearer the words, in
+// front and a little bigger, just overlapping its corner; the right side's the left's turned round.
+// Under the words (sm to lg) the two boxes side by side
+const SIDE_PAIRS = {
+  left: ['sm:left-0 sm:top-0 sm:w-[72%] sm:-rotate-6', 'z-10 sm:right-0 sm:top-[45%] sm:w-[76%] sm:rotate-3'],
+  right: ['sm:right-0 sm:top-[2%] sm:w-[72%] sm:rotate-6', 'z-10 sm:left-0 sm:top-[47%] sm:w-[76%] sm:-rotate-3'],
+};
+// On a phone (below sm) the four in one box under the words, two rows of two as the FAQ's (the
+// lower row over the upper, each row's prints just overlapping): the two sides' top prints the top
+// row, their lower ones the bottom row. By picture, as `pictures` come
+const PHONE_FOUR = [
+  'max-sm:left-0 max-sm:top-0 max-sm:w-[50%] max-sm:-rotate-6',
+  'max-sm:left-[2%] max-sm:top-[46%] max-sm:w-[50%] max-sm:rotate-2',
+  'max-sm:right-0 max-sm:top-[3%] max-sm:w-[50%] max-sm:rotate-3',
+  'max-sm:right-[1%] max-sm:top-[49%] max-sm:w-[52%] max-sm:-rotate-2',
+];
+// How wide each is drawn: from lg about 320px beside the words, from sm about a third of the
+// screen, on a phone half of it
+const PAIR_PRINT_SIZES = '(min-width: 1024px) 340px, (min-width: 640px) 36vw, 52vw';
+
+// The sides' layouts by how many pictures there are: how many a side, their places from sm and on a
+// phone, each side's box, the phone's one box, how wide each is drawn and the one a phone leaves out
+const SIDE_GROUPS = {
+  4: {
+    perSide: 2,
+    places: SIDE_PAIRS,
+    phone: PHONE_FOUR,
+    box: 'aspect-square max-w-[28rem]',
+    phoneBox: 'max-sm:aspect-[8/5]',
+    sizes: () => PAIR_PRINT_SIZES,
+    leftOut: null,
+  },
+  6: {
+    perSide: 3,
+    places: SIDE_CLUSTERS,
+    phone: PHONE_FIVE,
+    box: 'aspect-[5/6] max-w-[26rem]',
+    phoneBox: 'max-sm:aspect-[10/9]',
+    sizes: (at) => CLUSTER_PRINT_SIZES[at],
+    leftOut: PHONE_LEFT_OUT,
+  },
+};
+
 // The h1: a page's own name, large on one line from sm (the bucket list's), or a name of someone's
 // own (a map's, the passport's), smaller and wrapping, never wider than the page. Its usual size by
 // width in rem, drawn smaller where its widest word (on one line, the whole title) wouldn't fit
@@ -85,7 +174,14 @@ const PRINT_SIZES = '(min-width: 1024px) 560px, 60vw';
  * 'top', or a 'third' of the way down beside them (the FAQ's, 19 Dec 2026, the user's wish). `printsAt` 'sides' (Vs mode's, 19 Dec
  * 2026, the user's wish: "like the bucket list page, but with text in the center and a image
  * either side") puts the words in the middle, centred, and the first two prints either side of
- * them from `lg`, under them side by side before. `titleSize` 'own' sets a title of someone's
+ * them from `lg`, under them side by side before (a comparison's own title with `titleSize` 'own', 21
+ * Dec 2026); with six `pictures`, three smaller ones either side from `sm` (the daily landmark's, 21
+ * Dec 2026, SIDE_CLUSTERS), each side's own stamps (`sidePostmarks`, `{ left, right }`) placed in
+ * its box, so they stay on their prints; on a phone five of them laid out from the middle of one
+ * box (PHONE_FIVE), where each stamp needs a `max-sm:` place of its own in that box, and a z-index
+ * over the prints' (the middle print is `z-10`). Four `pictures` are two either side the same way
+ * (Vs mode's, 21 Dec 2026, SIDE_PAIRS), on a phone two rows of two in one box (PHONE_FOUR), the
+ * lower prints `z-10`. `titleSize` 'own' sets a title of someone's
  * own smaller (the passport's map name, 19 Dec 2026); `children` go under the lines (the
  * passport's "Switch passport" and its links, the user's wish: "with the drop down menu in the
  * hero"). A page may lay its prints out its own way: `printPlaces`, a class per print (back to
@@ -93,7 +189,8 @@ const PRINT_SIZES = '(min-width: 1024px) 560px, 60vw';
  * Dec 2026). `centredOnPhones` centres the words below sm, where they stand alone over the prints
  * (the FAQ's, 20 Dec 2026, the user's wish: "On phones the faq hero might as well have centered
  * text"). `name` names its data-* attributes (data-<name>-hero, -prints, -print), so each page's
- * tests find their own.
+ * tests find their own. `trail` goes over the kicker (the month pages' Breadcrumbs, 21 Dec 2026,
+ * as a country guide's top has them).
  */
 function PrintsHero({
   name,
@@ -105,15 +202,17 @@ function PrintsHero({
   linesId,
   pictures,
   postmark,
+  sidePostmarks = null,
   photoAspect = '3/2',
   wordsAt = 'middle',
   printsAt = 'right',
   printPlaces = null,
   printsBox = null,
   centredOnPhones = false,
+  trail = null,
   children = null,
 }) {
-  if (printsAt === 'sides') return <SidesHero {...{ name, headingId, kicker, title, lines, linesId, pictures, postmark, photoAspect }} />;
+  if (printsAt === 'sides') return <SidesHero {...{ name, headingId, kicker, title, titleSize, lines, linesId, pictures, postmark, sidePostmarks, photoAspect }} />;
   const layout = printPlaces ? { box: printsBox || PRINT_LAYOUTS[2].box, places: printPlaces } : PRINT_LAYOUTS[pictures.length] || PRINT_LAYOUTS[2];
   // Drawn back to front, so the front one is over the others
   const drawn = [...pictures].reverse();
@@ -123,6 +222,7 @@ function PrintsHero({
   const words = (
     // In from the page's edge as a card's words are, below lg (ground-inset)
     <div className={`ground-inset grid min-w-0 ${align} gap-5 lg:gap-6 ${at.column}`} data-words-align={centredOnPhones ? 'centred-on-phones' : 'start'}>
+      {trail}
       <LinedKicker line='bg-ground-gold'>{kicker}</LinedKicker>
       <h1
         id={headingId}
@@ -171,8 +271,12 @@ function PrintsHero({
 // one and the prints in the outer two of the same row, through a subgrid (the prints' box over the
 // whole row, see-through to presses, so the words stay selectable); before lg the words, then the
 // two prints side by side under them
-function SidesHero({ name, headingId, kicker, title, lines, linesId, pictures, postmark, photoAspect }) {
+function SidesHero({ name, headingId, kicker, title, titleSize, lines, linesId, pictures, postmark, sidePostmarks, photoAspect }) {
   const [left, right] = pictures;
+  // Four or six: a box of prints either side (SIDE_GROUPS); else one print each side
+  const group = SIDE_GROUPS[pictures.length] || null;
+  // A name of someone's own (a comparison's, 21 Dec 2026) wraps in the middle column
+  const own = titleSize === 'own';
   return (
     <header
       {...{ [`data-${name}-hero`]: '' }}
@@ -182,8 +286,8 @@ function SidesHero({ name, headingId, kicker, title, lines, linesId, pictures, p
         <LinedKicker line='bg-ground-gold'>{kicker}</LinedKicker>
         <h1
           id={headingId}
-          className={`${HERO_TITLE_SIZE_CLASS} font-bold leading-none text-ground-title focus:outline-none sm:whitespace-nowrap`}
-          style={heroTitleSizes(title, TITLE_SIZES.large.fit)}
+          className={`${HERO_TITLE_SIZE_CLASS} ${own ? TITLE_SIZES.own.className : 'sm:whitespace-nowrap'} font-bold leading-none text-ground-title focus:outline-none`}
+          style={heroTitleSizes(title, own ? { ...TITLE_SIZES.own.fit, line: 'middle' } : TITLE_SIZES.large.fit)}
         >
           {title}
         </h1>
@@ -200,11 +304,41 @@ function SidesHero({ name, headingId, kicker, title, lines, linesId, pictures, p
       <div
         aria-hidden='true'
         {...{ [`data-${name}-prints`]: '' }}
-        className='pointer-events-none relative grid grid-cols-2 items-center gap-0 px-2 sm:px-10 lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:grid-cols-subgrid lg:gap-12 lg:px-0'
+        className={`pointer-events-none relative grid grid-cols-2 items-center gap-0 px-2 sm:px-10 lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:grid-cols-subgrid lg:gap-12 lg:px-0 ${
+          // On a phone one box of them all, with room under it for the stamps hanging off its foot
+          group ? `max-sm:mb-10 max-sm:block ${group.phoneBox} max-sm:w-full max-sm:max-w-md max-sm:justify-self-center max-sm:px-0` : ''
+        }`}
       >
-        {[left, right].filter(Boolean).map((picture, index) => (
-          <HeroPrint key={picture.key} name={name} picture={picture} photoAspect={photoAspect} position='relative' className={SIDE_PRINTS[index]} />
-        ))}
+        {group
+          ? [
+              ['left', 0],
+              ['right', group.perSide],
+            ].map(([side, first]) => (
+              <div
+                key={side}
+                className={`relative ${group.box} w-full justify-self-center max-sm:contents ${CLUSTER_BOX[side]}`}
+                {...{ [`data-${name}-side`]: side }}
+              >
+                {pictures.slice(first, first + group.perSide).map((picture, index) => (
+                  <HeroPrint
+                    key={picture.key}
+                    name={name}
+                    picture={picture}
+                    photoAspect={photoAspect}
+                    className={`${group.phone[first + index]} ${group.places[side][index]}`}
+                    sizes={group.sizes(first + index)}
+                    // Not fetched on a phone, where it isn't shown
+                    lazy={first + index === group.leftOut}
+                  />
+                ))}
+                {sidePostmarks?.[side] ?? null}
+              </div>
+            ))
+          : [left, right]
+              .filter(Boolean)
+              .map((picture, index) => (
+                <HeroPrint key={picture.key} name={name} picture={picture} photoAspect={photoAspect} position='relative' className={SIDE_PRINTS[index]} />
+              ))}
         {postmark}
       </div>
     </header>
@@ -214,14 +348,16 @@ function SidesHero({ name, headingId, kicker, title, lines, linesId, pictures, p
 // One print: the photo on an off-white card with a deckle edge (styles/prints.css), its shadow on
 // the element round it, as a mask clips one. Placed by its class (`position` 'absolute', or
 // 'relative' for one in the flow); About lays out its own
-export function HeroPrint({ name, picture, photoAspect, className, position = 'absolute', lazy = false }) {
+export function HeroPrint({ name, picture, photoAspect, className, position = 'absolute', lazy = false, sizes = PRINT_SIZES }) {
   return (
     <div className={`deckle-shadow ${position} ${className}`} {...{ [`data-${name}-print`]: picture.key }}>
       <div className='deckle-print deckle-print-hero'>
         <div className={`${PHOTO_ASPECTS[photoAspect] || PHOTO_ASPECTS['3/2']} overflow-hidden bg-atlas-deep`}>
-          <picture>
-            <source type='image/avif' srcSet={picture.avif} sizes={PRINT_SIZES} />
-            <img src={picture.src} srcSet={picture.webp} sizes={PRINT_SIZES} alt='' decoding='async' loading={lazy ? 'lazy' : undefined} className='block size-full object-cover' />
+          {/* Filling the frame, so a photo of another shape is cropped to it (the month pages' guide
+              photos, 21 Dec 2026), never leaving a strip of the frame's navy */}
+          <picture className='block size-full'>
+            <source type='image/avif' srcSet={picture.avif} sizes={sizes} />
+            <img src={picture.src} srcSet={picture.webp} sizes={sizes} alt='' decoding='async' loading={lazy ? 'lazy' : undefined} className='block size-full object-cover' />
           </picture>
         </div>
       </div>

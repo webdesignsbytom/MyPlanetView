@@ -7,6 +7,7 @@ import { createPhoto, presignPhoto } from '@/api/travelApi';
 import { readPhotoMeta } from './readPhotoMeta';
 import { ORIGINAL_TYPES, PRINT_MAX_BYTES, isHeic, makePhotoCopies } from './makePhotoCopies';
 import { putFiles } from './putFile';
+import { takenDay } from './takenDay';
 
 const MB = 1024 * 1024;
 // The server's caps (server mediaConstants.js PHOTO_MAX_BYTES)
@@ -28,7 +29,8 @@ export const LOCKED_MAP = "This map isn't paid for, so it can't take new photos.
  * before anything uploads (409). `uploadRules` is `{ keepsOriginals, locked }`; without
  * it, the original is kept. An import (utils/import/) gives `importedFrom`, the photo's key
  * (one photo per key on a map), and `fallbackTakenAt`, the date when the file has none.
- * Resolves { photo, hadLocation }; rejects with a message people can read.
+ * Resolves { photo, hadLocation, thumb } (`thumb` the 400 px copy's blob); rejects with a
+ * message people can read.
  */
 export async function uploadPhoto({ mapId, tripId, file, countryCode, uploadRules = null, importedFrom, fallbackTakenAt, onStage, onProgress }) {
   if (uploadRules?.locked) throw new Error(LOCKED_MAP);
@@ -74,10 +76,12 @@ export async function uploadPhoto({ mapId, tripId, file, countryCode, uploadRule
   const keys = await putFiles(files, uploads, onProgress);
 
   onStage?.('saving');
-  const { photo } = await createPhoto(mapId, {
+  const { photo, newPlace = null } = await createPhoto(mapId, {
     photoId,
     tripId: tripId || undefined,
     takenAt: meta.takenAt || fallbackTakenAt || undefined,
+    // The day as the camera wrote it, for its country's first visit (the server's utils/photoDay.js)
+    takenOn: takenDay(meta.takenAt) || undefined,
     importedFrom,
     latitude: hadLocation ? meta.latitude : undefined,
     longitude: hadLocation ? meta.longitude : undefined,
@@ -87,5 +91,8 @@ export async function uploadPhoto({ mapId, tripId, file, countryCode, uploadRule
     variants: files.map((f) => ({ size: f.size, key: keys[f.size], width: f.width, height: f.height })),
   });
 
-  return { photo, hadLocation };
+  // `thumb`: the small copy it made (400 px), for a preview on the page with nothing fetched
+  // (the photo scan's, 22 Dec 2026); `newPlace`: the place it made visited, else null (the map
+  // page celebrates it)
+  return { photo, hadLocation, thumb: copies.thumb.blob, newPlace };
 }

@@ -10,6 +10,7 @@ import AlbumMenu from '@/components/photos/album/AlbumMenu';
 import AlbumSidebar from '@/components/photos/album/AlbumSidebar';
 import AlbumFolderCards from '@/components/photos/album/AlbumFolderCards';
 import AlbumPhotoTile from '@/components/photos/album/AlbumPhotoTile';
+import AlbumPhotoRow, { AlbumRowHeadings } from '@/components/photos/album/AlbumPhotoRow';
 import usePhotoSearchResults from '@/hooks/usePhotoSearchResults';
 
 vi.mock('@/hooks/usePhotoSearchResults', () => ({ default: vi.fn() }));
@@ -160,6 +161,121 @@ describe('AlbumSidebar', () => {
     fireEvent.click(second);
     expect(onSelect).toHaveBeenCalled();
   });
+
+  // 22 Dec 2026, the user's wish: Life's One Shots' tickets, with "more room for a photo"
+  it('draws each row as a slim ticket, its photo filling the stub, its icon a gold stamp', () => {
+    const { container } = render(
+      <AlbumSidebar
+        name='date'
+        label='Years and months'
+        rows={[
+          { key: '2025', label: '2025', sub: '4 photos', picture: '/y.jpg', chevron: 'down', expanded: true, current: true, onSelect: vi.fn(), data: { 'data-album-date': '2025' } },
+          { key: '2025-07', label: 'July', sub: '3 photos', picture: '/m.jpg', nested: true, chevron: 'right', onSelect: vi.fn(), data: { 'data-album-date': '2025-07' } },
+          { key: 'all', label: 'Every photo', icon: <span data-icon />, onSelect: vi.fn(), data: { 'data-album-date': 'all' } },
+        ]}
+      />,
+    );
+    const [year, month, all] = container.querySelectorAll('li');
+    for (const ticket of [year, month, all]) {
+      expect(ticket.className.split(' ')).toEqual(expect.arrayContaining(['stub-ticket', 'stub-ticket-slim', 'relative', 'overflow-hidden']));
+      // A notch at each end of the perforation, and the ticket's dashed line drawn over the photo
+      expect(ticket.querySelectorAll('.stub-ticket-notch')).toHaveLength(2);
+      expect(ticket.querySelector('[data-ticket-line]').className).toContain('stub-ticket-line');
+    }
+    // The one showing burgundy, the rest lighter when pointed at
+    expect(year.className).toContain('stub-ticket-chosen');
+    expect(year.className).not.toContain('stub-ticket-link');
+    expect(month.className).toContain('stub-ticket-link');
+    // The photo fills the stub to the ticket's edge, with no frame; the stub is a big one
+    const stub = year.querySelector('[data-album-row-stub]');
+    expect(stub.getAttribute('data-album-row-stub')).toBe('photo');
+    expect(stub.className).toContain('border-dashed');
+    expect(stub.className).toContain('min-h-20');
+    expect(stub.querySelector('img').className.split(' ')).toEqual(expect.arrayContaining(['absolute', 'inset-0', 'object-cover']));
+    expect(stub.querySelector('img').className).not.toContain('border');
+    expect(year.querySelector('button').className).toContain('grid-cols-[7.5rem_minmax(0,1fr)_auto]');
+    // A year's month is a smaller ticket, set in under it
+    expect(month.className.split(' ')).toContain('ml-6');
+    expect(month.querySelector('button').className).toContain('grid-cols-[5rem_minmax(0,1fr)_auto]');
+    // No photo: its icon as a tilted gold rubber stamp
+    expect(all.querySelector('[data-album-row-stub]').getAttribute('data-album-row-stub')).toBe('icon');
+    expect(all.querySelector('[data-icon]').parentElement.className.split(' ')).toEqual(expect.arrayContaining(['border-double', 'border-atlas-gold', '-rotate-12']));
+    // Its name is still just its words
+    expect(year.querySelector('button').textContent).toBe('20254 photos');
+    expect(year.querySelector('button').getAttribute('aria-expanded')).toBe('true');
+  });
+});
+
+// 22 Dec 2026, the user's pick from the design lab, "option 8": the table's columns, the ticket's look
+describe('AlbumPhotoRow', () => {
+  const photo = {
+    id: 'p1',
+    kind: 'PHOTO',
+    caption: 'Inside the Colosseum',
+    thumbUrl: '/p1.jpg',
+    takenAt: '2025-07-03T08:15:00.000Z',
+    tripId: 't1',
+    tags: ['ancient Rome', 'ruins', 'summer', 'stone', 'arches'],
+  };
+  const tripName = (id) => (id === 't1' ? 'Italian summer' : null);
+
+  it('is a slim ticket, its photo filling the stub behind a punched perforation', () => {
+    const { container } = render(<AlbumPhotoRow photo={photo} place='Colosseum, Italy' onPress={vi.fn()} />);
+    const ticket = container.querySelector('[data-album-photo-row]');
+    expect(ticket.className.split(' ')).toEqual(expect.arrayContaining(['stub-ticket', 'stub-ticket-slim', 'stub-ticket-link', 'overflow-hidden']));
+    expect(ticket.querySelectorAll('.stub-ticket-notch')).toHaveLength(2);
+    expect(ticket.querySelector('[data-ticket-line]')).not.toBeNull();
+    expect(ticket.querySelector('[data-album-row-stub]').className).toContain('border-dashed');
+    expect(ticket.querySelector('[data-album-row-photo] img').getAttribute('src')).toBe('/p1.jpg');
+    expect(screen.getByRole('button', { name: /^Open / })).toBeTruthy();
+  });
+
+  it('where it has room, its words each in its column under the headings', () => {
+    const { container } = render(
+      <>
+        <AlbumRowHeadings />
+        <AlbumPhotoRow photo={photo} place='Colosseum, Italy' onPress={vi.fn()} wide tripName={tripName} />
+      </>,
+    );
+    const headings = container.querySelector('[data-album-row-headings]');
+    expect(headings.getAttribute('aria-hidden')).toBe('true');
+    expect([...headings.children].map((cell) => cell.textContent)).toEqual(['Photo', 'Name', 'Where', 'Taken', 'Trip', 'Tags']);
+    const button = container.querySelector('[data-album-photo]');
+    // The headings and the row share their columns
+    const columns = (el) => el.className.split(' ').find((name) => name.startsWith('grid-cols-'));
+    expect(columns(button)).toBe(columns(headings));
+    expect(container.querySelector('[data-album-photo-row]').getAttribute('data-album-photo-row')).toBe('wide');
+    const cells = [...button.children].slice(1).map((cell) => cell.textContent);
+    expect(cells.slice(0, 4)).toEqual(['Inside the Colosseum', 'Colosseum, Italy', '3 Jul 2025', 'Italian summer']);
+    // Three tags, then how many more
+    expect(cells[4]).toBe('ancient Romeruinssummer+2');
+  });
+
+  it('narrower, its words stacked; a photo with no day taken says when it was added, and a dash for what it lacks', () => {
+    const { container, rerender } = render(<AlbumPhotoRow photo={photo} place='Colosseum, Italy' onPress={vi.fn()} tripName={tripName} />);
+    const button = container.querySelector('[data-album-photo]');
+    expect(container.querySelector('[data-album-photo-row]').getAttribute('data-album-photo-row')).toBe('stacked');
+    expect(button.textContent).toContain('Taken 3 Jul 2025');
+    expect(button.textContent).toContain('Italian summer');
+    const added = { id: 'p2', kind: 'PHOTO', thumbUrl: '/p2.jpg', countryCode: 'FR', takenAt: null, addedAt: '2026-12-21T10:00:00Z' };
+    rerender(<AlbumPhotoRow photo={added} place='France' onPress={vi.fn()} wide tripName={tripName} />);
+    const cells = [...container.querySelector('[data-album-photo]').children].slice(1).map((cell) => cell.textContent);
+    // Its name is its place, so the place isn't said twice
+    expect(cells).toEqual(['France', '–', 'Added 21 Dec 2026', '–', '–']);
+  });
+
+  it('while photos are chosen, a tick on its photo and the brighter gold edge', () => {
+    const onPress = vi.fn();
+    const { container, rerender } = render(<AlbumPhotoRow photo={photo} selecting onPress={onPress} />);
+    const button = container.querySelector('[data-album-photo]');
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(container.querySelector('[data-album-row-check]').getAttribute('data-album-row-check')).toBe('');
+    fireEvent.click(button);
+    expect(onPress).toHaveBeenCalledWith(photo);
+    rerender(<AlbumPhotoRow photo={photo} selecting chosen onPress={onPress} />);
+    expect(container.querySelector('[data-album-row-check]').getAttribute('data-album-row-check')).toBe('chosen');
+    expect(container.querySelector('[data-album-photo-row]').className).toContain('stub-ticket-you');
+  });
 });
 
 describe('AlbumFolderCards', () => {
@@ -207,15 +323,22 @@ describe('AlbumPhotoTile', () => {
     const tile = container.querySelector('[data-album-photo="p1"]');
     expect(tile.getAttribute('aria-label')).toMatch(/^Choose /);
     expect(tile.getAttribute('aria-pressed')).toBe('true');
-    // Its white frame kept, a gold ring round it
-    expect(tile.className.split(' ')).toEqual(expect.arrayContaining(['border-photo-white', 'ring-2', 'ring-atlas-gold-bright']));
+    // A white ring just inside its edge (never gold: 22 Dec 2026, the user's wish), drawn over the photo (no frame, so none outside it)
+    const ring = tile.querySelector('[data-album-chosen-ring]');
+    expect(ring.className.split(' ')).toEqual(expect.arrayContaining(['ring-inset', 'ring-photo-white']));
+    expect(tile.lastElementChild).toBe(ring);
   });
 
-  // 19 Dec 2026, the user's wish: the landmark cards' white frame, but never at an angle
-  it('is a print in the landmark cards’ white frame, straight and square', () => {
+  it('has no ring when not chosen', () => {
+    const { container } = render(<AlbumPhotoTile photo={photo} selecting onPress={vi.fn()} />);
+    expect(container.querySelector('[data-album-chosen-ring]')).toBeNull();
+  });
+
+  // 21 Dec 2026, the user's wish: no white frame, the photo edge to edge, square and straight
+  it('is the photo alone, edge to edge, straight and square, raised when focused', () => {
     const { container } = render(<AlbumPhotoTile photo={photo} onPress={vi.fn()} />);
     const classes = container.querySelector('[data-album-photo="p1"]').className.split(' ');
-    expect(classes).toEqual(expect.arrayContaining(['border-4', 'border-photo-white', 'shadow-paper']));
-    expect(classes.filter((name) => /rotate|rounded|ring/.test(name))).toEqual([]);
+    expect(classes.filter((name) => /border|shadow|rotate|rounded|ring/.test(name))).toEqual([]);
+    expect(classes).toContain('focus-visible:z-10');
   });
 });

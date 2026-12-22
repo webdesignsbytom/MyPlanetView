@@ -17,6 +17,7 @@ The detail docs:
 
 Last updated: 20 Dec 2026.
 
+1. Special category of seen animals? nudibranch?  
 
 ## 1. Going live, in order
 
@@ -33,7 +34,7 @@ Last updated: 20 Dec 2026.
 6. Decide EU VAT with an accountant: see [business/VAT.md](business/VAT.md). It also decides whether the euro prices include VAT.
 7. Get a web licence for the travel font (SF Comic Script), or choose another face ([launch/LAUNCH-CHECKLIST.md](launch/LAUNCH-CHECKLIST.md) section 1).
 8. Confirm the posters, map style pictures and logo are yours to publish.
-9. Replace the home page's AI collage (also the print shop's sample picture): give Claude the new picture (LAUNCH-CHECKLIST section 1). Then build the rest of the home page, with words under the hero saying what the site is: see [seo/reports/2026-12-19.md](seo/reports/2026-12-19.md) section 2.1.
+9. Replace the home page's AI collage (also the print shop's sample picture): give Claude the new picture (LAUNCH-CHECKLIST section 1). Then build the rest of the home page, with words under the hero saying what the site is: the h1, sections and wording agreed on 21 Dec 2026 are in [business/SELLING-POINTS.md](business/SELLING-POINTS.md) "The home page" (the footer back, light and dark modes, the screenshots from the showcase account); see also [seo/reports/2026-12-19.md](seo/reports/2026-12-19.md) section 2.1.
 10. Check the operator details the legal page prints (`constants.js`).
 11. Check every claim on the Home, About, FAQ and Pricing pages is true, each page's description says what it answers, and `links.js` has your real profile links (or none).
 
@@ -85,7 +86,6 @@ Last updated: 20 Dec 2026.
 
 ### Promo material and the weeks before launch
 42. Make the promo material: see [launch/PROMO-MATERIAL.md](launch/PROMO-MATERIAL.md). In the same session, take the pictures of the site that the site itself shows (the founding members' card's is a stand-in until then): see [design/SITE-PICTURES.md](design/SITE-PICTURES.md).
-   - For the showcase account's photos of every page (planned 20 Dec 2026: Hannah's three maps), four passport photos, made with an image generator or found: Hannah (about 34), Ben (about 36), Joel (about 8) and Claire (about 5). Head and shoulders, facing the camera, plain light background, even light, upright, at least 900 × 1200 pixels, named `hannah.jpg`, `ben.jpg`, `joel.jpg` and `claire.jpg`, in `Design Files\MyPlanetView\showcase-photos\passport\`.
 43. Make the first 30 videos: see [launch/LAUNCH-VIDEOS.md](launch/LAUNCH-VIDEOS.md).
 44. Submit to BetaList 4 to 6 weeks before launch.
 45. Contact creator wave 1, 3 to 4 weeks before launch (PROMO-MATERIAL section 8), and link each creator's own account on their code (the admin's promo codes page, "Creator's account").
@@ -108,6 +108,7 @@ None of these holds the launch up: each has a default in the code.
 - **What an offer link tells the partner:** keep sending a planned trip's first stop and dates (as built), or send only the country.
 - **The capital cities checklist's defaults** (job 19, built 10 Dec 2026 with them): each of a country's several capitals ticked on its own, territories and the UK nations' capitals counted apart from the UN's 193, nothing in the passport, and Israel's, Palestine's and Western Sahara's capitals held back until the guides' Israel and Palestine wording is read (so the count reaches 192 of 193 at most until then). Say if any should differ.
 - **Pressing through the landmark models on a country's map:** a press on a model's see-through parts goes to the state under it (the model itself still opens its card), or every press goes through and the card opens only from the list (WAITING-ON-YOU.md section 7). Until then, the whole picture opens the model's card.
+- **Audit 2's defaults:** a 30-day life for the "On this day" photo links, the guides' poster share pictures, the security policy's new subdomains and the rest (WAITING-ON-YOU.md section 8). Until then, as built.
 
 ## 3. Your proofreading
 
@@ -125,6 +126,9 @@ None of these holds the launch up: each has a default in the code.
 ## 5. Ideas not built yet
 
 None of these is agreed or scheduled.
+
+**The map's look**
+- Quick colour options for the map's countries: Scandi soft and Sunset first, picked in one press (FEATURE-PLAN.md "Quick colour options for the map's countries"; pictures in `Design Files/MyPlanetView/Quick map colours/`).
 
 **Selling and keeping members**
 - Count who reaches a limit: the admin overview counts the free accounts that hit a plan limit, and how many then paid.
@@ -154,7 +158,6 @@ None of these is agreed or scheduled.
 - The 3D models on the world map when zoomed in really far; the hidden ones on the country maps once zoomed in far enough not to overlap; perhaps on the landmark cards and passport stamps.
 - Christmas map extras: a bow instead of the star; the poster, share card and year recap in a Christmas look; snow "pillows" on each country, if they can be made fast; other seasons later.
 - Photos on the country maps: a photo's location marks its state, and shows as a dot (editors only).
-- The supporter badge as a rendered enamel pin, if the live site turns out slow on real phones.
 
 **Photos, trips and keepsakes**
 - Photo albums by place inside a country, so Bali's photos aren't just Indonesia's: by state or province, by town, or the pins as albums ([feature-plan.md](feature-plan.md)).

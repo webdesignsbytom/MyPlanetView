@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useState } from 'react';
+import { FiDownload } from 'react-icons/fi';
 // Components
 import Button from '@/components/common/Button';
 // Utils
@@ -71,7 +72,7 @@ function RecapStories({ options, shareText = '' }) {
                 <img
                   src={story.url}
                   alt={`Story ${i + 1} of ${stories.length}: ${story.label}`}
-                  className='w-full border-2 border-poster-brown'
+                  className='w-full border-2 border-photo-white shadow-paper'
                   data-recap-story={story.kind}
                 />
               </li>
@@ -83,8 +84,10 @@ function RecapStories({ options, shareText = '' }) {
                 Share them
               </Button>
             ) : null}
-            <Button quiet={canShareImageSet(stories)} onClick={save}>
-              Save them
+            {/* "Save" with its icon, like the card's Save above (22 Dec 2026, the user's wish) */}
+            <Button quiet={canShareImageSet(stories)} onClick={save} ariaLabel='Save your stories'>
+              <FiDownload aria-hidden='true' className='size-4' />
+              Save
             </Button>
           </div>
         </>
@@ -100,7 +103,8 @@ function RecapStories({ options, shareText = '' }) {
           {state.error}
         </p>
       ) : null}
-      <p className='text-sm' aria-live='polite'>
+      {/* What's happening, for screen readers only (no words under the buttons, the same day) */}
+      <p className='sr-only' aria-live='polite' data-recap-stories-note=''>
         {state.status === 'making' ? 'Making your stories…' : note}
       </p>
     </section>

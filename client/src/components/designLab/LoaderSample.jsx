@@ -23,7 +23,7 @@ const SPINNER_SIZES = [
 ];
 
 // The bars that fill and start again (LoopingBarSample)
-const BARS = new Set(['upload', 'zip', 'video']);
+const BARS = new Set(['upload', 'video']);
 
 // The map panels shown still downloading: one with its own icon, one with none (the camera)
 const FALLBACK_PANELS = [

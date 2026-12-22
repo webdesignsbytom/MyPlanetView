@@ -126,7 +126,7 @@ test('every landmark on a ticket opens its own card: about it, its model or its 
   await expect(chankillo.locator('[data-landmark-picture]')).toHaveAttribute('data-landmark-picture', 'photo');
   const print = chankillo.locator('[data-landmark-photo-print]');
   await expect(print.locator('img')).toBeVisible();
-  await expect(print).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(print).toHaveCSS('background-color', 'color(srgb 0.997176 0.987294 0.972471)');
   await expect(print.locator('figcaption')).toHaveCSS('color', 'rgb(0, 0, 0)');
   await expect(print.locator('figcaption')).toContainText(/^Photo: /);
   // Words of its own too, with no model

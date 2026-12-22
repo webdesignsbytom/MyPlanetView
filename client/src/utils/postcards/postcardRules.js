@@ -11,7 +11,14 @@ export const POSTCARD_KINDS = Object.freeze(['COUNTRY', 'LANDMARK', 'PHOTO']);
 export const PAID_POSTCARD_KINDS = Object.freeze(['LANDMARK', 'PHOTO']);
 export const POSTCARD_STYLES = Object.freeze(['classic', 'vintage', 'airmail', 'night']);
 export const POSTCARD_DEFAULT_STYLE = 'classic';
-export const POSTCARD_LIMITS = Object.freeze({ message: 400, toName: 40, fromName: 40 });
+// The big place name's lettering on the front, and the hand the message is written in on the back
+// (22 Dec 2026, the user's wish: different fonts in the maker)
+export const POSTCARD_FRONT_FONTS = Object.freeze(['block', 'serif', 'comic']);
+export const POSTCARD_DEFAULT_FRONT_FONT = 'block';
+export const POSTCARD_MESSAGE_FONTS = Object.freeze(['script', 'pen', 'typed', 'letter']);
+export const POSTCARD_DEFAULT_MESSAGE_FONT = 'script';
+export const POSTCARD_LIMITS = Object.freeze({ message: 400, toName: 40, fromName: 40, frontLine: 40 });
+export const POSTCARD_FRONT_LINES = 3;
 export const POSTCARDS_PER_PERSON = 1000;
 
 const MB = 1024 * 1024;
@@ -22,6 +29,8 @@ export const POSTCARD_PICTURE_MAX_BYTES = 8 * MB;
 export const POSTCARD_MESSAGES = Object.freeze({
   postcardKindInvalid: 'Choose the picture for the front of your postcard.',
   postcardStyleInvalid: 'Choose one of the postcard styles.',
+  postcardFontInvalid: 'Choose one of the postcard fonts.',
+  postcardFrontTextInvalid: 'The words on the front of a postcard are three lines at most, 40 characters each.',
   postcardMessageRequired: 'Write a message on the back of your postcard.',
   postcardMessageTooLong: 'That message is too long for a postcard: 400 characters at most.',
   postcardNameInvalid: 'Names on a postcard are 40 characters at most.',
@@ -48,6 +57,15 @@ export const canSendPostcardKind = (plan, kind) =>
 export const landmarkFitsPlace = (landmarkCountry, place) =>
   Boolean(landmarkCountry && place) && (landmarkCountry === place || countryOf(place) === landmarkCountry);
 
+/** The front's rows as the server keeps them: [] for the place's own words, else three one-line strings; null when not right. */
+export function frontLinesFrom(value) {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value) || value.length > POSTCARD_FRONT_LINES) return null;
+  if (value.some((line) => typeof line !== 'string' || line.length > POSTCARD_LIMITS.frontLine)) return null;
+  const lines = Array.from({ length: POSTCARD_FRONT_LINES }, (_, i) => (value[i] === undefined ? '' : nameFrom(value[i], POSTCARD_LIMITS.frontLine) || ''));
+  return lines.some(Boolean) ? lines : [];
+}
+
 /** The message as the server keeps it: line breaks kept (at most two in a row), tags taken out. '' when empty, null when too long. */
 export function messageFrom(value) {
   if (value === undefined || value === null) return '';
@@ -65,6 +83,12 @@ export function parsePostcardInput(body) {
   if (typeof input.countryCode !== 'string' || !/^[A-Z]{2}$/.test(input.countryCode)) return { ok: false, error: 'countryNotFound' };
   const style = input.style ?? POSTCARD_DEFAULT_STYLE;
   if (!POSTCARD_STYLES.includes(style)) return { ok: false, error: 'postcardStyleInvalid' };
+  const frontFont = input.frontFont ?? POSTCARD_DEFAULT_FRONT_FONT;
+  if (!POSTCARD_FRONT_FONTS.includes(frontFont)) return { ok: false, error: 'postcardFontInvalid' };
+  const messageFont = input.messageFont ?? POSTCARD_DEFAULT_MESSAGE_FONT;
+  if (!POSTCARD_MESSAGE_FONTS.includes(messageFont)) return { ok: false, error: 'postcardFontInvalid' };
+  const frontLines = frontLinesFrom(input.frontLines);
+  if (frontLines === null) return { ok: false, error: 'postcardFrontTextInvalid' };
   const message = messageFrom(input.message);
   if (message === null) return { ok: false, error: 'postcardMessageTooLong' };
   if (!message) return { ok: false, error: 'postcardMessageRequired' };
@@ -91,6 +115,9 @@ export function parsePostcardInput(body) {
       landmarkId,
       pictureKey,
       style,
+      frontFont,
+      messageFont,
+      frontLines,
       message,
       toName: nameFrom(input.toName, POSTCARD_LIMITS.toName),
       fromName: nameFrom(input.fromName, POSTCARD_LIMITS.fromName),
@@ -130,6 +157,30 @@ export const POSTCARD_STYLE_CHOICES = Object.freeze([
   { value: 'vintage', label: 'Vintage', hint: 'Old linen, sepia ink' },
   { value: 'airmail', label: 'Airmail', hint: 'Red and blue striped edge' },
   { value: 'night', label: 'Night', hint: 'Navy card, gold lettering' },
+]);
+
+// The fonts the maker offers (`sample` is what its swatch says). The canvas faces they're drawn in
+// are in drawPostcard.js (FRONT_FACES, MESSAGE_FACES)
+export const POSTCARD_FRONT_FONT_CHOICES = Object.freeze([
+  { value: 'block', label: 'Block', hint: 'Bold, modern capitals', sample: 'ABC' },
+  { value: 'serif', label: 'Serif', hint: 'Classic, like old print', sample: 'ABC' },
+  { value: 'comic', label: 'Comic', hint: 'Fun and rounded', sample: 'ABC' },
+]);
+export const POSTCARD_MESSAGE_FONT_CHOICES = Object.freeze([
+  { value: 'script', label: 'Script', hint: 'Flowing cursive', sample: 'Hello' },
+  { value: 'pen', label: 'Pen', hint: 'Quick, friendly writing', sample: 'Hello' },
+  { value: 'typed', label: 'Typed', hint: 'Old typewriter keys', sample: 'Hello' },
+  { value: 'letter', label: 'Letter', hint: 'Neat italic', sample: 'Hello' },
+]);
+
+// The front's words to start from (22 Dec 2026, the user's wish: edit the text, with presets, the
+// first the card's own): each gives the three rows from the place's name and its photo's
+// landmark's (or ''). Choosing one only fills the rows; each can then be changed.
+export const POSTCARD_FRONT_PRESETS = Object.freeze([
+  { value: 'greetings', label: 'Greetings from', lines: (place, landmark) => ['Greetings from', place, landmark] },
+  { value: 'hello', label: 'Hello from', lines: (place, landmark) => ['Hello from', place, landmark] },
+  { value: 'memories', label: 'Memories of', lines: (place, landmark) => ['Memories of', place, landmark] },
+  { value: 'wish', label: 'Wish you were here', lines: (place) => ['Wish you were here in', place, ''] },
 ]);
 
 /** "A postcard from France" (a landmark's: "A postcard from the Eiffel Tower"). */

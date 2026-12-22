@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(2010)
 M['mbsGlass'] = striped('mbsGlass', ['#6f8ea3', '#6f8ea3', '#6f8ea3', '#e6e9ea'], 'Z', 30.0, rough=0.2, metallic=0.3)
 M['mbsWhite'] = material('mbsWhite', '#eceeee', 0.45)
@@ -36,8 +36,14 @@ def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0004):
 
 BEFORE = set(bpy.data.objects)
 # ------------------------------------------------------------------ the bay, the promenade
-slab('bay', M['bay'], [((-400.0 - X0) * S, (-400.0 - FY) * S), ((400.0 - X0) * S, (-400.0 - FY) * S), ((400.0 - X0) * S, (-70.0 - FY) * S), ((-400.0 - X0) * S, (-70.0 - FY) * S)], Z0 - 0.003, Z0 + 0.1 * S, margin=0.02)
-slab('promenade', M['promenade'], [((-400.0 - X0) * S, (-70.0 - FY) * S), ((400.0 - X0) * S, (-70.0 - FY) * S), ((400.0 - X0) * S, (-52.0 - FY) * S), ((-400.0 - X0) * S, (-52.0 - FY) * S)], Z0, Z0 + 0.4 * S, margin=0.02)
+# the bay, the promenade and the paving behind, one piece with the base, the bay running out over the edge
+def mbs_height(x, y):
+    my = y / S + FY
+    return (Z0 - G) + (0.1 * S if my < -70.0 else (0.4 * S if my < -52.0 else 0.0))
+
+
+ground_tile(mbs_height, [M['paving'], M['promenade'], M['bay']], lambda z, nz, x, y: 2 if y / S + FY < -70.0 else (1 if y / S + FY < -52.0 else 0),
+            rings=320, segs=900)
 
 # ------------------------------------------------------------------ the three towers: a straight leg in front, a curved leg leaning into it behind
 TOWERS = (-95.0, 0.0, 95.0)

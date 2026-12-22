@@ -4,13 +4,14 @@
 # windows, its four lattice sails on their stocks turned into the wind (here towards the camera), the
 # tail beam down the back to its capstan wheel; the still canal mirroring them, the reeds along its
 # banks, the dykes' paths and the flat green polder with its ditches; people.
+# The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P kinderdijk.py -- kinderdijk-1024.png 1024 kinderdijk.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='water')
+setup(base=False)
 rng = random.Random(1740)
 M['thatch'] = material('millThatch', '#76664c', 0.95, vary='#68593f', vary_scale=30, bump=0.5, bump_scale=260)
 M['brickK'] = masonry('millBrick', '#9a4a38', '#6f3427', scale=320, rough=0.85, vary='#8e4433')
@@ -18,29 +19,51 @@ M['capWood'] = material('capWood', '#4a3a2a', 0.7, vary='#3f3123', vary_scale=40
 M['sailWood'] = material('sailLattice', '#e8e2d4', 0.7, vary='#d9d2c2', vary_scale=60)
 M['stock'] = material('sailStock', '#5b3a26', 0.6)
 M['doorGreen'] = material('millDoor', '#2f5a3a', 0.6)
-M['polder'] = material('polder', '#6e9c43', 0.85, vary='#62903c', vary_scale=14, bump=0.15, bump_scale=200)
-M['dyke'] = material('dykePath', '#b5ad98', 0.95, vary='#a9a08b', vary_scale=30)
+M['polder'] = material('polder', '#6e9c43', 0.85, vary='#62903c', vary_scale=14, bump=0.25, bump_scale=200)
+M['bank'] = material('dykeBank', '#5f8d3b', 0.9, vary='#557f34', vary_scale=20, bump=0.35, bump_scale=200)
+M['dyke'] = material('dykePath', '#b5ad98', 0.95, vary='#a9a08b', vary_scale=30, bump=0.3, bump_scale=300)
 M['canal'] = material('kinderdijkCanal', '#4f7d8a', 0.04, vary='#5b8996', vary_scale=3, coat=0.7, bump=0.04, bump_scale=40)
 M['reed'] = material('reed', '#8a9a4e', 0.85, vary='#a39d58', vary_scale=40, bump=0.4, bump_scale=200)
 
 S = 0.023               # metres to the tile's units
-Z0 = G + 0.002          # the water
-ZB = G + 0.03           # the banks
+WL = 0.002              # the canal's water, above G
+BANK = 0.03             # the polder's top, above G
+Z0 = G + WL
+ZB = G + BANK
+CANAL = 0.255           # the canal's half width, at the foot of its banks
+SLOPE = 0.055           # the banks' slope up to the polder
+DITCHES = (-1.05, -0.2, 0.6)
 
 
 def P(x, y, z):
     return Vector((x * S, y * S, ZB + z * S))
 
 
-# ------------------------------------------------------------------ the canal, its banks and reeds, the polder and its ditches
-slab('canal', M['canal'], [(-2, -0.26), (2, -0.26), (2, 0.26), (-2, 0.26)], G - 0.004, Z0, margin=0.02)
-for sy in (-1, 1):
-    a, b = sorted((sy * 0.26, sy * 2.0))
-    slab(f'polder{sy}', M['polder'], [(-2, a), (2, a), (2, b), (-2, b)], G - 0.004, ZB, margin=0.02)
-    slab(f'dykePath{sy}', M['dyke'], [(-2, sy * 0.82 - 0.035), (2, sy * 0.82 - 0.035), (2, sy * 0.82 + 0.035), (-2, sy * 0.82 + 0.035)], ZB - 0.001, ZB + 0.0012, margin=0.03)
-    for k, x in enumerate((-1.05, -0.2, 0.6)):
-        y0, y1 = sorted((sy * 0.92, sy * 1.5))
-        slab(f'ditch{sy}{k}', M['canal'], [(x - 0.012, y0), (x + 0.012, y0), (x + 0.012, y1), (x - 0.012, y1)], ZB - 0.004, ZB + 0.0005, margin=0.03)
+# ------------------------------------------------------------------ the canal, its banks and reeds, the polder and its ditches: one piece with the base
+def gh(x, y):
+    """The ground's height above G: the canal's bed, its banks sloping up to the polder, the dykes'
+    paths a little higher, the ditches sunk into the polder."""
+    a = abs(y)
+    if a < CANAL + SLOPE:
+        t = max(0.0, (a - CANAL) / SLOPE)
+        return WL - 0.006 + (BANK + 0.006 - WL) * t * t * (3 - 2 * t)
+    if abs(a - 0.82) < 0.035:
+        return BANK + 0.0012
+    if a > 0.92 and any(abs(x - xd) < 0.012 for xd in DITCHES):
+        return BANK - 0.004
+    return BANK
+
+
+def pick(z, nz, x, y):
+    a = abs(y)
+    if z < WL + 0.001 or (a > 0.92 and z < BANK - 0.002):
+        return 0
+    if a < CANAL + SLOPE:
+        return 1
+    return 3 if abs(a - 0.82) < 0.035 else 2
+
+
+ground_tile(lambda x, y: max(gh(x, y), WL), [M['canal'], M['bank'], M['polder'], M['dyke']], pick, rings=400, segs=1300)
 REEDS = []
 for k in range(2600):
     x = rng.uniform(-1.5, 1.5)
@@ -49,7 +72,7 @@ for k in range(2600):
     if math.hypot(x, y) > 1.45:
         continue
     r = rng.uniform(0.008, 0.013)
-    REEDS.append(((x, y, Z0 + r * 1.2), r, 2.2))
+    REEDS.append(((x, y, G + max(gh(x, y), WL) + r * 0.8), r, 2.2))
 blob_cloud('reeds', M['reed'], REEDS, subdivisions=1)
 
 

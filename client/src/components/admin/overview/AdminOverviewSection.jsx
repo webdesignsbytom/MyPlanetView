@@ -4,10 +4,12 @@ import { Link } from 'react-router-dom';
 import { getAdminOverview } from '@/api/adminApi';
 // Constants
 import { ADMIN_FEEDBACK_PAGE_URL, ADMIN_GIFTS_PAGE_URL } from '@/utils/constants/routes';
+// Icons
+import { FaTachometerAlt } from 'react-icons/fa';
 // Components
 import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 // Utils
 import { jobState, storageWords, whenWords } from '@/utils/admin/adminWords';
 
@@ -90,9 +92,7 @@ function AdminOverviewSection() {
           {error}
         </p>
       ) : !o ? (
-        <div className='grid place-items-center py-4' aria-busy='true'>
-          <LoadingSpinner lg />
-        </div>
+        <PanelEmptyState busy shape='card' icon={<FaTachometerAlt />} title='Loading the overview…' />
       ) : (
         <div className='grid gap-6'>
           {/* The yearly chores due (the magnetic poles' pins: the server's utils/reminders.js;

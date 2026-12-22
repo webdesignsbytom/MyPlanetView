@@ -13,7 +13,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1872)
 M['stoneW'] = material('fourviereStone', '#f2ede3', 0.6, vary='#e6e0d3', vary_scale=18, bump=0.08, bump_scale=200)
 M['stoneS'] = material('fourviereShade', '#dcd5c6', 0.65, vary='#d0c8b8', vary_scale=18, bump=0.08, bump_scale=200)
@@ -71,22 +71,23 @@ def H(x, y):
     elif y > RIVER_Y:
         h = 0.012
     else:
-        h = -0.004
+        return 0.006                    # the Saône's surface, the ground's own out to the rim
     return h * rim
 
 
 def pick(z, nz, x, y):
+    if y < RIVER_Y and z < 0.0061:
+        return 3
     if y >= BROW - 0.004 and z > HILL * 0.97:
         return 0 if abs(x) < 0.56 and y < FY + 0.1 else 1
     return 2 if y < QUAY_Y + 0.01 else 1
 
 
-terrain('fourviereHill', lambda x, y: H(*unturn(x, y)), [M['esplanade'], M['hillLawn'], M['quay']], lambda z, nz, x, y: pick(z, nz, *unturn(x, y)), rings=200, segs=520)
+ground_tile(lambda x, y: H(*unturn(x, y)), [M['esplanade'], M['hillLawn'], M['quay'], M['saone']], lambda z, nz, x, y: pick(z, nz, *unturn(x, y)), rings=360, segs=1000)
 GROUND_Z = lambda x, y: G + H(x, y)
 BEFORE = set(bpy.data.objects)
 
 # ------------------------------------------------------------------ the Saône and its quay, Vieux Lyon's houses along it
-slab('saone', M['saone'], [(-1.6, -1.6), (1.6, -1.6), (1.6, RIVER_Y), (-1.6, RIVER_Y)], G - 0.084, G + 0.006, margin=-0.0015)
 QW = bmesh.new()                                         # the quay wall
 for k in range(60):
     x0, x1 = -1.5 + 3.0 * k / 60, -1.5 + 3.0 * (k + 1) / 60

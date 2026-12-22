@@ -7,6 +7,7 @@ import RadioGroup from '@/components/ui/RadioGroup';
 import SwitchInput from '@/components/ui/SwitchInput';
 import TextInput, { INPUT_SURFACE_CLASS } from '@/components/ui/TextInput';
 import TextAreaInput from '@/components/ui/TextAreaInput';
+import RangeInput from '@/components/ui/RangeInput';
 import PasswordInput from '@/components/ui/PasswordInput';
 import StarRatingInput from '@/components/ui/StarRatingInput';
 import UploadFileInput from '@/components/ui/UploadFileInput';
@@ -44,6 +45,12 @@ describe('CheckboxInput', () => {
   it('takes its own accessible name', () => {
     render(<CheckboxInput id='c' checked={false} onChange={() => {}} label='Paris' ariaLabel='Been to Paris' />);
     expect(screen.getByLabelText('Been to Paris').type).toBe('checkbox');
+  });
+
+  it('hands its box to a ref (the cookie pop-up focuses its first)', () => {
+    const ref = React.createRef();
+    render(<CheckboxInput refProp={ref} id='c' checked={false} onChange={() => {}} label='I consent' />);
+    expect(ref.current).toBe(screen.getByLabelText('I consent'));
   });
 });
 
@@ -153,6 +160,68 @@ describe('TextInput and TextAreaInput', () => {
     expect(area.maxLength).toBe(500);
     expect(area.className).toContain('resize-y');
     expect(area.className).toContain(INPUT_SURFACE_CLASS);
+  });
+
+  // 21 Dec 2026, the user's wish: every field on the site a ui/ one, so the hand-made ones (a
+  // combobox, a share link, the embed code) pass their own attributes through
+  it('passes anything else an input takes straight on, a combobox’s role and aria-* too', () => {
+    const onClick = vi.fn();
+    render(
+      <TextInput
+        id='t'
+        value=''
+        onChange={() => {}}
+        role='combobox'
+        aria-expanded={false}
+        aria-controls='list'
+        aria-label='Country'
+        data-empty=''
+        onClick={onClick}
+        ariaDescribedBy='hint'
+      />,
+    );
+    const input = screen.getByRole('combobox', { name: 'Country' });
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    expect(input.getAttribute('aria-controls')).toBe('list');
+    expect(input.hasAttribute('data-empty')).toBe(true);
+    expect(input.getAttribute('aria-describedby')).toBe('hint');
+    expect(input.className).toContain(INPUT_SURFACE_CLASS);
+    fireEvent.click(input);
+    expect(onClick).toHaveBeenCalled();
+  });
+
+  it('a text area takes its own name and marks, and can stay one size', () => {
+    render(<TextAreaInput value='<iframe>' readOnly resize='resize-none' aria-label='Code for your website' data-embed-code='' />);
+    const area = screen.getByRole('textbox', { name: 'Code for your website' });
+    expect(area.readOnly).toBe(true);
+    expect(area.hasAttribute('data-embed-code')).toBe(true);
+    expect(area.className).toContain('resize-none');
+    expect(area.className).not.toContain('resize-y');
+    expect(area.className).toContain(INPUT_SURFACE_CLASS);
+  });
+});
+
+describe('RangeInput', () => {
+  it('is the browser’s slider in the page’s accent, its value, limits and name passed on', () => {
+    const onChange = vi.fn();
+    render(<RangeInput id='z' min={1} max={4} step='0.05' value={2} onChange={onChange} aria-label='Zoom' aria-valuetext='2.0 times' data-zoom='' />);
+    const slider = screen.getByRole('slider', { name: 'Zoom' });
+    expect(slider.type).toBe('range');
+    expect(slider.value).toBe('2');
+    expect(slider.min).toBe('1');
+    expect(slider.max).toBe('4');
+    expect(slider.getAttribute('aria-valuetext')).toBe('2.0 times');
+    expect(slider.hasAttribute('data-zoom')).toBe(true);
+    expect(slider.className).toContain('accent-colour6');
+    fireEvent.change(slider, { target: { value: '3' } });
+    expect(onChange).toHaveBeenCalled();
+  });
+
+  it('shows disabled', () => {
+    render(<RangeInput value={1} onChange={() => {}} aria-label='Opacity' disabled />);
+    const slider = screen.getByRole('slider', { name: 'Opacity' });
+    expect(slider.disabled).toBe(true);
+    expect(slider.className).toContain('disabled:opacity-50');
   });
 });
 

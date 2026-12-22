@@ -2,6 +2,8 @@ import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
 // Constants
 import { CREDITS_PAGE_URL } from '@/utils/constants/routes';
 import { CompanyName } from '@/utils/constants/constants';
+// Icons
+import { FaCamera } from 'react-icons/fa';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
@@ -11,7 +13,7 @@ import InlineAlert from '@/components/common/InlineAlert';
 import Button from '@/components/common/Button';
 import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PageLoading from '@/components/common/PageLoading';
 import CreditSection from '@/components/credits/CreditSection';
 // Utils
 import { loadCredits } from '@/utils/credits/loadCredits';
@@ -63,7 +65,7 @@ function CreditsPage() {
           subtitle='The people whose photos are on the site, and the licences they share them under.'
         />
 
-        <PaperCard title='About these credits' titleId='credits-about-title'>
+        <PaperCard strip title='About these credits' titleId='credits-about-title'>
           <p>
             Most photos on {CompanyName} come from Wikimedia Commons, where photographers share them under free licences. Each one is credited
             where it’s shown, and all of them are here in one place: who took it, linked to the photo’s own page, and its licence, linked to
@@ -108,15 +110,12 @@ function CreditsPage() {
             </Button>
           </div>
         ) : !sections ? (
-          <div className='grid place-items-center py-10' role='status'>
-            <LoadingSpinner md />
-            <span className='sr-only'>Loading the credits…</span>
-          </div>
+          <PageLoading icon={<FaCamera />} title='Loading the credits…' />
         ) : (
           shown.map((section) => <CreditSection key={section.id} section={section} />)
         )}
 
-        <PaperCard title='Words from Wikipedia' titleId='credits-words-title' data-credit-section='words'>
+        <PaperCard strip title='Words from Wikipedia' titleId='credits-words-title' data-credit-section='words'>
           <p>
             The few sentences about each landmark, on its card and on its 3D model’s card, are from its English Wikipedia article, shared under{' '}
             <a href={WIKIPEDIA_LICENCE} target='_blank' rel='noopener noreferrer' className={LINK}>

@@ -14,6 +14,61 @@ import { challengeName, countWords, measureLabel } from '@/utils/challenges/chal
 
 const word = (n, one, many) => (n === 1 ? one : many);
 
+// ---- What a card's ticket designs (ticketCards.js; 22 Dec 2026, the user's wish: the design lab's
+// tickets "put in") draw besides its words: each card's `kind`, and in `ticket` what the designs
+// show over or beside the card's own words (the corner's words, the lines under the picture, a
+// trip's stops, a year's trips and months). Apart, so the card's own words stay as they were.
+const DAY = 86400000;
+const dayOf = (value) => (value ? String(value).slice(0, 10) : null);
+const utc = (day) => new Date(`${day}T00:00:00Z`);
+const dayWords = (day, options) => (day ? utc(day).toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' }) : '');
+const daysBetween = (from, to) => Math.round((utc(to) - utc(from)) / DAY);
+/** A month of the year, 0 for January, from "YYYY-MM-DD…" (null without a day). */
+export const monthOf = (value) => (dayOf(value) ? Number(dayOf(value).slice(5, 7)) - 1 : null);
+
+/** A trip's days as words: "12 – 20 April 2025", "28 April – 3 May 2025", "28 Dec 2025 – 3 Jan 2026", one day, or ''. */
+export function tripDates(startDate, endDate) {
+  const start = dayOf(startDate);
+  const end = dayOf(endDate);
+  if (!start || !end || start === end) return dayWords(start || end, { day: 'numeric', month: 'long', year: 'numeric' });
+  if (start.slice(0, 7) === end.slice(0, 7)) return `${Number(start.slice(8))} – ${dayWords(end, { day: 'numeric', month: 'long', year: 'numeric' })}`;
+  if (start.slice(0, 4) === end.slice(0, 4)) return `${dayWords(start, { day: 'numeric', month: 'long' })} – ${dayWords(end, { day: 'numeric', month: 'long', year: 'numeric' })}`;
+  return `${dayWords(start, { day: 'numeric', month: 'short', year: 'numeric' })} – ${dayWords(end, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+}
+
+/**
+ * A trip's stops as its route card lists them: one row per country in the order reached (stops in
+ * a row in one country are one), each `{ code, name, date, day, nights, isNew }`: the day it was
+ * reached ("12 APR"; '' undated), the trip's day it was (1 its first; null undated), the nights
+ * there (to the next country's first day, else the trip's end; null unknown) and whether it was
+ * first visited on the trip (`firstVisits`, code -> "YYYY-MM-DD").
+ */
+export function tripStopRows(trip, firstVisits = new Map()) {
+  const start = dayOf(trip.startDate);
+  const end = dayOf(trip.endDate);
+  const rows = [];
+  for (const stop of [...(trip.stops || [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0))) {
+    const last = rows.at(-1);
+    if (last && last.code === stop.countryCode) continue;
+    rows.push({ code: stop.countryCode, reached: dayOf(stop.arriveOn) });
+  }
+  return rows.map((row, i) => {
+    const next = rows.slice(i + 1).find((later) => later.reached)?.reached ?? end;
+    const first = firstVisits.get(row.code);
+    return {
+      code: row.code,
+      name: countryName(row.code),
+      date: dayWords(row.reached, { day: 'numeric', month: 'short' }).toUpperCase(),
+      day: row.reached && start ? daysBetween(start, row.reached) + 1 : null,
+      nights: row.reached && next && next >= row.reached ? daysBetween(row.reached, next) : null,
+      isNew: Boolean(first && start && end && first >= start && first <= end),
+    };
+  });
+}
+
+// Each place's first visit on the map, "YYYY-MM-DD"
+const firstVisitsOf = (map) => new Map((map?.visits || []).filter((visit) => visit.firstVisitedOn).map((visit) => [visit.countryCode, dayOf(visit.firstVisitedOn)]));
+
 /** Up to three big numbers: countries, continents, then landmarks stamped (or photos, or trips). */
 export function mapCardStats(stats) {
   if (!stats) return [];
@@ -33,6 +88,7 @@ export function mapCardStats(stats) {
  */
 export function mapCardOptions(map, design = null) {
   return {
+    kind: 'map',
     kicker: 'My travel map',
     title: map.name,
     highlight: (map.visits || []).filter((visit) => countsAsVisited(visit.status)).map((visit) => visit.countryCode),
@@ -67,11 +123,19 @@ export function tripCardOptions(trip, map, design = null) {
     codes.length > 1 ? `${codes.length} countries` : '',
     days ? `${days} ${word(days, 'day', 'days')}` : '',
   ].filter(Boolean);
+  const stops = tripStopRows(trip, firstVisitsOf(map));
   return {
+    kind: 'trip',
     kicker: 'My trip',
     title: trip.title,
     highlight: codes,
     stats,
+    ticket: {
+      tagline: tripDates(trip.startDate, trip.endDate),
+      started: dayWords(dayOf(trip.startDate), { month: 'short', year: 'numeric' }),
+      days,
+      stops: stops.length ? stops : codes.map((code) => ({ code, name: countryName(code), date: '', day: null, nights: null, isNew: false })),
+    },
     splitUk: Boolean(map?.splitUk),
     colours: design?.countries ?? null,
     // Close up (24 Nov 2026, the user's wish): a one-country trip on that country's own map
@@ -90,9 +154,11 @@ export function tripCardOptions(trip, map, design = null) {
  * country is lost on a world map), the place's name, and how many of its landmarks are
  * stamped. `collection` is a collectionPlaces entry (utils/achievements/collections.js).
  */
-export function collectionCardOptions(collection) {
+export function collectionCardOptions(collection, { person = null } = {}) {
   const medal = COLLECTION_TIER_LABELS[collection.best] || '';
   return {
+    kind: 'medal',
+    ticket: { corner: `${collection.have} OF ${collection.total}`, person },
     kicker: `${medal} medal`,
     title: collection.name,
     medal: collection.best,
@@ -135,7 +201,13 @@ export function oneShotCardOptions(item, tick, { photo = null, ticks = [], map =
   const [one, many] = ONE_SHOT_DONE_WORDS[item.list];
   const [noun, nouns] = ONE_SHOT_LIST_NOUNS[item.list];
   const where = tick?.countryCode ? countryName(tick.countryCode) : '';
+  const credit = commons ? `Photo: ${commons.author}${commons.licence ? `, ${commons.licence}` : ''}` : '';
   return {
+    kind: 'oneShot',
+    ticket: {
+      corner: ONE_SHOT_SAID[item.list].toUpperCase(),
+      captions: [where ? { style: 'place', text: where } : null, credit ? { style: 'credit', text: credit } : null].filter(Boolean),
+    },
     kicker: 'Life’s One Shots',
     title: item.name,
     highlight: tick?.countryCode ? [tick.countryCode] : [],
@@ -147,7 +219,7 @@ export function oneShotCardOptions(item, tick, { photo = null, ticks = [], map =
     colours: null,
     mapView: 'fit',
     photo: own ? own.displayUrl || own.thumbUrl : commons ? commons.webp : null,
-    photoCredit: commons ? `Photo: ${commons.author}${commons.licence ? `, ${commons.licence}` : ''}` : '',
+    photoCredit: credit,
     fileName: `my-planet-view-one-shot-${item.key}.png`,
     shareText: `${ONE_SHOT_SAID[item.list]}: ${item.name}${where ? `, in ${where}` : ''}! ${have} of ${total} ${word(total, noun, nouns)} on my Life’s One Shots.`,
     dialogTitle: 'Share your One Shot',
@@ -173,6 +245,11 @@ export function bucketCardOptions(item, progress = null, map = null) {
       ]
     : [];
   return {
+    kind: 'bucket',
+    ticket: {
+      corner: progress?.items ? `${progress.done} OF ${progress.items}` : '',
+      captions: code ? [{ style: 'place', text: countryName(code) }] : [],
+    },
     kicker: 'Ticked off my bucket list',
     title: item.title,
     highlight: code ? [code] : [],
@@ -191,6 +268,26 @@ export function bucketCardOptions(item, progress = null, map = null) {
 /** A badge's first sentence: what it's for, without the small print ("Antarctica and the poles count apart."). */
 const firstSentence = (text) => /^.*?[.!?](?=\s|$)/.exec(String(text || '').trim())?.[0] ?? String(text || '').trim();
 
+// The most little badges a country badge's card draws
+const BADGE_COUNTRIES_SHOWN = 10;
+
+/**
+ * A country badge's countries for its card (22 Dec 2026, the user's wish: "little badge circles
+ * with the country outlines in them"): the map's countries visited or lived in, the first visited
+ * first (undated ones after), up to the one that earned it (`countries-10`: the tenth), the last
+ * BADGE_COUNTRIES_SHOWN of them; null for a badge about anything else (its icon is drawn).
+ */
+export function badgeCountriesOf(badge, map) {
+  const need = /^countries-(\d+)$/.exec(String(badge.key))?.[1];
+  const visits = (map?.visits || []).filter((visit) => countsAsVisited(visit.status) && countryName(visit.countryCode));
+  if (!need || !visits.length) return null;
+  const order = visits
+    .map((visit, i) => ({ code: visit.countryCode, on: dayOf(visit.firstVisitedOn) ?? '9999', i }))
+    .sort((a, b) => a.on.localeCompare(b.on) || a.i - b.i)
+    .map((row) => row.code);
+  return [...new Set(order)].slice(0, Number(need)).slice(-BADGE_COUNTRIES_SHOWN);
+}
+
 /**
  * The card of a badge just earned (25 Nov 2026, the user's wish: share it from the award
  * pop-up): its sticker drawn big where a map card's map goes, its name, what it's for, the
@@ -200,11 +297,19 @@ const firstSentence = (text) => /^.*?[.!?](?=\s|$)/.exec(String(text || '').trim
 export function badgeCardOptions(badge, map = null) {
   const words = badgeWords(badge.key);
   const countries = map?.stats?.countries ?? 0;
+  const note = firstSentence(words.description);
   return {
+    kind: 'badge',
+    ticket: {
+      kicker: 'New badge',
+      corner: badge.earnedAt ? formatDay(badge.earnedAt).toUpperCase() : '',
+      captions: note ? [{ style: 'note', text: note }] : [],
+      badgeCountries: badgeCountriesOf(badge, map),
+    },
     kicker: badge.earnedAt ? `Badge earned ${formatDay(badge.earnedAt)}` : 'New badge',
     title: words.name,
     badge: { icon: iconShape(badgeIcon(badge)), short: words.short || '' },
-    note: firstSentence(words.description),
+    note,
     highlight: [],
     stats: mapCardStats(map?.stats),
     fileName: `my-planet-view-badge-${String(badge.key).toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`,
@@ -239,7 +344,15 @@ export function goalCardOptions(goal, map = null, design = null) {
     stats = [{ value: have, label: word(have, 'landmark stamped', 'landmarks stamped') }, ...counts];
   }
   const name = goalName(goal);
+  const listed = goal.kind === 'COUNTRY_LIST' || goal.kind === 'REGION';
+  const names = listed ? [...new Set(highlight)].map((code) => countryName(code)).filter(Boolean).sort((a, b) => a.localeCompare(b)) : [];
   return {
+    kind: 'goal',
+    ticket: {
+      kicker: 'Goal reached',
+      corner: goal.achievedAt ? formatDay(goal.achievedAt).toUpperCase() : '',
+      captions: names.length ? [{ style: 'place', text: names.join(', ') }] : [],
+    },
     kicker: goal.achievedAt ? `Goal reached ${formatDay(goal.achievedAt)}` : 'Goal reached',
     title: name,
     highlight,
@@ -260,12 +373,12 @@ export function goalCardOptions(goal, map = null, design = null) {
  * or `{ type: 'goal', goal }`): a goal's, a country collection's medal (from the place's
  * tiers in `badges`, the badges reply), else the badge's sticker.
  */
-export function awardCardOptions(item, { badges = [], map = null, design = null } = {}) {
+export function awardCardOptions(item, { badges = [], map = null, design = null, person = null } = {}) {
   if (item.type === 'goal') return goalCardOptions(item.goal, map, design);
   const collection = parseCollectionKey(item.key);
   if (collection) {
     const place = collectionPlaces(badges).find((entry) => entry.place === collection.place);
-    if (place) return collectionCardOptions({ ...place, best: collection.tier });
+    if (place) return collectionCardOptions({ ...place, best: collection.tier }, { person });
   }
   return badgeCardOptions((badges || []).find((badge) => badge.key === item.key) || { key: item.key }, map);
 }
@@ -279,13 +392,19 @@ export function awardCardOptions(item, { badges = [], map = null, design = null 
  * A finished friends challenge's result as a picture (docs/JOBS.md job 23): its medal on its
  * ribbon, its title, the place and the score ("1st of 6", "12 landmarks"). Null with no medal.
  */
-export function challengeCardOptions(challenge, { unit = 'km' } = {}) {
+export function challengeCardOptions(challenge, { unit = 'km', person = null } = {}) {
   const result = challenge.result;
   const medal = result?.medal ? result.medal.toLowerCase() : null;
   if (!medal) return null;
   const name = challengeName(challenge.title);
   const place = placeWords(result.rank);
+  const note = `${measureLabel(challenge)}: ${countWords(challenge, result.count, { unit })}.`;
   return {
+    kind: 'challenge',
+    ticket: {
+      corner: place && result.memberCount ? `${place} OF ${result.memberCount}`.toUpperCase() : '',
+      captions: [person ? { style: 'awarded', text: person } : null, { style: 'note', text: note }].filter(Boolean),
+    },
     kicker: medal === 'gold' ? 'Challenge won' : 'Friends challenge',
     title: name,
     medal,
@@ -294,7 +413,7 @@ export function challengeCardOptions(challenge, { unit = 'km' } = {}) {
       { value: result.rank, label: place ? `${place} place` : 'place' },
       { value: result.memberCount, label: result.memberCount === 1 ? 'person in it' : 'people in it' },
     ],
-    note: `${measureLabel(challenge)}: ${countWords(challenge, result.count, { unit })}.`,
+    note,
     fileName: 'my-planet-view-challenge.png',
     shareText:
       medal === 'gold'
@@ -310,7 +429,10 @@ export function vsCardOptions(group) {
   const counted = group.members.filter((m) => m.counting).length;
   const best = me.gold ? 'gold' : me.silver ? 'silver' : 'bronze';
   const ordinal = placeWords(me.place);
+  const note = ordinal ? `${ordinal} of ${counted} in the medal table, comparing our travels.` : '';
   return {
+    kind: 'vs',
+    ticket: { corner: ordinal ? `${ordinal} OF ${counted}`.toUpperCase() : '', captions: note ? [{ style: 'note', text: note }] : [] },
     kicker: 'Vs mode',
     title: group.title,
     medal: best,
@@ -320,7 +442,7 @@ export function vsCardOptions(group) {
       { value: me.silver, label: 'silver' },
       { value: me.bronze, label: 'bronze' },
     ],
-    note: ordinal ? `${ordinal} of ${counted} in the medal table, comparing our travels.` : '',
+    note,
     fileName: 'my-planet-view-vs.png',
     shareText: `${ordinal ? `${ordinal} place` : 'Medals'} in “${group.title}”: ${medalsWords(me)}. Compare your travels with mine on My Planet View.`,
     dialogTitle: 'Share your medals',

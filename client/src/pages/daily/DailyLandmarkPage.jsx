@@ -9,10 +9,13 @@ import { dailyLandmarkPageAdditionalMeta, dailyLandmarkPageStructuredData } from
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
-import PageTitleCard from '@/components/common/PageTitleCard';
+import { UNDER_HERO_GAPS } from '@/components/common/PrintsHero';
+import DailyHero from '@/components/daily/DailyHero';
 import DailyLandmark from '@/components/daily/DailyLandmark';
 import DailyHowToPlay from '@/components/daily/DailyHowToPlay';
 import DailyCta from '@/components/daily/DailyCta';
+// The guides' look for the parts drawn on the page's ground (the landmark's About, How to play)
+import '@/styles/countryGuide.css';
 
 // The daily landmark (public, pre-rendered and indexed, no sign-up): a game of one landmark model
 // a day, its country guessed in six tries. The first render (the one the build saves) has the
@@ -35,18 +38,16 @@ function DailyLandmarkPage() {
         canonicalPath={DAILY_LANDMARK_PAGE_URL}
       />
 
-      <PublicPageLayout mainProps={{ 'aria-labelledby': 'daily-title', 'aria-describedby': 'daily-subtitle' }}>
-        <PageTitleCard
-          page='Game'
-          title='The daily landmark'
-          headingId='daily-title'
-          subtitle='One landmark a day, drawn as a little 3D model. Guess which country it’s in, in six tries, then share your squares with your friends.'
-          subtitleId='daily-subtitle'
-          stamp={['New', 'every day']}
-        />
-        <DailyLandmark unit={unit} />
-        <DailyHowToPlay unit={unit} />
-        <DailyCta />
+      {/* As wide as Vs mode's page for its top (21 Dec 2026, the user's wish: a hero like Vs
+          mode's), the game and the rest under it as wide as before, as far apart as About's parts
+          (the same day, the user's wish: "make the gaps match other pages so we are uniform") */}
+      <PublicPageLayout width='max-w-[104rem]' mainProps={{ 'aria-labelledby': 'daily-title', 'aria-describedby': 'daily-subtitle' }}>
+        <DailyHero headingId='daily-title' linesId='daily-subtitle' />
+        <div className={`grid w-full max-w-6xl justify-self-center ${UNDER_HERO_GAPS}`} data-daily-content=''>
+          <DailyLandmark unit={unit} />
+          <DailyHowToPlay unit={unit} />
+          <DailyCta />
+        </div>
       </PublicPageLayout>
     </>
   );

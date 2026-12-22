@@ -1,6 +1,6 @@
 import React from 'react';
 // Utils
-import { ACCOUNT_SECTIONS, groupLabel } from '@/utils/account/accountSections';
+import { ACCOUNT_SECTIONS, groupKicker } from '@/utils/account/accountSections';
 // Components
 import AccountCard from './AccountCard';
 import AccountProfileSection from './AccountProfileSection';
@@ -45,7 +45,7 @@ function AccountPageMainContainer() {
             key={section.id}
             id={section.id}
             title={section.title}
-            kicker={groupLabel(section.group)}
+            kicker={groupKicker(section.group)}
             blurb={section.blurb}
             danger={section.danger}
           >

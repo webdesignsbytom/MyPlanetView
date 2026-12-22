@@ -66,6 +66,18 @@ describe('MonthLinks', () => {
     expect(container.querySelector('ul').className).toContain('grid-cols-[repeat(auto-fill,minmax(max(5rem,calc((100%_-_2.5rem)/6)),1fr))]');
   });
 
+  // 22 Dec 2026: Where to go next's two pills, side by side in its narrow panel
+  it('takes the columns it is given instead', () => {
+    const { container } = show({ months: [1, 6], look: 'pill', columns: 'grid-cols-2' });
+    const list = container.querySelector('ul');
+    expect(list.className).toContain('grid-cols-2');
+    expect(list.className).not.toContain('auto-fill');
+    expect(links(container)).toEqual([
+      ['January', '/where-to-go/january'],
+      ['June', '/where-to-go/june'],
+    ]);
+  });
+
   // 17 Dec 2026, the user's report: in capitals at the body's size they ran out of their boxes
   it('writes the names small and as written, never in capitals', () => {
     const { container } = show();

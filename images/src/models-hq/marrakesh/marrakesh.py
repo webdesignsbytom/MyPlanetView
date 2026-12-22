@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='lawn')
+setup(base=False)
 rng = random.Random(1158)
 M['kStone'] = masonry('koutoubiaStone', '#c98f68', '#a9765a', scale=70, rough=0.85, vary='#bd8461')
 M['kRecess'] = material('koutoubiaRecess', '#a86f50', 0.85, vary='#9c664a', vary_scale=20)
@@ -30,7 +30,6 @@ M['gardenPath'] = material('gardenPath', '#d8b48f', 0.9, vary='#cca984', vary_sc
 M['horse'] = material('horse', '#6b4a33', 0.7)
 M['umbrella'] = material('cafeUmbrella', '#e7d6b0', 0.8)
 M['hood'] = material('caleHood', '#1f1f1f', 0.6)
-bpy.data.objects['turf'].data.materials[0] = M['garden']
 
 S = 0.0178              # metres to the tile's units
 Z0 = G + 0.003
@@ -178,7 +177,7 @@ for k, (x, y) in enumerate(((-34.0, 2.0), (-44.0, 10.0), (-18.0, 42.0), (-34.0, 
 
 # ------------------------------------------------------------------ the square: paving, food stalls, juice carts, a calèche, the cafés at its sides
 SQ = -4.0               # the square's back edge
-slab('square', M['square'], [(-2.0, SQ * S), (2.0, SQ * S), (2.0, -2.0), (-2.0, -2.0)], Z0 - 0.002, Z0, margin=0.03)
+ground_tile(lambda x, y: Z0 - G, [M['garden'], M['square']], lambda z, nz, x, y: 1 if y < SQ * S else 0, rings=300, segs=900)     # the gardens and Jemaa el-Fnaa, one piece with the base
 STALLS = bmesh.new()
 POSTS = bmesh.new()
 for row, y in enumerate((-22.0, -34.0, -46.0)):

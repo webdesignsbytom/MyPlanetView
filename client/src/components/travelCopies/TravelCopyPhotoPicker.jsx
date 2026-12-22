@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
 // Icons
-import { FaCheck } from 'react-icons/fa';
+import { FaCameraRetro, FaCheck } from 'react-icons/fa';
 // Hooks
 import usePhotoPage from '@/hooks/usePhotoPage';
 // Components
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 // Utils
 import { photoLabel } from '@/utils/photos/photoLabel';
+import { PHOTO_CHOSEN_RING, PHOTO_FRAME } from '@/utils/photos/photoTile';
 
-const TILE = 'relative grid aspect-square w-full overflow-hidden border-4 bg-poster-cream shadow-paper';
+// Each photo in the site's white photo frame, a chosen one with a white ring outside it (PHOTO_CHOSEN_RING)
+// (21 Dec 2026, the user's wish: every photo's frame white)
+const TILE = `relative grid aspect-square w-full overflow-hidden border-4 ${PHOTO_FRAME} shadow-paper`;
 
 /**
  * Photos of the family map picked one by one, for a travel copy (docs/API.md, "Travel
@@ -48,7 +51,7 @@ function TravelCopyPhotoPicker({ mapId, chosenIds, onChange }) {
                       type='button'
                       aria-pressed={on}
                       onClick={() => toggle(photo.id)}
-                      className={`${TILE} ${on ? 'border-poster-red' : 'border-poster-cream'}`}
+                      className={`${TILE} ${on ? PHOTO_CHOSEN_RING : ''}`}
                     >
                       {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' draggable={false} className='h-full w-full object-cover' /> : null}
                       <span className='sr-only'>{photoLabel(photo)}</span>
@@ -66,10 +69,7 @@ function TravelCopyPhotoPicker({ mapId, chosenIds, onChange }) {
             <p className='text-sm opacity-80'>{photos.error || 'No photos on this map yet.'}</p>
           )}
           {photos.loading ? (
-            <div className='grid place-items-center py-2' role='status'>
-              <LoadingSpinner />
-              <span className='sr-only'>Loading photos…</span>
-            </div>
+            <PanelEmptyState busy shape='row' icon={<FaCameraRetro />} title='Loading photos…' />
           ) : null}
           {photos.nextCursor && !photos.loading ? (
             <button type='button' onClick={photos.loadMore} className='justify-self-start text-sm font-medium underline underline-offset-2'>

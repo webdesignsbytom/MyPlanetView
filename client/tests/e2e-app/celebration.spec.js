@@ -46,7 +46,7 @@ test('ticking a landmark for the first time celebrates it with its model and its
   await expect(party.locator('[data-celebration-model="machu-picchu"]')).toBeVisible();
   // The stamp as the passport has it: "Been here" in its frame
   await expect(party.locator('[data-celebration-stamp] [data-stamp-been-here]')).toBeAttached();
-  await expect(party.locator('[data-celebration-progress]')).toHaveText('Been to 1 of 13 landmarks in Peru.');
+  await expect(party.locator('[data-celebration-progress]')).toHaveText('1 of 13');
 
   // Carry on: Peru's own celebration straight after (24 Nov 2026, the user's wish), its stamp
   // undated (14 Dec 2026, the user's wish: a place is never dated by itself)
@@ -54,7 +54,9 @@ test('ticking a landmark for the first time celebrates it with its model and its
   await expect(party).toBeHidden();
   const peru = celebrationOf(page, 'You visited Peru!');
   await expect(peru).toBeVisible();
-  await expect(peru).toHaveAccessibleDescription('Peru now has its own page in your passport, with its entry stamp. Add the day you first went on its ticket, and the stamp is dated.');
+  await expect(peru).toHaveAccessibleDescription('Its own page is in your passport now, with its entry stamp.');
+  // Undated: the pass says so, to fill in on its ticket
+  await expect(peru.locator('[data-celebration-fact="first"] dd')).toHaveText('Not dated yet');
   await expect(peru.locator('[data-celebration-stamp]')).not.toContainText(/\d{4}/);
   // Then back on the landmark's card, focus where it was, the tick kept
   await peru.getByRole('button', { name: 'Carry on' }).click();
@@ -67,9 +69,9 @@ test('ticking a landmark for the first time celebrates it with its model and its
   // The next one, with no model yet: its photo from Wikimedia Commons, and on to the passport
   await tickLandmark(page, ticket, 'Chankillo');
   const second = celebrationOf(page, 'Chankillo');
-  await expect(second).toHaveAccessibleDescription('Stamped in your passport.');
+  await expect(second).toHaveAccessibleDescription('Stamped in your passport, on Peru’s page.');
   await expect(second.locator('[data-celebration-model]')).toHaveCount(0);
-  await expect(second.locator('[data-celebration-progress]')).toHaveText('Been to 2 of 13 landmarks in Peru.');
+  await expect(second.locator('[data-celebration-progress]')).toHaveText('2 of 13');
   await expect(second.getByRole('checkbox')).toHaveCount(0);
   await second.getByRole('link', { name: 'Open passport' }).click();
   await expect(page).toHaveURL(/\/maps\/map-home\/passport$/);
@@ -86,7 +88,7 @@ test('ticking a country’s last landmark celebrates the country completed, afte
   const tallinnCard = await tickLandmark(page, ticket, 'Tallinn Old Town');
   // The first: the landmark, then Estonia visited, and nothing completed yet
   const tallinn = celebrationOf(page, 'Tallinn Old Town');
-  await expect(tallinn.locator('[data-celebration-progress]')).toHaveText('Been to 1 of 2 landmarks in Estonia.');
+  await expect(tallinn.locator('[data-celebration-progress]')).toHaveText('1 of 2');
   await tallinn.getByRole('button', { name: 'Carry on' }).click();
   const visited = celebrationOf(page, 'You visited Estonia!');
   await visited.getByRole('button', { name: 'Carry on' }).click();
@@ -96,7 +98,7 @@ test('ticking a country’s last landmark celebrates the country completed, afte
   // The last: the landmark, then Estonia completed
   await tickLandmark(page, ticket, 'Struve Geodetic Arc (Tartu Observatory)');
   const struve = celebrationOf(page, 'Struve Geodetic Arc (Tartu Observatory)');
-  await expect(struve.locator('[data-celebration-progress]')).toHaveText('Been to 2 of 2 landmarks in Estonia.');
+  await expect(struve.locator('[data-celebration-progress]')).toHaveText('2 of 2');
   await struve.getByRole('button', { name: 'Carry on' }).click();
   await expect(struve).toBeHidden();
   const complete = celebrationOf(page, 'You completed Estonia!');
@@ -136,7 +138,7 @@ test('a landmark confirmed on a photo is celebrated with that photo in its stamp
 
   const party = celebrationOf(page, 'Alhambra');
   await expect(party).toBeVisible();
-  await expect(party).toHaveAccessibleDescription('Stamped in your passport.');
+  await expect(party).toHaveAccessibleDescription('Stamped in your passport, on Spain’s page.');
   await expect(party.locator('[data-celebration-model="alhambra"]')).toBeVisible();
   // The photo in the stamp's frame, dated the day it was taken
   await expect(party.locator('[data-celebration-stamp] image')).toHaveCount(1);
@@ -161,7 +163,7 @@ test('marking a country visited from its ticket celebrates its page in the passp
 
   const party = celebrationOf(page, 'You visited Egypt!');
   await expect(party).toBeVisible();
-  await expect(party).toHaveAccessibleDescription('Egypt now has its own page in your passport, with its entry stamp. Add the day you first went on its ticket, and the stamp is dated.');
+  await expect(party).toHaveAccessibleDescription('Its own page is in your passport now, with its entry stamp.');
   await expect(party.locator('[data-celebration-stamp]')).toContainText('ADMITTED');
   await expect(party.locator('[data-celebration-stamp]')).not.toContainText(/\d{4}/);
   await expect(party.locator('[data-celebration-outline="EG"]')).toBeVisible();
@@ -169,16 +171,24 @@ test('marking a country visited from its ticket celebrates its page in the passp
   await expect(party.locator('[data-celebration-model]')).toHaveCount(3);
   await expect(party.getByRole('link', { name: 'Open passport' })).toBeVisible();
   await expect(party.getByRole('checkbox')).toHaveCount(0);
-  // The words start at the top, level with the close stamp beside them (25 Nov 2026, the user's
-  // wish: the close stamp stood on a row of its own above them), the passport stamp under it
-  const [close, heading, stamp] = await Promise.all([
+  // A boarding pass (22 Dec 2026, the user's pick from the design lab): "Boarding pass · Arrived"
+  // along its top with the close stamp, the heading under it, its facts in dashed boxes, then on
+  // a stub behind a tear line the stamp beside the words and buttons
+  await expect(party.locator('[data-celebration-label]')).toHaveText('Boarding pass · Arrived');
+  await expect(party.locator('[data-celebration-fact="destination"] dd')).toHaveText('Egypt · EG');
+  await expect(party.locator('[data-celebration-fact="first"] dd')).toHaveText('Not dated yet');
+  const [close, heading, facts, stamp, carryOn] = await Promise.all([
     party.getByRole('button', { name: 'Close', exact: true }).boundingBox(),
     party.getByRole('heading', { name: 'You visited Egypt!' }).boundingBox(),
+    party.locator('[data-celebration-facts]').boundingBox(),
     party.locator('[data-celebration-stamp]').boundingBox(),
+    party.getByRole('button', { name: 'Carry on' }).boundingBox(),
   ]);
-  expect(heading.y).toBeLessThan(close.y + close.height);
-  expect(close.x).toBeGreaterThan(heading.x + heading.width - 1);
-  expect(stamp.y).toBeGreaterThanOrEqual(close.y + close.height - 1);
+  expect(heading.y).toBeGreaterThanOrEqual(close.y + close.height - 1);
+  expect(facts.y).toBeGreaterThanOrEqual(heading.y + heading.height - 1);
+  expect(stamp.y).toBeGreaterThanOrEqual(facts.y + facts.height - 1);
+  // The buttons beside the stamp
+  expect(carryOn.x).toBeGreaterThanOrEqual(stamp.x + stamp.width - 1);
   await page.keyboard.press('Escape');
   await expect(party).toBeHidden();
   // The ticket's "First went" is empty, to fill in
@@ -296,6 +306,59 @@ test.describe('on a phone held sideways', () => {
   });
 });
 
+// 22 Dec 2026: the boarding pass (the user's pick from the design lab) is taller than the ticket
+// it replaced. Whole on the screen, its buttons inside it, on a laptop and on a small phone held
+// upright (an iPhone's height with Safari's bars showing)
+for (const [screenName, use] of [
+  ['a laptop', { viewport: { width: 1280, height: 720 } }],
+  ['a small phone', { viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true }],
+  ['an iPhone with its browser bars', { viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true }],
+]) {
+  test.describe(`on ${screenName}`, () => {
+    test.use(use);
+
+    test('the whole boarding pass is on the screen, its buttons inside it', async ({ page }) => {
+      await openMap(page);
+      const ticket = await openCountry(page, 'Egypt');
+      await ticket.getByRole('combobox', { name: 'Been there?' }).selectOption('Visited');
+      const party = celebrationOf(page, 'You visited Egypt!');
+      await expect(party.locator('[data-celebration-outline="EG"]')).toBeVisible();
+      await expect(party.locator('[data-celebration-facts]')).toBeVisible();
+      await expectPassWhole(page, party, [party.getByRole('link', { name: 'Open passport' }), party.getByRole('button', { name: 'Carry on' })]);
+    });
+
+    // The tallest stub: a place completed, its gold medal on its ribbon in the stamp's place
+    test('a completed country’s pass, its gold medal on the stub, is whole on the screen', async ({ page }) => {
+      await openMap(page);
+      const ticket = await openCountry(page, 'Estonia');
+      const tallinnCard = await tickLandmark(page, ticket, 'Tallinn Old Town');
+      await celebrationOf(page, 'Tallinn Old Town').getByRole('button', { name: 'Carry on' }).click();
+      await celebrationOf(page, 'You visited Estonia!').getByRole('button', { name: 'Carry on' }).click();
+      await expect(page.locator('[data-celebration]')).toHaveCount(0);
+      await closeLandmark(tallinnCard);
+      await tickLandmark(page, ticket, 'Struve Geodetic Arc (Tartu Observatory)');
+      await celebrationOf(page, 'Struve Geodetic Arc (Tartu Observatory)').getByRole('button', { name: 'Carry on' }).click();
+      const complete = celebrationOf(page, 'You completed Estonia!');
+      await expect(complete.locator('[data-celebration-medal="gold"] img')).toBeVisible();
+      await expectPassWhole(page, complete, [complete.getByRole('button', { name: 'Carry on' })]);
+    });
+  });
+}
+
+/** The pass whole on the screen, nothing cut off at its foot, `controls` inside it. */
+async function expectPassWhole(page, party, controls) {
+  const { height } = page.viewportSize();
+  const card = await party.locator('[data-celebration-ticket]').boundingBox();
+  expect(card.y).toBeGreaterThanOrEqual(0);
+  expect(card.y + card.height).toBeLessThanOrEqual(height);
+  for (const control of controls) {
+    const box = await control.boundingBox();
+    expect(box.y + box.height).toBeLessThanOrEqual(card.y + card.height);
+  }
+  const [content, shown] = await party.locator('[data-celebration-body]').evaluate((el) => [el.scrollHeight, el.parentElement.clientHeight]);
+  expect(content).toBeLessThanOrEqual(shown + 1);
+}
+
 // 24 Nov 2026, the user's wish: "Open passport" goes to the new country's page, the cover first
 // (its opening), then straight there, the pages between skipped
 test('“Open passport” opens the book from its cover straight to the new country’s page', async ({ page }) => {
@@ -325,7 +388,8 @@ test('marking a country visited from the country list celebrates it too, and dat
 
   const party = celebrationOf(page, 'You visited Chile!');
   await expect(party).toBeVisible();
-  await expect(party).toHaveAccessibleDescription('Chile now has its own page in your passport, with its entry stamp. Add the day you first went on its ticket, and the stamp is dated.');
+  await expect(party).toHaveAccessibleDescription('Its own page is in your passport now, with its entry stamp.');
+  await expect(party.locator('[data-celebration-fact="first"] dd')).toHaveText('Not dated yet');
   await expect(party.locator('[data-celebration-outline="CL"]')).toBeVisible();
   // Chile's stamp is tilted 9° the other way
   await expectStampWhole(party);
@@ -338,6 +402,33 @@ test('marking a country visited from the country list celebrates it too, and dat
   // Its ticket's "First went" is empty (14 Dec 2026, the user's wish: never dated by itself)
   await list.getByRole('button', { name: 'Chile', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Chile' }).getByLabel('First went')).toHaveValue('');
+});
+
+// 22 Dec 2026, the user's wish: "if i open tick several countries ... and then press the add
+// button i need the celebration animations to play for each country"
+test('“Tick several countries” celebrates each country it adds, one after another, in the order ticked', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const list = await openTool(page, 'Country list', 'Countries');
+  await list.getByRole('button', { name: 'Tick several countries' }).click();
+  const asked = page.getByRole('dialog', { name: 'Where have you been?' });
+  await asked.getByRole('checkbox', { name: 'Germany', exact: true }).check();
+  await asked.getByRole('radio', { name: 'Lived there' }).check();
+  await asked.getByRole('checkbox', { name: 'Brazil', exact: true }).check();
+  await asked.getByRole('button', { name: 'Add 2 countries to my map' }).click();
+  await expect(asked).toHaveCount(0);
+
+  const germany = celebrationOf(page, 'You visited Germany!');
+  await expect(germany).toBeVisible();
+  await expect(germany.locator('[data-celebration-outline="DE"]')).toBeVisible();
+  await germany.getByRole('button', { name: 'Carry on' }).click();
+  await expect(germany).toBeHidden();
+
+  const brazil = celebrationOf(page, 'You lived in Brazil!');
+  await expect(brazil).toBeVisible();
+  await expect(brazil.locator('[data-celebration-outline="BR"]')).toBeVisible();
+  await brazil.getByRole('button', { name: 'Carry on' }).click();
+  await expect(brazil).toBeHidden();
+  await expect(page.locator('[data-celebration]')).toHaveCount(0);
 });
 
 test('Settings turns the celebrations off and back on; the screen has no box of its own', async ({ page }) => {

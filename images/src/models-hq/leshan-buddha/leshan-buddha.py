@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(803)
 M['sandstoneL'] = layered('leshanSandstone', ['#9b5a3f', '#a8664a', '#8a4f37', '#b0705a'], scale=14.0, distortion=1.6, rough=0.9, bump=0.4, bump_scale=120, axis='Z')
 M['buddhaStone'] = material('buddhaStone', '#a66548', 0.85, vary='#8f553c', vary_scale=40, bump=0.25, bump_scale=200)
@@ -46,18 +46,25 @@ def ground(x, y):
     return cliff * (1.0 - inside) + floor * inside
 
 
+RIVER_Y = -16.0 * S            # the Min river's bank: the river is the ground's own, out to the rim
+WL = 1.2 * S
+
+
 def H(x, y):
     rim = smooth((1.48 - math.hypot(x, y)) / 0.14)
-    return max(0.0, ground(x / S, y / S)) * S * rim
+    h = max(0.0, ground(x / S, y / S)) * S * rim
+    return max(h, WL) if y < RIVER_Y else h
 
 
 def pick(z, nz, x, y):
+    if y < RIVER_Y and z < WL + 1e-4:
+        return 2
     if nz < 0.6:
         return 0
     return 1 if z > 40.0 * S else 0
 
 
-land = terrain('cliff', H, [M['sandstoneL'], M['moss']], pick, rings=260, segs=720)
+land = ground_tile(H, [M['sandstoneL'], M['moss'], M['riverL']], pick, rings=320, segs=900)
 BEFORE = set(bpy.data.objects)
 
 
@@ -65,7 +72,6 @@ def P(x, y, z):
     return Vector((x * S, y * S, Z0 + z * S))
 
 
-slab('river', M['riverL'], [(-2.0, -2.0), (2.0, -2.0), (2.0, (-16.0) * S), (-2.0, (-16.0) * S)], Z0 - 0.003, Z0 + 1.2 * S, margin=0.02)
 
 # ------------------------------------------------------------------ the Buddha in his niche
 src = import_model('artsmia-buddha', 'buddhaSource')

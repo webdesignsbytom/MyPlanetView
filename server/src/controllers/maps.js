@@ -12,7 +12,6 @@ import { MAP_STYLES, mapStyleOf } from '../utils/mapSettings.js';
 import { isPassportColour, isPassportLettering } from '../utils/passportCovers.js';
 import { parseVisitedLook } from '../utils/mapDesigns.js';
 import { parseSeasonStyle, seasonStyleView } from '../utils/seasonStyles.js';
-import { supporterBadge } from '../utils/supporterBadge.js';
 import { parseQuickFill, quickFillPlaces } from '../utils/quickFill.js';
 import { canEdit, canManage, canView, isOwner, mapRoleFor, ROLES } from '../utils/access.js';
 import { MAP_BIN_DAYS, binnedMapView, binPurgeAt } from '../utils/mapBin.js';
@@ -144,12 +143,11 @@ const summaryView = (map, role, slots = null) => ({
  * What the owner and editors see of a map's plan (never viewers or share links): the
  * owner's plan and its limits, whether the map is locked, its grace period, its photos
  * per country (hidden ones included: they count towards the cap), and `uploadRules`
- * (the shape GET /trips/:tripId also has). `mapPlanLoad`: loadMapPlan's promise, shared with
- * the supporter badge.
+ * (the shape GET /trips/:tripId also has).
  */
-async function mapPlanView(mapId, mapPlanLoad) {
+async function mapPlanView(mapId) {
   const [mapPlan, photoCounts, videoCounts] = await Promise.all([
-    mapPlanLoad,
+    loadMapPlan(mapId),
     countPhotosByCountry(mapId),
     countPhotosByCountry(mapId, { kind: 'VIDEO' }),
   ]);
@@ -179,13 +177,10 @@ const WITH_PLAN = { withPlan: true };
  */
 export async function mapDetailView(mapId, role, { withPlan = false } = {}) {
   const editor = canEdit(role);
-  // The owner's plan, read once: the plan fields' and the supporter badge's
-  const mapPlanLoad = loadMapPlan(mapId);
-  const [detail, counts, mapPlan, planFields, momentCountsByCountry, momentSpots, designs, strings, tickedCapitalKeys] = await Promise.all([
+  const [detail, counts, planFields, momentCountsByCountry, momentSpots, designs, strings, tickedCapitalKeys] = await Promise.all([
     findMapDetail(mapId),
     loadStatsCounts(mapId, role),
-    mapPlanLoad,
-    editor && withPlan ? mapPlanView(mapId, mapPlanLoad) : {},
+    editor && withPlan ? mapPlanView(mapId) : {},
     // Which countries have moments, to mark them on the map (hidden ones for editors)
     countMomentsByCountry(mapId, { includeHidden: editor }),
     // The moments pinned to a spot: every pin for editors, the shared ones for anyone else
@@ -222,9 +217,6 @@ export async function mapDetailView(mapId, role, { withPlan = false } = {}) {
     visitedFinish: detail.visitedFinish ?? null,
     role,
     ownerName: detail.owner?.name ?? null,
-    // The owner's paid plan on the banner, for everyone who opens it, share links too, unless
-    // the owner turned it off (docs/API.md "The supporter badge"; null when they don't pay)
-    supporter: supporterBadge({ accountPlan: mapPlan?.accountPlan, ownerSettings: detail.ownerSettings, role }),
     travellers: detail.travellers.map((t) => ({
       id: t.id,
       name: t.name,

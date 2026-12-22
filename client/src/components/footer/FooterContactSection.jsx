@@ -22,7 +22,8 @@ function FooterContactSection() {
         <AppAnchor
           href={`mailto:${CompanyEmailAddress}`}
           ariaLabel={`Email ${CompanyName}`}
-          className='hover:text-poster-red-deep hover:underline break-words'
+          // 24 px tall at least (audit 2, D1)
+          className='py-0.5 hover:text-poster-red-deep hover:underline break-words'
         >
           {emailUser}@<wbr />
           {emailDomain}

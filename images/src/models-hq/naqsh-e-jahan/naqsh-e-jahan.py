@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1602)
 M['brickN'] = material('isfahanBrick', '#cfae80', 0.85, vary='#c4a273', vary_scale=40, bump=0.1, bump_scale=200)
 M['tileN'] = mosaic('isfahanTile', [(5, '#2a5fae'), (4, '#2fa0c6'), (1, '#f0e4c4'), (1, '#e2b23e'), (2, '#1d3c80')], scale=60, mortar='#d9cfb4', rough=0.35)
@@ -44,7 +44,7 @@ def dome(name, cx, cy, z, r, mat, drum=6.0):
 
 WIN = []
 BEFORE = set(bpy.data.objects)
-slab('square', M['squareN'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], Z0 - 0.003, Z0, margin=0.02)
+land = ground_tile(lambda x, y: Z0 - G, [M['squareN']], lambda z, nz, x, y: 0, rings=160, segs=720)    # the square and the rim one piece
 # ------------------------------------------------------------------ the pool and its lawns, fountains
 block('pool', M['poolN'], -5.0, 5.0, -44.0, 26.0, 0.0, 0.3)
 for s in (-1, 1):

@@ -6,6 +6,7 @@
 // x = frame.x + scale × X, y = frame.y − scale × Y, (X, Y) the projection on a sphere of 1.
 import { COUNTRY_MAP_INFO } from './countryMapInfo';
 import { regionParent } from './regionPlaces';
+import { polarMapOf } from './specialPlaces';
 
 const LOADERS = Object.fromEntries(
   Object.entries(import.meta.glob('./countryMaps/*.js', { import: 'default' })).map(([file, load]) => [file.match(/([A-Z]{2})\.js$/)[1], load]),
@@ -13,9 +14,12 @@ const LOADERS = Object.fromEntries(
 
 /**
  * The country map a place opens: its own, or for a region its country's (Bali: Indonesia's);
- * null when it has none (Antarctica, the poles).
+ * Antarctica's for the South Pole, the North Pole's its own (polarMapOf; 22 Dec 2026, the
+ * user's wish); null when it has none (the magnetic poles).
  */
 export function countryMapCodeFor(code) {
+  const polar = polarMapOf(code);
+  if (polar) return LOADERS[polar] ? polar : null;
   const map = regionParent(code) ?? code;
   return LOADERS[map] && COUNTRY_MAP_INFO[map] ? map : null;
 }

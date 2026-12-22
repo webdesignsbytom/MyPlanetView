@@ -147,8 +147,24 @@ describe('since you last looked', () => {
     expect(boardNews(rows, still)).toBeNull();
   });
 
+  it('never marks the list for what you did yourself', () => {
+    const entry = { userId: 'me', count: 7, seenAt: day('2027-01-10'), seenRank: 2, rank: 1, seenCounts: { me: 5, sam: 6 } };
+    const others = [
+      { userId: 'me', count: 7, joinedAt: day('2027-01-01') },
+      { userId: 'sam', count: 6, joinedAt: day('2027-01-01') },
+    ];
+    // Your own count went up and took you past Sam: nothing from anyone else
+    expect(listNews(entry, others)).toBeNull();
+    expect(listNews({ ...entry, rank: 2 }, others)).toBeNull();
+    // Sam's count moving is news, as is a proof of theirs
+    expect(listNews(entry, [others[0], { ...others[1], count: 8 }])).toEqual({ rankBefore: 2, rankNow: 1 });
+    expect(listNews(entry, others, 1)).not.toBeNull();
+    // Your rank moving while your count stayed (someone left) is news
+    expect(listNews({ ...entry, count: 5, seenCounts: { me: 5, sam: 6 } }, [{ ...others[0], count: 5 }, others[1]])).toEqual({ rankBefore: 2, rankNow: 1 });
+  });
+
   it('marks the list from the kept standings', () => {
-    const entry = { seenAt: day('2027-01-10'), seenRank: 1, rank: 2, seenCounts: { me: 5, sam: 7 } };
+    const entry = { userId: 'me', count: 5, seenAt: day('2027-01-10'), seenRank: 1, rank: 2, seenCounts: { me: 5, sam: 7 } };
     const others = [
       { userId: 'me', count: 5, joinedAt: day('2027-01-01') },
       { userId: 'sam', count: 7, joinedAt: day('2027-01-01') },

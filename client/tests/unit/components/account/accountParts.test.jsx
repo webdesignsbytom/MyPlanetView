@@ -76,16 +76,40 @@ describe('the account page’s parts', () => {
     expect(not.querySelector('svg')).toBeNull();
   });
 
-  it('a form’s message is announced in a box, an error at once and news politely; nothing without one', () => {
+  // 21 Dec 2026, the user's wish: the green box "looks terrible ... make it look cool"
+  it('a form’s message is a slim ticket with a rubber stamp, the message alone announced, an error at once and news politely; nothing without one', () => {
     const { container, rerender } = render(<AccountAlert message='Too many tries.' />);
-    const alert = container.querySelector('[data-account-alert]');
-    expect(alert.getAttribute('role')).toBe('alert');
+    const ticket = container.querySelector('[data-account-alert]');
+    expect(ticket.getAttribute('data-account-alert')).toBe('error');
+    // Small: as wide as its words (21 Dec 2026, the user's wish: "doesnt need to be that big")
+    expect(ticket.className.split(' ')).toEqual(expect.arrayContaining(['stub-ticket', 'stub-ticket-slim', 'w-fit', 'max-w-full']));
+    expect(ticket.className).not.toContain('tone-');
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toBe('Too many tries.');
     expect(alert.getAttribute('aria-live')).toBe('assertive');
-    expect(alert.className).toContain('tone-danger');
     expect(alert.getAttribute('tabindex')).toBe('-1');
+    // The stamp and its word are for the eye: hidden from screen readers, in the red ink
+    const stub = ticket.querySelector('[data-account-alert-stub]');
+    expect(stub.getAttribute('aria-hidden')).toBe('true');
+    expect(stub.className).toContain('border-dashed');
+    expect(stub.querySelectorAll('.stub-ticket-notch')).toHaveLength(2);
+    expect(ticket.querySelector('[data-account-alert-stamp]').className).toContain('border-status-critical');
+    expect(ticket.querySelector('[data-account-alert-stamp]').className.split(' ')).toContain('size-7');
+    const label = ticket.querySelector('[data-account-alert-label]');
+    expect(label.textContent).toBe('Not done');
+    expect(label.getAttribute('aria-hidden')).toBe('true');
     rerender(<AccountAlert message='Saved.' variant='success' />);
-    expect(container.querySelector('[data-account-alert]').className).toContain('tone-good');
-    expect(container.querySelector('[data-account-alert]').getAttribute('aria-live')).toBe('polite');
+    const done = container.querySelector('[data-account-alert]');
+    expect(done.getAttribute('data-account-alert')).toBe('success');
+    expect(done.className).toContain('stub-ticket-you');
+    // A strong green, never the faded one (21 Dec 2026, the user's wish: "a proper green")
+    const doneStamp = done.querySelector('[data-account-alert-stamp]').className.split(' ');
+    expect(doneStamp).toEqual(expect.arrayContaining(['border-(--atlas-done)', 'text-(--atlas-done)', 'dark:text-(--atlas-done-cream)']));
+    expect(doneStamp).not.toContain('text-status-good');
+    expect(done.querySelector('[data-account-alert-label]').textContent).toBe('Done');
+    expect(done.querySelector('[data-account-alert-label]').className).toContain('text-(--atlas-done)');
+    expect(screen.getByRole('alert').textContent).toBe('Saved.');
+    expect(screen.getByRole('alert').getAttribute('aria-live')).toBe('polite');
     rerender(<AccountAlert message='' />);
     expect(container.querySelector('[data-account-alert]')).toBeNull();
   });

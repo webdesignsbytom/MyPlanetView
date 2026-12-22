@@ -43,13 +43,35 @@ describe('the landmark’s card', () => {
     expect(screen.getByText('Read more on Wikipedia')).toBeTruthy();
     expect(document.querySelector('figure')).toBeTruthy();
   });
+
+  // 21 Dec 2026, the user's wishes: "on phones the image should be at the top of the component
+  // above the first line of info about the landmark", then the same day, out of its card, "as
+  // plain text on the page like we do on the about page and country pages"
+  it('is drawn on the page, not in a card: its heading with the photo under it, then the words', () => {
+    show();
+    const about = document.querySelector('[data-daily-about]');
+    expect(about.tagName).toBe('SECTION');
+    expect(about.classList.contains('guide-paper')).toBe(true);
+    expect(about.querySelector('[data-card-strip]')).toBeNull();
+    expect(about.getAttribute('aria-labelledby')).toBe('daily-about-title');
+    expect(about.querySelector('#daily-about-title').textContent).toBe('About Eiffel Tower');
+    expect(about.textContent).toContain('Today’s answer');
+    // The photo in the heading's column, under it at every width; the words after it
+    const photo = document.querySelector('[data-daily-about-photo]');
+    const words = document.querySelector('[data-daily-about-words]');
+    expect(photo.querySelector('figure')).toBeTruthy();
+    const aside = photo.closest('[data-guide-aside]').parentElement;
+    expect(aside.hasAttribute('data-aside-under')).toBe(true);
+    expect(aside.contains(about.querySelector('h2'))).toBe(true);
+    expect(photo.compareDocumentPosition(words) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });
 
 describe('marking it on your map', () => {
   it('offers to start a map when signed out', () => {
     show();
     expect(mark().getAttribute('data-daily-mark')).toBe('signed-out');
-    expect(screen.getByText('Start your map, free').getAttribute('href')).toBe('/sign-up');
+    expect(screen.getByText('Start your free map').getAttribute('href')).toBe('/sign-up');
   });
 
   it('asks an unverified account to verify first', () => {
@@ -74,6 +96,20 @@ describe('marking it on your map', () => {
     fireEvent.click(screen.getByText('Been there? Tick it on my map'));
     expect((await screen.findByRole('alert')).textContent).toBe('Something went wrong.');
     expect(mark().getAttribute('data-daily-mark')).toBe('ready');
+  });
+
+  // 21 Dec 2026, the user's wish: the banner back to the map's 16px lettering, with the site's usual
+  // button padding (it was 18px)
+  it('letters its button and its signed-out link as the banner back to the map, with the usual padding', () => {
+    show(signedIn());
+    const button = screen.getByText('Been there? Tick it on my map');
+    show();
+    const link = screen.getByText('Start your free map');
+    for (const control of [button, link]) {
+      expect(control.className).toContain('[--btn-size:1rem]');
+      expect(control.className).toContain('[--btn-pad-x:1rem] [--btn-pad-y:0.375rem]');
+      expect(control.className).not.toContain('1.125rem');
+    }
   });
 
   it('offers nothing to someone with no map', () => {

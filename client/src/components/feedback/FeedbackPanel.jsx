@@ -70,7 +70,12 @@ function ScreenshotField({ file, onChoose, onRemove, disabled }) {
         and S. On a Mac, press Shift, Command and 4.
       </p>
       {file && preview ? (
-        <img src={preview} alt='The screenshot you chose' className='max-h-48 w-full border-2 border-poster-brown bg-field object-contain' data-feedback-preview />
+        <img
+          src={preview}
+          alt='The screenshot you chose'
+          className='max-h-48 w-auto max-w-full justify-self-center border-4 border-photo-white bg-photo-white shadow-paper'
+          data-feedback-preview
+        />
       ) : null}
       <input
         ref={inputRef}

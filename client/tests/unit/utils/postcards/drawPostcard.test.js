@@ -1,7 +1,9 @@
 // A postcard drawn on two canvases (utils/postcards/drawPostcard.js), against a stand-in canvas
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  FRONT_FACES,
   HAND,
+  MESSAGE_FACES,
   POSTCARD_HEIGHT,
   POSTCARD_WIDTH,
   arcText,
@@ -12,6 +14,9 @@ import {
   drawModel,
   drawPostcard,
   blockLetterLines,
+  frontFaceOf,
+  frontWordsOf,
+  messageFaceOf,
   insetFor,
   loadImage,
   loadPostcardImages,
@@ -19,6 +24,7 @@ import {
   paletteFor,
 } from '@/utils/postcards/drawPostcard';
 import { POSTCARD_COLOURS } from '@/utils/constants/brandColours';
+import { POSTCARD_FRONT_FONTS, POSTCARD_MESSAGE_FONTS } from '@/utils/postcards/postcardRules';
 import { FakePath2D, fakeContext, textsDrawn } from '../shareCard/fakeCanvas';
 
 const img = (w, h, name = 'img') => ({ naturalWidth: w, naturalHeight: h, name });
@@ -49,6 +55,46 @@ describe('the styles', () => {
     expect(paletteFor('neon')).toBe(POSTCARD_COLOURS.classic);
     expect(insetFor('airmail')).toBeGreaterThan(insetFor('classic'));
     expect(insetFor('neon')).toBe(insetFor('classic'));
+  });
+});
+
+describe('the fonts', () => {
+  it('has a face for every font the rules offer, and the first of them for one it doesn’t know', () => {
+    expect(Object.keys(FRONT_FACES)).toEqual([...POSTCARD_FRONT_FONTS]);
+    expect(Object.keys(MESSAGE_FACES)).toEqual([...POSTCARD_MESSAGE_FONTS]);
+    expect(frontFaceOf({ frontFont: 'serif' })).toBe(FRONT_FACES.serif);
+    expect(frontFaceOf({ frontFont: 'gothic' })).toBe(FRONT_FACES.block);
+    expect(frontFaceOf(null)).toBe(FRONT_FACES.block);
+    expect(messageFaceOf({ messageFont: 'typed' })).toBe(MESSAGE_FACES.typed);
+    expect(messageFaceOf({})).toBe(MESSAGE_FACES.script);
+    expect(MESSAGE_FACES.script.family).toBe(HAND);
+  });
+
+  it('writes the message and the names in the chosen hand, and a card with none in the script', () => {
+    for (const [value, face] of Object.entries(MESSAGE_FACES)) {
+      const ctx = fakeContext();
+      drawBack(ctx, { ...CARD, messageFont: value }, ART, IMAGES);
+      for (const text of ['Bonjour Gran!', 'Charlie', 'Gran']) {
+        expect(ctx.calls.find((c) => c.name === 'fillText' && c.args[0] === text).font, `${value} ${text}`).toContain(face.family);
+      }
+    }
+    const plain = fakeContext();
+    drawBack(plain, CARD, ART, IMAGES);
+    expect(plain.calls.find((c) => c.name === 'fillText' && c.args[0] === 'Bonjour Gran!').font).toContain(HAND);
+  });
+
+  it('has the place’s own words on the front unless the card has its own, three rows', () => {
+    expect(frontWordsOf(CARD, ART)).toEqual({ ribbon: 'Greetings from', name: 'France', subtitle: 'Paris, Banks of the Seine' });
+    expect(frontWordsOf({ ...CARD, frontLines: [] }, ART).ribbon).toBe('Greetings from');
+    expect(frontWordsOf({ ...CARD, frontLines: ['Hello from', 'Paris', 'Mon amour'] }, ART)).toEqual({ ribbon: 'Hello from', name: 'Paris', subtitle: 'Mon amour' });
+    // A blank row is left out, and a blank name is the place's
+    expect(frontWordsOf({ ...CARD, frontLines: ['', ' ', 'Hi'] }, ART)).toEqual({ ribbon: '', name: 'France', subtitle: 'Hi' });
+  });
+
+  it('keeps a wide typeface’s message inside its box by starting smaller', () => {
+    const ctx = fakeContext();
+    const layout = messageLayout(ctx, 'Hi', { w: 500, h: 400, ...MESSAGE_FACES.typed });
+    expect(layout.size).toBe(MESSAGE_FACES.typed.max);
   });
 });
 
@@ -159,6 +205,39 @@ describe('the front', () => {
     });
   });
   const stroked = (ctx) => ctx.calls.filter((c) => c.name === 'strokeText').map((c) => c.args[0]);
+
+  it('draws the big letters in the chosen front font', () => {
+    for (const [value, face] of Object.entries(FRONT_FACES)) {
+      const ctx = fakeContext();
+      drawFront(ctx, { ...CARD, frontFont: value }, ART, IMAGES);
+      const letters = ctx.calls.find((c) => c.name === 'strokeText' && c.args[0] === 'FRANCE');
+      expect(letters.font, value).toContain(face.family);
+    }
+  });
+
+  it('draws a card’s own three rows on the front', () => {
+    const ctx = fakeContext();
+    drawFront(ctx, { ...CARD, frontLines: ['Hello from', 'Paris', 'Mon amour'] }, ART, IMAGES);
+    const texts = textsDrawn(ctx);
+    expect(texts).toEqual(expect.arrayContaining(['Hello from', 'PARIS', 'Mon amour']));
+    expect(texts).not.toContain('Greetings from');
+    const bare = fakeContext();
+    drawFront(bare, { ...CARD, frontLines: ['', 'Paris', ''] }, ART, IMAGES);
+    expect(textsDrawn(bare)).not.toContain('Greetings from');
+    expect(textsDrawn(bare)).not.toContain('Paris, Banks of the Seine');
+  });
+
+  it('keeps a long ribbon, tails and all, on the photo', () => {
+    const ctx = fakeContext();
+    drawFront(ctx, { ...CARD, frontLines: ['Wishing you were here with us', 'Paris', ''] }, ART, IMAGES);
+    // The ribbon is drawn after translating to its corner: that corner and its width
+    const at = ctx.calls.findIndex((c) => c.name === 'fillRect' && c.args[0] === 0 && c.args[1] === 0 && c.args[3] < 100 && c.args[3] > 20);
+    expect(at).toBeGreaterThan(0);
+    const x = ctx.calls.slice(0, at).findLast((c) => c.name === 'translate').args[0];
+    const width = ctx.calls[at].args[2];
+    expect(x).toBeGreaterThan(18);
+    expect(x + width).toBeLessThan(1200 - 18);
+  });
 
   it('covers the card with its photo, then “Greetings from” on a ribbon over the place’s name in big letters', () => {
     const ctx = fakeContext();

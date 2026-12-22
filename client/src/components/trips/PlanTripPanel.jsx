@@ -8,12 +8,13 @@ import { createStop } from '@/api/travelApi';
 // Hooks
 import usePlanTripPicture from '@/hooks/usePlanTripPicture';
 // Utils
-import { COUNTRY_BY_CODE, countryName } from '@/utils/map/countries';
+import { COUNTRY_BY_CODE } from '@/utils/map/countries';
+import { tripFacts } from '@/utils/trips/planTripFacts';
 import { firstStopFor } from '@/utils/trips/plannedTrips';
 import { plannedStop, stopBody, stopPlace } from '@/utils/trips/plannedStops';
 // Components
 import Modal from '@/components/common/Modal';
-import PlanTripHero from './PlanTripHero';
+import PlanTripCover from './PlanTripCover';
 import PlanTripStops from './PlanTripStops';
 import TripForm from './TripForm';
 
@@ -30,6 +31,11 @@ import TripForm from './TripForm';
 // as many as wanted, in many countries or several in one). Cancel, the close stamp, Escape and the
 // dimmed map go back to what opened it (MapExperience's `back`); "Create trip" makes the trip,
 // then its stops in their order (one that fails is left for the trip's page), then opens its page.
+// Since 23 Dec 2026 (the user's design "Route, cover and steps", tried in the design lab) the top
+// is a live cover (PlanTripCover: the picture sharp to its edge, "Plan a trip", the trip's name
+// and its dates and days as they're typed) and under it three steps (PlanTripSteps): Where
+// (the route, PlanTripStops), When (days, status), Name it (title, notes, who's going), Back and
+// Next between them and "Create trip" on the last.
 // Still named a panel: the map page's `planTrip` panel.
 function PlanTripPanel({ travellers = [], planCountry = null, onCreate, onClose }) {
   const navigate = useNavigate();
@@ -38,20 +44,29 @@ function PlanTripPanel({ travellers = [], planCountry = null, onCreate, onClose 
   // The first stop names the ribbon and picks the picture: a region's own (Bali), else its country
   const firstCode = stopPlace(stops[0]);
   const picture = usePlanTripPicture(firstCode);
+  const [step, setStep] = useState(0);
+  // The trip as it's typed, for the cover
+  const [values, setValues] = useState({ title: place ? `Trip to ${place.name}` : '', startDate: '', endDate: '' });
 
   return createPortal(
     <Modal
       title='Plan a trip'
       onClose={onClose}
-      narrow
-      hero={(titleId) => <PlanTripHero titleId={titleId} picture={picture} firstStop={firstCode ? countryName(firstCode) : null} />}
+      planner
+      hero={(titleId) => (
+        <PlanTripCover titleId={titleId} picture={picture} title={values.title} facts={tripFacts(values.startDate, values.endDate)} />
+      )}
     >
-      <div className='grid content-start gap-4' data-plan-trip=''>
+      <div className='grid gap-4' data-plan-trip=''>
         <TripForm
           planner
           submitLabel='Create trip'
           initial={place ? { title: `Trip to ${place.name}` } : undefined}
           travellers={travellers}
+          step={step}
+          onStep={setStep}
+          onValues={setValues}
+          suggested={{ startDate: stops[0]?.arriveOn, endDate: stops.at(-1)?.leaveOn }}
           onCancel={onClose}
           beforeButtons={<PlanTripStops stops={stops} onChange={setStops} />}
           onSubmit={async (body) => {

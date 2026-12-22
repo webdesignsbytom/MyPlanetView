@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='water')
+setup(base=False)
 rng = random.Random(1345)
 M['arno'] = material('arno', '#5f8a70', 0.08, vary='#6a957a', vary_scale=3, coat=0.5, bump=0.1, bump_scale=40)
 M['pietraP'] = material('pietraForteP', '#bba78a', 0.75, vary='#ab977a', vary_scale=20, bump=0.2, bump_scale=140)
@@ -36,10 +36,20 @@ def P(x, y, z):
 
 
 # ------------------------------------------------------------------ the river and the embankments
-slab('arno', M['arno'], [(-HALF * S, -2), (HALF * S, -2), (HALF * S, 2), (-HALF * S, 2)], G - 0.004, Z0, margin=0.02)
-for sx in (-1, 1):
-    slab(f'lungarno{sx}', M['lungarno'], [(sx * HALF * S, -2), (sx * 2.0, -2), (sx * 2.0, 2), (sx * HALF * S, 2)], G - 0.004, Z0 + DZ * S, bevel=0.003, margin=0.02)
-    slab(f'road{sx}', M['asphalt'], [((sx * (HALF + 4)) * S, -2), ((sx * (HALF + 14)) * S, -2), ((sx * (HALF + 14)) * S, 2), ((sx * (HALF + 4)) * S, 2)], Z0 + DZ * S - 0.001, Z0 + DZ * S + 0.0015, margin=0.03)
+# one piece with the base (ground_tile): the Arno, the embankments' walls and the lungarni's roads all run out over the edge
+def pv_height(x, y):
+    return (Z0 - G) + (DZ * S if abs(x) > HALF * S else 0.0)
+
+
+def pv_pick(z, nz, x, y):
+    if z < (Z0 - G) + 0.3 * S:
+        return 0
+    if nz > 0.9 and (HALF + 4) * S <= abs(x) <= (HALF + 14) * S:
+        return 2
+    return 1
+
+
+ground_tile(pv_height, [M['arno'], M['lungarno'], M['asphalt']], pv_pick, rings=380, segs=1100)
 
 # ------------------------------------------------------------------ the bridge: three low arches, the piers and their cutwaters
 SPANS = [(-29.0, 12.0), (0.0, 14.0), (29.0, 12.0)]          # each arch's middle and half-span: 3 m piers between

@@ -162,7 +162,9 @@ const festivalKey = (code, name) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')}`;
 
-const pageData = (content) => {
+// A guide's page data, also the month pages' (scripts/month-pages.mjs: each month's countries
+// with their festivals' and best-known landmark's photos)
+export const pageData = (content) => {
   const country = COUNTRY_BY_CODE[content.code];
   // Each landmark and festival with its photo (images/src/tools/landmark-photos.mjs and
   // festival-photos.mjs), so the pre-rendered page has them

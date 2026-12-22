@@ -5,6 +5,7 @@ import React from 'react';
 // deep poster red, with its cream tick): a brown-edged square on the field colour, red when
 // ticked, a red ring for the keyboard. The box sits by the label's first line.
 function CheckboxInput({
+  refProp,
   id,
   name,
   checked,
@@ -22,6 +23,7 @@ function CheckboxInput({
   return (
     <div className={`${wrapperClassName} grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2.5 ${disabled ? 'opacity-50' : ''}`}>
       <input
+        ref={refProp}
         className={`${className} relative top-0.75 size-control cursor-pointer border-2 border-poster-brown bg-field text-poster-red-deep transition checked:border-poster-red-deep checked:bg-poster-red-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-colour6 disabled:cursor-not-allowed aria-invalid:outline-2 aria-invalid:outline-status-critical`}
         type='checkbox'
         id={id}

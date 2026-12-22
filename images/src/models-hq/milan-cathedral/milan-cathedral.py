@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1386)
 S = 0.0135              # metres to the tile's units
 FY = -0.85              # the front's place on the tile
@@ -74,7 +74,7 @@ M['piazzaPaving'] = masonry('piazzaDuomo', '#9a948c', '#cfc8bd', scale=36, rough
 M['lampIron'] = material('lampIron', '#2a2b2e', 0.45, metallic=0.5)
 
 # ------------------------------------------------------------------ the Piazza del Duomo
-slab('piazza', M['piazzaPaving'], [(-2, -2), (2, -2), (2, 2), (-2, 2)], G - 0.004, G + 0.004, margin=0.03)
+ground_tile(lambda x, y: 0.004, [M['piazzaPaving']], lambda z, nz, x, y: 0, rings=300, segs=900)     # the piazza, one piece with the base
 for k, x in enumerate(range(-90, 91, 15)):
     slab(f'lineNS{k}', M['candogliaPlain'], [T(x - 0.4, -80.0), T(x + 0.4, -80.0), T(x + 0.4, -3.0), T(x - 0.4, -3.0)], G + 0.003, G + 0.0045, margin=0.04)
 for k, y in enumerate(range(-63, -2, 15)):

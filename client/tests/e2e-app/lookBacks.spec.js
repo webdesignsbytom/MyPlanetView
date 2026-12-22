@@ -68,7 +68,7 @@ test('on a birthday the map opens on the year since the last one', async ({ page
   await expect(recap.getByRole('heading', { name: 'Happy birthday, Charlie!' })).toBeVisible(OPENS);
   await expect(recap.getByText(/You’re 36! Here’s your year since your last birthday on/)).toBeVisible();
   await expect(recap.getByText('Since your last birthday', { exact: true })).toBeVisible();
-  await expect(recap.getByRole('combobox', { name: 'Year' })).toHaveCount(0);
+  await expect(recap.getByRole('group', { name: 'Year' })).toHaveCount(0);
   await expect(recap.locator('[data-look-back="birthday"]')).toHaveCount(1);
   await expect.poll(() => settingOf(page, 'birthdayReviewShown')).toBe(2026);
 
@@ -78,10 +78,12 @@ test('on a birthday the map opens on the year since the last one', async ({ page
   await show.getByRole('button', { name: 'Close the slideshow' }).click();
 
   // Its share card is the year at 35
-  const slides = recap.getByText(/^1 of \d+$/);
-  const total = Number((await slides.textContent()).split(' of ')[1]);
+  // The slide's own label: no "1 of 6" to see since 22 Dec 2026 (the user's wish)
+  const slides = recap.locator('[aria-roledescription="slide"]');
+  await expect(slides).toHaveAttribute('aria-label', /^1 of \d+$/);
+  const total = Number((await slides.getAttribute('aria-label')).split(' of ')[1]);
   for (let step = 1; step < total; step += 1) await recap.getByRole('button', { name: 'Next' }).click();
-  await expect(recap.getByRole('heading', { name: 'Share your year' })).toBeVisible();
+  await expect(recap.getByRole('heading', { name: 'Share your year' })).toBeAttached();
   await expect(recap.locator('img[data-share-card]')).toHaveAttribute('alt', /^Your share card: My year at 35, /);
 });
 

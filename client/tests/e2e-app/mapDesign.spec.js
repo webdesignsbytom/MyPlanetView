@@ -147,8 +147,8 @@ test('a picture of the owner’s fills the sea, replaced or removed; a share lin
   // Everyone who opens the map sees it: here, through its share link
   await pressTool(page, 'Share this map');
   const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
-  await dialog.getByRole('combobox', { name: 'General access' }).selectOption('Anyone with the link');
-  await expect(dialog.getByRole('combobox', { name: 'General access' })).toHaveValue('ANYONE_WITH_LINK');
+  await dialog.getByRole('combobox', { name: 'Who can open it' }).selectOption('Anyone with the link');
+  await expect(dialog.getByRole('combobox', { name: 'Who can open it' })).toHaveValue('ANYONE_WITH_LINK');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
   await sharedMapReady(page);
@@ -200,8 +200,8 @@ test('the owner’s map style is everyone’s, and the design’s colours start 
   // style is for their own maps
   await pressTool(page, 'Share this map');
   const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
-  await dialog.getByRole('combobox', { name: 'General access' }).selectOption('Anyone with the link');
-  await expect(dialog.getByRole('combobox', { name: 'General access' })).toHaveValue('ANYONE_WITH_LINK');
+  await dialog.getByRole('combobox', { name: 'Who can open it' }).selectOption('Anyone with the link');
+  await expect(dialog.getByRole('combobox', { name: 'Who can open it' })).toHaveValue('ANYONE_WITH_LINK');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
   await sharedMapReady(page);

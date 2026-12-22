@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from mathutils.bvhtree import BVHTree
 
-setup()
+setup(base=False)
 rng = random.Random(870)
 M['vitus'] = material('vitusSandstone', '#7f7a71', 0.85, vary='#6c675f', vary_scale=16, bump=0.25, bump_scale=150)
 M['vitusLight'] = material('vitusLight', '#9a958b', 0.8, vary='#8a857b', vary_scale=16, bump=0.2, bump_scale=150)
@@ -79,7 +79,7 @@ def pick(z, nz, x, y):
     return 3 if x > 0.35 and y < EDGE - 0.05 else 2
 
 
-ground = terrain('hill', H, [M['courtyard'], M['bastion'], M['garden'], M['vineSoil']], pick, rings=240, segs=600)
+ground = ground_tile(H, [M['courtyard'], M['bastion'], M['garden'], M['vineSoil']], pick, rings=360, segs=1000)    # the hill and the rim one piece
 # the bastion wall along the brow, its top just over the courtyards, its foot in the garden, following the hill
 WALL = bmesh.new()
 front, back = [], []

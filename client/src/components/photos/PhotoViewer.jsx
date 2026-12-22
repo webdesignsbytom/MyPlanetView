@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 // Icons
-import { FaDownload, FaInfo, FaPen, FaTrashAlt } from 'react-icons/fa';
+import { FaCameraRetro, FaDownload, FaInfo, FaPen, FaTrashAlt } from 'react-icons/fa';
 import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 // Api
 import { deletePhoto, getPhoto } from '@/api/travelApi';
@@ -11,7 +11,8 @@ import Modal from '@/components/common/Modal';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import MapIconButton from '@/components/map/MapIconButton';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
+import FittedPhoto from './FittedPhoto';
 import PhotoAlbumViewer from './PhotoAlbumViewer';
 import PhotoDetailsDialog from './PhotoDetailsDialog';
 import VideoPlayer from './VideoPlayer';
@@ -239,9 +240,10 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
   const total = list?.filters ? paged.total : null;
   const count = items.length;
   const countWords = Number.isInteger(total) && total >= count ? `${total}` : `${count}${hasMore ? '+' : ''}`;
-  // Its thumbnail (already on screen in the gallery) behind the screen-sized copy, which
-  // paints over it once it has arrived
-  const thumbBehind = photo?.thumbUrl && photo.displayUrl ? { backgroundImage: `url("${photo.thumbUrl}")` } : undefined;
+  // The screen-sized copy: the gallery's link first (the one loaded already, and fetched ahead
+  // for its neighbours), then the photo's own reply's (a fresh link, should the gallery's have
+  // run out), its thumbnail under it until it has loaded (FittedPhoto)
+  const pictureLinks = [item?.displayUrl, own?.displayUrl];
   // The photo's own buttons: an editor's edit (the details dialog with its form), download and
   // delete; anyone else, and an editor not verified yet, an info button (the same dialog, nothing
   // to change) and an editor the download. A photo's download waits for its own reply (the signed
@@ -252,11 +254,11 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
   return (
     <Modal title={title} onClose={onClose} fit bare>
       {/* Opened with only its id (a passport stamp): nothing to show until its reply, in the photo
-          area's place and size, so nothing changes size as it arrives */}
+          area's place and size, so nothing changes size as it arrives: the album's loading stamp, a
+          camera, filling it */}
       {!photo && !loadError ? (
-        <div className={`grid place-items-center rounded-lg bg-photo-stage ${AREA_CLASS}`} role='status'>
-          <LoadingSpinner md />
-          <span className='sr-only'>Opening photo…</span>
+        <div className={`grid ${AREA_CLASS}`} data-photo-opening=''>
+          <PanelEmptyState busy shape='fill' icon={<FaCameraRetro />} title='Opening photo…' />
         </div>
       ) : null}
       {!photo && loadError ? (
@@ -302,16 +304,15 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
                   setFullScreen(true);
                 }}
               >
-                <img
+                {/* As big as it fits in the area, its thumbnail in its place, the same size, only
+                    until it has loaded */}
+                <FittedPhoto
                   key={photo.id}
-                  src={photo.displayUrl || photo.thumbUrl}
+                  sources={pictureLinks}
+                  placeholder={photo.thumbUrl}
                   alt={caption}
                   width={photo.width || undefined}
                   height={photo.height || undefined}
-                  style={thumbBehind}
-                  // As big as it fits in the area, its thumbnail under it the same size meanwhile
-                  // (contained as the photo is, so nothing shows round it)
-                  className='size-full min-h-0 bg-contain bg-center bg-no-repeat object-contain'
                   data-photo-picture=''
                 />
               </button>

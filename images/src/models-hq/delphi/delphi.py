@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(582)
 M['limestoneD'] = material('delphiLimestone', '#d8cdb8', 0.85, vary='#cbbfa8', vary_scale=24, bump=0.25, bump_scale=200)
 M['limestoneDark'] = material('delphiLimestoneDark', '#b9ad96', 0.85, vary='#ab9f88', vary_scale=24, bump=0.25, bump_scale=200)
@@ -50,7 +50,7 @@ def H(x, y):
     return terraced(x / S, y / S) * S * rim
 
 
-land = terrain('slope', H, [M['slopeD'], M['cliff']], lambda z, nz, x, y: 1 if nz < 0.6 else 0, rings=200, segs=500)
+land = ground_tile(H, [M['slopeD'], M['cliff']], lambda z, nz, x, y: 1 if nz < 0.6 else 0, rings=320, segs=900)
 BEFORE = set(bpy.data.objects)
 
 

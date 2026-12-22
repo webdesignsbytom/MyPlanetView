@@ -127,8 +127,8 @@ test.describe('Group trips', () => {
     await openMap(page);
     await pressTool(page, 'Share this map');
     const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
-    await dialog.getByRole('combobox', { name: 'General access' }).selectOption('Anyone with the link');
-    await expect(dialog.getByRole('combobox', { name: 'General access' })).toHaveValue('ANYONE_WITH_LINK');
+    await dialog.getByRole('combobox', { name: 'Who can open it' }).selectOption('Anyone with the link');
+    await expect(dialog.getByRole('combobox', { name: 'Who can open it' })).toHaveValue('ANYONE_WITH_LINK');
     await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 
     // Through the link, even for someone on the trip: no counts, no cover, no link

@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(125)
 M['romanBrick'] = banded(material('romanBrick', '#b98a68', 0.8, vary='#a87a59', vary_scale=24, bump=0.3, bump_scale=200), 'Z', 60.0, strength=0.25)   # brick courses
 M['brickDeep'] = material('brickDeep', '#9c6f52', 0.85, vary='#8e6448', vary_scale=24, bump=0.3, bump_scale=200)
@@ -46,7 +46,7 @@ def D(*v):
 
 # ------------------------------------------------------------------ the paving
 M['sampietrini'] = masonry('sampietrini', '#8e8880', '#625d57', scale=120, rough=0.85, vary='#827c74')
-slab('paving', M['sampietrini'], [(-2, -2), (2, -2), (2, 2), (-2, 2)], G - 0.004, ZP, margin=0.05)
+ground_tile(lambda x, y: ZP - G, [M['sampietrini']], lambda z, nz, x, y: 0, rings=300, segs=900)     # the piazza, one piece with the base
 
 # ------------------------------------------------------------------ the rotunda, its cornices and blind arches
 RO = 28.0

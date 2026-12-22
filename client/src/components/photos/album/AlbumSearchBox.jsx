@@ -4,7 +4,8 @@ import { FaSearch } from 'react-icons/fa';
 // Hooks
 import usePhotoSearchResults from '@/hooks/usePhotoSearchResults';
 // Components
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
+import TextInput from '@/components/ui/TextInput';
 // Utils
 import { PHOTO_SEARCH_MAX, groupResults, photoCountWords, resultWords } from '@/utils/photos/photoSearch';
 
@@ -14,7 +15,8 @@ import { PHOTO_SEARCH_MAX, groupResults, photoCountWords, resultWords } from '@/
  * moment's kind, a One Shot, a caption's words), its results under the box as they're typed, by
  * kind, each with its photos' count. Choosing one (`onChoose(result)`; Enter takes the first)
  * empties the box: the album shows those photos ("Search by tag"). Escape or a press elsewhere
- * puts the results away. `source` is `{ mapId }` or `{ shareCode }`.
+ * puts the results away. `source` is `{ mapId }` or `{ shareCode }`. The box is the site's usual
+ * field (ui/TextInput; 21 Dec 2026, the user's wish: one look for every form, it was a navy pill).
  */
 function AlbumSearchBox({ source, onChoose, placeholder = 'Search photos…' }) {
   const uid = useId();
@@ -65,8 +67,8 @@ function AlbumSearchBox({ source, onChoose, placeholder = 'Search photos…' }) 
         <label htmlFor={`${uid}-q`} className='sr-only'>
           Search the photos
         </label>
-        <FaSearch aria-hidden='true' className='pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-atlas-cream/80' />
-        <input
+        <FaSearch aria-hidden='true' className='pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-colour4 opacity-75' />
+        <TextInput
           id={`${uid}-q`}
           type='search'
           value={text}
@@ -81,7 +83,7 @@ function AlbumSearchBox({ source, onChoose, placeholder = 'Search photos…' }) 
           spellCheck={false}
           aria-controls={showing ? `${uid}-results` : undefined}
           aria-expanded={showing}
-          className='h-10 w-full min-w-0 rounded-full border border-atlas-gold-muted bg-atlas-field py-1.5 pl-10 pr-4 text-base text-atlas-cream placeholder:text-atlas-cream/70 focus:border-atlas-gold-bright'
+          className='min-w-0 pl-10!'
         />
       </form>
 
@@ -94,10 +96,7 @@ function AlbumSearchBox({ source, onChoose, placeholder = 'Search photos…' }) 
           data-search-results=''
         >
           {found.loading && !found.results.length ? (
-            <div className='grid place-items-center py-2' role='status'>
-              <LoadingSpinner />
-              <span className='sr-only'>Searching…</span>
-            </div>
+            <PanelEmptyState busy shape='row' icon={<FaSearch />} title='Searching…' />
           ) : found.error ? (
             <p role='alert' className='text-sm text-status-critical'>
               {found.error}

@@ -12,7 +12,8 @@ import PaperCard from '@/components/common/PaperCard';
 
 // The trip's stops in order, as ticket stubs on a paper card, with adding, editing,
 // removing and reordering for editors. "Add a stop" opens its form on its own card (open
-// from the start when there are no stops). Every change hands back the whole trip.
+// from the start when there are no stops); a stop saved closes it, the focus back on "Add a
+// stop" (21 Dec 2026, the user's wish: it stayed open). Every change hands back the whole trip.
 // The editors' form, loaded when it's first opened: share links never download it (19 Nov 2026, the audit)
 const TripStopForm = lazy(() => import('./TripStopForm'));
 
@@ -79,6 +80,11 @@ function TripStopList({ trip, canEdit, onChanged }) {
     refocusAddRef.current = true;
     setAdding(false);
   };
+  // A failed save rejects before closing, so the form stays open with its words and says why
+  const addStop = async (body) => {
+    await run(() => createStop(trip.id, body));
+    closeAdding();
+  };
 
   return (
     <PaperCard strip title='Stops' titleId='trip-stops-heading' bodyClassName='gap-3'>
@@ -108,7 +114,7 @@ function TripStopList({ trip, canEdit, onChanged }) {
         adding ? (
           <TripStopFormCard title='Add a stop' closeLabel='Close the new stop form' onClose={closeAdding} autoFocus={focusForm}>
             <Suspense fallback={null}>
-              <TripStopForm idPrefix='new-stop' onSubmit={(body) => run(() => createStop(trip.id, body))} />
+              <TripStopForm idPrefix='new-stop' onSubmit={addStop} />
             </Suspense>
           </TripStopFormCard>
         ) : (

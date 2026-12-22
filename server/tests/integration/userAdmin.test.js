@@ -33,7 +33,7 @@ async function withRole(label, role = 'USER') {
 async function setAvatar(agent) {
   const presign = await agent.post('/api/media-services/presign-url').send({ resource: 'avatar', filename: 'me.png', ...PNG });
   expect(presign.status).toBe(200);
-  const { key } = presign.body;
+  const { key } = presign.body.data;
   globalThis.__fakeR2.set(key, { bytes: PNG.bytes, contentType: PNG.contentType });
   expect((await agent.post('/api/media-services/confirm-upload').send({ key })).status).toBe(200);
   expect((await agent.post('/api/users/user/upload-or-change-avatar').send({ key })).status).toBe(200);

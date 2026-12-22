@@ -237,16 +237,22 @@ describe('AppPageHead', () => {
 });
 
 describe('LoadingScreen and LoadingSpinner', () => {
-  it('announces that the page is loading, under the site’s bar, in the atlas look', () => {
+  // 21 Dec 2026, the user's wish: "all pages should just load and then have empty panels while we
+  // wait for content": no "The content is loading, please wait..." and no spinner
+  it('is only the page’s frame, the site’s bar over the empty page, telling screen readers it’s loading', () => {
     render(<LoadingScreen />);
     const screenEl = document.getElementById('loading-screen');
     expect(screenEl.getAttribute('aria-busy')).toBe('true');
-    expect(screenEl.getAttribute('aria-labelledby')).toBe('loading-description');
-    expect(document.getElementById('loading-description').textContent).toContain('loading');
     expect(document.querySelector('[data-test-bar]')).toBeTruthy();
     expect(screenEl.parentElement.className).toContain('atlas-page');
+    expect(screenEl.parentElement.hasAttribute('data-page-frame')).toBe(true);
     expect(document.querySelector('main')).toBeNull();
-    expect(screenEl.querySelector('svg').getAttribute('class')).toContain('w-12');
+    // Nothing to see: no spinner, no words but the hidden status
+    expect(screenEl.querySelector('svg')).toBeNull();
+    const status = screenEl.querySelector('[role="status"]');
+    expect(status.textContent).toBe('Loading the page…');
+    expect(status.className).toBe('sr-only');
+    expect(document.body.textContent).not.toContain('please wait');
   });
 
   it('spins at the size asked for, with words for screen readers', () => {
@@ -260,5 +266,14 @@ describe('LoadingScreen and LoadingSpinner', () => {
     const plain = render(<LoadingSpinner />);
     expect(plain.container.querySelector('svg').getAttribute('class')).toContain('w-8 h-8');
     expect(plain.container.querySelector('svg').getAttribute('class')).toContain('animate-spin');
+  });
+
+  // Audit 2 (22 Dec 2026), B4: the size used to be set once, on the first draw
+  it('follows a size prop that changes after it first draws', () => {
+    const { container, rerender } = render(<LoadingSpinner xs />);
+    expect(container.querySelector('svg').getAttribute('class')).toContain('w-6 h-6');
+    rerender(<LoadingSpinner md />);
+    expect(container.querySelector('svg').getAttribute('class')).toContain('w-12 h-12');
+    expect(container.querySelector('svg').getAttribute('class')).not.toContain('w-6');
   });
 });

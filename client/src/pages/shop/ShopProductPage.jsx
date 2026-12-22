@@ -11,12 +11,14 @@ import useShopPicture from '@/hooks/useShopPicture';
 import useShopSample from '@/hooks/useShopSample';
 // Constants
 import { LOGIN_PAGE_URL, SHOP_PAGE_URL, SHOP_PRODUCT_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
+// Icons
+import { FaStore } from 'react-icons/fa';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
 import PaperCard from '@/components/common/PaperCard';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PageLoading from '@/components/common/PageLoading';
 import ShopBuyCard from '@/components/shop/ShopBuyCard';
 import ShopChoices from '@/components/shop/ShopChoices';
 import ShopOrderCard from '@/components/shop/ShopOrderCard';
@@ -136,13 +138,13 @@ function ShopProductPage() {
   if (picture && catalogue) {
     if (!catalogue.open) {
       ordering = (
-        <PaperCard title='Ordering' titleId='shop-ordering-title' data-shop-closed=''>
+        <PaperCard strip title='Ordering' titleId='shop-ordering-title' data-shop-closed=''>
           <p>The shop isn’t taking orders yet. Try your photos on everything meanwhile; it won’t be long.</p>
         </PaperCard>
       );
     } else if (!isAuthenticated) {
       ordering = (
-        <PaperCard title='Ordering' titleId='shop-ordering-title' data-shop-sign-in=''>
+        <PaperCard strip title='Ordering' titleId='shop-ordering-title' data-shop-sign-in=''>
           <p>Sign in or make a free account to order. You’ll choose your photo again afterwards.</p>
           <div className='grid gap-3 sm:grid-cols-2'>
             <Link to={LOGIN_PAGE_URL} state={back} className='btn-poster text-center'>
@@ -156,7 +158,7 @@ function ShopProductPage() {
       );
     } else if (mustVerify) {
       ordering = (
-        <PaperCard title='Ordering' titleId='shop-ordering-title' data-shop-verify=''>
+        <PaperCard strip title='Ordering' titleId='shop-ordering-title' data-shop-verify=''>
           <p>Verify your email address to order. The link is in the email we sent you.</p>
         </PaperCard>
       );
@@ -205,10 +207,7 @@ function ShopProductPage() {
         ) : null}
         <InlineAlert>{catalogueError}</InlineAlert>
         {!loaded ? (
-          <div className='grid place-items-center py-10' role='status'>
-            <LoadingSpinner md />
-            <span className='sr-only'>Loading the shop…</span>
-          </div>
+          <PageLoading icon={<FaStore />} title='Loading the shop…' />
         ) : (
           <>
             <div className='grid items-start gap-6 lg:grid-cols-2'>

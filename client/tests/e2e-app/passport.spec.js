@@ -49,11 +49,13 @@ test.describe('The passport', () => {
     await expect(hero.getByRole('link', { name: 'Wonders: every landmark seen' })).toBeVisible();
     const prints = hero.locator('[data-passport-print]');
     await expect(prints).toHaveCount(3);
-    // Seven of the map's loading screen's country stamps (19 Dec 2026, the user's wishes: "add more
-    // stamps", "country stamps from the loading map page", then "some more at the top"), every one
-    // inside the top
-    const stamps = hero.locator('[data-passport-stamp]');
-    await expect(stamps).toHaveCount(7);
+    // Four of the map's loading screen's country stamps (19 Dec 2026, the user's wishes: "add more
+    // stamps", "country stamps from the loading map page", then "some more at the top") and three
+    // postmarks (22 Dec 2026, the user's wish: "a combination of these country stamps and the
+    // little stamps"), every one inside the top
+    await expect(hero.locator('[data-passport-stamp]')).toHaveCount(4);
+    await expect(hero.locator('[data-passport-postmark]')).toHaveCount(3);
+    const stamps = hero.locator('[data-passport-stamp], [data-passport-postmark]');
     const heroBox = await hero.boundingBox();
     for (const stamp of await stamps.all()) {
       await expect(stamp).toBeVisible();
@@ -116,7 +118,7 @@ test.describe('The passport', () => {
     await openMap(page, '/maps/map-morgans');
     await goInApp(page, '/passport');
     await expect(page.getByRole('heading', { level: 1, name: 'The Morgans' })).toBeVisible();
-    await siteBar.getByRole('link', { name: 'My map', exact: true }).click();
+    await siteBar.getByRole('link', { name: 'My Map', exact: true }).click();
     await expect(page).toHaveURL(/\/map$/);
     await expect(page.getByRole('heading', { level: 1, name: 'The Morgans', exact: true })).toBeAttached();
     await expect(page.getByRole('heading', { level: 1, name: HOME_MAP, exact: true })).toHaveCount(0);
@@ -125,7 +127,7 @@ test.describe('The passport', () => {
     await goInApp(page, '/passport');
     await passportFor().selectOption('map-sam');
     await expect(page.getByRole('heading', { level: 1, name: SAM_MAP })).toBeVisible();
-    await siteBar.getByRole('link', { name: 'My map', exact: true }).click();
+    await siteBar.getByRole('link', { name: 'My Map', exact: true }).click();
     await expect(page).toHaveURL(/\/map$/);
     await expect(page.getByRole('heading', { level: 1, name: SAM_MAP, exact: true })).toBeAttached();
 
@@ -517,17 +519,17 @@ test.describe('The passport', () => {
 
   // 19 Dec 2026, the user's wishes: "add a pink passport option", "dont start a new row for 1
   // passport option", "remove this line under the text", "call it passport design"
-  test('the cover can be pink, the seven colours in one row, under “Passport design” with no extra line', { tag: '@phone' }, async ({ page }) => {
+  test('the cover can be pink, the colours in even rows, under “Passport design” with no extra line', { tag: '@phone' }, async ({ page }) => {
     await openPassport(page);
     const card = page.locator('section[data-passport-cover-card]');
     await expect(card.getByRole('heading', { level: 2, name: 'Passport design' })).toBeVisible();
     await expect(card.locator('.atlas-rule')).toHaveCount(0);
     const picker = page.getByRole('group', { name: 'Cover colour' });
     const choices = picker.locator('[data-cover-colour]');
-    await expect(choices).toHaveCount(7);
-    // One row from sm; on a phone four, then three
+    // Eight since purple (21 Dec 2026): one row from md, two rows of four below it
+    await expect(choices).toHaveCount(8);
     const tops = await choices.evaluateAll((els) => [...new Set(els.map((el) => Math.round(el.getBoundingClientRect().top)))]);
-    expect(tops).toHaveLength(page.viewportSize().width >= 640 ? 1 : 2);
+    expect(tops).toHaveLength(page.viewportSize().width >= 768 ? 1 : 2);
     await picker.getByText('Pink', { exact: true }).click();
     await expect(picker.getByRole('radio', { name: /Pink/ })).toBeChecked();
     const board = () => book(page).locator('.poster-look').first().evaluate((el) => el.style.getPropertyValue('--board'));
@@ -537,6 +539,39 @@ test.describe('The passport', () => {
     await page.reload();
     await expect(pageStatus(page)).toHaveText(/^Page 1 of \d+: Cover$/, { timeout: 20_000 });
     await expect(page.getByRole('group', { name: 'Cover colour' }).getByRole('radio', { name: /Pink/ })).toBeChecked();
+  });
+
+  // 21 Dec 2026, the user's wishes: "need 1 more colour for passports and i need bronze lettering option"
+  test('the cover can be purple with bronze lettering, the three letterings in one row, kept after a reload', { tag: '@phone' }, async ({ page }) => {
+    await openPassport(page);
+    const picker = page.getByRole('group', { name: 'Cover colour' });
+    const lettering = page.getByRole('group', { name: 'Lettering' });
+    const letterings = lettering.locator('[data-cover-lettering]');
+    await expect(letterings).toHaveCount(3);
+    const tops = await letterings.evaluateAll((els) => [...new Set(els.map((el) => Math.round(el.getBoundingClientRect().top)))]);
+    expect(tops).toHaveLength(1);
+    // Every choice whole on the screen, a phone's too
+    const width = page.viewportSize().width;
+    for (const box of await page.locator('[data-cover-colour], [data-cover-lettering]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))) {
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(width);
+    }
+    await picker.getByText('Purple', { exact: true }).click();
+    await expect(picker.getByRole('radio', { name: /Purple/ })).toBeChecked();
+    await lettering.getByText('Bronze', { exact: true }).click();
+    await expect(lettering.getByRole('radio', { name: /Bronze/ })).toBeChecked();
+    const style = (name) => () => book(page).locator('.poster-look').first().evaluate((el, prop) => el.style.getPropertyValue(prop), name);
+    await expect.poll(style('--board')).toBe('var(--cover-purple)');
+    await expect.poll(style('--foil')).toBe('var(--foil-bronze)');
+    const cover = (prop) => book(page).locator('[data-cover]').evaluate((el, p) => getComputedStyle(el).getPropertyValue(p).trim(), prop);
+    expect(await cover('--board')).toBe('#522a72');
+    expect(await cover('--foil')).toBe('#c8874f');
+    // The little passports under "Lettering" wear the purple too
+    await expect(lettering.locator('[data-cover-lettering="BRONZE"] [data-little-passport]')).toHaveAttribute('style', /--cover-purple/);
+    await page.reload();
+    await expect(pageStatus(page)).toHaveText(/^Page 1 of \d+: Cover$/, { timeout: 20_000 });
+    await expect(page.getByRole('group', { name: 'Cover colour' }).getByRole('radio', { name: /Purple/ })).toBeChecked();
+    await expect(page.getByRole('group', { name: 'Lettering' }).getByRole('radio', { name: /Bronze/ })).toBeChecked();
   });
 
   test('a share link opens the passport read only; a trip’s link has none', async ({ page }) => {

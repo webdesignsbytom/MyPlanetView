@@ -18,7 +18,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(15)
 S = 0.028               # metres to the tile's units
 OY = 0.5                # the tile's middle, this far behind the orchestra's
@@ -35,7 +35,6 @@ M['wood'] = banded(material('stageWood', '#8c6a46', 0.7, vary='#7b5b3b', vary_sc
 M['orchestra'] = ashlar('orchestraMarble', '#e4dfd4', '#b9b3a7', '#cdd2d6', 1.6, 1.6, S, rough=0.4)
 M['gravel'] = material('siteGravel', '#d8c8a4', 0.9, vary='#cab994', vary_scale=30, bump=0.2, bump_scale=400)
 M['earth'] = material('albinEarth', '#a98a62', 0.9, vary='#987a54', vary_scale=14, bump=0.4, bump_scale=120)
-M['strata'] = banded(material('albinStrata', '#a88a63', 0.9, vary='#957853', vary_scale=10, bump=0.4, bump_scale=100), 'Z', 0.314 / (1.0 * S), strength=0.5)
 M['statueMarble'] = material('statueMarble', '#efebe2', 0.55, vary='#e2ddd2', vary_scale=20, bump=0.08, bump_scale=200)
 M['dark'] = material('emeritaOpening', '#2a2420', 0.85)
 M['door'] = material('emeritaDoor', '#5a4128', 0.7)
@@ -76,18 +75,7 @@ def pick(z, nz, x, y):
     return 0
 
 
-land = terrain('ground', lambda x, y: ground(x / S, y / S + OY) * S + 0.0006, [M['lawn'], M['earth'], M['gravel']], pick, rings=260, segs=1000)
-RIM = PLINTH_R * 0.995
-bm = bmesh.new()
-ring = []
-for k in range(721):
-    a = 2 * math.pi * k / 720
-    x, y = RIM * math.cos(a), RIM * math.sin(a)
-    ring.append((x, y, max(0.0, ground(x / S, y / S + OY) * S + 0.0006)))
-for (x0, y0, h0), (x1, y1, h1) in zip(ring, ring[1:]):
-    if h0 > 0.001 or h1 > 0.001:
-        bm.faces.new((bm.verts.new((x0, y0, G)), bm.verts.new((x1, y1, G)), bm.verts.new((x1, y1, G + h1)), bm.verts.new((x0, y0, G + h0))))
-rim_cut = finish('rimCut', bm, M['strata'], smooth_sides=False)
+land = ground_tile(lambda x, y: ground(x / S, y / S + OY) * S + 0.0006, [M['lawn'], M['earth'], M['gravel']], pick, rings=300, segs=1000)
 
 BEFORE = set(bpy.data.objects)
 
@@ -408,6 +396,6 @@ for k in range(42):
     person(f'p{k}', x * S, (y - OY) * S, rng.random() * 6.28, SHIRTS[k % 5], scale=PS, z=G + z * S)
 
 R = Matrix.Rotation(math.radians(TURN), 4, 'Z')
-for ob in [land, rim_cut] + list(set(bpy.data.objects) - BEFORE):
+for ob in [land] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('merida-theatre')

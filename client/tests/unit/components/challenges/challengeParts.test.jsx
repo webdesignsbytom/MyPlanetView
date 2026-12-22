@@ -190,6 +190,14 @@ describe('ChallengeUnproved', () => {
     expect(container.textContent).toContain('And 1 more.');
   });
 
+  it('lays the list out in as many columns as fit, never a fixed two', () => {
+    const unproved = { total: 1, items: [{ kind: 'country', code: 'JP', name: null }] };
+    const { container } = inPage(<ChallengeUnproved challenge={challenge({ unproved })} />);
+    const list = container.querySelector('[data-unproved-list]').className.split(' ');
+    expect(list).toContain('grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))]');
+    expect(list).not.toContain('sm:grid-cols-2');
+  });
+
   it('shows nothing when everything has a photo', () => {
     const { container } = inPage(<ChallengeUnproved challenge={challenge()} />);
     expect(container.querySelector('[data-challenge-unproved]')).toBeNull();

@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1791)
 
 
@@ -70,17 +70,15 @@ M['sandstoneBG'] = cavity(material('sandstoneBG', '#e0cfa8', 0.65, vary='#cfbd95
 M['copperBG'] = material('copperBG', '#5f9f86', 0.5, vary='#4d8a72', vary_scale=18, bump=0.1, bump_scale=200, metallic=0.2)
 M['granite'] = slabs('pariserGranite', '#8f8d88', '#7f7d78', '#5d5b57', 0.075)
 M['graniteLight'] = slabs('pariserAxis', '#b6b2aa', '#a9a59d', '#7d7a74', 0.075)
-bpy.data.objects['turf'].data.materials[0] = M['granite']      # Pariser Platz's granite slabs to the base's edge, never grass
-M['rimStone'] = material('rimStone', '#9a968e', 0.8, vary='#8d8981', vary_scale=40, bump=0.1, bump_scale=200)
-_turf = bpy.data.objects['turf'].data
-_turf.materials.append(M['rimStone'])                           # its edge plain stone, not stretched slabs
-for f in _turf.polygons:
-    if abs(f.normal.z) < 0.6:
-        f.material_index = 1
+M['rimStone'] = material('rimStone', '#878580', 0.8, vary='#7d7b76', vary_scale=40, bump=0.1, bump_scale=200)
+M['rimStoneLight'] = material('rimStoneLight', '#b0aca4', 0.8, vary='#a7a39b', vary_scale=40, bump=0.1, bump_scale=200)
 
 # ------------------------------------------------------------------ Pariser Platz, in front (-y)
 GY0 = 0.135                     # the gate's front, between the guardhouses
-slab('platzAxis', M['graniteLight'], rect(0.0, 0.0, 0.42, 3.2), G - 0.004, G + 0.0055, margin=0.02)   # edge to edge, through the gate
+# Pariser Platz's granite slabs to the base's edge, never grass, the paler axis edge to edge through the gate; the
+# ground and the rim one piece, the rim's side in plain stone of the same tones (slabs would stretch down it)
+land = ground_tile(lambda x, y: 0.0, [M['granite'], M['graniteLight'], M['rimStone'], M['rimStoneLight']],
+                   lambda z, nz, x, y: 1 if abs(x) < 0.21 else 0, rings=300, segs=900, side=lambda z, x, y: 3 if abs(x) < 0.21 else 2)
 
 
 # ------------------------------------------------------------------ the gate

@@ -1,5 +1,5 @@
-import { FiCode, FiImage, FiKey, FiUsers } from 'react-icons/fi';
-import { LINK_ACCESS_OPTIONS, ROLE_LABELS, canEditRole, canManageRole } from './shareRoles';
+import { FiCode, FiImage, FiUserPlus, FiUsers } from 'react-icons/fi';
+import { ROLE_LABELS, canEditRole, canManageRole } from './shareRoles';
 
 // The share dialog's row left open this visit (17 Dec 2026, the user's design and wishes: Invite
 // people, Manage access, Embed on your website and Slideshows each fold open under their row, and
@@ -29,16 +29,19 @@ export function keepOpenRow(id) {
 /** The open row after pressing `id`'s: it, closing any other, or none if it was the open one. */
 export const nextOpenRow = (open, id) => (open === id ? null : id);
 
-// The rows, in order, and who sees which: a map's or a trip's managers Invite people and Manage
-// access, a map's managers Embed on your website, a map's editors (managers too) its Slideshows.
-// ShareDialog draws them; ShareLoading lays the same ones out unseen, to be as tall.
+// The rows, in order, and who sees which: a map's or a trip's managers Invite people and People
+// with access, a map's managers Put it on your website, a map's editors (managers too) its
+// Slideshows. ShareDialog draws them; ShareLoading lays the same ones out unseen, to be as tall.
+// Since 21 Dec 2026 (the user's pick from the design lab: "easy use option 2 anywhere we have the
+// share modal like that") each is a slim ticket with a line saying what's in it (`rowSummary`);
+// "Manage access" became "People with access", "Embed on your website" "Put it on your website".
 export const SHARE_ROW_TITLES = {
   invite: 'Invite people',
-  access: 'Manage access',
-  embed: 'Embed on your website',
+  access: 'People with access',
+  embed: 'Put it on your website',
   slideshows: 'Slideshows',
 };
-export const SHARE_ROW_ICONS = { invite: FiUsers, access: FiKey, embed: FiCode, slideshows: FiImage };
+export const SHARE_ROW_ICONS = { invite: FiUserPlus, access: FiUsers, embed: FiCode, slideshows: FiImage };
 
 export function shareRowsFor(resource, role) {
   const isMap = resource === 'maps';
@@ -46,8 +49,22 @@ export function shareRowsFor(resource, role) {
   return [manages && 'invite', manages && 'access', manages && isMap && 'embed', isMap && canEditRole(role) && 'slideshows'].filter(Boolean);
 }
 
-/** Manage access's summary: "Owner · Restricted". */
-export function accessSummary(role, linkAccess) {
-  const access = LINK_ACCESS_OPTIONS.find((o) => o.value === linkAccess) || LINK_ACCESS_OPTIONS[0];
-  return `${ROLE_LABELS[role] || 'Viewer'} · ${access.label}`;
+/** The people a map or trip is shared with (its owner left out): "No one yet", "1 person", "4 people". */
+export function peopleWords(count) {
+  const n = Number(count) || 0;
+  if (n <= 0) return 'No one yet';
+  return n === 1 ? '1 person' : `${n.toLocaleString('en-GB')} people`;
+}
+
+/**
+ * The line under a row's name, saying what's in it: Invite people's roles, how many people have
+ * access and your part in it, whether the website's code can be used yet (`linkOn`), how many
+ * slideshows (`shows`, null while unknown).
+ */
+export function rowSummary(row, { resource = 'maps', role = 'OWNER', people = 0, linkOn = false, shows = null } = {}) {
+  if (row === 'invite') return resource === 'trips' ? 'By email, as a viewer or editor' : 'By email, as a viewer, editor or co-owner';
+  if (row === 'access') return `${peopleWords(people)} · you’re the ${(ROLE_LABELS[role] || 'Viewer').toLowerCase()}`;
+  if (row === 'embed') return linkOn ? 'Your map on a blog or website, kept up to date' : 'Needs “Anyone with the link” above';
+  if (row === 'slideshows') return Number.isInteger(shows) ? `${shows} saved, each with its own link` : 'Each with its own link';
+  return '';
 }

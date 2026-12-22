@@ -4,10 +4,9 @@
 
 export const OFFER_EMAILS_TITLE = 'Special offers';
 
-// The deal the emails carry (docs/API.md "Special offers", utils/plans/dealOffers.js):
-// 25% off a paid plan, kept for as long as the plan is
-export const OFFER_EMAILS_BLURB = 'A few times a year, a deal on a paid plan, such as 25% off for as long as you keep it.';
+// Never the deal itself (21 Dec 2026, the user's wish: "just say email me for special offers and
+// marketing. And not talk about the exact 25 percent offer")
+export const OFFER_EMAILS_BLURB = 'Special offers and marketing from My Planet View.';
 
 /** The sign-up form's box: unticked to start with, as a yes must be the person's own. */
-export const OFFER_EMAILS_SIGN_UP_LABEL =
-  'Email me special offers, such as 25% off a paid plan for as long as I keep it. A few times a year; stop any time.';
+export const OFFER_EMAILS_SIGN_UP_LABEL = 'Email me special offers and marketing.';

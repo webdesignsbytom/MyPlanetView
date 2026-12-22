@@ -30,7 +30,11 @@ describe('WelcomePage', { timeout: 20000 }, () => {
     expect(main.getAttribute('aria-labelledby')).toBe('welcome-heading');
     expect(main.getAttribute('aria-describedby')).toBe('welcome-intro');
     expect(headings()).toEqual(['Welcome, Charlie Reid']);
-    expect(main.querySelector('[role="status"]').textContent).toContain('Loading…');
+    // The loading stamp in its box, a map (21 Dec 2026: no plain spinner)
+    const busy = main.querySelector('[data-panel-busy]');
+    expect(busy.getAttribute('role')).toBe('status');
+    expect(busy.querySelector('p').textContent).toBe('Opening your map…');
+    expect(main.querySelector('.animate-spin')).toBeNull();
   });
 
   it('loads your default map into the form, and saves it before opening the map', async () => {

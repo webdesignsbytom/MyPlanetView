@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1436)
 M['carrara'] = material('carrara', '#f2eee6', 0.45, vary='#e7e2d7', vary_scale=18, bump=0.05, bump_scale=120)
 M['prato'] = material('pratoGreen', '#3d7d5e', 0.45, vary='#357153', vary_scale=18)
@@ -59,7 +59,7 @@ def panels(x0, y0, x1, y1, z0, z1, nx, ny, bays, rows):
 
 
 # ------------------------------------------------------------------ the piazza
-slab('piazza', M['pietra'], [(-2, -2), (2, -2), (2, 2), (-2, 2)], G - 0.004, Z0, margin=0.04)
+ground_tile(lambda x, y: Z0 - G, [M['pietra']], lambda z, nz, x, y: 0, rings=300, segs=900)     # one piece with the base
 
 # ------------------------------------------------------------------ the nave (east end at y 0, the facade at y 100)
 NW, NL, NH = 40.0, 98.0, 26.0            # the nave's width, length, the aisles' wall height

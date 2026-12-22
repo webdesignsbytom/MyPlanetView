@@ -44,6 +44,9 @@ test('the day after a trip, the map welcomes them home: a picture of the trip an
   await expect(card).toHaveAttribute('alt', /^Your share card: Italian summer, 1 country, 15 days, \d+ photos$/);
   // One country: its own map with its regions, not a speck on the world (24 Nov 2026, the user's wish)
   await expect(card).toHaveAttribute('data-map-view', 'country');
+  // The trip's route design first (22 Dec 2026), its three trip designs
+  await expect(card).toHaveAttribute('data-card-design', 'tripRouteNavy');
+  await expect(dialog.locator('[data-card-design-name]')).toHaveText('Design 1 of 3: Navy ticket');
   const download = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'Save picture' }).click();
   expect((await download).suggestedFilename()).toBe('my-planet-view-trip.png');

@@ -1,32 +1,26 @@
 import React from 'react';
 // Icons
-import { FaCalendarAlt, FaCloudSun, FaStar } from 'react-icons/fa';
+import { FaCalendarAlt, FaCloudSun } from 'react-icons/fa';
+import { FiCalendar } from 'react-icons/fi';
 // Utils
-import { MONTH_SHORT, RATINGS, RATING_LABELS, RATING_MEANINGS, monthNumbersText } from '@/utils/countries/countryContent';
+import { MONTH_SHORT, monthNumbersText } from '@/utils/countries/countryContent';
 import { festivalGuidePhoto } from '@/utils/countries/guidePhotos';
-import { GROUND_MONTH_TONES, MONTH_TONES } from '@/utils/countries/monthTones';
+import { GROUND_MONTH_TONES } from '@/utils/countries/monthTones';
 // Components
 import MonthStrip from './MonthStrip';
 import MonthStripSummary from './MonthStripSummary';
 import MonthLinks from '@/components/months/MonthLinks';
+import MonthRatingsKey from './MonthRatingsKey';
+import StampHeading from './StampHeading';
 import GuidePhoto from './GuidePhoto';
 import GuideSection, { GUIDE_SUBHEADING } from './GuideSection';
 import SeasonIcon from './SeasonIcon';
-
-// A rating's tile in the key, drawn as the strip draws its months: best with its star, avoid
-// with a line through it. Decorative: the label beside it says the rating
-function KeyTile({ rating }) {
-  return (
-    <span aria-hidden='true' data-key-tile={rating} className={`grid h-7 w-9 place-items-center rounded-md border text-xs ${MONTH_TONES[rating]}`}>
-      {rating === 'best' ? <FaStar className='text-(--atlas-gold-bright)' /> : null}
-      {rating === 'avoid' ? <span className='h-0.5 w-4 rounded-full bg-current' /> : null}
-    </span>
-  );
-}
+// Styles: the ticket's (stub-ticket)
+import '@/styles/stubTicket.css';
 
 /**
- * When to go (19 Dec 2026, the guides' new look): the months on a navy card ("Month by month":
- * the strip, what its ratings mean, each in a dashed box, the month pages for its best months),
+ * When to go (19 Dec 2026, the guides' new look): the months on a ticket ("Month by month": the
+ * strip, what its ratings mean, the month pages for its best months),
  * then on the page's
  * ground, each subsection under a gold line of its own (`guide-subsection`; the same day, the
  * user's report: they ran together), a line per season with its icon, the weather set off by a
@@ -39,43 +33,31 @@ function CountryWhenToGo({ name, named = name, whenToGo }) {
 
   return (
     <GuideSection id='country-when-heading' kicker={`The best time to visit ${named}`} title='When to go' gap='gap-12'>
-      {/* The card in three parts parted by dashed lines (19 Dec 2026, the user's wish: "more
-          clearly laid out"): its heading with what the strip covers, the strip; what each rating
-          means, each beside a tile drawn as the strip draws it; the month pages */}
-      <section aria-labelledby='country-months-heading' className='guide-card grid gap-6 px-6 py-6 sm:px-10 sm:py-8 lg:px-8' data-guide-months=''>
-        {/* On a phone the note under the ring and the title, the card's whole width (20 Dec 2026,
-            the user's wish: it wrapped in a narrow column beside the ring); beside the ring from sm */}
-        <header className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3' data-guide-months-head=''>
-          <span aria-hidden='true' className='guide-ring grid size-11 place-items-center rounded-full text-lg sm:row-span-2 sm:size-12'>
-            <FaCalendarAlt />
-          </span>
-          <h3 id='country-months-heading' className='text-xl font-bold leading-tight sm:self-end sm:text-2xl'>
-            Month by month
-          </h3>
-          {stripLabel ? <p className='col-span-2 text-sm leading-relaxed opacity-85 sm:col-span-1 sm:col-start-2 sm:self-start'>{stripLabel}</p> : null}
-        </header>
-        <MonthStrip months={months} label={`${name}, month by month`} />
-        {/* What each rating means, each in a dashed box of its own: its tile and name, then the
-            meaning (the same day: on a phone they ran together, far apart) */}
-        <dl className='guide-card-rule grid gap-3 border-t border-dashed pt-6 text-sm sm:grid-cols-3 sm:gap-4' data-month-key=''>
-          {RATINGS.map((rating) => (
-            <div key={rating} className='guide-key-box grid content-start gap-2 rounded-xl px-4 py-3.5' data-month-key-rating={rating}>
-              <dt className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 text-base font-bold'>
-                <KeyTile rating={rating} />
-                {RATING_LABELS[rating]}
-              </dt>
-              <dd className='leading-snug opacity-85'>{RATING_MEANINGS[rating]}</dd>
-            </div>
-          ))}
-        </dl>
-        {/* Where else is at its best in this country's best months (published month pages only) */}
-        <div className='guide-card-rule grid border-t border-dashed pt-6 empty:hidden'>
+      {/* The site's ticket, as the guides' index's "Best, good or avoid" (21 Dec 2026, the user's
+          report: the ring and the title didn't line up, and the card wasn't styled as the site's
+          others): its heading beside a calendar on a gold rubber stamp, a gold rule, what the
+          strip covers (the card's whole width on every screen), the strip; then, behind a dashed
+          perforation punched at both ends, what each rating means (MonthRatingsKey, the index's
+          own), and under a dashed line the month pages for its best months */}
+      <section aria-labelledby='country-months-heading' className='stub-ticket relative grid overflow-hidden' data-guide-months=''>
+        <div className='grid gap-6 px-6 py-8 sm:px-10 sm:py-10'>
+          <StampHeading icon={FiCalendar} id='country-months-heading' level={3} title='Month by month' data-guide-months-head='' />
+          <span aria-hidden='true' className='atlas-rule h-px' />
+          {stripLabel ? (
+            <p className='max-w-prose leading-relaxed' data-guide-months-note=''>
+              {stripLabel}
+            </p>
+          ) : null}
+          <MonthStrip months={months} label={`${name}, month by month`} />
+        </div>
+        <MonthRatingsKey data-month-key=''>
+          {/* Where else is at its best in this country's best months (published month pages only) */}
           <MonthLinks
             months={months.map((rating, i) => (rating === 'best' ? i + 1 : null)).filter(Boolean)}
             lead={`Where else is at its best in ${name}’s best months:`}
             look='pill'
           />
-        </div>
+        </MonthRatingsKey>
       </section>
 
       <section aria-labelledby='country-seasons-heading' className='guide-subsection ground-inset grid gap-6'>

@@ -48,6 +48,8 @@ export const COVER_COLOURS = Object.freeze([
   { id: 'TAN', label: 'Tan', token: '--cover-tan' },
   // 19 Dec 2026, the user's wish: "add a pink passport option"
   { id: 'PINK', label: 'Pink', token: '--cover-pink' },
+  // 21 Dec 2026, the user's wish: "need 1 more colour for passports"
+  { id: 'PURPLE', label: 'Purple', token: '--cover-purple' },
 ]);
 const PLAN_COVER_COLOUR = { FREE: 'BURGUNDY', REGULAR: 'NAVY', PREMIUM: 'BLACK' };
 
@@ -55,11 +57,13 @@ const PLAN_COVER_COLOUR = { FREE: 'BURGUNDY', REGULAR: 'NAVY', PREMIUM: 'BLACK' 
 export const planCoverColour = (plan) => PLAN_COVER_COLOUR[plan?.id] || PLAN_COVER_COLOUR.FREE;
 
 // Its lettering, the foil stamped on it (27 Nov 2026, the user's wish: "we need an option for
-// silver or gold lettering"), the server's PASSPORT_LETTERINGS (a test compares them): the
-// --foil-gold-* or --foil-silver-* tokens, which Black and white turns grey
+// silver or gold lettering"; bronze on 21 Dec 2026, the user's wish: "i need bronze lettering
+// option"), the server's PASSPORT_LETTERINGS (a test compares them): the --foil-gold-*,
+// --foil-silver-* or --foil-bronze-* tokens, which Black and white turns grey
 export const COVER_LETTERINGS = Object.freeze([
   { id: 'GOLD', label: 'Gold', token: 'gold' },
   { id: 'SILVER', label: 'Silver', token: 'silver' },
+  { id: 'BRONZE', label: 'Bronze', token: 'bronze' },
 ]);
 const PLAN_LETTERING = { FREE: 'GOLD', REGULAR: 'SILVER', PREMIUM: 'GOLD' };
 

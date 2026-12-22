@@ -1,0 +1,55 @@
+// Dev only (the design lab, pages/dev/DesignLabPage.jsx): "Your year in travel", its tag on the map
+// and its dialog's cover, drawn several ways (22 Dec 2026, the user's wish: "the year in travel
+// container needs redesigning its very plain and boring ... try some with a few images in small on
+// the page to show whats to come"). The first is as it is now; the one the user picks will say (now).
+
+// The same day the user picked the last, "yes use number 7 one the site": it's the site's now
+// (components/recap/RecapCover.jsx, RecapTag.jsx), and the old look ("As it is now") went. The
+// other five (Snapshots on the table, What's inside, Passport page, Film strip, Magazine cover) were
+// deleted the same day at the user's word; the pick keeps What's inside's list and the passport tag.
+export const YEAR_RECAP_DESIGNS = Object.freeze([
+  {
+    // The same day, the user's word: "i want the little pop up from number 4. i like the main design
+    // from number 3. but we dont need the numbers in the circles and we dont need it to say year
+    // above the drop down ... lets add a portrait image being the left hand side"
+    id: 'pick',
+    name: 'What’s inside with the passport page’s tag (now)',
+    about: 'Your mix: the passport page’s tag with its stamp, and What’s inside with no numbered circles and no “Year” over the dropdown. The left-hand side is a portrait photo from the year, the year, its line and Play the slideshow over its foot; “Coming up” on the right as before. On a phone the photo sits above the list.',
+  },
+]);
+
+// The year the samples show: made-up numbers for a made-up map, with the repo's test photos
+// (served at /seed-photos in development)
+const shot = (slug, code, place) => ({ id: slug, code, place, thumbUrl: `/seed-photos/${slug}/thumb.webp`, displayUrl: `/seed-photos/${slug}/display.webp` });
+
+export const YEAR_RECAP_SAMPLE = Object.freeze({
+  year: 2026,
+  mapName: 'Maya’s world',
+  countries: 8,
+  continents: 2,
+  photos: 214,
+  videos: 6,
+  stamps: 23,
+  trips: 4,
+  moments: 12,
+  slides: 6,
+  shots: [
+    shot('venice-grand-canal', 'IT', 'Venice'),
+    shot('eiffel-tower', 'FR', 'Paris'),
+    shot('sagrada-familia', 'ES', 'Barcelona'),
+    shot('cliffs-of-moher', 'IE', 'Cliffs of Moher'),
+    shot('belem-tower', 'PT', 'Lisbon'),
+    shot('amsterdam-canal', 'NL', 'Amsterdam'),
+    shot('golden-gate-bridge', 'US', 'San Francisco'),
+    shot('edinburgh-castle', 'GB', 'Edinburgh'),
+    shot('colosseum', 'IT', 'Rome'),
+    shot('alhambra', 'ES', 'Granada'),
+  ],
+  // The year's first visits, as the passport stamps them
+  entries: [
+    { code: 'PT', on: '2026-03-14' },
+    { code: 'IE', on: '2026-05-02' },
+    { code: 'NL', on: '2026-07-19' },
+    { code: 'US', on: '2026-10-08' },
+  ],
+});

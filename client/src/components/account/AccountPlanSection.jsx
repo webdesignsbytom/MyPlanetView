@@ -11,12 +11,14 @@ import { mapPath } from '@/utils/constants/routes';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import AppLink from '@/components/common/AppLink';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import IntervalPicker from '@/components/plans/IntervalPicker';
 import PlanSummary from './PlanSummary';
 import PlanChoices from './PlanChoices';
 import ExtraMapsSummary from './ExtraMapsSummary';
 import { AccountRow, PARTS, PART_HEADING } from './accountParts';
+// Icons
+import { FaTicketAlt } from 'react-icons/fa';
 // Utils
 import { planOf } from '@/utils/constants/plans';
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
@@ -270,10 +272,7 @@ function AccountPlanSection() {
       {notice ? <InlineAlert tone='good'>{notice}</InlineAlert> : null}
 
       {!billing && !loadError ? (
-        <div className='grid place-items-center py-4' role='status'>
-          <LoadingSpinner md />
-          <span className='sr-only'>Loading your plan…</span>
-        </div>
+        <PanelEmptyState busy shape='card' icon={<FaTicketAlt />} title='Loading your plan…' />
       ) : null}
 
       {billing ? (

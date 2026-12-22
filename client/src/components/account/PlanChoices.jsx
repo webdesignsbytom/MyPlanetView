@@ -5,8 +5,10 @@ import { PRICING_PAGE_URL } from '@/utils/constants/routes';
 import Button from '@/components/common/Button';
 import AppLink from '@/components/common/AppLink';
 import { ClassStamp } from '@/components/pricing/TicketParts';
+// Styles
+import '@/styles/stubTicket.css';
 // Data
-import { FARE_CLASSES } from '@/utils/data/pricingData';
+import { FARE_CLASSES, ticketFields } from '@/utils/data/pricingData';
 // Utils
 import { PAID_PLAN_IDS, formatPrice, planOf } from '@/utils/constants/plans';
 import { INTERVAL_NAMES, billingCurrency, choicePrice, dealApplies, hasSubscription, intervalPriceText, perMonthPrice, planPrice, priceText, yearlyMonthText } from '@/utils/plans/billing';
@@ -20,6 +22,12 @@ import { TRIAL_PROMISE, tryLabel } from '@/utils/plans/trials';
 // offer): a gold-edged box on the card, a star in its corner
 const NOTICE =
   "relative rounded-lg border border-atlas-gold/70 bg-atlas-raised/60 py-3 pl-10 pr-4 text-sm before:absolute before:left-4 before:top-3 before:text-atlas-gold before:content-['★'_/_'']";
+
+// A punched notch at each end of a ticket's perforation, showing the card's own colour
+const NOTCH = 'stub-ticket-notch absolute -top-2 size-4 rounded-full';
+// The ticket's printed labels: the account's spaced capitals, spaced less, so they keep to one
+// line on a ticket half the card wide
+const LABEL = 'whitespace-nowrap text-2xs uppercase tracking-wider text-atlas-gold-muted';
 
 // The plans the account can move to, on the `interval` chosen above. With a subscription
 // the plan line changes in place (change-plan, prorated by Stripe; the same plan on the
@@ -38,9 +46,13 @@ const NOTICE =
 // what it is and its last day. Every price is in the account's currency (GET /billing's `currency`).
 // A yearly price shows as its month with the year's total ("£4.00 a month, paid yearly (£47.99 a
 // year)"; 19 Dec 2026, the user's wish: the yearly price first).
-// Drawn as the Pricing page's tickets (20 Dec 2026, the account page in the site's style): each
-// plan a small ticket with its fare class's stamp (Y, J, F) and its buttons on a stub under a
-// dashed tear line; an offer a notice with a gold edge and star.
+// Each plan the site's ticket (21 Dec 2026, the user's wish: "give this section for upgrading our
+// ticket style"; a small card with a dashed line before, 20 Dec 2026): a slim ticket on the card
+// (styles/stubTicket.css), "Boarding pass" and its fare class (Y, J, F) printed along its top, the
+// plan's name in capitals with its fare under it and its class stamp beside them, what it keeps as
+// a boarding pass's rows in a dashed box, then a stub behind a dashed perforation punched at both
+// ends (the card's colour) with its buttons, "Admit one" and a barcode. Their stubs line up side by
+// side, their tear lines level (subgrid). An offer is a notice with a gold edge and star.
 function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
   const current = planOf(billing.plan);
   const currency = billingCurrency(billing);
@@ -91,10 +103,11 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
           {inviteOfferText(offer, currency)}
         </p>
       ) : null}
-      <ul className='grid gap-2 sm:grid-cols-2'>
+      <ul className='grid gap-4 sm:grid-cols-2'>
         {choices.map((plan) => {
           const price = choicePrice(billing, plan.id, interval);
           const usual = planPrice(billing, plan.id, interval);
+          const fareClass = FARE_CLASSES[plan.id];
           const label =
             plan.id === current.id
               ? `Pay ${INTERVAL_NAMES[interval]} instead`
@@ -106,58 +119,84 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
           return (
             <li
               key={plan.id}
-              className='grid content-between gap-3 rounded-xl border border-atlas-gold-muted bg-atlas-raised/60 px-4 pb-4 pt-3 shadow-[0_6px_16px_color-mix(in_srgb,var(--atlas-shadow)_35%,transparent)]'
+              // Side by side, the two share their rows (subgrid), so their tear lines are level
+              className='stub-ticket stub-ticket-slim relative grid min-w-0 grid-rows-[1fr_auto] overflow-hidden sm:row-span-2 sm:grid-rows-subgrid sm:gap-y-0'
               data-plan-choice={plan.id}
             >
-              <span className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3'>
-                <span className='grid gap-1'>
-                  <span className='text-lg font-bold uppercase leading-tight tracking-wider text-atlas-title'>{plan.name}</span>
-                  <span className='text-sm'>
-                    {trial ? `Free for ${trial.days} days, then ` : ''}
-                    {offerCovers(offer, plan.id)
-                      ? interval === 'YEAR'
-                        ? `${money(price - yearlyInviteSaving(plan.id, currency))} for your first year, then `
-                        : `${money(offerMonthlyPrice(plan.id, price))} a month for 3 months, then `
-                      : ''}
-                    {price < usual ? (
-                      <span data-founding-price={deal ? undefined : plan.id} data-deal-price={deal ? plan.id : undefined}>
-                        <s className='opacity-70' aria-hidden='true'>
-                          {interval === 'YEAR' ? perMonthPrice(usual, currency) : money(usual)}
-                        </s>{' '}
-                        {interval === 'YEAR' ? (
-                          <>
-                            {yearlyMonthText(price, currency)} ({priceText(price, 'YEAR', currency)}
-                            <span className='sr-only'>, usually {money(usual)}</span>)
-                          </>
-                        ) : (
-                          <>
-                            {priceText(price, interval, currency)}
-                            <span className='sr-only'> (usually {money(usual)})</span>
-                          </>
-                        )}
-                        {deal ? ', for as long as you keep it' : ', the founding members’ price'}
-                      </span>
-                    ) : (
-                      intervalPriceText(price, interval, currency)
-                    )}
-                    .{' '}
-                    {plan.limits.photosPerCountry.toLocaleString('en-GB')} photos of each country, originals kept
-                    {plan.limits.videos ? ', videos' : ''}.
-                  </span>
-                </span>
-                <ClassStamp fareClass={FARE_CLASSES[plan.id]} small />
-              </span>
-              {/* The ticket's stub: its buttons under a dashed tear line */}
-              <span className='grid gap-2 border-t border-dashed border-atlas-gold-muted pt-3'>
-                {tries.includes(plan.id) ? (
-                  <Button small busy={busy} disabled={!billing.paymentsEnabled} onClick={() => onTry(plan.id, interval)}>
-                    {tryLabel(plan.id)}
+              <div className='grid content-start gap-3 px-5 pb-4 pt-4'>
+                <p aria-hidden='true' className={`grid grid-cols-[auto_auto] justify-between gap-3 ${LABEL}`} data-plan-ticket-label=''>
+                  <span>Boarding pass</span>
+                  <span>Fare class {fareClass}</span>
+                </p>
+                <div className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3'>
+                  <div className='grid min-w-0 gap-1'>
+                    <span className='text-xl font-bold uppercase leading-tight tracking-wider text-atlas-title'>{plan.name}</span>
+                    <p className='text-sm leading-snug' data-plan-fare=''>
+                      {trial ? `Free for ${trial.days} days, then ` : ''}
+                      {offerCovers(offer, plan.id)
+                        ? interval === 'YEAR'
+                          ? `${money(price - yearlyInviteSaving(plan.id, currency))} for your first year, then `
+                          : `${money(offerMonthlyPrice(plan.id, price))} a month for 3 months, then `
+                        : ''}
+                      {price < usual ? (
+                        <span data-founding-price={deal ? undefined : plan.id} data-deal-price={deal ? plan.id : undefined}>
+                          <s className='opacity-70' aria-hidden='true'>
+                            {interval === 'YEAR' ? perMonthPrice(usual, currency) : money(usual)}
+                          </s>{' '}
+                          {interval === 'YEAR' ? (
+                            <>
+                              <strong className='font-semibold'>{yearlyMonthText(price, currency)}</strong> ({priceText(price, 'YEAR', currency)}
+                              <span className='sr-only'>, usually {money(usual)}</span>)
+                            </>
+                          ) : (
+                            <>
+                              <strong className='font-semibold'>{priceText(price, interval, currency)}</strong>
+                              <span className='sr-only'> (usually {money(usual)})</span>
+                            </>
+                          )}
+                          <span className='font-semibold text-atlas-gold'>{deal ? ', for as long as you keep it' : ', the founding members’ price'}</span>
+                        </span>
+                      ) : (
+                        <strong className='font-semibold'>{intervalPriceText(price, interval, currency)}</strong>
+                      )}
+                      .
+                    </p>
+                  </div>
+                  <ClassStamp fareClass={fareClass} small />
+                </div>
+                {/* What it keeps, as a boarding pass's rows */}
+                <dl
+                  className='grid rounded-lg border border-dashed border-atlas-gold-muted/70 bg-atlas-raised/60 px-3 [&>div+div]:border-t [&>div+div]:border-dashed [&>div+div]:border-atlas-gold-muted/50'
+                  data-plan-fields=''
+                >
+                  {ticketFields(plan.id).map((field) => (
+                    <div key={field.label} className='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-1.5'>
+                      <dt className={LABEL}>{field.label}</dt>
+                      <dd className='text-right text-sm font-semibold'>{field.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+              {/* The ticket's stub, behind a dashed perforation punched at both ends: its buttons
+                  across it, then "Admit one" and a barcode */}
+              <div className='stub-ticket-stub relative grid content-between gap-3 border-t-2 border-dashed px-5 pb-4 pt-4' data-plan-stub=''>
+                <span aria-hidden='true' className={`${NOTCH} -left-2`} />
+                <span aria-hidden='true' className={`${NOTCH} -right-2`} />
+                <div className='grid gap-2'>
+                  {tries.includes(plan.id) ? (
+                    <Button small busy={busy} disabled={!billing.paymentsEnabled} onClick={() => onTry(plan.id, interval)}>
+                      {tryLabel(plan.id)}
+                    </Button>
+                  ) : null}
+                  <Button small quiet={tries.includes(plan.id)} busy={busy} disabled={!billing.paymentsEnabled} onClick={() => onChoose(plan.id)}>
+                    {label}
                   </Button>
-                ) : null}
-                <Button small quiet={tries.includes(plan.id)} busy={busy} disabled={!billing.paymentsEnabled} onClick={() => onChoose(plan.id)}>
-                  {label}
-                </Button>
-              </span>
+                </div>
+                <span aria-hidden='true' className='grid grid-cols-[auto_auto] items-center justify-between gap-3'>
+                  <span className={LABEL}>Admit one</span>
+                  <span data-barcode='' className='atlas-barcode h-7 w-16' />
+                </span>
+              </div>
             </li>
           );
         })}

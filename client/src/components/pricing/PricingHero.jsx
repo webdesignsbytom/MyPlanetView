@@ -5,17 +5,22 @@ import { FiImage, FiMapPin, FiShare2 } from 'react-icons/fi';
 import { pricingHero, pricingIntro } from '@/utils/data/pricingData';
 import { pricingHeroPictures } from '@/utils/pricing/pricingPictures';
 // Components
+import CountryStamp from '@/components/common/CountryStamp';
 import Postmark from '@/components/common/Postmark';
-import PageHero, { HERO_POSTMARK_FEET, HERO_POSTMARK_LEFT_INWARD, HERO_POSTMARK_RIGHT_INWARD } from '@/components/common/PageHero';
+import PageHero, { HERO_POSTMARK_LEFT_INWARD, HERO_POSTMARK_RIGHT_INWARD } from '@/components/common/PageHero';
 
 const HIGHLIGHT_ICONS = { map: FiMapPin, photos: FiImage, share: FiShare2 };
 
-// "All aboard" in the middle of the left print's top edge, half over it, its wavy lines running
-// off to the right (20 Dec 2026, the user's wish: "center the one of the top left half way over
-// the first image. center on the top of the image ... with wavy lines"): its ring, the first third
-// of its width, put on that edge's middle by the translate (PageHero's left print: from sm 9% in,
-// 44% wide, 8% down; on a phone at the left, 58% wide, 4% down)
-const ON_TOP_MARK = 'absolute left-[29%] top-[4%] block h-auto w-[21%] -translate-x-1/3 -translate-y-1/2 -rotate-[8deg] sm:left-[31%] sm:top-[8%] sm:w-[15%]';
+// Two of the map loading screen's country stamps (22 Dec 2026, the user's wish: "a combination of
+// these country stamps and the little stamps", in "All aboard"'s and "Bon voyage"'s places), each
+// its print's country. China's, for Fanjingshan, in the middle of the left print's top edge, half
+// over it (20 Dec 2026, the user's wish: "center the one of the top left half way over the first
+// image"), put on that edge's middle by the translate (PageHero's left print: from sm 9% in, 44%
+// wide, 8% down; on a phone at the left, 58% wide, 4% down); the United States', for Trunk Bay in
+// its Virgin Islands, across the prints' feet. Half on the page, so in the cream ink in dark mode
+// (.stamp-cream-in-dark)
+const CHINA_STAMP = 'absolute left-[29%] top-[4%] block h-auto w-[22%] -translate-x-1/2 -translate-y-1/2 sm:left-[31%] sm:top-[8%] sm:w-[15%]';
+const USA_STAMP = 'absolute bottom-[-3%] left-[41%] block h-auto w-[24%] sm:bottom-[-2%] sm:left-[44%] sm:w-[16%]';
 
 /**
  * The Pricing page's top (19 Dec 2026, the user's design and wish: "use a photo in a frame like
@@ -24,9 +29,8 @@ const ON_TOP_MARK = 'absolute left-[29%] top-[4%] block h-auto w-[21%] -translat
  * words (#pricing-subtitle, the page's description), then two photos on deckle-edged prints, a
  * mountain and a beach (public domain and CC0, so no credit line: utils/pricing/pricingPictures.js),
  * under a brown "Boarding pass" postmark and a red "Travel plans" one (on phones moved in
- * diagonally towards the prints, as About's: 20 Dec 2026, the user's wish), and since the same day
- * (the user's wish: "need 2 more stamps") a green "All aboard" with a train and wavy lines in the
- * middle of the left print's top edge, and a blue "Bon voyage" with a ship across their feet; then
+ * diagonally towards the prints, as About's: 20 Dec 2026, the user's wish), and China's and the
+ * United States' country stamps (above); then
  * three things every
  * plan does, each with its icon. On the page's ground, so in its colours (light and dark mode).
  */
@@ -48,8 +52,8 @@ function PricingHero() {
           <>
             <Postmark id='pricing-postmark-pass' top='BOARDING' bottom='PASS' className={`postmark-brown ${HERO_POSTMARK_LEFT_INWARD}`} data-pricing-postmark='pass' />
             <Postmark id='pricing-postmark-plans' top='TRAVEL' bottom='PLANS' waves className={`postmark-red ${HERO_POSTMARK_RIGHT_INWARD}`} data-pricing-postmark='plans' />
-            <Postmark id='pricing-postmark-aboard' top='ALL' bottom='ABOARD' middle='train' waves className={`postmark-green ${ON_TOP_MARK}`} data-pricing-postmark='aboard' />
-            <Postmark id='pricing-postmark-voyage' top='BON' bottom='VOYAGE' middle='ship' className={`postmark-blue ${HERO_POSTMARK_FEET}`} data-pricing-postmark='voyage' />
+            <CountryStamp id='pricing-hero-stamp-cn' code='CN' ink='deep' rotate={-8} className={`stamp-cream-in-dark ${CHINA_STAMP}`} data-pricing-hero-stamp='CN' />
+            <CountryStamp id='pricing-hero-stamp-us' code='US' ink='orange' rotate={8} className={`stamp-cream-in-dark ${USA_STAMP}`} data-pricing-hero-stamp='US' />
           </>
         }
       />

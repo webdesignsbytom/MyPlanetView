@@ -14,20 +14,21 @@ const CREDIT_LINK = 'underline underline-offset-2 hover:text-colour6';
  * print's foot (as on the landmark cards); else the landmark icon. The picture is decorative
  * (the screen names the landmark). `pop` false: no pop as it shows (the Wonders page's pages,
  * which scroll in by the dozen). The credit is in `photo-ink`, dark on any page (the atlas
- * look's poster-ink is its cream, as its poster-cream is: the credit didn't show). `white`: a
- * white edge, never the atlas look's cream (a landmark's own card from the country ticket:
- * 15 Dec 2026, the user's wish; the celebration's, 19 Dec 2026). `width`: its widths, by screen
- * (the celebration's smaller on a phone, so the print fits its picture's box whole).
+ * look's poster-ink is its cream, as its poster-cream is: the credit didn't show). Its edge is
+ * always white, never the atlas look's cream (a landmark's own card and the celebration's from 15
+ * and 19 Dec 2026, then every one, the daily landmark's and the Wonders page's too: 21 Dec 2026,
+ * the user's wish, "The border for all photos is white"). `width`: its widths, by screen (the
+ * celebration's smaller on a phone, so the print fits its picture's box whole).
  */
 const PRINT_WIDTH = 'w-60 lg:nophone:w-72';
 
-function LandmarkPhotoPrint({ slug, photoUrl = null, pop = true, white = false, width = PRINT_WIDTH }) {
+function LandmarkPhotoPrint({ slug, photoUrl = null, pop = true, width = PRINT_WIDTH }) {
   // The credits' chunk loads only when there's no photo of the map's own
   const photos = useLandmarkPhotos();
   const commons = photoUrl ? null : landmarkPhotoInfo(photos, slug);
   return (
     <figure
-      className={`grid ${width} max-w-full -rotate-2 gap-1 ${white ? 'bg-photo-white' : 'bg-poster-cream'} p-2 text-photo-ink shadow-paper ${pop ? 'motion-safe:animate-model-pop' : ''}`}
+      className={`grid ${width} max-w-full -rotate-2 gap-1 bg-photo-white p-2 text-photo-ink shadow-paper ${pop ? 'motion-safe:animate-model-pop' : ''}`}
       data-landmark-photo-print=''
     >
       <div className='aspect-[4/3] overflow-hidden bg-colour9/10'>

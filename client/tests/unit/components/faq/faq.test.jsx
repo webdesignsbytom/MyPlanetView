@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import FaqComponent from '@/components/faq/FaqComponent';
+import FaqCard from '@/components/faq/FaqCard';
 import FaqContactCard from '@/components/faq/FaqContactCard';
 import FaqCta from '@/components/faq/FaqCta';
 import FaqItem from '@/components/faq/FaqItem';
@@ -21,6 +22,59 @@ const showItem = (props) =>
       <FaqItem id='faq-who' question='Who sees my map?' answer='Only you.' isOpen={false} onToggle={() => {}} {...props} />
     </MemoryRouter>,
   );
+
+// 22 Dec 2026, the user's pick from the design lab's FAQ panels: "i like 7 can we use that for any
+// faqs on the site", in the site's card ("match the page styles")
+describe('FaqCard', () => {
+  it('is the site’s card, headed on the lighter strip: its icon, how many questions, the title and its line', () => {
+    const { container } = render(
+      <FaqCard headingId='x-heading' title='Questions about the guides' intro='Asked often.' count={3} data-x-questions='' footer={<p data-footer=''>More</p>}>
+        <p data-row=''>A row</p>
+      </FaqCard>,
+    );
+    const card = container.querySelector('section[data-faq-card]');
+    expect(card.className.split(' ')).toEqual(expect.arrayContaining(['atlas-card', 'overflow-hidden']));
+    expect(card.getAttribute('aria-labelledby')).toBe('x-heading');
+    expect(card.hasAttribute('data-x-questions')).toBe(true);
+    const strip = card.querySelector('[data-faq-card-strip]');
+    expect(strip.className).toContain('paper-aged');
+    expect(strip.querySelector('[data-faq-card-icon]').getAttribute('aria-hidden')).toBe('true');
+    expect(strip.querySelector('[data-faq-card-count]').textContent).toBe('3 questions');
+    expect(strip.querySelector('h2#x-heading').textContent).toBe('Questions about the guides');
+    expect(strip.querySelector('h2').className).toContain('uppercase');
+    expect(strip.textContent).toContain('Asked often.');
+    expect(card.querySelector('[data-faq-card-header] .atlas-rule')).not.toBeNull();
+    expect(card.querySelector('[data-row]')).not.toBeNull();
+    expect(card.querySelector('[data-footer]')).not.toBeNull();
+  });
+
+  it('says one question as one', () => {
+    const { container } = render(
+      <FaqCard headingId='y' title='One' count={1}>
+        <p />
+      </FaqCard>,
+    );
+    expect(container.querySelector('[data-faq-card-count]').textContent).toBe('1 question');
+  });
+});
+
+describe('FaqItem’s stamps', () => {
+  it('has a tilted Q before the question and an A by the answer, both hidden, the button saying the question alone', () => {
+    const { container, rerender } = render(<FaqItem id='faq-x' question='Who sees my map?' answer='Only you.' isOpen={false} onToggle={vi.fn()} />);
+    const button = container.querySelector('#faq-x-question');
+    expect(button.textContent).toBe('Who sees my map?');
+    const q = button.querySelector('[data-faq-stamp="q"]');
+    expect(q.getAttribute('aria-hidden')).toBe('true');
+    expect(q.className.split(' ')).toEqual(expect.arrayContaining(['faq-stamp', 'faq-stamp-q', '-rotate-6']));
+    const a = container.querySelector('#faq-x-answer [data-faq-stamp="a"]');
+    expect(a.getAttribute('aria-hidden')).toBe('true');
+    expect(a.className).toContain('faq-stamp-a');
+    // Down the list each Q leans the other way
+    rerender(<FaqItem id='faq-x' index={1} question='Who sees my map?' answer='Only you.' isOpen={false} onToggle={vi.fn()} />);
+    expect(container.querySelector('[data-faq-stamp="q"]').className).toContain('rotate-6');
+    expect(container.querySelector('[data-faq-stamp="q"]').className).not.toContain('-rotate-6');
+  });
+});
 
 describe('FaqItem', () => {
   it('is a button in a heading that controls its answer region, named by its id', () => {
@@ -123,12 +177,14 @@ describe('FaqComponent', () => {
       const section = container.querySelector(`section[data-faq-group="${group.id}"]`);
       expect(section.id).toBe(group.id);
       expect(section.getAttribute('aria-labelledby')).toBe(`${group.id}-title`);
-      expect(section.className).toContain('faq-card');
+      // The site's card (22 Dec 2026, the user's wish), its title on the lighter strip
+      expect(section.className).toContain('atlas-card');
+      expect(section.hasAttribute('data-faq-card')).toBe(true);
       const heading = section.querySelector('h2');
       expect(heading.textContent).toBe(group.title);
       expect(heading.getAttribute('tabindex')).toBe('-1');
       expect(section.textContent).toContain(group.intro);
-      expect(section.querySelector('header > p').textContent).toBe(`${group.faqs.length} question${group.faqs.length === 1 ? '' : 's'}`);
+      expect(section.querySelector('[data-faq-card-count]').textContent).toBe(`${group.faqs.length} question${group.faqs.length === 1 ? '' : 's'}`);
       expect([...section.querySelectorAll('article')].map((card) => card.id)).toEqual(group.faqs.map((faq) => faq.id));
     }
     expect(shownGroups(container)).toEqual([faqGroups[0].id]);
@@ -215,13 +271,13 @@ describe('FaqCta', () => {
     expect(container.querySelector('h2#faq-cta-heading').textContent).toBe(faqCta.title);
     const links = [...container.querySelectorAll('[data-call-to-action] a')].map((a) => [a.textContent, a.getAttribute('href')]);
     expect(links).toEqual([
-      ['Start your map, free', SIGN_UP_PAGE_URL],
-      ['Compare the plans', PRICING_PAGE_URL],
+      ['Start your free map', SIGN_UP_PAGE_URL],
+      ['Compare plans', PRICING_PAGE_URL],
     ]);
     expect(container.querySelector('[data-call-to-action]').classList.contains('stub-ticket')).toBe(true);
     const photo = container.querySelector('[data-call-to-action-photo]');
     expect(photo.closest('[aria-hidden="true"]')).not.toBeNull();
-    expect(photo.querySelector('img').getAttribute('src')).toContain('compass-map-1600');
+    expect(photo.querySelector('img').getAttribute('src')).toContain('world-map-1600');
     expect(container.querySelector('[data-call-to-action] svg[viewBox="-50 -50 100 100"]')).toBeNull();
     // “Still have a question?” is beside the questions now
     expect(container.textContent).not.toContain('Still have a question?');
@@ -232,8 +288,8 @@ describe('FaqCta', () => {
     expect(container.querySelector('h2#faq-cta-heading').textContent).toBe(faqCta.signedInTitle);
     const links = [...container.querySelectorAll('[data-call-to-action] a')].map((a) => [a.textContent, a.getAttribute('href')]);
     expect(links).toEqual([
-      ['Open your map', MAP_PAGE_URL],
-      ['Compare the plans', PRICING_PAGE_URL],
+      ['Open map', MAP_PAGE_URL],
+      ['Compare plans', PRICING_PAGE_URL],
     ]);
   });
 });
@@ -276,14 +332,19 @@ describe('FaqPageHeader', () => {
     const postmarks = [...prints.querySelectorAll('svg[data-faq-postmark]')];
     // and (20 Dec 2026, the user's wish) a green "Passport control" with wavy lines in the
     // passport print's bottom-left corner
-    expect(postmarks.map((mark) => mark.getAttribute('data-faq-postmark'))).toEqual(['name', 'air', 'answered', 'guide', 'passport']);
+    // Since 22 Dec 2026 (the user's wish: "a combination of these country stamps and the little
+    // stamps") the United States' country stamp on its map's print, "Air mail" in the site's name's
+    // place on the world map's corner
+    expect(postmarks.map((mark) => mark.getAttribute('data-faq-postmark'))).toEqual(['air', 'answered', 'guide', 'passport']);
+    const usa = prints.querySelector('svg[data-faq-stamp="US"]');
+    expect(usa.textContent).toContain('UNITED STATES');
+    expect(usa.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['right-0', 'top-[1%]', 'stamp-cream-in-dark']));
     const mark = (which) => prints.querySelector(`svg[data-faq-postmark="${which}"]`);
     expect(mark('guide').textContent).toContain('TRAVEL');
     expect(mark('guide').textContent).toContain('GUIDE');
     expect(mark('guide').getAttribute('class')).toContain('postmark-red');
-    expect(mark('name').textContent).toContain('MY PLANET');
-    expect(mark('name').getAttribute('class')).toContain('postmark-brown');
     expect(mark('air').textContent).toContain('MAIL');
+    expect(mark('air').getAttribute('class')).toContain('left-[1%] top-[4%]');
     expect(mark('answered').textContent).toContain('ANSWERED');
     expect(mark('answered').getAttribute('class')).toContain('postmark-red');
     expect(mark('passport').textContent).toContain('PASSPORT');

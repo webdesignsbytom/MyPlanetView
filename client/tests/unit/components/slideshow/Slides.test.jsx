@@ -92,7 +92,27 @@ describe('SlidePhoto', () => {
     expect(img.className).toContain('opacity-0');
     fireEvent.load(img);
     expect(onReady).toHaveBeenCalledWith('p1');
-    expect(img.className).toContain('scale-[1.04]');
+    expect(img.className).toContain('opacity-100');
+  });
+
+  // 21 Dec 2026, the user's report: photos "keep seeming to try to resize after loading … cropped":
+  // it drifted 4% closer over nine seconds, past the stage's edges
+  it('never changes size once it shows: it fades in, nothing more', () => {
+    render(<SlidePhoto photo={{ id: 'p1', displayUrl: '/d.jpg' }} alt='Paris' reducedMotion={false} onReady={vi.fn()} />);
+    const img = screen.getByAltText('Paris');
+    fireEvent.load(img);
+    expect(img.className).not.toMatch(/\bscale-/);
+    expect(img.style.transition).toBe('opacity 600ms ease-out');
+    expect(img.style.transform).toBe('');
+  });
+
+  it('fills the stage from the start, the photo its own shape in it, its shadow following the picture', () => {
+    render(<SlidePhoto photo={{ id: 'p1', displayUrl: '/d.jpg', width: 1200, height: 800 }} alt='Paris' reducedMotion={false} onReady={vi.fn()} />);
+    const img = screen.getByAltText('Paris');
+    for (const name of ['size-full', 'object-contain', 'drop-shadow-[0_12px_16px_var(--atlas-shadow)]']) expect(img.className).toContain(name);
+    // No box shadow: it would be round the whole stage, not the picture
+    expect(img.className).not.toMatch(/\bshadow-paper\b|\bmax-[hw]-full\b/);
+    expect(img.getAttribute('width')).toBe('1200');
   });
 
   it('has no frame round it', () => {
@@ -139,6 +159,16 @@ describe('SlideVideo', () => {
     expect(useVideoSource.mock.lastCall[1]).toBe('/v.m3u8');
     expect(el.className).not.toMatch(/\bborder/);
     expect(el.className).not.toContain('bg-poster-cream');
+  });
+
+  // 21 Dec 2026: a video with no size is 300 by 150 until its first frame, then jumped
+  it('fills the stage from the start, its own shape in it', () => {
+    video({ photo: { id: 'v1', kind: 'VIDEO', videoUrl: '/v.m3u8', displayUrl: '/v.jpg', width: 1920, height: 1080 } });
+    const el = screen.getByLabelText('Over the Nile');
+    for (const name of ['size-full', 'object-contain']) expect(el.className).toContain(name);
+    expect(el.className).not.toMatch(/\bmax-[hw]-full\b|\bshadow-paper\b/);
+    expect(el.getAttribute('width')).toBe('1920');
+    expect(el.getAttribute('height')).toBe('1080');
   });
 
   it('pauses with the show', () => {

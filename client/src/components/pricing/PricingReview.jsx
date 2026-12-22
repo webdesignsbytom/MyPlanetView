@@ -32,7 +32,7 @@ function PricingReview({ review }) {
       </div>
       <figcaption className={`${AFTER_TEAR} grid px-6 py-4 text-sm text-atlas-gold sm:px-7`}>
         <TearLine />
-        <AppAnchor href={review.url} target='_blank' className='underline hover:brightness-125'>
+        <AppAnchor href={review.url} target='_blank' className='py-0.5 underline hover:brightness-125'>
           {reviewByline(review)}
           <span className='sr-only'> (opens in a new tab)</span>
         </AppAnchor>

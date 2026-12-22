@@ -1,27 +1,30 @@
-import React, { useId } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 // Components
-import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
+import ProgressBar from '@/components/common/ProgressBar';
 // Utils
 import { mapPath } from '@/utils/constants/routes';
 import { count } from '@/utils/scan/scanWords';
 
-// The photo scan's uploads (job 17): how far it's got, any wait the server asked for, and
-// Stop; then what went, what was there already, what the plan had no room for (with "Make room
-// for more", the upgrade dialog) and what failed.
-function ScanUploadCard({ progress, mapId, error, stoppedEarly, isOwner, canMakeRoom, onMakeRoom, onStop }) {
-  const uid = useId();
+/**
+ * The photo scan's uploads (job 17): how far it's got, any wait the server asked for, and
+ * Stop; then what went, what was there already, what the plan had no room for (with "Make room
+ * for more", the upgrade dialog) and what failed. Step 3's card shows it (ScanPhotosCard
+ * `progressPart`; 22 Dec 2026, the user's report: it was a second "Step 3" card under the
+ * first), and so does the scan card's upload step for a run on a map no longer chosen.
+ */
+export function ScanUploadProgress({ progress, mapId, error, stoppedEarly, isOwner, canMakeRoom, onMakeRoom, onStop, onUploadMore = null }) {
   const running = progress && progress.stage !== 'done' && !error && !stoppedEarly;
   const handled = progress ? progress.sent + progress.already + progress.failed : 0;
   const share = progress?.total ? Math.round((Math.min(handled, progress.total) / progress.total) * 100) : null;
   return (
-    <PaperCard title={running ? 'Uploading your photos' : 'Your photos'} titleId={`${uid}-title`} kicker='Step 3'>
+    <>
       <div className='grid gap-2' data-scan-stage={progress?.stage}>
         <p role='status' aria-live='polite' className='font-medium'>
           {error ? 'The upload stopped.' : stoppedEarly ? 'Stopped. Run it again to carry on where it stopped.' : running ? 'Uploading…' : progress ? 'Done.' : 'Starting…'}
         </p>
-        {share !== null ? <progress max={100} value={share} className='h-3 w-full accent-poster-red' aria-label='Photos uploaded' /> : null}
+        {share !== null ? <ProgressBar value={share} label='Photos uploaded' /> : null}
         {progress ? (
           <ul className='grid gap-0.5 text-sm'>
             <li data-scan-sent={progress.sent}>
@@ -57,6 +60,11 @@ function ScanUploadCard({ progress, mapId, error, stoppedEarly, isOwner, canMake
               {isOwner ? 'Make room for more' : 'How to add more'}
             </Button>
           ) : null}
+          {onUploadMore ? (
+            <Button quiet onClick={onUploadMore}>
+              Upload more
+            </Button>
+          ) : null}
           {mapId ? (
             <Link to={mapPath(mapId)} className='btn-poster text-center'>
               Open the map
@@ -64,8 +72,8 @@ function ScanUploadCard({ progress, mapId, error, stoppedEarly, isOwner, canMake
           ) : null}
         </div>
       )}
-    </PaperCard>
+    </>
   );
 }
 
-export default ScanUploadCard;
+export default ScanUploadProgress;

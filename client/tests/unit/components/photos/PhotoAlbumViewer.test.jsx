@@ -65,6 +65,22 @@ describe('PhotoAlbumViewer', () => {
     }
   });
 
+  // 21 Dec 2026, the user's report: photos full screen "keep seeming to try to resize after loading
+  // … blurry or cropped or load a smaller version over the top"
+  it('fills the screen from the start, the photo its own shape in it, its thumbnail in its place only until it loads', () => {
+    const photos = [{ id: 'a', caption: 'Ha Long Bay', displayUrl: '/d/a.jpg', thumbUrl: '/t/a.jpg', width: 1200, height: 800 }];
+    render(<PhotoAlbumViewer photos={photos} index={0} onIndex={() => {}} onClose={() => {}} />);
+    const img = screen.getByAltText('Ha Long Bay');
+    // Never sized by the picture as it arrives: the screen's whole cell, the picture contained in it
+    for (const name of ['size-full', 'object-contain']) expect(img.className).toContain(name);
+    expect(img.className).not.toMatch(/\bmax-[hw]-full\b/);
+    expect(img.getAttribute('width')).toBe('1200');
+    expect(img.getAttribute('src')).toBe('/d/a.jpg');
+    expect(img.style.backgroundImage).toContain('/t/a.jpg');
+    fireEvent.load(img);
+    expect(img.style.backgroundImage).toBe('');
+  });
+
   it('steps with the stamps over the photo, switched off at the ends', () => {
     const { onIndex } = open({ index: 0 });
     expect(screen.getByLabelText('Previous photo').disabled).toBe(true);
@@ -141,6 +157,22 @@ describe('VideoPlayer', () => {
     expect(video.getAttribute('poster')).toBe('/p.jpg');
     expect(video.getAttribute('aria-label')).toBe('Video, 1 minute 30 seconds');
     expect(useVideoSource.mock.lastCall[1]).toBe('/v.m3u8');
+  });
+
+  // 21 Dec 2026, the user's wish: no cream frame round a photo; the album viewer's photos have none
+  it('plays in the album viewer on its black with no frame, as its photos', () => {
+    render(<VideoPlayer photo={{ id: 'v', videoState: 'READY', videoUrl: '/v.m3u8', displayUrl: '/p.jpg' }} />);
+    const classes = document.querySelector('video').className;
+    expect(classes).toContain('bg-photo-stage');
+    expect(classes).not.toMatch(/border|poster-cream/);
+  });
+
+  // 21 Dec 2026: a video with no size is 300 by 150 until its first frame, then jumped to its own
+  it('has its own shape before it loads', () => {
+    render(<VideoPlayer photo={{ id: 'v', videoState: 'READY', videoUrl: '/v.m3u8', displayUrl: '/p.jpg', width: 1920, height: 1080 }} />);
+    const video = document.querySelector('video');
+    expect(video.getAttribute('width')).toBe('1920');
+    expect(video.getAttribute('height')).toBe('1080');
   });
 
   it('offers a plain file to download when this browser can’t play it', () => {

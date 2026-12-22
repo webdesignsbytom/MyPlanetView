@@ -34,12 +34,47 @@ describe('ShareLinkChoices', () => {
     expect(screen.getByLabelText('The link goes after it').value).toBe(URL_);
   });
 
-  it('draws each way as a round icon button with its name under it, listed as "Send it with"', () => {
+  it('is a boarding pass: the message and link, then behind a punched perforation the ways as tilted gold stamps with their names', () => {
     render(<ShareLinkChoices url={URL_} message={MESSAGE} />);
+    const pass = document.querySelector('[data-send-pass]');
+    expect(pass.className).toContain('stub-ticket');
+    // "Boarding pass" is printed on the ticket, never part of the field's name
+    expect(pass.textContent).toContain('Boarding pass · Your message');
+    const print = screen.getByText('Boarding pass ·');
+    expect(print.getAttribute('aria-hidden')).toBe('true');
+    // From sm, with the barcode: on a phone the label is "Your message" alone, on one line
+    expect(print.className).toBe('hidden sm:inline');
+    expect(pass.querySelector('.atlas-barcode').className.split(' ')).toEqual(expect.arrayContaining(['hidden', 'sm:block']));
+    // The perforation: a dashed line with a punched notch at each end
+    const stub = pass.querySelector('[data-send-rule]');
+    expect(stub.className).toContain('border-dashed');
+    expect(stub.querySelectorAll('.stub-ticket-notch')).toHaveLength(2);
     const list = screen.getByRole('list', { name: 'Send it with' });
+    expect(stub.contains(list)).toBe(true);
+    expect(list.className).toContain('grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))]');
     const whatsapp = list.querySelector('[data-send-via="whatsapp"]');
-    expect(whatsapp.querySelector('.rounded-full svg')).toBeTruthy();
+    expect(whatsapp.getAttribute('title')).toBe('WhatsApp');
+    // Its name under its stamp, which is the mark in a double gold ring, tilted one way then the other
     expect(whatsapp.textContent).toBe('WhatsApp');
+    const stamps = [...list.querySelectorAll('[data-send-stamp]')];
+    expect(stamps[0].getAttribute('aria-hidden')).toBe('true');
+    expect(stamps[0].className).toContain('border-double');
+    expect(stamps[0].querySelector('svg')).toBeTruthy();
+    expect(stamps[0].className).toContain('-rotate-6');
+    expect(stamps[1].className).toContain('rotate-6');
+    expect(stamps[1].className).not.toContain('-rotate-6');
+  });
+
+  it('puts each copy inside its field, at its right: no copy buttons beside the fields', () => {
+    render(<ShareLinkChoices url={URL_} message={MESSAGE} />);
+    const message = document.querySelector('[data-copy-field="message"]');
+    expect(message.querySelector('textarea').id).toBe(screen.getByLabelText('Your message').id);
+    expect(message.querySelector('button').getAttribute('aria-label')).toBe('Copy the message and link');
+    const link = document.querySelector('[data-copy-field="link"]');
+    expect(link.querySelector('input').value).toBe(URL_);
+    expect(link.querySelector('button').getAttribute('aria-label')).toBe('Copy link');
+    expect(screen.queryByText('Copy message')).toBeNull();
+    expect(screen.queryByText('Copy link')).toBeNull();
   });
 
   it('a computer gets chat apps, email and social sites, each named for its app', () => {
@@ -78,34 +113,38 @@ describe('ShareLinkChoices', () => {
     expect(trackShare).toHaveBeenCalledWith({ method: 'sheet', contentType: 'challenge' });
   });
 
-  it('copies the link, or the message with the link, the button saying so, and says when it can’t', async () => {
+  it('copies the link, or the message with the link, the icon ticked, and says when it can’t', async () => {
     const writeText = vi.fn().mockResolvedValue();
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
     render(<ShareLinkChoices url={URL_} message={MESSAGE} />);
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy link' })));
+    const copyLink = screen.getByRole('button', { name: 'Copy link' });
+    const copyMessage = screen.getByRole('button', { name: 'Copy the message and link' });
+    await act(async () => fireEvent.click(copyLink));
     expect(writeText).toHaveBeenLastCalledWith(URL_);
     expect(screen.getByText('The link is copied.').className).toBe('sr-only');
-    expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy();
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy message' })));
+    expect(copyLink.getAttribute('data-copied')).toBe('true');
+    await act(async () => fireEvent.click(copyMessage));
     expect(writeText).toHaveBeenLastCalledWith(`${MESSAGE} ${URL_}`);
     expect(screen.getByText('The message and link are copied.')).toBeTruthy();
-    // Only the button last pressed says "Copied"
-    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+    // Only the icon last pressed is ticked
+    expect(copyMessage.getAttribute('data-copied')).toBe('true');
+    expect(copyLink.getAttribute('data-copied')).toBe('false');
     writeText.mockRejectedValueOnce(new Error('denied'));
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy link' })));
+    await act(async () => fireEvent.click(copyLink));
     expect(screen.getByText('It couldn’t be copied here: select it and copy it yourself.').className).toBe('text-sm');
-    expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull();
+    expect(document.querySelectorAll('[data-copied="true"]')).toHaveLength(0);
   });
 
-  it('says "Copied" for a moment only', async () => {
+  it('ticks the copy icon for a moment only', async () => {
     vi.useFakeTimers();
     try {
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn().mockResolvedValue() } });
       render(<ShareLinkChoices url={URL_} message={MESSAGE} />);
-      await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy link' })));
-      expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy();
+      const copyLink = screen.getByRole('button', { name: 'Copy link' });
+      await act(async () => fireEvent.click(copyLink));
+      expect(copyLink.getAttribute('data-copied')).toBe('true');
       act(() => vi.advanceTimersByTime(2500));
-      expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+      expect(copyLink.getAttribute('data-copied')).toBe('false');
     } finally {
       vi.useRealTimers();
     }
@@ -113,11 +152,13 @@ describe('ShareLinkChoices', () => {
 });
 
 describe('ShareCardDialog with a link', () => {
-  it('is the share dialog for a link alone: its title, a line on what to do, and never the picture’s drawing', async () => {
+  it('is the share dialog for a link alone: its title and a line on what to do on the lighter strip, and never the picture’s drawing', async () => {
     render(<ShareCardDialog link={{ url: URL_, message: MESSAGE, subject: 'S', contentType: 'challenge' }} title='Share the link' onClose={() => {}} />);
-    expect(screen.getByRole('dialog')).toBeTruthy();
-    expect(screen.getByText('Share the link')).toBeTruthy();
-    expect(screen.getByText('Choose how to send it. You can change the message first.')).toBeTruthy();
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.getAttribute('aria-labelledby')).toBe(screen.getByRole('heading', { name: 'Share the link' }).id);
+    const heading = document.querySelector('[data-share-heading]');
+    expect(heading.textContent).toContain('Share the link');
+    expect(heading.textContent).toContain('Choose how to send it. You can change the message first.');
     expect(screen.getByLabelText('Your message').value).toBe(MESSAGE);
     expect(drawShareCard).not.toHaveBeenCalled();
   });

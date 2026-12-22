@@ -1,7 +1,7 @@
 // The seed's special accounts (prisma/seed/data/specialAccounts.js): their passwords, and the
 // check that each is written as the seed expects.
 import { describe, expect, it } from 'vitest';
-import { seedPassword, specialAccountProblem, travellerFields } from '../prisma/seed/specialAccountRules.js';
+import { mapsNamed, seedPassword, specialAccountProblem, travellerFields } from '../prisma/seed/specialAccountRules.js';
 import { SPECIAL_ACCOUNTS } from '../prisma/seed/data/specialAccounts.js';
 import { isValidPassword } from '../src/utils/passwordRules.js';
 
@@ -102,5 +102,23 @@ describe('travellers as written', () => {
       lastName: 'Novak',
       birthDate: new Date('2026-05-01T00:00:00.000Z'),
     });
+  });
+});
+
+describe('an account’s maps by name', () => {
+  const solo = { id: 'a', name: 'My world' };
+  const couple = { id: 'b', name: 'Our travels' };
+  const family = { id: 'c', name: 'The family' };
+
+  it('finds each map by its name, whatever order they came back in', () => {
+    // As two maps made in the same millisecond can come back from an order by date
+    const names = ['My world', 'Our travels', 'The family'];
+    expect(mapsNamed([solo, couple, family], names)).toEqual([solo, couple, family]);
+    expect(mapsNamed([solo, family, couple], names)).toEqual([solo, couple, family]);
+    expect(mapsNamed([family, couple, solo], names)).toEqual([solo, couple, family]);
+  });
+
+  it('says which name has no map', () => {
+    expect(() => mapsNamed([solo, couple], ['My world', 'The family'])).toThrow('No map named "The family"');
   });
 });

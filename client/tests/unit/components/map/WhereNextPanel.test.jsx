@@ -1,13 +1,19 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import WhereNextPanel from '@/components/map/WhereNextPanel';
 import useCountryGuides from '@/hooks/useCountryGuides';
 import { withProviders } from './helpers';
 
 vi.mock('@/hooks/useCountryGuides', () => ({ default: vi.fn() }));
 vi.mock('@/utils/countries/countryPages', () => ({ COUNTRY_PAGES: [{ code: 'JP' }, { code: 'IS' }, { code: 'EG' }, { code: 'NO' }] }));
-vi.mock('@/components/months/MonthLinks', () => ({ default: ({ months, lead }) => <p data-month-links={months.join(',')}>{lead}</p> }));
+vi.mock('@/components/months/MonthLinks', () => ({
+  default: ({ months, lead, look, columns }) => (
+    <p data-month-links={months.join(',')} data-look={look} data-columns={columns}>
+      {lead}
+    </p>
+  ),
+}));
 
 const months = (good) => Array.from({ length: 12 }, (_, m) => good[m] || 'avoid');
 const GUIDES = [
@@ -62,43 +68,90 @@ describe('WhereNextPanel', () => {
     expect(page.parentElement.className).toContain('grid-rows-[minmax(0,1fr)]');
   });
 
-  it('waits for the guides it knows are coming', () => {
+  // 22 Dec 2026, the user's wish: a line of text made the panel small until the board came
+  it('waits for the guides it knows are coming with the stamp loader filling the panel', () => {
     useCountryGuides.mockReturnValue([]);
-    open({ visits: visits(['JP']) });
-    expect(screen.getByRole('status').textContent).toBe('Reading the country guides…');
+    const { container } = open({ visits: visits(['JP']), passportHref: '/maps/m1/passport' });
+    const loader = container.querySelector('[data-panel-busy]');
+    expect(loader.getAttribute('role')).toBe('status');
+    expect(loader.getAttribute('data-shape')).toBe('page');
+    expect(loader.textContent).toContain('Opening where to go next…');
+    // The passport link on top, the loader below, the two filling the panel; no board yet
+    expect(loader.parentElement.className).toContain('grid-rows-[auto_minmax(0,1fr)]');
+    expect(loader.parentElement.parentElement.className).toContain('content-stretch');
+    expect(container.querySelector('[data-where-next-board]')).toBeNull();
   });
 
-  it('lists what is good this month, then what comes up by month, then the rest', () => {
+  // A row's name, its "When" box as seen and as heard, and its guide link
+  const row = (el) => ({
+    name: el.querySelector('button').textContent,
+    when: el.querySelector('[data-where-next-when] [aria-hidden]').textContent,
+    heard: el.querySelector('[data-where-next-when] .sr-only').textContent,
+    tone: el.querySelector('[data-where-next-when]').getAttribute('data-where-next-when'),
+    guide: el.querySelector('a')?.getAttribute('href') ?? null,
+  });
+  const part = (container, id) => container.querySelector(`[aria-labelledby="${id}"]`);
+  const codesIn = (el) => [...el.querySelectorAll('[data-where-next]')].map((li) => li.getAttribute('data-where-next'));
+
+  // 22 Dec 2026, the user's pick from the design lab: an airport departures board
+  it('draws a departures board: boarding this month, later departures, any time, no timetable', () => {
     const { container } = open({ visits: visits(['JP', 'IS', 'EG', 'NO', 'PE']) });
     expect(useCountryGuides).toHaveBeenCalledWith(['JP', 'IS', 'EG', 'NO', 'PE']);
-    const now = container.querySelector('[aria-labelledby="where-next-now"]');
-    expect(now.querySelector('h3').textContent).toBe('Good in November');
-    const nowPlaces = [...now.querySelectorAll('[data-where-next]')].map((li) => li.getAttribute('data-where-next'));
-    expect(nowPlaces).toEqual(['JP', 'EG']);
-    expect(within(now.querySelector('[data-where-next="JP"]')).getByText('Best time')).toBeTruthy();
-    expect(within(now.querySelector('[data-where-next="EG"]')).getByText('Good time')).toBeTruthy();
-    const later = container.querySelector('[aria-labelledby="where-next-later"]');
-    expect(later.querySelector('section').getAttribute('aria-label')).toBe('June');
-    expect(later.querySelector('[data-where-next="IS"]')).not.toBeNull();
-    expect(container.querySelector('[aria-labelledby="where-next-never"] [data-where-next="NO"]')).not.toBeNull();
-    expect(container.querySelector('[aria-labelledby="where-next-no-guide"] [data-where-next="PE"]')).not.toBeNull();
-    // This month, then the next beside it (15 Dec 2026, the user's wish)
+    const board = container.querySelector('[data-where-next-board]');
+    // The heads, hidden from screen readers as each row says its own
+    const heads = board.firstElementChild;
+    expect(heads.getAttribute('aria-hidden')).toBe('true');
+    expect(heads.textContent).toBe('DestinationWhen');
+    expect([...board.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['Boarding in November', 'Later departures', 'Any time you can', 'No timetable yet']);
+
+    const now = part(container, 'where-next-now');
+    expect(codesIn(now)).toEqual(['JP', 'EG']);
+    expect(row(now.querySelector('[data-where-next="JP"]'))).toEqual({ name: 'Japan', when: 'Best now', heard: 'Best time now', tone: 'best', guide: '/countries/japan' });
+    expect(row(now.querySelector('[data-where-next="EG"]'))).toEqual({ name: 'Egypt', when: 'Good now', heard: 'Good time now', tone: 'good', guide: '/countries/egypt' });
+    // In the guides' month colours
+    expect(now.querySelector('[data-where-next="JP"] [data-where-next-when]').className).toContain('month-best');
+    expect(now.querySelector('[data-where-next="EG"] [data-where-next-when]').className).toContain('month-good');
+
+    const later = part(container, 'where-next-later');
+    expect(row(later.querySelector('[data-where-next="IS"]'))).toEqual({ name: 'Iceland', when: 'Jun', heard: 'Best time in June', tone: 'best', guide: '/countries/iceland' });
+    expect(row(part(container, 'where-next-never').querySelector('[data-where-next="NO"]'))).toEqual({
+      name: 'Norway',
+      when: 'Any time',
+      heard: 'Any time',
+      tone: 'none',
+      guide: '/countries/norway',
+    });
+    // No guide, so no book stamp
+    expect(row(part(container, 'where-next-no-guide').querySelector('[data-where-next="PE"]'))).toEqual({ name: 'Peru', when: 'Soon', heard: 'No guide yet', tone: 'none', guide: null });
+
+    // This month, then the next beside it (15 Dec 2026, the user's wish), as two pills side by side
     const links = container.querySelector('[data-month-links]');
     expect(links.getAttribute('data-month-links')).toBe('11,12');
-    expect(links.textContent).toBe('More ideas for this month and next:');
+    expect(links.getAttribute('data-look')).toBe('pill');
+    expect(links.getAttribute('data-columns')).toBe('grid-cols-2');
+    expect(links.textContent).toBe('Where else to go in November and December:');
+  });
+
+  it('leaves out the parts with nobody in them', () => {
+    const { container } = open({ visits: visits(['JP']) });
+    expect(part(container, 'where-next-later')).toBeNull();
+    expect(part(container, 'where-next-never')).toBeNull();
+    expect(part(container, 'where-next-no-guide')).toBeNull();
   });
 
   it('gives December’s next month as January', () => {
     vi.setSystemTime(new Date(2026, 11, 15, 12));
     const { container } = open({ visits: visits(['JP']) });
-    expect(container.querySelector('[data-month-links]').getAttribute('data-month-links')).toBe('12,1');
+    const links = container.querySelector('[data-month-links]');
+    expect(links.getAttribute('data-month-links')).toBe('12,1');
+    expect(links.textContent).toBe('Where else to go in December and January:');
   });
 
-  it('links each guide, and opens a place’s ticket on the map', () => {
+  it('links each guide by its book stamp, and opens a place’s ticket on the map', () => {
     const { container, onShowCountry } = open({ visits: visits(['JP']) });
-    const jp = container.querySelector('[data-where-next="JP"]');
-    expect(jp.querySelector('a').getAttribute('href')).toBe('/countries/japan');
-    expect(jp.textContent).toContain('Best: ');
+    const guide = container.querySelector('[data-where-next="JP"] a');
+    expect(guide.getAttribute('aria-label')).toBe('Read the guide to Japan');
+    expect(guide.getAttribute('href')).toBe('/countries/japan');
     fireEvent.click(screen.getByText('Japan'));
     expect(onShowCountry).toHaveBeenCalledWith('JP');
   });
@@ -153,8 +206,9 @@ describe('WhereNextPanel', () => {
     expect(container.querySelector('[data-passport-link]')).toBeNull();
   });
 
-  it('says when none is at its best this month', () => {
+  it('keeps "Boarding" with a line when none is at its best this month', () => {
     open({ visits: visits(['IS']) });
+    expect(screen.getByText('Boarding in November').tagName).toBe('H3');
     expect(screen.getByText('None of them is at its best this month.')).toBeTruthy();
   });
 });

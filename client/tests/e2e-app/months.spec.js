@@ -25,6 +25,39 @@ test.describe('Where to go, month by month', () => {
     await expect(page).toHaveURL(/\/where-to-go\/may$/);
   });
 
+  // 21 Dec 2026, the user's wishes: "these pages need a hero like on the faq page, ... all the
+  // containers need a glow up to match the styles on other pages", then "put more stamps in the hero"
+  test('a month: the FAQ’s top with prints and stamps, its countries as tickets, the months on a ticket, no sideways scroll', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/where-to-go/april');
+    const hero = page.locator('header[data-month-hero]');
+    await expect(hero.getByRole('heading', { level: 1, name: 'Where to go in April' })).toBeVisible();
+    await expect(hero.getByRole('navigation', { name: /breadcrumb/i }).getByRole('link', { name: 'Travel' })).toHaveAttribute('href', '/countries');
+    await expect(hero.locator('[data-month-print]')).toHaveCount(3);
+    await expect(hero.locator('[data-month-stamp]')).toHaveCount(4);
+    await expect(hero.locator('[data-month-postmark]')).toHaveCount(2);
+    await expect(hero.locator('[data-month-glance] dd').first()).toHaveClass(/guide-ribbon/);
+
+    // Under the hero, the intro on the page's ground, then tickets
+    const content = page.locator('[data-month-content]');
+    await expect(content.locator('section[data-month-intro]')).toHaveClass(/guide-paper/);
+    const best = content.locator('section[data-month-best] li[data-month-country]');
+    await expect(best.first()).toHaveClass(/stub-ticket/);
+    // A press anywhere on a ticket opens its guide (its link stretched over the ticket)
+    const first = best.first();
+    const href = await first.locator('h3 a').getAttribute('href');
+    const box = await first.boundingBox();
+    await first.click({ position: { x: box.width - 30, y: box.height - 20 } });
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await page.goBack();
+    await expect(content.locator('section[data-month-more="good"] li[data-month-country]').first()).toHaveClass(/stub-ticket-slim/);
+    await expect(content.locator('section[data-month-nav]')).toHaveClass(/stub-ticket/);
+    await expect(content.locator('section[data-month-nav] [aria-current="page"]')).toHaveText('April');
+
+    // Nothing runs off the side of the screen
+    const widths = await page.evaluate(() => ({ page: document.documentElement.scrollWidth, screen: window.innerWidth }));
+    expect(widths.page).toBeLessThanOrEqual(widths.screen);
+  });
+
   test('a guide links to its best months, and the country index to every month', async ({ page }) => {
     await page.goto('/countries/japan');
     await expect(page.getByRole('heading', { level: 1, name: 'Japan' })).toBeVisible();

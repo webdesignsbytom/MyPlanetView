@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
@@ -17,13 +17,15 @@ import {
 } from '@/utils/data/metaData';
 // Hooks
 import useNavigateToPage from '@/hooks/useNavigateToPage';
+// Icons
+import { FaEnvelope } from 'react-icons/fa';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
 import PageTitleCard from '@/components/common/PageTitleCard';
 import PaperCard from '@/components/common/PaperCard';
 import AppLink from '@/components/common/AppLink';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import IconStamp from '@/components/common/IconStamp';
 
 
 function VerifyEmailPage() {
@@ -48,23 +50,26 @@ function VerifyEmailPage() {
   const startedRef = useRef(false);
   const headingRef = useRef(null);
 
-  const startRedirectCountdown = (destination) => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    setRedirectIn(5);
+  const startRedirectCountdown = useCallback(
+    (destination) => {
+      if (timerRef.current) clearInterval(timerRef.current);
+      setRedirectIn(5);
 
-    timerRef.current = setInterval(() => {
-      setRedirectIn((s) => {
-        if (s <= 1) {
-          clearInterval(timerRef.current);
-          navigateToPage(destination);
-          return 0;
-        }
-        return s - 1;
-      });
-    }, 1000);
-  };
+      timerRef.current = setInterval(() => {
+        setRedirectIn((s) => {
+          if (s <= 1) {
+            clearInterval(timerRef.current);
+            navigateToPage(destination);
+            return 0;
+          }
+          return s - 1;
+        });
+      }, 1000);
+    },
+    [navigateToPage],
+  );
 
-  const performVerification = async () => {
+  const performVerification = useCallback(async () => {
     if (!token) {
       setStatus('error');
       setMessage('Missing verification details in the link.');
@@ -93,20 +98,24 @@ function VerifyEmailPage() {
         'There was an issue verifying your email. Your link may be invalid or expired.',
       );
     }
-  };
+  }, [token, verifyEmail, confirmingChange, startRedirectCountdown]);
 
-  // Tokens are single-use, so verify once (StrictMode runs effects twice)
+  // On leaving: drop a late answer and stop the countdown. Apart from the verify effect, so a new
+  // copy of performVerification can never stop a countdown that's under way.
   useEffect(() => {
     mountedRef.current = true;
-    if (!startedRef.current) {
-      startedRef.current = true;
-      performVerification();
-    }
     return () => {
       mountedRef.current = false;
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [token]);
+  }, []);
+
+  // Tokens are single-use, so verify once (StrictMode runs effects twice)
+  useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    performVerification();
+  }, [performVerification]);
 
   useEffect(() => {
     if (headingRef.current) headingRef.current.focus();
@@ -170,9 +179,10 @@ function VerifyEmailPage() {
             aria-atomic='true'
           >
             {isVerifying && (
-              <div className='grid place-items-center' aria-hidden='true'>
-                <LoadingSpinner />
-              </div>
+              // The panels' loading stamp, an envelope, turning while the link is checked
+              <span className='grid w-20 justify-self-center'>
+                <IconStamp icon={<FaEnvelope />} busy />
+              </span>
             )}
 
             <p id='verify-email-message' className={`text-lg font-semibold ${isError ? 'text-status-critical' : ''}`}>

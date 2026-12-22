@@ -74,12 +74,14 @@ describe('PhotoThumb', () => {
   });
 
   // 16 Dec 2026, the user's wish: in a country's ticket only the landmarks are prints
-  it('is a print in a cream frame, or with `plain` the photo alone', () => {
+  // 21 Dec 2026, the user's wish: every photo's frame white
+  it('is a print in a white frame, or with `plain` the photo alone', () => {
     const photo = { id: 'a', caption: 'Eiffel Tower', thumbUrl: '/a.jpg' };
     const { rerender } = render(<PhotoThumb photo={photo} onOpen={() => {}} />);
     const framed = screen.getByLabelText('Open Eiffel Tower');
     expect(framed.className).toContain('border-4');
-    expect(framed.className).toContain('border-poster-cream');
+    expect(framed.className).toContain('border-photo-white');
+    expect(framed.className).not.toContain('poster-cream');
     expect(framed.hasAttribute('data-plain-photo')).toBe(false);
     rerender(<PhotoThumb photo={photo} onOpen={() => {}} plain />);
     const plain = screen.getByLabelText('Open Eiffel Tower');
@@ -316,7 +318,7 @@ describe('SortablePhotoGrid', () => {
     expect(tiles[0].getAttribute('aria-label')).toBe('Photo 1');
     expect(container.querySelector('ul').className).toContain('grid-cols-3');
     expect(screen.getByText(/Press Space or Enter to pick up this photo/)).toBeTruthy();
-    expect(tiles[0].className).toContain('border-poster-cream');
+    expect(tiles[0].className).toContain('border-photo-white');
   });
 
   it('draws the tiles with no frame when `plain`', () => {

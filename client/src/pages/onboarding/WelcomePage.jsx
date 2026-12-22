@@ -6,6 +6,8 @@ import { createMap, getMap, getMyMaps, updateMap } from '@/api/travelApi';
 import { MAP_PAGE_URL, WELCOME_PAGE_URL, scanPath } from '@/utils/constants/routes';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
+// Icons
+import { IoMap } from 'react-icons/io5';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
@@ -13,7 +15,7 @@ import TravelTicket from '@/components/auth/TravelTicket';
 import MapSetupForm from '@/components/onboarding/MapSetupForm';
 import InlineAlert from '@/components/common/InlineAlert';
 import CheckboxInput from '@/components/ui/CheckboxInput';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 // Utils
 import { saveMapSetup } from '@/utils/map/saveMapSetup';
 import { trackMapSetUp } from '@/utils/analytics/siteActions';
@@ -86,7 +88,7 @@ function WelcomePage() {
           stamp={['Bon', 'voyage']}
           widthClassName=''
         >
-          <div className='paper-fields grid gap-5'>
+          <div className='grid gap-5'>
             {user?.emailVerified === false ? (
               <p className='tone-info border px-3 py-2 text-sm leading-relaxed'>
                 We’ve emailed a link to {user.email}. Setting up your map works now; once you’ve verified your address,
@@ -95,10 +97,7 @@ function WelcomePage() {
             ) : null}
             <InlineAlert>{error}</InlineAlert>
             {map === undefined && !error ? (
-              <div className='grid place-items-center py-10' role='status'>
-                <LoadingSpinner md />
-                <span className='sr-only'>Loading…</span>
-              </div>
+              <PanelEmptyState busy shape='card' icon={<IoMap />} title='Opening your map…' />
             ) : null}
             {map !== undefined ? (
               <MapSetupForm
@@ -118,7 +117,7 @@ function WelcomePage() {
                       id='welcome-then-scan'
                       checked={thenScan}
                       onChange={(e) => setThenScan(e.target.checked)}
-                      label='Then scan a folder of my photos to colour in the countries I’ve been to'
+                      label='Then scan a folder of my photos to find the countries I’ve been to'
                     />
                     <p className='text-sm opacity-80'>Your photos are read on this computer; nothing is uploaded unless you choose.</p>
                   </div>

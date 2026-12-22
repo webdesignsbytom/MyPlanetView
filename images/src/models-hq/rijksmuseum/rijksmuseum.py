@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='gravel')
+setup(base=False)
 rng = random.Random(1885)
 M['brickR'] = masonry('rijksBrick', '#9a4b32', '#7a3a26', scale=260, rough=0.85, vary='#8c432c')
 M['slateR'] = banded(material('rijksSlate', '#4b5560', 0.5, vary='#434c57', vary_scale=14, metallic=0.15), 'Z', 300.0, strength=0.2)
@@ -147,9 +147,14 @@ glazed('louvres', LOUVRES, M['whiteStone'], glass=M['louvre'], depth=0.3 * S)
 # ------------------------------------------------------------------ the Museumplein: the mirror pond on the axis, lawns, paths and trees
 slab('pondRim', M['whiteStone'], [(x * S, FY + y * S) for x, y in ((-10.0, -17.0), (10.0, -17.0), (10.0, -86.0), (-10.0, -86.0))], G - 0.002, Z0 + 0.5 * S, margin=0.03)
 slab('pond', M['pond'], [(x * S, FY + y * S) for x, y in ((-9.0, -18.0), (9.0, -18.0), (9.0, -86.0), (-9.0, -86.0))], G - 0.002, Z0 + 0.62 * S, margin=0.035)
-for side in (-1, 1):
-    xa, xb = sorted((side * 18.0, side * 90.0))
-    slab(f'lawn{side}', M['lawn'], [(x * S, FY + y * S) for x, y in ((xa, -14.0), (xb, -14.0), (xb, -100.0), (xa, -100.0))], G - 0.002, Z0 + 0.12 * S, margin=0.03)
+
+
+def rk_pick(z, nz, x, y):
+    """The lawns either side of the pond, out over the edge; gravel elsewhere."""
+    return 1 if 18.0 * S <= abs(x) <= 90.0 * S and FY - 100.0 * S <= y <= FY - 14.0 * S else 0
+
+
+ground_tile(lambda x, y: Z0 - G, [M['gravel'], M['lawn']], rk_pick, rings=320, segs=900)     # one piece with the base
 TREES = []
 for side in (-1, 1):
     for k in range(5):

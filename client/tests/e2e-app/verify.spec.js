@@ -54,15 +54,15 @@ test.describe('An unverified email address', () => {
     await pressTool(page, 'Share this map');
     const share = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
     await expect(share.getByText(/need a verified email address/)).toBeVisible();
-    await expect(share.getByRole('combobox', { name: 'General access' })).toBeDisabled();
+    await expect(share.getByRole('combobox', { name: 'Who can open it' })).toBeDisabled();
     // Its rows fold open (17 Dec 2026, the share dialog's redesign): no one to invite, and the
     // people with access there but not to be changed
     const invite = await openShareRow(share, 'Invite people');
     await expect(invite.getByRole('textbox', { name: 'Email address' })).toHaveCount(0);
-    const access = await openShareRow(share, 'Manage access');
+    const access = await openShareRow(share, 'People with access');
     await expect(access.getByRole('combobox', { name: 'Role for Alex Morgan' })).toBeDisabled();
     await expect(access.getByRole('button', { name: 'Remove Alex Morgan' })).toBeDisabled();
-    await expect(share.getByRole('button', { name: 'Reset link' })).toHaveCount(0);
+    await expect(share.getByRole('button', { name: 'Make a new link' })).toHaveCount(0);
     await expect(share.getByRole('button', { name: 'Copy link' })).toBeEnabled();
     await share.getByRole('button', { name: 'Close', exact: true }).click();
 

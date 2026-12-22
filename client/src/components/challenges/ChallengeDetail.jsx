@@ -33,6 +33,8 @@ import ChallengeWonDialog from './ChallengeWonDialog';
 import { STATUS_WORDS, challengeName, dateRange, measureDescription, measureLabel, resultWords, targetWords } from '@/utils/challenges/challengeWords';
 import { isProofMeasure } from '@/utils/challenges/challengeRules';
 import { challengeCardOptions } from '@/utils/shareCard/cardOptions';
+import { useAuth } from '@/auth/AuthContext';
+import { firstName } from '@/utils/sharing/shareLinks';
 import { formatDay } from '@/utils/functions/dates';
 
 // What you've seen is noted ("since you last looked" starts again), and the list asked for again,
@@ -69,7 +71,10 @@ function ChallengeDetail({ challengeId }) {
   const [sharing, setSharing] = useState(false);
   const seenRef = useRef(null);
   const celebratedRef = useRef(null);
-  const card = useMemo(() => (challenge?.result ? challengeCardOptions(challenge, { unit }) : null), [challenge, unit]);
+  // The ticket designs' "Awarded to" line: your first name, as the site signs your invites
+  const { user } = useAuth();
+  const person = firstName(user?.name) || null;
+  const card = useMemo(() => (challenge?.result ? challengeCardOptions(challenge, { unit, person }) : null), [challenge, unit, person]);
 
   useEffect(() => {
     if (!fresh || !challenge) return;
@@ -90,7 +95,7 @@ function ChallengeDetail({ challengeId }) {
   if (error) {
     return (
       // The page's only heading here, so its h1 (the header's, when the challenge opens)
-      <PaperCard title='Challenge' titleId='challenge-page-heading' headingLevel={1} className={UNDER_HERO_WIDTH}>
+      <PaperCard strip title='Challenge' titleId='challenge-page-heading' headingLevel={1} className={UNDER_HERO_WIDTH}>
         <p role='alert' className='text-sm'>
           {error}
         </p>
@@ -123,7 +128,7 @@ function ChallengeDetail({ challengeId }) {
       />
       <div className={`grid gap-10 pt-4 lg:pt-8 ${UNDER_HERO_WIDTH}`} data-challenge-content=''>
         {challenge?.settled && challenge.result ? (
-          <PaperCard title='The result' titleId='challenge-result-heading' data-challenge-result={challenge.result.medal ?? 'none'}>
+          <PaperCard strip title='The result' titleId='challenge-result-heading' data-challenge-result={challenge.result.medal ?? 'none'}>
             <div className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4'>
               {challenge.result.medal ? <Medal tier={challenge.result.medal.toLowerCase()} className='size-14' /> : <FaTrophy aria-hidden='true' className='size-10 text-atlas-gold-muted' />}
               <div className='grid gap-1'>
@@ -140,7 +145,7 @@ function ChallengeDetail({ challengeId }) {
             ) : null}
           </PaperCard>
         ) : null}
-        <PaperCard title='Leaderboard' titleId='challenge-board-heading'>
+        <PaperCard strip title='Leaderboard' titleId='challenge-board-heading'>
           {summary ? <p className='text-sm opacity-80'>{measureDescription(summary)}</p> : null}
           {challenge?.status === 'FINAL_COUNT' && challenge.finalResultsOn ? (
             <p className='text-sm' data-challenge-final-count=''>
@@ -156,13 +161,14 @@ function ChallengeDetail({ challengeId }) {
           {challenge && !challenge.settled ? <ChallengeUnproved challenge={challenge} /> : null}
         </PaperCard>
         {challenge?.measure === 'CHECKLIST' ? (
-          <PaperCard title='Things to do' titleId='challenge-things-heading'>
+          <PaperCard strip title='Things to do' titleId='challenge-things-heading'>
             <p className='text-sm opacity-80'>Tick each one off with a photo from your map that shows it. Everyone in it sees the photo, never where it was taken.</p>
             <ChallengeThings challenge={challenge} canTick={canAdd} onTick={(thing) => setProofFor({ thing })} />
           </PaperCard>
         ) : null}
         {proofMeasure ? (
           <PaperCard
+            strip
             title={challenge.measure === 'OWN_RESULTS' ? `Results: ${challenge.resultName ?? 'what’s counted'}` : 'Photos added'}
             titleId='challenge-proofs-heading'
             data-challenge-proofs-card=''

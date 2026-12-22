@@ -1,0 +1,11 @@
+The daily landmark's photos (21 Dec 2026): the six prints at the top of the page, three either side of its words (utils/daily/dailyHeroPictures.js). Each is the landmark's own photo from Wikimedia Commons, as the landmark lists show it (utils/map/landmarkPhotos.js holds its author, licence and file). The page has no credit line (the user's choice): the credits page credits each, as it does the guides' index's Giza and Paharpur. Cut from their postcard copies (assets/media/postcardPhotos/<slug>-1200.webp, 1200 x 800, 3:2) and saved as AVIF (4:2:0, quality 55) and WebP (quality 80) at 480 and 800 wide.
+
+Left side, from the top:
+sydney-opera-house-480|800: the Sydney Opera House's sails, by Roybb95, CC BY-SA 3.0 (21 Dec 2026, the user's choice, in Big Ben's place)
+taj-mahal-480|800: the Taj Mahal, Agra, by Yann, edited by King of Hearts, derivative work by Jbarta, CC BY-SA 3.0 (in the Great Wall's place)
+humayun-s-tomb-480|800: Humayun's Tomb, Delhi, CC0
+
+Right side, from the top:
+angkor-wat-480|800: Angkor Wat, by Fuzheado, CC BY-SA 2.0 (in the Alhambra's place)
+uluru-kata-tjuta-national-park-480|800: Uluru, public domain
+itsukushima-shrine-480|800: Itsukushima Shrine's gate, by JordyMeow, CC BY-SA 3.0 (in the Citadelle Laferrière's place)

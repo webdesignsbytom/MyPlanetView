@@ -18,7 +18,7 @@ import { PLANNED_OUTLINE } from '@/utils/map/visitStatus';
 // `christmas`: the Christmas map's paper (MapExperience's data-christmas, 3 Dec 2026): 'visited'
 // wraps the places visited in red and lived in in green, 'unvisited' the places not been to;
 // the paper takes the visited look's place.
-// Its words can't be selected (select-none; 16 Dec 2026, the user's wish), as the banner's.
+// Its words can't be selected (select-none; 16 Dec 2026, the user's wish).
 function MapLegend({ showMoments = true, showSpots = false, showBucketSpots = false, showStamps = false, showPlanned = false, visitedLook = 'BADGE', christmas = null }) {
   return (
     <LuggageTag className='select-none text-xs' data-map-key>

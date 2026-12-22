@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/prisma.js', () => ({ prisma: {} }));
 vi.mock('../src/auth.js', () => ({ deleteUserMedia: vi.fn(), disableAuthEmails: vi.fn() }));
 
-const { SHOWCASE_EMAILS, SHOWCASE_HISTORIES, showcaseLandmarkSlugs, showcasePeoplePictures, signatureFor } = await import('../prisma/seed/showcase.js');
+const { pickPhoto, SHOWCASE_EMAILS, SHOWCASE_HISTORIES, showcaseLandmarkSlugs, showcasePeoplePictures, signatureFor } = await import('../prisma/seed/showcase.js');
 const { isPeoplePicture, MEDIA_PICTURE_DIRS, plannedHistoryPhotos, readShot } = await import('../prisma/seed/travelHistory.js');
 const data = await import('../prisma/seed/data/showcase.js');
 const { LANDMARKS } = await import('../prisma/seed/data/landmarks.js');
@@ -20,11 +20,15 @@ const { slugify } = await import('../src/utils/slug.js');
 const { isOneShotKey } = await import('../src/utils/constants/oneShots.js');
 const { isMomentKind } = await import('../src/utils/constants/momentKinds.js');
 const { REGION_KEYS } = await import('../src/utils/constants/regions.js');
-const { POSTCARD_STYLES } = await import('../src/utils/postcards.js');
+const { POSTCARD_FRONT_FONTS, POSTCARD_MESSAGE_FONTS, POSTCARD_STYLES, parsePostcardInput } = await import('../src/utils/postcards.js');
+const { parsePeopleMet } = await import('../src/utils/moments.js');
 const { SHOW_SECONDS } = await import('../src/utils/photoShows.js');
 const { normaliseShareCode } = await import('../src/utils/shareCodes.js');
 const { parseSignature } = await import('../src/utils/travellerPassport.js');
 const { cleanMapSettings } = await import('../src/utils/mapSettings.js');
+const { CHALLENGE_MEASURES, challengeStatus, parseChallengeInput } = await import('../src/utils/challenges.js');
+const { SHOP_PRODUCTS } = await import('../src/utils/constants/shopProducts.js');
+const { parseRecipient } = await import('../src/utils/shop.js');
 
 const read = (file) => JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data', file), 'utf8'));
 const airports = read('airports.json');
@@ -87,6 +91,20 @@ describe('the showcase’s data', () => {
       expect(onTrips.filter((key) => !tripKeys.has(key))).toEqual([]);
     }
     expect(hannah.postcards.every((p) => POSTCARD_STYLES.includes(p.style) && p.message.length <= 400)).toBe(true);
+    // Each card as the site would take it (a landmark's id stands in for its slug), and between
+    // them every lettering on the front and every hand on the back
+    for (const card of hannah.postcards) {
+      const checked = parsePostcardInput({ ...card, landmarkId: card.landmark ? '00000000-0000-4000-8000-000000000000' : undefined });
+      expect(checked.ok, `${card.countryCode}: ${checked.error}`).toBe(true);
+      expect(checked.value.frontLines).toEqual(card.frontLines ?? []);
+    }
+    expect(new Set(hannah.postcards.map((p) => p.frontFont))).toEqual(new Set(POSTCARD_FRONT_FONTS));
+    expect(new Set(hannah.postcards.map((p) => p.messageFont))).toEqual(new Set(POSTCARD_MESSAGE_FONTS));
+    expect(hannah.postcards.some((p) => p.frontLines?.length)).toBe(true);
+    // The people who came along on a trip, as the trip page takes them
+    const withCompanions = hannah.trips.filter((t) => t.companions);
+    expect(withCompanions.length).toBeGreaterThan(0);
+    for (const trip of withCompanions) expect(parsePeopleMet(trip.companions), trip.key).toEqual({ ok: true, value: trip.companions });
     expect(hannah.shows.every((s) => SHOW_SECONDS.includes(s.seconds))).toBe(true);
     expect(cleanMapSettings(data.HANNAH.mapSettings)).toEqual({ ok: true, value: data.HANNAH.mapSettings });
   });
@@ -150,13 +168,105 @@ describe('the showcase’s data', () => {
     expect(data.BEN_TRAVELLER.lastName).toBe('Taylor');
   });
 
-  it('gives every challenge and the Vs group a join code the site reads, and every friend an example.com address', () => {
-    const codes = [...data.SHOWCASE_CHALLENGES.map((c) => c.code), data.SHOWCASE_VS_GROUP.code].map(normaliseShareCode);
+  it('gives every challenge and Vs group a join code the site reads, and everyone an ordinary address made of their name', () => {
+    const codes = [...data.SHOWCASE_CHALLENGES.map((c) => c.code), ...data.SHOWCASE_VS_GROUPS.map((g) => g.code)].map(normaliseShareCode);
     expect(codes.every(Boolean)).toBe(true);
     expect(new Set(codes).size).toBe(codes.length);
-    expect(SHOWCASE_EMAILS.every((email) => email.endsWith('@example.com'))).toBe(true);
+    const people = [data.HANNAH, ...data.FRIENDS];
+    expect(people.map((p) => p.email)).toEqual(people.map((p) => `${p.name.toLowerCase().replace(/[^a-z]/g, '')}@gmail.com`));
+    expect(data.SHOWCASE_SHARING.invites.every((i) => i.email.endsWith('@gmail.com'))).toBe(true);
+    // The first runs' addresses, which the next run removes, are all ones no real person has
+    expect(data.OLD_SHOWCASE_EMAILS.every((email) => email.endsWith('@example.com'))).toBe(true);
     expect(new Set(SHOWCASE_EMAILS).size).toBe(SHOWCASE_EMAILS.length);
     expect(data.HANNAH_GUESS_GAME.plays.every((p) => p.points.length === data.HANNAH_GUESS_GAME.landmarks.length && p.points.every((n) => n >= 0 && n <= 1000))).toBe(true);
+  });
+});
+
+describe('the showcase’s friends and what they share', () => {
+  const keys = new Set(['hannah', ...data.FRIENDS.map((f) => f.key)]);
+  // The map each person's challenges count, and their own
+  const challengeHistory = (key) => (key === 'hannah' ? hannah : key === 'ben' ? data.COUPLE_MAP.history : data.FRIENDS.find((f) => f.key === key).history);
+  const ownHistory = (key) => (key === 'hannah' ? hannah : data.FRIENDS.find((f) => f.key === key).history);
+  const status = (spec) =>
+    challengeStatus({ startsOn: spec.startsOn ? new Date(spec.startsOn) : null, endsOn: spec.endsOn ? new Date(spec.endsOn) : null }, new Date('2026-12-21T12:00:00Z'));
+
+  it('has a challenge of every kind, each one the site takes, at every stage on 21 Dec 2026', () => {
+    for (const spec of data.SHOWCASE_CHALLENGES) {
+      const parsed = parseChallengeInput({ ...spec, startsOn: spec.startsOn ?? null, endsOn: spec.endsOn ?? null });
+      expect(parsed, spec.title).toMatchObject({ ok: true });
+      expect(spec.people).toContain(spec.by);
+      expect(spec.people).toContain('hannah');
+      expect(spec.people.every((key) => keys.has(key))).toBe(true);
+      expect(new Set(spec.people).size).toBe(spec.people.length);
+    }
+    expect(new Set(data.SHOWCASE_CHALLENGES.map((c) => c.measure))).toEqual(new Set(CHALLENGE_MEASURES));
+    // Running, starting next year, in its final count, and past it (settled by the seed)
+    expect(new Set(data.SHOWCASE_CHALLENGES.map(status))).toEqual(new Set(['RUNNING', 'UPCOMING', 'FINAL_COUNT', 'ENDED']));
+    expect(new Set(data.SHOWCASE_CHALLENGES.map((c) => c.by)).size).toBeGreaterThan(3);
+    expect(new Set(data.SHOWCASE_CHALLENGES.map((c) => c.title)).size).toBe(data.SHOWCASE_CHALLENGES.length);
+  });
+
+  it('proves results and a list’s things with photos each person’s counting map has, taken in the dates', () => {
+    for (const spec of data.SHOWCASE_CHALLENGES.filter((c) => c.proofs)) {
+      for (const [key, proofs] of Object.entries(spec.proofs)) {
+        expect(spec.people).toContain(key);
+        const photos = photosOf(challengeHistory(key));
+        for (const proof of proofs) {
+          const photo = pickPhoto(photos, proof);
+          expect(photo, `${spec.title}: ${key} ${JSON.stringify(proof)}`).toBeTruthy();
+          expect(photo.takenAt.getTime()).toBeGreaterThanOrEqual(at(spec.startsOn));
+          expect(photo.takenAt.getTime()).toBeLessThan(at(spec.endsOn) + DAY);
+          if (spec.measure === 'CHECKLIST') expect(spec.items[proof.item]).toBeTruthy();
+        }
+        if (spec.measure === 'CHECKLIST') expect(new Set(proofs.map((p) => p.item)).size).toBe(proofs.length);
+      }
+    }
+    // Each news names people in the challenge
+    for (const spec of data.SHOWCASE_CHALLENGES.filter((c) => c.news)) {
+      expect(Object.keys(spec.news.gains ?? {}).every((key) => spec.people.includes(key) && key !== 'hannah')).toBe(true);
+    }
+  });
+
+  it('gives each friend years of travel, with 2026 in it', () => {
+    for (const friend of data.FRIENDS) {
+      const history = friend.history;
+      expect(history.trips.filter((t) => t.status === 'COMPLETED').length, friend.key).toBeGreaterThanOrEqual(4);
+      expect(history.trips.some((t) => t.status === 'PLANNED')).toBe(true);
+      expect(photosOf(history).length).toBeGreaterThan(30);
+      expect((history.capitals ?? []).length).toBeGreaterThan(10);
+      expect((history.bucketList ?? []).some((b) => b.tick)).toBe(true);
+      expect(history.visits.some((v) => v.status === 'LIVED')).toBe(true);
+    }
+    // Ben's challenges count the couple's map: it has flights for the flights challenges
+    expect(data.COUPLE_MAP.history.trips.some((t) => t.flights?.length)).toBe(true);
+  });
+
+  it('shares trips and Vs groups that are there, between people who are', () => {
+    for (const share of data.SHOWCASE_SHARING.trips) {
+      expect(keys.has(share.on) && keys.has(share.with)).toBe(true);
+      expect(ownHistory(share.on).trips.some((t) => t.key === share.trip), share.trip).toBe(true);
+    }
+    expect(data.SHOWCASE_SHARING.trips.some((s) => s.addToMap)).toBe(true);
+    for (const group of data.SHOWCASE_VS_GROUPS) {
+      expect(group.people).toContain(group.by);
+      expect(group.people.every((key) => keys.has(key))).toBe(true);
+      expect(group.people.length).toBeLessThanOrEqual(8);
+    }
+    expect(data.SHOWCASE_VS_GROUPS.some((g) => g.people.length === 2)).toBe(true);
+    expect(data.FAMILY_MAP.history.trips.some((t) => t.key === data.SHOWCASE_TRAVEL_COPY.trip)).toBe(true);
+  });
+
+  it('has gifts, invites and print shop orders the site takes', () => {
+    for (const gift of data.HANNAH_GIFTS) {
+      expect(['REGULAR', 'PREMIUM']).toContain(gift.plan);
+      if (gift.redeemedBy) expect(keys.has(gift.redeemedBy)).toBe(true);
+    }
+    expect([...data.HANNAH_INVITES.joined, ...data.HANNAH_INVITES.paid.map((p) => p.friend)].every((key) => keys.has(key))).toBe(true);
+    for (const order of data.HANNAH_SHOP_ORDERS) {
+      const product = SHOP_PRODUCTS.find((p) => p.key === order.productKey);
+      expect(product?.variants.some((v) => v.size === order.size && (order.frame ? v.frame === order.frame : true)), order.productKey).toBe(true);
+      expect(parseRecipient(order.recipient)).toMatchObject({ ok: true });
+    }
   });
 });
 

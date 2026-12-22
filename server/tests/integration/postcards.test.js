@@ -20,7 +20,7 @@ afterAll(async () => {
 
 const PICTURE = { contentType: 'image/jpeg', bytes: 480_000 };
 const fakeR2 = () => globalThis.__fakeR2;
-const CARD = { kind: 'COUNTRY', countryCode: 'FR', style: 'airmail', message: 'Bonjour from Paris!\nThe croissants are as good as you said.', toName: 'Gran', fromName: 'Sam' };
+const CARD = { kind: 'COUNTRY', countryCode: 'FR', style: 'airmail', frontFont: 'serif', messageFont: 'pen', frontLines: ['Hello from', 'Paris', ''], message: 'Bonjour from Paris!\nThe croissants are as good as you said.', toName: 'Gran', fromName: 'Sam' };
 
 describe('postcards', () => {
   let free;
@@ -61,6 +61,9 @@ describe('postcards', () => {
       landmark: null,
       pictureUrl: null,
       style: 'airmail',
+      frontFont: 'serif',
+      messageFont: 'pen',
+      frontLines: ['Hello from', 'Paris', ''],
       message: CARD.message,
       toName: 'Gran',
       fromName: 'Sam',
@@ -77,6 +80,9 @@ describe('postcards', () => {
       landmark: null,
       pictureUrl: null,
       style: 'airmail',
+      frontFont: 'serif',
+      messageFont: 'pen',
+      frontLines: ['Hello from', 'Paris', ''],
       message: CARD.message,
       toName: 'Gran',
       fromName: 'Sam',
@@ -227,6 +233,9 @@ describe('postcards', () => {
     expect((await send({ ...CARD, message: '' })).body.message).toBe('Write a message on the back of your postcard.');
     expect((await send({ ...CARD, message: 'x'.repeat(401) })).status).toBe(400);
     expect((await send({ ...CARD, style: 'neon' })).status).toBe(400);
+    expect((await send({ ...CARD, frontFont: 'gothic' })).body.message).toBe('Choose one of the postcard fonts.');
+    expect((await send({ ...CARD, messageFont: 'comic' })).status).toBe(400);
+    expect((await send({ ...CARD, frontLines: ['a', 'b', 'c', 'd'] })).body.message).toBe('The words on the front of a postcard are three lines at most, 40 characters each.');
     expect((await send({ ...CARD, kind: 'POSTER' })).status).toBe(400);
     expect((await send({ ...CARD, countryCode: 'ZZ' })).status).toBe(400);
     expect((await send({ ...CARD, toName: 'x'.repeat(41) })).status).toBe(400);

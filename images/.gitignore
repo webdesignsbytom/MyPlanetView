@@ -24,3 +24,10 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Blender working copies (the toon and HQ render scripts save one next to each model's script):
+# the site never reads them, so they're kept out of git. The copies made before 22 Dec 2026 are in
+# Design Files/MyPlanetView/model-blend-files/ (the user's wish: what the site doesn't need, but
+# worth a copy, goes there)
+*.blend
+*.blend1

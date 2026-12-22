@@ -24,6 +24,7 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
     };
   const names = [
     'AboutPage',
+    'FaqPage',
     'AdminDashboardPage',
     'ContactFormAdminPage',
     'AdminUsersPage',
@@ -49,10 +50,15 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
     'Error404',
     'SelectLabPage',
     'DesignLabPage',
+    'ButtonColourLabPage',
+    'ShareCardLabPage',
+    'StampLabPage',
+    'HeroLabPage',
     'HomeDraftPage',
     'MapErrorDraftPage',
     'MapPage',
     'TripPage',
+    'MapTripsPage',
     'WelcomePage',
     'SharedPage',
     'EmbedPage',
@@ -89,7 +95,6 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
   };
 });
 vi.mock('@/pages/home/HomePage', () => ({ default: () => <div data-page='HomePage' data-from='' /> }));
-vi.mock('@/pages/faq/FaqPage', () => ({ default: () => <div data-page='FaqPage' data-from='' /> }));
 vi.mock('@/components/utils/LoadingScreen', () => ({ default: () => <div data-loading-screen /> }));
 // The map's own loading screen (its stamps), in App's own code, never a chunk to wait for
 vi.mock('@/components/map/MapLoadingScreen', () => ({ default: () => <div data-map-loading-screen /> }));
@@ -156,6 +161,7 @@ const PUBLIC = [
   ['/dev/design-lab', 'DesignLabPage'],
   ['/dev/button-lab', 'DesignLabPage'],
   ['/dev/home', 'HomeDraftPage'],
+  ['/dev/stamps', 'StampLabPage'],
   ['/dev/map-error/session', 'MapErrorDraftPage'],
   ['/dev/map-error/not-found', 'MapErrorDraftPage'],
   ['/dev/map-error/offline', 'MapErrorDraftPage'],
@@ -169,6 +175,9 @@ const SIGNED_IN = [
   ['/maps/map-1/passport', 'PassportPage'],
   ['/passport', 'PassportPage'],
   ['/trips/trip-1', 'TripPage'],
+  // Every trip on a map, and your own map's (21 Dec 2026)
+  ['/maps/map-1/trips', 'MapTripsPage'],
+  ['/trips', 'MapTripsPage'],
   ['/welcome', 'WelcomePage'],
   ['/challenges', 'ChallengesPage'],
   ['/challenges/ch-1', 'ChallengePage'],
@@ -277,10 +286,11 @@ describe('App: the route table', () => {
     expect(shown()).toEqual({ page: 'LoginPage', from: '/admin/events' });
   });
 
-  it('shows the guard’s spinner, no page, while the session is being read', () => {
+  // 21 Dec 2026, the user's wish: no loading page; the page's frame (LoadingScreen) instead
+  it('shows the page’s frame, no page, while the session is being read', () => {
     visit('/account', authValue({ loading: true }));
     expect(shown()).toBeNull();
-    expect(document.querySelector('[role="status"]')).toBeTruthy();
+    expect(document.querySelector('[data-loading-screen]')).toBeTruthy();
   });
 
   // 13 Dec 2026, the user's wish: straight into the map's own loading screen, never a spinner page

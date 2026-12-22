@@ -13,6 +13,8 @@ import {
   FAQ_PAGE_URL,
   MAP_PAGE_URL,
   PRICING_PAGE_URL,
+  TRIPS_PAGE_URL,
+  VS_PAGE_URL,
   countryPagePath,
   monthPagePath,
 } from '@/utils/constants/routes';
@@ -50,7 +52,7 @@ export const CTA_TYPES = [
     id: 'faq',
     look: 'ticket',
     name: 'The FAQ',
-    about: `${MAP_PHOTO} Two buttons (“Compare the plans” too). Signed in: “Back to your map”, “Open your map”. Signed out: “Start your map”, “Start your map, free”. Component: FaqCta.`,
+    about: `${MAP_PHOTO} Two buttons (“Compare plans” too). Signed in: “Back to your map”, “Open map”. Signed out: “Start your map”, “Start your free map”. Component: FaqCta.`,
     places: [{ label: 'The FAQ page', to: `${FAQ_PAGE_URL}#faq-cta-heading` }],
   },
   {
@@ -72,7 +74,7 @@ export const CTA_TYPES = [
     id: 'daily',
     look: 'ticket',
     name: 'The daily landmark game',
-    about: `${MAP_PHOTO} “Collect the ones you’ve seen” for everyone. Signed in: “Open your map”. Signed out: “Start your map”. Component: DailyCta.`,
+    about: `The United States’ map with its landmark models on the right (across the top on a phone). “Collect the ones you’ve seen” for everyone. Signed in: “Open your map”. Signed out: “Start your map”. Component: DailyCta.`,
     places: [{ label: 'The daily landmark game', to: `${DAILY_LANDMARK_PAGE_URL}#daily-cta-heading` }],
   },
   {
@@ -81,5 +83,19 @@ export const CTA_TYPES = [
     name: 'A trip’s page',
     about: `${MAP_PHOTO} At the foot of every trip’s page. “Back to the map”, to the trip’s own map; someone added to the trip alone gets “Back to your map”, “Open your map”. Never through a share link. Component: TripBackToMap.`,
     places: [{ label: 'Every trip’s page: open one from your map’s trips', to: MAP_PAGE_URL }],
+  },
+  {
+    id: 'trips',
+    look: 'ticket',
+    name: 'A map’s trips page',
+    about: `${MAP_PHOTO} Under the trips’ tickets, once they’re in (21 Dec 2026). “Back to the map”, to the trips’ own map; /map from your own map’s page, /trips. Component: TripsBackToMap.`,
+    places: [{ label: 'Your map’s trips', to: `${TRIPS_PAGE_URL}#trips-back-to-map-title` }],
+  },
+  {
+    id: 'vs',
+    look: 'ticket',
+    name: 'Vs mode',
+    about: `${MAP_PHOTO} At the foot of Vs mode’s page and of each comparison’s (21 Dec 2026). Vs mode’s page: “Back to your map”, “Open your map”. A comparison’s: “Back to the map”, to the map that counts for you there (“Back to your map” when none does). Component: VsBackToMap.`,
+    places: [{ label: 'Vs mode’s page', to: `${VS_PAGE_URL}#vs-back-to-map-title` }],
   },
 ];

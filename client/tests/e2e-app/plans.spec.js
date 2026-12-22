@@ -73,6 +73,24 @@ test.describe('Plans', () => {
     await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Pricing' })).toBeVisible();
   });
 
+  // 21 Dec 2026, the user's report: "Move to Business" opened the account page at its top, and on a
+  // First Class for life account it led nowhere
+  test('a plan’s button opens the account page at its plan card; a plan given as a membership has no “Move to”', async ({ page }) => {
+    await page.goto('/pricing');
+    await page.getByRole('article', { name: 'Economy' }).getByRole('link', { name: 'Move to Economy' }).click();
+    await expect(page).toHaveURL(/\/account#account-plan-heading$/);
+    await expect(page.getByRole('heading', { name: 'Your plan', exact: true })).toBeInViewport();
+
+    await chooseInBadge(page, 'Plan', 'First Class, free');
+    await page.goto('/pricing');
+    const firstClass = page.getByRole('article', { name: 'First Class' });
+    await expect(firstClass.getByRole('link', { name: 'Your plan' })).toHaveAttribute('href', '/account#account-plan-heading');
+    for (const name of ['Economy', 'Business']) {
+      await expect(page.getByRole('article', { name }).getByRole('link')).toHaveCount(0);
+      await expect(page.getByRole('article', { name }).locator('[data-ticket-stub] [data-barcode]')).toBeVisible();
+    }
+  });
+
   test('the account page shows the plan, upgrades it, and adds an extra map', async ({ page }) => {
     await page.goto('/account');
     const card = planCard(page);
@@ -95,6 +113,28 @@ test.describe('Plans', () => {
     // Stripe's billing page is the account page in mock mode
     await card.getByRole('button', { name: 'Manage billing' }).click();
     await expect(page).toHaveURL(/\/account$/);
+  });
+
+  // 21 Dec 2026, the user's wish: "give this section for upgrading our ticket style"
+  test('each plan to move to is a ticket: its fare class, its rows, and a stub with its buttons', async ({ page }) => {
+    await page.goto('/account');
+    const card = planCard(page);
+    await card.locator('[data-interval-choice="YEAR"]').click();
+    const tickets = card.locator('li[data-plan-choice]');
+    await expect(tickets).toHaveCount(2);
+    const business = card.locator('li[data-plan-choice="REGULAR"]');
+    await expect(business.locator('[data-plan-ticket-label]')).toHaveText('Boarding passFare class J');
+    await expect(business.locator('[data-ticket-stamp="J"]')).toBeVisible();
+    // The Pricing page's tickets' rows
+    await expect(business.locator('dl[data-plan-fields] dt')).toHaveText(['Photos per country', 'Photos kept as', 'Videos per country']);
+    await expect(business.locator('dl[data-plan-fields] dd')).toHaveText(['200', 'Originals', 'None']);
+    const stub = business.locator('[data-plan-stub]');
+    await expect(stub.getByRole('button', { name: 'Pay yearly instead' })).toBeVisible();
+    await expect(stub.locator('[data-barcode]')).toBeVisible();
+    // Side by side, their tear lines level, though First Class's stub has two buttons
+    await expect(card.locator('li[data-plan-choice="PREMIUM"] [data-plan-stub] button')).toHaveCount(2);
+    const tops = await tickets.evaluateAll((items) => items.map((item) => Math.round(item.querySelector('[data-plan-stub]').getBoundingClientRect().top)));
+    expect(tops[0]).toBe(tops[1]);
   });
 
   test('on Economy, an upgrade goes through Checkout and comes back to the account page', async ({ page }) => {
@@ -283,7 +323,7 @@ test.describe('Plans', () => {
     await openMap(page);
     await pressTool(page, 'Share this map');
     const share = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
-    await openShareRow(share, 'Manage access');
+    await openShareRow(share, 'People with access');
     await expect(share.getByRole('region', { name: 'People with access' })).toBeVisible();
 
     // Escape closes the question only
@@ -317,7 +357,7 @@ test.describe('Plans', () => {
     });
     await pressTool(page, 'Share this map');
     const share = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
-    await openShareRow(share, 'Manage access');
+    await openShareRow(share, 'People with access');
     await share.getByRole('combobox', { name: 'Role for Sam Rivers' }).selectOption('Editor');
     await expect(share.getByRole('alert')).toHaveText('A map can have up to 5 editors.');
     await expect(share.getByRole('combobox', { name: 'Role for Sam Rivers' })).toHaveValue('VIEWER');

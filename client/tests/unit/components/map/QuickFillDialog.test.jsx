@@ -55,19 +55,24 @@ describe('QuickFillDialog', { timeout: 60000 }, () => {
   it('saves the ticked countries, then closes', async () => {
     quickFillVisits.mockResolvedValue({ added: 2 });
     const { dialog, onSaved, onClose } = open();
-    const save = within(dialog).getByText('Colour them in').closest('button');
+    const save = within(dialog).getByText('Add them to my map').closest('button');
     expect(save.disabled).toBe(true);
     fireEvent.click(within(dialog).getByLabelText('France'));
     fireEvent.click(within(dialog).getByLabelText('Peru'));
-    fireEvent.click(within(dialog).getByText('Colour in 2 countries'));
+    fireEvent.click(within(dialog).getByText('Add 2 countries to my map'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(quickFillVisits).toHaveBeenCalledWith('map-1', ['FR', 'PE'], null, []);
-    expect(onSaved).toHaveBeenCalledWith(2);
+    // What was ticked, in the order ticked, for the map to celebrate each (22 Dec 2026)
+    expect(onSaved).toHaveBeenCalledWith(2, [
+      { code: 'FR', status: 'VISITED' },
+      { code: 'PE', status: 'VISITED' },
+    ]);
+    expect(onSaved.mock.invocationCallOrder[0]).toBeLessThan(onClose.mock.invocationCallOrder[0]);
   });
 
   it('ticks them as visited to start with, and as lived there once that’s chosen, each keeping its own', async () => {
     quickFillVisits.mockResolvedValue({ added: 3 });
-    const { dialog, onClose } = open();
+    const { dialog, onSaved, onClose } = open();
     const visited = within(dialog).getByLabelText('Visited');
     const lived = within(dialog).getByLabelText('Lived there');
     expect(visited.checked).toBe(true);
@@ -91,9 +96,15 @@ describe('QuickFillDialog', { timeout: 60000 }, () => {
     fireEvent.click(box(dialog, 'PE'));
     expect(words(dialog, 'PE')).toBe('Peru');
     expect(box(dialog, 'PE').checked).toBe(true);
-    fireEvent.click(within(dialog).getByText('Colour in 3 countries'));
+    fireEvent.click(within(dialog).getByText('Add 3 countries to my map'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(quickFillVisits).toHaveBeenCalledWith('map-1', ['FR', 'IE', 'PE'], null, ['IE']);
+    // Peru, unticked and ticked again, comes last, as visited
+    expect(onSaved).toHaveBeenCalledWith(3, [
+      { code: 'FR', status: 'VISITED' },
+      { code: 'IE', status: 'LIVED' },
+      { code: 'PE', status: 'VISITED' },
+    ]);
   });
 
   it('keeps a country already on the map as it is, whichever is chosen', () => {
@@ -108,7 +119,7 @@ describe('QuickFillDialog', { timeout: 60000 }, () => {
     quickFillVisits.mockRejectedValue(Object.assign(new Error('no'), { friendlyMessage: 'Try later.' }));
     const { dialog, onClose } = open();
     fireEvent.click(within(dialog).getByLabelText('Peru'));
-    fireEvent.click(within(dialog).getByText('Colour in 1 country'));
+    fireEvent.click(within(dialog).getByText('Add 1 country to my map'));
     expect((await within(dialog).findByText('Try later.')).getAttribute('role')).toBe('alert');
     expect(onClose).not.toHaveBeenCalled();
   });

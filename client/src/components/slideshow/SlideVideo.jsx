@@ -51,6 +51,8 @@ function SlideVideo({ photo, alt, playing, muted, onMutedChange, reducedMotion, 
       <video
         ref={videoRef}
         poster={photo.displayUrl || undefined}
+        width={photo.width || undefined}
+        height={photo.height || undefined}
         muted={muted}
         playsInline
         preload='auto'
@@ -61,7 +63,9 @@ function SlideVideo({ photo, alt, playing, muted, onMutedChange, reducedMotion, 
         onLoadedMetadata={(e) => {
           if (!e.currentTarget.videoWidth) fail();
         }}
-        className='max-h-full max-w-full select-none object-contain shadow-paper'
+        // The whole stage, the picture its own shape in it, from the start, as the slides' photos
+        // (21 Dec 2026): a video with no size is 300 by 150 until its first frame, then jumped
+        className='size-full min-h-0 min-w-0 select-none object-contain'
       />
       <button
         type='button'

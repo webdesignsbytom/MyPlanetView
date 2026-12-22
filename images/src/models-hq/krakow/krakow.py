@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1257)
 M['rynek'] = cavity(masonry('rynekPaving', '#8d8982', '#77736d', scale=150, rough=0.85, vary='#85817a'), 0.02, 0.6)
 M['clothWall'] = cavity(material('clothHallWall', '#efe3c4', 0.75, vary='#e6d8b6', vary_scale=24, bump=0.06, bump_scale=200), 0.015, 0.45)
@@ -40,8 +40,7 @@ def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0004):
     return box(name, mat, P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), ((x1 - x0) * S, (y1 - y0) * S, (z1 - z0) * S), bevel=bevel)
 
 
-slab('square', M['rynek'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], G - 0.003, Z0, margin=0.02)
-bpy.data.objects['turf'].data.materials[0] = M['rynek']
+ground_tile(lambda x, y: Z0 - G, [M['rynek']], lambda z, nz, x, y: 0, rings=60, segs=600)          # the square out to the rim, its side the same paving
 BEFORE = set(bpy.data.objects)
 WIN, DOORS = [], []
 PIN = bmesh.new()

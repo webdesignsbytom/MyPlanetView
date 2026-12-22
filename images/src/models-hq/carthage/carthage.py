@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(162)
 S = 0.034                # metres to the tile's units
 CY0 = 7.5               # the plan's middle
@@ -25,7 +25,6 @@ M['cbGrass'] = material('cbGrass', '#9fae5c', 0.92, vary='#8c9e50', vary_scale=1
 M['cbPath'] = material('cbPath', '#dcc9a5', 0.9, vary='#cfbb95', vary_scale=40, bump=0.3, bump_scale=400)
 M['palmTrunk'] = banded(material('cbPalmTrunk', '#8a6a48', 0.85, vary='#76593b', vary_scale=20), 'Z', 900.0, strength=0.3)
 M['frond'] = material('cbFrond', '#4f8c37', 0.8, vary='#5d9a40', vary_scale=20)
-bpy.data.objects['turf'].data.materials[0] = M['sand']
 
 
 def P(x, y, z):
@@ -46,9 +45,12 @@ def hm(x, y):
     return ZL * (1.0 - sst(YS, YS + 4.0, y))
 
 
+SEA = 0.6               # the sea's level, above the turf's
+
+
 def H(xt, yt):
     rim = sst(0.0, 0.25, 1.48 - math.hypot(xt, yt))
-    return hm(xt / S, yt / S + CY0) * S * rim
+    return max(hm(xt / S, yt / S + CY0) * rim, SEA) * S
 
 
 PATHS = [[(0.0, -50.0), (0.0, -14.0), (0.0, -9.0)], [(-40.0, -16.0), (40.0, -16.0)], [(-34.0, -16.0), (-34.0, 18.0)], [(34.0, -16.0), (34.0, 18.0)]]
@@ -66,6 +68,8 @@ def near_path(x, y):
 
 def pick(z, nz, x, y):
     mx, my = x / S, y / S + CY0
+    if my > YS and z < (SEA + 0.05) * S:
+        return 3
     if my > YS - 1.5:
         return 2
     if near_path(mx, my) < 1.7:
@@ -73,8 +77,7 @@ def pick(z, nz, x, y):
     return 0
 
 
-land = terrain('ground', H, [M['cbGrass'], M['cbPath'], M['sand']], pick, rings=140, segs=360)
-slab('sea', M['water'], [(x * S, (y - CY0) * S) for x, y in ((-80.0, YS + 2.5), (80.0, YS + 2.5), (80.0, 90.0), (-80.0, 90.0))], G - 0.002, G + 0.6 * S)
+land = ground_tile(H, [M['cbGrass'], M['cbPath'], M['sand'], M['water']], pick, rings=320, segs=900)    # the park, the beach, the sea and the rim one piece
 # the terrace wall along the sea
 TW = bmesh.new()
 for k in range(12):

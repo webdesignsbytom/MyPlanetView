@@ -97,6 +97,20 @@ describe('challenges for almost anything', () => {
         await ann.agent.post(`/api/challenges/${landmarks.id}/seen`);
         expect(data(await ann.agent.get('/api/challenges')).challenges.find((c) => c.id === landmarks.id).news).toBeNull();
       });
+
+      it('never marks the list for what you did yourself', async () => {
+        const another = data(await ann.agent.get('/api/landmarks?country=IT')).landmarks.find((l) => l.id !== colosseum.id);
+        const been = `/api/maps/${annMap.id}/landmarks/${another.id}/been`;
+        expect((await ann.agent.put(been)).status).toBeLessThan(300);
+        // The board says it, as her own gain; the list (and so the site bar's dot) doesn't
+        const board = await view(ann, landmarks);
+        expect(me(board).count).toBe(3);
+        expect(board.news.gains).toEqual([expect.objectContaining({ name: 'CkAnn', isYou: true, gain: 1 })]);
+        expect(data(await ann.agent.get('/api/challenges')).challenges.find((c) => c.id === landmarks.id).news).toBeNull();
+        // As before, for the rest of the run
+        expect((await ann.agent.delete(been)).status).toBeLessThan(300);
+        expect(me(await view(ann, landmarks)).count).toBe(2);
+      });
     });
 
     it('settles when its starter finishes it: medals, a result each, and the winner’s badge', async () => {

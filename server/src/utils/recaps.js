@@ -12,6 +12,7 @@ export const RECAP_FIRST_YEAR = 1900;
 export const RECAP_TOP_COUNTRIES = 3;
 export const RECAP_HIGHLIGHTS = 6;
 export const RECAP_STAMPS_LISTED = 12;
+export const RECAP_MOMENTS_LISTED = 8;
 
 /** A year from a request: a whole number from 1900 to next year, else null. */
 export function parseRecapYear(value, now = new Date()) {
@@ -76,8 +77,14 @@ export function tripsInRange(trips, range) {
  * - countries: those that count as countries (utils/ukNations.js), special places apart;
  * - newCountries: countries first visited that year (a visit's firstVisitedOn);
  * - continents: of the countries and special places (a region's country gives its own).
- * `photoGroups`: `[{ countryCode, kind, count }]`; `visits`: `[{ countryCode, status,
- * firstVisitedOn }]`; `trips`: tripsInYear's; `moments`: `[{ countryCode }]`.
+ * - firstReached: `[{ countryCode, on }]`, the day each place was first reached in it (`on`
+ *   "YYYY-MM-DD"; places with no day left out), as the places are listed: the earliest of its
+ *   photos (a group's `firstShotAt`), its trips' stops (a stop's day, else its trip's start, else
+ *   the range's first day for a trip begun before it), its moments' days and its first visit. For
+ *   the year cover's months and countries (22 Dec 2026, the user's wish: the share card designs).
+ * `photoGroups`: `[{ countryCode, kind, count, firstShotAt? }]`; `visits`: `[{ countryCode,
+ * status, firstVisitedOn }]`; `trips`: tripsInYear's (each trip's `countryCodes` in the reply are
+ * its `codes`, each once); `moments`: `[{ countryCode, happenedOn? }]`.
  * A calendar `year`, or any `range` (`{ from, to }`: the year since a birthday), whose reply has
  * `year` null; either way `from` and `to` (days, `to` not included).
  */
@@ -105,6 +112,25 @@ export function buildRecap({
   const countries = countedCountryCodes(list.filter((code) => !isSpecialPlace(code)), splitUk);
   const newCountries = countedCountryCodes(firstVisits.filter((code) => !isSpecialPlace(code)), splitUk).sort();
   const continents = new Set(list.filter((code) => !isRegion(code)).map((code) => continentByCode.get(code)).filter(Boolean));
+
+  // The day each place was first reached in the range
+  const firstOn = new Map();
+  const reached = (code, date) => {
+    if (!code || !date) return;
+    const day = new Date(date);
+    if (Number.isNaN(day.getTime()) || day >= range.to) return;
+    const on = day < range.from ? range.from : day;
+    if (!firstOn.has(code) || on < firstOn.get(code)) firstOn.set(code, on);
+  };
+  for (const group of photoGroups) if (group.count > 0) reached(group.countryCode, group.firstShotAt);
+  for (const trip of trips) {
+    const start = trip.startDate ?? null;
+    if (trip.stops?.length) {
+      for (const stop of trip.stops) if (!stop.arriveOn || inRange(stop.arriveOn, range)) reached(stop.countryCode, stop.arriveOn ?? start ?? range.from);
+    } else for (const code of trip.codes) reached(code, start ?? range.from);
+  }
+  for (const moment of moments) reached(moment.countryCode, moment.happenedOn);
+  for (const visit of visits) if (COUNTED_VISIT_STATUSES.includes(visit.status) && inRange(visit.firstVisitedOn, range)) reached(visit.countryCode, visit.firstVisitedOn);
 
   const photosByCountry = new Map();
   let photos = 0;
@@ -141,8 +167,48 @@ export function buildRecap({
       status: trip.status,
       startDate: trip.startDate ?? null,
       endDate: trip.endDate ?? null,
+      countryCodes: [...new Set(trip.codes)],
     })),
+    firstReached: list.filter((code) => firstOn.has(code)).map((code) => ({ countryCode: code, on: toDateOnly(firstOn.get(code)) })),
   };
+}
+
+/**
+ * The year's moments to list (22 Dec 2026, the user's wish: "can we add items for the moments as
+ * well?"): the first RECAP_MOMENTS_LISTED by date (then title), each `{ id, kind, title,
+ * happenedOn, datePrecision, countryCode }`, never its words or its spot. `moments` (the count)
+ * stays whole beside it.
+ */
+export function momentListOf(rows) {
+  return [...rows]
+    .sort((a, b) => String(toDateOnly(a.happenedOn) ?? '').localeCompare(String(toDateOnly(b.happenedOn) ?? '')) || String(a.title).localeCompare(String(b.title)))
+    .slice(0, RECAP_MOMENTS_LISTED)
+    .map((row) => ({
+      id: row.id,
+      kind: row.kind,
+      title: row.title,
+      happenedOn: toDateOnly(row.happenedOn),
+      datePrecision: row.datePrecision ?? null,
+      countryCode: row.countryCode,
+    }));
+}
+
+/**
+ * The year's flights in numbers (22 Dec 2026, the user's wish: "airports stamps, flights taken,
+ * distance travelled"): `{ count, distanceKm, airports, airlines }`, each airport (its stamp)
+ * and airline counted once.
+ */
+export function flightsOf(rows) {
+  const airports = new Set();
+  const airlines = new Set();
+  let distanceKm = 0;
+  for (const row of rows) {
+    airports.add(row.fromAirport);
+    airports.add(row.toAirport);
+    if (row.carrier) airlines.add(row.carrier);
+    distanceKm += row.distanceKm || 0;
+  }
+  return { count: rows.length, distanceKm, airports: airports.size, airlines: airlines.size };
 }
 
 /** The landmarks stamped from the year's photos: `{ count, landmarks }` (A to Z, the first RECAP_STAMPS_LISTED). */

@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 // Utils
 import { withShortcut } from '@/utils/map/mapShortcuts';
+import { PRESS_FLASH } from '@/utils/layout/pressFlash';
 
 // A toolbar or zoom button as a round rubber stamp on parchment (like the MENU stamp),
 // the same in every map style. `pressed` marks the open panel: that stamp looks pressed
@@ -15,7 +16,10 @@ import { withShortcut } from '@/utils/map/mapShortcuts';
 // toolbar fetches the panel's code then. `description` is read out after the label (the
 // statistics stamp's counts), never drawn. `shortcut`: the map's keyboard shortcut for it ('G';
 // utils/map/mapShortcuts.js), in its tooltip ("Photo album (G)") and its `aria-keyshortcuts`.
-function MapRoundButton({ label, onClick, onIntent, pressed, disabled = false, description, shortcut = null, children }) {
+// `flash`: while pressed it turns the site's burgundy at once and fades back when let go, so a
+// press that changes nothing else on screen still shows (the slideshow's controls; 21 Dec 2026,
+// the user's report: "you cant tell if they do anything"); `data-press-flash` marks it.
+function MapRoundButton({ label, onClick, onIntent, pressed, disabled = false, description, shortcut = null, flash = false, children }) {
   const descriptionId = useId();
   return (
     <button
@@ -33,11 +37,12 @@ function MapRoundButton({ label, onClick, onIntent, pressed, disabled = false, d
       aria-pressed={pressed === undefined ? undefined : pressed}
       aria-keyshortcuts={shortcut || undefined}
       title={withShortcut(label, shortcut)}
+      data-press-flash={flash ? '' : undefined}
       className={`grid h-10 w-10 place-items-center rounded-full border-4 border-double text-lg transition hover:brightness-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 disabled:active:scale-100 pointer-fine:h-8.75 pointer-fine:w-8.75 pointer-fine:border-3 pointer-fine:text-base ${
         pressed
           ? 'translate-y-px border-poster-paper bg-poster-red-deep text-poster-paper'
           : '-rotate-6 border-poster-red bg-poster-paper text-poster-red shadow-paper hover:rotate-0'
-      }`}
+      } ${flash ? PRESS_FLASH : ''}`}
     >
       {children}
       {description ? (

@@ -14,4 +14,18 @@ describe('the card’s top', () => {
     expect(heading.id).toBe('t');
     expect(heading.textContent).toBe('Today’s landmark');
   });
+
+  // 21 Dec 2026, the user's wish: card headers like this are on the lighter paper
+  it('is on the lighter strip, the gold rule under it across the card', () => {
+    render(<DailyGameHeader titleId='t' />);
+    const header = document.querySelector('[data-daily-header]');
+    expect(header.hasAttribute('data-card-strip')).toBe(true);
+    const [paper, rule] = header.children;
+    expect(paper.className).toContain('paper-aged');
+    expect(paper.textContent).toBe('Guess the countryToday’s landmark');
+    expect(rule.className).toContain('atlas-rule');
+    expect(rule.getAttribute('aria-hidden')).toBe('true');
+    // Across the card, not a short line in its middle
+    expect(rule.className).not.toMatch(/\bw-/);
+  });
 });

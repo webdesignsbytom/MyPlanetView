@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import DailyLandmarkPage from '@/pages/daily/DailyLandmarkPage';
 import { AuthContext } from '@/auth/AuthContext';
 import { DAILY_LANDMARK_PAGE_URL } from '@/utils/constants/routes';
+import { UNDER_HERO_GAPS } from '@/components/common/PrintsHero';
 import { MAP_SETTINGS_STORAGE_KEY } from '@/utils/map/mapSettings';
 import { authValue, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
@@ -23,7 +24,62 @@ describe('DailyLandmarkPage', () => {
     expect(id).toBe('main-content');
     expect(main.getAttribute('aria-labelledby')).toBe('daily-title');
     expect(main.getAttribute('aria-describedby')).toBe('daily-subtitle');
-    expect(headings()).toEqual(['The daily landmark']);
+    expect(headings()).toEqual(['The daily landmark game']);
+  });
+
+  // 21 Dec 2026, the user's wish: "a hero similar to" Vs mode's "but with 3 smaller images on each
+  // side of the text. with pictures of landmarks in them"
+  it('opens with Vs mode’s top: the words in the middle, three landmark prints a side, and its stamps', () => {
+    renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL });
+    const hero = document.querySelector('header[data-daily-hero]');
+    expect(hero.querySelector('h1#daily-title').textContent).toBe('The daily landmark game');
+    expect(hero.querySelector('#daily-subtitle').textContent).toBe(
+      'One landmark a day, drawn as a little 3D model. Guess which country it’s in, in six tries, then share your squares with your friends.',
+    );
+    const prints = hero.querySelector('[data-daily-prints]');
+    expect(prints.getAttribute('aria-hidden')).toBe('true');
+    const side = (name) => [...prints.querySelectorAll(`[data-daily-side="${name}"] [data-daily-print]`)].map((print) => print.getAttribute('data-daily-print'));
+    expect(side('left')).toEqual(['sydney-opera-house', 'taj-mahal', 'humayun-s-tomb']);
+    expect(side('right')).toEqual(['angkor-wat', 'uluru-kata-tjuta-national-park', 'itsukushima-shrine']);
+    // Two postmarks and two country stamps on each side (21 Dec 2026, the user's wish: "add 4 more
+    // stamps"), each over the prints
+    const marks = (name, kind) => [...prints.querySelectorAll(`[data-daily-side="${name}"] [data-daily-${kind}]`)].map((mark) => mark.getAttribute(`data-daily-${kind}`));
+    expect(marks('left', 'postmark')).toEqual(['guess', 'where']);
+    expect(marks('left', 'stamp')).toEqual(['IN', 'AU']);
+    expect(marks('right', 'postmark')).toEqual(['new', 'six']);
+    expect(marks('right', 'stamp')).toEqual(['JP', 'KH']);
+    for (const mark of prints.querySelectorAll('[data-daily-postmark], [data-daily-stamp]')) expect(mark.getAttribute('class')).toContain('z-20');
+    // "Six tries to guess" has the game's six squares in its middle
+    expect(prints.querySelectorAll('[data-daily-postmark="six"] [data-postmark-middle="squares"] rect')).toHaveLength(6);
+    // The game and the rest under it, as wide as before
+    const content = document.querySelector('[data-daily-content]');
+    expect(content.className).toContain('max-w-6xl');
+    expect(hero.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelector('main').className).toContain('max-w-[104rem]');
+  });
+
+  // 21 Dec 2026, the user's wish: "make the gaps match other pages so we are uniform"
+  it('spaces its parts as About does', () => {
+    renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL });
+    const content = document.querySelector('[data-daily-content]');
+    for (const name of UNDER_HERO_GAPS.split(' ')) expect(content.classList.contains(name), name).toBe(true);
+    expect(content.className).not.toMatch(/\bgap-6\b/);
+  });
+
+  // 21 Dec 2026, the user's wish: out of its card, "as plain text on the page like we do on the
+  // about page and country pages"
+  it('draws “How to play” on the page, not in a card: its heading on the left, the rules on the right', () => {
+    renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL });
+    const how = document.querySelector('[data-daily-how]');
+    expect(how.tagName).toBe('SECTION');
+    expect(how.classList.contains('guide-paper')).toBe(true);
+    expect(how.className).toContain('lg:grid-cols-[minmax(0,0.75fr)_1px_minmax(0,1.25fr)]');
+    expect(how.querySelector('[data-card-strip]')).toBeNull();
+    expect(how.closest('[data-atlas-card]')).toBeNull();
+    expect(how.getAttribute('aria-labelledby')).toBe('daily-how-title');
+    expect(how.querySelector('h2#daily-how-title').textContent).toBe('How to play');
+    expect(how.textContent).toContain('The rules');
+    expect(how.querySelector('[data-daily-key]')).toBeTruthy();
   });
 
   it('draws the title, the rules and the closing card in the first render, never the day’s game', () => {
@@ -47,6 +103,18 @@ describe('DailyLandmarkPage', () => {
   it('closes with “Open your map” once signed in', () => {
     renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL, auth: signedIn() });
     expect(document.querySelector('[data-call-to-action] a').textContent).toBe('Open your map');
+  });
+
+  // 21 Dec 2026, the user's wish: "Collect the ones you've seen" is about collecting landmarks, so
+  // its picture is the United States' map with its landmark models, not the other banners' world map
+  it('closes with the United States’ map and its landmarks', () => {
+    renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL });
+    const banner = document.querySelector('[data-call-to-action]');
+    expect(banner.querySelector('h2').textContent).toBe('Collect the ones you’ve seen');
+    const photo = banner.querySelector('[data-call-to-action-photo]');
+    expect(photo.dataset.callToActionPhoto).toBe('united-states-landmarks-map');
+    expect(photo.querySelector('img').getAttribute('src')).toMatch(/united-states-landmarks-map-1485\.webp$/);
+    expect(banner.querySelector('[data-call-to-action-photo="world-map"]')).toBeNull();
   });
 
   it('is indexed, with its structured data', async () => {

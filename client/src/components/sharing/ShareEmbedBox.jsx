@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 // Components
 import Button from '@/components/common/Button';
+import TextAreaInput from '@/components/ui/TextAreaInput';
 // Utils
 import { embedCode } from '@/utils/sharing/embedCode';
 
@@ -26,13 +27,14 @@ function ShareEmbedBox({ shareCode, name, linkOn }) {
   return (
     <div className='grid gap-2'>
       <p className='text-sm'>Paste this into your website or blog: your map, kept up to date as you travel. Resetting the link above stops it working.</p>
-      <textarea
+      <TextAreaInput
         readOnly
         value={code}
         rows={4}
+        resize='resize-none'
         aria-label='Code for your website'
         onFocus={(e) => e.target.select()}
-        className='w-full resize-none border border-field-edge bg-field px-2 py-2 font-mono text-xs'
+        className='font-mono text-xs'
         data-embed-code
       />
       <div className='grid justify-start'>

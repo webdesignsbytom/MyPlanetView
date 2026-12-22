@@ -13,7 +13,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='sand')
+setup(base=False)
 rng = random.Random(273)
 M['pal'] = material('palStone', '#d4a46a', 0.75, vary='#c6955c', vary_scale=14, bump=0.12, bump_scale=200)
 M['palLight'] = material('palLight', '#e3bd88', 0.72, vary='#d7af78', vary_scale=14, bump=0.1, bump_scale=200)
@@ -89,7 +89,7 @@ def pick(z, nz, x, y):
     return 2 if nz < 0.86 else 1
 
 
-terrain('desert', H, [M['desert'], M['hillFlat'], M['hill']], pick, rings=140, segs=400)
+ground_tile(H, [M['desert'], M['hillFlat'], M['hill']], pick, rings=320, segs=900)
 
 GLASS, DARK, NICHE = [], [], []
 

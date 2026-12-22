@@ -12,8 +12,9 @@ import '@/styles/stubTicket.css';
 const PHOTO_SIZES = '(min-width: 1024px) 40vw, 100vw';
 
 // A punched notch where the perforation meets the ticket's edge, showing the page's ground (as
-// common/StubTicket's): one at the perforation's left or top end, one at its right or bottom end
-const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-leather';
+// common/StubTicket's): one at the perforation's left or top end, one at its right or bottom end;
+// over the dashed line drawn across the photo (stub-ticket-line, z 1)
+const NOTCH = 'absolute z-[2] size-5 rounded-full border border-atlas-gold atlas-leather';
 
 // A button's words with an arrow after them, as components/common/ButtonLink draws it
 const BUTTON = 'grid-flow-col gap-2 [--btn-size:1rem]';
@@ -33,7 +34,7 @@ export const CTA_KICKER = 'Your travel map';
  * container", with "a image of a map"): About's banner to the plans' ticket (styles/stubTicket.css,
  * navy in light mode and cream in dark). Its kicker and h2, a dashed line under them running across
  * to the photo's part, then its words, the burgundy button (`link`, AppLink's own props: to, label,
- * description) and a quieter second one (`secondLink`, the FAQ's "Compare the plans"), and from sm
+ * description) and a quieter second one (`secondLink`, the FAQ's "Compare plans"), and from sm
  * a barcode. The photo (`picture`, `{ avif, webp, src, position }` srcsets; a compass on an old map
  * unless given another, utils/layout/backToMapPhoto.js) fills its own part on the right from lg, out
  * to the ticket's edge, behind a dashed perforation punched at both ends; on a phone it comes first,
@@ -100,6 +101,9 @@ function CallToAction({ headingId, kicker = CTA_KICKER, title, text, link, secon
           />
         </picture>
       </div>
+      {/* The ticket's dashed line again, over the photo (whose part is positioned, so painted over
+          the ticket's own outline), as About's group cards have it (21 Dec 2026, the user's report) */}
+      <span aria-hidden='true' data-ticket-line='' className='stub-ticket-line' />
     </section>
   );
 }

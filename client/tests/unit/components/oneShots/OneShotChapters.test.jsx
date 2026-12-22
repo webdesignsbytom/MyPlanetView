@@ -68,32 +68,62 @@ describe('OneShotGroupIcon', () => {
 describe('OneShotChapters', () => {
   const groups = oneShotGroups('JOURNEYS');
 
-  it('is a list of the chapters, each its icon, name and arrow, the one showing marked', () => {
+  // 22 Dec 2026, the user's pick from the design lab's "Chapter lists": option 2, slim tickets
+  it('is a list of the chapters, each a slim ticket with its icon on a stub, the one showing marked', () => {
     render(<OneShotChapters list='JOURNEYS' groups={groups} value='road' onChoose={() => {}} buttonId={(g) => `row-${g}`} controls='the-chapter' />);
     const nav = screen.getByRole('navigation', { name: 'Chapters' });
     expect(nav.getAttribute('data-one-shot-chapters')).toBe('JOURNEYS');
     const rows = within(nav).getAllByRole('button');
-    expect(rows.map((b) => b.textContent)).toEqual(['By rail', 'On foot', 'On the road', 'On the water', 'Lines on the globe', 'Thrills']);
+    // Each named by its chapter alone
+    expect(rows.map((b) => document.getElementById(b.getAttribute('aria-labelledby')).textContent)).toEqual([
+      'By rail',
+      'On foot',
+      'On the road',
+      'On the water',
+      'Lines on the globe',
+      'Thrills',
+    ]);
+    expect(screen.getByRole('button', { name: 'On the road' })).toBe(rows[2]);
     for (const row of rows) {
-      expect(row.querySelector('[data-group-icon]')).not.toBeNull();
-      expect(row.querySelectorAll('svg').length).toBeGreaterThanOrEqual(1);
+      // The icon on its stub, behind the dashed perforation
+      const stub = row.querySelector('[data-one-shot-stub]');
+      expect(stub.getAttribute('aria-hidden')).toBe('true');
+      expect(stub.className.split(' ')).toEqual(expect.arrayContaining(['border-r-2', 'border-dashed']));
+      expect(stub.querySelector('[data-group-icon]')).not.toBeNull();
       expect(row.getAttribute('aria-controls')).toBe('the-chapter');
+      // The ticket, cut to its edge, so each punched notch is a half circle
+      const ticket = row.closest('li');
+      expect(ticket.className.split(' ')).toEqual(expect.arrayContaining(['stub-ticket', 'stub-ticket-slim', 'relative', 'overflow-hidden']));
+      const notches = ticket.querySelectorAll('.stub-ticket-notch');
+      expect(notches).toHaveLength(2);
+      expect(notches[0].className).toContain('-top-2.5');
+      expect(notches[1].className).toContain('-bottom-2.5');
+      // No ticks given, no count
+      expect(row.querySelector('[data-one-shot-chapter-count]')).toBeNull();
+      expect(row.hasAttribute('aria-describedby')).toBe(false);
     }
     expect(rows[2].id).toBe('row-road');
     expect(rows[2].getAttribute('data-one-shot-chapter')).toBe('JOURNEYS:road');
     expect(rows.filter((b) => b.getAttribute('aria-current') === 'true')).toEqual([rows[2]]);
-    // Burgundy beside its chapter on wide screens only
-    expect(rows[2].className).toContain('nophone:from-(--atlas-red-top)');
-    expect(rows[0].className).not.toContain('from-(--atlas-red-top)');
-    // One box with a gold edge, the rows its whole width with thin gold lines between them, the
-    // one showing burgundy edge to edge (the user's wish: not a pill floating between the lines)
-    const box = nav.querySelector('ul');
-    expect(box.className).toContain('border-atlas-gold-muted');
-    expect(box.className).toContain('rounded-lg');
-    expect(box.className).toContain('overflow-hidden');
-    expect(box.className).toContain('divide-y');
-    expect(rows[2].className).not.toContain('rounded');
-    expect(rows[2].className).toContain('w-full');
+    // The one showing a burgundy ticket (styles/stubTicket.css, wide screens only); the others a
+    // shade lighter under the pointer
+    expect(rows[2].closest('li').classList.contains('stub-ticket-chosen')).toBe(true);
+    expect(rows[2].closest('li').classList.contains('stub-ticket-link')).toBe(false);
+    expect(rows[0].closest('li').classList.contains('stub-ticket-chosen')).toBe(false);
+    expect(rows[0].closest('li').classList.contains('stub-ticket-link')).toBe(true);
+  });
+
+  it('says how many of each chapter are ticked, as its description', () => {
+    const ticked = new Set([groups[0].items[0].key, groups[0].items[1].key, groups[3].items[0].key]);
+    render(<OneShotChapters list='JOURNEYS' groups={groups} value='rail' onChoose={() => {}} ticked={ticked} />);
+    const rail = screen.getByRole('button', { name: 'By rail' });
+    const count = rail.querySelector('[data-one-shot-chapter-count]');
+    expect(count.querySelector('[aria-hidden="true"]').textContent).toBe(`2/${groups[0].items.length}`);
+    expect(document.getElementById(rail.getAttribute('aria-describedby')).textContent).toBe(`2 of ${groups[0].items.length} ticked`);
+    const water = screen.getByRole('button', { name: 'On the water' });
+    expect(document.getElementById(water.getAttribute('aria-describedby')).textContent).toBe(`1 of ${groups[3].items.length} ticked`);
+    const foot = screen.getByRole('button', { name: 'On foot' });
+    expect(foot.querySelector('[data-one-shot-chapter-count] [aria-hidden="true"]').textContent).toBe(`0/${groups[1].items.length}`);
   });
 
   it('says which chapter was pressed', () => {

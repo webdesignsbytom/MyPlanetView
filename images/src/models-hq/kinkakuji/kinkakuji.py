@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1397)
 M['goldLeaf'] = material('goldLeaf', '#e2b13c', 0.22, vary='#f0c552', vary_scale=40, metallic=0.95)
 M['woodK'] = material('kinkakuWood', '#6b4f36', 0.75, vary='#5f452f', vary_scale=60)
@@ -54,7 +54,7 @@ def H(x, y):
     return max(0.0, ground(x / S, y / S)) * S * rim
 
 
-land = terrain('garden', H, [M['mossK']], lambda z, nz, x, y: 0, rings=120, segs=300)
+land = ground_tile(H, [M['mossK']], lambda z, nz, x, y: 0, rings=320, segs=900)
 BEFORE = set(bpy.data.objects)
 
 

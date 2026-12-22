@@ -1,25 +1,36 @@
-import React, { Suspense, useEffect, useId, useState } from 'react';
+import React, { Suspense, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 // Icons
-import { FaPlay } from 'react-icons/fa';
+import { FaExternalLinkAlt, FaFilm, FaPlay } from 'react-icons/fa';
+import { FiEdit2, FiRefreshCw, FiTrash2 } from 'react-icons/fi';
+import { IoShareSocial } from 'react-icons/io5';
 // Api
 import { deletePhotoShow, getMapPhotoShows, resetPhotoShowLink, updatePhotoShow } from '@/api/photoShowsApi';
 // Components
 import Button from '@/components/common/Button';
+import CopyFieldButton from '@/components/common/CopyFieldButton';
 import InlineAlert from '@/components/common/InlineAlert';
+import ShareLinkButton from '@/components/common/ShareLinkButton';
 import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import MapIconButton from '@/components/map/MapIconButton';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import { Slideshow } from '@/components/map/lazyMapPanels';
-import ShareLinkBox from '@/components/common/ShareLinkBox';
 // Utils
 import { SHOW_TITLE_MAX, photoCountWords, showLink, showsSavedWords } from '@/utils/shows/showRules';
 import { showShare } from '@/utils/sharing/shareLinks';
+import { trackShare } from '@/utils/analytics/siteActions';
 import { formatDay } from '@/utils/functions/dates';
 import { inFlight, prefetch } from '@/utils/data/panelCache';
 import { keepPhotoShows, keptPhotoShows, showsKey } from '@/utils/shows/showsCache';
 
-// One show: its title and size, Play, its link, and Rename, New link and Delete (each of the last two asked first)
+const COPIED_MS = 2500;
+
+/**
+ * One show (21 Dec 2026, the user's pick from the design lab's boarding pass: a card with a film
+ * stamp): its title and size, Play, then its link with the copy icon inside its field and small
+ * round buttons, Share, Open it, Rename, New link and Delete (each of the last two asked first).
+ */
 function ShowRow({ show, locked, onChanged, onDeleted }) {
   const uid = useId();
   const [renaming, setRenaming] = useState(false);
@@ -29,6 +40,10 @@ function ShowRow({ show, locked, onChanged, onDeleted }) {
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
   const [playing, setPlaying] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const share = showShare({ link: showLink(window.location.origin, show.code), title: show.title });
 
   const run = async (work, done) => {
     setBusy(true);
@@ -59,23 +74,61 @@ function ShowRow({ show, locked, onChanged, onDeleted }) {
     await deletePhotoShow(show.id);
     onDeleted(show.id);
   });
+  const copy = async () => {
+    clearTimeout(timer.current);
+    try {
+      await navigator.clipboard.writeText(share.link);
+      setCopied(true);
+      setNote(share.copiedNote);
+      trackShare({ method: 'copy', contentType: share.contentType });
+      timer.current = setTimeout(() => setCopied(false), COPIED_MS);
+    } catch {
+      setCopied(false);
+      setNote('It couldn’t be copied here: select the link and copy it yourself.');
+    }
+  };
 
   return (
-    <li className='grid gap-2 border-b border-dashed border-poster-brown/40 pb-4' data-photo-show={show.id}>
-      <div className='grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center'>
-        <p className='grid'>
-          <span className='font-semibold'>{show.title}</span>
-          <span className='text-xs'>
+    <li className='grid gap-3 rounded-xl border border-atlas-gold-muted/60 bg-atlas-deep/50 p-3' data-photo-show={show.id}>
+      <div className='grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3'>
+        <span aria-hidden='true' className='grid size-10 -rotate-12 place-items-center rounded-full border-4 border-double border-atlas-gold text-atlas-gold'>
+          <FaFilm />
+        </span>
+        <p className='grid min-w-0'>
+          <span className='truncate font-semibold'>{show.title}</span>
+          <span className='text-xs text-atlas-muted'>
             {photoCountWords(show.photoCount)} · made {formatDay(show.createdAt)}
           </span>
         </p>
         {/* As whoever has the link watches it: its photos in its order, at its speed */}
-        <Button onClick={() => setPlaying(true)} ariaLabel={`Play ${show.title}`}>
-          <FaPlay aria-hidden='true' className='self-center text-sm' />
+        <Button small onClick={() => setPlaying(true)} ariaLabel={`Play ${show.title}`}>
+          <FaPlay aria-hidden='true' className='self-center text-xs' />
           <span>Play</span>
         </Button>
       </div>
-      <ShareLinkBox {...showShare({ link: showLink(window.location.origin, show.code), title: show.title })} />
+      <div className='grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center'>
+        <span className='relative grid'>
+          <TextInput readOnly value={share.link} aria-label={share.label} onFocus={(e) => e.target.select()} className='truncate pr-12! text-sm' />
+          <CopyFieldButton copied={copied} onCopy={copy} label={`Copy the link to ${show.title}`} title='Copy link' />
+        </span>
+        {renaming || asking ? null : (
+          <span className='grid grid-flow-col justify-start gap-1.5' data-show-actions=''>
+            <ShareLinkButton round icon={<IoShareSocial aria-hidden='true' />} link={share.link} message={share.message} subject={share.subject} contentType={share.contentType} name={show.title} />
+            <MapIconButton quiet small href={share.link} label={`Open ${show.title} (opens in a new tab)`}>
+              <FaExternalLinkAlt aria-hidden='true' className='text-xs' />
+            </MapIconButton>
+            <MapIconButton quiet small disabled={locked} label={`Rename ${show.title}`} onClick={() => setRenaming(true)}>
+              <FiEdit2 aria-hidden='true' />
+            </MapIconButton>
+            <MapIconButton quiet small disabled={locked} label={`New link for ${show.title}`} onClick={() => setAsking('reset')}>
+              <FiRefreshCw aria-hidden='true' />
+            </MapIconButton>
+            <MapIconButton danger small disabled={locked} label={`Delete ${show.title}`} onClick={() => setAsking('delete')}>
+              <FiTrash2 aria-hidden='true' />
+            </MapIconButton>
+          </span>
+        )}
+      </div>
       {renaming ? (
         <form onSubmit={rename} className='grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end' noValidate>
           <FormField id={`${uid}-title`} label='New title' align='start'>
@@ -110,19 +163,7 @@ function ShowRow({ show, locked, onChanged, onDeleted }) {
             </Button>
           </div>
         </div>
-      ) : (
-        <div className='grid grid-row justify-start gap-4 text-sm'>
-          <button type='button' disabled={locked} onClick={() => setRenaming(true)} className='underline underline-offset-2 disabled:opacity-50'>
-            Rename
-          </button>
-          <button type='button' disabled={locked} onClick={() => setAsking('reset')} className='underline underline-offset-2 disabled:opacity-50'>
-            New link
-          </button>
-          <button type='button' disabled={locked} onClick={() => setAsking('delete')} className='underline underline-offset-2 disabled:opacity-50'>
-            Delete
-          </button>
-        </div>
-      )}
+      ) : null}
       <InlineAlert>{error}</InlineAlert>
       {note ? (
         <p role='status' className='text-sm'>
@@ -159,8 +200,9 @@ function ShowRow({ show, locked, onChanged, onDeleted }) {
  * or a trip's photos ("Make a slideshow"). `locked`: an unverified email address, so the changes
  * wait (the server refuses them). Its heading is whoever shows it: the share dialog's Slideshows
  * row, which folds it away (17 Dec 2026, the user's wishes), or the "Saved slideshows" dialog.
+ * `onCount(n)` hears how many there are whenever that changes (the share dialog's row says it).
  */
-function MapShowsSection({ mapId, locked = false }) {
+function MapShowsSection({ mapId, locked = false, onCount }) {
   // The map page's copy, fetched behind its loading screen, or the one last seen here, shows at
   // once (14 Dec 2026, the user's wish: no spinner; utils/shows/showsCache.js)
   const [list, setList] = useState(() => keptPhotoShows(mapId));
@@ -194,6 +236,10 @@ function MapShowsSection({ mapId, locked = false }) {
 
   const shows = list ? list.shows || [] : null;
   const limit = list && Number.isInteger(list.limit) ? list.limit : null;
+  const count = shows ? shows.length : null;
+  useEffect(() => {
+    if (count !== null) onCount?.(count);
+  }, [count, onCount]);
   // Each change kept for the visit too, so the dialog opened again shows it
   const change = (edit) =>
     setList((was) => {
@@ -214,10 +260,7 @@ function MapShowsSection({ mapId, locked = false }) {
       {error ? (
         <InlineAlert>{error}</InlineAlert>
       ) : !shows ? (
-        <div className='grid place-items-center py-2' role='status'>
-          <LoadingSpinner />
-          <span className='sr-only'>Loading the slideshows…</span>
-        </div>
+        <PanelEmptyState busy shape='card' icon={<FaFilm />} title='Loading the slideshows…' />
       ) : shows.length ? (
         <ul className='grid gap-4'>
           {shows.map((show) => (

@@ -31,7 +31,7 @@ function FoundingCardTile({ founding }) {
       onClick={() => trackHouseCardChosen('founding')}
       aria-label={words.label}
       data-house-card='founding'
-      className='@container relative grid aspect-square overflow-hidden border-4 border-poster-cream bg-poster-cream text-poster-ink shadow-paper focus-visible:outline-2'
+      className='@container relative grid aspect-square overflow-hidden border-4 border-photo-white bg-photo-white text-poster-ink shadow-paper focus-visible:outline-2'
     >
       <picture>
         <source type='image/avif' srcSet={FOUNDING_CARD_PICTURE.avif} />

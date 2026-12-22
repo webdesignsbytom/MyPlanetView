@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1924)
 M['basalt'] = material('gatewayBasalt', '#e2bb80', 0.8, vary='#d6ad72', vary_scale=40, bump=0.1, bump_scale=200)
 M['basaltDeep'] = material('gatewayBasaltDeep', '#b38955', 0.85, vary='#a77e4b', vary_scale=40)
@@ -34,8 +34,9 @@ def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0004):
 
 
 BEFORE = set(bpy.data.objects)
-slab('harbour', M['harbour'], [(-2.0, (14.0 - FY) * S), (2.0, (14.0 - FY) * S), (2.0, 2.0), (-2.0, 2.0)], Z0 - 0.003, Z0 - 0.0015, margin=0.02)
-slab('promenade', M['promenadeG'], [(-2.0, -2.0), (2.0, -2.0), (2.0, (14.0 - FY) * S), (-2.0, (14.0 - FY) * S)], Z0 - 0.003, Z0 + 0.6 * S, margin=0.02)
+# the promenade and the harbour behind it: one piece with the base, out over the edge
+ground_tile(lambda x, y: (Z0 - G + 0.6 * S) if y < (14.0 - FY) * S else (Z0 - G - 0.0015), [M['promenadeG'], M['harbour']],
+            lambda z, nz, x, y: 1 if z < Z0 - G else 0, rings=380, segs=1100)
 WIN = []
 Y0, Y1 = -7.0, 7.0      # the gateway's front (land) and back (sea)
 

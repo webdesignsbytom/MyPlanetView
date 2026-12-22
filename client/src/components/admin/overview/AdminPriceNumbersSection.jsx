@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useId, useState } from 'react';
 // Api
 import { getAdminPriceNumbers } from '@/api/adminApi';
+// Icons
+import { FaCoins } from 'react-icons/fa';
 // Components
 import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 // Utils
 import { aimWords, leftShare, monthLongWords, monthWords, overAim, paidShare, planName, splitWords, trialingWords } from '@/utils/admin/priceNumbers';
 import { PERIOD_OFF, PERIOD_ON } from '@/utils/layout/tabStyles';
@@ -268,9 +270,7 @@ function AdminPriceNumbersSection() {
           {error}
         </p>
       ) : !view ? (
-        <div className='grid place-items-center py-4' aria-busy='true'>
-          <LoadingSpinner lg />
-        </div>
+        <PanelEmptyState busy shape='card' icon={<FaCoins />} title='Counting the members…' />
       ) : (
         <div className='grid gap-6' data-price-numbers=''>
           <PayingNow members={view.members} />

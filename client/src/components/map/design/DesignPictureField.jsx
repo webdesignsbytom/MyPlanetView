@@ -8,8 +8,9 @@ import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 import { DESIGN_PICTURE_ACCEPT } from '@/utils/map/mapDesign';
 import { SETTINGS_SUBHEADING } from '@/components/map/settings/settingsLook';
 
-// A map design's sea picture (docs/API.md "Map designs"): "The sea" over a dashed box (18 Dec
-// 2026, the user's design) holding what's there now, or a picture icon and "No picture selected",
+// A map design's sea picture (docs/API.md "Map designs"): "Ocean Background" (21 Dec 2026, the
+// user's wish: it said "The sea") over a dashed box (18 Dec 2026, the user's design) holding what's
+// there now, or a picture icon and "No picture selected",
 // with a button to choose one (a new one replaces the old, whose file is deleted) and one to
 // remove it. Uploading needs a verified email (`locked`), removing doesn't.
 function DesignPictureField({ picture, busy, progress, locked, onChoose, onRemove }) {
@@ -18,7 +19,7 @@ function DesignPictureField({ picture, busy, progress, locked, onChoose, onRemov
   return (
     <div className='grid gap-3' role='group' aria-labelledby={`${uid}-label`} data-design-picture-field=''>
       <p id={`${uid}-label`} className={SETTINGS_SUBHEADING}>
-        The sea
+        Ocean Background
       </p>
       <div className='grid justify-items-center gap-3 rounded-md border-2 border-dashed border-poster-brown/60 px-4 py-5 text-center'>
         {picture ? (

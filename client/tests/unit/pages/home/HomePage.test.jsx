@@ -9,6 +9,9 @@ import { authValue, headings, onlyMain, renderPage, signedIn } from '../renderPa
 // The community count (docs/API.md "Community counts") is asked for after the first render:
 // none here, so the page tries no network
 vi.mock('@/api/communityApi', () => ({ getCommunityCounts: () => Promise.resolve({ countriesColouredIn: null }) }));
+// The founding members' offer over the plans (components/home/HomePlans.jsx), asked after the first
+// render: none here
+vi.mock('@/api/plansApi', () => ({ getFoundingOffer: () => Promise.resolve({ founding: null }) }));
 
 // The home page (29 Nov 2026, the user's wish: the draft at /dev/home with its picture 19 made the
 // real one). jsdom loads no pictures, so the globe is never drawn here: the page's bar, cards and
@@ -28,14 +31,15 @@ describe('HomePage', () => {
     expect(id).toBe('main-content');
     expect(main.getAttribute('tabindex')).toBe('-1');
     expect(main.getAttribute('aria-labelledby')).toBe('home-heading');
-    expect(headings()).toEqual(['Picture Your Travel']);
-    expect(main.textContent).toContain('Map · Collect · Plan · Share');
-    expect(main.textContent).toContain('One map for a lifetime of travel: every country, photo and trip, kept private.');
+    // Since 21 Dec 2026 (the user's message): what the site is, for search, in three lines
+    expect(headings()).toEqual(['Your travel Photo Album on your own world map']);
+    expect(main.textContent).toContain('Keep · Share · Plan · Collect');
+    expect(main.textContent).toContain('Every photo sorted by country and trip, and shared privately with the people you choose.');
   });
 
   it('uses the full home title and its structured data, indexed', async () => {
     open();
-    await waitFor(() => expect(document.title).toMatch(/Your Private Travel Map and Photos/));
+    await waitFor(() => expect(document.title).toMatch(/Your Travel Photo Album on a World Map/));
     expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('index,follow');
     // Two schemas: the home page and the website
     expect(document.querySelectorAll('script[type="application/ld+json"]').length).toBeGreaterThanOrEqual(2);
@@ -74,7 +78,7 @@ describe('HomePage', () => {
     open(auth);
     const user = { id: 'user-1', name: 'Charlie Reid', email: 'test@myplanetview.local', emailVerified: true, role: 'USER' };
     expect(navLinks()).toEqual(getNavLinkItemsArray(user).map(({ label, path }) => [label, path]));
-    expect(nav().getByText('My map').closest('a').getAttribute('href')).toBe(MAP_PAGE_URL);
+    expect(nav().getByText('My Map').closest('a').getAttribute('href')).toBe(MAP_PAGE_URL);
     fireEvent.click(nav().getByText('Logout'));
     await waitFor(() => expect(auth.logout).toHaveBeenCalled());
   });
@@ -115,7 +119,7 @@ describe('HomePage', () => {
 
   it('starts a map: sign up signed out, your map signed in', () => {
     const { unmount } = open();
-    expect(screen.getByText('Start Your Travel Map').closest('a').getAttribute('href')).toBe(SIGN_UP_PAGE_URL);
+    expect(screen.getByText('Start Your Free Map').closest('a').getAttribute('href')).toBe(SIGN_UP_PAGE_URL);
     unmount();
     open(signedIn());
     expect(screen.getByText('Open Your Travel Map').closest('a').getAttribute('href')).toBe(MAP_PAGE_URL);
@@ -123,14 +127,14 @@ describe('HomePage', () => {
 
   it('shows the features, three destination cards and no pause button', () => {
     open();
-    const lede = screen.getByText('One map for a lifetime of travel: every country, photo and trip, kept private.');
-    expect(lede.previousElementSibling.textContent).toBe('Map · Collect · Plan · Share');
+    const lede = screen.getByText('Every photo sorted by country and trip, and shared privately with the people you choose.');
+    expect(lede.previousElementSibling.textContent).toBe('Keep · Share · Plan · Collect');
     const features = screen.getByLabelText('Travel map features');
     expect([...features.querySelectorAll('li')].map((item) => item.textContent)).toEqual([
-      'BuildYour Map',
-      'AddYour Photos',
-      'PlanYour Trips',
-      'Take OnChallenges',
+      'YourPhoto Album',
+      'On YourWorld Map',
+      'PlanAdventures',
+      'CollectThe World',
     ]);
     expect(cardIds()).toEqual(['392', '764', '036']);
     expect(screen.queryByLabelText(/rotation/)).toBeNull();
@@ -157,10 +161,13 @@ describe('HomePage', () => {
   });
 
 
-  // 29 Nov 2026, the user's wish: "get rid of the credits" (the list under the hero)
-  it('has no list of credits under the hero', () => {
+  // 29 Nov 2026, the user's wish: "get rid of the credits" (the list under the hero). The footer,
+  // gone with it, came back on 21 Dec 2026 with the sections under the hero
+  it('has no list of credits under the hero, and the site’s footer after the page', () => {
     open();
     expect(screen.queryByText('Photo credits')).toBeNull();
-    expect(screen.queryByRole('contentinfo')).toBeNull();
+    const footer = document.querySelector('footer');
+    expect(footer).not.toBeNull();
+    expect(onlyMain().main.contains(footer)).toBe(false);
   });
 });

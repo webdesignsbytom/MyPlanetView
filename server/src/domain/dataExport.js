@@ -187,7 +187,7 @@ export async function findMapForExport(mapId) {
       prisma.shareInvite.findMany({ where: onMap, select: { email: true, role: true, expiresAt: true, acceptedAt: true, createdAt: true }, orderBy: { createdAt: 'asc' } }),
       prisma.trip.findMany({
         where: onMap,
-        select: { id: true, title: true, description: true, status: true, startDate: true, endDate: true, linkAccess: true, shareCode: true, coverPhotoId: true, createdAt: true, updatedAt: true },
+        select: { id: true, title: true, description: true, companions: true, status: true, startDate: true, endDate: true, linkAccess: true, shareCode: true, coverPhotoId: true, createdAt: true, updatedAt: true },
         orderBy: { createdAt: 'asc' },
       }),
       prisma.tripStop.findMany({

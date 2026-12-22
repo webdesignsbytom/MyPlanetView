@@ -22,14 +22,40 @@ describe('PlanChoices', () => {
   it('offers Economy both paid plans as Checkouts', () => {
     const { cards, onChoose } = open(FREE);
     expect(cards()).toEqual([
-      // Each a small ticket with its fare class's stamp (20 Dec 2026)
-      'Business£5.99 a month. 200 photos of each country, originals kept.ClassJUpgrade to Business',
-      'First Class£7.99 a month. 1,000 photos of each country, originals kept, videos.ClassFUpgrade to First Class',
+      // Each the site's ticket (21 Dec 2026): its fare class printed along the top, its stamp, what
+      // it keeps as rows, and a stub with its button, "Admit one" and a barcode
+      'Boarding passFare class JBusiness£5.99 a month.ClassJPhotos per country200Photos kept asOriginalsVideos per countryNoneUpgrade to BusinessAdmit one',
+      'Boarding passFare class FFirst Class£7.99 a month.ClassFPhotos per country1,000Photos kept asOriginalsVideos per country20Upgrade to First ClassAdmit one',
     ]);
     expect(screen.getByText(/You pay on Stripe’s secure checkout, then come back here./)).toBeTruthy();
     expect(screen.getByText('Compare the plans').getAttribute('href')).toBe('/pricing');
     fireEvent.click(screen.getByText('Upgrade to First Class'));
     expect(onChoose).toHaveBeenCalledWith('PREMIUM');
+  });
+
+  // 21 Dec 2026, the user's wish: "give this section for upgrading our ticket style"
+  it('draws each plan as the site’s ticket: a slim ticket, its rows, and a stub punched at both ends', () => {
+    const { container } = open(FREE);
+    const ticket = container.querySelector('li[data-plan-choice="REGULAR"]');
+    expect(ticket.className).toContain('stub-ticket stub-ticket-slim');
+    // Printed along its top for the eye, the plan's name and fare read as they are
+    expect(ticket.querySelector('[data-plan-ticket-label]').getAttribute('aria-hidden')).toBe('true');
+    expect(ticket.querySelector('[data-plan-fare] strong').textContent).toBe('£5.99 a month');
+    // What it keeps as a boarding pass's rows, the Pricing page's tickets' own
+    const rows = (el) => [...el.querySelectorAll('dl[data-plan-fields] > div')].map((row) => [row.querySelector('dt').textContent, row.querySelector('dd').textContent]);
+    expect(rows(ticket)).toEqual([
+      ['Photos per country', '200'],
+      ['Photos kept as', 'Originals'],
+      ['Videos per country', 'None'],
+    ]);
+    expect(rows(container.querySelector('li[data-plan-choice="PREMIUM"]'))[2]).toEqual(['Videos per country', '20']);
+    // The stub: behind a dashed perforation, a notch at each end, its button across it, then
+    // "Admit one" and a barcode for the eye
+    const stub = ticket.querySelector('[data-plan-stub]');
+    expect(stub.className).toContain('border-dashed');
+    expect(stub.querySelectorAll('.stub-ticket-notch')).toHaveLength(2);
+    expect(stub.querySelector('button').textContent).toBe('Upgrade to Business');
+    expect(stub.querySelector('[data-barcode]').closest('[aria-hidden="true"]').textContent).toBe('Admit one');
   });
 
   it('prices the choices on the chosen interval, a yearly price as its month with the year’s total', () => {
@@ -194,7 +220,7 @@ describe('PlanChoices: free trials', () => {
     expect(container.querySelector('[data-founding-offer="member"]').textContent).toBe(
       'As a founding member, you keep the founding members’ price on any plan for as long as you keep paying.',
     );
-    expect(cards().find((c) => c.startsWith('First Class'))).toContain('£47.99 a year');
+    expect(cards().find((c) => c.includes('Fare class F'))).toContain('£47.99 a year');
   });
 
   it('shows the usual prices once the places are gone, or the price was lost', () => {

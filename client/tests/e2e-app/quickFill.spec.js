@@ -27,7 +27,7 @@ test('a new map offers to tick its countries at once, and only once', async ({ p
   await dialog(page).getByRole('checkbox', { name: 'France', exact: true }).check();
   await dialog(page).getByRole('searchbox', { name: 'Find a country' }).fill('');
   await dialog(page).getByRole('checkbox', { name: 'Japan', exact: true }).check();
-  await dialog(page).getByRole('button', { name: 'Colour in 2 countries' }).click();
+  await dialog(page).getByRole('button', { name: 'Add 2 countries to my map' }).click();
   await expect(dialog(page)).toHaveCount(0);
   await expectStats(page, '2 countries, 2 continents, 0 photos');
 
@@ -43,7 +43,7 @@ test('a new map offers to tick its countries at once, and only once', async ({ p
   await expect(dialog(page).getByRole('checkbox', { name: 'France (on your map)' })).toBeChecked();
   await expect(dialog(page).getByRole('checkbox', { name: 'France (on your map)' })).toBeDisabled();
   await dialog(page).getByRole('checkbox', { name: 'Peru', exact: true }).check();
-  await dialog(page).getByRole('button', { name: 'Colour in 1 country' }).click();
+  await dialog(page).getByRole('button', { name: 'Add 1 country to my map' }).click();
   await expect(dialog(page)).toHaveCount(0);
   await expectStats(page, '3 countries, 3 continents, 0 photos');
 });
@@ -74,7 +74,7 @@ test('ticks some countries as visited and others as lived there in one go @phone
   const lived = await asked.getByText('Lived there', { exact: true }).boundingBox();
   expect(lived.x + lived.width).toBeLessThanOrEqual(box.x + box.width);
 
-  await asked.getByRole('button', { name: 'Colour in 2 countries' }).click();
+  await asked.getByRole('button', { name: 'Add 2 countries to my map' }).click();
   await expect(asked).toHaveCount(0);
   await expectStats(page, '2 countries, 2 continents, 0 photos');
   const list = await openTool(page, 'Country list', 'Countries');

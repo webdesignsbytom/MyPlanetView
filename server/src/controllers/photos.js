@@ -18,6 +18,7 @@ import {
   parseDateTime,
   parsePosition,
 } from '../utils/travelValidation.js';
+import { photoDay } from '../utils/photoDay.js';
 import { countryAtPosition } from '../utils/countryLookup.js';
 import { UK, placeOnMap, ukNationAt } from '../utils/ukNations.js';
 import { boundingBox, matchLandmarks } from '../utils/landmarkMatch.js';
@@ -331,6 +332,9 @@ export const createPhotoHandler = handler(D, 'Save photo', async (req, res) => {
       landmarkMatches,
       // The country cap with the final country (the video cap for a video), and the storage safety net
       limits: await photoLimits(mapPlan.plan, countryCode, kind),
+      // Its country's first visit, the day it was taken where that's earlier (the browser sends the
+      // day as the camera wrote it, `takenOn`; utils/photoDay.js; 22 Dec 2026)
+      firstVisitDay: photoDay({ takenOn: body.takenOn, takenAt: takenAt.value ?? null }),
     });
   } catch (err) {
     // Imported before (its key is on the map already): this upload's files go
@@ -343,7 +347,8 @@ export const createPhotoHandler = handler(D, 'Save photo', async (req, res) => {
     return conflict(req, res, D, saved.refused, saved.limit);
   }
   logEvent(createPhotoEvent({ user: req.user, action: 'Create Success', id: photoId, detail: `map=${map.id} kind=${kind}`, statusCode: 201 }));
-  return sendDataResponse(res, 201, { photo: await photoDetailView(await findPhotoDetail(photoId), role) });
+  // `newPlace`: the place this photo made visited, for the map's celebration (22 Dec 2026)
+  return sendDataResponse(res, 201, { photo: await photoDetailView(await findPhotoDetail(photoId), role), newPlace: saved.newPlace ?? null });
 });
 
 // Lists
@@ -544,6 +549,7 @@ export const updatePhotoHandler = handler(D, 'Update photo', async (req, res) =>
     }
   }
 
+  let newPlace = null;
   if (Object.keys(data).length) {
     // A photo taken there proves a visit, as it does at upload: a new country is
     // marked visited in the same transaction (a trip-only editor's too: the visit
@@ -554,11 +560,17 @@ export const updatePhotoHandler = handler(D, 'Update photo', async (req, res) =>
       const mapPlan = await loadMapPlan(photo.mapId);
       limits = await photoLimits(mapPlan?.plan ?? 'FREE', data.countryCode, photo.kind ?? 'PHOTO');
     }
-    const updated = await updatePhotoInDB(photo.id, data, { limits });
+    // The day it was taken dates its country's first visit, when it comes to a country or its date
+    // changes (as at upload; `takenOn` the browser's day for it, utils/photoDay.js)
+    const newCountry = Boolean(data.countryCode) && data.countryCode !== photo.countryCode;
+    const newDate = data.takenAt !== undefined && data.takenAt !== null;
+    const firstVisitDay = newCountry || newDate ? photoDay({ takenOn: body.takenOn, takenAt: data.takenAt !== undefined ? data.takenAt : photo.takenAt }) : null;
+    const updated = await updatePhotoInDB(photo.id, data, { limits, firstVisitDay });
     if (updated?.refused) return conflict(req, res, D, updated.refused, updated.limit);
+    newPlace = updated?.newPlace ?? null;
     logEvent(createPhotoEvent({ user: req.user, action: 'Update Success', id: photo.id, detail: Object.keys(data).join(',') }));
   }
-  return sendDataResponse(res, 200, { photo: await photoDetailView(await findPhotoDetail(photo.id), role) });
+  return sendDataResponse(res, 200, { photo: await photoDetailView(await findPhotoDetail(photo.id), role), newPlace });
 });
 
 // Rearranging a gallery: `{ gallery: 'country' | 'trip', afterId }` puts the photo

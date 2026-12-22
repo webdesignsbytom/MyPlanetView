@@ -168,6 +168,16 @@ test.describe('Accessibility', () => {
     });
   }
 
+  // A map's trips page (21 Dec 2026, the user's wish): its tickets on the cream paper and on the leather
+  for (const colorScheme of ['light', 'dark']) {
+    test(`a map’s trips page in ${colorScheme} mode has no WCAG AA problems`, { tag: '@phone' }, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/maps/map-home/trips');
+      await expect(page.locator('[data-map-trip]').first()).toBeVisible({ timeout: 30_000 });
+      await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+    });
+  }
+
   // A print shop product with a photo chosen, its sizes judged, and the printer's price shown
   test('a print shop product has no WCAG AA problems with a photo and a price', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/shop/poster');

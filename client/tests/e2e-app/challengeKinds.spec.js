@@ -87,6 +87,16 @@ test.describe('Challenges for almost anything', () => {
     // Seen: the list's mark goes
     await page.goto('/challenges');
     await expect(page.locator('[data-challenge-row]').filter({ hasText: 'Most landmarks ever' }).locator('[data-challenge-news-mark]')).toHaveCount(0);
+
+    // Your own count going up since is no news: no mark, no dot on the site bar or the Menu button
+    await editStore(page, (db) => {
+      const mine = db.challengeEntries.find((e) => e.challengeId === 'challenge-landmarks-ever' && e.userId === 'mock-user');
+      mine.seenCounts['mock-user'] -= 1;
+    });
+    await page.goto('/challenges');
+    await expect(page.locator('[data-challenge-row]').filter({ hasText: 'Most landmarks ever' })).toBeVisible();
+    await expect(page.locator('[data-challenge-news-mark]')).toHaveCount(0);
+    await expect(page.locator('[data-nav-news], [data-menu-news]')).toHaveCount(0);
   });
 
   test('finishing an all-time challenge: its medal celebrated once, then the result, and the win badge', async ({ page }) => {
@@ -112,6 +122,15 @@ test.describe('Challenges for almost anything', () => {
     await expect(unproved).toContainText('1 of your countries has no photo yet');
     await unproved.getByRole('link', { name: 'Austria' }).click();
     await expect(page.getByRole('dialog', { name: 'Austria' })).toBeVisible();
+  });
+
+  test('on a wide screen what has no photo is listed in more than two columns', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(TWO_YEARS);
+    const list = page.locator('[data-unproved-list]');
+    await expect(list).toBeVisible();
+    const columns = await list.evaluate((ul) => getComputedStyle(ul).gridTemplateColumns.split(' ').length);
+    expect(columns).toBeGreaterThan(2);
   });
 
   test('start one of each kind: all time, your own results and a list', async ({ page }) => {

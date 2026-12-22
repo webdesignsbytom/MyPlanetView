@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1929)
 M['cliff'] = layered('tableSandstone', ['#a29a8f', '#b2aa9e', '#958d83', '#aaa296'], scale=30.0, distortion=1.0, rough=0.85, bump=0.4, bump_scale=60)
 M['fynbos'] = material('fynbos', '#647b40', 0.9, vary='#566c37', vary_scale=14, bump=0.35, bump_scale=200)
@@ -52,7 +52,7 @@ def pick(z, nz, x, y):
     return 4                            # fynbos
 
 
-terrain('mountain', H, [M['fynbos'], M['cliff'], M['summit'], M['parkland'], M['fynbos']], pick, rings=260, segs=640)
+ground_tile(H, [M['fynbos'], M['cliff'], M['summit'], M['parkland'], M['fynbos']], pick, rings=360, segs=960)
 
 # ------------------------------------------------------------------ the aerial cableway
 def at(lat, lon):

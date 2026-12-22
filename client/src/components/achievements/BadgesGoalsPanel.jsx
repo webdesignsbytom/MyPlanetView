@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 // Icons
-import { FaPassport } from 'react-icons/fa';
+import { FaPassport, FaSuitcase } from 'react-icons/fa';
 // Constants
 import { mapPassportPath, sharedPassportPath } from '@/utils/constants/routes';
 // Components
@@ -11,7 +11,7 @@ import MapActionButton from '@/components/map/MapActionButton';
 import PanelFoldSection from '@/components/map/PanelFoldSection';
 import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import BadgeSuitcase from './BadgeSuitcase';
 import BadgeOwnerSwitch from './BadgeOwnerSwitch';
 import GoalCard from './GoalCard';
@@ -100,10 +100,7 @@ function BadgesGoalsPanel({
   return (
     <MapPanel title='Badges & Goals' onClose={onClose} footer={footer}>
       {loading && !badges ? (
-        <div className='grid place-items-center py-6' role='status'>
-          <LoadingSpinner md />
-          <span className='sr-only'>Loading Badges &amp; Goals…</span>
-        </div>
+        <PanelEmptyState busy icon={<FaSuitcase />} title='Loading Badges & Goals…' />
       ) : null}
       <InlineAlert>{error}</InlineAlert>
 

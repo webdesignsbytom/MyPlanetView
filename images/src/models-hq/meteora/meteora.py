@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1356)
 def streaked(name, light, dark, stretch=0.06, scale=60.0):
     """Rock streaked dark straight down its faces (rain stains on Meteora's pillars): noise stretched
@@ -54,7 +54,7 @@ def P(x, y, z):
     return Vector((x * S, y * S, Z0 + z * S))
 
 
-slab('valley', M['valley'], [(-2, -2), (2, -2), (2, 2), (-2, 2)], G - 0.004, Z0, margin=0.02)
+ground_tile(lambda x, y: Z0 - G, [M['valley']], lambda z, nz, x, y: 0, rings=300, segs=900)     # the valley floor, one piece with the base
 road = [(-300.0, -170.0), (-150.0, -150.0), (-60.0, -165.0), (40.0, -135.0), (150.0, -150.0), (260.0, -120.0)]
 for k, ((x0, y0), (x1, y1)) in enumerate(zip(road, road[1:])):
     ang = math.atan2(y1 - y0, x1 - x0)

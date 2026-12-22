@@ -133,6 +133,19 @@ describe('PinPanel', () => {
     expect(screen.queryByText('Change the pin')).toBeNull();
   });
 
+  // 21 Dec 2026, the user's report: a visit's photos were in a cream frame ("The border for all
+  // photos is white")
+  it('frames a visit’s photos in white, never cream', async () => {
+    const handlers = panel();
+    await screen.findByText('Again!');
+    const photo = document.querySelector('[data-pin-visit-photo="ph1"]');
+    const classes = photo.className.split(' ');
+    expect(classes).toEqual(expect.arrayContaining(['border-4', 'border-photo-white', 'bg-photo-white']));
+    expect(photo.className).not.toContain('poster-cream');
+    fireEvent.click(photo);
+    expect(handlers.onOpenPhoto).toHaveBeenCalledWith(PIN.visits[0].photos[0], { photos: PIN.visits[0].photos });
+  });
+
   // 8 Dec 2026, the user's choice: every pin is loaded behind the map's loading screen
   it('opens a pin kept by the map’s loading at once, with no spinner, and asks for it again quietly', async () => {
     getPinDetails.mockResolvedValue({ pins: [PIN] });

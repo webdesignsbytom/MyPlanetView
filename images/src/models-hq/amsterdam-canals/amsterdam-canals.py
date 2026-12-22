@@ -10,11 +10,10 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='brick')
+setup(base=False)
 rng = random.Random(1613)
 M['klinker'] = masonry('klinker', '#8d5444', '#6a3d31', scale=200, rough=0.85, vary='#7e4a3b')
 M['quayWall'] = masonry('quayWall', '#6e4234', '#4f2e25', scale=100, rough=0.9, vary='#633b2f')
-bpy.data.objects['turf'].data.materials[0] = M['quayWall']     # the base's rim in the quays' brick
 M['canal'] = material('canalWater', '#3f5f5c', 0.12, vary='#4a6b66', vary_scale=8, bump=0.05, bump_scale=30)
 M['elm'] = material('elm', '#4f7a35', 0.85, vary='#5d8a3e', vary_scale=14, bump=0.3, bump_scale=90)
 M['roofTile'] = banded(material('canalRoof', '#3e3a38', 0.6, vary='#36322f', vary_scale=14), 'Z', 300.0, strength=0.2)
@@ -89,17 +88,41 @@ def spec(matrix, x, y, z, w, h, shape):
 
 BEFORE = set(bpy.data.objects)
 # ------------------------------------------------------------------ the quays and the water: the ring's canal sweeping round, the side canal coming towards us
-ARC = [a for a in range(-110, 111, 4)]
-a_side = math.degrees(math.asin(SIDE / R_IN))
-far = [tuple(on_ring(R_OUT, a)) for a in ARC] + [(150.0, -60.0), (150.0, 150.0), (-150.0, 150.0), (-150.0, -60.0)]
-inner_left = [tuple(on_ring(R_IN, a)) for a in ARC if a < -a_side] + [tuple(on_ring(R_IN, -a_side)), (-SIDE, -150.0), (-150.0, -150.0)]
-inner_right = [(SIDE, -150.0)] + [tuple(on_ring(R_IN, a_side))] + [tuple(on_ring(R_IN, a)) for a in ARC if a > a_side] + [(150.0, -150.0)]
-water = ([tuple(on_ring(R_OUT, a)) for a in ARC] + [tuple(on_ring(R_IN, a)) for a in reversed(ARC) if a > a_side] + [tuple(on_ring(R_IN, a_side)), (SIDE, -150.0), (-SIDE, -150.0),
-         tuple(on_ring(R_IN, -a_side))] + [tuple(on_ring(R_IN, a)) for a in reversed(ARC) if a < -a_side])
-for j, poly in enumerate((far, inner_left, inner_right)):
-    slab(f'quayWall{j}', M['quayWall'], [(x * S, y * S) for x, y in poly], G - 0.004, Z0 - 0.35 * S, margin=0.02)
-    slab(f'quay{j}', M['klinker'], [(x * S, y * S) for x, y in poly], Z0 - 0.35 * S, Z0, margin=0.02)
-slab('canal', M['canal'], [(x * S, y * S) for x, y in water], G - 0.003, Z0 + ZW * S, margin=0.02)
+
+
+def in_water(x, y):
+    """Whether (x, y) (metres) is on the canals: the ring's canal round the curve, or the side canal coming towards us."""
+    d = math.hypot(x - C.x, y - C.y)
+    return R_IN < d < R_OUT or (abs(x) < SIDE and d <= R_IN)
+
+
+# the quays, the water and the base's rim one piece, the rim's side in the quays' brick (the canal's where it runs out)
+land = ground_tile(lambda x, y: Z0 - G + (ZW * S if in_water(x / S, y / S) else 0.0), [M['klinker'], M['canal'], M['quayWall']],
+                   lambda z, nz, x, y: 1 if in_water(x / S, y / S) else 0, rings=420, segs=1400,
+                   side=lambda z, x, y: 1 if in_water(x / S, y / S) else 2)
+# the quays' brick walls down to the water along every bank, so the banks are straight and clean
+EDGES = bmesh.new()
+RIM = (PLINTH_R - 0.015) / S
+
+
+def bank(x0, y0, x1, y1):
+    xm, ym, L = (x0 + x1) / 2, (y0 + y1) / 2, math.hypot(x1 - x0, y1 - y0)
+    if math.hypot(xm, ym) + L / 2 + 0.4 < RIM:
+        bmesh.ops.create_cube(EDGES, size=1.0, matrix=Matrix.Translation((xm * S, ym * S, Z0 + (ZW - 0.5) / 2 * S)) @ Matrix.Rotation(math.atan2(y1 - y0, x1 - x0), 4, 'Z')
+                              @ Matrix.Diagonal(((L + 0.05) * S, 0.8 * S, (0.5 - ZW) * S, 1)))
+
+
+for r in (R_IN, R_OUT):
+    pts = [on_ring(r, -110.0 + 0.75 * k) for k in range(294)]
+    for p0, p1 in zip(pts, pts[1:]):
+        if r == R_OUT or abs((p0.x + p1.x) / 2) > SIDE + 0.4:
+            bank(p0.x, p0.y, p1.x, p1.y)
+y_top = C.y + math.sqrt(R_IN ** 2 - SIDE ** 2)
+for sx in (-1, 1):
+    ys = [-60.0 + k * 1.0 for k in range(int(y_top + 60.0))] + [y_top]
+    for y0, y1 in zip(ys, ys[1:]):
+        bank(sx * SIDE, y0, sx * SIDE, y1)
+finish('quayEdges', EDGES, M['quayWall'], smooth_sides=False)
 
 
 # ------------------------------------------------------------------ the canal houses round the far quay

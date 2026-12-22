@@ -180,8 +180,9 @@ function AlbumFolderView({ kind, groups, loading = false, error = null, trips = 
       />
       {/* Room round the cards for their focus ring and shadow, reaching out past the bar's edges
           (-mx-1), so the cards line up with the bar and the controls above (19 Dec 2026, the
-          user's report: on a phone they sat a little inside them) */}
-      <div className='-mx-1 grid min-h-0 content-start overflow-y-auto overscroll-contain p-1 pb-4' data-album-cards-scroll=''>
+          user's report: on a phone they sat a little inside them); where there's a scrollbar,
+          more room before it on the right, as the gallery's (22 Dec 2026, the user's wish) */}
+      <div className='-mx-1 grid min-h-0 content-start overflow-y-auto overscroll-contain p-1 pb-4 pointer-fine:pr-3' data-album-cards-scroll=''>
         <AlbumFolderCards label={label} folders={cards} onOpen={open} />
       </div>
     </div>
@@ -201,7 +202,7 @@ function AlbumFolderView({ kind, groups, loading = false, error = null, trips = 
     data: { 'data-album-row': folder.key },
   }));
   return (
-    <div className='grid min-h-0 grid-cols-[minmax(13rem,17rem)_minmax(0,1fr)] gap-5' data-album-columns=''>
+    <div className='grid min-h-0 grid-cols-[minmax(15rem,20rem)_minmax(0,1fr)] gap-5' data-album-columns=''>
       <div className='grid min-h-0 content-start overflow-y-auto border-r border-atlas-gold-muted/50 pb-4 pr-4' data-album-list=''>
         <AlbumSidebar name={kind} label={label} rows={rows} />
       </div>

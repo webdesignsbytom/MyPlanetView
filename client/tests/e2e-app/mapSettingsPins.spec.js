@@ -199,3 +199,56 @@ test('Settings’ Plan shows the map’s class as a stamp, and why it travels in
   expect(drawn.x).toBeGreaterThanOrEqual(box.x - 1);
   expect(drawn.x + drawn.width).toBeLessThanOrEqual(box.x + box.width + 1);
 });
+
+// 22 Dec 2026, the user's wish: "a similar tab design on the settings panel on the map page as we
+// did for the one shots", then "the semi circles are a little too big and the icons are a little
+// too small"
+test('Settings’ list is slim tickets: an icon on each stub, small punched notches, the one showing burgundy', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const phone = (page.viewportSize()?.width ?? 0) < 768;
+  const { settings } = await openSettings(page);
+  const rows = settings.locator('[data-settings-item]');
+  await expect(rows.first()).toBeVisible();
+  const look = await rows.first().evaluate((button) => {
+    const ticket = button.closest('li');
+    const stub = button.querySelector('[data-settings-stub]').getBoundingClientRect();
+    const notches = [...ticket.querySelectorAll('.stub-ticket-notch')].map((n) => n.getBoundingClientRect());
+    const icon = button.querySelector('[data-settings-stub] svg').getBoundingClientRect();
+    return {
+      classes: [...ticket.classList],
+      overflow: getComputedStyle(ticket).overflow,
+      notches: notches.length,
+      size: notches[0].width,
+      middle: notches[0].left + notches[0].width / 2,
+      line: stub.right - 1,
+      top: notches[0].top + notches[0].height / 2,
+      edge: ticket.getBoundingClientRect().top,
+      icon: icon.height,
+    };
+  });
+  expect(look.classes).toEqual(expect.arrayContaining(['stub-ticket', 'stub-ticket-slim']));
+  // Each notch a small half circle, its middle on the stub's dashed line and on the ticket's top
+  expect(look.overflow).toBe('hidden');
+  expect(look.notches).toBe(2);
+  expect(look.size).toBe(14);
+  expect(Math.abs(look.middle - look.line)).toBeLessThan(1.5);
+  expect(Math.abs(look.top - look.edge)).toBeLessThan(2);
+  expect(look.icon).toBe(24);
+  // Its name is still just its words
+  await expect(rows.first()).toHaveAccessibleName('Map style');
+  if (phone) {
+    // The list alone, none marked
+    await expect(settings.locator('[data-settings-ticket="chosen"]')).toHaveCount(0);
+    return;
+  }
+  // The one showing burgundy with the brighter gold edge
+  const chosen = settings.locator('[data-settings-ticket="chosen"]');
+  await expect(chosen).toHaveCount(1);
+  await expect(chosen.locator('[data-settings-item]')).toHaveAttribute('data-settings-item', 'style');
+  await expect(chosen).toHaveCSS('border-top-color', 'rgb(237, 189, 100)');
+  const other = settings.locator('[data-settings-item="details"]').locator('xpath=..');
+  expect(await chosen.evaluate((el) => getComputedStyle(el).backgroundImage)).not.toBe(await other.evaluate((el) => getComputedStyle(el).backgroundImage));
+  // All nine fit the panel with no scrollbar
+  const list = settings.locator('[data-settings-list]');
+  expect(await list.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+});

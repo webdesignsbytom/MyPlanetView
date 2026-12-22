@@ -1,16 +1,21 @@
-import { test, expect, HOME_MAP, REGION_COUNT, expectStats, openMap, openStats, openTool, openTrip, openTrips } from './fixtures.js';
+import { test, expect, HOME_MAP, REGION_COUNT, expectStats, openMap, openStats, openTool, openTrip, openTrips, planNext } from './fixtures.js';
 
 const stopsCard = (page) => page.getByRole('region', { name: 'Stops' });
 const stopItems = (page) => stopsCard(page).getByRole('listitem');
 
+// Opens the form when it's closed (a trip with no stops starts with it open)
 async function addStop(page, country, place) {
   const form = stopsCard(page).getByRole('region', { name: 'Add a stop' });
+  const open = stopsCard(page).getByRole('button', { name: 'Add a stop', exact: true });
+  if (await open.isVisible()) await open.click();
   await form.getByRole('combobox', { name: 'Country', exact: true }).selectOption({ label: country });
   await form.getByRole('textbox', { name: 'Town or place' }).fill(place);
   await form.getByRole('button', { name: 'Add stop' }).click();
   await expect(stopItems(page).filter({ hasText: place })).toBeVisible();
-  // The form empties for the next one
-  await expect(form.getByRole('textbox', { name: 'Town or place' })).toHaveValue('');
+  // Saved, the form closes and the focus goes back to its button (21 Dec 2026, the user's wish:
+  // it stayed open)
+  await expect(form).toHaveCount(0);
+  await expect(open).toBeFocused();
 }
 
 test.describe('Trips', () => {
@@ -21,14 +26,16 @@ test.describe('Trips', () => {
     await trips.getByRole('button', { name: 'Plan a new trip' }).click();
     // A panel of its own (15 Dec 2026, the user's wish)
     const plan = page.getByRole('dialog', { name: 'Plan a trip', exact: true });
-    await plan.getByRole('textbox', { name: 'Title' }).fill('Nordic loop');
+    await planNext(plan);
     await expect(plan.getByRole('combobox', { name: 'Status' })).toHaveValue('PLANNED');
+    await plan.getByLabel(/^From/).fill('2027-06-01');
+    await plan.getByLabel(/^To\b/).fill('2027-06-12');
+    await planNext(plan);
+    await plan.getByRole('textbox', { name: 'Title' }).fill('Nordic loop');
     // A couple's map: both are the map's own, obviously going, so not offered (15 Dec 2026, the
     // user's wish)
     await expect(plan.getByRole('group', { name: 'Who’s going' })).toHaveCount(0);
     const fieldCorner = await plan.getByRole('textbox', { name: 'Title' }).evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
-    await plan.getByLabel(/^From/).fill('2027-06-01');
-    await plan.getByLabel(/^To\b/).fill('2027-06-12');
     await plan.getByRole('button', { name: 'Create trip', exact: true }).click();
 
     // The trip's own page
@@ -103,7 +110,7 @@ test.describe('Trips', () => {
     const trips = await openTrips(page);
     await trips.getByRole('button', { name: 'Plan a new trip' }).click();
     const plan = page.getByRole('dialog', { name: 'Plan a trip', exact: true });
-    await plan.getByRole('textbox', { name: 'Title' }).fill('Someday in Peru');
+    await planNext(plan);
     // No words under the days, and the two boxes level and the same height (15 Dec 2026, the
     // user's wish: "these containers for dates are not even and dont need the text below them")
     await expect(plan.getByText(/if you know it/)).toHaveCount(0);
@@ -112,13 +119,15 @@ test.describe('Trips', () => {
     expect(Math.abs(from.height - to.height)).toBeLessThan(1);
     // The planner's buttons (19 Dec 2026, the user's design): Cancel and "Create trip" side by
     // side, one size (the navy's lettering a little smaller, as every quiet button's)
-    const cancel = plan.getByRole('button', { name: 'Cancel', exact: true });
-    const create = plan.getByRole('button', { name: 'Create trip', exact: true });
+    const cancel = plan.getByRole('button', { name: 'Back', exact: true });
+    const create = plan.getByRole('button', { name: 'Next', exact: true });
     const [c, k] = [await cancel.boundingBox(), await create.boundingBox()];
     expect(Math.abs(c.y - k.y)).toBeLessThan(1);
     expect(Math.abs(c.height - k.height)).toBeLessThan(1);
     expect(Math.abs(c.width - k.width)).toBeLessThan(1);
     await create.click();
+    await plan.getByRole('textbox', { name: 'Title' }).fill('Someday in Peru');
+    await plan.getByRole('button', { name: 'Create trip', exact: true }).click();
     await expect(page).toHaveURL(/\/trips\/[^/]+$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Someday in Peru' })).toBeVisible();
     await expect(page.locator('[data-trip-status]')).toHaveText('Planning');
@@ -184,6 +193,23 @@ test.describe('Trips', () => {
     await page.keyboard.press('Escape');
     await expect(viewer).toBeHidden();
     await expect(thumb).toBeFocused();
+  });
+
+  // 22 Dec 2026, the user's wish: "these buttons can all be on the same row when they will fit"
+  test('the Photos card’s three buttons share a row where they fit, one under another on a phone', { tag: '@phone' }, async ({ page }) => {
+    await openTrip(page, 'trip-italy');
+    const photos = page.getByRole('region', { name: 'Photos' });
+    const buttons = ['Add photos', 'Print or download', 'Make a slideshow'].map((name) => photos.getByRole('button', { name, exact: true }));
+    // The last two come once the photos have (the row is laid out again then)
+    for (const button of buttons) await expect(button).toBeVisible();
+    const tops = [];
+    for (const button of buttons) tops.push((await button.boundingBox()).y);
+    if (test.info().project.name === 'phone') {
+      expect(tops[1]).toBeGreaterThan(tops[0] + 10);
+      expect(tops[2]).toBeGreaterThan(tops[1] + 10);
+    } else {
+      expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2);
+    }
   });
 
   // 15 Dec 2026, the user's wishes: the trip's map was a still picture of the whole world, its
@@ -291,6 +317,65 @@ test.describe('Trips', () => {
     await expect(page.getByText('Who’s going')).toHaveCount(0);
   });
 
+  // 21 Dec 2026, the user's wish: "i want a plus icon to add more people to a trip"
+  test('a round plus beside “Who went” adds people who came along, and their crosses take them off', { tag: '@phone' }, async ({ page }) => {
+    await openTrip(page, 'trip-italy');
+    const people = page.getByRole('group', { name: 'Who went' });
+    const plus = page.getByRole('button', { name: 'Add someone who came along' });
+    // Level with the heading, at the half's right. Both measured in the same frame: on a slow first
+    // run the page above can still be settling, and two separate measurements caught the ticket
+    // before and after it moved down (CI, 22 Dec 2026: 99 px off on desktop, 336 px on a phone)
+    await expect(plus).toBeVisible();
+    const { headingBox, plusBox } = await page.evaluate(() => {
+      const box = (selector) => {
+        const { x, y, height } = document.querySelector(`[data-trip-people-part="who"] ${selector}`).getBoundingClientRect();
+        return { x, y, height };
+      };
+      return { headingBox: box('[data-ticket-part-heading]'), plusBox: box('[data-trip-add-companion]') };
+    });
+    expect(Math.abs(plusBox.y + plusBox.height / 2 - (headingBox.y + headingBox.height / 2))).toBeLessThan(4);
+    expect(plusBox.x).toBeGreaterThan(headingBox.x);
+
+    await plus.click();
+    const box = page.getByRole('textbox', { name: 'Someone who came along' });
+    await expect(box).toBeFocused();
+    await box.fill('Lena');
+    await box.press('Enter');
+    await expect(people.locator('[data-trip-companion="Lena"]')).toBeVisible();
+    // The box stays open, empty, for the next
+    await expect(box).toHaveValue('');
+    await expect(box).toBeFocused();
+    await box.fill('Tom');
+    await page.getByRole('button', { name: 'Add this person' }).click();
+    await expect(people.locator('[data-trip-companion]')).toHaveText(['Lena', 'Tom']);
+    // The plus is a red cross while the box is open; it closes it
+    await page.getByRole('button', { name: 'Stop adding people' }).click();
+    await expect(box).toHaveCount(0);
+
+    // Kept: they're there after a reload, after the map's travellers
+    await page.reload();
+    await expect(page.getByRole('group', { name: 'Who went' }).locator('[data-trip-companion]')).toHaveText(['Lena', 'Tom']);
+    await page.getByRole('button', { name: 'Take Lena off the trip' }).click();
+    await expect(page.getByRole('group', { name: 'Who went' }).locator('[data-trip-companion]')).toHaveText(['Tom']);
+  });
+
+  // 21 Dec 2026, the user's wish: "add the country/s and contenent/s to the hero below the title"
+  test('the trip’s countries and continents are under its title', { tag: '@phone' }, async ({ page }) => {
+    await openTrip(page, 'trip-world');
+    const header = page.locator('[data-trip-header]');
+    const places = header.locator('[data-trip-places]');
+    await expect(places.locator('[data-trip-countries]')).toHaveText('Morocco, Jordan, Tanzania, South Africa, India, Malaysia, New Zealand, Mexico and Cuba');
+    await expect(places.locator('[data-trip-continents]')).toHaveText('Africa, Asia, Oceania and North America');
+    const title = await header.getByRole('heading', { level: 1 }).boundingBox();
+    const placesBox = await places.boundingBox();
+    const dates = await header.locator('[data-trip-dates]').boundingBox();
+    expect(placesBox.y).toBeGreaterThan(title.y + title.height - 1);
+    expect(dates.y).toBeGreaterThan(placesBox.y + placesBox.height - 1);
+    // Never wider than the page on a phone
+    const width = await page.evaluate(() => document.documentElement.clientWidth);
+    expect(placesBox.x + placesBox.width).toBeLessThanOrEqual(width);
+  });
+
   // 19 Dec 2026, the user's wish: "The header needs restyling as well to match the theme. Check out
   // the other pages": its top on the page's own paper, who's on it on a card under it
   test('the trip’s top is on the page’s paper, as the other pages’ tops, who went on a card under it', { tag: '@phone' }, async ({ page }) => {
@@ -304,32 +389,93 @@ test.describe('Trips', () => {
     expect((await people.boundingBox()).y).toBeGreaterThan((await header.boundingBox()).y + (await header.boundingBox()).height - 1);
   });
 
-  // 15 Dec 2026, the user's report: "on this page i have no way to see my other trips or planned trips"
-  test('“All trips” lists the map’s trips, coming up and past, and opens another', { tag: '@phone' }, async ({ page }) => {
+  // 21 Dec 2026, the user's wish: "this page should have a image on the right in the hero taken from
+  // the trips photo list, a random one each time"
+  test('the trip’s top has one of its own photos on a print, beside the title on a wide screen', { tag: '@phone' }, async ({ page }) => {
+    await openTrip(page, 'trip-italy');
+    const header = page.locator('[data-trip-header]');
+    const title = header.getByRole('heading', { level: 1, name: 'Italian summer' });
+    await expect(title).toBeVisible();
+    const print = header.locator('[data-trip-hero-photo]');
+    await expect(print.locator('img')).toBeVisible();
+    // One of the trip's photos, its picture loaded, under its postmark
+    await expect(print).toHaveAttribute('data-trip-hero-photo', /.+/);
+    await expect.poll(() => print.locator('img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect(print.locator('[data-trip-hero-postmark]')).toBeVisible();
+    // and the photo's country's stamp, where its country has one (22 Dec 2026, the user's wish),
+    // never past the screen's side
+    const stamp = print.locator('[data-trip-hero-stamp]');
+    if (await stamp.count()) {
+      await expect(stamp).toBeVisible();
+      const stampBox = await stamp.boundingBox();
+      expect(stampBox.x).toBeGreaterThanOrEqual(0);
+    }
+    // Beside the title on a wide screen, under it on a phone
+    const titleBox = await title.boundingBox();
+    const printBox = await print.boundingBox();
+    if (page.viewportSize().width >= 1024) expect(printBox.x).toBeGreaterThan(titleBox.x + titleBox.width / 2);
+    else expect(printBox.y).toBeGreaterThan(titleBox.y);
+    // Its postmark never makes the page wider than the screen (21 Dec 2026: on a phone it hung
+    // 4px past the edge, and the photo viewer opened 4px wider than its photo)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
+  // 15 Dec 2026, the user's report: "on this page i have no way to see my other trips or planned
+  // trips"; since 21 Dec 2026 (the user's wish: "a new page for all trips. That we go to if we
+  // click the button on the individual trip page") a page of its own, no longer a dialog
+  test('“All trips” opens the map’s trips page: coming up and past, each a ticket opening its trip', { tag: '@phone' }, async ({ page }) => {
     await openTrip(page, 'trip-italy');
     await expect(page.getByRole('heading', { level: 1, name: 'Italian summer' })).toBeVisible();
-    await page.getByRole('navigation', { name: 'Trips' }).getByRole('button', { name: 'All trips' }).click();
-    const list = page.getByRole('dialog', { name: `Trips on ${HOME_MAP}` });
-    // Over the site bar: its title and close stamp are what's on top (19 Dec 2026, the user's
-    // report: inside the page the bar covered them). Measured afresh until the dialog has settled
-    // as it opens; a bar over them never settles
-    for (const part of [list.getByRole('heading', { level: 2 }), list.getByRole('button', { name: 'Close' })]) {
-      await expect
-        .poll(async () => {
-          const box = await part.boundingBox();
-          if (!box || box.y < 0) return false;
-          return part.evaluate((el, [x, y]) => el.contains(document.elementFromPoint(x, y)), [box.x + box.width / 2, box.y + box.height / 2]);
-        })
-        .toBe(true);
-    }
-    await expect(list.getByRole('heading', { name: 'Coming up' })).toBeVisible();
-    await expect(list.getByRole('heading', { name: 'Past trips' })).toBeVisible();
-    await expect(list.locator('[aria-current="page"]')).toContainText('Italian summer');
-    await expect(list.locator('[data-trip-group="coming"]')).toContainText('Japan in spring');
-    await list.getByRole('link', { name: /Japan in spring/ }).click();
-    await expect(list).toBeHidden();
+    await page.getByRole('navigation', { name: 'Trips' }).getByRole('link', { name: 'All trips' }).click();
+    await expect(page).toHaveURL(/\/maps\/map-home\/trips$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'All trips' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-map-trips-header]')).toContainText(HOME_MAP);
+    await expect(page.locator('[data-map-trips-summary]')).toHaveText(/^15 trips: \d+ coming up, \d+ past\.$/);
+    await expect(page.getByRole('heading', { level: 2, name: /^Coming up/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: /^Past trips/ })).toBeVisible();
+    await expect(page.locator('[data-trip-group="coming"]')).toContainText('Japan in spring');
+    await expect(page.locator('[data-trip-group="past"]')).toContainText('Italian summer');
+    await expect(page.locator('[data-map-trip]')).toHaveCount(15);
+    // A ticket with its status stamped and its fields
+    const japan = page.locator('[data-map-trip="trip-japan"]');
+    await expect(japan.locator('[data-trip-ticket-status]')).toHaveText('Planning');
+    await expect(japan.locator('[data-trip-field="where"] dd')).toHaveText('Japan');
+    // Anywhere on the ticket opens it
+    await japan.scrollIntoViewIfNeeded();
+    const box = await japan.boundingBox();
+    await page.mouse.click(box.x + box.width - 20, box.y + box.height - 20);
     await expect(page).toHaveURL(/\/trips\/trip-japan$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Japan in spring' })).toBeVisible();
+  });
+
+  // 21 Dec 2026, the user's wish: "add a see page button on the modal as well to go from the map
+  // to the full page"
+  test('the map’s trips panel goes to the trips page', async ({ page }) => {
+    await openMap(page);
+    const panel = await openTrips(page);
+    await panel.getByRole('link', { name: 'See the trips page' }).click();
+    await expect(page).toHaveURL(/\/maps\/map-home\/trips$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'All trips' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-map-trip]')).toHaveCount(15);
+    // And back to the map
+    await page.locator('[data-map-trips-back]').click();
+    await expect(page).toHaveURL(/\/maps\/map-home$/);
+  });
+
+  // 21 Dec 2026, the user's wish: a link in the footer's "Your map"
+  test('the footer’s “Trips” opens your own map’s trips page', async ({ page }) => {
+    await openTrip(page, 'trip-italy');
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Trips', exact: true }).click();
+    await expect(page).toHaveURL(/\/trips$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'All trips' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-map-trips-header]')).toContainText(HOME_MAP);
+    await expect(page.locator('[data-map-trip]')).toHaveCount(15);
+    await expect(page.locator('[data-map-trips-back]')).toHaveAttribute('href', '/map');
+    // The banner back to the map at its foot (21 Dec 2026, the user's wish)
+    const banner = page.locator('section[data-call-to-action]');
+    await banner.scrollIntoViewIfNeeded();
+    await expect(banner.getByRole('heading', { level: 2, name: 'Back to the map' })).toBeVisible();
+    await expect(banner.locator('a').first()).toHaveAttribute('href', '/map');
   });
 
   // 15 Dec 2026, the user's wish: a stop's arrows stood one above the other and "Edit" and
@@ -391,7 +537,6 @@ test.describe('Trips', () => {
     await expect(page.getByRole('button', { name: 'Edit trip' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Delete trip' })).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Add a stop' }).click();
     await addStop(page, 'Portugal', 'Sintra');
     await expect(stopItems(page)).toHaveText([/Portugal — Tower of Belém, Lisbon/, /Portugal — Sintra/]);
   });

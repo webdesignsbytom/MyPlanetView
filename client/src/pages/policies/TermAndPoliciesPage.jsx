@@ -95,6 +95,7 @@ function TermAndPoliciesPage() {
 
           <div className='grid min-w-0 content-start gap-4 lg:gap-2 xl:col-start-1 xl:row-start-2'>
             <PaperCard
+              strip
               id='terms-and-conditions'
               title='Terms & Conditions'
               titleId='terms-and-conditions-title'
@@ -107,6 +108,7 @@ function TermAndPoliciesPage() {
             </PaperCard>
 
             <PaperCard
+              strip
               id='privacy-policy'
               title='Privacy & Data'
               titleId='privacy-title'

@@ -5,7 +5,7 @@ import { COUNTRIES_SECTION } from '@/utils/countries/countryRoutes';
 import { CHEVRON_RIGHT_ICON } from '@/utils/data/svgIcons';
 // Components
 import SvgIcon from '@/components/common/SvgIcon';
-import SiteStamp from '@/components/site/SiteStamp';
+import SiteName from '@/components/site/SiteName';
 // Styles
 import '@/styles/signUpLab.css';
 
@@ -30,7 +30,7 @@ export default function SignUpSample({ look }) {
   return (
     <div data-site-bar='' className='rounded-lg'>
       <span className='wordmark'>
-        <SiteStamp />
+        <SiteName />
       </span>
       <nav aria-label={`Sign Up sample: ${look.name}`}>
         <ul>

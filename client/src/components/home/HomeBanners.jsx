@@ -1,0 +1,52 @@
+import React from 'react';
+// Context
+import { useAuth } from '@/auth/AuthContext';
+// Constants
+import { MAP_PAGE_URL, PRICING_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
+// Data
+import { homeCta, homeFree } from '@/utils/data/homeData';
+// Utils
+import { homeShot } from '@/utils/home/homeShots';
+// Components
+import CallToAction from '@/components/common/CallToAction';
+
+/**
+ * "Your map is free" between the features (21 Dec 2026, the user's wish: "stress the free map"):
+ * the site's ticket banner (common/CallToAction) with the world map, every country visited
+ * starred, on its right. Signed in it opens the map. The first render is signed out, as the
+ * pre-rendered page is.
+ */
+export function HomeFree() {
+  const { user } = useAuth();
+  const world = homeShot('world');
+  return (
+    <CallToAction
+      name='home-free'
+      headingId='home-free-heading'
+      kicker={homeFree.kicker}
+      title={homeFree.title}
+      text={homeFree.text}
+      link={user ? { to: MAP_PAGE_URL, label: homeFree.linkSignedIn } : { to: SIGN_UP_PAGE_URL, label: homeFree.link }}
+      secondLink={{ to: PRICING_PAGE_URL, label: homeFree.secondLink }}
+      picture={world ? { ...world, position: 'center' } : null}
+    />
+  );
+}
+
+/**
+ * The page's foot: every page's banner back to the map (common/CallToAction, a compass on an old
+ * map), to start a map or, signed in, to open it, and to the plans.
+ */
+export function HomeCta() {
+  const { user } = useAuth();
+  return (
+    <CallToAction
+      name='home-cta'
+      headingId='home-cta-heading'
+      title={user ? homeCta.signedInTitle : homeCta.title}
+      text={user ? homeCta.signedInText : homeCta.text}
+      link={user ? { to: MAP_PAGE_URL, label: homeCta.linkSignedIn } : { to: SIGN_UP_PAGE_URL, label: homeCta.link }}
+      secondLink={{ to: PRICING_PAGE_URL, label: homeCta.secondLink }}
+    />
+  );
+}

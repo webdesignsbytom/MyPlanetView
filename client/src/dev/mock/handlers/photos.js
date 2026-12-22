@@ -2,7 +2,8 @@
 import { deny, fail, ok, route } from '../mockAdapter';
 import { placeOnMap } from '@/utils/map/ukNations';
 import { getDb } from '../store';
-import { atLeast, canSeePhoto, countryExists, landmarkById, mapRole, markVisited, photoDetail, photoRole } from '../views';
+import { atLeast, canSeePhoto, countryExists, datePhotoPlace, landmarkById, mapRole, markPhotoPlace, photoDetail, photoRole } from '../views';
+import { photoDay } from '../photoDay';
 import { POSITION_FIELD, firstPosition, movePhotoAfter, setShotAt } from '../photoOrder';
 import { VIDEO_MESSAGES, countryCapDetails, countryCapProblem } from '../plans';
 import { parsePhotoTags } from '@/utils/photos/photoTags';
@@ -69,6 +70,12 @@ export function registerPhotoRoutes() {
       if (!atLeast(mapRole(db.maps.find((m) => m.id === photo.mapId)), 'EDITOR')) return fail(403, 'Only the map’s editors can move photos between trips.');
       if (body.tripId && !db.trips.some((t) => t.id === body.tripId && t.mapId === photo.mapId)) return fail(400, 'That trip is not on this map.');
     }
+    // The day it was taken dates its country's first visit, when it comes to a country or its
+    // date changes, as the server (../photoDay.js; 22 Dec 2026)
+    const newDate = body.takenAt !== undefined && Boolean(body.takenAt);
+    const newCountry = Boolean(newCode) && newCode !== (photo.countryCode || null);
+    const day = newCountry || newDate ? photoDay({ takenOn: body.takenOn, takenAt: body.takenAt !== undefined ? body.takenAt || null : photo.takenAt }) : null;
+    let newPlace = null;
     if (body.caption !== undefined) photo.caption = typeof body.caption === 'string' && body.caption.trim() ? body.caption.trim().slice(0, 500) : null;
     if (tags.value) photo.tags = tags.value;
     if (body.takenAt !== undefined) {
@@ -86,14 +93,17 @@ export function registerPhotoRoutes() {
         photo.ukNation = null;
         photo.countryPosition = firstPosition(db.photos, 'country', photo);
       }
-      markVisited(photo.mapId, code, 'PHOTO');
+      newPlace = markPhotoPlace(photo.mapId, code, day);
+    } else if (day) {
+      // A new date on a photo that stays in its country dates that one's visit, never marking it
+      datePhotoPlace(photo.mapId, photo.countryCode, day);
     }
     if (body.tripId !== undefined) {
       const moved = (body.tripId || null) !== (photo.tripId || null);
       photo.tripId = body.tripId || null;
       if (moved && photo.tripId) photo.tripPosition = firstPosition(db.photos, 'trip', photo);
     }
-    return ok({ photo: photoDetail(photo, role) });
+    return ok({ photo: photoDetail(photo, role), newPlace });
   });
 
   // Rearranging a gallery, as the server: the country's gallery needs editor on the map,

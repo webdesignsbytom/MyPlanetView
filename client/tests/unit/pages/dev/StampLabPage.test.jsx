@@ -1,0 +1,81 @@
+import React from 'react';
+import { describe, expect, it } from 'vitest';
+import { fireEvent, waitFor } from '@testing-library/react';
+import StampLabPage from '@/pages/dev/StampLabPage';
+import { LOADING_STAMPS } from '@/components/common/passportStampArt';
+import { STAMP_SHAPES } from '@/utils/passport/passportBook';
+import { DEV_STAMP_LAB_PAGE_URL } from '@/utils/constants/routes';
+import { onlyMain, renderPage } from '../renderPage';
+
+const section = (id) => document.querySelector(`[data-stamp-section="${id}"]`);
+const tiles = (id) => section(id).querySelectorAll('[data-stamp-tile]');
+
+// 22 Dec 2026, the user's wish: "a dev page with all the stamps we have anywhere on the site grouped by type"
+describe('StampLabPage (dev server only)', () => {
+  it('has one main, labelled by its h1, and is never indexed', async () => {
+    renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
+    const { count, main, id } = onlyMain();
+    expect(count).toBe(1);
+    expect(id).toBe('main-content');
+    expect(main.getAttribute('aria-labelledby')).toBe('stamp-lab-heading');
+    expect(document.querySelectorAll('h1')).toHaveLength(1);
+    await waitFor(() => expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('noindex,nofollow'));
+  });
+
+  // 22 Dec 2026, the user's wish: "at the top of the new dev page add one style in each style or section for review"
+  it('starts with one stamp from each group, named by its group', () => {
+    renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
+    const first = document.querySelector('[data-stamp-section]');
+    expect(first.dataset.stampSection).toBe('one-of-each');
+    const groupNames = [...document.querySelectorAll('nav[aria-label="Kinds of stamp"] button')].map((button) => button.textContent);
+    const names = [...tiles('one-of-each')].map((tile) => tile.querySelector('figcaption strong').textContent);
+    expect(names).toEqual(groupNames);
+    // Each tile draws a stamp and says which one
+    for (const tile of tiles('one-of-each')) {
+      expect(tile.querySelector('svg, img'), tile.dataset.stampTile).not.toBeNull();
+      expect(tile.querySelector('figcaption span').textContent, tile.dataset.stampTile).not.toBe('');
+    }
+  });
+
+  it('groups the stamps by kind, each named with where it is used, with a button to each group', () => {
+    renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
+    const groups = [...document.querySelectorAll('[data-stamp-section]')]
+      .map((group) => group.dataset.stampSection)
+      .filter((id) => id !== 'one-of-each');
+    expect(groups).toEqual([
+      'postmarks',
+      'gold-postmarks',
+      'rubber-stamps',
+      'country-stamps',
+      'passport-stamps',
+      'airport-stamps',
+      'site-stamps',
+    ]);
+    // Icons drawn round (the moments', the stamp loader's, close, menu, cookies) and the Wonders
+    // travel posters aren't stamps (22 Dec 2026, the user's word: "these are not stamps they are icons")
+    expect(document.querySelector('[data-stamp-tile="Icon stamp"], [data-stamp-tile="Cookies"], [data-stamp-tile^="Postage stamp"]')).toBeNull();
+    // A button for each group, in the same order
+    const buttons = [...document.querySelectorAll('nav[aria-label="Kinds of stamp"] button')];
+    expect(buttons).toHaveLength(groups.length);
+    for (const id of groups) {
+      expect(section(id).querySelector('h2')).not.toBeNull();
+      expect(tiles(id).length, id).toBeGreaterThan(0);
+      for (const tile of tiles(id)) expect(tile.querySelector('figcaption strong').textContent, id).not.toBe('');
+    }
+    // Every country stamp, and a landmark stamp of every shape
+    // and a country guide's two city stamps
+    expect(tiles('country-stamps')).toHaveLength(LOADING_STAMPS.length + 2);
+    expect(section('country-stamps').querySelector('[data-stamp-tile="City stamp · LUANDA"]')).not.toBeNull();
+    expect(section('passport-stamps').textContent).toContain(`Landmark stamp · ${STAMP_SHAPES[0]}`);
+    // The postmarks the pages draw, and each word path's id its own
+    expect(section('postmarks').textContent).toContain('SAFE · TRAVELS');
+    expect(section('postmarks').textContent).toContain('PASSPORT · CONTROL');
+    const ids = [...document.querySelectorAll('path[id]')].map((path) => path.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    // A button scrolls its group into view
+    const scrolled = [];
+    for (const id of groups) document.getElementById(id).scrollIntoView = () => scrolled.push(id);
+    fireEvent.click(buttons[3]);
+    expect(scrolled).toEqual(['country-stamps']);
+  });
+});

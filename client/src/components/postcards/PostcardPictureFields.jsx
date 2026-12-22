@@ -1,7 +1,7 @@
 import React, { useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 // Icons
-import { FaCheck, FaLock } from 'react-icons/fa';
+import { FaCamera, FaCheck, FaCity, FaLandmark, FaLock, FaMountain } from 'react-icons/fa';
 // Hooks
 import useLandmarkPhotos from '@/hooks/useLandmarkPhotos';
 import usePhotoPage from '@/hooks/usePhotoPage';
@@ -16,11 +16,16 @@ import { POSTCARD_PHOTO_TABS, isFreePhotoGroup } from '@/utils/postcards/postcar
 import { landmarkPhotoInfo } from '@/utils/map/landmarkPhotoInfo';
 import { isPictureFile, photoAsBlob, uploadPostcardPicture } from '@/utils/postcards/uploadPostcardPicture';
 import { photoLabel } from '@/utils/photos/photoLabel';
-import { PHOTO_TAB, PHOTO_TABS, PHOTO_TAB_OFF, PHOTO_TAB_ON } from '@/utils/layout/tabStyles';
+import { postcardChoice } from '@/utils/postcards/postcardLook';
+import { PHOTO_CHOSEN_RING, PHOTO_FRAME } from '@/utils/photos/photoTile';
 
+// Each tab's icon: a city, the wilderness, a landmark, your own photo
+const TAB_ICONS = { c: FaCity, w: FaMountain, l: FaLandmark, own: FaCamera };
 const PICTURE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp';
-const TILE = 'relative grid aspect-[3/2] w-full overflow-hidden border-4 bg-poster-cream shadow-paper';
-const OWN_TILE = 'relative grid aspect-square w-full overflow-hidden border-4 bg-poster-cream shadow-paper';
+// Each photo in the site's white photo frame, a chosen one with a white ring outside it (PHOTO_CHOSEN_RING)
+// (21 Dec 2026, the user's wish: every photo's frame white, never cream or red)
+const TILE = `relative grid aspect-[3/2] w-full overflow-hidden border-4 ${PHOTO_FRAME} shadow-paper`;
+const OWN_TILE = `relative grid aspect-square w-full overflow-hidden border-4 ${PHOTO_FRAME} shadow-paper`;
 
 // One of the place's photos on the map, or one from the device, sent for the card's front;
 // "Tagged" narrows them to one of the map's tags (docs/API.md "Photo tags and search"; 15 Dec 2026)
@@ -49,9 +54,14 @@ function OwnPhotoField({ photoFilters, picture, onPicture, disabled }) {
       <p id={`${uid}-label`} className='text-sm font-medium'>
         Your photo
       </p>
-      {photoFilters ? <TagFilterSelect source={photoFilters} value={tag} onChange={setTag} /> : null}
+      {photoFilters ? <TagFilterSelect wide source={photoFilters} value={tag} onChange={setTag} /> : null}
       {picture?.previewUrl ? (
-        <img src={picture.previewUrl} alt='The photo on your postcard' className='max-h-40 w-full border-2 border-poster-brown bg-field object-contain' data-postcard-own-photo='' />
+        <img
+          src={picture.previewUrl}
+          alt='The photo on your postcard'
+          className='max-h-40 w-auto max-w-full justify-self-center border-4 border-photo-white bg-photo-white shadow-paper'
+          data-postcard-own-photo=''
+        />
       ) : null}
       {offered.length ? (
         <ul className='grid grid-cols-4 gap-2 sm:grid-cols-6' aria-label='Your photos from here'>
@@ -65,7 +75,7 @@ function OwnPhotoField({ photoFilters, picture, onPicture, disabled }) {
                   disabled={disabled || state.busy}
                   onClick={() => send(() => photoAsBlob(photo.displayUrl || photo.thumbUrl), photo.id)}
                   data-postcard-photo={photo.id}
-                  className={`${OWN_TILE} disabled:cursor-wait ${on ? 'border-poster-red' : 'border-poster-cream'}`}
+                  className={`${OWN_TILE} disabled:cursor-wait ${on ? PHOTO_CHOSEN_RING : ''}`}
                 >
                   <img src={photo.thumbUrl || photo.displayUrl} alt='' loading='lazy' draggable={false} className='h-full w-full object-cover' />
                   <span className='sr-only'>Use {photoLabel(photo)}</span>
@@ -120,7 +130,7 @@ function PhotoTile({ item, photos, chosen, locked, disabled, onChoose }) {
         disabled={disabled || locked}
         onClick={() => onChoose(item)}
         data-postcard-pick={item.landmark.slug}
-        className={`${TILE} disabled:cursor-not-allowed ${chosen ? 'border-poster-red' : 'border-poster-cream'} ${locked ? 'opacity-60' : ''}`}
+        className={`${TILE} disabled:cursor-not-allowed ${chosen ? PHOTO_CHOSEN_RING : ''} ${locked ? 'opacity-60' : ''}`}
       >
         {info ? <img src={info.webp} alt='' loading='lazy' draggable={false} className='h-full w-full object-cover' /> : null}
         <span className='sr-only'>
@@ -184,13 +194,15 @@ function PostcardPictureFields({ items, choice, onChoose, picture, onPicture, pa
 
   return (
     <div className='grid gap-3'>
-      <p id={`${uid}-label`} className='text-sm font-medium'>
+      {/* Its ticket names it (PostcardPartTicket) */}
+      <p id={`${uid}-label`} className='sr-only'>
         The photo on the front
       </p>
-      <div role='group' aria-labelledby={`${uid}-label`} className={PHOTO_TABS}>
+      <div role='group' aria-labelledby={`${uid}-label`} className='grid grid-cols-2 gap-2'>
         {tabs.map((t) => {
           const count = t.value === 'own' ? null : byGroup[t.value].length;
           const isLocked = paidCards === false && !t.free;
+          const TabIcon = TAB_ICONS[t.value];
           return (
             <button
               key={t.value}
@@ -201,9 +213,9 @@ function PostcardPictureFields({ items, choice, onChoose, picture, onPicture, pa
                 if (isLocked && upgrade.available) openUpgrade();
               }}
               data-postcard-tab={t.value}
-              className={`${PHOTO_TAB} ${tab === t.value ? PHOTO_TAB_ON : PHOTO_TAB_OFF}`}
+              className={postcardChoice(tab === t.value)}
             >
-              {isLocked ? <FaLock aria-hidden='true' className='text-xs' /> : null}
+              {isLocked ? <FaLock aria-hidden='true' className='text-xs' data-postcard-lock='' /> : <TabIcon aria-hidden='true' className='text-sm' />}
               <span>{t.label}</span>
               {count ? <span className='text-xs font-normal'>({count})</span> : null}
             </button>
@@ -225,8 +237,8 @@ function PostcardPictureFields({ items, choice, onChoose, picture, onPicture, pa
                 disabled={disabled}
                 onClick={() => onChoose({ kind: 'COUNTRY', landmarkId: null, landmark: null })}
                 data-postcard-pick='poster'
-                className={`${TILE} place-items-center px-2 text-center font-travel text-sm uppercase ${
-                  choice.kind === 'COUNTRY' && !choice.landmarkId ? 'border-poster-red' : 'border-poster-cream'
+                className={`${TILE} place-items-center px-2 text-center font-travel text-sm uppercase text-photo-ink ${
+                  choice.kind === 'COUNTRY' && !choice.landmarkId ? PHOTO_CHOSEN_RING : ''
                 }`}
               >
                 Its travel poster

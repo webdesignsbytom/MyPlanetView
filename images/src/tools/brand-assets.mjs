@@ -10,10 +10,8 @@
 // - client/public/brand/logo.png: the whole logo, 480×320, for the emails and the
 //   structured data's `logo` (LogoUrl, constants.js);
 // - client/public/brand/og-default.jpg: the 1200×630 share image;
-// - client/public/favicon/: favicon.ico (16–64), favicon-96x96.png and favicon.svg are the
-//   emblem's star, the one part still legible at 16–32 px; apple-touch-icon.png (180) and
-//   the manifest's 192, 512 and maskable 512 are the whole logo on parchment (the maskable
-//   one inside the safe circle, 80% of the width).
+// The favicons and the phone icons (client/public/favicon/) are the site's round stamp since 22
+// Dec 2026, made by images/src/tools/stamp-icons.mjs, not from the logo.
 //
 // The emblem's square is measured on this artwork: a new logo needs EMBLEM moved.
 import fs from 'node:fs/promises';
@@ -25,7 +23,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const SRC = path.resolve(process.argv[2] || path.join(ROOT, 'my-planet-view-logo.png'));
 const BRAND_SRC = path.join(ROOT, 'client/src/assets/images/brand');
 const BRAND_PUBLIC = path.join(ROOT, 'client/public/brand');
-const FAVICON = path.join(ROOT, 'client/public/favicon');
 
 // The site's colours (client/src/styles/index.css): --poster-paper, --poster-red,
 // --poster-brown
@@ -50,37 +47,6 @@ async function save(file, buffer) {
 
 const logoAt = (width) => sharp(SRC).resize({ width }).png().toBuffer();
 const emblemAt = (size) => sharp(SRC).extract(EMBLEM).resize(size, size).png().toBuffer();
-
-// `content` centred on a square of parchment
-async function onParchment(size, content) {
-  return sharp({ create: { width: size, height: size, channels: 4, background: PARCHMENT } })
-    .composite([{ input: content, gravity: 'center' }])
-    .flatten({ background: PARCHMENT })
-    .png({ compressionLevel: 9 })
-    .toBuffer();
-}
-
-// An .ico holding PNG images (every browser since IE Vista reads them)
-function icoFrom(pngs) {
-  const header = Buffer.alloc(6 + 16 * pngs.length);
-  header.writeUInt16LE(0, 0);
-  header.writeUInt16LE(1, 2);
-  header.writeUInt16LE(pngs.length, 4);
-  let offset = header.length;
-  pngs.forEach(({ size, data }, i) => {
-    const at = 6 + 16 * i;
-    header.writeUInt8(size >= 256 ? 0 : size, at);
-    header.writeUInt8(size >= 256 ? 0 : size, at + 1);
-    header.writeUInt8(0, at + 2);
-    header.writeUInt8(0, at + 3);
-    header.writeUInt16LE(1, at + 4);
-    header.writeUInt16LE(32, at + 6);
-    header.writeUInt32LE(data.length, at + 8);
-    header.writeUInt32LE(offset, at + 12);
-    offset += data.length;
-  });
-  return Buffer.concat([header, ...pngs.map((p) => p.data)]);
-}
 
 async function main() {
   const meta = await sharp(SRC).metadata();
@@ -117,28 +83,6 @@ async function main() {
     path.join(BRAND_PUBLIC, 'og-default.jpg'),
     await sharp(frame).composite([{ input: ogLogo, gravity: 'center' }]).jpeg({ quality: 85, mozjpeg: true }).toBuffer(),
   );
-
-  // Favicons: the star
-  const icoPngs = [];
-  for (const size of [16, 24, 32, 48, 64]) icoPngs.push({ size, data: await sharp(await emblemAt(size)).png({ compressionLevel: 9 }).toBuffer() });
-  await save(path.join(FAVICON, 'favicon.ico'), icoFrom(icoPngs));
-  await save(path.join(FAVICON, 'favicon-96x96.png'), await sharp(await emblemAt(96)).png({ compressionLevel: 9 }).toBuffer());
-  const svgPng = (await sharp(await emblemAt(192)).png({ compressionLevel: 9 }).toBuffer()).toString('base64');
-  await save(
-    path.join(FAVICON, 'favicon.svg'),
-    Buffer.from(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><image width="192" height="192" href="data:image/png;base64,${svgPng}"/></svg>\n`,
-    ),
-  );
-
-  // App icons: the whole logo on parchment (iOS fills transparency with black)
-  const iconWith = async (size, logoWidth) => onParchment(size, await logoAt(logoWidth));
-  await save(path.join(FAVICON, 'apple-touch-icon.png'), await iconWith(180, 168));
-  await save(path.join(FAVICON, 'web-app-manifest-192x192.png'), await iconWith(192, 180));
-  await save(path.join(FAVICON, 'web-app-manifest-512x512.png'), await iconWith(512, 480));
-  // Maskable: everything inside the safe circle (radius 40% of the width). A 3:2 box of
-  // width w reaches 0.601w from its centre, so w ≤ 0.4 × 512 / 0.601 = 340
-  await save(path.join(FAVICON, 'web-app-manifest-maskable-512x512.png'), await iconWith(512, 340));
 
   console.log(`From ${path.relative(ROOT, SRC) || SRC}:`);
   for (const line of written) console.log(`  ${line}`);

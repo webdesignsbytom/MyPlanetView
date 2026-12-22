@@ -48,6 +48,19 @@ const run = (check, method, headers) => {
 describe('createOriginCheck', () => {
   const check = createOriginCheck(['https://app.example']);
 
+  // Audit 2 (22 Dec 2026), S2: a join or game code in the address never reaches the log
+  it.each([
+    ['/api/challenges/join/ABCD2345EFGH?x=1', { Origin: EVIL }],
+    ['/api/guess/ABCD2345EFGH/plays', { 'Sec-Fetch-Site': 'cross-site' }],
+  ])('logs %s with its code taken out', (url, headers) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const req = { ...fakeReq('POST', headers), originalUrl: url };
+    check(req, fakeRes(), vi.fn());
+    const logged = warn.mock.calls.flat().join(' ');
+    expect(logged).toContain(':code');
+    expect(logged).not.toContain('ABCD2345EFGH');
+  });
+
   it.each(['POST', 'PUT', 'PATCH', 'DELETE'])('refuses %s from an origin not on the list', (method) => {
     const { next, res } = run(check, method, { Origin: EVIL });
     expect(next).not.toHaveBeenCalled();

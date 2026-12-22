@@ -53,6 +53,11 @@ describe('spotFitsPlace', () => {
     // The South Pole is in Antarctica
     ['the South Pole in Antarctica', { latitude: -90, longitude: 0 }, 'AQ', true],
     ['the South Pole itself', { latitude: -90, longitude: 0 }, 'XS', true],
+    // The North Pole's spot is anywhere in its last degree; Svalbard is Norway's
+    ['the North Pole itself', { latitude: 90, longitude: 0 }, 'XN', true],
+    ['the North Pole’s last degree', { latitude: 89.3, longitude: -120 }, 'XN', true],
+    ['short of the North Pole’s last degree', { latitude: 88.9, longitude: 45 }, 'XN', false],
+    ['Svalbard at the North Pole', { latitude: 78.22, longitude: 15.65 }, 'XN', false],
     // A region's land is its country's (a moment's place is never a region: placeOnMap makes
     // it the country), so Waikiki fits the US, and the region's own code finds no shape
     ['Waikiki in the US', { latitude: 21.2793, longitude: -157.8292 }, 'US', true],

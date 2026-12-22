@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1835)
 M['strata'] = layered('moherStrata', ['#35312e', '#8c7c66', '#3d3733', '#a08d72', '#2f2b29', '#7a6b58'], scale=5.0, distortion=0.4, rough=0.85, bump=0.5, bump_scale=60, axis='Z', detail=2.0)
 M['clifftopGrass'] = material('clareGrass', '#5d9a42', 0.85, vary='#6ca64d', vary_scale=12, bump=0.3, bump_scale=120)
@@ -20,7 +20,7 @@ M['towerStone'] = masonry('obriensTower', '#8a857b', '#625e57', scale=200, rough
 
 S = 0.0075              # metres to the tile's units
 SEA = G + 0.03          # the sea's level
-RMAX = 1.46 / S         # the base's edge, in metres
+RMAX = (PLINTH_R - 0.01) / S     # the base's edge, in metres: the clifftop runs right out to it
 
 
 def smooth(t):
@@ -43,7 +43,6 @@ def P(x, y, z):
     return Vector((x * S, y * S, SEA + z * S))
 
 
-slab('sea', M['atlantic'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], G - 0.003, SEA, margin=0.015)
 BEFORE = set(bpy.data.objects)
 
 # ------------------------------------------------------------------ the clifftop: a grid of grass from the edge back to the base's rim
@@ -74,18 +73,27 @@ for a, b in zip(face_cols, face_cols[1:]):
     for k in range(12):
         bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
 finish('cliffFace', bm, M['strata'], smooth_sides=False)
-# the cut down the base's rim behind, and at both ends, so the clifftop is closed
-bm = bmesh.new()
-back = [tuple(pts[-1]) for pts in col_pts]
-for (a, b) in zip(back, back[1:]):
-    q = [bm.verts.new(a), bm.verts.new(b), bm.verts.new((b[0], b[1], SEA - 3.0 * S)), bm.verts.new((a[0], a[1], SEA - 3.0 * S))]
-    bm.faces.new(q)
-finish('cliffBack', bm, M['strata'], smooth_sides=False)
+# the clifftop's two ends, closed down into the sea
 for side, pts in ((0, col_pts[0]), (1, col_pts[-1])):
     bm = bmesh.new()
     ring = [bm.verts.new(p) for p in pts] + [bm.verts.new((p[0], p[1], SEA - 3.0 * S)) for p in reversed(pts)]
     bm.faces.new(ring)
     finish(f'cliffEnd{side}', bm, M['strata'], smooth_sides=False)
+
+
+# the sea, and the land under the clifftop: one piece with the base, so its rim is the Atlantic where the sea
+# meets it and the cliff's strata under the land, straight down to the wood
+X_LO, X_HI = XS[0], XS[-1]
+
+
+def on_land(xs, ys):
+    x, y = xs / S, ys / S
+    return X_LO <= x <= X_HI and y >= edge(x) + 1.5          # its step hidden behind the cliff's face, under the clifftop
+
+
+ground_tile(lambda xs, ys: (SEA - G) + ((top(xs / S, ys / S) - 0.15) * S if on_land(xs, ys) else 0.0),
+            [M['atlantic'], M['clifftopGrass'], M['strata']], lambda z, nz, xs, ys: 1 if on_land(xs, ys) else 0,
+            rings=340, segs=960, side=lambda z, xs, ys: 2 if on_land(xs * 0.995, ys * 0.995) else 0)
 
 # ------------------------------------------------------------------ the flagstone wall along the path, O'Brien's Tower, the sea stack
 FLAGS = bmesh.new()

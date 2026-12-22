@@ -7,6 +7,9 @@ import {
   canSendAgain,
   inCountry,
   memoryWords,
+  PHOTO_LINK_DAYS,
+  photoLinkExpiry,
+  photoLinkLive,
   photoLinkToken,
   pickAnniversary,
   pickMemory,
@@ -83,8 +86,33 @@ describe('signed links', () => {
     expect(tokenMatches(token, unsubscribeToken('user-1', 's3cret'))).toBe(true);
     expect(tokenMatches(token, unsubscribeToken('user-2', 's3cret'))).toBe(false);
     expect(tokenMatches(token, unsubscribeToken('user-1', 'other'))).toBe(false);
-    expect(tokenMatches(photoLinkToken('user-1', 's3cret'), token)).toBe(false);
+    expect(tokenMatches(photoLinkToken('user-1', 1_900_000_000, 's3cret'), token)).toBe(false);
     expect(tokenMatches(undefined, token)).toBe(false);
+  });
+
+  // Audit 2 (22 Dec 2026), S3: the email's photo link works for PHOTO_LINK_DAYS, its expiry signed
+  it('gives the photo link an expiry PHOTO_LINK_DAYS on, signed with the photo', () => {
+    const sent = new Date('2026-03-17T08:00:00Z');
+    const expires = photoLinkExpiry(sent);
+    expect(PHOTO_LINK_DAYS).toBe(30);
+    expect(expires).toBe(Math.floor(sent.getTime() / 1000) + 30 * 24 * 60 * 60);
+    const token = photoLinkToken('photo-1', expires, 's3cret');
+    expect(tokenMatches(token, photoLinkToken('photo-1', expires, 's3cret'))).toBe(true);
+    // A later expiry, or another photo, needs another signature
+    expect(tokenMatches(token, photoLinkToken('photo-1', expires + 1, 's3cret'))).toBe(false);
+    expect(tokenMatches(token, photoLinkToken('photo-2', expires, 's3cret'))).toBe(false);
+  });
+
+  it('counts a photo link live only before its expiry, and only a whole number of seconds', () => {
+    const now = new Date('2026-03-17T08:00:00Z');
+    const seconds = now.getTime() / 1000;
+    expect(photoLinkLive(String(seconds + 60), now)).toBe(true);
+    expect(photoLinkLive(seconds + 60, now)).toBe(true);
+    expect(photoLinkLive(String(seconds), now)).toBe(false);
+    expect(photoLinkLive(String(seconds - 60), now)).toBe(false);
+    for (const bad of [undefined, '', '1e12', '-5', '12.5', ['9999999999'], 'soon', '9999999999999']) {
+      expect(photoLinkLive(bad, now)).toBe(false);
+    }
   });
 });
 

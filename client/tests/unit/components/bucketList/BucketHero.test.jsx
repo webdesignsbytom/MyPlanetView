@@ -44,12 +44,14 @@ describe('BucketHero', () => {
     expect(second.getAttribute('class')).toContain('postmark-red');
     expect(second.textContent).toContain('ONE DAY');
     expect(second.textContent).toContain('SOMEDAY');
-    // A third, green, on the prints' left side by the skydive's print (20 Dec 2026, the user's wish)
-    const green = prints.querySelector('svg[data-bucket-postmark-third]');
-    expect(green.getAttribute('class')).toContain('postmark-green');
-    expect(green.getAttribute('class')).toContain('lg:left-[-6%]');
-    expect(green.textContent).toContain('ADVENTURE');
-    expect(green.textContent).toContain('AWAITS');
+    // A third, green, on the prints' left side by the skydive's print (20 Dec 2026, the user's wish):
+    // Peru's country stamp, for Machu Picchu (22 Dec 2026, the user's wish: "a combination of these
+    // country stamps and the little stamps")
+    expect(prints.querySelector('[data-bucket-postmark-third]')).toBeNull();
+    const peru = prints.querySelector('svg[data-bucket-stamp="PE"]');
+    expect(peru.getAttribute('class')).toContain('lg:left-[-6%]');
+    expect(peru.getAttribute('class')).toContain('stamp-cream-in-dark');
+    expect(peru.querySelector('[class*="stroke-poster-green"]')).not.toBeNull();
     // The user's wish: no photo credits in the hero (its photos need none)
     expect(container.textContent).not.toMatch(/Photos?:/);
     expect(container.querySelectorAll('a')).toHaveLength(0);

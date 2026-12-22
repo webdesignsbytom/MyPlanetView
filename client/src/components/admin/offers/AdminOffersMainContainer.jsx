@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 // Api
 import { getAdminOffers, updateOffer } from '@/api/offerAdminApi';
+// Icons
+import { FaPlane } from 'react-icons/fa';
 // Components
 import PaperCard from '@/components/common/PaperCard';
 import AppLink from '@/components/common/AppLink';
 import Button from '@/components/common/Button';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import OfferImportCard from './OfferImportCard';
 import OfferFilters from './OfferFilters';
 import OfferItem from './OfferItem';
@@ -137,9 +139,7 @@ function AdminOffersMainContainer() {
               {loadError}
             </p>
           ) : offers === null ? (
-            <div className='grid place-items-center py-4'>
-              <LoadingSpinner lg />
-            </div>
+            <PanelEmptyState busy shape='card' icon={<FaPlane />} title='Loading the offers…' />
           ) : (
             <>
               <p className='text-center text-sm font-semibold' id='admin-offers-count'>

@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1985)
 M['tuffC'] = layered('cappadociaTuff', ['#e6d3b3', '#dcc3a0', '#e9c9b0', '#d8b694'], scale=18.0, distortion=0.8, rough=0.95, bump=0.3, bump_scale=120)
 M['capC'] = material('basaltCap', '#6e6258', 0.9, vary='#5f554c', vary_scale=20, bump=0.4, bump_scale=120)
@@ -40,7 +40,7 @@ def H(x, y):
     return ground(x / S, y / S) * S * rim
 
 
-land = terrain('valley', H, [M['tuffC'], M['floorC']], lambda z, nz, x, y: 1 if (nz > 0.92 and z < 3.0 * S) else 0, rings=200, segs=500)
+land = ground_tile(H, [M['tuffC'], M['floorC']], lambda z, nz, x, y: 1 if (nz > 0.92 and z < 3.0 * S) else 0, rings=320, segs=900)    # the ground and the rim one piece
 BEFORE = set(bpy.data.objects)
 
 

@@ -30,7 +30,7 @@ function DailyHistory({ plays, today, models, failed = false, unit = 'km' }) {
   const shown = showAll ? entries : entries.slice(0, HISTORY_SHOWN);
 
   return (
-    <PaperCard title='Your game history' titleId='daily-history-title' kicker='Past landmarks' data-daily-history=''>
+    <PaperCard strip title='Your game history' titleId='daily-history-title' kicker='Past landmarks' data-daily-history=''>
       {!entries.length ? (
         <p data-daily-history-empty=''>Once you’ve played, your past landmarks are listed here: what each one was, and how you did.</p>
       ) : !ready ? (
@@ -41,9 +41,8 @@ function DailyHistory({ plays, today, models, failed = false, unit = 'km' }) {
         </div>
       ) : (
         <>
-          <p className='text-sm text-atlas-muted' data-daily-history-count=''>
-            {gamesWords(entries.length)}, newest first, kept in this browser.
-          </p>
+          {/* No line counting the games above the totals (21 Dec 2026, the user's wish): the
+              stamp says how many */}
           <DailyHistoryTotals totals={historyTotals(entries)} />
           <DailySquareKey unit={unit} />
           <ol id='daily-history-games' className='grid gap-3' aria-label='Your games'>

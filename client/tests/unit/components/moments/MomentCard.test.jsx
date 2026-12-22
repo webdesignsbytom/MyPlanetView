@@ -134,10 +134,12 @@ describe('MomentCard', () => {
   });
 
   // 16 Dec 2026, the user's wish: in a country's ticket only the landmarks are prints
-  it('frames its photos in cream, or with `plainPhotos` shows them alone', () => {
+  // 21 Dec 2026, the user's wish: every photo's frame white
+  it('frames its photos in white, or with `plainPhotos` shows them alone', () => {
     const framed = card({ onOpenPhoto: vi.fn() });
     const tile = screen.getByLabelText('Open photo 1 of Engaged');
-    expect(tile.className).toContain('border-poster-cream');
+    expect(tile.className).toContain('border-photo-white');
+    expect(tile.className).not.toContain('poster-cream');
     expect(tile.hasAttribute('data-plain-photo')).toBe(false);
     framed.unmount();
 

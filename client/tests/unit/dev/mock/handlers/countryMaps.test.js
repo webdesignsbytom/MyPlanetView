@@ -14,7 +14,10 @@ describe('states on a country map', () => {
   it('lists a country’s states for anyone on the map', async () => {
     expect((await get(`/api/maps/${HOME_MAP}/subdivisions`, { country: 'US' })).data.subdivisions.map((s) => s.code)).toEqual(['US-NY', 'US-MA', 'US-CA']);
     expect((await get(`/api/maps/${SAM_MAP}/subdivisions`, { country: 'TH' })).data.subdivisions).toEqual([]);
-    expect((await get(`/api/maps/${HOME_MAP}/subdivisions`, { country: 'AQ' })).message).toBe(MESSAGES.countryMapNotFound);
+    // Antarctica's and the North Pole's maps have no states; the magnetic poles have no map
+    expect((await get(`/api/maps/${HOME_MAP}/subdivisions`, { country: 'AQ' })).data.subdivisions).toEqual([]);
+    expect((await get(`/api/maps/${HOME_MAP}/subdivisions`, { country: 'XN' })).data.subdivisions).toEqual([]);
+    expect((await get(`/api/maps/${HOME_MAP}/subdivisions`, { country: 'QN' })).message).toBe(MESSAGES.countryMapNotFound);
     expect((await get(`/api/maps/${TOM_MAP}/subdivisions`, { country: 'GB' })).status).toBe(404);
   });
 

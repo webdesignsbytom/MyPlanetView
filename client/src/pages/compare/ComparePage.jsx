@@ -4,6 +4,9 @@ import { useSearchParams } from 'react-router-dom';
 import { getMap, getMyMaps, openShareCode } from '@/api/travelApi';
 // Constants
 import { COMPARE_PAGE_URL } from '@/utils/constants/routes';
+// Icons
+import { FaBalanceScale } from 'react-icons/fa';
+import { IoMap } from 'react-icons/io5';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
@@ -14,7 +17,8 @@ import Button from '@/components/common/Button';
 import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import TextInput from '@/components/ui/TextInput';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
+import PageLoading from '@/components/common/PageLoading';
 import CompareResults from '@/components/compare/CompareResults';
 // Utils
 import { shareCodeFrom } from '@/utils/compare/compareMaps';
@@ -128,14 +132,11 @@ function ComparePage() {
           subtitle='Where you’ve both been, where only one of you has, and where you both want to go. Any map you can open: yours, one shared with you, or a share link.'
         />
 
-        <PaperCard title='Choose two maps' titleId='compare-choose-heading'>
+        <PaperCard strip title='Choose two maps' titleId='compare-choose-heading'>
           {listError ? (
             <InlineAlert>{listError}</InlineAlert>
           ) : !maps ? (
-            <div className='grid place-items-center py-4' role='status'>
-              <LoadingSpinner md />
-              <span className='sr-only'>Loading your maps…</span>
-            </div>
+            <PanelEmptyState busy shape='card' icon={<IoMap />} title='Loading your maps…' />
           ) : (
             <div className='grid gap-3'>
               <div className='grid gap-3 sm:grid-cols-2'>
@@ -171,12 +172,7 @@ function ComparePage() {
             <InlineAlert>{chosen.error}</InlineAlert>
           </PaperCard>
         ) : chosen.loading ? (
-          <PaperCard>
-            <div className='grid place-items-center py-6' role='status'>
-              <LoadingSpinner md />
-              <span className='sr-only'>Comparing the maps…</span>
-            </div>
-          </PaperCard>
+          <PageLoading icon={<FaBalanceScale />} title='Comparing the maps…' />
         ) : labels ? (
           <CompareResults a={{ label: labels.a, visits: chosen.a.visits }} b={{ label: labels.b, visits: chosen.b.visits }} />
         ) : null}

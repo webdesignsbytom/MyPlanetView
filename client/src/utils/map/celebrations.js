@@ -26,12 +26,13 @@ export const completesPlace = (landmarkId, placeLandmarks, stamped) =>
   placeLandmarks.every((l) => l.id === landmarkId || Boolean(stamped?.has(l.id)));
 
 /**
- * The place whose outline a celebration draws (CountryCelebrationPicture), or null: a country's
- * and a place completed, and a bucket list tick with a place and no photo.
+ * The place whose outline a celebration draws (CelebrationOutline), or null: a country's and a
+ * place completed, and a bucket list tick with a place, its photo or none (21 Dec 2026, the
+ * user's choice: the outline always, the photo beside it).
  */
 export function celebrationOutlineCode(celebration) {
   if (celebration?.kind === 'country' || celebration?.kind === 'complete') return celebration.code || null;
-  if (celebration?.kind === 'bucket' && !celebration.photoUrl) return celebration.countryCode || null;
+  if (celebration?.kind === 'bucket') return celebration.countryCode || null;
   return null;
 }
 
@@ -58,6 +59,54 @@ export const countryCelebrationTitle = (name, status) => `${status === 'LIVED' ?
 export const countryCelebrationText = (name, status, dated) =>
   `${capitalised(placeWithThe(name))} now has its own page in your passport, with its ${STAMP_WORDS[status] || STAMP_WORDS.VISITED}.` +
   (dated ? '' : ' Add the day you first went on its ticket, and the stamp is dated.');
+
+// The boarding pass (22 Dec 2026, the user's pick from the design lab: components/map/celebration/
+// CelebrationPass.jsx). What it prints along its top, after "Boarding pass" (a One Shot's prints
+// its list instead): what happened, or for a bucket list tick where it's from, as the words over
+// its name say "Ticked off!"
+const PASS_LABELS = { landmark: 'Arrived', country: 'Arrived', bucket: 'Bucket list', complete: 'Completed' };
+
+/** "Boarding pass · Arrived". */
+export const passLabel = (kind) => `Boarding pass · ${PASS_LABELS[kind] || PASS_LABELS.country}`;
+
+/**
+ * A place as a ticket prints its destination: "Greenland · GL". Never the codes only the map has,
+ * from ISO's user-assigned range (the poles, the UK's nations, the regions, Kosovo): the name alone.
+ */
+export const destinationWords = (code, name) => (code && !/^[XQ]/.test(code) ? `${name} · ${code}` : name || '');
+
+/** A place's page in the passport: "France’s page", "the Netherlands’ page" (`capital`: "The …"). */
+export function passportPageOf(name, { capital = false } = {}) {
+  const place = placeWithThe(name);
+  const page = `${/s$/.test(place) ? `${place}’` : `${place}’s`} page`;
+  return capital ? capitalised(page) : page;
+}
+
+/** A country's words on the pass's stub: "Its own page is in your passport now, with its entry stamp." */
+export const countryPassWords = (status) => `Its own page is in your passport now, with its ${STAMP_WORDS[status] || STAMP_WORDS.VISITED}.`;
+
+/**
+ * A landmark's words on the pass's stub: "Stamped in your passport, on France’s page.", and when
+ * the tick marked its country visited too (`newPlaceName`), that it's on the map now.
+ */
+export function landmarkPassWords(placeName, newPlaceName) {
+  if (newPlaceName) return `Stamped in your passport. ${capitalised(placeWithThe(newPlaceName))} is on your map now, with its own page.`;
+  return placeName ? `Stamped in your passport, on ${passportPageOf(placeName)}.` : 'Stamped in your passport.';
+}
+
+/**
+ * Which of the pass's facts (two to a row) take the whole row: a `wide` one, and one that would
+ * otherwise stand alone in its row. -> a boolean per fact
+ */
+export function factSpans(facts) {
+  let column = 0;
+  return facts.map((fact, i) => {
+    const next = facts[i + 1];
+    const span = Boolean(fact.wide) || (column === 0 && (!next || Boolean(next.wide)));
+    column = span ? 0 : (column + 1) % 2;
+    return span;
+  });
+}
 
 /** A place completed (15 Dec 2026, the user's wish): "You completed Iceland!". */
 export const completionTitle = (name) => `You completed ${placeWithThe(name)}!`;

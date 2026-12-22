@@ -68,16 +68,11 @@
   color: var(--atlas-cream);
   box-shadow: 0 6px 14px color-mix(in srgb, var(--atlas-shadow) 50%, transparent);
 }
+/* The one shown has no ring round its icon, just the gold icon on the burgundy: the account page's
+   index (20 Dec 2026, the user's wish) and the FAQ's topics (21 Dec 2026, the user's wish: "remove
+   the circle from around the selected icon on the faq page") */
 .faq-topic[aria-current='true'] .faq-topic-icon {
-  border-color: var(--atlas-gold-muted);
-  background-color: var(--atlas-red-deep);
   color: var(--atlas-gold);
-}
-/* The account page's index (components/account/AccountSectionNav.jsx): the one being read has no
-   ring round its icon, just the gold icon on the burgundy (20 Dec 2026, the user's wish) */
-[data-account-nav] .faq-topic[aria-current='true'] .faq-topic-icon {
-  border-color: transparent;
-  background-color: transparent;
 }
 
 /* A question: a row of warmer cream with a gold edge and navy words; its answer on lighter paper
@@ -92,6 +87,41 @@
 }
 .faq-chevron {
   border: 2px solid currentColor;
+}
+/* The question's "Q" and the answer's "A" (22 Dec 2026, the user's pick from the design lab's FAQ
+   panels): small round rubber stamps in a double ring, the Q the muted gold, the A burgundy */
+.faq-stamp {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 4px double currentColor;
+  border-radius: 999px;
+  font-family: var(--font-atlas);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+}
+@media (min-width: 640px) {
+  .faq-stamp {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.125rem;
+  }
+}
+.faq-stamp-q {
+  color: var(--atlas-gold-muted);
+}
+.faq-stamp-a {
+  color: var(--atlas-red-top);
+}
+/* The letters are drawn here, not written in the page, so a question's button says the question
+   alone (the stamps are hidden from screen readers) */
+.faq-stamp-q::before {
+  content: 'Q';
+}
+.faq-stamp-a::before {
+  content: 'A';
 }
 .faq-answer {
   background-color: color-mix(in srgb, var(--photo-white) 35%, var(--atlas-paper));
@@ -147,5 +177,12 @@
   .atlas-page .faq-answer {
     --focus-ring: var(--atlas-focus);
     background-color: var(--atlas-deep);
+  }
+  /* The stamps on the navy rows: the brighter gold, and a lighter burgundy (as About's ticks) */
+  .atlas-page .faq-stamp-q {
+    color: var(--atlas-gold);
+  }
+  .atlas-page .faq-stamp-a {
+    color: color-mix(in srgb, var(--atlas-red-top), var(--atlas-cream) 40%);
   }
 }

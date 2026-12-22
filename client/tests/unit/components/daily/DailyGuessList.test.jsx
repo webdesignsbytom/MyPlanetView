@@ -28,6 +28,20 @@ describe('the guesses so far', () => {
     expect(rows[2].querySelector('[data-daily-distance]')).toBeNull();
   });
 
+  // 21 Dec 2026, the user's wish: "they dont stand out at all. maybe try the blue button colour
+  // for a guess and the yellow button colour for a correct guess"
+  it('draws a miss in the blue button’s colours and the right one in the gold button’s, ticked', () => {
+    render(<DailyGuessList guesses={GUESSES} />);
+    const [miss, , right] = [...document.querySelectorAll('[data-daily-guess]')];
+    const classes = (row) => row.getAttribute('class').split(' ');
+    expect(classes(miss)).toEqual(expect.arrayContaining(['rounded-full', 'from-(--atlas-field)', 'to-(--atlas-raised)', 'text-(--atlas-cream)']));
+    expect(classes(right)).toEqual(expect.arrayContaining(['rounded-full', 'from-(--atlas-gold-bright)', 'to-(--atlas-gold)', 'text-(--atlas-deep)']));
+    expect(classes(miss)).not.toContain('from-(--atlas-gold-bright)');
+    const tick = right.querySelector('[data-daily-right] svg');
+    expect(tick.getAttribute('aria-hidden')).toBe('true');
+    expect(right.querySelector('[data-daily-right]').textContent).toBe('Right!');
+  });
+
   it('says it in miles alone when that’s the viewer’s unit', () => {
     render(<DailyGuessList guesses={GUESSES} unit='miles' />);
     const distances = [...document.querySelectorAll('[data-daily-distance]')].map((el) => el.textContent);

@@ -96,8 +96,9 @@ test.describe('The bucket list', () => {
     await expect(hero.locator('[data-bucket-print]').last()).toHaveAttribute('data-bucket-print', 'tandem-skydive');
     await expect(hero.locator('[data-bucket-postmark]')).toBeVisible();
     // A green one on the prints' left, beside the skydive's print and clear of the words, with
-    // nothing past the page's sides (20 Dec 2026, the user's wish)
-    const green = hero.locator('[data-bucket-postmark-third]');
+    // nothing past the page's sides (20 Dec 2026, the user's wish): Peru's country stamp, for
+    // Machu Picchu, since 22 Dec 2026
+    const green = hero.locator('[data-bucket-stamp="PE"]');
     await expect(green).toBeVisible();
     const greenBox = await green.boundingBox();
     const skydive = await hero.locator('[data-bucket-print]').last().boundingBox();
@@ -106,7 +107,7 @@ test.describe('The bucket list', () => {
     expect(greenBox.x).toBeGreaterThanOrEqual(0);
     const words = await hero.locator('h1 ~ p').boundingBox();
     const clear = greenBox.x >= words.x + words.width || greenBox.y >= words.y + words.height;
-    expect(clear, 'the green postmark clear of the words').toBe(true);
+    expect(clear, 'the green stamp clear of the words').toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     await expect(hero).not.toContainText('Photo');
     await expect(statOf(page, 'done')).toHaveText('2 Completed adventures');
@@ -267,6 +268,12 @@ test.describe('The bucket list', () => {
     await openMap(page);
     const panel = await openTool(page, 'Bucket list', 'Bucket list');
     await expect(panel.locator('[data-bucket-item]')).toHaveCount(8);
+    // 22 Dec 2026, the user's wish: the edit button sits in the middle on every screen
+    const [editBox, editRowBox] = await Promise.all([
+      panel.locator('[data-bucket-edit-link]').boundingBox(),
+      panel.locator('[data-bucket-edit-row]').boundingBox(),
+    ]);
+    expect(Math.abs(editBox.x + editBox.width / 2 - (editRowBox.x + editRowBox.width / 2))).toBeLessThanOrEqual(1);
     const balloon = panel.locator('[data-bucket-item]').filter({ hasText: 'Fly in a hot-air balloon' });
     const tick = balloon.getByRole('button', { name: 'Tick off Fly in a hot-air balloon' });
     const bin = balloon.getByRole('button', { name: 'Delete Fly in a hot-air balloon' });
@@ -291,10 +298,11 @@ test.describe('The bucket list', () => {
     if (test.info().project.name !== 'phone') {
       // A phone has no pointer to hover with
       const kissBin = await kiss.getByRole('button', { name: 'Delete Kiss at the top of the Eiffel Tower' }).boundingBox();
-      const resting = await kiss.evaluate((el) => getComputedStyle(el).backgroundColor);
+      // A slim ticket since 21 Dec 2026, lit by its gradient a shade lighter (styles/stubTicket.css)
+      const resting = await kiss.evaluate((el) => getComputedStyle(el).backgroundImage);
       // The pointer just under the bin, still in the row
       await page.mouse.move(kissBin.x + kissBin.width / 2, Math.min(kissBin.y + kissBin.height + 3, kissBox.y + kissBox.height - 2));
-      await expect.poll(() => kiss.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(resting);
+      await expect.poll(() => kiss.evaluate((el) => getComputedStyle(el).backgroundImage)).not.toBe(resting);
       await page.mouse.move(0, 0);
     }
 
@@ -349,7 +357,11 @@ test.describe('The bucket list', () => {
       await expect(party).toBeVisible();
       await expect(party).toHaveAttribute('data-celebration', 'bucket');
       await expect(party.getByText('Ticked off!')).toBeVisible();
-      await expect(party.locator('[data-celebration-progress]')).toHaveText('3 of 8 done.');
+      await expect(party.locator('[data-celebration-progress]')).toHaveText('3 of 8 done');
+      // Only what's its own (21 Dec 2026, the user's wish): Egypt's outline, none of Egypt's models
+      await expect(party.locator('[data-bucket-picture]')).toHaveAttribute('data-bucket-picture', 'outline');
+      await expect(party.locator('[data-celebration-outline="EG"]')).toBeVisible();
+      await expect(party.locator('[data-celebration-model]')).toHaveCount(0);
       await party.getByRole('button', { name: 'Carry on' }).click();
 
       // Then Egypt's own, as marked from the country list, but dated by the tick's day, not today
@@ -364,6 +376,47 @@ test.describe('The bucket list', () => {
       await expect(panel.locator('[data-bucket-item="bucket-dolphins"]')).toContainText('3 Mar 2024 · Egypt');
       // The first thing done in 2024: that year's badge
       await expect(page.getByRole('status').filter({ hasText: 'Done in 2024' })).toBeVisible();
+    });
+
+    // 21 Dec 2026, the user's report: ticking off "Climb Kilimanjaro" showed Tanzania's three tallest
+    // models, Ngorongoro and the Serengeti with it. Now the outline of where it was done, its own
+    // landmark's model in front, and a photo beside them when one was added
+    test('a tick shows its own landmark’s model in front of the country’s outline, and its photo beside them', async ({ page }) => {
+      await openMap(page);
+      const panel = await openTool(page, 'Bucket list', 'Bucket list');
+      await panel.getByRole('button', { name: 'Tick off Climb Kilimanjaro' }).click();
+      const tick = page.getByRole('dialog', { name: 'Tick it off: Climb Kilimanjaro' });
+      // The item's place and landmark to start with
+      await expect(tick.getByRole('combobox', { name: 'Landmark' })).toHaveValue(/.+/);
+      await tick.getByRole('button', { name: 'Upload new photos' }).click();
+      const uploads = page.getByRole('dialog', { name: 'Upload photos' });
+      await uploads.getByLabel(/choose photos/i).setInputFiles(await makeJpeg(page, { name: 'summit.jpg' }));
+      await expect(uploads.locator('[data-upload-preview="done"]')).toHaveCount(1);
+      await uploads.getByRole('button', { name: 'Done' }).click();
+      await tick.getByRole('button', { name: 'Tick it off', exact: true }).click();
+
+      const party = celebrationOf(page, 'Climb Kilimanjaro');
+      await expect(party).toBeVisible();
+      const picture = party.locator('[data-bucket-picture]');
+      await expect(picture).toHaveAttribute('data-bucket-picture', 'outline model photo');
+      await expect(party.locator('[data-celebration-outline="TZ"]')).toBeVisible();
+      // Its own model alone: never Ngorongoro or the Serengeti
+      await expect(party.locator('[data-celebration-model]')).toHaveCount(1);
+      await expect(party.locator('[data-celebration-model]')).toHaveAttribute('data-celebration-model', 'kilimanjaro');
+      await expect(party.locator('[data-celebration-print] img')).toBeVisible();
+      // All three inside the picture's box, the photo to the right of the outline's middle
+      const box = await party.locator('[data-celebration-picture]').boundingBox();
+      for (const part of ['[data-celebration-outline="TZ"]', '[data-celebration-model]', '[data-celebration-print]']) {
+        const shown = await party.locator(part).boundingBox();
+        expect(shown.width).toBeGreaterThan(0);
+        expect(shown.x).toBeGreaterThanOrEqual(box.x - 24);
+        expect(shown.x + shown.width).toBeLessThanOrEqual(box.x + box.width + 24);
+      }
+      const outline = await party.locator('[data-celebration-outline="TZ"]').boundingBox();
+      const print = await party.locator('[data-celebration-print]').boundingBox();
+      expect(print.x + print.width / 2).toBeGreaterThan(outline.x + outline.width / 2);
+      await party.getByRole('button', { name: 'Carry on' }).click();
+      await expect(page.locator('[data-celebration]')).toHaveCount(0);
     });
 
     // 14 Dec 2026, the user's report: "cant seem to add a photo to the bucket list check off section"
@@ -589,7 +642,7 @@ test.describe('The bucket list', () => {
         if (document.body.textContent.includes('Opening the bucket list…')) window.__sawSpinner = true;
       }).observe(document.body, { childList: true, subtree: true, characterData: true });
     });
-    await page.locator('#site-nav').getByRole('link', { name: 'Bucket list' }).click();
+    await page.locator('#site-nav').getByRole('link', { name: 'Bucket List' }).click();
     await expect(rows(page)).toHaveCount(8);
     expect(await page.evaluate(() => window.__sawSpinner)).toBe(false);
 
@@ -603,7 +656,7 @@ test.describe('The bucket list', () => {
     await page.evaluate(() => {
       window.__sawSpinner = false;
     });
-    await page.locator('#site-nav').getByRole('link', { name: 'Bucket list' }).click();
+    await page.locator('#site-nav').getByRole('link', { name: 'Bucket List' }).click();
     await expect(rows(page)).toHaveCount(9);
     expect(await page.evaluate(() => window.__sawSpinner)).toBe(false);
   });
@@ -614,7 +667,7 @@ test.describe('The bucket list', () => {
     await page.goto('/account?mockRole=DEVELOPER');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const nav = page.locator('#site-nav');
-    await expect(nav.getByRole('link', { name: 'Bucket list' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Bucket List' })).toBeVisible();
     const fit = await page.evaluate(() => {
       const bar = document.querySelector('[data-site-bar]').getBoundingClientRect();
       const name = document.querySelector('[data-site-bar] .wordmark').getBoundingClientRect();
@@ -626,9 +679,9 @@ test.describe('The bucket list', () => {
     expect(fit.left).toBeGreaterThan(fit.nameRight);
 
     await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Bucket list' })).toHaveAttribute('href', '/bucket-list');
-    await nav.getByRole('link', { name: 'Bucket list' }).click();
+    await nav.getByRole('link', { name: 'Bucket List' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Bucket list' })).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Bucket list' })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: 'Bucket List' })).toHaveAttribute('aria-current', 'page');
   });
 
   // 17 Dec 2026, the user's wish: "the navy version is how we will design pages in dark mode, and

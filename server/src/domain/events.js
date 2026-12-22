@@ -18,16 +18,6 @@ const buildEventWhere = ({ level, domain, status, search } = {}) => {
   return where;
 };
 
-// `get-all-events` returns the newest ones only; the admin page pages through the rest
-export const ALL_EVENTS_LIMIT = 500;
-
-export const findAllEvents = () =>
-  prisma.appEvent.findMany({
-    orderBy: { createdAt: 'desc' },
-    take: ALL_EVENTS_LIMIT,
-    include: EVENT_INCLUDE,
-  });
-
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**

@@ -28,7 +28,6 @@ describe('cleanMapSettings', () => {
       mapType: 'detailed',
       showVisited: true,
       showUnvisited: false,
-      showUserBanner: true,
       showTips: false,
       showCelebrations: false,
     };
@@ -88,10 +87,11 @@ describe('cleanMapSettings', () => {
     expect(cleanMapSettings({ ownCountryNames: 1 }).ok).toBe(false);
   });
 
-  // The owner's supporter badge switch (24 Nov 2026): true or false, nothing else
-  it('keeps the supporter badge switch, refusing a value that isn’t true or false', () => {
-    expect(cleanMapSettings({ showSupporterBadge: false })).toEqual({ ok: true, value: { showSupporterBadge: false } });
-    expect(cleanMapSettings({ showSupporterBadge: 'no' }).ok).toBe(false);
+  // The map's banner and the supporter badge on it went on 23 Dec 2026 (the user's wish): their
+  // switches, still in settings saved before then, are dropped, whatever their value
+  it('drops the old banner and supporter badge switches', () => {
+    expect(cleanMapSettings({ showUserBanner: true, showSupporterBadge: false, showGrid: true })).toEqual({ ok: true, value: { showGrid: true } });
+    expect(cleanMapSettings({ showUserBanner: 1, showSupporterBadge: 'no' })).toEqual({ ok: true, value: {} });
   });
 
   // The planned strings shown or hidden apart from the visited ones (25 Nov 2026)
@@ -125,7 +125,7 @@ describe('cleanMapSettings', () => {
 
   it('refuses the my_planet flags with a non-boolean value', () => {
     expect(cleanMapSettings({ showVisited: 'no' }).ok).toBe(false);
-    expect(cleanMapSettings({ showUserBanner: 1 }).ok).toBe(false);
+    expect(cleanMapSettings({ showUnvisited: 1 }).ok).toBe(false);
   });
 
   it('drops unknown keys', () => {

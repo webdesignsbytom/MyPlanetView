@@ -50,7 +50,9 @@ export function titleEms(title, { capitals = false, tracking = 0, whole = false 
 // (ground-inset: 1.5rem and a pixel a side, 2.5rem and a pixel from sm). Each takes 1.5rem more, for
 // a desktop browser's scrollbar, which 100vw counts. `page`: across the page (PageHero's, and
 // PrintsHero's with the words in the middle); `column`: PrintsHero's words beside its prints from lg,
-// 0.85 of the two columns' 2fr once its left padding (3rem) and the gap (3rem) are taken out.
+// 0.85 of the two columns' 2fr once its left padding (3rem) and the gap (3rem) are taken out;
+// `middle`: PrintsHero's words between its prints from lg (printsAt 'sides', Vs mode's), the middle
+// column's 1.15 of 3.15fr once the two gaps (5rem at most) are taken out.
 const LINES = {
   page: {
     xs: '100vw - 6.5rem - 2px',
@@ -63,6 +65,12 @@ const LINES = {
     sm: '100vw - 10.5rem - 2px',
     lg: '(min(100vw - 1.5rem, 104rem) - 10rem) * 0.425',
     xl: '(min(100vw - 1.5rem, 104rem) - 10rem) * 0.425',
+  },
+  middle: {
+    xs: '100vw - 6.5rem - 2px',
+    sm: '100vw - 10.5rem - 2px',
+    lg: '(min(100vw - 1.5rem, 104rem) - 9rem) * 0.36',
+    xl: '(min(100vw - 1.5rem, 104rem) - 9rem) * 0.36',
   },
 };
 

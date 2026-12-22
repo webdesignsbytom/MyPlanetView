@@ -12,6 +12,7 @@ describe('year in travel', () => {
   let viewer;
   let stranger;
   let map;
+  let flown2025;
   const recapOf = (who, year) => who.agent.get(`/api/maps/${map.id}/recap/${year}`);
 
   beforeAll(async () => {
@@ -25,6 +26,9 @@ describe('year in travel', () => {
     expect((await owner.agent.patch(`/api/photos/${paris.id}/landmarks/${eiffel.id}`).send({ confirmed: true })).status).toBe(200);
     await uploadPhoto(owner.agent, map.id, { countryCode: 'JP', takenAt: '2025-10-01T09:00:00.000Z' });
     await uploadPhoto(owner.agent, map.id, { countryCode: 'JP', takenAt: '2025-10-03T09:00:00.000Z' });
+    // Peru first visited long before, so its hidden photo shows a viewer nothing of 2025 (a photo
+    // dates its country's first visit where it's earlier; 22 Dec 2026)
+    expect((await owner.agent.put(`/api/maps/${map.id}/visits/PE`).send({ status: 'VISITED', firstVisitedOn: '2019-04-01' })).status).toBe(200);
     const peru = data(await uploadPhoto(owner.agent, map.id, { countryCode: 'PE', takenAt: '2025-12-30T09:00:00.000Z' })).photo;
     expect((await owner.agent.patch(`/api/photos/${peru.id}`).send({ hidden: true })).status).toBe(200);
     // 2024: one photo in Spain
@@ -33,6 +37,9 @@ describe('year in travel', () => {
     // A completed trip to Italy in 2025, a planned one to Iceland (never counted)
     const italy = data(await owner.agent.post(`/api/maps/${map.id}/trips`).send({ title: 'Rome', startDate: '2025-03-01', endDate: '2025-03-05' })).trip;
     expect((await owner.agent.post(`/api/trips/${italy.id}/stops`).send({ countryCode: 'IT', arriveOn: '2025-03-01' })).status).toBe(201);
+    // Rome, then Milan by train (22 Dec 2026: the km between a trip's stops, however travelled)
+    expect((await owner.agent.post(`/api/trips/${italy.id}/stops`).send({ countryCode: 'IT', placeName: 'Rome', arriveOn: '2025-03-02' })).status).toBe(201);
+    expect((await owner.agent.post(`/api/trips/${italy.id}/stops`).send({ countryCode: 'IT', placeName: 'Milan', arriveOn: '2025-03-04' })).status).toBe(201);
     expect((await owner.agent.patch(`/api/trips/${italy.id}`).send({ status: 'COMPLETED' })).status).toBe(200);
     const iceland = data(await owner.agent.post(`/api/maps/${map.id}/trips`).send({ title: 'Iceland', startDate: '2025-09-01', endDate: '2025-09-08' })).trip;
     expect((await owner.agent.post(`/api/trips/${iceland.id}/stops`).send({ countryCode: 'IS' })).status).toBe(201);
@@ -42,6 +49,23 @@ describe('year in travel', () => {
     expect((await owner.agent.post(`/api/maps/${map.id}/moments`).send({ kind: 'SAW_OR_DID', title: 'Tram 28', countryCode: 'PT', happenedOn: '2025-06-01' })).status).toBe(201);
     const greece = data(await owner.agent.post(`/api/maps/${map.id}/moments`).send({ kind: 'SAW_OR_DID', title: 'Secret', countryCode: 'GR', happenedOn: '2025-07-01' })).moment;
     expect((await owner.agent.patch(`/api/moments/${greece.id}`).send({ hidden: true })).status).toBe(200);
+
+    // The flight log: two flights in 2025 (three airports, two airlines), one in 2024 with no
+    // airline; Life's One Shots: one seen in 2025, one in 2024 (no country, so no place changes)
+    const logged = await owner.agent.post(`/api/maps/${map.id}/flights`).send({
+      flights: [
+        { from: 'LHR', to: 'FCO', flownOn: '2025-03-01', carrier: 'BA', flightNumber: '548' },
+        { from: 'FCO', to: 'CDG', flownOn: '2025-03-05', carrier: 'AZ', flightNumber: '318' },
+        { from: 'MAD', to: 'LHR', flownOn: '2024-08-02' },
+      ],
+    });
+    expect(logged.status).toBe(201);
+    flown2025 = data(logged)
+      .flights.filter((f) => String(f.flownOn).startsWith('2025'))
+      .reduce((sum, f) => sum + f.distanceKm, 0);
+    expect(flown2025).toBeGreaterThan(0);
+    expect((await owner.agent.put(`/api/maps/${map.id}/one-shots/leopard`).send({ seenOn: '2025-08-10' })).status).toBe(201);
+    expect((await owner.agent.put(`/api/maps/${map.id}/one-shots/lion`).send({ seenOn: '2024' })).status).toBe(201);
   });
 
   it('counts the owner’s year, hidden things included', async () => {
@@ -52,29 +76,59 @@ describe('year in travel', () => {
     expect(recap.years).toEqual(expect.arrayContaining([2025, 2024]));
     expect(recap.places).toEqual(['FR', 'GR', 'IT', 'JP', 'PE', 'PT']);
     expect(recap.countries).toBe(6);
-    expect(recap.newCountries).toEqual(['JP']);
+    // France too: its photo at the Eiffel Tower dated its first visit (22 Dec 2026)
+    expect(recap.newCountries).toEqual(['FR', 'JP']);
     expect(recap.photos).toBe(4);
     expect(recap.topCountries[0]).toEqual({ countryCode: 'JP', photos: 2 });
     expect(recap.trips.map((t) => t.title)).toEqual(['Rome']);
+    // Each trip's countries and the day each place was first reached (22 Dec 2026, the year cover
+    // share cards): a photo, a trip's first stop, a moment
+    expect(recap.trips[0].countryCodes).toEqual(['IT']);
+    expect(recap.firstReached).toEqual([
+      { countryCode: 'FR', on: '2025-05-02' },
+      { countryCode: 'GR', on: '2025-07-01' },
+      { countryCode: 'IT', on: '2025-03-01' },
+      { countryCode: 'JP', on: '2025-10-01' },
+      { countryCode: 'PE', on: '2025-12-30' },
+      { countryCode: 'PT', on: '2025-06-01' },
+    ]);
     expect(recap.moments).toBe(2);
+    // The moments listed too (22 Dec 2026), by date, the owner's hidden one with them
+    expect(recap.momentList).toEqual([
+      expect.objectContaining({ kind: 'SAW_OR_DID', title: 'Tram 28', happenedOn: '2025-06-01', countryCode: 'PT' }),
+      expect.objectContaining({ title: 'Secret', happenedOn: '2025-07-01', countryCode: 'GR' }),
+    ]);
+    expect(Object.keys(recap.momentList[0]).sort()).toEqual(['countryCode', 'datePrecision', 'happenedOn', 'id', 'kind', 'title']);
     expect(recap.stamps.count).toBe(1);
     expect(recap.stamps.landmarks[0].name).toContain('Eiffel');
     // A photo from each country with photos, with its display copy
     expect(recap.highlights.map((p) => p.countryCode).sort()).toEqual(['FR', 'JP', 'PE']);
     expect(recap.highlights.every((p) => p.displayUrl)).toBe(true);
+    // The year's flights and One Shots, for its numbers (22 Dec 2026)
+    expect(recap.flights).toEqual({ count: 2, distanceKm: flown2025, airports: 3, airlines: 2 });
+    expect(recap.oneShots).toBe(1);
+    // Rome to Milan (Malpensa), about 513 km (the trip's first stop, Italy alone, passed over: it has places there)
+    expect(recap.tripDistanceKm).toBeGreaterThan(450);
+    expect(recap.tripDistanceKm).toBeLessThan(540);
   });
 
   it('a viewer never sees the hidden photo or moment', async () => {
     const { recap } = data(await recapOf(viewer, 2025));
     expect(recap.places).toEqual(['FR', 'IT', 'JP', 'PT']);
+    expect(recap.firstReached.map((row) => row.countryCode)).toEqual(['FR', 'IT', 'JP', 'PT']);
     expect(recap.photos).toBe(3);
     expect(recap.moments).toBe(1);
+    expect(recap.momentList.map((m) => m.title)).toEqual(['Tram 28']);
     expect(recap.highlights.map((p) => p.countryCode)).not.toContain('PE');
+    // The flight log and One Shots have nothing hidden
+    expect(recap.flights.count).toBe(2);
+    expect(recap.oneShots).toBe(1);
+    expect(recap.tripDistanceKm).toBeGreaterThan(450);
   });
 
   it('another year has its own; an empty one is empty', async () => {
-    expect(data(await recapOf(owner, 2024)).recap).toMatchObject({ places: ['ES'], photos: 1, trips: [] });
-    expect(data(await recapOf(owner, 2001)).recap).toMatchObject({ places: [], photos: 0, countries: 0 });
+    expect(data(await recapOf(owner, 2024)).recap).toMatchObject({ places: ['ES'], photos: 1, trips: [], flights: { count: 1, airports: 2, airlines: 0 }, oneShots: 1, tripDistanceKm: 0 });
+    expect(data(await recapOf(owner, 2001)).recap).toMatchObject({ places: [], photos: 0, countries: 0, flights: { count: 0, distanceKm: 0 }, oneShots: 0 });
   });
 
   it('refuses a bad year, and a stranger gets a 404', async () => {

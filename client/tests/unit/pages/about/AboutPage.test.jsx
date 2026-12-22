@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { waitFor } from '@testing-library/react';
 import AboutPage from '@/pages/about/AboutPage';
 import { ABOUT_PAGE_URL } from '@/utils/constants/routes';
+import { UNDER_HERO_GAPS } from '@/components/common/PrintsHero';
 import { headings, onlyMain, renderPage } from '../renderPage';
 
 describe('AboutPage', () => {
@@ -27,6 +28,8 @@ describe('AboutPage', () => {
     expect(main.querySelector('[data-about-hero]').className).not.toContain('lg:w-3/4');
     const content = main.querySelector('[data-about-content]');
     expect(content.className).toContain('lg:w-3/4');
+    // Its parts' spacing, which the daily landmark's shares (21 Dec 2026, the user's wish)
+    expect(content.className).toContain(UNDER_HERO_GAPS);
     const order = [...content.children].map((part) => [...part.attributes].find((a) => a.name.startsWith('data-about-') || a.name === 'data-call-to-action')?.name);
     expect(order).toEqual([
       'data-about-story',

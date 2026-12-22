@@ -52,12 +52,42 @@ describe('OneShotHero', () => {
     expect(rule.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('once ticked, shows the card’s seal and when and where', () => {
-    const box = hero({ ticked: true, tickText: 'Seen: June 2013, in Ireland' });
-    const tick = box.querySelector('[data-one-shot-tick]');
+  // 22 Dec 2026, the user's pick from the design lab: "the seen stamp from 3"
+  it('once ticked, stamps when and where in gold over the photo, the line written out for a screen reader', () => {
+    const { container } = render(
+      <OneShotHero titleId=':r1:' name='Orangutan' kicker='Wildlife · Asia' ticked tickText='Seen: June 2013, in Ireland' stamp={{ top: 'IRELAND', bottom: 'JUN 2013', word: 'Seen' }} photo={PHOTO} />,
+    );
+    const tick = container.querySelector('[data-one-shot-tick]');
     expect(tick.textContent).toBe('Seen: June 2013, in Ireland');
-    expect(tick.querySelector('.atlas-seal')).toBeTruthy();
-    expect(box.querySelector('[data-one-shot-not-ticked]')).toBeNull();
+    expect(tick.className).toContain('sr-only');
+    expect(container.querySelector('[data-one-shot-not-ticked]')).toBeNull();
+    const stamp = container.querySelector('[data-one-shot-stamp]');
+    expect(stamp.getAttribute('aria-hidden')).toBe('true');
+    expect(stamp.textContent).toBe('IRELANDJUN 2013SEEN');
+    // Its word paths named from the title's id, with nothing a link can't hold
+    expect(stamp.querySelector('path[id]').id).toBe('r1-stamp-top');
+    expect(stamp.querySelector('textPath').getAttribute('href')).toBe('#r1-stamp-top');
+    // Not over the photo's box (which clips), so it can hang off its foot
+    expect(container.querySelector('[data-one-shot-hero]').contains(stamp)).toBe(false);
+    // The credit clear of it
+    expect(container.querySelector('[data-one-shot-hero] p.row-start-3').className).toContain('pr-28');
+  });
+
+  it('joins the photo bar under the photo, the stamp hanging over its end where there’s room', () => {
+    const bar = <div data-test-bar='' />;
+    const { container, rerender } = render(
+      <OneShotHero titleId='t1' name='Orangutan' kicker='Wildlife · Asia' ticked tickText='Seen' stamp={{ top: '', bottom: '2013', word: 'Seen' }} photo={PHOTO} bar={bar} />,
+    );
+    const top = container.querySelector('[data-one-shot-top]');
+    expect(top.lastElementChild.hasAttribute('data-test-bar')).toBe(true);
+    expect(container.querySelector('[data-one-shot-stamp]').className.split(' ')).toEqual(expect.arrayContaining(['bottom-3', 'size-24', 'nophone:-bottom-12', 'nophone:size-32']));
+    // No bar (the form open, or a visitor's tick with no photos): on the photo's corner
+    rerender(<OneShotHero titleId='t1' name='Orangutan' kicker='Wildlife · Asia' ticked tickText='Seen' stamp={{ top: '', bottom: '2013', word: 'Seen' }} photo={PHOTO} />);
+    expect(container.querySelector('[data-one-shot-stamp]').className).not.toContain('-bottom-12');
+  });
+
+  it('draws no stamp while not ticked', () => {
+    expect(hero({ stamp: { top: 'IRELAND', bottom: '', word: 'Seen' } }).parentElement.querySelector('[data-one-shot-stamp]')).toBeNull();
   });
 
   it('shows the map’s own photo in the Commons photo’s place, with no credit', () => {

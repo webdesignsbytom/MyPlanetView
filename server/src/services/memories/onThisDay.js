@@ -12,6 +12,7 @@ import {
   anniversaryWords,
   isQuotaError,
   memoryWords,
+  photoLinkExpiry,
   photoLinkToken,
   pickAnniversary,
   pickMemory,
@@ -34,6 +35,10 @@ const dayWords = (date) =>
  * The email's parts for one account's memory (for the template and the headers): a photo
  * (`takenAt`), or a moment's anniversary (`momentId`, `happenedOn`, `title`, maybe `photoId`).
  */
+// The email's picture: works until `expires` (utils/onThisDay.js PHOTO_LINK_DAYS)
+const photoLink = (photoId, expires) =>
+  `${apiOrigin()}/api/emails/photos/${encodeURIComponent(photoId)}?e=${expires}&t=${photoLinkToken(photoId, expires, secret())}`;
+
 export function onThisDayEmail(memory, now = new Date()) {
   const day = memory.momentId ? memory.happenedOn : memory.takenAt;
   const years = now.getUTCFullYear() - new Date(day).getUTCFullYear();
@@ -54,7 +59,7 @@ export function onThisDayEmail(memory, now = new Date()) {
       takenOn: dayWords(day),
       // A moment with no photo has none (the template leaves the picture out)
       photoUrl: memory.photoId
-        ? `${apiOrigin()}/api/emails/photos/${encodeURIComponent(memory.photoId)}?t=${photoLinkToken(memory.photoId, secret())}`
+        ? photoLink(memory.photoId, photoLinkExpiry(now))
         : null,
       mapUrl: `${siteOrigin()}/maps/${encodeURIComponent(memory.mapId)}`,
       unsubscribeUrl: `${siteOrigin()}/unsubscribe?u=${u}&t=${t}`,

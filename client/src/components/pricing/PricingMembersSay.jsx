@@ -41,7 +41,7 @@ function PricingMembersSay({ quotes = SHOWN_MEMBER_WORDS.quotes, reviews = SHOWN
           <PricingHeading id='pricing-members-heading' title='What members say' />
           {site ? (
             <p data-review-site='' className='pricing-paper ground-inset text-center'>
-              <AppAnchor href={site.url} target='_blank' className='underline hover:brightness-125'>
+              <AppAnchor href={site.url} target='_blank' className='inline-block py-0.5 underline hover:brightness-125'>
                 {reviewSiteLine(site)}
                 <span className='sr-only'> (opens in a new tab)</span>
               </AppAnchor>

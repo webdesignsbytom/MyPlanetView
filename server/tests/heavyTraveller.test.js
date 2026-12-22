@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/prisma.js', () => ({ prisma: {} }));
 
 const { HEAVY_PICTURE_DIRS, plannedPhotos, webpSize } = await import('../prisma/seed/heavyTraveller.js');
+const { picturesFinder, thumbnailOf } = await import('../prisma/seed/travelHistory.js');
 const data = await import('../prisma/seed/data/heavyTraveller.js');
 const { LANDMARKS } = await import('../prisma/seed/data/landmarks.js');
 const { UNESCO_LANDMARKS } = await import('../prisma/seed/data/landmarksUnesco.js');
@@ -139,6 +140,31 @@ describe('the heavy traveller’s photos', () => {
     expect(missing).toEqual([]);
     const size = webpSize(fs.readFileSync(path.join(HEAVY_PICTURE_DIRS.postcard, 'ha-long-bay-1200.webp')));
     expect(size).toEqual({ width: 1200, height: 800 });
+  });
+});
+
+// 21 Dec 2026, the user's report: the viewers showed the thumbnail, the landmark list's photo (a
+// different crop and shape), round the postcard photo
+describe('the seeded photos’ thumbnails', () => {
+  const shape = ({ width, height }) => width / height;
+
+  it('are the display copy made small, as an upload’s are: its shape, 400 pixels at most', async () => {
+    const pictures = await picturesFinder(HEAVY_PICTURE_DIRS);
+    // A postcard photo (3:2) whose landmark-list photo is 4:3, and a landmark with only its list photo
+    for (const slug of ['ha-long-bay', 'imperial-citadel-of-thang-long']) {
+      const { thumb, display } = await pictures(slug);
+      expect(Math.max(thumb.width, thumb.height)).toBe(400);
+      expect(Math.abs(shape(thumb) - shape(display)) / shape(display)).toBeLessThan(0.01);
+      // A real WebP of the size it says
+      expect(webpSize(thumb.body)).toEqual({ width: thumb.width, height: thumb.height });
+    }
+    expect((await pictures('ha-long-bay')).display).toMatchObject({ width: 1200, height: 800 });
+  });
+
+  it('never enlarges a small picture', async () => {
+    const { default: sharp } = await import('sharp');
+    const body = await sharp({ create: { width: 120, height: 80, channels: 3, background: '#336699' } }).webp().toBuffer();
+    expect(await thumbnailOf({ body })).toMatchObject({ width: 120, height: 80 });
   });
 });
 

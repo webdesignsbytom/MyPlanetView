@@ -24,7 +24,7 @@ function ShopOrderItem({ order }) {
         {order.paidAt ? ` · ordered ${formatDay(order.paidAt)}` : ''}
       </span>
       {order.trackingUrl ? (
-        <a href={order.trackingUrl} target='_blank' rel='noopener noreferrer' className='text-sm text-colour6 underline underline-offset-2 hover:brightness-75'>
+        <a href={order.trackingUrl} target='_blank' rel='noopener noreferrer' className='inline-block py-0.5 text-sm text-colour6 underline underline-offset-2 hover:brightness-75'>
           Track the parcel (opens in a new tab)
         </a>
       ) : null}
