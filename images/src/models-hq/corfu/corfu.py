@@ -72,7 +72,7 @@ def gh(X, Y):
     h = LV
     for px, py, r, rise in PEAKS:
         b = bump(X, Y, px, py, r)
-        h += rise * b + 1.2 * b * (math.sin(X * 0.9 + Y * 0.4) + 0.6 * math.sin(X * 2.1 - Y * 1.7))
+        h += rise * b + 1.3 * b * (math.sin(X * 0.7 + Y * 0.4) + 0.5 * math.sin(X * 1.3 - Y * 1.1))
     return h
 
 
@@ -82,9 +82,9 @@ def pick(z, nz, x, y):
         return 5 if Y > MOAT - 5.0 or abs(X) < 2.5 else 2
     if not inside(X, Y):
         return 0
-    b = max(bump(X, Y, px, py, r) for px, py, r, rise in PEAKS)
+    b = max(bump(X, Y, *p[:3]) for p in PEAKS)
     if b > 0.12:
-        if nz < 0.8:
+        if nz < 0.62:
             return 1
         return 4 if math.sin(X * 0.7) + math.sin(Y * 0.9 + 1.0) > -0.3 else 1
     return 3 if abs(X) < 3.0 or Y < 8.0 else 2
@@ -108,10 +108,11 @@ def wall(points, t, top, closed=True, base=None, batter=0.08, role='stone'):
         for i in range(n + 1):
             px, py = ax + ux * L * i / n, ay + uy * L * i / n
             z0 = (base if base is not None else max(gh(px, py), 0.0)) - 0.8
-            d = batter * (top - z0) / 2
-            rings.append([bm.verts.new(PL.p(px + uy * off, py - ux * off, z)) for off, z in ((-t / 2, z0), (t / 2, z0), (t / 2 - d, top), (-t / 2 + d, top))])
+            zt = top(px, py) if callable(top) else top
+            d = batter * (zt - z0) / 2
+            rings.append([PL.p(px + uy * off, py - ux * off, z) for off, z in ((-t / 2, z0), (t / 2, z0), (t / 2 - d, zt), (-t / 2 + d, zt))])
         for r0, r1 in zip(rings, rings[1:]):
-            add_prism(bm, r0, r1)
+            add_prism(bm, [bm.verts.new(v) for v in r0], [bm.verts.new(v) for v in r1])
 
 
 def ring(x, y, r, n=16):
@@ -123,27 +124,24 @@ FRONT = OUTLINE[:8]
 wall(FRONT, 3.0, LV + 3.0, closed=False, base=-1.0)
 wall(OUTLINE[7:] + OUTLINE[:1], 2.4, LV + 1.4, closed=False, base=-1.0)
 wall(FRONT, 3.6, LV + 1.0, closed=False, base=LV + 0.4, batter=0.0)
-for k, (x, y) in enumerate(FRONT):
-    if 0 < k < 7:
-        K.box('stone', x - 0.9, y - 0.9, x + 0.9, y + 0.9, -1.0, LV + 3.3)
 GX = 0.0
-K.portal(GX, -18.5, 0.0, 3.4, 5.0, 0.0, -1.0, orders=1, shape='round', frame='stone', inner='shade', door='shade')
-K.relief('stone', GX, -18.5, 0.0, -1.0, 0.0, 0.25, [(-1.6, 7.0), (1.6, 7.0), (1.6, 9.0), (-1.6, 9.0)])
-K.relief('marble', GX, -18.75, 0.0, -1.0, 0.0, 0.2, [(-1.1, 7.3), (-0.2, 8.7), (0.6, 8.2), (1.2, 8.8), (1.1, 7.3)])
+K.portal(GX, -18.5, 1.7, 3.4, 4.4, 0.0, -1.0, orders=1, shape='round', frame='stone', inner='shade', door='shade')
+K.relief('stone', GX, -18.1, 0.0, -1.0, 0.0, 0.25, [(-1.6, 6.6), (1.6, 6.6), (1.6, 8.2), (-1.6, 8.2)])
+K.relief('marble', GX, -18.35, 0.0, -1.0, 0.0, 0.2, [(-1.1, 6.8), (-0.2, 7.9), (0.6, 7.5), (1.2, 8.0), (1.1, 6.8)])
 for x in (-5.0, -3.0, 3.0, 5.0, -16.0, 16.0):
     y = -17.0 if abs(x) < 9.0 else -22.7
-    K.opening('shade', x, y - 1.2, LV + 0.4, 0.7, 1.2, 0.0, -1.0, 'rect', 0.5)
+    K.opening('shade', x, y - 1.0, LV + 0.4, 0.7, 1.2, 0.0, -1.0, 'rect', 0.5)
 
 # ------------------------------------------------------------------ the bridge over the Contrafossa, the quay, the boats
 QW = math.sqrt(((PLINTH_R - 0.006) / S - 0.4) ** 2 - (MOAT - PL.oy) ** 2)
-box('quayWall', M['cfStone'], P(0.0, (MOAT + 0.6 - PL.oy) * S, (LAND - 2.0) / 2 * S), (2 * QW * S, 1.2 * S, (LAND + 2.0) * S))
-K.box('stone', -2.2, MOAT - 1.0, 2.2, -18.4, 2.4, 3.0)
+box('quayWall', M['cfStone'], PL.p(0.0, MOAT, (LAND - 1.9) / 2), (2 * QW * S, 1.2 * S, (LAND + 2.1) * S))
+K.box('stone', -2.2, MOAT - 1.0, 2.2, -18.4, 1.2, 1.7)
 for y in (-24.5, -21.5):
-    K.box('stone', -2.0, y - 0.7, 2.0, y + 0.7, -1.0, 2.4)
+    K.box('stone', -2.0, y - 0.7, 2.0, y + 0.7, -1.0, 1.2)
 for sx in (-1, 1):
-    K.parapet([(sx * 2.1, MOAT - 1.0), (sx * 2.1, -18.4)], 3.0, h=1.0, spacing=0.4, role='iron')
-for k, x in enumerate((-30.0, -24.0, -18.0, 17.0, 24.0, 31.0)):
-    K.boat(x, -25.0 + (k % 2) * 0.6, 0.0, length=5.5, hull='hull', cabin='boat')
+    K.parapet([(sx * 2.1, MOAT - 1.0), (sx * 2.1, -18.4)], 1.7, h=1.0, spacing=0.4, role='iron')
+for k, x in enumerate((-32.0, -27.0, -6.0, 6.0, 27.0, 32.0)):
+    K.boat(x, -25.4 + (k % 2) * 0.3, 0.0, length=5.5, hull='hull', cabin='boat')
 
 # ------------------------------------------------------------------ St George's church: the Doric portico of six columns, the pediment
 CX0, CX1, CY0, CY1 = -18.0, -7.0, -8.0, 9.0
@@ -189,9 +187,10 @@ for nx, ny in ((0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)):
 K.hip('tile', TX - 1.5, TY - 1.5, TX + 1.5, TY + 1.5, LV + 15.6, 1.6, over=0.0)
 
 # ------------------------------------------------------------------ the two castles on the peaks, the lighthouse
-for (px, py, r, rise), rr, top in ((PEAKS[0], 6.5, LV + rise - 1.0 if False else LV + 30.0 - LV), (PEAKS[1], 4.8, LV + 13.5)):
-    wall(ring(px, py, rr, 18), 1.6, top, closed=True)
-    wall(ring(px, py, rr, 18), 2.1, top + 0.4, closed=True, base=top - 0.5, batter=0.0)
+for k, rr in ((0, 7.5), (1, 5.5)):
+    px, py = PEAKS[k][:2]
+    wall(ring(px, py, rr, 22), 1.5, lambda x, y: gh(x, y) + 3.4, closed=True)
+    wall(ring(px, py, rr, 22), 1.9, lambda x, y: gh(x, y) + 3.7, closed=True, batter=0.0)
 LX, LY = PEAKS[0][0], PEAKS[0][1]
 LZ = gh(LX, LY)
 lathe('lighthouse', M['cfWhite'], [(1.6 * S, 0.0), (1.3 * S, 8.0 * S), (0.0, 8.0 * S)], PL.p(LX, LY, LZ - 0.5), segs=32)
@@ -202,12 +201,12 @@ lathe('lighthouseCap', M['cfIron'], [(1.05 * S, 0.0), (0.6 * S, 0.7 * S), (0.0, 
 
 # ------------------------------------------------------------------ cypresses and pines on the rock, the Spianada's trees, people
 for k, (x, y) in enumerate(((-3.0, 20.0), (-1.5, 22.0), (15.0, 14.0), (-15.0, 26.0), (2.0, 34.0), (-17.0, 14.0))):
-    z = gh(x, y)
-    cypress(f'cypress{k}', *PL.p(x, y, z)[:2], h=rng.uniform(8.0, 11.0) * S, r=1.1 * S, z=PL.p(x, y, z).z)
-for k, (x, y) in enumerate(((-26.0, -36.0), (-16.0, -40.0), (-6.0, -44.0), (10.0, -40.0), (22.0, -37.0), (30.0, -42.0))):
+    p = PL.p(x, y, gh(x, y))
+    cypress(f'cypress{k}', p.x, p.y, h=rng.uniform(8.0, 11.0) * S, r=1.1 * S, z=p.z)
+for k, (x, y) in enumerate(((-26.0, -36.0), (-16.0, -40.0), (-6.0, -44.0), (10.0, -40.0), (22.0, -37.0), (28.0, -40.5))):
     p = PL.p(x, y, LAND)
     tree(f'spianada{k}', p.x, p.y, h=8.0 * S, r=2.8 * S, z=p.z, mat='leaf')
-K.people([(1.0, -33.0, LAND), (-1.0, -29.5, LAND), (6.0, -30.0, LAND), (-12.0, -30.5, LAND), (0.5, -23.0, 3.0), (-0.6, -20.5, 3.0),
+K.people([(1.0, -33.0, LAND), (-1.0, -29.5, LAND), (6.0, -30.0, LAND), (-12.0, -30.5, LAND), (0.5, -23.0, 1.7), (-0.6, -20.5, 1.7),
           (-12.0, -11.0, LV), (-10.0, -12.5, LV), (2.0, -6.0, LV), (12.0, -6.0, LV), (14.0, 8.0, LV), (-2.0, 4.0, LV)], PL.people_scale(), seed=1546)
 K.build({'stone': M['cfStone'], 'marble': M['cfStucco'], 'stucco': M['cfStucco'], 'plaster': M['cfPlaster'], 'tile': M['cfTile'], 'iron': M['cfIron'],
          'shade': M['shadow'], 'door': M['cfDoor'], 'shutter': M['cfShutter'], 'glass': M['cfLantern'], 'hull': M['cfHull'], 'boat': M['cfBoat'],

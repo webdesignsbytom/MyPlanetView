@@ -31,6 +31,7 @@ M['roSlate'] = cavity(banded(material('roSlate', '#45484c', 0.7, vary='#3b3e42',
 M['roHelm'] = cavity(material('roHelm', '#36383d', 0.55, vary='#35363a', vary_scale=10, bump=0.05, bump_scale=160), 0.02, 0.5)
 M['roStone'] = cavity(rubble('roStone', '#8e8a82', '#6d6a64', 0.7, 0.4, S, vary='#9a958c'), 0.03, 0.45)
 M['roShade'] = material('roShade', '#2f2b27', 0.85)
+M['roLantern'] = material('roLantern', '#5b544c', 0.85)
 M['roGlass'] = material('roGlass', '#43505a', 0.3, vary='#4f5d68', vary_scale=4)
 M['roDoor'] = material('roDoor', '#6a3b26', 0.7, vary='#5b3220', vary_scale=30)
 M['roClock'] = material('roClock', '#f7f3e6', 0.4)
@@ -184,7 +185,7 @@ for k in range(8):                                                        # the 
     a = 2 * math.pi * k / 8
     x, y = HX + 1.8 * math.cos(a), 1.8 * math.sin(a)
     K.box('helm', x - 0.2, y - 0.2, x + 0.2, y + 0.2, LZ0, LZ1)
-lathe('lanternCore', M['roShade'], [(1.2 * S, 0.0), (1.2 * S, (LZ1 - LZ0) * S)], PL.p(HX, 0.0, LZ0), segs=8)
+lathe('lanternCore', M['roLantern'], [(1.55 * S, 0.0), (1.55 * S, (LZ1 - LZ0) * S)], PL.p(HX, 0.0, LZ0), segs=8)
 lathe('lanternRail', M['roHelm'], [(2.25 * S, 0.0), (2.25 * S, 0.9 * S), (2.1 * S, 0.9 * S), (2.1 * S, 0.05 * S), (0.0, 0.05 * S)], PL.p(HX, 0.0, LZ0), segs=8)
 lathe('lanternTop', M['roHelm'], [(2.3 * S, 0.0), (2.3 * S, 0.5 * S), (0.0, 0.5 * S)], PL.p(HX, 0.0, LZ1), segs=8)
 cap = [(2.1, 0.0), (1.9, 0.7), (1.2, 1.6), (0.75, 2.4), (0.9, 2.7), (0.9, 3.0), (0.0, 3.0)]

@@ -75,7 +75,7 @@ def pick(z, nz, x, y):
 
 
 land = ground_tile(lambda x, y: gh(*plan_of(x, y)) * S, [M['qdRock'], M['qdLawn'], M['qdGravel'], M['qdCobble']], pick, rings=340, segs=1000,
-                   side=lambda z, x, y: 0 if z > 0.003 else pick(0.0, 1.0, x, y), side_rows=2)
+                   side=lambda z, x, y: 0 if gh(*plan_of(x, y)) > 0.3 else pick(0.0, 1.0, x, y))
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 
@@ -200,7 +200,8 @@ for k in range(64):
         pts.append((x, y))
     (ax, ay), (bx, by) = pts
     if PL.r(ax, ay) < PL.reach - 1.5 and PL.r(bx, by) < PL.reach - 1.5:
-        K.turned_box('wall', (ax + bx) / 2, (ay + by) / 2, math.hypot(bx - ax, by - ay) + 0.3, 0.6, P - 0.6, P + 1.0, math.atan2(by - ay, bx - ax))
+        K.turned_box('wall', (ax + bx) / 2, (ay + by) / 2, math.hypot(bx - ax, by - ay) + 0.3, 0.6, P - 0.6, P + 1.0 + 0.04 * (k % 2),   # every other stretch
+                     math.atan2(by - ay, bx - ax))                                                                                 # a hair higher, so no tops lie on each other
 for _ in range(110):                                                      # bushes clinging to the rock's face
     a = rng.uniform(-math.pi * 0.95, -math.pi * 0.05)
     t = rng.uniform(1.005, 1.07)
