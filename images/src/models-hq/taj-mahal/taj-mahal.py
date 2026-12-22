@@ -76,14 +76,16 @@ def figured_material(name, ground, stops, scale, stretch=1.0):
 
 
 M['tjMarble'] = cavity(material('tjMarble', '#f6f3ec', 0.3, vary='#ebe6dc', vary_scale=14, bump=0.04, bump_scale=90, sss=0.05), 0.012, 0.55)
-M['tjRecess'] = cavity(material('tjRecess', '#e4ddcf', 0.4, vary='#d8cfbe', vary_scale=14, bump=0.04, bump_scale=90), 0.02, 0.45)
+M['tjRecess'] = cavity(material('tjRecess', '#ddd4c3', 0.4, vary='#d0c6b3', vary_scale=14, bump=0.04, bump_scale=90), 0.02, 0.42)
+M['tjPave'] = chequer('tjPave', '#f4f0e8', '#e2dccf', scale=25.0, rough=0.35)
 M['tjInlay'] = material('tjInlay', '#2e2a27', 0.35)
-M['tjScript'] = figured_material('tjScript', '#efebe2', [(0.47, '#2a2623'), (0.53, '#efebe2')], 220.0, 0.7)
+M['tjScript'] = figured_material('tjScript', '#ebe6dc', [(0.43, '#2a2623'), (0.57, '#ebe6dc')], 150.0, 0.7)
 M['tjFloral'] = figured_material('tjFloral', '#f3efe6', [(0.64, '#6f9460'), (0.7, '#c99f4c'), (0.74, '#f3efe6')], 260.0)
 M['tjJali'] = chequer('tjJali', '#cfc7b8', '#7f786e', scale=260.0, rough=0.5)
 M['tjShade'] = material('tjShade', '#3a332d', 0.85)
 M['tjDoor'] = material('tjDoor', '#6b5034', 0.6, vary='#5c432b', vary_scale=40)
 M['tjSand'] = cavity(ashlar('tjSand', '#b35c3f', '#d8c2aa', '#a5523a', 1.4, 0.7, S), 0.02, 0.55)
+M['tjSandDark'] = cavity(material('tjSandDark', '#9a4a34', 0.7, vary='#8c432f', vary_scale=20), 0.02, 0.5)
 M['tjWalk'] = ashlar('tjWalk', '#bb6443', '#dcc6ad', '#ab583b', 1.2, 1.2, S)
 M['tjWater'] = material('tjWater', '#4596c4', 0.05, vary='#56a6d2', vary_scale=5, coat=0.9, bump=0.03, bump_scale=60)
 M['tjJet'] = material('tjJet', '#eaf4fa', 0.15, coat=0.5)
@@ -100,7 +102,7 @@ GZ = 0.0                         # the garden
 TZ = 1.6                         # the red sandstone terrace's top
 PZ = TZ + 6.7                    # the marble plinth's top
 P = 47.5                         # the plinth's half side
-TX, TY0, TY1 = 66.0, -58.0, 58.0 # the terrace
+TX, TY0, TY1 = 62.0, -58.0, 58.0 # the terrace
 W2, CH, D = 28.5, 8.0, 5.0       # the tomb's half side, its chamfers, the great iwans' depth
 ROOF = PZ + 26.0
 IW, IH = 12.4, 23.0              # the great iwans' arches
@@ -249,6 +251,7 @@ for s in (-1, 1):
 # ------------------------------------------------------------------ the plinth: its blind arcade, mouldings, the stair up its front
 PLN = [(-P, -P), (P, -P), (P, P), (-P, P)]
 K.solid('marble', offset_outline(PLN, -0.75), TZ - 0.2, PZ)
+K.solid('pave', offset_outline(PLN, -0.75), PZ - 0.05, PZ + 0.03)
 K.band('marble', offset_outline(PLN, -0.75), TZ - 0.2, TZ + 0.55, 1.05)
 K.band('marble', offset_outline(PLN, -0.75), PZ - 0.85, PZ - 0.45, 0.95)
 K.band('marble', offset_outline(PLN, -0.75), PZ - 0.45, PZ, 1.05)
@@ -302,9 +305,9 @@ def bay(cx, cy, nx, ny, half):
             K.relief('inlay', cx, cy, nx, ny, -0.1, 0.03, rect(0.12, z0, z0 + h + 0.7, s * (NW / 2 + 0.62)))
         K.relief('inlay', cx, cy, nx, ny, -0.1, 0.03, rect(NW / 2 + 0.74, z0 + h + 0.58, z0 + h + 0.82))
         K.relief('floral', cx, cy, nx, ny, -0.1, 0.02, spandrel(NW / 2 + 0.5, NW + 0.4, (NW + 0.4) * 0.707, z0 + hs, z0 + h + 0.58))
-    K.relief('marble', cx, cy, nx, ny, -1.6, 0.25, rect(half + 0.1, PZ + 12.6, PZ + 13.4))
+    K.relief('marble', cx, cy, nx, ny, -1.6, 0.25, rect(half + 0.1, PZ + 12.6, PZ + 13.45))
     K.relief('marble', cx, cy, nx, ny, -1.6, 0.0, rect(half, PZ + 25.4, ROOF))
-    K.relief('marble', cx, cy, nx, ny, -1.6, 0.35, rect(half + 0.15, ROOF - 0.6, ROOF))
+    K.relief('marble', cx, cy, nx, ny, -1.6, 0.35, rect(half + 0.15, ROOF - 0.6, ROOF + 0.15))
     K.relief('inlay', cx, cy, nx, ny, -0.1, 0.03, rect(half - 0.3, PZ + 25.0, PZ + 25.2))
 
 
@@ -346,8 +349,8 @@ for k in range(8):
     cx, cy = nx * (W2 - D), ny * (W2 - D)
     fx, fy = nx * (W2 + 1.0), ny * (W2 + 1.0)
     K.relief('marble', cx, cy, nx, ny, 0.0, D + 1.0, spandrel(10.5, IW, IH, PZ - 0.2, PZ + 30.5))
-    K.relief('marble', cx, cy, nx, ny, 0.0, D + 1.25, rect(10.7, PZ + 29.8, PZ + 30.5))
-    K.merlons([(fx - tx * 10.2 - nx * 0.4, fy - ty * 10.2 - ny * 0.4), (fx + tx * 10.2 - nx * 0.4, fy + ty * 10.2 - ny * 0.4)], PZ + 30.5, closed=False, w=0.6, h=1.0,
+    K.relief('marble', cx, cy, nx, ny, 0.0, D + 1.25, rect(10.7, PZ + 29.8, PZ + 30.75))
+    K.merlons([(fx - tx * 10.2 - nx * 0.4, fy - ty * 10.2 - ny * 0.4), (fx + tx * 10.2 - nx * 0.4, fy + ty * 10.2 - ny * 0.4)], PZ + 30.75, closed=False, w=0.6, h=1.0,
               step=1.3, depth=0.6, role='marble', caps='marble')
     # the iwan: its half-dome, the door and the jali window at its back, the inlaid arch
     half_dome(nx * W2, ny * W2, nx, ny, PZ + HS, IW, D, (IH - HS) * 0.92, nu=16, nv=8)
@@ -379,18 +382,21 @@ for k, (x, y) in enumerate(FAC):
 
 # ------------------------------------------------------------------ the drum and the great dome
 DZ = ROOF + 0.2
-lathe('drumBase', M['tjMarble'], [(f * S, g * S) for f, g in ((10.9, 0.0), (10.9, 0.5), (10.4, 0.8), (10.4, 1.2), (0.0, 1.2))], PL.p(0.0, 0.0, DZ - 0.05), segs=64)
-lathe('drum', M['tjMarble'], [(10.0 * S, 0.0), (10.0 * S, 8.5 * S), (0.0, 8.5 * S)], PL.p(0.0, 0.0, DZ), segs=64)
+RD = 10.8                                                                # the drum's radius
+lathe('drumBase', M['tjMarble'], [(f * S, g * S) for f, g in ((RD + 0.9, 0.0), (RD + 0.9, 0.5), (RD + 0.4, 0.8), (RD + 0.4, 1.2), (0.0, 1.2))], PL.p(0.0, 0.0, DZ - 0.05),
+      segs=64)
+lathe('drum', M['tjMarble'], [(RD * S, 0.0), (RD * S, 8.0 * S), (0.0, 8.0 * S)], PL.p(0.0, 0.0, DZ), segs=64)
 for k in range(16):
     a = 2 * math.pi * (k + 0.5) / 16
     c, s_ = math.cos(a), math.sin(a)
-    K.relief('marble', 9.9 * c, 9.9 * s_, c, s_, -0.3, 0.12, arch_ring(3.0, 5.0, 2.5, 4.6, DZ + 1.6))
-    K.relief('recess', 9.9 * c, 9.9 * s_, c, s_, -0.3, 0.05, [(u, DZ + 1.6 + z) for u, z in arch(2.5, 4.6)])
-    K.relief('inlay', 9.9 * c, 9.9 * s_, c, s_, -0.3, 0.14, rect(0.08, DZ + 1.6, DZ + 6.8, 1.55))
-lathe('drumCornice', M['tjMarble'], [(f * S, g * S) for f, g in ((10.0, 0.0), (10.6, 0.4), (10.6, 0.8), (10.2, 1.0), (0.0, 1.0))], PL.p(0.0, 0.0, DZ + 7.5), segs=64)
-lathe('drumBand', M['tjInlay'], [(10.05 * S, 0.0), (10.05 * S, 0.25 * S), (0.0, 0.25 * S)], PL.p(0.0, 0.0, DZ + 7.0), segs=64)
+    K.relief('marble', (RD - 0.1) * c, (RD - 0.1) * s_, c, s_, -0.3, 0.12, arch_ring(3.2, 5.0, 2.7, 4.6, DZ + 1.6))
+    K.relief('recess', (RD - 0.1) * c, (RD - 0.1) * s_, c, s_, -0.3, 0.05, [(u, DZ + 1.6 + z) for u, z in arch(2.7, 4.6)])
+    K.relief('inlay', (RD - 0.1) * c, (RD - 0.1) * s_, c, s_, -0.3, 0.14, rect(0.08, DZ + 1.6, DZ + 6.8, 2.1))
+lathe('drumCornice', M['tjMarble'], [(f * S, g * S) for f, g in ((RD, 0.0), (RD + 0.6, 0.4), (RD + 0.6, 0.8), (RD + 0.2, 1.1), (0.0, 1.1))], PL.p(0.0, 0.0, DZ + 7.5),
+      segs=64)
+lathe('drumBand', M['tjInlay'], [((RD + 0.05) * S, 0.0), ((RD + 0.05) * S, 0.25 * S), (0.0, 0.25 * S)], PL.p(0.0, 0.0, DZ + 7.0), segs=64)
 DOME_Z = DZ + 8.5
-FZ = onion('dome', 0.0, 0.0, DOME_Z, 11.9, 25.2, finial=0.55)             # the finial's tip, and its crescent
+FZ = onion('dome', 0.0, 0.0, DOME_Z, 12.8, 27.5, finial=0.55)             # the finial's tip, and its crescent
 tube('crescent', M['gold'], [PL.p(0.85 * math.cos(math.radians(a)), 0.0, FZ + 0.9 + 0.85 * math.sin(math.radians(a))) for a in range(200, 345, 12)], 0.16 * S)
 K.blob('gold', 0.0, 0.0, FZ + 0.25, 0.35)
 
@@ -511,7 +517,8 @@ K.people(spots, PL.people_scale(), seed=1653)
 finish('halfDomes', DOMES, M['tjRecess'], smooth_all=True)
 finish('lotusPetals', PETALS, M['tjMarble'], smooth_all=True)
 K.build({'marble': M['tjMarble'], 'recess': M['tjRecess'], 'inlay': M['tjInlay'], 'script': M['tjScript'], 'floral': M['tjFloral'], 'jali': M['tjJali'],
-         'shade': M['tjShade'], 'door': M['tjDoor'], 'sand': M['tjSand'], 'sandDark': M['tjSand'], 'kerb': M['tjMarble'], 'edge': M['tjSand'], 'pool': M['tjWater'],
+         'shade': M['tjShade'], 'door': M['tjDoor'], 'pave': M['tjPave'], 'sand': M['tjSand'], 'sandDark': M['tjSandDark'], 'kerb': M['tjMarble'], 'edge': M['tjSand'],
+         'pool': M['tjWater'],
          'gold': M['gold'], 'jet': M['tjJet'], 'leaf': M['tjLeaf'], 'leafDark': M['tjLeafDark'], 'flower0': M['tjFlower0'], 'flower1': M['tjFlower1'],
          'flower2': M['tjFlower2'], 'flower3': M['tjFlower3']})
 render('taj-mahal')

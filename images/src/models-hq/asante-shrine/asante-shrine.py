@@ -158,10 +158,13 @@ def half_ring(cu, cz, ro, ri, a0):
 def motif(kind, uc, zc, w, h):
     """The shapes of a relief motif centred at (uc, zc) in a panel w x h."""
     s = min(w, h)
-    if kind == 'horns':                      # a double spiral, like ram's horns, on a stem
-        r1 = s * 0.2
-        return [spiral(uc - r1 * 1.05, zc + h * 0.08, 0.03, r1, 1.6, 0.075, -1, 0.0), spiral(uc + r1 * 1.05, zc + h * 0.08, 0.03, r1, 1.6, 0.075, 1, math.pi),
-                B(uc - 0.05, zc - h * 0.38, uc + 0.05, zc + h * 0.08 - r1 * 0.2), B(uc - s * 0.18, zc - h * 0.42, uc + s * 0.18, zc - h * 0.34)]
+    if kind == 'horns':                      # a double spiral, like ram's horns, their ends meeting below
+        r1, turns = s * 0.24, 1.5
+        d, z2 = r1 * 1.1, zc + h * 0.1
+        e = r1 * math.sqrt(0.5)
+        return [spiral(uc - d, z2, 0.03, r1, turns, 0.075, 1, -math.pi / 4 - turns * 2 * math.pi),
+                spiral(uc + d, z2, 0.03, r1, turns, 0.075, -1, -3 * math.pi / 4 + turns * 2 * math.pi),
+                stroke(uc - d + e, z2 - e, uc, zc - h * 0.4, 0.075), stroke(uc + d - e, z2 - e, uc, zc - h * 0.4, 0.075)]
     if kind == 'rings':                      # a ring round a boss, four little bosses about it
         r = s * 0.32
         shapes = [half_ring(uc, zc, r, r - 0.08, 0.0), half_ring(uc, zc, r, r - 0.08, math.pi)]
@@ -349,17 +352,17 @@ def oil_palm(name, x, y, h, crown, seed):
 
 def plantain(name, x, y, h, seed):
     r = random.Random(seed)
-    cylinder(name + 'Stem', M['asStem'], 0.16 * S, h * 0.55 * S, PL.p(x, y, Z0 - 0.1), segs=10, r2=0.11 * S)
+    cylinder(name + 'Stem', M['asStem'], 0.2 * S, h * 0.55 * S, PL.p(x, y, Z0 - 0.1), segs=10, r2=0.14 * S)
     bm = bmesh.new()
-    for j in range(7):
-        a = 2 * math.pi * j / 7 + r.uniform(-0.3, 0.3)
-        leaf(bm, PL.p(x, y, Z0 + h * 0.5), a, math.radians(r.uniform(45, 65)), h * 0.75 * S, 0.32 * S, 0.65, False, fold=0.15, n=10)
+    for j in range(6):
+        a = 2 * math.pi * j / 6 + r.uniform(-0.3, 0.3)
+        leaf(bm, PL.p(x, y, Z0 + h * 0.5), a, math.radians(r.uniform(62, 80)), h * 0.62 * S, 0.42 * S, 0.75, False, fold=0.12, n=10)
     finish(name + 'Leaves', bm, M['asPlantain'], smooth_all=True)
 
 
 for k, (x, y, h, c) in enumerate(((-9.5, 3.0, 9.5, 2.6), (9.9, -0.6, 8.6, 2.6), (-2.5, 9.6, 10.5, 2.6), (3.0, 9.6, 9.8, 2.6))):
     oil_palm(f'palm{k}', x, y, h, c, 5510 + k)
-for k, (x, y, h) in enumerate(((-9.0, -6.6, 3.4), (9.2, -6.2, 3.2), (-10.0, -3.4, 2.8), (10.3, 3.0, 3.0))):
+for k, (x, y, h) in enumerate(((-9.0, -6.6, 3.9), (9.2, -6.2, 3.7), (-10.0, -3.4, 3.3), (10.3, 3.0, 3.5))):
     plantain(f'plantain{k}', x, y, h, 6510 + k)
 K.people([(-0.6, -10.4, Z0), (1.3, -11.2, Z0), (-4.2, -10.0, Z0), (4.6, -10.0, Z0), (-0.8, 7.0, ZP), (-2.0, 3.4, Z0), (-8.4, 1.0, Z0)],
          PL.people_scale() * 0.65, seed=5510)

@@ -57,9 +57,15 @@ def pick(z, nz, x, y):
     return HEATH                                    # heath and moorland
 
 
-# the beds of the cut, from the base's wood up, repeating: lava flows with tuff and ash between
-BEDS = ((LAVA, 0.06), (ASH, 0.025), (LAVA2, 0.045), (TUFF, 0.03), (LAVA, 0.05), (ASH, 0.02), (LAVA2, 0.04))
-CYCLE = sum(t for _, t in BEDS)
+# the beds of the cut, from the base's wood up: lava flows of all thicknesses, thinner tuff and ash between
+BEDS = []
+beds = random.Random(5895)
+level, last = -0.1, LAVA
+while level < 0.8:
+    kind = beds.choice([k for k in (LAVA, LAVA2, LAVA, LAVA2, TUFF, ASH) if k != last])
+    level += beds.uniform(0.02, 0.075) if kind in (LAVA, LAVA2) else beds.uniform(0.01, 0.03)
+    BEDS.append((level, kind))
+    last = kind
 
 
 def side(z, x, y):
@@ -70,11 +76,10 @@ def side(z, x, y):
     if z > top - 0.03:
         return SOIL
     a = math.atan2(y, x)
-    u = (z + 0.1 + 0.02 * math.sin(a * 3.0 + 1.0) + 0.008 * math.sin(a * 11.0)) % CYCLE
-    for kind, t in BEDS:
-        if u < t:
+    u = z + 0.02 * math.sin(a * 3.0 + 1.0) + 0.008 * math.sin(a * 11.0)
+    for level, kind in BEDS:
+        if u < level:
             return kind
-        u -= t
     return LAVA
 
 

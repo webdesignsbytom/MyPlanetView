@@ -216,7 +216,7 @@ K.opening('white', HX0 + 4.1, HY0, HF - 0.45, 1.5, 2.95, 0.0, -1.0, 'rect', 0.18
 K.chimney(HX0 + 1.2, HY1 - 1.0, HH, 1.3, w=0.8, role='white', cap='white')
 
 # ------------------------------------------------------------------ carob trees, shrubs; visitors
-for k, (x, y) in enumerate(((-23.0, 6.0), (22.5, 6.0), (-15.0, 19.0), (16.0, 17.0), (-22.0, -13.0))):
+for k, (x, y) in enumerate(((-23.5, 7.0), (22.5, 6.0), (-15.0, 19.0), (16.0, 17.0))):
     if PL.r(x, y) < PL.reach - 3.5:
         c = PL.p(x, y, height_m(x, y))
         tree(f'carob{k}', c.x, c.y, h=6.5 * S, r=3.4 * S, mat='paCarob', z=c.z)

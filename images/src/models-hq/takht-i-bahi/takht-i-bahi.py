@@ -106,8 +106,17 @@ def ruin_box(x0, y0, x1, y1, z0, top, along='x'):
 
 
 def ragged(base, amp, seed):
-    a, b, c = 0.7 + 0.3 * (seed % 3), 1.9 + 0.2 * (seed % 5), seed * 1.3
-    return lambda s: base + amp * (0.6 * math.sin(a * s + c) + 0.4 * math.sin(b * s + 2 * c))
+    """A broken top: heights drawn at random every metre and a half, run smoothly between, plus a
+    stone's worth of jitter, so no two stretches break alike."""
+    r = random.Random(seed)
+    knots = [r.uniform(-1.0, 1.0) for _ in range(40)]
+    jitter = [r.uniform(-0.25, 0.25) for _ in range(120)]
+
+    def top(s):
+        i, t = int(s / 1.5), (s / 1.5) % 1.0
+        t = t * t * (3 - 2 * t)
+        return base + amp * (knots[i] * (1 - t) + knots[i + 1] * t) + jitter[int(s * 2) % 120]
+    return top
 
 
 # ------------------------------------------------------------------ the Court of Many Stupas: votive stupas in rows
@@ -146,7 +155,7 @@ votive(-6.65, -7.7, 4.4, 3.0, 2)
 for k in range(5):                                                          # the chapels along the court's left side
     y = my0 + 3.0 + 3.3 * k
     x = mx0 - 0.4
-    ruin_box(x - 3.0, y - 1.5, x, y + 1.5, -0.3, ragged(3.4, 0.6, 50 + k), along='y')
+    ruin_box(x - 3.0, y - 1.5, x, y + 1.5, -0.3, ragged(2.6, 0.6, 50 + k), along='y')
     K.opening('shade', x, y, 0.2, 1.4, 2.6, 1.0, 0.0, 'round', 0.8)
     K.relief('dressed', x, y, 1.0, 0.0, -0.1, 0.15, [(u, z + 0.2) for u, z in Kit.arch_band(1.9, 2.85, 1.4, 2.6, 'round')])
 
@@ -182,7 +191,7 @@ for k in range(3):
     CH.append((sx0 + 1.6, sy0 + 3.0 + 3.6 * k, 1.0, 0.0))
     CH.append((sx1 - 1.6, sy0 + 3.0 + 3.6 * k, -1.0, 0.0))
 for k, (x, y, nx, ny) in enumerate(CH):
-    h = 5.8 + 1.6 * math.sin(1.3 * k + 0.5) + 0.8 * math.sin(3.1 * k)
+    h = 4.6 + 1.2 * math.sin(1.3 * k + 0.5) + 0.6 * math.sin(3.1 * k)
     ruin_box(x - 1.6, y - 1.6, x + 1.6, y + 1.6, STU_Z - 0.1, ragged(STU_Z + h, 0.55, 60 + k), along='x' if ny else 'y')
     K.band('dressed', quad(x - 1.6, y - 1.6, x + 1.6, y + 1.6), STU_Z - 0.1, STU_Z + 0.5, 0.12)
     K.relief('dressed', x + nx * 1.6, y + ny * 1.6, nx, ny, -0.1, 0.18, [(u, z + STU_Z + 0.4) for u, z in Kit.arch_band(2.2, 3.7, 1.6, 3.35, 'round')])

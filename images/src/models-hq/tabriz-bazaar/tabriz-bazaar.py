@@ -22,7 +22,7 @@ PL = Plan(0.054, origin=(0.0, 2.0))
 S = PL.S
 
 M['tbBrick'] = cavity(ashlar('tbBrick', '#dcc196', '#b09772', '#d2b588', 0.62, 0.21, S), 0.03, 0.5)
-M['tbDome'] = cavity(banded(material('tbDome', '#d8b98a', 0.85, vary='#c9a676', vary_scale=12, bump=0.2, bump_scale=200), 'Z', 0.314 / (0.3 * S), strength=0.45), 0.03, 0.5)
+M['tbDome'] = cavity(banded(material('tbDome', '#d6b585', 0.85, vary='#c09c6b', vary_scale=40, bump=0.35, bump_scale=300), 'Z', 0.314 / (0.42 * S), strength=0.6), 0.03, 0.45)
 M['tbRoof'] = cavity(material('tbRoof', '#cbb390', 0.95, vary='#bda482', vary_scale=10, bump=0.3, bump_scale=200), 0.03, 0.5)
 M['tbTile'] = cavity(material('tbTile', '#2f8aa3', 0.35, vary='#3c9db5', vary_scale=30), 0.02, 0.5)
 M['tbCobalt'] = cavity(material('tbCobalt', '#24507f', 0.35, vary='#2e5f92', vary_scale=30), 0.02, 0.5)

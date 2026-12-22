@@ -228,7 +228,8 @@ for k, (x, y) in enumerate(palms):
 for k in range(14):
     X0, Y0 = walls[rng.randrange(len(walls))]
     x, y = X0 + rng.uniform(1.5, 5.5), Y0 + rng.uniform(1.5, 4.5)
-    K.blob('palm', x, y, gh(x, y) + 0.5, rng.uniform(0.7, 1.1), 1.4)
+    if math.hypot(x, y - 2.0) < 25.5:
+        K.blob('palm', x, y, gh(x, y) + 0.5, rng.uniform(0.7, 1.1), 1.4)
 
 spots = [(LX0 + 0.5, TY0 - 1.5), (LX0 + 0.3, TY0 + 6.0), (sx + 3.4, sy + 0.5), (sx - 3.2, sy - 1.5), (-2.0, -14.0), (8.0, -12.5), (sx + 1.6, sy - 4.5)]
 K.people([(x, y, gh(x, y)) for x, y in spots], PL.people_scale(), seed=907)

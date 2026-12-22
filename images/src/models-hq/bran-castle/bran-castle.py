@@ -40,7 +40,8 @@ M['brDoor'] = material('brDoor', '#5a3a22', 0.7)
 M['brShade'] = material('brShade', '#2c2926', 0.85)
 M['brGlass'] = material('brGlass', '#3d4b58', 0.3, vary='#485868', vary_scale=4)
 M['brIron'] = material('brIron', '#2e3134', 0.5, metallic=0.6)
-M['brRock'] = cavity(layered('brRock', ['#8b857a', '#9d968a', '#7b766c', '#a7a093', '#878175'], scale=7.0, distortion=1.6, rough=0.9, bump=0.7, bump_scale=55), 0.05, 0.45)
+M['brRock'] = cavity(layered('brRock', ['#7b766d', '#928c81', '#68645d', '#9e988c', '#80796f'], scale=7.0, distortion=2.2, rough=0.9, bump=0.8, bump_scale=55), 0.05, 0.4)
+M['brShrub'] = material('brShrub', '#3f6236', 0.85, vary='#4d7040', vary_scale=14, bump=0.4, bump_scale=120)
 M['brGrass'] = material('brGrass', '#6e9945', 0.9, vary='#5e893b', vary_scale=12, bump=0.25, bump_scale=200)
 M['brLedge'] = material('brLedge', '#7f9c4c', 0.9, vary='#6d8d41', vary_scale=18, bump=0.3, bump_scale=200)
 M['brPath'] = material('brPath', '#c4b79c', 0.95, vary='#b3a588', vary_scale=60, bump=0.35, bump_scale=300)
@@ -72,18 +73,18 @@ def sdist(X, Y):
 
 
 def out_of_top(X, Y):
-    """sdist with the cliff's edge wandering in and out, and gullies cut back into it."""
+    """sdist with the cliff's edge wandering in and out, and gullies and flutes cut back into it."""
     a = math.atan2(Y, X)
     wob = 0.9 * math.sin(0.31 * X + 0.17 * Y) + 0.6 * math.sin(0.53 * X - 0.41 * Y + 1.3) + 0.35 * math.sin(1.13 * X + 0.87 * Y)
-    return sdist(X, Y) + wob + 1.0 * max(0.0, math.sin(9 * a + 0.7)) ** 6
+    return sdist(X, Y) + wob + 1.2 * max(0.0, math.sin(9 * a + 0.7)) ** 6 + 0.5 * max(0.0, math.sin(23 * a + 0.3 * X)) ** 4
 
 
 def cliff_width(X, Y):
     a = math.atan2(Y, X)
-    return 10.5 + 1.6 * math.sin(3 * a + 0.5) + 0.9 * math.sin(7 * a + 1.0)
+    return 8.0 + 1.5 * math.sin(3 * a + 0.5) + 0.8 * math.sin(7 * a + 1.0)
 
 
-STRATA = 4
+STRATA = 3
 
 
 def crag(X, Y):
@@ -93,14 +94,16 @@ def crag(X, Y):
     W = cliff_width(X, Y)
     u = d / W
     if u >= 1.0:
-        return max(0.0, TALUS * (1.0 - (d - W) / 5.5))
+        return max(0.0, TALUS * (1.0 - (d - W) / 4.5))
     a = math.atan2(Y, X)
-    v = u * STRATA + (0.3 * math.sin(4 * a + 0.05 * X) + 0.15 * math.sin(11 * a)) * math.sin(math.pi * u)
-    v = min(float(STRATA), max(0.0, v))
+    wander = 0.55 * math.sin(5 * a + 0.11 * X) + 0.35 * math.sin(13 * a + 0.07 * Y + 2.0) + 0.25 * math.sin(0.37 * X - 0.29 * Y)
+    v = min(float(STRATA), max(0.0, u * STRATA + wander * math.sin(math.pi * u)))
     k = math.floor(v)
     f = v - k
-    step = k + 0.9 * ease(f * 1.55) + 0.1 * f                     # each stratum a steep face, then a ledge
-    return ROCK - (ROCK - TALUS) * step / STRATA
+    sharp = 1.3 + 0.9 * (0.5 + 0.5 * math.sin(3.7 * a + 1.9 * k + 0.13 * X))       # how much of each stratum is cliff, how much ledge
+    step = k + 0.92 * ease(f * sharp) + 0.08 * f
+    rough = 0.45 * math.sin(0.9 * X + 0.7 * Y) * math.sin(1.3 * X - 1.1 * Y) * ease(u * 5.0) * ease((1.0 - u) * 5.0)
+    return ROCK - (ROCK - TALUS) * step / STRATA + rough
 
 
 SA, SB = (-5.0, -38.5), (-20.0, -23.5)           # the stairs' foot and head
@@ -195,11 +198,12 @@ def eaves(outline, z):
     K.band('render', outline, z - 0.35, z - 0.02, 0.4)
 
 
-def block(x0, y0, x1, y1, h):
-    """A wing or a square tower's walls from the rock up to h above it, on its rubble foot."""
+def block(x0, y0, x1, y1, h, k):
+    """A wing or a square tower's walls from the rock up to h above it, on its rubble foot, the cove
+    tucked under the eaves of a roof rising k a metre over 0.9 m eaves."""
     K.box('render', x0, y0, x1, y1, BASE, ROCK + h)
     rubble_foot(rect(x0, y0, x1, y1))
-    eaves(rect(x0, y0, x1, y1), ROCK + h)
+    eaves(rect(x0, y0, x1, y1), ROCK + h - 0.9 * k - 0.05)
 
 
 def slope(a, za, ridge, zr, courses, lip=0.18):
@@ -272,20 +276,20 @@ def finial(name, x, y, z, h=2.8):
     K.relief('iron', x, y, 0.0, -1.0, -0.04, 0.04, [(0.05, z + h - 1.25), (1.2, z + h - 1.1), (0.9, z + h - 0.85), (1.2, z + h - 0.6), (0.05, z + h - 0.45)])
 
 
-def win(x, y, z, nx, ny, w=0.95, h=1.35):
+def win(x, y, z, nx, ny, w=0.85, h=1.2):
     K.window(x, y, z, w, h, nx, ny, 'rect', frame='stone', glass='glass', sill=True, bars=True, depth=0.32)
     OPEN.append((x, y, z + h / 2))
 
 
-def wall_windows(ax, ay, bx, by, nx, ny, levels, step=3.3, w=0.95, h=1.35, skip=0.12):
-    """Small framed windows along a wall, a little irregular, as an old castle's are."""
+def wall_windows(ax, ay, bx, by, nx, ny, levels, step=4.0, skip=0.3):
+    """Small framed windows along a wall, few and irregular, as an old castle's are."""
     L = math.hypot(bx - ax, by - ay)
     n = max(1, int(L / step))
     for k in range(n):
-        t = (k + 0.5 + rng.uniform(-0.15, 0.15)) / n
         for z in levels:
             if rng.random() >= skip:
-                win(ax + (bx - ax) * t, ay + (by - ay) * t, z, nx, ny, w, h)
+                t = (k + 0.5 + rng.uniform(-0.22, 0.22)) / n
+                win(ax + (bx - ax) * t, ay + (by - ay) * t, z + rng.uniform(-0.3, 0.3), nx, ny, rng.uniform(0.7, 0.95), rng.uniform(1.0, 1.35))
 
 
 def patch_shape(rx, rz, z):
@@ -347,7 +351,7 @@ def roof_dormer(x, y, nx, ny, z_wall, k, s_front, w=1.2, h=1.3, out=1.0):
 
 # ------------------------------------------------------------------ the gate tower: its portal, the covered balcony over it, its pyramid roof
 GX0, GY0, GX1, GY1, GH = -25.5, -19.5, -16.5, -10.5, 24.0
-block(GX0, GY0, GX1, GY1, GH)
+block(GX0, GY0, GX1, GY1, GH, 10.0 / 4.5)
 K.string_course('stone', rect(GX0, GY0, GX1, GY1), ROCK + 12.0)
 quoins(GX0, GY0, -1, -1, FOOT, ROCK + GH - 0.8)
 quoins(GX0, GY1, -1, 1, FOOT, ROCK + GH - 0.8)
@@ -361,17 +365,17 @@ for u in (-1.7, 1.7):
     K.box('timber', -21.0 + u - 0.1, GY0 - 1.3, -21.0 + u + 0.1, GY0 - 1.1, BZ, BZ + 2.7)
 K.side_prism('roof', -21.0, GY0, 0.0, -1.0, 4.2, [(-0.3, BZ + 3.6), (1.75, BZ + 2.55), (1.75, BZ + 2.3), (-0.3, BZ + 3.35)])
 K.opening('door', -21.0, GY0, BZ, 1.0, 2.1, 0.0, -1.0, 'rect', 0.3)
-wall_windows(GX0, GY0, GX1, GY0, 0.0, -1.0, (ROCK + 13.0, ROCK + 16.8, ROCK + 20.4), step=3.0, skip=0.0)
-wall_windows(GX0, GY1, GX0, GY0, -1.0, 0.0, (ROCK + 4.0, ROCK + 8.0, ROCK + 13.0, ROCK + 16.8, ROCK + 20.4), step=3.0)
+wall_windows(GX0, GY0, GX1, GY0, 0.0, -1.0, (ROCK + 14.0, ROCK + 19.0), step=3.2, skip=0.15)
+wall_windows(GX0, GY1, GX0, GY0, -1.0, 0.0, (ROCK + 4.5, ROCK + 9.5, ROCK + 14.5, ROCK + 19.5), step=3.4, skip=0.35)
 for a in ((-1.0, 0.0), (0.0, -1.0)):
     roof_dormer(-21.0 + a[0] * 4.5, -15.0 + a[1] * 4.5, a[0], a[1], ROCK + GH, 10.0 / 4.5, 1.2, w=1.0, h=1.1)
 
 # ------------------------------------------------------------------ the front wing: a low part with its covered timber gallery, a taller part
 FY0, FY1 = -19.2, -8.0
-block(-16.8, FY0, -2.8, FY1, 13.5)
+block(-16.8, FY0, -2.8, FY1, 13.5, 7.5 / 5.6)
 K.box('render', -2.8, FY0, 10.0, FY1, BASE, ROCK + 17.0)
 rubble_foot(rect(-2.8, FY0, 10.0, FY1))
-eaves([(-2.8, FY0), (10.0, FY0), (10.0, FY1), (-2.8, FY1)], ROCK + 17.0)
+eaves([(-2.8, FY0), (10.0, FY0), (10.0, FY1), (-2.8, FY1)], ROCK + 17.0 - 0.9 * 8.0 / 5.6 - 0.05)
 gable_x(-16.8, -2.6, FY0, FY1, ROCK + 13.5, 7.5, over0=2.4, ends=0.0)
 gable_x(-3.0, 10.0, FY0, FY1, ROCK + 17.0, 8.0, ends=0.45, walls=(-3.0,))
 quoins(-2.8, FY0, -1, -1, ROCK + 13.8, ROCK + 16.4)
@@ -396,8 +400,8 @@ for k in range(n + 1):
             K.opening('door', x + L / n / 2, FY0, GZ, 1.0, 2.2, 0.0, -1.0, 'rect', 0.3)
         else:
             win(x + L / n / 2, FY0, GZ + 0.9, 0.0, -1.0)
-wall_windows(-16.2, FY0, -3.4, FY0, 0.0, -1.0, (ROCK + 3.6,), step=2.9, skip=0.0)
-wall_windows(-2.2, FY0, 8.6, FY0, 0.0, -1.0, (ROCK + 3.6, ROCK + 7.6, ROCK + 11.4, ROCK + 14.6), step=2.9)
+wall_windows(-16.2, FY0, -3.4, FY0, 0.0, -1.0, (ROCK + 3.8,), step=3.6, skip=0.25)
+wall_windows(-2.2, FY0, 8.6, FY0, 0.0, -1.0, (ROCK + 4.0, ROCK + 8.5, ROCK + 13.0), step=3.6)
 for y in (-16.8, -10.6):
     win(-3.0, y, ROCK + 18.4, -1.0, 0.0, w=0.8, h=1.1)
 for x in (0.5, 6.0):
@@ -407,9 +411,9 @@ K.chimney(3.0, -11.0, ROCK + 20.0, 6.2, w=1.0, role='render', cap='stone')
 
 # ------------------------------------------------------------------ the west wing: its wooden balconies, between the gate tower and the keep
 LX0, LX1 = -25.0, -15.0
-block(LX0, -10.8, LX1, 7.8, 14.0)
+block(LX0, -10.8, LX1, 7.8, 14.0, 7.0 / 5.0)
 gable_y(-10.8, 7.8, LX0, LX1, ROCK + 14.0, 7.0, ends=0.0)
-wall_windows(LX0, 7.0, LX0, -10.0, -1.0, 0.0, (ROCK + 3.6, ROCK + 7.4, ROCK + 11.0), step=3.0)
+wall_windows(LX0, 7.0, LX0, -10.0, -1.0, 0.0, (ROCK + 4.0, ROCK + 10.5), step=3.6, skip=0.35)
 for y in (-5.5, 3.0):
     K.balcony(LX0, y, ROCK + 7.0, 2.6, -1.0, 0.0, depth=1.2, slab='wood', rail='wood')
     K.opening('door', LX0, y, ROCK + 7.0, 1.0, 2.1, -1.0, 0.0, 'rect', 0.3)
@@ -424,8 +428,8 @@ rubble_foot(rect(KX0, KY0, KX1, KY1))
 K.string_course('stone', rect(KX0, KY0, KX1, KY1), ROCK + 14.5)
 for (x, y, sx, sy) in ((KX0, KY0, -1, -1), (KX0, KY1, -1, 1), (KX1, KY0, 1, -1)):
     quoins(x, y, sx, sy, FOOT if sx < 0 else ROCK + 21.0, ROCK + KH - 1.6)
-wall_windows(KX0, KY1, KX0, KY0, -1.0, 0.0, (ROCK + 4.4, ROCK + 8.4, ROCK + 12.2, ROCK + 16.8, ROCK + 20.6, ROCK + 24.0), step=3.4)
-wall_windows(KX0, KY0, KX1, KY0, 0.0, -1.0, (ROCK + 21.0, ROCK + 24.0), step=3.4, skip=0.0)
+wall_windows(KX0, KY1, KX0, KY0, -1.0, 0.0, (ROCK + 5.0, ROCK + 10.0, ROCK + 17.0, ROCK + 22.0), step=3.8, skip=0.35)
+wall_windows(KX0, KY0, KX1, KY0, 0.0, -1.0, (ROCK + 22.0,), step=3.6, skip=0.2)
 TZ0, TZ1, TO = ROCK + KH, ROCK + KH + 3.4, 0.9                                # the timber storey: foot, top, how far it stands out
 K.box('wood', KX0 - TO, KY0 - TO, KX1 + TO, KY1 + TO, TZ0, TZ1)
 for (ax, ay, bx, by, nx, ny) in ((KX0 - TO, KY1 + TO, KX0 - TO, KY0 - TO, -1.0, 0.0), (KX0 - TO, KY0 - TO, KX1 + TO, KY0 - TO, 0.0, -1.0)):
@@ -461,7 +465,7 @@ finial('roundFinial', RX, RY, ROCK + RH + RC - 0.3)
 for j, z in enumerate((ROCK + 3.8, ROCK + 7.6, ROCK + 13.6, ROCK + 17.4)):
     for a in range(4):
         ang = math.radians(165 + 48 * a + 22 * (j % 2))
-        if math.radians(150) < ang < math.radians(330):
+        if math.radians(150) < ang < math.radians(330) and rng.random() > 0.3:
             win(RX + RR * math.cos(ang), RY + RR * math.sin(ang), z, math.cos(ang), math.sin(ang), w=0.9, h=1.3)
 for a in (200, 255, 310):
     ang = math.radians(a)
@@ -474,13 +478,13 @@ for a in (215, 290):
              wall='render', roof='roof', glass='glass', out=1.0)
 
 # ------------------------------------------------------------------ the east wing, the north wing and the six-sided north tower
-block(12.0, -8.0, 24.0, 11.0, 16.0)
+block(12.0, -8.0, 24.0, 11.0, 16.0, 7.5 / 6.0)
 coursed_hip(12.0, -8.0, 24.0, 11.0, ROCK + 16.0, 7.5)
 roof_dormer(12.0, 2.0, -1.0, 0.0, ROCK + 16.0, 7.5 / 6.0, 1.3)
 K.chimney(18.0, 6.0, ROCK + 19.0, 6.5, w=1.0, role='render', cap='stone')
-block(-13.8, 8.0, 15.5, 19.0, 18.0)
+block(-13.8, 8.0, 15.5, 19.0, 18.0, 8.0 / 5.5)
 gable_x(-13.8, 15.5, 8.0, 19.0, ROCK + 18.0, 8.0, ends=0.0)
-wall_windows(-12.0, 8.0, 11.0, 8.0, 0.0, -1.0, (ROCK + 14.8,), step=3.2, skip=0.0)
+wall_windows(-12.0, 8.0, 11.0, 8.0, 0.0, -1.0, (ROCK + 14.8,), step=4.0)
 for x in (-7.0, 1.0, 8.0):
     roof_dormer(x, 8.0, 0.0, -1.0, ROCK + 18.0, 8.0 / 5.5, 1.3)
 for x in (-3.0, 5.0):
@@ -533,7 +537,7 @@ K.box('base', -23.4, -24.75, -21.3, -24.35, BASE, ROCK + 1.1)
 K.box('stone', -23.75, -24.95, -23.05, GY0 - 0.15, ROCK + 1.08, ROCK + 1.3)
 K.box('stone', -23.2, -24.9, -21.2, -24.2, ROCK + 1.06, ROCK + 1.28)
 
-# ------------------------------------------------------------------ the scree's boulders, the firs round the edge, a few broadleaf trees by the path
+# ------------------------------------------------------------------ the scree's boulders, crags, shrubs and firs on the side ledges, the firs round the edge, broadleaf trees by the path
 boulders = []
 for _ in range(900):
     X, Y = rng.uniform(-48.0, 48.0), rng.uniform(-52.0, 44.0)
@@ -548,17 +552,77 @@ for _ in range(900):
         boulders.append((PL.p(X, Y, H(X, Y) + r * 0.25), r * S, rng.uniform(0.55, 0.8)))
 blob_cloud('boulders', M['brRock'], boulders, subdivisions=1)
 
+
+def lean(X, Y):
+    """How steep the ground is at a point (metres of rise a metre)."""
+    return max(abs(H(X + 0.5, Y) - H(X - 0.5, Y)), abs(H(X, Y + 0.5) - H(X, Y - 0.5)))
+
+
+def on_cliffs(X, Y):
+    """Whether a point lies on the crag's cliffs, between its top edge and its foot."""
+    return 0.06 < out_of_top(X, Y) / cliff_width(X, Y) < 0.95
+
+
+def off_stairs(X, Y, margin):
+    t, q = stair_at(X, Y)
+    return not (-0.15 < t < 1.15 and abs(q) < margin) and not (-25.5 < X < -16.0 and -26.5 < Y < -19.0)
+
+
+rocks = bmesh.new()                                                               # crags of rock standing out of the cliffs
+placed = 0
+for _ in range(4000):
+    if placed >= 70:
+        break
+    X, Y = rng.uniform(-42.0, 42.0), rng.uniform(-40.0, 38.0)
+    if not on_cliffs(X, Y) or lean(X, Y) < 0.8 or not off_stairs(X, Y, 4.5) or PL.r(X, Y) > PL.reach - 4.0:
+        continue
+    rx, ry, rz = rng.uniform(1.2, 2.6), rng.uniform(1.0, 2.0), rng.uniform(0.9, 2.0)
+    turn = Matrix.Rotation(rng.uniform(0.0, 2 * math.pi), 3, 'Z')
+    z = H(X, Y) - rz * 0.25
+    geom = bmesh.ops.create_icosphere(rocks, subdivisions=1, radius=1.0)
+    for v in geom['verts']:
+        j = rng.uniform(0.78, 1.18)
+        q = turn @ Vector((v.co.x * rx * j, v.co.y * ry * j, v.co.z * rz * j))
+        v.co = PL.p(X + q.x, Y + q.y, z + q.z)
+    placed += 1
+finish('outcrops', rocks, M['brRock'], smooth_sides=False)
+
+
+def at_side(X, Y):
+    """Away from the crag's face towards the camera, so nothing grown there hides the castle."""
+    along, lateral = X * 0.53 + Y * 0.848, X * 0.848 - Y * 0.53
+    return along > 4.0 or lateral < -21.0 or lateral > 23.0
+
+
+shrubs = []
+for _ in range(5000):
+    if len(shrubs) >= 110:
+        break
+    X, Y = rng.uniform(-42.0, 42.0), rng.uniform(-40.0, 38.0)
+    if not on_cliffs(X, Y) or lean(X, Y) > 0.45 or not at_side(X, Y) or PL.r(X, Y) > PL.reach - 3.0:
+        continue
+    r = rng.uniform(0.6, 1.3)
+    shrubs.append((PL.p(X, Y, H(X, Y) + r * 0.45), r * S, rng.uniform(0.7, 0.9)))
+blob_cloud('ledgeShrubs', M['brShrub'], shrubs, subdivisions=1)
+
 firs = []
+for _ in range(3000):                                                              # small firs on the side ledges
+    X, Y = rng.uniform(-42.0, 42.0), rng.uniform(-40.0, 38.0)
+    h = rng.uniform(5.0, 8.0)
+    r = h * rng.uniform(0.25, 0.3)
+    if not on_cliffs(X, Y) or lean(X, Y) > 0.4 or not at_side(X, Y) or PL.r(X, Y) > PL.reach - r - 1.0:
+        continue
+    if any(math.hypot(X - fx, Y - fy) < 0.9 * (r + fr) for fx, fy, _, _, fr in firs):
+        continue
+    if len(firs) < 26:
+        firs.append((X, Y, H(X, Y), h, r))
 for _ in range(6000):
     X, Y = rng.uniform(-48.0, 48.0), rng.uniform(-52.0, 44.0)
     h = rng.uniform(8.0, 13.0)
     r = h * rng.uniform(0.24, 0.29)
     if PL.r(X, Y) > PL.reach - r - 1.0 or path_dist(X, Y) < r + 1.5:
         continue
-    if out_of_top(X, Y) < cliff_width(X, Y) + 4.0 + r:
-        continue
-    t, q = stair_at(X, Y)
-    if -0.3 < t < 1.1 and abs(q) < 5.0:
+    if out_of_top(X, Y) < cliff_width(X, Y) + 3.0 + r or not off_stairs(X, Y, 5.0):
         continue
     along, lateral = X * 0.53 + Y * 0.848, X * 0.848 - Y * 0.53
     if along < -24.0 and -30.0 < lateral < 28.0:

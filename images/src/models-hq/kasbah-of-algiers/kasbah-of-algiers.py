@@ -65,7 +65,7 @@ def pick(z, nz, x, y):
 
 
 land = ground_tile(lambda x, y: gh(plan_of(x, y)[1]) * S, [M['kaLane'], M['kaEarth']], pick, rings=320, segs=960,
-                   side=lambda z, x, y: 1 if z > 0.02 else 0)
+                   side=1)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 
@@ -232,7 +232,6 @@ for z, r in ((NZ1 + 6.4, 0.38), (NZ1 + 7.1, 0.3), (NZ1 + 7.7, 0.22)):
 
 # ------------------------------------------------------------------ people in the lanes and on the terraces
 K.palm(6.0, -30.5, 8.5, z=gh(-30.5), name='plazaPalm')                           # the little square before the mosque
-K.palm(15.5, -31.0, 7.5, z=gh(-31.0), name='plazaPalm2')
 spots = [(-3.5, y, gh(y) + 0.1) for y in (-29.0, -19.0, -6.0, 4.0, 18.0)] + [(x, -12.5, gh(-12.5)) for x in (-20.0, -9.0, 4.0, 22.0)] + \
         [(x, 9.5, gh(9.5)) for x in (-16.0, 14.0)] + [(9.0, -31.5, gh(-31.5)), (11.5, -30.0, gh(-30.0)), (2.0, -31.0, gh(-31.0)), (14.5, -25.8, CZ), (10.0, -22.6, CZ)]
 K.people(spots, PL.people_scale(), seed=1516)
