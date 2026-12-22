@@ -1,11 +1,13 @@
 # Hwaseong Fortress in Suwon in the high-quality look (hq.py, parts.py), laid out in metres: Janganmun,
 # the great north gate, on its granite base pierced by the arched passage, with the two-storey gate
-# pavilion on it: red columns, green-painted beams and brackets, the lattice of the upper storey, the
-# skirt roof and the hipped-and-gabled roof of dark tiles over it. In front the half-round ongseong of grey
+# pavilion on it: dark red-brown pillars, beams and brackets painted in dancheong greens with touches of
+# ochre, the lattice of the upper storey, the skirt roof and the hipped-and-gabled roof of dark tiles. In front the half-round ongseong of grey
 # brick on its granite footing with its own arched gate; on either side the two jeokdae guard platforms;
 # and the walls running away, their faces of granite blocks and on top the grey brick parapets with their
-# gun holes, crenels and tiled caps, the grassed rampart behind them. The paved road through the gates,
-# lawns, Korean red pines and people. Turned a little towards the
+# gun holes, crenels and tiled caps, on a deep plinth course, the grassed rampart behind them; a little
+# pavilion on each jeokdae. The paved plaza before the gate and the road through it, a stone path along
+# the walls' foot, a cluster of hanok houses on either side outside the walls, Korean red pines in groups
+# on the rampart and the lawns, and people. Turned a little towards the
 # camera.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P hwaseong.py -- hwaseong-1024.png 1024 hwaseong.blend [samples]
@@ -21,12 +23,28 @@ rng = random.Random(1796)
 PL = Plan(0.045, origin=(0.0, -5.0))
 S = PL.S
 
-M['hwGranite'] = cavity(rubble('hwGranite', '#b9b4a9', '#8c877e', 1.3, 0.7, S, vary='#aba69b', joint=0.06), 0.02, 0.5)
-M['hwAshlar'] = cavity(ashlar('hwAshlar', '#c0bbb0', '#b3aea3', '#b8b3a8', 1.8, 0.75, S, rough=0.85), 0.02, 0.5)
+def dressed(name, base, mortar, vary, w, h, squash=0.72):
+    """Big dressed blocks in rough courses: ashlar with its joints near the stone's colour, the blocks
+    shortened on every third course and the courses set off unevenly, so they read as granite, not brick."""
+    mat = ashlar(name, base, mortar, vary, w, h, S, rough=0.88)
+    for node in mat.node_tree.nodes:
+        if node.bl_idname == 'ShaderNodeTexBrick':
+            node.offset, node.offset_frequency = 0.37, 2
+            node.squash, node.squash_frequency = squash, 3
+            node.inputs['Color2'].default_value = (0.95, 0.94, 0.93, 1)
+    return cavity(mat, 0.03, 0.5)
+
+
+M['hwGranite'] = dressed('hwGranite', '#bdb8ad', '#b2ada2', '#b0aba0', 2.4, 0.9)
+M['hwPlinth'] = dressed('hwPlinth', '#aca79c', '#a29d93', '#a39e94', 2.9, 1.15, squash=0.8)
+M['hwAshlar'] = dressed('hwAshlar', '#c2bdb2', '#b8b3a8', '#b9b4a9', 2.6, 0.95)
 M['hwBrick'] = cavity(ashlar('hwBrick', '#6d7174', '#8f9293', '#666a6d', 0.9, 0.32, S, rough=0.85), 0.02, 0.5)
 M['hwTile'] = material('hwTile', '#474b50', 0.6, vary='#3f4348', vary_scale=40, bump=0.1, bump_scale=200)
-M['hwRed'] = material('hwRed', '#a23b2b', 0.6, vary='#953426', vary_scale=40)
+M['hwPillar'] = material('hwPillar', '#6b3c2f', 0.65, vary='#60362a', vary_scale=40)
 M['hwGreen'] = material('hwGreen', '#3f806e', 0.6, vary='#4a8d7b', vary_scale=40)
+M['hwBlue'] = material('hwBlue', '#2f6e78', 0.6, vary='#3a7b84', vary_scale=40)
+M['hwOchre'] = material('hwOchre', '#c9a052', 0.6)
+M['hwTimber'] = material('hwTimber', '#5c4030', 0.7, vary='#523829', vary_scale=30)
 M['hwLattice'] = material('hwLattice', '#c49d68', 0.7, vary='#8a6640', vary_scale=220)
 M['hwShade'] = material('hwShade', '#2c2824', 0.9)
 M['hwWhite'] = material('hwWhite', '#e9e6df', 0.6)
@@ -34,7 +52,9 @@ M['hwLawn'] = material('hwLawn', '#6c9a45', 0.9, vary='#5f8c3c', vary_scale=10, 
 M['hwRampart'] = material('hwRampart', '#5c8a3a', 0.9, vary='#679646', vary_scale=8, bump=0.4, bump_scale=300)
 M['hwFlags'] = cavity(rubble('hwFlags', '#bcb6a9', '#989285', 0.9, 0.9, S, vary='#b0aa9d', joint=0.05), 0.02, 0.6)
 M['hwRoad'] = material('hwRoad', '#8f8b85', 0.85, vary='#85817b', vary_scale=40, bump=0.15, bump_scale=300)
-M['hwEarth'] = material('hwEarth', '#b2a386', 0.95, vary='#a39478', vary_scale=20, bump=0.4, bump_scale=300)
+M['hwPath'] = cavity(rubble('hwPath', '#a9a397', '#88827a', 0.8, 0.6, S, vary='#9e988c', joint=0.06), 0.02, 0.6)
+M['hwPlaza'] = cavity(rubble('hwPlaza', '#c6c0b3', '#a29c90', 1.2, 1.2, S, vary='#bbb5a8', joint=0.04), 0.02, 0.6)
+M['hwKerb'] = material('hwKerb', '#8d887f', 0.85, vary='#837e75', vary_scale=30)
 M['hwSoil'] = material('hwSoil', '#5e4a36', 0.95, vary='#6a543e', vary_scale=12, bump=0.4, bump_scale=120)
 M['hwRock'] = cavity(banded(material('hwRock', '#a29d93', 0.9, vary='#aea99f', vary_scale=8, bump=0.5, bump_scale=70), 'Z', 0.314 / 0.006, strength=0.3), 0.03, 0.5)
 M['hwRock2'] = banded(material('hwRock2', '#8a857c', 0.92, vary='#958f86', vary_scale=10, bump=0.4, bump_scale=90), 'Z', 0.314 / 0.005, strength=0.25)
@@ -98,8 +118,12 @@ def gh(X, Y):
     return WALL_H * max(0.0, 1.0 - (s - 2.0) / 12.0) * max(0.0, min(1.0, (abs(X) - 12.5) / 6.0))
 
 
-NAMES = ['hwLawn', 'hwRampart', 'hwFlags', 'hwRoad', 'hwEarth', 'hwSoil', 'hwRock', 'hwRock2']
-LAWN, RAMPART, FLAGS, ROAD, EARTH, SOIL, ROCK, ROCK2 = range(len(NAMES))
+NAMES = ['hwLawn', 'hwRampart', 'hwFlags', 'hwRoad', 'hwPath', 'hwSoil', 'hwRock', 'hwRock2', 'hwPlaza', 'hwKerb']
+LAWN, RAMPART, FLAGS, ROAD, PATH, SOIL, ROCK, ROCK2, PLAZA, KERB = range(len(NAMES))
+PLAZA_X, PLAZA_Y = 14.0, -34.0                # the plaza before the gate: its half-width and its front
+
+
+HANOK = [(sx * x, y, w, d) for sx in (-1.0, 1.0) for x, y, w, d in ((24.0, -14.6, 8.0, 4.6), (23.5, -21.6, 7.0, 4.4), (17.5, -26.6, 5.0, 4.0))]
 
 
 def plan_of(x, y):
@@ -110,15 +134,17 @@ def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
     if math.hypot(X - OC[0], Y - OC[1]) < R_IN + 0.1 and Y < -1.0:
         return FLAGS
-    if abs(X) < 3.5 and (Y < -21.0 or Y > 5.5):
+    if abs(X) < 3.5 and (Y < PLAZA_Y or Y > 5.5):
         return ROAD
+    if abs(X) < PLAZA_X + 0.6 and PLAZA_Y - 0.6 < Y < -12.0:
+        return PLAZA if abs(X) < PLAZA_X and Y > PLAZA_Y else KERB
     if abs(X) < 13.5 and 5.5 < Y < 17.0:
         return FLAGS
     s = wall_s(X, Y)
     if s > 2.0 and gh(X, Y) > 0.12:
         return RAMPART
-    if -4.2 < s < -1.8:
-        return EARTH
+    if -4.6 < s < -1.8 or any(abs(X - hx) < hw / 2 + 1.6 and abs(Y - hy) < hd / 2 + 1.6 for hx, hy, hw, hd in HANOK):
+        return PATH
     return LAWN
 
 
@@ -185,14 +211,14 @@ for i in range(len(W) - 1):
         continue                                                           # the gate's base stands there
     quad = [OUTER[i], OUTER[i + 1], INNER[i + 1], INNER[i]]
     K.clipped('granite', quad, -0.3, WALL_H, margin=0.008)
-    K.clipped('granite', offset_line(W, 2.25)[i:i + 2] + [OUTER[i + 1], OUTER[i]], -0.3, 0.6, margin=0.008)      # the footing course
+    K.clipped('plinth', offset_line(W, 2.5)[i:i + 2] + [OUTER[i + 1], OUTER[i]], -0.3, 1.2, margin=0.008)       # the plinth course
     parapet_line(OUTER[i], OUTER[i + 1], WALL_H, skip=lambda x, y: in_ongseong(x, y) or by_jeokdae(x, y) or abs(x) < 12.4)
 
 # ------------------------------------------------------------------ the jeokdae guard platforms either side
 for sx in (-1.0, 1.0):
     x0, x1 = sorted((sx * 22.0, sx * 30.0))
     K.box('granite', x0, -9.5, x1, 1.0, -0.3, TOP2)
-    K.box('granite', x0 - 0.25, -9.75, x1 + 0.25, -1.0, -0.3, 0.6)
+    K.box('plinth', x0 - 0.5, -10.0, x1 + 0.5, -1.0, -0.3, 1.2)
     pts = [(x0, -1.6), (x0, -9.5), (x1, -9.5), (x1, -1.6)]
     for a, b in zip(pts, pts[1:]):
         parapet_line(a, b, TOP2, piece=2.6, gap=0.45)
@@ -208,7 +234,7 @@ def ring_pt(a, r):
 
 for a0, a1 in zip(ANGLES, ANGLES[1:]):
     K.solid('brick', [ring_pt(a0, R_OUT), ring_pt(a1, R_OUT), ring_pt(a1, R_IN), ring_pt(a0, R_IN)], 1.5, TOP2)
-    K.solid('granite', [ring_pt(a0, R_OUT + 0.15), ring_pt(a1, R_OUT + 0.15), ring_pt(a1, R_IN + 0.3), ring_pt(a0, R_IN + 0.3)], -0.3, 1.6)
+    K.solid('plinth', [ring_pt(a0, R_OUT + 0.4), ring_pt(a1, R_OUT + 0.4), ring_pt(a1, R_IN + 0.3), ring_pt(a0, R_IN + 0.3)], -0.3, 1.6)
 for a0, a1 in zip(ANGLES, ANGLES[1:]):
     parapet_line(ring_pt(a1, R_OUT), ring_pt(a0, R_OUT), TOP2, piece=2.6, gap=0.4)
 GY_OUT, GY_IN = ring_pt(GATE_A0, R_OUT)[1], ring_pt(GATE_A0, R_IN)[1]
@@ -219,7 +245,7 @@ for y, ny in ((GY_OUT, -1.0), (GY_IN, 1.0)):
 
 # ------------------------------------------------------------------ Janganmun: the granite base, the arched passage, its parapet
 K.box('ashlar', -12.0, -6.0, 12.0, 6.0, -0.3, 6.0)
-K.band('ashlar', [(-12.0, -6.0), (12.0, -6.0), (12.0, 6.0), (-12.0, 6.0)], -0.3, 0.6, 0.25)
+K.band('plinth', [(-12.0, -6.0), (12.0, -6.0), (12.0, 6.0), (-12.0, 6.0)], -0.3, 1.2, 0.5)
 for y, ny in ((-6.0, -1.0), (6.0, 1.0)):
     K.relief('shade', 0.0, y, 0.0, ny, -0.1, 0.24, window_outline(4.4, 5.3, 'round', steps=16))
     K.relief('granite', 0.0, y, 0.0, ny, -0.1, 0.34, Kit.arch_band(5.8, 6.0, 4.4, 5.3, 'round'))
@@ -227,28 +253,42 @@ parapet_line((-12.0, -6.0), (12.0, -6.0), 6.0, piece=3.0, gap=0.4)
 parapet_line((-12.0, -2.0), (-12.0, -6.0), 6.0, piece=3.0, gap=0.4)
 parapet_line((12.0, -6.0), (12.0, -2.0), 6.0, piece=3.0, gap=0.4)
 
-# ------------------------------------------------------------------ the gate pavilion: red columns, green brackets, lattice, two roofs
+# ------------------------------------------------------------------ the gate pavilion: dark pillars, dancheong beams and brackets, lattice, two roofs
 K.box('ashlar', -9.6, -4.4, 9.6, 4.4, 5.95, 6.45)
 COLS_X = [-8.5 + 3.4 * k for k in range(6)]
 for x in COLS_X:
     for y in (-3.4, 0.0, 3.4):
         K.box('ashlar', x - 0.42, y - 0.42, x + 0.42, y + 0.42, 6.4, 6.7)
-        cylinder(f'col{x:.0f}{y:.0f}', M['hwRed'], 0.27 * S, 3.0 * S, PL.p(x, y, 6.65), segs=12)
+        cylinder(f'col{x:.0f}{y:.0f}', M['hwPillar'], 0.27 * S, 3.0 * S, PL.p(x, y, 6.65), segs=12)
 STOREY1 = [(-8.5, -3.4), (8.5, -3.4), (8.5, 3.4), (-8.5, 3.4)]
 K.band('green', STOREY1, 9.1, 10.0, 0.32)
-K.band('green', offset_outline(STOREY1, 0.32), 9.6, 10.15, 0.6)
-K.band('red', STOREY1, 8.75, 9.12, 0.2)
-K.parapet(offset_outline(STOREY1, 0.55), 6.45, closed=True, h=0.8, spacing=0.7, role='red')
+K.band('blue', offset_outline(STOREY1, 0.32), 9.6, 10.15, 0.6)
+K.parapet(offset_outline(STOREY1, 0.55), 6.45, closed=True, h=0.8, spacing=0.7, role='green')
+
+
+def beam_flowers(outline, out, z, step=1.7):
+    """The little ochre flowers painted along a beam's face."""
+    for (ax, ay), (bx, by) in zip(outline, outline[1:] + outline[:1]):
+        L = math.hypot(bx - ax, by - ay)
+        nx, ny = (by - ay) / L, -(bx - ax) / L
+        n = int(L / step)
+        for k in range(n):
+            t = (k + 0.5) / n
+            K.opening('ochre', ax + (bx - ax) * t + nx * out, ay + (by - ay) * t + ny * out, z, 0.4, 0.32, nx, ny, 'rect', 0.08)
+
+
+beam_flowers(STOREY1, 0.32, 9.35)
 K.east_roof('roof1', M['hwTile'], 0.0, 0.0, 10.1, 21.0, 11.0, 10.0, 2.6, 0.45, ridge_h=0.4, roll_r=0.13, roll_step=0.7)
 STOREY2 = [(-6.8, -2.6), (6.8, -2.6), (6.8, 2.6), (-6.8, 2.6)]
 K.solid('lattice', STOREY2, 10.3, 14.2)
 for x in (-6.8, -3.4, 0.0, 3.4, 6.8):
     for y in (-2.6, 2.6):
-        K.box('red', x - 0.22, y - 0.22, x + 0.22, y + 0.22, 10.3, 14.15)
+        K.box('pillar', x - 0.22, y - 0.22, x + 0.22, y + 0.22, 10.3, 14.15)
 for y in (-2.6, 2.6):
-    K.box('red', -6.6, y - 0.17, 6.6, y + 0.17, 12.0, 12.25)
+    K.box('blue', -6.6, y - 0.17, 6.6, y + 0.17, 12.0, 12.25)
 K.band('green', STOREY2, 13.5, 14.4, 0.32)
-K.band('green', offset_outline(STOREY2, 0.32), 14.0, 14.55, 0.6)
+K.band('blue', offset_outline(STOREY2, 0.32), 14.0, 14.55, 0.6)
+beam_flowers(STOREY2, 0.32, 13.8)
 K.east_roof('roof2', M['hwTile'], 0.0, 0.0, 14.5, 18.4, 10.0, 8.4, 4.2, 0.5, gable=0.6, gable_mat=M['hwGreen'], ridge_h=0.7, roll_r=0.14, roll_step=0.7)
 
 

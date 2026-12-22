@@ -97,7 +97,11 @@ test.describe('The account page', () => {
     await page.goto('/bucket-list');
     const bucket = page.locator('[data-bucket-section]');
     await expect(bucket).toBeVisible({ timeout: 30000 });
-    const bucketWidth = (await bucket.boundingBox()).width;
+    // Measured once it's there to measure: the section can be swapped while the list arrives
+    let bucketWidth = 0;
+    await expect
+      .poll(async () => (bucketWidth = (await bucket.boundingBox())?.width ?? 0), { timeout: 15000 })
+      .toBeGreaterThan(0);
     await openAccount(page);
     const layout = await page.locator('[data-account-layout]').boundingBox();
     expect(Math.abs(layout.width - bucketWidth)).toBeLessThan(2);

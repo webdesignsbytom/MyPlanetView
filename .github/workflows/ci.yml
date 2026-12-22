@@ -103,11 +103,12 @@ jobs:
   # desktop and phone tests in two halves, and the landmark model sweeps (`models`, a third of
   # the time on their own) as the third. Playwright's shards split by count, which put every
   # model sweep in the last part. Branch protection requires each part by its name: renaming
-  # one, or changing their number, means changing master's required checks too.
+  # one, or changing their number, means changing master's required checks too. 35 minutes
+  # (23 Dec 2026): the two halves had grown to 18-25 minutes, and a healthy half was cut off at 25.
   client-e2e-part:
     name: Client end-to-end tests (part ${{ matrix.part }} of 3)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
