@@ -67,7 +67,7 @@ def pick(z, nz, x, y):
     d1, d2, d3 = math.hypot(X - C1[0], Y - C1[1]), math.hypot(X - C2[0], Y - C2[1]), math.hypot(X - C3[0], Y - C3[1])
     if R1 - 0.3 < d1 < R1 + 1.4 or R2 - 0.3 < d2 < R2 + 1.2 or d3 < R3 + 2.6 or any(seg_dist(X, Y, a, b) < 1.0 for a, b in PATHS):
         return 3
-    if -17.5 < X < 17.0 and 13.5 < Y < 23.5:
+    if -17.5 < X < 17.0 and 13.5 < Y < 23.5 or 19.0 < X < 27.5 and -27.5 < Y < -20.5:
         return 3
     return 1 if math.sin(X * 0.23) + math.sin(Y * 0.19 + X * 0.07) > 1.1 or nz < 0.9 else 0
 
@@ -128,10 +128,14 @@ for k in range(10):
     K.solid('andesite', [(C3[0] + (R3 + 0.25) * c - s_ * 0.45, C3[1] + (R3 + 0.25) * s_ + c * 0.45), (C3[0] + (R3 + 1.9) * c, C3[1] + (R3 + 1.9) * s_),
                          (C3[0] + (R3 + 0.25) * c + s_ * 0.45, C3[1] + (R3 + 0.25) * s_ - c * 0.45)], -0.2, 0.22)
 
-# ------------------------------------------------------------------ the limestone sanctuary's rows of drums
+# ------------------------------------------------------------------ the limestone sanctuaries' rows of drums, the andesite plates on the smaller one's
 for i in range(5):
     for j in range(4):
         drum(-27.5 + 1.7 * i, 1.0 + 2.0 * j, 0.6, 0.45, 'lime')
+for i in range(4):
+    for j in range(3):
+        drum(20.5 + 1.9 * i, -26.0 + 1.9 * j, 0.62, 0.4, 'lime')
+        drum(20.5 + 1.9 * i, -26.0 + 1.9 * j, 0.42, 0.1, 'andesite', z=0.4)
 
 # ------------------------------------------------------------------ the upper terrace: its wall of dressed blocks, the stair, the Great Andesite Sanctuary
 for x0, x1, c0, c1 in ((-WX, -2.3, -WX - 0.1, -2.4), (2.3, WX, 2.4, WX + 0.1)):

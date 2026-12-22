@@ -97,8 +97,8 @@ def plan_of(x, y):
 def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
     zz = z / S
-    if nz < 0.55:
-        return 5 if zz > LOW + 0.3 else 4
+    if nz < 0.55:                                                                    # the hill's ashlar walls, else the terraces' dry stone
+        return 5 if Y > edge_y(X) - 2.0 and X > LAWN_X - 2.0 else 4
     if zz > TOP - 0.3:
         return 2 if -37.5 < X < -32.0 and abs(Y) < 11.0 else 0
     if LAWN_X < X < SPLIT and Y > -25.2 and zz > LOW - 0.3:
@@ -403,11 +403,13 @@ K.box('stone', LAWN_X, -11.25, X0, -10.9, TOP - 0.3, TOP + 1.0)                 
 K.box('trim', LAWN_X - 0.1, -11.4, X0, -10.75, TOP + 0.98, TOP + 1.2)
 K.clipped('stone', [(LAWN_X - 0.35, -11.25), (LAWN_X, -11.25), (LAWN_X, 40.0), (LAWN_X - 0.35, 40.0)], TOP - 0.3, TOP + 1.0)
 K.clipped('trim', [(LAWN_X - 0.5, -11.4), (LAWN_X + 0.15, -11.4), (LAWN_X + 0.15, 40.0), (LAWN_X - 0.5, 40.0)], TOP + 0.98, TOP + 1.2)
-K.box('stone', LAWN_X - 0.35, -25.35, LAWN_X, -11.3, LOW - 0.3, LOW + 1.0)             # the lower piazza's parapets
-K.box('trim', LAWN_X - 0.5, -25.5, LAWN_X + 0.15, -11.3, LOW + 0.98, LOW + 1.2)
+K.clipped('stone', [(LAWN_X - 0.35, -25.35), (LAWN_X, -25.35), (LAWN_X, -11.3), (LAWN_X - 0.35, -11.3)], LOW - 0.3, LOW + 1.0)   # the lower piazza's parapets
+K.clipped('trim', [(LAWN_X - 0.5, -25.5), (LAWN_X + 0.15, -25.5), (LAWN_X + 0.15, -11.3), (LAWN_X - 0.5, -11.3)], LOW + 0.98, LOW + 1.2)
+for x in (-43.0, -39.2):                                                            # buttresses on the lawn's wall
+    K.buttress(x, -11.0, 0.0, -1.0, 1.4, 1.3, TOP - 0.9 - LOW, steps=2, role='stone', z0=LOW - 0.3)
 for x0, x1 in ((LAWN_X, PX - 1.6), (PX + 1.6, SPLIT - 0.4)):                           # the lower piazza's parapet
-    K.box('stone', x0, -25.35, x1, -24.95, LOW - 0.3, LOW + 1.0)
-    K.box('trim', x0 + 0.16, -25.5, x1, -24.8, LOW + 0.98, LOW + 1.2)
+    K.clipped('stone', [(x0, -25.35), (x1, -25.35), (x1, -24.95), (x0, -24.95)], LOW - 0.3, LOW + 1.0)
+    K.clipped('trim', [(x0 + 0.16, -25.5), (x1, -25.5), (x1, -24.8), (x0 + 0.16, -24.8)], LOW + 0.98, LOW + 1.2)
 K.box('stone', SPLIT - 0.8, -24.95, SPLIT - 0.4, -16.0, LOW - 0.3, LOW + 1.0)
 K.box('trim', SPLIT - 0.95, -24.95, SPLIT - 0.25, -16.0, LOW + 0.98, LOW + 1.2)
 for y0, z0 in ((-25.0, 6.0), (-33.0 - 1.4 * math.sin(PX / 11.0 + 0.6), 4.0), (-41.5 - 1.4 * math.sin(PX / 11.0 + 0.6), 2.0),

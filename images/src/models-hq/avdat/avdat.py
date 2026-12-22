@@ -48,6 +48,7 @@ H = 16.0                                   # the hilltop's height
 PCX, PCY, PA, PB = -4.0, 0.0, 58.0, 30.0   # the hilltop's middle and half-axes
 SX = -24.0                                 # the stair up the south-west slope
 FARM0, FW, NF = -44.0, 10.0, 7             # the farm's fields along the wadi
+BX0, BY0, BX1, BY1, BZ = -61.0, -54.0, -49.0, -46.0, 0.7    # the bathhouse and the level ground under it
 
 
 # ------------------------------------------------------------------ the ground: the hill and its cliffs, the stony desert, the wadi and its farm, the path
@@ -129,6 +130,8 @@ def gh(x, y):
     else:
         floor = -0.9 - 0.012 * x
     h = h * (1.0 - w) + floor * w
+    pad = 1.0 - sst(0.0, 3.0, max(BX0 - x, x - BX1, BY0 - y, y - BY1, 0.0))
+    h = h * (1.0 - pad) + BZ * pad
     if abs(x - SX) < 2.9 and SY0 - 1.0 < y < SY1 + 0.5:
         h = min(h, stair_z(y) - 0.25)                                   # the stair's cut
     return h
@@ -383,8 +386,7 @@ for y in (-6.0, 6.0):
     cave(-30.0, y, -1.0, 0.0)
 
 # ------------------------------------------------------------------ the Byzantine bathhouse at the hill's foot, its well
-BX0, BY0, BX1, BY1 = -61.0, -54.0, -49.0, -46.0
-bz = min(gh(x, y) for x in (BX0, BX1) for y in (BY0, BY1))
+bz = BZ
 rect_ruin(BX0, BY0, BX1, BY1, 0.8, 3.0, jag=0.3, role='stone', gaps={0: (0.75,)}, base=bz)
 ruin(-57.0, BY0, -57.0, BY1, 0.7, 2.6, jag=0.3, role='stone', gaps=(0.5,), base=bz)
 ruin(-53.0, BY0, -53.0, BY1, 0.7, 2.6, jag=0.3, role='stone', gaps=(0.5,), base=bz)

@@ -18,26 +18,27 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(217)
-PL = Plan(0.04, origin=(-2.0, 3.0))
+PL = Plan(0.05, origin=(-1.0, 2.5))
 S = PL.S
 W2, D2 = 9.6, 2.3                  # the arch's half width and half depth
 P2, SPRING = 2.8, 5.9              # the passage's half width, and where its arch springs
 ZE, ZC, ZA = 11.4, 12.4, 15.0      # the entablature's top, the cornice's, the attic's
 COLX = (-8.5, -3.9, 3.9, 8.5)      # the columns before each face
 CF = D2 + 0.9                      # their distance out from the arch's middle
-CX0, CX1, CY0, CY1, CH = -26.5, -15.5, 7.0, 20.0, 3.2     # the Capitol's podium
-BY = 25.0                          # the basilica's arcade
-BXS = [-11.0 + 3.3 * k for k in range(9)]
+CX0, CX1, CY0, CY1, CH = -22.0, -13.0, 6.0, 17.0, 3.0     # the Capitol's podium
+BY = 19.0                          # the basilica's arcade
+BXS = [-7.0 + 3.3 * k for k in range(7)]
 SW = 4.2                           # the street's half width
-FX0, FX1, FY0, FY1 = -14.0, 19.0, 18.0, 31.0                # the forum's paving
-INSULAE = ((-24.0, -22.0, -8.0, -8.0), (8.0, -20.0, 22.0, -8.0))
+FX0, FX1, FY0, FY1 = -11.0, 17.0, 13.0, 27.0                # the forum's paving
+INSULAE = ((-19.0, -16.0, -7.0, -7.0), (7.0, -15.0, 18.0, -7.0))
 
 M['vbStone'] = cavity(ashlar('vbStone', '#dccca6', '#c9b994', '#d3c39c', 1.6, 0.8, S), 0.03, 0.5)
 M['vbTrim'] = cavity(material('vbTrim', '#e6d9b8', 0.6, vary='#dccfac', vary_scale=18, bump=0.1, bump_scale=150), 0.02, 0.5)
 M['vbMarble'] = cavity(material('vbMarble', '#ece6da', 0.45, vary='#e0d8c8', vary_scale=16, bump=0.08, bump_scale=120), 0.02, 0.5)
 M['vbRuin'] = cavity(rubble('vbRuin', '#cbb893', '#a8977a', 0.7, 0.35, S, vary='#bba680'), 0.03, 0.45)
 M['vbShade'] = material('vbShade', '#3d342b', 0.85)
-M['vbMosaic'] = mosaic('vbMosaic', ((0.5, '#ece1c6'), (0.2, '#c9a15a'), (0.15, '#5f6f7a'), (0.15, '#2f2b28')), scale=320.0, mortar='#e4dac4')
+M['vbMosaic'] = mosaic('vbMosaic', ((0.35, '#ece1c6'), (0.25, '#c99a4e'), (0.15, '#a8683e'), (0.1, '#55636e'), (0.15, '#2f2b28')), scale=260.0, mortar='#ddd2bb')
+M['vbLetters'] = material('vbLetters', '#a8977a', 0.8)
 M['vbGrass'] = material('vbGrass', '#8fa64e', 0.95, vary='#7f9645', vary_scale=12, bump=0.35, bump_scale=200)
 M['vbFlowers'] = material('vbFlowers', '#b9b44a', 0.95, vary='#cfc254', vary_scale=40, bump=0.4, bump_scale=260)
 M['vbRoad'] = ashlar('vbRoad', '#a69d8c', '#8f8777', '#9c9382', 1.3, 1.0, S)
@@ -55,7 +56,7 @@ def plan_of(x, y):
 
 def height_m(X, Y):
     """Flat, rising gently behind the forum towards the hills."""
-    return 2.2 * sst(31.0, 41.0, Y)
+    return 2.0 * sst(27.0, 34.0, Y)
 
 
 def in_insula(X, Y):
@@ -163,7 +164,7 @@ for s in (-1, 1):
     K.relief('trim', 0.0, s * (D2 - 0.25), 0.0, s, -0.05, 0.12, [(-5.2, ZC + 0.6), (5.2, ZC + 0.6), (5.2, ZA - 0.75), (-5.2, ZA - 0.75)])
     K.relief('stone', 0.0, s * (D2 - 0.25), 0.0, s, 0.0, 0.2, [(-4.8, ZC + 0.85), (4.8, ZC + 0.85), (4.8, ZA - 1.0), (-4.8, ZA - 1.0)])
     for k in range(3):                                                                         # its lines of lettering, worn
-        K.relief('shade', 0.0, s * (D2 - 0.25), 0.0, s, 0.0, 0.24, [(-4.2 + 0.3 * k, ZC + 1.05 + 0.42 * k), (4.2 - 0.3 * k, ZC + 1.05 + 0.42 * k),
+        K.relief('letters', 0.0, s * (D2 - 0.25), 0.0, s, 0.0, 0.24, [(-4.2 + 0.3 * k, ZC + 1.05 + 0.42 * k), (4.2 - 0.3 * k, ZC + 1.05 + 0.42 * k),
                                                                    (4.2 - 0.3 * k, ZC + 1.2 + 0.42 * k), (-4.2 + 0.3 * k, ZC + 1.2 + 0.42 * k)])
     for mx in (-2.95, 2.95):                                                                  # a bust in each
         K.relief('trim', 0.0, s * D2, 0.0, s, -0.1, 0.2, arc_profile(mx, 9.35, 0.58, 0.0, 360.0, 20)[:-1])
@@ -186,8 +187,8 @@ for s in (-1, 1):
         if (s, k) in STAND:
             h = STAND[(s, k)]
             bmesh.ops.create_cone(K.bm('marble'), cap_ends=True, segments=16, radius1=0.36 * S, radius2=0.33 * S, depth=h * S, matrix=Matrix.Translation(PL.p(s * 6.2, y, 0.5 + h / 2)))
-    for k in range(3):
-        y = 9.0 + 3.6 * k
+    for k in range(2):
+        y = 8.0 + 3.0 * k
         K.box('stone', s * 6.2 - 0.6, y - 0.6, s * 6.2 + 0.6, y + 0.6, -0.3, 0.5)
     xk = s * SW
     yk = PL.oy - math.sqrt((PL.reach - 0.8) ** 2 - (xk - PL.ox) ** 2)
@@ -216,24 +217,24 @@ K.plinth('trim', POD, h=0.6, out=0.25)
 K.cornice('trim', POD, CH + 0.05, out=0.35, h=0.55)
 prof = [(CY0 + 0.1, -0.3), (CY0 - 4.4, -0.3)]
 for j in range(8):
-    prof += [(CY0 - 4.4 + 0.55 * j, 0.4 * (j + 1) - 0.05), (CY0 - 4.4 + 0.55 * (j + 1), 0.4 * (j + 1) - 0.05)]
+    prof += [(CY0 - 4.4 + 0.55 * j, 0.375 * (j + 1) - 0.05), (CY0 - 4.4 + 0.55 * (j + 1), 0.375 * (j + 1) - 0.05)]
 K.prism_x('stone', CX0 + 1.6, CX1 - 1.6, prof[:-1] + [(CY0 + 0.1, CH - 0.05)])
 for sx, xs in ((-1, CX0 + 1.0), (1, CX1 - 1.0)):                                             # the stair's cheeks
     K.prism_x('trim', xs - 0.6, xs + 0.6, [(CY0 + 0.1, -0.3), (CY0 - 4.6, -0.3), (CY0 - 4.6, 0.9), (CY0 + 0.1, CH + 0.3)])
-CAPX = [CX0 + 1.5 + (CX1 - CX0 - 3.0) * k / 3 for k in range(4)]
+CAPX = [CX0 + 1.3 + (CX1 - CX0 - 2.6) * k / 3 for k in range(4)]
 tops = []
 for x in CAPX:
-    tops.append(column(x, CY0 + 1.4, CH, 9.0, 0.5))
+    tops.append(column(x, CY0 + 1.3, CH, 8.6, 0.45))
 for x in (CAPX[0], CAPX[-1]):
-    for y in (CY0 + 4.2, CY0 + 7.0):
-        column(x, y, CH, 9.0, 0.5)
+    for y in (CY0 + 3.6, CY0 + 5.9):
+        column(x, y, CH, 8.6, 0.45)
 ZT = tops[0]
-K.box('marble', CAPX[0] - 0.8, CY0 + 0.6, CAPX[-1] + 0.8, CY0 + 2.2, ZT, ZT + 0.9)            # the architrave on the front columns
-K.box('marble', CAPX[0] - 0.9, CY0 + 0.5, CAPX[-1] + 0.9, CY0 + 2.3, ZT + 0.85, ZT + 1.1)
+K.box('marble', CAPX[0] - 0.75, CY0 + 0.55, CAPX[-1] + 0.75, CY0 + 2.05, ZT, ZT + 0.9)            # the architrave on the front columns
+K.box('marble', CAPX[0] - 0.9, CY0 + 0.4, CAPX[-1] + 0.9, CY0 + 2.2, ZT + 0.85, ZT + 1.1)
 for x in (CAPX[0], CAPX[-1]):
-    K.box('marble', x - 0.8, CY0 + 2.2, x + 0.8, CY0 + 4.9, ZT, ZT + 0.9)
-ruin(CX0 + 1.4, CY0 + 9.5, CX1 - 1.4, CY0 + 9.5, 0.9, CH + 0.6, CH + 2.6, gaps=((2.85, 5.35),))   # the cella's walls, its door
-for (ax, ay, bx, by) in ((CX0 + 1.4, CY0 + 9.5, CX0 + 1.4, CY1 - 0.8), (CX1 - 1.4, CY0 + 9.5, CX1 - 1.4, CY1 - 0.8), (CX0 + 1.4, CY1 - 0.8, CX1 - 1.4, CY1 - 0.8)):
+    K.box('marble', x - 0.75, CY0 + 2.05, x + 0.75, CY0 + 4.3, ZT, ZT + 0.9)
+ruin(CX0 + 1.4, CY0 + 7.8, CX1 - 1.4, CY0 + 7.8, 0.9, CH + 0.6, CH + 2.6, gaps=((2.1, 4.1),))   # the cella's walls, its door
+for (ax, ay, bx, by) in ((CX0 + 1.4, CY0 + 7.8, CX0 + 1.4, CY1 - 0.8), (CX1 - 1.4, CY0 + 7.8, CX1 - 1.4, CY1 - 0.8), (CX0 + 1.4, CY1 - 0.8, CX1 - 1.4, CY1 - 0.8)):
     ruin(ax, ay, bx, by, 0.9, CH + 0.6, CH + 2.6)
 
 # ------------------------------------------------------------------ the basilica's arcade, the storks' nests on its ends; its back wall's footing
@@ -244,38 +245,38 @@ for k, x in enumerate(BXS):
     top = column(x, BY, 1.4, 8.0, 0.48)
     K.box('stone', x - 0.8, BY - 0.8, x + 0.8, BY + 0.8, top, top + 0.5)                         # the impost block
     ZB = top + 0.5
-    if k in (0, 1, 8):                                                                         # a stork's nest
+    if k in (0, 6):                                                                            # a stork's nest
         K.solid('nest', [(x + 0.95 * math.cos(a), BY + 0.95 * math.sin(a)) for a in [2 * math.pi * j / 12 for j in range(12)]], ZB - 0.05, ZB + 0.55)
         K.blob('stork', x + 0.1, BY - 0.1, ZB + 0.95, 0.42, 0.85)
         K.blob('stork', x + 0.42, BY - 0.25, ZB + 1.55, 0.18, 1.6)
         K.blob('shade', x - 0.32, BY + 0.12, ZB + 0.95, 0.3, 0.6)
-wall = [(BXS[2] - 0.8, ZB + 2.65), (BXS[2] - 0.8, ZB)]                                        # the arches still standing between them, and their wall
-for x0, x1 in zip(BXS[2:7], BXS[3:8]):
+wall = [(BXS[1] - 0.8, ZB + 2.65), (BXS[1] - 0.8, ZB)]                                        # the arches still standing between them, and their wall
+for x0, x1 in zip(BXS[1:5], BXS[2:6]):
     xm, half = (x0 + x1) / 2, (x1 - x0) / 2 - 0.8
     wall += arc_profile(xm, ZB, half, 180.0, 0.0)
     K.relief('trim', 0.0, BY, 0.0, -1.0, 0.6, 0.75, arc_profile(xm, ZB, half + 0.95, 0.0, 180.0) + arc_profile(xm, ZB, half + 0.75, 180.0, 0.0))
-K.relief('stone', 0.0, BY, 0.0, -1.0, -0.65, 0.65, wall + [(BXS[7] + 0.8, ZB), (BXS[7] + 0.8, ZB + 2.65)])
-K.box('trim', BXS[2] - 0.95, BY - 0.85, BXS[7] + 0.95, BY + 0.85, ZB + 2.6, ZB + 3.1)             # the course over them
-ruin(BXS[0] - 1.0, BY + 6.0, BXS[-1] + 1.0, BY + 6.0, 0.9, 0.4, 1.6, gaps=((12.0, 15.0),))
+K.relief('stone', 0.0, BY, 0.0, -1.0, -0.65, 0.65, wall + [(BXS[5] + 0.8, ZB), (BXS[5] + 0.8, ZB + 2.65)])
+K.box('trim', BXS[1] - 0.95, BY - 0.85, BXS[5] + 0.95, BY + 0.85, ZB + 2.6, ZB + 3.1)             # the course over them
+ruin(BXS[0] - 1.0, BY + 5.5, BXS[-1] + 1.0, BY + 5.5, 0.9, 0.4, 1.6, gaps=((9.0, 12.0),))
 for x in (BXS[0] - 1.0, BXS[-1] + 1.0):
-    ruin(x, BY + 1.5, x, BY + 6.0, 0.9, 0.3, 1.2)
-for x, y, a in ((-6.0, 21.0, 0.4), (4.0, 20.0, 1.2), (12.0, 28.5, 0.7), (-18.0, 3.0, 0.2), (14.0, 5.0, 1.0)):
+    ruin(x, BY + 1.5, x, BY + 5.5, 0.9, 0.3, 1.2)
+for x, y, a in ((-5.0, 15.0, 0.4), (4.0, 14.5, 1.2), (10.0, 23.0, 0.7), (-12.5, -4.0, 0.2), (14.0, 4.0, 1.0)):
     K.turned_box('marble', x, y, 1.1, 1.1, 0.0, 0.8, a)                                       # capitals lying about
     K.turned_box('marble', x, y, 1.4, 1.4, 0.75, 1.0, a)
-for x, y, a in ((-9.5, 15.0, 0.3), (16.0, 14.5, 1.4), (-29.0, 0.0, 0.9)):                     # fallen shafts
+for x, y, a in ((-7.5, 11.5, 0.3), (14.5, 11.0, 1.4), (-23.0, -2.0, 0.9)):                     # fallen shafts
     bmesh.ops.create_cone(K.bm('marble'), cap_ends=True, segments=14, radius1=0.4 * S, radius2=0.36 * S, depth=4.6 * S,
                           matrix=Matrix.Translation(PL.p(x, y, 0.37)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
 
 # ------------------------------------------------------------------ olive trees, visitors
-for k, (x, y) in enumerate(((-31.0, -10.0), (-30.5, 9.0), (26.0, -14.0), (28.0, -2.0), (25.0, 12.0), (-20.0, 27.0), (24.0, 26.0), (-12.0, -28.0), (13.0, -26.0))):
+for k, (x, y) in enumerate(((-26.0, -6.0), (-25.0, 8.0), (22.0, -10.0), (23.0, 0.0), (20.0, 10.0), (-15.0, 23.0), (20.0, 16.0), (-9.0, -21.0), (10.0, -20.0))):
     if PL.r(x, y) < PL.reach - 3.5:
         c = PL.p(x, y, height_m(x, y))
         tree(f'olive{k}', c.x, c.y, h=5.5 * S, r=3.0 * S, mat='vbOlive', z=c.z)
-spots = [(rng.uniform(-3.0, 3.0), rng.uniform(-24.0, -6.0)) for _ in range(7)] + [(rng.uniform(-3.0, 3.0), rng.uniform(6.0, 16.0)) for _ in range(3)]
-spots += [(-21.0, 4.5), (-19.5, 3.6), (-21.0, CY0 + 3.0, CH), (2.0, 21.5), (6.5, 22.0), (-13.0, -5.0), (11.5, -4.5)]
+spots = [(rng.uniform(-3.0, 3.0), rng.uniform(-20.0, -6.0)) for _ in range(7)] + [(rng.uniform(-3.0, 3.0), rng.uniform(6.0, 12.0)) for _ in range(3)]
+spots += [(-18.0, 0.8), (-16.5, 0.2), (-17.5, CY0 + 2.6, CH), (2.0, 15.5), (6.5, 16.0), (-11.0, -6.0), (11.5, -5.5)]
 K.people(spots, PL.people_scale(), seed=218)
 K.build({'stone': M['vbStone'], 'trim': M['vbTrim'], 'marble': M['vbMarble'], 'ruin': M['vbRuin'], 'shade': M['vbShade'],
-         'mosaic': M['vbMosaic'], 'nest': M['vbNest'], 'stork': M['vbStork']})
+         'mosaic': M['vbMosaic'], 'nest': M['vbNest'], 'stork': M['vbStork'], 'letters': M['vbLetters']})
 
 R = Matrix.Rotation(math.radians(-16.0), 4, 'Z')
 for ob in [land] + list(set(bpy.data.objects) - BEFORE):

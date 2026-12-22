@@ -28,7 +28,7 @@ FOOT = ROCK + 2.6        # the top of the battered rubble feet
 TALUS = 1.6              # the scree's top at the cliffs' foot
 
 M['brRender'] = cavity(material('brRender', '#f2ede3', 0.85, vary='#e6dfd1', vary_scale=5, bump=0.12, bump_scale=140), 0.03, 0.55)
-M['brPatch'] = cavity(rubble('brPatch', '#a69b88', '#6c6457', 0.55, 0.3, S, vary='#8e8473'), 0.02, 0.6)
+M['brPatch'] = cavity(rubble('brPatch', '#b4a996', '#6c6457', 0.55, 0.3, S, vary='#8e8473'), 0.02, 0.6)
 M['brBase'] = cavity(rubble('brBase', '#9c9483', '#625b4e', 0.8, 0.45, S, vary='#857d6d'), 0.03, 0.5)
 M['brStone'] = cavity(material('brStone', '#cbc0aa', 0.8, vary='#b9ae97', vary_scale=10, bump=0.2, bump_scale=150), 0.02, 0.6)
 M['brQuoin'] = cavity(material('brQuoin', '#b5aa95', 0.85, vary='#a39985', vary_scale=14, bump=0.25, bump_scale=150), 0.02, 0.6)
@@ -40,12 +40,12 @@ M['brDoor'] = material('brDoor', '#5a3a22', 0.7)
 M['brShade'] = material('brShade', '#2c2926', 0.85)
 M['brGlass'] = material('brGlass', '#3d4b58', 0.3, vary='#485868', vary_scale=4)
 M['brIron'] = material('brIron', '#2e3134', 0.5, metallic=0.6)
-M['brRock'] = cavity(layered('brRock', ['#7b766d', '#928c81', '#68645d', '#9e988c', '#80796f'], scale=7.0, distortion=2.2, rough=0.9, bump=0.8, bump_scale=55), 0.05, 0.4)
+M['brRock'] = cavity(layered('brRock', ['#7b766d', '#928c81', '#68645d', '#9e988c', '#80796f'], scale=4.5, distortion=3.0, rough=0.9, bump=0.8, bump_scale=55), 0.05, 0.4)
 M['brShrub'] = material('brShrub', '#3f6236', 0.85, vary='#4d7040', vary_scale=14, bump=0.4, bump_scale=120)
 M['brGrass'] = material('brGrass', '#6e9945', 0.9, vary='#5e893b', vary_scale=12, bump=0.25, bump_scale=200)
 M['brLedge'] = material('brLedge', '#7f9c4c', 0.9, vary='#6d8d41', vary_scale=18, bump=0.3, bump_scale=200)
 M['brPath'] = material('brPath', '#c4b79c', 0.95, vary='#b3a588', vary_scale=60, bump=0.35, bump_scale=300)
-M['brScree'] = material('brScree', '#a59e91', 0.92, vary='#938c80', vary_scale=40, bump=0.5, bump_scale=250)
+M['brScree'] = material('brScree', '#9a9284', 0.92, vary='#938c80', vary_scale=40, bump=0.5, bump_scale=250)
 M['brFir'] = material('brFir', '#2f5434', 0.85, vary='#3b6340', vary_scale=16, bump=0.3, bump_scale=90)
 
 

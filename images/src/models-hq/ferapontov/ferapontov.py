@@ -106,14 +106,6 @@ PATHS = [([(8.0, GY1), (6.5, -14.0), (-1.0, -10.0), (-3.5, -7.6)], 1.3),
 ROAD = ([(8.0, GY0), (9.0, -26.0), (11.6, -28.8)], 1.6)
 
 
-def gh(X, Y):
-    s = shore(X)
-    if Y < s:
-        return WL - 0.5
-    t = min(1.0, (Y - s) / 4.0)
-    return WL + 0.3 + (-0.3 - WL) * (3 * t * t - 2 * t ** 3) + 0.3 * min(t * 3.0, 1.0) - 0.3 * min(t * 3.0, 1.0) * (t >= 1.0)
-
-
 def height(X, Y):
     s = shore(X)
     if Y < s:
@@ -216,8 +208,8 @@ def facade(x0, y0, x1, y1, z0, z1, bays, lesene=0.8):
     K.arch_frieze(x0, y0, x1, y1, z1 - 0.65, max(4, round(math.hypot(x1 - x0, y1 - y0) / 1.1)), 0.6, 'trim', 'recess')
 
 
-def plain_church(name, cx, cy, hw, h, dome_r, apse=True, gables=1):
-    """A small church: plinth, lesenes, windows, keel gables round a pyramid roof, a drum and its onion."""
+def plain_church(name, cx, cy, hw, h, dome_r, apse=True, gables=1, door=(0.0, -1.0)):
+    """A small church: plinth, lesenes, windows, its door, keel gables round a pyramid roof, a drum and its onion."""
     x0, y0, x1, y1 = cx - hw, cy - hw, cx + hw, cy + hw
     out = rect(x0, y0, x1, y1)
     K.box('white', x0, y0, x1, y1, -0.2, h)
@@ -230,14 +222,17 @@ def plain_church(name, cx, cy, hw, h, dome_r, apse=True, gables=1):
         for k in range(gables):
             t = (k + 0.5) / gables
             px, py = ax + (bx - ax) * t, ay + (by - ay) * t
-            kokoshnik(px, py, nx, ny, h - 0.05, length / gables - 0.4, (length / gables) * 0.72, depth=1.2)
+            kokoshnik(px, py, nx, ny, h - 0.05, length / gables - 0.4, (length / gables) * 0.62, depth=1.2)
             K.window(px, py, h * 0.42, 0.55, 1.4, nx, ny, shape='round', frame='trim', glass='glass', sill=False, bars=False, depth=0.4)
     K.hip('shingle', x0, y0, x1, y1, h - 0.05, hw * 0.9, over=0.25)
     if apse:
         K.apse(x0, cy, hw * 0.55, h * 0.7, 1.2, 180, wall='white', roof='shingle', trim='trim', recess='recess', bays=2, windows=(0,), plinth=0.9)
+    dx, dy = door
+    K.portal(cx + dx * hw, cy + dy * hw, 0.0, 1.1, 2.2, dx, dy, orders=2, shape='round', frame='trim', inner='recess', door='door', step=0.3)
     zd = h + hw * 0.9 - 0.6
-    drum(name + 'Drum', cx, cy, zd, zd + dome_r * 1.9, dome_r * 0.75, windows=6, arcature=False)
-    onion(name + 'Dome', M['fpShingle'], cx, cy, zd + dome_r * 1.9, dome_r, dome_r * 2.4)
+    zt = zd + 2.0 + dome_r * 1.4
+    drum(name + 'Drum', cx, cy, zd, zt, dome_r * 0.75, windows=6, arcature=False)
+    onion(name + 'Dome', M['fpShingle'], cx, cy, zt + 0.05, dome_r, dome_r * 2.4)
 
 
 # ------------------------------------------------------------------ the Cathedral of the Nativity of the Virgin
@@ -284,9 +279,10 @@ for cy, r, h in ((CCY, 2.9, 8.6), (CCY - 4.3, 2.0, 7.4), (CCY + 4.3, 2.0, 7.4)):
     K.relief('ceramic', CX0 - r, cy, -1.0, 0.0, -0.1, 0.25, [(-0.5, 5.6), (0.5, 5.6), (0.5, 6.1), (-0.5, 6.1)])
 # the pedestal with its kokoshniks, the drum, the onion
 PW = 4.2
+PO = rect(CCX - PW, CCY - PW, CCX + PW, CCY + PW)
 K.box('white', CCX - PW, CCY - PW, CCX + PW, CCY + PW, 12.6, 16.6)
-K.cornice('trim', rect(CCX - PW, CCY - PW, CCX + PW, CCY + PW), 16.6, out=0.3, h=0.45)
-for (ax, ay), (bx, by) in zip(rect(CCX - PW, CCY - PW, CCX + PW, CCY + PW), rect(CCX - PW, CCY - PW, CCX + PW, CCY + PW)[1:] + [(CCX - PW, CCY - PW)]):
+K.cornice('trim', PO, 16.6, out=0.3, h=0.45)
+for (ax, ay), (bx, by) in zip(PO, PO[1:] + PO[:1]):
     length = math.hypot(bx - ax, by - ay)
     nx, ny = (by - ay) / length, -(bx - ax) / length
     for t in (0.25, 0.75):
@@ -309,15 +305,15 @@ for (ax, ay), (bx, by) in zip(BO, BO[1:] + BO[:1]):
     mx, my = (ax + bx) / 2, (ay + by) / 2
     facade(ax, ay, bx, by, 1.2, 9.6, 2, lesene=0.6)
     K.window(mx, my, 6.3, 0.7, 1.5, nx, ny, shape='round', frame='trim', glass='glass', sill=False, bars=False, depth=0.45)
-    K.box('white', BX - BW + 0.5, BY - BW + 0.5, BX + BW - 0.5, BY + BW - 0.5, 9.5, 14.2)
     fx, fy = BX + nx * (BW - 0.5), BY + ny * (BW - 0.5)
     K.opening('trim', fx, fy, 10.4, 2.7, 3.3, nx, ny, 'round', 0.3)
     K.opening('shadow', fx, fy, 10.6, 2.1, 2.9, nx, ny, 'round', 0.42)
     K.blob('bronze', BX + nx * 1.2, BY + ny * 1.2, 11.6, 0.55, 1.2)
+K.box('white', BX - BW + 0.5, BY - BW + 0.5, BX + BW - 0.5, BY + BW - 0.5, 9.5, 14.4)
 K.cornice('trim', rect(BX - BW + 0.5, BY - BW + 0.5, BX + BW - 0.5, BY + BW - 0.5), 14.4, out=0.45, h=0.6)
 lathe('bellTent', M['fpShingle'], [(3.0 * S, 0.0), (2.75 * S, 0.6 * S), (0.55 * S, 8.2 * S), (0.0, 8.2 * S)], PL.p(BX, BY, 14.35), segs=8)
 for k in range(4):                                                              # lucarnes on the tent
-    a = math.pi / 8 + k * math.pi / 2 - math.pi / 8 + math.pi / 4
+    a = math.pi / 8 + k * math.pi / 2
     c, s_ = math.cos(a), math.sin(a)
     K.turned_box('white', BX + 1.8 * c, BY + 1.8 * s_, 0.9, 0.7, 16.6, 17.8, a + math.pi / 2)
     K.relief('shingle', BX + 2.05 * c, BY + 2.05 * s_, c, s_, -0.6, 0.15, [(u, 17.7 + v) for u, v in keel_band(1.2, 1.0, 0.8, 0.75)])
@@ -325,7 +321,7 @@ for k in range(4):                                                              
 lathe('bellNeck', M['fpWhite'], [(0.5 * S, 0.0), (0.5 * S, 1.2 * S), (0.0, 1.2 * S)], PL.p(BX, BY, 22.4), segs=16)
 onion('bellDome', M['fpShingle'], BX, BY, 23.5, 0.95, 2.4)
 # the Annunciation church and its refectory
-plain_church('annunciation', 19.5, -6.0, 2.5, 7.6, 1.0, apse=False)
+plain_church('annunciation', 19.5, -6.0, 2.5, 7.6, 1.0, apse=False, door=(-1.0, 0.0))
 RO = rect(17.4, -3.5, 23.0, 5.0)
 K.box('white', 17.4, -3.5, 23.0, 5.0, -0.2, 5.2)
 K.plinth('stone', RO, h=0.9, out=0.2)
@@ -334,7 +330,6 @@ K.hip('shingle', 17.4, -3.5, 23.0, 5.0, 5.15, 2.4, over=0.3)
 for y in (-1.6, 0.9, 3.3):
     K.window(17.4, y, 2.2, 0.8, 1.4, -1.0, 0.0, shape='round', frame='trim', glass='glass', sill=True, bars=False, depth=0.4)
 K.arch_frieze(17.4, 5.0, 17.4, -3.5, 4.55, 8, 0.55, 'trim', 'recess')
-K.portal(17.4, -6.0, 0.0, 1.2, 2.3, -1.0, 0.0, orders=2, shape='round', frame='trim', inner='recess', door='door', step=0.3)
 
 # ------------------------------------------------------------------ the Holy Gates and their two gate churches
 GO = rect(GX0, GY0, GX1, GY1)
@@ -352,12 +347,11 @@ for y, ny in ((GY0, -1.0), (GY1, 1.0)):
 facade(GX0, GY0, GX1, GY0, 0.8, 7.6, 4, lesene=0.6)
 for x in (5.5, 10.0, 14.5):
     kokoshnik(x, GY0, 0.0, -1.0, 7.5, 4.0, 2.9, depth=1.6)
-for y in ((GY0 + GY1) / 2,):
-    kokoshnik(GX0, y, -1.0, 0.0, 7.5, 3.6, 2.6, depth=1.4)
+kokoshnik(GX0, (GY0 + GY1) / 2, -1.0, 0.0, 7.5, 3.6, 2.6, depth=1.4)
 K.hip('shingle', GX0, GY0, GX1, GY1, 7.55, 2.6, over=0.3)
 for x in (7.0, 13.0):
-    drum(f'gateDrum{x:.0f}', x, (GY0 + GY1) / 2, 8.6, 10.8, 0.95, windows=6, arcature=False)
-    onion(f'gateDome{x:.0f}', M['fpShingle'], x, (GY0 + GY1) / 2, 10.85, 1.25, 3.0)
+    drum(f'gateDrum{x:.0f}', x, (GY0 + GY1) / 2, 9.4, 12.2, 0.95, windows=6, arcature=False)
+    onion(f'gateDome{x:.0f}', M['fpShingle'], x, (GY0 + GY1) / 2, 12.25, 1.25, 3.0)
 
 # ------------------------------------------------------------------ the enclosure wall, its coping and niches, its corner towers
 WALLS = [((WX0, WY0), (GX0, WY0)), ((GX1, WY0), (WX1, WY0)), ((WX1, WY0), (WX1, WY1)), ((WX1, WY1), (WX0, WY1)), ((WX0, WY1), (WX0, WY0))]
@@ -399,7 +393,7 @@ for y in (JY0 - 0.5, (JY0 + JY1) / 2, JY1 + 0.3):
 for s in (-1, 1):
     K.box('wood', JX + s * 0.95 - 0.06, JY1 + 0.2, JX + s * 0.95 + 0.06, JY0 - 0.4, WL + 1.15, WL + 1.28)
 K.turned_box('wood', 15.0, -32.8, 3.8, 1.3, WL - 0.15, WL + 0.4, math.radians(80))
-K.turned_box('fpDark', 15.0, -32.8, 3.2, 0.9, WL + 0.12, WL + 0.42, math.radians(80))
+K.turned_box('shadow', 15.0, -32.8, 3.2, 0.9, WL + 0.12, WL + 0.42, math.radians(80))
 for d in (-0.8, 0.5):
     K.turned_box('wood', 15.0 + d * math.cos(math.radians(80)), -32.8 + d * math.sin(math.radians(80)), 0.25, 1.05, WL + 0.3, WL + 0.45, math.radians(80))
 REEDS = []
@@ -471,10 +465,11 @@ for k, (x, y, h) in enumerate(((-31.5, -14.0, 12.0), (-32.0, -3.0, 13.0), (-31.0
 for k, (x, y, h) in enumerate(((-23.0, 29.5, 14.0), (26.5, 24.0, 13.0), (-33.5, 11.0, 12.0), (28.0, 27.5, 11.0))):
     if PL.r(x, y) + 2.6 < PL.reach - 0.3:
         spruce(f'spruce{k}', x, y, h, 2.3, 90 + k)
-K.people([(7.2, -16.5), (5.0, -13.0), (2.0, -11.6), (-2.0, -9.4), (-4.4, -8.6), (11.0, -9.5), (14.6, 0.0), (-9.0, -9.0), (-15.0, -6.0),
-          (8.6, -25.5), (10.5, -27.6), (JX + 0.3, -33.0), (-6.0, -27.2), (-14.0, -26.9)], PL.people_scale(), seed=1490)
+K.people([(x, y, height(x, y)) for x, y in ((7.2, -16.5), (5.0, -13.0), (2.0, -11.6), (-2.0, -9.4), (-4.4, -8.6), (11.0, -9.5), (14.6, 0.0), (-9.0, -9.0),
+                                            (-15.0, -6.0), (8.6, -25.5), (10.5, -27.6), (-6.0, -27.2), (-14.0, -26.9))] + [(JX + 0.3, -33.0, WL + 0.6)],
+         PL.people_scale(), seed=1490)
 
 K.build({'white': M['fpWhite'], 'trim': M['fpTrim'], 'recess': M['fpRecess'], 'stone': M['fpStone'], 'shingle': M['fpShingle'], 'ceramic': M['fpCeramic'],
          'glass': M['fpGlass'], 'door': M['fpDoor'], 'dark': M['shadow'], 'shadow': M['shadow'], 'bronze': M['fpBronze'], 'wood': M['fpWood'],
-         'fpDark': M['shadow'], 'spruce': M['fpSpruce'], 'spruceLight': M['fpSpruceLight']})
+         'spruce': M['fpSpruce'], 'spruceLight': M['fpSpruceLight']})
 render('ferapontov')

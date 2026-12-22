@@ -18,7 +18,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(1393)
-PL = Plan(0.094, origin=(0.0, 0.0))
+PL = Plan(0.1, origin=(0.0, 0.0))
 S = PL.S
 M['ksGranite'] = cavity(ashlar('ksGranite', '#bdb8ad', '#8f8b83', '#aca79c', 1.3, 0.55, S, rough=0.85), 0.03, 0.4)
 M['ksStone'] = cavity(material('ksStone', '#c6c1b6', 0.75, vary='#b6b1a6', vary_scale=12, bump=0.2, bump_scale=200), 0.02, 0.45)
@@ -28,7 +28,7 @@ M['ksBlue'] = material('ksBlue', '#2f5b8c', 0.6)
 M['ksOchre'] = material('ksOchre', '#d6a648', 0.6)
 M['ksTile'] = cavity(banded(material('ksTile', '#5d5f60', 0.6, vary='#4f5152', vary_scale=10, bump=0.15, bump_scale=200), 'Z', 0.314 / (0.3 * S), strength=0.35), 0.03, 0.5)
 M['ksRidge'] = material('ksRidge', '#e9e5dc', 0.8)
-M['ksBronze'] = material('ksBronze', '#4f5f4b', 0.45, vary='#5d6b52', vary_scale=30, metallic=0.7)
+M['ksBronze'] = material('ksBronze', '#6b5434', 0.4, vary='#5c4a30', vary_scale=30, metallic=0.75)
 M['ksDoor'] = cavity(material('ksDoor', '#7a2a1f', 0.6, vary='#6b251b', vary_scale=40), 0.02, 0.5)
 M['ksSquare'] = masonry('ksSquare', '#b9b3a6', '#938d80', scale=60.0, vary='#aaa497')
 M['ksRoad'] = masonry('ksRoad', '#8d8a84', '#6c6964', scale=90.0, vary='#7f7c76')
@@ -103,7 +103,7 @@ K.box('stone', -HX + 0.7, -HY + 0.7, HX - 0.7, HY - 0.7, ZB - 0.1, ZB + 0.12)
 
 
 # ------------------------------------------------------------------ the pavilion: floor, columns, painted beams, brackets, railing
-PX, PY = 6.3, 3.5
+PX, PY = 7.0, 3.9
 ZF = ZB + 0.12
 Z1 = ZF + 0.55                                                                  # its floor's top
 K.box('stone', -PX - 0.9, -PY - 0.9, PX + 0.9, PY + 0.9, ZF, Z1)
@@ -175,16 +175,16 @@ def pine(name, x, y, h, spread, seed):
     lean = r.uniform(-0.6, 0.6)
     top = (x + lean, y + r.uniform(-0.4, 0.4), Z0 + h)
     tube(name + 'Trunk', M['ksBark'], [PL.p(x, y, Z0 - 0.2).to_tuple(), PL.p(x + lean * 0.3, y, Z0 + h * 0.45).to_tuple(), PL.p(*top).to_tuple()], 0.26 * S)
-    for j in range(5):
-        a = r.uniform(0, 2 * math.pi)
+    for j in range(7):
+        a = 2 * math.pi * j / 7 + r.uniform(-0.3, 0.3)
         zz = Z0 + h * r.uniform(0.55, 0.95)
         ex, ey = top[0] + math.cos(a) * spread * r.uniform(0.3, 0.6), top[1] + math.sin(a) * spread * r.uniform(0.3, 0.6)
         tube(f'{name}Branch{j}', M['ksBark'], [PL.p(x + lean * (zz - Z0) / h, y, zz - 0.6).to_tuple(), PL.p(ex, ey, zz).to_tuple()], 0.09 * S)
-        K.blob('pine', ex, ey, zz + 0.25, spread * r.uniform(0.38, 0.48), 0.42)
+        K.blob('pine', ex, ey, zz + 0.25, spread * r.uniform(0.36, 0.46), 0.42)
     K.blob('pine', top[0], top[1], top[2], spread * 0.42, 0.45)
 
 
-for k, (x, y, h, sp) in enumerate(((-11.5, -7.0, 8.0, 3.2), (11.8, -6.4, 7.4, 3.0), (-11.0, 8.2, 8.6, 3.2), (11.0, 8.6, 8.0, 3.0))):
+for k, (x, y, h, sp) in enumerate(((-11.0, -4.0, 7.5, 2.4), (11.2, -3.0, 7.0, 2.3), (-9.5, 8.0, 8.5, 2.4), (9.6, 7.8, 8.0, 2.4))):
     pine(f'pine{k}', x, y, h, sp, 1393 + k)
 SPOTS = [(-1.2, -9.5), (1.0, -11.0), (0.4, -8.0), (-5.5, -9.0), (5.0, -9.6), (7.5, -8.0), (-8.0, -8.6), (-1.0, 8.4), (3.5, 9.5)]
 SPOTS += [(rng.uniform(-PX, PX), -PY - 0.3, Z1) for _ in range(2)] + [(-8.2, -4.8, ZB + 0.12), (8.4, 4.6, ZB + 0.12)]
