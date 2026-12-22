@@ -6,6 +6,7 @@ import { monthPageMeta } from '@/utils/months/monthMeta';
 import { monthPageSchema } from '@/utils/months/monthSchema';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
+import { monthSharePicture } from '@/utils/seo/sharePictures';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
 import Postmark from '@/components/common/Postmark';
 import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
@@ -52,6 +53,7 @@ function MonthPage({ page }) {
         title={meta.title}
         desc={meta.desc}
         indexing={isDraft ? 'noindex,nofollow' : 'index,follow'}
+        ogImage={isDraft ? undefined : monthSharePicture(page.slug)}
         structuredData={[monthPageSchema(page, meta)]}
         canonicalPath={meta.path}
       />

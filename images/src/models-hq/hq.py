@@ -126,6 +126,97 @@ def banded(mat, axis, scale, strength=0.35, profile='SAW', wave_type='BANDS'):
     return mat
 
 
+def boarded(mat, period, strength=0.35, gap=0.3):
+    """Upright boards on every wall, whichever way it faces (Falu red board walls): bands across x + y,
+    so a wall turned to x and one turned to y both show them, each board's edge a dark line (`gap`)
+    pressed in. `period` is a board's width in the tile's units."""
+    nt = mat.node_tree
+    n, l = nt.nodes, nt.links
+    bsdf = n['Principled BSDF']
+    coord = n.new('ShaderNodeTexCoord')
+    sep = n.new('ShaderNodeSeparateXYZ')
+    l.new(coord.outputs['Object'], sep.inputs['Vector'])
+    add = n.new('ShaderNodeMath')
+    add.operation = 'ADD'
+    l.new(sep.outputs['X'], add.inputs[0])
+    l.new(sep.outputs['Y'], add.inputs[1])
+    comb = n.new('ShaderNodeCombineXYZ')
+    l.new(add.outputs['Value'], comb.inputs['X'])
+    wave = n.new('ShaderNodeTexWave')
+    wave.wave_type = 'BANDS'
+    wave.bands_direction = 'X'
+    wave.wave_profile = 'SAW'
+    wave.inputs['Scale'].default_value = math.pi / 10.0 / period
+    l.new(comb.outputs['Vector'], wave.inputs['Vector'])
+    edge = n.new('ShaderNodeMath')
+    edge.operation = 'GREATER_THAN'
+    edge.inputs[1].default_value = 0.88
+    l.new(wave.outputs['Fac'], edge.inputs[0])
+    dark = n.new('ShaderNodeMath')
+    dark.operation = 'MULTIPLY'
+    dark.inputs[1].default_value = gap
+    l.new(edge.outputs['Value'], dark.inputs[0])
+    mix = n.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    mix.inputs['B'].default_value = (0.0, 0.0, 0.0, 1.0)
+    if bsdf.inputs['Base Color'].links:
+        l.new(bsdf.inputs['Base Color'].links[0].from_socket, mix.inputs['A'])
+    else:
+        mix.inputs['A'].default_value = bsdf.inputs['Base Color'].default_value
+    l.new(dark.outputs['Value'], mix.inputs['Factor'])
+    l.new(mix.outputs['Result'], bsdf.inputs['Base Color'])
+    bnode = n.new('ShaderNodeBump')
+    bnode.inputs['Strength'].default_value = strength
+    bnode.inputs['Distance'].default_value = 0.002
+    l.new(wave.outputs['Fac'], bnode.inputs['Height'])
+    if bsdf.inputs['Normal'].links:
+        l.new(bsdf.inputs['Normal'].links[0].from_socket, bnode.inputs['Normal'])
+    l.new(bnode.outputs['Normal'], bsdf.inputs['Normal'])
+    return mat
+
+
+def rubble(name, base, mortar, w, h, unit, rough=0.88, vary=None, joint=0.08):
+    """Coursed rubble (schist slabs, fieldstone): flat stones about w x h metres (`unit`: metres to the
+    tile's units) lying in courses, each stone its own shade between `base` and `vary`, the joints dark
+    and pressed in."""
+    mat = material(name, base, rough)
+    nt = mat.node_tree
+    n, l = nt.nodes, nt.links
+    bsdf = n['Principled BSDF']
+    coord = n.new('ShaderNodeTexCoord')
+    mp = n.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (1.0 / (w * unit), 1.0 / (w * unit), 1.0 / (h * unit))
+    l.new(coord.outputs['Object'], mp.inputs['Vector'])
+    cells = n.new('ShaderNodeTexVoronoi')
+    l.new(mp.outputs['Vector'], cells.inputs['Vector'])
+    edges = n.new('ShaderNodeTexVoronoi')
+    edges.feature = 'DISTANCE_TO_EDGE'
+    l.new(mp.outputs['Vector'], edges.inputs['Vector'])
+    shade = n.new('ShaderNodeMix')
+    shade.data_type = 'RGBA'
+    shade.inputs['A'].default_value = lin(base)
+    shade.inputs['B'].default_value = lin(vary or base)
+    l.new(cells.outputs['Color'], shade.inputs['Factor'])
+    ramp = n.new('ShaderNodeValToRGB')
+    els = ramp.color_ramp.elements
+    els[0].position, els[0].color = 0.0, lin(mortar)
+    els[1].position, els[1].color = joint, (1, 1, 1, 1)
+    l.new(edges.outputs['Distance'], ramp.inputs['Fac'])
+    mul = n.new('ShaderNodeMix')
+    mul.data_type = 'RGBA'
+    mul.blend_type = 'MULTIPLY'
+    mul.inputs['Factor'].default_value = 1.0
+    l.new(shade.outputs['Result'], mul.inputs['A'])
+    l.new(ramp.outputs['Color'], mul.inputs['B'])
+    l.new(mul.outputs['Result'], bsdf.inputs['Base Color'])
+    bnode = n.new('ShaderNodeBump')
+    bnode.inputs['Strength'].default_value = 0.6
+    bnode.inputs['Distance'].default_value = 0.002
+    l.new(ramp.outputs['Color'], bnode.inputs['Height'])
+    l.new(bnode.outputs['Normal'], bsdf.inputs['Normal'])
+    return mat
+
+
 def striped(name, colours, axis, scale, rough=0.45, metallic=0.0):
     """Crisp stripes of colours (onion domes), by a wave texture through a constant ramp."""
     mat = bpy.data.materials.new(name)

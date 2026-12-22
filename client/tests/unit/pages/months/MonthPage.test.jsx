@@ -74,6 +74,15 @@ describe('MonthPage', { timeout: 20000 }, () => {
     expect(document.head.querySelector('link[rel="canonical"]').getAttribute('href')).toMatch(/\/where-to-go\/may$/);
   });
 
+  // Audit 2 (22 Dec 2026), E2: a published month page shares its own picture, a draft the site's
+  it('shares its own posters picture once checked', async () => {
+    const draft = renderPage(<MonthPage page={page({ status: 'draft' })} />, { path: '/where-to-go/may' });
+    await waitFor(() => expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toMatch(/og-default\.jpg$/));
+    draft.unmount();
+    renderPage(<MonthPage page={page()} />, { path: '/where-to-go/may' });
+    await waitFor(() => expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe('https://myplanetview.me/brand/months/may.jpg'));
+  });
+
   it('renders a real month file as the build loads it', async () => {
     const real = await loadMonthPage('may');
     renderPage(<MonthPage page={real} />, { path: '/where-to-go/may' });

@@ -40,11 +40,6 @@ L, W = 1.6, 0.3          # the land's and the water's heights
 RIVER, CREEK = -27.0, 5.0
 
 
-def smoothstep(e0, e1, x):
-    t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
-    return t * t * (3 - 2 * t)
-
-
 def P(x, y, z):
     return Vector(((x - CX0) * S, (y - CY0) * S, G + z * S))
 
@@ -109,13 +104,13 @@ def lantern(x, y, ztop, k=None, size=1.0):
 
 # ------------------------------------------------------------------ the river's and the creek's stone banks
 for s in (-1, 1):
-    for k in range(30):
-        xa, xb = s * (CREEK - 0.5 + 3.0 * k), s * (CREEK - 0.5 + 3.0 * (k + 1))
-        if rad(xb, RIVER) < RC - 3.0:
+    for k in range(90):
+        xa, xb = s * (CREEK - 0.5 + 1.0 * k), s * (CREEK - 0.5 + 1.0 * (k + 1))
+        if rad(xb, RIVER) < RC - 0.6:
             box(STONE, xa, RIVER - 0.5, xb, RIVER + 0.5, -0.3, max(H(xa, RIVER + 0.7), H(xb, RIVER + 0.7)) + 0.15)
-    for k in range(40):
-        ya, yb = RIVER - 0.5 + 3.0 * k, RIVER - 0.5 + 3.0 * (k + 1)
-        if rad(s * CREEK, yb) < RC - 3.0:
+    for k in range(120):
+        ya, yb = RIVER - 0.5 + 1.0 * k, RIVER - 0.5 + 1.0 * (k + 1)
+        if rad(s * CREEK, yb) < RC - 0.6:
             box(STONE, s * (CREEK - 0.5), ya, s * (CREEK + 0.5), yb, -0.3, max(H(s * (CREEK + 0.7), ya), H(s * (CREEK + 0.7), yb)) + 0.15)
 
 # ------------------------------------------------------------------ the Japanese Covered Bridge

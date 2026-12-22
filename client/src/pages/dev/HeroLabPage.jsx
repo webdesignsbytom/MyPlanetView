@@ -1,13 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 // Constants
-import { DEV_HERO_LAB_PAGE_URL } from '@/utils/constants/routes';
+import { DEV_HERO_LAB_PAGE_URL, HOME_PAGE_URL } from '@/utils/constants/routes';
 // Data
 import { helmetData } from '@/utils/data/helmetData';
 import { HERO_DESIGNS } from '@/utils/heroLab/heroOptions';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import SitePage from '@/components/site/SitePage';
+import SiteHeader from '@/components/site/SiteHeader';
 import LabHero from '@/components/heroLab/LabHeroes';
 import BackToTop from '@/components/designLab/BackToTop';
 
@@ -44,14 +45,24 @@ function HeroLabPage() {
           </ul>
         </nav>
       </header>
-      <ol className='grid gap-y-20 pt-10'>
+      {/* Each design as the top of the page it would be: the site's bar over it (a copy, inert, so
+          its links and menu button are never tabbed to or read twice), the hero on the page's
+          ground under it, in a frame of their own; well apart, a gold rule between them */}
+      <ol className='grid gap-y-16 pt-10 sm:gap-y-24'>
         {HERO_DESIGNS.map((design, i) => (
-          <li key={design.id} id={`hero-${design.id}`} className='grid scroll-mt-6 content-start gap-3' data-hero-lab-design={design.id}>
-            <h2 className='text-lg font-semibold text-ground-title'>
+          <li key={design.id} id={`hero-${design.id}`} className={`grid scroll-mt-6 content-start gap-4 ${i ? 'border-t-2 border-ground-gold pt-16 sm:pt-24' : ''}`} data-hero-lab-design={design.id}>
+            <h2 className='text-2xl font-semibold text-ground-title'>
               {i + 1}. {design.name}
             </h2>
             <p className='max-w-3xl text-sm text-ground-muted'>{design.about}</p>
-            <LabHero design={design.id} headingId={`hero-${design.id}-title`} />
+            <div className='grid overflow-hidden rounded-xl border border-atlas-gold-muted shadow-paper'>
+              <div inert aria-hidden='true'>
+                <SiteHeader current={HOME_PAGE_URL} />
+              </div>
+              <div className='grid px-4 pb-16 pt-10 sm:px-8 lg:pt-14'>
+                <LabHero design={design.id} headingId={`hero-${design.id}-title`} />
+              </div>
+            </div>
           </li>
         ))}
       </ol>

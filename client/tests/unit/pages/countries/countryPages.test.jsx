@@ -149,4 +149,15 @@ describe('CountryPage', { timeout: 20000 }, () => {
     await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('index,follow'));
     expect(document.head.querySelector('link[rel="canonical"]').getAttribute('href')).toMatch(/\/countries\/france$/);
   });
+
+  // Audit 2 (22 Dec 2026), E2: a published guide shares its own picture, a draft the site's
+  it('shares its own poster picture once checked', async () => {
+    const page = await loadCountryPage('france');
+    const draft = renderPage(<CountryPage page={{ ...page, status: 'draft' }} />, { path: '/countries/france' });
+    await waitFor(() => expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toMatch(/og-default\.jpg$/));
+    draft.unmount();
+    renderPage(<CountryPage page={{ ...page, status: 'checked' }} />, { path: '/countries/france' });
+    await waitFor(() => expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe('https://myplanetview.me/brand/countries/france.jpg'));
+    expect(document.head.querySelector('meta[name="twitter:image"]').getAttribute('content')).toBe('https://myplanetview.me/brand/countries/france.jpg');
+  });
 });

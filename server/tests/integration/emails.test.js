@@ -67,8 +67,8 @@ describe('emails people can stop', () => {
     expect(memoriesTo(traveller.email)).toHaveLength(1);
   });
 
-  const photoLink = (expires) =>
-    `/api/emails/photos/${photo.id}?e=${expires}&t=${photoLinkToken(photo.id, expires, process.env.BETTER_AUTH_SECRET)}`;
+  const photoLink = (expires, id = photo.id) =>
+    `/api/emails/photos/${id}?e=${expires}&t=${photoLinkToken(id, expires, process.env.BETTER_AUTH_SECRET)}`;
 
   it('the picture link works with its signature, for anyone', async () => {
     const good = await anon().get(photoLink(photoLinkExpiry()));
@@ -94,14 +94,17 @@ describe('emails people can stop', () => {
     } finally {
       await prisma.photo.update({ where: { id: photo.id }, data: { hidden: false } });
     }
-    const { mapId } = await prisma.photo.findUnique({ where: { id: photo.id }, select: { mapId: true } });
-    await prisma.travelMap.update({ where: { id: mapId }, data: { deletedAt: new Date() } });
-    try {
-      expect((await anon().get(link)).status).toBe(404);
-    } finally {
-      await prisma.travelMap.update({ where: { id: mapId }, data: { deletedAt: null } });
-    }
     expect((await anon().get(link)).status).toBe(302);
+
+    // A photo on a map then put in the bin, as its owner does it
+    const made = await traveller.agent.post('/api/maps').send({ name: 'Old travels', groupType: 'SOLO', travellers: [{ name: 'Me' }] });
+    expect(made.status).toBe(201);
+    const mapId = data(made).map.id;
+    const binned = data(await uploadPhoto(traveller.agent, mapId, { ...COLOSSEUM, takenAt: '2023-06-01T12:00:00.000Z' })).photo;
+    const binnedLink = photoLink(photoLinkExpiry(), binned.id);
+    expect((await anon().get(binnedLink)).status).toBe(302);
+    expect((await traveller.agent.delete(`/api/maps/${mapId}`)).status).toBe(200);
+    expect((await anon().get(binnedLink)).status).toBe(404);
   });
 
   it('the unsubscribe link turns it off, in one click and without signing in', async () => {

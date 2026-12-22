@@ -99,13 +99,13 @@ describe('presignAndUpload', () => {
   it('refuses without a file or a resource, and when the presign gives no link', async () => {
     await expect(presignAndUpload({ resource: 'avatar' })).rejects.toThrow('No file provided');
     await expect(presignAndUpload({ file })).rejects.toThrow('Missing resource prefix');
-    client.post.mockResolvedValueOnce({ data: { key: 'k' } });
+    client.post.mockResolvedValueOnce({ data: { status: 'success', data: { key: 'k' } } });
     await expect(presignAndUpload({ resource: 'avatar', file })).rejects.toThrow('Presign failed: url/key not returned');
     expect(putFile).not.toHaveBeenCalled();
   });
 
   it('never confirms an upload that failed', async () => {
-    client.post.mockResolvedValueOnce({ data: { url: 'https://bucket/put', key: 'k' } });
+    client.post.mockResolvedValueOnce({ data: { status: 'success', data: { url: 'https://bucket/put', key: 'k' } } });
     putFile.mockRejectedValue(new Error('403 from the bucket'));
     await expect(presignAndUpload({ resource: 'avatar', file })).rejects.toThrow('403 from the bucket');
     expect(client.post).toHaveBeenCalledTimes(1);
