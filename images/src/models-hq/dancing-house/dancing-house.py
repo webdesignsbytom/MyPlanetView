@@ -99,7 +99,6 @@ M['cream'] = material('houseCream', '#e6d4a8', 0.8, vary='#dccb9f', vary_scale=1
 M['rose'] = material('houseRose', '#d9b4a0', 0.8, vary='#cfaa96', vary_scale=10, bump=0.05, bump_scale=200)
 M['tramRed'] = material('tramRed', '#c0322a', 0.45, coat=0.4)
 M['tramCream'] = material('tramCream', '#efe4c8', 0.5, coat=0.3)
-bpy.data.objects['turf'].data.materials[0] = M['paving']
 BEFORE = set(bpy.data.objects)
 Z0 = G + 0.004
 XO, YO = 5.0, -4.0                # the plan's middle

@@ -81,6 +81,16 @@ describe('recapHasAnything and recapSlides', () => {
 describe('recapCardOptions', () => {
   it('makes the year’s card with three numbers, in the shown design’s colours', () => {
     expect(recap.recapCardOptions(year(), { name: 'Our map', splitUk: true }, { countries: { FR: '#112233' } })).toEqual({
+      kind: 'year',
+      ticket: {
+        title: '2025',
+        tagline: 'My year in travel',
+        trips: [{ title: undefined, month: null, dates: '', places: [] }],
+        countries: [
+          { code: 'FR', name: 'France', month: null, isNew: false },
+          { code: 'IT', name: 'Italy', month: null, isNew: true },
+        ],
+      },
       kicker: 'Our map',
       title: '2025 in travel',
       highlight: ['FR', 'IT'],
@@ -95,6 +105,33 @@ describe('recapCardOptions', () => {
       fileName: 'my-planet-view-2025.png',
       shareText: 'My 2025 in travel: 2 countries.',
     });
+  });
+
+  // 22 Dec 2026: the year cover's designs (ticketCards.js) list its trips and its countries, each
+  // with the month (0 is January) it started or was first reached that year (the recap's `firstReached`)
+  it('gives the year cover its trips and countries, each with its month', () => {
+    const data = year({
+      places: ['FR', 'IT', 'AQ'],
+      trips: [
+        { id: 't1', title: 'Italian summer', startDate: '2025-07-01', endDate: '2025-07-14', countryCodes: ['IT', 'FR'] },
+        { id: 't2', title: 'Undated', startDate: null, endDate: null, countryCodes: ['FR'] },
+      ],
+      firstReached: [
+        { countryCode: 'FR', on: '2025-03-02' },
+        { countryCode: 'IT', on: '2025-07-01' },
+      ],
+    });
+    const { ticket } = recap.recapCardOptions(data, { name: 'M' });
+    expect(ticket.trips).toEqual([
+      { title: 'Italian summer', month: 6, dates: '1 – 14 July 2025', places: ['Italy', 'France'] },
+      { title: 'Undated', month: 2, dates: '', places: ['France'] },
+    ]);
+    // Antarctica isn't a country on the cover's list
+    expect(ticket.countries).toEqual([
+      { code: 'FR', name: 'France', month: 2, isNew: false },
+      { code: 'IT', name: 'Italy', month: 6, isNew: true },
+    ]);
+    expect(recap.recapCardOptions(year({ year: null }), { name: 'M' }, null, { age: 35 }).ticket).toMatchObject({ title: 'My year at 35', tagline: '' });
   });
 
   // 24 Nov 2026, the user's wish: "offer both on the year card"

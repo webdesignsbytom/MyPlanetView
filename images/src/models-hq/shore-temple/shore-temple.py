@@ -21,7 +21,6 @@ M['stSand'] = material('stSand', '#e4d0a2', 0.9, vary='#d8c08c', vary_scale=5, b
 M['stPath'] = material('stPath', '#d6c7a8', 0.9, vary='#c8b896', vary_scale=30, bump=0.2, bump_scale=400)
 M['stRock'] = material('stRock', '#8a8580', 0.85, vary='#6f6a65', vary_scale=4, bump=0.5, bump_scale=40)
 M['stPalm'] = material('stPalm', '#5d8f3a', 0.8, vary='#4e7f31', vary_scale=14, bump=0.3, bump_scale=90)
-bpy.data.objects['turf'].data.materials[0] = M['stSand']
 
 S = 0.056               # metres to the tile's units
 CX0, CY0 = 0.5, 0.0

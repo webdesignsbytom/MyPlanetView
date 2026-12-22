@@ -281,10 +281,11 @@ function ticketCard(ctx, layout, kind, card, extras, look, { openMap = false } =
   const bottom = h - (story ? 305 : 148);
   const statsTop = bottom - 200;
   const perf = statsTop - 24;
-  // The corner's words: a medal's date earned, else how many countries the card counts (a map's
-  // all, a year's from that year)
+  // The corner's words: the card's own (a medal's "2 OF 3"), else how many countries the card
+  // counts (a map's all, a year's from that year). The medal's "Awarded to" line only with a name.
   const countries = card.highlight?.length ?? 0;
-  const ticketNo = kind === 'medal' ? card.earned.toUpperCase() : `${countries} ${countries === 1 ? 'COUNTRY' : 'COUNTRIES'}`;
+  const ticketNo = card.corner ?? (kind === 'medal' ? String(card.earned ?? '').toUpperCase() : `${countries} ${countries === 1 ? 'COUNTRY' : 'COUNTRIES'}`);
+  const nameRoom = kind === 'medal' && card.person ? NAME_ROOM : 0;
   const stripY = top + 64;
   const stripInk = look.startsWith('cream') ? '#0a2c50' : '#e6c36f';
 
@@ -305,7 +306,7 @@ function ticketCard(ctx, layout, kind, card, extras, look, { openMap = false } =
     const headBottom = heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year', y: top + 172, ...(kind === 'year' ? YEAR_HEAD : { titleDy: 72 }) });
     const slot = pictureSlot(layout, kind);
     const winTop = Math.max(slot.top + 30, top + (kind === 'year' ? 395 : kind === 'medal' ? 320 : 290));
-    const winH = Math.min(kind === 'medal' ? slot.height : 440, perf - 50 - winTop - (kind === 'medal' ? NAME_ROOM : 0));
+    const winH = Math.min(kind === 'medal' ? slot.height : 440, perf - 50 - winTop - nameRoom);
     const win = { x: x + 50, y: winTop, width: tw - 100, height: winH };
     // No cream window and no glow: the medal or the map sits straight on the navy ticket
     if (kind === 'medal') drawMedalIn(ctx, { x: win.x, y: win.y, width: win.width, height: win.height }, extras.medalPicture);
@@ -315,11 +316,11 @@ function ticketCard(ctx, layout, kind, card, extras, look, { openMap = false } =
     const headBottom = heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year', y: top + 130, ...(kind === 'year' ? YEAR_HEAD : { titleDy: 72 }) });
     const slot = pictureSlot(layout, kind);
     const sTop = Math.max(slot.top + 20, top + (kind === 'year' ? 350 : kind === 'medal' ? 285 : 240));
-    const avail = perf - 40 - sTop - (kind === 'medal' ? NAME_ROOM : 0);
+    const avail = perf - 40 - sTop - nameRoom;
     if (openMap && kind === 'map') openWorld(ctx, { x: x + 16, y: headBottom + 30, width: tw - 32, height: perf - 30 - (headBottom + 30) }, card, look.startsWith('cream'), extras.mapStyle);
     else picture(ctx, kind, { x: x + 50, y: sTop, width: tw - 100, height: Math.min(slot.height, avail) }, card, extras, t, { radius: 18 });
   }
-  if (kind === 'medal') nameLine(ctx, t, { x: w / 2, y: perf - 36, width: tw - 140, name: card.person });
+  if (nameRoom) nameLine(ctx, t, { x: w / 2, y: perf - 36, width: tw - 140, name: card.person });
   stats(ctx, layout, t, { top: statsTop, items: card.stats, figure: 100 });
   ctx.fillStyle = L.siteInk;
   spaced(ctx, DISPLAY_BUSINESS_URL, 3, (text) => fittedText(ctx, text, { x: w / 2, y: bottom + (story ? 70 : 78), width: tw - 140, max: 30, min: 18, family: 'Gelasio', weight: '700' }));
@@ -389,7 +390,7 @@ function tripRouteCard(ctx, layout, card, extras, look) {
   ctx.fillStyle = L.sub;
   ctx.textAlign = 'right';
   ctx.font = '700 26px Gelasio';
-  ctx.fillText(card.started.toUpperCase(), x + tw - 60, top + 72);
+  ctx.fillText(String(card.started ?? '').toUpperCase(), x + tw - 60, top + 72);
   ctx.textAlign = 'center';
   // The kicker, the trip's saved name (one or two lines) and its dates
   const mid = w / 2;
@@ -398,16 +399,17 @@ function tripRouteCard(ctx, layout, card, extras, look) {
   const titleBottom = tripTitle(ctx, { title: card.title, x: mid, top: top + 130, width: tw - 110, ink: L.ink });
   ctx.fillStyle = L.sub;
   ctx.font = 'italic 400 40px Gelasio';
-  ctx.fillText(card.tagline, mid, titleBottom + 42);
-  const headBottom = titleBottom + 42;
+  if (card.tagline) ctx.fillText(card.tagline, mid, titleBottom + 42);
+  const headBottom = card.tagline ? titleBottom + 42 : titleBottom;
 
-  // From the bottom up: the days, the legs, then the map takes the room left
+  // From the bottom up: the days (a trip with no dates has none), the legs, then the map takes the
+  // room left. A stop with no date, no day or no nights leaves that word out.
   const gap = 8;
-  const dayCount = Math.min(card.days, 14);
+  const dayCount = Math.min(card.days || 0, 14);
   const cell = Math.min(64, (tw - 120 - gap * (dayCount - 1)) / dayCount);
   const cellH = story ? 56 : 46;
   const daysLeft = x + (tw - (cell * dayCount + gap * (dayCount - 1))) / 2;
-  const monthsTop = perf - 26 - cellH;
+  const monthsTop = dayCount ? perf - 26 - cellH : perf - 4;
   const arrivals = new Set(card.stops.map((stop) => stop.day));
   for (let i = 0; i < dayCount; i++) {
     const cx = daysLeft + i * (cell + gap);
@@ -433,6 +435,7 @@ function tripRouteCard(ctx, layout, card, extras, look) {
 
   const rowH = story ? 64 : 52;
   const rows = card.stops.slice(0, story ? 5 : 3);
+  const nameX = x + (rows.some((stop) => stop.date) ? 250 : 112);
   const legsBottom = monthsTop - 22;
   const legsTop = legsBottom - rows.length * rowH;
   rows.forEach((stop, i) => {
@@ -460,13 +463,13 @@ function tripRouteCard(ctx, layout, card, extras, look) {
     ctx.fillStyle = L.sub;
     ctx.font = '700 22px Gelasio';
     if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
-    ctx.fillText(stop.date, x + 112, baseline - 2);
+    ctx.fillText(stop.date || '', x + 112, baseline - 2);
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
     ctx.fillStyle = L.ink;
     ctx.font = '700 34px Gelasio';
-    ctx.fillText(stop.name, x + 250, baseline);
+    ctx.fillText(stop.name, nameX, baseline);
     if (stop.isNew) {
-      const tagX = x + 250 + ctx.measureText(stop.name).width + 18;
+      const tagX = nameX + ctx.measureText(stop.name).width + 18;
       ctx.strokeStyle = L.sub;
       ctx.lineWidth = 2;
       roundedRectPath(ctx, tagX, y + rowH / 2 - 15, 70, 30, 15);
@@ -482,7 +485,7 @@ function tripRouteCard(ctx, layout, card, extras, look) {
     ctx.fillStyle = L.muted;
     ctx.font = '700 22px Gelasio';
     if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
-    ctx.fillText(`${stop.nights} ${stop.nights === 1 ? 'NIGHT' : 'NIGHTS'}`, x + tw - 60, baseline - 2);
+    if (stop.nights != null) ctx.fillText(`${stop.nights} ${stop.nights === 1 ? 'NIGHT' : 'NIGHTS'}`, x + tw - 60, baseline - 2);
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   });
   ctx.textAlign = 'center';
@@ -729,14 +732,14 @@ function miniTripTicket(ctx, { x, y, w, h, trip, onCream = false }) {
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fdf3dc';
-  spaced(ctx, MONTHS[trip.month], 4, (text) => fittedText(ctx, text, { x: x + stubW / 2, y: y + h * 0.5, width: stubW - 24, max: Math.round(h * 0.3), min: 20, family: 'Gelasio', weight: '700' }));
+  spaced(ctx, MONTHS[trip.month] ?? 'TRIP', 4, (text) => fittedText(ctx, text, { x: x + stubW / 2, y: y + h * 0.5, width: stubW - 24, max: Math.round(h * 0.3), min: 20, family: 'Gelasio', weight: '700' }));
   ctx.textAlign = 'left';
   const tx = px + 34;
   const room = x + w - 34 - tx;
   ctx.fillStyle = onCream ? '#fdf3dc' : '#0a2c50';
   fittedText(ctx, trip.title, { x: tx, y: y + h * 0.4, width: room, max: Math.round(h * 0.27), min: Math.round(h * 0.17), family: 'Gelasio', weight: '700' });
   ctx.fillStyle = onCream ? '#e6c36f' : '#8a6a2c';
-  spaced(ctx, `${trip.dates}  ·  ${trip.places.join(', ')}`, 2, (text) => fittedText(ctx, text, { x: tx, y: y + h * 0.66, width: room, max: Math.round(h * 0.135), min: 14, family: 'Gelasio', weight: '700' }));
+  spaced(ctx, [trip.dates, (trip.places || []).join(', ')].filter(Boolean).join('  ·  '), 2, (text) => fittedText(ctx, text, { x: tx, y: y + h * 0.66, width: room, max: Math.round(h * 0.135), min: 14, family: 'Gelasio', weight: '700' }));
   ctx.textAlign = 'center';
 }
 
@@ -845,7 +848,7 @@ function countryTiles(ctx, g, card, { top, bottom }) {
       fittedText(ctx, country.name, { x: tx, y: mid - (country.isNew ? 14 : 2), width: room, max: 36, min: 20, family: 'Gelasio', weight: '700' });
       ctx.fillStyle = g.L.sub;
       ctx.font = 'italic 400 28px Gelasio';
-      ctx.fillText(MONTH_NAMES[country.month], tx, mid + (country.isNew ? 24 : 36));
+      ctx.fillText(MONTH_NAMES[country.month] ?? '', tx, mid + (country.isNew ? 24 : 36));
       if (country.isNew) newTag(ctx, { x: tx, y: mid + 62, colour: g.L.sub });
     } else {
       placeShape(ctx, country.code, { x: cx + 16, y: cy + 16, w: cellW - 32, h: cellH - 104 }, clip, look);
@@ -854,7 +857,7 @@ function countryTiles(ctx, g, card, { top, bottom }) {
       fittedText(ctx, country.name, { x: cx + cellW / 2, y: cy + cellH - 52, width: cellW - 24, max: 30, min: 16, family: 'Gelasio', weight: '700' });
       ctx.fillStyle = g.L.sub;
       ctx.font = 'italic 400 24px Gelasio';
-      ctx.fillText(`${MONTH_NAMES[country.month]}${country.isNew ? ' · new' : ''}`, cx + cellW / 2, cy + cellH - 20);
+      ctx.fillText([MONTH_NAMES[country.month], country.isNew ? 'new' : ''].filter(Boolean).join(' · '), cx + cellW / 2, cy + cellH - 20);
     }
     ctx.textAlign = 'center';
   });
@@ -921,7 +924,10 @@ function yearMonthsCard(ctx, layout, card, look = 'navy', extras = {}) {
   const { areaTop: top, areaBottom: bottom } = g;
   const width = g.tw - 100;
   const height = Math.min((width / 1000) * 470, bottom - top);
-  drawWorld(ctx, { x: g.x + 50, y: top + (bottom - top - height) / 2, width, height }, card, null, g.t, 18, 'water', extras.mapStyle);
+  const box = { x: g.x + 50, y: top + (bottom - top - height) / 2, width, height };
+  // The year's places close up when the recap asks for it (its "Close up" choice, `mapView: 'fit'`)
+  if (extras.fit && extras.fit.kind !== 'world') closeUpMap(ctx, box, card, extras.fit, extras.mapStyle);
+  else drawWorld(ctx, box, card, null, g.t, 18, 'water', extras.mapStyle);
   monthStub(ctx, g, card);
   siteLine(ctx, { w: g.w, bottom: g.bottom, story: g.story, ink: g.L.siteInk });
 }
@@ -971,8 +977,8 @@ function photoPrint(ctx, box, picture) {
 }
 
 // ---- The badge as little round badges (22 Dec 2026, the user's wish): one for each country it
-// counts, its outline inside, the last (the one that earned it) in gold. A sample ten
-const BADGE_COUNTRIES = ['FR', 'IT', 'ES', 'PT', 'GR', 'DE', 'US', 'JP', 'TH', 'MA'];
+// counts (the card's `badgeCountries`, cardOptions.js), its outline inside, the last (the one that
+// earned it) in gold. A badge about anything else: its own icon in one badge, navy with a gold rim.
 // The United States' outline runs from Alaska to Maine: its badge shows the lower 48 (latitude and
 // longitude of two corners), the rest cut off by the badge
 const BADGE_MAINLAND = { US: [[49.4, -125], [24.5, -66.9]] };
@@ -1019,14 +1025,13 @@ function countryBadge(ctx, { cx, cy, r, code, earned }) {
 }
 
 // The badges in rows (five, four in a story) with each country's name under it, centred in `box`
-function countryBadges(ctx, box, t, story) {
-  const codes = BADGE_COUNTRIES;
-  const cols = story ? 4 : 5;
+function countryBadges(ctx, box, t, story, codes) {
+  const cols = Math.min(story ? 4 : 5, codes.length);
   const rows = Math.ceil(codes.length / cols);
   const nameRoom = story ? 52 : 44;
   const gap = story ? 30 : 22;
   const cellW = box.width / cols;
-  const r = Math.min(cellW * 0.42, (box.height - rows * nameRoom - gap * (rows - 1)) / (2 * rows));
+  const r = Math.min(cellW * 0.42, (box.height - rows * nameRoom - gap * (rows - 1)) / (2 * rows), story ? 170 : 130);
   const rowH = r * 2 + nameRoom;
   const firstY = box.y + (box.height - (rowH * rows + gap * (rows - 1))) / 2;
   codes.forEach((code, i) => {
@@ -1040,6 +1045,59 @@ function countryBadges(ctx, box, t, story) {
     ctx.fillStyle = earned ? t.sub : t.ink;
     fittedText(ctx, COUNTRY_BY_CODE[code]?.name ?? code, { x: cx, y: cy + r + (story ? 38 : 32), width: cellW - 10, max: story ? 24 : 21, min: 14, family: 'Gelasio', weight: '700' });
   });
+}
+
+// A badge about anything but countries: one big badge in the country badges' navy and gold, its
+// icon (cardOptions.js `badge.icon`, a viewBox and paths) in gold and its short words under it
+function iconBadge(ctx, box, badge) {
+  const r = Math.min(box.width, box.height) * 0.42;
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.4)';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 10;
+  const face = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+  face.addColorStop(0, '#215690');
+  face.addColorStop(1, '#0b2848');
+  ctx.fillStyle = face;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  const rim = Math.max(5, r * 0.06);
+  ctx.strokeStyle = '#e6c36f';
+  ctx.lineWidth = rim;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r - rim / 2, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.save();
+  ctx.setLineDash([6, 7]);
+  ctx.strokeStyle = 'rgba(230,195,111,0.65)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.84, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+  const short = badge?.short;
+  const icon = badge?.icon;
+  if (icon) {
+    const [vx, vy, vw, vh] = icon.viewBox;
+    const side = r * (short ? 0.82 : 1.05);
+    const scale = side / Math.max(vw, vh);
+    const middle = cy - (short ? r * 0.16 : 0);
+    ctx.save();
+    ctx.translate(cx - (vw * scale) / 2 - vx * scale, middle - (vh * scale) / 2 - vy * scale);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#e6c36f';
+    for (const d of icon.paths) ctx.fill(new Path2D(d));
+    ctx.restore();
+  }
+  if (short) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fdf3dc';
+    fittedText(ctx, short, { x: cx, y: cy + r * 0.58, width: r * 1.1, max: Math.round(r * 0.26), min: 18, family: 'Gelasio', weight: '700' });
+  }
 }
 
 // ---- Landmarks beside the challenge's medal (22 Dec 2026, the user's wish): the map's little 3D
@@ -1089,7 +1147,10 @@ function landmarksBeside(ctx, box, pictures) {
 }
 
 function extraPicture(ctx, kind, box, card, extras, { t, story }) {
-  if (kind === 'badge') countryBadges(ctx, box, t, story);
+  if (kind === 'badge') {
+    if (card.badgeCountries?.length) countryBadges(ctx, box, t, story, card.badgeCountries);
+    else iconBadge(ctx, box, card.badge);
+  }
   else if (kind === 'challenge') {
     landmarksBeside(ctx, box, extras.landmarks);
     drawMedalIn(ctx, medalBesideLandmarks(box), extras.medalPicture);
@@ -1264,9 +1325,23 @@ export const CARD_DESIGNS = Object.freeze({
 });
 
 /** The designs `card` comes in (CARD_DESIGNS for its `kind`; [] for a card with none), `map` true only where one is drawn. */
+// The year covers that need the year's trips, and those that need its countries
+const NEEDS_TRIPS = /^yearStack/;
+const NEEDS_COUNTRIES = /^yearShapes/;
+
+/**
+ * The designs `card` can be shared in, in the order offered: its kind's (CARD_DESIGNS), less a year
+ * cover with nothing to show (the trip stack for a year with no trips, the country shapes for one
+ * with no countries); `map` false where a bucket list's or One Shot's photo takes the map's place.
+ */
 export function cardDesigns(card) {
-  const designs = CARD_DESIGNS[card?.kind] ?? [];
-  // A bucket list's or One Shot's photo takes the map's place
+  const designs = (CARD_DESIGNS[card?.kind] ?? []).filter((design) => {
+    if (card.kind !== 'year') return true;
+    const ticket = card.ticket ?? card;
+    if (NEEDS_TRIPS.test(design.id)) return Boolean(ticket.trips?.length);
+    if (NEEDS_COUNTRIES.test(design.id)) return Boolean(ticket.countries?.length);
+    return true;
+  });
   if ((card.kind === 'bucket' || card.kind === 'oneShot') && card.photo) return designs.map((design) => ({ ...design, map: false }));
   return designs;
 }
@@ -1280,9 +1355,12 @@ export const mapStyleById = (id) => MAP_STYLES.find((style) => style.id === id) 
  * Its pictures are fetched first: the medal, the photo (the place close up if it can't be had),
  * and the landmarks beside a challenge's medal.
  */
-export async function drawTicketCard({ design, format = 'post', mapStyle = null, ...card }) {
+export async function drawTicketCard({ design, format = 'post', mapStyle = null, ...options }) {
   const draw = DRAW[design];
   if (!draw) throw new Error('That design couldn’t be drawn.');
+  // The designs' own words over the card's (cardOptions.js `ticket`)
+  const { ticket, ...rest } = options;
+  const card = { ...rest, ...ticket };
   const kind = card.kind;
   const layout = cardLayout(format);
   const [, medalPicture, photo, landmarks] = await Promise.all([
@@ -1294,8 +1372,10 @@ export async function drawTicketCard({ design, format = 'post', mapStyle = null,
   const { canvas, ctx } = cardCanvas(layout);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  // The places close up: a trip's route, and a bucket list's, One Shot's or goal's place
-  const fit = (kind === 'trip' || kind === 'bucket' || kind === 'oneShot' || kind === 'goal') && card.highlight?.length ? await cardMap(new Set(card.highlight), 'fit') : null;
+  // The places close up: a trip's route, a bucket list's, One Shot's or goal's place, and a year's
+  // when its recap asks for it
+  const closeUp = kind === 'trip' || kind === 'bucket' || kind === 'oneShot' || kind === 'goal' || (kind === 'year' && card.mapView === 'fit');
+  const fit = closeUp && card.highlight?.length ? await cardMap(new Set(card.highlight), 'fit') : null;
   draw(ctx, layout, kind, card, { medalPicture, shown: WORLD_VIEW, fit, photo, landmarks, mapStyle: mapStyleById(mapStyle) });
   return canvasPng(canvas);
 }

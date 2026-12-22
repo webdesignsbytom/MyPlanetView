@@ -5,12 +5,13 @@ import RecapSlide from '@/components/recap/RecapSlide';
 import RecapTag from '@/components/recap/RecapTag';
 import YearRecapDialog from '@/components/recap/YearRecapDialog';
 import { loadRangeRecap, loadYearRecap } from '@/utils/recap/recap';
-import { drawShareCard } from '@/utils/shareCard/drawShareCard';
+import { drawTicketCard } from '@/utils/shareCard/ticketCards';
 import { drawRecapStories } from '@/utils/recap/recapStories';
 import { DistanceUnitProvider } from '@/hooks/useDistanceUnit';
 
 vi.mock('@/utils/recap/recap', async (importOriginal) => ({ ...(await importOriginal()), loadYearRecap: vi.fn(), loadRangeRecap: vi.fn() }));
 vi.mock('@/utils/shareCard/drawShareCard', () => ({ drawShareCard: vi.fn() }));
+vi.mock('@/utils/shareCard/ticketCards', async (importOriginal) => ({ ...(await importOriginal()), drawTicketCard: vi.fn() }));
 vi.mock('@/utils/recap/recapStories', () => ({ drawRecapStories: vi.fn() }));
 // The slideshow stands in as what it was given: its days, its title and a way out
 vi.mock('@/components/map/lazyMapPanels', async () => {
@@ -50,7 +51,8 @@ const slide = (kind, data = recap()) => render(<RecapSlide kind={kind} recap={da
 
 beforeEach(() => {
   vi.clearAllMocks();
-  drawShareCard.mockReturnValue(new Promise(() => {}));
+  window.localStorage.clear();
+  drawTicketCard.mockReturnValue(new Promise(() => {}));
 });
 
 describe('RecapSlide', () => {
@@ -549,12 +551,13 @@ describe('YearRecapDialog', () => {
     const world = screen.getByLabelText('Whole world');
     const close = screen.getByLabelText('Close up');
     expect(world.checked).toBe(true);
-    expect(drawShareCard).toHaveBeenLastCalledWith(expect.objectContaining({ highlight: ['FR', 'IT'], mapView: 'world' }));
+    // In the year cover's designs, the trip stack first
+    expect(drawTicketCard).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'year', design: 'yearStack', highlight: ['FR', 'IT'], mapView: 'world' }));
     fireEvent.click(close);
     expect(close.checked).toBe(true);
-    expect(drawShareCard).toHaveBeenLastCalledWith(expect.objectContaining({ mapView: 'fit' }));
+    expect(drawTicketCard).toHaveBeenLastCalledWith(expect.objectContaining({ mapView: 'fit' }));
     fireEvent.click(world);
-    expect(drawShareCard).toHaveBeenLastCalledWith(expect.objectContaining({ mapView: 'world' }));
+    expect(drawTicketCard).toHaveBeenLastCalledWith(expect.objectContaining({ mapView: 'world' }));
   });
 
   // 10 Dec 2026, job 7: the year as stories, from its share slide
@@ -650,7 +653,7 @@ describe('YearRecapDialog', () => {
     expect(stage().querySelector('h3').textContent).toBe('Happy birthday, Charlie!');
     for (let i = 0; i < 6; i += 1) fireEvent.click(screen.getByText('Next'));
     expect(stage().querySelector('h3').textContent).toBe('Share your year');
-    expect(drawShareCard).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'My year at 35', fileName: 'my-planet-view-at-35.png' }));
+    expect(drawTicketCard).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'My year at 35', fileName: 'my-planet-view-at-35.png' }));
   });
 
   it('says when nothing happened since the last birthday', async () => {

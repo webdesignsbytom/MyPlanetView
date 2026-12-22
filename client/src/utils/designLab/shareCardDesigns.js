@@ -2,7 +2,7 @@
 // so try new ones): the share cards' designs (utils/shareCard/ticketCards.js, the site's own, since
 // the same day) drawn with sample cards, each kind in its designs, as a post or a story, and the
 // map styles a card's map can take. No tests: the design lab's rule.
-import { drawMap, canvasPng, namesOf } from '@/utils/shareCard/drawShareCard';
+import { drawMap, canvasPng } from '@/utils/shareCard/drawShareCard';
 import { badgeCardOptions, bucketCardOptions, challengeCardOptions, goalCardOptions, oneShotCardOptions, vsCardOptions } from '@/utils/shareCard/cardOptions';
 import { MAP_STYLES, YEAR_LAYOUTS, YEAR_LOOKS, drawTicketCard, styledMap } from '@/utils/shareCard/ticketCards';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
@@ -108,11 +108,12 @@ export const DESIGNS = Object.freeze([
   ].map(([suffix, look, note]) => ({ id: `extra${suffix}Circles`, name: `Country badges: ${look}`, note, section: 'extra', kinds: ['badge'] })),
 ]);
 
-// ---- The other share cards in the ticket look (22 Dec 2026, the user's wish). Their words are the
-// site's own (cardOptions.js) from a sample: what the mock-ups add is the corner's words, a
-// kicker without the date when the corner shows it, and the lines under the picture
+// ---- The other share cards in the ticket look (22 Dec 2026, the user's wish), made by the site's
+// own card makers (cardOptions.js) from a sample, so they show what the site shares
 const SAMPLE_DAY = '2026-12-22T10:00:00.000Z';
-const SAMPLE_MAP = { stats: { countries: 15, continents: 5, landmarks: 25 }, visits: [], splitUk: false };
+// Ten countries in the order first visited, for the country badge's little badges
+const SAMPLE_VISITS = ['FR', 'IT', 'ES', 'PT', 'GR', 'DE', 'US', 'JP', 'TH', 'MA'].map((countryCode, i) => ({ countryCode, status: 'VISITED', firstVisitedOn: `20${10 + i}-06-01` }));
+const SAMPLE_MAP = { stats: { countries: 15, continents: 5, landmarks: 25 }, visits: SAMPLE_VISITS, splitUk: false };
 // Served by the dev server from assets/ (vite.config.js): a test photo, and a One Shot's Commons photo
 const BUCKET_PHOTO = '/seed-photos/cinque-terre/display.webp';
 const ONE_SHOT_KEY = 'african-elephant';
@@ -130,22 +131,11 @@ function extraSample() {
       bucket: bucketCardOptions({ title: 'Walk the Cinque Terre', countryCode: 'IT', moment: { countryCode: 'IT', photos: [{ kind: 'PHOTO', displayUrl: BUCKET_PHOTO }] } }, { items: 24, done: 7 }),
       oneShot: oneShotCardOptions(shot, { countryCode: 'TZ', photos: [] }, { photo: { ...credit, webp: `/local-media/oneShotPhotos/${ONE_SHOT_KEY}-480.webp` }, ticks }),
       badge: badgeCardOptions({ key: 'countries-10', group: 'countries', earnedAt: SAMPLE_DAY }, SAMPLE_MAP),
-      challenge: challengeCardOptions({ title: 'most landmarks this summer', measure: 'LANDMARKS', result: { medal: 'GOLD', rank: 1, memberCount: 6, count: 12 } }),
+      challenge: challengeCardOptions({ title: 'most landmarks this summer', measure: 'LANDMARKS', result: { medal: 'GOLD', rank: 1, memberCount: 6, count: 12 } }, { person: 'Charlie' }),
       vs: vsCardOptions({ title: 'The Smiths vs the Joneses', members: [{ isYou: true, gold: 3, silver: 2, bronze: 1, place: 1, counting: true }, { counting: true }, { counting: true }, { counting: true }] }),
       goal: goalCardOptions({ kind: 'REGION', region: 'scandinavia', progress: { have: 3, need: 3, done: ['DK', 'NO', 'SE'] }, achievedAt: SAMPLE_DAY }, SAMPLE_MAP),
     };
-    const day = '22 DEC 2026';
-    extraSamples = {
-      original,
-      ticket: {
-        bucket: { ...original.bucket, corner: '7 OF 24', captions: [{ style: 'place', text: 'Italy' }] },
-        oneShot: { ...original.oneShot, corner: 'SEEN IT', captions: [{ style: 'place', text: 'Tanzania' }, { style: 'credit', text: original.oneShot.photoCredit }] },
-        badge: { ...original.badge, kicker: 'New badge', corner: day, captions: [{ style: 'note', text: original.badge.note }] },
-        challenge: { ...original.challenge, corner: '1ST OF 6', captions: [{ style: 'awarded', text: 'Charlie' }, { style: 'note', text: original.challenge.note }] },
-        vs: { ...original.vs, corner: '1ST OF 4', captions: [{ style: 'note', text: original.vs.note }] },
-        goal: { ...original.goal, kicker: 'Goal reached', corner: day, captions: [{ style: 'place', text: namesOf(new Set(original.goal.highlight)).join(', ') }] },
-      },
-    };
+    extraSamples = { original, ticket: original };
   }
   return extraSamples;
 }

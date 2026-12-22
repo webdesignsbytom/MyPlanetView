@@ -573,10 +573,10 @@ function WallHero({ headingId }) {
 
 // ---- 21. Words over a faint world map -------------------------------------------------------------
 
-// The photos pinned beside their places: those on the left hang to the left of their pin, those on
-// the right to the right, so the words in the middle stay clear
+// The photos pinned beside their places, each hanging to the side of its pin away from the words in
+// the middle: Hawaii's (840) to the right of its pin, as it's at the map's very edge
 const ATLAS_PINS = [
-  { id: '840', side: 'left', tilt: '-rotate-3' },
+  { id: '840', side: 'right', tilt: '-rotate-3' },
   { id: '604', side: 'left', tilt: 'rotate-2' },
   { id: '392', side: 'right', tilt: 'rotate-3' },
   { id: '764', side: 'right', tilt: '-rotate-2' },
@@ -603,8 +603,8 @@ function AtlasHero({ headingId }) {
           );
         })}
       </div>
-      <div className='relative'>
-        <Words headingId={headingId} centred size='side' />
+      <div className='relative grid w-full max-w-xl justify-self-center'>
+        <Words headingId={headingId} centred size='card' />
       </div>
       {/* On a phone the map's too small to pin anything on: the four prints under the words */}
       <div aria-hidden='true' className='relative aspect-[50/47] w-full sm:hidden'>
@@ -618,31 +618,32 @@ function AtlasHero({ headingId }) {
 
 // ---- 22. A flight path through your photos --------------------------------------------------------
 
+// Four stops down the column, right then left in turn, a band clear between them for the path
 const STOPS = [
-  { id: '250', place: 'Mont Saint-Michel', year: '2019', className: 'right-0 top-0 rotate-3' },
-  { id: '818', place: 'Giza', year: '2021', className: 'left-0 top-[24%] -rotate-3' },
-  { id: '392', place: 'Mount Fuji', year: '2023', className: 'right-[2%] top-[48%] rotate-2' },
-  { id: '764', place: 'Railay', year: '2025', className: 'left-[3%] top-[72%] -rotate-2' },
+  { id: '250', place: 'Mont Saint-Michel', year: '2019', className: 'right-[2%] top-0 rotate-3' },
+  { id: '818', place: 'Giza', year: '2021', className: 'left-[2%] top-[25%] -rotate-3' },
+  { id: '392', place: 'Mount Fuji', year: '2023', className: 'right-[2%] top-[50%] rotate-2' },
+  { id: '764', place: 'Railay', year: '2025', className: 'left-[2%] top-[75%] -rotate-2' },
 ];
 
 function RouteHero({ headingId }) {
   return (
     <section aria-labelledby={headingId} className='grid grid-cols-[minmax(0,1fr)] items-center gap-12 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]'>
       <Words headingId={headingId} size='side' />
-      <div aria-hidden='true' className='relative aspect-[20/27] w-full max-w-xl justify-self-center'>
+      <div aria-hidden='true' className='relative aspect-[20/26] w-full max-w-xl justify-self-center'>
         {/* The bar's dashed flight path, winding from stop to stop down to the plane */}
         <svg viewBox='0 0 100 100' preserveAspectRatio='none' className='absolute inset-0 size-full text-ground-gold'>
-          <path d='M 75 3 C 75 22, 25 18, 25 36 S 75 46, 75 60 S 27 70, 27 84 L 27 96' fill='none' stroke='currentColor' strokeWidth='2' strokeDasharray='7 7' vectorEffect='non-scaling-stroke' />
+          <path d='M 56 1 C 62 10, 42 22, 46 32 S 60 50, 54 60 S 40 76, 48 86 S 64 96, 72 97' fill='none' stroke='currentColor' strokeWidth='2' strokeDasharray='7 7' vectorEffect='non-scaling-stroke' />
         </svg>
         {STOPS.map((stop) => (
-          <figure key={stop.id} className={`absolute m-0 grid w-[50%] gap-2 ${stop.className}`}>
+          <figure key={stop.id} className={`absolute m-0 grid w-[42%] gap-2 ${stop.className}`}>
             <Print id={stop.id} position='relative' />
             <figcaption className='text-center text-xs font-bold uppercase tracking-xl text-ground-gold'>
               {stop.place} · {stop.year}
             </figcaption>
           </figure>
         ))}
-        <FaPlane className='absolute bottom-0 left-[27%] -translate-x-1/2 rotate-90 text-3xl text-ground-gold' />
+        <FaPlane className='absolute bottom-[1%] left-[72%] -translate-y-1/2 text-3xl text-ground-gold' />
       </div>
     </section>
   );
@@ -676,7 +677,7 @@ function NumbersHero({ headingId }) {
             ))}
           </dl>
         </StubTicket>
-        <Mark ink='brown' id={`${headingId}-name`} top='MY PLANET' bottom='VIEW' middle='mountains' className='-bottom-8 -right-4 z-20 w-[24%] rotate-12' />
+        <Mark id={`${headingId}-wish`} top='WISH YOU' bottom='WERE HERE' waves className='right-[2%] top-[-4%] w-[20%] rotate-12' />
       </div>
     </section>
   );
@@ -710,7 +711,7 @@ function SealHero({ headingId }) {
 /** A travel photo the size of a word, on its deckle-edged print, set in a line of words. */
 function WordPrint({ id, tilt }) {
   return (
-    <span aria-hidden='true' className={`deckle-shadow mx-[0.12em] inline-block w-[1.6em] align-middle ${tilt}`}>
+    <span aria-hidden='true' className={`deckle-shadow mx-[0.12em] inline-block w-[1.5em] align-middle ${tilt}`}>
       <span className='deckle-print deckle-print-hero block'>
         <span className='block aspect-[3/2] overflow-hidden bg-atlas-deep'>
           <img src={photo(id)} alt='' loading='lazy' decoding='async' className='block size-full object-cover' />
@@ -726,7 +727,7 @@ function InlineHero({ headingId }) {
     <section aria-labelledby={headingId} className='grid grid-cols-[minmax(0,1fr)] justify-items-center gap-8 py-6 text-center text-ground-ink'>
       <div className='ground-inset grid justify-items-center gap-6'>
         <LinedKicker>{W.kicker}</LinedKicker>
-        <p className='text-[clamp(2.75rem,8vw,7.5rem)] font-bold italic leading-[1.2] text-ground-title'>
+        <p className='text-[clamp(2.5rem,6vw,6rem)] font-bold italic leading-[1.2] text-ground-title'>
           {first} <WordPrint id='392' tilt='-rotate-6' /> {second} <WordPrint id='764' tilt='rotate-3' /> {rest.join(' ')}
         </p>
         <h2 id={headingId} className='grid gap-2 text-2xl font-bold leading-tight sm:text-4xl'>

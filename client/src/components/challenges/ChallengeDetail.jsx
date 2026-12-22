@@ -33,6 +33,8 @@ import ChallengeWonDialog from './ChallengeWonDialog';
 import { STATUS_WORDS, challengeName, dateRange, measureDescription, measureLabel, resultWords, targetWords } from '@/utils/challenges/challengeWords';
 import { isProofMeasure } from '@/utils/challenges/challengeRules';
 import { challengeCardOptions } from '@/utils/shareCard/cardOptions';
+import { useAuth } from '@/auth/AuthContext';
+import { firstName } from '@/utils/sharing/shareLinks';
 import { formatDay } from '@/utils/functions/dates';
 
 // What you've seen is noted ("since you last looked" starts again), and the list asked for again,
@@ -69,7 +71,10 @@ function ChallengeDetail({ challengeId }) {
   const [sharing, setSharing] = useState(false);
   const seenRef = useRef(null);
   const celebratedRef = useRef(null);
-  const card = useMemo(() => (challenge?.result ? challengeCardOptions(challenge, { unit }) : null), [challenge, unit]);
+  // The ticket designs' "Awarded to" line: your first name, as the site signs your invites
+  const { user } = useAuth();
+  const person = firstName(user?.name) || null;
+  const card = useMemo(() => (challenge?.result ? challengeCardOptions(challenge, { unit, person }) : null), [challenge, unit, person]);
 
   useEffect(() => {
     if (!fresh || !challenge) return;

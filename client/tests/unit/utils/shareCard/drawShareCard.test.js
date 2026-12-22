@@ -605,6 +605,7 @@ describe('cardOptions', () => {
       ],
     };
     expect(mapCardOptions(map, { countries: { FR: '#112233' } })).toEqual({
+      kind: 'map',
       kicker: 'My travel map',
       title: 'Our map',
       highlight: ['FR'],

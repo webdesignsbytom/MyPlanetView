@@ -26,11 +26,11 @@ const SEVERAL_INTRO = 'Share what you earned on Instagram, WhatsApp or anywhere.
  * shown. Portalled, so it sits over the whole page. Its top is the share dialog's (19 Dec 2026, the
  * user's design: ShareDialogHeading), the chosen card's own line under the title.
  */
-function AwardShareDialog({ news, badges = [], map, design = null, onClose }) {
+function AwardShareDialog({ news, badges = [], map, design = null, person = null, onClose }) {
   const [chosen, setChosen] = useState(0);
   // One card object per item, made as the dialog opens and kept: a new object draws the
   // picture again, and the map changing underneath (a refresh) shouldn't redraw it
-  const [cards] = useState(() => news.map((item) => awardCardOptions(item, { badges, map, design })));
+  const [cards] = useState(() => news.map((item) => awardCardOptions(item, { badges, map, design, person })));
   const card = cards[chosen] || cards[0];
   const title = titleFor(news);
   const intro = news.length > 1 ? SEVERAL_INTRO : card?.dialogIntro || '';

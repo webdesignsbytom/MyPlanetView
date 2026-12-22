@@ -130,6 +130,7 @@ import { awardCardOptions, bucketCardOptions, collectionCardOptions, mapCardOpti
 import { mapPosterOptions } from '@/utils/poster/posterOptions';
 import { loadRangeRecap, loadYearRecap, recapHasAnything, recapYearFor } from '@/utils/recap/recap';
 import { LOOK_BACK_SHOWN_KEY, lookBackDue, ownTraveller, shownSettingFor } from '@/utils/recap/lookBacks';
+import { getTrip } from '@/api/travelApi';
 import { NOT_PHONE_QUERY } from '@/utils/layout/phone';
 import RecapTag from '@/components/recap/RecapTag';
 import AnniversaryTag from '@/components/moments/AnniversaryTag';
@@ -1294,6 +1295,21 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   }, [momentsChanged, checkAchievements]);
   // "I ticked something off my bucket list" as a picture to post (the user's wish)
   const shareBucket = useCallback((item, progress) => setShareCard(bucketCardOptions(item, progress, map)), [map]);
+  // A trip's picture: its stops fetched first (GET /trips/:tripId) for the route designs' legs and
+  // days (22 Dec 2026); without them (an error) the trip as the map knows it. One at a time.
+  const sharingTripRef = useRef(null);
+  const shareTrip = useCallback(
+    async (trip) => {
+      if (sharingTripRef.current) return;
+      sharingTripRef.current = trip.id;
+      const fresh = await getTrip(trip.id)
+        .then((reply) => reply.trip ?? null)
+        .catch(() => null);
+      sharingTripRef.current = null;
+      setShareCard(tripCardOptions({ ...trip, ...(fresh ? { stops: fresh.stops, startDate: fresh.startDate ?? trip.startDate, endDate: fresh.endDate ?? trip.endDate } : {}) }, map, design));
+    },
+    [map, design],
+  );
   // A state's change on a country's map moved the map's visits: the world map and the badges
   // catch up (19 Nov 2026, the audit: badges were never checked after one). Each place it brought
   // that's newly visited or lived in (the country, and first a region: Hawaii) is celebrated (27
@@ -1549,11 +1565,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             // One person's badges only on a family's map: a couple travels together
             perPerson={map.groupType === 'FAMILY'}
             // A country's medal as a picture to post: the map's own people, never a share link
-            onShareCollection={canEdit && !shareCode ? (collection) => setShareCard(collectionCardOptions(collection)) : null}
+            onShareCollection={canEdit && !shareCode ? (collection) => setShareCard(collectionCardOptions(collection, { person: ownName })) : null}
             // An earned badge's card shares its sticker, or the medal, as the award pop-up does
             onShareBadge={
               canEdit && !shareCode
-                ? (badge) => setShareCard(awardCardOptions({ type: 'badge', key: badge.key }, { badges: achievements.badges || [], map, design }))
+                ? (badge) => setShareCard(awardCardOptions({ type: 'badge', key: badge.key }, { badges: achievements.badges || [], map, design, person: ownName }))
                 : null
             }
             onClose={close}
@@ -1981,7 +1997,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
                 <TripHomeTag
                   key='home'
                   trips={trips}
-                  onSharePicture={(trip) => setShareCard(tripCardOptions(trip, map, design))}
+                  onSharePicture={shareTrip}
                   onShareLink={canShare ? () => dispatch({ type: 'share', open: true }) : null}
                 />
               ) : null}
@@ -2276,7 +2292,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
 
         {awardShare ? (
           <MapOverlayBoundary onClose={() => setAwardShare(null)}>
-            <AwardShareDialog news={awardShare} badges={achievements.badges || []} map={map} design={design} onClose={() => setAwardShare(null)} />
+            <AwardShareDialog news={awardShare} badges={achievements.badges || []} map={map} design={design} person={ownName} onClose={() => setAwardShare(null)} />
           </MapOverlayBoundary>
         ) : null}
 
@@ -2378,7 +2394,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
                 : celebration.kind === 'complete' && canEdit && !shareCode
                   ? () => {
                       closeCelebration();
-                      setShareCard(collectionCardOptions(goldCollection(celebration.code, celebration.total)));
+                      setShareCard(collectionCardOptions(goldCollection(celebration.code, celebration.total), { person: ownName }));
                     }
                   : null
             }
