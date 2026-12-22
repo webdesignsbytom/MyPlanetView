@@ -6,7 +6,7 @@
 # columns of the naves raised again on their bases with their capitals and the round arches carried
 # between some of them, the stumps of the others, the atria with their porticoes and cisterns; to the
 # east the Byzantine fortress, its thick walls and square corner towers broken off, its gate with the
-# arch over it, the casemate rooms along its walls and its cisterns. The Roman tower, restored, on its
+# arch over it, the casemate rooms along its walls, its cisterns, tumbled blocks in its yard. The Roman tower, restored, on its
 # spur to the south-west: its dressed stone, string courses, windows, doorway and battlements, the
 # Roman houses beside it. The monumental stair climbing the gentler south-west slope to the arched
 # gate; tumbled blocks below the walls; the cliffs of layered limestone round the hilltop with the
