@@ -252,7 +252,6 @@ Use this for the upgrade dialog and the Pricing page. It lists every place a fre
 | Saved slideshows per map | 2 | 25 | 100 |
 | Postcard fronts | City and wilderness photos | Landmarks and your own photos too | The same as Business |
 | Ad cards | Every 12 photos | Never | Never |
-| Supporter badge on your map | No | Yes | Yes |
 
 The map styles, the passport, postcards, the poster, the models, strings, games and sharing are free on every plan. That's on purpose: they're what get shared, and every share brings people in.
 

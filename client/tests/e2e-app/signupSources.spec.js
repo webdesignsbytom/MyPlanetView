@@ -79,19 +79,12 @@ test.describe('Make your own map', () => {
     await expect(tag).toBeVisible();
     await expect(tag).toHaveAttribute('href', /^\/sign-up\?code=SAM[2-9A-Z]{4}&utm_source=shared&utm_medium=map$/);
 
-    // At the top in the middle, under the map's banner where it shows (21 Dec 2026, the user's
-    // report: on a phone it sat under the goal flag)
+    // At the top in the middle (21 Dec 2026, the user's report: on a phone it sat under the goal
+    // flag), with no banner above it on any screen since 23 Dec 2026
     const box = await page.locator('[data-make-your-own-tag]').boundingBox();
     const width = page.viewportSize().width;
     expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(2);
-    const banner = page.getByRole('region', { name: 'Map banner' });
-    if (await banner.isVisible()) {
-      const bannerBox = await banner.boundingBox();
-      expect(box.y).toBeGreaterThanOrEqual(bannerBox.y + bannerBox.height);
-      expect(box.y).toBeLessThan(bannerBox.y + bannerBox.height + 20);
-    } else {
-      expect(box.y).toBeLessThan(20);
-    }
+    expect(box.y).toBeLessThan(20);
 
     // Its close stamp puts it away for the visit
     await page.getByRole('button', { name: 'Close: Make your own travel map, free' }).click();

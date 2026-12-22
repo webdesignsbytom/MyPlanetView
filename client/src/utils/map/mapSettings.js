@@ -41,7 +41,6 @@ export const DEFAULT_MAP_SETTINGS = {
   hoverPreview: true,
   showVisited: true,
   showUnvisited: true,
-  showUserBanner: true,
   // Antarctica, the South Pole and the Magnetic South Pole, and the map's extent down to
   // them (projection.js mapExtent). Only the view changes: visits and stats don't.
   showAntarctica: true,
@@ -81,11 +80,7 @@ export const DEFAULT_MAP_SETTINGS = {
   // Whether the map has shown its welcome (components/map/WelcomeDialog.jsx; 19 Dec 2026): once
   // per account, to someone new (utils/map/welcome.js). Not a switch in Settings
   welcomeShown: false,
-  // A paying member's own: their plan's badge on the banner of every map they own, for
-  // everyone who opens them (utils/plans/supporterBadge.js; 24 Nov 2026). Its switch is
-  // Settings' SupporterBadgeSection, shown to the owner of a paid account only
-  showSupporterBadge: true,
-  // The owner's own too: a free month from them, through their invite code, for anyone signed
+  // The owner's own: a free month from them, through their invite code, for anyone signed
   // out who opens one of their share links (utils/sharing/signUpInvite.js; 10 Dec 2026, job 3).
   // Its switch is Settings' FreeMonthSection, for a map's owner
   offerFreeMonth: true,
@@ -93,7 +88,6 @@ export const DEFAULT_MAP_SETTINGS = {
 
 // Grouped as the settings panel shows them.
 // `detailed`: the Detailed map type always shows it, so its switch is locked on there.
-// `wideOnly`: only drawn on wide screens (lg and up), so its switch is hidden elsewhere.
 // `notOnPhones`: never drawn on phones (the `phone:` variant), so its switch isn't there.
 export const MAP_SETTING_TOGGLES = [
   { key: 'showVisited', label: 'Countries you have been to', group: 'countries' },
@@ -109,7 +103,6 @@ export const MAP_SETTING_TOGGLES = [
   { key: 'showCountryNames', label: 'Country names', group: 'map', detailed: true },
   { key: 'ownCountryNames', label: 'Country names in their own language', group: 'map' },
   { key: 'showMapKey', label: 'Map key', group: 'map', notOnPhones: true },
-  { key: 'showUserBanner', label: 'Banner with your names along the top', group: 'map', wideOnly: true },
   { key: 'animatedSea', label: 'Animated sea', group: 'sky' },
   { key: 'hoverPreview', label: 'Country posters on hover', group: 'sky' },
   { key: 'showNewYearReview', label: 'Your last year of travel, at New Year', group: 'lookBack' },
@@ -152,7 +145,6 @@ export function cleanMapSettings(value) {
   // The December the map last offered its Christmas style (ChristmasInviteDialog): once a season
   if (isAskedYear(input.christmasAsked)) clean.christmasAsked = input.christmasAsked;
   for (const key of SHOWN_YEAR_KEYS) if (isAskedYear(input[key])) clean[key] = input[key];
-  if (typeof input.showSupporterBadge === 'boolean') clean.showSupporterBadge = input.showSupporterBadge;
   if (typeof input.offerFreeMonth === 'boolean') clean.offerFreeMonth = input.offerFreeMonth;
   return clean;
 }

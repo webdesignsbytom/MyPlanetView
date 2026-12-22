@@ -17,7 +17,7 @@ PL = Plan(0.092, origin=(0.0, 1.0))
 S = PL.S
 M['asRed'] = material('asRed', '#8e3a26', 0.6, vary='#7f3422', vary_scale=8, bump=0.15, bump_scale=140)
 M['asWhite'] = material('asWhite', '#efe8da', 0.85, vary='#e6dfcf', vary_scale=9, bump=0.2, bump_scale=160)
-M['asThatch'] = banded(material('asThatch', '#a48a58', 0.95, vary='#957b4c', vary_scale=10, bump=0.6, bump_scale=120), 'Z', 1.0 / (0.2 * S), strength=0.3)
+M['asThatch'] = banded(material('asThatch', '#a48a58', 0.95, vary='#957b4c', vary_scale=10, bump=0.6, bump_scale=120), 'Z', 0.314 / (0.2 * S), strength=0.3)
 M['asYard'] = material('asYard', '#b26b44', 0.93, vary='#a4623e', vary_scale=16, bump=0.45, bump_scale=320)
 M['asBush'] = material('asBush', '#6d9a43', 0.9, vary='#628c3c', vary_scale=8, bump=0.35, bump_scale=240)
 M['asLeaf'] = material('asLeaf', '#4d8a35', 0.8, vary='#5b9a40', vary_scale=14)
@@ -88,7 +88,7 @@ for x in (-C + 0.4, C - 0.4):
 K.opening('door', 0.0, -(C + D), Z0, 1.2, 2.1, 0.0, -1.0, 'rect', 0.3)        # the way in, from the front
 
 # ------------------------------------------------------------------ oil palms and plantains in the bush round it, people
-for k, (x, y, h) in enumerate(((-12.0, -5.0, 9.0), (11.5, -6.5, 8.0), (-10.5, 8.5, 9.5), (10.0, 9.0, 8.5))):
+for k, (x, y, h) in enumerate(((-9.8, -3.9, 9.0), (9.2, -5.0, 8.0), (-8.9, 7.4, 9.5), (8.6, 7.9, 8.5))):
     K.palm(x, y, h, Z0, name=f'palm{k}')
 for k in range(9):
     a = rng.uniform(0, 2 * math.pi)

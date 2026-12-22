@@ -39,7 +39,6 @@ A map's plan is its owner's. Everything not in this table is the same on every p
 | Saved slideshows per map   | 2                          | 25                                                                 | 100                                |
 | Postcard fronts            | City and wilderness photos | Also landmarks and your own photos                                 | Also landmarks and your own photos |
 | Ad cards in galleries      | Every 12 photos            | None for you; people you share with who don't pay see one every 24 | None, for anyone                   |
-| Supporter badge on the map | No                         | Yes                                                                | Yes                                |
 | Passport cover             | Burgundy, gold             | Navy, silver                                                       | Black, gold, gilt edges            |
 | Editors per map            | 5                          | 5                                                                  | 5                                  |
 

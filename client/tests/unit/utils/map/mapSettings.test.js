@@ -47,10 +47,10 @@ describe('the switches', () => {
     }
   });
 
-  it('are every true-or-false setting but countriesAsked and welcomeShown, which aren’t switches, and the supporter badge and the free month, which have their own sections', () => {
+  it('are every true-or-false setting but countriesAsked and welcomeShown, which aren’t switches, and the free month, which has its own section', () => {
     const booleans = Object.keys(DEFAULT_MAP_SETTINGS).filter((key) => typeof DEFAULT_MAP_SETTINGS[key] === 'boolean');
     const toggles = MAP_SETTING_TOGGLES.map((toggle) => toggle.key);
-    expect(booleans.filter((key) => !toggles.includes(key))).toEqual(['countriesAsked', 'welcomeShown', 'showSupporterBadge', 'offerFreeMonth']);
+    expect(booleans.filter((key) => !toggles.includes(key))).toEqual(['countriesAsked', 'welcomeShown', 'offerFreeMonth']);
     expect(new Set(toggles).size).toBe(toggles.length);
   });
 
@@ -79,10 +79,9 @@ describe('the switches', () => {
     for (const group of MAP_SETTING_GROUPS) expect(MAP_SETTING_TOGGLES.some((toggle) => toggle.group === group.id), group.id).toBe(true);
   });
 
-  it('lock the grid and names on for the Detailed type, and the banner shows on wide screens only', () => {
+  it('lock the grid and names on for the Detailed type', () => {
     const detailed = MAP_SETTING_TOGGLES.filter((toggle) => toggle.detailed).map((toggle) => toggle.key);
     expect(detailed).toEqual(['showGrid', 'showGridLabels', 'showCountryNames']);
-    expect(MAP_SETTING_TOGGLES.filter((toggle) => toggle.wideOnly).map((toggle) => toggle.key)).toEqual(['showUserBanner']);
     // Phones have no map key, and no keyboard
     expect(MAP_SETTING_TOGGLES.filter((toggle) => toggle.notOnPhones).map((toggle) => toggle.key)).toEqual(['showMapKey', 'keyboardShortcuts']);
   });
@@ -151,7 +150,6 @@ describe('cleanMapSettings', () => {
       hoverPreview: false,
       showVisited: false,
       showUnvisited: false,
-      showUserBanner: false,
       showAntarctica: false,
       showMoments: false,
       showGoalTag: false,
@@ -166,7 +164,6 @@ describe('cleanMapSettings', () => {
       showBirthdayReview: false,
       countriesAsked: true,
       welcomeShown: true,
-      showSupporterBadge: false,
       offerFreeMonth: false,
       newYearReviewShown: 2027,
       birthdayReviewShown: 2026,
@@ -238,11 +235,16 @@ describe('cleanMapSettings', () => {
     });
   });
 
-  // A paying owner's supporter badge (24 Nov 2026, the user's wish): on unless turned off
-  it('keeps the supporter badge on unless it’s turned off', () => {
-    expect(DEFAULT_MAP_SETTINGS.showSupporterBadge).toBe(true);
-    expect(cleanMapSettings({ showSupporterBadge: false }).showSupporterBadge).toBe(false);
-    expect(cleanMapSettings({ showSupporterBadge: 'off' }).showSupporterBadge).toBe(true);
+  // The map's banner and the supporter badge on it went on 23 Dec 2026 (the user's wish): their
+  // switches, saved in this browser or the profile before then, are dropped, and Settings has none
+  it('drops the banner’s and the supporter badge’s old switches, and has none of its own', () => {
+    const cleaned = cleanMapSettings({ showUserBanner: false, showSupporterBadge: false });
+    expect(cleaned).not.toHaveProperty('showUserBanner');
+    expect(cleaned).not.toHaveProperty('showSupporterBadge');
+    expect(DEFAULT_MAP_SETTINGS).not.toHaveProperty('showUserBanner');
+    expect(DEFAULT_MAP_SETTINGS).not.toHaveProperty('showSupporterBadge');
+    expect(MAP_SETTING_TOGGLES.map((toggle) => toggle.key)).not.toContain('showUserBanner');
+    expect(MAP_SETTING_TOGGLES.some((toggle) => 'wideOnly' in toggle)).toBe(false);
   });
 
   // The free month a shared map offers someone signed out (10 Dec 2026, job 3): on unless off

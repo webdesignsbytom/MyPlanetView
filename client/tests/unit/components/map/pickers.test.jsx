@@ -196,9 +196,11 @@ describe('SettingsSwitchList', () => {
     expect(onChange).toHaveBeenCalledWith('ownCountryNames', true);
   });
 
-  it('hides the banner’s switch below wide screens', () => {
+  // The map's banner went on 23 Dec 2026 (the user's wish), and its switch with it
+  it('has no switch for the old banner', () => {
     const { container } = group('map');
-    expect(container.querySelector('#setting-showUserBanner').closest('.max-lg\\:hidden')).not.toBeNull();
+    expect(container.querySelector('#setting-showUserBanner')).toBeNull();
+    expect(container.querySelector('.max-lg\\:hidden')).toBeNull();
   });
 
   // 25 Nov 2026, the user's wish: switches for the next trip's countdown and the map key,
@@ -246,18 +248,16 @@ describe('LookSettings', () => {
     expect(legends(column(container, 'right'))).toEqual(['Sea and hover']);
   });
 
-  it('puts the looks back beside Help, a paying owner’s Travel class above them', () => {
+  // The supporter badge's Travel class went with the map's banner (23 Dec 2026, the user's wish)
+  it('puts the looks back beside Help, and no Travel class, even for a paying owner', () => {
     const { container, unmount } = part('preferences');
     expect(legends(column(container, 'left'))).toEqual(['Looking back']);
     expect(legends(column(container, 'right'))).toEqual(['Help']);
     unmount();
     const supporter = { plan: 'PREMIUM', name: 'First Class', shown: true };
-    const { container: owner, unmount: done } = part('preferences', { map: { supporter }, isOwner: true });
-    expect(legends(column(owner, 'left'))).toEqual(['Travel class', 'Looking back']);
-    done();
-    // Never for anyone but the owner
-    const { container: other } = part('preferences', { map: { supporter } });
-    expect(legends(column(other, 'left'))).toEqual(['Looking back']);
+    const { container: owner } = part('preferences', { map: { supporter } });
+    expect(legends(column(owner, 'left'))).toEqual(['Looking back']);
+    expect(owner.querySelector('[data-supporter-settings]')).toBeNull();
   });
 
   // 24 Nov 2026, the user's wish: the tips' own toolbar stamp moved here

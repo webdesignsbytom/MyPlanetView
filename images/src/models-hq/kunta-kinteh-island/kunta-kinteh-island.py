@@ -127,8 +127,8 @@ for k in range(5):
     for sx in (-1, 1):
         cylinder(f'pile{k}{sx}', M['kkWood'], 0.12 * S, 1.6 * S, PL.p(JX + sx * 0.9, y, RIVER - 0.6), segs=8)
 hull = [(-3.6, 0.0), (-2.7, -0.7), (2.7, -0.7), (3.8, 0.0), (2.7, 0.7), (-2.7, 0.7)]          # the pirogue, alongside the jetty
-K.solid('boat', [(JX + 5.0 + x, -15.4 + y) for x, y in hull], RIVER - 0.2, RIVER + 0.55)
-K.solid('boat2', [(JX + 5.0 + 0.92 * x, -15.4 + 0.85 * y) for x, y in hull], RIVER + 0.55, RIVER + 0.75)
+K.solid('boat', [(JX - 4.9 + x, -15.4 + y) for x, y in hull], RIVER - 0.2, RIVER + 0.55)
+K.solid('boat2', [(JX - 4.9 + 0.92 * x, -15.4 + 0.85 * y) for x, y in hull], RIVER + 0.55, RIVER + 0.75)
 K.people([(1.5, -10.5, gh(1.5, -10.5)), (-1.5, -8.0, gh(-1.5, -8.0)), (3.0, -1.0, gh(3.0, -1.0)), (-6.0, -2.0, gh(-6.0, -2.0))], PL.people_scale() * 0.75, seed=5502)
 K.build({'stone': M['kkStone'], 'rock': M['kkRock'], 'wood': M['kkWood'], 'boat': M['kkBoat'], 'boat2': M['kkBoat2'], 'shade': M['shadow'], 'glass': M['shadow'], 'trim': M['kkStone']})
 

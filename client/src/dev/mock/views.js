@@ -15,8 +15,7 @@ import { byPosition, byShotAt } from './photoOrder';
 import { pageAfter, parseShuffleSeed, shuffled } from './shuffle';
 import { parseDateOnly } from './days';
 import { parsePhotoSearchFilters, photoSearchFilter } from './photoSearch';
-import { effectivePlan, mapPlanFields, mapSlots, uploadRules } from './plans';
-import { supporterBadge } from '@/utils/plans/supporterBadge';
+import { mapPlanFields, mapSlots, uploadRules } from './plans';
 import { mapOwnTravellerIds } from '@/utils/map/mapPeople';
 import { unMembersVisited } from '@/utils/map/unMembers';
 import { mockPlayback } from './stream';
@@ -472,13 +471,6 @@ export function mapView(map, role, { withPlan = false } = {}) {
     visitedFinish: map.visitedFinish ?? null,
     role,
     ownerName: userName(map.ownerId),
-    // The owner's paid plan on the banner, unless they turned it off (docs/API.md "The
-    // supporter badge"): the mock keeps map settings for the test user alone
-    supporter: supporterBadge({
-      accountPlan: effectivePlan(map.ownerId).plan,
-      ownerSettings: map.ownerId === me().id ? db.mapSettings : null,
-      role,
-    }),
     travellers: db.travellers
       .filter((t) => t.mapId === map.id)
       .sort((a, b) => a.position - b.position)

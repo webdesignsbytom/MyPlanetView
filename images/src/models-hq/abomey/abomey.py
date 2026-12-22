@@ -2,7 +2,8 @@
 # palace hall of the kings of Dahomey standing for the site. The long hall of red earth under its great
 # thatched roof coming down low over the veranda's posts, its front set with a row of painted bas-relief
 # panels in their niches; a round royal tomb hut under a cone of thatch beside it; the courtyard of beaten
-# red earth, the high earthen wall of the palace enclosure round it with its gate, shade trees, people.
+# red earth, the high earthen wall of the palace enclosure round it, laid in layers, with more bas-relief panels
+# set in its front either side of its thatched gate; shade trees, people.
 # The bas-reliefs are drawn as coloured emblems in their panels, not copied.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P abomey.py -- abomey-1024.png 1024 abomey.blend [samples]
@@ -16,9 +17,9 @@ setup(base=False)
 rng = random.Random(5509)
 PL = Plan(0.068, origin=(0.0, 2.0))
 S = PL.S
-M['abEarth'] = material('abEarth', '#a5582f', 0.92, vary='#94502b', vary_scale=8, bump=0.35, bump_scale=140)
-M['abWall'] = material('abWall', '#b5683b', 0.92, vary='#a45e35', vary_scale=8, bump=0.35, bump_scale=140)
-M['abThatch'] = banded(material('abThatch', '#a88d5a', 0.95, vary='#987e4e', vary_scale=10, bump=0.6, bump_scale=120), 'Z', 1.0 / (0.22 * S), strength=0.3)
+M['abEarth'] = cavity(material('abEarth', '#a5582f', 0.92, vary='#94502b', vary_scale=8, bump=0.35, bump_scale=140), 0.02, 0.5)
+M['abWall'] = cavity(banded(material('abWall', '#b5683b', 0.92, vary='#a45e35', vary_scale=8, bump=0.35, bump_scale=140), 'Z', 0.314 / (0.55 * S), strength=0.25), 0.03, 0.45)
+M['abThatch'] = cavity(banded(material('abThatch', '#a88d5a', 0.95, vary='#987e4e', vary_scale=10, bump=0.6, bump_scale=120), 'Z', 0.314 / (0.22 * S), strength=0.3), 0.02, 0.5)
 M['abYard'] = material('abYard', '#b97a4f', 0.93, vary='#ab6e46', vary_scale=16, bump=0.45, bump_scale=320)
 M['abGrass'] = material('abGrass', '#8a9a4c', 0.92, vary='#7d8d45', vary_scale=8, bump=0.4, bump_scale=240)
 M['abWood'] = material('abWood', '#5e4430', 0.85)
@@ -71,14 +72,24 @@ for (x0, y0), (x1, y1) in zip(OUTL, OUTL[1:] + OUTL[:1]):
     for k in range(n):
         t = (k + 0.5) / n
         x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
-        if math.hypot(x - PL.ox, y - PL.oy) > 21.2 or (abs(y - EY0) < 0.1 and abs(x + 4.0) < 1.6):
+        if math.hypot(x - PL.ox, y - PL.oy) > 20.3 or (abs(y - EY0) < 0.1 and abs(x + 4.0) < 1.6):
             continue
         K.turned_box('wall', x, y, L / n + 0.02, 0.8, Z0 - 0.3, Z0 + 4.0, a)
         K.turned_box('earth', x, y, L / n + 0.02, 1.0, Z0 + 4.0, Z0 + 4.25, a)
+for k in range(14):                                    # bas-relief panels set in the enclosure's front, either side of the gate
+    x = EX0 + 2.0 + k * (EX1 - EX0 - 4.0) / 13
+    if abs(x + 4.0) < 3.0 or math.hypot(x - PL.ox, EY0 - PL.oy) > 18.6:
+        continue
+    yf = EY0 - 0.4
+    K.box('shade', x - 0.66, yf - 0.06, x + 0.66, yf + 0.02, Z0 + 1.5, Z0 + 2.9)
+    K.box('earth', x - 0.58, yf - 0.1, x + 0.58, yf - 0.04, Z0 + 1.58, Z0 + 2.82)
+    K.box(f'abPaint{k % 5}', x - 0.4, yf - 0.24, x + 0.15, yf - 0.1, Z0 + 1.9, Z0 + 2.3)
+    K.box(f'abPaint{(k * 2 + 1) % 5}', x - 0.05, yf - 0.26, x + 0.38, yf - 0.1, Z0 + 2.2, Z0 + 2.6)
+    K.box(f'abPaint{(k + 3) % 5}', x - 0.34, yf - 0.2, x + 0.34, yf - 0.1, Z0 + 1.7, Z0 + 1.82)
 for side in (-1, 1):
     K.box('wall', -4.0 + side * 1.6 - 0.5, EY0 - 0.7, -4.0 + side * 1.6 + 0.5, EY0 + 0.7, Z0 - 0.3, Z0 + 4.8)
 K.hip('thatch', -6.4, EY0 - 1.4, -1.6, EY0 + 1.4, Z0 + 4.8, 1.6, over=0.0)
-for k, (x, y) in enumerate(((-15.0, -9.0), (-14.5, 10.5), (6.0, 12.0))):
+for k, (x, y) in enumerate(((-14.4, -8.6), (-14.5, 10.5), (6.0, 12.0))):
     p = PL.p(x, y, Z0)
     tree(f'shade{k}', p.x, p.y, h=0.55, r=0.24, z=p.z, mat='abLeaf')
 K.people([(-4.0, -6.5, Z0), (-1.0, -4.5, Z0), (2.5, -5.5, Z0), (8.0, -8.0, Z0), (-4.0, -17.0, Z0)], PL.people_scale() * 0.85, seed=5509)

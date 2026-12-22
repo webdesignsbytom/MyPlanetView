@@ -28,7 +28,6 @@ import WorldMap from './WorldMap';
 import MapBackground from './MapBackground';
 import MapDesignStyle from './MapDesignStyle';
 import MonoPictureFilter from './MonoPictureFilter';
-import MapBanner from './MapBanner';
 import MapToolbar from './MapToolbar';
 import SlideAway from './chrome/SlideAway';
 import MenusTab from './chrome/MenusTab';
@@ -101,7 +100,6 @@ import { nearestGoal } from '@/utils/achievements/goals';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { countryMapTrips } from '@/utils/map/countryMapTrips';
 import { countsAsVisited } from '@/utils/map/visitStatus';
-import { shownSupporter } from '@/utils/plans/supporterBadge';
 import { firstVisitOfTick } from '@/utils/map/firstVisit';
 import { hasString, previousPlannedPlace, previousVisitedPlace, stringKindOf } from '@/utils/map/mapStrings';
 import { distanceUnitFor } from '@/utils/map/distanceUnits';
@@ -313,9 +311,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   // The country under the pointer: followed by the hover postcard only (MapHoverLayer)
   const [hover] = useState(() => createValueStore(null));
   const [photosVersion, setPhotosVersion] = useState(0);
-  // Wide screens (lg) show the map's banner, while it's switched on. The map has no title tag
-  // anywhere (the user's wish, 16 Nov 2026, phones too): "Your maps" opens from the toolbar.
-  const bannerShows = useMediaQuery('(min-width: 1024px) and (min-height: 500px)') && settings.showUserBanner;
+  // The map shows no title of its own (the user's wish, 16 Nov 2026; its banner went on 23 Dec
+  // 2026, the user: "delete this banner on the top of the map"): "Your maps" opens from the toolbar.
   // The menus slid out of the way (25 Nov 2026, the user's wish: the tab on the toolbar's left
   // edge, MenusTab; every menu leaves by its closest side, components/map/chrome/SlideAway).
   // Not saved: a reload shows them. Wide screens only: phones have the Menu stamp, so a window
@@ -1938,19 +1935,14 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         {christmas && settings.animatedSea ? <FallingFlakes /> : null}
         {/* Every piece of the page's furniture below slides off by its closest side while the
             menus are hidden (SlideAway, MenusTab) */}
-        {/* A country's own map has its own header there. Before the notes column, so a note is
-            drawn over the ribbon's tail where a long name brings the two together (4 Dec 2026:
-            the atlas look's bold capitals widened the banner, and its tail covered "Welcome
-            home"'s close stamp on a 1280-pixel screen) */}
         {/* "Make your own travel map, free", for someone signed out on a share link, at the top
-            in the middle, under the banner where it shows; on a phone between the goal flag and
-            the Menu stamp, wrapping onto two lines where they leave too little room. It closes
-            for the visit (21 Dec 2026, the user's report: it sat under the flag and couldn't be
-            closed) */}
-        {(bannerShows || inviteVisitor) && !ui.countryMap ? (
+            in the middle (a country's own map has its own header there); on a phone between the
+            goal flag and the Menu stamp, wrapping onto two lines where they leave too little
+            room. It closes for the visit (21 Dec 2026, the user's report: it sat under the flag
+            and couldn't be closed) */}
+        {inviteVisitor && !ui.countryMap ? (
           <SlideAway className='pointer-events-none absolute inset-x-0 top-3 grid justify-items-center gap-2 phone:inset-x-15' data-map-top-middle=''>
-            {bannerShows ? <MapBanner map={map} supporter={shownSupporter(map, settings, { role, shareCode })} /> : null}
-            {inviteVisitor ? <MakeYourOwnTag kind='map' code={invite?.code} closable className='phone:text-sm' /> : null}
+            <MakeYourOwnTag kind='map' code={invite?.code} closable className='phone:text-sm' />
           </SlideAway>
         ) : null}
         {/* On phones the column stops short of the Menu stamp at the top right (2.5rem, and a
@@ -2110,14 +2102,13 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
 
         {/* Wide screens centre every panel on the screen, the map switcher too: the same space
             above and below (4.5rem, clear of the tags at the top and the zoom stamps at the
-            bottom; 6rem at the top while the map's banner shows there), and clear of the toolbar
+            bottom), and clear of the toolbar
             on the right. The wrapper has a definite height, so a panel's `nophone:max-h-full` keeps it
             on screen. On phones every panel fills the screen but for a 0.75rem margin all round, over the
             Menu stamp (17 Nov 2026, the user's wish; it started below it), and is shut with its
             own close stamp; a country's ticket fills it right to the edges (18 Nov 2026, the
             user's wish: the margin was wasted room there). The photo album has half that space
-            above and below (15 Dec 2026, the user's wish: taller), over the dimmed banner and
-            zoom stamps, and so does Life's One Shots (the same day, the user's wish: "the same
+            above and below (15 Dec 2026, the user's wish: taller), over the dimmed zoom stamps, and so does Life's One Shots (the same day, the user's wish: "the same
             size as the album container"; TALL_PANELS), each always that whole height (MapPanel
             `tall`; 17 Dec 2026, the user's wish: they changed size with what they showed), and so
             does Settings (ROOMY_PANELS), so a short screen has room for its 39rem (18 Dec 2026). */}
@@ -2142,15 +2133,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             data-map-panels=''
             className={`pointer-events-none absolute z-30 grid grid-rows-[minmax(0,1fr)] nophone:inset-x-24 nophone:z-10 nophone:grid-cols-[minmax(0,1fr)] nophone:place-items-center ${
               ui.panel === 'country' ? 'inset-0' : 'inset-3'
-            } ${
-              ROOMY_PANELS.has(ui.panel)
-                ? bannerShows
-                  ? 'nophone:bottom-9 nophone:top-12'
-                  : 'nophone:inset-y-9'
-                : bannerShows
-                  ? 'nophone:bottom-18 nophone:top-24'
-                  : 'nophone:inset-y-18'
-            }`}
+            } ${ROOMY_PANELS.has(ui.panel) ? 'nophone:inset-y-9' : 'nophone:inset-y-18'}`}
           >
             {/* A panel whose code failed to arrive says so; the next panel tries afresh */}
             <ErrorBoundary key={ui.panel} fallback={<MapPanelFallback failed onClose={close} />}>

@@ -82,7 +82,7 @@ vi.mock('@/hooks/useMustVerifyEmail', () => ({ default: vi.fn(() => false) }));
 vi.mock('@/hooks/useOneShots', async (importOriginal) => ({ ...(await importOriginal()), default: () => oneShotsState }));
 // The looks back at a year: what the recap holds, as a test sets it
 vi.mock('@/utils/recap/recap', async (importOriginal) => ({ ...(await importOriginal()), loadYearRecap: vi.fn(), loadRangeRecap: vi.fn() }));
-// A wide screen only where a test asks for one (the banner's query)
+// A wide screen only where a test asks for one
 const { media } = vi.hoisted(() => ({ media: { wide: false } }));
 vi.mock('@/hooks/useMediaQuery', () => ({ default: (query) => media.wide && query.startsWith('(min-width: 1024px)') }));
 vi.mock('@/hooks/useAchievements', () => ({
@@ -1074,27 +1074,18 @@ describe('MapExperience', () => {
       expect(other.q('[data-map-design]')).toBeNull();
     });
 
-    // The supporter badge (24 Nov 2026, the user's wish): in the banner, on wide screens
-    it('puts a paying owner’s badge in the banner, following their switch at once', () => {
+    // The map's banner and the supporter badge on it went on 23 Dec 2026 (the user's wish:
+    // "delete this banner on the top of the map"), whatever the old switches say
+    it('draws no banner along the top, not even a paying owner’s on a wide screen', () => {
       media.wide = true;
-      const supporter = { plan: 'PREMIUM', name: 'First Class', shown: true };
-      const on = open({ map: { ...MAP, supporter } });
-      expect(on.q('section[aria-label="Map banner"] [data-banner-band] [data-supporter-badge]').getAttribute('data-supporter-badge')).toBe('PREMIUM');
-      on.unmount();
-      // Turned off in their Settings: gone from their banner straight away
-      const off = open({ map: { ...MAP, supporter }, settings: { ...SETTINGS, showSupporterBadge: false } });
-      expect(off.q('section[aria-label="Map banner"]')).not.toBeNull();
-      expect(off.q('[data-supporter-badge]')).toBeNull();
-    });
-
-    it('shows the badge through a share link as the server gives it, and none for Economy', () => {
-      media.wide = true;
-      const shared = open({ map: { ...MAP, supporter: { plan: 'REGULAR', name: 'Business', shown: true } }, role: 'VIEWER', actions: null, shareCode: 'ABCD-EFGH-JKMN' });
-      expect(shared.q('[data-supporter-badge]').getAttribute('data-supporter-badge')).toBe('REGULAR');
-      shared.unmount();
-      const economy = open({ map: { ...MAP, supporter: null } });
-      expect(economy.q('section[aria-label="Map banner"]')).not.toBeNull();
-      expect(economy.q('[data-supporter-badge]')).toBeNull();
+      const old = { ...SETTINGS, showUserBanner: true, showSupporterBadge: true };
+      const own = open({ map: { ...MAP, supporter: { plan: 'PREMIUM', name: 'First Class', shown: true } }, settings: old });
+      expect(own.q('section[aria-label="Map banner"]')).toBeNull();
+      expect(own.q('[data-banner-band]')).toBeNull();
+      expect(own.q('[data-supporter-badge]')).toBeNull();
+      own.unmount();
+      const shared = open({ map: MAP, role: 'VIEWER', actions: null, shareCode: 'ABCD-EFGH-JKMN', settings: old });
+      expect(shared.q('section[aria-label="Map banner"]')).toBeNull();
     });
 
     it('filters only the pictures in Black and white', () => {

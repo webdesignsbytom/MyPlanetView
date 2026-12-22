@@ -41,9 +41,7 @@ function SettingsSwitchList({ group, settings, onChange, children = null }) {
             <div
               key={toggle.key}
               data-setting-row={toggle.key}
-              className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2.5 ${
-                toggle.wideOnly ? 'max-lg:hidden' : toggle.notOnPhones ? 'phone:hidden' : ''
-              }`}
+              className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2.5 ${toggle.notOnPhones ? 'phone:hidden' : ''}`}
             >
               <label htmlFor={id} className={disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}>
                 {toggle.label}

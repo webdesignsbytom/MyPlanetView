@@ -155,7 +155,6 @@ None of these is agreed or scheduled.
 - The 3D models on the world map when zoomed in really far; the hidden ones on the country maps once zoomed in far enough not to overlap; perhaps on the landmark cards and passport stamps.
 - Christmas map extras: a bow instead of the star; the poster, share card and year recap in a Christmas look; snow "pillows" on each country, if they can be made fast; other seasons later.
 - Photos on the country maps: a photo's location marks its state, and shows as a dot (editors only).
-- The supporter badge as a rendered enamel pin, if the live site turns out slow on real phones.
 
 **Photos, trips and keepsakes**
 - Photo albums by place inside a country, so Bali's photos aren't just Indonesia's: by state or province, by town, or the pins as albums ([feature-plan.md](feature-plan.md)).

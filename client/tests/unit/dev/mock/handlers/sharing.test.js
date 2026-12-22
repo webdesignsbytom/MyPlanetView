@@ -152,19 +152,13 @@ describe('share links', () => {
     expect('uploadRules' in data.map).toBe(false);
   });
 
-  // The supporter badge (docs/API.md "The supporter badge"; 24 Nov 2026): the owner's paid plan
-  it('carries a paying owner’s supporter badge, unless they turned it off', async () => {
+  // The supporter badge went with the map's banner (23 Dec 2026, the user's wish)
+  it('carries no supporter badge, for a paying owner or a share link', async () => {
     map(HOME_MAP).linkAccess = 'ANYONE_WITH_LINK';
-    // The test user pays for Business; Sam is on Economy
-    expect((await get(`/api/maps/${HOME_MAP}`)).data.map.supporter).toEqual({ plan: 'REGULAR', name: 'Business', shown: true });
-    db().mapSettings = { ...db().mapSettings, showSupporterBadge: false };
-    // The owner still has it, as not shown, for their switch
-    expect((await get(`/api/maps/${HOME_MAP}`)).data.map.supporter).toEqual({ plan: 'REGULAR', name: 'Business', shown: false });
+    // The test user pays for Business
+    expect('supporter' in (await get(`/api/maps/${HOME_MAP}`)).data.map).toBe(false);
     signOut();
-    expect((await get('/api/shared/K7QXM2PA9RTW')).data.map.supporter).toBeNull();
-    db().mapSettings.showSupporterBadge = true;
-    expect((await get('/api/shared/K7QXM2PA9RTW')).data.map.supporter).toEqual({ plan: 'REGULAR', name: 'Business', shown: true });
-    expect((await get('/api/shared/samg-4pye-ar22')).data.map.supporter).toBeNull();
+    expect('supporter' in (await get('/api/shared/K7QXM2PA9RTW')).data.map).toBe(false);
   });
 
   it('answers 404 for a restricted link with no role, and anything that isn’t a code', async () => {

@@ -126,13 +126,6 @@
   --danger-ink: #ffffff;
   --poster-cream: #ffffff;
   --poster-wash: rgb(255 255 255 / 0.65);
-  /* The map's ribbon banner (MapBanner): its band, lettering, and the tails and folds behind
-     it, darker the further back. The poster's deep red and cream; a map style whose map is
-     close to those sets its own (the starry night: 19 Nov 2026, the user's wish). */
-  --banner: var(--poster-red-deep);
-  --banner-ink: var(--poster-cream);
-  --banner-tail: color-mix(in oklab, var(--banner) 80%, #000000);
-  --banner-fold: color-mix(in oklab, var(--banner) 50%, #000000);
   /* Passport covers by plan (components/passport/PassportCover.jsx): leather boards with
      foil stamping, Economy burgundy with gold, Business navy with silver, First Class black
      with gold. Each foil runs light, mid, dark for its shine. Fixed, like printed covers. */
@@ -551,15 +544,13 @@
   --poster-brown: #000000;
   --poster-ink: #000000;
   --photo-stage: #000000;
-  --photo-white: #ffffff;
+  --photo-white: color-mix(in srgb, #ffffff 82%, var(--atlas-paper));
   --photo-ink: #000000;
   --poster-red-ink: #ffffff;
   --danger-red: #000000;
   --danger-ink: #ffffff;
   --poster-cream: #ffffff;
   --poster-wash: rgb(255 255 255 / 0.65);
-  --banner-tail: color-mix(in oklab, var(--banner) 80%, #000000);
-  --banner-fold: color-mix(in oklab, var(--banner) 50%, #000000);
   --cover-burgundy: #252525;
   --cover-navy: #272727;
   --cover-black: #151515;
@@ -1990,12 +1981,6 @@ textarea:-webkit-autofill {
   --select-border-width: 1px;
   --select-pad-x: 0.5rem;
   @apply atlas-tokens-navy;
-  /* The map's ribbon banner (MapBanner) in the atlas button's burgundy, its lettering and
-     stitching the headings' gold (4 Dec 2026, the map page's containers moved too) */
-  --banner: var(--atlas-red-top);
-  --banner-ink: var(--atlas-title);
-  --banner-tail: var(--atlas-red);
-  --banner-fold: var(--atlas-red-deep);
   & .ticket-edge:not(.poster-look *) {
     border: 1px solid var(--set-edge-line);
     outline: 1px solid var(--set-edge-inner);

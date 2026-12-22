@@ -91,7 +91,7 @@ cylinder('finial', M['sbWhite'], 0.08 * S, 1.0 * S, PL.p(0.0, 0.0, ZL + 1.9), se
 
 # ------------------------------------------------------------------ the ring of Yellow Rain Trees round the knoll, behind and to the sides
 for k, a in enumerate((20, 55, 90, 125, 160, 200, 340)):
-    tx, ty = 11.0 * math.cos(math.radians(a)), 11.0 * math.sin(math.radians(a)) + 0.5
+    tx, ty = 10.2 * math.cos(math.radians(a)), 10.2 * math.sin(math.radians(a)) + 0.5
     z = gh(tx, ty)
     p0 = PL.p(tx, ty, z - 0.2)
     p1 = PL.p(tx, ty, z + 3.4)

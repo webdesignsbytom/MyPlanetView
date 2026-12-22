@@ -258,12 +258,6 @@ export async function watchForWords(page, words) {
 
 export const toolbar = (page) => page.getByRole('navigation', { name: 'Map tools' });
 
-/**
- * Whether the map shows its banner (the map's name, top centre): wide screens (1024px and up,
- * the desktop project), with the banner switched on, as it is by default. The map has had no
- * title tag anywhere since 16 Nov 2026 (the user's wish).
- */
-export const showsBanner = (page) => page.viewportSize().width >= 1024;
 
 /** The map that's open, by the page's h1 (the banner shows the same name on wide screens). */
 export const expectMapOpen = (page, name) => expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeAttached();
@@ -410,8 +404,8 @@ export async function playMyWorld(page) {
  * its side, each part a page of its own; two tabs before, "How it looks" and "This map"): pressed
  * in the list, or, on a phone, where a part replaces the list, after "All settings". `settings` is
  * the panel (openTool's). The parts: Map style, Visited places, Custom design, Map overlays (what
- * the map shows, landmark pins, distances), Map details (lines, names, key, banner, sea and
- * hover), Preferences (Travel class, looking back, Help), This map, Plan, Import and download.
+ * the map shows, landmark pins, distances), Map details (lines, names, key, sea and hover),
+ * Preferences (looking back, Help), This map, Plan, Import and download.
  */
 export async function settingsPart(settings, name) {
   const part = settings.getByRole('region', { name, exact: true });

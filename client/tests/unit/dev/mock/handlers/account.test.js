@@ -200,9 +200,8 @@ describe('map settings', () => {
     // The celebration screen's switch (24 Nov 2026)
     expect((await put('/api/users/map-settings', { mapSettings: { showCelebrations: false } })).data.mapSettings).toEqual({ showCelebrations: false });
     expect((await put('/api/users/map-settings', { mapSettings: { showCelebrations: 'off' } })).status).toBe(400);
-    // The supporter badge's switch (24 Nov 2026)
-    expect((await put('/api/users/map-settings', { mapSettings: { showSupporterBadge: false } })).data.mapSettings).toEqual({ showSupporterBadge: false });
-    expect((await put('/api/users/map-settings', { mapSettings: { showSupporterBadge: 'off' } })).status).toBe(400);
+    // The banner's and the supporter badge's old switches, gone with them (23 Dec 2026): dropped
+    expect((await put('/api/users/map-settings', { mapSettings: { showUserBanner: false, showSupporterBadge: 'off' } })).data.mapSettings).toEqual({});
     // The year the Christmas map was last offered (3 Dec 2026): a whole year, as the server's
     expect((await put('/api/users/map-settings', { mapSettings: { christmasAsked: 2026 } })).data.mapSettings).toEqual({ christmasAsked: 2026 });
     for (const christmasAsked of ['2026', 2025, 2026.5, true]) {

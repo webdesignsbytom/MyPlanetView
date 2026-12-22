@@ -159,7 +159,8 @@ lathe('statue', M['ctBronze'], [(0.0, 0.0), (0.55 * S, 0.0), (0.45 * S, 1.0 * S)
 
 def casa(ax, ay, bx, by, nx, ny, depth, h, colour, arcade=False, boug=True):
     """A colonial house whose front runs from a to b facing (nx, ny): tall shuttered doors below (or an
-    arcade), the wooden balcony along its upper floor under a little tiled roof, bougainvillea over it."""
+    arcade), a wooden balcony along each upper floor under a little tiled roof, bougainvillea over them."""
+    LEVELS = (5.2, 9.4)
     xs, ys = (ax, bx, ax - nx * depth, bx - nx * depth), (ay, by, ay - ny * depth, by - ny * depth)
     x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
     outline = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
@@ -178,33 +179,36 @@ def casa(ax, ay, bx, by, nx, ny, depth, h, colour, arcade=False, boug=True):
             K.opening('shade', px, py, 0.0, 2.3, 3.9, nx, ny, 'round', 0.5)
         else:
             K.window(px, py, 0.4, 1.3, 3.0, nx, ny, shape='rect', frame='trim', glass='door', sill=False, bars=False)
-        K.window(px, py, 5.3, 1.2, 2.5, nx, ny, shape='rect', frame='trim', glass='door', sill=False, bars=False)
-    z, d = 5.2, 1.1
+        for zf in LEVELS:
+            K.window(px, py, zf + 0.1, 1.2, 2.5, nx, ny, shape='rect', frame='trim', glass='door', sill=False, bars=False)
+    d = 1.1
     cx, cy = (ax + bx) / 2, (ay + by) / 2
-    K.side_prism('wood', cx, cy, nx, ny, length - 0.8, [(-0.1, z - 0.25), (d, z - 0.25), (d, z), (-0.1, z)])
-    ends = [(ax + tx * 0.4 + nx * d, ay + ty * 0.4 + ny * d), (bx - tx * 0.4 + nx * d, by - ty * 0.4 + ny * d)]
-    K.parapet(ends, z, h=1.0, spacing=0.28, role='wood')
-    for k in range(n + 1):
-        u = 0.4 + (length - 0.8) * k / n
-        px, py = ax + tx * u + nx * d, ay + ty * u + ny * d
-        K.box('wood', px - 0.08, py - 0.08, px + 0.08, py + 0.08, z, z + 2.7)
-        K.side_prism('wood', ax + tx * u, ay + ty * u, nx, ny, 0.16, [(-0.1, z - 0.9), (0.1, z - 0.9), (d * 0.8, z - 0.25), (-0.1, z - 0.25)])
-    K.side_prism('roof', cx, cy, nx, ny, length - 0.6, [(-0.1, z + 3.1), (d + 0.3, z + 2.6), (d + 0.3, z + 2.45), (-0.1, z + 2.95)])
-    if boug:
-        for _ in range(int(length * 1.6)):
-            u = rng.uniform(0.4, length - 0.4)
-            o = rng.uniform(d - 0.1, d + 0.5)
-            K.blob('boug' if rng.random() < 0.7 else 'bougLeaf', ax + tx * u + nx * o, ay + ty * u + ny * o, z + rng.uniform(0.6, 3.0), rng.uniform(0.4, 0.75), 0.8)
+    K.string_course('trim', outline, 8.8, out=0.2, h=0.3)
+    for z in LEVELS:                                                     # a balcony on each upper floor
+        K.side_prism('wood', cx, cy, nx, ny, length - 0.8, [(-0.1, z - 0.25), (d, z - 0.25), (d, z), (-0.1, z)])
+        ends = [(ax + tx * 0.4 + nx * d, ay + ty * 0.4 + ny * d), (bx - tx * 0.4 + nx * d, by - ty * 0.4 + ny * d)]
+        K.parapet(ends, z, h=1.0, spacing=0.28, role='wood')
+        for k in range(n + 1):
+            u = 0.4 + (length - 0.8) * k / n
+            px, py = ax + tx * u + nx * d, ay + ty * u + ny * d
+            K.box('wood', px - 0.08, py - 0.08, px + 0.08, py + 0.08, z, z + 2.7)
+            K.side_prism('wood', ax + tx * u, ay + ty * u, nx, ny, 0.16, [(-0.1, z - 0.9), (0.1, z - 0.9), (d * 0.8, z - 0.25), (-0.1, z - 0.25)])
+        K.side_prism('roof', cx, cy, nx, ny, length - 0.6, [(-0.1, z + 3.1), (d + 0.3, z + 2.6), (d + 0.3, z + 2.45), (-0.1, z + 2.95)])
+        if boug:
+            for _ in range(int(length * 1.6)):
+                u = rng.uniform(0.4, length - 0.4)
+                o = rng.uniform(d - 0.1, d + 0.5)
+                K.blob('boug' if rng.random() < 0.7 else 'bougLeaf', ax + tx * u + nx * o, ay + ty * u + ny * o, z + rng.uniform(0.6, 3.0), rng.uniform(0.4, 0.75), 0.8)
 
 
 x = -36.5
 for k, w in enumerate((8.0, 9.0, 7.0, 9.0, 8.0, 8.0, 7.0, 9.0, 8.5)):                  # the row across the back of the plaza
-    casa(x, 17.0, x + w, 17.0, 0.0, -1.0, 8.0, rng.choice((9.6, 10.4, 11.2)), f'h{k % 7}', arcade=k < 2, boug=k % 3 != 1)
+    casa(x, 17.0, x + w, 17.0, 0.0, -1.0, 8.0, rng.choice((13.4, 14.2, 15.0)), f'h{k % 7}', arcade=k < 2, boug=k % 3 != 1)
     x += w
 for sx in (-1.0, 1.0):                                                    # the rows down its sides, inside the walls
     for k, (ya, yb) in enumerate(((6.0, 11.5), (11.5, 17.0))):
         a, b = (ya, yb) if sx < 0 else (yb, ya)
-        casa(sx * 26.0, a, sx * 26.0, b, -sx, 0.0, 8.0, rng.choice((9.6, 10.4)), f'h{(k + 3 + int(sx)) % 7}', arcade=sx < 0, boug=k == 1)
+        casa(sx * 26.0, a, sx * 26.0, b, -sx, 0.0, 8.0, rng.choice((13.4, 14.2)), f'h{(k + 3 + int(sx)) % 7}', arcade=sx < 0, boug=k == 1)
 
 # ------------------------------------------------------------------ the Plaza de la Paz: royal palms, lamps, benches, people
 FROND = bmesh.new()

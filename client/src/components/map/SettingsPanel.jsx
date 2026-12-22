@@ -155,7 +155,6 @@ function SettingsPanel({
             settings={settings}
             onChangeSetting={onChangeSetting}
             map={map}
-            isOwner={isOwner}
             onShowTips={onShowTips}
             onShowShortcuts={onShowShortcuts}
           />
