@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 import hq
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1799)
 M['pinkStone'] = cavity(material('hawaPink', '#e2896d', 0.8, vary='#d97c61', vary_scale=40, bump=0.08, bump_scale=200), 0.015, 0.45)
 M['pinkDeep'] = cavity(material('hawaPinkDeep', '#c8664f', 0.8, vary='#bd5d47', vary_scale=40), 0.015, 0.5)
@@ -18,7 +18,6 @@ M['whiteLine'] = cavity(material('hawaWhite', '#f7efe4', 0.6), 0.012, 0.55)
 M['lattice'] = chequer('jaliLattice', '#9a4c3a', '#2e1b17', scale=170.0, rough=0.7)
 M['street'] = material('jaipurStreet', '#4f4f52', 0.85, vary='#47474a', vary_scale=40)
 M['footway'] = cavity(ashlar('jaipurFootway', '#9d9a93', '#94918a', '#a39f98', 0.5, 0.5, 0.056, rough=0.85), 0.02, 0.6)
-bpy.data.objects['turf'].data.materials[0] = M['footway']
 M['shopFront'] = material('shopFront', '#4c3a30', 0.8)
 
 S = 0.056               # metres to the tile's units
@@ -41,8 +40,7 @@ def instance(name, data, at):
 
 
 BEFORE = set(bpy.data.objects)
-slab('street', M['street'], [(-2.0, -2.0), (2.0, -2.0), (2.0, (-6.0 - FY) * S), (-2.0, (-6.0 - FY) * S)], Z0 - 0.003, Z0, margin=0.02)
-slab('footway', M['footway'], [(-2.0, (-6.0 - FY) * S), (2.0, (-6.0 - FY) * S), (2.0, 2.0), (-2.0, 2.0)], Z0 - 0.003, Z0 + 0.15 * S, margin=0.02)
+ground_tile(lambda x, y: Z0 - G, [M['footway'], M['street']], lambda z, nz, x, y: 1 if y < (-6.0 - FY) * S else 0, rings=300, segs=900)     # the street and the footway, one piece with the base
 
 # ------------------------------------------------------------------ the bay window: a half-hexagon, its lattice, white edging, its little dome
 BW, BD, BH = 2.3, 1.0, 3.3      # a bay's width, its depth out from the wall, its height

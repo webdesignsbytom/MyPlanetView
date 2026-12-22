@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1779)
 S = 0.031                      # scene units per metre
 
@@ -99,7 +99,6 @@ M['road'] = material('wharfageRoad', '#5f5e5c', 0.9, vary='#555452', vary_scale=
 M['wood4'] = material('gorgeWoods', '#3d6a33', 0.8, vary='#487839', vary_scale=40, bump=0.45, bump_scale=300)
 M['wood5'] = material('gorgeWoodsLight', '#5a8640', 0.8, vary='#669248', vary_scale=40, bump=0.45, bump_scale=300)
 M['coracle'] = material('coracleHide', '#3a2c22', 0.6)
-bpy.data.objects['turf'].data.materials[0] = M['bankGrass']
 BEFORE = set(bpy.data.objects)
 Z0 = G + 0.004
 XO, YO = 0.0, 4.0
@@ -285,7 +284,7 @@ def pick(z, nz, x, y):
     return 0
 
 
-terrain('gorge', ground, [M['bankGrass'], M['severn'], M['mud'], M['road']], pick, rings=140, segs=360)
+ground_tile(ground, [M['bankGrass'], M['severn'], M['mud'], M['road']], pick, rings=320, segs=900)
 
 # ------------------------------------------------------------------ Ironbridge's houses on the north bank
 HOUSE = [ashlar(f'ironbridgeHouse{i}', c, m, v, 0.45, 0.2) for i, (c, m, v) in

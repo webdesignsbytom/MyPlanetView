@@ -1,0 +1,62 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+// Constants
+import { DEV_HERO_LAB_PAGE_URL } from '@/utils/constants/routes';
+// Data
+import { helmetData } from '@/utils/data/helmetData';
+import { HERO_DESIGNS } from '@/utils/heroLab/heroOptions';
+// Components
+import { HelmetItem } from '@/components/utils/HelmetItem';
+import SitePage from '@/components/site/SitePage';
+import LabHero from '@/components/heroLab/LabHeroes';
+import BackToTop from '@/components/designLab/BackToTop';
+
+/**
+ * Dev server only (/dev/hero-lab; 22 Dec 2026, the user's wish: "hate the home page hero. make a
+ * new dev page, and design some radically different heros for me"): the home page's top drawn
+ * eight very different ways (utils/heroLab/heroOptions.js, components/heroLab/LabHeroes.jsx),
+ * numbered to be picked by number, each as wide as the page with a button to it at the top. The
+ * words are the same in each, the home page's message; the photos are the home page's own. Their
+ * buttons go to sign up. No tests (the user's rule for the labs).
+ */
+function HeroLabPage() {
+  const pageHelmet = helmetData[DEV_HERO_LAB_PAGE_URL];
+  return (
+    <SitePage layout='column' width='max-w-[104rem]' mainProps={{ 'aria-labelledby': 'hero-lab-heading' }}>
+      <HelmetItem PageName={pageHelmet.pageName} desc={pageHelmet.desc} indexing={pageHelmet.indexing} canonicalPath={DEV_HERO_LAB_PAGE_URL} />
+      <header className='grid gap-3'>
+        <h1 id='hero-lab-heading' className='font-atlas text-3xl text-ground-title'>
+          Hero lab
+        </h1>
+        <p className='max-w-2xl text-sm'>
+          The home page’s top, drawn eight very different ways. Pick one by its number. Each has the same words and the home page’s own photos; narrow the window to see it on a phone.
+        </p>
+        <nav aria-label='Heroes' className='pt-2'>
+          <ul className='grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-2'>
+            {HERO_DESIGNS.map((design, i) => (
+              <li key={design.id} className='grid'>
+                <Link to={`${DEV_HERO_LAB_PAGE_URL}#hero-${design.id}`} className='btn-paper [--btn-size:1rem]'>
+                  {i + 1}. {design.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+      <ol className='grid gap-y-20 pt-10'>
+        {HERO_DESIGNS.map((design, i) => (
+          <li key={design.id} id={`hero-${design.id}`} className='grid scroll-mt-6 content-start gap-3' data-hero-lab-design={design.id}>
+            <h2 className='text-lg font-semibold text-ground-title'>
+              {i + 1}. {design.name}
+            </h2>
+            <p className='max-w-3xl text-sm text-ground-muted'>{design.about}</p>
+            <LabHero design={design.id} headingId={`hero-${design.id}-title`} />
+          </li>
+        ))}
+      </ol>
+      <BackToTop />
+    </SitePage>
+  );
+}
+
+export default HeroLabPage;

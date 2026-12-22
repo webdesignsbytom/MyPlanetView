@@ -36,6 +36,7 @@ import {
   FAQ_PAGE_URL,
   DEV_SELECT_LAB_PAGE_URL,
   DEV_DESIGN_LAB_PAGE_URL,
+  DEV_HERO_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
   DEV_SHARE_CARD_LAB_PAGE_URL,
   DEV_STAMP_LAB_PAGE_URL,
@@ -494,6 +495,11 @@ export const helmetData = {
     pageName: 'Dropdown Lab',
     indexing: 'noindex,nofollow',
     desc: 'Trials for fully styled dropdowns (customizable select).',
+  },
+  [DEV_HERO_LAB_PAGE_URL]: {
+    pageName: 'Hero Lab (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'The home page’s top drawn several very different ways, to pick a design from.',
   },
   [DEV_DESIGN_LAB_PAGE_URL]: {
     pageName: 'Design Lab (Dev)',

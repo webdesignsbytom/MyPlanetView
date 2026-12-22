@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='water')
+setup(base=False)
 rng = random.Random(1004)
 M['emerald'] = material('bledEmerald', '#2f8a78', 0.05, vary='#3b9784', vary_scale=3, coat=0.7, bump=0.08, bump_scale=40)
 M['meadowB'] = material('bledMeadow', '#6e9a42', 0.85, vary='#62903c', vary_scale=14, bump=0.2, bump_scale=200)
@@ -58,7 +58,7 @@ def smooth(t):
     return t * t * (3 - 2 * t)
 
 
-def H(x, y):
+def H(x, y, with_rim=True):
     rim = smooth((1.47 - math.hypot(x, y)) / 0.16)
     ix, iy = ISLAND
     di = math.hypot((x - ix) / 1.25, y - iy)
@@ -71,7 +71,7 @@ def H(x, y):
     shore = 0.07 * smooth((y - coast) / 0.12) + 0.06 * smooth((abs(x) - 1.1 - 0.05 * math.sin(6.0 * y)) / 0.12)
     peaks = 0.55 + 0.45 * abs(math.sin(3.4 * x + 0.7)) * (0.6 + 0.4 * abs(math.sin(7.3 * x)))
     alps = 0.72 * smooth((y - 0.95) / 0.3) * peaks + (0.04 * math.sin(17.0 * x) + 0.02 * math.sin(41.0 * x + 5.0 * y)) * smooth((y - 1.0) / 0.2)
-    return max(island, cliff, shore, alps) * rim
+    return max(island, cliff, shore, alps) * (rim if with_rim else 1.0)
 
 
 def pick(z, nz, x, y):
@@ -86,8 +86,19 @@ def pick(z, nz, x, y):
     return 1
 
 
-ground = terrain('ground', H, [M['emerald'], M['meadowB'], M['cliffB'], M['alpsRock'], M['snowB']], pick, rings=240, segs=600)
-slab('lake', M['emerald'], [(-2, -2), (2, -2), (2, 2), (-2, 2)], G - 0.004, LAKE + 0.004, margin=0.02)
+LAKE_TOP = LAKE - G + 0.004                           # the lake's surface over the base
+
+
+def lake_pick(z, nz, x, y):
+    """The lake only where the lake is; the land easing down at the edge stays meadow, never water."""
+    if H(x, y, with_rim=False) < 0.004:
+        return 0
+    if z <= LAKE_TOP + 0.0005:
+        return 1
+    return pick(z, nz, x, y)
+
+
+ground = ground_tile(lambda x, y: max(H(x, y), LAKE_TOP), [M['emerald'], M['meadowB'], M['cliffB'], M['alpsRock'], M['snowB']], lake_pick, rings=340, segs=960)
 
 
 def GZ(x, y):

@@ -178,6 +178,9 @@ export const DEV_SELECT_LAB_PAGE_URL = '/dev/select-lab';
 // the button lab until 16 Dec 2026, whose address still opens it)
 export const DEV_DESIGN_LAB_PAGE_URL = '/dev/design-lab';
 export const DEV_OLD_BUTTON_LAB_PAGE_URL = '/dev/button-lab';
+// The hero lab: the home page's top drawn radically different ways, to pick from (22 Dec 2026, the
+// user's wish)
+export const DEV_HERO_LAB_PAGE_URL = '/dev/hero-lab';
 // A draft of a new home page, to design with (the user's design)
 export const DEV_HOME_DRAFT_PAGE_URL = '/dev/home';
 // New looks for the medal, share and social images, to pick from (22 Dec 2026)

@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1290)
 M['sandK'] = material('karnakSandstone', '#d2b384', 0.85, vary='#c4a576', vary_scale=24, bump=0.2, bump_scale=200)
 M['reliefK'] = material('karnakRelief', '#c9a979', 0.85, vary='#a88b60', vary_scale=160, bump=0.6, bump_scale=300)
@@ -53,7 +53,7 @@ def papyrus(name, x, y, r, h, open_cap):
 
 
 BEFORE = set(bpy.data.objects)
-slab('ground', M['groundK'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], Z0 - 0.003, Z0, margin=0.02)
+ground_tile(lambda x, y: Z0 - G, [M['groundK']], lambda z, nz, x, y: 0, rings=300, segs=900)     # one piece with the base
 WIN = []
 # ------------------------------------------------------------------ the pylon: two battered towers, the gateway
 PY0, PY1 = 26.0, 34.0      # the pylon behind the hall, seen from the hall's side

@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(1142)
 M['krak'] = material('krakStone', '#d6c7a6', 0.85, vary='#c4b391', vary_scale=16, bump=0.35, bump_scale=220)
 M['krakDark'] = material('krakStoneDark', '#ab9876', 0.85, vary='#9a876a', vary_scale=16, bump=0.35, bump_scale=220)
@@ -56,7 +56,7 @@ def pick(z, nz, x, y):
     return 1 if nz < 0.5 else 0
 
 
-land = terrain('hill', H, [M['hill'], M['hillRock'], M['court']], pick, rings=170, segs=420)
+land = ground_tile(H, [M['hill'], M['hillRock'], M['court']], pick, rings=320, segs=900)
 BEFORE = set(bpy.data.objects)
 
 

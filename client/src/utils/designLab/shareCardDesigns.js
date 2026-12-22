@@ -2,7 +2,7 @@
 // so try new ones): four new looks for the share cards, each drawn for the medal card, the map card
 // and the year's cover, as a post or a story. Drawn with the share card's own parts (the map, the
 // medal, the fonts) so a look the user picks can be moved into drawShareCard. No tests: the design lab's rule.
-import { cardLayout, cardCanvas, cardMap, drawMap, fittedText, loadFonts, canvasPng, paintWatercolour, CARD_MAP_LOOK, cardMapBox, roundedRectPath, namesOf, mapTransform, drawCountryMap, font, textLines, MAP_TOP, MAP_WIDTH, MAP_BOTTOM_NO_ANTARCTICA, drawBadgeSticker, loadCardPhoto } from '@/utils/shareCard/drawShareCard';
+import { cardLayout, cardCanvas, cardMap, drawMap, fittedText, loadFonts, canvasPng, paintWatercolour, CARD_MAP_LOOK, cardMapBox, roundedRectPath, namesOf, mapTransform, drawCountryMap, font, textLines, MAP_TOP, MAP_WIDTH, MAP_BOTTOM_NO_ANTARCTICA, loadCardPhoto } from '@/utils/shareCard/drawShareCard';
 import { badgeCardOptions, bucketCardOptions, challengeCardOptions, goalCardOptions, oneShotCardOptions, vsCardOptions } from '@/utils/shareCard/cardOptions';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
 import * as ONE_SHOT_PHOTO_DATA from '@/utils/oneShots/oneShotPhotos';
@@ -96,6 +96,10 @@ const YEAR_LOOKS = Object.freeze([
   { suffix: 'Window', look: 'window', name: 'admit one', note: 'The same navy ticket with an ADMIT ONE band, on burgundy.' },
 ]);
 
+// The site's red and tan badge sticker is gone from the badge cards (the user's wish, 22 Dec 2026):
+// the badge is drawn only as the little country badges
+const NOT_BADGE = EXTRA_KINDS.map((kind) => kind.id).filter((id) => id !== 'badge');
+
 export const DESIGNS = Object.freeze([
   { id: 'ticketNavy', name: 'Site ticket: navy', note: 'The site’s navy ticket: side punches, dashed gold line inside a fine gold edge, barcode, a stub for the numbers.', group: 'ticket', kinds: ['map'] },
   { id: 'ticketCream', name: 'Site ticket: cream', note: 'The same ticket in cream with navy words, laid on navy leather.', group: 'ticket', kinds: ['map'] },
@@ -114,9 +118,9 @@ export const DESIGNS = Object.freeze([
   ...YEAR_LAYOUTS.flatMap((layout) =>
     YEAR_LOOKS.map((look) => ({ id: `${layout.id}${look.suffix}`, name: `${layout.name}: ${look.name}`, note: look.note ?? layout.note, section: 'yearLayouts', kinds: ['yearTrips'] })),
   ),
-  { id: 'extraNavy', name: 'Site ticket: navy', note: 'The navy site ticket: the picture on the navy, the lines under it, the numbers on the stub. A photo is a white-edged print, slightly turned; a place is a close-up map on the Navy atlas sea.', section: 'extra' },
-  { id: 'extraCream', name: 'Site ticket: cream', note: 'The same ticket in cream with navy words, laid on navy leather.', section: 'extra' },
-  { id: 'extraStub', name: 'Site ticket: torn stub', note: 'A navy ticket and its cream stub torn apart, the numbers on the stub.', section: 'extra' },
+  { id: 'extraNavy', name: 'Site ticket: navy', note: 'The navy site ticket: the picture on the navy, the lines under it, the numbers on the stub. A photo is a white-edged print, slightly turned; a place is a close-up map on the Navy atlas sea.', section: 'extra', kinds: NOT_BADGE },
+  { id: 'extraCream', name: 'Site ticket: cream', note: 'The same ticket in cream with navy words, laid on navy leather.', section: 'extra', kinds: NOT_BADGE },
+  { id: 'extraStub', name: 'Site ticket: torn stub', note: 'A navy ticket and its cream stub torn apart, the numbers on the stub.', section: 'extra', kinds: NOT_BADGE },
   ...[
     ['Navy', 'navy', 'The badge as little round badges, one for each country it counts, the country’s outline inside: navy with a gold rim, the tenth (the one that earned it) gold. Navy, cream and gold only.'],
     ['Cream', 'cream', 'The same little badges on the cream ticket, laid on navy leather.'],
@@ -1219,9 +1223,8 @@ function countryBadges(ctx, box, t, story) {
   });
 }
 
-function extraPicture(ctx, kind, box, card, extras, { circles = false, t, story } = {}) {
-  if (kind === 'badge' && circles) countryBadges(ctx, box, t, story);
-  else if (kind === 'badge') drawBadgeSticker(ctx, { box, badge: card.badge });
+function extraPicture(ctx, kind, box, card, extras, { t, story }) {
+  if (kind === 'badge') countryBadges(ctx, box, t, story);
   else if (kind === 'challenge' || kind === 'vs') drawMedalIn(ctx, box, extras.medalPicture);
   else if (extras.photo) photoPrint(ctx, box, extras.photo);
   else closeUpMap(ctx, box, card, extras.fit);
@@ -1244,7 +1247,7 @@ function drawCaptions(ctx, { captions, top, x, width, t }) {
   }
 }
 
-function extraTicketCard(ctx, layout, kind, card, extras, look, { circles = false } = {}) {
+function extraTicketCard(ctx, layout, kind, card, extras, look) {
   const L = TICKET_LOOKS[look];
   const { width: w, height: h } = layout;
   const story = layout.id === 'story';
@@ -1288,7 +1291,7 @@ function extraTicketCard(ctx, layout, kind, card, extras, look, { circles = fals
   // Room under the title, so a medal's ribbon or a turned print's corner stays clear of it
   const pictureTop = headBottom + (story ? 76 : 52);
   const box = { x: x + 50, y: pictureTop, width: tw - 100, height: contentBottom - captionsHeight - pictureTop };
-  extraPicture(ctx, kind, box, card, extras, { circles, t, story });
+  extraPicture(ctx, kind, box, card, extras, { t, story });
   drawCaptions(ctx, { captions, top: box.y + box.height + 14, x: w / 2, width: tw - 140, t });
 
   if (torn) stats(ctx, layout, { ...t, ink: '#0a2c50', muted: '#4b5b6c', rule: '#c9a35c' }, { top: stubTop + (bottom - stubTop) / 2 - 100, items: card.stats, figure: 90 });
@@ -1300,9 +1303,9 @@ const DRAW = {
   extraNavy: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'navy'),
   extraCream: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'cream'),
   extraStub: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'stub'),
-  extraNavyCircles: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'navy', { circles: true }),
-  extraCreamCircles: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'cream', { circles: true }),
-  extraStubCircles: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'stub', { circles: true }),
+  extraNavyCircles: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'navy'),
+  extraCreamCircles: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'cream'),
+  extraStubCircles: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'stub'),
   ticketNavyOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navy', { openMap: true }),
   ticketCreamOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'cream', { openMap: true }),
   ticketStubOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'stub', { openMap: true }),

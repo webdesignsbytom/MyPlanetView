@@ -45,6 +45,7 @@ import {
   VERIFY_EMAIL_PAGE_URL,
   DEV_SELECT_LAB_PAGE_URL,
   DEV_DESIGN_LAB_PAGE_URL,
+  DEV_HERO_LAB_PAGE_URL,
   DEV_OLD_BUTTON_LAB_PAGE_URL,
   DEV_BUTTON_COLOUR_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
@@ -134,6 +135,7 @@ import {
   Error404,
   SelectLabPage,
   DesignLabPage,
+  HeroLabPage,
   HomeDraftPage,
   ShareCardLabPage,
   StampLabPage,
@@ -669,6 +671,7 @@ function App() {
             {/* Dev server only */}
             {SelectLabPage ? <Route path={DEV_SELECT_LAB_PAGE_URL} element={<SelectLabPage />} /> : null}
             {DesignLabPage ? <Route path={DEV_DESIGN_LAB_PAGE_URL} element={<DesignLabPage />} /> : null}
+            {HeroLabPage ? <Route path={DEV_HERO_LAB_PAGE_URL} element={<HeroLabPage />} /> : null}
             {/* Its old name's address (the button lab until 16 Dec 2026) */}
             {DesignLabPage ? <Route path={DEV_OLD_BUTTON_LAB_PAGE_URL} element={<Navigate to={DEV_DESIGN_LAB_PAGE_URL} replace />} /> : null}
             {HomeDraftPage ? <Route path={DEV_HOME_DRAFT_PAGE_URL} element={<HomeDraftPage />} /> : null}
