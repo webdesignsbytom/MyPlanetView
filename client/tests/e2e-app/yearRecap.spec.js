@@ -396,6 +396,15 @@ test('on a phone each slide is its own height, with nothing empty under it', { t
   expect(slide.y + slide.height - (make.y + make.height)).toBeLessThan(60);
 });
 
+// Audit 2 (22 Dec 2026), D1: WCAG 2.2's 24 px target size; it's a button on the map
+test('the tag’s “See your year” is 24 px tall at least', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2025-12-10T12:00:00'));
+  await openMap(page);
+  const see = page.locator('[data-recap-tag]').getByRole('button', { name: 'See your year' });
+  await expect(see).toBeVisible();
+  expect((await see.boundingBox()).height).toBeGreaterThanOrEqual(24);
+});
+
 test('in December a tag on the map offers the year, and closes for the visit', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2025-12-10T12:00:00'));
   await openMap(page);

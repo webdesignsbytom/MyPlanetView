@@ -13,8 +13,9 @@ import BackToTop from '@/components/designLab/BackToTop';
 
 /**
  * Dev server only (/dev/hero-lab; 22 Dec 2026, the user's wish: "hate the home page hero. make a
- * new dev page, and design some radically different heros for me"): the home page's top drawn
- * eight very different ways (utils/heroLab/heroOptions.js, components/heroLab/LabHeroes.jsx),
+ * new dev page, and design some radically different heros for me"; redrawn the same day from the
+ * site's own parts, only "Camera roll to map" kept): the home page's top drawn several ways
+ * (utils/heroLab/heroOptions.js, components/heroLab/LabHeroes.jsx),
  * numbered to be picked by number, each as wide as the page with a button to it at the top. The
  * words are the same in each, the home page's message; the photos are the home page's own. Their
  * buttons go to sign up. No tests (the user's rule for the labs).
@@ -29,7 +30,7 @@ function HeroLabPage() {
           Hero lab
         </h1>
         <p className='max-w-2xl text-sm'>
-          The home page’s top, drawn eight very different ways. Pick one by its number. Each has the same words and the home page’s own photos; narrow the window to see it on a phone.
+          The home page’s top, drawn from the site’s own parts: About’s top, its deckle-edged prints, postmarks and stamps, the tickets and the home page’s pictures of the site. Pick one by its number. Each has the home page’s words and photos; narrow the window to see it on a phone.
         </p>
         <nav aria-label='Heroes' className='pt-2'>
           <ul className='grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-2'>

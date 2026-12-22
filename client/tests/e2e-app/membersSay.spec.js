@@ -108,6 +108,17 @@ test.describe('What members say', () => {
   test.describe('the test site’s samples', () => {
     test.use({ memberSamples: true });
 
+    // Audit 2 (22 Dec 2026), D1: WCAG 2.2's 24 px target size, on a phone too
+    test('the review links on the Pricing page are 24 px tall at least', { tag: '@phone' }, async ({ page }) => {
+      await page.goto('/pricing');
+      const card = page.getByRole('region', { name: 'What members say' });
+      const links = card.getByRole('link', { name: /opens in a new tab/ });
+      await expect(links.first()).toBeVisible();
+      const heights = await links.evaluateAll((all) => all.map((link) => link.getBoundingClientRect().height));
+      expect(heights.length).toBeGreaterThan(1);
+      for (const height of heights) expect(height).toBeGreaterThanOrEqual(24);
+    });
+
     test('fill the Pricing page and the home page while there’s nothing real yet', { tag: '@phone' }, async ({ page }) => {
       await page.goto('/pricing');
       const card = page.getByRole('region', { name: 'What members say' });

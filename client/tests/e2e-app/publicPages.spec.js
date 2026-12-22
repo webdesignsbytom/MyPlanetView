@@ -628,6 +628,17 @@ test.describe('Public pages', () => {
     expect(leader.width).toBeGreaterThan(20);
   });
 
+  // Audit 2 (22 Dec 2026), D1: WCAG 2.2's 24 px target size, on a phone too
+  test('the footer’s links and a guide’s trail are 24 px tall at least', { tag: '@phone' }, async ({ page }) => {
+    const height = async (locator) => (await locator.boundingBox()).height;
+    await page.goto('/countries/germany');
+    const footer = page.getByRole('contentinfo');
+    expect(await height(footer.getByRole('button', { name: 'Cookie settings' }))).toBeGreaterThanOrEqual(24);
+    expect(await height(footer.getByRole('link', { name: /^Email / }))).toBeGreaterThanOrEqual(24);
+    expect(await height(footer.getByRole('navigation').getByRole('link').first())).toBeGreaterThanOrEqual(24);
+    expect(await height(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link').first())).toBeGreaterThanOrEqual(24);
+  });
+
   test('a country guide’s title gives the English name, then the country’s own on a second row, in its language', async ({ page }) => {
     await page.goto('/countries/germany');
     const title = page.getByRole('heading', { level: 1, name: 'Germany – Deutschland', exact: true });
