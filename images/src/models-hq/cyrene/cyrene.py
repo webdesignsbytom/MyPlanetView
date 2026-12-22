@@ -5,7 +5,7 @@
 # the long altar before its east end; the Greek propylon's four Doric columns under their beam; the cliff
 # behind in its bands of rock, the Sacred Fountain's dark spring tunnel and the fountain wall with its
 # niches and basin; the terrace's worn paving and dry grass, the slope falling away in front, Aleppo
-# pines and cypresses on the slopes and the cliff top, people.
+# pines and cypresses at the sides and on the cliff top, people.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P cyrene.py -- cyrene-1024.png 1024 cyrene.blend [samples]
 import os, sys, random
@@ -16,7 +16,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(631)
-PL = Plan(0.042, origin=(2.0, 3.0))
+PL = Plan(0.05, origin=(2.0, 3.0))
 S = PL.S
 
 M['cyStone'] = cavity(material('cyStone', '#d9cbb0', 0.85, vary='#cbbb9d', vary_scale=10, bump=0.35, bump_scale=140), 0.03, 0.45)
@@ -43,9 +43,10 @@ def ease(t):
 
 
 def gh(X, Y):
-    foot = CY + 1.2 * math.sin(X * 0.18) + 0.6 * math.sin(X * 0.5 + 1.0)
-    h = 14.0 * ease((Y - foot) / 2.6) + ease((Y - foot - 3.0) / 6.0) * (1.5 * math.sin(X * 0.3) + 1.0 * math.sin(Y * 0.5 + X * 0.2))
-    h -= 7.0 * ease((-15.0 - Y) / 14.0)
+    foot = CY + 1.5 * math.sin(X * 0.18) + 0.8 * math.sin(X * 0.5 + 1.0) + 0.5 * math.sin(X * 1.3)
+    h = 4.5 * ease((Y - foot) / 1.6) + 4.5 * ease((Y - foot - 3.0 - 0.8 * math.sin(X * 0.4)) / 1.8)
+    h += ease((Y - foot - 6.0) / 6.0) * (1.2 * math.sin(X * 0.3) + 0.8 * math.sin(Y * 0.5 + X * 0.2))
+    h -= 1.5 * ease((-14.0 - Y) / 10.0)
     return h
 
 
@@ -57,7 +58,7 @@ def pick(z, nz, x, y):
         return 3
     if -22.0 < X < 24.0 and -12.0 < Y < 12.0:
         return 0
-    return 3 if Y < -17.0 and math.sin(X * 0.6) + math.sin(Y * 0.8) > 0.2 else 2
+    return 2
 
 
 def side(z, x, y):
@@ -146,10 +147,10 @@ box('fountainWater', M['cyWater'], PL.p(FX, CY - 2.7, 0.62), (8.4 * S, 2.2 * S, 
 K.opening('shade', FX + 9.0, CY + 1.2, 1.0, 2.0, 2.6, 0.0, -1.0, 'round', 0.6)
 
 # ------------------------------------------------------------------ pines, cypresses, people
-for k, (x, y) in enumerate(((-26.0, 25.0), (-14.0, 26.0), (10.0, 25.5), (22.0, 23.0), (-30.0, -2.0), (28.0, -6.0), (-6.0, -24.0), (14.0, -22.0))):
+for k, (x, y) in enumerate(((-14.0, 24.0), (6.0, 24.5), (17.0, 22.0), (-24.0, 0.0), (25.0, -4.0))):
     p = PL.p(x, y, gh(x, y))
     tree(f'pine{k}', p.x, p.y, h=rng.uniform(7.0, 9.0) * S, r=rng.uniform(2.4, 3.0) * S, z=p.z, mat='leafDark')
-for k, (x, y) in enumerate(((24.0, 10.0), (25.5, 12.0), (-27.0, 9.0), (-25.5, 12.5), (6.0, 15.0))):
+for k, (x, y) in enumerate(((23.0, 10.0), (24.5, 12.0), (-24.0, 9.0), (-22.5, 12.5), (6.0, 14.5))):
     p = PL.p(x, y, gh(x, y))
     cypress(f'cypress{k}', p.x, p.y, h=rng.uniform(8.0, 10.0) * S, r=1.0 * S, z=p.z)
 K.people([(-6.0, -11.0), (-3.5, -12.0), (4.0, -10.5), (20.0, -3.0), (-17.0, -6.5), (-4.0, 12.5), (-2.0, 13.5), (9.0, 10.0)], PL.people_scale(), seed=631)

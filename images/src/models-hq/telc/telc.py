@@ -19,7 +19,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(1530)
-PL = Plan(0.053, origin=(0.0, -5.0))
+PL = Plan(0.053, origin=(0.0, -3.0))
 S = PL.S
 
 PAINTS = ['#eab9a6', '#efd98f', '#bfdcc0', '#f3eee3', '#b9cfe2', '#e3b175']
@@ -40,9 +40,18 @@ M['teCobble'] = ashlar('teCobble', '#b2a995', '#867d6c', '#a69c88', 0.42, 0.34, 
 M['teFlags'] = ashlar('teFlags', '#cbc2ae', '#a0977f', '#c0b7a2', 1.1, 0.8, S)
 
 YF = 0.0                                   # the houses' fronts (each a little in or out of it)
-COLUMN = (13.0, -14.0)
-FOUNTAIN = (-11.0, -14.5)
-TREES = [(-19.0, -8.0), (20.0, -8.5)]
+RC = 55.0                                  # the row bends round the square: its fronts on a circle this far in front
+COLUMN = (12.0, -14.0)
+FOUNTAIN = (-10.5, -15.0)
+TREES = [(-19.5, -15.0), (20.0, -14.0)]
+roles = {f'paint{k}': M[f'tePaint{k}'] for k in range(len(PAINTS))}
+roles.update({'sgraffito': M['teSgraffito'], 'trim': M['teTrim'], 'stone': M['teStone'], 'roof': M['teRoof'], 'glass': M['teGlass'], 'door': M['teDoor'],
+              'shade': M['teShade'], 'iron': M['teIron'], 'lampGlass': M['teLampGlass']})
+
+
+def arc_y(x):
+    """How far forward the row's front comes at x, as it bends round the square."""
+    return YF - RC * (1.0 - math.cos(math.asin(max(-1.0, min(1.0, x / RC)))))
 
 
 # ------------------------------------------------------------------ the ground: cobbles, flagstones along the arcades
@@ -52,7 +61,7 @@ def plan_of(x, y):
 
 def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
-    if Y > YF - 3.0:
+    if Y > arc_y(X) - 3.0:
         return 1
     if math.hypot(X - COLUMN[0], Y - COLUMN[1]) < 4.2:
         return 1
@@ -168,7 +177,7 @@ def house(x0, x1, yf, floors, kind, paint, rise, depth):
     K.relief('trim', xc, yf, 0.0, -1.0, -0.1, 0.25, [(-hw, eave - 0.45), (hw, eave - 0.45), (hw, eave - 0.2), (-hw, eave - 0.2)])
     K.relief('trim', xc, yf, 0.0, -1.0, -0.1, 0.5, [(-hw - 0.05, eave - 0.2), (hw + 0.05, eave - 0.2), (hw + 0.05, eave + 0.05), (-hw - 0.05, eave + 0.05)])
     # the gable and the roof behind it
-    H = rise + 1.4
+    H = rise + 2.2
     if kind == 'volute':
         outline, spots = stages(hw - 0.05, eave, H, [1.0, 0.64, 0.33], 'scroll')
     elif kind == 'shell':
@@ -197,13 +206,22 @@ def house(x0, x1, yf, floors, kind, paint, rise, depth):
             K.opening('glass', xc + u, yf, eave + 0.75, 0.8, 0.8, 0.0, -1.0, 'round', 0.36)
 
 
-HOUSES = [(8.0, 'bell', 0, 2, 0.0, 5.2), (7.2, 'volute', 1, 2, -0.5, 5.8), (8.6, 'attic', 6, 1, 0.3, 4.6),
-          (7.4, 'shell', 2, 2, -0.3, 5.6), (7.8, 'volute', 3, 2, 0.2, 5.4), (8.4, 'bell', 4, 1, -0.4, 5.0)]
-x = -sum(h[0] for h in HOUSES) / 2
-for k, (w, kind, paint, floors, dy, rise) in enumerate(HOUSES):
+HOUSES = [(8.0, 'bell', 0, 2, 0.0, 4.4), (7.2, 'volute', 1, 2, -0.5, 5.0), (8.6, 'attic', 6, 1, 0.3, 3.8),
+          (7.4, 'shell', 2, 2, -0.3, 4.8), (7.8, 'volute', 3, 2, 0.2, 4.6), (8.4, 'bell', 4, 1, -0.4, 4.2)]
+s_ = -sum(h[0] for h in HOUSES) / 2
+for k, (w, kind, paint, floors, dy, rise) in enumerate(HOUSES):           # each house built about its front's middle, then set on the curve
     role = 'sgraffito' if paint == 6 else f'paint{paint}'
-    house(x + 0.02, x + w - 0.02, YF + dy, floors, kind, role, rise, 8.0 if k in (0, len(HOUSES) - 1) else 10.0)
-    x += w
+    made = set(bpy.data.objects)
+    K = Kit(PL)
+    house(-w / 2 + 0.02, w / 2 - 0.02, dy, floors, kind, role, rise, 8.0 if k in (0, len(HOUSES) - 1) else 10.0)
+    K.build(roles, name=f'house{k}')
+    a = (s_ + w / 2) / RC
+    (cx, cy), (tx, ty) = PL.xy(0.0, 0.0), PL.xy(RC * math.sin(a), YF - RC * (1.0 - math.cos(a)))
+    m = Matrix.Translation((tx, ty, 0.0)) @ Matrix.Rotation(-a, 4, 'Z') @ Matrix.Translation((-cx, -cy, 0.0))
+    for ob in set(bpy.data.objects) - made:
+        ob.matrix_world = m @ ob.matrix_world
+    s_ += w
+K = Kit(PL)
 
 # ------------------------------------------------------------------ the Marian column, the fountain
 CXc, CYc = COLUMN
@@ -231,13 +249,10 @@ K.blob('trim', FXc, FYc, 3.8, 0.35)
 for k, (x, y) in enumerate(TREES):
     p = PL.p(x, y, 0.0)
     tree(f'lime{k}', p.x, p.y, h=8.0 * S, r=2.5 * S, z=p.z, mat='leaf')
-for x, y in ((-15.0, -4.5), (-4.0, -4.5), (7.0, -4.5), (17.5, -4.5)):
-    K.lamp(x, y, h=4.0, role='iron')
-K.people([(-17.0, -2.0), (-9.0, 1.5), (-2.0, -2.5), (4.0, 1.5), (11.0, -2.0), (16.0, 1.2), (-6.0, -10.0), (-4.5, -11.0), (3.0, -15.0), (8.0, -9.0),
-          (-14.0, -20.0), (5.0, -22.0), (17.0, -18.5), (-1.0, -19.0)], PL.people_scale(), seed=1530)
-roles = {f'paint{k}': M[f'tePaint{k}'] for k in range(len(PAINTS))}
-roles.update({'sgraffito': M['teSgraffito'], 'trim': M['teTrim'], 'stone': M['teStone'], 'roof': M['teRoof'], 'glass': M['teGlass'], 'door': M['teDoor'],
-              'shade': M['teShade'], 'iron': M['teIron'], 'lampGlass': M['teLampGlass']})
+for x in (-15.0, -4.0, 7.0, 17.5):
+    K.lamp(x, arc_y(x) - 3.2, h=4.0, role='iron')
+K.people([(x, arc_y(x) + dy) for x, dy in ((-17.0, -1.5), (-9.0, 1.6), (-2.0, -2.0), (4.0, 1.6), (11.0, -1.8), (15.5, 1.5))]
+         + [(-6.0, -10.0), (-4.5, -11.0), (3.0, -15.0), (8.0, -9.0), (-14.0, -21.0), (5.0, -23.0), (16.0, -20.5), (-1.0, -20.0)], PL.people_scale(), seed=1530)
 K.build(roles)
 
 R = Matrix.Rotation(math.radians(-6.0), 4, 'Z')

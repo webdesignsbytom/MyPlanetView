@@ -30,10 +30,10 @@ rng = random.Random(805)
 PL = Plan(0.036, origin=(8.5, -4.0))
 S = PL.S
 
-M['acOct'] = cavity(ashlar('acOct', '#dccdab', '#b5a583', '#d0bf9c', 0.9, 0.42, S), 0.03, 0.5)
-M['acStone'] = cavity(ashlar('acStone', '#d3cab5', '#a9a08b', '#c7bea8', 1.2, 0.5, S), 0.03, 0.5)
+M['acOct'] = cavity(ashlar('acOct', '#dccdab', '#c9b995', '#d1c29f', 1.3, 0.55, S), 0.03, 0.5)
+M['acStone'] = cavity(ashlar('acStone', '#d3cab5', '#bfb59f', '#c9c0aa', 1.4, 0.6, S), 0.03, 0.5)
 M['acTrim'] = cavity(material('acTrim', '#e9e1cf', 0.7, vary='#dcd3be', vary_scale=14, bump=0.08, bump_scale=180), 0.02, 0.5)
-M['acBlue'] = cavity(ashlar('acBlue', '#7f807d', '#62625f', '#747572', 1.0, 0.5, S), 0.02, 0.5)
+M['acBlue'] = cavity(ashlar('acBlue', '#7f807d', '#6d6d6a', '#767774', 1.2, 0.55, S), 0.02, 0.5)
 M['acSlate'] = cavity(banded(material('acSlate', '#4b5664', 0.55, vary='#414b58', vary_scale=14, bump=0.12, bump_scale=220), 'Z', 0.314 / (0.45 * S), strength=0.3), 0.02, 0.55)
 M['acLead'] = material('acLead', '#9da3a6', 0.45, vary='#8f9598', vary_scale=10, metallic=0.3)
 M['acGlass'] = material('acGlass', '#3f5468', 0.3, vary='#4e6479', vary_scale=5)
@@ -43,7 +43,7 @@ M['acCopper'] = banded(material('acCopper', '#6ea58e', 0.5, vary='#5e957e', vary
 M['acCopperRib'] = material('acCopperRib', '#5a8f79', 0.5, metallic=0.2)
 M['acIron'] = material('acIron', '#2e3134', 0.5, metallic=0.6)
 M['acLampGlass'] = material('acLampGlass', '#f4e7c4', 0.3)
-M['acCobble'] = masonry('acCobble', '#a59d91', '#7e766b', scale=190.0, vary='#998f83')
+M['acCobble'] = masonry('acCobble', '#a49b8e', '#776f63', scale=105.0, vary='#958b7e')
 M['acSlab'] = ashlar('acSlab', '#cdc6b8', '#a49c8e', '#c2bbad', 1.0, 0.7, S)
 M['acLawn'] = material('acLawn', '#5f9f3c', 0.85, vary='#6cab46', vary_scale=12, bump=0.25, bump_scale=300)
 
@@ -59,6 +59,8 @@ def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
     if KX0 + 3.8 < X < KX1 - 3.8 and KY0 + 3.8 < Y < KY1 - 3.8:
         return 2
+    if PL.r(X, Y) > PL.reach - 3.0:
+        return 0
     if (X < -26.0 and abs(Y) < 7.5) or (-34.0 < Y < -26.0 and -24.0 < X < 6.0) or (-26.0 <= Y < -10.0 and -16.0 < X < -12.0):
         return 1
     return 0
@@ -247,7 +249,7 @@ for k in range(8):
     a = 2 * math.pi * k / 8
     K.box('trim', TX_ + 1.25 * math.cos(a) - 0.13, 1.25 * math.sin(a) - 0.13, TX_ + 1.25 * math.cos(a) + 0.13, 1.25 * math.sin(a) + 0.13, RZ + 0.5, RZ + 2.9)
 klathe('trim', TX_, 0.0, RZ + 2.9, [(1.55, 0.0), (1.55, 0.35), (1.2, 0.35)], segs=8)
-K.spire(TX_, 0.0, RZ + 3.2, 1.35, 7.5, M['acSlate'], sides=8, crockets='trim', finial='cross', finial_mat=M['gold'], name='ridgeSpire')
+K.spire(TX_, 0.0, RZ + 3.2, 1.35, 7.5, M['acSlate'], sides=8, finial='cross', finial_mat=M['gold'], name='ridgeSpire')
 
 # ------------------------------------------------------------------ the westwork and the west tower
 WX0, WX1, WY = -28.5, -19.5, 4.5

@@ -61,7 +61,7 @@ BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 for s in (-1, 1):                                                           # the kerbs along the road
     lim = math.sqrt(PL.reach ** 2 - (RW + 0.4) ** 2) - 0.6
-    K.box('dressed', s * RW - 0.3, -lim, s * RW + 0.3, lim, -0.2, 0.25)
+    K.box('dressed', s * RW - 0.3, PL.oy - lim, s * RW + 0.3, PL.oy + lim, -0.2, 0.25)
 
 
 # ------------------------------------------------------------------ the monumental arch
@@ -195,6 +195,7 @@ for x, y, along, slid in ((-9.8, -5.5, True, 0.0), (-13.0, -8.5, True, 0.0), (-1
 
 # ------------------------------------------------------------------ the hippodrome's stands: the podium, its vaulted entrances, the tiers
 TD, TR, NT = 0.85, 0.5, 14                                                  # a tier's depth and rise, and how many
+TIERS = []
 K.box('seat', STX, -13.0, STX + 1.0, 15.5, -0.3, 2.8)
 for y in (-9.5, -3.5, 2.5, 8.5, 13.5):
     K.portal(STX, y, 0.0, 1.6, 2.3, -1.0, 0.0, orders=1, shape='round', frame='dressed', inner='seat', door='shade')
@@ -208,15 +209,16 @@ for t in range(NT):
     y0 = max(PL.oy - lim, -14.0 + 0.55 * t + 1.2 * math.sin(1.7 * t))
     y1 = min(PL.oy + lim, 17.0 - 0.45 * t - 1.0 * math.sin(2.3 * t + 1.0))
     if y1 - y0 > 1.0:
+        TIERS.append((x0, y0, y1))
         K.box('seat', x0, y0, x1, y1, -0.3, 3.1 + TR * (t + 1))
         K.box('dressed', x0 - 0.12, y0, x0 + 0.2, y1, 3.0 + TR * (t + 1), 3.18 + TR * (t + 1))
-for y in (-3.0, 9.0):                                                       # the stairs up the stands
-    for t in range(9):
-        x0 = STX + 1.0 + TD * t
-        K.box('dressed', x0 - 0.05, y - 0.6, x0 + TD * 0.5, y + 0.6, 3.0 + TR * t, 3.1 + TR * t + TR * 0.5)
+for y in (-3.0, 9.0):                                                       # the stairs up the stands, as far as their tiers stand
+    for t, (x0, y0, y1) in enumerate(TIERS):
+        if y0 + 0.8 < y < y1 - 0.8:
+            K.box('dressed', x0 - 0.05, y - 0.6, x0 + TD * 0.5, y + 0.6, 3.0 + TR * t, 3.1 + TR * t + TR * 0.5)
 
 # ------------------------------------------------------------------ palms, people
-for k, (x, y, h) in enumerate(((-19.0, -5.0, 9.0), (-15.0, 14.0, 10.0), (-20.5, 6.5, 8.0))):
+for k, (x, y, h) in enumerate(((-17.0, 7.5, 9.0), (-12.0, 13.0, 10.0), (-8.5, 16.0, 8.5))):
     K.palm(x, y, h, 0.0, name=f'palm{k}')
 K.people([(1.5, -14.0), (-2.0, -16.0), (2.5, -6.0), (-1.0, -3.0), (0.5, 12.0), (-2.0, 17.0), (2.5, -19.5), (-8.0, -1.5), (10.5, -3.0), (-12.5, -12.0),
           (STX + 1.0 + TD * 4.5, 0.5, 3.1 + TR * 5), (STX + 1.0 + TD * 7.5, 6.0, 3.1 + TR * 8)], PL.people_scale(), seed=1990)

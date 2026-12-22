@@ -3,24 +3,30 @@
 # dormers, and its tall Gothic tower, square up to the roof then narrowing in open octagonal stages with
 # their pinnacles to the spire and the gilded St Michael on the dragon on top (a scanned statue, CUNO
 # jiannibang, CC BY 4.0, in _sources/st-michael/); the guild houses down both sides of the square, tall and narrow,
-# their ornate Baroque gables picked out in gold; the square's cobbles, and people.
+# their ornate Baroque gables picked out in gold; the square's setts with flagstones along the fronts,
+# and people.
+# The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P grand-place.py -- grand-place-1024.png 1024 grand-place.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1402)
 M['brabant'] = material('brabantStone', '#cfc4ad', 0.75, vary='#c0b49c', vary_scale=18, bump=0.15, bump_scale=160)
 M['brabantShade'] = material('brabantShade', '#b8ac94', 0.8, vary='#aa9e86', vary_scale=18, bump=0.15, bump_scale=160)
 M['slateGP'] = banded(material('grandPlaceSlate', '#4a5157', 0.5, vary='#41484e', vary_scale=14, metallic=0.2), 'Z', 380.0, strength=0.2)
-M['cobblesGP'] = masonry('grandPlaceCobbles', '#7e776e', '#5c5650', scale=220, rough=0.85, vary='#746d64')
 HOUSE_COLOURS = [material(f'guild{k}', c, 0.75, vary=c, vary_scale=30, bump=0.12, bump_scale=200) for k, c in enumerate(('#d9cfb9', '#bfae8f', '#e2d6bd', '#a99a80', '#d4c09a', '#cbbfa8'))]
 
 S = 0.021               # metres to the tile's units
 FY = 24.0 * S           # the Town Hall's front on the tile, before the turn (the square's middle on the tile's)
-Z0 = G + 0.004
+Z0 = G
+M['settsGP'] = ashlar('grandPlaceSetts', '#8b8379', '#5e5850', '#7f776d', 0.6, 0.45, S)
+M['flagsGP'] = ashlar('grandPlaceFlags', '#b2a999', '#857d71', '#a69d8d', 1.4, 0.9, S)
+# seen from the square's south-east corner, as most photos are: the Town Hall at an angle on the left, the guild houses on the right
+R = Matrix.Rotation(math.radians(-32.0 + 35.0), 4, 'Z') @ Matrix.Translation((-2.0 * S, 0.0, 0.0))
+RI = R.inverted()
 
 
 def P(x, y, z):
@@ -31,7 +37,20 @@ def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0006):
     return box(name, mat, P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), ((x1 - x0) * S, (y1 - y0) * S, (z1 - z0) * S), bevel=bevel)
 
 
-slab('square', M['cobblesGP'], [(-2, -2), (2, -2), (2, 2), (-2, 2)], G - 0.004, Z0, margin=0.02)
+
+
+def plan_of(x, y):
+    p = RI @ Vector((x, y, 0.0))
+    return p.x / S, (p.y - FY) / S
+
+
+def pick(z, nz, x, y):
+    """The square's setts, and flagstones along the Town Hall's front and the guild houses'."""
+    X, Y = plan_of(x, y)
+    return 1 if Y > -5.6 or X > 30.2 else 0
+
+
+ground_tile(lambda x, y: 0.0, [M['settsGP'], M['flagsGP']], pick, rings=320, segs=960)
 BEFORE = set(bpy.data.objects)    # everything after this turns and moves with the square's view
 WIN = []
 PIN = bmesh.new()
@@ -45,7 +64,7 @@ def pinnacle(x, y, z, h, r):
 # ------------------------------------------------------------------ the Town Hall: its two wings, arcade, windows, roof and dormers
 for name, x0, x1 in (('left', -44.0, -5.0), ('right', 5.0, 40.0)):
     block(name + 'Wing', M['brabant'], x0, x1, 0.0, 14.0, -0.3, 19.0)
-    gable_roof(name + 'Roof', M['slateGP'], x0 * S, x1 * S, FY + 0.0 * S, FY + 14.0 * S, Z0 + 18.95 * S, 12.0 * S, over=0.002)
+    gable_roof(name + 'Roof', M['slateGP'], x0 * S, x1 * S, FY, FY + 14.0 * S, Z0 + 18.95 * S, 12.0 * S, over=0.002)
     arcade_path(name + 'Arcade', M['brabantShade'], [((x0 + (x1 - x0) * k / int((x1 - x0) / 4.4)) * S, FY - 3.5 * S) for k in range(int((x1 - x0) / 4.4) + 1)], 3.4 * S, Z0 + 3.4 * S, 3.0 * S, 1.6 * S, pointed=1.2)
     for k in range(int((x1 - x0) / 4.4) + 1):
         x = x0 + (x1 - x0) * k / int((x1 - x0) / 4.4)
@@ -158,8 +177,6 @@ for k, (x, y) in enumerate(WALKERS):
     c = P(x, y, 0)
     person(f'p{k}', c.x, c.y, rng.random() * 6, ('red', 'blue', 'yellow', 'green')[k % 4], z=Z0, scale=0.75)
 
-# seen from the square's south-east corner, as most photos are: the Town Hall at an angle on the left, the guild houses on the right
-R = Matrix.Rotation(math.radians(-32.0 + 35.0), 4, 'Z') @ Matrix.Translation((-2.0 * S, 0.0, 0.0))
 for ob in set(bpy.data.objects) - BEFORE:
     ob.matrix_world = R @ ob.matrix_world
 render('grand-place')

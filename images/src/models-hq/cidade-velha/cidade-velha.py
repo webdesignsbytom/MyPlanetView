@@ -261,8 +261,8 @@ K.box('dress', -2.2, CY0 - 1.25, 2.2, CY0 + 0.1, Z0 - 0.3, Z0 + 0.15)
 K.box('dress', -1.8, CY0 - 0.65, 1.8, CY0 + 0.1, Z0 - 0.3, Z0 + 0.3)
 K.portal(0.0, CY0, Z0 + 0.3, 1.9, 3.2, 0.0, -1.0, orders=2, shape='round', frame='dress', inner='dressDark', door='door', step=0.3)
 for u in (-1.86, 1.86):
-    K.relief('dress', u, CY0, 0.0, -1.0, -0.1, 0.3, [(-0.22, Z0 + 0.3), (0.22, Z0 + 0.3), (0.22, Z0 + 4.2), (-0.22, Z0 + 4.2)])
-    K.relief('dress', u, CY0, 0.0, -1.0, -0.1, 0.38, [(-0.3, Z0 + 0.3), (0.3, Z0 + 0.3), (0.3, Z0 + 0.75), (-0.3, Z0 + 0.75)])
+    K.relief('dress', u, CY0, 0.0, -1.0, -0.1, 0.3, [(-0.22, Z0 + 0.15), (0.22, Z0 + 0.15), (0.22, Z0 + 4.2), (-0.22, Z0 + 4.2)])
+    K.relief('dress', u, CY0, 0.0, -1.0, -0.1, 0.38, [(-0.3, Z0 + 0.15), (0.3, Z0 + 0.15), (0.3, Z0 + 0.75), (-0.3, Z0 + 0.75)])
 K.relief('dress', 0.0, CY0, 0.0, -1.0, -0.1, 0.45, [(-2.3, Z0 + 4.2), (2.3, Z0 + 4.2), (2.3, Z0 + 4.5), (-2.3, Z0 + 4.5)])
 K.relief('dress', 0.0, CY0, 0.0, -1.0, -0.1, 0.6, [(-2.45, Z0 + 4.5), (2.45, Z0 + 4.5), (2.45, Z0 + 4.66), (-2.45, Z0 + 4.66)])
 # the sides: windows, the side portal
@@ -292,8 +292,8 @@ quoins('dress', TX1, TY1, (-1.0, 0.0), (0.0, -1.0), Z0 + 0.75, TZ1 - 0.3)
 K.string_course('dress', TOWER, TZ1, out=0.22, h=0.32)
 K.window(TCX, TY0, Z0 + 4.4, 0.45, 1.1, 0.0, -1.0, shape='round', frame='dress', glass='shade', bars=False)
 for x, y in TOWER:                                                    # the belfry's piers
-    K.box('white', min(x, x + (0.7 if x == TX0 else -0.7)), min(y, y + (0.7 if y == TY0 else -0.7)), max(x, x + (0.7 if x == TX0 else -0.7)),
-          max(y, y + (0.7 if y == TY0 else -0.7)), TZ1, BZ1)
+    sx, sy = (1.0 if x == TX0 else -1.0), (1.0 if y == TY0 else -1.0)
+    K.box('white', x, y, x + sx * 0.7, y + sy * 0.7, TZ1, BZ1)
 for (mx, my), (nx, ny) in (((TCX, TY0), (0.0, -1.0)), ((TX1, TCY), (1.0, 0.0)), ((TCX, TY1), (0.0, 1.0)), ((TX0, TCY), (-1.0, 0.0))):
     K.relief('white', mx, my, nx, ny, -0.7, 0.0, arch_outline(1.6, 0.9, TZ1 + 1.2, BZ1 - TZ1 - 1.2))
     K.relief('dress', mx, my, nx, ny, -0.05, 0.1, [(u, TZ1 + v) for u, v in K.arch_band(2.3, 2.35, 1.8, 2.1, 'round')])
@@ -303,12 +303,12 @@ for k, ((bx, by), (nx, ny)) in enumerate((((TCX, TY0 + 0.35), (0.0, -1.0)), ((TX
     lathe(f'bell{k}', M['bronze'], [(f * S, h * S) for f, h in ((0.44, 0.0), (0.42, 0.06), (0.32, 0.2), (0.26, 0.45), (0.24, 0.62), (0.13, 0.72), (0.0, 0.74))],
           PL.p(bx, by, TZ1 + 0.95), segs=20, smooth=True)
     K.box('wood', bx - 0.12 - abs(ny) * 0.85, by - 0.12 - abs(nx) * 0.85, bx + 0.12 + abs(ny) * 0.85, by + 0.12 + abs(nx) * 0.85, TZ1 + 1.72, TZ1 + 1.92)
-K.box('white', TX0, TY0, TX1, TY1, BZ1 - 0.05, BZ1 + 0.3)
-K.cornice('dress', TOWER, BZ1 + 0.62, out=0.4, h=0.62)
 SZ = BZ1 + 0.62
-K.polygon_roof('tile', offset_outline(TOWER, 0.3), (TCX, TCY, SZ + 2.5), SZ - 0.02)
+K.box('white', TX0, TY0, TX1, TY1, BZ1 - 0.05, SZ - 0.04)
+K.cornice('dress', TOWER, SZ, out=0.4, h=0.62)
+K.polygon_roof('tile', offset_outline(TOWER, 0.1), (TCX, TCY, SZ + 2.5), SZ - 0.02)
 for x, y in TOWER:
-    finial('dress', x + (0.15 if x == TX0 else -0.15), y + (0.15 if y == TY0 else -0.15), SZ, 0.42)
+    finial('dress', x - (0.22 if x == TX0 else -0.22), y - (0.22 if y == TY0 else -0.22), SZ - 0.02, 0.36)
 K.blob('dress', TCX, TCY, SZ + 2.5, 0.2)
 cross('iron', TCX, TCY, SZ + 2.6, 1.2, t=0.1)
 
@@ -341,8 +341,8 @@ def house(x0, y0, x1, y1, h, wall, door, shutters, rise, door_u=0.0, win_u=1.5, 
         tz = lambda y: zt + 0.05 + slope * (min(y - y0, y1 - y) + 0.65)
         K.prism_x('thatch', x0 + 0.1, x1 - 0.1, [(y0 - 0.65, zt - 0.32), (y0 - 0.65, zt + 0.05), (yc, zt + rise), (y1 + 0.65, zt + 0.05), (y1 + 0.65, zt - 0.32)])
         K.prism_x('thatch', x0 + 0.1, x1 - 0.1, [(yc - 0.3, zt + rise - 0.15), (yc + 0.3, zt + rise - 0.15), (yc + 0.2, zt + rise + 0.12), (yc, zt + rise + 0.2), (yc - 0.2, zt + rise + 0.12)])
-        for xa in (x0 - 0.05, x1 - 0.5):
-            K.prism_x(wall, xa, xa + 0.55, [(y0, zt - 0.1), (y1, zt - 0.1), (y1, tz(y1) + 0.2), (yc, zt + rise + 0.25), (y0, tz(y0) + 0.2)])
+        for xa in (x0, x1 - 0.55):
+            K.prism_x(wall, xa, xa + 0.55, [(y0, zt), (y1, zt), (y1, tz(y1) + 0.2), (yc, zt + rise + 0.25), (y0, tz(y0) + 0.2)])
             K.prism_x('dress', xa - 0.05, xa + 0.6, [(y0 - 0.06, tz(y0) + 0.14), (yc, zt + rise + 0.2), (y1 + 0.06, tz(y1) + 0.14), (y1 + 0.06, tz(y1) + 0.34),
                                                     (yc, zt + rise + 0.42), (y0 - 0.06, tz(y0) + 0.34)])
         return
