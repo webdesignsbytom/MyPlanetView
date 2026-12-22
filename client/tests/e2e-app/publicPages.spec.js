@@ -298,7 +298,7 @@ test.describe('Public pages', () => {
     await expect(page.getByText('Share links anyone can open in their browser, with no app to download and no account to make.')).toBeVisible();
 
     await page.goto('/');
-    await expect(page.locator('meta[name="description"]').first()).toHaveAttribute('content', /Anyone you send the link to can see it, no app or account needed\./);
+    await expect(page.locator('meta[name="description"]').first()).toHaveAttribute('content', /shared privately with the people you choose\. Your map is free, with nothing to install\./);
   });
 
   // 3 Dec 2026, the user's wish: the questions in groups, and signing up or the plans at the foot;
@@ -359,10 +359,11 @@ test.describe('Public pages', () => {
     // The cards are navy, the cream only on the topics and the questions (the user's wish), the
     // topic showing the site's burgundy chosen tab
     // A fill as red, green and blue, painted on a canvas: a colour mix comes back as color(srgb …)
-    const fill = (locator) =>
-      locator.evaluate((element) => {
+    // (the site bar's colour is on its ::before since 22 Dec 2026, so `pseudo` reads that)
+    const fill = (locator, pseudo = null) =>
+      locator.evaluate((element, pseudoElement) => {
         const context = document.createElement('canvas').getContext('2d');
-        context.fillStyle = getComputedStyle(element).backgroundColor;
+        context.fillStyle = getComputedStyle(element, pseudoElement).backgroundColor;
         context.fillRect(0, 0, 1, 1);
         return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
       });
@@ -919,13 +920,14 @@ test.describe('Public pages', () => {
 
   test('the 404’s card is navy in light mode and cream in dark, its gate sign navy in both', async ({ page }) => {
     // A fill as red, green and blue, painted on a canvas: a colour mix comes back as color(srgb …)
-    const fill = (locator) =>
-      locator.evaluate((element) => {
+    // (the site bar's colour is on its ::before since 22 Dec 2026, so `pseudo` reads that)
+    const fill = (locator, pseudo = null) =>
+      locator.evaluate((element, pseudoElement) => {
         const context = document.createElement('canvas').getContext('2d');
-        context.fillStyle = getComputedStyle(element).backgroundColor;
+        context.fillStyle = getComputedStyle(element, pseudoElement).backgroundColor;
         context.fillRect(0, 0, 1, 1);
         return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
-      });
+      }, pseudo);
     const isNavy = ([red, , blue]) => blue > red + 20 && red < 40;
     const isCream = ([red, green, blue]) => red > 200 && green > 180 && blue > 140;
     await page.emulateMedia({ colorScheme: 'light' });
@@ -1249,13 +1251,14 @@ test.describe('The atlas look', () => {
 
   test('light mode is the cream paper and navy cards, dark mode the dark leather and cream cards', async ({ page }) => {
     // A fill as red, green and blue, painted on a canvas: a colour mix comes back as color(srgb …)
-    const fill = (locator) =>
-      locator.evaluate((element) => {
+    // (the site bar's colour is on its ::before since 22 Dec 2026, so `pseudo` reads that)
+    const fill = (locator, pseudo = null) =>
+      locator.evaluate((element, pseudoElement) => {
         const context = document.createElement('canvas').getContext('2d');
-        context.fillStyle = getComputedStyle(element).backgroundColor;
+        context.fillStyle = getComputedStyle(element, pseudoElement).backgroundColor;
         context.fillRect(0, 0, 1, 1);
         return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
-      });
+      }, pseudo);
     const isNavy = ([red, , blue]) => blue > red + 30 && red < 40;
     const isCream = ([red, green, blue]) => red > 200 && green > 180 && blue > 140;
     const groundOf = () =>
@@ -1274,7 +1277,7 @@ test.describe('The atlas look', () => {
       expect(light.image, address).toBe('none');
       // Its title over the gold swash
       await expect(sitePage.locator('main h1 + [data-gold-swash], main h1 ~ [data-gold-swash]').first(), address).toBeAttached();
-      expect(isNavy(await fill(page.locator('[data-site-bar]'))), address).toBe(true);
+      expect(isNavy(await fill(page.locator('[data-site-bar]'), '::before')), address).toBe(true);
 
       await page.emulateMedia({ colorScheme: 'dark' });
       // The browser restyles a moment after the switch
@@ -1283,7 +1286,7 @@ test.describe('The atlas look', () => {
       expect(dark.colour, address).toBe('rgb(4, 41, 91)'); // --atlas-night
       expect(dark.image, address).toMatch(/^url\(".*dark-leather[^"]*\.png[^"]*"\)$/);
       expect(dark.repeat, address).toBe('repeat');
-      expect(isNavy(await fill(page.locator('[data-site-bar]'))), address).toBe(true);
+      expect(isNavy(await fill(page.locator('[data-site-bar]'), '::before')), address).toBe(true);
       expect(isNavy(await fill(page.locator('footer[data-atlas-footer]'))), address).toBe(true);
       const tile = await page.evaluate(async (url) => {
         const reply = await fetch(url);

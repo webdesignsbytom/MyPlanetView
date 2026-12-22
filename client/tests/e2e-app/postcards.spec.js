@@ -61,7 +61,8 @@ async function openMaker(page, country) {
 /** Send the maker's card with its message and who it's to. -> the card's link */
 /** Show the card's back, where its words (the message, to and from) are written; the front's are on the front. */
 async function toBack(maker) {
-  if (await maker.getByRole('textbox', { name: 'Your message' }).isVisible()) return;
+  // Choosing the message's handwriting already turns the card to its back (22 Dec 2026)
+  if ((await maker.locator('[data-postcard-view]').getAttribute('data-postcard-side')) === 'back') return;
   await maker.getByRole('button', { name: 'Turn it over to see the back' }).click();
   await expect(maker.locator('[data-postcard-view]')).toHaveAttribute('data-postcard-side', 'back');
 }
@@ -117,6 +118,10 @@ test.describe('Postcards', () => {
     await choose(maker, 'font', 'serif');
     await choose(maker, 'font', 'typed');
     // The words on the front: a preset, then one row changed
+    // (choosing the handwriting turned the card to its back: the front's words are on the front)
+    if ((await maker.locator('[data-postcard-view]').getAttribute('data-postcard-side')) === 'back') {
+      await maker.getByRole('button', { name: 'Turn it over to see the front' }).click();
+    }
     await maker.locator('[data-postcard-preset="hello"]').click();
     await expect(maker.locator('[data-postcard-front-line="0"]')).toHaveValue('Hello from');
     await maker.locator('[data-postcard-front-line="2"]').fill('Café time');

@@ -61,13 +61,11 @@ test('opens the passport from Where to go next and from the country list', async
 
   await openMap(page);
   const list = await openTool(page, 'Country list', 'Countries');
-  // One of the list's buttons, two to a row since the photo scan and the capitals joined them:
-  // in the same column as "Tick several countries", the same size
+  // One of the list's buttons, the same height as "Tick several countries" beside it (the list's
+  // buttons share rows, so no longer the same column)
   const passport = list.getByRole('link', { name: 'Open passport' });
   const tick = list.getByRole('button', { name: 'Tick several countries' });
   const [a, b] = [await passport.boundingBox(), await tick.boundingBox()];
-  expect(Math.abs(a.x - b.x)).toBeLessThan(1);
-  expect(Math.abs(a.width - b.width)).toBeLessThan(1);
   expect(Math.abs(a.height - b.height)).toBeLessThan(1);
   await passport.click();
   await expect(page).toHaveURL(/\/maps\/map-home\/passport$/);

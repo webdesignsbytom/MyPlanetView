@@ -8,7 +8,7 @@ import { WORLD_VIEW } from '@/utils/shareCard/cardMapView';
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
 
 export const SAMPLE_CARDS = Object.freeze({
-  medal: { kicker: 'Silver medal', title: 'Malta', medal: 'silver', stats: [{ value: 2, label: 'Landmarks stamped' }, { value: 3, label: 'Landmarks in Malta' }] },
+  medal: { kicker: 'Silver medal', title: 'Malta', medal: 'silver', earned: '22 Dec 2026', person: 'Charlie', stats: [{ value: 2, label: 'Landmarks stamped' }, { value: 3, label: 'Landmarks in Malta' }] },
   map: {
     kicker: 'My travel map',
     title: 'Charlie & Alex’s travels',
@@ -25,20 +25,14 @@ export const SAMPLE_CARDS = Object.freeze({
 });
 
 export const DESIGNS = Object.freeze([
-  { id: 'night', name: 'Night atlas', note: 'Deep navy sky, gold foil, rays behind the picture.' },
-  { id: 'airmail', name: 'Airmail', note: 'Cream envelope with the red and navy border, a postmark and a stamp-edged picture.' },
-  { id: 'poster', name: 'Travel poster', note: 'Burgundy with a cream arched window and big gold figures.' },
-  { id: 'stamp', name: 'Passport stamp', note: 'Cream page, the picture inside a round rubber stamp in burgundy ink.' },
-  { id: 'watercolour', name: 'Watercolour', note: 'The card’s watercolour sea washed over the whole picture, a cream paper laid on it.' },
-  { id: 'boarding', name: 'Boarding pass', note: 'A ticket with notched sides, a perforation and a barcode stub for the numbers.' },
-  { id: 'deco', name: 'Art deco', note: 'Near-black navy, gold fan and stepped corners, the picture in a gold-ringed window.' },
-  { id: 'parchment', name: 'Old parchment', note: 'Sepia chart paper with a faint compass rose and brown ink.' },
-  { id: 'minimal', name: 'Minimal', note: 'Plain off-white, thin navy rules, big figures; the map on flat navy sea.' },
-  { id: 'polaroid', name: 'Polaroid', note: 'A tilted white-framed print on soft teal, the caption written under it.' },
-  { id: 'ticketNavy', name: 'Site ticket: navy', note: 'The site’s navy ticket: side punches, dashed gold line inside a fine gold edge, barcode, a stub for the numbers.', group: 'ticket' },
-  { id: 'ticketCream', name: 'Site ticket: cream', note: 'The same ticket in cream with navy words, laid on navy leather.', group: 'ticket' },
-  { id: 'ticketStub', name: 'Site ticket: torn stub', note: 'A navy ticket and its cream stub torn apart, the numbers on the stub.', group: 'ticket' },
-  { id: 'ticketWindow', name: 'Site ticket: admit one', note: 'Navy ticket with an ADMIT ONE band, the picture in a cream window with a dashed edge.', group: 'ticket' },
+  { id: 'ticketNavy', name: 'Site ticket: navy', note: 'The site’s navy ticket: side punches, dashed gold line inside a fine gold edge, barcode, a stub for the numbers.', group: 'ticket', kinds: ['map', 'year'] },
+  { id: 'ticketCream', name: 'Site ticket: cream', note: 'The same ticket in cream with navy words, laid on navy leather.', group: 'ticket', kinds: ['map', 'year'] },
+  { id: 'ticketStub', name: 'Site ticket: torn stub', note: 'A navy ticket and its cream stub torn apart, the numbers on the stub.', group: 'ticket', kinds: ['map', 'year'] },
+  { id: 'ticketWindowMap', name: 'Map ticket: admit one', note: 'The admit one ticket with the world in gold outline across its face, with the medal straight on the navy. Medal card only.', group: 'ticket', kinds: ['medal'] },
+  { id: 'ticketCreamMap', name: 'Map ticket: cream', note: 'The cream site ticket with the world in navy outline across its face. Medal card only.', group: 'ticket', kinds: ['medal'] },
+  { id: 'ticketNavyMap', name: 'Map ticket: navy', note: 'The navy site ticket with the world in gold outline across its face, under the medal and words. Medal card only: the map and year cards already have a map.', group: 'ticket', kinds: ['medal'] },
+  { id: 'ticketStubMap', name: 'Map ticket: torn stub', note: 'The torn navy ticket and cream stub, the world in gold outline across the ticket. Medal card only.', group: 'ticket', kinds: ['medal'] },
+  { id: 'ticketWindow', name: 'Site ticket: admit one', note: 'Navy ticket with an ADMIT ONE band, the picture straight on the navy.', group: 'ticket', kinds: ['map', 'year'] },
 ]);
 
 const rand = (seed) => {
@@ -53,16 +47,6 @@ const rand = (seed) => {
 };
 
 const THEMES = {
-  night: { ink: '#fdf3dc', sub: '#d9b96e', accent: '#e6c36f', muted: '#a9b8cc', rule: '#e6c36f', land: '#f5ecd6', landEdge: '#6c819b', sea: ['#16406e', '#0b2a4d'] },
-  airmail: { ink: '#0a2c50', sub: '#9c2a1c', accent: '#9c2a1c', muted: '#4b5b6c', rule: '#c9a35c', land: '#fdf9f1', landEdge: '#6f8399' },
-  poster: { ink: '#fbf3e3', sub: '#e6c36f', accent: '#e6c36f', muted: '#e9cfc4', rule: '#e6c36f', land: '#fdf9f1', landEdge: '#6f8399' },
-  stamp: { ink: '#0a2c50', sub: '#8d2418', accent: '#8d2418', muted: '#4b5b6c', rule: '#8d2418', land: '#fdf9f1', landEdge: '#6f8399' },
-  watercolour: { ink: '#0a2c50', sub: '#8a6a2c', accent: '#8a6a2c', muted: '#4b5b6c', rule: '#c9a35c', land: '#fdf9f1', landEdge: '#6f8399' },
-  boarding: { ink: '#0a2c50', sub: '#8a6a2c', accent: '#8a6a2c', muted: '#4b5b6c', rule: '#c9a35c', land: '#fdf9f1', landEdge: '#6f8399' },
-  deco: { ink: '#f6ecd0', sub: '#d8b45f', accent: '#d8b45f', muted: '#a9b8cc', rule: '#d8b45f', land: '#f5ecd6', landEdge: '#6c819b' },
-  parchment: { ink: '#4a2c14', sub: '#7a3b1c', accent: '#7a3b1c', muted: '#6b4d2e', rule: '#8a6a3c', land: '#f4e8c8', landEdge: '#7a5a30' },
-  minimal: { ink: '#0a2c50', sub: '#0a2c50', accent: '#0a2c50', muted: '#5b6b7c', rule: '#0a2c50', land: '#f7f1e3', landEdge: '#8798ab' },
-  polaroid: { ink: '#0a2c50', sub: '#2f6a6a', accent: '#2f6a6a', muted: '#2f4a5a', rule: '#2f6a6a', land: '#fdf9f1', landEdge: '#6f8399' },
 };
 
 function paper(ctx, w, h, colours) {
@@ -71,20 +55,6 @@ function paper(ctx, w, h, colours) {
   g.addColorStop(1, colours[1]);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
-}
-
-function cream(ctx, w, h) {
-  ctx.fillStyle = '#fbf3e3';
-  ctx.fillRect(0, 0, w, h);
-  ctx.save();
-  ctx.translate(w / 2, h / 2);
-  ctx.scale(1, h / w);
-  const shade = ctx.createRadialGradient(0, 0, w * 0.3, 0, 0, w * 0.8);
-  shade.addColorStop(0, 'rgba(241,225,195,0)');
-  shade.addColorStop(1, 'rgba(241,225,195,1)');
-  ctx.fillStyle = shade;
-  ctx.fillRect(-w, -w, w * 2, w * 2);
-  ctx.restore();
 }
 
 function grain(ctx, w, h, colour, count, seed) {
@@ -105,19 +75,19 @@ function spaced(ctx, text, spacing, fn) {
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 }
 
-function heading(ctx, layout, t, { kicker, title, tagline, big = false, y = null }) {
+function heading(ctx, layout, t, { kicker, title, tagline, big = false, y = null, titleMax = null, titleDy = null, taglineDy = 70 }) {
   const mid = layout.width / 2;
   const ky = y ?? layout.kickerY;
   ctx.fillStyle = t.sub;
   spaced(ctx, kicker, 7, (text) => fittedText(ctx, text, { x: mid, y: ky, width: layout.width - 220, max: 28, min: 18, family: 'Gelasio', weight: '700' }));
   ctx.fillStyle = t.ink;
-  fittedText(ctx, title, { x: mid, y: ky + (big ? 190 : 92), width: layout.width - 180, max: big ? 230 : 84, min: 40, family: 'Gelasio', weight: '700' });
-  let bottom = ky + (big ? 190 : 92);
+  fittedText(ctx, title, { x: mid, y: ky + (titleDy ?? (big ? 190 : 92)), width: t.titleWidth ?? layout.width - 180, max: titleMax ?? (big ? 230 : 84), min: 40, family: 'Gelasio', weight: '700' });
+  let bottom = ky + (titleDy ?? (big ? 190 : 92));
   if (tagline) {
     ctx.fillStyle = t.sub;
     ctx.font = 'italic 400 40px Gelasio';
-    ctx.fillText(tagline, mid, bottom + 70);
-    bottom += 70;
+    ctx.fillText(tagline, mid, bottom + taglineDy);
+    bottom += taglineDy;
   }
   return bottom;
 }
@@ -135,11 +105,6 @@ function stats(ctx, layout, t, { top, items, figure = 112, dividers = true }) {
     ctx.fillStyle = t.muted;
     spaced(ctx, s.label, 3, (text) => fittedText(ctx, text, { x, y: top + 156, width: column - 30, max: 24, min: 16, family: 'Gelasio', weight: '700' }));
   });
-}
-
-function site(ctx, layout, t) {
-  ctx.fillStyle = t.sub;
-  spaced(ctx, DISPLAY_BUSINESS_URL, 3, (text) => fittedText(ctx, text, { x: layout.width / 2, y: layout.siteLineY, width: layout.width - 200, max: 32, min: 22, family: 'Gelasio', weight: '700' }));
 }
 
 function drawMedalIn(ctx, box, picture) {
@@ -177,6 +142,31 @@ function pictureSlot(layout, kind) {
 // ---- The site's ticket look (styles/stubTicket.css, bucketList.css .bucket-ticket): a navy (or
 // cream) ticket with half-circle punches at its sides, a fine gold edge, a dashed gold line
 // just inside it, a barcode strip, and a stub cut off by a perforation
+
+// A big world map in outline behind a ticket, the background colour showing as a card under it
+// (22 Dec 2026, the user's wish): fine lines and the faintest fill, cropped by the card's edges
+// One place and size for the background map, which the ticket's own map shares so the two line up
+function backdropBox(w, h) {
+  const width = w * 1.55;
+  return { x: (w - width) / 2, y: h / 2 - (width / 1000) * 235, width, height: (width / 1000) * 470 };
+}
+
+function mapBackdrop(ctx, w, h, line, fill) {
+  const box = backdropBox(w, h);
+  const palette = { ...CARD_MAP_LOOK.palette, land: fill, landEdge: line, ice: fill, iceEdge: line, brown: line };
+  drawMap(ctx, { box, highlight: new Set(), splitUk: false, colours: {}, withAntarctica: false, view: null, detail: null, palette, seaPainter: () => {}, radius: 0, edgeWidth: 2.2, frameWidth: 0 });
+}
+
+const YEAR_HEAD = { titleMax: 150, titleDy: 128, taglineDy: 56 };
+// A medal card's name line under the medal: "Awarded to" in small gold capitals, the person's name big
+const NAME_ROOM = 96;
+function nameLine(ctx, t, { x, y, width, name }) {
+  ctx.fillStyle = t.sub;
+  spaced(ctx, 'Awarded to', 5, (text) => fittedText(ctx, text, { x, y: y - 46, width, max: 20, min: 14, family: 'Gelasio', weight: '700' }));
+  ctx.fillStyle = t.ink;
+  fittedText(ctx, name, { x, y, width, max: 46, min: 28, family: 'Gelasio', weight: '700' });
+}
+
 function ticketPath(ctx, x, y, w, h, r, py, pr) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -258,34 +248,57 @@ function perforation(ctx, x1, x2, y, colour) {
 }
 
 const TICKET_LOOKS = {
-  navy: { bg: ['#fbf3e3', '#f1e1c3'], from: '#17436f', to: '#081f3a', ink: '#fdf3dc', sub: '#e6c36f', muted: '#b9c6d8', rule: '#c9a35c', land: '#f5ecd6', landEdge: '#6c819b', perf: '#c9a35c', accent: '#e6c36f' },
-  cream: { bg: ['#16406e', '#0a2c50'], from: '#fffaf0', to: '#f1e1c3', ink: '#0a2c50', sub: '#8a6a2c', muted: '#4b5b6c', rule: '#c9a35c', land: '#fdf9f1', landEdge: '#6f8399', perf: '#b8a37a', accent: '#8a6a2c' },
-  stub: { bg: ['#efe2c6', '#e2d0a8'], from: '#17436f', to: '#081f3a', ink: '#fdf3dc', sub: '#e6c36f', muted: '#b9c6d8', rule: '#c9a35c', land: '#f5ecd6', landEdge: '#6c819b', perf: '#c9a35c', accent: '#e6c36f' },
-  window: { bg: ['#7d1f17', '#4d100c'], from: '#17436f', to: '#081f3a', ink: '#fdf3dc', sub: '#e6c36f', muted: '#b9c6d8', rule: '#c9a35c', land: '#fdf9f1', landEdge: '#6f8399', perf: '#c9a35c', accent: '#e6c36f' },
+  navy: { siteInk: '#8a6a2c', mapLine: 'rgba(10,44,80,0.42)', mapFill: 'rgba(10,44,80,0.05)', bg: ['#fbf3e3', '#f1e1c3'], from: '#17436f', to: '#081f3a', ink: '#fdf3dc', sub: '#e6c36f', muted: '#b9c6d8', rule: '#c9a35c', land: '#f5ecd6', landEdge: '#6c819b', perf: '#c9a35c', accent: '#e6c36f' },
+  cream: { siteInk: '#e6c36f', mapLine: 'rgba(230,195,111,0.45)', mapFill: 'rgba(230,195,111,0.06)', bg: ['#16406e', '#0a2c50'], from: '#fffaf0', to: '#f1e1c3', ink: '#0a2c50', sub: '#8a6a2c', muted: '#4b5b6c', rule: '#c9a35c', land: '#fdf9f1', landEdge: '#6f8399', perf: '#b8a37a', accent: '#8a6a2c' },
+  stub: { siteInk: '#8a6a2c', mapLine: 'rgba(10,44,80,0.42)', mapFill: 'rgba(10,44,80,0.05)', bg: ['#efe2c6', '#e2d0a8'], from: '#17436f', to: '#081f3a', ink: '#fdf3dc', sub: '#e6c36f', muted: '#b9c6d8', rule: '#c9a35c', land: '#f5ecd6', landEdge: '#6c819b', perf: '#c9a35c', accent: '#e6c36f' },
+  window: { siteInk: '#e6c36f', mapLine: 'rgba(230,195,111,0.45)', mapFill: 'rgba(230,195,111,0.06)', bg: ['#7d1f17', '#4d100c'], from: '#17436f', to: '#081f3a', ink: '#fdf3dc', sub: '#e6c36f', muted: '#b9c6d8', rule: '#c9a35c', land: '#fdf9f1', landEdge: '#6f8399', perf: '#c9a35c', accent: '#e6c36f' },
 };
+
+
+TICKET_LOOKS.windowMap = { ...TICKET_LOOKS.window, faceLine: 'rgba(230,195,111,0.34)', faceFill: 'rgba(230,195,111,0.06)' };
+TICKET_LOOKS.navyMap = { ...TICKET_LOOKS.navy, faceLine: 'rgba(230,195,111,0.34)', faceFill: 'rgba(230,195,111,0.06)' };
+TICKET_LOOKS.creamMap = { ...TICKET_LOOKS.cream, faceLine: 'rgba(10,44,80,0.26)', faceFill: 'rgba(10,44,80,0.05)' };
+TICKET_LOOKS.stubMap = { ...TICKET_LOOKS.stub, faceLine: 'rgba(230,195,111,0.34)', faceFill: 'rgba(230,195,111,0.06)' };
+
+// The world in outline across a ticket's face, cut to its shape, under what's drawn next
+function mapOnTicket(ctx, L, { x, y, w, h, py, pr }) {
+  if (!L.faceLine) return;
+  ctx.save();
+  ticketPath(ctx, x, y, w, h, 26, py, pr);
+  ctx.clip();
+  const box = backdropBox(ctx.canvas.width, ctx.canvas.height);
+  const palette = { ...CARD_MAP_LOOK.palette, land: L.faceFill, landEdge: L.faceLine, ice: L.faceFill, iceEdge: L.faceLine, brown: L.faceLine };
+  drawMap(ctx, { box, highlight: new Set(), splitUk: false, colours: {}, withAntarctica: false, view: null, detail: null, palette, seaPainter: () => {}, radius: 0, edgeWidth: 2, frameWidth: 0 });
+  ctx.restore();
+}
 
 function ticketCard(ctx, layout, kind, card, extras, look) {
   const L = TICKET_LOOKS[look];
   const { width: w, height: h } = layout;
   const story = layout.id === 'story';
-  const t = { ink: L.ink, sub: L.sub, muted: L.muted, rule: L.rule, accent: L.accent, land: L.land, landEdge: L.landEdge };
+  const t = { ink: L.ink, sub: L.sub, muted: L.muted, rule: L.rule, accent: L.accent, land: L.land, landEdge: L.landEdge, titleWidth: w - 168 - 110 };
   paper(ctx, w, h, L.bg);
   grain(ctx, w, h, '#000000', 160, 31);
-  const x = 56;
-  const tw = w - 112;
-  const top = story ? 200 : 50;
-  const bottom = h - (story ? 200 : 50);
-  const statsTop = layout.siteLineY - 64 - 178 + 10;
+  mapBackdrop(ctx, w, h, L.mapLine, L.mapFill);
+  const x = 84;
+  const tw = w - 168;
+  const top = story ? 250 : 150;
+  const bottom = h - (story ? 340 : 170);
+  const statsTop = bottom - 200;
   const perf = statsTop - 24;
-  const ticketNo = `Nº ${kind === 'medal' ? '0017' : kind === 'map' ? '0025' : '2025'}`;
+  // The corner's words: a medal's date earned, else how many countries the card counts (a map's
+  // all, a year's from that year)
+  const countries = card.highlight?.length ?? 0;
+  const ticketNo = kind === 'medal' ? card.earned.toUpperCase() : `${countries} ${countries === 1 ? 'COUNTRY' : 'COUNTRIES'}`;
   const stripY = top + 64;
-  const stripInk = look === 'cream' ? '#0a2c50' : '#e6c36f';
+  const stripInk = look.startsWith('cream') ? '#0a2c50' : '#e6c36f';
 
-  if (look === 'stub') {
+  if (look === 'stub' || look === 'stubMap') {
     // Two pieces torn apart: the main ticket and its stub below
     const gap = 26;
     const mainH = perf - top - gap / 2 + 12;
     drawTicket(ctx, { x, y: top, w: tw, h: mainH, from: L.from, to: L.to, py: top + mainH - 70, pr: 26 });
+    mapOnTicket(ctx, L, { x, y: top, w: tw, h: mainH, py: top + mainH - 70, pr: 26 });
     const stubTop = top + mainH + gap;
     drawTicket(ctx, { x, y: stubTop, w: tw, h: bottom - stubTop, from: '#fffaf0', to: '#f1e1c3', py: stubTop + (bottom - stubTop) / 2, pr: 22, dash: 'rgba(138,106,44,0.6)' });
     barcode(ctx, x + 60, stripY - 20, 250, 38, 5, L.sub);
@@ -294,19 +307,21 @@ function ticketCard(ctx, layout, kind, card, extras, look) {
     ctx.font = '700 26px Gelasio';
     ctx.fillText(ticketNo, x + tw - 60, stripY + 8);
     ctx.textAlign = 'center';
-    heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year', y: top + 130 });
+    heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year', y: top + 130, ...(kind === 'year' ? YEAR_HEAD : { titleDy: 72 }) });
     const slot = pictureSlot(layout, kind);
-    const sTop = Math.max(slot.top + 20, top + (kind === 'year' ? 330 : 240));
-    const avail = top + mainH - 100 - sTop;
+    const sTop = Math.max(slot.top + 20, top + (kind === 'year' ? 350 : kind === 'medal' ? 285 : 240));
+    const avail = top + mainH - 100 - sTop - (kind === 'medal' ? NAME_ROOM : 0);
     picture(ctx, kind, { x: x + 50, y: sTop, width: tw - 100, height: Math.min(slot.height, avail) }, card, extras, t, { radius: 18 });
-    stats(ctx, layout, { ...t, ink: '#0a2c50', muted: '#4b5b6c', rule: '#c9a35c' }, { top: stubTop + (bottom - stubTop) / 2 - 112, items: card.stats, figure: 84 });
+    if (kind === 'medal') nameLine(ctx, t, { x: w / 2, y: top + mainH - 100, width: tw - 140, name: card.person });
+    stats(ctx, layout, { ...t, ink: '#0a2c50', muted: '#4b5b6c', rule: '#c9a35c' }, { top: stubTop + (bottom - stubTop) / 2 - 100, items: card.stats, figure: 90 });
     ctx.fillStyle = '#8a6a2c';
-    spaced(ctx, DISPLAY_BUSINESS_URL, 3, (text) => fittedText(ctx, text, { x: w / 2, y: bottom - 22, width: tw - 120, max: 24, min: 18, family: 'Gelasio', weight: '700' }));
+    spaced(ctx, DISPLAY_BUSINESS_URL, 3, (text) => fittedText(ctx, text, { x: w / 2, y: bottom + (layout.id === 'story' ? 70 : 78), width: tw - 140, max: 30, min: 18, family: 'Gelasio', weight: '700' }));
     return;
   }
 
   // One ticket with a stub punched off at the perforation
   drawTicket(ctx, { x, y: top, w: tw, h: bottom - top, from: L.from, to: L.to, py: perf, pr: 28 });
+  mapOnTicket(ctx, L, { x, y: top, w: tw, h: bottom - top, py: perf, pr: 28 });
   perforation(ctx, x + 40, x + tw - 40, perf, L.perf);
   barcode(ctx, x + 60, stripY - 20, 250, 38, 5, stripInk);
   ctx.fillStyle = stripInk;
@@ -315,614 +330,85 @@ function ticketCard(ctx, layout, kind, card, extras, look) {
   ctx.fillText(ticketNo, x + tw - 60, stripY + 8);
   ctx.textAlign = 'center';
 
-  if (look === 'window') {
+  if (look === 'window' || look === 'windowMap') {
     ctx.fillStyle = '#e6c36f';
     spaced(ctx, 'Admit one', 10, (text) => fittedText(ctx, text, { x: w / 2, y: stripY + 62, width: tw - 200, max: 34, min: 22, family: 'Gelasio', weight: '700' }));
-    heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year', y: top + 195 });
+    heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year', y: top + 172, ...(kind === 'year' ? YEAR_HEAD : { titleDy: 72 }) });
     const slot = pictureSlot(layout, kind);
-    const winTop = Math.max(slot.top + 30, top + (kind === 'year' ? 425 : 315));
-    const winH = Math.min(kind === 'medal' ? slot.height : 440, perf - 50 - winTop);
+    const winTop = Math.max(slot.top + 30, top + (kind === 'year' ? 395 : kind === 'medal' ? 320 : 290));
+    const winH = Math.min(kind === 'medal' ? slot.height : 440, perf - 50 - winTop - (kind === 'medal' ? NAME_ROOM : 0));
     const win = { x: x + 50, y: winTop, width: tw - 100, height: winH };
-    ctx.fillStyle = '#fbf3e3';
-    roundedRectPath(ctx, win.x, win.y, win.width, win.height, 18);
-    ctx.fill();
-    ctx.save();
-    ctx.strokeStyle = '#8a6a2c';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([9, 7]);
-    roundedRectPath(ctx, win.x + 10, win.y + 10, win.width - 20, win.height - 20, 10);
-    ctx.stroke();
-    ctx.restore();
-    if (kind === 'medal') drawMedalIn(ctx, { x: win.x, y: win.y + 16, width: win.width, height: win.height - 28 }, extras.medalPicture);
-    else drawWorld(ctx, { x: win.x + 24, y: win.y + (win.height - ((win.width - 48) / 1000) * 470) / 2, width: win.width - 48, height: ((win.width - 48) / 1000) * 470 }, card, extras.shown, t, 8);
+    // No cream window and no glow: the medal or the map sits straight on the navy ticket
+    if (kind === 'medal') drawMedalIn(ctx, { x: win.x, y: win.y, width: win.width, height: win.height }, extras.medalPicture);
+    else drawWorld(ctx, { x: win.x, y: win.y + (win.height - (win.width / 1000) * 470) / 2, width: win.width, height: (win.width / 1000) * 470 }, card, extras.shown, t, 18);
   } else {
-    heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year', y: top + 130 });
+    heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year', y: top + 130, ...(kind === 'year' ? YEAR_HEAD : { titleDy: 72 }) });
     const slot = pictureSlot(layout, kind);
-    const sTop = Math.max(slot.top + 20, top + (kind === 'year' ? 330 : 240));
-    const avail = perf - 40 - sTop;
-    if (kind === 'medal') {
-      const g = ctx.createRadialGradient(w / 2, sTop + avail * 0.6, 10, w / 2, sTop + avail * 0.6, 360);
-      g.addColorStop(0, look === 'navy' ? 'rgba(230,195,111,0.28)' : 'rgba(201,163,92,0.25)');
-      g.addColorStop(1, 'rgba(230,195,111,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(x, sTop - 40, tw, avail + 80);
-    }
+    const sTop = Math.max(slot.top + 20, top + (kind === 'year' ? 350 : kind === 'medal' ? 285 : 240));
+    const avail = perf - 40 - sTop - (kind === 'medal' ? NAME_ROOM : 0);
     picture(ctx, kind, { x: x + 50, y: sTop, width: tw - 100, height: Math.min(slot.height, avail) }, card, extras, t, { radius: 18 });
   }
+  if (kind === 'medal') nameLine(ctx, t, { x: w / 2, y: perf - 36, width: tw - 140, name: card.person });
   stats(ctx, layout, t, { top: statsTop, items: card.stats, figure: 100 });
-  ctx.fillStyle = L.sub;
-  spaced(ctx, DISPLAY_BUSINESS_URL, 3, (text) => fittedText(ctx, text, { x: w / 2, y: layout.siteLineY, width: tw - 140, max: 28, min: 18, family: 'Gelasio', weight: '700' }));
+  ctx.fillStyle = L.siteInk;
+  spaced(ctx, DISPLAY_BUSINESS_URL, 3, (text) => fittedText(ctx, text, { x: w / 2, y: bottom + (story ? 70 : 78), width: tw - 140, max: 30, min: 18, family: 'Gelasio', weight: '700' }));
 }
 
 const DRAW = {
-  night(ctx, layout, kind, card, extras) {
-    const t = THEMES.night;
-    const { width: w, height: h } = layout;
-    paper(ctx, w, h, t.sea);
-    // Stars
-    const r = rand(5);
-    ctx.fillStyle = '#fdf3dc';
-    for (let i = 0; i < 160; i++) {
-      ctx.globalAlpha = 0.15 + r() * 0.6;
-      ctx.beginPath();
-      ctx.arc(r() * w, r() * h, 0.6 + r() * 1.8, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    const pictureH = kind === 'year' ? 470 : kind === 'map' ? 470 : layout.id === 'story' ? 800 : 640;
-    const stripTop = layout.contentTop + 20;
-    const bottomRoom = layout.siteLineY - 80 - 178;
-    const top = layout.id === 'story' ? stripTop + 140 : stripTop + (kind === 'medal' ? 20 : 40);
-    const cy = top + pictureH / 2;
-    // Rays behind the picture
-    ctx.save();
-    ctx.translate(w / 2, cy);
-    for (let i = 0; i < 36; i++) {
-      ctx.rotate((Math.PI * 2) / 36);
-      const g = ctx.createLinearGradient(0, 0, 0, -w * 0.8);
-      g.addColorStop(0, 'rgba(230,195,111,0.30)');
-      g.addColorStop(1, 'rgba(230,195,111,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(-14, 0);
-      ctx.lineTo(14, 0);
-      ctx.lineTo(60, -w * 0.8);
-      ctx.lineTo(-60, -w * 0.8);
-      ctx.fill();
-    }
-    ctx.restore();
-    // Foil frame
-    ctx.strokeStyle = t.accent;
-    ctx.lineWidth = 3;
-    roundedRectPath(ctx, 34, 34, w - 68, h - 68, 44);
-    ctx.stroke();
-    ctx.lineWidth = 1.5;
-    roundedRectPath(ctx, 46, 46, w - 92, h - 92, 34);
-    ctx.stroke();
-    heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year' });
-    if (kind === 'medal') {
-      const glow = ctx.createRadialGradient(w / 2, cy + 60, 20, w / 2, cy + 60, 340);
-      glow.addColorStop(0, 'rgba(255,236,170,0.55)');
-      glow.addColorStop(1, 'rgba(255,236,170,0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, cy - 300, w, 700);
-    }
-    picture(ctx, kind, { x: 70, y: top + (kind === 'year' ? 150 : 0), width: w - 140, height: pictureH }, card, extras, t, { radius: 28 });
-    stats(ctx, layout, t, { top: layout.siteLineY - 64 - 178 + (bottomRoom < 0 ? 0 : 0), items: card.stats });
-    site(ctx, layout, t);
-  },
-
-  airmail(ctx, layout, kind, card, extras) {
-    const t = THEMES.airmail;
-    const { width: w, height: h } = layout;
-    cream(ctx, w, h);
-    grain(ctx, w, h, '#b79b64', 300, 3);
-    // Airmail border: slanted red and navy stripes round the edge
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, w, h);
-    ctx.rect(46, 46, w - 92, h - 92);
-    ctx.clip('evenodd');
-    const stripe = 46;
-    for (let x = -h; x < w + h; x += stripe * 2) {
-      ctx.fillStyle = '#b3261e';
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x + stripe, 0);
-      ctx.lineTo(x + stripe + h, h);
-      ctx.lineTo(x + h, h);
-      ctx.fill();
-      ctx.fillStyle = '#0a2c50';
-      ctx.beginPath();
-      ctx.moveTo(x + stripe, 0);
-      ctx.lineTo(x + stripe * 2, 0);
-      ctx.lineTo(x + stripe * 2 + h, h);
-      ctx.lineTo(x + stripe + h, h);
-      ctx.fill();
-    }
-    ctx.restore();
-    ctx.fillStyle = '#fbf3e3';
-    ctx.fillRect(0, 0, 0, 0);
-    ctx.strokeStyle = '#fbf3e3';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(46, 46, w - 92, h - 92);
-    heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year', y: layout.kickerY + 14 });
-    const pictureH = kind === 'medal' ? (layout.id === 'story' ? 720 : 560) : 470;
-    const top = layout.contentTop + (layout.id === 'story' ? 150 : 40) + (kind === 'year' ? 170 : 0);
-    // The stamp: a white perforated card holding the picture
-    const sx = 130;
-    const sw = w - 260;
-    const sh = pictureH + 70;
-    ctx.save();
-    ctx.shadowColor = 'rgba(10,44,80,0.3)';
-    ctx.shadowBlur = 22;
-    ctx.shadowOffsetY = 8;
-    ctx.fillStyle = '#fffdf7';
-    ctx.fillRect(sx, top, sw, sh);
-    ctx.restore();
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = '#fbf3e3';
-    const hole = 11;
-    for (let x = sx + 4; x < sx + sw; x += 30) {
-      ctx.beginPath();
-      ctx.arc(x, top, hole / 1.2, 0, Math.PI * 2);
-      ctx.arc(x, top + sh, hole / 1.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    for (let y = top + 4; y < top + sh; y += 30) {
-      ctx.beginPath();
-      ctx.arc(sx, y, hole / 1.2, 0, Math.PI * 2);
-      ctx.arc(sx + sw, y, hole / 1.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.strokeStyle = '#c9a35c';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(sx + 24, top + 24, sw - 48, sh - 48);
-    picture(ctx, kind, { x: sx + 40, y: top + 35, width: sw - 80, height: pictureH }, card, extras, t, { radius: 4 });
-    // Postmark
-    const pm = { x: sx + sw - 30, y: top + 6 };
-    ctx.save();
-    ctx.translate(pm.x, pm.y);
-    ctx.rotate(-0.22);
-    ctx.globalAlpha = 0.72;
-    ctx.strokeStyle = '#7d2418';
-    ctx.fillStyle = '#7d2418';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(0, 0, 78, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, 66, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.font = '700 17px Gelasio';
-    ctx.fillText('MY PLANET VIEW', 0, -14);
-    ctx.fillText('22 DEC 2026', 0, 20);
-    ctx.lineWidth = 3;
-    for (let i = 0; i < 4; i++) {
-      ctx.beginPath();
-      ctx.moveTo(-250, -30 + i * 18);
-      ctx.bezierCurveTo(-200, -50 + i * 18, -160, -10 + i * 18, -90, -30 + i * 18);
-      ctx.stroke();
-    }
-    ctx.restore();
-    stats(ctx, layout, t, { top: layout.siteLineY - 64 - 178 + 10, items: card.stats });
-    ctx.fillStyle = t.sub;
-    site(ctx, layout, t);
-  },
-
-  poster(ctx, layout, kind, card, extras) {
-    const t = THEMES.poster;
-    const { width: w, height: h } = layout;
-    paper(ctx, w, h, ['#7d1f17', '#4d100c']);
-    grain(ctx, w, h, '#fbe9c8', 360, 8);
-    ctx.strokeStyle = t.accent;
-    ctx.lineWidth = 3;
-    roundedRectPath(ctx, 34, 34, w - 68, h - 68, 8);
-    ctx.stroke();
-    ctx.lineWidth = 1.5;
-    roundedRectPath(ctx, 52, 52, w - 104, h - 104, 4);
-    ctx.stroke();
-    // The arched window
-    const story = layout.id === 'story';
-    const arch = { x: 150, y: layout.contentTop + (story ? 150 : 40) + (kind === 'year' ? 150 : 0), width: w - 300, height: kind === 'medal' ? (story ? 800 : 640) : 470 };
-    heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year' });
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(arch.x, arch.y + arch.height);
-    ctx.lineTo(arch.x, arch.y + arch.width / 2);
-    ctx.arc(arch.x + arch.width / 2, arch.y + arch.width / 2, arch.width / 2, Math.PI, 0);
-    ctx.lineTo(arch.x + arch.width, arch.y + arch.height);
-    ctx.closePath();
-    const window = ctx.createLinearGradient(0, arch.y, 0, arch.y + arch.height);
-    window.addColorStop(0, '#fff6dc');
-    window.addColorStop(1, '#f0dcae');
-    ctx.fillStyle = window;
-    ctx.fill();
-    ctx.lineWidth = 8;
-    ctx.strokeStyle = t.accent;
-    ctx.stroke();
-    ctx.clip();
-    if (kind === 'medal') {
-      drawMedalIn(ctx, { x: arch.x, y: arch.y + 70, width: arch.width, height: arch.height - 90 }, extras.medalPicture);
-    } else {
-      const mapBox = { x: arch.x + 12, y: arch.y + arch.height - 440, width: arch.width - 24, height: 420 };
-      mapBox.height = Math.min(mapBox.height, ((mapBox.width / 1000) * 470));
-      mapBox.y = arch.y + arch.height - mapBox.height - 10;
-      drawWorld(ctx, mapBox, card, extras.shown, t, 0);
-    }
-    ctx.restore();
-    ctx.fillStyle = t.ink;
-    stats(ctx, layout, { ...t, ink: '#e6c36f' }, { top: layout.siteLineY - 64 - 178 + 10, items: card.stats });
-    site(ctx, layout, t);
-  },
-
-  stamp(ctx, layout, kind, card, extras) {
-    const t = THEMES.stamp;
-    const { width: w, height: h } = layout;
-    cream(ctx, w, h);
-    // Faint guilloche lines like a passport page
-    ctx.strokeStyle = 'rgba(138,106,44,0.10)';
-    ctx.lineWidth = 1.4;
-    for (let k = 0; k < 14; k++) {
-      ctx.beginPath();
-      for (let x = 0; x <= w; x += 8) {
-        const y = h / 2 + Math.sin(x / 70 + k * 0.45) * (60 + k * 24) * Math.sin(k + 1);
-        if (x) ctx.lineTo(x, y);
-        else ctx.moveTo(x, y);
-      }
-      ctx.stroke();
-    }
-    ctx.strokeStyle = '#c9a35c';
-    ctx.lineWidth = 3;
-    roundedRectPath(ctx, 34, 34, w - 68, h - 68, 44);
-    ctx.stroke();
-    ctx.lineWidth = 1.5;
-    roundedRectPath(ctx, 46, 46, w - 92, h - 92, 34);
-    ctx.stroke();
-    heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year' });
-    const story = layout.id === 'story';
-    const size = kind === 'medal' ? (story ? 800 : 640) : kind === 'year' ? 470 : 600;
-    const cy = layout.contentTop + (kind === 'year' ? 230 : 40) + (story ? 170 : 0) + size / 2;
-    const cx = w / 2;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(-0.06);
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    ctx.beginPath();
-    ctx.arc(0, 0, size / 2 - 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(0, 0, size / 2 - 40, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.rotate(0.06);
-    ctx.translate(-cx, -cy);
-    if (kind === 'medal') {
-      drawMedalIn(ctx, { x: cx - size / 2, y: cy - size / 2 + 20, width: size, height: size - 30 }, extras.medalPicture);
-    } else {
-      const mapBox = { x: cx - size / 2 - 60, y: cy - 150, width: size + 120, height: 300 };
-      mapBox.height = (mapBox.width / 1000) * 470;
-      mapBox.y = cy - mapBox.height / 2;
-      drawWorld(ctx, mapBox, card, extras.shown, t, 0);
-    }
-    ctx.restore();
-    // The ink ring, with lettering round it
-    ctx.globalAlpha = 0.85;
-    ctx.strokeStyle = t.accent;
-    ctx.fillStyle = t.accent;
-    ctx.lineWidth = 9;
-    ctx.beginPath();
-    ctx.arc(0, 0, size / 2 - 6, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(0, 0, size / 2 - 40, 0, Math.PI * 2);
-    ctx.stroke();
-    const ring = `${DISPLAY_BUSINESS_URL.toUpperCase()}  ·  ${kind === 'medal' ? 'COLLECTION COMPLETE' : kind === 'year' ? 'YEAR IN TRAVEL' : 'MY TRAVEL MAP'}  ·  `;
-    ctx.font = '700 24px Gelasio';
-    const radius = size / 2 - 23;
-    const repeated = ring;
-    const step = (Math.PI * 2) / repeated.length;
-    for (let i = 0; i < repeated.length; i++) {
-      ctx.save();
-      ctx.rotate(i * step - Math.PI / 2);
-      ctx.translate(0, -radius);
-      ctx.fillText(repeated[i], 0, 8);
-      ctx.restore();
-    }
-    ctx.restore();
-    ctx.globalAlpha = 1;
-    stats(ctx, layout, t, { top: layout.siteLineY - 64 - 178 + 10, items: card.stats });
-    site(ctx, layout, t);
-  },
-
-  watercolour(ctx, layout, kind, card, extras) {
-    const t = THEMES.watercolour;
-    const { width: w, height: h } = layout;
-    paintWatercolour(ctx, { x: 0, y: 0, width: w, height: h }, { seed: 41 });
-    ctx.save();
-    ctx.shadowColor = 'rgba(10,44,80,0.35)';
-    ctx.shadowBlur = 40;
-    ctx.shadowOffsetY = 14;
-    ctx.fillStyle = '#fbf3e3';
-    roundedRectPath(ctx, 70, 70, w - 140, h - 140, 36);
-    ctx.fill();
-    ctx.restore();
-    ctx.strokeStyle = '#c9a35c';
-    ctx.lineWidth = 2;
-    roundedRectPath(ctx, 90, 90, w - 180, h - 180, 26);
-    ctx.stroke();
-    heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year', y: layout.kickerY + 10 });
-    const slot = pictureSlot(layout, kind);
-    picture(ctx, kind, { x: 120, y: slot.top, width: w - 240, height: slot.height }, card, extras, t, { radius: 22 });
-    stats(ctx, layout, t, { top: layout.siteLineY - 64 - 178 + 10, items: card.stats });
-    site(ctx, layout, t);
-  },
-
-  boarding(ctx, layout, kind, card, extras) {
-    const t = THEMES.boarding;
-    const { width: w, height: h } = layout;
-    paper(ctx, w, h, ['#16406e', '#0a2c50']);
-    grain(ctx, w, h, '#ffffff', 200, 12);
-    const x = 60;
-    const y = 90;
-    const tw = w - 120;
-    const th = h - 180;
-    const perf = layout.siteLineY - 64 - 178 - 20;
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.4)';
-    ctx.shadowBlur = 30;
-    ctx.shadowOffsetY = 12;
-    ctx.fillStyle = '#fbf3e3';
-    roundedRectPath(ctx, x, y, tw, th, 28);
-    ctx.fill();
-    ctx.restore();
-    // Notches
-    ctx.fillStyle = '#12365f';
-    for (const nx of [x, x + tw]) {
-      ctx.beginPath();
-      ctx.arc(nx, perf, 30, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.strokeStyle = '#b8a37a';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([14, 12]);
-    ctx.beginPath();
-    ctx.moveTo(x + 40, perf);
-    ctx.lineTo(x + tw - 40, perf);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    // Navy band
-    ctx.save();
-    roundedRectPath(ctx, x, y, tw, 84, 28);
-    ctx.clip();
-    ctx.fillStyle = '#0a2c50';
-    ctx.fillRect(x, y, tw, 84);
-    ctx.restore();
-    ctx.fillStyle = '#e6c36f';
-    spaced(ctx, 'Boarding pass', 8, (text) => fittedText(ctx, text, { x: w / 2, y: y + 54, width: tw - 120, max: 30, min: 20, family: 'Gelasio', weight: '700' }));
-    heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year', y: y + 160 });
-    const slot = pictureSlot(layout, kind);
-    const top = slot.top + 40;
-    const hh = Math.min(slot.height, perf - top - 30);
-    picture(ctx, kind, { x: x + 50, y: top, width: tw - 100, height: hh }, card, extras, t, { radius: 18 });
-    stats(ctx, layout, t, { top: perf + 20, items: card.stats, figure: 96 });
-    // Barcode
-    const r = rand(77);
-    ctx.fillStyle = '#0a2c50';
-    let bx = x + 120;
-    while (bx < x + tw - 120) {
-      const bw = 2 + Math.floor(r() * 5);
-      ctx.fillRect(bx, layout.siteLineY - 56, bw, 34);
-      bx += bw + 2 + Math.floor(r() * 4);
-    }
-    site(ctx, layout, t);
-  },
-
-  deco(ctx, layout, kind, card, extras) {
-    const t = THEMES.deco;
-    const { width: w, height: h } = layout;
-    paper(ctx, w, h, ['#10243a', '#060f1a']);
-    // Gold fan rising from the foot
-    ctx.save();
-    ctx.translate(w / 2, h + 40);
-    ctx.strokeStyle = 'rgba(216,180,95,0.22)';
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 28; i++) {
-      const a = Math.PI + (i / 27) * Math.PI;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(a) * h * 1.1, Math.sin(a) * h * 1.1);
-      ctx.stroke();
-    }
-    for (let k = 1; k <= 6; k++) {
-      ctx.beginPath();
-      ctx.arc(0, 0, k * 150, Math.PI, 0);
-      ctx.stroke();
-    }
-    ctx.restore();
-    // Stepped corner frame
-    ctx.strokeStyle = t.accent;
-    ctx.lineWidth = 4;
-    const m = 44;
-    const c = 60;
-    ctx.beginPath();
-    ctx.moveTo(m + c, m); ctx.lineTo(w - m - c, m); ctx.lineTo(w - m - c, m + 14); ctx.lineTo(w - m, m + 14 + 0); ctx.lineTo(w - m, m + c);
-    ctx.moveTo(w - m, h - m - c); ctx.lineTo(w - m, h - m - 14); ctx.lineTo(w - m - c, h - m - 14); ctx.lineTo(w - m - c, h - m); ctx.lineTo(m + c, h - m);
-    ctx.moveTo(m + c, h - m); ctx.lineTo(m + c, h - m - 14); ctx.lineTo(m, h - m - 14); ctx.lineTo(m, h - m - c);
-    ctx.moveTo(m, m + c); ctx.lineTo(m, m + 14); ctx.lineTo(m + c, m + 14); ctx.lineTo(m + c, m);
-    ctx.stroke();
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(m + 22, m + 22, w - 2 * m - 44, h - 2 * m - 44);
-    heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year' });
-    const slot = pictureSlot(layout, kind);
-    const win = { x: 110, y: slot.top, width: w - 220, height: slot.height };
-    ctx.fillStyle = '#0a1a2c';
-    ctx.strokeStyle = t.accent;
-    ctx.lineWidth = 6;
-    roundedRectPath(ctx, win.x, win.y, win.width, win.height, kind === 'medal' ? win.width / 2 : 18);
-    ctx.fill();
-    ctx.stroke();
-    ctx.lineWidth = 2;
-    roundedRectPath(ctx, win.x + 14, win.y + 14, win.width - 28, win.height - 28, kind === 'medal' ? win.width / 2 - 14 : 8);
-    ctx.stroke();
-    ctx.save();
-    roundedRectPath(ctx, win.x + 14, win.y + 14, win.width - 28, win.height - 28, kind === 'medal' ? win.width / 2 - 14 : 8);
-    ctx.clip();
-    if (kind === 'medal') {
-      const g = ctx.createRadialGradient(w / 2, win.y + win.height * 0.6, 10, w / 2, win.y + win.height * 0.6, 360);
-      g.addColorStop(0, 'rgba(216,180,95,0.35)');
-      g.addColorStop(1, 'rgba(216,180,95,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(win.x, win.y, win.width, win.height);
-      drawMedalIn(ctx, { x: win.x, y: win.y + 40, width: win.width, height: win.height - 60 }, extras.medalPicture);
-    } else {
-      const box = { x: win.x + 14, y: win.y + 14, width: win.width - 28, height: win.height - 28 };
-      drawWorld(ctx, box, card, extras.shown, t, 0);
-    }
-    ctx.restore();
-    stats(ctx, layout, t, { top: layout.siteLineY - 64 - 178 + 10, items: card.stats });
-    site(ctx, layout, t);
-  },
-
-  parchment(ctx, layout, kind, card, extras) {
-    const t = THEMES.parchment;
-    const { width: w, height: h } = layout;
-    ctx.fillStyle = '#ead7a8';
-    ctx.fillRect(0, 0, w, h);
-    const v = ctx.createRadialGradient(w / 2, h / 2, w * 0.25, w / 2, h / 2, h * 0.75);
-    v.addColorStop(0, 'rgba(120,80,30,0)');
-    v.addColorStop(1, 'rgba(120,80,30,0.45)');
-    ctx.fillStyle = v;
-    ctx.fillRect(0, 0, w, h);
-    grain(ctx, w, h, '#6b4a22', 900, 21);
-    const slot = pictureSlot(layout, kind);
-    // Compass rose behind the picture
-    ctx.save();
-    ctx.translate(w / 2, slot.top + slot.height / 2);
-    ctx.strokeStyle = 'rgba(122,59,28,0.28)';
-    ctx.lineWidth = 2;
-    for (const r of [330, 300, 210]) {
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    for (let i = 0; i < 16; i++) {
-      ctx.rotate(Math.PI / 8);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(0, -(i % 2 ? 300 : 420));
-      ctx.stroke();
-    }
-    ctx.restore();
-    ctx.strokeStyle = '#7a3b1c';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(44, 44, w - 88, h - 88);
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(58, 58, w - 116, h - 116);
-    heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year' });
-    if (kind === 'medal') {
-      drawMedalIn(ctx, { x: 70, y: slot.top, width: w - 140, height: slot.height }, extras.medalPicture);
-    } else {
-      const box = { x: 80, y: slot.top + (slot.height - ((w - 160) / 1000) * 470) / 2, width: w - 160, height: ((w - 160) / 1000) * 470 };
-      ctx.save();
-      ctx.shadowColor = 'rgba(74,44,20,0.4)';
-      ctx.shadowBlur = 18;
-      ctx.shadowOffsetY = 6;
-      ctx.fillStyle = '#c3b78e';
-      ctx.fillRect(box.x, box.y, box.width, box.height);
-      ctx.restore();
-      drawWorld(ctx, box, card, extras.shown, t, 2, '#c3b78e');
-      ctx.strokeStyle = '#7a3b1c';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(box.x, box.y, box.width, box.height);
-    }
-    stats(ctx, layout, t, { top: layout.siteLineY - 64 - 178 + 10, items: card.stats });
-    site(ctx, layout, t);
-  },
-
-  minimal(ctx, layout, kind, card, extras) {
-    const t = THEMES.minimal;
-    const { width: w, height: h } = layout;
-    ctx.fillStyle = '#f7f5f0';
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = t.ink;
-    ctx.fillRect(90, layout.id === 'story' ? 230 : 90, w - 180, 3);
-    ctx.fillRect(90, h - (layout.id === 'story' ? 200 : 60), w - 180, 3);
-    heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year', y: layout.kickerY + 20 });
-    const slot = pictureSlot(layout, kind);
-    if (kind === 'medal') {
-      drawMedalIn(ctx, { x: 70, y: slot.top, width: w - 140, height: slot.height }, extras.medalPicture);
-    } else {
-      const box = { x: 90, y: slot.top + (slot.height - ((w - 180) / 1000) * 470) / 2, width: w - 180, height: ((w - 180) / 1000) * 470 };
-      drawWorld(ctx, box, card, extras.shown, t, 0, '#0a2c50');
-    }
-    stats(ctx, layout, { ...t, rule: '#c9c3b3' }, { top: layout.siteLineY - 64 - 178 + 10, items: card.stats, figure: 124 });
-    site(ctx, layout, t);
-  },
-
-  polaroid(ctx, layout, kind, card, extras) {
-    const t = THEMES.polaroid;
-    const { width: w, height: h } = layout;
-    paper(ctx, w, h, ['#d4e8e4', '#b9d6d2']);
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    for (let x = 30; x < w; x += 54) for (let y = 30; y < h; y += 54) { ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill(); }
-    ctx.fillStyle = t.sub;
-    spaced(ctx, card.kicker, 7, (text) => fittedText(ctx, text, { x: w / 2, y: layout.kickerY, width: w - 220, max: 28, min: 18, family: 'Gelasio', weight: '700' }));
-    const slot = pictureSlot(layout, kind);
-    const fw = w - 220;
-    const inner = fw - 80;
-    const innerH = kind === 'medal' ? slot.height * 0.9 : (inner / 1000) * 470 + 60;
-    const fh = innerH + 40 + 190;
-    const top = layout.kickerY + 60;
-    ctx.save();
-    ctx.translate(w / 2, top + fh / 2);
-    ctx.rotate(-0.04);
-    ctx.shadowColor = 'rgba(10,44,80,0.35)';
-    ctx.shadowBlur = 36;
-    ctx.shadowOffsetY = 16;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(-fw / 2, -fh / 2, fw, fh);
-    ctx.shadowColor = 'transparent';
-    ctx.fillStyle = kind === 'medal' ? '#eef3f4' : '#fff';
-    const px = -fw / 2 + 40;
-    const py = -fh / 2 + 40;
-    ctx.fillRect(px, py, inner, innerH);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(px, py, inner, innerH);
-    ctx.clip();
-    ctx.translate(w / 2, top + fh / 2);
-    ctx.rotate(0.04);
-    ctx.translate(-w / 2, -(top + fh / 2));
-    ctx.restore();
-    // Draw the picture un-rotated relative to the frame by drawing inside the same transform
-    if (kind === 'medal') {
-      drawMedalIn(ctx, { x: px, y: py, width: inner, height: innerH }, extras.medalPicture);
-    } else {
-      // The world map drawn within the rotated frame
-      const mb = { x: px, y: py + 30, width: inner, height: (inner / 1000) * 470 };
-      drawWorld(ctx, mb, card, extras.shown, t, 0);
-    }
-    ctx.fillStyle = t.ink;
-    fittedText(ctx, card.title, { x: 0, y: py + innerH + 100, width: fw - 100, max: kind === 'year' ? 130 : 78, min: 40, family: 'Gelasio', weight: '700' });
-    if (card.tagline) {
-      ctx.fillStyle = t.sub;
-      ctx.font = 'italic 400 36px Gelasio';
-      ctx.fillText(card.tagline, 0, py + innerH + 150);
-    }
-    ctx.restore();
-    stats(ctx, layout, t, { top: layout.siteLineY - 64 - 178 + 10, items: card.stats });
-    site(ctx, layout, t);
-  },
-
   ticketNavy: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navy'),
   ticketCream: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'cream'),
   ticketStub: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'stub'),
+  ticketWindowMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'windowMap'),
+  ticketNavyMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navyMap'),
+  ticketCreamMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'creamMap'),
+  ticketStubMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'stubMap'),
   ticketWindow: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'window'),
 };
+
+// ---- Map designs (22 Dec 2026, the user's wish: "not a fan of the blue for the oceans"): the same
+// world map and places in other colours, no blue sea, to pick one from
+const spread = (list) => Array.from({ length: 14 }, (_, i) => list[i % list.length]);
+const flat = (sea) => (ctx, box) => {
+  ctx.fillStyle = sea;
+  ctx.fillRect(box.x, box.y, box.width, box.height);
+};
+const soft = (sea, wash) => (ctx, box) => {
+  flat(sea)(ctx, box);
+  const g = ctx.createRadialGradient(box.x + box.width / 2, box.y + box.height / 2, box.width * 0.1, box.x + box.width / 2, box.y + box.height / 2, box.width * 0.7);
+  g.addColorStop(0, 'rgba(255,255,255,0.0)');
+  g.addColorStop(1, wash);
+  ctx.fillStyle = g;
+  ctx.fillRect(box.x, box.y, box.width, box.height);
+};
+
+export const MAP_STYLES = Object.freeze([
+  { id: 'blue-classic', name: 'Classic atlas blue', note: 'Plain mid blue sea, cream land, slate outlines: a school atlas.', sea: flat('#8fbcd9'), land: '#f6f0dc', edge: '#5b7186', visits: ['#d9734e', '#e2b04a', '#6a9a5c', '#9a6aa8', '#c9577a', '#3f7a8a'] },
+  { id: 'blue-pale', name: 'Pale sky blue', note: 'Very light flat blue sea, white land, grey-blue outlines.', sea: flat('#d9e9f4'), land: '#ffffff', edge: '#7e93a6', visits: ['#e2735a', '#f0b84a', '#5a9a6a', '#8a6ab0', '#d9577a', '#3f86b0'] },
+  { id: 'blue-deep', name: 'Deep ocean blue', note: 'Rich deep blue sea, sand land, navy outlines.', sea: soft('#1f5f8f', 'rgba(5,30,60,0.35)'), land: '#ece2c6', edge: '#10304f', visits: ['#e9b949', '#e2735a', '#f4f0e0', '#8fd0b5', '#f0a0c0', '#ffd9a0'] },
+  { id: 'blue-teal', name: 'Teal blue', note: 'Blue-green sea, ivory land, warm places.', sea: flat('#6fb1b8'), land: '#faf5e4', edge: '#41727a', visits: ['#d9573f', '#e8a93a', '#7a5a9a', '#2f6a8a', '#c9577a', '#5a8a4a'] },
+  { id: 'blue-navy-atlas', name: 'Navy atlas', note: 'Navy sea, cream land, gold and coral places.', sea: flat('#163f66'), land: '#efe6cf', edge: '#0a2240', visits: ['#e6b04a', '#e2735a', '#7fb8a0', '#c98ab0', '#ffffff', '#8aa4d0'] },
+  { id: 'night-gold', name: 'Night and gold', note: 'Deep navy sea, dark blue land, gold outlines, cream places.', sea: flat('#0a2c50'), land: '#1c4673', edge: '#c9a35c', visits: ['#f6e6b8', '#e6c36f', '#f2b8a0', '#cfe3d0', '#f0d6e0', '#ffffff'] },
+  { id: 'sepia', name: 'Sepia chart', note: 'Tea-stained paper sea, parchment land, brown ink.', sea: soft('#dcc796', 'rgba(110,70,25,0.35)'), land: '#f5ead0', edge: '#6b4a22', visits: ['#9c3f27', '#3f6b5f', '#c98a2e', '#7a4a6b', '#5a6f8a', '#b86a3c'] },
+  { id: 'blueprint', name: 'Blueprint', note: 'Dark slate sea, land drawn in pale line, bright places.', sea: flat('#1d2b3a'), land: '#27394d', edge: '#9fb6cc', visits: ['#ffd479', '#8fe0c0', '#ff9f8a', '#b9a4ff', '#7fd0ff', '#ffffff'] },
+  { id: 'burgundy', name: 'Burgundy and cream', note: 'Burgundy sea, cream land, gold places.', sea: soft('#6b1d16', 'rgba(30,5,3,0.45)'), land: '#f6e8c8', edge: '#4a120d', visits: ['#e6c36f', '#c9a35c', '#f2a65a', '#9bb89a', '#d98c8c', '#fff4d6'] },
+  { id: 'charcoal', name: 'Charcoal', note: 'Charcoal sea, slate land, amber and mint places.', sea: flat('#25292f'), land: '#434b56', edge: '#7a8594', visits: ['#f2b84b', '#7fd6b3', '#f08a6a', '#9db4ff', '#e6a0d4', '#ffffff'] },
+  { id: 'gold-foil', name: 'Gold foil on navy', note: 'Navy sea, land in gold, places in cream.', sea: soft('#0a2c50', 'rgba(0,10,25,0.5)'), land: '#c9a35c', edge: '#0a2c50', visits: ['#fff4d6', '#ffffff', '#f6d98f', '#e8f0f7', '#f0d6c0', '#d6e6d0'] },
+  { id: 'ink', name: 'Black ink', note: 'Off-white paper, black outlines, red places.', sea: flat('#f4efe3'), land: '#ffffff', edge: '#1c1c1c', visits: ['#d6322a', '#1c1c1c', '#e8a33a', '#d6322a', '#555555', '#e8a33a'] },
+]);
+
+/** One map style as a PNG blob: the sample map card's places, no card round it. */
+export async function drawMapStyle(styleId) {
+  const style = MAP_STYLES.find((m) => m.id === styleId);
+  const width = 1000;
+  const box = { x: 0, y: 0, width, height: (width / 1000) * 470 };
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = box.height;
+  const ctx = canvas.getContext('2d');
+  const palette = { ...CARD_MAP_LOOK.palette, land: style.land, landEdge: style.edge, ice: style.land, iceEdge: style.edge, brown: style.edge, visits: spread(style.visits) };
+  drawMap(ctx, { box, highlight: new Set(SAMPLE_CARDS.map.highlight), splitUk: false, colours: {}, withAntarctica: false, view: null, detail: null, palette, seaPainter: style.sea, radius: 0, edgeWidth: 1.1, frameWidth: 0 });
+  return canvasPng(canvas);
+}
 
 /** One design of one kind of card as a PNG blob. kind: 'medal' | 'map' | 'year'; format: 'post' | 'story'. */
 export async function drawDesignCard({ design, kind, format = 'post' }) {

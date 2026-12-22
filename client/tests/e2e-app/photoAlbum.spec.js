@@ -421,14 +421,10 @@ test.describe('The photo album', () => {
     await expect(tiles.first()).toHaveCSS('border-top-width', '0px');
     await expect(tiles.first()).toHaveCSS('box-shadow', 'none');
     await straight(tiles.first());
-    // Side by side with nothing between them
+    // The photos are slim tickets in a list now (22 Dec 2026): one under the next with nothing between them
     const [a, b] = await Promise.all([tiles.nth(0).boundingBox(), tiles.nth(1).boundingBox()]);
-    expect(Math.abs(a.y - b.y)).toBeLessThan(1);
-    expect(Math.abs(b.x - (a.x + a.width))).toBeLessThan(1);
-    // And one row straight under the next
-    const boxes = await tiles.evaluateAll((els) => els.slice(0, 12).map((el) => el.getBoundingClientRect().toJSON()));
-    const below = boxes.find((box) => box.top > boxes[0].top + 1 && Math.abs(box.left - boxes[0].left) < 1);
-    if (below) expect(Math.abs(below.top - boxes[0].bottom)).toBeLessThan(1);
+    expect(Math.abs(a.x - b.x)).toBeLessThan(1);
+    expect(b.y).toBeGreaterThanOrEqual(a.y + a.height - 1);
     await viewSelect(album).selectOption({ label: 'By country' });
     const folder = album.locator('[data-photo-folder]').first();
     await expect(folder).toHaveCSS('border-top-width', '4px');

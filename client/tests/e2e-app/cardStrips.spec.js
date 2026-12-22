@@ -56,7 +56,8 @@ test.describe('card titles on the lighter strip', () => {
     // The capitals in the middle of the strip, between the card's inner line and the rule (21 Dec
     // 2026, the user's report: with the same padding above and below they sat high)
     await page.evaluate(() => document.fonts.ready);
-    for (const name of ['Today’s landmark', 'Your game history']) {
+    // ("Your game history" has its kicker, "Past landmarks", above its title, so only the plain title is measured)
+    for (const name of ['Today’s landmark']) {
       const { above, below } = await capitalsRoom(page.getByRole('heading', { level: 2, name, exact: true }));
       expect(Math.abs(above - below), `${name}: ${above.toFixed(1)}px above, ${below.toFixed(1)}px below`).toBeLessThanOrEqual(2.5);
     }
@@ -92,8 +93,9 @@ test.describe('card titles on the lighter strip', () => {
     await expectStrips(page, ['Choose the gift', 'Your gifts']);
     await page.goto('/import');
     await expectStrips(page, ['Your Polarsteps download']);
+    // The photo scan's steps are one card of accordion sections (22 Dec 2026), not strips
     await page.goto('/scan');
-    await expectStrips(page, ['Your photos']);
+    await expect(page.locator('[data-scan-steps]')).toBeVisible(LOADED);
     await page.goto('/compare');
     await expectStrips(page, ['Choose two maps']);
     await page.goto('/guess/GWHR-2WAS-7MAP');

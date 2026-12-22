@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { DEV_SHARE_CARD_LAB_PAGE_URL } from '@/utils/constants/routes';
 // Data
 import { helmetData } from '@/utils/data/helmetData';
-import { DESIGNS, drawDesignCard } from '@/utils/designLab/shareCardDesigns';
+import { DESIGNS, MAP_STYLES, drawDesignCard, drawMapStyle } from '@/utils/designLab/shareCardDesigns';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 
@@ -35,6 +35,24 @@ function CardPicture({ design, kind, format }) {
   );
 }
 
+function MapPicture({ styleId }) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    let url = '';
+    let live = true;
+    drawMapStyle(styleId).then((blob) => {
+      if (!live) return;
+      url = URL.createObjectURL(blob);
+      setSrc(url);
+    });
+    return () => {
+      live = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [styleId]);
+  return src ? <img src={src} alt='' className='w-full rounded-lg border border-current/20' /> : <div className='aspect-[1000/470] w-full rounded-lg border border-current/20' />;
+}
+
 /**
  * Dev server only (22 Dec 2026, the user's wish): new looks for the medal, share and social images,
  * four designs side by side for each kind of card, as a post or a story. Drawn by
@@ -55,15 +73,30 @@ function ShareCardLabPage() {
             </button>
           ))}
         </div>
+        <section className='grid gap-4'>
+          <h2 className='font-atlas text-2xl'>Map designs</h2>
+          <div className='grid grid-cols-2 gap-6 xl:grid-cols-3'>
+            {MAP_STYLES.map((style) => (
+              <figure key={style.id} className='grid content-start gap-2'>
+                <MapPicture styleId={style.id} />
+                <figcaption>
+                  <strong>Map · {style.name}</strong>
+                  <br />
+                  <span className='text-sm opacity-80'>{style.note}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
         {KINDS.map((kind) => (
           <section key={kind.id} className='grid gap-4'>
             <h2 className='font-atlas text-2xl'>{kind.name}</h2>
             <div className='grid grid-cols-2 gap-6 xl:grid-cols-4'>
-              {DESIGNS.map((design) => (
+              {DESIGNS.filter((design) => !design.kinds || design.kinds.includes(kind.id)).map((design) => (
                 <figure key={design.id} className='grid content-start gap-2'>
                   <CardPicture design={design.id} kind={kind.id} format={format} />
                   <figcaption>
-                    <strong>{design.name}</strong>
+                    <strong>{kind.name} · {design.name}</strong>
                     <br />
                     <span className='text-sm opacity-80'>{design.note}</span>
                   </figcaption>
