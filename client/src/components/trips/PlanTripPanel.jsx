@@ -33,7 +33,7 @@ import TripForm from './TripForm';
 // then its stops in their order (one that fails is left for the trip's page), then opens its page.
 // Since 23 Dec 2026 (the user's design "Route, cover and steps", tried in the design lab) the top
 // is a live cover (PlanTripCover: the picture sharp to its edge, "Plan a trip", the trip's name
-// and its dates, days and stops as they're typed) and under it three steps (PlanTripSteps): Where
+// and its dates and days as they're typed) and under it three steps (PlanTripSteps): Where
 // (the route, PlanTripStops), When (days, status), Name it (title, notes, who's going), Back and
 // Next between them and "Create trip" on the last.
 // Still named a panel: the map page's `planTrip` panel.
@@ -54,7 +54,7 @@ function PlanTripPanel({ travellers = [], planCountry = null, onCreate, onClose 
       onClose={onClose}
       planner
       hero={(titleId) => (
-        <PlanTripCover titleId={titleId} picture={picture} title={values.title} facts={tripFacts(values.startDate, values.endDate, stops.length)} />
+        <PlanTripCover titleId={titleId} picture={picture} title={values.title} facts={tripFacts(values.startDate, values.endDate)} />
       )}
     >
       <div className='grid gap-4' data-plan-trip=''>

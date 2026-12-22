@@ -52,7 +52,7 @@ function OwnPhotoField({ photoFilters, picture, onPicture, disabled }) {
       <p id={`${uid}-label`} className='text-sm font-medium'>
         Your photo
       </p>
-      {photoFilters ? <TagFilterSelect source={photoFilters} value={tag} onChange={setTag} /> : null}
+      {photoFilters ? <TagFilterSelect wide source={photoFilters} value={tag} onChange={setTag} /> : null}
       {picture?.previewUrl ? (
         <img
           src={picture.previewUrl}

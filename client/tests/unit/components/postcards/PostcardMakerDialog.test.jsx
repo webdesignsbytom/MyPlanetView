@@ -36,9 +36,14 @@ vi.mock('@/utils/postcards/uploadPostcardPicture', async (importOriginal) => ({
 }));
 // The card itself is drawn on a canvas, which jsdom hasn't: shown as its words here
 vi.mock('@/components/postcards/PostcardView', () => ({
-  default: ({ card, side }) => (
+  default: ({ card, side, onTurn }) => (
     <div data-postcard-preview={card.kind} data-side={side ?? 'front'}>
       {card.message} {card.landmark?.name} {card.pictureUrl} {card.style}
+      {onTurn ? (
+        <button type='button' aria-label={side === 'back' ? 'Turn it over to see the front' : 'Turn it over to see the back'} onClick={onTurn}>
+          Turn it over
+        </button>
+      ) : null}
     </div>
   ),
 }));
@@ -69,7 +74,14 @@ const tab = (value) => document.querySelector(`[data-postcard-tab="${value}"]`);
 const pick = (slug) => document.querySelector(`[data-postcard-pick="${slug}"]`);
 const preview = () => document.querySelector('[data-postcard-preview]');
 const sendButton = () => screen.getByText('Send the postcard').closest('button');
-const write = (value) => fireEvent.change(screen.getByLabelText('Your message'), { target: { value } });
+// The back's words (to, from, the message) show only with the back; the front's only with the front
+const toBack = () => {
+  if (!screen.queryByLabelText('Your message')) fireEvent.click(screen.getByLabelText('Turn it over to see the back'));
+};
+const write = (value) => {
+  toBack();
+  fireEvent.change(screen.getByLabelText('Your message'), { target: { value } });
+};
 
 describe('PostcardMakerDialog', () => {
   it('starts with the place’s first city photo, the classic style and the sender’s first name, and previews it', async () => {
@@ -81,6 +93,9 @@ describe('PostcardMakerDialog', () => {
     expect(pick('paris-banks-of-the-seine').getAttribute('aria-pressed')).toBe('true');
     expect(pick('no-picture')).toBeNull();
     expect(document.querySelector('[data-postcard-style="classic"] input').checked).toBe(true);
+    // The front's words show with the front
+    expect(document.querySelector('[data-postcard-front-line="1"]').value).toBe('France');
+    toBack();
     expect(screen.getByLabelText('From').value).toBe('Charlie');
     expect(preview().getAttribute('data-postcard-preview')).toBe('COUNTRY');
     expect(preview().textContent).toContain('Paris, Banks of the Seine');
@@ -94,9 +109,12 @@ describe('PostcardMakerDialog', () => {
   it('sends a country’s card with its city photo, in the style chosen, then shows its link', async () => {
     const { onClose } = await open();
     fireEvent.click(document.querySelector('[data-postcard-style="night"] input'));
+    fireEvent.click(document.querySelector('[data-postcard-font="comic"] input'));
+    fireEvent.click(document.querySelector('[data-postcard-font="typed"] input'));
     write('Bonjour!');
     // Writing turns the preview over
     expect(preview().getAttribute('data-side')).toBe('back');
+    toBack();
     fireEvent.change(screen.getByLabelText('To'), { target: { value: ' Gran ' } });
     await act(async () => fireEvent.click(sendButton()));
     expect(sendPostcard).toHaveBeenCalledWith({
@@ -105,6 +123,9 @@ describe('PostcardMakerDialog', () => {
       landmarkId: 'lm-seine',
       pictureKey: undefined,
       style: 'night',
+      frontFont: 'comic',
+      messageFont: 'typed',
+      frontLines: undefined,
       message: 'Bonjour!',
       toName: 'Gran',
       fromName: 'Charlie',

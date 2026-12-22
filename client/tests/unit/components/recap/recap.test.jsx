@@ -7,6 +7,7 @@ import YearRecapDialog from '@/components/recap/YearRecapDialog';
 import { loadRangeRecap, loadYearRecap } from '@/utils/recap/recap';
 import { drawShareCard } from '@/utils/shareCard/drawShareCard';
 import { drawRecapStories } from '@/utils/recap/recapStories';
+import { DistanceUnitProvider } from '@/hooks/useDistanceUnit';
 
 vi.mock('@/utils/recap/recap', async (importOriginal) => ({ ...(await importOriginal()), loadYearRecap: vi.fn(), loadRangeRecap: vi.fn() }));
 vi.mock('@/utils/shareCard/drawShareCard', () => ({ drawShareCard: vi.fn() }));
@@ -62,7 +63,7 @@ describe('RecapSlide', () => {
 
   // 22 Dec 2026, the user's pick of the design lab's "3’s dialog with 4’s tag"
   describe('the cover', () => {
-    const SLIDES = ['cover', 'places', 'photos', 'stamps', 'trips', 'share'];
+    const SLIDES = ['cover', 'places', 'photos', 'stamps', 'trips', 'stats', 'share'];
     const cover = (props = {}) =>
       render(<RecapSlide kind='cover' recap={recap()} map={MAP} card={null} slides={SLIDES} onGo={vi.fn()} headingRef={{ current: null }} {...props} />);
 
@@ -70,23 +71,24 @@ describe('RecapSlide', () => {
       const { container } = cover();
       expect(container.querySelector('[data-recap-cover-photo]').getAttribute('src')).toBe('https://img.example/p1.webp');
       expect(container.querySelector('h3').textContent).toBe('2025');
-      expect(container.textContent).toContain('Here’s 2025 on Charlie & Alex’s travels, in five slides.');
+      expect(container.textContent).toContain('Here’s 2025 on Charlie & Alex’s travels, in six slides.');
     });
 
     it('lists the slides to come with their words, a picture each, and goes to the one pressed', () => {
       const onGo = vi.fn();
       const { container } = cover({ onGo });
       const rows = [...container.querySelectorAll('[data-recap-go]')];
-      expect(rows.map((row) => row.dataset.recapGo)).toEqual(['places', 'photos', 'stamps', 'trips', 'share']);
+      expect(rows.map((row) => row.dataset.recapGo)).toEqual(['places', 'photos', 'stamps', 'trips', 'stats', 'share']);
       expect(rows.map((row) => row.querySelector('[data-recap-row-words]').textContent)).toEqual([
         'The places2 countries on 1 continent',
         'The photos4 photos',
         'The stamps3 landmarks stamped',
         'The trips1 trip and 1 moment',
+        'In numbersYour year at a glance',
         'Share your yearA picture of it to post',
       ]);
       // Each its slide's number
-      expect(rows.map((row) => row.lastElementChild.textContent)).toEqual(['2', '3', '4', '5', '6']);
+      expect(rows.map((row) => row.lastElementChild.textContent)).toEqual(['2', '3', '4', '5', '6', '7']);
       // The photos' row shows the second highlight, the stamps' a passport stamp
       expect(rows[1].querySelector('img').getAttribute('src')).toBe('https://img.example/p2.webp');
       expect(rows[2].querySelector('svg text')).toBeTruthy();
@@ -218,6 +220,57 @@ describe('RecapSlide', () => {
     expect(counted.container.textContent).toContain('And 2 moments on the map’s timeline.');
   });
 
+  // The same day, the user's wish: "can we add a stats page with your yearly travel stats?"
+  it('the year in numbers: a ticket each, its picture on the stub, the number big over its word', () => {
+    const { container } = slide('stats');
+    const h3 = container.querySelector('h3');
+    expect(h3.textContent).toBe('2025 in numbers');
+    expect(h3.className).toContain('text-center');
+    const tickets = [...container.querySelectorAll('[data-recap-stats] > li')];
+    expect(tickets.map((ticket) => ticket.getAttribute('data-recap-stat'))).toEqual(['countries', 'newCountries', 'continents', 'trips', 'days', 'photos', 'stamps', 'moments']);
+    expect(tickets.map((ticket) => ticket.querySelector('[data-recap-ticket-words]').textContent)).toEqual([
+      '2 countries',
+      '1 new country',
+      '1 continent',
+      '1 trip',
+      '14 days travelling',
+      '4 photos',
+      '3 landmarks stamped',
+      '1 moment',
+    ]);
+    for (const ticket of tickets) {
+      expect(ticket.className).toContain('stub-ticket-slim');
+      expect(ticket.firstElementChild.querySelector('svg')).toBeTruthy();
+      expect(ticket.querySelector('[data-recap-ticket-words] > span').className).toContain('font-travel');
+    }
+    // The year since a birthday
+    const since = slide('stats', recap({ year: null, from: '2025-01-14', to: '2026-01-14' }));
+    expect(since.container.querySelectorAll('h3')[0].textContent).toBe('Your year in numbers');
+  });
+
+  // The same day: "airports stamps, flights taken, distance travelled, one shots completed"
+  it('the year in numbers has the flight log’s and the One Shots’, the distance in the map’s unit', () => {
+    const flying = recap({ flights: { count: 3, distanceKm: 12485, airports: 3, airlines: 1 }, oneShots: 2 });
+    const { container, unmount } = slide('stats', flying);
+    const words = (key) => container.querySelector(`[data-recap-stat="${key}"] [data-recap-ticket-words]`).textContent;
+    expect(words('flights')).toBe('3 flights taken');
+    expect(words('airports')).toBe('3 airport stamps');
+    expect(words('airlines')).toBe('1 airline');
+    expect(words('oneShots')).toBe('2 One Shots completed');
+    expect(words('distance')).toMatch(/^12,485 km travelled, /);
+    for (const key of ['flights', 'distance', 'airports', 'airlines', 'oneShots']) {
+      expect(container.querySelector(`[data-recap-stat="${key}"]`).firstElementChild.querySelector('svg')).toBeTruthy();
+    }
+    unmount();
+    // A map shown in miles
+    const miles = render(
+      <DistanceUnitProvider value='miles'>
+        <RecapSlide kind='stats' recap={flying} map={MAP} card={null} headingRef={{ current: null }} />
+      </DistanceUnitProvider>,
+    );
+    expect(miles.container.querySelector('[data-recap-stat="distance"] [data-recap-ticket-words]').textContent).toMatch(/^7,758 miles travelled, /);
+  });
+
   it('the trips are slim tickets, a route on the stub and the dates under the name', () => {
     const { container } = slide('trips');
     const tickets = [...container.querySelectorAll('[data-recap-trip-list] > li')];
@@ -317,10 +370,20 @@ describe('YearRecapDialog', () => {
     expect(screen.getByText('Gathering your 2025…')).toBeTruthy();
     await waitFor(() => expect(stage()).toBeTruthy());
     expect(loadYearRecap).toHaveBeenCalledWith('map-1', 2025);
-    // cover, places, photos, stamps, trips, share
-    expect(stage().getAttribute('aria-label')).toBe('1 of 6');
+    // cover, places, photos, stamps, trips, numbers, share
+    expect(stage().getAttribute('aria-label')).toBe('1 of 7');
+    // No box round the slides on phones and tablets, so their things have the room; on a desktop
+    // the box with round corners (22 Dec 2026, the user's wish)
+    const boxClasses = stage().className.split(' ');
+    expect(boxClasses.filter((c) => !c.startsWith('lg:')).join(' ')).not.toMatch(/border|paper-aged|\bp-\d/);
+    expect(boxClasses).toEqual(expect.arrayContaining(['lg:paper-aged', 'lg:rounded-2xl', 'lg:border-2', 'lg:p-6']));
+    // On a phone the stage takes the room a short slide leaves, the slide at its top, so Back and
+    // Next stay at the bottom (the same day, the user's wish)
+    const stageBox = document.querySelector('[data-recap-stage]');
+    expect(stageBox.className).toContain('content-start md:content-stretch');
+    expect(stageBox.parentElement.className).toContain('grid-rows-[auto_1fr_auto]');
     // No "1 of 6" to see and no "Year" over the year (22 Dec 2026, the user's wish): the select is named for screen readers alone
-    expect(screen.queryByText('1 of 6')).toBeNull();
+    expect(screen.queryByText('1 of 7')).toBeNull();
     expect(screen.queryByText('Year')).toBeNull();
     // The years as tickets (the same day), the one showing pressed
     expect(document.querySelector('[role="group"][aria-label="Year"] [data-recap-years]')).toBeTruthy();
@@ -447,7 +510,7 @@ describe('YearRecapDialog', () => {
     open();
     await waitFor(() => expect(stage()).toBeTruthy());
     fireEvent.click(stage().querySelector('[data-recap-go="trips"]'));
-    expect(stage().getAttribute('aria-label')).toBe('5 of 6');
+    expect(stage().getAttribute('aria-label')).toBe('5 of 7');
     expect(stage().querySelector('h3').textContent).toBe('1 trip and 1 moment');
     expect(document.activeElement).toBe(stage().querySelector('h3'));
   });
@@ -458,15 +521,15 @@ describe('YearRecapDialog', () => {
     await waitFor(() => expect(stage()).toBeTruthy());
     fireEvent.keyDown(stage(), { key: 'ArrowRight' });
     fireEvent.keyDown(stage(), { key: 'ArrowRight' });
-    expect(stage().getAttribute('aria-label')).toBe('3 of 6');
+    expect(stage().getAttribute('aria-label')).toBe('3 of 7');
     fireEvent.keyDown(stage(), { key: 'ArrowLeft' });
-    expect(stage().getAttribute('aria-label')).toBe('2 of 6');
+    expect(stage().getAttribute('aria-label')).toBe('2 of 7');
     fireEvent.keyDown(yearTicket(2025), { key: 'ArrowRight' });
-    expect(stage().getAttribute('aria-label')).toBe('2 of 6');
+    expect(stage().getAttribute('aria-label')).toBe('2 of 7');
     // Never past either end
     fireEvent.keyDown(stage(), { key: 'ArrowLeft' });
     fireEvent.keyDown(stage(), { key: 'ArrowLeft' });
-    expect(stage().getAttribute('aria-label')).toBe('1 of 6');
+    expect(stage().getAttribute('aria-label')).toBe('1 of 7');
   });
 
   // 24 Nov 2026, the user's wish: "offer both on the year card"
@@ -477,7 +540,7 @@ describe('YearRecapDialog', () => {
     // The other slides sit at the top; the share slide fills the stage, down to its picture
     // (22 Dec 2026, the user's wish: "fill the space available")
     expect(stage().className).toContain('content-start');
-    for (let i = 0; i < 5; i += 1) fireEvent.click(screen.getByText('Next'));
+    for (let i = 0; i < 6; i += 1) fireEvent.click(screen.getByText('Next'));
     expect(stage().querySelector('h3').textContent).toBe('Share your 2025');
     expect(stage().className).toContain('grid-rows-[minmax(0,1fr)]');
     expect(stage().className).not.toContain('content-start');
@@ -501,7 +564,7 @@ describe('YearRecapDialog', () => {
     open();
     await waitFor(() => expect(stage()).toBeTruthy());
     expect(document.querySelector('[data-recap-stories]')).toBeNull();
-    for (let i = 0; i < 5; i += 1) fireEvent.click(screen.getByText('Next'));
+    for (let i = 0; i < 6; i += 1) fireEvent.click(screen.getByText('Next'));
     expect(document.querySelector('[data-recap-stories]').getAttribute('data-recap-stories')).toBe('idle');
     fireEvent.click(screen.getByText('Make my stories'));
     await waitFor(() => expect(drawRecapStories).toHaveBeenCalledTimes(1));
@@ -520,14 +583,14 @@ describe('YearRecapDialog', () => {
     loadYearRecap.mockResolvedValue(recap({ places: ['US', 'JP'] }));
     open();
     await waitFor(() => expect(stage()).toBeTruthy());
-    for (let i = 0; i < 5; i += 1) fireEvent.click(screen.getByText('Next'));
+    for (let i = 0; i < 6; i += 1) fireEvent.click(screen.getByText('Next'));
     expect(stage().querySelector('h3').textContent).toBe('Share your 2025');
     expect(screen.queryByLabelText('Close up')).toBeNull();
     expect(document.querySelector('[data-recap-map-choice]')).toBeNull();
   });
 
   it('ends with Done on the share slide', async () => {
-    loadYearRecap.mockResolvedValue(recap({ places: [], countries: 0, newCountries: [], stamps: { count: 0, landmarks: [] }, trips: [], moments: 0 }));
+    loadYearRecap.mockResolvedValue(recap({ places: [], countries: 0, continents: 0, newCountries: [], stamps: { count: 0, landmarks: [] }, trips: [], moments: 0 }));
     const onClose = vi.fn();
     open({ onClose });
     await waitFor(() => expect(stage()).toBeTruthy());
@@ -548,7 +611,7 @@ describe('YearRecapDialog', () => {
     fireEvent.click(yearTicket(2024));
     await waitFor(() => expect(stage()?.querySelector('h3').textContent).toBe('2024'));
     expect(loadYearRecap).toHaveBeenLastCalledWith('map-1', 2024);
-    expect(stage().getAttribute('aria-label')).toBe('1 of 6');
+    expect(stage().getAttribute('aria-label')).toBe('1 of 7');
   });
 
   it('says when a year has nothing, and when it couldn’t be loaded', async () => {
@@ -585,7 +648,7 @@ describe('YearRecapDialog', () => {
     expect(document.querySelector('[data-recap-years]')).toBeNull();
     expect(screen.getByText('Since your last birthday')).toBeTruthy();
     expect(stage().querySelector('h3').textContent).toBe('Happy birthday, Charlie!');
-    for (let i = 0; i < 5; i += 1) fireEvent.click(screen.getByText('Next'));
+    for (let i = 0; i < 6; i += 1) fireEvent.click(screen.getByText('Next'));
     expect(stage().querySelector('h3').textContent).toBe('Share your year');
     expect(drawShareCard).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'My year at 35', fileName: 'my-planet-view-at-35.png' }));
   });

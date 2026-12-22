@@ -4,6 +4,7 @@
 // calendar year's, or the year since a birthday's (8 Dec 2026: `year` null, its days `from` and
 // `to`; utils/recap/lookBacks.js).
 import { getRangeRecap, getYearRecap } from '@/api/travelApi';
+import { recapStats } from './recapStats';
 
 /** The year to show: last year in January, this year otherwise. */
 export const recapYearFor = (now = new Date()) => (now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear());
@@ -45,6 +46,8 @@ export function recapSlides(recap) {
   if (recap.photos || recap.videos) slides.push('photos');
   if (recap.stamps?.count) slides.push('stamps');
   if (recap.trips.length || recap.moments) slides.push('trips');
+  // The year in numbers (22 Dec 2026, the user's wish), when there are two or more to show
+  if (recapStats(recap).length > 1) slides.push('stats');
   slides.push('share');
   return slides;
 }

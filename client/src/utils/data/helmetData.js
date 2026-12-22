@@ -37,6 +37,7 @@ import {
   DEV_SELECT_LAB_PAGE_URL,
   DEV_DESIGN_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
+  DEV_SHARE_CARD_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
@@ -497,6 +498,11 @@ export const helmetData = {
     pageName: 'Design Lab (Dev)',
     indexing: 'noindex,nofollow',
     desc: 'Buttons, loading looks and cards drawn several ways, to pick a design from.',
+  },
+  [DEV_SHARE_CARD_LAB_PAGE_URL]: {
+    pageName: 'Share Card Lab (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'New looks for the medal, share and social images, to pick from.',
   },
   [DEV_HOME_DRAFT_PAGE_URL]: {
     pageName: 'Home Page Pictures (Dev)',

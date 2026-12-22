@@ -27,10 +27,19 @@ export const PAID_POSTCARD_KINDS = Object.freeze(['LANDMARK', 'PHOTO']);
 // The card's look (its paper, ink and edge): drawn by the client (utils/postcards/drawPostcard.js)
 export const POSTCARD_STYLES = Object.freeze(['classic', 'vintage', 'airmail', 'night']);
 export const POSTCARD_DEFAULT_STYLE = 'classic';
+// The lettering of the big place name on the front, and the hand the message is written in on the
+// back (22 Dec 2026, the user's wish: different fonts in the maker); drawn by the client too
+export const POSTCARD_FRONT_FONTS = Object.freeze(['block', 'serif', 'comic']);
+export const POSTCARD_DEFAULT_FRONT_FONT = 'block';
+export const POSTCARD_MESSAGE_FONTS = Object.freeze(['script', 'pen', 'typed', 'letter']);
+export const POSTCARD_DEFAULT_MESSAGE_FONT = 'script';
 
 // The words on its back: the message, who it's to (a name on the address lines, only for show)
 // and who it's from
-export const POSTCARD_LIMITS = Object.freeze({ message: 400, toName: 40, fromName: 40 });
+export const POSTCARD_LIMITS = Object.freeze({ message: 400, toName: 40, fromName: 40, frontLine: 40 });
+// The words on the front: up to three rows (the ribbon, the big name, the line under it); none
+// sent means the place's own ("Greetings from", its name, its landmark's)
+export const POSTCARD_FRONT_LINES = 3;
 
 // A guard against a runaway script, not a plan limit: cards one person keeps at once
 export const POSTCARDS_PER_PERSON = 1000;
@@ -69,6 +78,19 @@ export function landmarkFitsPlace(landmarkCountry, place) {
 const nameFrom = (value, max) => (typeof value === 'string' ? sanitizeText(value.replace(/\s+/g, ' '), { maxLength: max }) : null);
 
 /**
+ * The front's rows: `[]` when none are sent (the place's own words), else exactly three one-line
+ * strings (a blank one leaves its row out). -> null when they aren't that (more than three, not
+ * text, or one over its limit)
+ */
+export function frontLinesFrom(value) {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value) || value.length > POSTCARD_FRONT_LINES) return null;
+  if (value.some((line) => typeof line !== 'string' || line.length > POSTCARD_LIMITS.frontLine)) return null;
+  const lines = Array.from({ length: POSTCARD_FRONT_LINES }, (_, i) => (value[i] === undefined ? '' : nameFrom(value[i], POSTCARD_LIMITS.frontLine) || ''));
+  return lines.some(Boolean) ? lines : [];
+}
+
+/**
  * The message: line breaks kept (as "\n", at most two in a row), tags and control characters
  * taken out. -> the text, `''` when empty, or null when it isn't text or is too long (counted
  * as written, before anything is taken out, as the form counts it)
@@ -95,6 +117,14 @@ export function parsePostcardInput(body) {
 
   const style = input.style === undefined || input.style === null ? POSTCARD_DEFAULT_STYLE : input.style;
   if (!POSTCARD_STYLES.includes(style)) return { ok: false, error: 'postcardStyleInvalid' };
+
+  const frontFont = input.frontFont === undefined || input.frontFont === null ? POSTCARD_DEFAULT_FRONT_FONT : input.frontFont;
+  if (!POSTCARD_FRONT_FONTS.includes(frontFont)) return { ok: false, error: 'postcardFontInvalid' };
+  const messageFont = input.messageFont === undefined || input.messageFont === null ? POSTCARD_DEFAULT_MESSAGE_FONT : input.messageFont;
+  if (!POSTCARD_MESSAGE_FONTS.includes(messageFont)) return { ok: false, error: 'postcardFontInvalid' };
+
+  const frontLines = frontLinesFrom(input.frontLines);
+  if (frontLines === null) return { ok: false, error: 'postcardFrontTextInvalid' };
 
   const message = messageFrom(input.message);
   if (message === null) return { ok: false, error: 'postcardMessageTooLong' };
@@ -126,6 +156,9 @@ export function parsePostcardInput(body) {
       landmarkId,
       pictureKey,
       style,
+      frontFont,
+      messageFont,
+      frontLines,
       message,
       toName: nameFrom(input.toName, POSTCARD_LIMITS.toName),
       fromName: nameFrom(input.fromName, POSTCARD_LIMITS.fromName),
@@ -165,6 +198,9 @@ export const postcardView = (row, { code, pictureUrl = null } = {}) => ({
   landmark: landmarkView(row.landmark),
   pictureUrl,
   style: row.style,
+  frontFont: row.frontFont,
+  messageFont: row.messageFont,
+  frontLines: row.frontLines,
   message: row.message,
   toName: row.toName,
   fromName: row.fromName,
@@ -184,6 +220,9 @@ export const postcardExportItem = (row, { code, photoUrl = null } = {}) => ({
   place: row.countryCode,
   landmark: row.landmark?.name ?? null,
   style: row.style,
+  frontFont: row.frontFont,
+  messageFont: row.messageFont,
+  frontLines: row.frontLines,
   message: row.message,
   toName: row.toName,
   fromName: row.fromName,

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   RECAP_MOMENTS_LISTED,
   buildRecap,
+  flightsOf,
   momentListOf,
   parseRecapRange,
   parseRecapYear,
@@ -220,6 +221,22 @@ describe('stampsOf', () => {
         { id: 'a', name: 'Eiffel Tower', countryCode: 'FR' },
         { id: 'b', name: 'Fushimi Inari', countryCode: 'JP' },
       ],
+    });
+  });
+
+  // The year's flights in numbers (22 Dec 2026, the user's wish)
+  describe('flightsOf', () => {
+    it('counts the flights, adds up the distance, and each airport and airline once', () => {
+      const rows = [
+        { fromAirport: 'LHR', toAirport: 'FCO', carrier: 'BA', distanceKm: 1446 },
+        { fromAirport: 'FCO', toAirport: 'LHR', carrier: 'BA', distanceKm: 1446 },
+        { fromAirport: 'LHR', toAirport: 'HND', carrier: null, distanceKm: 9593 },
+      ];
+      expect(flightsOf(rows)).toEqual({ count: 3, distanceKm: 12485, airports: 3, airlines: 1 });
+    });
+
+    it('is all noughts with no flights', () => {
+      expect(flightsOf([])).toEqual({ count: 0, distanceKm: 0, airports: 0, airlines: 0 });
     });
   });
 });

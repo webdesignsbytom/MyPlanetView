@@ -61,6 +61,11 @@ function Modal({
   plainTitle = false,
   fixedBody = null,
   fill = false,
+  // On a phone (with `fill`, the dialog the screen's height) its body's content at least as tall
+  // as the body, so a last row can sit at the bottom (the year in travel's Back and Next; 22 Dec
+  // 2026, the user's wish). A 1fr row, never minmax(100%, auto): that one stayed the body's height
+  // and a taller slide ran past it, its bottom padding left behind ("i cant scroll down all the way")
+  stretchBody = false,
   fit = false,
   closeOutside = true,
   bare = false,
@@ -115,7 +120,7 @@ function Modal({
           className={`grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] gap-4 ${fit ? 'px-4 pb-4' : 'px-5 pb-6'} sideways:pb-3 ${hero ? 'pt-0' : `sideways:pt-3 ${bare ? 'pt-4' : 'pt-5'}`} ${
             fixedBody
               ? `overflow-hidden ${fixedBody}`
-              : `content-start overflow-y-auto overscroll-contain ${planner ? 'grid-rows-[auto_1fr]' : ''}`
+              : `content-start overflow-y-auto overscroll-contain ${planner ? 'grid-rows-[auto_1fr]' : ''} ${stretchBody ? 'phone:grid-rows-[1fr]' : ''}`
           }`}
           data-modal-body=''
         >

@@ -166,6 +166,24 @@ export function momentListOf(rows) {
     }));
 }
 
+/**
+ * The year's flights in numbers (22 Dec 2026, the user's wish: "airports stamps, flights taken,
+ * distance travelled"): `{ count, distanceKm, airports, airlines }`, each airport (its stamp)
+ * and airline counted once.
+ */
+export function flightsOf(rows) {
+  const airports = new Set();
+  const airlines = new Set();
+  let distanceKm = 0;
+  for (const row of rows) {
+    airports.add(row.fromAirport);
+    airports.add(row.toAirport);
+    if (row.carrier) airlines.add(row.carrier);
+    distanceKm += row.distanceKm || 0;
+  }
+  return { count: rows.length, distanceKm, airports: airports.size, airlines: airlines.size };
+}
+
 /** The landmarks stamped from the year's photos: `{ count, landmarks }` (A to Z, the first RECAP_STAMPS_LISTED). */
 export function stampsOf(rows) {
   const byId = new Map();

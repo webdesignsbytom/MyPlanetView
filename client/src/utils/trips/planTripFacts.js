@@ -1,5 +1,5 @@
 // The words under the trip planner's cover (23 Dec 2026, the user's design "Route, cover and
-// steps"): "4 – 18 May 2027 · 15 days · 2 stops", filled in as the trip is typed.
+// steps"): "4 – 18 May 2027 · 15 days", filled in as the trip is typed (no count of stops: the user's wish).
 /** The planner's three steps, in order. */
 export const PLAN_STEPS = ['Where', 'When', 'Name it'];
 
@@ -21,10 +21,10 @@ export function dateRange(from, to) {
   return `${onDate(from, sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' })} – ${end}`;
 }
 
-/** The cover's line: the dates, their days and the stops, each only once there is something to say. */
-export function tripFacts(from, to, stopCount) {
+/** The cover's line: the dates and their days, each only once there is something to say. */
+export function tripFacts(from, to) {
   const days = tripDays(from, to);
-  return [dateRange(from, to), days ? plural(days, 'day') : '', stopCount ? plural(stopCount, 'stop') : ''].filter(Boolean).join(' · ');
+  return [dateRange(from, to), days ? plural(days, 'day') : ''].filter(Boolean).join(' · ');
 }
 
 /** A stop's days from its two dates (0 unless it has both), for its ticket's stub. */

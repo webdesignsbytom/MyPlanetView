@@ -345,7 +345,8 @@ export async function drawRecapStory(kind, { recap, map, design = null, occasion
 export async function drawRecapStories(options) {
   const card = recapCardOptions(options.recap, options.map, options.design ?? null, { closeUp: options.closeUp, age: options.age ?? null });
   const stories = [];
-  const slides = recapSlides(options.recap);
+  // The year in numbers has no story of its own: the year's card carries its numbers
+  const slides = recapSlides(options.recap).filter((kind) => kind !== 'stats');
   for (const [i, kind] of slides.entries()) {
     const blob = await drawRecapStory(kind, options);
     stories.push({ kind, blob, fileName: storyFileName(card.fileName, i), label: STORY_NAMES[kind] ?? kind });

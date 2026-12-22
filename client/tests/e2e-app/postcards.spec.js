@@ -59,7 +59,15 @@ async function openMaker(page, country) {
 }
 
 /** Send the maker's card with its message and who it's to. -> the card's link */
+/** Show the card's back, where its words (the message, to and from) are written; the front's are on the front. */
+async function toBack(maker) {
+  if (await maker.getByRole('textbox', { name: 'Your message' }).isVisible()) return;
+  await maker.getByRole('button', { name: 'Turn it over to see the back' }).click();
+  await expect(maker.locator('[data-postcard-view]')).toHaveAttribute('data-postcard-side', 'back');
+}
+
 async function sendIt(page, maker, { message, to }) {
+  await toBack(maker);
   await maker.getByRole('textbox', { name: 'Your message' }).fill(message);
   if (to) await maker.getByRole('textbox', { name: 'To' }).fill(to);
   await maker.getByRole('button', { name: 'Send the postcard' }).click();
@@ -105,9 +113,19 @@ test.describe('Postcards', () => {
     await pickPhoto(maker);
     await expect(maker.locator('[data-postcard-drawn="true"]')).toBeVisible(DRAWN);
     await choose(maker, 'style', 'airmail');
-    // Writing turns the preview over to its back
+    // The big letters' font and the message's hand, each redrawing the preview
+    await choose(maker, 'font', 'serif');
+    await choose(maker, 'font', 'typed');
+    // The words on the front: a preset, then one row changed
+    await maker.locator('[data-postcard-preset="hello"]').click();
+    await expect(maker.locator('[data-postcard-front-line="0"]')).toHaveValue('Hello from');
+    await maker.locator('[data-postcard-front-line="2"]').fill('Café time');
+    await expect(maker.locator('[data-postcard-drawn="true"]')).toBeVisible(DRAWN);
+    // The back's words (to, from, the message) show with the back, the front's inputs go
+    await expect(maker.getByRole('textbox', { name: 'Your message' })).toBeHidden();
+    await toBack(maker);
+    await expect(maker.locator('[data-postcard-front-line="0"]')).toBeHidden();
     await maker.getByRole('textbox', { name: 'Your message' }).fill('Bonjour!');
-    await expect(maker.locator('[data-postcard-view]')).toHaveAttribute('data-postcard-side', 'back');
     await expect(maker.getByText('8 of 400 characters')).toBeVisible();
     await maker.getByRole('button', { name: 'Turn it over to see the front' }).click();
     await expect(maker.locator('[data-postcard-view]')).toHaveAttribute('data-postcard-side', 'front');
@@ -124,7 +142,7 @@ test.describe('Postcards', () => {
     await cardOpened(page, 'A postcard from France');
     await expect(page.getByText(/^To Gran · from Charlie · /)).toBeVisible();
     const view = page.locator('[data-postcard-view]');
-    await expect(page.getByRole('img', { name: /Greetings from France/ })).toBeVisible();
+    await expect(page.getByRole('img', { name: /Hello from France Café time/ })).toBeVisible();
     await page.getByRole('button', { name: 'Turn it over to see the back' }).click();
     await expect(view).toHaveAttribute('data-postcard-side', 'back');
     await expect(page.getByRole('img', { name: /The message: “Bonjour from Paris!/ })).toBeVisible();

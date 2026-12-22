@@ -294,6 +294,7 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose,
             short one 12rem, its prints smaller, so the boarding pass under it is whole */}
         <div
           aria-hidden='true'
+          inert
           className='relative grid h-56 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-52 shortphone:h-48 nophone:h-52 lg:nophone:h-72'
           data-celebration-picture=''
         >

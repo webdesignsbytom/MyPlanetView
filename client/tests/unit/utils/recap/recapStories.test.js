@@ -70,8 +70,9 @@ const busy = () =>
 const storyContexts = () => contexts.filter((ctx) => ctx.canvas.height === STORY.height);
 
 describe('names and files', () => {
-  it('names every slide a story can be', () => {
-    for (const kind of recapSlides(year())) expect(STORY_NAMES[kind], kind).toBeTruthy();
+  it('names every slide a story can be (the year in numbers has none: the card carries them)', () => {
+    expect(recapSlides(year())).toContain('stats');
+    for (const kind of recapSlides(year()).filter((k) => k !== 'stats')) expect(STORY_NAMES[kind], kind).toBeTruthy();
   });
 
   it('numbers each story after the year card’s file', () => {

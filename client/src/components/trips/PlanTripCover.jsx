@@ -13,7 +13,7 @@ const SIZES = '(max-width: 28rem) 100vw, (max-width: 1024px) 28rem, 36rem';
  * inner gold line, with no padding round it (the user's wish; the card's rounded corners clip it), sharp (the world map in its countries'
  * colours before there is a place), dark only under the words, which fill in as the trip is
  * typed: "Plan a trip" small in gold, the trip's name large (`title`, "Your trip" until it has
- * one) and its dates, days and stops (`facts`). A Commons photo's credit, which its licence
+ * one) and its dates and days (`facts`). A Commons photo's credit, which its licence
  * asks for, is small in the top left corner (the close stamp has the right).
  */
 function PlanTripCover({ titleId, picture, title, facts }) {

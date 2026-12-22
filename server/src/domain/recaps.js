@@ -66,7 +66,8 @@ export const findTripsForRecap = (mapId) =>
       status: true,
       startDate: true,
       endDate: true,
-      stops: { select: { countryCode: true, arriveOn: true } },
+      // In order, with what places each (utils/tripDistance.js): its landmark or the town it names
+      stops: { select: { position: true, countryCode: true, landmarkId: true, placeName: true, arriveOn: true }, orderBy: { position: 'asc' } },
     },
     orderBy: [{ startDate: 'asc' }, { createdAt: 'asc' }],
   });
@@ -78,6 +79,24 @@ export const findYearMoments = (mapId, { from, to, includeHidden }) =>
     // The country for the year's places; the rest for its list (utils/recaps.js momentListOf)
     select: { id: true, kind: true, title: true, happenedOn: true, datePrecision: true, countryCode: true },
   });
+
+/** The year's flights from the flight log: each one's airports, airline and distance (utils/recaps.js flightsOf). */
+export const findYearFlights = (mapId, { from, to }) =>
+  prisma.flight.findMany({
+    where: { mapId, flownOn: { gte: from, lt: to } },
+    // The trip and day too: a trip's legs it flew aren't counted twice (utils/tripDistance.js)
+    select: { tripId: true, flownOn: true, fromAirport: true, toAirport: true, carrier: true, distanceKm: true },
+  });
+
+/** These landmarks' positions (the year's trips' stops'), as a Map by id. */
+export async function findLandmarkPositions(ids) {
+  if (!ids.length) return new Map();
+  const rows = await prisma.landmark.findMany({ where: { id: { in: ids } }, select: { id: true, latitude: true, longitude: true } });
+  return new Map(rows.map((row) => [row.id, { latitude: row.latitude, longitude: row.longitude }]));
+}
+
+/** How many of Life's One Shots were seen or done in the range (the undated ones never are). */
+export const countYearOneShots = (mapId, { from, to }) => prisma.oneShot.count({ where: { mapId, seenOn: { gte: from, lt: to } } });
 
 /** The landmarks stamped by the year's photos: confirmed matches, one row each. */
 export async function findYearStamps(mapId, { from, to, includeHidden }) {

@@ -21,14 +21,14 @@ test('the statistics open any year’s recap, slide by slide, to its share card'
 
   await pickYear(recap, 2025);
   await expect(recap.getByRole('heading', { name: '2025' })).toBeVisible();
-  await expect(slideAt(recap)).toHaveAttribute('aria-label', '1 of 6');
-  await expect(recap.getByText('1 of 6')).toHaveCount(0);
+  await expect(slideAt(recap)).toHaveAttribute('aria-label', '1 of 7');
+  await expect(recap.getByText('1 of 7')).toHaveCount(0);
   // The cover (22 Dec 2026, the user's pick): a photo of the year behind it, the map's name with
-  // no quotes, and the five slides to come, each a button
+  // no quotes, and the six slides to come, each a button
   await expect(recap.locator('img[data-recap-cover-photo]')).toBeVisible();
-  await expect(recap.getByText(/^Here’s 2025 on [^“”]+, in five slides\.$/)).toBeVisible();
+  await expect(recap.getByText(/^Here’s 2025 on [^“”]+, in six slides\.$/)).toBeVisible();
   const coming = recap.getByRole('region', { name: 'Coming up' }).getByRole('button');
-  await expect(coming).toHaveCount(5);
+  await expect(coming).toHaveCount(6);
   await expect(coming.first()).toContainText('The places');
   await expect(coming.first()).toContainText('2 countries on 1 continent');
 
@@ -79,6 +79,22 @@ test('the statistics open any year’s recap, slide by slide, to its share card'
   await expect(recap.getByText('Paris again')).toBeVisible();
   await expect(recap.getByText('Italian summer')).toBeVisible();
 
+  // The year in numbers (22 Dec 2026, the user's wish: "a stats page with your yearly travel stats")
+  await recap.getByRole('button', { name: 'Next' }).click();
+  await expect(recap.getByRole('heading', { name: '2025 in numbers' })).toBeFocused();
+  const numbers = recap.getByRole('list', { name: 'Your year in numbers' }).getByRole('listitem');
+  await expect(numbers.first()).toHaveText('2 countries');
+  await expect(recap.locator('[data-recap-stat="photos"]')).toHaveText('4 photos');
+  await expect(recap.locator('[data-recap-stat="stamps"]')).toHaveText('4 landmarks stamped');
+  await expect(recap.locator('[data-recap-stat="days"]')).toHaveText(/^\d+ days? travelling$/);
+  await expect(numbers.first()).toHaveClass(/stub-ticket-slim/);
+  // The flight log's too (the same day: "airports stamps, flights taken, distance travelled"):
+  // Dublin to Paris, London to Rome and Pisa to London
+  await expect(recap.locator('[data-recap-stat="flights"]')).toHaveText('3 flights taken');
+  await expect(recap.locator('[data-recap-stat="airports"]')).toHaveText('6 airport stamps');
+  await expect(recap.locator('[data-recap-stat="airlines"]')).toHaveText('3 airlines');
+  await expect(recap.locator('[data-recap-stat="distance"]')).toHaveText(/^[\d,]+ (km|miles) travelled/);
+
   await recap.getByRole('button', { name: 'Next' }).click();
   // Its heading is for screen readers only (22 Dec 2026, the user's wish)
   await expect(recap.getByRole('heading', { name: 'Share your 2025' })).toBeAttached();
@@ -94,7 +110,7 @@ test('the statistics open any year’s recap, slide by slide, to its share card'
   await expect(picture).not.toHaveAttribute('src', before);
 
   await recap.getByRole('button', { name: 'Back' }).click();
-  await expect(slideAt(recap)).toHaveAttribute('aria-label', '5 of 6');
+  await expect(slideAt(recap)).toHaveAttribute('aria-label', '6 of 7');
   await recap.getByRole('button', { name: 'Next' }).click();
   await recap.getByRole('button', { name: 'Done' }).click();
   await expect(recap).toBeHidden();
@@ -110,7 +126,7 @@ test('the cover’s “Coming up” goes straight to a slide', async ({ page }) 
   const before = await recap.boundingBox();
   await recap.getByRole('region', { name: 'Coming up' }).getByRole('button', { name: /^The stamps/ }).click();
   await expect(recap.getByRole('heading', { name: '4 landmarks stamped' })).toBeFocused();
-  await expect(slideAt(recap)).toHaveAttribute('aria-label', '4 of 6');
+  await expect(slideAt(recap)).toHaveAttribute('aria-label', '4 of 7');
   // A shorter slide never shrinks the dialog (22 Dec 2026, the user's wish: "it should stay the same size")
   const after = await recap.boundingBox();
   expect(after.height).toBeGreaterThanOrEqual(before.height - 1);
@@ -130,9 +146,9 @@ test('the share slide: no words over it, Share and Save side by side, the pictur
   await stats.getByRole('button', { name: 'Year of Travel' }).click();
   const recap = dialog(page);
   await pickYear(recap, 2025);
-  await expect(slideAt(recap)).toHaveAttribute('aria-label', '1 of 6');
-  for (let i = 0; i < 5; i += 1) await recap.getByRole('button', { name: 'Next' }).click();
-  await expect(slideAt(recap)).toHaveAttribute('aria-label', '6 of 6');
+  await expect(slideAt(recap)).toHaveAttribute('aria-label', '1 of 7');
+  for (let i = 0; i < 6; i += 1) await recap.getByRole('button', { name: 'Next' }).click();
+  await expect(slideAt(recap)).toHaveAttribute('aria-label', '7 of 7');
   await expect(recap.getByRole('heading', { name: 'Share your 2025' })).toHaveClass('sr-only');
   await expect(recap.getByText(/Instagram, WhatsApp/)).toHaveCount(0);
   await expect(recap.locator('img[data-share-card]')).toBeVisible();
@@ -194,8 +210,8 @@ test('the share slide makes the year as stories, one 1080 × 1920 picture a slid
   await stats.getByRole('button', { name: 'Year of Travel' }).click();
   const recap = dialog(page);
   await pickYear(recap, 2025);
-  await expect(slideAt(recap)).toHaveAttribute('aria-label', '1 of 6');
-  for (let i = 0; i < 5; i += 1) await recap.getByRole('button', { name: 'Next' }).click();
+  await expect(slideAt(recap)).toHaveAttribute('aria-label', '1 of 7');
+  for (let i = 0; i < 6; i += 1) await recap.getByRole('button', { name: 'Next' }).click();
   // Its heading is for screen readers only (22 Dec 2026, the user's wish)
   await expect(recap.getByRole('heading', { name: 'Share your 2025' })).toBeAttached();
 
@@ -338,6 +354,14 @@ test('on a phone each slide is its own height, with nothing empty under it', { t
   await pickYear(recap, 2025);
   await expect(recap.locator('img[data-recap-cover-photo]')).toBeVisible();
   const cover = await slideAt(recap).boundingBox();
+  // The cover, taller than a phone, scrolls all the way: the body's room under Back and Next as
+  // on the short slides (22 Dec 2026, the user's wish: "i cant scroll down all the way")
+  const scrolled = await recap.locator('[data-modal-body]').evaluate((body) => {
+    body.scrollTop = body.scrollHeight;
+    const back = [...body.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Back');
+    return { room: body.getBoundingClientRect().bottom - back.getBoundingClientRect().bottom, padding: parseFloat(getComputedStyle(body).paddingBottom) };
+  });
+  expect(scrolled.room).toBeGreaterThanOrEqual(scrolled.padding - 1);
   // The slide's own height: its padding and edge round its words, nothing more
   const roomUnder = async () => {
     const slide = await slideAt(recap).boundingBox();
@@ -354,7 +378,17 @@ test('on a phone each slide is its own height, with nothing empty under it', { t
     expect(slide.height).toBeLessThan(cover.height);
     expect(await roomUnder()).toBeLessThan(24);
   }
+  // Back and Next at the dialog's bottom however short the slide (22 Dec 2026, the user's wish:
+  // "can we still fix the next and back buttons to the bottom")
+  const body = await recap.locator('[data-modal-body]').boundingBox();
+  const back = await recap.getByRole('button', { name: 'Back' }).boundingBox();
+  expect(body.y + body.height - (back.y + back.height)).toBeLessThan(32);
+  expect(back.y - (await slideAt(recap).boundingBox()).y).toBeGreaterThan((await slideAt(recap).boundingBox()).height + 40);
   // The share slide too: nothing under "Make my stories"
+  // The year in numbers its own height too, then the share slide: nothing under "Make my stories"
+  await recap.getByRole('button', { name: 'Next' }).click();
+  await expect(recap.getByRole('heading', { name: '2025 in numbers' })).toBeFocused();
+  expect(await roomUnder()).toBeLessThan(24);
   await recap.getByRole('button', { name: 'Next' }).click();
   await expect(recap.getByRole('button', { name: 'Make my stories' })).toBeVisible();
   const slide = await slideAt(recap).boundingBox();

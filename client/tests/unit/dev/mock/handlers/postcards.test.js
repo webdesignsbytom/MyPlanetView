@@ -108,6 +108,9 @@ describe('sending one', () => {
     expect((await post('/api/postcards', { ...CARD, message: '' })).body.message).toBe(M.postcardMessageRequired);
     expect((await post('/api/postcards', { ...CARD, countryCode: 'ZZ' })).body.message).toBe(M.countryNotFound);
     expect((await post('/api/postcards', { ...CARD, style: 'neon' })).body.message).toBe(M.postcardStyleInvalid);
+    expect((await post('/api/postcards', { ...CARD, frontFont: 'gothic' })).body.message).toBe(M.postcardFontInvalid);
+    expect((await post('/api/postcards', { ...CARD, messageFont: 'comic' })).body.message).toBe(M.postcardFontInvalid);
+    expect((await post('/api/postcards', { ...CARD, frontLines: ['a', 'b', 'c', 'd'] })).body.message).toBe(M.postcardFrontTextInvalid);
     setVerified(false);
     expect((await post('/api/postcards', CARD)).status).toBe(403);
     signOut();
@@ -144,6 +147,9 @@ describe('"Your data"', () => {
       place: 'IT',
       landmark: 'Colosseum',
       style: 'airmail',
+      frontFont: 'block',
+      messageFont: 'script',
+      frontLines: [],
       message: 'Ciao! The Colosseum is even bigger than in the films.',
       toName: 'Sam',
       fromName: 'Charlie & Alex',

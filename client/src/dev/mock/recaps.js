@@ -9,6 +9,7 @@ import { countedCountryCodes } from '@/utils/map/ukNations';
 import { getDb } from './store';
 import { atLeast, canSeePhoto, landmarkById, photoListItem, photoUrls } from './views';
 import { parseDateOnly } from './days';
+import { tripLegsKm } from './tripDistance';
 
 const continentByCode = new Map(COUNTRIES.map((c) => [c.code, c.continent]));
 const COUNTED = ['VISITED', 'LIVED'];
@@ -76,6 +77,9 @@ function recapOf(map, role, range, year) {
   const yearMoments = moments.filter((m) => inRange(m.happenedOn, range));
 
   const firstVisits = visits.filter((v) => inRange(v.firstVisitedOn, range)).map((v) => v.countryCode);
+  // The flight log's and Life's One Shots' share of the range, as the server's flightsOf (22 Dec 2026)
+  const yearFlights = (db.flights ?? []).filter((f) => f.mapId === map.id && inRange(f.flownOn, range));
+  const oneShots = (db.oneShots ?? []).filter((shot) => shot.mapId === map.id && inRange(shot.seenOn, range)).length;
   const places = [
     ...new Set([
       ...yearPhotos.map((p) => p.countryCode).filter(Boolean),
@@ -130,6 +134,25 @@ function recapOf(map, role, range, year) {
     // The year's reply alone lists every year the map has anything in
     ...(year ? { years: [...years].filter(Boolean).sort((a, b) => b - a) } : {}),
     stamps: { count: stampList.length, landmarks: stampList.slice(0, STAMPS_LISTED) },
+    flights: {
+      count: yearFlights.length,
+      distanceKm: yearFlights.reduce((sum, f) => sum + (f.distanceKm || 0), 0),
+      airports: new Set(yearFlights.flatMap((f) => [f.from, f.to])).size,
+      airlines: new Set(yearFlights.map((f) => f.carrier).filter(Boolean)).size,
+    },
+    oneShots,
+    // The km between the range's trips' stops the flight log doesn't hold, as the server's
+    tripDistanceKm: tripLegsKm({
+      trips: trips.map(({ trip }) => ({ ...trip, stops: db.stops.filter((stop) => stop.tripId === trip.id) })),
+      flights: yearFlights.map((f) => ({ tripId: f.tripId, flownOn: f.flownOn, fromAirport: f.from, toAirport: f.to })),
+      range,
+      landmarkPositions: new Map(
+        db.stops
+          .filter((stop) => stop.landmarkId && trips.some(({ trip }) => trip.id === stop.tripId))
+          .map((stop) => [stop.landmarkId, landmarkById(stop.landmarkId)])
+          .filter(([, landmark]) => landmark),
+      ),
+    }),
     // The moments listed, by date then title, as the server's momentListOf (22 Dec 2026)
     momentList: [...yearMoments]
       .sort((a, b) => String(a.happenedOn ?? '').localeCompare(String(b.happenedOn ?? '')) || String(a.title).localeCompare(String(b.title)))

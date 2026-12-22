@@ -121,14 +121,14 @@ describe('PlanTripPanel', () => {
     expect(screen.getByLabelText(/^From/).value).toBe('2027-05-04');
   });
 
-  it('fills its cover in as the trip is typed: its name, dates, days and stops', () => {
+  it('fills its cover in as the trip is typed: its name, dates and days', () => {
     show({ planCountry: 'PE' });
     expect(cover().querySelector('[data-plan-trip-name]').textContent).toBe('Trip to Peru');
-    expect(cover().querySelector('[data-plan-trip-facts]').textContent).toBe('1 stop');
+    expect(cover().querySelector('[data-plan-trip-facts]').textContent).toBe('');
     next();
     fireEvent.change(screen.getByLabelText(/^From/), { target: { value: '2027-05-04' } });
     fireEvent.change(screen.getByLabelText(/^To\b/), { target: { value: '2027-05-18' } });
-    expect(cover().querySelector('[data-plan-trip-facts]').textContent).toBe('4 – 18 May 2027 · 15 days · 1 stop');
+    expect(cover().querySelector('[data-plan-trip-facts]').textContent).toBe('4 – 18 May 2027 · 15 days');
     next();
     fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: 'Peru and Bolivia' } });
     expect(cover().querySelector('[data-plan-trip-name]').textContent).toBe('Peru and Bolivia');
@@ -251,7 +251,7 @@ describe('PlanTripPanel', () => {
     // Closing the form hands focus back to the way to add another
     await waitFor(() => expect(document.activeElement.textContent).toBe('Add a stop'));
     // The cover counts the stops
-    expect(cover().querySelector('[data-plan-trip-facts]').textContent).toBe('3 stops');
+    expect(cover().querySelector('[data-plan-trip-facts]').textContent).toBe('');
 
     // Italy to the top: the picture follows the first stop
     const italy = dialog().querySelectorAll('[data-trip-stop]')[2];
@@ -280,7 +280,7 @@ describe('PlanTripPanel', () => {
     expect(onCreate.mock.invocationCallOrder[0]).toBeLessThan(createStop.mock.invocationCallOrder[0]);
   });
 
-  it('starts a new stop on the day the one before it ends', async () => {
+  it('starts a new stop in the country and on the day the one before it ends', async () => {
     show();
     const open = () => fireEvent.click(screen.getByText('Add a stop'));
     open();
@@ -294,6 +294,8 @@ describe('PlanTripPanel', () => {
     open();
     expect(screen.getByLabelText('Arrive').value).toBe('2027-05-07');
     expect(screen.getByLabelText('Leave').value).toBe('');
+    // and in the same country, which can still be changed
+    expect(screen.getByLabelText(/^Country/).value).toBe('FR');
   });
 
   it('fills the trip’s days from its first stop’s arrival and its last stop’s leaving, until they are changed by hand', async () => {
@@ -311,7 +313,7 @@ describe('PlanTripPanel', () => {
     next();
     expect(screen.getByLabelText(/^From/).value).toBe('2027-05-04');
     expect(screen.getByLabelText(/^To\b/).value).toBe('2027-05-12');
-    expect(cover().querySelector('[data-plan-trip-facts]').textContent).toBe('4 – 12 May 2027 · 9 days · 2 stops');
+    expect(cover().querySelector('[data-plan-trip-facts]').textContent).toBe('4 – 12 May 2027 · 9 days');
     // Changed by hand, the From stays; the To still follows the stops
     fireEvent.change(screen.getByLabelText(/^From/), { target: { value: '2027-05-01' } });
     fireEvent.click(screen.getByText('Back'));

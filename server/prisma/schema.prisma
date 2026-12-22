@@ -2576,10 +2576,17 @@ model Postcard {
   pictureId   String?      @unique
   picture     MediaItem?   @relation(fields: [pictureId], references: [id], onDelete: SetNull)
 
-  style    String
-  message  String
-  toName   String?
-  fromName String?
+  style String
+  // The big letters on the front and the hand the message is written in (utils/postcards.js);
+  // cards sent before they could be chosen keep the look they had
+  frontFont   String @default("block")
+  messageFont String @default("script")
+  // The words on the front, three rows (the ribbon, the big name, the line under it); empty: the
+  // place's own
+  frontLines  String[] @default([])
+  message     String
+  toName      String?
+  fromName    String?
 
   createdAt DateTime @default(now())
 

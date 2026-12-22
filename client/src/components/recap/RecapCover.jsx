@@ -1,6 +1,6 @@
 import React from 'react';
 // Icons
-import { FaImages, FaMapMarkedAlt, FaPlay, FaRoute, FaShareAlt, FaStamp } from 'react-icons/fa';
+import { FaChartBar, FaImages, FaMapMarkedAlt, FaPlay, FaRoute, FaShareAlt, FaStamp } from 'react-icons/fa';
 // Components
 import Button from '@/components/common/Button';
 import PosterImage from '@/components/map/PosterImage';
@@ -12,7 +12,7 @@ import '@/styles/stubTicket.css';
 
 const count = (n) => Number(n || 0).toLocaleString('en-GB');
 const word = (n, one, many) => (n === 1 ? one : many);
-const SLIDE_WORDS = ['one', 'two', 'three', 'four', 'five'];
+const SLIDE_WORDS = ['one', 'two', 'three', 'four', 'five', 'six'];
 const LABEL = 'text-2xs font-bold uppercase tracking-xl text-atlas-gold';
 const THUMB = 'grid size-14 place-items-center overflow-hidden';
 // No frame round the list's pictures (22 Dec 2026, the user's wish: "remove the white borders"), rounded as the icons' boxes
@@ -63,6 +63,17 @@ function slideRow(kind, recap) {
         </span>
       ) : (
         <Icon><FaStamp aria-hidden='true' /></Icon>
+      ),
+    };
+  }
+  if (kind === 'stats') {
+    return {
+      name: 'In numbers',
+      words: 'Your year at a glance',
+      picture: (
+        <Icon>
+          <FaChartBar aria-hidden='true' />
+        </Icon>
       ),
     };
   }

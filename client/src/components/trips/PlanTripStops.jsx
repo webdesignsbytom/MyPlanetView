@@ -80,7 +80,8 @@ function PlanTripStops({ stops, onChange }) {
     onChange(stops.filter((_, i) => i !== index));
   };
 
-  const node = 'relative grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3';
+  // Every row of the route as tall as a stop's ticket, so the circles on the line are evenly spaced
+  const node = 'relative grid min-h-14 grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3';
   const planned = stops.reduce((sum, stop) => sum + stopDays(stop), 0);
   return (
     <section aria-labelledby={headingId} className='grid gap-2' data-plan-trip-stops=''>
@@ -135,8 +136,8 @@ function PlanTripStops({ stops, onChange }) {
               <TripStopForm
                 idPrefix='plan-stop'
                 planner
-                // Starts the day the stop before it ends (23 Dec 2026, the user's wish)
-                initial={{ arriveOn: stops.at(-1)?.leaveOn || '' }}
+                // Starts in the country of the stop before it, the day that one ends (23 Dec 2026, the user's wish)
+                initial={{ countryCode: stops.at(-1)?.countryCode || '', arriveOn: stops.at(-1)?.leaveOn || '' }}
                 submitLabel='Add stop'
                 onCancel={closeAdding}
                 onSubmit={async (body) => {

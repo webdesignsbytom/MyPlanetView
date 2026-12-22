@@ -16,11 +16,10 @@ describe('planTripFacts', () => {
     expect(dateRange('2027-05-04', '')).toBe('');
   });
 
-  it('says only what there is: dates, days, stops', () => {
-    expect(tripFacts('2027-05-04', '2027-05-18', 2)).toBe('4 – 18 May 2027 · 15 days · 2 stops');
-    expect(tripFacts('', '', 1)).toBe('1 stop');
-    expect(tripFacts('', '', 0)).toBe('');
-    expect(tripFacts('2027-05-04', '2027-05-04', 0)).toBe('4 May 2027 · 1 day');
+  it('says only what there is: dates and days', () => {
+    expect(tripFacts('2027-05-04', '2027-05-18')).toBe('4 – 18 May 2027 · 15 days');
+    expect(tripFacts('', '')).toBe('');
+    expect(tripFacts('2027-05-04', '2027-05-04')).toBe('4 May 2027 · 1 day');
   });
 
   it('takes a stop’s days from its two dates', () => {

@@ -413,6 +413,8 @@ export const EVENT_MESSAGES = {
   // Postcards (docs/API.md "Postcards")
   postcardKindInvalid: `Choose the picture for the front of your postcard.`,
   postcardStyleInvalid: `Choose one of the postcard styles.`,
+  postcardFontInvalid: `Choose one of the postcard fonts.`,
+  postcardFrontTextInvalid: `The words on the front of a postcard are three lines at most, 40 characters each.`,
   postcardMessageRequired: `Write a message on the back of your postcard.`,
   postcardMessageTooLong: `That message is too long for a postcard: 400 characters at most.`,
   postcardNameInvalid: `Names on a postcard are 40 characters at most.`,

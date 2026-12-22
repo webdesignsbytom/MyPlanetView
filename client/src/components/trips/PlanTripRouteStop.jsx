@@ -64,7 +64,7 @@ function PlanTripRouteStop({ stop, index, count, onMove, onSave, onRemove }) {
 
   return (
     <li className='grid gap-2' data-trip-stop=''>
-      <div className='relative grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3'>
+      <div className='relative grid min-h-14 grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3'>
         <Disc on>{index + 1}</Disc>
         {/* A small ticket: the place, then a stub with its days past a dashed perforation */}
         <span className='relative grid min-w-0 grid-cols-[minmax(0,1fr)_auto] overflow-hidden rounded-lg border border-atlas-gold-muted/70 bg-atlas-raised'>

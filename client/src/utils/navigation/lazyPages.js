@@ -29,6 +29,7 @@ import {
   DEV_SELECT_LAB_PAGE_URL,
   DEV_DESIGN_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
+  DEV_SHARE_CARD_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
@@ -158,6 +159,7 @@ export const MapTripsPage = lazyPage(() => import('@/pages/trips/MapTripsPage'))
 export const SelectLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/SelectLabPage')) : null;
 export const DesignLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/DesignLabPage')) : null;
 export const HomeDraftPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/HomeDraftPage')) : null;
+export const ShareCardLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/ShareCardLabPage')) : null;
 export const MapErrorDraftPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/MapErrorDraftPage')) : null;
 export const ButtonColourLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/ButtonColourLabPage')) : null;
 
@@ -234,6 +236,7 @@ const PAGES_BY_PATH = {
   ...(SelectLabPage ? { [DEV_SELECT_LAB_PAGE_URL]: SelectLabPage } : {}),
   ...(DesignLabPage ? { [DEV_DESIGN_LAB_PAGE_URL]: DesignLabPage } : {}),
   ...(HomeDraftPage ? { [DEV_HOME_DRAFT_PAGE_URL]: HomeDraftPage } : {}),
+  ...(ShareCardLabPage ? { [DEV_SHARE_CARD_LAB_PAGE_URL]: ShareCardLabPage } : {}),
   ...(ButtonColourLabPage ? { [DEV_BUTTON_COLOUR_LAB_PAGE_URL]: ButtonColourLabPage } : {}),
   ...(MapErrorDraftPage
     ? {

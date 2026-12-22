@@ -4,11 +4,14 @@
 // owner and editors hidden photos and moments too, others never.
 import { DOMAINS, EVENT_MESSAGES, sendDataResponse } from '../utils/responses/responses.js';
 import { canEdit, canView } from '../utils/access.js';
-import { RECAP_HIGHLIGHTS, buildRecap, momentListOf, parseRecapRange, parseRecapYear, stampsOf, tripsInRange, yearRange } from '../utils/recaps.js';
+import { RECAP_HIGHLIGHTS, buildRecap, flightsOf, momentListOf, parseRecapRange, parseRecapYear, stampsOf, tripsInRange, yearRange } from '../utils/recaps.js';
 import {
+  countYearOneShots,
   findDatedVisits,
+  findLandmarkPositions,
   findRecapYears,
   findTripsForRecap,
+  findYearFlights,
   findYearHighlightPhotos,
   findYearMoments,
   findYearPhotoGroups,
@@ -18,6 +21,7 @@ import { DISPLAY_LIST_SELECT } from '../domain/photos.js';
 import { continentsByCode } from './helpers/countries.js';
 import { photoListItem } from './helpers/views.js';
 import { badRequest, handler, loadMap, notFound } from './helpers/travel.js';
+import { tripLegsKm } from '../utils/tripDistance.js';
 
 const D = DOMAINS.maps;
 
@@ -25,31 +29,42 @@ const D = DOMAINS.maps;
 async function recapOf(map, role, range, year = null) {
   const includeHidden = canEdit(role);
   const query = { ...range, includeHidden };
-  const [photoGroups, visits, trips, moments, stampRows, continentByCode] = await Promise.all([
+  const [photoGroups, visits, trips, moments, stampRows, flightRows, oneShots, continentByCode] = await Promise.all([
     findYearPhotoGroups(map.id, query),
     findDatedVisits(map.id),
     findTripsForRecap(map.id),
     findYearMoments(map.id, query),
     findYearStamps(map.id, query),
+    findYearFlights(map.id, range),
+    countYearOneShots(map.id, range),
     continentsByCode(),
   ]);
+  const rangeTrips = tripsInRange(trips, range);
   const { photoCountries, ...recap } = buildRecap({
     ...(year ? { year } : { range }),
     splitUk: Boolean(map.splitUk),
     photoGroups,
     visits,
-    trips: tripsInRange(trips, range),
+    trips: rangeTrips,
     moments,
     continentByCode,
   });
   // A photo from each country it has photos of, most photographed first
-  const highlightRows = await findYearHighlightPhotos(map.id, {
-    ...query,
-    countryCodes: photoCountries.slice(0, RECAP_HIGHLIGHTS),
-    select: DISPLAY_LIST_SELECT,
-  });
+  // and the landmarks the year's trips stopped at, placing their stops
+  const stopLandmarks = [...new Set(rangeTrips.flatMap((trip) => trip.stops.map((stop) => stop.landmarkId).filter(Boolean)))];
+  const [highlightRows, landmarkPositions] = await Promise.all([
+    findYearHighlightPhotos(map.id, {
+      ...query,
+      countryCodes: photoCountries.slice(0, RECAP_HIGHLIGHTS),
+      select: DISPLAY_LIST_SELECT,
+    }),
+    findLandmarkPositions(stopLandmarks),
+  ]);
   const highlights = await Promise.all(highlightRows.map((photo) => photoListItem(photo, role)));
-  return { ...recap, stamps: stampsOf(stampRows), momentList: momentListOf(moments), highlights };
+  // The flight log's and Life's One Shots' share of the year, for its numbers, and the km between
+  // its trips' stops the flight log doesn't hold (22 Dec 2026)
+  const tripDistanceKm = tripLegsKm({ trips: rangeTrips, flights: flightRows, range, landmarkPositions });
+  return { ...recap, stamps: stampsOf(stampRows), momentList: momentListOf(moments), flights: flightsOf(flightRows), oneShots, tripDistanceKm, highlights };
 }
 
 // GET /maps/:mapId/recap/:year -> { recap } (with `years`, every year the map has anything in)

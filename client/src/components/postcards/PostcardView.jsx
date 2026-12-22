@@ -14,7 +14,10 @@ const loadDrawing = () => Promise.all([import('@/utils/postcards/postcardArt'), 
 
 
 // What a screen reader is told each side shows (the pictures are the card)
-const frontWords = (card) => `The front of the postcard: “Greetings from ${landmarkNameOf(card) || placeNameOf(card)}”.`;
+const frontWords = (card) =>
+  card.frontLines?.some(Boolean)
+    ? `The front of the postcard: “${card.frontLines.filter(Boolean).join(' ')}”.`
+    : `The front of the postcard: “Greetings from ${landmarkNameOf(card) || placeNameOf(card)}”.`;
 const backWords = (card) =>
   [
     'The back of the postcard.',
@@ -39,7 +42,7 @@ function PostcardView({ card, downloads = false, side: shownSide, onTurn, classN
   const turn = onTurn ?? (() => setOwnSide((s) => (s === 'front' ? 'back' : 'front')));
   const [drawn, setDrawn] = useState({ front: null, back: null, error: '' });
   // Only what the drawing reads: a new object for the same card draws nothing again
-  const key = JSON.stringify([card.kind, card.countryCode, card.landmark?.id, card.pictureUrl, card.style, card.message, card.toName, card.fromName, card.sentAt]);
+  const key = JSON.stringify([card.kind, card.countryCode, card.landmark?.id, card.pictureUrl, card.style, card.frontFont, card.messageFont, card.frontLines, card.message, card.toName, card.fromName, card.sentAt]);
 
   useEffect(() => {
     let alive = true;

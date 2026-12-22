@@ -287,6 +287,15 @@ describe('CelebrationDialog', () => {
       expect(box.className).toMatch(/(^| )h-56( |$)/);
       expect(box.className).not.toMatch(/(^| )h-44( |$)/);
     });
+
+    // 22 Dec 2026, a console warning: a credit link kept focus under aria-hidden. The picture is
+    // decorative, so nothing in it may take focus.
+    it('keeps its decorative picture out of the focus order (inert, not just aria-hidden)', () => {
+      const { dialog } = open(shot({ photoUrl: 'https://photos.example/p1.webp' }));
+      const box = dialog.querySelector('[data-celebration-picture]');
+      expect(box.getAttribute('aria-hidden')).toBe('true');
+      expect(box.hasAttribute('inert')).toBe(true);
+    });
   });
 
   // A bucket list item ticked off (10 Dec 2026, the user's wish): its photo, how far the list

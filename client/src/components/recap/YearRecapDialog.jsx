@@ -120,9 +120,13 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
 
   return createPortal(
     <>
-      <Modal title='Your year in travel' onClose={onClose} wide fill>
-        {/* One column no wider than the dialog: the years' row scrolls inside it, never the dialog */}
-        <div className='grid grid-cols-[minmax(0,1fr)] gap-3' onKeyDown={onKeyDown} data-year-recap={birthday ? `${from}:${to}` : year} data-look-back={lookBack?.kind}>
+      <Modal title='Your year in travel' onClose={onClose} wide fill stretchBody>
+        {/* One column no wider than the dialog: the years' row scrolls inside it, never the dialog.
+            On a phone (the dialog the screen's height) the stage takes the room a short slide
+            leaves, so Back and Next stay at the bottom (22 Dec 2026, the user's wish) */}
+        <div
+          className={`grid grid-cols-[minmax(0,1fr)] gap-3 ${slides.length || !answer ? 'grid-rows-[auto_1fr_auto]' : 'grid-rows-[auto_1fr]'}`}
+          onKeyDown={onKeyDown} data-year-recap={birthday ? `${from}:${to}` : year} data-look-back={lookBack?.kind}>
           {/* The years as little tickets, with no "Year" over them, and no "1 of 6" (22 Dec 2026, the
               user's wishes): the cover lists the slides to come, and each slide's heading takes focus */}
           {birthday ? (
@@ -143,7 +147,7 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
               is the stamp loader filling it, a calendar on the stamp, as the Year of Travel button */}
           <div
             ref={stageRef}
-            className={`grid md:min-h-[max(30rem,var(--stage-tallest,0px))] ${answer ? '' : 'min-h-[max(18rem,var(--stage-last,0px))]'}`}
+            className={`grid md:min-h-[max(30rem,var(--stage-tallest,0px))] ${answer ? 'content-start md:content-stretch' : 'min-h-[max(18rem,var(--stage-last,0px))]'}`}
             data-recap-stage=''
           >
           {!answer ? (
@@ -167,7 +171,7 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
             <section
               aria-roledescription='slide'
               aria-label={`${at + 1} of ${slides.length}`}
-              className={`paper-aged grid border-2 border-poster-brown p-4 sm:p-6 md:min-h-72 ${slides[at] === 'share' ? 'grid-rows-[minmax(0,1fr)]' : 'content-start'}`}
+              className={`grid md:min-h-72 lg:paper-aged lg:rounded-2xl lg:border-2 lg:border-poster-brown lg:p-6 ${slides[at] === 'share' ? 'grid-rows-[minmax(0,1fr)]' : 'content-start'}`}
               data-recap-slide-kind={slides[at]}
             >
               <RecapSlide

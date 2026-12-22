@@ -9,6 +9,7 @@ import {
   POSTCARD_LIMITS,
   POSTCARD_PICTURE_MAX_BYTES,
   POSTCARD_STYLES,
+  frontLinesFrom,
   canSendPostcardKind,
   checkPostcardPicture,
   isFreePostcardPhoto,
@@ -99,12 +100,20 @@ describe('parsePostcardInput', () => {
         landmarkId: null,
         pictureKey: null,
         style: 'classic',
+        frontFont: 'block',
+        messageFont: 'script',
+        frontLines: [],
         message: 'Wish you were here!',
         toName: 'Gran and Grandad',
         fromName: 'Charlie',
       },
     });
     expect(parsePostcardInput(card({ style: 'airmail' })).value.style).toBe('airmail');
+    // The block lettering and the script unless fonts are chosen
+    expect(parsePostcardInput(card()).value).toMatchObject({ frontFont: 'block', messageFont: 'script' });
+    expect(parsePostcardInput(card({ frontLines: ['Hello from', '<b>Peru</b>'] })).value.frontLines).toEqual(['Hello from', 'Peru', '']);
+    expect(frontLinesFrom(['', ' ', ''])).toEqual([]);
+    expect(parsePostcardInput(card({ frontFont: 'comic', messageFont: 'pen' })).value).toMatchObject({ frontFont: 'comic', messageFont: 'pen' });
   });
 
   it('takes a landmark’s with its landmark, and a photo card with its picture’s key, nothing else', () => {
@@ -130,6 +139,12 @@ describe('parsePostcardInput', () => {
     expect(error(card({ kind: 'POSTER' }))).toBe('postcardKindInvalid');
     expect(error(card({ countryCode: 'france' }))).toBe('countryNotFound');
     expect(error(card({ style: 'neon' }))).toBe('postcardStyleInvalid');
+    expect(error(card({ frontFont: 'gothic' }))).toBe('postcardFontInvalid');
+    expect(error(card({ messageFont: 'comic' }))).toBe('postcardFontInvalid');
+    expect(error(card({ frontFont: 5 }))).toBe('postcardFontInvalid');
+    expect(error(card({ frontLines: ['a', 'b', 'c', 'd'] }))).toBe('postcardFrontTextInvalid');
+    expect(error(card({ frontLines: ['x'.repeat(41)] }))).toBe('postcardFrontTextInvalid');
+    expect(error(card({ frontLines: 'Hello' }))).toBe('postcardFrontTextInvalid');
     expect(error(card({ message: '' }))).toBe('postcardMessageRequired');
     expect(error(card({ message: '<br>' }))).toBe('postcardMessageRequired');
     expect(error(card({ message: 'x'.repeat(401) }))).toBe('postcardMessageTooLong');
@@ -161,6 +176,9 @@ describe('the views', () => {
     kind: 'LANDMARK',
     countryCode: 'FR',
     style: 'vintage',
+    frontFont: 'serif',
+    messageFont: 'typed',
+    frontLines: ['Hello from', 'France', ''],
     message: 'Bonjour!',
     toName: 'Gran',
     fromName: 'Charlie',
@@ -178,6 +196,9 @@ describe('the views', () => {
       landmark,
       pictureUrl: null,
       style: 'vintage',
+      frontFont: 'serif',
+      messageFont: 'typed',
+      frontLines: ['Hello from', 'France', ''],
       message: 'Bonjour!',
       toName: 'Gran',
       fromName: 'Charlie',
@@ -201,6 +222,9 @@ describe('the views', () => {
       place: 'FR',
       landmark: null,
       style: 'vintage',
+      frontFont: 'serif',
+      messageFont: 'typed',
+      frontLines: ['Hello from', 'France', ''],
       message: 'Bonjour!',
       toName: 'Gran',
       fromName: 'Charlie',

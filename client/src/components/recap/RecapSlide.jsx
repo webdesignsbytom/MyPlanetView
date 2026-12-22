@@ -1,6 +1,20 @@
 import React, { useId } from 'react';
 import {
   FaArchway,
+  FaBinoculars,
+  FaCalendarAlt,
+  FaCamera,
+  FaFlag,
+  FaGlobeAmericas,
+  FaGlobeEurope,
+  FaSnowflake,
+  FaPlaneArrival,
+  FaPlaneDeparture,
+  FaRulerHorizontal,
+  FaStamp,
+  FaStar,
+  FaTicketAlt,
+  FaVideo,
   FaChessRook,
   FaChurch,
   FaGopuram,
@@ -31,12 +45,33 @@ import { joinNames } from '@/utils/map/travellerNames';
 import { tripDatesOf } from '@/utils/trips/tripDates';
 import { photoCaption } from '@/utils/photos/photoCaption';
 import { landmarkIcon } from '@/utils/recap/landmarkIcon';
+import { recapStats } from '@/utils/recap/recapStats';
+import useDistanceUnit from '@/hooks/useDistanceUnit';
 import { formatMomentDate } from '@/utils/moments/momentDates';
 import { momentKindIcon } from '@/components/moments/momentKindIcons';
 
 const count = (n) => Number(n || 0).toLocaleString('en-GB');
 const word = (n, one, many) => (n === 1 ? one : many);
 const MAX_POSTERS = 8;
+// The year in numbers' pictures (utils/recap/recapStats.js keys)
+const STAT_ICONS = {
+  countries: FaGlobeEurope,
+  newCountries: FaFlag,
+  continents: FaGlobeAmericas,
+  specialPlaces: FaSnowflake,
+  trips: FaRoute,
+  days: FaCalendarAlt,
+  flights: FaPlaneDeparture,
+  distance: FaRulerHorizontal,
+  airports: FaPlaneArrival,
+  airlines: FaTicketAlt,
+  photos: FaCamera,
+  videos: FaVideo,
+  stamps: FaStamp,
+  // Life's One Shots' own picture (the map's toolbar), so the moments take a star
+  oneShots: FaBinoculars,
+  moments: FaStar,
+};
 // A landmark stamped's icon, by landmarkIcon's word for it
 const LANDMARK_ICONS = {
   church: FaChurch,
@@ -72,6 +107,7 @@ const SLIDE_HEADING = 'font-travel text-xl uppercase leading-tight tracking-wide
 // (22 Dec 2026): `slides` (recapSlides' kinds) are what it lists as coming up, `onGo(index)` goes to one.
 function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, onCloseUp, onPlay = null, stories = null, slides = [], onGo, headingRef }) {
   const mapChoiceId = useId();
+  const unit = useDistanceUnit();
   // `hidden`: for screen readers only (the share slide's), still taking focus
   // `centred`: the places', stamps' and trips' titles (22 Dec 2026, the user's wish: "center the
   // title text on this page on all screen sizes")
@@ -256,6 +292,22 @@ function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, o
               : `And ${count(unlisted)} ${word(unlisted, 'moment', 'moments')} on the map’s timeline.`}
           </p>
         ) : null}
+      </div>
+    );
+  }
+
+  // The year in numbers (22 Dec 2026, the user's wish: "can we add a stats page with your yearly
+  // travel stats?"): a slim ticket each, its picture on the stub, the number big over its word
+  if (kind === 'stats') {
+    return (
+      <div className='grid gap-3'>
+        {heading(recap.year ? `${recap.year} in numbers` : 'Your year in numbers', { centred: true })}
+        <ul className='grid grid-cols-2 gap-2.5 md:grid-cols-3' aria-label='Your year in numbers' data-recap-stats=''>
+          {recapStats(recap, { unit }).map((stat) => {
+            const Glyph = STAT_ICONS[stat.key];
+            return <RecapListTicket key={stat.key} picture={<Glyph />} name={stat.shown} words={stat.label} figure data-recap-stat={stat.key} />;
+          })}
+        </ul>
       </div>
     );
   }

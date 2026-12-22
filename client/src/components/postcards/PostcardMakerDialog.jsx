@@ -15,10 +15,12 @@ import TextInput from '@/components/ui/TextInput';
 import TextAreaInput from '@/components/ui/TextAreaInput';
 import PostcardPictureFields from './PostcardPictureFields';
 import PostcardStylePicker from './PostcardStylePicker';
+import PostcardFontPicker from './PostcardFontPicker';
+import PostcardFrontText from './PostcardFrontText';
 import PostcardView from './PostcardView';
 import ShareLinkBox from '@/components/common/ShareLinkBox';
 // Utils
-import { POSTCARD_DEFAULT_STYLE, POSTCARD_LIMITS, postcardLink } from '@/utils/postcards/postcardRules';
+import { POSTCARD_DEFAULT_FRONT_FONT, POSTCARD_DEFAULT_MESSAGE_FONT, POSTCARD_DEFAULT_STYLE, POSTCARD_LIMITS, postcardLink } from '@/utils/postcards/postcardRules';
 import { postcardShare } from '@/utils/sharing/shareLinks';
 import { photoItems } from '@/utils/postcards/postcardPhotoItems';
 import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
@@ -60,6 +62,10 @@ function PostcardMakerDialog({ countryCode, placeName, photoFilters = null, onCl
   const [choice, setChoice] = useState({ kind: 'COUNTRY', landmarkId: null, landmark: null, picked: false });
   const [picture, setPicture] = useState(null);
   const [style, setStyle] = useState(POSTCARD_DEFAULT_STYLE);
+  const [frontFont, setFrontFont] = useState(POSTCARD_DEFAULT_FRONT_FONT);
+  const [messageFont, setMessageFont] = useState(POSTCARD_DEFAULT_MESSAGE_FONT);
+  // The front's three rows once the sender has changed them; until then the place's own
+  const [ownLines, setOwnLines] = useState(null);
   const [message, setMessage] = useState('');
   const [toName, setToName] = useState('');
   const [fromName, setFromName] = useState(() => firstName(user?.name));
@@ -88,6 +94,12 @@ function PostcardMakerDialog({ countryCode, placeName, photoFilters = null, onCl
     if (first) setChoice({ kind: 'COUNTRY', landmarkId: first.landmark.id, landmark: first.landmark, picked: false });
   }, [items, choice.picked, choice.landmarkId]);
   const { kind } = choice;
+  const landmarkName = kind === 'PHOTO' ? '' : choice.landmark?.name || '';
+  const frontLines = ownLines ?? ['Greetings from', placeName, landmarkName];
+  const changeFrontLines = (next) => {
+    setOwnLines(next);
+    setSide('front');
+  };
   // Each its own value, so a settled one stays the same between renders
   const words = {
     message: useSettled(message, PREVIEW_DELAY_MS),
@@ -101,12 +113,15 @@ function PostcardMakerDialog({ countryCode, placeName, photoFilters = null, onCl
       landmark: kind === 'PHOTO' ? null : choice.landmark,
       pictureUrl: kind === 'PHOTO' ? picture?.previewUrl || null : null,
       style,
+      frontFont,
+      messageFont,
+      frontLines: ownLines ?? [],
       message: words.message.trim() || 'Your message goes here.',
       toName: words.toName.trim() || null,
       fromName: words.fromName.trim() || null,
       sentAt: new Date().toISOString().slice(0, 10),
     }),
-    [kind, countryCode, choice.landmark, picture, style, words.message, words.toName, words.fromName],
+    [kind, countryCode, choice.landmark, picture, style, frontFont, messageFont, ownLines, words.message, words.toName, words.fromName],
   );
 
   const choose = (next) => {
@@ -132,6 +147,9 @@ function PostcardMakerDialog({ countryCode, placeName, photoFilters = null, onCl
         landmarkId: kind !== 'PHOTO' && choice.landmarkId ? choice.landmarkId : undefined,
         pictureKey: kind === 'PHOTO' ? picture.key : undefined,
         style,
+        frontFont,
+        messageFont,
+        frontLines: ownLines ?? undefined,
         message,
         toName: toName.trim() || undefined,
         fromName: fromName.trim() || undefined,
@@ -151,6 +169,7 @@ function PostcardMakerDialog({ countryCode, placeName, photoFilters = null, onCl
     setMessage('');
     setToName('');
     setPicture(null);
+    setOwnLines(null);
     setSide('front');
   };
   const cardName = made?.toName ? `your postcard to ${made.toName}` : 'your postcard';
@@ -190,33 +209,42 @@ function PostcardMakerDialog({ countryCode, placeName, photoFilters = null, onCl
               disabled={busy}
             />
             <PostcardStylePicker value={style} onChange={setStyle} disabled={busy} />
-            <FormField id={`${uid}-message`} label='Your message' align='start'>
-              <TextAreaInput
-                value={message}
-                onChange={(e) => {
-                  setMessage(e.target.value);
-                  setSide('back');
-                }}
-                maxLength={POSTCARD_LIMITS.message}
-                rows={5}
-                placeholder='Wish you were here!'
-              />
-            </FormField>
-            <p className='text-xs' aria-live='polite' data-postcard-count={message.length}>
-              {message.length} of {POSTCARD_LIMITS.message} characters
-            </p>
-            <div className='grid gap-4 sm:grid-cols-2'>
-              <FormField id={`${uid}-to`} label='To' align='start'>
-                <TextInput value={toName} onChange={(e) => setToName(e.target.value)} maxLength={POSTCARD_LIMITS.toName} placeholder='Gran' />
-              </FormField>
-              <FormField id={`${uid}-from`} label='From' align='start'>
-                <TextInput value={fromName} onChange={(e) => setFromName(e.target.value)} maxLength={POSTCARD_LIMITS.fromName} />
-              </FormField>
-            </div>
-            <p className='text-xs'>The address lines are only for show: just a name, never an address. Whoever has the link can see the card.</p>
+            <PostcardFontPicker group='front' value={frontFont} onChange={(v) => { setFrontFont(v); setSide('front'); }} disabled={busy} />
+            <PostcardFontPicker group='message' value={messageFont} onChange={(v) => { setMessageFont(v); setSide('back'); }} disabled={busy} />
           </div>
           <div className='grid gap-4'>
             <PostcardView card={draft} side={side} onTurn={() => setSide((s) => (s === 'front' ? 'back' : 'front'))} />
+            {/* The words of the side showing: the front's, or the back's (who it's to and from, the message) */}
+            {side === 'front' ? (
+              <PostcardFrontText lines={frontLines} place={placeName} landmark={kind === 'PHOTO' ? '' : choice.landmark?.name} onChange={changeFrontLines} disabled={busy} />
+            ) : (
+              <>
+                <div className='grid gap-4 sm:grid-cols-2'>
+                  <FormField id={`${uid}-to`} label='To' align='start'>
+                    <TextInput value={toName} onChange={(e) => setToName(e.target.value)} maxLength={POSTCARD_LIMITS.toName} placeholder='Gran' />
+                  </FormField>
+                  <FormField id={`${uid}-from`} label='From' align='start'>
+                    <TextInput value={fromName} onChange={(e) => setFromName(e.target.value)} maxLength={POSTCARD_LIMITS.fromName} />
+                  </FormField>
+                </div>
+                <p className='text-xs'>The address lines are only for show: just a name, never an address. Whoever has the link can see the card.</p>
+                <FormField id={`${uid}-message`} label='Your message' align='start'>
+                  <TextAreaInput
+                    value={message}
+                    onChange={(e) => {
+                      setMessage(e.target.value);
+                      setSide('back');
+                    }}
+                    maxLength={POSTCARD_LIMITS.message}
+                    rows={5}
+                    placeholder='Wish you were here!'
+                  />
+                </FormField>
+                <p className='text-xs' aria-live='polite' data-postcard-count={message.length}>
+                  {message.length} of {POSTCARD_LIMITS.message} characters
+                </p>
+              </>
+            )}
             <InlineAlert>{error}</InlineAlert>
             <div className='grid gap-2 sm:grid-cols-2'>
               <Button quiet onClick={onClose}>

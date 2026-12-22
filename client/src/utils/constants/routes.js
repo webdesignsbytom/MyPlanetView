@@ -180,6 +180,8 @@ export const DEV_DESIGN_LAB_PAGE_URL = '/dev/design-lab';
 export const DEV_OLD_BUTTON_LAB_PAGE_URL = '/dev/button-lab';
 // A draft of a new home page, to design with (the user's design)
 export const DEV_HOME_DRAFT_PAGE_URL = '/dev/home';
+// New looks for the medal, share and social images, to pick from (22 Dec 2026)
+export const DEV_SHARE_CARD_LAB_PAGE_URL = '/dev/share-cards';
 // The map page's "This map can't be opened" screen, a page for each reason it shows, to design with
 export const DEV_MAP_ERROR_SESSION_PAGE_URL = '/dev/map-error/session';
 export const DEV_MAP_ERROR_NOT_FOUND_PAGE_URL = '/dev/map-error/not-found';

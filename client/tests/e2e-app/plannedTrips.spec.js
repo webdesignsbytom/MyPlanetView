@@ -34,7 +34,7 @@ test('a planned trip’s places are outlined, listed on their tickets, and a tri
   await planNext(plan);
   await plan.getByLabel(/^From/).fill('2027-09-01');
   await plan.getByLabel(/^To\b/).fill('2027-09-08');
-  await expect(plan.locator('[data-plan-trip-facts]')).toHaveText('1 – 8 Sept 2027 · 8 days · 1 stop');
+  await expect(plan.locator('[data-plan-trip-facts]')).toHaveText('1 – 8 Sept 2027 · 8 days');
   await planNext(plan);
   await expect(plan.getByRole('textbox', { name: 'Title' })).toHaveValue('Trip to Germany');
   await plan.getByRole('button', { name: 'Create trip', exact: true }).click();
@@ -209,7 +209,7 @@ test('the planner takes stops in many countries and several in one, the first on
   await addStop('IT', { landmark: 'Colosseum' });
   const rows = stops.locator('[data-trip-stop]');
   await expect(rows).toHaveText([/Stop 1: Paris/, /Stop 2: Nice/, /Stop 3: Colosseum/]);
-  await expect(plan.locator('[data-plan-trip-facts]')).toHaveText('3 stops');
+  await expect(plan.locator('[data-plan-trip-facts]')).toHaveText('');
   // Focus goes back to the way to add another
   await expect(stops.getByText('Add a stop', { exact: true })).toBeFocused();
 

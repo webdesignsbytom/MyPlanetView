@@ -71,7 +71,8 @@ describe('recapHasAnything and recapSlides', () => {
   });
 
   it('gives only the slides with something to show, the share card last', () => {
-    expect(recap.recapSlides(year())).toEqual(['cover', 'places', 'photos', 'stamps', 'trips', 'share']);
+    // The year in numbers before the card when it has two or more (22 Dec 2026, the user's wish)
+    expect(recap.recapSlides(year())).toEqual(['cover', 'places', 'photos', 'stamps', 'trips', 'stats', 'share']);
     expect(recap.recapSlides({ ...empty(), videos: 2 })).toEqual(['cover', 'photos', 'share']);
     expect(recap.recapSlides({ ...empty(), moments: 1, stamps: undefined })).toEqual(['cover', 'trips', 'share']);
   });
