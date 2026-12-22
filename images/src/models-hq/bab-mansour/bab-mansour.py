@@ -48,7 +48,7 @@ def script_band(name, ground, ink, scale):
 M['bmStone'] = cavity(material('bmStone', '#c9a267', 0.88, vary='#bb935a', vary_scale=14, bump=0.2, bump_scale=220), 0.02, 0.5)
 M['bmRelief'] = cavity(material('bmRelief', '#dcbb83', 0.8, vary='#d0ae76', vary_scale=14, bump=0.15, bump_scale=240), 0.02, 0.45)
 M['bmPise'] = cavity(banded(material('bmPise', '#c49a62', 0.92, vary='#b48a54', vary_scale=10, bump=0.35, bump_scale=160), 'Z', 0.314 / (0.85 * S), strength=0.18), 0.02, 0.5)
-M['bmZellige'] = mosaic('bmZellige', [(0.5, '#1d6646'), (0.16, '#e9e3d2'), (0.24, '#1a1f1d'), (0.1, '#c69b3c')], scale=1.0 / (0.55 * S), mortar='#7f7868')
+M['bmZellige'] = mosaic('bmZellige', [(0.5, '#1d6646'), (0.16, '#e9e3d2'), (0.24, '#1a1f1d'), (0.1, '#c69b3c')], scale=1.0 / (0.32 * S), mortar='#7f7868')
 M['bmScript'] = script_band('bmScript', '#ebe2c9', '#1d3b2e', 1.0 / (0.9 * S))
 M['bmMarble'] = cavity(material('bmMarble', '#eee8dc', 0.45, vary='#e2dccd', vary_scale=12), 0.02, 0.6)
 M['bmShade'] = material('bmShade', '#2a1d15', 0.95)

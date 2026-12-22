@@ -406,7 +406,7 @@ K.clipped('trim', [(LAWN_X - 0.5, -11.4), (LAWN_X + 0.15, -11.4), (LAWN_X + 0.15
 K.clipped('stone', [(LAWN_X - 0.35, -25.35), (LAWN_X, -25.35), (LAWN_X, -11.3), (LAWN_X - 0.35, -11.3)], LOW - 0.3, LOW + 1.0)   # the lower piazza's parapets
 K.clipped('trim', [(LAWN_X - 0.5, -25.5), (LAWN_X + 0.15, -25.5), (LAWN_X + 0.15, -11.3), (LAWN_X - 0.5, -11.3)], LOW + 0.98, LOW + 1.2)
 for x in (-43.0, -39.2):                                                            # buttresses on the lawn's wall
-    K.buttress(x, -11.0, 0.0, -1.0, 1.4, 1.3, TOP - 0.9 - LOW, steps=2, role='stone', z0=LOW - 0.3)
+    K.buttress(x, -11.0, 0.0, -1.0, 1.4, 1.3, TOP - 0.9, steps=2, role='stone', z0=LOW - 0.3)
 for x0, x1 in ((LAWN_X, PX - 1.6), (PX + 1.6, SPLIT - 0.4)):                           # the lower piazza's parapet
     K.clipped('stone', [(x0, -25.35), (x1, -25.35), (x1, -24.95), (x0, -24.95)], LOW - 0.3, LOW + 1.0)
     K.clipped('trim', [(x0 + 0.16, -25.5), (x1, -25.5), (x1, -24.8), (x0 + 0.16, -24.8)], LOW + 0.98, LOW + 1.2)

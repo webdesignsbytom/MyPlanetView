@@ -57,7 +57,7 @@ M['ivGravel'] = material('ivGravel', '#d8cbab', 0.95, vary='#cbbd99', vary_scale
 M['ivWater'] = material('ivWater', '#4d7f72', 0.06, vary='#5a8d7c', vary_scale=4, coat=0.8, bump=0.05, bump_scale=40)
 M['ivBank'] = material('ivBank', '#8b8259', 0.95, vary='#7b744f', vary_scale=10)
 
-ALCOVES = [(-4.0, 12.8, 12.0, 8.5, 2.5),         # the Holy Virgin: middle x, floor z, width, height, depth
+ALCOVES = [(-4.0, 12.8, 13.5, 9.4, 2.8),         # the Holy Virgin: middle x, floor z, width, height, depth
            (17.0, 6.2, 7.0, 5.0, 1.6),           # the Buried Church
            (-25.0, 10.0, 6.0, 5.0, 1.6),         # a chapel
            (30.0, 14.0, 5.0, 4.5, 1.4),          # Gospodev Dol

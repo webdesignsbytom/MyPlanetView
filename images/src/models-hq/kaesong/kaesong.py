@@ -20,7 +20,7 @@ setup(base=False)
 rng = random.Random(1393)
 PL = Plan(0.1, origin=(0.0, 0.0))
 S = PL.S
-M['ksGranite'] = cavity(ashlar('ksGranite', '#bdb8ad', '#8f8b83', '#aca79c', 1.3, 0.55, S, rough=0.85), 0.03, 0.4)
+M['ksGranite'] = cavity(ashlar('ksGranite', '#c0bbb0', '#a29d92', '#a9a499', 2.1, 0.85, S, rough=0.85), 0.03, 0.4)
 M['ksStone'] = cavity(material('ksStone', '#c6c1b6', 0.75, vary='#b6b1a6', vary_scale=12, bump=0.2, bump_scale=200), 0.02, 0.45)
 M['ksRed'] = cavity(material('ksRed', '#8e3224', 0.6, vary='#7d2b1f', vary_scale=20, bump=0.05), 0.02, 0.5)
 M['ksGreen'] = cavity(material('ksGreen', '#3f7f68', 0.6, vary='#367260', vary_scale=20), 0.02, 0.5)
