@@ -97,11 +97,13 @@ function stampSvg() {
  * through it is an even width (an odd one is set half a pixel up or left), and the lines off the
  * middle come in mirror pairs on whole pixels. `ring` and `thin`: [the stroke's middle radius,
  * its width]; `globe`: its radius; `equator` and `middle` (the meridian through the middle):
- * widths; `ellipse`: the meridians either side, [rx, width]; `parallels`: [distance from the
- * middle, width]. The 96 px one is the 48 drawn twice as big, so its lines stay on the pixels.
+ * widths; `ellipse`: the meridians either side, [rx, width], or at 16 px `meridians`, straight
+ * ones [distance from the middle, width] (an ellipse that narrow shows its flat top and foot as
+ * two more bars); `parallels`: [distance from the middle, width]. The 96 px one is the 48 drawn
+ * twice as big, so its lines stay on the pixels.
  */
 export const FAVICON_GRIDS = {
-  16: { ring: [6.5, 1], globe: 4, equator: 2, ellipse: [1.5, 1] },
+  16: { ring: [6.5, 1], globe: 4, equator: 2, meridians: [1.5, 1] },
   24: { ring: [10, 2], globe: 6, equator: 2, ellipse: [2.5, 1] },
   32: { ring: [14, 2], thin: [11.5, 1], globe: 8, equator: 2, ellipse: [4, 2] },
   48: { ring: [20.5, 3], thin: [16.5, 1], globe: 12, equator: 2, middle: 2, ellipse: [5.5, 1], parallels: [6.5, 1] },
@@ -110,14 +112,17 @@ export const FAVICON_GRIDS = {
 
 export function faviconSvg(size, spec = FAVICON_GRIDS[size]) {
   const c = size / 2;
-  const { ring, thin, globe: r, equator, middle = 0, ellipse, parallels } = spec;
+  const { ring, thin, globe: r, equator, middle = 0, ellipse, meridians, parallels } = spec;
   const circle = ([radius, width]) => `<circle cx="${c}" cy="${c}" r="${radius}" stroke-width="${width}"/>`;
   const across = (y, width) => `<path d="M${c - r} ${y}H${c + r}" stroke-width="${width}"/>`;
   const onMiddle = (width) => c - (width % 2) / 2;
   const lines = [across(onMiddle(equator), equator)];
   if (middle) lines.push(`<path d="M${onMiddle(middle)} ${c - r}V${c + r}" stroke-width="${middle}"/>`);
   if (parallels) lines.push(across(c - parallels[0], parallels[1]), across(c + parallels[0], parallels[1]));
-  lines.push(`<ellipse cx="${c}" cy="${c}" rx="${ellipse[0]}" ry="${r}" stroke-width="${ellipse[1]}"/>`);
+  if (ellipse) lines.push(`<ellipse cx="${c}" cy="${c}" rx="${ellipse[0]}" ry="${r}" stroke-width="${ellipse[1]}"/>`);
+  for (const x of meridians ? [c - meridians[0], c + meridians[0]] : []) {
+    lines.push(`<path d="M${x} ${c - r}V${c + r}" stroke-width="${meridians[1]}"/>`);
+  }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">
   <circle cx="${c}" cy="${c}" r="${c}" fill="${NAVY}"/>
   <g fill="none" stroke="${GOLD}">

@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { readFileSync, existsSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 
 // The favicons and phone icons (public/favicon/, the site's round stamp since 22 Dec 2026, made
@@ -26,6 +27,38 @@ function icoImages(buf) {
     return { size: `${side}x${side}`, png: buf.subarray(start, start + buf.readUInt32LE(at + 8)) };
   });
 }
+
+// A PNG's pixels (8-bit RGB or RGBA, as sharp writes them): `at(x, y)` gives [r, g, b]
+function pngPixels(buf) {
+  const width = buf.readUInt32BE(16);
+  const height = buf.readUInt32BE(20);
+  expect(buf.readUInt8(24)).toBe(8);
+  const channels = { 2: 3, 6: 4 }[buf.readUInt8(25)];
+  const chunks = [];
+  for (let at = 8; at < buf.length; at += 12 + buf.readUInt32BE(at)) {
+    if (buf.toString('ascii', at + 4, at + 8) === 'IDAT') chunks.push(buf.subarray(at + 8, at + 8 + buf.readUInt32BE(at)));
+  }
+  const raw = inflateSync(Buffer.concat(chunks));
+  const stride = width * channels;
+  const out = Buffer.alloc(height * stride);
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)];
+    for (let x = 0; x < stride; x++) {
+      const a = x >= channels ? out[y * stride + x - channels] : 0;
+      const b = y ? out[(y - 1) * stride + x] : 0;
+      const c = x >= channels && y ? out[(y - 1) * stride + x - channels] : 0;
+      const p = a + b - c;
+      const paeth = Math.abs(p - a) <= Math.abs(p - b) && Math.abs(p - a) <= Math.abs(p - c) ? a : Math.abs(p - b) <= Math.abs(p - c) ? b : c;
+      out[y * stride + x] = (raw[y * (stride + 1) + 1 + x] + [0, a, b, (a + b) >> 1, paeth][filter]) & 255;
+    }
+  }
+  return { at: (x, y) => [...out.subarray((y * width + x) * channels, (y * width + x) * channels + 3)] };
+}
+
+// The stamp's inks (images/src/tools/stamp-icons.mjs: --atlas-night and --atlas-gold)
+const NAVY = [4, 41, 91];
+const GOLD = [237, 189, 100];
+const near = (pixel, ink) => pixel.every((value, i) => Math.abs(value - ink[i]) <= 3);
 
 describe('the site icons', () => {
   it('the manifest names the favicon, the two install icons and the maskable one', () => {
@@ -60,9 +93,32 @@ describe('the site icons', () => {
     expect(pngHeader(read('public/favicon/apple-touch-icon.png'))).toEqual({ size: '180x180', colourType: 2 });
   });
 
+  // 22 Dec 2026, the user's wish: each size drawn on its own pixel grid, so a line fills whole
+  // rows or columns of pixels in one ink, never two half-tone rows
+  it.each([
+    // [size, the globe's middle columns, the equator's rows, the rows either side of it]
+    [16, [7, 8], [7, 8], [6, 9]],
+    [32, [14, 15, 16, 17], [15, 16], [14, 17]],
+  ])("the %i px favicon's equator fills whole rows of pixels", (size, columns, equator, beside) => {
+    const ico = icoImages(read('public/favicon/favicon.ico')).find((image) => image.size === `${size}x${size}`);
+    const { at } = pngPixels(ico.png);
+    for (const x of columns) {
+      for (const y of equator) expect(near(at(x, y), NAVY), `${x},${y} navy`).toBe(true);
+      for (const y of beside) expect(near(at(x, y), GOLD), `${x},${y} gold`).toBe(true);
+    }
+  });
+
+  it("the 16 px favicon's meridians fill whole columns of pixels", () => {
+    const { at } = pngPixels(icoImages(read('public/favicon/favicon.ico')).find((image) => image.size === '16x16').png);
+    for (const y of [5, 6, 9, 10]) {
+      for (const x of [6, 9]) expect(near(at(x, y), NAVY), `${x},${y} navy`).toBe(true);
+      for (const x of [5, 7, 8, 10]) expect(near(at(x, y), GOLD), `${x},${y} gold`).toBe(true);
+    }
+  });
+
   it('the SVG favicon is drawn in shapes only: no picture inside it and no words needing a font', () => {
     const svg = read('public/favicon/favicon.svg').toString();
-    expect(svg).toMatch(/^<svg [^>]*viewBox="0 0 64 64"/);
+    expect(svg).toMatch(/^<svg [^>]*viewBox="0 0 32 32"/);
     expect(svg).not.toMatch(/<image|<text|data:/);
     expect(svg.length).toBeLessThan(2048);
   });
