@@ -25,10 +25,11 @@ WK, SILL, PT = 8.6, 9.3, 10.4                          # the rampart walk, the e
 T, BAT = 8.0, 1.8                                      # the rampart's thickness, the scarp's batter
 CURTAIN = 27.5                                         # how far each curtain runs back from its bastion
 
-M['mjWall'] = cavity(ashlar('mjWall', '#c9a874', '#a5875a', '#bd9b67', 1.1, 0.55, S), 0.03, 0.45)
+M['mjWall'] = cavity(ashlar('mjWall', '#c8a773', '#b8976a', '#bf9c69', 1.7, 0.75, S, rough=0.88), 0.04, 0.42)     # big weathered ashlar courses
 M['mjTrim'] = cavity(material('mjTrim', '#dcc597', 0.75, vary='#d0b888', vary_scale=14, bump=0.08, bump_scale=200), 0.02, 0.5)
 M['mjWhite'] = cavity(material('mjWhite', '#f4f0e6', 0.75, vary='#ebe6d9', vary_scale=14, bump=0.05, bump_scale=220), 0.02, 0.5)
 M['mjCream'] = cavity(material('mjCream', '#eadcbc', 0.8, vary='#e0d0ac', vary_scale=14, bump=0.05, bump_scale=220), 0.02, 0.5)
+M['mjSand'] = cavity(material('mjSand', '#e2c597', 0.8, vary='#d8b98a', vary_scale=14, bump=0.05, bump_scale=220), 0.02, 0.5)
 M['mjRoof'] = cavity(banded(material('mjRoof', '#b9643f', 0.75, vary='#a95733', vary_scale=9, bump=0.15, bump_scale=160), 'Z', 0.314 / (0.3 * S), strength=0.35), 0.02, 0.5)
 M['mjGreen'] = cavity(banded(material('mjGreen', '#2f7a58', 0.45, vary='#3a8a66', vary_scale=9, bump=0.1, bump_scale=160), 'Z', 0.314 / (0.25 * S), strength=0.3), 0.02, 0.5)
 M['mjBlue'] = material('mjBlue', '#2d6fa8', 0.6, vary='#28639a', vary_scale=20)
@@ -313,23 +314,37 @@ for x in (17.0, 20.0, 23.0):
     K.opening('glass', x, QY0, G + 2.8, 1.0, 2.0, 0.0, -1.0, 'pointed', 0.3)
 
 # ------------------------------------------------------------------ the town's white houses, palms
-HOUSES = [(-4.5, 0.5, 3.5, 6.5, 6.5), (5.5, 3.5, 11.0, 9.0, 7.5), (-13.0, 4.0, -7.0, 9.5, 7.0), (-2.0, 8.5, 5.0, 13.5, 8.0), (16.0, 7.5, 21.0, 12.0, 6.5),
-          (-1.0, 15.0, 8.5, 20.0, 7.0), (-12.0, 21.0, -2.0, 26.0, 7.5), (2.0, 22.0, 10.0, 27.0, 6.5), (12.5, 22.5, 19.5, 27.0, 7.0), (-21.0, 20.0, -14.0, 24.5, 6.0)]
+HOUSES = [(-4.5, 0.5, 3.5, 6.5, 6.5), (5.5, 3.5, 11.0, 9.0, 7.5), (-13.0, 4.0, -7.0, 9.5, 7.0), (-2.0, 8.5, 5.0, 13.5, 9.5), (16.0, 7.5, 21.0, 12.0, 6.5),
+          (-1.0, 15.0, 8.5, 20.0, 7.0), (-12.0, 21.0, -2.0, 26.0, 7.5), (2.0, 22.0, 10.0, 27.0, 6.5), (12.5, 22.5, 19.5, 27.0, 9.0), (-21.0, 20.0, -14.0, 24.5, 6.0)]
 for k, (x0, y0, x1, y1, h) in enumerate(HOUSES):
-    role = 'white' if k % 3 else 'cream'
+    role = ('white', 'cream', 'white', 'sand')[k % 4]
     K.box(role, x0, y0, x1, y1, G - 0.3, G + h)
     outline = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-    K.band(role, outline, G + h, G + h + 0.7, -0.25)
+    K.band(role, outline, G + h, G + h + 0.8, -0.25)                     # the parapet round its roof terrace
+    K.band('trim', outline, G + h - 0.3, G + h, 0.12)                     # the drip moulding under it
     K.band('trim', outline, G - 0.3, G + 0.4, 0.1)
-    dx = x0 + (x1 - x0) * rng.uniform(0.25, 0.4)
-    K.opening('door', dx, y0, G - 0.1, 1.0, 2.2, 0.0, -1.0, 'round', 0.2)
-    for j in range(max(1, int((x1 - x0) / 2.6))):
-        wx = x0 + 1.2 + (x1 - x0 - 2.4) * (j + 0.5) / max(1, int((x1 - x0) / 2.6))
-        if abs(wx - dx) > 1.0:
-            K.opening('blue', wx, y0, G + 1.0, 0.75, 1.0, 0.0, -1.0, 'rect', 0.2)
-            K.opening('glass', wx, y0, G + 1.1, 0.55, 0.8, 0.0, -1.0, 'rect', 0.25)
-        K.opening('blue', wx, y0, G + h - 2.8, 0.75, 1.1, 0.0, -1.0, 'rect', 0.2)
-        K.opening('glass', wx, y0, G + h - 2.7, 0.55, 0.9, 0.0, -1.0, 'rect', 0.25)
+    arched = role in ('cream', 'sand')
+    for (ax, ay), (bx, by) in zip(outline, outline[1:] + outline[:1]):     # windows with blue shutters on every face, a row to each storey
+        length = math.hypot(bx - ax, by - ay)
+        dx, dy = (bx - ax) / length, (by - ay) / length
+        nx, ny = dy, -dx
+        n = max(1, int(length / 2.4))
+        for st in range(int((h - 1.6) / 3.0) + 1):
+            z = G + 1.0 + 3.0 * st
+            for j in range(n):
+                u = length * (j + 0.5) / n
+                if st == 0 and j == 0 and ny < -0.5:
+                    K.opening('trim', ax + dx * u, ay + dy * u, G - 0.15, 1.5, 2.75, nx, ny, 'round', 0.18)      # the street door
+                    K.opening('door', ax + dx * u, ay + dy * u, G - 0.1, 1.05, 2.4, nx, ny, 'round', 0.25)
+                    continue
+                K.opening('blue', ax + dx * u, ay + dy * u, z, 0.95, 1.25, nx, ny, 'round' if arched else 'rect', 0.2)
+                K.opening('glass', ax + dx * u, ay + dy * u, z + 0.1, 0.65, 1.0, nx, ny, 'round' if arched else 'rect', 0.26)
+    if k % 3 != 1:                                                        # a little room on the roof, its door onto the terrace
+        hx0, hy0 = x1 - 3.2, y1 - 3.0
+        K.box(role, hx0, hy0, x1 - 0.5, y1 - 0.5, G + h - 0.1, G + h + 2.5)
+        K.band('trim', [(hx0, hy0), (x1 - 0.5, hy0), (x1 - 0.5, y1 - 0.5), (hx0, y1 - 0.5)], G + h + 2.3, G + h + 2.55, 0.1)
+        K.opening('door', hx0, hy0 + 1.25, G + h, 0.8, 1.9, -1.0, 0.0, 'rect', 0.2)
+        K.opening('blue', (hx0 + x1 - 0.5) / 2, hy0, G + h + 1.0, 0.7, 0.8, 0.0, -1.0, 'rect', 0.2)
 for k, (x, y, h) in enumerate(((-6.5, 9.5, 11.0), (-19.0, 8.0, 12.5), (12.5, 10.5, 10.0), (27.0, 14.0, 11.5))):
     if PL.r(x, y) < PL.reach - 4.0:
         K.palm(x, y, h, z=G, name=f'palm{k}')
@@ -344,7 +359,7 @@ for k in range(12):
 spots += [(qx + NX * rng.uniform(-1.5, 2.0) - NY * rng.uniform(-2.5, 2.5), qy + NY * rng.uniform(-1.5, 2.0) + NX * rng.uniform(-2.5, 2.5), 0.9) for _ in range(4)]
 spots += [(rng.uniform(-20.0, 0.0), rng.uniform(5.0, 10.0), G) for _ in range(6)] + [(rng.uniform(13.0, 25.0), rng.uniform(9.5, 12.5), G) for _ in range(3)]
 K.people(spots, PL.people_scale(), seed=1542)
-K.build({'wall': M['mjWall'], 'trim': M['mjTrim'], 'white': M['mjWhite'], 'cream': M['mjCream'], 'roof': M['mjRoof'], 'green': M['mjGreen'], 'blue': M['mjBlue'],
+K.build({'wall': M['mjWall'], 'trim': M['mjTrim'], 'white': M['mjWhite'], 'cream': M['mjCream'], 'sand': M['mjSand'], 'roof': M['mjRoof'], 'green': M['mjGreen'], 'blue': M['mjBlue'],
          'door': M['mjDoor'], 'glass': M['mjGlass'], 'shade': M['mjShade'], 'dark': M['mjShade'], 'recess': M['mjRecess'], 'wood': M['mjWood'], 'iron': M['mjIron'],
          'boat': M['mjBoat'], 'quay': M['mjWall'], 'palm': M['leaf']})
 

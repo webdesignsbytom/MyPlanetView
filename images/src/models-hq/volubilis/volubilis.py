@@ -1,5 +1,5 @@
 # Volubilis in the high-quality look (hq.py, parts.py), laid out in metres (the Capitol and the basilica
-# drawn closer to the arch than they stand): the Roman town on the plain below the Zerhoun. Caracalla's
+# drawn closer to the arch than they stand, the basilica beside the forum to the arch's right): the Roman town on the plain below the Zerhoun. Caracalla's
 # triumphal arch of 217 across the Decumanus Maximus, its one passage under a moulded archivolt springing
 # from its imposts, four columns a face on tall pedestals with the entablature breaking forward over
 # each, the fountain niches and their basins between them, the medallions over the arch, the cornice and
@@ -18,7 +18,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(217)
-PL = Plan(0.05, origin=(-1.0, 2.5))
+PL = Plan(0.05, origin=(2.0, 2.5))
 S = PL.S
 W2, D2 = 9.6, 2.3                  # the arch's half width and half depth
 P2, SPRING = 2.8, 5.9              # the passage's half width, and where its arch springs
@@ -26,10 +26,11 @@ ZE, ZC, ZA = 11.4, 12.4, 15.0      # the entablature's top, the cornice's, the a
 COLX = (-8.5, -3.9, 3.9, 8.5)      # the columns before each face
 CF = D2 + 0.9                      # their distance out from the arch's middle
 CX0, CX1, CY0, CY1, CH = -22.0, -13.0, 6.0, 17.0, 3.0     # the Capitol's podium
-BY = 19.0                          # the basilica's arcade
-BXS = [-7.0 + 3.3 * k for k in range(7)]
+BY = 9.5                           # the basilica's arcade
+BXS = [12.5 + 3.3 * k for k in range(6)]
 SW = 4.2                           # the street's half width
-FX0, FX1, FY0, FY1 = -11.0, 17.0, 13.0, 27.0                # the forum's paving
+FX0, FX1, FY0, FY1 = 8.5, 30.0, 4.0, 18.0                   # the forum's paving
+SY1 = 22.0                         # where the street runs off the forum's corner
 INSULAE = ((-19.0, -16.0, -7.0, -7.0), (7.0, -15.0, 18.0, -7.0))
 
 M['vbStone'] = cavity(ashlar('vbStone', '#dccca6', '#c9b994', '#d3c39c', 1.6, 0.8, S), 0.03, 0.5)
@@ -65,11 +66,11 @@ def in_insula(X, Y):
 
 def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
-    if abs(X) < SW and Y < FY0 + 0.5:
+    if abs(X) < SW and Y < SY1 + 0.5:
         return 2
     if FX0 < X < FX1 and FY0 < Y < FY1 or CX0 - 2.5 < X < CX1 + 2.5 and CY0 - 6.0 < Y < CY1 + 1.5:
         return 3
-    if abs(X) < SW + 3.6 and (Y < -6.0 or 7.5 < Y < FY0) or in_insula(X, Y):
+    if abs(X) < SW + 3.6 and (Y < -6.0 or 7.5 < Y < SY1) or in_insula(X, Y):
         return 4
     return 1 if math.sin(X * 0.21 + 1.0) + math.sin(Y * 0.17 - X * 0.08) > 1.1 else 0
 
@@ -187,13 +188,13 @@ for s in (-1, 1):
         if (s, k) in STAND:
             h = STAND[(s, k)]
             bmesh.ops.create_cone(K.bm('marble'), cap_ends=True, segments=16, radius1=0.36 * S, radius2=0.33 * S, depth=h * S, matrix=Matrix.Translation(PL.p(s * 6.2, y, 0.5 + h / 2)))
-    for k in range(2):
+    for k in range(5):
         y = 8.0 + 3.0 * k
         K.box('stone', s * 6.2 - 0.6, y - 0.6, s * 6.2 + 0.6, y + 0.6, -0.3, 0.5)
     xk = s * SW
     yk = PL.oy - math.sqrt((PL.reach - 0.8) ** 2 - (xk - PL.ox) ** 2)
     K.box('stone', xk - 0.25, yk, xk + 0.25, -CF - 1.6, -0.3, 0.22)                           # the kerbs
-    K.box('stone', xk - 0.25, CF + 1.6, xk + 0.25, FY0, -0.3, 0.22)
+    K.box('stone', xk - 0.25, CF + 1.6, xk + 0.25, SY1, -0.3, 0.22)
 for ix, (x0, y0, x1, y1) in enumerate(INSULAE):
     xm, ym = (x0 + x1) / 2 + rng.uniform(-1.0, 1.0), (y0 + y1) / 2 + rng.uniform(-1.0, 1.0)
     ruin(x0, y0, x1, y0, 0.6, 0.5, 1.6, gaps=((3.0, 4.4),))
@@ -245,35 +246,34 @@ for k, x in enumerate(BXS):
     top = column(x, BY, 1.4, 8.0, 0.48)
     K.box('stone', x - 0.8, BY - 0.8, x + 0.8, BY + 0.8, top, top + 0.5)                         # the impost block
     ZB = top + 0.5
-    if k in (0, 6):                                                                            # a stork's nest
+    if k in (0, 5):                                                                            # a stork's nest
         K.solid('nest', [(x + 0.95 * math.cos(a), BY + 0.95 * math.sin(a)) for a in [2 * math.pi * j / 12 for j in range(12)]], ZB - 0.05, ZB + 0.55)
         K.blob('stork', x + 0.1, BY - 0.1, ZB + 0.95, 0.42, 0.85)
         K.blob('stork', x + 0.42, BY - 0.25, ZB + 1.55, 0.18, 1.6)
         K.blob('shade', x - 0.32, BY + 0.12, ZB + 0.95, 0.3, 0.6)
 wall = [(BXS[1] - 0.8, ZB + 2.65), (BXS[1] - 0.8, ZB)]                                        # the arches still standing between them, and their wall
-for x0, x1 in zip(BXS[1:5], BXS[2:6]):
+for x0, x1 in zip(BXS[1:4], BXS[2:5]):
     xm, half = (x0 + x1) / 2, (x1 - x0) / 2 - 0.8
     wall += arc_profile(xm, ZB, half, 180.0, 0.0)
     K.relief('trim', 0.0, BY, 0.0, -1.0, 0.6, 0.75, arc_profile(xm, ZB, half + 0.95, 0.0, 180.0) + arc_profile(xm, ZB, half + 0.75, 180.0, 0.0))
-K.relief('stone', 0.0, BY, 0.0, -1.0, -0.65, 0.65, wall + [(BXS[5] + 0.8, ZB), (BXS[5] + 0.8, ZB + 2.65)])
-K.box('trim', BXS[1] - 0.95, BY - 0.85, BXS[5] + 0.95, BY + 0.85, ZB + 2.6, ZB + 3.1)             # the course over them
-ruin(BXS[0] - 1.0, BY + 5.5, BXS[-1] + 1.0, BY + 5.5, 0.9, 0.4, 1.6, gaps=((9.0, 12.0),))
-for x in (BXS[0] - 1.0, BXS[-1] + 1.0):
-    ruin(x, BY + 1.5, x, BY + 5.5, 0.9, 0.3, 1.2)
+K.relief('stone', 0.0, BY, 0.0, -1.0, -0.65, 0.65, wall + [(BXS[4] + 0.8, ZB), (BXS[4] + 0.8, ZB + 2.65)])
+K.box('trim', BXS[1] - 0.95, BY - 0.85, BXS[4] + 0.95, BY + 0.85, ZB + 2.6, ZB + 3.1)             # the course over them
+ruin(BXS[0] - 1.0, BY + 5.5, BXS[-1] - 1.0, BY + 5.5, 0.9, 0.4, 1.6, gaps=((7.0, 10.0),))
+ruin(BXS[0] - 1.0, BY + 1.5, BXS[0] - 1.0, BY + 5.5, 0.9, 0.3, 1.2)
 for x, y, a in ((-5.0, 15.0, 0.4), (4.0, 14.5, 1.2), (10.0, 23.0, 0.7), (-12.5, -4.0, 0.2), (14.0, 4.0, 1.0)):
     K.turned_box('marble', x, y, 1.1, 1.1, 0.0, 0.8, a)                                       # capitals lying about
     K.turned_box('marble', x, y, 1.4, 1.4, 0.75, 1.0, a)
-for x, y, a in ((-7.5, 11.5, 0.3), (14.5, 11.0, 1.4), (-23.0, -2.0, 0.9)):                     # fallen shafts
+for x, y, a in ((-7.5, 11.5, 0.3), (5.0, 22.5, 1.4), (-23.0, -2.0, 0.9)):                     # fallen shafts
     bmesh.ops.create_cone(K.bm('marble'), cap_ends=True, segments=14, radius1=0.4 * S, radius2=0.36 * S, depth=4.6 * S,
                           matrix=Matrix.Translation(PL.p(x, y, 0.37)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
 
 # ------------------------------------------------------------------ olive trees, visitors
-for k, (x, y) in enumerate(((-26.0, -6.0), (-25.0, 8.0), (22.0, -10.0), (23.0, 0.0), (20.0, 10.0), (-15.0, 23.0), (20.0, 16.0), (-9.0, -21.0), (10.0, -20.0))):
+for k, (x, y) in enumerate(((-22.0, -6.0), (-14.0, 23.0), (22.0, -10.0), (20.0, 21.0), (-9.0, -21.0), (10.0, -20.0))):
     if PL.r(x, y) < PL.reach - 3.5:
         c = PL.p(x, y, height_m(x, y))
         tree(f'olive{k}', c.x, c.y, h=5.5 * S, r=3.0 * S, mat='vbOlive', z=c.z)
 spots = [(rng.uniform(-3.0, 3.0), rng.uniform(-20.0, -6.0)) for _ in range(7)] + [(rng.uniform(-3.0, 3.0), rng.uniform(6.0, 12.0)) for _ in range(3)]
-spots += [(-18.0, 0.8), (-16.5, 0.2), (-17.5, CY0 + 2.6, CH), (2.0, 15.5), (6.5, 16.0), (-11.0, -6.0), (11.5, -5.5)]
+spots += [(-18.0, 0.8), (-16.5, 0.2), (-17.5, CY0 + 2.6, CH), (14.0, 6.0), (21.0, 5.0), (1.5, 16.5), (-11.0, -6.0), (11.5, -5.5)]
 K.people(spots, PL.people_scale(), seed=218)
 K.build({'stone': M['vbStone'], 'trim': M['vbTrim'], 'marble': M['vbMarble'], 'ruin': M['vbRuin'], 'shade': M['vbShade'],
          'mosaic': M['vbMosaic'], 'nest': M['vbNest'], 'stork': M['vbStork'], 'letters': M['vbLetters']})

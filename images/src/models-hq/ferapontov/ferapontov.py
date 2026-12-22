@@ -269,11 +269,11 @@ for (ax, ay), (bx, by) in zip(BODY, BODY[1:] + BODY[:1]):
         t = (k + 0.5) / 3
         px, py = ax + (bx - ax) * t, ay + (by - ay) * t
         kokoshnik(px, py, nx, ny, CH - 0.1, length / 3 - 0.45, 3.9, depth=2.2)
-    valleys(ax, ay, bx, by, CH - 0.1, 2.2)
         if nx > -0.5:                                                           # the apses cover the east wall's windows
             K.window(px, py, 9.3, 0.75, 1.6, nx, ny, shape='round', frame='trim', glass='glass', sill=False, bars=False, depth=0.5)
             if not (ny < -0.5 and k == 1):
                 K.window(px, py, 3.7, 0.7, 1.7, nx, ny, shape='round', frame='trim', glass='glass', sill=False, bars=False, depth=0.5)
+    valleys(ax, ay, bx, by, CH - 0.1, 2.2)
 K.cornice('trim', BODY, CH, out=0.35, h=0.55)
 K.hip('shingle', CX0, CY0, CX1, CY1, CH - 0.05, 5.2, over=0.3)
 # the north portal up its stair, the stair's cheeks
