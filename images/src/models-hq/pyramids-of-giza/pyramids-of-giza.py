@@ -17,6 +17,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
+from mathutils import noise as mn
 import numpy as np
 
 setup(base=False)
@@ -150,7 +151,7 @@ def courses(cx, cy, half, height, top, z0, h_lo, h_hi, erode, seed, steps=0):
             for k in range(n):
                 t = (k + (r.uniform(-0.4, 0.4) if k else 0.0)) / n
                 px, py = x0 + ux * 2.0 * s * t, y0 + uy * 2.0 * s * t
-                e = wear * (0.2 + 0.8 * r.random() ** 2)
+                e = wear * (0.2 + 0.35 * (1.0 + mn.noise(Vector((t * s / 6.0, z / 4.0, seed * 0.37)))))
                 dc = min(t, 1.0 - t) * 2.0 * s
                 if dc < 8.0:
                     e += wear * r.uniform(0.5, 3.0) * (1.0 - dc / 8.0)
@@ -238,7 +239,7 @@ for (x, dy, z, rad, kx, ky, kz) in ((70.0, 0.0, 6.0, 8.0, 3.0, 1.0, 0.75), (90.0
                                     (94.0, 0.0, 13.0, 4.5, 0.9, 1.0, 1.2), (44.0, -9.5, 1.4, 1.6, 3.0, 0.5, 0.5)):
     el = mb.elements.new(type='ELLIPSOID')
     el.co = PL.p(*sp(x, dy, z))
-    el.radius = rad * SK * S
+    el.radius = 1.6 * rad * SK * S
     el.size_x, el.size_y, el.size_z = kx, ky, kz
 mb.materials.append(MATS_K['sphinx'])
 bpy.context.collection.objects.link(bpy.data.objects.new('gzSphinxBody', mb))
@@ -335,7 +336,8 @@ BLOCKED += [(PIT[0] - 5.0, PIT[1] - 5.0, PIT[2] + 5.0, PIT[3] + 5.0), (116.0, -1
             (0.0, -164.0, 124.0, -152.0), (-2.0, -164.0, 11.0, 12.0)]
 MASTABAS = []
 for fx0, fy0, fx1, fy1 in ((-40.0, -195.0, -4.0, -74.0), (14.0, -240.0, 112.0, -166.0), (166.0, -122.0, 216.0, -88.0), (-250.0, -70.0, -232.0, 60.0),
-                           (-160.0, -240.0, -40.0, -186.0), (-255.0, -135.0, -200.0, -72.0), (150.0, -240.0, 230.0, -196.0)):
+                           (-160.0, -240.0, -40.0, -186.0), (-255.0, -135.0, -200.0, -72.0), (150.0, -240.0, 230.0, -196.0),
+                           (-90.0, 156.0, 20.0, 290.0), (20.0, 160.0, 230.0, 290.0), (-235.0, 160.0, -90.0, 290.0)):
     x = fx0 + rng.uniform(0.0, 3.0)
     while x < fx1 - 6.0:
         w = rng.uniform(7.0, 11.0)

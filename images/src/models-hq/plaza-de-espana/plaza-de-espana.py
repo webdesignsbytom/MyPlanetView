@@ -207,18 +207,17 @@ def paving(n=2048):
     df = np.hypot(X - fx, Y - fy)
     fill(img, np.abs(df - 15.0) < 0.7, CREAM)
     fill(img, np.abs(df - 16.3) < 0.3, GREY)
+    th = np.degrees(np.arctan2(X - fx, Y - fy))
+    rose = (df > 16.8) & (df < 29.0) & (np.floor((th + 180.0) / 11.25) % 2 == 0) & (rr < RM - HW - 2.7)
+    fill(img, rose, '#c2a37e')
+    fill(img, (np.abs(df - 29.3) < 0.35) & (rr < RM - HW - 2.7), GREY)
     for tx, ty in [ring_pt(RM - HW - 1.5, b) for b in BRIDGES] + [(0.0, CY + R_IN - 6.0), (fx, CY)]:
         L = math.hypot(tx - fx, ty - fy)
         ux, uy = (tx - fx) / L, (ty - fy) / L
         along = (X - fx) * ux + (Y - fy) * uy
         across = np.abs((X - fx) * uy - (Y - fy) * ux)
         on = (along > 16.6) & (along < L)
-        fill(img, on & (across < 1.4), GREY)
         fill(img, on & (across < 1.0), CREAM)
-    th = np.degrees(np.arctan2(X - fx, Y - fy))
-    rose = (df > 16.8) & (df < 29.0) & (np.floor((th + 180.0) / 11.25) % 2 == 0) & (rr < RM - HW - 2.7)
-    fill(img, rose, '#c2a37e')
-    fill(img, (np.abs(df - 29.3) < 0.35) & (rr < RM - HW - 2.7), GREY)
         fill(img, on & (np.abs(across - 1.2) < 0.25), GREY)
     fill(img, (Y > CY - 1.8) & (Y < CY - 0.6), CREAM)
     return img

@@ -72,8 +72,13 @@ def fpos(x):
     return 1.0 - (ss(50.0, 112.0, x) if x >= 0.0 else ss(56.0, 118.0, -x))
 
 
+def crest(x):
+    """The brink's height where the face stands full: lower than it was, rising and falling along it."""
+    return 126.0 + 9.0 * math.sin(x / 37.0 + 0.5) + 5.0 * math.sin(x / 13.0 + 2.0)
+
+
 def brink(x):
-    return ZF(x) + (150.0 - ZF(x) - 16.0 * math.exp(-((x - FALL_X) / 7.0) ** 2)) * fpos(x)
+    return ZF(x) + (crest(x) - ZF(x) - 16.0 * math.exp(-((x - FALL_X) / 7.0) ** 2)) * fpos(x)
 
 
 XA, XB = -120.0, 116.0
@@ -83,7 +88,7 @@ while bx < XB:
     BUTT.append((bx, rng.uniform(4.0, 10.0), rng.uniform(4.0, 9.0)))
     bx += rng.uniform(11.0, 20.0)
 CRACKS = [(rng.uniform(XA + 8.0, XB - 8.0), rng.uniform(0.8, 1.8), rng.uniform(4.0, 7.0), rng.uniform(30.0, 80.0), rng.uniform(95.0, 150.0)) for _ in range(22)]
-LEDGES = [(40.0, 4.0), (54.0, 3.5), (76.0, 3.0), (112.0, 5.0), (128.0, 4.0)]
+LEDGES = [(38.0, 4.0), (50.0, 3.5), (68.0, 3.0), (98.0, 4.0), (112.0, 4.5)]
 
 
 def out(x, z):
@@ -91,7 +96,7 @@ def out(x, z):
     overhangs over them, the bulge under the brink, the alcove the monastery stands in, the gully."""
     zt = brink(x)
     gully = math.exp(-((x - FALL_X) / 6.0) ** 2)
-    alcove = ss(-42.0, -24.0, x) * (1.0 - ss(52.0, 72.0, x)) * ss(44.0, 58.0, z) * (1.0 - ss(100.0, 116.0, z)) * (0.75 + 0.25 * mn.noise(Vector((x / 9.0, 2.5, z / 9.0))))
+    alcove = ss(-58.0, -40.0, x) * (1.0 - ss(70.0, 92.0, x)) * ss(34.0, 48.0, z) * (1.0 - ss(110.0, 122.0, z)) * (0.75 + 0.25 * mn.noise(Vector((x / 9.0, 2.5, z / 9.0))))
     calm = (1.0 - gully) * (1.0 - 0.6 * alcove)
     o = 2.0
     for cx, bw, ba in BUTT:
@@ -114,7 +119,27 @@ def yface(x, z):
 # ------------------------------------------------------------------ the ground: the forested slope, the top, the stream, the trail
 POOL_Y = FY(FALL_X) - 8.0
 PZ = ZF(FALL_X) - 3.0
-STREAM = [(FALL_X, POOL_Y), (-66.0, -34.0), (-74.0, -52.0), (-86.0, -74.0), (-98.0, -96.0), (-108.0, -116.0)]
+STREAM_BASE = [(FALL_X, POOL_Y), (-66.0, -34.0), (-74.0, -52.0), (-86.0, -74.0), (-98.0, -96.0), (-108.0, -116.0)]
+
+
+def meander(pts, amp, wave):
+    """The stream's course: the base line swinging from side to side, the swings growing from the pool."""
+    out, s_acc = [], 0.0
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        dx, dy = bx - ax, by - ay
+        ln = math.hypot(dx, dy)
+        n = max(1, int(ln / 2.0))
+        for k in range(n):
+            t = k / n
+            s_ = s_acc + ln * t
+            off = amp * min(1.0, s_ / 18.0) * (math.sin(s_ / wave + 0.4) + 0.4 * math.sin(s_ / (0.43 * wave) + 1.7))
+            out.append((ax + dx * t - dy / ln * off, ay + dy * t + dx / ln * off))
+        s_acc += ln
+    out.append(pts[-1])
+    return out
+
+
+STREAM = meander(STREAM_BASE, 6.0, 9.0)
 TRAIL = [(-128.0, -64.0), (-108.0, -58.0), (-96.0, -44.0), (-84.0, -36.0), (-72.0, -31.0), (-58.0, -31.0), (-52.0, -24.0)]
 STEP = 0.5
 AXIS = np.arange(-REACH - 1.0, REACH + 1.0 + STEP / 2, STEP)
@@ -136,9 +161,10 @@ def line_dist(px, py, pts):
 FYg = -22.0 + 0.0022 * GX ** 2
 ZFg = 25.0 + 3.0 * np.sin(GX / 23.0 + 0.7)
 FPg = 1.0 - np.where(GX >= 0.0, sstep(50.0, 112.0, GX), sstep(56.0, 118.0, -GX))
-Tg = ZFg + (150.0 - ZFg - 16.0 * np.exp(-((GX - FALL_X) / 7.0) ** 2)) * FPg
+Tg = ZFg + (126.0 + 9.0 * np.sin(GX / 37.0 + 0.5) + 5.0 * np.sin(GX / 13.0 + 2.0) - ZFg - 16.0 * np.exp(-((GX - FALL_X) / 7.0) ** 2)) * FPg
 D = GY - FYg
-TOP = ZFg + (Tg - ZFg) * sstep(12.0, 20.0, D) * (1.0 - sstep(80.0, 150.0, D)) + 2.5 * np.sin(GX / 11.0) * np.sin(GY / 9.0) * sstep(22.0, 34.0, D)
+TOP = ZFg + (Tg - ZFg + 34.0 * FPg * sstep(22.0, 75.0, D) * (1.0 - sstep(85.0, 135.0, D)) * (0.8 + 0.2 * np.sin(GX / 29.0))) * sstep(12.0, 20.0, D) * (1.0 - sstep(95.0, 160.0, D))
+TOP = TOP + 2.5 * np.sin(GX / 11.0) * np.sin(GY / 9.0) * sstep(22.0, 34.0, D)
 Y0 = OY - REACH + 6.0
 U = np.clip((GY - Y0) / (FYg - Y0), 0.0, 1.0) ** 1.4
 FRONT = 2.0 + (ZFg - 2.0) * U + 2.0 * np.sin(GX / 17.0 + 1.0) * np.sin(GY / 13.0) * (1.0 - U)
@@ -146,7 +172,7 @@ H = np.where(D < 0.0, FRONT, TOP)
 DS = line_dist(GX, GY, STREAM)
 DT = line_dist(GX, GY, TRAIL)
 DP = np.hypot(GX - FALL_X, GY - POOL_Y)
-H = H - 4.0 * (1.0 - sstep(1.5, 9.0, DS)) * (D < -6.0)
+H = H - 3.5 * (1.0 - sstep(1.5, 8.0, DS)) * (D < -6.0)
 H = np.where(DP < 11.0, np.minimum(H, PZ + 5.0 * sstep(5.0, 11.0, DP)), H)
 H = 1.0 + (H - 1.0) * (1.0 - sstep(REACH - 30.0, REACH - 3.0, np.hypot(GX - OX, GY - OY)))
 # 0 forest floor, 1 rock, 2 the trail, 3 water, 4 scree
@@ -154,7 +180,7 @@ ZONE = np.zeros(GX.shape, np.int8)
 ZONE[(D > 11.0) & (D < 30.0) & (FPg > 0.2)] = 1
 ZONE[(D > -9.0) & (D < 0.0) & (FPg > 0.08)] = 4
 ZONE[DT < 1.7] = 2
-ZONE[(DS < 2.3) | (DP < 7.5)] = 3
+ZONE[(DS < 1.4 + 1.1 * (0.5 + 0.5 * np.sin(GX / 9.0 + GY / 11.0))) | (DP < 7.5)] = 3
 
 
 def at(X, Y):
@@ -171,7 +197,7 @@ def ground(X, Y):
 
 GROUND_MATS = [material('tnFloor', '#66703f', 0.92, vary='#5a6438', vary_scale=120, bump=0.4, bump_scale=900), GRANITE,
                material('tnTrail', '#a8916c', 0.9, vary='#9c855f', vary_scale=120),
-               material('tnWater', '#7fa6b2', 0.15, emission=('#9cbcc6', 0.15)),
+               material('tnWater', '#7b9fa8', 0.45, emission=('#8fb0b8', 0.08)),
                material('tnScree', '#8c857b', 0.92, vary='#7c766d', vary_scale=80, bump=0.6, bump_scale=600)]
 
 
@@ -278,16 +304,18 @@ def temple(x0, x1, zb, zt, depth, wall, roof, balcony):
         finial((x0 + x1) / 2.0, ym, zt + 2.3 + rise, 1.6)
 
 
+MX, MZ, MS = 13.0, 80.0, 1.4                                                     # the monastery drawn 1.4 times as large, about its middle
 for spec in ((-30.0, -8.0, 60.0, 74.0, 9.0, 'white', 'grey', False), (-10.0, 20.0, 64.0, 82.0, 11.0, 'white', 'gold', True),
              (18.0, 34.0, 70.0, 85.0, 8.0, 'red', 'grey', False), (33.0, 56.0, 62.0, 77.0, 9.0, 'white', 'grey', True),
              (-4.0, 14.0, 84.0, 97.0, 8.0, 'white', 'gold', False), (24.0, 38.0, 88.0, 99.0, 7.0, 'white', 'grey', False),
              (-24.0, -12.0, 76.0, 86.0, 6.0, 'red', 'gold', False), (46.0, 58.0, 79.0, 89.0, 6.0, 'white', 'grey', False)):
-    temple(*spec)
+    x0, x1, zb, zt, depth = spec[:5]
+    temple(MX + (x0 - MX) * MS, MX + (x1 - MX) * MS, MZ + (zb - MZ) * MS, MZ + (zt - MZ) * MS, depth * MS, *spec[5:])
 
 # ------------------------------------------------------------------ the stair up the face, flight by flight, its white parapet
 STAIR_PEOPLE = []
-za = ZF(-52.0) + 0.5
-for xa, z0, xb, z1 in ((-52.0, za, -36.0, 44.0), (-36.0, 44.0, -50.0, 53.0), (-50.0, 53.0, -31.0, 60.2)):
+za = ZF(-54.0) + 0.5
+for xa, z0, xb, z1 in ((-54.0, za, -42.0, 36.0), (-42.0, 36.0, -54.0, 45.0), (-54.0, 45.0, -45.5, 52.2)):
     n = int(abs(xb - xa) / 1.1)
     for k in range(n + 1):
         t = k / n

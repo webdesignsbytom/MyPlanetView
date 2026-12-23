@@ -20,7 +20,7 @@ const WITH_PHOTO = Object.freeze([
   // The postmark green off the poster's foot, its lines running left under the photo; a city stamp
   // over the photo's top left corner, the other on the photo's foot
   {
-    postmark: { place: 'bottom-[-2%] right-[1%] w-[36%] rotate-[6deg]', ink: 'postmark-green', waves: 'left' },
+    postmark: { place: 'bottom-[-9%] right-[1%] w-[36%] rotate-[6deg]', ink: 'postmark-green', waves: 'left' },
     stamps: [
       { ink: 'deep', rotate: -6, place: 'left-[2%] top-[-2%] w-[32%]' },
       { ink: 'orange', rotate: 9, place: 'bottom-[-3%] left-[24%] w-[28%]' },

@@ -16,7 +16,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(1514)
-PL = Plan(0.034, origin=(0.0, 0.0))
+PL = Plan(0.037, origin=(0.0, 0.0))
 S = PL.S
 K = Kit(PL)
 
@@ -96,7 +96,7 @@ def in_bed(u, v, grow=0.0):
 def kind(u, v):
     if in_bed(u, v):
         return 'grass'
-    if abs(u) < 20.0 and abs(v) < 14.0:
+    if abs(u) < 19.0 and abs(v) < 13.0:
         return 'pave'
     return 'cobble'
 
@@ -180,7 +180,7 @@ def house(u0, u1, v0, v1, h, wall, face, storeys=1, balcony=False):
     roof('tile' if rng.random() < 0.5 else 'tile2', u0, u1, v0, v1, h, along_u=bool(FACES[face][1]), pitch=rng.uniform(0.36, 0.46))
 
 
-RESERVED = [(-4.5, 18.5, 20.5, 40.5), (-34.0, -26.0, 21.0, 29.0), (-39.5, -26.5, -4.5, 20.5), (26.5, 37.5, -12.5, 4.5)]
+RESERVED = [(-4.5, 17.5, 17.5, 35.5), (-32.0, -24.0, 19.0, 27.0), (-36.5, -23.5, -4.5, 18.5), (23.5, 34.5, -12.5, 4.5)]
 
 
 def free(u0, u1, v0, v1):
@@ -223,7 +223,7 @@ def fill(u0, u1, v0, v1, face, tall=0.35):
 
 
 # ------------------------------------------------------------------ the Iglesia Parroquial de la Santísima Trinidad across the top of the plaza
-u0, u1, v0, v1 = -4.0, 18.0, 21.0, 40.0
+u0, u1, v0, v1 = -4.0, 17.0, 18.0, 35.0
 lb('church', u0, u1, v0, v1, -0.3, 12.0)
 lb('church', u0 + 6.5, u1 - 6.5, v0, v1, 12.0, 15.0)                  # the nave rising over the aisles
 fn = N2(0.0, -1.0)
@@ -233,7 +233,7 @@ for k in range(4):                                                    # pilaster
     K.relief('trim', *P2(u, v0), *fn, -0.1, 0.45, [(-0.55, 0.0), (0.55, 0.0), (0.55, 12.0), (-0.55, 12.0)])
 K.relief('trim', *P2(mid, v0), *fn, -0.1, 0.55, [(-(u1 - u0) / 2 - 0.2, 11.4), ((u1 - u0) / 2 + 0.2, 11.4), ((u1 - u0) / 2 + 0.2, 12.2), (-(u1 - u0) / 2 - 0.2, 12.2)])
 gable = [(-6.5, 12.0)] + [(-6.5 + 13.0 * q / 16, 12.0 + 3.4 + 1.6 * math.sin(math.pi * q / 16)) for q in range(17)] + [(6.5, 12.0)]
-K.relief('church', *P2(mid, v0), *fn, -0.6, 0.0, gable)              # the curved gable
+K.relief('church', *P2(mid, v0), *fn, -0.6, 0.3, gable)              # the curved gable
 K.relief('trim', *P2(mid, v0), *fn, -0.7, 0.2, gable[1:-1] + [(u, z - 0.35) for u, z in reversed(gable[1:-1])])
 K.relief('trim', *P2(mid, v0), *fn, -0.1, 0.3, [(-0.35, 16.7), (0.35, 16.7), (0.35, 18.6), (-0.35, 18.6)])
 K.relief('trim', *P2(mid, v0), *fn, -0.1, 0.3, [(-1.0, 17.7), (1.0, 17.7), (1.0, 18.1), (-1.0, 18.1)])   # the cross
@@ -256,26 +256,26 @@ lb('trim', bx - 2.0, bx + 2.0, bv - 2.0, bv + 2.0, 17.5, 17.9)
 K.dome(*P2(bx, bv), 17.9, 1.8, 1.4, M['trTile'], finial='cross', finial_mat=M['trIron'], name='belfryCap')
 
 # ------------------------------------------------------------------ the Palacio Brunet down the left side, its long balcony; the houses all round
-house(-39.0, -27.0, -4.0, 20.0, 10.0, 'wall0', '+u', storeys=2, balcony=True)
-fill(-20.0, -4.0, 21.0, 44.0, '-v')
-fill(27.0, 44.0, 21.0, 44.0, '-v')
-fill(-44.0, -27.0, 21.0, 44.0, '-v')
-fill(27.0, 44.0, -14.0, 14.0, '-u')
-fill(-44.0, -27.0, -14.0, 14.0, '+u')
-fill(-20.0, 20.0, -44.0, -21.0, '+v', tall=0.15)
-fill(27.0, 44.0, -44.0, -21.0, '+v')
-fill(-44.0, -27.0, -44.0, -21.0, '+v')
+house(-36.0, -24.0, -4.0, 18.0, 10.0, 'wall0', '+u', storeys=2, balcony=True)
+fill(-19.0, -4.0, 18.0, 44.0, '-v')
+fill(24.0, 44.0, 18.0, 44.0, '-v')
+fill(-44.0, -24.0, 18.0, 44.0, '-v')
+fill(24.0, 44.0, -13.0, 13.0, '-u')
+fill(-44.0, -24.0, -13.0, 13.0, '+u')
+fill(-19.0, 19.0, -44.0, -18.0, '+v', tall=0.15)
+fill(24.0, 44.0, -44.0, -18.0, '+v')
+fill(-44.0, -24.0, -44.0, -18.0, '+v')
 
 
 
 def street(u, v):
-    return (abs(u) < 27.0 and abs(v) < 21.0) or 20.0 < abs(u) < 27.0 or 14.0 < abs(v) < 21.0
+    return (abs(u) < 24.0 and abs(v) < 18.0) or 19.0 < abs(u) < 24.0 or 13.0 < abs(v) < 18.0
 
 
-for gu in range(-44, 45, 5):                                         # patio trees in the corners the houses leave by the rim
-    for gv in range(-44, 45, 5):
+for gu in range(-44, 45, 4):                                         # patio trees in the corners the houses leave by the rim
+    for gv in range(-44, 45, 4):
         u, v = gu + rng.uniform(-1.2, 1.2), gv + rng.uniform(-1.2, 1.2)
-        if not inside(u, v, 5.0) or inside(u, v, 12.0) or street(u, v) or rng.random() < 0.3:
+        if not inside(u, v, 4.5) or inside(u, v, 10.0) or street(u, v) or rng.random() < 0.3:
             continue
         if any(a0 - 1.5 < u < a1 + 1.5 and b0 - 1.5 < v < b1 + 1.5 for a0, a1, b0, b1 in HOUSES + RESERVED):
             continue
@@ -283,15 +283,15 @@ for gu in range(-44, 45, 5):                                         # patio tre
             K.blob('crown', *P2(u + rng.uniform(-1.4, 1.4), v + rng.uniform(-1.4, 1.4)), rng.uniform(3.4, 4.6), rng.uniform(1.9, 2.6), 0.8)
 
 # the Palacio Cantero at the near corner, its lookout tower
-house(27.0, 37.0, -12.0, 4.0, 9.6, 'wall6', '-u', storeys=2)
-lb('wall6', 30.0, 34.0, -6.0, -2.0, 9.6, 15.5)
+house(24.0, 34.0, -12.0, 4.0, 9.6, 'wall6', '-u', storeys=2)
+lb('wall6', 27.0, 31.0, -6.0, -2.0, 9.6, 15.5)
 for nu, nv in ((0.0, -1.0), (1.0, 0.0), (-1.0, 0.0), (0.0, 1.0)):
-    K.opening('dark', *P2(32.0 + 2.0 * nu, -4.0 + 2.0 * nv), 12.3, 1.4, 2.4, *N2(nu, nv), 'round', 0.3)
-lb('trim', 29.7, 34.3, -6.3, -1.7, 15.5, 15.9)
-roof('tile', 30.0, 34.0, -6.0, -2.0, 15.9, along_u=True, over=0.4, pitch=0.5, courses=4)
+    K.opening('dark', *P2(29.0 + 2.0 * nu, -4.0 + 2.0 * nv), 12.3, 1.4, 2.4, *N2(nu, nv), 'round', 0.3)
+lb('trim', 26.7, 31.3, -6.3, -1.7, 15.5, 15.9)
+roof('tile', 27.0, 31.0, -6.0, -2.0, 15.9, along_u=True, over=0.4, pitch=0.5, courses=4)
 
 # ------------------------------------------------------------------ the yellow bell tower of San Francisco, rising over the roofs behind
-TX, TV = -30.0, 25.0
+TX, TV = -28.0, 23.0
 for k, (z0, z1, w) in enumerate(((0.0, 11.0, 7.0), (11.0, 18.0, 6.2), (18.0, 24.5, 5.4), (24.5, 29.5, 4.6))):
     lb('tower', TX - w / 2, TX + w / 2, TV - w / 2, TV + w / 2, z0 - 0.3, z1)
     lb('trim', TX - w / 2 - 0.25, TX + w / 2 + 0.25, TV - w / 2 - 0.25, TV + w / 2 + 0.25, z1 - 0.5, z1)
@@ -346,7 +346,7 @@ for su in (-1, 1):                                                    # urns on 
               PL.p(x, y, 0.9), segs=14)
 for u, v in ((-10.0, 1.6), (10.0, 1.6), (-10.0, -1.6), (10.0, -1.6), (-1.6, 7.0), (1.6, -7.0)):
     K.solid('wood', [P2(u - 0.9, v - 0.25), P2(u + 0.9, v - 0.25), P2(u + 0.9, v + 0.25), P2(u - 0.9, v + 0.25)], 0.4, 0.5)
-for u, v in ((-19.0, 13.0), (19.0, 13.0), (-19.0, -13.0), (19.0, -13.0), (0.0, 13.0)):
+for u, v in ((-18.5, 12.5), (18.5, 12.5), (-18.5, -12.5), (18.5, -12.5), (0.0, 12.5)):
     K.lamp(*P2(u, v), h=4.0, role='iron')
 
 
@@ -394,8 +394,8 @@ def greyhound(u, v, yaw):
     place('bronze', dog, at(u, v, 0.0, yaw))
 
 
-greyhound(-6.0, 15.5, math.pi)
-greyhound(6.0, 15.5, 0.0)
+greyhound(-6.0, 12.3, math.pi)
+greyhound(6.0, 12.3, 0.0)
 
 
 def horse_cart(u, v, yaw):
@@ -442,19 +442,19 @@ def vintage_car(u, v, yaw, paint):
         place(role, bm, m)
 
 
-horse_cart(-23.5, -6.0, math.pi / 2)
-vintage_car(9.0, -17.5, 0.0, 'car')
-vintage_car(23.5, 9.0, -math.pi / 2, 'car2')
+horse_cart(-21.5, -6.0, math.pi / 2)
+vintage_car(9.0, -15.5, 0.0, 'car')
+vintage_car(21.5, 9.0, -math.pi / 2, 'car2')
 
 # ------------------------------------------------------------------ people about the plaza and the streets
 SPOTS = []
 for _ in range(500):
     if len(SPOTS) >= 44:
         break
-    u, v = rng.uniform(-26.0, 26.0), rng.uniform(-20.0, 20.0)
-    if in_bed(u, v, 0.6) or (abs(u - 9.0) < 3.5 and abs(v + 17.5) < 1.6) or (abs(u + 23.5) < 1.5 and abs(v + 6.0) < 3.5) or (abs(u - 23.5) < 1.6 and abs(v - 9.0) < 3.5):
+    u, v = rng.uniform(-23.0, 23.0), rng.uniform(-17.0, 17.0)
+    if in_bed(u, v, 0.6) or (abs(u - 9.0) < 3.5 and abs(v + 15.5) < 1.6) or (abs(u + 21.5) < 1.5 and abs(v + 6.0) < 3.5) or (abs(u - 21.5) < 1.6 and abs(v - 9.0) < 3.5):
         continue
-    if abs(v - 15.5) < 1.2 and abs(abs(u) - 6.0) < 1.8 or any(math.hypot(u - a, v - b) < 1.4 for a, b in SPOTS):
+    if abs(v - 12.3) < 1.2 and abs(abs(u) - 6.0) < 1.8 or v > 14.0 and -5.0 < u < 18.0 or any(math.hypot(u - a, v - b) < 1.4 for a, b in SPOTS):
         continue
     SPOTS.append((u, v))
 K.people([(*P2(u, v), 0.0) for u, v in SPOTS], PL.people_scale(1.5), seed=1514)
