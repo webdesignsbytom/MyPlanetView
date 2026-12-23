@@ -2,10 +2,10 @@
 # white beach of Providenciales curving across the tile, the sea in front of it crystal clear, pale
 # turquoise over rippled sand with the sunlight's net playing on the bottom, deepening to a stronger
 # blue; farther out the barrier reef, its coral dark under the water and the surf breaking white in
-# an unbroken line along it, the deep blue beyond. On the sand rows of umbrellas, white, blue and
+# long lines along it, parted here and there by gaps in the reef, the deep blue beyond. On the sand rows of umbrellas, white, blue and
 # yellow, over white loungers, visitors walking the beach and wading in the shallows, and a sailing
-# catamaran in the bay. Behind the beach a low dune of sea grape and dune grass with casuarinas and
-# coconut palms along it, and behind them the low white resorts, their long balconies facing the sea.
+# catamaran in the bay. Behind the beach a low dune of sea grape in two greens with coconut palms along
+# it, and behind them the low white resorts, their long balconies facing the sea, a pool before each.
 # The sea is cut clean at the tile's edge, its surface level to the rim over a matte section of water.
 # Run: blender -b --factory-startup -P grace-bay.py -- grace-bay-1024.png 1024 grace-bay.blend [samples]
 import os, sys, itertools
@@ -159,9 +159,7 @@ M['gbCut'] = material('gbCut', '#cfc2a2', 0.95)
 M['gbFoam'] = material('gbFoam', '#f4f8f7', 0.6)
 M['gbSeaGrape'] = material('gbSeaGrape', '#6f8a35', 0.8, vary='#7c963d', vary_scale=0.3 / S)
 M['gbScrub'] = material('gbScrub', '#8d9a55', 0.9, vary='#97a35d', vary_scale=0.3 / S)
-M['gbCasuarina'] = material('gbCasuarina', '#5b6a4a', 0.95, vary='#64734f', vary_scale=0.3 / S)
 M['gbTrunk'] = material('gbTrunk', '#8a7a62', 0.9)
-M['gbBark'] = material('gbBark', '#5e5044', 0.9)
 M['gbFrond'] = material('gbFrond', '#5e8a35', 0.85)
 M['gbDry'] = material('gbDry', '#9a8a52', 0.9)
 M['gbNut'] = material('gbNut', '#6b5a2a', 0.8)
@@ -303,7 +301,7 @@ for k in range(1400):
 blob_cloud('surf', M['gbFoam'], surf, subdivisions=2)
 
 
-# ------------------------------------------------------------------ the dune: sea grape, dune grass, casuarinas and coconut palms
+# ------------------------------------------------------------------ the dune: sea grape and coconut palms
 def frond(bm, base, a, L, lift, droop):
     """A coconut frond: its midrib arching out and down from the crown, leaflets along both sides
     hanging down in a V."""
@@ -346,21 +344,6 @@ def palm(name, x, y, h, lean, la, seed):
         NUTS.append((PL.p(top.x + 0.26 * math.cos(a), top.y + 0.26 * math.sin(a), top.z - 0.4), 0.16 * S, 1.0))
 
 
-def casuarina(x, y, h, seed):
-    """A casuarina: a leaning trunk forking under a tall, open, ragged crown of grey-green needles in loose
-    drooping clumps."""
-    cr = random.Random(seed)
-    z = H(x, y)
-    lx, ly = cr.uniform(-1.2, 1.2), cr.uniform(-1.2, 1.2)
-    limb(part(M['gbBark']), (x, y, z - 0.2), (x + lx, y + ly, z + 0.8 * h), 0.22, 0.08, 8)
-    blobs = []
-    for _ in range(14):                                           # clumps merging into one tall ragged crown
-        t = cr.uniform(0.38, 1.0)
-        b, d = cr.uniform(0.0, 2 * math.pi), cr.uniform(0.2, 1.5) * (1.25 - t)
-        blobs.append((PL.p(x + lx * t + d * math.cos(b), y + ly * t + d * math.sin(b), z + t * h), cr.uniform(1.4, 2.2) * (1.2 - 0.5 * t) * S, 0.75))
-    blob_cloud(f'casuarina{seed}', M['gbCasuarina'], blobs, subdivisions=2)
-
-
 grape = []
 for _ in range(9000):                                             # sea grape in rounded mounds along the dune, in its two greens
     X = rng.uniform(-75.0, 75.0)
@@ -376,13 +359,10 @@ trees = []
 for _ in range(3000):
     X = rng.uniform(-62.0, 62.0)
     Y = shore(X) + rng.uniform(24.0, 34.0)
-    if len(trees) < 22 and PL.r(X, Y) < PL.reach - 6.0 and abs(X) > 4.0 and all(math.hypot(X - tx, Y - ty) > 6.0 for tx, ty in trees):
+    if len(trees) < 26 and PL.r(X, Y) < PL.reach - 6.0 and abs(X) > 4.0 and all(math.hypot(X - tx, Y - ty) > 5.0 for tx, ty in trees):
         trees.append((X, Y))
 for k, (X, Y) in enumerate(trees):
-    if k % 4 == 0:
-        casuarina(X, Y, rng.uniform(11.0, 14.0), 500 + k)
-    else:
-        palm(f'palm{k}', X, Y, rng.uniform(8.0, 11.0), rng.uniform(1.0, 3.0), -math.pi / 2 + rng.uniform(-0.5, 0.5), 300 + k)
+    palm(f'palm{k}', X, Y, rng.uniform(8.0, 11.0), rng.uniform(1.0, 3.0), -math.pi / 2 + rng.uniform(-0.5, 0.5), 300 + k)
 finish('fronds', FRONDS, M['gbFrond'])
 finish('dryFronds', DRY, M['gbDry'])
 blob_cloud('nuts', M['gbNut'], NUTS, subdivisions=2)

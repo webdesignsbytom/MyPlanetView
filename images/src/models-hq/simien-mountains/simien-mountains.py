@@ -37,14 +37,15 @@ def sstep(a, b, x):
 
 def edge_y(x):
     """Where the brink runs along the front: out to a promontory on the left, back into a bay on the right."""
-    return -3.6 - 1.8 * np.exp(-((x + 3.5) / 3.2) ** 2) + 1.2 * np.exp(-((x - 5.0) / 2.8) ** 2) + 0.35 * np.sin(x / 2.6 + 0.4)
+    return (-3.6 - 1.8 * np.exp(-((x + 3.5) / 3.2) ** 2) + 1.2 * np.exp(-((x - 5.0) / 2.8) ** 2) + 0.35 * np.sin(x / 2.6 + 0.4)
+            + 0.3 * np.sin(x / 0.95 + 1.3))       # buttresses and bays
 
 
 def out_at(x, y):
     """Metres out past the headland's edge, all round (negative on its top), its corners rounded: out past
     the front brink, past its ends and its back."""
     e = edge_y(x) - y
-    f = 10.0 * (np.cbrt((np.abs(x) / 10.0) ** 3 + (np.clip(y - 1.5, 0.0, None) / 6.0) ** 3) - 1.0)
+    f = 10.0 * (np.cbrt(((np.abs(x) + 0.3 * np.sin(y / 0.95 + 0.4)) / 10.0) ** 3 + (np.clip(y - 1.5, 0.0, None) / 6.0) ** 3) - 1.0)
     return 0.5 * (e + f) + 0.5 * np.sqrt((e - f) ** 2 + 2.0)
 
 
@@ -181,9 +182,12 @@ def basalt(name, banded=True):
     mat = material(name, '#524c47', 0.9)
     k = Nodes(mat)
     if banded:
-        col = k.ramp(k.attr('flow'), [(0.0, '#6e6250'), (0.25, '#77674f'), (0.37, '#635b52'), (0.6, '#534d48'), (1.0, '#48433f')])
+        col = k.ramp(k.attr('flow'), [(0.0, '#685e50'), (0.3, '#615950'), (0.6, '#544e49'), (1.0, '#4a4541')])
     else:
         col = k.ramp(k.noise(2.0, detail=3.0), [(0.4, '#4c4743'), (0.6, '#5a534d')])
+    streak = k.noise(0.5, squash=(1.0, 1.0, 0.1), detail=3.0)
+    col = k.mix(k.span(streak, 0.5, 0.64, 0.0, 0.6), col, '#36322f')
+    col = k.mix(k.span(streak, 0.42, 0.3, 0.0, 0.4), col, '#7a736b')
     k.l.new(col, k.bsdf.inputs['Base Color'])
     k.bump(k.noise(0.4, detail=6.0), 0.5)
     return mat
@@ -242,11 +246,12 @@ def section(n):
     x, y, a = EX[n], EY_[n], ARC[n]
     w = float(w_at(x, y))
     top = float(sample(PLATEAU, x, y))
-    hs = [1.0 + 0.25 * math.sin(a / 5.0 + 2.0 * i) for i in range(4)]
+    hs = [1.0 + 0.35 * math.sin(a / 5.0 + 2.0 * i) + 0.15 * math.sin(a / 1.9 + 3.0 * i) for i in range(4)]
     fws = [0.13 + 0.05 * math.sin(a / 3.1 + i) for i in range(4)]
-    lws = [0.08 + 0.22 * max(0.0, math.sin(a / 4.3 + 1.7 * i)) ** 2 for i in range(3)]
+    lws = [0.3 * max(0.0, math.sin(a / 4.3 + 1.7 * i)) ** 2 for i in range(3)]
     scale = w / (sum(fws) + sum(lws))
-    cols = [0.07 * float(tri(a / 0.8 + 0.37 * i)) for i in range(4)]
+    rib = 0.24 * float(tri(a / 3.3)) ** 2       # buttresses, the full height of the wall
+    cols = [rib + 0.07 * float(tri(a / 0.8 + 0.37 * i)) for i in range(4)]
     rows = [(d, float(sample(PLATEAU, x + NX[n] * d, y + NY[n] * d)) + 0.01, 0.0) for d in (-0.45, -0.15)]
     d, z = 0.0, top
     rows.append((d + cols[0], z, 0.0))
@@ -275,7 +280,7 @@ for n, rows in enumerate(SECTIONS):
         ring.append(v)
     grid_.append(ring)
     LEDGE_SPOTS += [(EX[n] + NX[n] * (d0 + d1) / 2, EY_[n] + NY[n] * (d0 + d1) / 2, z0, n)
-                    for (d0, z0, _), (d1, z1, _) in zip(rows[3:-1], rows[4:-1]) if abs(z1 - z0) < 1e-6]
+                    for (d0, z0, _), (d1, z1, _) in zip(rows[3:-1], rows[4:-1]) if abs(z1 - z0) < 1e-6 and d1 - d0 > 0.06]
 for n in range(N_EDGE):
     a, b, rows = grid_[n], grid_[(n + 1) % N_EDGE], SECTIONS[n]
     for m in range(len(a) - 1):
@@ -284,37 +289,48 @@ for n in range(N_EDGE):
 cliff_ob = finish('smCliff', cliff, BASALT, smooth_sides=False)
 cliff_ob.data.materials.append(GRASS)
 
-# ------------------------------------------------------------------ the sea of cloud in the valley, the pinnacles rising from it
-CLOUD = material('smCloud', '#f2f4f7', 1.0)
-CLOUD.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = lin('#f2f4f7')
-CLOUD.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0.12
-clouds = []
-for _ in range(6000):
-    x, y = rng.uniform(-15.0, 15.0), rng.uniform(-15.0, 15.0)
-    j, i = at(x, y)
-    near = OUT[j, i] - W[j, i]
-    r = rng.uniform(0.5, 1.0) if near < 1.5 else rng.uniform(0.9, 2.2)
-    if near > 0.6 and y < 3.0 and PL.r(x, y) < PL.reach - r - 0.4 and len(clouds) < 320:
-        clouds.append((PL.p(x, y, rng.uniform(0.7, 1.3) + (0.3 if near < 1.5 else 0.0)), r * S, rng.uniform(0.32, 0.42)))
-blob_cloud('smClouds', CLOUD, clouds, subdivisions=3)
-
+# ------------------------------------------------------------------ the pinnacles in the valley: stacked flows, ribbed, stepped, turf on their steps
 SPIRE = basalt('smSpire', banded=False)
+SPIRES = ((-9.5, -9.5, 6.2, 1.0, 0.3), (2.5, -12.0, 4.4, 0.85, 1.1), (10.0, -9.0, 5.6, 0.95, 2.0))
+PROFILE = ((0.0, 1.0), (0.3, 0.9), (0.32, 0.76), (0.58, 0.7), (0.6, 0.56), (0.82, 0.5), (0.84, 0.4), (0.95, 0.34), (1.0, 0.0))
 spires = bmesh.new()
-for sx, sy, h, turn in ((-9.5, -9.5, 6.2, 0.3), (2.5, -12.0, 4.4, 1.1), (10.0, -9.0, 5.6, 2.0)):
+for sx, sy, h, r0, turn in SPIRES:
+    lr = random.Random(int(sx * 10))
     rings_ = []
-    for t, r in ((0.0, 0.95), (0.25, 0.85), (0.55, 0.7), (0.78, 0.55), (0.9, 0.38), (0.97, 0.22), (1.0, 0.06)):
-        rings_.append([spires.verts.new(PL.p(sx + r * rng.uniform(0.85, 1.1) * math.cos(turn + 2 * math.pi * k / 7),
-                                             sy + r * rng.uniform(0.85, 1.1) * math.sin(turn + 2 * math.pi * k / 7), h * t + rng.uniform(-0.1, 0.1)))
-                       for k in range(7)])
+    for t, r in PROFILE[:-1]:
+        rings_.append([spires.verts.new(PL.p(sx + r0 * r * (1.0 + 0.12 * (k % 2)) * lr.uniform(0.94, 1.06) * math.cos(turn + 2 * math.pi * k / 14),
+                                             sy + r0 * r * (1.0 + 0.12 * (k % 2)) * lr.uniform(0.94, 1.06) * math.sin(turn + 2 * math.pi * k / 14),
+                                             ground(sx, sy) - 0.3 + (h + 0.3) * t + lr.uniform(-0.04, 0.04))) for k in range(14)])
+    tip = spires.verts.new(PL.p(sx, sy, ground(sx, sy) + h + 0.1))
     for a, b in zip(rings_, rings_[1:]):
-        for k in range(7):
-            spires.faces.new((a[k], a[(k + 1) % 7], b[(k + 1) % 7], b[k]))
-    spires.faces.new(rings_[-1])
-finish('smSpires', spires, SPIRE)
+        for k in range(14):
+            spires.faces.new((a[k], a[(k + 1) % 14], b[(k + 1) % 14], b[k]))
+    for k in range(14):
+        spires.faces.new((rings_[-1][k], rings_[-1][(k + 1) % 14], tip))
+for f in spires.faces:
+    f.normal_update()
+    f.material_index = 1 if f.normal.z > 0.55 else 0
+finish('smSpires', spires, SPIRE, smooth_sides=False).data.materials.append(GRASS)
+
+HEATH = [material('smHeath', '#3d5a2e', 0.9, vary='#486837', vary_scale=80), material('smHeathDark', '#2f4626', 0.9, vary='#37512c', vary_scale=80)]
+heath = [[], []]
+for _ in range(9000):                             # giant heath and scrub in clumps over the scree and the valley floor
+    x, y = rng.uniform(-14.8, 14.8), rng.uniform(-14.8, 14.8)
+    r = rng.uniform(0.22, 0.48)
+    j, i = at(x, y)
+    if (OUT[j, i] < W[j, i] + 0.5 or PL.r(x, y) > PL.reach - 2.5 * r - 0.3 or len(heath[0]) + len(heath[1]) > 900
+            or any(math.hypot(x - a, y - b) < 1.4 * c for a, b, _, c, _ in SPIRES)
+            or math.sin(x / 2.1 + 0.3) * math.sin(y / 1.7) + 0.5 * math.sin(x / 0.9 - y / 1.1) < 0.15):
+        continue
+    z, m = ground(x, y), rng.random() < 0.4
+    heath[m].append((PL.p(x, y, z + 0.6 * r), r * S, 0.95))
+    heath[m].append((PL.p(x + 0.25 * r, y - 0.2 * r, z + 1.15 * r), 0.7 * r * S, 0.95))
+for n, (mat_, blobs) in enumerate(zip(HEATH, heath)):
+    blob_cloud(f'smHeath{n}', mat_, blobs, subdivisions=2)
 
 # ------------------------------------------------------------------ the plateau's tussocks, its rocks, grass on the cliff's ledges
-TUSSOCK = [material('smTussock', '#9c9450', 0.95, vary='#a89e58', vary_scale=60, bump=0.6, bump_scale=900),
-           material('smTussockGreen', '#7d8a46', 0.95, vary='#727f40', vary_scale=60, bump=0.6, bump_scale=900)]
+TUSSOCK = [material('smTussock', '#8e8846', 0.95, vary='#9a9250', vary_scale=60, bump=0.6, bump_scale=900),
+           material('smTussockGreen', '#6c7a3c', 0.95, vary='#637236', vary_scale=60, bump=0.6, bump_scale=900)]
 ROCK = material('smRock', '#59534d', 0.9, vary='#6a635b', vary_scale=150, bump=0.8, bump_scale=700)
 KEEP = []                                         # spots kept clear of tussocks: (x, y, metres)
 
@@ -341,7 +357,7 @@ def boulder(bm, x, y, z, r, seed):
 # ------------------------------------------------------------------ the walia ibex on its rock at the promontory's tip
 COAT, BELLY, DARK, HORN = (material('smIbex', '#7a5538', 0.85, vary='#6c4a30', vary_scale=200), material('smIbexBelly', '#cbb28a', 0.85),
                            material('smIbexDark', '#3b2d24', 0.8), material('smHorn', '#4b4136', 0.7, bump=1.0, bump_scale=1500))
-FUR, CAPE, FACE, CHEST = (material('smGelada', '#7a5434', 0.9, vary='#6c4a2e', vary_scale=300), material('smGeladaCape', '#a6845a', 0.95, vary='#b49266', vary_scale=300),
+FUR, CAPE, FACE, CHEST = (material('smGelada', '#7a5434', 0.9, vary='#6c4a2e', vary_scale=300), material('smGeladaCape', '#94704a', 0.95, vary='#a07a50', vary_scale=300),
                           material('smGeladaFace', '#34292a', 0.7), material('smGeladaChest', '#c63d2e', 0.6))
 PARTS = {m.name: [] for m in (COAT, BELLY, DARK, FUR, CAPE, FACE, CHEST)}
 
@@ -559,11 +575,11 @@ for _ in range(3000):                             # tussocks in clumps over the 
         tx, ty = x + rng.uniform(-0.7, 0.7), y + rng.uniform(-0.7, 0.7)
         tj, ti = at(tx, ty)
         if OUT[tj, ti] < -0.4 and PATHD[tj, ti] > 0.5 and clear_of(tx, ty):
-            r = rng.uniform(0.09, 0.18)
-            tufts[rng.random() < 0.45].append((PL.p(tx, ty, ground(tx, ty) + 0.1 * r), r * S, 0.5))
+            r = rng.uniform(0.1, 0.2)
+            tufts[rng.random() < 0.45].append((PL.p(tx, ty, ground(tx, ty) + 0.25 * r), r * S, 0.85))
 for x, y, z, n in LEDGE_SPOTS:                    # grass on the ledges, in clumps where they widen
-    if math.sin(ARC[n] / 1.9 + z) + 0.6 * math.sin(ARC[n] / 0.7) > 0.9 and rng.random() < 0.3:
-        r = rng.uniform(0.05, 0.12)
+    if math.sin(ARC[n] / 1.9 + z) + 0.6 * math.sin(ARC[n] / 0.7) > 0.6 and rng.random() < 0.45:
+        r = rng.uniform(0.06, 0.14)
         tufts[1].append((PL.p(x, y, z + 0.15 * r), r * S, 0.7))
 for n, (mat_, blobs) in enumerate(zip(TUSSOCK, tufts)):
     blob_cloud(f'smTussocks{n}', mat_, blobs, subdivisions=2)

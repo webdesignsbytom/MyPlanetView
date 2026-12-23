@@ -7,8 +7,8 @@
 # down the valley, two smaller geysers playing beside it, turquoise and green hot pools steaming on the
 # terraces; the wooden boardwalk on its posts winding down from the helipad to a viewing platform, with
 # visitors along it, and the tour helicopter on its pad; stone birches, alder thickets and tall grass on
-# the banks; and at the back the low slope of a volcano, cut museum-style, dark scree and alder, snow
-# lying in its gullies, steaming fumaroles stained with sulphur.
+# the banks; and at the back the low slope of a volcano, cut museum-style, alder below and dark scree
+# in its gullies, snow lying in streaks high up, steaming fumaroles crusted with sulphur.
 # The ground is one piece with the base (ground_tile): its side cut through beds of volcanic tuff under
 # the soil, the river running out over the edge at both sides.
 # Run: blender -b --factory-startup -P kamchatka.py -- kamchatka-1024.png 1024 kamchatka.blend [samples]
