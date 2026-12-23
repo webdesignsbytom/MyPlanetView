@@ -224,7 +224,8 @@ export const HERO_WORDS = Object.freeze({
   title: `${homeHero.titleTop} ${homeHero.titleMain}`,
   under: homeHero.titleBottom,
   tagline: CompanyTagLine,
-  lede: `${homeHero.lede} Free to start, with nothing to install.`,
+  // The home page's words under its tag line until 24 Dec 2026 (its tickets since)
+  lede: 'Every photo sorted by country and trip, and shared privately with the people you choose. Free to start, with nothing to install.',
   cta: homeHero.cta,
   second: 'See how it works',
 });

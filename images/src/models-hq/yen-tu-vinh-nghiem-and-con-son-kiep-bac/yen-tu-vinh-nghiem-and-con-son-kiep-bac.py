@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
 from scenery import *
+from mathutils import noise
 
 setup(base=False)
 rng = random.Random(1606)
@@ -177,8 +178,8 @@ for ny in (-1.0, 1.0):
     for sx in (-1.0, 1.0):
         K.opening('dark', sx * 4.5, GY + ny * 1.8, 0.9, 1.3, 2.2, 0.0, ny, 'round', 0.3)
 K.box('wall', -1.9, GY - 1.6, 1.9, GY + 1.6, 4.8, 6.75)                     # the upper storey
-K.opening('wood', 0.0, GY - 1.6, 5.25, 2.4, 1.05, 0.0, -1.0, 'rect', 0.2)
-K.opening('gold', 0.0, GY - 1.6, 5.4, 2.0, 0.75, 0.0, -1.0, 'rect', 0.26)
+K.opening('wood', 0.0, GY - 1.6, 5.5, 2.4, 0.9, 0.0, -1.0, 'rect', 0.2)
+K.opening('gold', 0.0, GY - 1.6, 5.62, 2.0, 0.66, 0.0, -1.0, 'rect', 0.26)
 for sx in (-1.0, 1.0):
     K.east_roof(f'gateSide{sx:+.0f}', M['vnTile'], sx * 4.6, GY, 3.8, 5.4, 5.6, 1.6, 1.5, 0.75, ridge_h=0.6, roll_r=0.11, roll_step=0.7,
                 ends='chiwen', ends_mat=M['vnRidge'])
@@ -212,7 +213,7 @@ for x, y, n in STUPAS:
 
 # ------------------------------------------------------------------ the main block (工): worship hall, incense hall, upper sanctuary
 hall('baiDuong', 0.0, 0.0, 26.0, 10.0, 3.4, 3.8, 1.2, 7, plaque=True)
-connector('thieuHuong', 0.0, 5.5, 14.2, 9.0, 3.0, 2.8)
+connector('thieuHuong', 0.0, 4.6, 14.2, 9.0, 3.0, 2.8)
 hall('thuongDien', 0.0, 17.0, 22.0, 9.0, 3.6, 3.8, 1.1, 7, steps=False)
 
 # ------------------------------------------------------------------ the first patriarchs' house behind, in the same plan
@@ -261,11 +262,8 @@ def keep_clear(x, y, r):
     return any(paved(mx + i * rm * 0.7, my + j * rm * 0.7) for i, j in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))
 
 
-def avenue(x, y):
-    mx, my = to_m(x, y)
-    if not -30.0 < my < -15.5:
-        return -1.0
-    return 0.6 - abs(abs(mx) - 6.2) / 1.0
+def nz(x, y, s):
+    return noise.noise(Vector((x, y, s)))
 
 
 def not_stupas(x, y, r):
@@ -273,15 +271,36 @@ def not_stupas(x, y, r):
     return keep_clear(x, y, r) or stupa_garden(mx, my)
 
 
+GROUPS = [(-24.0, -27.0, 9.0), (-13.0, -24.0, 5.0), (-38.0, 2.0, 9.0), (-37.0, 30.0, 8.0), (36.0, 8.0, 9.0), (35.0, 34.0, 8.0),
+          (-22.0, 54.0, 9.0), (22.0, 55.0, 9.0), (13.0, -35.0, 6.0)]           # the old trees, in a few big groups (metres)
+
+
+def groups(x, y):
+    mx, my = to_m(x, y)
+    return max(1.0 - math.hypot(mx - gx, my - gy) / gr for gx, gy, gr in GROUPS)
+
+
+def border(x, y):
+    """The bamboo: an uneven border round the grounds, wandering in and out, thick in places and broken in others."""
+    a = math.atan2(y, x)
+    c, s = math.cos(a), math.sin(a)
+    if nz(c * 2.6, s * 2.6, 11.0) < -0.28:
+        return -1.0
+    r0 = 1.27 + 0.09 * nz(c * 1.7, s * 1.7, 2.3)
+    w = 0.05 + 0.07 * max(0.0, nz(c * 2.4, s * 2.4, 7.1) + 0.35)
+    return 1.0 - abs(math.hypot(x, y) - r0) / w
+
+
 def stupa_gaps(x, y, r):
     mx, my = to_m(x, y)
     return keep_clear(x, y, r) or any(math.hypot(mx - sx, my - sy) < 2.6 + r / S for sx, sy, _ in STUPAS)
 
 
-wood(land, area=avenue, kind='conifer', size=0.06, density=0.3, cap=16, seed=4, colours=PINES, edge=0.0, gaps=0.0, avoid=keep_clear)
-wood(land, area=lambda x, y: 1.0 - abs(math.hypot(x, y) - 1.33) / 0.1, kind='broadleaf', size=0.03, density=2.2, cap=700, seed=9,
-     colours=BAMBOO, edge=0.1, gaps=0.1, avoid=not_stupas)
-wood(land, area=lambda x, y: (stupa_garden(*to_m(x, y)) and 0.5) or -1.0, kind='broadleaf', size=0.028, density=0.5, cap=8, seed=13,
+for sx in (-1.0, 1.0):                                                     # the avenue of old pines, a row each side of the road
+    wood(land, area=[PL.xy(sx * 6.2 + u, v) for u, v in ((-0.9, -30.0), (0.9, -30.0), (0.9, -15.5), (-0.9, -15.5))], kind='conifer', size=0.06,
+         density=0.3, cap=8, seed=4 if sx < 0 else 5, colours=PINES, edge=0.0, gaps=0.0, avoid=keep_clear)
+wood(land, area=groups, kind='broadleaf', size=0.05, density=1.4, cap=170, seed=17, colours=OLD, edge=0.12, gaps=0.12, avoid=not_stupas)
+wood(land, area=border, kind='broadleaf', size=0.03, density=2.0, cap=520, seed=9, colours=BAMBOO, edge=0.2, gaps=0.3, avoid=not_stupas)
+wood(land, area=(*PL.xy(27.5, -24.5), 4.5 * S), kind='broadleaf', size=0.028, density=1.2, cap=4, seed=13,
      colours=FRANGIPANI, edge=0.0, gaps=0.0, avoid=stupa_gaps)
-wood(land, area=None, kind='broadleaf', size=0.05, density=0.9, cap=110, seed=17, colours=OLD, edge=0.25, gaps=0.3, avoid=not_stupas)
 render('yen-tu-vinh-nghiem-and-con-son-kiep-bac')

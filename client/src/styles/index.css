@@ -1559,6 +1559,21 @@ textarea:-webkit-autofill {
   background-color: var(--atlas-night);
   background-image: url('../assets/site/dark-leather.png');
 }
+/* The navy leather in both modes, with what's drawn straight on it in the leather's colours (the
+   --ground-* tokens as atlas-page sets them in dark mode): the home page's top (components/home/
+   HomeHero.jsx; 24 Dec 2026, the user's pick from the hero lab, design 32) */
+@utility atlas-band {
+  --ground-ink: var(--atlas-cream);
+  --ground-title: var(--atlas-title);
+  --ground-gold: var(--atlas-gold);
+  --ground-muted: var(--atlas-muted);
+  --ground-focus: var(--atlas-focus);
+  --ground-title-shadow: 0 2px 8px var(--atlas-shadow);
+  --focus-ring: var(--ground-focus);
+  background-color: var(--atlas-night);
+  background-image: url('../assets/site/dark-leather.png');
+  color: var(--ground-ink);
+}
 /* Light mode and dark mode (17 Dec 2026, the user's design: "the navy version is how we will
    design pages in dark mode, and the /bucket-list normal page is how we will design light mode
    pages"; every page but the map and the home page), by the device's own setting:

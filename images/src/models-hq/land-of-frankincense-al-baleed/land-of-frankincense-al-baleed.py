@@ -14,7 +14,7 @@ from scenery import wood, grass_drifts, Land
 import numpy as np
 
 setup(base=False)
-PL = Plan(0.035)
+PL = Plan(0.042)
 S = PL.S
 REACH = PL.reach
 rng = random.Random(1843)
@@ -97,22 +97,22 @@ def picture(name, img, sx, rough=0.85, vary=0.08, bump=0.35):
     return mat
 
 
-# ------------------------------------------------------------------ the plan: the sea in front, the khor behind, the mosque and the citadel between
+# ------------------------------------------------------------------ the plan: the sea a band in front, the khor a band behind, the mosque in the middle, the citadel beside it
 WZ = -0.4                                       # the water
-MX0, MY0, MX1, MY1 = -19.0, -10.0, 7.0, 10.0    # the Great Mosque's platform
-CX0, CY0, CX1, CY1 = 11.0, -6.0, 31.0, 14.0     # the citadel
-GN, GR = 1001, 44.0
+MX0, MY0, MX1, MY1 = -23.0, -13.0, 7.0, 9.0     # the Great Mosque's platform
+CX0, CY0, CX1, CY1 = 12.0, -8.0, 27.0, 9.0      # the citadel
+GN, GR = 1001, 40.0
 gx = np.linspace(-GR, GR, GN)
 X, Y = np.meshgrid(gx, gx)
 RR = np.hypot(X, Y)
 n1, n2, n3 = fbm(X, Y, 7.0, 81), fbm(X, Y, 1.8, 82), fbm(X, Y, 16.0, 83)
-SEA = -25.0 + 1.5 * np.sin(X / 11.0 + 0.3) + 0.8 * np.sin(X / 4.7) + 1.8 * (fbm(X, 0.3 * X, 9.0, 84) - 0.5)
-KH = 22.5 + 2.5 * np.sin(X / 10.0 + 1.2) + 1.5 * (fbm(X, 0.3 * X, 8.0, 85) - 0.5) - 13.0 * smooth((X - 31.0) / 7.0)
+SEA = -26.5 + 1.0 * np.sin(X / 11.0 + 0.3) + 0.5 * np.sin(X / 4.7) + 1.2 * (fbm(X, 0.3 * X, 9.0, 84) - 0.5)
+KH = 25.0 + 1.5 * np.sin(X / 10.0 + 1.2) + 1.0 * (fbm(X, 0.3 * X, 8.0, 85) - 0.5) - 6.0 * smooth((X - 28.0) / 6.0)
 UPS, DK = Y - SEA, KH - Y                                                          # in from the sea, in from the khor
 IN = np.minimum(UPS, DK)
 LANDH = (0.3 + 0.35 * smooth((IN - 1.0) / 4.0) + 0.1 * (n3 - 0.5)) * smooth((REACH - 2.5 - RR) / 5.0)
 HG = np.where(IN < 0.0, WZ, WZ + (LANDH - WZ) * smooth(IN / 0.8))
-PATHS = [[(-34.0, -14.0), (-20.5, -14.0), (9.0, -14.0), (9.0, 16.0)], [(-20.5, -14.0), (-20.5, 15.0)], [(21.0, -14.0), (21.0, -8.0)]]
+PATHS = [[(-27.0, -17.0), (9.5, -17.0), (9.5, 14.0)], [(19.5, -17.0), (19.5, -10.0)]]
 PD = np.full(X.shape, 1e9)
 for p in PATHS:
     PD = np.minimum(PD, poly_dist(X, Y, p))
@@ -133,17 +133,17 @@ def hg(x, y):
 def ground_picture():
     img = np.empty((GN, GN, 3))
     img[:] = rgb('#d3c6a2') * (0.94 + 0.1 * n1)[..., None]                           # the sandy ground of the dig
-    img += (rgb('#a9a86c') - img) * (0.6 * smooth((n3 - 0.52) / 0.18))[..., None]      # the park's grass in patches
+    img += (rgb('#a9a86c') - img) * (0.6 * smooth((n3 - 0.5) / 0.18))[..., None]       # the park's grass in patches
     img += (rgb('#c3b48c') - img) * (0.35 * smooth((n2 - 0.6) / 0.15))[..., None]
     rimg = rgb('#b8b27c') * (0.94 + 0.1 * n1)[..., None]                              # dry grass on the sand, at the rim
     fill(img, (PD < 1.3) & (RR < REACH - 2.8), '#e2d8bf')                              # the park's paved walks
-    beach = (UPS >= 0.0) & (UPS < 4.0)
+    beach = (UPS >= 0.0) & (UPS < 3.0)
     img[beach] = (rgb('#ebe2c8') * (0.96 + 0.05 * n2)[..., None])[beach]               # the white beach
     img += (rgb('#d6c9a6') - img) * (smooth((0.8 - UPS) / 0.6) * (UPS >= 0.0))[..., None]
-    mud = (DK >= 0.0) & (DK < 2.2)
+    mud = (DK >= 0.0) & (DK < 2.0)
     img[mud] = (rgb('#b4a684') * (0.95 + 0.07 * n2)[..., None])[mud]                  # the khor's muddy edge
-    sea = rgb('#62b7b9') + (rgb('#2c7b99') - rgb('#62b7b9')) * smooth((-UPS - 2.0) / 12.0)[..., None]
-    khor = rgb('#6aa59c') + (rgb('#3f7f86') - rgb('#6aa59c')) * smooth((-DK - 1.5) / 8.0)[..., None]
+    sea = rgb('#62b7b9') + (rgb('#2c7b99') - rgb('#62b7b9')) * smooth((-UPS - 1.5) / 8.0)[..., None]
+    khor = rgb('#6aa59c') + (rgb('#3f7f86') - rgb('#6aa59c')) * smooth((-DK - 1.0) / 6.0)[..., None]
     img[UPS < 0.0] = (sea * (0.95 + 0.08 * n3)[..., None])[UPS < 0.0]
     img[DK < 0.0] = (khor * (0.95 + 0.08 * n3)[..., None])[DK < 0.0]
     rim = (RR > REACH - 2.6) & (IN >= 0.0)
@@ -208,74 +208,126 @@ def box_walls(x0, y0, x1, y1, h, t, rag, seed, door=None, z0=None, role='stone')
     wall(x1, y0 + t / 2 - 0.1, x1, y1 - t / 2 + 0.1, h, t, rag, seed + 3, role=role, z0=z0)
 
 
+def ruined_drum(k, x, y, r, hlo):
+    """A ruined round tower: a battered drum up to hlo over the ground, its shell standing on in broken pieces of
+    different heights round a lower rubble-filled middle (ring pieces alternate their radii a little, so none meet flush)."""
+    zt = min(hg(x + r * math.cos(a), y + r * math.sin(a)) for a in range(7)) - 0.4
+    zc = hg(x, y) + hlo
+    lathe(f'cDrum{k}', M['abStone'], [(r * S, 0.0), ((r - 0.2) * S, (zc - zt) * S), (0.0, (zc - zt) * S)], PL.p(x, y, zt), segs=40)
+    tr = random.Random(900 + k)
+    a0 = tr.uniform(0.0, math.pi)
+    for m in range(12):
+        if tr.random() < 0.25:                                                     # a piece fallen
+            continue
+        ro = r - 0.24 - 0.06 * (m % 2)
+        ri = ro - 0.9
+        aa = np.linspace(a0 + 2 * math.pi * m / 12 - 0.03, a0 + 2 * math.pi * (m + 1) / 12 + 0.03, 5)
+        ring = [(x + ro * math.cos(a), y + ro * math.sin(a)) for a in aa] + [(x + ri * math.cos(a), y + ri * math.sin(a)) for a in aa[::-1]]
+        K.solid('stone', ring, zc - 0.15, zc + tr.uniform(0.25, 1.4))
+
+
 # ------------------------------------------------------------------ the Great Mosque: its platform and steps, its low walls, its forest of octagonal columns, the mihrab, the minaret's stump
-gm = min(hg(x, y) for x in (MX0, MX1, (MX0 + MX1) / 2) for y in (MY0, MY1, 0.0)) - 0.4
-PZ = max(hg(x, y) for x in (MX0, MX1, (MX0 + MX1) / 2) for y in (MY0, MY1, 0.0)) + 1.0
+gm = min(hg(x, y) for x in (MX0, MX1, (MX0 + MX1) / 2) for y in (MY0, MY1, (MY0 + MY1) / 2)) - 0.4
+PZ = max(hg(x, y) for x in (MX0, MX1, (MX0 + MX1) / 2) for y in (MY0, MY1, (MY0 + MY1) / 2)) + 1.0
+MC = (MX0 + MX1) / 2                                                               # the mosque's axis, its door and its mihrab
 K.box('plat', MX0, MY0, MX1, MY1, gm, PZ)
 for k in range(3):                                                                 # its steps up from the south, each its own width
-    K.box('plat', -9.0 - 0.6 * (2 - k) + 0.01 * k, MY0 - 0.6 * (3 - k), -3.0 + 0.6 * (2 - k) - 0.01 * k, MY0 + 0.3 + 0.1 * k, gm - 0.05 * k, PZ - 0.33 * (3 - k))
-box_walls(MX0 + 0.45, MY0 + 0.45, MX1 - 0.45, MY1 - 0.45, 1.3, 0.8, 0.6, 501, door=('s', -6.0 - (MX0 + 0.45), 3.0), z0=PZ)
-apse = [(-6.0 + 1.9 * math.cos(a), MY1 - 0.5 + 1.9 * math.sin(a)) for a in np.linspace(0.0, math.pi, 7)]
-K.solid('stone', apse, gm, PZ + 2.3)                                         # the mihrab's niche standing out to the north
-K.box('stone', MX0 - 0.1, MY1 - 3.2, MX0 + 3.1, MY1 + 0.1, gm, PZ + 4.2)             # the minaret's stump at the north-west corner
+    K.box('plat', MC - 3.0 - 0.6 * (2 - k) + 0.01 * k, MY0 - 0.6 * (3 - k), MC + 3.0 + 0.6 * (2 - k) - 0.01 * k, MY0 + 0.3 + 0.1 * k, gm - 0.05 * k, PZ - 0.33 * (3 - k))
+box_walls(MX0 + 0.45, MY0 + 0.45, MX1 - 0.45, MY1 - 0.45, 0.9, 0.8, 0.4, 501, door=('s', MC - (MX0 + 0.45), 3.0), z0=PZ)
+apse = [(MC + 1.9 * math.cos(a), MY1 - 0.5 + 1.9 * math.sin(a)) for a in np.linspace(0.0, math.pi, 7)]
+K.solid('stone', apse, gm, PZ + 2.0)                                                # the mihrab's niche standing out to the north
+K.box('stone', MX0 - 0.1, MY1 - 3.2, MX0 + 3.1, MY1 + 0.1, gm, PZ + 3.4)             # the minaret's stump at the north-west corner
 COLS = []
-for i in range(12):
-    for j in range(8):
-        x, y = MX0 + 2.6 + (MX1 - MX0 - 5.2) * i / 11, MY0 + 2.8 + (MY1 - MY0 - 5.6) * j / 7
-        if (4 <= i <= 7 and j <= 1) or (i == 0 and j == 7) or rng.random() < 0.08:     # the court open by the door, the minaret's corner, a few lost
+for i in range(14):
+    for j in range(10):
+        x, y = MX0 + 2.4 + (MX1 - MX0 - 4.8) * i / 13, MY0 + 2.6 + (MY1 - MY0 - 5.2) * j / 9
+        if (5 <= i <= 8 and j <= 1) or (i == 0 and j == 9) or rng.random() < 0.07:     # the court open by the door, the minaret's corner, a few lost
             continue
         COLS.append((x, y))
 for k, (x, y) in enumerate(COLS):
     tall = rng.random() < 0.12
-    h = rng.uniform(3.6, 4.2) if tall else rng.uniform(0.9, 2.3)
+    h = rng.uniform(3.6, 4.2) if tall else rng.uniform(1.0, 2.4)
     lathe(f'mCol{k}', M['abCol'], [(0.42 * S, 0.0), (0.42 * S, 0.3 * S), (0.33 * S, 0.42 * S), (0.33 * S, h * S), (0.0, h * S)], PL.p(x, y, PZ - 0.2), segs=8)
     if tall:
         K.box('col', x - 0.45, y - 0.45, x + 0.45, y + 0.45, PZ - 0.25 + h, PZ + h + 0.1)
 
-# ------------------------------------------------------------------ the citadel: its thick walls and gate, its round towers, its rooms round the court
-box_walls(CX0, CY0, CX1, CY1, 4.0, 2.0, 1.5, 601, door=('s', (CX1 - CX0) / 2, 3.2))
-for k, (x, y) in enumerate(((CX0, CY0), (CX1, CY0), (CX0, CY1), (CX1, CY1), ((CX0 + CX1) / 2 - 3.6, CY0 - 0.6), ((CX0 + CX1) / 2 + 3.6, CY0 - 0.6))):
-    r = 3.0 if k < 4 else 2.2
-    zt = min(hg(x + r * math.cos(a), y + r * math.sin(a)) for a in range(7)) - 0.4
-    lathe(f'cTower{k}', M['abStone'], [(r * S, 0.0), ((r - 0.25) * S, (5.6 - zt + hg(x, y) - 0.15 * k) * S), (0.0, (5.6 - zt + hg(x, y) - 0.15 * k) * S)], PL.p(x, y, zt), segs=36)
-RY = CY1 - 6.0                                                                     # the rooms along the north wall and the east
-wall(CX0, RY, CX1, RY, 2.0, 0.9, 0.8, 611, gaps=((5.0, 1.2), (14.0, 1.2)))
-for k, x in enumerate((CX0 + 5.5, CX0 + 10.5, CX0 + 15.0)):
-    wall(x, RY, x, CY1, 1.8, 0.8, 0.7, 620 + k)
-wall(CX1 - 6.0, CY0, CX1 - 6.0, RY, 1.9, 0.9, 0.8, 630, gaps=((4.0, 1.2),))
-lathe('well', M['abStone'], [(0.9 * S, 0.0), (0.9 * S, 0.9 * S), (0.65 * S, 0.9 * S), (0.65 * S, 0.5 * S)], PL.p(17.0, 2.0, hg(17.0, 2.0) - 0.3), segs=20)
-lathe('wellWater', M['abWater'], [(0.66 * S, 0.0), (0.66 * S, 0.1 * S), (0.0, 0.1 * S)], PL.p(17.0, 2.0, hg(17.0, 2.0) + 0.25), segs=20)
+# ------------------------------------------------------------------ the citadel: its thick walls and gate, its ruined round towers, its rooms round the court
+CM = (CX0 + CX1) / 2
+box_walls(CX0, CY0, CX1, CY1, 3.0, 1.8, 1.0, 601, door=('s', CM - CX0, 3.0))
+for k, (x, y, r, hlo) in enumerate(((CX0, CY0, 2.6, 2.4), (CX1, CY0, 2.6, 2.1), (CX0, CY1, 2.6, 2.0), (CX1, CY1, 2.6, 2.6), (CM - 3.6, CY0 - 0.6, 2.0, 2.2), (CM + 3.6, CY0 - 0.6, 2.0, 2.5))):
+    ruined_drum(k, x, y, r, hlo)
+RY = CY1 - 5.5                                                                     # the rooms along the north wall and the east
+wall(CX0, RY, CX1, RY, 1.8, 0.9, 0.7, 611, gaps=((4.5, 1.2), (11.0, 1.2)))
+for k, x in enumerate((CX0 + 5.0, CX0 + 9.5)):
+    wall(x, RY, x, CY1, 1.6, 0.8, 0.6, 620 + k)
+wall(CX1 - 5.5, CY0, CX1 - 5.5, RY, 1.7, 0.9, 0.7, 630, gaps=((4.0, 1.2),))
+lathe('well', M['abStone'], [(0.9 * S, 0.0), (0.9 * S, 0.9 * S), (0.65 * S, 0.9 * S), (0.65 * S, 0.5 * S)], PL.p(16.0, -1.0, hg(16.0, -1.0) - 0.3), segs=20)
+lathe('wellWater', M['abWater'], [(0.66 * S, 0.0), (0.66 * S, 0.1 * S), (0.0, 0.1 * S)], PL.p(16.0, -1.0, hg(16.0, -1.0) + 0.25), segs=20)
 
-# ------------------------------------------------------------------ the city wall along the khor, its square towers; houses' footings to the west
-WY = 16.5
-wall(-30.0, WY, 8.0, WY, 2.4, 1.5, 1.0, 701, gaps=((9.5, 2.6),))
-for k, x in enumerate((-26.0, -17.0, -8.0, 1.0)):
-    K.box('stone', x - 1.8, WY - 0.2, x + 1.8, WY + 3.0, min(hg(x, WY), hg(x, WY + 3.0)) - 0.4, hg(x, WY) + 2.6 - 0.3 * (k % 2))
-for k, (x0, y0, x1, y1) in enumerate(((-34.0, -8.0, -25.0, -1.0), (-33.0, 2.0, -25.0, 10.0))):
-    box_walls(x0, y0, x1, y1, 1.3, 0.7, 0.6, 801 + 10 * k, door=('s', 2.5, 1.2))
-    wall(x0 + (x1 - x0) * 0.55, y0, x0 + (x1 - x0) * 0.55, y1, 1.1, 0.6, 0.5, 805 + 10 * k)
+# ------------------------------------------------------------------ the city wall along the khor, its square towers; houses' footings
+WY = 16.0
+wall(-24.0, WY, 8.0, WY, 1.8, 1.4, 0.8, 701, gaps=((10.0, 2.6),))
+for k, x in enumerate((-21.0, -12.0, -3.0, 5.5)):
+    K.box('stone', x - 1.6, WY - 0.2, x + 1.6, WY + 2.8, min(hg(x, WY), hg(x, WY + 2.8)) - 0.4, hg(x, WY) + 2.0 - 0.3 * (k % 2))
+for k, (x0, y0, x1, y1, cx) in enumerate(((-22.0, 11.4, -13.0, 14.3, -17.5), (-30.5, -7.0, -26.5, 2.5, None))):
+    box_walls(x0, y0, x1, y1, 1.0, 0.6, 0.45, 801 + 10 * k, door=('s', 2.0, 1.0))
+    if cx is not None:
+        wall(cx, y0, cx, y1, 0.9, 0.5, 0.4, 805 + 10 * k)
+    else:
+        wall(x0, (y0 + y1) / 2, x1, (y0 + y1) / 2, 0.9, 0.5, 0.4, 805 + 10 * k)
 
-# ------------------------------------------------------------------ coconut palms by the khor and the beach, dry grass in drifts (scenery.py)
-PALMS = [(-29.0, 19.5), (-23.5, 20.5), (-14.0, 19.8), (-5.5, 20.6), (4.0, 20.2), (12.0, 18.5), (33.0, 6.0), (35.5, 1.0), (-36.5, -12.0), (-31.0, -18.5),
-         (-26.0, -20.0), (31.0, -18.5), (35.0, -12.0), (-37.0, 3.0), (-11.0, 22.0), (19.0, 17.5)]
-for k, (x, y) in enumerate(PALMS):
-    if math.hypot(x, y) < REACH - 4.0 and sample(IN, x, y) > 1.2:
-        K.palm(x, y, rng.uniform(7.0, 9.5), hg(x, y), f'palm{k}')
+# ------------------------------------------------------------------ palms in clumps of two or three behind and at the sides (none in front of the ruins), scrub groups and dry grass (scenery.py)
+def full_palm(x, y, h, lx, ly, name):
+    """A palm: its trunk leaning (lx, ly) metres at the top, a full crown of drooping fronds round a tuft of rising ones (the role 'palm')."""
+    bx, by = PL.xy(x, y)
+    z0 = PL.p(0.0, 0.0, hg(x, y) - 0.2).z
+    tube(name + 'Trunk', M['trunk'], [(bx, by, z0), (bx + 0.4 * lx * S, by + 0.4 * ly * S, z0 + h * 0.5 * S), (bx + lx * S, by + ly * S, z0 + h * S)], 0.3 * S)
+    bm = K.bm('palm')
+    top = Vector((bx + lx * S, by + ly * S, z0 + h * S))
+    for j in range(16):
+        a = 2 * math.pi * (j + 0.3 * (j % 2)) / 16
+        droop = (0.55 + 0.35 * (j % 3) / 2) * S
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0, matrix=Matrix.Translation(top + Vector((1.5 * S * math.cos(a), 1.5 * S * math.sin(a), -droop)))
+                                   @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(0.25, 4, 'Y') @ Matrix.Diagonal((2.0 * S, 0.55 * S, 0.32 * S, 1)))
+    for j in range(7):
+        a = 2 * math.pi * (j + 0.5) / 7
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0, matrix=Matrix.Translation(top + Vector((0.7 * S * math.cos(a), 0.7 * S * math.sin(a), 0.45 * S)))
+                                   @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(-0.55, 4, 'Y') @ Matrix.Diagonal((1.3 * S, 0.45 * S, 0.3 * S, 1)))
+
+
+CLUMPS = [(-16.5, 20.8, 3), (-7.0, 21.3, 2), (2.0, 21.5, 3), (13.0, 19.5, 2), (23.5, 14.5, 3), (-27.5, 7.0, 2)]
+PALMS = []
+k = 0
+for cx, cy, n in CLUMPS:
+    a0 = rng.uniform(0.0, 2 * math.pi)
+    for q in range(n):
+        a = a0 + 2 * math.pi * q / n
+        px, py = cx + 1.2 * math.cos(a), cy + 1.2 * math.sin(a)
+        if math.hypot(px, py) > REACH - 5.0 or sample(IN, px, py) < 1.2:
+            continue
+        lean = rng.uniform(0.5, 1.0)
+        full_palm(px, py, rng.uniform(4.8, 6.6), lean * math.cos(a), lean * math.sin(a), f'palm{k}')
+        PALMS.append((px, py))
+        k += 1
 LANDS = Land(base=lambda x, y: hg(x / S, y / S) * S)
 
 
 def keep_clear(x, y, r):
     xm, ym, rm = x / S, y / S, r / S
-    return (sample(IN, xm, ym) < 3.0 + rm or sample(PD, xm, ym) < 1.3 + rm or (MX0 - 1.5 - rm < xm < MX1 + 1.5 + rm and MY0 - 3.0 - rm < ym < MY1 + 2.5 + rm)
-            or (CX0 - 4.0 - rm < xm < CX1 + 4.0 + rm and CY0 - 4.0 - rm < ym < CY1 + 4.0 + rm) or abs(ym - WY - 1.0) < 2.8 + rm
-            or (-35.0 - rm < xm < -24.0 + rm and -9.0 - rm < ym < 11.0 + rm) or any(math.hypot(xm - px, ym - py) < 1.5 for px, py in PALMS))
+    return (sample(IN, xm, ym) < 2.5 + rm or sample(PD, xm, ym) < 1.3 + rm or (MX0 - 1.0 - rm < xm < MX1 + 1.0 + rm and MY0 - 2.5 - rm < ym < MY1 + 2.0 + rm)
+            or (CX0 - 3.5 - rm < xm < CX1 + 3.5 + rm and CY0 - 3.5 - rm < ym < CY1 + 3.5 + rm) or abs(ym - WY - 1.0) < 2.6 + rm
+            or (-31.5 - rm < xm < -25.5 + rm and -8.0 - rm < ym < 3.5 + rm) or (-23.0 - rm < xm < -12.0 + rm and 10.5 - rm < ym < 15.0 + rm)
+            or any(math.hypot(xm - px, ym - py) < 1.5 for px, py in PALMS))
 
 
-grass_drifts(LANDS, None, size=0.5 * S, density=0.7, cap=500, seed=53, colours=('#a7a25f', '#b4ab6a', '#98984f'), avoid=keep_clear)
+SCRUB = ('#7f8a4a', '#8e9654', '#727f44')
+for k, (cx, cy, r) in enumerate(((-12.0, -21.5, 4.0), (22.0, -18.5, 4.2), (-28.0, -14.0, 3.4), (29.0, 1.5, 3.2))):
+    wood(LANDS, (cx * S, cy * S, r * S), kind='broadleaf', size=1.3 * S, density=1.3, cap=80, seed=70 + k, colours=SCRUB, gaps=0.1, avoid=keep_clear)
+grass_drifts(LANDS, None, size=0.5 * S, density=1.0, cap=800, seed=53, colours=('#a7a25f', '#b4ab6a', '#98984f'), avoid=keep_clear)
 
 # ------------------------------------------------------------------ visitors on the walks, among the columns, in the citadel
-SPOTS = [(-20.5, -14.2), (-12.0, -13.8), (0.0, -14.2), (9.0, -6.0), (9.2, 8.0), (-6.0, -11.5), (-10.5, -3.0), (-1.0, 4.0), (21.0, -9.0), (21.0, 2.0),
-         (24.5, 5.0), (-20.5, 6.0), (-28.0, -14.0), (6.0, 15.0)]
+SPOTS = [(-22.0, -17.2), (-12.0, -16.8), (0.0, -17.2), (9.5, -6.0), (9.6, 8.0), (-8.0, -15.9), (-11.5, -2.0), (-4.0, 3.5), (-16.5, -6.0),
+         (19.5, -12.0), (19.5, -2.0), (23.5, 0.5), (-8.0, 12.0), (5.0, -17.0)]
 K.people([(x, y, PZ if MX0 < x < MX1 and MY0 < y < MY1 else hg(x, y)) for x, y in SPOTS], PL.people_scale(exaggerate=1.5), seed=1010)
 K.build({'stone': M['abStone'], 'plat': M['abPlat'], 'col': M['abCol'], 'palm': M['abPalm']}, name='albaleed')
 

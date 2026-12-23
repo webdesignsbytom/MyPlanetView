@@ -5,7 +5,7 @@
 // does on the plan it's said of (the SEO playbook's C8): never "app", never "all your photos" on
 // the free plan, never a rival's name, no em or en dashes. The numbers are checked against the
 // site's own data by tests/unit/utils/data/homeData.test.js.
-import { CompanyName } from '../constants/constants.js';
+import { CompanyName, CompanyTagLine } from '../constants/constants.js';
 
 // The site's own numbers the words give
 export const HOME_NUMBERS = Object.freeze({
@@ -23,16 +23,27 @@ const count = (n) => n.toLocaleString('en-GB');
 // A small number in words, as a sentence writes it: "three maps"
 const inWords = (n) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? count(n);
 
-// The hero's words (components/home/HomeIntro.jsx): the h1 in three parts, read as one line
+// The hero's words (components/home/HomeHero.jsx): the h1 in three parts, read as one line, and
+// the site's tag line under it (24 Dec 2026, the user's pick from the hero lab, design 32)
 export const homeHero = {
   titleTop: 'Your travel',
   titleMain: 'Photo Album',
   titleBottom: 'on your own world map',
-  tagline: 'Keep · Share · Plan · Collect',
-  lede: 'Every photo sorted by country and trip, and shared privately with the people you choose.',
+  tagline: CompanyTagLine,
   cta: 'Start Your Free Map',
   ctaSignedIn: 'Open Your Travel Map',
+  // The second button, to the About page
+  second: 'See how it works',
 };
+
+// What the site does, in short, each on a slim ticket under the tag line: a word on its stub, a
+// line and a small line under it (the claims the page makes below: the album's search, how it's
+// shared, the free map)
+export const homeHeroTickets = Object.freeze([
+  { id: 'sort', stub: 'Sort', line: 'Every photo on its country and trip', small: 'Search by place, landmark or tag' },
+  { id: 'share', stub: 'Share', line: 'Privately, with the people you choose', small: 'By email or by link' },
+  { id: 'free', stub: 'Free', line: 'Free for as long as you like', small: 'No card, nothing to install' },
+]);
 
 // What the site is, straight under the hero
 export const homeIntroduction = {

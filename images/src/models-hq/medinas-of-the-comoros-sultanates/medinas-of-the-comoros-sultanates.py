@@ -201,21 +201,21 @@ lathe('harbourLantern', TEAL, [(0.75 * S, 0.0), (0.75 * S, 0.3 * S), (0.45 * S, 
 SPOTS += [(15.7, -7.6, ZW + 1.1), (12.0, -14.0, ZW + 1.1)]
 
 # ------------------------------------------------------------------ the Old Friday Mosque: two storeys of arcades, crenellated
-MX0, MX1, MY0, MY1 = -9.0, 9.0, -2.2, 7.8
+MX0, MX1, MY0, MY1 = -9.0, 9.0, -2.2, 4.8
 mz = gz(0.0, MY0)
 hall = outline(MX0, MY0, MX1, MY1)
 K.box('wall', MX0, MY0, MX1, MY1, mz - 2.0, mz + 8.6)
 K.band('trim', hall, mz - 0.5, mz + 0.6, 0.2)
 K.string_course('trim', hall, mz + 4.4, 0.2, 0.35)
 K.cornice('trim', hall, mz + 8.6, 0.5, 0.8)
-K.merlons(hall, mz + 8.6, closed=True, w=0.55, h=0.65, step=1.1, depth=0.4, role='wall', caps='wall')
+K.merlons(hall, mz + 8.6, closed=True, w=0.55, h=0.65, step=1.1, depth=0.4, role='wall')
 K.box('flatRoof', MX0 + 0.3, MY0 + 0.3, MX1 - 0.3, MY1 - 0.3, mz + 8.5, mz + 8.66)
 for z, h, w in ((0.7, 3.0, 1.7), (5.0, 2.5, 1.5)):
     K.row('shade', MX0, MY0, 7.5, MY0, 7, mz + z, w, h, 'round', 0.5)        # the seaward arcades, either side of the doorway
-    K.row('shade', MX1, 0.7, MX1, MY1, 3, mz + z, w, h, 'round', 0.5)
-    K.row('shade', MX0, MY1, MX0, MY0, 4, mz + z, w, h, 'round', 0.5)
+    K.row('shade', MX1, 0.7, MX1, MY1, 2, mz + z, w, h, 'round', 0.5)
+    K.row('shade', MX0, MY1, MX0, MY0, 3, mz + z, w, h, 'round', 0.5)
 K.opening('door', -0.4, MY0, mz + 0.6, 1.2, 2.4, 0.0, -1.0, 'round', 0.62)  # the carved door seen through the middle arch
-land.occupy(*PL.xy(0.0, 2.8), 9.5 * S)
+land.occupy(*PL.xy(0.0, 1.3), 9.2 * S)
 SPOTS.append((-0.9, -2.9, mz))
 
 # the minaret at the seaward corner: a square white shaft, its gallery, the arcaded belvedere and the green cupola
@@ -247,7 +247,7 @@ land.occupy(*PL.xy(TCX, TCY), 2.6 * S)
 
 # ------------------------------------------------------------------ the medina: tight houses, flat-roofed or under tin
 WALLS = ['wallWhite'] * 6 + ['wallCream'] * 4 + ['wallCoral'] * 4 + ['wallGrey'] * 3
-OPEN = ((-10.2, -30.0, 12.4, 8.6), (-14.0, -30.0, -10.2, 0.6))   # the mosque, its waterfront and the little square to the west
+OPEN = ((-10.2, -30.0, 12.4, 5.4), (-14.0, -30.0, -10.2, 0.6))   # the mosque, its waterfront and the little square to the west
 
 
 def house(hx, hy, w, d, h, wall, tin):
@@ -275,7 +275,7 @@ def house(hx, hy, w, d, h, wall, tin):
 
 for gx in range(-5, 6):                             # packed tight, their fronts to the harbour, lanes a stride wide
     for gy in range(-2, 6):
-        hx, hy = 4.9 * gx + rng.uniform(-0.25, 0.25), 4.6 * gy + 1.5 + rng.uniform(-0.25, 0.25)
+        hx, hy = 4.9 * gx + rng.uniform(-0.25, 0.25), 4.6 * gy + 3.0 + rng.uniform(-0.25, 0.25)
         w, d = rng.uniform(3.5, 4.2), rng.uniform(3.2, 3.9)
         h = rng.choice((5.8, 7.8, 7.8) if -10.2 < hx < 12.4 else (3.4, 5.8, 5.8, 7.8))   # taller behind the mosque, to show over it
         wall, tin = rng.choice(WALLS), rng.choice((None, None, None, None, 'tinGrey'))
