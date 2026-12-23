@@ -75,35 +75,46 @@ ROCK = limestone()
 
 
 # ------------------------------------------------------------------ the pinnacles
-def pinnacle(name, cx, cy, h, r0, seed):
-    """A limestone spire: its section a core with knife-edged blades standing out (3 to 6 of them, of unequal reach),
-    fluted between by the rain; tapering unevenly, stepped back where slabs have fallen, leaning a little, and drawn up
-    to a jagged point off its axis."""
+def fin(name, cx, cy, z0, h, span, thick, rot, seed):
+    """One knife-edged blade of limestone: its section a long thin lens, serrated along its edges by the rain's
+    flutes; it narrows upwards in uneven steps, faster from one end, so its top runs up to a jagged point near the
+    other end, and it leans a little."""
     pr = random.Random(seed)
-    nb = pr.randint(3, 6)
-    blades = [(2 * math.pi * k / nb + pr.uniform(-0.5, 0.5), pr.uniform(0.55, 1.0)) for k in range(nb)]
-    steps = [(0.25 + 0.2 * k + pr.uniform(0.0, 0.12), pr.uniform(0.06, 0.14)) for k in range(3)]
-    lean = (pr.uniform(-0.06, 0.06), pr.uniform(-0.06, 0.06))
-    tip = pr.choice(blades)[0]
-    z0 = gz(cx, cy, 0.6 * r0) - 1.5
+    steps = [(0.2 + 0.22 * k + pr.uniform(0.0, 0.1), pr.uniform(0.1, 0.22)) for k in range(3)]
+    lean = (pr.uniform(-0.05, 0.05), pr.uniform(-0.05, 0.05))
+    side = pr.choice((-1.0, 1.0))
+    cr, sr = math.cos(rot), math.sin(rot)
     rings = []
-    for i in range(43):
-        t = i / 42.0
+    for i in range(37):
+        t = i / 36.0
         z = z0 + (h - z0) * t
-        f = (1.0 - 0.985 * t) ** 0.8 * (1.0 + 0.35 * smooth((0.12 - t) / 0.12))
+        f = (1.0 - 0.99 * t) ** 0.75
         for at, cut in steps:
-            f *= 1.0 - cut * smooth((t - at) / 0.03)
-        off = 0.35 * r0 * smooth((t - 0.55) / 0.45)
-        ox, oy = cx + lean[0] * (z - z0) + off * math.cos(tip), cy + lean[1] * (z - z0) + off * math.sin(tip)
+            f *= 1.0 - cut * smooth((t - at) / 0.025)
+        a_len, b_wid = span * f, thick * (1.0 - 0.9 * t) ** 0.6
+        shift = side * span * 0.55 * (1.0 - f)
         ring = []
-        for j in range(56):
-            th = 2 * math.pi * j / 56
-            blade = max(w * (0.5 + 0.5 * math.cos(th - a)) ** 7 for a, w in blades)
-            flute = 0.05 * abs(math.sin(11.0 * th + 0.4 * seed + 0.15 * z))
-            r = r0 * f * (0.3 + 0.7 * blade - flute)
-            ring.append(PL.p(ox + r * math.cos(th), oy + r * math.sin(th), z))
+        for j in range(40):
+            th = 2 * math.pi * j / 40
+            serr = 1.0 + 0.12 * abs(math.sin(7.0 * th + 0.9 * seed + 0.3 * z)) * abs(math.cos(th))
+            u, v = shift + a_len * math.cos(th) * serr, b_wid * math.sin(th) * (0.75 + 0.25 * abs(math.cos(3.0 * th)))
+            ring.append(PL.p(cx + lean[0] * (z - z0) + u * cr - v * sr, cy + lean[1] * (z - z0) + u * sr + v * cr, z))
         rings.append(ring)
     loft(name, ROCK, rings, cap=True, smooth=False)
+
+
+def pinnacle(name, cx, cy, h, r0, seed):
+    """A limestone spire: a main blade and two or three lesser ones set about it at their own angles, so its top is a
+    crown of jagged points and its sides deep clefts between the blades."""
+    pr = random.Random(seed)
+    z0 = gz(cx, cy, 0.6 * r0) - 1.5
+    rot = pr.uniform(0.0, math.pi)
+    fin(f'{name}a', cx, cy, z0, h, r0, 0.42 * r0, rot, seed)
+    for k in range(pr.randint(2, 3)):
+        a = rot + math.pi / 2 + k * 2.2 + pr.uniform(-0.4, 0.4)
+        d = pr.uniform(0.3, 0.65) * r0
+        fin(f'{name}{"bcd"[k]}', cx + d * math.cos(a), cy + d * math.sin(a), z0, z0 + (h - z0) * pr.uniform(0.5, 0.85),
+            pr.uniform(0.55, 0.8) * r0, pr.uniform(0.3, 0.42) * r0, a + pr.uniform(-0.6, 0.6), seed + 11 * k + 5)
 
 
 SPIRES = []
@@ -137,22 +148,15 @@ for i in range(1, 9):
 land.occupy(DX * S, DY * S, 6.0 * S)
 land.occupy((DX - 5.5) * S, (DY + 2.2) * S, 3.0 * S)
 
-# ------------------------------------------------------------------ the rainforest round the spires, rock blocks fallen at their feet
+# ------------------------------------------------------------------ the rainforest round the spires
 
 
 def clear_of_spires(x, y, r):
     return any(math.hypot(x / S - sx, y / S - sy) < sr + 0.6 * r / S for sx, sy, sr in SPIRES)
 
 
-wood(land, None, kind='broadleaf', size=0.075, cap=360, seed=41, density=1.25, gaps=0.08, edge=0.2,
-     colours=('#2f6a2c', '#3f7d33', '#4f8c3a'), avoid=clear_of_spires)
-BLOCKS = []
-for sx, sy, sr in SPIRES:
-    for k in range(4):
-        a = math.pi * k / 2 + rng.uniform(-0.6, 0.6)
-        x, y = sx + (sr + rng.uniform(0.2, 1.4)) * math.cos(a), sy + (sr + rng.uniform(0.2, 1.4)) * math.sin(a)
-        BLOCKS.append((PL.p(x, y, gz(x, y) + 0.2), rng.uniform(0.6, 1.2) * S, 0.7))
-blob_cloud('blocks', ROCK, BLOCKS, subdivisions=1)
+wood(land, None, kind='broadleaf', size=0.085, cap=480, seed=41, density=1.9, gaps=0.04, edge=0.15,
+     colours=('#2b6128', '#386f2e', '#457f34'), avoid=clear_of_spires)
 
 SPOTS = [(DX - 1.8, DY - 1.2, dz), (DX - 0.2, DY - 1.4, dz), (DX + 1.6, DY - 1.0, dz), (DX + 2.4, DY + 0.8, dz), (DX - 5.6, DY + 2.3, gz(DX - 5.6, DY + 2.3))]
 K.people(SPOTS, PL.people_scale(1.5), seed=6153)

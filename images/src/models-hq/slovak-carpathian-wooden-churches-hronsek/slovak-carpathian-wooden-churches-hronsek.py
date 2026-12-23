@@ -70,13 +70,14 @@ for z, h in ROWS:
     for y in (-6.6, 6.6):                             # along the short arm's sides
         framed(-SX, y, -1.0, 0.0, z, 0.8, h)
         framed(SX, y, 1.0, 0.0, z, 0.8, h)
-    for y in (-2.0, 2.0):                             # the long arm's ends
+    for y in (-3.1, 3.1):                             # the long arm's ends, either side of their doors
         framed(-LX, y, -1.0, 0.0, z, 0.8, h)
         framed(LX, y, 1.0, 0.0, z, 0.8, h)
     framed(-2.0, SY, 0.0, 1.0, z, 0.8, h)             # the north end
     framed(2.0, SY, 0.0, 1.0, z, 0.8, h)
-for x in (-2.0, 2.0):                                 # the south end, either side of the door: the galleries' row only
-    framed(x, -SY, 0.0, -1.0, 2.65, 0.8, 0.8)
+for z, h in ROWS:                                     # the south end, either side of the door
+    for x in (-3.1, 3.1):
+        framed(x, -SY, 0.0, -1.0, z, 0.8, h)
 
 
 def door(x, y, nx, ny, w=1.6, h=2.3):
@@ -88,11 +89,12 @@ def door(x, y, nx, ny, w=1.6, h=2.3):
         px, py = x + tx * u + nx * 2.1, y + ty * u + ny * 2.1
         K.box('wood', px - 0.13, py - 0.13, px + 0.13, py + 0.13, 0.4, 3.0)
     if nx == 0.0:
-        K.prism_y('shingle', y, y + ny * 2.6, [(x - 2.0, 2.95), (x + 2.0, 2.95), (x, 4.15)])
+        K.prism_y('shingle', min(y, y + ny * 2.6), max(y, y + ny * 2.6), [(x - 2.0, 2.95), (x + 2.0, 2.95), (x, 4.15)])
     else:
-        K.prism_x('shingle', x, x + nx * 2.6, [(y - 2.0, 2.95), (y + 2.0, 2.95), (y, 4.15)])
+        K.prism_x('shingle', min(x, x + nx * 2.6), max(x, x + nx * 2.6), [(y - 2.0, 2.95), (y + 2.0, 2.95), (y, 4.15)])
     sx, sy = x + nx * 1.4, y + ny * 1.4               # its stone step
-    K.box('stone', sx - 1.5 * abs(ny) - 0.6 * abs(nx), sy - 1.5 * abs(nx) - 0.6 * abs(ny), sx + 1.5 * abs(ny) + 0.6 * abs(nx), sy + 1.5 * abs(nx) + 0.6 * abs(ny), -0.2, 0.38)
+    hx, hy = 1.5 * abs(ny) + 0.6 * abs(nx), 1.5 * abs(nx) + 0.6 * abs(ny)
+    K.box('stone', sx - hx, sy - hy, sx + hx, sy + hy, -0.2, 0.38)
 
 
 door(0.0, -SY, 0.0, -1.0)                             # the main door, to the gate
@@ -145,7 +147,7 @@ GA = math.atan2(-SY - PL.oy, -PL.ox)                   # the gate, on the line f
 WALL = [(PL.ox + WR * math.cos(GA + 2 * math.pi * k / WN), PL.oy + WR * math.sin(GA + 2 * math.pi * k / WN)) for k in range(WN)]
 bmw, bmr = K.bm('lime'), K.bm('shingle')
 for k in range(1, WN - 1):                             # leaving the gateway open
-    a, b = WALL[k], WALL[k + 1] if k + 1 < WN else WALL[0]
+    a, b = WALL[k], WALL[k + 1]
     length = math.hypot(b[0] - a[0], b[1] - a[1])
     nx, ny = (b[1] - a[1]) / length, -(b[0] - a[0]) / length
     PL.solid(bmw, [(a[0] - nx * 0.25, a[1] - ny * 0.25), (b[0] - nx * 0.25, b[1] - ny * 0.25), (b[0] + nx * 0.25, b[1] + ny * 0.25), (a[0] + nx * 0.25, a[1] + ny * 0.25)], -0.2, 1.3)
