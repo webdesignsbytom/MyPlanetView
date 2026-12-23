@@ -321,6 +321,20 @@ describe('the showcase’s photos', () => {
     }
   });
 
+  // The moments the country panels show in the promo pictures (24 Dec 2026, the user's wish: more
+  // images in France's and Japan's moments): a full row of four, each a different picture
+  it('gives France’s first trip and Japan’s blossom and temples a full row of four different photos', () => {
+    const made = photosOf(hannah).filter((p) => !p.hidden);
+    const slugOf = (pick) =>
+      made.find((p) => (pick.landmark ? p.landmark === pick.landmark : true) && (pick.picture ? p.slug === pick.picture : true) && (pick.trip ? p.trip === pick.trip : true))?.slug;
+    for (const title of ['My first trip abroad', 'Hanami in Ueno Park', 'Temples in kimono']) {
+      const moment = hannah.moments.find((m) => m.title === title);
+      const slugs = [moment.photos].flat().map(slugOf);
+      expect(slugs, title).toHaveLength(4);
+      expect(new Set(slugs).size, title).toBe(4);
+    }
+  });
+
   it('each picture is in assets/media, and the photos of people are named as the folder’s', () => {
     const postcards = new Set(fs.readdirSync(MEDIA_PICTURE_DIRS.postcard));
     const listed = fs.readdirSync(MEDIA_PICTURE_DIRS.landmark);

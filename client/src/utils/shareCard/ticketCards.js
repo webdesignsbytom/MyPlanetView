@@ -646,11 +646,11 @@ function yearTicketBase(ctx, layout, card, { statsLine = false, look = 'navy' } 
   perforation(ctx, x + 40, x + tw - 40, perf, L.perf);
   const stripInk = cream ? '#0a2c50' : '#e6c36f';
   barcode(ctx, x + 60, top + 44, 250, 38, 5, stripInk);
-  const trips = card.trips.length;
+  const trips = card.trips?.length ?? 0;
   ctx.fillStyle = stripInk;
   ctx.textAlign = 'right';
   ctx.font = '700 26px Gelasio';
-  ctx.fillText(`${trips} ${trips === 1 ? 'TRIP' : 'TRIPS'}`, x + tw - 60, top + 72);
+  ctx.fillText(card.corner ?? `${trips} ${trips === 1 ? 'TRIP' : 'TRIPS'}`, x + tw - 60, top + 72);
   ctx.textAlign = 'center';
   let kickerY = top + 130;
   if (look === 'window') {
@@ -1379,3 +1379,33 @@ export async function drawTicketCard({ design, format = 'post', mapStyle = null,
   draw(ctx, layout, kind, card, { medalPicture, shown: WORLD_VIEW, fit, photo, landmarks, mapStyle: mapStyleById(mapStyle) });
   return canvasPng(canvas);
 }
+
+// The ticket's parts, for the picture lab's designs of the site's other pictures in the same look
+// (24 Dec 2026, the user's wish: "can we redesign them to match the share cards"; utils/designLab/
+// pictureTicketDesigns.js)
+export const TICKET_PARTS = Object.freeze({
+  rand,
+  paper,
+  grain,
+  spaced,
+  heading,
+  stats,
+  drawTicket,
+  barcode,
+  perforation,
+  mapBackdrop,
+  sideTicketPath,
+  siteLine,
+  openWorld,
+  closeUpMap,
+  photoPrint,
+  placeShape,
+  newTag,
+  yearTicketBase,
+  countryTiles,
+  yearStackCard,
+  yearShapesCard,
+  yearMonthsCard,
+  TICKET_LOOKS,
+  MONTHS,
+});

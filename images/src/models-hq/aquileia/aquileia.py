@@ -197,7 +197,7 @@ def keep_off(u, v, m):
 
 
 ALLEY = (-25.0, 35.0, 29.5, 34.5)              # the cypress alley's two rows behind the basilica: u from, u to, row, row
-FRONT = (-36.0, 42.0, -90.0, -14.0)              # open from the basilica's south side out past the forum: drifts only
+FRONT = (-62.0, 42.0, -90.0, -14.0)              # open from the basilica's south side out past the forum: drifts only
 
 
 def cypress(x, y):

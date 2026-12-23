@@ -95,7 +95,7 @@ def gz(a, b):
 
 
 # the cobbled path climbing to the gate, laid on the ground
-PATH = [(-24.0, -48.0), (-18.0, -38.0), (-12.0, -29.0), (-8.6, -22.5)]
+PATH = [(-19.5, -40.5), (-16.5, -35.5), (-12.0, -29.0), (-8.6, -22.5)]
 
 
 def path_d(a, b):
@@ -176,7 +176,6 @@ for ca, cb in ((KA0, KB0), (KA1, KB0), (KA1, KB1), (KA0, KB1)):
     K.turned_box('stone', *P2(ca + da, cb + db), 0.7, 0.7, Z0 + KH + 0.2, Z0 + KH + 1.2, TH)
 nf, nw = N2(0.0, -1.0), N2(-1.0, 0.0)
 K.portal(*P2((KA0 + KA1) / 2, KB0), Z0 + 7.0, 1.5, 2.8, *nf, orders=1, shape='round', frame='stone', inner='dark', door='door', step=0.15)
-K.turned_box('door', *P2((KA0 + KA1) / 2, KB0 - 2.4), 1.4, 4.8, Z0 + 6.8, Z0 + 7.0, TH)                     # the timber bridge to its door
 for z in (13.0, 19.0, 23.0):
     K.window(*P2((KA0 + KA1) / 2, KB0), Z0 + z, 0.4, 1.6, *nf, shape='rect', frame='stone', glass='dark', sill=False, bars=False)
     K.window(*P2(KA0, (KB0 + KB1) / 2), Z0 + z - 2.0, 0.4, 1.6, *nw, shape='rect', frame='stone', glass='dark', sill=False, bars=False)

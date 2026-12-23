@@ -38,7 +38,7 @@ class HPlan(Plan):
         lst.append((q.x, q.y, q.z, w * self.S, h * self.S, (nx * self.c - ny * self.s, nx * self.s + ny * self.c), shape))
 
 
-PL = HPlan(0.012)
+PL = HPlan(0.021)
 S = PL.S
 K = Kit(PL)
 
@@ -82,8 +82,8 @@ class Track:
 
 
 land = Land(base=lambda x, y: 0.003 * nz(x, y, 1.4) + 0.0015 * nz(x, y, 5.0), grass=('#9c9a5e', '#8f9255'), earth='#9c9a5e', cut='#9c9a5e')
-crag = mountain(land, (0.0, 0.12), radius=0.92, height=0.78, seed=254, snowline=9.0, ribs=5,
-                rock=('#b3ad9f', '#a8a294'), scree='#b9b3a4')
+crag = mountain(land, (0.0, 0.12), radius=1.1, height=0.5, seed=254, snowline=9.0, ribs=5,
+                rock=('#a39d90', '#a39d90'), scree='#a39d90')          # the pinnacle's top: one limestone, no beds
 land.add(Track(land))
 
 # the summit: the highest ground, found on a grid
@@ -166,17 +166,24 @@ PL.set()
 WALLS.append((KX, KY, 10.5, 10.5))
 
 # the enclosures down the ridge on the one side, a bastion on the other
-T1 = enclosure(-20.0, 0.5, 22.0, 15.0, 8.0)
-T2 = enclosure(-42.0, 1.5, 22.0, 17.0, 7.0, gate_side=-1.0)
-T3 = enclosure(-63.0, 2.5, 20.0, 15.0, 6.0, gate_side=-1.0)
-T4 = enclosure(18.0, 0.0, 14.0, 12.0, 7.0)
-print('QUERIBUS tops', round(KTOP, 1), round(T1, 1), round(T2, 1), round(T3, 1), round(T4, 1))
+T1 = enclosure(-14.0, 0.5, 15.0, 12.0, 7.0)
+T2 = enclosure(-26.5, 1.0, 14.0, 12.0, 6.0)
+T3 = enclosure(-38.0, 1.5, 13.0, 11.0, 5.0, gate_side=-1.0)
+T4 = enclosure(13.5, 0.0, 12.0, 10.0, 6.0)
+T5 = enclosure(24.5, 0.5, 10.0, 9.0, 5.0)
+print('QUERIBUS tops', round(KTOP, 1), round(T1, 1), round(T2, 1), round(T3, 1), round(T4, 1), round(T5, 1))
 
 # the path: from the front of the tile up the flank in zigzags to the lowest gate
-GX, GY = along(-63.0 - 7.5, 2.5 - 7.5 - 6.0)
-PATH.extend([(0.15, -1.38), (0.05, -1.05)])
-zig = [(GX * S + 0.32, GY * S - 0.55), (GX * S - 0.18, GY * S - 0.36), (GX * S + 0.2, GY * S - 0.18), (GX * S, GY * S)]
-PATH.extend(zig)
+GX, GY = along(-38.0 - 4.0, 1.5 - 5.5 - 4.0)
+P0 = (0.3, -1.36)
+gx_t, gy_t = GX * S, GY * S
+L0 = math.hypot(gx_t - P0[0], gy_t - P0[1])
+px, py = -(gy_t - P0[1]) / L0, (gx_t - P0[0]) / L0
+PATH.append(P0)
+for k in range(1, 5):                                      # zigzags up the flank
+    t, side = k / 5.0, (0.13 if k % 2 else -0.13)
+    PATH.append((P0[0] + (gx_t - P0[0]) * t + px * side, P0[1] + (gy_t - P0[1]) * t + py * side))
+PATH.append((gx_t, gy_t))
 print('QUERIBUS path', [(round(a, 2), round(b, 2)) for a, b in PATH])
 
 land.build()
@@ -192,8 +199,8 @@ def near_walls(x, y, r):
     return False
 
 
-wood(land, None, kind='broadleaf', size=0.04, density=1.3, cap=300, seed=21, gaps=0.3,
-     colours=('#5d6b3a', '#6b7743', '#4f5d33'), avoid=near_walls)
+wood(land, lambda x, y: 4.0 * (0.3 - land.z(x, y)), kind='broadleaf', size=0.05, density=1.8, cap=320, seed=21, gaps=0.1,
+     colours=('#5d6b3a', '#6b7743', '#4f5d33'), avoid=near_walls)       # the garrigue in clumps, down to the rim
 grass_drifts(land, None, size=0.026, density=1.0, cap=320, seed=31, colours=('#9a9558', '#8b8a4f', '#a7a163'), avoid=near_walls)
 
 SC = PL.people_scale(exaggerate=1.5)
@@ -203,7 +210,7 @@ for k in range(7):
     t = rng.random()
     X, Y = (ax + (bx - ax) * t) / S, (ay + (by - ay) * t) / S
     spots.append((X, Y, land.z(X * S, Y * S) / S))
-for d, top in ((-20.0, T1), (-42.0, T2)):
+for d, top in ((-14.0, T1), (-26.5, T2)):
     X, Y = along(d + rng.uniform(-4.0, 4.0), rng.uniform(-2.0, 2.0))
     spots.append((X, Y, top - 1.4))
 K.people(spots, SC, seed=19)

@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
-from scenery import Land, grass_drifts, RIM_IN
+from scenery import Land, grass_drifts, scenery_rock, RIM_IN
 from mathutils import noise as mnoise
 
 setup(base=False)
@@ -23,7 +23,8 @@ M['fjMud'] = cavity(material('fjMud', '#b98e5f', 0.93, vary='#ad8355', vary_scal
 M['fjMud2'] = cavity(material('fjMud2', '#c79f70', 0.93, vary='#bb9365', vary_scale=12, bump=0.35, bump_scale=160), 0.04, 0.5)
 M['fjLime'] = cavity(material('fjLime', '#ebe5d8', 0.88, vary='#e0d9ca', vary_scale=10, bump=0.2, bump_scale=160), 0.03, 0.5)
 M['fjSarooj'] = cavity(material('fjSarooj', '#cbbfa6', 0.9, vary='#bfb398', vary_scale=14, bump=0.3, bump_scale=200), 0.04, 0.5)
-M['fjWater'] = material('fjWater', '#4f8d95', 0.12)
+M['fjWater'] = material('fjWater', '#5aa7b0', 0.1)
+M['fjStone'] = scenery_rock('fjStone', '#8f8270')
 M['fjWood'] = material('fjWood', '#6b4a2e', 0.8)
 M['fjDark'] = material('fjDark', '#2b241d', 0.95)
 M['fjPalm'] = material('fjPalm', '#5d7d34', 0.75, vary='#506e2d', vary_scale=20)
@@ -33,7 +34,7 @@ M['fjPath'] = material('fjPath', '#c6b18c', 0.95, vary='#bba683', vary_scale=40,
 
 GW = (-40.0, -30.0, -12.0, 2.0)                       # the west garden (x0, y0, x1, y1)
 GE = (10.0, -34.0, 36.0, -10.0)                       # the east garden
-MAIN = [(-8.0, 35.0), (-8.0, 22.0), (-6.0, 12.0), (-2.0, 5.0), (0.0, 1.5), (0.0, -0.5)]
+MAIN = [(-1.0, 36.0), (-3.0, 30.0), (-8.0, 24.0), (-8.0, 18.0), (-6.0, 12.0), (-2.0, 5.0), (0.0, 1.5), (0.0, -0.5)]
 B1 = [(-1.5, -2.0), (-4.0, -2.0), (-9.0, -5.0), (-16.0, -5.0)]
 B2 = [(0.0, -3.5), (0.0, -10.0), (1.5, -18.0), (2.0, -25.0)]
 B3 = [(1.5, -2.0), (5.0, -2.0), (11.0, -5.0), (16.0, -7.0), (16.0, -13.0)]
@@ -100,7 +101,7 @@ def box_merlons(x0, y0, x1, y1, z, size=0.6, role='mud'):
 
 
 # ------------------------------------------------------------------ the falaj: headwall, shaft, channels, the basin
-W, T, TOP, WL = 1.0, 0.35, 0.75, 0.6                 # channel width, wall thickness, wall top, water level
+W, T, TOP, WL = 1.4, 0.35, 0.75, 0.6                 # channel width, wall thickness, wall top, water level
 
 
 def channel(pts, cap_end=True):
@@ -126,17 +127,18 @@ for b in (B1, B2, B3):
 # the basin where the falaj splits three ways: a gap in each side for the channels
 K.box('sarooj', -1.5, -3.5, 1.5, -0.5, -0.3, WL - 0.3)
 K.box('water', -1.5, -3.5, 1.5, -0.5, WL - 0.3, WL)
-for x0, y0, x1, y1 in ((-1.5 - T, -0.5, -0.5, -0.5 + T), (0.5, -0.5, 1.5 + T, -0.5 + T), (-1.5 - T, -3.5 - T, -0.5, -3.5), (0.5, -3.5 - T, 1.5 + T, -3.5),
-                       (-1.5 - T, -0.5, -1.5, -1.5), (-1.5 - T, -2.5, -1.5, -3.5), (1.5, -0.5, 1.5 + T, -1.5), (1.5, -2.5, 1.5 + T, -3.5)):
+G2 = W / 2.0                                          # half a gap: the channels' width
+for x0, y0, x1, y1 in ((-1.5 - T, -0.5, -G2, -0.5 + T), (G2, -0.5, 1.5 + T, -0.5 + T), (-1.5 - T, -3.5 - T, -G2, -3.5), (G2, -3.5 - T, 1.5 + T, -3.5),
+                       (-1.5 - T, -0.5, -1.5, -2.0 + G2), (-1.5 - T, -2.0 - G2, -1.5, -3.5), (1.5, -0.5, 1.5 + T, -2.0 + G2), (1.5, -2.0 - G2, 1.5 + T, -3.5)):
     K.box('sarooj', x0, y0, x1, y1, -0.3, TOP)
 # the headwall where the falaj leaves its tunnel, and the access shaft behind it
-K.box('mud', -12.0, 35.0, -4.0, 38.0, -0.4, 3.0)
-K.box('sarooj', -12.3, 34.7, -3.7, 38.3, 2.7, 3.2)
-K.opening('dark', -8.0, 35.0, WL - 0.1, 1.2, 1.7, 0.0, -1.0, 'round', 0.3)
-lathe('fjShaft', M['fjMud'], [(2.6 * S, -0.2 * S), (2.1 * S, 0.9 * S), (0.9 * S, 1.0 * S), (0.9 * S, 0.4 * S)], PL.p(-8.0, 43.0, 0.0), segs=32)
-cylinder('fjShaftHole', M['fjDark'], 0.88 * S, 0.02 * S, PL.p(-8.0, 43.0, 0.55), segs=32)
+K.box('mud', -5.0, 36.0, 3.0, 39.0, -0.4, 3.0)
+K.box('sarooj', -5.3, 35.7, 3.3, 39.3, 2.7, 3.2)
+K.opening('dark', -1.0, 36.0, WL - 0.1, 1.5, 1.8, 0.0, -1.0, 'round', 0.3)
+lathe('fjShaft', M['fjMud'], [(2.6 * S, -0.2 * S), (2.1 * S, 0.9 * S), (0.9 * S, 1.0 * S), (0.9 * S, 0.4 * S)], PL.p(-1.0, 44.0, 0.0), segs=32)
+cylinder('fjShaftHole', M['fjDark'], 0.88 * S, 0.02 * S, PL.p(-1.0, 44.0, 0.55), segs=32)
 for k, (x0, x1) in enumerate(((-7.2, -6.2), (-6.2, -5.4), (-5.4, -4.6))):   # washing steps down beside the channel
-    K.box('sarooj', x0, 24.0, x1, 27.0, -0.3, 0.55 - k * 0.2)
+    K.box('sarooj', x0 + 0.2, 18.5, x1 + 0.2, 21.5, -0.3, 0.55 - k * 0.2)
 
 # ------------------------------------------------------------------ the mosque: prayer hall, ablution room on the falaj, mihrab, minaret
 MX0, MY0, MX1, MY1, MH = -26.0, 14.0, -14.0, 23.0, 5.2
@@ -236,8 +238,8 @@ wall(GE[0], GE[1], GE[0], GE[3], ((-22.0, 2.2),))
 wall(GE[2], GE[1], GE[2], GE[3])
 
 # ------------------------------------------------------------------ date palms in clumps, lime bushes under them
-BUILT = [(MX0 - 2.0, MY0 - 2.5, -8.8, MY1 + 1.5), (-13.0, 33.5, -3.0, 39.5), (TX - 6.5, TY - 7.0, TX + 6.5, TY + 6.5),
-         (18.5, -9.0, 43.0, 19.5), (-11.0, 40.0, -5.0, 46.0)]
+BUILT = [(MX0 - 2.0, MY0 - 2.5, -8.8, MY1 + 1.5), (-6.0, 34.5, 4.0, 40.5), (TX - 6.5, TY - 7.0, TX + 6.5, TY + 6.5),
+         (18.5, -9.0, 43.0, 19.5), (-4.0, 41.0, 2.0, 47.0)]
 
 
 def free(x, y, r):
@@ -245,7 +247,7 @@ def free(x, y, r):
         return False
     if any(p - r < x < q + r and s - r < y < t + r for p, s, q, t in BUILT):
         return False
-    if min(seg_d(x, y, MAIN), seg_d(x, y, B1), seg_d(x, y, B2), seg_d(x, y, B3)) < r + 3.2 or math.hypot(x, y + 2.0) < r + 6.5:
+    if min(seg_d(x, y, MAIN), seg_d(x, y, B1), seg_d(x, y, B2), seg_d(x, y, B3)) < r + 3.2 or min(seg_d(x, y, B2), seg_d(x, y, MAIN)) < r + 4.6 or math.hypot(x, y + 2.0) < r + 6.5:
         return False
     for g in (GW, GE):                                # not astride a garden wall
         if in_box(x, y, g, 1.7) and not in_box(x, y, g, -1.7):
@@ -286,7 +288,7 @@ for i in range(-10, 11):
     for j in range(-10, 11):
         cx = i * 5.8 + (j % 2) * 2.9 + rng.uniform(-1.2, 1.2)
         cy = j * 5.4 + rng.uniform(-1.1, 1.1)
-        if rng.random() > grove(cx, cy) or not free(cx, cy, 2.2):
+        if rng.random() > grove(cx, cy) or not free(cx, cy, 2.2) or (seg_d(cx, cy, MAIN) < 12.0 and rng.random() < 0.6):
             continue
         n = rng.choice((2, 2, 3))
         a0 = rng.uniform(0.0, 2 * math.pi)
@@ -307,7 +309,7 @@ def drift_clear(x, y, r):
     return not free(xm, ym, m) or in_box(xm, ym, GW, m) or in_box(xm, ym, GE, m) or seg_d(xm, ym, MAIN) < 3.4 + m
 
 
-grass_drifts(land, area=None, size=0.022, density=1.8, cap=700, seed=43, colours=('#9a9460', '#aba06c', '#868454'), avoid=drift_clear)
+grass_drifts(land, area=None, size=0.022, density=2.4, cap=900, seed=43, colours=('#9a9460', '#aba06c', '#868454'), avoid=drift_clear)
 
 
 def alfalfa(x, y):
@@ -322,11 +324,19 @@ def alfalfa_clear(x, y, r):
 
 
 grass_drifts(land, area=alfalfa, size=0.02, density=2.4, cap=600, seed=47, colours=('#6b8a3a', '#7b9844', '#5e7a34'), avoid=alfalfa_clear)
-spots = [(-6.2, 25.5), (-5.0, 23.5), (-20.2, 12.4), (TX + 0.5, TY - 5.4), (30.0, 8.6), (2.6, 0.8), (-2.6, -7.0), (22.0, -9.0)]
+srng = random.Random(77)                              # stones scattered on the open gravel
+placed = 0
+while placed < 70:
+    x, y = srng.uniform(-50.0, 50.0), srng.uniform(-52.0, 50.0)
+    if PL.r(x, y) > REACH_M - 2.0 or grove(x, y) > 0.9 or not free(x, y, 1.0) or srng.random() < 0.4:
+        continue
+    K.blob('stone', x, y, 0.0, srng.uniform(0.25, 0.55), 0.55)
+    placed += 1
+spots = [(-6.0, 20.0), (-5.2, 22.4), (-20.2, 12.4), (TX + 0.5, TY - 5.4), (30.0, 8.6), (2.6, 0.8), (-2.6, -7.0), (22.0, -9.0)]
 K.people(spots, PL.people_scale(exaggerate=1.5), seed=1700)
 
 K.build({'mud': M['fjMud'], 'mud2': M['fjMud2'], 'lime': M['fjLime'], 'sarooj': M['fjSarooj'], 'water': M['fjWater'], 'wood': M['fjWood'],
-         'dark': M['fjDark'], 'palm': M['fjPalm'], 'bush': M['fjBush']})
+         'dark': M['fjDark'], 'palm': M['fjPalm'], 'bush': M['fjBush'], 'stone': M['fjStone']})
 
 R = Matrix.Rotation(math.radians(-12.0), 4, 'Z')
 for ob in list(set(bpy.data.objects) - BEFORE):

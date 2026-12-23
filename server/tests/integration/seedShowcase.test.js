@@ -137,6 +137,17 @@ describe('the showcase account', () => {
     });
     expect(people.flatMap((p) => p.variants).every((v) => inBucket(v.media.key))).toBe(true);
 
+    // France's and Japan's moments with a full row of photos (24 Dec 2026, the user's wish)
+    const moments = await prisma.moment.findMany({
+      where: { mapId: result.mapIds.main, title: { in: ['My first trip abroad', 'Hanami in Ueno Park', 'Temples in kimono'] } },
+      select: { title: true, photos: { select: { photoId: true } } },
+    });
+    expect(moments.map((m) => [m.title, new Set(m.photos.map((p) => p.photoId)).size]).sort()).toEqual([
+      ['Hanami in Ueno Park', 4],
+      ['My first trip abroad', 4],
+      ['Temples in kimono', 4],
+    ]);
+
     const { passport } = data(await hannah.get(`/api/maps/${result.mapIds.main}/passport`));
     expect(passport.totals.landmarks).toBeGreaterThan(40);
 

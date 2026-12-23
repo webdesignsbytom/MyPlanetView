@@ -31,7 +31,7 @@ DARK = material('dwDark', '#2a2a2c', 0.9)
 RECESS = material('dwRecess', '#b2a993', 0.85)
 BRICK = material('dwBrick', '#a65f43', 0.85, vary='#985639', vary_scale=200, bump=0.2, bump_scale=900)
 BRICK2 = material('dwBrickDark', '#8e4f3a', 0.85, vary='#82482f', vary_scale=200, bump=0.2, bump_scale=900)
-TILE = material('dwTile', '#9a4e34', 0.75, vary='#8c472f', vary_scale=120)
+TILE = material('dwTile', '#6f3626', 0.75, vary='#663122', vary_scale=120)   # darker than the brick, so the roofs read
 WHITE = material('dwWhite', '#f0ece2', 0.6)
 FACE = material('dwClock', '#e9e2cf', 0.5)
 
@@ -149,9 +149,9 @@ K.build({'stone': STONE, 'trim': TRIM, 'slate': SLATE, 'dark': DARK, 'recess': R
 
 # ------------------------------------------------------------------ the square's paving, the lime trees, the lawns
 paving_strip('dwSquare', -21.0 * S, -9.0 * S, 21.0 * S, -9.0 * S, 28.0 * S, tile=2.0 * S, gap=0.15 * S)
-paving_strip('dwStreet', -46.0 * S, -27.0 * S, 46.0 * S, -27.0 * S, 7.0 * S, tile=1.5 * S, gap=0.12 * S)
+paving_strip('dwStreet', -43.0 * S, -27.0 * S, 43.0 * S, -27.0 * S, 7.0 * S, tile=1.5 * S, gap=0.12 * S)
 BUILT = [(-31.0, -24.0, 25.0, 19.0), (-44.5, -23.0, -21.5, -11.0), (21.5, -23.0, 44.5, -11.0), (-48.5, -5.5, -33.0, 5.5), (33.0, -5.5, 48.0, 5.5),
-         (-50.0, -31.0, 50.0, -23.0)]
+         (-43.5, -31.0, 43.5, -23.0)]
 
 
 def outside(x, y, bx0, by0, bx1, by1):
@@ -164,10 +164,10 @@ def lawn(x, y):
     return min([(PL.reach * S - 0.01 - math.hypot(x, y)) / 0.02] + [outside(x, y, *b) / 0.02 for b in BUILT])
 
 
-for k, (cx, cy, r) in enumerate(((-16.0, -40.0, 7.0), (14.0, -42.0, 7.0), (-38.0, 22.0, 7.5), (34.0, 26.0, 7.5), (0.0, 36.0, 8.0), (-48.0, 10.0, 5.0), (48.0, 12.0, 5.0))):
+for k, (cx, cy, r) in enumerate(((-16.0, -40.0, 7.0), (14.0, -42.0, 7.0), (-4.0, -49.0, 4.5), (-38.0, 22.0, 7.5), (34.0, 26.0, 7.5), (0.0, 36.0, 8.0), (-48.0, 10.0, 5.0), (48.0, 12.0, 5.0))):
     wood(land, lambda x, y, cx=cx, cy=cy, r=r: min(1.0 - math.hypot(x - cx * S, y - cy * S) / (r * S), lawn(x, y) - 2.0), kind='broadleaf', size=0.07,
          density=1.8, cap=9, gaps=0.05, edge=0.05, seed=40 + k, colours=('#4a7634', '#55803a', '#3f6b2e'))
-grass_drifts(land, lawn, size=0.03, cap=2500, seed=31, density=10.0, colours=('#4f7a30', '#5a8636', '#46702b'))
+grass_drifts(land, lawn, size=0.03, cap=3400, seed=31, density=14.0, colours=('#4f7a30', '#5a8636', '#46702b'))
 grass_drifts(land, lambda x, y: min(lawn(x, y), (math.hypot(x, y) - 1.3) / 0.03), size=0.018, cap=1200, seed=33, density=25.0,
              colours=('#4f7a30', '#5a8636', '#46702b'))                 # short tufts out to the rim
 
