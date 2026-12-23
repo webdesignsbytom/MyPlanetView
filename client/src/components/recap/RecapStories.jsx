@@ -2,8 +2,10 @@ import React, { useEffect, useId, useState } from 'react';
 import { FiDownload } from 'react-icons/fi';
 // Components
 import Button from '@/components/common/Button';
+import TicketLookChoice from '@/components/pictures/TicketLookChoice';
 // Utils
 import { canShareImageSet, downloadImages, shareImageSet } from '@/utils/shareCard/shareImage';
+import { keepTicketLook, keptTicketLook } from '@/utils/pictures/ticketLookChoice';
 
 /**
  * "Your year as stories" (10 Dec 2026, job 7), on the recap's share slide: one story-shaped
@@ -11,13 +13,15 @@ import { canShareImageSet, downloadImages, shareImageSet } from '@/utils/shareCa
  * together through the share sheet where the browser takes several files, or saved one after
  * another. `options` are drawRecapStories' (the recap, the map, the shown design, the look
  * back's occasion, the map's close-up choice and the age); a new choice starts again (its
- * `key`). `shareText` goes with them.
+ * `key`). `shareText` goes with them. Each is drawn on the ticket chosen here, Navy, Cream or Admit
+ * one (24 Dec 2026, the user's wish), remembered; a new ticket draws them again if they're made.
  */
 function RecapStories({ options, shareText = '' }) {
   const headingId = useId();
   const [state, setState] = useState({ status: 'idle', stories: [], error: '' });
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  const [look, setLook] = useState(() => keptTicketLook('stories'));
   const { stories } = state;
 
   // Each picture's address goes when it does
@@ -28,16 +32,23 @@ function RecapStories({ options, shareText = '' }) {
     [stories],
   );
 
-  const make = async () => {
+  const make = async (ticket = look) => {
     setState({ status: 'making', stories: [], error: '' });
     setNote('');
     try {
       const { drawRecapStories } = await import('@/utils/recap/recapStories');
-      const made = await drawRecapStories(options);
+      const made = await drawRecapStories({ ...options, look: ticket });
       setState({ status: 'ready', stories: made.map((story) => ({ ...story, url: URL.createObjectURL(story.blob) })), error: '' });
     } catch (err) {
       setState({ status: 'error', stories: [], error: err?.message || 'The stories couldn’t be made.' });
     }
+  };
+
+  const chooseLook = (next) => {
+    setLook(next);
+    keepTicketLook('stories', next);
+    // Made already: drawn again on the new ticket
+    if (state.status === 'ready') make(next);
   };
 
   const share = async () => {
@@ -63,7 +74,8 @@ function RecapStories({ options, shareText = '' }) {
       <h4 id={headingId} className='font-semibold'>
         Your year as stories
       </h4>
-      <p className='text-sm'>One tall picture for each slide, to post one after another in your story. Like the card, they show your places and counts, never your photos.</p>
+      <p className='text-sm'>One tall picture for each slide, to post one after another in your story: your places and counts and, on the photos’ one, three of your year’s photos.</p>
+      <TicketLookChoice value={look} onChange={chooseLook} legend='Their ticket' />
       {state.status === 'ready' ? (
         <>
           <ul aria-label='Your stories' className='grid grid-cols-3 gap-2 sm:grid-cols-6'>
@@ -94,7 +106,7 @@ function RecapStories({ options, shareText = '' }) {
       ) : (
         // The container's whole width, as Share and Save above it (23 Dec 2026, the user's wish)
         <div className='grid' data-recap-stories-make=''>
-          <Button busy={state.status === 'making'} onClick={make}>
+          <Button busy={state.status === 'making'} onClick={() => make()}>
             Make my stories
           </Button>
         </div>

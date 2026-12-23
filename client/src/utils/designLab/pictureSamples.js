@@ -1,7 +1,7 @@
 // The site's other pictures (24 Dec 2026, the user's wish: "find all of those and create a new dev
 // page with them on"): every picture the site draws for people to keep or post that isn't a share
 // card (those are /dev/share-cards'), from a sample, for the picture lab (/dev/pictures): the new
-// ticket designs (pictureTicketDesigns.js) and, of today's, only the slideshow's photo frame; the
+// ticket designs (utils/pictures/ticketPictures.js) and, of today's, only the slideshow's photo frame; the
 // rest deleted at the user's word (24 Dec 2026: "delete the old ones i dont like", then "delete
 // the original map posters i dont like"). Dev server only; the design lab's rule: no tests.
 // Left out: the shop's previews (a person's own photo on a product's photo) and the photo copies
@@ -26,7 +26,7 @@ import {
   drawTicketSlideshow,
   drawTicketSlideshowPhoto,
   drawTicketStory,
-} from '@/utils/designLab/pictureTicketDesigns';
+} from '@/utils/pictures/ticketPictures';
 
 // ---- The samples: Charlie and Alex's map, as the share card lab has them
 const MAP_NAME = 'Charlie & Alex’s travels';
@@ -134,7 +134,7 @@ const slideshow = () =>
     return { painter: await slideshowPainter({ map: MAP, plan, pictures, posters }), plan };
   })());
 
-// The ticket designs (pictureTicketDesigns.js), one in each ticket: "Name · Ticket · Navy"
+// The ticket designs (utils/pictures/ticketPictures.js), one in each ticket: "Name · Ticket · Navy"
 const tickets = (id, name, ratio, draw, note) =>
   TICKET_LOOK_NAMES.map(({ look, name: lookName }) => ({ id: `${id}-ticket-${look}`, name: `${name} · Ticket · ${lookName}`, note, ratio, draw: () => draw(look) }));
 const COMPARE = { both: ['FR', 'IT', 'ES', 'GB'], onlyA: ['US', 'MX', 'CU'], onlyB: ['JP', 'TH', 'AU', 'NZ'] };

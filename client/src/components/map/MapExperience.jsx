@@ -1513,7 +1513,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             onShowBadges={openBadges}
             // Not through a share link: the card is the map of someone who's on it
             onShareCard={shareCode ? undefined : () => setShareCard(mapCardOptions(map, design))}
-            onPoster={shareCode ? undefined : () => setPoster(mapPosterOptions(map, design, styleId))}
+            onPoster={shareCode ? undefined : () => setPoster(mapPosterOptions(map))}
             // A video of the map, its photos or its passport (job 8): never through a share link
             onMakeVideo={shareCode ? undefined : () => setVideoMakerOpen(true)}
             onGuessGame={canEdit ? () => setGuessGameOpen(true) : undefined}

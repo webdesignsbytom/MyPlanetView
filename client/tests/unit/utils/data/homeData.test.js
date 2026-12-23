@@ -17,7 +17,7 @@ import {
 import { LANDMARKS } from '@/dev/mock/data/landmarks';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
 import { GROUP_TYPES } from '@/utils/map/saveMapSetup';
-import { CUSTOM_CM_MAX } from '@/utils/poster/drawMapPoster';
+import { CUSTOM_CM_MAX } from '@/utils/poster/posterSizes';
 import { FREE_MAPS, PLANS } from '@/utils/constants/plans';
 import { TRIAL_DAYS } from '@/utils/plans/trials';
 import { CompanyName, CompanyTagLine } from '@/utils/constants/constants';

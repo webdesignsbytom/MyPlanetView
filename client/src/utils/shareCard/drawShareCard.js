@@ -51,7 +51,7 @@ export const KICKER_SIZE = 30;
 export const TITLE_SIZE = 84;
 export const SITE_SIZE = 36;
 
-// The map's drawing is shared with the map poster (utils/poster/drawMapPoster.js); its edges
+// The map's drawing, shared with the site's other pictures; its edges
 // live with the close-up views (cardMapView.js)
 export { MAP_BOTTOM_NO_ANTARCTICA, MAP_BOTTOM_WITH_ANTARCTICA, MAP_TOP, MAP_WIDTH };
 // A close-up map's height on the card, in pixels: at least a world map's, and no more than

@@ -11,24 +11,24 @@ import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import CheckboxInput from '@/components/ui/CheckboxInput';
 import PrintPartnerOffers from '@/components/photos/PrintPartnerOffers';
 import IconStamp from '@/components/common/IconStamp';
+import TicketLookChoice from '@/components/pictures/TicketLookChoice';
 // Utils
 import {
   CUSTOM_CM_MAX,
   CUSTOM_CM_MIN,
   CUSTOM_SIZE,
-  POSTER_LOOKS,
   POSTER_SIZES,
   WALLPAPER_SIZES,
-  drawMapPoster,
   parseCustomSize,
   posterFilePart,
-  posterLook,
   posterPng,
   posterSize,
   printablePixels,
   sizeShape,
-} from '@/utils/poster/drawMapPoster';
-import { posterColoursFor } from '@/utils/poster/posterOptions';
+} from '@/utils/poster/posterSizes';
+import { ticketMapOf, ticketMapPictureCanvas } from '@/utils/pictures/ticketPictures';
+import { keepTicketLook, keptTicketLook } from '@/utils/pictures/ticketLookChoice';
+import { MAP_STYLES, mapStyleById } from '@/utils/shareCard/ticketCards';
 import { downloadImage } from '@/utils/shareCard/shareImage';
 import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
 
@@ -45,9 +45,14 @@ const WALLPAPER_NOTES = {
   phone: 'Sized for a phone’s screen, the words kept clear of the clock and the buttons: set it as your lock screen or home screen in your phone’s settings.',
   desktop: 'Sized for a computer’s screen (4K, which smaller screens scale down from): set it as your desktop background in your computer’s settings.',
 };
-const LOOK_OPTIONS = POSTER_LOOKS.map((l) => ({ value: l.id, label: l.label }));
+// The map styles the ticket's world can take (the share cards'), its own first
+const MAP_STYLE_OPTIONS = [{ value: '', label: 'The ticket’s own' }, ...MAP_STYLES.map((style) => ({ value: style.id, label: style.name }))];
 // A side in the custom size's boxes: "42", "29.7"
 const cmText = (mm) => String(Math.round(mm) / 10);
+
+// What's drawn: the ticket, the map's places and numbers under the title typed in, `pixels` big
+const drawPicture = ({ poster, title, look, mapStyle, wallpaper, showNames }, pixels) =>
+  ticketMapPictureCanvas({ look, map: ticketMapOf(poster, title), wallpaper, names: showNames, mapStyle: mapStyleById(mapStyle), subtitle: poster.subtitle, ...pixels });
 
 /** The preview's pixels for a size's shape: its longer side PREVIEW_WIDTH. */
 function previewPixels([w, h]) {
@@ -57,12 +62,13 @@ function previewPixels([w, h]) {
 
 /**
  * Your map as a printed poster (22 Nov 2026, the user's wish; utils/poster/): a preview, the
- * paper size (or a custom one, either way round: 27 Nov 2026, the user's wish), the look (every
- * map style, starting in the map's own, and "Old paper": the same day), the title and whether
- * the places' names go under the map, then the print-ready PNG (300 dpi, saying so in the file)
+ * paper size (or a custom one, either way round: 27 Nov 2026, the user's wish), the ticket it's
+ * drawn on (Navy, Cream or Admit one, remembered: 24 Dec 2026, the user's wish, "ship them to the
+ * live side replacing the old ones"; utils/pictures/ticketPictures.js) and its map's style (the
+ * share cards'), the title and whether the countries' names go on the poster's stub, then the print-ready PNG (300 dpi, saying so in the file)
  * to take to any print shop, and the print partners' offers. Or a wallpaper, a phone's or a
  * computer's (10 Dec 2026, job 7), at a screen's pixels with no print partners. From the
- * statistics panel; never on share links. Portalled. `poster` is mapPosterOptions(map, design, styleId).
+ * statistics panel; never on share links. Portalled. `poster` is mapPosterOptions(map).
  * On phones it's the statistics panel's own box (Modal `fill`), as it opens from there and
  * scrolls anyway (14 Dec 2026, the user's wish: it was a little smaller). While a new preview
  * draws, the old one stays, dimmed, with a spinner over it (the same day, the user's wish: a
@@ -73,7 +79,8 @@ function MapPosterDialog({ poster, onClose }) {
   const uid = useId();
   const [sizeId, setSizeId] = useState('A3');
   const [custom, setCustom] = useState({ width: '', height: '' });
-  const [look, setLook] = useState(() => posterLook(poster.look).id);
+  const [look, setLook] = useState(() => keptTicketLook('poster'));
+  const [mapStyle, setMapStyle] = useState('');
   const [title, setTitle] = useState(poster.title || '');
   const [showNames, setShowNames] = useState(true);
   const [preview, setPreview] = useState({ url: '', error: '', key: '' });
@@ -85,12 +92,15 @@ function MapPosterDialog({ poster, onClose }) {
   const size = customChoice ? (customChoice.size ?? null) : posterSize(sizeId);
   const sizeKey = size ? sizeShape(size).join('x') : '';
   const wallpaper = size?.wallpaper ?? null;
-  const colours = posterColoursFor(poster, look);
   // What the preview is drawn for: when the choices change, the shown one is out of date until
   // the new one is drawn (none is drawn for a custom size that isn't one)
-  const previewKey = [sizeKey, wallpaper, look, title, showNames].join('|');
+  const previewKey = [sizeKey, wallpaper, look, mapStyle, title, showNames].join('|');
   const redrawing = Boolean(sizeKey) && Boolean(preview.url) && preview.key !== previewKey;
 
+  const chooseLook = (next) => {
+    setLook(next);
+    keepTicketLook('poster', next);
+  };
   const chooseSize = (next) => {
     // A custom size starts as the size chosen before it
     // (a paper's; after a wallpaper, A3)
@@ -107,7 +117,7 @@ function MapPosterDialog({ poster, onClose }) {
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       try {
-        const canvas = await drawMapPoster({ ...poster, colours, title, look, showNames, wallpaper, ...previewPixels(sizeKey.split('x').map(Number)) });
+        const canvas = await drawPicture({ poster, title, look, mapStyle, wallpaper, showNames }, previewPixels(sizeKey.split('x').map(Number)));
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
         if (cancelled || !blob) return;
         setPreview({ url: URL.createObjectURL(blob), error: '', key: previewKey });
@@ -119,7 +129,7 @@ function MapPosterDialog({ poster, onClose }) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [poster, colours, sizeKey, wallpaper, look, title, showNames, previewKey]);
+  }, [poster, sizeKey, wallpaper, look, mapStyle, title, showNames, previewKey]);
 
   // A preview's file goes once the next one replaces it (the old one stays on show, under the
   // spinner, until then), or when the dialog closes
@@ -142,7 +152,7 @@ function MapPosterDialog({ poster, onClose }) {
     try {
       const pixels = printablePixels(size);
       if (!pixels) throw new Error(`This browser can’t draw a ${wallpaper ? 'wallpaper' : 'poster'} that big: try a smaller size, or a computer.`);
-      const canvas = await drawMapPoster({ ...poster, colours, title, look, showNames, wallpaper, width: pixels.width, height: pixels.height });
+      const canvas = await drawPicture({ poster, title, look, mapStyle, wallpaper, showNames }, { width: pixels.width, height: pixels.height });
       const blob = await posterPng(canvas, pixels.dpi);
       canvas.width = 0;
       canvas.height = 0;
@@ -202,10 +212,11 @@ function MapPosterDialog({ poster, onClose }) {
           <FormField id={`${uid}-size`} label='Size' align='start'>
             <PlainOptionSelect value={sizeId} onChange={(e) => chooseSize(e.target.value)} options={SIZE_OPTIONS} />
           </FormField>
-          <FormField id={`${uid}-look`} label='Look' align='start'>
-            <PlainOptionSelect value={look} onChange={(e) => setLook(e.target.value)} options={LOOK_OPTIONS} />
+          <FormField id={`${uid}-map-style`} label='Map style' align='start'>
+            <PlainOptionSelect value={mapStyle} onChange={(e) => setMapStyle(e.target.value)} options={MAP_STYLE_OPTIONS} />
           </FormField>
         </div>
+        <TicketLookChoice value={look} onChange={chooseLook} />
         {sizeId === CUSTOM_SIZE ? (
           <fieldset className='grid gap-2' data-poster-custom-size>
             <legend className='sr-only'>Custom size</legend>
@@ -242,12 +253,10 @@ function MapPosterDialog({ poster, onClose }) {
         <FormField id={`${uid}-title`} label='Title' align='start'>
           <TextInput value={title} onChange={(e) => setTitle(e.target.value.slice(0, 80))} maxLength={80} autoComplete='off' />
         </FormField>
-        <CheckboxInput
-          id={`${uid}-names`}
-          checked={showNames}
-          onChange={(e) => setShowNames(e.target.checked)}
-          label='Name the countries under the map'
-        />
+        {/* The wallpapers always name them (the phone's) or show the numbers (the computer's) */}
+        {wallpaper ? null : (
+          <CheckboxInput id={`${uid}-names`} checked={showNames} onChange={(e) => setShowNames(e.target.checked)} label='Name the countries on the ticket' />
+        )}
 
         <Button busy={making} disabled={!size} onClick={download}>
           {wallpaper ? 'Download the wallpaper' : 'Download the poster'}

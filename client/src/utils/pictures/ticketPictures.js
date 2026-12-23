@@ -1,12 +1,11 @@
-// The site's other pictures redrawn as the share cards' tickets (24 Dec 2026, the user's wish:
-// "can we redesign them to match the share cards", then "not the posters or Photo slideshow · A
-// photo .. but the rest are horrible"): the wallpapers, the postcards, the year's stories, the
-// travel videos' frames and the compare map, each on the navy, cream and admit one tickets. For
-// the picture lab (/dev/pictures) only: the site draws none of these until the user picks. The
-// design lab's rule: no tests.
+// The site's other pictures drawn as the share cards' tickets (24 Dec 2026, the user's wish: "can
+// we redesign them to match the share cards", drawn in the picture lab, then "ship them to the live
+// side replacing the old ones"): the Map Poster and its wallpapers, the year's stories, the travel
+// videos' frames and the compare map, each on the navy, cream or admit one ticket (`look`, the
+// person's choice: ticketLookChoice.js). The postcards' are in utils/postcards/ticketPostcard.js.
 import { TICKET_PARTS as P } from '@/utils/shareCard/ticketCards';
-import { canvasPng, drawMap, fittedText, loadFonts, CARD_MAP_LOOK, MAP_TOP, MAP_BOTTOM_NO_ANTARCTICA, cardLayout } from '@/utils/shareCard/drawShareCard';
-import { arcText, drawCover, loadImage } from '@/utils/postcards/drawPostcard';
+import { canvasPng, drawMap, fittedText, loadFonts, roundedRectPath, CARD_MAP_LOOK, MAP_TOP, MAP_BOTTOM_NO_ANTARCTICA, cardLayout } from '@/utils/shareCard/drawShareCard';
+import { drawCover, loadImage } from '@/utils/postcards/drawPostcard';
 import { recapCardOptions } from '@/utils/recap/recap';
 import { drawPictureCover, VIDEO_LAYOUT } from '@/utils/travelVideos/videoDrawing';
 import { panAndZoom } from '@/utils/travelVideos/drawSlideshow';
@@ -95,7 +94,7 @@ function stubStats(ctx, { cx, top, bottom, width, items, c, figure = 90 }) {
 }
 
 // The world across an area, the places in the site's gold and burgundy, a pin on each small one
-const openWorld = (ctx, area, codes, c, splitUk = false) => P.openWorld(ctx, area, { highlight: codes, splitUk }, c.cream);
+const openWorld = (ctx, area, codes, c, splitUk = false, mapStyle = null) => P.openWorld(ctx, area, { highlight: codes, splitUk: Boolean(splitUk) }, c.cream, mapStyle);
 
 // A photo as a white-edged print, turned by `tilt` degrees, cropped to fill
 function print(ctx, { cx, cy, w, h, tilt, picture }) {
@@ -124,59 +123,6 @@ function star(ctx, x, y, r) {
   }
   ctx.closePath();
   ctx.fill();
-}
-
-// A round passport stamp: two rings, the landmark round the top, `small` and `big` in the middle,
-// stars at the foot; turned by `tilt` degrees
-function roundStamp(ctx, { cx, cy, r, name, small, big, colour, tilt = 0 }) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate((tilt * Math.PI) / 180);
-  ctx.strokeStyle = colour;
-  ctx.fillStyle = colour;
-  ctx.lineWidth = Math.max(3, r * 0.045);
-  ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.lineWidth = Math.max(1.5, r * 0.018);
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 0.7, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'center';
-  let size = Math.round(r * 0.17);
-  let words = String(name).toUpperCase();
-  const room = r * 0.85 * Math.PI * 0.92;
-  ctx.font = `700 ${size}px Gelasio`;
-  while (size > 11 && ctx.measureText(words).width > room) ctx.font = `700 ${--size}px Gelasio`;
-  while (words.length > 3 && ctx.measureText(words).width > room) words = `${words.slice(0, -2).trimEnd()}…`;
-  arcText(ctx, words, { cx: 0, cy: 0, r: r * 0.85 });
-  if (small) P.spaced(ctx, small, 2, (text) => fittedText(ctx, text, { x: 0, y: -r * 0.26, width: r * 1.1, max: Math.round(r * 0.13), min: 10, family: 'Gelasio', weight: '700' }));
-  fittedText(ctx, String(big), { x: 0, y: r * 0.08, width: r * 1.15, max: Math.round(r * 0.36), min: 14, family: 'Gelasio', weight: '700' });
-  [-1, 0, 1].forEach((i) => star(ctx, i * r * 0.17, r * 0.44, r * 0.06));
-  ctx.restore();
-  ctx.textBaseline = 'alphabetic';
-}
-
-// Stamps spread over an area, in turns of the look's gold and its words' colour
-function stampGrid(ctx, area, stamps, c, seed = 7) {
-  const n = stamps.length;
-  if (!n) return;
-  const cols = n === 1 ? 1 : n <= 4 ? 2 : 3;
-  const rows = Math.ceil(n / cols);
-  const cw = area.width / cols;
-  const ch = area.height / rows;
-  const r = Math.min(cw * 0.44, ch * 0.44, 250);
-  const rnd = P.rand(seed);
-  const colours = [c.L.sub, c.L.ink];
-  stamps.forEach((s, i) => {
-    const row = Math.floor(i / cols);
-    const inRow = Math.min(cols, n - row * cols);
-    const col = i % cols;
-    const cx = area.x + area.width / 2 + (col - (inRow - 1) / 2) * cw + (rnd() - 0.5) * cw * 0.12;
-    const cy = area.y + ch * (row + 0.5) + (rnd() - 0.5) * ch * 0.1;
-    roundStamp(ctx, { cx, cy, r, ...s, colour: colours[i % 2], tilt: (rnd() - 0.5) * 26 });
-  });
 }
 
 // ── The passport's stamps ────────────────────────────────────────────────────
@@ -260,8 +206,7 @@ function roundRubberStamp(ctx, { cx, cy, r, tilt, colour, top, foot, band, icon 
   star(g, 88 * k, 0, 6 * k);
   if (icon) inkedIcon(g, icon, colour, { x: -30 * k, y: -72 * k, w: 60 * k, h: 50 * k });
   else star(g, 0, -45 * k, 20 * k);
-  g.beginPath();
-  g.roundRect(-76 * k, -16 * k, 152 * k, 32 * k, 3 * k);
+  roundedRectPath(g, -76 * k, -16 * k, 152 * k, 32 * k, 3 * k);
   g.fill();
   g.save();
   g.globalCompositeOperation = 'destination-out';
@@ -329,28 +274,52 @@ function storyCanvas() {
 // ── Wallpapers ───────────────────────────────────────────────────────────────
 
 const mapNumbers = (map) => {
-  const n = map.stats.countries;
-  const exact = (n / map.stats.countriesInWorld) * 100;
+  const n = map.stats?.countries ?? map.visits.length;
+  const exact = (n / (map.stats?.countriesInWorld || 195)) * 100;
   const share = exact < 10 ? Math.round(exact * 10) / 10 : Math.round(exact);
-  return { n, share, items: [{ value: n, label: n === 1 ? 'Country' : 'Countries' }, { value: map.stats.continents, label: 'Continents' }, { value: `${share}%`, label: 'Of the world' }] };
+  return { n, share, items: [{ value: n, label: n === 1 ? 'Country' : 'Countries' }, { value: map.stats?.continents ?? 0, label: 'Continents' }, { value: `${share}%`, label: 'Of the world' }] };
 };
 const mapCodes = (map) => map.visits.map((v) => v.countryCode);
 
+// A canvas `width` × `height` with a layout `W` × `H` scaled to fit inside it: the whole canvas's
+// size in the layout's units (`full`, for the paper right across it), and `centre()` to move the
+// layout to the middle (a sheet of another shape: a tall custom poster, a phone's other screens)
+function fittedCanvas(width, height, W, H) {
+  const { canvas, ctx } = canvasOf(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
+  const s = Math.min(width / W, height / H);
+  ctx.scale(s, s);
+  const full = { w: width / s, h: height / s };
+  return { canvas, ctx, full, centre: () => ctx.translate((full.w - W) / 2, (full.h - H) / 2) };
+}
+
 /**
- * A phone's wallpaper (1,290 × 2,796): the world faint behind the lock screen's clock, then the
- * ticket from just under it to clear of the buttons at the foot: the name, the world, every
- * country's name, and the numbers on the stub.
+ * The map a poster or wallpaper shows, from the Map Poster's options (posterOptions.js
+ * mapPosterOptions: its places, its numbers, whether the UK is split) and the title typed in.
  */
-export async function drawTicketPhoneWallpaper(look, map) {
+export const ticketMapOf = (poster, title = poster.title) => ({
+  name: title ?? '',
+  stats: poster.stats ?? null,
+  visits: (poster.highlight ?? []).map((countryCode) => ({ countryCode })),
+  splitUk: Boolean(poster.splitUk),
+});
+
+/**
+ * A phone's wallpaper (laid out at 1,290 × 2,796, the biggest iPhone's, and drawn `width` ×
+ * `height`): the world faint behind the lock screen's clock, then the ticket from just under it to
+ * clear of the buttons at the foot: the name, the world (in `mapStyle`'s colours), every
+ * country's name, and the numbers on the stub. -> the canvas
+ */
+export async function ticketPhoneWallpaperCanvas(look, map, { width = 1290, height = 2796, mapStyle = null } = {}) {
   await ready();
   const w = 1290;
   const h = 2796;
-  const { canvas, ctx } = canvasOf(w, h);
+  const { canvas, ctx, full, centre } = fittedCanvas(width, height, w, h);
   const c = lookOf(look);
   const { L } = c;
   const { n, share, items } = mapNumbers(map);
-  P.paper(ctx, w, h, L.bg);
-  P.grain(ctx, w, h, P.INK.black, Math.round((w * h) / 9000), 31);
+  P.paper(ctx, full.w, full.h, L.bg);
+  P.grain(ctx, full.w, full.h, P.INK.black, Math.round((full.w * full.h) / 9000), 31);
+  centre();
   // The faint world behind the clock (the top quarter)
   ctx.save();
   ctx.translate(0, 400 - h / 2);
@@ -373,11 +342,11 @@ export async function drawTicketPhoneWallpaper(look, map) {
   }
   say(ctx, 'My travel map', { x: w / 2, y, width: tw - 160, max: 30, colour: L.sub, spacing: 7 });
   say(ctx, map.name, { x: w / 2, y: y + 112, width: tw - 140, max: 104, min: 50, colour: L.ink });
-  say(ctx, `${plural(map.stats.continents, 'continent', 'continents')} · ${share}% of the world`, { x: w / 2, y: y + 184, width: tw - 160, max: 40, colour: L.sub, weight: 'italic 400' });
+  say(ctx, `${plural(map.stats?.continents ?? 0, 'continent', 'continents')} · ${share}% of the world`, { x: w / 2, y: y + 184, width: tw - 160, max: 40, colour: L.sub, weight: 'italic 400' });
   // The world, as wide as the ticket
   const mapTop = y + 224;
   const mapH = 600;
-  openWorld(ctx, { x: x + 30, y: mapTop, width: tw - 60, height: mapH }, mapCodes(map), c, map.splitUk);
+  openWorld(ctx, { x: x + 30, y: mapTop, width: tw - 60, height: mapH }, mapCodes(map), c, map.splitUk, mapStyle);
   // Every country's name, in three columns, under a rule
   const listed = mapCodes(map).map(nameOf).sort((a, b) => a.localeCompare(b));
   const ruleY = mapTop + mapH + 40;
@@ -398,19 +367,26 @@ export async function drawTicketPhoneWallpaper(look, map) {
   });
   rowStats(ctx, { x, width: tw, top: statsTop, items, c });
   say(ctx, DISPLAY_BUSINESS_URL, { x: w / 2, y: bottom + 84, width: w - 400, max: 34, colour: L.siteInk, spacing: 3 });
-  return canvasPng(canvas);
+  return canvas;
 }
 
-/** A computer's wallpaper (drawn at 1,920 × 1,080, half the real size): a landscape ticket, the numbers on its stub. */
-export async function drawTicketDesktopWallpaper(look, map) {
+/** The phone's wallpaper as a PNG. */
+export const drawTicketPhoneWallpaper = async (look, map, options) => canvasPng(await ticketPhoneWallpaperCanvas(look, map, options));
+
+/**
+ * A computer's wallpaper (laid out at 1,920 × 1,080 and drawn `width` × `height`, 3,840 × 2,160
+ * for the download): a landscape ticket, the world on its face, the numbers on its stub. -> the canvas
+ */
+export async function ticketDesktopWallpaperCanvas(look, map, { width = 1920, height = 1080, mapStyle = null } = {}) {
   await ready();
   const w = 1920;
   const h = 1080;
-  const { canvas, ctx } = canvasOf(w, h);
+  const { canvas, ctx, full, centre } = fittedCanvas(width, height, w, h);
   const c = lookOf(look);
   const { L } = c;
   const { items } = mapNumbers(map);
-  backdrop(ctx, w, h, L);
+  backdrop(ctx, full.w, full.h, L);
+  centre();
   const x = 150;
   const y = 120;
   const tw = w - 300;
@@ -422,7 +398,7 @@ export async function drawTicketDesktopWallpaper(look, map) {
   P.barcode(ctx, x + 60, y + 52, 240, 36, 5, c.strip);
   say(ctx, 'My travel map', { x: fcx, y: y + 120, width: px - x - 200, max: 28, colour: L.sub, spacing: 7 });
   say(ctx, map.name, { x: fcx, y: y + 204, width: px - x - 160, max: 84, min: 44, colour: L.ink });
-  openWorld(ctx, { x: x + 50, y: y + 240, width: px - x - 100, height: th - 290 }, mapCodes(map), c, map.splitUk);
+  openWorld(ctx, { x: x + 50, y: y + 240, width: px - x - 100, height: th - 290 }, mapCodes(map), c, map.splitUk, mapStyle);
   const scx = px + stubW / 2;
   let sTop = y + 70;
   if (c.window) {
@@ -432,8 +408,11 @@ export async function drawTicketDesktopWallpaper(look, map) {
   stubStats(ctx, { cx: scx, top: sTop, bottom: y + th - 150, width: stubW - 80, items, c });
   P.barcode(ctx, px + 60, y + th - 128, stubW - 120, 44, 9, c.strip);
   say(ctx, DISPLAY_BUSINESS_URL, { x: scx, y: y + th - 48, width: stubW - 70, max: 20, colour: L.muted, spacing: 2 });
-  return canvasPng(canvas);
+  return canvas;
 }
+
+/** The computer's wallpaper as a PNG. */
+export const drawTicketDesktopWallpaper = async (look, map, options) => canvasPng(await ticketDesktopWallpaperCanvas(look, map, options));
 
 // ── The map poster ──────────────────────────────────────────────────────────
 
@@ -441,19 +420,20 @@ export async function drawTicketDesktopWallpaper(look, map) {
  * The map poster (24 Dec 2026, the user's wish: "remake the posters as well") on a landscape
  * ticket, the map on its face (in a map style's colours with `mapStyle`, ticketCards.js
  * MAP_STYLES) and on its stub the numbers and (`names`) the countries' names. Laid out at 1,414 ×
- * 1,000 and drawn `width` wide (a print's 300 dpi), so every size keeps its look.
+ * 1,000 and drawn `width` × `height` (a print's pixels at 300 dpi; `height` by default the
+ * layout's shape), so every size keeps its look: a sheet of another shape has the paper right
+ * across it and the ticket in its middle. -> the canvas
  */
-export async function drawTicketPoster(look, map, { width = 1414, names = true, mapStyle = null, subtitle = '' } = {}) {
+export async function ticketPosterCanvas(look, map, { width = 1414, height = null, names = true, mapStyle = null, subtitle = '' } = {}) {
   await ready();
   const W = 1414;
   const H = 1000;
-  const scale = width / W;
-  const { canvas, ctx } = canvasOf(Math.round(W * scale), Math.round(H * scale));
-  ctx.scale(scale, scale);
+  const { canvas, ctx, full, centre } = fittedCanvas(width, height ?? (width * H) / W, W, H);
   const c = lookOf(look);
   const { L } = c;
   const { n, items } = mapNumbers(map);
-  backdrop(ctx, W, H, L);
+  backdrop(ctx, full.w, full.h, L);
+  centre();
   const x = 70;
   const y = 70;
   const w = W - 140;
@@ -469,7 +449,7 @@ export async function drawTicketPoster(look, map, { width = 1414, names = true, 
   say(ctx, map.name, { x: fcx, y: ky + 80, width: px - x - 120, max: 76, min: 40, colour: L.ink });
   say(ctx, subtitle, { x: fcx, y: ky + 128, width: px - x - 160, max: 30, colour: L.sub, weight: 'italic 400' });
   const mapTop = ky + 160;
-  P.openWorld(ctx, { x: x + 44, y: mapTop, width: px - x - 88, height: y + h - 44 - mapTop }, { highlight: mapCodes(map), splitUk: Boolean(map.splitUk) }, c.cream, mapStyle);
+  openWorld(ctx, { x: x + 44, y: mapTop, width: px - x - 88, height: y + h - 44 - mapTop }, mapCodes(map), c, map.splitUk, mapStyle);
   // The stub: the numbers (or, with the names, the count over the countries' names), the barcode
   // and the site
   const scx = px + stubW / 2;
@@ -485,7 +465,7 @@ export async function drawTicketPoster(look, map, { width = 1414, names = true, 
     ctx.fillStyle = L.rule;
     ctx.fillRect(scx - (stubW - 80) * 0.28, sTop + 146, (stubW - 80) * 0.56, 2);
     const listed = mapCodes(map).map(nameOf).sort((a, b) => a.localeCompare(b));
-    const rows = Math.ceil(listed.length / 2);
+    const rows = Math.max(1, Math.ceil(listed.length / 2));
     const listTop = sTop + 176;
     const line = Math.min(34, (y + h - 160 - listTop) / rows);
     const colW = (stubW - 76) / 2;
@@ -500,15 +480,37 @@ export async function drawTicketPoster(look, map, { width = 1414, names = true, 
   }
   P.barcode(ctx, px + 60, y + h - 120, stubW - 120, 40, 9, c.strip);
   say(ctx, DISPLAY_BUSINESS_URL, { x: scx, y: y + h - 46, width: stubW - 70, max: 18, colour: L.muted, spacing: 2 });
-  return canvasPng(canvas);
+  return canvas;
+}
+
+/** The poster as a PNG. */
+export const drawTicketPoster = async (look, map, options) => canvasPng(await ticketPosterCanvas(look, map, options));
+
+/**
+ * The Map Poster's picture on its ticket (MapPosterDialog): a phone's or a computer's wallpaper
+ * (`wallpaper`), else the poster, `width` × `height`. -> the canvas
+ */
+export function ticketMapPictureCanvas({ look, map, wallpaper = null, width, height, names = true, mapStyle = null, subtitle = '' }) {
+  if (wallpaper === 'phone') return ticketPhoneWallpaperCanvas(look, map, { width, height, mapStyle });
+  if (wallpaper === 'desktop') return ticketDesktopWallpaperCanvas(look, map, { width, height, mapStyle });
+  return ticketPosterCanvas(look, map, { width, height, names, mapStyle, subtitle });
 }
 
 // ── The year's stories (1,080 × 1,920) ───────────────────────────────────────
 
-/** One of the year's stories (recapStories.js STORY_NAMES' kinds, but the year's card) on the ticket. */
-export async function drawTicketStory(kind, look, { recap, map, photos = [] }) {
+/**
+ * One of the year's stories (recapStories.js STORY_NAMES' kinds, but the year's card) on the
+ * ticket: `photos` the year's best (three drawn as prints on the photos' story), `occasion` a look
+ * back's (the New Year's greeting, or a birthday's and its `age`, on the cover). -> a PNG blob
+ */
+export async function drawTicketStory(kind, look, { recap, map, photos = [], occasion = null, age = null }) {
   const card = recapCardOptions(recap, map);
-  const [loaded] = await Promise.all([kind === 'photos' ? Promise.all(photos.slice(0, 3).map((p) => pictureOf(p.displayUrl))) : null, ready()]);
+  const stamped = kind === 'stamps' ? (recap.stamps?.landmarks ?? []) : [];
+  const [loaded, icons] = await Promise.all([
+    kind === 'photos' ? Promise.all(photos.slice(0, 3).map((p) => pictureOf(p.displayUrl))) : null,
+    Promise.all(stamped.map((l) => stampIconOf({ landmarkId: l.id, name: l.name }))),
+    ready(),
+  ]);
   const { canvas, ctx } = storyCanvas();
   const trips = recap.trips.length;
   if (kind === 'trips') {
@@ -521,7 +523,14 @@ export async function drawTicketStory(kind, look, { recap, map, photos = [] }) {
     return canvasPng(canvas);
   }
   if (kind === 'cover') {
-    const { area, c, finish } = storyTicket(ctx, look, { kicker: map.name, title: String(recap.year), tagline: 'My year in travel', corner: plural(trips, 'trip', 'trips').toUpperCase() });
+    const birthday = occasion?.kind === 'birthday';
+    const greeting = birthday
+      ? `Happy birthday${occasion.name ? `, ${occasion.name}` : ''}!`
+      : occasion?.kind === 'newYear'
+        ? 'Happy New Year! Here’s my year in travel.'
+        : 'My year in travel';
+    const title = birthday && age ? `My year at ${age}` : String(recap.year);
+    const { area, c, finish } = storyTicket(ctx, look, { kicker: map.name, title, tagline: greeting, corner: plural(trips, 'trip', 'trips').toUpperCase() });
     // The world, the year's countries named under it
     openWorld(ctx, { ...area, height: area.height - 90 }, recap.places, c, map.splitUk);
     say(ctx, recap.places.map(nameOf).join('  ·  '), { x: area.x + area.width / 2, y: area.y + area.height - 20, width: area.width, max: 34, min: 20, colour: c.L.sub, weight: 'italic 400' });
@@ -548,7 +557,7 @@ export async function drawTicketStory(kind, look, { recap, map, photos = [] }) {
     const landmarks = recap.stamps?.landmarks ?? [];
     const countries = new Set(landmarks.map((l) => l.countryCode)).size;
     const { area, c, finish } = storyTicket(ctx, look, { kicker: 'Landmarks stamped', title: plural(recap.stamps?.count ?? 0, 'stamp', 'stamps'), tagline: `in ${plural(countries, 'country', 'countries')}`, corner: `${recap.year}` });
-    stampGrid(ctx, area, landmarks.map((l) => ({ name: l.name, small: nameOf(l.countryCode), big: recap.year })), c, 11);
+    passportStamps(ctx, area, landmarks.map((l, k) => ({ top: l.name, foot: nameOf(l.countryCode), band: String(recap.year), icon: icons[k] })), c, 11);
     finish([
       { value: recap.stamps?.count ?? 0, label: 'Landmarks' },
       { value: countries, label: 'Countries' },

@@ -36,7 +36,7 @@ const COLOUR_EXEMPT = new Set([
   // The share cards' designs, drawn on a canvas (22 Dec 2026, moved from the design lab).
   'utils/shareCard/ticketCards.js',
   // The picture lab's ticket designs of the site's other pictures, on a canvas (24 Dec 2026).
-  'utils/designLab/pictureTicketDesigns.js',
+  'utils/pictures/ticketPictures.js',
 ]);
 
 function sourceFiles(dir = SRC, out = []) {

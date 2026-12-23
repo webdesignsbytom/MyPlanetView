@@ -1382,7 +1382,7 @@ export async function drawTicketCard({ design, format = 'post', mapStyle = null,
 
 // ---- The tickets' parts for the site's other pictures (24 Dec 2026, the user's wish: "redesign
 // them to match the share cards"): the postcards' ticket styles (utils/postcards/
-// ticketPostcard.js) and the picture lab's designs (utils/designLab/pictureTicketDesigns.js)
+// ticketPostcard.js) and the site's other pictures (utils/pictures/ticketPictures.js)
 
 // The inks besides a look's own: navy words on cream, a stamp's paper, a stamp's sky
 const TICKET_INK = Object.freeze({ navy: '#0a2c50', navyLand: '#16406e', stampPaper: '#ffffff', sky: '#dcecf7', black: '#000000', shade: 'rgba(0,0,0,0.35)' });

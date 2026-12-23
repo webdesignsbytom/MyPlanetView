@@ -6,7 +6,7 @@ import { TRIAL_DAYS } from '@/utils/plans/trials';
 import { LANDMARKS } from '@/dev/mock/data/landmarks';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
 import { GROUP_TYPES } from '@/utils/map/saveMapSetup';
-import { CUSTOM_CM_MAX, POSTER_SIZES } from '@/utils/poster/drawMapPoster';
+import { CUSTOM_CM_MAX, POSTER_SIZES } from '@/utils/poster/posterSizes';
 import { CompanyName, OperatorName } from '@/utils/constants/constants';
 
 // Every word the page shows, for the copy rules
