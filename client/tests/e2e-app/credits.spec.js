@@ -67,9 +67,10 @@ test.describe('The credits page', () => {
     await expect(page.locator('[data-credit-count]')).toHaveText(/^\d+ of [\d,]+ photos$/);
     await expect(page.locator('[data-credit-group="landmarks-it"] h3')).toHaveText('Italy');
     await expect(colosseum.locator('p').first()).toHaveText('Colosseum');
-    await expect(colosseum.locator('[data-credit-line]')).toHaveText('Photo: FeaturedPics, CC BY-SA 4.0');
-    await expect(colosseum.getByRole('link', { name: 'FeaturedPics' })).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg');
-    await expect(colosseum.getByRole('link', { name: 'CC BY-SA 4.0' })).toHaveAttribute('href', /^https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0/);
+    // Each link says, to a screen reader, that it opens a new tab (audit 3, D1)
+    await expect(colosseum.locator('[data-credit-line]')).toHaveText('Photo: FeaturedPics (opens in a new tab), CC BY-SA 4.0 (opens in a new tab)');
+    await expect(colosseum.getByRole('link', { name: 'FeaturedPics (opens in a new tab)', exact: true })).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg');
+    await expect(colosseum.getByRole('link', { name: 'CC BY-SA 4.0 (opens in a new tab)', exact: true })).toHaveAttribute('href', /^https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0/);
     await expect.poll(() => colosseum.locator('img').evaluate((img) => img.complete && img.naturalWidth), LOADED).toBeGreaterThan(0);
 
     // A festival's, linking to its guide
@@ -84,7 +85,7 @@ test.describe('The credits page', () => {
     await searchFor(page, 'mount fuji japan');
     await expect(credit(page, 'home:392')).toBeVisible();
     await searchFor(page, 'solar system scope');
-    await expect(credit(page, 'home:globe').locator('[data-credit-line]')).toHaveText('Picture: Solar System Scope, CC BY 4.0');
+    await expect(credit(page, 'home:globe').locator('[data-credit-line]')).toHaveText('Picture: Solar System Scope (opens in a new tab), CC BY 4.0 (opens in a new tab)');
 
     // Nothing found, said
     await searchFor(page, 'nowhere at all');
@@ -111,7 +112,7 @@ test.describe('The credits page', () => {
     await open.click();
     const viewer = page.getByRole('dialog', { name: 'Colosseum' });
     await expect(viewer).toBeVisible();
-    await expect(viewer.locator('[data-credit-line]')).toHaveText('Photo: FeaturedPics, CC BY-SA 4.0');
+    await expect(viewer.locator('[data-credit-line]')).toHaveText('Photo: FeaturedPics (opens in a new tab), CC BY-SA 4.0 (opens in a new tab)');
     const photo = viewer.locator('[data-credit-viewer-photo]');
     await expect.poll(() => photo.evaluate((img) => img.complete && img.naturalWidth), LOADED).toBeGreaterThan(0);
     // Far bigger than beside its credit, never past twice its own size, and on black

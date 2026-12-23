@@ -245,7 +245,7 @@ def edge(x, y):
 
 
 wood(None, behind, kind='broadleaf', size=0.17, density=1.0, cap=14, seed=1400, gaps=0.2)
-grass_drifts(None, edge, size=0.045, density=0.9, cap=170, seed=1401, colours=('#a39a52', '#b6a65c', '#8a8f48'))
+grass_drifts(None, edge, size=0.05, density=1.1, cap=260, seed=1401, colours=('#a39a52', '#b6a65c', '#8a8f48'))
 SPOTS = []
 for _ in range(4000):
     if len(SPOTS) >= 16:
