@@ -17,7 +17,18 @@ import '@/styles/prints.css';
  * the print is the column's whole width, so the stamps stay inside its corners there: hanging past
  * it, the postmark made the page 4px wider than the screen.
  */
+// Since 23 Dec 2026 (the user's wish: the daily landmark's mix of stamps, different per page) the
+// postmark goes by the photo's country, so trips don't all wear the same one: a green "Bon voyage",
+// a blue "Air mail" or a brown "The great adventure"; the stamp stays orange, which reads on any photo
+const TRIP_POSTMARKS = [
+  { top: 'BON', bottom: 'VOYAGE', middle: 'ship', ink: 'postmark-green' },
+  { top: 'AIR', bottom: 'MAIL', middle: 'plane', ink: 'postmark-blue' },
+  { top: 'THE GREAT', bottom: 'ADVENTURE', middle: 'mountains', ink: 'postmark-brown' },
+];
+export const tripPostmarkFor = (code) => TRIP_POSTMARKS[[...(code ?? '')].reduce((sum, char) => sum + char.charCodeAt(0), 0) % TRIP_POSTMARKS.length];
+
 function TripHeroPrint({ photo, tripTitle }) {
+  const postmark = tripPostmarkFor(photo.countryCode);
   return (
     <figure className='relative mx-auto w-full max-w-md pt-4 lg:max-w-none' data-trip-hero-photo={photo.id}>
       <div className='deckle-shadow rotate-2'>
@@ -34,13 +45,13 @@ function TripHeroPrint({ photo, tripTitle }) {
       </div>
       <Postmark
         id='trip-hero-postmark'
-        top='BON'
-        bottom='VOYAGE'
-        middle='ship'
+        top={postmark.top}
+        bottom={postmark.bottom}
+        middle={postmark.middle}
         waves
         aria-hidden='true'
-        className='postmark-green absolute right-0 top-0 block h-auto w-[38%] -rotate-6 sm:right-[-4%]'
-        data-trip-hero-postmark=''
+        className={`${postmark.ink} absolute right-0 top-0 block h-auto w-[38%] -rotate-6 sm:right-[-4%]`}
+        data-trip-hero-postmark={postmark.bottom.toLowerCase()}
       />
       {photo.countryCode ? (
         <CountryStamp

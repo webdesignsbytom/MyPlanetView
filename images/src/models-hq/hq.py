@@ -1213,6 +1213,38 @@ def layered(name, colours, scale=6.0, distortion=2.0, rough=0.8, bump=0.3, bump_
     return mat
 
 
+def base_colour(mat):
+    """A material's base colour as sRGB (0-1), or None where it has none to read."""
+    bsdf = mat.node_tree.nodes.get('Principled BSDF') if mat is not None and mat.use_nodes else None
+    if bsdf is None:
+        return None
+    c = bsdf.inputs['Base Color'].default_value
+    return tuple(max(c[i], 0.0) ** (1 / 2.2) for i in range(3))
+
+
+def even_cut(indices, mats, near=0.2):
+    """The materials for a ground_tile's cut side under its outer faces (`indices` into mats): a
+    material looking like a commoner one on the edge (two greens of a lawn's paint patches) takes that
+    one's, so the side reads as one even cut and not a patchwork of segments (Tiger's Nest, 23 Dec
+    2026); a river, road or beach meeting the edge keeps its own colour down the side."""
+    counts = {}
+    for i in indices:
+        counts[i] = counts.get(i, 0) + 1
+    order = sorted(counts, key=lambda i: -counts[i])
+    to = {}
+    for n, i in enumerate(order):
+        to[i] = i
+        a = base_colour(mats[i])
+        if a is None:
+            continue
+        for j in order[:n]:
+            b = base_colour(mats[j]) if to[j] == j else None
+            if b is not None and math.dist(a, b) < near:
+                to[i] = j
+                break
+    return [to[i] for i in indices]
+
+
 def ground_tile(height, mats, pick, rings=300, segs=900, side=None, side_rows=1):
     """The ground and the base's turf as one piece, for a landscape (use with setup(base=False)): a
     surface over the whole base, height(x, y) above G (below G too, down to the wood), its edge
@@ -1240,6 +1272,7 @@ def ground_tile(height, mats, pick, rings=300, segs=900, side=None, side_rows=1)
         c = f.calc_center_median()
         f.material_index = pick(c.z - G, abs(f.normal.z), c.x, c.y)
     outer = top[-segs:]
+    cut = even_cut([f.material_index for f in outer], mats) if side is None else None
     edge = ringv[-1]
     # the turf's rounded top edge (as setup()'s lathe), then straight down to the wood
     prof = [(PLINTH_R - 0.003, -0.004), (PLINTH_R, -0.011)]
@@ -1251,12 +1284,13 @@ def ground_tile(height, mats, pick, rings=300, segs=900, side=None, side_rows=1)
         rims.append([bm.verts.new((PLINTH_R * math.cos(2 * math.pi * k / segs), PLINTH_R * math.sin(2 * math.pi * k / segs),
                                    lip[k].co.z + (G - TURF - lip[k].co.z) * row / side_rows)) for k in range(segs)])
     sides = []
-    for a, b in zip(rims, rims[1:]):
+    for row, (a, b) in enumerate(zip(rims, rims[1:])):
         for k in range(segs):
             j = (k + 1) % segs
             f = bm.faces.new((a[k], b[k], b[j], a[j]))
             if side is None:
-                f.material_index = outer[k].material_index
+                # the rounded edge keeps the top's own paint; the straight cut below it is one even colour
+                f.material_index = outer[k].material_index if row < len(prof) else cut[k]
             elif callable(side):
                 c = f.calc_center_median()
                 f.material_index = side(c.z - G, c.x, c.y)

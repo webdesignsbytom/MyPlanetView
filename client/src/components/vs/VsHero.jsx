@@ -21,9 +21,9 @@ import { LOADING_STAMPS } from '@/components/common/passportStampArt';
 // and Bangkok's a double rectangle, so they aren't two ovals
 const STAMP = 'absolute z-20 block h-auto';
 const HEAD_TO_HEAD = `${STAMP} -rotate-12 max-sm:left-[2%] max-sm:top-[1%] max-sm:w-[18%] sm:left-[4%] sm:top-[3%] sm:w-[24%]`;
-const BRAZIL = `${STAMP} max-sm:bottom-[-17%] max-sm:left-[26%] max-sm:w-[31%] sm:bottom-[-16%] sm:left-[10%] sm:w-[46%]`;
+const BRAZIL = `${STAMP} max-sm:bottom-[-23%] max-sm:left-[22%] max-sm:w-[31%] sm:bottom-[-16%] sm:left-[10%] sm:w-[46%]`;
 const AIR_MAIL = `${STAMP} rotate-6 max-sm:right-[-1%] max-sm:top-[-12%] max-sm:w-[28%] sm:right-[-2%] sm:top-[-9%] sm:w-[38%]`;
-const THAILAND = `${STAMP} max-sm:bottom-[-17%] max-sm:right-[2%] max-sm:w-[31%] sm:bottom-[-16%] sm:right-[6%] sm:w-[46%]`;
+const THAILAND = `${STAMP} max-sm:bottom-[-25%] max-sm:right-[1%] max-sm:w-[31%] sm:bottom-[-16%] sm:right-[6%] sm:w-[46%]`;
 export const BANGKOK = { ...LOADING_STAMPS.find((stamp) => stamp.code === 'TH'), shape: 'rectangle', date: '03 JAN 2020', word: 'ARRIVAL' };
 
 /**

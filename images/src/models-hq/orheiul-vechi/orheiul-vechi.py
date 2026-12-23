@@ -29,9 +29,10 @@ rng = random.Random(1905)                      # the church was built in 1905
 FP = 1.0                                       # the valley floor
 X0, Y0, A, BS, BN = -6.0, 16.0, 34.0, 22.0, 40.0   # the promontory's outline: its middle, half-width, depth to the front and the back
 TOP = 16.0                                     # the clifftop over the valley at its highest
-RIVER = [(-58.0, -6.0), (-42.0, -13.0), (-28.0, -12.0), (-14.0, -15.5), (0.0, -15.0), (12.0, -12.5), (23.0, -6.0), (31.0, 3.0),
-         (34.5, 13.0), (36.5, 22.0), (40.0, 31.0), (47.0, 41.0)]
-STREET = [(-58.0, -26.5), (-34.0, -29.0), (-16.0, -31.0), (2.0, -30.0), (18.0, -26.0), (30.0, -18.0), (38.0, -8.0), (46.0, 4.0), (56.0, 15.0)]
+RIVER = [(-58.0, -5.0), (-46.0, -12.0), (-36.0, -20.0), (-24.0, -17.0), (-13.0, -16.5), (-2.0, -19.0), (8.0, -22.0), (18.0, -15.0),
+         (25.0, -7.0), (31.0, 2.0), (37.5, 12.0), (38.5, 22.0), (41.0, 31.0), (47.0, 41.0)]
+STREET = [(-58.0, -31.0), (-40.0, -33.0), (-24.0, -35.5), (-8.0, -37.0), (8.0, -38.0), (20.0, -33.0), (30.0, -24.0), (38.0, -14.0), (46.0, -2.0),
+          (56.0, 10.0)]
 CXc = 2.0                                      # the church's crossing, across
 MX = 19.0                                      # the cave monastery, along the cliff's front
 XCX = -12.0                                    # the stone cross, along it
@@ -117,14 +118,14 @@ TH, RR = np.arctan2(Y - Y0, X - X0), np.hypot(X - X0, Y - Y0)
 BB = np.where(Y < Y0, BS, BN)
 RAD = A * BB / np.sqrt((BB * np.cos(TH)) ** 2 + (A * np.sin(TH)) ** 2)
 D = (RAD + 1.7 * np.sin(7 * TH + 0.6) + 1.0 * np.sin(12 * TH + 2.1) + 0.55 * np.sin(19 * TH + 4.0) - RR
-     + 1.8 * (fbm(X, Y, 8.0, 1) - 0.5) + 1.0 * (fbm(X, Y, 2.6, 8) - 0.5))                    # metres inside the cliff's foot
+     + 1.8 * (fbm(X, Y, 8.0, 1) - 0.5) + 2.0 * (fbm(X, Y, 3.2, 8) - 0.5))                    # metres inside the cliff's foot
 HT = (TOP - FP) * smooth((X + 46.0) / 28.0) * (1.0 - 0.9 * smooth((Y - 20.0) / 26.0))        # the cliff's height there
 FL = FP + 0.35 * (fbm(X, Y, 14.0, 7) - 0.5)
 GW = 1.0 + 5.0 * (1.0 - smooth(HT / 9.0))                                                     # where it is low, a slope, not a cliff
 TAL = 0.12 * HT
 LEDGE = FL + TAL + (HT - TAL) * (0.47 + 0.18 * (fbm(X, Y, 13.0, 3) - 0.5))
 LW = (1.3 + 1.6 * fbm(X, Y, 10.0, 4)) * GW
-W1, W2 = 1.0 * GW, 1.2 * GW
+W1, W2 = 1.0 * GW, 1.5 * GW
 EDGE = W1 + LW + W2                                                                           # where the clifftop begins
 HG = (FL + TAL * smooth((D + 5.0 * GW) / (5.0 * GW)) + (LEDGE - FL - TAL) * smooth(D / W1) + (FL + HT - LEDGE) * smooth((D - W1 - LW) / W2)
       + 0.45 * (fbm(X, Y, 9.0, 2) - 0.5) * smooth(D / 6.0) + 0.2 * (fbm(X, Y, 2.0, 9) - 0.5))
@@ -206,7 +207,7 @@ TRACKS = [spline([(-20.5, -8.0), (-30.0, -6.5), (-38.5, 1.0), (-37.0, 9.5), (-27
           spline([(-11.0, CYc - 5.0), (-10.6, YF + 1.0), (-10.6, YF - 0.5), (XCX + 0.9, XCY + 0.6)], 4),
           spline([(YARD[2] + 0.3, CYc - 3.0), (GX - 0.5, GY + 2.0)], 3),
           spline([(YARD[2] - 2.0, YARD[3] + 0.3), (15.0, YARD[3] + 5.0), (9.0, 38.0), (4.0, 47.0), (2.0, 56.0)], 6),
-          spline([(-20.0, -30.0), (-20.2, -24.0), (-20.4, -19.0)], 3)]
+          spline([(-20.0, -35.0), (-20.2, -28.0), (-20.4, -21.5)], 3)]
 TD = np.full(X.shape, 1e9)
 for t in TRACKS:
     TD = np.minimum(TD, poly_dist(X, Y, t)[0])
@@ -238,13 +239,14 @@ while s < ST_L[-1] - 9.0:
     a = math.atan2(ty, tx)
     off = 2.3 + 2.8 + dp / 2
     cx, cy = x - ty * off, y + tx * off
-    corners = [loc(cx, cy, a, u, v) for u in (-w / 2 - 1.0, w / 2 + 5.5) for v in (-dp / 2 - 3.0, dp / 2 + 4.0)]
-    if abs(x + 20.0) > 8.0 and all(PL.r(*c) < PL.reach - 2.5 and sample(RVS, *c) < -2.0 for c in corners):
+    corners = [loc(cx, cy, a, u, v) for u in (-w / 2 - 1.0, w / 2 + 4.8) for v in (-dp / 2 - 3.0, dp / 2 + 1.5)]
+    if abs(x + 20.0) > 8.0 and all(PL.r(*c) < PL.reach - 2.5 and sample(RVS, *c) < -1.5 for c in corners):
         HOUSES.append((cx, cy, a, w, dp, rng.random()))
     s += rng.uniform(14.5, 17.0)
+print('HOUSES', len(HOUSES))
 
 # fields beyond the street, strips slanting out to the rim
-UX = X + 0.35 * (Y + 30.0)
+UX = X + 0.35 * (Y + 36.0)
 BND = [-80.0, -41.0, -28.0, -15.0, -3.0, 9.0, 21.0, 33.0, 80.0]
 CROPS = ['lucerne', 'wheat', 'sunflower', 'maize', 'vines', 'wheat', 'plough', 'sunflower']
 ANG = [78.0, 12.0, 74.0, 70.0, 72.0, 16.0, 76.0, 10.0]
@@ -380,7 +382,7 @@ def limestone(name, base, light, dark):
     rg.clamp = True
     l.new(nz.outputs['Fac'], rg.inputs['Value'])
     rg.inputs['From Min'].default_value, rg.inputs['From Max'].default_value = 0.5, 0.72
-    rg.inputs['To Max'].default_value = 0.55
+    rg.inputs['To Max'].default_value = 0.7
     base_ = n['Principled BSDF'].inputs['Base Color']
     mx = n.new('ShaderNodeMix')
     mx.data_type = 'RGBA'
@@ -391,7 +393,7 @@ def limestone(name, base, light, dark):
     return cavity(mat, 0.035, 0.5)
 
 
-M['ovRock'] = limestone('ovRock', '#d8cfb8', '#c9bfa4', '#aea38a')
+M['ovRock'] = limestone('ovRock', '#d3c8ad', '#e1d8c3', '#a3977c')
 NAMES = ['ovPic', 'ovWater', 'ovBank', 'ovRock', 'ovSoil']
 
 
@@ -646,8 +648,8 @@ K.blob('bell', *mloc(-3.45, 2.08), LM + 1.95, 0.24, 1.2)
 SPOTS += [(*mloc(-1.8, 1.8), LM), (*mloc(1.6, 1.5), LM), (*mloc(2.8, 2.2), LM)]
 
 # ------------------------------------------------------------------ caves in the cliff
-CAVES = [(-24.0, 'up'), (-19.0, 'low'), (-6.5, 'up'), (-1.0, 'low'), (6.5, 'up'), (24.0, 'up'), (26.5, 'low'), (-30.0, 'up')]
-for x, tier in CAVES + [(None, 'up'), (None, 'low'), (None, 'up')]:
+CAVES = [(-24.0, 'up'), (-8.5, 'low'), (4.5, 'up'), (25.5, 'up'), (-29.0, 'low'), (-15.0, 'up')]
+for x, tier in CAVES + [(None, 'up'), (None, 'low')]:
     if x is None:
         y = rng.uniform(4.0, 24.0)
         x0, y0 = east_out(y), y
@@ -658,11 +660,11 @@ for x, tier in CAVES + [(None, 'up'), (None, 'low'), (None, 'up')]:
     if ht < 7.0:
         continue
     fl, le = sample(FL, x0, y0), sample(LEDGE, x0 + gxv * 2.0, y0 + gyv * 2.0)
-    zb = fl + 0.12 * ht + (le - fl - 0.12 * ht) * rng.uniform(0.25, 0.45) if tier == 'low' else le + (fl + ht - le) * rng.uniform(0.2, 0.4)
+    zb = fl + 0.12 * ht + (le - fl - 0.12 * ht) * rng.uniform(0.12, 0.55) if tier == 'low' else le + (fl + ht - le) * rng.uniform(0.08, 0.5)
     px, py = x0 + gxv * 9.0, y0 + gyv * 9.0
     while hg(px, py) > zb and (px - x0) * gxv + (py - y0) * gyv > -6.0:
         px, py = px - gxv * 0.05, py - gyv * 0.05
-    w, h = rng.uniform(1.3, 2.4), rng.uniform(1.0, 1.7)
+    w, h = rng.uniform(0.9, 2.8), rng.uniform(0.8, 2.1)
     ph = rng.uniform(0, 6)
     shape = [(w / 2 * math.cos(t) * (1.0 + 0.12 * math.sin(3 * t + ph)), zb + 0.1 + h * (0.5 + (0.5 if math.sin(t) > 0 else 0.42) * math.sin(t)))
              for t in np.linspace(0, 2 * math.pi, 16, endpoint=False)]

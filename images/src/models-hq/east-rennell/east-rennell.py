@@ -463,13 +463,13 @@ for _ in range(30000):
     out_d = OUT[j, i]
     front = y < -14.0
     if out_d < 3.0:
-        h = rng.uniform(5.0, 7.0)
+        h = rng.uniform(5.0, 6.5)
     elif front:
-        h = rng.uniform(5.5, 8.0)
+        h = rng.uniform(4.5, 6.5)
     else:
-        h = rng.uniform(7.0, 10.5)
-    r = rng.uniform(2.4, 3.6) * (0.85 if h < 6.0 else 1.0)
-    if PL.r(x, y) + r > PL.reach - 0.5 or any(math.hypot(x - tx, y - ty) < 0.66 * (r + tr) for tx, ty, tr in trees):
+        h = rng.uniform(6.5, 9.5)
+    r = rng.uniform(2.6, 3.8)
+    if PL.r(x, y) + r > PL.reach - 0.5 or any(math.hypot(x - tx, y - ty) < 0.56 * (r + tr) for tx, ty, tr in trees):
         continue
     trees.append((x, y, r))
     z0 = ground(x, y)
@@ -484,7 +484,7 @@ for _ in range(30000):
     bole(x, y, z0, z0 + h - 0.7 * r, 0.3, 0.18, tx=lx, ty=ly)
     m = rng.choices(range(len(CANOPY)), weights=(3, 4, 1.4, 1.2, 2))[0]
     crown(lx, ly, z0 + h, r, m, flat=rng.uniform(0.62, 0.8))
-    if len(trees) > 150:
+    if len(trees) > 240:
         break
 print('TREES', len(trees))
 UNDER = material('erUnder', '#3c6a2c', 0.9, vary='#467534', vary_scale=60, emission=('#3c6a2c', 0.3))
@@ -496,7 +496,7 @@ for _ in range(15000):                            # the understory, thick at the
         continue
     r = rng.uniform(1.1, 1.9)
     under.append((PL.p(x, y, ground(x, y) + 0.4 * r + rng.uniform(0.0, 0.8)), r * S, 0.75))
-    if len(under) > 260:
+    if len(under) > 380:
         break
 blob_cloud('erUnder', UNDER, under, subdivisions=2)
 
@@ -548,8 +548,8 @@ def coconut(x, y, h, lean, a_lean, seed):
         NUTS.append((PL.p(tx + 0.28 * math.cos(a), ty + 0.28 * math.sin(a), z0 + h - 0.3), 0.17 * S, 1.0))
 
 
-for n_, (x, d, h, lean, a) in enumerate(((3.8, 2.6, 8.0, 1.6, 2.3), (16.0, 3.2, 9.0, 1.8, 1.2), (20.5, 9.0, 7.5, 1.2, 0.6),
-                                          (6.5, 9.5, 8.5, 1.4, 2.8), (13.0, 5.0, 6.5, 1.0, 1.9))):
+for n_, (x, d, h, lean, a) in enumerate(((8.0, 2.4, 8.0, 1.6, 2.3), (10.0, 1.4, 9.0, 1.8, 1.2), (24.0, 2.0, 7.5, 1.2, 0.6),
+                                          (15.0, 9.0, 8.5, 1.4, 2.8), (26.5, 6.0, 6.5, 1.0, 1.9))):
     coconut(x, shore_y(x) - d, h, lean, a, n_ + 3)
 for n_, (mat_, bm_f) in enumerate(zip(FROND_MATS, FRONDS)):
     finish(f'erFronds{n_}', bm_f, mat_, smooth_all=True)
@@ -559,44 +559,40 @@ THATCH = thatch('erThatch', '#a08a5c', '#6e5c3c', scale=300.0)
 WALL = material('erWeave', '#b39a6c', 0.9, vary='#9c845a', vary_scale=400, bump=0.6, bump_scale=1400)
 
 
-def house(x0, y0, L, W, wh, rise, seed):
-    """A house of the island: a raised floor of coral stones, low walls of woven panels between posts, a
-    doorway, and a steep roof of sago-leaf thatch down low over the walls, its ridge capped."""
-    z = min(ground(x0 + u * L / 2, y0 + v * W / 2) for u in (-1, 1) for v in (-1, 1))
-    K.box('floor', x0 - L / 2 - 0.25, y0 - W / 2 - 0.25, x0 + L / 2 + 0.25, y0 + W / 2 + 0.25, z - 0.5, z + 0.22)
-    xl, xr, yf, yb = x0 - L / 2, x0 + L / 2, y0 - W / 2, y0 + W / 2
+def house(x0, y0, L, W, wh, rise):
+    """A house of the island, its gable end to the viewer: a raised floor of coral stones, low walls of
+    woven panels between posts, a doorway in the gable end, and a steep roof of sago-leaf thatch down low
+    over the walls, its ridge capped."""
+    xl, xr, yf, yb = x0 - W / 2, x0 + W / 2, y0 - L / 2, y0 + L / 2
+    z = min(ground(xl + u * W, yf + v * L) for u in (0, 1) for v in (0, 1))
+    K.box('floor', xl - 0.25, yf - 0.25, xr + 0.25, yb + 0.25, z - 0.5, z + 0.22)
     t = 0.12
-    K.box('wall', xl, yf, xr, yf + t, z + 0.22, z + wh)
-    K.box('wall', xl, yb - t, xr, yb, z + 0.22, z + wh)
-    K.box('wall', xl, yf + t, xl + t, yb - t, z + 0.22, z + wh)
-    K.box('wall', xr - t, yf + t, xr, yb - t, z + 0.22, z + wh)
-    for gx_ in (xl + 0.01, xr - 0.13):           # the gable ends, woven too
-        K.prism_x('wall', gx_, gx_ + 0.12, [(yf + 0.05, z + wh - 0.02), (yb - 0.05, z + wh - 0.02), (y0, z + wh + rise - 0.35)])
-    for px in (xl, x0, xr):                       # posts at the corners and the middle
-        for py in (yf, yb):
+    K.box('wall', xl, yf, xl + t, yb, z + 0.22, z + wh)
+    K.box('wall', xr - t, yf, xr, yb, z + 0.22, z + wh)
+    K.box('wall', xl + t, yf, xr - t, yf + t, z + 0.22, z + wh)
+    K.box('wall', xl + t, yb - t, xr - t, yb, z + 0.22, z + wh)
+    for gy in (yf + 0.01, yb - 0.13):             # the gable ends, woven too
+        K.prism_y('wall', gy, gy + 0.12, [(xl + 0.05, z + wh - 0.02), (xr - 0.05, z + wh - 0.02), (x0, z + wh + rise - 0.35)])
+    for py in (yf, y0, yb):                       # posts at the corners and the middle
+        for px in (xl, xr):
             K.box('post', px - 0.11, py - 0.11, px + 0.11, py + 0.11, z + 0.2, z + wh + 0.1)
-    K.box('door', x0 - 0.42, yf - 0.05, x0 + 0.42, yf + 0.04, z + 0.22, z + 1.25)
-    K.box('post', x0 - 0.55, yf - 0.08, x0 - 0.42, yf + 0.04, z + 0.22, z + 1.35)
-    K.box('post', x0 + 0.42, yf - 0.08, x0 + 0.55, yf + 0.04, z + 0.22, z + 1.35)
-    K.box('post', x0 - 0.55, yf - 0.08, x0 + 0.55, yf + 0.04, z + 1.25, z + 1.38)
+    K.box('door', x0 - 0.42, yf - 0.05, x0 + 0.42, yf + 0.04, z + 0.22, z + 1.3)
+    K.box('post', x0 - 0.55, yf - 0.08, x0 - 0.42, yf + 0.04, z + 0.22, z + 1.4)
+    K.box('post', x0 + 0.42, yf - 0.08, x0 + 0.55, yf + 0.04, z + 0.22, z + 1.4)
+    K.box('post', x0 - 0.55, yf - 0.08, x0 + 0.55, yf + 0.04, z + 1.3, z + 1.43)
     over, th = 0.85, 0.32
-    ye_f, ye_b, ze, zr = yf - over, yb + over, z + wh - 0.42, z + wh + rise
-    K.prism_x('thatch', xl - 0.55, xr + 0.55, [(ye_f, ze), (y0, zr), (ye_b, ze), (ye_b, ze - th), (y0, zr - 1.5 * th), (ye_f, ze - th)])
-    K.prism_x('ridge', xl - 0.7, xr + 0.7, [(y0 - 0.32, zr - 0.22), (y0, zr + 0.16), (y0 + 0.32, zr - 0.22)])
-    for k in range(5):                            # the thatch's bound courses, a little proud of it
-        f = (k + 1) / 6.0
-        for s_ in (-1, 1):
-            yy = y0 + s_ * (W / 2 + over) * (1.0 - f)
-            zz = ze + (zr - ze) * f
-            K.prism_x('ridge', xl - 0.5, xr + 0.5, [(yy - 0.07, zz + 0.0), (yy + 0.07 * (1 if s_ < 0 else -1), zz + 0.07), (yy + 0.07, zz - 0.02)])
+    xe_l, xe_r, ze, zr = xl - over, xr + over, z + wh - 0.42, z + wh + rise
+    K.prism_y('thatch', yf - 0.55, yb + 0.55, [(xe_l, ze), (x0, zr), (xe_r, ze), (xe_r, ze - th), (x0, zr - 1.5 * th), (xe_l, ze - th)])
+    K.prism_y('ridge', yf - 0.7, yb + 0.7, [(x0 - 0.32, zr - 0.22), (x0, zr + 0.16), (x0 + 0.32, zr - 0.22)])
 
 
-house(9.5, -30.0, 5.2, 3.4, 1.5, 2.5, 1)
-house(16.5, -29.0, 4.4, 3.0, 1.4, 2.2, 2)
-house(5.0, -27.0, 3.6, 2.8, 1.3, 2.0, 3)
-K.box('rack', 12.6, -25.3, 12.8, -25.1, ground(12.7, -25.2) - 0.2, ground(12.7, -25.2) + 1.4)
-K.box('rack', 14.8, -25.3, 15.0, -25.1, ground(14.9, -25.2) - 0.2, ground(14.9, -25.2) + 1.4)
-K.box('rack', 12.6, -25.32, 15.0, -25.08, ground(13.8, -25.2) + 1.3, ground(13.8, -25.2) + 1.42)
+house(11.5, -25.5, 5.2, 3.4, 1.5, 2.6)
+house(17.0, -23.5, 4.4, 3.0, 1.4, 2.3)
+house(22.5, -21.0, 4.4, 3.0, 1.4, 2.3)
+RZ = ground(20.2, -25.6)
+K.box('rack', 19.0, -25.7, 19.2, -25.5, RZ - 0.2, RZ + 1.4)            # a drying rack
+K.box('rack', 21.2, -25.7, 21.4, -25.5, RZ - 0.2, RZ + 1.4)
+K.box('rack', 19.0, -25.72, 21.4, -25.48, RZ + 1.3, RZ + 1.42)
 
 HULL = material('erHull', '#6a4c34', 0.8, vary='#5a3f2c', vary_scale=200, bump=0.4, bump_scale=700)
 FLOAT = material('erFloat', '#8a7356', 0.8, vary='#7a6448', vary_scale=200)
@@ -636,9 +632,9 @@ def canoe(x, y, a, length, z_water, beached=False):
         K.turned_box('boom', bx - off * sa, by + off * ca, 0.07, 0.07, fz, z_water + 0.36, a)
 
 
-PCX, PCY, PCA = -7.0, -14.0, 0.5
+PCX, PCY, PCA = -7.5, -16.0, 0.5
 canoe(PCX, PCY, PCA, 5.4, LEVEL)
-CBX = 9.0
+CBX = 20.5
 CBY = shore_y(CBX) - 1.8
 canoe(CBX, CBY, 0.15, 5.0, ground(CBX, CBY) + 0.12, beached=True)
 
@@ -652,8 +648,8 @@ K.build({'floor': limestone('erFloorStone', -0.5, 0.5), 'wall': WALL, 'post': ma
 # ------------------------------------------------------------------ the people: two paddling on the lake, the village by its houses
 ca_, sa_ = math.cos(PCA), math.sin(PCA)
 spots = [(PCX - 1.3 * ca_, PCY - 1.3 * sa_, LEVEL - 0.3), (PCX + 1.2 * ca_, PCY + 1.2 * sa_, LEVEL - 0.3)]
-spots += [(x, y, ground(x, y)) for x, y in ((8.2, -26.5), (11.0, -25.8), (14.0, -23.5), (17.5, -25.2))]
-spots += [(x, shore_y(x) - d, ground(x, shore_y(x) - d)) for x, d in ((7.0, 1.2), (11.2, 1.6))]
+spots += [(x, y, ground(x, y)) for x, y in ((14.5, -27.8), (19.2, -23.0), (20.8, -26.5), (9.0, -27.5))]
+spots += [(x, shore_y(x) - d, ground(x, shore_y(x) - d)) for x, d in ((13.0, 1.2), (18.0, 1.5))]
 K.people(spots, PL.people_scale(1.5), seed=161033)
 
 R = Matrix.Rotation(math.radians(-32.0), 4, 'Z')  # the near shore and the village to the viewer

@@ -106,6 +106,8 @@ test.describe('Vs mode', () => {
     }
     // Every stamp on the screen, over the prints
     for (const stamp of await hero.locator('[data-vs-postmark], [data-vs-stamp]').all()) await expect(stamp).toBeVisible();
+    // Bangkok's a double rectangle, not a second oval (23 Dec 2026)
+    await expect(hero.locator('[data-vs-stamp="TH"] rect')).toHaveCount(2);
     // The cards under the top, as wide as before
     const cards = page.locator('[data-vs-content]');
     expect((await cards.boundingBox()).y).toBeGreaterThan(Math.max(...boxes.map((box) => box.y + box.height)) - 40);

@@ -69,6 +69,12 @@ describe('VsPage', () => {
     expect(hero.querySelector('[data-vs-side="left"] [data-vs-postmark="head"]')).toBeTruthy();
     expect(hero.querySelector('[data-vs-side="right"] [data-vs-postmark="air"]')).toBeTruthy();
     for (const stamp of hero.querySelectorAll('[data-vs-postmark], [data-vs-stamp]')) expect(stamp.getAttribute('class')).toContain('z-20');
+    // Not two ovals (23 Dec 2026, the user's wish: the daily landmark's mix of stamps): Bangkok's a
+    // double rectangle, São Paulo's the oval, both larger
+    expect(hero.querySelectorAll('[data-vs-stamp="TH"] rect')).toHaveLength(2);
+    expect(hero.querySelector('[data-vs-stamp="TH"]').textContent).toContain('03 JAN 2020');
+    expect(hero.querySelector('[data-vs-stamp="BR"] rect')).toBeNull();
+    for (const code of ['BR', 'TH']) expect(hero.querySelector(`[data-vs-stamp="${code}"]`).getAttribute('class')).toContain('sm:w-[46%]');
   });
 
   // 21 Dec 2026, the user's wish: "need the back to map page cta at the bottom of this page"

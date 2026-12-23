@@ -17,7 +17,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(547)
-PL = Plan(0.034, origin=(0.0, 0.0))
+PL = Plan(0.038, origin=(0.0, 0.0))
 S = PL.S
 K = Kit(PL)
 
@@ -55,9 +55,14 @@ def inside(u, v, margin):
 FRAME = math.atan2(N2(1.0, 0.0)[1], N2(1.0, 0.0)[0])                 # the u axis's angle on the tile
 
 # ------------------------------------------------------------------ materials: brick in long courses, a different batch on each part
-M['rvBrick'] = cavity(ashlar('rvBrick', '#a8714f', '#8f5f43', '#946347', 1.5, 0.3, S, rough=0.86), 0.02, 0.45)
-M['rvBrick2'] = cavity(ashlar('rvBrick2', '#b47f5b', '#98694c', '#a36f4f', 1.4, 0.28, S, rough=0.86), 0.02, 0.45)
-M['rvBrick3'] = cavity(ashlar('rvBrick3', '#9a6447', '#80533b', '#8c5b40', 1.5, 0.3, S, rough=0.86), 0.02, 0.45)
+def brick(name, base, vary):
+    """Brick in long low Roman courses: the courses' shadow lines, and the tone drifting from patch to patch."""
+    return cavity(banded(material(name, base, 0.86, vary=vary, vary_scale=1.0 / (2.2 * S)), 'Z', 0.628 / (0.42 * S), strength=0.18), 0.02, 0.45)
+
+
+M['rvBrick'] = brick('rvBrick', '#a8714f', '#8a563a')
+M['rvBrick2'] = brick('rvBrick2', '#b5805c', '#98633f')
+M['rvBrick3'] = brick('rvBrick3', '#98634a', '#7c4c35')
 M['rvTrim'] = cavity(material('rvTrim', '#8a573d', 0.85, vary='#7b4d36', vary_scale=1.0 / (1.5 * S), bump=0.2, bump_scale=1.0 / (0.1 * S)), 0.02, 0.5)
 M['rvTile'] = material('rvTile', '#b55e3a', 0.8, vary='#9e5133', vary_scale=1.0 / (1.8 * S), bump=0.4, bump_scale=1.0 / (0.12 * S))
 M['rvTile2'] = material('rvTile2', '#a65639', 0.8, vary='#bf6a44', vary_scale=1.0 / (1.2 * S), bump=0.4, bump_scale=1.0 / (0.12 * S))
@@ -87,9 +92,9 @@ NB_U, NB_V = math.cos(NA), math.sin(NA)                               # its outw
 NA_U, NA_V = -NB_V, NB_U                                              # along it, to the south
 NC = (21.6 * NB_U, 21.6 * NB_V)
 NL, NW = 15.0, 3.25
-GP = (-8.0, 31.0)                                                     # the Mausoleum of Galla Placidia
-CL = (-2.0, 18.0, -37.0, -21.0)                                       # the cloister
-CD = 4.5
+GP = (-6.0, 28.0)                                                     # the Mausoleum of Galla Placidia
+CL = (-2.0, 15.0, -34.0, -21.0)                                       # the cloister
+CD = 4.0
 
 
 def nf(a, b):
@@ -147,7 +152,7 @@ def kind(u, v):
 KINDS = ['grass', 'gravel', 'pave', 'court', 'cut']
 MATS = [M['rvGrass'], M['rvGravel'], M['rvPave'], M['rvCourt'], M['rvCut']]
 ground_tile(lambda x, y: 0.0, MATS, lambda z, nzv, x, y: KINDS.index(kind(*local(x / S, y / S))),
-            rings=220, segs=760, side=lambda z, x, y: KINDS.index('cut'), side_rows=4)
+            rings=180, segs=640, side=lambda z, x, y: KINDS.index('cut'), side_rows=4)
 
 
 # ------------------------------------------------------------------ helpers
@@ -378,6 +383,10 @@ for sgn in (-1, 1):                                                   # two lawn
             a, b = pa + (qa - pa) * k / n, pb + (qb - pb) * k / n
             if inside(*nf(a, b), 2.0):
                 K.blob('hedge', *P2(*nf(a, b)), 0.35, 0.7, 0.85)
+    for a in [a0 + 2.0 + 2.6 * k for k in range(int((a1 - a0 - 2.0) / 2.6))]:   # clipped box balls in rows across the lawn
+        for b in (13.0, 15.8, 18.6):
+            if inside(*nf(a, b), 2.0):
+                K.blob('hedge', *P2(*nf(a, b)), 0.65, 0.75, 1.0)
 
 
 def umbrella_pine(k, u, v, h, r):
@@ -389,9 +398,10 @@ def umbrella_pine(k, u, v, h, r):
     for j in range(3):
         a = lean + 2 * math.pi * j / 3
         tube(f'pineBranch{k}{j}', M['rvTrunk'], [PL.p(x + lx, y + ly, h * 0.7), PL.p(x + lx + r * 0.45 * math.cos(a), y + ly + r * 0.45 * math.sin(a), h * 0.86)], 0.2 * S)
-    for j in range(8):
-        a, rr = rng.uniform(0, 2 * math.pi), r * math.sqrt(rng.uniform(0.0, 0.55))
-        K.blob('pine', x + lx + rr * math.cos(a), y + ly + rr * math.sin(a), h * 0.9 + rng.uniform(-0.4, 0.5), r * rng.uniform(0.5, 0.65), 0.42)
+    CROWNS.append((PL.p(x + lx, y + ly, h * 0.93), r * 0.62 * S, 0.5))
+    for j in range(10):
+        a, rr = 2 * math.pi * j / 10 + rng.uniform(-0.25, 0.25), r * rng.uniform(0.45, 0.62)
+        CROWNS.append((PL.p(x + lx + rr * math.cos(a), y + ly + rr * math.sin(a), h * 0.88 + rng.uniform(-0.3, 0.3)), r * rng.uniform(0.42, 0.52) * S, 0.55))
 
 
 def cypress(u, v, h, r):
@@ -401,21 +411,22 @@ def cypress(u, v, h, r):
     for j in range(n):
         t = j / (n - 1)
         rr = r * (1.0 - 0.45 * t * t) * rng.uniform(0.85, 1.1)
-        K.blob('cypress', x + rng.uniform(-0.25, 0.25), y + rng.uniform(-0.25, 0.25), 1.2 + t * (h - 2.6), rr, 1.9)
+        CYPRESS.append((PL.p(x + rng.uniform(-0.25, 0.25), y + rng.uniform(-0.25, 0.25), 1.2 + t * (h - 2.6)), rr * S, 1.9))
 
 
-PINES = [(-34.0, -7.0), (-31.0, -20.0), (-28.0, 20.0), (-16.0, 31.0), (-4.0, 33.0), (9.0, 32.0), (23.0, 27.0), (31.0, 16.0), (12.0, -31.0),
-         (-38.0, 6.0), (36.0, -6.0)]
+CROWNS, CYPRESS = [], []
+PINES = [(-24.0, 22.0), (-13.0, 29.0), (-1.0, 32.0), (12.0, 31.0), (22.0, 24.0), (28.0, 14.0)]                 # a backdrop of pines behind
 for k, (s, d) in enumerate(PINES):
     u, v = sd(s, d)
     r = rng.uniform(4.8, 5.8)
     if inside(u, v, r + 1.0) and not blocked(u, v, 1.0):
         umbrella_pine(k, u, v, rng.uniform(13.0, 16.0), r)
-CYPRESSES = [nf(a, b) for a in (-22.0, 22.0) for b in (6.0, 10.0, 14.0)] + [(-1.0, 36.0), (3.0, 32.5), (-14.5, 22.0), (26.0, 17.5), (30.0, 13.5),
-                                                                          (21.0, -27.0), (24.0, -24.5), (-27.0, 24.0), (-24.0, 27.5)]
+CYPRESSES = [nf(-23.0, 6.0), nf(23.0, 6.0), (-1.0, 35.0), (3.0, 32.0), (26.0, 17.5), (30.0, 13.5), (21.0, -27.0), (23.5, -24.0)]
 for u, v in CYPRESSES:
     if inside(u, v, 3.0) and not blocked(u, v, -1.0):
         cypress(u, v, rng.uniform(11.0, 14.5), rng.uniform(1.2, 1.6))
+blob_cloud('pineCrowns', M['rvPine'], CROWNS, subdivisions=2)
+blob_cloud('cypresses', M['rvCypress'], CYPRESS, subdivisions=2)
 
 # benches and lamps along the walks
 for line in PATHS:
@@ -430,7 +441,7 @@ for line in PATHS:
 # ------------------------------------------------------------------ visitors
 SPOTS = []
 for _ in range(1600):
-    if len(SPOTS) >= 58:
+    if len(SPOTS) >= 50:
         break
     u, v = rng.uniform(-40.0, 40.0), rng.uniform(-40.0, 40.0)
     if not inside(u, v, 3.0):

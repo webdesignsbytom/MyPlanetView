@@ -207,7 +207,7 @@ def presence(phi):
 
 
 def passness(phi):
-    return sst(0.12, 0.05, dang(phi, PASS))
+    return sst(0.14, 0.07, dang(phi, PASS))
 
 
 def outer(phi):
@@ -331,10 +331,11 @@ def surf():
     verts = {}
 
     def vert(q):
+        q = (q[0] % NP, q[1])
         if q not in verts:
-            phi, d = phis[q[0] % NP], ds[q[1]]
+            phi, d = phis[q[0]], ds[q[1]]
             x, y = at_ring(phi, outer(phi) - 0.3 - d)
-            verts[q] = bm.verts.new(PL.p(x, y, 0.03 + height(phi, d) * sst(0.0, 0.35, cov[(q[0] % NP, q[1])])))
+            verts[q] = bm.verts.new(PL.p(x, y, 0.03 + height(phi, d) * sst(0.0, 0.35, cov[q])))
         return verts[q]
     for i in range(NP):
         for j in range(ND - 1):
@@ -388,7 +389,7 @@ PALMS = []
 for _ in range(20000):
     X, Y = rng.uniform(-24.0, 24.0), rng.uniform(-24.0, 24.0)
     u, phi = ring(X, Y)
-    if len(PALMS) > 44 or H(X, Y) < 0.55 or PL.r(X, Y) > PL.reach - 3.6 or noise.noise((X / 6.0, Y / 6.0, 9.0)) < -0.2 \
+    if len(PALMS) > 44 or H(X, Y) < 0.55 or PL.r(X, Y) > PL.reach - 5.2 or noise.noise((X / 6.0, Y / 6.0, 9.0)) < -0.2 \
             or (near_side(phi) and rng.random() < 0.7) or any(math.hypot(X - px, Y - py) < 2.6 for px, py in PALMS):
         continue
     PALMS.append((X, Y))
@@ -537,14 +538,15 @@ n = math.hypot(hx, hy)
 hx, hy = hx / n, hy / n
 sc = 1.8
 prof = (0.04, 0.16, 0.24, 0.26, 0.22, 0.15, 0.08, 0.05)
-spine = [(sx + hx * (0.5 - k / 7) * 1.7 * sc, sy + hy * (0.5 - k / 7) * 1.7 * sc, -0.22) for k in range(8)]
+spine = [(sx + hx * (0.5 - k / 7) * 1.7 * sc, sy + hy * (0.5 - k / 7) * 1.7 * sc, -0.55) for k in range(8)]
 limb('shark', M['phShark'], [PL.p(*p) for p in spine], [r * sc for r in prof], segs=10)
 mx, my, _ = spine[3]
-fin(FINS, [(mx + hx * 0.15 * sc, my + hy * 0.15 * sc, -0.1), (mx - hx * 0.3 * sc, my - hy * 0.3 * sc, -0.1), (mx - hx * 0.3 * sc, my - hy * 0.3 * sc, 0.42 * sc)])
-TIPS = bmesh.new()
-fin(TIPS, [(mx - hx * 0.22 * sc, my - hy * 0.22 * sc, 0.3 * sc), (mx - hx * 0.3 * sc, my - hy * 0.3 * sc, 0.3 * sc), (mx - hx * 0.3 * sc, my - hy * 0.3 * sc, 0.43 * sc)])
+fin(FINS, [(mx + hx * 0.15 * sc, my + hy * 0.15 * sc, -0.2), (mx - hx * 0.3 * sc, my - hy * 0.3 * sc, -0.2), (mx - hx * 0.3 * sc, my - hy * 0.3 * sc, 0.42 * sc)])
+TIPS = bmesh.new()                                                # its fin's black tip, wrapping the fin a hair proud of it
+tip = [(mx - hx * 0.21 * sc, my - hy * 0.21 * sc, 0.3 * sc), (mx - hx * 0.31 * sc, my - hy * 0.31 * sc, 0.3 * sc), (mx - hx * 0.31 * sc, my - hy * 0.31 * sc, 0.44 * sc)]
+add_prism(TIPS, [TIPS.verts.new(PL.p(x - 0.015, y - 0.015, z)) for x, y, z in tip], [TIPS.verts.new(PL.p(x + 0.055, y + 0.055, z)) for x, y, z in tip])
 tx, ty, _ = spine[-1]
-fin(FINS, [(tx, ty, -0.22), (tx - hx * 0.35 * sc, ty - hy * 0.35 * sc, 0.12), (tx - hx * 0.2 * sc, ty - hy * 0.2 * sc, -0.22), (tx - hx * 0.3 * sc, ty - hy * 0.3 * sc, -0.55)])
+fin(FINS, [(tx, ty, -0.55), (tx - hx * 0.35 * sc, ty - hy * 0.35 * sc, -0.21), (tx - hx * 0.2 * sc, ty - hy * 0.2 * sc, -0.55), (tx - hx * 0.3 * sc, ty - hy * 0.3 * sc, -0.88)])
 for j in range(6):                                                # the ripple where its fin cuts the surface
     SPLASH.append((PL.p(mx - hx * (0.2 + 0.25 * j) * sc + (j % 2 - 0.5) * 0.3 * hy, my - hy * (0.2 + 0.25 * j) * sc - (j % 2 - 0.5) * 0.3 * hx, 0.02),
                    0.2 * S, 0.3))

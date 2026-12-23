@@ -436,8 +436,10 @@ class _River:
         theta, y, ys = rng.uniform(0.0, 2 * math.pi), 0.0, []
         for k in range(len(ctrl)):
             s = k * ds0
-            theta += 2 * math.pi * ds0 / (lam0 * (1.0 + 0.6 * _nz(s / (2.0 * lam0), seed, 1.7)))
-            ang = max(-1.3, min(1.3, omega * (0.75 + 0.8 * _nz(s / (1.5 * lam0), seed, 4.1)) * math.sin(theta + 0.6 * _nz(s / lam0, seed, 5.3))))
+            theta += 2 * math.pi * ds0 / (lam0 * max(0.45, 1.0 + 0.9 * _nz(s / (0.9 * lam0), seed, 1.7)))
+            om = omega * max(0.15, 0.7 + 1.1 * _nz(s / (0.8 * lam0), seed, 4.1))
+            sk = 0.35 * _nz(s / (1.2 * lam0), seed, 6.2)                 # bends skewed up or down the valley, or fattened
+            ang = max(-1.35, min(1.35, om * math.sin(theta) + om ** 3 * sk * math.sin(3 * theta)))
             y += math.tan(ang) * ds0
             ys.append(y)
         mean = _smooth(ys, max(1, int(lam0 / ds0 / 2)))
@@ -923,16 +925,47 @@ class _Mountain:
         self.c, self.R, self.Hh, self.seed, self.snowline = (cx, cy), radius, height, seed, snowline
         self.rmax = radius * 1.2
         self.ribs = ribs
-        # the arêtes: three to five crests running down from the summit at uneven angles and lengths,
-        # one with a shoulder summit on it; the faces fall from them and meet in couloirs between
-        n = rng.choice((3, 4, 4, 5))
-        a0 = rng.uniform(0.0, 2 * math.pi)
-        self.ar = []
-        for i in range(n):
-            a = a0 + 2 * math.pi * (i + rng.uniform(-0.3, 0.3)) / n
-            self.ar.append((math.cos(a), math.sin(a), radius * rng.uniform(0.7, 1.0), rng.uniform(0.04, 0.2),
-                            (rng.uniform(0.35, 0.55), rng.uniform(0.06, 0.14) if i == 0 else 0.0),
-                            height / (0.7 * radius) * rng.uniform(0.85, 1.15), i))
+        # the ridges: a main crest, bent, its summit off-centre and a shoulder summit along it, and spurs
+        # (arêtes) branching off it to both sides, each kinked, falling to the foot; the faces fall from
+        # every ridge and meet in couloirs between them
+        slope = height / (0.55 * radius)
+        ua = rng.uniform(0.0, 2 * math.pi)
+        ux, uy = math.cos(ua), math.sin(ua)
+        main = []
+        for k, (u, hgt) in enumerate(zip((-0.62, -0.2, 0.22, 0.6), rng.choice(((0.5, 0.82, 1.0, 0.55), (0.55, 1.0, 0.78, 0.48))))):
+            v = rng.uniform(-0.14, 0.14) * radius
+            main.append((cx + u * radius * ux - v * uy, cy + u * radius * uy + v * ux, hgt * height))
+        self.segs = []
+
+        def seg(p0, p1, i):
+            self.segs.append((p0[0], p0[1], p1[0], p1[1], p0[2], p1[2], slope * rng.uniform(0.85, 1.15), i))
+        for k in range(3):
+            seg(main[k], main[k + 1], k)
+        n = 3
+        for end, prev in ((main[0], main[1]), (main[-1], main[-2])):       # the crest running on down at each end
+            dx, dy = end[0] - prev[0], end[1] - prev[1]
+            L = math.hypot(dx, dy) or 1.0
+            tip = (end[0] + 0.45 * radius * dx / L, end[1] + 0.45 * radius * dy / L, 0.06 * height)
+            seg(end, tip, n)
+            n += 1
+        side = rng.choice((-1.0, 1.0))
+        for k in range(1, 3):
+            for frac in (0.0, 0.5):                                       # spurs from the crest's turns and middles, sides alternating
+                (x0, y0, h0), (x1, y1, h1) = main[k], main[k + 1]
+                if frac and rng.random() < 0.35:
+                    continue
+                bx, by, bh = x0 + (x1 - x0) * frac, y0 + (y1 - y0) * frac, h0 + (h1 - h0) * frac
+                side = -side
+                a = math.atan2(uy, ux) + side * (math.pi / 2 + rng.uniform(-0.55, 0.55))
+                L = radius * rng.uniform(0.5, 0.85)
+                kink = (bx + 0.5 * L * math.cos(a), by + 0.5 * L * math.sin(a), bh * rng.uniform(0.45, 0.6))
+                a += rng.uniform(-0.45, 0.45)
+                tip = (kink[0] + 0.5 * L * math.cos(a), kink[1] + 0.5 * L * math.sin(a), 0.05 * height)
+                seg((bx, by, bh), kink, n)
+                seg(kink, tip, n + 1)
+                n += 2
+        a = rng.uniform(0.0, 2 * math.pi)                                 # the rock's beds dip one way: ledges across the faces
+        self.dip = (0.7 * height / radius * math.cos(a), 0.7 * height / radius * math.sin(a))
         self.i_rock = land.mat(scenery_rock(_uid('scPeakRock'), rock[0], scale=0.12, bump=0.7))
         self.i_rock2 = land.mat(scenery_rock(_uid('scPeakRock'), rock[1], scale=0.12, bump=0.7))
         self.i_snow = land.mat(material(_uid('scSnow'), snow, 0.6, vary=_shade(snow, 0.95), vary_scale=20.0, bump=0.15, bump_scale=200.0, sss=0.08))
@@ -947,13 +980,16 @@ class _Mountain:
             return 0.0, 0.0
         sd, H = self.seed, self.Hh
         best, bg = -1e9, 0.0
-        for ux, uy, L, end, (ts, hs), slope, i in self.ar:
-            along = dx * ux + dy * uy
-            t = max(0.0, min(1.0, along / L))
-            d = math.hypot(dx - t * L * ux, dy - t * L * uy)
-            a = t * L
-            crest = H * ((1.0 - t) ** 1.3 * (1.0 - end) + end * (1.0 - t)) + H * hs * math.exp(-((t - ts) / 0.12) ** 2)
-            crest += 0.05 * H * ((1.0 - abs(_nz(a * 9.0, i, sd + 50.0))) ** 2 - 0.45) * sst(0.1, 0.3, t)   # towers and notches
+        for x0, y0, x1, y1, h0, h1, slope, i in self.segs:
+            sx, sy = x1 - x0, y1 - y0
+            L2 = sx * sx + sy * sy
+            t = max(0.0, min(1.0, ((x - x0) * sx + (y - y0) * sy) / L2))
+            d = math.hypot(x - x0 - t * sx, y - y0 - t * sy)
+            crest = h0 + (h1 - h0) * t
+            if crest - 1.4 * slope * d < max(best, -0.08 * H):
+                continue                                                  # well below another face: skip the noise
+            a = t * math.sqrt(L2)
+            crest += 0.05 * H * ((1.0 - abs(_nz(a * 9.0, i, sd + 50.0))) ** 2 - 0.45) * sst(0.15, 0.4, crest / H)   # towers and notches
             w = 0.012 + 0.02 * sst(-0.2, 0.3, _nz(a * 5.0, i, sd + 51.0))
             p = d if d > w else d * d / (2 * w) + w / 2                   # the crest rounded under its snow
             rib = 0.28 * _nz(a / self.R * 1.2 * self.ribs, d * 3.0, sd + 52.0 + i) + 0.12 * _nz(a * 40.0, d * 8.0, sd + 53.0 + i)
@@ -965,9 +1001,10 @@ class _Mountain:
         z *= 1.0 - sst(0.85 * self.rmax, self.rmax, rho)
         if z <= 0.0:
             return 0.0, 0.0
-        f = (z + 0.035 * H * _nz(x * 5.0, y * 5.0, sd + 4.0)) / (0.13 * H)   # bands of cliff, shelves between them
+        # ledges where the dipping beds cross the faces, in patches: shelves for the snow, never rings round the peak
+        f = (z + self.dip[0] * dx + self.dip[1] * dy + 0.03 * H * _nz(x * 5.0, y * 5.0, sd + 4.0)) / (0.11 * H)
         fr = f - math.floor(f)
-        z += 0.05 * H * (sst(0.5, 0.82, fr) - fr) * sst(0.06, 0.16, z / H) * (0.6 + 0.4 * sst(-0.3, 0.3, _nz(x * 3.0, y * 3.0, sd + 5.0)))
+        z += 0.045 * H * (sst(0.5, 0.82, fr) - fr) * sst(0.08, 0.2, z / H) * sst(-0.05, 0.25, _nz(x * 3.5, y * 3.5, sd + 5.0))
         z += 0.006 * H * _nz(x * 28.0, y * 28.0, sd + 6.0) * sst(0.0, 0.1, z / H)
         return max(0.0, z), bg
 

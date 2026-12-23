@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { test, expect, openMap, openTool, expectStats, watchForWords, HOME_SHARE_CODE, MOCK_STORE_KEY, signOut, goInApp, sharedMapReady } from './fixtures.js';
 import { COUNTRIES } from '../../src/utils/map/countries.js';
+import { LANDMARK_MODELS } from '../../src/utils/map/landmarkModels.js';
 import AQ_MAP from '../../src/utils/map/countryMaps/AQ.js';
 import XN_MAP from '../../src/utils/map/countryMaps/XN.js';
 
@@ -215,15 +216,31 @@ test('the models remade in the high-quality look are drawn as dioramas, each bas
   const map = await openCountryMap(page, 'United Kingdom');
   const bigBen = await expectModelOn(map, 'big-ben', 'GB-WSM');
   const castle = await expectModelOn(map, 'edinburgh-castle', 'GB-EDH');
-  // A model not remade yet (Caernarfon Castle was)
-  const lakes = await expectModelOn(map, 'lake-district', 'GB-CMA');
   await expect(bigBen).toHaveAttribute('data-landmark-model-hq', '');
   await expect(castle).toHaveAttribute('data-landmark-model-hq', '');
-  await expect(lakes).not.toHaveAttribute('data-landmark-model-hq');
   const [tower, fortress] = await Promise.all([bigBen.locator('image').boundingBox(), castle.locator('image').boundingBox()]);
   expect(Math.abs(tower.width - fortress.width) / fortress.width).toBeLessThan(0.05);
   // Big Ben's clock tower stands taller than the castle on its rock
   expect(tower.height).toBeGreaterThan(fortress.height);
+});
+
+// A model not remade yet keeps the toon look: picked from the models list as the test runs, the
+// first still in it that's drawn on a country with a map of its own. It used to be the Lake
+// District, named here, which broke CI once it was remade (23 Dec 2026, audit 3); every UK model
+// is remade now. Once none is left in the old look, there's nothing to check.
+const NAME_BY_CODE = new Map(COUNTRIES.map((place) => [place.code, place.name]));
+const hasOwnMap = (code) => fs.existsSync(new URL(`../../src/utils/map/countryMaps/${code}.js`, import.meta.url));
+const OLD_LOOK = LANDMARK_MODELS.filter((model) => !model.hq && model.onMap !== false)
+  .map((model) => ({ id: model.id, code: model.maps.find((code) => NAME_BY_CODE.has(code) && hasOwnMap(code)) }))
+  .find((model) => model.code);
+
+test('a model not remade yet is still drawn in the toon look', async ({ page }) => {
+  test.skip(!OLD_LOOK, 'every model has been remade in the high-quality look');
+  await openMap(page);
+  const map = await openCountryMap(page, NAME_BY_CODE.get(OLD_LOOK.code));
+  const model = map.locator(`[data-landmark-model="${OLD_LOOK.id}"]`);
+  await expect(model.locator('image')).toBeVisible();
+  await expect(model).not.toHaveAttribute('data-landmark-model-hq');
 });
 
 test('the Eiffel Tower stands on Paris on France’s own map, taller than the map’s model height', async ({ page }) => {
