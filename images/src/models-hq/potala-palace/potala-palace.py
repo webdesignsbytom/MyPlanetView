@@ -212,25 +212,26 @@ def flight(xa, za, xb, zb, yf, z0, solid=False):
 
 # ------------------------------------------------------------------ the palace, block by block, wings to the middle
 STAIR_PEOPLE = []
-block('white', -138.0, -118.0, 2.0, 24.0)
-W1 = -10.0
-block('white', -118.0, -48.0, W1, 34.0)
-block('white', -98.0, -48.0, 6.0, 46.0, zmin=35.5)
-C_TOP = block('white', -48.0, 48.0, -14.0, 40.0)
-block('white', -48.0, -34.0, 8.0, 50.0, zmin=41.5)
-block('white', 34.0, 48.0, 8.0, 50.0, zmin=41.5)
-E1 = -8.0
-block('white', 48.0, 120.0, E1, 40.0)
-EB = block('white', 52.0, 102.0, 6.0, 55.0, frieze_gold=True, zmin=41.5)
-block('white', 120.0, 136.0, 2.0, 26.0)
-RT = block('red', -34.0, 34.0, 2.0, 68.0, frieze_gold=True, banners=False, zmin=41.5)
-for x in range(-28, 32, 8):
-    gyaltsen(x, RT[0][1] + 0.8, 68.9, gilt=False)
+block('white', -142.0, -120.0, -4.0, 40.0)
+W1 = -16.0
+block('white', -120.0, -50.0, W1, 50.0)
+block('white', -100.0, -50.0, 4.0, 62.0, zmin=51.5)
+C_TOP = block('white', -50.0, 50.0, -28.0, 52.0)
+block('white', -50.0, -36.0, 8.0, 68.0, zmin=53.5)
+block('white', 36.0, 50.0, 8.0, 68.0, zmin=53.5)
+E1 = -14.0
+block('white', 50.0, 124.0, E1, 54.0)
+EB = block('white', 54.0, 106.0, 4.0, 74.0, frieze_gold=True, zmin=55.5)
+block('white', 124.0, 142.0, -4.0, 42.0)
+RT = block('red', -36.0, 36.0, 2.0, 96.0, frieze_gold=True, banners=False, zmin=53.5, clear_mid=10.0)
+for x in range(-30, 34, 8):
+    gyaltsen(x, RT[0][1] + 0.8, 96.9, gilt=False)
 for cx in (RT[0][0] + 0.9, RT[1][0] - 0.9):
-    gyaltsen(cx, RT[0][1] + 0.9, 68.9, gilt=True)
-for zw in (44.0, 50.0, 56.0):                                                                      # the Red Palace's great windows in the middle
+    gyaltsen(cx, RT[0][1] + 0.9, 96.9, gilt=True)
+RZ0 = ground(0.0, 1.0)
+for zw in (62.0, 69.0, 76.0, 83.0):                                                                # the Red Palace's great windows in the middle
     for x in (-5.5, 0.0, 5.5):
-        yy = 2.0 + BAT * (zw + 1.6 - ground(0.0, 1.0)) - 0.06
+        yy = 2.0 + BAT * (zw + 1.6 - RZ0) - 0.06
         K.opening('frame', x, yy, zw - 0.3, 3.6, 3.8, 0.0, -1.0, 'trap', 0.5)
         K.opening('glass', x, yy, zw, 2.6, 3.2, 0.0, -1.0, 'rect', 0.6)
 
@@ -256,39 +257,45 @@ def golden_hall(cx, cy, w, d, z, rise):
     K.box('gold', cx - 0.1, cy - 0.1, cx + 0.1, cy + 0.1, zr, zr + 2.6)
 
 
-for cx, cy, w, d, rise in ((-15.0, 30.0, 10.0, 8.0, 4.2), (0.0, 33.0, 12.0, 9.0, 4.8), (15.0, 30.0, 10.0, 8.0, 4.2), (-22.0, 17.0, 7.0, 6.0, 3.2), (22.0, 17.0, 7.0, 6.0, 3.2)):
-    golden_hall(cx, cy, w, d, 68.9, rise)
-golden_hall(77.0, 30.0, 9.0, 7.0, 55.9, 3.6)
-for z0w, sx, yf in ((ground(80.0, E1 - 1.0), 1, E1), (ground(-80.0, W1 - 1.0), -1, W1)):      # the great stairways, zigzagging up both wings
-    top = 37.0 if sx > 0 else 31.5
-    STAIR_PEOPLE += flight(sx * 116.0, z0w + 1.0, sx * 74.0, 16.0, yf, z0w, solid=True)
-    STAIR_PEOPLE += flight(sx * 76.0, 16.0, sx * 113.0, 26.5, yf, z0w)
-    STAIR_PEOPLE += flight(sx * 111.0, 26.5, sx * 80.0, top, yf, z0w)
+for cx, cy, w, d, rise in ((-15.0, 30.0, 10.0, 8.0, 4.2), (0.0, 33.0, 12.0, 9.0, 4.8), (15.0, 30.0, 10.0, 8.0, 4.2), (-24.0, 18.0, 7.0, 6.0, 3.2), (24.0, 18.0, 7.0, 6.0, 3.2)):
+    golden_hall(cx, cy, w, d, 96.9, rise)
+golden_hall(80.0, 30.0, 9.0, 7.0, 74.9, 3.6)
+for sx, yf, zt in ((1, E1, 54.0), (-1, W1, 50.0)):                                                 # the great stairways, zigzagging up both wings
+    z0w = ground(sx * 88.0, yf - 1.0)
+    lv = [z0w + 1.0 + (zt - 7.0 - z0w) * t for t in (0.0, 0.34, 0.67, 1.0)]
+    STAIR_PEOPLE += flight(sx * 118.0, lv[0], sx * 62.0, lv[1], yf, z0w, solid=True)
+    STAIR_PEOPLE += flight(sx * 64.0, lv[1], sx * 115.0, lv[2], yf, z0w)
+    STAIR_PEOPLE += flight(sx * 113.0, lv[2], sx * 68.0, lv[3], yf, z0w)
 
 # ------------------------------------------------------------------ boulders on the hill's slopes
 ROCKS = bmesh.new()
-for _ in range(70):
-    x, y = rng.uniform(-175.0, 175.0), rng.uniform(-20.0, 140.0)
-    if (abs(x) < 140.0 and y < 48.0) or PL.r(x, y) > REACH - 6.0:
+n_rocks = 0
+for _ in range(900):
+    x, y = rng.uniform(-158.0, 158.0), rng.uniform(-50.0, 190.0)
+    if PL.r(x, y) > REACH - 8.0 or any(a <= x <= c and b <= y <= d for a, b, c, d in FOOT):
         continue
-    r = rng.uniform(1.5, 4.0)
     z = ground(x, y)
+    if z < 3.5:
+        continue
+    r = rng.uniform(1.5, 4.2)
     geom = bmesh.ops.create_icosphere(ROCKS, subdivisions=1, radius=r * S, matrix=Matrix.Translation(PL.p(x, y, z + r * 0.2)) @ Matrix.Rotation(rng.uniform(0, 6.3), 4, 'Z'))
     for v in geom['verts']:
         v.co.x += rng.uniform(-0.3, 0.3) * r * S
         v.co.y += rng.uniform(-0.3, 0.3) * r * S
         v.co.z = PL.p(0, 0, z).z + (v.co.z - PL.p(0, 0, z).z) * 0.55
+    n_rocks += 1
+    if n_rocks >= 140:
+        break
 finish('ptBoulders', ROCKS, MATS_K['rock'], smooth_sides=False)
 
 # ------------------------------------------------------------------ the Shöl: its wall, corner towers and gates, its houses
-SW = -60.0
-for x0, y0, x1, y1 in ((-128.0, SW - 3.0, 128.0, SW), (-128.0, SW - 3.0, -125.0, -16.0), (125.0, SW - 3.0, 128.0, -16.0)):
+for x0, y0, x1, y1 in ((-WX, SW - 3.0, WX, SW), (-WX, SW - 3.0, -WX + 3.0, -44.0), (WX - 3.0, SW - 3.0, WX, -44.0)):
     K.box('white', x0, y0, x1, y1, -0.5, 9.0)
     K.band('penbey', rect(x0, y0, x1, y1), 7.6, 8.6, 0.15)
 for sx in (-1, 1):
-    loft('white', [(rect(sx * 128.0 - 6.0, SW - 7.5, sx * 128.0 + 6.0, SW + 4.5), -0.5), (rect(sx * 128.0 - 4.8, SW - 6.3, sx * 128.0 + 4.8, SW + 3.3), 12.0)])
-    K.band('penbey', rect(sx * 128.0 - 4.8, SW - 6.3, sx * 128.0 + 4.8, SW + 3.3), 10.0, 11.4, 0.2)
-for gx, gw, gh in ((0.0, 16.0, 15.0), (-70.0, 9.0, 11.0), (70.0, 9.0, 11.0)):
+    loft('white', [(rect(sx * WX - 6.0, SW - 7.5, sx * WX + 6.0, SW + 4.5), -0.5), (rect(sx * WX - 4.8, SW - 6.3, sx * WX + 4.8, SW + 3.3), 12.0)])
+    K.band('penbey', rect(sx * WX - 4.8, SW - 6.3, sx * WX + 4.8, SW + 3.3), 10.0, 11.4, 0.2)
+for gx, gw, gh in ((0.0, 16.0, 15.0), (-50.0, 9.0, 11.0), (50.0, 9.0, 11.0)):
     loft('white', [(rect(gx - gw / 2 - 1.0, SW - 9.0, gx + gw / 2 + 1.0, SW + 3.0), -0.5), (rect(gx - gw / 2, SW - 8.0, gx + gw / 2, SW + 2.0), gh)])
     K.band('penbey', rect(gx - gw / 2, SW - 8.0, gx + gw / 2, SW + 2.0), gh - 2.6, gh - 0.8, 0.2)
     K.band('white', offset_outline(rect(gx - gw / 2, SW - 8.0, gx + gw / 2, SW + 2.0), -0.5), gh, gh + 0.8, 0.5)
@@ -300,14 +307,14 @@ for gx, gw, gh in ((0.0, 16.0, 15.0), (-70.0, 9.0, 11.0), (70.0, 9.0, 11.0)):
         golden_hall(0.0, SW - 3.0, 7.0, 5.0, gh + 0.8, 2.6)
 OCC = []
 for _ in range(900):
-    w, d = rng.uniform(8.0, 15.0), rng.uniform(7.0, 11.0)
-    cx, cy = rng.uniform(-118.0, 118.0), rng.uniform(SW + 4.0 + d / 2, -20.0 - d / 2)
-    if abs(cx) < 6.0 + w / 2 or abs(cy + 37.0) < 3.6 + d / 2 or ground(cx, cy + d / 2 + 2.0) > 7.0:
+    w, d = rng.uniform(8.0, 15.0), rng.uniform(7.0, 9.4)
+    cx, cy = rng.uniform(-WX + 4.0 + w / 2, WX - 4.0 - w / 2), rng.uniform(SW + 3.5 + d / 2, -46.0 - d / 2)
+    if abs(cx) < 6.0 + w / 2 or abs(abs(cx) - 50.0) < 5.0 + w / 2 or abs(cy + 64.0) < 3.6 + d / 2 or ground(cx, cy + d / 2 + 2.0) > 6.0:
         continue
     if any(abs(cx - ox) < (w + ow) / 2 + 1.4 and abs(cy - oy) < (d + od) / 2 + 1.4 for ox, oy, ow, od in OCC):
         continue
     OCC.append((cx, cy, w, d))
-    if len(OCC) >= 46:
+    if len(OCC) >= 40:
         break
 for cx, cy, w, d in OCC:
     h, role = rng.uniform(6.0, 10.0), rng.choice(('white', 'white', 'white', 'ochre'))
@@ -322,7 +329,7 @@ for cx, cy, w, d in OCC:
             K.opening('glass', xx, cy - d / 2, zg + 1.45 + 3.3 * f, 1.0, 1.4, 0.0, -1.0, 'rect', 0.45)
 
 # ------------------------------------------------------------------ the square: the chorten, the incense burners, the prayer wheel galleries, poplars
-CX, CY = -62.0, -98.0                                                                              # the white chorten
+CX, CY = -34.0, -104.0                                                                              # the white chorten
 K.box('white', CX - 6.5, CY - 6.5, CX + 6.5, CY + 6.5, -0.3, 1.4)
 K.box('white', CX - 5.2, CY - 5.2, CX + 5.2, CY + 5.2, 1.4, 2.8)
 K.box('white', CX - 4.0, CY - 4.0, CX + 4.0, CY + 4.0, 2.8, 4.1)
@@ -336,14 +343,14 @@ for k in range(9):
 K.blob('gold', CX, CY, 17.4, 0.55, 1.0)
 K.blob('gold', CX, CY, 18.2, 0.35, 1.6)
 for sx in (-1, 1):                                                                                 # incense burners, their smoke
-    bx, by = sx * 17.0, -72.0
+    bx, by = sx * 17.0, -92.0
     drum('whiteR', bx, by, 1.6, -0.2, 1.4)
     K.blob('white', bx, by, 2.4, 1.5, 1.0)
     drum('whiteR', bx, by, 0.5, 3.4, 4.4)
     for k in range(5):
         K.blob('smoke', bx + 0.6 * k, by + 0.3 * k, 5.2 + 1.5 * k, 0.9 + 0.35 * k, 1.2)
 GY0 = SW - 5.0
-for xa, xb in ((22.0, 62.0), (79.0, 112.0), (-62.0, -22.0), (-112.0, -79.0)):                                                     # the galleries of prayer wheels along the wall
+for xa, xb in ((12.0, 43.0), (57.0, 76.0), (-43.0, -12.0), (-76.0, -57.0)):                                                     # the galleries of prayer wheels along the wall
     K.box('roof', xa - 0.6, GY0 - 3.6, xb + 0.6, SW - 3.0, 3.2, 3.7)
     for k in range(int((xb - xa) / 3.0) + 1):
         x = xa + 3.0 * k
@@ -351,11 +358,11 @@ for xa, xb in ((22.0, 62.0), (79.0, 112.0), (-62.0, -22.0), (-112.0, -79.0)):   
     for k in range(int((xb - xa) / 1.5)):
         drum('wheel', xa + 0.75 + 1.5 * k, GY0 - 0.6, 0.52, 0.6, 2.0, segs=10)
 TREES = []
-for cx, cy, n in ((-150.0, -80.0, 4), (-140.0, -128.0, 5), (150.0, -86.0, 4), (138.0, -130.0, 5), (-102.0, -146.0, 3), (100.0, -150.0, 3), (-160.0, -40.0, 3), (162.0, -42.0, 3)):
+for cx, cy, n in ((-104.0, -66.0, 5), (106.0, -64.0, 5), (-114.0, -46.0, 4), (116.0, -44.0, 4), (-124.0, -28.0, 3), (126.0, -26.0, 3)):
     for _ in range(n):
         x, y = cx + rng.uniform(-8.0, 8.0), cy + rng.uniform(-8.0, 8.0)
-        if PL.r(x, y) < REACH - 5.0:
-            TREES.append((x, y, rng.uniform(13.0, 17.0)))
+        if PL.r(x, y) < REACH - 7.0:
+            TREES.append((x, y, rng.uniform(11.0, 15.0)))
 mb = bpy.data.metaballs.new('ptPoplars')
 mb.resolution = mb.render_resolution = 0.0022
 for x, y, h in TREES:
@@ -377,14 +384,17 @@ for role, bm in DRUMS.items():
 K.build(MATS_K, 'pt')
 spots = [s_ for s_ in STAIR_PEOPLE]
 for _ in range(70):                                                                                # walking the kora along the wall and through the square
-    x, y = rng.uniform(-125.0, 125.0), rng.uniform(-76.0, -66.0)
+    x, y = rng.uniform(-WX, WX), rng.uniform(SW - 12.0, SW - 9.0)
     spots.append((x, y, ground(x, y)))
-for _ in range(70):
-    x, y = rng.uniform(-130.0, 130.0), rng.uniform(-150.0, -78.0)
-    if math.hypot(x - CX, y - CY) > 9.0:
+for _ in range(110):
+    x, y = rng.uniform(-100.0, 100.0), rng.uniform(-125.0, SW - 12.0)
+    if math.hypot(x - CX, y - CY) > 9.0 and PL.r(x, y) < REACH - 5.0:
         spots.append((x, y, ground(x, y)))
-for _ in range(18):
-    x, y = rng.uniform(-3.0, 3.0), rng.uniform(-56.0, -20.0)
+for _ in range(40):
+    x, y = rng.choice((0.0, -50.0, 50.0)) + rng.uniform(-2.5, 2.5), rng.uniform(SW + 2.0, -46.0)
+    spots.append((x, y, ground(x, y)))
+for _ in range(16):
+    x, y = rng.uniform(-WX + 4.0, WX - 4.0), rng.uniform(-66.0, -62.0)
     spots.append((x, y, ground(x, y)))
 K.people(spots, PL.people_scale(1.5), seed=1645)
 

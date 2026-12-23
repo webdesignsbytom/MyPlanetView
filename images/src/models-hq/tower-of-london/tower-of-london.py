@@ -314,7 +314,7 @@ battlements(WTO, 25.5, 'wt')
 K.merlons([(x1 + 6.15 * math.cos(a), -5.5 + 6.15 * math.sin(a)) for a in [-math.pi / 2 + math.pi * k / 10 for k in range(11)]], 25.5,
           closed=False, w=0.95, h=1.2, step=1.9, depth=0.7, role='wt')
 for nx, ny, us in ((0, -1, (-3.0, 6.0, 15.0)), (-1, 0, (-4.0, 4.0, 12.0)), (0, 1, (-3.0, 6.0, 15.0)), (1, 0, (4.0, 12.0))):
-    fx, fy = (x0 if nx < 0 else x1 if nx > 0 else 0.0), (y0 if ny < 0 else y1 if ny > 0 else 0.0)
+    fx, fy = (x0 if nx < 0 else x1), (y0 if ny < 0 else y1)
     for u in us:                                                        # the pilaster buttresses
         bx, by = (u, fy) if ny else (fx, u)
         K.relief('caen', bx, by, nx, ny, -0.2, 0.6, [(-1.2, -0.3), (1.2, -0.3), (1.2, 25.5), (-1.2, 25.5)])
@@ -332,9 +332,6 @@ for cx, cy in ((x0, y0), (x0, y1), (x1, y0)):                           # the sq
     K.solid('wt', t, -0.3, 30.5)
     K.band('caen', t, 25.3, 25.8, 0.2)
     battlements(t, 30.5, 'wt')
-    for k in range(4):
-        K.relief('caen', cx + (-1 if k < 2 else 1) * 3.3, cy + (-1 if k % 2 else 1) * 3.3, 0, -1, -0.3, 0.05,
-                 [(-0.3, -0.3), (0.3, -0.3), (0.3, 30.5), (-0.3, 30.5)])
     cupola(f'cupola{cx:+.0f}{cy:+.0f}', cx, cy, 30.5, 2.4)
 t = ring(x1, y1, 4.2)                                                   # and the round one
 K.solid('wt', t, -0.3, 30.5)
@@ -375,7 +372,7 @@ for bx0, by0, bx1, by1, z0 in ((a0, b0, a1, b0 + 2.5, -0.3), (a0, b1 - 2.5, a1, 
     K.box('curtain', bx0, by0, bx1, by1, z0, 7.0)
 battlements(rect(a0, b0, a1, b1), 7.0)
 for kind, x, y, r, h in OUTER_T:
-    tower(kind, x, y, r, h, z0=-0.3 if y < 0 else -3.6)
+    tower(kind, x, y, r, h, z0=-3.6)
 
 # St Thomas's Tower over Traitors' Gate: the great arch over the pool, its timber gate, its corner turrets
 ST = rect(-2.0, -75.0, 24.0, -61.0)
@@ -383,19 +380,18 @@ K.solid('curtain', ST, -3.6, 12.0)
 battlements(ST, 12.0)
 K.opening('curtain', 11.0, -75.0, -3.0, 17.4, 11.6, 0, -1, 'round', 0.5)
 K.opening('tlShade', 11.0, -75.0, -3.0, 15.0, 10.2, 0, -1, 'round', 0.6)
-for k in range(11):
-    K.opening('timber', 11.0 - 6.5 + 1.3 * k, -75.0, -3.0, 0.32, 8.0, 0, -1, 'rect', 0.72)
+for k in range(11):                                                     # Traitors' Gate's timber lattice, inside the arch
+    u = -6.5 + 1.3 * k
+    K.opening('timber', 11.0 + u, -75.0, -3.0, 0.32, min(9.0, 2.5 + math.sqrt(7.2 ** 2 - u * u)), 0, -1, 'rect', 0.72)
 for k in range(1, 5):
-    K.opening('timber', 11.0, -75.0, -3.0 + 1.6 * k, 13.6, 0.3, 0, -1, 'rect', 0.74)
+    K.opening('timber', 11.0, -75.0, -3.0 + 1.6 * k, 2.0 * math.sqrt(7.2 ** 2 - max(0.0, 1.6 * k - 2.7) ** 2) - 0.4, 0.3, 0, -1, 'rect', 0.74)
 for x in (1.5, 20.5):
     K.window(x, -75.0, 8.0, 1.5, 2.2, 0, -1, 'rect', frame='caen', glass='glass', sill=True, bars=True, depth=0.3)
 for x in (-2.0, 24.0):
     t = ring(x, -75.0, 3.0, 14)
     K.solid('curtain', t, -3.6, 15.0)
     battlements(t, 15.0)
-K.box('tlIron', POOL[0] - 0.2, POOL[1] - 0.2, POOL[2] + 0.2, POOL[1] + 0.05, 0.0, 1.1)   # railings round the pool
-K.box('tlIron', POOL[0] - 0.2, POOL[1], POOL[0], POOL[3], 0.0, 1.1)
-K.box('tlIron', POOL[2], POOL[1], POOL[2] + 0.2, POOL[3], 0.0, 1.1)
+K.parapet([(POOL[0] - 0.3, POOL[3]), (POOL[0] - 0.3, POOL[1] - 0.3), (POOL[2] + 0.3, POOL[1] - 0.3), (POOL[2] + 0.3, POOL[3])], 0.0, h=1.1, spacing=1.2, role='tlIron')
 
 # the Byward Tower, the causeway over the moat, and the Middle Tower beyond
 BY = rect(-62.0, -70.0, -51.0, -59.0)
@@ -494,7 +490,8 @@ for x in (-50.0, -36.0, -22.0, 34.0, 48.0, 62.0):
     for t in (-1, 1):
         cone(x + t * 0.85, y + 0.5, 0.6, 0.6, 0.6 - 0.09, 0.6 + 0.09, 12, role='tlIron', turn=Matrix.Rotation(math.pi / 2, 4, 'Y'))
     cone(x, y - 0.4, 0.34, 0.22, 1.05 - 1.4, 1.05 + 1.4, 12, role='tlIron', turn=Matrix.Rotation(math.pi / 2, 4, 'X'))
-K.parapet([(-PL.reach, RIVER + 0.4), (PL.reach, RIVER + 0.4)], 0.0, h=1.1, spacing=2.4, role='tlIron')
+XR = math.sqrt((PL.reach - 1.5) ** 2 - (RIVER + 0.4 - PL.oy) ** 2)    # the railing along the river, from rim to rim
+K.parapet([(PL.ox - XR, RIVER + 0.4), (PL.ox + XR, RIVER + 0.4)], 0.0, h=1.1, spacing=2.4, role='tlIron')
 
 
 # ------------------------------------------------------------------ ravens on the green, drawn half as large again
@@ -536,11 +533,12 @@ for key, blobs in CROWNS.items():
 spots = [(rng.uniform(-70.0, 70.0), rng.uniform(RIVER + 2.0, OUTER[1] - 2.0)) for _ in range(14)]
 spots += [(rng.uniform(-48.0, 40.0), rng.uniform(-66.0, -60.0)) for _ in range(7)]
 spots += [(rng.uniform(-40.0, 40.0), rng.uniform(-46.0, 22.0)) for _ in range(22)]
-spots += [(rng.uniform(-75.0, 70.0), rng.uniform(70.0, 86.0)) for _ in range(6)]
-spots += [(14.0 - (k + 0.5) * 1.15 * 3, -16.0, 0.58 * (k + 1) * 3) for k in range(3)]
-spots = [s for s in spots if not any(in_box(s[0], s[1], b) for b in (WT, rect(-41.0, 8.0, -23.0, 20.0)[0] + rect(-41.0, 8.0, -23.0, 20.0)[2], (32.0, -44.0, 44.0, -14.0), POOL))]
+spots += [(rng.uniform(-75.0, 70.0), rng.uniform(78.0, 84.0)) for _ in range(6)]
+spots = [s for s in spots if not any(in_box(s[0], s[1], b) for b in ((-13.0, -18.0, 31.0, 21.0), (-41.0, 8.0, -23.0, 20.0), (-41.0, -49.0, -19.0, -37.0),
+                                                                     (32.0, -44.0, 44.0, -14.0), (-3.0, -76.0, 25.0, -60.0), POOL))]
+spots += [(14.0 - (i + 0.5) * 1.15, -16.0, 0.58 * (i + 1)) for i in (2, 6, 10)]
 K.people(spots, PR.people_scale(exaggerate=1.5), seed=1078)
-for k, (x, y, a) in enumerate(((-56.0, -64.5, 1.6), (-27.0, -61.5, 1.5), (-30.0, -10.0, 0.4), (8.0, -79.0, 1.4))):
+for k, (x, y, a) in enumerate(((-48.0, -64.5, 1.6), (-27.0, -61.5, 1.5), (-30.0, -10.0, 0.4), (0.0, -80.0, 1.4))):
     person(f'warder{k}', *PR.xy(x, y), a, 'blue', scale=PR.people_scale(exaggerate=1.5), z=PR.p(0, 0, 0).z)
 
 K.build({'wt': M['tlWhite'], 'caen': M['tlCaen'], 'curtain': M['tlCurtain'], 'stock': M['tlStock'], 'lead': M['tlLead'], 'slate': M['tlSlate'],
