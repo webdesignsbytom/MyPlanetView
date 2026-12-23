@@ -1,6 +1,6 @@
 # Okapi Wildlife Reserve, DR Congo, in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres and
 # kept low, as a museum model of the reserve's heart at Epulu in the Ituri forest: across the back the Epulu River
-# running brown-green over granite boulders and rapids, the forest standing dense beyond it; on the near bank the
+# running brown-green over its stony rapids, the forest standing dense beyond it; on the near bank the
 # station's okapi enclosure, a ring fence of poles and rails with three okapis inside, their dark chocolate coats
 # and the white stripes on their haunches and legs, the keepers at the gate and visitors watching; the station's
 # two round huts with mud walls and tiered thatch beside the red earth road in; to the left a Mbuti forest camp of
@@ -64,7 +64,6 @@ MUD = cavity(material('okMudWall', '#b4875a', 0.95, vary='#a87b50', vary_scale=6
 THATCH = material('okThatch', '#a2844f', 0.95, vary='#8f7243', vary_scale=90, bump=0.9, bump_scale=700)
 DOOR = material('okDoor', '#3b2d22', 0.85)
 LEAFHUT = material('okLeafHut', '#5d6e38', 0.85, vary='#4d5e2f', vary_scale=120, bump=1.0, bump_scale=300)
-GRANITE = scenery_rock('okGranite', '#8d8a82', '#7c7972', scale=0.06)
 LOG = material('okLog', '#4f3c2c', 0.9)
 ASH = material('okAsh', '#8a857c', 0.95)
 
@@ -96,7 +95,7 @@ class Road:
         """Nothing to lay: the road is its paint and its hollow."""
 
 
-# ------------------------------------------------------------------ the ground: the forest floor, the road, the Epulu over its boulders
+# ------------------------------------------------------------------ the ground: the forest floor, the road, the Epulu over its rapids
 land = Land(grass=('#4d6d31', '#567638'), earth='#6b5a42')
 land.add(Road(land))
 riv = meander_river(land, RIVER, width=0.22, level=LEVEL, wiggle=0.45, seed=4, bar='sand', reeds=60, riffles=3, colour='#566b56')
@@ -144,8 +143,8 @@ def okapi(x0, y0, a, s, graze):
         ball(mat, x, y, z0 + w * s, r * s, size, a, pitch)
     b(OKAPI, 0.1, 1.3, 0.42, (1.75, 0.82, 0.95), 0.12)
     b(OKAPI, -0.55, 1.2, 0.38)
-    for k in range(3):                                                  # the barred haunch: white stripes over the rump
-        b(STRIPE, -0.78, 1.32 - 0.17 * k, 0.24 - 0.02 * k, (0.35, 1.0, 0.45))
+    for k in range(3):                                                  # the barred haunch: white stripes round the rump
+        b(STRIPE, -0.88, 1.32 - 0.17 * k, 0.24 - 0.02 * k, (0.4, 1.7, 0.4))
     head_u, head_w = 1.05 + 0.15 * graze, 2.05 - 1.25 * graze
     for k in range(7):
         t = k / 6.0
@@ -156,13 +155,11 @@ def okapi(x0, y0, a, s, graze):
     for u in (0.48, -0.6):
         for v in (-0.17, 0.17):
             top = 1.15
-            for k, mat in enumerate((OKAPI, STRIPE, OKAPI, STRIPE, STRIPE, OKAPI, STRIPE)):
+            for k, mat in enumerate((OKAPI, STRIPE, OKAPI, STRIPE, STRIPE, STRIPE, OKAPI)):
                 w0, w1 = top * (1.0 - k / 7.0), top * (1.0 - (k + 1) / 7.0)
                 r0, r1 = 0.12 - 0.06 * k / 7.0, 0.12 - 0.06 * (k + 1) / 7.0
-                if u < 0 or k > 2:
-                    limb(part(mat), local(x0, y0, a, u * s, v * s) + (z0 + w0 * s,), local(x0, y0, a, u * s, v * s) + (z0 + w1 * s,), r0 * s, r1 * s)
-                else:
-                    limb(part(OKAPI), local(x0, y0, a, u * s, v * s) + (z0 + w0 * s,), local(x0, y0, a, u * s, v * s) + (z0 + w1 * s,), r0 * s, r1 * s)
+                leg = mat if u < 0 or k > 2 else OKAPI                  # the forelegs dark above the knee, the hind legs barred
+                limb(part(leg), local(x0, y0, a, u * s, v * s) + (z0 + w0 * s,), local(x0, y0, a, u * s, v * s) + (z0 + w1 * s,), r0 * s, r1 * s)
     limb(part(OKAPI), local(x0, y0, a, -0.95 * s, 0.0) + (z0 + 1.35 * s,), local(x0, y0, a, -1.05 * s, 0.0) + (z0 + 0.75 * s,), 0.05 * s, 0.03 * s)
 
 
@@ -182,40 +179,27 @@ def rondavel(x0, y0, r, facing, seed):
     """A round hut: mud walls under a thatch roof laid in three tiers, each lipped over the one below, the eaves
     jutting out, a knot of thatch on top, the dark doorway towards `facing`."""
     z0 = gz(x0, y0, r)
-    loft(f'okWall{seed}', MUD, [ring_pts(x0, y0, z0 - 0.3, r, 28, 0.0, seed), ring_pts(x0, y0, z0 + 2.3, r, 28, 0.0, seed)], cap=False, smooth=True)
+    loft(f'okWall{seed}', MUD, [ring_pts(x0, y0, z0 - 0.3, r, 28, 0.0, seed), ring_pts(x0, y0, z0 + 2.9, r, 28, 0.0, seed)], cap=False, smooth=True)
     rings = []
-    for k, (rad, h) in enumerate(((r + 0.75, 2.05), (r + 0.75, 2.3), (0.8 * r + 0.45, 3.1), (0.8 * r + 0.45, 3.3), (0.5 * r + 0.25, 4.1), (0.5 * r + 0.25, 4.3), (0.12, 5.0))):
+    for k, (rad, h) in enumerate(((r + 0.8, 2.55), (r + 0.8, 2.85), (0.8 * r + 0.45, 3.85), (0.8 * r + 0.45, 4.1), (0.5 * r + 0.25, 5.1), (0.5 * r + 0.25, 5.35), (0.12, 6.2))):
         rings.append(ring_pts(x0, y0, z0 + h, rad, 28, 0.035, seed * 10 + k))
     loft(f'okRoof{seed}', THATCH, rings, cap=True, smooth=True)
-    ball(THATCH, x0, y0, z0 + 5.05, 0.32, (1.0, 1.0, 1.3))
+    ball(THATCH, x0, y0, z0 + 6.25, 0.38, (1.0, 1.0, 1.3))
     dx, dy = math.cos(facing), math.sin(facing)
-    slab(DOOR, x0 + dx * r, y0 + dy * r, z0, 0.3, 1.0, 1.75, facing)
+    slab(DOOR, x0 + dx * r, y0 + dy * r, z0, 0.3, 1.2, 2.3, facing)
 
 
-def mongulu(x0, y0, r, facing, seed):
-    """A Mbuti dome hut: a frame of saplings shingled with big mongongo leaves, lumpy and low, a dark doorway."""
+def mongulu(x0, y0, r, h, facing, seed):
+    """A Mbuti dome hut h metres high: a frame of saplings shingled with big mongongo leaves, lumpy and low, a dark
+    doorway."""
     z0 = gz(x0, y0, r)
     rings = []
     for k in range(8):
         ph = 0.5 * math.pi * k / 7
-        rings.append(ring_pts(x0, y0, z0 - 0.2 + 1.7 * math.sin(ph), max(0.08, r * math.cos(ph)), 22, 0.07, seed * 10 + k))
+        rings.append(ring_pts(x0, y0, z0 - 0.2 + h * math.sin(ph), max(0.08, r * math.cos(ph)), 22, 0.07, seed * 10 + k))
     loft(f'okHut{seed}', LEAFHUT, rings, cap=True, smooth=True)
     dx, dy = math.cos(facing), math.sin(facing)
-    slab(DOOR, x0 + dx * (r - 0.05), y0 + dy * (r - 0.05), z0, 0.35, 0.8, 0.95, facing)
-
-
-def boulder(x, y, z, r, seed):
-    """A rounded granite boulder, half sunk."""
-    rr = random.Random(seed)
-    bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
-    sx, sy, sz = rr.uniform(0.9, 1.3), rr.uniform(0.8, 1.1), rr.uniform(0.55, 0.75)
-    yaw = rr.uniform(0.0, math.pi)
-    for v in bm.verts:
-        f = 1.0 + 0.08 * rr.uniform(-1.0, 1.0)
-        u, w, h = v.co.x * sx * f, v.co.y * sy * f, v.co.z * sz * f
-        v.co = PL.p(x + r * (u * math.cos(yaw) - w * math.sin(yaw)), y + r * (u * math.sin(yaw) + w * math.cos(yaw)), z + r * h)
-    finish(f'okBoulder{seed}', bm, GRANITE, smooth_all=True)
+    slab(DOOR, x0 + dx * (r - 0.05), y0 + dy * (r - 0.05), z0, 0.35, 1.0, 1.3, facing)
 
 
 # ------------------------------------------------------------------ the layout, tile units: kept clear before the wood and the grass
@@ -223,12 +207,12 @@ px, py, pr = PEN
 qx, qy, qr = CAMP
 land.occupy(px, py, pr + 0.04)
 OKAPIS = [((px - 0.12, py + 0.1), 0.3, 0.0), ((px + 0.12, py - 0.02), 2.6, 1.0), ((px - 0.04, py - 0.16), -0.4, 0.4)]
-HUTS = [((0.92, -0.2), 0.08), ((1.02, -0.62), 0.075)]
+HUTS = [((0.92, -0.2), 0.12), ((0.95, -0.74), 0.11)]
 for (x, y), r in HUTS:
     land.occupy(x, y, r + 0.06)
-DOMES = [(qx - 0.16, qy + 0.1), (qx + 0.04, qy + 0.18), (qx + 0.2, qy + 0.04), (qx - 0.2, qy - 0.12)]
+DOMES = [(qx - 0.2, qy + 0.12), (qx + 0.05, qy + 0.22), (qx + 0.25, qy + 0.05), (qx - 0.25, qy - 0.14)]
 for x, y in DOMES:
-    land.occupy(x, y, 0.09)
+    land.occupy(x, y, 0.12)
 FIRE = (qx + 0.02, qy - 0.06)
 land.occupy(FIRE[0], FIRE[1], 0.05)
 GATE = (px + pr * math.cos(-0.9), py + pr * math.sin(-0.9))
@@ -250,7 +234,7 @@ def open_to(cx, cy, r, x, y):
 
 def near(x, y):
     return min(1.0 - math.hypot(x, y) / (PL.reach * S), (line_y(RIVER, x) - 0.22 - y) / 0.22,
-               (open_to(px + 0.25, py, pr + 0.42, x, y)) / 0.18, (open_to(qx, qy, qr, x, y)) / 0.18)
+               (open_to(px + 0.15, py, pr + 0.2, x, y)) / 0.18, (open_to(qx, qy, qr, x, y)) / 0.18)
 
 
 wood(land, far, kind='broadleaf', size=0.13, density=0.3, cap=14, gaps=0.6, seed=11, colours=('#4a7a37', '#55843d', '#43703a'))
@@ -258,39 +242,31 @@ wood(land, far, kind='broadleaf', size=0.1, density=1.5, cap=240, gaps=0.08, edg
 wood(land, near, kind='broadleaf', size=0.095, density=1.6, cap=170, gaps=0.08, edge=0.2, seed=13, colours=('#2e5929', '#39642f', '#2a5228'))
 grass_drifts(land, None, size=0.035, cap=180, seed=15, density=0.8, colours=('#5d7f36', '#6c8c3e', '#4f7330'))
 
-# ------------------------------------------------------------------ the enclosure and its okapis, the station, the camp, the boulders, the people
+# ------------------------------------------------------------------ the enclosure and its okapis, the station, the camp, the people
 n_posts = 64
 gate_a = -0.9
 rails = ([], [])
-for k in range(n_posts + 1):
-    t = 2 * math.pi * k / n_posts
-    if abs(math.atan2(math.sin(t - gate_a), math.cos(t - gate_a))) < 0.09:
-        continue
+for k in range(n_posts + 1):                                            # from one gatepost round to the other, the gate open
+    t = gate_a + 0.1 + (2 * math.pi - 0.2) * k / n_posts
     x, y = (px + pr * math.cos(t)) / S, (py + pr * math.sin(t)) / S
     z = gz(x, y)
-    if k < n_posts:
-        limb(part(POLE), (x, y, z - 0.2), (x, y, z + 1.9 + 0.12 * rng.uniform(-1.0, 1.0)), 0.09, 0.07, 6)
+    limb(part(POLE), (x, y, z - 0.2), (x, y, z + 1.9 + 0.12 * rng.uniform(-1.0, 1.0)), 0.09, 0.07, 6)
     rails[0].append(PL.p(x, y, z + 0.8))
     rails[1].append(PL.p(x, y, z + 1.6))
 for k_, rail in enumerate(rails):
     tube(f'okRail{k_}', POLE, rail, 0.05 * S)
 for (x, y), a, graze in OKAPIS:
     okapi(x / S, y / S, a, 1.5, graze)
-for ((x, y), r), facing in zip(HUTS, (math.pi + 0.3, math.pi - 0.5)):
-    rondavel(x / S, y / S, r / S - 0.75, facing, len(SHAPES) + int(10 * x))
+for k, (((x, y), r), facing) in enumerate(zip(HUTS, (-2.2, -2.4))):
+    rondavel(x / S, y / S, r / S, facing, 1 + k)
 for k, (x, y) in enumerate(DOMES):
-    mongulu(x / S, y / S, 1.5, math.atan2(FIRE[1] - y, FIRE[0] - x), 50 + k)
+    mongulu(x / S, y / S, 2.1, 2.4, math.atan2(FIRE[1] - y, FIRE[0] - x), 50 + k)
 fx, fy = FIRE[0] / S, FIRE[1] / S
 fz = gz(fx, fy)
 ball(ASH, fx, fy, fz - 0.15, 0.55, (1.0, 1.0, 0.35))
 for k in range(4):
     t = 0.8 * k + 0.3
     limb(part(LOG), (fx + 0.7 * math.cos(t), fy + 0.7 * math.sin(t), fz + 0.05), (fx - 0.2 * math.cos(t), fy - 0.2 * math.sin(t), fz + 0.3), 0.09, 0.07, 6)
-for k in range(12):
-    i = int(len(riv.P) * (0.08 + 0.84 * k / 11))
-    m = rng.uniform(-0.75, 0.75) * min(riv.hwIn[i], riv.hwOut[i])
-    bx, by = riv.at(i, m)
-    boulder(bx / S, by / S, LEVEL / S - 0.3, rng.uniform(0.6, 1.1), 100 + k)
 SPOTS = [(x / S, y / S, gz(x / S, y / S)) for x, y in WATCH + CAMPERS]
 K.people(SPOTS, PL.people_scale(1.5), seed=1992)
 

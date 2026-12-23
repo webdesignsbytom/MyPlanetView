@@ -73,7 +73,7 @@ MUD = cavity(material('bdMud', '#9c6c48', 0.95, vary='#916342', vary_scale=60, b
 MUD_LIGHT = cavity(material('bdMudLight', '#b5835c', 0.95, vary='#a97a55', vary_scale=60, bump=0.5, bump_scale=500), 0.03, 0.5)
 ROCK = cavity(material('bdLedge', '#b8835a', 0.9, vary='#a97650', vary_scale=40, bump=0.8, bump_scale=300), 0.04, 0.5)
 THATCH = cavity(material('bdThatch', '#bfa064', 0.95, vary='#b0915a', vary_scale=200, bump=0.9, bump_scale=900), 0.03, 0.45)
-DARK = material('bdDark', '#2e241c', 0.85)
+DARK = material('bdDark', '#1d1611', 0.9)
 BARK = cavity(material('bdBaobab', '#9d8a7a', 0.85, vary='#8f7d6e', vary_scale=120, bump=0.7, bump_scale=500), 0.03, 0.5)
 LEAF = material('bdBaobabLeaf', '#6f8f3e', 0.85, vary='#7a9a46', vary_scale=60, bump=0.4, bump_scale=120)
 
@@ -181,15 +181,16 @@ def face(x, z):
 
 ZM = 0.45 * CLIFF_H / S                             # the ledge's height on the face
 for k, x in enumerate((-14.0, -9.5, -5.0, -0.5, 4.0, 8.5)):
-    y = min(face(x, ZM - 0.6), face(x, ZM + 2.8)) + 0.3
-    K.box('ledge', x - 2.4, y - 2.0, x + 2.4, y + 0.6, ZM - 0.9, ZM)                 # the shelf of rock under the overhang
-    K.box('dark', x - 2.0, y - 0.3, x + 2.0, y + 0.8, ZM, ZM + 2.8)                   # the shadowed cave behind
+    y = min(face(x, ZM - 0.6), face(x, ZM + 3.6)) + 0.3
+    K.box('ledge', x - 3.0, y - 2.4, x + 3.0, y + 0.6, ZM - 1.0, ZM)                 # the shelf of rock under the overhang
+    K.box('dark', x - 2.6, y - 0.3, x + 2.6, y + 0.8, ZM, ZM + 3.6)                   # the shadowed cave behind
     if k % 3 == 1:
-        cylinder(f'tellemRound{k}', MUD, 0.7 * S, 2.0 * S, PL.p(x - 0.9, y - 1.0, ZM - 0.1), segs=12)
-        K.box('mud', x + 0.3, y - 1.5, x + 1.6, y - 0.3, ZM - 0.1, ZM + 1.6)
+        cylinder(f'tellemRound{k}', MUD, 0.9 * S, 2.6 * S, PL.p(x - 1.1, y - 1.2, ZM - 0.1), segs=12)
+        K.box('mud', x + 0.3, y - 1.9, x + 2.0, y - 0.3, ZM - 0.1, ZM + 2.1)
+        K.box('dark', x + 0.85, y - 1.96, x + 1.45, y - 1.8, ZM + 0.6, ZM + 1.5)
     else:
-        K.box('mud', x - 0.8, y - 1.6, x + 0.8, y - 0.3, ZM - 0.1, ZM + 1.9)
-        K.box('dark', x - 0.25, y - 1.66, x + 0.25, y - 1.5, ZM + 0.6, ZM + 1.3)
+        K.box('mud', x - 1.05, y - 2.0, x + 1.05, y - 0.3, ZM - 0.1, ZM + 2.5)
+        K.box('dark', x - 0.35, y - 2.06, x + 0.35, y - 1.9, ZM + 0.7, ZM + 1.7)
 
 
 # ------------------------------------------------------------------ baobabs and acacias on the plain, millet in drifts
@@ -241,6 +242,34 @@ wood(land, (0.95, -0.95, 0.2), kind='broadleaf', size=0.06, cap=10, density=1.4,
 wood(land, (0.4, -1.25, 0.16), kind='broadleaf', size=0.055, cap=6, density=1.4, seed=68, colours=ACACIA)
 wood(land, (-0.55, 0.85, 0.3), kind='broadleaf', size=0.05, cap=10, seed=65, colours=ACACIA)
 wood(land, (0.5, 0.9, 0.25), kind='broadleaf', size=0.05, cap=8, seed=66, colours=ACACIA)
+wood(land, (-0.1, 0.72, 0.13), kind='broadleaf', size=0.05, cap=5, seed=69, colours=ACACIA)          # small clumps on the plateau
+wood(land, (-1.0, 0.55, 0.12), kind='broadleaf', size=0.05, cap=4, seed=70, colours=ACACIA)
+wood(land, (0.95, 0.55, 0.12), kind='broadleaf', size=0.05, cap=4, seed=71, colours=ACACIA)
+wood(land, (0.62, -1.18, 0.09), kind='broadleaf', size=0.05, cap=3, seed=72, colours=ACACIA)         # and on the plain's front strip
+wood(land, (-0.6, -1.22, 0.08), kind='broadleaf', size=0.05, cap=3, seed=73, colours=ACACIA)
+grass_drifts(land, lambda x, y: (y - 0.42) / 0.2 - 0.1 * abs(x), size=0.032, density=2.2, cap=420, seed=74,
+             colours=('#8d8a4c', '#9a9454', '#7f8046'))
+grass_drifts(land, lambda x, y: (-1.0 - y) / 0.15 - 0.1 * abs(x), size=0.034, density=2.2, cap=260, seed=75,
+             colours=('#8f9a4c', '#9aa254', '#7f8a46'))
+
+
+def boulders(n, x0, x1, y0, y1, seed):
+    """Fallen sandstone blocks strewn over the ground (scenery's own blocks), kept off fields, trees and buildings."""
+    pr = random.Random(seed)
+    V, F = [], []
+    placed, tries = 0, 0
+    while placed < n and tries < 40 * n:
+        x, y, r = pr.uniform(x0, x1), pr.uniform(y0, y1), pr.uniform(0.018, 0.038)
+        tries += 1
+        if land.clear(x, y, r) and not in_plot(x, y, r) and land.slope(x, y) < 0.5:
+            sc._block(V, F, x, y, land.z(x, y) - 0.3 * r, r, pr)
+            land.occupy(x, y, r)
+            placed += 1
+    sc._mesh(f'boulders{seed}', V, F, [scenery_rock(f'bdBoulder{seed}', '#b8865d', dark='#a37550')], smooth=False)
+
+
+boulders(16, -1.1, 1.1, 0.45, 1.25, 91)
+boulders(12, -1.2, 1.2, -1.42, -1.0, 92)
 grass_drifts(land, lambda x, y: (-0.2 - y) / 0.4 - 0.3 * abs(x), size=0.035, cap=260, seed=67, colours=('#8f9a4c', '#9aa254', '#7f8a46'))
 grass_drifts(land, lambda x, y: (y - 0.55) / 0.3 - 0.2 * abs(x), size=0.03, cap=140, seed=64, colours=('#8d8a4c', '#9a9454', '#7f8046'))
 
