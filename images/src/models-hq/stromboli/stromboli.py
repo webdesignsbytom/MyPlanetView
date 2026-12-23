@@ -1,13 +1,15 @@
 # Stromboli in the high-quality look (hq.py, parts.py), laid out in metres, after the toon: the island
 # drawn as a miniature some 190 m across, broad, its summit rising well above the shore but cut off at
 # the crater terrace rather than coming to a tall cone. The volcano rises out of a clear blue sea from
-# black sand beaches and rocky shores, green with scrub on its lower slopes, bare ash above, ribbed with
-# sharp radial ridges and gullies, darker patches of scoria and outcrops of rock on its flanks. The
+# black sand beaches and rocky shores, green with scrub on its lower slopes, bare ash above, cut by a
+# few broad, irregular, softened gullies and spurs, darker patches of scoria and outcrops of rock on its flanks. The
 # terrace's rim is jagged with blocks; on it three vents glow in their pits, the main one throwing up an
 # orange burst of spatter, bombs arcing out and splashes glowing where they land, a short plume of ash
-# drifting away behind. Down one side the Sciara del Fuoco, a rough chute of dark ash between raised
-# ridges, finely streaked down its fall line, drops from the terrace into the sea, bombs tumbling down
-# it and a puff of steam where it meets the water. At the foot a tight cluster of small white
+# drifting away behind. Down one side the Sciara del Fuoco, a scar of dark ash narrow under the
+# terrace and fanning out as it falls to the sea, its edges ragged where the ash meets the scrub and
+# raised ridges following them, streaked down its fall line, its dark fan spreading out under the
+# water at its foot; bombs lie scattered and clustered across it, a few still glowing, some bouncing
+# down with little puffs of dust, and steam rises where it meets the sea. At the foot a tight cluster of small white
 # flat-roofed houses along the shore with lanes between them, blue shutters and doors, roof terraces and
 # low walls, a church with its bell tower over a lane down to the pier, and a small ferry coming in. The
 # sea is cut clean at the tile's edge, its surface level to the rim over a matte section of water.
@@ -148,6 +150,7 @@ def ash():
 
 DX, DY = 0.82, -0.57                                              # the way the Sciara del Fuoco runs down from the terrace
 PX, PY = 0.57, 0.82                                               # across it
+CX0, CY0 = 0.0, 6.0                                               # the island's middle
 
 
 def sciara_ash():
@@ -155,17 +158,33 @@ def sciara_ash():
     mat = material('stSciara', '#312e2b', 0.85, bump=0.5, bump_scale=1.2 / S)
     n, l = mat.node_tree.nodes, mat.node_tree.links
     coord = n.new('ShaderNodeTexCoord').outputs['Object']
+    rel = n.new('ShaderNodeVectorMath')
+    rel.operation = 'SUBTRACT'
+    l.new(coord, rel.inputs[0])
+    rel.inputs[1].default_value = PL.p(CX0 + 22.0 * DX, CY0 + 22.0 * DY, 0.0)
     axes = []
-    for ax, ay, f in ((DX, DY, 9.0), (PX, PY, 0.8)):
+    for ax, ay in ((DX, DY), (PX, PY)):
         dot = n.new('ShaderNodeVectorMath')
         dot.operation = 'DOT_PRODUCT'
-        l.new(coord, dot.inputs[0])
-        dot.inputs[1].default_value = (ax / (f * S), ay / (f * S), 0.0)
+        l.new(rel.outputs['Vector'], dot.inputs[0])
+        dot.inputs[1].default_value = (ax / S, ay / S, 0.0)
         axes.append(dot.outputs['Value'])
     along, across = axes
+    down = n.new('ShaderNodeMath')
+    down.inputs[1].default_value = 1.0 / 9.0
+    down.operation = 'MULTIPLY'
+    l.new(along, down.inputs[0])
+    fan = n.new('ShaderNodeMath')
+    fan.operation = 'DIVIDE'
+    l.new(across, fan.inputs[0])
+    l.new(along, fan.inputs[1])
+    spread = n.new('ShaderNodeMath')
+    spread.operation = 'MULTIPLY'
+    spread.inputs[1].default_value = 45.0
+    l.new(fan.outputs[0], spread.inputs[0])
     v = n.new('ShaderNodeCombineXYZ')
-    l.new(along, v.inputs['X'])
-    l.new(across, v.inputs['Y'])
+    l.new(down.outputs[0], v.inputs['X'])
+    l.new(spread.outputs[0], v.inputs['Y'])
     streak = n.new('ShaderNodeTexNoise')
     streak.inputs['Scale'].default_value = 1.0
     streak.inputs['Detail'].default_value = 3.0
@@ -205,6 +224,8 @@ M['stSpatter'] = glow('stSpatter', '#ff8f1a', 1.1)
 M['stEmber'] = glow('stEmber', '#ff7a10', 0.95)
 M['stBomb'] = material('stBomb', '#2a2522', 0.8)
 M['stSmoke'] = material('stSmoke', '#9a9792', 0.95)
+M['stDust'] = material('stDust', '#8a827a', 0.95)
+M['stBlock'] = creased(material('stBlock', '#5f5751', 0.85, bump=0.5, bump_scale=3.0 / S), 0.6)
 M['stSteam'] = material('stSteam', '#eceeee', 0.95)
 M['stShrub'] = material('stShrub', '#55692f', 0.9, vary='#5f7536', vary_scale=0.15 / S)
 M['stShrub2'] = material('stShrub2', '#6f8040', 0.9, vary='#788a47', vary_scale=0.15 / S)
@@ -220,8 +241,7 @@ M['stHullWhite'] = material('stHullWhite', '#f2f2ee', 0.5)
 M['stDeck'] = material('stDeck', '#c9c4b8', 0.8)
 
 
-# ------------------------------------------------------------------ the island: a cone cut off at its crater terrace, ribbed, the Sciara down one side
-CX0, CY0 = 0.0, 6.0                                               # the island's middle
+# ------------------------------------------------------------------ the island: a cone cut off at its crater terrace, gullied, the Sciara down one side
 TERRACE = 45.0
 VA = math.radians(-125.0)                                         # the village's bearing from the island's middle
 
@@ -236,13 +256,23 @@ def polar(X, Y):
     return math.hypot(dx, dy), math.atan2(dy, dx)
 
 
+SH = shore(math.atan2(DY, DX))                                    # how far down the Sciara the sea begins
+
+
 def chute(X, Y):
-    """How far down the Sciara (X, Y) lies, how far across from its middle, its half width there, and how
-    much (X, Y) lies in it."""
+    """How far down the Sciara (X, Y) lies, how far across from its middle, its half width there on that
+    side, and how much (X, Y) lies in it: a scar narrow under the terrace, fanning out as it falls to the
+    sea, its middle wandering, its edges ragged and wavering, its foot spreading under the water in a lobe."""
     dx, dy = X - CX0, Y - CY0
-    along, lat = dx * DX + dy * DY, abs(dx * PX + dy * PY)
-    half = 11.0 + 0.28 * (along - 26.0)
-    return along, lat, half, sst(half + 4.0, half - 1.0, lat) * sst(20.0, 30.0, along)
+    along = dx * DX + dy * DY
+    cross = dx * PX + dy * PY - 2.5 * math.sin(along / 19.0)
+    side = math.copysign(3.0, cross)
+    t = max(0.0, along - 24.0) / (SH - 24.0)
+    half = (4.5 + 27.0 * t ** 1.8) * (1.0 + 0.2 * noise.noise((along / 11.0, side, 31.0)))
+    half += 3.2 * noise.noise((along / 6.0, side, 32.0)) + 1.4 * noise.noise((along / 2.2, side, 33.0))
+    lat = abs(cross)
+    out = max(0.0, along - SH + 3.0) / (17.0 + 4.0 * noise.noise((cross / 9.0, 0.5, 34.0))) + 0.4 * (lat / half) * sst(SH - 10.0, SH, along)
+    return along, lat, half, sst(half + 1.5, half - 1.0, lat) * sst(20.0, 28.0, along) * sst(1.0, 0.7, out)
 
 
 VENTS = [(CX0 + 12.0 * DX, CY0 + 12.0 * DY, 3.0), (CX0 + 3.0 * DX + 9.0 * PX, CY0 + 3.0 * DY + 9.0 * PY, 2.2),
@@ -264,21 +294,30 @@ def H(X, Y):
     r0 = shore(th)
     along, lat, half, inside = chute(X, Y)
     if r >= r0:
-        h = max(BED, -0.35 * (r - r0))
+        base = max(BED, -0.35 * (r - r0))
+        h = base
     else:
         cone = 78.5 * (1.0 - r / r0) ** 1.3
+        base = min(cone, TERRACE)
         flank = sst(3.0, 10.0, cone) * sst(TERRACE, TERRACE - 4.0, cone)
-        ridges = 2.6 * (0.45 - abs(noise.noise((14.0 * math.cos(th), 14.0 * math.sin(th), r / 30.0)))) + 0.8 * noise.noise((30.0 * math.cos(th), 30.0 * math.sin(th), r / 12.0))
-        h = min(cone + flank * ridges, TERRACE + 0.4 * noise.noise((X / 5.0, Y / 5.0, 3.0)))
+        c, s = math.cos(th), math.sin(th)
+        g = noise.noise((3.2 * c, 3.2 * s, r / 40.0 + 2.0))      # the gullies run where g crosses naught, wandering as they fall
+        wide = 0.12 + 0.09 * (1.0 + noise.noise((1.5 * c, 1.5 * s, 41.0)))
+        deep = 4.8 + 2.6 * noise.noise((2.0 * c, 2.0 * s, 42.0))
+        relief = 2.2 * abs(g) - deep * math.exp(-(g / wide) ** 2) + 0.6 * noise.noise((9.0 * c, 9.0 * s, r / 15.0))
+        h = min(cone + flank * relief, TERRACE + 0.4 * noise.noise((X / 5.0, Y / 5.0, 3.0)))
         dx, dy = X - CX0, Y - CY0
         facing = (dx * DX + dy * DY) / (r + 0.01)
         jag = 2.6 + 1.6 * noise.noise((7.0 * math.cos(th), 7.0 * math.sin(th), 21.0)) + 1.0 * noise.noise((19.0 * math.cos(th), 19.0 * math.sin(th), 22.0))
-        h += jag * math.exp(-((r - 27.0) / 2.4) ** 2) * sst(0.85, 0.55, facing)        # the terrace's rim, jagged, open toward the Sciara
+        h += jag * math.exp(-((r - 27.0) / 2.4) ** 2) * sst(0.95, 0.88, facing)        # the terrace's rim, jagged, open toward the Sciara
         depth, _ = vent_pit(X, Y)
         h -= depth
-        h += 2.4 * math.exp(-((lat - half - 3.5) / 2.4) ** 2) * sst(28.0, 36.0, along) * sst(0.0, 4.0, h)   # the ridges along the Sciara's edges
-    floor = TERRACE - 1.5 - 0.7 * (along - 26.0) + 0.7 * noise.noise((X / 3.0, Y / 3.0, 5.0)) + 0.35 * noise.noise((X / 1.2, Y / 1.2, 6.0))
-    return h - max(0.0, h - max(floor, BED)) * inside
+        rise = 3.4 + 1.2 * noise.noise((X / 9.0, Y / 9.0, 35.0))
+        h += rise * math.exp(-((lat - half - 3.0) / 1.9) ** 2) * sst(28.0, 36.0, along) * sst(0.0, 4.0, h)   # the ridges following the Sciara's edges
+    depth = (1.2 + 2.0 * max(0.0, 1.0 - (lat / half) ** 2)) * sst(22.0, 30.0, along) * sst(SH - 4.0, SH - 30.0, along)
+    floor = base - depth + 0.7 * noise.noise((X / 3.0, Y / 3.0, 5.0)) + 0.35 * noise.noise((X / 1.2, Y / 1.2, 6.0))
+    fan = -0.9 - 0.11 * max(0.0, along - SH)                      # the ash fanning out under the water
+    return h + (max(floor, fan, BED) - h) * inside
 
 
 def plan_of(x, y):
@@ -293,12 +332,12 @@ def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
     Z = z / S
     *_, inside = chute(X, Y)
+    if inside > 0.5:
+        return 2
     if Z < -0.05:
         if Z < -3.5:
             return 6
         return 5
-    if inside > 0.5:
-        return 2
     _, hot = vent_pit(X, Y)
     if hot > 0.3:
         return 9
@@ -375,7 +414,7 @@ def part(mat):
 # ------------------------------------------------------------------ blocks along the terrace's rim, outcrops of rock on the flanks
 for k in range(60):
     th = 2 * math.pi * k / 60 + rng.uniform(-0.04, 0.04)
-    if math.cos(th) * DX + math.sin(th) * DY > 0.6 or rng.random() < 0.3:      # none across the Sciara's head
+    if math.cos(th) * DX + math.sin(th) * DY > 0.93 or rng.random() < 0.3:     # none across the Sciara's head
         continue
     rr = 27.0 + rng.uniform(-1.5, 1.5)
     x, y = CX0 + rr * math.cos(th), CY0 + rr * math.sin(th)
@@ -413,14 +452,33 @@ for _ in range(26):                                               # splashes glo
     b, d = rng.uniform(0.0, 2 * math.pi), rng.uniform(3.0, 11.0)
     x, y = VX + d * math.cos(b), VY + d * math.sin(b)
     splash.append((PL.p(x, y, H(x, y) + 0.1), rng.uniform(0.7, 1.4) * S, 0.25))
-for k in range(9):                                                # bombs tumbling down the Sciara, the newest still glowing
-    along = 32.0 + 6.0 * k + rng.uniform(-2.0, 2.0)
-    x, y = CX0 + along * DX + rng.uniform(-6.0, 6.0) * PX, CY0 + along * DY + rng.uniform(-6.0, 6.0) * PY
-    s = rng.uniform(0.9, 1.3)
-    if k % 2 == 0:
-        embers.append((PL.p(x, y, H(x, y) + 0.7 * s), s * S, 0.85))
+rest = []                                                         # bombs come to rest scattered down the Sciara, here and there a few together
+for _ in range(600):
+    along, cross = rng.uniform(36.0, SH - 6.0), rng.uniform(-30.0, 30.0)
+    x, y = CX0 + along * DX + cross * PX, CY0 + along * DY + cross * PY
+    _, lat, half, inside = chute(x, y)
+    if len(rest) < 12 and inside > 0.95 and lat < half - 2.0 and all(math.hypot(x - ox, y - oy) > 6.0 for ox, oy in rest):
+        rest.append((x, y))
+lumps = []
+for x, y in rest:
+    for _ in range(rng.choice((1, 1, 1, 2, 3))):
+        lumps.append((x + rng.uniform(-2.4, 2.4), y + rng.uniform(-2.4, 2.4), rng.uniform(0.7, 1.5)))
+hot = rng.sample(range(len(lumps)), 4)                            # the newest still glowing
+dust = []
+for k, (x, y, s) in enumerate(lumps):
+    z = H(x, y)
+    if k in hot:
+        embers.append((PL.p(x, y, z + 0.6 * s), s * S, 0.85))
+    elif k % 5 == 2:                                              # bouncing on down, dust puffing where it last struck
+        lift = rng.uniform(1.6, 3.0)
+        boulder(part(M['stBlock']), x, y, z + lift, s, 0.85 * s, 0.9 * s, rng.uniform(0.0, 6.0))
+        bx, by = x - 2.6 * DX, y - 2.6 * DY
+        for j in range(3):
+            dx, dy = rng.uniform(-0.6, 0.6), rng.uniform(-0.6, 0.6)
+            dust.append((PL.p(bx + dx, by + dy, H(bx + dx, by + dy) + 0.3 + 0.35 * j), rng.uniform(0.55, 0.85) * S, 0.75))
     else:
-        bombs.append((PL.p(x, y, H(x, y) + 0.7 * s), s * S, 0.85))
+        boulder(part(M['stBlock']), x, y, z - 0.25 * s, s, 0.8 * s, 0.85 * s, rng.uniform(0.0, 6.0))
+blob_cloud('bombDust', M['stDust'], dust, subdivisions=2)
 blob_cloud('burstCore', M['stHot'], core, subdivisions=3)
 blob_cloud('burstSpray', M['stSpatter'], spray, subdivisions=2)
 blob_cloud('burstBombs', M['stBomb'], bombs, subdivisions=2)
