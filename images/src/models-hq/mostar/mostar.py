@@ -28,7 +28,7 @@ END_X = 21.0                                 # its walkway runs out to here on b
 STEPS = [(0.3, 0.5, 0.7), (0.42, 2.3, 0.9), (0.28, 4.4, 0.7)]   # the gorge wall's risers: share of its height, where, how wide
 HALEBIJA = (-24.0, 3.0, -17.5, 9.5)         # its footprint
 TARA = (20.6, 7.0, 4.3, 26.0)                # its round end's middle and radius, and its flat back
-MOSQUE = (24.2, 16.0, 3.4)                  # the prayer hall's middle and half its side
+MOSQUE = (24.2, 16.0, 3.6)                  # the prayer hall's middle and half its side
 MINARET = (19.2, 20.8)
 # The Ottoman houses: middle, width, depth, storeys, and the way their fronts face.
 HOUSES = [(-23.5, -7.0, 6.0, 5.0, 2, (0.0, 1.0)), (-30.5, -6.5, 5.0, 5.0, 2, (0.0, 1.0)), (-22.5, -16.0, 6.0, 5.0, 2, (1.0, 0.0)),
@@ -161,10 +161,10 @@ def ground_mat():
     mix_in(mat, pave, '#bdb4a2')
     mix_in(mat, times(mat, pave, ranged(mat, cells(mat, 0.4), 0.08, 0.0, 0.8)), '#7d7567')
     bed = attribute(mat, 'bed')
-    mix_in(mat, bed, '#bdbea4')
-    mix_in(mat, times(mat, bed, ranged(mat, cells(mat, 0.5), 0.1, 0.0, 0.5)), '#827d6c')
-    mix_in(mat, times(mat, bed, ranged(mat, noise(mat, 2.0, 1.0, 3.0), 0.5, 0.65, 0.6)), '#7e8a6c')
-    mix_in(mat, attribute(mat, 'deep'), '#6ca28e')
+    mix_in(mat, bed, '#8fc4ae')
+    mix_in(mat, times(mat, bed, ranged(mat, cells(mat, 0.5), 0.1, 0.0, 0.4)), '#6f9f8a')
+    mix_in(mat, times(mat, bed, ranged(mat, noise(mat, 2.0, 1.0, 3.0), 0.5, 0.65, 0.6)), '#a8cdb8')
+    mix_in(mat, attribute(mat, 'deep'), '#45a58c')
     return cavity(mat, 0.05, 0.5)
 
 
@@ -182,8 +182,8 @@ def water():
     l.new(clear.outputs['BSDF'], mix.inputs[2])
     l.new(mix.outputs['Shader'], out.inputs['Surface'])
     vol = n.new('ShaderNodeVolumeAbsorption')
-    vol.inputs['Color'].default_value = lin('#3ccfae')
-    vol.inputs['Density'].default_value = 4.0
+    vol.inputs['Color'].default_value = lin('#2fd0a6')
+    vol.inputs['Density'].default_value = 12.0
     l.new(vol.outputs['Volume'], out.inputs['Volume'])
     return mat
 
@@ -243,7 +243,7 @@ M['moTimber'] = material('moTimber', '#5d4a37', 0.75, vary='#544231', vary_scale
 M['moShutter'] = material('moShutter', '#4b3a2b', 0.7, vary='#433427', vary_scale=60)
 M['moDark'] = material('moDark', '#26292c', 0.4)
 M['moLead'] = material('moLead', '#8d949a', 0.45, vary='#868d93', vary_scale=40, metallic=0.4)
-M['moBoulder'] = material('moBoulder', '#c8c0af', 0.85, vary='#bab2a1', vary_scale=20, bump=0.6, bump_scale=200)
+M['moBoulder'] = material('moBoulder', '#aba597', 0.85, vary='#9d978a', vary_scale=20, bump=0.6, bump_scale=200)
 M['moCopper'] = material('moCopper', '#b67a42', 0.4, metallic=0.6)
 M['moRugBlue'] = material('moRugBlue', '#3f5f8c', 0.9, vary='#4a6a96', vary_scale=200)
 M['moRugOchre'] = material('moRugOchre', '#c4973f', 0.9, vary='#b98a36', vary_scale=200)
@@ -387,10 +387,10 @@ while placed < 70:
     if abs(y) < 4.0:
         continue
     x = centre(y) + side_ * (half(y) + t)
-    s_ = rng.uniform(0.6, 1.9)
+    s_ = rng.uniform(0.9, 2.3)
     if PL.r(x, y) < PL.reach - 1.2 * s_ - 0.5:
         block(ROCKS, x, y, ground(x, y) - 0.35 * s_, s_, 0.8 * s_, 0.75 * s_, rng.uniform(0.0, math.pi))
-for y, u, s_ in ((-30.0, 0.35, 2.2), (-18.0, -0.45, 1.8), (-9.0, 0.6, 1.6), (12.0, -0.3, 2.0), (24.0, 0.5, 1.7), (33.0, -0.55, 1.9)):
+for y, u, s_ in ((-30.0, 0.35, 3.0), (-18.0, -0.45, 2.6), (-9.0, 0.6, 2.4), (12.0, -0.3, 2.8), (24.0, 0.5, 2.5), (33.0, -0.55, 2.7)):
     x = centre(y) + u * half(y)
     block(ROCKS, x, y, ground(x, y) - 0.2, s_, 0.8 * s_, -ground(x, y) + 0.5, rng.uniform(0.0, math.pi))
 finish('boulders', ROCKS, M['moBoulder'], smooth_sides=False)
@@ -458,7 +458,7 @@ tx, ty, tr, tb = TARA
 TARA_OUT = [(tx + tr * math.cos(math.radians(a)), ty + tr * math.sin(math.radians(a))) for a in range(90, 271, 10)] + [(tb, ty - tr), (tb, ty + tr)]
 TARA_ROOF = [(tx + (tr + 0.7) * math.cos(math.radians(a)), ty + (tr + 0.7) * math.sin(math.radians(a))) for a in range(90, 271, 10)] \
     + [(tb + 0.7, ty - tr - 0.7), (tb + 0.7, ty + tr + 0.7)]
-zt = 26.3
+zt = 24.5
 K.solid('ashlar', TARA_OUT, 4.0, zt)
 K.solid('stoneLight', [(tx + (tr + 0.25) * math.cos(math.radians(a)), ty + (tr + 0.25) * math.sin(math.radians(a))) for a in range(90, 271, 10)]
         + [(tb + 0.25, ty - tr - 0.25), (tb + 0.25, ty + tr + 0.25)], zt - 0.5, zt)
@@ -539,7 +539,7 @@ for cx, cy, nx, ny in ((mx, my - mh, 0.0, -1.0), (mx, my + mh, 0.0, 1.0), (mx + 
         K.window(cx + ny * u, cy - nx * u, zg + 1.2, 1.0, 1.6, nx, ny, 'rect', frame='stoneLight', glass='dark', sill=False, bars=True, depth=0.2)
         K.window(cx + ny * u, cy - nx * u, zg + 4.4, 0.8, 1.5, nx, ny, 'round', frame='stoneLight', glass='dark', sill=False, bars=False, depth=0.2)
 K.window(mx - mh, my, zg, 1.5, 2.8, -1.0, 0.0, 'round', frame='stoneLight', glass='timber', sill=False, bars=False, depth=0.3)
-K.dome(mx, my, zg + 7.8, 3.9, 3.6, M['moLead'], drum=1.2, drum_mat=M['moAshlar'], cornice_mat=M['moStoneLight'], finial_mat=M['moLead'], name='mosqueDome')
+K.dome(mx, my, zg + 7.8, 3.2, 3.0, M['moLead'], drum=1.0, drum_mat=M['moAshlar'], cornice_mat=M['moStoneLight'], finial_mat=M['moLead'], name='mosqueDome')
 K.box('lead', mx - mh - 3.0, my - mh + 0.3, mx - mh, my + mh - 0.3, zg + 4.6, zg + 4.9)
 K.box('ashlar', mx - mh - 3.0, my - mh + 0.3, mx - mh - 2.4, my + mh - 0.3, zg + 3.5, zg + 4.6)
 for cy in (my - mh + 0.6, my - 1.3, my + 1.3, my + mh - 0.6):
@@ -553,8 +553,6 @@ lathe('minaretBase', M['moAshlar'], [(1.5 * S, 0.0), (1.5 * S, 3.0 * S), (1.05 *
 lathe('minaretBalcony', M['moStoneLight'], [(1.05 * S, 0.0), (1.65 * S, 0.5 * S), (1.65 * S, 1.4 * S), (1.5 * S, 1.4 * S), (1.5 * S, 0.65 * S)],
       PL.p(MINARET[0], MINARET[1], zm + 18.4), segs=16)
 K.spire(MINARET[0], MINARET[1], zm + 23.0, 1.05, 4.6, M['moLead'], sides=16, finial_mat=M['moLead'], name='minaretCap')
-lathe('fountain', M['moStoneLight'], [(1.3 * S, 0.0), (1.3 * S, 0.7 * S), (1.1 * S, 0.7 * S), (1.1 * S, 0.5 * S)],
-      PL.p(17.3, 17.0, ground(17.3, 17.0)), segs=8)
 
 
 # ------------------------------------------------------------------ plants on the gorge's ledges, trees in the gardens, in groups
@@ -591,7 +589,7 @@ for gx in range(-16, 17):
         r = rng.uniform(1.5, 2.6)
         here = site(x, y)
         if here[1] < 7.0 or PL.r(x, y) > PL.reach - 1.3 * r - 0.5 or not free(x, y, 0.6 + 0.6 * r) or paved(x, y) > 0.1 \
-                or vnoise(x / 9.0 + 4.0, y / 9.0) < 0.42:
+                or vnoise(x / 9.0 + 4.0, y / 9.0) < 0.3:
             continue
         zt = here[0] + 0.8 * r + rng.uniform(1.2, 2.2)
         tone = min(3, int(4.0 * vnoise(x / 11.0, y / 11.0 + 6.0)))
@@ -614,7 +612,7 @@ K.build({'ashlar': M['moAshlar'], 'stoneLight': M['moStoneLight'], 'cobble': M['
          'plaster': M['moPlaster'], 'timber': M['moTimber'], 'shutter': M['moShutter'], 'dark': M['moDark'], 'lead': M['moLead'],
          'copper': M['moCopper'], 'rugBlue': M['moRugBlue'], 'rugOchre': M['moRugOchre'], 'bark': M['moBark']})
 
-R_TURN = Matrix.Rotation(math.radians(-18.0), 4, 'Z')
+R_TURN = Matrix.Rotation(math.radians(-28.0), 4, 'Z')
 for ob in set(bpy.data.objects) - BEFORE:
     ob.matrix_world = R_TURN @ ob.matrix_world
 
