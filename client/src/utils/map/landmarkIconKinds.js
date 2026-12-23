@@ -179,6 +179,10 @@ const OVERRIDES = Object.freeze({
   'makli-necropolis-thatta': 'mosque',
   'si-thep': 'temple',
   'tashkent-modernist-architecture': 'modern',
+  'banska-stiavnica': 'old-town',
+  djerba: 'island',
+  'kalwaria-zebrzydowska': 'cathedral',
+  'modernist-kaunas': 'modern',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

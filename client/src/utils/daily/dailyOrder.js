@@ -17,6 +17,7 @@ export const DAILY_GIVEAWAYS = Object.freeze([
   'kourou-space-centre',
   'kuwait-towers',
   'luxembourg-old-quarters',
+  'medina-of-tunis',
   'lake-malawi',
   'monaco-palace',
   'mozambique-island',
@@ -151,5 +152,6 @@ export const DAILY_ORDER = Object.freeze([
   'tauric-chersonese', 'bandiagara-escarpment', 'durmitor-black-lake', 'hildesheim-st-michael',
   'historic-centre-of-olinda', 'kernave', 'kilwa-kisiwani-and-songo-mnara', 'makli-necropolis-thatta',
   'salonga-national-park', 'santa-cruz-de-mompox', 'si-thep', 'struve-geodetic-arc-tartu-observatory',
-  'tashkent-modernist-architecture',
+  'tashkent-modernist-architecture', 'banska-stiavnica', 'dilmun-burial-mounds', 'djerba',
+  'kalwaria-zebrzydowska', 'modernist-kaunas', 'okapi-wildlife-reserve',
 ]);
