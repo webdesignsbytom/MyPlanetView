@@ -55,9 +55,10 @@ def field(sigma, seed):
 ARCH = ((-1.0, 0.0), (-0.5, 0.2))                 # the arch's two feet, on an open floor
 # where the plateau still stands: big masses with open sandy floors between, none near the rim
 MASS = field(0.22, 1) + 0.25 * field(0.08, 2)
-MASS -= 0.55 * np.exp(-((GX + 0.75) ** 2 + (GY - 0.1) ** 2) / 0.09)        # the arch's floor
-MASS -= 0.35 * np.exp(-((GX - 0.35) ** 2 + (GY + 0.45) ** 2) / 0.05)       # an open floor at the front
-MASSK = gsst(0.5, 0.62, MASS) * (1.0 - gsst(1.12, 1.3, GR))
+MASS -= 0.7 * np.exp(-((GX + 0.75) ** 2 + (GY - 0.1) ** 2) / 0.07)         # the arch's floor
+MASS -= 0.3 * np.exp(-((GX - 0.35) ** 2 + (GY + 0.45) ** 2) / 0.03)        # a small open floor at the front
+MASSK = gsst(0.45, 0.49, MASS) * (1.0 - gsst(1.18, 1.3, GR))
+HSCALE = 0.55 + 0.45 * gsst(0.47, 0.62, MASS)       # the towers lower towards the massif's edges
 # the joints: two sets crossing, wandering, some sealed so the blocks join into bigger ones
 W1 = 0.05 * (field(0.15, 3) - 0.5)
 W2 = 0.05 * (field(0.15, 4) - 0.5)
@@ -67,12 +68,19 @@ U2 = GX * math.cos(A2) + GY * math.sin(A2) + W2
 SP1, SP2 = 0.15, 0.12
 D1 = np.abs(np.sin(np.pi * U1 / SP1)) * SP1 / np.pi + 0.05 * gsst(0.62, 0.7, field(0.1, 5))
 D2 = np.abs(np.sin(np.pi * U2 / SP2)) * SP2 / np.pi + 0.05 * gsst(0.6, 0.68, field(0.1, 6))
-DJ = np.minimum(D1, D2)
-HB = 0.12 + 0.32 * field(0.16, 7) ** 1.3 + 0.06 * field(0.05, 8)            # each block's height
-INNER = gsst(0.012, 0.03, DJ) * gsst(0.0, 0.08, MASS - 0.5)
-ROCKZ = HB * INNER * MASSK * (0.86 + 0.14 * gsst(0.03, 0.06, DJ)) + 0.006 * field(0.02, 9) * INNER * MASSK
+A3 = math.radians(62.0)                           # a third set where the rock is broken into pillars and fins
+U3 = GX * math.cos(A3) + GY * math.sin(A3) + W1
+D3 = np.abs(np.sin(np.pi * U3 / 0.1)) * 0.1 / np.pi + 0.08 * (1.0 - gsst(0.6, 0.66, field(0.2, 12)))
+DJ = np.minimum(np.minimum(D1, D2), D3)
+DJ += 0.006 * (field(0.006, 13) - 0.5)            # grooves and knobs down the walls
+LANE = 0.01 + 0.022 * field(0.2, 11)              # the sand lanes, narrow clefts here, wide winding lanes there
+HB = 0.2 + 0.42 * field(0.16, 7) ** 1.2 + 0.08 * field(0.05, 8)             # each tower's height
+INNER = gsst(LANE + 0.004, LANE + 0.018, DJ)      # sheer walls; a sliver too thin to stand is gone, never a spike
+SHOULDER = 0.8 + 0.2 * gsst(LANE + 0.012, LANE + 0.04, DJ)                   # round-shouldered, knobbly tops
+ROCKZ = HB * HSCALE * INNER * MASSK * SHOULDER + 0.018 * field(0.012, 9) * INNER * MASSK
 REL = np.where(HB > 0, ROCKZ / HB, 0.0)
-STREAK = field(0.012, 10)
+STREAK = field(0.01, 10)
+VARNISH = field(0.1, 14)                          # the desert varnish in broad patches
 
 
 def sample(grid, x, y):
@@ -100,10 +108,10 @@ class Rock:
     order = 0
 
     def __init__(self, land):
-        self.i_top = land.mat(cavity(material('taTop', '#4d3a30', 0.85, vary='#5d463a', vary_scale=30.0, bump=0.6, bump_scale=300.0), 0.015, 0.5))
-        self.i_dark = land.mat(cavity(material('taVarnish', '#3f2e26', 0.85, vary='#56402f', vary_scale=40.0, bump=0.8, bump_scale=260.0), 0.015, 0.5))
-        self.i_rust = land.mat(cavity(material('taRust', '#9a5a36', 0.88, vary='#8a4e2e', vary_scale=40.0, bump=0.8, bump_scale=260.0), 0.015, 0.5))
-        self.i_foot = land.mat(material('taFoot', '#bf7f4c', 0.9, vary='#b07244', vary_scale=40.0, bump=0.5, bump_scale=300.0))
+        self.i_top = land.mat(cavity(material('taTop', '#b0633b', 0.85, vary='#9e5634', vary_scale=30.0, bump=0.8, bump_scale=300.0), 0.015, 0.5))
+        self.i_dark = land.mat(cavity(material('taVarnish', '#5a3d2e', 0.85, vary='#6a4635', vary_scale=40.0, bump=0.8, bump_scale=260.0), 0.015, 0.5))
+        self.i_rust = land.mat(cavity(material('taRust', '#a3552f', 0.88, vary='#8f4a2a', vary_scale=40.0, bump=0.9, bump_scale=260.0), 0.015, 0.5))
+        self.i_foot = land.mat(material('taFoot', '#c58450', 0.9, vary='#b57746', vary_scale=40.0, bump=0.5, bump_scale=300.0))
 
     def shape(self, x, y, z):
         return z + sample(ROCKZ, x, y)
@@ -113,14 +121,15 @@ class Rock:
         if rz < 0.006:
             return None
         rel = sample(REL, x, y)
-        if nzv > 0.8 and rel > 0.6:
-            return self.i_top
+        varnish = sample(VARNISH, x, y)
         streak = sample(STREAK, x, y)
-        if rel < 0.18 + 0.1 * streak:
+        if rel < 0.14 + 0.08 * streak:
             return self.i_foot
-        if rel < 0.45 + 0.25 * streak:
-            return self.i_rust
-        return self.i_dark if streak > 0.35 else self.i_rust
+        if nzv > 0.8 and rel > 0.6:
+            return self.i_dark if varnish > 0.62 else self.i_top
+        if varnish > 0.55 + 0.25 * (1.0 - rel) or (streak > 0.68 and rel > 0.35):
+            return self.i_dark                    # varnish in broad patches, and streaking down the walls
+        return self.i_rust
 
     def clear(self, x, y, r):
         return sample(ROCKZ, x, y) < 0.004 and sample(INNER * MASSK, x, y) < 0.05
@@ -177,8 +186,8 @@ def arch(a, b, h, thick, seed):
     ROCK_BM.faces.new(rows[-1][::-1])
 
 
-arch(ARCH[0], ARCH[1], 0.4, 0.1, 3.0)
-ARCH_MAT = material('taArch', '#7a4630', 0.88, vary='#5a3a2c', vary_scale=30.0, bump=0.8, bump_scale=260.0)
+arch(ARCH[0], ARCH[1], 0.5, 0.1, 3.0)
+ARCH_MAT = material('taArch', '#a3552f', 0.88, vary='#6a4635', vary_scale=30.0, bump=0.9, bump_scale=260.0)
 multi('taArch', ROCK_BM, [cavity(ARCH_MAT, 0.015, 0.5)])
 
 

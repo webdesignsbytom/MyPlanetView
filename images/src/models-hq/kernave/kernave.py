@@ -41,7 +41,7 @@ M['knSpire'] = material('knSpire', '#4b5552', 0.6, vary='#424c49', vary_scale=40
 M['knRailWood'] = material('knRailWood', '#7a5a3c', 0.8)
 
 # the mounds, in tile units: centre, height, flat top's radius, foot's radius, stretch along x
-MOUNDS = [(-0.85, 0.02, 0.19, 0.1, 0.42, 1.1), (-0.3, -0.06, 0.21, 0.1, 0.44, 1.15), (0.25, -0.02, 0.24, 0.14, 0.48, 1.2), (0.82, 0.12, 0.19, 0.09, 0.41, 1.05)]
+MOUNDS = [(-0.88, 0.0, 0.24, 0.1, 0.4, 1.1), (-0.3, -0.06, 0.27, 0.1, 0.4, 1.15), (0.27, -0.02, 0.3, 0.14, 0.44, 1.2), (0.85, 0.12, 0.24, 0.09, 0.39, 1.05)]
 
 
 def nz(x, y, f=1.0, s=0.37):
@@ -56,12 +56,12 @@ def mound(x, y, m):
     if d <= rt:
         return H
     t = (d - rt) / (rb - rt)
-    return H * (1.0 - t) ** 1.6                       # a crisp shoulder round the flat top, the slope easing out at the foot
+    return H * (1.0 - t) ** 1.15                      # a crisp shoulder round the flat top, the slope easing out at the foot
 
 
 def base(x, y):
     r = math.hypot(x, y)
-    plateau = 0.12 * sst(0.15, 0.5, y + 0.05 * nz(x, 0.0, 2.0)) * sst(1.42, 1.15, r)
+    plateau = 0.07 * sst(0.3, 0.6, y + 0.05 * nz(x, 0.0, 2.0)) * sst(1.42, 1.15, r)
     meadow = 0.006 * nz(x * 1.6, y * 1.6, 1.0, 3.7)
     return max([plateau + meadow, meadow] + [mound(x, y, m) for m in MOUNDS])
 
@@ -106,7 +106,7 @@ class MownTops:
     order = 1
 
     def __init__(self, land):
-        self.i = land.mat(material('knMown', '#8dba5e', 0.9, vary='#82ad55', vary_scale=40.0, bump=0.1, bump_scale=300.0))
+        self.i = land.mat(material('knMown', '#7ea850', 0.9, vary='#76a04b', vary_scale=40.0, bump=0.1, bump_scale=300.0))
 
     def shape(self, x, y, z):
         return z

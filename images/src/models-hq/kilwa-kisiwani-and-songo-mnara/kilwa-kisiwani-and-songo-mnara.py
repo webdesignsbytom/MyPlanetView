@@ -108,7 +108,7 @@ gx = np.linspace(-GR, GR, GN)
 X, Y = np.meshgrid(gx, gx)
 RR = np.hypot(X, Y)
 n1, n2, n3 = fbm(X, Y, 6.0, 41), fbm(X, Y, 1.6, 42), fbm(X, Y, 14.0, 43)
-SHORE = -19.0 + 2.2 * np.sin(X / 8.0 + 0.4) + 1.2 * np.sin(X / 3.7) + 2.0 * (fbm(X, 0.31 * X, 8.0, 44) - 0.5)
+SHORE = -22.0 + 2.2 * np.sin(X / 8.0 + 0.4) + 1.2 * np.sin(X / 3.7) + 2.0 * (fbm(X, 0.31 * X, 8.0, 44) - 0.5)
 UP = Y - SHORE
 LANDH = TOPH * smooth((UP - 3.0) / 4.0) * smooth((REACH - 1.5 - RR) / 3.0)
 HG = np.where(UP < 0.0, WZ, WZ + (LANDH - WZ) * smooth(UP / 1.5))
@@ -352,10 +352,11 @@ def merlon_row(ax, ay, bx, by, z, ox, oy, seed):
         K.turned_box('render', x, y, 0.55, 0.35, z + 0.85, z + 1.15, a)
 
 
-merlon_row(GX0 + 2.6, GY0, GX1 - 2.6, GY0, zg + GH, 0.0, -0.45, 31)
-merlon_row(GX0 + 2.6, GY1, GX1 - 2.6, GY1, zg + GH, 0.0, 0.45, 32)
-merlon_row(GX0, GY0 + 2.6, GX0, GY1 - 2.6, zg + GH, -0.45, 0.0, 33)
-merlon_row(GX1, GY0 + 2.6, GX1, GY1 - 2.6, zg + GH, 0.45, 0.0, 34)
+merlon_row(GX0 + 2.6, GY0, GZ[0] - 2.9, GY0, zg + GH, 0.0, -0.42, 31)
+merlon_row(GZ[0] + 2.9, GY0, GX1 - 2.6, GY0, zg + GH, 0.0, -0.42, 36)
+merlon_row(GX0 + 2.6, GY1, GX1 - 2.6, GY1, zg + GH, 0.0, 0.42, 32)
+merlon_row(GX0, GY0 + 2.6, GX0, GY1 - 2.6, zg + GH, -0.42, 0.0, 33)
+merlon_row(GX1, GY0 + 2.6, GX1, GY1 - 2.6, zg + GH, 0.42, 0.0, 34)
 for k, (tx, ty) in enumerate(((GX0, GY0), (GX1, GY0), (GX1, GY1), (GX0, GY1))):            # the round towers
     lathe(f'gTower{k}', M['kwCoral'], [(2.75 * S, 0.0), (2.45 * S, (GH + 1.4) * S), (0.0, (GH + 1.4) * S)], PL.p(tx, ty, zg), segs=36)
     for m in range(9):
@@ -364,7 +365,7 @@ for k, (tx, ty) in enumerate(((GX0, GY0), (GX1, GY0), (GX1, GY1), (GX0, GY1))): 
         K.turned_box('coral', x, y, 0.9, 0.5, zg + GH + 1.3, zg + GH + 2.3, a + math.pi / 2)
         K.turned_box('render', x, y, 0.55, 0.35, zg + GH + 2.25, zg + GH + 2.55, a + math.pi / 2)
 K.box('coral', GZ[0] - 2.6, GY0 - 1.2, GZ[0] + 2.6, GY0 + 0.75, zg, zg + GH + 1.0)                      # the gate to the sea
-merlon_row(GZ[0] - 2.6, GY0 - 1.2, GZ[0] + 2.6, GY0 - 1.2, zg + GH + 1.0, 0.0, 0.25, 35)
+merlon_row(GZ[0] - 2.6, GY0 - 1.2, GZ[0] + 2.6, GY0 - 1.2, zg + GH + 1.0, 0.0, 0.28, 35)
 K.opening('dark', GZ[0], GY0 - 1.2, hg(GZ[0], GY0 - 1.6), 2.2, 3.6, 0, -1, 'round', 0.3)
 K.opening('dark', GZ[0] - 4.6, GY0 - 0.7, zg + GH - 1.9, 0.5, 1.0, 0, -1, 'rect', 0.3)
 K.opening('dark', GZ[0] + 4.6, GY0 - 0.7, zg + GH - 1.9, 0.5, 1.0, 0, -1, 'rect', 0.3)
@@ -375,20 +376,20 @@ for k, x in enumerate((GX0 + 4.5, GX0 + 9.0)):
 # ------------------------------------------------------------------ Husuni Kubwa: its courts and the octagonal pool
 CX0, CY0, CX1, CY1 = 11.0, -12.5, 31.0, 3.5
 zh = zfoot(CX0, CY0, CX1, CY1)
-wall(CX0, CY0, CX1, CY0, zh, 2.8, 0.7, rag=1.3, seed=51, ext=0.35, gaps=[(5.0, 1.6)])
-wall(CX0, CY1, CX1, CY1, zh, 3.0, 0.7, rag=1.4, seed=52, ext=0.35, gaps=[(9.0, 1.4)])
-wall(CX0, CY0 + 0.35, CX0, CY1 - 0.35, zh, 2.9, 0.7, rag=1.4, seed=53, gaps=[(9.5, 1.4)])
-wall(CX1, CY0 + 0.35, CX1, CY1 - 0.35, zh, 2.6, 0.7, rag=1.2, seed=54)
-wall(27.0, CY0 + 0.35, 27.0, CY1 - 0.35, zh, 2.7, 0.7, rag=1.4, seed=55, gaps=[(8.5, 1.3)])
-wall(27.35, -4.0, CX1 - 0.35, -4.0, zh, 2.5, 0.7, rag=1.2, seed=56, gaps=[(1.8, 1.1)])
-wall(CX0 + 0.35, -0.5, 14.8, -0.5, zh, 2.2, 0.7, rag=1.0, seed=57)
-wall(23.2, -0.5, 26.65, -0.5, zh, 2.3, 0.7, rag=1.0, seed=58)
+wall(CX0, CY0, CX1, CY0, zh, 3.5, 0.7, rag=1.3, seed=51, ext=0.35, gaps=[(5.0, 1.6)])
+wall(CX0, CY1, CX1, CY1, zh, 3.7, 0.7, rag=1.4, seed=52, ext=0.35, gaps=[(9.0, 1.4)])
+wall(CX0, CY0 + 0.35, CX0, CY1 - 0.35, zh, 3.6, 0.7, rag=1.4, seed=53, gaps=[(9.5, 1.4)])
+wall(CX1, CY0 + 0.35, CX1, CY1 - 0.35, zh, 3.3, 0.7, rag=1.2, seed=54)
+wall(27.0, CY0 + 0.35, 27.0, CY1 - 0.35, zh, 3.4, 0.7, rag=1.4, seed=55, gaps=[(8.5, 1.3)])
+wall(27.35, -4.0, CX1 - 0.35, -4.0, zh, 3.2, 0.7, rag=1.2, seed=56, gaps=[(1.8, 1.1)])
+wall(CX0 + 0.35, -0.5, 14.8, -0.5, zh, 2.9, 0.7, rag=1.0, seed=57)
+wall(23.2, -0.5, 26.65, -0.5, zh, 3.0, 0.7, rag=1.0, seed=58)
 OCT = [(HK[0] + POOLR / math.cos(math.pi / 8) * math.cos(math.pi / 8 + k * math.pi / 4), HK[1] + POOLR / math.cos(math.pi / 8) * math.sin(math.pi / 8 + k * math.pi / 4)) for k in range(8)]
 K.band('render', OCT, TOPH - 0.15, TOPH + 0.22, 0.55)                                        # the pool's coping
 OCTW = [(HK[0] + (POOLR - 0.05) / math.cos(math.pi / 8) * math.cos(math.pi / 8 + k * math.pi / 4), HK[1] + (POOLR - 0.05) / math.cos(math.pi / 8) * math.sin(math.pi / 8 + k * math.pi / 4)) for k in range(8)]
 K.solid('pool', OCTW, TOPH - 1.45, TOPH - 0.75)
 for k in range(4):                                                                         # steps down into it
-    K.box('render', HK[0] - 1.0, HK[1] + POOLR - 0.45 * (k + 1), HK[0] + 1.0, HK[1] + POOLR + 0.1, TOPH - 1.4, TOPH - 0.28 * (k + 1))
+    K.box('render', HK[0] - 1.0 - 0.03 * k, HK[1] + POOLR - 0.45 * (k + 1), HK[0] + 1.0 + 0.03 * k, HK[1] + POOLR + 0.1, TOPH - 1.4, TOPH - 0.28 * (k + 1))
 
 # ------------------------------------------------------------------ dhows on the water
 
@@ -433,7 +434,7 @@ def dhow(cx, cy, head, L, B, name, sail=True):
     for i in range(n + 1):
         for j in range(n + 1 - i):
             a_, b_ = i / n, j / n
-            bulge = 2.0 * (a_ * b_ * (1.0 - a_ - b_)) ** (1.0 / 3.0)
+            bulge = 2.0 * max(a_ * b_ * (1.0 - a_ - b_), 0.0) ** (1.0 / 3.0)
             u = T[0] + a_ * (Pk[0] - T[0]) + b_ * (C[0] - T[0])
             z = T[2] + a_ * (Pk[2] - T[2]) + b_ * (C[2] - T[2])
             vv[i, j] = bm.verts.new(P(u, bulge, z))
@@ -445,8 +446,8 @@ def dhow(cx, cy, head, L, B, name, sail=True):
     finish(name + 'Sail', bm, M['kwSail'], smooth_all=True)
 
 
-dhow(-8.0, -28.0, 0.12, 11.0, 3.0, 'dhowA')
-dhow(17.0, -25.5, 2.6, 9.0, 2.6, 'dhowB', sail=False)
+dhow(-8.0, -30.0, 0.12, 11.0, 3.0, 'dhowA')
+dhow(15.0, -27.0, 2.6, 9.0, 2.6, 'dhowB', sail=False)
 
 # ------------------------------------------------------------------ baobabs, palms, shrubs
 RECTS = [(-3.0, 5.0, 19.5, 28.8), (-25.0, 9.0, -15.4, 18.6), (-27.0, -15.6, -7.0, 3.4), (10.0, -13.5, 32.0, 4.5)]
@@ -480,7 +481,7 @@ for bx, by, h in ((1.0, -10.5, 5.0), (-17.0, 24.5, 5.5), (24.5, 17.0, 5.2), (-31
         CROWNS.append((PL.p(end[0], end[1], end[2] + 0.4), rng.uniform(1.3, 1.7) * S, 0.5))
     CROWNS.append((PL.p(bx, by, z + h + 2.2), 1.9 * S, 0.45))
 blob_cloud('baobabCrowns', M['kwLeaf'], CROWNS, subdivisions=2)
-for cx, cy, n in ((-30.0, 8.0, 3), (28.0, 10.0, 3), (-5.0, -15.5, 2), (12.5, -16.0, 2), (-29.0, 20.0, 2), (-27.0, -17.5, 1)):   # coconut palms
+for cx, cy, n in ((-30.0, 8.0, 3), (28.0, 10.0, 3), (-5.0, -15.5, 2), (12.5, -16.0, 2), (-29.0, 20.0, 2), (-31.5, -11.0, 1)):   # coconut palms
     for _ in range(n * 12):
         if n <= 0:
             break
@@ -503,7 +504,7 @@ blob_cloud('rubble', M['kwRock'], RUBBLE, subdivisions=2)
 # ------------------------------------------------------------------ visitors
 SPOTS = [(EX0 + BAY * 3.5, EY0 + BAY * 0.45), (3.0, 20.0), (8.5, 23.0), (13.0, 19.5), (2.0, 3.6), (6.0, 2.9), (-5.0, 4.2), (GZ[0] - 0.6, GY0 - 2.6),
          (GZ[0] + 1.2, GY0 - 3.4), (GZ[0] - 2.0, GZ[1]), (GZ[0] + 3.0, GZ[1] - 1.5), (HK[0], HK[1] + 4.2), (HK[0] + 4.4, HK[1] - 0.5), (14.5, -8.0),
-         (-6.0, -19.0), (4.0, -18.0), (25.5, -15.5), (-8.0, 12.0), (-10.5, 21.0), (-20.0, 8.6), (-1.0, -3.0), (9.0, -2.0)]
+         (-6.0, -21.0), (4.0, -20.5), (25.5, -17.5), (-8.0, 12.0), (-10.5, 21.0), (-20.0, 8.6), (-1.0, -3.0), (9.0, -2.0)]
 K.people([(x, y, hg(x, y)) for x, y in SPOTS], PL.people_scale(exaggerate=1.5), seed=1331)
 K.build({'coral': M['kwCoral'], 'render': M['kwRender'], 'dark': M['kwDark'], 'pool': M['kwPool'], 'palm': M['kwPalm']}, name='kilwa')
 

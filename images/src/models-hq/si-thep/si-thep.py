@@ -19,8 +19,8 @@ PL = Plan(0.028, origin=(0.0, -3.0))
 S = PL.S
 M['stGrass'] = material('stGrass', '#86ad55', 0.9, vary='#77a04b', vary_scale=6, bump=0.3, bump_scale=400)
 bpy.data.objects['turf'].data.materials[0] = M['stGrass']
-M['stLaterite'] = cavity(ashlar('stLaterite', '#a5643f', '#6b3d27', '#8f5537', 0.85, 0.42, S), 0.04, 0.45)
-M['stOld'] = cavity(ashlar('stOld', '#8a5a40', '#5c3a28', '#76503a', 0.7, 0.38, S), 0.04, 0.4)
+M['stLaterite'] = cavity(ashlar('stLaterite', '#a86c4a', '#8a553a', '#8f5a3e', 1.7, 0.6, S, rough=0.92), 0.04, 0.45)   # big rough laterite blocks, never brick-like
+M['stOld'] = cavity(ashlar('stOld', '#8f644b', '#735039', '#7a5640', 1.4, 0.55, S, rough=0.92), 0.04, 0.4)
 M['stBrick'] = cavity(banded(material('stBrick', '#b0613f', 0.88, vary='#984f33', vary_scale=1.0 / (2.0 * S), bump=0.3, bump_scale=1.0 / (0.3 * S)), 'Z', 0.628 / (0.09 * S), 0.3), 0.03, 0.45)
 M['stDark'] = material('stDark', '#3a2419', 0.95)
 M['stPath'] = material('stPath', '#c49a72', 0.9, vary='#b58b63', vary_scale=60, bump=0.3, bump_scale=600)

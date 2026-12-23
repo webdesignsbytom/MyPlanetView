@@ -9,6 +9,7 @@ export const DAILY_GIVEAWAYS = Object.freeze([
   'antigua-guatemala',
   'botanic-gardens',
   'brasilia',
+  'dutch-water-defence-lines',
   'great-wall',
   'great-zimbabwe',
   'hungarian-parliament',
@@ -24,6 +25,7 @@ export const DAILY_GIVEAWAYS = Object.freeze([
   'qalat-al-bahrain',
   'rock-of-gibraltar',
   'santo-domingo',
+  'slovak-carpathian-wooden-churches-hronsek',
   'st-george-bermuda',
   'st-thaddeus',
 ]);

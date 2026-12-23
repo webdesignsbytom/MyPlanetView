@@ -81,9 +81,9 @@ class TownGround:
         pass
 
 
-CL = [(-1.28, -0.02), (-0.85, -0.17), (-0.45, -0.2), (-0.12, -0.36), (0.2, -0.22), (0.38, 0.08), (0.46, 0.5), (0.52, 0.98)]
+CL = [(-0.92, 0.78), (-1.1, 0.42), (-1.05, 0.08), (-0.82, -0.14), (-0.45, -0.2), (-0.12, -0.36), (0.2, -0.22), (0.38, 0.08), (0.46, 0.5), (0.5, 0.95)]
 land = Land(base=base)
-cliff(land, CL, height=H_CL, seed=11, colours=('#b9a37d', '#c8b38c', '#a9946f', '#c0a983'), talus='#a39377', fade=0.2, back=0.9)
+cliff(land, CL, height=H_CL, seed=11, colours=('#b9a37d', '#c8b38c', '#a9946f', '#c0a983'), talus='#a39377', fade=0.12, back=0.9)
 meander_river(land, [(-1.6, -0.9), (-0.7, -0.8), (0.05, -0.86), (0.55, -0.6), (0.72, -0.05), (0.75, 0.55), (0.85, 1.6)],
               width=0.12, seed=5, bar='pebble', reeds=50, riffles=1, colour='#4f7f78')
 land.add(TownGround(land))
@@ -199,11 +199,11 @@ def try_house(cx, cy, a, w, d, zone):
     zs = [gz(px, py) for px, py in cs + [(cx, cy)]]
     if max(zs) - min(zs) > 2.5:
         return False
-    if zone == 'up' and min(zs) < 0.75 * H_CL / S:
+    if zone == 'up' and min(zs) < 0.6 * H_CL / S:
         return False
     if zone == 'low' and (min(zs) < -0.6 or max(zs) > 6.0):
         return False
-    if not all(land.clear(px * S, py * S, 0.0) for px, py in cs) or not land.clear(cx * S, cy * S, 0.5 * min(w, d) * S):
+    if not all(f.clear(px * S, py * S, 0.0) for px, py in cs for f in land.feats) or not land.clear(cx * S, cy * S, 0.5 * min(w, d) * S):
         return False
     rad = 0.5 * math.hypot(w, d)
     if not free(cs, cx, cy, rad):
@@ -226,13 +226,13 @@ def row(pts_tile, sides, zone):
             s += w + (0.0 if rng.random() < 0.7 else rng.uniform(0.8, 3.0))
 
 
-row([(-1.05, -0.06), (-0.85, -0.12), (-0.45, -0.15), (-0.3, -0.19)], (1,), 'up')            # behind the Corniche
-for pts in ([(-1.12, 0.2), (-0.7, 0.16), (-0.3, 0.12), (0.05, 0.02), (0.22, -0.02)],
-            [(-1.08, 0.5), (-0.7, 0.46), (-0.25, 0.44), (0.15, 0.38), (0.3, 0.45)],
-            [(-0.9, -0.05), (-0.92, 0.32), (-0.85, 0.72)],
+row([(-0.93, 0.06), (-0.78, -0.07), (-0.45, -0.13), (-0.3, -0.17)], (1,), 'up')            # behind the Corniche
+for pts in ([(-0.98, 0.2), (-0.7, 0.16), (-0.3, 0.12), (0.05, 0.02), (0.22, -0.02)],
+            [(-0.95, 0.5), (-0.7, 0.46), (-0.25, 0.44), (0.15, 0.38), (0.3, 0.45)],
+            [(-0.84, 0.0), (-0.86, 0.32), (-0.82, 0.68)],
             [(-0.08, 0.0), (-0.12, 0.3), (-0.05, 0.7)],
             [(0.25, 0.0), (0.28, 0.3), (0.3, 0.7)],
-            [(-1.0, 0.75), (-0.5, 0.72), (0.0, 0.8)]):
+            [(-0.85, 0.74), (-0.5, 0.72), (0.0, 0.8)]):
     row(pts, (1, -1), 'up')
 for pts in ([(-1.12, -0.58), (-0.78, -0.6)],
             [(0.0, -0.52), (0.3, -0.45), (0.5, -0.25)],
@@ -264,9 +264,9 @@ def brink(px, py, nx, ny):
     return None
 
 
-at, L = walker(CL[:6])
+at, L = walker(CL[2:7])
 EDGE = []
-s = 0.12
+s = 0.04
 while s < L - 0.05:
     x, y, tx, ty = at(s)
     b = brink(x, y, ty, -tx)
@@ -281,7 +281,7 @@ for (pa, na), (pb, nb) in zip(EDGE, EDGE[1:]):
         continue
     K.turned_box('rampart', (ax + bx_) / 2 / S, (ay + by_) / 2 / S, l + 0.4, 0.9, min(za, zb_) - 1.5, max(za, zb_) + 1.2,
                  math.atan2(by_ - ay, bx_ - ax))
-at, L = walker(CL[2:5])
+at, L = walker(CL[4:7])
 s = 0.03
 while s < L - 0.03:
     x, y, tx, ty = at(s)
@@ -430,9 +430,9 @@ def keep_clear(x, y, r):
 
 wood(land, lambda x, y: min((x - 0.84) / 0.08, (1.42 - math.hypot(x, y)) / 0.1), kind='broadleaf', size=0.045, cap=120, seed=3, avoid=keep_clear)
 wood(land, lambda x, y: min((y - 0.66) / 0.1, (1.4 - math.hypot(x, y)) / 0.1), kind='broadleaf', size=0.045, cap=130, seed=4, avoid=keep_clear)
-for k, area in enumerate(((-1.12, -0.45, 0.13), (0.42, -0.35, 0.11), (0.58, 0.35, 0.12), (-0.9, -1.15, 0.12), (0.45, -1.12, 0.13),
-                          (0.95, -0.85, 0.15), (0.95, 0.78, 0.18), (-1.3, 0.35, 0.12))):
-    wood(land, area, kind='broadleaf', size=0.04, cap=45, seed=20 + k, avoid=keep_clear)
+for k, area in enumerate(((-1.08, -0.42, 0.18), (0.42, -0.35, 0.11), (0.58, 0.35, 0.12), (-0.85, -1.08, 0.15), (0.45, -1.12, 0.13),
+                          (0.95, -0.85, 0.15), (0.95, 0.78, 0.18), (-1.28, 0.3, 0.16), (-1.3, -0.1, 0.12))):
+    wood(land, area, kind='broadleaf', size=0.04, cap=60, seed=20 + k, avoid=keep_clear)
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = []

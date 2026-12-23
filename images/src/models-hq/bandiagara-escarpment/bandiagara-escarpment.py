@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
 from scenery import *
+import scenery as sc
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
@@ -21,7 +22,37 @@ S = PL.S
 rng = random.Random(6505)
 CLIFF_H = 0.5                                       # the escarpment's height, tile units (about 12.5 m)
 
+PLOTS = [(-0.5, -0.86, 0.2, 0.12), (0.08, -0.92, 0.22, 0.12), (-0.22, -1.18, 0.2, 0.1), (0.58, -0.9, 0.16, 0.12)]   # tile units
+
+
+def in_plot(x, y, margin=0.0):
+    return any(abs(x - px) < hw + margin and abs(y - py) < hh + margin for px, py, hw, hh in PLOTS)
+
+
+class Fields:
+    """The millet fields out on the plain: their hoed sandy soil, kept clear of trees and grass drifts."""
+    order = 2
+
+    def __init__(self, land_):
+        self.i_soil = land_.mat(material('bdFieldSoil', '#a98a5e', 0.95, vary='#9c7f56', vary_scale=60.0, bump=0.6, bump_scale=700.0))
+
+    def shape(self, x, y, z):
+        return z
+
+    def pick(self, z, nzv, x, y):
+        if in_plot(x, y):
+            return self.i_soil
+        return None
+
+    def clear(self, x, y, r):
+        return not in_plot(x, y, r)
+
+    def dress(self):
+        """The millet itself is planted once the ground is built (below)."""
+
+
 land = Land(grass=('#9d9a5c', '#929254'), earth='#a87d57', cut='#8f6a48')
+land.add(Fields(land))
 cliff(land, [(-1.35, 0.2), (-0.75, 0.3), (-0.15, 0.36), (0.45, 0.32), (1.0, 0.24), (1.35, 0.12)], height=CLIFF_H, seed=17,
       colours=('#bf8a5c', '#cc976a', '#a97650', '#c4905f'), talus='#9e8a72', back=0.6)
 land.build()
@@ -149,7 +180,7 @@ def face(x, z):
 
 
 ZM = 0.45 * CLIFF_H / S                             # the ledge's height on the face
-for k, x in enumerate((-21.0, -16.5, -12.0, -7.5, -3.0, 1.5, 6.0, 10.5, 15.0)):
+for k, x in enumerate((-14.0, -9.5, -5.0, -0.5, 4.0, 8.5)):
     y = min(face(x, ZM - 0.6), face(x, ZM + 2.8)) + 0.3
     K.box('ledge', x - 2.4, y - 2.0, x + 2.4, y + 0.6, ZM - 0.9, ZM)                 # the shelf of rock under the overhang
     K.box('dark', x - 2.0, y - 0.3, x + 2.0, y + 0.8, ZM, ZM + 2.8)                   # the shadowed cave behind
@@ -182,22 +213,34 @@ def baobab(x, y, h, seed):
     land.occupy(x * S, y * S, 5.0 * S)
 
 
-PLOTS = [(-0.42, -0.68, 0.24, 0.13), (0.28, -0.72, 0.22, 0.12), (-0.05, -1.08, 0.26, 0.14), (0.62, -1.02, 0.17, 0.12)]
+def plant_millet():
+    """Millet in rows across each field, a tussock of leaves to each plant, two greens row by row."""
+    mats = [material('bdMillet', '#a8a24f', 0.9, vary='#b3ab57', vary_scale=200.0), material('bdMilletGold', '#bfac5c', 0.9, vary='#c9b866', vary_scale=200.0)]
+    V, F = [[], []], [[], []]
+    pr = random.Random(77)
+    for px, py, hw, hh in PLOTS:
+        rows = int(2 * hh / (0.8 * S))
+        for i in range(rows):
+            y = py - hh + (i + 0.5) * 2 * hh / rows
+            x = px - hw + pr.uniform(0.1, 0.4) * S
+            while x < px + hw - 0.2 * S:
+                h = pr.uniform(1.5, 2.0) * S
+                if math.hypot(x, y) + h < PL.reach * S - 0.02:
+                    sc._tussock(V[i % 2], F[i % 2], x, y + pr.uniform(-0.1, 0.1) * S, land.z(x, y) - 0.1 * h, h, pr, blades=9)
+                x += pr.uniform(0.6, 0.8) * S
+    for n, mat in enumerate(mats):
+        sc._mesh(f'millet{n}', V[n], F[n], [mat], smooth=True)
 
 
-def millet(x, y):
-    """The millet fields: above 0 inside a plot, growing inwards."""
-    return max(min(hw - abs(x - px), hh - abs(y - py)) for px, py, hw, hh in PLOTS) / 0.04
-
-
-baobab(-25.0, -20.0, 7.0, 1)
-baobab(21.0, -24.0, 6.0, 2)
+plant_millet()
+baobab(-25.0, -19.0, 7.0, 1)
+baobab(24.0, -15.0, 6.0, 2)
 ACACIA = ('#6f8a3e', '#7c9446', '#667f39')
-wood(land, (-0.75, -0.98, 0.26), kind='broadleaf', size=0.06, cap=14, density=1.4, seed=61, colours=ACACIA)
-wood(land, (1.0, -0.5, 0.24), kind='broadleaf', size=0.06, cap=12, density=1.4, seed=62, colours=ACACIA)
+wood(land, (-0.95, -1.05, 0.2), kind='broadleaf', size=0.06, cap=10, density=1.4, seed=61, colours=ACACIA)
+wood(land, (0.95, -0.95, 0.2), kind='broadleaf', size=0.06, cap=10, density=1.4, seed=62, colours=ACACIA)
+wood(land, (0.4, -1.25, 0.16), kind='broadleaf', size=0.055, cap=6, density=1.4, seed=68, colours=ACACIA)
 wood(land, (-0.55, 0.85, 0.3), kind='broadleaf', size=0.05, cap=10, seed=65, colours=ACACIA)
 wood(land, (0.5, 0.9, 0.25), kind='broadleaf', size=0.05, cap=8, seed=66, colours=ACACIA)
-grass_drifts(land, millet, size=0.06, density=2.0, cap=520, seed=63, colours=('#c2b062', '#b6a75a', '#a99c50'))
 grass_drifts(land, lambda x, y: (-0.2 - y) / 0.4 - 0.3 * abs(x), size=0.035, cap=260, seed=67, colours=('#8f9a4c', '#9aa254', '#7f8a46'))
 grass_drifts(land, lambda x, y: (y - 0.55) / 0.3 - 0.2 * abs(x), size=0.03, cap=140, seed=64, colours=('#8d8a4c', '#9a9454', '#7f8046'))
 

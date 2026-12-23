@@ -58,14 +58,14 @@ M['mxPalm'] = material('mxPalm', '#4d7f34', 0.8)
 land = Land(base=lambda x, y: 0.0, grass=('#6f9a43', '#79a34a'))
 RIVER_B = -35.0
 P2t = lambda a, b: (P2(a, b)[0] * S, P2(a, b)[1] * S)
-meander_river(land, [P2t(-60.0, RIVER_B + 1.5), P2t(-20.0, RIVER_B), P2t(20.0, RIVER_B - 0.5), P2t(60.0, RIVER_B + 1.0)], width=0.6, depth=0.035,
-              level=-0.026, wiggle=0.2, seed=2302, bar='sand', reeds=0, riffles=0, colour='#8a7c55')
+meander_river(land, [P2t(-25.0, RIVER_B + 1.0), P2t(0.0, RIVER_B - 0.2), P2t(25.0, RIVER_B + 0.6)], width=0.6, depth=0.035,
+              level=-0.026, wiggle=0.05, seed=2302, bar='pebble', reeds=0, riffles=0, colour='#62694a')
 land.build()
 
 # ------------------------------------------------------------------ the Albarrada: its low white wall, the walk, the square
 WALL_B = -25.5
-K.solid('white', rect(-33.0, 33.0, WALL_B - 0.5, WALL_B + 0.3), -0.8, 0.85)
-K.solid('stone', rect(-33.2, 33.2, WALL_B - 0.6, WALL_B + 0.4), 0.85, 1.0)
+K.solid('white', rect(-28.8, 28.8, WALL_B - 0.5, WALL_B + 0.3), -0.8, 0.85)
+K.solid('stone', rect(-29.0, 29.0, WALL_B - 0.6, WALL_B + 0.4), 0.85, 1.0)
 for a in (-12.0, 12.0):                                               # steps down to the water through the wall
     K.solid('stone', rect(a - 1.6, a + 1.6, WALL_B - 3.6, WALL_B + 0.4), -1.2, 0.02)
 slab('walk', M['mxPave'], [PL.xy(*p) for p in rect(-36.0, 36.0, WALL_B + 0.3, -19.0)], G - 0.003, G + 0.03 * S, margin=0.02, ground=False)
@@ -80,9 +80,6 @@ EAVE, RIDGE = 10.0, 15.6
 K.solid('yellow', rect(-HW, HW, B0, B1), -0.2, EAVE)
 K.plinth('trim', rect(-HW, HW, B0, B1), h=0.8, out=0.2)
 K.cornice('trim', rect(-HW, HW, B0, B1), EAVE - 0.5, out=0.45, h=0.6)
-x, y = P2(0.0, (B0 + B1) / 2)
-K.side_prism('tile', x, y, *N2(0.0, -1.0), 2 * HW + 1.6, [(-(B1 - B0) / 2 - 0.4, EAVE), ((B1 - B0) / 2 + 0.4, EAVE), ((B1 - B0) / 2 + 0.4, EAVE + 0.3),
-                                                          (-(B1 - B0) / 2 - 0.4, EAVE + 0.3)])
 bm = K.bm('tile')
 for sa in (-1.0, 1.0):                                                # the two slopes
     add_prism(bm, [bm.verts.new(PL.p(*P2(sa * (HW + 0.9), b), EAVE - 0.25)) for b in (B0 + 0.2, B1 + 0.5)] +

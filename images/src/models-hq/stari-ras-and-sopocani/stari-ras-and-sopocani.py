@@ -4,8 +4,8 @@
 # chapels and the sanctuary's side rooms under lean-to roofs, the lateral choirs under their own gables,
 # the dome on its square base and twelve-sided drum, the apse and the little side apses at the east end,
 # little arched friezes under the eaves; the roofless ruin of King Dušan's exonarthex and bell tower at
-# the west end; the low ruined walls of the old refectory and cells; the monastery's newer house with its
-# red tiled roof; the stone wall round it all; trees round the outside, the lawn, a gravel path, people.
+# the west end; the low ruined walls of the old refectory and cells; the stone wall round it all; trees
+# round the outside, the lawn, a gravel path, people.
 # Run: blender -b --factory-startup -P stari-ras-and-sopocani.py -- stari-ras-and-sopocani-1024.png 1024 stari-ras-and-sopocani.blend 256
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -16,7 +16,7 @@ from scenery import wood
 
 setup()
 rng = random.Random(1265)
-PL = Plan(0.052, origin=(-3.5, -0.5))
+PL = Plan(0.058, origin=(-4.0, -0.5))
 S = PL.S
 M['spGrass'] = material('spGrass', '#77a04a', 0.9, vary='#6a9443', vary_scale=6, bump=0.3, bump_scale=400)
 bpy.data.objects['turf'].data.materials[0] = M['spGrass']   # hq.py paints the rim as the ground meeting it
@@ -30,8 +30,6 @@ M['spRuin'] = cavity(rubble('spRuin', '#c8b899', '#d9ccb2', 1.0, 0.55, S, vary='
 M['spLeadX'] = banded(material('spLeadX', '#9ea5a8', 0.5, vary='#929a9e', vary_scale=8, metallic=0.25), 'X', 1.0 / (0.7 * S), 0.3)
 M['spLeadY'] = banded(material('spLeadY', '#9ea5a8', 0.5, vary='#929a9e', vary_scale=8, metallic=0.25), 'Y', 1.0 / (0.7 * S), 0.3)
 M['spLead'] = material('spLead', '#a0a7aa', 0.45, vary='#939b9f', vary_scale=8, metallic=0.25)
-M['spKonak'] = cavity(material('spKonak', '#f3efe6', 0.85, vary='#ebe6da', vary_scale=15), 0.04, 0.5)
-M['spTile'] = cavity(banded(material('spTile', '#b0573a', 0.8, vary='#9c4c33', vary_scale=30, bump=0.5, bump_scale=300), 'Z', 1.0 / (0.4 * S), 0.6), 0.02, 0.45)
 M['spGravel'] = material('spGravel', '#cfc6b3', 0.9, vary='#c0b6a2', vary_scale=60, bump=0.3, bump_scale=700)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
@@ -143,22 +141,20 @@ K.opening('dark', TX0, 0.0, 0.0, 2.0, 3.6, -1.0, 0.0, 'round', 0.3)
 K.opening('dark', (TX0 + TX1) / 2, -TY, 5.0, 0.9, 2.0, 0.0, -1.0, 'round', 0.3)
 K.opening('dark', TX0, 0.0, 6.2, 0.9, 2.0, -1.0, 0.0, 'round', 0.3)
 
-ruin_wall(-4.0, -18.0, 10.0, -18.0, 0.9, 0.4, 1.3, gaps=((6.0, 7.6),))       # the old refectory's footings
-ruin_wall(10.0, -18.0, 10.0, -13.5, 0.9, 0.4, 1.3)
-ruin_wall(10.0, -13.5, -4.0, -13.5, 0.9, 0.4, 1.3)
-ruin_wall(-4.0, -13.5, -4.0, -18.0, 0.9, 0.4, 1.3)
-ruin_wall(3.0, -17.6, 3.0, -13.9, 0.7, 0.3, 0.9)
-ruin_wall(-18.0, 11.0, -9.0, 11.0, 0.8, 0.4, 1.4, gaps=((4.0, 5.4),))          # the cells
-ruin_wall(-9.0, 11.0, -9.0, 14.5, 0.8, 0.4, 1.4)
-ruin_wall(-9.0, 14.5, -18.0, 14.5, 0.8, 0.4, 1.4)
-ruin_wall(-18.0, 14.5, -18.0, 11.0, 0.8, 0.4, 1.4)
-ruin_wall(-13.5, 11.3, -13.5, 14.2, 0.6, 0.3, 1.0)
+ruin_wall(-2.0, -14.5, 8.0, -14.5, 0.9, 0.4, 1.3, gaps=((4.2, 5.8),))         # the old refectory's footings
+ruin_wall(8.0, -14.5, 8.0, -10.6, 0.9, 0.4, 1.3)
+ruin_wall(8.0, -10.6, -2.0, -10.6, 0.9, 0.4, 1.3)
+ruin_wall(-2.0, -10.6, -2.0, -14.5, 0.9, 0.4, 1.3)
+ruin_wall(3.0, -14.1, 3.0, -11.0, 0.7, 0.3, 0.9)
+ruin_wall(-16.0, 10.2, -8.0, 10.2, 0.8, 0.4, 1.4, gaps=((3.4, 4.8),))          # the cells
+ruin_wall(-8.0, 10.2, -8.0, 13.0, 0.8, 0.4, 1.4)
+ruin_wall(-8.0, 13.0, -16.0, 13.0, 0.8, 0.4, 1.4)
+ruin_wall(-16.0, 13.0, -16.0, 10.2, 0.8, 0.4, 1.4)
+ruin_wall(-12.0, 10.5, -12.0, 12.7, 0.6, 0.3, 1.0)
 
-# ------------------------------------------------------------------ the monastery's house, the wall round it, the path
-K.house(6.0, 10.5, 14.0, 14.5, 6.6, 'konak', roof='tile', trim='trim', front=(0.0, -1.0), roof_kind='hip', door='door', storey=3.0, glass='dark')
-
-EX, EY, EA, EB = -3.5, -0.5, 26.0, 21.0              # the wall round the monastery, an ellipse with its gate to the south
-NSEG = 84
+# ------------------------------------------------------------------ the wall round the monastery, the path
+EX, EY, EA, EB = -4.0, -0.5, 23.0, 17.5              # an ellipse with its gate to the south
+NSEG = 76
 gate = -math.pi / 2
 for k in range(NSEG):
     a0, a1 = 2 * math.pi * k / NSEG, 2 * math.pi * (k + 1) / NSEG
@@ -186,13 +182,13 @@ def keep_clear(x, y, r):
 
 
 wood(area=None, kind='mixed', size=0.075, cap=90, seed=31, avoid=keep_clear, gaps=0.25, density=1.2)
-wood(area=(PL.xy(18.0, -7.5)[0], PL.xy(18.0, -7.5)[1], 3.5 * S), kind='broadleaf', size=0.085, cap=4, seed=33)
-wood(area=(PL.xy(-24.0, -12.5)[0], PL.xy(-24.0, -12.5)[1], 2.5 * S), kind='broadleaf', size=0.08, cap=3, seed=34)
-K.people([(-6.0, -17.0), (-9.5, -14.0), (-12.5, -12.0), (-17.0, -6.0), (-19.0, 0.5), (2.0, -11.0), (12.0, -10.0), (6.0, 9.0), (-3.0, -24.5)],
+wood(area=(PL.xy(15.0, -8.5)[0], PL.xy(15.0, -8.5)[1], 2.5 * S), kind='broadleaf', size=0.085, cap=4, seed=33)
+wood(area=(PL.xy(-19.0, -13.0)[0], PL.xy(-19.0, -13.0)[1], 2.0 * S), kind='broadleaf', size=0.08, cap=3, seed=34)
+K.people([(-6.0, -15.5), (-9.5, -13.0), (-12.5, -11.0), (-17.0, -6.0), (4.0, -16.0), (10.0, -9.5), (12.0, -6.5), (5.5, 9.5), (-4.5, -21.0)],
          PL.people_scale(exaggerate=1.5), seed=1265)
 
 K.build({'wall': M['spWall'], 'trim': M['spTrim'], 'recess': M['spRecess'], 'shade': M['spShade'], 'dark': M['spDark'], 'door': M['spDoor'],
-         'ruin': M['spRuin'], 'leadX': M['spLeadX'], 'leadY': M['spLeadY'], 'lead': M['spLead'], 'konak': M['spKonak'], 'tile': M['spTile'],
+         'ruin': M['spRuin'], 'leadX': M['spLeadX'], 'leadY': M['spLeadY'], 'lead': M['spLead'],
          'gold': M['gold']})
 
 R = Matrix.Rotation(math.radians(10.0), 4, 'Z')

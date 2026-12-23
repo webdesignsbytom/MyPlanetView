@@ -24,7 +24,7 @@ rng = random.Random(1970)                           # the year the park was foun
 LEVEL = -0.025                                      # the river's surface, tile units above G
 ZW = LEVEL / S                                      # the same in metres
 RIVER = [(1.7, 0.6), (0.8, 0.3), (0.0, 0.06), (-0.8, 0.1), (-1.7, -0.22)]      # tile units, upstream first
-BANK = (0.0, -0.5, 0.44)                           # the bonobos' clearing on the near bank: middle and radius
+BANK = (0.0, -0.64, 0.42)                           # the bonobos' clearing on the near bank: middle and radius
 
 
 def line_y(pts, x):
@@ -228,14 +228,14 @@ TROOP = [((bx0 - 0.2, by0 + 0.08), 1.2, 'sit'), ((bx0 - 0.05, by0 + 0.14), 4.0, 
          ((bx0 + 0.28, by0 + 0.17), 4.6, 'sit')]
 for (x, y), *_ in TROOP:
     land.occupy(x, y, 0.09)
-WATCHERS = [(bx0 - 0.4, by0 - 0.34), (bx0 - 0.29, by0 - 0.4)]
+WATCHERS = [(bx0 - 0.42, by0 - 0.28), (bx0 - 0.31, by0 - 0.34)]
 for x, y in WATCHERS:
     land.occupy(x, y, 0.04)
 ELES = [shore(-0.66, 1, 0.1, 0.06), shore(-0.4, 1, 0.1, 0.1)]
 for x, y in ELES:
     land.occupy(x, y, 0.14)
 PALMS = []
-for tx, side in ((-0.78, -1), (0.62, -1), (0.3, 1), (-1.0, 1)):
+for tx, side in ((-1.05, -1), (0.75, -1), (0.3, 1), (-1.0, 1)):
     x, y = shore(tx, side, 0.04, 0.05)
     PALMS.append((x, y, -side * math.pi / 2))
     land.occupy(x, y, 0.1)
@@ -247,7 +247,7 @@ def far(x, y):
 
 
 def near(x, y):
-    return min(1.0 - math.hypot(x, y) / (PL.reach * S), (line_y(RIVER, x) - 0.24 - y) / 0.25, (abs(x - bx0) - br - 0.1) / 0.2)
+    return min(1.0 - math.hypot(x, y) / (PL.reach * S), (line_y(RIVER, x) - 0.24 - y) / 0.25, (abs(x - bx0) - br + 0.02) / 0.2)
 
 
 wood(land, far, kind='broadleaf', size=0.14, density=0.3, cap=16, gaps=0.6, seed=11, colours=('#4f7d38', '#5a873f', '#46723a'))
