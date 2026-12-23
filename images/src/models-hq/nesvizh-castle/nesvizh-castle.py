@@ -21,7 +21,7 @@ S = PL.S
 
 M['nvOchre'] = cavity(material('nvOchre', '#e0bd72', 0.8, vary='#d5b066', vary_scale=14, bump=0.08, bump_scale=200), 0.02, 0.55)
 M['nvWhite'] = cavity(material('nvWhite', '#f3f0e7', 0.7, vary='#e8e4d8', vary_scale=14, bump=0.05, bump_scale=200), 0.02, 0.55)
-M['nvRoof'] = material('nvRoof', '#8f4731', 0.7, vary='#7f3e2a', vary_scale=30, bump=0.25, bump_scale=300)
+M['nvRoof'] = cavity(banded(material('nvRoof', '#8f4731', 0.7, vary='#7f3e2a', vary_scale=30, bump=0.15, bump_scale=300), 'Z', 0.314 / (0.5 * S), strength=0.9), 0.03, 0.5)
 M['nvCopper'] = material('nvCopper', '#42594f', 0.45, vary='#4b6459', vary_scale=20, metallic=0.3)
 M['nvGold'] = material('nvGold', '#c9a24a', 0.35, metallic=0.8)
 M['nvGlass'] = material('nvGlass', '#3c4651', 0.3)
@@ -138,8 +138,9 @@ def facade(ax, ay, bx, by, floors, skip=()):
         x, y = ax + (bx - ax) * t, ay + (by - ay) * t
         if any(lo < x < hi for lo, hi in skip):
             continue
-        for z in floors:
-            K.window(x, y, z, 1.3, 2.1, nx, ny, shape='rect', frame='white', glass='glass', sill=True, hood='cornice' if z < Z0 + 3 else None, bars=True, depth=0.3)
+        K.window(x, y, floors[0], 1.3, 2.1, nx, ny, shape='rect', frame='white', glass='glass', sill=True, hood='cornice', bars=True, depth=0.3)
+        for z in floors[1:]:
+            K.window(x, y, z, 1.3, 2.1, nx, ny, shape='rect', frame='white', glass='glass', sill=True, bars=True, depth=0.3)
     for k in range(1, n):
         t = k / n
         x, y = ax + (bx - ax) * t, ay + (by - ay) * t
