@@ -2,6 +2,7 @@ import React from 'react';
 // Utils
 import { countriesHeroPictures } from '@/utils/countries/countriesPictures';
 import { countriesHero } from '@/utils/countries/countriesIndexWords';
+import { cityStampsFor } from '@/utils/countries/cityStamps';
 // Components
 import CountryStamp from '@/components/common/CountryStamp';
 import Postmark from '@/components/common/Postmark';
@@ -33,7 +34,13 @@ const SCATTERED_BOX = 'aspect-[8/7] max-w-6xl sm:aspect-[5/2]';
 // partly on the page's ground, the brown turns lighter in dark mode, laid on, where it'd vanish, and
 // the country stamps take the cream ink (.stamp-cream-in-dark)
 const EGYPT_STAMP = 'absolute bottom-[-3%] left-0 block h-auto w-[27%] sm:bottom-[-2%] sm:left-0 sm:w-[16%]';
-const NEXT_MARK = 'absolute right-0 top-[8%] block h-auto w-[30%] rotate-[6deg] sm:right-[4%] sm:top-[13%] sm:w-[21%]';
+// Since 23 Dec 2026 (the user's wish: every page's prints with the daily landmark's mix of stamps)
+// from sm higher, on Tokyo's frame and the paper, as over the night street it didn't read; "Air mail"
+// blue, so no two postmarks share an ink; and Bangladesh's Dhaka, a rectangle in orange, for
+// Paharpur: on a phone on the paper under it, from sm over its top right corner
+const NEXT_MARK = 'absolute right-0 top-[8%] block h-auto w-[30%] rotate-[6deg] sm:right-[4%] sm:top-[1%] sm:w-[21%]';
+const DHAKA = { ...cityStampsFor('BD')[0], shape: 'rectangle' };
+const BANGLADESH_STAMP = 'absolute right-[2%] top-[57%] block h-auto w-[30%] sm:left-[55%] sm:right-auto sm:top-[2%] sm:w-[13%]';
 const AIR_MAIL = 'absolute left-[14%] top-[-5%] block h-auto w-[17%] -rotate-12 sm:left-[16%] sm:top-[3%] sm:w-[9%]';
 const JAPAN_STAMP = 'absolute bottom-[-2%] right-0 block h-auto w-[27%] sm:bottom-[-2%] sm:right-[1%] sm:w-[17%]';
 // "All aboard" with a train, under Paharpur's print (20 Dec 2026, the user's wish), only where the
@@ -66,7 +73,8 @@ function CountriesHero({ title }) {
         <>
           <CountryStamp id='countries-hero-stamp-eg' code='EG' ink='green' rotate={-6} className={`stamp-cream-in-dark ${EGYPT_STAMP}`} data-countries-stamp='EG' />
           <Postmark id='countries-postmark-next' top='WHERE' bottom='NEXT?' waves className={`postmark-red ${NEXT_MARK}`} data-countries-postmark='next' />
-          <Postmark id='countries-postmark-air' top='AIR' bottom='MAIL' className={`postmark-brown ${AIR_MAIL}`} data-countries-postmark='air' />
+          <Postmark id='countries-postmark-air' top='AIR' bottom='MAIL' className={`postmark-blue ${AIR_MAIL}`} data-countries-postmark='air' />
+          <CountryStamp id='countries-hero-stamp-bd' code='BD' stamp={DHAKA} ink='orange' rotate={5} className={`stamp-cream-in-dark ${BANGLADESH_STAMP}`} data-countries-stamp='BD' />
           <CountryStamp id='countries-hero-stamp-jp' code='JP' ink='deep' rotate={8} className={`stamp-cream-in-dark ${JAPAN_STAMP}`} data-countries-stamp='JP' />
           <Postmark id='countries-postmark-train' top='ALL' bottom='ABOARD' middle='train' className={`postmark-brown ${ALL_ABOARD}`} data-countries-postmark='train' />
         </>

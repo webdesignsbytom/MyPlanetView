@@ -112,6 +112,7 @@ M['tkTile'] = tiles('tkTile', '#b8613f', '#9a4c32')
 M['tkPlaster'] = material('tkPlaster', '#e8e1d0', 0.85, vary='#ddd5c2', vary_scale=20)
 M['tkTimber'] = material('tkTimber', '#6a5643', 0.8, vary='#75614c', vary_scale=40)
 M['tkShade'] = material('tkShade', '#2f2a26', 0.85)
+M['tkDoor'] = material('tkDoor', '#3a2f26', 0.6)
 M['tkIron'] = material('tkIron', '#33363a', 0.5, metallic=0.4)
 M['tkWater'] = material('tkWater', '#4e6f7a', 0.32, vary='#567781', vary_scale=6, bump=0.05, bump_scale=60)
 M['tkWaterCut'] = material('tkWaterCut', '#3d5961', 0.6)
@@ -167,7 +168,7 @@ def shores(x, y):
     isle = poly_d(x, y, ISLE) + 2.5 * nz2(x, y, 0.06, 1.0) + 1.2 * nz2(x, y, 0.18, 2.0)
     islet = math.hypot(x - ISLET[0], y - ISLET[1]) - ISLET[2] - 1.5 * nz2(x, y, 0.2, 3.0)
     a = (math.degrees(math.atan2(y - PL.oy, x - PL.ox)) % 360.0 - 148.0) / 84.0      # the lakeshore: a crescent along the rim in the west
-    w = 16.0 * math.sin(math.pi * a) if 0.0 < a < 1.0 else 0.0
+    w = 16.0 * math.sin(math.pi * min(1.0, max(0.0, a)))
     main = PL.reach + 1.0 - w * (1.0 + 0.2 * nz2(x, y, 0.05, 4.0)) - PL.r(x, y)
     return isle, islet, main
 
@@ -391,7 +392,7 @@ K.box('brick', 33.0, -53.0, 41.4, 9.0, 1.1, 7.8)
 K.prism_y('tile', -53.5, 9.5, [(41.6, 11.6), (32.4, 7.4), (32.4, 7.9), (41.6, 12.1)])
 windows(33.0, -22.0, -1, 0, [-26.0 + 4.4 * k for k in range(13)], (4.7,), 1.2, 2.0)
 for y in (-46.0, -28.4, -10.8, 6.8):
-    K.opening('tlDoor', 33.0, y, 0.0, 1.6, 2.8, -1, 0, 'pointed', 0.3)
+    K.opening('door', 33.0, y, 0.0, 1.6, 2.8, -1, 0, 'pointed', 0.3)
 for y in (-41.6, -24.0, -6.4):
     K.window(33.0, y, 1.4, 1.2, 2.0, -1, 0, 'pointed', frame='brickDark', glass='glass', sill=False, bars=False, depth=0.35)
 
@@ -425,7 +426,7 @@ niches(4.0, KP[1], 30.0, 6.0, 41.0)
 K.opening('shade', 4.0, KP[1], 0.0, 3.0, 5.0, 0, -1, 'pointed', 0.6)
 windows(4.0, KP[1], 0, -1, (-2.5, 2.5), (9.0, 14.0, 19.0, 24.0), 1.2, 2.6)
 windows(KP[0], 41.5, -1, 0, (0.0,), (9.0, 14.0, 19.0, 24.0), 1.2, 2.6)
-windows(KP[0], 34.0, -1, 0, (-2.5, 2.5), (19.0, 24.0), 1.2, 2.6)
+windows(KP[0], 34.0, -1, 0, (-2.5, 2.5), (21.5, 25.5), 1.2, 2.6)
 gallery(COURT[0], COURT[1], COURT[0], COURT[3], 1, 0)
 gallery(COURT[2], COURT[1], COURT[2], COURT[3], -1, 0)
 gallery(COURT[0], COURT[3], COURT[2], COURT[3], 0, -1)
@@ -501,8 +502,111 @@ def sail(F, pts):
     SAILS.faces.new([SAILS.verts.new(F.p(*q)) for q in pts])
 
 
+def sheer_band(F, L, B, D, key, drop):
+    """A painted band along both sides under the gunwale."""
+    for sd in (-1, 1):
+        F.limb(key, [(L * (1 - i / 14), sd * (0.5 * B * (0.8 + 0.2 * sst(0.0, 0.4, i / 14)) * math.sqrt(max(0.0, 1.0 - (max(0.0, i / 14 - 0.5) / 0.5) ** 2)) + 0.04),
+                      D * (1.0 + 0.35 * (i / 14) ** 3) - drop) for i in range(15)], 0.1, 0.1, 6)
+
+
 for k, (x, y, hd) in enumerate(((-18.0, -90.0, 0.25), (64.0, -52.0, 2.0), (80.0, -2.0, 1.45))):
     F = Frame(x, y, hd, -0.45)
     hull(f'tkYacht{k}', F, 9.0, 3.0, 1.1, 'tkHullWhite')
-    limb('tkHullBlue', [F.p(9.0 * (1 - i / 14), sd * (0.5 * 3.0 * (0.8 + 0.2 * sst(0.0, 0.4, i / 14)) * math.sqrt(max(0.0, 1.0 - (max(0.0, i / 14 - 0.5) / 0.5) ** 2)) + 0.04),
-                                 1.1 * (1.0 + 0.35 * (i / 14) ** 3) - 0.3) for i in range(15)], 0.1, 0.1, 6) if False else None
+    sheer_band(F, 9.0, 3.0, 1.1, 'tkHullBlue', 0.3)
+    F.limb('tkSpar', [(3.6, 0.0, 1.0), (3.6, 0.0, 13.5)], 0.12, 0.07, 6)                       # the mast
+    b = 0.35 if k % 2 else -0.35                                                                # the boom swung out to one side
+    F.limb('tkSpar', [(3.7, 0.0, 2.1), (3.7 + 4.6 * math.cos(b), 4.6 * math.sin(b), 2.1)], 0.08, 0.08, 6)
+    sail(F, [(3.75, 0.0, 2.2), (3.75, 0.0, 13.0), (3.7 + 4.5 * math.cos(b), 4.5 * math.sin(b), 2.2)])          # the mainsail
+    sail(F, [(0.3, 0.0, 1.5), (3.4, 0.0, 12.0), (3.0, math.copysign(1.4, b), 1.7)])                          # the jib
+for k, (x, y, hd) in enumerate(((24.0, -86.0, 2.6), (-36.0, -84.0, 0.9), (-66.0, -44.0, 1.9), (70.0, 40.0, 4.0))):
+    F = Frame(x, y, hd, -0.25)
+    hull(f'tkRowing{k}', F, 4.2, 1.5, 0.6, ('tkHullWhite', 'tkHullBlue', 'tkHullWood')[k % 3], open_=True)
+    F.limb('tkDeck', [(1.9, -0.6, 0.38), (1.9, 0.6, 0.38)], 0.12, 0.12, 4)                     # the thwart
+    for sd in (-1, 1):                                                                          # the oars, shipped out
+        F.limb('tkHullWood', [(2.1, sd * 0.7, 0.6), (1.5, sd * 2.7, -0.05)], 0.05, 0.05, 5)
+finish('tkSails', SAILS, M['tkSail'])
+
+
+# ------------------------------------------------------------------ the trees: groups of oaks, limes and willows, behind the castle and to its sides
+def tree_ok(x, y, cr):
+    """Whether a tree may stand at (x, y) with a crown cr metres round: on the lakeshore clear of the
+    bridge's landing, or on the island behind the castle or to its east, clear of the walls and the moat."""
+    if PL.r(x, y) > PL.reach - cr - 2.0:
+        return False
+    isle, islet, main = shores(x, y)
+    if main < -3.0:
+        return abs(y + 12.0) > cr + 6.0
+    if isle > -3.0 or MOAT[0] - cr < y < MOAT[1] + cr or poly_d(x, y, BAILEY) < cr + 4.0:
+        return False
+    if -22.0 - cr < x < 30.0 + cr and 26.0 < y < 74.0 + cr:
+        return False
+    return y > 10.0 or x > 50.0
+
+
+CROWNS = {'tkLeaf': [], 'tkLeafLight': [], 'tkWillow': []}
+
+
+def plant(tx, ty, cr, key):
+    """A tree: a smooth crown of two blobs on its trunk."""
+    g = height(tx, ty)
+    top = g + 1.3 * cr + 1.8
+    squat = 0.72 if key == 'tkWillow' else 0.85
+    a = rng.uniform(0.0, 2 * math.pi)
+    CROWNS[key].append((PL.p(tx, ty, top), cr * S, squat))
+    CROWNS[key].append((PL.p(tx + 0.45 * cr * math.cos(a), ty + 0.45 * cr * math.sin(a), top + 0.3 * cr), 0.7 * cr * S, squat))
+    limb('tkBark', [PL.p(tx, ty, g - 0.3), PL.p(tx, ty, top)], 0.12 * cr + 0.15, 0.07 * cr + 0.08, 6)
+
+
+GROUPS = []
+for _ in range(5000):
+    if len(GROUPS) == 16:
+        break
+    cx, cy, ra = rng.uniform(-PL.reach, PL.reach) + PL.ox, rng.uniform(-PL.reach, PL.reach) + PL.oy, rng.uniform(5.0, 9.0)
+    if tree_ok(cx, cy, 3.0) and all(math.hypot(cx - a, cy - b) > ra + rb + 3.0 for a, b, rb in GROUPS):
+        GROUPS.append((cx, cy, ra))
+pts = []
+for cx, cy, ra in GROUPS:
+    for _ in range(int(ra * ra * 1.2)):
+        a, dd = rng.uniform(0.0, 2 * math.pi), ra * math.sqrt(rng.random())
+        tx, ty, cr = cx + dd * math.cos(a), cy + dd * math.sin(a), rng.uniform(2.8, 4.2)
+        if tree_ok(tx, ty, cr) and all(math.hypot(tx - px, ty - py) > 0.62 * (cr + pr) for px, py, pr in pts):
+            pts.append((tx, ty, cr))
+            plant(tx, ty, cr, 'tkWillow' if shore_d(tx, ty) > -9.0 and rng.random() < 0.6 else rng.choice(('tkLeaf', 'tkLeaf', 'tkLeafLight')))
+for tx, ty in ((-22.0, 6.0), (-12.0, 9.0)):                             # two limes in the bailey's court
+    plant(tx, ty, 3.4, 'tkLeafLight')
+for key, blobs in CROWNS.items():
+    blob_cloud(key + 'Crowns', M[key], blobs, subdivisions=2)
+
+# ------------------------------------------------------------------ reed beds along the shores
+REEDS = {'tkReed': [], 'tkReedDry': []}
+for _ in range(14000):
+    if len(REEDS['tkReed']) + len(REEDS['tkReedDry']) >= 700:
+        break
+    x, y = rng.uniform(-PL.reach, PL.reach) + PL.ox, rng.uniform(-PL.reach, PL.reach) + PL.oy
+    if PL.r(x, y) > PL.reach - 2.5 or (x < -45.0 and abs(y + 12.0) < 3.5) or (x > -58.0 and MOAT[0] - 4.0 < y < MOAT[1] + 4.0):
+        continue
+    if -0.6 < shore_d(x, y) < 3.8 and nz2(x, y, 0.045, 7.0) > -0.05:
+        REEDS['tkReedDry' if rng.random() < 0.35 else 'tkReed'].append((PL.p(x, y, rng.uniform(0.6, 1.1)), rng.uniform(0.45, 0.7) * S, rng.uniform(2.2, 3.0)))
+for key, blobs in REEDS.items():
+    blob_cloud(key + 'Beds', M[key], blobs, subdivisions=1)
+
+# ------------------------------------------------------------------ visitors on the bridges, in the bailey, in the palace's courtyard
+spots = [(rng.uniform(-72.0, -50.0), rng.uniform(-12.6, -11.4), zb) for _ in range(5)]
+spots += [(rng.uniform(-99.0, -84.0), rng.uniform(-12.6, -11.4), zb) for _ in range(2)]
+spots += [(rng.uniform(-50.0, -44.0), rng.uniform(-18.0, -12.0)) for _ in range(3)]
+spots += [(rng.uniform(-28.0, 28.0), rng.uniform(-45.0, 8.0)) for _ in range(20)]
+spots += [(rng.uniform(-2.0, 10.0), rng.uniform(44.0, 54.0)) for _ in range(5)]
+spots += [(4.0, rng.uniform(18.0, 27.0), zd) for _ in range(2)]
+spots = [s for s in spots if all(math.hypot(s[0] - a, s[1] - b) > 2.2 for a, b in (WELL, (-22.0, 6.0), (-12.0, 9.0)))]
+K.people(spots, PR.people_scale(exaggerate=1.5), seed=1409)
+
+K.build({'brick': M['tkBrick'], 'brickDark': M['tkBrickDark'], 'field': M['tkField'], 'tile': M['tkTile'], 'plaster': M['tkPlaster'],
+         'timber': M['tkTimber'], 'shade': M['tkShade'], 'door': M['tkDoor'], 'iron': M['tkIron'], 'glass': M['glass']})
+for key, bm in LIMBS.items():
+    finish(key + 'Limbs', bm, M[key], smooth_sides=True)
+
+# laid out with north up: turned so the castle is seen from the south-west, the bridges coming in on the left
+R = Matrix.Rotation(math.radians(-20.0), 4, 'Z')
+for ob in [land] + list(set(bpy.data.objects) - BEFORE):
+    ob.matrix_world = R @ ob.matrix_world
+render('trakai')
