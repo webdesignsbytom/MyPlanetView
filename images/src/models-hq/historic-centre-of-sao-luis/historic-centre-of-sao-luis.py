@@ -126,7 +126,7 @@ def sobrado(a0, a1, b0, b1, face, floors, k, style, mirante=False):
         K.cornice('trim', rect(ma - 1.7, ma + 1.7, mb - 1.7, mb + 1.7), h + 4.0, out=0.25, h=0.4)
         for sa, sb in ((0.0, -1.0), (-1.0, 0.0), (1.0, 0.0), (0.0, 1.0)):
             K.window(*P2(ma + 1.7 * sa, mb + 1.7 * sb), h + 2.4, 1.2, 1.5, *N2(sa, sb), shape='rect', frame='trim', glass='glass', sill=True, bars=False)
-        K.polygon_roof('tile', rect(ma - 2.2, ma + 2.2, mb - 2.2, mb + 2.2), PL.p(*P2(ma, mb), h + 6.0), h + 4.3)
+        K.polygon_roof('tile', rect(ma - 2.2, ma + 2.2, mb - 2.2, mb + 2.2), (*P2(ma, mb), h + 6.0), h + 4.3)
 
 
 k = 0
@@ -136,7 +136,7 @@ while True:                                                           # the righ
     if not fits(R0, R1, b - W, b):
         break
     floors = 3 if k % 3 != 1 else 2
-    sobrado(R0, R1, b - W, b, 'a', floors, k, STYLES[k % len(STYLES)], mirante=(k in (1, 4) and floors == 3))
+    sobrado(R0, R1, b - W, b, 'a', floors, k, STYLES[k % len(STYLES)], mirante=(k in (0, 5) and floors == 3))
     k += 1
     b -= W
 a = R0
@@ -145,15 +145,15 @@ while True:                                                           # the back
     if not fits(a - W, a, R0, R1):
         break
     floors = 3 if k % 3 != 1 else 2
-    sobrado(a - W, a, R0, R1, 'b', floors, k, STYLES[k % len(STYLES)], mirante=(k == 7 and floors == 3))
+    sobrado(a - W, a, R0, R1, 'b', floors, k, STYLES[k % len(STYLES)], mirante=(k == 8 and floors == 3))
     k += 1
     a -= W
 
 # ------------------------------------------------------------------ the fountain in the middle, the mango trees, lamps and benches, people
 mx, my = P2(0.0, 0.0)
 octa = [P2(2.4 * math.cos(math.radians(22.5 + 45 * j)), 2.4 * math.sin(math.radians(22.5 + 45 * j))) for j in range(8)]
-K.solid('stone', octa, 0.0, 0.75)
-K.solid('water', [P2(2.05 * math.cos(math.radians(22.5 + 45 * j)), 2.05 * math.sin(math.radians(22.5 + 45 * j))) for j in range(8)], 0.0, 0.8)
+K.solid('water', octa, 0.0, 0.6)
+K.band('stone', octa, 0.0, 0.75, 0.35)
 lathe('fountainColumn', M['slStone'], [(0.4 * S, 0.0), (0.3 * S, 1.4 * S), (1.0 * S, 1.6 * S), (1.0 * S, 1.8 * S), (0.25 * S, 1.9 * S), (0.2 * S, 2.7 * S),
                                        (0.35 * S, 2.9 * S), (0.0, 3.0 * S)], PL.p(mx, my, 0.8), segs=24, smooth=True)
 TREES = [(-7.0, 7.0), (7.0, -7.0), (7.0, 7.0), (-7.0, -7.0)]

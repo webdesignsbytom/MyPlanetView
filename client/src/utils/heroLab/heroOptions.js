@@ -154,6 +154,14 @@ export const HERO_DESIGNS = Object.freeze([
     name: 'Photos between the words',
     about: 'The tag line huge, with travel photos set in between its words (“Picture [Fuji] your [Railay] travel.”), then the title, the swash, the words and the buttons smaller under it.',
   },
+  // 24 Dec 2026, the user's wish: "use the design from 17, the background map outline from 21, add
+  // more stamps around the images"
+  {
+    id: 'collage-atlas',
+    navy: true,
+    name: 'Blue collage over the faint world, stamped',
+    about: '17’s words beside the map and its photos on the navy, with 21’s faint world map behind the whole top and eight stamps round the photos: four postmarks and four city stamps (Tokyo, Kyoto, Cusco, Chiang Mai), each its own shape.',
+  },
 ]);
 
 // The navy the blue designs stand on, in light and dark mode alike (the hero lab's frame draws it,

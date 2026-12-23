@@ -17,6 +17,7 @@ import { HERO_POSTMARK_LEFT, HERO_POSTMARK_RIGHT } from '@/components/common/Pag
 import leatherTile from '@/assets/site/dark-leather.png';
 // Utils
 import { ABOUT_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
+import { cityStampsFor } from '@/utils/countries/cityStamps';
 import { HOME_PLACES } from '@/utils/home/destinations';
 import { homeShot } from '@/utils/home/homeShots';
 import { projectToMap } from '@/utils/map/projection';
@@ -477,6 +478,50 @@ function CollageHero({ headingId, navy = false }) {
   );
 }
 
+// ---- 26. 17's collage over 21's faint world, stamped all round ---------------------------------------
+
+// The collage's stamps, as the daily landmark's top mixes them (components/daily/DailyHero.jsx):
+// four postmarks and four city stamps, each city one of a place in the photos (Japan for Fuji, Peru
+// for Machu Picchu, Thailand for Railay), each its own shape and size. Those on the navy are in the
+// cream and gold the navy keeps; those pressed on a photo or the map keep their colour
+const KYOTO = { ...cityStampsFor('JP')[1], shape: 'triangle' };
+const CUSCO = { ...cityStampsFor('PE')[1], shape: 'rectangle' };
+const CHIANG_MAI = { ...cityStampsFor('TH')[1], shape: 'octagon' };
+const ON_PHOTO = 'absolute z-10 block h-auto';
+
+function CollageAtlasHero({ headingId }) {
+  const land = useMemo(() => worldByPastel().map(({ d }) => d).join(' '), []);
+  return (
+    <section aria-labelledby={headingId} className='relative grid grid-cols-[minmax(0,1fr)] items-center gap-12 py-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]'>
+      {/* 21's world, faint across the whole top */}
+      <div aria-hidden='true' className='absolute inset-x-0 top-1/2 aspect-[2000/840] -translate-y-1/2'>
+        <svg viewBox={WORLD_VIEW_BOX} className='absolute inset-0 size-full'>
+          <path d={land} className='fill-ground-ink opacity-[0.08]' />
+        </svg>
+      </div>
+      <div className='relative grid'>
+        <Words headingId={headingId} size='side' />
+      </div>
+      <div aria-hidden='true' className='relative aspect-[5/4] w-full'>
+        <ShotPrint shot='world' className='left-[8%] top-[14%] w-[84%] -rotate-1' />
+        <Print id='392' className='right-0 top-0 w-[40%] rotate-6' />
+        <Print id='604' className='bottom-[3%] left-0 w-[40%] rotate-3' />
+        <Print id='764' className='bottom-0 right-[3%] w-[40%] -rotate-3' />
+        {/* On the navy: gold postmarks, cream stamps */}
+        <Mark navy id={`${headingId}-wish`} top='WISH YOU' bottom='WERE HERE' waves className='left-[1%] top-[2%] w-[24%] -rotate-12' />
+        <Mark navy ink='brown' id={`${headingId}-name`} top='MY PLANET' bottom='VIEW' middle='mountains' className='bottom-[-6%] left-[36%] w-[20%] rotate-6' />
+        <Stamp navy id={`${headingId}-jp`} code='JP' rotate={-6} className='left-[38%] top-[-8%] w-[21%]' />
+        <Stamp navy id={`${headingId}-th`} stamp={CHIANG_MAI} rotate={8} className='right-[-6%] top-[40%] w-[17%]' />
+        {/* Pressed on the photos and the map: in their own colours */}
+        <Postmark id={`${headingId}-picture`} top='PICTURE' bottom='YOUR TRAVEL' middle='globe' className={`${ON_PHOTO} postmark-red right-[3%] top-[17%] w-[15%] rotate-12`} />
+        <Postmark id={`${headingId}-stories`} top='TRAVEL' bottom='STORIES' middle='compass' waves='left' className={`${ON_PHOTO} postmark-blue left-[12%] top-[36%] w-[22%] -rotate-6`} />
+        <CountryStamp id={`${headingId}-cusco`} stamp={CUSCO} ink='green' rotate={-8} className={`${ON_PHOTO} bottom-[-5%] left-[-4%] w-[20%]`} />
+        <CountryStamp id={`${headingId}-kyoto`} stamp={KYOTO} ink='deep' rotate={6} className={`${ON_PHOTO} left-[52%] top-[34%] w-[17%]`} />
+      </div>
+    </section>
+  );
+}
+
 // ---- 11. Your map with snapshots along its foot ----------------------------------------------------
 
 // Five small prints in a row over the map's bottom edge, each its own tilt and height; on a phone
@@ -765,6 +810,7 @@ const LAB_HEROES = {
   numbers: NumbersHero,
   seal: SealHero,
   inline: InlineHero,
+  'collage-atlas': CollageAtlasHero,
 };
 
 /**

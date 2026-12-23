@@ -89,17 +89,21 @@ class Courts:
 
     def __init__(self, land):
         self.i_court = land.mat(material('ujCourt', '#ab9977', 0.95, vary='#a28f6e', vary_scale=40.0, bump=0.2, bump_scale=400.0))
+        self.i_trod = land.mat(material('ujTrodden', '#c3b08b', 0.95, vary='#baa781', vary_scale=30.0, bump=0.2, bump_scale=400.0))
 
     def shape(self, x, y, z):
         return z
 
     def pick(self, z, nzv, x, y):
+        m = (2.0 + 1.3 * (1.0 + nz(x, y, 40.0, 7.7))) * S      # a ragged margin of trodden ground round each compound
+        trod = False
         for cx, cy, c, s_, hw, hd in COURTS:
-            if abs(x - cx) < hw + hd and abs(y - cy) < hw + hd:
+            if abs(x - cx) < hw + hd + m and abs(y - cy) < hw + hd + m:
                 u, v = (x - cx) * c + (y - cy) * s_, -(x - cx) * s_ + (y - cy) * c
                 if abs(u) < hw and abs(v) < hd:
                     return self.i_court
-        return None
+                trod = trod or (abs(u) < hw + m and abs(v) < hd + m)
+        return self.i_trod if trod else None
 
     def clear(self, x, y, r):
         return True
@@ -108,7 +112,7 @@ class Courts:
         pass
 
 
-land = Land(base=lambda x, y: 0.003 * nz(x, y, 1.4) + 0.0015 * nz(x, y, 6.0), grass=('#d4c6a4', '#dbcdac'))
+land = Land(base=lambda x, y: 0.003 * nz(x, y, 1.4) + 0.0015 * nz(x, y, 6.0), grass=('#d8caa8', '#cdb58a'))      # pale sand, warmer in soft patches
 land.add(Reservoir(land))
 land.add(Courts(land))
 
@@ -318,9 +322,20 @@ while len(COMPOUNDS) < 150 and tries < 26000:          # the big compounds first
     a = 0.12 * nz(x, y, 1.5) + rng.uniform(-0.05, 0.05)
     X, Y = x / S, y / S
     poly = rect(X, Y, w + rng.uniform(3.0, 6.0), d + rng.uniform(3.0, 6.0), a)
-    if any(math.hypot(px * S, py * S) > 1.44 for px, py in rect(X, Y, w + 2.0, d + 2.0, a)):
+    if any(math.hypot(px * S, py * S) > 1.47 for px, py in rect(X, Y, w, d, a)):
         continue
     if not free(poly):
+        continue
+    TAKEN.append(poly)
+    COMPOUNDS.append((X, Y, a, w, d))
+rim_tries = 0
+while rim_tries < 6000:                                  # small ruined houses along the rim, turned with it
+    rim_tries += 1
+    t, rr = rng.uniform(0.0, 2 * math.pi), rng.uniform(1.32, 1.44)
+    w, d = rng.uniform(9.0, 13.0), rng.uniform(8.0, 10.5)
+    X, Y, a = rr * math.cos(t) / S, rr * math.sin(t) / S, t + math.pi / 2
+    poly = rect(X, Y, w + rng.uniform(3.0, 5.0), d + rng.uniform(3.0, 5.0), a)
+    if any(math.hypot(px * S, py * S) > 1.47 for px, py in rect(X, Y, w, d, a)) or not free(poly):
         continue
     TAKEN.append(poly)
     COMPOUNDS.append((X, Y, a, w, d))
@@ -331,6 +346,28 @@ for X, Y, a, w, d in ((BX, BY, BA, BW, BD), (CX, CY, CA, CW, CD), (DX, DY, DA, D
     COURTS.append((X * S, Y * S, math.cos(a), math.sin(a), w / 2 * S, d / 2 * S))
 print('JIMAL compounds', len(COMPOUNDS), 'tries', tries)
 land.build()
+
+
+def in_court(x, y, m):
+    for cx, cy, c, s_, hw, hd in COURTS:
+        if abs(x - cx) < hw + hd + m and abs(y - cy) < hw + hd + m:
+            u, v = (x - cx) * c + (y - cy) * s_, -(x - cx) * s_ + (y - cy) * c
+            if abs(u) < hw + m and abs(v) < hd + m:
+                return True
+    return False
+
+
+STONES = 0                                                # loose basalt in the lanes, in little scatters
+for k in range(110):
+    x, y = rng.uniform(-1.42, 1.42), rng.uniform(-1.42, 1.42)
+    if math.hypot(x, y) > 1.42 or in_court(x, y, 1.5 * S) or max(abs(x - RES_C[0]), abs(y - RES_C[1])) < (RES_C[2] + 3.0) * S:
+        continue
+    for j in range(rng.randrange(2, 6)):
+        X, Y = x / S + rng.uniform(-3.0, 3.0), y / S + rng.uniform(-3.0, 3.0)
+        if not in_court(X * S, Y * S, 1.0 * S):
+            K.blob('rubble', X, Y, gz(X, Y), rng.uniform(0.3, 0.6), 0.55)
+            STONES += 1
+print('JIMAL stones', STONES)
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = [(BX - 30.0 + rng.uniform(-4.0, 4.0), BY - 25.0 + rng.uniform(-4.0, 4.0)) for k in range(4)]

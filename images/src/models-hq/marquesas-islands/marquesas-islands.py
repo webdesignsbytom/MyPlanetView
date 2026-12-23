@@ -49,7 +49,7 @@ def shore(s):
 
 
 def in_village(s, e):
-    return abs(s) < 0.92 and 0.06 <= e <= 0.42
+    return abs(s) < 0.92 and 0.09 <= e <= 0.42
 
 
 def base(x, y):
@@ -59,8 +59,8 @@ def base(x, y):
     if e < 0.0:
         return SEA - 0.003 - (SEABED - 0.003) * smooth(-e / 0.3)
     head = 0.10 * smooth((abs(s) - 0.9) / 0.5) * smooth(e / 0.45)          # the low green headlands either side of the bay
-    if e < 0.06:
-        return SEA - 0.003 + (ZV - SEA + 0.003) * smooth(e / 0.06) + head * (1.0 - smooth((math.hypot(x, y) - 1.12) / 0.3))
+    if e < 0.09:                                                          # a flat strip of sand, then a short bank up to the village
+        return SEA + 0.0015 * smooth(e / 0.01) + (ZV - SEA - 0.0015) * smooth((e - 0.05) / 0.04) + head * (1.0 - smooth((math.hypot(x, y) - 1.12) / 0.3))
     if in_village(s, e):
         return ZV + head
     hill = 0.30 * smooth((e - 0.42) / 0.85) + 0.014 * nz(x * 3.0, y * 3.0, 1.1) * smooth((e - 0.42) / 0.2)
@@ -82,7 +82,7 @@ def water():
     l.new(clear.outputs['BSDF'], mix.inputs[2])
     l.new(mix.outputs['Shader'], out.inputs['Surface'])
     vol = n.new('ShaderNodeVolumeAbsorption')
-    vol.inputs['Color'].default_value = lin('#2a9fd0')
+    vol.inputs['Color'].default_value = lin('#2196d6')
     vol.inputs['Density'].default_value = 12.0
     l.new(vol.outputs['Volume'], out.inputs['Volume'])
     return mat
@@ -111,7 +111,7 @@ def water_cut():
 
 M['mqWater'] = water()
 M['mqWaterCut'] = water_cut()
-M['mqBeach'] = material('mqBeach', '#4a4540', 0.9, vary='#3f3a36', vary_scale=30, bump=0.3, bump_scale=300)
+M['mqBeach'] = material('mqBeach', '#6b6157', 0.9, vary='#5e554c', vary_scale=30, bump=0.3, bump_scale=300)
 M['mqBed'] = material('mqBed', '#a99c84', 0.9, vary='#9a8e77', vary_scale=20, bump=0.2, bump_scale=200)      # the bay's floor, lit enough that the water reads blue
 M['mqShoreRock'] = material('mqShoreRock', '#3f3d3a', 0.9, vary='#4c4944', vary_scale=40, bump=0.6, bump_scale=120)
 M['mqTrack'] = material('mqTrack', '#8d7356', 0.95, vary='#7f664b', vary_scale=40, bump=0.2, bump_scale=200)
@@ -150,14 +150,14 @@ class Isle(Land):
         e = d - shore(s)
         if z < SEA - 0.0025:
             return self.i['bed']
-        if e < 0.025 and abs(s) > 0.9 + 0.06 * nz(s * 6.0, d * 6.0, 3.0):
-            return self.i['rock']
-        if e < 0.055:
-            return self.i['beach']
-        if abs(s) < 0.98 and abs(e - 0.152) < 0.011:
-            return self.i['track']
         if math.hypot(x, y) > PLINTH_R - 0.03:            # grass at the rim, so the base's side is grass
             return 0
+        if e < 0.025 and abs(s) > 0.9 + 0.06 * nz(s * 6.0, d * 6.0, 3.0):
+            return self.i['rock']
+        if e < 0.06:
+            return self.i['beach']
+        if abs(s) < 0.98 and abs(e - 0.172) < 0.011:
+            return self.i['track']
         return 1 if nzv < 0.6 else 0
 
     def build(self, rings=360, segs=1100):
