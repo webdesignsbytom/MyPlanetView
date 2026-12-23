@@ -71,20 +71,22 @@ class Paths:
 
 
 # ------------------------------------------------------------------ the ground: the marl, the Jordan, the paths
-land = Land(grass=('#d3c5a1', '#cabb96'), earth='#b9a67f')
-riv = meander_river(land, [(-0.72, 1.8), (-0.8, 0.7), (-0.92, -0.2), (-0.78, -1.0), (-0.55, -1.8)], width=0.32, level=LEVEL, wiggle=0.35,
-                    seed=31, bar='sand', reeds=90, riffles=0, colour=WATER)
+land = Land(grass=('#d6c8a4', '#c4b48e'), earth='#cdbd97')            # the marl, mottled in two tones
+riv = meander_river(land, [(-0.45, 1.8), (-0.6, 1.2), (-0.95, 0.75), (-0.95, 0.15), (-0.78, -0.4), (-0.8, -0.95), (-1.05, -1.35), (-1.0, -1.8)],
+                    width=0.36, level=LEVEL, wiggle=0.5, seed=31, bar='sand', reeds=90, riffles=0, colour=WATER)
+land.mats[riv.i_bank] = material('bsBank', '#c2b08a', 0.95, vary='#b6a47e', vary_scale=60.0, bump=0.4, bump_scale=260.0)   # the cut banks in the marl's tone
 KE = min(range(len(riv.P)), key=lambda j: math.hypot(riv.P[j][0] + 0.9, riv.P[j][1]))
 EX, EY = max((riv.at(KE, riv.hwIn[KE]), riv.at(KE, -riv.hwOut[KE])), key=lambda p: p[0])
 EX, EY = EX / S, EY / S                             # the east bank's waterline by the baptism terrace, metres
-TX0, TX1, TY0, TY1 = EX + 1.2, EX + 7.5, EY - 3.2, EY + 3.2
-CHURCH = (-3.6, 0.0, 19.0, 12.0)                    # the church's ground, metres
+TX0, TX1, TY0, TY1 = EX + 1.2, EX + 6.0, EY - 3.0, EY + 3.0
+CHURCH = (-5.4, -0.9, 20.7, 12.9)                   # the church's ground, metres, as drawn 1.15 times over
 RUINS = (-6.0, -15.6, 17.0, -6.8)                   # the excavated church and its pool
-PATHS = [[(TX1 - 0.5, EY), (-6.0, 2.5), (-3.2, 6.0)], [(TX0 + 3.0, TY0), (-6.5, -6.0), (-2.0, -7.6)],
-         [(7.5, -14.8), (9.0, -20.0), (10.5, -27.0)], [(8.0, 0.6), (7.6, -4.0), (8.2, -7.9)]]
+PATHS = [[(TX1 - 0.5, EY), (-6.6, 3.0), (-4.7, 6.0)], [(TX0 + 3.0, TY0), (-6.5, -6.0), (-2.0, -7.6)],
+         [(7.5, -14.8), (9.0, -20.0), (10.5, -27.0)], [(8.0, 0.0), (7.6, -4.0), (8.2, -7.9)]]
 land.add(Paths(land, [[PL.xy(x, y) for x, y in pts] for pts in PATHS], 1.1 * S))
 land.build()
 K = Kit(PL)
+KC = Kit(PL)                                        # the church's own kit, built and scaled on its own
 
 
 def gz(x, y, r=0.0):
@@ -112,55 +114,62 @@ def dome(name, x, y, z, r, rise, segs=32):
 
 
 def gold_cross(x, y, z, h):
-    K.box('gold', x - 0.06 * h, y - 0.06 * h, x + 0.06 * h, y + 0.06 * h, z, z + h)
-    K.box('gold', x - 0.3 * h, y - 0.06 * h, x + 0.3 * h, y + 0.06 * h, z + 0.6 * h, z + 0.72 * h)
+    KC.box('gold', x - 0.06 * h, y - 0.06 * h, x + 0.06 * h, y + 0.06 * h, z, z + h)
+    KC.box('gold', x - 0.3 * h, y - 0.06 * h, x + 0.3 * h, y + 0.06 * h, z + 0.6 * h, z + 0.72 * h)
 
 
 # ------------------------------------------------------------------ the church of St John the Baptist
+CH_BEFORE = set(bpy.data.objects)
 CX0, CX1, CY0, CY1 = 1.0, 15.0, 1.0, 11.0
 CXC, CYC = 8.0, 6.0
 block = outline(CX0, CY0, CX1, CY1)
-K.box('stone', CX0, CY0, CX1, CY1, -1.0, 8.0)
-K.band('trim', block, -0.5, 0.7, 0.2)
-K.string_course('trim', block, 4.2, 0.15, 0.3)
-K.cornice('trim', block, 8.0, 0.4, 0.6)
-K.box('roofFlat', CX0 + 0.2, CY0 + 0.2, CX1 - 0.2, CY1 - 0.2, 7.9, 8.12)
-K.prism_x('stone', CX0, CX1, [(CYC - 2.3, 8.0), (CYC + 2.3, 8.0), (CYC, 10.1)])        # the cross's arms: gables, their lead roofs
-K.prism_y('stone', CY0, CY1, [(CXC - 2.3, 8.0), (CXC + 2.3, 8.0), (CXC, 10.1)])
-K.prism_x('lead', CX0 - 0.3, CX1 + 0.3, [(CYC - 2.6, 8.0), (CYC + 2.6, 8.0), (CYC, 10.4)])
-K.prism_y('lead', CY0 - 0.3, CY1 + 0.3, [(CXC - 2.6, 8.0), (CXC + 2.6, 8.0), (CXC, 10.4)])
+KC.box('stone', CX0, CY0, CX1, CY1, -1.0, 8.0)
+KC.band('trim', block, -0.5, 0.7, 0.2)
+KC.string_course('trim', block, 4.2, 0.15, 0.3)
+KC.cornice('trim', block, 8.0, 0.4, 0.6)
+KC.box('roofFlat', CX0 + 0.2, CY0 + 0.2, CX1 - 0.2, CY1 - 0.2, 7.9, 8.12)
+KC.prism_x('stone', CX0, CX1, [(CYC - 2.3, 8.0), (CYC + 2.3, 8.0), (CYC, 10.1)])        # the cross's arms: gables, their lead roofs
+KC.prism_y('stone', CY0, CY1, [(CXC - 2.3, 8.0), (CXC + 2.3, 8.0), (CXC, 10.1)])
+KC.prism_x('lead', CX0 - 0.3, CX1 + 0.3, [(CYC - 2.6, 8.0), (CYC + 2.6, 8.0), (CYC, 10.4)])
+KC.prism_y('lead', CY0 - 0.3, CY1 + 0.3, [(CXC - 2.6, 8.0), (CXC + 2.6, 8.0), (CXC, 10.4)])
 for x in (2.6, 5.3, 10.7, 13.4):                    # the south front: tall arched windows, the door, the gable's oculus
-    K.opening('dark', x, CY0, 1.6, 1.0, 2.2, 0.0, -1.0, 'round', 0.3)
-K.row('dark', CX0, CY0, CX1, CY0, 5, 5.0, 0.8, 1.8, 'round', 0.3)
-K.opening('trim', CXC, CY0, -0.1, 2.6, 4.0, 0.0, -1.0, 'round', 0.3)
-K.opening('dark', CXC, CY0, 0.0, 1.8, 3.3, 0.0, -1.0, 'round', 0.4)
-K.opening('dark', CXC, CY0, 8.5, 1.1, 1.1, 0.0, -1.0, 'round', 0.3)
+    KC.opening('dark', x, CY0, 1.6, 1.0, 2.2, 0.0, -1.0, 'round', 0.3)
+KC.row('dark', CX0, CY0, CX1, CY0, 5, 5.0, 0.8, 1.8, 'round', 0.3)
+KC.opening('trim', CXC, CY0, -0.1, 2.6, 4.0, 0.0, -1.0, 'round', 0.3)
+KC.opening('dark', CXC, CY0, 0.0, 1.8, 3.3, 0.0, -1.0, 'round', 0.4)
+KC.opening('dark', CXC, CY0, 8.5, 1.1, 1.1, 0.0, -1.0, 'round', 0.3)
 for y in (2.6, 9.4):
-    K.opening('dark', CX1, y, 1.8, 0.9, 2.0, 1.0, 0.0, 'round', 0.3)
-K.apse(CX1, CYC, 3.2, 6.8, 1.3, 0.0, wall='stone', roof='lead', trim='trim', recess='dark', sides=5, windows=(-40, 0, 40), plinth=0.7)
+    KC.opening('dark', CX1, y, 1.8, 0.9, 2.0, 1.0, 0.0, 'round', 0.3)
+KC.apse(CX1, CYC, 3.2, 6.8, 1.3, 0.0, wall='stone', roof='lead', trim='trim', recess='dark', sides=5, windows=(-40, 0, 40), plinth=0.7)
 
 lathe('drum', STONE, [(2.5 * S, 0.0), (2.5 * S, 4.2 * S), (0.0, 4.2 * S)], PL.p(CXC, CYC, 9.6), segs=32)   # the crossing's drum and great dome
 lathe('drumCornice', TRIM, [(2.85 * S, 0.0), (2.85 * S, 0.35 * S), (0.0, 0.35 * S)], PL.p(CXC, CYC, 13.55), segs=32)
 for k in range(8):
     a = 2 * math.pi * (k + 0.5) / 8
-    K.opening('dark', CXC + 2.5 * math.cos(a), CYC + 2.5 * math.sin(a), 10.9, 0.7, 1.7, math.cos(a), math.sin(a), 'round', 0.35)
+    KC.opening('dark', CXC + 2.5 * math.cos(a), CYC + 2.5 * math.sin(a), 10.9, 0.7, 1.7, math.cos(a), math.sin(a), 'round', 0.35)
 dome('dome', CXC, CYC, 13.85, 2.65, 2.8)
 gold_cross(CXC, CYC, 16.5, 1.8)
 
 NX0, NX1, NY0, NY1 = -2.6, 1.0, 1.8, 10.2           # the narthex to the west, its two small domes
 narthex = outline(NX0, NY0, NX1, NY1)
-K.box('stone', NX0, NY0, NX1, NY1, -1.0, 6.4)
-K.band('trim', narthex, -0.5, 0.7, 0.2)
-K.cornice('trim', narthex, 6.4, 0.35, 0.5)
-K.box('roofFlat', NX0 + 0.2, NY0 + 0.2, NX1 - 0.2, NY1 - 0.2, 6.3, 6.52)
-K.opening('trim', NX0, CYC, -0.1, 2.8, 4.0, -1.0, 0.0, 'round', 0.3)
-K.opening('dark', NX0, CYC, 0.0, 2.0, 3.4, -1.0, 0.0, 'round', 0.4)
-K.row('dark', NX0, NY0, NX1, NY0, 2, 1.6, 0.8, 1.8, 'round', 0.3)
+KC.box('stone', NX0, NY0, NX1, NY1, -1.0, 6.4)
+KC.band('trim', narthex, -0.5, 0.7, 0.2)
+KC.cornice('trim', narthex, 6.4, 0.35, 0.5)
+KC.box('roofFlat', NX0 + 0.2, NY0 + 0.2, NX1 - 0.2, NY1 - 0.2, 6.3, 6.52)
+KC.opening('trim', NX0, CYC, -0.1, 2.8, 4.0, -1.0, 0.0, 'round', 0.3)
+KC.opening('dark', NX0, CYC, 0.0, 2.0, 3.4, -1.0, 0.0, 'round', 0.4)
+KC.row('dark', NX0, NY0, NX1, NY0, 2, 1.6, 0.8, 1.8, 'round', 0.3)
 for k, y in enumerate((3.6, 8.4)):
     lathe(f'smallDrum{k}', STONE, [(S, 0.0), (S, 1.2 * S), (0.0, 1.2 * S)], PL.p(-0.8, y, 6.3), segs=24)
     dome(f'smallDome{k}', -0.8, y, 7.45, 1.05, 1.1, 24)
     gold_cross(-0.8, y, 8.45, 0.9)
-SPOTS += [(-4.2, 5.0, gz(-4.2, 5.0)), (8.9, -0.3, gz(8.9, -0.3))]
+KC.build({'stone': STONE, 'trim': TRIM, 'gold': GOLD, 'lead': material('bsLead', '#8e9396', 0.6, vary='#858a8d', vary_scale=60),
+          'roofFlat': material('bsRoofFlat', '#c9b892', 0.9, vary='#bfae88', vary_scale=60), 'dark': material('bsDark', '#3a3631', 0.85)}, name='church')
+CH_PIVOT = PL.p(CXC, CYC, 0.0)                     # the church drawn 1.15 times over, about its crossing, so it holds the middle
+CH_SCALE = Matrix.Translation(CH_PIVOT) @ Matrix.Scale(1.15, 4) @ Matrix.Translation(-CH_PIVOT)
+for ob in set(bpy.data.objects) - CH_BEFORE:
+    ob.matrix_world = CH_SCALE @ ob.matrix_world
+SPOTS += [(-5.6, 5.0, gz(-5.6, 5.0)), (8.9, -0.8, gz(8.9, -0.8))]
 
 # ------------------------------------------------------------------ the excavated Byzantine church and its cross-shaped pool
 RX0, RX1, RY0, RY1 = 2.0, 13.0, -14.2, -8.4
@@ -211,20 +220,18 @@ SPOTS += [(-7.0, -2.0, gz(-7.0, -2.0)), (8.3, -22.0, gz(8.3, -22.0))]
 
 # ------------------------------------------------------------------ tamarisk and reeds along the Jordan, date palms, dry tufts
 TAMARISK = ('#7d8f62', '#6f8457', '#899a6c')
-wood(land, lambda x, y: (0.55 - riv.local(x, y)[1]) / 0.2, kind='broadleaf', size=0.05, cap=150, seed=41, colours=TAMARISK,
+wood(land, lambda x, y: (0.7 - riv.local(x, y)[1]) / 0.2, kind='broadleaf', size=0.05, cap=280, seed=41, colours=TAMARISK,
      avoid=lambda x, y, r: built(x / S, y / S, r / S + 1.0))
-wood(land, (1.05, 0.95, 0.32), kind='broadleaf', size=0.05, cap=30, seed=42, colours=TAMARISK, avoid=lambda x, y, r: built(x / S, y / S, r / S + 1.0))
-for k, (px, py, ph) in enumerate(((19.6, 1.6, 8.5), (19.2, 10.8, 7.5), (-5.2, 12.4, 8.0), (16.4, -4.8, 7.0))):
+for k, area in enumerate(((0.45, 1.1, 0.32), (1.12, 0.78, 0.3), (1.08, -0.62, 0.24))):       # scrub across the back, a clump at the front right
+    wood(land, area, kind='broadleaf', size=0.05, cap=45, seed=42 + k, colours=TAMARISK, avoid=lambda x, y, r: built(x / S, y / S, r / S + 1.0))
+for k, (px, py, ph) in enumerate(((21.6, 1.0, 8.5), (18.8, 13.2, 7.5), (22.0, 5.4, 9.0), (-6.6, 13.4, 8.0), (-8.4, 11.6, 7.0), (16.4, -4.8, 7.0))):
     K.palm(px, py, ph, gz(px, py, 0.6), name=f'palm{k}')
     land.occupy(px * S, py * S, 1.5 * S)
-grass_drifts(land, None, size=0.026, density=0.45, cap=160, seed=43, colours=('#b5ad7a', '#a7a06e', '#c0b787'),
+grass_drifts(land, None, size=0.03, density=0.9, cap=320, seed=43, colours=('#b5ad7a', '#a7a06e', '#c0b787'),
              avoid=lambda x, y, r: built(x / S, y / S, r / S + 0.6))
 
 K.people(SPOTS, PL.people_scale(1.5), seed=1219)
-K.build({'stone': STONE, 'trim': TRIM, 'gold': GOLD, 'timber': TIMBER, 'palm': material('bsPalm', '#5d7f3c', 0.8, vary='#547536', vary_scale=40),
-         'lead': material('bsLead', '#8e9396', 0.6, vary='#858a8d', vary_scale=60),
-         'roofFlat': material('bsRoofFlat', '#c9b892', 0.9, vary='#bfae88', vary_scale=60),
-         'dark': material('bsDark', '#3a3631', 0.85),
+K.build({'timber': TIMBER, 'palm': material('bsPalm', '#5d7f3c', 0.8, vary='#547536', vary_scale=40),
          'ruin': material('bsRuin', '#c2ad86', 0.9, vary='#b5a07a', vary_scale=60, bump=0.4, bump_scale=300),
          'floor': material('bsFloor', '#bfa47c', 0.9, vary='#b39871', vary_scale=20),
          'poolFloor': material('bsPoolFloor', '#a89272', 0.9, vary='#9d8768', vary_scale=40),

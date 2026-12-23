@@ -129,7 +129,7 @@ function byCountry(entries, prefix) {
 // The travel photos on the home page's top (components/home/HomeHero.jsx; the turning globe's
 // twenty cards and its picture of the Earth until 24 Dec 2026)
 function homeSection() {
-  const places = HOME_PLACES.filter((place) => HOME_HERO_PHOTOS.includes(place.id)).map((place) =>
+  const places = HOME_HERO_PHOTOS.map((id) => HOME_PLACES.find((place) => place.id === id)).map((place) =>
     entry(`home:${place.id}`, `${place.site}, ${place.country}`, 'The home page', place.credit, {
       picture: { avif: '', webp: '', src: place.image, full: place.image },
     }),

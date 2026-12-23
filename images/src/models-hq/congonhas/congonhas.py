@@ -195,7 +195,7 @@ for k, cy in enumerate((-20.5, -31.0, -40.5)):
 HOUSES = [(-46.0, -24.0, -36.0, -16.0, 6.5, 'blue'), (-37.0, -38.0, -29.0, -31.0, 6.0, 'ochre'), (-29.0, -45.0, -23.0, -40.0, 5.5, 'blue')]
 HOUSES += [(-x1, y0, -x0, y1, h, 'ochre' if frame == 'blue' else 'blue') for x0, y0, x1, y1, h, frame in HOUSES]
 for x0, y0, x1, y1, h, frame in HOUSES:
-    K.house(x0, y0, x1, y1, h, 'white', roof='roof', trim=frame, front=(1.0 if x0 < 0 else -1.0, 0.0), roof_kind='hip', door='door')
+    K.house(x0, y0, x1, y1, h, 'white', roof='roof', trim=frame, front=(0.0, -1.0), roof_kind='hip', door='door')   # fronts to the camera
 K.build({'white': WHITE, 'soap': SOAP, 'roof': ROOF, 'dark': DARK, 'stone': STONE, 'glass': M['glass'], 'door': M['door'],
          'blue': BLUE, 'ochre': OCHRE, 'palm': PALM}, 'cg')
 

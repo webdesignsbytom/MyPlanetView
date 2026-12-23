@@ -17,7 +17,7 @@ from mathutils import noise as mnoise
 setup(base=False)
 BEFORE = set(bpy.data.objects)
 rng = random.Random(1078)
-PL = Plan(0.028, origin=(0.0, -6.0))
+PL = Plan(0.031, origin=(0.0, -6.0))
 S = PL.S
 M['rmBrick'] = cavity(material('rmBrick', '#d3b083', 0.9, vary='#c7a376', vary_scale=14, bump=0.3, bump_scale=180), 0.04, 0.5)
 M['rmTrim'] = cavity(material('rmTrim', '#e0c398', 0.88, vary='#d6b78b', vary_scale=14, bump=0.25, bump_scale=180), 0.04, 0.5)
@@ -25,7 +25,7 @@ M['rmOld'] = cavity(material('rmOld', '#b4936a', 0.95, vary='#a6865f', vary_scal
 M['rmShade'] = material('rmShade', '#8a7055', 0.92)
 M['rmDark'] = material('rmDark', '#2b241d', 0.95)
 M['rmDome'] = cavity(material('rmDome', '#cda97b', 0.9, vary='#c09c6e', vary_scale=16, bump=0.35, bump_scale=200), 0.04, 0.5)
-M['rmDirt'] = material('rmDirt', '#bba27c', 0.96, vary='#b09672', vary_scale=40, bump=0.3, bump_scale=600)
+M['rmDirt'] = material('rmDirt', '#a88f6d', 0.96, vary='#9a8263', vary_scale=40, bump=0.3, bump_scale=600)
 M['rmPave'] = material('rmPave', '#cdbf9f', 0.95, vary='#c3b493', vary_scale=40, bump=0.2, bump_scale=600)
 M['rmShoulder'] = material('rmShoulder', '#b9aa88', 0.96, vary='#ae9f7e', vary_scale=40, bump=0.25, bump_scale=600)
 M['rmAsphalt'] = material('rmAsphalt', '#5e5c58', 0.9, vary='#56544f', vary_scale=60, bump=0.15, bump_scale=800)
@@ -33,8 +33,8 @@ M['rmMark'] = material('rmMark', '#e9e5dc', 0.8)
 
 YF, WT = -8.0, 3.0                                    # the south front's outer face, the walls' thickness
 EX = 40.0                                             # the square's half-width (outer faces)
-YR = -21.0                                            # the M-37 road's centre line
-SX, SY, SR = 22.0, -38.0, 7.4                         # the Malik Sardoba: centre, the drum's radius
+YR = -19.0                                            # the M-37 road's centre line
+SX, SY, SR = 20.0, -34.0, 7.4                         # the Malik Sardoba: centre, the drum's radius
 REACH_M = PL.reach
 
 
@@ -111,46 +111,47 @@ def ruin(x0, y0, x1, y1, t, h, seed, role='old', step=1.8):
 
 
 # ------------------------------------------------------------------ the great portal (pishtaq)
-PX, PH = 8.0, 13.0                                    # half-width, height
+PX, PH = 9.5, 15.5                                    # half-width, height
 YP = YF - 3.0                                         # its front face
-NW, ZS, ND = 7.0, 6.6, 3.6                            # the niche: span, springing, depth
+NW, ZS, ND = 8.2, 8.0, 4.0                            # the niche: span, springing, depth
 YN = YP + ND                                          # the niche's back
 K.box('brick', -PX, YP, -NW / 2, YN, -0.5, PH)
 K.box('brick', NW / 2, YP, PX, YN, -0.5, PH)
 K.box('brick', -PX, YN, PX, YF + WT + 1.0, -0.5, PH)
 K.relief('brick', 0.0, YP, 0.0, -1.0, -ND, 0.0, parch(NW, ZS) + [(NW / 2, PH), (-NW / 2, PH)])
-K.opening('dark', 0.0, YN, 0.0, 3.0, 5.4, 0.0, -1.0, 'pointed', 0.3)
-K.opening('dark', 0.0, YN, 6.6, 1.5, 1.6, 0.0, -1.0, 'rect', 0.3)
-K.relief('shade', 0.0, YN, 0.0, -1.0, -0.05, 0.08, [(-1.9, 0.0), (1.9, 0.0), (1.9, 6.0), (-1.9, 6.0)])
+K.opening('dark', 0.0, YN, 0.0, 3.4, 6.2, 0.0, -1.0, 'pointed', 0.3)
+K.opening('dark', 0.0, YN, 7.7, 1.7, 1.8, 0.0, -1.0, 'rect', 0.3)
+K.relief('shade', 0.0, YN, 0.0, -1.0, -0.05, 0.08, [(-2.2, 0.0), (2.2, 0.0), (2.2, 6.9), (-2.2, 6.9)])
 # the framing bands: the rectangle round the niche, the arch band, the spandrel roundels, blind panels
-K.relief('trim', 0.0, YP, 0.0, -1.0, -0.1, 0.22, [(-6.7, 0.0), (-5.9, 0.0), (-5.9, 11.9), (5.9, 11.9), (5.9, 0.0), (6.7, 0.0), (6.7, 12.6), (-6.7, 12.6)])
+FO, FI = PX - 1.3, PX - 2.1
+K.relief('trim', 0.0, YP, 0.0, -1.0, -0.1, 0.22, [(-FO, 0.0), (-FI, 0.0), (-FI, PH - 1.1), (FI, PH - 1.1), (FI, 0.0), (FO, 0.0), (FO, PH - 0.4), (-FO, PH - 0.4)])
 outer, inner = parch(NW + 1.0, ZS), parch(NW, ZS)
 K.relief('trim', 0.0, YP, 0.0, -1.0, -0.1, 0.32, [(-NW / 2 - 0.5, 0.0)] + outer + [(NW / 2 + 0.5, 0.0), (NW / 2, 0.0)] + list(reversed(inner)) + [(-NW / 2, 0.0)])
 for s in (-1, 1):
-    K.relief('trim', s * 4.95, YP, 0.0, -1.0, -0.1, 0.18, [(0.55 * math.cos(2 * math.pi * k / 10), 10.6 + 0.55 * math.sin(2 * math.pi * k / 10)) for k in range(10)])
-    K.opening('shade', s * 4.95, YP, 1.0, 1.05, 4.4, 0.0, -1.0, 'pointed', 0.14)
-    column('brick', s * (PX - 0.35), YP + 0.35, 0.85, -0.5, PH + 0.5)
-    lathe(f'rmCap{s}', M['rmTrim'], [(1.05 * S, (PH + 0.5) * S), (1.05 * S, (PH + 0.95) * S), (0.0, (PH + 0.95) * S)], PL.p(s * (PX - 0.35), YP + 0.35, 0.0), segs=24)
+    K.relief('trim', s * 5.9, YP, 0.0, -1.0, -0.1, 0.18, [(0.6 * math.cos(2 * math.pi * k / 10), PH - 2.9 + 0.6 * math.sin(2 * math.pi * k / 10)) for k in range(10)])
+    K.opening('shade', s * 6.0, YP, 1.0, 1.4, 5.2, 0.0, -1.0, 'pointed', 0.14)
+    column('brick', s * (PX - 0.35), YP + 0.35, 0.95, -0.5, PH + 0.5)
+    lathe(f'rmCap{s}', M['rmTrim'], [(1.15 * S, (PH + 0.5) * S), (1.15 * S, (PH + 0.95) * S), (0.0, (PH + 0.95) * S)], PL.p(s * (PX - 0.35), YP + 0.35, 0.0), segs=24)
 K.band('trim', [(-PX, YP), (PX, YP), (PX, YF + WT + 1.0), (-PX, YF + WT + 1.0)], PH - 1.0, PH - 0.55, 0.18)
 
 # ------------------------------------------------------------------ the south front: ribbed walls, ruined wings, towers
 CR, CSP = 0.95, 3.4                                   # the half-columns' radius and spacing
-HI = 8.0                                              # the restored walls' height
+HI = 9.0                                              # the restored walls' height
 for s in (-1, 1):
-    x_lo, x_hi = PX, 18.6
+    x_lo, x_hi = PX, 20.0
     K.box('brick', min(s * x_lo, s * x_hi), YF, max(s * x_lo, s * x_hi), YF + WT, -0.5, HI)
     K.box('trim', min(s * x_lo, s * x_hi), YF - CR - 0.2, max(s * x_lo, s * x_hi), YF + WT, HI - 0.45, HI + 0.15)
-    for a, b, h in ((18.6, 19.8, 6.4), (19.8, 21.2, 4.6), (21.2, 22.4, 3.1)):     # the restored part's broken end
+    for a, b, h in ((20.0, 21.2, 7.0), (21.2, 22.4, 5.0), (22.4, 23.6, 3.2)):     # the restored part's broken end
         K.box('old', min(s * a, s * b), YF, max(s * a, s * b), YF + WT, -0.5, h)
-    xs = [10.2 + CSP * k for k in range(8)]           # 10.2 ... 34.0
+    xs = [11.6 + CSP * k for k in range(8)]           # 11.6 ... 35.4
     for k, x in enumerate(xs):
-        top = HI - 0.45 if x < 18.0 else (5.6 if x < 21.0 else 2.6 * rng.uniform(0.8, 1.1))
-        column('brick' if x < 18.0 else 'old', s * x, YF, CR, -0.5, top)
-    for a, b in ((PX, 10.2 - CR), (10.2 + CR, 13.6 - CR), (13.6 + CR, 17.0 - CR)):   # arches joining their tops
+        top = HI - 0.45 if x < 19.0 else (5.6 if x < 23.0 else 2.6 * rng.uniform(0.8, 1.1))
+        column('brick' if x < 19.0 else 'old', s * x, YF, CR, -0.5, top)
+    for a, b in ((PX, 11.6 - CR), (11.6 + CR, 15.0 - CR), (15.0 + CR, 18.4 - CR)):   # arches joining their tops
         span = b - a
         K.relief('brick', s * (a + b) / 2.0, YF, 0.0, -1.0, -0.05, 0.6, parch(span, HI - 2.1, n=6) + [(span / 2, HI - 0.45), (-span / 2, HI - 0.45)])
-    for k in range(12):                               # the low ruined wall out to the corner tower
-        a, b = 22.4 + k * 1.15, 22.4 + (k + 1) * 1.15
+    for k in range(11):                               # the low ruined wall out to the corner tower
+        a, b = 23.6 + k * 1.15, 23.6 + (k + 1) * 1.15
         K.box('old', min(s * a, s * b), YF, max(s * a, s * b), YF + WT * rng.uniform(0.85, 1.0), -0.5, 2.3 * rng.uniform(0.8, 1.08))
 
 for s, h in ((-1, 5.2), (1, 2.2)):                    # the corner towers: the south-west one stands higher
@@ -214,7 +215,7 @@ def busy(x, y, r, pad=0.8):
             or math.hypot(xm - SX, ym - SY) < SR + 4.0 + m or (abs(xm) < 3.5 + m and ym > YR))
 
 
-for (gx, gy, gr), seed in (((-28.0, -40.0, 8.0), 61), ((2.0, -45.0, 5.0), 62), ((40.0, -27.0, 4.0), 63)):
+for (gx, gy, gr), seed in (((-24.0, -36.0, 7.0), 61), ((0.0, -42.0, 5.0), 62), ((36.0, -26.0, 4.0), 63)):
     cx, cy = PL.xy(gx, gy)
     wood(land, area=(cx, cy, gr * S), kind='broadleaf', size=0.05, density=1.6, cap=40, seed=seed, gaps=0.08, edge=0.12,
          colours=('#5f7d3a', '#6f8c42', '#56723a'), avoid=busy)
@@ -228,7 +229,7 @@ def court(x, y):
 
 
 grass_drifts(land, area=court, size=0.016, density=0.6, cap=90, seed=37, colours=('#8f8a52', '#a39a63', '#7f7c48'))
-spots = [(-1.6, -14.5), (1.8, -16.0), (0.5, -12.6), (-6.0, 12.0), (7.0, 18.0), (2.0, 24.0), (19.5, -50.5), (24.5, -51.0), (-14.0, -15.0)]
+spots = [(-1.6, -14.5), (1.8, -16.0), (0.5, -12.6), (-6.0, 12.0), (7.0, 18.0), (2.0, 24.0), (17.5, -45.5), (22.5, -46.0), (-14.0, -15.0)]
 K.people(spots, PL.people_scale(exaggerate=1.5), seed=1078)
 
 K.build({'brick': M['rmBrick'], 'trim': M['rmTrim'], 'old': M['rmOld'], 'shade': M['rmShade'], 'dark': M['rmDark'], 'mark': M['rmMark']})

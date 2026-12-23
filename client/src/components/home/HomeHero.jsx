@@ -65,20 +65,20 @@ function HeroTicket({ ticket, tilt }) {
 function HeroWords() {
   const { user } = useAuth();
   return (
-    <div className='relative grid justify-items-start gap-6'>
-      <div className='ground-inset grid justify-items-start gap-5'>
+    <div className='relative grid justify-items-start gap-6 lg:gap-[min(1.5rem,2.6svh)]'>
+      <div className='ground-inset grid justify-items-start gap-5 lg:gap-[min(1.25rem,2.2svh)]'>
         <p className='grid grid-cols-[auto_minmax(2rem,4rem)] items-center gap-3 text-sm uppercase tracking-xl text-ground-muted'>
           <span>{CompanyName}</span>
           <span aria-hidden='true' className='h-0.5 bg-ground-gold' />
         </p>
-        <h1 id='home-heading' className='grid max-w-full gap-[0.2em] text-[clamp(2.75rem,4.4vw,4.5rem)] font-bold leading-none text-ground-title'>
+        <h1 id='home-heading' className='grid max-w-full gap-[0.2em] text-[clamp(2.75rem,min(4.4vw,7.4svh),5rem)] font-bold leading-none text-ground-title'>
           <span className='text-balance uppercase tracking-wide'>
             {homeHero.titleTop} {homeHero.titleMain}
           </span>{' '}
           <span className='text-[0.42em] italic leading-tight'>{homeHero.titleBottom}</span>
         </h1>
         <GoldSwash className='h-4 w-48 text-ground-gold sm:w-64' />
-        <p className='max-w-3xl text-3xl font-bold italic leading-snug sm:text-4xl' data-home-tagline=''>
+        <p className='max-w-3xl text-3xl font-bold italic leading-snug sm:text-4xl lg:text-[min(2.25rem,4.4svh)]' data-home-tagline=''>
           {homeHero.tagline}
         </p>
       </div>
@@ -174,9 +174,13 @@ export default function HomeHero() {
     <div className='atlas-band relative grid overflow-hidden' data-home-hero=''>
       <span aria-hidden='true' className='home-world home-world-land' data-home-world='' />
       <span aria-hidden='true' className='home-world home-world-edges' />
-      <div className='relative grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-12 justify-self-center px-4 pb-24 pt-20 sm:px-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:pt-24'>
+      {/* The screen's whole width, as the lab drew it (24 Dec 2026, the user's words: "you dont
+          have to use max width on it"); on a wide screen one screen tall below the bar, its words
+          and collage sized by the screen's height so they fit ("should only be the screen height
+          max on desktops"), taller only if a very short screen can't hold them */}
+      <div className='relative grid w-full grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 pb-24 pt-20 sm:px-8 lg:h-[calc(100svh-var(--site-bar-height))] lg:min-h-fit lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:px-12 lg:py-[4svh] xl:px-16'>
         <HeroWords />
-        <div aria-hidden='true' className='relative aspect-[5/4] w-full' data-home-collage=''>
+        <div aria-hidden='true' className='relative aspect-[5/4] w-full lg:w-[min(100%,calc((100svh-var(--site-bar-height)-10svh)*1.2))] lg:justify-self-center' data-home-collage=''>
           <MapPrint />
           <Print id='392' className='right-0 top-0 w-[40%] rotate-6' />
           <Print id='604' className='bottom-[3%] left-0 w-[40%] rotate-3' />

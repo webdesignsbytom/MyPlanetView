@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
 from scenery import *
-from scenery import RIM_IN
+from scenery import RIM_IN, REACH
 from mathutils import noise as mnoise
 
 setup(base=False)
@@ -25,8 +25,15 @@ LANE0, LANE1 = 27.0, 31.5
 SQ_A0, SQ_A1 = math.radians(-125.0), math.radians(-55.0)       # the square before the stair, by angle from the keep
 
 
+GAPS = [math.radians(72.0), math.radians(168.0)]                 # where lanes leave the ring, between the houses
+
+
 def ang_in(a, a0, a1):
     return a0 < a < a1
+
+
+def on_lane_out(d, a, m=0.0):
+    return d > LANE1 - 1.0 and any(abs((a - g + math.pi) % (2 * math.pi) - math.pi) * d < 3.2 + m for g in GAPS)
 
 
 def in_square(d, a):
@@ -62,14 +69,14 @@ class Site:
         d, a = polar(x, y)
         if in_square(d, a):
             return self.pave
-        if LANE0 < d < LANE1 + 0.8 * mnoise.noise(Vector((x * 12.0, y * 12.0, 1.0))):
+        if LANE0 < d < LANE1 + 0.8 * mnoise.noise(Vector((x * 12.0, y * 12.0, 1.0))) or on_lane_out(d, a):
             return self.cobble
         return None
 
     def clear(self, x, y, r):
         d, a = polar(x, y)
         m = r / S + 1.0
-        if in_square(d, a) or LANE0 - m < d < LANE1 + m:
+        if in_square(d, a) or LANE0 - m < d < LANE1 + m or on_lane_out(d, a, m):
             return False
         return d > 18.0 + m
 
@@ -102,6 +109,21 @@ def lathe_m(name, mat, prof, cx, cy, z0=0.0, segs=8, rot=22.5, smooth=False):
     lathe(name, mat, [(r * S, (z + z0) * S) for r, z in prof], PV.p(cx, cy, 0.0), segs=segs, matrix=m, smooth=smooth)
 
 
+def spire(name, cx, cy, z0, z1, R0, flare, course, rot=22.5, lip=0.13):
+    """An eight-sided tiled spire: faceted, its tiles laid in courses, each course's foot standing a lip proud of
+    the one above so every course throws a line of shadow; a bell-cast flare at its foot."""
+    def rad(z):
+        t = (z - z0) / (z1 - z0)
+        return R0 * (1.0 - t) * (1.0 + flare * (1.0 - t) ** 8) / (1.0 + flare)
+    n = max(4, int(round((z1 - z0) / course)))
+    prof = []
+    for j in range(n):
+        za, zb = z0 + (z1 - z0) * j / n, z0 + (z1 - z0) * (j + 1) / n
+        prof += [(rad(za) + lip * (1.0 - j / n), za), (rad(zb) + 0.02, zb)]
+    prof.append((0.0, z1))
+    lathe_m(name, TILE, prof, cx, cy, segs=8, rot=rot)
+
+
 # ------------------------------------------------------------------ the keep and its jacket
 K = Kit(PV)
 lathe_m('pvJacket', ASHLAR, [(17.2, G0 - 3.0), (17.2, G0 + 5.6), (16.6, G0 + 6.2), (0.0, G0 + 6.2)], TX, TY, segs=20, rot=9.0)
@@ -123,8 +145,7 @@ for sx in (-1.0, 1.0):
         cx, cy = TX + 6.3 * sx, TY + 6.3 * sy
         lathe_m(f'pvTurret{int(sx)}{int(sy)}', ASHLAR, [(1.4, G0 + 10.5), (2.4, G0 + 13.0), (2.4, G0 + 25.4), (2.7, G0 + 25.8),
                                                         (2.7, G0 + 26.6), (0.0, G0 + 26.6)], cx, cy, segs=20, rot=0.0)
-        lathe_m(f'pvTurretRoof{int(sx)}{int(sy)}', TILE, [(3.0, G0 + 26.4), (2.5, G0 + 27.2), (1.1, G0 + 31.0), (0.25, G0 + 33.2),
-                                                          (0.0, G0 + 33.6)], cx, cy, segs=20, rot=0.0, smooth=True)
+        spire(f'pvTurretRoof{int(sx)}{int(sy)}', cx, cy, G0 + 26.4, G0 + 33.8, 3.1, 0.35, 0.42)
         lathe_m(f'pvTurretTip{int(sx)}{int(sy)}', SLATE, [(0.12, G0 + 33.4), (0.12, G0 + 34.8), (0.0, G0 + 34.9)], cx, cy, segs=8)
         a = math.atan2(sy, sx)
         for z in (G0 + 15.0, G0 + 20.0):
@@ -149,67 +170,90 @@ for f in range(16):                                                  # the corbe
     a = math.radians(22.5 * f + 11.25)
     nx, ny = math.cos(a), math.sin(a)
     K.opening('shade', TX + 8.1 * nx, TY + 8.1 * ny, G0 + 25.5, 0.8, 0.7, nx, ny, 'rect', 0.35)
-lathe_m('pvRoof', TILE, [(9.8, G0 + 26.2), (8.8, G0 + 27.2), (6.3, G0 + 30.6), (3.6, G0 + 34.4), (1.3, G0 + 38.0), (0.0, G0 + 39.4)], TX, TY)
+spire('pvRoof', TX, TY, G0 + 26.2, G0 + 39.6, 9.9, 0.3, 0.5)
 lathe_m('pvLantern', SLATE, [(0.9, G0 + 38.6), (0.9, G0 + 40.4), (0.15, G0 + 42.4), (0.0, G0 + 42.5)], TX, TY)
 K.build(MATS, 'pvKeep')
 
 
 # ------------------------------------------------------------------ the upper town's houses round the lane
-def house(w, d, h, pitch, kind, seed):
-    """A house about its own origin, its front to -y: rendered and timbered, or stone; a steep tiled roof
-    along its front, a door and windows."""
-    rng = random.Random(seed)
+def house(w, d, h, pitch, kind, gable, seed):
+    """A house about its own origin, its front to -y: rendered and timbered, or stone; a steep tiled roof,
+    its ridge along the front, or (gable) running back from the lane so a gable faces it; a door and
+    windows on the front and the back."""
     K = Kit(Plan(S))
     wall = 'render' if kind == 'timber' else 'stone'
+    roof = 'tile' if seed % 3 else 'tile2'
     K.box(wall, -w / 2, -d / 2, w / 2, d / 2, -2.5, h)
-    rise = d / 2 * math.tan(math.radians(pitch))
-    K.prism_x('tile' if seed % 3 else 'tile2', -w / 2 - 0.4, w / 2 + 0.4, [(-d / 2 - 0.6, h - 0.35), (d / 2 + 0.6, h - 0.35), (0.0, h + rise)])
-    K.box('stone', w * 0.2, -0.6, w * 0.2 + 1.0, 0.6, h, h + rise * 0.8 + 1.0)              # the chimney
-    if kind == 'timber':
-        n = max(3, int(w / 1.6))
-        for i in range(n + 1):
-            x = -w / 2 + 0.15 + (w - 0.3) * i / n
-            K.box('timber', x - 0.14, -d / 2 - 0.12, x + 0.14, -d / 2, 0.0, h)
-        for z in (0.0, h * 0.45, h - 0.3):
-            K.box('timber', -w / 2, -d / 2 - 0.14, w / 2, -d / 2, z, z + 0.3)
-        for i in range(0, n, 2):                                     # the braces' dark lines, as short slanted posts
-            x = -w / 2 + 0.15 + (w - 0.3) * (i + 0.5) / n
-            K.turned_box('timber', x, -d / 2 - 0.06, 0.24, 0.12, h * 0.48, h * 0.8, 0.0)
+    if gable:
+        rise = w / 2 * math.tan(math.radians(pitch))
+        K.prism_y(wall, -d / 2, d / 2, [(-w / 2, h - 0.1), (w / 2, h - 0.1), (0.0, h + rise - 0.1)])
+        K.prism_y(roof, -d / 2 - 0.5, d / 2 + 0.5, [(-w / 2 - 0.5, h - 0.75), (0.0, h + rise - 0.05), (w / 2 + 0.5, h - 0.75),
+                                                     (w / 2 + 0.5, h - 0.4), (0.0, h + rise + 0.3), (-w / 2 - 0.5, h - 0.4)])
+        K.box('stone', -w * 0.3, d * 0.15, -w * 0.3 + 0.9, d * 0.15 + 0.9, h, h + rise * 0.7 + 1.0)    # the chimney
+    else:
+        rise = d / 2 * math.tan(math.radians(pitch))
+        K.prism_x(roof, -w / 2 - 0.4, w / 2 + 0.4, [(-d / 2 - 0.6, h - 0.35), (d / 2 + 0.6, h - 0.35), (0.0, h + rise)])
+        K.box('stone', w * 0.2, -0.6, w * 0.2 + 1.0, 0.6, h, h + rise * 0.8 + 1.0)                  # the chimney
     floors = 2 if h > 6.0 else 1
     cols = max(2, int(w / 2.6))
-    for f in range(floors):
-        for c in range(cols):
-            x = -w / 2 + w * (c + 0.5) / cols
-            if f == 0 and c == cols // 2:
-                K.opening('timber', x, -d / 2, 0.0, 1.3, 2.4, 0.0, -1.0, 'rect', 0.3)
-            else:
-                K.opening('shade', x, -d / 2, 1.0 + 3.2 * f, 0.9, 1.4, 0.0, -1.0, 'rect', 0.3)
+    for sy in (-1.0, 1.0):                                           # front and back framed, so the side seen shows it
+        yf = sy * d / 2
+        if kind == 'timber':
+            n = max(3, int(w / 1.6))
+            for i in range(n + 1):
+                x = -w / 2 + 0.15 + (w - 0.3) * i / n
+                K.box('timber', x - 0.14, yf, x + 0.14, yf + sy * 0.12, 0.0, h)
+            for z in (0.0, h * 0.45, h - 0.3):
+                K.box('timber', -w / 2, yf, w / 2, yf + sy * 0.14, z, z + 0.3)
+            if gable:                                                # the gable's king post and its two short posts
+                K.box('timber', -0.15, yf, 0.15, yf + sy * 0.12, h, h + rise * 0.85)
+                for x in (-w / 4, w / 4):
+                    K.box('timber', x - 0.14, yf, x + 0.14, yf + sy * 0.12, h, h + rise * 0.42)
+        for f in range(floors):
+            for c in range(cols):
+                x = -w / 2 + w * (c + 0.5) / cols
+                if f == 0 and c == cols // 2:
+                    K.opening('timber', x, yf, 0.0, 1.3, 2.4, 0.0, sy, 'rect', 0.3)
+                else:
+                    K.opening('shade', x, yf, 1.0 + 3.2 * f, 0.9, 1.4, 0.0, sy, 'rect', 0.3)
+        if gable:
+            K.opening('shade', 0.0, yf, h + rise * 0.3, 0.8, 1.2, 0.0, sy, 'rect', 0.3)
     K.build(MATS, f'pvHouse{seed}')
 
 
 rng = random.Random(28827968)
 HOUSES = []
+RF = LANE1 + 1.0                                                     # the houses' fronts along the lane
+GAP_HALF = 4.2 / RF
 a = math.radians(-50.0)
 k = 0
 while a < math.radians(235.0):
-    w = rng.uniform(7.0, 10.5)
-    d = rng.uniform(7.5, 9.0)
-    rr = LANE1 + 1.0 + d / 2
-    mid = a + (w / 2 + 0.3) / rr
+    gable = rng.random() < 0.35
+    w = rng.uniform(6.0, 7.6) if gable else rng.uniform(7.0, 10.5)
+    d = rng.uniform(9.0, 11.0) if gable else rng.uniform(7.5, 9.0)
+    span = (w + 0.6) / RF
+    hit = [g for g in GAPS if a < g + GAP_HALF and a + span > g - GAP_HALF]
+    if hit:
+        a = hit[0] + GAP_HALF
+        continue
+    back = rng.uniform(2.0, 4.0) if rng.random() < 0.25 else rng.uniform(0.0, 0.8)
+    turn = rng.uniform(-0.28, 0.28) if rng.random() < 0.2 else rng.uniform(-0.08, 0.08)
+    rr = RF + d / 2 + back
+    mid = a + (w / 2 + 0.3) / RF
     x, y = TX + rr * math.cos(mid), TY + rr * math.sin(mid)
     if math.hypot(x, y) * S + math.hypot(w / 2 + 0.6, d / 2 + 0.6) * S > REACH - 0.05:
-        a += (w + 0.6) / rr
+        a += span
         continue
     before = set(bpy.data.objects)
-    h = rng.uniform(6.5, 9.0)
-    house(w, d, h, rng.uniform(52.0, 58.0), 'timber' if rng.random() < 0.6 else 'stone', k)
+    h = rng.uniform(6.0, 10.5)
+    house(w, d, h, rng.uniform(48.0, 60.0), 'timber' if rng.random() < 0.6 else 'stone', gable, k)
     zg = land.ground(x * S, y * S, 0.6 * max(w, d) * S)
-    mw = Matrix.Translation((x * S, y * S, zg)) @ Matrix.Rotation(mid + math.pi / 2, 4, 'Z')
+    mw = Matrix.Translation((x * S, y * S, zg)) @ Matrix.Rotation(mid - math.pi / 2 + turn, 4, 'Z')
     for ob in set(bpy.data.objects) - before:
         ob.matrix_world = mw @ ob.matrix_world
     land.occupy(x * S, y * S, 0.5 * max(w, d) * S)
     HOUSES.append((x, y, max(w, d) / 2))
-    a += (w + 0.6) / rr
+    a += span
     k += 1
 print('HOUSES', len(HOUSES))
 
@@ -217,16 +261,16 @@ print('HOUSES', len(HOUSES))
 # ------------------------------------------------------------------ trees in clumps on the motte's slopes and behind the houses
 def clumps(x, y):
     d, a = polar(x, y)
-    if in_square(d, a) or d < MOTTE_TOP - 1.0:
+    if in_square(d, a) or d < MOTTE_FOOT + 1.0:
         return -1.0
-    return (mnoise.noise(Vector((x * 1.8, y * 1.8, 2.7))) + 0.15) * 7.0
+    return (mnoise.noise(Vector((x * 1.2, y * 1.2, 2.7))) + 0.1) * 7.0
 
 
 def avoid(x, y, r):
     return any(math.hypot(x / S - hx, y / S - hy) < hr + r / S + 1.0 for hx, hy, hr in HOUSES)
 
 
-wood(land, clumps, kind='broadleaf', size=0.06, density=2.2, cap=120, seed=9, colours=('#4d7a36', '#5a873d', '#44702f'), gaps=0.1, edge=0.0, avoid=avoid)
+wood(land, clumps, kind='broadleaf', size=0.07, density=2.4, cap=120, seed=9, colours=('#4d7a36', '#5a873d', '#44702f'), gaps=0.1, edge=0.0, avoid=avoid)
 grass_drifts(land, None, size=0.026, density=1.4, cap=500, seed=3, colours=('#6a8c3c', '#86a04c', '#5f8236'), avoid=avoid)
 
 KP = Kit(PV)
