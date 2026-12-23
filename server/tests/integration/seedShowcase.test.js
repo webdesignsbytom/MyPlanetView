@@ -120,6 +120,8 @@ describe('the showcase account', () => {
     expect(map.stats.countries).toBeGreaterThanOrEqual(28);
     expect(map.stats.photos).toBeGreaterThan(700);
     expect(map.visits.find((v) => v.countryCode === 'XE')).toMatchObject({ status: 'LIVED' });
+    // Her places been to show by badge and the user's deep purple
+    expect(map).toMatchObject({ visitedLook: 'BOTH', visitedColour: '#4c1d95', visitedFinish: null });
     expect(map.strings.filter((s) => s.kind === 'VISITED')).toHaveLength(HANNAH_HISTORY.strings.visited.length);
     expect(map.strings.filter((s) => s.kind === 'PLANNED')).toHaveLength(HANNAH_HISTORY.strings.planned.length);
     expect(map.travellers[0]).toMatchObject({ name: 'Hannah', lastName: 'Taylor', birthCountryCode: 'GB', homeCountryCode: 'GB' });

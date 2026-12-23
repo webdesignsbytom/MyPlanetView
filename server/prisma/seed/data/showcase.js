@@ -44,6 +44,9 @@ export const HANNAH = {
   email: 'hannahtaylor@gmail.com',
   name: 'Hannah Taylor',
   mapName: 'Hannah’s world',
+  // Her main map's places been to: the badge and a deep purple (23 Dec 2026, the user's pick of
+  // the visited colour tests, "02b"), as the PATCH /maps/:mapId body takes them
+  visitedLook: { visitedLook: 'BOTH', visitedColour: '#4c1d95' },
   traveller: {
     name: 'Hannah',
     lastName: 'Taylor',

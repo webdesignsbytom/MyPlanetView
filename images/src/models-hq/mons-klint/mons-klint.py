@@ -68,7 +68,7 @@ class Shore:
         pass
 
 
-land = Land(base=base, grass=('#6f9a43', '#79a34a'))
+land = Land(base=base, grass=('#6f9a43', '#79a34a'), earth='#e4e2d8', cut='#dcdad0')   # bare ground at the brink is chalk
 shore = land.add(Shore(land))
 cliff(land, CLIFF, height=0.46, seed=12, colours=('#f1f0ea', '#e7e6de', '#f6f5f0', '#dddbd1'), talus='#e4e2d8', fade=0.18, back=None)
 

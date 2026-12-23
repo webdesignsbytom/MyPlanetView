@@ -18,6 +18,7 @@ const { UNESCO_LANDMARKS } = await import('../prisma/seed/data/landmarksUnesco.j
 const { COUNTRIES } = await import('../prisma/seed/data/countries.js');
 const { slugify } = await import('../src/utils/slug.js');
 const { isOneShotKey } = await import('../src/utils/constants/oneShots.js');
+const { parseVisitedLook } = await import('../src/utils/mapDesigns.js');
 const { isMomentKind } = await import('../src/utils/constants/momentKinds.js');
 const { REGION_KEYS } = await import('../src/utils/constants/regions.js');
 const { POSTCARD_FRONT_FONTS, POSTCARD_MESSAGE_FONTS, POSTCARD_STYLES, parsePostcardInput } = await import('../src/utils/postcards.js');
@@ -128,6 +129,8 @@ describe('the showcase’s data', () => {
     expect(hannah.visits.find((v) => v.countryCode === 'XE')).toMatchObject({ status: 'LIVED' });
     expect(data.HANNAH.traveller).toMatchObject({ birthCountryCode: 'GB', homeCountryCode: 'GB' });
     expect(data.HANNAH.mapSettings.distanceUnit).toBe('miles');
+    // Her places been to: badge and deep purple (the user's pick), a look the site takes
+    expect(parseVisitedLook(data.HANNAH.visitedLook)).toEqual({ data: { visitedLook: 'BOTH', visitedColour: '#4c1d95' } });
     expect(new Set(hannah.trips.map((t) => t.status))).toEqual(new Set(['COMPLETED', 'ACTIVE', 'PLANNED']));
     expect(data.HANNAH.subscription).toMatchObject({ plan: 'PREMIUM', extraMaps: 2 });
   });

@@ -224,7 +224,7 @@ def palm_spots():
             for _ in range(30):
                 s, d = gs + rng.gauss(0.0, 0.055), gd + rng.gauss(0.0, 0.04)
                 x, y = xy(s, d)
-                if (all(lake_q(k, s, d) > 1.08 for k in range(len(LAKES))) and math.hypot(x, y) < REACH - 0.08
+                if (all(lake_q(k, s, d) > 1.08 for k in range(len(LAKES))) and math.hypot(x, y) < PLINTH_R - 0.09
                         and all(math.hypot(x - ox, y - oy) > 0.022 for ox, oy, _ in spots)):
                     spots.append((x, y, rng.uniform(0.045, 0.07)))
                     break

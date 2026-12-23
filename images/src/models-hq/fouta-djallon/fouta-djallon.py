@@ -221,11 +221,12 @@ for dx in (-3.1, -2.3, -1.5, -0.7, 0.1, 0.9, 1.7, 2.5, 3.2):
             fall.faces.new((a0, a1, b1, b0))
 finish('fjFall', fall, material('fjFallWater', '#f2f6f5', 0.3, emission=('#eef3f2', 0.3)), smooth_sides=False)
 SPRAY = []
-for _ in range(14):
-    SPRAY.append(((IMPACT[0] + rng.uniform(-0.05, 0.05), IMPACT[1] + rng.uniform(-0.03, 0.03), G + LEVEL + rng.uniform(0.004, 0.03)), rng.uniform(0.012, 0.024), 0.8))
-for _ in range(26):
-    a, d = rng.uniform(0.0, 6.283), rng.uniform(0.02, 0.09)
-    SPRAY.append(((IMPACT[0] + d * math.cos(a), IMPACT[1] + 0.7 * d * math.sin(a), G + LEVEL), rng.uniform(0.01, 0.018), 0.25))
+for _ in range(22):                                 # spray along the foot of the falls
+    u, v = rng.uniform(-0.13, 0.13), rng.uniform(-0.03, 0.03)
+    SPRAY.append(((IMPACT[0] + tx * u + OUTX * v, IMPACT[1] + ty * u + OUTY * v, G + LEVEL + rng.uniform(0.006, 0.04)), rng.uniform(0.014, 0.028), 0.8))
+for _ in range(36):                                 # foam spreading on the pool
+    u, v = rng.uniform(-0.16, 0.16), rng.uniform(-0.02, 0.09)
+    SPRAY.append(((IMPACT[0] + tx * u + OUTX * v, IMPACT[1] + ty * u + OUTY * v, G + LEVEL), rng.uniform(0.01, 0.02), 0.25))
 blob_cloud('fjSpray', material('fjFoam', '#f1f4f2', 0.6, emission=('#f1f4f2', 0.2)), SPRAY, subdivisions=3)
 
 # ------------------------------------------------------------------ the Fula village: round mud huts under thick bell-shaped thatch, the woven fence
@@ -263,39 +264,47 @@ def hut(cx, cy, r, wall_h, roof_h, door_a):
     land.occupy(cx * S, cy * S, (r + 0.6) * S)
 
 
-VX, VY = VC[0] / S, VC[1] / S                     # the village's middle in metres
-HUTS = ((70.0, 5.6, 2.6, 2.1, 4.2), (125.0, 5.4, 2.2, 1.9, 3.7), (175.0, 5.8, 2.4, 2.0, 4.0), (222.0, 5.5, 2.0, 1.8, 3.4),
-        (268.0, 5.7, 2.3, 1.9, 3.8), (318.0, 5.2, 1.7, 1.6, 3.0), (20.0, 5.0, 1.5, 1.4, 2.7))
-for a, d, r, wall_h, roof_h in HUTS:
-    hx, hy = VX + d * math.cos(math.radians(a)), VY + d * math.sin(math.radians(a))
-    hut(hx, hy, r, wall_h, roof_h, math.atan2(VY - hy, VX - hx))
+def compound(c, huts, fence_r, pots):
+    """A Fula compound in metres round c: its huts on a ring facing the middle, the woven fence with a
+    gate towards the pool, pots in the yard."""
+    cx, cy = c[0] / S, c[1] / S
+    for a, d, r, wall_h, roof_h in huts:
+        hx, hy = cx + d * math.cos(math.radians(a)), cy + d * math.sin(math.radians(a))
+        hut(hx, hy, r, wall_h, roof_h, math.atan2(cy - hy, cx - hx))
+    gate = math.atan2(POOL_C[1] / S - cy, POOL_C[0] / S - cx)
+    nf = int(2.0 * math.pi * fence_r / 0.8)
+    for k in range(nf):
+        a = 2.0 * math.pi * k / nf
+        if abs((a - gate + math.pi) % (2.0 * math.pi) - math.pi) < 1.1 / fence_r:
+            continue
+        fx, fy = cx + fence_r * math.cos(a) * (1.0 + 0.04 * math.sin(3.0 * a)), cy + fence_r * math.sin(a) * (1.0 + 0.04 * math.sin(3.0 * a))
+        zf = gz(fx, fy)
+        K.turned_box('fence', fx, fy, 0.85, 0.12, zf - 0.15, zf + 1.3 + 0.1 * math.sin(k * 1.7), a + 0.5 * math.pi)
+        if k % 3 == 0:
+            K.box('post', fx - 0.08, fy - 0.08, fx + 0.08, fy + 0.08, zf - 0.15, zf + 1.6)
+    for _ in range(pots):                           # pots in the yard
+        a, d = rng.uniform(0.0, 6.283), rng.uniform(0.5, 2.4)
+        px, py = cx + d * math.cos(a), cy + d * math.sin(a)
+        K.blob('pot', px, py, gz(px, py) + 0.25, 0.3, 0.9)
+
+
+compound(VC, ((70.0, 5.6, 2.6, 2.1, 4.2), (125.0, 5.4, 2.2, 1.9, 3.7), (175.0, 5.8, 2.4, 2.0, 4.0), (222.0, 5.5, 2.0, 1.8, 3.4),
+              (268.0, 5.7, 2.3, 1.9, 3.8), (318.0, 5.2, 1.7, 1.6, 3.0), (20.0, 5.0, 1.5, 1.4, 2.7)), 9.2, 7)
+compound(VC2, ((40.0, 3.9, 2.2, 1.9, 3.7), (150.0, 4.1, 2.4, 2.0, 3.9), (260.0, 3.8, 1.9, 1.7, 3.3), (330.0, 4.0, 1.6, 1.5, 2.9)), 7.0, 4)
 finish('fjRoofs', roofs, thatch('fjThatch', '#b49a5e', '#7c6338'), smooth_all=True)
-GATE = math.atan2(POOL_C[1] / S - VY, POOL_C[0] / S - VX)   # the compound's way out, towards the pool
-for k in range(72):
-    a = 2.0 * math.pi * k / 72
-    if abs((a - GATE + math.pi) % (2.0 * math.pi) - math.pi) < 0.22:
-        continue
-    fx, fy = VX + 9.2 * math.cos(a) * (1.0 + 0.04 * math.sin(3.0 * a)), VY + 9.2 * math.sin(a) * (1.0 + 0.04 * math.sin(3.0 * a))
-    zf = gz(fx, fy)
-    K.turned_box('fence', fx, fy, 0.85, 0.12, zf - 0.15, zf + 1.3 + 0.1 * math.sin(k * 1.7), a + 0.5 * math.pi)
-    if k % 3 == 0:
-        K.box('post', fx - 0.08, fy - 0.08, fx + 0.08, fy + 0.08, zf - 0.15, zf + 1.6)
-for _ in range(7):                                  # pots and a cloth drying in the yard
-    a, d = rng.uniform(0.0, 6.283), rng.uniform(0.5, 2.6)
-    px, py = VX + d * math.cos(a), VY + d * math.sin(a)
-    K.blob('pot', px, py, gz(px, py) + 0.25, 0.3, 0.9)
+VX, VY = VC[0] / S, VC[1] / S                     # the village's middle in metres
 ZY = gz(VX, VY)
 K.box('post', VX - 2.0, VY - 1.0, VX - 1.88, VY - 0.88, ZY - 0.15, ZY + 1.5)
 K.box('post', VX + 0.9, VY - 1.0, VX + 1.02, VY - 0.88, ZY - 0.15, ZY + 1.5)
 K.box('cloth', VX - 1.5, VY - 0.97, VX + 0.5, VY - 0.91, ZY + 0.65, ZY + 1.4)
 
-# ------------------------------------------------------------------ the trees: mangoes behind the village, the gallery woods along the foot, a few on the top; the grass
+# ------------------------------------------------------------------ the trees: mangoes behind the village, gallery woods along the foot and the brook, savanna down the valley; the grass
 
 
 def foot_band(x, y):
     """Above 0 in a band along the cliff's foot, either side of the falls, not in front of them."""
     k, d, beyond = cl.frame(x, y)
-    if beyond or cl.T[k] < 0.05 or abs(x - LIP[0]) < 0.24:
+    if beyond or cl.T[k] < 0.05 or abs(x - LIP[0]) < 0.26:
         return -1.0
     e = (cl.bk[k] - cl.wf[k] - cl.tw[k]) - d
     return 1.0 - abs(e - 0.1) / 0.13
@@ -303,26 +312,38 @@ def foot_band(x, y):
 
 def behind_village(x, y):
     """A crescent behind and beside the compound."""
-    if y < VC[1] - 0.03:
+    if y < VC[1] - 0.05:
         return -1.0
-    return 1.0 - abs(math.hypot(x - VC[0], y - VC[1]) - 0.27) / 0.08
+    return 1.0 - abs(math.hypot(x - VC[0], y - VC[1]) - 0.4) / 0.09
 
 
-def on_top(x, y):
+def valley(x, y):
+    """The valley floor in front of the foot's woods, for the savanna's clumps and glades."""
     k, d, beyond = cl.frame(x, y)
-    return -1.0 if beyond or d < cl.bk[k] + 0.12 or math.hypot(x, y) > 1.15 else 0.6
+    if not beyond and d > cl.bk[k] - cl.wf[k] - cl.tw[k] - 0.3:
+        return -1.0
+    return 0.7 if math.hypot(x, y) < 1.3 else -1.0
+
+
+def by_brook(x, y):
+    """Strips either side of the brook on the plateau, back from the brink."""
+    k, d, beyond = cl.frame(x, y)
+    if beyond or d < cl.bk[k] + 0.08 or math.hypot(x, y) > 1.2:
+        return -1.0
+    return 1.0 - abs(brook.dist(x, y) - 0.085) / 0.045
 
 
 def keep_clear(x, y, r):
-    return math.hypot(x - LIP[0], y - (LIP[1] + POOL_C[1]) / 2) < 0.2 + r or math.hypot(x - VC[0], y - VC[1]) < 0.2 + r
+    """The falls' front, the pool and the compounds stay open."""
+    return (math.hypot(x - LIP[0], y - (LIP[1] + POOL_C[1]) / 2) < 0.22 + r or math.hypot(x - VC[0], y - VC[1]) < 11.5 * S + r
+            or math.hypot(x - VC2[0], y - VC2[1]) < 9.0 * S + r)
 
 
-wood(land, behind_village, kind='broadleaf', size=0.085, cap=9, seed=13, colours=('#2c5428', '#335f2d', '#284c24'), gaps=0.0, avoid=keep_clear)
-wood(land, foot_band, kind='broadleaf', size=0.04, cap=150, seed=12, colours=('#3d6a2e', '#4a7634', '#33602a'), avoid=keep_clear)
-wood(land, (0.95, -0.55, 0.35), kind='broadleaf', size=0.045, cap=40, seed=17, gaps=0.5, avoid=keep_clear)
-wood(land, (-1.0, -0.1, 0.3), kind='broadleaf', size=0.04, cap=30, seed=19, gaps=0.5, avoid=keep_clear)
-wood(land, on_top, kind='broadleaf', size=0.034, density=0.5, cap=45, seed=23, colours=('#6b8a3c', '#5f7e36', '#789844'), gaps=0.75, avoid=keep_clear)
-grass_drifts(land, seed=29, colours=('#9a9a4e', '#8c9446', '#7f8e40'), avoid=keep_clear)
+wood(land, behind_village, kind='broadleaf', size=0.11, cap=8, seed=13, colours=('#2c5428', '#335f2d', '#284c24'), gaps=0.0, avoid=keep_clear)
+wood(land, foot_band, kind='broadleaf', size=0.045, cap=160, seed=12, colours=('#3d6a2e', '#4a7634', '#33602a'), avoid=keep_clear)
+wood(land, by_brook, kind='broadleaf', size=0.042, cap=60, seed=21, colours=('#3a6630', '#46733a', '#335c2a'), gaps=0.2, avoid=keep_clear)
+wood(land, (-0.72, 0.72, 0.24), kind='broadleaf', size=0.042, cap=30, seed=23, colours=('#4f7a36', '#5c8640', '#466f30'), gaps=0.3, avoid=keep_clear)
+wood(land, (0.92, 0.55, 0.2), kind='broadleaf', size=0.04, cap=22, seed=27, colours=('#4f7a36', '#5c8640', '#466f30'), gaps=0.3, avoid=keep_clear)
 
 # ------------------------------------------------------------------ zebu grazing by the stream, white and brown, humped, their herder; villagers
 
@@ -353,7 +374,7 @@ def zebu(parts_, x, y, a, grazing, s=1.3):
 HERD = {'fjZebuWhite': ('#d8d2c4', []), 'fjZebuBrown': ('#9c7350', []), 'fjZebuDark': ('#584536', [])}
 COWS = []
 for _ in range(3000):
-    x, y = rng.uniform(0.05, 1.1), rng.uniform(-1.15, -0.15)
+    x, y = rng.uniform(0.05, 1.15), rng.uniform(-1.3, -0.35)
     k, d, _ = river.local(x, y)
     if not (river.reach[k] + 0.03 < d < river.reach[k] + 0.22) or not land.clear(x, y, 0.05) or any(math.hypot(x - cx, y - cy) < 0.09 for cx, cy in COWS):
         continue
@@ -375,6 +396,15 @@ for name, (colour, parts_) in HERD.items():
             el.size_x, el.size_y, el.size_z = size
     mb.materials.append(material(name, colour, 0.8))
     bpy.context.collection.objects.link(bpy.data.objects.new(name, mb))
+
+
+def pasture(x, y, r):
+    """The open grazing round the herd, as well as the falls and the compounds."""
+    return keep_clear(x, y, r) or any(math.hypot(x - cx, y - cy) < 0.1 + r for cx, cy in COWS)
+
+
+wood(land, valley, kind='broadleaf', size=0.05, density=0.8, cap=110, seed=17, colours=('#3f6c30', '#4c7937', '#5a843e'), gaps=0.55, avoid=pasture)
+grass_drifts(land, seed=29, colours=('#9a9a4e', '#8c9446', '#7f8e40'), avoid=keep_clear)
 K.build(MATS_K, 'fj')
 spots = [(COWS[0][0] / S + 2.5, COWS[0][1] / S - 1.5)]
 for _ in range(80):

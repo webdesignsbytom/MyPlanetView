@@ -41,7 +41,7 @@ M['knSpire'] = material('knSpire', '#4b5552', 0.6, vary='#424c49', vary_scale=40
 M['knRailWood'] = material('knRailWood', '#7a5a3c', 0.8)
 
 # the mounds, in tile units: centre, height, flat top's radius, foot's radius, stretch along x
-MOUNDS = [(-0.86, 0.04, 0.17, 0.08, 0.42, 1.15), (-0.3, 0.3, 0.2, 0.07, 0.42, 1.6), (0.3, 0.13, 0.24, 0.14, 0.5, 1.2), (0.86, 0.36, 0.15, 0.07, 0.36, 1.1)]
+MOUNDS = [(-0.85, 0.0, 0.21, 0.1, 0.4, 1.1), (-0.3, -0.1, 0.24, 0.1, 0.42, 1.15), (0.25, -0.05, 0.28, 0.15, 0.45, 1.2), (0.82, 0.1, 0.22, 0.09, 0.39, 1.05)]
 
 
 def nz(x, y, f=1.0, s=0.37):
@@ -56,12 +56,12 @@ def mound(x, y, m):
     if d <= rt:
         return H
     t = (d - rt) / (rb - rt)
-    return H * (1.0 - 0.55 * sst(0.0, 0.45, t) - 0.45 * sst(0.55, 1.0, t))
+    return H * (1.0 - 0.6 * sst(0.0, 0.5, t) - 0.4 * sst(0.5, 1.0, t))
 
 
 def base(x, y):
     r = math.hypot(x, y)
-    plateau = 0.075 * sst(0.55, 0.85, y + 0.05 * nz(x, 0.0, 2.0)) * sst(1.42, 1.15, r)
+    plateau = 0.12 * sst(0.15, 0.5, y + 0.05 * nz(x, 0.0, 2.0)) * sst(1.42, 1.15, r)
     meadow = 0.006 * nz(x * 1.6, y * 1.6, 1.0, 3.7)
     return max([plateau + meadow, meadow] + [mound(x, y, m) for m in MOUNDS])
 
@@ -96,13 +96,13 @@ class Paths:
         pass
 
 
-STAIR_B = [(-0.3, -0.06), (-0.3, 0.3)]                 # the stairs up the Throne and the Castle Hill
-STAIR_C = [(0.3, -0.27), (0.3, 0.13)]
-PATHS = [[(-1.45, -0.28), (-0.9, -0.36), (-0.5, -0.3), (-0.1, -0.24), (0.4, -0.3), (0.9, -0.2), (1.38, -0.05)],
-         [(-0.3, -0.27), STAIR_B[0], STAIR_B[1]], [(0.3, -0.29), STAIR_C[0], STAIR_C[1]],
-         [(0.05, -0.25), (0.02, 0.2), (0.1, 0.6), (0.3, 0.86)]]
+STAIR_B = [(-0.3, -0.56), (-0.3, -0.19)]               # the stairs up the Throne and the Castle Hill
+STAIR_C = [(0.25, -0.54), (0.25, -0.19)]
+PATHS = [[(-1.42, -0.42), (-0.95, -0.58), (-0.5, -0.62), (-0.03, -0.58), (0.35, -0.64), (0.6, -0.74)],
+         [(-0.3, -0.61), STAIR_B[0], STAIR_B[1]], [(0.25, -0.6), STAIR_C[0], STAIR_C[1]],
+         [(-0.03, -0.58), (-0.02, -0.25), (0.05, 0.25), (0.2, 0.62)]]
 land = Land(base=base, grass=('#6f9a43', '#79a34a'))
-meander_river(land, [(-1.7, -0.62), (-0.8, -0.8), (0.1, -0.68), (0.9, -0.96), (1.7, -0.78)], width=0.15, seed=4, bar='sand', reeds=120)
+meander_river(land, [(-1.7, -0.74), (-0.8, -0.94), (0.1, -0.84), (0.9, -1.04), (1.7, -0.86)], width=0.15, seed=4, bar='sand', reeds=120)
 land.add(Paths(land, PATHS, 0.028, '#c4b592'))
 land.build()
 
@@ -130,7 +130,7 @@ for (ax, ay), (bx, by) in (STAIR_B, STAIR_C):
 
 
 # ------------------------------------------------------------------ the reconstructed homestead in its palisade
-HX, HY, HR = -15.0, -40.0, 13.0
+HX, HY, HR = 60.0, -55.0, 13.0
 for k in range(72):
     a = 2 * math.pi * k / 72
     if abs(((a - math.radians(-80)) + math.pi) % (2 * math.pi) - math.pi) < 0.12:
@@ -213,9 +213,9 @@ def keep_clear(x, y, r):
 
 
 for k, area in enumerate(((0.02, 0.3, 0.15), (-0.62, 0.42, 0.16), (0.62, 0.0, 0.14), (1.1, 0.0, 0.16), (-1.15, 0.45, 0.18), (-0.6, 0.85, 0.22),
-                          (0.75, 0.78, 0.2), (-1.12, -0.45, 0.14), (0.55, -0.62, 0.1))):
+                          (0.75, 0.78, 0.2), (-1.12, -0.5, 0.14), (-0.7, -0.78, 0.12), (1.05, -0.5, 0.14), (-0.15, -0.72, 0.09))):
     wood(land, area, kind='broadleaf', size=0.04, cap=45, seed=40 + k, avoid=keep_clear)
-grass_drifts(land, area=lambda x, y: 1.0 if y < -0.15 else -1.0, cap=260, seed=9, avoid=keep_clear)
+grass_drifts(land, area=lambda x, y: 1.0 if y < -0.48 else -1.0, cap=260, seed=9, avoid=keep_clear)
 SC = PL.people_scale(exaggerate=1.5)
 spots = []
 for m in MOUNDS:
@@ -229,8 +229,8 @@ for k in range(10):
     t = rng.random()
     x, y = (line[j][0] + (line[j + 1][0] - line[j][0]) * t) / S, (line[j][1] + (line[j + 1][1] - line[j][1]) * t) / S
     spots.append((x, y, gz(x, y)))
-for y in (-15.0, 0.0, 15.0):
-    spots.append((30.0, y, gz(30.0, y) + 0.12))
+for y in (-48.0, -38.0, -28.0):
+    spots.append((25.0, y, gz(25.0, y) + 0.12))
 K.people(spots, SC, seed=13)
 
 K.build({'step': wood_material('knStep', '#a07a52', '#7f5f40'),

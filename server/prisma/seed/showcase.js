@@ -332,7 +332,7 @@ export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, aga
   // The maps set up: the UK in its nations, England home, the extra two on the plan
   const [main, couple, family] = mapsNamed(await mapsOf(hannahId), [HANNAH.mapName, COUPLE_MAP.name, FAMILY_MAP.name]);
   const mapSetUp = { splitUk: true, homeCountryCode: 'GB' };
-  await prisma.travelMap.update({ where: { id: main.id }, data: { ...mapSetUp, linkAccess: 'ANYONE_WITH_LINK', visitedLook: 'BOTH' } });
+  await prisma.travelMap.update({ where: { id: main.id }, data: { ...mapSetUp, linkAccess: 'ANYONE_WITH_LINK', ...HANNAH.visitedLook } });
   await prisma.travelMap.update({ where: { id: couple.id }, data: { ...mapSetUp, passportColour: COUPLE_MAP.passportColour, upgradedAt: new Date(now.getTime() - 2 * 60 * 1000) } });
   await prisma.travelMap.update({ where: { id: family.id }, data: { ...mapSetUp, passportColour: FAMILY_MAP.passportColour, upgradedAt: new Date(now.getTime() - 60 * 1000) } });
 

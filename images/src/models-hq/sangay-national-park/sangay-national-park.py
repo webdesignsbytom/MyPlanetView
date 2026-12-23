@@ -15,9 +15,9 @@ from scenery import *
 from mathutils import noise as mnoise
 
 setup(base=False)
-CX, CY = 0.1, 0.3                                 # the cone's centre (tile units)
-RB, H = 1.0, 0.9                                  # its foot's radius and its height
-TC = 0.085                                        # the crater's rim, as a share of the foot's radius
+CX, CY = 0.05, 0.15                                # the cone's centre (tile units)
+RB, H = 1.25, 1.12                                 # its foot's radius and its height
+TC = 0.075                                       # the crater's rim, as a share of the foot's radius
 THR = -0.9                                        # the ravine's bearing from the summit: south-east, to the front right
 SHX, SHY = CX + 0.5 * RB * math.cos(2.4), CY + 0.5 * RB * math.sin(2.4)
 
@@ -65,12 +65,12 @@ class Volcano:
         if t < TC:
             z = rim - 0.075 * H * (1.0 - (t / TC) ** 2) ** 0.7
         else:
-            z = rim * ((1.0 - t) / (1.0 - TC)) ** 1.75 + 0.012 * H * (1.0 - sst(TC, TC + 0.04, t))
+            z = rim * ((1.0 - t) / (1.0 - TC)) ** 1.4 + 0.012 * H * (1.0 - sst(TC, TC + 0.04, t))
         # gullies from the summit down, wandering and branching lower down, never even stripes
-        thw = th + 0.22 * nz(rho * 5.0, th * 1.5, 7.7) + 0.07 * nz(rho * 16.0, th * 4.0, 8.1)
-        amp = sst(-0.45, 0.35, nz(c * 4.5, s * 4.5, 9.3)) * (0.5 + 0.5 * sst(-0.2, 0.5, nz(rho * 4.0, th * 3.0, 9.9)))   # each gully its own depth, some fading out
-        g1 = (1.0 - abs(math.sin(thw * 7.0))) ** 4
-        g2 = (1.0 - abs(math.sin(thw * 15.0 + 1.3))) ** 4 * sst(0.45, 0.65, t)
+        thw = th + 0.32 * nz(rho * 4.0, th * 1.2, 7.7) + 0.08 * nz(rho * 14.0, th * 3.5, 8.1)
+        amp = sst(-0.2, 0.45, nz(c * 3.2, s * 3.2, 9.3)) * (0.4 + 0.6 * sst(-0.2, 0.5, nz(rho * 4.0, th * 3.0, 9.9)))   # each gully its own depth, many fading out
+        g1 = (1.0 - abs(math.sin(thw * 4.5))) ** 5
+        g2 = (1.0 - abs(math.sin(thw * 9.5 + 1.3))) ** 5 * sst(0.5, 0.7, t)
         gully = max(g1, 0.6 * g2) * amp
         z -= H * 0.05 * gully * sst(TC + 0.02, 0.3, t) * (1.0 - sst(0.7, 1.0, t))
         # the ravine: a V notch down the south-east flank, curving as it falls
@@ -119,11 +119,11 @@ class Volcano:
 
 land = Land(grass=('#86914a', '#949a55'), earth='#6e5d45')
 land.add(Volcano(land))
-meander_river(land, [(-1.62, -0.42), (-0.95, -0.78), (-0.2, -0.92), (0.55, -0.98), (1.15, -0.8), (1.6, -0.55)], width=0.075, seed=5, bar='pebble')
+meander_river(land, [(-1.62, -0.4), (-1.0, -0.98), (-0.4, -1.27), (0.3, -1.32), (0.92, -1.07), (1.6, -0.45)], width=0.07, seed=5, bar='pebble')
 land.build(rings=340, segs=1100)
-wood(land, (0.95, -0.55, 0.5), kind='broadleaf', size=0.04, seed=4, cap=150)
-wood(land, (-1.05, -0.1, 0.38), kind='broadleaf', size=0.038, seed=6, cap=90)
-wood(land, (0.2, -1.2, 0.3), kind='broadleaf', size=0.036, seed=11, cap=40)
+wood(land, (1.05, -0.62, 0.42), kind='broadleaf', size=0.04, seed=4, cap=150)
+wood(land, (-1.12, -0.45, 0.36), kind='broadleaf', size=0.038, seed=6, cap=90)
+wood(land, (-0.1, -1.25, 0.28), kind='broadleaf', size=0.036, seed=11, cap=40)
 grass_drifts(land, size=0.026, cap=900, seed=8, colours=('#a39a55', '#b3a862', '#8f9147'))
 
 
@@ -164,18 +164,18 @@ rng = random.Random(839603)
 TOP = G + H - 0.03
 PLUME = []
 for k in range(30):
-    h = 0.02 + 0.016 * k
+    h = 0.02 + 0.013 * k
     a = rng.uniform(0.0, 2 * math.pi)
     spread = rng.uniform(0.0, 0.015 + 0.004 * k)
     PLUME.append((Vector((CX + 0.9 * h + spread * math.cos(a), CY + 0.25 * h + spread * math.sin(a), TOP + h * (1.0 - 0.35 * h))),
                   0.035 + 0.0035 * k, 0.8))
 while len(PLUME) < 38:                            # wisps tearing off its edges
-    h = rng.uniform(0.15, 0.48)
+    h = rng.uniform(0.12, 0.4)
     a = rng.uniform(0.0, 2 * math.pi)
     spread = 0.05 + 0.08 * h
     PLUME.append((Vector((CX + 0.9 * h + spread * math.cos(a), CY + 0.25 * h + spread * math.sin(a), TOP + h * (1.0 - 0.35 * h))),
                   rng.uniform(0.025, 0.045), 0.7))
-blob_cloud('sgPlume', steam_mat('sgSteam', 0.85, TOP, TOP + 0.5), PLUME, subdivisions=2).visible_shadow = False
+blob_cloud('sgPlume', steam_mat('sgSteam', 0.85, TOP, TOP + 0.42), PLUME, subdivisions=2).visible_shadow = False
 
 bpy.context.scene.cycles.transparent_max_bounces = 48   # the plume's layers, so none goes dark
 render('sangay-national-park')

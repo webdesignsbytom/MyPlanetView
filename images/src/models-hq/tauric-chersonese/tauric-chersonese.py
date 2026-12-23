@@ -110,8 +110,8 @@ UP = Y - SHORE                                                                  
 LANDH = (TOPH * smooth((UP - 0.3) / 3.2) + 1.6 * smooth((Y - 8.0) / 18.0)) * smooth((REACH - 2.5 - RR) / 6.0)
 HG = np.where(UP < 0.0, WZ, WZ + (LANDH - WZ) * smooth(UP / 0.8))
 TH = np.hypot(X - THX, Y - THY)
-STREETS_X = [-40.0, -27.5, -15.5, -3.0, 8.5, 20.0]
-STREETS_Y = [-8.0, 2.0, 12.5, 22.0]
+STREETS_X = [-41.0, -31.0, -21.5, -12.0, -3.0, 6.0, 15.5, 25.0]
+STREETS_Y = [-9.0, -0.5, 8.0, 16.5, 25.0]
 SD = np.full(X.shape, 1e9)
 for x in STREETS_X:
     SD = np.minimum(SD, np.where((Y > -9.0) & (Y < WALLY - 2.0), np.abs(X - x), 1e9))
@@ -172,7 +172,7 @@ BEFORE = set(bpy.data.objects)
 
 M['tcMarble'] = cavity(material('tcMarble', '#eeebe4', 0.5, vary='#e2ddd2', vary_scale=20, bump=0.3, bump_scale=200), 0.03, 0.5)
 M['tcRubble'] = rubble('tcRubble', '#c9bc9d', '#a39577', 0.45, 0.25, S, vary='#b7a987')
-M['tcAshlar'] = ashlar('tcAshlar', '#d3c7aa', '#b4a687', '#c8bb9c', 1.0, 0.5, S)
+M['tcAshlar'] = ashlar('tcAshlar', '#d3c7aa', '#c4b797', '#c8bb9c', 1.0, 0.5, S)
 M['tcCream'] = cavity(material('tcCream', '#e6dcc5', 0.7, vary='#dcd0b6', vary_scale=20), 0.03, 0.5)
 M['tcDome'] = material('tcDome', '#7d8c86', 0.45, vary='#74837d', vary_scale=12, metallic=0.3)
 M['tcGold'] = material('tcGold', '#c9a24a', 0.3, metallic=0.8)
@@ -194,9 +194,9 @@ for (ax, ay), (cx, cy) in zip(apse, apse[1:]):
     K.turned_box('rubble', (ax + cx) / 2, (ay + cy) / 2, math.hypot(cx - ax, cy - ay) + 0.4, 0.8, zb - 0.3, zb + rng.uniform(0.6, 1.4),
                  math.atan2(cy - ay, cx - ax))
 COLS = [bx - 9.0 + 3.0 * k for k in range(7)]
-CTOP = zb + 0.15 + 5.6
+CTOP = zb + 0.15 + 7.6
 for k, x in enumerate(COLS):                                                          # the row re-erected on the edge, and the other row's bases
-    column(f'basCol{k}', M['tcMarble'], *PL.xy(x, by - 1.6), PL.p(0, 0, zb + 0.15).z, (5.6 - 0.1 * (k % 2)) * S, 0.32 * S, segs=16)
+    column(f'basCol{k}', M['tcMarble'], *PL.xy(x, by - 1.6), PL.p(0, 0, zb + 0.15).z, (7.6 - 0.1 * (k % 2)) * S, 0.42 * S, segs=16)
     lathe(f'basBase{k}', M['tcMarble'], [(0.5 * S, 0.0), (0.5 * S, 0.3 * S), (0.36 * S, 0.45 * S), (0.36 * S, 0.5 * S)], PL.p(x, by + 1.8, zb + 0.15).to_tuple(), segs=16)
     if k in (2, 3):
         lathe(f'basStump{k}', M['tcMarble'], [(0.32 * S, 0.0), (0.3 * S, rng.uniform(1.2, 2.2) * S)], PL.p(x, by + 1.8, zb + 0.6).to_tuple(), segs=16)
@@ -233,14 +233,12 @@ for j in range(9):                                                              
 K.box('ashlar', THX - 6.0, THY - 4.5, THX + 6.0, THY - 2.8, hg(THX, THY) - 0.4, hg(THX, THY) + 0.9)   # the stage's footing
 
 # ------------------------------------------------------------------ the ruined town in its grid
-SKIP = [(BAS[0] - 15.0, BAS[1] - 6.0, BAS[0] + 17.0, BAS[1] + 6.0), (THX - 12.0, THY - 6.0, THX + 12.0, THY + 12.0), (CAX - CAW - 4.0, CAY - CAW - 5.0, CAX + CAW + 4.0, CAY + CAW + 3.0),
-        (gx_ - 4.0, gy_ - 3.0, gx_ + 4.0, gy_ + 3.0), (ZX - 8.0, ZY - 8.0, ZX + 8.0, ZY + 8.0)]
+SKIP = [(BAS[0] - 13.5, BAS[1] - 5.0, BAS[0] + 16.0, BAS[1] + 5.0), (THX - 11.0, THY - 4.5, THX + 11.0, THY + 11.0), (CAX - CAW - 2.0, CAY - CAW - 3.0, CAX + CAW + 2.0, CAY + CAW + 2.0),
+        (gx_ - 3.5, gy_ - 2.5, gx_ + 3.5, gy_ + 2.5), (ZX - 7.5, ZY - 7.5, ZX + 7.5, ZY + 7.5)]
 for i in range(len(STREETS_X) - 1):
     for j in range(len(STREETS_Y) - 1):
         x0, x1 = STREETS_X[i] + 1.8, STREETS_X[i + 1] - 1.8
         y0, y1 = STREETS_Y[j] + 1.8, STREETS_Y[j + 1] - 1.8
-        if any(not (x1 < a or x0 > c or y1 < b or y0 > d) for a, b, c, d in SKIP) or rng.random() < 0.12:
-            continue
         lines = [((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))]
         mx = rng.uniform(x0 + 3.0, x1 - 3.0)
         lines.append(((mx, y0), (mx, y1)))                                            # rooms within, each house its own plan
@@ -255,9 +253,10 @@ for i in range(len(STREETS_X) - 1):
                 t0, t1 = k / n, (k + 1) / n
                 px0, py0 = ax + (cx - ax) * t0, ay + (cy - ay) * t0
                 px1, py1 = ax + (cx - ax) * t1, ay + (cy - ay) * t1
-                if PL.r((px0 + px1) / 2, (py0 + py1) / 2) > REACH - 3.0:
-                    continue
-                z = hg((px0 + px1) / 2, (py0 + py1) / 2)
+                qx, qy = (px0 + px1) / 2, (py0 + py1) / 2
+                if PL.r(qx, qy) > REACH - 3.0 or sample(UP, qx, qy) < 5.0 or any(a < qx < c and b < qy < d for a, b, c, d in SKIP):
+                    continue                                                          # each wall only where nothing else stands
+                z = hg(qx, qy)
                 K.box('rubble', min(px0, px1) - 0.35, min(py0, py1) - 0.35, max(px0, px1) + 0.35, max(py0, py1) + 0.35, z - 0.4, z + rng.uniform(0.3, 1.9))
 
 # ------------------------------------------------------------------ the city wall, its towers, Zeno's tower

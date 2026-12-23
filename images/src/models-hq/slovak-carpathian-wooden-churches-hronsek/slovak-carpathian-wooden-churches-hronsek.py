@@ -32,8 +32,8 @@ M['hrGlass'] = material('hrGlass', '#3b4650', 0.2, coat=0.6)
 M['hrIron'] = material('hrIron', '#2a2826', 0.45, metallic=0.6)
 M['hrPath'] = material('hrPath', '#cdbf9f', 0.9, vary='#b9aa8a', vary_scale=60, bump=0.3, bump_scale=600)
 M['hrBark'] = material('hrBark', '#5a4b3c', 0.9, bump=0.6, bump_scale=300)
-LEAVES = [material('hrLeaf0', '#5a8a35', 0.85, vary='#4c7a2c', vary_scale=1.0 / (3.0 * S), bump=0.4, bump_scale=1.0 / (0.5 * S)),
-          material('hrLeaf1', '#668f3a', 0.85, vary='#56802f', vary_scale=1.0 / (3.0 * S), bump=0.4, bump_scale=1.0 / (0.5 * S))]
+LEAVES = [material('hrLeaf0', '#4f7d30', 0.85, vary='#426b28', vary_scale=1.0 / (1.6 * S), bump=0.6, bump_scale=1.0 / (0.8 * S)),
+          material('hrLeaf1', '#5a8634', 0.85, vary='#4a742b', vary_scale=1.0 / (1.6 * S), bump=0.6, bump_scale=1.0 / (0.8 * S))]
 K = Kit(PL)
 
 
@@ -162,15 +162,15 @@ slab('hrPath', M['hrPath'], [PL.xy(x, y) for x, y in ((GX - 1.1, GY - 1.0), (GX 
 slab('hrApron', M['hrPath'], [PL.xy(x, y) for x, y in ((-2.6, -SY - 2.7), (2.6, -SY - 2.7), (2.6, -SY - 0.2), (-2.6, -SY - 0.2))], G - 0.002, G + 0.002, margin=0.006, ground=False)
 
 # ------------------------------------------------------------------ the four great lime trees: broad domed crowns on stout trunks
-LIMES = [(-5.0, 15.5, 6.5, 15.5), (7.0, 15.0, 6.8, 16.5), (14.0, 7.0, 5.5, 14.0), (-15.0, 10.5, 5.8, 14.5)]
+LIMES = [(-5.0, 15.5, 5.4, 13.5), (7.0, 15.0, 5.8, 14.5), (14.0, 7.0, 4.8, 12.5), (-15.0, 10.5, 5.0, 13.0)]
 for k, (tx, ty, cr, top) in enumerate(LIMES):
     zc = top - 0.8 * cr                                # the crown's middle: a broad dome low on the trunk
     cylinder(f'limeTrunk{k}', M['hrBark'], 0.6 * S, (zc + 0.2) * S, PL.p(tx, ty, -0.2), segs=14, r2=0.4 * S)
     blobs = [(PL.p(tx, ty, zc), cr * S, 0.85)]
-    for j in range(4):                                 # a few big lobes, so it is a lime's uneven dome
-        a = 2 * math.pi * j / 4 + rng.uniform(-0.4, 0.4)
-        blobs.append((PL.p(tx + 0.42 * cr * math.cos(a), ty + 0.42 * cr * math.sin(a), zc - cr * rng.uniform(0.0, 0.2)), cr * rng.uniform(0.62, 0.72) * S, 0.8))
-    blobs.append((PL.p(tx + rng.uniform(-1.0, 1.0), ty + rng.uniform(-1.0, 1.0), zc + 0.35 * cr), 0.6 * cr * S, 0.85))
+    for j in range(6):                                 # lobes of leaf round it, so it is a lime's uneven dome
+        a = 2 * math.pi * j / 6 + rng.uniform(-0.35, 0.35)
+        blobs.append((PL.p(tx + 0.5 * cr * math.cos(a), ty + 0.5 * cr * math.sin(a), zc - cr * rng.uniform(-0.1, 0.25)), cr * rng.uniform(0.5, 0.6) * S, 0.85))
+    blobs.append((PL.p(tx + rng.uniform(-1.0, 1.0), ty + rng.uniform(-1.0, 1.0), zc + 0.4 * cr), 0.5 * cr * S, 0.85))
     blob_cloud(f'limeCrown{k}', LEAVES[k % 2], blobs, 3)
 
 # ------------------------------------------------------------------ people

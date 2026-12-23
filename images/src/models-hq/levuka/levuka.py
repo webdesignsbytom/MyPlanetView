@@ -89,8 +89,8 @@ def ground(x, y):
     h = max(0.0, hill(x, y))
     for bx, by, w, d, lv in BUNGALOWS:
         e = math.hypot(max(0.0, abs(x - bx) - w / 2 - 2.0), max(0.0, abs(y - by + 1.3) - d / 2 - 3.3))
-        if e < 6.0:
-            h += (lv - h) * (1.0 - smooth(e / 6.0))
+        if e < 9.0:
+            h += (lv - h) * (1.0 - smooth(e / 9.0))
     return h
 
 
@@ -330,7 +330,7 @@ def clear_of(X, Y, r):
     return not any(abs(X - bx) < w / 2 + 3.0 + r and abs(Y - by) < d / 2 + 5.0 + r for bx, by, w, d, _ in BUNGALOWS)
 
 
-wood(land, lambda x, y: min((y / S + PL.oy - BACK - 6.0) / 25.0, 1.0 - math.hypot(x, y) / (PLINTH_R - 0.03)), kind='broadleaf', size=0.05, density=1.0, cap=360,
+wood(land, lambda x, y: min((y / S + PL.oy - BACK - 6.0) / 25.0, 1.0 - math.hypot(x, y) / (PLINTH_R - 0.03)), kind='broadleaf', size=0.055, density=1.3, cap=560,
      seed=33, colours=('#356b2a', '#43792f', '#2b5a26'), avoid=lambda x, y, r: not clear_of(x / S + PL.ox, y / S + PL.oy, r / S), gaps=0.15)
 palms = [(x, SHORE + 4.0 + 1.5 * math.sin(x / 23.0)) for x in [-100.0 + 11.0 * k for k in range(19)]]
 palms += [(bx + rng.choice((-1, 1)) * (w / 2 + 3.0), by + rng.uniform(-2.0, 2.0)) for bx, by, w, d, _ in BUNGALOWS[:10]]
