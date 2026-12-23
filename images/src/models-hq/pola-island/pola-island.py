@@ -411,14 +411,6 @@ for f, a, w in LEDGES:
             x, y = on_wall(POLA, th, z - 0.6, LEDGES, -0.2)
             BIRDS.append((PL.p(x, y, z), 0.16 * S, 1.2))
             BIRDS.append((PL.p(x + 0.12 * math.cos(th), y + 0.12 * math.sin(th), z + 0.2), 0.09 * S, 1.0))
-while len(BIRDS) < 300:                      # more in flocks on the stack's walls
-    th0, z0 = rng.uniform(0.0, 2 * math.pi), rng.uniform(0.3, 0.85) * POLA[3]
-    n = rng.randint(6, 11)
-    while n > 0:
-        th, z = th0 + rng.uniform(-0.12, 0.12), z0 + rng.uniform(-0.9, 0.9)
-        x, y = on_wall(POLA, th, z, LEDGES, 0.08)
-        BIRDS.append((PL.p(x, y, z), 0.16 * S, 1.2))
-        n -= 1
 blob_cloud('birds', M['plBird'], BIRDS, subdivisions=1)
 for k in range(16):                          # birds on the wing: a shallow V of two wings
     a, d = rng.uniform(0.0, 2 * math.pi), rng.uniform(POLA[2] + 3.0, POLA[2] + 13.0)

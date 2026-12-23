@@ -145,8 +145,6 @@ M['loWet'] = material('loWet', '#cdbb94', 0.55, vary='#c4b08a', vary_scale=0.4 /
 M['loFloor'] = material('loFloor', '#4f5a2a', 0.95, vary='#5d5a30', vary_scale=0.6 / S)
 M['loGrass'] = material('loGrass', '#a3a64a', 0.95, vary='#b3ad58', vary_scale=0.9 / S, bump=0.3, bump_scale=3.0 / S)
 M['loMud'] = material('loMud', '#4e4128', 0.9, vary='#5a4c30', vary_scale=0.5 / S)
-M['loSandCut'] = material('loSandCut', '#d8c69c', 0.95)
-M['loEarthCut'] = material('loEarthCut', '#6e5236', 0.95, vary='#7a5c3c', vary_scale=0.3 / S)
 M['loEle'] = material('loEle', '#8c857e', 0.85, vary='#7d7770', vary_scale=0.25 / S, bump=0.5, bump_scale=6.0 / S)
 M['loIvory'] = material('loIvory', '#efe6cf', 0.5)
 M['loHippo'] = material('loHippo', '#7b6c6c', 0.45, vary='#887572', vary_scale=0.3 / S, coat=0.3)
@@ -270,16 +268,9 @@ def pick(z, nz, x, y):
     return 4 if savanna(X, Y) else 3
 
 
-def side(z, x, y):
-    X, Y = x / S, y / S
-    if z / S < 0.05 or Y - shore(X) < edge_e(X) + 1.0:
-        return 6
-    return 7
-
-
 ground = ground_tile(lambda x, y: H(x / S, y / S) * S,
-                     [M['loBed'], M['loSand'], M['loWet'], M['loFloor'], M['loGrass'], M['loMud'], M['loSandCut'], M['loEarthCut']],
-                     pick, rings=260, segs=820, side=side, side_rows=6)
+                     [M['loBed'], M['loSand'], M['loWet'], M['loFloor'], M['loGrass'], M['loMud']],
+                     pick, rings=260, segs=820)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 

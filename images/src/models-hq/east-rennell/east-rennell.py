@@ -74,12 +74,14 @@ ELL = np.hypot((GX - VX) / 9.5, (GY - VY) / 7.5)
 CW = 1.0 - sstep(0.7, 1.05, ELL)                 # how much a point is the clearing
 NOISE = field(3.0, 2)
 BED = (1.0 - CW) * (LEVEL - 0.3 - 1.4 * sstep(0.0, 4.5, INL)) + CW * (LEVEL - 0.06 - 1.55 * sstep(0.0, 8.0, INL))
-RIM = LEVEL + 0.18 + 0.85 * sstep(0.05, 0.9, OUT) + 0.9 * sstep(1.5, 12.0, OUT) + 0.4 * (NOISE - 0.5)
+RR = np.hypot(GX, GY)
+NEAR_RIM = sstep(PL.reach - 9.0, PL.reach - 2.0, RR)          # by the tile's rim the bank lies down to a gentle slope
+RIM = LEVEL + 0.18 + 0.85 * sstep(0.05, 0.9 + 8.0 * NEAR_RIM, OUT) + 0.9 * sstep(1.5, 12.0, OUT) + 0.4 * (NOISE - 0.5)
 FLAT = LEVEL + 0.06 + np.minimum(0.8, 0.13 * OUT) + 0.1 * (NOISE - 0.5)
 HEIGHT = np.where(LAKE, BED, (1.0 - CW) * RIM + CW * FLAT)
 CLEAR = (CW > 0.5) & ~LAKE
 SANDY = CLEAR & (OUT < 3.6 + 1.2 * (NOISE - 0.5))
-BANK = ~LAKE & (OUT < 0.75) & ~CLEAR
+BANK = ~LAKE & (OUT < 0.75) & ~CLEAR & (NEAR_RIM < 0.3)
 FOREST = ~LAKE & (CW < 0.15) & (OUT > 0.4)
 
 
@@ -224,7 +226,7 @@ def pick(z, nz, x, y):
         return 4
     if SANDY[j, i]:
         return 0
-    if nz < 0.62 or BANK[j, i]:
+    if (nz < 0.62 and NEAR_RIM[j, i] < 0.3) or BANK[j, i]:
         return 5
     if CLEAR[j, i]:
         return 3
@@ -238,14 +240,14 @@ def side(z, x, y):
     j, i = at(X, Y)
     if HEIGHT[j, i] < LEVEL:
         return 8 if z > (HEIGHT[j, i] - 0.4) * S else 6
-    return 7 if z > (HEIGHT[j, i] - 0.35) * S else 6
+    return 7 if z > (HEIGHT[j, i] - 0.55) * S else 6
 
 
 land = ground_tile(lambda x, y: ground(*plan_of(x, y)) * S,
                    [sand(), material('erGrassEdge', '#5f8034', 0.95, vary='#6b8c3a', vary_scale=60, bump=0.5, bump_scale=600),
                     material('erLitter', '#4f5130', 0.95, vary='#5a5a36', vary_scale=60, emission=('#4f5130', 0.15)),
                     material('erGrass', '#6f9440', 0.95, vary='#7ca04a', vary_scale=50, bump=0.5, bump_scale=600), bed(), BANK_ROCK,
-                    material('erRockCut', '#8a806c', 0.9, vary='#7a705e', vary_scale=40, bump=0.4, bump_scale=300), material('erSoilCut', '#5a4632', 0.9, vary='#665038'), WATER_CUT],
+                    material('erRockCut', '#766c5a', 0.9, vary='#665c4c', vary_scale=40, bump=0.5, bump_scale=300), material('erSoilCut', '#5a4632', 0.9, vary='#665038'), WATER_CUT],
                    pick, rings=380, segs=1300, side=side)
 NV = len(land.data.vertices)
 co = np.empty(NV * 3)
@@ -371,7 +373,7 @@ def bole(x, y, z0, z1, r0, r1, sides=7, tx=None, ty=None):
 
 
 # ------------------------------------------------------------------ the islets: pale limestone undercut at the waterline, capped with forest
-ISLET_ROCK = limestone('erIsletRock', -0.5, 2.0)
+ISLET_ROCK = cavity(limestone('erIsletRock', -0.3, 2.4), 0.03, 0.45)
 ISLETS = ((-12.0, 16.0, 7.0, 2.6), (13.0, 21.0, 6.0, 2.4), (15.0, 4.0, 4.2, 2.2), (3.0, 8.0, 3.6, 2.0), (-20.0, 24.0, 3.6, 2.0),
           (-19.0, -3.0, 3.0, 1.8), (-5.0, 25.0, 3.0, 1.8), (21.0, 13.0, 3.2, 1.8), (6.0, 30.0, 2.6, 1.6), (-8.0, 3.0, 2.2, 1.5),
           (-22.0, 12.0, 2.2, 1.5), (-16.0, 30.0, 2.0, 1.4), (22.0, 26.0, 2.0, 1.4), (-6.0, -8.0, 1.8, 1.3), (6.0, -6.0, 1.5, 1.2),
@@ -388,9 +390,10 @@ def islet(cx, cy, r0, hr, seed):
     lr = random.Random(seed)
     ph = [lr.uniform(0.0, 2.0 * math.pi) for _ in range(4)]
     amp = (0.13, 0.09, 0.05, 0.03)
-    notch = min(0.9, 0.38 * r0)
+    notch = min(1.0, 0.42 * r0)
     prof = ((-2.3, 0.3), (-1.3, 0.18), (-0.55, 0.05), (-0.15, -0.4 * notch), (0.15, -notch), (0.45, -0.85 * notch), (0.8, -0.2 * notch),
-            (1.1, 0.08), (0.5 * (1.1 + hr), 0.12), (hr - 0.2, 0.02), (hr, -0.25), (hr + 0.15, -0.75))
+            (1.1, 0.08), (1.1 + 0.25 * (hr - 1.1), 0.14), (1.1 + 0.5 * (hr - 1.1), 0.1), (1.1 + 0.75 * (hr - 1.1), 0.14), (hr - 0.12, 0.04),
+            (hr, -0.25), (hr + 0.15, -0.75))
     n = min(80, 24 + int(9 * r0))
 
     def plan_r(t):
@@ -400,11 +403,15 @@ def islet(cx, cy, r0, hr, seed):
         row = []
         for k in range(n):
             t = 2.0 * math.pi * k / n
-            rr = max(0.18, plan_r(t) + dr)
+            wander = noise.noise(Vector((math.cos(t) * 1.4 + seed, math.sin(t) * 1.4, 0.5)))
+            dr_ = dr * (0.8 + 0.6 * wander) if dr < 0.0 and z < 1.0 else dr
+            rr = max(0.18, plan_r(t) + dr_)
             x, y = cx + rr * math.cos(t), cy + rr * math.sin(t)
-            push = 0.24 * noise.noise(Vector((x * 0.6 + seed * 7.1, y * 0.6, z * 0.9))) + 0.08 * noise.noise(Vector((x * 2.4, y * 2.4 + seed, z * 2.4)))
-            push *= min(1.0, r0 / 2.0)
-            row.append(isle_bm.verts.new(PL.p(cx + (rr + push) * math.cos(t), cy + (rr + push) * math.sin(t), z)))
+            zz = z if z <= 1.1 else 1.1 + (z - 1.1) * (1.0 + 0.45 * noise.noise(Vector((math.cos(t) * 1.1 - seed, math.sin(t) * 1.1, 2.0))))
+            push = (0.42 * noise.noise(Vector((x * 0.45 + seed * 7.1, y * 0.45, zz * 0.7))) + 0.16 * noise.noise(Vector((x * 1.6, y * 1.6 + seed, zz * 1.6)))
+                    + 0.06 * noise.noise(Vector((x * 4.5, y * 4.5, zz * 4.5 + seed))))
+            push *= min(1.0, r0 / 2.5)
+            row.append(isle_bm.verts.new(PL.p(cx + (rr + push) * math.cos(t), cy + (rr + push) * math.sin(t), zz)))
         rows.append(row)
     for a, b in zip(rows, rows[1:]):
         for k in range(n):

@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from hq import TURF
 from parts import *
+from mathutils import Quaternion
 import numpy as np
 
 setup(base=False)
@@ -133,7 +134,6 @@ WET = HEIGHT < LEVEL
 VCX, VCY = -8.0, -8.5                             # the village
 TRACK = smooth_path([(VCX + 3.5, VCY + 2.0), (-1.5, -3.5), (PX0 - 2.4, PY0 - 1.8)])
 TD_ = to_line(TRACK, GX, GY)
-ROCKY = (field(2.0, 7) > 0.66) & (OUT < -0.8) & (BD > 1.8)     # bare rock in patches on the plateau
 DRIFT = field(1.2, 4)
 
 
@@ -262,37 +262,28 @@ ROCK = sandstone('fjSandstone')
 WATER_CUT = water_cut()
 MATS = [PLATEAU, sandstone('fjCrag'), material('fjTrack', '#a07c58', 0.95, vary='#946f4e', vary_scale=40),
         material('fjTalus', '#7e6248', 0.95, vary='#8c6c50', vary_scale=120, bump=0.8, bump_scale=600), VALLEY,
-        material('fjEarth', '#7a5a42', 0.9, vary='#6a4e3a'), material('fjBed', '#6a6040', 0.9, vary='#5c5338', vary_scale=60),
-        material('fjYard', '#a6845e', 0.95, vary='#98785a', vary_scale=60), WATER_CUT, material('fjTurfCut', '#6a6a38', 0.9)]
+        material('fjBed', '#6a6040', 0.9, vary='#5c5338', vary_scale=60), material('fjYard', '#a6845e', 0.95, vary='#98785a', vary_scale=60)]
 
 
 def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
     j, i = at(X, Y)
     if WET[j, i]:
-        return 6
+        return 5
     if OUT[j, i] > W[j, i] - 0.3:                 # below the cliff: talus on its aprons, the valley's grass beyond
         if z > (LOW[j, i] + 0.45) * S and OUT[j, i] < W[j, i] + 4.0:
             return 3
         if math.hypot(X - VCX, (Y - VCY) * 1.15) < 5.6:
-            return 7
+            return 6
         if TD_[j, i] < 0.6:
             return 2
         return 4
-    if nz < 0.75 or ROCKY[j, i]:
+    if nz < 0.75:
         return 1
     return 3 if nz < 0.9 and SIDE[j, i] > 0.15 else 0
 
 
-def side(z, x, y):
-    X, Y = plan_of(x, y)
-    j, i = at(X, Y)
-    if HEIGHT[j, i] < LEVEL:
-        return 8 if z > (HEIGHT[j, i] - 0.4) * S else 5
-    return 9 if z > (HEIGHT[j, i] - 0.3) * S else 5
-
-
-land = ground_tile(lambda x, y: ground(*plan_of(x, y)) * S, MATS, pick, rings=480, segs=1500, side=side)
+land = ground_tile(lambda x, y: ground(*plan_of(x, y)) * S, MATS, pick, rings=480, segs=1500)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 
@@ -365,7 +356,4 @@ cliff_ob = finish('fjCliff', cliff, ROCK, smooth_sides=False)
 cliff_ob.data.materials.append(material('fjLedge', '#5f7538', 0.95, vary='#55692f', vary_scale=80, bump=0.6, bump_scale=900))
 cliff_ob.data.materials.append(PLATEAU)
 
-R = Matrix.Rotation(math.radians(-20.0), 4, 'Z')   # turned a little to the viewer
-for ob in [land] + list(set(bpy.data.objects) - BEFORE):
-    ob.matrix_world = R @ ob.matrix_world
-render('fouta-djallon')
+#CONTINUE

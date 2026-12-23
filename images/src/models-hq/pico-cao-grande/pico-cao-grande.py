@@ -23,7 +23,7 @@ S = PL.S
 rng = random.Random(663)                       # the needle's height above the sea, in metres
 
 NEEDLE = (0.0, 14.0)                           # the needle's foot on the plan
-NH = 60.0                                      # its height over its foot
+NH = 68.0                                      # its height over its foot
 ROAD = [(-78.0, -30.0), (-40.0, -38.0), (-15.0, -45.0), (10.0, -41.0), (35.0, -47.0), (60.0, -37.0), (78.0, -18.0)]
 STREAM = [(-9.0, 1.0), (-16.0, -6.0), (-21.0, -14.0), (-26.0, -22.0), (-24.0, -32.0), (-29.0, -42.0), (-35.0, -55.0), (-40.0, -66.0), (-44.0, -76.0)]
 VIEW = (-18.0, -40.5, -6.0, -35.5)             # the viewpoint's lay-by: x0, y0, x1, y1
@@ -96,7 +96,7 @@ M['pcBeans'] = material('pcBeans', '#6b4a35', 0.9, vary='#5f412e', vary_scale=20
 M['pcSign'] = material('pcSign', '#3f6a52', 0.6)
 M['pcConc'] = material('pcConc', '#a6a196', 0.9, vary='#9c978c', vary_scale=40)
 CANOPY = ('pcLeaf1', 'pcLeaf2', 'pcLeaf3', 'pcLeaf4', 'pcLeaf5')
-for key, col, var in zip(CANOPY, ('#2f5a2a', '#3d6b30', '#4f7d38', '#5f8c3f', '#6e9a46'), ('#346030', '#437236', '#56843e', '#669345', '#76a14c')):
+for key, col, var in zip(CANOPY, ('#264d27', '#305b2b', '#3b6830', '#477536', '#53823c'), ('#2b5329', '#35612f', '#416e35', '#4d7b3a', '#5a8841')):
     M[key] = material(key, col, 0.85, vary=var, vary_scale=40, bump=0.6, bump_scale=300)
 M['pcFrond'] = material('pcFrond', '#4f7d36', 0.8, vary='#5a883d', vary_scale=60)
 M['pcPalmHeart'] = material('pcPalmHeart', '#3c6129', 0.85)
@@ -228,10 +228,10 @@ def needle():
         for j in range(segs):
             a = 2 * math.pi * j / segs
             ca, sa = math.cos(a), math.sin(a)
-            f = z / 6.5 + 0.6 * nz2(z, 0.0, 0.05, 40.0) + 0.35 * nz2(2.0 * ca, 2.0 * sa, 0.6, 43.0)
-            ledge = 0.7 * sst(0.7, 0.95, f - math.floor(f)) * sst(0.05, 0.12, tz) * sst(-0.2, 0.25, nz2(3.0 * ca + 0.05 * z, 3.0 * sa, 0.5, 44.0))
+            f = z / 7.0 + 1.0 * nz2(z, 0.0, 0.04, 40.0) + 0.5 * nz2(2.0 * ca, 2.0 * sa, 0.6, 43.0)
+            ledge = 0.7 * sst(0.7, 0.95, f - math.floor(f)) * sst(0.05, 0.12, tz) * sst(0.1, 0.45, nz2(3.0 * ca + 0.05 * z, 3.0 * sa, 0.5, 44.0))
             fl = math.sin(9 * a + 0.5 * tz) + 0.5 * math.sin(17 * a + 1.3)
-            rr = (r - ledge) * (1.0 + 0.045 * fl + 0.08 * nz2(2.0 * ca, 2.0 * sa + 0.07 * z, 1.0, 41.0))
+            rr = (r - ledge) * (1.0 + 0.065 * fl + 0.08 * nz2(2.0 * ca, 2.0 * sa + 0.07 * z, 1.0, 41.0))
             v = bm.verts.new(PL.p(cx + rr * ca, cy + 0.84 * rr * sa, foot + z))
             flute[v] = fl
             ring_.append(v)
@@ -247,7 +247,7 @@ def needle():
         c = f.calc_center_median()
         zf = ((c.z - G) / S - foot) / NH
         groove = sum(flute[v] for v in f.verts) / len(f.verts)
-        mossy = f.normal.z > 0.42 or zf > 0.9 or f is cap
+        mossy = f.normal.z > 0.5 or zf > 0.9 or f is cap
         mossy = mossy or (zf < 0.45 and groove < -0.9 and nz2(c.x / S, zf * 40.0, 0.3, 42.0) > -0.1)
         f.material_index = 1 if mossy else 0
     multi('pcNeedle', bm, [M['pcRock'], M['pcMoss']], smooth=True)
@@ -284,30 +284,32 @@ def room_for(x, y, cr):
 
 def crowded(x, y, cr):
     gx, gy = int(x // 8), int(y // 8)
-    return any(math.hypot(x - ox, y - oy) < 0.62 * (cr + oc) for i in (-1, 0, 1) for j in (-1, 0, 1) for ox, oy, oc in GRID.get((gx + i, gy + j), ()))
+    return any(math.hypot(x - ox, y - oy) < 0.52 * (cr + oc) for i in (-1, 0, 1) for j in (-1, 0, 1) for ox, oy, oc in GRID.get((gx + i, gy + j), ()))
 
 
 trees = 0
 for _ in range(40000):
-    if trees == 380:
+    if trees == 470:
         break
     x, y = rng.uniform(-PL.reach, PL.reach), rng.uniform(-PL.reach, PL.reach)
     front = y < road_y(x)                                               # in front of the road: lower, younger forest
     tall = not front and rng.random() < 0.08
     cr = rng.uniform(5.5, 7.0) if tall else (rng.uniform(2.6, 3.8) if front else rng.uniform(3.6, 5.2))
-    if not room_for(x, y, cr) or crowded(x, y, cr) or (front and rng.random() < 0.35):
+    if not room_for(x, y, cr) or crowded(x, y, cr) or (front and rng.random() < 0.6):
         continue
     GRID.setdefault((int(x // 8), int(y // 8)), []).append((x, y, cr))
     trees += 1
     g = height(x, y)
-    top = g + (rng.uniform(17.0, 20.0) if tall else (rng.uniform(5.5, 8.0) if front else rng.uniform(10.0, 14.0)))
+    top = g + 0.72 * cr + (rng.uniform(6.0, 9.0) if tall else (rng.uniform(1.0, 2.5) if front else rng.uniform(2.0, 5.0)))   # crowns low on short trunks, close over the floor
     shade = (nz2(x, y, 0.035, 70.0) * 1.6 + 0.5) * 5.0 + rng.uniform(-0.8, 0.8)
     key = CANOPY[rng.choice((3, 4))] if tall else CANOPY[max(0, min(4, int(shade)))]
     CROWNS[key].append((PL.p(x, y, top), cr * S, 0.72))
     for _ in range(rng.randint(1, 2)):
         a = rng.uniform(0.0, 2 * math.pi)
         CROWNS[key].append((PL.p(x + 0.5 * cr * math.cos(a), y + 0.5 * cr * math.sin(a), top + rng.uniform(-0.3, 0.15) * cr), rng.uniform(0.62, 0.75) * cr * S, 0.72))
-    limb('pcBark', [PL.p(x, y, g - 0.3), PL.p(x, y, top - 0.4 * cr)], 0.06 * cr + 0.2, 0.04 * cr + 0.12, 6)
+    limb('pcBark', [PL.p(x, y, g - 0.3), PL.p(x, y, top - 0.5 * cr)], 0.06 * cr + 0.2, 0.04 * cr + 0.12, 6)
+    a = rng.uniform(0.0, 2 * math.pi)                                   # the undergrowth between the trunks
+    CROWNS[CANOPY[0]].append((PL.p(x + 0.8 * cr * math.cos(a), y + 0.8 * cr * math.sin(a), g + 0.35 * cr), 0.45 * cr * S, 0.75))
 for key, blobs in CROWNS.items():
     blob_cloud(key + 'Crowns', M[key], blobs, subdivisions=2)
 

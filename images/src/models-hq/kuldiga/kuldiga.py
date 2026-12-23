@@ -88,7 +88,7 @@ def hw(X):
 
 
 def wl_bank(X, Y):
-    return W_HI + (W_LO - W_HI) * smooth((X - lip(Y) + 4.0) / 8.0)
+    return W_HI + (W_LO - W_HI) * smooth((X - lip(Y) - 0.6) / 9.0)
 
 
 def road_dist(X, Y):
@@ -129,8 +129,7 @@ M['kuShore'] = scenery_rock('kuShore', '#8d8572', scale=0.05)
 M['kuCobble'] = rubble('kuCobble', '#9e9584', '#6c665b', 0.5, 0.35, S, vary='#8d8473')
 M['kuBed'] = material('kuBed', '#5b5846', 0.95)
 M['kuGravel'] = material('kuGravel', '#c4b597', 0.95, vary='#b3a385', vary_scale=60.0, bump=0.3, bump_scale=400.0)
-M['kuCut'] = material('kuCut', '#6e5a43', 0.95, vary='#635039', vary_scale=30.0, bump=0.2, bump_scale=200.0)
-GM = [M['kuGrass'], M['kuShore'], M['kuCobble'], M['kuBed'], M['kuGravel'], M['kuCut']]
+GM = [M['kuGrass'], M['kuShore'], M['kuCobble'], M['kuBed'], M['kuGravel']]
 
 
 def pick(z, nzv, x, y):
@@ -147,7 +146,7 @@ def pick(z, nzv, x, y):
     return 0
 
 
-ground_tile(lambda x, y: ground(*PL.back(x, y)) * S, GM, pick, rings=300, segs=900, side=lambda z, x, y: 5, side_rows=2)
+ground_tile(lambda x, y: ground(*PL.back(x, y)) * S, GM, pick, rings=300, segs=900)
 
 
 # ------------------------------------------------------------------ the river: level above and below the rapid, cut at the edge
@@ -260,6 +259,15 @@ def arch_ring(yc_, thick, n=18):
 
 
 FOOT = -5.8
+
+
+def tetra(role, pts):
+    bm_ = K.bm(role)
+    v = [bm_.verts.new(PL.p(*q)) for q in pts]
+    for a, b, c in ((0, 1, 2), (0, 1, 3), (1, 2, 3), (0, 2, 3)):
+        bm_.faces.new((v[a], v[b], v[c]))
+
+
 body = [(-YE, DECK - 0.4), (YE, DECK - 0.4), (YE, 1.0), (YA - PIER / 2 + 0.01, FOOT + 1.0)]
 centres = [-YA + BAY * (k + 0.5) for k in range(BAYS)]
 for c in reversed(centres):
@@ -279,7 +287,7 @@ for yp in PIERS:                                         # cutwaters upstream, r
     w = PIER / 2
     K.solid('brick', [(XB - BW + 0.1, yp - w), (XB - BW - 3.0, yp), (XB - BW + 0.1, yp + w)], FOOT, Z_SP + 1.2)
     K.solid('stone', [(XB - BW + 0.05, yp - w - 0.15), (XB - BW - 3.3, yp), (XB - BW + 0.05, yp + w + 0.15)], Z_SP + 1.1, Z_SP + 1.35)
-    K.prism_y('brick', yp - w, yp + w, [(XB - BW + 0.1, Z_SP + 1.34), (XB - BW - 3.0, Z_SP + 1.34), (XB - BW + 0.1, Z_SP + 3.2)])
+    tetra('stone', [(XB - BW - 3.0, yp, Z_SP + 1.34), (XB - BW + 0.1, yp - w, Z_SP + 1.34), (XB - BW + 0.1, yp + w, Z_SP + 1.34), (XB - BW + 0.1, yp, Z_SP + 3.4)])
     star = [(XB + BW - 0.1 + 2.0 * math.cos(a), yp + w * math.sin(a)) for a in [math.pi / 2 - math.pi * k / 10 for k in range(11)]]
     K.solid('brick', star, FOOT, Z_SP + 1.2)
     K.solid('stone', [(x + 0.15 * (x - XB - BW) / 2.0, y + 0.15 * (y - yp) / w) for x, y in star], Z_SP + 1.1, Z_SP + 1.35)
@@ -310,7 +318,7 @@ for k, (x0, y0, x1, y1, h, w) in enumerate(HOUSES):
     K.house(x0, y0, x1, y1, h, f'wall{w}', roof='roof' if k % 3 else 'roof2', trim='trim', front=(0.0, -1.0),
             shutters='shutter' if w in (0, 1) else None)
     if k % 2 == 0:
-        K.chimney(x0 + (x1 - x0) * 0.7, (y0 + y1) / 2 + 1.0, h + 1.0, 2.6, role='chimney', cap='trim')
+        K.chimney(x0 + (x1 - x0) * 0.7, (y0 + y1) / 2 + 1.0, h + 1.0, 3.6, role='chimney', cap='trim')
 PL.zoff = 0.0
 
 

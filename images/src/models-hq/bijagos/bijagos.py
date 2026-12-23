@@ -125,8 +125,6 @@ M['bjWet'] = material('bjWet', '#cdb98f', 0.55, vary='#c3ad86', vary_scale=0.4 /
 M['bjMud'] = material('bjMud', '#8a7c66', 0.35, vary='#7c705c', vary_scale=0.5 / S, coat=0.35, bump=0.3, bump_scale=2.5 / S)
 M['bjGrass'] = material('bjGrass', '#8f9f48', 0.95, vary='#a0a752', vary_scale=0.9 / S, bump=0.3, bump_scale=3.0 / S)
 M['bjYard'] = material('bjYard', '#c9a06a', 0.95, vary='#bf9560', vary_scale=0.6 / S, bump=0.2, bump_scale=2.0 / S)
-M['bjSandCut'] = material('bjSandCut', '#d6c299', 0.95)
-M['bjEarthCut'] = material('bjEarthCut', '#94603e', 0.95, vary='#a06a44', vary_scale=0.3 / S)
 M['bjHippo'] = material('bjHippo', '#7b6c6c', 0.45, vary='#887572', vary_scale=0.3 / S, coat=0.3)
 M['bjMuzzle'] = material('bjMuzzle', '#a98a80', 0.5)
 M['bjWall'] = material('bjWall', '#b9824f', 0.9, vary='#a9744a', vary_scale=0.4 / S, bump=0.3, bump_scale=4.0 / S)
@@ -240,13 +238,9 @@ def pick(z, nz, x, y):
     return 4
 
 
-def side(z, x, y):
-    return 6 if z / S < 0.3 else 7
-
-
 ground = ground_tile(lambda x, y: H(x / S, y / S) * S,
-                     [M['bjBed'], M['bjSand'], M['bjWet'], M['bjMud'], M['bjGrass'], M['bjYard'], M['bjSandCut'], M['bjEarthCut']],
-                     pick, rings=260, segs=820, side=side, side_rows=6)
+                     [M['bjBed'], M['bjSand'], M['bjWet'], M['bjMud'], M['bjGrass'], M['bjYard']],
+                     pick, rings=260, segs=820)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 

@@ -147,7 +147,6 @@ M['phWet'] = material('phWet', '#dccfae', 0.55, vary='#d3c4a2', vary_scale=0.4 /
 M['phFlat'] = material('phFlat', '#d7c4a4', 0.9, vary='#c4ad92', vary_scale=0.35 / S, bump=0.6, bump_scale=4.0 / S)
 M['phLitter'] = material('phLitter', '#c9c08e', 0.95, vary='#b5ae7c', vary_scale=0.5 / S, bump=0.3, bump_scale=3.0 / S)
 M['phCoralBed'] = material('phCoralBed', '#b49a86', 0.9, vary='#9c8a78', vary_scale=0.3 / S, bump=0.8, bump_scale=5.0 / S)
-M['phCut'] = material('phCut', '#dccca8', 0.95)
 CORALS = [material('phCoralMauve', '#a27c9e', 0.8, bump=0.8, bump_scale=10.0 / S), material('phCoralOchre', '#cfa75a', 0.8, bump=0.8, bump_scale=10.0 / S),
           material('phCoralOlive', '#8a9a5c', 0.8, bump=0.8, bump_scale=10.0 / S), material('phCoralPink', '#d99a92', 0.8, bump=0.8, bump_scale=10.0 / S)]
 M['phTrunk'] = material('phTrunk', '#8a7a62', 0.9, bump=0.5, bump_scale=6.0 / S)
@@ -275,8 +274,8 @@ def pick(z, nz, x, y):
 
 
 ground = ground_tile(lambda x, y: H(x / S, y / S) * S,
-                     [M['phLagoonBed'], M['phSand'], M['phWet'], M['phFlat'], M['phLitter'], M['phCoralBed'], M['phDeep'], M['phCut']],
-                     pick, rings=280, segs=880, side=7, side_rows=2)
+                     [M['phLagoonBed'], M['phSand'], M['phWet'], M['phFlat'], M['phLitter'], M['phCoralBed'], M['phDeep']],
+                     pick, rings=280, segs=880)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 

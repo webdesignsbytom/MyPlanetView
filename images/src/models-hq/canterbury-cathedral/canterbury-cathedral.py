@@ -87,7 +87,7 @@ GARTH = (31.0, 49.0, 17.5, 35.0)
 CHAPTER = (54.0, 72.0, 26.0, 37.0)
 GREEN = (50.0, 92.0, 46.0, 58.0)
 GATE = (23.0, 37.0, -49.0, -43.0)
-MARKET = (17.0, 43.0, -68.0, -49.0)
+MARKET = (21.0, 39.0, -60.0, -49.0)
 PATHS = [[(30.0, -43.0), (18.0, -30.0), (6.0, -21.5)],
          [(9.5, -18.0), (40.0, -18.0), (54.0, -28.5), (75.0, -28.5), (100.0, -25.5), (124.0, -15.5), (141.0, -6.0)],
          [(30.0, -43.0), (62.0, -40.0), (100.0, -40.0)],
@@ -407,7 +407,7 @@ def town_ok(s, d, ang, w, dep):
         if math.hypot(ps, pd) > PL.reach - 1.2:
             return False
         x, y = plan(*xy(ps, pd))
-        if near_cath(x, y, 4.5) or any(in_box(x, y, bx, 1.0) for bx in (CLOISTER, CHAPTER, GREEN, GATE, MARKET)) or on_path(x, y, 2.6):
+        if near_cath(x, y, 3.5) or any(in_box(x, y, bx, 1.0) for bx in (CLOISTER, CHAPTER, GREEN, GATE, MARKET)) or on_path(x, y, 2.0):
             return False
     return True
 

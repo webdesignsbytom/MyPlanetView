@@ -262,7 +262,7 @@
      used, the "want to go" outline, and the old map's seven pastels for visited
      countries (old client/src/utils/data/ColoursArray.jsx). */
   --map-land: #f4f1e8;
-  --map-land-edge: #b91c1c;
+  --map-land-edge: #0b2240;
   --map-hover: #66ff66;
   --map-wish: #b45309;
   /* A planned trip's places (not yet visited): a dash-dot outline in violet, apart from "want
@@ -280,13 +280,13 @@
   /* The places been to, filled when a map design shows them by colour (25 Nov 2026, the user's
      wish: "so it's obvious where they have been"): purple unless the design chooses */
   --map-visited: #7c3aed;
-  --map-visit-1: #f0f038;
-  --map-visit-2: #0eb4a6;
-  --map-visit-3: #d8845a;
-  --map-visit-4: #ff6d6a;
-  --map-visit-5: #73b76a;
-  --map-visit-6: #b1a2ca;
-  --map-visit-7: #da92be;
+  --map-visit-1: #f5d90a;
+  --map-visit-2: #12a594;
+  --map-visit-3: #e07b39;
+  --map-visit-4: #f2545b;
+  --map-visit-5: #5fae4e;
+  --map-visit-6: #9d8ac7;
+  --map-visit-7: #e26fae;
   /* Antarctica's ice sheet and shelves, and their outline, as a printed atlas draws them:
      not a pastel, so it never reads as a country you've coloured in */
   --map-ice: #f4f9ff;

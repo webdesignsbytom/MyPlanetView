@@ -157,8 +157,6 @@ M['dkDune'] = cavity(sand('dkDune', '#d8a35c', '#cd9752', 0.15), 0.1, 0.6)
 M['dkWhite'] = cavity(sand('dkWhite', '#e6dfcc', '#d6ccb5', 0.3), 0.12, 0.55)
 M['dkRock'] = cavity(material('dkRock', '#b08a5e', 0.9, vary='#93714b', vary_scale=1.0 / (5.0 * S), bump=0.8, bump_scale=1.0 / (0.6 * S)), 0.15, 0.5)
 M['dkTrack'] = material('dkTrack', '#cfb586', 0.95)
-M['dkCut'] = material('dkCut', '#cfae78', 0.95, vary='#c4a26c', vary_scale=1.0 / (3.0 * S))
-M['dkCutWet'] = material('dkCutWet', '#a8936f', 0.95, vary='#9d8865', vary_scale=1.0 / (3.0 * S))
 M['dkFoam'] = material('dkFoam', '#f6faf9', 0.6)
 M['dkCanvas'] = material('dkCanvas', '#f5f2ea', 0.85, vary='#ece8de', vary_scale=1.0 / (2.0 * S))
 M['dkDoorway'] = material('dkDoorway', '#4b4038', 0.9)
@@ -213,13 +211,15 @@ def camp_flat(s, d):
 
 def headland_q(s, d):
     """How far out on the rocky headland under the camp, 1 at its cliff's foot."""
-    return math.hypot((s - CAMP[0]) / 13.0, (d - CAMP[1] + 1.0) / 11.0) + 0.07 * nz(s * 0.15, d * 0.15, 7.0)
+    back = 11.0 if d < CAMP[1] - 1.0 else 22.0                        # running back into the dunes behind
+    return (math.hypot((s - CAMP[0]) / 13.0, (d - CAMP[1] + 1.0) / back) + 0.16 * nz(s * 0.07, d * 0.07, 7.0)
+            + 0.05 * nz(s * 0.25, d * 0.25, 7.3))
 
 
 def headland(s, d):
     """A low rocky headland: a flat top for the camp, its edge breaking down in a ragged cliff to the water."""
     q = headland_q(s, d)
-    return (4.2 + 0.35 * nz(s * 0.3, d * 0.3, 7.5)) * smooth((1.0 - q) / 0.14)
+    return (4.2 + 0.35 * nz(s * 0.3, d * 0.3, 7.5)) * smooth((1.0 - q) / 0.12)
 
 
 def island_ab(s, d, cs, cd):
@@ -245,7 +245,7 @@ def island(s, d):
             crest = hw * (-0.3 + 0.9 * a * a) + 0.8 * nz(a * 3.0, cs, 5.0)
             h = hh * (1.0 - abs(a) ** 2.5) ** 0.8
             if b < crest:
-                z = max(z, h * max(0.0, 1.0 - ((crest - b) / (1.6 * hw)) ** 2))
+                z = max(z, h * max(0.0, 1.0 - ((crest - b) / (1.15 * hw)) ** 2))
             else:
                 z = max(z, h * max(0.0, 1.0 - (b - crest) / (0.4 + h / 0.68)))
     return z
@@ -260,13 +260,13 @@ def island_q(s, d):
 def H(s, d):
     e = d - shore_d(s)
     if e < 0.0:
-        bed = -0.35 - 2.8 * smooth(-e / 30.0) + 0.4 * nz(s * 0.05, d * 0.05, 2.0) * smooth(-e / 8.0)
+        bed = -0.4 - 2.6 * smooth(-e / 22.0) + 0.4 * nz(s * 0.05, d * 0.05, 2.0) * smooth(-e / 8.0)
         bed = max(bed, -0.3 - 2.6 * smooth((island_q(s, d) - 1.0) / 0.5))  # the pale shallows round the island
         bed = max(bed, -0.6 - 2.4 * smooth((math.hypot(s - FLATS[0], d - FLATS[1]) / FLATS[2] - 1.0) / 0.7))   # and the oyster flat
-        bar = 1.0 - min(1.0, abs(nz(s * 0.03, d * 0.085, 8.0)) / 0.11)   # long sand bars
-        bed = max(bed, -0.3 - 3.0 * (1.0 - bar))
-        for dc in (-31.0 + 5.0 * math.sin(s / 14.0) + 3.0 * nz(s * 0.05, 1.0, 8.5), 1.5 + 3.0 * math.sin(s / 11.0 + 1.0)):
-            bed = min(bed, (BED + 0.2) * (1.0 - smooth(abs(d - dc) / 6.0)))   # the channels, deep blue-green
+        bar = 1.0 - min(1.0, abs(nz(s * 0.03, d * 0.085, 8.0)) / 0.035)  # long narrow sand bars just under the surface
+        bed = max(bed, -0.12 - 4.0 * (1.0 - bar))
+        for dc, half in ((-27.0 + 5.0 * math.sin(s / 14.0) + 3.0 * nz(s * 0.05, 1.0, 8.5), 9.0), (3.0 + 3.0 * math.sin(s / 11.0 + 1.0), 5.0)):
+            bed = min(bed, (BED + 0.2) * (1.0 - smooth(abs(d - dc) / half)))   # the channels, deep blue-green
         bed = min(bed, -0.15 - 0.05 * smooth(-e / 3.0))
         return max(bed + island(s, d), headland(s, d) - 0.3)
     return max(-0.3 + 1.6 * smooth(e / 12.0) + 0.1 * nz(s * 0.2, d * 0.2, 2.5)
@@ -295,8 +295,8 @@ def on_track(s, d):
     return abs(off - 0.85) < 0.3
 
 
-KINDS = ['bed', 'sand', 'wet', 'dune', 'white', 'track', 'cut', 'cutWet', 'rock']
-MATS = [M['dkBed'], M['dkSand'], M['dkWet'], M['dkDune'], M['dkWhite'], M['dkTrack'], M['dkCut'], M['dkCutWet'], M['dkRock']]
+KINDS = ['bed', 'sand', 'wet', 'dune', 'white', 'track', 'rock']
+MATS = [M['dkBed'], M['dkSand'], M['dkWet'], M['dkDune'], M['dkWhite'], M['dkTrack'], M['dkRock']]
 
 
 def pick(z, nzv, x, y):
@@ -318,11 +318,7 @@ def pick(z, nzv, x, y):
     return KINDS.index('sand')
 
 
-def rim_side(z, x, y):
-    return KINDS.index('cut' if z / S > -0.3 else 'cutWet')
-
-
-ground_tile(lambda x, y: g(x / S, y / S) * S, MATS, pick, rings=380, segs=1300, side=rim_side, side_rows=6)
+ground_tile(lambda x, y: g(x / S, y / S) * S, MATS, pick, rings=380, segs=1300)
 K = Kit(PL)
 
 
@@ -423,7 +419,7 @@ RIDERS = []
 for k, (rs, rd, heading, side, rise, line, jump) in enumerate((
         (-8.0, -4.0, 1.9, -2.0, 0.85, 17.0, 0.0), (-4.0, -20.0, -1.25, 2.0, 0.55, 16.0, 0.0), (-16.0, -26.0, 1.95, 1.5, 0.95, 18.0, 2.6),
         (4.0, -33.0, -1.3, -2.5, 0.4, 15.0, 0.0), (14.0, 5.0, 1.85, 2.5, 1.0, 17.0, 0.0), (-2.0, 5.0, -1.2, -2.0, 0.7, 19.0, 3.0),
-        (-20.0, -36.0, 1.9, 2.0, 1.15, 15.0, 0.0), (-8.0, -40.0, -1.3, 1.0, 0.6, 14.0, 0.0), (24.0, 1.0, 1.85, -1.5, 0.8, 14.0, 0.0),
+        (-22.0, -30.0, -1.25, 2.0, 1.15, 15.0, 0.0), (-8.0, -38.0, -1.3, 1.0, 0.6, 14.0, 0.0), (24.0, 1.0, 1.85, -1.5, 0.8, 14.0, 0.0),
         (-12.0, -13.0, -1.2, -1.5, 0.75, 16.0, 2.2))):            # riding across the wind, kites high and low, some in the air
     kite(f'kite{k}', KITES[k % len(KITES)], rs, rd, side, rise, line, hz=1.6 + jump)
     if jump:                                                          # off the water: the spray where the board left it
@@ -537,11 +533,15 @@ for _ in range(600):
     z = island(ps, pd)
     if z > 1.2 and abs(island(ps + 0.6, pd) - island(ps - 0.6, pd)) < 0.5 and abs(island(ps, pd + 0.6) - island(ps, pd - 0.6)) < 0.5:
         ISLANDERS.append((*xy(ps, pd), H(ps, pd)))
-for k in range(9):                                                    # boulders fallen at the foot of the headland's cliff
-    a = math.radians(200.0 + 22.0 * k)
-    bs, bd = CAMP[0] + 13.6 * math.cos(a), CAMP[1] - 1.0 + 11.6 * math.sin(a)
-    if headland_q(bs, bd) > 0.98:
-        K.blob('rock', *xy(bs, bd), H(bs, bd) + 0.2, rng.uniform(0.8, 1.6), 0.7)
+BOULDERS = 0
+for _ in range(400):                                                  # boulders fallen at the foot of the headland's cliff, here and there
+    if BOULDERS >= 7:
+        break
+    bs, bd = CAMP[0] + rng.uniform(-16.0, 16.0), CAMP[1] + rng.uniform(-14.0, -2.0)
+    if 0.99 < headland_q(bs, bd) < 1.1:
+        for _ in range(rng.choice((1, 2, 3))):
+            K.blob('rock', *xy(bs + rng.uniform(-1.2, 1.2), bd + rng.uniform(-1.2, 1.2)), H(bs, bd) + 0.1, rng.uniform(0.6, 1.5), 0.7)
+        BOULDERS += 1
 
 K.build({'foam': M['dkFoam'], 'rock': M['dkRock'], 'board0': BOARDS[0], 'board1': BOARDS[1], 'rack': M['dkRack'], 'post': M['dkPost'], 'bag': M['dkBag'], 'doorway': M['dkDoorway'],
          'pole': M['dkPole'], 'canvas': M['dkCanvas'], 'rug': M['dkRug'], 'car': M['dkCar'], 'glass': M['dkGlass']})

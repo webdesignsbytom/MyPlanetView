@@ -24,10 +24,10 @@ export const SHARE_CARD_COLOURS = Object.freeze({
   title: '#991b1b',
   sea: '#1d9dda',
   land: '#f4f1e8',
-  landEdge: '#b91c1c',
+  landEdge: '#0b2240',
   ice: '#f4f9ff',
   iceEdge: '#8fb3d1',
-  visits: Object.freeze(['#f0f038', '#0eb4a6', '#d8845a', '#ff6d6a', '#73b76a', '#b1a2ca', '#da92be']),
+  visits: Object.freeze(['#f5d90a', '#12a594', '#e07b39', '#f2545b', '#5fae4e', '#9d8ac7', '#e26fae']),
   // A badge's luggage sticker (25 Nov 2026; BadgeSticker's look): the double ring in poster
   // red on parchment, the icon and number in the deep red, the tick's disc and its mark
   sticker: Object.freeze({ ring: '#ef4444', face: '#dcbc90', ink: '#991b1b', tick: '#ef4444', tickInk: '#ffffff' }),

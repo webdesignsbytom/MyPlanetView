@@ -16,7 +16,7 @@ M['concreteShade'] = material('cnConcreteShade', '#bcb9b2', 0.65, vary='#adaaa3'
 M['podGlass'] = material('podGlass', '#5d7f99', 0.15, vary='#6f92ab', vary_scale=4, metallic=0.5, coat=0.4)
 M['mast'] = material('mastSteel', '#b9bcc0', 0.35, metallic=0.7)
 M['ontario'] = material('ontario', '#2f7fae', 0.06, vary='#3a8cba', vary_scale=3, coat=0.6, bump=0.1, bump_scale=40)
-M['ontarioCut'] = material('ontarioCut', '#2a6890', 0.7)
+M['ontarioCut'] = material('ontarioCut', '#2f7fae', 0.7, vary='#3a8cba', vary_scale=3)
 M['parkPath'] = material('parkPath', '#d8cfbf', 0.7, vary='#cbc1b0', vary_scale=40, bump=0.1, bump_scale=200)
 
 S = 3.0 / 553.0         # metres to the tile's units: the tip 3 units up

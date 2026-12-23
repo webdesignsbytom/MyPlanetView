@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(base=False)
 rng = random.Random(593)
 M['vermilion'] = material('vermilion', '#d9472b', 0.55, vary='#cf4027', vary_scale=40)
 M['blackTop'] = material('kasagiBlack', '#2b2827', 0.5)
@@ -39,11 +39,30 @@ def ground(x, y):
 
 
 def H(x, y):
-    rim = smooth((1.48 - math.hypot(x, y)) / 0.1)
-    return max(0.0, ground(x / S, y / S)) * S * rim
+    """The ground and the sea as one piece with the base: the sea level out to the edge, Misen's slopes
+    falling back to the shore inside the rim."""
+    hm = ground(x / S, y / S)
+    if hm <= WATER:
+        return WATER * S
+    return (WATER + (hm - WATER) * smooth((1.48 - math.hypot(x, y)) / 0.1)) * S
 
 
-land = terrain('shore', H, [M['sandI'], M['slope']], lambda z, nz, x, y: 0 if z < 1.6 * S else 1, rings=120, segs=300)
+def pick(z, nz, x, y):
+    if ground(x / S, y / S) <= WATER:
+        return 2
+    return 0 if z < 1.6 * S else 1
+
+
+def side(z, x, y):
+    """The sea cut in one flat matte face (its rounded edge too), the land's rounded edge in its own paint
+    over a sand cut."""
+    if pick(z, 1.0, x, y) == 2:
+        return 3
+    return pick(z, 1.0, x, y) if math.hypot(x, y) < PLINTH_R - 1e-4 else 0
+
+
+M['seaCut'] = material('setoSeaCut', '#5b8e9c', 0.9, vary='#588a98', vary_scale=20)
+land = ground_tile(H, [M['sandI'], M['slope'], M['sea'], M['seaCut']], pick, side=side)
 BEFORE = set(bpy.data.objects)
 
 
@@ -55,7 +74,6 @@ def post(name, x, y, z0, z1, r=0.25, mat='vermilion'):
     cylinder(name, M[mat], r * S, (z1 - z0) * S, P(x, y, z0), segs=10)
 
 
-slab('sea', M['sea'], [(-2.0, -2.0), (2.0, -2.0), (2.0, (30.0) * S), (-2.0, (30.0) * S)], Z0 - 0.003, Z0 + WATER * S, margin=0.02)
 
 # ------------------------------------------------------------------ the great torii in the sea (drawn 1.6 times its size, the shrine's sign)
 TY = -33.0
