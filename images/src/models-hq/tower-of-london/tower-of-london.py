@@ -125,7 +125,7 @@ M['tlPaving'] = material('tlPaving', '#c0b9a9', 0.85, vary='#b4ad9d', vary_scale
 M['tlGravel'] = material('tlGravel', '#cdc2a6', 0.9, vary='#c1b699', vary_scale=200, bump=0.4, bump_scale=1500)
 M['tlWall'] = stone('tlWall', '#9f978a', '#8d8578', '#aca497', 0.5, 0.15)
 M['tlMeadowY'] = material('tlMeadowY', '#a9a443', 0.95, vary='#cdbd4c', vary_scale=900, bump=1.0, bump_scale=1200)
-M['tlMeadowB'] = material('tlMeadowB', '#6f7d8c', 0.95, vary='#7c80b4', vary_scale=900, bump=1.0, bump_scale=1200)
+M['tlMeadowO'] = material('tlMeadowO', '#a8893f', 0.95, vary='#cf9a42', vary_scale=900, bump=1.0, bump_scale=1200)
 M['tlMeadowW'] = material('tlMeadowW', '#b6b998', 0.95, vary='#dcdac8', vary_scale=900, bump=1.0, bump_scale=1200)
 M['tlMeadow'] = material('tlMeadow', '#6f863c', 0.95, vary='#8a9446', vary_scale=600, bump=1.0, bump_scale=1200)
 M['tlSoil'] = material('tlSoil', '#5a4a3a', 0.95, vary='#4f4133', vary_scale=30, bump=0.8, bump_scale=400)
@@ -193,10 +193,10 @@ for _ in range(4000):                                                   # plane 
 
 def pick(z, nz, x, y):
     x, y = x / S + PL.ox, y / S + PL.oy
-    if y < RIVER - 0.2 or in_box(x, y, POOL):
-        return 0
-    if nz < 0.45:
-        return 7                                                        # the river wall and the moat's end walls
+    if z < 0.03 * S or (in_box(x, y, POOL) and z < 1.03 * S):
+        return 0                                                        # the Thames and the pool
+    if nz < 0.45 or (y < OUTER[1] and z < (ZP - 0.08) * S):
+        return 7                                                        # the river wall, the pool's walls and the moat's end walls
     if y < OUTER[1]:
         return 3                                                        # the wharf
     d = moat_d(x, y)
@@ -227,7 +227,7 @@ def side(z, x, y):
 
 
 land = ground_tile(world_h, [M['tlWater'], M['tlLawn'], M['tlCobbles'], M['tlPaving'], M['tlGravel'], M['tlSoil'], M['tlWaterCut'], M['tlWall'],
-                             M['tlGrass'], M['tlBed'], M['tlBed2'], M['tlMeadowY'], M['tlMeadowB'], M['tlMeadowW'], M['tlMeadow']], pick, rings=340, segs=1000, side=side, side_rows=50)
+                             M['tlGrass'], M['tlBed'], M['tlBed2'], M['tlMeadowY'], M['tlMeadowO'], M['tlMeadowW'], M['tlMeadow']], pick, rings=340, segs=1000, side=side, side_rows=50)
 BEFORE = set(bpy.data.objects)
 K = Kit(PR)
 LIMBS = {}

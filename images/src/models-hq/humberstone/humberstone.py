@@ -1,7 +1,8 @@
 # Humberstone and Santa Laura, Chile, in the high-quality look (hq.py, parts.py), laid out in metres, the
 # works and the town drawn closer together than they stand. At the back, the Santa Laura leaching plant:
 # its tall tower and long hall and the boiler house, timber frames clad in corrugated iron, every sheet
-# its own shade of rust, streaked by the rain of rust down them, here and there a sheet gone (the posts
+# ribbed and lapping the one below, in stretches of rust shading one into the next, an odd sheet newer
+# or older, streaked by the rust run down them, here and there a sheet gone (the posts
 # and girts and the dark inside showing) or bent loose at its foot, the roofs in sheets too with holes in
 # them; the covered conveyor climbing on its braced timber trestles from the crusher house up into the
 # tower; the three leaching vats, open riveted tanks on steel trestles, their pipes running back into the
@@ -144,7 +145,7 @@ M['hbLamp'] = material('hbLamp', '#efe6c8', 0.3)
 M['hbDesert'] = earth('hbDesert', '#b99c78', ((9.0, 21.0, 0.45, 0.6, '#a99682'), (7.0, 22.0, 0.5, 0.64, '#c4a57a'), (5.0, 23.0, 0.52, 0.66, '#9d8670'),
                                              (6.0, 24.0, 0.55, 0.68, '#c9b99c')), 0.25)
 M['hbTrack'] = earth('hbTrack', '#998169', ((5.0, 25.0, 0.46, 0.62, '#8c765f'),), 0.1)
-M['hbTailings'] = earth('hbTailings', '#94918b', ((4.0, 26.0, 0.45, 0.6, '#83807a'), (6.0, 27.0, 0.5, 0.64, '#a59d8e')), 0.3)
+M['hbTailings'] = earth('hbTailings', '#807c76', ((4.0, 26.0, 0.45, 0.6, '#706c66'), (6.0, 27.0, 0.5, 0.64, '#8e887c')), 0.35)
 M['hbStreet'] = earth('hbStreet', '#c7b291', ((5.0, 28.0, 0.46, 0.62, '#bba584'),), 0.1)
 
 # ------------------------------------------------------------------ the plan
@@ -166,12 +167,12 @@ ROWS = (((-38.0, -19.0), (-18.0, -19.0), 5.0, 'X', 31), ((-36.0, -12.6), (-18.0,
         ((28.0, -12.0), (28.0, -28.0), 5.0, 'Y', 33), ((34.0, -8.0), (34.0, -20.0), 4.0, 'Y', 34),
         ((13.0, -18.0), (27.0, -18.0), 6.0, 'X', 35), ((-18.0, -37.5), (-6.0, -37.5), 5.0, 'X', 36))
 FOOT = [CRUSHER, TOWER, HALL, BOILER, (CX - 2.2, CY - 2.2, CX + 2.2, CY + 2.2), (-12.0, -1.0, 16.0, 5.0), (-38.0, -6.0, 38.0, -3.0),
-        (-31.5, 0.0, -14.0, 15.0), (-30.5, 11.5, -22.5, 14.5), (-22.0, 16.4, -19.0, 18.6), (-18.5, 20.6, -15.5, 23.4),
+        (-31.5, 0.0, -14.0, 15.0), (-30.5, 11.5, -22.5, 14.5), (-22.0, 16.4, -19.0, 18.6), (-13.5, 21.6, -10.5, 24.4),
         (-2.5, -23.6, 10.5, -11.0), (-14.4, -31.4, -7.6, -13.0), (14.4, -35.9, 24.9, -19.6), (-32.0, -31.4, -14.5, -23.6),
         (-38.0, -19.0, -18.0, -14.0), (-36.0, -12.6, -18.0, -8.1), (28.0, -28.0, 33.0, -12.0), (34.0, -20.0, 38.0, -8.0),
         (13.0, -18.0, 27.0, -12.0), (-18.0, -37.5, -6.0, -32.5)]
 STREETS = (PLAZA, (-38.0, -23.6, -14.4, -19.0), (24.9, -36.0, 28.0, -12.0), (-14.4, -40.0, -4.0, -37.5), (10.5, -21.6, 28.0, -18.0))
-HEAPS = ((-22.0, 25.0, 35.0, 9.0, 5.5, 8.0), (12.0, 30.0, 0.0, 8.5, 5.0, 7.0))   # centre, heading (degrees), half-length, half-width, height
+HEAPS = ((-22.0, 25.0, 35.0, 9.5, 7.0, 4.8), (12.0, 30.0, 0.0, 8.5, 6.5, 4.8))   # centre, heading (degrees), half-length, half-width, height
 TRACKS = (((-46.0, 6.0), (-40.0, 6.5), (-34.0, 8.5)), ((45.0, 4.0), (36.0, 6.0), (26.0, 4.0), (19.0, 6.5)), ((4.0, -40.0), (3.0, -47.0)),
           ((-46.0, -8.0), (-41.0, -21.0), (-33.0, -36.0)), ((46.0, -12.0), (39.0, -26.0), (29.0, -37.0)))
 
@@ -285,7 +286,7 @@ def slanted(role, a, b, side, half, lo, hi):
 
 
 # ------------------------------------------------------------------ corrugated iron: sheets, walls, roofs
-RIBS, RIB_DEPTH = 3, 0.08
+RIBS, RIB_DEPTH = 4, 0.09
 TONE_BAG = ('sheetA', 'sheetA', 'sheetA', 'sheetA', 'sheetA', 'sheetA', 'sheetB', 'sheetB', 'sheetB', 'sheetC', 'sheetD', 'sheetD')
 
 
@@ -306,18 +307,31 @@ def sheet(role, p0, p1, q0, q1, n, lean):
         bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
 
 
+def tone(p, rr):
+    """The rust a sheet at metre point p has gone to: broad stretches of one shade shading into the
+    next, and here and there an odd sheet, a newer or an older one."""
+    if rr.random() < 0.1:
+        return rr.choice(TONE_BAG)
+    grade = mnoise.noise(p / 5.0)
+    if grade > 0.25:
+        return 'sheetB'
+    if grade < -0.3:
+        return 'sheetD'
+    return 'sheetA'
+
+
 def wall_sheet(rr, a, b, n, fa, fb, za, zb):
     """A sheet on a wall from a to b (ground points), its foot from fa to fb and its head from za to zb:
     most nailed flat, a few gone, a few bent loose at the foot."""
     roll = rr.random()
     if roll < 0.065:
         return
-    lean = 0.0
+    lean = 0.07
     if roll < 0.11:
         lean = rr.uniform(0.25, 0.8)
-    off = n * rr.uniform(0.0, 0.05)
+    off = n * rr.uniform(0.0, 0.03)
     up = Vector((0.0, 0.0, 1.0))
-    sheet(rr.choice(TONE_BAG), a + off + up * fa, b + off + up * fb, a + off + up * za, b + off + up * zb, n, lean)
+    sheet(tone((a + b) / 2 + up * ((fa + za) / 2), rr), a + off + up * fa, b + off + up * fb, a + off + up * za, b + off + up * zb, n, lean)
 
 
 def head(u, length, gable, z1, rise):
@@ -351,7 +365,7 @@ def roof(x0, y0, x1, y1, z1, rise, along, rr):
                     continue
                 t0, t1 = r / rows, (r + 1) / rows
                 a, b = start + axis * (c * w), start + axis * ((c + 1) * w + 0.05)
-                sheet(rr.choice(TONE_BAG), a + down * t1, b + down * t1, a + down * (t0 - 0.03), b + down * (t0 - 0.03), n, 0.0)
+                sheet(tone(a + down * t1, rr), a + down * t1, b + down * t1, a + down * (t0 - 0.03), b + down * (t0 - 0.03), n, 0.0)
 
 
 def clad(rc, z1, rise, along, seed):
@@ -497,8 +511,8 @@ pipe('iron', (-20.5, 16.6, 2.6), (-20.5, 18.4, 2.6), 0.35, 0.35, 12, 0.0)
 for k in range(6):
     a = math.pi * k / 3
     strut('iron', (-20.5, 17.5, 2.6), (-20.5 + 1.8 * math.cos(a), 17.5, 2.6 + 1.8 * math.sin(a)), 0.18)
-pipe('iron', (-17.0, 22.0, 0.0), (-17.0, 22.0, 0.3), 1.3, 1.3, 20, 0.0)
-pipe('iron', (-17.0, 22.0, 0.3), (-17.0, 22.0, 0.55), 0.3, 0.3, 10, 0.0)
+pipe('iron', (-12.0, 23.0, 0.0), (-12.0, 23.0, 0.3), 1.3, 1.3, 20, 0.0)
+pipe('iron', (-12.0, 23.0, 0.3), (-12.0, 23.0, 0.55), 0.3, 0.3, 10, 0.0)
 
 # ------------------------------------------------------------------ the narrow-gauge railway, its ore wagons and little engine
 for k in range(int(2 * RAILX / 0.9)):

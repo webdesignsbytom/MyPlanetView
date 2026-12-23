@@ -134,7 +134,20 @@ def seabed():
     ramp.color_ramp.elements[1].color = lin('#e4d6b2')
     ramp.color_ramp.elements[1].position = 0.88
     l.new(span.outputs['Result'], ramp.inputs['Fac'])
-    l.new(ramp.outputs['Color'], n['Principled BSDF'].inputs['Base Color'])
+    patch = n.new('ShaderNodeTexNoise')                                # coral and weed in soft patches on the flat
+    patch.inputs['Scale'].default_value = 1.0 / (5.0 * S)
+    patch.inputs['Detail'].default_value = 6.0
+    l.new(coord, patch.inputs['Vector'])
+    soft = n.new('ShaderNodeMapRange')
+    soft.inputs['From Min'].default_value = 0.5
+    soft.inputs['From Max'].default_value = 0.66
+    l.new(patch.outputs['Fac'], soft.inputs['Value'])
+    mix = n.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    l.new(soft.outputs['Result'], mix.inputs['Factor'])
+    l.new(ramp.outputs['Color'], mix.inputs['A'])
+    mix.inputs['B'].default_value = lin('#a39470')
+    l.new(mix.outputs['Result'], n['Principled BSDF'].inputs['Base Color'])
     wave = n.new('ShaderNodeTexWave')
     wave.inputs['Scale'].default_value = 1.0 / (1.5 * S)
     wave.inputs['Distortion'].default_value = 4.0
@@ -168,7 +181,6 @@ M['fjRock'] = cavity(material('fjRock', '#a08766', 0.95, vary='#8c7457', vary_sc
 M['fjShore'] = material('fjShore', '#cdb98f', 0.7, vary='#bfaa80', vary_scale=1.0 / (1.5 * S), coat=0.1)
 M['fjCut'] = material('fjCut', '#93714c', 0.95, vary='#846445', vary_scale=1.0 / (2.0 * S))
 M['fjCutWet'] = material('fjCutWet', '#7c6a52', 0.95)
-M['fjReef'] = material('fjReef', '#8a7756', 0.9, vary='#6f7a5a', vary_scale=1.0 / (0.8 * S), bump=0.8, bump_scale=1.0 / (0.15 * S))
 M['fjHull'] = material('fjHull', '#7a5434', 0.7, vary='#6a4628', vary_scale=1.0 / (0.6 * S))
 M['fjHullTop'] = material('fjHullTop', '#e8dcc2', 0.8)
 M['fjSail'] = material('fjSail', '#efe6cf', 0.85, vary='#e3d8bd', vary_scale=1.0 / (2.0 * S), sss=0.05)
@@ -475,12 +487,6 @@ def dhow(k, a, b, yaw, L, sail):
 dhow(0, 50.5, -16.0, math.pi / 2 + 0.25, 15.0, True)
 dhow(1, 51.0, 9.0, -math.pi / 2 + 0.2, 13.0, False)
 dhow(2, 52.5, -2.0, math.pi / 2 - 0.3, 11.0, False)
-for _ in range(140):                                                   # coral heads on the reef flat, seen through the water
-    a, b = rng.uniform(25.0, 60.0), rng.uniform(-50.0, 50.0)
-    s, d = fs(a, b)
-    if math.hypot(s, d) > PL.reach - 2.0 or not (coast(b) + 2.0 < a < reef_edge(b) + 1.0):
-        continue
-    K.blob('reef', *xy(s, d), H(s, d) - 0.15, rng.uniform(0.7, 1.6), 0.45)
 
 
 # ------------------------------------------------------------------ the Old Town's edge to the north: houses of coral plastered white, cream and ochre, flat roofs and thatch
@@ -564,6 +570,6 @@ K.people([(*FA(a, b), z) for a, b, z in SPOTS], PL.people_scale(1.5), seed=1593)
 
 K.build({'coral': M['fjCoral'], 'coral2': M['fjCoral2'], 'walk': M['fjWalk'], 'plaster': M['fjPlaster'], 'streak': M['fjStreak'], 'white': M['fjWhite'],
          'dark': M['fjDark'], 'door': M['fjDoor'], 'glass': M['fjGlass'], 'iron': M['fjIron'], 'carriage': M['fjWood'], 'wood': M['fjWood'],
-         'hull': M['fjHull'], 'hullTop': M['fjHullTop'], 'spar': M['fjSpar'], 'sail': M['fjSail'], 'reef': M['fjReef'], 'makuti': M['fjMakuti'],
+         'hull': M['fjHull'], 'hullTop': M['fjHullTop'], 'spar': M['fjSpar'], 'sail': M['fjSail'], 'makuti': M['fjMakuti'],
          'palm': M['fjFrond'], 'shade': M['fjDark'], 'house0': HOUSE_MATS[0], 'house1': HOUSE_MATS[1], 'house2': HOUSE_MATS[2], 'house3': HOUSE_MATS[3]})
 render('fort-jesus')
