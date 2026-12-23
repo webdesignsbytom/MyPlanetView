@@ -82,8 +82,8 @@ class Track:
 
 
 land = Land(base=lambda x, y: 0.003 * nz(x, y, 1.4) + 0.0015 * nz(x, y, 5.0), grass=('#9c9a5e', '#8f9255'), earth='#9c9a5e', cut='#9c9a5e')
-crag = mountain(land, (0.0, 0.12), radius=1.1, height=0.5, seed=254, snowline=9.0, ribs=5,
-                rock=('#a39d90', '#a39d90'), scree='#a39d90')          # the pinnacle's top: one limestone, no beds
+crag = mountain(land, (0.0, 0.12), radius=0.9, height=0.62, seed=254, snowline=9.0, ribs=5,
+                rock=('#c9c3b5', '#c9c3b5'), scree='#c9c3b5')          # the pinnacle's top: one pale limestone, no beds
 land.add(Track(land))
 
 # the summit: the highest ground, found on a grid
@@ -125,19 +125,23 @@ def enclosure(d, off, w, dd, h, gate_side=0.0):
     the wall walk, a gate tower at one corner. Walls go down into the rock to meet it on every side."""
     cx, cy = along(d, off)
     zlo, zhi = ground_span(cx, cy, w / 2 + 1.5, dd / 2 + 1.5, CA)
-    top = zhi + h
+    floor = zhi + 1.0 + 0.25 * h                           # the court's floor, levelled on the rock
+    top = floor + 3.0                                      # the curtain's parapet, low over the court
     PL.set(cx, cy, CA, 0.0)
     t = 1.8
     for x0, y0, x1, y1 in ((-w / 2, -dd / 2, w / 2, -dd / 2 + t), (-w / 2, dd / 2 - t, w / 2, dd / 2),
                            (-w / 2, -dd / 2, -w / 2 + t, dd / 2), (w / 2 - t, -dd / 2, w / 2, dd / 2)):
         K.box('wall', x0, y0, x1, y1, zlo - 4.0, top)
-    K.box('floor', -w / 2 + t - 0.1, -dd / 2 + t - 0.1, w / 2 - t + 0.1, dd / 2 - t + 0.1, zlo - 4.0, top - 1.4)
+    K.box('floor', -w / 2 + t - 0.1, -dd / 2 + t - 0.1, w / 2 - t + 0.1, dd / 2 - t + 0.1, zlo - 4.0, floor)
+    K.band('course', [(-w / 2, -dd / 2), (w / 2, -dd / 2), (w / 2, dd / 2), (-w / 2, dd / 2)], top - 0.9, top - 0.2, 0.18)
     K.merlons([(-w / 2, -dd / 2), (w / 2, -dd / 2), (w / 2, dd / 2), (-w / 2, dd / 2)], top, closed=True, w=1.3, h=1.3, step=2.6, depth=1.0, role='wall')
     for k in range(int(w / 7.0)):                          # arrow slits along the face to the camera
-        K.opening('dark', -w / 2 + 3.5 + 7.0 * k, -dd / 2, top - 5.0, 0.35, 2.0, 0.0, -1.0, 'rect', 0.2)
+        K.opening('dark', -w / 2 + 3.5 + 7.0 * k, -dd / 2, top - 4.6, 0.5, 2.4, 0.0, -1.0, 'rect', 0.2)
+        K.opening('dark', -w / 2 + 3.5 + 7.0 * k, -dd / 2, top - 9.5, 0.5, 2.4, 0.0, -1.0, 'rect', 0.2)
     if gate_side:
         gx = gate_side * (w / 2 - 2.5)
         K.box('wall', gx - 3.0, -dd / 2 - 1.2, gx + 3.0, -dd / 2 + 4.0, zlo - 4.0, top + 3.5)
+        K.band('course', [(gx - 3.0, -dd / 2 - 1.2), (gx + 3.0, -dd / 2 - 1.2), (gx + 3.0, -dd / 2 + 4.0), (gx - 3.0, -dd / 2 + 4.0)], top + 2.6, top + 3.3, 0.18)
         K.merlons([(gx - 3.0, -dd / 2 - 1.2), (gx + 3.0, -dd / 2 - 1.2), (gx + 3.0, -dd / 2 + 4.0), (gx - 3.0, -dd / 2 + 4.0)], top + 3.5,
                   closed=True, w=1.1, h=1.2, step=2.2, depth=0.9, role='wall')
         zg = land.z(*[v * S for v in along(d + gx * 1.0, off - dd / 2 - 1.2)]) / S
@@ -154,14 +158,20 @@ KTOP = zhi + 19.0
 PL.set(KX, KY, CA, 0.0)
 KEEP = [(-8.0, -5.0), (-5.0, -7.5), (6.0, -7.5), (8.5, -3.5), (8.5, 5.0), (5.0, 7.5), (-6.0, 7.5), (-8.0, 4.0)]
 K.solid('keep', KEEP, zlo - 4.0, KTOP)
-K.band('wall', KEEP, KTOP - 1.6, KTOP - 1.0, 0.35)
+K.band('course', KEEP, KTOP - 1.2, KTOP - 0.2, 0.3)                          # a darker course under the merlons
 K.merlons(KEEP, KTOP, closed=True, w=1.4, h=1.4, step=2.8, depth=1.1, role='keep')
-for z in (KTOP - 13.0, KTOP - 7.0):
-    K.opening('dark', -1.0, -7.5, z, 0.9, 2.4, 0.0, -1.0, 'round', 0.25)
-    K.opening('dark', 4.0, -7.5, z + 1.0, 0.5, 1.8, 0.0, -1.0, 'rect', 0.25)
+for z in (KTOP - 14.0, KTOP - 8.0):                                           # arrow slits and windows
+    K.opening('dark', -1.0, -7.5, z, 1.0, 2.6, 0.0, -1.0, 'round', 0.25)
+    K.opening('dark', -5.0, -7.5, z + 1.0, 0.5, 2.4, 0.0, -1.0, 'rect', 0.25)
+    K.opening('dark', 3.0, -7.5, z + 1.0, 0.5, 2.4, 0.0, -1.0, 'rect', 0.25)
+K.box('wall', -3.4, -8.6, 1.4, -7.3, zhi + 2.4, zhi + 3.0)                    # the raised doorway, its sill and its arch
+K.opening('dark', -1.0, -7.5, zhi + 3.0, 2.0, 3.4, 0.0, -1.0, 'round', 0.3)
+K.opening('course', -1.0, -7.5, zhi + 2.8, 2.9, 4.0, 0.0, -1.0, 'round', 0.18)
 K.box('keep', 3.5, -9.5, 9.5, -3.5, zlo - 4.0, KTOP + 4.0)                     # the stair turret on its corner
 K.merlons([(3.5, -9.5), (9.5, -9.5), (9.5, -3.5), (3.5, -3.5)], KTOP + 4.0, closed=True, w=1.1, h=1.2, step=2.2, depth=0.9, role='keep')
-K.opening('dark', 6.5, -9.5, KTOP - 2.0, 0.4, 1.8, 0.0, -1.0, 'rect', 0.2)
+K.band('course', [(3.5, -9.5), (9.5, -9.5), (9.5, -3.5), (3.5, -3.5)], KTOP + 3.0, KTOP + 3.8, 0.2)
+for z in (KTOP - 10.0, KTOP - 4.0, KTOP + 0.5):
+    K.opening('dark', 6.5, -9.5, z, 0.5, 2.2, 0.0, -1.0, 'rect', 0.2)
 PL.set()
 WALLS.append((KX, KY, 10.5, 10.5))
 
@@ -199,9 +209,11 @@ def near_walls(x, y, r):
     return False
 
 
-wood(land, lambda x, y: 4.0 * (0.3 - land.z(x, y)), kind='broadleaf', size=0.05, density=1.8, cap=320, seed=21, gaps=0.1,
+wood(land, lambda x, y: 4.0 * (0.24 - land.z(x, y)) + 0.6 * nz(x, y, 2.4, 6.1), kind='broadleaf', size=0.075, density=2.4, cap=320, seed=21, gaps=0.05,
      colours=('#5d6b3a', '#6b7743', '#4f5d33'), avoid=near_walls)       # the garrigue in clumps, down to the rim
 grass_drifts(land, None, size=0.026, density=1.0, cap=320, seed=31, colours=('#9a9558', '#8b8a4f', '#a7a163'), avoid=near_walls)
+grass_drifts(land, lambda x, y: 5.0 * (math.hypot(x, y) - 1.05), size=0.032, density=1.8, cap=320, seed=33,
+             colours=('#a39d5e', '#918f52', '#b0a96a'), avoid=near_walls)        # dry grass along the rim
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = []
@@ -212,11 +224,12 @@ for k in range(7):
     spots.append((X, Y, land.z(X * S, Y * S) / S))
 for d, top in ((-14.0, T1), (-26.5, T2)):
     X, Y = along(d + rng.uniform(-4.0, 4.0), rng.uniform(-2.0, 2.0))
-    spots.append((X, Y, top - 1.4))
+    spots.append((X, Y, top - 3.0))
 K.people(spots, SC, seed=19)
 
-K.build({'wall': cavity(rubble('quWall', '#bdb6a6', '#a49d8e', 0.8, 0.4, S, vary='#b2ab9b'), 0.02, 0.5),
-         'keep': cavity(rubble('quKeep', '#c4beaf', '#aaa394', 1.0, 0.5, S, vary='#b8b2a3'), 0.02, 0.5),
+K.build({'wall': cavity(rubble('quWall', '#a69c88', '#8f8675', 0.8, 0.4, S, vary='#9c927f'), 0.02, 0.5),
+         'keep': cavity(rubble('quKeep', '#ada38f', '#958c7a', 1.0, 0.5, S, vary='#a39985'), 0.02, 0.5),
+         'course': material('quCourse', '#7d7465', 0.9),
          'floor': material('quFloor', '#a9a291', 0.95, vary='#9f9888', vary_scale=40.0, bump=0.4, bump_scale=400.0),
          'dark': material('quDark', '#2a2622', 0.95)})
 render('royal-capetian-fortresses-queribus')

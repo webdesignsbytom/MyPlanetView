@@ -15,6 +15,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
+from scenery import grass_drifts
 
 setup(base=False)
 rng = random.Random(597)
@@ -397,8 +398,9 @@ for k, (x, y, r, z0, z1, sh, role) in enumerate(TURRETS):
     K.spire(px, py, z1, r, sh, ROLE_MAT[role], sides=8, crockets=role, finial='ball', finial_mat=ROLE_MAT[role], name=f'pinnacle{k}')
 
 
-# ------------------------------------------------------------------ the city's houses in a ring round the edge, and an inner ring in the precinct
+# ------------------------------------------------------------------ the city's houses in a ring round the edge
 HOUSES = []
+FREED = []                      # where the inner ring stood (left out, 24 Dec 2026): lawn with tussocks
 
 
 def town_ok(s, d, ang, w, dep):
@@ -413,9 +415,10 @@ def town_ok(s, d, ang, w, dep):
     return True
 
 
-def town_house(s, d, ang, w, dep, h):
+def town_house(s, d, ang, w, dep, h, build=True):
     """One of the city's houses: timber-framed on a white render, or brick, or colour-washed; small windows
-    on the sides the camera sees, a steep roof of tiles in courses, a chimney."""
+    on the sides the camera sees, a steep roof of tiles in courses, a chimney. With build=False only its
+    footprint is kept (clear of trees and people) and its looks drawn, so everything after stays as it was."""
     ta, tb = (-math.sin(ang), math.cos(ang)), (math.cos(ang), math.sin(ang))
 
     def at(a, b):
@@ -423,6 +426,11 @@ def town_house(s, d, ang, w, dep, h):
 
     HOUSES.append((s, d, 0.5 * max(w, dep) + 0.6))
     style = rng.choice(('timber', 'timber', 'brick', 'render2', 'render3'))
+    rise = 0.5 * dep * rng.uniform(0.85, 1.1)
+    roof = 'tile' if rng.random() < 0.55 else 'tile2'
+    if not build:
+        FREED.append((s, d, 0.5 * max(w, dep) + 0.6))
+        return
     K.solid('render' if style == 'timber' else style, [at(-w / 2, -dep / 2), at(w / 2, -dep / 2), at(w / 2, dep / 2), at(-w / 2, dep / 2)], -0.3, h)
     faces = [((-w / 2, -dep / 2), (w / 2, -dep / 2), (-tb[0], -tb[1])), ((w / 2, dep / 2), (-w / 2, dep / 2), tb),
              ((w / 2, -dep / 2), (w / 2, dep / 2), ta), ((-w / 2, dep / 2), (-w / 2, -dep / 2), (-ta[0], -ta[1]))]
@@ -446,22 +454,21 @@ def town_house(s, d, ang, w, dep, h):
             x, y = at(0.5 * (a0 + a1), 0.5 * (b0 + b1))
             for z in (3.0, h - 0.3):
                 K.relief('timber', x, y, nx, ny, -0.1, 0.06, [(-L / 2, z), (L / 2, z), (L / 2, z + 0.25), (-L / 2, z + 0.25)])
-    rise = 0.5 * dep * rng.uniform(0.85, 1.1)
-    bm = K.bm('tile' if rng.random() < 0.55 else 'tile2')
+    bm = K.bm(roof)
     prof = coursed_profile(-dep / 2 - 0.35, dep / 2 + 0.35, h - 0.1, 0.0, h + rise, 6, lip=0.08)
     add_prism(bm, [bm.verts.new(PL.p(*at(-w / 2 - 0.25, b), z)) for b, z in prof], [bm.verts.new(PL.p(*at(w / 2 + 0.25, b), z)) for b, z in prof])
     ca = w / 2 - 1.0
     K.solid('brick', [at(ca - 0.4, 0.3), at(ca + 0.4, 0.3), at(ca + 0.4, 1.1), at(ca - 0.4, 1.1)], h, h + rise + 0.6)
 
 
-for rc0, dmin, dmax in ((64.0, 9.0, 11.0), (51.5, 8.0, 10.0)):
+for rc0, dmin, dmax, build in ((64.0, 9.0, 11.0, True), (51.5, 8.0, 10.0, False)):     # the inner ring left out (the user's wish, 24 Dec 2026)
     phi = rng.uniform(0.0, 0.2)
     while phi < 2 * math.pi:
         w, dep = rng.uniform(7.0, 10.5), rng.uniform(dmin, dmax)
         rc = min(rc0, math.sqrt((PL.reach - 1.4) ** 2 - (w / 2 + 0.6) ** 2) - dep / 2 - 0.6)
         s, d = rc * math.cos(phi), rc * math.sin(phi)
         if town_ok(s, d, phi, w, dep):
-            town_house(s, d, phi, w, dep, rng.uniform(7.0, 10.5))
+            town_house(s, d, phi, w, dep, rng.uniform(7.0, 10.5), build)
             phi += (w + 0.5) / rc
         else:
             phi += 1.2 / rc
@@ -470,6 +477,18 @@ for rc0, dmin, dmax in ((64.0, 9.0, 11.0), (51.5, 8.0, 10.0)):
 def clear_of_houses(x, y, g):
     s, d = (x - X0) * CT - y * SN, (x - X0) * SN + y * CT
     return all(math.hypot(s - hs, d - hd) > hr + g for hs, hd, hr in HOUSES)
+
+
+def freed(x, y):
+    """Above 0 on the lawn where the inner ring stood (x, y in the tile's units), growing inwards."""
+    px, py = x / S, y / S
+    if kind(*plan(px, py)) != 'grass':
+        return -1.0
+    s, d = px * 0.848 - py * 0.53, px * 0.53 + py * 0.848
+    return max((1.0 - math.hypot(s - hs, d - hd) / hr for hs, hd, hr in FREED), default=-1.0)
+
+
+grass_drifts(area=freed, size=0.016, density=4.0, cap=220, seed=24, colours=('#6a9440', '#7da24a', '#5b8636'))
 
 
 # ------------------------------------------------------------------ trees in groups about the precinct

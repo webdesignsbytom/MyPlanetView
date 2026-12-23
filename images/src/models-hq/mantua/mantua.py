@@ -89,7 +89,7 @@ BRICK2 = ashlar('mnBrick2', '#c58260', '#ac6f50', '#ce8c69', 0.28, 0.08, S)
 STONE = cavity(material('mnStone', '#d9d0bf', 0.85, vary='#cbc2b0', vary_scale=1.0 / (1.0 * S), bump=0.2, bump_scale=1.0 / (0.15 * S)), 0.02, 0.5)
 ROOF = material('mnRoof', '#b8683f', 0.7, vary='#a65c37', vary_scale=1.0 / (1.5 * S), bump=0.35, bump_scale=1.0 / (0.2 * S))
 PAVE = material('mnCourt', '#c4bba9', 0.9, vary='#b7ae9c', vary_scale=1.0 / (1.5 * S))
-WATER = material('mnWater', '#3d6a72', 0.08, vary='#36606a', vary_scale=1.0 / (6.0 * S), bump=0.05, bump_scale=1.0 / (0.6 * S))
+WATER = material('mnWater', '#4d8590', 0.06, vary='#457b86', vary_scale=1.0 / (6.0 * S), bump=0.05, bump_scale=1.0 / (0.6 * S))
 LEAD = material('mnLead', '#6f757a', 0.5)
 SHADE = material('mnShade', '#2b2724', 0.95)
 MATS = {'brick': BRICK, 'brick2': BRICK2, 'stone': STONE, 'roof': ROOF, 'pave': PAVE, 'lead': LEAD, 'shade': SHADE, 'dark': SHADE,
@@ -178,7 +178,7 @@ def castle():
     # the moat's outer revetment and its low parapet
     for x0, y0, x1, y1 in ((-MO - 0.8, -MO - 0.8, -3.0, -MO), (3.0, -MO - 0.8, MO + 0.8, -MO), (-MO - 0.8, MO, MO + 0.8, MO + 0.8),
                            (-MO - 0.8, -MO, -MO, MO), (MO, -MO, MO + 0.8, MO)):
-        K.box('brick2', x0, y0, x1, y1, MOAT_Z - 0.3, 1.0)
+        K.box('stone', x0, y0, x1, y1, MOAT_Z - 0.3, 1.0)            # pale stone, so the moat's rim is never a red line
     K.build(MATS, 'mnCastle')
     # the moat's water
     bm = bmesh.new()
