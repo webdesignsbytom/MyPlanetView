@@ -22,7 +22,7 @@ S = PL.S
 rng = random.Random(1797)                      # the year Alberobello became a free town
 LANES = [-16.0, 2.0, 20.0]                     # the lanes climbing the hill, about where they run
 FRONT = -21.0                                  # the lowest houses; the fields below
-SLOPE = 0.12                                   # the hill's rise, metres a metre
+SLOPE = 0.08                                   # the hill's rise, metres a metre
 
 
 def mix_in(mat, fac, colour):
@@ -113,7 +113,7 @@ def lane_x(k, y):
 
 
 def height(x, y):
-    return SLOPE * (y + 60.0) + 0.25 * nz2(x, y, 0.08, 1.0)
+    return 0.6 + SLOPE * (y + 33.0) + 0.25 * nz2(x, y, 0.08, 1.0)
 
 
 HOUSES, GARDENS = [], []                       # (box, front x, side of the lane, cells along it); (front x, y0, y1, side)
@@ -377,13 +377,12 @@ def drywall(pts):
 drywall([(-34.0 + 1.2 * i, FRONT - 3.5 + 0.8 * math.sin(i * 0.2)) for i in range(60)])
 for x in (-26.0, -7.0, 11.0, 29.0):
     drywall([(x + 0.6 * math.sin(i * 0.4), FRONT - 3.5 - 1.2 * i) for i in range(10)])
-drywall([(-27.5 + 0.8 * math.sin(i * 0.3), FRONT - 3.5 + 1.2 * i) for i in range(40)])
 
 
 def country(x, y, m):
     """Whether (x, y) is open country with m metres to spare: inside the base, off the lanes, and far enough
     from the houses not to hide them."""
-    return PL.r(x, y) < PL.reach - m - 0.5 and not on_lane(x, y, 1.9 + m) and not in_village(x, y, NEAR)
+    return PL.r(x, y) < PL.reach - m - 4.0 and not on_lane(x, y, 1.9 + m) and not in_village(x, y, NEAR)
 
 
 def olive(x, y, s):

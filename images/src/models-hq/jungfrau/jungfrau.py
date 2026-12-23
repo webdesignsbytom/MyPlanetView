@@ -247,7 +247,7 @@ def icefields(u, v):
     for k in range(6):
         a = 0.3 + k * math.pi / 3
         along, across = du * math.cos(a) + dv * math.sin(a), abs(dv * math.cos(a) - du * math.sin(a))
-        if 1.5 < along < 6.0 and across < 0.15 + 0.4 * (1.0 - along / 7.0):
+        if 1.5 < along < 4.5 and across < 0.1 + 0.25 * (1.0 - along / 5.0):
             return True
     if 35.0 < u < 47.0 and abs(v - 28.0 - 0.15 * (u - 42.0)) < 1.2 + 0.4 * nz2(u, v, 0.4, 34.0):
         return True
@@ -275,7 +275,7 @@ def face(u, v, sg, t, d):
     f -= math.floor(f)
     banded = sst(-0.1, 0.25, nz2(u, v, 0.04, 56.0))
     z += 3.5 * (sst(0.5, 0.8, f) - f) * sst(3.0, 6.0, z) * banded
-    shelf = (1.0 - sst(0.36, 0.48, f) + sst(0.84, 0.95, f)) * banded * sst(-0.25, 0.1, nz2(u, v, 0.025, 57.0)) * sst(6.0, 10.0, z)
+    shelf = (1.0 - sst(0.36, 0.48, f) + sst(0.84, 0.95, f)) * banded * sst(-0.45, -0.1, nz2(u, v, 0.025, 57.0)) * sst(6.0, 10.0, z)
     snowy = max(1.0 - sst(w, w + 2.5, d), sst(0.3, 0.5, gully), shelf)
     return z + 0.2 * nz2(u, v, 0.35, 59.0) * sst(2.0, 5.0, z), gully, snowy
 
@@ -373,7 +373,7 @@ def pick(z, nz, x, y):
     if sphinx(u, v) > 1.0 or mz > g + 0.05:                          # the mountains: dark rock, snow in sheets on shelves, crests and couloirs
         if north_face(u, v) > 0.15:
             return 5 if icefields(u, v) else 17
-        return 5 if snowy > 0.5 or nz > 0.93 else 7
+        return 5 if snowy > 0.5 + 0.25 * nz2(u, v, 0.12, 58.0) or nz > 0.93 else 7
     for pu, pv, pr in POOLS:
         if math.hypot(u - pu, v - pv) + 0.3 * nz2(u, v, 0.8, 8.0) < pr:
             return 4
@@ -396,7 +396,7 @@ def pick(z, nz, x, y):
     if s > S_END - 4.0 and seg_d(u, v, STREAM) < stream_w(s) + 0.1:
         return 18                                                       # the meltwater stream
     if ad < V:
-        return 19                                                       # the outwash's gravel
+        return 9 if s > S_END + 8.0 and nz2(u, v, 0.12, 19.0) > 0.22 else 19   # the outwash's gravel, grass taking hold on it lower down
     if ad < V + 1.5 + 1.5 * nz2(u, v, 0.12, 18.0):
         return 10
     if z / S > 22.0 + 4.0 * nz2(u, v, 0.05, 15.0):                      # high up: snow where gentle, rock where steep
@@ -513,10 +513,10 @@ for _ in range(6000):
     placed += 1
 placed = 0
 for _ in range(3000):
-    if placed == 160:
+    if placed == 200:
         break
-    s = rng.uniform(5.0, 145.0)
-    u, v = gl_point(s, rng.choice((-1, 1)) * (hw(s) + rng.uniform(0.5, 4.5)))
+    s = rng.uniform(5.0, 175.0)
+    u, v = gl_point(s, rng.choice((-1, 1)) * (hw(s) + rng.uniform(0.5, 4.5)) if s < S_END else rng.uniform(-0.9, 0.9) * hw(s))   # by the moraines; strewn over the outwash
     r = rng.uniform(0.3, 1.1)
     if PL.r(*xy(u, v)) > PL.reach - r - 1.0 or mountains(u, v)[0] > ground(u, v):
         continue
@@ -535,10 +535,10 @@ def conifer(u, v, h, key):
     z = height(u, v)
     lu, lv = rng.gauss(0.0, 0.04) * h, rng.gauss(0.0, 0.04) * h
     limb('gBark', [P(u, v, z - 0.3), P(u + 0.6 * lu, v + 0.6 * lv, z + 0.6 * h)], 0.22, 0.12, 6)
-    n = rng.randint(5, 8) if key == 'gSpruce' else rng.randint(4, 6)
+    n = rng.randint(7, 10) if key == 'gSpruce' else rng.randint(5, 7)
     for k in range(n):
         t = 0.25 + 0.72 * k / (n - 1)
-        r = ((0.17 - 0.11 * t) if key == 'gSpruce' else (0.14 - 0.06 * t)) * h * rng.uniform(0.75, 1.2)
+        r = ((0.2 - 0.13 * t) if key == 'gSpruce' else (0.15 - 0.06 * t)) * h * rng.uniform(0.75, 1.2)
         jit = (0.05 if key == 'gSpruce' else 0.09) * h * (1.0 - 0.5 * t)
         TREES[key].append((P(u + lu * t + rng.gauss(0.0, jit), v + lv * t + rng.gauss(0.0, jit), z + t * h), r * S, rng.uniform(0.6, 0.85)))
 
@@ -567,11 +567,11 @@ for _ in range(4000):                                                   # dwarf 
         continue
     drifts += 1
     ang, ln, wd = rng.uniform(0.0, math.pi), rng.uniform(5.0, 10.0), rng.uniform(1.8, 3.2)
-    for _ in range(int(ln * wd * 1.6)):
+    for _ in range(int(ln * wd * 3.5)):
         a_, b_ = rng.uniform(-1.0, 1.0), rng.uniform(-1.0, 1.0)
         if a_ * a_ + b_ * b_ > 0.8 + 0.3 * nz2(cu + 3.0 * a_, cv + 3.0 * b_, 0.5, 22.0):
             continue
-        u, v, r = cu + a_ * ln * math.cos(ang) - b_ * wd * math.sin(ang), cv + a_ * ln * math.sin(ang) + b_ * wd * math.cos(ang), rng.uniform(0.7, 1.3)
+        u, v, r = cu + a_ * ln * math.cos(ang) - b_ * wd * math.sin(ang), cv + a_ * ln * math.sin(ang) + b_ * wd * math.cos(ang), rng.uniform(0.9, 1.6)
         if PL.r(*xy(u, v)) < PL.reach - 2.0:
             TREES['gPine'].append((P(u, v, height(u, v) + 0.15 * r), r * S, 0.5))
 for key, blobs in TREES.items():

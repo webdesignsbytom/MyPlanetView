@@ -60,22 +60,22 @@ def sample(grid, X, Y):
 
 
 # the lake: an oval running off the back edge, its shore wandering in bays, a headland from each side
-D = 1.0 - (GX / 28.5) ** 2 - ((GY - 8.0) / 31.0) ** 2
-D += 0.6 * (field(5.0, 1) - 0.5)
-D -= 0.55 * np.exp(-(((GX + 25.0) / 7.5) ** 2 + ((GY - 3.0) / 3.6) ** 2))
-D -= 0.42 * np.exp(-(((GX - 25.5) / 6.5) ** 2 + ((GY - 17.0) / 3.2) ** 2))
+D = 1.0 - ((GX + 1.0) / 30.5) ** 2 - ((GY - 4.0) / np.where(GY > 4.0, 45.0, 27.5)) ** 2
+D += 0.5 * (field(5.0, 1) - 0.5)
+D -= 0.5 * np.exp(-(((GX + 27.0) / 7.0) ** 2 + ((GY + 2.0) / 3.4) ** 2))
+D -= 0.42 * np.exp(-(((GX - 27.0) / 6.0) ** 2 + ((GY - 14.0) / 3.0) ** 2))
 _gy, _gx = np.gradient(D, STEP)
 SD = D / np.maximum(np.hypot(_gx, _gy), 0.02)    # about how many metres from the shore, in the lake positive
 LAKE = SD > 0.0
 INL = np.maximum(SD, 0.0)
 OUT = np.maximum(-SD, 0.0)
-VX, VY = 11.5, -27.5                              # the village clearing on the near shore at the right
-ELL = np.hypot((GX - VX) / 10.5, (GY - VY) / 8.0)
+VX, VY = 16.5, -25.0                              # the village clearing on the near shore at the right
+ELL = np.hypot((GX - VX) / 9.5, (GY - VY) / 7.5)
 CW = 1.0 - sstep(0.7, 1.05, ELL)                 # how much a point is the clearing
 NOISE = field(3.0, 2)
 BED = (1.0 - CW) * (LEVEL - 0.3 - 1.4 * sstep(0.0, 4.5, INL)) + CW * (LEVEL - 0.06 - 1.55 * sstep(0.0, 8.0, INL))
-RIM = LEVEL + 0.18 + 0.95 * sstep(0.05, 0.9, OUT) + 2.3 * sstep(1.5, 16.0, OUT) + 0.6 * (NOISE - 0.5)
-FLAT = LEVEL + 0.06 + np.minimum(0.85, 0.13 * OUT) + 0.12 * (NOISE - 0.5)
+RIM = LEVEL + 0.18 + 0.85 * sstep(0.05, 0.9, OUT) + 0.9 * sstep(1.5, 12.0, OUT) + 0.4 * (NOISE - 0.5)
+FLAT = LEVEL + 0.06 + np.minimum(0.8, 0.13 * OUT) + 0.1 * (NOISE - 0.5)
 HEIGHT = np.where(LAKE, BED, (1.0 - CW) * RIM + CW * FLAT)
 CLEAR = (CW > 0.5) & ~LAKE
 SANDY = CLEAR & (OUT < 3.6 + 1.2 * (NOISE - 0.5))
@@ -177,9 +177,9 @@ def limestone(name, lo, hi):
     mat = material(name, '#b4ae9d', 0.9)
     k = Nodes(mat)
     tone = k.add(k.height(lo, hi), k.noise(1.6, detail=3.0), 0.35)
-    col = k.ramp(tone, [(0.05, '#4f5a4a'), (0.3, '#7d806f'), (0.62, '#a7a291'), (0.95, '#c2bcaa')])
+    col = k.ramp(tone, [(0.05, '#3c4438'), (0.28, '#646a5a'), (0.55, '#958f7d'), (0.95, '#aaa38e')])
     k.l.new(col, k.bsdf.inputs['Base Color'])
-    k.bump(k.add(k.noise(0.5, detail=6.0, rough=0.6), k.noise(0.14, detail=3.0), 0.45), 0.55)
+    k.bump(k.add(k.noise(0.45, detail=6.0, rough=0.65), k.noise(0.12, detail=3.0), 0.5), 0.75)
     return mat
 
 
@@ -245,7 +245,7 @@ land = ground_tile(lambda x, y: ground(*plan_of(x, y)) * S,
                    [sand(), material('erGrassEdge', '#5f8034', 0.95, vary='#6b8c3a', vary_scale=60, bump=0.5, bump_scale=600),
                     material('erLitter', '#4f5130', 0.95, vary='#5a5a36', vary_scale=60, emission=('#4f5130', 0.15)),
                     material('erGrass', '#6f9440', 0.95, vary='#7ca04a', vary_scale=50, bump=0.5, bump_scale=600), bed(), BANK_ROCK,
-                    limestone('erRockCut', -6.0, 2.0), material('erSoilCut', '#5e4a35', 0.9, vary='#6a543c'), WATER_CUT],
+                    material('erRockCut', '#8a806c', 0.9, vary='#7a705e', vary_scale=40, bump=0.4, bump_scale=300), material('erSoilCut', '#5a4632', 0.9, vary='#665038'), WATER_CUT],
                    pick, rings=380, segs=1300, side=side)
 NV = len(land.data.vertices)
 co = np.empty(NV * 3)
@@ -372,11 +372,11 @@ def bole(x, y, z0, z1, r0, r1, sides=7, tx=None, ty=None):
 
 # ------------------------------------------------------------------ the islets: pale limestone undercut at the waterline, capped with forest
 ISLET_ROCK = limestone('erIsletRock', -0.5, 2.0)
-ISLETS = ((-10.5, 14.0, 6.6, 2.0), (12.5, 21.0, 5.6, 1.8), (-19.0, 1.5, 3.4, 1.5), (3.0, 6.5, 3.0, 1.3), (17.0, 5.0, 3.8, 1.5),
-          (-2.5, 27.0, 4.2, 1.6), (22.5, 13.5, 2.8, 1.3), (-21.5, 22.0, 3.3, 1.4), (-5.5, -5.0, 1.7, 1.0), (8.0, -7.5, 1.3, 0.9),
-          (-13.5, -9.0, 1.5, 1.0), (1.0, 17.0, 1.9, 1.1), (6.0, 31.0, 2.4, 1.2), (-14.0, 30.0, 2.0, 1.1), (21.0, 27.0, 1.7, 1.0),
-          (-25.0, 10.5, 2.0, 1.1), (23.5, -1.5, 1.6, 1.0), (-0.5, -12.0, 1.1, 0.8), (12.5, 11.5, 1.4, 0.9), (-5.0, 4.5, 1.3, 0.9),
-          (7.5, 14.0, 1.1, 0.8), (-22.0, -6.5, 1.7, 1.0), (14.5, -10.5, 1.5, 0.9), (-16.0, 8.5, 1.2, 0.8), (-7.5, 23.5, 1.4, 0.9))
+ISLETS = ((-12.0, 16.0, 7.0, 2.6), (13.0, 21.0, 6.0, 2.4), (15.0, 4.0, 4.2, 2.2), (3.0, 8.0, 3.6, 2.0), (-20.0, 24.0, 3.6, 2.0),
+          (-19.0, -3.0, 3.0, 1.8), (-5.0, 25.0, 3.0, 1.8), (21.0, 13.0, 3.2, 1.8), (6.0, 30.0, 2.6, 1.6), (-8.0, 3.0, 2.2, 1.5),
+          (-22.0, 12.0, 2.2, 1.5), (-16.0, 30.0, 2.0, 1.4), (22.0, 26.0, 2.0, 1.4), (-6.0, -8.0, 1.8, 1.3), (6.0, -6.0, 1.5, 1.2),
+          (-14.0, -12.0, 1.6, 1.2), (12.0, -9.0, 1.3, 1.1), (0.0, -15.0, 1.2, 1.0), (24.0, -2.0, 1.6, 1.2), (-26.0, 6.0, 1.6, 1.2),
+          (8.0, 16.0, 1.4, 1.1), (-1.0, 18.0, 1.3, 1.0))
 isle_bm = bmesh.new()
 placed = []
 
@@ -388,49 +388,46 @@ def islet(cx, cy, r0, hr, seed):
     lr = random.Random(seed)
     ph = [lr.uniform(0.0, 2.0 * math.pi) for _ in range(4)]
     amp = (0.13, 0.09, 0.05, 0.03)
-    notch = min(0.75, 0.33 * r0)
-    prof = ((-2.0, 1.3), (-1.2, 0.75), (-0.5, 0.2), (-0.1, -0.35 * notch / 0.75), (0.15, -notch), (0.4, -0.85 * notch), (0.7, -0.25 * notch),
-            (0.95, 0.06), (0.5 * (0.95 + hr), 0.0), (hr, -0.08), (hr + 0.18, -0.45), (hr + 0.3, -0.9))
-    n = min(80, 22 + int(9 * r0))
+    notch = min(0.9, 0.38 * r0)
+    prof = ((-2.3, 0.3), (-1.3, 0.18), (-0.55, 0.05), (-0.15, -0.4 * notch), (0.15, -notch), (0.45, -0.85 * notch), (0.8, -0.2 * notch),
+            (1.1, 0.08), (0.5 * (1.1 + hr), 0.12), (hr - 0.2, 0.02), (hr, -0.25), (hr + 0.15, -0.75))
+    n = min(80, 24 + int(9 * r0))
+
+    def plan_r(t):
+        return r0 * (1.0 + sum(a * math.cos((q + 1) * t + p) for q, (a, p) in enumerate(zip(amp, ph))))
     rows = []
     for z, dr in prof:
         row = []
         for k in range(n):
             t = 2.0 * math.pi * k / n
-            R = r0 * (1.0 + sum(a * math.cos((q + 1) * t + p) for q, (a, p) in enumerate(zip(amp, ph))))
-            rr = max(0.18, R + dr)
+            rr = max(0.18, plan_r(t) + dr)
             x, y = cx + rr * math.cos(t), cy + rr * math.sin(t)
-            push = 0.22 * noise.noise(Vector((x * 0.6 + seed * 7.1, y * 0.6, z * 0.9))) + 0.07 * noise.noise(Vector((x * 2.4, y * 2.4 + seed, z * 2.4)))
+            push = 0.24 * noise.noise(Vector((x * 0.6 + seed * 7.1, y * 0.6, z * 0.9))) + 0.08 * noise.noise(Vector((x * 2.4, y * 2.4 + seed, z * 2.4)))
             push *= min(1.0, r0 / 2.0)
             row.append(isle_bm.verts.new(PL.p(cx + (rr + push) * math.cos(t), cy + (rr + push) * math.sin(t), z)))
         rows.append(row)
     for a, b in zip(rows, rows[1:]):
         for k in range(n):
             isle_bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
-    top = isle_bm.verts.new(PL.p(cx, cy, hr + 0.45))
+    top = isle_bm.verts.new(PL.p(cx, cy, hr + 0.4))
     for k in range(n):
         isle_bm.faces.new((rows[-1][k], rows[-1][(k + 1) % n], top))
-    # its forest: a ring of shoulders hanging over the lip, a heaped cap of crowns over the middle
-    mats_ = lr.sample(range(len(CANOPY)), 2)
-    rb = min(2.7, max(0.85, 0.44 * r0))
-    m_ring = max(5, int(2.0 * math.pi * r0 / (1.15 * rb)))
+    # its forest: one broad smooth dome over the top, big shoulders round its lip just overhanging the rock
+    # face, and on the large islets a tree or two standing over it
+    m0, m1 = lr.sample(range(len(CANOPY)), 2)
+    crowns[m0].append((PL.p(cx, cy, hr + 0.1 + 0.25 * r0 * 0.75), 0.78 * r0 * S, 0.42))
+    m_ring = max(3, min(8, int(r0 * 1.3)))
     for k in range(m_ring):
         t = 2.0 * math.pi * (k + lr.uniform(-0.2, 0.2)) / m_ring
-        R = r0 * (1.0 + sum(a * math.cos((q + 1) * t + p) for q, (a, p) in enumerate(zip(amp, ph))))
-        rr = rb * lr.uniform(0.7, 0.85)
-        d = R - 0.55 * rr
-        crowns[mats_[k % 2 if lr.random() < 0.3 else 0]].append((PL.p(cx + d * math.cos(t), cy + d * math.sin(t), hr + 0.25 + 0.35 * rr), rr * S, 0.72))
-    n_in = max(1, int(0.9 * (r0 / rb) ** 2))
-    for k in range(n_in):
-        a, d = lr.uniform(0.0, 2.0 * math.pi), 0.55 * r0 * math.sqrt(lr.random())
-        rr = rb * lr.uniform(0.85, 1.1)
-        crowns[mats_[0] if lr.random() < 0.65 else mats_[1]].append((PL.p(cx + d * math.cos(a), cy + d * math.sin(a), hr + 0.4 + 0.55 * rr + lr.uniform(0.0, 0.9) * min(1.0, r0 / 3.0)), rr * S, 0.74))
-    if r0 > 4.0:                                  # a tall tree or two standing over the cap
-        for k in range(2):
+        rr = r0 * lr.uniform(0.42, 0.52)
+        d = plan_r(t) - 0.9 * rr
+        crowns[m0 if lr.random() < 0.6 else m1].append((PL.p(cx + d * math.cos(t), cy + d * math.sin(t), hr + 0.55 * rr), rr * S, 0.6))
+    if r0 > 3.5:
+        for k in range(1 if r0 < 5.0 else 2):
             a, d = lr.uniform(0.0, 2.0 * math.pi), 0.3 * r0 * lr.random()
             x, y = cx + d * math.cos(a), cy + d * math.sin(a)
-            bole(x, y, hr, hr + 5.2, 0.3, 0.18)
-            crown(x, y, hr + 7.0, 2.6, lr.choice(range(len(CANOPY))), flat=0.6)
+            bole(x, y, hr, hr + 0.3 * r0 + 2.5, 0.3, 0.18)
+            crown(x, y, hr + 0.3 * r0 + 4.5, 0.4 * r0, m1, flat=0.6, n=3)
 
 
 def fits(cx, cy, r0):

@@ -6,6 +6,7 @@ import { VS_HERO_WORDS } from '@/utils/vs/vsWords';
 import PrintsHero from '@/components/common/PrintsHero';
 import Postmark from '@/components/common/Postmark';
 import CountryStamp from '@/components/common/CountryStamp';
+import { LOADING_STAMPS } from '@/components/common/passportStampArt';
 
 // Where each stamp goes (21 Dec 2026, the user's wish: "we need some stamps over the hero image"),
 // with four prints, two either side (the same day, the user's wish: "make it 4 images in both";
@@ -15,12 +16,15 @@ import CountryStamp from '@/components/common/CountryStamp';
 // under it; a blue "Air mail" over the right side's top print, its lines running to its left, and
 // an orange Thailand stamp off the foot of the print under it. All over the prints (`z-20`: the
 // lower ones are in front). Those half on the page take the cream ink in dark mode
-// (styles/prints.css .stamp-cream-in-dark), and the red stays on the photo, as red vanishes on the navy
+// (styles/prints.css .stamp-cream-in-dark), and the red stays on the photo, as red vanishes on the navy.
+// Since 23 Dec 2026 (the user's wish: the daily landmark's mix of stamps) the two city stamps larger,
+// and Bangkok's a double rectangle, so they aren't two ovals
 const STAMP = 'absolute z-20 block h-auto';
 const HEAD_TO_HEAD = `${STAMP} -rotate-12 max-sm:left-[2%] max-sm:top-[1%] max-sm:w-[18%] sm:left-[4%] sm:top-[3%] sm:w-[24%]`;
-const BRAZIL = `${STAMP} max-sm:bottom-[-15%] max-sm:left-[28%] max-sm:w-[24%] sm:bottom-[-12%] sm:left-[14%] sm:w-[34%]`;
+const BRAZIL = `${STAMP} max-sm:bottom-[-17%] max-sm:left-[26%] max-sm:w-[31%] sm:bottom-[-16%] sm:left-[10%] sm:w-[46%]`;
 const AIR_MAIL = `${STAMP} rotate-6 max-sm:right-[-1%] max-sm:top-[-12%] max-sm:w-[28%] sm:right-[-2%] sm:top-[-9%] sm:w-[38%]`;
-const THAILAND = `${STAMP} max-sm:bottom-[-16%] max-sm:right-[4%] max-sm:w-[24%] sm:bottom-[-13%] sm:right-[12%] sm:w-[34%]`;
+const THAILAND = `${STAMP} max-sm:bottom-[-17%] max-sm:right-[2%] max-sm:w-[31%] sm:bottom-[-16%] sm:right-[6%] sm:w-[46%]`;
+export const BANGKOK = { ...LOADING_STAMPS.find((stamp) => stamp.code === 'TH'), shape: 'rectangle', date: '03 JAN 2020', word: 'ARRIVAL' };
 
 /**
  * Vs mode's top (19 Dec 2026, the user's wish: "like the bucket list page, but with text in the
@@ -63,7 +67,7 @@ function VsHero({
         right: (
           <>
             <Postmark id='vs-postmark-air' top='AIR' bottom='MAIL' waves='left' className={`postmark-blue ${AIR_MAIL}`} data-vs-postmark='air' />
-            <CountryStamp id='vs-hero-stamp-th' code='TH' ink='orange' rotate={10} className={`stamp-cream-in-dark ${THAILAND}`} data-vs-stamp='TH' />
+            <CountryStamp id='vs-hero-stamp-th' code='TH' stamp={BANGKOK} ink='orange' rotate={10} className={`stamp-cream-in-dark ${THAILAND}`} data-vs-stamp='TH' />
           </>
         ),
       }}

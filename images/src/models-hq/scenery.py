@@ -412,7 +412,7 @@ class _River:
     def __init__(self, land, points, width, depth, level, wiggle, seed, bar, reeds, riffles, colour, reed_h):
         self.land, self.width, self.seed, self.bar, self.reeds, self.riffles, self.colour = land, width, seed, bar, reeds, riffles, colour
         self.level = level
-        self.depth = min(depth, level + 0.075 - 0.012)       # the bed stays above the wooden base
+        self.depth = min(depth, (level + 0.07) / 1.3)          # the bed and the water's cut stay above the wooden base
         self.reed_h = reed_h or 0.45 * width
         self.bar_h = min(0.25 * self.depth, 0.06 * width + 0.003)
         rng = random.Random(seed)
@@ -436,12 +436,15 @@ class _River:
         theta, y, ys = rng.uniform(0.0, 2 * math.pi), 0.0, []
         for k in range(len(ctrl)):
             s = k * ds0
-            theta += 2 * math.pi * ds0 / (lam0 * (1.0 + 0.35 * _nz(s / (2.2 * lam0), seed, 1.7)))
-            ang = max(-1.3, min(1.3, omega * (0.8 + 0.5 * _nz(s / (1.7 * lam0), seed, 4.1)) * math.sin(theta)))
+            theta += 2 * math.pi * ds0 / (lam0 * (1.0 + 0.6 * _nz(s / (2.0 * lam0), seed, 1.7)))
+            ang = max(-1.3, min(1.3, omega * (0.75 + 0.8 * _nz(s / (1.5 * lam0), seed, 4.1)) * math.sin(theta + 0.6 * _nz(s / lam0, seed, 5.3))))
             y += math.tan(ang) * ds0
             ys.append(y)
         mean = _smooth(ys, max(1, int(lam0 / ds0 / 2)))
-        P = [(f[0] + f[2] * (yy - m), f[1] + f[3] * (yy - m)) for f, yy, m in zip(CF, ys, mean)]
+        # and the meander belt itself wandering slowly from side to side
+        P = [(f[0] + f[2] * (yy - m + 0.5 * wiggle * lam0 * _nz(k * ds0 / (2.5 * lam0), seed, 12.0)),
+              f[1] + f[3] * (yy - m + 0.5 * wiggle * lam0 * _nz(k * ds0 / (2.5 * lam0), seed, 12.0)))
+             for k, (f, yy, m) in enumerate(zip(CF, ys, mean))]
         self.P, self.ds = _resample(P, 0.004)
         self.F = _frames(self.P)
         self.kd = _kd(self.P)
@@ -711,18 +714,18 @@ class _Cliff:
             self.gu.append(gu)
             self.bk.append((0.035 * gu - 0.012 * bu) * sc * taper)
             self.wf.append(t * (0.22 + 0.9 * (1.0 - taper)) + 0.004)
-            self.th.append(t * (0.16 + 0.3 * gu))
-            self.tw.append(t * (0.16 + 0.3 * gu) * 2.6 + 0.015)
+            self.th.append(t * (0.08 + 0.5 * gu))                        # talus heaped in cones below the gullies
+            self.tw.append(t * (0.08 + 0.5 * gu) * 2.6 + 0.012)
         # the plateau far behind the brink: a smooth average of the crest's height (no seams where the
         # nearest point of the line jumps)
         sub = list(range(0, N, 3))
         px = np.array([self.P[k][0] for k in sub])
         py = np.array([self.P[k][1] for k in sub])
         tv = np.array([self.Tng[k] for k in sub])
-        xs = np.linspace(-1.5, 1.5, 121)
+        xs = np.linspace(-1.5, 1.5, 241)
         GX, GY = np.meshgrid(xs, xs)
         d2 = (GX[..., None] - px) ** 2 + (GY[..., None] - py) ** 2
-        wgt = np.exp(-(d2 - d2.min(axis=2, keepdims=True)) / 0.3 ** 2)
+        wgt = np.exp(-(d2 - d2.min(axis=2, keepdims=True)) / 0.25 ** 2)
         self.PF = ((wgt * tv).sum(axis=2) / wgt.sum(axis=2)).tolist()
         # the beds: hard and soft by turns, of uneven thickness, each its own rock
         nt = len(colours)
@@ -750,16 +753,16 @@ class _Cliff:
         return k, d, beyond
 
     def far(self, x, y):
-        fx, fy = (x + 1.5) / 0.025, (y + 1.5) / 0.025
-        i, j = min(119, max(0, int(fx))), min(119, max(0, int(fy)))
+        fx, fy = (x + 1.5) / 0.0125, (y + 1.5) / 0.0125
+        i, j = min(239, max(0, int(fx))), min(239, max(0, int(fy)))
         tx, ty = min(1.0, max(0.0, fx - i)), min(1.0, max(0.0, fy - j))
         g = self.PF
         return (g[j][i] * (1 - tx) * (1 - ty) + g[j][i + 1] * tx * (1 - ty) + g[j + 1][i] * (1 - tx) * ty + g[j + 1][i + 1] * tx * ty)
 
     def plateau(self, x, y, k, d):
         bk = self.bk[k]
-        zc = self.T[k] + (self.Tng[k] - self.T[k]) * sst(bk, bk + 0.07, d)    # rising again behind a gully's head
-        zc += (self.far(x, y) - zc) * sst(0.03, 0.3, d - bk)
+        zc = self.T[k] + (self.Tng[k] - self.T[k]) * sst(bk, bk + 0.05, d)    # rising again behind a gully's head
+        zc += (self.far(x, y) - zc) * sst(0.0, 0.1, d - bk)
         zc += 0.0025 * (0.6 + _nz(x * 22.0, y * 22.0, self.seed + 0.5)) * sst(0.0, 0.03, zc)
         if self.back_len:
             zc *= 1.0 - sst(0.45 * self.back_len, self.back_len, d - bk + 0.06 * _nz(x * 4.0, y * 4.0, self.seed + 1.5))
@@ -790,7 +793,7 @@ class _Cliff:
         e = (bk - self.wf[k]) - d
         if e < -0.002:
             return self.i_rock[0]
-        if e < self.tw[k] and self.th[k] * max(0.0, 1.0 - e / self.tw[k]) ** 1.6 > 0.0025:
+        if e < self.tw[k] and self.th[k] * max(0.0, 1.0 - e / self.tw[k]) ** 1.6 > 0.004 + 0.003 * _nz(x * 30.0, y * 30.0, self.seed + 3.5):
             return self.i_scree
         return None
 
@@ -919,10 +922,17 @@ class _Mountain:
         rng = random.Random(seed)
         self.c, self.R, self.Hh, self.seed, self.snowline = (cx, cy), radius, height, seed, snowline
         self.rmax = radius * 1.2
-        a2 = rng.uniform(0.0, 2 * math.pi)
-        self.c2 = (cx + 0.36 * radius * math.cos(a2), cy + 0.36 * radius * math.sin(a2))
-        self.h2, self.r2 = rng.uniform(0.66, 0.8), radius * 0.55
-        self.kf = ribs / 3.5
+        self.ribs = ribs
+        # the arêtes: three to five crests running down from the summit at uneven angles and lengths,
+        # one with a shoulder summit on it; the faces fall from them and meet in couloirs between
+        n = rng.choice((3, 4, 4, 5))
+        a0 = rng.uniform(0.0, 2 * math.pi)
+        self.ar = []
+        for i in range(n):
+            a = a0 + 2 * math.pi * (i + rng.uniform(-0.3, 0.3)) / n
+            self.ar.append((math.cos(a), math.sin(a), radius * rng.uniform(0.7, 1.0), rng.uniform(0.04, 0.2),
+                            (rng.uniform(0.35, 0.55), rng.uniform(0.06, 0.14) if i == 0 else 0.0),
+                            height / (0.7 * radius) * rng.uniform(0.85, 1.15), i))
         self.i_rock = land.mat(scenery_rock(_uid('scPeakRock'), rock[0], scale=0.12, bump=0.7))
         self.i_rock2 = land.mat(scenery_rock(_uid('scPeakRock'), rock[1], scale=0.12, bump=0.7))
         self.i_snow = land.mat(material(_uid('scSnow'), snow, 0.6, vary=_shade(snow, 0.95), vary_scale=20.0, bump=0.15, bump_scale=200.0, sss=0.08))
@@ -935,28 +945,31 @@ class _Mountain:
         rho = math.hypot(dx, dy)
         if rho >= self.rmax:
             return 0.0, 0.0
-        phi = math.atan2(dy, dx)
-        c, s = math.cos(phi), math.sin(phi)
         sd, H = self.seed, self.Hh
-        R = self.R * (1.0 + 0.15 * _nz(c * 1.1, s * 1.1, sd) + 0.07 * _nz(c * 2.9, s * 2.9, sd + 1.3))
-        q = rho / R
-        p1 = max(0.0, 1.0 - q) ** 1.55                                   # concave flanks to a sharp summit
-        q2 = math.hypot(x - self.c2[0], y - self.c2[1]) / self.r2
-        p2 = self.h2 * max(0.0, 1.0 - q2) ** 1.7                         # a lower shoulder summit: a massif, not a cone
-        prof = max(p1, p2) + 0.08 * min(p1, p2)
-        if prof <= 0.0:
+        best, bg = -1e9, 0.0
+        for ux, uy, L, end, (ts, hs), slope, i in self.ar:
+            along = dx * ux + dy * uy
+            t = max(0.0, min(1.0, along / L))
+            d = math.hypot(dx - t * L * ux, dy - t * L * uy)
+            a = t * L
+            crest = H * ((1.0 - t) ** 1.3 * (1.0 - end) + end * (1.0 - t)) + H * hs * math.exp(-((t - ts) / 0.12) ** 2)
+            crest += 0.05 * H * ((1.0 - abs(_nz(a * 9.0, i, sd + 50.0))) ** 2 - 0.45) * sst(0.1, 0.3, t)   # towers and notches
+            w = 0.012 + 0.02 * sst(-0.2, 0.3, _nz(a * 5.0, i, sd + 51.0))
+            p = d if d > w else d * d / (2 * w) + w / 2                   # the crest rounded under its snow
+            rib = 0.28 * _nz(a / self.R * 1.2 * self.ribs, d * 3.0, sd + 52.0 + i) + 0.12 * _nz(a * 40.0, d * 8.0, sd + 53.0 + i)
+            gully = max(0.0, 1.0 - 4.0 * abs(_nz(a / self.R * 1.7 * self.ribs, d * 1.5, sd + 54.0 + i))) ** 2 * sst(0.03, 0.12, d)
+            z = crest - slope * p * (1.25 - 0.45 * sst(0.0, 0.35, p)) * (1.0 - rib) - 0.07 * H * gully
+            if z > best:
+                best, bg = z, gully
+        z = 0.5 * (best + math.sqrt(best * best + 0.03 ** 2)) - 0.015 * sst(-0.05, 0.05, best)   # a soft foot, no crease
+        z *= 1.0 - sst(0.85 * self.rmax, self.rmax, rho)
+        if z <= 0.0:
             return 0.0, 0.0
-        mid = sst(0.04, 0.25, q) * (1.0 - sst(0.7, 1.0, q))
-        n1 = _nz(c * self.kf + 0.6 * q, s * self.kf - 0.4 * q, sd + 2.0 + 0.9 * q)
-        rib = max(0.0, 1.0 - 3.5 * abs(n1)) ** 2                         # ribs and buttresses down the fall line
-        n2 = _nz(c * self.kf * 1.4 - 0.5 * q, s * self.kf * 1.4 + 0.3 * q, sd + 3.0 + 1.3 * q)
-        gully = max(0.0, 1.0 - 4.5 * abs(n2)) ** 2 * mid                # couloirs between them
-        z = H * prof * (1.0 + 0.2 * (rib - 0.3) * mid) - 0.08 * H * gully * sst(0.0, 0.15, prof)
         f = (z + 0.035 * H * _nz(x * 5.0, y * 5.0, sd + 4.0)) / (0.13 * H)   # bands of cliff, shelves between them
         fr = f - math.floor(f)
-        z += 0.05 * H * (sst(0.5, 0.82, fr) - fr) * sst(0.08, 0.2, prof) * (0.6 + 0.4 * sst(-0.3, 0.3, _nz(x * 3.0, y * 3.0, sd + 5.0)))
-        z += 0.006 * H * _nz(x * 28.0, y * 28.0, sd + 6.0) * sst(0.0, 0.1, prof)
-        return max(0.0, z), gully
+        z += 0.05 * H * (sst(0.5, 0.82, fr) - fr) * sst(0.06, 0.16, z / H) * (0.6 + 0.4 * sst(-0.3, 0.3, _nz(x * 3.0, y * 3.0, sd + 5.0)))
+        z += 0.006 * H * _nz(x * 28.0, y * 28.0, sd + 6.0) * sst(0.0, 0.1, z / H)
+        return max(0.0, z), bg
 
     def shape(self, x, y, z):
         return z + self.field(x, y)[0]

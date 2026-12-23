@@ -32,9 +32,9 @@ TOP = 16.0                                     # the clifftop over the valley at
 RIVER = [(-58.0, -6.0), (-42.0, -13.0), (-28.0, -12.0), (-14.0, -15.5), (0.0, -15.0), (12.0, -12.5), (23.0, -6.0), (31.0, 3.0),
          (34.5, 13.0), (36.5, 22.0), (40.0, 31.0), (47.0, 41.0)]
 STREET = [(-58.0, -26.5), (-34.0, -29.0), (-16.0, -31.0), (2.0, -30.0), (18.0, -26.0), (30.0, -18.0), (38.0, -8.0), (46.0, 4.0), (56.0, 15.0)]
-CXc, CYc = 2.0, 9.0                            # the church's crossing
-YARD = (-13.0, -1.0, 13.0, 19.5)               # the churchyard's wall
-MX = 16.0                                      # the cave monastery, along the cliff's front
+CXc = 2.0                                      # the church's crossing, across
+MX = 19.0                                      # the cave monastery, along the cliff's front
+XCX = -12.0                                    # the stone cross, along it
 
 
 # ------------------------------------------------------------------ helpers
@@ -125,18 +125,9 @@ TAL = 0.12 * HT
 LEDGE = FL + TAL + (HT - TAL) * (0.47 + 0.18 * (fbm(X, Y, 13.0, 3) - 0.5))
 LW = (1.3 + 1.6 * fbm(X, Y, 10.0, 4)) * GW
 W1, W2 = 1.0 * GW, 1.2 * GW
+EDGE = W1 + LW + W2                                                                           # where the clifftop begins
 HG = (FL + TAL * smooth((D + 5.0 * GW) / (5.0 * GW)) + (LEDGE - FL - TAL) * smooth(D / W1) + (FL + HT - LEDGE) * smooth((D - W1 - LW) / W2)
       + 0.45 * (fbm(X, Y, 9.0, 2) - 0.5) * smooth(D / 6.0) + 0.2 * (fbm(X, Y, 2.0, 9) - 0.5))
-RV = spline(RIVER)
-RD, RS = poly_dist(X, Y, RV)
-RHW = 3.3 + 0.8 * np.sin(RS * 0.08 + 1.0) + 0.5 * np.sin(RS * 0.21 + 2.0) + 0.8 * (fbm(X, Y, 6.0, 11) - 0.5)
-RVS = RHW - RD                                                                                # inside the river where positive
-HG = np.where(RVS > -2.5, np.maximum(HG - (FL + 0.6) * smooth((RVS + 2.2) / 3.0), 0.1), HG)
-yi = np.minimum.reduce([X - YARD[0], YARD[2] - X, Y - YARD[1], YARD[3] - Y])
-inside = yi > 0
-TY = float(HG[inside].mean())
-HG = HG + (TY - HG) * smooth((yi + 1.0) / 3.0)
-HG0 = HG.copy()
 
 
 def sample(grid, x, y):
@@ -168,6 +159,29 @@ def east_out(y):
     return x
 
 
+def top_edge(x):
+    y = south_out(x)
+    while sample(D, x, y) < sample(EDGE, x, y) + 0.3 and y < Y0:
+        y += 0.1
+    return y
+
+
+XCY = top_edge(XCX) + 1.3
+YF = max(max(top_edge(x) for x in range(-13, 14, 2)) + 1.2, XCY + 2.4)                         # the churchyard's front wall, behind the cliff's edge
+CYc = max(9.0, YF + 8.6)
+YARD = (-13.0, YF, 13.0, CYc + 10.5)
+RV = spline(RIVER)
+RD, RS = poly_dist(X, Y, RV)
+RHW = 3.3 + 0.8 * np.sin(RS * 0.08 + 1.0) + 0.5 * np.sin(RS * 0.21 + 2.0) + 0.8 * (fbm(X, Y, 6.0, 11) - 0.5)
+RVS = RHW - RD                                                                                # inside the river where positive
+HG = np.where(RVS > -2.5, np.maximum(HG - (FL + 0.6) * smooth((RVS + 2.2) / 3.0), 0.1), HG)
+yi = np.minimum.reduce([X - YARD[0], YARD[2] - X, Y - YARD[1], YARD[3] - Y])
+inside = yi > 0
+TY = float(HG[inside].mean())
+HG = HG + (TY - HG) * smooth((yi + 1.0) / 3.0)
+HG0 = HG.copy()
+
+
 # the cave monastery: the balcony cut back into the cliff to a flat wall, floored at the ledge
 MY = south_out(MX)
 gxm, gym = inward(MX, MY)
@@ -178,7 +192,9 @@ ALONG = (X - MX) * TMX + (Y - MY) * TMY
 DP = -((X - MX) * NMX + (Y - MY) * NMY)
 NOTCH = (np.abs(ALONG) < 4.6) & (DP < 3.0) & (HG > LM) & (D > -1.5)
 HG = np.where(NOTCH, LM, HG)
-CAVEROOF = float(sample(HG0, MX - NMX * 3.4, MY - NMY * 3.4))
+NOTCHF = NOTCH.astype(float)
+CAVEROOF = max(float(sample(HG0, MX - NMX * 5.5, MY - NMY * 5.5)), LM + 5.0)
+GX, GY = MX - NMX * 7.0, MY - NMY * 7.0                                                       # the gatehouse over the stair
 
 
 def hg(x, y):
@@ -186,10 +202,10 @@ def hg(x, y):
 
 
 # tracks over the clifftop and down the west end, the lane to the footbridge
-TRACKS = [spline([(-20.5, -8.0), (-30.0, -6.5), (-38.5, 1.0), (-37.0, 9.5), (-27.0, 12.5), (-16.0, 9.5), (-13.0, 9.0)], 6),
-          spline([(-13.0, 8.0), (-12.0, 3.0), (-12.5, -1.5)], 4), spline([(-12.5, -1.0), (-12.5, -4.0)], 2),
-          spline([(13.0, 6.0), (MX - NMX * 7.0 - 1.0, MY - NMY * 7.0 + 1.5)], 3),
-          spline([(13.0, 12.0), (15.0, 24.0), (9.0, 36.0), (4.0, 46.0), (2.0, 56.0)], 6),
+TRACKS = [spline([(-20.5, -8.0), (-30.0, -6.5), (-38.5, 1.0), (-37.0, 9.5), (-27.0, 12.5), (-17.0, CYc + 0.5), (YARD[0] - 0.3, CYc)], 6),
+          spline([(-11.0, CYc - 5.0), (-10.6, YF + 1.0), (-10.6, YF - 0.5), (XCX + 0.9, XCY + 0.6)], 4),
+          spline([(YARD[2] + 0.3, CYc - 3.0), (GX - 0.5, GY + 2.0)], 3),
+          spline([(YARD[2] - 2.0, YARD[3] + 0.3), (15.0, YARD[3] + 5.0), (9.0, 38.0), (4.0, 47.0), (2.0, 56.0)], 6),
           spline([(-20.0, -30.0), (-20.2, -24.0), (-20.4, -19.0)], 3)]
 TD = np.full(X.shape, 1e9)
 for t in TRACKS:
@@ -225,7 +241,7 @@ while s < ST_L[-1] - 9.0:
     corners = [loc(cx, cy, a, u, v) for u in (-w / 2 - 1.0, w / 2 + 5.5) for v in (-dp / 2 - 3.0, dp / 2 + 4.0)]
     if abs(x + 20.0) > 8.0 and all(PL.r(*c) < PL.reach - 2.5 and sample(RVS, *c) < -2.0 for c in corners):
         HOUSES.append((cx, cy, a, w, dp, rng.random()))
-    s += rng.uniform(11.5, 14.0)
+    s += rng.uniform(14.5, 17.0)
 
 # fields beyond the street, strips slanting out to the rim
 UX = X + 0.35 * (Y + 30.0)
@@ -236,6 +252,7 @@ FIELD = np.full(X.shape, -1)
 for k in range(len(CROPS)):
     FIELD = np.where(SOUTH & (UX > BND[k] + 0.6) & (UX < BND[k + 1] - 0.6), k, FIELD)
 FIELD = np.where(np.abs(UX - BND[4]) < 1.3, -2, FIELD)                                          # the farm track
+FIELDF, VINEF = FIELD.astype(float), (FIELD == 4).astype(float)
 
 
 # ------------------------------------------------------------------ the ground's picture
@@ -303,7 +320,7 @@ def ground_picture():
         fill(img, (U > -w / 2 - 1.2) & (U < w / 2 + 6.5) & (V > -dp / 2 - 2.6) & (V < dp / 2 + 1.2) & (n2 > 0.35), '#b3a47f')
         plot = (U > -w / 2 + 0.5) & (U < w / 2 + 5.5) & (V > dp / 2 + 1.6) & (V < dp / 2 + 7.0) & (RVS < -2.5)
         fill(img, plot, '#7b5f45')
-        fill(img, plot & ((U * 1.0 + 40.0) % 0.7 < 0.38), '#557d3b')
+        fill(img, plot & ((U + 40.0) % 0.7 < 0.38), '#557d3b')
     # fields
     for k, crop in enumerate(CROPS):
         f = FIELD == k
@@ -383,7 +400,7 @@ def pick(z, nz, x, y):
     rv = sample(RVS, xm, ym)
     if rv > -1.0 and zm < 0.14:
         return 1
-    if nz < 0.6 or sample(NOTCH.astype(float), xm, ym) > 0.5:
+    if nz < 0.6 or sample(NOTCHF, xm, ym) > 0.5:
         return 3
     if rv > -2.8 and zm < 0.62:
         return 2
@@ -494,7 +511,7 @@ for x, y, nx, ny, w, h, z in ((NX0 + 2.0, NY0, 0, -1, 1.2, 2.6, 2.4), (NX1 - 1.2
                               (NX0 + 2.0, NY1, 0, 1, 1.2, 2.6, 2.4), (NX1 - 1.2, NY1, 0, 1, 1.0, 2.4, 2.5), (CXc + 0.2, TY1, 0, 1, 1.4, 3.0, 2.0),
                               (TX0, CYc - 5.8, -1, 0, 1.0, 2.4, 2.5), (TX1, CYc - 5.8, 1, 0, 1.0, 2.4, 2.5), (TX1, CYc + 5.8, 1, 0, 1.0, 2.4, 2.5)):
     KC.window(x, y, z, w, h, nx, ny, shape='round', frame='trim', glass='glass')
-KC.window(CXc + 0.2, TY0, WH + 0.75, 0.9, 0.9, 0, -1, shape='round', frame='trim', glass='glass', sill=False)
+KC.window(CXc + 0.2, TY0 - 0.2, WH + 0.75, 0.9, 0.9, 0, -1, shape='round', frame='trim', glass='glass', sill=False)
 KC.pediment(TX0, TY0, TX1, TY0, WH, 2.6, out=0.42, role='trim', fill='white')
 KC.pediment(TX1, TY1, TX0, TY1, WH, 2.6, out=0.42, role='trim', fill='white')
 KC.prism_y('roof', TY0 - 0.25, TY1 + 0.25, [(TX0 - 0.5, WH - 0.05), (TX1 + 0.5, WH - 0.05), (CXc + 0.2, WH + 2.65)])
@@ -536,8 +553,8 @@ for (x0, y0), (x1, y1) in zip(BEL, BEL[1:] + BEL[:1]):
     nx, ny = (y1 - y0) / L, -(x1 - x0) / L
     KC.window((x0 + x1) / 2, (y0 + y1) / 2, 11.5, 1.5, 2.6, nx, ny, shape='round', frame='trim', glass='dark', sill=False, bars=False)
     KC.pediment(x0, y0, x1, y1, 15.0, 1.1, out=0.3, role='trim', fill='white')
-KC.solid('roof', octagon((BX0 + BX1) / 2, CYc, 2.05, math.pi / 8), 14.9, 15.7)
-KC.solid('white', octagon((BX0 + BX1) / 2, CYc, 1.3), 15.6, 17.0)
+KC.hip('roof', BEL[0][0], BEL[0][1], BEL[2][0], BEL[2][1], 14.95, 1.3, 0.3)
+KC.solid('white', octagon((BX0 + BX1) / 2, CYc, 1.3), 15.4, 17.0)
 KC.band('trim', octagon((BX0 + BX1) / 2, CYc, 1.3), 16.7, 17.05, 0.18)
 onion('towerDome', (BX0 + BX1) / 2, CYc, 17.0, 1.35, 3.0)
 PX0 = BX0 - 1.9
@@ -548,7 +565,7 @@ KC.prism_x('roof', PX0 - 0.35, BX0 + 0.1, [(CYc - 2.05, 4.25), (CYc + 2.05, 4.25
 KC.pediment(PX0, CYc + 1.7, PX0, CYc - 1.7, 4.3, 1.25, out=0.3, role='trim', fill='white')
 KC.window(PX0, CYc, 0.0, 1.5, 2.9, -1, 0, shape='round', frame='trim', glass='door', sill=False, bars=False)
 # the yard's wall, its gate; the monks' house
-WALL_PTS = [((YARD[0], YARD[1]), (YARD[0] + 1.5, YARD[1])), ((YARD[0] + 4.0, YARD[1]), (YARD[2], YARD[1])), ((YARD[2], YARD[1]), (YARD[2], YARD[3])),
+WALL_PTS = [((YARD[0], YARD[1]), (-11.6, YARD[1])), ((-9.6, YARD[1]), (YARD[2], YARD[1])), ((YARD[2], YARD[1]), (YARD[2], YARD[3])),
             ((YARD[2], YARD[3]), (YARD[0], YARD[3])), ((YARD[0], YARD[3]), (YARD[0], CYc + 1.6)), ((YARD[0], CYc - 1.6), (YARD[0], YARD[1]))]
 for (x0, y0), (x1, y1) in WALL_PTS:
     L = math.hypot(x1 - x0, y1 - y0)
@@ -559,7 +576,7 @@ for y in (CYc - 1.6, CYc + 1.6):
     KC.box('white', YARD[0] - 0.4, y - 0.4, YARD[0] + 0.4, y + 0.4, -0.8, 2.4)
     KC.box('roof', YARD[0] - 0.5, y - 0.5, YARD[0] + 0.5, y + 0.5, 2.4, 2.65)
 KC.prism_y('roof', CYc - 2.1, CYc + 2.1, [(YARD[0] - 0.55, 2.6), (YARD[0] + 0.55, 2.6), (YARD[0], 3.3)])
-HX0, HY0, HX1, HY1 = 6.5, 15.4, 12.4, 18.6
+HX0, HY0, HX1, HY1 = 6.5, CYc + 6.4, 12.4, CYc + 9.6
 KC.box('white', HX0, HY0, HX1, HY1, -0.8, 3.1)
 KC.band('plinth', [(HX0, HY0), (HX1, HY0), (HX1, HY1), (HX0, HY1)], -0.8, 0.5, 0.12)
 KC.hip('roof', HX0 - 1.6, HY0 - 1.7, HX1 + 0.4, HY1 + 0.4, 3.05, 1.9, 0.0)
@@ -570,11 +587,6 @@ for k in range(5):
 for x in (HX0 + 1.3, HX0 + 3.0, HX1 - 1.3):
     KC.window(x, HY0, 1.0, 0.9, 1.3, 0, -1, frame='trim', glass='glass')
 # the stone cross at the cliff's edge
-XCX = -12.5
-y = south_out(XCX)
-while hg(XCX, y) < hg(XCX, y + 8.0) - 0.35:
-    y += 0.1
-XCY = y + 1.4
 zc = hg(XCX, XCY) - TY
 KC.box('stone', XCX - 1.0, XCY - 1.0, XCX + 1.0, XCY + 1.0, zc - 0.5, zc + 0.35)
 KC.box('stone', XCX - 0.65, XCY - 0.65, XCX + 0.65, XCY + 0.65, zc + 0.35, zc + 0.8)
@@ -582,7 +594,6 @@ KC.box('stone', XCX - 0.26, XCY - 0.2, XCX + 0.26, XCY + 0.2, zc + 0.8, zc + 4.9
 KC.box('stone', XCX - 1.15, XCY - 0.19, XCX + 1.15, XCY + 0.19, zc + 3.35, zc + 3.85)
 KC.box('stone', XCX - 0.45, XCY - 0.22, XCX + 0.45, XCY + 0.22, zc + 4.9, zc + 5.05)
 # the gatehouse over the monastery's stair, on the clifftop
-GX, GY = MX - NMX * 7.0, MY - NMY * 7.0
 zg = hg(GX, GY) - TY
 ga = math.atan2(TMY, TMX)
 KC.solid('stone', rect(GX, GY, ga, -1.6, -1.4, 1.6, 1.4), zg - 0.6, zg + 3.0)
@@ -593,14 +604,13 @@ KC.relief('dark', *loc(GX, GY, ga, 0.0, -1.4), NMX, NMY, -0.35, 0.05, [(-0.4, zg
 KC.relief('dark', *loc(GX, GY, ga, 0.0, -1.4), NMX, NMY, -0.1, 0.05, [(-0.65, zg - 0.1), (0.65, zg - 0.1), (0.65, zg + 1.7)] +
           [(0.65 * math.cos(math.pi * k / 6), zg + 1.7 + 0.65 * math.sin(math.pi * k / 6)) for k in range(1, 6)] + [(-0.65, zg + 1.7)])
 KC.blob('gold', *loc(GX, GY, ga, 0.0, -1.55), zg + 3.75, 0.26, 1.1)
-KC.box('gold', GX - 0.05 + 0.0, GY - 0.05, GX + 0.05, GY + 0.05, zg + 3.3, zg + 3.3)
 KC.build({'white': M['ovWhite'], 'trim': M['ovTrim'], 'plinth': M['ovPlinth'], 'roof': M['ovGreen'], 'gold': M['ovGold'], 'glass': M['ovGlass'],
           'dark': M['ovDark'], 'door': M['ovDoor'], 'stone': M['ovStone']}, name='church')
 for ob in set(bpy.data.objects) - CHURCH0:
     ob.matrix_world = Matrix.Translation((0.0, 0.0, TY * S)) @ ob.matrix_world
-for x, y in ((CXc - 3.0, YARD[1] + 2.2), (CXc + 6.0, YARD[1] + 3.0), (CXc - 10.0, CYc - 4.0), (CXc - 12.5, CYc), (-9.0, 4.2), (10.0, 14.6),
+for x, y in ((CXc - 3.0, YF + 2.2), (CXc + 6.0, YF + 3.0), (CXc - 10.0, CYc - 4.0), (YARD[0] - 1.0, CYc), (-9.0, YF + 4.2), (10.0, CYc + 5.6),
              (XCX + 1.4, XCY - 0.6), (XCX - 1.3, XCY + 0.4), (XCX + 0.2, XCY + 1.6), (GX + 2.2, GY - 1.0), (GX - 2.4, GY - 0.4), (-24.0, 11.6),
-             (-36.8, 5.0), (13.5, 21.0), (16.0, 6.8)):
+             (-36.8, 5.0), (13.5, YARD[3] + 1.5), (-10.6, YF + 0.2)):
     SPOTS.append((x, y, hg(x, y)))
 
 # ------------------------------------------------------------------ the cave monastery: overhang, back wall, balcony
@@ -650,7 +660,7 @@ for x, tier in CAVES + [(None, 'up'), (None, 'low'), (None, 'up')]:
     fl, le = sample(FL, x0, y0), sample(LEDGE, x0 + gxv * 2.0, y0 + gyv * 2.0)
     zb = fl + 0.12 * ht + (le - fl - 0.12 * ht) * rng.uniform(0.25, 0.45) if tier == 'low' else le + (fl + ht - le) * rng.uniform(0.2, 0.4)
     px, py = x0 + gxv * 9.0, y0 + gyv * 9.0
-    while hg(px, py) > zb and math.hypot(px - x0, py - y0) > 0.0 and (px - x0) * gxv + (py - y0) * gyv > -6.0:
+    while hg(px, py) > zb and (px - x0) * gxv + (py - y0) * gyv > -6.0:
         px, py = px - gxv * 0.05, py - gyv * 0.05
     w, h = rng.uniform(1.3, 2.4), rng.uniform(1.0, 1.7)
     ph = rng.uniform(0, 6)
@@ -713,12 +723,12 @@ for n_, (cx, cy, a, w, dp, kind) in enumerate(HOUSES):
     ch = loc(cx, cy, a, w / 4, 0.6)
     K.box('lime', ch[0] - 0.3, ch[1] - 0.3, ch[0] + 0.3, ch[1] + 0.3, z0 + 3.5, z0 + 5.0)
     # the summer kitchen
-    kx, ky = loc(cx, cy, a, w / 2 + 3.6, 0.8)
-    K.solid('lime', rect(kx, ky, a, -1.7, -1.5, 1.7, 1.5), z0 - 0.4, z0 + 2.3)
-    hip_roof('tin' if roof != 'tin' else 'tile', kx, ky, a, -2.0, -1.8, 2.0, 1.8, z0 + 2.25, 1.2)
-    K.window(*loc(kx, ky, a, 0.0, -1.5), z0 + 0.0, 0.85, 1.9, fnx, fny, frame='blue', glass='door', sill=False, bars=False, depth=0.2)
+    kx, ky = loc(cx, cy, a, w / 2 + 2.9, 0.8)
+    K.solid('lime', rect(kx, ky, a, -1.5, -1.3, 1.5, 1.3), z0 - 0.4, z0 + 2.3)
+    hip_roof('tin' if roof != 'tin' else 'tile', kx, ky, a, -1.8, -1.6, 1.8, 1.6, z0 + 2.25, 1.1)
+    K.window(*loc(kx, ky, a, 0.0, -1.3), z0, 0.85, 1.9, fnx, fny, frame='blue', glass='door', sill=False, bars=False, depth=0.2)
     # the fence and gate on the street
-    for u0, u1 in ((-w / 2 - 1.2, w / 2 + 1.0), (w / 2 + 3.2, w / 2 + 5.6)):
+    for u0, u1 in ((-w / 2 - 1.2, w / 2 + 1.0), (w / 2 + 3.2, w / 2 + 4.8)):
         K.solid('fence', rect(cx, cy, a, u0, -dp / 2 - 2.75, u1, -dp / 2 - 2.65), z0 - 0.3, z0 + 1.15)
     K.solid('blue', rect(cx, cy, a, w / 2 + 1.0, -dp / 2 - 2.78, w / 2 + 3.2, -dp / 2 - 2.62), z0 - 0.1, z0 + 1.6)
     # a haystack or two, the orchard behind
@@ -750,7 +760,7 @@ t = math.radians(ANG[4])
 for q in np.arange(-60.0, 60.0, 2.2):
     for p_ in np.arange(-60.0, 60.0, 0.6):
         x, y = q * math.cos(t) - p_ * math.sin(t), q * math.sin(t) + p_ * math.cos(t)
-        if abs(x) < GR - 0.5 and abs(y) < GR - 0.5 and sample((FIELD == 4).astype(float), x, y) > 0.99 and PL.r(x, y) < PL.reach - 1.2:
+        if abs(x) < GR - 0.5 and abs(y) < GR - 0.5 and sample(VINEF, x, y) > 0.99 and PL.r(x, y) < PL.reach - 1.2:
             crown('ovVine', x, y, hg(x, y) + 0.75, 0.5, 1.25)
 
 # ------------------------------------------------------------------ trees: willows by the river, scrub at the cliff's foot, groves on the heights, reeds
@@ -829,13 +839,27 @@ def top_ok(x, y):
 for cx, cy, rr, n in ((-22.0, 24.0, 6.0, 6), (-12.0, 32.0, 7.0, 7), (18.0, 30.0, 6.0, 5), (24.0, 18.0, 4.0, 3), (-30.0, 16.0, 5.0, 4),
                       (2.0, 30.0, 4.0, 3), (-2.0, 40.0, 5.0, 4), (22.0, 40.0, 4.0, 3)):
     grove(cx, cy, rr, n, 2.0, 3.0, ('ovLeaf1', 'ovLeaf2', 'ovLeaf3'), top_ok)
-grove(-11.0, 17.0, 1.5, 2, 2.2, 2.6, ('ovLeaf1', 'ovLeaf2'), lambda x, y: True)
-grove(14.5, 21.5, 2.0, 2, 2.0, 2.5, ('ovLeaf2',), lambda x, y: True)
+grove(-10.5, CYc + 8.0, 1.5, 2, 2.2, 2.6, ('ovLeaf1', 'ovLeaf2'), lambda x, y: True)
+grove(15.5, YARD[3] - 1.0, 2.0, 2, 2.0, 2.5, ('ovLeaf2',), lambda x, y: sample(TD, x, y) > 2.0)
+# the old fortress's footings on the heights
+for fx0, fy0, fw, fd, fa in ((-25.0, 30.0, 15.0, 10.0, 0.25), (8.0, 36.0, 9.0, 7.0, -0.2)):
+    pts = rect(fx0, fy0, fa, -fw / 2, -fd / 2, fw / 2, fd / 2)
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+        L = math.hypot(x1 - x0, y1 - y0)
+        n = int(L / 1.6)
+        for k in range(n):
+            if rng.random() < 0.2:
+                continue
+            ax, ay = x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n
+            bx2, by2 = x0 + (x1 - x0) * (k + 1) / n, y0 + (y1 - y0) * (k + 1) / n
+            nx, ny = (y1 - y0) / L * 0.45, -(x1 - x0) / L * 0.45
+            zz = hg((ax + bx2) / 2, (ay + by2) / 2)
+            K.solid('stone', [(ax - nx, ay - ny), (bx2 - nx, by2 - ny), (bx2 + nx, by2 + ny), (ax + nx, ay + ny)], zz - 0.6, zz + rng.uniform(0.4, 1.6))
 # groves in the valley beyond the river and in the fields' corners
 
 
 def valley_ok(x, y):
-    return sample(D, x, y) < -6.0 and sample(RVS, x, y) < -2.5 and sample(SD, x, y) > 4.0 and sample(FIELD.astype(float), x, y) < -0.5 and sample(TD, x, y) > 2.0
+    return sample(D, x, y) < -6.0 and sample(RVS, x, y) < -2.5 and sample(SD, x, y) > 4.0 and sample(FIELDF, x, y) < -0.5 and sample(TD, x, y) > 2.0
 
 
 for cx, cy, rr, n in ((40.0, 10.0, 5.0, 4), (44.0, 22.0, 3.0, 2), (-40.0, -22.0, 4.0, 3), (-44.0, -6.0, 3.0, 2), (30.0, 30.0, 3.0, 2)):

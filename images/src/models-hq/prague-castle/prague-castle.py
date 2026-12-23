@@ -27,7 +27,6 @@ setup(base=False)
 PL = Plan(0.0136, origin=(0.0, -6.0))
 S = PL.S
 H = 18.0                                                          # the plateau above the Lesser Town
-rng = random.Random(870)
 
 
 class Raised(Plan):
@@ -335,8 +334,6 @@ KC.opening('shade', GATE, PF - 1.2, 0.0, 3.6, 5.0, 0.0, -1.0, 'round', 0.4)
 wings = ((-69.0, -55.0), (-42.0, -31.0))
 for x0, x1 in wings:
     KC.hip('tileP', x0 - 0.3, PF, x1 + 0.3, PB, 17.3, 6.0, over=0.5)
-    for k in range(1, round((x1 - x0) / 10.8)):
-        KC.relief('palTrim', x0 + 10.8 * k, PF, 0.0, -1.0, -0.05, 0.22, [(-0.45, 5.2), (0.45, 5.2), (0.45, 16.6), (-0.45, 16.6)])
 bays = []
 for x0, x1 in PAVILIONS + wings:
     n = round((x1 - x0) / 3.6)
