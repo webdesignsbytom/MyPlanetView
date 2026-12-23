@@ -4189,7 +4189,7 @@ export const LANDMARK_MODELS = [
     landmark: 'Q379080',
     aspect: 1.9066,
     size: 0.572,
-    anchor: [0.5, 0.4505],
+    anchor: [0.5, 0.4507],
     images: {
       160: new URL('../../assets/map/landmarkModels/fort-jesus-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/fort-jesus-320.webp', import.meta.url).href,
@@ -12634,9 +12634,9 @@ export const LANDMARK_MODELS = [
     longitude: 89.36333,
     maps: ['BT'],
     landmark: 'Q2209873',
-    aspect: 1.1392,
-    size: 0.957,
-    anchor: [0.5, 0.6714],
+    aspect: 1.4738,
+    size: 0.741,
+    anchor: [0.5, 0.5755],
     images: {
       160: new URL('../../assets/map/landmarkModels/tigers-nest-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/tigers-nest-320.webp', import.meta.url).href,

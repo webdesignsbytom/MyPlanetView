@@ -108,6 +108,11 @@ test.describe('The bucket list', () => {
     const words = await hero.locator('h1 ~ p').boundingBox();
     const clear = greenBox.x >= words.x + words.width || greenBox.y >= words.y + words.height;
     expect(clear, 'the green stamp clear of the words').toBe(true);
+    // A blue "Once in a lifetime" under the tiger's foot (23 Dec 2026), inside the page
+    const lifetime = hero.locator('[data-bucket-postmark-lifetime]');
+    await expect(lifetime).toBeVisible();
+    const lifetimeBox = await lifetime.boundingBox();
+    expect(lifetimeBox.x + lifetimeBox.width).toBeLessThanOrEqual(page.viewportSize().width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     await expect(hero).not.toContainText('Photo');
     await expect(statOf(page, 'done')).toHaveText('2 Completed adventures');

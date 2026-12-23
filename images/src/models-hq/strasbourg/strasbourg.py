@@ -1,214 +1,541 @@
-# Strasbourg Cathedral in the high-quality look (hq.py), laid out in metres from its square: the west
-# front of pink Vosges sandstone, its three portals under their pointed gables, the great rose window, the
-# "harp strings" of slender tracery standing proud of the whole front, the platform at 66 metres; the one
-# north tower rising from it, its tall octagon ringed by four openwork stair turrets, and the openwork
-# spire climbing in tiers of little turrets to its lantern and cross; the nave, aisles and flying
-# buttresses, the transept and apse behind under their dark roofs; on the square, Maison Kammerzell's
-# carved timber frame; and people.
+# Strasbourg Cathedral in the high-quality look (hq.py, parts.py), laid out in metres, its old town drawn
+# round it closer than it stands. The west front of pink Vosges sandstone, weathered in broad patches and
+# rain streaks: its four buttresses climbing in steps to their pinnacles; the three portals in their
+# orders of pointed arches, the central one under a tall openwork gable, the statues on either side drawn
+# as rows of niches; the great rose window in its tracery within its square of pierced spandrels; the
+# harp strings, slender shafts standing free a metre proud of the wall over the whole upper front, tied
+# at their heads and feet; the gallery of the apostles, the tall lancets of the towers and the belfry
+# between them; the platform with its balustrade and the keepers' lodge. On the north tower the tall
+# octagon of lancets, the four openwork stair turrets at its corners with their spiral stairs showing
+# through, and Hültz's openwork spire: eight ribs climbing in tiers of little open stair turrets to the
+# lantern, its crown and the cross. The nave with its clerestory, the aisles under their lean-to roofs,
+# buttress piers with pinnacles and flying buttresses; the transept, the crossing tower, the choir and
+# its apse, all under dark copper-grey roofs. Round it the old town: the Place de la Cathédrale and Rue
+# Mercière with people; the Maison Kammerzell with its stone arcade, three jettied storeys of carved
+# timber and windows, and its great roof of dormers; tall gabled houses, plastered in faded colours or
+# half-timbered, under tile and slate roofs with dormers and chimneys.
 # Run: blender -b --factory-startup -P strasbourg.py -- strasbourg-1024.png 1024 strasbourg.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
+from parts import *
 
-setup(top='paving')
+setup(base=False)
+PL = Plan(0.017, origin=(0.0, 0.0))
+S = PL.S
 rng = random.Random(1439)
-M['vosges'] = masonry('vosgesSandstone', '#c98a7a', '#a66c5e', scale=260, rough=0.8, vary='#bd7e6e')
-M['vosgesLight'] = material('vosgesLight', '#d39a8a', 0.75, vary='#c98e7e', vary_scale=24, bump=0.08, bump_scale=200)
-M['roofS'] = banded(material('cathedralRoof', '#4f5a55', 0.5, vary='#46504c', vary_scale=14, metallic=0.25), 'Z', 380.0, strength=0.2)
-M['squareS'] = masonry('placeCathedrale', '#cbbfae', '#a99e8d', scale=220, rough=0.8, vary='#c2b6a4')
-M['plaster'] = material('kammerzellPlaster', '#ead9b5', 0.8, vary='#e0cda6', vary_scale=24)
-M['timber'] = material('kammerzellTimber', '#4a2f1e', 0.7, vary='#3f2819', vary_scale=40)
-M['roseGlass'] = material('roseGlass', '#3f5f8a', 0.25, vary='#5a3f7a', vary_scale=8)
-
-S = 0.017               # metres to the tile's units
-FY = -6.0               # the plan's middle on the tile's
-Z0 = G + 0.004
 
 
-def P(x, y, z):
-    return Vector((x * S, (y + FY) * S, Z0 + z * S))
+def patches(mat, base, spots):
+    """Mix broad soft patches of other colours into a material: (how wide in metres, seed, where the
+    patch starts and is full, its colour) each; returns the colour, for more to go on it."""
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    coord = n.new('ShaderNodeTexCoord').outputs['Object']
+    out = n.new('ShaderNodeRGB')
+    out.outputs[0].default_value = lin(base)
+    col = out.outputs[0]
+    for f, seed, a, b, hexcol in spots:
+        tex = n.new('ShaderNodeTexNoise')
+        tex.noise_dimensions = '4D'
+        tex.inputs['Scale'].default_value = 1.0 / (f * S)
+        tex.inputs['Detail'].default_value = 2.0
+        tex.inputs['W'].default_value = seed
+        l.new(coord, tex.inputs['Vector'])
+        span = n.new('ShaderNodeMapRange')
+        span.inputs['From Min'].default_value, span.inputs['From Max'].default_value = a, b
+        span.inputs['To Max'].default_value = 0.85
+        l.new(tex.outputs['Fac'], span.inputs['Value'])
+        mix = n.new('ShaderNodeMix')
+        mix.data_type = 'RGBA'
+        l.new(span.outputs['Result'], mix.inputs[0])
+        l.new(col, mix.inputs[6])
+        mix.inputs[7].default_value = lin(hexcol)
+        col = mix.outputs[2]
+    return col
 
 
-def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0004):
-    return box(name, mat, P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), ((x1 - x0) * S, (y1 - y0) * S, (z1 - z0) * S), bevel=bevel)
+def weathered(name, base, spots, streak, rough):
+    """Stone weathered in broad patches of other colours, rain streaks of `streak` running down its walls
+    (not on its ledges' tops)."""
+    mat = material(name, base, rough, bump=0.1, bump_scale=1.0 / (0.8 * S))
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    col = patches(mat, base, spots)
+    stretch = n.new('ShaderNodeMapping')
+    stretch.inputs['Scale'].default_value = (1.0 / (0.6 * S), 1.0 / (0.6 * S), 1.0 / (9.0 * S))
+    l.new(n.new('ShaderNodeTexCoord').outputs['Object'], stretch.inputs['Vector'])
+    tex = n.new('ShaderNodeTexNoise')
+    tex.inputs['Scale'].default_value = 1.0
+    tex.inputs['Detail'].default_value = 1.0
+    l.new(stretch.outputs['Vector'], tex.inputs['Vector'])
+    span = n.new('ShaderNodeMapRange')
+    span.inputs['From Min'].default_value, span.inputs['From Max'].default_value = 0.52, 0.68
+    span.inputs['To Max'].default_value = 0.6
+    l.new(tex.outputs['Fac'], span.inputs['Value'])
+    up = n.new('ShaderNodeSeparateXYZ')
+    l.new(n.new('ShaderNodeNewGeometry').outputs['Normal'], up.inputs['Vector'])
+    level = n.new('ShaderNodeMath')
+    level.operation = 'ABSOLUTE'
+    l.new(up.outputs['Z'], level.inputs[0])
+    wall = n.new('ShaderNodeMapRange')
+    wall.inputs['From Min'].default_value, wall.inputs['From Max'].default_value = 0.5, 0.85
+    wall.inputs['To Min'].default_value, wall.inputs['To Max'].default_value = 1.0, 0.0
+    l.new(level.outputs[0], wall.inputs['Value'])
+    both = n.new('ShaderNodeMath')
+    both.operation = 'MULTIPLY'
+    l.new(span.outputs['Result'], both.inputs[0])
+    l.new(wall.outputs['Result'], both.inputs[1])
+    mix = n.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    l.new(both.outputs[0], mix.inputs[0])
+    l.new(col, mix.inputs[6])
+    mix.inputs[7].default_value = lin(streak)
+    l.new(mix.outputs[2], n['Principled BSDF'].inputs['Base Color'])
+    return mat
 
 
-slab('square', M['squareS'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], G - 0.003, Z0, margin=0.02)
+def paved(name, base, spots):
+    mat = material(name, base, 0.85)
+    col = patches(mat, base, spots)
+    mat.node_tree.links.new(col, mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
+    return mat
+
+
+M['csStone'] = cavity(weathered('csStone', '#b67868', ((6.0, 1.0, 0.45, 0.6, '#a56a5c'), (4.0, 2.0, 0.5, 0.64, '#c48a79'), (9.0, 3.0, 0.52, 0.66, '#977370')),
+                                '#875a50', 0.85), 1.0 * S, 0.5)
+M['csTrim'] = weathered('csTrim', '#c99484', ((5.0, 4.0, 0.46, 0.62, '#bb8676'), (7.0, 5.0, 0.52, 0.66, '#a98580')), '#9c6a5c', 0.8)
+M['csShade'] = material('csShade', '#3a2a27', 0.9)
+M['csGlass'] = material('csGlass', '#3b4a5c', 0.25, vary='#46506a', vary_scale=1.0 / (3.0 * S))
+M['csRose'] = material('csRose', '#3e5784', 0.25, vary='#4f4a7c', vary_scale=1.0 / (2.0 * S))
+M['csDoor'] = material('csDoor', '#5a3d2c', 0.7)
+M['csRoof'] = material('csRoof', '#57635e', 0.55, vary='#4d5853', vary_scale=1.0 / (4.0 * S), metallic=0.2)
+for key, base, vary in (('wCream', '#ecdfc2', '#e2d4b5'), ('wOchre', '#dcbf87', '#d1b37b'), ('wYellow', '#ecd99c', '#e0cc8e'),
+                        ('wGreen', '#c9d1ad', '#bdc5a1'), ('wBlue', '#c2ccd0', '#b5bfc3'), ('wWhite', '#f1ece2', '#e6e0d4')):
+    M['cs' + key] = cavity(material('cs' + key, base, 0.85, vary=vary, vary_scale=1.0 / (3.0 * S)), 0.5 * S, 0.6)
+M['csTimber'] = material('csTimber', '#553a29', 0.75)
+M['csHTrim'] = material('csHTrim', '#f2ede2', 0.6)
+M['csGrey'] = material('csGrey', '#b5aa9c', 0.85, vary='#a99e90', vary_scale=1.0 / (2.0 * S))
+M['csTileA'] = material('csTileA', '#91563e', 0.8, vary='#84503a', vary_scale=1.0 / (2.5 * S))
+M['csTileB'] = material('csTileB', '#a3704f', 0.8, vary='#956548', vary_scale=1.0 / (2.5 * S))
+M['csSlate'] = material('csSlate', '#69686b', 0.7, vary='#5f5e61', vary_scale=1.0 / (2.5 * S))
+M['csSquare'] = paved('csSquare', '#cdbfaa', ((6.0, 11.0, 0.46, 0.62, '#c2b39d'), (4.0, 12.0, 0.52, 0.66, '#d7cbb7')))
+M['csStreet'] = paved('csStreet', '#aaa297', ((5.0, 13.0, 0.46, 0.62, '#9f978c'),))
+
+# ------------------------------------------------------------------ the plan
+WF, WB, WX = -30.0, -14.0, 23.0                                   # the west block: its front, its back, half its width
+XN, XS = -15.5, 15.5                                              # the towers' middles
+BUTT = (-23.0, -8.0, 8.0, 23.0)
+H1 = 66.0                                                         # the platform
+SQUARE = (-36.0, -62.0, 36.0, -33.0)
+MERCIERE = (-7.0, -88.0, 7.0, -62.0)
+
+
+def inside(rc, X, Y):
+    x0, y0, x1, y1 = rc
+    return x0 <= X <= x1 and y0 <= Y <= y1
+
+
+def pick(z, nz, x, y):
+    X, Y = x / S, y / S
+    if inside(SQUARE, X, Y) or inside(MERCIERE, X, Y):
+        return 0
+    return 1
+
+
+ground = ground_tile(lambda x, y: 0.0, [M['csSquare'], M['csStreet']], pick, rings=200, segs=640)
 BEFORE = set(bpy.data.objects)
-WIN, DOORS = [], []
-PIN = bmesh.new()
-RODS = bmesh.new()
+K = Kit(PL)
+ROUND = {}
 
 
-def pinnacle(x, y, z, h=5.0, r=0.5):
-    bmesh.ops.create_cone(PIN, cap_ends=True, segments=8, radius1=r * S, radius2=r * S, depth=h * 0.4 * S, matrix=Matrix.Translation(P(x, y, z + h * 0.2)))
-    bmesh.ops.create_cone(PIN, cap_ends=True, segments=8, radius1=r * 1.15 * S, radius2=0.0, depth=h * 0.62 * S, matrix=Matrix.Translation(P(x, y, z + h * 0.4 + h * 0.31 - 0.05)))
+def pipe(key, a, b, r0, r1, segs, phase):
+    """A closed tube from metre point a to b, its radius r0 at a and r1 at b, with `segs` sides turned by
+    `phase` radians (a pyramid when r1 is small)."""
+    bm = ROUND.setdefault(key, bmesh.new())
+    a, b = Vector(a), Vector(b)
+    d = (b - a).normalized()
+    u = d.orthogonal().normalized()
+    v = d.cross(u)
+    lo = [bm.verts.new(PL.p(*(a + (u * math.cos(phase + 2 * math.pi * k / segs) + v * math.sin(phase + 2 * math.pi * k / segs)) * r0))) for k in range(segs)]
+    hi = [bm.verts.new(PL.p(*(b + (u * math.cos(phase + 2 * math.pi * k / segs) + v * math.sin(phase + 2 * math.pi * k / segs)) * r1))) for k in range(segs)]
+    for k in range(segs):
+        j = (k + 1) % segs
+        bm.faces.new((lo[k], lo[j], hi[j], hi[k]))
+    bm.faces.new(list(reversed(lo)))
+    bm.faces.new(hi)
 
 
-def rod(x0, y0, z0, x1, y1, z1, t=0.25):
-    a, b = P(x0, y0, z0), P(x1, y1, z1)
-    d = b - a
-    rot = d.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()
-    bmesh.ops.create_cube(RODS, size=1.0, matrix=Matrix.Translation((a + b) / 2) @ rot @ Matrix.Diagonal((t * S, t * S, d.length, 1)))
+def strut(role, a, b, t):
+    """A square bar t metres thick from metre point a to b."""
+    bm = K.bm(role)
+    a, b = Vector(a), Vector(b)
+    d = (b - a).normalized()
+    u = d.orthogonal().normalized() * (t / 2)
+    v = d.cross(u)
+    corners = (u + v, u - v, -u - v, -u + v)
+    add_prism(bm, [bm.verts.new(PL.p(*(a + c))) for c in corners], [bm.verts.new(PL.p(*(b + c))) for c in corners])
 
 
-# ------------------------------------------------------------------ the west front: its block, portals and gables, rose window, harp strings, platform
-FX0, FX1, FRONT, BACK = -25.5, 25.5, -47.0, -30.0
-PLAT = 66.0
-block('westFront', M['vosges'], FX0, FX1, FRONT, BACK, -0.3, PLAT)
-for z in (26.0, 47.0, PLAT - 0.6):
-    block(f'frontBand{z:.0f}', M['vosgesLight'], FX0 - 0.3, FX1 + 0.3, FRONT - 0.3, BACK + 0.3, z, z + 0.8, bevel=0)
-for k, (x, w, h, g) in enumerate(((0.0, 8.0, 16.0, 12.0), (-16.0, 6.0, 12.0, 9.0), (16.0, 6.0, 12.0, 9.0))):
-    block(f'portal{k}', M['vosgesLight'], x - w / 2 - 1.5, x + w / 2 + 1.5, FRONT - 2.0, FRONT, -0.3, h)
-    c = P(x, FRONT - 2.05, 0)
-    DOORS.append((c.x, c.y, Z0 - 0.3 * S, w * S, h * 0.85 * S, (0, -1), 'pointed'))
-    bm = bmesh.new()
-    tri = [(x - w / 2 - 1.5, h - 0.2), (x + w / 2 + 1.5, h - 0.2), (x, h + g)]
-    add_prism(bm, [bm.verts.new(P(u, FRONT - 2.0, v)) for u, v in tri], [bm.verts.new(P(u, FRONT - 1.2, v)) for u, v in tri])
-    finish(f'portalGable{k}', bm, M['vosgesLight'], smooth_sides=False)
-    pinnacle(x - w / 2 - 1.5, FRONT - 1.6, h, h=5.0, r=0.6)
-    pinnacle(x + w / 2 + 1.5, FRONT - 1.6, h, h=5.0, r=0.6)
-    pinnacle(x, FRONT - 1.6, h + g - 0.5, h=3.0, r=0.4)
-# the great rose window: its glass, frame and tracery spokes
-RZ, RR = 36.0, 6.8
-lathe('roseGlass', M['roseGlass'], [(0.0, 0.0), (RR * S, 0.0), (RR * S, 0.3 * S), (0.0, 0.3 * S)], (0, 0, 0), segs=48,
-      matrix=Matrix.Translation(P(0.0, FRONT - 0.1, RZ)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
-annulus('roseFrame', M['vosgesLight'], (RR + 1.0) * S, RR * S, 0.0, 0.9 * S, segs=48, matrix=Matrix.Translation(P(0.0, FRONT - 0.2, RZ)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
-annulus('roseHub', M['vosgesLight'], 1.4 * S, 0.8 * S, 0.0, 0.9 * S, segs=24, matrix=Matrix.Translation(P(0.0, FRONT - 0.2, RZ)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
-for k in range(16):
-    a = 2 * math.pi * k / 16
-    rod(1.1 * math.cos(a), FRONT - 0.5, RZ + 1.1 * math.sin(a), RR * math.cos(a), FRONT - 0.5, RZ + RR * math.sin(a), t=0.3)
-# the harp strings: slender rods standing proud of the front, clear of the rose
-for k in range(55):
-    x = FX0 + 0.6 + k * (FX1 - FX0 - 1.2) / 54
-    for z0, z1 in ((17.0, 26.0), (27.0, 47.0), (48.0, PLAT - 0.8)):
-        if abs(x) < RR + 1.4 and z1 > RZ - RR - 1.2 and z0 < RZ + RR + 1.2:
-            if z0 < RZ - RR - 1.2:
-                rod(x, FRONT - 0.9, z0, x, FRONT - 0.9, RZ - math.sqrt(max(0.0, (RR + 1.2) ** 2 - x * x)))
-            if z1 > RZ + RR + 1.2:
-                rod(x, FRONT - 0.9, RZ + math.sqrt(max(0.0, (RR + 1.2) ** 2 - x * x)), x, FRONT - 0.9, z1)
+def cage(x, y, z0, z1, r, sides, rings, post, phase):
+    """An open cage of `sides` posts round (x, y) from z0 to z1, ringed `rings` times (an openwork turret)."""
+    pts = [(x + r * math.cos(phase + 2 * math.pi * k / sides), y + r * math.sin(phase + 2 * math.pi * k / sides)) for k in range(sides)]
+    for px, py in pts:
+        strut('trim', (px, py, z0), (px, py, z1), post)
+    for j in range(rings + 1):
+        z = z0 + (z1 - z0) * j / rings
+        for k in range(sides):
+            (ax, ay), (bx, by) = pts[k], pts[(k + 1) % sides]
+            strut('trim', (ax, ay, z), (bx, by, z), post * 0.9)
+
+
+# ------------------------------------------------------------------ the west front: its block, buttresses, portals, rose, windows
+wout = [(-WX, WF), (WX, WF), (WX, WB), (-WX, WB)]
+K.box('stone', -WX, WF, WX, WB, -0.2, H1)
+K.band('stone', wout, -0.2, 1.4, 0.35)
+for z in (19.2, 40.2, 43.2, 64.6):
+    K.band('stone', wout, z, z + 0.6, 0.45)
+for bx in BUTT:
+    K.buttress(bx, WF, 0.0, -1.0, 3.2, 3.6, 61.0, steps=3, role='stone')
+    K.pinnacle(bx, WF - 0.5, 61.0, 9.0, 1.7, 'stone', 'trim')
+for sx in (-1.0, 1.0):
+    K.buttress(sx * WX, -22.0, sx, 0.0, 3.0, 2.6, 61.0, steps=3, role='stone')
+    K.pinnacle(sx * (WX + 0.4), -22.0, 61.0, 8.0, 1.5, 'stone', 'trim')
+
+# the portals, their gables, the statues beside them in rows of niches
+K.portal(0.0, WF, 0.0, 6.0, 10.5, 0.0, -1.0, orders=4, shape='pointed', frame='trim', inner='stone', door='door', gable=10.5, step=0.6)
+base = 10.5 + 0.66 * 4 - 0.3
+K.relief('shade', 0.0, WF, 0.0, -1.0, 1.0, 1.3, [(-4.2, base + 0.9), (4.2, base + 0.9), (0.0, base + 7.8)])
+for u in (-2.4, -0.8, 0.8, 2.4):
+    top = base + 0.9 + 6.9 * (1.0 - abs(u) / 4.2)
+    K.relief('trim', u, WF, 0.0, -1.0, 1.3, 1.45, [(-0.12, base + 0.9), (0.12, base + 0.9), (0.12, top), (-0.12, top)])
+for x in (XN, XS):
+    K.portal(x, WF, 0.0, 4.2, 8.0, 0.0, -1.0, orders=3, shape='pointed', frame='trim', inner='stone', door='door', gable=7.0, step=0.5)
+    base = 8.0 + 0.55 * 3 - 0.3
+    K.relief('shade', x, WF, 0.0, -1.0, 0.8, 1.0, [(-2.7, base + 0.7), (2.7, base + 0.7), (0.0, base + 5.0)])
+    for u in (-1.0, 1.0):
+        top = base + 0.7 + 4.3 * (1.0 - abs(u) / 2.7)
+        K.relief('trim', x + u, WF, 0.0, -1.0, 1.0, 1.12, [(-0.1, base + 0.7), (0.1, base + 0.7), (0.1, top), (-0.1, top)])
+for x in (-5.95, 5.95, XN - 4.15, XN - 4.95, XN + 4.15, XN + 4.95, XS - 4.15, XS - 4.95, XS + 4.15, XS + 4.95):
+    K.opening('trim', x, WF, 1.8, 0.8, 2.5, 0.0, -1.0, 'pointed', 0.18)
+    K.opening('shade', x, WF, 2.0, 0.56, 2.1, 0.0, -1.0, 'pointed', 0.26)
+    K.relief('trim', x, WF, 0.0, -1.0, -0.05, 0.3, [(-0.42, 1.5), (0.42, 1.5), (0.42, 1.8), (-0.42, 1.8)])
+K.row('shade', -WX + 1.5, WF, WX - 1.5, WF, 36, 19.9, 0.55, 1.0, 'pointed', 0.3)
+
+# the rose in its square of pierced spandrels, the towers' lancets, the apostles' gallery, the belfry
+K.rose(0.0, WF, 31.0, 6.6, 0.0, -1.0, M['csTrim'], M['csRose'], spokes=16, name='rose')
+for sx in (-1.0, 1.0):
+    for sz in (-1.0, 1.0):
+        arc = [(sx * 7.5 * math.cos(math.pi / 16 * k), 31.0 + sz * 7.5 * math.sin(math.pi / 16 * k)) for k in range(9)]
+        K.relief('stone', 0.0, WF, 0.0, -1.0, -0.1, 0.35, [(sx * 8.1, 31.0), (sx * 8.1, 31.0 + sz * 8.1), (0.0, 31.0 + sz * 8.1)] + list(reversed(arc)))
+        K.opening('shade', sx * 6.6, WF - 0.35, 31.0 + sz * 6.6 - 0.6, 1.0, 1.2, 0.0, -1.0, 'round', 0.1)
+for x in (XN, XS):
+    K.gothic_window(x, WF, 22.0, 4.2, 15.5, 0.0, -1.0, lights=3, frame='trim', glass='glass')
+K.row('shade', -WX + 1.2, WF, WX - 1.2, WF, 40, 40.9, 0.55, 1.9, 'pointed', 0.3)
+for x in (XN - 3.1, XN + 3.1, XS - 3.1, XS + 3.1):
+    K.gothic_window(x, WF, 45.0, 2.5, 16.5, 0.0, -1.0, lights=2, frame='trim', glass='glass')
+K.gothic_window(0.0, WF, 45.5, 5.0, 15.5, 0.0, -1.0, lights=3, frame='trim', glass='glass')
+
+# the harp strings: shafts standing free a metre proud of the wall, tied at their heads and feet
+for z0, z1, spans in ((21.2, 39.8, ((-21.1, -9.9), (9.9, 21.1))), (44.0, 64.2, ((-21.1, -9.9), (-6.1, 6.1), (9.9, 21.1)))):
+    for x0, x1 in spans:
+        n = round((x1 - x0) / 0.8)
+        for k in range(n + 1):
+            x = x0 + (x1 - x0) * k / n
+            K.box('trim', x - 0.09, WF - 0.96, x + 0.09, WF - 0.78, z0, z1)
+        K.box('trim', x0 - 0.12, WF - 1.02, x1 + 0.12, WF - 0.72, z1, z1 + 0.28)
+        K.box('trim', x0 - 0.12, WF - 1.02, x1 + 0.12, WF - 0.72, z0 - 0.28, z0)
+        for k in range(n):
+            x = x0 + (x1 - x0) * (k + 0.5) / n
+            K.relief('trim', x, WF - 0.87, 0.0, -1.0, -0.09, 0.09, [(-0.4, z1 - 0.9), (-0.3, z1 - 0.9), (0.0, z1 - 0.35), (0.3, z1 - 0.9), (0.4, z1 - 0.9), (0.0, z1 - 0.2)])
+
+# the platform, its balustrade, the keepers' lodge on the south side
+K.parapet(wout, H1, closed=True, h=1.3, spacing=1.0, role='trim')
+K.box('stone', 11.0, -26.0, 17.0, -19.0, H1, H1 + 3.6)
+K.hip('roof', 11.0, -26.0, 17.0, -19.0, H1 + 3.6, 2.2, over=0.3)
+K.opening('shade', 14.0, -26.0, H1 + 0.6, 1.0, 1.8, 0.0, -1.0, 'round', 0.26)
+
+# ------------------------------------------------------------------ the north tower: the octagon, its stair turrets, the spire
+OX, OY = XN, -22.0
+pipe('stone', (OX, OY, H1), (OX, OY, 99.0), 6.2, 6.0, 8, math.pi / 8)
+for i in range(8):
+    a = math.pi / 4 * i
+    c, s_ = math.cos(a), math.sin(a)
+    K.opening('trim', OX + 5.65 * c, OY + 5.65 * s_, 69.0, 3.2, 26.5, c, s_, 'pointed', 0.35)
+    K.opening('shade', OX + 5.65 * c, OY + 5.65 * s_, 69.6, 2.4, 25.4, c, s_, 'pointed', 0.45)
+    K.opening('trim', OX + 5.65 * c, OY + 5.65 * s_, 69.6, 0.25, 21.0, c, s_, 'rect', 0.55)
+pipe('trim', (OX, OY, 98.6), (OX, OY, 99.4), 6.6, 6.6, 8, math.pi / 8)
+K.parapet([(OX + 6.4 * math.cos(math.pi / 8 + math.pi / 4 * i), OY + 6.4 * math.sin(math.pi / 8 + math.pi / 4 * i)) for i in range(8)], 99.4, closed=True, h=1.1,
+          spacing=1.1, role='trim')
+for i in range(4):
+    a = math.pi / 4 + math.pi / 2 * i
+    tx, ty = OX + 7.6 * math.cos(a), OY + 7.6 * math.sin(a)
+    cage(tx, ty, H1 + 0.2, 97.5, 1.35, 6, 10, 0.24, 0.0)
+    strut('trim', (tx, ty, H1 + 0.2), (tx, ty, 97.5), 0.3)
+    for k in range(52):
+        b = 0.52 * k + a
+        z = H1 + 0.6 + 0.6 * k
+        strut('trim', (tx, ty, z), (tx + 1.2 * math.cos(b), ty + 1.2 * math.sin(b), z), 0.2)
+    pipe('trim', (tx, ty, 97.5), (tx, ty, 98.1), 1.6, 1.6, 6, 0.0)
+    pipe('stone', (tx, ty, 98.1), (tx, ty, 103.5), 1.4, 0.06, 6, 0.0)
+
+SZ0, SZ1 = 100.0, 131.0
+
+
+def spire_r(z):
+    return 5.6 + (0.9 - 5.6) * (z - SZ0) / (SZ1 - SZ0)
+
+
+CORNERS = [math.pi / 8 + math.pi / 4 * i for i in range(8)]
+for a in CORNERS:
+    strut('trim', (OX + 5.6 * math.cos(a), OY + 5.6 * math.sin(a), SZ0), (OX + 0.9 * math.cos(a), OY + 0.9 * math.sin(a), SZ1), 0.5)
+for k in range(7):
+    z = SZ0 + 5.0 * k
+    r = spire_r(z)
+    for i in range(8):
+        a, b = CORNERS[i], CORNERS[(i + 1) % 8]
+        strut('trim', (OX + r * math.cos(a), OY + r * math.sin(a), z), (OX + r * math.cos(b), OY + r * math.sin(b), z), 0.3)
+for k in range(6):
+    z = SZ0 + 0.3 + 5.0 * k
+    r = spire_r(z) + 0.2
+    tr, th = 0.78 - 0.07 * k, 4.0 - 0.25 * k
+    for a in CORNERS:
+        cx, cy = OX + r * math.cos(a), OY + r * math.sin(a)
+        cage(cx, cy, z, z + th, tr, 6, 1, 0.13, 0.0)
+        pipe('trim', (cx, cy, z + th), (cx, cy, z + th + 1.1), tr + 0.1, 0.04, 6, 0.0)
+cage(OX, OY, SZ1, 136.0, 1.1, 8, 2, 0.2, math.pi / 8)
+pipe('trim', (OX, OY, 136.0), (OX, OY, 136.6), 1.4, 1.4, 8, math.pi / 8)
+for a in CORNERS:
+    pipe('trim', (OX + 1.1 * math.cos(a), OY + 1.1 * math.sin(a), 136.6), (OX + 1.1 * math.cos(a), OY + 1.1 * math.sin(a), 138.0), 0.22, 0.03, 4, math.pi / 4)
+pipe('trim', (OX, OY, 136.6), (OX, OY, 139.5), 0.45, 0.25, 8, 0.0)
+K.box('trim', OX - 0.1, OY - 0.1, OX + 0.1, OY + 0.1, 139.5, 143.0)
+K.box('trim', OX - 0.8, OY - 0.1, OX + 0.8, OY + 0.1, 141.4, 141.65)
+
+# ------------------------------------------------------------------ the nave, aisles, buttresses and flying buttresses
+NY0, NY1 = WB, 44.0
+K.box('stone', -8.0, NY0, 8.0, NY1, -0.2, 32.0)
+K.prism_y('roof', NY0 - 0.2, NY1 + 0.2, [(-8.6, 31.9), (8.6, 31.9), (0.0, 44.0)])
+BAYS = [-10.6 + 7.2 * k for k in range(8)]
+for sx in (-1.0, 1.0):
+    K.box('stone', sx * 8.0, NY0, sx * 19.0, NY1, -0.2, 14.0)
+    K.prism_y('roof', NY0, NY1, [(sx * 19.6, 13.9), (sx * 8.0, 13.9), (sx * 8.0, 20.2)])
+    K.parapet([(sx * 8.2, NY0), (sx * 8.2, NY1)], 32.0, h=1.0, spacing=1.2, role='stone')
+    for y in BAYS:
+        K.buttress(sx * 19.0, y, sx, 0.0, 1.8, 2.6, 14.0, steps=2, role='stone')
+        K.box('stone', sx * 19.0, y - 0.9, sx * 21.0, y + 0.9, 13.8, 20.0)
+        K.pinnacle(sx * 20.0, y, 20.0, 6.0, 1.4, 'stone', 'trim')
+        K.flying_buttress(sx * 19.6, y, 19.4, sx * 8.2, y, 27.0, w=0.9, thick=1.0, drop=3.5, role='stone')
+for k in range(7):
+    y = BAYS[k] + 3.6
+    K.gothic_window(-19.0, y, 3.5, 4.0, 8.5, -1.0, 0.0, lights=3, frame='trim', glass='glass')
+    K.gothic_window(-8.0, y, 21.2, 5.0, 9.4, -1.0, 0.0, lights=3, frame='trim', glass='glass')
+
+# the transept, the crossing tower, the choir and its apse
+K.box('stone', -30.0, 44.0, 30.0, 60.0, -0.2, 30.0)
+K.prism_x('roof', -30.5, 30.5, [(43.6, 29.9), (60.4, 29.9), (52.0, 39.0)])
+for sx in (-1.0, 1.0):
+    K.prism_x('stone', sx * 29.9, sx * 30.3, [(44.0, 29.8), (60.0, 29.8), (52.0, 38.6)])
+    for y in (44.6, 59.4):
+        K.buttress(sx * 30.0, y, sx, 0.0, 2.2, 2.8, 26.0, steps=3, role='stone')
+K.gothic_window(-30.0, 52.0, 11.0, 6.0, 14.0, -1.0, 0.0, lights=4, frame='trim', glass='glass')
+K.portal(-30.0, 52.0, 0.0, 3.6, 6.0, -1.0, 0.0, orders=3, shape='round', frame='trim', inner='stone', door='door', step=0.45)
+K.gothic_window(-24.5, 44.0, 9.0, 4.0, 13.0, 0.0, -1.0, lights=3, frame='trim', glass='glass')
+pipe('stone', (0.0, 52.0, 38.0), (0.0, 52.0, 50.0), 7.4, 7.2, 8, math.pi / 8)
+for i in range(8):
+    a = math.pi / 4 * i
+    for u in (-1.2, 1.2):
+        x, y = 6.75 * math.cos(a) - u * math.sin(a), 52.0 + 6.75 * math.sin(a) + u * math.cos(a)
+        K.opening('trim', x, y, 42.2, 1.6, 4.2, math.cos(a), math.sin(a), 'round', 0.3)
+        K.opening('shade', x, y, 42.4, 1.1, 3.7, math.cos(a), math.sin(a), 'round', 0.4)
+pipe('trim', (0.0, 52.0, 49.6), (0.0, 52.0, 50.3), 7.8, 7.8, 8, math.pi / 8)
+pipe('roof', (0.0, 52.0, 50.3), (0.0, 52.0, 60.0), 7.9, 0.3, 8, math.pi / 8)
+pipe('trim', (0.0, 52.0, 59.5), (0.0, 52.0, 62.0), 0.35, 0.1, 8, 0.0)
+K.box('stone', -11.0, 60.0, 11.0, 68.0, -0.2, 24.0)
+K.prism_y('roof', 60.0, 68.2, [(-11.5, 23.9), (11.5, 23.9), (0.0, 31.0)])
+APSE = [(11.0 * math.cos(math.pi * (1.0 - k / 4)), 68.0 + 11.0 * math.sin(math.pi * (1.0 - k / 4))) for k in range(5)]
+K.solid('stone', APSE, -0.2, 24.0)
+K.polygon_roof('roof', [(11.6 * math.cos(math.pi * (1.0 - k / 4)), 68.0 + 11.6 * math.sin(math.pi * (1.0 - k / 4))) for k in range(5)], (0.0, 68.0, 31.0), 23.9)
+for k in range(1, 4):
+    a = math.pi * (1.0 - (k - 0.5) / 4)
+    K.opening('trim', 10.2 * math.cos(a), 68.0 + 10.2 * math.sin(a), 8.0, 2.4, 6.0, math.cos(a), math.sin(a), 'round', 0.3)
+    K.opening('shade', 10.2 * math.cos(a), 68.0 + 10.2 * math.sin(a), 8.3, 1.7, 5.4, math.cos(a), math.sin(a), 'round', 0.4)
+
+# ------------------------------------------------------------------ the old town: the Maison Kammerzell and the gabled houses
+WALLS = ('wCream', 'wOchre', 'wYellow', 'wGreen', 'wBlue', 'wWhite')
+ROOFS = ('tileA', 'tileA', 'tileB', 'tileB', 'slate')
+
+
+def timber(ax, ay, nx, ny, length, zf, fh, us):
+    """One storey's timber frame on a wall (from (ax, ay) along (-ny, nx), facing (nx, ny)): its sole plate,
+    sill rail and head rail, posts either side of every window, a St Andrew's cross under each sill and a
+    long brace in every wider panel."""
+    for z0, z1 in ((zf, zf + 0.28), (zf + 0.78, zf + 0.92), (zf + fh - 0.22, zf + fh)):
+        K.relief('timber', ax, ay, nx, ny, -0.05, 0.12, [(0.0, z0), (length, z0), (length, z1), (0.0, z1)])
+    posts = [0.12, length - 0.12] + [u + s * 0.75 for u in us for s in (-1.0, 1.0)]
+    for p in posts:
+        K.relief('timber', ax, ay, nx, ny, -0.05, 0.12, [(p - 0.11, zf), (p + 0.11, zf), (p + 0.11, zf + fh), (p - 0.11, zf + fh)])
+    for u in us:
+        K.relief('timber', ax, ay, nx, ny, -0.05, 0.11, [(u - 0.64, zf + 0.28), (u - 0.48, zf + 0.28), (u + 0.64, zf + 0.78), (u + 0.48, zf + 0.78)])
+        K.relief('timber', ax, ay, nx, ny, -0.05, 0.11, [(u + 0.48, zf + 0.28), (u + 0.64, zf + 0.28), (u - 0.48, zf + 0.78), (u - 0.64, zf + 0.78)])
+    edges = sorted(posts)
+    for k in range(len(edges) - 1):
+        a, b = edges[k] + 0.11, edges[k + 1] - 0.11
+        if b - a > 0.9:
+            K.relief('timber', ax, ay, nx, ny, -0.05, 0.11, [(a, zf + 0.28), (a + 0.2, zf + 0.28), (b, zf + fh - 0.22), (b - 0.2, zf + fh - 0.22)])
+
+
+def house(x0, x1, y0, depth, rr, low, end):
+    """A tall house of the old town fronting the street to -y: a stone or shop ground storey, plastered
+    storeys in a faded colour or a timber frame, windows in rows, a cornice, and a steep roof, its eaves to
+    the street with dormers in rows, or its gable to the street with attic windows; now and then a
+    chimney. `end` gives the house windows on its west side too."""
+    w, y1 = x1 - x0, y0 + depth
+    floors = rr.choice((3, 3, 4, 4, 5))
+    if low:
+        floors = 2
+    fh, g = 3.1, 4.2
+    h = g + (floors - 1) * fh
+    wall = rr.choice(WALLS)
+    roof = rr.choice(ROOFS)
+    timbered = rr.random() < 0.5
+    frame = 'hTrim'
+    if timbered:
+        frame = 'timber'
+    K.box(wall, x0, y0, x1, y1, -0.2, h)
+    xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
+    n = max(2, int(w / 2.5))
+    us = [w * (k + 0.5) / n for k in range(n)]
+    if rr.random() < 0.55:
+        K.relief('grey', x0, y0, 0.0, -1.0, -0.05, 0.12, [(0.0, -0.2), (w, -0.2), (w, g), (0.0, g)])
+    K.opening('door', x0 + w * 0.5 / n, y0, 0.0, 1.1, 2.6, 0.0, -1.0, 'round', 0.3)
+    for k in range(1, n):
+        u = w * (k + 0.5) / n
+        K.opening('hTrim', x0 + u, y0, 0.45, 1.9, 2.9, 0.0, -1.0, 'round', 0.2)
+        K.opening('glass', x0 + u, y0, 0.6, 1.5, 2.6, 0.0, -1.0, 'round', 0.28)
+    for f in range(1, floors):
+        zf = g + (f - 1) * fh
+        if timbered:
+            timber(x0, y0, 0.0, -1.0, w, zf, fh, us)
+        for u in us:
+            K.window(x0 + u, y0, zf + 0.95, 1.0, 1.55, 0.0, -1.0, 'rect', frame=frame, glass='glass', sill=True, bars=True, depth=0.24)
+        if end:
+            m = max(1, int(depth / 3.4))
+            for k in range(m):
+                K.window(x0, y0 + depth * (k + 0.5) / m, zf + 0.95, 0.9, 1.45, -1.0, 0.0, 'rect', frame='hTrim', glass='glass', sill=True, bars=True, depth=0.24)
+    K.relief('hTrim', x0, y0, 0.0, -1.0, -0.05, 0.3, [(-0.1, h - 0.3), (w + 0.1, h - 0.3), (w + 0.1, h), (-0.1, h)])
+    if rr.random() < 0.68:
+        half = depth / 2 + 0.5
+        rise = 1.2 * half
+        K.prism_x(roof, x0 - 0.25, x1 + 0.25, [(y0 - 0.5, h - 0.1), (y1 + 0.5, h - 0.1), (ym, h - 0.1 + rise)])
+        count = max(1, int(w / 3.6))
+        zd = h + 1.0
+        while zd < h + rise - 2.6:
+            for j in range(count):
+                K.dormer(x0 + w * (j + 0.5) / count, y0 - 0.5 + (zd - h + 0.1) / 1.2, zd, 1.3, 1.5, 0.0, -1.0, wall='hTrim', roof=roof, glass='glass', out=0.9)
+            count = 1
+            zd += 3.3
+        ridge = h + rise
+    else:
+        rg = 1.3 * (w / 2 + 0.25)
+        K.prism_y(roof, y0 - 0.45, y1 + 0.3, [(x0 - 0.25, h - 0.1), (x1 + 0.25, h - 0.1), (xm, h - 0.1 + rg)])
+        K.prism_y(wall, y0, y0 + 0.5, [(x0, h - 0.15), (x1, h - 0.15), (xm, h - 0.15 + rg - 0.4)])
+        for u in (w * 0.28, w * 0.72):
+            K.window(x0 + u, y0, h + 0.5, 0.8, 1.2, 0.0, -1.0, 'rect', frame=frame, glass='glass', sill=False, bars=False, depth=0.22)
+        if rg > 5.0:
+            K.window(xm, y0, h + 3.0, 0.7, 1.0, 0.0, -1.0, 'rect', frame=frame, glass='glass', sill=False, bars=False, depth=0.22)
+        ridge = h + rg
+    if rr.random() < 0.4:
+        K.chimney(x0 + w * rr.uniform(0.25, 0.75), ym + 1.0, h, ridge - h + 0.6, 0.8, 'grey', 'hTrim')
+
+
+def block(x0, y0, x1, y1, seed, low):
+    """Houses side by side filling a block, fronting the street to -y: one row, or two with a yard between
+    when the block is deep, each row kept inside the base."""
+    rr = random.Random(seed)
+    rows = [(y0, min(15.0, y1 - y0))]
+    if y1 - y0 >= 26.0:
+        rows.append((y0 + 17.0, y1 - y0 - 17.0))
+    for ya, depth in rows:
+        ymax = max(abs(ya), abs(ya + depth))
+        if ymax > PL.reach - 8.0:
             continue
-        rod(x, FRONT - 0.9, z0, x, FRONT - 0.9, z1)
-    if k % 6 == 0:
-        for z in (26.0, 47.0):
-            rod(x - 0.1, FRONT - 0.9, z - 1.0, x + 0.1 + (FX1 - FX0 - 1.2) / 9, FRONT - 0.9, z - 1.0, t=0.3)
-for x in (-17.0, 17.0):
-    for u in (-2.2, 2.2):
-        c = P(x + u, FRONT - 0.05, 0)
-        WIN.append((c.x, c.y, Z0 + 28.5 * S, 2.6 * S, 16.0 * S, (0, -1), 'pointed'))
-        WIN.append((c.x, c.y, Z0 + 49.5 * S, 2.4 * S, 13.0 * S, (0, -1), 'pointed'))
-for x in [FX0 + 1.0 + 3.18 * k for k in range(17)]:
-    pinnacle(x, FRONT + 0.4, PLAT + 0.2, h=2.4, r=0.35)
-block('watchmansHouse', M['vosgesLight'], 11.0, 19.0, -44.0, -36.0, PLAT, PLAT + 5.0)
-gable_roof('watchmansRoof', M['roofS'], 10.6 * S, 19.4 * S, (-44.4 + FY) * S, (-35.6 + FY) * S, Z0 + (PLAT + 4.95) * S, 3.0 * S, over=0.0)
+        xlim = math.sqrt((PL.reach - 3.0) ** 2 - ymax ** 2)
+        xa, xb = max(x0, -xlim), min(x1, xlim)
+        x = xa
+        while x < xb - 4.5:
+            w = min(rr.uniform(6.0, 10.0), xb - x)
+            house(x, x + w, ya, depth, rr, low, x == xa)
+            x += w
 
-# ------------------------------------------------------------------ the north tower: its octagon and stair turrets, the openwork spire
-TX, TY = -17.0, -38.5
-lathe('octagon', M['vosges'], [(7.2 * S, 0.0), (7.2 * S, 34.0 * S)], (0, 0, 0), segs=8, matrix=Matrix.Translation(P(TX, TY, PLAT)) @ Matrix.Rotation(math.pi / 8, 4, 'Z'))
-for k in range(8):
-    a = 2 * math.pi * k / 8
-    c = P(TX + 6.68 * math.cos(a), TY + 6.68 * math.sin(a), 0)
-    WIN.append((c.x, c.y, Z0 + (PLAT + 4.0) * S, 2.0 * S, 24.0 * S, (math.cos(a), math.sin(a)), 'pointed'))
-for k in range(4):
-    a = math.pi / 4 + k * math.pi / 2
-    x, y = TX + 8.2 * math.cos(a), TY + 8.2 * math.sin(a)
-    lathe(f'stairTurret{k}', M['vosgesLight'], [(1.9 * S, 0.0), (1.9 * S, 32.0 * S)], (0, 0, 0), segs=6, matrix=Matrix.Translation(P(x, y, PLAT)) @ Matrix.Rotation(a, 4, 'Z'))
-    for j in range(6):
-        b = a + math.pi / 6 + 2 * math.pi * j / 6         # the hexagon's faces, between its corners
-        for z in (PLAT + 3.0, PLAT + 17.0):
-            c = P(x + 1.7 * math.cos(b), y + 1.7 * math.sin(b), 0)
-            WIN.append((c.x, c.y, Z0 + z * S, 0.9 * S, 11.0 * S, (math.cos(b), math.sin(b)), 'rect'))
-    pinnacle(x, y, PLAT + 32.0, h=4.0, r=1.0)
-OT = PLAT + 34.0
-lathe('octagonTop', M['vosgesLight'], [(7.8 * S, 0.0), (7.8 * S, 1.0 * S)], (0, 0, 0), segs=8, matrix=Matrix.Translation(P(TX, TY, OT)) @ Matrix.Rotation(math.pi / 8, 4, 'Z'))
-lathe('spireCore', M['vosges'], [(5.6 * S, 0.0), (0.6 * S, 38.0 * S), (0.0, 39.0 * S)], (0, 0, 0), segs=8, matrix=Matrix.Translation(P(TX, TY, OT + 1.0)) @ Matrix.Rotation(math.pi / 8, 4, 'Z'))
-for tier in range(8):
-    r = 6.4 - 0.75 * tier
-    z = OT + 1.0 + 4.4 * tier
-    for k in range(8):
-        a = math.pi / 8 + 2 * math.pi * k / 8
-        x, y = TX + r * math.cos(a), TY + r * math.sin(a)
-        lathe(f'spireTurret{tier}_{k}', M['vosgesLight'], [(0.55 * S, 0.0), (0.55 * S, 2.6 * S)], P(x, y, z), segs=6)
-        pinnacle(x, y, z + 2.6, h=2.2, r=0.5)
-        rod(x, y, z + 2.6, TX + (r - 0.75) * math.cos(a), TY + (r - 0.75) * math.sin(a), z + 4.4, t=0.35)
-lathe('lantern', M['vosgesLight'], [(1.4 * S, 0.0), (1.4 * S, 3.0 * S), (0.0, 7.0 * S)], P(TX, TY, OT + 36.0), segs=8)
-rod(TX, TY, OT + 42.0, TX, TY, OT + 46.0, t=0.3)
-rod(TX - 1.0, TY, OT + 45.0, TX + 1.0, TY, OT + 45.0, t=0.3)
 
-# ------------------------------------------------------------------ the nave, aisles, flying buttresses, transept and apse
-block('nave', M['vosges'], -8.0, 8.0, BACK, 30.0, -0.3, 32.0)
-gable_roof('naveRoof', M['roofS'], -8.6 * S, 8.6 * S, (BACK + FY) * S, (30.0 + FY) * S, Z0 + 31.95 * S, 13.0 * S, over=0.0, along='y')
-for sx in (-1, 1):
-    xa, xb = sorted((sx * 8.0, sx * 20.0))
-    block(f'aisle{sx}', M['vosges'], xa, xb, BACK, 30.0, -0.3, 18.0)
-    bm = bmesh.new()
-    q = [(xa if sx > 0 else xb, BACK), (xb if sx > 0 else xa, BACK), (xb if sx > 0 else xa, 30.0), (xa if sx > 0 else xb, 30.0)]
-    zs = [24.0, 18.0, 18.0, 24.0]
-    add_prism(bm, [bm.verts.new(P(x, y, z)) for (x, y), z in zip(q, zs)], [bm.verts.new(P(x, y, z - 0.4)) for (x, y), z in zip(q, zs)])
-    finish(f'aisleRoof{sx}', bm, M['roofS'], smooth_sides=False)
-    for k in range(7):
-        y = BACK + 4.0 + 8.0 * k
-        pinnacle(sx * 20.5, y, 18.0, h=7.0, r=0.8)
-        rod(sx * 20.5, y, 22.0, sx * 8.5, y, 29.0, t=0.7)
-        c = P(sx * 20.05, y + 4.0, 0)
-        WIN.append((c.x, c.y, Z0 + 4.0 * S, 3.0 * S, 11.0 * S, (sx, 0), 'pointed'))
-        c = P(sx * 8.05, y + 4.0, 0)
-        WIN.append((c.x, c.y, Z0 + 20.5 * S, 3.0 * S, 10.0 * S, (sx, 0), 'pointed'))
-block('transept', M['vosges'], -25.0, 25.0, 30.0, 44.0, -0.3, 30.0)
-gable_roof('transeptRoof', M['roofS'], -25.6 * S, 25.6 * S, (30.0 + FY) * S, (44.0 + FY) * S, Z0 + 29.95 * S, 12.0 * S, over=0.0)
-for sx in (-1, 1):
-    c = P(sx * 25.05, 37.0, 0)
-    WIN.append((c.x, c.y, Z0 + 8.0 * S, 4.0 * S, 16.0 * S, (sx, 0), 'pointed'))
-lathe('crossingTower', M['vosges'], [(4.6 * S, 0.0), (4.6 * S, 10.0 * S)], (0, 0, 0), segs=8, matrix=Matrix.Translation(P(0.0, 37.0, 38.0)) @ Matrix.Rotation(math.pi / 8, 4, 'Z'))
-lathe('crossingRoof', M['roofS'], [(5.0 * S, 0.0), (0.0, 8.0 * S)], (0, 0, 0), segs=8, matrix=Matrix.Translation(P(0.0, 37.0, 48.0)) @ Matrix.Rotation(math.pi / 8, 4, 'Z'))
-block('choir', M['vosges'], -9.0, 9.0, 44.0, 54.0, -0.3, 26.0)
-lathe('apse', M['vosges'], [(9.0 * S, 0.0), (9.0 * S, 26.3 * S)], (0, 0, 0), segs=8, matrix=Matrix.Translation(P(0.0, 54.0, -0.3)) @ Matrix.Rotation(math.pi / 8, 4, 'Z'))
-gable_roof('choirRoof', M['roofS'], -9.5 * S, 9.5 * S, (44.0 + FY) * S, (54.0 + FY) * S, Z0 + 25.95 * S, 9.0 * S, over=0.0, along='y')
-lathe('apseRoof', M['roofS'], [(9.6 * S, 0.0), (0.0, 9.0 * S)], (0, 0, 0), segs=8, matrix=Matrix.Translation(P(0.0, 54.0, 26.0)) @ Matrix.Rotation(math.pi / 8, 4, 'Z'))
+XCOLS = ((-86.0, -64.0), (-58.0, -40.0), (40.0, 58.0), (64.0, 86.0))
+YROWS = ((-84.0, -64.0), (-58.0, -36.0), (-30.0, -8.0), (-2.0, 20.0), (26.0, 48.0), (54.0, 76.0))
+seed = 100
+for x0, x1 in XCOLS:
+    for y0, y1 in YROWS:
+        seed += 1
+        if (x0, y0) == (-58.0, -58.0):
+            continue
+        block(x0, y0, x1, y1, seed, False)
+for x0, y0, x1, y1, low in ((-34.0, -82.0, -7.0, -66.0, False), (7.0, -82.0, 34.0, -66.0, False), (-58.0, -44.0, -40.0, -36.0, False),
+                            (-36.0, -2.0, -27.0, 20.0, True), (-36.0, 26.0, -27.0, 40.0, True), (27.0, -2.0, 36.0, 20.0, True),
+                            (27.0, 26.0, 36.0, 40.0, True), (-34.0, 66.0, -15.0, 84.0, False), (15.0, 66.0, 34.0, 84.0, False)):
+    seed += 1
+    block(x0, y0, x1, y1, seed, low)
 
-# ------------------------------------------------------------------ Maison Kammerzell on the square: stone ground floor, carved timber frame, steep roof
-KX0, KX1, KY0, KY1 = -46.0, -34.0, -62.0, -48.0
-block('kammerzellBase', M['vosgesLight'], KX0, KX1, KY0, KY1, -0.3, 4.5)
-for x in (KX0 + 2.2, KX0 + 6.0, KX1 - 2.2):
-    c = P(x, KY0 - 0.05, 0)
-    DOORS.append((c.x, c.y, Z0 + 0.2 * S, 2.6 * S, 3.6 * S, (0, -1), 'round'))
-FL = (4.5, 7.6, 10.7, 13.8)
-for k in range(len(FL) - 1):
-    jet = 0.4 * (k + 1)
-    block(f'kammerzellFloor{k}', M['plaster'], KX0 - jet, KX1 + jet, KY0 - jet, KY1, FL[k], FL[k + 1])
-    for face, (ax, ay, bx, by, nx, ny) in enumerate(((KX0 - jet, KY0 - jet, KX1 + jet, KY0 - jet, 0, -1), (KX0 - jet, KY0 - jet, KX0 - jet, KY1, -1, 0))):
-        L = math.hypot(bx - ax, by - ay)
-        tx, ty = (bx - ax) / L, (by - ay) / L
-        for j in range(int(L / 1.0) + 1):
-            u = j * L / int(L / 1.0)
-            x, y = ax + tx * u + nx * 0.06, ay + ty * u + ny * 0.06
-            rod(x, y, FL[k], x, y, FL[k + 1], t=0.22)
-            if j % 2 == 0 and j + 1 <= int(L / 1.0):
-                x2, y2 = x + tx * L / int(L / 1.0), y + ty * L / int(L / 1.0)
-                c = P((x + x2) / 2 + nx * 0.02, (y + y2) / 2 + ny * 0.02, 0)
-                WIN.append((c.x, c.y, Z0 + (FL[k] + 1.0) * S, 0.7 * S, 1.4 * S, (nx, ny), 'rect'))
-        for z in (FL[k] + 0.1, FL[k] + 0.9, FL[k + 1] - 0.1):
-            rod(ax + nx * 0.06, ay + ny * 0.06, z, bx + nx * 0.06, by + ny * 0.06, z, t=0.24)
-top = FL[-1]
-jet = 1.2
-gable_roof('kammerzellRoof', M['roofS'], (KX0 - jet - 0.3) * S, (KX1 + jet + 0.3) * S, (KY0 - jet - 0.3 + FY) * S, (KY1 + FY) * S, Z0 + (top - 0.05) * S, 13.0 * S, over=0.0)
-for row, (z, n, ya, yb) in enumerate(((top + 1.2, 4, KY0 - 0.6, KY0 + 2.2), (top + 5.6, 3, KY0 + 1.8, KY0 + 4.4), (top + 8.4, 2, KY0 + 3.6, KY0 + 5.8))):
-    for j in range(n):
-        x = KX0 + (KX1 - KX0) * (j + 0.5) / n
-        block(f'kDormer{row}{j}', M['plaster'], x - 0.9, x + 0.9, ya, yb, z, z + 2.0)
-        gable_roof(f'kDormerRoof{row}{j}', M['roofS'], (x - 1.1) * S, (x + 1.1) * S, (ya - 0.2 + FY) * S, (yb + FY) * S, Z0 + (z + 1.95) * S, 1.0 * S, over=0.0, along='y')
-        c = P(x, ya - 0.05, 0)
-        WIN.append((c.x, c.y, Z0 + (z + 0.4) * S, 0.8 * S, 1.2 * S, (0, -1), 'rect'))
-finish('pinnacles', PIN, M['vosgesLight'], smooth_sides=False)
-finish('tracery', RODS, M['vosgesLight'], smooth_sides=False)
-glazed('windows', WIN, M['vosgesLight'], depth=0.3 * S)
-glazed('doors', DOORS, M['vosgesLight'], glass=M['door'], depth=0.3 * S)
-for k, (x, y, shirt) in enumerate(((-6.0, -60.0, 'red'), (8.0, -66.0, 'blue'), (20.0, -58.0, 'yellow'), (-24.0, -66.0, 'green'), (-14.0, -54.0, 'red'), (30.0, -68.0, 'blue'))):
-    c = P(x, y, 0)
-    person(f'p{k}', c.x, c.y, rng.random() * 6, shirt, z=Z0, scale=0.6)
+# the Maison Kammerzell: its stone arcade, three jettied storeys of carved timber and windows, its roof of dormers
+KX0, KX1, KY0, KD = -54.0, -38.0, -58.0, 11.0
+K.box('stone', KX0, KY0, KX1, KY0 + KD, -0.2, 4.4)
+for x in (-51.0, -46.0, -41.0):
+    K.opening('trim', x, KY0, 0.0, 3.4, 3.95, 0.0, -1.0, 'round', 0.24)
+    K.opening('glass', x, KY0, 0.0, 2.7, 3.6, 0.0, -1.0, 'round', 0.32)
+K.opening('trim', KX0, KY0 + 5.5, 0.0, 2.6, 3.6, -1.0, 0.0, 'round', 0.24)
+K.opening('door', KX0, KY0 + 5.5, 0.0, 1.9, 3.2, -1.0, 0.0, 'round', 0.32)
+for f in range(3):
+    j, zf = 0.4 * (f + 1), 4.4 + 3.0 * f
+    K.box('wCream', KX0 - j, KY0 - j, KX1, KY0 + KD, zf, zf + 3.0)
+    us = [16.0 * (k + 0.5) / 9 for k in range(9)]
+    timber(KX0 - j, KY0 - j, 0.0, -1.0, KX1 - KX0 + j, zf, 3.0, us)
+    K.relief('timber', KX0 - j, KY0 - j, 0.0, -1.0, -0.05, 0.3, [(0.0, zf), (KX1 - KX0 + j, zf), (KX1 - KX0 + j, zf + 0.35), (0.0, zf + 0.35)])
+    for u in us:
+        K.window(KX0 - j + u, KY0 - j, zf + 0.95, 1.05, 1.75, 0.0, -1.0, 'rect', frame='timber', glass='glass', sill=False, bars=True, depth=0.22)
+    side = [KD * (k + 0.5) / 4 for k in range(4)]
+    timber(KX0 - j, KY0 + KD, -1.0, 0.0, KD + j, zf, 3.0, side)
+    for u in side:
+        K.window(KX0 - j, KY0 + KD - u, zf + 0.95, 1.0, 1.7, -1.0, 0.0, 'rect', frame='timber', glass='glass', sill=False, bars=True, depth=0.22)
+KH = 4.4 + 9.0
+K.prism_x('tileA', KX0 - 1.6, KX1 + 0.3, [(KY0 - 1.6, KH - 0.1), (KY0 + KD + 0.4, KH - 0.1), (KY0 + 5.0, KH + 11.6)])
+K.prism_x('wCream', KX0 - 1.25, KX0 - 0.85, [(KY0 - 1.2, KH - 0.15), (KY0 + KD, KH - 0.15), (KY0 + 5.0, KH + 11.0)])
+for y, z in ((KY0 + 1.5, KH + 1.0), (KY0 + 5.0, KH + 1.0), (KY0 + 8.5, KH + 1.0), (KY0 + 3.2, KH + 4.6), (KY0 + 6.8, KH + 4.6), (KY0 + 5.0, KH + 8.0)):
+    K.window(KX0 - 1.25, y, z, 0.9, 1.4, -1.0, 0.0, 'rect', frame='timber', glass='glass', sill=False, bars=True, depth=0.22)
+for z, xs in ((KH + 1.2, (-51.5, -48.0, -44.5, -41.0)), (KH + 4.6, (-49.8, -46.0, -42.2)), (KH + 8.0, (-47.8, -44.2))):
+    for x in xs:
+        K.dormer(x, KY0 - 1.6 + (z - KH + 0.1) * 6.6 / 11.7, z, 1.3, 1.6, 0.0, -1.0, wall='timber', roof='tileA', glass='glass', out=0.9)
 
-R = Matrix.Rotation(math.radians(-32.0 + 12.0), 4, 'Z')
-for ob in set(bpy.data.objects) - BEFORE:
+# ------------------------------------------------------------------ people on the square, in Rue Mercière and the streets
+spots = []
+prr = random.Random(1440)
+for region, count in ((SQUARE, 46), ((-5.0, -82.0, 5.0, -63.0), 10), ((-39.0, -60.0, -36.5, -10.0), 5), ((-26.0, -12.0, -23.0, 40.0), 5),
+                      ((36.5, -60.0, 39.0, -10.0), 4)):
+    x0, y0, x1, y1 = region
+    placed = 0
+    while placed < count:
+        x, y = prr.uniform(x0, x1), prr.uniform(y0, y1)
+        if y > WF - 4.0 and abs(x) < WX + 3.0:
+            continue
+        spots.append((x, y))
+        placed += 1
+K.people(spots, PL.people_scale(exaggerate=1.5), seed=1439)
+
+# ------------------------------------------------------------------ finish
+MATS = {'stone': 'csStone', 'trim': 'csTrim', 'shade': 'csShade', 'glass': 'csGlass', 'door': 'csDoor', 'roof': 'csRoof', 'timber': 'csTimber',
+        'hTrim': 'csHTrim', 'grey': 'csGrey', 'tileA': 'csTileA', 'tileB': 'csTileB', 'slate': 'csSlate', 'wCream': 'cswCream',
+        'wOchre': 'cswOchre', 'wYellow': 'cswYellow', 'wGreen': 'cswGreen', 'wBlue': 'cswBlue', 'wWhite': 'cswWhite'}
+for key, bm in ROUND.items():
+    ob = finish(f'csRound{key}', bm, M[MATS[key]], smooth_all=True)
+    ob.data.set_sharp_from_angle(angle=math.radians(40.0))
+K.build({role: M[name] for role, name in MATS.items()}, name='cs')
+R = Matrix.Rotation(math.radians(-14.0), 4, 'Z')
+for ob in [ground] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
+
 render('strasbourg')

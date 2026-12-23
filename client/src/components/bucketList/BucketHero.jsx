@@ -43,7 +43,7 @@ const PERU_STAMP = 'stamp-cream-in-dark absolute left-0 top-[57%] block h-auto w
 // A fourth, blue, "Once in a lifetime" with a globe, on the paper under the tiger's foot (23 Dec
 // 2026, the user's wish: every page's prints with the daily landmark's mix of stamps), the ink the
 // others lack
-const LIFETIME_MARK = 'postmark-blue absolute right-[3%] top-[72%] block h-auto w-[24%] -rotate-6 lg:left-[52%] lg:right-auto lg:top-[80%] lg:w-[17%]';
+const LIFETIME_MARK = 'postmark-blue absolute right-[3%] top-[72%] block h-auto w-[24%] -rotate-6 lg:left-[57%] lg:right-auto lg:top-[71%] lg:w-[17%]';
 
 /**
  * The bucket list page's top (16 Dec 2026, the user's design): "One day, someday" between gold

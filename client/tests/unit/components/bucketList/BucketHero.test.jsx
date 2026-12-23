@@ -52,6 +52,13 @@ describe('BucketHero', () => {
     expect(peru.getAttribute('class')).toContain('lg:left-[-6%]');
     expect(peru.getAttribute('class')).toContain('stamp-cream-in-dark');
     expect(peru.querySelector('[class*="stroke-poster-green"]')).not.toBeNull();
+    // Bigger since 23 Dec 2026, and a blue "Once in a lifetime" under the tiger's foot, the ink the
+    // others lack (the user's wish: the daily landmark's mix of stamps)
+    expect(peru.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['w-[33%]', 'lg:w-[22%]']));
+    const lifetime = prints.querySelector('svg[data-bucket-postmark-lifetime]');
+    expect(lifetime.textContent).toContain('LIFETIME');
+    expect(lifetime.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['postmark-blue', 'right-[3%]', 'top-[72%]', 'lg:left-[57%]', 'lg:top-[71%]']));
+    expect(lifetime.querySelector('[data-postmark-middle="globe"]')).not.toBeNull();
     // The user's wish: no photo credits in the hero (its photos need none)
     expect(container.textContent).not.toMatch(/Photos?:/);
     expect(container.querySelectorAll('a')).toHaveLength(0);
