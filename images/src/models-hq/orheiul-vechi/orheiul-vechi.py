@@ -236,14 +236,15 @@ s = 9.0
 while s < ST_L[-1] - 9.0:
     x, y, tx, ty = st_at(s)
     w, dp = rng.uniform(7.5, 9.5), rng.uniform(4.8, 5.6)
-    a = math.atan2(ty, tx)
-    off = 2.3 + 2.8 + dp / 2
-    cx, cy = x - ty * off, y + tx * off
-    corners = [loc(cx, cy, a, u, v) for u in (-w / 2 - 1.0, w / 2 + 4.8) for v in (-dp / 2 - 3.0, dp / 2 + 1.5)]
-    if abs(x + 20.0) > 8.0 and all(PL.r(*c) < PL.reach - 2.5 and sample(RVS, *c) < -1.5 for c in corners):
-        HOUSES.append((cx, cy, a, w, dp, rng.random()))
+    for side in (1, -1):                                                                      # north of the street, else south of it
+        a = math.atan2(ty, tx) + (0.0 if side > 0 else math.pi)
+        off = 2.3 + 2.2 + dp / 2
+        cx, cy = x - ty * off * side, y + tx * off * side
+        corners = [loc(cx, cy, a, u, v) for u in (-w / 2 - 1.0, w / 2 + 4.8) for v in (-dp / 2 - 2.4, dp / 2 + (1.0 if side > 0 else 6.0))]
+        if abs(x + 20.0) > 8.0 and all(PL.r(*c) < PL.reach - 2.0 and sample(RVS, *c) < -1.0 for c in corners):
+            HOUSES.append((cx, cy, a, w, dp, rng.random(), side))
+            break
     s += rng.uniform(14.5, 17.0)
-print('HOUSES', len(HOUSES))
 
 # fields beyond the street, strips slanting out to the rim
 UX = X + 0.35 * (Y + 36.0)
@@ -254,6 +255,11 @@ FIELD = np.full(X.shape, -1)
 for k in range(len(CROPS)):
     FIELD = np.where(SOUTH & (UX > BND[k] + 0.6) & (UX < BND[k + 1] - 0.6), k, FIELD)
 FIELD = np.where(np.abs(UX - BND[4]) < 1.3, -2, FIELD)                                          # the farm track
+for cx, cy, a, w, dp, kind, side in HOUSES:
+    if side < 0:
+        U = (X - cx) * math.cos(a) + (Y - cy) * math.sin(a)
+        V = -(X - cx) * math.sin(a) + (Y - cy) * math.cos(a)
+        FIELD = np.where((U > -w / 2 - 2.0) & (U < w / 2 + 6.0) & (V > -dp / 2 - 3.0) & (V < dp / 2 + 8.5), -1, FIELD)
 FIELDF, VINEF = FIELD.astype(float), (FIELD == 4).astype(float)
 
 
@@ -316,7 +322,7 @@ def ground_picture():
     fill(img, inside & (n1 > 0.58), '#90ad62')
     fill(img, NOTCH, '#cfc7ae')
     # the village: yards, vegetable plots
-    for cx, cy, a, w, dp, _ in HOUSES:
+    for cx, cy, a, w, dp, _, _ in HOUSES:
         U = (X - cx) * math.cos(a) + (Y - cy) * math.sin(a)
         V = -(X - cx) * math.sin(a) + (Y - cy) * math.cos(a)
         fill(img, (U > -w / 2 - 1.2) & (U < w / 2 + 6.5) & (V > -dp / 2 - 2.6) & (V < dp / 2 + 1.2) & (n2 > 0.35), '#b3a47f')
@@ -706,7 +712,7 @@ def hip_roof(role, cx, cy, a, u0, v0, u1, v1, z, rise):
     bm.faces.new((c[3], c[2], c[1], c[0]))
 
 
-for n_, (cx, cy, a, w, dp, kind) in enumerate(HOUSES):
+for n_, (cx, cy, a, w, dp, kind, side) in enumerate(HOUSES):
     z0 = min(hg(*p) for p in rect(cx, cy, a, -w / 2, -dp / 2, w / 2, dp / 2))
     wall = 'blueW' if kind < 0.3 else 'lime'
     roof = 'reed' if kind > 0.72 else ('tin' if 0.55 < kind <= 0.72 else 'tile')
@@ -722,6 +728,8 @@ for n_, (cx, cy, a, w, dp, kind) in enumerate(HOUSES):
         K.window(*loc(cx, cy, a, u, -dp / 2), z0 + 1.0, 0.95, 1.15, fnx, fny, frame='blue', glass='glass', depth=0.2)
     K.window(*loc(cx, cy, a, 0.0, -dp / 2), z0 + 0.42, 0.95, 2.0, fnx, fny, frame='blue', glass='door', sill=False, bars=False, depth=0.2)
     K.window(*loc(cx, cy, a, w / 2, 0.0), z0 + 1.0, 0.9, 1.1, math.cos(a), math.sin(a), frame='blue', glass='glass', depth=0.2)
+    for u in (-w / 4, w / 4):
+        K.window(*loc(cx, cy, a, u, dp / 2), z0 + 1.0, 0.9, 1.1, -fnx, -fny, frame='blue', glass='glass', depth=0.2)
     ch = loc(cx, cy, a, w / 4, 0.6)
     K.box('lime', ch[0] - 0.3, ch[1] - 0.3, ch[0] + 0.3, ch[1] + 0.3, z0 + 3.5, z0 + 5.0)
     # the summer kitchen

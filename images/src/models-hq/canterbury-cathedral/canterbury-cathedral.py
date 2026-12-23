@@ -1,241 +1,390 @@
-# Canterbury Cathedral in the high-quality look (hq.py), laid out in metres and seen from the south-west, as
-# from the precincts' lawn: Bell Harry Tower over the crossing, with its corner turrets and its two stages of
-# tall lancets; the west front's two pinnacled towers and its great window; the south-west porch; the long
-# Perpendicular nave and its aisles under their low lead roofs behind battlements, the flying buttresses, the
-# western and eastern transepts and their small towers, the older choir under its steep roof, the Trinity
-# Chapel and the round Corona at the east end; the cathedral alone on its lawn, with trees and people.
+# Canterbury Cathedral in the high-quality look (hq.py, parts.py), laid out in metres (x east along the axis,
+# y north), its length drawn a little short to fit the tile. Bell Harry Tower over the crossing: two stages of
+# tall paired windows in Perpendicular panelling between octagonal corner turrets with their pinnacles. The two
+# west towers with their corner pinnacles, belfry windows and battlements, the great west window and the south
+# porch. The nave between its flying buttresses, traceried aisle and clerestory windows of dark glass between
+# stone mullions, battlements along the parapets, lead roofs. The western transepts with their great windows;
+# the long quire with its eastern transepts and their turrets; the Trinity Chapel's round east end and the
+# Corona beyond it. Caen stone in courses, its honey tone drifting with the weather. North of the nave the
+# Great Cloister round its garth, the Chapter House, and the Green Court; at the south-west Christ Church Gate
+# onto the Buttermarket. Grouped trees in the precinct, a ring of the city's medieval houses and roofs round
+# the edge, and visitors on the walks.
 # Run: blender -b --factory-startup -P canterbury-cathedral.py -- canterbury-cathedral-1024.png 1024 canterbury-cathedral.blend [samples]
-import os, sys
+import os, sys, random
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
+from parts import *
 
-setup(top='lawn')
-rng = random.Random(1834)
-M['cb'] = material('cbStone', '#dacfb7', 0.7, vary='#cbbfa5', vary_scale=22, bump=0.08, bump_scale=180)
-M['cbOld'] = material('cbStoneOld', '#cbbfa6', 0.74, vary='#bcaf95', vary_scale=22, bump=0.1, bump_scale=180)
-M['cbGlass'] = material('cbGlass', '#3b5578', 0.35, vary='#544a7c', vary_scale=60)
-M['cbShadow'] = material('cbShadow', '#4a443d', 0.9)
-M['walk'] = material('cbWalk', '#d8cdb8', 0.8, vary='#c9bda6', vary_scale=40, bump=0.15, bump_scale=400)
-M['herald'] = material('cbHerald', '#2f5aa0', 0.6)
-WALLS = [material(f'cbHouse{k}', c, 0.8, vary=c, vary_scale=30, bump=0.06, bump_scale=200) for k, c in enumerate(('#efe6d2', '#e6d2b2', '#f3ecdf', '#dcc6a4', '#ead9bf'))]
-ROOFS = [banded(material('cbTile', '#9c5a40', 0.7, vary='#8a4f38', vary_scale=14, bump=0.12, bump_scale=200), 'Z', 380.0, strength=0.25), M['slate']]
-
-S = 0.0176             # metres to the tile's units
-Z0 = G + 0.004
-XO = -1.5              # the cathedral's middle along its length
+setup(base=False)
+rng = random.Random(597)
+PL = Plan(0.0205, origin=(0.0, 0.0))
+S = PL.S
+K = Kit(PL)
 
 
-def P(x, y, z):
-    return Vector(((x + XO) * S, y * S, Z0 + z * S))
+def xy(s, d):
+    return s * 0.848 + d * 0.53, -s * 0.53 + d * 0.848
 
 
-def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0003):
-    return box(name, mat, P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), ((x1 - x0) * S, (y1 - y0) * S, (z1 - z0) * S), bevel=bevel)
+TH = math.radians(25.0)                                               # east runs back to the right, the south side faces the camera
+CT, SN = math.cos(TH), math.sin(TH)
+X0 = 68.0
 
 
-def cubes(bm, centre, size, rot=0.0):
-    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(centre) @ Matrix.Rotation(rot, 4, 'Z') @ Matrix.Diagonal((size[0], size[1], size[2], 1)))
+def P2(x, y):
+    return xy((x - X0) * CT - y * SN, (x - X0) * SN + y * CT)
 
 
-BEFORE = set(bpy.data.objects)
-WIN, DARK, PIN, BAT = [], [], bmesh.new(), bmesh.new()
+def N2(nx, ny):
+    return xy(nx * CT - ny * SN, nx * SN + ny * CT)
 
 
-def win(x, y, z, w, h, nrm, shape='pointed', dark=False):
-    c = P(x, y, 0)
-    (DARK if dark else WIN).append((c.x, c.y, Z0 + z * S, w * S, h * S, nrm, shape))
+def plan(px, py):
+    s, d = px * 0.848 - py * 0.53, px * 0.53 + py * 0.848
+    return X0 + s * CT + d * SN, -s * SN + d * CT
 
 
-def pinnacle(x, y, z, r, h):
-    """A stone pinnacle: a square shaft and its pointed top."""
-    cubes(PIN, P(x, y, z + h * 0.25 - 0.1), (2 * r * S, 2 * r * S, (h * 0.5 + 0.2) * S))
-    bmesh.ops.create_cone(PIN, cap_ends=True, segments=4, radius1=r * 1.3 * S, radius2=0.0, depth=h * 0.55 * S,
-                          matrix=Matrix.Translation(P(x, y, z + h * 0.5 + h * 0.275)) @ Matrix.Rotation(math.pi / 4, 4, 'Z'))
+# ------------------------------------------------------------------ materials
+def stone(name, base, vary):
+    """Caen stone: honey ashlar in courses, its tone drifting with the weather from patch to patch."""
+    return cavity(banded(material(name, base, 0.82, vary=vary, vary_scale=1.0 / (3.0 * S)), 'Z', 0.628 / (0.62 * S), strength=0.1), 0.02, 0.5)
 
 
-def parapet(x0, y0, x1, y1, z, t=0.7, ph=0.9, mh=1.1, mw=1.1, gap=0.9):
-    """A parapet along a wall's top from (x0, y0) to (x1, y1), and its merlons, sunk into what they sit on."""
-    L = math.hypot(x1 - x0, y1 - y0)
-    ux, uy = (x1 - x0) / L, (y1 - y0) / L
-    a = math.atan2(uy, ux)
-    cubes(BAT, P((x0 + x1) / 2, (y0 + y1) / 2, z - 0.1 + ph / 2), (L * S, t * S, ph * S), a)
-    n = max(1, int((L + gap) // (mw + gap)))
-    off = (L - (n * mw + (n - 1) * gap)) / 2
-    for k in range(n):
-        d = off + mw / 2 + k * (mw + gap)
-        cubes(BAT, P(x0 + ux * d, y0 + uy * d, z - 0.2 + ph + mh / 2), (mw * S, t * S, mh * S), a)
+M['cbStone'] = stone('cbStone', '#d6c69e', '#bba981')
+M['cbStone2'] = stone('cbStone2', '#c7b892', '#a99a76')
+M['cbStone3'] = stone('cbStone3', '#dfd0a9', '#c8b890')
+M['cbLead'] = material('cbLead', '#8f9394', 0.6, vary='#7c8182', vary_scale=1.0 / (3.0 * S), metallic=0.2)
+M['cbGlass'] = material('cbGlass', '#2b3035', 0.3)
+M['cbDark'] = material('cbDark', '#2a2724', 0.9)
+M['cbDoor'] = material('cbDoor', '#4e3524', 0.7, vary='#3f2a1c', vary_scale=1.0 / (0.3 * S))
+M['cbTile'] = material('cbTile', '#a4573a', 0.85, vary='#8e4a31', vary_scale=1.0 / (1.5 * S), bump=0.4, bump_scale=1.0 / (0.12 * S))
+M['cbTile2'] = material('cbTile2', '#8b4c37', 0.85, vary='#a35b3f', vary_scale=1.0 / (1.2 * S), bump=0.4, bump_scale=1.0 / (0.12 * S))
+M['cbRender'] = material('cbRender', '#ece3cf', 0.85, vary='#e0d6bf', vary_scale=1.0 / (2.0 * S))
+M['cbRender2'] = material('cbRender2', '#e6d29c', 0.85, vary='#dcc68f', vary_scale=1.0 / (2.0 * S))
+M['cbRender3'] = material('cbRender3', '#f1ece0', 0.85, vary='#e6dfcf', vary_scale=1.0 / (2.0 * S))
+M['cbBrick'] = banded(material('cbBrick', '#9a5944', 0.85, vary='#844a39', vary_scale=1.0 / (1.5 * S)), 'Z', 0.628 / (0.3 * S), strength=0.15)
+M['cbTimber'] = material('cbTimber', '#3b2e25', 0.8)
+M['cbTrim'] = material('cbTrim', '#f2efe6', 0.7)
+M['cbGold'] = material('cbGold', '#c9a23a', 0.35, metallic=0.7)
+M['cbBlue'] = material('cbBlue', '#2f4f86', 0.5)
+M['cbGrass'] = material('cbGrass', '#6d9a42', 0.9, vary='#5d8a38', vary_scale=1.0 / (2.5 * S), bump=0.6, bump_scale=1.0 / (0.08 * S))
+M['cbGravel'] = material('cbGravel', '#cdbf9f', 0.95, vary='#beb090', vary_scale=1.0 / (1.2 * S), bump=0.3, bump_scale=1.0 / (0.05 * S))
+M['cbPave'] = rubble('cbPave', '#c4b9a5', '#a2978a', 1.2, 0.8, S, vary='#b6ab97')
+M['cbCobble'] = rubble('cbCobble', '#8f877a', '#6c665c', 0.4, 0.3, S, vary='#807869')
+M['cbCut'] = material('cbCut', '#8a7258', 0.95, vary='#7c654d', vary_scale=1.0 / (1.0 * S))
+M['cbCrown'] = material('cbCrown', '#4b7a36', 0.85, vary='#3f6a2f', vary_scale=1.0 / (2.5 * S), bump=0.5, bump_scale=1.0 / (0.3 * S))
+M['cbTrunk'] = material('cbTrunk', '#5b4636', 0.85)
+M['cbIron'] = material('cbIron', '#2c2c2a', 0.5, metallic=0.6)
+M['cbLampGlass'] = material('cbLampGlass', '#f1e8c8', 0.4)
+
+# ------------------------------------------------------------------ the plan
+CATH = [(0.0, 10.5, -16.0, 16.0), (2.5, 9.0, -20.5, -16.0), (10.5, 56.0, -12.5, 12.5), (56.0, 68.0, -24.0, 24.0), (68.0, 112.0, -11.0, 11.0),
+        (90.0, 99.0, -21.0, 21.0), (112.0, 122.0, -10.0, 10.0)]
+CIRCLES = [(122.0, 0.0, 10.0), (133.5, 0.0, 5.4)]
+CLOISTER = (26.0, 54.0, 12.5, 40.0)
+GARTH = (31.0, 49.0, 17.5, 35.0)
+CHAPTER = (54.0, 72.0, 26.0, 37.0)
+GREEN = (50.0, 92.0, 46.0, 58.0)
+GATE = (23.0, 37.0, -49.0, -43.0)
+MARKET = (17.0, 43.0, -68.0, -49.0)
+PATHS = [[(30.0, -43.0), (18.0, -30.0), (6.0, -21.5)],
+         [(9.5, -18.0), (40.0, -18.0), (54.0, -28.5), (75.0, -28.5), (100.0, -25.5), (124.0, -15.5), (141.0, -6.0)],
+         [(30.0, -43.0), (62.0, -40.0), (100.0, -40.0)],
+         [(50.0, 44.0), (94.0, 44.0)]]
 
 
-def ring_parapet(x0, x1, y0, y1, z, t=0.7):
-    """Battlements round a rectangle's top: the long sides whole, the short ones between them."""
-    for y in (y0, y1):
-        parapet(x0 - t / 2, y, x1 + t / 2, y, z, t)
-    for x in (x0, x1):
-        parapet(x, y0 + t / 2, x, y1 - t / 2, z, t)
+def in_box(x, y, b, g=0.0):
+    return b[0] - g < x < b[1] + g and b[2] - g < y < b[3] + g
 
 
-def lean_to(name, x0, x1, y_out, y_in, z_out, z_in):
-    """An aisle's lead roof leaning on the nave's wall."""
-    bm = bmesh.new()
-    sec = [(y_out, z_out), (y_in, z_in), (y_in, z_out)]
-    add_prism(bm, [bm.verts.new(P(x0, y, z)) for y, z in sec], [bm.verts.new(P(x1, y, z)) for y, z in sec])
-    finish(name, bm, M['leadX'], smooth_sides=False)
+def near_cath(x, y, g):
+    return any(in_box(x, y, b, g) for b in CATH) or any(math.hypot(x - cx, y - cy) < r + g for cx, cy, r in CIRCLES)
 
 
-FLY = bmesh.new()
+def seg_dist(p, a, b):
+    ax, ay = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * ax + (p[1] - a[1]) * ay) / (ax * ax + ay * ay)))
+    return math.hypot(p[0] - a[0] - t * ax, p[1] - a[1] - t * ay)
 
 
-def flyer(x, y_pier, y_wall, z_pier, z_wall, thick=1.1):
-    """A flying buttress across from a pier's top to the clerestory: a straight top and a curved underside."""
-    top = [(y_pier, z_pier + 1.8), (y_wall, z_wall + 1.6)]
-    under = [(y_pier + (y_wall - y_pier) * t, z_pier + (z_wall - z_pier) * t - 2.2 * math.sin(math.pi * t)) for t in [j / 8 for j in range(8, -1, -1)]]
-    outline = top + under
-    add_prism(FLY, [FLY.verts.new(P(x - thick / 2, y, z)) for y, z in outline], [FLY.verts.new(P(x + thick / 2, y, z)) for y, z in outline])
+def on_path(x, y, w=1.8):
+    return any(seg_dist((x, y), a, b) < w for line in PATHS for a, b in zip(line, line[1:]))
 
 
-# ------------------------------------------------------------------ the nave and its aisles, from the west towers to the crossing
-NX0, NX1 = -68.0, -14.0
-NH, AH = 26.0, 14.0
-block('nave', M['cb'], NX0 - 0.5, NX1 + 0.5, -7.0, 7.0, 0.0, NH)
-gable_roof('naveRoof', M['leadX'], (NX0 + XO) * S, (NX1 + XO) * S, -7.0 * S, 7.0 * S, Z0 + (NH - 0.1) * S, 2.6 * S, over=0.0, along='x')
-for sy in (-1, 1):
-    parapet(NX0, sy * 7.0, NX1, sy * 7.0, NH)
-    block(f'aisle{sy}', M['cb'], NX0 - 0.5, NX1 + 0.5, *sorted((sy * 6.9, sy * 16.0)), 0.0, AH)
-    lean_to(f'aisleRoof{sy}', NX0, NX1, sy * 16.2, sy * 6.9, AH - 0.1, AH + 3.0)
-    parapet(NX0, sy * 16.0, NX1, sy * 16.0, AH)
-    bays = [NX0 + 4.0 + 6.0 * k for k in range(9)]
-    for x in bays:
-        win(x + 3.0, sy * 7.05, 16.6, 3.6, 7.6, (0, sy))
-        win(x + 3.0, sy * 16.05, 3.0, 3.6, 9.0, (0, sy))
-        block(f'pier{sy}{x:.0f}', M['cbOld'], x - 0.8, x + 0.8, *sorted((sy * 15.8, sy * 19.6)), 0.0, 15.6)
-        pinnacle(x, sy * 18.6, 15.5, 0.65, 5.5)
-        flyer(x, sy * 18.0, sy * 7.0, 13.2, 19.4)
-# the west front: the great window between the towers, its door, its battlements
-block('westFront', M['cb'], NX0 - 8.0, NX0 + 0.5, -6.2, 6.2, 0.0, 30.0)
-win(NX0 - 8.05, 0.0, 9.5, 9.0, 18.0, (-1, 0))
-win(NX0 - 8.05, 0.0, 0.0, 4.0, 7.6, (-1, 0), dark=True)
-parapet(NX0 - 8.0, -5.85, NX0 - 8.0, 5.85, 30.0)
-# the two west towers, pinnacled and battlemented
-TX0, TX1, TH = NX0 - 10.0, NX0, 40.0
-for sy in (-1, 1):
-    y0, y1 = sorted((sy * 6.0, sy * 16.6))
-    block(f'westTower{sy}', M['cb'], TX0, TX1, y0, y1, 0.0, TH)
-    ring_parapet(TX0, TX1, y0, y1, TH)
-    for cx in (TX0, TX1):
-        for cy in (y0, y1):
-            pinnacle(cx, cy, TH - 0.2, 0.8, 9.0)
-    for k, (z1, w) in enumerate(((12.0, 2.4), (24.0, 1.9), (36.0, 1.4))):
-        block(f'towerButtress{sy}{k}', M['cbOld'], TX0 - w, TX0 + 0.4, (y0 + y1) / 2 + sy * 5.3 - 0.9, (y0 + y1) / 2 + sy * 5.3 + 0.9, 0.0, z1)
-    yc = (y0 + y1) / 2
-    for u in (-2.3, 2.3):
-        win(TX0 - 0.05, yc + u, 27.0, 2.2, 10.0, (-1, 0), dark=True)
-        win(TX0 + 5.0 + u, sy * 16.65, 27.0, 2.2, 10.0, (0, sy), dark=True)
-    win(TX0 - 0.05, yc, 14.0, 3.0, 8.0, (-1, 0))
-    win(TX0 + 5.0, sy * 16.65, 14.0, 3.0, 8.0, (0, sy))
-# the south-west porch, the way in
-block('swPorch', M['cbOld'], -63.0, -55.0, -24.0, -15.6, 0.0, 17.0)
-ring_parapet(-63.0, -55.0, -24.0, -15.6, 17.0, t=0.6)
-win(-59.0, -24.05, 0.0, 3.6, 8.5, (0, -1), dark=True)
-for u in (-2.6, 2.6):
-    win(-59.0 + u, -24.05, 10.0, 1.2, 3.6, (0, -1), dark=True)
-for cx in (-63.0, -55.0):
-    pinnacle(cx, -24.0, 16.8, 0.6, 5.5)
+def kind(x, y):
+    if math.hypot(*P2(x, y)) > 57.0 and not in_box(x, y, MARKET):
+        return 'cobble'
+    if near_cath(x, y, 4.0) or in_box(x, y, MARKET) or in_box(x, y, CLOISTER) and not in_box(x, y, GARTH) or in_box(x, y, CHAPTER, 2.0):
+        return 'pave'
+    if in_box(x, y, GARTH):
+        return 'gravel' if abs(x - 40.0) < 0.9 or abs(y - 26.25) < 0.9 else 'grass'
+    if on_path(x, y):
+        return 'gravel'
+    return 'grass'
 
-# ------------------------------------------------------------------ the western transepts and Bell Harry Tower over the crossing
-CX0, CX1, CY = -14.0, 0.0, 30.0
-block('transept', M['cb'], CX0, CX1, -CY, CY, 0.0, NH)
-gable_roof('transeptRoof', M['leadY'], (CX0 + XO) * S, (CX1 + XO) * S, -CY * S, CY * S, Z0 + (NH - 0.1) * S, 2.6 * S, over=0.0, along='y')
-ring_parapet(CX0, CX1, -CY, CY, NH)
-for sy in (-1, 1):
-    win((CX0 + CX1) / 2, sy * (CY + 0.05), 7.0, 8.0, 16.0, (0, sy))
-    for cx in (CX0, CX1):
-        pinnacle(cx, sy * CY, NH - 0.2, 0.7, 7.0)
-    for x in (CX0 - 0.05, CX1 + 0.05):
-        for yy in (sy * 11.0, sy * 21.0):
-            win(x, yy, 13.0, 3.4, 9.0, (-1 if x < CX0 else 1, 0))
-BX, BH, BW = -7.0, 63.0, 6.0          # Bell Harry: its middle, its walls' height, its half width
-block('bellHarry', M['cb'], BX - BW, BX + BW, -BW, BW, 0.0, BH)
-block('bellHarryBand', M['cbOld'], BX - BW - 0.4, BX + BW + 0.4, -BW - 0.4, BW + 0.4, 44.6, 45.6, bevel=0)
-block('bellHarryBase', M['cbOld'], BX - BW - 0.4, BX + BW + 0.4, -BW - 0.4, BW + 0.4, 28.0, 29.0, bevel=0)
-ring_parapet(BX - BW, BX + BW, -BW, BW, BH, t=0.8)
-for cx in (BX - BW, BX + BW):
-    for cy in (-BW, BW):
-        cylinder(f'bhTurret{cx:.0f}{cy:.0f}', M['cb'], 1.6 * S, (BH + 4.0 - 24.0) * S, P(cx, cy, 24.0), segs=8)
-        lathe(f'bhTurretTop{cx:.0f}{cy:.0f}', M['cb'], [(1.9 * S, 0.0), (1.9 * S, 1.0 * S), (1.2 * S, 1.0 * S), (0.0, 9.0 * S)], P(cx, cy, BH + 3.9), segs=8)
-        lathe(f'bhTurretVane{cx:.0f}{cy:.0f}', M['gold'], [(0.35 * S, 0.0), (0.0, 1.4 * S)], P(cx, cy, BH + 12.8), segs=6)
-for nx, ny in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-    for u in (-2.4, 2.4):
-        x, y = (BX + nx * (BW + 0.05), u) if nx else (BX + u, ny * (BW + 0.05))
-        win(x, y, 30.0, 2.3, 13.5, (nx, ny))
-        win(x, y, 47.0, 2.3, 13.0, (nx, ny), dark=True)
-    for u in (-4.6, 0.0, 4.6):           # the thin buttresses panelling each face
-        x0, y0 = (BX + nx * BW, u) if nx else (BX + u, ny * BW)
-        bx, by = (0.8, 0.5) if nx else (0.5, 0.8)
-        block(f'bhRib{nx}{ny}{u:.0f}', M['cbOld'], x0 - bx, x0 + bx, y0 - by, y0 + by, 26.0, BH - 0.2, bevel=0)
 
-# ------------------------------------------------------------------ the choir, the eastern transepts and their towers, the Trinity Chapel and the Corona
-QX0, QX1, QH = 0.0, 60.0, 24.0
-block('choir', M['cbOld'], QX0 - 0.5, QX1, -6.5, 6.5, 0.0, QH)
-gable_roof('choirRoof', M['leadX'], (QX0 - 0.5 + XO) * S, (QX1 + XO) * S, -6.9 * S, 6.9 * S, Z0 + (QH - 0.1) * S, 8.5 * S, over=0.0, along='x')
-for sy in (-1, 1):
-    block(f'choirAisle{sy}', M['cbOld'], QX0 - 0.5, QX1, *sorted((sy * 6.4, sy * 13.0)), 0.0, 12.0)
-    lean_to(f'choirAisleRoof{sy}', QX0 - 0.5, QX1, sy * 13.2, sy * 6.4, 11.9, 15.0)
-    for x in [4.0 + 6.5 * k for k in range(9)]:
-        if 20.0 < x < 34.0:
-            continue
-        win(x, sy * 6.55, 16.4, 2.2, 5.6, (0, sy), shape='round')
-        win(x, sy * 13.05, 3.0, 2.2, 6.0, (0, sy), shape='round')
-    # St Anselm's and St Andrew's towers, beside the eastern transepts
-    y0, y1 = sorted((sy * 13.0, sy * 19.0))
-    block(f'chapelTower{sy}', M['cbOld'], 14.0, 20.0, y0, y1, 0.0, 22.0)
-    pyramid(f'chapelTowerRoof{sy}', M['lead'], P(17.0, (y0 + y1) / 2, 0).x, P(17.0, (y0 + y1) / 2, 0).y, Z0 + 21.9 * S, 6.6 * S, 6.0 * S)
-    win(17.0, sy * 19.05, 12.0, 1.8, 5.0, (0, sy), shape='round')
-block('eastTransept', M['cbOld'], 23.0, 33.0, -24.0, 24.0, 0.0, 22.0)
-gable_roof('eastTransepteRoof', M['leadY'], (23.0 + XO) * S, (33.0 + XO) * S, -24.4 * S, 24.4 * S, Z0 + 21.9 * S, 7.5 * S, over=0.0, along='y')
-for sy in (-1, 1):
-    for k, yy in enumerate((-1, 1)):
-        win(28.0 + yy * 2.4, sy * 24.05, 6.0, 2.0, 7.0, (0, sy), shape='round')
-    WIN.append((P(28.0, sy * 24.05, 0).x, P(28.0, sy * 24.05, 0).y, Z0 + 15.0 * S, 3.4 * S, 3.4 * S, (0, sy), 'round'))
-cylinder('trinityApse', M['cbOld'], 6.5 * S, QH * S, P(QX1, 0.0, 0.0), segs=24)
-lathe('trinityApseRoof', M['lead'], [(6.9 * S, 0.0), (0.0, 8.5 * S)], P(QX1, 0.0, QH - 0.1), segs=24)
-cylinder('ambulatory', M['cbOld'], 13.0 * S, 12.0 * S, P(QX1, 0.0, 0.0), segs=32)
-lathe('ambulatoryRoof', M['lead'], [(13.3 * S, 0.0), (6.4 * S, 3.2 * S)], P(QX1, 0.0, 11.9), segs=32)
-for k in range(7):
-    a = math.radians(-75 + 25 * k)
-    win(QX1 + 13.05 * math.cos(a), 13.05 * math.sin(a), 3.0, 2.0, 6.0, (math.cos(a), math.sin(a)))
-    win(QX1 + 6.55 * math.cos(a), 6.55 * math.sin(a), 15.0, 1.6, 6.0, (math.cos(a), math.sin(a)))
-cylinder('corona', M['cbOld'], 6.5 * S, 20.0 * S, P(73.5, 0.0, 0.0), segs=24)
-lathe('coronaRoof', M['lead'], [(6.4 * S, 0.0), (0.0, 3.0 * S)], P(73.5, 0.0, 19.9), segs=24)
-for k in range(16):
-    a = 2 * math.pi * k / 16
-    cubes(BAT, P(73.5 + 6.3 * math.cos(a), 6.3 * math.sin(a), 20.4), (1.1 * S, 0.7 * S, 1.2 * S), a + math.pi / 2)
-for k in range(5):
-    a = math.radians(-60 + 30 * k)
-    win(73.5 + 6.55 * math.cos(a), 6.55 * math.sin(a), 8.0, 1.8, 7.0, (math.cos(a), math.sin(a)))
+KINDS = ['grass', 'gravel', 'pave', 'cobble', 'cut']
+MATS = [M['cbGrass'], M['cbGravel'], M['cbPave'], M['cbCobble'], M['cbCut']]
+ground_tile(lambda x, y: 0.0, MATS, lambda z, nzv, x, y: KINDS.index(kind(*plan(x / S, y / S))),
+            rings=200, segs=720, side=lambda z, x, y: KINDS.index('cut'), side_rows=4)
 
-finish('pinnacles', PIN, M['cb'], smooth_sides=False)
-finish('battlements', BAT, M['cb'], smooth_sides=False)
-finish('flyers', FLY, M['cbOld'], smooth_sides=False)
-glazed('windows', WIN, M['cb'], glass=M['cbGlass'], depth=0.35 * S)
-windows('openings', M['cbShadow'], DARK, depth=0.3 * S)
 
-# ------------------------------------------------------------------ the precincts: walks round the cathedral, the lawn, trees
-slab('walkSouth', M['walk'], rect(P(-10.0, -22.0, 0).x, P(-10.0, -22.0, 0).y, 120.0 * S, 7.0 * S), Z0 - 0.002, Z0 + 0.15 * S)
-slab('walkWest', M['walk'], rect(P(-83.0, 0.0, 0).x, P(-83.0, 0.0, 0).y, 8.0 * S, 40.0 * S), Z0 - 0.002, Z0 + 0.15 * S)
-for j, (x, y, h) in enumerate(((-30.0, -46.0, 13.0), (-2.0, -50.0, 12.0), (30.0, -44.0, 14.0), (52.0, -36.0, 12.0), (-18.0, -42.0, 11.0),
-                                (40.0, 40.0, 14.0), (10.0, 44.0, 13.0), (-40.0, 40.0, 13.0), (66.0, 30.0, 12.0))):
-    c = P(x, y, 0.0)
-    tree(f'tree{j}', c.x, c.y, h=h * S, r=4.6 * S, mat='leaf' if j % 2 else 'leafDark', z=Z0)
-for j in range(22):
-    if j < 12:
-        x, y = rng.uniform(-62.0, 40.0), rng.uniform(-24.5, -19.5)
+# ------------------------------------------------------------------ helpers in the plan
+def rect(x0, x1, y0, y1):
+    return [P2(x0, y0), P2(x1, y0), P2(x1, y1), P2(x0, y1)]
+
+
+def lb(role, x0, x1, y0, y1, z0, z1):
+    K.solid(role, rect(x0, x1, y0, y1), z0, z1)
+
+
+def battlements(x0, x1, y0, y1, z, role='stone'):
+    K.merlons(rect(x0, x1, y0, y1), z, closed=True, w=0.8, h=1.1, step=1.5, depth=0.45, role=role)
+
+
+def gable(role, x0, x1, y0, y1, z0, rise, along_x, courses, over=0.3, lip=0.06):
+    """A roof over a box, its ridge along x or y, in courses (lead sheets or tiles)."""
+    bm = K.bm(role)
+    if along_x:
+        prof = coursed_profile(y0 - over, y1 + over, z0 - 0.1, 0.5 * (y0 + y1), z0 + rise, courses, lip=lip)
+        add_prism(bm, [bm.verts.new(PL.p(*P2(x0 - over, b), z)) for b, z in prof], [bm.verts.new(PL.p(*P2(x1 + over, b), z)) for b, z in prof])
     else:
-        x, y = rng.uniform(-60.0, 50.0), rng.uniform(-48.0, -30.0)
-    c = P(x, y, 0.0)
-    person(f'p{j}', c.x, c.y, rng.random() * 6, ('red', 'blue', 'yellow', 'green', 'white')[j % 5], z=c.z, scale=1.3)
+        prof = coursed_profile(x0 - over, x1 + over, z0 - 0.1, 0.5 * (x0 + x1), z0 + rise, courses, lip=lip)
+        add_prism(bm, [bm.verts.new(PL.p(*P2(a, y0 - over), z)) for a, z in prof], [bm.verts.new(PL.p(*P2(a, y1 + over), z)) for a, z in prof])
 
-R = Matrix.Rotation(math.radians(20.0), 4, 'Z')
-for ob in set(bpy.data.objects) - BEFORE:
-    ob.matrix_world = R @ ob.matrix_world
-render('canterbury-cathedral')
+
+def prism_x(role, x0, x1, prof):
+    """A solid along x from a profile of (y, z) points."""
+    bm = K.bm(role)
+    add_prism(bm, [bm.verts.new(PL.p(*P2(x0, b), z)) for b, z in prof], [bm.verts.new(PL.p(*P2(x1, b), z)) for b, z in prof])
+
+
+def tracery(x, y, nx, ny, z, w, h, lights, transoms=1, frame='stone2'):
+    """A traceried window: dark glass behind stone mullions and transoms under a pointed head."""
+    K.window(x, y, z, w, h, nx, ny, shape='pointed', frame=frame, glass='glass', sill=True, bars=False, depth=0.5)
+    for i in range(1, lights):
+        u = -w / 2 + i * w / lights
+        K.relief('stone', x, y, nx, ny, -0.1, 0.12, [(u - 0.08, z), (u + 0.08, z), (u + 0.08, z + h * 0.8), (u - 0.08, z + h * 0.8)])
+    for j in range(1, transoms + 1):
+        zt = z + h * 0.72 * j / (transoms + 1)
+        K.relief('stone', x, y, nx, ny, -0.1, 0.12, [(-w / 2, zt), (w / 2, zt), (w / 2, zt + 0.16), (-w / 2, zt + 0.16)])
+
+
+def strip(role, x, y, nx, ny, w, z0, z1, d=0.22):
+    K.relief(role, x, y, nx, ny, -0.1, d, [(-w / 2, z0), (w / 2, z0), (w / 2, z1), (-w / 2, z1)])
+
+
+TURRETS = []
+
+
+def turret(x, y, r, z0, z1, spire_h, mat_role='stone3'):
+    """An octagonal turret with its crocketed pinnacle."""
+    TURRETS.append((x, y, r, z0, z1, spire_h, mat_role))
+
+
+def face_points(x0, x1, y0, y1, face):
+    """The two ends of a box's face and its outward normal in the plan: face is '-y', '+y', '-x' or '+x'."""
+    if face == '-y':
+        return (x0, y0), (x1, y0), (0.0, -1.0)
+    if face == '+y':
+        return (x1, y1), (x0, y1), (0.0, 1.0)
+    if face == '-x':
+        return (x0, y1), (x0, y0), (-1.0, 0.0)
+    return (x1, y0), (x1, y1), (1.0, 0.0)
+
+
+def along(face_ends, t):
+    (ax, ay), (bx, by) = face_ends
+    return ax + (bx - ax) * t, ay + (by - ay) * t
+
+
+# ------------------------------------------------------------------ the west towers, the west front and the south porch
+for ya, yb in ((-16.0, -5.5), (5.5, 16.0)):
+    lb('stone2', 0.0, 10.5, ya, yb, -0.3, 44.0)
+    for z in (14.0, 27.5, 39.0):
+        K.band('stone', rect(0.0, 10.5, ya, yb), z, z + 0.45, 0.22)
+    battlements(0.0, 10.5, ya, yb, 44.0)
+    for face in ('-x', '-y' if ya < 0 else '+y'):
+        a, b, (nu, nv) = face_points(0.0, 10.5, ya, yb, face)
+        if face == '+y':
+            a, b, (nu, nv) = (0.0, ya), (10.5, ya), (0.0, -1.0)       # the north tower shows the camera its south side
+        n = N2(nu, nv)
+        for t in (0.09, 0.91):                                        # angle buttresses, stepping in
+            K.buttress(*P2(*along((a, b), t)), *n, 1.6, 1.9, 38.0, steps=3, role='stone2', z0=-0.3)
+        for k in range(1, 8):                                         # Perpendicular panelling on the middle stage
+            strip('stone', *P2(*along((a, b), 0.12 + 0.76 * k / 8)), *n, 0.26, 14.4, 27.5)
+        K.relief('stone', *P2(*along((a, b), 0.5)), *n, -0.1, 0.22, [(-4.0, 20.6), (4.0, 20.6), (4.0, 20.9), (-4.0, 20.9)])
+        tracery(*P2(*along((a, b), 0.5)), *n, 16.0, 2.4, 3.8, 2)
+        for t in (0.36, 0.64):                                        # the belfry's tall paired openings
+            K.window(*P2(*along((a, b), t)), 28.6, 1.6, 9.0, *n, shape='pointed', frame='stone', glass='dark', sill=True, bars=False, depth=0.6)
+        if face == '-x' and ya < 0:
+            K.portal(*P2(0.0, -10.75), 0.0, 2.2, 4.6, -1.0 * 0 - 1.0, 0.0, orders=2) if False else None
+    for cx, cy in ((0.0, ya), (10.5, ya), (10.5, yb), (0.0, yb)):
+        turret(cx, cy, 1.25, 36.0, 47.5, 5.5)
+lb('stone', 0.0, 10.5, -5.5, 5.5, -0.3, 27.0)
+battlements(0.0, 10.5, -5.5, 5.5, 27.0)
+wx, wy = N2(-1.0, 0.0)
+tracery(*P2(0.0, 0.0), wx, wy, 8.6, 7.0, 13.5, 5, 2)
+K.portal(*P2(0.0, 0.0), 0.0, 3.2, 6.0, wx, wy, orders=3, shape='pointed', frame='stone2', inner='shade', door='door', step=0.35)
+lb('stone2', 2.5, 9.0, -20.5, -16.0, -0.3, 10.0)                       # the south-west porch, the way in
+battlements(2.5, 9.0, -20.5, -16.0, 10.0)
+px_, py_ = N2(0.0, -1.0)
+K.portal(*P2(5.75, -20.5), 0.0, 3.0, 5.4, px_, py_, orders=3, shape='pointed', frame='stone3', inner='shade', door='door', step=0.3)
+for cx in (2.5, 9.0):
+    turret(cx, -20.5, 0.6, 8.0, 11.0, 2.4)
+
+# ------------------------------------------------------------------ the nave: clerestory, aisles, flying buttresses
+NAVE0, NAVE1 = 10.5, 56.0
+BAYS = 7
+DIV = [NAVE0 + (NAVE1 - NAVE0) * k / BAYS for k in range(BAYS + 1)]
+lb('stone', NAVE0, NAVE1, -6.0, 6.0, -0.3, 24.0)
+K.merlons([P2(NAVE0, -6.0), P2(NAVE1, -6.0)], 24.0, closed=False, w=0.8, h=1.1, step=1.5, depth=0.45, role='stone')
+K.merlons([P2(NAVE1, 6.0), P2(NAVE0, 6.0)], 24.0, closed=False, w=0.8, h=1.1, step=1.5, depth=0.45, role='stone')
+gable('lead', NAVE0, NAVE1, -6.0, 6.0, 24.0, 2.6, True, 3, over=-0.2, lip=0.04)
+for sgn in (-1.0, 1.0):
+    lb('stone', NAVE0, NAVE1, *sorted((sgn * 6.0, sgn * 12.5)), -0.3, 13.0)
+    prism_x('lead', NAVE0, NAVE1, [(sgn * 12.2, 12.6), (sgn * 6.0, 12.6), (sgn * 6.0, 15.6), (sgn * 12.2, 13.1)])
+K.merlons([P2(NAVE0, -12.5), P2(NAVE1, -12.5)], 13.0, closed=False, w=0.8, h=1.0, step=1.5, depth=0.45, role='stone')
+sx_, sy_ = N2(0.0, -1.0)
+for k in range(BAYS):
+    xc = 0.5 * (DIV[k] + DIV[k + 1])
+    tracery(*P2(xc, -12.5), sx_, sy_, 3.0, 3.8, 7.8, 3, 1)
+    tracery(*P2(xc, -6.0), sx_, sy_, 16.2, 3.4, 6.2, 3, 1)
+for x in DIV[1:-1]:
+    K.buttress(*P2(x, -12.5), sx_, sy_, 1.3, 1.8, 13.8, steps=2, role='stone2', z0=-0.3)
+    TURRETS.append((*plan(*P2(x, -13.4)), 0.5, 13.8, 14.4, 3.0, 'stone2'))
+    flyer = [(-13.4, 14.4), (-13.4, 16.2), (-6.0, 21.8), (-6.0, 19.9)]
+    flyer += [(-6.0 - 7.4 * t, 19.9 - 5.5 * t - 1.5 * math.sin(math.pi * t)) for t in (0.2, 0.4, 0.6, 0.8)]
+    prism_x('stone2', x - 0.4, x + 0.4, flyer)
+    strip('stone', *P2(x, -6.0), sx_, sy_, 0.7, 15.6, 24.0, 0.3)
+
+# ------------------------------------------------------------------ Bell Harry Tower over the crossing
+lb('stone3', 56.0, 68.0, -6.0, 6.0, 20.0, 61.0)
+for z in (27.0, 43.6, 60.2):
+    K.band('stone', rect(56.0, 68.0, -6.0, 6.0), z, z + 0.5, 0.25)
+battlements(56.0, 68.0, -6.0, 6.0, 61.0, 'stone3')
+for face in ('-y', '-x'):
+    a, b, (nu, nv) = face_points(56.0, 68.0, -6.0, 6.0, face)
+    n = N2(nu, nv)
+    for z0, z1 in ((27.5, 43.6), (44.1, 60.2)):
+        for t in (0.3, 0.7):
+            tracery(*P2(*along((a, b), t)), *n, z0 + 1.6, 1.9, z1 - z0 - 3.2, 2, 2, frame='stone3')
+        for t in (0.13, 0.5, 0.87):                                   # the panelling between and beside them
+            strip('stone3', *P2(*along((a, b), t)), *n, 0.4, z0, z1, 0.3)
+        K.relief('stone3', *P2(*along((a, b), 0.5)), *n, -0.1, 0.25, [(-5.4, z0 + 0.6), (5.4, z0 + 0.6), (5.4, z0 + 1.0), (-5.4, z0 + 1.0)])
+for cx, cy in ((56.0, -6.0), (68.0, -6.0), (68.0, 6.0), (56.0, 6.0)):
+    turret(cx, cy, 1.55, 24.0, 62.4, 6.8)
+gable('lead', 56.0, 68.0, -6.0, 6.0, 61.0, 0.6, True, 1, over=-0.3, lip=0.02)
+
+# ------------------------------------------------------------------ the western transepts
+for sgn in (-1.0, 1.0):
+    y0, y1 = sorted((sgn * 6.0, sgn * 24.0))
+    lb('stone', 56.0, 68.0, y0, y1, -0.3, 24.0)
+    K.band('stone', rect(56.0, 68.0, y0, y1), 12.5, 12.9, 0.18)
+    battlements(56.0, 68.0, y0, y1, 24.0)
+    gable('lead', 56.0, 68.0, y0, y1, 24.0, 2.3, False, 2, over=-0.2, lip=0.04)
+    yo = y0 if sgn < 0 else y1
+    for cx in (56.0, 68.0):
+        turret(cx, yo, 1.15, 20.0, 28.5, 4.2)
+tracery(*P2(62.0, -24.0), sx_, sy_, 5.2, 8.2, 15.5, 5, 2)
+for cx in (56.0, 68.0):
+    K.buttress(*P2(cx + (1.0 if cx < 60 else -1.0), -24.0), sx_, sy_, 1.4, 1.8, 22.0, steps=3, role='stone2', z0=-0.3)
+tracery(*P2(56.0, -15.0), wx, wy, 9.0, 3.4, 8.5, 3, 1)
+
+# ------------------------------------------------------------------ the quire, its aisles and eastern transepts
+lb('stone', 68.0, 112.0, -6.0, 6.0, -0.3, 21.0)
+gable('lead', 68.0, 112.0, -6.0, 6.0, 21.0, 6.5, True, 5, over=0.3, lip=0.05)
+K.band('stone', rect(68.0, 112.0, -6.0, 6.0), 20.4, 21.0, 0.3)
+for sgn in (-1.0, 1.0):
+    lb('stone', 68.0, 112.0, *sorted((sgn * 6.0, sgn * 11.0)), -0.3, 12.0)
+    prism_x('lead', 68.0, 112.0, [(sgn * 11.3, 11.7), (sgn * 6.0, 11.7), (sgn * 6.0, 14.6), (sgn * 11.3, 12.2)])
+for k in range(8):
+    x = 70.5 + k * 5.4
+    if 88.0 < x < 101.0:
+        continue
+    for off in (-0.85, 0.85):
+        K.window(*P2(x + off, -6.0), 14.0, 1.1, 4.4, sx_, sy_, shape='pointed', frame='stone2', glass='glass', sill=True, bars=False)
+    K.window(*P2(x, -11.0), 3.6, 1.7, 5.2, sx_, sy_, shape='round', frame='stone2', glass='glass', sill=True, bars=False)
+    K.buttress(*P2(x + 2.7, -11.0), sx_, sy_, 1.1, 1.3, 12.2, steps=2, role='stone2', z0=-0.3)
+for sgn in (-1.0, 1.0):
+    y0, y1 = sorted((sgn * 11.0, sgn * 21.0))
+    lb('stone', 90.0, 99.0, y0, y1, -0.3, 19.0)
+    gable('tile2', 90.0, 99.0, y0, y1, 19.0, 5.6, False, 6, over=0.3, lip=0.07)
+    yo = y0 if sgn < 0 else y1
+    for cx in (90.0, 99.0):
+        turret(cx, yo, 1.2, 14.0, 24.5, 4.0)
+for x in (92.2, 94.5, 96.8):
+    for z in (4.2, 11.6):
+        K.window(*P2(x, -21.0), z, 1.2, 5.2, sx_, sy_, shape='round', frame='stone2', glass='glass', sill=True, bars=False)
+
+# ------------------------------------------------------------------ the Trinity Chapel, its round east end, and the Corona
+lb('stone', 112.0, 122.0, -10.0, 10.0, -0.3, 20.0)
+APSE = [(122.0 + 10.0 * math.cos(a), 10.0 * math.sin(a)) for a in [math.pi * (k / 12 - 0.5) for k in range(13)]]
+K.solid('stone', [P2(x, y) for x, y in APSE], -0.3, 20.0)
+K.band('stone', [P2(x, y) for x, y in APSE] + [P2(112.0, 10.0), P2(112.0, -10.0)], 19.4, 20.0, 0.3)
+gable('lead', 112.0, 122.0, -10.0, 10.0, 20.0, 6.5, True, 5, over=0.3, lip=0.05)
+bm = K.bm('lead')
+rim = [bm.verts.new(PL.p(*P2(122.0 + 10.4 * math.cos(math.atan2(y, x - 122.0)), 10.4 * math.sin(math.atan2(y, x - 122.0))), 19.9)) for x, y in APSE]
+apex = bm.verts.new(PL.p(*P2(122.0, 0.0), 26.5))
+for a, b in zip(rim, rim[1:]):
+    bm.faces.new((a, b, apex))
+for x in (114.5, 119.5):
+    tracery(*P2(x, -10.0), sx_, sy_, 5.0, 2.4, 9.0, 2, 1)
+for k in range(1, 12):
+    a = math.pi * (k / 12 - 0.5)
+    nu, nv = math.cos(a), math.sin(a)
+    x, y = 122.0 + 10.0 * nu, 10.0 * nv
+    n = N2(nu, nv)
+    if k < 7:
+        K.buttress(*P2(x, y), *n, 1.1, 1.6, 19.6, steps=2, role='stone2', z0=-0.3)
+    if k < 6:
+        ta = math.pi * ((k + 0.5) / 12 - 0.5)
+        tracery(*P2(122.0 + 10.0 * math.cos(ta), 10.0 * math.sin(ta)), *N2(math.cos(ta), math.sin(ta)), 5.0, 2.2, 9.0, 2, 1)
+cx_, cy_ = 133.5, 0.0
+lathe('corona', M['cbStone'], [(5.4 * S, -0.3 * S), (5.4 * S, 19.0 * S)], PL.p(*P2(cx_, cy_), 0.0), segs=32)
+lathe('coronaBand', M['cbStone2'], [(5.62 * S, 18.2 * S), (5.62 * S, 18.8 * S)], PL.p(*P2(cx_, cy_), 0.0), segs=32)
+CIRC = [P2(cx_ + 5.4 * math.cos(2 * math.pi * k / 16), cy_ + 5.4 * math.sin(2 * math.pi * k / 16)) for k in range(16)]
+K.merlons(CIRC, 19.0, closed=True, w=0.8, h=1.0, step=1.5, depth=0.4, role='stone')
+for k in range(5):
+    a = math.radians(-100.0 + 30.0 * k)
+    K.window(*P2(cx_ + 5.4 * math.cos(a), 5.4 * math.sin(a)), 6.0, 1.3, 6.5, *N2(math.cos(a), math.sin(a)), shape='pointed', frame='stone2', glass='glass',
+             sill=True, bars=False)
+
+# ------------------------------------------------------------------ the Great Cloister, the Chapter House
+x0, x1, y0, y1 = CLOISTER
+g0, g1, h0, h1 = GARTH
+for bx0, bx1, by0, by1, face in ((x0, x1, y0, h0, '+y'), (x0, x1, h1, y1, '-y'), (x0, g0, h0, h1, '+x'), (g1, x1, h0, h1, '-x')):
+    lb('stone2', bx0, bx1, by0, by1, -0.3, 8.6)
+    gable('lead', bx0, bx1, by0, by1, 8.6, 1.8, face in ('+y', '-y'), 2, over=0.25, lip=0.04)
+    a, b, (nu, nv) = face_points(bx0, bx1, by0, by1, face)
+    if face == '+y':
+        a, b = (g0, by1), (g1, by1)
+    elif face == '-y':
+        a, b = (g1, by0), (g0, by0)
+    n = N2(nu, nv)
+    L = math.hypot(b[0] - a[0], b[1] - a[1])
+    for k in range(int(L / 3.6)):
+        t = (k + 0.5) / int(L / 3.6)
+        K.opening('shade', *P2(*along((a, b), t)), 0.8, 2.6, 4.4, *n, 'pointed', 0.7)
+lb('stone', *CHAPTER, -0.3, 18.0)
+gable('lead', *CHAPTER, 18.0, 4.6, True, 4, over=0.3, lip=0.05)
+tracery(*P2(CHAPTER[0], 31.5), wx, wy, 5.5, 6.0, 10.0, 5, 2)
+for x in (58.0, 63.0, 68.0):
+    tracery(*P2(x, CHAPTER[2]), sx_, sy_, 6.0, 2.2, 8.0, 2, 1)
+
+# ------------------------------------------------------------------ Christ Church Gate onto the Buttermarket
+lb('stone2', *GATE, -0.3, 12.5)
+K.merlons([P2(GATE[0], GATE[2]), P2(GATE[1], GATE[2])], 12.5, closed=False, w=0.7, h=1.0, step=1.3, depth=0.4, role='stone3')
+K.portal(*P2(30.0, GATE[2]), 0.0, 4.8, 7.2, sx_, sy_, orders=3, shape='pointed', frame='stone3', inner='shade', door='door', step=0.3)
+for x in (26.8, 33.2):
+    K.portal(*P2(x, GATE[2]), 0.0, 1.5, 3.4, sx_, sy_, orders=1, shape='pointed', frame='stone3', inner='shade', door='door', step=0.25)
+    K.window(*P2(x, GATE[2]), 8.4, 1.4, 2.6, sx_, sy_, shape='pointed', frame='stone3', glass='glass', sill=True, bars=False)
+K.opening('dark', *P2(30.0, GATE[2]), 8.3, 1.5, 3.2, sx_, sy_, 'pointed', 0.5)
+for k in range(10):                                                   # the frieze of painted shields
+    x = 24.6 + k * 1.2
+    K.relief('gold' if k % 2 else 'blue', *P2(x, GATE[2]), sx_, sy_, -0.1, 0.18, [(-0.3, 7.6), (0.3, 7.6), (0.3, 8.1), (0.0, 7.35), (-0.3, 8.1)][:3] + [(0.0, 7.35), (-0.3, 8.1)])
+for k in range(1, 12):
+    strip('stone3', *P2(GATE[0] + (GATE[1] - GATE[0]) * k / 12, GATE[2]), sx_, sy_, 0.2, 9.0, 12.4, 0.18)
+for x in (23.6, 36.4):
+    turret(x, GATE[2] - 0.6, 1.9, -0.3, 16.5, 3.2)

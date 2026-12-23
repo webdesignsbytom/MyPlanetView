@@ -57,12 +57,12 @@ FRAME = math.atan2(N2(1.0, 0.0)[1], N2(1.0, 0.0)[0])                 # the u axi
 # ------------------------------------------------------------------ materials: brick in long courses, a different batch on each part
 def brick(name, base, vary):
     """Brick in long low Roman courses: the courses' shadow lines, and the tone drifting from patch to patch."""
-    return cavity(banded(material(name, base, 0.86, vary=vary, vary_scale=1.0 / (2.2 * S)), 'Z', 0.628 / (0.42 * S), strength=0.18), 0.02, 0.45)
+    return cavity(banded(material(name, base, 0.86, vary=vary, vary_scale=1.0 / (2.2 * S)), 'Z', 0.628 / (0.42 * S), strength=0.38), 0.02, 0.45)
 
 
-M['rvBrick'] = brick('rvBrick', '#a8714f', '#8a563a')
-M['rvBrick2'] = brick('rvBrick2', '#b5805c', '#98633f')
-M['rvBrick3'] = brick('rvBrick3', '#98634a', '#7c4c35')
+M['rvBrick'] = brick('rvBrick', '#ad7752', '#85513a')
+M['rvBrick2'] = brick('rvBrick2', '#b8835e', '#935f3e')
+M['rvBrick3'] = brick('rvBrick3', '#9c664b', '#774832')
 M['rvTrim'] = cavity(material('rvTrim', '#8a573d', 0.85, vary='#7b4d36', vary_scale=1.0 / (1.5 * S), bump=0.2, bump_scale=1.0 / (0.1 * S)), 0.02, 0.5)
 M['rvTile'] = material('rvTile', '#b55e3a', 0.8, vary='#9e5133', vary_scale=1.0 / (1.8 * S), bump=0.4, bump_scale=1.0 / (0.12 * S))
 M['rvTile2'] = material('rvTile2', '#a65639', 0.8, vary='#bf6a44', vary_scale=1.0 / (1.2 * S), bump=0.4, bump_scale=1.0 / (0.12 * S))
@@ -245,7 +245,7 @@ K.band('trim', oct_pts(RD), 19.2, 19.6, 0.15)
 FD = RD * math.cos(math.pi / 8)
 for k in range(8):
     ang = math.pi / 8 + k * math.pi / 4
-    K.buttress(*P2(RD * math.cos(ang), RD * math.sin(ang)), *N2(math.cos(ang), math.sin(ang)), 1.0, 0.5, 7.8, steps=1, role='trim2', z0=19.4)
+    K.buttress(*P2(RD * math.cos(ang), RD * math.sin(ang)), *N2(math.cos(ang), math.sin(ang)), 1.0, 0.5, 27.2, steps=1, role='trim2', z0=19.4)
     side = k * math.pi / 4
     nu, nv = math.cos(side), math.sin(side)
     nx, ny = N2(nu, nv)
@@ -425,6 +425,12 @@ CYPRESSES = [nf(-23.0, 6.0), nf(23.0, 6.0), (-1.0, 35.0), (3.0, 32.0), (26.0, 17
 for u, v in CYPRESSES:
     if inside(u, v, 3.0) and not blocked(u, v, -1.0):
         cypress(u, v, rng.uniform(11.0, 14.5), rng.uniform(1.2, 1.6))
+for gu in range(-40, 41, 6):                                         # clumps of shrubs about the lawns
+    for gv in range(-40, 41, 6):
+        u, v = gu + rng.uniform(-2.0, 2.0), gv + rng.uniform(-2.0, 2.0)
+        if rng.random() < 0.5 and inside(u, v, 3.0) and kind(u, v) == 'grass' and not blocked(u, v, 1.5):
+            for _ in range(3):
+                CROWNS.append((PL.p(*P2(u + rng.uniform(-1.2, 1.2), v + rng.uniform(-1.2, 1.2)), 0.7), rng.uniform(0.9, 1.4) * S, 0.85))
 blob_cloud('pineCrowns', M['rvPine'], CROWNS, subdivisions=2)
 blob_cloud('cypresses', M['rvCypress'], CYPRESS, subdivisions=2)
 

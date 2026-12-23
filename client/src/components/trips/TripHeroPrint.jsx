@@ -2,6 +2,7 @@ import React from 'react';
 // Components
 import CountryStamp from '@/components/common/CountryStamp';
 import Postmark from '@/components/common/Postmark';
+import { tripPostmarkFor } from '@/utils/trips/tripPostmark';
 // Styles: the deckle-edged prints
 import '@/styles/prints.css';
 
@@ -17,16 +18,10 @@ import '@/styles/prints.css';
  * the print is the column's whole width, so the stamps stay inside its corners there: hanging past
  * it, the postmark made the page 4px wider than the screen.
  */
-// Since 23 Dec 2026 (the user's wish: the daily landmark's mix of stamps, different per page) the
-// postmark goes by the photo's country, so trips don't all wear the same one: a green "Bon voyage",
-// a blue "Air mail" or a brown "The great adventure"; the stamp stays orange, which reads on any photo
-const TRIP_POSTMARKS = [
-  { top: 'BON', bottom: 'VOYAGE', middle: 'ship', ink: 'postmark-green' },
-  { top: 'AIR', bottom: 'MAIL', middle: 'plane', ink: 'postmark-blue' },
-  { top: 'THE GREAT', bottom: 'ADVENTURE', middle: 'mountains', ink: 'postmark-brown' },
-];
-export const tripPostmarkFor = (code) => TRIP_POSTMARKS[[...(code ?? '')].reduce((sum, char) => sum + char.charCodeAt(0), 0) % TRIP_POSTMARKS.length];
-
+// Since 23 Dec 2026 (the user's wish: the daily landmark's mix of stamps) the postmark goes by the
+// photo's country (utils/trips/tripPostmark.js); the stamp stays orange, which reads on any photo. Both
+// hang half off the print, over its top and its foot (as the daily landmark's do), where they read on a
+// busy photo: up and down, not sideways, so the page grows no wider on a phone
 function TripHeroPrint({ photo, tripTitle }) {
   const postmark = tripPostmarkFor(photo.countryCode);
   return (
@@ -50,7 +45,7 @@ function TripHeroPrint({ photo, tripTitle }) {
         middle={postmark.middle}
         waves
         aria-hidden='true'
-        className={`${postmark.ink} absolute right-0 top-0 block h-auto w-[38%] -rotate-6 sm:right-[-4%]`}
+        className={`${postmark.ink} absolute right-0 top-[-5%] block h-auto w-[38%] -rotate-6 sm:right-[-4%]`}
         data-trip-hero-postmark={postmark.bottom.toLowerCase()}
       />
       {photo.countryCode ? (
@@ -59,7 +54,7 @@ function TripHeroPrint({ photo, tripTitle }) {
           code={photo.countryCode}
           ink='orange'
           rotate={-8}
-          className='stamp-cream-in-dark absolute bottom-[-4%] left-0 block h-auto w-[36%] sm:left-[-4%]'
+          className='stamp-cream-in-dark absolute bottom-[-10%] left-0 block h-auto w-[36%] sm:left-[-4%]'
           data-trip-hero-stamp={photo.countryCode}
         />
       ) : null}

@@ -928,7 +928,7 @@ class _Mountain:
         # the ridges: a main crest, bent, its summit off-centre and a shoulder summit along it, and spurs
         # (arêtes) branching off it to both sides, each kinked, falling to the foot; the faces fall from
         # every ridge and meet in couloirs between them
-        slope = height / (0.55 * radius)
+        slope = height / (0.7 * radius)
         ua = rng.uniform(0.0, 2 * math.pi)
         ux, uy = math.cos(ua), math.sin(ua)
         main = []
@@ -957,10 +957,14 @@ class _Mountain:
                 bx, by, bh = x0 + (x1 - x0) * frac, y0 + (y1 - y0) * frac, h0 + (h1 - h0) * frac
                 side = -side
                 a = math.atan2(uy, ux) + side * (math.pi / 2 + rng.uniform(-0.55, 0.55))
-                L = radius * rng.uniform(0.5, 0.85)
+                L = radius * rng.uniform(0.65, 1.0)
                 kink = (bx + 0.5 * L * math.cos(a), by + 0.5 * L * math.sin(a), bh * rng.uniform(0.45, 0.6))
                 a += rng.uniform(-0.45, 0.45)
-                tip = (kink[0] + 0.5 * L * math.cos(a), kink[1] + 0.5 * L * math.sin(a), 0.05 * height)
+                tx, ty = kink[0] + 0.5 * L * math.cos(a), kink[1] + 0.5 * L * math.sin(a)
+                far = math.hypot(tx - cx, ty - cy) / (0.95 * radius)
+                if far > 1.0:                                             # kept inside the mountain's foot
+                    tx, ty = cx + (tx - cx) / far, cy + (ty - cy) / far
+                tip = (tx, ty, 0.05 * height)
                 seg((bx, by, bh), kink, n)
                 seg(kink, tip, n + 1)
                 n += 2
@@ -992,7 +996,8 @@ class _Mountain:
             crest += 0.05 * H * ((1.0 - abs(_nz(a * 9.0, i, sd + 50.0))) ** 2 - 0.45) * sst(0.15, 0.4, crest / H)   # towers and notches
             w = 0.012 + 0.02 * sst(-0.2, 0.3, _nz(a * 5.0, i, sd + 51.0))
             p = d if d > w else d * d / (2 * w) + w / 2                   # the crest rounded under its snow
-            rib = 0.28 * _nz(a / self.R * 1.2 * self.ribs, d * 3.0, sd + 52.0 + i) + 0.12 * _nz(a * 40.0, d * 8.0, sd + 53.0 + i)
+            rib = (0.28 * _nz(a / self.R * 1.2 * self.ribs + 2.0 * d, d * 7.0, sd + 52.0 + i) * (0.6 + 0.8 * sst(-0.3, 0.3, _nz(a * 3.0, d * 3.0, sd + 55.0 + i)))
+                   + 0.12 * _nz(a * 40.0, d * 12.0, sd + 53.0 + i))       # ribs that branch and fade down the face, never even stripes
             gully = max(0.0, 1.0 - 4.0 * abs(_nz(a / self.R * 1.7 * self.ribs, d * 1.5, sd + 54.0 + i))) ** 2 * sst(0.03, 0.12, d)
             z = crest - slope * p * (1.25 - 0.45 * sst(0.0, 0.35, p)) * (1.0 - rib) - 0.07 * H * gully
             if z > best:

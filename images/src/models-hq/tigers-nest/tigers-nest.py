@@ -11,7 +11,7 @@
 # woods, crosses the stream on a roofed bridge, passes the chorten and the tall white flags, and climbs
 # the face in flights to the monastery; strings of prayer flags hang across the gorge. Blue pines,
 # their crowns irregular clumps of drooping needles, stand in woods with ragged edges, grassy clearings
-# and rock knolls between. The cliff is drawn far lower than it is and the monastery larger; the
+# and outcrops of grey rock on knolls between, and on the top. The cliff is drawn far lower than it is and the monastery larger; the
 # people half as large again as life.
 # Run: blender -b --factory-startup -P tigers-nest.py -- tigers-nest-1024.png 1024 tigers-nest.blend [samples]
 import os, sys, random
@@ -179,10 +179,8 @@ DP = np.hypot(GX - FALL_X, GY - POOL_Y)
 H = H - 3.5 * (1.0 - sstep(1.5, 8.0, DS)) * (D < -6.0)
 H = np.where(DP < 11.0, np.minimum(H, PZ + 5.0 * sstep(5.0, 11.0, DP)), H)
 H = 1.0 + (H - 1.0) * (1.0 - sstep(REACH - 30.0, REACH - 3.0, np.hypot(GX - OX, GY - OY)))
-# 0 forest floor, 1 rock, 2 the trail, 3 water, 4 scree, 5 the clearings' grass
+# 0 the grass and the forest floor, 1 rock, 2 the trail, 3 water, 4 scree
 ZONE = np.zeros(GX.shape, np.int8)
-ZONE[(D < -9.0) & (WOODS < -0.12)] = 5
-ZONE[(D < -9.0) & (WOODS < -0.5)] = 1
 ZONE[(D > 11.0) & (D < 30.0) & (FPg > 0.2)] = 1
 ZONE[(D > -9.0) & (D < 0.0) & (FPg > 0.08)] = 4
 ZONE[DT < 1.7] = 2
@@ -201,17 +199,16 @@ def ground(X, Y):
     return float(H[j, i] * (1 - a) * (1 - b) + H[j, i + 1] * a * (1 - b) + H[j + 1, i] * (1 - a) * b + H[j + 1, i + 1] * a * b)
 
 
-GROUND_MATS = [material('tnFloor', '#66703f', 0.92, vary='#5a6438', vary_scale=120, bump=0.4, bump_scale=900), GRANITE,
+GROUND_MATS = [material('tnFloor', '#717c43', 0.92, vary='#646f3c', vary_scale=120, bump=0.4, bump_scale=900), GRANITE,
                material('tnTrail', '#a8916c', 0.9, vary='#9c855f', vary_scale=120),
                material('tnWater', '#7b9fa8', 0.45, emission=('#8fb0b8', 0.08)),
-               material('tnScree', '#8c857b', 0.92, vary='#7c766d', vary_scale=80, bump=0.6, bump_scale=600),
-               material('tnMeadow', '#7a8547', 0.92, vary='#6e7a41', vary_scale=120, bump=0.4, bump_scale=900)]
+               material('tnScree', '#8c857b', 0.92, vary='#7c766d', vary_scale=80, bump=0.6, bump_scale=600)]
 
 
 def pick(z, nz, x, y):
     j, i = at(x / S + OX, y / S + OY)
     zone = int(ZONE[j, i])
-    return 1 if zone in (0, 4, 5) and nz < 0.7 else zone
+    return 1 if zone in (0, 4) and nz < 0.7 and D[j, i] < 34.0 else zone        # the top stays grass: its rock is outcrops
 
 
 land = ground_tile(lambda x, y: ground(x / S + OX, y / S + OY) * S, GROUND_MATS, pick, rings=360, segs=1150)
@@ -426,16 +423,22 @@ for k in range(0, len(STREAM) - 3, 3):                                          
     r = rng.uniform(0.8, 2.0)
     z = ground(x, y)
     bmesh.ops.create_icosphere(ROCKS, subdivisions=1, radius=r * S, matrix=Matrix.Translation(PL.p(x, y, z + r * 0.1)) @ Matrix.Diagonal((1.0, 0.8, 0.55, 1.0)))
-n_rocks = 0
-for _ in range(900):                                                            # boulders on the clearings' knolls
-    x, y = rng.uniform(-REACH, REACH), rng.uniform(OY - REACH, OY - 10.0)
-    if PL.r(x, y) > REACH - 8.0 or y - FY(x) > -10.0 or WOODS[at(x, y)] > -0.45:
+OUTCROPS = []
+for _ in range(3000):                                                           # rock outcrops in the clearings, on the slope and the top
+    x, y = rng.uniform(-REACH, REACH), rng.uniform(OY - REACH, OY + REACH)
+    d = y - FY(x)
+    if (PL.r(x, y) > REACH - 12.0 or -10.0 < d < 34.0 or WOODS[at(x, y)] > -0.45 or math.hypot(x - FALL_X, y - POOL_Y) < 16.0
+            or float(line_dist(x, y, TRAIL)) < 6.0 or float(line_dist(x, y, STREAM)) < 6.0 or any(math.hypot(x - ox, y - oy) < 20.0 for ox, oy in OUTCROPS)):
         continue
-    r = rng.uniform(1.0, 3.0)
-    z = ground(x, y)
-    bmesh.ops.create_icosphere(ROCKS, subdivisions=1, radius=r * S, matrix=Matrix.Translation(PL.p(x, y, z + r * 0.15)) @ Matrix.Rotation(rng.uniform(0, 6.3), 4, 'Z') @ Matrix.Diagonal((1.2, 0.9, 0.6, 1.0)))
-    n_rocks += 1
-    if n_rocks >= 50:
+    OUTCROPS.append((x, y))
+    for _ in range(rng.randint(4, 7)):
+        bx, by = x + rng.uniform(-5.0, 5.0), y + rng.uniform(-4.0, 4.0)
+        r = rng.uniform(1.4, 3.6)
+        z = ground(bx, by)
+        geom = bmesh.ops.create_icosphere(ROCKS, subdivisions=2, radius=r * S, matrix=Matrix.Translation(PL.p(bx, by, z - 0.3 * r)) @ Matrix.Rotation(rng.uniform(0, 6.3), 4, 'Z') @ Matrix.Diagonal((1.3, 1.0, 0.75, 1.0)))
+        for v in geom['verts']:
+            v.co += Vector((rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.12), rng.uniform(-0.1, 0.1))) * r * S
+    if len(OUTCROPS) >= 24:
         break
 finish('tnBoulders', ROCKS, GRANITE, smooth_sides=False)
 

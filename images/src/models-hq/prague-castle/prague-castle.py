@@ -113,8 +113,8 @@ def soft(name, base, spots, rough):
     return mat
 
 
-M['pcStone'] = cavity(weathered('pcStone', '#7c766d', ((6.0, 1.0, 0.45, 0.6, '#655f58'), (5.0, 2.0, 0.5, 0.64, '#948d82'), (8.0, 3.0, 0.52, 0.66, '#6f7068')),
-                                '#4f4a45', 0.85), 0.9 * S, 0.5)
+M['pcStone'] = cavity(weathered('pcStone', '#958f84', ((6.0, 1.0, 0.45, 0.6, '#827c72'), (5.0, 2.0, 0.5, 0.64, '#a59e91'), (8.0, 3.0, 0.52, 0.66, '#8b8c84')),
+                                '#6a645d', 0.85), 0.9 * S, 0.5)
 M['pcTrim'] = weathered('pcTrim', '#948e84', ((5.0, 4.0, 0.46, 0.62, '#857f75'),), '#6a655e', 0.8)
 M['pcShade'] = material('pcShade', '#2c2926', 0.9)
 M['pcGlass'] = material('pcGlass', '#3a4552', 0.25, vary='#45505e', vary_scale=1.0 / (3.0 * S))
@@ -149,9 +149,9 @@ M['pcLeafC'] = material('pcLeafC', '#3f6a36', 0.85, vary='#37602f', vary_scale=1
 M['pcBark'] = material('pcBark', '#5d4b3c', 0.9)
 M['pcGrass'] = soft('pcGrass', '#79994b', ((10.0, 21.0, 0.45, 0.6, '#6b8b42'), (8.0, 22.0, 0.52, 0.66, '#87a556')), 0.9)
 M['pcPave'] = soft('pcPave', '#b4ac9f', ((6.0, 23.0, 0.46, 0.62, '#a8a093'), (5.0, 24.0, 0.52, 0.66, '#c0b8ab')), 0.85)
-M['pcCobble'] = soft('pcCobble', '#9d958a', ((5.0, 25.0, 0.46, 0.62, '#91897e'),), 0.85)
-M['pcSoil'] = soft('pcSoil', '#8c7656', ((5.0, 26.0, 0.46, 0.62, '#7f6a4c'),), 0.95)
-M['pcVine'] = soft('pcVine', '#557a32', ((4.0, 27.0, 0.46, 0.62, '#4a6e2c'),), 0.85)
+M['pcCobble'] = soft('pcCobble', '#8f877c', ((5.0, 25.0, 0.46, 0.62, '#857d72'),), 0.85)
+M['pcSoil'] = soft('pcSoil', '#7a6a4c', ((5.0, 26.0, 0.46, 0.62, '#706146'),), 0.95)
+M['pcVine'] = soft('pcVine', '#4c6e2e', ((4.0, 27.0, 0.46, 0.62, '#43642a'),), 0.85)
 M['pcGravel'] = soft('pcGravel', '#cbbfa6', ((4.0, 28.0, 0.46, 0.62, '#bfb39a'),), 0.9)
 
 # ------------------------------------------------------------------ the hill
@@ -211,7 +211,7 @@ def pick(z, nz, x, y):
         return 3
     if h > H - 0.25:
         return 1
-    if h < 0.25 and Y < -40.0:
+    if h < 0.25 and Y < -40.0 and X > -90.0:
         return 2
     if on_path(X, Y):
         return 5
@@ -661,6 +661,17 @@ for y0, y1 in ((-66.0, -51.0), (-84.0, -70.0), (-104.0, -88.0)):
             continue
         town_block(x0, y0, x1, y1, seed)
 
+# the west wing closing the courtyards, seen across the west slope
+KC.box('palace', -80.9, 10.0, -74.0, 44.0, -0.2, 10.0)
+KC.hip('tileP', -80.9, 10.0, -74.0, 44.0, 10.0, 3.6, over=0.4)
+KC.relief('rustic', -80.9, 44.0, -1.0, 0.0, -0.05, 0.15, [(0.0, -0.2), (34.0, -0.2), (34.0, 4.6), (0.0, 4.6)])
+KC.relief('palTrim', -80.9, 44.0, -1.0, 0.0, -0.05, 0.4, [(-0.2, 9.5), (34.2, 9.5), (34.2, 10.1), (-0.2, 10.1)])
+for k in range(9):
+    y = 10.0 + 34.0 * (k + 0.5) / 9
+    KC.opening('palTrim', -80.9, y, 1.0, 1.7, 2.8, -1.0, 0.0, 'round', 0.2)
+    KC.opening('glass', -80.9, y, 1.15, 1.3, 2.4, -1.0, 0.0, 'round', 0.3)
+    KC.window(-80.9, y, 5.6, 1.3, 2.5, -1.0, 0.0, 'rect', frame='palTrim', glass='glass', sill=True, hood='cornice', bars=True, depth=0.24)
+
 # a Gothic tower of the Lesser Town: its slate pyramid roof and four corner spirelets
 KT.box('wWhite', 42.0, -84.0, 50.0, -76.0, -0.2, 30.0)
 for z in (10.0, 20.0):
@@ -702,20 +713,21 @@ turned('copper', PL, -2.5, -80.5, 40.0, [(4.4, 0.0), (4.6, 1.4), (3.4, 3.4), (1.
 LEAVES = ('LeafA', 'LeafB', 'LeafC')
 blobs = {key: [] for key in LEAVES}
 trr = random.Random(872)
-GROUPS = [(-52.0, -18.0, 7.0), (-36.0, -28.0, 6.0), (-14.0, -17.0, 6.5), (-46.0, -38.0, 6.0), (6.0, -30.0, 6.0), (-64.0, -27.0, 5.0), (16.0, -16.0, 4.5),
-          (-92.0, 8.0, 8.0), (-90.0, 34.0, 8.0), (-60.0, 60.0, 10.0), (-30.0, 64.0, 10.0), (4.0, 62.0, 9.0), (36.0, 62.0, 10.0), (66.0, 58.0, 9.0),
-          (86.0, 30.0, 8.0), (88.0, 6.0, 7.0), (-92.0, -22.0, 6.0), (-104.0, -40.0, 4.0)]
+GROUPS = [(-56.0, -20.0, 10.0), (-34.0, -30.0, 9.0), (-12.0, -19.0, 7.0), (-50.0, -40.0, 8.0), (6.0, -32.0, 7.0), (-70.0, -32.0, 8.0), (18.0, -17.0, 5.0),
+          (-24.0, -42.0, 6.0), (-98.0, 22.0, 12.0), (-100.0, -4.0, 10.0), (-90.0, 44.0, 10.0), (-96.0, -28.0, 8.0), (-96.0, -56.0, 9.0), (-104.0, -76.0, 6.0),
+          (-72.0, -46.0, 6.0), (-60.0, 60.0, 10.0), (-30.0, 64.0, 10.0), (4.0, 62.0, 9.0), (36.0, 62.0, 10.0), (66.0, 58.0, 9.0), (86.0, 30.0, 8.0),
+          (88.0, 6.0, 7.0), (92.0, 50.0, 8.0)]
 for gx, gy, spread in GROUPS:
     leaf = trr.choice(LEAVES)
-    for _ in range(int(spread * 1.6)):
+    for _ in range(int(spread * 2.0)):
         a, d = trr.uniform(0, 2 * math.pi), spread * math.sqrt(trr.random())
         x, y = gx + d * math.cos(a), gy + d * math.sin(a)
-        if PL.r(x, y) > PL.reach - 6.0 or rect_gap(PLAT, x, y) < 3.0:
-            continue
-        r = trr.uniform(2.6, 3.8)
         ground = hill(x, y)
+        if PL.r(x, y) > PL.reach - 6.0 or rect_gap(PLAT, x, y) < 3.0 or in_vineyard(x, y, ground) or y < -46.0 and x > -88.0:
+            continue
+        r = trr.uniform(3.2, 4.6)
         z = ground + 1.2 + r * 0.7
-        blobs[leaf].append((PL.p(x, y, z), r * S, 0.82))
+        blobs[leaf].append((PL.p(x, y, z), r * S, 0.78))
         KT.box('bark', x - 0.3, y - 0.3, x + 0.3, y + 0.3, ground - 0.4, z - r * 0.5)
 for key in LEAVES:
     blob_cloud('pc' + key, M['pc' + key], blobs[key], subdivisions=2)
@@ -724,7 +736,7 @@ for key in LEAVES:
 spots, lifted = [], []
 prr = random.Random(873)
 for region, count, up in (((-21.0, -9.0, 22.0, 3.0), 18, True), ((49.0, 0.0, 71.0, 11.0), 6, True), ((50.0, -9.5, 66.0, -8.6), 5, True),
-                          ((-80.0, 5.0, -58.0, 15.0), 5, True), ((-100.0, -69.5, 100.0, -67.0), 8, False), ((-100.0, -87.5, 100.0, -85.0), 8, False),
+                          ((-73.0, 5.0, -58.0, 15.0), 5, True), ((-100.0, -69.5, 100.0, -67.0), 8, False), ((-100.0, -87.5, 100.0, -85.0), 8, False),
                           ((-60.0, -109.0, 60.0, -105.0), 8, False)):
     x0, y0, x1, y1 = region
     for _ in range(count):

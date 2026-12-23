@@ -34,8 +34,6 @@ M['suRock'] = material('suRock', '#7a6a5c', 0.9, vary='#665849', vary_scale=40, 
 M['suCoral'] = material('suCoral', '#c4b9a6', 0.9, vary='#b3a894', vary_scale=18, bump=0.9, bump_scale=220)
 M['suSoil'] = material('suSoil', '#a8987e', 0.95, vary='#9a8a71', vary_scale=20, bump=0.6, bump_scale=300)
 M['suPath'] = material('suPath', '#c9bea8', 0.95, vary='#beb39c', vary_scale=20, bump=0.4, bump_scale=300)
-M['suSide1'] = material('suSide1', '#e4e0d8', 0.9, vary='#d9d5cc', vary_scale=20, bump=0.4, bump_scale=300)
-M['suSide2'] = material('suSide2', '#a59c8e', 0.95, vary='#988f82', vary_scale=20, bump=0.4, bump_scale=300)
 M['suCactus'] = cavity(material('suCactus', '#6d8752', 0.75, vary='#7b955c', vary_scale=30, bump=0.4, bump_scale=200), 0.02, 0.5)
 M['suSpines'] = material('suSpines', '#d8cfae', 0.9)
 M['suConeSalt'] = cavity(material('suConeSalt', '#e6e2d8', 0.9, vary='#d6d1c5', vary_scale=60, bump=1.0, bump_scale=400), 0.03, 0.55)
@@ -165,12 +163,8 @@ def pick(z, nz, x, y):
     return 2 if shade < 0.2 else 0
 
 
-def side(z, x, y):
-    return 9 if z > -0.3 * S or int(z / S / 0.9) % 2 else 10
-
-
 ground_tile(lambda x, y: height(x / S, y / S) * S, [M['suSalt'], M['suRidge'], M['suTint'], M['suWet'], M['suTrack'], M['suRock'], M['suCoral'], M['suSoil'],
-                                                    M['suPath'], M['suSide1'], M['suSide2']], pick, rings=340, segs=1200, side=side, side_rows=10)
+                                                    M['suPath']], pick, rings=340, segs=1200, side=0)    # the cut one clean salt face, no bands
 K = Kit(PL)
 
 # ------------------------------------------------------------------ the sheet of rainwater

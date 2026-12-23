@@ -1,5 +1,5 @@
 # The trulli of Alberobello in the high-quality look (hq.py, parts.py), laid out in metres with the hill
-# rising to the north, then turned a little so it is seen from below, up the lanes of the Rione Monti:
+# rising to a low crown in the middle, then turned a little so it is seen from below, up the lanes of the Rione Monti:
 # terraced rows of whitewashed trulli climbing the slope, square and round, of one, two or three cones,
 # their thick walls with small arched doors, little windows and chimneys, a few with flat roof terraces;
 # their cones of grey limestone slabs (chiancarelle) laid in rough courses, each topped with a white
@@ -7,7 +7,7 @@
 # doors and tables of wares; the lanes of pale stone climbing between them with their steps, little
 # gardens behind low white walls with fig trees; below the village the red earth with its dry-stone walls
 # and gnarled olive trees in groups; visitors in the lanes.
-# The ground is one piece with the base (ground_tile): red earth over thin beds of limestone.
+# The ground is one piece with the base (ground_tile), level with the rim all round: red earth over limestone.
 # Run: blender -b --factory-startup -P trulli.py -- trulli-1024.png 1024 trulli.blend [samples]
 import os, sys, math, random
 sys.dont_write_bytecode = True
@@ -22,7 +22,7 @@ S = PL.S
 rng = random.Random(1797)                      # the year Alberobello became a free town
 LANES = [-16.0, 2.0, 20.0]                     # the lanes climbing the hill, about where they run
 FRONT = -21.0                                  # the lowest houses; the fields below
-SLOPE = 0.08                                   # the hill's rise, metres a metre
+RISE = 2.4                                     # the low hill's crown, metres above the rim
 
 
 def mix_in(mat, fac, colour):
@@ -88,8 +88,7 @@ M['tuEarth'] = material('tuEarth', '#9a6b4a', 0.95, vary='#8f6244', vary_scale=3
 mix_in(M['tuEarth'], ranged(M['tuEarth'], noise(M['tuEarth'], 5.0), 0.5, 0.7, 0.75), '#86884f')        # dry grass in soft drifts
 mix_in(M['tuEarth'], ranged(M['tuEarth'], noise(M['tuEarth'], 0.6), 0.6, 0.72, 0.5), '#b9ae97')        # stones turned up
 M['tuSoil'] = material('tuSoil', '#7e5a40', 0.95, vary='#734f37', vary_scale=30, bump=0.8, bump_scale=400)
-M['tuBed'] = material('tuBed', '#d8d0bf', 0.9, vary='#cec5b2', vary_scale=10, bump=0.6, bump_scale=300)
-M['tuBed2'] = material('tuBed2', '#c9bfab', 0.9, vary='#c0b5a0', vary_scale=10, bump=0.6, bump_scale=300)
+M['tuBed'] = material('tuBed', '#8f8270', 0.92, vary='#857866', vary_scale=12, bump=0.6, bump_scale=300)
 M['tuDry'] = masonry('tuDry', '#cfc8b8', '#6f6a60', scale=110, rough=0.9, vary='#bcb4a3')
 M['tuOlive'] = material('tuOlive', '#7f8c62', 0.85, vary='#899670', vary_scale=40, bump=0.6, bump_scale=300)
 M['tuOlive2'] = material('tuOlive2', '#93a07a', 0.85, vary='#9caa84', vary_scale=40, bump=0.6, bump_scale=300)
@@ -113,7 +112,7 @@ def lane_x(k, y):
 
 
 def height(x, y):
-    return 0.6 + SLOPE * (y + 33.0) + 0.25 * nz2(x, y, 0.08, 1.0)
+    return RISE * (1.0 - min(1.0, PL.r(x, y) / PL.reach) ** 2) + 0.15 + 0.15 * nz2(x, y, 0.08, 1.0)   # a low crown, down to the rim's level at the edge
 
 
 HOUSES, GARDENS = [], []                       # (box, front x, side of the lane, cells along it); (front x, y0, y1, side)
@@ -166,14 +165,12 @@ def pick(z, nz, x, y):
 
 
 def side(z, x, y):
-    """Red soil over thin beds of limestone."""
-    if z > world_h(x, y) - 0.8 * S:
-        return 3
-    return 5 if int((z / S + 0.6 * nz2(x / S, y / S, 0.05, 6.0)) // 0.8) % 2 else 4
+    """Red soil over weathered limestone, the line between them wavering."""
+    return 3 if z > world_h(x, y) - (0.9 + 0.3 * nz2(x / S, y / S, 0.05, 6.0)) * S else 4
 
 
-land = ground_tile(world_h, [M['tuPave'], M['tuAlley'], M['tuEarth'], M['tuSoil'], M['tuBed'], M['tuBed2']],
-                   pick, rings=300, segs=900, side=side, side_rows=50)
+land = ground_tile(world_h, [M['tuPave'], M['tuAlley'], M['tuEarth'], M['tuSoil'], M['tuBed']],
+                   pick, rings=300, segs=900, side=side, side_rows=12)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 LIMBS = {}
@@ -431,7 +428,7 @@ K.build({'white': M['tuWhite'], 'roofA': M['tuRoofA'], 'roofB': M['tuRoofB'], 'r
 for key, bm in LIMBS.items():
     finish(key + 'Limbs', bm, M[key], smooth_sides=True)
 
-# laid out with the hill rising to the north: turned a little, so the lanes climb away from the viewer on a slant
+# laid out with the lanes running north: turned a little, so the lanes climb away from the viewer on a slant
 R = Matrix.Rotation(math.radians(-10.0), 4, 'Z')
 for ob in [land] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
