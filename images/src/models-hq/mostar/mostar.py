@@ -38,8 +38,8 @@ HOUSES = [(-23.5, -7.0, 6.0, 5.0, 2, (0.0, 1.0)), (-30.5, -6.5, 5.0, 5.0, 2, (0.
 # Kujundzhiluk's shops: footprint, and the way their fronts face.
 SHOPS = [(18.5, -6.5, 22.0, -2.5, 1.0), (22.5, -6.5, 26.0, -2.5, 1.0), (26.5, -6.5, 30.0, -2.5, 1.0), (28.0, 1.5, 31.5, 5.0, -1.0)]
 STREETS = [[(-END_X, 0.0), (-27.0, 0.5), (-34.0, 1.5), (-46.0, 2.0)], [(-26.5, 1.0), (-26.5, 12.0), (-26.0, 22.0), (-28.0, 34.0)],
-           [(-26.5, -1.0), (-26.0, -11.5), (-26.0, -20.0), (-27.0, -34.0)], [(END_X, 0.0), (26.0, -0.8), (32.0, -1.0), (46.0, -3.0)],
-           [(27.0, 0.0), (27.0, 11.5), (22.0, 12.0), (18.5, 12.5)], [(26.3, -1.0), (26.2, -10.0), (27.0, -20.0), (28.0, -34.0)]]
+           [(-26.5, -1.0), (-26.0, -11.5), (-25.5, -19.0), (-23.0, -25.0)], [(END_X, 0.0), (26.0, -0.8), (32.0, -1.0), (46.0, -3.0)],
+           [(27.0, 0.0), (27.0, 11.5), (22.0, 12.0), (18.5, 12.5)], [(26.3, -1.0), (26.2, -10.0), (25.5, -18.0), (22.0, -27.0)]]
 COURT = (16.0, 12.4, 20.8, 22.5)             # the mosque's courtyard, by the river
 R_EDGE = 1.495                               # the water's section at the base's edge (units)
 ZB = -3.6                                    # the section's foot, metres, below the river's bed everywhere
@@ -161,10 +161,10 @@ def ground_mat():
     mix_in(mat, pave, '#bdb4a2')
     mix_in(mat, times(mat, pave, ranged(mat, cells(mat, 0.4), 0.08, 0.0, 0.8)), '#7d7567')
     bed = attribute(mat, 'bed')
-    mix_in(mat, bed, '#8fc4ae')
-    mix_in(mat, times(mat, bed, ranged(mat, cells(mat, 0.5), 0.1, 0.0, 0.4)), '#6f9f8a')
-    mix_in(mat, times(mat, bed, ranged(mat, noise(mat, 2.0, 1.0, 3.0), 0.5, 0.65, 0.6)), '#a8cdb8')
-    mix_in(mat, attribute(mat, 'deep'), '#45a58c')
+    mix_in(mat, bed, '#7fc2a9')
+    mix_in(mat, times(mat, bed, ranged(mat, cells(mat, 0.5), 0.1, 0.0, 0.4)), '#6aa892')
+    mix_in(mat, times(mat, bed, ranged(mat, noise(mat, 2.0, 1.0, 3.0), 0.5, 0.65, 0.6)), '#9dd0bb')
+    mix_in(mat, attribute(mat, 'deep'), '#3a9e85')
     return cavity(mat, 0.05, 0.5)
 
 
@@ -183,7 +183,7 @@ def water():
     l.new(mix.outputs['Shader'], out.inputs['Surface'])
     vol = n.new('ShaderNodeVolumeAbsorption')
     vol.inputs['Color'].default_value = lin('#2fd0a6')
-    vol.inputs['Density'].default_value = 12.0
+    vol.inputs['Density'].default_value = 3.5
     l.new(vol.outputs['Volume'], out.inputs['Volume'])
     return mat
 
@@ -244,6 +244,7 @@ M['moShutter'] = material('moShutter', '#4b3a2b', 0.7, vary='#433427', vary_scal
 M['moDark'] = material('moDark', '#26292c', 0.4)
 M['moLead'] = material('moLead', '#8d949a', 0.45, vary='#868d93', vary_scale=40, metallic=0.4)
 M['moBoulder'] = material('moBoulder', '#aba597', 0.85, vary='#9d978a', vary_scale=20, bump=0.6, bump_scale=200)
+M['moBoulderWet'] = material('moBoulderWet', '#868176', 0.7, vary='#7a756b', vary_scale=20, bump=0.6, bump_scale=200)
 M['moCopper'] = material('moCopper', '#b67a42', 0.4, metallic=0.6)
 M['moRugBlue'] = material('moRugBlue', '#3f5f8c', 0.9, vary='#4a6a96', vary_scale=200)
 M['moRugOchre'] = material('moRugOchre', '#c4973f', 0.9, vary='#b98a36', vary_scale=200)
@@ -379,7 +380,7 @@ def block(bm_, x, y, z, w, d, h, a):
     bmesh.ops.delete(bm_, geom=list(spare), context='VERTS')
 
 
-ROCKS = bmesh.new()
+ROCKS, STREAM = bmesh.new(), bmesh.new()
 placed = 0
 while placed < 70:
     placed += 1
@@ -392,8 +393,9 @@ while placed < 70:
         block(ROCKS, x, y, ground(x, y) - 0.35 * s_, s_, 0.8 * s_, 0.75 * s_, rng.uniform(0.0, math.pi))
 for y, u, s_ in ((-30.0, 0.35, 3.0), (-18.0, -0.45, 2.6), (-9.0, 0.6, 2.4), (12.0, -0.3, 2.8), (24.0, 0.5, 2.5), (33.0, -0.55, 2.7)):
     x = centre(y) + u * half(y)
-    block(ROCKS, x, y, ground(x, y) - 0.2, s_, 0.8 * s_, -ground(x, y) + 0.5, rng.uniform(0.0, math.pi))
+    block(STREAM, x, y, ground(x, y) - 0.2, s_, 0.8 * s_, -ground(x, y) + 0.9, rng.uniform(0.0, math.pi))
 finish('boulders', ROCKS, M['moBoulder'], smooth_sides=False)
+finish('streamBoulders', STREAM, M['moBoulderWet'], smooth_sides=False)
 
 
 # ------------------------------------------------------------------ the bridge: its voussoirs, coursed spandrels, cornice, parapets, stepped walkway
@@ -583,13 +585,13 @@ while placed < 600:
 blob_cloud('shrubs', M['moShrub'], SHRUBS[0], subdivisions=2)
 blob_cloud('shrubsOlive', M['moShrubOlive'], SHRUBS[1], subdivisions=2)
 CROWNS = ([], [], [], [])
-for gx in range(-16, 17):
-    for gy in range(-16, 17):
-        x, y = gx * 2.4 + rng.uniform(-0.9, 0.9), gy * 2.6 + rng.uniform(-0.9, 0.9)
+for gx in range(-18, 19):
+    for gy in range(-18, 19):
+        x, y = gx * 2.2 + rng.uniform(-0.8, 0.8), gy * 2.3 + rng.uniform(-0.8, 0.8)
         r = rng.uniform(1.5, 2.6)
         here = site(x, y)
-        if here[1] < 7.0 or PL.r(x, y) > PL.reach - 1.3 * r - 0.5 or not free(x, y, 0.6 + 0.6 * r) or paved(x, y) > 0.1 \
-                or vnoise(x / 9.0 + 4.0, y / 9.0) < 0.3:
+        if here[1] < 6.8 or PL.r(x, y) > PL.reach - 1.3 * r - 0.4 or not free(x, y, 0.6 + 0.6 * r) or paved(x, y) > 0.1 \
+                or vnoise(x / 9.0 + 4.0, y / 9.0) < 0.16:
             continue
         zt = here[0] + 0.8 * r + rng.uniform(1.2, 2.2)
         tone = min(3, int(4.0 * vnoise(x / 11.0, y / 11.0 + 6.0)))

@@ -2262,14 +2262,41 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
 
         {recapYear ? (
           <MapOverlayBoundary onClose={() => setRecapYear(null)}>
-            <YearRecapDialog map={map} design={design} year={recapYear} onClose={() => setRecapYear(null)} />
+            <YearRecapDialog
+              map={map}
+              design={design}
+              year={recapYear}
+              // "Share my map's link": the year closed, the map's own sharing dialog open
+              onShareLink={
+                canShare
+                  ? () => {
+                      setRecapYear(null);
+                      dispatch({ type: 'share', open: true });
+                    }
+                  : null
+              }
+              onClose={() => setRecapYear(null)}
+            />
           </MapOverlayBoundary>
         ) : null}
 
         {/* The New Year's or a birthday's look back (utils/recap/lookBacks.js) */}
         {lookBackOpen ? (
           <MapOverlayBoundary onClose={() => setLookBackOpen(null)}>
-            <YearRecapDialog map={map} design={design} lookBack={lookBackOpen} onClose={() => setLookBackOpen(null)} />
+            <YearRecapDialog
+              map={map}
+              design={design}
+              lookBack={lookBackOpen}
+              onShareLink={
+                canShare
+                  ? () => {
+                      setLookBackOpen(null);
+                      dispatch({ type: 'share', open: true });
+                    }
+                  : null
+              }
+              onClose={() => setLookBackOpen(null)}
+            />
           </MapOverlayBoundary>
         ) : null}
 

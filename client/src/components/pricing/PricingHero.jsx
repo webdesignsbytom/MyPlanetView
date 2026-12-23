@@ -28,8 +28,8 @@ const USA_STAMP = 'absolute bottom-[-3%] left-[41%] block h-auto w-[24%] sm:bott
  * lines, the page's one h1 ("Choose your travel plan"), a gold swash, a line in italics and the
  * words (#pricing-subtitle, the page's description), then two photos on deckle-edged prints, a
  * mountain and a beach (public domain and CC0, so no credit line: utils/pricing/pricingPictures.js),
- * under a brown "Boarding pass" postmark and a red "Travel plans" one (on phones moved in
- * diagonally towards the prints, as About's: 20 Dec 2026, the user's wish), and China's and the
+ * under a blue "Boarding pass" postmark and a green "Travel plans" one (23 Dec 2026, the user's
+ * wish; on phones moved in diagonally towards the prints, as About's: 20 Dec 2026), and China's and the
  * United States' country stamps (above); then
  * three things every
  * plan does, each with its icon. On the page's ground, so in its colours (light and dark mode).
@@ -50,8 +50,8 @@ function PricingHero() {
         pictures={pricingHeroPictures()}
         postmarks={
           <>
-            <Postmark id='pricing-postmark-pass' top='BOARDING' bottom='PASS' className={`postmark-brown ${HERO_POSTMARK_LEFT_INWARD}`} data-pricing-postmark='pass' />
-            <Postmark id='pricing-postmark-plans' top='TRAVEL' bottom='PLANS' waves className={`postmark-red ${HERO_POSTMARK_RIGHT_INWARD}`} data-pricing-postmark='plans' />
+            <Postmark id='pricing-postmark-pass' top='BOARDING' bottom='PASS' className={`postmark-blue ${HERO_POSTMARK_LEFT_INWARD}`} data-pricing-postmark='pass' />
+            <Postmark id='pricing-postmark-plans' top='TRAVEL' bottom='PLANS' waves className={`postmark-green ${HERO_POSTMARK_RIGHT_INWARD}`} data-pricing-postmark='plans' />
             <CountryStamp id='pricing-hero-stamp-cn' code='CN' ink='deep' rotate={-8} className={`stamp-cream-in-dark ${CHINA_STAMP}`} data-pricing-hero-stamp='CN' />
             <CountryStamp id='pricing-hero-stamp-us' code='US' ink='orange' rotate={8} className={`stamp-cream-in-dark ${USA_STAMP}`} data-pricing-hero-stamp='US' />
           </>

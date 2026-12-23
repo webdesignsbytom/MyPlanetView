@@ -92,7 +92,8 @@ function RecapStories({ options, shareText = '' }) {
           </div>
         </>
       ) : (
-        <div className='grid justify-items-start'>
+        // The container's whole width, as Share and Save above it (23 Dec 2026, the user's wish)
+        <div className='grid' data-recap-stories-make=''>
           <Button busy={state.status === 'making'} onClick={make}>
             Make my stories
           </Button>

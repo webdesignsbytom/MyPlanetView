@@ -30,20 +30,20 @@ import numpy as np
 
 setup(base=False)
 rng = random.Random(389269)
-PL = Plan(0.0068)
+PL = Plan(0.0078)
 S = PL.S
 REACH = PL.reach
-TOWN, LICES, OUTFOOT, RIMH = 15.0, 12.0, 9.0, 1.5     # the town's ground, the lices', the hill's at the outer wall's foot and at the rim
-IA, IB = 96.0, 168.0                                  # the inner wall's oval: half-widths east-west and north-south
-OA, OB = 118.0, 190.0                                 # the outer wall's
+TOWN, LICES, OUTFOOT, RIMH = 21.0, 18.0, 15.0, 1.5     # the town's ground, the lices', the hill's at the outer wall's foot and at the rim
+IA, IB = 96.0, 146.0                                  # the inner wall's oval: half-widths east-west and north-south
+OA, OB = 118.0, 168.0                                 # the outer wall's
 HX, HY = OA + 2.0, OB + 2.0                           # the hill's ovals start at the outer wall
 BBX, BBY, BBR = 118.0, 15.0, 14.0                     # the Porte Narbonnaise's barbican
 K = Kit(PL)
 
 # ------------------------------------------------------------------ materials
-STONE = cavity(ashlar('ccStone', '#c8b697', '#978a72', '#b8a588', 1.5, 0.55, S), 0.008, 0.55)
-OLD = cavity(rubble('ccOldStone', '#b5a385', '#827663', 0.9, 0.4, S, vary='#a49277'), 0.008, 0.55)
-SLATE = cavity(banded(material('ccSlate', '#4d5762', 0.42, vary='#5b6670', vary_scale=60, metallic=0.1), 'Z', 0.314 / (0.9 * S), strength=0.35), 0.006, 0.6)
+STONE = cavity(ashlar('ccStone', '#c3af8f', '#8f826c', '#ae997a', 1.5, 0.55, S), 0.008, 0.55)
+OLD = cavity(rubble('ccOldStone', '#ad9b7e', '#7d7160', 0.9, 0.4, S, vary='#9d8b70'), 0.008, 0.55)
+SLATE = cavity(banded(material('ccSlate', '#4e545d', 0.42, vary='#5a6069', vary_scale=60, metallic=0.1), 'Z', 0.314 / (0.9 * S), strength=0.35), 0.006, 0.6)
 TILE = cavity(banded(material('ccConeTile', '#b0603f', 0.75, vary='#9f5538', vary_scale=60), 'Z', 0.314 / (0.6 * S), strength=0.3), 0.006, 0.6)
 MATS_K = {
     'stone': STONE, 'old': OLD, 'slate': SLATE, 'tile': TILE,
@@ -58,10 +58,10 @@ MATS_K = {
     'chimney': material('ccChimney', '#c9b89c', 0.85, vary='#b9a68a', vary_scale=40),
 }
 HOUSE_WALLS = ['hw0', 'hw1', 'hw2', 'hw3', 'hw4']
-for k, (c, v) in enumerate((('#ddcfb3', '#d2c3a6'), ('#cfb68e', '#c3aa82'), ('#c7b99f', '#bbac91'), ('#e2d8c5', '#d7cbb6'), ('#c6ab86', '#b99f7b'))):
+for k, (c, v) in enumerate((('#c6af8e', '#b9a281'), ('#bea17a', '#b19570'), ('#cbb795', '#bdaa89'), ('#d3c09f', '#c6b292'), ('#b89c78', '#aa8f6c'))):
     MATS_K[f'hw{k}'] = cavity(material(f'ccHouse{k}', c, 0.85, vary=v, vary_scale=40, bump=0.1, bump_scale=300), 0.006, 0.6)
 HOUSE_ROOFS = ['hr0', 'hr1', 'hr2']
-for k, (c, v) in enumerate((('#b9643f', '#a95b3b'), ('#c2714a', '#b06343'), ('#ab5a3b', '#bb6a47'))):
+for k, (c, v) in enumerate((('#b06446', '#a35c41'), ('#b96f4f', '#aa6447'), ('#a65c42', '#b46a4c'))):
     MATS_K[f'hr{k}'] = cavity(material(f'ccRoof{k}', c, 0.75, vary=v, vary_scale=90, bump=0.25, bump_scale=900), 0.006, 0.6)
 VINE_ROLES = ['vine0', 'vine1', 'vine2']
 for k, (c, v) in enumerate((('#55752f', '#63843a'), ('#668838', '#58792f'), ('#7b8c3c', '#6c8236'))):
@@ -134,7 +134,7 @@ RHO = np.hypot(GX / HX, GY / HY)
 RHO_RIM = REACH * RHO / np.maximum(np.hypot(GX, GY), 1e-6)
 T = np.clip((RHO - 1.0) / np.maximum(RHO_RIM - 1.0, 1e-3), 0.0, 1.0)      # 0 at the outer wall's foot, 1 at the rim
 THG = np.arctan2(GY / HY, GX / HX) % (2 * math.pi)
-HILL = RIMH + (OUTFOOT - RIMH) * (1.0 - T) ** 1.3 + 2.4 * np.sin(GX / 23.0 + 1.0) * np.sin(GY / 31.0) * T * (1.0 - T)
+HILL = RIMH + (OUTFOOT - RIMH) * (0.6 * (1.0 - sstep(0.0, 1.0, T)) + 0.4 * (1.0 - T)) + 2.4 * np.sin(GX / 23.0 + 1.0) * np.sin(GY / 31.0) * T * (1.0 - T)
 TOWNH = TOWN + 1.0 * np.clip(1.0 - (GX / IA) ** 2 - (GY / IB) ** 2, 0.0, 1.0)
 LICESH = LICES + 0.25 * np.sin(GX / 9.0) * np.sin(GY / 13.0)
 H = LICESH + (np.minimum(HILL, OUTFOOT) - LICESH) * sstep(-1.2, 1.2, DOUT)
@@ -182,16 +182,16 @@ def metres_per_th(th, t):
 PARCELS = []                                                  # (from angle, to angle, from t, to t, kind, shade, row spacing)
 th = 0.3
 while th < 0.3 + 2 * math.pi - 0.08:
-    dth = min(rng.uniform(16.0, 42.0) / metres_per_th(th, 0.5), 0.3 + 2 * math.pi - th)
+    dth = min(rng.uniform(28.0, 70.0) / metres_per_th(th, 0.5), 0.3 + 2 * math.pi - th)
     cuts = sorted([0.07, 0.95] + [rng.uniform(0.3, 0.72) for _ in range(rng.choice((0, 1, 1, 2)))])
     for t0, t1 in zip(cuts, cuts[1:]):
         u = rng.random()
-        PARCELS.append((th, th + dth, t0, t1, 'vine' if u < 0.72 else 'fallow' if u < 0.88 else 'grove', rng.randrange(3), rng.uniform(2.6, 3.2)))
+        PARCELS.append((th, th + dth, t0, t1, 'vine' if u < 0.72 else 'fallow' if u < 0.88 else 'grove', rng.randrange(3), rng.uniform(2.3, 2.7)))
     th += dth
 for th0, th1, t0, t1, kind, shade, sp in PARCELS:
     if kind == 'vine':
         thm = (th0 + th1) / 2
-        pad_th, pad_t = 1.0 / metres_per_th(thm, (t0 + t1) / 2), 1.0 / metres_per_t(thm)
+        pad_th, pad_t = 1.6 / metres_per_th(thm, (t0 + t1) / 2), 1.2 / metres_per_t(thm)
         ZONE[(((THG - th0 - pad_th) % (2 * math.pi)) < th1 - th0 - 2 * pad_th) & (T > t0 + pad_t) & (T < t1 - pad_t) & (DOUT > 3.0)] = 2
 ZONE[(ROADD < 3.6) & (DOUT > 0.0)] = 6
 ZONE[(ROADD < 3.0) & (DOUT > 0.0)] = 4
@@ -256,7 +256,7 @@ def revolve(bm, x, y, z, prof, segs):
                 bm.faces.new((a[k], a[(k + 1) % segs], b[(k + 1) % segs], b[k]))
 
 
-def cone_roof(role, x, y, z, R, h, flare=1.3, course=1.6, lip=0.16):
+def cone_roof(role, x, y, z, R, h, flare=1.3, course=1.3, lip=0.22):
     """A conical roof flaring at its eaves, laid in courses, each course's foot standing proud; its iron finial."""
     n = max(5, round(h / course))
     prof = [(0.0, -0.2), (R * 0.9, -0.2)]
@@ -461,69 +461,69 @@ for k in range(20):
     K.merlons([(CB[0] + (CB[2] - 0.4) * math.cos(a), CB[1] + (CB[2] - 0.4) * math.sin(a)) for a in (a0, a1)], TOWN + 6.0, closed=False, w=1.1, h=1.5, step=2.4, depth=0.6, role='stone')
 
 # ------------------------------------------------------------------ the Basilica of Saint-Nazaire
-BZ = ground(-5.0, -118.0)
-K.box('stone', -36.0, -124.0, 0.5, -112.0, BZ - 0.5, BZ + 15.0)                                          # the nave
-K.prism_x('slate', -36.0, 0.5, [(-124.6, BZ + 14.8), (-111.4, BZ + 14.8), (-118.0, BZ + 19.5)])
-for y0, y1, ya in ((-129.0, -124.0, -129.0), (-112.0, -107.0, -107.0)):                                 # the aisles and their lean-to roofs
+BZ = ground(-5.0, -103.0)
+K.box('stone', -36.0, -109.0, 0.5, -97.0, BZ - 0.5, BZ + 15.0)                                          # the nave
+K.prism_x('slate', -36.0, 0.5, [(-109.6, BZ + 14.8), (-96.4, BZ + 14.8), (-103.0, BZ + 19.5)])
+for y0, y1, ya in ((-114.0, -109.0, -114.0), (-97.0, -92.0, -92.0)):                                 # the aisles and their lean-to roofs
     K.box('stone', -36.0, y0, 0.0, y1, BZ - 0.5, BZ + 8.0)
-    K.prism_x('slate', -36.0, 0.0, [(ya - 0.5 * (1 if ya < -118 else -1), BZ + 7.8), (y1 if ya < -118 else y0, BZ + 11.5), (y1 if ya < -118 else y0, BZ + 7.8)])
+    K.prism_x('slate', -36.0, 0.0, [(ya - 0.5 * (1 if ya < -103 else -1), BZ + 7.8), (y1 if ya < -103 else y0, BZ + 11.5), (y1 if ya < -103 else y0, BZ + 7.8)])
     for x in range(-32, -2, 5):
-        K.opening('glass', x, ya, BZ + 3.0, 1.0, 2.6, 0.0, -1.0 if ya < -118 else 1.0, 'round', 0.3)
-        K.buttress(x + 2.5, ya, 0.0, -1.0 if ya < -118 else 1.0, 1.0, 1.0, BZ + 7.0, steps=1, role='stone', z0=BZ - 0.5)
+        K.opening('glass', x, ya, BZ + 3.0, 1.0, 2.6, 0.0, -1.0 if ya < -103 else 1.0, 'round', 0.3)
+        K.buttress(x + 2.5, ya, 0.0, -1.0 if ya < -103 else 1.0, 1.0, 1.0, BZ + 7.0, steps=1, role='stone', z0=BZ - 0.5)
 for x in range(-33, -2, 5):
-    K.opening('glass', x, -124.0, BZ + 11.9, 0.9, 2.0, 0.0, -1.0, 'round', 0.3)
-K.box('stone', -46.0, -128.0, -36.0, -108.0, BZ - 0.5, BZ + 20.0)                                       # the fortified west front
-K.merlons([(-45.6, -127.6), (-36.4, -127.6), (-36.4, -108.4), (-45.6, -108.4)], BZ + 20.0, closed=True, w=1.2, h=1.6, step=2.4, depth=0.7, role='stone')
-K.portal(-41.0, -128.0, BZ, 2.6, 4.2, 0.0, -1.0, orders=3, shape='round', frame='trim', inner='stone', door='door')
+    K.opening('glass', x, -109.0, BZ + 11.9, 0.9, 2.0, 0.0, -1.0, 'round', 0.3)
+K.box('stone', -46.0, -113.0, -36.0, -93.0, BZ - 0.5, BZ + 20.0)                                       # the fortified west front
+K.merlons([(-45.6, -112.6), (-36.4, -112.6), (-36.4, -93.4), (-45.6, -93.4)], BZ + 20.0, closed=True, w=1.2, h=1.6, step=2.4, depth=0.7, role='stone')
+K.portal(-41.0, -113.0, BZ, 2.6, 4.2, 0.0, -1.0, orders=3, shape='round', frame='trim', inner='stone', door='door')
 TZ = BZ + 20.0
-for x0, y0, x1, y1, ridge_y in ((0.0, -138.0, 13.0, -98.0, True), (13.0, -126.0, 27.0, -110.0, False)):    # the Gothic transept and choir
+for x0, y0, x1, y1, ridge_y in ((0.0, -123.0, 13.0, -83.0, True), (13.0, -111.0, 27.0, -95.0, False)):    # the Gothic transept and choir
     K.box('trim', x0, y0, x1, y1, BZ - 0.5, TZ)
     K.band('trim', [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], TZ - 0.8, TZ, 0.35)
     if ridge_y:
         K.prism_y('slate', y0 + 0.4, y1 - 0.4, [(x0 - 0.6, TZ - 0.2), (x1 + 0.6, TZ - 0.2), ((x0 + x1) / 2, TZ + 6.5)])
     else:
         K.prism_x('slate', x0, x1 - 0.4, [(y0 - 0.6, TZ - 0.2), (y1 + 0.6, TZ - 0.2), ((y0 + y1) / 2, TZ + 6.5)])
-for y, ny in ((-138.0, -1.0), (-98.0, 1.0)):                                                              # the transept's ends: the gables, the roses
+for y, ny in ((-123.0, -1.0), (-83.0, 1.0)):                                                              # the transept's ends: the gables, the roses
     K.prism_y('trim', y - 0.05 if ny < 0 else y - 0.6, y + 0.6 if ny < 0 else y + 0.05, [(-0.3, TZ - 0.2), (13.3, TZ - 0.2), (6.5, TZ + 6.6)])
     K.rose(6.5, y, BZ + 12.5, 3.6, 0.0, ny, MATS_K['trim'], MATS_K['glass'], spokes=12, name=f'rose{int(-y)}')
     K.gothic_window(6.5, y, BZ + 1.5, 2.4, 4.8, 0.0, ny, lights=2, frame='trim', glass='glass')
     for x in (0.0, 13.0):
         K.buttress(x, y, 0.0, ny, 1.4, 1.6, TZ - 1.0, steps=2, role='trim', z0=BZ - 0.5)
         K.pinnacle(x, y + ny * 0.8, TZ - 1.0, 5.0, 1.1, shaft='trim', top='trim')
-for y in (-132.0, -104.0):
+for y in (-117.0, -89.0):
     K.gothic_window(13.0, y, BZ + 6.0, 1.9, 8.5, 1.0, 0.0, lights=2, frame='trim', glass='glass')
-for y, ny in ((-126.0, -1.0), (-110.0, 1.0)):
+for y, ny in ((-111.0, -1.0), (-95.0, 1.0)):
     for x in (16.5, 23.5):
         K.gothic_window(x, y, BZ + 4.0, 2.6, 11.0, 0.0, ny, lights=2, frame='trim', glass='glass')
     for x in (20.0, 26.4):
         K.buttress(x, y, 0.0, ny, 1.2, 1.8, TZ - 1.0, steps=2, role='trim', z0=BZ - 0.5)
         K.pinnacle(x, y + ny * 0.9, TZ - 1.0, 4.5, 1.0, shaft='trim', top='trim')
-K.gothic_window(27.0, -118.0, BZ + 4.0, 4.2, 12.5, 1.0, 0.0, lights=3, frame='trim', glass='glass')
-K.prism_x('trim', 26.95, 27.5, [(-126.0, TZ - 0.2), (-110.0, TZ - 0.2), (-118.0, TZ + 6.0)])
-for y in (-126.0, -110.0):
+K.gothic_window(27.0, -103.0, BZ + 4.0, 4.2, 12.5, 1.0, 0.0, lights=3, frame='trim', glass='glass')
+K.prism_x('trim', 26.95, 27.5, [(-111.0, TZ - 0.2), (-95.0, TZ - 0.2), (-103.0, TZ + 6.0)])
+for y in (-111.0, -95.0):
     K.buttress(27.0, y, 1.0, 0.0, 1.4, 1.8, TZ - 1.0, steps=2, role='trim', z0=BZ - 0.5)
     K.pinnacle(27.9, y, TZ - 1.0, 5.0, 1.1, shaft='trim', top='trim')
 
 # ------------------------------------------------------------------ the town: lanes winding between the gates and squares, houses packed along them
-STREETS = [([(90.0, 15.0), (70.0, 17.0), (48.0, 14.0), (28.0, 9.0), (8.0, 4.0), (-14.0, 0.0)], 3.2),
-           ([(8.0, 4.0), (18.0, -12.0), (22.0, -36.0), (12.0, -62.0), (0.0, -88.0)], 2.8),
-           ([(28.0, 9.0), (32.0, 40.0), (22.0, 75.0), (12.0, 110.0), (2.0, 150.0)], 2.8),
-           ([(48.0, 14.0), (58.0, -20.0), (52.0, -60.0), (40.0, -95.0)], 2.4),
-           ([(-14.0, 0.0), (-20.0, 40.0), (-30.0, 70.0), (-22.0, 110.0), (-10.0, 140.0)], 2.4),
-           ([(-14.0, 0.0), (-22.0, -40.0), (-30.0, -70.0), (-32.0, -90.0)], 2.4),
-           ([(32.0, 40.0), (5.0, 45.0), (-20.0, 40.0)], 2.2), ([(22.0, 75.0), (55.0, 80.0), (75.0, 70.0)], 2.2),
-           ([(12.0, -62.0), (-30.0, -70.0)], 2.2), ([(58.0, -20.0), (80.0, -35.0)], 2.0),
-           ([(12.0, 110.0), (45.0, 118.0), (60.0, 105.0)], 2.0), ([(-22.0, 110.0), (12.0, 110.0)], 2.0),
-           ([(-30.0, 70.0), (-60.0, 80.0)], 2.0), ([(52.0, -60.0), (75.0, -75.0)], 2.0), ([(-20.0, 40.0), (-55.0, 60.0)], 2.0)]
-SQUARES = [(30.0, -24.0, 13.0), (-2.0, -92.0, 11.0)]          # Place Marcou; the square before the basilica
+STREETS = [([(90.0, 13.1), (70.0, 14.8), (48.0, 12.2), (28.0, 7.8), (8.0, 3.5), (-14.0, 0.0)], 3.2),
+           ([(8.0, 3.5), (18.0, -10.4), (22.0, -31.3), (12.0, -53.9), (0.0, -76.6)], 2.8),
+           ([(28.0, 7.8), (32.0, 34.8), (22.0, 65.2), (12.0, 95.7), (2.0, 130.5)], 2.8),
+           ([(48.0, 12.2), (58.0, -17.4), (52.0, -52.2), (40.0, -82.7)], 2.4),
+           ([(-14.0, 0.0), (-20.0, 34.8), (-30.0, 60.9), (-22.0, 95.7), (-10.0, 121.8)], 2.4),
+           ([(-14.0, 0.0), (-22.0, -34.8), (-30.0, -60.9), (-32.0, -78.3)], 2.4),
+           ([(32.0, 34.8), (5.0, 39.1), (-20.0, 34.8)], 2.2), ([(22.0, 65.2), (55.0, 69.6), (75.0, 60.9)], 2.2),
+           ([(12.0, -53.9), (-30.0, -60.9)], 2.2), ([(58.0, -17.4), (80.0, -30.4)], 2.0),
+           ([(12.0, 95.7), (45.0, 102.7), (60.0, 91.3)], 2.0), ([(-22.0, 95.7), (12.0, 95.7)], 2.0),
+           ([(-30.0, 60.9), (-60.0, 69.6)], 2.0), ([(52.0, -52.2), (75.0, -65.2)], 2.0), ([(-20.0, 34.8), (-55.0, 52.2)], 2.0)]
+SQUARES = [(30.0, -24.0, 13.0), (-2.0, -74.0, 9.0)]          # Place Marcou; the square before the basilica
 OX0, OY0 = -100.0, -172.0
 OCC_W, OCC_H = 201, 345
 oy_, ox_ = np.mgrid[0:OCC_H, 0:OCC_W]
 PX, PY = ox_ + OX0 + 0.5, oy_ + OY0 + 0.5
 OCC = poly_sd(PX, PY, INNER) > -4.0
 OCC |= (PX < CX1 + 11.0) & (np.abs(PY) < CY1 + 11.0)
-OCC |= (PX < -12.0) & (PX > CX1) & (np.abs(PY) < 26.0)                                                   # the Place du Château
-OCC |= (PX > -50.0) & (PX < 32.0) & (PY > -142.0) & (PY < -102.0)                                       # the basilica
+OCC |= (PX < -22.0) & (PX > CX1) & (np.abs(PY) < 17.0)                                                   # the Place du Château
+OCC |= (PX > -50.0) & (PX < 32.0) & (PY > -127.0) & (PY < -87.0)                                       # the basilica
 OCC |= (PX > 80.0) & (np.abs(PY - 15.0) < 13.0)
 for sx, sy, sr in SQUARES:
     OCC |= np.hypot(PX - sx, PY - sy) < sr
@@ -570,7 +570,7 @@ for pts, hw in STREET_D:
             else:
                 s += 1.5
 for _ in range(6000):
-    cx, cy = rng.uniform(-95.0, 95.0), rng.uniform(-168.0, 168.0)
+    cx, cy = rng.uniform(-95.0, 95.0), rng.uniform(-146.0, 146.0)
     i, j = int(cx - OX0), int(cy - OY0)
     if not (0 <= i < OCC_W and 0 <= j < OCC_H) or OCC[j, i]:
         continue
@@ -665,7 +665,7 @@ def hedge(bm, pts):
         (ax, ay), (bx, by) = pts[max(i - 1, 0)][:2], pts[min(i + 1, len(pts) - 1)][:2]
         L = math.hypot(bx - ax, by - ay) or 1.0
         nx, ny = -(by - ay) / L, (bx - ax) / L
-        hw = 0.42 + 0.12 * (h - 1.1)
+        hw = 0.55 + 0.15 * (h - 1.1)
         rings.append([bm.verts.new(PL.p(x + nx * u, y + ny * u, z + v)) for u, v in ((-hw, -0.2), (-hw * 0.8, h * 0.68), (0.0, h), (hw * 0.8, h * 0.68), (hw, -0.2))])
     for r0, r1 in zip(rings, rings[1:]):
         for k in range(4):
@@ -693,11 +693,12 @@ for th0, th1, t0, t1, kind, shade, sp in PARCELS:
     for k in range(n_rows):
         t = t0 + (1.2 + (k + 0.5) * sp) / L
         mth = metres_per_th(thm, t)
-        a, run = th0 + 1.4 / mth, []
-        while a < th1 - 1.4 / mth:
+        a, run = th0 + rng.uniform(1.8, 3.2) / mth, []
+        end = th1 - rng.uniform(1.8, 3.2) / mth
+        while a < end:
             x, y = oval_pt(a, t)
             j, i = at(x, y)
-            if math.hypot(x, y) < REACH - 2.3 and ROADD[j, i] > 6.5 and math.hypot(x - BBX, y - BBY) > BBR + 12.0 and rng.random() > 0.025:
+            if math.hypot(x, y) < REACH - 2.3 and ROADD[j, i] > 6.5 and math.hypot(x - BBX, y - BBY) > BBR + 12.0 and rng.random() > 0.008:
                 run.append((x, y, ground(x, y), rng.uniform(0.95, 1.4)))
             else:
                 if len(run) > 1:
@@ -733,7 +734,7 @@ for x, y in CYPRESSES:
         z, h = ground(x, y), rng.uniform(10.0, 14.0)
         for f, rf in ((0.22, 0.95), (0.44, 0.85), (0.65, 0.66), (0.84, 0.42)):
             TREE_BLOBS['cypress'].append((x, y, z + h * f, 1.35 * rf, 2.2))
-for k, (x, y) in enumerate(((24.0, -18.0), (36.0, -28.0), (27.0, -32.0), (-8.0, -90.0), (6.0, -94.0))):
+for k, (x, y) in enumerate(((24.0, -18.0), (36.0, -28.0), (27.0, -32.0), (-8.0, -73.0), (6.0, -76.0))):
     crown('plane', x, y, 9.0, 3.6, 12, 100 + k)
 for kind, colour, vary in (('oak', '#4f6c2f', '#5d7c35'), ('cypress', '#2f4a2b', '#38552f'), ('plane', '#6a8c3c', '#7a9a45')):
     mb = bpy.data.metaballs.new(f'cc{kind}')
@@ -766,7 +767,7 @@ for pts, hw in STREET_D[:6]:
     for _ in range(7):
         x, y = pts[rng.randrange(len(pts))]
         spots.append((x + rng.uniform(-hw * 0.6, hw * 0.6), y + rng.uniform(-hw * 0.6, hw * 0.6), ground(x, y)))
-for cx, cy, n, sr in ((-30.0, 0.0, 14, 15.0), (30.0, -24.0, 9, 10.0), (-2.0, -94.0, 8, 8.0), (BBX + 2.0, BBY, 4, 7.0)):
+for cx, cy, n, sr in ((-30.0, 0.0, 14, 12.0), (30.0, -24.0, 9, 10.0), (-2.0, -74.0, 8, 7.0), (BBX + 2.0, BBY, 4, 7.0)):
     for _ in range(n):
         a, e = rng.uniform(0, 2 * math.pi), rng.uniform(0.3, 1.0)
         x, y = cx + sr * e * math.cos(a), cy + sr * e * math.sin(a)

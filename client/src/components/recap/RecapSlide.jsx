@@ -19,6 +19,7 @@ import {
   FaChurch,
   FaGopuram,
   FaLandmark,
+  FaLink,
   FaMonument,
   FaMosque,
   FaMountain,
@@ -105,7 +106,11 @@ const SLIDE_HEADING = 'font-travel text-xl uppercase leading-tight tracking-wide
 // from the cover and the photos' slide. `stories` (the share slide's; 10 Dec 2026, job 7) are
 // RecapStories' options: the year as story pictures, one a slide. The cover is RecapCover's
 // (22 Dec 2026): `slides` (recapSlides' kinds) are what it lists as coming up, `onGo(index)` goes to one.
-function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, onCloseUp, onPlay = null, stories = null, slides = [], onGo, headingRef }) {
+// `onShareLink` (null for those who can't open the map's sharing) opens the map's own "Share this
+// map" dialog from the share slide (23 Dec 2026, the user's wish: "a button like share my map
+// url"): never a link made or switched on from here, as the card promises no photos and the map's
+// link shows them; the dialog is where its link is turned on, knowingly.
+function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, onCloseUp, onPlay = null, stories = null, slides = [], onGo, onShareLink = null, headingRef }) {
   const mapChoiceId = useId();
   const unit = useDistanceUnit();
   // `hidden`: for screen readers only (the share slide's), still taking focus
@@ -343,7 +348,16 @@ function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, o
     <div className='grid grid-rows-[minmax(0,1fr)]' data-recap-share-slide=''>
       {heading(recap.year ? `Share your ${recap.year}` : 'Share your year', { hidden: true })}
       <ShareCardPreview card={card} split options={mapChoice}>
-        {stories ? <RecapStories key={stories.closeUp ? 'close' : 'world'} options={stories} shareText={card.shareText} /> : null}
+        {/* Under Share and Save, the small blue one: the map's own link, from its sharing dialog */}
+        {onShareLink ? (
+          <div className='grid' data-recap-share-link=''>
+            <Button quiet small onClick={onShareLink}>
+              <FaLink aria-hidden='true' className='size-3.5' />
+              Share my map’s link
+            </Button>
+          </div>
+        ) : null}
+        {stories ?<RecapStories key={stories.closeUp ? 'close' : 'world'} options={stories} shareText={card.shareText} /> : null}
       </ShareCardPreview>
     </div>
   );

@@ -482,6 +482,9 @@ describe('PricingHero', () => {
     const place = (name) => prints.querySelector(`[data-pricing-postmark="${name}"]`).getAttribute('class').split(/\s+/);
     for (const part of HERO_POSTMARK_LEFT_INWARD.split(' ')) expect(place('pass')).toContain(part);
     for (const part of HERO_POSTMARK_RIGHT_INWARD.split(' ')) expect(place('plans')).toContain(part);
+    // "Boarding pass" in blue, "Travel plans" in green (23 Dec 2026, the user's wish)
+    expect(place('pass')).toContain('postmark-blue');
+    expect(place('plans')).toContain('postmark-green');
     const china = prints.querySelector('[data-pricing-hero-stamp="CN"]').getAttribute('class').split(/\s+/);
     expect(china).toEqual(expect.arrayContaining(['sm:left-[31%]', 'sm:top-[8%]', '-translate-x-1/2', '-translate-y-1/2', 'stamp-cream-in-dark']));
     expect(prints.querySelector('[data-pricing-hero-stamp="CN"]').textContent).toContain('CHINA');

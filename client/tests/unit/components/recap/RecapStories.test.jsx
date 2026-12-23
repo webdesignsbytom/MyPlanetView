@@ -48,6 +48,13 @@ describe('RecapStories', () => {
     expect(drawRecapStories).not.toHaveBeenCalled();
   });
 
+  it('stretches “Make my stories” across the container', () => {
+    render(<RecapStories options={OPTIONS} shareText='My 2025 in travel' />);
+    const cell = section().querySelector('[data-recap-stories-make]');
+    expect(cell.textContent).toContain('Make my stories');
+    expect(cell.className).toBe('grid');
+  });
+
   it('makes one picture a slide, each described, in order', async () => {
     render(<RecapStories options={OPTIONS} />);
     fireEvent.click(screen.getByText('Make my stories'));

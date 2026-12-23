@@ -1184,6 +1184,16 @@ test.describe('The atlas look', () => {
     await expect(prints).toHaveCount(2);
     for (const img of await prints.locator('img').all()) await expect.poll(() => loaded(img)).toBe(true);
     await expect(page.locator('[data-pricing-postmark]')).toHaveCount(2);
+    // "Boarding pass" in blue, "Travel plans" in green (23 Dec 2026, the user's wish)
+    const ink = (name) =>
+      page.locator(`[data-pricing-postmark="${name}"]`).evaluate((mark) => {
+        const parts = getComputedStyle(mark).color.match(/[\d.]+/g).map(Number);
+        const [r, g, b] = getComputedStyle(mark).color.startsWith('color(') ? parts.map((part) => part * 255) : parts;
+        return { r, g, b };
+      });
+    const [pass, plans] = await Promise.all([ink('pass'), ink('plans')]);
+    expect(pass.b).toBeGreaterThan(Math.max(pass.r, pass.g));
+    expect(plans.g).toBeGreaterThan(Math.max(plans.r, plans.b));
     await expect(page.locator('[data-pricing-hero-stamp]')).toHaveCount(2);
     // China's stamp, for Fanjingshan (22 Dec 2026, in "All aboard"'s place; 20 Dec 2026, the user's
     // wish: "center the one of the top left half way over the first image. center on the top of the

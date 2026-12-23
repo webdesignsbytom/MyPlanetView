@@ -29,7 +29,9 @@ const WIDE_STAGE = '(min-width: 48rem)';
 // 'birthday', from, to, age, name }` is the year since the last birthday, with no year to
 // choose. Either way "Play the slideshow" plays the photos of those days (the Slideshow over it,
 // with their moments and a poster at each new country), back to the slides when it closes.
-function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null, onClose }) {
+// `onShareLink` (null for those who can't open the map's sharing): the share slide's "Share my
+// map's link", which the map page answers by closing this and opening "Share this map".
+function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null, onShareLink = null, onClose }) {
   const birthday = lookBack?.kind === 'birthday' ? lookBack : null;
   const [year, setYear] = useState(firstYear ?? lookBack?.year ?? null);
   const key = birthday ? BIRTHDAY_KEY : year;
@@ -190,6 +192,7 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
                   movedRef.current = true;
                   setIndex(to);
                 }}
+                onShareLink={onShareLink}
                 headingRef={headingRef}
               />
             </section>

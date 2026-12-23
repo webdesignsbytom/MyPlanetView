@@ -1,5 +1,6 @@
-import { test, expect, openMap, openTool, toolbar } from './fixtures.js';
+import { test, expect, openMap, openTool, toolbar, HOME_MAP } from './fixtures.js';
 import { MAP_SETTINGS_STORAGE_KEY } from '../../src/utils/map/mapSettings.js';
+import { FULL_BUSINESS_URL } from '../../src/utils/constants/constants.js';
 
 // "Your year in travel" (docs/API.md "Year in travel"; 21 Nov 2026, the user's wish): a year
 // of the map as slides, ending on its share card. The seeded map's 2025: France and Italy
@@ -204,6 +205,51 @@ test('the share slide: no words over it, Share and Save side by side, the pictur
   expect(save.x + save.width).toBeLessThanOrEqual(frame.x + frame.width);
 });
 
+// 23 Dec 2026, the user's wishes: the site's address goes with the picture ("Just the sites url not
+// theirs"), and "a button like share my map url", which opens the map's own sharing
+test('the shared picture takes the site’s address with its words, and “Share my map’s link” opens the map’s sharing', { tag: '@phone' }, async ({ page }) => {
+  // A share sheet that keeps what it was handed
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'canShare', { value: () => true, configurable: true });
+    Object.defineProperty(Navigator.prototype, 'share', {
+      value: async (data) => {
+        window.__sharedWords = data.text;
+      },
+      configurable: true,
+    });
+  });
+  await openMap(page);
+  const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
+  await stats.getByRole('button', { name: 'Year of Travel' }).click();
+  const recap = dialog(page);
+  await pickYear(recap, 2025);
+  await expect(slideAt(recap)).toHaveAttribute('aria-label', '1 of 7');
+  for (let i = 0; i < 6; i += 1) await recap.getByRole('button', { name: 'Next' }).click();
+  await expect(slideAt(recap)).toHaveAttribute('aria-label', '7 of 7');
+
+  // The words box has the person's words alone; the address is added as it's shared
+  const words = recap.getByLabel('Words to go with it');
+  await expect(words).toHaveValue('My 2025 in travel: 2 countries.');
+  const share = recap.locator('[data-share-actions] button').nth(0);
+  await expect(share).toBeEnabled();
+  await share.click();
+  await expect.poll(() => page.evaluate(() => window.__sharedWords)).toBe(`My 2025 in travel: 2 countries.\n${FULL_BUSINESS_URL}`);
+  await expect(words).toHaveValue('My 2025 in travel: 2 countries.');
+
+  // Under Share and Save, above the stories
+  const link = recap.getByRole('button', { name: 'Share my map’s link' });
+  await expect(link).toBeVisible();
+  const save = await recap.locator('[data-share-actions] button').nth(1).boundingBox();
+  const make = await recap.getByRole('button', { name: 'Make my stories' }).boundingBox();
+  const box = await link.boundingBox();
+  expect(box.y).toBeGreaterThanOrEqual(save.y + save.height);
+  expect(make.y).toBeGreaterThan(box.y + box.height);
+  // It closes the year and opens the map's own sharing, where its link is turned on
+  await link.click();
+  await expect(recap).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: `Share ${HOME_MAP}` })).toBeVisible();
+});
+
 test('the share slide makes the year as stories, one 1080 × 1920 picture a slide, and saves them', async ({ page }) => {
   await openMap(page);
   const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
@@ -394,6 +440,10 @@ test('on a phone each slide is its own height, with nothing empty under it', { t
   const slide = await slideAt(recap).boundingBox();
   const make = await recap.getByRole('button', { name: 'Make my stories' }).boundingBox();
   expect(slide.y + slide.height - (make.y + make.height)).toBeLessThan(60);
+  // "Make my stories" runs the container's whole width, as Share and Save above it (23 Dec 2026)
+  const actions = await recap.locator('[data-share-actions]').boundingBox();
+  expect(Math.abs(make.x - actions.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(make.width - actions.width)).toBeLessThanOrEqual(1);
 });
 
 // Audit 2 (22 Dec 2026), D1: WCAG 2.2's 24 px target size; it's a button on the map

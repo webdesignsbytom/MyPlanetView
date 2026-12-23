@@ -20,7 +20,7 @@ from mathutils import noise
 
 setup(base=False)
 rng = random.Random(2437)
-PL = Plan(0.034, origin=(0.0, 0.0))
+PL = Plan(0.037, origin=(0.0, 0.0))
 S = PL.S
 
 
@@ -49,9 +49,9 @@ def tile_angle(ds, dd):
 
 
 # ------------------------------------------------------------------ materials
-M['akEarth'] = material('akEarth', '#a8875c', 0.95, vary='#987a52', vary_scale=1.0 / (3.0 * S), bump=0.5, bump_scale=1.0 / (0.3 * S))
-M['akGrass'] = material('akGrass', '#b9a96a', 0.95, vary='#a6975b', vary_scale=1.0 / (0.6 * S), bump=0.7, bump_scale=1.0 / (0.12 * S))
-M['akGrass2'] = material('akGrass2', '#9f9b5f', 0.95, vary='#8f8b53', vary_scale=1.0 / (0.6 * S), bump=0.7, bump_scale=1.0 / (0.12 * S))
+M['akEarth'] = material('akEarth', '#ad8b5f', 0.95, vary='#9e7d53', vary_scale=1.0 / (3.0 * S), bump=0.5, bump_scale=1.0 / (0.3 * S))
+M['akGrass'] = material('akGrass', '#bca874', 0.95, vary='#ae9a68', vary_scale=1.0 / (0.6 * S), bump=0.7, bump_scale=1.0 / (0.12 * S))
+M['akGrass2'] = material('akGrass2', '#aca06a', 0.95, vary='#9d9160', vary_scale=1.0 / (0.6 * S), bump=0.7, bump_scale=1.0 / (0.12 * S))
 M['akPath'] = material('akPath', '#cdb996', 0.95, vary='#c0ab86', vary_scale=1.0 / (2.0 * S), bump=0.3, bump_scale=1.0 / (0.15 * S))
 M['akPaving'] = ashlar('akPaving', '#b4aa94', '#8f8674', '#a89e88', 1.4, 0.9, S)
 M['akPit'] = material('akPit', '#8b8070', 0.9, vary='#7e7465', vary_scale=1.0 / (1.0 * S), bump=0.4, bump_scale=1.0 / (0.2 * S))
@@ -62,7 +62,7 @@ M['akCarve'] = material('akCarve', '#aaa293', 0.75, vary='#9c9485', vary_scale=1
 M['akDoor'] = material('akDoor', '#7f776b', 0.8, vary='#746c61', vary_scale=1.0 / (1.5 * S))
 M['akDark'] = material('akDark', '#3f3a34', 0.9)
 M['akPlatform'] = ashlar('akPlatform', '#a69e8b', '#857e6d', '#9a927f', 1.9, 0.6, S)
-M['akRough'] = material('akRough', '#8a8478', 0.85, vary='#747066', vary_scale=1.0 / (1.2 * S), bump=0.7, bump_scale=1.0 / (0.3 * S))
+M['akRough'] = material('akRough', '#7d766a', 0.85, vary='#686256', vary_scale=1.0 / (1.2 * S), bump=0.7, bump_scale=1.0 / (0.3 * S))
 M['akDressed'] = material('akDressed', '#a09888', 0.8, vary='#8f8779', vary_scale=1.0 / (1.5 * S), bump=0.35, bump_scale=1.0 / (0.25 * S))
 M['akWall'] = rubble('akWall', '#9c917e', '#6f675a', 0.55, 0.28, S)
 M['akChurch'] = rubble('akChurch', '#a2967f', '#746b5e', 0.6, 0.32, S, vary='#8f8470')
@@ -71,32 +71,35 @@ M['akNew'] = material('akNew', '#ddd5c4', 0.8, vary='#d2c9b6', vary_scale=1.0 / 
 M['akDome'] = material('akDome', '#7d8e92', 0.5, vary='#6f8084', vary_scale=1.0 / (3.0 * S), metallic=0.3)
 M['akGlass'] = material('akGlass', '#4a4f52', 0.3, coat=0.4)
 M['akTrunk'] = material('akTrunk', '#6c5946', 0.9)
-M['akEucTrunk'] = material('akEucTrunk', '#cbc2b0', 0.8, vary='#b5ab98', vary_scale=1.0 / (0.8 * S))
+M['akEucTrunk'] = material('akEucTrunk', '#b8a88e', 0.8, vary='#a6967c', vary_scale=1.0 / (0.8 * S))
 M['akAcacia'] = material('akAcacia', '#6f8641', 0.85, vary='#5f7537', vary_scale=1.0 / (1.5 * S), bump=0.4, bump_scale=1.0 / (0.3 * S))
-M['akEuc'] = material('akEuc', '#7d8f6c', 0.85, vary='#6b7d5d', vary_scale=1.0 / (1.5 * S), bump=0.4, bump_scale=1.0 / (0.3 * S))
+M['akEuc'] = material('akEuc', '#6f8466', 0.85, vary='#5f7458', vary_scale=1.0 / (1.5 * S), bump=0.4, bump_scale=1.0 / (0.3 * S))
 M['akJac'] = material('akJac', '#8c78c2', 0.8, vary='#7764ad', vary_scale=1.0 / (1.2 * S), bump=0.4, bump_scale=1.0 / (0.3 * S))
 M['akJacLeaf'] = material('akJacLeaf', '#6b8546', 0.85, vary='#5c753c', vary_scale=1.0 / (1.5 * S))
 M['akRobe'] = material('akRobe', '#f4f2ec', 0.85)
+M['akTuft'] = material('akTuft', '#c8b478', 0.9, vary='#b9a46a', vary_scale=1.0 / (0.5 * S))
+M['akTuft2'] = material('akTuft2', '#a4a062', 0.9, vary='#96925a', vary_scale=1.0 / (0.5 * S))
 
 
 # ------------------------------------------------------------------ the layout (s across the picture, d back from the camera)
-OBELISK = (-9.0, 3.0)
-EZANA = (8.0, 6.0)
+OBELISK = (-2.0, 3.0)
+EZANA = (10.0, 6.0)
 GREAT_BASE, GREAT_DIR = (26.0, -6.0), math.atan2(-0.42, -1.0)          # where the Great Stele stood, the way it fell
 TOMB = (24.0, 13.0)                                                    # the Tomb of the False Door's stair pit (s, d), its size
 TOMB_W, TOMB_L = 5.0, 10.0
-NEW_CHURCH = (-29.0, 16.0)
-TOWER = (-19.0, 20.0)
-OLD_CHURCH = (-3.0, 31.0)
-PATHS = [[(27.0, -42.0), (30.0, -30.0), (31.0, -23.0), (33.0, -14.0), (32.0, -5.0), (24.0, 0.0), (16.0, -1.0), (8.0, -2.0), (-2.0, -3.0), (-9.0, -4.0)],
+NEW_CHURCH = (-29.0, 8.0)
+TOWER = (-20.5, 10.5)
+OLD_CHURCH = (-14.0, 25.5)
+PATHS = [[(24.0, -42.0), (25.5, -32.0), (26.0, -24.0), (29.5, -15.0), (32.0, -5.0), (24.0, 0.0), (16.0, -1.0), (8.0, -2.0), (-2.0, -3.0), (-9.0, -4.0)],
          [(24.0, 0.0), (24.0, 8.0)],
-         [(-9.0, -4.0), (-17.0, -1.0), (-20.0, 6.0), (-14.0, 13.0), (-9.5, 18.5), (-5.0, 21.5)]]
-YARD = [(-46.0, 2.0), (-30.0, 7.5), (-20.0, 15.5), (-6.0, 19.5), (10.0, 22.0), (11.5, 44.0)]   # the churchyard wall
+         [(-9.0, -4.0), (-15.0, -2.0), (-20.0, 2.5), (-16.0, 9.0), (-14.0, 15.5)],
+         [(-20.0, 2.5), (-25.5, 1.0)]]
+YARD = [(-46.0, -5.0), (-36.0, -3.0), (-24.0, -1.0), (-8.0, 16.0), (-3.0, 20.0), (-1.5, 44.0)]   # the churchyard wall
 
 
 def front_line(s):
     """Where the front terrace wall runs: the park on its terrace behind it, the ground a step lower in front."""
-    return -26.0 + 0.1 * s + 1.2 * nz(s * 0.05, 0.5, 1.0)
+    return -27.0 + 0.1 * s + 1.2 * nz(s * 0.05, 0.5, 1.0)
 
 
 def seg_dist(s, d, a, b):
@@ -132,6 +135,11 @@ MATS = [M['akEarth'], M['akGrass'], M['akGrass2'], M['akPath'], M['akPaving'], M
 PAVED = [(OBELISK, 6.0, 4.8), (EZANA, 6.0, 4.8)]                       # flagstones round the two platforms (centre, half sizes)
 
 
+def drift(s, d):
+    """Where the dry grass lies thick: drifts with broken edges."""
+    return nz(s * 0.07, d * 0.07, 3.0) + 0.4 * nz(s * 0.25, d * 0.25, 3.2) + 0.25 * nz(s * 0.8, d * 0.8, 3.4)
+
+
 def pick(z, nzv, x, y):
     s, d = st(x / S, y / S)
     if in_tomb(s, d, 0.3):
@@ -140,8 +148,7 @@ def pick(z, nzv, x, y):
         return KINDS.index('paving')
     if path_dist(s, d) < 1.4 + 0.3 * nz(s * 0.3, d * 0.3, 2.0):
         return KINDS.index('path')
-    v = nz(s * 0.07, d * 0.07, 3.0) + 0.4 * nz(s * 0.25, d * 0.25, 3.2)
-    if v > 0.05:
+    if drift(s, d) > 0.05:
         return KINDS.index('grass' if nz(s * 0.04, d * 0.04, 3.5) > -0.1 else 'grass2')
     return KINDS.index('earth')
 
@@ -305,8 +312,8 @@ def capstone():
 
 
 CAP_TOP = capstone()
-PIECES = [(0.0, 8.5, 0.05, 0.4, 0.0, -0.03), (9.3, 16.0, -0.08, -0.6, 0.05, 0.04), (16.9, 23.5, 0.1, 0.9, -0.04, -0.05),
-          (24.4, 29.0, -0.06, 0.3, 0.06, 0.03), (29.8, 37.0, 0.12, 1.4, 0.0, 0.0)]   # (from, to along it, twist, shifted aside, roll, pitch)
+PIECES = [(0.0, 8.2, 0.08, 0.5, 0.0, -0.03), (9.4, 15.8, -0.22, -1.2, 0.06, 0.04), (17.0, 23.2, 0.18, 1.3, -0.05, -0.05),
+          (24.6, 29.0, -0.3, 0.2, 0.1, 0.03), (29.8, 37.0, 0.12, 1.4, 0.0, 0.0)]   # (from, to along it, twist, shifted aside, roll, pitch)
 LGREAT, WG, DG = 33.0, 3.8, 2.3
 for k, (u0, u1, twist, side, roll, pitch) in enumerate(PIECES):
     ca, sa = math.cos(GREAT_DIR), math.sin(GREAT_DIR)
@@ -316,23 +323,28 @@ for k, (u0, u1, twist, side, roll, pitch) in enumerate(PIECES):
     tap = 1.0 - 0.16 * mid / LGREAT
     w, t = WG * tap / 2, DG * tap
     granite, carve, dark = bmesh.new(), bmesh.new(), bmesh.new()
-    lbox(granite, -half, half, -w, w, 0.0, t)
+    prof = [(-w, 0.0), (-w / 3, 0.0), (w / 3, 0.0), (w, 0.0), (w, t / 2), (w, t), (w / 3, t), (-w / 3, t), (-w, t), (-w, t / 2)]
+    ends = []
+    for end in (-1, 1):                                                # broken ends, jagged where it snapped
+        whole = end == 1 and k == len(PIECES) - 1
+        ends.append([granite.verts.new((end * half + (0.0 if whole else end * rng.uniform(-0.25, 0.45)), v, zz)) for v, zz in prof])
+    add_prism(granite, ends[0], ends[1])
     if k == len(PIECES) - 1:                                           # the rounded head, at the far end
         arc = [(half + w * math.sin(math.pi * q / 20), -w * math.cos(math.pi * q / 20)) for q in range(21)]
         add_prism(granite, [granite.verts.new((u, v, 0.0)) for u, v in arc], [granite.verts.new((u, v, t)) for u, v in arc])
     nst = max(2, int((u1 - u0) / 2.6))
     for i in range(nst + 1):                                           # its storeys lie along it, turned to the sky
-        u = -half + 0.3 + i * (2 * half - 0.6) / nst
+        u = -half + 0.6 + i * (2 * half - 1.2) / nst
         lbox(carve, u - 0.2, u + 0.2, -w - 0.06, w + 0.06, t - 0.05, t + 0.12)
         for j in range(int(2 * w / 0.42)):
             ldisc(carve, u, -w + (j + 0.5) * 0.42, t + 0.1, t + 0.26, 0.12, 8)
         if i < nst:
-            uc = u + (2 * half - 0.6) / nst / 2
+            uc = u + (2 * half - 1.2) / nst / 2
             for vc in (-0.5 * w, 0.5 * w):
                 lbox(carve, uc - 0.6, uc + 0.6, vc - 0.38 * w, vc + 0.38 * w, t - 0.05, t + 0.04)
                 lbox(dark, uc - 0.5, uc + 0.5, vc - 0.28 * w, vc + 0.28 * w, t - 0.05, t + 0.07)
                 lbox(carve, uc - 0.05, uc + 0.05, vc - 0.28 * w, vc + 0.28 * w, t - 0.05, t + 0.1)
-    z = (CAP_TOP if k == len(PIECES) - 1 else min(H(ps + dx, pd + dy) for dx in (-3.0, 3.0) for dy in (-2.0, 2.0)) - 0.25)
+    z = (CAP_TOP if k == len(PIECES) - 1 else min(H(ps + dx, pd + dy) for dx in (-3.0, 3.0) for dy in (-2.0, 2.0)) - 0.4)
     yaw = tile_angle(ca, sa) + twist
     for role, bm in (('granite', granite), ('carve', carve), ('dark', dark)):
         merge(role, bm, placed(ps, pd, z, yaw, roll, pitch))
@@ -401,49 +413,100 @@ def clear_of_all(s, d, r):
 
 def yard(s, d):
     """How far inside the churchyard's wall (negative outside): behind its line and left of its far side."""
-    for (as_, ad), (bs, bd) in zip(YARD[:4], YARD[1:5]):
+    for (as_, ad), (bs, bd) in zip(YARD[:-2], YARD[1:-1]):
         if as_ <= s <= bs:
-            return min(d - (ad + (bd - ad) * (s - as_) / (bs - as_)), 10.0 - s)
-    return YARD[4][0] - s if s > YARD[4][0] else d - YARD[0][1]
+            return min(d - (ad + (bd - ad) * (s - as_) / (bs - as_)), YARD[-2][0] - s)
+    return YARD[-2][0] - s if s > YARD[-2][0] else d - YARD[0][1]
 
 
 SMALL = []
 for _ in range(4000):
-    if len(SMALL) >= 34:
+    if len(SMALL) >= 54:
         break
     s, d = rng.uniform(-40.0, 40.0), rng.uniform(-40.0, 30.0)
-    hgt = rng.choice((1.6, 2.2, 2.8, 3.4, 4.2, 5.0, 6.5, 8.0)) * rng.uniform(0.85, 1.15)
+    hgt = rng.choice((1.2, 1.6, 2.0, 2.4, 2.8, 3.4, 4.2, 5.0, 6.5, 8.0)) * rng.uniform(0.85, 1.15)
     wid = 0.5 + 0.13 * hgt * rng.uniform(0.8, 1.25)
-    if nz(s * 0.06, d * 0.06, 9.0) < -0.15 or not clear_of_all(s, d, wid) or any(math.hypot(s - p[0], d - p[1]) < 2.2 + 0.4 * (wid + p[3]) for p in SMALL):
+    if nz(s * 0.06, d * 0.06, 9.0) < 0.0 or not clear_of_all(s, d, wid) or any(math.hypot(s - p[0], d - p[1]) < 2.2 + 0.4 * (wid + p[3]) for p in SMALL):
         continue
     SMALL.append((s, d, hgt, wid))
 for k, (s, d, hgt, wid) in enumerate(SMALL):
     dep = 0.3 + 0.05 * hgt
     bm = bmesh.new()
-    if k % 3 == 0:                                                     # a dressed one: squared, its head rounded
+    if k % 5 == 0:                                                     # a dressed one: squared, its head rounded
         hs = hgt - wid * 0.5
         lbox(bm, -wid / 2, wid / 2, -dep / 2, dep / 2, -0.4, hs)
         arc = [(wid / 2 * math.cos(math.pi * q / 12), hs + wid / 2 * math.sin(math.pi * q / 12)) for q in range(13)]
         add_prism(bm, [bm.verts.new((u, -dep / 2, z)) for u, z in arc], [bm.verts.new((u, dep / 2, z)) for u, z in arc])
         role = 'dressed'
     else:                                                              # a rough one: a slab as it was split, its top broken
-        rings = []
-        for t in (0.0, 0.35, 0.7, 1.0):
-            sh = 1.0 - 0.3 * t
+        rings, phi = [], rng.uniform(0.0, 2 * math.pi)
+        corners = [2 * math.pi * j / 6 + rng.uniform(-0.25, 0.25) for j in range(6)]
+        for t in (0.0, 0.25, 0.55, 0.8, 1.0):
+            sh = 1.0 - 0.35 * t
             ring = []
-            for j, (u, v) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
-                zz = -0.4 + (hgt + 0.4) * t - (rng.uniform(0.0, 0.25 * wid) if t == 1.0 and j in (0, 3) else 0.0)
-                ring.append((u * wid / 2 * sh + rng.uniform(-0.06, 0.06), v * dep / 2 * sh + rng.uniform(-0.04, 0.04), zz))
+            for th in corners:
+                zz = -0.4 + (hgt + 0.4) * t
+                if t == 1.0:                                           # the top broken off on a slant
+                    zz -= (0.5 + 0.5 * math.cos(th - phi)) * 0.45 * wid
+                ring.append((math.cos(th) * wid / 2 * sh * rng.uniform(0.88, 1.1), math.sin(th) * dep / 2 * sh * rng.uniform(0.85, 1.15), zz))
             rings.append(ring)
         vs = [[bm.verts.new(p) for p in ring] for ring in rings]
         for a, b in zip(vs, vs[1:]):
-            for j in range(4):
-                bm.faces.new((a[j], a[(j + 1) % 4], b[(j + 1) % 4], b[j]))
+            for j in range(6):
+                bm.faces.new((a[j], a[(j + 1) % 6], b[(j + 1) % 6], b[j]))
         bm.faces.new(list(reversed(vs[0])))
         bm.faces.new(vs[-1])
         role = 'rough'
+    if role == 'rough' and k % 5 == 2 and hgt < 5.5 and path_dist(s, d) > hgt + 1.5 and math.hypot(*xy(s, d)) < PL.reach - hgt - 1.0:
+        merge(role, bm, placed(s, d, H(s, d) + dep / 2 - 0.12, tile_angle(1.0, 0.0) + rng.uniform(-1.2, 1.2), 1.5 + rng.uniform(-0.06, 0.06)))
+        continue                                                       # one fallen, lying on its face
     lean = rng.uniform(-0.12, 0.12) if rng.random() < 0.45 else rng.uniform(-0.03, 0.03)
     merge(role, bm, placed(s, d, H(s, d), tile_angle(1.0, 0.0) + rng.uniform(-0.35, 0.35), lean, rng.uniform(-0.04, 0.04)))
+
+
+# ------------------------------------------------------------------ dry grass in tussocks: thick in the drifts, thin on the bare earth
+def bare(s, d):
+    """Ground the tussocks keep off: paths, flagstones, the tomb, the churches and the stelae's feet."""
+    if path_dist(s, d) < 1.9 or in_tomb(s, d, 1.0) or math.hypot(*xy(s, d)) > PL.reach - 1.0:
+        return True
+    if any(abs(s - c[0]) < hw + 0.5 and abs(d - c[1] + 1.0) < hd + 0.5 for c, hw, hd in PAVED):
+        return True
+    if math.hypot(s - NEW_CHURCH[0], d - NEW_CHURCH[1]) < 7.5 or math.hypot(s - TOWER[0], d - TOWER[1]) < 2.8:
+        return True
+    if abs(s - OLD_CHURCH[0]) < 10.0 and abs(d - OLD_CHURCH[1]) < 8.0:
+        return True
+    return any(math.hypot(s - p[0], d - p[1]) < 0.6 + p[3] for p in SMALL)
+
+
+def tuft(bm, s, d, h):
+    """A tussock: a fountain of narrow blades from one root, arching out."""
+    x, y = xy(s, d)
+    z = H(s, d) - 0.05
+    for j in range(10):
+        a = 2.0 * math.pi * j / 10 + rng.uniform(-0.3, 0.3)
+        lean, length = rng.uniform(0.15, 0.55), h * rng.uniform(0.7, 1.1)
+        ca, sa = math.cos(a), math.sin(a)
+        mo, mu = 0.06 + 0.55 * length * math.sin(0.7 * lean), 0.55 * length * math.cos(0.7 * lean)
+        to, tu = mo + 0.45 * length * math.sin(1.7 * lean), mu + 0.45 * length * math.cos(1.7 * lean)
+        base = [bm.verts.new(PL.p(x + 0.06 * ca - q * 0.06 * sa, y + 0.06 * sa + q * 0.06 * ca, z)) for q in (-1, 1)]
+        mid = [bm.verts.new(PL.p(x + mo * ca - q * 0.04 * sa, y + mo * sa + q * 0.04 * ca, z + mu)) for q in (-1, 1)]
+        tip = bm.verts.new(PL.p(x + to * ca, y + to * sa, z + tu))
+        bm.faces.new((base[0], base[1], mid[1], mid[0]))
+        bm.faces.new((mid[0], mid[1], tip))
+
+
+TUFTS = [bmesh.new(), bmesh.new()]
+tufted = 0
+for _ in range(70000):
+    if tufted >= 3200:
+        break
+    s, d = rng.uniform(-41.0, 41.0), rng.uniform(-41.0, 41.0)
+    if rng.random() > 0.01 + 0.9 * smooth((drift(s, d) + 0.05) / 0.45) or bare(s, d):
+        continue
+    tufted += 1
+    tuft(TUFTS[int(rng.random() < 0.3)], s, d, rng.uniform(0.55, 1.0))
+for n, (mat_, bm_t) in enumerate(zip((M['akTuft'], M['akTuft2']), TUFTS)):
+    finish(f'akTufts{n}', bm_t, mat_, smooth_all=True)
 
 
 # ------------------------------------------------------------------ the low stone walls: the front terrace wall with its steps, the churchyard's wall
@@ -461,11 +524,11 @@ def wall(points, h, w, gap=None):
             K.turned_box('wall', *xy(sm, dm), math.hypot(s1 - s0, d1 - d0) + 0.05, w, min(H(s0, d0 - 0.6), H(s1, d1 - 0.6)) - 0.3, zt + h, tile_angle(s1 - s0, d1 - d0))
 
 
-wall([(s, front_line(s)) for s in range(-40, 41, 2)], 0.5, 0.7, gap=(31.0, front_line(31.0), 2.0))
+wall([(s, front_line(s)) for s in range(-40, 41, 2)], 0.5, 0.7, gap=(26.0, front_line(26.0), 2.0))
 for k in range(4):                                                     # the steps up through it
-    ds = front_line(31.0) - 2.2 + 0.55 * k
-    K.turned_box('platform', *xy(31.0, ds), 3.4, 0.6, -0.9, -0.8 + 0.22 * (k + 1), tile_angle(1.0, 0.1))
-wall(YARD, 1.3, 0.6, gap=(-9.5, 18.5, 1.8))
+    ds = front_line(26.0) - 2.2 + 0.55 * k
+    K.turned_box('platform', *xy(26.0, ds), 3.4, 0.6, -0.9, -0.8 + 0.22 * (k + 1), tile_angle(1.0, 0.1))
+wall(YARD, 1.3, 0.6, gap=(-20.0, 2.5, 1.8))
 
 
 # ------------------------------------------------------------------ the Church of St Mary of Zion: the old church of Fasilides, the new church and its bell tower
@@ -541,8 +604,8 @@ def limb(name, mat, p0, p1, r0, r1):
 
 
 def acacia(k, s, d, h, spread):
-    """A flat-topped acacia: a short trunk forking into three or four limbs that spread to hold a wide flat
-    crown, its top level and its edges ragged."""
+    """A flat-topped acacia: a short trunk forking into four limbs that spread to hold a wide flat crown,
+    its top level and its edges soft."""
     z = H(s, d)
     fork = (s + rng.uniform(-0.5, 0.5), d + rng.uniform(-0.5, 0.5), z + h * 0.45)
     limb(f'acTrunk{k}', M['akTrunk'], (s, d, z - 0.3), fork, 0.35, 0.25)
@@ -550,55 +613,55 @@ def acacia(k, s, d, h, spread):
         a = 2 * math.pi * j / 4 + rng.uniform(-0.4, 0.4)
         end = (fork[0] + spread * 0.55 * math.cos(a), fork[1] + spread * 0.55 * math.sin(a), z + h * 0.88)
         limb(f'acLimb{k}{j}', M['akTrunk'], fork, end, 0.2, 0.1)
-    for _ in range(16):
-        a, rr = rng.uniform(0.0, 2 * math.pi), spread * math.sqrt(rng.random())
-        CROWNS['akAcacia'].append((PL.p(*xy(fork[0] + rr * math.cos(a), fork[1] + rr * math.sin(a)), z + h + rng.uniform(-0.25, 0.25)),
-                                   rng.uniform(1.3, 2.0) * S, 0.38))
+    for _ in range(11):
+        a, rr = rng.uniform(0.0, 2 * math.pi), spread * 0.8 * math.sqrt(rng.random())
+        CROWNS['akAcacia'].append((PL.p(*xy(fork[0] + rr * math.cos(a), fork[1] + rr * math.sin(a)), z + h + rng.uniform(-0.2, 0.2)),
+                                   rng.uniform(1.7, 2.4) * S, 0.34))
 
 
 def eucalyptus(k, s, d, h):
-    """A blue gum: a tall pale trunk, limbs leaning out high up, its crown in loose drooping clumps."""
+    """A blue gum: a tall trunk bare to half its height, then a tall narrow crown of soft hanging masses, uneven and open."""
     z = H(s, d)
     lean = (rng.uniform(-0.6, 0.6), rng.uniform(-0.6, 0.6))
-    top = (s + lean[0], d + lean[1], z + h * 0.72)
-    limb(f'eucTrunk{k}', M['akEucTrunk'], (s, d, z - 0.3), top, 0.32, 0.16)
-    for j in range(3):
-        a = rng.uniform(0.0, 2 * math.pi)
-        zb = z + h * rng.uniform(0.45, 0.65)
-        tip = (s + lean[0] * 0.7 + 1.8 * math.cos(a), d + lean[1] * 0.7 + 1.8 * math.sin(a), zb + h * 0.22)
-        limb(f'eucLimb{k}{j}', M['akEucTrunk'], (s + lean[0] * 0.6, d + lean[1] * 0.6, zb), tip, 0.13, 0.06)
-        for _ in range(4):
-            CROWNS['akEuc'].append((PL.p(*xy(tip[0] + rng.uniform(-0.9, 0.9), tip[1] + rng.uniform(-0.9, 0.9)), tip[2] + rng.uniform(-0.6, 1.4)),
-                                    rng.uniform(0.9, 1.4) * S, 1.35))
-    for _ in range(5):
-        CROWNS['akEuc'].append((PL.p(*xy(top[0] + rng.uniform(-1.0, 1.0), top[1] + rng.uniform(-1.0, 1.0)), top[2] + rng.uniform(0.5, h * 0.3)),
-                                rng.uniform(1.0, 1.5) * S, 1.4))
+    limb(f'eucTrunk{k}', M['akEucTrunk'], (s, d, z - 0.3), (s + lean[0], d + lean[1], z + h * 0.85), 0.4, 0.14)
+    for _ in range(8):
+        f = rng.uniform(0.52, 0.95)
+        a, off = rng.uniform(0.0, 2 * math.pi), rng.uniform(0.3, 1.7) * (1.2 - 0.6 * (f - 0.5))
+        CROWNS['akEuc'].append((PL.p(*xy(s + lean[0] * f + off * math.cos(a), d + lean[1] * f + off * math.sin(a)), z + h * f),
+                                rng.uniform(1.4, 1.9) * (1.15 - 0.4 * (f - 0.5)) * S, 1.3))
 
 
 def jacaranda(k, s, d, h):
-    """A jacaranda: a short trunk and a broad rounded crown of violet-blue flower, a little green showing."""
+    """A jacaranda: a short trunk forking low and a broad rounded crown of violet-blue flower, green beneath."""
     z = H(s, d)
-    limb(f'jacTrunk{k}', M['akTrunk'], (s, d, z - 0.3), (s, d, z + h * 0.5), 0.3, 0.2)
-    for _ in range(14):
-        a, rr = rng.uniform(0.0, 2 * math.pi), 3.0 * math.sqrt(rng.random())
-        zz = z + h * 0.72 + rng.uniform(-0.8, 1.0) - 0.15 * rr
-        CROWNS['akJac' if rng.random() < 0.78 else 'akJacLeaf'].append((PL.p(*xy(s + rr * math.cos(a), d + rr * math.sin(a)), zz), rng.uniform(1.2, 1.8) * S, 0.8))
+    fork = (s, d, z + h * 0.4)
+    limb(f'jacTrunk{k}', M['akTrunk'], (s, d, z - 0.3), fork, 0.35, 0.25)
+    for j in range(3):
+        a = 2 * math.pi * j / 3 + rng.uniform(-0.4, 0.4)
+        limb(f'jacLimb{k}{j}', M['akTrunk'], fork, (s + 2.2 * math.cos(a), d + 2.2 * math.sin(a), z + h * 0.7), 0.18, 0.1)
+    for j in range(6):
+        a, rr = 2 * math.pi * j / 6 + rng.uniform(-0.3, 0.3), rng.uniform(1.4, 2.0)
+        CROWNS['akJac'].append((PL.p(*xy(s + rr * math.cos(a), d + rr * math.sin(a)), z + h * 0.78 + rng.uniform(-0.4, 0.4)), rng.uniform(1.6, 1.9) * S, 0.65))
+    CROWNS['akJac'].append((PL.p(*xy(s, d), z + h * 0.9), 2.2 * S, 0.7))
+    for _ in range(3):
+        a, rr = rng.uniform(0.0, 2 * math.pi), rng.uniform(1.2, 2.0)
+        CROWNS['akJacLeaf'].append((PL.p(*xy(s + rr * math.cos(a), d + rr * math.sin(a)), z + h * 0.66), 1.5 * S, 0.5))
 
 
-for k, (s, d, h, sp) in enumerate(((-31.0, -9.0, 6.0, 3.6), (-26.5, -14.0, 5.2, 3.0), (-34.0, -15.5, 4.8, 2.8),
-                                    (36.5, 6.0, 5.6, 3.4), (33.5, 12.5, 5.0, 2.8))):
+for k, (s, d, h, sp) in enumerate(((-28.0, -8.5, 6.0, 3.6), (-23.5, -14.0, 5.2, 3.0), (-31.0, -16.0, 4.8, 2.8),
+                                    (33.0, 5.0, 5.6, 3.4), (30.5, 12.5, 5.0, 2.8))):
     acacia(k, s, d, h, sp)
-for k, (s, d) in enumerate(((21.0, 26.0), (25.5, 23.5), (29.0, 27.0), (23.5, 30.5), (32.0, 21.5), (18.0, 30.0))):
-    eucalyptus(k, s, d, rng.uniform(14.0, 18.0))
-for k, (s, d) in enumerate(((-37.0, 6.0), (-16.5, 26.0))):
+for k, (s, d, h) in enumerate(((6.5, 27.5, 20.0), (11.0, 23.5, 17.0), (15.5, 28.0, 22.0), (19.5, 23.0, 18.5), (25.0, 21.0, 16.0), (10.5, 31.5, 21.0))):
+    eucalyptus(k, s, d, h)
+for k, (s, d) in enumerate(((-23.0, 16.5), (2.5, 23.0))):
     jacaranda(k, s, d, 7.0)
 for name, blobs in CROWNS.items():
     blob_cloud(name + 'Crowns', M[name], blobs, subdivisions=2)
 
 
 # ------------------------------------------------------------------ the visitors with their guide, and priests in white by the churches
-VISITORS = [(29.5, -33.0), (31.5, -18.0), (32.5, -9.0), (27.0, -1.0), (20.0, -0.5), (12.0, -1.5), (5.0, -2.3), (1.0, -2.6), (-3.0, -3.2),
-            (-6.0, -3.6), (-12.0, -2.0), (-17.5, 2.0), (23.0, 5.0), (4.0, -9.0), (-3.0, -11.5)]
+VISITORS = [(26.0, -26.5), (27.6, -18.0), (31.0, -9.0), (27.0, -1.5), (20.0, -0.5), (12.0, -1.5), (5.0, -2.3), (1.0, -2.6), (-3.0, -3.2),
+            (-6.0, -3.6), (-13.0, -2.5), (-18.5, 1.0), (23.0, 5.0), (4.0, -9.0), (-3.0, -11.5)]
 K.people([(*xy(s, d), H(s, d)) for s, d in VISITORS], PL.people_scale(1.5), seed=2437)
 
 
@@ -610,7 +673,7 @@ def priest(k, s, d):
     cylinder(f'priestRobe{k}', M['akRobe'], 0.0125 * sc, 0.046 * sc, (q.x, q.y, q.z), segs=12, r2=0.0105 * sc)
 
 
-for k, (s, d) in enumerate(((-6.5, 21.3), (-8.0, 22.5), (-21.0, 16.5))):
+for k, (s, d) in enumerate(((-12.5, 15.2), (-15.5, 15.8), (-24.5, 2.8))):
     priest(k, s, d)
 
 K.build({'granite': M['akGranite'], 'carve': M['akCarve'], 'door': M['akDoor'], 'dark': M['akDark'], 'platform': M['akPlatform'], 'plate': M['akCarve'],

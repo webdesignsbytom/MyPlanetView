@@ -538,6 +538,18 @@ describe('MapExperience', () => {
       expect(panel('YearRecapDialog')).toBeNull();
     });
 
+    // 23 Dec 2026, the user's wish: "a button like share my map url" on the year's share slide
+    it('the year’s “Share my map’s link” closes it and opens the map’s own sharing', async () => {
+      on(new Date(2027, 0, 6, 10));
+      seenDialogs();
+      const { panel } = open();
+      await waitFor(() => expect(panel('YearRecapDialog')).not.toBeNull());
+      expect(panel('ShareDialog')).toBeNull();
+      act(() => panelProps.YearRecapDialog.onShareLink());
+      await waitFor(() => expect(panel('ShareDialog')).not.toBeNull());
+      expect(panel('YearRecapDialog')).toBeNull();
+    });
+
     it('on a birthday opens on the year since the last one', async () => {
       on(new Date(2026, 5, 5, 10));
       seenDialogs();
