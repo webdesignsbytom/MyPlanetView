@@ -132,7 +132,7 @@ class Ground:
         pass
 
 
-land = Land(base=lambda x, y: 0.003 * nz(x, y, 1.4) + 0.0015 * nz(x, y, 6.0), grass=('#6e7b41', '#7a8448'))
+land = Land(base=lambda x, y: 0.003 * nz(x, y, 1.4) + 0.0015 * nz(x, y, 6.0), grass=('#6e7b41', '#7a8448'), earth='#6e7b41', cut='#6e7b41')
 land.add(Ground(land))
 
 
@@ -317,8 +317,9 @@ print('GEDI houses', len(COMPOUNDS), 'tries', tries)
 land.build()
 
 # ------------------------------------------------------------------ the forest round and among the ruins, the visitors
-def forest(x, y):                                          # whole canopy at the rim, patches closing in among the ruins
-    return 0.75 * sst(0.75, 1.1, math.hypot(x, y)) + 0.3 * nz(x, y, 2.2, 5.1) - 0.08
+def forest(x, y):                                          # whole canopy at the rim, tongues reaching in between the ruins, bays opening out
+    rr = math.hypot(x, y) + 0.22 * math.sin(5.0 * math.atan2(y, x) + 1.3) + 0.3 * nz(x, y, 1.8, 8.3)
+    return 0.8 * sst(0.6, 1.0, rr) + 0.25 * nz(x, y, 3.0, 5.1) - 0.1
 
 
 def glade(x, y, r):
@@ -328,9 +329,9 @@ def glade(x, y, r):
 
 wood(land, forest, kind='broadleaf', size=0.09, density=2.0, cap=460, seed=21, gaps=0.05,
      colours=('#3f6a2c', '#4b7532', '#355a27'), avoid=glade)
-wood(land, lambda x, y: 4.0 * (math.hypot(x, y) - 1.2), kind='broadleaf', size=0.035, density=1.6, cap=260, seed=23, gaps=0.05,
+wood(land, lambda x, y: 4.0 * (math.hypot(x, y) - 1.1), kind='broadleaf', size=0.035, density=2.2, cap=380, seed=23, gaps=0.0,
      colours=('#3a6229', '#456d2f', '#4f7834'), avoid=glade)          # the undergrowth right out to the rim
-grass_drifts(land, lambda x, y: 5.0 * (math.hypot(x, y) - 1.28), size=0.024, cap=300, seed=33,
+grass_drifts(land, lambda x, y: 5.0 * (math.hypot(x, y) - 1.2), size=0.024, density=1.6, cap=480, seed=33,
              colours=('#56702f', '#62783a', '#4b6a2c'), avoid=glade)
 SC = PL.people_scale(exaggerate=1.5)
 spots = []

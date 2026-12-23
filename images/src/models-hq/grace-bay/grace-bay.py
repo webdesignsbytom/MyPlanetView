@@ -574,7 +574,7 @@ for _ in range(9000):                                             # sea grape in
     e = rng.uniform(14.5, 22.5)
     Y = shore(X) + e
     r = rng.uniform(0.9, 1.5)
-    if PL.r(X, Y) < PL.reach - 1.2 * r - 0.3 and not kept_clear(X, Y, 0.6) and noise.noise((X / 7.0, Y / 7.0, 11.0)) > -0.3 \
+    if PL.r(X, Y) < PL.reach - 1.2 * r - 1.5 and not kept_clear(X, Y, 0.6) and noise.noise((X / 7.0, Y / 7.0, 11.0)) > -0.3 \
             and len(grape) < 300 and all(math.hypot(X - gx, Y - gy) > 1.5 * r for gx, gy, _ in grape):
         grape.append((X, Y, r))
 blob_cloud('seaGrape', M['gbSeaGrape'], [(PL.p(X, Y, H(X, Y) + 0.5 * r), r * S, 0.75) for X, Y, r in grape if noise.noise((X / 5.0, Y / 5.0, 12.0)) > -0.1], subdivisions=3)

@@ -86,7 +86,7 @@ def rock_pick(z, nz, x, y):
     return 0
 
 
-land = ground_tile(lambda x, y: (Z0 - G) + ground_m(x / S, y / S) * S, [M['tuff'], M['tuffDark'], M['grassL']], rock_pick, rings=420, segs=1300)
+land = ground_tile(lambda x, y: (Z0 - G) * (1.0 - sst(1.4, 1.48, math.hypot(x, y))) + ground_m(x / S, y / S) * S, [M['tuff'], M['tuffDark'], M['grassL']], rock_pick, rings=420, segs=1300)
 for f in land.data.polygons:                                              # flat-shaded, so the pit's edges stay crisp
     f.use_smooth = False
 GRASS = []

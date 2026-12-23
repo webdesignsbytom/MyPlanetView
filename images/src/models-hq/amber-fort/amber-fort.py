@@ -71,7 +71,9 @@ BEFORE = set(bpy.data.objects)
 
 def H(x, y):
     h = ground(x / S, y / S - YO)
-    return -0.001 if h < 0 else (Z0 - G) + h * S
+    if h < 0:
+        return -0.001
+    return (Z0 - G) * (1.0 - sst(PLINTH_R - 0.12, PLINTH_R - 0.02, math.hypot(x, y))) + h * S     # at the turf's top by the rim
 
 
 def pick(z, nz, x, y):

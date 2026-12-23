@@ -17,7 +17,7 @@ from mathutils import noise as mnoise
 setup(base=False)
 BEFORE = set(bpy.data.objects)
 rng = random.Random(1856)
-PL = Plan(0.025, origin=(0.0, -2.0))
+PL = Plan(0.029, origin=(0.0, -2.0))
 S = PL.S
 M['ddWhite'] = cavity(material('ddWhite', '#f4f1ea', 0.88, vary='#ebe7de', vary_scale=15), 0.04, 0.5)
 M['ddBlue'] = material('ddBlue', '#2f6fb0', 0.6)
@@ -74,8 +74,8 @@ class Delta(Land):
 land = Delta(base=lambda x, y: gm(*to_m(x, y)) * S, grass=('#6d9944', '#88a955'))
 IW = land.mat(M['ddWater'])
 IST = land.mat(M['ddStreet'])
-meander_river(land, [PL.xy(-85.0, 22.0), PL.xy(-35.0, 17.0), PL.xy(-5.0, 25.0), PL.xy(25.0, 15.0), PL.xy(85.0, 21.0)], width=0.3, depth=0.02,
-              level=WL, wiggle=0.9, seed=1856, bar='sand', reeds=260, reed_h=0.05, riffles=0, colour='#4f8a83')
+meander_river(land, [PL.xy(-85.0, 27.0), PL.xy(-35.0, 23.0), PL.xy(-5.0, 30.0), PL.xy(25.0, 22.0), PL.xy(85.0, 26.0)], width=0.3, depth=0.02,
+              level=WL, wiggle=0.5, seed=1856, bar='sand', reeds=260, reed_h=0.05, riffles=0, colour='#4f8a83')
 land.build()
 K = Kit(PL)
 
