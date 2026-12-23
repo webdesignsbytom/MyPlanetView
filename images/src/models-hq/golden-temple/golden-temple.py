@@ -28,13 +28,13 @@ rng = random.Random(1604)
 
 
 def figured(name, ground, stops, size):
-    """Marble inlaid with a floral figure: noise drawn through a constant ramp of (position, colour) stops
-    over the ground colour, its features about `size` metres."""
+    """Marble inlaid with scrolling vines: thin bands of colour drawn along the contours of a smooth noise
+    through a constant ramp of (position, colour) stops over the ground colour, its loops about `size` metres."""
     mat = material(name, ground, 0.35)
     n, l = mat.node_tree.nodes, mat.node_tree.links
     tex = n.new('ShaderNodeTexNoise')
     tex.inputs['Scale'].default_value = 1.0 / (size * S)
-    tex.inputs['Detail'].default_value = 2.0
+    tex.inputs['Detail'].default_value = 0.0
     l.new(n.new('ShaderNodeTexCoord').outputs['Object'], tex.inputs['Vector'])
     ramp = n.new('ShaderNodeValToRGB')
     ramp.color_ramp.interpolation = 'CONSTANT'
@@ -56,7 +56,7 @@ M['gtTrim'] = material('gtTrim', '#e2d6bd', 0.6)
 M['gtShade'] = material('gtShade', '#463b33', 0.8)
 M['gtGold'] = material('gtGold', '#dca744', 0.28, vary='#efc45a', vary_scale=0.5 / S, metallic=0.9, bump=0.15, bump_scale=1.0 / (0.3 * S))
 M['gtDoor'] = material('gtDoor', '#c4ab70', 0.35, metallic=0.7)
-M['gtInlay'] = figured('gtInlay', '#f3efe6', ((0.6, '#5f8a55'), (0.67, '#c99f4c'), (0.72, '#2f2b28'), (0.76, '#f3efe6')), 0.25)
+M['gtInlay'] = figured('gtInlay', '#f3efe6', ((0.43, '#4f7a4a'), (0.47, '#c99f4c'), (0.52, '#f3efe6'), (0.62, '#4f7a4a'), (0.65, '#f3efe6')), 0.45)
 M['gtWalk'] = material('gtWalk', '#f5f2ea', 0.35, vary='#ebe6dc', vary_scale=0.25 / S)
 M['gtBlack'] = material('gtBlack', '#2e2a27', 0.3)
 M['gtYellow'] = material('gtYellow', '#cf9f4a', 0.4)
@@ -180,13 +180,13 @@ def sides(outline):
         yield ax, ay, bx, by, (by - ay) / length, -(bx - ax) / length
 
 
-def arches(ax, ay, bx, by, n, z, w, h, nx, ny, frame):
-    """n arched openings evenly along a wall from (ax, ay) to (bx, by), each in its frame."""
+def arches(ax, ay, bx, by, n, z, w, h, nx, ny, frame, shape):
+    """n openings of the given shape evenly along a wall from (ax, ay) to (bx, by), each in its frame."""
     for k in range(n):
         t = (k + 0.5) / n
         x, y = ax + (bx - ax) * t, ay + (by - ay) * t
-        K.opening(frame, x, y, z - 0.12, w + 0.4, h + 0.3, nx, ny, 'round', 0.22)
-        K.opening('shade', x, y, z, w, h, nx, ny, 'round', 0.3)
+        K.opening(frame, x, y, z - 0.12, w + 0.4, h + 0.3, nx, ny, shape, 0.22)
+        K.opening('shade', x, y, z, w, h, nx, ny, shape, 0.3)
 
 
 def jharokha(x, y, nx, ny, z, w, role, dome):
@@ -323,7 +323,7 @@ K.cornice('gold', DD, 7.8, out=0.6, h=0.6)
 DU = offset_outline(DD, -0.4)
 K.solid('gold', DU, 7.7, 11.6)
 for ax, ay, bx, by, nx, ny in sides(DU):
-    arches(ax, ay, bx, by, max(1, round(math.hypot(bx - ax, by - ay) / 2.4)), 8.4, 1.0, 2.3, nx, ny, 'gold')
+    arches(ax, ay, bx, by, max(1, round(math.hypot(bx - ax, by - ay) / 2.4)), 8.4, 1.0, 2.3, nx, ny, 'gold', 'round')
 K.cornice('gold', DU, 12.2, out=0.6, h=0.6)
 K.merlons(DU, 12.2, closed=True, w=0.4, h=0.55, step=0.9, depth=0.3, role='gold')
 for u in (-1.0, 1.0):
@@ -337,9 +337,9 @@ AT = [(TX - 8.0, AY0), (TX + 8.0, AY0), (TX + 8.0, AY1), (TX - 8.0, AY1)]
 K.solid('whiteA', AT, -0.2, 20.6)
 for ax, ay, bx, by, nx, ny in sides(AT):
     length = math.hypot(bx - ax, by - ay)
-    arches(ax, ay, bx, by, max(1, round(length / 3.2)), 0.4, 2.0, 3.6, nx, ny, 'gold')
+    arches(ax, ay, bx, by, max(1, round(length / 3.2)), 0.4, 2.0, 3.6, nx, ny, 'gold', 'round')
     for f in range(4):
-        arches(ax, ay, bx, by, max(1, round(length / 2.4)), 5.7 + 3.9 * f, 1.1, 2.3, nx, ny, 'trim')
+        arches(ax, ay, bx, by, max(1, round(length / 2.4)), 5.7 + 3.9 * f, 1.1, 2.3, nx, ny, 'trim', 'round')
 K.box('gold', TX - 5.0, AY0 - 0.3, TX + 5.0, AY0 + 0.2, 12.8, 20.6)              # the gilded upper facade
 for k in range(4):
     for f in range(2):
@@ -368,6 +368,8 @@ K.box('marble', TX - 12.0, WY1 + 0.2, TX - 7.2, WY1 + 2.4, -0.1, 0.45)
 
 # ------------------------------------------------------------------ the bungas round the parikrama
 TONES = ('whiteA', 'whiteB', 'whiteC')
+WINDOW_ROWS = (('round', 2.5, 0.44, 2.2), ('pointed', 2.2, 0.46, 2.3), ('rect', 2.9, 0.4, 1.7),
+               ('pointed', 1.35, 0.5, 2.5), ('round', 3.3, 0.5, 2.0), ('rect', 2.0, 0.45, 1.9))    # shape, spacing, width share, height
 TONE_MATS = {'whiteA': M['gtWhiteA'], 'whiteB': M['gtWhiteB'], 'whiteC': M['gtWhiteC']}
 
 
@@ -379,14 +381,16 @@ def bunga(x0, y0, x1, y1, floors, crown, tone, seed):
     br = random.Random(seed)
     top = floors * FH
     out = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    arcade = br.uniform(2.6, 3.4)
+    rows = br.choices(WINDOW_ROWS, k=floors - 1)
     K.solid(tone, out, -0.2, top)
     for f in range(floors):
         K.band(tone, out, (f + 1) * FH - 0.4, (f + 1) * FH - 0.2, 0.55)
     for ax, ay, bx, by, nx, ny in sides(out):
         length = math.hypot(bx - ax, by - ay)
-        arches(ax, ay, bx, by, max(1, round(length / 3.0)), 0.3, 1.6, 2.8, nx, ny, 'trim')
-        for f in range(1, floors):
-            arches(ax, ay, bx, by, max(1, round(length / 2.5)), f * FH + 0.55, 1.1, 2.2, nx, ny, 'trim')
+        arches(ax, ay, bx, by, max(1, round(length / arcade)), 0.3, 0.55 * arcade, 2.8, nx, ny, 'trim', 'round')
+        for f, (shape, gap, fill, tall) in enumerate(rows, start=1):
+            arches(ax, ay, bx, by, max(1, round(length / gap)), f * FH + 0.55, fill * gap, tall, nx, ny, 'trim', shape)
         if floors > 2 and br.random() < 0.6:
             jharokha((ax + bx) / 2, (ay + by) / 2, nx, ny, FH + 0.4, 2.6, tone, M['gtWhiteC'])
     K.merlons(out, top, closed=True, w=0.45, h=0.55, step=0.9, depth=0.3, role=tone)
@@ -405,7 +409,7 @@ def bunga(x0, y0, x1, y1, floors, crown, tone, seed):
         inner = offset_outline(out, -2.2)
         K.solid(tone, inner, top, top + FH)
         for ax, ay, bx, by, nx, ny in sides(inner):
-            arches(ax, ay, bx, by, max(1, round(math.hypot(bx - ax, by - ay) / 2.5)), top + 0.5, 1.1, 2.2, nx, ny, 'trim')
+            arches(ax, ay, bx, by, max(1, round(math.hypot(bx - ax, by - ay) / 2.5)), top + 0.5, 1.1, 2.2, nx, ny, 'trim', 'round')
         K.merlons(inner, top + FH, closed=True, w=0.45, h=0.55, step=0.9, depth=0.3, role=tone)
         lotus(M['gtWhiteC'], cx, cy, top + FH, 0.36 * half, 0.75 * half, 12, 0.3 * half)
 
@@ -423,8 +427,8 @@ GT = [(GX0, GY0), (GX1, GY0), (GX1, GY1), (GX0, GY1)]
 K.solid('whiteC', GT, -0.2, 2 * FH)
 for ax, ay, bx, by, nx, ny in sides(GT):
     length = math.hypot(bx - ax, by - ay)
-    arches(ax, ay, bx, by, max(1, round(length / 2.8)), 0.3, 1.5, 2.8, nx, ny, 'trim')
-    arches(ax, ay, bx, by, max(1, round(length / 2.4)), FH + 0.55, 1.1, 2.2, nx, ny, 'trim')
+    arches(ax, ay, bx, by, max(1, round(length / 2.8)), 0.3, 1.5, 2.8, nx, ny, 'trim', 'round')
+    arches(ax, ay, bx, by, max(1, round(length / 2.4)), FH + 0.55, 1.1, 2.2, nx, ny, 'trim', 'round')
 K.band('whiteC', GT, FH - 0.4, FH - 0.2, 0.55)
 K.merlons(GT, 2 * FH, closed=True, w=0.45, h=0.55, step=0.9, depth=0.3, role='whiteC')
 CTX, CTY = GX0 + 3.6, (GY0 + GY1) / 2
@@ -434,7 +438,7 @@ K.opening('trim', GX0, CTY, 0.0, 4.0, 6.4, -1.0, 0.0, 'round', 0.3)             
 K.opening('shade', GX0, CTY, 0.05, 3.2, 5.8, -1.0, 0.0, 'round', 0.36)
 for ax, ay, bx, by, nx, ny in sides(TW):
     for z in (8.4, 12.2):
-        arches(ax, ay, bx, by, 2, z, 1.0, 2.4, nx, ny, 'trim')
+        arches(ax, ay, bx, by, 2, z, 1.0, 2.4, nx, ny, 'trim', 'round')
     mx, my = (ax + bx) / 2 + 0.12 * nx, (ay + by) / 2 + 0.12 * ny
     bmesh.ops.create_cone(solid(M['gtDial']), cap_ends=True, segments=32, radius1=1.6 * S, radius2=1.6 * S, depth=0.25 * S,
                           matrix=Matrix.Translation(PL.p(mx, my, 18.4)) @ Matrix.Rotation(math.pi / 2, 4, Vector((-ny, nx, 0.0))))

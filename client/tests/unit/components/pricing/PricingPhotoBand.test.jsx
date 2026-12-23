@@ -38,6 +38,14 @@ describe('PricingPhotoBand', () => {
     const stamps = [...band.querySelectorAll('[data-pricing-band-stamp]')];
     expect(stamps.map((stamp) => stamp.dataset.pricingBandStamp)).toEqual(['DE', 'ES', 'AU']);
     for (const stamp of stamps) expect(stamp.getAttribute('class')).toContain('stamp-cream-in-dark');
+    // Germany's a double rectangle, Spain's its hexagon, so the two differ, both bigger on a phone,
+    // Germany's a little higher and further right (23 Dec 2026, the user's wish)
+    const [germany, spain] = stamps;
+    expect(germany.textContent).toContain('21 SEP 2019');
+    expect(germany.querySelectorAll('rect')).toHaveLength(2);
+    expect(spain.querySelectorAll('polygon')).toHaveLength(2);
+    expect(germany.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['left-[2%]', 'top-[44%]', 'w-[24%]']));
+    expect(spain.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['right-0', 'w-[30%]']));
     expect(stamps[2].getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['hidden', 'sm:block']));
   });
 

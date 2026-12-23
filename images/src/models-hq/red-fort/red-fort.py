@@ -38,7 +38,7 @@ MOAT_Z = -4.5
 MATS_K = {
     'red': cavity(ashlar('rfRed', '#b3583e', '#a24e37', '#a6503a', 1.4, 0.6, S), 0.008, 0.55),
     'recess': cavity(material('rfRecess', '#95472f', 0.85, vary='#8b432d', vary_scale=40), 0.008, 0.6),
-    'shade': material('rfShade', '#3a2822', 0.9), 'door': material('rfDoor', '#4b3527', 0.75),
+    'shade': material('rfShade', '#3a2822', 0.9, emission=('#4a342b', 0.25)), 'door': material('rfDoor', '#4b3527', 0.75, emission=('#4b3527', 0.15)),
     'marble': cavity(material('rfMarble', '#f1ede5', 0.35, vary='#e7e1d5', vary_scale=40, bump=0.05, bump_scale=300), 0.008, 0.6),
     'gold': material('rfGold', '#d4a84a', 0.3, metallic=0.9),
     'water': material('rfWater', '#4f8790', 0.08, vary='#5b939b', vary_scale=30, coat=0.6),

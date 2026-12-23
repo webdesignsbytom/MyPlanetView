@@ -47,7 +47,7 @@ function FaqPostmarks() {
     <>
       <Postmark id='faq-postmark-air' top='AIR' bottom='MAIL' className={`postmark-blue ${AIR_MAIL}`} data-faq-postmark='air' />
       <CountryStamp id='faq-hero-stamp-us' code='US' ink='deep' rotate={10} className={USA_STAMP} data-faq-stamp='US' />
-      <CountryStamp id='faq-hero-stamp-fr' code='FR' ink='orange' rotate={-6} className={FRANCE_STAMP} data-faq-stamp='FR' />
+      <CountryStamp id='faq-hero-stamp-fr' code='FR' ink='deep' rotate={-6} className={FRANCE_STAMP} data-faq-stamp='FR' />
       <Postmark id='faq-postmark' top='TRAVEL' bottom='GUIDE' middle='globe' waves className={`postmark-red ${GUIDE}`} data-faq-postmark='guide' />
       <Postmark id='faq-postmark-passport' top='PASSPORT' bottom='CONTROL' middle='ship' waves className={`postmark-green ${PASSPORT}`} data-faq-postmark='passport' />
     </>

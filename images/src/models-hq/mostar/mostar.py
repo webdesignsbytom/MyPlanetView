@@ -42,7 +42,7 @@ STREETS = [[(-END_X, 0.0), (-27.0, 0.5), (-34.0, 1.5), (-46.0, 2.0)], [(-26.5, 1
            [(27.0, 0.0), (27.0, 11.5), (22.0, 12.0), (18.5, 12.5)], [(26.3, -1.0), (26.2, -10.0), (25.5, -18.0), (22.0, -27.0)]]
 COURT = (16.0, 12.4, 20.8, 22.5)             # the mosque's courtyard, by the river
 R_EDGE = 1.495                               # the water's section at the base's edge (units)
-ZB = -3.6                                    # the section's foot, metres, below the river's bed everywhere
+ZB = -2.15                                   # the section's foot, metres: below the river's bed, above the base's wood
 
 
 def smooth(t):
@@ -183,7 +183,7 @@ def water():
     l.new(mix.outputs['Shader'], out.inputs['Surface'])
     vol = n.new('ShaderNodeVolumeAbsorption')
     vol.inputs['Color'].default_value = lin('#2fd0a6')
-    vol.inputs['Density'].default_value = 3.5
+    vol.inputs['Density'].default_value = 6.0
     l.new(vol.outputs['Volume'], out.inputs['Volume'])
     return mat
 
@@ -197,7 +197,7 @@ def water_cut():
     sep = n.new('ShaderNodeSeparateXYZ')
     l.new(n.new('ShaderNodeTexCoord').outputs['Object'], sep.inputs['Vector'])
     span = n.new('ShaderNodeMapRange')
-    span.inputs['From Min'].default_value = PL.p(0.0, 0.0, -3.0).z
+    span.inputs['From Min'].default_value = PL.p(0.0, 0.0, ZB).z
     span.inputs['From Max'].default_value = PL.p(0.0, 0.0, 0.0).z
     l.new(sep.outputs['Z'], span.inputs['Value'])
     ramp = n.new('ShaderNodeValToRGB')
@@ -290,8 +290,8 @@ def site(x, y):
     t = abs(x - centre(y)) - half(y)
     rr = math.hypot(x, y)
     if t < 0.0:
-        z = -0.4 - 2.6 * smooth(-t / 5.0) + 0.3 * (vnoise(x / 1.5, y / 1.5) - 0.5)
-        bed, deep = 1.0, max(smooth((-z - 1.4) / 1.4), smooth((rr - PL.reach + 1.0) / 0.4))
+        z = -0.3 - 1.55 * smooth(-t / 5.0) + 0.2 * (vnoise(x / 1.5, y / 1.5) - 0.5)
+        bed, deep = 1.0, max(smooth((-z - 1.0) / 0.8), smooth((rr - PL.reach + 1.0) / 0.4))
     else:
         z = wall(y, t, side) + 0.12 * max(0.0, t - 6.5) + 0.5 * (vnoise(x / 7.0, y / 7.0) - 0.5) * smooth((t - 7.0) / 2.0)
         bed, deep = 0.0, 0.0

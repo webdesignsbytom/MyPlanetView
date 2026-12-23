@@ -315,8 +315,10 @@ test.describe('Public pages', () => {
     // Five stamps (19 Dec 2026, the user's wish: "add some more stamps"; the fifth, "Passport
     // control" on the passport, 20 Dec 2026), since 22 Dec 2026 four postmarks and the United
     // States' country stamp on its map's print, every one inside it
-    await expect(hero.locator('[data-faq-postmark]')).toHaveCount(4);
+    // and since 23 Dec 2026 France's country stamp in "Questions answered"'s place
+    await expect(hero.locator('[data-faq-postmark]')).toHaveCount(3);
     await expect(hero.locator('[data-faq-stamp="US"]')).toHaveCount(1);
+    await expect(hero.locator('[data-faq-stamp="FR"]')).toHaveCount(1);
     const postmarks = hero.locator('[data-faq-postmark], [data-faq-stamp]');
     const heroBox = await hero.boundingBox();
     for (const postmark of await postmarks.all()) {
