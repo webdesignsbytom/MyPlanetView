@@ -117,8 +117,10 @@ K.prism_x('wall', -W, W, [(YN, ZE - 0.05), (YS, ZE - 0.05), (YC, ZR - 0.15)])
 K.plinth('ashlar', OUT, h=0.6, out=0.2)
 K.string_course('trim', OUT, Z1, out=0.2, h=0.3)
 K.cornice('trim', OUT, ZE, out=0.35, h=0.5)
-K.prism_x('roof', -W - 0.45, W + 0.45, coursed_profile(YN - 0.55, YS + 0.55, ZE - 0.12, YC, ZR + 0.05, 7, lip=0.08))
-K.prism_x('trim', -W - 0.5, W + 0.5, [(YC - 0.2, ZR + 0.05), (YC + 0.2, ZR + 0.05), (YC + 0.12, ZR + 0.25), (YC - 0.12, ZR + 0.25)])
+for sx in (-1.0, 1.0):                            # the gables in stone, their copings standing just proud of the roof
+    K.prism_x('wall', min(sx * (W - 0.2), sx * (W + 0.25)), max(sx * (W - 0.2), sx * (W + 0.25)), [(YN - 0.6, ZE - 0.05), (YS + 0.6, ZE - 0.05), (YC, ZR + 0.3)])
+K.prism_x('roof', -W - 0.15, W + 0.15, coursed_profile(YN - 0.55, YS + 0.55, ZE - 0.12, YC, ZR + 0.05, 7, lip=0.08))
+K.prism_x('trim', -W - 0.2, W + 0.2, [(YC - 0.2, ZR + 0.05), (YC + 0.2, ZR + 0.05), (YC + 0.12, ZR + 0.25), (YC - 0.12, ZR + 0.25)])
 
 
 def fluted(x, y, nx, ny, w, depth, z0, z1):
@@ -184,8 +186,7 @@ for sx in (-1.0, 1.0):
     for k in range(15):
         xa, xb = SX0 + k * RUN, SX0 + (k + 1) * RUN
         K.box('ashlar', sx * xa, SY0, sx * xb, SY1, -0.4, Z1 - k * RISE)
-    K.prism_y('ashlar', SY0 - 0.25, SY0 + 0.05, [(sx * SX0, -0.4), (sx * (SX1 + 0.3), -0.4), (sx * (SX1 + 0.3), 0.9), (sx * SX0, Z1 + 0.9)][::int(sx)])
-K.box('ashlar', -SX0 - 0.05, SY0 - 0.25, SX0 + 0.05, SY0 + 0.05, Z1, Z1 + 0.9)    # the landing's parapet
+K.box('ashlar', -SX0 - 0.05, SY0 - 0.2, SX0 + 0.05, SY0 + 0.05, Z1, Z1 + 0.6)    # the landing's parapet
 
 K.build({'wall': RUBBLE, 'ashlar': ASHLAR, 'trim': TRIM, 'roof': ROOF, 'shade': SHADE, 'glass': GLASS, 'door': DOOR}, 'ov')
 
@@ -200,8 +201,8 @@ def stair_z(x):
     return Z1 - int((abs(x) - SX0) / RUN) * RISE
 
 
-spots = [(0.3, SY0 + 0.7, Z1), (-3.2, SY0 + 0.7, stair_z(-3.2)), (4.6, SY0 + 0.7, stair_z(4.6))]
-spots += [(x, y, gz(x, y)) for x, y in ((-9.6, -8.0), (-2.5, -8.3), (3.6, -7.0), (7.4, -5.6), (-11.0, -8.6))]
+spots = [(0.4, SY0 + 0.8, Z1), (4.6, SY0 + 0.7, stair_z(4.6))]
+spots += [(x, y, gz(x, y)) for x, y in ((-9.8, -8.1), (-2.2, -8.4), (8.6, -6.4))]
 K.people(spots, PL.people_scale(1.5), seed=10588848)
 
 R = Matrix.Rotation(math.radians(6.0), 4, 'Z')    # the north side and the west mirador to the viewer

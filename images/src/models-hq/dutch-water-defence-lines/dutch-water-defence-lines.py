@@ -25,8 +25,8 @@ R = 34.0                                            # the fort island's apothem,
 TOWER = (0.0, 4.0, 11.0)                            # the tower fort: its middle and radius
 LEVEL_M = -0.45                                     # the water's surface, metres
 BED = -1.6                                          # the moat's floor
-MILL = (46.0, -46.0)
-DITCHES = [((31.0, -31.0), (58.0, -58.0)), ((48.0, 4.0), (72.0, 8.0)), ((-36.0, -34.0), (-57.0, -46.0))]
+MILL = (54.0, -36.0)
+DITCHES = [((31.0, -31.0), (47.0, -47.0)), ((48.0, 4.0), (72.0, 8.0)), ((-36.0, -34.0), (-57.0, -46.0))]
 
 
 def smooth(t):
@@ -55,10 +55,10 @@ def edge(x, y):
 
 def fort_z(x, y):
     """The ground before the water, metres: the meadow's faint swell, the island 0.8 m above it, and the main rampart
-    5.5 m high round its edge, flat on top, cut through at the front for the gate."""
+    4.5 m high round its edge, flat on top, its grassed slopes gentle, cut through at the front for the gate."""
     e = edge(x, y)
     z = 0.08 * (math.sin(x / 9.0) * math.sin(y / 11.0)) + 0.8 * smooth((0.5 - e) / 1.0)
-    bank = 5.5 * smooth((6.5 - abs(e + 9.0)) / 3.0)
+    bank = 4.5 * smooth((7.5 - abs(e + 9.0)) / 4.5)
     cut = 1.0 - (1.0 - smooth((abs(x) - 3.5) / 1.5)) * smooth((-y - 18.0) / 3.0)
     return z + bank * cut
 
@@ -212,9 +212,9 @@ PHI = math.radians(126.0)
 NX, NY = math.cos(PHI), math.sin(PHI)
 BXC, BYC = (R - 17.0) * NX, (R - 17.0) * NY
 BA = PHI + math.pi / 2
-K.turned_box('brick', BXC, BYC, 30.0, 6.0, 0.4, 5.2, BA)
-K.turned_box('stone', BXC - 3.15 * NX, BYC - 3.15 * NY, 30.4, 0.3, 4.9, 5.4, BA)
-K.turned_box('turf', BXC + NX, BYC + NY, 30.0, 8.5, 5.2, 6.2, BA)
+K.turned_box('brick', BXC, BYC, 30.0, 6.0, 0.4, 4.4, BA)
+K.turned_box('stone', BXC - 3.15 * NX, BYC - 3.15 * NY, 30.4, 0.3, 4.1, 4.6, BA)
+K.turned_box('turf', BXC + NX, BYC + NY, 30.0, 8.5, 4.4, 5.25, BA)
 for k in range(11):
     u = -13.5 + 27.0 * k / 10
     cx, cy = BXC - 3.05 * NX + u * math.cos(BA), BYC - 3.05 * NY + u * math.sin(BA)
@@ -281,8 +281,8 @@ def cow(x0, y0, a, graze, mat):
 
 
 HERD = []
-while len(HERD) < 9:
-    x, y = rng.uniform(36.0, 70.0), rng.uniform(-40.0, 24.0)
+while len(HERD) < 15:
+    x, y = (rng.uniform(36.0, 70.0), rng.uniform(-40.0, 24.0)) if len(HERD) < 8 else (rng.uniform(-34.0, 28.0), rng.uniform(-76.0, -56.0))
     if PL.r(x, y) < PL.reach - 5.0 and land.clear(x * S, y * S, 2.5 * S) and all(math.hypot(x - hx, y - hy) > 4.5 for hx, hy in HERD):
         HERD.append((x, y))
         keep(x, y, 2.6)

@@ -21,8 +21,8 @@ A third full pass, a day after [audit 2](audit2.md), to check its fixes held and
 | B1 | High | Bugs | CI on `dev` fails: an e2e test uses the Lake District as its example of a model not yet remade, and it has been remade | Open |
 | B2 | Low | Bugs | Eight landmark model cards ended in the middle of a sentence | Fixed, with tests |
 | B3 | Low | Bugs | The Printful client asked again at once, not after a second, when Printful's "too many requests" named no wait | Fixed, with tests |
-| S1 | Low | Security | `npm audit` reports 25 issues (1 critical) in the client, all in build and test tools, none in the site | 5 fixed (the critical one too); 20 wait on two major upgrades |
-| D1 | Low | Accessibility | Links that open a new tab don't all say so to screen readers | Open |
+| S1 | Low | Security | `npm audit` reports 25 issues (1 critical) in the client, all in build and test tools, none in the site | 7 fixed (the critical one too), with jsdom 31; 18 wait on the Lighthouse tool's major upgrade |
+| D1 | Low | Accessibility | Links that open a new tab don't all say so to screen readers | Fixed, with tests and a house-rules check |
 | T1 | — | Tests | Ten parts had no test of their own: the Printful and Stream clients, three API routes, four client parts and the facts tool's sentence rule | Tests added |
 
 ---
@@ -84,14 +84,18 @@ A third full pass, a day after [audit 2](audit2.md), to check its fixes held and
 
   Audit 2 checked only the server's `npm audit`; the server still has 0.
 - **Fixed (23 Dec 2026, at your word):** `npm audit fix` (no `--force`), lock file only: `cross-spawn` 7.1.2 (the critical one), `css-what` 8.1.0, `domutils` 4.1.2 and their neighbours. 25 → 20 issues (2 low, 3 moderate, 15 high). ESLint, the unit tests and the CSS inliner checked after it.
-- **Left:** two major upgrades. `@lhci/cli` 0.18 clears the Lighthouse chain (`basic-ftp`, `extract-zip`, `tmp`, `uuid`, `zod`). jsdom 31 (from 26) clears `parse5`, and every unit test runs on jsdom.
-- **Question:** take those two upgrades, and when? They're on [todo.md](todo.md) under your decisions.
+- **Fixed too (23 Dec 2026, at your word):** jsdom 26 → 31.3.0, which clears `parse5` (now 8.1.1). 20 → 18 issues. What it changed for the unit tests:
+  - jsdom 31 writes styles back as a browser does (`16 / 9`, `minmax(0px, 1fr)`, `translate(72px)`, `center top`, a scale to six figures, `path("…")`): eight tests now expect that.
+  - It calls a span inline, as a browser does, and the tests' name library then drops a space that starts or ends a hidden span ("Createyour first adventure"). A browser keeps it, so the site is unchanged; four lookups in the bucket list's tests take the name with or without that space.
+  - It has no `AnimationEvent`, and its style now knows `WebkitAnimation`, so React listened for `webkitAnimationEnd` and a test's `animationend` went unheard. Vitest 4 also can't read a jsdom 31 file's bytes, so `URL.createObjectURL` threw on a picked photo. `client/tests/unit/jsdomGaps.js` (loaded first by `setup.js`) gives the tests both, as a browser has them; the second switches itself off once Vitest reads jsdom's files itself. Tested in `jsdomGaps.test.jsx`.
+- **Left:** one major upgrade, `@lhci/cli` 0.18, which clears the Lighthouse chain (`basic-ftp`, `extract-zip`, `tmp`, `uuid`, `zod`).
+- **Question:** take it, and when? It's on [todo.md](todo.md) under your decisions.
 
 ---
 
 ## Design and accessibility
 
-### D1. Links that open a new tab don't all say so (Low)
+### D1. Links that open a new tab don't all say so (Low, fixed)
 
 - **Where:** links with `target="_blank"` and no "(opens in a new tab)" for screen readers:
   - `components/contact/admin/ContactFormItem.jsx`
@@ -110,7 +114,10 @@ A third full pass, a day after [audit 2](audit2.md), to check its fixes held and
 
   Some places mix the two: on the wonders page (`components/wonders/WonderEntry.jsx:186-199`), "Read more on Wikipedia" says it, while the article and licence links beside it don't.
 - **What:** a screen-reader user isn't told they're leaving the page; WCAG 3.2.5 advises saying so. Sighted visitors are not affected.
-- **Fix:** one small shared hint (an `sr-only` " (opens in a new tab)") in each of these links, and a line in the house-rules check so a new `_blank` link without it is caught.
+- **Fixed (23 Dec 2026, at your word):**
+  - `client/src/components/common/NewTabHint.jsx`, an `sr-only` " (opens in a new tab)" (the words in `utils/layout/newTab.js`), in all 30 such links across 20 files. `SocialMediaPin`'s own label says it too when it is given none. Links whose label already said it (the offers, the map's icon buttons) were left.
+  - The house-rules check (`client/scripts/check-house-rules.mjs`, through `scripts/newTabLinks.mjs`) now fails on a `target="_blank"` link whose words or label don't say it. The design labs and the dev tools are left out.
+- **Tests:** `client/tests/unit/scripts/newTabLinks.test.js` (the check) and `tests/unit/components/common/NewTabHint.test.jsx`; the unit tests of the changed parts now expect the words.
 - **Question:** none.
 
 ---

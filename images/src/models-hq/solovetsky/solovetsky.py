@@ -20,7 +20,7 @@ from mathutils import noise as mnoise
 setup(base=False)
 BEFORE = set(bpy.data.objects)
 rng = random.Random(1436)
-PL = Plan(0.02, origin=(6.0, 3.0))
+PL = Plan(0.025, origin=(1.0, 1.0))
 S = PL.S
 M['slBoulder'] = cavity(rubble('slBoulder', '#8f8a83', '#4d4843', 8.0, 6.5, S, vary='#a5978d', joint=0.07), 0.03, 0.5)
 M['slPlank'] = cavity(banded(material('slPlank', '#6c625a', 0.9, vary='#5d554e', vary_scale=40, bump=0.5, bump_scale=400), 'Z', 1.0 / (0.4 * S), 0.6), 0.02, 0.45)
@@ -38,8 +38,8 @@ M['slShore'] = material('slShore', '#a9a08d', 0.92, vary='#958b79', vary_scale=6
 # ------------------------------------------------------------------ the ground: the bay, the lake, the beaches
 def shore_d(xm, ym):
     """How far into the water a point lies, in metres (above 0 in the bay or the lake)."""
-    bay = (xm + 60.0) * -0.969 + (ym - 20.0) * -0.247 + 2.5 * math.sin(ym / 9.0) + 1.4 * math.sin(ym / 4.3 + 1.0)
-    lake = (xm - 30.0) * 0.781 + (ym - 60.0) * 0.625 + 2.0 * math.sin(xm / 8.0) + 1.2 * math.sin(xm / 3.7 + 0.5)
+    bay = (xm + 34.0) * -0.997 + (ym - 22.1) * 0.083 - 12.0 + 1.6 * math.sin(ym / 9.0) + 0.9 * math.sin(ym / 4.3 + 1.0)
+    lake = (xm - 39.1) * 0.509 + (ym - 18.7) * 0.862 - 12.5 + 1.6 * math.sin(xm / 8.0) + 0.9 * math.sin(xm / 3.7 + 0.5)
     return max(bay, lake)
 
 
@@ -295,15 +295,15 @@ for P, Q in ((C, D), (D, E)):
             K.window(bx, by, z, 0.9, 1.7, -nx, -ny, frame='trim', glass='glass', depth=0.25)
 
 # ------------------------------------------------------------------ the pier, the boats
-BN = (-0.969, -0.247)                                # out into the bay
+BN = (-0.997, 0.083)                                 # out into the bay, square to the west wall
 ANG = math.atan2(BN[1], BN[0])
-P0 = (gx + BN[0] * 15.0, gy + BN[1] * 15.0)
-for k in range(6):                                   # its posts
-    t = 2.0 + k * 2.1
+P0 = (gx + BN[0] * 10.0, gy + BN[1] * 10.0)
+for k in range(5):                                   # its posts
+    t = 1.5 + k * 1.9
     for s in (-1, 1):
         px, py = P0[0] + BN[0] * t - BN[1] * s * 1.3, P0[1] + BN[1] * t + BN[0] * s * 1.3
         K.box('wood', px - 0.15, py - 0.15, px + 0.15, py + 0.15, LEVEL - 1.0, 0.5)
-K.turned_box('wood', P0[0] + BN[0] * 7.5, P0[1] + BN[1] * 7.5, 15.0, 3.0, 0.5, 0.8, ANG)
+K.turned_box('wood', P0[0] + BN[0] * 5.0, P0[1] + BN[1] * 5.0, 10.0, 3.0, 0.5, 0.8, ANG)
 
 
 def hull(x, y, a, length, width, depth, name, cabin=False):
@@ -328,9 +328,9 @@ def hull(x, y, a, length, width, depth, name, cabin=False):
 
 
 SIDE = (-BN[1], BN[0])
-hull(P0[0] + BN[0] * 8.0 + SIDE[0] * 3.6, P0[1] + BN[1] * 8.0 + SIDE[1] * 3.6, ANG, 9.0, 2.8, 1.0, 'slBoat0', cabin=True)
+hull(P0[0] + BN[0] * 6.5 + SIDE[0] * 3.6, P0[1] + BN[1] * 6.5 + SIDE[1] * 3.6, ANG, 8.0, 2.6, 1.0, 'slBoat0', cabin=True)
 hull(P0[0] + BN[0] * 6.0 - SIDE[0] * 3.2, P0[1] + BN[1] * 6.0 - SIDE[1] * 3.2, ANG + 0.1, 5.0, 1.6, 0.6, 'slBoat1')
-hull(-56.0, -36.0, ANG + 0.9, 4.6, 1.5, 0.6, 'slBoat2')
+hull(gx + BN[0] * 15.0 - SIDE[0] * 10.0, gy + BN[1] * 15.0 - SIDE[1] * 10.0, ANG + 0.9, 4.6, 1.5, 0.6, 'slBoat2')
 
 # ------------------------------------------------------------------ woods of pine and birch, people
 INSIDE = offset_outline(LOOP, 9.0)
@@ -349,7 +349,9 @@ def keep_clear(x, y, r):
     return in_poly(xm, ym, INSIDE) or shore_d(xm, ym) > -5.0 - r / S
 
 
-wood(land, None, kind='mixed', size=0.04, cap=150, seed=23, avoid=keep_clear, gaps=0.45)
+for k, area in enumerate(([(40.0, -50.0), (62.0, -50.0), (62.0, -8.0), (44.0, -8.0)], [(-30.0, -62.0), (14.0, -62.0), (14.0, -47.0), (-30.0, -47.0)],
+                          [(-48.0, 36.0), (-14.0, 36.0), (-14.0, 62.0), (-48.0, 62.0)])):
+    wood(land, [PL.xy(x, y) for x, y in area], kind='mixed', size=0.045, cap=70, seed=23 + k, avoid=keep_clear, gaps=0.15, density=1.3)
 SPOTS = [(-48.0, 4.0), (-46.5, 6.5), (-47.0, -3.0), (-40.0, 12.0), (-30.0, -9.0), (-16.0, -6.0), (-15.0, -10.5), (2.0, -13.0), (20.0, -6.0), (-6.0, 17.0), (24.0, 4.0),
          (-44.0, -32.0), (-12.0, -12.0)]
 K.people(SPOTS, PL.people_scale(exaggerate=1.5), seed=1436)
