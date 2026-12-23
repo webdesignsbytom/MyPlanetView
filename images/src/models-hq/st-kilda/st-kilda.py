@@ -41,32 +41,33 @@ class HPlan(Plan):
         lst.append((q.x, q.y, q.z, w * self.S, h * self.S, (nx * self.c - ny * self.s, nx * self.s + ny * self.c), shape))
 
 
-PL = HPlan(0.006)                                  # the buildings, drawn a little large so the street reads
+PL = HPlan(0.0085)                                 # the buildings, drawn large so the street reads
 S = PL.S
 K = Kit(PL)
 SEA = -0.02                                         # the bay, tile units
-ARC = (0.0, -1.4)                                  # the street's curve: centre and radius
-R_ST, R_DYKE = 1.08, 1.55
+ARC = (0.0, -1.62)                                 # the bay's and the street's curve: centre and radii
+R_SH, R_ST, R_DYKE = 1.12, 1.32, 1.79
 
 
 def nz(x, y, f=1.0, s=0.37):
     return mnoise.noise(Vector((x * f, y * f, s)))
 
 
-def shore(x):
-    return -0.75 + 0.2 * (x / 1.2) ** 2 + 0.025 * nz(x, 0.0, 3.0)
+def shore_d(x, y):
+    """How far (x, y) lies inland of the bay's shore; below 0 is the sea."""
+    return math.hypot(x - ARC[0], y - ARC[1]) - R_SH - 0.02 * nz(x, y, 3.0)
 
 
-PEAKS = [(0.3, 0.85, 0.42, 0.42), (1.05, 0.15, 0.3, 0.3), (-0.6, 0.78, 0.34, 0.38), (-1.1, 0.12, 0.16, 0.25)]
+PEAKS = [(0.3, 0.85, 0.42, 0.42), (1.05, 0.15, 0.3, 0.3), (-0.6, 0.78, 0.34, 0.38), (-1.0, -0.5, 0.16, 0.25)]
 
 
 def base(x, y):
-    d = y - shore(x)
+    d = shore_d(x, y)
     if d < 0.0:
         return SEA
     r = math.hypot(x, y)
     hills = sum(A * math.exp(-((x - px) ** 2 + (y - py) ** 2) / s ** 2) for px, py, A, s in PEAKS)
-    hills += 0.05 * sst(-0.4, 0.3, y)
+    hills += 0.05 * sst(-0.5, 0.3, y)
     land = (hills * sst(1.46, 1.1, r) + 0.004 * nz(x, y, 6.0)) * sst(0.0, 0.25, d)
     return SEA + (land - SEA) * sst(0.0, 0.07, d)
 
@@ -97,7 +98,7 @@ class Bay:
         l.new(sep.outputs['Y'], mix.inputs[2])
         mr = n.new('ShaderNodeMapRange')
         mr.inputs['From Min'].default_value = -1.5
-        mr.inputs['From Max'].default_value = -0.7
+        mr.inputs['From Max'].default_value = -0.55
         l.new(mix.outputs['Value'], mr.inputs['Value'])
         ramp = n.new('ShaderNodeValToRGB')
         ramp.color_ramp.elements[0].position = 0.1
@@ -115,15 +116,18 @@ class Bay:
     def pick(self, z, nzv, x, y):
         if z < SEA + 0.002:
             return self.i_sea
-        d = y - shore(x)
+        d = shore_d(x, y)
+        if d < 0.0:
+            return None                                 # Dun, risen from the sea: its own rock and grass
         if d < 0.05 + 0.015 * nz(x, y, 9.0):
             return self.i_beach
-        if abs(math.hypot(x - ARC[0], y - ARC[1]) - R_ST) < 0.012 and abs(x) < 0.7:
+        a = math.degrees(math.atan2(y - ARC[1], x - ARC[0]))
+        if abs(math.hypot(x - ARC[0], y - ARC[1]) - R_ST) < 0.014 and 44.0 < a < 133.0:
             return self.i_track
         return None
 
     def clear(self, x, y, r):
-        return y - shore(x) > 0.07 + r
+        return shore_d(x, y) > 0.07 + r
 
     def dress(self):
         pass
@@ -131,6 +135,7 @@ class Bay:
 
 land = Land(base=base, grass=('#7b9a4b', '#86a155'))
 land.add(Bay(land))
+mountain(land, (-0.35, -1.05), radius=0.26, height=0.15, seed=41, snowline=9.0, ribs=5, rock=('#5f5a52', '#6d665c'), scree='#7c766b')
 land.build()
 
 
@@ -150,12 +155,12 @@ def footing(X, Y, th, w, d):
 
 
 # ------------------------------------------------------------------ the street: cottages, blackhouses, church and manse
-A0, A1 = math.radians(55.0), math.radians(125.0)
+A0, A1 = math.radians(52.0), math.radians(128.0)
 N = 16
 SPOTS = []
 for k in range(N):
     a = A1 - (A1 - A0) * (k + 0.5) / N
-    x, y = on_arc(a, R_ST + 0.012 + 0.016)
+    x, y = on_arc(a, R_ST + 0.04)
     X, Y = x / S, y / S
     th = a - math.pi / 2
     z, zlo = footing(X, Y, th, 10.0, 5.5)
@@ -176,7 +181,7 @@ for k in range(N):
         K.chimney(cx_, 0.0, 3.6 if roofed else 3.2, 1.6, w=0.8, role='stone', cap='stoneTrim')
     if k < N - 1:                                      # a blackhouse behind, between this cottage and the next
         a2 = A1 - (A1 - A0) * (k + 1.0) / N
-        bx, by = on_arc(a2, R_ST + 0.07)
+        bx, by = on_arc(a2, R_ST + 0.095)
         BX, BY = bx / S, by / S
         bz = gz(BX, BY)
         PL.set(BX, BY, a2 - math.pi / 2, bz)
@@ -187,7 +192,7 @@ for k in range(N):
     SPOTS.append((X, Y, a))
 PL.set()
 # the church and the manse at the east end, the feather store and the jetty by the shore
-for (a, rr, w, d, h, wall, roof) in ((math.radians(50.5), R_ST + 0.05, 14.0, 7.0, 3.6, 'harl', 'felt'), (math.radians(47.0), R_ST + 0.13, 10.0, 7.0, 5.2, 'harl', 'zinc')):
+for (a, rr, w, d, h, wall, roof) in ((math.radians(47.5), R_ST + 0.05, 14.0, 7.0, 3.6, 'harl', 'felt'), (math.radians(43.5), R_ST + 0.15, 10.0, 7.0, 5.2, 'harl', 'zinc')):
     x, y = on_arc(a, rr)
     X, Y = x / S, y / S
     th = a - math.pi / 2
@@ -196,17 +201,18 @@ for (a, rr, w, d, h, wall, roof) in ((math.radians(50.5), R_ST + 0.05, 14.0, 7.0
     K.house(-w / 2, -d / 2, w / 2, d / 2, h, wall, roof=roof, trim='stoneTrim', front=(0.0, -1.0), roof_kind='gable', door='door', glass='glass')
     K.box('stone', -w / 2, -d / 2, w / 2, d / 2, zlo - z - 0.6, 0.0)
 PL.set()
-FX = 0.66
-fy = shore(FX) + 0.06
-z, zlo = footing(FX / S, fy / S, 0.12, 10.0, 6.0)
-PL.set(FX / S, fy / S, 0.12, z)
+fx, fy = on_arc(math.radians(60.0), R_SH + 0.1)
+z, zlo = footing(fx / S, fy / S, math.radians(60.0) - math.pi / 2, 10.0, 6.0)
+PL.set(fx / S, fy / S, math.radians(60.0) - math.pi / 2, z)
 K.house(-5.0, -3.0, 5.0, 3.0, 3.0, 'stone', roof='felt', trim='stoneTrim', front=(0.0, -1.0), roof_kind='gable', door='door', glass='glass')
 K.box('stone', -5.0, -3.0, 5.0, 3.0, zlo - z - 0.6, 0.0)
 PL.set()
-JX = 0.5 / S
-j0 = (shore(0.5) + 0.03) / S
+AJ = math.radians(67.0)
 SEA_M = SEA / S
-K.box('jetty', JX - 2.0, j0 - 28.0, JX + 2.0, j0, SEA_M - 1.5, SEA_M + 1.2)
+jx, jy = on_arc(AJ, R_SH + 0.035)
+JX, JY = jx / S, jy / S                                 # the jetty's land end, running out into the bay
+UX, UY = -math.cos(AJ), -math.sin(AJ)
+K.turned_box('jetty', JX + UX * 14.0, JY + UY * 14.0, 28.0, 4.0, SEA_M - 1.5, SEA_M + 1.2, AJ)
 
 
 def hull(name, x, y, head, L, B, D, paint, deck):
@@ -235,7 +241,7 @@ def hull(name, x, y, head, L, B, D, paint, deck):
 
 M['skHull'] = material('skHull', '#2e5f86', 0.4, coat=0.4)
 M['skDeck'] = material('skDeck', '#c9bda4', 0.7)
-for k, (bx, by, hd, L) in enumerate(((JX + 6.0, j0 - 18.0, math.pi / 2, 11.0), (-0.35 / S, -1.0 / S, 2.4, 16.0))):
+for k, (bx, by, hd, L) in enumerate(((JX + UX * 18.0 - UY * 6.0, JY + UY * 18.0 + UX * 6.0, AJ, 11.0), (0.3 / S, -1.05 / S, 2.4, 16.0))):
     hull(f'skBoat{k}', bx, by, hd, L, 0.33 * L, 0.12 * L, 'skHull', 'skDeck')
     PL.set(bx, by, hd, SEA_M + 0.12 * L)
     K.box('cabinW', -0.25 * L, -0.1 * L, 0.05 * L, 0.1 * L, 0.0, 0.16 * L)
@@ -260,21 +266,21 @@ for k in range(121):
 wall_line(DYKE, h=1.6, t=0.9)
 for k in range(N + 1):
     a = A1 - (A1 - A0) * k / N
-    wall_line([(x / S, y / S) for x, y in (on_arc(a, R_ST + 0.11 + 0.02 * j) for j in range(int((R_DYKE - R_ST - 0.12) / 0.02)))])
+    wall_line([(x / S, y / S) for x, y in (on_arc(a, R_ST + 0.13 + 0.02 * j) for j in range(int((R_DYKE - R_ST - 0.14) / 0.02)))])
 CLEITS = []
 tries = 0
-while len(CLEITS) < 190 and tries < 9000:
+while len(CLEITS) < 150 and tries < 12000:
     tries += 1
-    x, y = rng.uniform(-1.4, 1.4), rng.uniform(-0.6, 1.4)
+    x, y = rng.uniform(-1.4, 1.4), rng.uniform(-1.4, 1.4)
     r = math.hypot(x, y)
-    if r > PLINTH_R - 0.08 or y - shore(x) < 0.12:
+    if r > PLINTH_R - 0.08 or shore_d(x, y) < 0.12:
         continue
     da = math.hypot(x - ARC[0], y - ARC[1])
     if da < R_ST + 0.1 or (da < R_DYKE and rng.random() < 0.85):
         continue                                        # few inside the dyke, none on the street
-    if nz(x, y, 3.0, 2.2) < -0.05 + 0.3 * rng.random() or land.slope(x, y) > 1.2:
-        continue                                        # in loose clusters, not on the steepest ground
-    if any(math.hypot(x - cx, y - cy) < 0.035 for cx, cy in CLEITS):
+    if nz(x, y, 4.0, 2.2) < 0.18 + 0.12 * rng.random() or land.slope(x, y) > 1.2:
+        continue                                        # in tight clusters, few strays, not on the steepest ground
+    if any(math.hypot(x - cx, y - cy) < 0.045 for cx, cy in CLEITS):
         continue
     CLEITS.append((x, y))
 for k, (x, y) in enumerate(CLEITS):
@@ -292,7 +298,7 @@ spots = []
 for X, Y, a in SPOTS[::3]:
     px, py = X - 5.0 * math.cos(a), Y - 5.0 * math.sin(a)
     spots.append((px, py, gz(px, py)))
-spots += [(JX + rng.uniform(-1.0, 1.0), j0 - rng.uniform(8.0, 26.0), SEA_M + 1.2) for k in range(3)]
+spots += [(JX + UX * u, JY + UY * u, SEA_M + 1.2) for u in (9.0, 17.0, 24.0)]
 K.people(spots, SC, seed=23)
 
 K.build({'stone': cavity(rubble('skStone', '#8e887c', '#5f5a52', 0.55, 0.4, S, vary='#7f796e'), 0.02, 0.5),

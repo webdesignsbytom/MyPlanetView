@@ -274,14 +274,14 @@ def shrink(x0, x1, y0, y1):
     while not fits(x0, x1, y0, y1):
         far = max(((x0 - PL.ox) ** 2, 0), ((x1 - PL.ox) ** 2, 1), ((y0 - PL.oy) ** 2, 2), ((y1 - PL.oy) ** 2, 3))[1]
         if far == 0:
-            x0 += 1.0
+            x0 += 0.5
         elif far == 1:
-            x1 -= 1.0
+            x1 -= 0.5
         elif far == 2:
-            y0 += 1.0
+            y0 += 0.5
         else:
-            y1 -= 1.0
-        if x1 - x0 < 5.0 or y1 - y0 < 6.0:
+            y1 -= 0.5
+        if x1 - x0 < 4.5 or y1 - y0 < 5.5:
             return ()
     return x0, x1, y0, y1
 
@@ -290,7 +290,7 @@ def free(x0, x1, y0, y1):
     return all(x1 <= r[0] - 0.8 or x0 >= r[1] + 0.8 or y1 <= r[2] - 0.8 or y0 >= r[3] + 0.8 for r in RESERVED)
 
 
-HOUSES = 0
+LOTS = []
 for bx0, bx1 in cuts(XS, -70.0, 82.0):
     for by0, by1 in cuts(YS, PROM, 88.0):
         n = max(1, int(round((by1 - by0) / 11.0)))
@@ -314,8 +314,8 @@ for bx0, bx1 in cuts(XS, -70.0, 82.0):
                 trim = 'basalt' if wall == 'white' or rng.random() < 0.3 else 'white'
                 K.house(lot[0], lot[2], lot[1], lot[3], h, wall, roof='roof', trim=trim, front=(0.0, -1.0), roof_kind='hip', door='door',
                         storey=3.4, glass='glass')
-                HOUSES += 1
-print('HOUSES', HOUSES)
+                LOTS.append(lot)
+print('HOUSES', len(LOTS))
 
 # ------------------------------------------------------------------ the quay, trees, people
 QX = math.sqrt((PL.reach - 2.6) ** 2 - (SHORE - PL.oy) ** 2)
@@ -331,6 +331,19 @@ def keep_clear(x, y, r):
 
 for cx, cy, rr, seed in ((SQUARE[0] + 3.5, 13.0, 4.5, 3), (SQUARE[1] - 3.5, 13.0, 4.5, 4), (-44.0, -31.5, 5.0, 5), (52.0, -31.5, 6.0, 6)):
     wood(area=(*PL.xy(cx, cy), rr * S), size=2.0 * S, cap=7, seed=seed, avoid=keep_clear, edge=0.2, gaps=0.0)
+
+
+def garden_clear(x, y, r):
+    """Keeps the streets, the promenade, the squares and the buildings clear: trees only in the
+    gardens and yards left between the houses and towards the rim."""
+    X, Y = plan_of(x, y)
+    m = r / S + 1.0
+    if Y < PROM + 3.0 or PL.r(X, Y) > PL.reach - 4.5 - m or any(l0 - 0.5 < X < l1 + 0.5 for l0, l1 in XS) or any(l0 - 0.5 < Y < l1 + 0.5 for l0, l1 in YS):
+        return True
+    return any(inside(X, Y, b, m) for b in LOTS + RESERVED)
+
+
+wood(area=None, size=2.3 * S, cap=70, seed=11, avoid=garden_clear, edge=0.25, gaps=0.1)   # the town's gardens and yards
 SPOTS = [(rng.uniform(-40.0, -20.0), rng.uniform(12.0, 24.0)) for _ in range(8)]
 SPOTS += [(rng.uniform(-60.0, 70.0), rng.uniform(SHORE + 3.0, PROM - 1.0)) for _ in range(14)]
 SPOTS += [(rng.uniform(0.0, 28.0), rng.uniform(-27.0, -17.0)) for _ in range(5)]

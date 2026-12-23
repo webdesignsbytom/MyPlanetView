@@ -319,7 +319,7 @@ BLOCKS = [POD, FACT, ADMIN, CHAPEL] + YARDS + SANZ + [(-5.0, -REACH, 5.0, 12.0)]
 
 def keep_clear(x, y, r):
     xm, ym, rm = x / S, y / S, r / S
-    if any(a - 2.0 - rm < xm < c + 2.0 + rm and b - 2.0 - rm < ym < d + 2.0 + rm for a, b, c, d in BLOCKS):
+    if any(a - 1.2 - rm < xm < c + 1.2 + rm and b - 1.2 - rm < ym < d + 1.2 + rm for a, b, c, d in BLOCKS):
         return True
     if math.hypot(xm - CHIM[0], ym - CHIM[1]) < 2.5 + rm or sample(PD, xm, ym) < 1.5 + rm:
         return True
@@ -327,9 +327,9 @@ def keep_clear(x, y, r):
 
 
 TROP = ('#3f7a3a', '#4c8840', '#356b33')
-for k, (cx, cy, r) in enumerate(((-33.0, 26.0, 11.0), (32.0, 27.0, 11.0), (0.0, 41.0, 7.0), (40.0, -14.0, 6.0), (-41.0, 18.0, 5.0), (-36.0, -21.0, 6.0),
-                                 (34.0, -30.0, 5.0), (-14.0, -40.0, 4.0))):
-    wood(None, (cx * S, cy * S, r * S), kind='broadleaf', size=3.0 * S, density=1.0, cap=70, seed=120 + k, colours=TROP, avoid=keep_clear)
+for k, (cx, cy, r) in enumerate(((-33.0, 26.0, 13.0), (32.0, 27.0, 13.0), (0.0, 40.0, 8.0), (40.0, -14.0, 7.0), (-41.0, 16.0, 7.0), (-36.0, -21.0, 7.0),
+                                 (34.0, -30.0, 6.0), (-14.0, -40.0, 5.0), (-20.0, 38.0, 7.0), (19.0, 39.0, 7.0), (41.0, 5.0, 5.0))):
+    wood(None, (cx * S, cy * S, r * S), kind='broadleaf', size=3.0 * S, density=1.2, cap=120, seed=120 + k, colours=TROP, avoid=keep_clear)
 
 # ------------------------------------------------------------------ people
 SPOTS = [(0.5, -3.0), (-1.5, 1.0), (1.8, 6.0), (-0.6, 9.5), (-3.0, py0 + 0.8), (3.5, py0 + 1.0), (0.0, -16.0), (-1.2, -28.0), (2.0, -34.0)]

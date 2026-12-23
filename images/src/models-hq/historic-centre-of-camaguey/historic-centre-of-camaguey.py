@@ -14,13 +14,13 @@ from scenery import wood
 
 setup()
 rng = random.Random(2911)
-PL = Plan(1.494 / 42.0)
+PL = Plan(1.494 / 37.0)
 S = PL.S
 K = Kit(PL)
 
 TH = math.radians(13.0)                                               # the square corner-on to the camera
 CT, SN = math.cos(TH), math.sin(TH)
-OA, OB = -4.0, -4.0                                                   # the square's centre, set back a little
+OA, OB = -7.5, -7.5                                                   # the square's centre, brought towards the camera
 
 
 def P2(a, b):
@@ -145,7 +145,7 @@ k = 0
 b = -Q - 6.0
 while b < CB - 1.0:                                                   # the right side, fronts to -a
     W = rng.uniform(5.6, 7.4)
-    if all(math.hypot(*P2(Q + 6.0 + da, bb)) < 39.5 for da in (0.0, 9.0) for bb in (b, b + W)):
+    if all(math.hypot(*P2(Q + 6.0 + da, bb)) < 35.5 for da in (0.0, 9.0) for bb in (b, b + W)):
         house(Q + 6.0, Q + 15.0, b, b + W, 'a', rng.choice((4.6, 5.0, 5.6)), k)
         k += 1
     b += W
@@ -154,7 +154,7 @@ while a < CA - 8.4:                                                   # left of 
     W = rng.uniform(5.6, 7.4)
     if a + W > CA - 8.0:
         break
-    if all(math.hypot(*P2(aa, bb)) < 39.5 for aa in (a, a + W) for bb in (CB, CB + 9.0)):
+    if all(math.hypot(*P2(aa, bb)) < 35.5 for aa in (a, a + W) for bb in (CB, CB + 9.0)):
         house(a, a + W, CB, CB + 9.0, 'b', rng.choice((4.6, 5.0, 5.6)), k)
         k += 1
     a += W
@@ -169,16 +169,16 @@ def tinajon(a, b, h, name):
     lathe(name, M['cgClay'], [(rr * S, zz * S) for rr, zz in prof], PL.p(x, y, 0.1), segs=24, smooth=True)
 
 
-GROUPS = [(-11.0, -11.0), (11.0, -11.0), (-11.0, 9.0), (11.5, 9.0), (0.0, -2.0)]
+GROUPS = [(-11.0, -11.0), (11.0, -11.0), (-11.0, 9.0), (11.5, 9.0), (0.0, -2.0), (-1.0, 10.0), (6.0, -9.5)]
 n = 0
 for ga, gb in GROUPS:
     for j in range(3 if (ga, gb) != (0.0, -2.0) else 5):
         t = 2 * math.pi * j / (3 if (ga, gb) != (0.0, -2.0) else 5) + rng.uniform(-0.2, 0.2)
-        rr = 1.3 if (ga, gb) != (0.0, -2.0) else 2.1
-        tinajon(ga + rr * math.cos(t), gb + rr * math.sin(t), rng.uniform(1.6, 2.1), f'tinajon{n}')
+        rr = 2.0 if (ga, gb) != (0.0, -2.0) else 3.1
+        tinajon(ga + rr * math.cos(t), gb + rr * math.sin(t), rng.uniform(2.4, 3.1), f'tinajon{n}')
         n += 1
 for j, (a, b) in enumerate(((Q + 4.2, -12.0), (Q + 4.2, 4.0), (-8.0, CB - 1.4), (VA0 + 2.0, CB - 1.4))):
-    tinajon(a, b, 1.7, f'doorJar{j}')
+    tinajon(a, b, 2.5, f'doorJar{j}')
 for a, b in ((-Q + 1.0, -Q + 1.0), (Q - 1.0, -Q + 1.0), (-Q + 1.0, Q - 1.0), (Q - 1.0, Q - 1.0)):
     K.lamp(*P2(a, b), h=4.2, role='iron')
 for a, b, ang in ((-6.0, -Q + 1.6, 0.0), (6.0, -Q + 1.6, 0.0), (-Q + 1.6, 3.0, math.pi / 2), (Q - 1.6, -4.0, math.pi / 2)):
@@ -187,18 +187,24 @@ for a, b, ang in ((-6.0, -Q + 1.6, 0.0), (6.0, -Q + 1.6, 0.0), (-Q + 1.6, 3.0, m
     K.turned_box('iron', x, y, 1.9, 0.4, 0.1, 0.42, TH + ang)
 
 # ------------------------------------------------------------------ trees off the open corner, people in the square
-def street_trees(x, y):
+BEDS = [(-Q - 8.5, -Q - 2.0, -7.0, 7.0), (-7.0, 7.0, -Q - 8.5, -Q - 2.0)]           # planted beds off the open front sides
+for a0, a1, b0, b1 in BEDS:
+    K.solid('bed', rect(a0, a1, b0, b1), -0.05, 0.35)
+    K.band('trim', rect(a0, a1, b0, b1), 0.0, 0.5, 0.25)
+
+
+def bed_trees(x, y):
     a, b = plan(x / S, y / S)
-    return 1.0 if (a < -Q - 8.0 or b < -Q - 8.0) and math.hypot(x, y) < 1.38 else -1.0
+    return max(min(a - a0, a1 - a, b - b0, b1 - b) / 3.0 for a0, a1, b0, b1 in BEDS)
 
 
-wood(None, street_trees, kind='broadleaf', size=0.08, density=0.6, cap=18, seed=2912, gaps=0.4, colours=('#3f7a35', '#4b8a3c', '#376d30'))
+wood(None, bed_trees, kind='broadleaf', size=0.08, density=0.9, cap=12, seed=2912, gaps=0.2, colours=('#3f7a35', '#4b8a3c', '#376d30'))
 SPOTS = []
 for _ in range(4000):
     if len(SPOTS) >= 14:
         break
     a, b = rng.uniform(-Q + 1.0, Q - 1.0), rng.uniform(-Q + 1.0, Q - 1.0)
-    if any(math.hypot(a - ga, b - gb) < 3.2 for ga, gb in GROUPS):
+    if any(math.hypot(a - ga, b - gb) < 4.2 for ga, gb in GROUPS):
         continue
     x, y = P2(a, b)
     if any(math.hypot(x - p, y - q) < 2.4 for p, q, _z in SPOTS):
@@ -206,7 +212,7 @@ for _ in range(4000):
     SPOTS.append((x, y, 0.12))
 K.people(SPOTS, PL.people_scale(1.5), seed=2913)
 
-roles = {'cream': M['cgCream'], 'trim': M['cgTrim'], 'tile': M['cgTile'], 'wood': M['cgWood'], 'door': M['cgDoor'], 'dark': M['cgDark'],
+roles = {'bed': material('cgBed', '#5f8f3a', 0.9, vary='#56853a', vary_scale=1.0 / (1.0 * S)), 'cream': M['cgCream'], 'trim': M['cgTrim'], 'tile': M['cgTile'], 'wood': M['cgWood'], 'door': M['cgDoor'], 'dark': M['cgDark'],
          'glass': M['cgGlass'], 'iron': M['cgIron'], 'lampGlass': M['cgLamp']}
 roles.update({f'wall{k}': M[f'cgWall{k}'] for k in range(len(COLOURS))})
 K.build(roles)
