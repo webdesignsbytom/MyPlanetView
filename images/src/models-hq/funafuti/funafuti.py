@@ -529,6 +529,8 @@ bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
 finish('fuLip', bm, lip_mat(), smooth_all=True)
 
 FOAM_MAT = material('fuFoam', '#f3f6f5', 0.8, vary='#dfe8e7', vary_scale=300.0, bump=0.5, bump_scale=700.0)
+FOAM_MAT.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = lin('#e6eff0')     # light scattered through the foam: no dark undersides
+FOAM_MAT.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0.35
 piles, spray = [], []
 for x in np.arange(-56.0, 56.0, 0.6):
     x += rng.uniform(-0.25, 0.25)

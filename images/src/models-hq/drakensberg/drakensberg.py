@@ -35,13 +35,13 @@ FOOT = 14.0                                    # where the sheer wall starts ove
 BEDS = (14.0, 29.0, 35.0, 47.0, 52.0, 63.0, 72.0)   # the lava flows, bottom to top, each its own thickness
 CV, R0 = -95.0, 90.0                           # the middle of the amphitheatre's curve, and how far round it the wall runs
 STRIP = 11.0                                   # how deep the strip of plateau on top is, behind the wall's foot line
-FALLS_S, LADDER_S, SENTINEL_S, EAST_S = 16.0, 29.0, 47.0, -40.0   # where along the wall (metres from its middle) things are
-WALL_L, WALL_R, FADE = -46.0, 43.0, 11.0      # where the escarpment starts to break down at each end, and over how far
+FALLS_S, LADDER_S, SENTINEL_S, EAST_S = 16.0, 29.0, 46.0, -35.0   # where along the wall (metres from its middle) things are
+WALL_L, WALL_R, FADE = -41.0, 40.0, 10.0      # where the escarpment starts to break down at each end, and over how far
 FALLS, LADDER = FALLS_S / R0, LADDER_S / R0
-GULLIES = ((-31.0, 3.5, 8.0), (-12.0, 2.0, 5.0), (5.0, 4.0, 7.0), (FALLS_S, 3.5, 7.0), (LADDER_S, 3.0, 5.0),
+GULLIES = ((-26.0, 4.0, 5.0), (-12.0, 2.0, 5.0), (5.0, 4.0, 7.0), (FALLS_S, 3.5, 7.0), (LADDER_S, 3.0, 5.0),
            (39.0, 2.5, 6.0))                           # along the wall, half their width, how deep
-BUTTRESSES = ((EAST_S, 6.0, 6.0), (-21.0, 7.0, 4.5), (-3.0, 3.0, 2.5), (11.0, 2.0, 2.0), (22.0, 3.0, 3.0), (34.0, 3.0, 3.0))
-SCARS = ((-26.0, 41.0, 3.5, 7.0, 1.2), (8.0, 57.0, 2.8, 5.0, 1.0), (37.0, 30.0, 3.0, 6.0, 1.1))   # along, height, half sizes, depth
+BUTTRESSES = ((EAST_S, 6.0, 6.0), (-18.0, 5.0, 4.5), (-3.0, 3.0, 2.5), (11.0, 2.0, 2.0), (22.0, 3.0, 3.0), (34.0, 3.0, 3.0))
+SCARS = ((-20.0, 41.0, 3.5, 7.0, 1.2), (8.0, 57.0, 2.8, 5.0, 1.0), (37.0, 30.0, 3.0, 6.0, 1.1))   # along, height, half sizes, depth
 
 
 def mix_in(mat, fac, colour):
@@ -228,15 +228,14 @@ def stands(s):
     over = over_end(s)
     if over == 0.0:
         return 1.0
-    q = 4.0 * max(0.0, 1 - over / FADE) + 0.45 * mnoise.noise(Vector((s * 0.3, 0.0, 41.0)))
-    if q <= 0.0:
-        return 0.0
-    i = min(int(q), 3)
+    k = max(0.0, 1 - over / FADE)
+    q = k * (3.0 + 0.35 * mnoise.noise(Vector((s * 0.3, 0.0, 41.0))))
+    i = min(int(q), 2)
     lo, hi = LEVELS[i], LEVELS[i + 1]                                     # broken steps, each its own height
-    return min(1.0, lo + (hi - lo) * sst(0.6, 1.0, q - i) + 0.04 * mnoise.noise(Vector((s * 1.3, 0.0, 43.0))))
+    return min(1.0, (lo + (hi - lo) * sst(0.6, 1.0, q - i)) * (1 + 0.06 * mnoise.noise(Vector((s * 1.3, 0.0, 43.0)))))
 
 
-LEVELS = (0.0, 0.1, 0.38, 0.55, 1.0)
+LEVELS = (0.0, 0.22, 0.5, 1.0)
 
 
 def crest(phi):
@@ -377,7 +376,7 @@ def height(u, v):
     phi, rho = polar(u, v)
     rr = rho - cliff_r(phi)
     z = slope(u, v, phi, foot_d(phi, rho)) - 5.0 * sst(2.0, 16.0, over_end(phi * R0))   # the land falling away round the ends
-    if rr > 0.0:                                                        # up the wall's hidden back to the strip on top, cut behind
+    if rr > 0.0 and stands(phi * R0) > 0.0:                             # up the wall's hidden back to the strip on top, cut behind
         back = rho - cliff_base(phi) - STRIP
         z += max(0.0, crest(phi) + 0.3 * nz2(u, v, 0.2, 4.0) - z) * sst(0.0, 1.0, rr) * (1 - sst(0.0, 2.0, back))
         z -= 0.6 * (1 - sst(0.8, 1.6, seg_d(u, v, PRIVER)))
@@ -409,7 +408,7 @@ def pick(z, nz, x, y):
     for ss, _, hw, _, _ in SCARS:                                       # the pale debris fanning out below the scars
         if abs(s - ss) < hw + 0.3 * fd and fd < 16.0 + 4.0 * nz2(u, v, 0.1, 9.0):
             return 6
-    return 2 if nz2(u, v, 0.12, 6.0) > 0.55 else 0
+    return 2 if nz2(u, v, 0.12, 6.0) > 0.55 and over_end(s) == 0.0 else 0
 
 
 def side(z, x, y):

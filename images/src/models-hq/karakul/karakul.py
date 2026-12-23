@@ -121,25 +121,52 @@ def lake_floor():
     return mat
 
 
+def op(mat, operation, a, b):
+    """A math node on two sockets or numbers."""
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    m = n.new('ShaderNodeMath')
+    m.operation = operation
+    for k, v in enumerate((a, b)):
+        if isinstance(v, float):
+            m.inputs[k].default_value = v
+        else:
+            l.new(v, m.inputs[k])
+    return m.outputs['Value']
+
+
+def up_and_height(mat):
+    """How upward the surface faces (its normal's z) and its height over the base's top in metres, as sockets."""
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    geo = n.new('ShaderNodeNewGeometry')
+    normal, position = n.new('ShaderNodeSeparateXYZ'), n.new('ShaderNodeSeparateXYZ')
+    l.new(geo.outputs['Normal'], normal.inputs['Vector'])
+    l.new(geo.outputs['Position'], position.inputs['Vector'])
+    return normal.outputs['Z'], op(mat, 'MULTIPLY', op(mat, 'SUBTRACT', position.outputs['Z'], G), 1.0 / S)
+
+
 def shore_ground():
     """The bare ground: brown with ochre drifts, darker where the water has wet it (the attribute 'wet'),
-    crusted white with salt (the attribute 'salt')."""
+    crusted white with salt (the attribute 'salt'); on the ridge (the attribute 'ridge') grey-brown scree,
+    darker rock where it is steep and snow on its upper slopes, all blending softly into each other."""
     mat = material('kkGround', '#a3845c', 0.95, vary='#997a55', vary_scale=8, bump=0.35, bump_scale=250)
     mix_in(mat, ranged(mat, noise(mat, 18.0, 1.0, 1.0), 0.48, 0.66, 0.55), '#c39a57')
     mix_in(mat, ranged(mat, noise(mat, 7.0, 1.0, 1.0), 0.56, 0.7, 0.3), '#7c6850')
+    ridge_ = attribute(mat, 'ridge')
+    up, z = up_and_height(mat)
+    mix_in(mat, ridge_, '#8d8174')
+    mix_in(mat, op(mat, 'MULTIPLY', ranged(mat, noise(mat, 12.0, 1.0, 1.0), 0.5, 0.68, 0.5), ridge_), '#a08a6c')
+    mix_in(mat, op(mat, 'MULTIPLY', ranged(mat, up, 0.72, 0.5, 0.6), ridge_), '#756c63')
     mix_in(mat, ranged(mat, attribute(mat, 'wet'), 0.0, 1.0, 0.55), '#6e5f4c')
     mix_in(mat, ranged(mat, attribute(mat, 'salt'), 0.45, 0.6, 0.95), '#efede6')
+    line = op(mat, 'ADD', z, op(mat, 'MULTIPLY', op(mat, 'SUBTRACT', noise(mat, 6.0, 1.0, 1.0), 0.5), 3.2))
+    snow = op(mat, 'MULTIPLY', ranged(mat, line, 4.0, 4.5, 1.0), ranged(mat, up, 0.42, 0.56, 1.0))
+    mix_in(mat, op(mat, 'MULTIPLY', snow, ridge_), '#f3f5f8')
     return cavity(mat, 0.03, 0.6)
 
 
 M['kkWater'] = water()
 M['kkFloor'] = lake_floor()
 M['kkGround'] = shore_ground()
-M['kkScree'] = material('kkScree', '#8d8174', 0.95, vary='#83776b', vary_scale=6, bump=0.45, bump_scale=200)
-mix_in(M['kkScree'], ranged(M['kkScree'], noise(M['kkScree'], 12.0, 1.0, 1.0), 0.5, 0.68, 0.5), '#a08a6c')
-M['kkScree'] = cavity(M['kkScree'], 0.03, 0.55)
-M['kkSnow'] = material('kkSnow', '#f3f5f8', 0.55, vary='#e5eaf1', vary_scale=6, bump=0.2, bump_scale=150)
-M['kkRock'] = cavity(material('kkRock', '#7b7269', 0.9, vary='#72695f', vary_scale=8, bump=0.6, bump_scale=150), 0.03, 0.55)
 M['kkRoad'] = material('kkRoad', '#aaa08f', 0.95, vary='#a09685', vary_scale=12, bump=0.3, bump_scale=400)
 M['kkLane'] = material('kkLane', '#978c7a', 0.95, vary='#8f8472', vary_scale=12, bump=0.3, bump_scale=400)
 M['kkRut'] = material('kkRut', '#806f5a', 0.95, vary='#776753', vary_scale=12, bump=0.3, bump_scale=400)
@@ -241,10 +268,6 @@ def ridge(x, y):
     return b * t * (h * gully + 1.0 * (vnoise(x / 3.5, y / 3.5) - 0.5))
 
 
-def snowline(x, y):
-    return 3.6 + 1.6 * vnoise(x / 6.0, y / 6.0)
-
-
 def ground(x, y):
     u = (y - shore(x)) * 0.95
     if u > 0.0:
@@ -264,20 +287,15 @@ def salt(x, y, zm):
 
 
 def pick(z, nz, x, y):
-    """The lake's floor; the ridge's scree, rock and snow; the road and its worn lanes; the jeep track's
-    ruts; else the shore's ground."""
+    """The lake's floor; the road and its worn lanes; the jeep track's ruts; else the ground of the shore and
+    the ridge."""
     mx, my = x / S + PL.ox, y / S + PL.oy
-    zm = z / S
-    if zm < -0.03:
+    if z / S < -0.03:
         return 1
-    if ridge(mx, my) > 1.0 and zm > 0.4:
-        if zm > snowline(mx, my) and nz > 0.5:
-            return 3
-        return 4 if nz < 0.5 else 2
     d = abs(road_d(mx, my))
     if d < 3.6:
-        return 6 if abs(d - 1.7) < 0.5 else 5
-    return 7 if abs(track_d(mx, my) - 0.9) < 0.28 else 0
+        return 3 if abs(d - 1.7) < 0.5 else 2
+    return 4 if abs(track_d(mx, my) - 0.9) < 0.28 else 0
 
 
 def side(z, x, y):
@@ -285,16 +303,17 @@ def side(z, x, y):
     mx, my = x / S + PL.ox, y / S + PL.oy
     top = ground(mx, my) * S
     if ridge(mx, my) > 1.0:
-        return 8
-    return 9 if top > -0.03 * S and z > top - 0.9 * S else 10
+        return 5
+    return 6 if top > -0.03 * S and z > top - 0.9 * S else 7
 
 
 land = ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S,
-                   [M['kkGround'], M['kkFloor'], M['kkScree'], M['kkSnow'], M['kkRock'], M['kkRoad'], M['kkLane'], M['kkRut'], M['kkCutRock'],
-                    M['kkCutSoil'], M['kkCutSilt']], pick, rings=300, segs=900, side=side, side_rows=6)
+                   [M['kkGround'], M['kkFloor'], M['kkRoad'], M['kkLane'], M['kkRut'], M['kkCutRock'], M['kkCutSoil'], M['kkCutSilt']], pick,
+                   rings=300, segs=900, side=side, side_rows=6)
 XY = [(v.co.x / S + PL.ox, v.co.y / S + PL.oy) for v in land.data.vertices]
 ZM = [(v.co.z - G) / S for v in land.data.vertices]
-ATTRS = {'salt': [salt(x, y, z) for (x, y), z in zip(XY, ZM)], 'wet': [1.0 - smooth(z / 0.12) for z in ZM], 'deep': [smooth(-z / 2.0) for z in ZM]}
+ATTRS = {'salt': [salt(x, y, z) for (x, y), z in zip(XY, ZM)], 'wet': [1.0 - smooth(z / 0.12) for z in ZM], 'deep': [smooth(-z / 2.0) for z in ZM],
+         'ridge': [smooth((ridge(x, y) - 0.6) / 1.2) for x, y in XY]}
 for attr, values in ATTRS.items():
     land.data.attributes.new(attr, 'FLOAT', 'POINT').data.foreach_set('value', values)
 K = Kit(PL)

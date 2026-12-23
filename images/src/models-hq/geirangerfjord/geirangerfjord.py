@@ -1,11 +1,13 @@
 # Geirangerfjord in the high-quality look (hq.py, parts.py), laid out in metres, cut like a museum model:
-# a close stretch of the fjord's deep green water, and across it the north wall rising sheer to the
-# forested plateau, its gneiss ribbed with gullies and buttresses and stepped with green benches. Down it
-# stream the Seven Sisters, seven white falls side by side from the lip to the water, misting and foaming
-# at their foot. To their right, part-way up the wall, an old farm sits on its ledge: turf-roofed log
-# houses on a meadow with a few fruit trees. A fjord ferry sails past below, white over a navy hull, its
-# wake spreading behind. The wall is kept as high as the tile allows and is cut at the rim, where its
-# rock shows in section; the water meets the rim in a clean flat cut.
+# a close stretch of the fjord's deep green water, and across it the north wall bowing round the back,
+# rising sheer to the forested plateau: buttresses standing out of it, gullies cut into it with scree
+# fanning below them, rock roofs jutting from it, and green benches following it in and out. Down it,
+# in a bay of their own, stream the Seven Sisters, seven white falls from the lip to the water, misting
+# and foaming at their foot. To their right, part-way up the wall, an old farm sits on its ledge:
+# turf-roofed log houses on a meadow with a few fruit trees. Towards both ends the wall steps down in
+# shoulders into steep wooded slopes, so no cliff reaches the rim. Across the front corner the near shore
+# rises from the water, rock and boulders under birch and spruce. A fjord ferry heads in towards the
+# falls, white over a navy hull, its wake spreading behind. The water meets the rim in a clean flat cut.
 # Run: blender -b --factory-startup -P geirangerfjord.py -- geirangerfjord-1024.png 1024 geirangerfjord.blend [samples]
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -178,13 +180,20 @@ M['fjSteel'] = material('fjSteel', '#c3c7cb', 0.3, metallic=0.8)
 M['fjCarA'] = material('fjCarA', '#5b6a78', 0.3, coat=0.5)
 M['fjCarB'] = material('fjCarB', '#cfd2d4', 0.3, coat=0.5)
 M['fjCarC'] = material('fjCarC', '#2f3338', 0.3, coat=0.5)
+M['fjScree'] = cavity(material('fjScree', '#9c9992', 0.95, vary='#8a8780', vary_scale=1.0 / (3.0 * S), bump=0.6, bump_scale=1.0 / (0.8 * S)), 0.05, 0.7)
+M['fjBoulder'] = cavity(material('fjBoulder', '#76736c', 0.85, vary='#67645d', vary_scale=1.0 / (1.5 * S), bump=0.4, bump_scale=1.0 / (0.4 * S)), 0.03, 0.7)
 
 
 
 
-# ------------------------------------------------------------------ the ground: the fjord's floor, the north wall with its benches and the farm's ledge, the plateau
+# ------------------------------------------------------------------ the ground: the fjord's floor; the north wall bowing round the back, standing out on its buttresses,
+# set back into the falls' bay, cut by gullies with scree below, stepping down at both ends into wooded slopes; the plateau; the near shore
 STEPS = ((12.0, 2.5), (2.5, 5.0), (15.0, 3.0), (2.0, 6.0), (14.0, 2.5), (3.0, 5.0), (16.0, 3.0), (1.5, 3.0))   # (rise, run) from the foot up
 FARM_BENCH = 3                                                         # the bench the farm stands on
+BUTTRESSES = ((-64.0, 7.0, 9.0), (-36.0, 6.0, 11.0), (24.0, 5.0, 10.0), (63.0, 6.0, 9.0), (82.0, 6.0, 7.0))   # (along the wall, half-width, how far out)
+GULLIES = ((-77.0, 2.5, 7.0), (-49.0, 2.0, 6.0), (17.5, 1.8, 5.0), (72.0, 2.2, 6.0), (91.0, 2.5, 6.0))       # (along the wall, half-width, how deep)
+ROOFS = ((-66.0, 0.36, 7.0), (-41.0, 0.6, 8.0), (-31.0, 0.86, 6.0), (24.5, 0.82, 6.5), (63.0, 0.62, 7.0))        # (along the wall, how high up, how long)
+SHORE_A = math.radians(-95.0)                                         # the near shore's middle, on the rim at the picture's front right
 
 
 def st(x, y):
@@ -197,15 +206,20 @@ def xy(s, d):
 
 
 def foot(s):
-    """How far back the wall's foot is: bowed round the water, set back where the falls come down,
-    pushed forward on its buttresses and back in its gullies."""
-    bow = 30.0 - 0.0026 * s * s + 5.0 * nz(s * 0.02, 0.0, 1.0) + 2.0 * nz(s * 0.07, 0.0, 1.5) + 4.0 * smooth(1.0 - abs(s) / 26.0)
-    spur = 6.0 * nz(s * 0.022, 0.0, 3.0) - 4.0 * smooth(1.0 - abs(nz(s * 0.05, 0.0, 3.1)) / 0.2) + 0.6 * nz(s * 0.3, 0.0, 3.2)
-    return bow - spur
+    """How far back the wall's foot is: bowed round the back of the fjord, set back into a bay where the
+    falls come down, pushed forward on its buttresses and cut back in its gullies."""
+    bow = 32.0 - 0.0035 * s * s + 3.0 * nz(s * 0.02, 0.0, 1.0) + 1.5 * nz(s * 0.07, 0.0, 1.5)
+    bay = 12.0 * smooth((s + 24.0) / 6.0) * smooth((19.0 - s) / 6.0)
+    out = sum(h * math.exp(-((s - c) / w) ** 2) for c, w, h in BUTTRESSES)
+    cut = sum(h * math.exp(-((s - c) / w) ** 2) for c, w, h in GULLIES)
+    return bow + bay - out + cut + 0.6 * nz(s * 0.3, 0.0, 3.2)
 
 
 def height(s):
-    return 62.0 + 7.0 * nz(s * 0.018, 0.0, 2.5) + 3.0 * nz(s * 0.06, 0.0, 2.6)
+    """The lip's height: 62 m along the middle, stepping down in shoulders towards both ends."""
+    a = abs(s)
+    down = 0.3 * smooth((a - 58.0) / 8.0) + 0.27 * smooth((a - 76.0) / 7.0) + 0.22 * smooth((a - 90.0) / 7.0)
+    return (62.0 + 6.0 * nz(s * 0.018, 0.0, 2.5) + 3.0 * nz(s * 0.06, 0.0, 2.6)) * (1.0 - down)
 
 
 def farm_w(s):
@@ -214,13 +228,15 @@ def farm_w(s):
 
 def profile(s):
     """The wall's section at s: (back from the foot, height) points from the foot to the lip, its benches
-    widening and pinching out along it, the farm's bench widened into a ledge."""
+    widening and pinching out along it, the farm's bench widened into a ledge; towards the ends its
+    rises lean back into steep slopes."""
     top = height(s)
+    lean = 1.0 + 0.6 * smooth((abs(s) - 60.0) / 30.0)
     rises, runs = [], []
     for k, (rise, run) in enumerate(STEPS):
         if rise >= 5.0:
             rises.append(rise * (1.0 + 0.5 * nz(s * 0.02, k, 3.7)))
-            runs.append(run * (1.0 + 0.4 * nz(s * 0.05, k, 3.5)))
+            runs.append(run * lean * (1.0 + 0.4 * nz(s * 0.05, k, 3.5)))
         else:                                                          # a bench, wandering and pinching out
             rises.append(rise)
             runs.append(run * max(0.06, 0.2 + 1.8 * nz(s * 0.03, k, 3.4)))
@@ -245,16 +261,44 @@ def face(s, t, pts=None):
     return top + 0.06 * (t - tb) + 1.5 * nz(s * 0.05, t * 0.05, 3.8) * smooth((t - tb) / 4.0)
 
 
-def g(x, y):
+def wall(x, y):
     s, d = st(x, y)
     t = d - foot(s)
     if t < 0.0:                                                        # the fjord's floor, shelving up to the wall
         return -5.8 + 4.0 * smooth((t + 14.0) / 14.0) + 0.3 * nz(x * 0.1, y * 0.1, 4.0)
-    return face(s, max(0.0, t))
+    return face(s, t)
 
 
-KINDS = ['bed', 'rock', 'rock2', 'moss', 'grass', 'floor', 'cutRock', 'cutRock2', 'cutSoil']
-MATS = [M['fjBed'], M['fjRock'], M['fjRock2'], M['fjMoss'], M['fjGrass'], M['fjFloor'], M['fjCutRock'], M['fjCutRock2'], M['fjCutSoil']]
+SCREE = [(*xy(s0, foot(s0) + 1.0), r) for s0, r in ((-77.0, 16.0), (-49.0, 12.0), (72.0, 14.0), (91.0, 17.0))]   # below the gullies
+
+
+def scree(x, y):
+    """The cones of fallen rock below the gullies, as steep as scree lies."""
+    return max(ZW - 2.5 + 0.72 * (r - math.hypot(x - ax, y - ay)) for ax, ay, r in SCREE)
+
+
+def shore(x, y):
+    """The near shore across the front corner: bare rock rising from the water to a wooded knoll, falling
+    again towards the rim so that it is cut low there; under the water it shelves down to the floor."""
+    a = math.atan2(y, x)
+    da = math.atan2(math.sin(a - SHORE_A), math.cos(a - SHORE_A))
+    w = max(1.0, smooth(1.0 - abs(da) / 0.6) * (38.0 + 5.0 * nz(a * 6.0, 0.0, 8.0) + 2.0 * nz(a * 20.0, 0.0, 8.2)))
+    inland = w - (PL.reach + 0.4 - math.hypot(x, y)) + 3.0 * nz(x * 0.06, y * 0.06, 8.5) * smooth(w / 8.0)
+    sink = 12.0 * (1.0 - smooth(w / 5.0))                              # its tips sink under the water
+    if inland < 0.0:
+        return ZW - 0.8 - 6.0 * smooth(-inland / 10.0) - sink
+    peak = 4.0 + 9.0 * smooth(w / 30.0)
+    rise, fall = smooth(inland / (0.45 * w)), smooth((inland - 0.45 * w) / (0.55 * w))
+    bumps = 1.2 * nz(x * 0.15, y * 0.15, 8.7) * smooth(inland / 3.0) * (1.0 - fall)
+    return ZW - 0.8 + peak * rise - (peak - 2.3) * fall + bumps - sink
+
+
+def g(x, y):
+    return max(wall(x, y), shore(x, y), scree(x, y))
+
+
+KINDS = ['bed', 'rock', 'rock2', 'moss', 'grass', 'floor', 'cutRock', 'cutRock2', 'cutSoil', 'scree']
+MATS = [M['fjBed'], M['fjRock'], M['fjRock2'], M['fjMoss'], M['fjGrass'], M['fjFloor'], M['fjCutRock'], M['fjCutRock2'], M['fjCutSoil'], M['fjScree']]
 
 
 def pick(z, nzv, x, y):
@@ -262,6 +306,13 @@ def pick(z, nzv, x, y):
     zm = z / S
     if zm < ZW - 0.3:
         return KINDS.index('bed')
+    if scree(mx, my) > zm - 0.3:
+        return KINDS.index('scree')
+    sh = shore(mx, my)
+    if sh > zm - 0.3:                                                  # the near shore: bare rock at the water and on its steep side to the fjord, moss and forest floor above
+        if shore(mx * 1.01, my * 1.01) > sh and (zm < ZW + 3.0 + 1.0 * nz(mx * 0.3, my * 0.3, 5.2) or nzv < 0.8):
+            return KINDS.index('rock2' if nz(mx * 0.08, my * 0.08, 5.4) > 0.0 else 'rock')
+        return KINDS.index('floor' if nz(mx * 0.07, my * 0.07, 5.6) > 0.1 else 'moss')
     if nzv > 0.82:
         s, d = st(mx, my)
         return KINDS.index('floor' if d - foot(s) > profile(s)[-1][0] + 1.0 else 'grass')
@@ -272,7 +323,7 @@ def pick(z, nzv, x, y):
 
 
 def rim_side(z, x, y):
-    """The tile's side: under the plateau and the wall, soil over gneiss in uneven beds; under the water, rock."""
+    """The tile's side: under the plateau and the slopes, soil over gneiss in uneven beds; under the water, rock."""
     mx, my = x / S, y / S
     top = g(mx, my)
     zm = z / S
@@ -284,6 +335,47 @@ def rim_side(z, x, y):
 
 
 ground_tile(lambda x, y: g(x / S, y / S) * S, MATS, pick, rings=460, segs=1600, side=rim_side, side_rows=60)
+
+
+def lip_at(s, z, pts):
+    """How far back from the foot the face reaches height z at s."""
+    lo, hi = 0.0, pts[-1][0]
+    for _ in range(24):
+        mid = (lo + hi) / 2
+        if face(s, mid, pts) < z:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+ROOF_BM = bmesh.new()
+
+
+def rock_roof(s, f, L):
+    """A block of rock jutting from the face, its underside in shadow: the hull of points scattered
+    through a flattened slab, its back sunk in the wall."""
+    tmp = bmesh.new()
+    for u in (-0.5, -0.3, -0.1, 0.1, 0.3, 0.5):
+        su = s + u * L
+        pts = profile(su)
+        z = ZF + f * (pts[-1][1] - ZF)
+        t = lip_at(su, z, pts)
+        for v, w in ((-2.6, -1.0), (-2.9, 0.9), (2.5, -1.1), (2.5, 1.3)):
+            out = v * (1.0 - 0.6 * abs(u) * 2.0) if v < 0.0 else v
+            tmp.verts.new(PL.p(*xy(su + rng.uniform(-0.4, 0.4), foot(su) + t + out + rng.uniform(-0.4, 0.4)), z + w + rng.uniform(-0.25, 0.25)))
+    hull = bmesh.ops.convex_hull(tmp, input=list(tmp.verts))
+    bmesh.ops.delete(tmp, geom=list({v for v in hull['geom_interior'] + hull['geom_unused'] if isinstance(v, bmesh.types.BMVert)}), context='VERTS')
+    me = bpy.data.meshes.new('roofTmp')
+    tmp.to_mesh(me)
+    tmp.free()
+    ROOF_BM.from_mesh(me)
+    bpy.data.meshes.remove(me)
+
+
+for s0, f, L in ROOFS:
+    rock_roof(s0, f, L)
+finish('rockRoofs', ROOF_BM, M['fjRock2'], smooth_sides=False)
 K = Kit(PL)
 
 
@@ -405,6 +497,70 @@ for _ in range(12000):                                                 # on the 
     size = rng.uniform(4.0, 7.5)
     if room(x, y, 0.28 * size):
         tree(x, y, size, 'fjBirch' if rng.random() < 0.6 else 'fjSpruce')
+made = 0
+for _ in range(9000):                                                  # the wooded slopes where the wall steps down at its ends
+    if made >= 240:
+        break
+    s = rng.choice((-1.0, 1.0)) * rng.uniform(60.0, 110.0)
+    x, y = xy(s, foot(s) + rng.uniform(0.0, profile(s)[-1][0]))
+    z = g(x, y)
+    slope = max(abs(g(x + 1.0, y) - z), abs(g(x, y + 1.0) - z), abs(g(x - 1.0, y) - z), abs(g(x, y - 1.0) - z))
+    size = rng.uniform(5.0, 8.5)
+    if z > ZW + 1.5 and slope < 1.3 and room(x, y, 0.28 * size):
+        tree(x, y, size, 'fjSpruce' if rng.random() < 0.65 else 'fjBirch')
+        made += 1
+BOULDERS = bmesh.new()
+STONES = []
+
+
+def boulder(x, y, r):
+    """A rounded block of gneiss, its foot sunk in the ground."""
+    tmp = bmesh.new()
+    for _ in range(24):
+        a, b, k = rng.uniform(0.0, 2 * math.pi), math.acos(rng.uniform(-1.0, 1.0)), rng.uniform(0.85, 1.0)
+        tmp.verts.new((k * math.sin(b) * math.cos(a), k * math.sin(b) * math.sin(a), k * math.cos(b)))
+    hull = bmesh.ops.convex_hull(tmp, input=list(tmp.verts))
+    bmesh.ops.delete(tmp, geom=list({v for v in hull['geom_interior'] + hull['geom_unused'] if isinstance(v, bmesh.types.BMVert)}), context='VERTS')
+    base = min(g(x + r * i, y + r * j) for i in (-0.7, 0.7) for j in (-0.7, 0.7))
+    squat = rng.uniform(0.6, 0.85)
+    bmesh.ops.transform(tmp, matrix=Matrix.Translation(PL.p(x, y, base + 0.25 * r * squat)) @ Matrix.Rotation(rng.uniform(0.0, math.pi), 4, 'Z')
+                        @ Matrix.Diagonal((r * S, r * rng.uniform(0.7, 0.95) * S, r * squat * S, 1.0)), verts=tmp.verts)
+    me = bpy.data.meshes.new('boulderTmp')
+    tmp.to_mesh(me)
+    tmp.free()
+    BOULDERS.from_mesh(me)
+    bpy.data.meshes.remove(me)
+    STONES.append((x, y, r))
+
+
+for _ in range(8000):                                                  # boulders along the near shore's waterline and below the scree
+    if len(STONES) >= 70:
+        break
+    if rng.random() < 0.7:
+        a, rr = SHORE_A + rng.uniform(-0.45, 0.45), PL.reach - rng.uniform(2.0, 36.0)
+        x, y = rr * math.cos(a), rr * math.sin(a)
+    else:
+        ax, ay, sr = rng.choice(SCREE)
+        x, y = ax + rng.uniform(-sr, sr), ay + rng.uniform(-sr, sr)
+    r = rng.uniform(1.2, 3.0)
+    z = g(x, y)
+    if (ZW - 0.6 < z < ZW + 2.5 and PL.r(x, y) + r < PL.reach - 1.0 and all(math.hypot(x - bx, y - by) > br + r for bx, by, br in STONES)
+            and all(math.hypot(x - tx, y - ty) > tr + r for tx, ty, tr in TREES)):
+        boulder(x, y, r)
+finish('boulders', BOULDERS, M['fjBoulder'], smooth_all=True)
+made = 0
+for _ in range(8000):                                                  # birch and spruce on the near shore
+    if made >= 90:
+        break
+    a, rr = SHORE_A + rng.uniform(-0.42, 0.42), PL.reach - rng.uniform(1.0, 32.0)
+    x, y = rr * math.cos(a), rr * math.sin(a)
+    z = g(x, y)
+    slope = max(abs(g(x + 1.0, y) - z), abs(g(x, y + 1.0) - z), abs(g(x - 1.0, y) - z), abs(g(x, y - 1.0) - z))
+    size = rng.uniform(4.5, 8.0)
+    if (z > ZW + 2.0 and shore(x, y) > z - 0.3 and slope < 0.8 and room(x, y, 0.28 * size)
+            and all(math.hypot(x - bx, y - by) > br + 0.3 * size for bx, by, br in STONES)):
+        tree(x, y, size, 'fjBirch' if rng.random() < 0.55 else 'fjSpruce')
+        made += 1
 for kind, blobs in CROWNS.items():
     blob_cloud(kind + 'Crowns', M[kind], blobs, subdivisions=2)
 for k, (x, y, z0, size) in enumerate(TRUNKS):
@@ -538,7 +694,7 @@ def ferry(x, y, a, L):
     return F, deck
 
 
-FERRY, DECK = ferry(-36.0, -12.5, ALONG, 62.0)
+FERRY, DECK = ferry(*xy(-45.0, -4.0), ALONG + 0.26, 62.0)
 K.build({'stone': M['fjStone'], 'logs': M['fjLogs'], 'board': M['fjBoard'], 'turf': M['fjTurf'], 'trim': M['fjTrim'], 'glass': M['fjGlass'],
          'door': M['fjDoor'], 'deck': M['fjDeck'], 'white': M['fjWhite'], 'win': M['fjWin'], 'boat': M['fjBoat'], 'carA': M['fjCarA'],
          'carB': M['fjCarB'], 'carC': M['fjCarC']})
@@ -547,10 +703,10 @@ for k in range(40):                                                    # the wak
     spread = 3.0 + 0.32 * k
     for side in (-1.0, 1.0):
         wx, wy = FERRY.at(u, side * spread + rng.uniform(-0.6, 0.6))
-        if PL.r(wx, wy) < PL.reach - 3.0:
+        if PL.r(wx, wy) < PL.reach - 3.0 and g(wx, wy) < ZW - 0.5:
             FOAM.append((PL.p(wx, wy, ZW), rng.uniform(0.9, 1.6) * (1.0 - k / 50) * S, 0.12))
     wx, wy = FERRY.at(u, rng.uniform(-2.5, 2.5))
-    if k < 18 and PL.r(wx, wy) < PL.reach - 3.0:
+    if k < 18 and PL.r(wx, wy) < PL.reach - 3.0 and g(wx, wy) < ZW - 0.5:
         FOAM.append((PL.p(wx, wy, ZW), rng.uniform(1.0, 2.0) * S, 0.1))
 for side in (-1.0, 1.0):
     for k in range(6):

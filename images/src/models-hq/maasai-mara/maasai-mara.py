@@ -231,7 +231,7 @@ def plain(X, Y):
 def H(X, Y):
     d = Y - middle(X)
     hw = half(X)
-    wide = 1.3 + 5.5 * ramp(X, d) + 0.4 * noise.noise((X / 3.0, d, 4.0))
+    wide = 1.3 + 5.5 * ramp(X, d) + 0.4 * noise.noise((X / 3.0, d, 4.0)) + 9.0 * sst(PL.reach - 14.0, PL.reach - 2.0, PL.r(X, Y))   # the banks easing into slopes at the rim
     rise = sst(hw, hw + wide, abs(d))
     bed = BED + 0.1 * noise.noise((X / 4.0, Y / 4.0, 5.0)) + (W + 0.35 - BED) * bar(X, d)
     return bed + (plain(X, Y) - bed) * rise
@@ -587,7 +587,7 @@ herd = []
 for _ in range(6000):                                             # thickest at the top of the bank about the ramp's head
     X = RX + rng.gauss(0.0, 5.0)
     Y = middle(X) + half(X) + 2.0 + 6.0 * ramp(X, 1.0) + 13.0 * rng.random() ** 2
-    if len(herd) < 34 and -18.0 < X < 2.0 and PL.r(X, Y) < PL.reach - 2.0 and math.hypot(X + 18.0, Y - 17.0) > 5.0 \
+    if len(herd) < 34 and -18.0 < X < 2.0 and PL.r(X, Y) < PL.reach - 2.0 and math.hypot(X + 23.0, Y - 2.5) > 5.0 \
             and all(math.hypot(X - hx, Y - hy) > 1.75 for hx, hy in herd):
         herd.append((X, Y))
 for X, Y in herd:                                                 # pressing toward the ramp's head
@@ -616,7 +616,7 @@ for X, Y in ((5.0, -13.0), (8.0, -14.5), (6.5, -16.5), (10.0, -12.5)):   # and t
 grazers = []
 for _ in range(3000):                                             # more of the migration grazing across the plain behind
     X, Y = rng.uniform(-20.0, 26.0), rng.uniform(14.0, 28.0)
-    if len(grazers) < 12 and PL.r(X, Y) < PL.reach - 2.0 and math.hypot(X - 7.5, Y - 20.5) > 5.5 and math.hypot(X + 18.0, Y - 17.0) > 5.5 \
+    if len(grazers) < 12 and PL.r(X, Y) < PL.reach - 2.0 and math.hypot(X - 7.5, Y - 20.5) > 5.5 and math.hypot(X + 23.0, Y - 2.5) > 5.5 \
             and math.hypot(X - 3.5, Y - 15.5) > 3.0 and math.hypot(X - 13.5, Y - 11.5) > 5.0 \
             and all(math.hypot(X - gx, Y - gy) > 2.6 for gx, gy in grazers):
         grazers.append((X, Y))
@@ -645,7 +645,7 @@ topi(MX, MY, H(MX, MY) + 1.3, 2.4, 0.0)                           # standing loo
 for k, (x, y, a) in enumerate(((18.5, -11.0, 2.9), (17.0, -17.5, 1.9), (12.0, -18.0, 2.2))):
     topi(x, y, H(x, y), a, k % 2)
 giraffe(3.5, 15.5, -0.5, 0.0)
-elephant(-18.0, 17.0, -0.35)
+elephant(-23.0, 2.5, 0.25)
 
 # ------------------------------------------------------------------ the safari Land Cruiser on its track, its roof hatch open, visitors standing up through it
 CX = -10.0

@@ -24,7 +24,7 @@ S = PL.S
 
 # ------------------------------------------------------------------ the plan: a height grid in metres
 TOP = 7.5                                         # the brink's height above the valley floor under the cloud
-FOOT = 0.6                                        # where the cliff meets its scree
+FOOT = 1.2                                        # where the cliff meets its scree
 STEP = 0.05
 AXIS = np.arange(-15.2, 15.2 + STEP / 2, STEP)
 GX, GY = np.meshgrid(AXIS, AXIS)                  # [row = y, column = x]
@@ -40,14 +40,20 @@ def edge_y(x):
     return -3.6 - 1.8 * np.exp(-((x + 3.5) / 3.2) ** 2) + 1.2 * np.exp(-((x - 5.0) / 2.8) ** 2) + 0.35 * np.sin(x / 2.6 + 0.4)
 
 
-def steps(k):
-    """How far a run of lava flows departs from an even slope at k: a ledge, then a sheer face."""
-    f = k - np.floor(k)
-    s = np.clip((f - 0.25) / 0.75, 0.0, 1.0)
-    return np.floor(k) + s * s * (3.0 - 2.0 * s) - k
+def out_at(x, y):
+    """Metres out past the headland's edge, all round (negative on its top), its corners rounded: out past
+    the front brink, past its ends and its back."""
+    e = edge_y(x) - y
+    f = 10.0 * (np.cbrt((np.abs(x) / 10.0) ** 3 + (np.clip(y - 1.5, 0.0, None) / 6.0) ** 3) - 1.0)
+    return 0.5 * (e + f) + 0.5 * np.sqrt((e - f) ** 2 + 2.0)
 
 
-PATH = [(-11.5, 2.0), (-8.0, 1.0), (-5.0, 0.4), (0.0, 0.6), (5.0, 1.9), (8.5, 1.0), (11.5, 2.0)]
+def w_at(x, y):
+    """How far out the cliff's foot lies from its brink: sheerest under the front."""
+    return 1.0 + 0.4 * (1.0 - (1.0 - sstep(6.0, 10.0, np.abs(x))) * (1.0 - sstep(0.0, 4.0, y)))
+
+
+PATH = [(-9.6, 3.0), (-8.0, 1.2), (-5.0, 0.4), (0.0, 0.6), (5.0, 1.9), (8.5, 1.2), (9.6, 3.2)]
 
 
 def to_path(x, y):
@@ -60,22 +66,12 @@ def to_path(x, y):
     return best
 
 
-E = edge_y(GX) - GY                               # metres out past the front brink
-Q = (np.abs(GX) / 8.6) ** 3 + (np.abs(GY - 1.5) / 5.0) ** 3
-OUT = np.maximum(E, 8.0 * (np.cbrt(Q) - 1.0))     # metres out past the headland's edge, all round; down to the valley before the rim
-CLIFF = (1.0 - sstep(4.5, 8.0, np.abs(GX))) * (1.0 - sstep(0.0, 4.0, GY))     # 1 under the sheer front, 0 where its ends break down
-W = 2.6 * CLIFF + 5.0 * (1.0 - CLIFF)             # how far out the foot lies from the edge
-PHASE = 0.35 * np.sin(GX / 4.0) + 0.2 * np.sin(GX / 1.7 + 1.0)                  # the flows' ledges wandering along the cliff
+OUT, W = out_at(GX, GY), w_at(GX, GY)
 ROLL = 0.25 * np.sin(GX / 3.1) * np.cos(GY / 3.7) + 0.1 * np.sin(GX / 1.3 + GY / 1.7)
 INLAND = np.clip(-OUT, 0.0, None)
 PLATEAU = TOP + 0.04 * INLAND + ROLL - 0.35 * (1.0 - np.clip(INLAND / 1.2, 0.0, 1.0)) ** 2 - 0.06 * np.exp(-(to_path(GX, GY) / 0.5) ** 2)
-BRINK = TOP + ROLL - 0.35
-D = np.clip(OUT / W, 0.0, 1.0)
-K = 4.0 * D + PHASE
-DROP = D + (0.4 + 0.6 * CLIFF) * (steps(K) - steps(PHASE)) / 4.0              # sheer steps under the brink, rock bands on the slopes
-TALUS = FOOT * (1.0 - np.clip((OUT - W) / 2.0, 0.0, 1.0)) ** 2 + 0.12 * np.sin(GX / 1.9) * np.sin(GY / 2.3)
-HEIGHT = np.where(OUT <= 0.0, PLATEAU, np.where(OUT < W, BRINK * (1.0 - DROP) + FOOT * DROP, TALUS))
-FLOWF = np.where((OUT > 0.0) & (OUT < W), K - np.floor(K), 0.0)              # where a point lies in its lava flow, 0 at its top
+TALUS = FOOT * (1.0 - np.clip((OUT - W) / 3.5, 0.0, 1.0)) ** 1.5 + 0.12 * np.sin(GX / 1.9) * np.sin(GY / 2.3)   # scree aprons down to the valley
+HEIGHT = np.where(OUT <= -0.3, PLATEAU, np.where(OUT < W - 0.2, FOOT - 0.6, TALUS))   # under the cliff (its own mesh) a hidden trench
 
 
 def at(X, Y):
@@ -194,15 +190,14 @@ def grass():
 
 def basalt(name, banded=True):
     """Basalt: each lava flow's weathered top a brown band under its ledge (`flow`), then a sheer face of
-    dark columns, their joints running down it; pale lichen in patches."""
+    dark columns, their joints running down it."""
     mat = material(name, '#524c47', 0.9)
     k = Nodes(mat)
     if banded:
         col = k.ramp(k.attr('flow'), [(0.0, '#6e6250'), (0.25, '#77674f'), (0.37, '#635b52'), (0.6, '#534d48'), (1.0, '#48433f')])
     else:
         col = k.ramp(k.noise(2.0, detail=3.0), [(0.4, '#4c4743'), (0.6, '#5a534d')])
-    col = k.mix(k.times(k.joints(1.0, 0.07), k.span(k.upward(), 0.5, 0.2)), col, '#2b2826')
-    col = k.mix(k.span(k.noise(1.2, detail=4.0), 0.63, 0.7, 0.0, 0.65), col, '#9a9870')
+    col = k.mix(k.times(k.joints(0.8, 0.05), k.span(k.upward(), 0.5, 0.2)), col, '#38332f')
     k.l.new(col, k.bsdf.inputs['Base Color'])
     k.bump(k.noise(0.4, detail=6.0), 0.5)
     return mat
@@ -219,7 +214,7 @@ PATHD = to_path(GX, GY)
 def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
     j, i = at(X, Y)
-    if OUT[j, i] > W[j, i] - 0.1:
+    if OUT[j, i] > W[j, i] - 0.3:
         return 3 if z > 0.15 * S else 4
     if PATHD[j, i] < 0.45 and OUT[j, i] < 0.0:
         return 2
@@ -230,12 +225,79 @@ land = ground_tile(lambda x, y: ground(*plan_of(x, y)) * S, MATS, pick, rings=48
 NV = len(land.data.vertices)
 co = np.empty(NV * 3)
 land.data.vertices.foreach_get('co', co)
-PX, PY = co[0::3] / S + PL.ox, co[1::3] / S + PL.oy
-idx = [at(X, Y) for X, Y in zip(PX.tolist(), PY.tolist())]
-land.data.attributes.new('flow', 'FLOAT', 'POINT')
-land.data.attributes['flow'].data.foreach_set('value', np.array([FLOWF[j, i] for j, i in idx]))
 BEFORE = set(bpy.data.objects)
 K_ = Kit(PL)
+
+# ------------------------------------------------------------------ the cliff: a section of four lava flows swept round the headland's edge
+RIM_C = (0.0, 1.0)
+N_EDGE = 1400
+reach_r = np.arange(0.5, 16.0, 0.01)
+EDGE_PTS = []
+for t in 2.0 * math.pi * np.arange(N_EDGE) / N_EDGE:
+    o = out_at(RIM_C[0] + reach_r * math.cos(t), RIM_C[1] + reach_r * math.sin(t))
+    k = int(np.argmax(o >= 0.0))
+    r = reach_r[k - 1] + 0.01 * (-o[k - 1]) / (o[k] - o[k - 1])
+    EDGE_PTS.append((RIM_C[0] + r * math.cos(t), RIM_C[1] + r * math.sin(t)))
+EX, EY_ = np.array([p_[0] for p_ in EDGE_PTS]), np.array([p_[1] for p_ in EDGE_PTS])
+GXN = (out_at(EX + 0.01, EY_) - out_at(EX - 0.01, EY_)) / 0.02
+GYN = (out_at(EX, EY_ + 0.01) - out_at(EX, EY_ - 0.01)) / 0.02
+NX, NY = GXN / np.hypot(GXN, GYN), GYN / np.hypot(GXN, GYN)
+ARC = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(EX), np.diff(EY_)))])
+
+
+def tri(u):
+    """A triangle wave, 0 to 1: the columns' facets."""
+    return np.abs(2.0 * (u - np.floor(u + 0.5)))
+
+
+def section(n):
+    """The cliff's cross-section at edge point n: (out, up, how far down its flow) from a lip of turf over
+    the brink, four sheer faces of columns, each on a narrow grassy ledge, down into the scree."""
+    x, y, a = EX[n], EY_[n], ARC[n]
+    w = float(w_at(x, y))
+    top = float(sample(PLATEAU, x, y))
+    hs = [1.0 + 0.25 * math.sin(a / 5.0 + 2.0 * i) for i in range(4)]
+    fws = [0.13 + 0.05 * math.sin(a / 3.1 + i) for i in range(4)]
+    lws = [0.08 + 0.22 * max(0.0, math.sin(a / 4.3 + 1.7 * i)) ** 2 for i in range(3)]
+    scale = w / (sum(fws) + sum(lws))
+    cols = [0.07 * float(tri(a / 0.8 + 0.37 * i)) for i in range(4)]
+    rows = [(d, float(sample(PLATEAU, x + NX[n] * d, y + NY[n] * d)) + 0.01, 0.0) for d in (-0.45, -0.15)]
+    d, z = 0.0, top
+    rows.append((d + cols[0], z, 0.0))
+    for i in range(4):
+        h = (top - FOOT) * hs[i] / sum(hs)
+        for q in (0.33, 0.66, 1.0):
+            rows.append((d + fws[i] * scale * q + cols[i], z - h * q, q))
+        d, z = d + fws[i] * scale, z - h
+        if i < 3:
+            d += lws[i] * scale
+            rows.append((d + cols[i + 1], z, 0.0))
+    rows.append((d + 0.35, FOOT - 0.35, 1.0))
+    return rows
+
+
+SECTIONS = [section(n) for n in range(N_EDGE)]
+cliff = bmesh.new()
+flow_ = cliff.verts.layers.float.new('flow')
+grid_ = []
+LEDGE_SPOTS = []                                  # the middles of the ledges, for grass on them
+for n, rows in enumerate(SECTIONS):
+    ring = []
+    for d, z, f in rows:
+        v = cliff.verts.new(PL.p(EX[n] + NX[n] * d, EY_[n] + NY[n] * d, z))
+        v[flow_] = f
+        ring.append(v)
+    grid_.append(ring)
+    if n % 7 == 0:
+        LEDGE_SPOTS += [(EX[n] + NX[n] * (d0 + d1) / 2, EY_[n] + NY[n] * (d0 + d1) / 2, z0)
+                        for (d0, z0, _), (d1, z1, _) in zip(rows[3:-1], rows[4:-1]) if abs(z1 - z0) < 1e-6]
+for n in range(N_EDGE):
+    a, b, rows = grid_[n], grid_[(n + 1) % N_EDGE], SECTIONS[n]
+    for m in range(len(a) - 1):
+        f = cliff.faces.new((a[m], b[m], b[m + 1], a[m + 1]))
+        f.material_index = 1 if abs(rows[m + 1][1] - rows[m][1]) < 0.2 and m < len(a) - 2 else 0     # turf on the lip and the ledges
+cliff_ob = finish('smCliff', cliff, BASALT, smooth_sides=False)
+cliff_ob.data.materials.append(GRASS)
 
 # ------------------------------------------------------------------ the sea of cloud in the valley, the pinnacles rising from it
 CLOUD = material('smCloud', '#f2f4f7', 1.0)
@@ -246,16 +308,16 @@ for _ in range(6000):
     x, y = rng.uniform(-15.0, 15.0), rng.uniform(-15.0, 15.0)
     j, i = at(x, y)
     near = OUT[j, i] - W[j, i]
-    r = rng.uniform(0.6, 1.2) if near < 1.5 else rng.uniform(1.0, 2.3)
-    if near > 0.3 and y < 6.0 and PL.r(x, y) < PL.reach - r - 0.4 and len(clouds) < 190:
-        clouds.append((PL.p(x, y, rng.uniform(0.5, 1.2) + (0.4 if near < 1.5 else 0.0)), r * S, rng.uniform(0.45, 0.6)))
+    r = rng.uniform(0.5, 1.0) if near < 1.5 else rng.uniform(0.9, 2.2)
+    if near > 0.6 and y < 3.0 and PL.r(x, y) < PL.reach - r - 0.4 and len(clouds) < 320:
+        clouds.append((PL.p(x, y, rng.uniform(0.7, 1.3) + (0.3 if near < 1.5 else 0.0)), r * S, rng.uniform(0.32, 0.42)))
 blob_cloud('smClouds', CLOUD, clouds, subdivisions=3)
 
 SPIRE = basalt('smSpire', banded=False)
 spires = bmesh.new()
-for sx, sy, h, turn in ((-9.0, -10.0, 4.4, 0.3), (2.0, -12.0, 3.8, 1.1), (10.0, -9.5, 4.2, 2.0)):
+for sx, sy, h, turn in ((-9.5, -9.5, 6.2, 0.3), (2.5, -12.0, 4.4, 1.1), (10.0, -9.0, 5.6, 2.0)):
     rings_ = []
-    for t, r in ((0.0, 1.15), (0.3, 1.0), (0.6, 0.82), (0.82, 0.62), (0.94, 0.42), (1.0, 0.18)):
+    for t, r in ((0.0, 0.95), (0.25, 0.85), (0.55, 0.7), (0.78, 0.55), (0.9, 0.38), (0.97, 0.22), (1.0, 0.06)):
         rings_.append([spires.verts.new(PL.p(sx + r * rng.uniform(0.85, 1.1) * math.cos(turn + 2 * math.pi * k / 7),
                                              sy + r * rng.uniform(0.85, 1.1) * math.sin(turn + 2 * math.pi * k / 7), h * t + rng.uniform(-0.1, 0.1)))
                        for k in range(7)])
@@ -294,7 +356,7 @@ def boulder(bm, x, y, z, r, seed):
 # ------------------------------------------------------------------ the walia ibex on its rock at the promontory's tip
 COAT, BELLY, DARK, HORN = (material('smIbex', '#7a5538', 0.85, vary='#6c4a30', vary_scale=200), material('smIbexBelly', '#cbb28a', 0.85),
                            material('smIbexDark', '#3b2d24', 0.8), material('smHorn', '#4b4136', 0.7, bump=1.0, bump_scale=1500))
-FUR, CAPE, FACE, CHEST = (material('smGelada', '#8b6a48', 0.9, vary='#7c5c3e', vary_scale=300), material('smGeladaCape', '#b8976a', 0.9, vary='#c6a77a', vary_scale=300),
+FUR, CAPE, FACE, CHEST = (material('smGelada', '#7a5434', 0.9, vary='#6c4a2e', vary_scale=300), material('smGeladaCape', '#c9a878', 0.9, vary='#d4b688', vary_scale=300),
                           material('smGeladaFace', '#34292a', 0.7), material('smGeladaChest', '#c63d2e', 0.6))
 PARTS = {m.name: [] for m in (COAT, BELLY, DARK, FUR, CAPE, FACE, CHEST)}
 
@@ -311,12 +373,13 @@ boulder(rocks, RX, RY, ground(RX, RY) - 0.15, 0.8, 1)
 KEEP.append((RX, RY, 1.4))
 IZ = ground(RX, RY) - 0.15 + 0.62
 IYAW = math.pi + 0.35
+IS = 1.3                                          # the ibex a little larger than life, so it reads
 
 
 def ibex(x, y, z, yaw):
     """A walia ibex standing in profile, head up: chestnut, pale-bellied, dark-legged and bearded."""
     def b(mat, lx, ly, lz, r, squat=1.0):
-        put(mat, x, y, z, yaw, lx, ly, lz, r, squat)
+        put(mat, x, y, z, yaw, lx, ly, lz, r, squat, IS)
     b(COAT, -0.42, 0.0, 0.82, 0.25, 0.95)
     b(COAT, -0.12, 0.0, 0.8, 0.27, 0.9)
     b(COAT, 0.22, 0.0, 0.84, 0.26, 1.0)
@@ -338,9 +401,9 @@ def ibex(x, y, z, yaw):
         for i in range(25):
             t = i / 24
             th = math.radians(8.0 + 160.0 * t)
-            lx, lz = 0.25 + 0.27 * math.cos(th), 1.33 + 0.27 * math.sin(th)
-            ly = side_ * (0.05 + 0.08 * t)
-            rad = (0.05 - 0.037 * t) * (1.0 + 0.12 * (i % 2))
+            lx, lz = IS * (0.25 + 0.27 * math.cos(th)), IS * (1.33 + 0.27 * math.sin(th))
+            ly = IS * side_ * (0.05 + 0.08 * t)
+            rad = IS * (0.05 - 0.037 * t) * (1.0 + 0.12 * (i % 2))
             ring = []
             for k in range(8):
                 ph = 2 * math.pi * k / 8
@@ -357,7 +420,7 @@ def ibex(x, y, z, yaw):
 ibex(RX + 0.1, RY, IZ, IYAW)
 
 # ------------------------------------------------------------------ the geladas
-GS = 1.2                                          # a fifth larger than life, so they read
+GS = 1.5                                          # half as large again as life, so they read
 
 
 def gelada(x, y, yaw, pose, male=False, size=1.0):
@@ -402,8 +465,8 @@ def gelada(x, y, yaw, pose, male=False, size=1.0):
 
 troop = 0
 for _ in range(4000):
-    x = rng.uniform(-8.5, 8.5)
-    y = float(edge_y(x)) + rng.uniform(0.7, 4.2)
+    x = rng.uniform(-9.5, 9.5)
+    y = float(edge_y(x)) + rng.uniform(0.8, 4.5)
     j, i = at(x, y)
     if troop < 24 and OUT[j, i] < -0.5 and PATHD[j, i] > 0.6 and clear_of(x, y) and PL.r(x, y) < PL.reach - 2.0:
         troop += 1
@@ -470,7 +533,7 @@ def lobelia(x, y, trunk, spike, seed):
 
 
 for n, (x, y, trunk, spike) in enumerate(((-6.0, 3.8, 1.2, 2.8), (-2.5, 5.0, 0.8, 0.0), (1.5, 3.6, 1.5, 3.2), (4.6, 5.0, 1.0, 0.0),
-                                          (6.6, 3.0, 0.6, 2.4), (-7.4, 1.4, 0.9, 0.0), (-10.5, 3.0, 1.1, 2.6), (10.8, 2.6, 0.7, 0.0))):
+                                          (6.6, 3.0, 0.6, 2.4), (-7.4, 1.4, 0.9, 0.0), (-9.0, 4.2, 1.1, 2.6), (9.0, 2.4, 0.7, 0.0))):
     lobelia(x, y, trunk, spike, n)
 for n, (mat_, bm) in enumerate(zip(LEAF, LEAVES)):
     finish(f'smLeaves{n}', bm, mat_, smooth_all=True)
@@ -491,7 +554,7 @@ finish('smRifle', rifle, material('smRifleWood', '#2b2520', 0.6))
 
 for n in range(9):                                # boulders strewn on the plateau
     for _ in range(50):
-        x, y = rng.uniform(-8.0, 8.0), rng.uniform(-3.0, 6.0)
+        x, y = rng.uniform(-9.0, 9.0), rng.uniform(-3.0, 6.5)
         j, i = at(x, y)
         if OUT[j, i] < -0.8 and PATHD[j, i] > 0.8 and clear_of(x, y):
             boulder(rocks, x, y, ground(x, y) - 0.1, rng.uniform(0.25, 0.5), n + 10)
@@ -500,22 +563,33 @@ for n in range(9):                                # boulders strewn on the plate
 finish('smRocks', rocks, ROCK)
 
 tufts = [[], []]
-for _ in range(30000):
-    x, y = rng.uniform(-14.5, 14.5), rng.uniform(-8.0, 14.5)
+for _ in range(3000):                             # tussocks in clumps over the grassland, open ground between
+    x, y = rng.uniform(-10.0, 10.0), rng.uniform(-6.0, 8.0)
     j, i = at(x, y)
-    o = OUT[j, i]
-    if PL.r(x, y) > PL.reach - 1.0 or not clear_of(x, y) or PATHD[j, i] < 0.5:
+    if OUT[j, i] > -0.6 or math.sin(x / 1.7) * math.sin(y / 1.3 + 0.5) + 0.4 * math.sin(x / 0.7 + y) < 0.2:
         continue
-    if o < -0.3 and rng.random() < 0.12:          # tussocks over the grassland
-        r = rng.uniform(0.13, 0.28)
-        tufts[rng.random() < 0.4].append((PL.p(x, y, ground(x, y) + 0.25 * r), r * S, 0.7))
-    elif 0.0 < o < W[j, i] and FLOWF[j, i] < 0.2 and rng.random() < 0.5:     # grass on the ledges
-        r = rng.uniform(0.07, 0.13)
-        tufts[1].append((PL.p(x, y, ground(x, y) + 0.2 * r), r * S, 0.75))
+    for _ in range(rng.randint(3, 7)):
+        tx, ty = x + rng.uniform(-0.7, 0.7), y + rng.uniform(-0.7, 0.7)
+        tj, ti = at(tx, ty)
+        if OUT[tj, ti] < -0.4 and PATHD[tj, ti] > 0.5 and clear_of(tx, ty):
+            r = rng.uniform(0.09, 0.18)
+            tufts[rng.random() < 0.45].append((PL.p(tx, ty, ground(tx, ty) + 0.2 * r), r * S, 0.6))
+for x, y, z in LEDGE_SPOTS:                       # grass on the ledges
+    if rng.random() < 0.55:
+        r = rng.uniform(0.07, 0.12)
+        tufts[1].append((PL.p(x, y, z + 0.2 * r), r * S, 0.75))
 for n, (mat_, blobs) in enumerate(zip(TUSSOCK, tufts)):
     blob_cloud(f'smTussocks{n}', mat_, blobs, subdivisions=2)
-for mat_ in (COAT, BELLY, DARK, FUR, CAPE, FACE, CHEST):
-    blob_cloud(f'{mat_.name}Blobs', mat_, PARTS[mat_.name], subdivisions=2)
+for mat_ in (COAT, BELLY, DARK, FUR, CAPE, FACE, CHEST):    # the animals as metaballs: each body one smooth, fused shape
+    mb = bpy.data.metaballs.new(f'{mat_.name}Body')
+    mb.resolution = mb.render_resolution = 0.0022
+    for c, r, squat in PARTS[mat_.name]:
+        el = mb.elements.new(type='ELLIPSOID')
+        el.co = c
+        el.radius = 1.6 * r
+        el.size_z = squat
+    mb.materials.append(mat_)
+    bpy.context.collection.objects.link(bpy.data.objects.new(f'{mat_.name}Body', mb))
 
 R = Matrix.Rotation(math.radians(-20.0), 4, 'Z')   # turned a little to the viewer
 for ob in [land] + list(set(bpy.data.objects) - BEFORE):

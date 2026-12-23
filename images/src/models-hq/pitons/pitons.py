@@ -1,12 +1,17 @@
 # The Pitons in the high-quality look (hq.py, parts.py), laid out in metres, after the toon: Saint Lucia's
-# two volcanic plugs drawn as a miniature, cut short, rising steep straight out of a clear Caribbean sea,
-# Petit Piton on the left slimmer and steeper, Gros Piton on the right broader and taller, both thick with
-# rainforest in smooth crowns of varied greens, cut by a few broad gullies down their flanks, bare grey
-# rock showing on their upper faces. Between them the little bay of Jalousie: a crescent of white sand
-# with coconut palms leaning over it and a few people on it, a lawn behind and the forested land rising
-# to the back; turquoise shallows over the sand deepening to blue, surf along the shore and round the
-# Pitons' feet, and a white sailing yacht at anchor in the bay, mainsail and jib up. The sea is cut clean
-# at the tile's edge, its surface level to the rim over a matte section of water.
+# two volcanic plugs drawn as a miniature, cut short, rising out of a clear Caribbean sea. Gros Piton on
+# the right broad and massive, its rounded summit dome lumpy with a second knob, a long shoulder running
+# south and down into the sea; Petit Piton on the left slimmer and steeper, its narrower top knob leaning
+# toward the bay, sheer faces on its seaward side. Both are cut by deep wandering gullies between strong
+# spurs and broken by bands of cliff, so their outlines are rough; rainforest covers them in crowns of
+# varied size, darker down the gullies, paler on the spurs, tall trees standing out of the canopy, with
+# dark rock showing on the cliffs. Their summits are bare dark grey-brown volcanic rock patched with
+# clinging scrub, the forest climbing into it along a ragged line. Between them the bay of Jalousie: a
+# broad crescent of white sand with coconut palms leaning over it and visitors on it, a lawn behind and
+# the forested land rising to the back, sinking low toward the rim; turquoise shallows over the sand
+# deepening to blue, surf along the shore and round the Pitons' feet, and a white sailing yacht at
+# anchor in the bay. The sea is cut clean at the tile's edge, its surface level to the rim over a matte
+# section of water.
 # Run: blender -b --factory-startup -P pitons.py -- pitons-1024.png 1024 pitons.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
@@ -97,17 +102,17 @@ def creased(mat, depth):
 
 
 def rock():
-    """The Pitons' bare rock: grey, streaked down its fall line, in soft paler and darker patches, a little
-    green with lichen, darker in its clefts."""
-    mat = material('ptRock', '#7d766b', 0.9, bump=0.5, bump_scale=0.8 / S)
+    """The Pitons' bare rock: dark grey-brown volcanic rock, streaked down its fall line, in soft paler and
+    darker patches, scrub clinging to it in green patches, darker in its clefts."""
+    mat = material('ptRock', '#51493f', 0.9, bump=0.6, bump_scale=0.8 / S)
     n, l = mat.node_tree.nodes, mat.node_tree.links
     coord = n.new('ShaderNodeTexCoord').outputs['Object']
     col = n.new('ShaderNodeRGB')
-    col.outputs[0].default_value = lin('#7d766b')
+    col.outputs[0].default_value = lin('#51493f')
     out = col.outputs[0]
-    for scale, seed, a, b, hexcol in (((1.0 / (1.6 * S), 1.0 / (1.6 * S), 1.0 / (14.0 * S)), 0.0, 0.42, 0.62, '#615b53'),
-                                      ((1.0 / (12.0 * S),) * 3, 4.0, 0.5, 0.64, '#8f897e'),
-                                      ((1.0 / (9.0 * S),) * 3, 8.0, 0.55, 0.68, '#6d7459')):
+    for scale, seed, a, b, hexcol in (((1.0 / (1.6 * S), 1.0 / (1.6 * S), 1.0 / (14.0 * S)), 0.0, 0.42, 0.62, '#3d3731'),
+                                      ((1.0 / (12.0 * S),) * 3, 4.0, 0.5, 0.64, '#62594e'),
+                                      ((1.0 / (6.0 * S),) * 3, 8.0, 0.52, 0.62, '#4a6331')):
         stretch = n.new('ShaderNodeMapping')
         stretch.inputs['Scale'].default_value = scale
         l.new(coord, stretch.inputs['Vector'])
@@ -119,7 +124,7 @@ def rock():
         l.new(stretch.outputs['Vector'], tex.inputs['Vector'])
         span = n.new('ShaderNodeMapRange')
         span.inputs['From Min'].default_value, span.inputs['From Max'].default_value = a, b
-        span.inputs['To Max'].default_value = 0.85
+        span.inputs['To Max'].default_value = 0.9
         l.new(tex.outputs['Fac'], span.inputs['Value'])
         mix = n.new('ShaderNodeMix')
         mix.data_type = 'RGBA'
@@ -160,9 +165,12 @@ M['ptBed'] = bed()
 M['ptCut'] = material('ptCut', '#6a5a48', 0.95)
 M['ptLawn'] = material('ptLawn', '#6f8a3c', 0.95, vary='#7a9443', vary_scale=0.1 / S, bump=0.3, bump_scale=1.0 / S)
 M['ptShore'] = creased(material('ptShore', '#6b6258', 0.9, vary='#625a51', vary_scale=0.3 / S, bump=0.5, bump_scale=1.0 / S), 1.5)
+M['ptCrownDark'] = material('ptCrownDark', '#244522', 0.9, vary='#2b4f28', vary_scale=0.15 / S)
 M['ptCrownA'] = material('ptCrownA', '#2f5a2a', 0.9, vary='#376431', vary_scale=0.15 / S)
 M['ptCrownB'] = material('ptCrownB', '#43712f', 0.9, vary='#4c7b35', vary_scale=0.15 / S)
 M['ptCrownC'] = material('ptCrownC', '#5b8838', 0.9, vary='#65923f', vary_scale=0.15 / S)
+M['ptCrownTall'] = material('ptCrownTall', '#557f34', 0.9, vary='#5e893a', vary_scale=0.15 / S)
+M['ptScrub'] = material('ptScrub', '#3f5a2c', 0.9, vary='#486433', vary_scale=0.15 / S)
 M['ptTrunk'] = material('ptTrunk', '#8a7a62', 0.9)
 M['ptFrond'] = material('ptFrond', '#5e8a35', 0.85)
 M['ptDry'] = material('ptDry', '#9a8a52', 0.9)
@@ -176,71 +184,126 @@ M['ptMast'] = material('ptMast', '#cfd2d4', 0.4, metallic=0.6)
 
 
 # ------------------------------------------------------------------ the two Pitons, the bay between them, the land behind
-PLUGS = ((-58.0, -2.0, 36.0, 1.0, 105.0, 5.0, 1.0),               # Petit Piton: middle, foot's reach, stretch east-west, height, summit's rounding, seed
-         (58.0, 6.0, 50.0, 1.1, 122.0, 8.0, 2.0))                 # Gros Piton, broader and taller, its shoulder long to the south
+GX, GY, GTOP = 60.0, -25.0, 108.0                                 # Gros Piton's middle and summit
+PX, PY, PTOP = -72.0, -46.0, 100.0                                # Petit Piton's
 
 
 def coast(X):
     """Where the shore of the bay runs, y at x."""
-    return -14.0 + 0.01 * (X + 4.0) ** 2
+    return -50.0 + 0.012 * (X + 17.0) ** 2
 
 
 def land(X, Y):
-    """The bay's floor and the land rising behind it."""
+    """The bay's floor and the land rising behind it, sinking low toward the rim."""
     e = Y - coast(X)
     if e < 0.0:
         return max(BED, 0.07 * e - 0.0022 * e * e)                # the bay shelving gently, turquoise over the sand, then blue
-    fall = sst(PL.reach - 2.0, PL.reach - 30.0, PL.r(X, Y))       # the land sinking low toward the rim, its forest running on to it
+    fall = sst(PL.reach - 2.0, PL.reach - 30.0, PL.r(X, Y))
     return 1.0 * sst(0.0, 5.0, e) + (6.0 * sst(12.0, 90.0, e) + 1.5 * noise.noise((X / 18.0, Y / 18.0, 1.0)) * sst(8.0, 30.0, e)) * fall
 
 
-def plug(X, Y, cx, cy, R, sx, Ht, round_, seed):
-    """A Piton: a steep volcanic plug with a rounded summit, a few broad gullies of varied width and depth
-    down its flanks, its foot running down under the sea."""
-    dx, dy = (X - cx) / sx, Y - cy
+def smax(a, b, k):
+    """The higher of a and b, blended smoothly where they meet, the blend fading out down at the sea bed."""
+    k *= sst(BED + 0.5, BED + 8.0, min(a, b))
+    return 0.5 * (a + b + math.sqrt((a - b) ** 2 + k * k))
+
+
+def mass(X, Y, cx, cy, R, Ht, p, q, steep, seed):
+    """One mass of a Piton: rounded at its top (p), flaring at its foot (q), its reach wavering round it,
+    drawn in on its seaward side by steep."""
+    dx, dy = X - cx, Y - cy
+    th = math.atan2(dy, dx)
+    c, s = math.cos(th), math.sin(th)
+    reach = R * (1.0 + 0.09 * noise.noise((2.0 * c, 2.0 * s, seed))) * (1.0 - steep * sst(0.3, 0.95, -s))
+    x = math.hypot(dx, dy) / reach
+    if x >= 1.0:
+        return BED
+    return BED + (Ht - BED) * (1.0 - x ** p) ** q
+
+
+def shoulder(X, Y, x0, y0, h0, x1, y1, h1, hw):
+    """A shoulder: a ridge falling from (x0, y0, h0) to (x1, y1, h1), rounded in section, its end
+    rounding down under the sea."""
+    vx, vy = x1 - x0, y1 - y0
+    t = max(0.0, min(1.0, ((X - x0) * vx + (Y - y0) * vy) / (vx * vx + vy * vy)))
+    dist = math.hypot(X - x0 - t * vx, Y - y0 - t * vy) / (hw * (1.0 + 0.12 * noise.noise((X / 15.0, Y / 15.0, 30.0))))
+    if dist >= 1.0:
+        return BED
+    return BED + (h0 + (h1 - h0) * t - BED) * (1.0 - dist * dist) ** 1.3
+
+
+def folds(X, Y, cx, cy, seed):
+    """How far down a gully's middle (1) and how high on a spur (1) (X, Y) lies on a Piton, the gullies
+    running down its flanks from (cx, cy) and wandering as they fall."""
+    dx, dy = X - cx, Y - cy
     d = math.hypot(dx, dy)
     th = math.atan2(dy, dx)
     c, s = math.cos(th), math.sin(th)
-    reach = R * (1.0 + 0.07 * noise.noise((2.0 * c, 2.0 * s, seed)))
-    x = (math.sqrt(d * d + round_ * round_) - round_) / reach
-    if x >= 1.0:
-        return BED
-    g = noise.noise((2.6 * c, 2.6 * s, d / 30.0 + seed))
-    wide = 0.12 + 0.08 * (1.0 + noise.noise((1.3 * c, 1.3 * s, seed + 40.0)))
-    deep = 4.5 + 2.2 * noise.noise((1.8 * c, 1.8 * s, seed + 41.0))
-    relief = (1.8 * abs(g) - deep * math.exp(-(g / wide) ** 2)) * 4.0 * x * (1.0 - x)
-    crag = 2.2 * noise.noise((X / 5.0, Y / 5.0, seed + 20.0)) * (1.0 - x) ** 2   # knobbly crags about the summit
-    return (Ht - BED) * (1.0 - x) ** 1.15 + BED + relief + crag
+    g = noise.noise((2.4 * c, 2.4 * s, d / 28.0 + seed))
+    wide = 0.1 + 0.08 * (1.0 + noise.noise((1.3 * c, 1.3 * s, seed + 40.0)))
+    return math.exp(-(g / wide) ** 2), min(1.0, abs(g) / 0.6)
+
+
+def carve(X, Y, h, cx, cy, top, bands, sheer, seed):
+    """Cut a Piton's flanks: broken bands of cliff at the given heights (sheer on its seaward side), deep
+    gullies between strong spurs, finer rills between them, all fading out at its summit and its foot."""
+    dx, dy = X - cx, Y - cy
+    d = math.hypot(dx, dy)
+    th = math.atan2(dy, dx)
+    c, s = math.cos(th), math.sin(th)
+    mask = max(sst(-0.3, 0.1, noise.noise((X / 22.0, Y / 22.0, seed + 60.0))), sheer * sst(0.3, 0.8, -s))
+    for b in bands:
+        t = (h - b + 6.0) / 12.0
+        if 0.0 < t < 1.0:
+            h += mask * 12.0 * (t ** 4 / (t ** 4 + (1.0 - t) ** 4) - t)
+    gully, spur = folds(X, Y, cx, cy, seed)
+    deep = 8.0 + 4.0 * noise.noise((1.8 * c, 1.8 * s, seed + 41.0))
+    rill = math.exp(-(noise.noise((5.5 * c, 5.5 * s, d / 16.0 + seed + 5.0)) / 0.07) ** 2)
+    weight = sst(BED + 4.0, 20.0, h) * sst(top + 4.0, top - 26.0, h)
+    return h + (3.5 * spur - deep * gully - 3.0 * rill) * weight
+
+
+def gros(X, Y):
+    """Gros Piton: a broad body, its summit dome lumpy with a second knob, its long shoulder running south."""
+    h = smax(mass(X, Y, 64.0, -28.0, 55.0, 88.0, 1.6, 1.5, 0.0, 2.0), mass(X, Y, 58.0, -24.0, 42.0, 108.0, 2.4, 1.2, 0.0, 3.0), 6.0)
+    h = smax(h, mass(X, Y, 68.0, -19.0, 17.0, 104.0, 2.2, 1.2, 0.0, 4.0), 4.0)
+    h = smax(h, shoulder(X, Y, 80.0, -30.0, 72.0, 98.0, -38.0, 16.0, 16.0), 6.0)
+    return carve(X, Y, h, GX, GY, GTOP, (34.0, 60.0), 0.0, 2.0)
+
+
+def petit(X, Y):
+    """Petit Piton: a slimmer body, its narrower top knob leaning toward the bay, sheer on its seaward side."""
+    h = smax(mass(X, Y, -74.0, -48.0, 32.0, 80.0, 1.5, 1.3, 0.25, 1.0), mass(X, Y, -69.0, -45.0, 22.0, 100.0, 2.5, 1.15, 0.2, 5.0), 5.0)
+    return carve(X, Y, h, PX, PY, PTOP, (30.0, 55.0, 80.0), 1.0, 7.0)
 
 
 def H(X, Y):
-    return max([land(X, Y)] + [plug(X, Y, *p) for p in PLUGS])
+    return max(land(X, Y), gros(X, Y), petit(X, Y))
 
 
 def plan_of(x, y):
     return x / S + PL.ox, y / S + PL.oy
 
 
-def peak_of(X, Y):
-    """The height of the Piton under (X, Y); 0 off both."""
-    top = 0.0
-    for cx, cy, R, sx, Ht, round_, seed in PLUGS:
-        if plug(X, Y, cx, cy, R, sx, Ht, round_, seed) >= land(X, Y):
-            top = Ht
-    return top
+def site(X, Y):
+    """Which Piton (X, Y) lies on, as its summit's height (0 off both), and how far down a gully and how
+    high on a spur it lies there."""
+    g, p, l = gros(X, Y), petit(X, Y), land(X, Y)
+    if g >= p and g >= l:
+        return (GTOP, *folds(X, Y, GX, GY, 2.0))
+    if p >= l:
+        return (PTOP, *folds(X, Y, PX, PY, 7.0))
+    return 0.0, 0.0, 0.0
 
 
 def bare(X, Y, Z, top):
-    """True where the Piton's rock shows: its upper faces above a ragged line, forest climbing up its
-    ribs, and here and there a cliff lower down."""
-    if Z > 0.7 * top + 11.0 * noise.noise((X / 8.0, Y / 8.0, 3.0)):
-        return True
-    return Z > 14.0 and noise.noise((X / 11.0, Y / 11.0, Z / 11.0 + 7.0)) > 0.48
+    """True where a Piton's dark rock shows: its summit above a ragged line, the forest climbing into it."""
+    return Z > 0.74 * top + 12.0 * noise.noise((X / 9.0, Y / 9.0, 3.0)) + 5.0 * noise.noise((X / 3.5, Y / 3.5, 13.0))
 
 
 def bay(X, Y):
     """True on the beach and lawn between the Pitons."""
-    return abs(X + 8.0) < 22.0 and Y - coast(X) < 26.0
+    return abs(X + 17.0) < 27.0 and Y - coast(X) < 30.0
 
 
 def pick(z, nz, x, y):
@@ -248,15 +311,15 @@ def pick(z, nz, x, y):
     Z = z / S
     if Z < -0.05:
         return 3
-    top = peak_of(X, Y)
+    top, _, _ = site(X, Y)
     if top > 0.0:
-        if bare(X, Y, Z, top):
+        if bare(X, Y, Z, top) or nz < 0.15:                       # the summit, and the faces of the cliffs
             return 1
         if Z < 1.2:
             return 6
         return 0
     if bay(X, Y):
-        if Y - coast(X) < 10.0:
+        if Y - coast(X) < 12.0:
             return 2
         return 5
     if Z < 0.8:
@@ -306,15 +369,16 @@ def local(x0, y0, a, u, v):
     return x0 + u * math.cos(a) - v * math.sin(a), y0 + u * math.sin(a) + v * math.cos(a)
 
 
-# ------------------------------------------------------------------ the rainforest: smooth crowns in three greens over both Pitons and the land
+# ------------------------------------------------------------------ the rainforest: crowns of varied size, dark in the gullies, pale on the spurs, tall trees standing out
 grid = {}
-CROWNS = ([], [], [])
+CROWNS = {M['ptCrownDark']: [], M['ptCrownA']: [], M['ptCrownB']: [], M['ptCrownC']: [], M['ptCrownTall']: [], M['ptScrub']: []}
 
 
-def crown(X, Y, r):
-    """Put a crown at (X, Y) if the ground there is forest and there is room."""
+def crown(X, Y, r, tall):
+    """Put a crown at (X, Y) if the ground there is forest and there is room; its green from where it
+    stands, a tall tree's raised above the canopy."""
     z = H(X, Y)
-    top = peak_of(X, Y)
+    top, gully, spur = site(X, Y)
     if z < 0.8 or PL.r(X, Y) > PL.reach - 1.2 * r - 0.3 or bay(X, Y):
         return
     if top > 0.0 and bare(X, Y, z + 1.5, top):
@@ -323,18 +387,38 @@ def crown(X, Y, r):
     near = [grid.get((gx + i, gy + j), []) for i in (-1, 0, 1) for j in (-1, 0, 1)]
     if any(math.sqrt((X - ox) ** 2 + (Y - oy) ** 2 + (z - oz) ** 2) < 0.72 * (r + orr) for cell in near for ox, oy, oz, orr in cell):
         return
+    if math.hypot(H(X + 0.6, Y) - H(X - 0.6, Y), H(X, Y + 0.6) - H(X, Y - 0.6)) > 7.8:   # too sheer for trees: the cliffs' rock shows
+        return
     grid.setdefault((gx, gy), []).append((X, Y, z, r))
-    CROWNS[rng.randint(0, 2)].append((PL.p(X, Y, z + 0.55 * r), r * S, 0.8))
+    mat = rng.choice((M['ptCrownA'], M['ptCrownB'], M['ptCrownB'], M['ptCrownC']))
+    lift = 0.55 * r
+    if gully > 0.45:
+        mat = M['ptCrownDark']
+    elif spur > 0.75:
+        mat = M['ptCrownC']
+    if tall:
+        mat, lift = M['ptCrownTall'], r + 2.5
+    CROWNS[mat].append((PL.p(X, Y, z + lift), r * S, rng.uniform(0.65, 0.9)))
 
 
-for cx, cy, R, sx, *_ in PLUGS:                                   # over the Pitons, sampled round each so their steep flanks fill too
-    for _ in range(90000):
-        d, a = rng.uniform(0.0, R), rng.uniform(0.0, 2 * math.pi)
-        crown(cx + sx * d * math.cos(a), cy + d * math.sin(a), rng.uniform(1.6, 2.6))
-for _ in range(40000):                                            # over the land behind
-    crown(rng.uniform(-130.0, 130.0), rng.uniform(-40.0, 130.0), rng.uniform(2.0, 3.0))
-for k, mat in enumerate((M['ptCrownA'], M['ptCrownB'], M['ptCrownC'])):
-    blob_cloud(f'forest{k}', mat, CROWNS[k], subdivisions=2)
+for cx, cy, R in ((GX, GY, 62.0), (PX, PY, 36.0)):               # over the Pitons, sampled round each so their steep flanks fill too
+    for _ in range(110000):
+        d, a = R * rng.random() ** 0.7, rng.uniform(0.0, 2 * math.pi)
+        tall = rng.random() < 0.03
+        r = 1.3 + 1.9 * rng.random() ** 1.5
+        if tall:
+            r = rng.uniform(3.4, 4.4)
+        crown(cx + d * math.cos(a), cy + d * math.sin(a), r, tall)
+for _ in range(45000):                                            # over the land behind
+    crown(rng.uniform(-130.0, 130.0), rng.uniform(-60.0, 130.0), 1.6 + 1.6 * rng.random() ** 1.5, rng.random() < 0.02)
+for _ in range(30000):                                            # scrub clinging to the summits' rock in patches
+    for cx, cy, R, top in ((GX - 2.0, GY + 1.0, 30.0, GTOP), (PX + 3.0, PY + 1.0, 15.0, PTOP)):
+        X, Y = cx + rng.uniform(-R, R), cy + rng.uniform(-R, R)
+        z = H(X, Y)
+        if bare(X, Y, z, top) and noise.noise((X / 6.0, Y / 6.0, 77.0)) > 0.3 and len(CROWNS[M['ptScrub']]) < 260:
+            CROWNS[M['ptScrub']].append((PL.p(X, Y, z + 0.3), rng.uniform(0.8, 1.4) * S, 0.6))
+for k, (mat, blobs) in enumerate(CROWNS.items()):
+    blob_cloud(f'forest{k}', mat, blobs, subdivisions=2)
 
 
 # ------------------------------------------------------------------ coconut palms leaning over the beach, a few people on it
@@ -381,20 +465,20 @@ def palm(name, x, y, h, lean, la, seed):
 
 
 trees = []
-for _ in range(2000):
-    X = rng.uniform(-28.0, 12.0)
-    Y = coast(X) + rng.uniform(8.0, 16.0)
-    if len(trees) < 11 and all(math.hypot(X - tx, Y - ty) > 4.5 for tx, ty in trees):
+for _ in range(3000):
+    X = rng.uniform(-40.0, 6.0)
+    Y = coast(X) + rng.uniform(10.0, 20.0)
+    if len(trees) < 15 and all(math.hypot(X - tx, Y - ty) > 4.5 for tx, ty in trees):
         trees.append((X, Y))
         palm(f'palm{len(trees)}', X, Y, rng.uniform(9.0, 12.0), rng.uniform(1.5, 3.5), -math.pi / 2 + rng.uniform(-0.5, 0.5), 300 + len(trees))
 finish('fronds', FRONDS, M['ptFrond'])
 finish('dryFronds', DRY, M['ptDry'])
 blob_cloud('nuts', M['ptNut'], NUTS, subdivisions=2)
 visitors = []
-for _ in range(400):
-    X = rng.uniform(-26.0, 10.0)
-    Y = coast(X) + rng.uniform(1.5, 7.0)
-    if len(visitors) < 9 and all(math.hypot(X - vx, Y - vy) > 2.5 for vx, vy, _ in visitors):
+for _ in range(600):
+    X = rng.uniform(-38.0, 4.0)
+    Y = coast(X) + rng.uniform(1.5, 9.0)
+    if len(visitors) < 13 and all(math.hypot(X - vx, Y - vy) > 2.5 for vx, vy, _ in visitors):
         visitors.append((X, Y, H(X, Y)))
 K.people(visitors, PL.people_scale(), seed=8)
 
@@ -407,20 +491,20 @@ for _ in range(1400):
         y -= 0.2
     if PL.r(X, y) < PL.reach - 1.0 and y > -128.0 and noise.noise((X / 6.0, 0.5, 9.0)) > -0.2:
         foam.append((PL.p(X + rng.uniform(-0.2, 0.2), y + rng.uniform(-0.3, 0.1), 0.04), rng.uniform(0.6, 0.9) * S, 0.25))
-for cx, cy, R, sx, _, _, seed in PLUGS:
+for cx, cy, R, seed in ((GX, GY, 70.0, 2.0), (PX, PY, 40.0, 7.0)):
     count = int(11.0 * R)
     for k in range(count):
         a = 2 * math.pi * k / count
-        d = 0.5 * R
-        while H(cx + sx * d * math.cos(a), cy + d * math.sin(a)) > 0.0 and d < 1.3 * R:
+        d = 0.3 * R
+        while H(cx + d * math.cos(a), cy + d * math.sin(a)) > 0.0 and d < 1.4 * R:
             d += 0.25
-        x, y = cx + sx * d * math.cos(a), cy + d * math.sin(a)
+        x, y = cx + d * math.cos(a), cy + d * math.sin(a)
         if PL.r(x, y) < PL.reach - 1.0 and land(x, y) < 0.0 and noise.noise((3.0 * math.cos(a), 3.0 * math.sin(a), seed + 9.0)) > -0.2:
             foam.append((PL.p(x, y, 0.04), rng.uniform(0.6, 0.9) * S, 0.25))
 blob_cloud('foam', M['ptFoam'], foam, subdivisions=2)
 
 # ------------------------------------------------------------------ the yacht at anchor in the bay, sails up
-YX, YY, YA = -4.0, -44.0, 0.15
+YX, YY, YA = -17.0, -74.0, 0.15
 K.solid('hull', [local(YX, YY, YA, u, v) for u, v in ((-6.0, -1.6), (2.5, -1.9), (5.0, -1.2), (6.5, 0.0), (5.0, 1.2), (2.5, 1.9), (-6.0, 1.6))], -0.5, 1.0)
 K.solid('stripe', [local(YX, YY, YA, u, v) for u, v in ((-6.05, -1.62), (2.5, -1.92), (5.02, -1.22), (6.55, 0.0), (5.02, 1.22), (2.5, 1.92), (-6.05, 1.62))], 0.45, 0.6)
 K.turned_box('deck', *local(YX, YY, YA, -0.8, 0.0), 6.5, 2.4, 1.0, 1.05, YA)

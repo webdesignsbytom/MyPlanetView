@@ -17,7 +17,7 @@ from parts import *
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.026, origin=(0.0, 0.0))
+PL = Plan(0.03, origin=(0.0, 0.0))
 S = PL.S
 rng = random.Random(3718)
 
@@ -90,31 +90,49 @@ def height(mat):
     return m.outputs['Value']
 
 
-def ground_mat(name, base, vary, patches):
-    """A ground: its colour drifting in patches of (colour, size in metres, how much) at large scales."""
-    mat = material(name, base, 0.95, vary=vary, vary_scale=8, bump=0.35, bump_scale=250)
-    for colour, size, amount in patches:
-        mix_in(mat, ranged(mat, noise(mat, size, 1.0, 1.0), 0.5, 0.66, amount), colour)
-    return cavity(mat, 0.03, 0.6)
-
-
 def rock_mat():
     """The Roques' rock: paler and yellower low down where it is worn, darker brown higher up."""
-    mat = material('tdRock', '#8b7965', 0.9, vary='#80705d', vary_scale=6, bump=0.5, bump_scale=150)
-    mix_in(mat, ranged(mat, noise(mat, 9.0, 1.5, 1.0), 0.5, 0.68, 0.35), '#6f6052')
+    mat = material('tdRock', '#7a6a5a', 0.9, vary='#706152', vary_scale=6, bump=0.5, bump_scale=150)
+    mix_in(mat, ranged(mat, noise(mat, 9.0, 1.5, 1.0), 0.5, 0.68, 0.4), '#5f5145')
     z = height(mat)
-    mix_in(mat, ranged(mat, z, 12.0, 3.0, 0.7), '#b1a387')
-    mix_in(mat, ranged(mat, z, 14.0, 24.0, 0.45), '#5f4e41')
+    mix_in(mat, ranged(mat, z, 10.0, 2.0, 0.65), '#a69779')
+    mix_in(mat, ranged(mat, z, 13.0, 24.0, 0.55), '#55463b')
     return cavity(mat, 0.04, 0.5)
 
 
-M['tdPlain'] = ground_mat('tdPlain', '#c3a36b', '#b89961', [('#9c8a72', 14.0, 0.5), ('#d8c49b', 9.0, 0.45)])
-M['tdLava'] = material('tdLava', '#36312e', 0.95, vary='#2f2b29', vary_scale=10, bump=0.6, bump_scale=120)
-mix_in(M['tdLava'], ranged(M['tdLava'], noise(M['tdLava'], 9.0, 1.0, 1.0), 0.58, 0.7, 0.75), '#7c4e35')
-mix_in(M['tdLava'], ranged(M['tdLava'], noise(M['tdLava'], 13.0, 1.0, 1.0), 0.6, 0.72, 0.5), '#a3814f')
-M['tdLava'] = cavity(M['tdLava'], 0.03, 0.55)
-M['tdFlank'] = ground_mat('tdFlank', '#b28f62', '#a88559', [('#8e7055', 16.0, 0.5), ('#cdb084', 10.0, 0.4)])
-M['tdRidge'] = cavity(material('tdRidge', '#8c7c69', 0.9, vary='#827260', vary_scale=6, bump=0.5, bump_scale=150), 0.03, 0.5)
+def attribute(mat, name):
+    at = mat.node_tree.nodes.new('ShaderNodeAttribute')
+    at.attribute_name = name
+    return at.outputs['Fac']
+
+
+def times(mat, a, b):
+    m = mat.node_tree.nodes.new('ShaderNodeMath')
+    m.operation = 'MULTIPLY'
+    mat.node_tree.links.new(a, m.inputs[0])
+    mat.node_tree.links.new(b, m.inputs[1])
+    return m.outputs['Value']
+
+
+def land_mat():
+    """The ground: the plain's pale pumice; the flank's browner pumice (the attribute 'flank'); the ridge's
+    grey-brown rock (the attribute 'ridge'); and the black lava with its brown, rusty and ochre patches (the
+    attribute 'lava'), all blending into each other at their edges."""
+    mat = material('tdLand', '#bf9f69', 0.95, vary='#b5965f', vary_scale=8, bump=0.35, bump_scale=250)
+    mix_in(mat, ranged(mat, noise(mat, 14.0, 1.0, 1.0), 0.5, 0.66, 0.35), '#9c8a72')
+    mix_in(mat, ranged(mat, noise(mat, 11.0, 1.0, 1.0), 0.5, 0.66, 0.3), '#d3bf97')
+    flank_ = attribute(mat, 'flank')
+    mix_in(mat, flank_, '#b28f62')
+    mix_in(mat, times(mat, ranged(mat, noise(mat, 16.0, 1.0, 1.0), 0.5, 0.66, 0.5), flank_), '#8e7055')
+    mix_in(mat, ranged(mat, attribute(mat, 'ridge'), 0.0, 1.0, 0.9), '#8c7c69')
+    lava = ranged(mat, attribute(mat, 'lava'), 0.32, 0.46, 1.0)
+    mix_in(mat, lava, '#3a3430')
+    for colour, size, lo, amount in (('#574337', 14.0, 0.45, 0.6), ('#7a4c33', 22.0, 0.58, 0.6), ('#9c7f52', 18.0, 0.6, 0.4)):
+        mix_in(mat, times(mat, ranged(mat, noise(mat, size, 1.0, 0.5), lo, lo + 0.22, amount), lava), colour)
+    return cavity(mat, 0.03, 0.6)
+
+
+M['tdLand'] = land_mat()
 M['tdPath'] = material('tdPath', '#cfbf9e', 0.95, vary='#c4b493', vary_scale=12, bump=0.3, bump_scale=400)
 M['tdAsphalt'] = material('tdAsphalt', '#5b5855', 0.85, vary='#54514e', vary_scale=12, bump=0.2, bump_scale=400)
 M['tdCutTop'] = material('tdCutTop', '#a88660', 0.95, vary='#9d7c57', vary_scale=6, bump=0.4, bump_scale=200)
@@ -122,8 +140,8 @@ M['tdCutRock'] = material('tdCutRock', '#5e5853', 0.9, vary='#55504b', vary_scal
 M['tdRock'] = rock_mat()
 M['tdTaj'] = material('tdTaj', '#6c70cc', 0.8, vary='#8288d8', vary_scale=60, bump=0.6, bump_scale=1500, sss=0.1)
 M['tdRosette'] = material('tdRosette', '#9eab9c', 0.8, vary='#93a091', vary_scale=40)
-M['tdRetama'] = material('tdRetama', '#8a9465', 0.9, vary='#7f8a5b', vary_scale=10, bump=0.5, bump_scale=200)
-M['tdRetamaBloom'] = material('tdRetamaBloom', '#ece6d3', 0.9, vary='#e2dccb', vary_scale=10, bump=0.5, bump_scale=200)
+M['tdRetama'] = material('tdRetama', '#86905f', 0.9, vary='#7c8656', vary_scale=10, bump=0.5, bump_scale=200)
+M['tdRetamaDark'] = material('tdRetamaDark', '#6f7b4e', 0.9, vary='#657046', vary_scale=10, bump=0.5, bump_scale=200)
 M['tdStoneWall'] = cavity(material('tdStoneWall', '#72665b', 0.9, vary='#675c52', vary_scale=20, bump=0.6, bump_scale=300), 0.02, 0.5)
 M['tdTrim'] = material('tdTrim', '#ede7da', 0.8, vary='#e4ddcf', vary_scale=30)
 M['tdTile'] = cavity(material('tdTile', '#8b6a52', 0.85, vary='#80614b', vary_scale=30, bump=0.5, bump_scale=500), 0.02, 0.5)
@@ -144,7 +162,6 @@ M['tdBusBand'] = material('tdBusBand', '#2f5c94', 0.4, vary='#2b568b', vary_scal
 
 # ------------------------------------------------------------------ the ground: the plain, Teide's flank, its lava, the ridge, the path
 CONE = (-14.0, 250.0)                        # Teide's summit, far off behind the tile
-TONGUES = [(-0.15, 4.5, 224.0), (-0.07, 5.5, 233.0), (0.02, 4.0, 225.0), (0.1, 6.0, 236.0), (0.2, 4.5, 219.0), (0.27, 3.5, 214.0)]
 
 
 def rim_fall(x, y):
@@ -159,18 +176,16 @@ def flank(x, y):
 
 
 def tongue(x, y):
-    """The lava flows run down the flank from the summit, each a raised tongue with a rounded snout."""
-    dx, dy = x - CONE[0], y - CONE[1]
-    best = 0.0
-    for bearing, width, end in TONGUES:
-        along = dx * math.sin(bearing) - dy * math.cos(bearing)
-        across = dx * math.cos(bearing) + dy * math.sin(bearing) + 1.5 * math.sin(along / 7.0 + bearing * 40.0)
-        best = max(best, 1.3 * smooth(1.0 - abs(across) / width) * smooth((end - along) / 4.0))
-    return best * rim_fall(x, y)
+    """The lava flows run down the flank from the summit in long lobes, ragged at their edges, some spilling
+    out on to the plain (0 to 1)."""
+    d = math.hypot(x - CONE[0], y - CONE[1])
+    across = 228.0 * math.atan2(x - CONE[0], CONE[1] - y)
+    flow = smooth((vnoise(d / 16.0 + 3.1, across / 6.5) - 0.56) / 0.1)
+    return flow * smooth((238.0 - d) / 6.0) * rim_fall(x, y)
 
 
-PATH = [(14.0, -35.0), (8.0, -27.0), (1.0, -20.0), (-3.0, -17.0), (-12.0, -13.0), (-19.0, -9.0), (-26.0, -3.0), (-31.0, 4.0)]
-PARK = (14.0, -42.0, 22.0, 11.0, 0.12)       # the car park: its middle, length, depth and turn
+PATH = [(10.0, -31.0), (6.0, -25.0), (1.0, -20.0), (-3.0, -17.0), (-12.0, -13.0), (-19.0, -9.0), (-26.0, -3.0), (-31.0, 4.0)]
+PARK = (10.0, -37.0, 20.0, 10.0, 0.12)       # the car park: its middle, length, depth and turn
 MIRADOR = (-4.0, -15.0, 11.0, 6.0, 1.75 - math.pi / 2)
 
 
@@ -209,36 +224,33 @@ def ground(x, y):
     """The plain with Teide's flank, its lava tongues, the ridge and the lava field's blocky lumps; the path
     and the car park laid level through them."""
     lava = malpais(x, y)
-    z = 0.5 + 0.6 * (vnoise(x / 16.0, y / 16.0) - 0.5) + flank(x, y) + tongue(x, y) + ridge(x, y)
+    z = 0.5 + 0.6 * (vnoise(x / 16.0, y / 16.0) - 0.5) + flank(x, y) + 1.1 * tongue(x, y) + ridge(x, y)
     z += 0.9 * lava * (0.65 + 0.7 * vnoise(x / 2.5, y / 2.5))
     park = 1.0 - smooth(outside(PARK, x, y) / 2.0)
     return z + (0.45 - z) * park
 
 
 def pick(z, nz, x, y):
-    """The car park, the path, the lava (fields and tongues), the ridge's rock, the flank's pumice, else
-    the plain."""
+    """The car park, the path, else the land (its pumice, rock and lava painted by its attributes)."""
     mx, my = x / S + PL.ox, y / S + PL.oy
     if outside(PARK, mx, my) <= 0.0:
-        return 5
-    if path_d(mx, my) < 1.2:
-        return 4
-    if malpais(mx, my) > 0.35 or tongue(mx, my) > 0.45:
-        return 1
-    if ridge(mx, my) > 1.2:
-        return 3
-    return 2 if flank(mx, my) > 1.0 else 0
+        return 2
+    return 1 if path_d(mx, my) < 1.2 else 0
 
 
 def side(z, x, y):
     """The cut at the base's edge: a skin of pumice over dark rock."""
     top = ground(x / S + PL.ox, y / S + PL.oy) * S
-    return 6 if z > top - 1.2 * S else 7
+    return 3 if z > top - 1.2 * S else 4
 
 
-ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S,
-            [M['tdPlain'], M['tdLava'], M['tdFlank'], M['tdRidge'], M['tdPath'], M['tdAsphalt'], M['tdCutTop'], M['tdCutRock']], pick,
-            rings=300, segs=900, side=side, side_rows=6)
+land = ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S,
+                   [M['tdLand'], M['tdPath'], M['tdAsphalt'], M['tdCutTop'], M['tdCutRock']], pick, rings=300, segs=900, side=side, side_rows=6)
+XY = [(v.co.x / S + PL.ox, v.co.y / S + PL.oy) for v in land.data.vertices]
+ATTRS = {'lava': [max(malpais(x, y), tongue(x, y)) for x, y in XY], 'flank': [smooth((flank(x, y) - 0.6) / 1.6) for x, y in XY],
+         'ridge': [smooth((ridge(x, y) - 1.0) / 1.0) for x, y in XY]}
+for attr, values in ATTRS.items():
+    land.data.attributes.new(attr, 'FLOAT', 'POINT').data.foreach_set('value', values)
 K = Kit(PL)
 KEEP = []                                    # (x, y, r): ground already taken, kept clear of bushes and stones
 
@@ -253,7 +265,7 @@ def roque(name, x, y, prof, lean, flutes, seed):
         ring = []
         for k in range(48):
             t = 2 * math.pi * k / 48
-            m = 1.0 + 0.22 * (vnoise(2.2 * math.cos(t) + h / 3.0 + seed, 2.2 * math.sin(t) + seed) - 0.5) + flutes * math.sin(9 * t + h / 6.0)
+            m = 1.0 + 0.3 * (vnoise(2.6 * math.cos(t) + h / 2.5 + seed, 2.6 * math.sin(t) + seed) - 0.5) + flutes * math.sin(11 * t + h / 6.0)
             ring.append(PL.p(x + lean[0] * h + a * m * math.cos(t), y + lean[1] * h + b * m * math.sin(t), z0 + h))
         rings.append(ring)
     loft(name, M['tdRock'], rings)
@@ -262,13 +274,13 @@ def roque(name, x, y, prof, lean, flutes, seed):
 
 roque('cinchado', -6.0, -4.0, [(0.0, 3.8, 3.2), (1.5, 3.2, 2.7), (3.5, 2.6, 2.2), (5.5, 2.4, 2.0), (8.0, 3.0, 2.4), (10.5, 3.8, 3.0),
                                (13.0, 4.4, 3.4), (15.5, 4.7, 3.4), (17.5, 4.4, 3.1), (19.2, 3.6, 2.5), (20.4, 2.5, 1.7), (21.2, 1.4, 1.0),
-                               (21.6, 0.3, 0.25)], (0.075, 0.025), 0.025, 1.0)
+                               (21.6, 0.3, 0.25)], (0.075, 0.025), 0.05, 1.0)
 roque('torrotito', -22.0, 6.0, [(0.0, 2.6, 2.2), (3.0, 2.3, 1.9), (6.0, 1.9, 1.6), (8.5, 1.4, 1.2), (10.5, 0.9, 0.8), (11.8, 0.4, 0.35),
                                  (12.2, 0.1, 0.1)], (-0.05, 0.0), 0.03, 4.0)
 roque('tower', 6.0, 8.0, [(0.0, 4.4, 3.4), (3.0, 4.0, 3.1), (6.5, 3.7, 2.9), (10.0, 3.0, 2.4), (12.5, 2.0, 1.6), (13.8, 0.8, 0.7),
                           (14.2, 0.2, 0.2)], (0.02, 0.0), 0.04, 7.0)
 roque('catedral', 22.0, 14.0, [(0.0, 7.8, 5.2), (3.0, 7.4, 5.0), (7.0, 6.8, 4.7), (12.0, 5.9, 4.2), (16.0, 4.9, 3.6), (19.5, 3.7, 2.7),
-                               (22.0, 2.4, 1.8), (23.6, 1.1, 0.9), (24.2, 0.2, 0.2)], (-0.03, 0.01), 0.08, 11.0)
+                               (22.0, 2.4, 1.8), (23.6, 1.1, 0.9), (24.2, 0.2, 0.2)], (-0.03, 0.01), 0.12, 11.0)
 BOULDERS = [(-9.5, -6.5, 1.1), (-2.5, -6.0, 0.9), (-8.0, -0.5, 0.8), (-19.5, 3.5, 0.9), (-24.0, 8.0, 0.7), (9.5, 5.0, 1.2),
             (2.5, 6.0, 0.9), (15.0, 10.0, 1.3), (28.5, 10.5, 1.1), (19.0, 8.5, 0.9), (12.0, 13.0, 0.8)]
 for x, y, r in BOULDERS:
@@ -306,7 +318,7 @@ for (ax, ay), (bx, by) in zip(PATH, PATH[1:]):
 
 
 # ------------------------------------------------------------------ the parador, low and of dark stone, with its wooden balcony
-PX0, PX1, PY0, PY1 = 23.0, 45.0, -25.0, -15.0
+PX0, PX1, PY0, PY1 = 24.0, 41.0, -22.0, -13.0
 zp = min(ground(x, y) for x in (PX0, PX1) for y in (PY0, PY1)) - 0.2
 K.box('wall', PX0 - 0.15, PY0 - 0.15, PX1 + 0.15, PY1 + 0.15, zp - 0.5, zp + 0.6)
 K.box('stoneWall', PX0, PY0, PX1, PY1, zp, zp + 6.4)
@@ -314,9 +326,9 @@ K.band('trim', [(PX0, PY0), (PX1, PY0), (PX1, PY1), (PX0, PY1)], zp + 3.1, zp + 
 K.band('trim', [(PX0, PY0), (PX1, PY0), (PX1, PY1), (PX0, PY1)], zp + 6.2, zp + 6.5, 0.2)
 hip_roof('paradorRoof', M['tdTile'], *PL.xy((PX0 + PX1) / 2, (PY0 + PY1) / 2), PL.p(0, 0, zp + 6.5).z, (PX1 - PX0) * S, (PY1 - PY0) * S, 2.8 * S,
          over=0.6 * S)
-for k in range(9):
-    x = PX0 + 1.6 + k * (PX1 - PX0 - 3.2) / 8
-    if k != 4:
+for k in range(7):
+    x = PX0 + 1.6 + k * (PX1 - PX0 - 3.2) / 6
+    if k != 3:
         K.window(x, PY0, zp + 1.0, 1.0, 1.4, 0.0, -1.0, 'rect', frame='trim', glass='glass', sill=True, bars=False, depth=0.3)
     K.window(x, PY0, zp + 4.1, 1.0, 1.5, 0.0, -1.0, 'rect', frame='trim', glass='glass', sill=False, bars=False, depth=0.3)
     K.window(x, PY1, zp + 4.1, 1.0, 1.5, 0.0, 1.0, 'rect', frame='trim', glass='glass', sill=True, bars=False, depth=0.3)
@@ -325,7 +337,7 @@ for y in (PY0 + 3.0, PY1 - 3.0):
     K.window(PX1, y, zp + 4.1, 1.0, 1.5, 1.0, 0.0, 'rect', frame='trim', glass='glass', sill=True, bars=False, depth=0.3)
 K.portal((PX0 + PX1) / 2, PY0, zp, 2.0, 2.6, 0.0, -1.0, orders=1, shape='round', frame='trim', inner='trim', door='wood')
 # the wooden balcony across the middle of the front, on its beams, with its rail and little roof
-BX0, BX1 = PX0 + 5.5, PX1 - 5.5
+BX0, BX1 = PX0 + 4.0, PX1 - 4.0
 K.box('wood', BX0, PY0 - 1.2, BX1, PY0, zp + 3.3, zp + 3.5)
 K.box('wood', BX0, PY0 - 1.2, BX1, PY0 - 1.08, zp + 3.5, zp + 4.5)
 K.box('wood', BX0, PY0 - 1.2, BX1, PY0 - 1.0, zp + 4.45, zp + 4.6)
@@ -334,8 +346,8 @@ for k in range(int((BX1 - BX0) / 1.5) + 1):
     K.box('wood', x - 0.08, PY0 - 1.2, x + 0.08, PY0 - 1.04, zp + 3.5, zp + 5.6)
 K.prism_x('tile', BX0 - 0.2, BX1 + 0.2, [(PY0 - 1.5, zp + 5.5), (PY0, zp + 5.5), (PY0, zp + 6.1)])
 for x in (PX0 + 4.0, PX1 - 4.0):
-    K.box('stoneWall', x - 0.5, PY1 - 3.0, x + 0.5, PY1 - 2.2, zp + 7.0, zp + 9.6)
-    K.box('trim', x - 0.6, PY1 - 3.1, x + 0.6, PY1 - 2.1, zp + 9.6, zp + 9.8)
+    K.box('stoneWall', x - 0.5, PY1 - 2.8, x + 0.5, PY1 - 2.0, zp + 7.0, zp + 9.4)
+    K.box('trim', x - 0.6, PY1 - 2.9, x + 0.6, PY1 - 1.9, zp + 9.4, zp + 9.6)
 KEEP.append(((PX0 + PX1) / 2, (PY0 + PY1) / 2, 13.0))
 
 
@@ -368,11 +380,11 @@ def car(x, y, a, paint):
 
 px, py, pa = PARK[0], PARK[1], PARK[4]
 WHEELS = []
-for k, u in enumerate((-8.5, -5.5, -2.5, 0.5, 3.5, 6.5)):
+for k, u in enumerate((-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)):
     if k != 3:
         WHEELS += car(*along(px, py, pa, u, 2.4), pa + math.pi / 2 + (0.06 if k % 2 else -0.04), CARS[k])
-WHEELS += car(*along(px, py, pa, 0.5, 2.6), pa - math.pi / 2, CARS[3])
-BUS = along(px, py, pa, 2.0, -2.8)
+WHEELS += car(*along(px, py, pa, 1.5, 2.6), pa - math.pi / 2, CARS[3])
+BUS = along(px, py, pa, 1.0, -2.6)
 zb = ground(*BUS)
 part('busWhite', *BUS, pa, 0.0, 0.0, 12.0, 2.5, zb + 0.45, zb + 3.2)
 part('glass', *BUS, pa, -0.3, 0.0, 10.6, 2.54, zb + 1.7, zb + 2.75)
@@ -393,12 +405,12 @@ def tajinaste(name, x, y, h):
                                                   for t in (0.0, 2.1, 4.2)], subdivisions=2)
 
 
-CLUMPS = [(-14.0, -24.0, 4), (-25.0, -16.0, 3), (9.0, -14.0, 4), (13.0, -3.0, 3), (-15.0, 1.5, 3), (29.0, -3.0, 4), (-1.0, 3.0, 2),
-          (37.0, -8.0, 3), (-33.0, -6.0, 3), (2.0, -31.0, 3), (-6.0, -27.0, 2)]
+CLUMPS = [(-14.0, -24.0, 5), (-25.0, -16.0, 4), (9.0, -14.0, 5), (13.0, -3.0, 4), (-15.0, 1.5, 4), (29.0, -3.0, 5), (-1.0, 3.0, 3),
+          (37.0, -8.0, 4), (-33.0, -6.0, 4), (-2.0, -28.0, 4), (-8.0, -33.0, 3), (18.0, -18.0, 3), (-36.0, 14.0, 3), (34.0, 4.0, 3)]
 for cx, cy, n in CLUMPS:
     for k in range(n):
         x, y = cx + rng.uniform(-2.5, 2.5), cy + rng.uniform(-2.5, 2.5)
-        tajinaste(f'taj{cx:.0f}_{cy:.0f}_{k}', x, y, rng.uniform(2.3, 3.5))
+        tajinaste(f'taj{cx:.0f}_{cy:.0f}_{k}', x, y, rng.uniform(3.0, 4.6))
         KEEP.append((x, y, 0.8))
 
 
@@ -410,25 +422,28 @@ def clear(x, y, room):
     return all(math.hypot(x - kx, y - ky) > kr + room for kx, ky, kr in KEEP)
 
 
+RETAMA = ([], [])
 placed, tries = 0, 0
-while placed < 60 and tries < 6000:
+while placed < 130 and tries < 8000:
     tries += 1
     x, y = rng.uniform(-PL.reach, PL.reach), rng.uniform(-PL.reach, PL.reach)
-    r = rng.uniform(0.8, 1.5)
-    if clear(x, y, r + 0.5):
-        K.blob('retamaBloom' if rng.random() < 0.3 else 'retama', x, y, ground(x, y) + 0.35 * r, r, 0.72)
+    r = rng.uniform(1.0, 1.9)
+    if clear(x, y, r + 0.3):
+        RETAMA[rng.random() < 0.4].append((PL.p(x, y, ground(x, y) + 0.35 * r), r * S, 0.72))
         KEEP.append((x, y, r))
         placed += 1
+blob_cloud('retama', M['tdRetama'], RETAMA[0], subdivisions=2)
+blob_cloud('retamaDark', M['tdRetamaDark'], RETAMA[1], subdivisions=2)
 
 # ------------------------------------------------------------------ visitors on the terrace, along the path, at the cars and the parador
 TERRACE = [local(u, v) for u, v in ((-3.0, 0.8), (-1.0, 1.4), (1.5, 0.6), (3.5, 1.2), (0.0, -1.2))]
-WALKERS = [(9.0, -28.2), (4.0, -23.0), (-10.0, -14.6), (-17.5, -10.5), (-24.0, -5.5), (-29.5, 1.0), (10.0, -36.0), (18.0, -37.5),
-           (30.0, -27.5), (35.0, -27.0)]
+WALKERS = [(7.2, -27.8), (3.5, -22.8), (-10.0, -14.6), (-17.5, -10.5), (-24.0, -5.5), (-29.5, 1.0), (5.0, -33.5), (17.5, -33.0),
+           (30.0, -24.5), (35.0, -24.0)]
 K.people([(x, y, zm + 0.25) for x, y in TERRACE] + [(x, y, ground(x, y)) for x, y in WALKERS], PL.people_scale(1.3), seed=3718)
 
 K.build({'boulder': M['tdBoulder'], 'pave': M['tdPave'], 'wall': M['tdWall'], 'wood': M['tdWood'], 'board': M['tdBoard'], 'kerb': M['tdBoulder'],
          'stoneWall': M['tdStoneWall'], 'trim': M['tdTrim'], 'glass': M['tdGlass'], 'tile': M['tdTile'], 'busWhite': M['tdCarWhite'],
-         'busBand': M['tdBusBand'], 'retama': M['tdRetama'], 'retamaBloom': M['tdRetamaBloom'], **{name: M[name] for name in CARS}})
+         'busBand': M['tdBusBand'], **{name: M[name] for name in CARS}})
 
 R_TURN = Matrix.Rotation(math.radians(-20.0), 4, 'Z')
 for ob in set(bpy.data.objects) - BEFORE:
