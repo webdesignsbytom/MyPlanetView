@@ -185,7 +185,6 @@ M['bmFallow'] = material('bmFallow', '#9a7e5a', 0.95, vary='#8c7251', vary_scale
 M['bmBund'] = material('bmBund', '#8d9c52', 0.95, vary='#7f8e4a', vary_scale=30, bump=0.5, bump_scale=500)
 M['bmTrack'] = material('bmTrack', '#c6b28f', 0.95, vary='#b8a382', vary_scale=30, bump=0.4, bump_scale=500)
 M['bmWater'] = material('bmWater', '#5b8c92', 0.08, vary='#679799', vary_scale=4, bump=0.05, bump_scale=40, coat=0.8)
-M['bmSide1'] = material('bmSide1', '#8b7658', 0.95, vary='#7e6a4f', vary_scale=20, bump=0.4, bump_scale=300)
 M['bmPoplar'] = material('bmPoplar', '#5f8d36', 0.9, vary='#557f30', vary_scale=8)
 M['bmPoplar2'] = material('bmPoplar2', '#7c9f40', 0.9, vary='#70913a', vary_scale=8)
 M['bmPoplar3'] = material('bmPoplar3', '#a2ad4b', 0.9, vary='#949f44', vary_scale=8)
@@ -477,17 +476,12 @@ def ground(a, b):
 
 def pick(z, nz, x, y):
     mat = ground(*to_site(*view(x / S, y / S)))[1]
-    return 12 if mat == 8 and nz < 0.75 else mat
-
-
-def side(z, x, y):
-    """The rounded edge in the top's own paint, the cut below it one even face of soil."""
-    return pick(z, 1.0, x, y) if math.hypot(x, y) < PLINTH_R - 1e-4 else 11
+    return 11 if mat == 8 and nz < 0.75 else mat
 
 
 ground_tile(lambda x, y: ground(*to_site(*view(x / S, y / S)))[0] * S,
             [M['bmGreen'], M['bmGreen2'], M['bmClover'], M['bmGold'], M['bmFallow'], M['bmBund'], M['bmTrack'], M['bmScree'], M['bmTop'],
-             M['bmWater'], M['bmFloor'], M['bmSide1'], M['bmSlope']], pick, rings=320, segs=960, side=side)
+             M['bmWater'], M['bmFloor'], M['bmSlope']], pick, rings=320, segs=960)    # the fields wrap over the edge
 K = Kit(PL)
 
 

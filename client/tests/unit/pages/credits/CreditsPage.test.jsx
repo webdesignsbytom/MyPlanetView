@@ -106,7 +106,7 @@ describe('CreditsPage', () => {
     await waitFor(() => expect(row('landmark:eiffel-tower')).toBeTruthy());
     const eiffel = row('landmark:eiffel-tower');
     expect(eiffel.id).toBe('credit-landmark-eiffel-tower');
-    expect(eiffel.querySelector('[data-credit-line]').textContent).toBe('Photo: Eiffel Tower photographer, CC BY-SA 4.0');
+    expect(eiffel.querySelector('[data-credit-line]').textContent).toBe('Photo: Eiffel Tower photographer (opens in a new tab), CC BY-SA 4.0 (opens in a new tab)');
     const [author, licence] = eiffel.querySelectorAll('[data-credit-line] a');
     expect(author.getAttribute('href')).toBe('https://commons.wikimedia.org/wiki/File:Eiffel_Tower.jpg');
     expect(author.getAttribute('target')).toBe('_blank');
@@ -172,7 +172,7 @@ describe('CreditsPage', () => {
     const photo = viewer.querySelector('[data-credit-viewer-photo]');
     expect(photo.getAttribute('alt')).toBe('Eiffel Tower');
     expect(photo.getAttribute('src')).toBe('/local-media/landmark:eiffel-tower.webp');
-    expect(viewer.querySelector('[data-credit-line]').textContent).toBe('Photo: Eiffel Tower photographer, CC BY-SA 4.0');
+    expect(viewer.querySelector('[data-credit-line]').textContent).toBe('Photo: Eiffel Tower photographer (opens in a new tab), CC BY-SA 4.0 (opens in a new tab)');
     // The close stamp takes the focus first
     expect(document.activeElement.getAttribute('aria-label')).toBe('Close the photo');
 

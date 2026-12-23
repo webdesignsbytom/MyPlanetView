@@ -96,7 +96,7 @@ describe('LandmarkModelCard', () => {
     expect(tick.contains(screen.getByLabelText('Been to Big Ben'))).toBe(true);
     expect(about.querySelector('dl').compareDocumentPosition(tick) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const article = screen.getAllByRole('link').filter((link) => link.getAttribute('href') === 'https://en.wikipedia.org/wiki/Big_Ben');
-    expect(article.map((link) => link.textContent)).toEqual(['Big Ben', 'Read more on Wikipedia (opens in a new tab)']);
+    expect(article.map((link) => link.textContent)).toEqual(['Big Ben (opens in a new tab)', 'Read more on Wikipedia (opens in a new tab)']);
     expect(article.every((link) => link.getAttribute('target') === '_blank' && link.getAttribute('rel') === 'noopener noreferrer')).toBe(true);
     expect(screen.getAllByText('CC BY-SA 4.0').some((link) => link.getAttribute('href') === 'https://creativecommons.org/licenses/by-sa/4.0/')).toBe(true);
   });

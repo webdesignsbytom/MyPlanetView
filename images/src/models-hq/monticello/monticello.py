@@ -25,7 +25,8 @@ rng = random.Random(1772)                      # building began in 1769; Jeffers
 TOPZ = 2.0                                     # the mountaintop over the garden terrace
 WALLY = -29.5                                  # the garden's stone wall
 HX, HY0, HY1, HH = 14.5, 2.0, 15.0, 8.0         # the house: half-width, west and east walls, height to the frieze
-LOOP = (0.0, -12.0, 18.5, 11.0)                # the roundabout walk: its middle and half-axes
+TW, TXC, TY0, TYC, TH = 5.6, 26.0, -17.0, 11.8, 1.6   # the terraces: width, middle of the long runs, their ends, the cross runs, height
+LOOP = (0.0, -11.5, 18.5, 12.5)                # the roundabout walk: its middle and half-axes
 
 
 def rgb(h):
@@ -147,9 +148,9 @@ def loop_pts(off=0.0, n=160):
 
 
 WALK = loop_pts()
-WALKS = [WALK, [(-8.0, 1.0), (-12.0, -0.2), WALK[0]], [(8.0, 1.0), (12.0, -0.2), WALK[-1]], [(0.0, -7.2), (0.0, -23.0)],
-         [(-27.0, WALLY + 1.8), (27.0, WALLY + 1.8)], [(33.0, -24.0), (33.5, -6.0), (33.0, 10.0), (34.5, 30.0)],
-         [(-22.0, -24.0), (-30.0, -14.0), (-34.0, -2.0)], [(0.0, 15.5), (0.0, 22.0)]]
+OVAL_E = [(9.0 * math.cos(2 * math.pi * k / 48), 27.0 + 5.0 * math.sin(2 * math.pi * k / 48)) for k in range(49)]   # the carriage turn on the East Lawn
+WALKS = [WALK, [(-27.0, WALLY + 1.8), (27.0, WALLY + 1.8)], [(33.0, -24.0), (33.5, -6.0), (33.0, 10.0), (33.6, 25.5)],
+         [(-22.0, -24.0), (-30.0, -14.0), (-34.0, -2.0)], [(0.0, 15.5), (0.0, 22.0)], OVAL_E]
 GN, GR = 1201, 48.0
 gx = np.linspace(-GR, GR, GN)
 X, Y = np.meshgrid(gx, gx)
@@ -160,7 +161,7 @@ GARDEN = (Y < WALLY) & (np.abs(X) < 31.0)
 STEP = smooth((WALLY - Y) / 0.45) * smooth((26.0 - np.abs(X)) / 5.0)
 WD, WS = poly_dist(X, Y, WALK)
 BORDER = (WD > 1.0) & (WD < 2.4)                                                       # the flower borders both sides of the walk
-OVALS = [(-11.5, -2.6, 2.4, 1.4), (11.5, -2.6, 2.4, 1.4), (-19.0, 1.5, 2.0, 1.3), (19.0, 1.5, 2.0, 1.3)]
+OVALS = [(-19.5, 0.0, 2.0, 1.3), (19.5, 0.0, 2.0, 1.3), (-19.5, 6.5, 1.4, 2.2), (19.5, 6.5, 1.4, 2.2)]
 OV = np.zeros(X.shape, bool)
 for ox, oy, ax, ay in OVALS:
     OV |= ((X - ox) / ax) ** 2 + ((Y - oy) / ay) ** 2 < 1.0
@@ -169,7 +170,7 @@ HG = TOP * (1.0 - STEP) + 0.22 * smooth((np.minimum(WD - 1.0, 2.4 - WD)) / 0.3) 
 for ox, oy, ax, ay in OVALS:
     q = np.sqrt(((X - ox) / ax) ** 2 + ((Y - oy) / ay) ** 2)
     HG = HG + 0.22 * smooth((1.0 - q) / 0.2) * (TOP > TOPZ - 0.01)
-HG = HG + 0.12 * (fbm(X, Y, 9.0, 4) - 0.5) * (1.0 - smooth((TOPZ - 0.05 - TOP) / 0.3) * 0.0 + 0.0) * GARDEN
+HG = HG + 0.12 * (fbm(X, Y, 9.0, 4) - 0.5) * GARDEN
 
 
 def sample(grid, x, y):
@@ -197,12 +198,13 @@ def ground_picture():
     fill(img, n1 < 0.42, '#66933f')
     fill(img, (n2 > 0.66) & (n3 > 0.5), '#86ad57')
     fill(img, (TOP < TOPZ - 0.3) & ~GARDEN & (n1 > 0.5), '#7a9f4c')
+    lawn = img.copy()                                                                 # kept for the rim
     fill(img, PD < 0.95, '#d8cba8')                                                    # gravel walks
     fill(img, (PD < 0.95) & (n2 > 0.6), '#cdbf9b')
     fill(img, (PD < 1.1) & (PD >= 0.95), '#b8aa86')
     # the flower borders: drifts of one kind of flower after another along the walk, foliage between
     drift = np.floor(WS / 1.7 + 1.3 * fbm(X, Y, 3.0, 44))
-    kind = ((np.sin(drift * 12.9898 + np.where(WD < 0, 0.0, np.floor(WD / 0.7)) * 3.3) * 43758.5453) % 1.0)
+    kind = (np.sin(drift * 12.9898 + np.floor(WD / 0.7) * 3.3) * 43758.5453) % 1.0
     fill(img, BEDS, '#4f7a37')
     cols = ['#e5c23e', '#8a62b5', '#f1ede3', '#e08a3a', '#5d7fc6', '#b19ad6', '#f0d35c']
     for j, c in enumerate(cols):
@@ -212,9 +214,9 @@ def ground_picture():
         m = ((X - ox) / ax) ** 2 + ((Y - oy) / ay) ** 2 < 0.82
         fill(img, m & (n2 > 0.35), cols[(k * 2 + 1) % len(cols)])
     # the vegetable garden: beds of different crops, each its own size, its rows running its own way
-    gb = GARDEN & (Y < WALLY - 0.8)
+    gb = (Y < WALLY - 0.8) & (np.abs(X) < 24.5) & (RR < REACH - 2.8)
     fill(img, gb, '#b9aa86')
-    edges = [-31.0, -24.5, -19.0, -12.5, -7.0, -1.5, 3.0, 9.5, 14.0, 19.5, 25.0, 31.0]
+    edges = [-24.5, -19.0, -14.5, -9.0, -4.0, 0.5, 5.5, 10.0, 15.5, 20.0, 24.5]
     crops = [('#7b5f45', '#5e8a3c', 0.55, 0.0), ('#6f5540', '#8ab058', 0.7, 90.0), ('#7b5f45', '#4a7a39', 0.45, 0.0), ('#7a5d44', '#7d4f78', 0.6, 0.0),
              ('#76593f', '#6c9a45', 0.8, 90.0), ('#7b5f45', '#b5b04a', 0.5, 0.0), ('#6f5540', '#3f6e33', 0.65, 90.0), ('#7b5f45', '#97b862', 0.4, 0.0),
              ('#76593f', '#5b8a3d', 0.9, 0.0), ('#7a5d44', '#7f9e48', 0.55, 90.0), ('#7b5f45', '#4f7c3a', 0.7, 0.0)]
@@ -227,17 +229,18 @@ def ground_picture():
             fill(img, m, soil)
             fill(img, m & ((q % sp) < sp * 0.55), leaf)
             fill(img, m & ((q % sp) < sp * 0.55) & (n2 > 0.62), '#6e9c4a')
-    fill(img, GARDEN & (np.abs(Y - (WALLY - 0.6)) < 0.6), '#9a8b6c')
+    fill(img, (np.abs(X) < 24.5) & (np.abs(Y - (WALLY - 0.6)) < 0.6), '#9a8b6c')
     # Mulberry Row's lane, packed earth
     fill(img, (PD < 1.4) & (X > 30.0), '#bda886')
+    rim = RR > REACH - 2.4                                                            # only lawn at the rim, so nothing streaks down the side
+    img[rim] = lawn[rim]
     return img
 
 
 M['moGround'] = picture('moGround', ground_picture(), 2 * GR, rough=0.88, vary=0.07, bump=0.35)
 M['moWall'] = rubble('moWall', '#a99b86', '#6f665a', 0.7, 0.35, S, vary='#8e8170')
-M['moSoil'] = material('moSoil', '#8c6f51', 0.95, vary='#7f6449', vary_scale=30, bump=0.5, bump_scale=300)
-land = ground_tile(lambda x, y: hg(x / S, y / S) * S, [M['moGround'], M['moWall'], M['moSoil']],
-                   lambda z, nz, x, y: 1 if nz < 0.5 else 0, rings=320, segs=960, side=2)
+land = ground_tile(lambda x, y: hg(x / S, y / S) * S, [M['moGround'], M['moWall']],
+                   lambda z, nz, x, y: 1 if nz < 0.5 else 0, rings=320, segs=960)
 BEFORE = set(bpy.data.objects)
 
 # ------------------------------------------------------------------ materials
@@ -296,7 +299,7 @@ for k in range(len(OUT)):                                                       
         KH.relief('trim', x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, nx, ny, 0.1, 0.32, [(-0.2, HH + 0.1), (0.2, HH + 0.1), (0.2, HH + 0.9), (-0.2, HH + 0.9)])
 KH.hip('tin', -HX + 0.6, HY0 + 0.6, HX - 0.6, HY1 - 0.6, HH + 1.3, 2.8, 0.0)
 for sx in (-1, 1):
-    KH.polygon_roof('tin', [(sx * x, y) for x, y in BAY], (sx * (HX - 0.4), 8.5, HH + 3.3), HH + 1.3)
+    KH.polygon_roof('tin', [(sx * x, y) for x, y in BAY], (sx * HX, 8.5, HH + 2.4), HH + 1.3)
 KH.parapet([(-HX - 0.25, HY0 - 0.25), (-6.8, HY0 - 0.25)], HH + 1.35, h=1.0, spacing=0.45, role='trim')
 KH.parapet([(6.8, HY0 - 0.25), (HX + 0.25, HY0 - 0.25), (HX + 0.25, 5.2)], HH + 1.35, h=1.0, spacing=0.45, role='trim')
 KH.parapet([(HX + 0.25, 11.8), (HX + 0.25, HY1 + 0.25), (-HX - 0.25, HY1 + 0.25), (-HX - 0.25, 11.8)], HH + 1.35, h=1.0, spacing=0.45, role='trim')
@@ -307,17 +310,12 @@ for x, y in ((-10.5, 4.0), (10.5, 4.0), (-10.5, 13.0), (10.5, 13.0)):
 for x in (-12.6, -9.0, 9.0, 12.6):                                                   # the west front's windows
     sash(x, HY0, 1.3, 1.5, 4.4, 0, -1)
     sash(x, HY0, 6.3, 1.3, 1.1, 0, -1, shutters=False)
-for sx in (-1, 1):
-    for (x0, y0), (x1, y1) in zip(BAY, BAY[1:]):
+for pts in (BAY, [(-x, y) for x, y in reversed(BAY)]):                               # the bays' windows, round their faces
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         L = math.hypot(x1 - x0, y1 - y0)
-        nx, ny = sx * (y1 - y0) / L, -(x1 - x0) / L
-        if sx < 0:
-            nx, ny = -(y1 - y0) / L, (x1 - x0) / L
-            nx = -nx
-            ny = (x1 - x0) / L * -1.0 if False else -(x1 - x0) / L
-        sash(sx * (x0 + x1) / 2, (y0 + y1) / 2, 1.3, 1.3, 4.2, sx * abs((y1 - y0) / L) if abs(y1 - y0) > 0.1 and abs(x1 - x0) < 0.1 else sx * (y1 - y0) / L, -(x1 - x0) / L * (1 if sx > 0 else 1))
-    for y in (3.6, 13.4):
-        sash(sx * HX, y, 1.3, 1.3, 4.2, sx, 0)
+        sash((x0 + x1) / 2, (y0 + y1) / 2, 1.3, 1.25 if L > 3.0 else 1.0, 4.2, (y1 - y0) / L, -(x1 - x0) / L, shutters=L > 3.0)
+for sx in (-1, 1):
+    sash(sx * HX, 3.6, 1.3, 1.3, 4.2, sx, 0)
 for x in (-4.2, 4.2):                                                                 # under the portico
     sash(x, HY0, 1.3, 1.4, 4.6, 0, -1, shutters=False)
 KH.window(0.0, HY0, 0.9, 2.4, 5.0, 0, -1, frame='trim', glass='glass', sill=False)
@@ -337,15 +335,15 @@ for j in range(9):
     KH.relief('trim', -6.0 + 1.5 * j, PY0 + 0.1, 0.0, -1.0, 0.1, 0.32, [(-0.2, HH + 0.1), (0.2, HH + 0.1), (0.2, HH + 0.9), (-0.2, HH + 0.9)])
 KH.prism_y('tin', PY0 - 0.25, HY0 + 3.0, [(-7.1, HH + 1.3), (7.1, HH + 1.3), (0.0, HH + 4.4)])
 KH.pediment(-6.6, PY0 + 0.1, 6.6, PY0 + 0.1, HH + 1.35, 2.9, out=0.45, role='trim')
-KH.relief('trim', 0.0, PY0 - 0.35, 0.0, -1.0, -0.05, 0.12, [(0.9 * math.cos(2 * math.pi * j / 24), HH + 2.75 + 0.9 * math.sin(2 * math.pi * j / 24)) for j in range(24)])
-KH.relief('glass', 0.0, PY0 - 0.35, 0.0, -1.0, -0.05, 0.16, [(0.62 * math.cos(2 * math.pi * j / 24), HH + 2.75 + 0.62 * math.sin(2 * math.pi * j / 24)) for j in range(24)])
+KH.relief('trim', 0.0, PY0 + 0.1, 0.0, -1.0, 0.1, 0.32, [(0.9 * math.cos(2 * math.pi * j / 24), HH + 2.6 + 0.9 * math.sin(2 * math.pi * j / 24)) for j in range(24)])
+KH.relief('glass', 0.0, PY0 + 0.1, 0.0, -1.0, 0.1, 0.36, [(0.62 * math.cos(2 * math.pi * j / 24), HH + 2.6 + 0.62 * math.sin(2 * math.pi * j / 24)) for j in range(24)])
 # the dome: its octagonal drum of brick with a round window in each face, the grey dome, the skylight
 DX, DY, DZ = 0.0, 7.5, HH + 1.3
-OCT = [(DX + 5.6 * math.cos(math.pi * (k + 0.5) / 4), DY + 5.6 * math.sin(math.pi * (k + 0.5) / 4)) for k in range(8)]
+OCT = [(DX + 5.6 * math.cos(math.pi * k / 4), DY + 5.6 * math.sin(math.pi * k / 4)) for k in range(8)]
 KH.solid('brick', OCT, DZ - 0.5, DZ + 4.0)
 KH.band('trim', OCT, DZ + 3.6, DZ + 4.2, 0.3)
 for k in range(8):
-    a = math.pi * k / 4
+    a = math.pi * (k + 0.5) / 4
     c, s_ = math.cos(a), math.sin(a)
     ap = 5.6 * math.cos(math.pi / 8)
     KH.relief('trim', DX + ap * c, DY + ap * s_, c, s_, -0.1, 0.12, [(0.85 * math.cos(2 * math.pi * j / 20), DZ + 2.1 + 0.85 * math.sin(2 * math.pi * j / 20)) for j in range(20)])
@@ -357,7 +355,6 @@ lathe('skylightCap', M['moTrim'], [(1.55 * S, 0.0), (1.2 * S, 0.3 * S), (0.0, 0.
 annulus('skylightRing', M['moTrim'], 1.65 * S, 1.3 * S, PL.p(0, 0, DZ + 8.0).z, PL.p(0, 0, DZ + 8.2).z, segs=16, center=PL.xy(DX, DY))
 
 # the terraces over the dependencies, their Chinese railings, the pavilions
-TW, TXC, TY0, TH = 5.6, 26.0, -17.0, 1.6
 
 
 def railing(a, b, z0, z1):
@@ -375,16 +372,16 @@ def railing(a, b, z0, z1):
 
 
 for sx in (-1, 1):
-    runs = [(sorted((sx * (HX - 0.3), sx * (TXC + TW / 2))), (9.4, 9.4 + TW)), (sorted((sx * (TXC - TW / 2), sx * (TXC + TW / 2))), (TY0, 9.4))]
+    runs = [(sorted((sx * (HX - 0.3), sx * (TXC + TW / 2))), (TYC, TYC + TW)), (sorted((sx * (TXC - TW / 2), sx * (TXC + TW / 2))), (TY0, TYC))]
     for (x0, x1), (y0, y1) in runs:
         KH.box('brick', x0, y0, x1, y1, -1.0, TH)
         KH.box('deck', x0 - 0.15, y0 - 0.15, x1 + 0.15, y1 + 0.15, TH, TH + 0.2)
     inner = sx * (TXC - TW / 2)
     outer = sx * (TXC + TW / 2)
-    railing((inner, TY0), (inner, 9.4), TH + 0.3, TH + 1.25)
-    railing((sx * (HX + 2.4), 9.4), (inner, 9.4), TH + 0.3, TH + 1.25)
-    railing((outer, TY0), (outer, 9.4 + TW), TH + 0.3, TH + 1.25)
-    railing((outer, 9.4 + TW), (sx * HX, 9.4 + TW), TH + 0.3, TH + 1.25)
+    railing((inner, TY0), (inner, TYC), TH + 0.3, TH + 1.25)
+    railing((sx * (HX + 0.3), TYC), (inner, TYC), TH + 0.3, TH + 1.25)
+    railing((outer, TY0), (outer, TYC + TW), TH + 0.3, TH + 1.25)
+    railing((outer, TYC + TW), (sx * (HX + 0.3), TYC + TW), TH + 0.3, TH + 1.25)
     for y in (-12.0, -6.0, 0.0, 6.0):
         KH.window(outer, y, 0.0, 1.1, 1.35, sx, 0, frame='trim', glass='door', sill=False, bars=False)
     # the pavilion at the terrace's end
@@ -420,7 +417,6 @@ K = Kit(PL)
 for k, (x, y, w, d, kind) in enumerate(((37.0, -14.0, 4.6, 3.8, 'log'), (37.5, -5.0, 6.0, 4.6, 'stone'), (37.0, 4.0, 4.6, 3.8, 'log'), (36.5, 12.0, 4.4, 3.6, 'log'))):
     z = min(hg(x + u, y + v) for u in (-w / 2, w / 2) for v in (-d / 2, d / 2))
     K.box('log' if kind == 'log' else 'stone', x - w / 2, y - d / 2, x + w / 2, y + d / 2, z - 0.5, z + 2.6)
-    K.prism_y('shingle', y - d / 2 - 0.35, y + d / 2 + 0.35, [(x - w / 2 - 0.4, z + 2.55), (x + w / 2 + 0.4, z + 2.55), (x, z + 4.3)]) if False else None
     K.prism_x('shingle', x - w / 2 - 0.35, x + w / 2 + 0.35, [(y - d / 2 - 0.4, z + 2.55), (y + d / 2 + 0.4, z + 2.55), (y, z + 4.3)])
     K.box('stone', x + w / 2 - 0.1, y - 0.6, x + w / 2 + 0.7, y + 0.6, z - 0.3, z + 5.0)
     K.window(x - w / 2, y, z, 0.95, 1.9, -1, 0, frame='trim', glass='door', sill=False, bars=False)
@@ -452,8 +448,9 @@ def tree(x, y, cr, key, h):
     z = hg(x, y)
     K.solid('trunk', [(x + (0.2 + 0.05 * cr) * math.cos(math.pi * j / 4), y + (0.2 + 0.05 * cr) * math.sin(math.pi * j / 4)) for j in range(8)], z - 0.3, z + h + cr * 0.5)
     b = rng.uniform(0, 2 * math.pi)
-    CROWNS[key].append((PL.p(x, y, z + h + cr * 0.85), cr * S, 0.88))
-    CROWNS[key].append((PL.p(x + 0.38 * cr * math.cos(b), y + 0.38 * cr * math.sin(b), z + h + cr * 1.2), 0.72 * cr * S, 0.88))
+    CROWNS[key].append((PL.p(x, y, z + h + cr * 0.8), cr * S, 0.8))
+    CROWNS[key].append((PL.p(x + 0.45 * cr * math.cos(b), y + 0.45 * cr * math.sin(b), z + h + cr * 1.05), 0.75 * cr * S, 0.85))
+    CROWNS[key].append((PL.p(x - 0.4 * cr * math.cos(b + 0.9), y - 0.4 * cr * math.sin(b + 0.9), z + h + cr * 0.95), 0.68 * cr * S, 0.85))
 
 
 def grove(cx, cy, rad, n, cr0, cr1, ok, keys=('moLeaf1', 'moLeaf1', 'moLeaf2', 'moLeaf3'), h=(3.0, 4.5)):
@@ -474,9 +471,9 @@ def free(x, y, cr):
         return False
     if -HX - 4.0 - cr < x < HX + 4.0 + cr and PY0 - 3.0 - cr < y < HY1 + 3.0:
         return False
-    if any(sx * x > TXC - TW / 2 - cr - 1.0 and sx * x < TXC + TW / 2 + cr + 1.0 and TY0 - 8.0 - cr < y < 9.4 + TW + cr for sx in (-1, 1)):
+    if any(sx * x > TXC - TW / 2 - cr - 1.0 and sx * x < TXC + TW / 2 + cr + 1.0 and TY0 - 8.0 - cr < y < TYC + TW + cr for sx in (-1, 1)):
         return False
-    if -HX - cr < x < HX + cr and 9.4 - cr < y < 9.4 + TW + cr + 1.0:
+    if any(HX - cr - 1.0 < sx * x < TXC + TW / 2 + cr + 1.0 and TYC - cr - 1.0 < y < TYC + TW + cr + 1.0 for sx in (-1, 1)):
         return False
     if y < WALLY + 1.5 + cr * 0.4 or (34.0 < x < 41.0 and -18.0 < y < 15.5):
         return False
@@ -484,8 +481,8 @@ def free(x, y, cr):
 
 
 grove(-17.0, 27.0, 2.0, 1, 5.0, 5.4, free, keys=('moBeech',), h=(4.5, 5.0))
-for cx, cy, rad, n in ((8.0, 28.0, 6.0, 4), (-30.0, 24.0, 6.0, 4), (24.0, 26.0, 5.0, 3), (-4.0, 34.0, 5.0, 3), (-37.0, 6.0, 5.0, 3), (-36.0, -20.0, 4.0, 3),
-                       (40.0, 22.0, 4.0, 2), (-14.0, -21.0, 2.5, 2), (15.0, -21.5, 2.5, 2), (31.0, -27.0, 3.0, 2), (-31.0, -27.0, 3.0, 2)):
+for cx, cy, rad, n in ((14.0, 30.0, 5.0, 3), (-30.0, 24.0, 6.0, 4), (25.0, 25.0, 5.0, 3), (3.0, 37.0, 4.0, 3), (-37.0, 6.0, 5.0, 3), (-36.0, -20.0, 4.0, 3),
+                       (40.0, 22.0, 4.0, 2), (-13.0, -17.0, 2.0, 2), (13.5, -18.0, 2.0, 2), (31.0, -27.0, 3.0, 2), (-31.0, -27.0, 3.0, 2), (-8.0, 31.0, 3.0, 2)):
     grove(cx, cy, rad, n, 2.6, 3.8, free)
 for x, y in ((31.5, -18.0), (31.0, -9.0), (31.6, 0.0), (31.0, 8.5), (40.5, -9.5), (40.0, 0.5), (39.5, 8.0), (35.0, 19.0), (38.5, -20.0)):
     if PL.r(x, y) < PL.reach - 3.0 and all(math.hypot(x - a2, y - b2) > 0.6 * (2.4 + r2) for a2, b2, r2 in TREES):

@@ -126,7 +126,7 @@ describe('CelebrationDialog', () => {
     it('else the landmark’s photo from Wikimedia Commons, with the credit its licence asks for', () => {
       const { dialog } = open(tick('lm-chartres'));
       const links = [...dialog.querySelectorAll('figcaption a')];
-      expect(links.map((a) => a.textContent)).toEqual(['A. Photographer', 'CC BY-SA 4.0']);
+      expect(links.map((a) => a.textContent)).toEqual(['A. Photographer (opens in a new tab)', 'CC BY-SA 4.0 (opens in a new tab)']);
       expect(links[0].getAttribute('href')).toBe('https://commons.wikimedia.org/wiki/File:Chartres_1.jpg');
     });
 

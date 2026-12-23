@@ -44,7 +44,7 @@ describe('CreditPhotoViewer', () => {
     expect(photo.style.maxWidth).toBe('960px');
     expect(photo.style.maxHeight).toBe('640px');
     const [author, licence] = viewer.querySelectorAll('[data-credit-line] a');
-    expect(author.textContent).toBe('FeaturedPics');
+    expect(author.textContent).toBe('FeaturedPics (opens in a new tab)');
     expect(author.getAttribute('href')).toBe(ITEM.source);
     expect(author.getAttribute('target')).toBe('_blank');
     expect(licence.getAttribute('href')).toBe(ITEM.licenceUrl);

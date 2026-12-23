@@ -41,6 +41,7 @@ M['bjLouvre'] = material('bjLouvre', '#3a3029', 0.9)
 WALLS = ['#e8d9a6', '#e9c7b4', '#cfdcbf', '#c8d6e3', '#efe8da', '#e6c98f', '#dcc4cf', '#d7e3cf', '#f0dcb8']
 for k, c in enumerate(WALLS):
     M[f'bjW{k}'] = cavity(material(f'bjW{k}', c, 0.85, vary=c, vary_scale=15), 0.04, 0.5)
+BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 BUILT = []                                           # footprints (x0, y0, x1, y1) the trees keep off
 
@@ -59,7 +60,7 @@ def burgher(xf, ya, yb, side, depth, h, wall, gable, roof, k):
     xb = xf + side * depth
     x0, x1 = min(xf, xb), max(xf, xb)
     ym, hw = (ya + yb) / 2, (yb - ya) / 2
-    rise = hw * 1.55
+    rise = hw * 1.4
     rr = rise * (0.62 if gable != 'tri' else 1.0)
     over = 0.4 if gable == 'tri' else 0.15
     K.prism_x(wall, x0, x1, [(ya, -0.2), (yb, -0.2), (yb, h), (ym, h + rr - 0.55), (ya, h)])
@@ -68,19 +69,17 @@ def burgher(xf, ya, yb, side, depth, h, wall, gable, roof, k):
     K.relief('trim', xf, ym, nx, 0.0, -0.1, 0.14, [(-hw, -0.2), (hw, -0.2), (hw, 0.8), (-hw, 0.8)])          # plinth
     K.relief('trim', xf, ym, nx, 0.0, -0.1, 0.28, [(-hw, h - 0.4), (hw, h - 0.4), (hw, h), (-hw, h)])        # cornice under the gable
     K.relief('trim', xf, ym, nx, 0.0, -0.1, 0.12, [(-hw, 4.2), (hw, 4.2), (hw, 4.45), (-hw, 4.45)])          # string course
-    for s in (-1, 1):                                                                                     # quoin strips
-        K.relief('trim', xf, ym, nx, 0.0, -0.1, 0.08, [(s * hw - 0.35, 0.8), (s * hw + 0.35 * 0 + s * 0.0, 0.8), (s * hw, h - 0.4), (s * hw - 0.35 * s / abs(s), h - 0.4)] if False else
-                  [(min(s * hw, s * (hw - 0.4)), 0.8), (max(s * hw, s * (hw - 0.4)), 0.8), (max(s * hw, s * (hw - 0.4)), h - 0.4), (min(s * hw, s * (hw - 0.4)), h - 0.4)])
+    for lo, hi in ((-hw, -hw + 0.4), (hw - 0.4, hw)):                                                    # quoin strips
+        K.relief('trim', xf, ym, nx, 0.0, -0.1, 0.08, [(lo, 0.8), (hi, 0.8), (hi, h - 0.4), (lo, h - 0.4)])
     n = 3 if hw > 3.6 else 2
     us = [(-1.0 + 2.0 * (i + 0.5) / n) * hw * 0.62 for i in range(n)]
-    du = us[0] if n == 2 else 0.0
-    K.opening('door', xf, ym + du * (1 if k % 2 else -1) * (1 if n == 2 else 0) + (0 if n == 2 else us[0]), 0.0, 1.3, 2.6, nx, 0.0, 'round', 0.3)
-    door_u = du * (1 if k % 2 else -1) if n == 2 else us[0]
+    door_u = us[1] if n == 3 else us[k % 2]
+    K.opening('door', xf, ym + door_u, 0.0, 1.3, 2.6, nx, 0.0, 'round', 0.3)
     K.relief('trim', xf, ym + door_u, nx, 0.0, -0.1, 0.22, [(-0.95, 0.0), (0.95, 0.0), (0.95, 2.4), (0.0, 3.25), (-0.95, 2.4)])
     for u in us:
         if abs(u - door_u) > 0.5:
             K.window(xf, ym + u, 1.3, 1.0, 1.7, nx, 0.0, frame='trim', glass='glass', depth=0.2)
-        K.window(xf, ym + u, 5.0, 1.0, 1.8, nx, 0.0, frame='trim', glass='glass', hood='cornice' if k % 3 == 0 else None, depth=0.2)
+        K.window(xf, ym + u, 5.0, 1.0, 1.8, nx, 0.0, frame='trim', glass='glass', hood=('cornice', None, None)[k % 3], depth=0.2)
     xr = xf + side * (0.3 if gable != 'tri' else -over)
     K.prism_x(roof, min(xr, xb + side * 0.3), max(xr, xb + side * 0.3), [(ya - over, h - 0.4), (ya - over, h - 0.1), (ym, h + rr + 0.2), (yb + over, h - 0.1), (yb + over, h - 0.4), (ym, h + rr - 0.28)])
     if gable == 'step':
@@ -118,7 +117,7 @@ for side in (-1, 1):
         depth = 9.0 + (k % 3) * 0.6
         if PL.r(SQ * side + side * (depth + 0.4), y) < PL.reach - 1.0 and PL.r(SQ * side + side * (depth + 0.4), y + w) < PL.reach - 1.0:
             xf = side * (SQ + (0.12 if k % 2 else 0.0))
-            burgher(xf, y + 0.03, y + w - 0.03, side, depth, 8.2 + (k * 7 % 5) * 0.45, f'w{k % len(WALLS)}', GABLES[k % len(GABLES)], ROOFS[k % 3], k)
+            burgher(xf, y - 0.05, y + w + 0.05, side, depth, 7.6 + (k * 7 % 5) * 0.4, f'w{k % len(WALLS)}', GABLES[k % len(GABLES)], ROOFS[k % 3], k)
         y += w
         k += 1
 
@@ -141,13 +140,13 @@ BUILT.append((HX0, HY0, HX1, HY1))
 K.plinth('trim', HALL, h=0.9, out=0.25)
 K.string_course('trim', HALL, 4.7, out=0.2)
 K.cornice('trim', HALL, ZH, out=0.5, h=0.7)
-for cx, cy in HALL:                                  # quoins
+for cx, cy in HALL:                                  # quoins, long and short in turn round each corner
+    sx, sy = (1 if cx > 0 else -1), (1 if cy > 0 else -1)
     for j in range(8):
-        z = 1.1 + 1.1 * j
-        a = 0.55 if j % 2 else 0.9
-        sx, sy = (1 if cx > 0 else -1), (1 if cy > 0 else -1)
-        K.box('trim', cx - sx * a, cy - sy * 0.55, cx + sx * 0.06, cy + sy * 0.06, z, z + 0.55)
-        K.box('trim', cx - sx * 0.55, cy - sy * a, cx + sx * 0.06, cy + sy * 0.06, z, z + 0.55)
+        z = 1.15 + 1.1 * j
+        a, b = (0.6, 1.0) if j % 2 else (1.0, 0.6)
+        L = [(0.06, 0.06), (-a, 0.06), (-a, -0.3), (-0.3, -0.3), (-0.3, -b), (0.06, -b)]
+        K.solid('trim', [(cx + sx * u, cy + sy * v) for u, v in L], z, z + 0.55)
 K.prism_y('tile', HY0 + 0.3, HY1 - 0.3, [(HX0 - 0.5, ZH - 0.15), (HX1 + 0.5, ZH - 0.15), (0.0, ZH + 6.85)])
 GR = 10.5
 for (ax, ay, bx, by, sgn) in ((HX0, HY0, HX1, HY0, -1), (HX1, HY1, HX0, HY1, 1)):
@@ -237,7 +236,7 @@ for y, ny in ((TY0, -1.0), (TY1, 1.0)):              # its angle buttresses at t
     K.buttress(TX0 + 0.8, y, 0.0, ny, 1.2, 1.6, 17.5, steps=3, role='stone')
     K.buttress(TX0, y - ny * 0.8, -1.0, 0.0, 1.2, 1.6, 17.5, steps=3, role='stone')
 K.portal(TX0, TCY, 0.0, 2.2, 4.0, -1.0, 0.0, orders=3, shape='pointed', frame='trim', inner='shade', door='door', gable=2.6, crockets='trim')
-for nx, ny, x, y in ((0.0, -1.0, TCX, TY0), (-1.0, 0.0, TX0, TCY), (0.0, 1.0, TCX, TY1), (1.0, 0.0, -15.0, TCY)):
+for nx, ny, x, y in ((0.0, -1.0, TCX, TY0), (-1.0, 0.0, TX0, TCY), (0.0, 1.0, TCX, TY1), (1.0, 0.0, TX1, TCY)):
     K.gothic_window(x, y, 25.2, 1.9, 4.0, nx, ny, lights=2, frame='trim', glass='louvre')
     if nx < 0 or ny < 0:
         K.gothic_window(x, y, 12.0, 0.9, 2.6, nx, ny, lights=1, frame='trim', glass='glass')
@@ -277,8 +276,7 @@ mats = {'tile': M['bjTile'], 'tile2': M['bjTile2'], 'tile3': M['bjTile3'], 'slat
 mats.update({f'w{k}': M[f'bjW{k}'] for k in range(len(WALLS))})
 K.build(mats)
 
-BEFORE_ROT = Matrix.Rotation(math.radians(-15.0), 4, 'Z')
-for ob in bpy.data.objects:
-    if ob.name not in ('plinth', 'turf') and ob.type in ('MESH', 'CURVE'):
-        ob.matrix_world = BEFORE_ROT @ ob.matrix_world
+R = Matrix.Rotation(math.radians(-15.0), 4, 'Z')
+for ob in list(set(bpy.data.objects) - BEFORE):
+    ob.matrix_world = R @ ob.matrix_world
 render('bardejov')

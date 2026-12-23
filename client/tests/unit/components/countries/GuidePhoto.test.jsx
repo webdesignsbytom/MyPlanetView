@@ -41,7 +41,7 @@ describe('GuidePhoto', () => {
   it('credits the author, linked to the Commons page, and the licence, linked to its text', () => {
     const { container } = render(<GuidePhoto photo={photo()} />);
     const caption = container.querySelector('figcaption');
-    expect(caption.textContent).toBe('Photo: Jane Doe, CC BY-SA 4.0');
+    expect(caption.textContent).toBe('Photo: Jane Doe (opens in a new tab), CC BY-SA 4.0 (opens in a new tab)');
     const [author, licence] = caption.querySelectorAll('a');
     expect(author.getAttribute('href')).toBe('https://commons.wikimedia.org/wiki/File:Tower.jpg');
     expect(author.getAttribute('target')).toBe('_blank');
@@ -52,7 +52,7 @@ describe('GuidePhoto', () => {
 
   it('names a licence with no link as plain words, and leaves it out when there is none', () => {
     const { container, rerender } = render(<GuidePhoto photo={photo({ licence: 'Public domain', licenceUrl: null })} />);
-    expect(container.querySelector('figcaption').textContent).toBe('Photo: Jane Doe, Public domain');
+    expect(container.querySelector('figcaption').textContent).toBe('Photo: Jane Doe (opens in a new tab), Public domain');
     expect(container.querySelectorAll('figcaption a').length).toBe(1);
     rerender(<GuidePhoto photo={photo({ licence: '', licenceUrl: null })} />);
     expect(container.querySelector('figcaption').textContent).toBe('Photo: Jane Doe');

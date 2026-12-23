@@ -70,7 +70,7 @@ describe('LandmarkDialog', () => {
     expect(body.querySelector('[data-landmark-model="big-ben"]').getAttribute('src')).toBe('/bb-320.webp');
     const words = body.querySelector('[data-landmark-words]');
     expect(words.textContent).toContain('The Palace of Westminster is the meeting place of the Parliament of the United Kingdom.');
-    expect(words.textContent).toContain('Text from Wikipedia’s article Palace of Westminster, CC BY-SA 4.0');
+    expect(words.textContent).toContain('Text from Wikipedia’s article Palace of Westminster (opens in a new tab), CC BY-SA 4.0 (opens in a new tab)');
     expect(screen.getByText('Read more on Wikipedia').closest('a').getAttribute('href')).toBe('https://en.wikipedia.org/wiki/Palace_of_Westminster');
     // No "Part of": that's a model's row
     const facts = [...body.querySelectorAll('[data-landmark-fact]')].map((row) => row.getAttribute('data-landmark-fact'));

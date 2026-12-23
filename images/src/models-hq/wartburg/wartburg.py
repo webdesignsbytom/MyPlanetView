@@ -1,7 +1,7 @@
 # The Wartburg in the high-quality look (hq.py, parts.py), laid out in metres along the narrow top of its
 # wooded ridge above Eisenach, the castle drawn a little shorter than it stands. The ridge's top carries
 # the castle from end to end, grey-brown rock breaking out under its walls, and the forest falls away on
-# both sides: beeches in smooth crowns in three greens, ragged spruces in stands among them. From the
+# both sides: scenery.py's woods, beeches and ragged spruces, smaller on the thin soil up by the rock. From the
 # north the path comes along the spur with visitors on it, over the ditch by the drawbridge on its
 # chains to the gatehouse's arch. In the outer bailey the Ritterhaus and the Vogtei, stone below and
 # half-timbered above in dark oak on white plaster, the Vogtei with its two-storey Nuremberg oriel; the
@@ -11,19 +11,20 @@
 # windows below, two arcades of five on the first floor and the long arcade of the hall above, on paired
 # colonnettes, its Lombard frieze under the eaves and its slate roof; the Gadem and the south tower with
 # its battlements; visitors in the courtyards. The stone in broad patches of tone with rain streaks.
-# The ground is one piece with the base (ground_tile).
+# The ground is scenery.py's Land, one piece with the base, the rim at the standard turf top.
 # Run: blender -b --factory-startup -P wartburg.py -- wartburg-1024.png 1024 wartburg.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
+from scenery import *
 from mathutils import noise as mnoise
 
 setup(base=False)
-PL = Plan(0.0135, origin=(0.0, 6.0))
+PL = Plan(0.0135, origin=(-6.0, 12.0))
 S = PL.S
-H = 24.0                                                          # the ridge's top above the woods at the base's edge
+H = 22.0                                                          # the ridge's top above the woods at the base's edge
 
 
 class Raised(Plan):
@@ -33,7 +34,7 @@ class Raised(Plan):
         return Plan.p(self, x, y, z + H)
 
 
-PR = Raised(0.0135, origin=(0.0, 6.0))
+PR = Raised(0.0135, origin=(-6.0, 12.0))
 
 
 def patches(mat, base, spots):
@@ -126,12 +127,6 @@ M['wbIron'] = material('wbIron', '#2e2e30', 0.6)
 M['wbGold'] = material('wbGold', '#d8b25a', 0.3, metallic=0.8)
 M['wbPave'] = soft('wbPave', '#a39a8b', ((5.0, 14.0, 0.46, 0.62, '#978e80'), (4.0, 15.0, 0.52, 0.66, '#aea596')), 0.85)
 M['wbGravel'] = soft('wbGravel', '#b3a587', ((4.0, 16.0, 0.46, 0.62, '#a69879'),), 0.9)
-M['wbFloor'] = soft('wbFloor', '#46512f', ((8.0, 17.0, 0.45, 0.6, '#3e4829'), (6.0, 18.0, 0.52, 0.66, '#525c36')), 0.95)
-M['wbCanopy'] = cavity(soft('wbCanopy', '#557f37', ((30.0, 19.0, 0.46, 0.62, '#4a7330'), (25.0, 20.0, 0.52, 0.66, '#6b9443'), (18.0, 21.0, 0.55, 0.68, '#41692d')), 0.85),
-                      2.5 * S, 0.45)
-M['wbSpruce'] = material('wbSpruce', '#2f4c31', 0.85, vary='#2a452c', vary_scale=1.0 / (2.0 * S))
-M['wbSpruceB'] = material('wbSpruceB', '#385a38', 0.85, vary='#325233', vary_scale=1.0 / (2.0 * S))
-M['wbBark'] = material('wbBark', '#584a3e', 0.9)
 
 # ------------------------------------------------------------------ the ridge: its top, the rock under the walls, the wooded slopes, the spur and the ditch
 PLAT = (-84.0, -16.0, 84.0, 16.0)
@@ -143,21 +138,21 @@ def rect_gap(rc, X, Y):
 
 
 SHOULDER = (-96.0, -7.0, -91.0, 7.0)                              # the knoll before the ditch, where the path reaches the drawbridge
-PATH = ((-60.0, -78.0), (-84.0, -52.0), (-98.0, -30.0), (-97.0, -10.0), (-93.0, -1.0))   # the path up through the woods
+PATH = ((-64.0, -70.0), (-86.0, -50.0), (-98.0, -30.0), (-97.0, -10.0), (-93.0, -1.0))   # the path up through the woods
 
 
 def fall(d, top):
     """The ground d metres out from a flat top at height top: 7 m of rock, then the wooded slopes down
     to the valley floor."""
-    return top - 7.0 * sst(0.0, 5.0, d) - (top - 7.0) * sst(5.0, 50.0, d)
+    return top - 7.0 * sst(0.0, 5.0, d) - (top - 7.0) * sst(4.0, 34.0, d)
 
 
 def hill(X, Y):
     """The ridge: its flat top, the rock under the walls and the wooded slopes falling away, wandering
-    a little; the knoll before the ditch; coming down at the base's edge."""
+    a little; the knoll before the ditch; down to the standard turf top at the base's edge."""
     d = rect_gap(PLAT, X, Y)
     d += 5.0 * mnoise.noise(Vector((X / 30.0, Y / 30.0, 0.5))) * sst(3.0, 12.0, d)
-    return max(fall(d, H), fall(rect_gap(SHOULDER, X, Y), H - 1.5)) * sst(PL.reach - 0.5, PL.reach - 10.0, PL.r(X, Y))
+    return max(fall(d, H), fall(rect_gap(SHOULDER, X, Y), H - 1.0)) * sst(PL.reach - 0.5, PL.reach - 15.0, PL.r(X, Y))
 
 
 def path_d(X, Y):
@@ -170,27 +165,28 @@ def path_d(X, Y):
     return best
 
 
-def forest_d(X, Y):
-    """How far into the woods: away from the ridge's rock, the knoll, the path and the base's edge."""
-    return min(rect_gap(PLAT, X, Y) - 7.0, rect_gap(SHOULDER, X, Y) - 6.0, path_d(X, Y) - 3.0, PL.reach - 4.0 - PL.r(X, Y))
-
-
 def level(x, y):
     return hill(x / S + PL.ox, y / S + PL.oy) * S
 
 
-def pick(z, nz, x, y):
-    X, Y = x / S + PL.ox, y / S + PL.oy
-    if hill(X, Y) > H - 0.3:
-        return 1
-    if path_d(X, Y) < 1.4 or rect_gap(SHOULDER, X, Y) == 0.0:
-        return 2
-    if nz < 0.82:
-        return 3
-    return 0
+class Ridge(Land):
+    """scenery.py's ground on the ridge: the castle's top paved, the path and the knoll in gravel, the
+    rock breaking out under the walls; elsewhere scenery's grass, grass again at the rim."""
+
+    def pick(self, z, nzv, x, y):
+        X, Y = x / S + PL.ox, y / S + PL.oy
+        if hill(X, Y) > H - 0.3:
+            return PAVE
+        if path_d(X, Y) < 1.4 or rect_gap(SHOULDER, X, Y) == 0.0:
+            return GRAVEL
+        if nzv < 0.82 and min(rect_gap(PLAT, X, Y), rect_gap(SHOULDER, X, Y)) < 8.0:
+            return ROCK
+        return Land.pick(self, z, nzv, x, y)
 
 
-ground_tile(level, [M['wbFloor'], M['wbPave'], M['wbGravel'], M['wbRock']], pick, rings=300, segs=900)
+land = Ridge(base=level, grass=('#62893c', '#6d9343'))
+PAVE, GRAVEL, ROCK = land.mat(M['wbPave']), land.mat(M['wbGravel']), land.mat(M['wbRock'])
+land.build()
 KC, KT = Kit(PR), Kit(PL)                                         # the castle on the ridge's top, the woods below
 
 
@@ -399,59 +395,28 @@ for z in (5.0, 11.0, 17.0):
     KC.opening('shade', 77.0, -10.0, z, 0.6, 1.8, 0.0, -1.0, 'rect', 0.3)
 KC.band('trim', [(72.0, -10.0), (82.0, -10.0), (82.0, 0.0), (72.0, 0.0)], 21.6, 22.0, 0.25)
 
-# ------------------------------------------------------------------ the woods: one canopy of beech crowns over the slopes, stands of ragged spruce rising out of it
-def stand(X, Y):
-    return sst(0.12, 0.3, mnoise.noise(Vector((X / 45.0, Y / 45.0, 3.3))))
+# ------------------------------------------------------------------ the woods: scenery.py's, smaller trees on the thin soil up by the rock
+def near_top(x, y):
+    """scenery's wood mask for the band below the rock: above 0 from 8 to 30 metres out."""
+    X, Y = x / S + PL.ox, y / S + PL.oy
+    d = min(rect_gap(PLAT, X, Y), rect_gap(SHOULDER, X, Y))
+    return min(d - 8.0, 30.0 - d) / 11.0
 
 
-canopy = bmesh.new()
-STEP = 1.0
-N = int(PL.reach / STEP) + 1
-tops = {}
-for i in range(-N, N + 1):
-    for j in range(-N, N + 1):
-        X, Y = PL.ox + i * STEP, PL.oy + j * STEP
-        f = forest_d(X, Y)
-        if f > -2.0:
-            (d1, _, _, _), _ = mnoise.voronoi(Vector((X / 6.5, Y / 6.5, 0.0)))
-            crown = 3.5 * math.sqrt(max(0.0, 1.0 - (d1 / 0.8) ** 2))
-            tall = 8.0 + 1.5 * mnoise.noise(Vector((X / 40.0, Y / 40.0, 5.5))) - 3.0 * stand(X, Y)
-            tops[(i, j)] = canopy.verts.new(PL.p(X, Y, hill(X, Y) - 0.6 + (tall + crown) * sst(0.0, 6.0, f)))
-for (i, j) in tops:
-    quad = [tops.get(k) for k in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]
-    if None not in quad:
-        canopy.faces.new(quad)
-finish('wbCanopy', canopy, M['wbCanopy'], smooth_all=True)
+def slopes(x, y):
+    """scenery's wood mask for the rest of the slopes: above 0 beyond 20 metres out."""
+    X, Y = x / S + PL.ox, y / S + PL.oy
+    return (min(rect_gap(PLAT, X, Y), rect_gap(SHOULDER, X, Y)) - 20.0) / 30.0
 
-wr = random.Random(2563)
-CELL = 5.0                                                        # no two spruces closer than this
-GRID = CELL / 1.42                                                # cells small enough to hold one each
-taken = {}
-for _ in range(5000):
-    x, y = wr.uniform(-PL.reach, PL.reach) + PL.ox, wr.uniform(-PL.reach, PL.reach) + PL.oy
-    if forest_d(x, y) < 3.0 or stand(x, y) < 0.5:
-        continue
-    cx, cy = int(math.floor(x / GRID)), int(math.floor(y / GRID))
-    near = [taken[(cx + i, cy + j)] for i in range(-2, 3) for j in range(-2, 3) if (cx + i, cy + j) in taken]
-    if any(math.hypot(x - px, y - py) < CELL for px, py in near):
-        continue
-    taken[(cx, cy)] = (x, y)
-    g = hill(x, y)
-    h = wr.uniform(15.0, 21.0)
-    bm = KT.bm(wr.choice(('spruce', 'spruceB')))
-    for i in range(6):
-        f = i / 6
-        zb = g + 4.0 + f * (h - 5.5)
-        rr = (2.8 * (1 - f) + 0.6) * wr.uniform(0.9, 1.1)
-        ring = []
-        for j in range(12):
-            a = j * math.pi / 6 + wr.uniform(-0.12, 0.12)
-            rj = rr * (1.0 - 0.3 * (j % 2))
-            ring.append(bm.verts.new(PL.p(x + rj * math.cos(a), y + rj * math.sin(a), zb - 0.5 * (1 - j % 2))))
-        tip = bm.verts.new(PL.p(x, y, zb + 3.0 * h / 16.0))
-        for j in range(12):
-            bm.faces.new((ring[j], ring[(j + 1) % 12], tip))
-        bm.faces.new(list(reversed(ring)))
+
+def keep_clear(x, y, r):
+    """No tree on the path, and none whose crown would rise over the castle's walls."""
+    X, Y = x / S + PL.ox, y / S + PL.oy
+    return path_d(X, Y) < 2.0 + r / S or land.z(x, y) + 2.4 * r > H * S - 0.02
+
+
+wood(land, near_top, kind='broadleaf', size=0.045, cap=480, seed=25, edge=0.25, gaps=0.1, avoid=keep_clear)
+wood(land, slopes, kind='mixed', size=0.075, cap=760, seed=26, edge=0.3, gaps=0.15, avoid=keep_clear)
 
 # ------------------------------------------------------------------ visitors: on the path along the spur, on the bridge, in the courtyards
 pr = random.Random(2564)
@@ -471,8 +436,7 @@ KC.people(court, PR.people_scale(exaggerate=1.5), seed=2566)
 
 # ------------------------------------------------------------------ finish
 MATS = {'stone': 'wbStone', 'stoneB': 'wbStoneB', 'trim': 'wbTrim', 'plaster': 'wbPlaster', 'timber': 'wbTimber', 'slate': 'wbSlate', 'tile': 'wbTile',
-        'shade': 'wbShade', 'glass': 'wbGlass', 'door': 'wbDoor', 'iron': 'wbIron', 'gold': 'wbGold', 'bark': 'wbBark', 'spruce': 'wbSpruce',
-        'spruceB': 'wbSpruceB'}
+        'shade': 'wbShade', 'glass': 'wbGlass', 'door': 'wbDoor', 'iron': 'wbIron', 'gold': 'wbGold'}
 KC.build({role: M[name] for role, name in MATS.items()}, name='wbC')
 KT.build({role: M[name] for role, name in MATS.items()}, name='wbT')
 

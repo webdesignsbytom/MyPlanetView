@@ -182,7 +182,7 @@ describe('PlanTripPanel', () => {
     expect(usePlanTripPicture).toHaveBeenCalledWith('PE');
     expect(cover().querySelector('img').getAttribute('alt')).toBe('Machu Picchu');
     const credit = cover().querySelector('[data-plan-trip-credit]');
-    expect(credit.textContent).toBe('Photo: Draceane, CC BY-SA 4.0');
+    expect(credit.textContent).toBe('Photo: Draceane (opens in a new tab), CC BY-SA 4.0 (opens in a new tab)');
     expect(credit.querySelector('a').getAttribute('href')).toBe(MACHU_PICCHU.credit.source);
     // The place is its first stop on the route
     const stops = dialog().querySelectorAll('[data-trip-stop]');

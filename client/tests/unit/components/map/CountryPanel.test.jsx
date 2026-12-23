@@ -787,7 +787,7 @@ describe('CountryPanel', () => {
       expect(cells).toHaveLength(1);
       expect(cells[0].querySelector('a').getAttribute('href')).toBe('/countries/united-kingdom');
       // Round ones alone keep to the row's start: an empty column takes the room left
-      expect(row.style.gridTemplateColumns).toBe('auto minmax(0,1fr)');
+      expect(row.style.gridTemplateColumns).toBe('auto minmax(0px, 1fr)');
     });
 
     // 21 Dec 2026, the user's wish: on a shared map, fewer buttons, so one row
@@ -799,7 +799,7 @@ describe('CountryPanel', () => {
       const cells = [...row.children];
       expect(cells.map((cell) => cell.querySelector('a, button')).map((b) => b.getAttribute('aria-label') || b.textContent)).toEqual(['Play slideshow', 'Go to the landmarks', 'Country guide']);
       expect(cells[0].style.gridColumn).toBe('');
-      expect(row.style.gridTemplateColumns).toBe('minmax(0,1fr) auto auto');
+      expect(row.style.gridTemplateColumns).toBe('minmax(0px, 1fr) auto auto');
     });
 
     it('puts a region’s stamp at the head of the content', () => {

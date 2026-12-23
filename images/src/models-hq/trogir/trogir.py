@@ -385,6 +385,7 @@ K.people(spots, SC, seed=9)
 K.build({'tStone': cavity(ashlar('trTowerStone', '#e2d8c2', '#a89e88', '#d6cbb3', 1.2, 0.5, S), 0.02, 0.5),
          'tTrim': material('trTowerTrim', '#f1ebdd', 0.75, vary='#e6dfcf', vary_scale=40.0),
          'tShade': material('trShade', '#3b3733', 0.9),
+         'dark': material('trDark', '#2f2c29', 0.9),
          'tGlass': material('trGlass', '#3b4248', 0.35),
          'tRoofStone': cavity(material('trRoofStone', '#cfc5ae', 0.8, vary='#bfb59d', vary_scale=40.0, bump=0.3, bump_scale=300.0), 0.02, 0.5),
          'cStone': cavity(ashlar('trChurchStone', '#ddd1b6', '#a09680', '#d0c3a6', 1.2, 0.5, S), 0.02, 0.5),

@@ -1,13 +1,14 @@
-# Pico Cão Grande in the high-quality look (hq.py, parts.py), laid out in metres with north up, the needle
-# drawn a little smaller than life against the forest, then turned so it is seen from the road to the south:
-# the volcanic needle of phonolite rising sheer from its forested mound, leaning a little, fluted with
-# columns and grooves, stepped with ledges, moss and ferns green on its ledges, in its grooves and on its
-# rounded top, rain-streaked darker down its walls; round it the rainforest of Obo, a dense canopy of
-# smooth crowns in five greens with taller trees standing out of it; a stream winding from the mound down
-# its valley to the front of the base; the ochre dirt road along the front, the viewpoint beside it with its
-# railing, visitors and a parked car, a little bridge where it crosses the stream; an oil-palm plantation on
-# the right and the plantation house (roça) in its yard by the road, with its veranda and its tin roof.
-# The ground is one piece with the base (ground_tile), level with the rim all round, its own surface wrapping
+# Pico Cão Grande in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres with north up,
+# the needle drawn a little smaller than life against the forest, then turned so it is seen from the road
+# to the south: the volcanic needle of phonolite rising sheer from its forested mound, leaning a little,
+# fluted with columns and grooves, stepped with broken ledges, moss and ferns green on its ledges, in its
+# grooves and on its rounded top, rain-streaked darker down its walls; round it the rainforest of Obo, a
+# dense canopy of overlapping crowns with taller, paler trees standing out of it; a stream winding from the
+# needle's foot through the forest and off the tile on the left; the ochre dirt road along the front, the
+# viewpoint beside it with its railing, its sign, visitors and a parked car; an oil-palm plantation on the
+# right and the plantation house (roca) in its yard by the road, with its veranda, its tin roof and its
+# cocoa drying table.
+# The ground is one piece with the base (ground_tile, through scenery.py's Land), its own surface wrapping
 # over the rounded edge and down the side to the wooden band.
 # Run: blender -b --factory-startup -P pico-cao-grande.py -- pico-cao-grande-1024.png 1024 pico-cao-grande.blend [samples]
 import os, sys, math, random
@@ -15,20 +16,21 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
+from scenery import *
 from mathutils import noise as mnoise
 
 setup(base=False)
+BEFORE = set(bpy.data.objects)
 PL = Plan(0.02)
 S = PL.S
 rng = random.Random(663)                       # the needle's height above the sea, in metres
 
 NEEDLE = (0.0, 14.0)                           # the needle's foot on the plan
 NH = 68.0                                      # its height over its foot
-ROAD = [(-78.0, -30.0), (-40.0, -38.0), (-15.0, -45.0), (10.0, -41.0), (35.0, -47.0), (60.0, -37.0), (78.0, -18.0)]
-STREAM = [(-9.0, 1.0), (-16.0, -6.0), (-21.0, -14.0), (-26.0, -22.0), (-24.0, -32.0), (-29.0, -42.0), (-35.0, -55.0), (-40.0, -66.0), (-44.0, -76.0)]
+ROAD = [(-78.0, -34.0), (-40.0, -38.0), (-15.0, -45.0), (10.0, -41.0), (35.0, -47.0), (60.0, -37.0), (78.0, -18.0)]
+STREAM = [(-14.0, 4.0), (-28.0, -6.0), (-44.0, -8.0), (-60.0, -14.0), (-84.0, -16.0)]
 VIEW = (-18.0, -40.5, -6.0, -35.5)             # the viewpoint's lay-by: x0, y0, x1, y1
 YARD = (33.0, -40.0, 55.0, -24.0)              # the plantation house's yard
-HOUSE = (38.0, -33.0, 50.0, -26.0)             # the house itself
 PALMS = [(26.0, -20.0), (58.0, -26.0), (66.0, -4.0), (34.0, -2.0)]   # the oil-palm plantation's corners
 
 
@@ -67,37 +69,18 @@ def noise(mat, size, stretch=1.0, detail=3.0):
     return nz.outputs['Fac']
 
 
-def grass(name, base, light, dry, lush):
-    """Grass: paler and drier in patches, lusher in the hollows, in tufts close to."""
-    mat = material(name, base, 0.95, vary=light, vary_scale=14, bump=0.9, bump_scale=900)
-    mix_in(mat, ranged(mat, noise(mat, 9.0), 0.55, 0.68, 0.5), dry)
-    mix_in(mat, ranged(mat, noise(mat, 5.0), 0.58, 0.7, 0.45), lush)
-    return mat
-
-
 M['pcRock'] = cavity(material('pcRock', '#5d5a55', 0.85, vary='#67635c', vary_scale=12, bump=0.8, bump_scale=160), 0.03, 0.5)
 mix_in(M['pcRock'], ranged(M['pcRock'], noise(M['pcRock'], 6.0, 2.5), 0.5, 0.7, 0.5), '#46433f')     # rain streaks, darker
 mix_in(M['pcRock'], ranged(M['pcRock'], noise(M['pcRock'], 9.0), 0.56, 0.7, 0.35), '#7a6f60')        # weathered warmer in patches
 M['pcMoss'] = material('pcMoss', '#4d6f33', 0.9, vary='#5b7d3b', vary_scale=40, bump=0.8, bump_scale=400)
 mix_in(M['pcMoss'], ranged(M['pcMoss'], noise(M['pcMoss'], 2.0), 0.55, 0.7, 0.5), '#3b5a2a')
-M['pcFloor'] = grass('pcFloor', '#3f5a2c', '#476332', '#4f6633', '#36502a')
-M['pcGrass'] = grass('pcGrass', '#6a8d42', '#739649', '#86964f', '#5b7f39')
+M['pcGrass'] = material('pcGrass', '#6a8d42', 0.95, vary='#739649', vary_scale=14, bump=0.9, bump_scale=900)
+mix_in(M['pcGrass'], ranged(M['pcGrass'], noise(M['pcGrass'], 5.0), 0.58, 0.7, 0.45), '#5b7f39')
 M['pcRoad'] = material('pcRoad', '#b08a55', 0.95, vary='#a68150', vary_scale=60, bump=0.6, bump_scale=700)
 mix_in(M['pcRoad'], ranged(M['pcRoad'], noise(M['pcRoad'], 1.5), 0.55, 0.7, 0.4), '#9b7848')
 M['pcYard'] = material('pcYard', '#a38763', 0.95, vary='#9a7f5c', vary_scale=60, bump=0.5, bump_scale=700)
-M['pcWater'] = material('pcWater', '#5d7a6c', 0.3, vary='#668476', vary_scale=8, bump=0.05, bump_scale=60)
-M['pcMud'] = material('pcMud', '#6f5f45', 0.95, vary='#665740', vary_scale=40, bump=0.6, bump_scale=400)
-M['pcStone'] = material('pcStone', '#857d72', 0.9, vary='#7b7368', vary_scale=40, bump=0.8, bump_scale=500)
-M['pcShade'] = material('pcShade', '#2b2622', 0.8)
-M['pcBeans'] = material('pcBeans', '#6b4a35', 0.9, vary='#5f412e', vary_scale=200, bump=0.8, bump_scale=1500)
-M['pcSign'] = material('pcSign', '#3f6a52', 0.6)
-M['pcConc'] = material('pcConc', '#a6a196', 0.9, vary='#9c978c', vary_scale=40)
-CANOPY = ('pcLeaf1', 'pcLeaf2', 'pcLeaf3', 'pcLeaf4', 'pcLeaf5')
-for key, col, var in zip(CANOPY, ('#264d27', '#305b2b', '#3b6830', '#477536', '#53823c'), ('#2b5329', '#35612f', '#416e35', '#4d7b3a', '#5a8841')):
-    M[key] = material(key, col, 0.85, vary=var, vary_scale=40, bump=0.6, bump_scale=300)
 M['pcFrond'] = material('pcFrond', '#4f7d36', 0.8, vary='#5a883d', vary_scale=60)
 M['pcPalmHeart'] = material('pcPalmHeart', '#3c6129', 0.85)
-M['pcBark'] = material('pcBark', '#5a4a3a', 0.9)
 M['pcPalmBark'] = material('pcPalmBark', '#6b5a45', 0.9, vary='#74624c', vary_scale=200, bump=0.8, bump_scale=900)
 M['pcWall'] = material('pcWall', '#dcc58f', 0.85, vary='#d3bc86', vary_scale=30, bump=0.2, bump_scale=400)
 M['pcTin'] = banded(material('pcTin', '#8e979b', 0.45, vary='#868f93', vary_scale=30, metallic=0.5), 'X', 900.0, strength=0.25)
@@ -106,6 +89,10 @@ M['pcTimber'] = material('pcTimber', '#6b5240', 0.8)
 M['pcCar'] = material('pcCar', '#e8e8e4', 0.35, coat=0.5)
 M['pcTyre'] = material('pcTyre', '#2b2b2b', 0.8)
 M['pcRail'] = material('pcRail', '#7c6650', 0.8)
+M['pcStone'] = material('pcStone', '#857d72', 0.9, vary='#7b7368', vary_scale=40, bump=0.8, bump_scale=500)
+M['pcShade'] = material('pcShade', '#2b2622', 0.8)
+M['pcBeans'] = material('pcBeans', '#6b4a35', 0.9, vary='#5f412e', vary_scale=200, bump=0.8, bump_scale=1500)
+M['pcSign'] = material('pcSign', '#3f6a52', 0.6)
 
 
 # ------------------------------------------------------------------ the ground: the mound, the hills, the stream's valley, the road and its clearings
@@ -135,43 +122,69 @@ def in_poly(x, y, pts):
     return inside
 
 
-def hills(x, y):
-    """The land without the stream's channel: the mound under the needle, rolling hills, the valley the stream has cut."""
-    h = 2.0 + 13.0 * math.exp(-(math.hypot(x - NEEDLE[0], y - NEEDLE[1] + 4.0) / 36.0) ** 2) + 1.8 * nz2(x, y, 0.035, 1.0)
-    return h - 3.0 * math.exp(-(seg_d(x, y, STREAM) / 7.0) ** 2) * sst(-12.0, 4.0, -y)
-
-
 def height(x, y):
-    edge = 1.0 - sst(PL.reach - 16.0, PL.reach - 1.5, PL.r(x, y))        # down to the rim's level at the edge
+    """The land in metres: the mound under the needle, rolling hills, the valley the stream has cut, the forest
+    floor's lumps (smoothed for the road, the lay-by and the yard), all down to the rim's level at the edge."""
+    h = 2.0 + 13.0 * math.exp(-(math.hypot(x - NEEDLE[0], y - NEEDLE[1] + 4.0) / 36.0) ** 2) + 1.8 * nz2(x, y, 0.035, 1.0)
+    h -= 2.5 * math.exp(-(seg_d(x, y, STREAM) / 8.0) ** 2)
     flat = max(1.0 - sst(3.5, 6.0, seg_d(x, y, ROAD)), 1.0 - sst(0.0, 3.0, max(VIEW[0] - x, x - VIEW[2], VIEW[1] - y, y - VIEW[3])),
                1.0 - sst(0.0, 4.0, max(YARD[0] - x, x - YARD[2], YARD[1] - y, y - YARD[3])))
-    h = hills(x, y) * edge + (0.6 * nz2(x, y, 0.09, 2.0) + 0.25 * nz2(x, y, 0.25, 3.0)) * (1.0 - flat) * edge   # the forest floor's lumps, smoothed for the road
-    return h - 0.8 * (1.0 - sst(1.2, 2.4, seg_d(x, y, STREAM))) * (1.0 - flat)
+    h += (0.6 * nz2(x, y, 0.09, 2.0) + 0.25 * nz2(x, y, 0.25, 3.0)) * (1.0 - flat)
+    return max(0.3, h) * (1.0 - sst(PL.reach - 16.0, PL.reach - 1.5, PL.r(x, y)))
 
 
-def world_h(x, y):
-    return height(x / S + PL.ox, y / S + PL.oy) * S
+def metres(X, Y):
+    return X / S + PL.ox, Y / S + PL.oy
 
 
-def pick(z, nz, x, y):
-    x, y = x / S + PL.ox, y / S + PL.oy
-    ds, dr = seg_d(x, y, STREAM), seg_d(x, y, ROAD)
-    if ds < 1.4 + 0.3 * nz2(x, y, 0.5, 4.0) and dr > 2.6:
-        return 4
-    if ds < 2.6 + 0.4 * nz2(x, y, 0.4, 7.0) and dr > 2.6:
-        return 5                                                        # the stream's muddy banks
-    if dr < 2.6 + 0.3 * nz2(x, y, 0.4, 5.0):
-        return 2
-    if in_box(x, y, YARD, 0.8 * nz2(x, y, 0.3, 6.0)):
-        return 3
-    if in_box(x, y, VIEW, 0.6 * nz2(x, y, 0.3, 8.0)) or dr < 5.0 + 0.8 * nz2(x, y, 0.2, 9.0) or in_poly(x, y, PALMS):
-        return 1                                                        # grass at the verges, the lay-by and under the palms
-    return 0
+land = Land(base=lambda X, Y: height(*metres(X, Y)) * S, grass=('#40602e', '#48683a'), earth='#6b5a42')
 
 
-land = ground_tile(world_h, [M['pcFloor'], M['pcGrass'], M['pcRoad'], M['pcYard'], M['pcWater'], M['pcMud']],
-                   pick, rings=320, segs=960)
-BEFORE = set(bpy.data.objects)
+class Estate:
+    """The road, the viewpoint's lay-by, the roca's yard and the palms: their ground, and the trees kept off
+    them and off the needle's foot."""
+    order = 2
+
+    def __init__(self):
+        self.road, self.yard, self.verge = land.mat(M['pcRoad']), land.mat(M['pcYard']), land.mat(M['pcGrass'])
+
+    def shape(self, x, y, z):
+        return z
+
+    def pick(self, z, nzv, X, Y):
+        x, y = metres(X, Y)
+        dr = seg_d(x, y, ROAD)
+        if dr < 2.6 + 0.3 * nz2(x, y, 0.4, 5.0):
+            return self.road
+        if in_box(x, y, YARD, 0.8 * nz2(x, y, 0.3, 6.0)):
+            return self.yard
+        if in_box(x, y, VIEW, 0.6 * nz2(x, y, 0.3, 8.0)) or dr < 5.0 + 0.8 * nz2(x, y, 0.2, 9.0) or in_poly(x, y, PALMS):
+            return self.verge                                           # grass at the verges, the lay-by and under the palms
+        return None
+
+    def clear(self, X, Y, r):
+        x, y = metres(X, Y)
+        rm = r / S
+        if seg_d(x, y, ROAD) < 4.2 + rm or in_box(x, y, VIEW, rm + 1.0) or in_box(x, y, YARD, rm + 1.0):
+            return False
+        if in_poly(x, y, PALMS) or any(in_poly(x + rm * math.cos(a), y + rm * math.sin(a), PALMS) for a in (0.0, 1.57, 3.14, 4.71)):
+            return False
+        return math.hypot(x - NEEDLE[0], (y - NEEDLE[1]) / 0.84) > 15.5 + 0.4 * rm
+
+    def dress(self):
+        return None
+
+
+land.add(Estate())
+meander_river(land, [PL.xy(x, y) for x, y in STREAM], width=0.05, depth=0.025, seed=11, bar='pebble', reeds=50, colour='#4f7d6c')
+land.build()
+
+
+def hz(x, y):
+    """The finished ground's height at (x, y) on the plan, in metres."""
+    return land.z(*PL.xy(x, y)) / S
+
+
 K = Kit(PL)
 LIMBS = {}
 
@@ -204,7 +217,7 @@ def needle():
     the ledges, down the lower grooves and over the top."""
     bm = bmesh.new()
     segs, rows = 72, 70
-    foot = height(*NEEDLE)
+    foot = hz(*NEEDLE)
     rings, flute = [], {}
     for i in range(rows + 1):
         z = -6.0 + (NH + 6.0) * i / rows
@@ -243,11 +256,8 @@ def needle():
 
 needle()
 
-# ------------------------------------------------------------------ the rainforest: a dense canopy of smooth crowns in five greens, taller trees out of it
-CROWNS = {key: [] for key in CANOPY}
-GRID = {}
 
-
+# ------------------------------------------------------------------ the rainforest: tall paler trees standing out, the dense canopy round them, lower growth before the road
 def road_y(x):
     """The road's y at x, for telling the land in front of it from the forest behind."""
     for (ax, ay), (bx, by) in zip(ROAD, ROAD[1:]):
@@ -256,50 +266,21 @@ def road_y(x):
     return ROAD[0][1] if x < ROAD[0][0] else ROAD[-1][1]
 
 
-def room_for(x, y, cr):
-    """Whether a crown cr metres round may stand at (x, y): inside the base, clear of the needle, the road
-    and its verges, the lay-by, the yard and the palms, and leaving the stream open in places."""
-    if PL.r(x, y) > PL.reach - 1.35 * cr - 0.8:
-        return False
-    if math.hypot(x - NEEDLE[0], (y - NEEDLE[1]) / 0.84) < 15.0 + 0.3 * cr:
-        return False
-    if seg_d(x, y, ROAD) < 4.2 + 0.6 * cr or in_box(x, y, VIEW, cr + 1.0) or in_box(x, y, YARD, cr + 1.0):
-        return False
-    if in_poly(x, y, PALMS) or any(in_poly(x + cr * math.cos(a), y + cr * math.sin(a), PALMS) for a in (0.0, 1.57, 3.14, 4.71)):
-        return False
-    return seg_d(x, y, STREAM) > 0.7 * cr + 1.2
+def behind(X, Y):
+    """Above 0 behind the road, growing inwards from the rim."""
+    x, y = metres(X, Y)
+    return min(1.0 - math.hypot(X, Y) / REACH, (y - road_y(x) - 4.0) / 25.0)
 
 
-def crowded(x, y, cr):
-    gx, gy = int(x // 8), int(y // 8)
-    return any(math.hypot(x - ox, y - oy) < 0.52 * (cr + oc) for i in (-1, 0, 1) for j in (-1, 0, 1) for ox, oy, oc in GRID.get((gx + i, gy + j), ()))
+def before(X, Y):
+    x, y = metres(X, Y)
+    return min(1.0 - math.hypot(X, Y) / REACH, (road_y(x) - 4.0 - y) / 12.0)
 
 
-trees = 0
-for _ in range(40000):
-    if trees == 470:
-        break
-    x, y = rng.uniform(-PL.reach, PL.reach), rng.uniform(-PL.reach, PL.reach)
-    front = y < road_y(x)                                               # in front of the road: lower, younger forest
-    tall = not front and rng.random() < 0.08
-    cr = rng.uniform(5.5, 7.0) if tall else (rng.uniform(2.6, 3.8) if front else rng.uniform(3.6, 5.2))
-    if not room_for(x, y, cr) or crowded(x, y, cr) or (front and rng.random() < 0.6):
-        continue
-    GRID.setdefault((int(x // 8), int(y // 8)), []).append((x, y, cr))
-    trees += 1
-    g = height(x, y)
-    top = g + 0.72 * cr + (rng.uniform(6.0, 9.0) if tall else (rng.uniform(1.0, 2.5) if front else rng.uniform(2.0, 5.0)))   # crowns low on short trunks, close over the floor
-    shade = (nz2(x, y, 0.035, 70.0) * 1.6 + 0.5) * 5.0 + rng.uniform(-0.8, 0.8)
-    key = CANOPY[rng.choice((3, 4))] if tall else CANOPY[max(0, min(4, int(shade)))]
-    CROWNS[key].append((PL.p(x, y, top), cr * S, 0.72))
-    for _ in range(rng.randint(1, 2)):
-        a = rng.uniform(0.0, 2 * math.pi)
-        CROWNS[key].append((PL.p(x + 0.5 * cr * math.cos(a), y + 0.5 * cr * math.sin(a), top + rng.uniform(-0.3, 0.15) * cr), rng.uniform(0.62, 0.75) * cr * S, 0.72))
-    limb('pcBark', [PL.p(x, y, g - 0.3), PL.p(x, y, top - 0.5 * cr)], 0.06 * cr + 0.2, 0.04 * cr + 0.12, 6)
-    a = rng.uniform(0.0, 2 * math.pi)                                   # the undergrowth between the trunks
-    CROWNS[CANOPY[0]].append((PL.p(x + 0.8 * cr * math.cos(a), y + 0.8 * cr * math.sin(a), g + 0.35 * cr), 0.45 * cr * S, 0.75))
-for key, blobs in CROWNS.items():
-    blob_cloud(key + 'Crowns', M[key], blobs, subdivisions=2)
+wood(land, behind, kind='broadleaf', size=0.11, density=0.35, cap=30, gaps=0.6, seed=12, colours=('#55843d', '#4b7a37', '#618c44'))
+wood(land, behind, kind='broadleaf', size=0.085, density=1.5, cap=420, gaps=0.1, edge=0.15, seed=13, colours=('#2b5329', '#35612f', '#3f6b34'))
+wood(land, before, kind='broadleaf', size=0.06, density=0.8, cap=90, gaps=0.45, seed=14, colours=('#3a6529', '#476f2e', '#2c4a24'))
+grass_drifts(land, None, size=0.03, cap=160, seed=33, colours=('#5d7f36', '#6c8c3e', '#4f7330'))
 
 # ------------------------------------------------------------------ the oil palms, in staggered rows: tall trunks, arching fronds
 FRONDS = bmesh.new()
@@ -332,7 +313,7 @@ for i in range(-2, 12):
         if in_poly(x, y, PALMS) and PL.r(x, y) < PL.reach - 6.0:
             PALM_AT.append((x, y))
 for x, y in PALM_AT:
-    g, h = height(x, y), rng.uniform(6.0, 8.5)
+    g, h = hz(x, y), rng.uniform(6.0, 8.5)
     lx, ly = rng.gauss(0.0, 0.25), rng.gauss(0.0, 0.25)
     limb('pcPalmBark', [PL.p(x, y, g - 0.3), PL.p(x + 0.5 * lx, y + 0.5 * ly, g + 0.55 * h), PL.p(x + lx, y + ly, g + h)], 0.42, 0.32, 8)
     top = PL.p(x + lx, y + ly, g + h)
@@ -343,7 +324,7 @@ for x, y in PALM_AT:
 finish('pcFronds', FRONDS, M['pcFrond'], smooth_sides=True)
 
 # ------------------------------------------------------------------ the plantation house (roca): ochre walls on a stone plinth, a tin roof, a veranda to the road
-zb = height(44.0, -30.0)
+zb = hz(44.0, -30.0)
 K.box('stone', 37.8, -33.2, 50.2, -25.8, zb - 0.5, zb + 0.6)
 K.box('wall', 38.0, -33.0, 50.0, -26.0, zb + 0.6, zb + 4.4)
 K.hip('tin', 38.0, -33.0, 50.0, -26.0, zb + 4.4, 2.6, over=0.6)
@@ -366,8 +347,8 @@ for y in (-31.4, -27.6):
 K.box('stone', 51.5, -39.0, 54.5, -34.0, zb, zb + 0.8)                       # the cocoa drying table, beans spread on it
 K.box('beans', 51.6, -38.9, 54.4, -34.1, zb + 0.8, zb + 0.86)
 
-# ------------------------------------------------------------------ the viewpoint: its railing and sign, a parked car; the bridge over the stream
-zv = height(-12.0, -38.0)
+# ------------------------------------------------------------------ the viewpoint: its railing and sign, a parked car
+zv = hz(-12.0, -38.0)
 for k in range(9):
     x = -17.5 + 11.0 * k / 8
     K.box('rail', x - 0.07, -35.5, x + 0.07, -35.36, zv, zv + 1.0)
@@ -381,30 +362,23 @@ K.box('glass', -12.45, -40.05, -9.55, -38.35, zv + 1.35, zv + 1.85)
 for x in (-12.4, -9.6):
     for y0, y1 in ((-40.2, -39.95), (-38.45, -38.2)):
         limb('pcTyre', [PL.p(x, y0, zv + 0.36), PL.p(x, y1, zv + 0.36)], 0.36, 0.36, 10)
-BR = min(((STREAM[k][0] + (STREAM[k + 1][0] - STREAM[k][0]) * t / 20, STREAM[k][1] + (STREAM[k + 1][1] - STREAM[k][1]) * t / 20)
-          for k in range(len(STREAM) - 1) for t in range(21)), key=lambda q: seg_d(q[0], q[1], ROAD))   # where the stream passes under the road
-k = max(i for i in range(len(ROAD) - 1) if ROAD[i][0] <= BR[0])
-ra = math.atan2(ROAD[k + 1][1] - ROAD[k][1], ROAD[k + 1][0] - ROAD[k][0])
-zr = height(*BR)
-for sd in (-1, 1):
-    K.turned_box('conc', BR[0] - sd * 3.1 * math.sin(ra), BR[1] + sd * 3.1 * math.cos(ra), 6.0, 0.4, zr - 0.6, zr + 0.75, ra)
 
 # ------------------------------------------------------------------ visitors at the railing and on the road, people at the house and in the palms
-spots = [(rng.uniform(-16.5, -7.5), rng.uniform(-37.0, -36.1)) for _ in range(6)]
+spots = [(rng.uniform(-16.5, -7.5), rng.uniform(-37.0, -36.1), zv) for _ in range(6)]
 spots += [(x, road_y(x) + rng.uniform(-1.5, 1.5)) for x in (-30.0, -2.0, 4.0, 22.0)]
 spots += [(rng.uniform(39.0, 49.0), rng.uniform(-35.6, -33.6), zb + 0.6) for _ in range(2)]
-spots += [(rng.uniform(35.0, 55.0), rng.uniform(-39.5, -34.5)) for _ in range(3)]
+spots += [(rng.uniform(35.0, 55.0), rng.uniform(-39.5, -34.5), zb) for _ in range(3)]
 spots += [(x + 1.5, y) for x, y in PALM_AT[3:12:5]]
+spots = [s if len(s) > 2 else (s[0], s[1], hz(s[0], s[1])) for s in spots]
 K.people(spots, PL.people_scale(exaggerate=1.5), seed=1470)
 
 K.build({'stone': M['pcStone'], 'wall': M['pcWall'], 'tin': M['pcTin'], 'timber': M['pcTimber'], 'shade': M['pcShade'], 'shutter': M['pcShutter'],
-         'beans': M['pcBeans'], 'rail': M['pcRail'], 'sign': M['pcSign'], 'car': M['pcCar'], 'glass': M['glass'], 'conc': M['pcConc'],
-         'heart': M['pcPalmHeart']})
+         'beans': M['pcBeans'], 'rail': M['pcRail'], 'sign': M['pcSign'], 'car': M['pcCar'], 'glass': M['glass'], 'heart': M['pcPalmHeart']})
 for key, bm in LIMBS.items():
     finish(key + 'Limbs', bm, M[key], smooth_sides=True)
 
 # laid out with north up: turned so it is seen from the road, a little west of south, the viewpoint on the left and the roca on the right
 R = Matrix.Rotation(math.radians(-35.0), 4, 'Z')
-for ob in [land] + list(set(bpy.data.objects) - BEFORE):
+for ob in set(bpy.data.objects) - BEFORE:
     ob.matrix_world = R @ ob.matrix_world
 render('pico-cao-grande')

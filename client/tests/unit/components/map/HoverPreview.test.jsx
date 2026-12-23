@@ -59,7 +59,8 @@ describe('HoverPreview', () => {
       render(<HoverPreview code='FR' showPoster={false} />);
       const scale = Number(card().getAttribute('data-hover-scale'));
       expect(scale).toBeLessThan(1);
-      expect(card().style.transform).toBe(`scale(${scale})`);
+      // a browser (and jsdom 31) writes the scale back to six figures
+      expect(Number(/^scale\(([\d.]+)\)$/.exec(card().style.transform)[1])).toBeCloseTo(scale, 5);
       expect(card().style.transformOrigin).toBe('top center');
       const top = parseFloat(card().style.top);
       expect(top).toBe(380 + 36);

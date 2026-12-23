@@ -53,7 +53,7 @@ describe('SlideAway', () => {
       ),
     );
     const piece = container.firstElementChild;
-    expect(piece.style.transform).toBe('translate(72px, 0px)');
+    expect(piece.style.transform).toBe('translate(72px)');
     expect(piece.hasAttribute('inert')).toBe(false);
   });
 
@@ -88,7 +88,7 @@ describe('MenusTab', () => {
     // A slim tab: a browser's tab on its side, flaring from the toolbar, the same top and bottom
     expect(tab.getAttribute('class')).toContain('w-5');
     for (const layer of ['[data-tab-edge]', '[data-tab-paper]']) {
-      const outline = /path\('(.+)'\)/.exec(tab.querySelector(layer).style.clipPath)[1];
+      const outline = /path\(["'](.+)["']\)/.exec(tab.querySelector(layer).style.clipPath)[1];
       const ys = outline.match(/-?\d+(?:\.\d+)?/g).map(Number).filter((_, i) => i % 2 === 1);
       expect(ys.map((y) => Math.round((64 - y) * 100) / 100).sort((a, b) => a - b)).toEqual([...ys].sort((a, b) => a - b));
     }

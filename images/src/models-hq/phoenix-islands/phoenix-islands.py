@@ -1,7 +1,7 @@
 # The Phoenix Islands Protected Area in the high-quality look (hq.py, parts.py), laid out in metres,
 # after the toon: one of Kiribati's atolls alone in the open Pacific, filling the tile. A ring of low
 # coral islets round a turquoise lagoon, unbroken along the far side, broken on the near side into
-# islets with sand spits and shallow gaps over the reef flat, and a deep pass where the ocean runs in.
+# islets with sand spits and shallow gaps over the reef flat.
 # The islets white coral sand, their beaches on both sides, grown over with mounds of beach naupaka
 # and heliotrope bushes, groves of coconut palms, and a few broad pisonia trees on the far side. In
 # the lagoon patch reefs of coral heads in mauve, ochre, olive and pink just under the water, a
@@ -43,8 +43,8 @@ def water():
     l.new(clear.outputs['BSDF'], mix.inputs[2])
     l.new(mix.outputs['Shader'], out.inputs['Surface'])
     vol = n.new('ShaderNodeVolumeAbsorption')
-    vol.inputs['Color'].default_value = lin('#2a9cc0')
-    vol.inputs['Density'].default_value = 11.0
+    vol.inputs['Color'].default_value = lin('#16a8c6')
+    vol.inputs['Density'].default_value = 18.0
     l.new(vol.outputs['Volume'], out.inputs['Volume'])
     return mat
 
@@ -139,7 +139,7 @@ def leafy(name, colour, vary, glow=0.22):
 
 M['phWater'] = water()
 M['phWaterCut'] = water_cut()
-M['phLagoonBed'] = sand_bed('phLagoonBed', '#f2ead2', '#b9c6b4')
+M['phLagoonBed'] = sand_bed('phLagoonBed', '#f2ead2', '#d6e2d2')
 M['phDeep'] = sand_bed('phDeep', '#3d6f9c', '#16375e', ripple=2.0)
 M['phFoam'] = foam()
 M['phSand'] = material('phSand', '#f5eedb', 0.9, vary='#ece2c8', vary_scale=0.5 / S, bump=0.2, bump_scale=2.0 / S)
@@ -175,7 +175,7 @@ def ring(X, Y):
 
 
 def mid(phi):
-    return 16.8 + 0.8 * noise.noise((1.3 * math.cos(phi), 1.3 * math.sin(phi), 1.0))
+    return 15.2 + 0.8 * noise.noise((1.3 * math.cos(phi), 1.3 * math.sin(phi), 1.0))
 
 
 def at_ring(phi, u):
@@ -193,30 +193,26 @@ def dang(a, b):
     return abs((a - b + math.pi) % (2 * math.pi) - math.pi)
 
 
-PASS = math.radians(-112.0)
-GAPS = ((math.radians(-72.0), 0.11), (math.radians(-152.0), 0.1), (math.radians(18.0), 0.08), (math.radians(-35.0), 0.07))
+GAPS = ((math.radians(-72.0), 0.11), (math.radians(-152.0), 0.1), (math.radians(18.0), 0.08), (math.radians(-35.0), 0.07), (math.radians(-112.0), 0.14),
+        (math.radians(150.0), 0.06))
 
 
 def presence(phi):
-    """1 where an islet stands on the reef, falling to 0 in the gaps and the pass."""
+    """1 where an islet stands on the reef, falling to 0 in the gaps."""
     p = 1.0
-    for a, w in GAPS + ((PASS, 0.17),):
+    for a, w in GAPS:
         p *= sst(0.55 * w, 1.0 * w, dang(phi, a))
     return p
 
 
-def passness(phi):
-    return sst(0.14, 0.07, dang(phi, PASS))
-
-
 def outer(phi):
     """The reef's outer edge, u."""
-    return 3.6 + 0.5 * noise.noise((2.5 * math.cos(phi), 2.5 * math.sin(phi), 4.0))
+    return 5.6 + 0.6 * noise.noise((2.5 * math.cos(phi), 2.5 * math.sin(phi), 4.0))
 
 
 def inner(phi):
     """The reef flat's edge on the lagoon side, u."""
-    return -(width(phi) + 1.4 + 0.5 * noise.noise((2.5 * math.cos(phi), 2.5 * math.sin(phi), 5.0)))
+    return -(width(phi) + 1.8 + 0.6 * noise.noise((2.5 * math.cos(phi), 2.5 * math.sin(phi), 5.0)))
 
 
 KNOLLS = []
@@ -224,13 +220,19 @@ for _ in range(3000):                                             # the patch re
     X, Y = rng.uniform(-13.0, 13.0), rng.uniform(-12.0, 12.0)
     u, phi = ring(X, Y)
     rk = rng.uniform(1.3, 2.2)
-    if len(KNOLLS) < 11 and u < inner(phi) - rk - 1.5 and noise.noise((X / 7.0, Y / 7.0, 6.0)) > -0.15 \
+    if len(KNOLLS) < 8 and u < inner(phi) - rk - 1.5 and noise.noise((X / 7.0, Y / 7.0, 6.0)) > -0.15 \
             and all(math.hypot(X - kx, Y - ky) > rk + kr + 1.2 for kx, ky, kr in KNOLLS):
         KNOLLS.append((X, Y, rk))
+LOBES = []
+for kx, ky, kr in KNOLLS:                                         # each patch reef an irregular cluster of lobes, never a round disc
+    LOBES.append((kx, ky, 0.8 * kr))
+    for _ in range(2):
+        a = rng.uniform(0.0, 2.0 * math.pi)
+        LOBES.append((kx + 0.7 * kr * math.cos(a), ky + 0.7 * kr * math.sin(a), kr * rng.uniform(0.5, 0.7)))
 
 
 def knoll(X, Y):
-    return max((math.exp(-(math.hypot(X - kx, Y - ky) / kr) ** 2) for kx, ky, kr in KNOLLS), default=0.0)
+    return max((math.exp(-(math.hypot(X - kx, Y - ky) / kr) ** 2) for kx, ky, kr in LOBES), default=0.0)
 
 
 def H(X, Y):
@@ -248,9 +250,6 @@ def H(X, Y):
     hw = width(phi)
     land = sst(-hw - 0.6, -hw + 1.6, u) * sst(hw + 0.6, hw - 1.4, u)
     h = max(h, -0.25 + (1.25 + 0.15 * noise.noise((X / 3.0, Y / 3.0, 8.0))) * land * presence(phi))
-    c = passness(phi) * sst(ui - 1.5, ui, u) * sst(ue + 1.5, ue, u)
-    if c > 0.0:                                                   # the pass, cut deep through the reef
-        h = h + (-0.95 - h) * c
     return h
 
 
@@ -263,7 +262,7 @@ def pick(z, nz, x, y):
             return 6
         if knoll(X, Y) > 0.35:
             return 5
-        if inner(phi) < u < outer(phi) + 0.4 and passness(phi) < 0.3 and Z > -0.5:
+        if inner(phi) < u < outer(phi) + 0.4 and Z > -0.5:
             return 3
         return 0
     if Z < 0.12:
@@ -324,7 +323,7 @@ def surf():
         lace = 0.35 - 0.12 * d + 1.3 * noise.noise((7.0 * c, 7.0 * s_, d / 1.0 + 43.0)) + 0.5 * noise.noise((20.0 * c, 20.0 * s_, d / 0.5 + 44.0)) \
             + 0.9 * broken(phi) * math.exp(-(d / 0.8) ** 2)
         front = 3.0 * (d + 0.6 - 0.9 * (1.0 - broken(phi)))
-        return min(lace, front, 1.0 - 3.0 * passness(phi))
+        return min(lace, front)
     cov = {(i, j): cover(p, d) for i, p in enumerate(phis) for j, d in enumerate(ds)}
     bm = bmesh.new()
     verts = {}
@@ -349,11 +348,11 @@ surf()
 
 # ------------------------------------------------------------------ the patch reefs: coral heads crowding each knoll
 heads = [[] for _ in CORALS]
-for kx, ky, kr in KNOLLS:
-    for _ in range(14):
-        a, d = rng.uniform(0.0, 2.0 * math.pi), kr * math.sqrt(rng.uniform(0.0, 0.7))
+for kx, ky, kr in LOBES:
+    for _ in range(7):
+        a, d = rng.uniform(0.0, 2.0 * math.pi), kr * math.sqrt(rng.uniform(0.0, 0.8))
         X, Y = kx + d * math.cos(a), ky + d * math.sin(a)
-        r = rng.uniform(0.35, 0.65)
+        r = rng.uniform(0.4, 0.75)
         heads[rng.randrange(len(CORALS))].append((PL.p(X, Y, min(H(X, Y) + 0.3 * r, -0.12 - 0.6 * r)), r * S, 0.7))
 for k, (mat_, hs) in enumerate(zip(CORALS, heads)):
     blob_cloud(f'coral{k}', mat_, hs, subdivisions=2)
@@ -388,14 +387,14 @@ PALMS = []
 for _ in range(20000):
     X, Y = rng.uniform(-24.0, 24.0), rng.uniform(-24.0, 24.0)
     u, phi = ring(X, Y)
-    if len(PALMS) > 44 or H(X, Y) < 0.55 or PL.r(X, Y) > PL.reach - 5.2 or noise.noise((X / 6.0, Y / 6.0, 9.0)) < -0.2 \
-            or (near_side(phi) and rng.random() < 0.7) or any(math.hypot(X - px, Y - py) < 2.6 for px, py in PALMS):
+    if len(PALMS) > 30 or H(X, Y) < 0.55 or PL.r(X, Y) > PL.reach - 5.2 or noise.noise((X / 6.0, Y / 6.0, 9.0)) < 0.05 \
+            or (near_side(phi) and rng.random() < 0.8) or any(math.hypot(X - px, Y - py) < 2.6 for px, py in PALMS):
         continue
     PALMS.append((X, Y))
 for k, (X, Y) in enumerate(PALMS):
     u, phi = ring(X, Y)
     pr = random.Random(400 + k)
-    h = pr.uniform(4.5, 6.0) if near_side(phi) else pr.uniform(6.5, 8.5)
+    h = pr.uniform(4.0, 5.5) if near_side(phi) else pr.uniform(5.0, 8.5)
     lean = pr.uniform(0.6, 1.8)
     la = phi + (0.0 if u > 0 else math.pi) + pr.uniform(-0.5, 0.5)   # leaning out over the nearer beach
     z = H(X, Y)
@@ -454,9 +453,9 @@ for _ in range(30000):                                            # naupaka and 
     X, Y = rng.uniform(-24.0, 24.0), rng.uniform(-24.0, 24.0)
     r = rng.uniform(1.0, 1.6)
     z = H(X, Y)
-    if len(placed) > 260 or z < 0.6 or PL.r(X, Y) + r > PL.reach - 0.3 or noise.noise((X / 4.0, Y / 4.0, 10.0)) < -0.3 \
+    if len(placed) > 300 or z < 0.6 or PL.r(X, Y) + r > PL.reach - 0.3 or noise.noise((X / 4.0, Y / 4.0, 10.0)) < -0.1 \
             or any(math.hypot(X - px, Y - py) < 0.75 for px, py in PALMS) or any(math.hypot(X - px, Y - py) < 0.8 * pr_ for px, py, pr_ in PISONIA) \
-            or any(math.hypot(X - bx, Y - by) < 0.85 * (r + br) for bx, by, br in placed):
+            or any(math.hypot(X - bx, Y - by) < 0.6 * (r + br) for bx, by, br in placed):
         continue
     placed.append((X, Y, r))
     kind = 0 if noise.noise((X / 5.0, Y / 5.0, 11.0)) > -0.05 else 1
@@ -520,12 +519,12 @@ def dolphin(name, phi, u, lift, sc):
 
 
 SPLASH = []
-for k, (phi, u, lift, sc) in enumerate(((math.radians(-98.0), 6.6, 0.55, 1.7), (math.radians(-104.0), 7.4, 0.25, 1.6), (math.radians(-91.0), 7.6, -0.05, 1.5))):
+for k, (phi, u, lift, sc) in enumerate(((math.radians(-98.0), 8.0, 0.55, 1.7), (math.radians(-104.0), 8.6, 0.25, 1.6), (math.radians(-91.0), 8.8, -0.05, 1.5))):
     pts = dolphin(f'dolphin{k}', phi, u, lift, sc)
-    for p in (pts[0], pts[-1]):                                   # the splash where it leaves and enters the water
-        for j in range(8):
-            a = 2 * math.pi * j / 8
-            SPLASH.append((PL.p(p[0] + 0.45 * math.cos(a), p[1] + 0.45 * math.sin(a), 0.03), rng.uniform(0.25, 0.4) * S, 0.4))
+    for p in (pts[0], pts[-1]):                                   # the splash where it leaves and enters the water, heaped
+        for j in range(6):
+            a, d = rng.uniform(0.0, 2.0 * math.pi), rng.uniform(0.0, 0.3)
+            SPLASH.append((PL.p(p[0] + d * math.cos(a), p[1] + d * math.sin(a), 0.03), rng.uniform(0.22, 0.38) * S, 0.6))
 
 
 # ------------------------------------------------------------------ a blacktip reef shark cruising the lagoon's shallows

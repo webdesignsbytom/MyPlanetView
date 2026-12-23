@@ -81,7 +81,7 @@ describe('WonderEntry', () => {
     ]);
     expect(page().querySelector('[aria-label="About Eiffel Tower"]').textContent).toContain('A lattice tower on the Champ de Mars.');
     expect(factLabels()).toEqual(['Dates from', 'Height']);
-    expect(page().textContent).toContain('Text from Wikipedia’s article Eiffel Tower, CC BY-SA 4.0');
+    expect(page().textContent).toContain('Text from Wikipedia’s article Eiffel Tower (opens in a new tab), CC BY-SA 4.0 (opens in a new tab)');
     expect(page().querySelector('[data-wonder-moments]').textContent).toContain('Got engaged, 12 Apr 2019');
     expect(page().querySelector('[data-wonder-stamp] svg')).toBeTruthy();
   });

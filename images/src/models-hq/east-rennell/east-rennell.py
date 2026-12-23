@@ -85,8 +85,19 @@ BANK = ~LAKE & (OUT < 0.75) & ~CLEAR & (NEAR_RIM < 0.3)
 FOREST = ~LAKE & (CW < 0.15) & (OUT > 0.4)
 
 
-def ground(X, Y):
+def raw_ground(X, Y):
     return float(sample(HEIGHT, X, Y))
+
+
+def ground(X, Y):
+    """The ground's height as the tile lays it: hq.py's ground_tile brings ground above G down to G over a
+    band inside the rim (the side band the wood's height), so whatever stands near the rim sits on it."""
+    h = raw_ground(X, Y)
+    if h <= 0.0:
+        return h
+    band = min(max(1.2 * h * S, 0.04), 0.3)
+    t = min(1.0, max(0.0, (PLINTH_R - 0.01 - PL.r(X, Y) * S) / band))
+    return h * t * t * (3.0 - 2.0 * t)
 
 
 def plan_of(x, y):
@@ -235,22 +246,12 @@ def pick(z, nz, x, y):
     return 1
 
 
-def side(z, x, y):
-    """The base's side in the top's own colour down to the wood (the user's rule, 23 Dec 2026): the forest
-    floor, the grass, the sand; the lake's matte water where the lake reaches the edge."""
-    X, Y = plan_of(x, y)
-    j, i = at(X, Y)
-    if HEIGHT[j, i] < LEVEL:
-        return 8
-    return pick(z, 1.0, x, y)
-
-
-land = ground_tile(lambda x, y: ground(*plan_of(x, y)) * S,
+land = ground_tile(lambda x, y: raw_ground(*plan_of(x, y)) * S,
                    [sand(), material('erGrassEdge', '#5f8034', 0.95, vary='#6b8c3a', vary_scale=60, bump=0.5, bump_scale=600),
                     material('erLitter', '#4f5130', 0.95, vary='#5a5a36', vary_scale=60, emission=('#4f5130', 0.15)),
                     material('erGrass', '#6f9440', 0.95, vary='#7ca04a', vary_scale=50, bump=0.5, bump_scale=600), bed(), BANK_ROCK,
                     material('erRockCut', '#766c5a', 0.9, vary='#665c4c', vary_scale=40, bump=0.5, bump_scale=300), material('erSoilCut', '#5a4632', 0.9, vary='#665038'), WATER_CUT],
-                   pick, rings=380, segs=1300, side=side, side_as={4: 8})
+                   pick, rings=380, segs=1300, side_as={4: 8})
 NV = len(land.data.vertices)
 co = np.empty(NV * 3)
 land.data.vertices.foreach_get('co', co)
@@ -318,7 +319,7 @@ RINGS, SEGS = 120, 900
 RW = PLINTH_R * 0.997 - 0.0002
 ang = 2.0 * math.pi * np.arange(SEGS) / SEGS
 rad = RW * np.arange(1, RINGS + 1) / RINGS
-WZ = float(G + LEVEL * S)
+WZ = float(G + (LEVEL - 0.1) * S)                # a hair under G, so the rim's ground (brought down to G) lies over it
 foot_z = G - TURF + 0.002
 ring = [(float(RW * math.cos(a)), float(RW * math.sin(a))) for a in ang]
 wv = [(0.0, 0.0, WZ)] + [(float(r * math.cos(a)), float(r * math.sin(a)), WZ) for r in rad for a in ang] + [(x, y, WZ) for x, y in ring] + [(x, y, foot_z) for x, y in ring]
