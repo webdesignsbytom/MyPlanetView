@@ -115,7 +115,7 @@ RING = []
 for (ax, ay), (bx, by) in (((-B, -B), (B, -B)), ((B, -B), (B, B)), ((B, B), (-B, B)), ((-B, B), (-B, -B))):
     for k in range(4):
         RING.append((TX + ax + (bx - ax) * k / 4, TY + ay + (by - ay) * k / 4))
-arcade_path('belfryArches', M['gBelfry'], [PL.xy(x, y) for x, y in RING + RING[:1]], 0.9 * S, PL.p(0, 0, 54.6).z, 3.8 * S, 1.0 * S, inward=True,
+arcade_path('belfryArches', M['gBelfry'], [PL.xy(x, y) for x, y in RING + RING[:1]], 0.9 * S, PL.p(0, 0, 54.6).z, 3.8 * S, S, inward=True,
             closed_center=PL.xy(TX, TY))
 for x, y in RING:
     px, py = TX + (x - TX) * (B - 0.45) / B, TY + (y - TY) * (B - 0.45) / B
@@ -123,7 +123,8 @@ for x, y in RING:
 BELL = [(0.75 * S, 0.0), (0.6 * S, 0.4 * S), (0.45 * S, 1.4 * S), (0.0, 1.6 * S)]
 for nx, ny in FACES:
     for u in (-2.1, 2.1):
-        lathe(f'bell{nx:+.0f}{ny:+.0f}{u:+.0f}', M['gBells'], BELL, PL.p(TX + nx * (B - 1.2) - ny * u, TY + ny * (B - 1.2) + nx * u, 53.8), segs=16, smooth=True)
+        lathe(f'bell{nx:+.0f}{ny:+.0f}{u:+.0f}', M['gBells'], BELL, PL.p(TX + nx * (B - 1.2) - ny * u, TY + ny * (B - 1.2) + nx * u, 53.8),
+              segs=16, smooth=True)
 K.box('white', TX - B - 0.4, TY - B - 0.4, TX + B + 0.4, TY + B + 0.4, 58.4, 59.0)
 
 
@@ -143,7 +144,8 @@ K.parapet([(TX - B - 0.1, TY - B - 0.1), (TX + B + 0.1, TY - B - 0.1), (TX + B +
 stage(4.4, 59.0, 66.0)
 for nx, ny in FACES:
     lathe(f'clock{nx:+.0f}{ny:+.0f}', M['gWhite'], [(0.0, 0.0), (1.3 * S, 0.0), (1.3 * S, 0.15 * S), (0.0, 0.15 * S)], (0, 0, 0), segs=24,
-          matrix=Matrix.Translation(PL.p(TX + nx * 4.42, TY + ny * 4.42, 62.6)) @ Matrix.Rotation(math.atan2(ny, nx), 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
+          matrix=Matrix.Translation(PL.p(TX + nx * 4.42, TY + ny * 4.42, 62.6)) @ Matrix.Rotation(math.atan2(ny, nx), 4, 'Z')
+          @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
     fx, fy = TX + nx * 4.6, TY + ny * 4.6
     K.relief('dark', fx, fy, nx, ny, 0.0, 0.12, [(-0.09, 62.6), (0.09, 62.6), (0.09, 63.6), (-0.09, 63.6)])
     K.relief('dark', fx, fy, nx, ny, 0.0, 0.12, [(-0.09, 62.5), (0.75, 62.5), (0.75, 62.7), (-0.09, 62.7)])
@@ -291,7 +293,7 @@ while x < PX1 - 2.5:
     x += rng.uniform(4.8, 5.4)
 lathe('patioBasin', M['gTrim'], [(2.6 * S, 0.0), (2.6 * S, 0.7 * S), (2.2 * S, 0.7 * S), (2.2 * S, 0.45 * S), (0.0, 0.45 * S)], PL.p(PCX, PCY, 0.0), segs=8)
 cylinder('patioWater', M['gWater'], 2.2 * S, 0.15 * S, PL.p(PCX, PCY, 0.45), segs=8)
-lathe('patioFountain', M['gTrim'], [(0.5 * S, 0.0), (0.35 * S, 1.0 * S), (1.2 * S, 1.3 * S), (1.1 * S, 1.5 * S), (0.2 * S, 1.5 * S), (0.15 * S, 2.2 * S),
+lathe('patioFountain', M['gTrim'], [(0.5 * S, 0.0), (0.35 * S, S), (1.2 * S, 1.3 * S), (1.1 * S, 1.5 * S), (0.2 * S, 1.5 * S), (0.15 * S, 2.2 * S),
                                     (0.0, 2.3 * S)], PL.p(PCX, PCY, 0.45), segs=16, smooth=True)
 tree_row(-58.0, -56.0, -58.0, 24.0, 6.5)
 tree_row(-50.0, -62.0, 26.0, -62.0, 6.5)
@@ -315,7 +317,7 @@ def carriage(x, y, a, horse):
     c, s_ = math.cos(a), math.sin(a)
     K.turned_box('carriage', x, y, 2.6 * CS, 1.5 * CS, 0.9 * CS, 1.8 * CS, a)
     K.turned_box('carriage', x - c * 0.9 * CS, y - s_ * 0.9 * CS, 0.9 * CS, 1.5 * CS, 1.8 * CS, 2.6 * CS, a)
-    K.turned_box('carriage', x + c * 1.0 * CS, y + s_ * 1.0 * CS, 0.5 * CS, 1.4 * CS, 1.8 * CS, 2.3 * CS, a)
+    K.turned_box('carriage', x + c * CS, y + s_ * CS, 0.5 * CS, 1.4 * CS, 1.8 * CS, 2.3 * CS, a)
     for u, rr in ((-0.85, 0.75), (0.9, 0.55)):
         for v in (-0.85, 0.85):
             wheel(x + (c * u - s_ * v) * CS, y + (s_ * u + c * v) * CS, rr * CS, a)

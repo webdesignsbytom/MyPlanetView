@@ -5,21 +5,28 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, renderHook } from '@testing-library/react';
 
-const chunk = vi.hoisted(() => ({ fail: false, loads: 0 }));
-vi.mock('@/utils/oneShots/oneShotPhotos', () => {
-  chunk.loads += 1;
-  if (chunk.fail) throw new Error('chunk failed to load');
-  return { ONE_SHOT_PHOTOS: { lion: { file: 'lion.jpg' } }, ONE_SHOT_LICENCES: [] };
-});
+// The stand-in chunk, registered afresh for each test (vi.mock's would be built once and kept)
+const CHUNK = '@/utils/oneShots/oneShotPhotos';
+const chunk = { fail: false, loads: 0 };
+const standInChunk = () =>
+  vi.doMock(CHUNK, () => {
+    chunk.loads += 1;
+    if (chunk.fail) throw new Error('chunk failed to load');
+    return { ONE_SHOT_PHOTOS: { lion: { file: 'lion.jpg' } }, ONE_SHOT_LICENCES: [] };
+  });
 
 let hooks;
 beforeEach(async () => {
   vi.resetModules();
   chunk.fail = false;
   chunk.loads = 0;
+  standInChunk();
   hooks = await import('@/hooks/useOneShotPhotos');
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.doUnmock(CHUNK);
+});
 
 describe('the credits', () => {
   it('are null until the chunk arrives, then the chunk', async () => {
@@ -72,6 +79,7 @@ describe('a failed fetch', () => {
     await expect(hooks.preloadOneShotPhotos()).rejects.toThrow();
     chunk.fail = false;
     vi.resetModules();
+    standInChunk();
     await expect(hooks.preloadOneShotPhotos()).resolves.toMatchObject({ ONE_SHOT_PHOTOS: { lion: { file: 'lion.jpg' } } });
   });
 });

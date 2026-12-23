@@ -632,7 +632,7 @@ def frond(bm, base, a, L, lift, droop):
 
 
 FRONDS = bmesh.new()
-for k, X in enumerate((-17.0, -8.2, -0.6, 5.2, 7.4)):            # oil palms along the forest's edge
+for k, X in enumerate((-9.0, -1.0, 4.8, 7.4)):                 # oil palms along the forest's edge
     Y = shore(X) + edge_e(X) + 0.6
     if grid(CD, X, Y, 99.0) < 3.0:
         continue

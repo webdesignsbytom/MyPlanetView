@@ -68,3 +68,42 @@ export function monthHeroStamps(best, month = 1, hasStamp = () => true) {
 
 /** The month's top's pictures, front first (monthHeroChoices). */
 export const monthHeroPictures = (best, month) => monthHeroChoices(best, month).map(pictureOf);
+
+// The country stamps' spots round the three prints (21 Dec 2026, the user's wish: "put more stamps
+// in the hero"), as the passport page's top scatters them: off the back left print's top corner onto
+// the page, where the two prints behind meet, off the right print's foot onto the page, and off the
+// front print's bottom corner. Those half on the page (`onPage`) are never in the cream ink, which
+// vanishes on light mode's paper, and take the cream ink in dark mode (styles/prints.css
+// .stamp-cream-in-dark)
+export const MONTH_STAMP_SPOTS = Object.freeze([
+  { rotate: -10, place: 'left-[-2%] top-[-4%] w-[27%]', onPage: true },
+  { rotate: 8, place: 'left-[37%] top-0 w-[24%]', onPage: false },
+  { rotate: 12, place: 'right-[-3%] top-[47%] w-[25%]', onPage: true },
+  { rotate: -6, place: 'bottom-[-4%] right-[10%] w-[25%]', onPage: true },
+]);
+// Three inks for four spots: the one used twice on opposite corners (the first spot and the last),
+// which ink that is turning with the month
+const MONTH_STAMP_INKS = ['deep', 'orange', 'green'];
+const inkAt = (spotIndex, month) => MONTH_STAMP_INKS[([0, 1, 2, 0][spotIndex] + month) % MONTH_STAMP_INKS.length];
+// The shapes a stamp takes instead when its own is already on the top
+const SPARE_SHAPES = ['oval', 'hexagon', 'rectangle', 'triangle', 'rosette', 'square'];
+
+/**
+ * Where a month's top puts each of its country stamps (`codes`, from monthHeroStamps), with the
+ * stamps' data (`stampsByCode`, the loading screen's): each month starts at its own spot and ink,
+ * so the twelve tops differ but each is always the same, and a stamp whose shape is already on the
+ * top takes a spare one (23 Dec 2026, the user's wish: the daily landmark's mix of stamps, "we dont
+ * want a pattern"). Pure.
+ */
+export function monthStampLayout(codes, month = 1, stampsByCode = new Map()) {
+  const shapes = new Set();
+  return codes
+    .filter((code) => stampsByCode.has(code))
+    .map((code, index) => {
+      const own = stampsByCode.get(code);
+      const shape = shapes.has(own.shape) ? SPARE_SHAPES.find((spare) => !shapes.has(spare)) : own.shape;
+      shapes.add(shape);
+      const spotIndex = (index + month - 1) % MONTH_STAMP_SPOTS.length;
+      return { code, stamp: shape === own.shape ? own : { ...own, shape }, ink: inkAt(spotIndex, month), ...MONTH_STAMP_SPOTS[spotIndex] };
+    });
+}

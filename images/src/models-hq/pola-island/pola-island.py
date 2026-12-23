@@ -24,7 +24,7 @@ LEDGES = [(0.34, 1.2, 1.1), (0.52, 4.0, 1.4), (0.7, 2.5, 1.0), (0.83, 5.3, 1.2)]
 VIEW = (16.0, 3.0)                           # the viewpoint's pad: its middle along x and how far it lies inland of the shore
 COVE = (33.0, 4.0)                           # the little cove with the fale: its middle along x and its half-width
 R_EDGE = 1.495                               # the water's section at the base's edge (units)
-ZB = -4.0                                    # the section's foot, metres, below the bay's floor everywhere
+ZB = -2.7                                    # the section's foot, metres: below the bay's floor, above the base's underside
 
 
 def smooth(t):
@@ -159,7 +159,7 @@ def water_cut():
     sep = n.new('ShaderNodeSeparateXYZ')
     l.new(n.new('ShaderNodeTexCoord').outputs['Object'], sep.inputs['Vector'])
     span = n.new('ShaderNodeMapRange')
-    span.inputs['From Min'].default_value = PL.p(0.0, 0.0, -3.4).z
+    span.inputs['From Min'].default_value = PL.p(0.0, 0.0, ZB).z
     span.inputs['From Max'].default_value = PL.p(0.0, 0.0, 0.0).z
     l.new(sep.outputs['Z'], span.inputs['Value'])
     ramp = n.new('ShaderNodeValToRGB')
@@ -274,8 +274,8 @@ def site(x, y):
         rocky = (1.0 - smooth((t - 4.4) / 0.5)) * (1.0 - cove(x))
         sand, sea, deep = cove(x) * (1.0 - smooth((t - 4.0) / 1.0)), 0.0, 0.0
     else:
-        z = -0.15 - 3.2 * smooth(-t / 9.0) + 0.5 * (vnoise(x / 2.0, y / 2.0) - 0.5) * (1.0 - smooth(-t / 10.0))
-        deep = max(smooth((-z - 0.8) / 2.0), smooth((math.hypot(x, y) - PL.reach + 1.0) / 0.4))
+        z = -0.15 - 2.2 * smooth(-t / 9.0) + 0.4 * (vnoise(x / 2.0, y / 2.0) - 0.5) * (1.0 - smooth(-t / 10.0))
+        deep = max(smooth((-z - 0.7) / 1.5), smooth((math.hypot(x, y) - PL.reach + 1.0) / 0.4))
         rocky, sand, sea = (1.0 - smooth(-t / 4.0)) * (1.0 - cove(x)), 0.0, 1.0
     if z > 1.0:
         z = 1.0 + (z - 1.0) * (0.12 + 0.88 * smooth((PL.reach - math.hypot(x, y)) / 9.0))
