@@ -157,4 +157,6 @@ export const DAILY_ORDER = Object.freeze([
   'kalwaria-zebrzydowska', 'modernist-kaunas', 'okapi-wildlife-reserve', 'angra-do-heroismo',
   'berat-and-gjirokaster-berat', 'coro-and-its-port', 'historic-centre-of-camaguey', 'historic-centre-of-cienfuegos',
   'mount-nimba-nature-reserve', 'portobelo-and-san-lorenzo', 'sangha-trinational-dzanga-ndoki', 'stevns-klint',
+  'ancient-khuttal-hulbuk', 'flemish-beguinages-bruges', 'mount-tai', 'naval-port-of-karlskrona',
+  'sanganeb-and-dungonab-bay-sanganeb', 'st-kilda',
 ]);

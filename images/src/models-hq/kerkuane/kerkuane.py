@@ -100,12 +100,12 @@ def picture(name, img, sx, rough=0.85, vary=0.08, bump=0.35):
 # ------------------------------------------------------------------ the plan
 WZ = -0.4                                       # the sea
 TOPH = 2.2                                      # the town's terrace over the beach
-EA, EB, EC = 34.0, 52.0, -26.0                  # the inner wall: an ellipse round the town, its middle out on the shore
-OA, OB = 40.0, 60.0                             # the outer wall
-TG = 2.25                                       # the gate's angle round the ellipses
-NS = [(-23.0, 3.0), (-9.0, 4.0), (6.0, 3.0), (20.0, 3.0)]      # streets running inland: x, width (the main street the wide one)
+EA, EB, EC = 34.0, 52.0, -26.0                  # the inner wall: a rounded curve round the town, its middle out on the shore
+OA, OB = 39.0, 56.5                             # the outer wall
+TG = 2.3                                        # the gate's place round the curves
+NS = [(-21.0, 3.0), (-8.0, 4.0), (6.0, 3.0), (19.0, 3.0)]      # streets running inland: x, width (the main street the wide one)
 EW = [(-6.0, 3.0), (8.0, 3.0)]                                 # cross streets: y, width
-BX = [(-34.0, -24.5), (-21.0, -11.0), (-7.0, 4.5), (7.5, 18.5), (21.5, 34.0)]
+BX = [(-34.0, -22.5), (-19.5, -10.0), (-6.0, 4.5), (7.5, 17.5), (20.5, 34.0)]
 BY = [(-19.0, -7.5), (-4.5, 6.5), (9.5, 23.0)]
 GN, GR = 1001, 44.0
 gx = np.linspace(-GR, GR, GN)
@@ -121,10 +121,10 @@ for x, w in NS:
     STREET = np.minimum(STREET, np.abs(X - x) - w / 2)
 for y, w in EW:
     STREET = np.minimum(STREET, np.abs(Y - y) - w / 2)
-TOWN = (X / (EA - 1.2)) ** 2 + ((Y - EC) / (EB - 1.2)) ** 2 < 1.0
-GATE_IN = (EA * math.cos(TG), EC + EB * math.sin(TG))
-GATE_OUT = (OA * math.cos(TG), EC + OB * math.sin(TG))
-ROAD = poly_dist(X, Y, [(-23.0, 9.0), GATE_IN, GATE_OUT, (-30.5, 28.5), (-34.0, 33.0)])
+TOWN = np.abs(X / (EA - 1.2)) ** 3 + np.abs((Y - EC) / (EB - 1.2)) ** 3 < 1.0
+GATE_IN = (EA * math.copysign(abs(math.cos(TG)) ** (2 / 3), math.cos(TG)), EC + EB * abs(math.sin(TG)) ** (2 / 3))
+GATE_OUT = (OA * math.copysign(abs(math.cos(TG)) ** (2 / 3), math.cos(TG)), EC + OB * abs(math.sin(TG)) ** (2 / 3))
+ROAD = poly_dist(X, Y, [(-21.0, 9.0), GATE_IN, GATE_OUT, (-30.5, 28.5), (-34.0, 33.0)])
 
 
 def sample(grid, x, y):
@@ -228,31 +228,49 @@ def curved_wall(pts, t, h, rag, seed, role='stone'):
     bm.faces.new(rows[-1])
 
 
-def ellipse_pts(a, b, t0, t1, step=0.8):
-    n = max(2, int(abs(t1 - t0) * max(a, b) / step))
-    return [(a * math.cos(t0 + (t1 - t0) * k / n), EC + b * math.sin(t0 + (t1 - t0) * k / n)) for k in range(n + 1)]
+def sup(a, b, t):
+    """The point at parameter t on the walls' rounded curve (a superellipse, power 3) of half-sizes a, b."""
+    c, s_ = math.cos(t), math.sin(t)
+    return (a * math.copysign(abs(c) ** (2.0 / 3.0), c), EC + b * math.copysign(abs(s_) ** (2.0 / 3.0), s_))
+
+
+def sup_q(x, y, a, b):
+    return (abs(x / a) ** 3 + abs((y - EC) / b) ** 3) ** (1.0 / 3.0)
 
 
 def on_land(p, margin):
     return sample(UP, p[0], p[1]) > 6.5 and math.hypot(p[0], p[1]) < REACH - margin
 
 
+def wall_runs(a, b, margin, step=0.8):
+    """The curve's points on the land and clear of the rim and the gate, in unbroken runs."""
+    n = int(math.pi * max(a, b) / step)
+    runs, run = [], []
+    for k in range(n + 1):
+        t = 0.03 + (math.pi - 0.06) * k / n
+        p = sup(a, b, t)
+        if on_land(p, margin) and abs(t - TG) > GW / 2:
+            run.append(p)
+        elif run:
+            runs.append(run)
+            run = []
+    if run:
+        runs.append(run)
+    return [r for r in runs if len(r) > 3]
+
+
 # ------------------------------------------------------------------ the walls round the town: the inner with its towers and gate, the outer beyond
-GW = 3.6 / ((EA + EB) / 2)                                                        # the gate's gap, as an angle
-inner = [p for p in ellipse_pts(EA, EB, 0.05, math.pi - 0.05) if on_land(p, 4.0)]
-cut_a = [p for p in inner if math.atan2((p[1] - EC) / EB, p[0] / EA) < TG - GW / 2]
-cut_b = [p for p in inner if math.atan2((p[1] - EC) / EB, p[0] / EA) > TG + GW / 2]
-curved_wall(cut_a, 2.0, 3.0, 0.9, 11)
-curved_wall(cut_b, 2.0, 3.0, 0.9, 12)
-outer = [p for p in ellipse_pts(OA, OB, 0.05, math.pi - 0.05) if on_land(p, 6.0)]
-curved_wall([p for p in outer if math.atan2((p[1] - EC) / OB, p[0] / OA) < TG - GW / 2], 1.4, 1.9, 0.7, 13)
-curved_wall([p for p in outer if math.atan2((p[1] - EC) / OB, p[0] / OA) > TG + GW / 2], 1.4, 1.9, 0.7, 14)
+GW = 4.2 / ((EA + EB) / 2)                                                        # the gate's gap, as an angle
+for k, run in enumerate(wall_runs(EA, EB, 4.0)):
+    curved_wall(run, 2.0, 3.0, 0.9, 11 + k)
+for k, run in enumerate(wall_runs(OA, OB, 6.0)):
+    curved_wall(run, 1.4, 1.9, 0.7, 21 + k)
 
 
 def tower(th, w, d, h, seed):
-    """A square tower standing out from the inner wall at angle th, its top broken."""
-    x, y = EA * math.cos(th), EC + EB * math.sin(th)
-    nx, ny = math.cos(th) / EA, math.sin(th) / EB
+    """A square tower standing out from the inner wall at parameter th, its top broken."""
+    x, y = sup(EA, EB, th)
+    nx, ny = x * abs(x) / EA ** 3, (y - EC) * abs(y - EC) / EB ** 3
     L = math.hypot(nx, ny)
     nx, ny = nx / L, ny / L
     g = hg(x + nx * d / 2, y + ny * d / 2) - 0.5
@@ -261,15 +279,14 @@ def tower(th, w, d, h, seed):
     K.relief('stone', x, y, nx, ny, -0.8, 1.0 + d, [(-w / 2, g), (w / 2, g)] + [(w / 2 - w * k / 4, tops[k]) for k in range(5)])
 
 
-for k, th in enumerate((0.62, 0.98, 1.34, 1.72, 2.62, 2.92, TG - GW / 2 - 0.05, TG + GW / 2 + 0.05)):
-    x, y = EA * math.cos(th), EC + EB * math.sin(th)
-    if on_land((x, y), 7.0):
-        tower(th, 4.2, 3.0, 3.6 if k >= 6 else 3.3, 40 + k)
+for k, th in enumerate((0.5, 0.86, 1.22, 1.62, 1.98, 2.68, 2.98, TG - GW / 2 - 0.06, TG + GW / 2 + 0.06)):
+    if on_land(sup(EA, EB, th), 7.5):
+        tower(th, 4.2, 3.0, 3.6 if k >= 7 else 3.3, 40 + k)
 
 
 # ------------------------------------------------------------------ the houses: each round its court, its passage, its rooms and its bathroom
 def inside(x, y):
-    return (x / (EA - 3.5)) ** 2 + ((y - EC) / (EB - 3.5)) ** 2 < 1.0 and sample(UP, x, y) > 7.5 and math.hypot(x, y) < REACH - 7.0
+    return sup_q(x, y, EA - 2.6, EB - 2.6) < 1.0 and sample(UP, x, y) > 7.0 and math.hypot(x, y) < REACH - 6.0
 
 
 TEMPLE_BLOCK = (3, 1)
@@ -279,30 +296,39 @@ for i, (bx0, bx1) in enumerate(BX):
         if (i, j) == TEMPLE_BLOCK:
             continue
         hr = random.Random(100 * i + j)
-        if i == 0:
-            xs = [bx1]
-            while xs[-1] > bx0:
-                xs.append(xs[-1] - hr.uniform(7.0, 9.5))
-            xs = xs[::-1]
-        elif i == len(BX) - 1:
-            xs = [bx0]
-            while xs[-1] < bx1:
-                xs.append(xs[-1] + hr.uniform(7.0, 9.5))
-        else:
-            n = max(1, round((bx1 - bx0) / 8.5))
-            xs = [bx0] + [bx0 + (bx1 - bx0) * (k + hr.uniform(-0.12, 0.12)) / n for k in range(1, n)] + [bx1]
         side = 1 if j == 0 else -1
-        for x0, x1 in zip(xs, xs[1:]):
-            for depth in (by1 - by0, by1 - by0 - 2.5, by1 - by0 - 5.0):
+
+        def fit(x0, x1):
+            for depth in [by1 - by0 - 1.5 * k for k in range(7)]:
                 y0, y1 = (by1 - depth, by1) if j == 0 else (by0, by0 + depth)
-                if depth > 6.0 and all(inside(px, py) for px in (x0, x1) for py in (y0, y1)):
-                    HOUSES.append((i, j, x0, y0, x1, y1, side))
+                if depth > 5.5 and all(inside(px, py) for px in (x0, x1) for py in (y0, y1)):
+                    return (i, j, x0, y0, x1, y1, side)
+            return None
+
+        if i in (0, len(BX) - 1):                                                  # the end blocks: houses out from the street until the wall
+            sgn, edge = (-1, bx1) if i == 0 else (1, bx0)
+            while True:
+                got = None
+                for w in (hr.uniform(7.0, 9.5), 6.0):
+                    got = fit(min(edge, edge + sgn * w), max(edge, edge + sgn * w))
+                    if got:
+                        break
+                if not got:
                     break
+                HOUSES.append(got)
+                edge += sgn * (got[4] - got[2])
+        else:
+            n = max(1, round((bx1 - bx0) / 6.5))
+            xs = [bx0] + [bx0 + (bx1 - bx0) * (k + hr.uniform(-0.1, 0.1)) / n for k in range(1, n)] + [bx1]
+            for x0, x1 in zip(xs, xs[1:]):
+                got = fit(x0, x1)
+                if got:
+                    HOUSES.append(got)
 
 T_OUT, T_IN = 0.55, 0.45
 FLOORS, TUBS = [], []
 done_x = set()
-MAIN = min([h for h in HOUSES if h[5] - h[3] > 10.0], key=lambda h: abs((h[2] + h[4]) / 2 + 9.0) + abs((h[3] + h[5]) / 2 + 1.0))   # the house with the sign of Tanit
+MAIN = min([h for h in HOUSES if h[5] - h[3] > 10.0], key=lambda h: abs((h[2] + h[4]) / 2 + 8.0) + abs((h[3] + h[5]) / 2 + 1.0))   # the house with the sign of Tanit
 for hi_, (i, j, x0, y0, x1, y1, side) in enumerate(HOUSES):
     hr = random.Random(500 + hi_)
     # the party walls across the row, each built once, long enough for both its houses
@@ -344,7 +370,7 @@ for hi_, (i, j, x0, y0, x1, y1, side) in enumerate(HOUSES):
         if k == bath:
             TUBS.append(((ax + bx) / 2, (ay + by) / 2, g, (bx - ax) > (by - ay), hr.random() < 0.5))
     if HOUSES[hi_] == MAIN:
-        SIGN = (door, ys_ - side * 4.3, side)
+        SIGN = (door, ys_ - side * 4.3, side, g)
 
 # ------------------------------------------------------------------ the Temple of the Columns: its court, its two columns, its altar, its cult rooms
 tx0, tx1 = BX[TEMPLE_BLOCK[0]]
@@ -382,8 +408,35 @@ for k, (x, y, g, along_x, flip) in enumerate(TUBS):
     else:
         K.box('tub', x - 0.24, y + o - 0.16, x + 0.24, y + o + 0.16, g + 0.1, g + 0.42)
 # the sign of Tanit, white chips in the pink court just past the entrance passage, its head toward the door
-sx_, sy_, d = SIGN
-gs = hg(sx_, sy_)
+sx_, sy_, d, gs = SIGN
 K.solid('white', [(sx_ - 0.75, sy_ - d * 0.9), (sx_ + 0.75, sy_ - d * 0.9), (sx_, sy_ + d * 0.38)], gs + 0.03, gs + 0.095)
 K.solid('white', [(sx_ - 0.95, sy_ + d * 0.42), (sx_ + 0.95, sy_ + d * 0.42), (sx_ + 0.95, sy_ + d * 0.66), (sx_ - 0.95, sy_ + d * 0.66)], gs + 0.03, gs + 0.1)
 K.solid('white', [(sx_ + 0.42 * math.cos(2 * math.pi * k / 20), sy_ + d * 1.12 + 0.42 * math.sin(2 * math.pi * k / 20)) for k in range(20)], gs + 0.03, gs + 0.105)
+
+# ------------------------------------------------------------------ garrigue and dry grass round the town (scenery.py)
+LANDS = Land(base=lambda x, y: hg(x / S, y / S) * S)
+
+
+def clear_of_town(x, y, r):
+    xm, ym, rm = x / S, y / S, r / S
+    return (sup_q(xm, ym, EA + 4.8 + rm, EB + 4.8 + rm) < 1.0 or abs(sup_q(xm, ym, OA, OB) - 1.0) * 45.0 < 1.1 + rm
+            or sample(ROAD, xm, ym) < 1.7 + rm or sample(UP, xm, ym) < 2.8 + rm)
+
+
+SCRUB = ('#5d7a3b', '#6a8743', '#4f6d35')
+for k, (cx, cy, r) in enumerate(((-27.0, 33.0, 6.0), (21.0, 34.0, 7.0), (37.0, 13.0, 5.0), (-38.0, 9.0, 4.5), (6.0, 39.0, 4.0), (-13.0, 38.0, 4.0))):
+    wood(LANDS, (cx * S, cy * S, r * S), kind='broadleaf', size=1.9 * S, density=1.0, cap=70, seed=60 + k, colours=SCRUB, gaps=0.25, avoid=clear_of_town)
+grass_drifts(LANDS, None, size=0.55 * S, density=0.6, cap=360, seed=41, colours=('#a7a25f', '#b4ab6a', '#98984f'), avoid=clear_of_town)
+
+# ------------------------------------------------------------------ visitors in the streets, at the temple, on the beach
+SPOTS = [(-8.0, -12.0), (-7.4, -2.0), (-8.6, 4.0), (-7.6, 15.0), (-20.6, 2.0), (6.0, -1.0), (6.4, 13.0), (19.0, -2.0), (18.6, 5.0), (0.0, -6.0),
+         (-15.0, -6.2), (13.0, -6.1), (27.0, -6.0), (-3.0, 8.0), (13.0, 8.2), (TD - 1.0, BY[1][0] + 4.0), (TD + 3.0, BY[1][0] + 3.5), (-4.0, -23.5), (11.0, -20.8)]
+K.people([(x, y, hg(x, y)) for x, y in SPOTS], PL.people_scale(exaggerate=1.5), seed=332)
+K.build({'stone': M['kkStone'], 'floor': M['kkFloor'], 'tub': M['kkTub'], 'white': M['kkWhite'], 'stucco': M['kkStucco']}, name='kerkuane')
+
+# turned so the sea and the town's streets look at the camera
+R = Matrix.Rotation(math.radians(-32.0), 4, 'Z')
+for ob in [land] + list(set(bpy.data.objects) - BEFORE):
+    ob.matrix_world = R @ ob.matrix_world
+
+render('kerkuane')

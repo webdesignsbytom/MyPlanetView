@@ -437,6 +437,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'ancient-khuttal-hulbuk',
+    hq: true,
+    name: 'Ancient Khuttal (Hulbuk)',
+    latitude: 37.77889,
+    longitude: 69.55556,
+    maps: ['TJ'],
+    landmark: 'Q18624092',
+    aspect: 1.9507,
+    size: 0.56,
+    anchor: [0.5, 0.4389],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ancient-khuttal-hulbuk-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ancient-khuttal-hulbuk-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'angel-falls',
     hq: true,
     name: 'Angel Falls',
@@ -4351,6 +4367,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/fishermans-bastion-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/fishermans-bastion-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'flemish-beguinages-bruges',
+    hq: true,
+    name: 'Flemish Béguinages (Bruges)',
+    latitude: 51.20167,
+    longitude: 3.22361,
+    maps: ['BE'],
+    landmark: 'Q2528092',
+    aspect: 1.8924,
+    size: 0.577,
+    anchor: [0.5, 0.4553],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/flemish-beguinages-bruges-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/flemish-beguinages-bruges-320.webp', import.meta.url).href,
     },
   },
   {
@@ -8861,6 +8893,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'mount-tai',
+    hq: true,
+    name: 'Mount Tai',
+    latitude: 36.25611,
+    longitude: 117.10111,
+    maps: ['CN'],
+    landmark: 'Q216059',
+    aspect: 1.8268,
+    size: 0.597,
+    anchor: [0.5, 0.4743],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mount-tai-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mount-tai-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'mozambique-island',
     hq: true,
     name: 'Island of Mozambique',
@@ -9187,6 +9235,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/naumburg-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/naumburg-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'naval-port-of-karlskrona',
+    hq: true,
+    name: 'Naval Port of Karlskrona',
+    latitude: 56.1612,
+    longitude: 15.5869,
+    maps: ['SE'],
+    landmark: 'Q15255454',
+    aspect: 2.0452,
+    size: 0.534,
+    anchor: [0.5, 0.4112],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/naval-port-of-karlskrona-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/naval-port-of-karlskrona-320.webp', import.meta.url).href,
     },
   },
   {
@@ -11769,6 +11833,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'sanganeb-and-dungonab-bay-sanganeb',
+    hq: true,
+    name: 'Sanganeb and Dungonab Bay (Sanganeb)',
+    latitude: 19.7333,
+    longitude: 37.4333,
+    maps: ['SD'],
+    landmark: 'Q12217059',
+    aspect: 1.5727,
+    size: 0.694,
+    anchor: [0.5, 0.5473],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sanganeb-and-dungonab-bay-sanganeb-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sanganeb-and-dungonab-bay-sanganeb-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'sangay-national-park',
     hq: true,
     name: 'Sangay National Park',
@@ -12707,6 +12787,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/st-george-bermuda-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/st-george-bermuda-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'st-kilda',
+    hq: true,
+    name: 'St Kilda',
+    latitude: 57.815,
+    longitude: -8.5875,
+    maps: ['GB'],
+    landmark: 'Q166479',
+    aspect: 2,
+    size: 0.546,
+    anchor: [0.5, 0.4244],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/st-kilda-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/st-kilda-320.webp', import.meta.url).href,
     },
   },
   {

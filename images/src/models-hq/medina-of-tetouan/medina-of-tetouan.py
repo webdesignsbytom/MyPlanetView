@@ -361,7 +361,7 @@ HOUSES = []
 
 def try_house(X, Y, w, d, a, gap):
     poly = rect(X, Y, w + gap, d + gap, a)
-    if not all(in_poly(px * S, py * S, MEDINA) and math.hypot(px * S, py * S) < 1.43 for px, py in poly):
+    if not all(in_poly(px * S, py * S, MEDINA) and math.hypot(px * S, py * S) < 1.47 for px, py in poly):
         return False
     if seg_dist(X, Y, WALL_M) < 0.5 * math.hypot(w, d) + 3.5:
         return False
@@ -405,9 +405,15 @@ for q, (qx, qy, qa) in enumerate(SEEDS):
             if try_house(X, Y, w, d, qa, 1.8):
                 i += 1 if two else 0
 tries = 0
-while tries < 16000:
+while tries < 6000:                                     # the front edge: houses turned along the rim, up to it
     tries += 1
-    x, y = rng.uniform(-1.45, 1.35), rng.uniform(-1.45, 0.78)
+    t, rr = rng.uniform(0.0, 2 * math.pi), rng.uniform(1.3, 1.46)
+    x, y = rr * math.cos(t), rr * math.sin(t)
+    if in_poly(x, y, MEDINA):
+        try_house(x / S, y / S, rng.uniform(6.0, 10.0), rng.uniform(6.0, 8.5), t + math.pi / 2, 2.0)
+while tries < 26000:
+    tries += 1
+    x, y = rng.uniform(-1.5, 1.5), rng.uniform(-1.5, 0.8)
     if in_poly(x, y, MEDINA):
         try_house(x / S, y / S, rng.uniform(6.0, 10.0), rng.uniform(6.0, 9.0), 0.45 * nz(x, y, 1.1), 2.2)
 print('TETOUAN houses', len(HOUSES), 'tries', tries)

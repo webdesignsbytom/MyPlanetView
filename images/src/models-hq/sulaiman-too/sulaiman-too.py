@@ -40,11 +40,12 @@ class HPlan(Plan):
         lst.append((q.x, q.y, q.z, w * self.S, h * self.S, (nx * self.c - ny * self.s, nx * self.s + ny * self.c), shape))
 
 
-PL = HPlan(0.004)                                   # the town drawn large so its houses read
+PL = HPlan(0.006)                                   # the town drawn large so its houses read
 S = PL.S
 K = Kit(PL)
 GA = 0.1                                            # the street grid's turn
-BX, BY, SW = 0.26, 0.2, 0.017                       # blocks and half a street, tile units
+BX, BY, SW = 0.39, 0.3, 0.024                       # blocks and half a street, tile units
+RIM_IN = 1.36                                       # the streets and houses stop here; grass and gardens run to the edge
 AVE_J = -3                                          # the main avenue runs along this grid line
 
 
@@ -87,11 +88,11 @@ class Town:
         return z
 
     def pick(self, z, nzv, x, y):
-        if self.path and seg_dist(x, y, self.path) < 0.009:
+        if self.path and seg_dist(x, y, self.path) < 0.0135:
             return self.i_track
         if self.square and abs(x - self.square[0]) < self.square[2] and abs(y - self.square[1]) < self.square[3]:
             return self.i_pave
-        if z > 0.012 or (self.river and not self.river.clear(x, y, 0.012)):
+        if z > 0.012 or math.hypot(x, y) > RIM_IN or (self.river and not self.river.clear(x, y, 0.012)):
             return None
         u, v = to_grid(x, y)
         du = abs(u - BX * round(u / BX))
@@ -110,8 +111,8 @@ class Town:
 
 land = Land(grass=('#839c4c', '#8ea556'))
 town = land.add(Town(land))
-mountain(land, (-0.38, 0.28), radius=0.46, height=0.3, seed=31, snowline=9.0, ribs=6, rock=('#a39886', '#b3a893'), scree='#bdb29e')
-mountain(land, (0.5, 0.36), radius=0.42, height=0.22, seed=50, snowline=9.0, ribs=5, rock=('#a1957f', '#b0a48d'), scree='#bbb09a')
+mountain(land, (-0.38, 0.16), radius=0.5, height=0.5, seed=31, snowline=9.0, ribs=4, rock=('#a89d8a', '#aea38f'), scree='#b8ae9b')
+mountain(land, (0.42, 0.24), radius=0.44, height=0.38, seed=50, snowline=9.0, ribs=4, rock=('#a69a86', '#ab9f8b'), scree='#b6ab97')
 town.river = meander_river(land, [(1.2, 1.25), (1.18, 0.6), (1.22, 0.0), (1.12, -0.6), (0.98, -1.35)], width=0.07, wiggle=0.6, seed=9,
                            bar='pebble', reeds=50, colour='#4f8a8a')
 
@@ -131,11 +132,11 @@ FX, FY = TX, fy - 0.03
 PATH = [(FX, FY)]
 for k in range(1, 8):
     t = k / 8
-    PATH.append((TX + (0.075 if k % 2 else -0.075) * (1.0 - t), FY + (TY - 0.035 - FY) * t))
-PATH.append((TX, TY - 0.035))
+    PATH.append((TX + (0.09 if k % 2 else -0.09) * (1.0 - t), FY + (TY - 0.07 - FY) * t))
+PATH.append((TX, TY - 0.07))
 town.path = PATH
 SQX, SQY = TX, FY - 0.08
-town.square = (SQX, SQY, 0.11, 0.075)
+town.square = (SQX, SQY, 0.15, 0.1)
 print('SULAIMAN summit', round(TX, 3), round(TY, 3), round(TOPZ, 3), 'foot', round(FY, 3))
 land.build()
 
@@ -151,19 +152,27 @@ def footing(X, Y, th, w, d):
 
 
 # ------------------------------------------------------------------ Babur's House on the summit
-BH = (TX / S, (TY - 0.012) / S)
-z, zlo = footing(BH[0], BH[1], 0.0, 13.0, 9.0)
-PL.set(BH[0], BH[1], 0.0, z)
-K.box('rockBase', -7.5, -5.5, 7.5, 5.5, zlo - z - 1.5, 0.0)
-K.box('shrine', -6.0, -4.0, 6.0, 4.0, 0.0, 4.6)
+SB = S * 1.75                                       # the shrine drawn larger still, so it shows on the summit
+PLB = HPlan(SB)
+KB = Kit(PLB)
+BX0, BY0 = TX / SB, (TY - 0.02) / SB
+zs = [land.z((BX0 + u) * SB, (BY0 + v) * SB) / SB for u in (-6.5, 0.0, 6.5) for v in (-4.5, 0.0, 4.5)]
+z, zlo = max(zs), min(zs)
+PLB.set(BX0, BY0, 0.0, z)
+KB.box('rockBase', -7.5, -5.5, 7.5, 5.5, zlo - z - 1.5, 0.0)
+KB.box('shrine', -6.0, -4.0, 6.0, 4.0, 0.0, 4.6)
 for x0, y0, x1, y1 in ((-6.0, -4.0, 6.0, -3.6), (-6.0, 3.6, 6.0, 4.0), (-6.0, -4.0, -5.6, 4.0), (5.6, -4.0, 6.0, 4.0)):
-    K.box('shrine', x0, y0, x1, y1, 4.6, 5.3)
-K.box('shrineRoof', -5.6, -3.6, 5.6, 3.6, 4.6, 4.7)
-K.box('shrine', -2.0, -4.8, 2.0, -4.0, 0.0, 5.9)
-K.opening('dark', 0.0, -4.8, 0.0, 2.2, 3.6, 0.0, -1.0, 'pointed', 0.25)
+    KB.box('shrine', x0, y0, x1, y1, 4.6, 5.3)
+KB.box('shrineRoof', -5.6, -3.6, 5.6, 3.6, 4.6, 4.7)
+KB.box('shrine', -2.0, -4.8, 2.0, -4.0, 0.0, 5.9)
+KB.opening('dark', 0.0, -4.8, 0.0, 2.2, 3.6, 0.0, -1.0, 'pointed', 0.25)
 for x in (-4.2, 4.2):
-    K.opening('dark', x, -4.0, 1.4, 0.9, 1.6, 0.0, -1.0, 'pointed', 0.15)
-PL.set()
+    KB.opening('dark', x, -4.0, 1.4, 0.9, 1.6, 0.0, -1.0, 'pointed', 0.15)
+PLB.set()
+KB.build({'rockBase': material('suRockBase', '#ab9f8b', 0.95, vary='#a0947f', vary_scale=40.0, bump=0.4, bump_scale=300.0),
+          'shrine': cavity(material('suShrine', '#f6f4ee', 0.8, vary='#eeebe3', vary_scale=40.0), 0.02, 0.5),
+          'shrineRoof': material('suShrineRoof', '#d8d2c6', 0.9),
+          'dark': material('suShrineDark', '#2e2a27', 0.95)}, name='bh')
 
 # ------------------------------------------------------------------ the Rabat Abdullah Khan mosque on its square at the foot
 M['suDomeTile'] = material('suDomeTile', '#2f9aa0', 0.3, bump=0.2, bump_scale=900.0, coat=0.5)
@@ -186,7 +195,7 @@ mz = gz(MX - 11.0, MY + 8.0)
 lathe('suMinaret', M['suBrickM'], [(2.3 * S, -1.0 * S), (2.0 * S, 18.0 * S), (2.6 * S, 18.6 * S), (2.6 * S, 20.0 * S), (1.7 * S, 20.0 * S),
                                     (1.6 * S, 23.0 * S), (0.0, 25.0 * S)], PL.p(MX - 11.0, MY + 8.0, mz), segs=24)
 lathe('suMinaretBand', M['suDomeTile'], [(2.12 * S, 14.0 * S), (2.08 * S, 16.0 * S), (0.0, 16.0 * S)], PL.p(MX - 11.0, MY + 8.0, mz), segs=24)
-RES = [(SQX, SQY, 0.12, 0.085)]
+RES = [(SQX, SQY, 0.16, 0.11)]
 
 # ------------------------------------------------------------------ the town: Soviet blocks on the avenue, houses in their gardens
 WALLS = ['wallWhite'] * 4 + ['wallCream'] * 3 + ['wallBlue'] * 2 + ['wallYellow'] * 2
@@ -217,7 +226,7 @@ for i in range(-7, 7):
             vv = v1 - 7.0 * S if j == AVE_J - 1 else v0 + 7.0 * S
             L = (u1 - u0) - 8.0 * S
             cx, cy = from_grid((u0 + u1) / 2, vv)
-            if flat_ok(cx, cy, L, 12.0 * S, GA, 1.38):
+            if flat_ok(cx, cy, L, 12.0 * S, GA, RIM_IN):
                 X, Y = cx / S, cy / S
                 z, zlo = footing(X, Y, GA, L / S, 12.0)
                 PL.set(X, Y, GA, z)
@@ -243,7 +252,7 @@ for i in range(-7, 7):
                 w, d = pw - rng.uniform(3.5, 6.0) * S, rng.uniform(8.0, 10.5) * S
                 vc = vfront - front * (rng.uniform(1.5, 3.0) * S + d / 2)
                 cx, cy = from_grid(u + pw / 2, vc)
-                if flat_ok(cx, cy, w, d, GA, 1.4):
+                if flat_ok(cx, cy, w, d, GA, RIM_IN):
                     HOUSES.append((cx / S, cy / S, w / S, d / S, front))
                 u += pw
         BLOCKS += 1
@@ -277,7 +286,7 @@ def avoid(x, y, r):
         any(abs(x - rx) < rw + r and abs(y - ry) < rh + r for rx, ry, rw, rh in RES)
 
 
-wood(land, garden, kind='broadleaf', size=0.03, density=1.2, cap=520, seed=17, avoid=avoid)
+wood(land, garden, kind='broadleaf', size=0.04, density=1.25, cap=700, seed=17, avoid=avoid)
 
 
 def foot_park(x, y):
@@ -287,7 +296,7 @@ def foot_park(x, y):
     return 0.2 + 0.4 * nz(x, y, 4.0, 1.3)
 
 
-wood(land, foot_park, kind='broadleaf', size=0.034, density=1.0, cap=140, seed=18, avoid=avoid)
+wood(land, foot_park, kind='broadleaf', size=0.042, density=1.0, cap=180, seed=18, avoid=avoid)
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = [((x + rng.uniform(-0.006, 0.006)) / S, (y + rng.uniform(-0.006, 0.006)) / S) for x, y in PATH[1:-1] for k in range(2)]
@@ -295,10 +304,7 @@ spots += [((SQX + rng.uniform(-0.09, 0.09)) / S, (SQY - rng.uniform(0.02, 0.065)
 spots += [((TX + rng.uniform(-0.02, 0.02)) / S, (TY - 0.035 + rng.uniform(-0.01, 0.0)) / S) for k in range(4)]
 K.people([(x, y, gz(x, y)) for x, y in spots], SC, seed=41)
 
-K.build({'rockBase': material('suRockBase', '#a89c88', 0.95, vary='#9d917d', vary_scale=40.0, bump=0.4, bump_scale=300.0),
-         'shrine': cavity(material('suShrine', '#f4f2ec', 0.8, vary='#ece9e1', vary_scale=40.0), 0.02, 0.5),
-         'shrineRoof': material('suShrineRoof', '#d8d2c6', 0.9),
-         'brick': cavity(rubble('suBrick', '#c9a476', '#b8946a', 0.25, 0.08, S, vary='#bf9a6c'), 0.02, 0.5),
+K.build({'brick': cavity(rubble('suBrick', '#c9a476', '#b8946a', 0.25, 0.08, S, vary='#bf9a6c'), 0.02, 0.5),
          'brickTrim': material('suBrickTrim', '#b8936a', 0.85),
          'turq': material('suTurq', '#2f9aa0', 0.35, coat=0.4),
          'panel': cavity(material('suPanel', '#d9d4c8', 0.85, vary='#cfc9bc', vary_scale=40.0), 0.02, 0.5),

@@ -393,7 +393,12 @@ def behind(x, y):
 
 
 PINES = ('#3d5f2d', '#476b33', '#32522a')
-wood(land, lambda x, y: (behind(x, y) - 0.1) / 0.25, kind='broadleaf', size=0.075, density=1.4, cap=90, seed=7, colours=PINES, gaps=0.45)
+def pine_mask(x, y):
+    """The umbrella pines in a few big clumps, none standing alone in the open grass."""
+    return min((nz(x * 2.6, y * 2.6, 6.1) - 0.1) * 7.0, (behind(x, y) - 0.12) / 0.25)
+
+
+wood(land, pine_mask, kind='broadleaf', size=0.08, density=2.0, cap=110, seed=7, colours=PINES, gaps=0.1, edge=0.0)
 grass_drifts(land, lambda x, y: (behind(x, y) - 0.04) / 0.25, size=0.024, cap=200, seed=11, colours=('#a39a55', '#b3a862', '#8e9150'))
 
 render('tipasa')

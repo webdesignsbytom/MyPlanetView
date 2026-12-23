@@ -188,6 +188,8 @@ const OVERRIDES = Object.freeze({
   'rocas-of-sao-tome-and-principe': 'countryside',
   'sangha-trinational-dzanga-ndoki': 'wildlife',
   'stevns-klint': 'island',
+  'naval-port-of-karlskrona': 'castle',
+  'st-kilda': 'island',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

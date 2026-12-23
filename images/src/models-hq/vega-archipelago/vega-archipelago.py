@@ -272,10 +272,11 @@ hay_rack(-1.0, 8.0, 25.5)
 SPOTS += [(4.0, 24.0, gz(4.0, 24.0))]
 
 WOOLS, HEADS = [], []
-n_sheep = 0
-while n_sheep < 7:
-    x, y = rng.uniform(9.0, 18.0), rng.uniform(20.0, 25.0)
-    if PL.r(x, y) < PL.reach - 2.5 and all(math.hypot(x - tx, y - ty) > tr + 1.2 for tx, ty, tr in TAKEN):
+n_sheep, tries = 0, 0
+while n_sheep < 7 and tries < 600:
+    x, y = rng.uniform(8.0, 18.0), rng.uniform(17.5, 26.0)
+    tries += 1
+    if PL.r(x, y) < PL.reach - 2.5 and all(math.hypot(x - tx, y - ty) > tr + 0.8 for tx, ty, tr in TAKEN):
         a = rng.uniform(0.0, 2 * math.pi)
         z = gz(x, y, 0.8)
         WOOLS.append((PL.p(x, y, z + 0.7), 0.72 * S, 0.8))
