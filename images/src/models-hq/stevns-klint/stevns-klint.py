@@ -19,7 +19,7 @@ from scenery import RIM_IN
 import numpy as np
 
 setup(base=False)
-S = 0.025
+S = 0.03                                          # the church a fifth bigger than its preview, so it reads
 PC = Plan(S)                                      # the church in its own metres (x east along its axis, y north), turned and set on the brink later
 KC = Kit(PC)
 PW = Plan(S)                                      # the churchyard round it, in the tile's metres
@@ -321,7 +321,7 @@ walls(-9.0, -4.8, 9.0, 4.8, 6.4)
 KC.prism_x('roof', -9.0, 8.55, coursed_profile(-5.5, 5.5, 6.2, 0.0, 12.0, 7, lip=0.15))
 KC.prism_x('wall', -9.3, -8.7, [(-4.8, 6.3), (4.8, 6.3), (0.0, 11.4)])
 KC.box('wall', 8.55, -4.8, 9.0, 4.8, 6.0, 7.0)
-KC.stepped_gable('wall', 9.0, -4.8, 9.0, 4.8, 7.0, 7.3, steps=5, d0=-0.45, d1=0.25, coping='roof')
+KC.stepped_gable('wall', 9.0, -4.8, 9.0, 4.8, 7.0, 7.3, steps=5, d0=-0.45, d1=0.25, coping='stone')
 KC.relief('stone', 9.0, 0.0, 1.0, 0.0, -0.1, 0.06, KC.arch_band(4.6, 5.4, 3.8, 4.8, 'round'))
 KC.window(9.0, 0.0, 7.8, 0.7, 1.3, 1.0, 0.0, shape='round', frame='trim', glass='glass', sill=True, bars=False)
 for x in (-7.6, 1.2, 4.6, 7.6):
@@ -333,8 +333,8 @@ walls(-16.8, -3.9, -9.0, 3.9, 15.0)
 KC.prism_y('roof', -3.45, 3.45, coursed_profile(-17.3, -8.5, 14.8, -12.9, 19.0, 6, lip=0.15))
 for s in (-1.0, 1.0):
     KC.box('wall', -16.8, s * 3.9, -9.0, s * 3.45, 14.8, 15.5)
-KC.stepped_gable('wall', -16.8, -3.9, -9.0, -3.9, 15.5, 5.3, steps=4, d0=-0.45, d1=0.25, coping='roof')
-KC.stepped_gable('wall', -9.0, 3.9, -16.8, 3.9, 15.5, 5.3, steps=4, d0=-0.45, d1=0.25, coping='roof')
+KC.stepped_gable('wall', -16.8, -3.9, -9.0, -3.9, 15.5, 5.3, steps=4, d0=-0.45, d1=0.25, coping='stone')
+KC.stepped_gable('wall', -9.0, 3.9, -16.8, 3.9, 15.5, 5.3, steps=4, d0=-0.45, d1=0.25, coping='stone')
 for nx, ny, cx, cy in ((0.0, -1.0, -12.9, -3.9), (0.0, 1.0, -12.9, 3.9), (-1.0, 0.0, -16.8, 0.0), (1.0, 0.0, -9.0, 0.0)):
     for d in (-0.75, 0.75):
         KC.opening('shade', cx - ny * d, cy + nx * d, 12.4, 0.8, 1.8, nx, ny, 'round', 0.3)
@@ -346,7 +346,7 @@ for z in (4.0, 8.2):
 walls(-6.0, -9.2, -1.5, -4.8, 2.9)
 KC.prism_y('roof', -8.75, -4.8, coursed_profile(-6.5, -1.0, 2.8, -3.75, 5.2, 4, lip=0.12))
 KC.box('wall', -6.0, -9.2, -1.5, -8.75, 2.7, 3.4)
-KC.stepped_gable('wall', -6.0, -9.2, -1.5, -9.2, 3.4, 3.2, steps=3, d0=-0.45, d1=0.25, coping='roof')
+KC.stepped_gable('wall', -6.0, -9.2, -1.5, -9.2, 3.4, 3.2, steps=3, d0=-0.45, d1=0.25, coping='stone')
 KC.opening('door', -3.75, -9.2, 0.0, 1.3, 2.3, 0.0, -1.0, 'round', 0.3)
 KC.relief('trim', -3.75, -9.2, 0.0, -1.0, -0.1, 0.2, KC.arch_band(2.0, 2.75, 1.3, 2.3, 'round'))
 
@@ -427,14 +427,14 @@ for (va, oka), (vb, okb) in zip(posts, posts[1:]):
 
 spots = [at(u, v) for u, v in ((11.0, -2.6), (11.4, 0.8), (10.6, 3.2), (-3.6, -12.2), (-12.0, -11.4), (-20.0, -22.6), (-7.0, -6.2))]
 KW.people(spots, PW.people_scale(1.5), seed=1614152)
-KW.build({'yardwall': WASH, 'cope': TILE, 'trim': TRIM, 'grave': GRAVE, 'granite': GRANITE, 'rail': RAILM, 'dark': SHADE}, 'stYard')
+KW.build({'yardwall': WASH, 'cope': STONE, 'trim': TRIM, 'grave': GRAVE, 'granite': GRANITE, 'rail': RAILM, 'dark': SHADE}, 'stYard')
 
 # ------------------------------------------------------------------ lime trees in the churchyard, beech woods and meadow behind
 BEECH = ('#4f7f34', '#5d8c3b', '#43702c')
 for tu, tv in TREES:
     wood(land, (*tile(tu, tv), 0.1), kind='broadleaf', size=0.07, density=1.0, cap=3, seed=int(40 + tu), colours=BEECH, gaps=0.0)
-wood(land, lambda x, y: min((behind(x, y) - 0.14) / 0.3, (yard_out(x, y) - 3.0) / 12.0), kind='broadleaf', size=0.06, density=1.0,
-     cap=260, seed=5, colours=BEECH, gaps=0.35)
+wood(land, lambda x, y: min((behind(x, y) - 0.14) / 0.3, (yard_out(x, y) - 3.0) / 12.0), kind='broadleaf', size=0.06, density=1.6,
+     cap=380, seed=5, colours=BEECH, gaps=0.2)   # dense, so the trees stand in tight clumps
 grass_drifts(land, lambda x, y: min((behind(x, y) - 0.06) / 0.3, (yard_out(x, y) - 1.0) / 8.0), size=0.022, cap=160, seed=9)
 
 render('stevns-klint')

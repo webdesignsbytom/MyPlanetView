@@ -41,17 +41,17 @@ def rect(a0, a1, b0, b1):
 
 
 # ------------------------------------------------------------------ the hillside, in metres above G
-FOOT, CREST, TOP = -17.0, 21.0, 22.0                                  # where the slope starts and ends, the crest's height
+FOOT, CREST, TOP = -17.0, 20.0, 19.0                                  # where the slope starts and ends, the crest's height
 
 
 def H(a, b):
     t = sst(FOOT, CREST, b + 1.5 * mnoise.noise(Vector((a * 0.06, 0.3, 1.7))))
     h = TOP * t + 0.25 * mnoise.noise(Vector((a * 0.15, b * 0.15, 3.3)))
-    return max(0.0, h) * (1.0 - sst(39.0, 44.4, math.hypot(a, b)))
+    return max(0.0, h) * (1.0 - sst(27.0, 43.0, math.hypot(a, b)))           # the hill rounded off well inside the rim
 
 
 # ------------------------------------------------------------------ lanes: cobbled, climbing between the houses
-LANES = [(-21.0, 1.6), (-3.0, 1.6), (15.0, 1.6)]                      # (a, half-width), from the walk to the walls
+LANES = [(-12.0, 1.2), (10.0, 1.2)]                      # (a, half-width), from the walk to the walls
 WALK = (-24.5, -18.0)                                                 # the riverside walk, between these b
 
 
@@ -90,11 +90,12 @@ land = Land(base=lambda x, y: H(*plan(x / S, y / S)) * S, grass=('#6f9842', '#79
 land.add(Paving(land))
 P2t = lambda a, b: (P2(a, b)[0] * S, P2(a, b)[1] * S)
 meander_river(land, [P2t(-24.0, -33.0), P2t(0.0, -33.8), P2t(24.0, -33.3)], width=0.44, depth=0.035, level=-0.026, wiggle=0.15, seed=2712,
-              bar='pebble', reeds=30, riffles=0, colour='#4f8a86')
+              bar='pebble', reeds=0, riffles=0, colour='#4f8a86')
 land.build()
 
 # ------------------------------------------------------------------ materials
 M['brWhite'] = cavity(material('brWhite', '#f1ede3', 0.88, vary='#e7e2d5', vary_scale=1.0 / (3.0 * S)), 0.03, 0.6)
+M['brCream'] = cavity(material('brCream', '#efe4cc', 0.88, vary='#e6dac0', vary_scale=1.0 / (3.0 * S)), 0.03, 0.6)
 M['brStone'] = cavity(material('brStone', '#b3a58c', 0.9, vary='#a6977d', vary_scale=1.0 / (0.7 * S), bump=0.4, bump_scale=1.0 / (0.15 * S)), 0.03, 0.55)
 M['brTile'] = material('brTile', '#a8573a', 0.85, vary='#954c33', vary_scale=1.0 / (1.2 * S), bump=0.4, bump_scale=1.0 / (0.12 * S))
 M['brWood'] = material('brWood', '#4e3623', 0.8, vary='#432e1e', vary_scale=1.0 / (0.4 * S))
@@ -114,7 +115,7 @@ def house(a0, a1, b0, D, h):
     top = zf + h
     poly = rect(a0, a1, b0, b1)
     K.solid('stone', poly, min(zs) - 0.8, zf + 2.6)
-    K.solid('white', poly, zf + 2.6, top)
+    K.solid(('white', 'cream', 'white')[int(abs(a0) * 3.7 + b0) % 3], poly, zf + 2.6, top)   # off-white and cream walls
     K.band('wood', poly, zf + 2.6, zf + 2.85, 0.15)
     nfx, nfy = N2(0.0, -1.0)
     W = a1 - a0
@@ -139,35 +140,32 @@ def house(a0, a1, b0, D, h):
 
 
 BLOCKS = []
-ROWS = [(-15.5, 7.0), (-8.5, 6.5), (-1.5, 6.5), (5.5, 6.0), (12.0, 5.5)]
+ROWS = [(-15.5, 4.8), (-10.0, 4.8), (-4.5, 4.8), (1.0, 4.8), (6.5, 4.6), (12.0, 4.6)]
 for i, (rb, D) in enumerate(ROWS):
-    a = -40.0 + rng.uniform(0.0, 3.0)
+    a = -40.0 + rng.uniform(0.0, 2.0)
     while a < 40.0:
-        W = rng.uniform(6.5, 9.0)
+        W = rng.uniform(5.8, 8.2)
         a1 = a + W
-        b0 = rb + rng.uniform(-0.8, 0.8)
+        b0 = rb + rng.uniform(-0.3, 0.3)
         mid = (a + a1) / 2
-        ok = all(math.hypot(*P2(ca, cb)) < 41.0 for ca in (a, a1) for cb in (b0 - 1.0, b0 + D + 0.7))
-        ok = ok and all(abs(mid - la) > W / 2 + hw + 1.6 for la, hw in LANES)
+        ok = all(math.hypot(*P2(ca, cb)) < 40.5 for ca in (a, a1) for cb in (b0 - 1.0, b0 + D + 0.7))
+        ok = ok and all(abs(mid - la) > W / 2 + hw + 1.2 for la, hw in LANES) and not (a < -22.0 and b0 < -6.0)
         if ok:
-            BLOCKS.append(house(a, a1, b0, D, rng.choice((6.4, 7.6, 8.4, 9.0))))
-        a = a1 + rng.uniform(0.6, 1.8)
+            BLOCKS.append(house(a, a1, b0, D, rng.choice((6.0, 6.6, 7.2, 7.6))))
+        a = a1 + rng.uniform(0.3, 0.8)
 
 # ------------------------------------------------------------------ the castle's walls along the crest, with round towers
 WALL_B = CREST + 2.5
-for k in range(16):
-    a0, a1 = -30.0 + 60.0 * k / 16, -30.0 + 60.0 * (k + 1) / 16
-    if math.hypot(*P2(a1, WALL_B + 1.0)) > 41.5 or math.hypot(*P2(a0, WALL_B + 1.0)) > 41.5:
-        continue
-    zg = min(H(a0, WALL_B), H(a1, WALL_B), H(a0, WALL_B + 1.4), H(a1, WALL_B + 1.4))
-    K.solid('wall', rect(a0, a1 + 0.02, WALL_B, WALL_B + 1.4), zg - 1.0, TOP + 5.0 + 0.4 * math.sin(k * 1.7))
-for j, a in enumerate((-24.0, -9.0, 6.0, 21.0)):
+for k in range(12):
+    a0, a1 = -24.0 + 48.0 * k / 12, -24.0 + 48.0 * (k + 1) / 12
+    zs = [H(a0, WALL_B), H(a1, WALL_B), H(a0, WALL_B + 1.4), H(a1, WALL_B + 1.4)]
+    K.solid('wall', rect(a0, a1 + 0.02, WALL_B, WALL_B + 1.4), min(zs) - 1.0, max(zs) + 5.0 + 0.4 * math.sin(k * 1.7))
+for j, a in enumerate((-24.0, -8.0, 8.0, 24.0)):
     x, y = P2(a, WALL_B + 0.7)
-    if math.hypot(x, y) < 38.5:
-        zg = H(a, WALL_B + 0.7) - 1.2
-        cylinder(f'tower{j}', M['brWall'], 2.6 * S, (TOP + 7.0 - zg) * S, PL.p(x, y, zg), segs=40)
-        K.merlons([P2(a + 2.4 * math.cos(2 * math.pi * k / 10), WALL_B + 0.7 + 2.4 * math.sin(2 * math.pi * k / 10)) for k in range(10)], TOP + 7.0,
-                  closed=True, w=0.9, h=0.9, step=1.6, depth=0.5, role='wall')
+    zg = H(a, WALL_B + 0.7) - 1.2
+    cylinder(f'tower{j}', M['brWall'], 2.6 * S, 8.4 * S, PL.p(x, y, zg), segs=40)
+    K.merlons([P2(a + 2.4 * math.cos(2 * math.pi * k / 10), WALL_B + 0.7 + 2.4 * math.sin(2 * math.pi * k / 10)) for k in range(10)], zg + 8.4,
+              closed=True, w=0.9, h=0.9, step=1.6, depth=0.5, role='wall')
 
 # ------------------------------------------------------------------ the Lead Mosque at the foot: its hall, grey dome, portico and pencil minaret
 MA, MB = -31.0, -13.0
@@ -202,10 +200,10 @@ def built(x, y, r):
         return True
     if MA - 5.5 - g < a < NA + 1.5 + g and MB - 8.5 - g < b < MB + 5.5 + g:
         return True
-    return WALL_B - 3.0 - g < b < WALL_B + 1.8 + g and abs(a) < 32.0
+    return WALL_B - 3.0 - g < b < WALL_B + 1.8 + g and abs(a) < 27.0
 
 
-wood(land, None, kind='broadleaf', size=0.085, density=0.9, cap=80, seed=2713, gaps=0.3, avoid=built, colours=('#3f7735', '#4b873c', '#36692f'))
+wood(land, lambda x, y: 1.0 if (plan(x / S, y / S)[1] > CREST - 3.0 or abs(plan(x / S, y / S)[0]) > 31.0) else -1.0, kind='broadleaf', size=0.085, density=0.9, cap=60, seed=2713, gaps=0.3, avoid=built, colours=('#3f7735', '#4b873c', '#36692f'))
 grass_drifts(land, None, size=0.026, density=0.5, cap=120, seed=2714, colours=('#6a9440', '#77a048', '#5f8a3a'), avoid=built)
 
 SPOTS = []
@@ -223,6 +221,6 @@ for _ in range(4000):
     SPOTS.append((x, y, H(a, b)))
 K.people(SPOTS, PL.people_scale(1.5), seed=2715)
 
-K.build({'white': M['brWhite'], 'stone': M['brStone'], 'tile': M['brTile'], 'wood': M['brWood'], 'glass': M['brGlass'], 'door': M['brDoor'],
+K.build({'white': M['brWhite'], 'cream': M['brCream'], 'stone': M['brStone'], 'tile': M['brTile'], 'wood': M['brWood'], 'glass': M['brGlass'], 'door': M['brDoor'],
          'wall': M['brWall']})
 render('berat-and-gjirokaster-berat')

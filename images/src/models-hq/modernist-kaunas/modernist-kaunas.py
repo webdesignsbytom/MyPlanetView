@@ -163,11 +163,12 @@ def try_villa(cx, cy, a, w, d):
         return
     if near_road(cx, cy, 0.5 * min(w, d) + 2.0):
         return
-    if any(math.hypot(cx - ox, cy - oy) < R + oR - 2.0 for ox, oy, oa, ow, od, oR in VILLAS):
+    if any(math.hypot(cx - ox, cy - oy) < 0.5 * (math.hypot(w, d) + math.hypot(ow, od)) + 4.0 for ox, oy, oa, ow, od, oR in VILLAS):
         return
     VILLAS.append((cx, cy, a, w, d, R))
 
 
+CAND = []
 for line in ROADS:
     for side in (-1.0, 1.0):
         s_ = rng.uniform(0.0, 10.0)
@@ -178,9 +179,12 @@ for line in ROADS:
                 w, d = rng.uniform(11.0, 15.0), rng.uniform(9.0, 12.0)
                 nx, ny = -ty * side, tx * side
                 off = 3.5 + 7.0 + d / 2
-                try_villa(ax + tx * s_ + nx * off, ay + ty * s_ + ny * off, math.atan2(ty, tx) + (0.0 if side > 0 else math.pi), w, d)
-                s_ += w + rng.uniform(16.0, 24.0)
+                CAND.append((ax + tx * s_ + nx * off, ay + ty * s_ + ny * off, math.atan2(ty, tx) + (0.0 if side > 0 else math.pi), w, d))
+                s_ += w + rng.uniform(8.0, 12.0)
             s_ -= l
+rng.shuffle(CAND)                                    # every street gets its share before the cap
+for c in CAND:
+    try_villa(*c)
 print('KAUNAS villas', len(VILLAS))
 
 VW = ['#f2efe7', '#efe2c2', '#e6c88e', '#c9d4dc', '#e9d6c9', '#d8dfd0']

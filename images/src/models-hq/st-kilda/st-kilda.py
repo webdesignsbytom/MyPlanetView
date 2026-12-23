@@ -41,11 +41,11 @@ class HPlan(Plan):
         lst.append((q.x, q.y, q.z, w * self.S, h * self.S, (nx * self.c - ny * self.s, nx * self.s + ny * self.c), shape))
 
 
-PL = HPlan(0.0055)                                  # the buildings, drawn a little large so the street reads
+PL = HPlan(0.006)                                  # the buildings, drawn a little large so the street reads
 S = PL.S
 K = Kit(PL)
 SEA = -0.02                                         # the bay, tile units
-ARC = (0.0, -1.25)                                  # the street's curve: centre and radius
+ARC = (0.0, -1.4)                                  # the street's curve: centre and radius
 R_ST, R_DYKE = 1.08, 1.55
 
 
@@ -54,7 +54,7 @@ def nz(x, y, f=1.0, s=0.37):
 
 
 def shore(x):
-    return -0.6 + 0.2 * (x / 1.2) ** 2 + 0.025 * nz(x, 0.0, 3.0)
+    return -0.75 + 0.2 * (x / 1.2) ** 2 + 0.025 * nz(x, 0.0, 3.0)
 
 
 PEAKS = [(0.3, 0.85, 0.42, 0.42), (1.05, 0.15, 0.3, 0.3), (-0.6, 0.78, 0.34, 0.38), (-1.1, 0.12, 0.16, 0.25)]
@@ -96,8 +96,8 @@ class Bay:
         l.new(tex.outputs['Fac'], mix.inputs[0])
         l.new(sep.outputs['Y'], mix.inputs[2])
         mr = n.new('ShaderNodeMapRange')
-        mr.inputs['From Min'].default_value = -1.45
-        mr.inputs['From Max'].default_value = -0.5
+        mr.inputs['From Min'].default_value = -1.5
+        mr.inputs['From Max'].default_value = -0.7
         l.new(mix.outputs['Value'], mr.inputs['Value'])
         ramp = n.new('ShaderNodeValToRGB')
         ramp.color_ramp.elements[0].position = 0.1
@@ -118,7 +118,7 @@ class Bay:
         d = y - shore(x)
         if d < 0.05 + 0.015 * nz(x, y, 9.0):
             return self.i_beach
-        if abs(math.hypot(x - ARC[0], y - ARC[1]) - R_ST) < 0.012 and abs(x) < 0.62:
+        if abs(math.hypot(x - ARC[0], y - ARC[1]) - R_ST) < 0.012 and abs(x) < 0.7:
             return self.i_track
         return None
 
@@ -142,8 +142,15 @@ def on_arc(a, rr):
     return ARC[0] + rr * math.cos(a), ARC[1] + rr * math.sin(a)
 
 
+def footing(X, Y, th, w, d):
+    """The highest and lowest ground under a footprint w x d metres turned th at (X, Y)."""
+    c, s_ = math.cos(th), math.sin(th)
+    zs = [gz(X + u * c - v * s_, Y + u * s_ + v * c) for u in (-w / 2, 0.0, w / 2) for v in (-d / 2, d / 2)]
+    return max(zs), min(zs)
+
+
 # ------------------------------------------------------------------ the street: cottages, blackhouses, church and manse
-A0, A1 = math.radians(63.0), math.radians(117.0)
+A0, A1 = math.radians(55.0), math.radians(125.0)
 N = 16
 SPOTS = []
 for k in range(N):
@@ -151,7 +158,7 @@ for k in range(N):
     x, y = on_arc(a, R_ST + 0.012 + 0.016)
     X, Y = x / S, y / S
     th = a - math.pi / 2
-    z = max(gz(X + u * math.cos(th), Y + u * math.sin(th)) for u in (-5.0, 0.0, 5.0))
+    z, zlo = footing(X, Y, th, 10.0, 5.5)
     PL.set(X, Y, th, z)
     roofed = k in (2, 5, 6, 9, 12, 14)
     if roofed:
@@ -164,7 +171,7 @@ for k in range(N):
             K.prism_x('stone', x0, x1, [(-2.75, 2.4), (2.75, 2.4), (0.0, 4.6)])
         K.opening('dark', -1.5, -2.75, 0.0, 1.0, 1.9, 0.0, -1.0, 'rect', 0.7)
         K.opening('dark', 1.8, -2.75, 0.8, 0.8, 0.9, 0.0, -1.0, 'rect', 0.7)
-    K.box('stone', -5.0, -2.75, 5.0, 2.75, z - z - 1.2, 0.0)
+    K.box('stone', -5.0, -2.75, 5.0, 2.75, zlo - z - 0.6, 0.0)
     for cx_ in (-4.7, 4.7):
         K.chimney(cx_, 0.0, 3.6 if roofed else 3.2, 1.6, w=0.8, role='stone', cap='stoneTrim')
     if k < N - 1:                                      # a blackhouse behind, between this cottage and the next
@@ -180,25 +187,26 @@ for k in range(N):
     SPOTS.append((X, Y, a))
 PL.set()
 # the church and the manse at the east end, the feather store and the jetty by the shore
-for (a, rr, w, d, h, wall, roof) in ((math.radians(57.5), R_ST + 0.06, 14.0, 7.0, 3.6, 'harl', 'felt'), (math.radians(53.0), R_ST + 0.05, 10.0, 7.0, 5.2, 'harl', 'zinc')):
+for (a, rr, w, d, h, wall, roof) in ((math.radians(50.5), R_ST + 0.05, 14.0, 7.0, 3.6, 'harl', 'felt'), (math.radians(47.0), R_ST + 0.13, 10.0, 7.0, 5.2, 'harl', 'zinc')):
     x, y = on_arc(a, rr)
     X, Y = x / S, y / S
     th = a - math.pi / 2
-    z = max(gz(X + u * math.cos(th), Y + u * math.sin(th)) for u in (-w / 2, 0.0, w / 2))
+    z, zlo = footing(X, Y, th, w, d)
     PL.set(X, Y, th, z)
     K.house(-w / 2, -d / 2, w / 2, d / 2, h, wall, roof=roof, trim='stoneTrim', front=(0.0, -1.0), roof_kind='gable', door='door', glass='glass')
-    K.box(wall, -w / 2, -d / 2, w / 2, d / 2, -2.0, 0.0)
+    K.box('stone', -w / 2, -d / 2, w / 2, d / 2, zlo - z - 0.6, 0.0)
 PL.set()
 FX = 0.66
 fy = shore(FX) + 0.06
-PL.set(FX / S, fy / S, 0.12, gz(FX / S, fy / S))
+z, zlo = footing(FX / S, fy / S, 0.12, 10.0, 6.0)
+PL.set(FX / S, fy / S, 0.12, z)
 K.house(-5.0, -3.0, 5.0, 3.0, 3.0, 'stone', roof='felt', trim='stoneTrim', front=(0.0, -1.0), roof_kind='gable', door='door', glass='glass')
-K.box('stone', -5.0, -3.0, 5.0, 3.0, -2.0, 0.0)
+K.box('stone', -5.0, -3.0, 5.0, 3.0, zlo - z - 0.6, 0.0)
 PL.set()
 JX = 0.5 / S
-j0 = (shore(0.5) + 0.04) / S
+j0 = (shore(0.5) + 0.03) / S
 SEA_M = SEA / S
-K.box('jetty', JX - 2.0, j0 - 30.0, JX + 2.0, j0, SEA_M - 1.5, 0.6)
+K.box('jetty', JX - 2.0, j0 - 28.0, JX + 2.0, j0, SEA_M - 1.5, SEA_M + 1.2)
 
 
 def hull(name, x, y, head, L, B, D, paint, deck):
@@ -227,8 +235,11 @@ def hull(name, x, y, head, L, B, D, paint, deck):
 
 M['skHull'] = material('skHull', '#2e5f86', 0.4, coat=0.4)
 M['skDeck'] = material('skDeck', '#c9bda4', 0.7)
-hull('skBoat', JX + 6.0, j0 - 18.0, math.pi / 2, 11.0, 3.6, 1.3, 'skHull', 'skDeck')
-K.box('cabinW', JX + 5.0, j0 - 20.0, JX + 7.0, j0 - 16.5, SEA_M + 1.3, SEA_M + 3.0)
+for k, (bx, by, hd, L) in enumerate(((JX + 6.0, j0 - 18.0, math.pi / 2, 11.0), (-0.35 / S, -1.0 / S, 2.4, 16.0))):
+    hull(f'skBoat{k}', bx, by, hd, L, 0.33 * L, 0.12 * L, 'skHull', 'skDeck')
+    PL.set(bx, by, hd, SEA_M + 0.12 * L)
+    K.box('cabinW', -0.25 * L, -0.1 * L, 0.05 * L, 0.1 * L, 0.0, 0.16 * L)
+    PL.set()
 
 # ------------------------------------------------------------------ the strip fields' walls, the head dyke, the cleits
 
@@ -254,7 +265,7 @@ CLEITS = []
 tries = 0
 while len(CLEITS) < 190 and tries < 9000:
     tries += 1
-    x, y = rng.uniform(-1.4, 1.4), rng.uniform(-0.45, 1.4)
+    x, y = rng.uniform(-1.4, 1.4), rng.uniform(-0.6, 1.4)
     r = math.hypot(x, y)
     if r > PLINTH_R - 0.08 or y - shore(x) < 0.12:
         continue
@@ -281,7 +292,7 @@ spots = []
 for X, Y, a in SPOTS[::3]:
     px, py = X - 5.0 * math.cos(a), Y - 5.0 * math.sin(a)
     spots.append((px, py, gz(px, py)))
-spots += [(JX + rng.uniform(-1.0, 1.0), j0 - rng.uniform(2.0, 26.0), 0.6) for k in range(3)]
+spots += [(JX + rng.uniform(-1.0, 1.0), j0 - rng.uniform(8.0, 26.0), SEA_M + 1.2) for k in range(3)]
 K.people(spots, SC, seed=23)
 
 K.build({'stone': cavity(rubble('skStone', '#8e887c', '#5f5a52', 0.55, 0.4, S, vary='#7f796e'), 0.02, 0.5),

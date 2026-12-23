@@ -56,8 +56,8 @@ K.box('white', MX0, HY, MX1, MY1, ZH - 0.3, ZH)
 K.band('white', rect(MX0, MX1, HY, MY1), ZH - 0.1, ZH + 0.7, 0.15)
 for x0, x1, y0, y1 in ((MX0, CX0, MY0, HY), (CX1, MX1, MY0, HY), (CX0, CX1, MY0, CY0), (CX0, CX1, CY1, HY)):
     K.box('white', x0, y0, x1, y1, -0.2, ZG)            # the galleries round the courtyard
-K.band('white', rect(MX0, MX1, MY0, HY), ZG - 0.1, ZG + 0.6, 0.12)
-K.band('white', rect(CX0, CX1, CY0, CY1), ZG - 0.1, ZG + 0.6, 0.3)
+K.band('white', rect(MX0, MX1, MY0, HY), ZG, ZG + 0.6, -0.3)            # parapets stand on the roofs' edges, never against a taller wall
+K.band('white', rect(CX0, CX1, CY0, CY1), ZG, ZG + 0.6, 0.3)
 slab('tnCourt', M['tnMarble'], [PL.xy(x, y) for x, y in rect(CX0 + 0.05, CX1 - 0.05, CY0 + 0.05, CY1 - 0.05)], G - 0.002, G + 0.002, margin=0.006, ground=False)
 
 
@@ -292,7 +292,7 @@ for lot, front in LOTS:
             sx, sy = x0 + rng.uniform(1.0, w - 3.5), y0 + rng.uniform(1.0, d - 3.5)
             K.box(role, sx, sy, sx + 2.4, sy + 2.4, h, h + 2.2)
     top = h + 0.5 + rng.uniform(0.0, 0.1)                   # the terrace's parapet (never level with a neighbour's)
-    K.band(role, rect(x0, x1, y0, y1), h - 0.1, top, 0.12)
+    K.band(role, rect(x0, x1, y0, y1), h, top, -0.25)                 # inward, so it never lies in a taller neighbour's wall
     if front:                                               # its door and windows on the lane in front
         dx = x0 + rng.uniform(1.6, max(1.7, w - 1.6))
         K.opening(rng.choice(DOOR_ROLES), dx, y0, 0.0, 1.3, 2.4, 0.0, -1.0, 'round', 0.3)

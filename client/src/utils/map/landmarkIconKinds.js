@@ -173,6 +173,12 @@ const OVERRIDES = Object.freeze({
   levuka: 'old-town',
   'mons-klint': 'island',
   'tauric-chersonese': 'ancient-ruins',
+  'bandiagara-escarpment': 'desert',
+  kernave: 'ancient-ruins',
+  'kilwa-kisiwani-and-songo-mnara': 'ancient-ruins',
+  'makli-necropolis-thatta': 'mosque',
+  'si-thep': 'temple',
+  'tashkent-modernist-architecture': 'modern',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

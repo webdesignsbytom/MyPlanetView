@@ -32,6 +32,7 @@ M['pbPalm'] = material('pbPalm', '#3f7d35', 0.7, vary='#356c2d', vary_scale=20)
 M['pbHull'] = material('pbHull', '#f1eee6', 0.5)
 M['pbHullBlue'] = material('pbHullBlue', '#2f6f9a', 0.5)
 M['pbHullYellow'] = material('pbHullYellow', '#e2b93b', 0.5)
+M['pbGun'] = material('pbGun', '#1c1d20', 0.45)
 M['pbCanopy'] = material('pbCanopy', '#3b8f86', 0.6)
 M['pbWater'] = material('pbWater', '#2f7f93', 0.06, vary='#3a8ea2', vary_scale=3, bump=0.04, bump_scale=40, coat=0.8)
 M['pbSand'] = material('pbSand', '#d9c79c', 0.92, vary='#cdb98d', vary_scale=60, bump=0.4, bump_scale=500)
@@ -40,7 +41,7 @@ M['pbPath'] = material('pbPath', '#b9a57f', 0.9, vary='#ab9772', vary_scale=60, 
 
 # ------------------------------------------------------------------ the ground: the bay, the beach, the land
 def shore_y(xm):
-    return -9.0 + 0.002 * (xm - 8.0) ** 2
+    return -13.0 + 0.002 * (xm - 8.0) ** 2
 
 
 def shore_d(xm, ym):
@@ -67,7 +68,7 @@ class Shores(Land):
     def pick(self, z, nzv, x, y):
         if z < WL + 0.0008:
             return IW
-        if shore_d(*to_m(x, y)) > -3.6 and math.hypot(x, y) < PLINTH_R - 0.03:
+        if shore_d(*to_m(x, y)) > -5.0 and math.hypot(x, y) < PLINTH_R - 0.03:
             return IS
         return Land.pick(self, z, nzv, x, y)
 
@@ -98,9 +99,10 @@ for k, x in enumerate(EMB):
         continue
     K.box('wood', x - 0.6, FY0 + 2.0, x + 0.6, FY0 + 3.8, RH - 0.05, RH + 0.55)
     for sx in (-1.0, 1.0):
-        lathe(f'pbWheel{k}{int(sx)}', M['pbWood'], [(0.42 * S, -0.09 * S), (0.42 * S, 0.09 * S), (0.0, 0.09 * S)], (0.0, 0.0, 0.0), segs=16,
-              matrix=Matrix.Translation(PL.p(x + sx * 0.72, FY0 + 2.4, RH + 0.4)) @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
-    tube(f'pbCannon{k}', M['iron'], [PL.p(x, FY0 + 3.9, RH + 0.75), PL.p(x, FY0 + 1.6, RH + 0.8), PL.p(x, FY0 - 0.3, RH + 0.85)], 0.24 * S)
+        lathe(f'pbWheel{k}{int(sx)}', M['pbGun'], [(0.55 * S, -0.1 * S), (0.55 * S, 0.1 * S), (0.0, 0.1 * S)], (0.0, 0.0, 0.0), segs=16,
+              matrix=Matrix.Translation(PL.p(x + sx * 0.72, FY0 + 2.4, RH + 0.5)) @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
+    tube(f'pbCannon{k}', M['pbGun'], [PL.p(x, FY0 + 4.2, RH + 0.85), PL.p(x, FY0 + 1.6, RH + 0.9), PL.p(x, FY0 - 0.9, RH + 0.95)], 0.36 * S)
+    tube(f'pbBreech{k}', M['pbGun'], [PL.p(x, FY0 + 4.3, RH + 0.85), PL.p(x, FY0 + 3.0, RH + 0.87)], 0.44 * S)
 
 for sx in (-1.0, 1.0):                               # the lower side walls and the back wall with its gate
     x0, x1 = sorted((sx * FX1, sx * (FX1 - 1.6)))
@@ -132,11 +134,12 @@ def ruin_wall(ax, ay, bx, by, th, hmin, hmax, seg=1.2, gaps=()):
         K.turned_box('coral', ax + (bx - ax) * t, ay + (by - ay) * t, L / n + 0.04, th - 0.08 * (k % 2), -0.4, h, a)
 
 
-ruin_wall(-16.0, 11.0, 4.0, 11.0, 0.7, 2.6, 4.2, gaps=((2.0, 3.2), (6.5, 7.7), (11.0, 12.2), (15.5, 16.7)))      # the barracks, roofless
-ruin_wall(4.0, 11.0, 4.0, 18.0, 0.7, 2.6, 4.2, gaps=((3.0, 4.2),))
-ruin_wall(4.0, 18.0, -16.0, 18.0, 0.7, 2.6, 4.2, gaps=((4.0, 5.2), (12.0, 13.2)))
-ruin_wall(-16.0, 18.0, -16.0, 11.0, 0.7, 2.6, 4.2)
-ruin_wall(-6.0, 11.4, -6.0, 17.6, 0.5, 2.0, 3.4, gaps=((2.6, 3.6),))
+for ax, ay, bx, by, th in ((-16.0, 11.0, 4.0, 11.0, 0.7), (4.0, 11.0, 4.0, 18.0, 0.7), (4.0, 18.0, -16.0, 18.0, 0.7),
+                           (-16.0, 18.0, -16.0, 11.0, 0.7), (-6.0, 11.4, -6.0, 17.6, 0.5)):      # the barracks: footings on the grass
+    ruin_wall(ax, ay, bx, by, th, 0.45, 0.85)
+for k, (x, y, w, d, h) in enumerate(((-16.0, 11.0, 1.6, 0.8, 2.8), (4.0, 11.0, 0.8, 2.2, 3.2), (4.0, 18.0, 1.8, 0.8, 2.4),
+                                     (-11.0, 18.0, 2.4, 0.8, 2.0), (-16.0, 15.0, 0.8, 1.6, 2.2))):            # a few stubs still standing
+    K.box('coral', x - w / 2, y - d / 2, x + w / 2, y + d / 2, -0.4, h)
 MX0, MX1, MY0, MY1 = 9.0, 16.0, 11.0, 18.0          # the powder magazine under its vault
 K.box('coral', MX0, MY0, MX1, MY1, -0.4, 3.4)
 vault = [(MX0 - 0.3, 3.35)] + [((MX0 + MX1) / 2 - (MX1 - MX0 + 0.6) / 2 * math.cos(math.pi * k / 12), 3.35 + 1.7 * math.sin(math.pi * k / 12)) for k in range(1, 12)] + [(MX1 + 0.3, 3.35)]

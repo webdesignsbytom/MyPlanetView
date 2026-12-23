@@ -1,8 +1,7 @@
 # Monte San Giorgio, Switzerland, in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres and
 # kept low, as a museum model of the mountain above Lake Lugano whose rock holds the world's richest Triassic
-# marine fossils: its wooded pyramid rising over the tile, pale dolomite breaking out on the steep faces, lower
-# shoulders to either side, the little chapel of San Giorgio on the summit; chestnut and beech forest covering the
-# slopes; at the foot the village of Meride, stone houses close together under grey stone and tile roofs round the
+# marine fossils: its wooded pyramid rising over the tile, gently ribbed, a long lower ridge to the east, the little
+# chapel of San Giorgio in a clearing on the summit; chestnut and beech forest covering the slopes to the top; at the foot the village of Meride, stone houses close together under grey stone and tile roofs round the
 # church of San Silvestro and its tall campanile, the fossil museum among them; a vineyard on the slope below the
 # woods, meadows round the village.
 # The ground is one piece with the base (ground_tile, through scenery.py's Land), its own surface wrapping over
@@ -20,7 +19,8 @@ BEFORE = set(bpy.data.objects)
 PL = Plan(0.006)
 S = PL.S
 rng = random.Random(2003)                           # the year it became a World Heritage Site
-PEAK = (-0.05, 0.38)                                # the summit's mountain, tile units
+PEAK = (-0.05, 0.38, 0.95, 0.45)                    # the mountain: summit, foot radius and height, tile units
+RIDGE = (0.6, 0.3, 0.5, 0.24)                       # the long ridge to the east, the same
 VILLAGE = (0.5, -0.56, 0.36)                        # Meride: middle and radius, tile units
 VINES = (-0.62, -0.5, -0.22, -0.28)                 # the vineyard: x0, y0, x1, y1, tile units
 
@@ -33,12 +33,32 @@ TILE = material('msTile', '#a8714f', 0.8, vary='#9c6647', vary_scale=60, bump=0.
 VINE = material('msVine', '#5d7c33', 0.85, vary='#678738', vary_scale=40, bump=0.6, bump_scale=200)
 DOOR = material('msDoor', '#4a3a2c', 0.8)
 
-# ------------------------------------------------------------------ the ground: the meadows, the mountain and its shoulders
-land = Land(grass=('#5e8a3a', '#679240'), earth='#6b5a42')
-ROCK = (('#9a958a', '#a59f93'), '#9a958a')
-mountain(land, PEAK, 0.75, 0.7, seed=4, snowline=5.0, ribs=6, rock=ROCK[0], scree=ROCK[1])
-mountain(land, (0.6, 0.3), 0.42, 0.36, seed=9, snowline=5.0, ribs=5, rock=ROCK[0], scree=ROCK[1])
-mountain(land, (-0.75, 0.2), 0.4, 0.3, seed=12, snowline=5.0, ribs=5, rock=ROCK[0], scree=ROCK[1])
+# ------------------------------------------------------------------ the ground: the meadows, the wooded mountain and its ridge
+def smooth(t):
+    t = min(1.0, max(0.0, t))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def hill(x, y, cx, cy, r, h, seed):
+    """A wooded pyramid: rising to a rounded top, its flanks gently ribbed by spurs and gullies, h high and r round
+    at the foot, tile units."""
+    a = math.atan2(y - cy, x - cx)
+    e = 0.08 * r                                                        # the top rounded over this
+    d = math.hypot(math.hypot(x - cx, y - cy), e) - e
+    d *= 1.0 + 0.07 * math.sin(5.0 * a + seed) + 0.035 * math.sin(11.0 * a + 2.0 * seed)
+    return h * max(0.0, 1.0 - d / r) ** 1.35
+
+
+def ground(x, y):
+    """The ground before anything stands on it: the mountain and its ridge joined smoothly, the meadows a quiet
+    swell, all falling to the turf top well inside the rim."""
+    a = hill(x, y, *PEAK, 1.0)
+    b = hill(x, y, *RIDGE, 2.0)
+    m = max(a, b) + 0.25 * min(a, b)
+    return (m + 0.006 * math.sin(3.1 * x + 1.0) * math.sin(2.7 * y)) * (1.0 - smooth((math.hypot(x, y) - 1.2) / 0.15))
+
+
+land = Land(base=ground, grass=('#5e8a3a', '#679240'), earth='#6b5a42')
 land.build()
 K = Kit(PL)
 
@@ -49,15 +69,15 @@ def gz(x, y, r=0.0):
 
 
 # ------------------------------------------------------------------ the summit and its chapel
-top = max(((PEAK[0] + 0.02 * i, PEAK[1] + 0.02 * j) for i in range(-12, 13) for j in range(-12, 13)), key=lambda p: land.z(*p))
+top = max(((PEAK[0] + 0.01 * i, PEAK[1] + 0.01 * j) for i in range(-12, 13) for j in range(-12, 13)), key=lambda p: land.z(*p))
 cx, cy = top[0] / S, top[1] / S
 cz = gz(cx, cy, 6.0)
-land.occupy(top[0], top[1], 0.07)
-K.box('stone', cx - 5.0, cy - 3.0, cx + 5.0, cy + 3.0, cz - 1.5, cz + 4.5)
-K.prism_x('piode', cx - 5.4, cx + 5.4, [(cy - 3.5, cz + 4.4), (cy + 3.5, cz + 4.4), (cy, cz + 7.0)])
-K.box('stone', cx + 4.4, cy - 1.0, cx + 5.4, cy + 1.0, cz + 4.4, cz + 8.2)               # the bell gable
-K.prism_x('piode', cx + 4.2, cx + 5.6, [(cy - 1.3, cz + 8.1), (cy + 1.3, cz + 8.1), (cy, cz + 9.0)])
-K.box('door', cx - 5.1, cy - 0.7, cx - 4.9, cy + 0.7, cz, cz + 2.4)
+land.occupy(top[0], top[1], 0.1)
+K.box('wall', cx - 8.0, cy - 4.8, cx + 8.0, cy + 4.8, cz - 2.0, cz + 7.2)                # drawn 1.6 times its size, to show
+K.prism_x('piode', cx - 8.6, cx + 8.6, [(cy - 5.6, cz + 7.0), (cy + 5.6, cz + 7.0), (cy, cz + 11.2)])
+K.box('wall', cx + 7.0, cy - 1.6, cx + 8.6, cy + 1.6, cz + 7.0, cz + 13.1)               # the bell gable
+K.prism_x('piode', cx + 6.7, cx + 9.0, [(cy - 2.1, cz + 13.0), (cy + 2.1, cz + 13.0), (cy, cz + 14.4)])
+K.box('door', cx - 8.2, cy - 1.1, cx - 7.8, cy + 1.1, cz, cz + 3.8)
 
 
 # ------------------------------------------------------------------ Meride: the houses, the church and its campanile
@@ -112,11 +132,10 @@ for k in range(int((y1v - y0v) / (2.6 * S))):
 
 # ------------------------------------------------------------------ the chestnut and beech woods over the slopes, the meadows round the village
 def woods(x, y):
-    """Above 0 in the woods: the whole tile out to the rim but the village, the vineyard and a strip of meadow
-    along the front."""
+    """Above 0 in the woods: the whole tile out to the rim but the village with its meadows and the vineyard."""
     vill = math.hypot((x - vx) / (vr + 0.1), (y - vy) / (0.8 * vr + 0.1)) - 1.0
     vin = max(x0v - 0.05 - x, x - x1v - 0.05, y0v - 0.05 - y, y - y1v - 0.05)
-    return min(1.0 - math.hypot(x, y) / (PL.reach * S), vill / 0.2, vin / 0.08, (y + 0.98) / 0.12)
+    return min(1.0 - math.hypot(x, y) / (PL.reach * S), vill / 0.2, vin / 0.08)
 
 
 wood(land, woods, kind='broadleaf', size=0.07, density=0.3, cap=40, gaps=0.5, seed=11, colours=('#55843d', '#4a7a37', '#5f8c44'))
@@ -124,7 +143,7 @@ wood(land, woods, kind='broadleaf', size=0.05, density=1.5, cap=650, gaps=0.08, 
 wood(land, woods, kind='broadleaf', size=0.045, density=1.3, cap=300, gaps=0.06, edge=0.15, seed=16, colours=('#3f6f33', '#4a7a38', '#36632d'))   # filling the thin stands
 grass_drifts(land, lambda x, y: -woods(x, y), size=0.03, cap=160, seed=15, density=0.6, colours=('#6f9440', '#7d9c46', '#628a39'))
 
-SPOTS = [(x / S, y / S, gz(x / S, y / S)) for x, y in SQUARE] + [(cx - 7.0, cy - 2.0, gz(cx - 7.0, cy - 2.0)), (cx - 7.5, cy + 1.0, gz(cx - 7.5, cy + 1.0))]
+SPOTS = [(x / S, y / S, gz(x / S, y / S)) for x, y in SQUARE] + [(cx - 11.0, cy - 2.0, gz(cx - 11.0, cy - 2.0)), (cx - 11.5, cy + 1.5, gz(cx - 11.5, cy + 1.5))]
 K.people(SPOTS, PL.people_scale(1.5), seed=2003)
 K.build({'wall': WALL, 'wall2': WALL2, 'stone': STONE, 'piode': PIODE, 'tile': TILE, 'door': DOOR, 'vine': VINE}, 'ms')
 
