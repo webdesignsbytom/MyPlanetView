@@ -49,6 +49,7 @@ import {
   DEV_OLD_BUTTON_LAB_PAGE_URL,
   DEV_BUTTON_COLOUR_LAB_PAGE_URL,
   DEV_SHARE_CARD_LAB_PAGE_URL,
+  DEV_PICTURE_LAB_PAGE_URL,
   DEV_STAMP_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
@@ -136,6 +137,7 @@ import {
   DesignLabPage,
   HeroLabPage,
   ShareCardLabPage,
+  PictureLabPage,
   StampLabPage,
   MapErrorDraftPage,
   ButtonColourLabPage,
@@ -673,6 +675,7 @@ function App() {
             {/* Its old name's address (the button lab until 16 Dec 2026) */}
             {DesignLabPage ? <Route path={DEV_OLD_BUTTON_LAB_PAGE_URL} element={<Navigate to={DEV_DESIGN_LAB_PAGE_URL} replace />} /> : null}
             {ShareCardLabPage ? <Route path={DEV_SHARE_CARD_LAB_PAGE_URL} element={<ShareCardLabPage />} /> : null}
+            {PictureLabPage ? <Route path={DEV_PICTURE_LAB_PAGE_URL} element={<PictureLabPage />} /> : null}
             {StampLabPage ? <Route path={DEV_STAMP_LAB_PAGE_URL} element={<StampLabPage />} /> : null}
             {ButtonColourLabPage ? <Route path={DEV_BUTTON_COLOUR_LAB_PAGE_URL} element={<ButtonColourLabPage />} /> : null}
             {MapErrorDraftPage ? (

@@ -12,11 +12,11 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
-from scenery import Land, wood
+from scenery import Land, wood, grass_drifts
 
 setup(base=False)
 rng = random.Random(3611)
-PL = Plan(1.494 / 44.0)
+PL = Plan(1.494 / 48.0)
 S = PL.S
 K = Kit(PL)
 
@@ -62,35 +62,48 @@ def merlons(pts, z, closed=True, w=0.8, gap=0.85, h=1.0, d=0.5, inset=0.3, role=
 
 
 # ------------------------------------------------------------------ materials
-M['cuStone'] = masonry('cuStone', '#a89f8e', '#958c7c', scale=1.0 / (0.7 * S), vary='#9c9382')
+M['cuStone'] = masonry('cuStone', '#a59c8b', '#9b9282', scale=1.0 / (0.4 * S), vary='#a19887')
 M['cuLime'] = material('cuLime', '#ece7dc', 0.8, vary='#e2dccf', vary_scale=1.0 / (2.0 * S))
 M['cuWhite'] = cavity(material('cuWhite', '#f1ede4', 0.86, vary='#e8e3d8', vary_scale=1.0 / (3.0 * S)), 0.03, 0.6)
 M['cuCream'] = cavity(material('cuCream', '#e6d3ad', 0.85, vary='#dcc8a0', vary_scale=1.0 / (3.0 * S)), 0.03, 0.6)
 M['cuTrim'] = material('cuTrim', '#d8cfbd', 0.8)
 M['cuBrick'] = material('cuBrick', '#b07656', 0.9, vary='#a46c4f', vary_scale=1.0 / (0.9 * S), bump=0.3, bump_scale=1.0 / (0.15 * S))
 M['cuPave'] = masonry('cuPave', '#cfc6b4', '#b9b09e', scale=1.0 / (0.6 * S), vary='#c5bca9')
-M['cuStreet'] = masonry('cuStreet', '#9d968a', '#7f786d', scale=1.0 / (0.32 * S), vary='#938c80')
+M['cuStreet'] = masonry('cuStreet', '#a39b8e', '#857e72', scale=1.0 / (0.22 * S), vary='#8c8579')
 M['cuDoor'] = boarded(material('cuDoor', '#5a3b22', 0.75), 0.3 * S, strength=0.3, gap=0.3)
 M['cuDark'] = material('cuDark', '#2b2826', 0.95)
 M['cuGlass'] = material('cuGlass', '#38434a', 0.35)
 M['cuIron'] = material('cuIron', '#2f3133', 0.5, metallic=0.6)
+for k, c in enumerate(('#d9a85b', '#e7c86a', '#6f9cc0', '#d99aa6', '#efe9dc', '#cf8a5c')):           # the houses' paint
+    M[f'cuH{k}'] = cavity(material(f'cuH{k}', c, 0.88, vary=c, vary_scale=1.0 / (3.0 * S)), 0.03, 0.6)
 
 # ------------------------------------------------------------------ the ground: lawns in the atrium, the street round it, the walks
 AT = [(-20.0, -31.0), (24.0, -31.0), (32.0, -23.0), (32.0, 23.0), (24.0, 31.0), (-22.0, 31.0), (-34.0, 19.0), (-34.0, -17.0)]
 land = Land(base=lambda x, y: 0.0, grass=('#4f7f34', '#5a8a3a'))
 land.build()
-ca_, cb_ = sum(p[0] for p in AT) / len(AT), sum(p[1] for p in AT) / len(AT)
 
 
-def outward(p, far=30.0):
-    da, db = p[0] - ca_, p[1] - cb_
-    L = math.hypot(da, db)
-    return (p[0] + far * da / L, p[1] + far * db / L)
+def offset(poly, d):
+    """A convex outline (anticlockwise) pushed out by d metres, and its edges' outward normals."""
+    n = len(poly)
+    nrm = []
+    for i in range(n):
+        (a0, b0), (a1, b1) = poly[i], poly[(i + 1) % n]
+        L = math.hypot(a1 - a0, b1 - b0)
+        nrm.append(((b1 - b0) / L, -(a1 - a0) / L))
+    out = []
+    for i in range(n):
+        (na0, nb0), (na1, nb1) = nrm[i - 1], nrm[i]
+        k = d / (1.0 + na0 * na1 + nb0 * nb1)
+        out.append((poly[i][0] + k * (na0 + na1), poly[i][1] + k * (nb0 + nb1)))
+    return out, nrm
 
 
-for i, p in enumerate(AT):
-    q = AT[(i + 1) % len(AT)]
-    slab(f'street{i}', M['cuStreet'], [PL.xy(*P2(*v)) for v in (p, q, outward(q), outward(p))], G - 0.004, G + 0.025 * S, margin=0.03, ground=False)
+STREET_W = 4.0                                                        # the setts from the atrium wall to the houses and gardens
+OUT, NRM = offset(AT, STREET_W)
+for i in range(len(AT)):
+    j = (i + 1) % len(AT)
+    slab(f'street{i}', M['cuStreet'], [PL.xy(*P2(*v)) for v in (AT[i], AT[j], OUT[j], OUT[i])], G - 0.004, G + 0.025 * S, margin=0.03, ground=False)
 WALKS = [(-24.0, 21.0, -21.5, -16.0), (3.5, 8.5, -31.0, -21.5), (-15.5, -10.5, -9.0, 11.0), (-15.5, -11.0, -21.5, -9.0), (-28.0, -24.0, -21.5, 0.0),
          (13.5, 21.0, -9.0, -4.0)]
 for k, (a0, a1, b0, b1) in enumerate(WALKS):
@@ -233,6 +246,70 @@ K.solid('stone', rect(XA - 0.8, XA + 0.8, XB - 0.8, XB + 0.8), 0.6, 1.6)
 K.turned_box('stone', *P2(XA, XB), 0.45, 0.45, 1.6, 5.6, TH)
 K.turned_box('stone', *P2(XA, XB), 0.45, 2.2, 4.3, 4.75, TH)
 
+# ------------------------------------------------------------------ the town beyond the street: painted houses facing it behind, gardens where the tile is narrow
+LIM = 1.40 / S
+HOUSE_ROLES = ['h0', 'h1', 'h2', 'h3', 'h4', 'h5']
+GARDENS = []
+
+
+def ccw(poly):
+    area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(poly, poly[1:] + poly[:1]))
+    return poly if area > 0 else poly[::-1]
+
+
+def house(f0, f1, n, d, r_):
+    na, nb = n
+    poly = ccw([f0, f1, (f1[0] + na * d, f1[1] + nb * d), (f0[0] + na * d, f0[1] + nb * d)])
+    h = r_.choice((4.6, 5.0, 5.4, 7.2, 7.8))
+    role = r_.choice(HOUSE_ROLES)
+    out = [P2(*q) for q in poly]
+    K.solid(role, out, -0.2, h)
+    K.band('stone', out, -0.1, 0.6, 0.06)
+    K.cornice('trim', out, h - 0.35, out=0.2, h=0.35)
+    K.solid(r_.choice(('brick', 'lime')), [P2(*q) for q in offset(poly, -0.3)[0]], h - 0.05, h + 0.08)
+    w = math.hypot(f1[0] - f0[0], f1[1] - f0[1])
+    nfr = N2(-na, -nb)
+    count = max(2, int(w / 2.4))
+    door = r_.randrange(count)
+    for k in range(count):
+        t = (k + 0.5) / count
+        x, y = P2(f0[0] + (f1[0] - f0[0]) * t, f0[1] + (f1[1] - f0[1]) * t)
+        if k == door:
+            K.window(x, y, 0.0, 1.3, 2.6, *nfr, shape='rect', frame='trim', glass='door', sill=False, bars=False)
+        else:
+            K.window(x, y, 1.0, 1.1, 1.7, *nfr, shape='rect', frame='trim', glass='glass', sill=True, bars=True)
+        if h > 7.0:
+            K.window(x, y, 4.3, 1.0, 1.6, *nfr, shape='rect', frame='trim', glass='glass', sill=True, bars=False)
+    for u in range(int(w // 2) + 1):                                    # keep the trees off it
+        for v in range(int(d // 2) + 1):
+            t, e = min(1.0, (u + 0.5) * 2.0 / w), min(d, (v + 0.5) * 2.0)
+            land.occupy(*PL.xy(*P2(f0[0] + (f1[0] - f0[0]) * t + na * e, f0[1] + (f1[1] - f0[1]) * t + nb * e)), 2.0 * S)
+
+
+def terrace(i, seed):
+    """Houses along the outer side of the street's edge i, their fronts to it; a garden where the tile is too narrow."""
+    r_ = random.Random(seed)
+    (a0, b0), (a1, b1) = OUT[i], OUT[(i + 1) % len(OUT)]
+    na, nb = NRM[i]
+    L = math.hypot(a1 - a0, b1 - b0)
+    ua, ub = (a1 - a0) / L, (b1 - b0) / L
+    s = 0.5
+    while s < L - 3.0:
+        w = min(r_.uniform(6.0, 8.5), L - 0.5 - s)
+        f0, f1 = (a0 + ua * s, b0 + ub * s), (a0 + ua * (s + w), b0 + ub * (s + w))
+        d = 9.0
+        while d >= 4.5 and max(math.hypot(q[0] + na * d + OA, q[1] + nb * d + OB) for q in (f0, f1)) > LIM:
+            d -= 0.5
+        if d < 4.5 or w < 4.0:
+            GARDENS.append(((f0[0] + f1[0]) / 2 + na * 3.0, (f0[1] + f1[1]) / 2 + nb * 3.0, 3.0))
+        else:
+            house(f0, f1, (na, nb), d, r_)
+        s += w
+
+
+for i, seed in ((2, 3621), (3, 3622), (4, 3623)):                   # the right, back-right and back: fronts to the camera
+    terrace(i, seed)
+
 # ------------------------------------------------------------------ trees: big atrium trees in groups, a jacaranda, the orchard, the cloister's orange trees
 KEEP = [(CA0 - 4.0, CA1, CB0, 29.5), (TA0, TA1, TB0, TB1), (OC[0] - 2.5, OC[1], OC[2], OC[3]), (RA0, RA1, RB0, RB1), (TOA - 4.0, TOA + 4.0, TOB0, TOB1)] + WALKS
 
@@ -260,14 +337,44 @@ def clumps_of(groups):
         a, b = plan(x / S, y / S)
         if not inside_atrium(a, b):
             return -1.0
-        return min(max(r - math.hypot(a - ga, b - gb) for ga, gb, r in groups) / 2.0, (keep_d(a, b) - 2.5) / 3.0)
+        return min(max(r - math.hypot(a - ga, b - gb) for ga, gb, r in groups) / 2.0, (keep_d(a, b) - 1.8) / 3.0)
     return mask
 
 
-BIG = [(-17.0, -27.0, 4.5), (-29.0, -22.0, 3.8), (-14.0, 22.0, 5.0), (23.0, 26.5, 4.5), (-30.5, 26.0, 3.0)]
-JACARANDA = [(24.0, -25.0, 3.8)]
+BIG = [(-17.0, -27.0, 4.5), (-6.0, -27.0, 3.2), (-31.0, -9.0, 2.8), (-14.0, 22.0, 5.0), (-19.0, 18.0, 3.0), (-8.0, 28.5, 3.0), (23.0, 26.5, 4.5),
+       (-30.5, 26.0, 3.0)]
+JACARANDA = [(26.5, -15.0, 5.0)]
 wood(land, clumps_of(BIG), kind='broadleaf', size=0.1, density=1.0, cap=34, seed=3612, gaps=0.0, colours=('#3f7a35', '#4b8a3c', '#376d30'))
-wood(land, clumps_of(JACARANDA), kind='broadleaf', size=0.095, density=1.0, cap=4, seed=3613, gaps=0.0, colours=('#8e7cc3', '#7f6db5', '#9a8acb'))
+wood(land, clumps_of(JACARANDA), kind='broadleaf', size=0.085, density=1.0, cap=7, seed=3613, gaps=0.0, colours=('#8e7cc3', '#7f6db5', '#9a8acb'))
+
+
+def beyond(a, b):
+    """How far beyond the street's outer edge a spot lies (metres; negative on the street or inside)."""
+    if inside_atrium(a, b):
+        return -1.0
+    d = 1e9
+    for (a0, b0), (a1, b1) in zip(AT, AT[1:] + AT[:1]):
+        L2 = (a1 - a0) ** 2 + (b1 - b0) ** 2
+        t = max(0.0, min(1.0, ((a - a0) * (a1 - a0) + (b - b0) * (b1 - b0)) / L2))
+        d = min(d, math.hypot(a - a0 - t * (a1 - a0), b - b0 - t * (b1 - b0)))
+    return d - STREET_W
+
+
+OUTER = [(-16.0, -40.0, 4.0), (17.0, -39.0, 3.5), (-40.5, -8.0, 4.0), (-40.0, 10.0, 3.5), (-30.0, -30.0, 3.0), (-31.0, 30.0, 2.5)] + GARDENS
+
+
+def gardens(x, y):
+    a, b = plan(x / S, y / S)
+    return min(max(r - math.hypot(a - ga, b - gb) for ga, gb, r in OUTER) / 2.0, (beyond(a, b) - 1.2) / 2.0)
+
+
+def verges(x, y):
+    a, b = plan(x / S, y / S)
+    return beyond(a, b) - 0.8
+
+
+wood(land, gardens, kind='broadleaf', size=0.09, density=1.0, cap=40, seed=3616, gaps=0.0, colours=('#3f7a35', '#4b8a3c', '#376d30'))
+grass_drifts(land, verges, size=0.024, density=1.0, cap=200, seed=3617, colours=('#4a7530', '#557f36', '#41692b'))
 
 
 def oranges(x, y):
@@ -297,6 +404,7 @@ for _ in range(4000):
 K.people(SPOTS, PL.people_scale(1.5), seed=3615)
 
 roles = {'stone': M['cuStone'], 'lime': M['cuLime'], 'white': M['cuWhite'], 'cream': M['cuCream'], 'trim': M['cuTrim'], 'brick': M['cuBrick'],
-         'door': M['cuDoor'], 'dark': M['cuDark'], 'glass': M['cuGlass'], 'iron': M['cuIron']}
+         'door': M['cuDoor'], 'h0': M['cuH0'], 'h1': M['cuH1'], 'h2': M['cuH2'], 'h3': M['cuH3'], 'h4': M['cuH4'], 'h5': M['cuH5'],
+         'dark': M['cuDark'], 'glass': M['cuGlass'], 'iron': M['cuIron']}
 K.build(roles)
 render('popocatepetl-monasteries-cuernavaca')

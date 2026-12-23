@@ -222,11 +222,12 @@ describe('HomeQuotes', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('shows up to three, never the one the hero shows, with who said each and their plan', () => {
+  // The one marked for the home page first (under the top's button until 24 Dec 2026)
+  it('shows up to three, the home page’s own first, with who said each and their plan', () => {
     const quotes = [quote('Ana'), quote('Ben', { home: true }), quote('Cat'), quote('Dan'), quote('Eve')];
     const { container } = render(<HomeQuotes quotes={quotes} />);
     const shown = [...container.querySelectorAll('[data-home-quote]')];
-    expect(shown.map((item) => item.querySelector('[data-member-byline] span').textContent)).toEqual(['Ana from Leeds', 'Cat from Leeds', 'Dan from Leeds']);
+    expect(shown.map((item) => item.querySelector('[data-member-byline] span').textContent)).toEqual(['Ben from Leeds', 'Ana from Leeds', 'Cat from Leeds']);
     expect(shown[0].textContent).toContain('Business member');
     // The Pricing page's own quote card (the user's wish, 21 Dec 2026): its barcode, the tear line
     // punched at both ends and the plan's class stamp
@@ -238,8 +239,8 @@ describe('HomeQuotes', () => {
     expect(container.querySelector('h2').textContent).toBe('What members say');
   });
 
-  it('shows nothing when the only quote is the hero’s', () => {
+  it('shows a quote on its own (the top shows none since 24 Dec 2026)', () => {
     const { container } = render(<HomeQuotes quotes={[quote('Ana')]} />);
-    expect(container.innerHTML).toBe('');
+    expect(container.querySelectorAll('[data-home-quote]')).toHaveLength(1);
   });
 });

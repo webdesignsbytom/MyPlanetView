@@ -17,7 +17,9 @@ async function openCredits(page) {
   await page.goto('/about');
   await page.getByRole('contentinfo').getByRole('link', { name: 'Credits', exact: true }).click();
   await expect(page).toHaveURL(/\/credits$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Credits' })).toBeVisible();
+  // The page comes up with its big chunk, so its heading gets the rows' wait too (the phone run
+  // waited past 10 s on a busy machine, 24 Dec 2026)
+  await expect(page.getByRole('heading', { level: 1, name: 'Credits' })).toBeVisible(LOADED);
   await expect(page.locator('[data-credit]').first()).toBeVisible(LOADED);
 }
 

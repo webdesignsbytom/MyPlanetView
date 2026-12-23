@@ -38,6 +38,7 @@ import {
   DEV_DESIGN_LAB_PAGE_URL,
   DEV_HERO_LAB_PAGE_URL,
   DEV_SHARE_CARD_LAB_PAGE_URL,
+  DEV_PICTURE_LAB_PAGE_URL,
   DEV_STAMP_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
@@ -514,6 +515,11 @@ export const helmetData = {
     pageName: 'Share Card Lab (Dev)',
     indexing: 'noindex,nofollow',
     desc: 'New looks for the medal, share and social images, to pick from.',
+  },
+  [DEV_PICTURE_LAB_PAGE_URL]: {
+    pageName: 'Picture Lab (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'Every other picture the site draws, as it draws them today: the poster, postcards, stories and videos.',
   },
   [DEV_BUTTON_COLOUR_LAB_PAGE_URL]: {
     pageName: 'Button Colours (Dev)',

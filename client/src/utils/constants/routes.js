@@ -183,6 +183,8 @@ export const DEV_OLD_BUTTON_LAB_PAGE_URL = '/dev/button-lab';
 export const DEV_HERO_LAB_PAGE_URL = '/dev/hero-lab';
 // New looks for the medal, share and social images, to pick from (22 Dec 2026)
 export const DEV_SHARE_CARD_LAB_PAGE_URL = '/dev/share-cards';
+// The site's other pictures, as drawn today (24 Dec 2026): the poster, postcards, stories, videos
+export const DEV_PICTURE_LAB_PAGE_URL = '/dev/pictures';
 // The map page's "This map can't be opened" screen, a page for each reason it shows, to design with
 export const DEV_MAP_ERROR_SESSION_PAGE_URL = '/dev/map-error/session';
 export const DEV_MAP_ERROR_NOT_FOUND_PAGE_URL = '/dev/map-error/not-found';

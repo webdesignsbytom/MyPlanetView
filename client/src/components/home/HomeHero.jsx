@@ -10,7 +10,6 @@ import { useAuth } from '@/auth/AuthContext';
 import CountryStamp from '@/components/common/CountryStamp';
 import GoldSwash from '@/components/common/GoldSwash';
 import Postmark from '@/components/common/Postmark';
-import HomeMembersSay from './HomeMembersSay';
 // Utils
 import { CompanyName } from '@/utils/constants/constants';
 import { ABOUT_PAGE_URL, MAP_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
@@ -59,8 +58,9 @@ function HeroTicket({ ticket, tilt }) {
  * The left-hand side: the site's name between a gold line, the h1 in big capitals with its last
  * part in italics under it, the gold swash, the tag line, what the site does on three tickets, and
  * the two buttons: the burgundy one signs up (or opens your map once you're signed in), the navy
- * one shows how it works (About). Then, once there are any, a member's quote and how many countries
- * members have coloured in (HomeMembersSay).
+ * one shows how it works (About). Nothing under them: the member's quote and the countries members
+ * have coloured in that were under the old top's button aren't in the lab's design (24 Dec 2026, the
+ * user's word: "this text wasnt in the mock up"); the quotes are in their section below (HomeQuotes).
  */
 function HeroWords() {
   const { user } = useAuth();
@@ -97,7 +97,6 @@ function HeroWords() {
           {homeHero.second}
         </Link>
       </div>
-      <HomeMembersSay />
     </div>
   );
 }

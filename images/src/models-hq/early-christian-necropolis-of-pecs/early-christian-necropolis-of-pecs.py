@@ -27,15 +27,15 @@ PAVILION = (-20.0, -17.0)                            # the necropolis's entrance
 # ------------------------------------------------------------------ materials
 LIME = material('pcLimestone', '#e2dac8', 0.7, vary='#d8cfbb', vary_scale=50, bump=0.1, bump_scale=300)
 TRIM = material('pcTrim', '#cbc1ab', 0.7, vary='#c0b59e', vary_scale=60, bump=0.15, bump_scale=400)
-SLATE = material('pcSlate', '#585c63', 0.6, vary='#4e5258', vary_scale=150, bump=0.25, bump_scale=700)
+SLATE = banded(material('pcSlate', '#585c63', 0.6, vary='#4e5258', vary_scale=150), 'Z', 0.314 / (0.45 * S), strength=0.3)   # the slates' courses
 DARK = material('pcDark', '#2b2a2c', 0.9)
 RECESS = material('pcRecess', '#a99f8b', 0.85)
-RUIN = material('pcRuin', '#b5a78d', 0.85, vary='#a69880', vary_scale=200, bump=0.5, bump_scale=900)
+RUIN = material('pcRuin', '#cdbfa3', 0.85, vary='#bfb194', vary_scale=200, bump=0.5, bump_scale=900)
 CONCRETE = material('pcConcrete', '#9a9893', 0.7, vary='#8f8d88', vary_scale=80)
 PALACE = material('pcPalace', '#e6d6a4', 0.65, vary='#dccb97', vary_scale=40)
 OCHRE = material('pcOchre', '#d9b46a', 0.65)
 ROOF = material('pcRoof', '#a95c3c', 0.75, vary='#9c5435', vary_scale=120, bump=0.3, bump_scale=600)
-GLASS_ROOF = material('pcGlassRoof', '#9fb4bd', 0.05, metallic=0.2, coat=0.6, transmission=0.6)
+GLASS_ROOF = material('pcGlassRoof', '#d3e0e4', 0.04, coat=0.6, transmission=0.9)
 
 # ------------------------------------------------------------------ the ground: the cathedral hill's top, lawns
 land = Land(grass=('#5a8a36', '#4e7c2f'), earth='#4d6f33', cut='#4a6a31')
@@ -57,6 +57,11 @@ K.string_course('trim', NAVE_OUT, 8.0, out=0.3, h=0.4)
 K.lombard(NAVE_OUT, 23.0, size=1.4, h=0.8, role='trim', recess='recess')
 K.cornice('trim', NAVE_OUT, 24.0, out=0.7, h=1.0)
 K.prism_x('slate', x0 + 0.3, x1 - 0.3, [(y0 - 0.8, 23.9), (y1 + 0.8, 23.9), ((y0 + y1) / 2, 33.5)])
+K.box('trim', x0 + 4.5, (y0 + y1) / 2 - 0.2, x1 - 4.5, (y0 + y1) / 2 + 0.2, 33.3, 33.9)            # the ridge's cresting
+for dx in (-22.5, -13.5, -4.5, 4.5, 13.5, 22.5):                    # the dormers down the south slope
+    K.box('lime', dx - 1.0, 14.0, dx + 1.0, 17.0, 26.9, 29.5)
+    K.prism_y('slate', 13.8, 17.6, [(dx - 1.3, 29.4), (dx + 1.3, 29.4), (dx, 30.6)])
+    K.window(dx, 14.0, 27.3, 0.9, 1.4, 0.0, -1.0, frame='trim', glass='glass', sill=False, bars=False)
 for (ax, ay, bx, by) in ((x0 + 6.0, y0, x1 - 6.0, y0), (x1 - 6.0, y1, x0 + 6.0, y1)):
     n = 9
     L = math.hypot(bx - ax, by - ay)
@@ -121,13 +126,13 @@ for k in range(7):
         b = a - math.pi / 2 + math.pi * (j + 0.5) / 9
         if k == 1 and 3 <= j <= 5:
             continue                                                     # the gap where the visitors' walk comes in
-        K.turned_box('ruin', lx + 2.3 * math.cos(b), ly + 2.3 * math.sin(b), 0.95, 0.7, -0.3, 1.3 + 0.4 * ((k + j) % 3) / 2, b + math.pi / 2)
+        K.turned_box('ruin', lx + 2.3 * math.cos(b), ly + 2.3 * math.sin(b), 0.95, 0.75, -0.3, 2.2 + 0.4 * ((k + j) % 3) / 2, b + math.pi / 2)
 K.box('ruin', sx_ - 1.6, sy_ - 1.6, sx_ + 1.6, sy_ + 1.6, -0.3, 0.6)                  # the sarcophagus base in the middle
 for k in range(6):
     a = 2 * math.pi * k / 6
     px, py = sx_ + 9.0 * math.cos(a), sy_ + 9.0 * math.sin(a)
-    K.box('steel', px - 0.15, py - 0.15, px + 0.15, py + 0.15, -0.3, 4.2)
-K.solid('canopy', [(sx_ + 9.6 * math.cos(2 * math.pi * k / 6), sy_ + 9.6 * math.sin(2 * math.pi * k / 6)) for k in range(6)], 4.2, 4.45)
+    K.box('steel', px - 0.15, py - 0.15, px + 0.15, py + 0.15, -0.3, 5.0)
+K.solid('canopy', [(sx_ + 9.6 * math.cos(2 * math.pi * k / 6), sy_ + 9.6 * math.sin(2 * math.pi * k / 6)) for k in range(6)], 5.0, 5.2)
 px_, py_ = PAVILION
 K.box('concrete', px_ - 5.0, py_ - 4.0, px_ + 5.0, py_ + 4.0, -0.3, 0.6)
 K.box('glassbox', px_ - 4.6, py_ - 3.6, px_ + 4.6, py_ + 3.6, 0.6, 3.8)
@@ -154,15 +159,22 @@ def lawn(x, y):
     return min([(PL.reach * S - 0.01 - math.hypot(x, y)) / 0.02] + [outside(x, y, *b) / 0.02 for b in BUILT])
 
 
-def park(x, y):
-    """Above 0 where the plane trees stand: the lawns in front, kept a crown back from the walks and the ruin."""
-    return min(lawn(x, y) - 4.5, 1.0 - math.hypot(x, y) / (PL.reach * S))
+CLUMPS = [(-46.0, -14.0, 6.5), (-38.0, -32.0, 7.0), (-14.0, -36.0, 6.5), (20.0, -44.0, 7.0), (40.0, -20.0, 7.0), (8.0, -56.0, 5.0)]   # metres
 
 
-wood(land, lambda x, y: min(park(x, y), -y), kind='broadleaf', size=0.09, density=0.5, cap=26, gaps=0.3, edge=0.1, seed=11, colours=('#4a7634', '#55803a', '#3f6b2e'))
+def clump(cx, cy, r):
+    """Above 0 in a clump of plane trees, kept a crown back from the walks, the ruin and the pavilion."""
+    return lambda x, y: min(1.0 - math.hypot(x - cx * S, y - cy * S) / (r * S), lawn(x, y) - 2.5)
+
+
+for k, (cx, cy, r) in enumerate(CLUMPS):
+    wood(land, clump(cx, cy, r), kind='broadleaf', size=0.075, density=1.8, cap=9, gaps=0.05, edge=0.05, seed=40 + k,
+         colours=('#4a7634', '#55803a', '#3f6b2e'))
 wood(land, lambda x, y: min(lawn(x, y), y - 40.0 * S, 1.0 - math.hypot(x, y) / (PL.reach * S)), kind='broadleaf', size=0.07, density=1.2, cap=60,
      gaps=0.2, edge=0.1, seed=12, colours=('#3f6b2e', '#4a7634', '#365f2a'))      # the trees on the hill behind the cathedral
 grass_drifts(land, lawn, size=0.03, cap=2500, seed=31, density=10.0, colours=('#4f7a30', '#5a8636', '#46702b'))
+grass_drifts(land, lambda x, y: min(lawn(x, y), (math.hypot(x, y) - 1.3) / 0.03), size=0.018, cap=1200, seed=33, density=25.0,
+             colours=('#4f7a30', '#5a8636', '#46702b'))                 # short tufts out to the rim
 
 # ------------------------------------------------------------------ visitors on the square, the walks and at the ruin
 SPOTS = [(-12.0, 0.0), (-9.5, 1.5), (6.0, -2.0), (18.0, 2.5), (-4.0, -12.0), (0.8, -30.0), (sx_ + 2.0, sy_ - 2.5), (px_ + 6.0, py_ + 1.0), (-30.0, -1.0)]

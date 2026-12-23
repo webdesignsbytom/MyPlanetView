@@ -60,37 +60,17 @@ test.describe('What members say', () => {
     expect(order).toEqual(['pricing-plans-heading', 'count', 'pricing-members-heading']);
   });
 
-  test('the home page shows its quote and the count under the button, and the count moves nothing', { tag: '@phone' }, async ({ page }) => {
+  // The top is the hero lab's design 32 since 24 Dec 2026, with nothing under its buttons (the
+  // user's word: "this text wasnt in the mock up"): the home page's quote leads the members' section
+  test('the home page shows its quote first among the members’ quotes, and no count', { tag: '@phone' }, async ({ page }) => {
     await withWords(page);
     await page.goto('/');
-    const button = page.getByRole('link', { name: /Your Travel Map/ });
-    await expect(page.locator('.home-quote blockquote')).toHaveText('“My kids love the passport.”');
-    await expect(page.locator('.home-quote figcaption')).toHaveText('Ana from Lisbon, Business member');
-    const count = page.locator('[data-community-count]');
-    await expect(count).toHaveText(COUNT);
-    await page.evaluate(() => document.fonts.ready);
-    // Below the button and the quote, inside the hero, and fully on the page
-    const [buttonBox, quoteBox, countBox, heroBox] = await Promise.all([
-      button.boundingBox(),
-      page.locator('.home-quote').boundingBox(),
-      count.boundingBox(),
-      page.locator('[data-home-page] .hero').boundingBox(),
-    ]);
-    expect(countBox.y).toBeGreaterThanOrEqual(quoteBox.y + quoteBox.height - 1);
-    expect(countBox.y).toBeGreaterThan(buttonBox.y + buttonBox.height);
-    expect(countBox.y + countBox.height).toBeLessThanOrEqual(heroBox.y + heroBox.height);
-    expect(countBox.x).toBeGreaterThanOrEqual(0);
-    expect(countBox.x + countBox.width).toBeLessThanOrEqual(page.viewportSize().width);
-
-    // With no count (below the server's minimum), the button and the quote are where they were
-    await page.evaluate(() => localStorage.setItem('mpv:mockColouredIn', '0'));
-    await page.reload();
-    await expect(page.locator('.home-quote')).toBeVisible();
-    expect(await countAnswered(page)).toEqual({ countriesColouredIn: null });
-    await page.evaluate(() => document.fonts.ready);
+    const quotes = page.locator('[data-home-quote]');
+    await expect(quotes.locator('blockquote')).toHaveText(['“My kids love the passport.”', '“I finally have every trip in one place.”']);
+    await expect(quotes.locator('[data-member-byline]')).toHaveText(['Ana from Lisbon, Business member', 'Sam from Manchester, First Class member']);
+    await expect(page.locator('[data-home-hero] blockquote, [data-home-hero] figure')).toHaveCount(0);
+    expect(await countAnswered(page)).toEqual({ countriesColouredIn: expect.any(Number) });
     await expect(page.locator('[data-community-count]')).toHaveCount(0);
-    expect(await button.boundingBox()).toEqual(buttonBox);
-    expect(await page.locator('.home-quote').boundingBox()).toEqual(quoteBox);
   });
 
   test('below the minimum, neither page says a count', async ({ page }) => {
@@ -127,8 +107,8 @@ test.describe('What members say', () => {
       await expect(card.locator('[data-review-site]')).toHaveText(/^Rated 4\.8 out of 5 from 126 reviews on Trustpilot \(December 2026\)/);
       await expect(card.locator('[data-member-quote] [data-member-byline]').first()).toHaveText('Hannah from Leeds, First Class member');
       await page.goto('/');
-      await expect(page.locator('.home-quote blockquote')).toHaveText('“My kids love the passport. We fill it in after every holiday.”');
-      await expect(page.locator('[data-community-count]')).toHaveText(COUNT);
+      await expect(page.locator('[data-home-quote] blockquote').first()).toHaveText('“My kids love the passport. We fill it in after every holiday.”');
+      await expect(page.locator('[data-home-quote]')).toHaveCount(3);
     });
 
     test('fill in the count where the server keeps it back, and give way to real words', async ({ page }) => {
