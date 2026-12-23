@@ -83,10 +83,9 @@ for k, c in enumerate(('#d9c3a0', '#cfa877', '#c98f62', '#e3d6bd', '#bfa98a', '#
 land = Land(base=lambda x, y: 0.0, grass=('#4f7f34', '#5a8a3a'), earth='#4f7f34', cut='#4b7832')   # the lawns beyond the streets
 land.build()
 STREETS = [(-60.0, 60.0, -24.5, -18.0),                                # the Corso Rossellino
-           (-60.0, -10.2, 2.0, 9.0), (-60.0, -10.2, 18.0, 23.0),     # the lanes behind Palazzo Borgia
-           (-15.5, -10.2, 6.0, 32.6), (10.2, 15.0, 6.0, 13.0)]        # beside the cathedral
+           (-15.5, -10.2, 6.0, 32.6), (10.2, 15.0, 6.0, 13.0)]        # beside the cathedral (the lanes behind Borgia follow the houses)
 for k, r_ in enumerate(STREETS):
-    slab(f'setts{k}', M['piSetts'], [PL.xy(*p) for p in rect(*r_)], G - 0.004, G + (0.025 + 0.006 * k) * S, margin=0.03, ground=False)
+    slab(f'setts{k}', M['piSetts'], [PL.xy(*p) for p in rect(*r_)], G - 0.004, G + (0.025 + 0.006 * (k + 2 * (k > 0))) * S, margin=0.03, ground=False)
 PZ = [(-10.0, -18.0), (10.0, -18.0), (15.0, 6.0), (-15.0, 6.0)]
 slab('piazza', M['piBrick'], [PL.xy(*P2(*p)) for p in PZ], G - 0.003, G + 0.12 * S, margin=0.03, ground=False)
 for k, b in enumerate((-12.0, -6.0, 0.0)):                            # the travertine grid
@@ -274,7 +273,12 @@ def terrace(p0, p1, n, seed, dmax=9.0):
 
 
 terrace((-40.0, 9.0), (-15.0, 9.0), (0.0, 1.0), 3921)                # behind Palazzo Borgia, left of the cathedral, two rows
+ROW1, N1 = min(h[0] for h in HOUSES), len(HOUSES)
 terrace((-40.0, 23.0), (-17.0, 23.0), (0.0, 1.0), 3922)
+ROW2 = min(h[0] for h in HOUSES[N1:])
+for k, r_ in enumerate(((ROW1, -10.2, 2.0, 9.0), (ROW2, -10.2, 18.0, 23.0))):  # the lanes behind Borgia, ending at the last house
+    STREETS.append(r_)
+    slab(f'lane{k}', M['piSetts'], [PL.xy(*p) for p in rect(*r_)], G - 0.004, G + (0.031 + 0.006 * k) * S, margin=0.03, ground=False)
 
 # ------------------------------------------------------------------ the gardens: the palace garden's trees and flowers, lawn drifts in patches, grouped cypresses, benches, lamps, people
 for k, (a0, a1, b0, b1) in enumerate(QS):
@@ -295,7 +299,7 @@ CYPRESS = [(-38.0, -11.0, 3.4), (-37.0, -2.0, 2.6), (-19.0, -31.0, 3.0), (-10.0,
            (-6.0, 50.0, 3.0), (25.0, 36.0, 3.0)] + [(a, b, 2.4) for a, b in SPARE]
 for k, (ga, gb, gr) in enumerate(CYPRESS):
     cx, cy = PL.xy(*P2(ga, gb))
-    wood(land, (cx, cy, gr * S), kind='conifer', size=0.042, density=2.0, cap=max(3, int(gr * 2.2)), seed=3930 + k, gaps=0.0, edge=0.1,
+    wood(land, (cx, cy, (gr + 0.6) * S), kind='conifer', size=0.056, density=2.6, cap=max(4, int(gr * 3.0)), seed=3930 + k, gaps=0.0, edge=0.1,
          colours=('#2f5a2a', '#36652f', '#2a5226'))
 
 
@@ -304,8 +308,8 @@ def drift_patches(x, y):
     return min(mnoise.noise(Vector((a * 0.3, b * 0.3, 4.1))) + 0.02, (garden_d(a, b) - 0.6) / 2.0)
 
 
-grass_drifts(land, drift_patches, size=0.022, density=2.2, cap=520, seed=3914, colours=('#4a7530', '#557f36', '#41692b'))
-grass_drifts(land, drift_patches, size=0.02, density=0.6, cap=100, seed=3916, colours=('#d8b23a', '#ece4d2', '#c75d7a'))
+grass_drifts(land, drift_patches, size=0.022, density=3.5, cap=1100, seed=3914, colours=('#4a7530', '#557f36', '#41692b'))
+grass_drifts(land, drift_patches, size=0.02, density=0.9, cap=160, seed=3916, colours=('#d8b23a', '#ece4d2', '#c75d7a'))
 for a in (-14.0, -6.0, 12.0, 20.0):                                   # stone benches on the lawn's Corso side
     K.turned_box('trav', *P2(a, -25.6), 1.8, 0.5, 0.0, 0.48, TH)
     K.turned_box('trav', *P2(a, -25.85), 1.8, 0.1, 0.48, 0.95, TH)

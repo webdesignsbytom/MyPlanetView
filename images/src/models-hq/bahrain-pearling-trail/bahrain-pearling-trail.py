@@ -1,15 +1,17 @@
 # The Bahrain Pearling Trail (Pearling, Testimony of an Island Economy) in the high-quality look (hq.py,
 # parts.py, scenery.py), laid out in metres: old Muharraq's pearl merchants' quarter on its sea front. The
-# merchants' courtyard houses of coral stone under sand-coloured lime plaster, two storeys round their
-# courts, their flat roofs edged with pointed crenellations and crowned by wind towers, each tower open on
+# merchants' houses of coral stone under lime plaster in three sandy tones, set askew along lanes of every
+# width as an old town grows: most two storeys round their courts, a few tall block houses, their flat
+# roofs edged with pointed crenellations, some with a small upper room, all crowned by wind towers open on
 # all four sides in tall slots; teak doors in white gypsum arches, the upper rooms' tall arched windows
-# behind dark wooden screens; the Siyadi house the largest, the Siyadi mosque beside it, white, with its
-# round minaret and balcony; date palms in the courts and along the lanes of packed sand. In front the
-# stone sea wall and the shallow turquoise Gulf, a stone jetty with pearling dhows moored along it and more
-# at anchor, their lateen yards lowered with the sails furled; and on the shore the small Bu Maher fort
-# with its one round tower, where the trail begins; people.
+# behind dark wooden screens; the Siyadi house the largest; the Siyadi mosque beside a small palm square,
+# white, with its shaded arcade, its small dome and its round minaret with a balcony; date palms in the
+# courts and along the lanes of packed sand. In front the stone sea wall and the shallow turquoise Gulf, a
+# stone jetty with pearling dhows moored along it and more at anchor, their lateen yards lowered with the
+# sails furled and lashed along them; and on the shore the small Bu Maher fort with its one round tower,
+# where the trail begins; people.
 # Liberties: the fort, 3.5 km from the Siyadi houses in life, drawn beside them on the same shore; the
-# houses drawn closer together and more regular than Muharraq's lanes.
+# houses drawn closer together than Muharraq's lanes.
 # Run: blender -b --factory-startup -P bahrain-pearling-trail.py -- out-1024.png 1024 out.blend 256
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -32,6 +34,7 @@ R_EDGE = 1.495
 
 M['bpPlaster'] = material('bpPlaster', '#e2d1ae', 0.9, vary='#d6c4a0', vary_scale=18, bump=0.15, bump_scale=200)
 M['bpPlaster2'] = material('bpPlaster2', '#d8c29a', 0.9, vary='#ccb58d', vary_scale=18, bump=0.15, bump_scale=200)
+M['bpPlaster3'] = material('bpPlaster3', '#cdb187', 0.9, vary='#c2a67c', vary_scale=18, bump=0.15, bump_scale=200)
 M['bpWhite'] = material('bpWhite', '#f3eee2', 0.85, vary='#ebe5d7', vary_scale=18, bump=0.1, bump_scale=200)
 M['bpTeak'] = material('bpTeak', '#6b4a2e', 0.6, vary='#5e4027', vary_scale=20)
 M['bpScreen'] = material('bpScreen', '#3f2d20', 0.7)
@@ -40,7 +43,8 @@ M['bpStone'] = material('bpStone', '#b8a685', 0.9, vary='#a99778', vary_scale=25
 M['bpPave'] = material('bpPave', '#d8c8a6', 0.9, vary='#ccbb98', vary_scale=12, bump=0.2, bump_scale=300)
 M['bpBed'] = material('bpBed', '#e2d4ae', 0.9, vary='#d6c7a0', vary_scale=20)
 M['bpHull'] = material('bpHull', '#8a6440', 0.7, vary='#7a5636', vary_scale=20)
-M['bpCanvas'] = material('bpCanvas', '#efe6d0', 0.8)
+M['bpFurl'] = material('bpFurl', '#c9ad7e', 0.9, vary='#bb9f71', vary_scale=60, bump=0.5, bump_scale=400)
+M['bpRope'] = material('bpRope', '#6e5638', 0.9)
 M['bpPalm'] = material('bpPalm', '#56803a', 0.8, vary='#628c42', vary_scale=40)
 
 
@@ -111,23 +115,37 @@ def water_cut():
 M['bpWater'] = water()
 M['bpWaterCut'] = water_cut()
 
-# ------------------------------------------------------------------ the ground: lanes of packed sand, paved courts, the sea floor
-HOUSES = [(-40.0, -10.0, -24.0, 6.0, 7.6, 'plaster', ((-37.5, 3.5),)),
-          (-20.0, -10.0, -4.0, 6.0, 8.2, 'plaster2', ((-6.5, -7.5), (-17.5, 3.5))),
-          (0.0, -10.0, 16.0, 6.0, 7.4, 'plaster', ((13.5, 3.5),)),
-          (20.0, -10.0, 36.0, 6.0, 8.0, 'plaster2', ((22.5, -7.5),)),
-          (-36.0, 10.0, -20.0, 26.0, 8.0, 'plaster2', ((-22.5, 12.5),)),
-          (-16.0, 10.0, 2.0, 28.0, 9.0, 'plaster', ((-13.5, 12.5), (-0.5, 25.5))),     # the Siyadi house
-          (6.0, 10.0, 20.0, 24.0, 7.6, 'plaster2', ((17.5, 21.5),)),
-          (-22.0, 32.0, -8.0, 44.0, 7.8, 'plaster', ((-10.5, 34.5),)),
-          (-4.0, 32.0, 10.0, 44.0, 8.4, 'plaster2', ((-1.5, 41.5),)),
-          (14.0, 32.0, 28.0, 44.0, 7.4, 'plaster', ((25.5, 34.5),))]
-MOSQUE = (24.0, 10.0, 38.0, 22.0)
-WING = 4.5
+# ------------------------------------------------------------------ the quarter's plan: each house (centre, width, depth, turn, height, plaster, court,
+# wind towers as corners of the court's ring or as spots on a block's roof, an upper room on a wing or a spot)
+HOUSES = [((-33.0, -2.5), 14.0, 14.0, 5.0, 7.4, 'plaster', True, ['rf'], 'f'),
+          ((-16.0, -1.5), 15.0, 16.0, -3.0, 8.4, 'plaster2', True, ['rf', 'lb'], None),
+          ((0.5, -3.0), 11.0, 11.0, 7.0, 9.4, 'plaster3', False, [(2.6, 2.6)], (-2.0, -1.2)),
+          ((17.5, -1.5), 15.0, 14.0, -6.0, 7.6, 'plaster', True, ['lf'], 'b'),
+          ((34.5, -3.5), 12.0, 13.0, 4.0, 8.0, 'plaster3', True, ['rb'], None),
+          ((-31.0, 17.5), 13.0, 15.0, -5.0, 8.0, 'plaster2', True, ['rf'], 'l'),
+          ((-10.5, 19.5), 19.0, 18.0, 2.0, 9.6, 'plaster', True, ['lf', 'rb'], 'f'),          # the Siyadi house
+          ((9.5, 15.5), 12.0, 11.0, -8.0, 7.2, 'plaster3', True, ['rf'], None),
+          ((-20.0, 37.5), 13.0, 12.0, 6.0, 7.6, 'plaster3', True, ['rf'], None),
+          ((-1.5, 37.5), 14.0, 13.0, -4.0, 8.6, 'plaster2', True, ['lb'], 'f'),
+          ((15.5, 33.5), 13.0, 12.0, 9.0, 7.0, 'plaster', True, ['rb'], None),
+          ((31.5, 31.0), 9.0, 9.0, -7.0, 6.6, 'plaster2', False, [(1.8, 1.8)], (-1.8, -1.6))]
+MOSQUE = (25.0, 11.0, 39.0, 23.0)
+SQUARE = (16.6, 8.0, 24.5, 24.0)
+
+
+def wing_of(w, d):
+    return min(4.5, (min(w, d) - 4.0) / 2)
 
 
 def in_court(mx, my):
-    return any(x0 + WING < mx < x1 - WING and y0 + WING < my < y1 - WING for x0, y0, x1, y1, *_ in HOUSES)
+    for (cx, cy), w, d, a, H, role, court, towers, room in HOUSES:
+        if court:
+            ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+            u, v = (mx - cx) * ca + (my - cy) * sa, -(mx - cx) * sa + (my - cy) * ca
+            wg = wing_of(w, d)
+            if abs(u) < w / 2 - wg and abs(v) < d / 2 - wg:
+                return True
+    return False
 
 
 class Ground(Land):
@@ -135,7 +153,7 @@ class Ground(Land):
         if z < SEA - 0.001:
             return self.i['bed']
         mx, my = to_m(x, y)
-        if math.hypot(x, y) < PLINTH_R - 0.03 and in_court(mx, my):
+        if math.hypot(x, y) < PLINTH_R - 0.03 and (in_court(mx, my) or (SQUARE[0] < mx < SQUARE[2] and SQUARE[1] < my < SQUARE[3])):
             return self.i['pave']
         return 0
 
@@ -180,7 +198,17 @@ ZL = LAND / S                                   # the town's ground in metres
 K = Kit(PL)
 
 
-# ------------------------------------------------------------------ the merchants' houses round their courts, their wind towers
+# ------------------------------------------------------------------ the merchants' houses, their wind towers and upper rooms
+def frame(cx, cy, a):
+    """A house's own (u across its front, v into it) to the plan's metres."""
+    ca, sa = math.cos(a), math.sin(a)
+    return lambda u, v: (cx + u * ca - v * sa, cy + u * sa + v * ca)
+
+
+def rect(F, u0, v0, u1, v1):
+    return [F(u0, v0), F(u1, v0), F(u1, v1), F(u0, v1)]
+
+
 def facade(x, y, nx, ny, L):
     """A street front of length L about (x, y) facing (nx, ny): the door in its gypsum arch, small barred
     windows below, the upper floor's tall arched windows behind dark screens, gypsum panels between."""
@@ -198,42 +226,71 @@ def facade(x, y, nx, ny, L):
         K.opening('white', px, py, ZL + 3.4, 1.4, 0.55, nx, ny, 'rect', 0.2)
 
 
-def wind_tower(x, y, top, role):
-    """A wind tower: its square shaft open on all four sides in tall slots, its crenellated head."""
-    K.box(role, x - 1.6, y - 1.6, x + 1.6, y + 1.6, top - 6.6, top)
-    for nx, ny in ((0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)):
-        for s in (-0.65, 0.65):
-            K.opening('dark', x + nx * 1.6 - ny * s, y + ny * 1.6 + nx * s, top - 4.4, 0.75, 3.6, nx, ny, 'rect', 0.3)
-    K.band(role, [(x - 1.6, y - 1.6), (x + 1.6, y - 1.6), (x + 1.6, y + 1.6), (x - 1.6, y + 1.6)], top - 0.5, top, 0.2)
-    K.merlons([(x - 1.55, y - 1.55), (x + 1.55, y - 1.55), (x + 1.55, y + 1.55), (x - 1.55, y + 1.55)], top, closed=True, w=0.4, h=0.35, step=0.8,
-              depth=0.25, role=role, caps=role)
+def wind_tower(F, a, u, v, h, top, role):
+    """A wind tower, h metres from its middle to each face: its square shaft open on all four sides in
+    tall slots, its crenellated head."""
+    K.turned_box(role, *F(u, v), 2 * h, 2 * h, top - 6.6, top, a)
+    ca, sa = math.cos(a), math.sin(a)
+    for lu, lv in ((0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)):
+        nx, ny = lu * ca - lv * sa, lu * sa + lv * ca
+        fx, fy = F(u + lu * h, v + lv * h)
+        for s in (-0.4 * h, 0.4 * h):
+            K.opening('dark', fx - ny * s, fy + nx * s, top - 4.4, 0.47 * h, 3.6, nx, ny, 'rect', 0.3)
+    K.band(role, rect(F, u - h, v - h, u + h, v + h), top - 0.5, top, 0.2)
+    K.merlons(rect(F, u - h + 0.05, v - h + 0.05, u + h - 0.05, v + h - 0.05), top, closed=True, w=0.4, h=0.35, step=0.8, depth=0.25, role=role,
+              caps=role)
 
 
-def house(x0, y0, x1, y1, H, role, towers):
+def upper_room(F, a, u, v, lu, lv, top, role):
+    """A small room on the roof, lu by lv metres, its door to the front."""
+    K.turned_box(role, *F(u, v), lu, lv, top - 0.3, top + 2.6, a)
+    K.band(role, rect(F, u - lu / 2, v - lv / 2, u + lu / 2, v + lv / 2), top + 2.6, top + 3.1, -0.2)
+    dx, dy = F(u, v - lv / 2)
+    K.opening('white', dx, dy, top, 1.0, 1.9, math.sin(a), -math.cos(a), 'round', 0.2)
+    K.opening('teak', dx, dy, top, 0.7, 1.6, math.sin(a), -math.cos(a), 'round', 0.26)
+
+
+CORNERS = {'lf': (-1, -1), 'rf': (1, -1), 'lb': (-1, 1), 'rb': (1, 1)}
+WINGS = {'f': (0, -1), 'b': (0, 1), 'l': (-1, 0), 'r': (1, 0)}
+
+
+def house(cxy, w, d, a_deg, H, role, court, towers, room):
+    a = math.radians(a_deg)
+    F = frame(*cxy, a)
     top = ZL + H
-    K.box(role, x0, y0, x1, y0 + WING, ZL - 0.5, top)                                  # the four wings round the court
-    K.box(role, x0, y1 - WING, x1, y1, ZL - 0.5, top)
-    K.box(role, x0, y0 + WING, x0 + WING, y1 - WING, ZL - 0.5, top)
-    K.box(role, x1 - WING, y0 + WING, x1, y1 - WING, ZL - 0.5, top)
-    outer = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-    court = [(x0 + WING, y0 + WING), (x1 - WING, y0 + WING), (x1 - WING, y1 - WING), (x0 + WING, y1 - WING)]
-    K.band(role, outer, top, top + 0.9, -0.3)                                         # the parapets, inward from the edges
-    K.band(role, court, top, top + 0.9, 0.3)
-    K.merlons([(x0 + 0.15, y0 + 0.15), (x1 - 0.15, y0 + 0.15), (x1 - 0.15, y1 - 0.15), (x0 + 0.15, y1 - 0.15)], top + 0.9, closed=True,
-              w=0.5, h=0.45, step=1.1, depth=0.3, role=role, caps=role)
-    K.band('white', outer, ZL + 3.0, ZL + 3.25, 0.12)                                  # the floor's string course
-    facade((x0 + x1) / 2, y0, 0.0, -1.0, x1 - x0)
-    facade(x0, (y0 + y1) / 2, -1.0, 0.0, y1 - y0)
-    for k, (cx, cy) in enumerate(towers):
-        wind_tower(cx, cy, top + 5.2 + 0.8 * k, role)
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    K.palm(cx + 0.8, cy - 0.6, rng.uniform(7.0, 9.0), z=ZL, name=f'courtPalm{x0:.0f}{y0:.0f}')
+    if court:
+        wg = wing_of(w, d)
+        K.turned_box(role, *F(0, -d / 2 + wg / 2), w, wg, ZL - 0.5, top, a)                  # the four wings round the court
+        K.turned_box(role, *F(0, d / 2 - wg / 2), w, wg, ZL - 0.5, top, a)
+        K.turned_box(role, *F(-w / 2 + wg / 2, 0), wg, d - 2 * wg, ZL - 0.5, top, a)
+        K.turned_box(role, *F(w / 2 - wg / 2, 0), wg, d - 2 * wg, ZL - 0.5, top, a)
+        K.band(role, rect(F, -w / 2 + wg, -d / 2 + wg, w / 2 - wg, d / 2 - wg), top, top + 0.9, 0.3)
+        K.palm(*F(0.8, -0.6), rng.uniform(7.0, 9.0), z=ZL, name=f'courtPalm{cxy[0]:.0f}{cxy[1]:.0f}')
+        for c in towers:
+            su, sv = CORNERS[c]
+            wind_tower(F, a, su * (w / 2 - wg / 2), sv * (d / 2 - wg / 2), min(1.6, wg / 2 - 0.45), top + 5.2 + rng.uniform(0.0, 1.4), role)
+        if room:
+            su, sv = WINGS[room]
+            lu, lv = (4.0, 2.8) if sv else (2.8, 4.0)
+            upper_room(F, a, su * (w / 2 - wg / 2), sv * (d / 2 - wg / 2), lu, lv, top, role)
+    else:
+        K.turned_box(role, *cxy, w, d, ZL - 0.5, top, a)
+        for u, v in towers:
+            wind_tower(F, a, u, v, 1.6, top + 5.2 + rng.uniform(0.0, 1.4), role)
+        if room:
+            upper_room(F, a, room[0], room[1], 4.0, 2.8, top, role)
+    K.band(role, rect(F, -w / 2, -d / 2, w / 2, d / 2), top, top + 0.9, -0.3)           # the parapet, inward from the edge
+    K.merlons(rect(F, -w / 2 + 0.15, -d / 2 + 0.15, w / 2 - 0.15, d / 2 - 0.15), top + 0.9, closed=True, w=0.5, h=0.45, step=1.1, depth=0.3,
+              role=role, caps=role)
+    K.band('white', rect(F, -w / 2, -d / 2, w / 2, d / 2), ZL + 3.0, ZL + 3.25, 0.12)  # the floor's string course
+    facade(*F(0, -d / 2), math.sin(a), -math.cos(a), w)
+    facade(*F(-w / 2, 0), -math.cos(a), -math.sin(a), d)
 
 
-for x0, y0, x1, y1, H, role, towers in HOUSES:
-    house(x0, y0, x1, y1, H, role, towers)
+for spec in HOUSES:
+    house(*spec)
 
-# ------------------------------------------------------------------ the Siyadi mosque and its round minaret
+# ------------------------------------------------------------------ the Siyadi mosque: its shaded arcade, its small dome, its round minaret
 mx0, my0, mx1, my1 = MOSQUE
 K.box('white', mx0, my0, mx1, my1, ZL - 0.5, ZL + 6.2)
 K.band('white', [(mx0, my0), (mx1, my0), (mx1, my1), (mx0, my1)], ZL + 6.2, ZL + 7.0, -0.3)
@@ -248,6 +305,23 @@ for k in range(4):
     K.opening('screen', x, my0, ZL + 3.9, 1.2, 1.4, 0.0, -1.0, 'round', 0.26)
 for k in range(3):
     K.opening('screen', mx0, my0 + 2.5 + k * 3.5, ZL + 1.2, 1.4, 1.6, -1.0, 0.0, 'round', 0.26)
+AY = my0 - 2.8                                                                        # the arcade along the front
+BAYS = 6
+pitch = (mx1 - mx0 - 0.6) / BAYS
+for k in range(BAYS + 1):
+    px = mx0 + 0.3 + k * pitch
+    K.box('white', px - 0.3, AY, px + 0.3, AY + 0.6, ZL - 0.3, ZL + 3.4)
+K.box('white', mx0 - 0.1, AY - 0.1, mx1 + 0.1, my0 + 0.2, ZL + 3.4, ZL + 4.1)
+hw = (pitch - 0.6) / 2
+for k in range(BAYS):
+    xm = mx0 + 0.3 + (k + 0.5) * pitch
+    arc = [(hw * math.cos(math.pi * (1 - j / 10)), ZL + 2.2 + hw * math.sin(math.pi * (1 - j / 10))) for j in range(11)]
+    K.relief('white', xm, AY, 0.0, -1.0, -0.55, 0.0, [(-hw, ZL + 3.4)] + arc + [(hw, ZL + 3.4)])
+DX, DY = mx0 + 6.0, my0 + 6.5
+lathe('mosqueDrum', M['bpWhite'], [(2.7 * S, 0.0), (2.7 * S, 1.0 * S)], PL.p(DX, DY, ZL + 6.0), segs=32)
+lathe('mosqueDome', M['bpWhite'], [(2.7 * math.cos(t * math.pi / 20) * S, 2.5 * math.sin(t * math.pi / 20) * S) for t in range(10)] + [(0.0, 2.5 * S)],
+      PL.p(DX, DY, ZL + 6.95), segs=32, smooth=True)
+cylinder('mosqueFinial', M['bpTeak'], 0.08 * S, 1.2 * S, PL.p(DX, DY, ZL + 9.4), segs=6)
 MNX, MNY = mx1 - 2.6, my0 + 2.6
 MZ = ZL + 6.0
 lathe('minaret', M['bpWhite'], [(1.7 * S, 0.0), (1.45 * S, 9.0 * S), (2.15 * S, 9.0 * S), (2.15 * S, 9.6 * S), (1.0 * S, 9.6 * S), (0.95 * S, 13.2 * S),
@@ -267,6 +341,21 @@ JX = 9.0
 K.box('stone', JX - 1.6, SHORE - 20.0, JX + 1.6, SHORE - 0.5, -1.4, ZL - 0.2)
 for k in range(5):
     K.box('stone', JX - 1.9, SHORE - 20.0 + k * 4.6 - 0.25, JX + 1.9, SHORE - 20.0 + k * 4.6 + 0.25, -1.4, ZL - 0.1)
+
+
+def furled(name, p0, p1, rmax):
+    """A lateen yard lowered with its sail furled on it: the spar, the canvas bundled thick in the middle
+    and thinning to the ends, lashed round in three places."""
+    p0, p1 = Vector(p0), Vector(p1)
+    d = p1 - p0
+    L = d.length
+    bar(name + 'Spar', M['bpTeak'], p0 - d * 0.08, p1 + d * 0.06, 0.14 * S)
+    m = Matrix.Translation(p0) @ d.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    prof = [(0.25, 0.0), (0.7, 0.1), (1.0, 0.35), (0.95, 0.6), (0.6, 0.88), (0.2, 1.0)]
+    lathe(name, M['bpFurl'], [(f * rmax, t * L) for f, t in prof], (0.0, 0.0, 0.0), segs=10, matrix=m, smooth=True)
+    for t in (0.22, 0.5, 0.75):
+        f = next(f0 + (f1 - f0) * (t - t0) / (t1 - t0) for (f0, t0), (f1, t1) in zip(prof, prof[1:]) if t0 <= t <= t1)
+        lathe(f'{name}Lash{t:.2f}', M['bpRope'], [(f * rmax * 1.1, t * L - 0.1 * S), (f * rmax * 1.1, t * L + 0.1 * S)], (0.0, 0.0, 0.0), segs=10, matrix=m)
 
 
 def dhow(cx, cy, length, a, side):
@@ -295,9 +384,9 @@ def dhow(cx, cy, length, a, side):
     K.turned_box('teak', cx - ca * length * 0.36, cy - sa * length * 0.36, length * 0.2, beam * 0.7, 2.0, 2.6, a)
     mx, my = cx + ca * length * 0.08, cy + sa * length * 0.08
     K.turned_box('teak', mx, my, 0.3, 0.3, 0.8, 9.5, a)
-    ox, oy = -sa * side * 0.35, ca * side * 0.35
-    bar(f'yard{cx:.0f}{cy:.0f}', M['bpCanvas'], PL.p(cx + ca * length * 0.42 + ox, cy + sa * length * 0.42 + oy, 2.0),
-        PL.p(cx - ca * length * 0.38 + ox, cy - sa * length * 0.38 + oy, 7.2), 0.38 * S)
+    ox, oy = -sa * side * 0.4, ca * side * 0.4
+    furled(f'yard{cx:.0f}{cy:.0f}', PL.p(cx + ca * length * 0.42 + ox, cy + sa * length * 0.42 + oy, 2.1),
+           PL.p(cx - ca * length * 0.38 + ox, cy - sa * length * 0.38 + oy, 7.2), 0.36 * S)
 
 
 DHOWS = [(JX + 4.2, SHORE - 11.0, 14.0, -math.pi / 2, 1.0), (JX - 4.2, SHORE - 13.5, 15.0, -math.pi / 2, -1.0),
@@ -331,15 +420,16 @@ for k in range(5):
     K.opening('dark', TRX + TR * math.cos(a), TRY + TR * math.sin(a), FZ + 5.2, 0.3, 1.3, math.cos(a), math.sin(a), 'rect', 0.3)
 K.palm(-18.0, -22.5, 8.0, z=FZ, name='fortPalm')
 
-# ------------------------------------------------------------------ date palms along the lanes, people
-PALMS = [(-33.0, 33.0), (-30.0, 36.5), (-35.5, 29.5), (-28.0, 30.5), (40.0, -4.0), (42.0, 2.0), (39.5, 3.5), (42.0, 15.0), (44.0, 9.0),
-         (31.0, 27.0), (34.5, 30.0), (-42.0, -3.0), (-43.0, 3.0)]
+# ------------------------------------------------------------------ date palms in the square and along the lanes, people
+PALMS = [(-33.0, 33.0), (-30.0, 36.5), (-35.5, 29.5), (-29.0, 29.5), (43.5, -4.0), (44.0, 2.5), (42.0, 7.5), (43.0, 14.0), (40.5, 25.0),
+         (39.0, 29.0), (-43.5, -4.0), (-44.0, 4.0), (-42.0, 11.0), (19.5, 13.0), (21.5, 19.5), (19.0, 22.5)]
 for k, (x, y) in enumerate(PALMS):
     K.palm(x, y, rng.uniform(7.5, 10.0), z=ZL, name=f'lanePalm{k}')
 
 PEOPLE = [(-30.0, -12.0), (-10.0, -12.5), (4.0, -12.0), (24.0, -11.8), (JX, SHORE - 8.0, ZL - 0.2), (JX + 0.5, SHORE - 15.0, ZL - 0.2),
-          (-2.0, 8.0), (-18.0, 7.5), (21.5, 16.0), (30.0, 24.5), (-6.0, 30.0), (-20.5, -20.0, FZ), (14.0, 29.0), (-28.0, 8.2), (38.0, -6.0)]
+          (-2.0, 8.0), (-18.0, 8.5), (21.5, 16.0), (30.0, 24.5), (-6.0, 30.0), (-20.5, -20.0, FZ), (14.0, 24.5), (-28.0, 7.5), (42.0, -9.0),
+          (19.0, 17.0), (22.5, 11.5)]
 K.people([(p[0], p[1], p[2] if len(p) > 2 else ZL) for p in PEOPLE], PL.people_scale(1.5), seed=1932)
-K.build({'plaster': M['bpPlaster'], 'plaster2': M['bpPlaster2'], 'white': M['bpWhite'], 'teak': M['bpTeak'], 'screen': M['bpScreen'],
-         'dark': M['bpDark'], 'stone': M['bpStone'], 'hull': M['bpHull'], 'palm': M['bpPalm']}, name='muharraq')
+K.build({'plaster': M['bpPlaster'], 'plaster2': M['bpPlaster2'], 'plaster3': M['bpPlaster3'], 'white': M['bpWhite'], 'teak': M['bpTeak'],
+         'screen': M['bpScreen'], 'dark': M['bpDark'], 'stone': M['bpStone'], 'hull': M['bpHull'], 'palm': M['bpPalm']}, name='muharraq')
 render('bahrain-pearling-trail')
