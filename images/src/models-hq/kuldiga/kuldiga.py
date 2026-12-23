@@ -81,11 +81,25 @@ def lip(Y):
 
 
 def yc(X):
-    return 3.0 * math.sin(X / 45.0)
+    """The river's line: a shallow bow away from the town, nearest it at the bridge."""
+    return -9.0 * (1.0 - math.cos((X - XB) / 70.0))
 
 
-def hw(X):
-    return 34.0 + 6.0 * math.exp(-((X - XF) / 35.0) ** 2)
+def hws(X, side):
+    """The river's half-width on one side of its line: both banks wander, the near one opening out at the rapid."""
+    if side > 0:
+        return 31.0 + 3.0 * nz(X, 11.0, 0.02) + 1.5 * nz(X, 17.0, 0.06)
+    calm = smooth((abs(X - XB) - 10.0) / 25.0)
+    return 30.0 + 14.0 * math.exp(-((X - XF) / 45.0) ** 2) + (6.0 * nz(X, 3.0, 0.022) + 2.0 * nz(X, 7.0, 0.07)) * calm
+
+
+def bank_d(X, Y):
+    """How far (x, y) is into the land from the river's edge (negative in the water)."""
+    side = 1 if Y > yc(X) else -1
+    return (Y - yc(X)) * side - hws(X, side)
+
+
+BARS = [(-72.0, 30.0, 12.0), (68.0, 28.0, 10.0)]     # gravel bars along the near bank: x, length, width
 
 
 def wl_bank(X, Y):
@@ -104,17 +118,23 @@ def lane(X, Y):
 
 
 def path(X, Y):
-    d = -(Y - yc(X)) - hw(X)
+    d = -(Y - yc(X)) - hws(X, -1)
     return 7.0 < d < 10.0 and Y < 0.0
 
 
 def ground(X, Y):
     """The ground's height at (x, y) in metres."""
-    d = abs(Y - yc(X)) - hw(X)
+    d = bank_d(X, Y)
     if d < 0.0:
         wl = W_HI if X < lip(Y) else W_LO
         deep = 1.5
-        return wl - 0.6 - (deep - 0.6) * smooth(-d / 20.0)
+        z = wl - 0.6 - (deep - 0.6) * smooth(-d / 20.0)
+        if Y < yc(X):
+            for bx, L, Wd in BARS:
+                e = ((X - bx) / (L / 2)) ** 2 + ((d + 0.45 * Wd) / (0.55 * Wd)) ** 2
+                if e < 1.0:
+                    z = max(z, wl - 0.25 + 0.6 * (1.0 - e) + 0.08 * nz(X, Y, 0.3))
+        return z
     wl = wl_bank(X, Y)
     z = wl - 0.6 + 1.2 * min(d / 1.6, 1.0)
     z += (LAND - wl - 0.6) * smooth((d - 1.6) / 11.0)
@@ -135,9 +155,9 @@ GM = [M['kuGrass'], M['kuShore'], M['kuCobble'], M['kuBed'], M['kuGravel']]
 
 def pick(z, nzv, x, y):
     X, Y = PL.back(x, y)
-    d = abs(Y - yc(X)) - hw(X)
+    d = bank_d(X, Y)
     if d < 0.0:
-        return 3
+        return 4 if z / S > (W_HI if X < lip(Y) else W_LO) - 0.12 else 3
     if road_dist(X, Y) < 0.0 or lane(X, Y):
         return 2
     if d < 2.6 + 0.8 * nz(X, Y, 0.2):
@@ -151,11 +171,10 @@ ground_tile(lambda x, y: ground(*PL.back(x, y)) * S, GM, pick, rings=300, segs=9
 
 
 # ------------------------------------------------------------------ the river: level above and below the rapid, cut at the edge
-WCOL = '#4e6d70'
 
 
 def edge_y(X, side):
-    return yc(X) + side * (hw(X) + 1.05)
+    return yc(X) + side * (hws(X, side) + 1.05)
 
 
 def lip_meet(side):
@@ -165,7 +184,7 @@ def lip_meet(side):
     return X
 
 
-def water(name, poly_plan, top, bottom):
+def water(name, poly_plan, top, bottom, col, vary, vs, bump, bs):
     pts = clip_to_plinth([PL.xy(x, y) for x, y in poly_plan], 0.005)
     bm = bmesh.new()
     lo = [bm.verts.new((x, y, G + bottom * S)) for x, y in pts]
@@ -174,8 +193,8 @@ def water(name, poly_plan, top, bottom):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for f in bm.faces:
         f.material_index = 0 if f.normal.z > 0.9 else 1
-    mat = material(name, WCOL, 0.12, vary='#57787a', vary_scale=7.0, bump=0.04, bump_scale=40.0, coat=0.5)
-    cut = _water_cut(name + 'Cut', WCOL, top * S, bottom * S)
+    mat = material(name, col, 0.12, vary=vary, vary_scale=vs, bump=bump, bump_scale=bs, coat=0.5)
+    cut = _water_cut(name + 'Cut', col, top * S, bottom * S)
     multi(name, bm, [mat, cut], smooth=False)
 
 
@@ -185,20 +204,20 @@ LIPS = [YR + (YL - YR) * k / 120 for k in range(121)]
 up = [(X, edge_y(X, -1)) for X in [-240 + (XR + 240) * k / 80 for k in range(81)]]
 up += [(lip(Y), Y) for Y in LIPS[1:-1]]
 up += [(X, edge_y(X, 1)) for X in [XL + (-240 - XL) * k / 80 for k in range(81)]]
-water('kuUpper', up, W_HI, W_HI - 2.0)
+water('kuUpper', up, W_HI, W_HI - 2.0, '#58797b', '#6c8f8d', 2.5, 0.05, 30.0)     # calm above the rapid
 down = [(X, edge_y(X, 1)) for X in [XL + 0.6 + (240 - XL) * k / 80 for k in range(81)]]
 down += [(X, edge_y(X, -1)) for X in [240 + (XR + 0.6 - 240) * k / 80 for k in range(81)]]
 down += [(lip(Y) + 0.6, Y) for Y in LIPS[1:-1]]
-water('kuLower', down, W_LO, W_LO - 1.6)
+water('kuLower', down, W_LO, W_LO - 1.6, '#3e5b5f', '#557370', 6.0, 0.2, 70.0)     # darker, rougher below
 
 
 # ------------------------------------------------------------------ the rapid: the falling curtain, foam below, wet rocks at its ends
-M['kuFall'] = material('kuFall', '#eef2ee', 0.35, vary='#c7d6d2', vary_scale=9.0, bump=0.25, bump_scale=90.0)
+M['kuFall'] = material('kuFall', '#f3f6f3', 0.35, vary='#d3e0dd', vary_scale=9.0, bump=0.25, bump_scale=90.0)
 M['kuFoam'] = material('kuFoam', '#f4f5f0', 0.6, vary='#dde5e1', vary_scale=12.0, bump=0.3, bump_scale=150.0)
 M['kuRock'] = scenery_rock('kuRock', '#76705f', scale=0.04)
 M['kuSpire'] = material('kuSpire', '#46504b', 0.6, vary='#3e4843', vary_scale=40.0, bump=0.3, bump_scale=400.0)
 D = W_HI - W_LO
-PROF = [(-0.4, 0.03), (0.4, -0.04 * D), (0.9, -0.12 * D), (1.4, -0.3 * D), (1.8, -0.55 * D), (2.1, -0.8 * D), (2.3, -D - 0.15)]
+PROF = [(-0.6, 0.03), (0.6, -0.04 * D), (1.3, -0.14 * D), (2.0, -0.34 * D), (2.6, -0.6 * D), (3.0, -0.85 * D), (3.3, -D - 0.2)]
 bm = bmesh.new()
 rows = []
 for k in range(-3, 124):
@@ -213,17 +232,56 @@ for a, b in zip(rows, rows[1:]):
         bm.faces.new((a[j], b[j], b[j + 1], a[j + 1]))
 finish('kuCurtain', bm, M['kuFall'], smooth_all=True)
 
-foam, rocks = [], []
-for k in range(700):
-    Y = YR + (YL - YR) * rng.random()
+
+
+def down_frame(Y):
+    """Where the lip is at y, and the unit step downstream square to it."""
     tx = 0.32 + 0.003 * Y
     nl = math.hypot(1.0, tx)
-    u = 2.2 + rng.expovariate(1.0 / 3.5)
-    if u > 16.0:
-        continue
-    r = rng.uniform(0.6, 1.4) * (1.0 - 0.4 * min(1.0, u / 14.0))
-    foam.append((PL.p(lip(Y) + u / nl, Y - u * tx / nl, W_LO - 0.35 * r * 0.3), r * S, 0.3))
+    return lip(Y), 1.0 / nl, -tx / nl
+
+
+bm = bmesh.new()                       # the white water: an unbroken sheet of foam below the whole drop, ragged at its tail
+rows = []
+for k in range(-3, 124):
+    Y = YR + (YL - YR) * k / 120
+    X0, nx, ny = down_frame(Y)
+    tail = 10.0 + 4.0 * nz(Y, 5.0, 0.08) + 2.0 * nz(Y, 9.0, 0.3)
+    row = []
+    for j in range(11):
+        u = 2.8 + (tail - 2.8) * j / 10
+        z = W_LO + (0.22 + 0.2 * nz(X0 + u, Y, 0.7)) * (1.0 - 0.75 * (j / 10) ** 2) - (0.25 if j == 10 else 0.0)
+        row.append(bm.verts.new(PL.p(X0 + u * nx, Y + u * ny, z)))
+    rows.append(row)
+for a_, b_ in zip(rows, rows[1:]):
+    for j in range(10):
+        bm.faces.new((a_[j], b_[j], b_[j + 1], a_[j + 1]))
+finish('kuWhiteWater', bm, M['kuFoam'], smooth_all=True)
+
+foam, rocks, spray = [], [], []
+for k in range(900):                   # its boils and heaps
+    Y = YR + (YL - YR) * rng.random()
+    X0, nx, ny = down_frame(Y)
+    u = 2.6 + 11.0 * rng.random() ** 1.6
+    r = rng.uniform(0.7, 1.8) * (1.0 - 0.45 * min(1.0, (u - 2.6) / 11.0))
+    foam.append((PL.p(X0 + u * nx, Y + u * ny, W_LO + 0.2), r * S, 0.45))
+for k in range(45):                    # trails of foam drifting off downstream
+    Y = YR + 4.0 + (YL - YR - 8.0) * rng.random()
+    X0, nx, ny = down_frame(Y)
+    u = rng.uniform(11.0, 16.0)
+    for j in range(rng.randint(5, 9)):
+        u += rng.uniform(1.2, 2.0)
+        Y += rng.uniform(-0.5, 0.5)
+        foam.append((PL.p(X0 + u * nx, Y + u * ny, W_LO), rng.uniform(0.45, 0.8) * S, 0.25))
 blob_cloud('kuFoamBlobs', M['kuFoam'], foam, subdivisions=2)
+for k in range(170):                   # spray hanging over the drop
+    Y = YR + (YL - YR) * rng.random()
+    X0, nx, ny = down_frame(Y)
+    u = rng.uniform(1.0, 4.5)
+    spray.append((PL.p(X0 + u * nx, Y + u * ny, W_LO + rng.uniform(0.7, 1.9)), rng.uniform(1.1, 2.2) * S, 0.7))
+M['kuSpray'] = material('kuSpray', '#ffffff', 0.6)
+M['kuSpray'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = 0.35
+blob_cloud('kuSprayBlobs', M['kuSpray'], spray, subdivisions=2)
 for side, Yend in ((-1, YR), (1, YL)):
     for k in range(9):
         Y = Yend - side * rng.uniform(0.0, 9.0)
@@ -362,7 +420,7 @@ land = Land(base=lambda x, y: ground(*PL.back(x, y)) * S, flat=True)
 
 
 def clear_of(X, Y, r):
-    d = abs(Y - yc(X)) - hw(X)
+    d = bank_d(X, Y)
     if d < 7.0 + r or road_dist(X, Y) < 3.0 + r or (47.0 - r < Y < 55.0 + r) or path(X, Y):
         return False
     for x0, y0, x1, y1, h, w in HOUSES + [CHURCH + (0.0, 0)]:
@@ -404,7 +462,7 @@ for k in range(6):                                       # on the bridge
     spots.append((XB + rng.uniform(-2.5, 2.5), rng.uniform(-YA, YA), DECK))
 for k in range(6):                                       # on the near bank's path
     X = rng.uniform(-45, 25)
-    spots.append((X, yc(X) - hw(X) - 8.5, ground(X, yc(X) - hw(X) - 8.5)))
+    spots.append((X, yc(X) - hws(X, -1) - 8.5, ground(X, yc(X) - hws(X, -1) - 8.5)))
 for k in range(8):                                       # in the town's lane
     X = rng.uniform(-80, 80)
     if abs(X - XB) > 6:

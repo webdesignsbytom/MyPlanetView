@@ -33,7 +33,7 @@ M['hbLamp'] = material('hbLamp', '#fff2c8', 0.3)
 M['hbHDome'] = cavity(material('hbHDome', '#e4dbc7', 0.85, vary='#d8ceb8', vary_scale=20, bump=0.2, bump_scale=300), 0.04, 0.5)
 HOUSE = (('#ddd3bd', '#c6bba2'), ('#cfc3a6', '#b9ad90'), ('#e5ddca', '#cfc6b2'), ('#d4c7aa', '#bdb094'))
 for k, (c, mortar) in enumerate(HOUSE):
-    M[f'hbH{k}'] = cavity(masonry(f'hbH{k}', c, mortar, scale=60.0, vary=c), 0.04, 0.5)
+    M[f'hbH{k}'] = cavity(masonry(f'hbH{k}', c, mortar, scale=60.0), 0.04, 0.5)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 

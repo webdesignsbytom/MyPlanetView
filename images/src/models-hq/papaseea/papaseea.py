@@ -12,7 +12,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
 from scenery import Land, meander_river, wood, grass_drifts, scenery_rock, RIM_IN
-from mathutils import noise as mnoise
+import bmesh
+from mathutils import Vector, noise as mnoise
 
 setup(base=False)
 rng = random.Random(2214)

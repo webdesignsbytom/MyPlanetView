@@ -119,7 +119,7 @@ class Volcano:
 
 land = Land(grass=('#86914a', '#949a55'), earth='#6e5d45')
 land.add(Volcano(land))
-meander_river(land, [(-1.62, -0.35), (-1.05, -0.85), (-0.45, -1.13), (0.25, -1.18), (0.85, -0.98), (1.6, -0.42)], width=0.07, wiggle=0.7, seed=5, bar='pebble')
+meander_river(land, [(-1.62, -0.35), (-1.05, -0.85), (-0.45, -1.13), (0.25, -1.2), (0.85, -1.08), (1.3, -0.8), (1.62, -0.55)], width=0.07, wiggle=0.7, seed=5, bar='pebble')
 land.build(rings=340, segs=1100)
 wood(land, (1.05, -0.62, 0.42), kind='broadleaf', size=0.04, seed=4, cap=150)
 wood(land, (-1.12, -0.45, 0.36), kind='broadleaf', size=0.038, seed=6, cap=90)

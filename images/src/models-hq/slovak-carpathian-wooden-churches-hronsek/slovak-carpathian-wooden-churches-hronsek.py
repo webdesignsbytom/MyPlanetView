@@ -14,10 +14,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
 from hq import wood_material
+from scenery import wood
 
 setup()
 rng = random.Random(1726)
-PL = Plan(0.065, origin=(-1.5, 3.3))
+PL = Plan(0.058, origin=(-3.9, -0.9))
 S = PL.S
 M['hrGrass'] = material('hrGrass', '#7ea64e', 0.9, vary='#6f9645', vary_scale=6, bump=0.3, bump_scale=400)
 bpy.data.objects['turf'].data.materials[0] = M['hrGrass']
@@ -32,8 +33,6 @@ M['hrGlass'] = material('hrGlass', '#3b4650', 0.2, coat=0.6)
 M['hrIron'] = material('hrIron', '#2a2826', 0.45, metallic=0.6)
 M['hrPath'] = material('hrPath', '#cdbf9f', 0.9, vary='#b9aa8a', vary_scale=60, bump=0.3, bump_scale=600)
 M['hrBark'] = material('hrBark', '#5a4b3c', 0.9, bump=0.6, bump_scale=300)
-LEAVES = [material('hrLeaf0', '#4f7d30', 0.85, vary='#426b28', vary_scale=1.0 / (1.6 * S), bump=0.6, bump_scale=1.0 / (0.8 * S)),
-          material('hrLeaf1', '#5a8634', 0.85, vary='#4a742b', vary_scale=1.0 / (1.6 * S), bump=0.6, bump_scale=1.0 / (0.8 * S))]
 K = Kit(PL)
 
 
@@ -141,40 +140,75 @@ K.blob('iron', BX, BY, ZB1 + 6.6, 0.24)
 K.box('iron', BX - 0.06, BY - 0.06, BX + 0.06, BY + 0.06, ZB1 + 6.6, ZB1 + 8.0)
 K.box('iron', BX - 0.06, BY - 0.42, BX + 0.06, BY + 0.42, ZB1 + 7.4, ZB1 + 7.52)
 
-# ------------------------------------------------------------------ the churchyard: its whitewashed wall with a shingle coping, the gate, the gravel path
-WR, WN = 21.0, 72                                      # the wall's radius about the tile's middle, its segments
-GA = math.atan2(-SY - PL.oy, -PL.ox)                   # the gate, on the line from the middle to the main door
-WALL = [(PL.ox + WR * math.cos(GA + 2 * math.pi * k / WN), PL.oy + WR * math.sin(GA + 2 * math.pi * k / WN)) for k in range(WN)]
+# ------------------------------------------------------------------ the churchyard: its whitewashed wall with a shingle coping round the yard, the gate, the gravel paths
+YC, YH, YR = (-3.75, -1.25), (19.75, 13.75), 6.0       # the yard: its middle, half-sizes, the rounding of its corners
+GX, GY = 0.0, YC[1] - YH[1]                            # the gate, on the south side before the main door
+
+
+def yard_outline(step=1.8):
+    """The wall's line round the yard, anticlockwise: a corner's arc, then the side to the next."""
+    cx, cy = YC
+    hx, hy = YH[0] - YR, YH[1] - YR
+    corners = ((hx, -hy, -90.0), (hx, hy, 0.0), (-hx, hy, 90.0), (-hx, -hy, 180.0))
+    arcs = [[(cx + qx + YR * math.cos(math.radians(a0 + 15.0 * j)), cy + qy + YR * math.sin(math.radians(a0 + 15.0 * j))) for j in range(7)]
+            for qx, qy, a0 in corners]
+    pts = []
+    for i, arc in enumerate(arcs):
+        pts += arc
+        (ex, ey), (tx, ty) = arc[-1], arcs[(i + 1) % 4][0]
+        n = max(1, int(math.hypot(tx - ex, ty - ey) / step))
+        pts += [(ex + (tx - ex) * j / n, ey + (ty - ey) * j / n) for j in range(1, n)]
+    return pts
+
+
+WALL = yard_outline()
 bmw, bmr = K.bm('lime'), K.bm('shingle')
-for k in range(1, WN - 1):                             # leaving the gateway open
-    a, b = WALL[k], WALL[k + 1]
+for k, a in enumerate(WALL):
+    b = WALL[(k + 1) % len(WALL)]
+    if abs(a[1] - GY) < 0.01 and abs(b[1] - GY) < 0.01:  # the south side, running east: open for the gateway
+        if a[0] > GX - 1.9 and b[0] < GX + 1.9:
+            continue
+        if a[0] < GX - 1.9 < b[0]:
+            b = (GX - 1.9, b[1])
+        elif a[0] < GX + 1.9 < b[0]:
+            a = (GX + 1.9, a[1])
     length = math.hypot(b[0] - a[0], b[1] - a[1])
     nx, ny = (b[1] - a[1]) / length, -(b[0] - a[0]) / length
     PL.solid(bmw, [(a[0] - nx * 0.25, a[1] - ny * 0.25), (b[0] - nx * 0.25, b[1] - ny * 0.25), (b[0] + nx * 0.25, b[1] + ny * 0.25), (a[0] + nx * 0.25, a[1] + ny * 0.25)], -0.2, 1.3)
     prof = [(-0.42, 1.25), (0.42, 1.25), (0.0, 1.62)]
     add_prism(bmr, [bmr.verts.new(PL.p(a[0] + nx * u, a[1] + ny * u, z)) for u, z in prof], [bmr.verts.new(PL.p(b[0] + nx * u, b[1] + ny * u, z)) for u, z in prof])
-GX, GY = PL.ox + WR * math.cos(GA), PL.oy + WR * math.sin(GA)
-for k in (1, WN - 1):                                  # the gate piers either side
-    px, py = WALL[k]
-    K.box('lime', px - 0.45, py - 0.45, px + 0.45, py + 0.45, -0.2, 2.1)
-    K.hip('shingle', px - 0.45, py - 0.45, px + 0.45, py + 0.45, 2.1, 0.55, over=0.12)
-slab('hrPath', M['hrPath'], [PL.xy(x, y) for x, y in ((GX - 1.1, GY - 1.0), (GX + 1.1, GY - 1.0), (1.1, -SY - 2.6), (-1.1, -SY - 2.6))], G - 0.002, G + 0.002, margin=0.006, ground=False)
+for px in (GX - 1.9, GX + 1.9):                         # the gate piers either side
+    K.box('lime', px - 0.45, GY - 0.45, px + 0.45, GY + 0.45, -0.2, 2.1)
+    K.hip('shingle', px - 0.45, GY - 0.45, px + 0.45, GY + 0.45, 2.1, 0.55, over=0.12)
+slab('hrPath', M['hrPath'], [PL.xy(x, y) for x, y in ((-1.1, GY - 14.0), (1.1, GY - 14.0), (1.1, -SY - 2.6), (-1.1, -SY - 2.6))], G - 0.002, G + 0.002, margin=0.006, ground=False)
 slab('hrApron', M['hrPath'], [PL.xy(x, y) for x, y in ((-2.6, -SY - 2.7), (2.6, -SY - 2.7), (2.6, -SY - 0.2), (-2.6, -SY - 0.2))], G - 0.002, G + 0.002, margin=0.006, ground=False)
 
-# ------------------------------------------------------------------ the four great lime trees: broad domed crowns on stout trunks
-LIMES = [(-5.0, 15.5, 5.4, 13.5), (7.0, 15.0, 5.8, 14.5), (14.0, 7.0, 4.8, 12.5), (-15.0, 10.5, 5.0, 13.0)]
-for k, (tx, ty, cr, top) in enumerate(LIMES):
-    zc = top - 0.8 * cr                                # the crown's middle: a broad dome low on the trunk
-    cylinder(f'limeTrunk{k}', M['hrBark'], 0.6 * S, (zc + 0.2) * S, PL.p(tx, ty, -0.2), segs=14, r2=0.4 * S)
-    blobs = [(PL.p(tx, ty, zc), cr * S, 0.85)]
-    for j in range(6):                                 # lobes of leaf round it, so it is a lime's uneven dome
-        a = 2 * math.pi * j / 6 + rng.uniform(-0.35, 0.35)
-        blobs.append((PL.p(tx + 0.5 * cr * math.cos(a), ty + 0.5 * cr * math.sin(a), zc - cr * rng.uniform(-0.1, 0.25)), cr * rng.uniform(0.5, 0.6) * S, 0.85))
-    blobs.append((PL.p(tx + rng.uniform(-1.0, 1.0), ty + rng.uniform(-1.0, 1.0), zc + 0.4 * cr), 0.5 * cr * S, 0.85))
-    blob_cloud(f'limeCrown{k}', LEAVES[k % 2], blobs, 3)
+
+# ------------------------------------------------------------------ the four old lime trees: each a group of lumpy crowns, lower than the church's roof
+def in_yard(xm, ym, m):
+    """Inside the wall by m metres."""
+    dx = max(0.0, abs(xm - YC[0]) - (YH[0] - YR))
+    dy = max(0.0, abs(ym - YC[1]) - (YH[1] - YR))
+    return math.hypot(dx, dy) < YR - m
+
+
+def keep_clear(x, y, r):
+    """True where a crown must not stand: over the church or the belfry, past the wall, on the path."""
+    xm, ym = x / S + PL.ox, y / S + PL.oy
+    m = r / S
+    if (abs(xm) < LX + 1.0 + 0.6 * m and abs(ym) < LY + 1.0 + 0.6 * m) or (abs(xm) < SX + 1.0 + 0.6 * m and abs(ym) < SY + 2.8 + 0.6 * m):
+        return True
+    if abs(xm - BX) < TB + 1.0 + 0.6 * m and abs(ym - BY) < TB + 1.0 + 0.6 * m:
+        return True
+    return not in_yard(xm, ym, 0.5 * m + 0.6) or (abs(xm) < 2.0 + m and ym < -SY)
+
+
+for k, (tx, ty, seed) in enumerate(((13.2, -10.6, 3), (-18.0, 7.5, 5), (9.5, 9.0, 7), (-9.0, 9.4, 11))):
+    wood(area=(*PL.xy(tx, ty), 4.2 * S), kind='broadleaf', size=3.3 * S, cap=5, seed=seed, avoid=keep_clear, edge=0.2, gaps=0.0,
+         colours=('#4f7d30', '#5a8634', '#46702a'))
 
 # ------------------------------------------------------------------ people
-K.people([(GX + 0.4, GY + 1.6), (GX - 0.5, GY + 2.4), (0.3, -SY - 4.6), (-0.6, -SY - 6.2), (1.4, -SY - 2.1), (-1.5, -SY - 1.9),
+K.people([(GX + 0.4, GY - 2.6), (GX - 0.5, GY - 5.4), (0.3, -SY - 4.6), (-0.6, -SY - 6.2), (1.4, -SY - 2.1), (-1.5, -SY - 1.9),
           (-13.5, -4.5), (-13.0, -2.0), (8.0, -7.5), (9.0, -8.3), (-9.5, -7.2), (12.5, -6.5), (-5.5, 10.5), (6.0, -14.0)],
          PL.people_scale(1.5), seed=1726)
 
