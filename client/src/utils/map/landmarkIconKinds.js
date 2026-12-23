@@ -227,6 +227,9 @@ const OVERRIDES = Object.freeze({
   campeche: 'old-town',
   'first-coffee-plantations-of-cuba': 'countryside',
   'tokaj-wine-region': 'countryside',
+  goslar: 'old-town',
+  'harar-jugol': 'old-town',
+  'ubeda-and-baeza': 'old-town',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

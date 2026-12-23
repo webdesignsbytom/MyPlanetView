@@ -11,6 +11,7 @@ export const DAILY_GIVEAWAYS = Object.freeze([
   'bahrain-pearling-trail',
   'botanic-gardens',
   'brasilia',
+  'camino-de-santiago-leon-cathedral',
   'dutch-water-defence-lines',
   'first-coffee-plantations-of-cuba',
   'great-wall',
@@ -178,5 +179,7 @@ export const DAILY_ORDER = Object.freeze([
   'sacri-monti-varallo', 'beemster-polder', 'medina-of-marrakesh', 'pienza', 'pskov-school-churches',
   'sierra-gorda-franciscan-missions', 'wooden-tserkvas-of-the-carpathians-brunary',
   'caceres', 'campeche', 'diyarbakir-fortress', 'mining-sites-of-wallonia', 'royal-saltworks-of-arc-et-senans',
-  'tokaj-wine-region', 'victor-horta-town-houses',
+  'tokaj-wine-region', 'victor-horta-town-houses', 'goslar', 'harar-jugol', 'hoysala-temples',
+  'nord-pas-de-calais-mining-basin-lewarde', 'sviyazhsk-assumption-monastery', 'ubeda-and-baeza',
+  'wooden-hypostyle-mosques',
 ]);

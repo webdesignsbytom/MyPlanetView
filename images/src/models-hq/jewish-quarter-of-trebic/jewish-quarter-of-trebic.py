@@ -301,6 +301,8 @@ for j, row in enumerate(ROWS):
             continue
         if any(in_rect(u, v, m, 4.6) for m in MONUMENTS) or any(seg_d(u, v, a, b) < 5.6 for a, b in LANES):
             continue
+        if -10.0 < u < 16.0 and v < -50.0:                              # the view of the passage's arch kept open
+            continue
         seed += 1
         gable = rng.random() < 0.45
         w = rng.uniform(6.4, 7.6) if gable else rng.uniform(7.6, 8.6)
