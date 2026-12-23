@@ -146,9 +146,9 @@ M['mbGround'] = picture('mbGround', ground_picture(), 2 * GR)
 land = ground_tile(lambda x, y: hg(x / S, y / S) * S, [M['mbGround']], lambda z, nz, x, y: 0, rings=300, segs=900)
 BEFORE = set(bpy.data.objects)
 
-M['mbAshlar'] = ashlar('mbAshlar', '#dccdb0', '#a5947a', '#d1c09f', 1.1, 0.5, S)
+M['mbAshlar'] = ashlar('mbAshlar', '#dccdb0', '#c2b192', '#d1c09f', 1.1, 0.5, S)
 M['mbPillar'] = cavity(material('mbPillar', '#ded1b6', 0.75, vary='#cfbf9f', vary_scale=24, bump=0.35, bump_scale=200), 0.03, 0.55)
-M['mbRubble'] = rubble('mbRubble', '#c5b08e', '#8b7a61', 0.5, 0.3, S, vary='#b29e7e')
+M['mbRubble'] = rubble('mbRubble', '#c5b08e', '#a39176', 0.5, 0.3, S, vary='#b29e7e')
 M['mbMud'] = material('mbMud', '#a98863', 0.9, vary='#9a7a56', vary_scale=20, bump=0.5, bump_scale=220)
 M['mbGypsum'] = material('mbGypsum', '#ece4d4', 0.7, vary='#ddd3c0', vary_scale=20)
 M['mbDark'] = material('mbDark', '#3d3026', 0.9)
@@ -170,8 +170,9 @@ for s in (-1, 1):                                                               
 PX = [-6.25 + 2.5 * k for k in range(6)]
 for k, x in enumerate(PX):                                                            # the six pillars, one broken
     y = 2.6
-    top = TOP + (2.9 if k == 3 else 10.6 + 0.15 * math.sin(k * 2.1))
-    K.box('pillar', x - 0.52, y - 0.42, x + 0.52, y + 0.42, TOP - 0.1, top)
+    top = TOP + (2.9 if k == 3 else 12.4 + 0.15 * math.sin(k * 2.1))
+    shaft = top if k == 3 else top - 0.3                                              # the shaft runs up inside its capital
+    K.box('pillar', x - 0.52, y - 0.42, x + 0.52, y + 0.42, TOP - 0.1, shaft)
     K.box('pillar', x - 0.64, y - 0.54, x + 0.64, y + 0.54, TOP - 0.1, TOP + 0.35)
     if k == 3:
         K.prism_x('pillar', x - 0.52, x + 0.52, [(y - 0.42, top), (y + 0.42, top), (y + 0.42, top + 0.55), (y - 0.1, top + 0.2)])
@@ -214,7 +215,7 @@ for s in (-1, 1):
         K.box('pillar', x - 0.4, y - 0.36, x + 0.4, y + 0.36, FL - 0.1, FL + h)
         K.box('pillar', x - 0.5, y - 0.46, x + 0.5, y + 0.46, FL - 0.1, FL + 0.3)
 for x in (-1.6, 1.6):                                                                 # the gate's pillars
-    K.box('pillar', x - 0.45, -23.4, x + 0.45, -22.6, FL - 0.1, FL + 6.2)
+    K.box('pillar', x - 0.45, -23.4, x + 0.45, -22.6, FL - 0.1, FL + 5.8)
     K.box('pillar', x - 0.56, -23.5, x + 0.56, -22.5, FL + 5.6, FL + 6.2)
 K.box('ashlar', -1.1, -11.8, 1.1, -10.2, FL - 0.1, FL + 1.25)                         # the altar
 K.box('ashlar', -1.3, -12.0, 1.3, -10.0, FL - 0.1, FL + 0.35)
@@ -244,7 +245,9 @@ for k, (x, y, w, d, h, ang) in enumerate(((-20.0, 6.0, 5.0, 5.0, 11.0, 0.15), (-
     for fz in (1.6, 4.6, 7.8, 10.8):                                                   # small windows framed in gypsum
         if fz > h - 1.2:
             continue
-        for u in (-w / 4, w / 4):
+        for u in (-w / 4 + rng.uniform(-0.3, 0.3), w / 4 + rng.uniform(-0.3, 0.3)):
+            if rng.random() < 0.25:
+                continue
             for (px_, py_), nx, ny in ((corner(u, -d / 2), s_, -c), (corner(w / 2, u * d / w), c, s_)):   # on the front and the right side
                 K.relief('gypsum', px_, py_, nx, ny, -0.05, 0.08, [(-0.5, z + fz - 0.1), (0.5, z + fz - 0.1), (0.5, z + fz + 1.2), (-0.5, z + fz + 1.2)])
                 K.relief('dark', px_, py_, nx, ny, -0.05, 0.12, [(-0.32, z + fz), (0.32, z + fz), (0.32, z + fz + 1.0), (-0.32, z + fz + 1.0)])
@@ -262,7 +265,7 @@ for cx, cy, n in ((15.0, 20.0, 5), (21.0, 9.0, 3), (-24.0, -6.0, 2), (7.0, 24.0,
         if n <= 0:
             break
         x, y = cx + rng.gauss(0, 2.6), cy + rng.gauss(0, 2.6)
-        if free(x, y, 1.8):
+        if free(x, y, 3.8):
             OCC.append((x, y, 1.5))
             K.palm(x, y, rng.uniform(6.5, 9.0), z=hg(x, y) - 0.2, name=f'palm{len(OCC)}')
             n -= 1
@@ -285,7 +288,7 @@ for cx, cy, n in ((-21.0, -15.0, 3), (19.0, -14.0, 3), (24.0, -2.0, 1), (-6.0, 2
             n -= 1
 blob_cloud('acaciaCrowns', M['mbAcacia'], CROWNS, subdivisions=2)
 SHRUBS = []
-for cx, cy in ((-9.0, -28.0), (12.0, -26.5), (-26.0, -9.0), (26.0, 4.0), (-24.0, 12.0), (17.0, 14.0), (2.0, 24.5), (-16.0, -21.0), (20.0, -21.0), (-4.0, 18.5)):
+for cx, cy in ((-9.0, -28.0), (12.0, -26.5), (-17.0, -24.0), (19.0, -24.5), (-3.0, -28.6), (-26.0, -9.0), (26.0, 4.0), (-24.0, 12.0), (17.0, 14.0), (2.0, 24.5), (-16.0, -21.0), (20.0, -21.0), (-4.0, 18.5)):
     for _ in range(rng.randint(4, 7)):
         x, y = cx + rng.gauss(0, 1.3), cy + rng.gauss(0, 1.3)
         r = rng.uniform(0.35, 0.75)

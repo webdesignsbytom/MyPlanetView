@@ -249,14 +249,14 @@ def acacia(x0, y0, h, r):
 # ------------------------------------------------------------------ the layout, tile units: kept clear before the wood and the grass
 ELES = [dry(0.02, -0.12, 0.12), dry(0.3, -0.16, 0.12), dry(0.16, -0.22, 0.08)]
 TREE = (0.95, -0.42)
-GIRAFFES = [(0.78, -0.5, 0.4, 0.0), (1.08, -0.28, 3.4, 0.4), (0.98, -0.6, 1.9, 0.0)]
+GIRAFFES = [(0.86, -0.48, 0.59, 0.0), (1.06, -0.33, 3.83, 0.4), (0.98, -0.56, 1.78, 0.0)]   # round the acacia, facing into its crown
 KOBS = [(-0.62 + 0.22 * math.cos(2.4 * k) + rng.uniform(-0.04, 0.04), -0.5 + 0.12 * math.sin(2.4 * k) + rng.uniform(-0.03, 0.03)) for k in range(7)]
 CRUISER_AT = (-0.05, -0.93)
 ACACIAS = [(-1.1, -0.35, 5.0, 2.6), (0.45, -0.62, 4.6, 2.3), (1.25, 0.65, 5.2, 2.6), (-0.25, 0.75, 4.8, 2.4)]
 for (tx, ty), tr in [(e, 0.16) for e in ELES] + [(TREE, 0.18), (CRUISER_AT, 0.16)] + [((g[0], g[1]), 0.1) for g in GIRAFFES] + [(k, 0.06) for k in KOBS]:
     land.occupy(tx, ty, tr)
 for tx, ty, h, r in ACACIAS:
-    land.occupy(tx * 1.0, ty, r * S)
+    land.occupy(tx, ty, r * S)
 
 # ------------------------------------------------------------------ the gallery forest along the far bank, a few clumps on the plain, the tall grass
 
@@ -279,7 +279,7 @@ for tx, ty, h, r in ACACIAS + [(TREE[0], TREE[1], 5.4, 2.8)]:
 for x, y, a, br in GIRAFFES:
     giraffe(x / S, y / S, a, 1.0, br)
 for k, (x, y) in enumerate(KOBS):
-    kob(x / S, y / S, rng.uniform(-0.4, 0.4) + math.pi * (k % 2), 1.0, 1.0 if k % 3 else 0.0)
+    kob(x / S, y / S, rng.uniform(-0.4, 0.4) + math.pi * (k % 2), 1.0, min(1, k % 3))
 for tx, ty in ((-0.55, 0.0), (-0.7, 0.05), (-0.4, -0.05)):
     hx, hy, ha = in_river(tx, ty)
     hippo(hx / S, hy / S, ha + rng.uniform(-0.6, 0.6), 1.0)

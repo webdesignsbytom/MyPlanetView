@@ -27,7 +27,7 @@ PL = Plan(0.02, origin=(0.0, 0.0))
 S = PL.S
 W = -0.6                                                          # the river's surface
 BED = -3.0                                                        # its bed
-IX, IY, IA, IB = -6.0, -14.0, 52.0, 28.0                          # the island: its centre, half its length and width
+IX, IY, IA, IB = -6.0, -14.0, 55.0, 30.0                          # the island: its centre, half its length and width
 LAND = 1.8                                                        # the far shore's ground
 rng = random.Random(1822)
 

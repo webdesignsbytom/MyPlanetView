@@ -21,7 +21,7 @@ BEFORE = set(bpy.data.objects)
 PL = Plan(0.019, origin=(0.0, 0.0))
 S = PL.S
 rng = random.Random(5959)
-R = 34.0                                            # the fort island's apothem, metres
+R = 36.0                                            # the fort island's apothem, metres
 TOWER = (0.0, 4.0, 11.0)                            # the tower fort: its middle and radius
 LEVEL_M = -0.45                                     # the water's surface, metres
 BED = -1.6                                          # the moat's floor
@@ -75,7 +75,7 @@ class Water:
     def wet(self, x, y):
         """How far towards the moat's floor and a ditch's floor the ground here drops, each 0 to 1."""
         e = edge(x, y)
-        moat = min(smooth((e + 0.5) / 2.0), smooth((17.0 - e) / 2.5))
+        moat = min(smooth((e + 1.5) / 3.0), smooth((17.0 - e) / 2.5))
         ditch = max(smooth((2.0 - to_line(a, b, x, y)) / 0.8) for a, b in DITCHES)
         return moat, ditch
 
@@ -95,8 +95,8 @@ class Water:
         return (e < -1.5 - rm or e > 18.5 + rm) and all(to_line(a, b, x / S, y / S) > 2.6 + rm for a, b in DITCHES)
 
     def dress(self):
-        """The water: the moat's ring level from under the island's bank to under the outer one, and each ditch's strip
-        a hair lower where it meets the moat."""
+        """The water: the moat's ring level from under the island's bank to under the outer one, and each ditch's water
+        round-ended like its banks, a hair lower where it meets the moat."""
         bm = bmesh.new()
         ns = 400
         rings = []
@@ -109,8 +109,11 @@ class Water:
             L = math.hypot(bx - ax, by - ay)
             ux, uy = (bx - ax) / L, (by - ay) / L
             z = LEVEL_M - 0.03
-            bm.faces.new([bm.verts.new(PL.p(px + 1.7 * uy * sd, py - 1.7 * ux * sd, z)) for px, py, sd in
-                          ((ax, ay, 1.0), (bx, by, 1.0), (bx, by, -1.0), (ax, ay, -1.0))])
+            head = math.atan2(uy, ux)
+            turns = [math.pi * k / 10 for k in range(11)]
+            ring = [(bx + 1.7 * math.cos(head - math.pi / 2 + t), by + 1.7 * math.sin(head - math.pi / 2 + t)) for t in turns]
+            ring += [(ax + 1.7 * math.cos(head + math.pi / 2 + t), ay + 1.7 * math.sin(head + math.pi / 2 + t)) for t in turns]
+            bm.faces.new([bm.verts.new(PL.p(px, py, z)) for px, py in ring])
         finish('water', bm, self.water)
 
 

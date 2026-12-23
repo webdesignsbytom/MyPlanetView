@@ -22,7 +22,7 @@ BEFORE = set(bpy.data.objects)
 rng = random.Random(1436)
 PL = Plan(0.025, origin=(1.0, 1.0))
 S = PL.S
-M['slBoulder'] = cavity(rubble('slBoulder', '#8f8a83', '#4d4843', 8.0, 6.5, S, vary='#a5978d', joint=0.07), 0.03, 0.5)
+M['slBoulder'] = cavity(rubble('slBoulder', '#8f8a83', '#c9c3b6', 8.0, 6.5, S, vary='#a5978d', joint=0.05), 0.03, 0.5)
 M['slPlank'] = cavity(banded(material('slPlank', '#6c625a', 0.9, vary='#5d554e', vary_scale=40, bump=0.5, bump_scale=400), 'Z', 1.0 / (0.4 * S), 0.6), 0.02, 0.45)
 M['slWhite'] = cavity(material('slWhite', '#f2eee6', 0.85, vary='#e8e3d8', vary_scale=15), 0.04, 0.5)
 M['slTrim'] = cavity(material('slTrim', '#d8d0c0', 0.8, vary='#cdc4b2', vary_scale=20), 0.03, 0.5)
@@ -171,19 +171,19 @@ for k, P in enumerate(LOOP):
     L, ux, uy, nx, ny = frame(P, Q)
     along(P, Q, 0.0, 0.0, L, [(-3.0, -0.6), (3.0, -0.6), (2.3, ZW), (-2.3, ZW)], 'boulder')
     along(P, Q, 0.0, 0.0, L, [(-2.95, ZW - 0.35), (2.95, ZW - 0.35), (0.0, ZW + 2.7)], 'plank')
-    m = max(2, int((L - 2 * RT - 4.0) / 4.2))
+    m = max(2, int((L - 2 * RT - 4.0) / 6.5))
     for i in range(m):
         t = RT + 2.0 + (L - 2 * RT - 4.0) * (i + 0.5) / m
-        for z in (2.0, 5.4):
+        for z in (5.0,):
             d = 3.0 - 0.7 * (z + 0.6) / (ZW + 0.6)
             K.opening('dark', P[0] + ux * t + nx * d, P[1] + uy * t + ny * d, z, 0.45, 0.75, nx, ny, 'rect', 0.7)
 for k, (x, y) in enumerate((A, B, C, D, E)):         # the round towers
     lathe(f'slTower{k}', M['slBoulder'], [(RT * S, -0.6 * S), ((RT - 0.6) * S, 13.0 * S), (0.0, 13.0 * S)], PL.p(x, y, 0.0), segs=40)
     tower_roof(x, y, RT - 0.55, 12.6, f'slTent{k}')
-    for z in (2.4, 6.0, 9.6):
+    for z in (4.0, 9.0):
         r = RT - 0.6 * (z + 0.6) / 13.6
-        for j in range(10):
-            a = 2 * math.pi * (j + (0.5 if z > 5 else 0.0)) / 10
+        for j in range(7):
+            a = 2 * math.pi * (j + (0.5 if z > 5 else 0.0)) / 7
             K.opening('dark', x + r * math.cos(a), y + r * math.sin(a), z, 0.45, 0.75, math.cos(a), math.sin(a), 'rect', 0.7)
 H0, H1, ZT = 6.2, 5.6, 14.0                          # the square towers: half-widths at foot and top, the top
 for k, (x, y) in enumerate((F, GATE, M1, M2)):
@@ -192,10 +192,10 @@ for k, (x, y) in enumerate((F, GATE, M1, M2)):
     add_prism(bm, [bm.verts.new(PL.p(x + H0 * a, y + H0 * b, -0.6)) for a, b in sq], [bm.verts.new(PL.p(x + H1 * a, y + H1 * b, ZT)) for a, b in sq])
     K.hip('plank', x - H1, y - H1, x + H1, y + H1, ZT - 0.3, 7.0, over=0.8)
     lookout(x, y, ZT + 6.0)
-    for z in (2.4, 6.0, 9.6):
+    for z in (4.0, 9.0):
         hz = H0 - (H0 - H1) * (z + 0.6) / (ZT + 0.6)
         for nx, ny in ((0.0, -1.0), (-1.0, 0.0), (0.0, 1.0), (1.0, 0.0)):
-            for u in (-2.6, 2.6):
+            for u in ((-2.6, 2.6) if z > 5 else (0.0,)):
                 K.opening('dark', x + nx * hz - ny * u, y + ny * hz + nx * u, z, 0.45, 0.75, nx, ny, 'rect', 0.7)
 gx, gy = GATE                                        # the Holy Gate's arch, facing the bay
 K.opening('dark', gx - 6.1, gy, -0.6, 3.6, 5.4, -1.0, 0.0, 'round', 1.0)
