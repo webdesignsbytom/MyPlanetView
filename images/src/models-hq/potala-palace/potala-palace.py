@@ -3,15 +3,15 @@
 # whitewashed walls rise in great blocks along the hill, stepping up from the wings to the middle; the
 # Red Palace stands over them in the middle, deep red. Every wall leans in as it rises, its top storey
 # banded in the dark brown penbey frieze with gilt discs on it, a parapet over it; the windows in black
-# trapezoid frames under little awnings, small and few low down, larger and closer storey by storey up
-# the walls. On the Red Palace's roof the gilded halls with their flared roofs and finials, and gyaltsen,
+# trapezoid frames under little awnings (dark ones on the red walls), in rows that change storey by
+# storey, small and few low down, larger, closer and paired up the walls. On the Red Palace's roof the gilded halls with their flared roofs and finials, and gyaltsen,
 # the victory banners, gilt and black, on the parapets' corners. The great stairways zigzag up the
 # front of both wings; the hill's rock shows at the foot and round the sides, boulders on its slopes.
 # Below, the Shöl village of whitewashed houses inside its wall with corner towers and gates; in front,
 # the patterned paving of the square, the white chorten with its gilt spire, the incense burners, the
-# roofed galleries of prayer wheels along the wall, poplars, and pilgrims walking the kora. The palace
-# is drawn about two thirds of its size and the hill lower than it is; the people half as large again
-# as life.
+# roofed galleries of prayer wheels along the wall, poplar groves to the sides, and pilgrims walking the
+# kora. The palace is drawn about three quarters of its width, the Shöl narrower and the square shallower
+# than they are, and the hill lower, ending well inside the tile; the people half as large again as life.
 # Run: blender -b --factory-startup -P potala-palace.py -- potala-palace-1024.png 1024 potala-palace.blend [samples]
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -172,6 +172,7 @@ def block(role, x0, x1, yf, zt, frieze_gold=False, banners=True, zmin=0.0, clear
         for k in range(int((top[1][0] - top[0][0]) / 4.0)):
             x = top[0][0] + 2.0 + 4.0 * k
             K.blob('gold', x, face(zt - 2.1) - 0.25, zt - 2.1, 0.55, 1.0)
+    awning = 'penbey' if role == 'red' else 'awning'               # dark awnings on the red walls, white on the white
     zs = max(z0 + 1.5, zmin)
     n_st = int((zt - 4.6 - zs) / 3.4)
     for f in range(n_st):
@@ -191,7 +192,7 @@ def block(role, x0, x1, yf, zt, frieze_gold=False, banners=True, zmin=0.0, clear
                 yy = face(z + h / 2)
                 K.opening('frame', xx, yy, z - 0.25, w + 1.0, h + 0.5, 0.0, -1.0, 'trap', 0.45)
                 K.opening('glass', xx, yy, z, w, h, 0.0, -1.0, 'rect', 0.55)
-                K.side_prism('awning', xx, face(z + h + 0.3), 0.0, -1.0, w + 0.8, [(-0.1, z + h + 0.55), (0.7, z + h + 0.05), (0.7, z + h - 0.15), (-0.1, z + h + 0.3)])
+                K.side_prism(awning, xx, face(z + h + 0.3), 0.0, -1.0, w + 0.8, [(-0.1, z + h + 0.55), (0.7, z + h + 0.05), (0.7, z + h - 0.15), (-0.1, z + h + 0.3)])
     if banners:
         for cx in (top[0][0] + 0.8, top[1][0] - 0.8):
             gyaltsen(cx, top[0][1] + 0.8, zt + 0.9, gilt=True)

@@ -1,362 +1,569 @@
-# Fort Jesus in the high-quality look (hq.py), laid out in metres with the ocean to the south-east: the
-# Portuguese fort at the harbour mouth of Mombasa, its thick ochre coral-stone walls round a square
-# body with an arrowhead bastion at each corner, the parapets with their embrasures and the old iron
-# cannons on their carriages on the bastions, the gatehouse on the landward side with its arched
-# gate; in the courtyard the long white museum with its arcade, the Omani House, the ruined walls of
-# the church, the cistern and a baobab; the coral cliff below the seaward bastions and the Indian
-# Ocean; outside, palms and trees on the lawn, the road and a few of the Old Town's white houses;
-# people.
+# Fort Jesus in the high-quality look (hq.py, parts.py), laid out in metres with the sea to the east: the
+# Portuguese fort of 1593 at the harbour mouth of Mombasa, its square body with an angled arrowhead bastion
+# at each corner and the seaward gun platform, the ramparts of ochre coral-rag stone weathered, patched with
+# lime plaster and streaked dark, parapets cut with embrasures and iron cannons on wooden carriages at
+# them; the gatehouse on the landward side with its arched gate; inside, the Omani House up on the
+# north-west bastion, the long arcaded barracks, the Passage of the Arches in the seaward wall, the
+# chapel's ruined walls, the cistern and the stair to the walks. Below the seaward walls the coral cliff,
+# the reef flat under clear water, the reef edge and the deep harbour channel with dhows, one under its
+# lateen sail; to the north the edge of the Old Town, its flat-roofed and thatched houses with carved
+# doors; on the landward side the road, baobabs and palms in groups, and visitors.
 # Run: blender -b --factory-startup -P fort-jesus.py -- fort-jesus-1024.png 1024 fort-jesus.blend [samples]
-import os, sys
+import os, sys, random
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
-from hq import wood_material
+from parts import *
+from mathutils import noise
 
-setup(top='grass')
+setup(base=False)
 rng = random.Random(1593)
-S = 0.024
-TURN = math.radians(-10.0)
-R_EDGE = PLINTH_R - 0.04
-SEA = G + 0.003
-
-M['coral'] = cavity(ashlar('coralStone', '#c79a5f', '#a47b4a', '#b58a55', 0.9, 0.42, S, rough=0.9), 0.03, 0.38)
-M['coralTop'] = material('coralTop', '#c2965c', 0.9, vary='#ad8350', vary_scale=10, bump=0.3, bump_scale=160)
-M['coralTrim'] = cavity(material('coralTrim', '#d6ad74', 0.85, vary='#c79f68', vary_scale=20, bump=0.2, bump_scale=200), 0.02, 0.45)
-M['cliff'] = layered('coralCliff', ['#9c8462', '#8a7354', '#a99070', '#7c6749'], scale=7.0, distortion=7.0, bump=1.0, bump_scale=36.0, axis='Z')
-M['sail'] = material('dhowSail', '#eee5cc', 0.8, vary='#e2d8bc', vary_scale=12, sss=0.05)
-M['ocean'] = material('indianOcean', '#1f8aa6', 0.06, vary='#2a9cb5', vary_scale=3, coat=0.7, bump=0.12, bump_scale=40)
-M['lawn'] = material('mombasaLawn', '#86a748', 0.85, vary='#759740', vary_scale=6, bump=0.2, bump_scale=200)
-M['sand'] = material('mombasaSand', '#d8c49a', 0.9, vary='#cbb68b', vary_scale=20, bump=0.15, bump_scale=300)
-M['court'] = material('fortCourt', '#cdb58a', 0.9, vary='#c0a87e', vary_scale=24, bump=0.2, bump_scale=300)
-M['white'] = material('swahiliWhite', '#f1ede4', 0.85, vary='#e5e0d4', vary_scale=14, bump=0.07, bump_scale=220)
-M['carriage'] = wood_material('cannonCarriage', '#6e4a2c', '#4d3119')
-M['baobab'] = material('baobabBark', '#9a8a7a', 0.85, vary='#8a7a6a', vary_scale=10, bump=0.4, bump_scale=120)
-M['palm'] = material('palmTrunk', '#8a7458', 0.85, vary='#7a6448', vary_scale=30, bump=0.4, bump_scale=200)
-M['frond'] = material('palmFrond', '#4f8a32', 0.7, vary='#5f9a3a', vary_scale=20, sss=0.1)
-M['road'] = material('mombasaRoad', '#6d6b67', 0.8, vary='#64625e', vary_scale=30, bump=0.1, bump_scale=300)
-M['frame'] = material('swahiliFrame', '#f3efe6', 0.5)
-M['doorWood'] = material('swahiliDoor', '#5c3a22', 0.6, vary='#4e3019', vary_scale=40, bump=0.2, bump_scale=300)
-bpy.data.objects['turf'].data.materials[0] = M['lawn']
-
-
-def P(x, y, z):
-    return Vector((x * S, y * S, G + z * S))
-
-
-def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0):
-    return box(name, mat, P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), ((x1 - x0) * S, (y1 - y0) * S, (z1 - z0) * S), bevel=bevel)
-
-
-def cube(bm, x, y, z, sx, sy, sz, rot=0.0):
-    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(P(x, y, z)) @ Matrix.Rotation(rot, 4, 'Z') @ Matrix.Diagonal((sx * S, sy * S, sz * S, 1)))
+PL = Plan(0.025, origin=(0.0, 0.0))
+S = PL.S
+R_EDGE = 1.495
+BED = -7.0                                     # the harbour channel's floor
+LH = 3.0                                       # the coral ridge's top
+WH = LH + 11.0                                 # the ramparts' walk
+HB, T = 22.0, 5.0                              # the body's half-width, the ramparts' thickness
 
 
 def smooth(t):
-    t = max(0.0, min(1.0, t))
+    t = min(1.0, max(0.0, t))
     return t * t * (3 - 2 * t)
 
 
-BEFORE = set(bpy.data.objects)
-
-# ------------------------------------------------------------------ the land on its coral ridge, the cliff, the ocean
-LH = 6.0                                       # the land's level
-FX, FY = -4.0, 4.0                             # the fort's middle
+def nz(a, b, c):
+    return noise.noise(Vector((a, b, c)))
 
 
-def coast(x, y):
-    return 0.6 * x - 0.8 * y                    # distance towards the ocean, to the south-east
+def st(x, y):
+    return x * 0.848 - y * 0.53, x * 0.53 + y * 0.848
 
 
-def land_m(x, y):
-    c = coast(x, y)
-    cl = smooth((c - 43.0) / 2.2)               # the coral cliff, then a strip of sand at its foot
-    return LH * (1.0 - cl) + 0.35 * cl * (1.0 - smooth((c - 46.3) / 1.2)) - 0.6 * smooth((c - 46.6) / 1.6)
+def xy(s, d):
+    return s * 0.848 + d * 0.53, -s * 0.53 + d * 0.848
 
 
-def rim_at(x, y):
-    return smooth((PLINTH_R * 0.985 - math.hypot(x * S, y * S)) / 0.12)
+FC = (-6.0, 4.0)                               # the fort's middle (s, d); its own frame: a to the east (the sea), b to the north (the town)
 
 
-def ground(x, y):
-    return land_m(x, y) * rim_at(x, y)
+def fs(a, b):
+    return FC[0] + 0.8 * a + 0.6 * b, FC[1] - 0.6 * a + 0.8 * b
 
 
-def H(x, y):
-    return ground(x / S, y / S) * S - 0.0005
+def FA(a, b):
+    return xy(*fs(a, b))
 
 
-def drape(name, mat, x0, x1, y0, y1, lift, along='x', n=120, m=6):
-    """A road from x0..x1 by y0..y1 (metres), cut to the base's edge, lying on the ground, which falls
-    to the water at the edge."""
-    RC = PLINTH_R - 0.03
+def fl(s, d):
+    ds, dd = s - FC[0], d - FC[1]
+    return 0.8 * ds - 0.6 * dd, 0.6 * ds + 0.8 * dd
+
+
+def FN(da, db):
+    return xy(0.8 * da + 0.6 * db, -0.6 * da + 0.8 * db)
+
+
+def coast(b):
+    return 37.5 + 2.0 * nz(b * 0.05, 0.3, 1.0) + 0.8 * nz(b * 0.2, 0.7, 1.4)
+
+
+def reef_edge(b):
+    return coast(b) + 6.5 + 2.0 * nz(b * 0.05, 1.1, 2.0)
+
+
+# ------------------------------------------------------------------ materials
+def water():
+    """The harbour: clear, pale turquoise over the reef flat, deepening to a strong blue over the channel."""
+    mat = material('fjWater', '#c6eef0', 0.08, bump=0.06, bump_scale=0.5 / S, transmission=1.0)
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    bsdf, out = n['Principled BSDF'], n['Material Output']
+    bsdf.inputs['IOR'].default_value = 1.12
+    clear = n.new('ShaderNodeBsdfTransparent')
+    path = n.new('ShaderNodeLightPath')
+    mix = n.new('ShaderNodeMixShader')
+    l.new(path.outputs['Is Shadow Ray'], mix.inputs['Fac'])
+    l.new(bsdf.outputs['BSDF'], mix.inputs[1])
+    l.new(clear.outputs['BSDF'], mix.inputs[2])
+    l.new(mix.outputs['Shader'], out.inputs['Surface'])
+    vol = n.new('ShaderNodeVolumeAbsorption')
+    vol.inputs['Color'].default_value = lin('#38b2d6')
+    vol.inputs['Density'].default_value = 0.35 / S
+    l.new(vol.outputs['Volume'], out.inputs['Volume'])
+    return mat
+
+
+def water_cut():
+    """The sea in section at the tile's edge: matte, darkening with depth; no shadow cast."""
+    mat = material('fjWaterCut', '#1a5f78', 0.7)
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    n['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0.1
+    sep = n.new('ShaderNodeSeparateXYZ')
+    l.new(n.new('ShaderNodeTexCoord').outputs['Object'], sep.inputs['Vector'])
+    span = n.new('ShaderNodeMapRange')
+    span.inputs['From Min'].default_value = G + BED * S
+    span.inputs['From Max'].default_value = G
+    l.new(sep.outputs['Z'], span.inputs['Value'])
+    ramp = n.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color = lin('#0f3a4c')
+    ramp.color_ramp.elements[1].color = lin('#1c6a80')
+    l.new(span.outputs['Result'], ramp.inputs['Fac'])
+    l.new(ramp.outputs['Color'], n['Principled BSDF'].inputs['Base Color'])
+    through = n.new('ShaderNodeBsdfTransparent')
+    top = n.new('ShaderNodeMixShader')
+    l.new(n.new('ShaderNodeLightPath').outputs['Is Shadow Ray'], top.inputs[0])
+    l.new(n['Principled BSDF'].outputs[0], top.inputs[1])
+    l.new(through.outputs[0], top.inputs[2])
+    l.new(top.outputs[0], n['Material Output'].inputs['Surface'])
+    return mat
+
+
+def seabed():
+    """Coral sand on the reef flat, greying down the reef edge into the channel."""
+    mat = material('fjBed', '#e6d9b8', 0.9)
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    coord = n.new('ShaderNodeTexCoord').outputs['Object']
+    sep = n.new('ShaderNodeSeparateXYZ')
+    l.new(coord, sep.inputs['Vector'])
+    span = n.new('ShaderNodeMapRange')
+    span.inputs['From Min'].default_value = G + BED * S
+    span.inputs['From Max'].default_value = G
+    l.new(sep.outputs['Z'], span.inputs['Value'])
+    ramp = n.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color = lin('#5c7a7c')
+    ramp.color_ramp.elements[1].color = lin('#e4d6b2')
+    ramp.color_ramp.elements[1].position = 0.88
+    l.new(span.outputs['Result'], ramp.inputs['Fac'])
+    l.new(ramp.outputs['Color'], n['Principled BSDF'].inputs['Base Color'])
+    wave = n.new('ShaderNodeTexWave')
+    wave.inputs['Scale'].default_value = 1.0 / (1.5 * S)
+    wave.inputs['Distortion'].default_value = 4.0
+    l.new(coord, wave.inputs['Vector'])
+    bump = n.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value = 0.2
+    l.new(wave.outputs['Fac'], bump.inputs['Height'])
+    l.new(bump.outputs['Normal'], n['Principled BSDF'].inputs['Normal'])
+    return mat
+
+
+M['fjWater'] = water()
+M['fjWaterCut'] = water_cut()
+M['fjBed'] = seabed()
+M['fjCoral'] = cavity(rubble('fjCoral', '#c99a5e', '#a87d4c', 0.5, 0.3, S, vary='#b88a52'), 0.04, 0.45)
+M['fjCoral2'] = cavity(rubble('fjCoral2', '#bc8d55', '#9a7146', 0.45, 0.28, S, vary='#ad8050'), 0.04, 0.45)
+M['fjWalk'] = material('fjWalk', '#c9ae86', 0.9, vary='#bba07a', vary_scale=1.0 / (2.0 * S), bump=0.3, bump_scale=1.0 / (0.2 * S))
+M['fjPlaster'] = material('fjPlaster', '#dcc49b', 0.9, vary='#d6c299', vary_scale=1.0 / (0.6 * S), bump=0.3, bump_scale=1.0 / (0.15 * S))
+M['fjStreak'] = material('fjStreak', '#765638', 0.9, vary='#684b30', vary_scale=1.0 / (0.5 * S))
+M['fjWhite'] = material('fjWhite', '#f0ebe0', 0.85, vary='#e4ddcf', vary_scale=1.0 / (1.5 * S), bump=0.15, bump_scale=1.0 / (0.2 * S))
+M['fjDark'] = material('fjDark', '#3a3029', 0.9)
+M['fjDoor'] = material('fjDoor', '#5b3a22', 0.7, vary='#4c3019', vary_scale=1.0 / (0.3 * S), bump=0.4, bump_scale=1.0 / (0.05 * S))
+M['fjGlass'] = material('fjGlass', '#3a3f43', 0.4)
+M['fjIron'] = material('fjIron', '#2d2b29', 0.5, metallic=0.6)
+M['fjWood'] = material('fjWood', '#6b4a2e', 0.8, vary='#5a3d25', vary_scale=1.0 / (0.4 * S))
+M['fjGrass'] = material('fjGrass', '#7d9a46', 0.9, vary='#6c8a3c', vary_scale=1.0 / (3.0 * S), bump=0.5, bump_scale=1.0 / (0.12 * S))
+M['fjEarth'] = material('fjEarth', '#b2804f', 0.95, vary='#a37347', vary_scale=1.0 / (2.0 * S), bump=0.3, bump_scale=1.0 / (0.2 * S))
+M['fjRoad'] = material('fjRoad', '#6e6a64', 0.85, vary='#65615b', vary_scale=1.0 / (3.0 * S))
+M['fjCourt'] = material('fjCourt', '#d0b991', 0.95, vary='#c3ab82', vary_scale=1.0 / (2.0 * S), bump=0.3, bump_scale=1.0 / (0.15 * S))
+M['fjRock'] = cavity(material('fjRock', '#a08766', 0.95, vary='#8c7457', vary_scale=1.0 / (1.0 * S), bump=1.0, bump_scale=1.0 / (0.25 * S)), 0.08, 0.5)
+M['fjShore'] = material('fjShore', '#cdb98f', 0.7, vary='#bfaa80', vary_scale=1.0 / (1.5 * S), coat=0.1)
+M['fjCut'] = material('fjCut', '#93714c', 0.95, vary='#846445', vary_scale=1.0 / (2.0 * S))
+M['fjCutWet'] = material('fjCutWet', '#7c6a52', 0.95)
+M['fjReef'] = material('fjReef', '#8a7756', 0.9, vary='#6f7a5a', vary_scale=1.0 / (0.8 * S), bump=0.8, bump_scale=1.0 / (0.15 * S))
+M['fjHull'] = material('fjHull', '#7a5434', 0.7, vary='#6a4628', vary_scale=1.0 / (0.6 * S))
+M['fjHullTop'] = material('fjHullTop', '#e8dcc2', 0.8)
+M['fjSail'] = material('fjSail', '#efe6cf', 0.85, vary='#e3d8bd', vary_scale=1.0 / (2.0 * S), sss=0.05)
+M['fjSpar'] = material('fjSpar', '#5b4330', 0.8)
+M['fjBaobab'] = material('fjBaobab', '#9b8a78', 0.85, vary='#8a7a69', vary_scale=1.0 / (1.0 * S), bump=0.5, bump_scale=1.0 / (0.2 * S))
+M['fjLeaf'] = material('fjLeaf', '#5f8a37', 0.85, vary='#527a30', vary_scale=1.0 / (1.0 * S), bump=0.3, bump_scale=1.0 / (0.3 * S))
+M['fjFrond'] = material('fjFrond', '#4f8a32', 0.75, vary='#5f9a3a', vary_scale=1.0 / (1.0 * S))
+M['fjMakuti'] = material('fjMakuti', '#9a8462', 0.95, vary='#8a7556', vary_scale=1.0 / (0.6 * S), bump=0.8, bump_scale=1.0 / (0.08 * S))
+HOUSE_MATS = [material('fjHouseW', '#efe9dc', 0.85, vary='#e3dccd', vary_scale=1.0 / (1.5 * S)),
+              material('fjHouseC', '#e8d9b8', 0.85, vary='#dccca9', vary_scale=1.0 / (1.5 * S)),
+              material('fjHouseO', '#d8b27a', 0.85, vary='#cba46d', vary_scale=1.0 / (1.5 * S)),
+              material('fjHouseB', '#cfdbd8', 0.85, vary='#c2cfcc', vary_scale=1.0 / (1.5 * S))]
+for k, m in enumerate(HOUSE_MATS):
+    M[f'fjHouse{k}'] = m
+
+
+# ------------------------------------------------------------------ the ground: the coral ridge, its cliff to the reef flat, the reef edge, the channel
+def land(s, d):
+    r = math.hypot(s, d)
+    return 0.5 + (LH - 0.5) * (1.0 - smooth((r - (PL.reach - 20.0)) / 14.0))
+
+
+def H(s, d):
+    a, b = fl(s, d)
+    e = a - coast(b)
+    if e <= 0.0:
+        return 0.3 + (land(s, d) - 0.3) * smooth(-e / 2.5) + 0.2 * nz(s * 0.1, d * 0.1, 1.5) * smooth(-e / 6.0)
+    reef = -0.7 + 0.25 * nz(s * 0.15, d * 0.15, 2.5)
+    z = 0.3 + (reef - 0.3) * smooth(e / 2.0)
+    return z + (BED - reef) * smooth((a - reef_edge(b)) / 5.0)
+
+
+ROAD = [(-24.0, -47.0), (-8.0, -48.5), (10.0, -47.5), (24.0, -45.0), (32.0, -42.0)]
+
+
+def seg_dist(u, v, p, q):
+    au, av = q[0] - p[0], q[1] - p[1]
+    t = max(0.0, min(1.0, ((u - p[0]) * au + (v - p[1]) * av) / (au * au + av * av)))
+    return math.hypot(u - p[0] - t * au, v - p[1] - t * av)
+
+
+def road_dist(a, b):
+    return min(seg_dist(a, b, ROAD[i], ROAD[i + 1]) for i in range(len(ROAD) - 1))
+
+
+def in_town(a, b):
+    return b > 34.0 and a < coast(b) - 5.0
+
+
+KINDS = ['grass', 'earth', 'road', 'court', 'rock', 'shore', 'bed', 'cut', 'cutWet']
+MATS = [M['fjGrass'], M['fjEarth'], M['fjRoad'], M['fjCourt'], M['fjRock'], M['fjShore'], M['fjBed'], M['fjCut'], M['fjCutWet']]
+
+
+def pick(z, nzv, x, y):
+    s, d = st(x / S, y / S)
+    a, b = fl(s, d)
+    zm = z / S
+    if zm < -0.05:
+        return KINDS.index('bed')
+    if a > coast(b) - 0.5:
+        return KINDS.index('shore')
+    if nzv < 0.8:
+        return KINDS.index('rock')
+    if abs(a) < HB + 1.0 and abs(b) < HB + 1.0 or in_town(a, b):
+        return KINDS.index('court')
+    if road_dist(a, b) < 3.2:
+        return KINDS.index('road')
+    if nz(s * 0.06, d * 0.06, 5.0) > 0.45:
+        return KINDS.index('earth')
+    return KINDS.index('grass')
+
+
+ground_tile(lambda x, y: H(*st(x / S, y / S)) * S, MATS, pick, rings=300, segs=1000,
+            side=lambda z, x, y: KINDS.index('cut' if z / S > -0.3 else 'cutWet'), side_rows=5)
+K = Kit(PL)
+
+
+def sea():
+    """The water, level to the tile's edge where the sea meets it and there cut clean down to the floor; where the land
+    meets the edge it stops just inside, hidden under the ground."""
+    ns = 720
+    rm = R_EDGE / S
+    inner = (PLINTH_R - 0.012) / S - 1.0
     bm = bmesh.new()
-    rows = []
-    c0, c1 = (y0, y1) if along == 'x' else (x0, x1)
-    for j in range(m + 1):
-        c = c0 + (c1 - c0) * j / m
-        lim = math.sqrt(max(RC ** 2 - (c * S) ** 2, 0.0)) / S
-        a, b = (x0, x1) if along == 'x' else (y0, y1)
-        a, b = max(a, -lim), min(b, lim)
-        row = []
-        for i in range(n + 1):
-            u = a + (b - a) * i / n
-            x, y = (u, c) if along == 'x' else (c, u)
-            g = ground(x, y)
-            row.append((bm.verts.new(P(x, y, g - 0.4)), bm.verts.new(P(x, y, g + lift))))
-        rows.append(row)
-    for A, B in zip(rows, rows[1:]):
-        for i in range(n):
-            bm.faces.new((A[i][1], A[i + 1][1], B[i + 1][1], B[i][1]))
-            bm.faces.new((A[i][0], B[i][0], B[i + 1][0], A[i + 1][0]))
-        for i in (0, n):
-            bm.faces.new((A[i][0], A[i][1], B[i][1], B[i][0]))
-    for row in (rows[0], rows[-1]):
-        for i in range(n):
-            bm.faces.new((row[i][0], row[i + 1][0], row[i + 1][1], row[i][1]))
-    return finish(name, bm, mat, smooth_sides=False)
+    rr = (PLINTH_R - 0.012) / S
+    out = [rm if H(rr * math.cos(2 * math.pi * k / ns), rr * math.sin(2 * math.pi * k / ns)) < 0.05 else inner for k in range(ns)]
+    rings = [[bm.verts.new(PL.p(*xy(f * out[k] * math.cos(2 * math.pi * k / ns), f * out[k] * math.sin(2 * math.pi * k / ns)), 0.0)) for k in range(ns)]
+             for f in (0.25, 0.5, 0.75, 1.0)]
+    centre = bm.verts.new(PL.p(0.0, 0.0, 0.0))
+    for k in range(ns):
+        bm.faces.new((centre, rings[0][k], rings[0][(k + 1) % ns]))
+    for i in range(len(rings) - 1):
+        a, b = rings[i], rings[i + 1]
+        for k in range(ns):
+            bm.faces.new((a[k], b[k], b[(k + 1) % ns], a[(k + 1) % ns]))
+    edge = rings[-1]
+    foot = [bm.verts.new(PL.p(*xy(out[k] * math.cos(2 * math.pi * k / ns), out[k] * math.sin(2 * math.pi * k / ns)), BED - 0.1)) for k in range(ns)]
+    for k in range(ns):
+        bm.faces.new((edge[k], foot[k], foot[(k + 1) % ns], edge[(k + 1) % ns])).material_index = 1
+    bm.faces.new(list(reversed(foot))).material_index = 1
+    multi('harbour', bm, [M['fjWater'], M['fjWaterCut']], smooth=False)
 
 
-def pick(z, nz, x, y):
-    c = coast(x / S, y / S)
-    if c > 45.0 and nz > 0.8:
-        return 2
-    return 1 if c > 42.5 and nz < 0.8 else 0
+sea()
 
 
-terrain('ground', H, [M['lawn'], M['cliff'], M['sand']], pick, rings=260, segs=800)
-C0 = Vector((0.6 * 47.0, -0.8 * 47.0))                        # the ocean: everything beyond the line at 47 m out
-ALONG, OUT = Vector((0.8, 0.6)), Vector((0.6, -0.8))
-SEA_POLY = [C0 + ALONG * 200, C0 + ALONG * 200 + OUT * 200, C0 - ALONG * 200 + OUT * 200, C0 - ALONG * 200]
-slab('ocean', M['ocean'], [(v.x * S, v.y * S) for v in SEA_POLY], G - 0.002, SEA, margin=0.008)
-bpy.data.objects['turf'].data.materials[0] = M['lawn']   # hq.py paints the rim as the ground meeting it
+def place(role, bm, matrix):
+    """Adds a piece built in its own metres to a role's mesh, placed by matrix."""
+    bmesh.ops.transform(bm, matrix=matrix, verts=bm.verts)
+    me = bpy.data.meshes.new('tmp')
+    bm.to_mesh(me)
+    bm.free()
+    K.bm(role).from_mesh(me)
+    bpy.data.meshes.remove(me)
 
-# ------------------------------------------------------------------ the fort: walls and bastions round the courtyard, the terrepleins on top
-HH = 22.0                                      # the square body's half-width
-WH = 14.0                                      # the walls' height above the land
-BL = [(HH, HH - 10.0), (HH + 5.0, HH - 10.0), (HH + 13.0, HH + 13.0), (HH - 10.0, HH + 5.0), (HH - 10.0, HH)]
+
+def at(a, b, z, yaw):
+    """A matrix standing a piece built in metres at (a, b) in the fort's frame, z up, turned so its +x runs along yaw (radians, in the fort's frame)."""
+    x, y = FA(a, b)
+    ex, ey = FN(math.cos(yaw), math.sin(yaw))
+    return Matrix.Translation(PL.p(x, y, z)) @ Matrix.Rotation(math.atan2(ey, ex), 4, 'Z') @ Matrix.Scale(S, 4)
+
+
+def fsolid(role, pts, z0, z1):
+    K.solid(role, [FA(a, b) for a, b in pts], z0, z1)
+
+
+# ------------------------------------------------------------------ the ramparts: the body's four curtains, the four bastions, the seaward platform
+def rot(p, q):
+    a, b = p
+    for _ in range(q):
+        a, b = -b, a
+    return a, b
+
+
+BASTION = [(HB, HB - 10.0), (HB + 5.0, HB - 10.0), (HB + 13.0, HB + 13.0), (HB - 10.0, HB + 5.0), (HB - 10.0, HB)]
+FILL = [(HB - T, HB - 10.0), (HB + 5.0, HB - 10.0), (HB + 13.0, HB + 13.0), (HB - 10.0, HB + 5.0), (HB - 10.0, HB - T), (HB - T, HB - T)]
 OUTER = []
-for dx, dy in ((1, -1), (1, 1), (-1, 1), (-1, -1)):
-    pts = BL if dx * dy > 0 else list(reversed(BL))
-    OUTER += [(FX + dx * x, FY + dy * y) for x, y in pts]
-CH = 15.0                                      # the courtyard's half-width
-INNER = [(FX + CH, FY - CH), (FX + CH, FY + CH), (FX - CH, FY + CH), (FX - CH, FY - CH)]
-bm = bmesh.new()
-ob_ = [bm.verts.new(P(x, y, LH - 2.0)) for x, y in OUTER]
-ot = [bm.verts.new(P(x, y, LH + WH)) for x, y in OUTER]
-ib = [bm.verts.new(P(x, y, LH - 0.5)) for x, y in INNER]
-it = [bm.verts.new(P(x, y, LH + WH)) for x, y in INNER]
-n, m = len(OUTER), len(INNER)
-for k in range(n):
-    j = (k + 1) % n
-    bm.faces.new((ob_[k], ob_[j], ot[j], ot[k]))
-for k in range(m):
-    j = (k + 1) % m
-    bm.faces.new((ib[j], ib[k], it[k], it[j]))
-edges = [bm.edges.get((ot[k], ot[(k + 1) % n])) for k in range(n)] + [bm.edges.get((it[k], it[(k + 1) % m])) for k in range(m)]
-bmesh.ops.triangle_fill(bm, use_beauty=True, use_dissolve=False, edges=edges)
-finish('fortWalls', bm, M['coral'], smooth_sides=False)
-bm = bmesh.new()                               # the courtyard's floor
-add_prism(bm, [bm.verts.new(P(x, y, LH - 0.8)) for x, y in INNER], [bm.verts.new(P(x, y, LH + 0.1)) for x, y in INNER])
-finish('courtyard', bm, M['court'], smooth_sides=False)
-# the parapet along the outer edge, with embrasures, and a string course below it
-PAR, COR = bmesh.new(), bmesh.new()
-EMB = []
-for k in range(n):
-    (xa, ya), (xb, yb) = OUTER[k], OUTER[(k + 1) % n]
-    L = math.hypot(xb - xa, yb - ya)
-    a = math.atan2(yb - ya, xb - xa)
-    ux, uy = (xb - xa) / L, (yb - ya) / L
-    nx, ny = uy, -ux                            # outward, as the outline runs anticlockwise
-    gaps = max(0, int(L / 7.0))
-    cuts = [L * (i + 1) / (gaps + 1) for i in range(gaps)] if L > 9.0 else []
-    t0 = 0.0
-    for c in cuts + [L]:
-        t1 = c - 0.7 if c < L else L
-        if t1 > t0:
-            mx, my = xa + ux * (t0 + t1) / 2, ya + uy * (t0 + t1) / 2
-            cube(PAR, mx - nx * 0.5, my - ny * 0.5, LH + WH + 0.7, t1 - t0 + (1.0 if c == L else 0.0), 1.0, 1.4, a)
-        if c < L:
-            EMB.append((xa + ux * c, ya + uy * c, a, nx, ny))
-        t0 = c + 0.7
-    cube(COR, (xa + xb) / 2 + nx * 0.12, (ya + yb) / 2 + ny * 0.12, LH + WH - 0.9, L + 0.3, 0.5, 0.5, a)
-finish('parapet', PAR, M['coral'], smooth_sides=False)
-finish('stringCourse', COR, M['coralTrim'], smooth_sides=False)
-# the cannons on the bastions, at their embrasures
-CAN, CAR = bmesh.new(), bmesh.new()
-for x, y, a, nx, ny in EMB:
-    if math.hypot(x - FX, y - FY) < HH + 6.0 or rng.random() < 0.25:
+for q in range(4):
+    OUTER += [rot(p, q) for p in BASTION]
+    if q == 3:
+        OUTER += [(HB, -7.0), (HB + 8.0, -7.0), (HB + 8.0, 7.0), (HB, 7.0)]
+BASE = -0.6
+for q in range(4):
+    fsolid('coral', [rot(p, q) for p in FILL], BASE, WH)
+    fsolid('walk', [rot(p, q) for p in FILL], WH, WH + 0.05)
+    cur = [rot(p, q) for p in ((HB - T, -(HB - 10.0)), (HB, -(HB - 10.0)), (HB, HB - 10.0), (HB - T, HB - 10.0))]
+    fsolid('coral', cur, BASE, WH)
+    fsolid('walk', cur, WH, WH + 0.05)
+fsolid('coral', [(HB - T, -7.0), (HB + 8.0, -7.0), (HB + 8.0, 7.0), (HB - T, 7.0)], BASE, WH - 0.01)
+fsolid('walk', [(HB - T, -7.0), (HB + 8.0, -7.0), (HB + 8.0, 7.0), (HB - T, 7.0)], WH - 0.01, WH + 0.04)
+K.band('coral2', [FA(a, b) for a, b in OUTER], BASE, LH + 1.4, 0.7)                  # the battered foot
+K.band('plaster', [FA(a, b) for a, b in OUTER], WH - 0.45, WH - 0.1, 0.25)           # the string course under the parapet
+
+# the parapet along the outer edge, cut with embrasures; cannons at those on the bastions
+CANNONS = []
+n_out = len(OUTER)
+for k in range(n_out):
+    (a0, b0), (a1, b1) = OUTER[k], OUTER[(k + 1) % n_out]
+    L = math.hypot(a1 - a0, b1 - b0)
+    ua, ub = (a1 - a0) / L, (b1 - b0) / L
+    na, nb = ub, -ua                                                   # outward
+    gaps = (1 / 3, 2 / 3) if L > 14.0 else ((0.5,) if L > 7.0 else ())
+    cuts = [0.0] + [x for t in gaps for x in (t - 0.55 / L, t + 0.55 / L)] + [1.0]
+    for t0, t1 in zip(cuts[0::2], cuts[1::2]):
+        pts = [(a0 + ua * L * t0, b0 + ub * L * t0), (a0 + ua * L * t1, b0 + ub * L * t1)]
+        pts += [(pts[1][0] - na * 1.4, pts[1][1] - nb * 1.4), (pts[0][0] - na * 1.4, pts[0][1] - nb * 1.4)]
+        fsolid('coral', pts, WH - 0.05, WH + 1.7)
+        fsolid('plaster', [(p[0] + na * 0.05, p[1] + nb * 0.05) for p in pts[:2]] + [(p[0] - na * 0.05, p[1] - nb * 0.05) for p in pts[2:]], WH + 1.7, WH + 1.85)
+    if L > 14.0 and k % 5 in (1, 2) and k < 20:
+        CANNONS += [(a0 + ua * L * t - na * 2.6, b0 + ub * L * t - nb * 2.6, math.atan2(nb, na)) for t in gaps]
+    fx, fy = FN(na, nb)                                                # weathering on the faces turned to the camera
+    if fx * 0.53 + fy * 0.848 < 0.2:
+        for _ in range(int(L / 9.0) + 1):
+            t = rng.uniform(0.1, 0.9)
+            x, y = FA(a0 + ua * L * t, b0 + ub * L * t)
+            if rng.random() < 0.5:                                    # a patch of old lime plaster
+                zc, rx, rz = rng.uniform(LH + 3.0, WH - 2.0), rng.uniform(1.2, 2.6), rng.uniform(0.8, 1.8)
+                K.relief('plaster', x, y, fx, fy, -0.1, 0.04,
+                         [(rx * rng.uniform(0.7, 1.1) * math.cos(2 * math.pi * i / 9), zc + rz * rng.uniform(0.7, 1.1) * math.sin(2 * math.pi * i / 9)) for i in range(9)])
+            else:                                                     # a dark streak down from the parapet
+                w, h = rng.uniform(0.9, 1.9), rng.uniform(3.5, 7.0)
+                K.relief('streak', x, y, fx, fy, -0.1, 0.03, [(-w / 2, WH - 0.5), (w / 2, WH - 0.5), (w * 0.2, WH - 0.5 - h), (-w * 0.25, WH - 0.5 - h * 0.85)])
+
+
+def cannon(k, a, b, yaw):
+    """An iron gun on its wooden carriage: two cheeks, an axle and four small wheels, the barrel run out."""
+    wood, iron = bmesh.new(), bmesh.new()
+    for side in (-0.42, 0.42):
+        add_prism(wood, [wood.verts.new((u, side - 0.09, z)) for u, z in ((-1.1, 0.25), (0.6, 0.25), (0.6, 0.95), (-0.2, 0.95), (-1.1, 0.6))],
+                  [wood.verts.new((u, side + 0.09, z)) for u, z in ((-1.1, 0.25), (0.6, 0.25), (0.6, 0.95), (-0.2, 0.95), (-1.1, 0.6))])
+        for u in (-0.8, 0.35):
+            bmesh.ops.create_cone(wood, cap_ends=True, segments=10, radius1=0.26, radius2=0.26, depth=0.14,
+                                  matrix=Matrix.Translation((u, side * 1.25, 0.26)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+    bmesh.ops.create_cone(iron, cap_ends=True, segments=12, radius1=0.24, radius2=0.15, depth=2.5,
+                          matrix=Matrix.Translation((0.7, 0.0, 1.05)) @ Matrix.Rotation(math.pi / 2 - 0.06, 4, 'Y'))
+    bmesh.ops.create_icosphere(iron, subdivisions=1, radius=0.22, matrix=Matrix.Translation((-0.6, 0.0, 1.0)))
+    place('carriage', wood, at(a, b, WH + 0.05, yaw))
+    place('iron', iron, at(a, b, WH + 0.05, yaw))
+
+
+for k, (a, b, yaw) in enumerate(CANNONS):
+    cannon(k, a, b, yaw)
+
+# the gatehouse on the landward side, its arched gate
+GB = 4.0
+fsolid('coral', [(-HB - 4.0, GB - 5.0), (-HB + 1.0, GB - 5.0), (-HB + 1.0, GB + 5.0), (-HB - 4.0, GB + 5.0)], BASE, WH + 2.4)
+K.merlons([FA(a, b) for a, b in ((-HB - 4.0, GB - 5.0), (-HB + 1.0, GB - 5.0), (-HB + 1.0, GB + 5.0), (-HB - 4.0, GB + 5.0))], WH + 2.4,
+          closed=True, w=1.1, h=1.1, step=2.0, depth=0.9, role='coral')
+K.portal(*FA(-HB - 4.0, GB), LH, 3.0, 4.2, *FN(-1.0, 0.0), orders=2, shape='round', frame='plaster', inner='coral2', door='door', step=0.4)
+K.relief('plaster', *FA(-HB - 4.0, GB), *FN(-1.0, 0.0), -0.1, 0.3, [(-1.4, WH - 2.6), (1.4, WH - 2.6), (1.4, WH - 0.8), (-1.4, WH - 0.8)])   # the panel over it
+fsolid('walk', [(-HB - 9.0, GB - 3.0), (-HB - 4.0, GB - 3.0), (-HB - 4.0, GB + 3.0), (-HB - 9.0, GB + 3.0)], LH - 0.4, LH + 0.15)
+
+# ------------------------------------------------------------------ inside: the barracks' arcade, the Passage of the Arches, the Omani House, the chapel ruins, the cistern, the stair
+fsolid('white', [(-10.0, 10.0), (12.0, 10.0), (12.0, HB - T), (-10.0, HB - T)], LH - 0.3, LH + 6.0)
+fsolid('plaster', [(-10.3, 9.7), (12.3, 9.7), (12.3, HB - T), (-10.3, HB - T)], LH + 6.0, LH + 6.4)
+K.row('dark', *FA(12.0, 9.95), *FA(-10.0, 9.95), 8, LH, 1.9, 3.3, shape='round', depth=0.4)
+K.row('plaster', *FA(12.0, 9.98), *FA(-10.0, 9.98), 8, LH - 0.1, 2.4, 3.7, shape='round', depth=0.25)
+K.row('dark', *FA(HB + 8.0, -6.0), *FA(HB + 8.0, 6.0), 4, LH, 2.0, 3.8, shape='round', depth=0.5)     # the Passage of the Arches, out to the sea
+K.row('plaster', *FA(HB + 8.02, -6.0), *FA(HB + 8.02, 6.0), 4, LH - 0.1, 2.6, 4.3, shape='round', depth=0.3)
+for k in range(6):
+    a0 = HB + 8.0 + 1.0 * k
+    fsolid('coral2', [(a0, -3.0), (a0 + 1.05, -3.0), (a0 + 1.05, 3.0), (a0, 3.0)], BASE, LH - 0.45 * (k + 1))
+OH = [(-(HB - 2.0), HB - 3.0), (-(HB + 6.0), HB - 3.0), (-(HB + 6.0), HB + 4.0), (-(HB - 2.0), HB + 4.0)]   # the Omani House, up on the north-west bastion
+fsolid('white', OH, WH, WH + 5.0)
+fsolid('plaster', OH, WH + 5.0, WH + 5.15)
+K.merlons([FA(a, b) for a, b in OH], WH + 5.15, closed=True, w=0.6, h=0.7, step=1.1, depth=0.4, role='white')
+K.opening('door', *FA(-(HB - 2.0), HB + 0.5), WH, 1.2, 2.3, *FN(1.0, 0.0), 'round', 0.3)
+for b in (HB - 1.5, HB + 2.5):
+    K.window(*FA(-(HB - 2.0), b), WH + 2.8, 0.8, 1.2, *FN(1.0, 0.0), shape='rect', frame='plaster', glass='door', sill=True, bars=False)
+for a in (-(HB + 4.0), -HB):
+    K.window(*FA(a, HB - 3.0), WH + 2.8, 0.8, 1.2, *FN(0.0, -1.0), shape='rect', frame='plaster', glass='door', sill=True, bars=False)
+    K.window(*FA(a, HB - 3.0), WH + 0.4, 0.8, 1.4, *FN(0.0, -1.0), shape='round', frame='plaster', glass='door', sill=True, bars=False)
+for x0, x1, y0, y1 in ((-14.0, -2.0, -14.0, -13.2), (-14.0, -2.0, -6.8, -6.0), (-14.0, -13.2, -14.0, -6.0), (-2.8, -2.0, -14.0, -6.0)):   # the chapel's ruined walls
+    n = max(1, int(max(x1 - x0, y1 - y0) / 1.4))
+    for k in range(n):
+        if rng.random() < 0.18:
+            continue
+        if x1 - x0 > y1 - y0:
+            pts = [(x0 + (x1 - x0) * k / n, y0), (x0 + (x1 - x0) * (k + 1) / n, y0), (x0 + (x1 - x0) * (k + 1) / n, y1), (x0 + (x1 - x0) * k / n, y1)]
+        else:
+            pts = [(x0, y0 + (y1 - y0) * k / n), (x1, y0 + (y1 - y0) * k / n), (x1, y0 + (y1 - y0) * (k + 1) / n), (x0, y0 + (y1 - y0) * (k + 1) / n)]
+        fsolid('coral2', pts, LH - 0.3, LH + rng.uniform(0.8, 3.4))
+fsolid('plaster', [(4.0, -6.0), (12.0, -6.0), (12.0, 0.0), (4.0, 0.0)], LH - 0.3, LH + 1.3)            # the cistern
+fsolid('dark', [(5.0, -5.0), (11.0, -5.0), (11.0, -1.0), (5.0, -1.0)], LH + 1.3, LH + 1.32)
+fsolid('plaster', [(7.2, -3.8), (8.8, -3.8), (8.8, -2.2), (7.2, -2.2)], LH + 1.3, LH + 2.3)
+for k in range(10):                                                    # the stair up the inside of the west curtain to the walk
+    b0 = -14.0 + 1.1 * k
+    fsolid('coral2', [(-HB + T, b0), (-HB + T + 2.2, b0), (-HB + T + 2.2, b0 + 1.15), (-HB + T, b0 + 1.15)], LH - 0.3, LH + (WH - LH) * (k + 1) / 10)
+
+
+# ------------------------------------------------------------------ dhows on the harbour channel: one under its lateen sail, two at anchor
+def dhow(k, a, b, yaw, L, sail):
+    """A dhow: a wooden hull with a sweeping sheer, a raked stem and a square transom, a pale strake along its
+    top, a raked mast, and the lateen sail set on its long yard, or the yard lowered with the sail furled."""
+    hull, top, spar, cloth = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    B = L * 0.16
+    rings = []
+    for i in range(11):
+        t = i / 10
+        w = B * (0.72 if t == 0.0 else max(0.04, math.sin(math.pi * (0.12 + 0.88 * t)) ** 0.6 * (1.0 - 0.75 * t ** 3)))
+        zt = 1.4 + 0.9 * (2 * t - 1) ** 2 + 0.5 * t ** 4
+        x = L * (t - 0.5) + 1.6 * t ** 4
+        xk = L * (t - 0.5) * 0.92
+        rings.append([hull.verts.new(p) for p in ((x, w, zt), (xk, w * 0.92, 0.3), (xk, w * 0.5, -0.5), (xk, 0.0, -0.8), (xk, -w * 0.5, -0.5), (xk, -w * 0.92, 0.3), (x, -w, zt))])
+    for r0, r1 in zip(rings, rings[1:]):
+        for j in range(6):
+            hull.faces.new((r0[j], r0[j + 1], r1[j + 1], r1[j]))
+        hull.faces.new((r0[6], r0[0], r1[0], r1[6]))
+    hull.faces.new(list(reversed(rings[0])))
+    hull.faces.new(rings[-1])
+    for i in range(10):                                                # the pale strake under the gunwale
+        t0, t1 = i / 10, (i + 1) / 10
+        for side in (-1, 1):
+            p0, p1 = rings[i][0 if side > 0 else 6].co, rings[i + 1][0 if side > 0 else 6].co
+            q = [top.verts.new((p.x, p.y + side * 0.04, p.z + dz)) for p, dz in ((p0, -0.35), (p1, -0.35), (p1, 0.05), (p0, 0.05))]
+            top.faces.new(q)
+    mx = L * 0.1
+    bmesh.ops.create_cone(spar, cap_ends=True, segments=8, radius1=0.16, radius2=0.08, depth=L * 0.75,
+                          matrix=Matrix.Translation((mx + 0.6, 0.0, 1.4 + L * 0.37)) @ Matrix.Rotation(0.15, 4, 'Y'))
+    if sail:
+        y0, y1 = (mx + L * 0.55, 0.0, 2.6), (mx - L * 0.55, 0.0, 1.4 + L * 0.95)
+        clew = (-L * 0.42, 0.0, 2.4)
+        dv = Vector(y1) - Vector(y0)
+        bmesh.ops.create_cone(spar, cap_ends=True, segments=8, radius1=0.12, radius2=0.08, depth=dv.length,
+                              matrix=Matrix.Translation((Vector(y0) + Vector(y1)) / 2) @ dv.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4())
+        belly = Vector(((y0[0] + y1[0] + clew[0]) / 3, L * 0.09, (y0[2] + y1[2] + clew[2]) / 3))
+        vs = [cloth.verts.new(p) for p in (y0, y1, clew)]
+        c = cloth.verts.new(belly)
+        for i in range(3):
+            cloth.faces.new((vs[i], vs[(i + 1) % 3], c))
+    else:
+        p0, p1 = Vector((mx + L * 0.45, 0.0, 2.2)), Vector((mx - L * 0.45, 0.0, 3.4))
+        dv = p1 - p0
+        bmesh.ops.create_cone(spar, cap_ends=True, segments=8, radius1=0.12, radius2=0.08, depth=dv.length,
+                              matrix=Matrix.Translation((p0 + p1) / 2) @ dv.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4())
+        bmesh.ops.create_cone(cloth, cap_ends=True, segments=10, radius1=0.38, radius2=0.2, depth=dv.length * 0.8,
+                              matrix=Matrix.Translation((p0 + p1) / 2 + Vector((0.0, 0.0, -0.3))) @ dv.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4())
+    m = at(a, b, -0.35, yaw)
+    for role, bm in (('hull', hull), ('hullTop', top), ('spar', spar), ('sail', cloth)):
+        place(role, bm, m)
+
+
+dhow(0, 50.5, -16.0, math.pi / 2 + 0.25, 15.0, True)
+dhow(1, 51.0, 9.0, -math.pi / 2 + 0.2, 13.0, False)
+dhow(2, 52.5, -2.0, math.pi / 2 - 0.3, 11.0, False)
+for _ in range(140):                                                   # coral heads on the reef flat, seen through the water
+    a, b = rng.uniform(25.0, 60.0), rng.uniform(-50.0, 50.0)
+    s, d = fs(a, b)
+    if math.hypot(s, d) > PL.reach - 2.0 or not (coast(b) + 2.0 < a < reef_edge(b) + 1.0):
         continue
-    out = math.atan2(ny, nx)
-    cx, cy = x - nx * 2.2, y - ny * 2.2
-    cube(CAR, cx, cy, LH + WH + 0.45, 1.9, 1.2, 0.7, out)
-    for s in (-1, 1):
-        for d in (-0.6, 0.6):
-            wx, wy = cx + nx * d - ny * s * 0.7, cy + ny * d + nx * s * 0.7
-            bmesh.ops.create_cone(CAR, cap_ends=True, segments=12, radius1=0.38 * S, radius2=0.38 * S, depth=0.18 * S,
-                                  matrix=Matrix.Translation(P(wx, wy, LH + WH + 0.38)) @ Matrix.Rotation(out, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'X'))
-    bmesh.ops.create_cone(CAN, cap_ends=True, segments=14, radius1=0.33 * S, radius2=0.22 * S, depth=2.8 * S,
-                          matrix=Matrix.Translation(P(cx + nx * 0.6, cy + ny * 0.6, LH + WH + 1.05)) @ Matrix.Rotation(out, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
-    bmesh.ops.create_uvsphere(CAN, u_segments=10, v_segments=6, radius=0.3 * S, matrix=Matrix.Translation(P(cx - nx * 0.85, cy - ny * 0.85, LH + WH + 1.05)))
-finish('cannonCarriages', CAR, M['carriage'], smooth_sides=False)
-finish('cannons', CAN, M['iron'], smooth_all=True)
-# the gatehouse on the landward side
-GX = FX - HH
-block('gatehouse', M['coral'], GX - 3.5, GX + 1.0, FY - 5.0, FY + 5.0, LH - 1.0, LH + WH + 2.0)
-block('gatehouseCope', M['coralTrim'], GX - 3.8, GX + 1.0, FY - 5.3, FY + 5.3, LH + WH + 2.0, LH + WH + 2.6)
-p = P(GX - 3.52, FY, 0)
-windows('gateDoor', M['doorWood'], [(p.x, p.y, G + LH * S, 3.0 * S, 5.0 * S, (-1, 0), 'round')], depth=0.3 * S)
-windows('gateArch', M['coralTrim'], [(p.x, p.y, G + (LH - 0.2) * S, 4.2 * S, 5.9 * S, (-1, 0), 'round')], depth=0.2 * S)
-block('gateStep', M['coralTrim'], GX - 6.0, GX - 3.4, FY - 2.4, FY + 2.4, LH - 0.5, LH + 0.25)
-
-# ------------------------------------------------------------------ the courtyard: the museum, the Omani House, the church's ruins, the cistern, a baobab
-MX0, MX1, MY0, MY1 = FX - 12.0, FX + 12.0, FY + 8.5, FY + 14.5
-block('museum', M['white'], MX0, MX1, MY0, MY1, LH, LH + 6.5)
-block('museumParapet', M['white'], MX0 - 0.2, MX1 + 0.2, MY0 - 0.2, MY1 + 0.2, LH + 6.5, LH + 7.3)
-ARC = []
-for i in range(9):
-    p = P(MX0 + 1.6 + i * (MX1 - MX0 - 3.2) / 8, MY0 - 0.04, 0)
-    ARC.append((p.x, p.y, G + (LH + 0.1) * S, 1.8 * S, 3.6 * S, (0, -1), 'round'))
-windows('museumArcade', M['shadow'], ARC, depth=0.25 * S)
-OX0, OX1, OY0, OY1 = FX - 13.0, FX - 5.0, FY - 6.0, FY + 2.0
-block('omaniHouse', M['white'], OX0, OX1, OY0, OY1, LH, LH + 8.5)
-block('omaniParapet', M['white'], OX0 - 0.2, OX1 + 0.2, OY0 - 0.2, OY1 + 0.2, LH + 8.5, LH + 9.3)
-OW = []
-for nx, ny, pts in ((0, -1, [((OX0 + OX1) / 2 + u, OY0 - 0.04) for u in (-2.2, 2.2)]), (-1, 0, [(OX0 - 0.04, (OY0 + OY1) / 2 + u) for u in (-2.2, 2.2)])):
-    for x, y in pts:
-        p = P(x, y, 0)
-        OW.append((p.x, p.y, G + (LH + 5.0) * S, 1.1 * S, 1.6 * S, (nx, ny), 'rect'))
-glazed('omaniWindows', OW, M['frame'], glass=M['doorWood'], depth=0.25 * S, bars=False)
-p = P((OX0 + OX1) / 2, OY0 - 0.05, 0)
-windows('omaniDoor', M['doorWood'], [(p.x, p.y, G + LH * S, 1.6 * S, 2.8 * S, (0, -1), 'rect')], depth=0.3 * S)
-RU = bmesh.new()                               # the church's ruined walls
-for x0, x1, y0, y1, h in ((3.0, 12.0, -8.0, -7.2, 3.2), (3.0, 12.0, -1.2, -0.4, 2.4), (3.0, 3.8, -8.0, -0.4, 3.6), (11.2, 12.0, -8.0, -3.5, 2.0)):
-    cube(RU, FX + (x0 + x1) / 2, FY + (y0 + y1) / 2, LH + h / 2, x1 - x0, y1 - y0, h)
-finish('churchRuins', RU, M['coral'], smooth_sides=False)
-cylinder('cistern', M['coralTrim'], 2.4 * S, 1.2 * S, P(FX + 9.0, FY + 3.5, LH), segs=24)
-cylinder('cisternWater', M['shadow'], 1.9 * S, 0.05 * S, P(FX + 9.0, FY + 3.5, LH + 1.2), segs=24)
-BX_, BY_ = FX + 2.0, FY + 3.0                  # the baobab: a fat trunk, crooked branches, a thin crown
-lathe('baobabTrunk', M['baobab'], [(0.0, 0.0), (1.9 * S, 0.0), (2.1 * S, 1.5 * S), (1.9 * S, 3.5 * S), (1.4 * S, 5.5 * S), (0.9 * S, 6.6 * S), (0.0, 6.8 * S)], P(BX_, BY_, LH), segs=20, smooth=True)
-CROWN = []
-for k in range(7):
-    a = 2 * math.pi * k / 7 + 0.3
-    pts = [P(BX_ + 0.5 * math.cos(a), BY_ + 0.5 * math.sin(a), LH + 6.0), P(BX_ + 2.6 * math.cos(a), BY_ + 2.6 * math.sin(a), LH + 8.0), P(BX_ + 4.0 * math.cos(a + 0.2), BY_ + 4.0 * math.sin(a + 0.2), LH + 9.3)]
-    tube(f'baobabBranch{k}', M['baobab'], pts, 0.3 * S)
-    c = pts[-1]
-    CROWN.append(((c.x, c.y, c.z + 0.4 * S), 1.6 * S, 0.6))
-blob_cloud('baobabCrown', M['leaf'], CROWN, subdivisions=2)
-
-# ------------------------------------------------------------------ outside: the road, palms and trees, a few of the Old Town's houses
+    K.blob('reef', *xy(s, d), H(s, d) - 0.15, rng.uniform(0.7, 1.6), 0.45)
 
 
-def palm(name, x, y, z, h, lean):
-    pts = [P(x, y, z), P(x + lean * 0.3, y, z + h * 0.35), P(x + lean * 0.75, y + lean * 0.1, z + h * 0.7), P(x + lean, y + lean * 0.15, z + h)]
-    tube(name + 'Trunk', M['palm'], pts, 0.32 * S)
-    top = pts[-1]
+# ------------------------------------------------------------------ the Old Town's edge to the north: houses of coral plastered white, cream and ochre, flat roofs and thatch
+HOUSES = 0
+for row in range(7):
+    for col in range(7):
+        x0 = -10.0 + col * 10.5 + rng.uniform(-1.0, 1.0)
+        y0 = -15.0 + row * 11.0 + rng.uniform(-1.0, 1.0)
+        w, dd = rng.uniform(6.5, 9.0), rng.uniform(6.5, 9.0)
+        cx, cy = x0 + w / 2, y0 + dd / 2
+        corners = [(x0, y0), (x0 + w, y0), (x0 + w, y0 + dd), (x0, y0 + dd)]
+        if any(math.hypot(px, py) > PL.reach - 3.0 for px, py in corners):
+            continue
+        if not all(in_town(*fl(*st(px, py))) for px, py in corners) or any(road_dist(*fl(*st(px, py))) < 4.0 for px, py in corners):
+            continue
+        zg = min(H(*st(px, py)) for px, py in corners)
+        h = rng.choice((6.5, 7.0, 9.5, 10.0))
+        role = f'house{rng.randrange(4)}'
+        K.box(role, x0, y0, x0 + w, y0 + dd, zg - 0.4, zg + h)
+        K.band('plaster', corners, zg + h - 0.3, zg + h, 0.15)
+        for f in range(int(h // 3.2)):                                 # windows on the faces turned to the lanes
+            for k in range(2):
+                K.window(x0 + w * (0.28 + 0.44 * k), y0, zg + 0.9 + 3.1 * f, 0.8, 1.3, 0.0, -1.0, shape='rect', frame='plaster', glass='door', sill=True, bars=False)
+            K.window(x0, y0 + dd * 0.5, zg + 0.9 + 3.1 * f, 0.8, 1.3, -1.0, 0.0, shape='rect', frame='plaster', glass='door', sill=True, bars=False)
+        K.opening('door', x0 + w * 0.5, y0, zg, 1.2, 2.3, 0.0, -1.0, 'rect', 0.3)                       # the carved door in its frame
+        K.relief('wood', x0 + w * 0.5, y0, 0.0, -1.0, -0.1, 0.2, [(-0.85, zg), (0.85, zg), (0.85, zg + 2.7), (-0.85, zg + 2.7)])
+        if h > 9.0 and rng.random() < 0.6:                             # a wooden balcony
+            K.box('wood', x0 + w * 0.2, y0 - 1.0, x0 + w * 0.8, y0, zg + 3.6, zg + 3.8)
+            K.box('wood', x0 + w * 0.2, y0 - 1.0, x0 + w * 0.8, y0 - 0.9, zg + 3.8, zg + 4.7)
+        if rng.random() < 0.35:                                        # a makuti roof of palm thatch
+            K.hip('makuti', x0, y0, x0 + w, y0 + dd, zg + h, min(w, dd) * 0.45, over=0.7)
+        else:
+            K.box('walk', x0 + 0.3, y0 + 0.3, x0 + w - 0.3, y0 + dd - 0.3, zg + h, zg + h + 0.05)
+        HOUSES += 1
+
+
+# ------------------------------------------------------------------ baobabs and palms in groups on the landward side and along the shore
+def limb(name, mat, p0, p1, r0, r1):
+    a, b = Vector(p0), Vector(p1)
+    dv = b - a
     bm = bmesh.new()
-    for k in range(9):
-        a = 2 * math.pi * k / 9 + 0.2
-        ca, sa = math.cos(a), math.sin(a)
-        prev = None
-        L = 4.2
-        for q in range(5):
-            t = q / 4
-            r = L * t
-            dz = 0.9 * t - 2.6 * t * t
-            w = 0.75 * math.sin(math.pi * min(0.95, t * 0.85 + 0.12))
-            c = Vector((top.x + ca * r * S, top.y + sa * r * S, top.z + dz * S))
-            side = Vector((-sa * w * S, ca * w * S, 0))
-            pair = (bm.verts.new(c - side), bm.verts.new(c + side))
-            if prev:
-                bm.faces.new((prev[0], prev[1], pair[1], pair[0]))
-            prev = pair
-    finish(name + 'Fronds', bm, M['frond'], smooth_all=True)
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=r0 * S, radius2=r1 * S, depth=dv.length,
+                          matrix=Matrix.Translation((a + b) / 2) @ dv.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4())
+    finish(name, bm, mat)
 
 
-drape('road', M['road'], -90.0, 40.0, 31.0, 37.0, 0.12, along='x')
-drape('roadWest', M['road'], -37.0, -31.0, -90.0, 31.5, 0.13, along='y')
-for k, (x, y, h) in enumerate(((-44.0, -10.0, 11.0), (-42.0, 12.0, 12.5), (-28.0, -40.0, 10.5), (-14.0, -46.0, 12.0), (2.0, -48.0, 10.0), (24.0, 42.0, 11.5), (36.0, 30.0, 10.5), (-46.0, 2.0, 10.0), (40.0, 8.0, 11.0), (45.0, -8.0, 9.5), (47.0, 22.0, 12.0), (12.0, -44.0, 10.5))):
-    if math.hypot(x * S, y * S) > 1.32 or land_m(x, y) < LH - 0.2:
-        continue
-    palm(f'palm{k}', x, y, LH - 0.2, h, rng.uniform(-1.6, 1.6))
-for k, (x, y) in enumerate(((-26.0, 44.0), (-10.0, 48.0), (12.0, 47.0), (-50.0, -22.0), (-40.0, -30.0))):
-    if math.hypot(x * S, y * S) > 1.32:
-        continue
-    c = P(x, y, LH - 0.3)
-    tree(f'tree{k}', c.x, c.y, h=rng.uniform(7.0, 9.0) * S, r=rng.uniform(3.0, 3.8) * S, mat=rng.choice(('leaf', 'leafDark')), z=c.z)
-HW, HD = [], []
-for k, (x0, x1, y0, y1, hh) in enumerate(((-52.0, -44.0, 10.0, 17.5, 8.0), (-47.0, -40.0, 20.0, 27.0, 9.5), (-31.0, -24.0, 39.0, 45.0, 7.0), (-20.0, -12.0, 40.0, 47.0, 8.0))):
-    if max(math.hypot(xx * S, yy * S) for xx in (x0, x1) for yy in (y0, y1)) > 1.34:
-        continue
-    block(f'house{k}', M['white'], x0, x1, y0, y1, LH - 0.3, LH + hh)
-    block(f'houseParapet{k}', M['white'], x0 - 0.15, x1 + 0.15, y0 - 0.15, y1 + 0.15, LH + hh, LH + hh + 0.7)
-    for f in range(int(hh / 3.2)):
-        for u in (0.3, 0.7):
-            p = P(x0 + (x1 - x0) * u, y0 - 0.04, 0)
-            if f == 0 and u == 0.3:
-                HD.append((p.x, p.y, G + LH * S, 1.3 * S, 2.5 * S, (0, -1), 'rect'))
-                continue
-            HW.append((p.x, p.y, G + (LH + f * 3.2 + 0.9) * S, 1.0 * S, 1.5 * S, (0, -1), 'rect'))
-glazed('townWindows', HW, M['frame'], glass=M['doorWood'], depth=0.25 * S, bars=False)
-glazed('townDoors', HD, M['frame'], glass=M['doorWood'], depth=0.3 * S, bars=False)
-
-# ------------------------------------------------------------------ a dhow at anchor off the cliff
-def dhow(cx, cy, ang):
-    ca, sa = math.cos(ang), math.sin(ang)
-    def Q(u, v, z):                              # u along the hull, v across, z up (metres)
-        return P(cx + u * ca - v * sa, cy + u * sa + v * ca, z)
-    L, B = 7.0, 2.0
-    bm = bmesh.new()
-    rows = []
-    for i in range(13):
-        t = -1.0 + 2.0 * i / 12
-        w = B * max(0.06, (1.0 - t * t)) ** 0.55
-        top = 1.3 + 0.9 * max(t, 0.0) ** 2 + 0.5 * max(-t, 0.0) ** 2
-        u = L * t
-        rows.append([bm.verts.new(Q(u, -w, top)), bm.verts.new(Q(u, -w * 0.85, 0.2)), bm.verts.new(Q(u, 0.0, -0.6)),
-                     bm.verts.new(Q(u, w * 0.85, 0.2)), bm.verts.new(Q(u, w, top))])
-    for A, C in zip(rows, rows[1:]):
-        for k in range(4):
-            bm.faces.new((A[k], A[k + 1], C[k + 1], C[k]))
-    for row in (rows[0], rows[-1]):
-        bm.faces.new(row if row is rows[-1] else list(reversed(row)))
-    finish('dhowHull', bm, M['doorWood'], smooth_sides=False)
-    bm = bmesh.new()                             # the deck
-    vs = [bm.verts.new(Q(L * (-0.9 + 1.8 * i / 8), -B * max(0.06, 1 - (-0.9 + 1.8 * i / 8) ** 2) ** 0.55 * 0.92, 1.15)) for i in range(9)]
-    vs += [bm.verts.new(Q(L * (0.9 - 1.8 * i / 8), B * max(0.06, 1 - (0.9 - 1.8 * i / 8) ** 2) ** 0.55 * 0.92, 1.15)) for i in range(9)]
-    bm.faces.new(vs)
-    finish('dhowDeck', bm, M['carriage'], smooth_sides=False)
-    tube('dhowMast', M['carriage'], [Q(0.8, 0, 1.1), Q(1.3, 0, 10.0)], 0.16 * S)
-    tube('dhowYard', M['carriage'], [Q(-6.5, 0.3, 2.8), Q(7.5, 0.3, 11.8)], 0.1 * S)
-    bm = bmesh.new()                             # the lateen sail, bellied a little
-    rows = []
-    for j in range(7):
-        s_ = j / 6
-        a = Vector((-6.5 + 14.0 * s_, 0.3, 2.8 + 9.0 * s_))
-        b = Vector((-5.4 + 4.8 * s_, 0.3, 2.0))
-        row = []
-        for i in range(6):
-            q = i / 5
-            pnt = a.lerp(b, q)
-            belly = 0.7 * math.sin(math.pi * q) * math.sin(math.pi * min(1.0, s_ * 1.1 + 0.05))
-            row.append(bm.verts.new(Q(pnt.x, pnt.y + belly, pnt.z)))
-        rows.append(row)
-    for A, C in zip(rows, rows[1:]):
-        for i in range(5):
-            bm.faces.new((A[i], A[i + 1], C[i + 1], C[i]))
-    finish('dhowSail', bm, M['sail'], smooth_all=True)
+def baobab(k, s, d, h):
+    """A baobab: a vast swollen bottle of a trunk, stubby limbs spread at its top like roots, small leafy crowns on them."""
+    x, y = xy(s, d)
+    z = H(s, d)
+    lathe(f'baobab{k}', M['fjBaobab'], [(p * S, q * S) for p, q in ((0.0, -0.5), (2.3, -0.5), (2.5, h * 0.2), (2.3, h * 0.5), (1.6, h * 0.8), (1.2, h), (0.0, h))],
+          PL.p(x, y, z), segs=18)
+    crowns = []
+    for j in range(6):
+        a = 2 * math.pi * j / 6 + rng.uniform(-0.3, 0.3)
+        reach = rng.uniform(3.0, 4.5)
+        tip = PL.p(x + reach * math.cos(a), y + reach * math.sin(a), z + h + rng.uniform(1.5, 3.0))
+        limb(f'baobabLimb{k}{j}', M['fjBaobab'], PL.p(x, y, z + h - 0.6), tip, 0.7, 0.25)
+        crowns.append((tip + Vector((0.0, 0.0, 0.6 * S)), rng.uniform(1.6, 2.2) * S, 0.6))
+    blob_cloud(f'baobabCrown{k}', M['fjLeaf'], crowns, subdivisions=2)
 
 
-DC = OUT * 51.5 + ALONG * 4.0
-dhow(DC.x, DC.y, math.atan2(ALONG.y, ALONG.x) - 0.5)
+for k, (a, b, h) in enumerate(((0.0, -39.0, 8.5), (-10.0, -37.5, 7.5), (8.0, -42.0, 9.0), (-40.0, 0.0, 8.0))):
+    s, d = fs(a, b)
+    baobab(k, s, d, h)
+PALMS = [(25.0, -44.0), (29.0, -39.5), (21.0, -40.5), (32.0, -35.0), (33.0, 26.0), (30.0, 30.0), (34.5, 20.0), (-44.0, -12.0), (-46.0, -4.0), (-43.0, 6.0),
+         (-26.0, -40.0), (-30.0, -36.0)]
+for k, (a, b) in enumerate(PALMS):
+    s, d = fs(a, b)
+    if math.hypot(s, d) < PL.reach - 5.0:
+        K.palm(*xy(s, d), rng.uniform(9.0, 13.0), z=H(s, d), name=f'palm{k}')
 
-# ------------------------------------------------------------------ people on the walls, in the courtyard and at the gate
-for k, (x, y, z) in enumerate(((FX - 30.0, FY + 2.0, LH), (FX - 31.0, FY - 3.5, LH), (FX - 6.0, FY + 6.0, LH + 0.1), (FX + 4.0, FY - 3.0, LH + 0.1), (FX + 2.0, FY + 6.5, LH + 0.1),
-                               (FX + 18.5, FY - 19.0, LH + WH), (FX - 19.0, FY + 19.0, LH + WH), (FX + 19.0, FY + 9.0, LH + WH), (FX - 34.0, FY - 20.0, LH))):
-    c = P(x, y, z)
-    person(f'p{k}', c.x, c.y, rng.random() * 6, ('red', 'blue', 'yellow', 'green', 'white', 'denim')[k % 6], z=c.z, scale=0.5)
 
-R = Matrix.Rotation(TURN, 4, 'Z')
-for ob in set(bpy.data.objects) - BEFORE:
-    ob.matrix_world = R @ ob.matrix_world
+# ------------------------------------------------------------------ visitors in the courtyard, on the walks, at the gate; people in the town's lanes and on the road
+SPOTS = [(a, b, LH) for a, b in ((-8.0, 3.0), (-4.0, 6.0), (0.0, 1.0), (3.0, 5.0), (-10.0, -2.0), (14.0, 4.0), (8.0, 4.0), (-6.0, -10.0), (6.0, -9.0), (12.0, -12.0),
+                                  (-2.0, -3.0), (15.0, -5.0))]
+SPOTS += [(a, b, WH + 0.05) for a, b in ((-HB + 2.5, -6.0), (-HB + 2.5, 10.0), (HB - 2.5, -12.0), (-28.0, -26.0), (27.0, 25.0), (HB + 4.0, 2.0), (-25.0, 24.0))]
+SPOTS += [(a, b, H(*fs(a, b))) for a, b in ((-HB - 7.0, 3.0), (-HB - 8.0, 6.0), (-HB - 10.0, 1.0), (-4.0, -47.5), (14.0, -46.5), (-18.0, -46.0), (10.0, 37.0), (22.0, 36.5),
+                                               (HB + 11.0, 1.0), (HB + 12.5, -1.5), (5.0, -35.0))]
+K.people([(*FA(a, b), z) for a, b, z in SPOTS], PL.people_scale(1.5), seed=1593)
+
+K.build({'coral': M['fjCoral'], 'coral2': M['fjCoral2'], 'walk': M['fjWalk'], 'plaster': M['fjPlaster'], 'streak': M['fjStreak'], 'white': M['fjWhite'],
+         'dark': M['fjDark'], 'door': M['fjDoor'], 'glass': M['fjGlass'], 'iron': M['fjIron'], 'carriage': M['fjWood'], 'wood': M['fjWood'],
+         'hull': M['fjHull'], 'hullTop': M['fjHullTop'], 'spar': M['fjSpar'], 'sail': M['fjSail'], 'reef': M['fjReef'], 'makuti': M['fjMakuti'],
+         'palm': M['fjFrond'], 'shade': M['fjDark'], 'house0': HOUSE_MATS[0], 'house1': HOUSE_MATS[1], 'house2': HOUSE_MATS[2], 'house3': HOUSE_MATS[3]})
 render('fort-jesus')

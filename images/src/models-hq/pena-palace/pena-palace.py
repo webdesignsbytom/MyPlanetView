@@ -71,11 +71,8 @@ def ground(x, y):
 
 def paint(x, y, nz):
     """The ground's attributes: bare granite where it is steep ('rock'), the woods' floor elsewhere."""
-    rock = max(smooth((0.72 - nz) / 0.15), smooth((vnoise(x / 4.0 + 7.0, y / 4.0) - 0.7) / 0.08))
+    rock = smooth((0.66 - nz) / 0.15) * smooth((vnoise(x / 5.0 + 7.0, y / 5.0) - 0.35) / 0.2)
     return (rock * smooth((outside(x, y) - 0.3) / 0.5),)
-
-
-NAMES = ('rock',)
 
 
 def mix_in(mat, fac, colour):
@@ -123,8 +120,8 @@ def ground_mat():
     mix_in(mat, ranged(mat, noise(mat, 4.0, 1.0, 3.0), 0.5, 0.65, 0.5), '#6c6f45')
     at = mat.node_tree.nodes.new('ShaderNodeAttribute')
     at.attribute_name = 'rock'
-    mix_in(mat, at.outputs['Fac'], '#9a968c')
-    mix_in(mat, times(mat, at.outputs['Fac'], ranged(mat, noise(mat, 1.5, 1.0, 4.0), 0.5, 0.66, 0.6)), '#827e75')
+    mix_in(mat, at.outputs['Fac'], '#858277')
+    mix_in(mat, times(mat, at.outputs['Fac'], ranged(mat, noise(mat, 1.5, 1.0, 4.0), 0.5, 0.66, 0.6)), '#73706a')
     return cavity(mat, 0.04, 0.55)
 
 
@@ -221,6 +218,7 @@ for k, (x, y) in enumerate(RAMP):
 K.box('red', -30.0, 0.0, -8.0, 18.0, TOPZ - 0.5, TOPZ + 13.0)
 K.band('white', corners(-19.0, 9.0, 22.0, 18.0), TOPZ + 11.6, TOPZ + 12.2, 0.3)
 battlements('red', corners(-19.0, 9.0, 22.0, 18.0, -0.35), TOPZ + 13.0)
+K.box('paving', -29.6, 0.4, -8.4, 17.6, TOPZ + 12.8, TOPZ + 13.05)
 windows_along(-30.0, 0.0, -15.5, 0.0, (TOPZ + 2.0, TOPZ + 7.2), 4, 0.0, -1.0)
 windows_along(-30.0, 0.0, -30.0, 18.0, (TOPZ + 2.0, TOPZ + 7.2), 4, -1.0, 0.0)
 K.box('red', -15.0, -7.0, -8.0, 0.0, TOPZ - 0.5, TOPZ + 20.0)
@@ -233,7 +231,8 @@ for nx, ny in ((0.0, -1.0), (-1.0, 0.0), (1.0, 0.0)):
     lathe(f'clockFace{nx}{ny}', M['peWhite'], [(0.0, 0.0), (1.5 * S, 0.0), (1.5 * S, 0.25 * S), (0.0, 0.25 * S)], (0, 0, 0), segs=24,
           matrix=Matrix.Translation(PL.p(-11.5 + nx * 3.55, -3.5 + ny * 3.55, TOPZ + 22.4)) @ Matrix.Rotation(math.atan2(ny, nx) + math.pi / 2, 4, 'Z')
           @ Matrix.Rotation(math.pi / 2, 4, 'X'))
-    K.relief('dark', -11.5 + nx * 3.5, -3.5 + ny * 3.5, nx, ny, 0.1, 0.45, [(-0.08, 22.4 + TOPZ), (0.08, 22.4 + TOPZ), (0.08, 23.5 + TOPZ), (-0.08, 23.5 + TOPZ)])
+    K.relief('dark', -11.5 + nx * 3.5, -3.5 + ny * 3.5, nx, ny, 0.1, 0.45,
+             [(-0.08, TOPZ + 22.4), (0.08, TOPZ + 22.4), (0.08, TOPZ + 23.5), (-0.08, TOPZ + 23.5)])
 cylinder('cupolaDrum', M['peYellow'], 2.3 * S, 2.2 * S, PL.p(-11.5, -3.5, TOPZ + 25.0), segs=20)
 onion('cupola', -11.5, -3.5, TOPZ + 27.2, 2.8, 5.6)
 
@@ -253,6 +252,7 @@ K.box('yellow', 5.0, -2.0, 30.0, 16.0, TOPZ - 0.5, TOPZ + 15.0)
 K.band('azulejo', corners(17.5, 7.0, 25.0, 18.0), TOPZ + 11.4, TOPZ + 12.8, 0.12)
 K.band('white', corners(17.5, 7.0, 25.0, 18.0), TOPZ + 13.4, TOPZ + 13.9, 0.3)
 battlements('yellow', corners(17.5, 7.0, 25.0, 18.0, -0.35), TOPZ + 15.0)
+K.box('paving', 5.4, -1.6, 29.6, 15.6, TOPZ + 14.8, TOPZ + 15.05)
 windows_along(5.0, -2.0, 17.0, -2.0, (TOPZ + 2.5, TOPZ + 7.5), 3, 0.0, -1.0, 1.4, 2.6)
 windows_along(30.0, -2.0, 30.0, 16.0, (TOPZ + 2.5, TOPZ + 7.5), 4, 1.0, 0.0, 1.4, 2.6)
 for k, (x, y) in enumerate(((5.0, -2.0), (30.0, 16.0), (30.0, -2.0))):
@@ -261,7 +261,7 @@ for k, (x, y) in enumerate(((5.0, -2.0), (30.0, 16.0), (30.0, -2.0))):
 TX, TY, TR = TOWER
 cylinder('roundTower', M['peYellow'], TR * S, (24.0 + DROP) * S, PL.p(TX, TY, TOPZ - DROP - 1.0), segs=48)
 cylinder('roundTowerTiles', M['peAzulejo'], (TR + 0.12) * S, 1.4 * S, PL.p(TX, TY, TOPZ + 17.4), segs=48)
-lathe('roundTowerCornice', M['peWhite'], [(TR * S, 0.0), ((TR + 0.7) * S, 0.6 * S), ((TR + 0.7) * S, 1.0 * S), ((TR - 0.2) * S, 1.0 * S)],
+lathe('roundTowerCornice', M['peWhite'], [(TR * S, 0.0), ((TR + 0.7) * S, 0.6 * S), ((TR + 0.7) * S, 1.1 * S), ((TR - 0.2) * S, 1.1 * S)],
       PL.p(TX, TY, TOPZ + 22.0), segs=48)
 n = int(2 * math.pi * TR / 1.5)
 for k in range(n):
@@ -273,7 +273,7 @@ for k in range(8):
     K.opening('glass', TX + 5.2 * math.cos(a), TY + 5.2 * math.sin(a), TOPZ + 23.6, 0.9, 1.6, math.cos(a), math.sin(a), 'round', 0.3)
 lathe('roundTowerDome', M['peDome'], [(5.4 * S, 0.0), (5.7 * S, 1.4 * S), (5.0 * S, 3.4 * S), (3.4 * S, 5.0 * S), (1.4 * S, 6.2 * S), (0.0, 6.6 * S)],
       PL.p(TX, TY, TOPZ + 26.0), segs=48, smooth=True)
-cylinder('lantern', M['peYellow'], 1.0 * S, 2.0 * S, PL.p(TX, TY, TOPZ + 32.4), segs=12)
+cylinder('lantern', M['peYellow'], 1.1 * S, 2.0 * S, PL.p(TX, TY, TOPZ + 32.4), segs=12)
 onion('lanternCap', TX, TY, TOPZ + 34.4, 1.2, 2.4)
 for k in range(9):
     a = -math.pi / 2 + (k - 4) * 0.33
@@ -319,10 +319,12 @@ def boulder(bm_, x, y, z, w, d, h, a):
     """A granite boulder, rounded but faceted: the hull of points scattered through an ellipsoid w by d by h."""
     ca, sa = math.cos(a), math.sin(a)
     verts = []
-    while len(verts) < 16:
+    while len(verts) < 18:
         u, v, f = rng.uniform(-1.0, 1.0), rng.uniform(-1.0, 1.0), rng.uniform(-1.0, 1.0)
-        if u * u + v * v + f * f > 1.0:
+        n = math.sqrt(u * u + v * v + f * f)
+        if n < 0.2 or n > 1.0:
             continue
+        u, v, f = u / n, v / n, f / n
         verts.append(bm_.verts.new(PL.p(x + (u * w * ca - v * d * sa) / 2, y + (u * w * sa + v * d * ca) / 2, z + f * h / 2)))
     hull = bmesh.ops.convex_hull(bm_, input=verts)
     spare = dict.fromkeys(g for g in hull['geom_interior'] + hull['geom_unused'] if isinstance(g, bmesh.types.BMVert))
@@ -331,26 +333,26 @@ def boulder(bm_, x, y, z, w, d, h, a):
 
 ROCKS = bmesh.new()
 placed = 0
-while placed < 400 and len(BLOCKS) < 34:
+while placed < 400 and len(BLOCKS) < 26:
     placed += 1
     x, y = rng.uniform(-PL.reach, PL.reach) + PL.ox, rng.uniform(-PL.reach, PL.reach) + PL.oy
-    s_ = rng.uniform(2.0, 5.5)
+    s_ = rng.uniform(4.0, 8.0)
     if PL.r(x, y) > PL.reach - s_ - 0.8 or outside(x, y) < 1.5 + s_ * 0.3 or any(math.hypot(x - b[0], y - b[1]) < b[2] + s_ for b in BLOCKS):
         continue
-    BLOCKS.append((x, y, s_ * 0.6))
+    BLOCKS.append((x, y, s_ * 0.5))
     left = rng.randint(1, 3)
     while left > 0:
         left -= 1
         bx, by, ss = x + rng.uniform(-0.6, 0.6) * s_, y + rng.uniform(-0.6, 0.6) * s_, s_ * rng.uniform(0.5, 1.0)
-        boulder(ROCKS, bx, by, ground(bx, by) + 0.1 * ss, ss, ss * rng.uniform(0.7, 1.0), ss * rng.uniform(0.6, 0.9), rng.uniform(0.0, math.pi))
+        boulder(ROCKS, bx, by, ground(bx, by) + 0.15 * ss, ss, ss * rng.uniform(0.7, 1.0), ss * rng.uniform(0.6, 0.9), rng.uniform(0.0, math.pi))
 finish('boulders', ROCKS, M['peGranite'], smooth_sides=False)
 CROWNS = ([], [], [], [])
-for gx in range(-17, 18):
-    for gy in range(-17, 18):
-        x, y = gx * 3.0 + rng.uniform(-1.1, 1.1) + PL.ox, gy * 3.0 + rng.uniform(-1.1, 1.1) + PL.oy
-        r = rng.uniform(2.0, 3.6)
-        if PL.r(x, y) > PL.reach - r - 0.4 or outside(x, y) < r + 1.0 or any(math.hypot(x - b[0], y - b[1]) < b[2] + r for b in BLOCKS) \
-                or vnoise(x / 9.0 + 2.0, y / 9.0) < 0.3:
+for gx in range(-19, 20):
+    for gy in range(-19, 20):
+        x, y = gx * 2.6 + rng.uniform(-1.0, 1.0) + PL.ox, gy * 2.6 + rng.uniform(-1.0, 1.0) + PL.oy
+        r = rng.uniform(2.6, 4.2)
+        if PL.r(x, y) > PL.reach - r - 0.4 or outside(x, y) < 0.7 * r + 0.5 or any(math.hypot(x - b[0], y - b[1]) < b[2] + r for b in BLOCKS) \
+                or vnoise(x / 9.0 + 2.0, y / 9.0) < 0.2:
             continue
         z = ground(x, y)
         zt = z + 0.7 * r + rng.uniform(1.5, 3.0)
@@ -366,7 +368,7 @@ for k, crowns in enumerate(CROWNS):
 # ------------------------------------------------------------------ visitors on the terraces
 SPOTS = [(x, y, TOPZ + 0.05) for x, y in ((-34.0, -8.0), (-30.0, -14.0), (-20.0, -20.0), (-12.0, -21.5), (-6.0, -17.0), (4.0, -16.0), (8.0, -22.0),
                                             (12.0, -18.5), (-24.0, -10.0), (-16.0, -12.0), (33.0, 2.0), (32.0, 10.0), (-34.0, 10.0), (0.0, -6.0),
-                                            (10.0, -7.0), (-20.0, -3.0), (34.0, -10.0)]]
+                                            (10.0, -7.0), (-20.0, -3.0), (34.0, -10.0))]
 K.people(SPOTS, PL.people_scale(1.5), seed=1854)
 K.build({'grey': M['peGrey'], 'paving': M['pePaving'], 'red': M['peRed'], 'yellow': M['peYellow'], 'white': M['peWhite'], 'mauve': M['peMauve'],
          'azulejo': M['peAzulejo'], 'carved': M['peCarved'], 'slate': M['peSlate'], 'glass': M['glass'], 'dark': M['door'], 'bark': M['trunk']})

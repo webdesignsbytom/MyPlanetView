@@ -331,9 +331,11 @@ describe('AboutPhotoBand', () => {
     // "All aboard" with its lines to the left (20 Dec 2026, the user's wish)
     const bandMark = (name) => band.querySelector(`[data-about-band-postmark="${name}"]`);
     expect(bandMark('aboard').getAttribute('viewBox')).toBe('-100 0 300 200');
-    // Switzerland's stamp by the train and, from sm, the Maldives' by the beach (22 Dec 2026)
+    // Switzerland's stamp by the train and the Maldives' by the beach (22 Dec 2026), on a phone too
+    // since 23 Dec 2026, and "Bon voyage" blue, so the five are five inks
     expect([...band.querySelectorAll('[data-about-band-stamp]')].map((mark) => mark.dataset.aboutBandStamp)).toEqual(['CH', 'MV']);
-    expect(band.querySelector('[data-about-band-stamp="MV"]').getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['hidden', 'sm:block']));
+    expect(band.querySelector('[data-about-band-stamp="MV"]').getAttribute('class').split(/\s+/)).not.toContain('hidden');
+    expect(bandMark('voyage').getAttribute('class')).toContain('postmark-blue');
   });
 });
 

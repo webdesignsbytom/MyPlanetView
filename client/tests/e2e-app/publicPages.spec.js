@@ -268,6 +268,14 @@ test.describe('Public pages', () => {
     for (const img of await band.locator('img').all()) {
       await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
     }
+    // Two city stamps on any screen, the Maldives' on a phone too (23 Dec 2026), inside the band
+    const bandBox = await band.boundingBox();
+    for (const code of ['CH', 'MV']) {
+      const stamp = band.locator(`[data-about-band-stamp="${code}"]`);
+      await expect(stamp).toBeVisible();
+      const box = await stamp.boundingBox();
+      expect(box.x + box.width).toBeLessThanOrEqual(bandBox.x + bandBox.width + 1);
+    }
     // The words on the paper are navy, its links too
     await expect(page.getByRole('heading', { name: 'Why My Planet View exists' })).toHaveCSS('color', 'rgb(3, 29, 55)'); // --atlas-deep
     const policy = page.getByRole('link', { name: 'Read the privacy policy' });

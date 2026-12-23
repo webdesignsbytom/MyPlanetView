@@ -39,7 +39,7 @@ SIERRA_AT = (0.15, 1.05)                     # where the Veleta stands on the ti
 elev = elevation('sierra', 12)
 to = geo(LAT0, LON0, MPU, turn=180.0)        # south at the back: the range as the Alhambra sees it
 # Gardens with hedges and beds: x0, y0, x1, y1.
-GARDENS = [(-62.0, -45.0, -30.0, -24.0), (-10.0, -45.0, 2.0, -22.0), (-130.0, -32.0, -78.0, -24.0), (-126.0, -14.0, -92.0, 30.0),
+GARDENS = [(-50.0, -20.0, -4.0, 12.0), (-62.0, -45.0, -30.0, -24.0), (-10.0, -45.0, 2.0, -22.0), (-130.0, -32.0, -78.0, -24.0), (-126.0, -14.0, -92.0, 30.0),
            (14.0, -52.0, 44.0, -47.5), (36.0, -6.0, 50.0, 6.0), (80.0, -22.0, 96.0, -13.0), (-182.0, 8.0, -168.0, 62.0),
            (-219.0, 12.0, -210.0, 40.0)]
 
@@ -774,7 +774,7 @@ while x < -142.0:
     for y in (-2.0, 4.0):
         CYPRESS.append((x, y, ground(x, y), rng.uniform(10.0, 13.0)))
     x += 3.2
-for x0, y0, x1, y1 in GARDENS[:7]:
+for x0, y0, x1, y1 in GARDENS[:8]:
     nx_ = max(1, int((x1 - x0) / 11.0))
     ny_ = max(1, int((y1 - y0) / 11.0))
     for i in range(nx_):

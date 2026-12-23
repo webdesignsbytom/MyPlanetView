@@ -6,6 +6,7 @@ import { pricingHero, pricingIntro } from '@/utils/data/pricingData';
 import { pricingHeroPictures } from '@/utils/pricing/pricingPictures';
 // Components
 import CountryStamp from '@/components/common/CountryStamp';
+import { LOADING_STAMPS } from '@/components/common/passportStampArt';
 import Postmark from '@/components/common/Postmark';
 import PageHero, { HERO_POSTMARK_LEFT_INWARD, HERO_POSTMARK_RIGHT_INWARD } from '@/components/common/PageHero';
 
@@ -19,6 +20,9 @@ const HIGHLIGHT_ICONS = { map: FiMapPin, photos: FiImage, share: FiShare2 };
 // wide, 8% down; on a phone at the left, 58% wide, 4% down); the United States', for Trunk Bay in
 // its Virgin Islands, across the prints' feet. Half on the page, so in the cream ink in dark mode
 // (.stamp-cream-in-dark)
+// Beijing's a triangle, so the two city stamps differ (the United States' an oval with anchors) and
+// the page has none of its band's shapes twice (23 Dec 2026, the user's wish)
+const BEIJING = { ...LOADING_STAMPS.find((stamp) => stamp.code === 'CN'), shape: 'triangle', word: 'ARRIVAL' };
 const CHINA_STAMP = 'absolute left-[29%] top-[4%] block h-auto w-[22%] -translate-x-1/2 -translate-y-1/2 sm:left-[31%] sm:top-[8%] sm:w-[15%]';
 const USA_STAMP = 'absolute bottom-[-3%] left-[41%] block h-auto w-[24%] sm:bottom-[-2%] sm:left-[44%] sm:w-[16%]';
 
@@ -52,7 +56,7 @@ function PricingHero() {
           <>
             <Postmark id='pricing-postmark-pass' top='BOARDING' bottom='PASS' className={`postmark-blue ${HERO_POSTMARK_LEFT_INWARD}`} data-pricing-postmark='pass' />
             <Postmark id='pricing-postmark-plans' top='TRAVEL' bottom='PLANS' waves className={`postmark-green ${HERO_POSTMARK_RIGHT_INWARD}`} data-pricing-postmark='plans' />
-            <CountryStamp id='pricing-hero-stamp-cn' code='CN' ink='deep' rotate={-8} className={`stamp-cream-in-dark ${CHINA_STAMP}`} data-pricing-hero-stamp='CN' />
+            <CountryStamp id='pricing-hero-stamp-cn' code='CN' stamp={BEIJING} ink='deep' rotate={-8} className={`stamp-cream-in-dark ${CHINA_STAMP}`} data-pricing-hero-stamp='CN' />
             <CountryStamp id='pricing-hero-stamp-us' code='US' ink='orange' rotate={8} className={`stamp-cream-in-dark ${USA_STAMP}`} data-pricing-hero-stamp='US' />
           </>
         }

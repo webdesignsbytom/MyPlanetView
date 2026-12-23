@@ -26,7 +26,7 @@ const BAND_BOX = 'aspect-[8/7] max-w-6xl sm:aspect-[5/2]';
 // voyage" with a ship and its lines to the left over the boat's foot; and two of the map loading
 // screen's country stamps (22 Dec 2026, the user's wish: "a combination of these country stamps and
 // the little stamps", in the site's name's and "Air mail"'s places), each for what its print shows:
-// Switzerland's, the land of mountain trains, green on the train's foot, and from sm the Maldives',
+// Switzerland's, the land of mountain trains, green on the train's foot, and the Maldives',
 // orange, touching the beach's foot. Partly on the page's ground, the postmarks' brown turns lighter
 // in dark mode, laid on (styles/prints.css), and the country stamps take the cream ink
 // (.stamp-cream-in-dark)
@@ -40,7 +40,7 @@ const VOYAGE_MARK = 'absolute bottom-[1%] right-[1%] block h-auto w-[30%] rotate
 // The Maldives' stamp where "Air mail" was, touching the beach's foot (20 Dec 2026, the user's wish);
 // on a phone too since 23 Dec 2026, on the paper between the beach's foot and "Bon voyage", so each
 // size has two city stamps of different shapes among its postmarks, as the daily landmark's top
-const MALDIVES_STAMP = 'absolute right-[4%] top-[57%] block h-auto w-[26%] sm:left-[42%] sm:right-auto sm:top-[59%] sm:w-[16%]';
+const MALDIVES_STAMP = 'absolute right-[5%] top-[56%] block h-auto w-[30%] sm:left-[42%] sm:right-auto sm:top-[59%] sm:w-[16%]';
 
 /**
  * Three photos under "How it works" (20 Dec 2026, the user's wish: "take the design of the 3 images
