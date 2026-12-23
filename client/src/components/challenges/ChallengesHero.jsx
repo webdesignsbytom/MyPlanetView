@@ -30,7 +30,7 @@ const WORLD_POSTMARK = 'absolute left-[19.4%] top-[67.3%] block h-auto w-[19.2%]
 // A brown "The great adventure" with mountains (23 Dec 2026, the user's wish: every page's prints
 // with the daily landmark's mix of stamps), a fifth ink: on phones on the paper under the bottom
 // right print's foot, on large screens under the balloons, neither between sm and lg
-const ADVENTURE_POSTMARK = 'absolute bottom-[-10%] right-[2%] block h-auto w-[22%] -rotate-[4deg] sm:hidden lg:bottom-auto lg:left-[33%] lg:right-auto lg:top-[66%] lg:block lg:w-[11%]';
+const ADVENTURE_POSTMARK = 'absolute bottom-[-6%] right-[2%] block h-auto w-[22%] -rotate-[4deg] sm:hidden lg:bottom-auto lg:left-[33%] lg:right-auto lg:top-[61%] lg:block lg:w-[11%]';
 // About's place on the right print's top corner, tilted
 const RACE_POSTMARK = `${HERO_POSTMARK_RIGHT} rotate-[8deg]`;
 
