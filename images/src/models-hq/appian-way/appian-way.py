@@ -24,6 +24,7 @@ M['apDry'] = material('apDry', '#c2b97a', 0.95, vary='#b5ac6e', vary_scale=24, b
 M['apBasalt'] = cavity(rubble('apBasalt', '#77746d', '#34322b', 5.0, 5.0, S, vary='#55524c', joint=0.06), 0.02, 0.6)
 M['apFoot'] = material('apFoot', '#bba886', 0.95, vary='#ad9a79', vary_scale=40, bump=0.7, bump_scale=600)
 M['apSoil'] = material('apSoil', '#8c6f51', 0.95, vary='#7f6449', vary_scale=30, bump=0.5, bump_scale=300)
+M['apBasaltSide'] = material('apBasaltSide', '#67645d', 0.9)     # the paving's basalt, plain and matte, where the road wraps over the edge
 M['apKerb'] = cavity(material('apKerb', '#5f5b55', 0.85, vary='#6e6a62', vary_scale=40, bump=0.6, bump_scale=200), 0.02, 0.6)
 M['apConcrete'] = cavity(rubble('apConcrete', '#a09482', '#7d7163', 0.35, 0.25, S, vary='#8c806f'), 0.04, 0.45)
 M['apBrick'] = cavity(rubble('apBrick', '#a3836b', '#d6cab0', 2.0, 0.3, S, vary='#927460', joint=0.1), 0.03, 0.5)
@@ -85,8 +86,9 @@ def pick(z, nz, x, y):
     return 1 if in_patch(mx, my) else 0
 
 
-NAMES = ['apGrass', 'apDry', 'apBasalt', 'apFoot', 'apSoil']
-land = ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S, [M[n] for n in NAMES], pick, rings=320, segs=960)     # the top wraps over the edge
+NAMES = ['apGrass', 'apDry', 'apBasalt', 'apFoot', 'apSoil', 'apBasaltSide']
+land = ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S, [M[n] for n in NAMES], pick, rings=320, segs=960,
+                   side_as={2: 5})     # the top wraps over the edge, the road's paving as one plain band
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 rnd = random.Random(2312)

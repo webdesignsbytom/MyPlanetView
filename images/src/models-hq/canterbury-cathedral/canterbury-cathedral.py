@@ -72,6 +72,8 @@ M['cbGrass'] = material('cbGrass', '#6d9a42', 0.9, vary='#5d8a38', vary_scale=1.
 M['cbGravel'] = material('cbGravel', '#cdbf9f', 0.95, vary='#beb090', vary_scale=1.0 / (1.2 * S), bump=0.3, bump_scale=1.0 / (0.05 * S))
 M['cbPave'] = rubble('cbPave', '#c4b9a5', '#a2978a', 1.2, 0.8, S, vary='#b6ab97')
 M['cbCobble'] = rubble('cbCobble', '#8f877a', '#6c665c', 0.4, 0.3, S, vary='#807869')
+M['cbCobbleSide'] = material('cbCobbleSide', '#857d71', 0.9)    # the cobbles' and the flags' colours, plain and matte, where they wrap over the edge
+M['cbPaveSide'] = material('cbPaveSide', '#bab09d', 0.9)
 M['cbCrown'] = material('cbCrown', '#4b7a36', 0.85, vary='#3f6a2f', vary_scale=1.0 / (2.5 * S), bump=0.5, bump_scale=1.0 / (0.3 * S))
 M['cbTrunk'] = material('cbTrunk', '#5b4636', 0.85)
 M['cbIron'] = material('cbIron', '#2c2c2a', 0.5, metallic=0.6)
@@ -124,9 +126,9 @@ def kind(x, y):
 
 
 KINDS = ['grass', 'gravel', 'pave', 'cobble']
-MATS = [M['cbGrass'], M['cbGravel'], M['cbPave'], M['cbCobble']]
+MATS = [M['cbGrass'], M['cbGravel'], M['cbPave'], M['cbCobble'], M['cbPaveSide'], M['cbCobbleSide']]
 ground_tile(lambda x, y: 0.0, MATS, lambda z, nzv, x, y: KINDS.index(kind(*plan(x / S, y / S))),
-            rings=200, segs=720)
+            rings=200, segs=720, side_as={2: 4, 3: 5})     # the stones' pattern stays on top; the edge and side one plain band
 
 
 # ------------------------------------------------------------------ helpers in the plan
