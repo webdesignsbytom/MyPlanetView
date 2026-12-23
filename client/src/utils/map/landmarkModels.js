@@ -8893,9 +8893,9 @@ export const LANDMARK_MODELS = [
     longitude: 28.9725,
     maps: ['MD'],
     landmark: 'Q2382751',
-    aspect: 1.4704,
-    size: 0.742,
-    anchor: [0.5, 0.5769],
+    aspect: 1.6527,
+    size: 0.66,
+    anchor: [0.5, 0.5237],
     images: {
       160: new URL('../../assets/map/landmarkModels/orheiul-vechi-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/orheiul-vechi-320.webp', import.meta.url).href,

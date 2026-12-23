@@ -218,8 +218,6 @@ for ya, yb in ((-16.0, -5.5), (5.5, 16.0)):
         tracery(*P2(*along((a, b), 0.5)), *n, 16.0, 2.4, 3.8, 2)
         for t in (0.36, 0.64):                                        # the belfry's tall paired openings
             K.window(*P2(*along((a, b), t)), 28.6, 1.6, 9.0, *n, shape='pointed', frame='stone', glass='dark', sill=True, bars=False, depth=0.6)
-        if face == '-x' and ya < 0:
-            K.portal(*P2(0.0, -10.75), 0.0, 2.2, 4.6, -1.0 * 0 - 1.0, 0.0, orders=2) if False else None
     for cx, cy in ((0.0, ya), (10.5, ya), (10.5, yb), (0.0, yb)):
         turret(cx, cy, 1.25, 36.0, 47.5, 5.5)
 lb('stone', 0.0, 10.5, -5.5, 5.5, -0.3, 27.0)
@@ -253,7 +251,7 @@ for k in range(BAYS):
     tracery(*P2(xc, -6.0), sx_, sy_, 16.2, 3.4, 6.2, 3, 1)
 for x in DIV[1:-1]:
     K.buttress(*P2(x, -12.5), sx_, sy_, 1.3, 1.8, 13.8, steps=2, role='stone2', z0=-0.3)
-    TURRETS.append((*plan(*P2(x, -13.4)), 0.5, 13.8, 14.4, 3.0, 'stone2'))
+    turret(x, -13.4, 0.5, 13.8, 14.4, 3.0, 'stone2')
     flyer = [(-13.4, 14.4), (-13.4, 16.2), (-6.0, 21.8), (-6.0, 19.9)]
     flyer += [(-6.0 - 7.4 * t, 19.9 - 5.5 * t - 1.5 * math.sin(math.pi * t)) for t in (0.2, 0.4, 0.6, 0.8)]
     prism_x('stone2', x - 0.4, x + 0.4, flyer)
@@ -383,8 +381,139 @@ for x in (26.8, 33.2):
 K.opening('dark', *P2(30.0, GATE[2]), 8.3, 1.5, 3.2, sx_, sy_, 'pointed', 0.5)
 for k in range(10):                                                   # the frieze of painted shields
     x = 24.6 + k * 1.2
-    K.relief('gold' if k % 2 else 'blue', *P2(x, GATE[2]), sx_, sy_, -0.1, 0.18, [(-0.3, 7.6), (0.3, 7.6), (0.3, 8.1), (0.0, 7.35), (-0.3, 8.1)][:3] + [(0.0, 7.35), (-0.3, 8.1)])
+    K.relief('gold' if k % 2 else 'blue', *P2(x, GATE[2]), sx_, sy_, -0.1, 0.18, [(-0.3, 7.7), (0.0, 7.35), (0.3, 7.7), (0.3, 8.1), (-0.3, 8.1)])
 for k in range(1, 12):
     strip('stone3', *P2(GATE[0] + (GATE[1] - GATE[0]) * k / 12, GATE[2]), sx_, sy_, 0.2, 9.0, 12.4, 0.18)
 for x in (23.6, 36.4):
     turret(x, GATE[2] - 0.6, 1.9, -0.3, 16.5, 3.2)
+
+# ------------------------------------------------------------------ the turrets and pinnacles
+ROLE_MAT = {'stone2': M['cbStone2'], 'stone3': M['cbStone3']}
+for k, (x, y, r, z0, z1, sh, role) in enumerate(TURRETS):
+    px, py = P2(x, y)
+    lathe(f'turret{k}', ROLE_MAT[role], [(r * S, z0 * S), (r * S, z1 * S)], PL.p(px, py, 0.0), segs=8)
+    lathe(f'turretBand{k}', ROLE_MAT[role], [((r + 0.15) * S, (z1 - 0.5) * S), ((r + 0.15) * S, z1 * S)], PL.p(px, py, 0.0), segs=8)
+    K.spire(px, py, z1, r, sh, ROLE_MAT[role], sides=8, crockets=role, finial='ball', finial_mat=ROLE_MAT[role], name=f'pinnacle{k}')
+
+
+# ------------------------------------------------------------------ the city's houses in a ring round the edge, and an inner ring in the precinct
+HOUSES = []
+
+
+def town_ok(s, d, ang, w, dep):
+    ta, tb = (-math.sin(ang), math.cos(ang)), (math.cos(ang), math.sin(ang))
+    for a, b in ((-w / 2 - 0.5, -dep / 2 - 0.5), (w / 2 + 0.5, -dep / 2 - 0.5), (w / 2 + 0.5, dep / 2 + 0.5), (-w / 2 - 0.5, dep / 2 + 0.5), (0.0, 0.0)):
+        ps, pd = s + a * ta[0] + b * tb[0], d + a * ta[1] + b * tb[1]
+        if math.hypot(ps, pd) > PL.reach - 1.2:
+            return False
+        x, y = plan(*xy(ps, pd))
+        if near_cath(x, y, 4.5) or any(in_box(x, y, bx, 1.0) for bx in (CLOISTER, CHAPTER, GREEN, GATE, MARKET)) or on_path(x, y, 2.6):
+            return False
+    return True
+
+
+def town_house(s, d, ang, w, dep, h):
+    """One of the city's houses: timber-framed on a white render, or brick, or colour-washed; small windows
+    on the sides the camera sees, a steep roof of tiles in courses, a chimney."""
+    ta, tb = (-math.sin(ang), math.cos(ang)), (math.cos(ang), math.sin(ang))
+
+    def at(a, b):
+        return xy(s + a * ta[0] + b * tb[0], d + a * ta[1] + b * tb[1])
+
+    HOUSES.append((s, d, 0.5 * max(w, dep) + 0.6))
+    style = rng.choice(('timber', 'timber', 'brick', 'render2', 'render3'))
+    K.solid('render' if style == 'timber' else style, [at(-w / 2, -dep / 2), at(w / 2, -dep / 2), at(w / 2, dep / 2), at(-w / 2, dep / 2)], -0.3, h)
+    faces = [((-w / 2, -dep / 2), (w / 2, -dep / 2), (-tb[0], -tb[1])), ((w / 2, dep / 2), (-w / 2, dep / 2), tb),
+             ((w / 2, -dep / 2), (w / 2, dep / 2), ta), ((-w / 2, dep / 2), (-w / 2, -dep / 2), (-ta[0], -ta[1]))]
+    storeys = int((h - 0.6) / 3.2)
+    for (a0, b0), (a1, b1), n in faces:
+        if n[1] > -0.05:
+            continue                                                  # a side the camera never sees
+        nx, ny = xy(*n)
+        L = math.hypot(a1 - a0, b1 - b0)
+        cols = max(1, int(L / 2.3))
+        for k in range(cols):
+            t = (k + 0.5) / cols
+            x, y = at(a0 + (a1 - a0) * t, b0 + (b1 - b0) * t)
+            for st in range(storeys):
+                K.window(x, y, 1.0 + 3.2 * st, 0.9, 1.3, nx, ny, shape='rect', frame='trim', glass='glass', sill=False, bars=False, depth=0.2)
+        if style == 'timber':
+            posts = int(L / 1.5)
+            for k in range(posts + 1):
+                x, y = at(a0 + (a1 - a0) * k / posts, b0 + (b1 - b0) * k / posts)
+                strip('timber', x, y, nx, ny, 0.2, 3.0, h, 0.06)
+            x, y = at(0.5 * (a0 + a1), 0.5 * (b0 + b1))
+            for z in (3.0, h - 0.3):
+                K.relief('timber', x, y, nx, ny, -0.1, 0.06, [(-L / 2, z), (L / 2, z), (L / 2, z + 0.25), (-L / 2, z + 0.25)])
+    rise = 0.5 * dep * rng.uniform(0.85, 1.1)
+    bm = K.bm('tile' if rng.random() < 0.55 else 'tile2')
+    prof = coursed_profile(-dep / 2 - 0.35, dep / 2 + 0.35, h - 0.1, 0.0, h + rise, 6, lip=0.08)
+    add_prism(bm, [bm.verts.new(PL.p(*at(-w / 2 - 0.25, b), z)) for b, z in prof], [bm.verts.new(PL.p(*at(w / 2 + 0.25, b), z)) for b, z in prof])
+    ca = w / 2 - 1.0
+    K.solid('brick', [at(ca - 0.4, 0.3), at(ca + 0.4, 0.3), at(ca + 0.4, 1.1), at(ca - 0.4, 1.1)], h, h + rise + 0.6)
+
+
+for rc0, dmin, dmax in ((64.0, 9.0, 11.0), (51.5, 8.0, 10.0)):
+    phi = rng.uniform(0.0, 0.2)
+    while phi < 2 * math.pi:
+        w, dep = rng.uniform(7.0, 10.5), rng.uniform(dmin, dmax)
+        rc = min(rc0, math.sqrt((PL.reach - 1.4) ** 2 - (w / 2 + 0.6) ** 2) - dep / 2 - 0.6)
+        s, d = rc * math.cos(phi), rc * math.sin(phi)
+        if town_ok(s, d, phi, w, dep):
+            town_house(s, d, phi, w, dep, rng.uniform(7.0, 10.5))
+            phi += (w + 0.5) / rc
+        else:
+            phi += 1.2 / rc
+
+
+def clear_of_houses(x, y, g):
+    s, d = (x - X0) * CT - y * SN, (x - X0) * SN + y * CT
+    return all(math.hypot(s - hs, d - hd) > hr + g for hs, hd, hr in HOUSES)
+
+
+# ------------------------------------------------------------------ trees in groups about the precinct
+TREES = [(44.0, -38.0), (82.0, -47.0), (112.0, -36.0), (128.0, -25.0), (40.0, 26.0), (58.0, 52.0), (86.0, 52.0), (84.0, 31.0), (106.0, 25.0),
+         (122.0, 17.0), (16.0, -40.0)]
+CROWNS = []
+for k, (x, y) in enumerate(TREES):
+    for j in range(rng.choice((2, 3, 4))):
+        tx, ty = x + rng.uniform(-4.5, 4.5), y + rng.uniform(-4.5, 4.5)
+        r = rng.uniform(3.2, 4.4)
+        if math.hypot(*P2(tx, ty)) + r > PL.reach - 1.5 or near_cath(tx, ty, r + 0.8) or on_path(tx, ty, 1.2) or not clear_of_houses(tx, ty, r):
+            continue
+        if in_box(tx, ty, CLOISTER) and not in_box(tx, ty, GARTH, -r) or in_box(tx, ty, CHAPTER, r) or in_box(tx, ty, GATE, r):
+            continue
+        h = rng.uniform(10.0, 13.0)
+        cylinder(f'trunk{k}_{j}', M['cbTrunk'], 0.35 * S, h * 0.6 * S, PL.p(*P2(tx, ty), 0.0), segs=8, r2=0.24 * S)
+        for i in range(5):
+            a = 2 * math.pi * i / 5 + rng.uniform(-0.3, 0.3)
+            rr = r * 0.35 if i else 0.0
+            CROWNS.append((PL.p(*P2(tx + rr * math.cos(a), ty + rr * math.sin(a)), h * 0.72 + rng.uniform(-0.4, 0.6)), r * rng.uniform(0.62, 0.75) * S, 0.85))
+blob_cloud('treeCrowns', M['cbCrown'], CROWNS, subdivisions=2)
+
+# ------------------------------------------------------------------ lamps along the walks, visitors
+for line in PATHS:
+    for a, b in zip(line, line[1:]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        tu, tv = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+        for dist in range(7, int(L) - 3, 14):
+            x, y = a[0] + tu * dist + 2.4 * tv, a[1] + tv * dist - 2.4 * tu
+            if math.hypot(*P2(x, y)) < PL.reach - 3.0 and not near_cath(x, y, 1.0) and clear_of_houses(x, y, 0.5):
+                K.lamp(*P2(x, y), h=3.8, role='iron')
+SPOTS = []
+for _ in range(2500):
+    if len(SPOTS) >= 62:
+        break
+    x, y = rng.uniform(-2.0, 140.0), rng.uniform(-66.0, 58.0)
+    if math.hypot(*P2(x, y)) > PL.reach - 3.0 or near_cath(x, y, 0.9) or not clear_of_houses(x, y, 0.4) or in_box(x, y, GATE, 0.8):
+        continue
+    if not (on_path(x, y, 1.3) or near_cath(x, y, 4.0) or in_box(x, y, MARKET)) or any(math.hypot(x - p, y - q) < 1.8 for p, q in SPOTS):
+        continue
+    SPOTS.append((x, y))
+K.people([(*P2(x, y), 0.0) for x, y in SPOTS], PL.people_scale(1.5), seed=597)
+
+K.build({'stone': M['cbStone'], 'stone2': M['cbStone2'], 'stone3': M['cbStone3'], 'lead': M['cbLead'], 'tile': M['cbTile'], 'tile2': M['cbTile2'],
+         'glass': M['cbGlass'], 'dark': M['cbDark'], 'shade': M['cbDark'], 'door': M['cbDoor'], 'render': M['cbRender'], 'render2': M['cbRender2'],
+         'render3': M['cbRender3'], 'brick': M['cbBrick'], 'timber': M['cbTimber'], 'trim': M['cbTrim'], 'gold': M['cbGold'], 'blue': M['cbBlue'],
+         'iron': M['cbIron'], 'lampGlass': M['cbLampGlass']})
+render('canterbury-cathedral')

@@ -1,6 +1,7 @@
 import React from 'react';
 // Styles: the deckle-edged prints
 import '@/styles/prints.css';
+import NewTabHint from '@/components/common/NewTabHint';
 
 const CREDIT_LINK = 'underline underline-offset-2 hover:opacity-80';
 
@@ -15,11 +16,13 @@ export function GuidePhotoCredit({ photo }) {
       Photo:{' '}
       <a href={photo.source} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
         {photo.author}
+        <NewTabHint />
       </a>
       {photo.licence ? ', ' : null}
       {photo.licence && photo.licenceUrl ? (
         <a href={photo.licenceUrl} target='_blank' rel='noopener noreferrer license' className={CREDIT_LINK}>
           {photo.licence}
+          <NewTabHint />
         </a>
       ) : (
         photo.licence

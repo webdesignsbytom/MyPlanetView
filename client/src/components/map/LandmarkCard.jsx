@@ -2,6 +2,7 @@ import React from 'react';
 import { FaLandmark, FaThumbtack } from 'react-icons/fa';
 // Utils
 import { formatMomentDate } from '@/utils/moments/momentDates';
+import NewTabHint from '@/components/common/NewTabHint';
 
 const CREDIT_LINK = 'underline underline-offset-2 hover:text-colour6';
 
@@ -84,11 +85,13 @@ function LandmarkCard({ landmark, photo, moments = [], mark = null, yours = fals
               Photo:{' '}
               <a href={photo.source} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
                 {photo.author}
+                <NewTabHint />
               </a>
               {photo.licence ? ', ' : null}
               {photo.licence && photo.licenceUrl ? (
                 <a href={photo.licenceUrl} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
                   {photo.licence}
+                  <NewTabHint />
                 </a>
               ) : (
                 photo.licence

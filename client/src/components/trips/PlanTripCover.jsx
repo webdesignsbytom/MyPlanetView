@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 // Components
 import { WorldPicture } from './PlanTripHero';
+import NewTabHint from '@/components/common/NewTabHint';
 
 const CREDIT_LINK = 'underline underline-offset-2 hover:text-(--atlas-gold)';
 const ON_PHOTO = '[text-shadow:0_1px_4px_var(--photo-stage)]';
@@ -48,11 +49,13 @@ function PlanTripCover({ titleId, picture, title, facts }) {
           Photo:{' '}
           <a href={credit.source} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
             {credit.author}
+            <NewTabHint />
           </a>
           {credit.licence ? ', ' : null}
           {credit.licence && credit.licenceUrl ? (
             <a href={credit.licenceUrl} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
               {credit.licence}
+              <NewTabHint />
             </a>
           ) : (
             credit.licence

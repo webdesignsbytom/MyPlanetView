@@ -7,6 +7,7 @@ import Button from '@/components/common/Button';
 import useVideoSource, { isHlsUrl } from '@/hooks/useVideoSource';
 // Utils
 import { spokenVideoLength } from '@/utils/photos/videoLength';
+import NewTabHint from '@/components/common/NewTabHint';
 
 // The album's full-screen viewer: on its black with no frame, as its photos are (21 Dec 2026, the
 // user's wish: no cream frame round a photo; it had one)
@@ -72,6 +73,7 @@ function VideoPlayer({ photo, checking = false, onRefresh, fill = false }) {
             >
               <FaDownload aria-hidden='true' />
               Download to watch
+              <NewTabHint />
             </a>
           ) : (
             <span>Try it in another browser, or on another device.</span>

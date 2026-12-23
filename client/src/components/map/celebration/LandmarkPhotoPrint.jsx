@@ -4,6 +4,7 @@ import { FaLandmark } from 'react-icons/fa';
 import useLandmarkPhotos from '@/hooks/useLandmarkPhotos';
 // Utils
 import { landmarkPhotoInfo } from '@/utils/map/landmarkPhotoInfo';
+import NewTabHint from '@/components/common/NewTabHint';
 
 const CREDIT_LINK = 'underline underline-offset-2 hover:text-colour6';
 
@@ -58,11 +59,13 @@ function LandmarkPhotoPrint({ slug, photoUrl = null, pop = true, width = PRINT_W
           Photo:{' '}
           <a href={commons.source} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
             {commons.author}
+            <NewTabHint />
           </a>
           {commons.licence ? ', ' : null}
           {commons.licence && commons.licenceUrl ? (
             <a href={commons.licenceUrl} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
               {commons.licence}
+              <NewTabHint />
             </a>
           ) : (
             commons.licence

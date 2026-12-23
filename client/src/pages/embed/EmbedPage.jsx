@@ -19,6 +19,7 @@ import { mapExtent } from '@/utils/map/projection';
 import { mapStyleById, shownStyle } from '@/utils/map/mapStyles';
 import { designFor, shownDesign, visitedLookFrom } from '@/utils/map/mapDesign';
 import { MADE_WITH_TEXT, madeWithPath } from '@/utils/sharing/embedCode';
+import NewTabHint from '@/components/common/NewTabHint';
 
 const word = (n, one, many) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 
@@ -28,6 +29,7 @@ function MadeWith() {
   return (
     <a href={madeWithPath('frame')} target='_blank' rel='noopener' className='font-semibold text-poster-red-deep underline underline-offset-2' data-made-with>
       {MADE_WITH_TEXT}
+      <NewTabHint />
     </a>
   );
 }
@@ -86,10 +88,12 @@ function EmbeddedMap({ map, code }) {
               {' · '}
               <a href={sharedPath(code)} target='_blank' rel='noopener' className='underline underline-offset-2'>
                 Open the map
+                <NewTabHint />
               </a>
               {' · '}
               <a href={sharedPassportPath(code)} target='_blank' rel='noopener' className='underline underline-offset-2'>
                 Passport
+                <NewTabHint />
               </a>
             </span>
           </p>

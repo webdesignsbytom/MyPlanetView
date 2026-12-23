@@ -573,3 +573,45 @@ Batch 53 (22 Dec 2026), each with its ground one piece with the base (`ground_ti
 54. [ ] talayotic-menorca, [ ] haamonga, [ ] qalhat, [ ] anjar, [ ] humberstone, [ ] koutammakou, [ ] mbanza-kongo, [ ] cidade-velha, [ ] bridgetown, [ ] jelling
 
 55. [ ] nelsons-dockyard, [ ] kunta-kinteh-island, [ ] cornwall-mines, [ ] falun, [ ] gammelstad, [ ] lugo-walls, [ ] botanic-gardens, [ ] historic-jeddah, [ ] abomey, [ ] asante-shrine
+
+## Scenery helpers (`scenery.py`, 23 Dec 2026)
+
+Ready-made scenery for landscapes, so no model draws a river as a canal, trees as an even scatter or
+broccoli, rock in stripes or onion rings, ground as flat paint, a fir or a peak as a cone, or a cliff
+sheared off at the rim again. `from scenery import *` after `from hq import *`. Everything is in tile
+units (the base's radius 1.5, heights above `G`) and keeps inside the edge. The test tile, every piece
+on one landscape: `scenery-test/` (`scenery-test-700.png`).
+
+The order: `setup(base=False)`; `land = Land()`; the ground features (`mountain`, `cliff` raise it,
+then `meander_river` carves it); `land.build()` (the ground tile, water, reeds, talus); then `wood`,
+then `grass_drifts`, each keeping off what came before. `land.z(x, y)` is the finished ground's height
+for placing anything else; `land.clear(x, y, r)` whether a spot is free.
+
+- `Land(base=None, grass=(colour, second tone), earth, cut)`: the ground, one piece with the base
+  (`ground_tile`); `base(x, y)` its height before the features (a gentle meadow by default);
+  `land.build(rings=300, segs=900)`.
+- `meander_river(land, points, width=0.09, depth=0.03, level=-0.025, wiggle=1.0, seed=3, bar='sand', reeds=140, riffles=2, colour='#4a857c', reed_h=None)`:
+  a river from upstream to downstream about `points` (its general line; an end at or past the edge
+  runs off the tile in a flat matte cut, no lip): meanders of wandering length and skew, its width
+  varying, a cut bank of bare earth outside each bend, a sand or pebble bar inside, low soft banks
+  with sedges in drifts, riffles of white water over stones, stones along its edges. Keep the ground
+  round it above `level`. `meander_river(land, [(1.7, -0.1), (0.0, -0.5), (-1.7, -0.9)], bar='pebble')`
+- `cliff(land, points, height=0.22, seed=7, colours=(four rocks), talus='#8a8070', fade=0.3, back=0.5)`
+  (also `rock_wall`): an escarpment along `points`, its high ground on the left looking along them
+  (run the points so the face looks at the camera): beds that thicken, thin and pinch out, the hard
+  ones jointed into blocks and standing out, buttresses and gullies, talus cones below the gullies
+  with fallen blocks; its ends lose height into slopes inside the tile and it dies away before the
+  edge. `cliff(land, [(-1.2, 0.0), (-0.4, 0.12), (-0.1, 0.5)], height=0.2)`
+- `mountain(land, centre, radius=0.6, height=0.55, seed=5, snowline=0.55, ribs=7, rock=(two), snow, scree)`:
+  a massif: a bent main crest with its summit and a shoulder, kinked spurs off it, ribs and couloirs
+  down the faces, ledges where dipping beds cross them; snow crisp-edged on the shelves, down the
+  couloirs and on the gentler upper slopes; wholly inside the tile (`radius` cut to fit, with a
+  printed note). `mountain(land, (0.45, 0.6), 0.55, 0.5)`
+- `wood(land=None, area=None, kind='broadleaf', size=0.045, density=1.0, cap=260, seed=21, colours=None, edge=0.35, gaps=0.3, trunks=True, avoid=None)`:
+  a wood in `area` (`(cx, cy, r)`, a polygon, a mask function, or None for the whole tile): a ragged
+  edge, a few strays, glades, clumps and thinner stands; overlapping crowns of mixed size in three
+  toned groups, taller in the middle, trunks at the edge. `kind`: `'broadleaf'`, `'conifer'` (narrow,
+  ragged, drooping layered tiers) or `'mixed'`; `size` a crown's radius. Leave `land` out on a flat
+  base; `avoid(x, y, r)` keeps the landmark clear. `wood(land, (-0.8, 0.7, 0.4), kind='conifer', size=0.03)`
+- `grass_drifts(land=None, area=None, size=0.028, density=1.0, cap=380, seed=31, colours=(three tones), avoid=None)`:
+  tussocks in drifts that thicken and thin, a stray or two, bare ground between. `grass_drifts(land)`

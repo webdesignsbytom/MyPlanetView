@@ -35,6 +35,7 @@ import {
 import { showShare } from '@/utils/sharing/shareLinks';
 import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
 import { addKeptPhotoShow, keepPhotoShows, keptPhotoShows } from '@/utils/shows/showsCache';
+import NewTabHint from '@/components/common/NewTabHint';
 
 const NO_PHOTOS = [];
 const ORDER_OPTIONS = [
@@ -160,6 +161,7 @@ function ShowMakerDialog({ mapId, source, defaultTitle = '', startWith = NO_PHOT
               ) : (
                 <Link to={PRICING_PAGE_URL} target='_blank' rel='noopener noreferrer' className='font-semibold text-poster-red-deep underline underline-offset-2'>
                   See the plans
+                  <NewTabHint />
                 </Link>
               )}
             </div>

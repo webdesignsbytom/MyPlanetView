@@ -9,6 +9,7 @@ import useModelFacts from '@/hooks/useModelFacts';
 import CheckboxInput from '@/components/ui/CheckboxInput';
 // Utils
 import { articleUrl, modelFactRows, wikipediaUrlFor } from '@/utils/map/landmarkModelInfo';
+import NewTabHint from '@/components/common/NewTabHint';
 
 const CREDIT_LINK = 'underline underline-offset-2 hover:text-colour6';
 
@@ -118,10 +119,12 @@ function LandmarkAbout({ name, model = null, landmark = null, stateName = null, 
                 Text from Wikipedia’s article{' '}
                 <a href={readMore} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
                   {facts.article}
+                  <NewTabHint />
                 </a>
                 ,{' '}
                 <a href={textLicence[1]} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
                   {textLicence[0]}
+                  <NewTabHint />
                 </a>
               </p>
             ) : null}

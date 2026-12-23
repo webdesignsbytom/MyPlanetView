@@ -19,6 +19,7 @@ import { articleUrl, modelFactRows, wikipediaUrlFor } from '@/utils/map/landmark
 import { stampDate } from '@/utils/passport/passportBook';
 import { artTilt, scrapArt } from '@/utils/wonders/scrapbook';
 import { momentNoteWords, seenWhen } from '@/utils/wonders/wonders';
+import NewTabHint from '@/components/common/NewTabHint';
 
 const tilt = (id, key, most) => ({ '--turn': `${artTilt(id, key, most).toFixed(2)}deg` });
 
@@ -185,10 +186,12 @@ function WonderEntry({ wonder, landmark, paper = 'kraft', flip = false, mapId })
                   Text from Wikipedia’s article{' '}
                   <a href={readMore} target='_blank' rel='noopener noreferrer'>
                     {facts.article}
+                    <NewTabHint />
                   </a>
                   ,{' '}
                   <a href={textLicence[1]} target='_blank' rel='noopener noreferrer'>
                     {textLicence[0]}
+                    <NewTabHint />
                   </a>
                 </p>
               ) : null}

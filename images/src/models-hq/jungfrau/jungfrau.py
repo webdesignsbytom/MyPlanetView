@@ -14,8 +14,8 @@
 # from it over the gravel of the outwash to the front of the base; lateral moraines along the valley, and
 # beyond them its slopes, alpine meadow with drifts of dwarf pine, knolls of rock and scree, and woods of
 # spruce and larch with ragged, uneven edges.
-# The ground is one piece with the base (ground_tile): its side cut flat and matte through the meltwater
-# stream where it leaves the base, and through soil and rock under the slopes.
+# The ground is one piece with the base (ground_tile), level with the rim all round: its side cut flat and
+# matte through the meltwater stream where it leaves the base, and through soil over rock under the slopes.
 # Run: blender -b --factory-startup -P jungfrau.py -- jungfrau-1024.png 1024 jungfrau.blend [samples]
 import os, sys, math, random
 sys.dont_write_bytecode = True
@@ -125,7 +125,6 @@ M['gRockCut'] = cavity(material('gRockCut', '#5e5b56', 0.85, vary='#68655f', var
 M['gSoilCut'] = material('gSoilCut', '#5a4a3a', 0.95, vary='#4f4133', vary_scale=30, bump=0.8, bump_scale=400)
 M['gPortal'] = material('gPortal', '#2f5f7c', 0.3, coat=0.4)
 M['gForest'] = grass('gForest', '#4f6b33', '#58743a', '#62783f', '#44602c')
-M['gRockCut2'] = cavity(material('gRockCut2', '#6a6762', 0.85, vary='#73706a', vary_scale=8, bump=0.8, bump_scale=250), 0.02, 0.5)
 M['gStone'] = cavity(material('gStone', '#6e6a65', 0.9, vary='#7a766f', vary_scale=40, bump=0.9, bump_scale=500), 0.03, 0.5)
 M['sphWhite'] = material('sphWhite', '#e7e9ea', 0.5, vary='#dfe2e4', vary_scale=20)
 M['sphSilver'] = material('sphSilver', '#cdd2d6', 0.3, metallic=0.7)
@@ -134,7 +133,7 @@ M['sphDeck'] = material('sphDeck', '#8d9196', 0.6, metallic=0.3)
 M['sphRail'] = material('sphRail', '#b9bec3', 0.4, metallic=0.5)
 M['sphDark'] = material('sphDark', '#3a3f45', 0.6)
 M['gSpruce'] = material('gSpruce', '#2f5233', 0.85, vary='#365a39', vary_scale=40, bump=0.6, bump_scale=300)
-M['gLarch'] = material('gLarch', '#8ea447', 0.85, vary='#98ad50', vary_scale=40, bump=0.6, bump_scale=300)
+M['gLarch'] = material('gLarch', '#7b9146', 0.85, vary='#84994c', vary_scale=40, bump=0.6, bump_scale=300)
 M['gPine'] = material('gPine', '#3f5e36', 0.85, vary='#466640', vary_scale=40, bump=0.6, bump_scale=300)
 M['gRockDark'] = cavity(material('gRockDark', '#423f3b', 0.85, vary='#4a4642', vary_scale=10, bump=0.7, bump_scale=200), 0.03, 0.5)
 M['gMelt'] = material('gMelt', '#8fb9bf', 0.3, vary='#9cc2c7', vary_scale=10, bump=0.05, bump_scale=60)
@@ -256,27 +255,31 @@ def icefields(u, v):
 
 def face(u, v, sg, t, d):
     """A crest's height at a point beside it: the crest, broken into towers and notches, rounded on top under
-    its snow; the face falling from it in buttresses and ribs running down the fall line, cut by couloirs,
-    stepped by bands of cliff with shelves between. Returns (height, how deep in a couloir, how snowy: the
-    crest, the couloirs, and the shelves high enough, in broad sheets)."""
+    its snow; the face falling from it, steep under the crest and easing lower down, in buttresses and ribs
+    running down the fall line (fanning out round a summit), cut by couloirs, stepped by broken bands of
+    cliff. Returns (height, how deep in a couloir, how snowy: the crest and the couloirs)."""
     u0, v0, h0, du, dv, dh, L, a0, ri = sg
     _, slope, towers = RIDGES[ri]
     a = a0 + t * L
+    wu, wv = u - u0 - t * du, v - v0 - t * dv
+    across = (du * wv - dv * wu) / L
+    c = a + d * math.atan2((du * wu + dv * wv) / L, abs(across) + 1e-6)   # across the fall line: along the crest, or round the crest's end
+    side_ = 7.0 if across > 0.0 else 3.0
     crest = h0 + dh * t
     crest += towers * ((1 - abs(nz3(a * 0.22, ri, 50.0))) ** 2 - 0.45) * sst(2.0, 8.0, crest) * sst(3.0, 9.0, a)   # none on the summits
     w = 1.0 + 1.6 * sst(-0.3, 0.5, nz3(a * 0.15, ri, 51.0))            # the snow crest's width
     p = d if d > w else d * d / (2 * w) + w / 2
-    rib = 0.22 * nz3(a * 0.18, d * 0.05, 52.0 + ri) + 0.1 * nz3(a * 0.55, d * 0.12, 53.0 + ri)
-    gully = max(0.0, 1 - 4 * abs(nz3(a * 0.3, d * 0.03, 54.0 + ri))) ** 2 * sst(1.5, 6.0, d)
-    z = crest - slope * p * (1 - rib) - 2.5 * gully
+    p *= 1.0 - 0.3 * sst(6.0, 40.0, p)                                  # easing lower down
+    rib = (0.3 * nz3(c * 0.07, d * 0.03, 52.0 + ri + side_) + 0.12 * nz3(c * 0.2, d * 0.08, 53.0 + ri + side_)) * sst(1.0, 6.0, d)
+    gully = max(0.0, 1 - 4 * abs(nz3(c * 0.12, d * 0.03, 54.0 + ri + side_))) ** 2 * sst(1.5, 6.0, d)
+    z = crest - slope * p * (1 - rib) - 3.0 * gully
     if z <= 0.0:
         return z, 0.0, 0.0
     f = (z + 5.0 * nz2(u, v, 0.03, 55.0)) / 8.0
     f -= math.floor(f)
     banded = sst(-0.1, 0.25, nz2(u, v, 0.04, 56.0))
-    z += 3.5 * (sst(0.5, 0.8, f) - f) * sst(3.0, 6.0, z) * banded
-    shelf = (1.0 - sst(0.36, 0.48, f) + sst(0.84, 0.95, f)) * banded * sst(-0.45, -0.1, nz2(u, v, 0.025, 57.0)) * sst(6.0, 10.0, z)
-    snowy = max(1.0 - sst(w, w + 2.5, d), sst(0.3, 0.5, gully), shelf)
+    z += 1.5 * (sst(0.5, 0.8, f) - f) * sst(3.0, 6.0, z) * banded
+    snowy = max(1.0 - sst(w, w + 2.5, d), sst(0.3, 0.5, gully))
     return z + 0.2 * nz2(u, v, 0.35, 59.0) * sst(2.0, 5.0, z), gully, snowy
 
 
@@ -289,12 +292,13 @@ def mountains(u, v):
         t = max(0.0, min(1.0, ((u - u0) * du + (v - v0) * dv) / (L * L)))
         d = math.hypot(u - u0 - t * du, v - v0 - t * dv)
         zb = h0 + dh * t - RIDGES[sg[8]][1] * d
-        if zb > -6.0:
-            near.append((zb, sg, t, d))
+        spread = 0.45 * RIDGES[sg[8]][1] * d + RIDGES[sg[8]][2] + 4.0   # how far its face can stray from zb
+        if zb + spread > -6.0:
+            near.append((zb, spread, sg, t, d))
     if not near:
         return 0.0, 0.0, 0.0
-    top = max(n[0] for n in near)
-    z, gully, snowy = max((face(u, v, sg, t, d) for zb, sg, t, d in near if zb > top - 5.0), key=lambda f: f[0])
+    floor_ = max(zb - spread for zb, spread, *_ in near)
+    z, gully, snowy = max((face(u, v, sg, t, d) for zb, spread, sg, t, d in near if zb + spread >= floor_), key=lambda f: f[0])
     z -= 3.5 * north_face(u, v) * sst(8.0, 16.0, z)                    # the North Face, hollowed
     return z * (1 - sst(PL.reach - 16.0, PL.reach - 3.0, math.hypot(u, v))), gully, snowy
 
@@ -341,9 +345,10 @@ def ground(u, v):
     elif ad < V:
         z += 0.3 * nz2(u, v, 0.25, 4.0) * sst(0.0, 2.0, ad - i)        # the outwash's gravel bars
     else:
-        rise = (6.0 + 8.0 * sst(-50.0, 30.0, v)) * (1 - math.exp(-max(0.0, ad - V - 4.0) / 12.0)) * (1 - 0.4 * sst(PL.reach - 14.0, PL.reach - 2.0, math.hypot(u, v)))
-        knolls = (3.5 * (1 - abs(nz2(u, v, 0.06, 1.0))) ** 3 + 0.8 * nz2(u, v, 0.12, 2.0) + 0.3 * nz2(u, v, 0.3, 3.0)) * sst(V + 4.0, V + 10.0, ad)
-        z += 2.2 * math.exp(-((ad - V - 2.0) / 2.2) ** 2) + rise + knolls
+        edge = 1 - sst(PL.reach - 22.0, PL.reach - 1.5, math.hypot(u, v))   # down to the rim's level at the edge
+        rise = (6.0 + 8.0 * sst(-50.0, 30.0, v)) * (1 - math.exp(-max(0.0, ad - V - 4.0) / 12.0)) * edge
+        knolls = (2.5 * (1 - abs(nz2(u, v, 0.05, 1.0))) ** 2 + 0.8 * nz2(u, v, 0.12, 2.0) + 0.3 * nz2(u, v, 0.3, 3.0)) * sst(V + 4.0, V + 10.0, ad) * edge
+        z += 2.2 * math.exp(-((ad - V - 2.0) / 2.2) ** 2) * edge + rise + knolls
     if s > S_END - 2.0:
         z -= 0.6 * (1.0 - sst(stream_w(s) - 0.3, stream_w(s) + 0.8, seg_d(u, v, STREAM)))
     for pu, pv, pr in POOLS:
@@ -372,8 +377,12 @@ def pick(z, nz, x, y):
     mz, gully, snowy = mountains(u, v)
     if sphinx(u, v) > 1.0 or mz > g + 0.05:                          # the mountains: dark rock, snow in sheets on shelves, crests and couloirs
         if north_face(u, v) > 0.15:
-            return 5 if icefields(u, v) else 17
-        return 5 if snowy > 0.5 + 0.25 * nz2(u, v, 0.12, 58.0) or nz > 0.93 else 7
+            return 5 if icefields(u, v) else 16
+        if snowy > 0.5 + 0.25 * nz2(u, v, 0.12, 58.0):
+            return 5
+        e = 1.5
+        grad = math.hypot(mountains(u + e, v)[0] - mountains(u - e, v)[0], mountains(u, v + e)[0] - mountains(u, v - e)[0]) / (2 * e)
+        return 5 if grad < 0.75 + 0.011 * mz + 0.22 * nz2(u, v, 0.09, 58.0) else 7
     for pu, pv, pr in POOLS:
         if math.hypot(u - pu, v - pv) + 0.3 * nz2(u, v, 0.8, 8.0) < pr:
             return 4
@@ -394,9 +403,9 @@ def pick(z, nz, x, y):
             return 1                                                    # dirty ice by them, at the margins and on the snout
         return 0
     if s > S_END - 4.0 and seg_d(u, v, STREAM) < stream_w(s) + 0.1:
-        return 18                                                       # the meltwater stream
+        return 17                                                       # the meltwater stream
     if ad < V:
-        return 9 if s > S_END + 8.0 and nz2(u, v, 0.12, 19.0) > 0.22 else 19   # the outwash's gravel, grass taking hold on it lower down
+        return 9 if s > S_END + 8.0 and nz2(u, v, 0.12, 19.0) > 0.22 else 18   # the outwash's gravel, grass taking hold on it lower down
     if ad < V + 1.5 + 1.5 * nz2(u, v, 0.12, 18.0):
         return 10
     if z / S > 22.0 + 4.0 * nz2(u, v, 0.05, 15.0):                      # high up: snow where gentle, rock where steep
@@ -410,22 +419,22 @@ def pick(z, nz, x, y):
 
 
 def side(z, x, y):
-    """The meltwater stream where it leaves the base, cut flat and matte; soil and rock under the slopes."""
+    """The meltwater stream where it leaves the base, cut flat and matte; soil over rock under the slopes."""
     u, v = uv(x / S, y / S)
     zm = z / S
     s, d = gl(u, v)
     top = world_h(x, y) / S
     if s > S_END and seg_d(u, v, STREAM) < stream_w(s) + 0.4 and zm > top - 0.9:
         return 11
-    if zm > top - 1.0 and mountains(u, v)[0] < 1.0:
+    if zm > top - (1.0 + 0.3 * nz2(u, v, 0.05, 6.0)) and mountains(u, v)[0] < 1.0:
         return 13
-    return 16 if int((zm + 1.5 * nz2(u, v, 0.05, 6.0)) // 3.0) % 2 else 12
+    return 12
 
 
 land = ground_tile(world_h, [M['gIce'], M['gDirty'], M['gMoraine'], M['gCrev'], M['gPool'], M['gSnow'], M['gTrack'], M['gRock'], M['gScree'],
-                             M['gGrass'], M['gLatMor'], M['gMeltCut'], M['gRockCut'], M['gSoilCut'], M['gPortal'], M['gForest'], M['gRockCut2'],
+                             M['gGrass'], M['gLatMor'], M['gMeltCut'], M['gRockCut'], M['gSoilCut'], M['gPortal'], M['gForest'],
                              M['gRockDark'], M['gMelt'], M['gOutwash']],
-                   pick, rings=340, segs=1000, side=side, side_rows=60)
+                   pick, rings=340, segs=1000, side=side, side_rows=12)
 K = Kit(PL)
 LIMBS = {}
 
@@ -535,12 +544,12 @@ def conifer(u, v, h, key):
     z = height(u, v)
     lu, lv = rng.gauss(0.0, 0.04) * h, rng.gauss(0.0, 0.04) * h
     limb('gBark', [P(u, v, z - 0.3), P(u + 0.6 * lu, v + 0.6 * lv, z + 0.6 * h)], 0.22, 0.12, 6)
-    n = rng.randint(7, 10) if key == 'gSpruce' else rng.randint(5, 7)
+    n = rng.randint(11, 14) if key == 'gSpruce' else rng.randint(7, 9)
     for k in range(n):
-        t = 0.25 + 0.72 * k / (n - 1)
-        r = ((0.2 - 0.13 * t) if key == 'gSpruce' else (0.15 - 0.06 * t)) * h * rng.uniform(0.75, 1.2)
+        t = 0.2 + 0.77 * k / (n - 1)
+        r = ((0.19 - 0.12 * t) if key == 'gSpruce' else (0.16 - 0.06 * t)) * h * rng.uniform(0.85, 1.15)
         jit = (0.05 if key == 'gSpruce' else 0.09) * h * (1.0 - 0.5 * t)
-        TREES[key].append((P(u + lu * t + rng.gauss(0.0, jit), v + lv * t + rng.gauss(0.0, jit), z + t * h), r * S, rng.uniform(0.6, 0.85)))
+        TREES[key].append((P(u + lu * t + rng.gauss(0.0, jit), v + lv * t + rng.gauss(0.0, jit), z + t * h), r * S, rng.uniform(0.85, 1.0)))
 
 
 for wu, wv, wr in WOODS:

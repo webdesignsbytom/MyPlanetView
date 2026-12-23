@@ -1,4 +1,5 @@
 import React from 'react';
+import NewTabHint from '@/components/common/NewTabHint';
 
 // A credit's link to another site, in a new tab as the credits under the photos are
 function OutLink({ href, className, children }) {
@@ -6,6 +7,7 @@ function OutLink({ href, className, children }) {
   return (
     <a href={href} target='_blank' rel='noopener noreferrer' className={className}>
       {children}
+      <NewTabHint />
     </a>
   );
 }
