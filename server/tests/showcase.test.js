@@ -118,6 +118,10 @@ describe('the showcase’s data', () => {
     const countries = [...been].filter((code) => !regionCodes.has(code) && code !== 'AQ');
     expect(countries.length).toBeGreaterThanOrEqual(28);
     expect(countries.length).toBeLessThanOrEqual(36);
+    // The USA but neither of its neighbours, so North America isn't one block of the visited
+    // colour on her map (23 Dec 2026, the user's wish): nothing of hers names Canada or Mexico
+    expect(been.has('US')).toBe(true);
+    expect(JSON.stringify(hannah)).not.toMatch(/"(CA|MX)"/);
     const continents = new Set([...been].map((code) => COUNTRIES.find((c) => c.code === code).continent).filter(Boolean));
     expect(continents.size).toBe(7);
     expect(['XE', 'XC', 'XW', 'XI'].every((code) => been.has(code))).toBe(true);

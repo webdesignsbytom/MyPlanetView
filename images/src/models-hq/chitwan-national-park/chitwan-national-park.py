@@ -233,7 +233,7 @@ wood(land, far_bank, kind='broadleaf', size=0.16, cap=170, seed=12, density=1.1,
 wood(land, (-1.25, -0.2, 0.24), kind='broadleaf', size=0.12, cap=14, seed=13)
 wood(land, (1.25, -0.7, 0.2), kind='broadleaf', size=0.11, cap=10, seed=14)
 wood(land, (-0.9, -1.12, 0.22), kind='broadleaf', size=0.11, cap=10, seed=16)
-grass_drifts(land, lambda x, y: (0.3 - y) / 0.4, size=0.1, cap=750, seed=15, density=1.4, colours=('#9ea64e', '#b5ad5c', '#86a148'))
+grass_drifts(land, lambda x, y: (0.3 - y) / 0.4, size=0.12, cap=1100, seed=15, density=2.2, colours=('#9ea64e', '#b5ad5c', '#86a148'))
 
 # ------------------------------------------------------------------ the animals
 SPOTS = []
@@ -241,7 +241,7 @@ RX, RY = RHINO_AT[0] / S, RHINO_AT[1] / S
 rhino(RX, RY, math.radians(200.0), 1.6, gz(RX, RY, 2.0), graze=0.25)
 CX, CY = CALF_AT[0] / S, CALF_AT[1] / S
 rhino(CX, CY, math.radians(220.0), 0.95, gz(CX, CY, 1.2), graze=0.3)
-wx, wy, wa = in_river(1.0, 0.15, 1)
+wx, wy, wa = in_river(1.18, 0.2, 1)
 rhino(wx / S, wy / S, wa + math.pi, 1.6, ZW - 1.45)
 
 bx, by, ba = in_river(0.4, 0.05, -1)
@@ -290,7 +290,7 @@ def dugout(X, Y, a):
     return [spot(-2.85, -0.34), spot(-1.1, -0.95), spot(0.1, -0.95), spot(1.3, -0.95)]
 
 
-kx, ky, ka = in_river(-0.8, 0.06, 0)
+kx, ky, ka = in_river(0.78, 0.1, 0)
 SPOTS += dugout(kx / S, ky / S, ka)
 
 

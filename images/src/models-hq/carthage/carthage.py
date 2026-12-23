@@ -28,7 +28,7 @@ M['frond'] = material('cbFrond', '#4f8c37', 0.8, vary='#5d9a40', vary_scale=20)
 
 
 def P(x, y, z):
-    return Vector((x * S, (y - CY0) * S, G + z * S))
+    return Vector((x * S, (y - CY0) * S, G + (z - SEA) * S))    # heights over the sea, which lies at the base's top
 
 
 def rad(x, y):
@@ -45,12 +45,17 @@ def hm(x, y):
     return ZL * (1.0 - sst(YS, YS + 4.0, y))
 
 
-SEA = 0.6               # the sea's level, above the turf's
+SEA = 0.6               # the sea's level in the heights above; it lies at the base's top, so the rim's band is the wood's height
+
+
+def hz(x, y):
+    """The ground's height (metres, as hm) coming down gently to the sea's level inside the rim, for the tile
+    and for everything standing on it."""
+    return max(hm(x, y) * sst(0.0, 0.35, 1.48 - rad(x, y) * S), SEA)
 
 
 def H(xt, yt):
-    rim = sst(0.0, 0.25, 1.48 - math.hypot(xt, yt))
-    return max(hm(xt / S, yt / S + CY0) * rim, SEA) * S
+    return (hz(xt / S, yt / S + CY0) - SEA) * S
 
 
 PATHS = [[(0.0, -50.0), (0.0, -14.0), (0.0, -9.0)], [(-40.0, -16.0), (40.0, -16.0)], [(-34.0, -16.0), (-34.0, 18.0)], [(34.0, -16.0), (34.0, 18.0)]]
@@ -68,7 +73,7 @@ def near_path(x, y):
 
 def pick(z, nz, x, y):
     mx, my = x / S, y / S + CY0
-    if my > YS and z < (SEA + 0.05) * S:
+    if my > YS and z < 0.05 * S:
         return 3
     if my > YS - 1.5:
         return 2
@@ -192,18 +197,18 @@ box('entablatureMoulding', M['cbMarble'], P(CX, CYc, zt + 0.35 + 1.08), (3.3 * S
 
 # fallen granite drums, capitals and bases about the ruins
 for k, (x, y, rot, l) in enumerate(((-4.0, -3.5, 0.3, 4.2), (4.5, 1.5, 1.2, 3.0), (-14.0, -14.0, -0.2, 3.6), (15.0, -13.0, 0.7, 4.0), (-23.0, 12.0, 1.4, 3.2), (22.5, 0.0, 0.1, 3.4))):
-    z = ZL + 0.12 if abs(x) < 9 else hm(x, y)
+    z = ZL + 0.12 if abs(x) < 9 else hz(x, y)
     m = Matrix.Translation(P(x, y, z + CR * 0.95)) @ Matrix.Rotation(rot, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y')
     cylinder(f'drum{k}', M['cbGranite'], CR * 0.92 * S, l * S, (0, 0, -l / 2 * S), segs=32, matrix=m)
 for k, (x, y, rot) in enumerate(((5.5, -4.5, 0.4), (-16.0, -11.5, 1.0), (13.0, 14.0, -0.3))):
-    z = ZL + 0.12 if abs(x) < 9 else hm(x, y)
+    z = ZL + 0.12 if abs(x) < 9 else hz(x, y)
     box(f'fallenCapital{k}', M['cbMarble'], P(x, y, z + 0.6), (2.0 * S, 2.0 * S, 1.2 * S), rot_z=rot, bevel=0.0006)
 
 # ------------------------------------------------------------------ palms, visitors
 
 
 def palm(name, x, y, h=10.0):
-    z = hm(x, y)
+    z = hz(x, y)
     lathe(name, M['palmTrunk'], [(0.45 * S, 0.0), (0.33 * S, h * 0.5 * S), (0.3 * S, h * S), (0.0, h * S)], P(x, y, z - 0.1), segs=10, smooth=True)
     for f in range(9):
         b = 2 * math.pi * f / 9 + x
@@ -223,7 +228,7 @@ for _ in range(600):
         t = rng.random()
         x = path[i][0] + (path[i + 1][0] - path[i][0]) * t + rng.uniform(-0.8, 0.8)
         y = path[i][1] + (path[i + 1][1] - path[i][1]) * t + rng.uniform(-0.8, 0.8)
-        z = hm(x, y)
+        z = hz(x, y)
     else:
         x, y = rng.uniform(-7.5, 7.5), rng.uniform(-6.0, 18.0)
         if math.hypot(x - CX, y - CYc) < 2.0 or any(abs(x - px) < 2.2 and abs(y - py) < 2.2 for px, py in ((-6.5, -1.0), (6.5, -1.0), (-6.5, 13.0), (6.5, 13.0))):

@@ -67,8 +67,7 @@ def creased(mat, depth):
 
 
 M['mlWater'] = pool_water()
-M['mlGranite'] = creased(material('mlGranite', '#9b968d', 0.85, vary='#8a867e', vary_scale=0.12 / S, bump=0.25, bump_scale=1.0 / S), 2.0)
-M['mlFloor'] = material('mlFloor', '#4d6a2f', 0.95, vary='#587536', vary_scale=0.4 / S)
+M['mlGranite'] = creased(material('mlGranite', '#8e897f', 0.85, vary='#77736b', vary_scale=0.05 / S, bump=0.25, bump_scale=1.0 / S), 2.0)
 M['mlMud'] = creased(material('mlMud', '#6e5a43', 0.55, vary='#7a6449', vary_scale=0.3 / S, coat=0.2), 0.8)
 M['mlBed'] = material('mlBed', '#4d4636', 0.9)
 M['mlPath'] = material('mlPath', '#a48a66', 0.95, vary='#97805e', vary_scale=0.3 / S)
@@ -156,17 +155,18 @@ def trail_d(X, Y):
 
 
 CAMP = (-15.0, -9.0)                                              # the rest camp's fire ring
-ZEBRA = ((-1.0, -8.0, 2.8, 1.0), (2.5, -10.0, 2.4, 0.0), (5.0, -7.5, 3.1, 1.0), (1.0, -12.5, 2.0, 1.0), (6.5, -11.5, 2.7, 0.0))
+ZEBRA = ((-1.0, -8.0, 2.8, 1.0), (2.5, -10.0, 2.4, 0.0), (5.0, -7.5, 3.1, 1.0), (1.0, -12.5, 2.0, 1.0), (6.5, -11.5, 2.7, 0.0),
+         (15.0, -25.0, 2.0, 1.0), (17.5, -26.0, 2.6, 0.0))
 HOGS = (((7.5, -3.0), 1.0), ((5.6, -2.2), 0.5), ((6.0, -4.0), 0.48))   # a warthog sow and her piglets trotting to the pool
-BLESBOK = ((15.0, -13.0, 2.5, 1.0), (18.0, -15.0, 2.9, 0.0), (16.5, -17.5, 2.2, 1.0), (19.5, -11.5, 3.3, 1.0))
+BLESBOK = ((15.0, -13.0, 2.5, 1.0), (18.0, -15.0, 2.9, 0.0), (16.5, -17.5, 2.2, 1.0), (19.5, -11.5, 3.3, 1.0),
+           (-6.0, -22.0, 1.2, 1.0), (-3.5, -23.5, 0.8, 0.0), (-8.5, -24.5, 1.6, 1.0))   # and a second herd at the front left
 NYALA = ((19.5, 5.5), (21.5, 7.0))
 HERD = [(x, y) for x, y, _, _ in ZEBRA + BLESBOK] + [spot for spot, _ in HOGS] + list(NYALA)
 
 
 class Valley(Land):
-    """scenery.py's ground under the valley: Nyonyane's granite, the woodland floor round its
-    foot, the pool's bed and its muddy beach, the trail and the camp; scenery's grass elsewhere and at
-    the rim."""
+    """scenery.py's ground under the valley: Nyonyane's granite, the pool's bed and its muddy beach,
+    the trail and the camp; scenery's grass elsewhere, under the woods and at the rim."""
 
     def pick(self, z, nzv, x, y):
         if math.hypot(x, y) > PLINTH_R - 0.05:
@@ -181,13 +181,11 @@ class Valley(Land):
             return MUD
         if trail_d(X, Y) < 0.75 or math.hypot(X - CAMP[0], Y - CAMP[1]) < 3.2:
             return PATH
-        if rho < 1.4 + 0.08 * noise.noise((X / 4.0, Y / 4.0, 6.0)):
-            return FLOOR
         return Land.pick(self, z, nzv, x, y)
 
 
 land = Valley(base=lambda x, y: H(*plan_of(x, y)) * S, grass=('#86a94c', '#7ba046'))
-GRANITE, FLOOR, MUD, BED, PATH = [land.mat(M[k]) for k in ('mlGranite', 'mlFloor', 'mlMud', 'mlBed', 'mlPath')]
+GRANITE, MUD, BED, PATH = [land.mat(M[k]) for k in ('mlGranite', 'mlMud', 'mlBed', 'mlPath')]
 ground = land.build()
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
@@ -429,7 +427,7 @@ def open_grass(x, y):
 
 
 wood(land, skirt, kind='broadleaf', size=0.085, density=1.5, cap=220, seed=41, colours=('#3f6a2c', '#4d7832', '#335a29'), avoid=keep_off)
-LONE = ((-24.0, -2.0), (4.5, -25.0), (22.0, -6.0), (-6.0, -14.5), (21.0, 13.0), (-21.5, -19.0))
+LONE = ((-24.0, -2.0), (4.5, -25.0), (22.0, -6.0), (-6.0, -14.5), (21.0, 13.0), (-21.5, -19.0), (-13.0, -26.0), (25.0, -17.0), (-27.0, -9.0))
 for k, (X, Y) in enumerate(LONE):
     wood(land, (X * S, Y * S, 4.5 * S), kind='broadleaf', size=0.075, cap=3, seed=50 + k, colours=('#4d7832', '#5a8338', '#3f6a2c'),
          edge=0.0, gaps=0.0, avoid=keep_off)
@@ -463,7 +461,7 @@ for k in range(9):                                                # the fire rin
 limb(part(M['mlLog']), (CAMP[0] - 0.6, CAMP[1] - 0.2, H(*CAMP) + 0.12), (CAMP[0] + 0.6, CAMP[1] + 0.25, H(*CAMP) + 0.12), 0.12, 0.11, 10)
 
 # ------------------------------------------------------------------ the grass in tussocks (scenery.py's drifts)
-grass_drifts(land, open_grass, size=0.035, cap=380, seed=43, colours=('#7f9c45', '#a9a458', '#8f9f4a'), avoid=keep_off)
+grass_drifts(land, open_grass, size=0.035, density=1.3, cap=650, seed=43, colours=('#7f9c45', '#a9a458', '#8f9f4a'), avoid=keep_off)
 
 
 # ------------------------------------------------------------------ the mountain bikers on the trail

@@ -57,8 +57,8 @@ W_LO = -3.0           # and below it
 XF = -30.0            # the rapid's middle
 XB = 34.0             # the bridge's middle
 BW = 4.0              # half the bridge's width
-YA = 43.75            # its arches run from -YA to YA
-YE = 52.0             # its ends on the banks
+YA = 40.25            # its arches run from -YA to YA
+YE = 48.0             # its ends on the banks
 DECK = 2.4            # its road's top
 Z_SP = -2.3           # the arches spring here
 RISE = 3.4            # and rise this much
@@ -85,7 +85,7 @@ def yc(X):
 
 
 def hw(X):
-    return 38.0 + 7.0 * math.exp(-((X - XF) / 35.0) ** 2)
+    return 34.0 + 6.0 * math.exp(-((X - XF) / 35.0) ** 2)
 
 
 def wl_bank(X, Y):
@@ -100,7 +100,7 @@ def road_dist(X, Y):
 
 
 def lane(X, Y):
-    return 54.0 < Y < 58.5
+    return 49.0 < Y < 53.5
 
 
 def path(X, Y):
@@ -309,19 +309,19 @@ K.box('deck', XB - BW + 0.5, -YE, XB + BW - 0.5, YE, DECK - 0.6, DECK)
 
 
 # ------------------------------------------------------------------ the old town on the far bank
-CHURCH = (-46.0, 76.0, -16.0, 90.0)                  # St Catherine's: its nave (the tower at its west end)
+CHURCH = (-46.0, 70.0, -16.0, 84.0)                  # St Catherine's: its nave (the tower at its west end)
 HOUSES = []
-for y0, y1 in ((61.0, 70.0), (75.0, 84.0), (89.0, 98.0), (103.0, 111.0), (116.0, 123.0)):
+for y0, y1 in ((55.0, 64.0), (68.0, 77.0), (81.0, 90.0), (94.0, 102.0), (106.0, 113.0), (117.0, 123.0)):
     x = -120.0 + rng.uniform(0.0, 6.0)
     while x < 120.0:
-        w = rng.uniform(10.0, 15.0)
+        w = rng.uniform(9.0, 13.5)
         x1 = x + w
         ok = all(PL.r(px, py) < PL.reach - 6.0 for px in (x, x1) for py in (y0, y1 + 4.0))
         ok = ok and (x1 < XB - 7.0 or x > XB + 7.0)
         ok = ok and not (x1 > CHURCH[0] - 12.0 and x < CHURCH[2] + 3.0 and y1 > CHURCH[1] - 3.0 and y0 < CHURCH[3] + 3.0)
-        if ok and rng.random() > 0.12:
+        if ok and rng.random() > 0.06:
             HOUSES.append((x, y0, x1, y1, rng.uniform(5.5, 8.0), rng.randrange(4)))
-        x = x1 + rng.uniform(3.0, 6.0)
+        x = x1 + rng.uniform(1.5, 4.0)
 PL.zoff = LAND
 for k, (x0, y0, x1, y1, h, w) in enumerate(HOUSES):
     K.house(x0, y0, x1, y1, h, f'wall{w}', roof='roof' if k % 3 else 'roof2', trim='trim', front=(0.0, -1.0),
@@ -354,6 +354,7 @@ for nx, ny in ((0.0, -1.0), (-1.0, 0.0), (0.0, 1.0), (1.0, 0.0)):
         K.window(fx, fy, 12.0, 1.0, 2.2, nx, ny, shape='round', frame='trim', glass='glass', depth=0.3)
 K.spire((tx0 + tx1) / 2, cym, 23.9, 3.9, 13.0, M['kuSpire'], sides=8, finial='cross', finial_mat=M['gold'], name='kuSpire')
 PL.zoff = 0.0
+print('KULDIGA houses', len(HOUSES))
 
 
 # ------------------------------------------------------------------ trees, people
@@ -362,7 +363,7 @@ land = Land(base=lambda x, y: ground(*PL.back(x, y)) * S, flat=True)
 
 def clear_of(X, Y, r):
     d = abs(Y - yc(X)) - hw(X)
-    if d < 7.0 + r or road_dist(X, Y) < 3.0 + r or (52.0 - r < Y < 61.0 + r) or path(X, Y):
+    if d < 7.0 + r or road_dist(X, Y) < 3.0 + r or (47.0 - r < Y < 55.0 + r) or path(X, Y):
         return False
     for x0, y0, x1, y1, h, w in HOUSES + [CHURCH + (0.0, 0)]:
         if x0 - 3.0 - r < X < x1 + 3.0 + r and y0 - 3.0 - r < Y < y1 + 3.0 + r:
@@ -383,13 +384,13 @@ def edge(X, Y):
     return 1.0 - PL.r(X, Y) / PL.reach
 
 
-wood(land, plan_mask(lambda X, Y: min((Y - 61.0) / 20.0, edge(X, Y)) if Y > 61.0 else -1.0),
+wood(land, plan_mask(lambda X, Y: min((Y - 55.0) / 20.0, edge(X, Y)) if Y > 55.0 else -1.0),
      kind='broadleaf', size=0.04, density=0.5, cap=60, seed=12, avoid=avoid, gaps=0.5)
 wood(land, plan_mask(lambda X, Y: min((-48.0 - X) / 22.0, (-Y - 46.0) / 12.0, edge(X, Y))),
      kind='broadleaf', size=0.045, cap=60, seed=14, avoid=avoid)
 wood(land, plan_mask(lambda X, Y: min((X - 52.0) / 18.0, (-Y - 44.0) / 12.0, edge(X, Y))),
      kind='broadleaf', size=0.045, cap=50, seed=15, avoid=avoid)
-wood(land, plan_mask(lambda X, Y: min((-50.0 - X) / 18.0, (Y - 47.0) / 4.0, (53.0 - Y) / 2.5, edge(X, Y))),
+wood(land, plan_mask(lambda X, Y: min((-50.0 - X) / 18.0, (Y - 41.0) / 4.0, (48.0 - Y) / 2.5, edge(X, Y))),
      kind='broadleaf', size=0.04, cap=16, seed=16, avoid=avoid)
 
 SC = PL.people_scale(exaggerate=1.5)
@@ -405,7 +406,7 @@ for k in range(6):                                       # on the near bank's pa
 for k in range(8):                                       # in the town's lane
     X = rng.uniform(-80, 80)
     if abs(X - XB) > 6:
-        spots.append((X, 56.3, LAND))
+        spots.append((X, 51.3, LAND))
 K.people(spots, SC, seed=5)
 
 K.build({'brick': cavity(material('kuBrick', '#b4603d', 0.85, vary='#a5553a', vary_scale=40.0, bump=0.25, bump_scale=300.0), 0.02, 0.5),

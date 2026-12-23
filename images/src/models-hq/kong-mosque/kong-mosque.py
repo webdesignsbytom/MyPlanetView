@@ -17,7 +17,7 @@ from scenery import wood, grass_drifts
 
 setup(top='sand')
 rng = random.Random(1741)
-PL = Plan(1.494 / 27.0)
+PL = Plan(1.494 / 24.5)
 S = PL.S
 K = Kit(PL)
 
@@ -48,7 +48,7 @@ M['kgYard'] = material('kgYard', '#d8bf92', 0.95, vary='#ccb184', vary_scale=1.0
 M['kgMat'] = material('kgMat', '#c9a66b', 0.9)
 
 HA, HB = 14.0, 9.0                                                    # the prayer hall's half-length and half-width
-WALL = 6.2
+WALL = 7.4
 
 
 def taper(role, a0, a1, b0, b1, z0, z1, lean):
@@ -68,8 +68,8 @@ def pinnacle(x, y, z0, h, w, role='mud2'):
 PINS = []
 
 
-def toron(x, y, nx, ny, z, out=0.7):
-    K.relief('toron', x, y, nx, ny, -0.3, out, [(-0.07, z), (0.07, z), (0.07, z + 0.14), (-0.07, z + 0.14)])
+def toron(x, y, nx, ny, z, out=0.95):
+    K.relief('toron', x, y, nx, ny, -0.3, out, [(-0.1, z), (0.1, z), (0.1, z + 0.2), (-0.1, z + 0.2)])
 
 
 def wall_run(a0, b0, a1, b1, nb_sign, z_top, rows, every=2.6, pin_h=2.0, skip=lambda a, b: False):
@@ -102,10 +102,10 @@ def wall_run(a0, b0, a1, b1, nb_sign, z_top, rows, every=2.6, pin_h=2.0, skip=la
 taper('mud', -HA, HA, -HB, HB, -0.2, WALL, 0.35)
 K.band('mud2', [P2(*q) for q in ((-HA - 0.05, -HB - 0.05), (HA + 0.05, -HB - 0.05), (HA + 0.05, HB + 0.05), (-HA - 0.05, HB + 0.05))], -0.2, 0.7, 0.35)
 K.band('mud2', rect(-HA + 0.35, HA - 0.35, -HB + 0.35, HB - 0.35), WALL - 0.05, WALL + 0.9, -0.6)   # the parapet round the flat roof
-for k in range(6):                                                    # pots over the roof's vents
-    a, b = -10.0 + 4.0 * k, (-1.0) ** k * 3.0
+for k in range(12):                                                   # pots over the roof's vents
+    a, b = -11.0 + 4.4 * (k % 6), -3.5 + 7.0 * (k // 6) + (0.8 if k % 2 else -0.8)
     lathe(f'vent{k}', M['kgEgg'], [(0.32 * S, 0.0), (0.38 * S, 0.3 * S), (0.2 * S, 0.55 * S), (0.0, 0.58 * S)], PL.p(*P2(a, b), WALL), segs=10, smooth=True)
-ROWS = (1.9, 3.5, 5.1)
+ROWS = (2.0, 3.9, 5.8)
 wall_run(-HA + 0.3, -HB, HA - 0.3, -HB, 1.0, WALL + 0.9, ROWS, skip=lambda a, b: abs(a) < 4.3)   # the qibla wall, facing the camera
 wall_run(-HA, HB - 0.3, -HA, -HB + 0.3, 1.0, WALL + 0.9, ROWS)           # the west end
 wall_run(HA, -HB + 0.3, HA, HB - 0.3, 1.0, WALL + 0.9, ROWS)
@@ -126,13 +126,13 @@ for a in (-7.7, -5.0, 5.0, 7.7, 11.6, -11.6):
 
 # ------------------------------------------------------------------ the mihrab tower standing out from the qibla wall
 MB0, MB1 = -HB - 4.6, -HB + 0.4
-MH = 13.0
+MH = 16.0
 taper('mud', -3.6, 3.6, MB0, MB1, -0.2, MH, 1.6)
 K.band('mud2', rect(-3.7, 3.7, MB0 - 0.1, MB1), -0.2, 0.8, 0.3)
 nx, ny = N2(0.0, -1.0)
 for a in (-1.5, 0.0, 1.5):                                            # its ribs running up the face
     K.side_prism('mud2', *P2(a, MB0), nx, ny, 0.7, [(-0.3, -0.2), (0.55, -0.2), (0.55 - 1.6, MH - 0.4), (-0.3 - 1.6, MH - 0.4)])
-for z in (2.0, 3.6, 5.2, 6.8, 8.4, 10.0, 11.6):                       # its toron, row on row
+for z in (2.0, 3.8, 5.6, 7.4, 9.2, 11.0, 12.8, 14.6):                # its toron, row on row
     f = z / MH
     half = 3.6 - 1.6 * f
     for k in range(int(2 * half / 0.9)):
@@ -149,9 +149,9 @@ K.opening('dark', *P2(0.0, MB0 + 0.3), 7.5, 0.5, 1.1, nx, ny, 'rect', 0.4)
 
 # ------------------------------------------------------------------ the minaret at the far corner
 MA, MBb = -HA + 2.8, HB - 2.6
-MNH = 15.5
+MNH = 18.5
 taper('mud', MA - 3.0, MA + 3.0, MBb - 3.0, MBb + 3.0, -0.2, MNH, 1.45)
-for z in (8.0, 9.6, 11.2, 12.8, 14.4):
+for z in (9.2, 11.0, 12.8, 14.6, 16.4):
     f = z / MNH
     half = 3.0 - 1.45 * f
     for sa, sb in ((0.0, -1.0), (-1.0, 0.0)):
@@ -163,31 +163,31 @@ for z in (8.0, 9.6, 11.2, 12.8, 14.4):
 for ca, cb in ((-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)):
     pinnacle(*P2(MA + 1.15 * ca, MBb + 1.15 * cb), MNH - 0.1, 1.8, 0.75)
 pinnacle(*P2(MA, MBb), MNH - 0.1, 2.8, 1.1)
-for z in (9.5, 12.5):
+for z in (10.5, 14.0):
     K.opening('dark', *P2(MA - 3.0 + 1.45 * z / MNH, MBb), z, 0.45, 0.9, *N2(-1.0, 0.0), 'rect', 0.4)
 
 # ------------------------------------------------------------------ the entrance porch at the west end
-taper('mud2', -HA - 3.2, -HA + 0.2, -2.8, 2.8, -0.2, 7.4, 0.4)
+taper('mud2', -HA - 3.2, -HA + 0.2, -2.8, 2.8, -0.2, 8.6, 0.4)
 wx, wy = N2(-1.0, 0.0)
 x, y = P2(-HA - 3.2, 0.0)
 for k, (w, h) in enumerate(((3.6, 5.2), (2.9, 4.6), (2.2, 4.0))):        # the stepped door frame
     K.opening('mud' if k % 2 else 'mud2', x, y, 0.0, w, h, wx, wy, 'rect', 0.5 + 0.25 * k)
 K.opening('door', x, y, 0.0, 1.6, 3.4, wx, wy, 'round', 1.3)
 for sb in (-2.0, 0.0, 2.0):
-    pinnacle(*P2(-HA - 2.9, sb), 7.3, 1.9, 0.9)
-for z in (2.2, 5.8):
+    pinnacle(*P2(-HA - 2.9, sb), 8.5, 1.9, 0.9)
+for z in (2.2, 5.8, 7.4):
     for sb in (-2.2, -1.4, 1.4, 2.2):
         toron(*P2(-HA - 3.2 + 0.1, sb), wx, wy, z)
 
 # ------------------------------------------------------------------ the courtyard behind, in its low wall
-YB0, YB1 = HB, HB + 9.5
+YB0, YB1 = HB, HB + 6.5
 for (a0, b0, a1, b1) in ((-HA, YB1, HA, YB1), (-HA, YB0, -HA, YB1), (HA, YB0, HA, YB1)):
     taper('mud2', min(a0, a1) - 0.4, max(a0, a1) + 0.4, min(b0, b1) - 0.4, max(b0, b1) + 0.4, -0.2, 2.1, 0.1)
 for k in range(9):
-    pinnacle(*P2(-HA + 3.5 * k, YB1), 2.0, 1.0, 0.7)
+    pinnacle(*P2(-HA + 3.5 * k, YB1), 2.0, 1.1, 0.75)
 slab('yard', M['kgYard'], [PL.xy(*p) for p in rect(-HA + 0.5, HA - 0.5, YB0 + 0.2, YB1 - 0.5)], G - 0.002, G + 0.02 * S, margin=0.02)
 for k in range(4):                                                    # prayer mats laid out in the courtyard
-    K.solid('mat', rect(-8.0 + 4.6 * k, -6.2 + 4.6 * k, YB0 + 2.5, YB0 + 4.2), 0.02, 0.08)
+    K.solid('mat', rect(-8.0 + 4.6 * k, -6.2 + 4.6 * k, YB0 + 2.0, YB0 + 3.7), 0.02, 0.08)
 
 # ------------------------------------------------------------------ the square round it: shade trees, grass at the edges, people
 BACK = (math.sin(math.radians(32.0)), math.cos(math.radians(32.0)))
@@ -206,7 +206,7 @@ def near_mosque(x, y, g):
     return -HA - 3.5 - g < a < HA + 1.2 + g and MB0 - g < b < YB1 + 0.5 + g
 
 
-GROVES = [(-17.0, 17.0, 6.0), (13.0, 21.0, 5.0), (22.0, 4.0, 4.0)]
+GROVES = [(-18.5, 11.0, 4.5), (8.0, 20.0, 4.0), (19.5, 6.0, 4.0), (-20.5, -6.5, 3.2), (19.0, -10.0, 3.2)]
 
 
 GT = [(P2(ga, gb)[0] * S, P2(ga, gb)[1] * S, gr * S) for ga, gb, gr in GROVES]
@@ -218,7 +218,7 @@ def groves(x, y):
     return min(g, (1.45 - r) * 8.0)
 
 
-wood(None, groves, kind='broadleaf', size=0.13, density=1.0, cap=22, seed=1741, gaps=0.1, avoid=lambda x, y, r: near_mosque(x, y, 1.0 + r / S))
+wood(None, groves, kind='broadleaf', size=0.14, density=1.0, cap=30, seed=1741, gaps=0.1, avoid=lambda x, y, r: near_mosque(x, y, 1.0 + r / S))
 
 
 def edges(x, y):
@@ -231,7 +231,7 @@ for k in PINS:
     K.blob('egg', *k[:3], k[3], 1.3)
 SPOTS = []
 for _ in range(4000):
-    if len(SPOTS) >= 26:
+    if len(SPOTS) >= 18:
         break
     a, b = rng.uniform(-24.0, 24.0), rng.uniform(-24.0, 22.0)
     x, y = P2(a, b)

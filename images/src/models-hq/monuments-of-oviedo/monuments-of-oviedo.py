@@ -88,7 +88,8 @@ def slope(x, y):
     """The hillside rising behind the hall (in tile units), level where the hall stands."""
     X, Y = x / S, y / S
     level = sstep(0.0, 1.0, max(abs(X) - 12.0, 0.0) / 3.0 + max(Y - 6.5, 0.0) / 3.0)
-    return 0.05 * sstep(-0.3, 1.3, y) * level + 0.004 * math.sin(4.0 * x + 1.0) * math.cos(3.0 * y)
+    rim = 1.0 - sstep(1.22, 1.42, math.hypot(x, y))  # down to the turf's height at the rim
+    return (0.05 * sstep(-0.3, 1.3, y) * level + 0.003 * (1.0 + math.sin(4.0 * x + 1.0) * math.cos(3.0 * y))) * rim
 
 
 land = Land(base=slope, grass=('#6d9a42', '#78a44a'))
@@ -118,8 +119,6 @@ K.string_course('trim', OUT, Z1, out=0.2, h=0.3)
 K.cornice('trim', OUT, ZE, out=0.35, h=0.5)
 K.prism_x('roof', -W - 0.45, W + 0.45, coursed_profile(YN - 0.55, YS + 0.55, ZE - 0.12, YC, ZR + 0.05, 7, lip=0.08))
 K.prism_x('trim', -W - 0.5, W + 0.5, [(YC - 0.2, ZR + 0.05), (YC + 0.2, ZR + 0.05), (YC + 0.12, ZR + 0.25), (YC - 0.12, ZR + 0.25)])
-for sx in (-1.0, 1.0):                            # the gable's verge, the roof's edge at each end
-    K.relief('trim', sx * (W + 0.45), YC, sx, 0.0, -0.05, 0.08, [(-3.55, ZE - 0.12), (3.55, ZE - 0.12), (0.0, ZR + 0.12)])
 
 
 def fluted(x, y, nx, ny, w, depth, z0, z1):
@@ -142,7 +141,7 @@ def medallion(x, y, nx, ny, z, r):
     """The carved disc over a window, a band hanging above it as at Naranco."""
     ring = [(r * math.cos(2 * math.pi * k / 20), z + r * math.sin(2 * math.pi * k / 20)) for k in range(20)]
     K.relief('trim', x, y, nx, ny, -0.05, 0.1, ring)
-    K.relief('ashlar', x, y, nx, ny, -0.05, 0.14, [(0.6 * u, z + 0.6 * v - z * 0.6 + z * 0.6) for u, v in [(p[0], p[1] - z) for p in ring]] if False else [(0.55 * p[0], z + 0.55 * (p[1] - z)) for p in ring])
+    K.relief('ashlar', x, y, nx, ny, -0.05, 0.14, [(0.55 * u, z + 0.55 * (v - z)) for u, v in ring])
     K.relief('trim', x, y, nx, ny, -0.05, 0.08, [(-0.09, z + r), (0.09, z + r), (0.09, z + r + 0.7), (-0.09, z + r + 0.7)])
 
 
@@ -158,27 +157,24 @@ for sx in (-1.0, 1.0):
     x = sx * W
     for k in (-1, 0, 1):
         y = YC + 1.35 * k
-        K.opening('shade', x, y, Z1 + 0.15, 1.1, 3.1, sx, 0.0, 'round', 0.3)
-        K.relief('trim', x, y, sx, 0.0, -0.1, 0.24, [(u, Z1 + 0.15 + v) for u, v in K.arch_band(1.45, 3.28, 1.1, 3.1, 'round')])
+        K.opening('shade', x, y, Z1 + 0.15, 1.1, 2.9, sx, 0.0, 'round', 0.3)
+        K.relief('trim', x, y, sx, 0.0, -0.1, 0.24, [(u, Z1 + 0.15 + v) for u, v in K.arch_band(1.45, 3.08, 1.1, 2.9, 'round')])
     K.relief('trim', x, YC, sx, 0.0, -0.1, 0.22, [(-2.1, Z1 + 0.05), (2.1, Z1 + 0.05), (2.1, Z1 + 0.6), (-2.1, Z1 + 0.6)])   # the parapet
-    K.colonnade(x + sx * 0.12, YC - 0.675, x + sx * 0.12, YC + 0.675, 2, Z1 + 0.6, 2.05, 0.15, TRIM, cap_mat=TRIM, name=f'ovCol{int(sx)}')
-    for k, h in ((-1, 0.9), (0, 1.15), (1, 0.9)):
-        K.opening('shade', x, YC + 0.62 * k, ZE - 1.55, 0.36, h, sx, 0.0, 'round', 0.3)
-    K.relief('trim', x, YC, sx, 0.0, -0.1, 0.16, [(u, ZE - 1.65 + v) for u, v in K.arch_band(1.9, 1.45, 1.65, 1.3, 'round')])
-    K.opening('shade', x, YC, Z1 - 1.0, 0.22, 0.9, sx, 0.0, 'rect', 0.3)
+    K.colonnade(x + sx * 0.12, YC - 0.675, x + sx * 0.12, YC + 0.675, 2, Z1 + 0.6, 1.9, 0.15, TRIM, cap_mat=TRIM, name=f'ovCol{int(sx)}')
+    for k, h in ((-1, 0.85), (0, 1.05), (1, 0.85)):
+        K.opening('shade', x, YC + 0.62 * k, 7.2, 0.36, h, sx, 0.0, 'round', 0.3)
+    K.relief('trim', x, YC, sx, 0.0, -0.1, 0.16, [(u, 7.1 + v) for u, v in K.arch_band(1.9, 1.25, 1.65, 1.12, 'round')])
 K.opening('door', -W, YC, 0.0, 1.2, 2.3, -1.0, 0.0, 'round', 0.3)     # the crypt's door at the west end
 K.relief('trim', -W, YC, -1.0, 0.0, -0.1, 0.2, [(u, v) for u, v in K.arch_band(1.6, 2.5, 1.2, 2.3, 'round')])
 
 # ------------------------------------------------------------------ the porches and the double stair
 for face, s in ((PN, -1.0), (PS, 1.0)):
     wall = YN if s < 0 else YS
-    K.box('wall', -PW, min(wall, face), PW, max(wall, face), -0.4, 7.6)
-    K.prism_y('wall', min(wall, face), max(wall, face), [(-PW, 7.55), (PW, 7.55), (0.0, 8.75)])
-    K.prism_y('roof', min(wall, face - s * 0.4), max(wall, face - s * 0.4) if s < 0 else face + 0.4,
-              coursed_profile(-PW - 0.4, PW + 0.4, 7.45, 0.0, 8.85, 4, lip=0.08)) if s < 0 else \
-        K.prism_y('roof', wall, face + 0.4, coursed_profile(-PW - 0.4, PW + 0.4, 7.45, 0.0, 8.85, 4, lip=0.08))
+    K.box('wall', -PW, min(wall, face), PW, max(wall, face), -0.4, 7.4)
+    K.prism_y('wall', min(wall, face), max(wall, face), [(-PW, 7.35), (PW, 7.35), (0.0, 8.45)])
+    K.prism_y('roof', min(wall, face + s * 0.4), max(wall, face + s * 0.4), coursed_profile(-PW - 0.4, PW + 0.4, 7.25, 0.0, 8.6, 4, lip=0.08))
     K.band('trim', [(-PW, min(wall, face)), (PW, min(wall, face)), (PW, max(wall, face)), (-PW, max(wall, face))], Z1 - 0.15, Z1 + 0.15, 0.2)
-    K.window(0.0, face, 6.2, 0.4, 0.9, 0.0, s, shape='round', frame='trim', glass='glass', sill=False, bars=False)
+K.window(0.0, PS, 5.6, 0.45, 1.1, 0.0, 1.0, shape='round', frame='trim', glass='glass', sill=False, bars=False)
 K.opening('door', 0.0, PN, Z1 + 0.05, 1.2, 2.5, 0.0, -1.0, 'round', 0.3)
 K.relief('trim', 0.0, PN, 0.0, -1.0, -0.1, 0.24, [(u, Z1 + 0.05 + v) for u, v in K.arch_band(1.65, 2.75, 1.2, 2.5, 'round')])
 K.box('ashlar', -SX0 - 0.05, SY0, SX0 + 0.05, SY1, -0.4, Z1)  # the landing
@@ -200,8 +196,12 @@ wood(land, (1.12, -0.72, 0.28), kind='broadleaf', size=0.045, seed=9, cap=40)
 grass_drifts(land, lambda x, y: (math.hypot(x, y) - 1.12) / 0.3, size=0.022, cap=220, seed=8)
 
 # ------------------------------------------------------------------ the people: on the stair and the landing, on the path
-spots = [(0.3, SY0 + 0.7, Z1), (-3.2, SY0 + 0.7, Z1 - 7 * RISE), (4.6, SY0 + 0.7, Z1 - 11 * RISE)]
-spots += [(x, y, gz(x, y)) for x, y in ((-9.6, -8.0), (-2.5, -8.3), (3.6, -7.0), (7.4, -5.6), (-12.0, -8.9))]
+def stair_z(x):
+    return Z1 - int((abs(x) - SX0) / RUN) * RISE
+
+
+spots = [(0.3, SY0 + 0.7, Z1), (-3.2, SY0 + 0.7, stair_z(-3.2)), (4.6, SY0 + 0.7, stair_z(4.6))]
+spots += [(x, y, gz(x, y)) for x, y in ((-9.6, -8.0), (-2.5, -8.3), (3.6, -7.0), (7.4, -5.6), (-11.0, -8.6))]
 K.people(spots, PL.people_scale(1.5), seed=10588848)
 
 R = Matrix.Rotation(math.radians(6.0), 4, 'Z')    # the north side and the west mirador to the viewer

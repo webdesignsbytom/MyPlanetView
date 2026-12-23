@@ -155,7 +155,7 @@ for k, (x, y) in enumerate(cols):
 
 
 # ------------------------------------------------------------------ the dome of the Experimental Theatre, its mouth cut in its side
-def dome_shell(cx, cy, r, h, mouth_a, mouth_w, mouth_h, thick=1.2, na=128, ne=30):
+def dome_shell(cx, cy, r, h, mouth_a, mouth_w, mouth_h, thick=1.2, na=256, ne=60):
     """A spherical cap of radius r at its foot and h high, a shell `thick` deep, with an arched mouth centred
     on the bearing mouth_a (radians), mouth_w radians wide, mouth_h metres high at its middle."""
     R = (r * r + h * h) / (2 * h)
@@ -201,7 +201,30 @@ def dome_shell(cx, cy, r, h, mouth_a, mouth_w, mouth_h, thick=1.2, na=128, ne=30
 
 M['rkConcrete'] = cavity(material('rkConcrete', '#e7e4dc', 0.85, vary='#d9d5cb', vary_scale=1.0 / (6.0 * S), bump=0.25, bump_scale=1.0 / (0.4 * S)), 0.02, 0.55)
 M['rkDome'] = cavity(material('rkDome', '#e3dfd5', 0.85, vary='#d2cdc1', vary_scale=1.0 / (5.0 * S), bump=0.3, bump_scale=1.0 / (0.5 * S)), 0.02, 0.55)
-bm = dome_shell(DOME[0], DOME[1], DOME[2], DOME[3], math.radians(-105.0), math.radians(44.0), 11.0)
+MOUTH = (math.radians(-105.0), math.radians(44.0), 11.0)
+bm = dome_shell(DOME[0], DOME[1], DOME[2], DOME[3], *MOUTH)
+
+
+def mouth_frame():
+    """The mouth's lip: a smooth round moulding along the arch it is cut to, standing on the dome's skin."""
+    cx, cy, r, h = DOME
+    R = (r * r + h * h) / (2 * h)
+    zc = h - R
+    ma, mw, mh = MOUTH
+    pts = []
+    for k in range(61):
+        t = -1.0 + 2.0 * k / 60
+        da = t * mw / 2
+        z = max(0.0, mh * math.sqrt(max(0.0, 1.0 - t * t)))
+        if abs(t) > 0.985:
+            z = 0.0
+        rho = math.sqrt(max(0.0, R * R - (z - zc) ** 2)) + 0.25
+        a = ma + da
+        pts.append(PL.p(cx + rho * math.cos(a), cy + rho * math.sin(a), z))
+    tube('domeMouth', M['rkConcrete'], pts, 0.95 * S, resolution=3)
+
+
+mouth_frame()
 finish('dome', bm, M['rkDome'], smooth_all=True)
 M['rkFloor'] = material('rkFloor', '#5c574f', 0.9)
 cylinder('domeFloor', M['rkFloor'], (DOME[2] - 1.5) * S, 0.2 * S, PL.p(DOME[0], DOME[1], -0.05), segs=64)

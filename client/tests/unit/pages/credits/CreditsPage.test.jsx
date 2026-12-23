@@ -118,7 +118,7 @@ describe('CreditsPage', () => {
     expect(angkor.textContent).toBe('Photo: Angkor Wat photographer (opens in a new tab), Public domain');
     expect(angkor.querySelectorAll('a')).toHaveLength(1);
     // The globe is a picture with no copy shown
-    expect(row('home:globe').querySelector('[data-credit-line]').textContent).toBe('Picture: Solar System Scope, CC BY 4.0');
+    expect(row('home:globe').querySelector('[data-credit-line]').textContent).toBe('Picture: Solar System Scope (opens in a new tab), CC BY 4.0 (opens in a new tab)');
     expect(row('home:globe').querySelector('img')).toBeNull();
     // A festival links to its guide on the site
     expect(row('festival:fr-fete-de-la-musique').querySelector('a[href="/countries/france"]').textContent).toBe('France guide');
