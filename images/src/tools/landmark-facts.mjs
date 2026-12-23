@@ -43,6 +43,7 @@ import {
   pageOf,
   resolveTitles,
   shortText,
+  wholeSentences,
 } from './model-facts.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -114,18 +115,10 @@ const partsOf = (name) => {
 // / 63.303; -20.605"): the degrees stay
 const withoutCoordinateCopy = (text) => text.replace(/\uFEFF?\s*\/\s*\uFEFF?-?\d+(?:\.\d+)?;\s*-?\d+(?:\.\d+)?/g, '').replace(/\uFEFF/g, '');
 
-// Whole sentences only: an intro that leads into a list ("the monuments include:", "It consists of:
-// the Jewish Quarter …") loses the sentences from there on, and so does a last "sentence" that's
-// really an abbreviation's full stop ("… and the St.") or leaves a bracket open
-const SENTENCE_END = /[.!?…"”)]$/;
-const ABBREVIATION = /\b(?:St|Ste|Mt|No|Nos|Dr|Mr|Mrs|Ft|Rev|Jr|Sr|vs|etc|c|ca|[A-Z])\.$/;
-const unfinished = (sentence) =>
-  !SENTENCE_END.test(sentence) || ABBREVIATION.test(sentence) || (sentence.match(/\(/g) || []).length !== (sentence.match(/\)/g) || []).length;
-function wholeSentences(text) {
-  const sentences = text.split(/(?<=[.!?])\s+(?=[A-Z“"‘'(])/);
-  while (sentences.length && unfinished(sentences.at(-1))) sentences.pop();
-  return sentences.join(' ');
-}
+// Whole sentences only (model-facts.mjs wholeSentences): an intro that leads into a list ("the
+// monuments include:", "It consists of: the Jewish Quarter …") loses the sentences from there on,
+// and so does a last "sentence" that's really an abbreviation's full stop ("… and the St.") or
+// leaves a bracket open
 
 const articleOf = (item) => (item && !REJECT.has(item) ? entityOf.get(item)?.sitelinks?.enwiki?.title || null : null);
 

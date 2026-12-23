@@ -1,16 +1,18 @@
 # Tiger's Nest, Paro Taktsang, in the high-quality look (hq.py, parts.py), laid out in metres: the
-# monastery clinging to the sheer granite face over the Paro valley. The face rises from the forested
+# monastery clinging to the sheer granite face over the Paro valley. The face rises from the wooded
 # slope in buttresses and ribs, split by cracks, stepped by ledges with overhangs over them, bulging
-# under its brink and rounding over onto the pines on its top; it ends at both sides where the rock
-# falls away into the slopes. The monastery's buildings stand in tiers in an alcove of the face, each on
-# its own shelf of rock: white walls and red ones, framed windows, the wooden top storeys with their
-# windows and balconies, the raised roofs on their dark gaps, two of them gilded with their finials. To
-# the left the waterfall leaps from a notch in the brink and falls down its gully in streaks and spray
-# into a pool; its stream runs away down the slope. The trail comes through the pines, crosses the
-# stream on a roofed bridge, passes the chorten and the tall white flags, and climbs the face in
-# flights to the monastery; strings of prayer flags hang across the gorge. Blue pines with ragged,
-# layered crowns cover the slopes and the top. The cliff is drawn far lower than it is; the people
-# half as large again as life.
+# under its brink, which rises and falls along it, and rounding over onto the pines of the summit
+# behind; it ends at both sides where the rock falls away into the slopes. The monastery's buildings
+# stand in tiers in an alcove of the face, each on its own shelf of rock: white walls and red ones,
+# framed windows, the wooden top storeys with their windows and balconies, the raised roofs on their
+# dark gaps, two of them gilded with their finials. To the left the waterfall leaps from a notch in the
+# brink and falls down its gully in separate streaks and veils, the dark rock showing between, into a
+# pool in its spray; its stream winds away down the slope over rocks. The trail comes through the
+# woods, crosses the stream on a roofed bridge, passes the chorten and the tall white flags, and climbs
+# the face in flights to the monastery; strings of prayer flags hang across the gorge. Blue pines,
+# their crowns irregular clumps of drooping needles, stand in woods with ragged edges, grassy clearings
+# and rock knolls between. The cliff is drawn far lower than it is and the monastery larger; the
+# people half as large again as life.
 # Run: blender -b --factory-startup -P tigers-nest.py -- tigers-nest-1024.png 1024 tigers-nest.blend [samples]
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -169,14 +171,18 @@ Y0 = OY - REACH + 6.0
 U = np.clip((GY - Y0) / (FYg - Y0), 0.0, 1.0) ** 1.4
 FRONT = 2.0 + (ZFg - 2.0) * U + 2.0 * np.sin(GX / 17.0 + 1.0) * np.sin(GY / 13.0) * (1.0 - U)
 H = np.where(D < 0.0, FRONT, TOP)
+WOODS = np.vectorize(lambda x, y: mn.noise(Vector((x / 48.0, y / 48.0, 4.2))) + 0.35 * mn.noise(Vector((x / 11.0, y / 11.0, 7.7))))(GX, GY)
+H = H + 3.0 * (1.0 - sstep(-0.75, -0.5, WOODS)) * (D < -10.0)                  # rock knolls in the clearings
 DS = line_dist(GX, GY, STREAM)
 DT = line_dist(GX, GY, TRAIL)
 DP = np.hypot(GX - FALL_X, GY - POOL_Y)
 H = H - 3.5 * (1.0 - sstep(1.5, 8.0, DS)) * (D < -6.0)
 H = np.where(DP < 11.0, np.minimum(H, PZ + 5.0 * sstep(5.0, 11.0, DP)), H)
 H = 1.0 + (H - 1.0) * (1.0 - sstep(REACH - 30.0, REACH - 3.0, np.hypot(GX - OX, GY - OY)))
-# 0 forest floor, 1 rock, 2 the trail, 3 water, 4 scree
+# 0 forest floor, 1 rock, 2 the trail, 3 water, 4 scree, 5 the clearings' grass
 ZONE = np.zeros(GX.shape, np.int8)
+ZONE[(D < -9.0) & (WOODS < -0.12)] = 5
+ZONE[(D < -9.0) & (WOODS < -0.5)] = 1
 ZONE[(D > 11.0) & (D < 30.0) & (FPg > 0.2)] = 1
 ZONE[(D > -9.0) & (D < 0.0) & (FPg > 0.08)] = 4
 ZONE[DT < 1.7] = 2
@@ -198,13 +204,14 @@ def ground(X, Y):
 GROUND_MATS = [material('tnFloor', '#66703f', 0.92, vary='#5a6438', vary_scale=120, bump=0.4, bump_scale=900), GRANITE,
                material('tnTrail', '#a8916c', 0.9, vary='#9c855f', vary_scale=120),
                material('tnWater', '#7b9fa8', 0.45, emission=('#8fb0b8', 0.08)),
-               material('tnScree', '#8c857b', 0.92, vary='#7c766d', vary_scale=80, bump=0.6, bump_scale=600)]
+               material('tnScree', '#8c857b', 0.92, vary='#7c766d', vary_scale=80, bump=0.6, bump_scale=600),
+               material('tnMeadow', '#86904f', 0.92, vary='#7a8447', vary_scale=120, bump=0.4, bump_scale=900)]
 
 
 def pick(z, nz, x, y):
     j, i = at(x / S + OX, y / S + OY)
     zone = int(ZONE[j, i])
-    return 1 if zone in (0, 4) and nz < 0.7 else zone
+    return 1 if zone in (0, 4, 5) and nz < 0.7 else zone
 
 
 land = ground_tile(lambda x, y: ground(x / S + OX, y / S + OY) * S, GROUND_MATS, pick, rings=360, segs=1150)
@@ -329,21 +336,21 @@ for xa, z0, xb, z1 in ((-54.0, za, -42.0, 36.0), (-42.0, 36.0, -54.0, 45.0), (-5
 # ------------------------------------------------------------------ the waterfall: streaks down the gully, spray, the pool
 TOPZ = brink(FALL_X) - 1.0
 fall = bmesh.new()
-for k in range(11):                                                             # thin streaks, broken, fanning out as they fall
-    dx, w = rng.uniform(-1.0, 1.0), rng.uniform(0.35, 1.0)
-    z = TOPZ - rng.choice((0.0, 0.0, 3.0, 9.0, 20.0, 34.0))
+for k, dx in enumerate((-3.4, -1.9, -0.6, 0.7, 2.1, 3.3)):                       # separate streaks and veils, broken, the rock showing between
+    w = rng.uniform(0.3, 0.7)
+    z = TOPZ - rng.choice((0.0, 0.0, 4.0, 12.0))
     rows = []
     while z > PZ + 0.5:
-        if rows and rng.random() < 0.1:
+        if rows and rng.random() < 0.18:
             for (a0, a1), (b0, b1) in zip(rows, rows[1:]):
                 fall.faces.new((a0, a1, b1, b0))
             rows = []
-            z -= rng.uniform(3.0, 7.0)
+            z -= rng.uniform(4.0, 9.0)
             continue
         drop = (TOPZ - z) / (TOPZ - PZ)
-        x = FALL_X + dx * (1.0 + 3.5 * drop) + 0.6 * math.sin(z / 8.0 + k)
+        x = FALL_X + dx * (0.35 + 0.9 * drop) + 0.5 * math.sin(z / 8.0 + k)
         y = yface(x, z) - 2.2 - 5.0 * math.exp(-(TOPZ - z) / 14.0)
-        ww = w * (1.0 + 0.8 * drop)
+        ww = w * (1.0 + 1.6 * drop * (0.5 + 0.5 * math.sin(z / 6.0 + 2.0 * k)))
         rows.append((fall.verts.new(PL.p(x - ww / 2, y, z)), fall.verts.new(PL.p(x + ww / 2, y, z))))
         z -= 2.0
     for (a0, a1), (b0, b1) in zip(rows, rows[1:]):
@@ -412,6 +419,24 @@ for _ in range(600):
     n_rocks += 1
     if n_rocks >= 70:
         break
+for k in range(0, len(STREAM) - 3, 3):                                          # rocks in and along the stream
+    x, y = STREAM[k + 1][0] + rng.uniform(-2.5, 2.5), STREAM[k + 1][1] + rng.uniform(-2.5, 2.5)
+    if PL.r(x, y) > REACH - 8.0:
+        continue
+    r = rng.uniform(0.8, 2.0)
+    z = ground(x, y)
+    bmesh.ops.create_icosphere(ROCKS, subdivisions=1, radius=r * S, matrix=Matrix.Translation(PL.p(x, y, z + r * 0.1)) @ Matrix.Diagonal((1.0, 0.8, 0.55, 1.0)))
+n_rocks = 0
+for _ in range(900):                                                            # boulders on the clearings' knolls
+    x, y = rng.uniform(-REACH, REACH), rng.uniform(OY - REACH, OY - 10.0)
+    if PL.r(x, y) > REACH - 8.0 or y - FY(x) > -10.0 or WOODS[at(x, y)] > -0.45:
+        continue
+    r = rng.uniform(1.0, 3.0)
+    z = ground(x, y)
+    bmesh.ops.create_icosphere(ROCKS, subdivisions=1, radius=r * S, matrix=Matrix.Translation(PL.p(x, y, z + r * 0.15)) @ Matrix.Rotation(rng.uniform(0, 6.3), 4, 'Z') @ Matrix.Diagonal((1.2, 0.9, 0.6, 1.0)))
+    n_rocks += 1
+    if n_rocks >= 50:
+        break
 finish('tnBoulders', ROCKS, GRANITE, smooth_sides=False)
 
 # ------------------------------------------------------------------ blue pines, ragged layered crowns, on the slopes and the top
@@ -436,35 +461,39 @@ for _ in range(9000):
         continue
     d, fp = y - FY(x), fpos(x)
     front = d < -10.0
-    top = 22.0 < d < 70.0 and fp > 0.25
+    top = 22.0 < d < 80.0 and fp > 0.25
     side = 0.0 < d < 70.0 and fp < 0.25 and PL.r(x, y) < REACH - 10.0
     if not (front or top or side):
         continue
+    if WOODS[at(x, y)] < -0.05:                                                  # only in the woods, never the clearings
+        continue
     if float(line_dist(x, y, STREAM)) < 5.0 or float(line_dist(x, y, TRAIL)) < 3.5 or math.hypot(x - FALL_X, y - POOL_Y) < 12.0 or math.hypot(x - CX, y - CY) < 6.0:
         continue
-    if not room(x, y, 6.5 if front else 7.5):
+    if not room(x, y, 6.0 if front else 7.0):
         continue
-    PINES.append((x, y, rng.uniform(14.0, 22.0) if front else rng.uniform(10.0, 16.0)))
-    if len(PINES) >= 520:
+    PINES.append((x, y, rng.uniform(13.0, 23.0) if front else rng.uniform(10.0, 17.0)))
+    if len(PINES) >= 340:
         break
 for half, (name, colour, vary) in enumerate((('tnPineA', '#35573c', '#3e6244'), ('tnPineB', '#45673f', '#4e7247'))):
     mb = bpy.data.metaballs.new(name)
     mb.resolution = mb.render_resolution = 0.0022
     for x, y, h in PINES[half::2]:
         z = ground(x, y)
-        K.box('trunk', x - 0.25, y - 0.25, x + 0.25, y + 0.25, z - 0.3, z + h * 0.35)
-        n = rng.randint(4, 6)
-        w = h / 6.5
-        for k in range(n):
-            t = k / (n - 1)
+        K.box('trunk', x - 0.25, y - 0.25, x + 0.25, y + 0.25, z - 0.3, z + h * 0.45)
+        w = h / 5.5
+        for cz, cr, sz in ((0.95, 0.32, 1.6), (0.66, 0.5, 2.0)):                 # the leading shoot, the upright core
             el = mb.elements.new(type='ELLIPSOID')
-            el.co = PL.p(x + rng.uniform(-0.8, 0.8), y + rng.uniform(-0.8, 0.8), z + h * (0.3 + 0.6 * t))
-            el.radius = 1.6 * w * (1.15 - 0.75 * t) * rng.uniform(0.85, 1.15) * S
-            el.size_z = 0.42
-        el = mb.elements.new(type='ELLIPSOID')
-        el.co = PL.p(x, y, z + h * 0.96)
-        el.radius = 1.6 * w * 0.3 * S
-        el.size_z = 1.4
+            el.co = PL.p(x, y, z + h * cz)
+            el.radius = 1.6 * w * cr * S
+            el.size_z = sz
+        for _ in range(rng.randint(4, 7)):                                        # the drooping clumps of needles, at odd heights and sides
+            t = rng.uniform(0.25, 0.85)
+            az = rng.uniform(0.0, 6.283)
+            off = w * (1.05 - t) * rng.uniform(0.6, 1.0)
+            el = mb.elements.new(type='ELLIPSOID')
+            el.co = PL.p(x + off * math.cos(az), y + off * math.sin(az), z + h * t - 0.3 * w)
+            el.radius = 1.6 * w * (0.75 - 0.4 * t) * rng.uniform(0.8, 1.2) * S
+            el.size_z = 0.55
     mb.materials.append(material(name, colour, 0.85, vary=vary, vary_scale=300, bump=0.6, bump_scale=2000, emission=(colour, 0.12)))
     bpy.context.collection.objects.link(bpy.data.objects.new(name, mb))
 

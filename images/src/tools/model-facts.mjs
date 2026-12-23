@@ -351,6 +351,21 @@ export function shortText(extract) {
   return text.length > TEXT_MAX + 200 ? `${text.slice(0, TEXT_MAX).replace(/\s+\S*$/, '')}…` : text;
 }
 
+// The text without an unfinished sentence at its end: shortText splits at every full stop before
+// a capital, so it can stop after an abbreviation ("dedicated to St.", "the only U.S.") or on a
+// line that leads into a list ("are: Cima Piccola … (\"little peak\")"). Eight models' cards ended
+// that way until audit 3 (23 Dec 2026). A sentence ends in . ! ? or …, then any closing quotes or
+// brackets; landmark-facts.mjs uses it too.
+const SENTENCE_END = /[.!?…]["'”’)\]]*$/;
+const ABBREVIATION = /\b(?:St|Ste|Mt|No|Nos|Dr|Mr|Mrs|Ft|Rev|Jr|Sr|vs|etc|c|ca|[A-Z])\.$/;
+const unfinished = (sentence) =>
+  !SENTENCE_END.test(sentence) || ABBREVIATION.test(sentence) || (sentence.match(/\(/g) || []).length !== (sentence.match(/\)/g) || []).length;
+export function wholeSentences(text) {
+  const sentences = text.split(/(?<=[.!?])\s+(?=[A-Z“"‘'(])/);
+  while (sentences.length && unfinished(sentences.at(-1))) sentences.pop();
+  return sentences.join(' ');
+}
+
 export function factsOf(entity) {
   const built = values(entity, 'P571').map(whenWords).find(Boolean) || values(entity, 'P1619').map(whenWords).find(Boolean) || null;
   const height = values(entity, 'P2048').map(metres).find(Boolean) || null;
@@ -424,7 +439,7 @@ async function main() {
   const report = [];
   for (const model of models) {
     const page = chosen.get(model.id);
-    const text = page && texts.get(page.title) ? shortText(texts.get(page.title)) : '';
+    const text = page && texts.get(page.title) ? wholeSentences(shortText(texts.get(page.title))) : '';
     if (!page || !text) {
       report.push(`NONE      ${model.id}  (${model.name})`);
       continue;

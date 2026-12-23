@@ -95,6 +95,14 @@ def lake_at(X, Y):
     return float(sample(SD, X, Y))
 
 
+def shore_y(x):
+    """Where the near shore runs at `x`: the first point coming in from the front that is lake."""
+    for y in np.arange(-37.0, 10.0, 0.1):
+        if lake_at(x, y) > 0.0:
+            return float(y)
+    return 0.0
+
+
 class Nodes:
     """Shorthand for building a material's nodes."""
 
@@ -425,13 +433,27 @@ def islet(cx, cy, r0, hr, seed):
             crown(x, y, hr + 7.0, 2.6, lr.choice(range(len(CANOPY))), flat=0.6)
 
 
+def fits(cx, cy, r0):
+    """An islet fits where open water runs all round it, clear of the shore, the others and the edge."""
+    if PL.r(cx, cy) + r0 + 1.6 > PL.reach - 0.5 or any(math.hypot(cx - px, cy - py) < r0 + pr + 1.5 for px, py, pr in placed):
+        return False
+    return all(lake_at(cx + (r0 + 1.6) * math.cos(t), cy + (r0 + 1.6) * math.sin(t)) > 0.6 for t in np.linspace(0, 2 * math.pi, 24, endpoint=False))
+
+
 for n_, (cx, cy, r0, hr) in enumerate(ISLETS):
-    ok = all(lake_at(cx + (r0 + 1.6) * math.cos(t), cy + (r0 + 1.6) * math.sin(t)) > 0.6 for t in np.linspace(0, 2 * math.pi, 24, endpoint=False))
-    if not ok or PL.r(cx, cy) + r0 + 1.6 > PL.reach - 0.5:
+    for step in range(8):                         # where the shore comes too near, drawn in towards the lake's middle and a little smaller
+        if fits(cx, cy, r0):
+            break
+        dx, dy = 0.0 - cx, 10.0 - cy
+        dn = math.hypot(dx, dy) or 1.0
+        cx, cy = cx + 1.5 * dx / dn, cy + 1.5 * dy / dn
+        r0 = max(1.0, 0.9 * r0)
+    else:
         print('ISLET SKIPPED', n_, cx, cy, r0)
         continue
     placed.append((cx, cy, r0))
     islet(cx, cy, r0, hr, n_ + 11)
+print('ISLETS', len(placed))
 ob_isle = finish('erIslets', isle_bm, ISLET_ROCK, smooth_all=True)
 
 # ------------------------------------------------------------------ the rainforest on the rim, leaning out over the lake at the shore
@@ -529,9 +551,9 @@ def coconut(x, y, h, lean, a_lean, seed):
         NUTS.append((PL.p(tx + 0.28 * math.cos(a), ty + 0.28 * math.sin(a), z0 + h - 0.3), 0.17 * S, 1.0))
 
 
-for n_, (x, y, h, lean, a) in enumerate(((4.5, -22.5, 8.0, 1.6, 2.3), (16.0, -21.5, 9.0, 1.8, 1.2), (20.5, -28.0, 7.5, 1.2, 0.6),
-                                          (6.5, -31.5, 8.5, 1.4, 2.8), (13.0, -24.0, 6.5, 1.0, 1.9))):
-    coconut(x, y, h, lean, a, n_ + 3)
+for n_, (x, d, h, lean, a) in enumerate(((3.8, 2.6, 8.0, 1.6, 2.3), (16.0, 3.2, 9.0, 1.8, 1.2), (20.5, 9.0, 7.5, 1.2, 0.6),
+                                          (6.5, 9.5, 8.5, 1.4, 2.8), (13.0, 5.0, 6.5, 1.0, 1.9))):
+    coconut(x, shore_y(x) - d, h, lean, a, n_ + 3)
 for n_, (mat_, bm_f) in enumerate(zip(FROND_MATS, FRONDS)):
     finish(f'erFronds{n_}', bm_f, mat_, smooth_all=True)
 blob_cloud('erNuts', material('erNut', '#6e6a2e', 0.7), NUTS, subdivisions=1)
@@ -617,8 +639,10 @@ def canoe(x, y, a, length, z_water, beached=False):
         K.turned_box('boom', bx - off * sa, by + off * ca, 0.07, 0.07, fz, z_water + 0.36, a)
 
 
-canoe(-3.5, -11.5, 0.5, 5.4, LEVEL)
-CBX, CBY = 9.0, -21.3
+PCX, PCY, PCA = -7.0, -14.0, 0.5
+canoe(PCX, PCY, PCA, 5.4, LEVEL)
+CBX = 9.0
+CBY = shore_y(CBX) - 1.8
 canoe(CBX, CBY, 0.15, 5.0, ground(CBX, CBY) + 0.12, beached=True)
 
 for n_, (mat_, blobs) in enumerate(zip(CANOPY, crowns)):
@@ -629,9 +653,10 @@ K.build({'floor': limestone('erFloorStone', -0.5, 0.5), 'wall': WALL, 'post': ma
          'boom': material('erBoom', '#9a8462', 0.8)}, 'er')
 
 # ------------------------------------------------------------------ the people: two paddling on the lake, the village by its houses
-ca_, sa_ = math.cos(0.5), math.sin(0.5)
-spots = [(-3.5 - 1.3 * ca_, -11.5 - 1.3 * sa_, LEVEL - 0.3), (-3.5 + 1.2 * ca_, -11.5 + 1.2 * sa_, LEVEL - 0.3)]
-spots += [(x, y, ground(x, y)) for x, y in ((8.2, -26.5), (11.0, -25.8), (14.0, -23.5), (7.0, -22.5), (17.5, -25.2), (10.5, -22.6))]
+ca_, sa_ = math.cos(PCA), math.sin(PCA)
+spots = [(PCX - 1.3 * ca_, PCY - 1.3 * sa_, LEVEL - 0.3), (PCX + 1.2 * ca_, PCY + 1.2 * sa_, LEVEL - 0.3)]
+spots += [(x, y, ground(x, y)) for x, y in ((8.2, -26.5), (11.0, -25.8), (14.0, -23.5), (17.5, -25.2))]
+spots += [(x, shore_y(x) - d, ground(x, shore_y(x) - d)) for x, d in ((7.0, 1.2), (11.2, 1.6))]
 K.people(spots, PL.people_scale(1.5), seed=161033)
 
 R = Matrix.Rotation(math.radians(-32.0), 4, 'Z')  # the near shore and the village to the viewer

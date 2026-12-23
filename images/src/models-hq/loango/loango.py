@@ -241,7 +241,7 @@ def savanna(X, Y):
 def H(X, Y):
     e = Y - shore(X)
     if e < 0.0:
-        h = max(BED, 0.075 * e - 0.003 * e * e)
+        h = max(BED, 0.18 * e - 0.01 * e * e)
     else:
         fe = edge_e(X)
         h = 0.85 * (1.0 - math.exp(-e / 4.5)) + 0.4 * sst(fe - 1.0, fe + 3.0, e) + 0.22 * noise.noise((X / 4.0, Y / 4.0, 7.0)) * sst(fe - 1.0, fe + 3.0, e)
@@ -341,13 +341,13 @@ def elephant(name, x, y, h, sc, stride, trunk):
     ears, thin tusks pointing down; mid-stride, its trunk hanging or swinging forward."""
     zb = H(x, y) - 0.05
     at = frame(x, y, h)
-    up = lambda f, l, z: at(f, l, zb / sc + z)
+    up = lambda f, l, z: at(f, l, zb + z)
     body(name + 'Body', M['loEle'], up, ((-1.62, 0.25, 0.32, 1.95), (-1.5, 0.72, 0.8, 1.95), (-1.0, 0.95, 0.98, 1.98), (-0.25, 1.0, 1.04, 2.02),
                                          (0.5, 0.97, 1.02, 2.08), (1.1, 0.84, 0.93, 2.15), (1.48, 0.6, 0.72, 2.25), (1.66, 0.25, 0.36, 2.3)), sc)
     blob_cloud(name + 'Head', M['loEle'], [(up(sc * 1.95, 0.0, sc * 2.45), 0.7 * sc * S, 1.08), (up(sc * 2.15, 0.0, sc * 2.78), 0.5 * sc * S, 0.9),
                                             (up(sc * 2.35, 0.0, sc * 2.1), 0.42 * sc * S, 1.15)], subdivisions=3)
     for s in (-1.0, 1.0):
-        ea = h + s * 0.45                                         # the round ears, held a little out from the head
+        ea = h - s * 0.4                                          # the round ears, held a little out from the head
         nx, ny = -math.sin(ea) * s, math.cos(ea) * s
         ex, ey = x + math.cos(h) * sc * 1.72 - math.sin(h) * s * sc * 0.6, y + math.sin(h) * sc * 1.72 + math.cos(h) * s * sc * 0.6
         prof = [(s * sc * (0.3 + 0.58 * math.cos(2 * math.pi * k / 18) - 0.12 * max(0.0, -math.sin(2 * math.pi * k / 18))),
@@ -379,7 +379,7 @@ for k, (x, y, h, sc, stride, trunk) in enumerate(ELEPHANTS):
 def hippo(name, x, y, h, sc, zb):
     """A hippo: its barrel body, its great head with the broad muzzle, the small ears and eyes on top."""
     at = frame(x, y, h)
-    up = lambda f, l, z: at(f, l, zb / sc + z)
+    up = lambda f, l, z: at(f, l, zb + z)
     body(name + 'Body', M['loHippo'], up, ((-1.65, 0.3, 0.32, 1.0), (-1.45, 0.72, 0.66, 1.02), (-0.9, 0.95, 0.82, 1.06), (-0.1, 1.0, 0.86, 1.08),
                                            (0.7, 0.94, 0.8, 1.12), (1.25, 0.72, 0.66, 1.18), (1.6, 0.52, 0.52, 1.24)), sc)
     body(name + 'Head', M['loHippo'], up, ((1.5, 0.52, 0.5, 1.25), (1.9, 0.5, 0.45, 1.3), (2.2, 0.44, 0.37, 1.2), (2.45, 0.54, 0.4, 1.05),
@@ -395,7 +395,7 @@ def hippo(name, x, y, h, sc, zb):
             limb(f'{name}Leg{s}{fl}', M['loHippo'], [up(sc * fl, s * sc * 0.55, -0.6), up(sc * fl, s * sc * 0.55, sc * 0.9)], [0.3 * sc, 0.34 * sc])
 
 
-HIPPOS = ((3.2, shore(3.2) - 0.9, 2.45, 1.3, -0.1), (6.8, shore(6.8) - 4.3, 2.95, 1.25, -1.55), (-1.6, shore(-1.6) - 4.9, 0.4, 1.15, -1.5))
+HIPPOS = ((3.2, shore(3.2) - 0.9, 2.45, 1.3, -0.25), (6.8, shore(6.8) - 4.3, 2.95, 1.25, -1.6), (-1.6, shore(-1.6) - 4.9, 0.4, 1.15, -1.65))
 for k, (x, y, h, sc, zb) in enumerate(HIPPOS):
     hippo(f'hippo{k}', x, y, h, sc, zb)
 
@@ -406,7 +406,7 @@ def buffalo(name, x, y, h, sc, graze):
     the pale tufts on its ears."""
     zb = H(x, y) - 0.05
     at = frame(x, y, h)
-    up = lambda f, l, z: at(f, l, zb / sc + z)
+    up = lambda f, l, z: at(f, l, zb + z)
     body(name + 'Body', M['loBuff'], up, ((-0.95, 0.12, 0.16, 1.05), (-0.85, 0.3, 0.36, 1.05), (-0.4, 0.4, 0.44, 1.06), (0.2, 0.42, 0.48, 1.1),
                                           (0.6, 0.38, 0.46, 1.16), (0.85, 0.26, 0.33, 1.16)), sc)
     hz = 0.38 if graze else 1.05
@@ -557,7 +557,7 @@ def in_forest(X, Y, margin):
 
 
 TREES = []
-EMERGENTS = ((-6.0, 9.5, 13.5, 4.4, 2), (4.5, 12.5, 13.0, 4.2, 3), (-14.5, 9.0, 12.5, 3.8, 4))
+EMERGENTS = ((-6.0, 9.5, 13.5, 4.4, 2), (4.5, 12.5, 13.0, 4.2, 3), (-12.0, 8.5, 12.5, 3.8, 4))
 for X, Y, h, r, m in EMERGENTS:                                  # a few giants standing out above the canopy, broad flat crowns
     z0 = H(X, Y)
     bole(X, Y, z0, z0 + h - 1.6, 0.6, 0.35)
@@ -572,7 +572,7 @@ for cx, cy, m in clumps:
     for _ in range(60):
         X, Y = cx + rng.uniform(-4.5, 4.5), cy + rng.uniform(-4.5, 4.5)
         r = rng.uniform(2.6, 3.5)
-        if not in_forest(X, Y, 0.3) or PL.r(X, Y) + 1.05 * r > PL.reach - 0.4 or any(math.hypot(X - tx, Y - ty) < 0.7 * (r + tr) for tx, ty, tr in TREES):
+        if not in_forest(X, Y, 0.3) or PL.r(X, Y) + 1.15 * r > PL.reach - 0.4 or any(math.hypot(X - tx, Y - ty) < 0.7 * (r + tr) for tx, ty, tr in TREES):
             continue
         TREES.append((X, Y, r))
         depth = Y - shore(X) - edge_e(X)
@@ -584,7 +584,7 @@ for cx, cy, m in clumps:
 for _ in range(6000):                                             # and the gaps between the clumps filled
     X, Y = rng.uniform(-19.0, 12.0), rng.uniform(-6.0, 19.0)
     r = rng.uniform(2.4, 3.2)
-    if len(TREES) > 60 or not in_forest(X, Y, 0.3) or PL.r(X, Y) + 1.05 * r > PL.reach - 0.4 \
+    if len(TREES) > 60 or not in_forest(X, Y, 0.3) or PL.r(X, Y) + 1.15 * r > PL.reach - 0.4 \
             or any(math.hypot(X - tx, Y - ty) < 0.75 * (r + tr) for tx, ty, tr in TREES):
         continue
     TREES.append((X, Y, r))
@@ -593,7 +593,7 @@ for _ in range(6000):                                             # and the gaps
     z0 = H(X, Y)
     bole(X, Y, z0, z0 + h - 0.9 * r, 0.3, 0.2)
     crown(X, Y, z0 + h, r, near[2])
-for X, Y, r in ((15.6, 5.6, 2.3), (17.4, 3.2, 2.0), (12.6, 9.4, 2.2)):   # a few trees on the savanna by the lagoon
+for X, Y, r in ((15.2, 6.0, 2.2), (13.4, 4.4, 1.8)):   # a few trees on the savanna by the lagoon
     z0 = H(X, Y)
     bole(X, Y, z0, z0 + 6.5 - 0.9 * r, 0.26, 0.17)
     crown(X, Y, z0 + 6.5, r, 2, flat=0.7)
@@ -608,7 +608,7 @@ for _ in range(8000):                                             # the thicket 
     Y = shore(X) + e
     r = rng.uniform(1.1, 1.7)
     if len(thicket) > 90 or PL.r(X, Y) + r > PL.reach - 0.3 or grid(CD, X, Y, 99.0) < 2.6 or noise.noise((X / 4.0, 0.5, 13.0)) < -0.25 \
-            or any(math.hypot(X - ex - (0.0), Y - ey) < 2.4 * sc for ex, ey, _, sc, _, _ in ELEPHANTS[2:]) \
+            or any(math.hypot(X - ex, Y - ey) < 2.4 * sc for ex, ey, _, sc, _, _ in ELEPHANTS[2:]) \
             or any(math.hypot(X - tx, Y - ty) < 0.8 * (r + tr) for tx, ty, tr in thicket):
         continue
     thicket.append((X, Y, r))

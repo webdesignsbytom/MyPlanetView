@@ -23,9 +23,14 @@ describe('the landmark models’ facts', () => {
       expect(facts.article.trim().length, id).toBeGreaterThan(0);
       expect(typeof facts.text, id).toBe('string');
       expect(facts.text.length, id).toBeGreaterThan(40);
-      // Whole sentences: it starts with a capital or a digit and ends with a full stop (or a quote after one)
+      // Whole sentences (images/src/tools/model-facts.mjs wholeSentences): it starts with a capital
+      // or a digit and ends with . ! ? or …, then any closing quotes or brackets; never on an
+      // abbreviation's full stop ("dedicated to St.", "the only U.S."), which ended eight cards
+      // mid-sentence until audit 3
       expect(facts.text, id).toMatch(/^["'“‘(]?[\p{Lu}\d]/u);
-      expect(facts.text, id).toMatch(/[.!?]["'”’)]?$/);
+      expect(facts.text, id).toMatch(/[.!?…]["'”’)\]]*$/);
+      expect(facts.text, id).not.toMatch(/\b(?:St|Ste|Mt|No|Nos|Dr|Mr|Mrs|Ft|Rev|Jr|Sr|vs|etc|c|ca|[A-Z])\.$/);
+      expect((facts.text.match(/\(/g) || []).length, id).toBe((facts.text.match(/\)/g) || []).length);
       expect(facts.text, id).not.toMatch(/\s{2,}|\[\d+\]/);
     }
   });
@@ -34,7 +39,8 @@ describe('the landmark models’ facts', () => {
     for (const [id, facts] of entries) {
       if ('built' in facts) {
         expect(typeof facts.built, id).toBe('string');
-        expect(facts.built, id).toMatch(/^(AD )?\d{1,4}( BC)?$|^\d{1,2}(st|nd|rd|th) (century|millennium)( BC)?$/);
+        // "1843", "AD 648", "19 BC", "700s BC", "13th century", "21st century BC"
+        expect(facts.built, id).toMatch(/^(AD )?\d{1,4}s?( BC)?$|^\d{1,2}(st|nd|rd|th) (century|millennium)( BC)?$/);
       }
       for (const key of ['height', 'elevation']) {
         if (key in facts) {

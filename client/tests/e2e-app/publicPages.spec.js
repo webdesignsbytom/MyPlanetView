@@ -645,6 +645,10 @@ test.describe('Public pages', () => {
   test('the footer’s links and a guide’s trail are 24 px tall at least', { tag: '@phone' }, async ({ page }) => {
     const height = async (locator) => (await locator.boundingBox()).height;
     await page.goto('/countries/germany');
+    // Germany's top takes another arrangement of its stamps than Cambodia's (23 Dec 2026, the user's
+    // wish: no pattern from guide to guide): the brown postmark on the photo's lower left corner
+    await expect(page.locator('[data-guide-postmark]')).toHaveClass(/postmark-brown/);
+    await expect(page.locator('[data-guide-postmark]')).toBeVisible();
     const footer = page.getByRole('contentinfo');
     expect(await height(footer.getByRole('button', { name: 'Cookie settings' }))).toBeGreaterThanOrEqual(24);
     expect(await height(footer.getByRole('link', { name: /^Email / }))).toBeGreaterThanOrEqual(24);
