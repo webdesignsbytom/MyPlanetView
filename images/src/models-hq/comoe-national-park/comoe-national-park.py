@@ -1,6 +1,6 @@
 # Comoé National Park, Côte d'Ivoire, in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres
 # and kept low, as a museum model of West Africa's great Sudanian savanna on the Comoé River: the broad river
-# winding across the tile between narrow sand banks, a dark ribbon of gallery forest along both its banks; the
+# meandering across the tile in wide bends between narrow sand banks, a dark ribbon of gallery forest along both its banks; the
 # golden savanna opening out either side, grouped stands of shea and other savanna trees across it; two bare granite
 # inselbergs rising from the grass at the back; hippos in the river, a herd of Buffon's kob grazing on the near
 # savanna, a pair of elephants walking down towards the water, two rangers watching from the grass.
@@ -21,7 +21,7 @@ PL = Plan(0.05)
 S = PL.S
 rng = random.Random(1968)                           # the year the park was made
 LEVEL = -0.025                                      # the river's surface, tile units above G
-RIVER = [(1.7, 0.24), (0.8, 0.02), (0.0, 0.1), (-0.8, -0.08), (-1.7, 0.08)]       # tile units, upstream first
+RIVER = [(1.7, 0.35), (0.9, -0.05), (0.3, 0.3), (-0.35, -0.12), (-0.95, 0.25), (-1.7, 0.0)]   # tile units, upstream first
 
 
 def line_y(pts, x):
@@ -44,10 +44,10 @@ BELLY = material('coBelly', '#ece4d2', 0.8)
 HORN = material('coHorn', '#3a3129', 0.6)
 
 # ------------------------------------------------------------------ the ground: the savanna, the inselbergs, the river
-land = Land(grass=('#a29c52', '#aca55a'), earth='#8a6e4c')
-mountain(land, (-0.68, 0.78), 0.3, 0.32, seed=3, snowline=5.0, ribs=4, rock=('#7a7368', '#857d71'), scree='#7a7368')
-mountain(land, (0.72, 0.84), 0.24, 0.24, seed=8, snowline=5.0, ribs=4, rock=('#7a7368', '#857d71'), scree='#7a7368')
-riv = meander_river(land, RIVER, width=0.18, level=LEVEL, wiggle=0.4, seed=5, bar='sand', reeds=160, riffles=1, colour='#5e7a68', reed_h=0.07)
+land = Land(grass=('#a99d56', '#b3a65e'), earth='#8a6e4c')
+mountain(land, (-0.68, 0.78), 0.3, 0.22, seed=3, snowline=5.0, ribs=3, rock=('#7a7368', '#857d71'), scree='#7a7368')
+mountain(land, (0.72, 0.84), 0.24, 0.17, seed=8, snowline=5.0, ribs=3, rock=('#7a7368', '#857d71'), scree='#7a7368')
+riv = meander_river(land, RIVER, width=0.18, level=LEVEL, wiggle=0.6, seed=5, bar='sand', reeds=160, riffles=1, colour='#5e7a68', reed_h=0.07)
 land.build()
 K = Kit(PL)
 
@@ -151,36 +151,45 @@ def kob(x0, y0, a, s, graze):
 
 
 # ------------------------------------------------------------------ the layout, tile units: kept clear before the wood and the grass
-KOBS = [(-0.45 + 0.25 * math.cos(2.4 * k) * (0.4 + 0.6 * (k % 3) / 2) + rng.uniform(-0.03, 0.03), -0.6 + 0.13 * math.sin(2.4 * k) + rng.uniform(-0.03, 0.03)) for k in range(9)]
-ELES = [(0.36, -0.5), (0.6, -0.6)]
-RANGERS = [(0.86, -0.86), (0.94, -0.82)]
-for (tx, ty), tr in [(e, 0.16) for e in ELES] + [(k, 0.06) for k in KOBS] + [(p, 0.03) for p in RANGERS]:
+KOBS = [(-0.45 + 0.32 * math.cos(2.4 * k) * (0.4 + 0.6 * (k % 3) / 2) + rng.uniform(-0.03, 0.03), -0.66 + 0.17 * math.sin(2.4 * k) + rng.uniform(-0.03, 0.03)) for k in range(9)]
+ELES = [(0.32, -0.5), (0.64, -0.62)]
+RANGERS = [(0.9, -0.9), (0.98, -0.85)]
+for (tx, ty), tr in [(e, 0.22) for e in ELES] + [(k, 0.08) for k in KOBS] + [(p, 0.03) for p in RANGERS]:
     land.occupy(tx, ty, tr)
 
 
 # ------------------------------------------------------------------ the gallery forest along both banks, the savanna's stands of trees, the tall grass
 def gallery(x, y):
-    """Above 0 in the gallery forest: a band along both banks of the river; the river keeps its own banks clear."""
-    return min(1.0 - math.hypot(x, y) / (PL.reach * S), (0.4 - abs(y - line_y(RIVER, x))) / 0.08)
+    """Above 0 in the gallery forest: a broad band along the far bank; the river keeps its own bank clear."""
+    d = y - line_y(RIVER, x)
+    return min(1.0 - math.hypot(x, y) / (PL.reach * S), (0.45 - d) / 0.08, (d - 0.08) / 0.06)
+
+
+def fringe(x, y):
+    """The near bank's low, sparse fringe, set back from the water so the river shows over it."""
+    d = line_y(RIVER, x) - y
+    return min(1.0 - math.hypot(x, y) / (PL.reach * S), (0.34 - d) / 0.06, (d - 0.2) / 0.05)
 
 
 def savanna(x, y):
-    return -gallery(x, y) - 0.1
+    return -max(gallery(x, y), fringe(x, y)) - 0.1
 
 
 wood(land, gallery, kind='broadleaf', size=0.11, density=0.3, cap=12, gaps=0.6, edge=0.1, seed=11, colours=('#4a7a37', '#55843d', '#43703a'))
 wood(land, gallery, kind='broadleaf', size=0.075, density=1.6, cap=300, gaps=0.06, edge=0.1, seed=12, colours=('#2e5929', '#39642f', '#335e2c'))
 wood(land, gallery, kind='broadleaf', size=0.065, density=1.4, cap=160, gaps=0.06, edge=0.1, seed=16, colours=('#355f2d', '#406a33', '#2e5929'))   # filling the thin stands
-for k, area in enumerate(((-1.05, -0.55, 0.17), (1.0, -0.5, 0.15), (-0.25, 0.66, 0.15), (1.12, 0.48, 0.13), (-1.18, 0.42, 0.13), (0.1, -1.05, 0.12))):
+wood(land, fringe, kind='broadleaf', size=0.05, density=0.6, cap=30, gaps=0.3, edge=0.1, seed=17, colours=('#3d6a31', '#47733a', '#365f2d'))
+for k, area in enumerate(((-1.05, -0.55, 0.17), (1.0, -0.5, 0.15), (-0.25, 0.7, 0.14), (1.12, 0.48, 0.13), (-1.18, 0.42, 0.13), (0.1, -1.05, 0.12),
+                          (-0.75, -1.0, 0.12), (0.45, 0.78, 0.12))):
     wood(land, area, kind='broadleaf', size=0.06, density=1.0, cap=9, gaps=0.2, edge=0.1, seed=20 + k, colours=('#5d7a37', '#66833c', '#557033'))   # shea and savanna trees in stands
-grass_drifts(land, savanna, size=0.05, cap=650, seed=15, density=1.1, colours=('#c2a95d', '#b09a52', '#9c9b4f'))
+grass_drifts(land, savanna, size=0.07, cap=2000, seed=15, density=2.2, colours=('#c2a95d', '#b09a52', '#9c9b4f'))
 
 # ------------------------------------------------------------------ the animals, the rangers
 for k, (x, y) in enumerate(ELES):
-    elephant(x / S, y / S, math.radians(75.0 + 20.0 * k), 1.0 - 0.15 * k)
+    elephant(x / S, y / S, math.radians(75.0 + 20.0 * k), 1.5 - 0.2 * k)
 for k, (x, y) in enumerate(KOBS):
-    kob(x / S, y / S, rng.uniform(-0.4, 0.4) + math.pi * (k % 2), 1.1, min(1, k % 3))
-for tx, ty in ((-0.35, 0.0), (-0.5, -0.02), (0.25, 0.06), (0.42, 0.04)):
+    kob(x / S, y / S, rng.uniform(-0.4, 0.4) + math.pi * (k % 2), 1.65, min(1, k % 3))
+for tx, ty in ((-0.1, 0.12), (0.05, 0.2), (0.6, 0.1), (0.72, 0.02)):
     hx, hy, ha = in_river(tx, ty)
     hippo(hx / S, hy / S, ha + rng.uniform(-0.6, 0.6), 1.0)
 SPOTS = [(x / S, y / S, gz(x / S, y / S)) for x, y in RANGERS]

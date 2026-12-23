@@ -25,9 +25,10 @@ LEVEL = -0.02                                       # the lagoon's surface, tile
 ZW = LEVEL / S                                      # the same in metres
 WATER_COLOUR = '#3fabb0'
 PX, PY = -13.0, 10.0                                # the Castillo
-TWX, TWY = 0.0, 6.5                                 # the lookout tower
-PATH = [(-7.5, 7.5), (-3.5, 4.2), (0.5, 2.2), (3.2, -0.8), (5.5, -5.0)]
-RUINS = [(-20.0, 4.0, 8.0, 6.0), (-2.0, 20.0, 7.0, 5.5)]
+TWX, TWY = 2.5, 7.5                                 # the lookout tower
+PATH = [(-3.5, 7.0), (-1.0, 4.0), (1.5, 1.5), (3.2, -0.8), (5.5, -5.0)]
+RUINS = [(-25.0, -1.0, 8.0, 6.0), (-1.0, 21.0, 7.0, 5.5)]
+CS = 1.2                                            # the Castillo drawn 1.2 times its size, to lead the tile
 
 
 def smooth(t):
@@ -41,7 +42,7 @@ def shore(x):
 
 
 # the mangrove islets: centre, half-lengths, seed
-ISLES = [(10.0, -20.0, 5.0, 3.4, 1.0), (24.0, -10.0, 4.4, 3.2, 2.0), (-10.0, -26.0, 4.0, 2.8, 3.0)]
+ISLES = [(10.0, -20.0, 5.0, 3.4, 1.0), (24.0, -10.0, 4.4, 3.2, 2.0), (-10.0, -26.0, 4.0, 2.8, 3.0), (8.0, -30.0, 3.6, 2.4, 4.0)]
 
 
 def isle_f(x, y, isle):
@@ -82,6 +83,7 @@ class Lagoon:
         self.i_side = land_.mat(material('skWaterSide', sc._shade(WATER_COLOUR, 0.85), 0.75))
         self.i_bed = land_.mat(material('skBed', '#c9c2a0', 0.9, vary='#bdb594', vary_scale=30.0))
         self.i_marl = land_.mat(material('skMarl', '#d9cfae', 0.92, vary='#cec3a0', vary_scale=40.0, bump=0.25, bump_scale=420.0))
+        self.i_mud = land_.mat(material('skMud', '#5b5040', 0.9, vary='#51473a', vary_scale=40.0, bump=0.4, bump_scale=500.0))
 
     def shape(self, x, y, z):
         return z
@@ -91,7 +93,11 @@ class Lagoon:
         if z < LEVEL + (0.004 if rim else 0.002):
             return self.i_side if rim else self.i_bed
         if not rim and z < LEVEL + 0.35 * S:
-            return self.i_marl
+            X, Y = x / S, y / S
+            if main_f(X, Y) >= max(isle_f(X, Y, i) for i in ISLES):
+                return self.i_marl                     # the pale marl beach of the main shore
+            if z < LEVEL + 0.15 * S:
+                return self.i_mud                      # the islets' narrow fringe of mud among the mangrove roots
         return None
 
     def clear(self, x, y, r):
@@ -173,24 +179,23 @@ def chamfered(x, y, w, d, c):
 
 
 # ------------------------------------------------------------------ the Castillo of Muyil
-z0 = gz(PX, PY, 7.5)
+z0 = gz(PX, PY, 7.5 * CS)
 z = z0 - 0.6
 for w, h in ((13.0, 2.0), (11.6, 1.8), (10.2, 1.8), (8.8, 1.7), (7.4, 1.6), (6.2, 1.4), (5.2, 1.2)):
-    K.solid('lime', chamfered(PX, PY, w, w, 0.2 * w), z, z + h)
-    K.solid('limeDark', chamfered(PX, PY, w + 0.25, w + 0.25, 0.2 * w), z + h - 0.3, z + h)
-    z += h
+    K.solid('lime', chamfered(PX, PY, CS * w, CS * w, 0.2 * CS * w), z, z + CS * h)
+    z += CS * h
 ZT = z
-K.prism_x('lime', PX - 1.7, PX + 1.7, [(PY - 8.3, z0 - 0.6), (PY - 2.4, ZT), (PY - 2.4, z0 - 0.6)])          # the stair up the front
-for i in range(22):
-    t = (i + 1) / 22
-    yy, zz = PY - 8.3 + 5.9 * t, z0 - 0.6 + (ZT - z0 + 0.6) * t
-    K.box('limeDark', PX - 1.55, yy - 0.28, PX + 1.55, yy, zz - 0.12, zz + 0.04)
-K.box('lime', PX - 2.2, PY - 1.8, PX + 2.2, PY + 1.8, ZT, ZT + 2.4)                                        # the temple on top
-K.opening('dark', PX, PY - 1.8, ZT, 1.0, 1.7, 0.0, -1.0, 'rect', 0.3)
-K.box('limeDark', PX - 2.4, PY - 2.0, PX + 2.4, PY + 2.0, ZT + 2.4, ZT + 2.8)
-cylinder('castilloTurret', LIME, 0.9 * S, 1.3 * S, PL.p(PX, PY + 0.3, ZT + 2.8), segs=16)
-land.occupy(PX * S, PY * S, 7.0 * S)
-SPOTS += [(PX - 1.5, PY - 10.0, gz(PX - 1.5, PY - 10.0)), (PX + 2.2, PY - 10.2, gz(PX + 2.2, PY - 10.2))]
+K.prism_x('lime', PX - 1.7 * CS, PX + 1.7 * CS, [(PY - 8.3 * CS, z0 - 0.6), (PY - 2.4 * CS, ZT), (PY - 2.4 * CS, z0 - 0.6)])   # the stair
+for i in range(24):
+    t = (i + 1) / 24
+    yy, zz = PY - 8.3 * CS + 5.9 * CS * t, z0 - 0.6 + (ZT - z0 + 0.6) * t
+    K.box('limeDark', PX - 1.55 * CS, yy - 0.3, PX + 1.55 * CS, yy, zz - 0.14, zz + 0.04)
+K.box('lime', PX - 2.2 * CS, PY - 1.8 * CS, PX + 2.2 * CS, PY + 1.8 * CS, ZT, ZT + 2.4 * CS)                 # the temple on top
+K.opening('dark', PX, PY - 1.8 * CS, ZT, CS, 1.7 * CS, 0.0, -1.0, 'rect', 0.3)
+K.box('limeDark', PX - 2.4 * CS, PY - 2.0 * CS, PX + 2.4 * CS, PY + 2.0 * CS, ZT + 2.4 * CS, ZT + 2.8 * CS)
+cylinder('castilloTurret', LIME, 0.9 * CS * S, 1.3 * CS * S, PL.p(PX, PY + 0.3 * CS, ZT + 2.8 * CS), segs=16)
+land.occupy(PX * S, PY * S, 8.5 * S)
+SPOTS += [(PX - 1.5, PY - 11.2, gz(PX - 1.5, PY - 11.2)), (PX + 2.6, PY - 11.6, gz(PX + 2.6, PY - 11.6))]
 
 # low ruined platforms round the plaza, the stumps of their rooms' walls
 for rx, ry, w, d in RUINS:
@@ -226,7 +231,7 @@ for (ax, ay), (bx, by) in zip(PATH, PATH[1:]):
                 px, py = local(x, y, a, 0.0, 0.75 * s)
                 K.box('deck', px - 0.09, py - 0.09, px + 0.09, py + 0.09, min(gz(px, py), ZW) - 0.4, zd + 0.9)
         land.occupy(x * S, y * S, 1.4 * S)
-SPOTS += [(-2.0, 3.4, max(gz(-2.0, 3.4), ZW) + 0.9), (4.6, -3.4, ZW + 0.9)]
+SPOTS += [(-0.5, 3.5, max(gz(-0.5, 3.5), ZW) + 0.9), (4.6, -3.4, ZW + 0.9)]
 
 zt = gz(TWX, TWY, 2.6)
 for cx in (-1.7, 1.7):
@@ -278,7 +283,7 @@ def lancha(name, x, y, a, zb, riders):
 
 
 lancha('lanchaCanal', 13.0, -9.5, 1.95, ZW, 4)
-lancha('lanchaLagoon', -1.0, -15.0, 0.15, ZW, 5)
+lancha('lanchaLagoon', 0.0, -22.0, 0.15, ZW, 5)
 
 # ------------------------------------------------------------------ egrets, a heron, a crocodile on the bank
 NECKS = []
@@ -317,7 +322,7 @@ blob_cloud('crocodile', CROC, [(PL.p(*local(CX, CY, 0.25, u, 0.0), gz(CX, CY) + 
 land.occupy(CX * S, CY * S, 2.0 * S)
 
 # ------------------------------------------------------------------ chit palms, the forest, the mangroves, the sawgrass
-for x, y in ((-20.0, 12.0), (-4.0, 12.0), (-9.0, 1.0), (-22.0, -4.0), (5.5, 4.0), (-15.0, 22.0)):
+for x, y in ((-23.0, 13.0), (-2.5, 13.5), (-6.0, -1.0), (-19.0, -5.0), (7.0, 3.0), (-15.0, 23.0)):
     zp = gz(x, y, 0.6)
     K.palm(x, y, rng.uniform(6.5, 8.5), zp, name=f'chit{int(x)}_{int(y)}')
     land.occupy(x * S, y * S, 2.0 * S)
@@ -325,7 +330,7 @@ for x, y in ((-20.0, 12.0), (-4.0, 12.0), (-9.0, 1.0), (-22.0, -4.0), (5.5, 4.0)
 
 def forest(x, y):
     X, Y = x / S, y / S
-    return min([(Y - shore(X) - 9.0) / 6.0, (math.hypot(X - PX, Y - PY) - 12.0) / 4.0, (path_d(X, Y) - 3.5) / 3.0,
+    return min([(Y - shore(X) - 9.0) / 6.0, (math.hypot(X - PX, Y - PY) - 13.5) / 4.0, (path_d(X, Y) - 3.5) / 3.0,
                 (math.hypot(X - TWX, Y - TWY) - 4.0) / 2.0] + [(math.hypot(X - rx, Y - ry) - 0.6 * (w + d)) / 2.0 for rx, ry, w, d in RUINS])
 
 

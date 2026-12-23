@@ -92,7 +92,7 @@ def bed_trees(x, y):
     return min(a - BI, BO - a, b - BI, BO - b, (a + b - 5.4) / 1.41) / 2.2
 
 
-PALMS = [(sa * 2.6, sb * 7.5) for sa in (-1.0, 1.0) for sb in (-1.0, 1.0)] + [(sa * 7.5, sb * 2.6) for sa in (-1.0, 1.0) for sb in (-1.0, 1.0)]
+PALMS = [(-2.6, 7.5), (2.6, 7.5), (7.5, 2.6), (7.5, -2.6)]                # the palms behind the monument, so it shows
 PXY = [P2(a, b) for a, b in PALMS]
 
 

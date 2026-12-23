@@ -25,7 +25,7 @@ R_EDGE = 1.495                                  # the water's section at the til
 C = (-4.0, 62.0)                                # the atoll's lagoon middle, off the back of the tile
 OUT = (64.0, 98.0)                              # the reef's outer edge (semi-axes): its front at y -36
 LAG = (24.0, 58.0)                              # the lagoon's edge: its front at y 4
-REEF, LAGOON, DEEP = -0.35, -2.6, -4.0          # the reef flat, the lagoon floor, the deep water at the edge (metres)
+REEF, LAGOON, DEEP = -0.35, -2.4, -3.0          # the reef flat, the lagoon floor, the deep water at the edge (metres; never below the wood's top)
 TOP = 1.8                                       # the platform's top above the water
 BOMMIES = [(rng.uniform(-17.0, 9.0), rng.uniform(12.0, 40.0), rng.uniform(2.0, 4.5)) for _ in range(7)]
 
@@ -62,8 +62,7 @@ def seabed(X, Y):
         return REEF + (DEEP - REEF) * smooth(do / 11.0) + spurs * (1.0 - smooth(do / 9.0))
     rise = 0.14 * (1.0 - smooth(-do / 6.0))                        # the crest, a little higher where the swell breaks
     rough = 0.09 * nz(X * 0.22, Y * 0.22, 2.0) + 0.05 * nz(X * 0.8, Y * 0.8, 5.0)
-    heads = smooth((nz(X * 0.03, Y * 0.03, 7.7) + 0.35) / 0.45) * smooth((nz(X * 0.38, Y * 0.38, 11.0) + 0.02) / 0.22)   # coral heads in clusters, sand between
-    z = REEF + rise + 0.6 * rough + spurs + 0.26 * heads
+    z = REEF + rise + 0.6 * rough + spurs
     if di > 0.0:                                                   # the lagoon, its coral heads
         z = REEF + (LAGOON - REEF) * smooth(di / 9.0) + rough
         for bx, by, br in BOMMIES:
@@ -92,7 +91,7 @@ def pick(z, nzv, x, y):
         return tone(X, Y) if zm > -1.7 else KINDS.index('sand')
     if di > -3.0 - 1.5 * nz(X * 0.1, Y * 0.1, 8.0):
         return KINDS.index('rubble')
-    if do > -4.0 or zm > REEF + 0.1:
+    if do > -4.0:
         return tone(X, Y)
     return KINDS.index('flat')
 
@@ -350,7 +349,31 @@ SPOTS = [(-8.0, -22.0, TOP), (8.0, -21.0, TOP), (-2.0, -9.0, TOP + QH), (JX + 0.
          (bx - 3.0, by + 0.5, 1.0), (bx + 2.0, by - 0.6, 1.0)]
 K.people(SPOTS, PL.people_scale(1.5), seed=1955)
 
-K.build({'concrete': M['sgConcrete'], 'stain': M['sgStain'], 'white': M['sgWhite'], 'trim': M['sgTrim'], 'glass': M['sgGlass'], 'iron': M['sgIron'],
+
+def on_flat(X, Y):
+    """Open reef flat: behind the crest, short of the lagoon's rubble, clear of the platform and the jetty."""
+    if PL.r(X, Y) > PL.reach - 3.0 or ell(X, Y, *OUT, 0.05, 1.3) > -5.0 or -ell(X, Y, *LAG, 0.08, 4.1) > -4.0:
+        return False
+    if PX0 - 3.0 < X < PX1 + 3.0 and PY0 - 4.0 < Y < PY1 + 3.0:
+        return False
+    return not (JX - 8.0 < X < JX + 6.0 and Y < PY0)
+
+
+TONES = ['coralO', 'coralR', 'coralG']
+placed = 0
+while placed < 75:                                                   # coral heads on the flat: clusters of mounds in mixed tones, sand between
+    cx, cy = rng.uniform(-PL.reach, PL.reach), PL.oy + rng.uniform(-PL.reach, PL.reach)
+    if not on_flat(cx, cy):
+        continue
+    placed += 1
+    main = rng.choice(TONES)
+    for _ in range(rng.randint(5, 13)):
+        hx, hy = cx + rng.gauss(0.0, 2.2), cy + rng.gauss(0.0, 2.2)
+        if on_flat(hx, hy):
+            r = rng.uniform(0.5, 1.5)
+            K.blob(main if rng.random() < 0.7 else rng.choice(TONES), hx, hy, seabed(hx, hy) + r * 0.15, r, squat=0.55)
+
+K.build({'coralO': M['sgCoralO'], 'coralR': M['sgCoralR'], 'coralG': M['sgCoralG'], 'concrete': M['sgConcrete'], 'stain': M['sgStain'], 'white': M['sgWhite'], 'trim': M['sgTrim'], 'glass': M['sgGlass'], 'iron': M['sgIron'],
          'door': M['sgDoor'], 'dark': M['sgDark'], 'deck': M['sgDeck'], 'pile': M['sgPile']})
 B.build({'hull': M['sgHull'], 'blue': M['sgHullBlue'], 'dark': M['sgDark']}, name='boat')
 render('sanganeb-and-dungonab-bay-sanganeb')

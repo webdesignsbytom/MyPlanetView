@@ -18,14 +18,14 @@ from mathutils import noise as mnoise, Matrix
 import numpy as np
 
 setup(base=False)
-S = 0.025
+S = 0.04
 PW = Plan(S)
 KW = Kit(PW)
 TH = math.radians(-25.0)                          # the ruins' grid, turned off the camera's axes
 AX, AY = math.cos(TH), math.sin(TH)
-OX, OY = -0.1, -0.15                              # the Great Basilica's middle, on the shore's rise
+OX, OY = 0.0, -0.05                               # the Great Basilica's middle, on the shore's rise
 
-CLIFF = [(-1.45, 0.22), (-1.05, -0.16), (-0.62, -0.52), (-0.12, -0.86), (0.45, -1.1), (1.05, -1.04)]
+CLIFF = [(-1.48, -0.05), (-1.12, -0.42), (-0.7, -0.75), (-0.2, -1.05), (0.4, -1.25), (0.95, -1.12)]
 CX = np.array([p[0] for p in CLIFF])
 CY = np.array([p[1] for p in CLIFF])
 
@@ -59,11 +59,11 @@ def local(x, y):
 # the plan, in metres about the basilica's middle (u east along it, v north)
 BAS = (-17.0, -13.0, 17.0, 13.0)
 APSE = (17.0, 0.0, 6.5)
-STREET = (-50.0, -2.6, -17.0, 2.6)
-HOUSES = [(-46.0, 3.6, -34.0, 13.0), (-31.0, 3.6, -20.0, 11.0), (-45.0, -12.0, -33.0, -3.6), (-30.0, -10.5, -20.0, -3.6)]
-MAUS = (4.0, 26.0, 7.0)
+STREET = (-30.0, -2.4, -17.0, 2.4)
+HOUSES = [(-29.5, 3.4, -23.5, 9.5), (-22.5, 3.4, -18.0, 8.5), (-29.5, -9.5, -23.5, -3.4), (-22.5, -8.5, -18.0, -3.4)]
+MAUS = (-8.0, 19.0, 5.5)
 MOSAICS = [(-12.0, -1.3, -4.5, 1.3), (-3.0, -1.3, 4.0, 1.3), (5.5, -1.3, 12.0, 1.3), (-14.0, -8.6, -9.0, -6.3), (2.0, 6.3, 8.0, 8.6),
-           (-45.4, 4.2, -40.4, 8.0), (-44.4, -11.4, -39.4, -8.1)]
+           (-29.0, 3.9, -26.9, 6.2), (-29.0, -8.9, -26.9, -6.6)]
 
 
 def in_rect(u, v, r, m=0.0):
@@ -75,7 +75,7 @@ def ruins_near(u, v, m):
         return True
     if any(in_rect(u, v, h, m) for h in HOUSES):
         return True
-    return math.hypot(u - MAUS[0], v - MAUS[1]) < MAUS[2] + 9.0 + m
+    return math.hypot(u - MAUS[0], v - MAUS[1]) < MAUS[2] + 7.0 + m
 
 
 class Shore:
@@ -311,26 +311,32 @@ before = set(bpy.data.objects)
 KW_local = Kit(PW)
 K = KW_local
 # the Great Basilica: its outer walls, the doors at the west, the apse, the seven aisles' columns, the nave's mosaics
-broken(K, BAS[0], BAS[1], BAS[2], BAS[1], 0.9, 0.6, 2.8, 1.0)
-broken(K, BAS[0], BAS[3], BAS[2], BAS[3], 0.9, 0.6, 2.6, 2.0)
-broken(K, BAS[0], BAS[1], BAS[0], BAS[3], 0.9, 0.5, 2.2, 3.0, gaps=((3.0, 5.0), (11.5, 14.5), (21.0, 23.0)))
-broken(K, BAS[2], BAS[1], BAS[2], -6.5, 0.9, 1.0, 3.0, 4.0)
-broken(K, BAS[2], 6.5, BAS[2], BAS[3], 0.9, 1.0, 3.0, 5.0)
+broken(K, BAS[0], BAS[1], BAS[2], BAS[1], 0.9, 0.8, 3.5, 1.0)
+broken(K, BAS[0], BAS[3], BAS[2], BAS[3], 0.9, 0.8, 3.3, 2.0)
+broken(K, BAS[0], BAS[1], BAS[0], BAS[3], 0.9, 0.6, 2.8, 3.0, gaps=((3.0, 5.0), (11.5, 14.5), (21.0, 23.0)))
+broken(K, BAS[2], BAS[1], BAS[2], -6.5, 0.9, 1.2, 3.5, 4.0)
+broken(K, BAS[2], 6.5, BAS[2], BAS[3], 0.9, 1.2, 3.5, 5.0)
 for k in range(9):                                # the apse's curve
     a0, a1 = math.radians(-90.0 + 20.0 * k), math.radians(-90.0 + 20.0 * (k + 1))
     am = (a0 + a1) / 2
     cu, cv = APSE[0] + APSE[2] * math.cos(am), APSE[1] + APSE[2] * math.sin(am)
     K.turned_box('wall', cu, cv, 0.9, 2.0 * APSE[2] * math.sin(math.radians(10.0)) + 0.1, gz(cu, cv) - 1.4, gz(cu, cv) + rng.uniform(1.2, 3.2), am)
 for v in (-9.3, -5.6, -1.9, 1.9, 5.6, 9.3):
+    last = None
     for i, u in enumerate(np.arange(-14.0, 14.5, 3.5)):
         roll = rng.random()
         if roll < 0.12:
+            last = None
             continue
-        h = rng.uniform(4.2, 4.8) if roll > 0.82 else rng.uniform(0.3, 1.7)
-        stump(f'tpCol{v}_{i}', float(u), v, h)
+        whole = roll > 0.62                       # a third of them still standing whole
+        stump(f'tpCol{v}_{i}', float(u), v, 4.5 if whole else rng.uniform(0.3, 1.7))
+        if whole and last is not None and abs(gz(last, v) - gz(float(u), v)) < 0.15:
+            zt = max(gz(last, v), gz(float(u), v)) + 0.35 + 4.5
+            K.box('stone', last - 0.5, v - 0.42, float(u) + 0.5, v + 0.42, zt, zt + 0.6)   # a lintel still across two of them
+        last = float(u) if whole else None
 
 # the decumanus: its flags, a row of columns, the houses' foundations either side
-for i, u in enumerate(np.arange(-48.0, -18.0, 3.2)):
+for i, u in enumerate(np.arange(-29.0, -18.0, 3.2)):
     for sv in (-1.0, 1.0):
         roll = rng.random()
         if roll < 0.25:
@@ -356,9 +362,9 @@ for k in range(16):
     K.turned_box('wall', wu, wv, 1.3, 2.0 * mr * math.sin(math.radians(11.25)) + 0.1, gz(wu, wv) - 1.4, gz(wu, wv) + rng.uniform(1.6, 3.4), am)
 for k in range(28):
     a = rng.uniform(0.0, 2.0 * math.pi)
-    d = rng.uniform(mr + 2.0, mr + 8.5)
+    d = rng.uniform(mr + 1.8, mr + 6.5)
     su, sv = mu + d * math.cos(a), mv + d * math.sin(a)
-    if in_rect(su, sv, BAS, 2.0):
+    if in_rect(su, sv, BAS, 2.0) or any(in_rect(su, sv, h, 1.5) for h in HOUSES):
         continue
     turn = rng.choice((0.0, math.pi / 2)) + rng.uniform(-0.25, 0.25)
     dz = gz(su, sv)
@@ -374,7 +380,7 @@ bpy.context.view_layer.update()
 
 # ------------------------------------------------------------------ visitors, umbrella pines, dry grass
 spots = []
-for u, v in ((-8.0, 0.0), (3.0, -3.8), (10.5, 3.6), (-30.0, 0.8), (-41.0, -0.9), (-2.0, 20.0), (9.0, 30.0)):
+for u, v in ((-8.0, 0.0), (3.0, -3.8), (10.5, 3.6), (-21.0, 0.8), (-27.0, -0.9), (-1.0, 15.5), (-14.0, 22.0)):
     x, y = tile(u, v)
     spots.append((x / S, y / S, land.z(x, y) / S))
 KW.people(spots, PW.people_scale(1.5), seed=3529269)
