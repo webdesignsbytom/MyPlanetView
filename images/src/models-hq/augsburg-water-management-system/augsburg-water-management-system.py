@@ -15,15 +15,17 @@ from mathutils import Vector, noise as mnoise
 
 setup(base=False)
 rng = random.Random(4311)
-PL = Plan(1.494 / 40.0)
+PL = Plan(1.494 / 36.4)
 S = PL.S
 K = Kit(PL)
 
 TH = math.radians(13.0)                                               # corner-on: the towers' fronts and the gate face the camera
 CT, SN = math.cos(TH), math.sin(TH)
+OB = -4.0                                                             # the tower group brought forward on the tile
 
 
 def P2(a, b):
+    b = b + OB
     return (a * CT - b * SN, a * SN + b * CT)
 
 
@@ -32,7 +34,7 @@ def N2(na, nb):
 
 
 def plan(x, y):
-    return x * CT + y * SN, -x * SN + y * CT
+    return x * CT + y * SN, -x * SN + y * CT - OB
 
 
 def rect(a0, a1, b0, b1):
@@ -75,12 +77,15 @@ def H(a, b):
     dx, dy = RB[0] - RA[0], RB[1] - RA[1]
     t = max(0.0, min(1.0, ((a - RA[0]) * dx + (b - RA[1]) * dy) / (dx * dx + dy * dy)))
     d = math.hypot(a - RA[0] - t * dx, b - RA[1] - t * dy)
-    return 2.2 * math.exp(-d * d / 32.0)
+    return 3.0 * math.exp(-d * d / 32.0)
 
 
-land = Land(base=lambda x, y: H(*plan(x / S, y / S)) * S, grass=('#5f8f3a', '#6a9a41'))
-meander_river(land, [P2t(-56.0, -6.0), P2t(-30.0, -12.0), P2t(-10.0, -19.0), P2t(8.0, -22.0), P2t(24.0, -24.0), P2t(40.0, -32.0), P2t(56.0, -42.0)],
-              width=0.15, depth=0.03, level=-0.022, wiggle=0.5, seed=4312, bar='pebble', reeds=40, riffles=1, colour='#4f8f88')
+land = Land(base=lambda x, y: H(*plan(x / S, y / S)) * S, grass=('#5f8f3a', '#6a9a41'), earth='#5f8f3a', cut='#5a8a37')
+riv = meander_river(land, [P2t(-52.0, -12.0), P2t(-32.0, -18.0), P2t(-14.0, -25.0), P2t(4.0, -23.0), P2t(20.0, -20.0), P2t(36.0, -16.0),
+                           P2t(54.0, -16.0)], width=0.15, depth=0.03, level=-0.006, wiggle=0.25, seed=4314, bar='pebble', reeds=40, riffles=1,
+                    colour='#4f8f88')
+land.mats[riv.i_bank] = land.mats[0]                                  # grass down to the water's edge: no bare cut banks or bars
+land.mats[riv.i_bar] = land.mats[0]
 land.build()
 FORE = [(19.0, -7.0), (33.0, -7.0), (34.0, 3.0), (18.0, 3.0)]        # the paved forecourt before the Rotes Tor
 slab('forecourt', M['auSetts'], [PL.xy(*P2(*p)) for p in FORE], G - 0.004, G + 0.03 * S, margin=0.03, ground=False)
@@ -230,7 +235,7 @@ lathe('gateLantern', M['auCopper'], [(0.0, 34.6 * S), (0.9 * S, 34.6 * S), (0.95
 K.spire(rcx, rcy, 36.2, 0.07, 0.9, M['auCopper'], sides=6, finial='ball', finial_mat=M['auCopper'], name='gateFinial')
 
 # ------------------------------------------------------------------ a few gabled town houses at the left, fronts to the camera
-LIM = 37.0
+LIM = 33.5
 HOUSES = []
 
 
@@ -266,7 +271,7 @@ for a_from, a_to, b in ((-40.0, -22.0, -2.0), (-40.0, -22.0, 12.0), (-38.0, -22.
     while s < a_to - 3.0:
         w = min(r_.uniform(5.0, 6.8), a_to - s)
         d = 9.0
-        while d >= 6.0 and max(math.hypot(qa, qb) for qa in (s, s + w) for qb in (b, b + d)) > LIM:
+        while d >= 6.0 and max(math.hypot(qa, qb + OB) for qa in (s, s + w) for qb in (b, b + d)) > LIM:
             d -= 0.5
         if d >= 6.0:
             town_house(s, s + w, b, d, r_)
@@ -284,7 +289,7 @@ def lawn_d(a, b):
     return min(max(a0 - a, a - a1, b0 - b, b - b1) for a0, a1, b0, b1 in BUILT)
 
 
-CLUMPS = [(-24.0, -24.0, 3.0), (14.0, -31.0, 3.0), (33.0, -12.0, 2.8), (26.0, 24.0, 3.0)]
+CLUMPS = [(20.0, -13.0, 3.0), (26.0, 20.0, 3.0), (-6.0, -16.0, 3.0), (-29.0, -10.0, 2.8)]
 for k, (ga, gb, gr) in enumerate(CLUMPS):
     cx, cy = PL.xy(*P2(ga, gb))
     wood(land, (cx, cy, gr * S), kind='broadleaf', size=0.07, density=3.0, cap=max(3, int(gr * 1.6)), seed=4320 + k, gaps=0.0, edge=0.1,
@@ -293,10 +298,10 @@ for k, (ga, gb, gr) in enumerate(CLUMPS):
 
 def drift_patches(x, y):
     a, b = plan(x / S, y / S)
-    return min(mnoise.noise(Vector((a * 0.3, b * 0.3, 7.1))) + 0.04, (lawn_d(a, b) - 0.6) / 2.0)
+    return min(mnoise.noise(Vector((a * 0.35, b * 0.35, 7.1))) + 0.04, (lawn_d(a, b) - 0.6) / 2.0)
 
 
-grass_drifts(land, drift_patches, size=0.022, density=3.5, cap=1000, seed=4331, colours=('#4a7530', '#557f36', '#41692b'))
+grass_drifts(land, drift_patches, size=0.022, density=4.0, cap=1400, seed=4331, colours=('#4a7530', '#557f36', '#41692b'))
 grass_drifts(land, drift_patches, size=0.02, density=0.9, cap=130, seed=4332, colours=('#d8b23a', '#ece4d2', '#c75d7a'))
 for a, b in ((20.0, -6.0), (32.0, -6.0)):
     K.lamp(*P2(a, b), h=4.0, role='iron')

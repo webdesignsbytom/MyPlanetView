@@ -2238,6 +2238,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'camino-de-santiago-leon-cathedral',
+    hq: true,
+    name: 'Camino de Santiago, Spain (León Cathedral)',
+    latitude: 42.59944,
+    longitude: -5.56667,
+    maps: ['ES'],
+    landmark: 'Q175874',
+    aspect: 1.4485,
+    size: 0.754,
+    anchor: [0.5, 0.5827],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/camino-de-santiago-leon-cathedral-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/camino-de-santiago-leon-cathedral-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'campeche',
     hq: true,
     name: 'Campeche',
@@ -5355,6 +5371,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'goslar',
+    hq: true,
+    name: 'Goslar',
+    latitude: 51.82,
+    longitude: 10.34,
+    maps: ['DE'],
+    landmark: 'Q10649093',
+    aspect: 1.7271,
+    size: 0.632,
+    anchor: [0.5, 0.503],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/goslar-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/goslar-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'gracanica',
     hq: true,
     name: 'Gračanica Monastery',
@@ -5882,6 +5914,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/hampi-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/hampi-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'harar-jugol',
+    hq: true,
+    name: 'Harar Jugol',
+    latitude: 9.3091,
+    longitude: 42.1372,
+    maps: ['ET'],
+    landmark: 'Q20053321',
+    aspect: 1.9038,
+    size: 0.573,
+    anchor: [0.5, 0.4524],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/harar-jugol-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/harar-jugol-320.webp', import.meta.url).href,
     },
   },
   {
@@ -6447,6 +6495,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/hospicio-cabanas-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/hospicio-cabanas-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'hoysala-temples',
+    hq: true,
+    name: 'Hoysala Temples',
+    latitude: 13.21245,
+    longitude: 75.99407,
+    maps: ['IN'],
+    landmark: 'Q66023123',
+    aspect: 1.5985,
+    size: 0.683,
+    anchor: [0.5, 0.54],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hoysala-temples-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hoysala-temples-320.webp', import.meta.url).href,
     },
   },
   {
@@ -10055,6 +10119,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/nisa-parthian-fortresses-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/nisa-parthian-fortresses-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'nord-pas-de-calais-mining-basin-lewarde',
+    hq: true,
+    name: 'Nord-Pas de Calais Mining Basin (Lewarde)',
+    latitude: 50.3317,
+    longitude: 3.17262,
+    maps: ['FR'],
+    landmark: 'Q2945654',
+    aspect: 1.6086,
+    size: 0.679,
+    anchor: [0.5, 0.537],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/nord-pas-de-calais-mining-basin-lewarde-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/nord-pas-de-calais-mining-basin-lewarde-320.webp', import.meta.url).href,
     },
   },
   {
@@ -14091,6 +14171,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'sviyazhsk-assumption-monastery',
+    hq: true,
+    name: 'Sviyazhsk Assumption Monastery',
+    latitude: 55.77012,
+    longitude: 48.65245,
+    maps: ['RU'],
+    landmark: 'Q4411008',
+    aspect: 1.4257,
+    size: 0.766,
+    anchor: [0.5, 0.5892],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sviyazhsk-assumption-monastery-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sviyazhsk-assumption-monastery-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'sydney-harbour-bridge',
     hq: true,
     name: 'Sydney Harbour Bridge',
@@ -15172,6 +15268,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'ubeda-and-baeza',
+    hq: true,
+    name: 'Úbeda and Baeza',
+    latitude: 38.01131,
+    longitude: -3.37122,
+    maps: ['ES'],
+    landmark: 'Q15831671',
+    aspect: 1.8164,
+    size: 0.601,
+    anchor: [0.5, 0.4779],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ubeda-and-baeza-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ubeda-and-baeza-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'uluru',
     hq: true,
     name: 'Uluru',
@@ -16198,6 +16310,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/wittenberg-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/wittenberg-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'wooden-hypostyle-mosques',
+    hq: true,
+    name: 'Wooden Hypostyle Mosques of Anatolia',
+    latitude: 38.75504,
+    longitude: 30.52958,
+    maps: ['TR'],
+    landmark: 'Q64735123',
+    aspect: 1.6169,
+    size: 0.675,
+    anchor: [0.5, 0.5348],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/wooden-hypostyle-mosques-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/wooden-hypostyle-mosques-320.webp', import.meta.url).href,
     },
   },
   {
