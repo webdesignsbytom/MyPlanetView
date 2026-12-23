@@ -270,7 +270,9 @@ def pahoehoe(x, y):
 def gully(x, y):
     """The plain's shallow dry gullies, running down from the flank (0 to 1), kept off the path, the viewpoint and
     the car park."""
-    return smooth(1.0 - abs(vnoise(x / 8.0 + 2.0, y / 18.0 + 5.0) - 0.5) / 0.05) * smooth((path_d(x, y) - 2.0) / 2.0) \
+    run = smooth((vnoise(x / 10.0 + 9.0, y / 10.0 + 2.0) - 0.45) / 0.12)          # broken into runs, never closed loops
+    run *= smooth((PL.reach - math.hypot(x, y) - 1.5) / 4.0)                      # and dying out before the edge
+    return smooth(1.0 - abs(vnoise(x / 8.0 + 2.0, y / 18.0 + 5.0) - 0.5) / 0.05) * run * smooth((path_d(x, y) - 2.0) / 2.0) \
         * smooth(outside(PARK, x, y) / 3.0) * smooth(outside(MIRADOR, x, y) / 3.0)
 
 

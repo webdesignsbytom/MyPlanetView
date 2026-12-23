@@ -161,7 +161,26 @@ M['gbDune'] = material('gbDune', '#d9d2b5', 0.95, vary='#b9b98a', vary_scale=0.4
 M['gbLawn'] = material('gbLawn', '#7d9645', 0.95, vary='#86a04c', vary_scale=0.3 / S)
 M['gbPath'] = material('gbPath', '#e6dccb', 0.85)
 M['gbCut'] = material('gbCut', '#cfc2a2', 0.95)
-M['gbFoam'] = material('gbFoam', '#f4f8f7', 0.6, bump=0.35, bump_scale=1.2 / S)
+def foam():
+    """Whitewater: bright white where it heaps up, its thin films and edges a little blue-grey with the water under them."""
+    mat = material('gbFoam', '#f4f8f7', 0.6, bump=0.35, bump_scale=1.2 / S)
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    sep = n.new('ShaderNodeSeparateXYZ')
+    l.new(n.new('ShaderNodeTexCoord').outputs['Object'], sep.inputs['Vector'])
+    span = n.new('ShaderNodeMapRange')
+    span.inputs['From Min'].default_value = G + 0.04 * S
+    span.inputs['From Max'].default_value = G + 0.2 * S
+    l.new(sep.outputs['Z'], span.inputs['Value'])
+    ramp = n.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color = lin('#c3dcdc')
+    ramp.color_ramp.elements[1].color = lin('#f6faf9')
+    l.new(span.outputs['Result'], ramp.inputs['Fac'])
+    l.new(ramp.outputs['Color'], n['Principled BSDF'].inputs['Base Color'])
+    return mat
+
+
+M['gbFoam'] = foam()
+M['gbLap'] = material('gbLap', '#f4f8f7', 0.6)
 M['gbSeaGrape'] = material('gbSeaGrape', '#6f8a35', 0.8, vary='#7c963d', vary_scale=0.3 / S)
 M['gbScrub'] = material('gbScrub', '#8d9a55', 0.9, vary='#97a35d', vary_scale=0.3 / S)
 M['gbTrunk'] = material('gbTrunk', '#8a7a62', 0.9)
@@ -361,9 +380,10 @@ def foam_height(X, d):
 
 
 def foam_cover(X, d):
-    lace = 0.75 - 0.12 * d + 0.55 * noise.noise((X / 3.0, d / 1.5, 23.0)) + 0.3 * noise.noise((X / 1.2, d / 0.8, 24.0))
-    front = 3.0 * (d + 0.7 - 1.0 * (1.0 - breaking(X)) + 0.4 * noise.noise((X / 4.0, 0.5, 25.0)))   # none seaward of the lip
-    gaps = 3.0 * (noise.noise((X / 10.0, 0.5, 8.0)) + 0.35)           # broken where the reef has gaps
+    lace = 0.3 - 0.07 * d + 1.4 * noise.noise((X / 3.5, d / 1.0, 23.0)) + 0.5 * noise.noise((X / 1.2, d / 0.5, 24.0)) \
+        + 0.8 * breaking(X) * math.exp(-(d / 0.8) ** 2)              # torn into holes and streaks, whole along the lip
+    front = 3.0 * (d + 0.7 - 1.0 * (1.0 - breaking(X)) + 0.8 * noise.noise((X / 3.0, 0.5, 25.0)))   # none seaward of the lip
+    gaps = 3.0 * (noise.noise((X / 10.0, 0.5, 8.0)) + 0.35) + 1.5 * noise.noise((X / 2.0, d / 1.5, 28.0))   # broken where the reef has gaps, raggedly
     rim = (PL.reach - 9.0 - PL.r(X, break_line(X) + d)) / 1.5         # none where the reef sinks before the rim
     return min(lace, front, gaps, rim)
 
@@ -383,7 +403,7 @@ def on_water(X, d):
 
 
 sheet('surf', M['gbFoam'], break_line, -1.4, 9.6, on_water, foam_height, foam_cover)
-sheet('lap', M['gbFoam'], shore, -1.6, 0.4, on_water, lap_height, lap_cover)
+sheet('lap', M['gbLap'], shore, -1.6, 0.4, on_water, lap_height, lap_cover)
 
 
 # ------------------------------------------------------------------ the resorts, set back among the palms; their pools between them

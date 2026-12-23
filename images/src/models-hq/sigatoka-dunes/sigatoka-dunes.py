@@ -2,17 +2,21 @@
 # dunes on the Coral Coast where the Sigatoka river meets the Pacific. In front the open sea, a set
 # wave peeling over the sand bar, its lip pitching over and foam thrown up, broken into bores of
 # whitewater that run in across the whole beach and lap up it in lace. The beach of golden sand, darker
-# where the swash wets it; behind it a low grassed foredune, then the dunes, smooth ridges with crisp
-# crests, each crest lined with beach grass, their faces to the sea bare sand, grass in the hollows
-# between them; each ridge rises from the plain and dies away into it again. On the front dune's face
-# a blowout, a bowl the wind has scoured down to the old ground, Lapita pottery shards lying exposed on
-# its floor; in it a small excavation, a trench strung out in a grid on stakes, its spoil heap, a sieve
-# on legs, buckets, a blue tarp on poles for shade, archaeologists at work. A boardwalk on posts runs
-# from a bure, its walls of reed and its steep thatched roof on a raised stone platform, over the
-# foredune to the beach, with visitors on it; a sandy trail leads off it up to the blowout. Ironwood
-# trees by the bure, a forest behind the dunes, and on the right the river's mouth, brown with silt,
-# coconut palms along its banks. The dunes are drawn 6 to 7 m high, a fraction of their height, and
-# the shards larger than life so they show; the people at real size.
+# where the swash wets it; behind it a low foredune of grassed hummocks, then the dunes: chains of crests
+# across the wind off the sea, weaving in lobes, rising to peaks and dipping to saddles, one splitting
+# off another, a crescent by the river with its horns trailing; each a long gentle back combed in fine
+# wind ripples up to a crisp brink, a steep paler slip face behind it, the ends dying away into the
+# plain. Beach grass in tussock drifts in the hollows and up the lower backs, a few out on the bare sand.
+# In front an old grassed dune with a blowout scoured into it down to the old ground, Lapita pottery
+# shards lying exposed on its floor; in it an excavation, a trench strung out in squares on stakes, its
+# spoil heap, a sieve on legs, buckets, a blue tarp on poles for shade, archaeologists at work. A
+# boardwalk on posts runs from a bure, its walls of reed and its steep thatched roof on a raised stone
+# platform, over the foredune to the beach, with visitors on it; a sandy trail leads off it up to the
+# blowout. Ironwood trees by the bure, a forest behind the dunes, and on the right the river, wide and
+# shallow, meandering down between soft sandy banks over sand bars into a lagoon behind a spit, breaking
+# out through the beach to the sea over its bar; a loose grove of coconut palms on its banks. The dunes
+# are drawn up to 9 m high, a fraction of their height, the blowout and the shards larger than life so
+# they show; the people at real size.
 # Run: blender -b --factory-startup -P sigatoka-dunes.py -- sigatoka-dunes-1024.png 1024 sigatoka-dunes.blend [samples]
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -24,12 +28,12 @@ import numpy as np
 
 setup(base=False)
 rng = random.Random(7511961)
-PL = Plan(0.05, origin=(0.0, 0.0))
+PL = Plan(0.04, origin=(0.0, 0.0))
 S = PL.S
 
 # ------------------------------------------------------------------ the plan: height and region grids in metres
 STEP = 0.1
-AXIS = np.arange(-30.5, 30.5 + STEP / 2, STEP)
+AXIS = np.arange(-38.0, 38.0 + STEP / 2, STEP)
 GX, GY = np.meshgrid(AXIS, AXIS)                  # [row = y, column = x]
 LEVEL = 1.0                                       # the sea; its floor stays above the wood
 
@@ -51,7 +55,7 @@ def field(sigma, seed):
 
 def shore_y(x):
     """Where the sea meets the sand at `x`."""
-    return -13.0 + 0.6 * np.sin(x / 9.0 + 0.5) + 0.3 * np.sin(x / 3.7 + 1.0)
+    return -18.0 + 0.8 * np.sin(x / 11.0 + 0.5) + 0.35 * np.sin(x / 4.3 + 1.0)
 
 
 def y_of(x, v):
@@ -61,43 +65,71 @@ def y_of(x, v):
 
 V = GY - shore_y(GX)
 UP, DOWN = np.clip(V, 0.0, None), np.clip(-V, 0.0, None)
-BASE = (LEVEL + 1.2 * (1.0 - np.exp(-UP / 4.0)) + 0.015 * np.clip(V - 8.0, 0.0, None)          # the beach, the plain behind it
-        - np.minimum(0.17 * DOWN, 2.1) + 0.5 * np.exp(-((V + 7.5) / 1.6) ** 2))               # the sea's floor, its sand bar
+OX = 25.5                                         # where the river breaks out through the beach
+BASE = (LEVEL + 1.2 * (1.0 - np.exp(-UP / 4.0)) + 0.006 * np.clip(V - 8.0, 0.0, None)          # the beach, the plain behind it
+        - np.minimum(0.15 * DOWN, 2.4) + 0.5 * np.exp(-((V + 8.0) / 1.8) ** 2)                # the sea's floor, its sand bar
+        + 0.4 * np.exp(-((GX - OX) / 5.0) ** 2 - ((V + 3.5) / 2.0) ** 2))                     # the river's bar off its mouth
 
-DUNES = (   # the crest's line (y at x = 0, swing, wavelength, phase), its ends, height, windward and lee run per metre of height
-    ((-8.0, 0.5, 5.0, 0.0), -25.0, 15.0, 1.5, 2.6, 2.2),     # the foredune, low and grassed
-    ((4.0, 1.3, 7.0, 1.0), -17.0, 12.0, 6.0, 2.6, 1.4),
-    ((12.5, 1.2, 6.0, 2.0), -6.0, 16.0, 7.0, 2.4, 1.4),
-    ((13.5, 1.0, 5.0, 0.0), -25.0, -4.0, 5.5, 2.4, 1.4),
+
+def smax(a, b, k=1.0):
+    """The higher of two heights, rounded where they meet."""
+    return np.maximum(a, b) + np.clip(k - np.abs(a - b), 0.0, None) ** 2 / (4.0 * k)
+
+
+WU, WS = 0.97, 0.243                             # the trade wind's way over the dunes, in off the sea from the left
+
+
+def frame(x, y):
+    """Plan metres to along the wind (u) and across it (s)."""
+    return x * WU + y * WS, -x * WS + y * WU
+
+
+def unframe(u, s):
+    return u * WU - s * WS, u * WS + s * WU
+
+
+U, SS = frame(GX, GY)
+CHAINS = (  # the crest's line (u at s = 0, drift per metre, lobes: size, wavelength, phase; how far its ends bend downwind), height
+            # (and its peaks: size, wavelength, phase), where along it the dune rises and dies away (s), windward and lee run per metre of height
+    ((-11.0, 0.10, 2.4, 8.0, 0.3, 0.0), (9.5, 0.2, 6.0, 0.5), (-8.0, 44.0), 2.5, 1.7),
+    ((3.5, -0.08, 3.5, 9.0, 1.9, 0.0), (8.0, 0.2, 5.0, 2.0), (-7.0, 38.0), 2.5, 1.7),
+    ((-5.0, 0.9, 1.2, 5.0, 4.0, 0.0), (5.0, 0.15, 4.0, 1.0), (8.0, 34.0), 2.5, 1.7),     # a branch splitting off the second
+    ((15.5, 0.0, 0.8, 7.0, 0.8, 4.5), (5.5, 0.1, 4.5, 3.0), (-15.0, 18.0), 2.5, 1.7),   # a crescent by the river, its horns trailing
 )
 
 
-def crest_y(c, x):
-    y0, swing, wl, ph = c
-    return y0 + swing * np.sin(x / wl + ph)
-
-
-def dune(x, y, c, x0, x1, top, wind, lee):
-    """A dune at (x, y): its height above the plain, how far up it (1 on the crest), metres past its
-    crest (to the sea negative) and its height there. A smooth windward face up to a crisp brink, the
-    slip face behind; its ends die away into the plain."""
-    h = top * sstep(x0, x0 + 7.0, x) * sstep(x1, x1 - 7.0, x) * (1.0 + 0.07 * np.sin(x / 2.9 + top))
-    d = y - crest_y(c, x)
-    u = np.clip(-d / (wind * h + 1e-3), 0.0, 1.0)
+def chain(line, rise, span, wind, lee):
+    """A chain of dunes across the wind: its height above the plain, how far up it (1 on the crest), metres past
+    its crest downwind and its height there. A long gentle windward back up to a crisp brink, the slip face
+    behind it at the sand's angle of rest, a soft apron at its foot; the crest weaves in lobes, rising to
+    peaks and dipping to saddles, and dies away gently at both ends."""
+    u0, drift, lobe, wl, ph, bend = line
+    top, size, pwl, pph = rise
+    h = (top * (1.0 + size * np.sin(SS / pwl + pph) + 0.06 * np.sin(SS / 2.3 + 2.0 * pph))
+         * sstep(span[0], span[0] + 3.2 * top, SS) * sstep(span[1], span[1] - 3.2 * top, SS))
+    d = U - (u0 + drift * SS + lobe * np.sin(SS / wl + ph) + bend * ((2.0 * SS - span[0] - span[1]) / (span[1] - span[0])) ** 2)
+    a = np.clip(-d / (wind * h + 1e-3), 0.0, 1.0)
     w = np.clip(d / (lee * h + 1e-3), 0.0, 1.0)
-    prof = np.where(d < 0.0, 1.0 - u * u * (3.0 - 2.0 * u), (1.0 - w) ** 1.3)
+    prof = np.where(d < 0.0, 1.0 - 0.5 * a - 2.0 * a * a + 1.5 * a ** 3, (1.0 - w) ** 1.2)
     return h * prof, prof, d, h
 
 
-PARTS_ = [dune(GX, GY, *spec) for spec in DUNES]
+PARTS_ = [chain(*c) for c in CHAINS]
 HS = np.stack([p_[0] for p_ in PARTS_])
 WHICH = np.argmax(HS, axis=0)
-DUNEH = HS.max(axis=0)
 FRAC, DD, HL = (np.take_along_axis(np.stack([p_[k] for p_ in PARTS_]), WHICH[None], 0)[0] for k in (1, 2, 3))
+DUNEH = HS[0]
+for h_ in HS[1:]:
+    DUNEH = smax(DUNEH, h_)
+BX, BY = -5.0, -1.0                               # the blowout, scoured into an old grassed dune at the front
+DOME = 4.5 * (1.0 - sstep(0.0, 1.0, np.hypot((GX - BX) / 14.0, (GY - BY - 1.0) / 11.0)))
+DUNEH = smax(DUNEH, DOME)
+FORE = (1.6 * (0.75 + 0.25 * np.sin(GX / 2.7) + 0.12 * np.sin(GX / 1.3 + 1.0)) * sstep(-30.0, -21.0, GX) * sstep(13.0, 4.0, GX)
+        * np.clip(1.0 - (np.abs(GY + 11.5 - 0.6 * np.sin(GX / 6.0) - 0.4 * np.sin(GX / 2.2 + 0.5)) / 3.6) ** 2, 0.0, None) ** 1.5)
+DUNEH = smax(DUNEH, FORE, 0.5)                    # the foredune behind the beach, low hummocks under grass
+DUNEH *= sstep(PL.reach - 2.0, PL.reach - 16.0, np.hypot(GX, GY))
 HEIGHT = BASE + DUNEH
-
-BX, BY = -3.0, -2.0                               # the blowout, scoured into the front dune's face
-ELL = np.hypot((GX - BX) / 3.6, (GY - BY) / 4.2)
+ELL = np.hypot((GX - BX) / 6.3, (GY - BY) / 7.5) * (0.8 + 0.4 * field(2.0, 9))     # its rim ragged
 
 
 def at(X, Y):
@@ -114,33 +146,21 @@ def sample(grid, X, Y):
     return grid[j, i] * (1 - a) * (1 - b) + grid[j, i + 1] * a * (1 - b) + grid[j + 1, i] * (1 - a) * b + grid[j + 1, i + 1] * a * b
 
 
-MOUTH = float(sample(HEIGHT, BX, BY - 4.4))
-FLOOR = MOUTH + 0.12 * (GY - BY + 4.4) + 0.05 * np.sin(GX / 0.9) * np.sin(GY / 1.1)
-BOWL = FLOOR + 0.9 * 3.9 * np.clip(ELL - 1.0, 0.0, None)
+MOUTH = float(sample(HEIGHT, BX, BY - 7.8))
+FLOOR = MOUTH + 0.14 * (GY - BY + 7.8) + 0.05 * np.sin(GX / 0.9) * np.sin(GY / 1.1)
+BOWL = FLOOR + 4.2 * np.clip(ELL - 1.0, 0.0, None)
 CARVED = HEIGHT - BOWL > 0.08
 HEIGHT = np.minimum(HEIGHT, BOWL)
-TX, TY, TA = BX, BY - 0.6, 0.1                    # the excavation's trench: middle, turn
-TW, TD = 3.4, 1.8
+TX, TY, TA = BX, BY - 1.2, 0.1                    # the excavation's trench: middle, turn
+TW, TD = 5.1, 2.7
 LX = (GX - TX) * math.cos(TA) + (GY - TY) * math.sin(TA)
 LY = -(GX - TX) * math.sin(TA) + (GY - TY) * math.cos(TA)
 TRENCH = (np.abs(LX) < TW / 2) & (np.abs(LY) < TD / 2)
 TZ = float(sample(FLOOR, TX, TY))
-HEIGHT = np.where(TRENCH, TZ - 0.7, HEIGHT)
-SPX, SPY = TX + 2.9, TY - 0.7                     # its spoil heap
-SPOIL = 0.55 * np.exp(-((GX - SPX) ** 2 + (GY - SPY) ** 2) / 0.8 ** 2)
+HEIGHT = np.where(TRENCH, TZ - 1.0, HEIGHT)
+SPX, SPY = TX + 4.4, TY - 1.0                     # its spoil heap
+SPOIL = 0.8 * np.exp(-((GX - SPX) ** 2 + (GY - SPY) ** 2) / 1.2 ** 2)
 HEIGHT += SPOIL * CARVED
-
-
-def river_x(y):
-    """Where the river's middle runs at `y`."""
-    return 19.0 + 1.6 * np.sin(y / 7.0 + 0.6) - 0.05 * y
-
-
-RHALF = 2.3 + 1.4 * sstep(4.0, -13.0, GY)
-RD = np.abs(GX - river_x(GY))
-HEIGHT = np.minimum(HEIGHT, np.where(RD < RHALF, LEVEL - 1.3 + 1.3 * (RD / RHALF) ** 2, LEVEL + 0.35 * (RD - RHALF)))
-RHALF_AT_MOUTH = 3.7
-RIVERM = np.clip((RHALF + 1.0 - RD) / 1.0, 0.0, 1.0) * sstep(-12.0, -9.0, GY)   # the river's water, not the sea's
 
 
 def to_line(pts, x, y):
@@ -153,16 +173,49 @@ def to_line(pts, x, y):
     return best
 
 
-BOARD = [(-23.0, -4.3), (-21.0, -6.0), (-18.0, -7.6), (-15.5, -9.0), (-13.5, -10.2)]
-TRAIL = [(-18.0, -7.4), (-14.0, -6.6), (-10.0, -5.4), (-6.5, -5.4), (BX - 0.6, BY - 4.2)]
+def past_edge(pts, x, y):
+    """Metres outside a channel laid along `pts` (x, y, half its width); negative inside."""
+    best = np.full(np.shape(x), 1e9)
+    for (ax, ay, aw), (bx, by, bw) in zip(pts, pts[1:]):
+        dx, dy = bx - ax, by - ay
+        t = np.clip(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0.0, 1.0)
+        best = np.minimum(best, np.hypot(x - ax - t * dx, y - ay - t * dy) - (aw + (bw - aw) * t))
+    return best
+
+
+def smin(a, b, k):
+    return -smax(-a, -b, k)
+
+
+RIVER = [(19.5, 40.0, 3.8), (22.5, 26.0, 4.2), (27.5, 15.5, 4.8), (27.0, 6.0, 5.2), (22.5, -1.0, 5.6), (22.0, -6.0, 6.0)]
+OUTLET = [(23.5, -10.0, 2.6), (25.0, -15.5, 2.8), (OX, -21.0, 3.4)]
+LAGOON = (np.hypot((GX - 23.0) / 8.5, (GY + 9.3) / 4.4) - 1.0) * 4.4
+GAP = smin(smin(past_edge(RIVER, GX, GY), LAGOON, 2.0), past_edge(OUTLET, GX, GY), 1.5)   # metres from the river's water, inside negative
+BED = np.where(GAP < 0.0, LEVEL - 0.65 * sstep(0.0, 3.5, -GAP), LEVEL + 0.13 * GAP + 0.015 * GAP ** 2)   # shallow, soft sandy banks
+for sx_, sy_, sl_, sw_, sa_ in ((27.0, 11.0, 4.2, 1.5, 1.6), (23.5, -2.0, 3.4, 1.3, 1.0), (19.5, -9.5, 4.6, 1.7, 0.2), (28.5, -9.0, 2.8, 1.1, 0.9)):
+    al_ = (GX - sx_) * math.cos(sa_) + (GY - sy_) * math.sin(sa_)       # sand bars in the stream, drawn out along the flow
+    ac_ = -(GX - sx_) * math.sin(sa_) + (GY - sy_) * math.cos(sa_)
+    BED = np.where(GAP < 0.0, np.maximum(BED, LEVEL + 0.12 - 0.7 * ((al_ / sl_) ** 2 + (ac_ / sw_) ** 2)), BED)
+HEIGHT = np.minimum(HEIGHT, BED)
+RIVERM = np.clip((1.0 - GAP) / 1.5, 0.0, 1.0) * sstep(-3.0, 2.5, V)   # the river's water, not the sea's
+
+BOARD = [(-29.0, -11.0), (-26.0, -10.0), (-22.0, -9.5), (-19.5, -11.5), (-18.0, -14.0)]
+TRAIL = [(-22.0, -9.5), (-16.0, -8.5), (-11.0, -8.6), (BX - 1.2, BY - 7.9)]
 NOISE = field(2.5, 3)
+DRIFT = field(3.0, 5)
 BEACH = V < 6.0 + 3.0 * (NOISE - 0.5)
-CRESTED = (DD > -0.9 - 0.6 * NOISE) & (DD < 2.5) & (HL > 1.5) & (WHICH > 0)
-BARE = (WHICH > 0) & (((DD < 0.0) & (FRAC > 0.18 + 0.35 * NOISE)) | ((DD >= 0.0) & (FRAC > 0.55))) & ~CRESTED
-FOREST = (GY > 18.0 + 1.5 * np.sin(GX / 5.0)) & (DUNEH < 0.5)
-GRASSY = ~BEACH & ~BARE & (to_line(TRAIL, GX, GY) > 0.45) & ~CARVED
-OLD = CARVED | TRENCH
-MUD = (RD < RHALF + 1.2) & (HEIGHT < LEVEL + 0.4) & (V > 1.5)
+SANDBANK = GAP < 2.0 + 2.5 * NOISE
+FOREST = (GY > 26.0 + 1.5 * np.sin(GX / 5.0)) & (DUNEH < 0.8)
+SLIP = (DD > 0.0) & (FRAC < 0.97) & (HL > 1.0)
+GRASSED = (((DUNEH < 1.0) & (DRIFT > 0.42)) | ((DUNEH < 2.6) & (DRIFT > 0.58) & ~SLIP)   # drifts in the hollows and up the lower backs
+           | ((np.abs(DD) < 2.6) & (HL > 2.0) & (DRIFT > 0.62) & ~SLIP)            # tussocks on some crests
+           | ((DOME > 2.0) & (DUNEH - DOME < 0.6) & (DRIFT > 0.3))                 # the old grassed dune round the blowout
+           | (FORE > 0.4) | FOREST)
+BARE = ~GRASSED
+GRASSY = ~BEACH & GRASSED & ~SANDBANK & (to_line(TRAIL, GX, GY) > 0.45) & ~CARVED
+RIPPLE = ~GRASSY & ~BEACH & ~SANDBANK & (DUNEH > 0.6) & ~SLIP & ~CARVED        # wind ripples on the bare sand, not on the slip faces
+OLD = (CARVED & (ELL < 0.92 + 0.3 * (NOISE - 0.5)) & (field(0.8, 11) > 0.4)) | TRENCH   # the old ground, sand drifted over it in places
+MUD = (GAP < 0.0) & (HEIGHT < LEVEL + 0.05)
 
 
 def ground(X, Y):
@@ -247,20 +300,34 @@ class Nodes:
 
 
 def sand():
-    """Golden sand, smooth; darker where the swash wets it (`wet`); under the water netted with light
-    focused by the ripples on the surface."""
+    """Golden sand, smooth; darker where the swash wets it (`wet`), paler down the slip faces where it has
+    freshly slid (`slip`). Over the dunes' bare backs and the hollows, fine ripples the wind has combed
+    across the sand (`ripple`), wandering, square to the wind."""
     mat = material('sgSand', '#d9b97f', 0.9)
     k = Nodes(mat)
     col = k.ramp(k.noise(4.0, detail=2.0), [(0.3, '#cfae74'), (0.7, '#e0c48e')])
     col = k.mix(k.span(k.attr('wet'), 0.0, 1.0, 0.0, 0.7), col, '#a68d64')
-    net = k.n.new('ShaderNodeTexVoronoi')
-    net.feature = 'DISTANCE_TO_EDGE'
-    net.inputs['Scale'].default_value = 1.0 / (1.0 * S)
-    k.l.new(k.obj, net.inputs['Vector'])
-    under = k.span(k.attr('depth'), 0.02, 0.1)
-    col = k.mix(k.times(k.span(net.outputs['Distance'], 0.0, 0.07, 0.4, 0.0), under), col, '#fff6dc')
+    col = k.mix(k.span(k.attr('slip'), 0.0, 1.0, 0.0, 0.55), col, '#ecd7a8')
     k.l.new(col, k.bsdf.inputs['Base Color'])
-    k.bump(k.noise(0.4, detail=3.0), 0.15)
+    turn = k.n.new('ShaderNodeMapping')
+    turn.inputs['Rotation'].default_value = (0.0, 0.0, -math.atan2(WS, WU))
+    k.l.new(k.obj, turn.inputs['Vector'])
+    wave = k.n.new('ShaderNodeTexWave')
+    wave.wave_type, wave.bands_direction = 'BANDS', 'X'
+    wave.inputs['Scale'].default_value = 2.0 * math.pi / (20.0 * 0.55 * S)     # a ripple every 0.55 m
+    wave.inputs['Distortion'].default_value = 3.0
+    wave.inputs['Detail'].default_value = 1.0
+    k.l.new(turn.outputs['Vector'], wave.inputs['Vector'])
+    grain = k.n.new('ShaderNodeBump')
+    grain.inputs['Strength'].default_value = 0.15
+    grain.inputs['Distance'].default_value = 0.002
+    k.l.new(k.noise(0.4, detail=3.0), grain.inputs['Height'])
+    ripple = k.n.new('ShaderNodeBump')
+    ripple.inputs['Strength'].default_value = 0.7
+    ripple.inputs['Distance'].default_value = 0.004
+    k.l.new(k.times(k.attr('ripple'), wave.outputs['Fac']), ripple.inputs['Height'])
+    k.l.new(grain.outputs['Normal'], ripple.inputs['Normal'])
+    k.l.new(ripple.outputs['Normal'], k.bsdf.inputs['Normal'])
     return mat
 
 
@@ -323,7 +390,7 @@ def side(z, x, y):
 
 
 land = ground_tile(lambda x, y: ground(*plan_of(x, y)) * S,
-                   [sand(), grass(), old_ground(), material('sgMud', '#6a5e48', 0.9, vary='#5e533f', vary_scale=60),
+                   [sand(), grass(), old_ground(), material('sgRiverBed', '#b39b6c', 0.9, vary='#a68e62', vary_scale=60),
                     material('sgEarthCut', '#8e7656', 0.9, vary='#7c6648'), material('sgSandCut', '#cdb27c', 0.9, vary='#c0a46e'), WATER_CUT,
                     material('sgLitter', '#6a6a3c', 0.95, vary='#5c5c34', vary_scale=40, bump=0.6, bump_scale=600)],
                    pick, rings=420, segs=1400, side=side)
@@ -333,7 +400,8 @@ land.data.vertices.foreach_get('co', co)
 PX, PY = co[0::3] / S + PL.ox, co[1::3] / S + PL.oy
 GV = sample(HEIGHT, PX, PY)
 for name, values in (('depth', np.clip((LEVEL - GV) / 5.0, 0.0, 1.0)),
-                     ('wet', np.clip(1.0 - np.abs(GV - LEVEL - 0.2) / 0.4, 0.0, 1.0) * (sample(RIVERM, PX, PY) < 0.5))):
+                     ('wet', np.clip(1.0 - np.abs(GV - LEVEL - 0.2) / 0.4, 0.0, 1.0) * (sample(RIVERM, PX, PY) < 0.5)),
+                     ('ripple', sample(RIPPLE.astype(float), PX, PY)), ('slip', sample((SLIP & BARE & (DUNEH > 1.0)).astype(float), PX, PY))):
     land.data.attributes.new(name, 'FLOAT', 'POINT')
     land.data.attributes[name].data.foreach_set('value', values)
 BEFORE = set(bpy.data.objects)
@@ -347,11 +415,11 @@ def breaker(x):
     """The set wave at `x`: where its crest runs (metres out from the water's edge, negative), how tall
     it stands, how far it has pitched its lip over (`curl`) and how far it has broken into a rolling bore
     (`broken`); curling in the middle, broken to both sides, dying away before the tile's edge."""
-    vb = -7.5 + 0.4 * np.sin(x / 5.0 + 1.3)
-    curl = np.exp(-((x + 1.0) / 6.0) ** 2)
-    broken = np.clip(sstep(5.0, 11.0, x) + sstep(-8.0, -14.0, x), 0.0, 1.0)
-    fade = sstep(PL.reach - 1.5, PL.reach - 7.0, np.hypot(x, y_of(x, vb)))
-    return vb, (1.3 + 0.5 * curl - 0.4 * broken) * fade, curl * fade, broken * fade
+    vb = -8.0 + 0.5 * np.sin(x / 6.0 + 1.3)
+    curl = np.exp(-((x + 1.0) / 7.5) ** 2)
+    broken = np.clip(sstep(7.0, 14.0, x) + sstep(-9.0, -17.0, x), 0.0, 1.0)
+    fade = sstep(PL.reach - 1.5, PL.reach - 8.0, np.hypot(x, y_of(x, vb)))
+    return vb, (2.0 + 0.6 * curl - 0.6 * broken) * fade, curl * fade, broken * fade
 
 
 def front_of(tall, broken):
@@ -362,9 +430,9 @@ def front_of(tall, broken):
 VB, TALL, CURL, BROKEN = breaker(GX)
 BRK = 0.96 * TALL * np.exp(-((V - VB) / np.where(V < VB, 3.5, front_of(TALL, BROKEN))) ** 2)
 SWELL = BRK.copy()
-NEXT = VB - 6.0 + 0.8 * np.sin(GX / 6.5 + 2.1)    # the set's next wave, coming in behind
+NEXT = VB - 7.0 + 0.8 * np.sin(GX / 6.5 + 2.1)    # the set's next wave, coming in behind
 SWELL += 0.6 * (0.5 + 0.5 * np.sin(GX / 7.0 + 1.7)) * np.exp(-((V - NEXT) / np.where(V < NEXT, 3.5, 2.2)) ** 2)
-BORE_LINES = ((-3.6, 0.3, 4.0, 0.7, 0.32), (-1.3, 0.2, 3.1, 2.0, 0.16))   # broken waves running in to the beach: where, swing, wavelength, phase, height
+BORE_LINES = ((-3.8, 0.35, 5.0, 0.7, 0.35), (-1.4, 0.25, 3.6, 2.0, 0.18))   # broken waves running in to the beach: where, swing, wavelength, phase, height
 
 
 def bore_v(b, x):
@@ -393,7 +461,7 @@ def sea():
     the shallows a turquoise wash, light scattered back from within (`wash`), with glints of sun; a paler
     turquoise up the set wave's back where the light comes through it (`lift`). The whitewater (`surf`)
     solid where the wave has just broken, torn into lace and holes as it thins, and lacy where the water
-    laps the beach (`shoal`). The river brown-green with silt (`murk`). Inside, the water soaks up red
+    laps the beach (`shoal`). The river a paler green-blue (`murk`), blending into the sea at its mouth. Inside, the water soaks up red
     first, then green, so the floor shows turquoise over the sand and deep blue further out."""
     mat = bpy.data.materials.new('sgSea')
     mat.use_nodes = True
@@ -427,10 +495,10 @@ def sea():
     face.inputs['Base Color'].default_value = lin('#58cfc6')
     face.inputs['Roughness'].default_value = 0.15
     murk = k.n.new('ShaderNodeBsdfPrincipled')
-    murk.inputs['Base Color'].default_value = lin('#6b6a44')
-    murk.inputs['Roughness'].default_value = 0.25
+    murk.inputs['Base Color'].default_value = lin('#86c4b2')
+    murk.inputs['Roughness'].default_value = 0.12
     for bsdf, fac in ((wash, k.span(k.attr('wash'), 0.0, 1.0, 0.0, 0.26)), (face, k.span(k.attr('lift'), 0.0, 1.0, 0.0, 0.65)),
-                      (murk, k.span(k.attr('murk'), 0.0, 1.0, 0.0, 0.75))):
+                      (murk, k.span(k.attr('murk'), 0.0, 1.0, 0.0, 0.4))):
         k.l.new(ripple.outputs['Normal'], bsdf.inputs['Normal'])
         mx = k.n.new('ShaderNodeMixShader')
         k.l.new(fac, mx.inputs[0])
@@ -543,7 +611,7 @@ def lift_point(x, vb, forward, up):
 bm = bmesh.new()
 fall_ = bm.verts.layers.float.new('fall')
 loops = []
-for x in np.arange(-10.0, 8.0, 0.2):
+for x in np.arange(-12.0, 10.0, 0.2):
     vb, tall, curl, _ = (float(q) for q in breaker(x))
     grow = float(sstep(0.12, 0.3, curl))
     sx, sz = tall * (0.3 + 0.7 * curl) * grow, tall * (0.25 + 0.75 * curl) * grow
@@ -571,7 +639,7 @@ FOAM_MAT = material('sgFoam', '#f3f6f5', 0.8, vary='#dfe8e7', vary_scale=300.0, 
 FOAM_MAT.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = lin('#e6eff0')     # light scattered through the foam: no dark undersides
 FOAM_MAT.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0.35
 piles, spray = [], []
-for x in np.arange(-24.0, 24.0, 0.45):
+for x in np.arange(-30.0, 30.0, 0.45):
     x += rng.uniform(-0.18, 0.18)
     vb, tall, curl, broken = (float(q) for q in breaker(x))
     if curl > 0.25:                               # where the lip lands: foam thrown up
@@ -590,12 +658,12 @@ for x in np.arange(-24.0, 24.0, 0.45):
         spray.append((lift_point(x, vb, rng.uniform(-1.2, 0.2), 0.96 * tall + rng.uniform(0.15, 0.6)), r * S, 0.55))
     for b in BORE_LINES:                          # the bores' rolling fronts of foam
         y2 = float(y_of(x, bore_v(b, x) + rng.uniform(-0.15, 0.35)))
-        if PL.r(x, y2) < PL.reach - 3.0 and abs(x - float(river_x(y2))) > RHALF_AT_MOUTH + 1.0:
+        if PL.r(x, y2) < PL.reach - 3.0 and RIVERM[at(x, y2)] < 0.05:
             r = rng.uniform(0.12, 0.3) * b[4] / 0.32 + 0.05
             piles.append((PL.p(x, y2, LEVEL + float(sample(SWELL, x, y2)) + 0.2 * r), r * S, 0.5))
 clumps = 0
 for _ in range(9000):                             # the whitewater's lumps where it runs on thick
-    x, v = rng.uniform(-26.0, 26.0), rng.uniform(-7.0, -0.3)
+    x, v = rng.uniform(-32.0, 32.0), rng.uniform(-8.0, -0.3)
     y = float(y_of(x, v))
     j, i = at(x, y)
     if clumps < 380 and WHITE[j, i] > 0.6 and DENSE[j, i] > 0.3 and RIVERM[j, i] < 0.1 and PL.r(x, y) < PL.reach - 3.0:
@@ -612,33 +680,48 @@ for name, mat_, blobs in (('sgFoamPiles', FOAM_MAT, piles), ('sgSpray', SPRAY, s
     blob_cloud(name, mat_, [b for b in blobs if math.hypot(b[0].x, b[0].y) + b[1] < PL.reach * S - 3.0 * S], subdivisions=2)
 
 # ------------------------------------------------------------------ beach grass lining the crests, in clumps over the grassed ground
-TUFT = [material('sgTuft', '#7c9644', 0.9, vary='#88a04c', vary_scale=60, bump=0.6, bump_scale=900),
-        material('sgTuftGold', '#9ea257', 0.9, vary='#aaa862', vary_scale=60, bump=0.6, bump_scale=900)]
-tufts = [[], []]
-for c, x0, x1, *_ in DUNES[1:]:
-    for x in np.arange(x0 + 3.0, x1 - 3.0, 0.4):
-        x += rng.uniform(-0.15, 0.15)
-        yc = float(crest_y(c, x))
-        j, i = at(x, yc)
-        if HL[j, i] < 1.2 or rng.random() < 0.25 or PL.r(x, yc) > PL.reach - 2.0:
-            continue
-        for _ in range(rng.randint(1, 3)):
-            tx, ty = x + rng.uniform(-0.3, 0.3), yc + rng.uniform(-0.5, 1.2)
-            r = rng.uniform(0.22, 0.42)
-            tufts[rng.random() < 0.35].append((PL.p(tx, ty, ground(tx, ty) + 0.1 * r), r * S, 0.75))
-placed = 0
-for _ in range(20000):
-    x, y = rng.uniform(-28.0, 28.0), rng.uniform(-12.0, 28.0)
+TUFT = [material('sgTuft', '#7c9644', 0.9, vary='#88a04c', vary_scale=60),
+        material('sgTuftGold', '#a9a45c', 0.9, vary='#b5ad66', vary_scale=60)]
+TUFTS_BM = [bmesh.new(), bmesh.new()]
+
+
+def tuft(bm, x, y, h, seed):
+    """A tuft of beach grass: a fountain of narrow blades from one root, arching out and over."""
+    lr = random.Random(seed)
+    z = ground(x, y) - 0.03
+    for k in range(12):
+        a = 2.0 * math.pi * k / 12 + lr.uniform(-0.25, 0.25)
+        lean, length = lr.uniform(0.15, 0.6), h * lr.uniform(0.7, 1.1)
+        ca, sa = math.cos(a), math.sin(a)
+        mid_out, mid_up = 0.06 + 0.55 * length * math.sin(0.7 * lean), 0.55 * length * math.cos(0.7 * lean)
+        tip_out, tip_up = mid_out + 0.45 * length * math.sin(1.7 * lean), mid_up + 0.45 * length * math.cos(1.7 * lean)
+        base = [bm.verts.new(PL.p(x + 0.06 * ca - q * 0.045 * sa, y + 0.06 * sa + q * 0.045 * ca, z)) for q in (-1, 1)]
+        mid = [bm.verts.new(PL.p(x + mid_out * ca - q * 0.03 * sa, y + mid_out * sa + q * 0.03 * ca, z + mid_up)) for q in (-1, 1)]
+        tip = bm.verts.new(PL.p(x + tip_out * ca, y + tip_out * sa, z + tip_up))
+        bm.faces.new((base[0], base[1], mid[1], mid[0]))
+        bm.faces.new((mid[0], mid[1], tip))
+
+
+tufted = 0
+for _ in range(60000):
+    x, y = rng.uniform(-36.0, 36.0), rng.uniform(-14.0, 34.0)
     j, i = at(x, y)
-    if not GRASSY[j, i] or FOREST[j, i] or NOISE[j, i] < 0.45 or PL.r(x, y) > PL.reach - 1.0 or float(to_line(BOARD, x, y)) < 1.2:
+    if PL.r(x, y) > PL.reach - 1.0 or FOREST[j, i] or BEACH[j, i] or CARVED[j, i] or SANDBANK[j, i]:
         continue
-    placed += 1
-    if placed > 1800:
+    if GRASSY[j, i]:                              # thick in the drifts, thinning to their edges
+        dense = float(sstep(0.4, 0.7, DRIFT[j, i]))
+    elif SLIP[j, i]:
+        continue
+    else:                                         # a few pioneers out on the bare sand by the drifts
+        dense = 0.06 * float(sstep(0.3, 0.42, DRIFT[j, i]))
+    if rng.random() > dense or float(to_line(BOARD, x, y)) < 1.2 or float(to_line(TRAIL, x, y)) < 0.6:
+        continue
+    tufted += 1
+    tuft(TUFTS_BM[int(rng.random() < 0.35)], x, y, rng.uniform(0.35, 0.75), tufted)
+    if tufted >= 2600:
         break
-    r = rng.uniform(0.15, 0.32)
-    tufts[rng.random() < 0.35].append((PL.p(x, y, ground(x, y) + 0.1 * r), r * S, 0.7))
-for n, (mat_, blobs) in enumerate(zip(TUFT, tufts)):
-    blob_cloud(f'sgTufts{n}', mat_, blobs, subdivisions=2)
+for n, (mat_, bm_t) in enumerate(zip(TUFT, TUFTS_BM)):
+    finish(f'sgTufts{n}', bm_t, mat_, smooth_all=True)
 
 # ------------------------------------------------------------------ the excavation in the blowout: the trench strung out on stakes, a sieve, buckets, a tarp; the shards
 CA, SA = math.cos(TA), math.sin(TA)
@@ -649,14 +732,19 @@ def tp(u, v):
     return TX + u * CA - v * SA, TY + u * SA + v * CA
 
 
-for u, v in ((-1, -1), (-1, 1), (1, -1), (1, 1), (-1 / 3, -1), (1 / 3, -1), (-1 / 3, 1), (1 / 3, 1), (-1, 0), (1, 0)):
-    x, y = tp(u * (TW / 2 + 0.05), v * (TD / 2 + 0.05))
+for u in (-1.0, -0.5, 0.0, 0.5, 1.0):             # the trench strung out in squares on stakes
+    for v in (-1.0, 1.0):
+        x, y = tp(u * (TW / 2 + 0.05), v * (TD / 2 + 0.05))
+        K.turned_box('stake', x, y, 0.08, 0.08, TZ - 0.2, TZ + 0.48, TA)
+for u in (-1.0, 1.0):
+    x, y = tp(u * (TW / 2 + 0.05), 0.0)
     K.turned_box('stake', x, y, 0.08, 0.08, TZ - 0.2, TZ + 0.48, TA)
-for (u, v), length, a in ((((0.0, -TD / 2 - 0.05), TW + 0.1, TA), ((0.0, TD / 2 + 0.05), TW + 0.1, TA), ((0.0, 0.0), TW + 0.1, TA),
-                           ((-TW / 2 - 0.05, 0.0), TD + 0.1, TA + math.pi / 2), ((TW / 2 + 0.05, 0.0), TD + 0.1, TA + math.pi / 2),
-                           ((-TW / 6, 0.0), TD + 0.1, TA + math.pi / 2), ((TW / 6, 0.0), TD + 0.1, TA + math.pi / 2))):
-    x, y = tp(u, v)
-    K.turned_box('string', x, y, length, 0.07, TZ + 0.36, TZ + 0.43, a)
+for v in (-1.0, 0.0, 1.0):
+    x, y = tp(0.0, v * (TD / 2 + 0.05))
+    K.turned_box('string', x, y, TW + 0.1, 0.07, TZ + 0.36, TZ + 0.43, TA)
+for u in (-1.0, -0.5, 0.0, 0.5, 1.0):
+    x, y = tp(u * (TW / 2 + 0.05), 0.0)
+    K.turned_box('string', x, y, TD + 0.1, 0.07, TZ + 0.36, TZ + 0.43, TA + math.pi / 2)
 SVX, SVY = tp(-TW / 2 - 1.6, 0.8)                 # the sieve on its legs
 sz = ground(SVX, SVY)
 for u, v in ((-0.5, -0.3), (-0.5, 0.3), (0.5, -0.3), (0.5, 0.3)):
@@ -664,30 +752,30 @@ for u, v in ((-0.5, -0.3), (-0.5, 0.3), (0.5, -0.3), (0.5, 0.3)):
     K.turned_box('stake', x, y, 0.07, 0.07, sz - 0.1, sz + 0.9, TA)
 K.turned_box('stake', SVX, SVY, 1.15, 0.75, sz + 0.86, sz + 0.98, TA)
 K.turned_box('sieve', SVX, SVY, 0.95, 0.55, sz + 0.9, sz + 0.99, TA)
-poles = [tp(-1.9, 1.05), tp(1.9, 1.05), tp(1.9, 2.6), tp(-1.9, 2.6)]   # the tarp, a lean-to behind the trench for shade
+poles = [tp(-2.9, 1.6), tp(2.9, 1.6), tp(2.9, 3.7), tp(-2.9, 3.7)]   # the tarp, a lean-to behind the trench for shade
 tops = [ground(x, y) + h for (x, y), h in zip(poles, (2.1, 2.1, 1.6, 1.6))]
 for (x, y), zt in zip(poles, tops):
     K.turned_box('pole', x, y, 0.07, 0.07, zt - 2.4, zt, TA)
 bm_t = K.bm('tarp')
 add_prism(bm_t, [bm_t.verts.new(PL.p(x, y, zt + 0.06)) for (x, y), zt in zip(poles, tops)], [bm_t.verts.new(PL.p(x, y, zt)) for (x, y), zt in zip(poles, tops)])
-for (u, v), mat_ in (((TW / 2 + 0.7, 1.3), 'bucket'), ((TW / 2 + 1.2, 1.0), 'bucketYellow'), ((-TW / 2 - 0.7, -1.3), 'bucket')):
+for (u, v), mat_ in (((TW / 2 + 0.7, 1.9), 'bucket'), ((TW / 2 + 1.2, 1.5), 'bucketYellow'), ((-TW / 2 - 0.7, -1.9), 'bucket'), ((-TW / 2 - 0.4, 2.2), 'bucketYellow')):
     x, y = tp(u, v)
     K.turned_box(mat_, x, y, 0.32, 0.32, ground(x, y) - 0.05, ground(x, y) + 0.34, TA + 0.4)
 KEEP = [(SPX, SPY, 1.1), (SVX, SVY, 1.0)] + [(x, y, 0.4) for x, y in poles]
 shards = 0
 for _ in range(4000):
-    x, y = BX + rng.uniform(-3.4, 3.4), BY + rng.uniform(-4.0, 3.8)
+    x, y = BX + rng.uniform(-6.0, 6.0), BY + rng.uniform(-7.2, 6.9)
     j, i = at(x, y)
     if not CARVED[j, i] or TRENCH[j, i] or ELL[j, i] > 0.9 or any(math.hypot(x - kx, y - ky) < kr for kx, ky, kr in KEEP):
         continue
     shards += 1
-    if shards > 46:
+    if shards > 64:
         break
     z = ground(x, y)
     K.turned_box('shard' if rng.random() < 0.6 else 'shardDark', x, y, rng.uniform(0.25, 0.45), rng.uniform(0.15, 0.3), z - 0.03, z + 0.06, rng.uniform(0.0, math.pi))
-for u, v in ((-1.1, -0.4), (-0.6, 0.5), (0.9, -0.2), (1.3, 0.45)):   # and in the trench's floor
+for u, v in ((-1.7, -0.6), (-0.9, 0.75), (1.35, -0.3), (1.95, 0.7), (0.2, -0.8)):   # and in the trench's floor
     x, y = tp(u, v)
-    K.turned_box('shard', x, y, 0.32, 0.2, TZ - 0.73, TZ - 0.64, rng.uniform(0.0, math.pi))
+    K.turned_box('shard', x, y, 0.32, 0.2, TZ - 1.03, TZ - 0.94, rng.uniform(0.0, math.pi))
 
 # ------------------------------------------------------------------ the boardwalk from the bure over the foredune to the beach, on posts
 pts = []
@@ -711,7 +799,7 @@ for k in range(len(pts) - 1):
             K.turned_box('rail', x0 + ox, y0 + oy, 0.1, 0.1, ground(x0 + ox, y0 + oy) - 0.3, zc + 0.9, a)
 
 # ------------------------------------------------------------------ the bure on its raised platform: reed walls, a steep thatched roof, its ridge beam
-BUX, BUY = -23.0, -0.5
+BUX, BUY = -29.0, -7.6
 zb = min(ground(BUX + u, BUY + v) for u in (-3.7, 0.0, 3.7) for v in (-2.9, 0.0, 2.9))
 K.box('yavu', BUX - 3.7, BUY - 2.9, BUX + 3.7, BUY + 2.9, zb - 0.6, zb + 0.5)
 K.box('yavu', BUX - 0.8, BUY - 3.6, BUX + 0.8, BUY - 2.9, zb - 0.4, zb + 0.15)
@@ -751,31 +839,31 @@ def trunk(x, y, z0, h, r0):
 
 
 def ironwood(x, y, h, seed):
-    """An ironwood: a tall trunk, its drooping grey-green foliage in tiers narrowing upward."""
+    """An ironwood: a tall trunk, its wispy grey-green foliage a ragged column, widest low down and thinning to the top."""
     lr = random.Random(seed)
     z0 = ground(x, y)
     trunk(x, y, z0, 0.85 * h, 0.22)
-    for t in range(5):
-        zt, rt = z0 + h * (0.35 + 0.14 * t), h * 0.2 * (1.0 - 0.17 * t)
-        for _ in range(5 - t // 2):
-            a, d = lr.uniform(0.0, 2.0 * math.pi), rt * lr.uniform(0.3, 0.7)
-            iron[lr.random() < 0.4].append((PL.p(x + d * math.cos(a), y + d * math.sin(a), zt + lr.uniform(-0.3, 0.3)), rt * lr.uniform(0.45, 0.65) * S, 0.55))
+    for n in range(8):
+        t = (n + lr.uniform(0.0, 0.8)) / 8.0
+        env = h * 0.2 * (1.0 - 0.6 * t) + 0.3
+        a, d = lr.uniform(0.0, 2.0 * math.pi), env * lr.uniform(0.1, 0.4)
+        iron[lr.random() < 0.3].append((PL.p(x + d * math.cos(a), y + d * math.sin(a), z0 + h * (0.4 + 0.58 * t)), env * lr.uniform(0.75, 0.95) * S, 0.8))
 
 
-for n, (x, y, h) in enumerate(((-25.8, 5.0, 10.0), (-21.0, 6.6, 9.0), (-17.2, 2.6, 8.0), (-20.0, 10.5, 10.5),
-                               (14.2, -6.2, 7.5), (12.0, -9.0, 6.5))):
+for n, (x, y, h) in enumerate(((-33.0, -3.0, 10.0), (-30.0, 0.5, 9.0), (-26.0, -3.5, 8.0), (-33.5, 4.0, 10.5), (-27.5, 5.5, 9.5),
+                               (12.5, -10.0, 7.5), (31.5, -1.5, 7.0))):
     ironwood(x, y, h, n)
-for gx in range(-8, 9):
-    for gy in range(4, 9):
+for gx in range(-10, 11):
+    for gy in range(7, 11):
         x, y = gx * 3.6 + rng.uniform(-1.4, 1.4), gy * 3.6 + rng.uniform(-1.4, 1.4)
         j, i = at(x, y)
-        if not FOREST[j, i] or RD[j, i] < RHALF[j, i] + 2.0 or PL.r(x, y) > PL.reach - 3.8:
+        if not FOREST[j, i] or GAP[j, i] < 2.0 or PL.r(x, y) > PL.reach - 4.0:
             continue
-        h, z0, m = rng.uniform(7.0, 11.0), ground(x, y), rng.randrange(3)
-        trunk(x, y, z0, 0.7 * h, 0.3)
-        for _ in range(rng.randint(3, 5)):
-            r = rng.uniform(1.4, 2.2)
-            canopy[m].append((PL.p(x + rng.uniform(-1.2, 1.2), y + rng.uniform(-1.2, 1.2), z0 + h - 0.4 * r + rng.uniform(-0.6, 0.6)), r * S, 0.8))
+        h, z0, m = rng.uniform(6.0, 9.0), ground(x, y), rng.randrange(3)
+        trunk(x, y, z0, 0.35 * h, 0.3)
+        for _ in range(rng.randint(2, 3)):
+            r = rng.uniform(1.9, 2.7)
+            canopy[m].append((PL.p(x + rng.uniform(-1.0, 1.0), y + rng.uniform(-1.0, 1.0), z0 + h - 0.9 * r + rng.uniform(-0.4, 0.4)), r * S, 0.85))
 
 TRUNK = cavity(material('sgPalmTrunk', '#857a69', 0.9, vary='#6f6556', vary_scale=200, bump=0.8, bump_scale=900), 0.02, 0.5)
 FROND_MATS = [material('sgFrond', '#4f7a2c', 0.7, vary='#5d8a33', vary_scale=40, sss=0.1),
@@ -834,17 +922,24 @@ def palm(x, y, h, lean, a_lean, seed):
     CROWNS.append((PL.p(tx, ty, z0 + h - 0.2), 0.45 * S, 1.3))
 
 
-palms = 0
-for y in np.arange(-10.0, 20.0, 3.2):
-    for side_, gap in ((-1, 2.2), (1, 2.0), (1, 5.2)):
-        x = float(river_x(y)) + side_ * (2.3 + 1.4 * float(sstep(4.0, -13.0, y)) + gap + rng.uniform(-0.6, 0.6))
-        yy = y + rng.uniform(-1.0, 1.0)
-        j, i = at(x, yy)
-        if PL.r(x, yy) > PL.reach - 6.5 or DUNEH[j, i] > 0.8 or HEIGHT[j, i] < LEVEL + 0.2 or rng.random() < 0.25:
-            continue
-        palms += 1
-        palm(x, yy, rng.uniform(8.0, 12.0), rng.uniform(0.6, 2.0), (math.pi if side_ < 0 else 0.0) + rng.uniform(-0.9, 0.9) - 0.6, palms)
-for x, y, a in ((-18.8, -2.8, -1.2), (-16.4, -11.6, -1.9)):
+palms, crowns_at, feet = 0, [], [(12.5, -10.0), (31.5, -1.5)]
+for _ in range(6000):                             # a loose grove on the banks by the river's mouth: each crown clear of the others as seen
+    x, y = (rng.uniform(27.0, 36.0), rng.uniform(-15.0, 20.0)) if rng.random() < 0.7 else (rng.uniform(11.0, 18.0), rng.uniform(-15.0, -7.0))
+    j, i = at(x, y)
+    if PL.r(x, y) > PL.reach - 5.5 or GAP[j, i] < 1.2 or GAP[j, i] > 9.0 or DUNEH[j, i] > 1.0 or HEIGHT[j, i] < LEVEL + 0.2:
+        continue
+    h, lean, a = rng.uniform(6.5, 12.5), rng.uniform(0.4, 3.2), rng.uniform(0.0, 2.0 * math.pi)
+    tx, ty = x + lean * math.cos(a), y + lean * math.sin(a)
+    sx_, sy_ = 0.990 * tx + 0.139 * ty, 0.914 * (ground(x, y) + h) + 0.407 * (0.990 * ty - 0.139 * tx)
+    if any(math.hypot(sx_ - qx, sy_ - qy) < 6.5 for qx, qy in crowns_at) or any(math.hypot(x - qx, y - qy) < 2.6 for qx, qy in feet):
+        continue
+    crowns_at.append((sx_, sy_))
+    feet.append((x, y))
+    palms += 1
+    palm(x, y, h, lean, a, palms)
+    if palms >= 8:
+        break
+for x, y, a in ((-24.0, -15.2, -1.9), (-21.5, -7.0, -1.4)):
     palms += 1
     palm(x, y, rng.uniform(8.5, 10.5), 1.2, a, palms)
 finish('sgTrunks', trunks, BARK, smooth_all=True)
@@ -868,13 +963,21 @@ K.build({'stake': material('sgStake', '#8e7152', 0.85, vary='#7c6246', vary_scal
          'dark': material('sgDark', '#2e2925', 0.8), 'thatch': material('sgThatch', '#9c875c', 0.95, vary='#8c7850', vary_scale=150, bump=1.0, bump_scale=900),
          'ridge': material('sgRidge', '#5a4634', 0.85)}, 'sg')
 
-# ------------------------------------------------------------------ the people: archaeologists, visitors on the boardwalk and the trail, on the beach and the crest
-spots = [(*tp(0.6, 0.1), TZ - 0.7), (*tp(-TW / 2 - 1.6, 1.45), None), (*tp(TW / 2 + 0.8, -0.3), None),
-         (-12.2, -6.1, None), (-9.4, -5.4, None), (-6.0, float(shore_y(-6.0)) + 2.0, None), (-4.8, float(shore_y(-4.8)) + 1.5, None),
+# ------------------------------------------------------------------ the people: archaeologists, visitors on the boardwalk and the trail, on the beach and a crest
+
+
+def crest_at(c, s_, back):
+    """The plan point `back` metres downwind of chain `c`'s crest (upwind negative), `s_` along it."""
+    u0, drift, lobe, wl, ph, _ = CHAINS[c][0]
+    return unframe(u0 + drift * s_ + lobe * math.sin(s_ / wl + ph) + back, s_)
+
+
+spots = [(*tp(0.6, 0.1), TZ - 1.0), (*tp(-TW / 2 - 1.6, 1.45), None), (*tp(TW / 2 + 1.0, -0.5), None),
+         (-15.0, -8.55, None), (-12.5, -8.6, None), (*tp(-1.6, -0.5), TZ - 1.0), (-6.0, float(shore_y(-6.0)) + 2.0, None), (-4.8, float(shore_y(-4.8)) + 1.5, None),
          (8.0, float(shore_y(8.0)) + 0.4, None), (10.6, float(shore_y(10.6)) + 3.0, None),
-         (6.0, float(crest_y(DUNES[1][0], 6.0)) - 0.3, None), (6.9, float(crest_y(DUNES[1][0], 6.9)) - 0.4, None)]
+         (*crest_at(1, 8.0, -0.5), None), (*crest_at(1, 9.0, -0.7), None)]
 spots = [(x, y, ground(x, y) if z is None else z) for x, y, z in spots]
-spots += [(pts[k][0], pts[k][1], deck[k]) for k in (5, 11, 19, 26) if k < len(pts)]
+spots += [(pts[k][0], pts[k][1], deck[k]) for k in (5, 11, 19, 24) if k < len(pts)]
 K.people(spots, PL.people_scale(1.0), seed=7511961)
 
 R = Matrix.Rotation(math.radians(-20.0), 4, 'Z')   # turned a little to the viewer
