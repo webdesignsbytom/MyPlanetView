@@ -55,7 +55,7 @@ describe('GuidePhoto', () => {
     expect(container.querySelector('figcaption').textContent).toBe('Photo: Jane Doe (opens in a new tab), Public domain');
     expect(container.querySelectorAll('figcaption a').length).toBe(1);
     rerender(<GuidePhoto photo={photo({ licence: '', licenceUrl: null })} />);
-    expect(container.querySelector('figcaption').textContent).toBe('Photo: Jane Doe');
+    expect(container.querySelector('figcaption').textContent).toBe('Photo: Jane Doe (opens in a new tab)');
   });
 
   it('puts a caption above the credit', () => {

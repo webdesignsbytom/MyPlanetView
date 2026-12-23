@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
 from scenery import *
+from mathutils import Quaternion
 
 setup(base=False)
 PL = Plan(0.04, origin=(0.0, 0.0))

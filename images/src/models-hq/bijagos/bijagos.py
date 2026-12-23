@@ -15,6 +15,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
+from scenery import *
 from mathutils import noise
 
 setup(base=False)
@@ -145,7 +146,6 @@ M['bjDry'] = material('bjDry', '#9a8a52', 0.9)
 M['bjMangrove'] = leafy('bjMangrove', '#2f5a33', '#376539')
 M['bjMangrove2'] = leafy('bjMangrove2', '#3d6c37', '#47783e')
 M['bjRoot'] = material('bjRoot', '#6b5a48', 0.9)
-M['bjCashew'] = leafy('bjCashew', '#4d7a32', '#578639')
 M['bjKapok'] = leafy('bjKapok', '#6f9440', '#7a9e48')
 M['bjKapokBark'] = material('bjKapokBark', '#a39b8c', 0.85, vary='#948c7e', vary_scale=0.3 / S, emission=('#a39b8c', 0.12))
 M['bjBark'] = material('bjBark', '#7c6a56', 0.85, emission=('#7c6a56', 0.12))
@@ -192,7 +192,7 @@ def floor(d):
     return max(BED, 0.3 * d - 0.02 * d * d)
 
 
-def H(X, Y):
+def H0(X, Y):
     d, which = coast(X, Y)
     f = flats(X)
     if which == 0 and f > 0.0 and -4.5 < d < 3.0:                # the mudflats: barely above the water, runnels in them
@@ -210,6 +210,15 @@ def H(X, Y):
     if which == 1:
         return 0.75 * (1.0 - math.exp(-d / 2.4)) + 0.12 * noise.noise((X / 3.0, Y / 3.0, 15.0)) * sst(1.5, 3.0, d)
     return 0.9 * (1.0 - math.exp(-d / 3.5)) + 0.3 * sst(4.0, 10.0, d) + 0.2 * noise.noise((X / 4.0, Y / 4.0, 16.0)) * sst(3.0, 7.0, d)
+
+
+
+def H(X, Y):
+    """The ground; the land comes down to the turf's top at the rim, rising inside it."""
+    h = H0(X, Y)
+    if h > 0.04:
+        h = 0.04 + (h - 0.04) * sst(PL.reach - 0.2, PL.reach - 3.5, PL.r(X, Y))
+    return h
 
 
 VILLAGE = (1.0, 3.8)
@@ -328,21 +337,7 @@ def house(k, X, Y, r, face):
 for k, (X, Y, r, face) in enumerate(HOUSES):
     house(k, X, Y, r, face)
 
-WOOD = bmesh.new()
 crowns = {}
-
-
-def bole(x, y, z0, z1, r0, r1, sides=7):
-    rings_ = []
-    kx, ky = rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25)
-    for t in (0.0, 0.5, 1.0):
-        r = r0 + (r1 - r0) * t
-        cx, cy = x + kx * math.sin(math.pi * t), y + ky * math.sin(math.pi * t)
-        rings_.append([WOOD.verts.new(PL.p(cx + r * math.cos(2 * math.pi * k / sides), cy + r * math.sin(2 * math.pi * k / sides), z0 - 0.3 + (z1 - z0 + 0.3) * t))
-                       for k in range(sides)])
-    for a, b in zip(rings_, rings_[1:]):
-        for k in range(sides):
-            WOOD.faces.new((a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k]))
 
 
 def crown(x, y, top, r, mat, flat=0.72):
@@ -385,19 +380,38 @@ def hides_village(X, Y):
     return yard(X, Y) > -0.9 and Y < VILLAGE[1] + 1.0
 
 
-for _ in range(5000):                                             # cashew trees in clumps round the yard, mango by the houses
-    X, Y = rng.uniform(-16.0, 16.0), rng.uniform(-2.0, 20.0)
-    r = rng.uniform(2.2, 3.0)
+class Ground:
+    """What scenery's wood() asks of the land, read from this tile's own ground (tile units)."""
+    flat = False
+
+    def clear(self, x, y, r):
+        return True
+
+    def slope(self, x, y):
+        return 0.0
+
+    def ground(self, x, y, r):
+        X, Y, R = x / S, y / S, r / S
+        return min(H(X, Y), H(X + R, Y), H(X - R, Y), H(X, Y + R), H(X, Y - R)) * S
+
+    def occupy(self, x, y, r):
+        pass
+
+
+def grove_mask(x, y):
+    """Above 0 where the cashew groves grow: inland on Orango, round the yard but never before the
+    village, off the houses and the silk-cotton tree."""
+    X, Y = x / S, y / S
     d, which = coast(X, Y)
-    if len(TREES) > 16 or which != 0 or d < 6.5 or yard(X, Y) > -0.15 or on_house(X, Y, 1.0) or hides_village(X, Y) \
-            or PL.r(X, Y) + 1.15 * r > PL.reach - 0.4 or noise.noise((X / 6.0, Y / 6.0, 20.0)) < -0.1 \
-            or any(math.hypot(X - tx, Y - ty) < 0.75 * (r + tr) for tx, ty, tr in TREES):
-        continue
-    TREES.append((X, Y, r))
-    z0 = H(X, Y)
-    h = rng.uniform(5.0, 6.5)
-    bole(X, Y, z0, z0 + h - 0.9 * r, 0.25, 0.16)
-    crown(X, Y, z0 + h, r, M['bjCashew'] if rng.random() < 0.65 else M['bjKapok'])
+    if which != 0:
+        return -1.0
+    return min((d - 7.0) / 4.0, (-0.15 - yard(X, Y)) * 2.0, (Y - VILLAGE[1] - 1.0) / 3.0 if yard(X, Y) > -0.9 else 1.0,
+               (math.hypot(X - KX, Y - KY) - 7.0) / 3.0, min(math.hypot(X - hx, Y - hy) - hr - 2.6 for hx, hy, hr, _ in HOUSES) / 2.0)
+
+
+for x, y, r in wood(Ground(), grove_mask, kind='broadleaf', size=2.4 * S, density=1.0, cap=40, seed=4431, colours=('#3f6f2e', '#4f7f34', '#628c3a'),
+                    edge=0.3, gaps=0.35):
+    TREES.append((x / S, y / S, r / S))
 
 
 # ------------------------------------------------------------------ palms: coconut palms leaning over the beaches, oil palms in groves inland
@@ -490,7 +504,6 @@ for k, (X, Y, r) in enumerate(mang):
              [0.09, 0.08, 0.07, 0.06], segs=5)
 blob_cloud('mangrove', M['bjMangrove'], blobs[0], subdivisions=3)
 blob_cloud('mangrove2', M['bjMangrove2'], blobs[1], subdivisions=3)
-finish('boles', WOOD, M['bjBark'], smooth_all=True)
 for mat_, c in crowns.items():
     blob_cloud(f'{mat_.name}Crowns', mat_, c, subdivisions=3)
 

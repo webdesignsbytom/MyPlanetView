@@ -61,7 +61,7 @@ describe('HoverPreview', () => {
       expect(scale).toBeLessThan(1);
       // a browser (and jsdom 31) writes the scale back to six figures
       expect(Number(/^scale\(([\d.]+)\)$/.exec(card().style.transform)[1])).toBeCloseTo(scale, 5);
-      expect(card().style.transformOrigin).toBe('top center');
+      expect(card().style.transformOrigin).toBe('center top');
       const top = parseFloat(card().style.top);
       expect(top).toBe(380 + 36);
       expect(top + 430 * scale).toBeLessThanOrEqual(839 - 8);

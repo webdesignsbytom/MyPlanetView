@@ -37,8 +37,8 @@ describe('OneShotHero', () => {
     // The Commons photo, and its credit
     expect(box.querySelector('picture img').getAttribute('src')).toBe('/orangutan.webp');
     expect(box.textContent).toContain('Photo: Eleifert (opens in a new tab), CC BY-SA 3.0 (opens in a new tab)');
-    expect(within(box).getByRole('link', { name: 'Eleifert' }).getAttribute('href')).toBe(PHOTO.source);
-    expect(within(box).getByRole('link', { name: 'CC BY-SA 3.0' }).getAttribute('href')).toBe(PHOTO.licenceUrl);
+    expect(within(box).getByRole('link', { name: /^Eleifert ?\(opens in a new tab\)$/ }).getAttribute('href')).toBe(PHOTO.source);
+    expect(within(box).getByRole('link', { name: /^CC BY-SA 3\.0 ?\(opens in a new tab\)$/ }).getAttribute('href')).toBe(PHOTO.licenceUrl);
   });
 
   it('says “Not yet done” where it’s given, a journey', () => {

@@ -4,8 +4,8 @@
 # brick trimmed in pale marble: the three round-arched portals in their orders, the rose window, the
 # blind arcade under the gable, and the two bell towers cut short, their belfry openings, cornices and
 # balustrades. The nave and aisles in bays between pilasters, round-arched windows, tiled roofs; the
-# transepts with their gables; the choir and its round apse. Over the crossing the great dome and, over the
-# chapels either side of the choir, the two smaller ones: glazed in sky blue with white ribs, on white
+# transepts with their gables; the choir with its chapels and round apse. Over the crossing the great dome
+# and, over the transepts' arms, the two smaller ones: glazed in sky blue with white ribs, on white
 # drums ringed with windows between pilasters, each with its lantern and cross. Round it the paved square
 # up the front steps, groups of trees at its corners, lamps, and people about.
 # Run: blender -b --factory-startup -P cuenca-new-cathedral.py -- cuenca-new-cathedral-1024.png 1024 cuenca-new-cathedral.blend [samples]
@@ -18,14 +18,14 @@ from scenery import wood
 
 setup()
 rng = random.Random(1885)
-PL = Plan(1.494 / 66.0)
+PL = Plan(1.494 / 62.0)
 S = PL.S
 K = Kit(PL)
 
 AL = math.radians(10.0)
 AX, AY = math.sin(AL), math.cos(AL)                                   # along the axis, front to apse
 PX, PY = -math.cos(AL), math.sin(AL)                                  # across it, +v the west side the camera sees
-U0 = 50.0
+U0 = 51.0
 
 
 def P2(u, v):
@@ -50,7 +50,7 @@ M['cnBrick'] = cavity(banded(material('cnBrick', '#b65c3d', 0.85, vary='#9f4e34'
 M['cnTrim'] = cavity(material('cnTrim', '#eddccb', 0.6, vary='#e0cbb7', vary_scale=1.0 / (1.5 * S)), 0.02, 0.6)
 M['cnMarble'] = material('cnMarble', '#d9b3a1', 0.45, vary='#cfa391', vary_scale=1.0 / (1.0 * S))
 M['cnWhite'] = cavity(material('cnWhite', '#f3efe7', 0.6, vary='#e8e2d6', vary_scale=1.0 / (2.0 * S)), 0.02, 0.6)
-M['cnDome'] = banded(material('cnDome', '#4c9ad4', 0.22, vary='#68aee0', vary_scale=1.0 / (2.0 * S)), 'Z', 0.628 / (0.5 * S), strength=0.15)
+M['cnDome'] = banded(material('cnDome', '#3d8fd2', 0.22, vary='#5aa6de', vary_scale=1.0 / (2.0 * S)), 'Z', 0.628 / (0.5 * S), strength=0.15)
 M['cnRib'] = material('cnRib', '#f5f7f8', 0.3)
 M['cnTile'] = material('cnTile', '#b36540', 0.85, vary='#9c5535', vary_scale=1.0 / (1.5 * S), bump=0.4, bump_scale=1.0 / (0.12 * S))
 M['cnGlass'] = material('cnGlass', '#2f3d4c', 0.3)
@@ -64,8 +64,8 @@ M['cnLamp'] = material('cnLamp', '#f1e8c8', 0.4)
 # ------------------------------------------------------------------ the square
 slab('square', M['cnPave'], [PL.xy(80.0 * math.cos(2 * math.pi * k / 96), 80.0 * math.sin(2 * math.pi * k / 96)) for k in range(96)], G - 0.004, G + 0.03 * S,
      margin=0.006)
-for k, (u0, z1) in enumerate(((-6.0, 0.4), (-4.0, 0.8), (-2.0, 1.2))):
-    K.solid('step', rect(u0, 0.5, -24.0 + k, 24.0 - k), -0.1, z1)
+for k, (u0, z1) in enumerate(((-4.0, 0.4), (-2.7, 0.8), (-1.35, 1.2))):
+    K.solid('step', rect(u0, 0.5, -23.0 + k, 23.0 - k), -0.1, z1)
 FL = 1.2                                                              # the church's floor, up the steps
 
 
@@ -103,13 +103,13 @@ def arch_window(u, v, nu, nv, z, w, h, frame='trim', hood=True):
     x, y = P2(u, v)
     K.window(x, y, z, w, h, nx, ny, shape='round', frame=frame, glass='glass', sill=True, bars=False, depth=0.4)
     if hood:
-        K.relief(frame, x, y, nx, ny, -0.1, 0.4, [(u_, z_) for u_, z_ in Kit.arch_band(w + 1.3, h + 0.75, w + 0.7, h + 0.4, 'round')])
+        K.relief(frame, x, y, nx, ny, -0.1, 0.4, [(u_, z - 0.3 + z_) for u_, z_ in Kit.arch_band(w + 1.4, h + 1.0, w + 0.7, h + 0.62, 'round')])
 
 
 def wall_bays(u0, u1, v, nv, n, z0, z1, win_z, win_w, win_h):
     """A wall along the axis in n bays: pilasters between them, a round-arched window in each."""
     nx, ny = N2(0.0, nv)
-    a, b = (P2(u0, v), P2(u1, v)) if nv > 0 else (P2(u1, v), P2(u0, v))
+    a, b = (P2(u1, v), P2(u0, v)) if nv > 0 else (P2(u0, v), P2(u1, v))
     K.pilasters(*a, *b, n, z0, z1, w=1.0, out=0.35, role='trim')
     for k in range(n):
         u = u0 + (u1 - u0) * (k + 0.5) / n
@@ -128,7 +128,6 @@ for sv in (-1.0, 1.0):
     K.cornice('trim', out, 40.0, out=0.8, h=1.2)
     K.parapet(rect(0.2, 9.8, v0 + 0.2, v1 - 0.2), 40.0, closed=True, h=1.2, spacing=0.7, role='white')
     for cu, cv in ((0.4, v0 + 0.4), (9.6, v0 + 0.4), (9.6, v1 - 0.4), (0.4, v1 - 0.4)):
-        K.box('white', *P2(cu, cv), *P2(cu, cv), 40.0, 40.0)        # placeholder kept empty (no size)
         K.spire(*P2(cu, cv), 40.0, 0.55, 2.4, M['cnWhite'], sides=4, finial='ball', finial_mat=M['cnWhite'], name=f'obelisk{sv:+.0f}{cu:.0f}{cv:.0f}')
     vm = 0.5 * (v0 + v1)
     # the front face of each tower: the side portal, a window, the belfry's paired openings
@@ -151,7 +150,8 @@ block('brick', 0.0, 10.0, -13.0, 13.0, -0.2, 28.0)
 K.plinth('trim', rect(0.0, 10.0, -13.0, 13.0), h=FL + 1.0, out=0.35)
 K.cornice('trim', rect(0.0, 10.0, -13.0, 13.0), 28.0, out=0.7, h=1.0)
 prism_u('brick', 0.0, 1.8, [(-13.0, 27.9), (13.0, 27.9), (0.0, 36.5)])                 # the gable
-prism_u('trim', -0.3, 2.0, [(-13.6, 27.7), (-12.8, 27.7), (0.0, 36.0), (12.8, 27.7), (13.6, 27.7), (0.0, 37.2)])
+prism_u('trim', -0.3, 2.0, [(-13.6, 27.7), (-12.8, 27.7), (0.0, 36.0), (0.0, 37.2)])                 # its copings
+prism_u('trim', -0.3, 2.0, [(0.0, 37.2), (0.0, 36.0), (12.8, 27.7), (13.6, 27.7)])
 K.spire(*P2(0.6, 0.0), 37.0, 0.35, 0.6, M['cnTrim'], sides=6, finial='cross', finial_mat=M['gold'], name='gableCross')
 K.portal(*P2(0.0, 0.0), FL, 4.4, 7.6, *FRONT_N, orders=4, shape='round', frame='trim', inner='marble', door='door', step=0.45)
 K.rose(*P2(-0.1, 0.0), 19.5, 4.2, *FRONT_N, M['cnTrim'], M['cnGlass'], spokes=16, name='rose')
@@ -184,24 +184,26 @@ gable_v('tile', 62.0, 80.0, -22.1, 22.1, 26.0, 7.0, 7)
 for sv in (-1.0, 1.0):
     va, vb = sorted((sv * 21.9, sv * 22.7))
     prism_v('brick', va, vb, [(61.8, 25.4), (80.2, 25.4), (71.0, 33.6)])                # the gable ends, standing proud of the roof
-    prism_v('trim', *sorted((sv * 21.8, sv * 23.0)), [(61.4, 25.6), (62.2, 25.6), (71.0, 33.4), (79.8, 25.6), (80.6, 25.6), (71.0, 34.4)])
+    for cop in ([(61.4, 25.6), (62.2, 25.6), (71.0, 33.4), (71.0, 34.4)], [(71.0, 34.4), (71.0, 33.4), (79.8, 25.6), (80.6, 25.6)]):
+        prism_v('trim', *sorted((sv * 21.8, sv * 23.0)), cop)
 gn = 1.0
-K.rose(*P2(71.0, 22.75), 17.5, 3.2, *N2(0.0, gn), M['cnTrim'], M['cnGlass'], spokes=12, name='roseW')
-K.portal(*P2(71.0, 22.7), FL, 3.0, 5.8, *N2(0.0, gn), orders=3, shape='round', frame='trim', inner='marble', door='door', step=0.35)
+for sv in (-1.0, 1.0):                                                # the two smaller domes, over the transepts' arms
+    K.dome(*P2(71.0, sv * 16.3), 29.0, 4.5, 5.2, M['cnDome'], ribs=12, rib_mat=M['cnRib'], drum=6.8, drum_mat=M['cnWhite'], cornice_mat=M['cnWhite'],
+           drum_windows=8, frame='white', glass='glass', lantern_mat=M['cnWhite'], finial='cross', finial_mat=M['gold'], name=f'smallDome{sv:+.0f}')
+K.rose(*P2(71.0, 22.0), 17.5, 3.2, *N2(0.0, gn), M['cnTrim'], M['cnGlass'], spokes=12, name='roseW')
+K.portal(*P2(71.0, 22.0), FL, 3.0, 5.8, *N2(0.0, gn), orders=3, shape='round', frame='trim', inner='marble', door='door', step=0.35)
 for du in (-5.5, 5.5):
     arch_window(71.0 + du, 22.0, 0.0, 1.0, 8.0, 2.0, 5.0)
-K.pilasters(*P2(62.0, 22.0), *P2(80.0, 22.0), 2, FL + 0.8, 25.2, w=1.1, out=0.35, role='trim')
-for du in (-5.0, 5.0):                                                # the front faces of the transepts, beside the aisles
-    arch_window(71.0 + du, 19.0, -1.0, 0.0, 0.0, 0.0, 0.0, hood=False) if False else None
-arch_window(62.0, 20.5, -1.0, 0.0, 18.0, 1.6, 4.0)
+K.pilasters(*P2(80.0, 22.0), *P2(62.0, 22.0), 2, FL + 0.8, 25.2, w=1.1, out=0.35, role='trim')
+arch_window(62.0, 20.6, -1.0, 0.0, 17.0, 1.4, 4.0)                    # the transept's front face, beside the aisle
 
 # ------------------------------------------------------------------ the crossing and the great dome
-block('brick', 62.5, 79.5, -8.5, 8.5, 25.0, 34.0)
-K.cornice('trim', rect(62.5, 79.5, -8.5, 8.5), 34.0, out=0.6, h=0.9)
-K.parapet(rect(62.8, 79.2, -8.2, 8.2), 34.0, closed=True, h=1.1, spacing=0.7, role='white')
-for su, sv in ((62.5, -8.5), (79.5, -8.5), (79.5, 8.5), (62.5, 8.5)):
+block('brick', 61.5, 80.5, -9.5, 9.5, 25.0, 34.0)
+K.cornice('trim', rect(61.5, 80.5, -9.5, 9.5), 34.0, out=0.6, h=0.9)
+K.parapet(rect(61.8, 80.2, -9.2, 9.2), 34.0, closed=True, h=1.1, spacing=0.7, role='white')
+for su, sv in ((61.5, -9.5), (80.5, -9.5), (80.5, 9.5), (61.5, 9.5)):
     K.spire(*P2(su, sv), 34.0, 0.6, 2.6, M['cnWhite'], sides=4, finial='ball', finial_mat=M['cnWhite'], name=f'cornerOb{su:.0f}{sv:.0f}')
-K.dome(*P2(71.0, 0.0), 34.0, 8.0, 9.2, M['cnDome'], ribs=16, rib_mat=M['cnRib'], drum=9.5, drum_mat=M['cnWhite'], cornice_mat=M['cnWhite'],
+K.dome(*P2(71.0, 0.0), 34.0, 9.2, 10.5, M['cnDome'], ribs=16, rib_mat=M['cnRib'], drum=9.0, drum_mat=M['cnWhite'], cornice_mat=M['cnWhite'],
        drum_windows=12, frame='white', glass='glass', lantern_mat=M['cnWhite'], finial='cross', finial_mat=M['gold'], name='bigDome')
 
 # ------------------------------------------------------------------ the choir, its chapels with their domes, the apse
@@ -214,8 +216,6 @@ for sv in (-1.0, 1.0):
     K.plinth('trim', rect(80.0, 96.0, va, vb), h=FL + 0.8, out=0.3)
     K.cornice('trim', rect(80.0, 96.0, va, vb), 18.0, out=0.6, h=0.9)
     K.parapet(rect(80.3, 95.7, va + 0.3, vb - 0.3), 18.0, closed=True, h=1.0, spacing=0.7, role='white')
-    K.dome(*P2(88.0, sv * 15.0), 18.0, 3.9, 4.4, M['cnDome'], ribs=12, rib_mat=M['cnRib'], drum=5.2, drum_mat=M['cnWhite'], cornice_mat=M['cnWhite'],
-           drum_windows=8, frame='white', glass='glass', lantern_mat=M['cnWhite'], finial='cross', finial_mat=M['gold'], name=f'smallDome{sv:+.0f}')
 wall_bays(80.0, 96.0, 20.0, 1.0, 2, FL + 0.8, 17.0, 6.0, 2.2, 5.4)
 APSE = [P2(96.0 + 10.0 * math.cos(a), 10.0 * math.sin(a)) for a in [math.pi * (k / 16 - 0.5) for k in range(17)]]
 K.solid('brick', APSE, -0.2, 24.0)
@@ -233,7 +233,7 @@ for k in range(1, 8):
         K.relief('trim', x, y, nx, ny, -0.2, 0.35, [(-0.5, FL + 0.8), (0.5, FL + 0.8), (0.5, 23.2), (-0.5, 23.2)])
 
 # ------------------------------------------------------------------ trees in groups at the square's corners
-CHURCH = [(-0.5, 10.5, -24.5, 24.5), (10.0, 62.0, -19.8, 19.8), (62.0, 80.0, -23.5, 23.5), (80.0, 96.5, -20.8, 20.8), (96.0, 107.0, -11.0, 11.0)]
+CHURCH = [(-4.5, 10.5, -24.5, 24.5), (10.0, 62.0, -19.8, 19.8), (62.0, 80.0, -23.5, 23.5), (80.0, 96.5, -20.8, 20.8), (96.0, 107.0, -11.0, 11.0)]
 
 
 def near_church(x, y, g):
@@ -248,9 +248,9 @@ for k, (gu, gv, gr) in enumerate(GROVES):
          avoid=lambda x, y, r: near_church(x, y, 3.0 + r / S))
 
 # ------------------------------------------------------------------ lamps, people
-for k in range(6):
-    v = -20.0 + 8.0 * k
-    K.lamp(*P2(-10.0, v), h=4.2, role='iron')
+for k in range(5):
+    v = -16.0 + 8.0 * k
+    K.lamp(*P2(-6.5, v), h=4.2, role='iron')
 for u in (25.0, 45.0):
     for sv in (-1.0, 1.0):
         K.lamp(*P2(u, sv * 27.0), h=4.2, role='iron')
@@ -260,7 +260,7 @@ for _ in range(5000):
         break
     u, v = rng.uniform(-30.0, 110.0), rng.uniform(-45.0, 45.0)
     x, y = P2(u, v)
-    if math.hypot(x, y) > PL.reach - 3.0 or near_church(x * S, y * S, 1.6) or (u < 0.5 and abs(v) < 24.5 and u > -6.5):
+    if math.hypot(x, y) > PL.reach - 3.0 or near_church(x * S, y * S, 1.6) or (u < 0.5 and abs(v) < 23.5 and u > -4.5):
         continue
     if rng.random() < (0.85 if u < 15.0 else 0.35) and all(math.hypot(x - p, y - q) > 2.2 for p, q in SPOTS):
         SPOTS.append((x, y))

@@ -1,20 +1,17 @@
-# The Jungfrau and the Aletsch Glacier in the high-quality look (hq.py, parts.py), laid out in metres, as
-# a museum model of the head of the glacier, the heights much foreshortened: across the back three peaks,
-# the Jungfrau on the left, the Monch in the middle and the Eiger on the right, their faces dark rock in
-# buttresses, ribs and bands of cliff, snowfields lying in coherent sheets on the shelves between the bands,
-# filling the couloirs and broad along the crests; the Eiger's face the dark, hollowed North Face with its
-# icefields and the White Spider; on the saddle of the Jungfraujoch between the Jungfrau and the Monch the
-# Sphinx, a knob of rock carrying the Sphinx Observatory, its white blocks, its silver dome with its slit
-# and its steel terrace with visitors at the rail; the peaks' ridges running down both sides of the valley
-# and their spurs ending at the glacier; below the saddle the firn, a trodden track down it with walkers,
-# and the Aletsch Glacier sweeping from it in a broad curve, wider and narrower as it goes, white ice
-# crowned in the middle, two medial moraines wandering down it as dark bands of rubble, irregular fields of
-# crevasses at its margins and across its bend, blue meltwater pools on it, and roped parties of hikers
-# crossing it; its tongue narrowing to a dirty snout with an ice cave, the milky meltwater stream winding
-# from it over the gravel of the outwash to the front of the base; lateral moraines along the valley, and
-# beyond them its slopes, alpine meadow with drifts of dwarf pine, knolls of rock and scree, and woods of
-# spruce and larch with ragged, uneven edges.
-# The ground is one piece with the base (ground_tile), level with the rim all round, its own surface wrapping
+# The Jungfrau and the Aletsch Glacier in the high-quality look (hq.py, parts.py, scenery.py), laid out in
+# metres, as a museum model of the head of the glacier, the heights much foreshortened: three snowy massifs
+# round it, the Jungfrau on the left, the Monch at the back and the Eiger on the right, their crests,
+# spurs, ribs and couloirs dark rock under snow on the shelves and gentler slopes, scree at their feet; at
+# the glacier's head on the Jungfraujoch the Sphinx, a knob of rock carrying the Sphinx Observatory, its
+# white blocks, its silver dome with its slit and its steel terrace with visitors at the rail; below it the
+# firn, a trodden track down it with walkers, and the Aletsch Glacier sweeping from it in a curve between
+# the mountains, wider and narrower as it goes, white ice crowned in the middle, two medial moraines
+# wandering down it as dark bands of rubble, irregular fields of crevasses at its margins and across its
+# bend, blue meltwater pools on it, roped parties of hikers crossing it; its tongue narrowing to a dirty
+# snout with an ice cave, the milky meltwater stream winding from it over the gravel of the outwash to the
+# front of the base; lateral moraines along the valley, and beyond them alpine meadow with tussock grass in
+# drifts, boulders, and woods of spruce and larch with ragged edges.
+# The ground is one piece with the base (ground_tile, through scenery.py's Land), its own surface wrapping
 # over the rounded edge and down the side to the wooden band.
 # Run: blender -b --factory-startup -P jungfrau.py -- jungfrau-1024.png 1024 jungfrau.blend [samples]
 import os, sys, math, random
@@ -22,6 +19,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
+from scenery import *
 from mathutils import noise as mnoise
 
 setup(base=False)
@@ -29,32 +27,13 @@ PL = Plan(0.02)
 S = PL.S
 rng = random.Random(1912)                      # the year the Jungfrau Railway reached the Jungfraujoch
 
-GLACIER = [(-12.0, 80.0), (-11.0, 58.0), (-8.0, 40.0), (-2.0, 24.0), (8.0, 10.0), (20.0, -2.0), (29.0, -16.0), (31.0, -30.0), (26.0, -42.0),
-           (18.0, -52.0), (10.0, -62.0), (4.0, -80.0)]           # the glacier's middle line, and past its snout the valley's
-S_END = 138.0                                  # how far down it the ice ends, in its snout
+GLACIER = [(-4.0, 40.0), (-2.0, 26.0), (4.0, 12.0), (12.0, 0.0), (18.0, -14.0), (18.0, -28.0), (12.0, -40.0), (6.0, -52.0),
+           (2.0, -80.0)]                       # the glacier's middle line from its head, and past its snout the valley's
+S_END = 84.0                                   # how far down it the ice ends, in its snout
 MEDIAL = ((-0.34, 0.0), (0.3, 2.1))            # the medial moraines: where across the ice, and the phase of their wandering
-SPH = (-12.0, 58.0)                            # the Sphinx: its knob's middle on the plan
-TRACK = [(-10.0, 50.0), (-14.0, 45.0), (-9.0, 40.0), (-12.0, 35.0), (-8.0, 31.0)]
-WOODS = ((-44.0, -28.0, 14.0), (56.0, -26.0, 8.0), (-20.0, -56.0, 8.0))
-RIDGES = (                                     # the crests (u, v, height), how steeply their sides fall, how tall their towers
-    ([(-40.0, 42.0, 58.0), (-30.0, 50.0, 40.0), (-22.0, 55.0, 33.0), (-12.0, 58.0, 32.0), (-4.0, 57.0, 33.0), (3.0, 55.0, 38.0),
-      (12.0, 50.0, 54.0), (27.0, 45.0, 38.0), (42.0, 40.0, 50.0)], 1.5, 2.0),                       # the Jungfrau, the Jungfraujoch, the Monch, the Eiger
-    ([(-40.0, 42.0, 58.0), (-50.0, 26.0, 40.0), (-55.0, 8.0, 30.0), (-57.0, -8.0, 18.0), (-56.0, -24.0, 6.0), (-52.0, -36.0, 0.0)], 1.5, 3.5),   # down the left
-    ([(42.0, 40.0, 50.0), (52.0, 24.0, 38.0), (57.0, 6.0, 26.0), (58.0, -10.0, 12.0), (56.0, -22.0, 0.0)], 1.5, 3.5),                           # down the right
-    ([(-40.0, 42.0, 58.0), (-34.0, 33.0, 34.0), (-29.0, 27.0, 22.0)], 1.5, 2.5),                    # spurs down to the glacier
-    ([(12.0, 50.0, 54.0), (17.0, 40.0, 30.0), (20.0, 32.0, 18.0)], 1.5, 2.5),
-    ([(-50.0, 26.0, 40.0), (-38.0, 20.0, 24.0), (-30.0, 16.0, 14.0)], 1.5, 3.0),
-    ([(52.0, 24.0, 38.0), (38.0, 20.0, 22.0), (27.0, 16.0, 12.0)], 1.5, 3.0),
-    ([(-40.0, 42.0, 58.0), (-47.0, 54.0, 34.0), (-50.0, 60.0, 10.0)], 1.4, 2.0),                    # behind
-    ([(12.0, 50.0, 54.0), (14.0, 60.0, 34.0), (15.0, 66.0, 8.0)], 1.4, 2.0),
-    ([(42.0, 40.0, 50.0), (47.0, 50.0, 26.0), (49.0, 55.0, 6.0)], 1.4, 2.0))
-SEGS = []                                      # each crest's stretches: start, run, rise, length, how far along the crest it starts, ridge
-for ri, (pts, *_) in enumerate(RIDGES):
-    run = 0.0
-    for (u0, v0, h0), (u1, v1, h1) in zip(pts, pts[1:]):
-        L = math.hypot(u1 - u0, v1 - v0)
-        SEGS.append((u0, v0, h0, u1 - u0, v1 - v0, h1 - h0, L, run, ri))
-        run += L
+SPH = (-5.0, 47.0)                             # the Sphinx: its knob's middle on the plan
+TRACK = [(-5.0, 43.0), (-7.0, 37.0), (-3.0, 31.0), (-6.0, 25.0), (-2.0, 19.0)]
+PEAKS = (((-28.0, 22.0), 0.55, 0.95, 4), ((14.0, 36.0), 0.46, 0.85, 9), ((44.0, 8.0), 0.42, 0.8, 13))   # the Jungfrau, the Monch, the Eiger
 
 
 def mix_in(mat, fac, colour):
@@ -92,14 +71,6 @@ def noise(mat, size, stretch=1.0, detail=3.0):
     return nz.outputs['Fac']
 
 
-def grass(name, base, light, dry, lush):
-    """Grass: paler and drier in patches, lusher in the hollows, in tufts close to."""
-    mat = material(name, base, 0.95, vary=light, vary_scale=14, bump=0.9, bump_scale=900)
-    mix_in(mat, ranged(mat, noise(mat, 9.0), 0.55, 0.68, 0.5), dry)
-    mix_in(mat, ranged(mat, noise(mat, 5.0), 0.58, 0.7, 0.45), lush)
-    return mat
-
-
 def rubble(name, base, light, dark):
     """Moraine rubble, grey, darker in patches."""
     mat = material(name, base, 0.9, vary=light, vary_scale=300, bump=1.0, bump_scale=700)
@@ -117,11 +88,10 @@ M['gSnow'] = material('gSnow', '#f2f5f7', 0.6, vary='#e8eef1', vary_scale=20, bu
 M['gTrack'] = material('gTrack', '#d3d9dd', 0.7, vary='#c9d0d5', vary_scale=40)
 M['gRock'] = cavity(material('gRock', '#5f5b56', 0.85, vary='#68645e', vary_scale=10, bump=0.7, bump_scale=200), 0.03, 0.5)
 mix_in(M['gRock'], ranged(M['gRock'], noise(M['gRock'], 8.0, 2.0), 0.45, 0.7, 0.6), '#4b4844')
-M['gScree'] = rubble('gScree', '#8f8b85', '#9a968f', '#77736e')
-M['gGrass'] = grass('gGrass', '#61793d', '#6b8343', '#868f52', '#526b35')
 M['gLatMor'] = rubble('gLatMor', '#857f77', '#928c83', '#6d6862')
 M['gPortal'] = material('gPortal', '#2f5f7c', 0.3, coat=0.4)
-M['gForest'] = grass('gForest', '#4f6b33', '#58743a', '#62783f', '#44602c')
+M['gMelt'] = material('gMelt', '#8fb9bf', 0.3, vary='#9cc2c7', vary_scale=10, bump=0.05, bump_scale=60)
+M['gOutwash'] = rubble('gOutwash', '#9a958c', '#a8a399', '#837f78')
 M['gStone'] = cavity(material('gStone', '#6e6a65', 0.9, vary='#7a766f', vary_scale=40, bump=0.9, bump_scale=500), 0.03, 0.5)
 M['sphWhite'] = material('sphWhite', '#e7e9ea', 0.5, vary='#dfe2e4', vary_scale=20)
 M['sphSilver'] = material('sphSilver', '#cdd2d6', 0.3, metallic=0.7)
@@ -129,13 +99,6 @@ M['sphGlass'] = material('sphGlass', '#4a5d6b', 0.08, coat=0.8)
 M['sphDeck'] = material('sphDeck', '#8d9196', 0.6, metallic=0.3)
 M['sphRail'] = material('sphRail', '#b9bec3', 0.4, metallic=0.5)
 M['sphDark'] = material('sphDark', '#3a3f45', 0.6)
-M['gSpruce'] = material('gSpruce', '#2f5233', 0.85, vary='#365a39', vary_scale=40, bump=0.6, bump_scale=300)
-M['gLarch'] = material('gLarch', '#7b9146', 0.85, vary='#84994c', vary_scale=40, bump=0.6, bump_scale=300)
-M['gPine'] = material('gPine', '#3f5e36', 0.85, vary='#466640', vary_scale=40, bump=0.6, bump_scale=300)
-M['gRockDark'] = cavity(material('gRockDark', '#423f3b', 0.85, vary='#4a4642', vary_scale=10, bump=0.7, bump_scale=200), 0.03, 0.5)
-M['gMelt'] = material('gMelt', '#8fb9bf', 0.3, vary='#9cc2c7', vary_scale=10, bump=0.05, bump_scale=60)
-M['gOutwash'] = rubble('gOutwash', '#9a958c', '#a8a399', '#837f78')
-M['gBark'] = material('gBark', '#4a3b2e', 0.9)
 M['gRope'] = material('gRope', '#2f6fb8', 0.6)
 
 
@@ -154,6 +117,10 @@ def P(u, v, z):
 
 def nz2(u, v, f, seed):
     return mnoise.noise(Vector((u * f, v * f, seed)))
+
+
+def nz3(a, b, seed):
+    return mnoise.noise(Vector((a, b, seed)))
 
 
 def seg_d(u, v, pts):
@@ -195,22 +162,22 @@ def gl_point(s, d):
 
 def hw(s):
     """The valley's half-breadth `s` metres down the glacier: broad under the firn, narrower below, swelling at the bend."""
-    return (21.0 - 6.0 * sst(30.0, 90.0, s)) * (1.0 + 0.08 * math.sin(s * 0.06 + 0.8)) + 2.0 * sst(92.0, 106.0, s) * (1.0 - sst(116.0, 128.0, s))
+    return (14.0 - 4.0 * sst(20.0, 60.0, s)) * (1.0 + 0.08 * math.sin(s * 0.08 + 0.8)) + 1.5 * sst(52.0, 60.0, s) * (1.0 - sst(68.0, 76.0, s))
 
 
 def tongue(s):
     """How much of the valley's breadth the ice fills `s` metres down it: all of it, narrowing to nothing at the snout."""
-    return math.sqrt(sst(-0.5, 14.0, S_END - s))
+    return math.sqrt(sst(-0.5, 10.0, S_END - s))
 
 
 def surf(s):
     """The height of the glacier's middle line `s` metres down it: the firn rising steeply to the saddle at its head."""
-    return 15.0 - 0.07 * s + 18.0 * (1 - sst(20.0, 50.0, s))
+    return 6.0 - 0.04 * s + 16.0 * (1 - sst(8.0, 36.0, s))
 
 
 def base(s):
     """The level beside the ice `s` metres down: level with it, dropping away round the tongue so the snout stands proud."""
-    return max(surf(s) - 3.0 * sst(S_END - 16.0, S_END, s), 1.2)
+    return max(surf(s) - 2.0 * sst(S_END - 12.0, S_END, s), 0.6)
 
 
 CL = [(gl_point(s, 0.0)[1], base(s)) for s in range(0, int(S_END) + 41, 2)]   # the valley floor's level down the middle line, by v
@@ -231,91 +198,10 @@ def sphinx(u, v):
     return 8.0 * math.exp(-(r / 6.0) ** 4)
 
 
-def nz3(a, b, seed):
-    return mnoise.noise(Vector((a, b, seed)))
-
-
 def medial(s, k):
     """Where across the ice medial moraine k runs, `s` metres down, as a share of the ice's half-breadth: wandering."""
     o, ph = MEDIAL[k]
-    return o + 0.12 * math.sin(s * 0.045 + ph) + 0.05 * nz3(s * 0.03, k, 30.0)
-
-
-def north_face(u, v):
-    """How far into the Eiger's North Face a point lies (0 outside, 1 in its middle): the broad hollow under its summit."""
-    return max(0.0, 1.0 - ((u - 42.0) / 11.0) ** 2 - ((v - 31.0) / 8.0) ** 2)
-
-
-def icefields(u, v):
-    """Whether a point of the North Face lies under snow: the White Spider with its legs running out from it,
-    the Second Icefield slanting across the face below it, and the First Icefield lower down."""
-    du, dv = u - 44.0, v - 33.5
-    if math.hypot(du, dv * 1.4) < 2.0 + 0.5 * nz2(u, v, 0.6, 33.0):
-        return True
-    for k in range(6):
-        a = 0.3 + k * math.pi / 3
-        along, across = du * math.cos(a) + dv * math.sin(a), abs(dv * math.cos(a) - du * math.sin(a))
-        if 1.5 < along < 4.5 and across < 0.1 + 0.25 * (1.0 - along / 5.0):
-            return True
-    if 35.0 < u < 47.0 and abs(v - 28.0 - 0.15 * (u - 42.0)) < 1.2 + 0.4 * nz2(u, v, 0.4, 34.0):
-        return True
-    return math.hypot(u - 37.5, (v - 25.5) * 1.3) < 1.3 + 0.3 * nz2(u, v, 0.8, 35.0)
-
-
-def face(u, v, sg, t, d):
-    """A crest's height at a point beside it: the crest, broken into towers and notches, rounded on top under
-    its snow; the face falling from it, steep under the crest and easing lower down, in buttresses and ribs
-    running down the fall line (fanning out round a summit), cut by couloirs, stepped by broken bands of
-    cliff. Returns (height, how deep in a couloir, how snowy: the crest and the couloirs)."""
-    u0, v0, h0, du, dv, dh, L, a0, ri = sg
-    _, slope, towers = RIDGES[ri]
-    a = a0 + t * L
-    wu, wv = u - u0 - t * du, v - v0 - t * dv
-    across = (du * wv - dv * wu) / L
-    c = a + d * math.atan2((du * wu + dv * wv) / L, abs(across) + 1e-6)   # across the fall line: along the crest, or round the crest's end
-    side_ = 7.0 if across > 0.0 else 3.0
-    crest = h0 + dh * t
-    crest += towers * ((1 - abs(nz3(a * 0.22, ri, 50.0))) ** 2 - 0.45) * sst(2.0, 8.0, crest) * sst(3.0, 9.0, a)   # none on the summits
-    w = 1.0 + 1.6 * sst(-0.3, 0.5, nz3(a * 0.15, ri, 51.0))            # the snow crest's width
-    p = d if d > w else d * d / (2 * w) + w / 2
-    p *= 1.0 - 0.3 * sst(6.0, 40.0, p)                                  # easing lower down
-    rib = (0.3 * nz3(c * 0.07, d * 0.03, 52.0 + ri + side_) + 0.12 * nz3(c * 0.2, d * 0.08, 53.0 + ri + side_)) * sst(1.0, 6.0, d)
-    gully = max(0.0, 1 - 4 * abs(nz3(c * 0.12, d * 0.03, 54.0 + ri + side_))) ** 2 * sst(1.5, 6.0, d)
-    z = crest - slope * p * (1 - rib) - 3.0 * gully
-    if z <= 0.0:
-        return z, 0.0, 0.0
-    f = (z + 5.0 * nz2(u, v, 0.03, 55.0)) / 8.0
-    f -= math.floor(f)
-    banded = sst(-0.1, 0.25, nz2(u, v, 0.04, 56.0))
-    z += 1.5 * (sst(0.5, 0.8, f) - f) * sst(3.0, 6.0, z) * banded
-    snowy = max(1.0 - sst(w, w + 2.5, d), sst(0.3, 0.5, gully))
-    return z + 0.2 * nz2(u, v, 0.35, 59.0) * sst(2.0, 5.0, z), gully, snowy
-
-
-def mountains(u, v):
-    """The mountains' height at a point, how deep it lies in a couloir and how snowy it is: the highest of
-    the faces of the crests near it, so that two faces meet in a valley; all of it lower towards the edge of the base."""
-    near = []
-    for sg in SEGS:
-        u0, v0, h0, du, dv, dh, L = sg[:7]
-        t = max(0.0, min(1.0, ((u - u0) * du + (v - v0) * dv) / (L * L)))
-        d = math.hypot(u - u0 - t * du, v - v0 - t * dv)
-        zb = h0 + dh * t - RIDGES[sg[8]][1] * d
-        spread = 0.45 * RIDGES[sg[8]][1] * d + RIDGES[sg[8]][2] + 4.0   # how far its face can stray from zb
-        if zb + spread > -6.0:
-            near.append((zb, spread, sg, t, d))
-    if not near:
-        return 0.0, 0.0, 0.0
-    floor_ = max(zb - spread for zb, spread, *_ in near)
-    z, gully, snowy = max((face(u, v, sg, t, d) for zb, spread, sg, t, d in near if zb + spread >= floor_), key=lambda f: f[0])
-    z -= 3.5 * north_face(u, v) * sst(8.0, 16.0, z)                    # the North Face, hollowed
-    return z * (1 - sst(PL.reach - 16.0, PL.reach - 3.0, math.hypot(u, v))), gully, snowy
-
-
-def smax(a, b, k):
-    """The higher of a and b, the corner between them filled: the snow and scree lying up against the mountains' feet."""
-    h = max(k - abs(a - b), 0.0) / k
-    return max(a, b) + h * h * k / 4
+    return o + 0.12 * math.sin(s * 0.07 + ph) + 0.05 * nz3(s * 0.04, k, 30.0)
 
 
 def crevassed(s, d):
@@ -325,8 +211,8 @@ def crevassed(s, d):
     if i < 1.0:
         return 0.0
     q = abs(d) / i
-    field = max(sst(0.62, 0.85, q), sst(94.0, 102.0, s) * (1.0 - sst(118.0, 126.0, s)))
-    field *= sst(-0.15, 0.2, nz3(s * 0.05, d * 0.05, 31.0)) * sst(20.0, 28.0, s) * (1.0 - sst(0.94, 1.0, q))
+    field = max(sst(0.62, 0.85, q), sst(52.0, 58.0, s) * (1.0 - sst(70.0, 76.0, s)))
+    field *= sst(-0.15, 0.2, nz3(s * 0.05, d * 0.05, 31.0)) * sst(14.0, 20.0, s) * (1.0 - sst(0.94, 1.0, q))
     if field <= 0.0:
         return 0.0
     crack = 1.0 - abs(nz3(s * 0.45 + 0.3 * d * q, d * 0.12, 32.0))
@@ -335,103 +221,119 @@ def crevassed(s, d):
 
 def stream_w(s):
     """The meltwater stream's half-breadth `s` metres down the valley."""
-    return 1.0 + 0.025 * (s - S_END)
+    return 0.9 + 0.02 * (s - S_END)
 
 
-def ground(u, v):
-    """The glacier, crowned, its medial moraines standing as low ridges, cut by crevasses, ending in its snout;
-    the outwash below it with the meltwater stream winding through it; the lateral moraines along the valley;
-    the valley's slopes rising from them in knolls."""
+POOLS = [(*gl_point(s, d * hw(s)), r) for s, d, r in ((30.0, 0.15, 1.6), (40.0, -0.15, 1.9), (55.0, 0.12, 2.0), (68.0, -0.05, 1.6), (48.0, 0.55, 1.3))]
+STREAM = [gl_point(s, 2.6 * math.sin((s - S_END) * 0.19) * sst(S_END, S_END + 5.0, s) + 0.8 * nz3(s * 0.09, 0.0, 36.0)) for s in range(int(S_END) - 2, 129)]
+PORTAL = gl_point(S_END - 1.5, 0.0)            # the ice cave in the snout the stream runs from
+
+
+def valley(u, v):
+    """The ground in metres before the mountains: the glacier, crowned, its medial moraines standing as low
+    ridges, cut by crevasses, ending in its snout; the outwash below it with the meltwater stream winding
+    through it; the lateral moraines along the valley and the meadow rising from them; the Sphinx's knob;
+    all down to the rim's level at the edge."""
     s, d = gl(u, v)
     V, ad = hw(s), abs(d)
     i, b = V * tongue(s), base(s)
     z = b
     if ad < i:
         q = ad / i
-        z += (surf(s) - b) * (1.0 - q ** 4) + 1.6 * (1.0 - q * q) * tongue(s)
+        z += (surf(s) - b) * (1.0 - q ** 4) + 1.2 * (1.0 - q * q) * tongue(s)
         k = min(abs(d - medial(s, j) * i) for j in (0, 1))
-        z += 0.7 * math.exp(-(k / 1.5) ** 2) * sst(20.0, 40.0, s) - 0.9 * crevassed(s, d)
+        z += 0.6 * math.exp(-(k / 1.3) ** 2) * sst(14.0, 28.0, s) - 0.8 * crevassed(s, d)
     elif ad < V:
         z += 0.3 * nz2(u, v, 0.25, 4.0) * sst(0.0, 2.0, ad - i)        # the outwash's gravel bars
     else:
         z += (floor_at(v) - b) * sst(V + 3.0, V + 18.0, ad)
-        edge = 1 - sst(PL.reach - 22.0, PL.reach - 1.5, math.hypot(u, v))   # down to the rim's level at the edge
-        rise = (6.0 + 8.0 * sst(-50.0, 30.0, v)) * (1 - math.exp(-max(0.0, ad - V - 4.0) / 12.0)) * edge
-        knolls = (2.5 * (1 - abs(nz2(u, v, 0.05, 1.0))) ** 2 + 0.8 * nz2(u, v, 0.12, 2.0) + 0.3 * nz2(u, v, 0.3, 3.0)) * sst(V + 4.0, V + 10.0, ad) * edge
-        z += 2.2 * math.exp(-((ad - V - 2.0) / 2.2) ** 2) * edge + rise + knolls
+        z += 1.8 * math.exp(-((ad - V - 1.6) / 1.8) ** 2) + 5.0 * (1.0 - math.exp(-max(0.0, ad - V - 3.0) / 12.0))
+        z += (1.2 * (1.0 - abs(nz2(u, v, 0.06, 1.0))) ** 2 + 0.5 * nz2(u, v, 0.15, 2.0)) * sst(V + 4.0, V + 10.0, ad)
     if s > S_END - 2.0:
-        z -= 0.6 * (1.0 - sst(stream_w(s) - 0.3, stream_w(s) + 0.8, seg_d(u, v, STREAM)))
+        z -= 0.5 * (1.0 - sst(stream_w(s) - 0.3, stream_w(s) + 0.8, seg_d(u, v, STREAM)))
     for pu, pv, pr in POOLS:
         dp = math.hypot(u - pu, v - pv)
         if dp < pr + 1.5:
             z -= 0.3 * (1 - sst(pr, pr + 1.5, dp))
-    return z
+    z += sphinx(u, v)
+    return max(0.0, z) * (1.0 - sst(PL.reach - 14.0, PL.reach - 1.5, math.hypot(u, v)))
+
+
+def plan(X, Y):
+    """A point of the tile on the plan, in metres (u, v)."""
+    return uv(X / S, Y / S)
+
+
+land = Land(base=lambda X, Y: valley(*plan(X, Y)) * S, grass=('#61793d', '#6b8343'), earth='#6d6356')
+for (pu, pv), radius, top, seed in PEAKS:
+    mountain(land, PL.xy(*xy(pu, pv)), radius, top, seed=seed, snowline=0.32, ribs=8)
+
+
+class Glacier:
+    """The glacier and its valley cut through the mountains' feet: the ice, the firn and its track, the
+    moraines, the crevasses and pools, the snout and its ice cave, the outwash and its stream, the Sphinx's
+    rock; trees and grass kept off them."""
+    order = 2
+
+    def __init__(self):
+        self.i = {k: land.mat(M[k]) for k in ('gIce', 'gDirty', 'gMoraine', 'gCrev', 'gPool', 'gSnow', 'gTrack', 'gRock', 'gLatMor', 'gPortal', 'gMelt', 'gOutwash')}
+
+    def band(self, u, v):
+        s, d = gl(u, v)
+        return 1.0 - sst(hw(s) + 1.0, hw(s) + 7.0, abs(d))
+
+    def shape(self, X, Y, z):
+        b = land.base(X, Y)
+        return z - (z - b) * self.band(*plan(X, Y))
+
+    def pick(self, z, nzv, X, Y):
+        u, v = plan(X, Y)
+        if sphinx(u, v) > 1.0:
+            return self.i['gRock']
+        for pu, pv, pr in POOLS:
+            if math.hypot(u - pu, v - pv) + 0.3 * nz2(u, v, 0.8, 8.0) < pr:
+                return self.i['gPool']
+        s, d = gl(u, v)
+        V, ad = hw(s), abs(d)
+        i = V * tongue(s)
+        if ad < i + 0.6 * nz2(u, v, 0.3, 9.0) * tongue(s):
+            if s < 16.0 + 3.0 * nz2(u, v, 0.1, 10.0):                   # the firn under the saddle, and its trodden track
+                return self.i['gTrack'] if seg_d(u, v, TRACK) < 0.9 + 0.2 * nz2(u, v, 0.5, 11.0) else self.i['gSnow']
+            if math.hypot(u - PORTAL[0], v - PORTAL[1]) < 2.2 and z / S < base(s) + 2.0:
+                return self.i['gPortal']                                # the ice cave
+            if crevassed(s, d) > 0.35:
+                return self.i['gCrev']
+            k = min(abs(d - medial(s, j) * i) for j in (0, 1)) - 0.6 * nz2(u, v, 0.15, 12.0)
+            if k < 0.8 * sst(14.0, 28.0, s):
+                return self.i['gMoraine']                               # the medial moraines' rubble
+            if k < 2.2 * sst(14.0, 28.0, s) or ad > i - 1.2 or s > S_END - 8.0:
+                return self.i['gDirty']                                 # dirty ice by them, at the margins and on the snout
+            return self.i['gIce']
+        if s > S_END - 4.0 and seg_d(u, v, STREAM) < stream_w(s) + 0.1:
+            return self.i['gMelt']                                      # the meltwater stream
+        if ad < V:
+            return None if s > S_END + 8.0 and nz2(u, v, 0.12, 19.0) > 0.22 else self.i['gOutwash']   # gravel, grass taking hold on it lower down
+        if ad < V + 1.5 + 1.5 * nz2(u, v, 0.12, 18.0):
+            return self.i['gLatMor']
+        return None
+
+    def clear(self, X, Y, r):
+        u, v = plan(X, Y)
+        return self.band(u, v) < 0.05 and sphinx(u, v) < 0.5
+
+    def dress(self):
+        return None
+
+
+land.add(Glacier())
+land.build()
 
 
 def height(u, v):
-    return smax(ground(u, v), mountains(u, v)[0] + sphinx(u, v), 5.0)
+    """The finished ground's height at (u, v) on the plan, in metres."""
+    return land.z(*PL.xy(*xy(u, v))) / S
 
 
-POOLS = [(*gl_point(s, d * hw(s)), r) for s, d, r in ((60.0, 0.15, 1.8), (70.0, -0.15, 2.2), (98.0, 0.12, 2.4), (118.0, -0.05, 1.8), (82.0, 0.55, 1.5))]
-STREAM = [gl_point(s, 3.2 * math.sin((s - S_END) * 0.17) * sst(S_END, S_END + 6.0, s) + 1.0 * nz3(s * 0.08, 0.0, 36.0)) for s in range(int(S_END) - 1, 180, 2)]
-PORTAL = gl_point(S_END - 1.5, 0.0)            # the ice cave in the snout the stream runs from
-
-
-def world_h(x, y):
-    return height(*uv(x / S, y / S)) * S
-
-
-def pick(z, nz, x, y):
-    u, v = uv(x / S, y / S)
-    g = ground(u, v)
-    mz, gully, snowy = mountains(u, v)
-    if sphinx(u, v) > 1.0 or mz > g + 0.05:                          # the mountains: dark rock, snow in sheets on shelves, crests and couloirs
-        if north_face(u, v) > 0.15:
-            return 5 if icefields(u, v) else 13
-        if snowy > 0.5 + 0.25 * nz2(u, v, 0.12, 58.0):
-            return 5
-        e = 1.5
-        grad = math.hypot(mountains(u + e, v)[0] - mountains(u - e, v)[0], mountains(u, v + e)[0] - mountains(u, v - e)[0]) / (2 * e)
-        return 5 if grad < 0.75 + 0.011 * mz + 0.3 * nz2(u, v, 0.045, 58.0) + 0.1 * nz2(u, v, 0.2, 60.0) else 7
-    for pu, pv, pr in POOLS:
-        if math.hypot(u - pu, v - pv) + 0.3 * nz2(u, v, 0.8, 8.0) < pr:
-            return 4
-    s, d = gl(u, v)
-    V, ad = hw(s), abs(d)
-    i = V * tongue(s)
-    if ad < i + 0.6 * nz2(u, v, 0.3, 9.0) * tongue(s):
-        if s < 50.0 + 3.0 * nz2(u, v, 0.1, 10.0):                       # the firn under the saddle, and its trodden track
-            return 6 if seg_d(u, v, TRACK) < 0.9 + 0.2 * nz2(u, v, 0.5, 11.0) else 5
-        if math.hypot(u - PORTAL[0], v - PORTAL[1]) < 2.4 and z / S < base(s) + 2.0:
-            return 11                                                   # the ice cave
-        if crevassed(s, d) > 0.35:
-            return 3
-        k = min(abs(d - medial(s, j) * i) for j in (0, 1)) - 0.75 * nz2(u, v, 0.15, 12.0)
-        if k < 0.9 * sst(20.0, 40.0, s):
-            return 2                                                    # the medial moraines' rubble
-        if k < 2.6 * sst(20.0, 40.0, s) or ad > i - 1.5 or s > S_END - 10.0:
-            return 1                                                    # dirty ice by them, at the margins and on the snout
-        return 0
-    if s > S_END - 4.0 and seg_d(u, v, STREAM) < stream_w(s) + 0.1:
-        return 14                                                       # the meltwater stream
-    if ad < V:
-        return 9 if s > S_END + 8.0 and nz2(u, v, 0.12, 19.0) > 0.22 else 15   # the outwash's gravel, grass taking hold on it lower down
-    if ad < V + 1.5 + 1.5 * nz2(u, v, 0.12, 18.0):
-        return 10
-    if z / S > 22.0 + 4.0 * nz2(u, v, 0.05, 15.0):                      # high up: snow where gentle, rock where steep
-        return 5 if nz > 0.7 + 0.05 * nz2(u, v, 0.2, 16.0) else 7
-    for wu, wv, wr in WOODS:
-        if math.hypot(u - wu, v - wv) < wr + 2.0 * nz2(u, v, 0.2, 13.0):
-            return 12
-    if nz < 0.8 + 0.04 * nz2(u, v, 0.3, 17.0):                         # knolls of rock, scree below them
-        return 7 if nz2(u, v, 0.15, 14.0) > -0.2 else 8
-    return 9
-
-
-land = ground_tile(world_h, [M['gIce'], M['gDirty'], M['gMoraine'], M['gCrev'], M['gPool'], M['gSnow'], M['gTrack'], M['gRock'], M['gScree'],
-                             M['gGrass'], M['gLatMor'], M['gPortal'], M['gForest'],
-                             M['gRockDark'], M['gMelt'], M['gOutwash']],
-                   pick, rings=340, segs=1000)
 K = Kit(PL)
 LIMBS = {}
 
@@ -478,7 +380,7 @@ def stone(bm, u, v, z, r, sz):
         bm.faces.new([vs[i] for i in f])
 
 
-# ------------------------------------------------------------------ the Sphinx Observatory: white blocks on the spire, the steel terrace round them, the silver dome
+# ------------------------------------------------------------------ the Sphinx Observatory: white blocks on the knob, the steel terrace round them, the silver dome
 SX, SY = xy(*SPH)
 T = height(*SPH)
 K.box('white', SX - 4.5, SY - 3.5, SX + 4.5, SY + 3.5, T - 2.5, T + 4.0)            # the lower block, its band of windows
@@ -502,95 +404,45 @@ limb('sphDark', [PL.p(SX + (DOME_R + 0.03) * math.sin(a) * 0.7071, SY - (DOME_R 
 limb('sphRail', [PL.p(SX + 2.2, SY + 2.2, T + 7.2), PL.p(SX + 2.2, SY + 2.2, T + 10.5)], 0.06, 0.04, 5)   # a mast
 spots = [(SX + x, SY + y, T + 4.2) for x, y in ((-6.2, -5.0), (-3.5, -5.3), (0.5, -5.4), (4.0, -5.2), (6.2, -3.5), (6.3, 1.0), (-6.3, -1.5), (-6.0, 3.0))]
 
-
-# ------------------------------------------------------------------ the medial moraines' rubble, boulders on the lateral moraines
+# ------------------------------------------------------------------ the medial moraines' rubble, boulders on the lateral moraines and the outwash
 STONES = bmesh.new()
 placed = 0
 for _ in range(6000):
-    if placed == 500:
+    if placed == 400:
         break
-    s, j = rng.uniform(26.0, S_END - 8.0), rng.randrange(2)
+    s, j = rng.uniform(18.0, S_END - 6.0), rng.randrange(2)
     d = (medial(s, j) + rng.gauss(0.0, 0.025)) * hw(s) * tongue(s)
     u, v = gl_point(s, d)
     if PL.r(*xy(u, v)) > PL.reach - 1.5 or crevassed(s, d) > 0.2:
         continue
-    r = rng.uniform(0.2, 0.55)
+    r = rng.uniform(0.2, 0.5)
     stone(STONES, u, v, height(u, v) - 0.1 * r, r, rng.uniform(0.45, 0.7))
     placed += 1
 placed = 0
 for _ in range(3000):
-    if placed == 200:
+    if placed == 160:
         break
-    s = rng.uniform(5.0, 175.0)
-    u, v = gl_point(s, rng.choice((-1, 1)) * (hw(s) + rng.uniform(0.5, 4.5)) if s < S_END else rng.uniform(-0.9, 0.9) * hw(s))   # by the moraines; strewn over the outwash
-    r = rng.uniform(0.3, 1.1)
-    if PL.r(*xy(u, v)) > PL.reach - r - 1.0 or mountains(u, v)[0] > ground(u, v):
+    s = rng.uniform(5.0, 124.0)
+    u, v = gl_point(s, rng.choice((-1, 1)) * (hw(s) + rng.uniform(0.5, 4.0)) if s < S_END else rng.uniform(-0.9, 0.9) * hw(s))   # by the moraines; strewn over the outwash
+    r = rng.uniform(0.3, 1.0)
+    if PL.r(*xy(u, v)) > PL.reach - r - 1.0 or sphinx(u, v) > 0.5:
         continue
     stone(STONES, u, v, height(u, v) - 0.15 * r, r, rng.uniform(0.5, 0.7))
     placed += 1
 finish('gStones', STONES, M['gStone'], smooth_sides=False)
 
-
-# ------------------------------------------------------------------ the woods: spruce and larch, narrow ragged crowns of soft drooping masses, the woods' edges uneven
-TREES = {'gSpruce': [], 'gLarch': [], 'gPine': []}
-
-
-def conifer(u, v, h, key):
-    """A spruce or a larch: soft drooping masses up a slim trunk, narrow and ragged, leaning a little; the
-    larch lighter, sparser and rounder."""
-    z = height(u, v)
-    lu, lv = rng.gauss(0.0, 0.04) * h, rng.gauss(0.0, 0.04) * h
-    limb('gBark', [P(u, v, z - 0.3), P(u + 0.6 * lu, v + 0.6 * lv, z + 0.6 * h)], 0.22, 0.12, 6)
-    n = rng.randint(11, 14) if key == 'gSpruce' else rng.randint(7, 9)
-    for k in range(n):
-        t = 0.2 + 0.77 * k / (n - 1)
-        r = ((0.19 - 0.12 * t) if key == 'gSpruce' else (0.16 - 0.06 * t)) * h * rng.uniform(0.85, 1.15)
-        jit = (0.05 if key == 'gSpruce' else 0.09) * h * (1.0 - 0.5 * t)
-        TREES[key].append((P(u + lu * t + rng.gauss(0.0, jit), v + lv * t + rng.gauss(0.0, jit), z + t * h), r * S, rng.uniform(0.85, 1.0)))
-
-
-for wu, wv, wr in WOODS:
-    pts = []
-    for _ in range(2000):
-        if len(pts) == int(wr * 3.2):
-            break
-        a, dd = rng.uniform(0.0, 2 * math.pi), 1.3 * wr * math.sqrt(rng.random())
-        u, v = wu + dd * math.cos(a), wv + dd * math.sin(a)
-        if dd > wr * (1.0 + 0.35 * nz2(wu + 5.0 * math.cos(a), wv + 5.0 * math.sin(a), 0.3, 21.0)) and rng.random() > 0.08:
-            continue                                                    # the wood's ragged edge, a few trees standing out beyond it
-        s, d = gl(u, v)
-        if PL.r(*xy(u, v)) < PL.reach - 4.0 and abs(d) > hw(s) + 4.0 and all(math.hypot(u - pu, v - pv) > 2.2 for pu, pv in pts):
-            pts.append((u, v))
-            conifer(u, v, rng.uniform(7.0, 16.0), 'gLarch' if rng.random() < 0.3 else 'gSpruce')
-drifts = 0
-for _ in range(4000):                                                   # dwarf pine in drifts over the meadows, open meadow, rock and scree between
-    if drifts == 16:
-        break
-    cu, cv = rng.uniform(-70.0, 70.0), rng.uniform(-70.0, 30.0)
-    s, d = gl(cu, cv)
-    if (PL.r(*xy(cu, cv)) > PL.reach - 8.0 or abs(d) < hw(s) + 8.0 or mountains(cu, cv)[0] > ground(cu, cv) - 1.0
-            or height(cu, cv) > 20.0 or any(math.hypot(cu - wu, cv - wv) < wr + 5.0 for wu, wv, wr in WOODS)):
-        continue
-    drifts += 1
-    ang, ln, wd = rng.uniform(0.0, math.pi), rng.uniform(5.0, 10.0), rng.uniform(1.8, 3.2)
-    for _ in range(int(ln * wd * 3.5)):
-        a_, b_ = rng.uniform(-1.0, 1.0), rng.uniform(-1.0, 1.0)
-        if a_ * a_ + b_ * b_ > 0.8 + 0.3 * nz2(cu + 3.0 * a_, cv + 3.0 * b_, 0.5, 22.0):
-            continue
-        u, v, r = cu + a_ * ln * math.cos(ang) - b_ * wd * math.sin(ang), cv + a_ * ln * math.sin(ang) + b_ * wd * math.cos(ang), rng.uniform(0.9, 1.6)
-        if PL.r(*xy(u, v)) < PL.reach - 2.0:
-            TREES['gPine'].append((P(u, v, height(u, v) + 0.15 * r), r * S, 0.5))
-for key, blobs in TREES.items():
-    blob_cloud(key + 'Crowns', M[key], blobs, subdivisions=2)
-
+# ------------------------------------------------------------------ woods of spruce and larch on the meadows in front, tussock grass in drifts
+for (wu, wv), r_, seed in (((-48.0, -22.0), 0.36, 5), ((52.0, -28.0), 0.3, 6), ((-30.0, -50.0), 0.24, 7)):
+    wood(land, (*PL.xy(*xy(wu, wv)), r_), kind='conifer', size=0.03, seed=seed, colours=('#2f5233', '#3a5f3a', '#5f7a40'))
+grass_drifts(land, seed=8, cap=300)
 
 # ------------------------------------------------------------------ people: on the Sphinx's terrace, walking the firn's track, and roped parties on the glacier
-for u, v in ((-11.2, 48.5), (-13.0, 46.3), (-11.5, 42.2), (-10.5, 37.5), (-9.6, 33.0)):
+for u, v in ((-6.2, 41.0), (-6.6, 36.0), (-4.0, 31.5), (-5.2, 26.5), (-2.8, 21.0)):
     spots.append((*xy(u, v), height(u, v)))
-for s0, d0, n in ((58.0, -0.05, 4), (100.0, 0.1, 3)):
+for s0, d0, n in ((30.0, -0.05, 4), (60.0, 0.1, 3)):
     team = []
     for k in range(n):
-        u, v = gl_point(s0 + 3.2 * k, (d0 + 0.02 * (k % 2)) * hw(s0))
+        u, v = gl_point(s0 + 3.0 * k, (d0 + 0.02 * (k % 2)) * hw(s0))
         team.append((u, v, height(u, v)))
         spots.append((*xy(u, v), height(u, v)))
     for (u0, v0, z0), (u1, v1, z1) in zip(team, team[1:]):             # the rope between them

@@ -6,7 +6,7 @@
 # with an onion cap and cross; at the west the post-built tower with its sloping boarded walls, the
 # west door, the overhanging belfry with its arched openings, the tented roof, needle, ball and cross;
 # the churchyard's board fence under its own little shingle roof, the roofed gate, the gravel path to
-# the door, the village lane in front, the old trees behind, people.
+# the door, the village lane in front, the old trees round it, people.
 # Run: blender -b --factory-startup -P debno-church.py -- debno-church-1024.png 1024 debno-church.blend 256
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -14,11 +14,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
 from hq import wood_material
-from scenery import wood, grass_drifts
+from scenery import wood
 
 setup()
 rng = random.Random(1490)
-PL = Plan(0.085, origin=(0.5, -1.5))
+PL = Plan(0.09, origin=(0.5, 1.0))
 S = PL.S
 M['dbGrass'] = material('dbGrass', '#7fa54e', 0.9, vary='#6f9645', vary_scale=6, bump=0.3, bump_scale=400)
 bpy.data.objects['turf'].data.materials[0] = M['dbGrass']   # hq.py paints the rim as the ground meeting it
@@ -225,7 +225,6 @@ def keep_clear(x, y, r):
 
 
 wood(area=[(-1.5, -0.1), (1.5, -0.1), (1.5, 1.5), (-1.5, 1.5)], kind='broadleaf', size=0.15, cap=90, seed=14, avoid=keep_clear)
-grass_drifts(area=[(-1.5, -1.5), (1.5, -1.5), (1.5, PL.xy(0, LY - LW / 2 - 0.6)[1]), (-1.5, PL.xy(0, LY - LW / 2 - 0.6)[1])], cap=110, seed=17)
 K.people([(DX - 0.4, -9.6), (DX + 0.5, -10.2), (DX + 0.3, -6.6), (-8.0, -6.4), (4.5, -6.6), (-11.2, 0.9), (6.0, LY + 0.6), (-1.0, -6.9)],
          PL.people_scale(exaggerate=1.5), seed=1490)
 

@@ -415,8 +415,8 @@ def keep_clear(x, y, r):
     return path_d(X, Y) < 2.0 + r / S or land.z(x, y) + 2.4 * r > H * S - 0.02
 
 
-wood(land, near_top, kind='broadleaf', size=0.045, cap=480, seed=25, edge=0.25, gaps=0.1, avoid=keep_clear)
-wood(land, slopes, kind='mixed', size=0.075, cap=760, seed=26, edge=0.3, gaps=0.15, avoid=keep_clear)
+wood(land, near_top, kind='broadleaf', size=0.045, density=1.7, cap=760, seed=25, edge=0.25, gaps=0.1, avoid=keep_clear)
+wood(land, slopes, kind='mixed', size=0.075, density=1.7, cap=1000, seed=26, edge=0.3, gaps=0.15, avoid=keep_clear)
 
 # ------------------------------------------------------------------ visitors: on the path along the spur, on the bridge, in the courtyards
 pr = random.Random(2564)

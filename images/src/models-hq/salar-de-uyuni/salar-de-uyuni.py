@@ -164,7 +164,8 @@ def pick(z, nz, x, y):
 
 
 ground_tile(lambda x, y: height(x / S, y / S) * S, [M['suSalt'], M['suRidge'], M['suTint'], M['suWet'], M['suTrack'], M['suRock'], M['suCoral'], M['suSoil'],
-                                                    M['suPath']], pick, rings=340, segs=1200, side=0)    # the cut one clean salt face, no bands
+                                                    M['suPath']], pick, rings=340, segs=1200,
+            side_as={1: 0, 2: 0, 4: 0})    # the salt wraps over the edge as one clean face, the tyre tracks' tint left on top
 K = Kit(PL)
 
 # ------------------------------------------------------------------ the sheet of rainwater

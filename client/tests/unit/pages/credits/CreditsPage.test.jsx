@@ -115,7 +115,7 @@ describe('CreditsPage', () => {
     expect(eiffel.querySelector('img').getAttribute('loading')).toBe('lazy');
     // A licence with no page of its own is plain words
     const angkor = row('landmark:angkor-wat').querySelector('[data-credit-line]');
-    expect(angkor.textContent).toBe('Photo: Angkor Wat photographer, Public domain');
+    expect(angkor.textContent).toBe('Photo: Angkor Wat photographer (opens in a new tab), Public domain');
     expect(angkor.querySelectorAll('a')).toHaveLength(1);
     // The globe is a picture with no copy shown
     expect(row('home:globe').querySelector('[data-credit-line]').textContent).toBe('Picture: Solar System Scope, CC BY 4.0');

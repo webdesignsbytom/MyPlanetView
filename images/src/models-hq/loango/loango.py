@@ -485,13 +485,13 @@ def lap_cover(X, d):
 sheet('lap', M['loFoam'], shore, -1.6, 0.4, lap_height, lap_cover)
 collars = []
 for k, (hx, hy, h, sc, zb) in enumerate(HIPPOS):                  # foam swirling round each hippo
-    for j in range(16):
-        a = 2 * math.pi * j / 16 + rng.uniform(-0.15, 0.15)
-        rx, ry = 2.0 * sc, 1.25 * sc
+    for j in range(30):                                           # overlapping into one ragged ring of foam
+        a = 2 * math.pi * j / 30 + rng.uniform(-0.1, 0.1)
+        rx, ry = (2.0 + rng.uniform(-0.25, 0.25)) * sc, (1.25 + rng.uniform(-0.2, 0.2)) * sc
         fx, fy = 0.4 * sc * math.cos(h), 0.4 * sc * math.sin(h)
         u, v = rx * math.cos(a), ry * math.sin(a)
         collars.append((PL.p(hx + fx + u * math.cos(h) - v * math.sin(h), hy + fy + u * math.sin(h) + v * math.cos(h), 0.02),
-                        rng.uniform(0.3, 0.5) * S, 0.35))
+                        rng.uniform(0.35, 0.55) * S, 0.3))
 blob_cloud('collars', M['loFoam'], collars, subdivisions=2)
 
 
@@ -544,7 +544,7 @@ def crown(x, y, top, r, m, flat=0.72):
 
 
 TREES = []
-EMERGENTS = ((-6.0, 9.5, 12.5, 4.2, 3), (4.5, 12.5, 12.0, 4.0, 4), (-12.0, 8.5, 11.5, 3.8, 3))
+EMERGENTS = ((-6.0, 9.5, 11.2, 4.2, 3), (4.5, 12.5, 10.8, 4.0, 1), (-12.0, 8.5, 10.5, 3.8, 3))
 for X, Y, h, r, m in EMERGENTS:                                  # a few giants standing out above the canopy, broad flat crowns
     z0 = H(X, Y)
     bole(X, Y, z0, z0 + h - 1.6, 0.6, 0.35)
@@ -585,7 +585,7 @@ def forest_mask(x, y):
                (9.7 + 1.3 * noise.noise((Y / 5.0, 0.5, 6.0)) - X) / 4.0, (math.hypot(X - ELEPHANTS[2][0], Y - ELEPHANTS[2][1]) - 4.6) / 3.0)
 
 
-wood(Ground(), forest_mask, kind='broadleaf', size=3.1 * S, density=1.25, cap=110, seed=611, colours=('#2f5b2b', '#45732f', '#5f8434'),
+wood(Ground(), forest_mask, kind='broadleaf', size=3.1 * S, density=1.25, cap=110, seed=611, colours=('#38672f', '#4a7832', '#638a37'),
      edge=0.25, gaps=0.12, avoid=lambda x, y, r: any(math.hypot(x / S - tx, y / S - ty) < 0.6 * tr + r / S for tx, ty, tr in TREES))
 
 thicket = []

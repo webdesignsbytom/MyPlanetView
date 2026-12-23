@@ -73,8 +73,14 @@ def laid(X, Y):
 
 
 # the lawn is the base's own turf; the square and the road are slabs on it, so the rim rises to them at the edge
-slab('square', M['calcada'], [laid(X, Y) for X, Y in ((-78.0, -48.0), (36.0, -48.0), (36.0, -12.0), (-50.0, -12.0), (-50.0, 64.0), (-78.0, 64.0))], G - 0.004, G + 0.0012)
-slab('road', M['asphalt'], [laid(X, Y) for X, Y in ((-200.0, ROAD_Y - 4.0), (200.0, ROAD_Y - 4.0), (200.0, ROAD_Y + 4.0), (-200.0, ROAD_Y + 4.0))], G - 0.004, G + 0.0008)
+SQUARE = slab('square', M['calcada'], [laid(X, Y) for X, Y in ((-78.0, -48.0), (36.0, -48.0), (36.0, -12.0), (-50.0, -12.0), (-50.0, 64.0), (-78.0, 64.0))], G - 0.0005, G + 0.0012)
+ROAD = slab('road', M['asphalt'], [laid(X, Y) for X, Y in ((-200.0, ROAD_Y - 4.0), (200.0, ROAD_Y - 4.0), (200.0, ROAD_Y + 4.0), (-200.0, ROAD_Y + 4.0))], G - 0.0005, G + 0.0008)
+for ob in (SQUARE, ROAD):      # their long clipped tops in even triangles: thin slivers left pinholes showing the lawn through
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method='BEAUTY', ngon_method='BEAUTY')
+    bm.to_mesh(ob.data)
+    bm.free()
 BEFORE = set(bpy.data.objects)
 
 PIN = bmesh.new()
