@@ -2,8 +2,8 @@
 # Central Europe's great grassland: the Nine-Arch Bridge, pale stone, its nine arches stepping up to the
 # widest in the middle, cutwaters on its piers, over the reedy Hortobágy river; the old Csárda, the inn
 # by its western end, whitewashed under a tall hipped roof with its arcaded porch; sweep wells (shadoofs)
-# with their long beams; a herd of Hungarian grey cattle with lyre horns, a flock of racka sheep penned
-# by the thatched sheepfold, a herd of horses with the csikós; haystacks, acacia groves, dusty tracks.
+# with their long beams; herds of Hungarian grey cattle with lyre horns, a flock of racka sheep penned
+# by the thatched sheepfold and another out grazing; haystacks, acacia groves, willows, dusty tracks.
 # Run: blender -b --factory-startup -P hortobagy-national-park.py -- hortobagy-national-park-1024.png 1024 hortobagy-national-park.blend [samples]
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -39,7 +39,7 @@ class HPlan(Plan):
         lst.append((q.x, q.y, q.z, w * self.S, h * self.S, (nx * self.c - ny * self.s, nx * self.s + ny * self.c), shape))
 
 
-PL = HPlan(0.0145)
+PL = HPlan(0.0165)
 S = PL.S
 K = Kit(PL)
 
@@ -135,7 +135,7 @@ class Puszta:
 
 YARDS = [(CX * S + 0.07, CY * S - 0.07, BA, 0.3, 0.1), (HX * S - 0.05, HY * S - 0.1, HA, 0.3, 0.13)]
 
-land = Land(base=lambda x, y: 0.002 * nz(x, y, 1.3) + 0.001 * nz(x, y, 5.0), grass=('#a2a45c', '#adab66'), earth='#909650', cut='#a2a45c')
+land = Land(base=lambda x, y: 0.002 * nz(x, y, 1.3) + 0.001 * nz(x, y, 5.0), grass=('#a9a660', '#8e9a4f'), earth='#909650', cut='#a9a660')
 land.add(Puszta(land))
 riv = meander_river(land, [(1.6, 1.0), (0.6, 0.45), (0.0, 0.0), (-0.45, -0.55), (-0.72, -1.6)], width=0.085, wiggle=0.7, seed=12,
                     bar='sand', reeds=420, riffles=0, colour='#5f7f72')
@@ -240,11 +240,11 @@ K.house(-14.0, -4.5, 14.0, 4.5, 2.6, wall='wall', roof='thatch', trim='trim', fr
 PEN = [(-12.0, -6.5), (-12.0, -17.0), (12.0, -17.0), (12.0, -6.5)]
 for (ax, ay), (bx, by) in zip(PEN, PEN[1:]):                    # a wattle fence round the pen
     L = math.hypot(bx - ax, by - ay)
-    K.turned_box('wood', (ax + bx) / 2, (ay + by) / 2, L, 0.22, -0.2, 1.1, math.atan2(by - ay, bx - ax))
+    K.turned_box('wood', (ax + bx) / 2, (ay + by) / 2, L, 0.3, -0.2, 1.8, math.atan2(by - ay, bx - ax))
     for k in range(int(L / 2.5) + 1):
         t = k / max(1, int(L / 2.5))
         px, py = ax + (bx - ax) * t, ay + (by - ay) * t
-        K.box('wood', px - 0.15, py - 0.15, px + 0.15, py + 0.15, -0.2, 1.45)
+        K.box('wood', px - 0.2, py - 0.2, px + 0.2, py + 0.2, -0.2, 2.3)
 PL.set()
 FOOT.append((HX * S, HY * S, math.cos(HA), math.sin(HA), 16.0 * S, 6.5 * S))
 PEN_C = (HX + 11.75 * math.sin(HA), HY - 11.75 * math.cos(HA))     # the pen's centre, 11.75 m in front of the fold
@@ -269,7 +269,7 @@ def shadoof(X, Y, a, w=1.4):
         occupy(X + c * d * w, Y + s_ * d * w, 1.6 * w)
 
 
-WELLS = [(-0.66 / S, -0.22 / S, 0.6), (-0.12 / S, 1.12 / S, -0.4), (0.28 / S, -0.98 / S, 0.25)]
+WELLS = [(-0.66 / S, -0.22 / S, 0.6), (-0.12 / S, 1.12 / S, -0.4), (0.1 / S, -1.12 / S, 0.25)]
 for X, Y, a in WELLS:
     shadoof(X, Y, a)
 
@@ -286,20 +286,6 @@ def cow(X, Y, a, c=1.7):
     for sy in (-1.0, 1.0):                                    # the lyre horns, out and up
         K.box('horn', 1.12 * c, sy * 0.16 * c, 1.24 * c, sy * 0.6 * c, 1.44 * c, 1.56 * c)
         K.box('horn', 1.12 * c, sy * 0.5 * c, 1.24 * c, sy * 0.62 * c, 1.5 * c, 1.95 * c)
-    PL.set()
-
-
-def horse(X, Y, a, c=1.7, tone='horse'):
-    PL.set(X, Y, a, gz(X, Y))
-    K.blob(tone, -0.4 * c, 0.0, 1.3 * c, 0.5 * c, 0.85)
-    K.blob(tone, 0.35 * c, 0.0, 1.35 * c, 0.52 * c, 0.85)
-    K.turned_box(tone, 0.95 * c, 0.0, 0.5 * c, 0.3 * c, 1.4 * c, 2.0 * c, 0.0)      # the neck
-    K.blob(tone, 1.2 * c, 0.0, 2.0 * c, 0.26 * c, 1.1)
-    K.box('horseDark', 0.85 * c, -0.06 * c, 1.0 * c, 0.06 * c, 1.8 * c, 2.2 * c)      # the mane
-    for lx in (-0.7, 0.62):
-        for ly in (-0.18, 0.18):
-            K.box('horseDark' if lx < 0 else tone, (lx - 0.08) * c, (ly - 0.08) * c, (lx + 0.08) * c, (ly + 0.08) * c, -0.1, 1.0 * c)
-    K.box('horseDark', -1.05 * c, -0.07 * c, -0.85 * c, 0.07 * c, 0.6 * c, 1.4 * c)  # the tail
     PL.set()
 
 
@@ -333,15 +319,16 @@ def herd(cx, cy, rx, ry, n, gap, a0, seed, draw, r_occ, rot=0.0):
     return got
 
 
-COWS = herd(-0.42, 0.9, 0.26, 0.13, 34, 4.6, 0.9, 5, lambda X, Y, a: cow(X, Y, a, c=2.0), 2.6, rot=-0.25)
-COWS += herd(0.3, 0.98, 0.2, 0.1, 20, 4.6, 2.4, 6, lambda X, Y, a: cow(X, Y, a, c=2.0), 2.6, rot=0.3)
-HORSES = herd(0.3, -0.75, 0.22, 0.12, 22, 4.8, 0.3, 7, lambda X, Y, a: horse(X, Y, a, c=2.0, tone='horse' if rng.random() < 0.6 else 'horseBay'), 2.8, rot=0.4)
+COWS = herd(-0.42, 0.9, 0.3, 0.15, 34, 4.6, 0.9, 5, lambda X, Y, a: cow(X, Y, a, c=2.0), 2.6, rot=-0.25)
+COWS += herd(0.3, 0.98, 0.23, 0.11, 20, 4.6, 2.4, 6, lambda X, Y, a: cow(X, Y, a, c=2.0), 2.6, rot=0.3)
+COWS += herd(0.36, -0.86, 0.24, 0.12, 24, 4.6, 0.3, 7, lambda X, Y, a: cow(X, Y, a, c=2.0), 2.6, rot=0.4)
 SHEEP = herd(PEN_C[0] * S, PEN_C[1] * S, 0.165, 0.07, 50, 2.1, HA + 1.4, 9, lambda X, Y, a: sheep(X, Y, a, c=1.9, tone='sheep' if rng.random() < 0.8 else 'sheepBlack'), 1.1, rot=HA)
 SHEEP += herd(-0.9, -0.5, 0.18, 0.1, 40, 2.3, -0.8, 11, lambda X, Y, a: sheep(X, Y, a, c=1.9, tone='sheep' if rng.random() < 0.8 else 'sheepBlack'), 1.1, rot=-0.6)
-print('HORTOBAGY cows', len(COWS), 'horses', len(HORSES), 'sheep', len(SHEEP))
+print('HORTOBAGY cows', len(COWS), 'sheep', len(SHEEP))
 
 # ------------------------------------------------------------------ haystacks
-for X, Y, r in ((1.25, -0.12, 2.8), (1.2, 0.12, 2.5), (1.32, 0.05, 2.3), (1.05, 0.42, 2.4), (1.16, 0.32, 2.2), (-1.18, -0.3, 2.4)):
+for X, Y, r in ((1.25, -0.12, 2.8), (1.2, 0.12, 2.5), (1.32, 0.05, 2.3), (1.05, 0.42, 2.4), (1.16, 0.32, 2.2), (-1.18, -0.3, 2.4),
+                 (0.6, -1.15, 2.7), (0.74, -1.06, 2.4), (0.5, -1.25, 2.2), (0.66, -1.24, 2.0)):
     X, Y = X / S, Y / S
     if clear_at(X, Y, r):
         K.blob('hay', X, Y, gz(X, Y) + r * 1.3 * 0.82, r, 1.3)
@@ -356,7 +343,7 @@ wood(land, (0.78, 1.06, 0.17), kind='broadleaf', size=0.05, density=1.5, cap=30,
      colours=('#5d7a35', '#6a8540', '#56702f'))
 wood(land, lambda x, y: 1.0 - seg_dist(x, y, [(0.5, 0.36), (1.0, 0.62), (1.6, 1.0)]) / 0.15, kind='broadleaf', size=0.045, density=1.4,
      cap=60, seed=24, gaps=0.1, colours=('#7d9a52', '#6f8c48', '#88a35c'))       # willows along the river upstream
-grass_drifts(land, None, size=0.032, density=1.4, cap=850, seed=31, colours=('#949a4e', '#a7a35c', '#878f46'))
+grass_drifts(land, None, size=0.046, density=1.0, cap=320, seed=31, colours=('#949a4e', '#a7a35c', '#878f46'))
 
 # ------------------------------------------------------------------ people: on the bridge, at the inn, with the herds
 SC = PL.people_scale(exaggerate=1.5)
@@ -367,7 +354,7 @@ for bx, by in ((-24.0, -1.8), (-20.0, 1.5), (6.0, -2.0), (30.0, 0.8), (33.0, -1.
 for k in range(4):
     X, Y = to_tile(-50.0 + rng.uniform(-12.0, 12.0), -36.0 - 7.5)
     spots.append((X, Y, gz(X, Y)))
-for gx_, gy_ in ((-0.1, 0.82), (0.32, -0.7), (0.2, -0.94), (PEN_C[0] * S - 0.1, PEN_C[1] * S - 0.12), (-0.7, -0.3)):
+for gx_, gy_ in ((-0.1, 0.82), (0.32, -0.7), (0.14, -0.98), (PEN_C[0] * S - 0.1, PEN_C[1] * S - 0.12), (-0.7, -0.3)):
     X, Y = gx_ / S, gy_ / S
     spots.append((X, Y, gz(X, Y)))
 K.people(spots, SC, seed=19)
@@ -389,9 +376,6 @@ K.build({'stone': cavity(rubble('hoStone', '#e8e2d3', '#cdc5b3', 1.2, 0.5, S, va
          'cowDark': material('hoCowDark', '#9a968e', 0.9),
          'leg': material('hoLeg', '#4a4540', 0.9),
          'horn': material('hoHorn', '#eee8da', 0.6),
-         'horse': material('hoHorse', '#6a4a32', 0.75, vary='#5c3f2a', vary_scale=30.0),
-         'horseBay': material('hoHorseBay', '#8a5d38', 0.75),
-         'horseDark': material('hoHorseDark', '#2e2620', 0.8),
          'sheep': material('hoSheep', '#eee9dc', 0.95, bump=0.6, bump_scale=900.0),
          'sheepBlack': material('hoSheepBlack', '#3f3934', 0.95, bump=0.6, bump_scale=900.0),
          'sheepDark': material('hoSheepDark', '#3a3430', 0.9),

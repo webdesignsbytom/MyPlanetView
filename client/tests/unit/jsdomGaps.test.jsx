@@ -33,6 +33,18 @@ describe('what the tests’ jsdom is given that a browser has', () => {
     expect(resolveObjectURL(url)).toBeUndefined();
   });
 
+  it('lets an element scroll itself, by options or by numbers, as a browser does', () => {
+    const box = document.createElement('div');
+    expect(() => box.scrollTo({ top: 40, behavior: 'smooth' })).not.toThrow();
+    expect(() => box.scrollTo(0, 12)).not.toThrow();
+    expect(() => box.scrollTo()).not.toThrow();
+    // A spy on one element still takes the call
+    const spied = document.createElement('div');
+    spied.scrollTo = vi.fn();
+    spied.scrollTo({ top: 5 });
+    expect(spied.scrollTo).toHaveBeenCalledWith({ top: 5 });
+  });
+
   it('still takes Node’s own Blob as it did', () => {
     const url = URL.createObjectURL(new NodeBlob(['x']));
     expect(url).toMatch(/^blob:nodedata:/);

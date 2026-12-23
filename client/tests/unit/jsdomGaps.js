@@ -30,6 +30,17 @@ if (typeof window !== 'undefined') {
       return false;
     }
   };
+  // 3. An element's scrollTo, which every browser has and jsdom never has: the trip form scrolls its
+  // card to the add-a-stop form with it (PlanTripStops), and threw in the tests. Moves the element's
+  // own scroll position, as a browser does; a test can still put a spy on one element.
+  if (typeof window.Element.prototype.scrollTo !== 'function') {
+    window.Element.prototype.scrollTo = function scrollTo(x, y) {
+      const to = typeof x === 'object' && x !== null ? x : { left: x, top: y };
+      if (Number.isFinite(to.top)) this.scrollTop = to.top;
+      if (Number.isFinite(to.left)) this.scrollLeft = to.left;
+    };
+  }
+
   if (!vitestReadsJsdomBlobs()) {
     const { implForWrapper } = createRequire(import.meta.url)('jsdom/lib/generated/idl/webidl2js-api.js');
     const vitestCreate = URL.createObjectURL;

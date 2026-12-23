@@ -8,7 +8,7 @@ import { POSTCARD_PHOTOS } from '@/utils/postcards/postcardPhotos';
 import festivals from 'virtual:country-festival-photos';
 import { FESTIVAL_PHOTOS } from '@/content/countries/festivalPhotos.generated';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
-import { HOME_PLACES } from '@/utils/home/destinations';
+import { HOME_HERO_PHOTOS, HOME_PLACES } from '@/utils/home/destinations';
 import {
   BACK_TO_MAP_PLACES,
   CROPPED_WORDS,
@@ -54,7 +54,7 @@ describe('creditSections', () => {
     expect(festivals.length).toBeGreaterThan(100);
     expect(entriesOf(sectionOf(sections, 'one-shots'))).toHaveLength(ONE_SHOTS.filter((item) => oneShotPhotos.ONE_SHOT_PHOTOS[item.key]).length);
     expect(creditCount(sections)).toBe(
-      LANDMARK_COUNT + festivals.length + entriesOf(sectionOf(sections, 'one-shots')).length + HOME_PLACES.length + 1 + entriesOf(sectionOf(sections, 'pages')).length,
+      LANDMARK_COUNT + festivals.length + entriesOf(sectionOf(sections, 'one-shots')).length + HOME_HERO_PHOTOS.length + entriesOf(sectionOf(sections, 'pages')).length,
     );
   });
 
@@ -117,17 +117,19 @@ describe('creditSections', () => {
     expect(find(sections, 'one-shot:giraffe').name).toBe('Giraffe');
   });
 
-  it('credits the home page’s globe and its twenty photos', () => {
+  // 24 Dec 2026: the three on the home page's top; the globe's picture of the Earth and its twenty
+  // cards' photos before
+  it('credits the three travel photos on the home page’s top, and no globe', () => {
     const home = entriesOf(sectionOf(sections, 'home'));
-    expect(home).toHaveLength(HOME_PLACES.length + 1);
-    const globe = find(sections, 'home:globe');
-    expect(globe).toMatchObject({ author: 'Solar System Scope', licence: 'CC BY 4.0', word: 'Picture', picture: null });
-    expect(find(sections, 'home:392').name).toBe('Mount Fuji, Japan');
-    expect(find(sections, 'home:392').picture.src).toBeTruthy();
-    // The card's small copy beside the credit, the whole photo full screen
-    const fuji = find(sections, 'home:392').picture;
-    expect(fuji.src).toMatch(/392-card\.webp$/);
-    expect(fuji.full).toMatch(/392\.jpg$/);
+    expect(home.map((item) => item.id)).toEqual(HOME_HERO_PHOTOS.map((id) => `home:${id}`));
+    expect(HOME_HERO_PHOTOS).toEqual(['392', '604', '764']);
+    expect(find(sections, 'home:globe')).toBeUndefined();
+    const fuji = find(sections, 'home:392');
+    expect(fuji).toMatchObject({ name: 'Mount Fuji, Japan', author: 'Suicasmo', licence: 'CC BY-SA 4.0' });
+    // The photo beside the credit and full screen
+    expect(fuji.picture.src).toMatch(/392\.jpg$/);
+    expect(fuji.picture.full).toMatch(/392\.jpg$/);
+    expect(HOME_PLACES.filter((place) => HOME_HERO_PHOTOS.includes(place.id))).toHaveLength(3);
   });
 
   it('credits the About, FAQ, Pricing, bucket list, challenges, Vs mode and passport pages’ photos, each cut to its shape', () => {

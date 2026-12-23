@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { HOME_PLACES, LICENCES } from '@/utils/home/destinations';
+import { HOME_HERO_PHOTOS, HOME_PLACES, LICENCES } from '@/utils/home/destinations';
 
 describe('the home page’s destinations', () => {
   it('lists twenty places, each once', () => {
@@ -21,16 +21,13 @@ describe('the home page’s destinations', () => {
     }
   });
 
-  it('has a smaller card photo for the three the page opens with only', () => {
-    const withCards = HOME_PLACES.filter((place) => place.cardImage).map((place) => place.id);
-    expect(withCards.sort()).toEqual(['036', '392', '764']);
-    for (const id of withCards) {
-      expect(HOME_PLACES.find((place) => place.id === id).cardImage).toMatch(new RegExp(`${id}-card\\.webp`));
-    }
+  // 24 Dec 2026, the user's pick from the hero lab: Mount Fuji, Machu Picchu and Railay Beach
+  it('names the three on the home page’s top, each one of the places', () => {
+    expect(HOME_HERO_PHOTOS).toEqual(['392', '604', '764']);
+    expect(HOME_HERO_PHOTOS.map((id) => HOME_PLACES.find((place) => place.id === id)?.site)).toEqual(['Mount Fuji', 'Machu Picchu', 'Railay Beach']);
   });
 
-  // Every photo asks for its author and licence to be shown with it (29 Nov 2026: under the photo
-  // when it's opened on the home page)
+  // Every photo asks for its author and licence to be shown with it (the credits page shows them)
   it('credits each photo with an author, a licence and its page', () => {
     for (const { id, credit } of HOME_PLACES) {
       expect(credit.author.length, id).toBeGreaterThan(0);

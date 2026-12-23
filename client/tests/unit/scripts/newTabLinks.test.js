@@ -45,7 +45,7 @@ describe('a link that opens a new tab', () => {
 describe('the site’s own links', () => {
   it('all say when they open a new tab (the labs aside)', () => {
     const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../src');
-    const LABS = /^(pages\/dev|components\/(designLab|homeDraft|heroLab|buttonColourLab)|dev)\//;
+    const LABS = /^(pages\/dev|components\/(designLab|heroLab|buttonColourLab)|dev)\//;
     const unsaid = [];
     const walk = (dir) => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

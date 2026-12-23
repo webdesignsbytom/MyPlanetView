@@ -18,7 +18,7 @@ from scenery import *
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.022)
+PL = Plan(0.026)
 S = PL.S
 Z0 = 4.0                                             # the hilltop terrace's height over the garden, metres
 YT = -11.0                                           # the terrace wall's face, metres in front of the facade
@@ -38,7 +38,7 @@ def hill(x, y):
     m = ease((abs(x) - wx) / 0.12)
     front = (1.0 - m) * ease((y - yt) / 0.015) + m * ease((y - yt + 0.05) / 0.3)
     z = Z0 * S * front + 0.002 * math.sin(4.1 * x + 1.7 * y) * (1.0 - front)
-    return z * (1.0 - ease((math.hypot(x, y) - 1.12) / 0.3))
+    return z * (1.0 - ease((math.hypot(x, y) - 1.25) / 0.2))
 
 
 # ------------------------------------------------------------------ materials
@@ -52,7 +52,7 @@ OCHRE = material('cgOchre', '#d9b25a', 0.7)
 PALM = material('cgPalm', '#4f8a3a', 0.7, vary='#447a32', vary_scale=60)
 
 # ------------------------------------------------------------------ the ground: the garden, the hilltop terrace, the woods behind
-land = Land(base=hill, earth='#5d7f3a', cut='#55733a')
+land = Land(base=hill, grass=('#5a8a36', '#4e7c2f'), earth='#4d6f33', cut='#4a6a31')
 land.build()
 K = Kit(PL)
 
@@ -158,9 +158,13 @@ for sx in (-1.0, 1.0):
     K.prism_x('white', sw * sx if sx > 0 else -sw - 1.0, sw + 1.0 if sx > 0 else -sw,
               [(YT - run - 0.4, -0.3), (YT + 0.8, -0.3), (YT + 0.8, Z0 + 1.1), (YT - run - 0.4, 1.1)])
     K.box('soap', sx * (sw + 0.5) - 0.5, YT - run - 0.9, sx * (sw + 0.5) + 0.5, YT - run + 0.1, -0.3, 1.7)
+    for t in (0.3, 0.65):                                            # the piers up the cheeks, where the prophets stand
+        y = YT - run + run * t
+        top = 1.1 + Z0 * (y - YT + run + 0.4) / (run + 1.2)
+        K.box('soap', sx * (sw + 0.5) - 0.45, y - 0.45, sx * (sw + 0.5) + 0.45, y + 0.45, -0.3, top + 0.6)
 
 # ------------------------------------------------------------------ the garden: the flagged path, the chapels of the Passion, the palms
-paving_strip('cgPath', 0.0, (YT - run - 0.2) * S, 0.0, -64.0 * S, 4.6 * S, tile=1.15 * S, gap=0.1 * S)
+paving_strip('cgPath', 0.0, (YT - run - 0.2) * S, 0.0, -56.0 * S, 4.6 * S, tile=1.15 * S, gap=0.1 * S)
 
 
 def chapel(cx, cy, face):
@@ -179,17 +183,19 @@ def chapel(cx, cy, face):
     K.relief('soap', xf, cy, face, 0.0, -0.1, 0.25, [(-2.2, z + 4.3), (2.2, z + 4.3), (1.7, z + 5.6), (0.9, z + 6.25), (0.0, z + 6.8), (-0.9, z + 6.25), (-1.7, z + 5.6)])
 
 
-for cy in (-27.0, -40.0, -53.0):
+CHAPELS = (-25.5, -36.0, -46.5)
+for cy in CHAPELS:
     chapel(-12.0, cy, 1.0)
     chapel(12.0, cy, -1.0)
-for k, cy in enumerate((-22.0, -33.5, -46.5, -58.0)):
+for k, cy in enumerate((-20.5, -31.0, -40.5)):
     for sx in (-1.0, 1.0):
-        K.palm(sx * 18.5, cy, 11.0 + 1.5 * (k % 2), gz(sx * 18.5, cy))      # outside the chapels, clear of the view up the stairway
+        K.palm(sx * 19.0, cy, 11.0 + 1.5 * (k % 2), gz(sx * 19.0, cy))      # outside the chapels, clear of the view up the stairway
 
 # ------------------------------------------------------------------ the town at the sides: colonial houses, white with coloured frames and tiled roofs
-for k, (x0, y0, x1, y1, h, frame, face) in enumerate(((-50.0, -29.0, -39.0, -20.0, 6.5, 'blue', (1.0, 0.0)), (-43.0, -45.0, -33.0, -36.0, 6.0, 'ochre', (1.0, 0.0)),
-                                                      (39.0, -29.0, 50.0, -20.0, 6.5, 'ochre', (-1.0, 0.0)), (33.0, -45.0, 43.0, -36.0, 6.0, 'blue', (-1.0, 0.0)))):
-    K.house(x0, y0, x1, y1, h, 'white', roof='roof', trim=frame, front=face, roof_kind='hip', door='door')
+HOUSES = [(-46.0, -24.0, -36.0, -16.0, 6.5, 'blue'), (-37.0, -38.0, -29.0, -31.0, 6.0, 'ochre'), (-29.0, -45.0, -23.0, -40.0, 5.5, 'blue')]
+HOUSES += [(-x1, y0, -x0, y1, h, 'ochre' if frame == 'blue' else 'blue') for x0, y0, x1, y1, h, frame in HOUSES]
+for x0, y0, x1, y1, h, frame in HOUSES:
+    K.house(x0, y0, x1, y1, h, 'white', roof='roof', trim=frame, front=(1.0 if x0 < 0 else -1.0, 0.0), roof_kind='hip', door='door')
 K.build({'white': WHITE, 'soap': SOAP, 'roof': ROOF, 'dark': DARK, 'stone': STONE, 'glass': M['glass'], 'door': M['door'],
          'blue': BLUE, 'ochre': OCHRE, 'palm': PALM}, 'cg')
 
@@ -197,17 +203,33 @@ K.build({'white': WHITE, 'soap': SOAP, 'roof': ROOF, 'dark': DARK, 'stone': STON
 # ------------------------------------------------------------------ the woods on the hill behind and beside the church
 def woods(x, y):
     """Above 0 on the hilltop and its slopes away from the church, its churchyard and the town's houses."""
-    church = max(abs(x) - 0.3, abs(y - 0.5) - 0.62)
+    church = max(abs(x) - 0.33, abs(y - 0.62) - 0.68)
     return min(1.0 - math.hypot(x, y) / (PL.reach * S), church / 0.06, (y - 0.05) / 0.1)
 
 
-wood(land, woods, kind='broadleaf', size=0.07, density=1.3, cap=160, gaps=0.15, edge=0.1, seed=11, colours=('#3f6b2e', '#4a7634', '#365f2a'))
-for k, area in enumerate(((-0.55, -1.05, 0.2), (0.56, -1.05, 0.2), (-1.05, -0.15, 0.15), (1.05, -0.15, 0.15))):
-    wood(land, area, kind='broadleaf', size=0.06, density=1.0, cap=12, gaps=0.2, edge=0.1, seed=20 + k, colours=('#4a7634', '#55803a', '#3f6b2e'))   # the town's garden trees
+def outside(x, y, x0, y0, x1, y1):
+    """How far tile point (x, y) is outside a rectangle given in metres, tile units."""
+    return max(x0 * S - x, x - x1 * S, y0 * S - y, y - y1 * S)
+
+
+BUILT = [(-WALL_X - 1.5, YT - 1.6, WALL_X + 1.5, 50.0), (-sw - 1.6, YT - run - 1.2, sw + 1.6, YT), (-3.2, -60.0, 3.2, YT - run)]
+BUILT += [(sx * 12.0 - 4.0, cy - 4.4, sx * 12.0 + 4.0, cy + 4.4) for cy in CHAPELS for sx in (-1.0, 1.0)]
+BUILT += [(x0 - 1.0, y0 - 1.0, x1 + 1.0, y1 + 1.0) for x0, y0, x1, y1, *_ in HOUSES]
+
+
+def lawn(x, y):
+    """Above 0 on the open lawns: clear of the churchyard and the church, the stairway, the path, the chapels and the houses."""
+    return min([(PL.reach * S - 0.01 - math.hypot(x, y)) / 0.02] + [outside(x, y, *b) / 0.02 for b in BUILT])
+
+
+wood(land, woods, kind='broadleaf', size=0.07, density=1.3, cap=180, gaps=0.15, edge=0.1, seed=11, colours=('#3f6b2e', '#4a7634', '#365f2a'))
+for k, area in enumerate(((-1.1, -0.15, 0.15), (1.1, -0.15, 0.15), (-0.68, -0.7, 0.09), (0.68, -0.7, 0.09))):
+    wood(land, area, kind='broadleaf', size=0.06, density=1.0, cap=10, gaps=0.2, edge=0.1, seed=20 + k, colours=('#4a7634', '#55803a', '#3f6b2e'))   # the town's garden trees
+grass_drifts(land, lawn, size=0.03, cap=3000, seed=31, density=10.0, colours=('#4f7a30', '#5a8636', '#46702b'))
 
 # ------------------------------------------------------------------ pilgrims on the stairs, the churchyard and the path
 SPOTS = [(-1.6, YT - 3.0, stair_z(YT - 3.0)), (2.0, YT - 5.5, stair_z(YT - 5.5)), (-6.0, -4.0, Z0 + 0.12), (7.5, -6.5, Z0 + 0.12),
-         (1.2, -24.0, gz(1.2, -24.0)), (-1.0, -37.0, gz(-1.0, -37.0)), (1.5, -50.0, gz(1.5, -50.0)), (-8.5, -28.5, gz(-8.5, -28.5))]
+         (1.2, -24.0, gz(1.2, -24.0)), (-1.0, -36.0, gz(-1.0, -36.0)), (1.5, -48.0, gz(1.5, -48.0)), (-6.0, -30.5, gz(-6.0, -30.5))]
 K.people(SPOTS, PL.people_scale(1.5), seed=1757)
 R_TURN = Matrix.Rotation(math.radians(-24.0), 4, 'Z')   # the facade and the stairway to the camera
 for ob in set(bpy.data.objects) - BEFORE:

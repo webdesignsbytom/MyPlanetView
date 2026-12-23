@@ -27,6 +27,7 @@ CX, CY0, CY1 = 54.0, -40.0, 40.0
 PAGODAS = [(-38.0, -8.0), (38.0, -8.0)]
 HALL = (0.0, 17.0)
 GATE = (0.0, -40.0)
+BEDS = [(-31.0, -30.0, 6.5), (31.0, -30.0, 6.5)]               # the court's two old trees, in their beds
 
 
 def to_tile(u, v):
@@ -51,7 +52,7 @@ class Site:
     order = 0
 
     def __init__(self, land):
-        self.pave = land.mat(material('qzPaving', '#bdb8ad', 0.9, vary='#aca79c', vary_scale=1.0 / (3.0 * S), bump=0.3, bump_scale=1.0 / (0.6 * S)))
+        self.pave = land.mat(ashlar('qzPaving', '#bdb8ad', '#a7a296', '#c5c0b5', 1.6, 0.8, S))
 
     def shape(self, x, y, z):
         return z
@@ -60,6 +61,8 @@ class Site:
         if math.hypot(x, y) > RIM_IN:
             return None
         u, v = to_local(x, y)
+        if any(math.hypot(u - bu, v - bv) < br for bu, bv, br in BEDS):
+            return 1
         if in_court(u, v, 0.6) or on_walk(u, v):
             return self.pave
         return None
@@ -67,13 +70,15 @@ class Site:
     def clear(self, x, y, r):
         u, v = to_local(x, y)
         m = r / S + 1.5
+        if any(math.hypot(u - bu, v - bv) < br - 2.0 for bu, bv, br in BEDS):
+            return True
         return not (in_court(u, v, m) or on_walk(u, v, m))
 
     def dress(self):
         pass
 
 
-land = Land(grass=('#7c9a48', '#86a250'), earth='#8a7556')
+land = Land(grass=('#729443', '#8cab56'), earth='#8a7556')
 land.add(Site(land))
 land.build(rings=320, segs=1000)
 ZC = land.z(0.0, 0.0)
@@ -339,11 +344,17 @@ def outside(x, y):
     u, v = to_local(x, y)
     if in_court(u, v, 3.0) or on_walk(u, v, 3.0):
         return -1.0
-    return (mnoise.noise(Vector((x * 2.3, y * 2.3, 6.1))) + 0.2) * 7.0
+    return (mnoise.noise(Vector((x * 1.4, y * 1.4, 6.1))) + 0.25) * 7.0
 
 
-wood(land, outside, kind='broadleaf', size=0.065, density=2.0, cap=150, seed=11, colours=('#3f6b35', '#4a7a3c', '#36602e'), gaps=0.1, edge=0.0)
-grass_drifts(land, None, size=0.024, cap=240, seed=4, colours=('#6f8f3e', '#7d9a46', '#66863a'))
+def beds(x, y):
+    u, v = to_local(x, y)
+    return max((br - 2.0 - math.hypot(u - bu, v - bv)) / 2.0 for bu, bv, br in BEDS)
+
+
+wood(land, beds, kind='broadleaf', size=0.06, density=2.4, cap=10, seed=7, colours=('#3f6b35', '#4a7a3c', '#36602e'), gaps=0.0, edge=0.0)
+wood(land, outside, kind='broadleaf', size=0.07, density=2.4, cap=170, seed=11, colours=('#3f6b35', '#4a7a3c', '#36602e'), gaps=0.1, edge=0.0)
+grass_drifts(land, None, size=0.028, density=1.6, cap=700, seed=4, colours=('#6f8f3e', '#8a9f4c', '#62823a'))
 
 KP = Kit(PQ)
 spots = []

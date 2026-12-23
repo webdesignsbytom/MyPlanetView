@@ -73,8 +73,8 @@ describe('the atlas serif', () => {
     expect(fs.existsSync(path.resolve(process.cwd(), preloads[0].slice(1)))).toBe(true);
   });
 
-  it('is what the home page and the dev picker set, never Georgia by name', () => {
-    for (const name of ['home.css', 'homeDraft.css', 'siteBar.css']) {
+  it('is what the home page and the site’s bar set, never Georgia by name', () => {
+    for (const name of ['home.css', 'siteBar.css']) {
       const css = read(name);
       expect(css, name).not.toMatch(/font-family:\s*Georgia/);
     }

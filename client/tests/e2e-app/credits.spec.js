@@ -79,13 +79,15 @@ test.describe('The credits page', () => {
     await expect(avignon).toBeVisible();
     await expect(avignon.locator('p').first()).toHaveText('Festival d\'Avignon');
 
-    // A One Shot's, the home page's and its globe's
+    // A One Shot's, and the home page's top's (no globe since 24 Dec 2026)
     await searchFor(page, 'giraffe');
     await expect(credit(page, 'one-shot:giraffe')).toBeVisible();
     await searchFor(page, 'mount fuji japan');
     await expect(credit(page, 'home:392')).toBeVisible();
+    await searchFor(page, 'machu picchu');
+    await expect(credit(page, 'home:604').locator('[data-credit-line]')).toHaveText('Photo: Draceane (opens in a new tab), CC BY-SA 4.0 (opens in a new tab)');
     await searchFor(page, 'solar system scope');
-    await expect(credit(page, 'home:globe').locator('[data-credit-line]')).toHaveText('Picture: Solar System Scope (opens in a new tab), CC BY 4.0 (opens in a new tab)');
+    await expect(page.locator('[data-credit]')).toHaveCount(0);
 
     // Nothing found, said
     await searchFor(page, 'nowhere at all');

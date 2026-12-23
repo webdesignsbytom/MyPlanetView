@@ -100,7 +100,7 @@ for (const [label, pattern] of COLOUR_RULES) {
 // contact form's): a bare <input>, <textarea> or <select> elsewhere, or ui/'s surface class
 // borrowed for one, draws a field of its own. The exceptions are fields with nothing of their
 // own to draw: a hidden file picker, a colour swatch, a radio card's hidden radio.
-const FIELD_EXEMPT_DIRS = ['components/ui/', 'pages/dev/', 'components/designLab/', 'components/homeDraft/'];
+const FIELD_EXEMPT_DIRS = ['components/ui/', 'pages/dev/', 'components/designLab/'];
 const BARE_INPUT_TYPES = new Set(['file', 'color', 'radio']);
 const fieldProblems = [];
 for (const { rel, src } of FILES) {
@@ -140,7 +140,7 @@ if (barProblems.length) {
 // A link that opens a new tab says so to screen readers (audit 3, 23 Dec 2026, D1; WCAG 3.2.5):
 // <NewTabHint /> inside it, or NEW_TAB_WORDS at the end of its aria-label (scripts/newTabLinks.mjs).
 // The labs (dev server only) are left out.
-const NEW_TAB_EXEMPT_DIRS = ['pages/dev/', 'components/designLab/', 'components/homeDraft/', 'components/heroLab/', 'components/buttonColourLab/', 'dev/'];
+const NEW_TAB_EXEMPT_DIRS = ['pages/dev/', 'components/designLab/', 'components/heroLab/', 'components/buttonColourLab/', 'dev/'];
 const tabProblems = [];
 for (const { rel, src } of FILES) {
   if (NEW_TAB_EXEMPT_DIRS.some((dir) => rel.startsWith(dir))) continue;

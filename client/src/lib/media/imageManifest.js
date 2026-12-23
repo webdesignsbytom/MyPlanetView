@@ -3,7 +3,7 @@
 // Vite 7+ deprecation fix: use query/import instead of `as: 'url'`
 // Not the old home hero's sets (the artwork the home page had until 29 Nov 2026, kept in
 // pages/home/): through this glob every one (v1 to v3) would be emitted into dist unused (19 Nov
-// 2026, the audit). The home page's picture is in assets/home/, imported by HomeHeroPicture.
+// 2026, the audit). The home page's pictures are in assets/home/, imported by components/home/.
 const allImages = import.meta.glob(['/src/assets/images/**/*.{jpg,jpeg,webp,avif}', '!**/home-hero-*'], {
   eager: true,
   query: '?url',

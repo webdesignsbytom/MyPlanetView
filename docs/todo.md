@@ -102,6 +102,7 @@ Last updated: 20 Dec 2026.
 - **Weekly for two months:** Search Console, and a plan for the first outside links.
 - **Every month:** pay creators: `/admin/creators`, "Download what's due", pay each in dollars by PayPal or Wise, then "Mark paid" with the payment's reference. Look at any follower held for the same card as another, and pay or cancel it.
 - **Every January:** move the magnetic poles' pins to that year's positions (the admin overview reminds you).
+- **(Claude) Every month:** `npm audit` on both sides. The client's 2 moderate issues (audit 3, S1) wait on the Tailwind typography plugin, which pins `postcss-selector-parser` at 6.0.10 (fixed in 6.1.6): update the plugin once a release moves past it. Build time only, never in the site.
 
 ## 2. Your decisions
 
@@ -111,7 +112,6 @@ None of these holds the launch up: each has a default in the code.
 - **The capital cities checklist's defaults** (job 19, built 10 Dec 2026 with them): each of a country's several capitals ticked on its own, territories and the UK nations' capitals counted apart from the UN's 193, nothing in the passport, and Israel's, Palestine's and Western Sahara's capitals held back until the guides' Israel and Palestine wording is read (so the count reaches 192 of 193 at most until then). Say if any should differ.
 - **Pressing through the landmark models on a country's map:** a press on a model's see-through parts goes to the state under it (the model itself still opens its card), or every press goes through and the card opens only from the list (WAITING-ON-YOU.md section 7). Until then, the whole picture opens the model's card.
 - **Audit 2's defaults:** a 30-day life for the "On this day" photo links, the guides' poster share pictures, the security policy's new subdomains and the rest (WAITING-ON-YOU.md section 8). Until then, as built.
-- **The client's last `npm audit` issues** (audit 3, S1): 2 moderate, one advisory in `postcss-selector-parser`, which the Tailwind typography plugin pins at 6.0.10 (fixed in 6.1.6). Build time only, on the site's own CSS. An npm `overrides` entry could lift it under the plugin, or wait for the plugin to move. Until you say, left as it is.
 
 ## 3. Your proofreading
 
