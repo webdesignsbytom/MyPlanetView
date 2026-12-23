@@ -36,7 +36,7 @@ A third full pass, a day after [audit 2](audit2.md), to check its fixes held and
   - CI run on `dev`, 23 Dec 08:47: "Client end-to-end tests (part 1 of 3)", 1 failed, 535 passed
 - **What:** the test needs one United Kingdom model still in the old look, and it uses the Lake District (`lake-district`, line 219). The Lake District has since been remade in the high-quality look, so the check at line 222 (`not.toHaveAttribute('data-landmark-model-hq')`) fails. The 9 commits on `dev` not yet pushed don't change the test, so the next push fails the same way. Any merge to `master` waits on it.
 - **Fix:** don't name the model. Take the first United Kingdom model in `LANDMARK_MODELS` that isn't `hq`, so the test keeps working as models are remade. Once every UK model is remade, drop that part of the test or use another country.
-- **Question:** none. The high-quality models are being worked on in another session, so it's left for that work to pick up rather than changed here.
+- **Question:** none. It's on [todo.md](todo.md); not changed in this audit, as the high-quality models are being changed now.
 
 ### B2. Eight landmark model cards ended in the middle of a sentence (Low, fixed)
 

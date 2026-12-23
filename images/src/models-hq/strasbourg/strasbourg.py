@@ -520,7 +520,7 @@ for region, count in ((SQUARE, 46), ((-5.0, -82.0, 5.0, -63.0), 10), ((-39.0, -6
     placed = 0
     while placed < count:
         x, y = prr.uniform(x0, x1), prr.uniform(y0, y1)
-        if y > WF - 4.0 and abs(x) < WX + 3.0:
+        if WF - 4.0 < y < WF and abs(x) < WX + 3.0:
             continue
         spots.append((x, y))
         placed += 1

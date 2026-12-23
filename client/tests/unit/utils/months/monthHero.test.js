@@ -94,7 +94,8 @@ describe('monthStampLayout', () => {
     const may = monthStampLayout(['FR'], 5, stamps)[0];
     expect(april.place).not.toBe(may.place);
     expect(monthStampLayout(['FR'], 4, stamps)).toEqual(monthStampLayout(['FR'], 4, stamps));
-    expect(Math.sign(monthStampLayout(['FR'], 1, stamps)[0].rotate)).toBe(-Math.sign(monthStampLayout(['FR'], 2, stamps)[0].rotate));
+    const firstSpot = (month) => monthStampLayout(['FR', 'DE', 'JP', 'CN'], month, stamps).find((one) => one.place === MONTH_STAMP_SPOTS[0].place);
+    expect(firstSpot(1).rotate).toBe(-firstSpot(2).rotate);
     for (const one of MONTH_STAMP_SPOTS) expect(one.place).toMatch(/w-\[\d+%\]/);
   });
 

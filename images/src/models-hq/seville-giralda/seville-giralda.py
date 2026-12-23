@@ -56,6 +56,7 @@ M['gLamp'] = material('gLamp', '#f6ecca', 0.3)
 LEAF = [material('gLeaf0', '#3f6e2e', 0.8, vary='#4a7d36', vary_scale=14, bump=0.3, bump_scale=90, sss=0.05),
         material('gLeaf1', '#4b7a34', 0.8, vary='#55863c', vary_scale=14, bump=0.3, bump_scale=90, sss=0.05)]
 CROWNS = ([], [])
+TREES, CARTS = [], []
 K = Kit(PL)
 
 # ------------------------------------------------------------------ the ground: the streets in setts, the patio's floor
@@ -257,6 +258,7 @@ K.merlons([(GATE - 7.0, PY1 - 0.7), (GATE + 7.0, PY1 - 0.7)], 16.0, closed=False
 # ------------------------------------------------------------------ orange trees: the patio's rows along their channels, the streets', the plaza's
 def orange(x, y, r):
     """An orange tree: its trunk, a smooth round crown, and its fruit."""
+    TREES.append((x, y, r))
     h = 1.3 + 0.9 * r
     K.box('bark', x - 0.15, y - 0.15, x + 0.15, y + 0.15, -0.1, h - 0.5 * r)
     tone = rng.randrange(2)
@@ -275,7 +277,7 @@ def tree_row(x0, y0, x1, y1, gap):
     t = rng.uniform(0.0, gap)
     while t < length:
         x, y = x0 + (x1 - x0) * t / length + rng.uniform(-0.5, 0.5), y0 + (y1 - y0) * t / length + rng.uniform(-0.5, 0.5)
-        r = rng.uniform(1.8, 2.5)
+        r = rng.uniform(2.3, 3.0)
         if PL.r(x, y) < PL.reach - r - 1.0 and rng.random() > 0.1:
             orange(x, y, r)
         t += gap * rng.uniform(0.85, 1.2)
@@ -295,14 +297,18 @@ lathe('patioBasin', M['gTrim'], [(2.6 * S, 0.0), (2.6 * S, 0.7 * S), (2.2 * S, 0
 cylinder('patioWater', M['gWater'], 2.2 * S, 0.15 * S, PL.p(PCX, PCY, 0.45), segs=8)
 lathe('patioFountain', M['gTrim'], [(0.5 * S, 0.0), (0.35 * S, S), (1.2 * S, 1.3 * S), (1.1 * S, 1.5 * S), (0.2 * S, 1.5 * S), (0.15 * S, 2.2 * S),
                                     (0.0, 2.3 * S)], PL.p(PCX, PCY, 0.45), segs=16, smooth=True)
-tree_row(-58.0, -56.0, -58.0, 24.0, 6.5)
-tree_row(-50.0, -62.0, 26.0, -62.0, 6.5)
-tree_row(-54.0, 30.0, -34.0, 30.0, 6.0)
-tree_row(-14.0, 30.0, 0.0, 30.0, 6.0)
-tree_row(-50.0, 40.0, 30.0, 40.0, 6.0)
-tree_row(-36.0, 52.0, 56.0, 52.0, 6.5)
-tree_row(70.0, -40.0, 70.0, 44.0, 6.5)
-tree_row(34.0, -18.0, 60.0, -18.0, 6.5)
+tree_row(-58.0, -56.0, -58.0, 24.0, 5.5)
+tree_row(-50.0, -62.0, 26.0, -62.0, 5.5)
+tree_row(-54.0, 30.0, -34.0, 30.0, 5.5)
+tree_row(-14.0, 30.0, 0.0, 30.0, 5.5)
+tree_row(-50.0, 40.0, 30.0, 40.0, 5.5)
+tree_row(-36.0, 52.0, 56.0, 52.0, 5.5)
+tree_row(-24.0, 61.0, 44.0, 61.0, 5.5)
+tree_row(70.0, -40.0, 70.0, 44.0, 5.5)
+tree_row(63.0, -36.0, 63.0, -8.0, 5.5)
+tree_row(63.0, 6.0, 63.0, 40.0, 5.5)
+tree_row(34.0, -16.0, 58.0, -16.0, 5.5)
+tree_row(36.0, -52.0, 60.0, -52.0, 5.5)
 
 
 # ------------------------------------------------------------------ the plaza: the lamp fountain, lamps, the horse carriages
@@ -314,6 +320,7 @@ def wheel(x, y, r, a):
 def carriage(x, y, a, horse):
     """A horse carriage waiting for riders: its black body, folded hood and driver's box, the yellow wheels, and its horse
     in front between the shafts."""
+    CARTS.append((x, y))
     c, s_ = math.cos(a), math.sin(a)
     K.turned_box('carriage', x, y, 2.6 * CS, 1.5 * CS, 0.9 * CS, 1.8 * CS, a)
     K.turned_box('carriage', x - c * 0.9 * CS, y - s_ * 0.9 * CS, 0.9 * CS, 1.5 * CS, 1.8 * CS, 2.6 * CS, a)
@@ -350,9 +357,19 @@ x = 24.0
 while x < 58.0:
     carriage(x, -4.0, 0.0, rng.choice(HORSES))
     x += 7.6 * CS
-carriage(50.0, 31.0, math.pi, 'horse1')
-carriage(30.0, 16.0, math.pi * 0.5, 'horse2')
-carriage(-20.0, 45.0, 0.05, 'horse0')
+x = 34.0
+while x < 58.0:
+    carriage(x, -23.0, 0.0, rng.choice(HORSES))
+    x += 7.6 * CS
+for x, y, a in ((50.0, 31.0, math.pi), (30.0, 16.0, math.pi * 0.5), (-20.0, 45.0, 0.05), (55.0, 12.0, math.pi * 0.75), (22.0, 46.0, 0.3),
+                (2.0, 56.0, math.pi), (-46.0, 35.5, 0.0)):
+    carriage(x, y, a, rng.choice(HORSES))
+# the Triunfo: its column and statue on a stepped base, in the square by the Capilla Real
+K.box('stone', 42.5, -43.5, 49.5, -36.5, -0.2, 0.8)
+K.box('trim', 43.5, -42.5, 48.5, -37.5, 0.8, 3.6)
+lathe('triunfoColumn', M['gTrim'], [(S, 0.0), (0.75 * S, 0.6 * S), (0.6 * S, 7.0 * S), (0.9 * S, 7.6 * S), (0.0, 7.8 * S)], PL.p(46.0, -40.0, 3.6),
+      segs=16, smooth=True)
+K.blob('bronze', 46.0, -40.0, 12.6, 0.55, 2.4)
 
 # ------------------------------------------------------------------ people: in the patio, round the Giralda's foot, in the plaza and the streets
 SPOTS = [(-40.0, 0.0), (-31.0, 12.0), (-18.0, 3.0), (-9.0, 16.0), (-28.0, -4.0), (-24.0, 20.0), (-44.0, 17.0), (19.0, 5.0), (20.5, -1.0), (6.0, 6.5),
@@ -360,6 +377,19 @@ SPOTS = [(-40.0, 0.0), (-31.0, 12.0), (-18.0, 3.0), (-9.0, 16.0), (-28.0, -4.0),
          (56.0, 18.0), (62.0, 2.0), (28.0, -9.0), (44.0, -9.5), (60.0, -10.0), (-24.0, 31.5), (-12.0, 33.0), (-40.0, 33.5), (-2.0, 44.0), (14.0, 46.0),
          (-30.0, 46.0), (20.0, 33.0), (-62.0, -20.0), (-62.0, 6.0), (-61.0, -40.0), (-20.0, -65.0), (6.0, -66.0), (-57.0, -30.0), (31.0, -30.0),
          (34.0, -40.0), (64.0, 30.0), (8.0, 56.0), (40.0, 46.0)]
+ZONES = ((20.0, 6.0, 60.0, 48.0, 22), (-54.0, 36.0, 60.0, 68.0, 14), (34.0, -60.0, 74.0, -8.0, 12), (-74.0, -50.0, -56.0, 30.0, 6),
+         (-50.0, -74.0, 30.0, -58.0, 5), (-46.0, -8.0, -2.0, 22.0, 6))
+for x0, y0, x1, y1, n in ZONES:
+    tries = 0
+    while n > 0 and tries < 400:
+        tries += 1
+        x, y = rng.uniform(x0, x1), rng.uniform(y0, y1)
+        if PL.r(x, y) > PL.reach - 3.0 or math.hypot(x - 42.0, y - 22.0) < 5.0 or math.hypot(x - 46.0, y - 40.0) < 5.0:
+            continue
+        if any(math.hypot(x - tx, y - ty) < tr + 0.6 for tx, ty, tr in TREES) or any(math.hypot(x - cx, y - cy) < 5.5 for cx, cy in CARTS):
+            continue
+        SPOTS.append((x, y))
+        n -= 1
 K.people(SPOTS, PL.people_scale(1.5), seed=1198)
 
 for k, crowns in enumerate(CROWNS):

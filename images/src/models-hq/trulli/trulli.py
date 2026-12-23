@@ -17,12 +17,12 @@ from parts import *
 from mathutils import noise as mnoise
 
 setup(base=False)
-PL = Plan(0.028, origin=(0.0, 4.0))
+PL = Plan(0.045, origin=(2.0, 3.0))
 S = PL.S
 rng = random.Random(1797)                      # the year Alberobello became a free town
-LANES = [-30.0, -10.0, 10.0, 30.0]             # the lanes climbing the hill, about where they run
-FRONT = -34.0                                  # the lowest houses; the fields below
-SLOPE = 0.075                                  # the hill's rise, metres a metre
+LANES = [-16.0, 2.0, 20.0]                     # the lanes climbing the hill, about where they run
+FRONT = -21.0                                  # the lowest houses; the fields below
+SLOPE = 0.12                                   # the hill's rise, metres a metre
 
 
 def mix_in(mat, fac, colour):
@@ -60,14 +60,6 @@ def noise(mat, size, stretch=1.0, detail=3.0):
     return nz.outputs['Fac']
 
 
-def grass(name, base, light, dry, lush):
-    """Grass: paler and drier in patches, lusher in the hollows, in tufts close to."""
-    mat = material(name, base, 0.95, vary=light, vary_scale=14, bump=0.9, bump_scale=900)
-    mix_in(mat, ranged(mat, noise(mat, 6.0), 0.55, 0.68, 0.5), dry)
-    mix_in(mat, ranged(mat, noise(mat, 3.0), 0.58, 0.7, 0.45), lush)
-    return mat
-
-
 def limestone(name, base, dark, light):
     """A cone's slabs: each its own grey, weathered and lichened darker in patches."""
     mat = material(name, base, 0.9, vary=light, vary_scale=80, bump=0.5, bump_scale=300)
@@ -76,9 +68,9 @@ def limestone(name, base, dark, light):
 
 
 M['tuWhite'] = material('tuWhite', '#f1eee6', 0.9, vary='#e6e2d7', vary_scale=30, bump=0.25, bump_scale=400)
-M['tuRoofA'] = limestone('tuRoofA', '#8c8a83', '#5f5d57', '#a19f97')
-M['tuRoofB'] = limestone('tuRoofB', '#98958c', '#6a675f', '#aaa79e')
-M['tuRoofC'] = limestone('tuRoofC', '#7f7d77', '#57554f', '#94918a')
+M['tuRoofA'] = limestone('tuRoofA', '#7d7a73', '#4f4d48', '#9a978f')
+M['tuRoofB'] = limestone('tuRoofB', '#8a877f', '#5a5751', '#a3a097')
+M['tuRoofC'] = limestone('tuRoofC', '#706e68', '#484642', '#8c8982')
 M['tuDoorBrown'] = material('tuDoorBrown', '#5b4230', 0.6)
 M['tuDoorGreen'] = material('tuDoorGreen', '#4f6a4f', 0.6)
 M['tuDoorBlue'] = material('tuDoorBlue', '#4b6478', 0.6)
@@ -92,9 +84,9 @@ M['tuShade'] = material('tuShade', '#3a3633', 0.9)
 M['tuStep'] = material('tuStep', '#d9d2c3', 0.85, vary='#cfc7b6', vary_scale=60, bump=0.2, bump_scale=400)
 M['tuPave'] = masonry('tuPave', '#d5cebf', '#a39b8a', scale=70, rough=0.85, vary='#cac2b2')
 M['tuAlley'] = material('tuAlley', '#c9c1af', 0.9, vary='#beb6a3', vary_scale=120, bump=0.4, bump_scale=900)
-M['tuGrass'] = grass('tuGrass', '#7f8a4a', '#8a9452', '#a39a5c', '#6c7b3e')
-M['tuStony'] = material('tuStony', '#b6ab95', 0.95, vary='#a99e88', vary_scale=160, bump=0.9, bump_scale=900)
 M['tuEarth'] = material('tuEarth', '#9a6b4a', 0.95, vary='#8f6244', vary_scale=30, bump=0.8, bump_scale=600)
+mix_in(M['tuEarth'], ranged(M['tuEarth'], noise(M['tuEarth'], 5.0), 0.5, 0.7, 0.75), '#86884f')        # dry grass in soft drifts
+mix_in(M['tuEarth'], ranged(M['tuEarth'], noise(M['tuEarth'], 0.6), 0.6, 0.72, 0.5), '#b9ae97')        # stones turned up
 M['tuSoil'] = material('tuSoil', '#7e5a40', 0.95, vary='#734f37', vary_scale=30, bump=0.8, bump_scale=400)
 M['tuBed'] = material('tuBed', '#d8d0bf', 0.9, vary='#cec5b2', vary_scale=10, bump=0.6, bump_scale=300)
 M['tuBed2'] = material('tuBed2', '#a7744f', 0.9, vary='#9c6b48', vary_scale=10, bump=0.6, bump_scale=300)
@@ -116,8 +108,8 @@ def hsh(a, b, c):
 
 
 def lane_x(k, y):
-    """The middle of lane k at y: the lanes wander a little as they climb."""
-    return LANES[k] + 1.0 * math.sin(y / 22.0 + 1.7 * k)
+    """The middle of lane k at y: the lanes wander as they climb, and spread apart a little up the hill."""
+    return LANES[k] + 1.2 * math.sin(y / 14.0 + 1.7 * k) + 0.06 * (k - 1) * y
 
 
 def height(x, y):
@@ -125,14 +117,15 @@ def height(x, y):
 
 
 HOUSES, GARDENS = [], []                       # (box, front x, side of the lane, cells along it); (front x, y0, y1, side)
-for k in range(4):
+for k in range(3):
     for sd in (-1, 1):
         y = FRONT + rng.uniform(0.0, 2.5)
-        while y < 60.0:
-            cells = [rng.uniform(4.8, 6.0) for _ in range(rng.choice((1, 1, 2, 2, 3)))]
+        while y < 40.0:
+            cells = [rng.uniform(4.6, 5.6) for _ in range(rng.choice((1, 1, 2, 2, 3)))]
             w = sum(cells)
+            room = abs(lane_x(k + sd, y + w / 2) - lane_x(k, y + w / 2)) / 2 - 2.3 if 0 <= k + sd < 3 else 9.0   # half the way to the next lane
             xf = lane_x(k, y + w / 2) + sd * (1.9 + rng.uniform(0.0, 0.4))
-            xb = xf + sd * rng.uniform(5.8, 6.6)
+            xb = xf + sd * min(rng.uniform(5.2, 6.0), room)
             box = (min(xf, xb), y, max(xf, xb), y + w)
             if all(PL.r(px, py) < PL.reach - 3.0 for px in (box[0], box[2]) for py in (box[1], box[3])):
                 HOUSES.append((box, xf, sd, cells))
@@ -144,19 +137,20 @@ for k in range(4):
             else:
                 y += 2.0
 
-CELLS = set()                                  # two-metre squares in and round the houses: the alleys' paving
+CELLS, NEAR = set(), set()                     # two-metre squares in and round the houses (the alleys' paving), and near them
 for (x0, y0, x1, y1), *_ in HOUSES:
-    for i in range(int((x0 - 2.5) // 2), int((x1 + 2.5) // 2) + 1):
-        for j in range(int((y0 - 2.5) // 2), int((y1 + 2.5) // 2) + 1):
-            CELLS.add((i, j))
+    for cells_, m in ((CELLS, 2.5), (NEAR, 6.0)):
+        for i in range(int((x0 - m) // 2), int((x1 + m) // 2) + 1):
+            for j in range(int((y0 - m) // 2), int((y1 + m) // 2) + 1):
+                cells_.add((i, j))
 
 
-def in_village(x, y):
-    return (int(x // 2), int(y // 2)) in CELLS
+def in_village(x, y, cells_=CELLS):
+    return (int(x // 2), int(y // 2)) in cells_
 
 
 def on_lane(x, y, m=1.9):
-    return y > FRONT - 4.0 and any(abs(x - lane_x(k, y)) < m for k in range(4))
+    return y > FRONT - 4.0 and any(abs(x - lane_x(k, y)) < m for k in range(3))
 
 
 # ------------------------------------------------------------------ the ground: the lanes' paving, the alleys, the red earth round the village
@@ -168,20 +162,17 @@ def pick(z, nz, x, y):
     x, y = x / S + PL.ox, y / S + PL.oy
     if on_lane(x, y):
         return 0
-    if in_village(x, y):
-        return 1
-    f = nz2(x, y, 0.09, 3.0)
-    return 2 if f > 0.1 else 3 if f < -0.28 else 4
+    return 1 if in_village(x, y) else 2
 
 
 def side(z, x, y):
     """Red soil over beds of limestone and clay."""
     if z > world_h(x, y) - 0.8 * S:
-        return 5
-    return 7 if int((z / S + nz2(x / S, y / S, 0.05, 6.0)) // 1.4) % 2 else 6
+        return 3
+    return 5 if int((z / S + nz2(x / S, y / S, 0.05, 6.0)) // 1.4) % 2 else 4
 
 
-land = ground_tile(world_h, [M['tuPave'], M['tuAlley'], M['tuGrass'], M['tuStony'], M['tuEarth'], M['tuSoil'], M['tuBed'], M['tuBed2']],
+land = ground_tile(world_h, [M['tuPave'], M['tuAlley'], M['tuEarth'], M['tuSoil'], M['tuBed'], M['tuBed2']],
                    pick, rings=300, segs=900, side=side, side_rows=50)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
@@ -293,14 +284,14 @@ def symbol(cx, cy, z0, R, H, kind, a):
 # ------------------------------------------------------------------ the trulli
 DOORS = ('doorBrown', 'doorGreen', 'doorBlue')
 CLOTHS = ('cloth1', 'cloth2', 'cloth3', 'cloth4')
-CAM = math.radians(250.0)                      # the plan angle towards the camera, where the painted symbols face
+CAM = math.radians(235.0)                      # the plan angle towards the camera, where the painted symbols face
 for (x0, y0, x1, y1), xf, sd, cells in HOUSES:
     zb = height(xf, (y0 + y1) / 2)
     zt = zb + rng.uniform(2.7, 3.4)
     xc, dep = (x0 + x1) / 2, x1 - x0
     roof_key = rng.choice(('roofA', 'roofB', 'roofC'))
     if len(cells) == 1 and rng.random() < 0.3:                          # a round trullo standing on its own
-        R = min(cells[0], dep) / 2 - 0.2
+        R = min(cells[0], dep) / 2 - 0.1
         yc = y0 + cells[0] / 2
         K.solid('white', ring(xc, yc, R + 0.2), zb - 1.6, zt)
         K.band('white', ring(xc, yc, R + 0.2), zt - 0.3, zt, 0.12)
@@ -314,7 +305,7 @@ for (x0, y0, x1, y1), xf, sd, cells in HOUSES:
                 for bx0, by0, bx1, by1 in ((x0, yy, x1, yy + 0.25), (x0, yy + c - 0.25, x1, yy + c), (x0, yy, x0 + 0.25, yy + c), (x1 - 0.25, yy, x1, yy + c)):
                     K.box('white', bx0, by0, bx1, by1, zt, zt + 0.55)
             else:
-                cones.append((xc, yy + c / 2, min(c, dep) / 2 - 0.4))
+                cones.append((xc, yy + c / 2, min(c, dep) / 2 - 0.25))
             yy += c
     for cx, cy, R in cones:
         H = R * rng.uniform(1.5, 1.8)
@@ -354,9 +345,9 @@ for xf, ya, yb, sd in GARDENS:
     limb('tuBark', [PL.p(tx, ty, zb - 0.2), PL.p(tx + 0.2, ty, zb + 1.4), PL.p(tx, ty + 0.2, zb + 2.6)], 0.2, 0.1, 6)
 
 # ------------------------------------------------------------------ the lanes' steps
-for k in range(4):
-    for i in range(16):
-        y = FRONT + 7.5 * i
+for k in range(3):
+    for i in range(10):
+        y = FRONT + 6.5 * i
         xl = lane_x(k, y)
         if PL.r(xl, y) < PL.reach - 3.0:
             h = height(xl, y)
@@ -383,17 +374,16 @@ def drywall(pts):
         bm.faces.new(list(reversed(vb)))
 
 
-drywall([(-52.0 + 1.5 * i, FRONT - 5.0 + 1.2 * math.sin(i * 0.17)) for i in range(70)])
-for x in (-41.0, -20.0, 20.0, 41.0):
-    drywall([(x + 0.8 * math.sin(i * 0.4), FRONT - 5.0 - 1.5 * i) for i in range(12)])
+drywall([(-34.0 + 1.2 * i, FRONT - 3.5 + 0.8 * math.sin(i * 0.2)) for i in range(60)])
+for x in (-26.0, -7.0, 11.0, 29.0):
+    drywall([(x + 0.6 * math.sin(i * 0.4), FRONT - 3.5 - 1.2 * i) for i in range(10)])
+drywall([(-27.5 + 0.8 * math.sin(i * 0.3), FRONT - 3.5 + 1.2 * i) for i in range(40)])
 
 
 def country(x, y, m):
-    """Whether (x, y) is open country with m metres to spare: off the lanes and out of the village, inside
-    the base, and not straight below the village where it would hide the houses."""
-    if PL.r(x, y) > PL.reach - m - 1.0 or on_lane(x, y, 1.9 + m) or in_village(x, y):
-        return False
-    return not (y < FRONT and abs(x) < 20.0)
+    """Whether (x, y) is open country with m metres to spare: inside the base, off the lanes, and far enough
+    from the houses not to hide them."""
+    return PL.r(x, y) < PL.reach - m - 1.0 and not on_lane(x, y, 1.9 + m) and not in_village(x, y, NEAR)
 
 
 def olive(x, y, s):
@@ -412,15 +402,15 @@ def olive(x, y, s):
 
 GROVES, TREES = [], []
 for _ in range(4000):
-    if len(GROVES) == 10:
+    if len(GROVES) == 8:
         break
     cx, cy = rng.uniform(-PL.reach, PL.reach) + PL.ox, rng.uniform(-PL.reach, PL.reach) + PL.oy
-    if country(cx, cy, 3.0) and all(math.hypot(cx - a, cy - b) > 11.0 for a, b in GROVES):
+    if country(cx, cy, 2.0) and all(math.hypot(cx - a, cy - b) > 9.0 for a, b in GROVES):
         GROVES.append((cx, cy))
 for cx, cy in GROVES:
     for _ in range(rng.randint(3, 6)):
-        x, y = cx + rng.uniform(-6.0, 6.0), cy + rng.uniform(-6.0, 6.0)
-        if country(x, y, 2.5) and all(math.hypot(x - a, y - b) > 4.8 for a, b in TREES):
+        x, y = cx + rng.uniform(-5.0, 5.0), cy + rng.uniform(-5.0, 5.0)
+        if country(x, y, 1.5) and all(math.hypot(x - a, y - b) > 4.8 for a, b in TREES):
             TREES.append((x, y))
             olive(x, y, rng.uniform(0.85, 1.15))
 for key, blobs in CROWNS.items():
@@ -428,8 +418,8 @@ for key, blobs in CROWNS.items():
 
 # ------------------------------------------------------------------ visitors in the lanes
 spots = []
-for _ in range(44):
-    k, y = rng.randrange(4), rng.uniform(FRONT, 45.0)
+for _ in range(32):
+    k, y = rng.randrange(3), rng.uniform(FRONT, 30.0)
     x = lane_x(k, y) + rng.uniform(-1.0, 1.0)
     if PL.r(x, y) < PL.reach - 3.0:
         spots.append((x, y, height(x, y)))
@@ -442,8 +432,8 @@ K.build({'white': M['tuWhite'], 'roofA': M['tuRoofA'], 'roofB': M['tuRoofB'], 'r
 for key, bm in LIMBS.items():
     finish(key + 'Limbs', bm, M[key], smooth_sides=True)
 
-# laid out with the hill rising to the north: turned a little so the lanes climb away from the viewer
-R = Matrix.Rotation(math.radians(-25.0), 4, 'Z')
+# laid out with the hill rising to the north: turned a little, so the lanes climb away from the viewer on a slant
+R = Matrix.Rotation(math.radians(-10.0), 4, 'Z')
 for ob in [land] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('trulli')

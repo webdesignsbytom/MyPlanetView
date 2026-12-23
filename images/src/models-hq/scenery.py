@@ -423,7 +423,10 @@ class _River:
                 dx, dy = p[0] - q[0], p[1] - q[1]
                 L = math.hypot(dx, dy) or 1.0
                 new = (p[0] + 0.45 * dx / L, p[1] + 0.45 * dy / L)
-                pts.insert(0, new) if end == 0 else pts.append(new)
+                if end == 0:
+                    pts.insert(0, new)
+                else:
+                    pts.append(new)
         ctrl, ds0 = _resample(_spline(pts), 0.004)
         CF = _frames(ctrl)
         # meanders: a sine-generated curve about the general line, its wavelength (about eleven widths)
@@ -463,14 +466,12 @@ class _River:
             self.hwOut.append(hw * (1.0 + 0.06 * b))
             self.barW.append(bw)
             self.reach.append(hw + bw + 1.0 * width)
-        M_ = land.mats
         self.i_bed = land.mat(material(_uid('scBed'), '#5a5040', 0.9, vary='#4c4436', vary_scale=30.0))
         self.i_bank = land.mat(material(_uid('scBank'), '#6e5539', 0.95, vary='#5f4a33', vary_scale=60.0, bump=0.4, bump_scale=260.0))
         if bar == 'pebble':
             self.i_bar = land.mat(material(_uid('scPebbleBar'), '#a39a86', 0.9, vary='#8f8776', vary_scale=90.0, bump=0.5, bump_scale=500.0))
         else:
             self.i_bar = land.mat(material(_uid('scSandBar'), '#d8c294', 0.92, vary='#cbb382', vary_scale=40.0, bump=0.25, bump_scale=420.0))
-        del M_
 
     def local(self, x, y):
         """(sample, distance from the line, across towards the bend's inside)."""
@@ -555,7 +556,7 @@ class _River:
                 idx.append(0)
                 if i == NR - 1:
                     edge.append(j)
-        for j in range(NS) if False else edge:
+        for j in edge:
             a0, a1 = 2 * math.pi * j / NS, 2 * math.pi * (j + 1) / NS
             b0 = len(V)
             V += [(R_EDGE * math.cos(a0), R_EDGE * math.sin(a0), G + bottom), (R_EDGE * math.cos(a1), R_EDGE * math.sin(a1), G + bottom)]

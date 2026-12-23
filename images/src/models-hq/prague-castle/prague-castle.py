@@ -156,7 +156,7 @@ M['pcVine'] = soft('pcVine', '#557a32', ((4.0, 27.0, 0.46, 0.62, '#4a6e2c'),), 0
 M['pcGravel'] = soft('pcGravel', '#cbbfa6', ((4.0, 28.0, 0.46, 0.62, '#bfb39a'),), 0.9)
 
 # ------------------------------------------------------------------ the hill
-PLAT = (-72.0, -10.0, 72.0, 46.0)
+PLAT = (-80.0, -10.0, 72.0, 46.0)
 VINE = (36.0, -48.0, 100.0, -11.0)
 PATHS = (((-66.0, -11.0), (-30.0, -20.0), (-62.0, -31.0), (-24.0, -44.0)), ((-6.0, -11.0), (30.0, -22.0), (-2.0, -33.0), (26.0, -45.0)))
 ROW = 1.4                                                         # the vineyard's rows climb a row every ROW metres
@@ -168,11 +168,11 @@ def rect_gap(rc, X, Y):
 
 
 def hill(X, Y):
-    """The hill without its vine rows: the plateau, its slopes wandering a little, coming down to the
-    Lesser Town and to the base's edge."""
+    """The hill without its vine rows: the plateau, dropping 5 m behind its walls, then its slopes
+    wandering a little, coming down to the Lesser Town and to the base's edge."""
     d = rect_gap(PLAT, X, Y)
     d += 4.0 * mnoise.noise(Vector((X / 25.0, Y / 25.0, 0.5))) * sst(0.0, 6.0, d)
-    return H * sst(34.0, 0.0, d) * sst(PL.reach - 0.5, PL.reach - 8.0, PL.r(X, Y))
+    return (H - 5.0 * sst(0.0, 1.0, d) - (H - 5.0) * sst(0.0, 34.0, d)) * sst(PL.reach - 0.5, PL.reach - 8.0, PL.r(X, Y))
 
 
 def in_vineyard(X, Y, h):
@@ -219,8 +219,7 @@ def pick(z, nz, x, y):
     return 0
 
 
-ground = ground_tile(level, [M['pcGrass'], M['pcPave'], M['pcCobble'], M['pcSoil'], M['pcVine'], M['pcGravel']], pick, rings=300, segs=900)
-BEFORE = set(bpy.data.objects)
+ground_tile(level, [M['pcGrass'], M['pcPave'], M['pcCobble'], M['pcSoil'], M['pcVine'], M['pcGravel']], pick, rings=300, segs=900)
 KC, KT = Kit(PR), Kit(PL)                                         # the castle on its plateau, the town at the hill's foot
 ROUND = {}
 
@@ -261,6 +260,8 @@ def turned(key, plan, x, y, z, prof, segs):
             else:
                 bm.faces.new((lo[k], lo[j], hi[j], hi[k]))
     bm.faces.new(list(reversed(rings[0])))
+    if len(rings[-1]) > 1:
+        bm.faces.new(rings[-1])
 
 
 def strut(role, a, b, t):
@@ -272,6 +273,28 @@ def strut(role, a, b, t):
     v = d.cross(u)
     corners = (u + v, u - v, -u - v, -u + v)
     add_prism(bm, [bm.verts.new(PR.p(*(a + c))) for c in corners], [bm.verts.new(PR.p(*(b + c))) for c in corners])
+
+
+def gabled(K, wall, roof, x0, x1, y0, y1, z, rise, over):
+    """A roof gabled to the ends, x0 and x1: the end walls carried up as gables under a roof of two
+    slabs, its eaves `over` metres out."""
+    ym = (y0 + y1) / 2
+    slope = rise / (ym - y0)
+    K.prism_x(wall, x0, x1, [(y0, z - 0.1), (y1, z - 0.1), (ym, z + rise - 0.5)])
+    K.prism_x(roof, x0 - 0.25, x1 + 0.25, [(y0 - over, z - over * slope), (ym, z + rise), (y1 + over, z - over * slope), (y1 + over - 0.45, z - over * slope),
+                                           (ym, z + rise - 0.45 * slope), (y0 - over + 0.45, z - over * slope)])
+
+
+def grille(K, x, y, nx, ny, half, z0, z1, step, role):
+    """A gilt lattice of crossing bars on a wall, in the rectangle |u| <= half, z0..z1."""
+    tall = z1 - z0
+    for k in range(int((2 * half + tall) / step) + 1):
+        c = -half - tall + step * k
+        ta, tb = max(0.0, -half - c), min(tall, half - c)
+        if ta < tb:
+            for side in (1.0, -1.0):
+                ua, ub = side * (c + ta), side * (c + tb)
+                K.relief(role, x, y, nx, ny, 0.2, 0.32, [(ua - 0.09, z0 + ta), (ua + 0.09, z0 + ta), (ub + 0.09, z0 + tb), (ub - 0.09, z0 + tb)])
 
 
 def dial(K, x, y, nx, ny, z, r, hands):

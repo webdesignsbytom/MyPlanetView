@@ -23,6 +23,8 @@ Last updated: 20 Dec 2026.
 
 ### The test site, now
 1. Finish setting up the test site, then try every payment with a test card: see [launch/TEST-SITE.md](launch/TEST-SITE.md).
+2. **(Claude)** CI on `dev` fails: the e2e test of the high-quality models uses the Lake District as a model not yet remade, and it has been remade ([audit3.md](audit3.md) B1). Pick the model at run time instead. Blocks merging to `master`.
+3. **(Claude)** Every link that opens a new tab says so to screen readers, with a house-rules check for new ones ([audit3.md](audit3.md) D1).
 
 ### The domain and the name
 2. Point myplanetview.me at InMotion (bought on 20 Dec 2026; already the domain in `constants.js` and `siteConstants.js`), with `www.` redirecting to it, and upload the coming-soon page there until launch, then verify the domain in Search Console and Bing: see [../coming-soon/README.md](../coming-soon/README.md).
@@ -109,6 +111,7 @@ None of these holds the launch up: each has a default in the code.
 - **The capital cities checklist's defaults** (job 19, built 10 Dec 2026 with them): each of a country's several capitals ticked on its own, territories and the UK nations' capitals counted apart from the UN's 193, nothing in the passport, and Israel's, Palestine's and Western Sahara's capitals held back until the guides' Israel and Palestine wording is read (so the count reaches 192 of 193 at most until then). Say if any should differ.
 - **Pressing through the landmark models on a country's map:** a press on a model's see-through parts goes to the state under it (the model itself still opens its card), or every press goes through and the card opens only from the list (WAITING-ON-YOU.md section 7). Until then, the whole picture opens the model's card.
 - **Audit 2's defaults:** a 30-day life for the "On this day" photo links, the guides' poster share pictures, the security policy's new subdomains and the rest (WAITING-ON-YOU.md section 8). Until then, as built.
+- **The client's `npm audit` issues** (audit 3, S1): 25, all in build and test tools, none in the site. Run `npm audit fix` now, and upgrade Lighthouse's CLI (a major version) when you next run it? Until then, left as they are.
 
 ## 3. Your proofreading
 
