@@ -225,7 +225,8 @@ M['stEmber'] = glow('stEmber', '#ff7a10', 0.95)
 M['stBomb'] = material('stBomb', '#2a2522', 0.8)
 M['stSmoke'] = material('stSmoke', '#9a9792', 0.95)
 M['stDust'] = material('stDust', '#8a827a', 0.95)
-M['stBlock'] = creased(material('stBlock', '#5f5751', 0.85, bump=0.5, bump_scale=3.0 / S), 0.6)
+M['stFan'] = material('stFan', '#5b5650', 0.9, vary='#4f4a45', vary_scale=0.12 / S)
+M['stBlock'] = creased(material('stBlock', '#5f5751', 0.85, vary='#544d47', vary_scale=0.8 / S, bump=0.5, bump_scale=3.0 / S), 0.6)
 M['stSteam'] = material('stSteam', '#eceeee', 0.95)
 M['stShrub'] = material('stShrub', '#55692f', 0.9, vary='#5f7536', vary_scale=0.15 / S)
 M['stShrub2'] = material('stShrub2', '#6f8040', 0.9, vary='#788a47', vary_scale=0.15 / S)
@@ -316,7 +317,7 @@ def H(X, Y):
         h += rise * math.exp(-((lat - half - 3.0) / 1.9) ** 2) * sst(28.0, 36.0, along) * sst(0.0, 4.0, h)   # the ridges following the Sciara's edges
     depth = (1.2 + 2.0 * max(0.0, 1.0 - (lat / half) ** 2)) * sst(22.0, 30.0, along) * sst(SH - 4.0, SH - 30.0, along)
     floor = base - depth + 0.7 * noise.noise((X / 3.0, Y / 3.0, 5.0)) + 0.35 * noise.noise((X / 1.2, Y / 1.2, 6.0))
-    fan = -0.9 - 0.11 * max(0.0, along - SH)                      # the ash fanning out under the water
+    fan = -1.3 - 0.12 * max(0.0, along - SH)                      # the ash fanning out under the water
     return h + (max(floor, fan, BED) - h) * inside
 
 
@@ -332,6 +333,8 @@ def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
     Z = z / S
     *_, inside = chute(X, Y)
+    if inside > 0.5 and Z < -0.3:
+        return 10
     if inside > 0.5:
         return 2
     if Z < -0.05:
@@ -357,7 +360,7 @@ def side(z, x, y):
 
 
 ground = ground_tile(lambda x, y: H(*plan_of(x, y)) * S,
-                     [M['stAsh'], M['stGreen'], M['stSciara'], M['stTerrace'], M['stBeach'], M['stShallow'], M['stDeep'], M['stRock'], M['stCut'], M['stVent']],
+                     [M['stAsh'], M['stGreen'], M['stSciara'], M['stTerrace'], M['stBeach'], M['stShallow'], M['stDeep'], M['stRock'], M['stCut'], M['stVent'], M['stFan']],
                      pick, rings=330, segs=1050, side=side, side_rows=8)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)

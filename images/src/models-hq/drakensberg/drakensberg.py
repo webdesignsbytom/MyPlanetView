@@ -38,7 +38,7 @@ FALLS, LADDER = FALLS_S / R0, LADDER_S / R0
 GULLIES = ((-46.0, 2.5, 6.0), (-31.0, 3.5, 8.0), (-12.0, 2.0, 5.0), (5.0, 4.0, 7.0), (FALLS_S, 3.5, 7.0), (LADDER_S, 3.0, 5.0),
            (40.0, 2.5, 6.0), (53.0, 3.0, 7.0))         # along the wall, half their width, how deep
 BUTTRESSES = ((EAST_S, 7.0, 7.0), (-39.0, 4.0, 3.0), (-21.0, 7.0, 4.5), (-3.0, 3.0, 2.5), (11.0, 2.0, 2.0), (22.0, 3.0, 3.0), (34.0, 3.0, 3.0))
-SCARS = ((-24.0, 40.0, 4.0, 6.0, 2.0), (9.0, 57.0, 3.0, 4.5, 1.6), (36.0, 31.0, 3.5, 5.0, 1.8))   # along, height, half sizes, depth
+SCARS = ((-26.0, 41.0, 3.5, 7.0, 1.2), (8.0, 57.0, 2.8, 5.0, 1.0), (37.0, 30.0, 3.0, 6.0, 1.1))   # along, height, half sizes, depth
 
 
 def mix_in(mat, fac, colour):
@@ -142,7 +142,7 @@ def spray(name, alpha):
 
 
 M['dkBasalt'] = basalt('dkBasalt', '#6a5f53', '#74695c')
-M['dkFresh'] = basalt('dkFresh', '#9c9284', '#a89e8f', 0.15)
+M['dkFresh'] = basalt('dkFresh', '#8a7762', '#94816b', 0.15)
 M['dkRock'] = basalt('dkRock', '#665c51', '#6f6559')
 M['dkGrass'] = grass('dkGrass', '#6a8a3c', '#77964a', '#a39e62', '#52702e')
 M['dkLedge'] = grass('dkLedge', '#6f8a3f', '#7b934a', '#9a9a5e', '#55702f')
@@ -159,7 +159,7 @@ M['dkRiverCut'] = material('dkRiverCut', '#2d4a50', 0.3, coat=0.3)
 M['dkFall'] = falling('dkFall', 0.97, 0.35)
 M['dkVeil'] = falling('dkVeil', 0.5, 0.2)
 M['dkMist'] = spray('dkMist', 0.28)
-M['dkDrift'] = spray('dkDrift', 0.16)
+M['dkDrift'] = spray('dkDrift', 0.12)
 M['dkFoam'] = material('dkFoam', '#f2f2ee', 0.5, vary='#e2e2dc', vary_scale=40)
 M['dkBoulder'] = cavity(material('dkBoulder', '#615a51', 0.85, vary='#6b6358', vary_scale=30, bump=0.8, bump_scale=300), 0.02, 0.5)
 M['dkProtea'] = material('dkProtea', '#6b7d58', 0.8, vary='#7a8b63', vary_scale=40, bump=0.6, bump_scale=300)
@@ -233,9 +233,16 @@ def beds_at(phi):
     return [BEDS[0]] + [bed(b, phi * R0) for b in BEDS[1:-1]] + [crest(phi)]
 
 
+def scar_in(s, z, ss, zs, hw, hh):
+    """How far inside one collapse scar a point on the face is: a ragged tear, wide at its foot."""
+    t = (z - zs) / hh
+    w = hw * (1 - 0.35 * t)
+    return 1 - ((s - ss) / w) ** 2 - t * t + 0.5 * mnoise.noise(Vector((s * 0.35, z * 0.3, ss)))
+
+
 def scar(s, z):
     """How deep into a collapse scar a point on the face is, 0 to 1."""
-    return max(max(0.0, 1 - ((s - ss) / hw) ** 2 - ((z - zs) / hh) ** 2) for ss, zs, hw, hh, _ in SCARS)
+    return max(max(0.0, scar_in(s, z, ss, zs, hw, hh)) for ss, zs, hw, hh, _ in SCARS)
 
 
 def out(phi, z):
@@ -247,7 +254,7 @@ def out(phi, z):
     o = 1.5 + max(0.0, FOOT - z)
     for b0 in BEDS[1:-1]:
         b = bed(b0, s)
-        o += max(0.0, 0.3 + 1.8 * mnoise.noise(Vector((s * 0.05, b0, 3.0)))) * (1 - sst(b, b + 0.6, z))
+        o += max(0.0, 0.5 + 2.4 * mnoise.noise(Vector((s * 0.05, b0, 3.0)))) * (1 - sst(b, b + 0.6, z))
         o -= 0.7 * max(0.0, mnoise.noise(Vector((s * 0.07, b0, 4.0)))) * (sst(b + 0.6, b + 0.8, z) - sst(b + 1.4, b + 1.8, z))
     k = sum(1 for b0 in BEDS[1:-1] if z > bed(b0, s) + 0.3)
     o += 0.9 * mnoise.noise(Vector((s * 0.03, k, 13.0)))
@@ -256,7 +263,7 @@ def out(phi, z):
         o += 0.3 * abs(c % 1.0 - 0.5) * 2
     else:
         o += 0.6 * mnoise.noise(Vector((s * 0.22, z * 0.25, k + 9.0)))
-    o -= sum(dp * max(0.0, 1 - ((s - ss) / hw) ** 2 - ((z - zs) / hh) ** 2) for ss, zs, hw, hh, dp in SCARS)
+    o -= sum(dp * sst(0.0, 0.7, scar_in(s, z, ss, zs, hw, hh)) for ss, zs, hw, hh, dp in SCARS)
     return max(o, 0.2)
 
 
@@ -428,7 +435,7 @@ for (phi, col), a_, b_ in zip(cols, grid, grid[1:]):
             f.material_index = 3 if abs(phi - FALLS) * R0 < 1.4 else 2
         elif scar(phi * R0, col[j][2]) > 0.2 + 0.35 * mnoise.noise(f.calc_center_median() * 25.0):   # the fresh rock of the collapse scars
             f.material_index = 4
-        elif abs(f.normal.z) > 0.6 and mnoise.noise(f.calc_center_median() * 15.0) > 0.05:   # grass on the ledges, in patches
+        elif abs(f.normal.z) > 0.6 and mnoise.noise(f.calc_center_median() * 15.0) > -0.15:   # grass on the ledges, in patches
             f.material_index = 1
 multi('dkWall', WALL, [M['dkBasalt'], M['dkLedge'], M['dkPlateau'], M['dkRiver'], M['dkFresh']], smooth=False)
 
@@ -532,9 +539,9 @@ for k, dphi in enumerate((0.0, 0.016, -0.01, 0.018, -0.008, 0.012)):   # zigzagg
     ribbon(VEIL, FALLS + dphi, z0 - 0.5, z1 + 0.3, 3.8, 5.2, 1.6, 20.0 + k)
     for j in range(6):                                                  # the splash where it lands
         FOAM.append((P(fu + rng.uniform(-1.4, 1.4), fv + rng.uniform(-1.0, 1.0), z1 + 0.3), rng.uniform(0.8, 1.4) * S, 0.6))
-    for j in range(7):                                                  # the spray drifting off the step, down the wind to the right
+    for j in range(5):                                                  # the spray drifting off the step, down the wind to the right
         a = rng.uniform(0.0, 1.0)
-        DRIFT.append((P(fu + 1.5 + 7.0 * a, fv - 1.0 - 2.0 * a, z1 + 1.0 + 5.0 * a + rng.uniform(-1.0, 1.0)), (1.2 + 1.8 * a) * S, 0.8))
+        DRIFT.append((P(fu + 1.5 + 5.0 * a, fv - 2.5 - 3.0 * a, z1 + 0.8 + 3.0 * a + rng.uniform(-0.6, 0.6)), (0.7 + 1.0 * a) * S, 0.7))
 for j in range(26):                                                     # the mist cloud billowing up at its foot
     a = rng.uniform(0.0, 2 * math.pi)
     r = rng.uniform(0.0, 7.0)

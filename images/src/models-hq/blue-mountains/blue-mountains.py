@@ -213,7 +213,8 @@ ZB = Z_BENCH
 HX0, HY0, HX1, HY1 = 26.0, -24.0, 39.0, -18.0                                               # the house
 K.box('wall', HX0, HY0, HX1, HY1, ZB - 0.6, ZB + 3.4)
 K.band('trim', [(HX0, HY0), (HX1, HY0), (HX1, HY1), (HX0, HY1)], ZB - 0.6, ZB + 0.5, 0.15)
-K.prism_x('zinc', HX0 - 0.5, HX1 + 0.5, [(HY0 - 2.8, ZB + 3.0), (HY0 - 2.8, ZB + 3.15), ((HY0 + HY1) / 2, ZB + 5.2), (HY1 + 0.6, ZB + 3.3), (HY1 + 0.6, ZB + 3.15)])
+K.prism_x('zinc', HX0 - 0.5, HX1 + 0.5,
+          [(HY0 - 2.8, ZB + 3.0), (HY0 - 2.8, ZB + 3.15), ((HY0 + HY1) / 2, ZB + 5.2), (HY1 + 0.6, ZB + 3.3), (HY1 + 0.6, ZB + 3.15)])
 K.box('wood', HX0, HY0 - 2.6, HX1, HY0, ZB - 0.3, ZB + 0.15)
 for x in [HX0 + 0.3 + (HX1 - HX0 - 0.6) * k / 6 for k in range(7)]:
     K.box('trim', x - 0.1, HY0 - 2.5, x + 0.1, HY0 - 2.3, ZB + 0.15, ZB + 3.05)

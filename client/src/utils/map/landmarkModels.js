@@ -1287,14 +1287,15 @@ export const LANDMARK_MODELS = [
   },
   {
     id: 'blue-mountains',
+    hq: true,
     name: 'Blue and John Crow Mountains',
     latitude: 18.0775,
     longitude: -76.57111,
     maps: ['JM'],
     landmark: 'Q24082981',
-    aspect: 1.6046,
-    size: 0.7,
-    anchor: [0.5, 0.448],
+    aspect: 1.4419,
+    size: 0.757,
+    anchor: [0.5, 0.5845],
     images: {
       160: new URL('../../assets/map/landmarkModels/blue-mountains-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/blue-mountains-320.webp', import.meta.url).href,
