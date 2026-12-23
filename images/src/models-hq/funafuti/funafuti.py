@@ -70,11 +70,11 @@ OCEAN_SIDE = np.zeros(GX.shape, dtype=bool)
 for xm, hl, vc, hw in ISLETS:
     OCEAN_SIDE |= (np.abs(GX - xm) < hl + 3.0) & (V < vc)
 LAND_X = 8.0                                      # the landing: a beach on the middle islet's ocean side, the boat run in to it
-SHORE = sstep(0.0, 4.0, 9.0 - np.abs(GX - LAND_X)) * (V < -14.0)
+SHORE = sstep(0.0, 6.0, 11.0 - np.abs(GX - LAND_X)) * (V < -14.0)
 RIDGE = 0.9 * np.exp(-((EDGE - 0.22) / 0.1) ** 2) * OCEAN_SIDE * (1.0 - 0.5 * SHORE)        # rubble heaped by storms on the ocean side
 ISLE = LEVEL - 0.6 + 2.6 * sstep(0.0, 0.32, EDGE) + RIDGE + 0.1 * np.sin(GX / 3.1) * np.sin(GY / 2.3) * sstep(0.3, 0.5, EDGE)
 HEIGHT = np.where(EDGE > 0.0, np.maximum(BASE, ISLE), BASE)
-BEACH = LEVEL + 0.5 - 0.2 * np.clip(-17.0 - V, 0.0, None)                                   # the landing's sand shelving into the water
+BEACH = LEVEL + 1.0 - 0.24 * np.clip(-15.5 - V - 1.6 * np.exp(-((GX - LAND_X) / 6.0) ** 2), 0.0, None)   # the landing's sand shelving into the water, bowed out
 HEIGHT = np.where(SHORE > 0.0, np.maximum(HEIGHT, BEACH - 4.0 * (1.0 - SHORE)), HEIGHT)
 SANDY = (SHORE > 0.25) & (EDGE < 0.24) & (V > -22.2 + 0.5 * np.sin(GX / 1.9))
 
@@ -208,8 +208,8 @@ def reef():
     the outer slope, plain and darker."""
     mat = material('fuReef', '#a08a64', 0.85)
     k = Nodes(mat)
-    runnel = k.span(k.noise(2.0, detail=3.0, stretch=(1.0, 0.6, 1.0)), 0.46, 0.41)
-    col = k.ramp(k.noise(4.0, detail=2.0), [(0.38, '#c8954a'), (0.47, '#c8954a'), (0.53, '#8c8f45'), (0.58, '#8c8f45'), (0.64, '#e6d8b0')])
+    runnel = k.span(k.noise(2.0, detail=3.0, stretch=(1.0, 0.6, 1.0)), 0.44, 0.4)
+    col = k.ramp(k.noise(4.0, detail=2.0), [(0.4, '#cc8a36'), (0.47, '#cc8a36'), (0.5, '#7d8936'), (0.55, '#7d8936'), (0.59, '#ecd9a4')])
     col = k.mix(k.span(k.noise(0.35, detail=3.0), 0.6, 0.7, 0.0, 0.55), col, '#5f5d3c')
     col = k.mix(runnel, col, '#f1eadb')
     col = k.mix(k.span(k.attr('depth'), 0.1, 0.25), col, '#8f8a76')
@@ -254,14 +254,13 @@ def water_cut():
     """The water's cut at the tile's edge: a flat, matte section of the sea's blue, deepening downward,
     lit the same whichever way a face turns, so the floor's rounded edge under it shows no bevel; turquoise
     where it cuts the shallows."""
-    mat = material('fuWaterCut', '#1f78a8', 1.0)
+    mat = material('fuWaterCut', '#000000', 1.0)
     k = Nodes(mat)
     k.bsdf.inputs['Specular IOR Level'].default_value = 0.0
-    col = k.ramp(k.height(-3.2, LEVEL), [(0.0, '#0d4274'), (0.7, '#176c9f'), (1.0, '#1c7aab')])
-    col = k.mix(k.span(k.attr('depth'), 0.3, 0.08), col, '#5bbfc2')       # where it cuts the shallows, their turquoise
-    k.l.new(col, k.bsdf.inputs['Base Color'])
+    col = k.ramp(k.height(-3.2, LEVEL), [(0.0, '#0b3a68'), (0.7, '#145f92'), (1.0, '#186c9c')])
+    col = k.mix(k.span(k.attr('depth'), 0.3, 0.08), col, '#3d9aa2')       # where it cuts the shallows, their turquoise
     k.l.new(col, k.bsdf.inputs['Emission Color'])
-    k.bsdf.inputs['Emission Strength'].default_value = 0.6
+    k.bsdf.inputs['Emission Strength'].default_value = 1.0
     return mat
 
 
@@ -349,7 +348,7 @@ WHITE = sstep(0.62 - 0.4 * DENSE, 0.7 - 0.4 * DENSE, SHEETS) * (DENSE > 0.04)   
 SWELL += 0.12 * WHITE * DENSE
 FOAM = np.maximum(WHITE * (0.55 + 0.45 * DENSE), BROKEN * np.exp(-((V - VB - 0.4) / 1.8) ** 2))
 FOAM = np.maximum(FOAM, CURL * np.exp(-((V - VB - 0.9 * TALL) / 1.5) ** 2))
-LIFT = np.clip((BRK / np.maximum(TALL, 0.5) - 0.45) / 0.5, 0.0, 1.0) * (1.0 - BROKEN) * sstep(0.8, 1.6, TALL)
+LIFT = np.clip((BRK / np.maximum(TALL, 0.5) - 0.62) / 0.34, 0.0, 1.0) * (1.0 - BROKEN) * sstep(0.8, 1.6, TALL)
 SWELL *= np.clip(-EDGE / 0.1, 0.0, 1.0) * RIM     # none over the islets, none at the edge
 FOAM *= RIM
 
@@ -403,7 +402,7 @@ def sea():
     dots = k.n.new('ShaderNodeTexVoronoi')         # glints of sun off the ripples
     dots.inputs['Scale'].default_value = 1.0 / (0.7 * S)
     k.l.new(k.obj, dots.inputs['Vector'])
-    spark = k.times(k.times(k.span(dots.outputs['Distance'], 0.16, 0.1), k.span(k.noise(2.5, detail=2.0), 0.56, 0.66)), k.span(k.attr('wash'), 0.3, 0.7))
+    spark = k.times(k.times(k.span(dots.outputs['Distance'], 0.13, 0.08), k.span(k.noise(2.5, detail=2.0), 0.6, 0.7)), k.span(k.attr('wash'), 0.3, 0.7))
     glint = k.n.new('ShaderNodeEmission')
     glint.inputs['Strength'].default_value = 6.0
     foam = k.n.new('ShaderNodeBsdfDiffuse')
@@ -482,7 +481,7 @@ def lip_mat():
     k = Nodes(mat)
     fall = k.attr('fall')
     col = k.ramp(fall, [(0.0, '#1f8aa3'), (0.2, '#55cdc6'), (0.3, '#b9e9e2')])
-    tear = k.span(k.plus(fall, k.span(k.noise(0.3, detail=4.0, stretch=(1.0, 0.3, 0.3)), 0.0, 1.0, -0.2, 0.2)), 0.26, 0.36)
+    tear = k.span(k.plus(fall, k.span(k.noise(0.3, detail=4.0, stretch=(1.0, 0.3, 0.3)), 0.0, 1.0, -0.2, 0.2)), 0.17, 0.27)
     col = k.mix(tear, col, '#f4f7f7')
     k.l.new(col, k.bsdf.inputs['Base Color'])
     k.l.new(col, k.bsdf.inputs['Emission Color'])
@@ -529,14 +528,14 @@ for x in np.arange(-56.0, 56.0, 0.6):
     x += rng.uniform(-0.25, 0.25)
     vb, tall, curl, broken = (float(q) for q in breaker(x))
     if curl > 0.25:                               # where the lip lands: foam thrown up
-        for _ in range(3):
+        for n in range(4):
             f = tall * rng.uniform(0.6, 1.25) * (0.3 + 0.7 * curl)
-            r = tall * rng.uniform(0.2, 0.34) * (0.4 + 0.6 * curl)
+            r = tall * (0.36 if n == 0 and rng.random() < 0.4 else rng.uniform(0.08, 0.22)) * (0.4 + 0.6 * curl)
             piles.append((lift_point(x, vb, f, 0.96 * tall * math.exp(-(f / float(front_of(tall, broken))) ** 2) + 0.5 * r), r * S, 0.8))
     if broken > 0.15:                             # the broken wave: a rolling heap of foam
-        for _ in range(5):
+        for _ in range(6):
             f = rng.uniform(-0.8, 1.8)
-            r = rng.uniform(0.5, 1.1) * (0.4 + 0.6 * broken)
+            r = (0.25 + 0.95 * rng.random() ** 2) * (0.4 + 0.6 * broken)
             w = 4.5 if f < 0.0 else float(front_of(tall, broken))
             piles.append((lift_point(x, vb, f, 0.96 * tall * math.exp(-(f / w) ** 2) + 0.3 * r), r * S, 0.7))
     if curl > 0.35 or broken > 0.3:               # spray blown back off the crest
@@ -554,7 +553,7 @@ for _ in range(9000):                             # the whitewater's lumps where
 SPRAY = material('fuSpray', '#f4f7f7', 0.9)
 veil = SPRAY.node_tree.nodes
 see = veil.new('ShaderNodeMixShader')             # half see-through: a veil, not a lump
-see.inputs[0].default_value = 0.5
+see.inputs[0].default_value = 0.4
 SPRAY.node_tree.links.new(veil['Principled BSDF'].outputs[0], see.inputs[1])
 SPRAY.node_tree.links.new(veil.new('ShaderNodeBsdfTransparent').outputs[0], see.inputs[2])
 SPRAY.node_tree.links.new(see.outputs[0], veil['Material Output'].inputs['Surface'])
@@ -671,7 +670,7 @@ HULL = material('fuHull', '#2b6cb0', 0.4)
 BAND = material('fuHullBand', '#f2f4f0', 0.4)
 INSIDE = material('fuHullInside', '#cfd3cc', 0.6)
 bx_ = LAND_X + 2.0
-by_, yaw_ = float(y_of(bx_, -21.2)), 0.5
+by_, yaw_ = float(y_of(bx_, -23.0)), 0.5
 
 
 def skiff(x, y, yaw):
@@ -703,7 +702,7 @@ def skiff(x, y, yaw):
 
 
 skiff(bx_, by_, yaw_)
-people = [(LAND_X - 1.2, -18.6), (LAND_X + 0.3, -18.4), (LAND_X - 2.6, -19.0), (LAND_X + 2.9, -18.8), (bx_ + 3.4, -20.3), (-7.0, -16.8)]
+people = [(LAND_X - 1.2, -18.6), (LAND_X + 0.3, -18.4), (LAND_X - 2.6, -19.0), (LAND_X + 2.9, -18.8), (bx_ + 3.4, -21.0), (-7.0, -16.8)]
 people = [(x, float(y_of(x, v))) for x, v in people]
 people = [(x, y, max(ground(x, y), LEVEL - 0.6)) for x, y in people]
 K.people(people, PL.people_scale(1.0), seed=851667)

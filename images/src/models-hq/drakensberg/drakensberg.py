@@ -33,11 +33,12 @@ FOOT = 14.0                                    # where the sheer wall starts ove
 BEDS = (14.0, 29.0, 35.0, 47.0, 52.0, 63.0, 72.0)   # the lava flows, bottom to top, each its own thickness
 CV, R0 = -95.0, 90.0                           # the middle of the amphitheatre's curve, and how far round it the wall runs
 STRIP = 11.0                                   # how deep the strip of plateau on top is, behind the wall's foot line
-FALLS_S, LADDER_S, SENTINEL_S, EAST_S = 16.0, 29.0, 47.0, -56.0   # where along the wall (metres from its middle) things are
+FALLS_S, LADDER_S, SENTINEL_S, EAST_S = 16.0, 29.0, 47.0, -40.0   # where along the wall (metres from its middle) things are
+WALL_L, WALL_R, FADE = -46.0, 43.0, 11.0      # where the escarpment starts to break down at each end, and over how far
 FALLS, LADDER = FALLS_S / R0, LADDER_S / R0
-GULLIES = ((-46.0, 2.5, 6.0), (-31.0, 3.5, 8.0), (-12.0, 2.0, 5.0), (5.0, 4.0, 7.0), (FALLS_S, 3.5, 7.0), (LADDER_S, 3.0, 5.0),
-           (40.0, 2.5, 6.0), (53.0, 3.0, 7.0))         # along the wall, half their width, how deep
-BUTTRESSES = ((EAST_S, 7.0, 7.0), (-39.0, 4.0, 3.0), (-21.0, 7.0, 4.5), (-3.0, 3.0, 2.5), (11.0, 2.0, 2.0), (22.0, 3.0, 3.0), (34.0, 3.0, 3.0))
+GULLIES = ((-31.0, 3.5, 8.0), (-12.0, 2.0, 5.0), (5.0, 4.0, 7.0), (FALLS_S, 3.5, 7.0), (LADDER_S, 3.0, 5.0),
+           (39.0, 2.5, 6.0))                           # along the wall, half their width, how deep
+BUTTRESSES = ((EAST_S, 6.0, 6.0), (-21.0, 7.0, 4.5), (-3.0, 3.0, 2.5), (11.0, 2.0, 2.0), (22.0, 3.0, 3.0), (34.0, 3.0, 3.0))
 SCARS = ((-26.0, 41.0, 3.5, 7.0, 1.2), (8.0, 57.0, 2.8, 5.0, 1.0), (37.0, 30.0, 3.0, 6.0, 1.1))   # along, height, half sizes, depth
 
 
@@ -214,10 +215,32 @@ def cliff_r(phi):
     return cliff_foot(phi) + sum(d * (1 - sst(0.3 * h, h, abs(s - gs))) for gs, h, d in GULLIES)
 
 
+def over_end(s):
+    """How far past either end of the escarpment a point `s` metres along it is (0 between them)."""
+    return max(WALL_L - s, s - WALL_R, 0.0)
+
+
+def stands(s):
+    """How much of the escarpment's height stands `s` metres along it: all of it between its ends, past
+    them breaking down in ragged steps of fallen rock to nothing."""
+    over = over_end(s)
+    if over == 0.0:
+        return 1.0
+    q = 4.0 * max(0.0, 1 - over / FADE) + 0.3 * mnoise.noise(Vector((s * 0.4, 0.0, 41.0)))
+    if q <= 0.0:
+        return 0.0
+    return min(1.0, (math.floor(q) + sst(0.55, 1.0, q - math.floor(q))) / 4.0)
+
+
 def crest(phi):
     """The height of the wall's ragged crest: notched over the gullies, rising to the Eastern Buttress,
-    dipping to a col behind the Sentinel."""
+    dipping to a col behind the Sentinel, breaking down past the ends."""
     s = phi * R0
+    return FOOT + (crest0(s) - FOOT) * stands(s)
+
+
+def crest0(s):
+    """The crest's height before the ends break it down."""
     z = TOP + 2.0 * mnoise.noise(Vector((s * 0.06, 0.0, 21.0))) + 2.2 * max(0.0, mnoise.noise(Vector((s * 0.45, 0.0, 22.0))))
     z -= sum(0.9 * d * (1 - sst(0.3 * h, 1.6 * h, abs(s - gs))) for gs, h, d in GULLIES)
     return z + 10.0 * (1 - sst(5.0, 14.0, abs(s - EAST_S))) - 12.0 * (1 - sst(4.0, 11.0, abs(s - SENTINEL_S)))
@@ -346,10 +369,10 @@ def slope(u, v, phi, d):
 def height(u, v):
     phi, rho = polar(u, v)
     rr = rho - cliff_r(phi)
-    z = slope(u, v, phi, foot_d(phi, rho))
+    z = slope(u, v, phi, foot_d(phi, rho)) - 5.0 * sst(2.0, 16.0, over_end(phi * R0))   # the land falling away round the ends
     if rr > 0.0:                                                        # up the wall's hidden back to the strip on top, cut behind
         back = rho - cliff_base(phi) - STRIP
-        z += (crest(phi) + 0.3 * nz2(u, v, 0.2, 4.0) - z) * sst(0.0, 1.0, rr) * (1 - sst(0.0, 2.0, back))
+        z += max(0.0, crest(phi) + 0.3 * nz2(u, v, 0.2, 4.0) - z) * sst(0.0, 1.0, rr) * (1 - sst(0.0, 2.0, back))
         z -= 0.6 * (1 - sst(0.8, 1.6, seg_d(u, v, PRIVER)))
     d, t = river_at(u, v)
     return z - river_cut(d, t)
@@ -368,11 +391,14 @@ def pick(z, nz, x, y):
         return 5 if nz < 0.85 else 4                                    # the river, white where it tumbles
     if seg_d(u, v, PATH) < 0.8:
         return 3
-    if nz < 0.6:
-        return 2 if rr > 0.0 or nz < 0.45 else 6                        # bare rock, and scree on the steepest slopes
-    if rr > 0.0:
-        return 2 if nz2(u, v, 0.15, 5.0) > 0.35 else 1                  # the strip on top: tussock grass and rock
     s, fd = phi * R0, foot_d(phi, rho)
+    top = rr > 0.0 and stands(s) > 0.0                                  # on the escarpment, not the slopes round its ends
+    if nz < 0.6:
+        return 2 if top or nz < 0.45 else 6                             # bare rock, and scree on the steepest slopes
+    if top:
+        return 2 if nz2(u, v, 0.15, 5.0) > 0.35 or stands(s) < 1.0 else 1   # the strip on top: tussock grass and rock; its broken ends rock
+    if over_end(s) > 0.0 and fd < 14.0 + 4.0 * nz2(u, v, 0.1, 8.0) and nz2(u, v, 0.3, 10.0) > -0.2:
+        return 6                                                        # scree spilling from the broken ends
     for ss, _, hw, _, _ in SCARS:                                       # the pale debris fanning out below the scars
         if abs(s - ss) < hw + 0.3 * fd and fd < 16.0 + 4.0 * nz2(u, v, 0.1, 9.0):
             return 6
@@ -419,6 +445,8 @@ cols = []
 for direction in (1, -1):
     k = 0 if direction == 1 else 1
     while True:
+        if stands(direction * k * DPHI * R0) == 0.0:                     # the escarpment's end, inside the base
+            break
         col = wall_column(direction * k * DPHI)
         if max(PL.r(*xy(u, v)) for u, v, _ in col) > PL.reach - 0.4:
             break
@@ -437,6 +465,12 @@ for (phi, col), a_, b_ in zip(cols, grid, grid[1:]):
             f.material_index = 4
         elif abs(f.normal.z) > 0.6 and mnoise.noise(f.calc_center_median() * 15.0) > -0.15:   # grass on the ledges, in patches
             f.material_index = 1
+for (phi, col), a_ in ((cols[0], grid[0]), (cols[-1], grid[-1])):     # the rock closing each end, back to the ground behind
+    bu, bv = col[-1][0], col[-1][1]
+    back_ = [WALL.verts.new(P(bu, bv, p[2])) for p in col[:-1]]
+    for j in range(len(back_) - 1):
+        WALL.faces.new((a_[j], a_[j + 1], back_[j + 1], back_[j]))
+    WALL.faces.new((a_[-2], a_[-1], back_[-1]))
 multi('dkWall', WALL, [M['dkBasalt'], M['dkLedge'], M['dkPlateau'], M['dkRiver'], M['dkFresh']], smooth=False)
 
 
@@ -623,7 +657,7 @@ def clear(u, v, margin):
     """Whether a spot on the slopes is free of the river, the path, the ladders' foot and the base's edge."""
     phi, rho = polar(u, v)
     d, t = river_at(u, v)
-    return (PL.r(*xy(u, v)) < PL.reach - margin and cliff_r(phi) - rho > out(phi, FOOT) + 1.5 and d > river_hw(t) + 2.0
+    return (PL.r(*xy(u, v)) < PL.reach - margin and (cliff_r(phi) - rho > out(phi, FOOT) + 1.5 or stands(phi * R0) == 0.0) and d > river_hw(t) + 2.0
             and seg_d(u, v, PATH) > 2.0 and abs(phi - LADDER) * R0 > 5.0)
 
 

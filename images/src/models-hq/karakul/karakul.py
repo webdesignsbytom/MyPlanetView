@@ -3,8 +3,8 @@
 # blue farther out, fills the back of the tile out to the cut on the left, round a low island; at its edge the
 # bare brown and ochre ground of the shore is crusted white with salt, tufts of teresken scattered over it. On the
 # shore a Kyrgyz herders' camp: yurts in white and grey felt over their reed screens, with their woven bands,
-# their ropes and crown rings, painted doors and a stove pipe, a stone corral, a stack of dung for the fire, a
-# solar panel, and yaks grazing and resting down to the water. A jeep track runs up to the camp from the Pamir
+# their ropes and crown rings, painted doors and a stove pipe, a mud-brick hut, a stone corral, a stack of dung for the
+# fire, a solar panel, and yaks grazing and resting down to the water. A jeep track runs up to the camp from the Pamir
 # Highway, a gravel road across the front with its line of telegraph poles and a truck raising dust; behind the
 # lake a low snowy ridge is cut along the back.
 # The ground is one piece with the base (ground_tile).
@@ -17,10 +17,10 @@ from parts import *
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.032, origin=(0.0, 0.0))
+PL = Plan(0.04, origin=(0.0, 0.0))
 S = PL.S
 rng = random.Random(3914)
-DEPTH = 2.3                                  # the lake's floor at its deepest, metres under the surface (the base allows 2.6)
+DEPTH = 1.9                                  # the lake's floor at its deepest, metres under the surface (the base allows 2.1)
 
 
 def smooth(t):
@@ -112,12 +112,12 @@ def lake_floor():
     deep = attribute(mat, 'deep')
     ramp = n.new('ShaderNodeValToRGB')
     els = ramp.color_ramp.elements
-    els[0].position, els[0].color = 0.0, lin('#9fd8cc')
+    els[0].position, els[0].color = 0.0, lin('#7fd0cc')
     els[1].position, els[1].color = 1.0, lin('#123d84')
-    els.new(0.3).color = lin('#33a2c4')
+    els.new(0.25).color = lin('#2f9fc6')
     els.new(0.65).color = lin('#1b5fa6')
     l.new(deep, ramp.inputs['Fac'])
-    mix_in(mat, ranged(mat, deep, 0.0, 0.1, 1.0), ramp.outputs['Color'])
+    mix_in(mat, ranged(mat, deep, 0.0, 0.03, 1.0), ramp.outputs['Color'])
     return mat
 
 
@@ -139,7 +139,7 @@ M['kkScree'] = material('kkScree', '#8d8174', 0.95, vary='#83776b', vary_scale=6
 mix_in(M['kkScree'], ranged(M['kkScree'], noise(M['kkScree'], 12.0, 1.0, 1.0), 0.5, 0.68, 0.5), '#a08a6c')
 M['kkScree'] = cavity(M['kkScree'], 0.03, 0.55)
 M['kkSnow'] = material('kkSnow', '#f3f5f8', 0.55, vary='#e5eaf1', vary_scale=6, bump=0.2, bump_scale=150)
-M['kkRock'] = cavity(material('kkRock', '#6f6963', 0.9, vary='#655f5a', vary_scale=8, bump=0.6, bump_scale=150), 0.03, 0.55)
+M['kkRock'] = cavity(material('kkRock', '#7b7269', 0.9, vary='#72695f', vary_scale=8, bump=0.6, bump_scale=150), 0.03, 0.55)
 M['kkRoad'] = material('kkRoad', '#aaa08f', 0.95, vary='#a09685', vary_scale=12, bump=0.3, bump_scale=400)
 M['kkLane'] = material('kkLane', '#978c7a', 0.95, vary='#8f8472', vary_scale=12, bump=0.3, bump_scale=400)
 M['kkRut'] = material('kkRut', '#806f5a', 0.95, vary='#776753', vary_scale=12, bump=0.3, bump_scale=400)
@@ -157,6 +157,8 @@ M['kkDoor'] = material('kkDoor', '#3d6f9e', 0.6, vary='#376794', vary_scale=40)
 M['kkMetal'] = material('kkMetal', '#6e7074', 0.45, metallic=0.6)
 M['kkPanel'] = material('kkPanel', '#1e2d4c', 0.25, metallic=0.3)
 M['kkDung'] = cavity(material('kkDung', '#6b5644', 0.95, vary='#604c3c', vary_scale=20, bump=0.6, bump_scale=300), 0.02, 0.5)
+M['kkAdobe'] = cavity(material('kkAdobe', '#a98a69', 0.95, vary='#9e7f60', vary_scale=20, bump=0.4, bump_scale=300), 0.02, 0.5)
+M['kkMudRoof'] = cavity(material('kkMudRoof', '#8a7159', 0.95, vary='#7f6751', vary_scale=20, bump=0.5, bump_scale=300), 0.02, 0.5)
 M['kkStone'] = cavity(material('kkStone', '#8f877c', 0.9, vary='#847c71', vary_scale=20, bump=0.5, bump_scale=200), 0.02, 0.5)
 M['kkTuft'] = material('kkTuft', '#9c9a6a', 0.9, vary='#8f8e60', vary_scale=10, bump=0.5, bump_scale=200)
 M['kkTuftPale'] = material('kkTuftPale', '#bda86e', 0.9, vary='#b09c64', vary_scale=10, bump=0.5, bump_scale=200)
@@ -181,16 +183,16 @@ YAK_COATS = [('kkYakBlack', 'kkYakBlack'), ('kkYakBrown', 'kkYakBrown'), ('kkYak
 # ------------------------------------------------------------------ the ground: the shore, the lake's floor, the island, the ridge, the road
 def shore(x):
     """The water's edge on the near side: the lake lies beyond it (larger y)."""
-    return 7.0 + 0.32 * x + 3.0 * math.sin(x / 8.5 + 1.0) + 1.2 * math.sin(x / 3.1) + 2.0 * (vnoise(x / 9.0, 3.3) - 0.5)
+    return 5.5 + 0.3 * x + 2.4 * math.sin(x / 7.0 + 1.0) + 1.0 * math.sin(x / 2.6) + 1.6 * (vnoise(x / 7.5, 3.3) - 0.5)
 
 
 def road_y(x):
-    return -25.0 + 0.14 * x + 2.2 * math.sin(x / 18.0 + 0.4)
+    return -27.0 + 0.14 * x + 1.8 * math.sin(x / 15.0 + 0.4)
 
 
 def road_a(x):
     """The road's heading at x."""
-    return math.atan(0.14 + 2.2 / 18.0 * math.cos(x / 18.0 + 0.4))
+    return math.atan(0.14 + 1.8 / 15.0 * math.cos(x / 15.0 + 0.4))
 
 
 def road_d(x, y):
@@ -198,7 +200,7 @@ def road_d(x, y):
     return (y - road_y(x)) * math.cos(road_a(x))
 
 
-TRACK = [(-7.0, road_y(-7.0)), (-5.5, -19.0), (-2.5, -14.5), (1.5, -11.0)]
+TRACK = [(-6.0, road_y(-6.0)), (-4.8, -22.0), (-2.2, -17.0), (0.8, -13.2)]
 
 
 def track_d(x, y):
@@ -211,7 +213,7 @@ def track_d(x, y):
     return best
 
 
-ISLAND = (-25.0, 13.0, 11.0, 6.0, 0.35)      # its middle, half-length, half-width and turn
+ISLAND = (-19.0, 11.0, 8.0, 4.6, 0.35)       # its middle, half-length, half-width and turn
 
 
 def island(x, y):
@@ -224,17 +226,17 @@ def island(x, y):
 def ridge(x, y):
     """The low ridge behind the lake, rising to the cut along the back, gullied; it fades out to the left,
     where the water runs on to the edge."""
-    b = smooth((y - 12.0) / 18.0) * smooth((x + 34.0) / 22.0)
+    b = smooth((y - 8.0) / 14.0) * smooth((x + 28.0) / 18.0)
     if b <= 0.0:
         return 0.0
-    t = smooth((15.0 - (PL.reach - math.hypot(x, y))) / 13.0)
-    h = 10.0 + 3.0 * (vnoise(x / 10.0, 7.1) - 0.5)
-    gully = 1.0 - 0.16 * smooth(t * 2.0) * (1.0 - abs(math.sin(x / 3.4 + 2.5 * vnoise(x / 7.0, y / 7.0))))
-    return b * t * (h * gully + 1.2 * (vnoise(x / 4.0, y / 4.0) - 0.5))
+    t = smooth((12.0 - (PL.reach - math.hypot(x, y))) / 10.5)
+    h = 8.0 + 2.4 * (vnoise(x / 8.0, 7.1) - 0.5)
+    gully = 1.0 - 0.3 * smooth(t * 2.0) * (1.0 - abs(math.sin(x / 2.6 + 2.5 * vnoise(x / 6.0, y / 6.0))))
+    return b * t * (h * gully + 1.0 * (vnoise(x / 3.5, y / 3.5) - 0.5))
 
 
 def snowline(x, y):
-    return 5.0 + 2.0 * vnoise(x / 7.0, y / 7.0)
+    return 3.6 + 1.6 * vnoise(x / 6.0, y / 6.0)
 
 
 def ground(x, y):
@@ -264,7 +266,7 @@ def pick(z, nz, x, y):
     if ridge(mx, my) > 1.0 and zm > 0.4:
         if zm > snowline(mx, my) and nz > 0.5:
             return 3
-        return 4 if nz < 0.62 else 2
+        return 4 if nz < 0.5 else 2
     d = abs(road_d(mx, my))
     if d < 3.6:
         return 6 if abs(d - 1.7) < 0.5 else 5
@@ -291,7 +293,7 @@ for attr, values in ATTRS.items():
 K = Kit(PL)
 
 # the water, its edge tucked under the shore just inland of the waterline
-LAKE = [(x, shore(x) - 2.0) for x in range(-52, 53, 2)] + [(52.0, 60.0), (-52.0, 60.0)]
+LAKE = [(x, shore(x) - 2.0) for x in range(-42, 43, 2)] + [(42.0, 50.0), (-42.0, 50.0)]
 K.clipped('water', LAKE, -DEPTH - 0.15, 0.0)
 KEEP = []                                    # (x, y, r): ground already taken, kept clear of tufts and stones
 
@@ -348,26 +350,26 @@ def yurt(name, x, y, r, felt, door_a, pipe=None):
     KEEP.append((x, y, r + 1.2))
 
 
-YURTS = [('yurtA', -15.0, -11.0, 3.3, 'kkFelt', -1.9, None), ('yurtB', -3.0, -4.0, 3.6, 'kkFelt', -1.75, 0.8),
-         ('yurtC', 8.0, -9.0, 3.0, 'kkFeltGrey', -1.3, 2.2), ('yurtD', 18.0, -1.0, 3.2, 'kkFelt', -1.5, None)]
+YURTS = [('yurtA', -14.0, -9.0, 3.2, 'kkFelt', -1.9, None), ('yurtB', -3.5, -4.0, 3.5, 'kkFelt', -1.75, 0.8),
+         ('yurtC', 7.0, -10.0, 3.0, 'kkFeltGrey', -1.3, 2.2), ('yurtD', 15.0, -1.0, 3.1, 'kkFelt', -1.5, None)]
 for spec in YURTS:
     yurt(*spec)
 
 # the stack of dung cakes for the fire, the solar panel, the stone corral
-DUNG = (-9.2, -4.0, 0.3)
+DUNG = (-9.0, -4.2, 0.3)
 K.turned_box('dung', DUNG[0], DUNG[1], 2.4, 1.2, ground(DUNG[0], DUNG[1]) - 0.1, ground(DUNG[0], DUNG[1]) + 1.0, DUNG[2])
 for k in range(5):
     u = -0.95 + 0.475 * k
     K.blob('dung', DUNG[0] + u * math.cos(DUNG[2]), DUNG[1] + u * math.sin(DUNG[2]), ground(DUNG[0], DUNG[1]) + 1.0, 0.42, 0.55)
 KEEP.append((DUNG[0], DUNG[1], 2.2))
-PANEL = (-10.5, -14.5)
+PANEL = (-10.0, -13.8)
 zp = ground(*PANEL)
 K.box('metal', PANEL[0] - 0.9, PANEL[1] - 0.05, PANEL[0] - 0.8, PANEL[1] + 0.05, zp - 0.1, zp + 0.7)
 K.box('metal', PANEL[0] + 0.8, PANEL[1] - 0.05, PANEL[0] + 0.9, PANEL[1] + 0.05, zp - 0.1, zp + 0.7)
 K.prism_x('panel', PANEL[0] - 1.0, PANEL[0] + 1.0, [(PANEL[1] - 0.75, zp + 0.25), (PANEL[1] - 0.68, zp + 0.18), (PANEL[1] + 0.68, zp + 1.0),
                                                     (PANEL[1] + 0.61, zp + 1.07)])
 KEEP.append((PANEL[0], PANEL[1], 1.8))
-CORRAL = (27.0, -9.0, 5.0)
+CORRAL = (22.0, -10.0, 4.5)
 for j in range(40):
     a = 2 * math.pi * j / 40
     if abs(a - 3.6) > 0.3:
@@ -375,6 +377,20 @@ for j in range(40):
         K.blob('stone', x, y, ground(x, y) + 0.3, 0.55, 0.85)
         K.blob('stone', x + 0.2 * math.sin(a), y - 0.2 * math.cos(a), ground(x, y) + 0.8, 0.42, 0.85)
 KEEP.append((CORRAL[0], CORRAL[1], CORRAL[2] + 1.0))
+
+# the herders' hut of mud brick, its flat roof of poles and earth, its door and window
+HX, HY = 6.0, 1.0
+zh = min(ground(HX + u, HY + v) for u in (-2.5, 2.5) for v in (-2.0, 2.0)) - 0.1
+K.box('adobe', HX - 2.5, HY - 2.0, HX + 2.5, HY + 2.0, zh, zh + 2.4)
+K.box('mudRoof', HX - 2.8, HY - 2.3, HX + 2.8, HY + 2.3, zh + 2.4, zh + 2.7)
+K.box('adobe', HX - 2.6, HY - 2.1, HX + 2.6, HY + 2.1, zh + 2.7, zh + 2.85)
+K.box('door', HX - 1.6, HY - 2.08, HX - 0.6, HY - 1.95, zh, zh + 1.9)
+K.box('wood', HX - 1.75, HY - 2.06, HX - 0.45, HY - 1.97, zh + 1.9, zh + 2.05)
+K.box('glass', HX + 0.5, HY - 2.06, HX + 1.6, HY - 1.95, zh + 1.0, zh + 1.8)
+K.box('wood', HX + 0.4, HY - 2.1, HX + 1.7, HY - 1.95, zh + 0.9, zh + 1.0)
+for k in range(6):
+    K.box('wood', HX - 2.3 + 0.9 * k, HY - 2.45, HX - 2.15 + 0.9 * k, HY - 2.25, zh + 2.45, zh + 2.6)
+KEEP.append((HX, HY, 3.8))
 
 
 # ------------------------------------------------------------------ the road's traffic: the truck raising dust, the jeep at the camp
@@ -395,7 +411,7 @@ def part(role, cx, cy, a, u, v, length, width, z0, z1):
     K.turned_box(role, *along(cx, cy, a, u, v), length, width, z0, z1, a)
 
 
-TX = 14.0
+TX = 12.0
 TA = road_a(TX)
 TRUCK = along(TX, road_y(TX), TA, 0.0, -1.7)
 zt = ground(*TRUCK)
@@ -421,7 +437,7 @@ blob_cloud('dust', M['kkDust'], DUST, subdivisions=2)
 KEEP.append((*along(*TRUCK, TA, -6.0), 8.0))
 KEEP.append((TRUCK[0], TRUCK[1], 6.0))
 
-JEEP = (2.6, -10.8)
+JEEP = (1.5, -11.5)
 JA = 1.9
 zj = ground(*JEEP)
 part('jeep', *JEEP, JA, 0.0, 0.0, 4.6, 1.9, zj + 0.45, zj + 1.3)
@@ -439,7 +455,7 @@ KEEP.append((JEEP[0], JEEP[1], 3.5))
 
 # the telegraph poles along the road, their wires sagging between them
 TOPS = []
-for x0 in (-28.0, -11.0, 6.0, 23.0, 40.0):
+for x0 in (-17.0, 0.0, 14.0, 28.0):
     a = road_a(x0)
     x, y = along(x0, road_y(x0), a, 0.0, 6.0)
     zg = ground(x, y)
@@ -483,10 +499,10 @@ def yak(name, x, y, a, coats, pose):
 
 
 YAKS = [(x, shore(x) - inland, a, coat, pose) for x, inland, a, coat, pose in (
-    (-34.0, 3.0, 0.3, 0, 'graze'), (-27.0, 1.8, 2.4, 2, 'stand'), (-20.0, 4.5, 4.2, 1, 'rest'), (-11.0, 2.2, 0.8, 0, 'graze'),
-    (4.0, 2.6, 2.9, 3, 'graze'), (12.0, 1.9, 5.5, 2, 'stand'), (24.0, 2.8, 1.5, 0, 'graze'), (33.0, 4.0, 3.3, 1, 'graze'))]
-YAKS += [(-22.0, -20.0, 1.0, 1, 'rest'), (-6.0, -15.5, 3.4, 0, 'rest'), (13.0, -15.0, 0.3, 2, 'stand'), (27.5, -7.5, 2.2, 1, 'rest'),
-         (25.5, -10.8, 5.0, 3, 'rest'), (-12.0, -36.0, 0.5, 2, 'graze'), (10.0, -33.0, 2.6, 0, 'graze'), (24.0, -31.0, 5.9, 1, 'stand')]
+    (-28.0, 3.0, 0.3, 0, 'graze'), (-22.5, 1.8, 2.4, 2, 'stand'), (-16.5, 4.0, 4.2, 1, 'rest'), (-9.0, 2.2, 0.8, 0, 'graze'),
+    (3.0, 2.6, 2.9, 3, 'graze'), (9.5, 1.9, 5.5, 2, 'stand'), (20.0, 2.8, 1.5, 0, 'graze'), (27.0, 3.4, 3.3, 1, 'graze'))]
+YAKS += [(-19.0, -17.0, 1.0, 1, 'rest'), (-6.5, -16.0, 3.4, 0, 'rest'), (10.5, -16.5, 0.3, 2, 'stand'), (22.5, -8.8, 2.2, 1, 'rest'),
+         (20.8, -11.5, 5.0, 3, 'rest'), (-5.0, -33.5, 0.5, 2, 'graze'), (8.0, -31.5, 2.6, 0, 'graze'), (18.5, -28.5, 5.9, 1, 'stand')]
 for k, (x, y, a, coat, pose) in enumerate(YAKS):
     yak(f'yak{k}', x, y, a, YAK_COATS[coat], pose)
 
@@ -504,14 +520,14 @@ def clear(x, y, room):
 
 
 placed, tries = 0, 0
-while placed < 280 and tries < 8000:
+while placed < 230 and tries < 8000:
     tries += 1
     x, y = rng.uniform(-PL.reach, PL.reach), rng.uniform(-PL.reach, PL.reach)
     if clear(x, y, 0.4):
         K.blob('tuft' if rng.random() < 0.6 else 'tuftPale', x, y, ground(x, y) + 0.1, rng.uniform(0.28, 0.55), 0.6)
         placed += 1
 placed, tries = 0, 0
-while placed < 22 and tries < 4000:
+while placed < 16 and tries < 4000:
     tries += 1
     x, y = rng.uniform(-PL.reach, PL.reach), rng.uniform(-PL.reach, PL.reach)
     if clear(x, y, 1.0):
@@ -521,14 +537,14 @@ while placed < 22 and tries < 4000:
         placed += 1
 
 # ------------------------------------------------------------------ herders at the camp, visitors by the jeep and at the water
-SPOTS = [(-2.4, -9.0), (-4.9, -9.3), (-8.0, -5.8), (4.3, -12.6), (4.0, -9.6), (-6.0, shore(-6.0) - 1.3), (-4.6, shore(-4.6) - 1.8),
-         (21.5, -8.0), (-9.0, -34.5), (16.2, -5.6), (-13.0, -15.6)]
+SPOTS = [(-2.9, -8.6), (-5.4, -8.9), (-8.0, -6.0), (3.2, -12.8), (2.9, -10.2), (-5.0, shore(-5.0) - 1.3), (-3.6, shore(-3.6) - 1.8),
+         (17.0, -8.5), (-3.2, -32.5), (13.5, -5.2), (-12.5, -13.4), (6.0, -1.8)]
 K.people([(x, y, ground(x, y)) for x, y in SPOTS], PL.people_scale(1.3), seed=3914)
 
 K.build({'water': M['kkWater'], 'wood': M['kkWood'], 'door': M['kkDoor'], 'ochre': M['kkOchre'], 'metal': M['kkMetal'], 'panel': M['kkPanel'],
          'dung': M['kkDung'], 'stone': M['kkStone'], 'tuft': M['kkTuft'], 'tuftPale': M['kkTuftPale'], 'chassis': M['kkChassis'],
          'cab': M['kkCab'], 'glass': M['kkGlass'], 'lamp': M['kkLamp'], 'bed': M['kkBed'], 'tarp': M['kkTarp'], 'jeep': M['kkJeep'],
-         'pole': M['kkPole']})
+         'pole': M['kkPole'], 'adobe': M['kkAdobe'], 'mudRoof': M['kkMudRoof']})
 
 R_TURN = Matrix.Rotation(math.radians(-20.0), 4, 'Z')
 for ob in set(bpy.data.objects) - BEFORE:

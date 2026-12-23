@@ -25,6 +25,8 @@ rng = random.Random(4417)
 R_EDGE = 1.495                                                    # the river's section at the tile's edge (units)
 W = -1.8                                                          # the river's surface
 BED = -3.0                                                        # its bed
+RX = -4.0                                                         # where the herd's ramp meets the water on the far side
+EX = 6.2                                                          # where they climb out on the near side
 
 
 def river():
@@ -239,10 +241,11 @@ def plan_of(x, y):
 
 
 def trail(X, Y):
-    """How near (X, Y) lies to the paths the herd has worn toward the ramps."""
-    far = abs(X + 4.0 + 0.25 * (Y - middle(X) - 8.0) + 1.2 * math.sin(Y / 4.0)) * sst(4.0, 7.0, Y - middle(X))
-    near = abs(X - 6.5 - 0.3 * (middle(X) - Y) + 1.0 * math.sin(Y / 3.5)) + 50.0 * sst(-4.0, -6.0, Y - middle(X))
-    return min(far + 50.0 * sst(6.5, 4.0, Y - middle(X)), near)
+    """How far (X, Y) lies from the paths the herd has worn to the ramps' heads, back across the plain."""
+    d = Y - middle(X)
+    far = abs(X - RX + 0.25 * (d - 8.0) + 1.2 * math.sin(Y / 4.0)) + 50.0 * sst(7.5, 5.5, d)
+    near = abs(X - EX - 0.3 * (d + 8.0) + 1.0 * math.sin(Y / 3.5)) + 50.0 * sst(-7.5, -5.5, d)
+    return min(far, near)
 
 
 def pick(z, nz, x, y):
@@ -255,7 +258,7 @@ def pick(z, nz, x, y):
         return 2
     if nz < 0.8:
         return 1
-    if abs(Y - track(X)) < 1.2 and abs(abs(Y - track(X)) - 0.7) < 0.35:
+    if abs(abs(Y - track(X)) - 0.7) < 0.35:                      # the track's two wheel ruts
         return 3
     if trail(X, Y) < 0.9 + 0.4 * noise.noise((X / 2.0, Y / 2.0, 6.0)):
         return 3
@@ -433,9 +436,8 @@ def topi(x0, y0, z0, a, graze):
     for u in (0.42, -0.52):
         for v in (-0.12, 0.12):
             x, y = local(x0, y0, a, u, v)
-            g = H(x, y)
-            limb(part(M['mrTopiDark']), (x, y, z0 + 0.98), (x, y, g + 0.5), 0.075, 0.05, 8)
-            limb(part(M['mrTopiLeg']), (x, y, g + 0.52), (x, y, g), 0.05, 0.035, 8)
+            limb(part(M['mrTopiDark']), (x, y, z0 + 0.98), (x, y, z0 + 0.5), 0.075, 0.05, 8)
+            limb(part(M['mrTopiLeg']), (x, y, z0 + 0.52), (x, y, z0), 0.05, 0.035, 8)
     hz = 1.75 - 1.15 * graze
     nx, ny = local(x0, y0, a, 0.52, 0.0)
     hx, hy = local(x0, y0, a, 0.88, 0.0)
@@ -565,14 +567,14 @@ for _ in range(14000):
         made += 1
 
 # ------------------------------------------------------------------ acacias, the kopje, the termite mound
-for k, (x, y, h, r) in enumerate(((17.0, 17.0, 6.5, 4.2), (24.0, 4.5, 5.5, 3.6), (-24.0, 12.0, 5.0, 3.4), (-3.0, 25.0, 6.0, 4.0))):
+for k, (x, y, h, r) in enumerate(((15.0, 16.5, 6.5, 4.2), (21.0, 13.0, 5.5, 3.6), (-21.0, 9.0, 5.0, 3.4), (-2.0, 22.0, 6.0, 4.0))):
     acacia(x, y, h, r, 60 + k)
 for x, y, rx, ry, rz, seed in ((6.0, 20.0, 2.8, 2.4, 2.2, 1.0), (9.2, 21.5, 2.2, 2.0, 1.9, 2.0), (7.6, 18.2, 1.6, 1.4, 1.2, 3.0),
                                (4.0, 21.8, 1.9, 1.7, 1.5, 4.0), (10.6, 19.2, 1.3, 1.2, 1.0, 5.0), (7.2, 22.6, 1.5, 1.4, 1.6, 6.0)):
     boulder(part(M['mrGranite']), x, y, H(x, y) - 0.3 * rz, rx, ry, rz, seed)
 MX, MY = 15.0, -14.0
 mound = bmesh.new()
-made_cone = bmesh.ops.create_cone(mound, cap_ends=True, segments=24, radius1=1.3, radius2=0.25, depth=1.4, matrix=Matrix.Translation((0.0, 0.0, 0.7)))
+made_cone = bmesh.ops.create_cone(mound, cap_ends=True, segments=24, radius1=1.3, radius2=0.6, depth=1.4, matrix=Matrix.Translation((0.0, 0.0, 0.7)))
 for v in made_cone['verts']:
     c = v.co
     k = 1.0 + 0.18 * noise.noise((c.x * 2.0, c.y * 2.0, c.z * 2.0 + 3.0))
@@ -580,11 +582,12 @@ for v in made_cone['verts']:
 finish('termiteMound', mound, M['mrMound'], smooth_all=True)
 
 # ------------------------------------------------------------------ the crossing: the herd massing on the far bank, pouring down the ramp, swimming, climbing out
-RX = -4.0                                                         # where the far ramp meets the water
 herd = []
-for _ in range(6000):
-    X, Y = rng.uniform(-16.0, 6.0), rng.uniform(middle(-4.0) + 9.0, middle(-4.0) + 20.0)
-    if len(herd) < 30 and Y - middle(X) > half(X) + 3.0 + 4.0 * ramp(X, 1.0) and PL.r(X, Y) < PL.reach - 2.0 and all(math.hypot(X - hx, Y - hy) > 1.75 for hx, hy in herd):
+for _ in range(6000):                                             # thickest at the top of the bank about the ramp's head
+    X = RX + rng.gauss(0.0, 5.0)
+    Y = middle(X) + half(X) + 2.0 + 6.0 * ramp(X, 1.0) + 13.0 * rng.random() ** 2
+    if len(herd) < 34 and -18.0 < X < 2.0 and PL.r(X, Y) < PL.reach - 2.0 and math.hypot(X + 18.0, Y - 17.0) > 5.0 \
+            and all(math.hypot(X - hx, Y - hy) > 1.75 for hx, hy in herd):
         herd.append((X, Y))
 for X, Y in herd:                                                 # pressing toward the ramp's head
     a = math.atan2(middle(RX) + half(RX) + 4.0 - Y, RX - X) + rng.uniform(-0.35, 0.35)
@@ -593,16 +596,16 @@ for k in range(6):                                                # going down t
     X = RX + 1.3 * math.sin(k * 1.9) + rng.uniform(-0.3, 0.3)
     Y = middle(X) + half(X) + 5.2 - 0.95 * k
     wildebeest(X, Y, H(X, Y), -math.pi / 2 + rng.uniform(-0.3, 0.3), 0.15)
-EX = 6.2                                                          # where they climb out on the near side
-wakes = []
+wakes = bmesh.new()
 for k in range(8):                                                # swimming across, heads up
     t = (k + 0.5) / 8
     X = RX + (EX - RX) * t + rng.uniform(-0.8, 0.8)
     Y = middle(X) + (half(X) - 1.2) * (1.0 - 2.0 * t) + rng.uniform(-0.6, 0.6)
     a = math.atan2(middle(EX) - half(EX) - Y, EX - X) + rng.uniform(-0.25, 0.25)
     wildebeest(X, Y, W - 1.5, a, -1.2)
-    wx, wy = local(X, Y, a, -0.9, 0.0)
-    wakes.append((PL.p(wx, wy, W), 0.9 * S, 0.12))
+    for v in (-1.0, 1.0):                                         # the ripple spreading back from it in a V
+        wx, wy = local(X, Y, a, -1.0, 0.35 * v)
+        ellipsoid(wakes, wx, wy, W, 1.2, 0.1, 0.03, a + 0.35 * v, 0.0, 0.0, 12)
 for k in range(3):                                                # climbing out up the near ramp
     X = EX + rng.uniform(-1.2, 1.2)
     Y = middle(X) - half(X) - 0.8 - 1.5 * k
@@ -612,16 +615,19 @@ for X, Y in ((5.0, -13.0), (8.0, -14.5), (6.5, -16.5), (10.0, -12.5)):   # and t
 grazers = []
 for _ in range(3000):                                             # more of the migration grazing across the plain behind
     X, Y = rng.uniform(-20.0, 26.0), rng.uniform(14.0, 28.0)
-    if len(grazers) < 12 and PL.r(X, Y) < PL.reach - 2.0 and math.hypot(X - 7.5, Y - 20.5) > 5.5 and math.hypot(X + 14.0, Y - 15.0) > 6.5 \
+    if len(grazers) < 12 and PL.r(X, Y) < PL.reach - 2.0 and math.hypot(X - 7.5, Y - 20.5) > 5.5 and math.hypot(X + 18.0, Y - 17.0) > 5.5 \
+            and math.hypot(X - 3.5, Y - 15.5) > 3.0 and math.hypot(X - 13.5, Y - 11.5) > 5.0 \
             and all(math.hypot(X - gx, Y - gy) > 2.6 for gx, gy in grazers):
         grazers.append((X, Y))
 for X, Y in grazers:
     wildebeest(X, Y, H(X, Y), rng.uniform(0.0, 2 * math.pi), rng.uniform(0.5, 1.0))
 
-CRX = 13.0                                                        # a crocodile cruising up toward the swimmers
-croc(CRX, middle(CRX) + 0.5, W - 0.25, math.atan2(middle(2.0) - middle(CRX), 2.0 - CRX) + 0.1)
-cx_, cy_ = local(CRX, middle(CRX) + 0.5, math.atan2(middle(2.0) - middle(CRX), 2.0 - CRX) + 0.1, -2.9, 0.0)
-wakes.append((PL.p(cx_, cy_, W), 1.1 * S, 0.1))
+CRX, CRY = 13.0, middle(13.0) + 0.5                               # a crocodile cruising up toward the swimmers
+CRA = math.atan2(middle(2.0) - CRY, 2.0 - CRX) + 0.1
+croc(CRX, CRY, W - 0.25, CRA)
+for v in (-1.0, 1.0):
+    wx, wy = local(CRX, CRY, CRA, -0.6, 0.5 * v)
+    ellipsoid(wakes, wx, wy, W, 2.4, 0.1, 0.03, CRA + 0.2 * v, 0.0, 0.0, 12)
 BX = -14.0                                                        # another basking on the mud bar
 croc(BX, middle(BX) - half(BX) + 1.5, H(BX, middle(BX) - half(BX) + 1.5) - 0.05, 0.4)
 splash = []
@@ -629,16 +635,16 @@ for k in range(6):                                                # the water ch
     b = 2 * math.pi * k / 6
     splash.append((PL.p(RX + 1.1 * math.cos(b), middle(RX) + half(RX) - 0.6 + 0.6 * math.sin(b), W + 0.1), 0.75 * S, 0.35))
 blob_cloud('splash', M['mrWake'], splash, subdivisions=2)
-blob_cloud('wakes', M['mrWake'], wakes, subdivisions=2)
+finish('wakes', wakes, M['mrWake'], smooth_all=True)
 
 # ------------------------------------------------------------------ zebra and topi, the giraffe by the kopje, the elephant
-for k, (x, y, a) in enumerate(((16.0, 6.5, 2.6), (18.5, 8.0, 3.0), (14.5, 9.0, 2.2), (19.5, 10.5, 2.8), (21.0, 7.5, 3.4))):
+for k, (x, y, a) in enumerate(((12.0, 9.5, 2.6), (14.5, 11.0, 3.0), (10.5, 12.5, 2.2), (15.5, 13.5, 2.8), (17.5, 10.0, 3.4))):
     zebra(x, y, a, k % 2)
 topi(MX, MY, H(MX, MY) + 1.3, 2.4, 0.0)                           # standing lookout on the termite mound
 for k, (x, y, a) in enumerate(((18.5, -11.0, 2.9), (17.0, -17.5, 1.9), (12.0, -18.0, 2.2))):
     topi(x, y, H(x, y), a, k % 2)
 giraffe(3.5, 15.5, -0.5, 0.0)
-elephant(-15.0, 15.0, -0.35)
+elephant(-18.0, 17.0, -0.35)
 
 # ------------------------------------------------------------------ the safari Land Cruiser on its track, its roof hatch open, visitors standing up through it
 CX = -10.0
@@ -672,9 +678,10 @@ for u, v in ((-0.9, 0.35), (0.1, -0.35), (-1.6, -0.3)):
     visitors.append((px, py, cz + 0.55))
 
 # ------------------------------------------------------------------ the balloon drifting low over the plain at the back
-BLX, BLY = -12.0, 22.0
+BLX, BLY = -10.0, 18.0
 BZ = H(BLX, BLY) + 9.0                                            # the basket's floor
-PROFILE = ((1.0, 2.6), (1.5, 3.4), (2.4, 4.5), (3.3, 5.8), (3.95, 7.2), (4.3, 8.6), (4.3, 9.7), (3.95, 10.9), (3.0, 12.0), (1.7, 12.7), (0.0, 13.0))
+PROFILE = ((1.0, 2.6), (1.5, 3.4), (2.4, 4.5), (3.3, 5.8), (3.95, 7.2), (4.3, 8.6), (4.3, 9.7), (3.95, 10.9), (3.0, 12.0), (1.7, 12.7))
+CROWN = 13.0                                                      # the envelope's crown
 NG = 24
 env = bmesh.new()
 rings = []
@@ -684,11 +691,14 @@ for i in range(len(rings) - 1):
     for k in range(NG):
         f = env.faces.new((rings[i][k], rings[i][(k + 1) % NG], rings[i + 1][(k + 1) % NG], rings[i + 1][k]))
         f.material_index = (k // 2) % 2                           # gores two panels wide, yellow and blue in turn
+crown_v = env.verts.new(PL.p(BLX, BLY, BZ + CROWN))
+for k in range(NG):
+    env.faces.new((rings[-1][k], rings[-1][(k + 1) % NG], crown_v)).material_index = (k // 2) % 2
 multi('balloon', env, [M['mrGoreYellow'], M['mrGoreBlue']], smooth=True)
 K.box('basket', BLX - 0.65, BLY - 0.65, BLX + 0.65, BLY + 0.65, BZ, BZ + 1.1)
 for k in range(4):                                                # the ropes up to the envelope's mouth
     a = math.pi / 4 + math.pi / 2 * k
-    limb(part(M['mrRope']), (BLX + 0.62 * math.cos(a) * 1.41, BLY + 0.62 * math.sin(a) * 1.41, BZ + 1.1), (BLX + 1.0 * math.cos(a), BLY + 1.0 * math.sin(a), BZ + 2.6), 0.03, 0.03, 4)
+    limb(part(M['mrRope']), (BLX + 0.9 * math.cos(a), BLY + 0.9 * math.sin(a), BZ + 1.1), (BLX + math.cos(a), BLY + math.sin(a), BZ + 2.6), 0.03, 0.03, 4)
 limb(part(M['mrCarDark']), (BLX, BLY, BZ + 1.9), (BLX, BLY, BZ + 2.3), 0.22, 0.18, 10)   # the burner
 for u, v in ((-0.3, 0.25), (0.3, -0.25)):
     visitors.append((BLX + u, BLY + v, BZ + 0.05))
