@@ -14,8 +14,8 @@
 # from it over the gravel of the outwash to the front of the base; lateral moraines along the valley, and
 # beyond them its slopes, alpine meadow with drifts of dwarf pine, knolls of rock and scree, and woods of
 # spruce and larch with ragged, uneven edges.
-# The ground is one piece with the base (ground_tile), level with the rim all round: its side cut flat and
-# matte through the meltwater stream where it leaves the base, and through soil over rock under the slopes.
+# The ground is one piece with the base (ground_tile), level with the rim all round, its own surface wrapping
+# over the rounded edge and down the side to the wooden band.
 # Run: blender -b --factory-startup -P jungfrau.py -- jungfrau-1024.png 1024 jungfrau.blend [samples]
 import os, sys, math, random
 sys.dont_write_bytecode = True
@@ -120,9 +120,6 @@ mix_in(M['gRock'], ranged(M['gRock'], noise(M['gRock'], 8.0, 2.0), 0.45, 0.7, 0.
 M['gScree'] = rubble('gScree', '#8f8b85', '#9a968f', '#77736e')
 M['gGrass'] = grass('gGrass', '#61793d', '#6b8343', '#868f52', '#526b35')
 M['gLatMor'] = rubble('gLatMor', '#857f77', '#928c83', '#6d6862')
-M['gMeltCut'] = material('gMeltCut', '#78a2a8', 0.6)
-M['gRockCut'] = cavity(material('gRockCut', '#5e5b56', 0.85, vary='#68655f', vary_scale=8, bump=0.8, bump_scale=250), 0.02, 0.5)
-M['gSoilCut'] = material('gSoilCut', '#5a4a3a', 0.95, vary='#4f4133', vary_scale=30, bump=0.8, bump_scale=400)
 M['gPortal'] = material('gPortal', '#2f5f7c', 0.3, coat=0.4)
 M['gForest'] = grass('gForest', '#4f6b33', '#58743a', '#62783f', '#44602c')
 M['gStone'] = cavity(material('gStone', '#6e6a65', 0.9, vary='#7a766f', vary_scale=40, bump=0.9, bump_scale=500), 0.03, 0.5)
@@ -214,6 +211,18 @@ def surf(s):
 def base(s):
     """The level beside the ice `s` metres down: level with it, dropping away round the tongue so the snout stands proud."""
     return max(surf(s) - 3.0 * sst(S_END - 16.0, S_END, s), 1.2)
+
+
+CL = [(gl_point(s, 0.0)[1], base(s)) for s in range(0, int(S_END) + 41, 2)]   # the valley floor's level down the middle line, by v
+
+
+def floor_at(v):
+    """The valley floor's level across from v, smooth over the whole valley, so the slopes never step where
+    the nearest stretch of the middle line changes."""
+    for (va, ba), (vb, bb) in zip(CL, CL[1:]):
+        if vb <= v <= va:
+            return ba + (bb - ba) * (va - v) / (va - vb)
+    return CL[0][1] if v > CL[0][0] else CL[-1][1]
 
 
 def sphinx(u, v):
@@ -345,6 +354,7 @@ def ground(u, v):
     elif ad < V:
         z += 0.3 * nz2(u, v, 0.25, 4.0) * sst(0.0, 2.0, ad - i)        # the outwash's gravel bars
     else:
+        z += (floor_at(v) - b) * sst(V + 3.0, V + 18.0, ad)
         edge = 1 - sst(PL.reach - 22.0, PL.reach - 1.5, math.hypot(u, v))   # down to the rim's level at the edge
         rise = (6.0 + 8.0 * sst(-50.0, 30.0, v)) * (1 - math.exp(-max(0.0, ad - V - 4.0) / 12.0)) * edge
         knolls = (2.5 * (1 - abs(nz2(u, v, 0.05, 1.0))) ** 2 + 0.8 * nz2(u, v, 0.12, 2.0) + 0.3 * nz2(u, v, 0.3, 3.0)) * sst(V + 4.0, V + 10.0, ad) * edge
@@ -377,12 +387,12 @@ def pick(z, nz, x, y):
     mz, gully, snowy = mountains(u, v)
     if sphinx(u, v) > 1.0 or mz > g + 0.05:                          # the mountains: dark rock, snow in sheets on shelves, crests and couloirs
         if north_face(u, v) > 0.15:
-            return 5 if icefields(u, v) else 16
+            return 5 if icefields(u, v) else 13
         if snowy > 0.5 + 0.25 * nz2(u, v, 0.12, 58.0):
             return 5
         e = 1.5
         grad = math.hypot(mountains(u + e, v)[0] - mountains(u - e, v)[0], mountains(u, v + e)[0] - mountains(u, v - e)[0]) / (2 * e)
-        return 5 if grad < 0.75 + 0.011 * mz + 0.22 * nz2(u, v, 0.09, 58.0) else 7
+        return 5 if grad < 0.75 + 0.011 * mz + 0.3 * nz2(u, v, 0.045, 58.0) + 0.1 * nz2(u, v, 0.2, 60.0) else 7
     for pu, pv, pr in POOLS:
         if math.hypot(u - pu, v - pv) + 0.3 * nz2(u, v, 0.8, 8.0) < pr:
             return 4
@@ -393,7 +403,7 @@ def pick(z, nz, x, y):
         if s < 50.0 + 3.0 * nz2(u, v, 0.1, 10.0):                       # the firn under the saddle, and its trodden track
             return 6 if seg_d(u, v, TRACK) < 0.9 + 0.2 * nz2(u, v, 0.5, 11.0) else 5
         if math.hypot(u - PORTAL[0], v - PORTAL[1]) < 2.4 and z / S < base(s) + 2.0:
-            return 14                                                   # the ice cave
+            return 11                                                   # the ice cave
         if crevassed(s, d) > 0.35:
             return 3
         k = min(abs(d - medial(s, j) * i) for j in (0, 1)) - 0.75 * nz2(u, v, 0.15, 12.0)
@@ -403,38 +413,25 @@ def pick(z, nz, x, y):
             return 1                                                    # dirty ice by them, at the margins and on the snout
         return 0
     if s > S_END - 4.0 and seg_d(u, v, STREAM) < stream_w(s) + 0.1:
-        return 17                                                       # the meltwater stream
+        return 14                                                       # the meltwater stream
     if ad < V:
-        return 9 if s > S_END + 8.0 and nz2(u, v, 0.12, 19.0) > 0.22 else 18   # the outwash's gravel, grass taking hold on it lower down
+        return 9 if s > S_END + 8.0 and nz2(u, v, 0.12, 19.0) > 0.22 else 15   # the outwash's gravel, grass taking hold on it lower down
     if ad < V + 1.5 + 1.5 * nz2(u, v, 0.12, 18.0):
         return 10
     if z / S > 22.0 + 4.0 * nz2(u, v, 0.05, 15.0):                      # high up: snow where gentle, rock where steep
         return 5 if nz > 0.7 + 0.05 * nz2(u, v, 0.2, 16.0) else 7
     for wu, wv, wr in WOODS:
         if math.hypot(u - wu, v - wv) < wr + 2.0 * nz2(u, v, 0.2, 13.0):
-            return 15
+            return 12
     if nz < 0.8 + 0.04 * nz2(u, v, 0.3, 17.0):                         # knolls of rock, scree below them
         return 7 if nz2(u, v, 0.15, 14.0) > -0.2 else 8
     return 9
 
 
-def side(z, x, y):
-    """The meltwater stream where it leaves the base, cut flat and matte; soil over rock under the slopes."""
-    u, v = uv(x / S, y / S)
-    zm = z / S
-    s, d = gl(u, v)
-    top = world_h(x, y) / S
-    if s > S_END and seg_d(u, v, STREAM) < stream_w(s) + 0.4 and zm > top - 0.9:
-        return 11
-    if zm > top - (1.0 + 0.3 * nz2(u, v, 0.05, 6.0)) and mountains(u, v)[0] < 1.0:
-        return 13
-    return 12
-
-
 land = ground_tile(world_h, [M['gIce'], M['gDirty'], M['gMoraine'], M['gCrev'], M['gPool'], M['gSnow'], M['gTrack'], M['gRock'], M['gScree'],
-                             M['gGrass'], M['gLatMor'], M['gMeltCut'], M['gRockCut'], M['gSoilCut'], M['gPortal'], M['gForest'],
+                             M['gGrass'], M['gLatMor'], M['gPortal'], M['gForest'],
                              M['gRockDark'], M['gMelt'], M['gOutwash']],
-                   pick, rings=340, segs=1000, side=side, side_rows=12)
+                   pick, rings=340, segs=1000)
 K = Kit(PL)
 LIMBS = {}
 

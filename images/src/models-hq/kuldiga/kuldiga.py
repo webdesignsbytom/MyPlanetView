@@ -8,7 +8,7 @@
 # houses in ochre, cream and sage under steep red tile roofs, a cobbled lane along the river, gardens
 # and trees between them; on the near bank a park with a gravel path along the water and trees in
 # groups at its ends. The river is cut clean at the tile's edge, level to the rim over a matte section.
-# The drop is drawn about twice its height so it reads; people a little larger than life.
+# The drop is drawn a little higher than it is so it reads; people a little larger than life.
 # Run: blender -b --factory-startup -P kuldiga.py -- kuldiga-1024.png 1024 kuldiga.blend [samples]
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -50,17 +50,17 @@ PL = RPlan(0.0105, math.radians(-70.0))
 S = PL.S
 K = Kit(PL)
 
-LAND = 3.5            # the banks' top
-W_HI = 1.0            # the river above the rapid
-W_LO = -3.6           # and below it (the drop drawn about twice its height)
+LAND = 0.0            # the banks' top: the turf's own top at the rim
+W_HI = -0.6           # the river above the rapid
+W_LO = -3.0           # and below it
 XF = -38.0            # the rapid's middle
 XB = 50.0             # the bridge's middle
 BW = 4.0              # half the bridge's width
 YA = 70.0             # its arches run from -YA to YA
 YE = 84.0             # its ends on the banks
-DECK = 4.6            # its road's top
-Z_SP = -2.4           # the arches spring here
-RISE = 5.4            # and rise this much
+DECK = 2.4            # its road's top
+Z_SP = -2.3           # the arches spring here
+RISE = 3.6            # and rise this much
 BAYS = 7
 PIER = 3.0
 
@@ -119,7 +119,7 @@ def ground(X, Y):
     z += (LAND - wl - 0.6) * smooth((d - 1.6) / 11.0)
     z += 0.1 * nz(X, Y, 0.05) * smooth((d - 4.0) / 6.0)
     if abs(Y) > YE - 1.0:
-        ramp = DECK - 0.09 * (abs(Y) - YE) - 0.7 * max(0.0, abs(X - XB) - 4.6)
+        ramp = DECK - 0.12 * (abs(Y) - YE) - 0.7 * max(0.0, abs(X - XB) - 4.6)
         z = max(z, ramp)
     return z
 
@@ -258,7 +258,7 @@ def arch_ring(yc_, thick, n=18):
     return inner + list(reversed(outer))
 
 
-FOOT = -5.8
+FOOT = -4.9
 
 
 def tetra(role, pts):
@@ -268,7 +268,7 @@ def tetra(role, pts):
         bm_.faces.new((v[a], v[b], v[c]))
 
 
-body = [(-YE, DECK - 0.4), (YE, DECK - 0.4), (YE, 1.0), (YA - PIER / 2 + 0.01, FOOT + 1.0)]
+body = [(-YE, DECK - 0.4), (YE, DECK - 0.4), (YE, -1.0), (YA - PIER / 2 + 0.01, FOOT + 1.0)]
 centres = [-YA + BAY * (k + 0.5) for k in range(BAYS)]
 for c in reversed(centres):
     body.append((c + HALF, FOOT))
@@ -277,7 +277,7 @@ for c in reversed(centres):
     body.append((c - HALF, Z_SP))
     body.append((c - HALF, FOOT))
 body.append((-YA + PIER / 2 - 0.01, FOOT + 1.0))
-body.append((-YE, 1.0))
+body.append((-YE, -1.0))
 K.prism_x('brick', XB - BW, XB + BW, body)
 for c in centres:                                        # the arch rings, proud of both faces
     ring = arch_ring(c, 0.85)

@@ -76,7 +76,6 @@ M['rvGrass'] = material('rvGrass', '#6e9a44', 0.9, vary='#5d8a3a', vary_scale=1.
 M['rvCourt'] = material('rvCourt', '#79a64b', 0.9, vary='#6a963f', vary_scale=1.0 / (1.5 * S), bump=0.6, bump_scale=1.0 / (0.08 * S))
 M['rvGravel'] = material('rvGravel', '#d6c7a6', 0.95, vary='#c8b796', vary_scale=1.0 / (1.2 * S), bump=0.3, bump_scale=1.0 / (0.05 * S))
 M['rvPave'] = rubble('rvPave', '#c9bca4', '#a89a82', 1.1, 0.8, S, vary='#bdb097')
-M['rvCut'] = material('rvCut', '#8a7258', 0.95, vary='#7c654d', vary_scale=1.0 / (1.0 * S))
 M['rvPine'] = material('rvPine', '#4b7537', 0.85, vary='#3f6630', vary_scale=1.0 / (2.0 * S), bump=0.5, bump_scale=1.0 / (0.3 * S))
 M['rvCypress'] = material('rvCypress', '#2f5530', 0.9, vary='#284a29', vary_scale=1.0 / (1.0 * S), bump=0.6, bump_scale=1.0 / (0.2 * S))
 M['rvHedge'] = material('rvHedge', '#3d6b30', 0.9, vary='#355f2a', vary_scale=1.0 / (0.8 * S), bump=0.5, bump_scale=1.0 / (0.15 * S))
@@ -149,10 +148,10 @@ def kind(u, v):
     return 'grass'
 
 
-KINDS = ['grass', 'gravel', 'pave', 'court', 'cut']
-MATS = [M['rvGrass'], M['rvGravel'], M['rvPave'], M['rvCourt'], M['rvCut']]
+KINDS = ['grass', 'gravel', 'pave', 'court']
+MATS = [M['rvGrass'], M['rvGravel'], M['rvPave'], M['rvCourt']]
 ground_tile(lambda x, y: 0.0, MATS, lambda z, nzv, x, y: KINDS.index(kind(*local(x / S, y / S))),
-            rings=180, segs=640, side=lambda z, x, y: KINDS.index('cut'), side_rows=4)
+            rings=180, segs=640)
 
 
 # ------------------------------------------------------------------ helpers

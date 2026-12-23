@@ -21,7 +21,7 @@ from parts import *
 from mathutils import noise as mnoise
 
 setup(base=False)
-PL = Plan(0.0135, origin=(0.0, -4.0))
+PL = Plan(0.0135, origin=(0.0, 6.0))
 S = PL.S
 H = 24.0                                                          # the ridge's top above the woods at the base's edge
 
@@ -33,7 +33,7 @@ class Raised(Plan):
         return Plan.p(self, x, y, z + H)
 
 
-PR = Raised(0.0135, origin=(0.0, -4.0))
+PR = Raised(0.0135, origin=(0.0, 6.0))
 
 
 def patches(mat, base, spots):
@@ -127,9 +127,8 @@ M['wbGold'] = material('wbGold', '#d8b25a', 0.3, metallic=0.8)
 M['wbPave'] = soft('wbPave', '#a39a8b', ((5.0, 14.0, 0.46, 0.62, '#978e80'), (4.0, 15.0, 0.52, 0.66, '#aea596')), 0.85)
 M['wbGravel'] = soft('wbGravel', '#b3a587', ((4.0, 16.0, 0.46, 0.62, '#a69879'),), 0.9)
 M['wbFloor'] = soft('wbFloor', '#46512f', ((8.0, 17.0, 0.45, 0.6, '#3e4829'), (6.0, 18.0, 0.52, 0.66, '#525c36')), 0.95)
-M['wbBeechA'] = material('wbBeechA', '#5f8a3a', 0.85, vary='#567f34', vary_scale=1.0 / (3.0 * S))
-M['wbBeechB'] = material('wbBeechB', '#4c7633', 0.85, vary='#456d2e', vary_scale=1.0 / (3.0 * S))
-M['wbBeechC'] = material('wbBeechC', '#6e9446', 0.85, vary='#658a3f', vary_scale=1.0 / (3.0 * S))
+M['wbCanopy'] = cavity(soft('wbCanopy', '#557f37', ((30.0, 19.0, 0.46, 0.62, '#4a7330'), (25.0, 20.0, 0.52, 0.66, '#6b9443'), (18.0, 21.0, 0.55, 0.68, '#41692d')), 0.85),
+                      2.5 * S, 0.45)
 M['wbSpruce'] = material('wbSpruce', '#2f4c31', 0.85, vary='#2a452c', vary_scale=1.0 / (2.0 * S))
 M['wbSpruceB'] = material('wbSpruceB', '#385a38', 0.85, vary='#325233', vary_scale=1.0 / (2.0 * S))
 M['wbBark'] = material('wbBark', '#584a3e', 0.9)
@@ -143,23 +142,37 @@ def rect_gap(rc, X, Y):
     return math.hypot(max(x0 - X, 0.0, X - x1), max(y0 - Y, 0.0, Y - y1))
 
 
-def crest(X):
-    """The spur's crest north of the gate, climbing from the base's edge to the ditch."""
-    return 4.0 + (H - 5.0) * sst(-112.0, -92.0, X)
+SHOULDER = (-96.0, -7.0, -91.0, 7.0)                              # the knoll before the ditch, where the path reaches the drawbridge
+PATH = ((-60.0, -78.0), (-84.0, -52.0), (-98.0, -30.0), (-97.0, -10.0), (-93.0, -1.0))   # the path up through the woods
+
+
+def fall(d, top):
+    """The ground d metres out from a flat top at height top: 7 m of rock, then the wooded slopes down
+    to the valley floor."""
+    return top - 7.0 * sst(0.0, 5.0, d) - (top - 7.0) * sst(5.0, 50.0, d)
 
 
 def hill(X, Y):
-    """The ridge: its flat top, 7 m of rock under the walls, the wooded slopes falling 17 m more and
-    wandering a little; the spur running north from the ditch; coming down at the base's edge."""
+    """The ridge: its flat top, the rock under the walls and the wooded slopes falling away, wandering
+    a little; the knoll before the ditch; coming down at the base's edge."""
     d = rect_gap(PLAT, X, Y)
     d += 5.0 * mnoise.noise(Vector((X / 30.0, Y / 30.0, 0.5))) * sst(3.0, 12.0, d)
-    top = H - 7.0 * sst(0.0, 5.0, d) - (H - 7.0) * sst(5.0, 62.0, d)
-    spur = crest(X) * sst(40.0, 4.0, abs(Y)) * sst(-86.0, -91.0, X)
-    return max(top, spur) * sst(PL.reach - 0.5, PL.reach - 10.0, PL.r(X, Y))
+    return max(fall(d, H), fall(rect_gap(SHOULDER, X, Y), H - 1.5)) * sst(PL.reach - 0.5, PL.reach - 10.0, PL.r(X, Y))
 
 
-def on_path(X, Y):
-    return X < -91.0 and abs(Y) < 2.4
+def path_d(X, Y):
+    best = 99.0
+    for k in range(len(PATH) - 1):
+        (ax, ay), (bx, by) = PATH[k], PATH[k + 1]
+        dx, dy = bx - ax, by - ay
+        t = min(1.0, max(0.0, ((X - ax) * dx + (Y - ay) * dy) / (dx * dx + dy * dy)))
+        best = min(best, math.hypot(X - ax - dx * t, Y - ay - dy * t))
+    return best
+
+
+def forest_d(X, Y):
+    """How far into the woods: away from the ridge's rock, the knoll, the path and the base's edge."""
+    return min(rect_gap(PLAT, X, Y) - 7.0, rect_gap(SHOULDER, X, Y) - 6.0, path_d(X, Y) - 3.0, PL.reach - 4.0 - PL.r(X, Y))
 
 
 def level(x, y):
@@ -170,7 +183,7 @@ def pick(z, nz, x, y):
     X, Y = x / S + PL.ox, y / S + PL.oy
     if hill(X, Y) > H - 0.3:
         return 1
-    if on_path(X, Y):
+    if path_d(X, Y) < 1.4 or rect_gap(SHOULDER, X, Y) == 0.0:
         return 2
     if nz < 0.82:
         return 3
@@ -386,16 +399,37 @@ for z in (5.0, 11.0, 17.0):
     KC.opening('shade', 77.0, -10.0, z, 0.6, 1.8, 0.0, -1.0, 'rect', 0.3)
 KC.band('trim', [(72.0, -10.0), (82.0, -10.0), (82.0, 0.0), (72.0, 0.0)], 21.6, 22.0, 0.25)
 
-# ------------------------------------------------------------------ the woods: beeches in smooth crowns, stands of ragged spruce
-LEAVES = ('BeechA', 'BeechB', 'BeechC')
-crowns = {key: [] for key in LEAVES}
+# ------------------------------------------------------------------ the woods: one canopy of beech crowns over the slopes, stands of ragged spruce rising out of it
+def stand(X, Y):
+    return sst(0.12, 0.3, mnoise.noise(Vector((X / 45.0, Y / 45.0, 3.3))))
+
+
+canopy = bmesh.new()
+STEP = 1.0
+N = int(PL.reach / STEP) + 1
+tops = {}
+for i in range(-N, N + 1):
+    for j in range(-N, N + 1):
+        X, Y = PL.ox + i * STEP, PL.oy + j * STEP
+        f = forest_d(X, Y)
+        if f > -2.0:
+            (d1, _, _, _), _ = mnoise.voronoi(Vector((X / 6.5, Y / 6.5, 0.0)))
+            crown = 3.5 * math.sqrt(max(0.0, 1.0 - (d1 / 0.8) ** 2))
+            tall = 8.0 + 1.5 * mnoise.noise(Vector((X / 40.0, Y / 40.0, 5.5))) - 3.0 * stand(X, Y)
+            tops[(i, j)] = canopy.verts.new(PL.p(X, Y, hill(X, Y) - 0.6 + (tall + crown) * sst(0.0, 6.0, f)))
+for (i, j) in tops:
+    quad = [tops.get(k) for k in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]
+    if None not in quad:
+        canopy.faces.new(quad)
+finish('wbCanopy', canopy, M['wbCanopy'], smooth_all=True)
+
 wr = random.Random(2563)
-CELL = 5.6                                                        # no two trees closer than this
-GRID = CELL / 1.42                                                # cells small enough to hold one tree each
+CELL = 5.0                                                        # no two spruces closer than this
+GRID = CELL / 1.42                                                # cells small enough to hold one each
 taken = {}
-for _ in range(4200):
+for _ in range(5000):
     x, y = wr.uniform(-PL.reach, PL.reach) + PL.ox, wr.uniform(-PL.reach, PL.reach) + PL.oy
-    if PL.r(x, y) > PL.reach - 8.0 or rect_gap(PLAT, x, y) < 5.0 or x < -84.0 and abs(y) < 5.0:
+    if forest_d(x, y) < 3.0 or stand(x, y) < 0.5:
         continue
     cx, cy = int(math.floor(x / GRID)), int(math.floor(y / GRID))
     near = [taken[(cx + i, cy + j)] for i in range(-2, 3) for j in range(-2, 3) if (cx + i, cy + j) in taken]
@@ -403,46 +437,30 @@ for _ in range(4200):
         continue
     taken[(cx, cy)] = (x, y)
     g = hill(x, y)
-    if mnoise.noise(Vector((x / 45.0, y / 45.0, 3.3))) > 0.18:
-        h = wr.uniform(14.0, 20.0)
-        bm = KT.bm(wr.choice(('spruce', 'spruceB')))
-        KT.box('bark', x - 0.25, y - 0.25, x + 0.25, y + 0.25, g - 0.4, g + 2.2)
-        for i in range(6):
-            f = i / 6
-            zb = g + 1.6 + f * (h - 3.0)
-            rr = (3.0 * (1 - f) + 0.6) * wr.uniform(0.9, 1.1)
-            ring = []
-            for j in range(12):
-                a = j * math.pi / 6 + wr.uniform(-0.12, 0.12)
-                rj = rr * (1.0 - 0.3 * (j % 2))
-                ring.append(bm.verts.new(PL.p(x + rj * math.cos(a), y + rj * math.sin(a), zb - 0.5 * (1 - j % 2))))
-            tip = bm.verts.new(PL.p(x, y, zb + 3.2 * h / 16.0))
-            for j in range(12):
-                bm.faces.new((ring[j], ring[(j + 1) % 12], tip))
-            bm.faces.new(list(reversed(ring)))
-    else:
-        tone = mnoise.noise(Vector((x / 35.0, y / 35.0, 7.7)))
-        leaf = 'BeechB'
-        if tone < -0.2:
-            leaf = 'BeechA'
-        if tone > 0.2:
-            leaf = 'BeechC'
-        r = wr.uniform(3.6, 5.0)
-        z = g + 1.0 + r * 0.7
-        crowns[leaf].append((PL.p(x, y, z), r * S, 0.75))
-        a = wr.uniform(0.0, 2 * math.pi)
-        crowns[leaf].append((PL.p(x + 0.6 * r * math.cos(a), y + 0.6 * r * math.sin(a), z - 0.6), 0.7 * r * S, 0.75))
-        KT.box('bark', x - 0.3, y - 0.3, x + 0.3, y + 0.3, g - 0.4, z - r * 0.5)
-for key in LEAVES:
-    blob_cloud('wb' + key, M['wb' + key], crowns[key], subdivisions=2)
+    h = wr.uniform(15.0, 21.0)
+    bm = KT.bm(wr.choice(('spruce', 'spruceB')))
+    for i in range(6):
+        f = i / 6
+        zb = g + 4.0 + f * (h - 5.5)
+        rr = (2.8 * (1 - f) + 0.6) * wr.uniform(0.9, 1.1)
+        ring = []
+        for j in range(12):
+            a = j * math.pi / 6 + wr.uniform(-0.12, 0.12)
+            rj = rr * (1.0 - 0.3 * (j % 2))
+            ring.append(bm.verts.new(PL.p(x + rj * math.cos(a), y + rj * math.sin(a), zb - 0.5 * (1 - j % 2))))
+        tip = bm.verts.new(PL.p(x, y, zb + 3.0 * h / 16.0))
+        for j in range(12):
+            bm.faces.new((ring[j], ring[(j + 1) % 12], tip))
+        bm.faces.new(list(reversed(ring)))
 
 # ------------------------------------------------------------------ visitors: on the path along the spur, on the bridge, in the courtyards
 pr = random.Random(2564)
 path = []
-for k in range(11):
-    x = -106.0 + 1.3 * k + pr.uniform(-0.4, 0.4)
-    y = pr.uniform(-1.4, 1.4)
-    path.append((x, y, hill(x, y)))
+for k in range(len(PATH) - 1):
+    (ax, ay), (bx, by) = PATH[k], PATH[k + 1]
+    for t in (0.25, 0.6, 0.9):
+        x, y = ax + (bx - ax) * t + pr.uniform(-0.5, 0.5), ay + (by - ay) * t + pr.uniform(-0.5, 0.5)
+        path.append((x, y, hill(x, y)))
 KT.people(path, PL.people_scale(exaggerate=1.5), seed=2565)
 court = [(-90.0, -0.6, -0.6), (-87.5, 0.7, -0.6)]
 for region, count in (((-72.0, -12.5, -49.0, 0.5), 9), ((-44.0, -12.5, -22.0, 9.5), 6), ((-4.0, -12.5, 24.0, -1.5), 8), ((26.0, 1.5, 80.0, 12.5), 5)):

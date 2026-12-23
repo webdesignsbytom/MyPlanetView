@@ -697,7 +697,7 @@ class _Cliff:
 
     def __init__(self, land, points, height, seed, colours, talus_colour, fade, back):
         import numpy as np
-        self.land, self.H, self.seed, self.back_len = land, height, seed, back
+        self.land, self.H, self.seed = land, height, seed
         rng = random.Random(seed)
         pts = _spline(points, 12) if len(points) > 2 else [tuple(p) for p in points]
         self.P, self.ds = _resample(pts, 0.004)
@@ -733,8 +733,10 @@ class _Cliff:
         xs = np.linspace(-1.5, 1.5, 241)
         GX, GY = np.meshgrid(xs, xs)
         d2 = (GX[..., None] - px) ** 2 + (GY[..., None] - py) ** 2
-        wgt = np.exp(-(d2 - d2.min(axis=2, keepdims=True)) / 0.25 ** 2)
-        self.PF = ((wgt * tv).sum(axis=2) / wgt.sum(axis=2)).tolist()
+        wgt = np.exp(-d2 / 0.25 ** 2)
+        reach = back if back else 1.2                                     # how far back the high ground runs before it falls away
+        c = 0.25 * math.sqrt(math.pi) / (3 * self.ds) * math.exp(-(reach / 0.25) ** 2)
+        self.PF = ((wgt * tv).sum(axis=2) / (wgt.sum(axis=2) + c)).tolist()   # dies away smoothly behind and past the ends
         # the beds: hard and soft by turns, of uneven thickness, each its own rock
         nt = len(colours)
         self.beds = []
@@ -772,17 +774,15 @@ class _Cliff:
         zc = self.T[k] + (self.Tng[k] - self.T[k]) * sst(bk, bk + 0.05, d)    # rising again behind a gully's head
         zc += (self.far(x, y) - zc) * sst(0.0, 0.1, d - bk)
         zc += 0.0025 * (0.6 + _nz(x * 22.0, y * 22.0, self.seed + 0.5)) * sst(0.0, 0.03, zc)
-        if self.back_len:
-            zc *= 1.0 - sst(0.45 * self.back_len, self.back_len, d - bk + 0.06 * _nz(x * 4.0, y * 4.0, self.seed + 1.5))
         return zc * (1.0 - sst(PLINTH_R - 0.36, PLINTH_R - 0.04, math.hypot(x, y)))
 
     def shape(self, x, y, z):
         k, d, beyond = self.frame(x, y)
+        if d >= self.bk[k]:
+            return z + self.plateau(x, y, k, d)                           # past the ends too: it falls away there, no step
         if beyond:
             return z
         T, bk = self.T[k], self.bk[k]
-        if d >= bk:
-            return z + self.plateau(x, y, k, d)
         if d < bk - self.wf[k] - self.tw[k] - 0.01:
             return z
         ramp = T * sst(bk - 0.012, bk, d)                                 # behind the wall's face, hidden by it
@@ -996,7 +996,7 @@ class _Mountain:
             t = max(0.0, min(1.0, ((x - x0) * sx + (y - y0) * sy) / L2))
             d = math.hypot(x - x0 - t * sx, y - y0 - t * sy)
             crest = h0 + (h1 - h0) * t
-            if crest - 1.4 * slope * d < max(best, -0.08 * H):
+            if crest + 0.03 * H - 0.35 * slope * d < max(best, -0.4 * H):
                 continue                                                  # well below another face: skip the noise
             a = t * math.sqrt(L2)
             crest += 0.05 * H * ((1.0 - abs(_nz(a * 9.0, i, sd + 50.0))) ** 2 - 0.45) * sst(0.15, 0.4, crest / H)   # towers and notches
@@ -1008,12 +1008,13 @@ class _Mountain:
             z = crest - slope * p * (1.4 - 0.75 * sst(0.0, 0.5 * self.R, p)) * (1.0 - rib) - 0.07 * H * gully   # concave: steep high, a long foot
             if z > best:
                 best, bg = z, gully
-        z = 0.5 * (best + math.sqrt(best * best + 0.03 ** 2)) - 0.015 * sst(-0.05, 0.05, best)   # a soft foot, no crease
-        z *= 1.0 - sst(0.85 * self.rmax, self.rmax, rho)
+        k = 0.18 * H
+        z = 0.5 * (best + math.sqrt(best * best + k * k))                 # a scree apron at the foot, never a wall onto the meadow
+        z = max(0.0, z - 0.02 * H) * (1.0 - sst(0.85 * self.rmax, self.rmax, rho))
         if z <= 0.0:
             return 0.0, 0.0
         # ledges where the dipping beds cross the faces, in patches: shelves for the snow, never rings round the peak
-        f = (z + self.dip[0] * dx + self.dip[1] * dy + 0.03 * H * _nz(x * 5.0, y * 5.0, sd + 4.0)) / (0.11 * H)
+        f = (z + self.dip[0] * dx + self.dip[1] * dy + 0.07 * H * _nz(x * 5.0, y * 5.0, sd + 4.0)) / (0.11 * H) + 0.6 * _nz(x * 2.0, y * 2.0, sd + 4.5)
         fr = f - math.floor(f)
         z += 0.07 * H * (sst(0.5, 0.82, fr) - fr) * sst(0.08, 0.2, z / H) * sst(-0.05, 0.25, _nz(x * 3.5, y * 3.5, sd + 5.0))
         z += 0.006 * H * _nz(x * 28.0, y * 28.0, sd + 6.0) * sst(0.0, 0.1, z / H)

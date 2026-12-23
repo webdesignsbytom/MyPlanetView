@@ -72,7 +72,6 @@ M['cbGrass'] = material('cbGrass', '#6d9a42', 0.9, vary='#5d8a38', vary_scale=1.
 M['cbGravel'] = material('cbGravel', '#cdbf9f', 0.95, vary='#beb090', vary_scale=1.0 / (1.2 * S), bump=0.3, bump_scale=1.0 / (0.05 * S))
 M['cbPave'] = rubble('cbPave', '#c4b9a5', '#a2978a', 1.2, 0.8, S, vary='#b6ab97')
 M['cbCobble'] = rubble('cbCobble', '#8f877a', '#6c665c', 0.4, 0.3, S, vary='#807869')
-M['cbCut'] = material('cbCut', '#8a7258', 0.95, vary='#7c654d', vary_scale=1.0 / (1.0 * S))
 M['cbCrown'] = material('cbCrown', '#4b7a36', 0.85, vary='#3f6a2f', vary_scale=1.0 / (2.5 * S), bump=0.5, bump_scale=1.0 / (0.3 * S))
 M['cbTrunk'] = material('cbTrunk', '#5b4636', 0.85)
 M['cbIron'] = material('cbIron', '#2c2c2a', 0.5, metallic=0.6)
@@ -124,10 +123,10 @@ def kind(x, y):
     return 'grass'
 
 
-KINDS = ['grass', 'gravel', 'pave', 'cobble', 'cut']
-MATS = [M['cbGrass'], M['cbGravel'], M['cbPave'], M['cbCobble'], M['cbCut']]
+KINDS = ['grass', 'gravel', 'pave', 'cobble']
+MATS = [M['cbGrass'], M['cbGravel'], M['cbPave'], M['cbCobble']]
 ground_tile(lambda x, y: 0.0, MATS, lambda z, nzv, x, y: KINDS.index(kind(*plan(x / S, y / S))),
-            rings=200, segs=720, side=lambda z, x, y: KINDS.index('cut'), side_rows=4)
+            rings=200, segs=720)
 
 
 # ------------------------------------------------------------------ helpers in the plan

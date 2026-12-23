@@ -250,7 +250,7 @@ land = ground_tile(lambda x, y: ground(*plan_of(x, y)) * S,
                     material('erLitter', '#4f5130', 0.95, vary='#5a5a36', vary_scale=60, emission=('#4f5130', 0.15)),
                     material('erGrass', '#6f9440', 0.95, vary='#7ca04a', vary_scale=50, bump=0.5, bump_scale=600), bed(), BANK_ROCK,
                     material('erRockCut', '#766c5a', 0.9, vary='#665c4c', vary_scale=40, bump=0.5, bump_scale=300), material('erSoilCut', '#5a4632', 0.9, vary='#665038'), WATER_CUT],
-                   pick, rings=380, segs=1300, side=side)
+                   pick, rings=380, segs=1300, side=side, side_as={4: 8})
 NV = len(land.data.vertices)
 co = np.empty(NV * 3)
 land.data.vertices.foreach_get('co', co)

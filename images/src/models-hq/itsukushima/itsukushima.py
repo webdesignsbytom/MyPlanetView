@@ -53,16 +53,8 @@ def pick(z, nz, x, y):
     return 0 if z < 1.6 * S else 1
 
 
-def side(z, x, y):
-    """The sea cut in one flat matte face (its rounded edge too), the land's rounded edge in its own paint
-    over a sand cut."""
-    if pick(z, 1.0, x, y) == 2:
-        return 3
-    return pick(z, 1.0, x, y) if math.hypot(x, y) < PLINTH_R - 1e-4 else 0
-
-
-M['seaCut'] = material('setoSeaCut', '#5b8e9c', 0.9, vary='#588a98', vary_scale=20)
-land = ground_tile(H, [M['sandI'], M['slope'], M['sea'], M['seaCut']], pick, side=side)
+M['seaCut'] = material('setoSeaCut', '#5b8e9c', 0.9, vary='#588a98', vary_scale=20)    # the sea over the edge: its look, matte
+land = ground_tile(H, [M['sandI'], M['slope'], M['sea'], M['seaCut']], pick, side_as={2: 3})
 BEFORE = set(bpy.data.objects)
 
 

@@ -144,10 +144,10 @@ M['loSand'] = material('loSand', '#efe2c0', 0.9, vary='#e6d6b0', vary_scale=0.5 
 M['loWet'] = material('loWet', '#cdbb94', 0.55, vary='#c4b08a', vary_scale=0.4 / S, coat=0.2)
 M['loFloor'] = material('loFloor', '#4f5a2a', 0.95, vary='#5d5a30', vary_scale=0.6 / S)
 M['loGrass'] = material('loGrass', '#a3a64a', 0.95, vary='#b3ad58', vary_scale=0.9 / S, bump=0.3, bump_scale=3.0 / S)
-M['loMud'] = material('loMud', '#4e4128', 0.9, vary='#5a4c30', vary_scale=0.5 / S)
+M['loMud'] = material('loMud', '#806c48', 0.9, vary='#8c7850', vary_scale=0.5 / S)
 M['loEle'] = material('loEle', '#8c857e', 0.85, vary='#7d7770', vary_scale=0.25 / S, bump=0.5, bump_scale=6.0 / S)
 M['loIvory'] = material('loIvory', '#efe6cf', 0.5)
-M['loHippo'] = material('loHippo', '#7b6c6c', 0.45, vary='#887572', vary_scale=0.3 / S, coat=0.3)
+M['loHippo'] = material('loHippo', '#655657', 0.45, vary='#6f5f5d', vary_scale=0.3 / S, coat=0.3)
 M['loMuzzle'] = material('loMuzzle', '#a98a80', 0.5)
 M['loBuff'] = material('loBuff', '#9c5532', 0.85, vary='#8b4a2b', vary_scale=0.3 / S)
 M['loHorn'] = material('loHorn', '#3e3934', 0.6)
@@ -159,8 +159,8 @@ M['loFrond'] = material('loFrond', '#4f7d2c', 0.75, vary='#5b8a33', vary_scale=0
 M['loShrub'] = leafy('loShrub', '#3f6a2c', '#4a7634')
 M['loReed'] = material('loReed', '#86a03e', 0.8, vary='#9aa94a', vary_scale=0.4 / S, emission=('#86a03e', 0.15))
 M['loTussock'] = material('loTussock', '#b9ad5a', 0.9, vary='#a9a24e', vary_scale=0.4 / S)
-CANOPY = [leafy('loLeafDark', '#2f5b2b', '#366431'), leafy('loLeaf', '#43722f', '#4c7c35'), leafy('loLeafLight', '#6a8f37', '#76993d'),
-          leafy('loLeafBlue', '#335f47', '#3b6a50'), leafy('loLeafBronze', '#7d7b3a', '#888441')]
+CANOPY = [leafy('loLeafDark', '#2f5b2b', '#366431'), leafy('loLeaf', '#43722f', '#4c7c35'), leafy('loLeafLight', '#5c8834', '#669239'),
+          leafy('loLeafBlue', '#335f47', '#3b6a50'), leafy('loLeafBronze', '#6f723a', '#7a7b40')]
 
 
 # ------------------------------------------------------------------ the plan: the shore, the forest's edge, the creek and the lagoon
@@ -171,7 +171,7 @@ def shore(X):
 
 def edge_e(X):
     """How far back from the water the forest begins."""
-    return 10.2 + 1.4 * noise.noise((X / 6.5, 0.5, 2.0))
+    return 9.2 + 1.4 * noise.noise((X / 6.5, 0.5, 2.0))
 
 
 def catmull(pts, n=24):
@@ -248,7 +248,7 @@ def H(X, Y):
         h = min(h, h + (-0.5 - h) * c)
     L = sst(-0.1, 0.3, lagoon(X, Y))
     if L > 0.0:
-        h = min(h, h + (-0.7 - h) * L)
+        h = min(h, h + (-0.45 - h) * L)
     return h
 
 
@@ -264,13 +264,13 @@ def pick(z, nz, x, y):
     if e < edge_e(X):
         return 1
     if lagoon(X, Y) > -0.25:
-        return 5 if Z < 0.12 else 4
+        return 7 if Z < 0.12 else 4
     return 4 if savanna(X, Y) else 3
 
 
 ground = ground_tile(lambda x, y: H(x / S, y / S) * S,
-                     [M['loBed'], M['loSand'], M['loWet'], M['loFloor'], M['loGrass'], M['loMud']],
-                     pick, rings=260, segs=820)
+                     [M['loBed'], M['loSand'], M['loWet'], M['loFloor'], M['loGrass'], M['loMud'], M['loWaterCut'], M['loMud']],
+                     pick, rings=260, segs=820, side_as={0: 6, 5: 6})                # under water the edge wears the water's colour
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 
@@ -456,13 +456,13 @@ def breaker(k, back, lip_h):
         return lip + heap
 
     def cover(X, d):
-        lace = 0.35 - 0.1 * d + 1.3 * noise.noise((X / 3.2, d / 1.0, 43.0 + k)) + 0.5 * noise.noise((X / 1.1, d / 0.5, 44.0 + k)) \
-            + 0.9 * broken(X) * math.exp(-(d / 0.8) ** 2)
+        lace = 0.1 - 0.4 * max(d, 0.0) + 1.1 * noise.noise((X / 3.2, d / 1.0, 43.0 + k)) + 0.45 * noise.noise((X / 1.1, d / 0.5, 44.0 + k)) \
+            + 1.2 * broken(X) * math.exp(-(d / 0.7) ** 2)
         front = 3.0 * (d + 0.6 - 0.9 * (1.0 - broken(X)))
         Y = line(X) + d
         rim = (PL.reach - 1.2 - PL.r(X, Y)) / 1.0
         return min(lace, front, rim, clear_of_hippos(X, Y))
-    sheet(f'surf{k}', M['loFoam'], line, -1.0, back - 0.4, height, cover)
+    sheet(f'surf{k}', M['loFoam'], line, -1.0, min(back - 0.6, 2.6), height, cover)
 
 
 breaker(0, 2.4, 0.42)
@@ -544,6 +544,8 @@ def in_forest(X, Y, margin):
     e = Y - shore(X)
     if e < edge_e(X) + margin or creek(X, Y) > 0.0 or lagoon(X, Y) > -0.35 or savanna(X - 1.5, Y):
         return False
+    if math.hypot(X - ELEPHANTS[2][0], Y - ELEPHANTS[2][1]) < 4.5:       # clear of the bull stepping out of the trees
+        return False
     return grid(CD, X, Y, 99.0) > 3.2 + margin
 
 
@@ -558,29 +560,29 @@ clumps = []
 for _ in range(4000):                                             # the canopy in clumps, each of one or two greens
     X, Y = rng.uniform(-19.0, 12.0), rng.uniform(-6.0, 19.0)
     if len(clumps) < 12 and in_forest(X, Y, 0.6) and all(math.hypot(X - cx, Y - cy) > 5.2 for cx, cy, _ in clumps):
-        clumps.append((X, Y, rng.choices(range(len(CANOPY)), weights=(3, 4, 2, 2, 1))[0]))
+        clumps.append((X, Y, rng.choices(range(len(CANOPY)), weights=(4, 4, 1, 2, 1))[0]))
 for cx, cy, m in clumps:
     for _ in range(60):
         X, Y = cx + rng.uniform(-4.5, 4.5), cy + rng.uniform(-4.5, 4.5)
-        r = rng.uniform(2.6, 3.5)
+        r = rng.uniform(3.0, 3.9)
         if not in_forest(X, Y, 0.3) or PL.r(X, Y) + 1.15 * r > PL.reach - 0.4 or any(math.hypot(X - tx, Y - ty) < 0.7 * (r + tr) for tx, ty, tr in TREES):
             continue
         TREES.append((X, Y, r))
         depth = Y - shore(X) - edge_e(X)
-        h = rng.uniform(7.5, 9.5) + min(2.0, 0.15 * depth)
+        h = rng.uniform(6.8, 8.6) + min(2.0, 0.15 * depth)
         z0 = H(X, Y)
         lean = 1.0 if depth < 2.5 else 0.0                       # at the edge they lean out over the light
         bole(X, Y, z0, z0 + h - 0.9 * r, 0.32, 0.2)
         crown(X, Y - lean, z0 + h, r, m if rng.random() < 0.75 else rng.randrange(len(CANOPY)))
 for _ in range(6000):                                             # and the gaps between the clumps filled
     X, Y = rng.uniform(-19.0, 12.0), rng.uniform(-6.0, 19.0)
-    r = rng.uniform(2.4, 3.2)
-    if len(TREES) > 60 or not in_forest(X, Y, 0.3) or PL.r(X, Y) + 1.15 * r > PL.reach - 0.4 \
+    r = rng.uniform(2.8, 3.6)
+    if len(TREES) > 85 or not in_forest(X, Y, 0.3) or PL.r(X, Y) + 1.15 * r > PL.reach - 0.4 \
             or any(math.hypot(X - tx, Y - ty) < 0.75 * (r + tr) for tx, ty, tr in TREES):
         continue
     TREES.append((X, Y, r))
     near = min(clumps, key=lambda c: math.hypot(X - c[0], Y - c[1]))
-    h = rng.uniform(7.0, 9.0) + min(2.0, 0.15 * (Y - shore(X) - edge_e(X)))
+    h = rng.uniform(6.5, 8.2) + min(2.0, 0.15 * (Y - shore(X) - edge_e(X)))
     z0 = H(X, Y)
     bole(X, Y, z0, z0 + h - 0.9 * r, 0.3, 0.2)
     crown(X, Y, z0 + h, r, near[2])
@@ -595,10 +597,10 @@ for n, (mat_, blobs) in enumerate(zip(CANOPY, crowns)):
 thicket = []
 for _ in range(8000):                                             # the thicket along the forest's edge, in mounds
     X = rng.uniform(-19.5, 10.0)
-    e = edge_e(X) + rng.uniform(-0.6, 2.2)
+    e = edge_e(X) + rng.uniform(-0.6, 2.2) if rng.random() < 0.6 else edge_e(X) + rng.uniform(2.2, 14.0)   # thick at the edge, and under the crowns
     Y = shore(X) + e
-    r = rng.uniform(1.1, 1.7)
-    if len(thicket) > 90 or PL.r(X, Y) + r > PL.reach - 0.3 or grid(CD, X, Y, 99.0) < 2.6 or noise.noise((X / 4.0, 0.5, 13.0)) < -0.25 \
+    r = rng.uniform(1.2, 1.9)
+    if len(thicket) > 170 or PL.r(X, Y) + r > PL.reach - 0.3 or grid(CD, X, Y, 99.0) < 2.6 or lagoon(X, Y) > -0.3 or savanna(X - 1.0, Y) or noise.noise((X / 4.0, 0.5, 13.0)) < -0.25 \
             or any(math.hypot(X - ex, Y - ey) < 2.4 * sc for ex, ey, _, sc, _, _ in ELEPHANTS[2:]) \
             or any(math.hypot(X - tx, Y - ty) < 0.8 * (r + tr) for tx, ty, tr in thicket):
         continue

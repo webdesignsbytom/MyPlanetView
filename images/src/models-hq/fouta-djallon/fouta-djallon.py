@@ -625,7 +625,7 @@ for _ in range(900):                                # low trees on the plateau, 
     if len(TOP) >= 75:
         break
 LEDGE_BUSH = []
-for x, y, z, n in LEDGE_SPOTS[::23]:
+for x, y, z, _ in LEDGE_SPOTS[::23]:
     if all(math.hypot(x - bx, y - by) > 1.2 for bx, by, *_ in LEDGE_BUSH):
         LEDGE_BUSH.append((x, y, z + 0.25, rng.uniform(0.3, 0.5), 0.8))
 crowns('fjWoodA', '#3d6a2e', '#467534', WOOD_A)

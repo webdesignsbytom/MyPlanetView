@@ -7,8 +7,8 @@
 # its valley to the front of the base; the ochre dirt road along the front, the viewpoint beside it with its
 # railing, visitors and a parked car, a little bridge where it crosses the stream; an oil-palm plantation on
 # the right and the plantation house (roça) in its yard by the road, with its veranda and its tin roof.
-# The ground is one piece with the base (ground_tile), level with the rim all round: its side cut flat and
-# matte through the stream where it leaves the base, and through dark soil over red laterite.
+# The ground is one piece with the base (ground_tile), level with the rim all round, its own surface wrapping
+# over the rounded edge and down the side to the wooden band.
 # Run: blender -b --factory-startup -P pico-cao-grande.py -- pico-cao-grande-1024.png 1024 pico-cao-grande.blend [samples]
 import os, sys, math, random
 sys.dont_write_bytecode = True
@@ -86,10 +86,7 @@ M['pcRoad'] = material('pcRoad', '#b08a55', 0.95, vary='#a68150', vary_scale=60,
 mix_in(M['pcRoad'], ranged(M['pcRoad'], noise(M['pcRoad'], 1.5), 0.55, 0.7, 0.4), '#9b7848')
 M['pcYard'] = material('pcYard', '#a38763', 0.95, vary='#9a7f5c', vary_scale=60, bump=0.5, bump_scale=700)
 M['pcWater'] = material('pcWater', '#5d7a6c', 0.3, vary='#668476', vary_scale=8, bump=0.05, bump_scale=60)
-M['pcWaterCut'] = material('pcWaterCut', '#4a6357', 0.6)
 M['pcMud'] = material('pcMud', '#6f5f45', 0.95, vary='#665740', vary_scale=40, bump=0.6, bump_scale=400)
-M['pcSoil'] = material('pcSoil', '#5e4a36', 0.95, vary='#544230', vary_scale=30, bump=0.8, bump_scale=400)
-M['pcBed'] = material('pcBed', '#8a6a48', 0.9, vary='#806243', vary_scale=10, bump=0.6, bump_scale=300)
 M['pcStone'] = material('pcStone', '#857d72', 0.9, vary='#7b7368', vary_scale=40, bump=0.8, bump_scale=500)
 M['pcShade'] = material('pcShade', '#2b2622', 0.8)
 M['pcBeans'] = material('pcBeans', '#6b4a35', 0.9, vary='#5f412e', vary_scale=200, bump=0.8, bump_scale=1500)
@@ -172,17 +169,8 @@ def pick(z, nz, x, y):
     return 0
 
 
-def side(z, x, y):
-    """The stream where it leaves the base, cut flat and matte; dark soil over red laterite, the line between them wavering."""
-    x, y = x / S + PL.ox, y / S + PL.oy
-    top = height(x, y) * S
-    if seg_d(x, y, STREAM) < 1.8 and z > top - 0.9 * S:
-        return 8
-    return 6 if z > top - (1.0 + 0.3 * nz2(x, y, 0.05, 6.0)) * S else 7
-
-
-land = ground_tile(world_h, [M['pcFloor'], M['pcGrass'], M['pcRoad'], M['pcYard'], M['pcWater'], M['pcMud'], M['pcSoil'], M['pcBed'], M['pcWaterCut']],
-                   pick, rings=320, segs=960, side=side, side_rows=12)
+land = ground_tile(world_h, [M['pcFloor'], M['pcGrass'], M['pcRoad'], M['pcYard'], M['pcWater'], M['pcMud']],
+                   pick, rings=320, segs=960)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 LIMBS = {}

@@ -24,7 +24,7 @@ from parts import *
 setup(base=False)
 rng = random.Random(1882)
 OX, OY = 5.0, 35.0
-PL = Plan(0.01299, origin=(OX, OY))
+PL = Plan(0.01494, origin=(OX, OY))
 S = PL.S
 REACH = PL.reach
 K = Kit(PL)
@@ -60,7 +60,7 @@ FRUIT = ('fruitO', 'fruitY', 'fruitR', 'fruitG', 'fruitP')
 # ------------------------------------------------------------------ the ground: streets, pavements, the plaça and its pond, the courtyards
 HB, CB, PITCH = 56.65, 14.14, 133.3                            # the Eixample's half block, its chamfer, block to block
 BC, PC = (0.0, 50.0), (0.0, 50.0 - PITCH)                      # the basilica's block, the Plaça de Gaudí's
-POND_C, POND_R = (-10.0, -55.0), (26.0, 12.0)
+POND_C, POND_R = (-8.0, -46.0), (22.0, 9.5)
 
 
 def in_block(x, y, c, inset=0.0):
@@ -87,7 +87,7 @@ def fits(poly, margin):
 
 
 def ground(x, y):
-    return 0.4 if in_pond(x, y) else 1.0
+    return -0.6 if in_pond(x, y) else 0.0
 
 
 GROUND_MATS = [material('sfAsphalt', '#605f60', 0.9, vary='#585758', vary_scale=200),
@@ -417,7 +417,7 @@ for poly, nx, ny in LOTS:
 
 # ------------------------------------------------------------------ the pond's kerb; the trees: the plaça's groves, the courtyards', the streets' plane trees
 POND = [(POND_C[0] + POND_R[0] * math.cos(2.0 * math.pi * k / 40), POND_C[1] + POND_R[1] * math.sin(2.0 * math.pi * k / 40)) for k in range(40)]
-K.band('kerb', POND, 0.3, 1.25, 0.8)
+K.band('kerb', POND, -0.7, 0.35, 0.8)
 TREES = []
 
 
@@ -426,11 +426,11 @@ def plant(x, y, h, gap):
         TREES.append((x, y, h))
 
 
-for gx, gy, n in ((32.0, -40.0, 9), (38.0, -62.0, 7), (-46.0, -38.0, 7), (-42.0, -60.0, 5), (14.0, -72.0, 4), (-30.0, -34.0, 4)):
-    for _ in range(n * 8):
-        x, y = gx + rng.uniform(-11.0, 11.0), gy + rng.uniform(-8.0, 8.0)
+for gx, gy, n in ((34.0, -40.0, 10), (36.0, -56.0, 7), (-42.0, -38.0, 8), (-40.0, -54.0, 6), (14.0, -56.0, 4), (-22.0, -34.0, 4)):
+    for _ in range(n * 10):
+        x, y = gx + rng.uniform(-10.0, 10.0), gy + rng.uniform(-7.0, 7.0)
         if in_block(x, y, PC, 6.0) and math.hypot((x - POND_C[0]) / (POND_R[0] + 5.0), (y - POND_C[1]) / (POND_R[1] + 5.0)) > 1.0:
-            plant(x, y, rng.uniform(11.0, 14.0), 4.6)
+            plant(x, y, rng.uniform(11.0, 14.0), 3.6)
 for c in BLOCKS:                                                                        # the courtyards' sheds and trees
     sheds = 0
     for _ in range(30):
@@ -461,16 +461,16 @@ for (ax, ay), (bx, by) in STREETS:                                              
             t += 30.0
         else:
             t += 16.0
-for half, (name, colour, vary) in enumerate((('sfTreesA', '#5f8a3e', '#6b9646'), ('sfTreesB', '#4e7a36', '#5a863e'))):
+for half, (name, colour, vary) in enumerate((('sfTreesA', '#557f3a', '#5f8a40'), ('sfTreesB', '#46703a', '#4f7a40'))):
     mb = bpy.data.metaballs.new(name)
     mb.resolution = mb.render_resolution = 0.0022
     for x, y, h in TREES[half::2]:
-        K.box('trunk', x - 0.3, y - 0.3, x + 0.3, y + 0.3, 1.0, 1.0 + h * 0.5)
-        for _ in range(3):
+        K.box('trunk', x - 0.3, y - 0.3, x + 0.3, y + 0.3, -0.1, h * 0.5)
+        for _ in range(4):                                                              # lobes running into the neighbours': a canopy, not lollipops
             el = mb.elements.new(type='ELLIPSOID')
-            el.co = PL.p(x + rng.uniform(-1.2, 1.2), y + rng.uniform(-1.2, 1.2), 1.0 + h * rng.uniform(0.62, 0.78))
-            el.radius = 1.6 * h * 0.3 * S
-            el.size_z = 0.8
+            el.co = PL.p(x + rng.uniform(-1.8, 1.8), y + rng.uniform(-1.8, 1.8), h * rng.uniform(0.6, 0.8))
+            el.radius = 1.6 * h * rng.uniform(0.24, 0.3) * S
+            el.size_z = 0.7
     mb.materials.append(material(name, colour, 0.85, vary=vary, vary_scale=300, bump=0.6, bump_scale=2000, emission=(colour, 0.12)))
     bpy.context.collection.objects.link(bpy.data.objects.new(name, mb))
 
@@ -478,17 +478,17 @@ for half, (name, colour, vary) in enumerate((('sfTreesA', '#5f8a3e', '#6b9646'),
 K.build(MATS_K, 'sf')
 spots = []
 for _ in range(110):                                                                    # before the Nativity façade
-    spots.append((rng.uniform(-21.0, 33.0), rng.uniform(-5.5, 2.6), 1.0))
+    spots.append((rng.uniform(-21.0, 33.0), rng.uniform(-5.5, 2.6)))
 for _ in range(400):                                                                    # in the plaça, round the pond
     x, y = rng.uniform(-56.0, 56.0), rng.uniform(-80.0, -27.0)
     if not in_pond(x, y) and in_block(x, y, PC, 2.0) and PL.r(x, y) < REACH - 6.0 and not any(math.hypot(x - tx, y - ty) < 2.0 for tx, ty, _ in TREES):
-        spots.append((x, y, 1.0))
+        spots.append((x, y))
     if len(spots) >= 220:
         break
 for _ in range(60):                                                                     # on the pavements
     x, y = rng.uniform(-60.0, 70.0), rng.choice((rng.uniform(-10.0, -7.5), rng.uniform(-25.5, -22.0)))
     if PL.r(x, y) < REACH - 6.0:
-        spots.append((x, y, 1.0))
+        spots.append((x, y))
 K.people(spots, PL.people_scale(1.5), seed=1882)
 
 R = Matrix.Rotation(math.radians(-32.0), 4, 'Z')   # turned so the apse's side shows

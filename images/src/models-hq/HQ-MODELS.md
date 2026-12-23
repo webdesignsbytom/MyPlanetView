@@ -73,6 +73,16 @@ is for: a model is built to it once, and a request that would lower it gets a wa
   piece with its base**: `setup(base=False)` and `ground_tile()`, never `terrain()` over the turf, whose
   edge left a ring round Toledo, Uluru and the Wartburg; a river crossing the edge is the ground's own
   level surface in the water's colour (Toledo's Tagus), so it runs out over the edge and down the side.
+  **What's on top wraps round the edge** (23 Dec 2026, the user's rule: "you're putting these stone rims
+  on everything, like we've cut a circle out of the ground"): the base's side under the rounded edge is
+  the top's own colour, down to the wooden band (grass stays grass, sand sand, water water, as on the
+  Pont du Gard, the Sydney Opera House and the Taj Mahal), never a cut face of soil, earth or rock
+  layers. `hq.py` does it for every model: `ground_tile`'s side takes the top's colour (`side=` is no
+  longer used; similar colours on the edge are made one by `even_cut`, so no blocky segments), and
+  `raise_rim`'s side takes the ground's top colour, not its cut face's. A glossy top (water) wears a
+  matte twin of itself over the edge (`matte_twin`), so the rim shows no shine or light band. Where a
+  water body or ice lies on a `ground_tile`'s seabed, `side_as={seabed: water}` makes the edge wear the
+  water's colour, not the seabed's.
 - **Checked before showing.** A preview at 700 px, a look at it against this list, the black pixels
   counted (two surfaces on each other render black), then the final render.
 - **Warning.** If a request would lower any of this (quicker, fewer credits, simpler, less detail),

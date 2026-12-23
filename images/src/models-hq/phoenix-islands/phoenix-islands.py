@@ -274,8 +274,8 @@ def pick(z, nz, x, y):
 
 
 ground = ground_tile(lambda x, y: H(x / S, y / S) * S,
-                     [M['phLagoonBed'], M['phSand'], M['phWet'], M['phFlat'], M['phLitter'], M['phCoralBed'], M['phDeep']],
-                     pick, rings=280, segs=880)
+                     [M['phLagoonBed'], M['phSand'], M['phWet'], M['phFlat'], M['phLitter'], M['phCoralBed'], M['phDeep'], M['phWaterCut']],
+                     pick, rings=280, segs=880, side_as={0: 7, 3: 7, 5: 7, 6: 7})   # under water the edge wears the water's colour
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 

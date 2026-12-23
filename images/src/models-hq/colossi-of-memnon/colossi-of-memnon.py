@@ -133,17 +133,8 @@ def pick(z, nz, x, y):
     return 0
 
 
-def side(z, x, y):
-    """The base's edge: the rounded top in the ground's own paint, the cut below it each ground's own
-    colour, the field's a plain green (its crop rows would stripe the cut)."""
-    k = pick(z, 1.0, x, y)
-    if z > ground(x / S + PL.ox, y / S + PL.oy) * S - 0.0115:
-        return k
-    return 5 if k == 0 else k
-
-
 NAMES = ['cmField', 'cmSand', 'cmRoad', 'cmDig', 'cmBund', 'cmFieldCut']
-land = ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S, [M[n] for n in NAMES], pick, rings=300, segs=900, side=side)
+land = ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S, [M[n] for n in NAMES], pick, rings=300, segs=900, side_as={0: 5})     # the field's edge and side a plain green: its crop rows would stripe them
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 rnd = random.Random(1350)

@@ -24,12 +24,12 @@ S = PL.S
 K = Kit(PL)
 
 # ------------------------------------------------------------------ materials
-M['fkGrass'] = material('fkGrass', '#72a046', 0.92, vary='#7eaa4f', vary_scale=1.0 / (6.0 * S), bump=0.3, bump_scale=1.0 / (0.1 * S))
-M['fkBank'] = material('fkBank', '#5f8f3b', 0.92, vary='#6a9a42', vary_scale=1.0 / (4.0 * S), bump=0.5, bump_scale=1.0 / (0.12 * S))
+M['fkGrass'] = material('fkGrass', '#7aa94c', 0.92, vary='#84b155', vary_scale=1.0 / (6.0 * S), bump=0.3, bump_scale=1.0 / (0.1 * S))
+M['fkBank'] = material('fkBank', '#4f7a31', 0.92, vary='#5c8838', vary_scale=1.0 / (3.0 * S), bump=0.6, bump_scale=1.0 / (0.12 * S))
 M['fkTrack'] = material('fkTrack', '#b29c74', 0.95, vary='#a28c66', vary_scale=1.0 / (1.5 * S), bump=0.3, bump_scale=1.0 / (0.06 * S))
 M['fkPlank'] = boarded(material('fkPlank', '#4f3a2b', 0.8, vary='#45322a', vary_scale=1.0 / (2.0 * S)), 0.32 * S, strength=0.3, gap=0.35)
 M['fkTimber'] = material('fkTimber', '#76573c', 0.8, vary='#664a33', vary_scale=1.0 / (0.8 * S))
-M['fkShingle'] = cavity(banded(material('fkShingle', '#857b6c', 0.85, vary='#73695c', vary_scale=1.0 / (2.5 * S), bump=0.3, bump_scale=1.0 / (0.05 * S)),
+M['fkShingle'] = cavity(banded(material('fkShingle', '#8f7457', 0.85, vary='#7c634a', vary_scale=1.0 / (2.5 * S), bump=0.3, bump_scale=1.0 / (0.05 * S)),
                                'Z', 0.628 / (0.42 * S), strength=0.45), 0.02, 0.5)
 M['fkRidge'] = material('fkRidge', '#5e4a38', 0.8)
 M['fkDoor'] = material('fkDoor', '#2c2119', 0.85)
@@ -37,7 +37,7 @@ M['fkDeckX'] = banded(material('fkDeckX', '#a5865e', 0.85, vary='#937552', vary_
 M['fkDeckY'] = banded(material('fkDeckY', '#a5865e', 0.85, vary='#937552', vary_scale=1.0 / (1.0 * S)), 'Y', 0.628 / (0.45 * S), strength=0.5)
 
 # ------------------------------------------------------------------ the ground: the rampart and its gates
-CREST, HALF, HIGH = 68.0, 6.6, 3.9
+CREST, HALF, HIGH = 68.0, 7.0, 5.0
 GATES = [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0)]
 PASS = 2.9                                                            # the passage's half-width
 
@@ -62,7 +62,7 @@ def height_m(x, y):
 
 
 def pick(z, nzv, x, y):
-    if z / S > 0.35:
+    if z / S > 0.3:
         return 1
     r = math.hypot(x, y) / S
     return 2 if 58.5 < r < 61.0 else 0
@@ -94,20 +94,20 @@ def rot(cx, cy, ang):
 for gx, gy in GATES:
     lx, ly = -gy, gx                                                  # across the passage
     for sgn in (-1.0, 1.0):
-        prof = [(61.0, -0.2), (75.2, -0.2)] + [(r, bank(r) + 0.5) for r in [75.2 - 0.6 * k for k in range(24)] + [61.0]]
+        prof = [(60.8, -0.2), (75.2, -0.2)] + [(r, bank(r) + 0.5) for r in [75.2 - 0.6 * k for k in range(24)] + [60.8]]
         K.side_prism('plank', sgn * (PASS + 0.15) * lx, sgn * (PASS + 0.15) * ly, gx, gy, 0.3, prof)
         for r in (61.2, 65.0, 71.0, 74.9):                            # the posts holding the facing
             px, py = r * gx + sgn * (PASS - 0.05) * lx, r * gy + sgn * (PASS - 0.05) * ly
             K.box('timber', px - 0.22, py - 0.22, px + 0.22, py + 0.22, -0.2, bank(r) + 0.85)
     # the walkway bridging the passage at the crest, its rails
-    deck = [((64.6 * gx + s1 * 3.5 * lx), (64.6 * gy + s1 * 3.5 * ly)) for s1 in (-1.0, 1.0)]
-    deck += [((71.4 * gx + s1 * 3.5 * lx), (71.4 * gy + s1 * 3.5 * ly)) for s1 in (1.0, -1.0)]
-    K.solid('timber', deck, HIGH + 0.1, HIGH + 0.5)
-    for r in (64.8, 71.2):
-        beam('timber', (r * gx - 3.4 * lx, r * gy - 3.4 * ly, HIGH + 1.4), (r * gx + 3.4 * lx, r * gy + 3.4 * ly, HIGH + 1.4), 0.22)
+    deck = [((66.3 * gx + s1 * 4.4 * lx), (66.3 * gy + s1 * 4.4 * ly)) for s1 in (-1.0, 1.0)]
+    deck += [((69.7 * gx + s1 * 4.4 * lx), (69.7 * gy + s1 * 4.4 * ly)) for s1 in (1.0, -1.0)]
+    K.solid('timber', deck, HIGH - 0.15, HIGH + 0.3)
+    for r in (66.5, 69.5):
+        beam('timber', (r * gx - 3.4 * lx, r * gy - 3.4 * ly, HIGH + 1.2), (r * gx + 3.4 * lx, r * gy + 3.4 * ly, HIGH + 1.2), 0.22)
         for s1 in (-3.3, 0.0, 3.3):
             px, py = r * gx + s1 * lx, r * gy + s1 * ly
-            K.box('timber', px - 0.12, py - 0.12, px + 0.12, py + 0.12, HIGH + 0.4, HIGH + 1.5)
+            K.box('timber', px - 0.12, py - 0.12, px + 0.12, py + 0.12, HIGH + 0.2, HIGH + 1.3)
 
 # ------------------------------------------------------------------ the streets: timber-paved, kerbed, crossing at the middle
 ROAD = 2.4
@@ -160,12 +160,12 @@ def longhouse(hx, hy, ang, seed):
                 continue
             beam('timber', (*W(u, side * (half_w(u) + 1.0)), -0.1), (*W(u, side * (half_w(u) + 0.15)), 2.95), 0.28)
     # the roof: bowed eaves, a curved ridge, hipped ends, oak shingles in courses
-    A, EAVE, OVER = L2 + 1.2, 1.9, 1.2
+    A, EAVE, OVER = L2 + 1.2, 1.7, 1.2
     BEND = half_w(L2) + OVER
     NA, NB = 64, 22
 
     def ridge(u):
-        return 6.4 - 0.8 * (u / L2) ** 2
+        return 7.6 - 0.9 * (u / L2) ** 2
 
     def bw(u):
         return half_w(max(-L2, min(L2, u))) + OVER
@@ -251,12 +251,12 @@ def behind(x, y):
     if r < 1e-6:
         return -1.0
     radial = min(r - 76.0 * S, 1.47 - r) * 12.0
-    facing = (x * BACK[0] + y * BACK[1]) / r - 0.15
-    gate = min(abs(x), abs(y)) / S - 6.0
-    return min(radial, facing * 2.0, gate * 0.1)
+    groups = max(1.0 - math.hypot(x - gx * S, y - gy * S) / (11.0 * S) for gx, gy in GROVES)
+    return min(radial, groups)
 
 
-wood(None, behind, kind='broadleaf', size=0.05, density=1.0, cap=70, seed=980, gaps=0.45)
+GROVES = [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a, r in ((22.0, 80.0), (62.0, 80.0), (118.0, 80.0), (152.0, 80.0))]
+wood(None, behind, kind='broadleaf', size=0.052, density=1.0, cap=60, seed=980, gaps=0.2)
 
 # ------------------------------------------------------------------ people about the streets and yards
 SPOTS = []

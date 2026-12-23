@@ -227,7 +227,7 @@ land = ground_tile(lambda x, y: ground(*plan_of(x, y)) * S,
                     material('odLitter', '#5a5232', 0.95, vary='#655c38', vary_scale=60, emission=('#5a5232', 0.15)),
                     material('odEdgeGrass', '#6e8e34', 0.95, vary='#7a9a3a', vary_scale=60, bump=0.5, bump_scale=600), bed(),
                     material('odEarthCut', '#7a5238', 0.9, vary='#6c4832'), material('odTurfCut', '#5d5a32', 0.9, vary='#55522e'), WATER_CUT],
-                   pick, rings=340, segs=1150, side=side)
+                   pick, rings=340, segs=1150, side=side, side_as={4: 7})
 NV = len(land.data.vertices)
 co = np.empty(NV * 3)
 land.data.vertices.foreach_get('co', co)

@@ -53,7 +53,6 @@ def inside(u, v, margin=2.0):
 M['trCobble'] = rubble('trCobble', '#958b7c', '#6d655a', 0.32, 0.24, S, vary='#857b6d')
 M['trPave'] = material('trPave', '#c9a27a', 0.9, vary='#ba936c', vary_scale=1.0 / (0.8 * S), bump=0.3, bump_scale=1.0 / (0.15 * S))
 M['trGrass'] = material('trGrass', '#6f9a42', 0.9, vary='#5f8a38', vary_scale=1.0 / (1.5 * S), bump=0.6, bump_scale=1.0 / (0.08 * S))
-M['trCut'] = material('trCut', '#8f7658', 0.95, vary='#80684d', vary_scale=1.0 / (1.0 * S))
 M['trTrim'] = material('trTrim', '#f3efe4', 0.8, vary='#e8e2d4', vary_scale=1.0 / (1.5 * S))
 M['trPlinth'] = material('trPlinth', '#9a9286', 0.85, vary='#8c8478', vary_scale=1.0 / (0.6 * S))
 M['trWood'] = material('trWood', '#6b4a2f', 0.75, vary='#5b3d25', vary_scale=1.0 / (0.3 * S))
@@ -101,10 +100,10 @@ def kind(u, v):
     return 'cobble'
 
 
-KINDS = ['cobble', 'pave', 'grass', 'cut']
-MATS = [M['trCobble'], M['trPave'], M['trGrass'], M['trCut']]
+KINDS = ['cobble', 'pave', 'grass']
+MATS = [M['trCobble'], M['trPave'], M['trGrass']]
 ground_tile(lambda x, y: (0.15 if in_bed(*local(x / S, y / S)) else 0.0) * S, MATS, lambda z, nzv, x, y: KINDS.index(kind(*local(x / S, y / S))),
-            rings=200, segs=700, side=lambda z, x, y: KINDS.index('cut'), side_rows=3)
+            rings=200, segs=700)
 
 
 # ------------------------------------------------------------------ helpers in the plan's frame

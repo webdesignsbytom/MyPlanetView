@@ -170,17 +170,19 @@ def mbox(bm, u0, u1, v0, v1, z0, z1):
               [bm.verts.new(P(u, v, z1)) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))])
 
 
-def rev(bm, z0, prof, segs=48, lobes=0, cu=0.0, cv=0.0):
-    """A turned solid from (radius, height, lobe depth) rings about (cu, cv)."""
+def rev(bm, z0, prof, segs=48, lobes=0, cu=0.0, cv=0.0, ring=False):
+    """A turned solid from (radius, height, lobe depth) rings about (cu, cv); with ring, the profile is a
+    closed loop turned into a ring, its hole left open (no discs laid over it)."""
     rings = []
     for r, dz, a in prof:
         rings.append([bm.verts.new(P(cu + r * (1 + a * math.cos(lobes * t)) * math.cos(t), cv + r * (1 + a * math.cos(lobes * t)) * math.sin(t), z0 + dz))
                       for t in (2 * math.pi * k / segs for k in range(segs))])
-    for a_, b_ in zip(rings, rings[1:]):
+    for a_, b_ in list(zip(rings, rings[1:])) + ([(rings[-1], rings[0])] if ring else []):
         for k in range(segs):
             bm.faces.new((a_[k], a_[(k + 1) % segs], b_[(k + 1) % segs], b_[k]))
-    bm.faces.new(list(reversed(rings[0])))
-    bm.faces.new(rings[-1])
+    if not ring:
+        bm.faces.new(list(reversed(rings[0])))
+        bm.faces.new(rings[-1])
 
 
 def sector(bm, r0, r1, a0, a1, z0, z1, n=6):
@@ -302,8 +304,8 @@ JPN = [0]
 
 
 def jai_prakash(r=4.0):
-    rev(OC, 0.0, ((r + 0.6, -0.2, 0), (r + 0.6, 1.5, 0), (r - 0.05, 1.5, 0), (r - 0.05, -0.2, 0)), segs=72)
-    rev(MB, 1.5, ((r + 0.75, 0.0, 0), (r + 0.75, 0.22, 0), (r - 0.1, 0.22, 0), (r - 0.1, 0.0, 0)), segs=72)
+    rev(OC, 0.0, ((r + 0.6, -0.2, 0), (r + 0.6, 1.5, 0), (r - 0.05, 1.5, 0), (r - 0.05, -0.2, 0)), segs=72, ring=True)
+    rev(MB, 1.5, ((r + 0.75, 0.0, 0), (r + 0.75, 0.22, 0), (r - 0.1, 0.22, 0), (r - 0.1, 0.0, 0)), segs=72, ring=True)
     for j in range(0, 8, 2):                                                          # the steps up to the rim
         a = 2 * math.pi * (j + 0.5) / 8
         c, s_ = math.cos(a), math.sin(a)
@@ -333,7 +335,7 @@ def jai_prakash(r=4.0):
 # ------------------------------------------------------------------ the Ram Yantras
 def ram_yantra(phase, r=4.9):
     rev(OC, 0.0, ((r + 0.9, -0.2, 0), (r + 0.9, 0.35, 0), (0.1, 0.35, 0)), segs=72)
-    rev(MB, 0.35, ((r + 0.95, 0.0, 0), (r + 0.95, 0.06, 0), (r + 0.5, 0.06, 0), (r + 0.5, 0.0, 0)), segs=72)
+    rev(MB, 0.35, ((r + 0.95, 0.0, 0), (r + 0.95, 0.06, 0), (r + 0.5, 0.06, 0), (r + 0.5, 0.0, 0)), segs=72, ring=True)
     for j in range(12):
         a = 2 * math.pi * j / 12 + phase
         sector(OC, r - 1.0, r - 0.4, a - math.radians(7.5), a + math.radians(7.5), 0.3, 4.4)
@@ -373,8 +375,8 @@ def dhruva(phi=PHI0, L=8.0):
 
 def digamsa():
     for r0, r1, h in ((3.4, 3.8, 1.8), (2.2, 2.6, 1.8)):
-        rev(OC, 0.0, ((r1, -0.2, 0), (r1, h, 0), (r0, h, 0), (r0, -0.2, 0)), segs=64)
-        rev(MB, h, ((r1 + 0.06, 0.0, 0), (r1 + 0.06, 0.12, 0), (r0 - 0.06, 0.12, 0), (r0 - 0.06, 0.0, 0)), segs=64)
+        rev(OC, 0.0, ((r1, -0.2, 0), (r1, h, 0), (r0, h, 0), (r0, -0.2, 0)), segs=64, ring=True)
+        rev(MB, h, ((r1 + 0.06, 0.0, 0), (r1 + 0.06, 0.12, 0), (r0 - 0.06, 0.12, 0), (r0 - 0.06, 0.0, 0)), segs=64, ring=True)
     for j in range(36):
         a = 2 * math.pi * j / 36
         sector(DK, 3.45, 3.75, a - 0.012, a + 0.012, 1.9, 1.96, n=1)
@@ -466,8 +468,8 @@ angs = [a for a in np.linspace(-152.0, -28.0, 13) if abs(a + 90.0) > 4.0][:12]
 for a in angs:
     th = math.radians(a)
     x, y = 33.0 * math.cos(th), 33.0 * math.sin(th) + 2.0
-    at(x, y, th + math.pi / 2 + math.radians(rng.uniform(-28.0, 28.0)))
-    samrat(rng.uniform(0.095, 0.13), math.radians(rng.uniform(14.0, 48.0)), arches=False, kiosk=False)
+    at(x, y, th + math.pi / 2 + math.radians(rng.uniform(-14.0, 14.0)))
+    samrat(rng.uniform(0.13, 0.16), math.radians(rng.uniform(14.0, 48.0)), arches=False, kiosk=False)
     RASHI.append((x, y))
 finish('masonry', OC, M['jmOchre'], smooth_sides=False)
 finish('marble', MB, M['jmMarble'], smooth_sides=False)
@@ -579,7 +581,7 @@ def ground_picture():
 
 
 M['jmGround'] = picture('jmGround', ground_picture(), 2 * GR, rough=0.85, vary=0.07, bump=0.35)
-land = ground_tile(lambda x, y: 0.0, [M['jmGround'], M['jmSoil']], lambda z, nz, x, y: 0, rings=160, segs=480, side=1)
+land = ground_tile(lambda x, y: 0.0, [M['jmGround'], M['jmSoil']], lambda z, nz, x, y: 0, rings=160, segs=480)
 
 
 def sample(grid, x, y):
@@ -605,12 +607,13 @@ def grove(cx, cy, rad, n, cr0, cr1, ok):
         if PL.r(x, y) > PL.reach - cr - 0.8 or not ok(x, y, cr) or any(math.hypot(x - a2, y - b2) < 0.62 * (cr + r2) for a2, b2, r2 in TREES):
             continue
         TREES.append((x, y, cr))
-        h = rng.uniform(3.2, 4.4)
-        KT.solid('trunk', [(x + 0.28 * math.cos(math.pi * j / 4), y + 0.28 * math.sin(math.pi * j / 4)) for j in range(8)], -0.2, h + cr * 0.5)
+        h = rng.uniform(1.8, 2.6)
+        KT.solid('trunk', [(x + 0.3 * math.cos(math.pi * j / 4), y + 0.3 * math.sin(math.pi * j / 4)) for j in range(8)], -0.2, h + cr * 0.5)
         key = rng.choice(('jmLeaf1', 'jmLeaf1', 'jmLeaf2', 'jmLeaf3'))
         b = rng.uniform(0, 2 * math.pi)
-        CROWNS[key].append((PL.p(x, y, h + cr * 0.85), cr * S, 0.85))
-        CROWNS[key].append((PL.p(x + 0.4 * cr * math.cos(b), y + 0.4 * cr * math.sin(b), h + cr * 1.2), 0.72 * cr * S, 0.85))
+        CROWNS[key].append((PL.p(x, y, h + cr * 0.8), cr * S, 0.8))
+        CROWNS[key].append((PL.p(x + 0.45 * cr * math.cos(b), y + 0.45 * cr * math.sin(b), h + cr * 1.05), 0.75 * cr * S, 0.85))
+        CROWNS[key].append((PL.p(x - 0.4 * cr * math.cos(b + 0.9), y - 0.4 * cr * math.sin(b + 0.9), h + cr * 0.95), 0.68 * cr * S, 0.85))
         n -= 1
 
 
@@ -618,7 +621,7 @@ lawn_ok = lambda x, y, cr: sample(BED, x, y) > 1.5 and sample(PAVED, x, y) > cr 
 for cx, cy, rad, n in ((-38.0, 12.0, 5.0, 4), (-33.0, 24.0, 5.0, 4), (-40.0, -22.0, 3.0, 2), (38.0, 12.0, 4.0, 3), (40.0, -18.0, 3.0, 2),
                        (-26.0, 32.0, 4.0, 3), (24.0, 31.0, 5.0, 4), (33.0, 26.0, 3.0, 2), (-8.0, 22.0, 3.0, 2), (-30.0, -24.0, 2.0, 1),
                        (30.0, -25.0, 2.0, 1)):
-    grove(cx, cy, rad, n, 2.4, 3.4, lawn_ok)
+    grove(cx, cy, rad, n + 1, 2.6, 3.8, lawn_ok)
 for cx, cy, rad, n in ((-14.0, 41.0, 4.0, 3), (8.0, 41.0, 4.0, 3), (-2.0, 43.0, 2.0, 1), (17.0, 39.5, 2.0, 1), (-21.0, 39.0, 2.0, 1)):
     grove(cx, cy, rad, n, 2.6, 3.4, lambda x, y, cr: y > WY + 1.0 + cr * 0.5)
 for key, blobs in CROWNS.items():

@@ -131,6 +131,7 @@ None of these holds the launch up: each has a default in the code.
 None of these is agreed or scheduled.
 
 **The map's look**
+- After the promo photos, put the map's own country colours back: `node scripts/swap-country-colours.mjs classic` (in `client/`). The site wears "promo" (05f, the user's pick) only for the photos (23 Dec 2026, the user: "we dont want it on the site for real yet").
 - Quick colour options for the map's countries: Scandi soft and Sunset first, picked in one press (FEATURE-PLAN.md "Quick colour options for the map's countries"; pictures in `Design Files/MyPlanetView/Quick map colours/`).
 
 **Selling and keeping members**

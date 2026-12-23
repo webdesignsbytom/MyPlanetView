@@ -599,7 +599,8 @@ def paint_rim(ob, by_degree, flat_only):
     return changed
 
 
-RIM_RAISE_MAX = 1.2    # the most the rim rises to meet a ground laid on the base (a quay, a raised square, a cliff)
+RIM_RAISE_MAX = 0.012  # the most the rim rises to meet a ground laid on the base: a hair, so the coloured side band stays the
+                       # wood's height (23 Dec 2026, the user's rule); anything higher comes down inside the rim in the model
 
 
 def raise_rim(turf, by_degree):
@@ -1297,6 +1298,19 @@ def ground_tile(height, mats, pick, rings=300, segs=900, side=None, side_rows=1,
     0 at the edge for the usual rim's depth."""
     cylinder('plinth', M['wood'], PLINTH_R, TURF, (0, 0, G - 2 * TURF), segs=128, bevel=0.01)
     rin = PLINTH_R - 0.01
+    given = height
+
+    def height(x, y):
+        """The ground brought down to the turf's top at the edge (23 Dec 2026, the user's rule: the coloured
+        side band is the wood's height, never taller): ground above G comes down over a band inside the
+        rim, wider the higher it stands; ground below G (a river running off the edge) is left alone."""
+        h = given(x, y)
+        if h <= 0.0:
+            return h
+        band = min(max(1.2 * h, 0.04), 0.3)
+        t = min(1.0, max(0.0, (rin - math.hypot(x, y)) / band))
+        return h * t * t * (3 - 2 * t)
+
     bm = bmesh.new()
     centre = bm.verts.new((0, 0, G + height(0.0, 0.0)))
     ringv = []

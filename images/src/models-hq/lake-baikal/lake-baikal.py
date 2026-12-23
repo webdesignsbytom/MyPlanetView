@@ -152,7 +152,6 @@ M['bkBeach'] = material('bkBeach', '#a2957a', 0.9, vary='#8f8468', vary_scale=20
 M['bkSnow'] = material('bkSnow', '#edf2f6', 0.55, vary='#dde6ee', vary_scale=20, bump=0.3, bump_scale=200, sss=0.1)
 M['bkSteppe'] = material('bkSteppe', '#8c7a55', 0.95, vary='#7a6a4a', vary_scale=60, bump=0.6, bump_scale=500)
 mix_in(M['bkSteppe'], ranged(M['bkSteppe'], noise(M['bkSteppe'], 3.0), 0.55, 0.7, 0.5), '#a69468')
-M['bkSide'] = material('bkSide', '#8a6e48', 0.95, vary='#7d6342', vary_scale=20)
 M['bkMarble'] = marble()
 M['bkCrack'] = material('bkCrack', '#eaf6f9', 0.4, emission=('#e6f6fa', 0.25))
 M['bkCrack'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = 0.4
@@ -203,17 +202,9 @@ def pick(z, nz, x, y):
     return 1 if t < 2.5 else 3
 
 
-def side(z, x, y):
-    """The rim: under the ice one matte cut in the ice's own colour, so the ice runs flush over the edge; under the
-    shore the rounded edge in the ground's own paint and the cut below it in soil."""
-    if y / S + PL.oy < shore_y(x / S + PL.ox):
-        return 5
-    return pick(z, 1.0, x, y) if math.hypot(x, y) < PLINTH_R - 1e-4 else 4
-
-
-M['bkIceCut'] = material('bkIceCut', '#2a6c84', 0.9, vary='#286782', vary_scale=20)
-land = ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S, [M['bkFloor'], M['bkBeach'], M['bkSnow'], M['bkSteppe'], M['bkSide'],
-                                                                         M['bkIceCut']], pick, rings=300, segs=900, side=side)
+M['bkIceCut'] = material('bkIceCut', '#2a6c84', 0.9, vary='#286782', vary_scale=20)    # the ice's look, matte, over the edge
+land = ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S, [M['bkFloor'], M['bkBeach'], M['bkSnow'], M['bkSteppe'], M['bkIceCut']],
+                   pick, rings=300, segs=900, side_as={0: 4})    # the lake floor's edge wears the ice's colour, so the ice runs flush over it
 land.data.attributes.new('deep', 'FLOAT', 'POINT').data.foreach_set('value', [deep(v.co.x / S + PL.ox, v.co.y / S + PL.oy) for v in land.data.vertices])
 K = Kit(PL)
 EDGE = [(x, shore_y(x) + 0.3) for x in [-60.0 + 0.75 * k for k in range(161)]]

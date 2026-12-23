@@ -240,7 +240,7 @@ land = ground_tile(lambda x, y: ground(*plan_of(x, y)) * S,
                     material('kiTrack', '#a8724a', 0.95, vary='#9a6842', vary_scale=60, bump=0.4, bump_scale=800),
                     material('kiBank', '#8a6a48', 0.9, vary='#7c5e40', vary_scale=60), bed(),
                     material('kiEarthCut', '#9a6040', 0.9, vary='#8a563a'), material('kiTurfCut', '#8e7448', 0.9, vary='#806842'), SEA_CUT, RIVER_CUT],
-                   pick, rings=340, segs=1150, side=side)
+                   pick, rings=340, segs=1150, side=side, side_as={4: 7})
 NV = len(land.data.vertices)
 co = np.empty(NV * 3)
 land.data.vertices.foreach_get('co', co)

@@ -268,7 +268,8 @@ def H(s, d):
         for dc, half in ((-27.0 + 5.0 * math.sin(s / 14.0) + 3.0 * nz(s * 0.05, 1.0, 8.5), 9.0), (3.0 + 3.0 * math.sin(s / 11.0 + 1.0), 5.0)):
             bed = min(bed, (BED + 0.2) * (1.0 - smooth(abs(d - dc) / half)))   # the channels, deep blue-green
         bed = min(bed, -0.15 - 0.05 * smooth(-e / 3.0))
-        return max(bed + island(s, d), headland(s, d) - 0.3)
+        hl = headland(s, d)                                            # the headland's cliff rising out of the water
+        return max(bed + island(s, d), hl - 4.0 * (1.0 - smooth(hl)))
     return max(-0.3 + 1.6 * smooth(e / 12.0) + 0.1 * nz(s * 0.2, d * 0.2, 2.5)
                + dunes(s, d) * smooth((e - 7.0) / 12.0) * rim_fall(s, d) * camp_flat(s, d), headland(s, d))
 
