@@ -18,14 +18,14 @@ from scenery import wood
 
 setup()
 rng = random.Random(1752)
-PL = Plan(1.494 / 35.0)
+PL = Plan(1.494 / 36.0)
 S = PL.S
 K = Kit(PL)
 
 AL = math.radians(14.0)
 AX, AY = math.sin(AL), math.cos(AL)
 PX, PY = -math.cos(AL), math.sin(AL)                                  # +v the west side the camera sees
-U0 = 17.0
+U0 = 18.0
 
 
 def P2(u, v):
@@ -72,7 +72,7 @@ def roof_z(v):
 
 
 # ------------------------------------------------------------------ the ground: paths of red earth across the lawn
-PATHS = [[(-40.0, 0.0), (FRONT - 1.0, 0.0)], [(-14.0, -30.0), (-14.0, 30.0)], [(FRONT - 1.0, -21.0), (FRONT - 1.0, 21.0)]]
+PATHS = [[(-40.0, 0.0), (FRONT - 1.0, 0.0)], [(-12.0, -30.0), (-12.0, 30.0)], [(FRONT - 1.0, -21.0), (FRONT - 1.0, 21.0)]]
 for k, line in enumerate(PATHS):
     (ua, va), (ub, vb) = line
     w = 1.6
@@ -134,25 +134,21 @@ gprof = [(-WV, WALL_H - 0.1), (WV, WALL_H - 0.1), (WV, roof_z(WV) - 0.3), (0.0, 
 add_prism(bm, [bm.verts.new(PL.p(*P2(L0 - 0.01, v), z)) for v, z in gprof], [bm.verts.new(PL.p(*P2(L0 + 0.6, v), z)) for v, z in gprof])
 for sv in (-1.0, 1.0):
     slope('tile', FRONT, L1 + 1.6, sv * (GV + 0.8), 0.0)
-K.prism_x('tile', 0.0, 0.0, [])  if False else None
 # the ridge
 bmr = K.bm('tile')
 add_prism(bmr, [bmr.verts.new(PL.p(*P2(FRONT, v), z)) for v, z in ((-0.35, RIDGE - 0.1), (0.35, RIDGE - 0.1), (0.0, RIDGE + 0.35))],
           [bmr.verts.new(PL.p(*P2(L1 + 1.6, v), z)) for v, z in ((-0.35, RIDGE - 0.1), (0.35, RIDGE - 0.1), (0.0, RIDGE + 0.35))])
 # the barge boards along the front gable of the porch roof
 for sv in (-1.0, 1.0):
-    K.side_prism('wood', *P2(FRONT, sv * 0.5 * (GV + 0.8)), *N2(-1.0, 0.0), GV + 0.8, [(-0.1, 0.0), (0.3, 0.0), (0.3, 0.1), (-0.1, 0.1)])
-    beam_pts = [(FRONT - 0.05, sv * (GV + 0.8)), (FRONT - 0.05, 0.0)]
     bm2 = K.bm('wood')
     prof = [(v, roof_z(v) - 0.35) for v in (sv * (GV + 0.8), 0.0)]
     add_prism(bm2, [bm2.verts.new(PL.p(*P2(FRONT - 0.25, v), z)) for v, z in prof + [(0.0, RIDGE + 0.2), (sv * (GV + 0.8), EAVE + 0.2)]],
               [bm2.verts.new(PL.p(*P2(FRONT + 0.05, v), z)) for v, z in prof + [(0.0, RIDGE + 0.2), (sv * (GV + 0.8), EAVE + 0.2)]])
 # the porch's beam and columns across the front, the galleries' columns down the sides
-NCOL = 0
 for k in range(7):
     v = -12.0 + 4.0 * k
     column(FRONT + 0.6, v, roof_z(v) - 0.4 if abs(v) > 6.0 else EAVE + 1.2, f'colF{k}')
-K.solid('wood', rect(FRONT + 0.3, FRONT + 0.9, -GV, GV), EAVE + 0.8, EAVE + 1.2)
+K.solid('wood', rect(FRONT + 0.3, FRONT + 0.9, -8.2, 8.2), EAVE + 0.8, EAVE + 1.2)
 for sv in (-1.0, 1.0):
     for k in range(12):
         u = L0 + 1.0 + k * 3.5
@@ -213,15 +209,12 @@ for k, (cu, cv) in enumerate(((-1.0, -1.0), (1.0, 1.0), (0.0, 0.0))):
     lathe(f'bell{k}', M['sjBronze'], [(0.0, 0.0), (0.55 * S, 0.0), (0.5 * S, 0.2 * S), (0.36 * S, 0.7 * S), (0.3 * S, 1.0 * S), (0.0, 1.05 * S)], PL.p(x, y, 10.4),
           segs=14, smooth=True)
     K.box('wood', x - 0.06, y - 0.06, x + 0.06, y + 0.06, 11.4, 12.5)
-K.hip('tile', *P2(TU - 3.0, TV - 3.0), *P2(TU + 3.0, TV + 3.0), 12.85, 3.6, over=0.9) if False else None
-bmh = K.bm('tile')
-eaves = rect(TU - 4.0, TU + 4.0, TV - 4.0, TV + 4.0)
-add_prism(bmh, [bmh.verts.new(PL.p(*p, 12.8)) for p in eaves], [bmh.verts.new(PL.p(*P2(TU, TV), 16.6)) for _ in eaves])
+K.polygon_roof('tile', rect(TU - 4.0, TU + 4.0, TV - 4.0, TV + 4.0), (*P2(TU, TV), 16.6), 12.8)
 K.spire(*P2(TU, TV), 16.4, 0.12, 0.4, M['sjWood'], sides=6, finial='cross', finial_mat=M['sjWood'], name='towerCross')
 K.solid('adobe', rect(TU - 1.0, TU + 1.0, -WV - 0.1, TV + 2.9), -0.2, 3.2)                     # the wall joining it to the church
 
 # ------------------------------------------------------------------ the square: the tall cross on its steps, motacú palms, trees behind, people
-CU, CV = -14.0, 0.0
+CU, CV = -12.0, 0.0
 for k, (half, z1) in enumerate(((2.2, 0.35), (1.6, 0.7), (1.0, 1.05))):
     K.solid('step', rect(CU - half, CU + half, CV - half, CV + half), -0.1 + 0.01 * k, z1)
 x, y = P2(CU, CV)
@@ -229,7 +222,7 @@ K.box('wood', x - 0.22, y - 0.22, x + 0.22, y + 0.22, 1.0, 9.0)
 cx2, cy2 = N2(0.0, 1.0)
 K.solid('wood', [(x + cx2 * 1.8 - 0.18 * cy2, y + cy2 * 1.8 + 0.18 * cx2), (x + cx2 * 1.8 + 0.18 * cy2, y + cy2 * 1.8 - 0.18 * cx2),
                  (x - cx2 * 1.8 + 0.18 * cy2, y - cy2 * 1.8 - 0.18 * cx2), (x - cx2 * 1.8 - 0.18 * cy2, y - cy2 * 1.8 + 0.18 * cx2)], 6.9, 7.3)
-for k, (pu, pv) in enumerate(((-9.0, -18.5), (-15.0, -24.0), (-22.0, -17.0), (-9.0, 18.5), (-15.0, 24.5), (-22.0, 17.5), (-27.5, 7.0), (-27.0, -6.5))):
+for k, (pu, pv) in enumerate(((-6.0, 19.0), (-6.0, -19.0), (-2.5, 21.5), (-9.5, 16.5))):
     x, y = P2(pu, pv)
     if math.hypot(x, y) < PL.reach - 4.0:
         K.palm(x, y, rng.uniform(8.0, 10.5), name=f'palm{k}')
