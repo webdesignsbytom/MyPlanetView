@@ -122,7 +122,7 @@ def gz(x, y, r=0.0):
 # ------------------------------------------------------------------ materials
 WHALE = material('vzWhale', '#5f6668', 0.55, vary='#585f61', vary_scale=200, bump=0.3, bump_scale=600, coat=0.3)
 BLOW = material('vzBlow', '#f3f6f6', 0.9)
-BLOW.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = 0.55
+BLOW.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = 0.45
 HULL = material('vzHull', '#ebe9e3', 0.4, coat=0.3)
 BAND = material('vzHullBand', '#3d74a0', 0.4, coat=0.3)
 MOTOR = material('vzMotor', '#2a2c2f', 0.5)
@@ -186,16 +186,18 @@ def flukes(x0, y0, a, span):
 def blow(x0, y0, h):
     """The heart-shaped blow: two plumes of mist rising and spreading apart."""
     for v in (-1.0, 1.0):
-        for k in range(6):
-            t = k / 5.0
-            ball(BLOW, x0 + v * (0.15 + 0.6 * t), y0 + rng.uniform(-0.15, 0.15), ZW + 0.9 + h * t, 0.22 + 0.3 * t, (1.0, 1.0, 1.2))
+        for k in range(8):
+            t = k / 7.0
+            ball(BLOW, x0 + v * (0.15 + 0.75 * t), y0 + rng.uniform(-0.2, 0.2), ZW + 0.9 + h * t, 0.2 + 0.38 * t, (1.0, 1.0, 1.1))
 
 
-WHALES = [(-4.0, -5.0, math.radians(18.0), 14.0, 1.0, 1.1), (-0.8, -9.6, math.radians(14.0), 6.0, 0.6, 0.5), (5.5, -19.0, math.radians(-20.0), 13.0, 0.8, 0.6)]
+WHALES = [(-4.0, -5.0, math.radians(18.0), 14.0, 1.0, 1.1), (-0.8, -9.6, math.radians(14.0), 6.0, 0.6, 0.5), (5.5, -19.0, math.radians(-20.0), 13.0, 0.8, 0.6),
+          (-9.0, -19.5, math.radians(160.0), 12.0, 0.9, 0.9), (-6.5, -23.5, math.radians(165.0), 5.5, 0.55, 0.4)]
 for wx, wy, wa, wl, top, rise in WHALES:
     whale(wx, wy, wa, wl, top, rise)
 blow(*local(-4.0, -5.0, math.radians(18.0), 0.22 * 14.0, 0.0), 2.6)
 blow(*local(5.5, -19.0, math.radians(-20.0), 0.22 * 13.0, 0.0), 2.2)
+blow(*local(-9.0, -19.5, math.radians(160.0), 0.22 * 12.0, 0.0), 2.4)
 spyhop(-16.0, -12.0, math.radians(30.0), 13.0, 5.5)
 flukes(15.0, -12.0, math.radians(200.0), 4.4)
 
@@ -227,14 +229,14 @@ def panga(x, y, a, z0):
 
 
 SPOTS = []
-for (px, py, pa, n) in ((6.5, -8.0, math.radians(150.0), 6), (-12.0, 0.5, math.radians(100.0), 5)):
+for (px, py, pa, n) in ((6.5, -8.0, math.radians(150.0), 6), (-12.0, 0.5, math.radians(100.0), 5), (13.0, -19.0, math.radians(30.0), 5)):
     seat = panga(px, py, pa, ZW - 0.15)
     for k in range(n):
         SPOTS.append(seat(-1.9 + 4.2 * (k // 2) / max(1, (n - 1) // 2), 0.45 if k % 2 else -0.45) + (ZW - 0.6,))
     SPOTS.append(seat(-2.9, 0.0) + (ZW - 0.1,))
-for px in (12.0, 15.0):
-    sy = shore(px) + 1.5
-    panga(px, sy, math.radians(95.0), gz(px, sy, 2.0) + 0.35)
+for px, pa in ((11.5, 8.0), (16.5, 185.0)):
+    sy = shore(px) + 1.6
+    panga(px, sy, math.radians(pa), gz(px, sy, 2.0) + 0.35)
     land.occupy(px * S, (sy + 1.0) * S, 5.0 * S)
 
 

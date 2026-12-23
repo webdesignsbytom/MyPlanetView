@@ -29,8 +29,8 @@ def sst(a, b, x):
 # ------------------------------------------------------------------ the plan (tile units)
 ARCH = ((-0.98, 0.02), (-0.42, 0.22))             # the arch's two feet
 BUTTE = (0.62, 0.64, 0.3, 0.4)                   # the butte: centre, radius, height
-CLUSTERS = [((-0.25, 0.8), 0.32, 8, 1.0), ((0.12, 0.1), 0.3, 8, 1.0), ((-0.98, 0.62), 0.24, 5, 1.0), ((1.0, 0.05), 0.26, 6, 0.9),
-            ((-1.0, -0.62), 0.24, 5, 0.75), ((-0.15, -0.72), 0.3, 7, 0.7), ((0.72, -0.78), 0.26, 6, 0.7)]   # centre, spread, count, height
+CLUSTERS = [((-0.25, 0.8), 0.32, 8, 1.0), ((0.12, 0.1), 0.3, 8, 1.0), ((-0.98, 0.62), 0.24, 5, 1.0), ((1.0, 0.05), 0.28, 8, 0.9),
+            ((-1.0, -0.62), 0.24, 5, 0.75), ((-0.15, -0.72), 0.3, 7, 0.7), ((0.72, -0.78), 0.3, 8, 0.7)]   # centre, spread, count, height
 
 
 def dunes(x, y):
@@ -73,7 +73,8 @@ def rock(cx, cy, r, h, seed, kind='pillar'):
     n = 48 if kind != 'butte' else 84
     rows = 30 if kind != 'butte' else 30
     z0 = G + land.ground(cx, cy, r) - 0.02
-    flutes = rng.randint(5, 9) if kind != 'butte' else 15
+    flutes = rng.randint(6, 11) if kind != 'butte' else 24
+    bedding = 0.5 if kind == 'butte' else 1.0
     ph = rng.uniform(0, 6.28)
 
     def prof(u):
@@ -89,10 +90,10 @@ def rock(cx, cy, r, h, seed, kind='pillar'):
         z = z0 + h * u
         def rad(th, c, s, u=u):
             lump = 1.0 + 0.16 * nz(c * 1.4 + seed, s * 1.4, u * 1.5) + 0.07 * nz(c * 3.0, s * 3.0 + seed, u * 3.0)
-            flute = 0.15 * (1.0 - abs(math.sin(flutes * th / 2 + ph + 0.4 * nz(c, s, u * 2.0 + seed))) ** 0.4)
-            ub = u * 6.0 + 0.35 * nz(c * 1.5, s * 1.5, seed + 7.0)          # the beds, tilting and wandering round the rock
+            flute = 0.2 * (1.0 - abs(math.sin(flutes * th / 2 + ph + 0.4 * nz(c, s, u * 2.0 + seed))) ** 0.4)
+            ub = u * 3.5 + 0.6 * nz(c * 1.5, s * 1.5, seed + 7.0)           # a few beds, tilting and wandering round the rock
             bed = ub - math.floor(ub)
-            ledge = 0.09 * (sst(0.0, 0.12, bed) - sst(0.8, 1.0, bed) - 0.5) * (0.5 + 0.5 * nz(c * 2.0, s * 2.0, seed + 5.0 + math.floor(ub)))
+            ledge = 0.06 * bedding * (sst(0.0, 0.1, bed) - sst(0.85, 1.0, bed) - 0.5) * max(0.0, nz(c * 2.0, s * 2.0, seed + 5.0 + math.floor(ub)) + 0.3)
             return r * prof(u) * (lump - flute + ledge)
         allrows.append(ring(cx, cy, z, rad, n, seed, u))
     for a, b in zip(allrows, allrows[1:]):
@@ -101,7 +102,7 @@ def rock(cx, cy, r, h, seed, kind='pillar'):
     top = allrows[-1]                                  # the top: rounded over, a little uneven
     zt = top[0].co.z
     inner = []
-    for f, dz in ((0.75, 0.035), (0.4, 0.05)):
+    for f, dz in ((0.82, 0.012), (0.45, 0.02)):             # a flat top, a little uneven
         if kind == 'butte':
             dz *= 0.3
         row = []
@@ -208,9 +209,9 @@ l_.new(att.outputs['Fac'], mix.inputs[2])
 rp = n_.new('ShaderNodeValToRGB')
 els = rp.color_ramp.elements
 els[0].position, els[0].color = 0.2, lin('#c98a55')
-els[1].position, els[1].color = 1.15, lin('#3e2a20')
-els.new(0.45).color = lin('#a0603a')
-els.new(0.8).color = lin('#72432c')
+els[1].position, els[1].color = 1.15, lin('#463a35')
+els.new(0.45).color = lin('#a3653f')
+els.new(0.8).color = lin('#6c4f42')
 l_.new(mix.outputs['Value'], rp.inputs['Fac'])
 l_.new(rp.outputs['Color'], n_['Principled BSDF'].inputs['Base Color'])
 ROCK = cavity(ROCK, 0.02, 0.45)
