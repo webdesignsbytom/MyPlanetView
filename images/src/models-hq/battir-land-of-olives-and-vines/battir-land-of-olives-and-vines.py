@@ -1,9 +1,9 @@
 # Battir: Land of Olives and Vines, in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres:
 # the old stone village stacked up its hillside, flat-roofed limestone houses with their small white roof
 # domes, arched windows and blue doors, the mosque with its dome and slim minaret, the Roman spring pool on
-# its terrace; below the village the dry-stone terraces curving round the hill, olive trees in groups and
-# rows of vines on them; the valley floor with its irrigated gardens and the old Jaffa-Jerusalem railway
-# running along it; people in the lanes and on the terraces.
+# its terrace; below the village the dry-stone terraces curving round the hill, an olive grove of grouped
+# clumps on them; the valley floor with its irrigated gardens and fig groups; people in the lanes and on
+# the terraces.
 # Run: blender -b --factory-startup -P battir-land-of-olives-and-vines.py -- out.png 1024 out.blend 256
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -26,19 +26,14 @@ M['btTrim'] = cavity(material('btTrim', '#c4b79c', 0.9, vary='#b9ab8f', vary_sca
 M['btLime'] = cavity(material('btLime', '#ece7dc', 0.85, vary='#e2dccf', vary_scale=10), 0.03, 0.5)
 M['btDark'] = material('btDark', '#2c2722', 0.95)
 M['btDoor'] = material('btDoor', '#3e6a86', 0.6)
-M['btDry'] = scenery_rock('btDry', '#b5a990')
+M['btDry'] = scenery_rock('btDry', '#998f6f', scale=0.03, bump=0.7)
 M['btPave'] = material('btPave', '#cbc0a8', 0.95, vary='#c0b59c', vary_scale=60, bump=0.25, bump_scale=600)
 M['btOlive'] = material('btOlive', '#7d8d59', 0.85, vary='#6f7e4e', vary_scale=30, bump=0.35, bump_scale=120)
-M['btVine'] = material('btVine', '#62783e', 0.85, vary='#566b37', vary_scale=30, bump=0.3, bump_scale=120)
 M['btWater'] = material('btWater', '#5a9ea6', 0.1)
-M['btBallast'] = material('btBallast', '#8e887d', 0.95, vary='#847e73', vary_scale=200, bump=0.4, bump_scale=900)
-M['btSleeper'] = material('btSleeper', '#5a4634', 0.85)
-M['btRail'] = material('btRail', '#55534f', 0.45, metallic=0.6)
 
 HC = (10.0, 140.0)                                    # the hill's centre, far behind: the terraces curve round it
 U0, TW, RH = 168.0, 9.0, 1.2                          # where the valley floor ends, a terrace's width, a riser's height
 VT = 2.8                                              # the village starts this many terraces up
-YRAIL = -38.0                                         # the railway along the valley floor
 
 
 def to_m(x, y):
@@ -106,7 +101,9 @@ def on_terrace(n, xm, f=0.55):
 # ------------------------------------------------------------------ the village houses
 def house(cx, cy, w, d, h, role, dome, seed):
     hr = random.Random(seed)
-    nx, ny = downslope(cx, cy)
+    dx, dy = downslope(cx, cy)
+    jit = hr.uniform(-0.14, 0.14)
+    nx, ny = dx * math.cos(jit) - dy * math.sin(jit), dx * math.sin(jit) + dy * math.cos(jit)
     tx, ty = -ny, nx
     out = [(cx + sx * tx * w / 2 + sy * nx * d / 2, cy + sx * ty * w / 2 + sy * ny * d / 2) for sx, sy in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
     zs = [hz(px, py) for px, py in out] + [hz(cx, cy)]
@@ -175,17 +172,24 @@ for j in range(-1, 9):
         if any(math.hypot(cx - hx, cy - hy) < 0.42 * (math.hypot(w, d) + hs) + 0.4 for hx, hy, hs in HOUSES):
             continue
         role = rng.choice(('stone', 'stone', 'stone2', 'stone3'))
-        h = rng.choice((3.6, 6.6, 6.6, 4.2))
+        h = rng.choice((3.6, 6.6, 6.6, 4.2, 8.4))
         house(cx, cy, w, d, h, role, rng.random() < 0.55, 100 + len(HOUSES))
         HOUSES.append((cx, cy, math.hypot(w, d)))
+        if rng.random() < 0.4:                        # a low annex beside it, set back
+            ux, uy = downslope(cx, cy)
+            side = rng.choice((-1, 1))
+            aw, ad = rng.uniform(3.5, 5.0), rng.uniform(3.0, 4.2)
+            ax = cx - uy * side * (w / 2 + aw / 2 - 0.2) - ux * rng.uniform(0.5, 1.5)
+            ay = cy + ux * side * (w / 2 + aw / 2 - 0.2) - uy * rng.uniform(0.5, 1.5)
+            if PL.r(ax, ay) + 0.6 * math.hypot(aw, ad) < REACH_M - 1.2:
+                house(ax, ay, aw, ad, rng.uniform(2.8, 3.4), rng.choice(('stone', 'stone2', 'stone3')), False, 500 + len(HOUSES))
 
-# ------------------------------------------------------------------ olives in groups and rows of vines on the terraces
-VINES = ((1, -52.0, -12.0), (0, 14.0, 52.0))         # (terrace, from x, to x) planted with vines
+# ------------------------------------------------------------------ olives in grouped clumps on the terraces
 
 
 def terrace_ok(x, y, edge=0.15):
     t = terr(x, y)
-    return 0.0 < t < VT - 0.1 and edge < t - math.floor(t) < 0.93 and math.hypot(x - PX0, y - PY0) > 7.5 and rim_blend(x, y) < 0.2
+    return 0.0 < t < VT - 0.1 and edge < t - math.floor(t) < 0.93 and math.hypot(x - PX0, y - PY0) > 7.5 and rim_blend(x, y) < 0.75
 
 
 def olive(x, y, k):
@@ -198,35 +202,20 @@ def olive(x, y, k):
 
 
 k = 0
-for n in range(0, 3):                                 # olives in clumps along each terrace, vines in short patches
-    x = -54.0 + rng.uniform(0.0, 6.0)
-    while x < 54.0:
-        vine = any(n == vn and a < x < b for vn, a, b in VINES)
-        if vine:
-            for f in (0.3, 0.5, 0.7):
-                for dx in (0.0, 2.9):
-                    px, py = on_terrace(n, x + dx, f)
-                    if terrace_ok(px, py) and PL.r(px, py) < REACH_M - 3.0:
-                        ang = math.atan2(*reversed(downslope(px, py))) + math.pi / 2
-                        z = hz(px, py)
-                        K.turned_box('vine', px, py, 2.5, 0.7, z - 0.2, z + 0.95, ang)
-            x += rng.uniform(10.0, 14.0)
-            continue
-        cnt = rng.randint(4, 7)
-        for q in range(cnt):
-            px, py = on_terrace(n, x + rng.uniform(-3.2, 3.2), rng.uniform(0.3, 0.75))
+for n in range(0, 3):                                 # olives in many grouped clumps along each terrace
+    x = -56.0 + rng.uniform(0.0, 3.0)
+    while x < 56.0:
+        for q in range(rng.randint(5, 8)):
+            px, py = on_terrace(n, x + rng.uniform(-3.4, 3.4), rng.uniform(0.28, 0.78))
             if terrace_ok(px, py, 0.2) and PL.r(px, py) < REACH_M - 3.5:
                 olive(px, py, k)
                 k += 1
-        x += rng.uniform(11.0, 16.0)
+        x += rng.uniform(7.5, 10.0)
 
-# ------------------------------------------------------------------ the valley: the railway, gardens, fig groups
-K.railway(-70.0, YRAIL, 70.0, YRAIL, M['btBallast'], sleeper='sleeper', rail='rail', gauge=1.8)
-
-
+# ------------------------------------------------------------------ the valley: gardens, fig groups
 def off_rail(x, y, r):
     xm, ym = to_m(x, y)
-    return abs(ym - YRAIL) < 4.0 + r / S or terr(xm, ym) > -0.05
+    return terr(xm, ym) > -0.05
 
 
 for (gx, gy, gr), seed in (((-22.0, -31.0, 4.5), 71), ((24.0, -30.0, 4.0), 72)):
@@ -237,7 +226,7 @@ for (gx, gy, gr), seed in (((-22.0, -31.0, 4.5), 71), ((24.0, -30.0, 4.0), 72)):
 
 def garden(x, y):
     xm, ym = to_m(x, y)
-    return 1.0 if terr(xm, ym) < -0.08 and abs(ym - YRAIL) > 3.6 else -1.0
+    return 1.0 if terr(xm, ym) < -0.08 else -1.0
 
 
 grass_drifts(land, area=garden, size=0.02, density=2.4, cap=520, seed=73, colours=('#6a8a3a', '#7a9844', '#5d7a34'))
@@ -269,7 +258,7 @@ while len(spots) < 9 and tries < 400:
 K.people(spots, PL.people_scale(exaggerate=1.5), seed=1873)
 
 K.build({'stone': M['btStone'], 'stone2': M['btStone2'], 'stone3': M['btStone3'], 'trim': M['btTrim'], 'dark': M['btDark'], 'door': M['btDoor'],
-         'water': M['btWater'], 'olive': M['btOlive'], 'vine': M['btVine'], 'sleeper': M['btSleeper'], 'rail': M['btRail']})
+         'water': M['btWater'], 'olive': M['btOlive']})
 
 R = Matrix.Rotation(math.radians(-12.0), 4, 'Z')
 for ob in list(set(bpy.data.objects) - BEFORE):

@@ -97,6 +97,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'aflaj-of-oman-falaj-daris',
+    hq: true,
+    name: 'Aflaj of Oman (Falaj Daris)',
+    latitude: 22.935,
+    longitude: 57.534,
+    maps: ['OM'],
+    landmark: 'Q66134053',
+    aspect: 2.0032,
+    size: 0.545,
+    anchor: [0.5, 0.423],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/aflaj-of-oman-falaj-daris-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/aflaj-of-oman-falaj-daris-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'agadez',
     hq: true,
     name: 'Agadez',
@@ -645,6 +661,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/appian-way-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/appian-way-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'aquileia',
+    hq: true,
+    name: 'Aquileia',
+    latitude: 45.7683,
+    longitude: 13.3675,
+    maps: ['IT'],
+    landmark: 'Q3575761',
+    aspect: 1.4947,
+    size: 0.73,
+    anchor: [0.5, 0.5703],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/aquileia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/aquileia-320.webp', import.meta.url).href,
     },
   },
   {
@@ -2920,6 +2952,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/cn-tower-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/cn-tower-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'coffee-cultural-landscape-salento',
+    hq: true,
+    name: 'Coffee Cultural Landscape (Salento)',
+    latitude: 4.6333,
+    longitude: -75.5667,
+    maps: ['CO'],
+    landmark: 'Q1576707',
+    aspect: 1.7632,
+    size: 0.619,
+    anchor: [0.5, 0.4924],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/coffee-cultural-landscape-salento-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/coffee-cultural-landscape-salento-320.webp', import.meta.url).href,
     },
   },
   {
@@ -5951,6 +5999,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'historic-centre-of-guimaraes',
+    hq: true,
+    name: 'Historic Centre of Guimarães (Castle)',
+    latitude: 41.44516,
+    longitude: -8.29084,
+    maps: ['PT'],
+    landmark: 'Q2945649',
+    aspect: 1.6658,
+    size: 0.655,
+    anchor: [0.5, 0.52],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/historic-centre-of-guimaraes-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/historic-centre-of-guimaraes-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'historic-centre-of-olinda',
     hq: true,
     name: 'Historic Centre of Olinda',
@@ -5980,6 +6044,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/historic-centre-of-sao-luis-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/historic-centre-of-sao-luis-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'historic-centre-of-zacatecas',
+    hq: true,
+    name: 'Historic Centre of Zacatecas',
+    latitude: 22.76667,
+    longitude: -102.55,
+    maps: ['MX'],
+    landmark: 'Q3848116',
+    aspect: 1.6549,
+    size: 0.66,
+    anchor: [0.5, 0.5238],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/historic-centre-of-zacatecas-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/historic-centre-of-zacatecas-320.webp', import.meta.url).href,
     },
   },
   {
@@ -9053,6 +9133,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'moravian-church-settlements',
+    hq: true,
+    name: 'Moravian Church Settlements',
+    latitude: 55.35556,
+    longitude: 9.48139,
+    maps: ['DK'],
+    landmark: 'Q128009257',
+    aspect: 1.9153,
+    size: 0.57,
+    anchor: [0.5, 0.4482],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/moravian-church-settlements-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/moravian-church-settlements-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'morelia',
     hq: true,
     name: 'Historic Centre of Morelia',
@@ -9978,6 +10074,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/omar-ali-saifuddien-mosque-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/omar-ali-saifuddien-mosque-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'ombilin-coal-mine-sawahlunto',
+    hq: true,
+    name: 'Ombilin Coal Mine, Sawahlunto',
+    latitude: -0.68333,
+    longitude: 100.767,
+    maps: ['ID'],
+    landmark: 'Q16965955',
+    aspect: 1.4912,
+    size: 0.732,
+    anchor: [0.5, 0.5708],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ombilin-coal-mine-sawahlunto-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ombilin-coal-mine-sawahlunto-320.webp', import.meta.url).href,
     },
   },
   {
@@ -12279,6 +12391,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/sangha-trinational-dzanga-ndoki-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/sangha-trinational-dzanga-ndoki-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'sansa-mountain-monasteries-tongdosa',
+    hq: true,
+    name: 'Sansa Mountain Monasteries (Tongdosa)',
+    latitude: 35.48806,
+    longitude: 129.06472,
+    maps: ['KR'],
+    landmark: 'Q491454',
+    aspect: 1.9812,
+    size: 0.551,
+    anchor: [0.5, 0.4295],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sansa-mountain-monasteries-tongdosa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sansa-mountain-monasteries-tongdosa-320.webp', import.meta.url).href,
     },
   },
   {

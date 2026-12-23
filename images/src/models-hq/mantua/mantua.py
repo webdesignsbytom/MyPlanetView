@@ -84,10 +84,10 @@ land.build(rings=340, segs=1100)
 ZC = land.z(to_tile(0.0, -MO - 6.0)[0], to_tile(0.0, -MO - 6.0)[1])
 
 # ------------------------------------------------------------------ materials
-BRICK = ashlar('mnBrick', '#bf7352', '#a86244', '#c87d5b', 0.28, 0.08, S)
-BRICK2 = ashlar('mnBrick2', '#c58260', '#ac6f50', '#ce8c69', 0.28, 0.08, S)
+BRICK = ashlar('mnBrick', '#a5694f', '#8d5a44', '#ae7359', 0.28, 0.08, S)
+BRICK2 = ashlar('mnBrick2', '#966450', '#805645', '#9f6d58', 0.28, 0.08, S)
 STONE = cavity(material('mnStone', '#d9d0bf', 0.85, vary='#cbc2b0', vary_scale=1.0 / (1.0 * S), bump=0.2, bump_scale=1.0 / (0.15 * S)), 0.02, 0.5)
-ROOF = material('mnRoof', '#b8683f', 0.7, vary='#a65c37', vary_scale=1.0 / (1.5 * S), bump=0.35, bump_scale=1.0 / (0.2 * S))
+ROOF = material('mnRoof', '#a86e52', 0.75, vary='#9a644a', vary_scale=1.0 / (1.5 * S), bump=0.35, bump_scale=1.0 / (0.2 * S))
 PAVE = material('mnCourt', '#c4bba9', 0.9, vary='#b7ae9c', vary_scale=1.0 / (1.5 * S))
 WATER = material('mnWater', '#4d8590', 0.06, vary='#457b86', vary_scale=1.0 / (6.0 * S), bump=0.05, bump_scale=1.0 / (0.6 * S))
 LEAD = material('mnLead', '#6f757a', 0.5)

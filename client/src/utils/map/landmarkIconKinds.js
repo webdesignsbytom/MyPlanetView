@@ -210,6 +210,8 @@ const OVERRIDES = Object.freeze({
   'yen-tu-vinh-nghiem-and-con-son-kiep-bac': 'temple',
   'early-christian-necropolis-of-pecs': 'cathedral',
   'silk-roads-zarafshan-karakum-corridor': 'ancient-ruins',
+  'aflaj-of-oman-falaj-daris': 'water',
+  aquileia: 'cathedral',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

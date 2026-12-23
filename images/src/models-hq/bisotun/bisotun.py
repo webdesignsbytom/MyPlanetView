@@ -68,10 +68,11 @@ class Road:
         """Nothing to lay: the road is its colour."""
 
 
-land = Land(grass=('#c2b383', '#b3a474'), earth='#a7a398')            # the steep ground in the cliff's grey, no tan seams
+land = Land(grass=('#c2b383', '#b3a474'), earth='#aaa69c')            # the steep ground in the cliff's grey, no tan seams
 land.add(Road(land))
-cliff(land, [(-1.4, 0.68), (-0.8, 0.76), (-0.2, 0.84), (0.4, 0.8), (1.0, 0.72), (1.4, 0.64)], height=0.5, seed=23,
-      colours=('#aaa69c', '#b1ada2'), talus='#a5a197', fade=0.3, back=0.35)
+ROCK = cliff(land, [(-1.4, 0.68), (-0.8, 0.76), (-0.2, 0.84), (0.4, 0.8), (1.0, 0.72), (1.4, 0.64)], height=0.5, seed=23,
+             colours=('#aaa69c',), talus='#aaa69c', fade=0.3, back=0.35)
+ROCK.R = 0.0                                        # one grey and no bed ledges: no lines across the face, the buttresses kept
 land.build()
 K = Kit(PL)
 
@@ -191,8 +192,9 @@ SPOTS += [(-3.9, -19.5, gz(-3.9, -19.5)), (-16.6, -17.2, gz(-16.6, -17.2))]
 
 # ------------------------------------------------------------------ poplars at the sides, the dry steppe's tufts
 POPLAR = ('#6b8a3e', '#7a9848', '#5f7e37')
-for k, area in enumerate(((-0.98, -0.12, 0.21), (0.98, -0.2, 0.21), (-1.08, 0.38, 0.15))):
-    wood(land, area, kind='conifer', size=0.045, cap=24, seed=61 + k, colours=POPLAR, avoid=lambda x, y, r: caravanserai(x / S, y / S, r / S))
+for k, area in enumerate(((-0.98, -0.12, 0.14), (0.98, -0.2, 0.14), (-1.08, 0.38, 0.1))):      # tight stands, no strays
+    wood(land, area, kind='conifer', size=0.045, density=2.4, edge=0.05, gaps=0.0, cap=24, seed=61 + k, colours=POPLAR,
+         avoid=lambda x, y, r: caravanserai(x / S, y / S, r / S))
 grass_drifts(land, None, size=0.032, density=1.6, cap=620, seed=64, colours=('#b3a868', '#a49a5c', '#c0b477'),
              avoid=lambda x, y, r: caravanserai(x / S, y / S, r / S))
 

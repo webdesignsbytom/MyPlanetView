@@ -83,7 +83,7 @@ class Track:
 
 land = Land(base=lambda x, y: 0.003 * nz(x, y, 1.4) + 0.0015 * nz(x, y, 5.0), grass=('#9c9a5e', '#8f9255'), earth='#9c9a5e', cut='#9c9a5e')
 crag = mountain(land, (0.0, 0.12), radius=0.9, height=0.62, seed=254, snowline=9.0, ribs=5,
-                rock=('#c9c3b5', '#c9c3b5'), scree='#c9c3b5')          # the pinnacle's top: one pale limestone, no beds
+                rock=('#b5aa95', '#ab9f8a'), scree='#b0a590')          # the pinnacle's top: warm grey-tan limestone, a faint mottle, no beds
 land.add(Track(land))
 
 # the summit: the highest ground, found on a grid
@@ -161,17 +161,17 @@ K.solid('keep', KEEP, zlo - 4.0, KTOP)
 K.band('course', KEEP, KTOP - 1.2, KTOP - 0.2, 0.3)                          # a darker course under the merlons
 K.merlons(KEEP, KTOP, closed=True, w=1.4, h=1.4, step=2.8, depth=1.1, role='keep')
 for z in (KTOP - 14.0, KTOP - 8.0):                                           # arrow slits and windows
-    K.opening('dark', -1.0, -7.5, z, 1.0, 2.6, 0.0, -1.0, 'round', 0.25)
-    K.opening('dark', -5.0, -7.5, z + 1.0, 0.5, 2.4, 0.0, -1.0, 'rect', 0.25)
-    K.opening('dark', 3.0, -7.5, z + 1.0, 0.5, 2.4, 0.0, -1.0, 'rect', 0.25)
-K.box('wall', -3.4, -8.6, 1.4, -7.3, zhi + 2.4, zhi + 3.0)                    # the raised doorway, its sill and its arch
-K.opening('dark', -1.0, -7.5, zhi + 3.0, 2.0, 3.4, 0.0, -1.0, 'round', 0.3)
-K.opening('course', -1.0, -7.5, zhi + 2.8, 2.9, 4.0, 0.0, -1.0, 'round', 0.18)
+    K.opening('dark', -1.0, -7.5, z, 1.5, 3.9, 0.0, -1.0, 'round', 0.25)
+    K.opening('dark', -5.0, -7.5, z + 1.0, 0.75, 3.6, 0.0, -1.0, 'rect', 0.25)
+    K.opening('dark', 3.0, -7.5, z + 1.0, 0.75, 3.6, 0.0, -1.0, 'rect', 0.25)
+K.box('wall', -4.6, -8.6, 2.6, -7.3, zhi + 2.4, zhi + 3.0)                    # the raised doorway, its sill and its arch
+K.opening('dark', -1.0, -7.5, zhi + 3.0, 3.0, 5.1, 0.0, -1.0, 'round', 0.3)
+K.opening('course', -1.0, -7.5, zhi + 2.8, 4.35, 6.0, 0.0, -1.0, 'round', 0.18)
 K.box('keep', 3.5, -9.5, 9.5, -3.5, zlo - 4.0, KTOP + 4.0)                     # the stair turret on its corner
 K.merlons([(3.5, -9.5), (9.5, -9.5), (9.5, -3.5), (3.5, -3.5)], KTOP + 4.0, closed=True, w=1.1, h=1.2, step=2.2, depth=0.9, role='keep')
 K.band('course', [(3.5, -9.5), (9.5, -9.5), (9.5, -3.5), (3.5, -3.5)], KTOP + 3.0, KTOP + 3.8, 0.2)
 for z in (KTOP - 10.0, KTOP - 4.0, KTOP + 0.5):
-    K.opening('dark', 6.5, -9.5, z, 0.5, 2.2, 0.0, -1.0, 'rect', 0.2)
+    K.opening('dark', 6.5, -9.5, z, 0.75, 3.3, 0.0, -1.0, 'rect', 0.2)
 PL.set()
 WALLS.append((KX, KY, 10.5, 10.5))
 

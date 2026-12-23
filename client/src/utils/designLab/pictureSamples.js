@@ -17,6 +17,18 @@ import { passportPainter } from '@/utils/travelVideos/drawPassport';
 import { passportPlan, revealPlaces, revealTimeline, slideshowPlan } from '@/utils/travelVideos/videoRules';
 import { VIDEO_LAYOUT } from '@/utils/travelVideos/videoDrawing';
 import { drawCompareMap } from '@/utils/compare/drawCompareMap';
+import {
+  TICKET_LOOK_NAMES,
+  drawTicketCompare,
+  drawTicketDesktopWallpaper,
+  drawTicketPassport,
+  drawTicketPhoneWallpaper,
+  drawTicketPostcardBack,
+  drawTicketPostcardFront,
+  drawTicketReveal,
+  drawTicketSlideshow,
+  drawTicketStory,
+} from '@/utils/designLab/pictureTicketDesigns';
 
 // ---- The samples: Charlie and Alex's map, as the share card lab has them
 const MAP_NAME = 'Charlie & Alex’s travels';
@@ -136,6 +148,11 @@ const passport = () =>
     return { painter: await passportPainter({ passport: PASSPORT, plan }), seconds: plan.seconds };
   })());
 
+// The new ticket designs (pictureTicketDesigns.js), one in each ticket: "Name · Ticket · Navy"
+const tickets = (id, name, ratio, draw, note = 'New: the share cards’ ticket.') =>
+  TICKET_LOOK_NAMES.map(({ look, name: lookName }) => ({ id: `${id}-ticket-${look}`, name: `${name} · Ticket · ${lookName}`, note, ratio, draw: () => draw(look) }));
+const COMPARE = { both: ['FR', 'IT', 'ES', 'GB'], onlyA: ['US', 'MX', 'CU'], onlyB: ['JP', 'TH', 'AU', 'NZ'] };
+
 const FRAMES = [
   ['start', 0.08, 'Near the start'],
   ['middle', 0.5, 'Halfway'],
@@ -171,6 +188,8 @@ export const PICTURE_SECTIONS = Object.freeze([
       { id: 'wallpaper-phone', name: 'Phone wallpaper', note: 'Its words kept clear of the lock screen’s clock and buttons.', ratio: '1290/2796', draw: () => posterPng({ width: 645, height: 1398, look: 'animated', wallpaper: 'phone' }) },
       { id: 'wallpaper-phone-starry', name: 'Phone wallpaper · Starry night', note: 'The same in a pictured sea.', ratio: '1290/2796', draw: () => posterPng({ width: 645, height: 1398, look: 'starry', wallpaper: 'phone' }) },
       { id: 'wallpaper-desktop', name: 'Computer wallpaper', note: 'The poster at a screen’s shape.', ratio: '16/9', draw: () => posterPng({ width: 1920, height: 1080, look: 'animated', wallpaper: 'desktop' }) },
+      ...tickets('wallpaper-phone', 'Phone wallpaper', '1290/2796', (look) => drawTicketPhoneWallpaper(look, MAP), 'New: the ticket under the lock screen’s clock, clear of its buttons.'),
+      ...tickets('wallpaper-desktop', 'Computer wallpaper', '16/9', (look) => drawTicketDesktopWallpaper(look, MAP), 'New: a landscape ticket, the numbers on its stub.'),
     ],
   },
   {
@@ -196,6 +215,8 @@ export const PICTURE_SECTIONS = Object.freeze([
         ratio: '3/2',
         draw: () => postcardSide({ ...POSTCARD, kind: 'COUNTRY', countryCode: 'JP', pictureUrl: null, style: 'vintage' }, 'front'),
       },
+      ...tickets('postcard-front', 'Postcard · front', '3/2', (look) => drawTicketPostcardFront(look, POSTCARD), 'New: the photo as a print on the ticket, “Greetings from” and the country on its stub.'),
+      ...tickets('postcard-back', 'Postcard · back', '3/2', (look) => drawTicketPostcardBack(look, POSTCARD), 'New: the ticket torn down the middle, the message on the left, the stamp, postmark and “To” on the right.'),
     ],
   },
   {
@@ -208,7 +229,11 @@ export const PICTURE_SECTIONS = Object.freeze([
       note: kind === 'share' ? 'Still the old cream card: the share window now offers the ticket designs instead.' : '',
       ratio: '9/16',
       draw: () => drawRecapStory(kind, { recap: RECAP, map: MAP }),
-    })),
+    })).concat(
+      Object.entries(STORY_NAMES).flatMap(([kind, words]) =>
+        tickets(`story-${kind}`, `Story · ${words[0].toUpperCase()}${words.slice(1)}`, '9/16', (look) => drawTicketStory(kind, look, { recap: RECAP, map: MAP, photos: PHOTOS }), kind === 'share' ? 'New: the year’s card in its “Months” design, one of those the share window offers.' : 'New: the year cover’s ticket.'),
+      ),
+    ),
   },
   {
     id: 'videos',
@@ -223,6 +248,13 @@ export const PICTURE_SECTIONS = Object.freeze([
         ['end', 'The end'],
       ].map(([kind, words]) => ({ id: `slideshow-${kind}`, name: `Photo slideshow · ${words}`, note: 'Your photos, panned and zoomed, each place brought in by its poster.', ratio: '9/16', draw: () => videoFrame(slideshow, kind) })),
       ...FRAMES.map(([id, at, words]) => ({ id: `passport-${id}`, name: `Passport · ${words}`, note: 'Your passport’s pages turning, stamped.', ratio: '9/16', draw: () => videoFrame(passport, at) })),
+      ...FRAMES.flatMap(([id, at, words]) => tickets(`reveal-${id}`, `Map reveal · ${words}`, '9/16', (look) => drawTicketReveal(look, at, MAP), 'New: the countries so far on the ticket, the latest named.')),
+      ...[
+        ['intro', 'Its start'],
+        ['title', 'A place’s title'],
+        ['end', 'The end'],
+      ].flatMap(([kind, words]) => tickets(`slideshow-${kind}`, `Photo slideshow · ${words}`, '9/16', (look) => drawTicketSlideshow(look, kind, { map: MAP, photos: PHOTOS }), 'New: the slides between the photos as tickets (the photos stay as they are).')),
+      ...FRAMES.flatMap(([id, at, words]) => tickets(`passport-${id}`, `Passport · ${words}`, '9/16', (look) => drawTicketPassport(look, at, PASSPORT), 'New: each page as a ticket, its stamps on it.')),
     ],
   },
   {
@@ -235,8 +267,9 @@ export const PICTURE_SECTIONS = Object.freeze([
         name: 'Compare map',
         note: 'Places both have been, places only one has.',
         ratio: '2/1',
-        draw: () => drawCompareMap({ both: ['FR', 'IT', 'ES', 'GB'], onlyA: ['US', 'MX', 'CU'], onlyB: ['JP', 'TH', 'AU', 'NZ'] }),
+        draw: () => drawCompareMap(COMPARE),
       },
+      ...tickets('compare-map', 'Compare map', '2/1', (look) => drawTicketCompare(look, { ...COMPARE, nameA: 'Charlie', nameB: 'Alex' }), 'New: a landscape ticket, the key on its stub.'),
     ],
   },
 ]);

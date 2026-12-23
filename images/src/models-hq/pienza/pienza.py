@@ -1,27 +1,29 @@
 # Pienza (Italy), the ideal Renaissance town of Pius II, shown by its Piazza Pio II, built to the HQ standard
-# (hq.py, parts.py, scenery.py), laid out in metres in a frame turned so the camera looks into the piazza
-# from the corner (a across, b back towards the cathedral). The cathedral's travertine front in two
-# orders with its three portals and the pediment with the papal arms in a wreath, its tall stone hall
+# (hq.py, parts.py, scenery.py), laid out in metres in a frame turned so the camera looks up the piazza
+# nearly front-on from the Corso (a across, b back towards the cathedral). The cathedral's travertine front
+# in two orders with its three portals and the pediment with the papal arms in a wreath, its tall stone hall
 # church with buttresses and lancets under a tile roof, the campanile with its octagonal belfry and spire;
 # Palazzo Piccolomini on the right, rusticated in three storeys with pilasters, paired windows and its
 # great cornice round a courtyard, the well before it, its hanging garden behind; Palazzo Borgia on the
-# left; the brick piazza with its travertine grid; Tuscan houses and lanes, cypress groups at the back.
+# left; the brick piazza with its travertine grid; the Corso and the lanes in setts, Tuscan houses behind
+# Borgia, and lawns with drifts, grouped cypresses and benches out to the rim.
 import os, sys, random
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
 from scenery import Land, wood, grass_drifts
+from mathutils import Vector, noise as mnoise
 
 setup(base=False)
 rng = random.Random(3911)
-PL = Plan(1.494 / 52.0)
+PL = Plan(1.494 / 50.0)
 S = PL.S
 K = Kit(PL)
 
-TH = math.radians(13.0)                                               # corner-on: into the piazza
+TH = math.radians(-24.0)                                              # nearly front-on: up the piazza to the cathedral
 CT, SN = math.cos(TH), math.sin(TH)
-OA, OB = -2.5, -5.0                                                   # the piazza and its palaces centred on the tile
+OA, OB = -3.0, -8.0                                                   # the cathedral front and the two palaces centred on the tile
 
 
 def P2(a, b):
@@ -77,10 +79,14 @@ M['piLamp'] = material('piLamp', '#f3ecd2', 0.4)
 for k, c in enumerate(('#d9c3a0', '#cfa877', '#c98f62', '#e3d6bd', '#bfa98a', '#d6b58a')):           # the houses' stone and plaster
     M[f'piH{k}'] = cavity(material(f'piH{k}', c, 0.88, vary=c, vary_scale=1.0 / (3.0 * S)), 0.03, 0.6)
 
-# ------------------------------------------------------------------ the ground: setts in the lanes, the brick piazza with its travertine grid, the garden
-land = Land(base=lambda x, y: 0.0, grass=('#a8a093', '#a29a8d'), earth='#a8a093', cut='#a29a8d')   # the rim in the setts' own tone
+# ------------------------------------------------------------------ the ground: lawns, setts only on the Corso and the lanes, the brick piazza with its travertine grid, the garden
+land = Land(base=lambda x, y: 0.0, grass=('#4f7f34', '#5a8a3a'), earth='#4f7f34', cut='#4b7832')   # the lawns beyond the streets
 land.build()
-slab('setts', M['piSetts'], [PL.xy(*p) for p in rect(-80.0, 80.0, -80.0, 80.0)], G - 0.004, G + 0.025 * S, margin=0.03, ground=False)
+STREETS = [(-60.0, 60.0, -24.5, -18.0),                                # the Corso Rossellino
+           (-60.0, -10.2, 2.0, 9.0), (-60.0, -10.2, 18.0, 23.0),     # the lanes behind Palazzo Borgia
+           (-15.5, -10.2, 6.0, 32.6), (10.2, 15.0, 6.0, 13.0)]        # beside the cathedral
+for k, r_ in enumerate(STREETS):
+    slab(f'setts{k}', M['piSetts'], [PL.xy(*p) for p in rect(*r_)], G - 0.004, G + (0.025 + 0.006 * k) * S, margin=0.03, ground=False)
 PZ = [(-10.0, -18.0), (10.0, -18.0), (15.0, 6.0), (-15.0, 6.0)]
 slab('piazza', M['piBrick'], [PL.xy(*P2(*p)) for p in PZ], G - 0.003, G + 0.12 * S, margin=0.03, ground=False)
 for k, b in enumerate((-12.0, -6.0, 0.0)):                            # the travertine grid
@@ -89,14 +95,11 @@ for k, b in enumerate((-12.0, -6.0, 0.0)):                            # the trav
          ground=False)
 for k, a in enumerate((-5.0, 0.0, 5.0)):
     slab(f'gridA{k}', M['piTrav'], [PL.xy(*p) for p in rect(a - 0.18, a + 0.18, -17.7, 5.7)], G, G + (0.155 + 0.003 * k) * S, margin=0.03, ground=False)
-GD = (15.0, 45.0, 12.0, 28.0)                                         # the Piccolomini garden
+GD = (15.0, 43.0, 12.0, 28.0)                                         # the Piccolomini garden
 slab('garden', M['piGravel'], [PL.xy(*p) for p in rect(*GD)], G - 0.002, G + 0.08 * S, margin=0.03, ground=False)
-QS = [(16.5, 29.0, 13.5, 19.0), (31.0, 43.5, 13.5, 19.0), (16.5, 29.0, 21.0, 26.5), (31.0, 43.5, 21.0, 26.5)]
+QS = [(16.5, 28.0, 13.5, 19.0), (30.0, 41.5, 13.5, 19.0), (16.5, 28.0, 21.0, 26.5), (30.0, 41.5, 21.0, 26.5)]
 for k, q in enumerate(QS):
     slab(f'lawn{k}', M['piLawn'], [PL.xy(*p) for p in rect(*q)], G - 0.001, G + 0.12 * S, margin=0.03, ground=False)
-BACK = (-14.0, 15.0, 46.5, 60.0)                                      # the grass behind the apse, out to the rim
-slab('backGrass', M['piLawn'], [PL.xy(*p) for p in rect(*BACK)], G - 0.001, G + 0.05 * S, margin=0.03, ground=False)
-slab('gardenGrass', M['piLawn'], [PL.xy(*p) for p in rect(15.0, 60.0, 29.0, 60.0)], G - 0.001, G + 0.055 * S, margin=0.03, ground=False)
 K.solid('stone', rect(GD[0], GD[1], GD[3], GD[3] + 0.7), -0.2, 1.3)  # the garden's parapet over the valley
 
 # ------------------------------------------------------------------ the cathedral: travertine front, stone hall church, tile roof, the apse
@@ -147,7 +150,7 @@ for k in range(8):
 K.spire(*P2(BA, BB), 28.5, 2.3, 6.0, M['piStone'], sides=8, finial='ball', finial_mat=M['piTrav'], name='campanileSpire')
 
 # ------------------------------------------------------------------ Palazzo Piccolomini: three rusticated storeys round a courtyard, pilasters, paired windows, the cornice
-PA0, PA1, PB0, PB1, PH, DEP = 15.0, 45.0, -18.0, 12.0, 19.0, 9.0
+PA0, PA1, PB0, PB1, PH, DEP = 15.0, 43.0, -18.0, 12.0, 19.0, 9.0
 RANGES = [(PA0, PA0 + DEP, PB0, PB1), (PA1 - DEP, PA1, PB0, PB1), (PA0 + DEP, PA1 - DEP, PB0, PB0 + DEP), (PA0 + DEP, PA1 - DEP, PB1 - DEP, PB1)]
 for a0, a1, b0, b1 in RANGES:
     K.solid('sand', rect(a0, a1, b0, b1), -0.2, PH)
@@ -194,15 +197,15 @@ for db in (-1.0, 1.0):
     K.turned_box('trav', *P2(wa_, wb_ + db), 0.3, 0.3, 0.1, 3.0, TH)
 K.turned_box('trav', *P2(wa_, wb_), 0.5, 2.8, 3.0, 3.5, TH)
 
-# ------------------------------------------------------------------ Palazzo Borgia on the left: stone, two-light windows, hipped tile roof
-BA0, BA1, BB0, BB1, BH = -40.0, -15.0, -18.0, 4.0, 15.0
+# ------------------------------------------------------------------ Palazzo Borgia on the left, set aside of the piazza: stone, two-light windows, hipped tile roof
+BA0, BA1, BB0, BB1, BH = -31.0, -16.0, -18.0, 2.0, 14.0
 K.solid('stone', rect(BA0, BA1, BB0, BB1), -0.2, BH)
 K.band('stone', rect(BA0, BA1, BB0, BB1), -0.1, 1.0, 0.12)
 K.cornice('trav', rect(BA0, BA1, BB0, BB1), BH - 0.4, out=0.35, h=0.45)
 K.string_course('trav', rect(BA0, BA1, BB0, BB1), 6.0)
-hip('tile', BA0, BA1, BB0, BB1, BH, 4.0)
+hip('tile', BA0, BA1, BB0, BB1, BH, 3.6)
 for k in range(5):
-    u = BA0 + 2.5 + k * (BA1 - BA0 - 5.0) / 4
+    u = BA0 + 2.0 + k * (BA1 - BA0 - 4.0) / 4
     x, y = P2(u, BB0)
     if k == 2:
         K.portal(x, y, 0.0, 2.6, 4.2, *nf, orders=1, shape='round', frame='trav', inner='dark', door='door', step=0.2)
@@ -220,11 +223,13 @@ for k in range(4):
 LIM = 1.40 / S
 HOUSE_ROLES = ['h0', 'h1', 'h2', 'h3', 'h4', 'h5']
 SPARE = []
+HOUSES = []
 
 
 def house(f0, f1, n, d, r_):
     na, nb = n
     corners = [f0, f1, (f1[0] + na * d, f1[1] + nb * d), (f0[0] + na * d, f0[1] + nb * d)]
+    HOUSES.append((min(q[0] for q in corners), max(q[0] for q in corners), min(q[1] for q in corners), max(q[1] for q in corners)))
     h = r_.choice((7.6, 8.2, 10.4, 11.0))
     role = r_.choice(HOUSE_ROLES)
     out = [P2(*q) for q in corners]
@@ -268,41 +273,49 @@ def terrace(p0, p1, n, seed, dmax=9.0):
         s += w
 
 
-terrace((-40.0, 9.0), (-15.0, 9.0), (0.0, 1.0), 3921)                # left of the cathedral, two rows back
+terrace((-40.0, 9.0), (-15.0, 9.0), (0.0, 1.0), 3921)                # behind Palazzo Borgia, left of the cathedral, two rows
 terrace((-40.0, 23.0), (-17.0, 23.0), (0.0, 1.0), 3922)
-terrace((-27.0, -34.0), (-12.0, -34.0), (0.0, 1.0), 3923)            # the front corners, across the Corso
-terrace((12.0, -34.0), (27.0, -34.0), (0.0, 1.0), 3924)
 
-# ------------------------------------------------------------------ the garden's trees and flowers, cypress groups behind, lamps, people
+# ------------------------------------------------------------------ the gardens: the palace garden's trees and flowers, lawn drifts in patches, grouped cypresses, benches, lamps, people
 for k, (a0, a1, b0, b1) in enumerate(QS):
     cx, cy = PL.xy(*P2((a0 + a1) / 2, (b0 + b1) / 2))
     wood(None, (cx, cy, 1.4 * S), kind='broadleaf', size=0.05, density=1.6, cap=2, seed=3912 + k, gaps=0.0, edge=0.1, colours=('#3f7a35', '#4b8a3c', '#376d30'))
     grass_drifts(None, (cx, cy, 2.6 * S), size=0.02, density=1.6, cap=20, seed=3920 + k, colours=('#d8b23a', '#c75d7a', '#ece4d2'))
-CYPRESS = [(-8.0, 51.0, 3.0), (6.0, 50.0, 2.6), (22.0, 34.0, 3.2), (34.0, 33.0, 2.8)] + [(a, b, 2.4) for a, b in SPARE]
+PAVED = STREETS + [(-15.0, 15.0, -18.0, 6.0), (BA0, BA1, BB0, BB1), (CA0 - 0.5, CA1 + 0.5, CB0, 46.0), (BA - 3.0, BA + 3.0, BB - 3.0, BB + 3.0),
+                   (PA0, PA1, PB0, PB1), (GD[0], GD[1], GD[2], GD[3] + 0.7)] + HOUSES
 
 
-def cypresses(x, y):
+def garden_d(a, b):
+    """How far a spot is from the paving and the buildings (metres; negative on them)."""
+    return min(max(a0 - a, a - a1, b0 - b, b - b1) for a0, a1, b0, b1 in PAVED)
+
+
+# cypress groups: beside Palazzo Borgia, at the two front corners of the lawn before the Corso (its middle kept open), behind
+CYPRESS = [(-38.0, -11.0, 3.4), (-37.0, -2.0, 2.6), (-19.0, -31.0, 3.0), (-10.0, -35.0, 2.2), (25.0, -30.5, 3.0), (16.0, -34.5, 2.2),
+           (-6.0, 50.0, 3.0), (25.0, 36.0, 3.0)] + [(a, b, 2.4) for a, b in SPARE]
+for k, (ga, gb, gr) in enumerate(CYPRESS):
+    cx, cy = PL.xy(*P2(ga, gb))
+    wood(land, (cx, cy, gr * S), kind='conifer', size=0.042, density=2.0, cap=max(3, int(gr * 2.2)), seed=3930 + k, gaps=0.0, edge=0.1,
+         colours=('#2f5a2a', '#36652f', '#2a5226'))
+
+
+def drift_patches(x, y):
     a, b = plan(x / S, y / S)
-    return max(gr - math.hypot(a - ga, b - gb) for ga, gb, gr in CYPRESS) / 2.0
+    return min(mnoise.noise(Vector((a * 0.3, b * 0.3, 4.1))) + 0.02, (garden_d(a, b) - 0.6) / 2.0)
 
 
-wood(None, cypresses, kind='conifer', size=0.04, density=1.2, cap=40, seed=3913, gaps=0.0, colours=('#2f5a2a', '#36652f', '#2a5226'))
-
-
-def back_grass(x, y):
-    a, b = plan(x / S, y / S)
-    inside = (BACK[0] + 0.5 < a < BACK[1] - 0.5 and b > BACK[2] + 0.5) or (a > 15.5 and b > 29.5)
-    return (0.6 if inside else -1.0) + 0.5 * math.sin(a * 0.7) * math.cos(b * 0.6)
-
-
-grass_drifts(None, back_grass, size=0.022, density=2.0, cap=160, seed=3914, colours=('#4a7530', '#557f36', '#41692b'))
-for a, b in ((-9.0, -17.0), (9.0, -17.0), (-14.0, 5.0), (14.0, 5.0)):
+grass_drifts(land, drift_patches, size=0.022, density=2.2, cap=520, seed=3914, colours=('#4a7530', '#557f36', '#41692b'))
+grass_drifts(land, drift_patches, size=0.02, density=0.6, cap=100, seed=3916, colours=('#d8b23a', '#ece4d2', '#c75d7a'))
+for a in (-14.0, -6.0, 12.0, 20.0):                                   # stone benches on the lawn's Corso side
+    K.turned_box('trav', *P2(a, -25.6), 1.8, 0.5, 0.0, 0.48, TH)
+    K.turned_box('trav', *P2(a, -25.85), 1.8, 0.1, 0.48, 0.95, TH)
+for a, b in ((-9.0, -17.0), (9.0, -17.0), (-14.0, 5.0), (14.0, 5.0), (-10.0, -25.3), (16.0, -25.3)):
     K.lamp(*P2(a, b), h=4.2, role='iron')
 SPOTS = []
 for _ in range(4000):
-    if len(SPOTS) >= 18:
+    if len(SPOTS) >= 20:
         break
-    a, b = rng.uniform(-14.0, 14.0), rng.uniform(-23.0, 5.0)
+    a, b = rng.uniform(-28.0, 38.0), rng.uniform(-23.5, 5.0)
     w = 10.0 + 5.0 * (b + 18.0) / 24.0
     on_corso = -24.0 < b < -19.0
     in_piazza = b > -17.5 and -w + 0.8 < a < w - 0.8
