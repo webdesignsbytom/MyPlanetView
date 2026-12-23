@@ -21,7 +21,7 @@ A third full pass, a day after [audit 2](audit2.md), to check its fixes held and
 | B1 | High | Bugs | CI on `dev` fails: an e2e test uses the Lake District as its example of a model not yet remade, and it has been remade | Open |
 | B2 | Low | Bugs | Eight landmark model cards ended in the middle of a sentence | Fixed, with tests |
 | B3 | Low | Bugs | The Printful client asked again at once, not after a second, when Printful's "too many requests" named no wait | Fixed, with tests |
-| S1 | Low | Security | `npm audit` reports 25 issues (1 critical) in the client, all in build and test tools, none in the site | Open (question) |
+| S1 | Low | Security | `npm audit` reports 25 issues (1 critical) in the client, all in build and test tools, none in the site | 5 fixed (the critical one too); 20 wait on two major upgrades |
 | D1 | Low | Accessibility | Links that open a new tab don't all say so to screen readers | Open |
 | T1 | — | Tests | Ten parts had no test of their own: the Printful and Stream clients, three API routes, four client parts and the facts tool's sentence rule | Tests added |
 
@@ -83,8 +83,9 @@ A third full pass, a day after [audit 2](audit2.md), to check its fixes held and
   - `beasties`, which inlines the critical CSS at build time → `css-what`, `domutils`. It reads only the site's own built HTML.
 
   Audit 2 checked only the server's `npm audit`; the server still has 0.
-- **Fix:** `npm audit fix` (no `--force`) clears `cross-spawn`, `css-what`, `domutils` and `parse5`. The Lighthouse chain needs `--force` (a major version of `@lhci/cli`) or a wait for its next release.
-- **Question:** run `npm audit fix` now, and the Lighthouse upgrade when you next run Lighthouse?
+- **Fixed (23 Dec 2026, at your word):** `npm audit fix` (no `--force`), lock file only: `cross-spawn` 7.1.2 (the critical one), `css-what` 8.1.0, `domutils` 4.1.2 and their neighbours. 25 → 20 issues (2 low, 3 moderate, 15 high). ESLint, the unit tests and the CSS inliner checked after it.
+- **Left:** two major upgrades. `@lhci/cli` 0.18 clears the Lighthouse chain (`basic-ftp`, `extract-zip`, `tmp`, `uuid`, `zod`). jsdom 31 (from 26) clears `parse5`, and every unit test runs on jsdom.
+- **Question:** take those two upgrades, and when? They're on [todo.md](todo.md) under your decisions.
 
 ---
 

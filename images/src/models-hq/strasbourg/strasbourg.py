@@ -118,8 +118,8 @@ M['csGrey'] = material('csGrey', '#b5aa9c', 0.85, vary='#a99e90', vary_scale=1.0
 M['csTileA'] = material('csTileA', '#91563e', 0.8, vary='#84503a', vary_scale=1.0 / (2.5 * S))
 M['csTileB'] = material('csTileB', '#a3704f', 0.8, vary='#956548', vary_scale=1.0 / (2.5 * S))
 M['csSlate'] = material('csSlate', '#69686b', 0.7, vary='#5f5e61', vary_scale=1.0 / (2.5 * S))
-M['csSquare'] = paved('csSquare', '#cdbfaa', ((6.0, 11.0, 0.46, 0.62, '#c2b39d'), (4.0, 12.0, 0.52, 0.66, '#d7cbb7')))
-M['csStreet'] = paved('csStreet', '#aaa297', ((5.0, 13.0, 0.46, 0.62, '#9f978c'),))
+M['csSquare'] = paved('csSquare', '#a48f80', ((6.0, 11.0, 0.46, 0.62, '#98826f'), (4.0, 12.0, 0.52, 0.66, '#ae9a8a')))
+M['csStreet'] = paved('csStreet', '#8a8078', ((5.0, 13.0, 0.46, 0.62, '#7f756d'),))
 
 # ------------------------------------------------------------------ the plan
 WF, WB, WX = -30.0, -14.0, 23.0                                   # the west block: its front, its back, half its width
@@ -449,21 +449,20 @@ def house(x0, x1, y0, depth, rr, low, end):
 
 def block(x0, y0, x1, y1, seed, low):
     """Houses side by side filling a block, fronting the street to -y: one row, or two with a yard between
-    when the block is deep, each row kept inside the base."""
+    when the block is deep. A house goes in only inside the base, built shallower near its edge."""
     rr = random.Random(seed)
     rows = [(y0, min(15.0, y1 - y0))]
     if y1 - y0 >= 26.0:
         rows.append((y0 + 17.0, y1 - y0 - 17.0))
     for ya, depth in rows:
-        ymax = max(abs(ya), abs(ya + depth))
-        if ymax > PL.reach - 8.0:
-            continue
-        xlim = math.sqrt((PL.reach - 3.0) ** 2 - ymax ** 2)
-        xa, xb = max(x0, -xlim), min(x1, xlim)
-        x = xa
-        while x < xb - 4.5:
-            w = min(rr.uniform(6.0, 10.0), xb - x)
-            house(x, x + w, ya, depth, rr, low, x == xa)
+        x, first = x0, True
+        while x < x1 - 4.5:
+            w = min(rr.uniform(6.0, 10.0), x1 - x)
+            for d in (depth, depth - 5.0):
+                if max(PL.r(cx, cy) for cx in (x, x + w) for cy in (ya, ya + d)) < PL.reach - 3.0:
+                    house(x, x + w, ya, d, rr, low, first)
+                    first = False
+                    break
             x += w
 
 
@@ -476,7 +475,7 @@ for x0, x1 in XCOLS:
         if (x0, y0) == (-58.0, -58.0):
             continue
         block(x0, y0, x1, y1, seed, False)
-for x0, y0, x1, y1, low in ((-34.0, -82.0, -7.0, -66.0, False), (7.0, -82.0, 34.0, -66.0, False), (-58.0, -44.0, -40.0, -36.0, False),
+for x0, y0, x1, y1, low in ((-40.0, -80.0, -8.0, -66.0, False), (8.0, -80.0, 40.0, -66.0, False), (-58.0, -44.0, -40.0, -36.0, False),
                             (-36.0, -2.0, -27.0, 20.0, True), (-36.0, 26.0, -27.0, 40.0, True), (27.0, -2.0, 36.0, 20.0, True),
                             (27.0, 26.0, 36.0, 40.0, True), (-34.0, 66.0, -15.0, 84.0, False), (15.0, 66.0, 34.0, 84.0, False)):
     seed += 1

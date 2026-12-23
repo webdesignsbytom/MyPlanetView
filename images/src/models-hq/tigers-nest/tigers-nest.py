@@ -474,24 +474,6 @@ for _ in range(9000):
     PINES.append((x, y, rng.uniform(13.0, 23.0) if front else rng.uniform(10.0, 17.0)))
     if len(PINES) >= 340:
         break
-SHRUBS = bpy.data.metaballs.new('tnShrubs')                                   # rhododendron and juniper scrub in the clearings
-SHRUBS.resolution = SHRUBS.render_resolution = 0.0022
-n_sh = 0
-for _ in range(4000):
-    x, y = rng.uniform(-REACH, REACH), rng.uniform(OY - REACH, OY - 10.0)
-    if PL.r(x, y) > REACH - 6.0 or y - FY(x) > -10.0 or not -0.5 < WOODS[at(x, y)] < -0.05 or ZONE[at(x, y)] in (2, 3):
-        continue
-    z = ground(x, y)
-    for _ in range(rng.randint(2, 4)):
-        el = SHRUBS.elements.new(type='ELLIPSOID')
-        el.co = PL.p(x + rng.uniform(-1.5, 1.5), y + rng.uniform(-1.5, 1.5), z + 0.8)
-        el.radius = 1.6 * rng.uniform(1.0, 1.8) * S
-        el.size_z = 0.6
-    n_sh += 1
-    if n_sh >= 160:
-        break
-SHRUBS.materials.append(material('tnShrub', '#4f6a36', 0.85, vary='#5d7a3e', vary_scale=300, bump=0.6, bump_scale=2000, emission=('#4f6a36', 0.12)))
-bpy.context.collection.objects.link(bpy.data.objects.new('tnShrubs', SHRUBS))
 for half, (name, colour, vary) in enumerate((('tnPineA', '#35573c', '#3e6244'), ('tnPineB', '#45673f', '#4e7247'))):
     mb = bpy.data.metaballs.new(name)
     mb.resolution = mb.render_resolution = 0.0022

@@ -54,6 +54,8 @@ test.describe('The passport', () => {
     // postmarks (22 Dec 2026, the user's wish: "a combination of these country stamps and the
     // little stamps"), every one inside the top
     await expect(hero.locator('[data-passport-stamp]')).toHaveCount(4);
+    // Paris an oval, beside Seville's hexagon (23 Dec 2026)
+    await expect(hero.locator('[data-passport-stamp="FR"] ellipse').first()).toBeVisible();
     await expect(hero.locator('[data-passport-postmark]')).toHaveCount(3);
     const stamps = hero.locator('[data-passport-stamp], [data-passport-postmark]');
     const heroBox = await hero.boundingBox();

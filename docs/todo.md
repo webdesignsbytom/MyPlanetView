@@ -111,7 +111,7 @@ None of these holds the launch up: each has a default in the code.
 - **The capital cities checklist's defaults** (job 19, built 10 Dec 2026 with them): each of a country's several capitals ticked on its own, territories and the UK nations' capitals counted apart from the UN's 193, nothing in the passport, and Israel's, Palestine's and Western Sahara's capitals held back until the guides' Israel and Palestine wording is read (so the count reaches 192 of 193 at most until then). Say if any should differ.
 - **Pressing through the landmark models on a country's map:** a press on a model's see-through parts goes to the state under it (the model itself still opens its card), or every press goes through and the card opens only from the list (WAITING-ON-YOU.md section 7). Until then, the whole picture opens the model's card.
 - **Audit 2's defaults:** a 30-day life for the "On this day" photo links, the guides' poster share pictures, the security policy's new subdomains and the rest (WAITING-ON-YOU.md section 8). Until then, as built.
-- **The client's `npm audit` issues** (audit 3, S1): 25, all in build and test tools, none in the site. Run `npm audit fix` now, and upgrade Lighthouse's CLI (a major version) when you next run it? Until then, left as they are.
+- **The client's last `npm audit` issues** (audit 3, S1): 20 left after `npm audit fix` (23 Dec 2026), all in build and test tools, none in the site. Two major upgrades clear them: `@lhci/cli` 0.18 (Lighthouse) and jsdom 31 (every unit test runs on it). Until you say, left as they are.
 
 ## 3. Your proofreading
 

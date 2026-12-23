@@ -78,7 +78,6 @@ M['rvHedge'] = material('rvHedge', '#3d6b30', 0.9, vary='#355f2a', vary_scale=1.
 M['rvTrunk'] = material('rvTrunk', '#6e4b38', 0.85, vary='#5d3f2f', vary_scale=1.0 / (0.4 * S))
 M['rvIron'] = material('rvIron', '#2c2c2a', 0.5, metallic=0.6)
 M['rvLampGlass'] = material('rvLampGlass', '#f1e8c8', 0.4)
-M['rvWood'] = material('rvWood', '#6b4a2f', 0.75)
 
 # ------------------------------------------------------------------ the plan
 RO, RD = 18.5, 9.6                                                    # the octagon's and the drum's corners from the middle
@@ -197,7 +196,7 @@ def round_tower(name, cu, cv, r, h, mat, openings=0):
     for z in [h * t for t in (0.33, 0.62)] + [h - 0.6]:
         lathe(f'{name}Band{z:.0f}', M['rvTrim'], [((r + 0.18) * S, z * S), ((r + 0.18) * S, (z + 0.45) * S)], PL.p(*P2(cu, cv), 0.0), segs=40)
     for k in range(7):
-        ang = math.radians(150.0 + k * 20.0) - A                      # spread across the side turned to the camera
+        ang = math.radians(150.0 + k * 20.0)                          # spread across the side turned to the camera
         nu, nv = math.cos(ang), math.sin(ang)
         x, y = P2(cu + r * nu, cv + r * nv)
         nx, ny = N2(nu, nv)
@@ -297,9 +296,8 @@ gable('tile2', vu, gv - 6.4, gv + 6.4, gu - 2.3, gu + 2.3, 7.0, 2.0, 5, over=0.3
 gable('tile2', uv, gu - 5.1, gu + 5.1, gv - 2.3, gv + 2.3, 7.0, 2.0, 5, over=0.35)
 K.solid('brick3', [P2(gu - 2.9, gv - 2.9), P2(gu + 2.9, gv - 2.9), P2(gu + 2.9, gv + 2.9), P2(gu - 2.9, gv + 2.9)], 7.0, 11.4)
 K.band('trim', [P2(gu - 2.9, gv - 2.9), P2(gu + 2.9, gv - 2.9), P2(gu + 2.9, gv + 2.9), P2(gu - 2.9, gv + 2.9)], 10.9, 11.4, 0.25)
-ring_roof('gpRoof', M['rvTile'], gu, gv, [(4.1 * 1.0, 11.25), (4.6, 11.25), (4.6, 11.45)] + steps(4.6, 11.45, 0.0, 13.0, 5, 0.08), 4, math.pi / 4)
-for (a, b), (nu, nv), half in (((0.0, -6.4), (0.0, -1.0), 2.3), ((-5.1, 0.0), (-1.0, 0.0), 2.3), ((0.0, 6.4), (0.0, 1.0), 2.3),
-                               ((5.1, 0.0), (1.0, 0.0), 2.3)):
+ring_roof('gpRoof', M['rvTile'], gu, gv, [(4.1, 11.25), (4.6, 11.25), (4.6, 11.45)] + steps(4.6, 11.45, 0.0, 13.0, 5, 0.08), 4, math.pi / 4)
+for (a, b), (nu, nv) in (((0.0, -6.4), (0.0, -1.0)), ((-5.1, 0.0), (-1.0, 0.0)), ((0.0, 6.4), (0.0, 1.0)), ((5.1, 0.0), (1.0, 0.0))):
     x, y = P2(gu + a, gv + b)
     nx, ny = N2(nu, nv)
     K.relief('trim2', x, y, nx, ny, -0.1, 0.3, [(u, z + 0.6) for u, z in K.arch_band(3.9, 5.6, 3.0, 5.1, 'round')])
@@ -438,10 +436,10 @@ for _ in range(1600):
     if not inside(u, v, 3.0):
         continue
     a, b = nloc(u, v)
-    ok = (forecourt(u, v) and b > NW + 0.8) or on_path(u, v, 1.2) or court(u, v) and kind(u, v) == 'gravel' or (RO + 0.8 < math.hypot(u, v) < 21.0)
-    if not ok or blocked(u, v, -1.2) and not (forecourt(u, v) or on_path(u, v, 1.2) or court(u, v) or math.hypot(u, v) > RO + 0.8):
+    walk = forecourt(u, v) and b > NW + 0.8 or on_path(u, v, 1.2) or court(u, v) and kind(u, v) == 'gravel' or RO + 0.8 < math.hypot(u, v) < 21.0
+    if not walk or 14.0 < u < 31.0 and abs(v) < 14.0 or abs(a) < NL + 4.6 and -NW - 0.8 < b < NW + 0.8:
         continue
-    if abs(a) < NL + 4.6 and -NW - 0.8 < b < NW + 0.8 or any(math.hypot(u - p, v - q) < 1.4 for p, q in SPOTS):
+    if any(math.hypot(u - p, v - q) < 1.4 for p, q in SPOTS):
         continue
     SPOTS.append((u, v))
 K.people([(*P2(u, v), 0.0) for u, v in SPOTS], PL.people_scale(1.5), seed=547)
@@ -449,5 +447,5 @@ K.people([(*P2(u, v), 0.0) for u, v in SPOTS], PL.people_scale(1.5), seed=547)
 K.build({'brick': M['rvBrick'], 'brick2': M['rvBrick2'], 'brick3': M['rvBrick3'], 'trim': M['rvTrim'], 'trim2': M['rvBrick3'], 'tile': M['rvTile'],
          'tile2': M['rvTile2'], 'stone': M['rvStone'], 'glass': M['rvGlass'], 'alab': M['rvAlab'], 'dark': M['rvDark'], 'shade': M['rvDark'],
          'door': M['rvDoor'], 'plaster': M['rvPlaster'], 'hedge': M['rvHedge'], 'pine': M['rvPine'], 'cypress': M['rvCypress'],
-         'iron': M['rvIron'], 'lampGlass': M['rvLampGlass'], 'wood': M['rvWood']})
+         'iron': M['rvIron'], 'lampGlass': M['rvLampGlass']})
 render('ravenna')

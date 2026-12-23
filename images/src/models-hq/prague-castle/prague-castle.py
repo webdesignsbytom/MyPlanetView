@@ -471,17 +471,15 @@ GX0, GX1, GY0, GY1, GH = -20.0, -8.0, 4.0, 16.0, 56.0
 GXC, GYC = (GX0 + GX1) / 2, (GY0 + GY1) / 2
 gout = [(GX0, GY0), (GX1, GY0), (GX1, GY1), (GX0, GY1)]
 KC.box('stone', GX0, GY0, GX1, GY1, -0.2, GH)
-for z in (14.0, 34.0, 50.0):
+for z in (14.0, 34.0, 47.5):
     KC.band('trim', gout, z, z + 0.6, 0.35)
-for x, nx in ((GX0, -1.0), (GX1, 1.0)):
-    KC.buttress(x, GY0 + 0.8, 0.0, -1.0, 1.8, 2.2, 48.0, steps=3, role='stone')
+for x in (GX0, GX1):
+    KC.buttress(x, GY0 + 0.8, 0.0, -1.0, 1.8, 2.2, 46.0, steps=3, role='stone')
 KC.portal(GXC, GY0, 0.0, 3.0, 6.5, 0.0, -1.0, orders=3, shape='pointed', frame='trim', inner='stone', door='door', step=0.45)
-KC.gothic_window(GXC, GY0, 16.0, 5.0, 16.5, 0.0, -1.0, lights=3, frame='trim', glass='glass')
-for k in range(9):
-    u = -2.2 + 0.55 * k
-    KC.relief('gold', GXC, GY0 - 0.6, 0.0, -1.0, 0.0, 0.08, [(u - 0.06, 17.0), (u + 0.06, 17.0), (u + 2.2 + 0.06, 27.0), (u + 2.2 - 0.06, 27.0)])
-    KC.relief('gold', GXC, GY0 - 0.6, 0.0, -1.0, 0.08, 0.16, [(-u - 0.06, 17.0), (-u + 0.06, 17.0), (-u - 2.2 + 0.06, 27.0), (-u - 2.2 - 0.06, 27.0)])
-KC.relief('gold', GXC, GY0 - 0.6, 0.0, -1.0, -0.05, 0.2, [(-2.6, 16.7), (2.6, 16.7), (2.6, 17.1), (-2.6, 17.1)])
+KC.gothic_window(GXC, GY0, 16.0, 5.0, 16.5, 0.0, -1.0, lights=2, frame='trim', glass='glass')
+grille(KC, GXC, GY0, 0.0, -1.0, 2.2, 17.0, 27.0, 1.1, 'gold')
+for z in (17.0, 27.0):
+    KC.relief('gold', GXC, GY0, 0.0, -1.0, 0.1, 0.36, [(-2.5, z - 0.2), (2.5, z - 0.2), (2.5, z + 0.2), (-2.5, z + 0.2)])
 dial(KC, GXC, GY0, 0.0, -1.0, 38.0, 2.4, ((2.0, 0.9), (1.4, 3.6)))
 dial(KC, GXC, GY0, 0.0, -1.0, 45.0, 1.7, ((1.4, 5.2), (1.0, 2.1)))
 dial(KC, GX0, GYC, -1.0, 0.0, 38.0, 2.4, ((2.0, 0.9), (1.4, 3.6)))
@@ -499,41 +497,42 @@ turned('copper', PR, GXC, GYC, GH, [(6.0, 0.0), (6.1, 0.8), (5.6, 3.2), (4.5, 6.
 for k in range(8):
     a = math.pi / 4 * k
     strut('gold', (GXC + 2.2 * math.cos(a), GYC + 2.2 * math.sin(a), GH + 10.2), (GXC + 2.2 * math.cos(a), GYC + 2.2 * math.sin(a), GH + 15.6), 0.3)
-pipe('copper', (GXC, GYC, GH + 10.2), (GXC, GYC, GH + 15.6), 1.2, 1.2, 16, 0.0)
+pipe('copper', (GXC, GYC, GH + 10.2), (GXC, GYC, GH + 15.6), 1.2, 1.2, 24, 0.0)
 turned('copper', PR, GXC, GYC, GH + 15.6, [(2.8, 0.0), (3.2, 1.2), (2.8, 2.8), (1.6, 4.0), (0.6, 4.8), (0.35, 5.8), (0.0, 6.6)], 24)
 pipe('gold', (GXC, GYC, GH + 22.2), (GXC, GYC, GH + 26.0), 0.14, 0.08, 8, 0.0)
-turned('gold', PR, GXC, GYC, GH + 24.0, [(0.0, -0.45), (0.45, -0.25), (0.45, 0.25), (0.0, 0.45)], 12)
+turned('gold', PR, GXC, GYC, GH + 24.0, [(0.2, -0.45), (0.45, -0.25), (0.45, 0.25), (0.0, 0.45)], 24)
 
 # the west front: the twin spires, the rose window and the portal between them
 WX = -56.0
 KC.box('stone', WX, AS, -46.0, AN, -0.2, 33.0)
-KC.prism_y('stone', NA, NB, [(WX, 32.9), (WX + 1.0, 32.9), (WX + 1.0, 42.0)])
-KC.rose(WX, 29.0, 23.5, 4.6, -1.0, 0.0, M['pcTrim'], M['pcRose'], spokes=16, name='rose')
+KC.relief('stone', WX, 29.0, -1.0, 0.0, -0.6, 0.0, [(-5.0, 32.9), (5.0, 32.9), (0.0, 41.0)])
+KC.relief('trim', WX, 29.0, -1.0, 0.0, 0.0, 0.3, [(-5.4, 32.6), (5.4, 32.6), (5.4, 33.3), (-5.4, 33.3)])
+KC.rose(WX, 29.0, 23.5, 4.4, -1.0, 0.0, M['pcTrim'], M['pcRose'], spokes=16, name='rose')
 KC.portal(WX, 29.0, 0.0, 3.6, 7.5, -1.0, 0.0, orders=3, shape='pointed', frame='trim', inner='stone', door='door', gable=5.5, step=0.5)
-for ty in (AS + 4.5, AN - 4.5):
-    tout = [(WX, ty - 4.5), (WX + 9.0, ty - 4.5), (WX + 9.0, ty + 4.5), (WX, ty + 4.5)]
-    KC.box('stone', WX, ty - 4.5, WX + 9.0, ty + 4.5, -0.2, 52.0)
+TW = 4.0                                                          # half the west towers' width
+for ty, faces in ((AS + TW, ((WX, AS + TW, -1.0, 0.0), (WX + TW, AS, 0.0, -1.0))), (AN - TW, ((WX, AN - TW, -1.0, 0.0),))):
+    tout = [(WX, ty - TW), (WX + 2 * TW, ty - TW), (WX + 2 * TW, ty + TW), (WX, ty + TW)]
+    KC.box('stone', WX, ty - TW, WX + 2 * TW, ty + TW, -0.2, 52.0)
     for z in (14.0, 30.0, 44.0):
         KC.band('trim', tout, z, z + 0.5, 0.3)
-    for ax, ay, bx, by, nx, ny in ((WX, ty - 4.5, WX + 9.0, ty - 4.5, 0.0, -1.0), (WX, ty + 4.5, WX, ty - 4.5, -1.0, 0.0)):
-        mx, my = (ax + bx) / 2, (ay + by) / 2
+    for mx, my, nx, ny in faces:
         KC.gothic_window(mx, my, 17.0, 3.0, 11.0, nx, ny, lights=2, frame='trim', glass='glass')
         KC.gothic_window(mx, my, 32.0, 3.0, 10.5, nx, ny, lights=2, frame='trim', glass='glass')
-        KC.relief('trim', mx, my, nx, ny, 0.0, 0.3, [(-4.5, 46.0), (4.5, 46.0), (0.0, 51.0)])
+        KC.relief('trim', mx, my, nx, ny, 0.0, 0.3, [(-TW, 46.0), (TW, 46.0), (0.0, 51.0)])
     KC.parapet(tout, 52.0, closed=True, h=1.0, spacing=1.0, role='trim')
     for x, y in tout:
         KC.pinnacle(x, y, 52.0, 6.0, 1.2, 'stone', 'trim')
-    cx, cy = WX + 4.5, ty
-    pipe('stone', (cx, cy, 52.0), (cx, cy, 82.0), 4.4, 0.15, 8, math.pi / 8)
+    cx, cy = WX + TW, ty
+    pipe('stone', (cx, cy, 52.0), (cx, cy, 82.0), 3.9, 0.15, 8, math.pi / 8)
     for k in range(8):
         a = math.pi / 8 + math.pi / 4 * k
-        strut('trim', (cx + 4.45 * math.cos(a), cy + 4.45 * math.sin(a), 52.0), (cx + 0.2 * math.cos(a), cy + 0.2 * math.sin(a), 82.0), 0.35)
+        strut('trim', (cx + 3.95 * math.cos(a), cy + 3.95 * math.sin(a), 52.0), (cx + 0.2 * math.cos(a), cy + 0.2 * math.sin(a), 82.0), 0.35)
     for z in (60.0, 68.0, 75.0):
-        r = 4.4 * (82.0 - z) / 30.0 + 0.15
+        r = 3.75 * (82.0 - z) / 30.0 + 0.15
         pipe('trim', (cx, cy, z - 0.25), (cx, cy, z + 0.25), r + 0.12, r + 0.1, 8, math.pi / 8)
     for k in range(4):
         a = math.pi / 2 * k
-        KC.relief('trim', cx + 3.9 * math.cos(a), cy + 3.9 * math.sin(a), math.cos(a), math.sin(a), -0.2, 0.6, [(-1.2, 52.2), (1.2, 52.2), (0.0, 55.4)])
+        KC.relief('trim', cx + 3.4 * math.cos(a), cy + 3.4 * math.sin(a), math.cos(a), math.sin(a), -0.2, 0.6, [(-1.2, 52.2), (1.2, 52.2), (0.0, 55.4)])
     KC.box('gold', cx - 0.08, cy - 0.08, cx + 0.08, cy + 0.08, 82.0, 85.0)
     KC.box('gold', cx - 0.08, cy - 0.7, cx + 0.08, cy + 0.7, 83.6, 83.8)
 

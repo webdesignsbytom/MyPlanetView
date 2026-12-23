@@ -276,6 +276,13 @@ describe('PassportPage', () => {
       for (const stamp of stamps) expect(stamp.getAttribute('class')).toContain('poster-look');
       expect(hero.querySelector('[data-passport-stamp="FR"]').textContent).toContain('PARIS');
       expect(hero.querySelector('[data-passport-stamp="EG"]').textContent).toContain('CAIRO');
+      // No two side by side in one ink, and Paris an oval beside Seville's hexagon (23 Dec 2026,
+      // the user's wish: the daily landmark's mix of stamps)
+      expect(hero.querySelector('[data-passport-stamp="FR"] ellipse')).not.toBeNull();
+      expect(hero.querySelector('[data-passport-stamp="ES"] ellipse')).toBeNull();
+      const inkOf = (code) => hero.querySelector(`[data-passport-stamp="${code}"] g [class*="stroke-"]`).getAttribute('class');
+      expect(inkOf('ES')).not.toBe(inkOf('MA'));
+      expect(inkOf('FR')).not.toBe(inkOf('ES'));
       const postmarks = [...hero.querySelectorAll('[data-passport-postmark]')];
       expect(postmarks.map((mark) => [mark.getAttribute('data-passport-postmark'), mark.textContent])).toEqual([
         ['control', 'PASSPORTCONTROL'],
