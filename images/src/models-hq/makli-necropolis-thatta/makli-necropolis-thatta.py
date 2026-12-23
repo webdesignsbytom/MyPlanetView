@@ -17,9 +17,10 @@ setup()
 rng = random.Random(1644)
 PL = Plan(0.035, origin=(0.0, -1.5))
 S = PL.S
-M['mkGround'] = material('mkGround', '#ab9570', 0.95, vary='#9d8865', vary_scale=8, bump=0.35, bump_scale=500)
+M['mkGround'] = material('mkGround', '#9c8562', 0.95, vary='#8f7a59', vary_scale=8, bump=0.35, bump_scale=500)
 bpy.data.objects['turf'].data.materials[0] = M['mkGround']   # hq.py paints the rim as the ground meeting it
 M['mkStone'] = cavity(ashlar('mkStone', '#e0c897', '#cbb183', '#e8d4a9', 1.2, 0.5, S), 0.03, 0.5)
+M['mkDomeStone'] = cavity(ashlar('mkDomeStone', '#e0c897', '#d8bf8e', '#e6d1a5', 1.2, 0.5, S), 0.03, 0.5)
 M['mkCarve'] = cavity(material('mkCarve', '#cfb27f', 0.85, vary='#c3a674', vary_scale=60, bump=0.6, bump_scale=900), 0.03, 0.45)
 M['mkShade'] = material('mkShade', '#9c8462', 0.9)
 M['mkDark'] = material('mkDark', '#3a2e24', 0.95)
@@ -53,7 +54,7 @@ def chhatri(name, x, y, z, a=1.4, h=2.6, base=True):
             K.box('stone', x + sx * a - 0.2, y + sy * a - 0.2, x + sx * a + 0.2, y + sy * a + 0.2, z - 0.05, z + h)
     K.box('carve', x - a - 0.45, y - a - 0.45, x + a + 0.45, y + a + 0.45, z + h, z + h + 0.35)
     K.box('stone', x - a + 0.1, y - a + 0.1, x + a - 0.1, y + a - 0.1, z + h + 0.3, z + h + 0.65)
-    dome(name, M['mkStone'], x, y, z + h + 0.6, a * 0.9, a * 0.95, segs=24)
+    dome(name, M['mkDomeStone'], x, y, z + h + 0.6, a * 0.9, a * 0.95, segs=24)
     finial(f'{name}Finial', M['mkStone'], x, y, z + h + 0.55 + a * 0.95, 0.9)
 
 
@@ -129,7 +130,7 @@ for sx in (-1.0, 1.0):
 K.band('carve', [(cx - CORE, cy - CORE), (cx + CORE, cy - CORE), (cx + CORE, cy + CORE), (cx - CORE, cy + CORE)], 14.6, 15.0, 0.35)
 lathe('mkDrum', M['mkStone'], [(4.7 * S, 0.0), (4.7 * S, 1.5 * S), (0.0, 1.5 * S)], PL.p(cx, cy, 14.95), segs=32)
 lathe('mkDrumRing', M['mkCarve'], [(5.0 * S, 0.0), (5.0 * S, 0.35 * S), (0.0, 0.35 * S)], PL.p(cx, cy, 16.3), segs=32)
-dome('mkDome', M['mkStone'], cx, cy, 16.6, 4.75, 4.6, segs=48)
+dome('mkDome', M['mkDomeStone'], cx, cy, 16.6, 4.75, 4.6, segs=48)
 finial('mkDomeFinial', M['mkStone'], cx, cy, 21.1, 1.6)
 
 # ------------------------------------------------------------------ Jam Nizamuddin II's tomb, roofless, banded with carving

@@ -42,7 +42,7 @@ def line_y(pts, x):
 BON = material('slBonobo', '#242120', 0.75, vary='#2d2928', vary_scale=300, bump=0.4, bump_scale=900)
 ELE = material('slElephant', '#6f6863', 0.8, vary='#655e59', vary_scale=200, bump=0.4, bump_scale=900)
 IVORY = material('slIvory', '#e3d8bf', 0.5)
-HULL = cavity(material('slPirogue', '#6e5038', 0.8, vary='#644832', vary_scale=80, bump=0.3, bump_scale=500), 0.02, 0.5)
+HULL = cavity(material('slPirogue', '#8a6446', 0.8, vary='#7d5a3e', vary_scale=80, bump=0.3, bump_scale=500), 0.02, 0.5)
 POLE = material('slPole', '#8a7050', 0.8)
 FROND = material('slRaffia', '#5a7d34', 0.8, vary='#648a3a', vary_scale=60)
 PALM = material('slRaffiaTrunk', '#5f4f3d', 0.9, vary='#6a5843', vary_scale=200, bump=0.8, bump_scale=900)
@@ -204,21 +204,22 @@ def pirogue(X, Y, a):
     ca, sa = math.cos(a), math.sin(a)
 
     def at(u, v, z):
-        return PL.p(X + 1.6 * (u * ca - v * sa), Y + 1.6 * (u * sa + v * ca), ZW + 1.6 * z)
+        return PL.p(X + 1.8 * (u * ca - v * sa), Y + 1.8 * (u * sa + v * ca), ZW + 1.8 * z)
 
     def spot(u, z):
-        return X + 1.6 * u * ca, Y + 1.6 * u * sa, ZW + z
+        return X + 1.8 * u * ca, Y + 1.8 * u * sa, ZW + 1.8 * z
     rings = []
-    for i in range(17):
-        t = 2.0 * i / 16 - 1.0
-        w = 0.36 * (1.0 - abs(t) ** 2.4) + 0.03
-        zg = 0.3 + 0.14 * abs(t) ** 3
-        outer = [(-w * math.cos(math.pi * k / 6), zg - 0.6 * math.sin(math.pi * k / 6) ** 0.8) for k in range(7)]
-        inner = [(-0.84 * w * math.cos(math.pi * k / 6), zg - 0.5 * math.sin(math.pi * k / 6) ** 0.8) for k in range(6, -1, -1)]
-        rings.append([at(4.2 * t, v, z) for v, z in outer + inner])
+    for i in range(21):
+        t = 2.0 * i / 20 - 1.0
+        w = 0.42 * (1.0 - abs(t) ** 2.2) + 0.02                        # the beam narrowing to a point at each end
+        zg = 0.42 + 0.38 * abs(t) ** 3                                  # the gunwale sweeping up at bow and stern
+        keel = 0.62 - 0.25 * abs(t) ** 2
+        outer = [(-w * math.cos(math.pi * k / 6), zg - keel * math.sin(math.pi * k / 6) ** 0.8) for k in range(7)]
+        inner = [(-0.78 * w * math.cos(math.pi * k / 6), zg - (keel - 0.2) * math.sin(math.pi * k / 6) ** 0.8) for k in range(6, -1, -1)]
+        rings.append([at(3.0 * t, v, z) for v, z in outer + inner])
     loft('slPirogue', HULL, rings, cap=True, smooth=False)
-    tube('slPole', POLE, [at(-3.0, 0.3, 1.9), at(-4.4, 0.5, -0.9)], 0.04 * S)
-    return [spot(-3.2, -0.34), spot(-0.6, -0.95), spot(1.6, -0.95)]
+    tube('slPaddle', POLE, [at(-2.3, 0.5, 1.6), at(-2.85, 0.75, -0.5)], 0.035 * S)
+    return [spot(-2.25, 0.25), spot(-0.4, -0.35), spot(1.2, -0.35)]           # the paddler standing at the stern, two sitting
 
 
 # ------------------------------------------------------------------ the layout, tile units: kept clear before the wood and the grass
@@ -242,18 +243,21 @@ for tx, side in ((-1.05, -1), (0.75, -1), (0.3, 1), (-1.0, 1)):
 
 
 # ------------------------------------------------------------------ the rainforest: taller trees out of the canopy behind, the walls of forest along the banks, a little grass
-def far(x, y):
-    return min(1.0 - math.hypot(x, y) / (PL.reach * S), (y - line_y(RIVER, x) - 0.24) / 0.25)
+def forest(x, y):
+    """Above 0 in the forest: the whole tile out to the rim but the bonobos' clearing, which runs down to the water;
+    the river and its sand bars keep the trees off themselves, so the forest stands right up to the banks."""
+    return min(1.0 - math.hypot(x, y) / (PL.reach * S), (math.hypot(x - bx0, y - min(by0, max(by0 - 0.2, y))) - br) / 0.15)
 
 
-def near(x, y):
-    return min(1.0 - math.hypot(x, y) / (PL.reach * S), (line_y(RIVER, x) - 0.24 - y) / 0.25, (abs(x - bx0) - br + 0.02) / 0.2)
+def fringe(x, y):
+    """The lower trees along both banks, so the canopy steps down to the water and the river shows over it."""
+    return min(forest(x, y), (0.32 - abs(y - line_y(RIVER, x))) / 0.1)
 
 
-wood(land, far, kind='broadleaf', size=0.14, density=0.3, cap=16, gaps=0.6, seed=11, colours=('#4f7d38', '#5a873f', '#46723a'))
-wood(land, far, kind='broadleaf', size=0.1, density=1.4, cap=230, gaps=0.1, edge=0.15, seed=12, colours=('#2b5329', '#35612f', '#3f6b34'))
-wood(land, near, kind='broadleaf', size=0.1, density=1.7, cap=170, gaps=0.05, edge=0.2, seed=13, colours=('#2f5a2a', '#3a6530', '#2b5329'))
-grass_drifts(land, None, size=0.04, cap=160, seed=15, density=0.8, colours=('#5d7f36', '#6c8c3e', '#4f7330'))
+wood(land, forest, kind='broadleaf', size=0.14, density=0.3, cap=18, gaps=0.6, seed=11, colours=('#4f7d38', '#5a873f', '#46723a'))
+wood(land, fringe, kind='broadleaf', size=0.07, density=1.4, cap=160, gaps=0.05, edge=0.1, seed=14, colours=('#3d6a31', '#47733a', '#365f2d'))
+wood(land, forest, kind='broadleaf', size=0.1, density=1.6, cap=380, gaps=0.06, edge=0.15, seed=12, colours=('#2b5329', '#35612f', '#3f6b34'))
+grass_drifts(land, (bx0, by0, br), size=0.04, cap=110, seed=15, density=0.8, colours=('#5d7f36', '#6c8c3e', '#4f7330'))
 
 # ------------------------------------------------------------------ the bonobos, the elephants, the palms, the pirogue, the people
 for (x, y), a, pose in TROOP:
