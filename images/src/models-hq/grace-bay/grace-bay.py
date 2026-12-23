@@ -1,7 +1,7 @@
 # Grace Bay in the high-quality look (hq.py, parts.py), laid out in metres, after the toon: the long
 # white beach of Providenciales curving across the tile, the sea in front of it crystal clear, pale
 # turquoise over rippled sand with the sunlight's net playing on the bottom, deepening to a stronger
-# blue; farther out the barrier reef, dark coral heads under the water and the surf breaking white in
+# blue; farther out the barrier reef, its coral dark under the water and the surf breaking white in
 # an unbroken line along it, the deep blue beyond. On the sand rows of umbrellas, white, blue and
 # yellow, over white loungers, visitors walking the beach and wading in the shallows, and a sailing
 # catamaran in the bay. Behind the beach a low dune of sea grape and dune grass with casuarinas and
@@ -189,13 +189,7 @@ def shore(X):
 
 def reef(X):
     """Where the reef's crest runs, y at x."""
-    return shore(X) - 44.0 + 3.0 * noise.noise((X / 30.0, 0.5, 2.0))
-
-
-def coral(X, Y):
-    """How high the coral heads scattered across the lagoon inside the reef stand at (X, Y)."""
-    q = Y - reef(X)
-    return 1.1 * sst(0.3, 0.55, noise.noise((X / 6.0, Y / 6.0, 4.0))) * sst(0.0, 4.0, q) * sst(28.0, 12.0, q) * sst(PL.reach - 4.0, PL.reach - 16.0, PL.r(X, Y))
+    return shore(X) - 32.0 + 3.0 * noise.noise((X / 30.0, 0.5, 2.0))
 
 
 def H(X, Y):
@@ -204,7 +198,7 @@ def H(X, Y):
         sand = max(BED + 0.4, 0.09 * e - 0.0006 * e * e)
         g = math.exp(-((Y - reef(X)) / 3.5) ** 2) * sst(PL.reach - 3.0, PL.reach - 16.0, PL.r(X, Y))   # the reef sinking away before the rim
         crest = -0.35 + 0.5 * noise.noise((X / 4.0, Y / 4.0, 3.0))  # the reef's crest, just awash in places
-        return max(sand + (crest - sand) * g, sand + coral(X, Y))
+        return sand + (crest - sand) * g
     fall = sst(PL.reach - 2.0, PL.reach - 18.0, PL.r(X, Y))       # the dune sinking low toward the rim
     dune = 2.2 * math.exp(-((e - 30.0) / 4.5) ** 2) * (1.0 + 0.3 * noise.noise((X / 9.0, 0.5, 5.0))) * fall
     return 1.5 * sst(0.0, 28.0, e) + dune + 0.15 * noise.noise((X / 6.0, Y / 6.0, 6.0))
@@ -219,7 +213,7 @@ def pick(z, nz, x, y):
     Z = z / S
     e = Y - shore(X)
     if Z < -0.05:
-        if abs(Y - reef(X)) < 6.0 or coral(X, Y) > 0.3:
+        if abs(Y - reef(X)) < 6.0:
             return 3
         return 0
     if e < 2.5:
@@ -295,7 +289,7 @@ surf = []
 for k in range(1500):
     X = -75.0 + 150.0 * k / 1500
     y = reef(X) - 1.2 + 0.6 * noise.noise((X / 5.0, 0.5, 7.0))
-    if PL.r(X, y) < PL.reach - 16.0 and noise.noise((X / 14.0, 0.5, 8.0)) > -0.35:   # broken here and there where the reef has gaps, none where it sinks
+    if PL.r(X, y) < PL.reach - 9.0 and noise.noise((X / 14.0, 0.5, 8.0)) > -0.35:   # broken here and there where the reef has gaps, none where it sinks
         surf.append((PL.p(X, y, 0.05), rng.uniform(0.9, 1.3) * S, 0.3))
         if noise.noise((X / 3.0, 0.5, 9.0)) > 0.1:
             surf.append((PL.p(X + rng.uniform(-0.4, 0.4), y - 1.4, 0.04), rng.uniform(0.6, 0.9) * S, 0.25))
@@ -360,12 +354,10 @@ def casuarina(x, y, h, seed):
     lx, ly = cr.uniform(-1.2, 1.2), cr.uniform(-1.2, 1.2)
     limb(part(M['gbBark']), (x, y, z - 0.2), (x + lx, y + ly, z + 0.8 * h), 0.22, 0.08, 8)
     blobs = []
-    for _ in range(9):
-        t = cr.uniform(0.4, 1.0)
-        b, d = cr.uniform(0.0, 2 * math.pi), cr.uniform(0.6, 2.4) * (1.15 - t)
-        cx, cy = x + lx * t + d * math.cos(b), y + ly * t + d * math.sin(b)
-        limb(part(M['gbBark']), (x + lx * t * 0.8, y + ly * t * 0.8, z + 0.8 * t * h), (cx, cy, z + t * h), 0.07, 0.04, 5)
-        blobs.append((PL.p(cx, cy, z + t * h), cr.uniform(1.1, 1.9) * S, 0.6))
+    for _ in range(14):                                           # clumps merging into one tall ragged crown
+        t = cr.uniform(0.38, 1.0)
+        b, d = cr.uniform(0.0, 2 * math.pi), cr.uniform(0.2, 1.5) * (1.25 - t)
+        blobs.append((PL.p(x + lx * t + d * math.cos(b), y + ly * t + d * math.sin(b), z + t * h), cr.uniform(1.4, 2.2) * (1.2 - 0.5 * t) * S, 0.75))
     blob_cloud(f'casuarina{seed}', M['gbCasuarina'], blobs, subdivisions=2)
 
 

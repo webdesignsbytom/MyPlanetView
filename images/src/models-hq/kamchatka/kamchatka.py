@@ -89,6 +89,20 @@ def sinter(name, base, light, streak):
     return mat
 
 
+def snowy(name):
+    """Dark scree, with snow lying on it in streaks down the slope above the snow line, its edges soft."""
+    mat = material(name, '#544e49', 0.9, vary='#5f5852', vary_scale=20, bump=0.8, bump_scale=500)
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    sep = n.new('ShaderNodeSeparateXYZ')
+    l.new(n.new('ShaderNodeNewGeometry').outputs['Position'], sep.inputs[0])
+    both = n.new('ShaderNodeMath')
+    both.operation = 'MULTIPLY'
+    l.new(ranged(mat, sep.outputs['Z'], G + 24.0 * S, G + 30.0 * S, 1.0), both.inputs[0])
+    l.new(ranged(mat, noise(mat, 6.0, 3.0, 2.0), 0.5, 0.55, 1.0), both.inputs[1])   # in long streaks down the slope
+    mix_in(mat, both.outputs[0], '#eef2f4')
+    return cavity(mat, 0.03, 0.5)
+
+
 def spray(name, alpha):
     """Steam: white, `alpha` of it opaque face on, fading to nothing at its edges, so the puffs melt
     into each other."""
@@ -113,7 +127,7 @@ M['kOrange'] = sinter('kOrange', '#c8782f', '#d18b3e', '#b46a2a')
 M['kAlgae'] = sinter('kAlgae', '#617d35', '#71893f', '#566f30')
 M['kWet'] = material('kWet', '#7d5a33', 0.12, vary='#8a6a3c', vary_scale=10, coat=0.7)
 M['kScree'] = cavity(material('kScree', '#4c4744', 0.9, vary='#5a544f', vary_scale=20, bump=0.8, bump_scale=500), 0.03, 0.5)
-M['kSnow'] = material('kSnow', '#eef2f4', 0.6, vary='#dfe6ea', vary_scale=10, bump=0.2, bump_scale=100)
+M['kSnow'] = snowy('kSnow')
 M['kGravel'] = material('kGravel', '#8c867b', 0.9, vary='#9d978b', vary_scale=40, bump=0.8, bump_scale=900)
 M['kRiver'] = material('kRiver', '#4c7f86', 0.06, vary='#426f78', vary_scale=10, bump=0.15, bump_scale=60, coat=0.4)
 M['kSulphur'] = material('kSulphur', '#c9b24c', 0.8, vary='#d6c26a', vary_scale=20, bump=0.3, bump_scale=300)
@@ -128,7 +142,7 @@ M['kPool'] = material('kPool', '#3fb5b2', 0.04, vary='#2fa2a8', vary_scale=6, co
 M['kPoolGreen'] = material('kPoolGreen', '#4d9c78', 0.04, vary='#3f8c6c', vary_scale=6, coat=0.8)
 M['kPoolDeep'] = material('kPoolDeep', '#2c8fb0', 0.04, vary='#2580a2', vary_scale=6, coat=0.8)
 M['kJet'] = material('kJet', '#f5f7f7', 0.4, vary='#e6ecec', vary_scale=20, emission=('#ffffff', 0.25))
-M['kSteam'] = spray('kSteam', 0.7)
+M['kSteam'] = spray('kSteam', 0.55)
 M['kWisp'] = spray('kWisp', 0.3)
 M['kFoam'] = material('kFoam', '#f2f2ee', 0.5, vary='#e2e2dc', vary_scale=40)
 M['kBoulder'] = cavity(material('kBoulder', '#55504b', 0.85, vary='#615b55', vary_scale=30, bump=0.8, bump_scale=300), 0.02, 0.5)
@@ -281,11 +295,9 @@ def pick(z, nz, x, y):
     if D < 0.8:
         return 1 if nz2(u, v, 0.6, 4.0) > -0.3 else 18                   # the sinter rims of the pools and vents
     if v > back_v(u) + 3.0 + 2.0 * nz2(u, v, 0.1, 13.0):              # the volcano's slope
-        if min(math.hypot(u - fu, v - fv) for fu, fv in FUMAROLES) < 1.8 + 1.4 * nz2(u, v, 0.8, 14.0):
-            return 11
         gully = gully_d(u, v) < 3.0
-        if z / S > 23.0 + 3.0 * nz2(u, v, 0.1, 16.0) and nz2(u, v, 0.3, 15.0) > 0.1 - 0.3 * (gully_d(u, v) < 2.5):
-            return 8                                                    # snow lying in the gullies and hollows
+        if z / S > 22.0:
+            return 8                                                    # scree with snow lying on it, high up
         if nz < 0.6 or gully:
             return 7
         return 12 if nz2(u, v, 0.1, 12.0) > -0.3 else 7
@@ -299,8 +311,6 @@ def pick(z, nz, x, y):
         return 18 if c < 2.5 else 1 if c < 6.0 else 2 if c < 11.0 else 4 if c < 16.0 else 3 if c < 22.0 else 5
     if D < 7.0 + 3.0 * nz2(u, v, 0.2, 18.0):
         return 18
-    if nz < 0.75:
-        return 7
     return 9 if nz2(u, v, 0.15, 19.0) > 0.5 else 0
 
 
@@ -412,22 +422,28 @@ for k, (gu, gv, r, jet_h, steam_h) in enumerate(GEYSERS):
     for i in range(int(4 + 3 * r)):                                    # the water falling back round the vent
         a, d = sr.uniform(0.0, 2 * math.pi), sr.uniform(1.2, 2.2) * r
         JET.append((P(gu + d * math.cos(a), gv + d * math.sin(a), z0 + sr.uniform(0.3, 1.2) * r), sr.uniform(0.35, 0.6) * r * S, 0.8))
-    n = int(4 + steam_h / 1.5)
+    n = int(8 + steam_h)
     for i in range(n):                                                  # the steam billowing off it and drifting down the valley
         t = i / (n - 1)
-        STEAM.append((P(gu - 0.55 * steam_h * t ** 1.4 + sr.uniform(-1.0, 1.0), gv + 0.2 * steam_h * t + sr.uniform(-1.0, 1.0),
-                        z0 + 0.6 * jet_h + steam_h * t + sr.uniform(-1.0, 1.0)), (0.25 * jet_h * (0.4 + 0.8 * t) + sr.uniform(0.0, 1.0)) * S, 0.85))
+        w = 0.2 * jet_h * (0.4 + 0.8 * t)
+        STEAM.append((P(gu - 0.55 * steam_h * t ** 1.4 + sr.uniform(-0.6, 0.6) * w, gv + 0.2 * steam_h * t + sr.uniform(-0.6, 0.6) * w,
+                        z0 + 0.6 * jet_h + steam_h * t + sr.uniform(-0.4, 0.4) * w), w * sr.uniform(0.7, 1.2) * S, sr.uniform(0.7, 1.0)))
 for hu, hv, r, level, _, _ in HOLLOWS[len(GEYSERS):]:                    # wisps rising off the hot pools
     for i in range(rng.randint(3, 4)):
         WISP.append((P(hu - 0.6 * i + rng.uniform(-0.5, 0.5), hv + rng.uniform(-0.5, 0.5), level + 0.6 + 1.2 * i), rng.uniform(0.6, 1.3) * S, 0.8))
-for fu, fv in FUMAROLES:                                                # the fumaroles' plumes
+CRUST = []
+for fu, fv in FUMAROLES:                                                # the fumaroles' plumes, and the sulphur crusting their vents
     z0 = height(fu, fv)
+    for i in range(14):
+        a, d = rng.uniform(0.0, 2 * math.pi), rng.uniform(0.0, 2.2)
+        CRUST.append((P(fu + d * math.cos(a), fv + d * math.sin(a), height(fu + d * math.cos(a), fv + d * math.sin(a)) + 0.1), rng.uniform(0.3, 0.7) * S, 0.5))
     for i in range(7):
         t = i / 6
         STEAM.append((P(fu - 4.0 * t * t + rng.uniform(-0.4, 0.4), fv + rng.uniform(-0.4, 0.4), z0 + 0.5 + 10.0 * t), (0.7 + 1.7 * t) * S, 0.85))
 blob_cloud('kJets', M['kJet'], JET, subdivisions=2)
 blob_cloud('kSteamClouds', M['kSteam'], STEAM, subdivisions=3)
 blob_cloud('kWisps', M['kWisp'], WISP, subdivisions=2)
+blob_cloud('kSulphurCrust', M['kSulphur'], CRUST, subdivisions=1)
 
 
 # ------------------------------------------------------------------ the river's riffles and boulders

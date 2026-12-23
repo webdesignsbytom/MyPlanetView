@@ -345,7 +345,7 @@ GA, GZ = TOWARDS - 0.75, PZ + 4.0
 pine('guestPine', *GUEST.at(GA, GZ), GZ, GA, 11.0, arm=-0.75)
 GZ2 = GUEST.z0 + 0.9 * GUEST.H
 pine('guestPine2', *GUEST.at(TOWARDS + 0.5, GZ2), GZ2, TOWARDS + 0.5, 8.0)
-for k, dist in enumerate((16.0, 24.0, 31.0, 38.0, 47.0, 55.0)):        # and a few on the ridge's shoulders beside the path
+for k, dist in enumerate((31.0, 38.0, 47.0, 55.0)):                    # and a few on the ridge's shoulders beside the path, above the cloud
     p, (tx, ty) = along(dist)
     side = 1.0 if k % 2 else -1.0
     px, py = p[0] - ty * side * 3.2, p[1] + tx * side * 3.2
@@ -354,31 +354,41 @@ blob_cloud('pinePads', M['hsPine'], PADS, subdivisions=2)
 
 
 # ------------------------------------------------------------------ the forest on the ground, and the sea of cloud in the valleys
+BAND = PL.reach - 9.0                                                  # the cloud's bank stands here; in front of it, the forest round the rim
 LEAVES = []
 for _ in range(12000):
-    if len(LEAVES) >= 1400:
+    if len(LEAVES) >= 800:
         break
-    x, y = rng.uniform(-74.0, 74.0), rng.uniform(-74.0, 74.0)
+    a, rr = rng.uniform(0.0, 2 * math.pi), rng.uniform(BAND - 2.0, PL.reach - 1.0)
+    x, y = rr * math.cos(a), rr * math.sin(a)
     z = floor(x, y)
     r = rng.uniform(1.6, 2.6)
-    if PL.r(x, y) + r > PL.reach - 0.8 or ridge(x, y) > z - 2.0 or inside_column(x, y, z, r):
+    if PL.r(x, y) + r > PL.reach - 0.8 or ridge(x, y) > z - 2.0:
         continue
     LEAVES.append((PL.p(x, y, z + 1.8 * r), r * S, 0.9))
     LEAVES.append((PL.p(x + 0.4 * r, y - 0.3 * r, z + 1.2 * r), 0.7 * r * S, 0.85))
 blob_cloud('forest', M['hsLeaf'], LEAVES, subdivisions=2)
 PUFFS = []
-for _ in range(30000):
-    if len(PUFFS) >= 460:
+for _ in range(30000):                                                 # the cloud's deck, filling the valleys between the pinnacles
+    if len(PUFFS) >= 420:
         break
     x, y = rng.uniform(-70.0, 70.0), rng.uniform(-70.0, 70.0)
     r = rng.uniform(4.0, 8.0)
     z = CLOUD + 2.0 * nz(x * 0.04, y * 0.04, 9.0) + rng.uniform(-1.0, 1.5)
-    if PL.r(x, y) + r > PL.reach - 6.0 or nz(x * 0.03, y * 0.03, 9.5) < -0.3 or inside_column(x, y, z, 0.3 * r):
+    if PL.r(x, y) + r > BAND or inside_column(x, y, z, 0.3 * r):
         continue
     dist, zc = crest(x, y)
     if dist < 0.7 * r + 2.0 and zc > z - 3.0:                          # the path stays clear: the cloud laps at the ridge's flanks
         continue
     PUFFS.append((PL.p(x, y, z), r * S, rng.uniform(0.38, 0.55)))
+for k in range(110):                                                   # and its bank: rounder puffs along its edge, resting on the ground
+    a = 2 * math.pi * (k + rng.uniform(-0.3, 0.3)) / 110
+    r = rng.uniform(4.0, 6.5)
+    x, y = (BAND - r) * math.cos(a), (BAND - r) * math.sin(a)
+    z = floor(x, y) + 0.5 * r
+    if crest(x, y)[0] < r + 3.0 or inside_column(x, y, z, 0.3 * r):
+        continue
+    PUFFS.append((PL.p(x, y, z), r * S, rng.uniform(0.75, 0.95)))
 blob_cloud('cloudSea', M['hsCloud'], PUFFS, subdivisions=3)
 
 

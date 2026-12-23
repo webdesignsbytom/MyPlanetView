@@ -50,7 +50,7 @@ def out_at(x, y):
 
 def w_at(x, y):
     """How far out the cliff's foot lies from its brink: sheerest under the front."""
-    return 1.0 + 0.4 * (1.0 - (1.0 - sstep(6.0, 10.0, np.abs(x))) * (1.0 - sstep(0.0, 4.0, y)))
+    return 0.75 + 0.35 * (1.0 - (1.0 - sstep(6.0, 10.0, np.abs(x))) * (1.0 - sstep(0.0, 4.0, y)))
 
 
 PATH = [(-9.6, 3.0), (-8.0, 1.2), (-5.0, 0.4), (0.0, 0.6), (5.0, 1.9), (8.5, 1.2), (9.6, 3.2)]
@@ -118,25 +118,12 @@ class Nodes:
         self.l.new(self.mapped(squash), tex.inputs['Vector'])
         return tex.outputs['Fac']
 
-    def joints(self, metres, width):
-        """1 along the vertical joints between columns `metres` across."""
-        tex = self.n.new('ShaderNodeTexVoronoi')
-        tex.feature = 'DISTANCE_TO_EDGE'
-        tex.inputs['Scale'].default_value = 1.0 / (metres * S)
-        self.l.new(self.mapped((1.0, 1.0, 0.0)), tex.inputs['Vector'])
-        return self.span(tex.outputs['Distance'], width, 0.0)
-
     def span(self, value, a, b, lo=0.0, hi=1.0):
         mr = self.n.new('ShaderNodeMapRange')
         mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = a, b
         mr.inputs['To Min'].default_value, mr.inputs['To Max'].default_value = lo, hi
         self.l.new(value, mr.inputs['Value'])
         return mr.outputs['Result']
-
-    def upward(self):
-        sep = self.n.new('ShaderNodeSeparateXYZ')
-        self.l.new(self.n.new('ShaderNodeNewGeometry').outputs['Normal'], sep.inputs['Vector'])
-        return sep.outputs['Z']
 
     def attr(self, name):
         a = self.n.new('ShaderNodeAttribute')
@@ -190,14 +177,13 @@ def grass():
 
 def basalt(name, banded=True):
     """Basalt: each lava flow's weathered top a brown band under its ledge (`flow`), then a sheer face of
-    dark columns, their joints running down it."""
+    dark columns, each facet catching the light its own way."""
     mat = material(name, '#524c47', 0.9)
     k = Nodes(mat)
     if banded:
         col = k.ramp(k.attr('flow'), [(0.0, '#6e6250'), (0.25, '#77674f'), (0.37, '#635b52'), (0.6, '#534d48'), (1.0, '#48433f')])
     else:
         col = k.ramp(k.noise(2.0, detail=3.0), [(0.4, '#4c4743'), (0.6, '#5a534d')])
-    col = k.mix(k.times(k.joints(0.8, 0.05), k.span(k.upward(), 0.5, 0.2)), col, '#38332f')
     k.l.new(col, k.bsdf.inputs['Base Color'])
     k.bump(k.noise(0.4, detail=6.0), 0.5)
     return mat
@@ -288,9 +274,8 @@ for n, rows in enumerate(SECTIONS):
         v[flow_] = f
         ring.append(v)
     grid_.append(ring)
-    if n % 7 == 0:
-        LEDGE_SPOTS += [(EX[n] + NX[n] * (d0 + d1) / 2, EY_[n] + NY[n] * (d0 + d1) / 2, z0)
-                        for (d0, z0, _), (d1, z1, _) in zip(rows[3:-1], rows[4:-1]) if abs(z1 - z0) < 1e-6]
+    LEDGE_SPOTS += [(EX[n] + NX[n] * (d0 + d1) / 2, EY_[n] + NY[n] * (d0 + d1) / 2, z0, n)
+                    for (d0, z0, _), (d1, z1, _) in zip(rows[3:-1], rows[4:-1]) if abs(z1 - z0) < 1e-6]
 for n in range(N_EDGE):
     a, b, rows = grid_[n], grid_[(n + 1) % N_EDGE], SECTIONS[n]
     for m in range(len(a) - 1):
@@ -328,8 +313,8 @@ for sx, sy, h, turn in ((-9.5, -9.5, 6.2, 0.3), (2.5, -12.0, 4.4, 1.1), (10.0, -
 finish('smSpires', spires, SPIRE)
 
 # ------------------------------------------------------------------ the plateau's tussocks, its rocks, grass on the cliff's ledges
-TUSSOCK = [material('smTussock', '#b0a65c', 0.95, vary='#c0b46a', vary_scale=60, bump=0.6, bump_scale=900),
-           material('smTussockGreen', '#8c9a50', 0.95, vary='#7e8c48', vary_scale=60, bump=0.6, bump_scale=900)]
+TUSSOCK = [material('smTussock', '#9c9450', 0.95, vary='#a89e58', vary_scale=60, bump=0.6, bump_scale=900),
+           material('smTussockGreen', '#7d8a46', 0.95, vary='#727f40', vary_scale=60, bump=0.6, bump_scale=900)]
 ROCK = material('smRock', '#59534d', 0.9, vary='#6a635b', vary_scale=150, bump=0.8, bump_scale=700)
 KEEP = []                                         # spots kept clear of tussocks: (x, y, metres)
 
@@ -344,7 +329,7 @@ def boulder(bm, x, y, z, r, seed):
     one = bmesh.new()
     bmesh.ops.create_icosphere(one, subdivisions=1, radius=1.0)
     for v in one.verts:
-        v.co = Vector((v.co.x * r * 1.15 * lr.uniform(0.85, 1.1), v.co.y * r * 0.9 * lr.uniform(0.85, 1.1), max(-0.3, v.co.z) * r * 0.7 * lr.uniform(0.85, 1.1)))
+        v.co = Vector((v.co.x * r * 1.1 * lr.uniform(0.8, 1.15), v.co.y * r * 0.9 * lr.uniform(0.8, 1.15), max(-0.4, v.co.z) * r * 0.95 * lr.uniform(0.8, 1.15)))
     bmesh.ops.transform(one, matrix=Matrix.Translation(PL.p(x, y, z)) @ Matrix.Rotation(lr.uniform(0, 6.3), 4, 'Z') @ Matrix.Scale(S, 4), verts=one.verts)
     me = bpy.data.meshes.new('tmp')
     one.to_mesh(me)
@@ -356,7 +341,7 @@ def boulder(bm, x, y, z, r, seed):
 # ------------------------------------------------------------------ the walia ibex on its rock at the promontory's tip
 COAT, BELLY, DARK, HORN = (material('smIbex', '#7a5538', 0.85, vary='#6c4a30', vary_scale=200), material('smIbexBelly', '#cbb28a', 0.85),
                            material('smIbexDark', '#3b2d24', 0.8), material('smHorn', '#4b4136', 0.7, bump=1.0, bump_scale=1500))
-FUR, CAPE, FACE, CHEST = (material('smGelada', '#7a5434', 0.9, vary='#6c4a2e', vary_scale=300), material('smGeladaCape', '#c9a878', 0.9, vary='#d4b688', vary_scale=300),
+FUR, CAPE, FACE, CHEST = (material('smGelada', '#7a5434', 0.9, vary='#6c4a2e', vary_scale=300), material('smGeladaCape', '#a6845a', 0.95, vary='#b49266', vary_scale=300),
                           material('smGeladaFace', '#34292a', 0.7), material('smGeladaChest', '#c63d2e', 0.6))
 PARTS = {m.name: [] for m in (COAT, BELLY, DARK, FUR, CAPE, FACE, CHEST)}
 
@@ -442,9 +427,10 @@ def gelada(x, y, yaw, pose, male=False, size=1.0):
             b(FUR, 0.13, 0.11 * s_, 0.04, 0.05, 0.6)
         b(FUR, -0.25, 0.03, 0.04, 0.035, 0.8)
         b(FUR, -0.36, 0.08, 0.04, 0.04, 0.8)
-        if male:
-            b(CAPE, -0.08, 0.0, 0.47, 0.19, 1.1)
-            b(CAPE, 0.0, 0.0, 0.64, 0.12)
+        if male:                                  # his mantle of long hair over the shoulders and down the back
+            b(CAPE, -0.08, 0.0, 0.5, 0.17, 1.0)
+            b(CAPE, -0.12, 0.0, 0.33, 0.17, 1.2)
+            b(CAPE, 0.0, 0.0, 0.64, 0.115)
     else:
         b(FUR, -0.16, 0.0, 0.3, 0.17, 0.9)
         b(FUR, 0.1, 0.0, 0.32, 0.16, 0.95)
@@ -459,8 +445,9 @@ def gelada(x, y, yaw, pose, male=False, size=1.0):
             b(FUR, -0.32 - 0.08 * n, 0.0, 0.26 - 0.06 * n, 0.035)
         b(FUR, -0.62, 0.0, 0.06, 0.05)
         if male:
-            b(CAPE, 0.04, 0.0, 0.41, 0.2, 0.9)
-            b(CAPE, 0.28, 0.0, 0.27, 0.12)
+            b(CAPE, 0.06, 0.0, 0.4, 0.17, 0.9)
+            b(CAPE, -0.08, 0.0, 0.38, 0.15, 0.8)
+            b(CAPE, 0.27, 0.0, 0.26, 0.11)
 
 
 troop = 0
@@ -557,7 +544,7 @@ for n in range(9):                                # boulders strewn on the plate
         x, y = rng.uniform(-9.0, 9.0), rng.uniform(-3.0, 6.5)
         j, i = at(x, y)
         if OUT[j, i] < -0.8 and PATHD[j, i] > 0.8 and clear_of(x, y):
-            boulder(rocks, x, y, ground(x, y) - 0.1, rng.uniform(0.25, 0.5), n + 10)
+            boulder(rocks, x, y, ground(x, y) + 0.05, rng.uniform(0.25, 0.5), n + 10)
             KEEP.append((x, y, 0.7))
             break
 finish('smRocks', rocks, ROCK)
@@ -573,11 +560,11 @@ for _ in range(3000):                             # tussocks in clumps over the 
         tj, ti = at(tx, ty)
         if OUT[tj, ti] < -0.4 and PATHD[tj, ti] > 0.5 and clear_of(tx, ty):
             r = rng.uniform(0.09, 0.18)
-            tufts[rng.random() < 0.45].append((PL.p(tx, ty, ground(tx, ty) + 0.2 * r), r * S, 0.6))
-for x, y, z in LEDGE_SPOTS:                       # grass on the ledges
-    if rng.random() < 0.55:
-        r = rng.uniform(0.07, 0.12)
-        tufts[1].append((PL.p(x, y, z + 0.2 * r), r * S, 0.75))
+            tufts[rng.random() < 0.45].append((PL.p(tx, ty, ground(tx, ty) + 0.1 * r), r * S, 0.5))
+for x, y, z, n in LEDGE_SPOTS:                    # grass on the ledges, in clumps where they widen
+    if math.sin(ARC[n] / 1.9 + z) + 0.6 * math.sin(ARC[n] / 0.7) > 0.9 and rng.random() < 0.3:
+        r = rng.uniform(0.05, 0.12)
+        tufts[1].append((PL.p(x, y, z + 0.15 * r), r * S, 0.7))
 for n, (mat_, blobs) in enumerate(zip(TUSSOCK, tufts)):
     blob_cloud(f'smTussocks{n}', mat_, blobs, subdivisions=2)
 for mat_ in (COAT, BELLY, DARK, FUR, CAPE, FACE, CHEST):    # the animals as metaballs: each body one smooth, fused shape
