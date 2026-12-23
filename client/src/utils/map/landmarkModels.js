@@ -2020,9 +2020,9 @@ export const LANDMARK_MODELS = [
     longitude: 2.36379,
     maps: ['FR'],
     landmark: 'Q389269',
-    aspect: 2.096,
-    size: 0.521,
-    anchor: [0.5, 0.396],
+    aspect: 2.0288,
+    size: 0.538,
+    anchor: [0.5, 0.4158],
     images: {
       160: new URL('../../assets/map/landmarkModels/carcassonne-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/carcassonne-320.webp', import.meta.url).href,

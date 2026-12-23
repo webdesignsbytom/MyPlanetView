@@ -26,7 +26,8 @@ import numpy as np
 
 setup(base=False)
 rng = random.Random(45957)
-PL = Plan(0.009)
+OX, OY = 0.0, 22.0                                             # the tile's middle on the plan, so the fort sits forward
+PL = Plan(0.0105, origin=(OX, OY))
 S = PL.S
 REACH = PL.reach
 K = Kit(PL)
@@ -45,6 +46,7 @@ MATS_K = {
     'saffron': material('rfSaffron', '#f2973a', 0.6), 'flagWhite': material('rfFlagWhite', '#f4f2ec', 0.6),
     'flagGreen': material('rfFlagGreen', '#21883a', 0.6), 'navy': material('rfChakra', '#23306e', 0.6),
     'iron': material('rfIron', '#3a3c40', 0.5, metallic=0.5),
+    'buff': cavity(material('rfBarracks', '#d8c7a2', 0.85, vary='#cdbb95', vary_scale=40), 0.008, 0.6),
 }
 
 
@@ -82,12 +84,13 @@ def box_mask(x0, y0, x1, y1):
 # ------------------------------------------------------------------ the ground: lawns, paths, the moat, the gardens' channels
 STEP = 0.5
 AXIS = np.arange(-REACH - 1.0, REACH + 1.0 + STEP / 2, STEP)
-GX, GY = np.meshgrid(AXIS, AXIS)
+AXX, AXY = AXIS + OX, AXIS + OY
+GX, GY = np.meshgrid(AXX, AXY)
 D = np.minimum(poly_sd(GX, GY, FORT), poly_sd(GX, GY, BARB))
 H = np.where(D > 0.3, MOAT_Z + (0.0 - MOAT_Z) * sstep(10.5, 14.0, D), 0.0)
 APPROACH = [(40.0, -46.0), (52.0, -58.0), (66.0, -84.0), (80.0, -118.0), (90.0, -160.0)]
-CBX, CBY = -78.0, 25.0                                         # the Hayat Bakhsh Bagh
-CHANNELS = [box_mask(CBX - 1.1, 5.0, CBX + 1.1, 45.0), box_mask(-98.0, CBY - 1.1, -58.0, CBY + 1.1), box_mask(CBX - 8.0, CBY - 8.0, CBX + 8.0, CBY + 8.0),
+CBX, CBY = -84.0, 42.0                                         # the Hayat Bakhsh Bagh
+CHANNELS = [box_mask(CBX - 1.1, CBY - 20.0, CBX + 1.1, CBY + 20.0), box_mask(CBX - 20.0, CBY - 1.1, CBX + 20.0, CBY + 1.1), box_mask(CBX - 8.0, CBY - 8.0, CBX + 8.0, CBY + 8.0),
             box_mask(-62.0, 80.6, 86.0, 82.0), np.hypot(GX - 42.0, GY - 70.0) < 3.6]
 WET = np.zeros(GX.shape, bool)
 for m in CHANNELS:
@@ -104,21 +107,21 @@ ZONE[(D > 13.0) & (line_dist(GX, GY, APPROACH) < 4.0)] = 1
 ZONE[(D < 0.0) & (np.abs(GX) < 4.5) & (GY < 42.0)] = 1
 ZONE[(D < 0.0) & box_mask(-40.0, 26.0, 40.0, 42.0) & ~box_mask(-36.0, 29.0, -5.0, 39.0) & ~box_mask(5.0, 29.0, 36.0, 39.0)] = 1
 ZONE[(D < 0.0) & box_mask(-66.0, 76.0, 90.0, 86.0)] = 6
-ZONE[(D < 0.0) & box_mask(-100.0, 3.0, -56.0, 47.0)] = 4
-ZONE[(D < 0.0) & box_mask(-100.0, 3.0, -56.0, 47.0) & ((np.abs(GX - CBX) < 3.4) | (np.abs(GY - CBY) < 3.4) | ~box_mask(-97.0, 6.0, -59.0, 44.0))] = 1
-ZONE[(D < 0.0) & box_mask(-92.0, 62.0, -68.0, 82.0)] = 6
+ZONE[(D < 0.0) & box_mask(CBX - 22.0, CBY - 22.0, CBX + 22.0, CBY + 22.0)] = 4
+ZONE[(D < 0.0) & box_mask(CBX - 22.0, CBY - 22.0, CBX + 22.0, CBY + 22.0) & ((np.abs(GX - CBX) < 3.4) | (np.abs(GY - CBY) < 3.4) | ~box_mask(CBX - 19.0, CBY - 19.0, CBX + 19.0, CBY + 19.0))] = 1
+ZONE[(D < 0.0) & box_mask(-92.0, 68.0, -70.0, 88.0)] = 6
 ZONE[(D < 0.0) & box_mask(56.0, 3.0, 100.0, 47.0) & ((np.abs(GX - 78.0) < 2.0) | (np.abs(GY - 25.0) < 2.0))] = 2
 ZONE[(D < 0.0) & box_mask(-3.0, 58.0, 3.0, 76.0)] = 1
 ZONE[(D < 0.0) & box_mask(-36.0, -12.0, -8.0, 6.0) & (np.abs(GY + 3.0) < 1.8)] = 2
 
 
 def at(X, Y):
-    return (min(len(AXIS) - 1, max(0, int(round((Y - AXIS[0]) / STEP)))), min(len(AXIS) - 1, max(0, int(round((X - AXIS[0]) / STEP)))))
+    return (min(len(AXIS) - 1, max(0, int(round((Y - AXY[0]) / STEP)))), min(len(AXIS) - 1, max(0, int(round((X - AXX[0]) / STEP)))))
 
 
 def ground(X, Y):
-    fx = min(max((X - AXIS[0]) / STEP, 0.0), len(AXIS) - 1.001)
-    fy = min(max((Y - AXIS[0]) / STEP, 0.0), len(AXIS) - 1.001)
+    fx = min(max((X - AXX[0]) / STEP, 0.0), len(AXIS) - 1.001)
+    fy = min(max((Y - AXY[0]) / STEP, 0.0), len(AXIS) - 1.001)
     i, j = int(fx), int(fy)
     a, b = fx - i, fy - j
     return float(H[j, i] * (1 - a) * (1 - b) + H[j, i + 1] * a * (1 - b) + H[j + 1, i] * (1 - a) * b + H[j + 1, i + 1] * a * b)
@@ -134,10 +137,10 @@ GROUND_MATS = [material('rfLawn', '#6f9d45', 0.9, vary='#7aa84e', vary_scale=40,
 
 
 def pick(z, nz, x, y):
-    return int(ZONE[at(x / S, y / S)])
+    return int(ZONE[at(x / S + OX, y / S + OY)])
 
 
-land = ground_tile(lambda x, y: ground(x / S, y / S) * S, GROUND_MATS, pick, rings=440, segs=1400)
+land = ground_tile(lambda x, y: ground(x / S + OX, y / S + OY) * S, GROUND_MATS, pick, rings=440, segs=1400)
 BEFORE = set(bpy.data.objects)
 
 # ------------------------------------------------------------------ helpers: domes, chhatris, octagons, wall sections
@@ -380,7 +383,7 @@ K.box('marble', -62.0, 80.0, 86.0, 80.6, -0.7, 0.15)
 K.box('marble', -62.0, 82.0, 86.0, 82.6, -0.7, 0.15)
 
 # ------------------------------------------------------------------ the Moti Masjid: its walled court, the prayer hall of white marble under three domes
-MX0, MY0, MX1, MY1 = -92.0, 62.0, -68.0, 82.0
+MX0, MY0, MX1, MY1 = -92.0, 68.0, -70.0, 88.0
 for x0, y0, x1, y1 in ((MX0, MY0, MX1, MY0 + 1.2), (MX0, MY1 - 1.2, MX1, MY1), (MX0, MY0, MX0 + 1.2, MY1), (MX1 - 1.2, MY0, MX1, MY1)):
     K.box('red', x0, y0, x1, y1, -0.3, 6.5)
 K.merlons([(MX0 + 0.6, MY0 + 0.6), (MX1 - 0.6, MY0 + 0.6)], 6.5, closed=False, w=0.9, h=0.9, step=1.6, depth=0.5, role='red', caps='red')
@@ -392,8 +395,8 @@ for cx, R in ((MX0 + 5.5, 2.2), ((MX0 + MX1) / 2, 2.8), (MX1 - 5.5, 2.2)):
     dome('marble', cx, MY0 + 4.8, 8.0, R)
 
 # ------------------------------------------------------------------ the Hayat Bakhsh Bagh: channels, the Zafar Mahal in its tank, the Sawan and Bhadon pavilions
-K.box('water', CBX - 1.1, 5.0, CBX + 1.1, 45.0, -0.7, -0.3)
-K.box('water', -98.0, CBY - 1.1, -58.0, CBY + 1.1, -0.7, -0.3)
+K.box('water', CBX - 1.1, CBY - 20.0, CBX + 1.1, CBY + 20.0, -0.7, -0.3)
+K.box('water', CBX - 20.0, CBY - 1.1, CBX + 20.0, CBY + 1.1, -0.7, -0.3)
 K.box('water', CBX - 8.0, CBY - 8.0, CBX + 8.0, CBY + 8.0, -0.7, -0.3)
 for x0, y0, x1, y1 in ((CBX - 8.6, CBY - 8.6, CBX + 8.6, CBY - 8.0), (CBX - 8.6, CBY + 8.0, CBX + 8.6, CBY + 8.6), (CBX - 8.6, CBY - 8.6, CBX - 8.0, CBY + 8.6), (CBX + 8.0, CBY - 8.6, CBX + 8.6, CBY + 8.6)):
     K.box('red', x0, y0, x1, y1, -0.7, 0.2)
@@ -405,16 +408,24 @@ chajja('red', rect(CBX - 3.5, CBY - 3.5, CBX + 3.5, CBY + 3.5), 5.0, 0.8)
 for sx in (-1, 1):
     for sy in (-1, 1):
         chhatri(CBX + sx * 2.6, CBY + sy * 2.6, 5.5, 0.85, 1.4)
-for py in (2.0, 48.0):
+for py in (CBY - 22.5, CBY + 22.5):
     palace(CBX - 5.0, py - 2.5, CBX + 5.0, py + 2.5, 5.0, 3)
+
+# ------------------------------------------------------------------ the British barracks on the lawns to the south
+for y0, y1 in ((6.0, 17.0), (31.0, 42.0)):
+    K.box('buff', 60.0, y0, 98.0, y1, -0.3, 12.5)
+    for f in range(3):
+        arcade('shade', 61.0, 97.0, y0, -1.0, 0.6 + 4.0 * f, 11, 1.8, 2.8, 0.6)
+    chajja('buff', rect(60.0, y0, 98.0, y1), 12.0, 0.6)
+    parapet('buff', rect(60.0, y0, 98.0, y1), 12.5, 0.8)
 
 # ------------------------------------------------------------------ trees: neem in rows and groups, small trees in the garden's quarters
 TREES = []
-for y in range(-92, -158, -13):
+for y in range(-88, -124, -12):
     for sx in (-1, 1):
         TREES.append((sx * 11.5 + rng.uniform(-0.6, 0.6), y + rng.uniform(-1.0, 1.0), rng.uniform(7.5, 9.5), rng.uniform(3.4, 4.2)))
-for cx, cy, n in ((-95.0, -75.0, 5), (-128.0, -40.0, 4), (110.0, -70.0, 4), (130.0, -30.0, 3), (-60.0, -118.0, 4), (40.0, -125.0, 3),
-                  (70.0, 15.0, 3), (90.0, 38.0, 3), (-40.0, 10.0, 3), (40.0, 8.0, 3), (-50.0, 66.0, 2), (60.0, 64.0, 3)):
+for cx, cy, n in ((-90.0, -70.0, 5), (-122.0, -38.0, 3), (100.0, -72.0, 4), (124.0, -32.0, 3), (-55.0, -106.0, 4), (45.0, -108.0, 3),
+                  (64.0, 24.0, 3), (92.0, 24.0, 2), (-40.0, 10.0, 3), (40.0, 8.0, 3), (-50.0, 66.0, 2), (60.0, 64.0, 3)):
     for _ in range(n):
         TREES.append((cx + rng.uniform(-6.0, 6.0), cy + rng.uniform(-6.0, 6.0), rng.uniform(7.0, 10.0), rng.uniform(3.2, 4.4)))
 for qx in (-1, 1):
@@ -423,7 +434,7 @@ for qx in (-1, 1):
             TREES.append((CBX + qx * (9.0 + 7.0 * k), CBY + qy * (14.0 - 5.0 * k), 4.6, 2.0))
 LEAF = []
 for k, (x, y, h, r) in enumerate(TREES):
-    if math.hypot(x, y) > REACH - r - 3.0:
+    if PL.r(x, y) > REACH - r - 3.0:
         continue
     rr = random.Random(k)
     K.box('trunk', x - 0.3, y - 0.3, x + 0.3, y + 0.3, -0.3, h * 0.55)
@@ -452,16 +463,16 @@ for _ in range(40):                                                             
     t = s * (len(APPROACH) - 1) - k
     (ax, ay), (bx, by) = APPROACH[k], APPROACH[k + 1]
     spots.append((ax + (bx - ax) * t + rng.uniform(-3.0, 3.0), ay + (by - ay) * t + rng.uniform(-3.0, 3.0)))
-for _ in range(40):                                                                                              # on the lawns and paths before the fort
-    x, y = rng.uniform(-150.0, 150.0), rng.uniform(-160.0, -70.0)
+for _ in range(110):                                                                                             # on the lawns and paths before the fort
+    x, y = rng.uniform(-125.0, 125.0), rng.uniform(-122.0, -72.0)
     j, i = at(x, y)
     if D[j, i] > 16.0:
         spots.append((x, y))
 for _ in range(22):                                                                                              # along the promenade by the moat
     j, i = at(rng.uniform(-150.0, 150.0), rng.uniform(-70.0, 60.0))
     if ZONE[j, i] == 2 and D[j, i] > 14.0:
-        spots.append((AXIS[i], AXIS[j]))
-for cx, cy, sx, sy, n in ((0.0, 34.0, 34.0, 7.0, 22), (0.0, 72.0, 50.0, 3.0, 14), (0.0, 0.0, 3.0, 10.0, 6), (-78.0, 25.0, 20.0, 20.0, 10), (78.0, 25.0, 20.0, 20.0, 8),
+        spots.append((AXX[i], AXY[j]))
+for cx, cy, sx, sy, n in ((0.0, 34.0, 34.0, 7.0, 22), (0.0, 72.0, 50.0, 3.0, 14), (0.0, 0.0, 3.0, 10.0, 6), (CBX, CBY, 18.0, 18.0, 12), (78.0, 24.0, 18.0, 4.0, 8),
                        (0.0, -46.0, 18.0, 10.0, 10)):
     for _ in range(n):
         x, y = cx + rng.uniform(-sx, sx), cy + rng.uniform(-sy, sy)

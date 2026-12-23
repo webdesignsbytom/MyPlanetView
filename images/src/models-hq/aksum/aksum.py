@@ -624,11 +624,11 @@ def eucalyptus(k, s, d, h):
     z = H(s, d)
     lean = (rng.uniform(-0.6, 0.6), rng.uniform(-0.6, 0.6))
     limb(f'eucTrunk{k}', M['akEucTrunk'], (s, d, z - 0.3), (s + lean[0], d + lean[1], z + h * 0.85), 0.4, 0.14)
-    for _ in range(8):
-        f = rng.uniform(0.52, 0.95)
-        a, off = rng.uniform(0.0, 2 * math.pi), rng.uniform(0.3, 1.7) * (1.2 - 0.6 * (f - 0.5))
+    for j in range(5):
+        f = 0.55 + 0.085 * j + rng.uniform(-0.03, 0.03)
+        a, off = rng.uniform(0.0, 2 * math.pi), rng.uniform(0.2, 1.0) * (1.2 - 0.6 * (f - 0.5))
         CROWNS['akEuc'].append((PL.p(*xy(s + lean[0] * f + off * math.cos(a), d + lean[1] * f + off * math.sin(a)), z + h * f),
-                                rng.uniform(1.4, 1.9) * (1.15 - 0.4 * (f - 0.5)) * S, 1.3))
+                                rng.uniform(1.8, 2.3) * (1.15 - 0.45 * (f - 0.5)) * S, 1.35))
 
 
 def jacaranda(k, s, d, h):

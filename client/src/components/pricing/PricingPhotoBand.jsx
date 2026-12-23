@@ -18,7 +18,7 @@ import { HERO_POSTMARK_RIGHT, HeroPrintsRow } from '@/components/common/PageHero
 // page, so in the cream ink in dark mode (.stamp-cream-in-dark). Germany's a double rectangle and
 // Spain's its hexagon, so the two differ, both bigger on a phone, Germany's a little higher and
 // further right (23 Dec 2026, the user's wish)
-const GERMANY_STAMP = 'absolute left-[2%] top-[45%] block h-auto w-[27%] sm:left-[6%] sm:top-[-4%] sm:w-[15%]';
+const GERMANY_STAMP = 'absolute left-[2%] top-[44%] block h-auto w-[24%] sm:left-[6%] sm:top-[-4%] sm:w-[15%]';
 const SPAIN_STAMP = 'absolute bottom-[1%] right-0 block h-auto w-[30%] sm:bottom-[13%] sm:left-[43%] sm:right-auto sm:w-[15%]';
 const BERLIN = { ...LOADING_STAMPS.find((stamp) => stamp.code === 'DE'), shape: 'rectangle', date: '21 SEP 2019' };
 const AUSTRALIA_STAMP = 'absolute hidden h-auto sm:bottom-[5%] sm:right-0 sm:block sm:w-[18%]';
