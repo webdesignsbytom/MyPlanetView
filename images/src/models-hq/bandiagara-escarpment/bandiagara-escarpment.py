@@ -42,7 +42,6 @@ MUD = cavity(material('bdMud', '#a87c55', 0.95, vary='#9c714c', vary_scale=60, b
 MUD_LIGHT = cavity(material('bdMudLight', '#b98d63', 0.95, vary='#ad8159', vary_scale=60, bump=0.5, bump_scale=500), 0.03, 0.5)
 THATCH = cavity(material('bdThatch', '#bfa064', 0.95, vary='#b0915a', vary_scale=200, bump=0.9, bump_scale=900), 0.03, 0.45)
 DARK = material('bdDark', '#2e241c', 0.85)
-TIMBER = material('bdTimber', '#6a5440', 0.85, vary='#5e4a38', vary_scale=60)
 BARK = cavity(material('bdBaobab', '#9d8a7a', 0.85, vary='#8f7d6e', vary_scale=120, bump=0.7, bump_scale=500), 0.03, 0.5)
 LEAF = material('bdBaobabLeaf', '#6f8f3e', 0.85, vary='#7a9a46', vary_scale=60, bump=0.4, bump_scale=120)
 
@@ -105,13 +104,12 @@ n_gr = 0
 for cx, cy, ca in CLUSTERS:
     houses, granaries = rng.randint(2, 3), rng.randint(2, 4)
     for k in range(houses + granaries):
-        for attempt in range(40):
-            x, y = cx + rng.uniform(-6.0, 6.0), cy + rng.uniform(-4.5, 4.5)
-            size = 2.8 if k < houses else 1.4
-            if free(x, y, size):
-                break
-        else:
+        size = 2.8 if k < houses else 1.4
+        spots = [(cx + rng.uniform(-6.0, 6.0), cy + rng.uniform(-4.5, 4.5)) for j in range(40 + k)]
+        good = [(x, y) for x, y in spots if free(x, y, size)]
+        if not good:
             continue
+        x, y = good[0]
         a = ca + rng.uniform(-0.12, 0.12)
         if k < houses:
             top = house(x, y, a, rng.uniform(4.0, 5.5), rng.uniform(3.2, 4.2), rng.uniform(2.6, 3.4), 'mud' if k % 2 else 'mudLight')
@@ -120,15 +118,11 @@ for cx, cy, ca in CLUSTERS:
         else:
             granary(x, y, a, rng.uniform(1.9, 2.4), rng.uniform(3.0, 3.9), 100 + n_gr)
             n_gr += 1
-    wall = [(cx - 6.5, cy - 5.0), (cx + 6.5, cy - 5.0)]
-    for (ax, ay), (bx, by) in (wall,):
-        steps_n = int(math.hypot(bx - ax, by - ay) / 1.0)
-        for i in range(steps_n):
-            t = (i + 0.5) / steps_n
-            x, y = ax + (bx - ax) * t, ay + (by - ay) * t
-            if free(x, y, 0.3) and abs(x - cx) > 1.2:
-                z = gz(x, y)
-                K.turned_box('mud', x, y, 1.05, 0.45, z - 0.4, z + 1.3, 0.0)
+    for i in range(13):                          # the cluster's low front wall, a gap at its middle for the way in
+        x, y = cx - 6.0 + i, cy - 5.0
+        if free(x, y, 0.3) and abs(x - cx) > 1.2:
+            z = gz(x, y)
+            K.turned_box('mud', x, y, 1.05, 0.45, z - 0.4, z + 1.3, 0.0)
 
 # ------------------------------------------------------------------ the toguna in front of the village
 TGX, TGY = 2.0, -12.0

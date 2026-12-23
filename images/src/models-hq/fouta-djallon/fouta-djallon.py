@@ -135,6 +135,24 @@ class Pool:
         bpy.context.collection.objects.link(bpy.data.objects.new('fjPool', me))
 
 
+class Shoulder:
+    """The plateau rounding down to the rim over a wider band than the cliff gives it, so its fall to the
+    edge stays a grass slope, never a bare earth face; the stream's bed below 0 is left alone."""
+    order = 0.5
+
+    def shape(self, x, y, z):
+        return z - max(0.0, z) * sst(0.7, PLINTH_R - 0.04, math.hypot(x, y))
+
+    def pick(self, z, nzv, x, y):
+        return None
+
+    def clear(self, x, y, r):
+        return True
+
+    def dress(self):
+        return None
+
+
 class Yard:
     """The Fula compound's swept earth inside its fence, its edge wandering."""
     order = 3
@@ -181,6 +199,7 @@ THROW = V0 * T_LAND * S
 IMPACT = (LIP[0] + OUTX * THROW, LIP[1] + OUTY * THROW)
 POOL_C = (IMPACT[0] + OUTX * 0.035, IMPACT[1] + OUTY * 0.035)
 river = meander_river(land, [POOL_C, (0.3, -0.42), (0.5, -0.85), (0.62, -1.2), (0.75, -1.7)], width=0.075, seed=6, bar='pebble', reeds=110, colour=WATER)
+land.add(Shoulder())
 land.add(Pool(land, POOL_C, 0.15, 0.1))
 VC = (-0.6, -0.72)                                # the village, in tile units
 VC2 = (-0.06, -1.06)                              # the smaller compound by the stream
@@ -240,9 +259,9 @@ def hut(cx, cy, r, wall_h, roof_h, door_a):
     """A round hut: mud walls, a dark doorway, and over them a thick thatch roof swelling out like a bell
     from a ragged, heavy eave low over the wall to a blunt top with a bound topknot."""
     z0 = gz(cx, cy) - 0.15
-    K.solid('mud', [(cx + r * math.cos(2.0 * math.pi * k / 28), cy + r * math.sin(2.0 * math.pi * k / 28)) for k in range(28)], z0, z0 + wall_h + 0.2)
+    K.solid('mud', [(cx + r * math.cos(2.0 * math.pi * k / 28), cy + r * math.sin(2.0 * math.pi * k / 28)) for k in range(28)], z0, z0 + wall_h + 0.6)
     K.opening('door', cx + r * math.cos(door_a), cy + r * math.sin(door_a), z0 + 0.15, 0.8, 1.6, math.cos(door_a), math.sin(door_a), 'round', 0.15)
-    R0, ze = r + 0.6, z0 + wall_h - 0.2
+    R0, ze = r + 0.6, z0 + wall_h + 0.3
     prof = [(0.6 * R0, ze + 0.4), (R0, ze), (1.01 * R0, ze + 0.22), (0.88 * R0, ze + 0.3 * roof_h), (0.66 * R0, ze + 0.58 * roof_h),
             (0.4 * R0, ze + 0.82 * roof_h), (0.16 * R0, ze + 0.96 * roof_h), (0.07 * R0, ze + roof_h), (0.09 * R0, ze + roof_h + 0.08), (0.03 * R0, ze + roof_h + 0.55)]
     nt = 40
@@ -279,9 +298,9 @@ def compound(c, huts, fence_r, pots):
             continue
         fx, fy = cx + fence_r * math.cos(a) * (1.0 + 0.04 * math.sin(3.0 * a)), cy + fence_r * math.sin(a) * (1.0 + 0.04 * math.sin(3.0 * a))
         zf = gz(fx, fy)
-        K.turned_box('fence', fx, fy, 0.85, 0.12, zf - 0.15, zf + 1.3 + 0.1 * math.sin(k * 1.7), a + 0.5 * math.pi)
+        K.turned_box('fence', fx, fy, 0.85, 0.12, zf - 0.15, zf + 1.0 + 0.1 * math.sin(k * 1.7), a + 0.5 * math.pi)
         if k % 3 == 0:
-            K.box('post', fx - 0.08, fy - 0.08, fx + 0.08, fy + 0.08, zf - 0.15, zf + 1.6)
+            K.box('post', fx - 0.08, fy - 0.08, fx + 0.08, fy + 0.08, zf - 0.15, zf + 1.25)
     for _ in range(pots):                           # pots in the yard
         a, d = rng.uniform(0.0, 6.283), rng.uniform(0.5, 2.4)
         px, py = cx + d * math.cos(a), cy + d * math.sin(a)
@@ -334,9 +353,11 @@ def by_brook(x, y):
 
 
 def keep_clear(x, y, r):
-    """The falls' front, the pool and the compounds stay open."""
-    return (math.hypot(x - LIP[0], y - (LIP[1] + POOL_C[1]) / 2) < 0.22 + r or math.hypot(x - VC[0], y - VC[1]) < 11.5 * S + r
-            or math.hypot(x - VC2[0], y - VC2[1]) < 9.0 * S + r)
+    """The falls' front, the pool and the compounds stay open, and nothing stands in front of a compound."""
+    for (cx, cy), rr in ((VC, 11.5 * S), (VC2, 9.0 * S)):
+        if math.hypot(x - cx, y - cy) < rr + r or (abs(x - cx) < rr + r and cy - 0.5 < y < cy):
+            return True
+    return math.hypot(x - LIP[0], y - (LIP[1] + POOL_C[1]) / 2) < 0.22 + r
 
 
 wood(land, behind_village, kind='broadleaf', size=0.11, cap=8, seed=13, colours=('#2c5428', '#335f2d', '#284c24'), gaps=0.0, avoid=keep_clear)
@@ -403,7 +424,9 @@ def pasture(x, y, r):
     return keep_clear(x, y, r) or any(math.hypot(x - cx, y - cy) < 0.1 + r for cx, cy in COWS)
 
 
-wood(land, valley, kind='broadleaf', size=0.05, density=0.8, cap=110, seed=17, colours=('#3f6c30', '#4c7937', '#5a843e'), gaps=0.55, avoid=pasture)
+wood(land, valley, kind='broadleaf', size=0.05, cap=160, seed=17, colours=('#3f6c30', '#4c7937', '#5a843e'), gaps=0.3, avoid=pasture)
+for c in ((-1.05, -0.5, 0.22), (-0.62, -1.22, 0.16), (0.3, -1.28, 0.14), (1.08, -0.82, 0.2), (-1.2, 0.1, 0.18)):   # clumps out on the open ground
+    wood(land, c, kind='broadleaf', size=0.045, cap=14, seed=int(40 + 10 * c[0] - 7 * c[1]), colours=('#3f6c30', '#4c7937', '#5a843e'), gaps=0.0, avoid=pasture)
 grass_drifts(land, seed=29, colours=('#9a9a4e', '#8c9446', '#7f8e40'), avoid=keep_clear)
 K.build(MATS_K, 'fj')
 spots = [(COWS[0][0] / S + 2.5, COWS[0][1] / S - 1.5)]

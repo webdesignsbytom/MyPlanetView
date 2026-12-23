@@ -41,7 +41,7 @@ M['knSpire'] = material('knSpire', '#4b5552', 0.6, vary='#424c49', vary_scale=40
 M['knRailWood'] = material('knRailWood', '#7a5a3c', 0.8)
 
 # the mounds, in tile units: centre, height, flat top's radius, foot's radius, stretch along x
-MOUNDS = [(-0.85, 0.0, 0.21, 0.1, 0.4, 1.1), (-0.3, -0.1, 0.24, 0.1, 0.42, 1.15), (0.25, -0.05, 0.28, 0.15, 0.45, 1.2), (0.82, 0.1, 0.22, 0.09, 0.39, 1.05)]
+MOUNDS = [(-0.85, 0.02, 0.19, 0.1, 0.42, 1.1), (-0.3, -0.06, 0.21, 0.1, 0.44, 1.15), (0.25, -0.02, 0.24, 0.14, 0.48, 1.2), (0.82, 0.12, 0.19, 0.09, 0.41, 1.05)]
 
 
 def nz(x, y, f=1.0, s=0.37):
@@ -50,7 +50,7 @@ def nz(x, y, f=1.0, s=0.37):
 
 def mound(x, y, m):
     cx, cy, H, rt, rb, st = m
-    d = math.hypot((x - cx) / st, y - cy) + 0.012 * nz(x, y, 9.0)
+    d = math.hypot((x - cx) / st, y - cy) + 0.006 * nz(x, y, 6.0)
     if d >= rb:
         return 0.0
     if d <= rt:
@@ -96,13 +96,13 @@ class Paths:
         pass
 
 
-STAIR_B = [(-0.3, -0.56), (-0.3, -0.19)]               # the stairs up the Throne and the Castle Hill
-STAIR_C = [(0.25, -0.54), (0.25, -0.19)]
+STAIR_B = [(-0.3, -0.56), (-0.3, -0.15)]               # the stairs up the Throne and the Castle Hill
+STAIR_C = [(0.25, -0.55), (0.25, -0.15)]
 PATHS = [[(-1.42, -0.42), (-0.95, -0.58), (-0.5, -0.62), (-0.03, -0.58), (0.35, -0.64), (0.6, -0.74)],
          [(-0.3, -0.61), STAIR_B[0], STAIR_B[1]], [(0.25, -0.6), STAIR_C[0], STAIR_C[1]],
          [(-0.03, -0.58), (-0.02, -0.25), (0.05, 0.25), (0.2, 0.62)]]
 land = Land(base=base, grass=('#6f9a43', '#79a34a'))
-meander_river(land, [(-1.7, -0.74), (-0.8, -0.94), (0.1, -0.84), (0.9, -1.04), (1.7, -0.86)], width=0.15, seed=4, bar='sand', reeds=120)
+meander_river(land, [(-1.7, -0.86), (-0.8, -1.02), (0.1, -0.98), (0.9, -1.1), (1.7, -0.92)], width=0.15, wiggle=0.6, seed=4, bar='sand', reeds=120)
 land.add(Paths(land, PATHS, 0.028, '#c4b592'))
 land.build()
 
@@ -130,7 +130,7 @@ for (ax, ay), (bx, by) in (STAIR_B, STAIR_C):
 
 
 # ------------------------------------------------------------------ the reconstructed homestead in its palisade
-HX, HY, HR = 60.0, -55.0, 13.0
+HX, HY, HR = 62.0, -60.0, 13.0
 for k in range(72):
     a = 2 * math.pi * k / 72
     if abs(((a - math.radians(-80)) + math.pi) % (2 * math.pi) - math.pi) < 0.12:

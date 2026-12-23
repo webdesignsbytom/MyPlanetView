@@ -105,7 +105,7 @@ gx = np.linspace(-GR, GR, GN)
 X, Y = np.meshgrid(gx, gx)
 RR = np.hypot(X, Y)
 n1, n2, n3 = fbm(X, Y, 7.0, 31), fbm(X, Y, 1.8, 32), fbm(X, Y, 16.0, 33)
-SHORE = -24.0 + 2.5 * np.sin(X / 9.0 + 1.0) + 1.4 * np.sin(X / 4.1) + 3.0 * (fbm(X, 0.29 * X, 10.0, 34) - 0.5)
+SHORE = -29.5 + 2.5 * np.sin(X / 9.0 + 1.0) + 1.4 * np.sin(X / 4.1) + 3.0 * (fbm(X, 0.29 * X, 10.0, 34) - 0.5)
 UP = Y - SHORE                                                                         # metres in from the waterline
 LANDH = (TOPH * smooth((UP - 0.3) / 3.2) + 1.6 * smooth((Y - 8.0) / 18.0)) * smooth((REACH - 2.5 - RR) / 6.0)
 HG = np.where(UP < 0.0, WZ, WZ + (LANDH - WZ) * smooth(UP / 0.8))
@@ -354,6 +354,15 @@ for cx, cy in ((10.0, -20.0), (-16.0, -20.0), (24.0, -15.0), (-36.0, -13.0), (32
         if free(x, y, r):
             SHRUBS.append((PL.p(x, y, hg(x, y) + 0.2 * r), r * S, 0.7))
 blob_cloud('shrubs', M['tcShrub'], SHRUBS, subdivisions=2)
+ROCKS = []                                                                        # boulders along the waterline and a few in the shallows
+for k in range(90):
+    x = rng.uniform(-REACH, REACH)
+    y = sample(SHORE, x, 0.0) + rng.uniform(-3.5, 1.2)
+    r = rng.uniform(0.5, 1.4) * (1.0 if rng.random() < 0.8 else 1.6)
+    if PL.r(x, y) > REACH - r - 1.5:
+        continue
+    ROCKS.append((PL.p(x, y, WZ + 0.1 * r), r * S, 0.55))
+blob_cloud('shoreRocks', M['tcRock'], ROCKS, subdivisions=2)
 
 # ------------------------------------------------------------------ visitors
 SPOTS = [(bx - 7.5, by - 2.8), (bx - 2.0, by - 2.5), (bx + 3.0, by + 0.5), (bx + 8.0, by - 0.5), (gx_ + 0.5, gy_ - 2.2), (gx_ - 2.4, gy_ - 2.0), (THX - 2.0, THY - 1.5),

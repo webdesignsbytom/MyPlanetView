@@ -234,7 +234,7 @@ for (px, py, pa, n) in ((6.5, -8.0, math.radians(150.0), 6), (-12.0, 0.5, math.r
     for k in range(n):
         SPOTS.append(seat(-1.9 + 4.2 * (k // 2) / max(1, (n - 1) // 2), 0.45 if k % 2 else -0.45) + (ZW - 0.6,))
     SPOTS.append(seat(-2.9, 0.0) + (ZW - 0.1,))
-for px, pa in ((11.5, 8.0), (16.5, 185.0)):
+for px, pa in ((6.0, 8.0), (16.5, 185.0)):
     sy = shore(px) + 1.6
     panga(px, sy, math.radians(pa), gz(px, sy, 2.0) + 0.35)
     land.occupy(px * S, (sy + 1.0) * S, 5.0 * S)

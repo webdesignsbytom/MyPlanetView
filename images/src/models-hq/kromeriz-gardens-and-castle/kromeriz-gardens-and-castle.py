@@ -68,7 +68,7 @@ def floor_poly(r, a0, a1, b0, b1, n=120):
     return pts
 
 
-slab('gravel', M['kzGravel'], [PL.xy(*p) for p in floor_poly(36.5, -34.0, 34.0, -40.0, 22.6)], G - 0.004, G + 0.03 * S, margin=0.006)
+slab('gravel', M['kzGravel'], [PL.xy(*p) for p in floor_poly(36.5, -34.0, 34.0, -40.0, 22.6)], G - 0.004, G + 0.03 * S, margin=0.006, ground=False)
 
 # ------------------------------------------------------------------ the round parterre round the Rotunda
 RC = (0.0, 1.0)                                                       # the Rotunda's centre
@@ -195,10 +195,20 @@ for i, half in enumerate((5.6, 4.2, 2.8, 1.4)):
 K.solid('lawn', rect(LC[0] - 6.4, LC[0] + 6.4, LC[1] - 6.4, LC[1] + 6.4), -0.05, 0.1)
 x, y = P2(*LC)
 K.blob('box', x, y, 1.1, 1.0)
-# tall hornbeam hedges framing the labyrinth and the bosquet
+# lawns in the four corners round the round parterre, edged with box, a topiary ball in each corner
 for sa in (-1.0, 1.0):
-    a_in = sa * 20.2
-    K.solid('horn', rect(min(a_in, a_in + sa * 1.4), max(a_in, a_in + sa * 1.4), -10.0, 16.0), -0.1, 3.0)
+    for sb in (-1.0, 1.0):
+        far_b = 20.8 if sb > 0 else 21.5
+        r0 = 20.2
+        t0, t1 = math.asin(1.6 / r0), math.acos(1.6 / r0)
+        arc = [(r0 * math.cos(t0 + (t1 - t0) * k / 12), r0 * math.sin(t0 + (t1 - t0) * k / 12)) for k in range(13)]
+        loc = [(21.5, 1.6), (21.5, far_b), (1.6, far_b)] + list(reversed(arc))
+        poly = [P2(RC[0] + sa * u, RC[1] + sb * v) for u, v in loc]
+        if sa * sb < 0:
+            poly.reverse()
+        K.solid('lawn', poly, -0.05, 0.12)
+        K.band('box', poly, 0.0, 0.8, -0.6)
+        K.blob('box', *P2(RC[0] + sa * 19.4, RC[1] + sb * (far_b - 2.1)), 1.3, 1.25)
 
 # ------------------------------------------------------------------ the front: a fountain on the axis between box-edged lawns
 FC = (0.0, -26.0)
@@ -209,7 +219,7 @@ lathe('fountainVase', M['kzStone'], [(0.7 * S, 0.0), (0.45 * S, 0.9 * S), (0.4 *
                                      (0.25 * S, 2.9 * S), (0.0, 3.1 * S)], PL.p(x, y, 0.0), segs=32, smooth=True)
 for sa in (-1.0, 1.0):
     for b0, b1 in ((-31.5, -24.0),):
-        a0, a1 = sorted((sa * 6.0, sa * 15.5))
+        a0, a1 = sorted((sa * 6.0, sa * 20.0))
         poly = rect(a0, a1, b0, b1)
         K.solid('lawn', poly, -0.05, 0.12)
         K.band('box', poly, 0.0, 0.8, -0.7)
@@ -249,7 +259,7 @@ for a, b in WALKS:
     SPOTS.append((*P2(a, b), 0.03))
 K.people(SPOTS, PL.people_scale(1.5), seed=1863)
 
-K.build({'lawn': M['kzLawn'], 'box': M['kzBox'], 'horn': M['kzHorn'], 'cream': M['kzCream'], 'ochre': M['kzOchre'], 'trim': M['kzTrim'],
+K.build({'lawn': M['kzLawn'], 'box': M['kzBox'], 'cream': M['kzCream'], 'ochre': M['kzOchre'], 'trim': M['kzTrim'],
          'terrace': M['kzTerrace'], 'stone': M['kzStone'], 'dark': M['kzDark'], 'glass': M['kzGlass'], 'door': M['kzDoor'],
          'blue': M['kzBlue'], 'yellow': M['kzYellow'], 'white': M['kzWhite']})
 render('kromeriz-gardens-and-castle')

@@ -432,6 +432,30 @@ K.build({'ice': M['bkIce'], 'snow': M['bkSnow'], 'log': M['bkLog'], 'roofGreen':
          'van': M['bkVan']})
 
 ice = bpy.data.objects['ice']                   # the ice's cut at the edge: opaque and matte in the ice's colour, flush with the rim below
+nt = M['bkIce'].node_tree                       # and the ice's top turning to that colour over its last hair before the edge, so no line shows there
+n_, l_ = nt.nodes, nt.links
+out = n_['Material Output']
+clear_ice = out.inputs['Surface'].links[0].from_socket
+flat = n_.new('ShaderNodeVectorMath')
+flat.operation = 'MULTIPLY'
+flat.inputs[1].default_value = (1.0, 1.0, 0.0)
+l_.new(n_.new('ShaderNodeTexCoord').outputs['Object'], flat.inputs[0])
+far = n_.new('ShaderNodeVectorMath')
+far.operation = 'LENGTH'
+l_.new(flat.outputs['Vector'], far.inputs[0])
+fade = n_.new('ShaderNodeMapRange')
+fade.interpolation_type = 'SMOOTHSTEP'
+fade.inputs['From Min'].default_value = PLINTH_R - 0.035
+fade.inputs['From Max'].default_value = PLINTH_R - 0.008
+l_.new(far.outputs['Value'], fade.inputs['Value'])
+cut = n_.new('ShaderNodeBsdfPrincipled')
+cut.inputs['Base Color'].default_value = lin('#2a6c84')
+cut.inputs['Roughness'].default_value = 0.9
+edge_mix = n_.new('ShaderNodeMixShader')
+l_.new(fade.outputs['Result'], edge_mix.inputs[0])
+l_.new(clear_ice, edge_mix.inputs[1])
+l_.new(cut.outputs['BSDF'], edge_mix.inputs[2])
+l_.new(edge_mix.outputs['Shader'], out.inputs['Surface'])
 ice.data.materials.append(M['bkIceCut'])
 for poly in ice.data.polygons:
     c = ice.matrix_world @ poly.center

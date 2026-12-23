@@ -52,7 +52,10 @@ def lake_q(k, s, d):
     a = math.radians(ang)
     u = (s - cs) * math.cos(a) + (d - cd) * math.sin(a)
     v = -(s - cs) * math.sin(a) + (d - cd) * math.cos(a)
-    return math.hypot(u / hl, v / hw) + 0.1 * nz(s * 3.0, d * 3.0, 1.7 + k) + 0.035 * nz(s * 9.0, d * 9.0, 2.3 + k)
+    q = math.hypot(u / hl, v / hw)
+    if q > 1.7:
+        return q                                                     # far off: the wandering outline cannot reach here
+    return q + 0.1 * nz(s * 3.0, d * 3.0, 1.7 + k) + 0.035 * nz(s * 9.0, d * 9.0, 2.3 + k)
 
 
 def reed_mat(k, s, d, q):
