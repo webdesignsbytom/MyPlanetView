@@ -250,6 +250,7 @@ def fringe(x, y):
 wood(land, forest, kind='broadleaf', size=0.13, density=0.3, cap=16, gaps=0.6, seed=11, colours=('#4a7a37', '#55843d', '#43703a'))
 wood(land, fringe, kind='broadleaf', size=0.07, density=1.4, cap=150, gaps=0.05, edge=0.1, seed=14, colours=('#3d6a31', '#47733a', '#365f2d'))
 wood(land, forest, kind='broadleaf', size=0.1, density=1.6, cap=380, gaps=0.06, edge=0.15, seed=12, colours=('#2a5228', '#33602e', '#3d6a33'))
+wood(land, forest, kind='broadleaf', size=0.09, density=1.4, cap=220, gaps=0.06, edge=0.15, seed=16, colours=('#2e5929', '#39642f', '#2a5228'))   # filling the thin stands
 grass_drifts(land, open_ground, size=0.035, cap=140, seed=15, density=0.8, colours=('#5d7f36', '#6c8c3e', '#4f7330'))
 
 # ------------------------------------------------------------------ the enclosure and its okapis, the station, the camp, the people

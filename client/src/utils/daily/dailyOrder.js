@@ -145,4 +145,7 @@ export const DAILY_ORDER = Object.freeze([
   'fray-bentos-industrial-landscape', 'gunung-mulu-national-park', 'ho-citadel', 'kingdom-of-saba-landmarks-marib',
   'monuments-of-oviedo', 'rachid-karami-fair', 'san-javier-chiquitos', 'sangay-national-park',
   'solovetsky', 'tassili-n-ajjer', 'tiebele', 'wadi-al-hitan-whale-valley',
+  'el-vizcaino-whale-sanctuary', 'garamba-national-park', 'hebron-old-town', 'kahuzi-biega-national-park',
+  'kromeriz-gardens-and-castle', 'kuldiga', 'lakes-of-ounianga', 'levuka', 'mons-klint', 'stari-ras-and-sopocani',
+  'tauric-chersonese',
 ]);

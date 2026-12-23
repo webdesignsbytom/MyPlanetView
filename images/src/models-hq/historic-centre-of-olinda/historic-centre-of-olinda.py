@@ -191,11 +191,10 @@ def separate(p, q):
     return False
 
 
-def house(a, b, ta, tb, side, W, h, k):
+def house(a, b, ta, tb, side, W, h, k, D=8.0):
     """A house in a terraced row, fronting the street at (a, b): (ta, tb) the street's way, side which
     side it stands, W its frontage, h its height to the eaves above its highest corner."""
     na, nb = tb * side, -ta * side                                    # from the street to the house
-    D = 8.0
     ca, cb = a + na * (HALF + 0.4 + D / 2), b + nb * (HALF + 0.4 + D / 2)
     corners = [(ca + ta * u * W / 2 + na * v * D / 2, cb + tb * u * W / 2 + nb * v * D / 2) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     for ca_, cb_ in corners + [(ca, cb)]:
@@ -247,7 +246,7 @@ for line in (STREETS[0], STREETS[1], STREETS[2]):
                     break
                 h = rng.choice([v for v in HEIGHTS if v != last_h])
                 m = sp + W / 2
-                if house(a0 + ta * m, b0 + tb * m, ta, tb, side, W, h, k):
+                if any(house(a0 + ta * m, b0 + tb * m, ta, tb, side, W, h, k, D) for D in (8.0, 6.0, 4.6)):
                     k += 1
                     last_h = h
                 sp += W

@@ -168,7 +168,7 @@ land = ground_tile(lambda x, y: 0.0, [M['tkGround']], lambda z, nz, x, y: 0, rin
 BEFORE = set(bpy.data.objects)
 
 M['chStone'] = cavity(material('chStone', '#ddd2bd', 0.8, vary='#cfc3ab', vary_scale=20, bump=0.3, bump_scale=200), 0.03, 0.55)
-M['chTile'] = material('chTile', '#2b9fb3', 0.3, vary='#2391a6', vary_scale=60, bump=0.15, bump_scale=400)
+M['chTile'] = cavity(material('chTile', '#26a3a8', 0.48, vary='#1f939a', vary_scale=180, bump=0.25, bump_scale=700), 0.03, 0.75)   # opaque glazed tile
 M['chBlue'] = material('chBlue', '#1f4f8f', 0.35)
 M['chWhite'] = cavity(material('chWhite', '#eceae4', 0.55, vary='#e2dfd7', vary_scale=20), 0.03, 0.6)
 M['chGlass'] = material('chGlass', '#4f7383', 0.12)
@@ -199,6 +199,14 @@ def ribbed_dome(cx, cy, z, rd, rise, ribs, rings, name, lantern=True):
     for k, t in enumerate(rings):
         r, zz = rd * math.cos(t * math.pi / 2) ** 0.75, rise * math.sin(t * math.pi / 2)
         ring_tube(f'{name}Ring{k}', M['chBlue'], cx, cy, r + 0.035 * rd, z + zz + 0.012 * rd, 0.013 * rd)
+    zig = []                                                                      # a darker blue band of zigzags round its foot
+    nz_ = 2 * ribs * 3
+    for k in range(nz_ + 1):
+        t = 0.1 if k % 2 == 0 else 0.2
+        a = 2 * math.pi * k / nz_
+        r, zz = rd * math.cos(t * math.pi / 2) ** 0.75 + 0.03 * rd, rise * math.sin(t * math.pi / 2) + 0.01 * rd
+        zig.append(PL.p(cx + r * math.cos(a), cy + r * math.sin(a), z + zz))
+    tube(f'{name}Zig', M['chBlue'], zig, 0.011 * rd * S)
     if lantern:
         lr = 0.145 * rd
         lathe(f'{name}Lantern', M['chWhite'], [(lr * S, 0.0), (lr * S, 0.09 * rd * S), (0.0, 0.09 * rd * S)], PL.p(cx, cy, z + rise - 0.06 * rd), segs=32)
@@ -220,7 +228,7 @@ def domed_hall(cx, cy, r, h, rise, arches, name):
         K.turned_box('white', cx + (r - 0.45) * math.cos(a), cy + (r - 0.45) * math.sin(a), 0.3, 0.4, h - 0.1, h + gb, a + math.pi / 2)
     lathe(f'{name}Cornice', M['chWhite'], [((r + 0.6) * S, 0.0), ((r + 0.6) * S, 0.8 * S), (0.0, 0.8 * S)], PL.p(cx, cy, h + gb - 0.1), segs=96)
     lathe(f'{name}Band', M['chBlue'], [((r + 0.15) * S, 0.0), ((r + 0.15) * S, 0.7 * S), (0.0, 0.7 * S)], PL.p(cx, cy, h + gb + 0.6), segs=96)
-    ribbed_dome(cx, cy, h + gb + 1.2, r - 0.1, rise, 24 if r > 15 else 12, (0.33, 0.68), name + 'Dome')
+    ribbed_dome(cx, cy, h + gb + 1.2, r - 0.1, rise, 12 if r > 15 else 8, (0.42, 0.72), name + 'Dome')
 
 
 # ------------------------------------------------------------------ the Chorsu Bazaar

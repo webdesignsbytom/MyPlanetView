@@ -39,7 +39,7 @@ def rect(a0, a1, b0, b1):
 
 
 # ------------------------------------------------------------------ the mounds: two royal ones, then the small ones packed round them
-ROYAL = [(-15.0, 17.0, 15.5, 9.0), (17.0, 23.0, 12.5, 7.0)]          # (a, b, radius, height)
+ROYAL = [(-15.0, 17.0, 17.0, 12.0), (19.0, 24.0, 14.0, 10.0)]          # (a, b, radius, height)
 ROAD_B = -33.0
 VILLAGE = (27.0, 52.0, -27.0, 2.0)
 
@@ -49,18 +49,18 @@ def in_village(a, b, m=0.0):
 
 
 MOUNDS = list(ROYAL)
-for _ in range(40000):
-    if len(MOUNDS) >= 190:
+for _ in range(80000):
+    if len(MOUNDS) >= 320:
         break
     a, b = rng.uniform(-54.0, 54.0), rng.uniform(-54.0, 54.0)
-    r = rng.uniform(2.8, 4.6)
+    r = rng.uniform(2.2, 5.6)
     if math.hypot(a, b) > 51.0 - r or abs(b - ROAD_B) < 4.5 + r or in_village(a, b, r + 2.0):
         continue
     if any(math.hypot(a - ra, b - rb) < rr + r + 2.5 for ra, rb, rr, _h in ROYAL):
         continue
     if any(math.hypot(a - ma, b - mb) < (r + mr) * 0.86 for ma, mb, mr, _h in MOUNDS[2:]):
         continue
-    MOUNDS.append((a, b, r, rng.uniform(1.2, 2.3) * (r / 3.7) ** 0.5))
+    MOUNDS.append((a, b, r, 1.4 * rng.uniform(1.1, 2.4) * (r / 3.7) ** 0.6))
 BUCKET = {}
 for m in MOUNDS:
     ma, mb, mr, _h = m
@@ -84,7 +84,7 @@ class Gravel:
     order = 0
 
     def __init__(self, land):
-        self.i = land.mat(material('dmMound', '#c2a479', 0.95, vary='#b6986e', vary_scale=40.0, bump=0.4, bump_scale=700.0))
+        self.i = land.mat(material('dmMound', '#a5794a', 0.95, vary='#976c41', vary_scale=40.0, bump=0.4, bump_scale=700.0))
         self.road = land.mat(material('dmRoad', '#5f5b57', 0.85, vary='#57534f', vary_scale=30.0))
 
     def shape(self, x, y, z):

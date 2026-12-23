@@ -41,8 +41,8 @@ M['knSpire'] = material('knSpire', '#4b5552', 0.6, vary='#424c49', vary_scale=40
 M['knRailWood'] = material('knRailWood', '#7a5a3c', 0.8)
 
 # the mounds, in tile units: centre, height, flat top's radius, the flank's run, stretch along x, a terrace round it
-MOUNDS = [(-0.95, 0.15, 0.26, 0.09, 0.2, 1.1, False), (-0.35, -0.05, 0.3, 0.09, 0.23, 1.15, False),
-          (0.32, -0.02, 0.34, 0.13, 0.3, 1.0, True), (0.92, 0.25, 0.27, 0.08, 0.21, 1.05, False)]
+MOUNDS = [(-1.0, 0.15, 0.26, 0.15, 0.2, 1.0, False), (-0.38, -0.05, 0.3, 0.17, 0.23, 1.0, False),
+          (0.33, -0.02, 0.34, 0.2, 0.26, 1.0, True), (0.98, 0.25, 0.27, 0.15, 0.21, 1.0, False)]
 
 
 def nz(x, y, f=1.0, s=0.37):
@@ -106,11 +106,11 @@ class Paths:
         pass
 
 
-STAIR_B = [(-0.35, -0.42), (-0.35, -0.13)]               # the stairs up the Throne and the Castle Hill
-STAIR_C = [(0.32, -0.5), (0.32, -0.14)]
+STAIR_B = [(-0.38, -0.5), (-0.38, -0.21)]               # the stairs up the Throne and the Castle Hill
+STAIR_C = [(0.33, -0.54), (0.33, -0.21)]
 PATHS = [[(-1.42, -0.42), (-0.95, -0.58), (-0.5, -0.62), (-0.03, -0.58), (0.35, -0.64), (0.6, -0.74)],
-         [(-0.35, -0.6), STAIR_B[0], STAIR_B[1]], [(0.32, -0.62), STAIR_C[0], STAIR_C[1]],
-         [(-0.03, -0.58), (0.0, -0.3), (0.06, 0.1), (0.1, 0.33)]]
+         [(-0.38, -0.62), STAIR_B[0], STAIR_B[1]], [(0.33, -0.64), STAIR_C[0], STAIR_C[1]],
+         [(-0.03, -0.58), (-0.02, -0.3), (0.0, 0.1), (0.0, 0.38)]]
 land = Land(base=base, grass=('#6f9a43', '#79a34a'))
 meander_river(land, [(-1.7, -0.86), (-0.8, -1.02), (0.1, -0.98), (0.9, -1.1), (1.7, -0.92)], width=0.15, wiggle=0.6, seed=4, bar='sand', reeds=120)
 land.add(Paths(land, PATHS, 0.028, '#c4b592'))
@@ -165,7 +165,7 @@ for k, (x, y, w, d, a) in enumerate(((HX - 4.0, HY + 3.5, 7.0, 5.0, 0.2), (HX + 
 
 
 # ------------------------------------------------------------------ the church of the Virgin Mary and the village on the plateau
-CX0, CY0, CX1, CY1 = 0.1 / S - 6.0, 0.45 / S, 0.1 / S + 6.0, 0.45 / S + 26.0                            # the nave, its tower at the south end
+CX0, CY0, CX1, CY1 = -6.0, 0.5 / S, 6.0, 0.5 / S + 26.0                            # the nave, its tower at the south end
 PL.zoff = min(gz(x, y) for x in (CX0, CX1) for y in (CY0 - 8.0, CY1))
 nave = [(CX0, CY0), (CX1, CY0), (CX1, CY1), (CX0, CY1)]
 K.box('brick', CX0, CY0, CX1, CY1, -1.0, 11.0)
@@ -198,7 +198,7 @@ for sx in (TX0, TX1):
 K.spire((TX0 + TX1) / 2, (TY0 + TY1) / 2, 26.0, 3.4, 16.0, M['knSpire'], sides=8, crockets=None, finial='cross', finial_mat=M['gold'], name='knSpire')
 PL.zoff = 0.0
 VILLAGE = [(x / S, y / S, w, d) for x, y, w, d in ((-0.25, 0.55, 9.0, 7.0), (-0.42, 0.7, 10.0, 7.5), (0.42, 0.5, 9.0, 7.0), (0.55, 0.68, 10.0, 7.0),
-                                                     (-0.12, 0.84, 9.0, 7.0), (0.3, 0.88, 9.5, 7.0), (0.7, 0.44, 8.5, 6.5), (-0.6, 0.52, 9.0, 7.0))]
+                                                     (-0.12, 0.84, 9.0, 7.0), (0.3, 0.88, 9.5, 7.0), (0.7, 0.62, 8.5, 6.5), (-0.6, 0.52, 9.0, 7.0))]
 for k, (x, y, w, d) in enumerate(VILLAGE):
     if math.hypot(x, y) + 9.0 > PL.reach - 4.0:
         continue
@@ -224,13 +224,13 @@ def keep_clear(x, y, r):
 
 for k, area in enumerate(((-0.66, 0.1, 0.1), (0.62, 0.12, 0.1), (-0.7, 0.42, 0.18), (-1.1, 0.55, 0.18), (0.95, 0.68, 0.18), (0.45, 1.05, 0.18),
                           (-0.55, 1.05, 0.2), (-1.0, -0.78, 0.15), (-0.45, -0.82, 0.12), (0.3, -0.85, 0.12), (1.0, -0.82, 0.15),
-                          (-1.27, -0.3, 0.15), (1.27, -0.25, 0.15), (0.05, 1.2, 0.18))):
+                          (-1.27, -0.3, 0.15), (1.27, -0.25, 0.15), (0.05, 1.2, 0.18), (0.95, -0.62, 0.12), (0.42, -0.78, 0.1))):
     wood(land, area, kind='broadleaf', size=0.042, cap=55, seed=40 + k, avoid=keep_clear)
 grass_drifts(land, area=lambda x, y: 1.0 if y < -0.48 else -1.0, cap=260, seed=9, avoid=keep_clear)
 SC = PL.people_scale(exaggerate=1.5)
 spots = []
 for m in MOUNDS:
-    for k in range(3):
+    for k in range(6):
         a, rr = rng.uniform(0, 2 * math.pi), rng.uniform(0.0, m[3] * 0.7)
         x, y = (m[0] + rr * math.cos(a) * m[5]) / S, (m[1] + rr * math.sin(a)) / S
         spots.append((x, y, gz(x, y)))

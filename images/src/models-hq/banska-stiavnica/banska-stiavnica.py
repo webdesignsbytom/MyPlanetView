@@ -37,7 +37,7 @@ M['bsDoor'] = material('bsDoor', '#5a3f2c', 0.7)
 M['bsDial'] = material('bsDial', '#f4efe2', 0.5)
 M['bsLamp'] = material('bsLamp', '#fff2c8', 0.3)
 M['bsBrick'] = material('bsBrick', '#9c5a44', 0.85, vary='#8a4f3c', vary_scale=40)
-PASTEL = ('#f0d98a', '#f2c9b6', '#eef0e4', '#cfe0c4', '#f3e3c3', '#d9e3ec', '#f2d3a2', '#e7d0de')
+PASTEL = ('#ecc65e', '#eba48e', '#b5d3a2', '#a9c6df', '#f0b674', '#dba8c4', '#f3efe4', '#e8d58a')
 for k, c in enumerate(PASTEL):
     M[f'bsW{k}'] = cavity(material(f'bsW{k}', c, 0.85, vary=c, vary_scale=15), 0.04, 0.5)
 BEFORE = set(bpy.data.objects)
@@ -80,8 +80,8 @@ K.hip('tile', GX0, GY0, GX1, GY1, 16.95, 7.0, 0.45)
 lathe('bsGateFinial', M['gold'], [(0.12 * S, 0.0), (0.35 * S, 0.4 * S), (0.0, 0.8 * S), (0.05 * S, 1.6 * S), (0.0, 1.7 * S)], PL.p((GX0 + GX1) / 2, (GY0 + GY1) / 2, 24.3), segs=12, smooth=True)
 K.opening('dark', (GX0 + GX1) / 2, GY0, 0.0, 2.6, 3.8, 0.0, -1.0, 'round', 0.4)
 K.relief('stone', (GX0 + GX1) / 2, GY0, 0.0, -1.0, -0.1, 0.22, [(-1.9, 0.0), (1.9, 0.0), (1.9, 4.9), (-1.9, 4.9)])
-K.rose((GX0 + GX1) / 2, GY0, 13.6, 1.2, 0.0, -1.0, M['gold'], M['bsDial'], 12, 'bsClockS')
-K.rose(GX0, (GY0 + GY1) / 2, 13.6, 1.2, -1.0, 0.0, M['gold'], M['bsDial'], 12, 'bsClockW')
+K.rose((GX0 + GX1) / 2, GY0, 13.6, 1.0, 0.0, -1.0, M['bsDark'], M['bsDial'], 12, 'bsClockS')
+K.rose(GX0, (GY0 + GY1) / 2, 13.6, 1.0, -1.0, 0.0, M['bsDark'], M['bsDial'], 12, 'bsClockW')
 for z in (7.0, 10.2):
     win((GX0 + GX1) / 2, GY0, z, 0.0, -1.0, 0.9, 1.4)
     win(GX0, (GY0 + GY1) / 2, z, -1.0, 0.0, 0.9, 1.4)
@@ -122,7 +122,7 @@ for z in (5.0, 9.0):
     win(17.5, 28.0, z, 0.0, -1.0, 0.9, 1.4)
 
 # ------------------------------------------------------------------ Holy Trinity Square and its plague column
-slab('bsSquare', M['bsCobble'], [PL.xy(x, y) for x, y in ((-15.2, -36.0), (15.2, -36.0), (15.2, 0.6), (-15.2, 0.6))], G - 0.002, G + 0.0015, margin=0.006, ground=False)
+slab('bsSquare', M['bsCobble'], [PL.xy(x, y) for x, y in ((-15.2, -38.2), (15.2, -38.2), (15.2, 0.6), (-15.2, 0.6))], G - 0.002, G + 0.0015, margin=0.006, ground=False)
 TX, TY = 0.0, -15.0
 K.box('stone', TX - 4.5, TY - 4.5, TX + 4.5, TY + 4.5, -0.2, 0.5)
 K.box('stone', TX - 3.6, TY - 3.6, TX + 3.6, TY + 3.6, 0.45, 1.3)
@@ -186,15 +186,67 @@ row(15.5, 27.0, -16.0, -1.0, -1.0)
 for x, y in ((-12.5, -30.0), (12.5, -30.0), (-12.5, -6.0), (12.5, -6.0)):
     K.lamp(x, y, 4.2, role='iron')
 
+# ------------------------------------------------------------------ St Catherine's church and the Town Hall at the square's lower end
+SX0, SX1, SY0, SY1, SH = -8.0, 6.0, -45.0, -38.0, 9.0
+SM = (SY0 + SY1) / 2
+K.box('white', SX0, SY0, SX1, SY1, -0.2, SH)
+SO = [(SX0, SY0), (SX1, SY0), (SX1, SY1), (SX0, SY1)]
+K.plinth('stone', SO, 0.8, 0.2)
+K.band('stone', SO, SH - 0.4, SH, 0.25)
+K.prism_x('white', SX0, SX1, [(SY0, SH - 0.05), (SY1, SH - 0.05), (SM, SH + 4.6)])
+K.prism_x('tile2', SX0 - 0.4, SX1 + 0.4, [(SY0 - 0.4, SH - 0.25), (SM, SH + 5.0), (SY1 + 0.4, SH - 0.25), (SY1 + 0.4, SH + 0.15), (SM, SH + 5.4), (SY0 - 0.4, SH + 0.15)])
+for x in (-4.5, -1.0, 2.5):
+    K.buttress(x, SY0, 0.0, -1.0, 0.8, 1.2, 6.5, steps=2, role='stone', z0=-0.2)
+for x in (-6.2, -2.75, 0.75, 4.25):
+    for ny, y in ((-1.0, SY0), (1.0, SY1)):
+        K.gothic_window(x, y, 2.6, 1.2, 4.2, 0.0, ny, lights=2, frame='stone', glass='glass', depth=0.35)
+K.portal(SX0, SM, 0.0, 1.5, 2.8, -1.0, 0.0, orders=2, shape='pointed', frame='stone', inner='shade', door='door', step=0.35)
+K.gothic_window(SX0, SM, 4.3, 1.5, 3.4, -1.0, 0.0, lights=3, frame='stone', glass='glass', depth=0.35)
+K.opening('door', -1.0, SY1, 0.0, 1.5, 2.8, 0.0, 1.0, 'pointed', 0.3)
+K.apse(SX1, SM, 3.0, 8.5, 2.6, 0.0, wall='white', roof='tile2', trim='stone', recess='shade', sides=3, windows=(-60, 0, 60), window_w=0.6, window_h=2.6)
+K.box('white', -1.6, SM - 0.8, 0.0, SM + 0.8, SH + 3.0, SH + 6.8)
+K.opening('dark', -0.8, SM - 0.8, SH + 5.3, 0.5, 1.0, 0.0, -1.0, 'round', 0.2)
+K.spire(-0.8, SM, SH + 6.75, 1.0, 4.5, M['bsShingle'], sides=8, finial='ball', finial_mat=M['gold'], name='bsCatSpire')
+BUILT.append((SX0 - 0.5, SY0 - 1.5, SX1 + 3.5, SY1 + 0.5))
+
+HX0, HX1, HY0, HY1, HH = 10.0, 20.0, -44.0, -37.0, 9.0
+K.box('w6', HX0, HY0, HX1, HY1, -0.2, HH)
+HO = [(HX0, HY0), (HX1, HY0), (HX1, HY1), (HX0, HY1)]
+K.plinth('stone', HO, 0.8, 0.2)
+K.band('stone', HO, HH - 0.4, HH, 0.3)
+K.hip('tile', HX0, HY0, HX1, HY1, HH - 0.05, 3.0, 0.4)
+for x in (15.8, 18.4):
+    for ny, y in ((-1.0, HY0), (1.0, HY1)):
+        for z in (1.3, 5.0):
+            win(x, y, z, 0.0, ny)
+K.opening('door', 17.1, HY1, 0.0, 1.4, 2.6, 0.0, 1.0, 'round', 0.3)
+RX0, RX1, RY0, RY1, RH = 9.8, 14.2, -42.6, -38.2, 21.0     # the Town Hall's clock tower
+K.box('w6', RX0, RY0, RX1, RY1, -0.2, RH)
+RO = [(RX0, RY0), (RX1, RY0), (RX1, RY1), (RX0, RY1)]
+K.string_course('stone', RO, 9.6, 0.25, 0.4)
+K.string_course('stone', RO, 15.0, 0.25, 0.4)
+K.cornice('stone', RO, RH, 0.45, 0.7)
+RCX, RCY = (RX0 + RX1) / 2, (RY0 + RY1) / 2
+for nx, ny, fx, fy in ((0.0, -1.0, RCX, RY0), (-1.0, 0.0, RX0, RCY), (0.0, 1.0, RCX, RY1)):
+    K.opening('dark', fx, fy, 15.8, 0.9, 1.8, nx, ny, 'round', 0.3)
+    win(fx, fy, 11.0, nx, ny, 0.8, 1.4)
+K.rose(RCX, RY0, 18.7, 0.9, 0.0, -1.0, M['bsDark'], M['bsDial'], 12, 'bsHallClockS')
+K.rose(RX0, RCY, 18.7, 0.9, -1.0, 0.0, M['bsDark'], M['bsDial'], 12, 'bsHallClockW')
+K.rose(RCX, RY1, 18.7, 0.9, 0.0, 1.0, M['bsDark'], M['bsDial'], 12, 'bsHallClockN')
+cap = [(2.6, 0.0), (2.6, 0.3), (2.15, 0.5), (2.45, 1.6), (1.7, 2.7), (0.65, 3.5), (0.65, 4.6), (1.0, 4.8), (0.85, 5.6), (0.3, 6.2), (0.0, 6.9)]
+lathe('bsHallCap', M['bsShingle'], [(a * S, b * S) for a, b in cap], PL.p(RCX, RCY, RH - 0.05), segs=8)
+lathe('bsHallFinial', M['gold'], [(0.1 * S, 0.0), (0.3 * S, 0.3 * S), (0.0, 0.6 * S)], PL.p(RCX, RCY, RH + 6.8), segs=12, smooth=True)
+BUILT.append((RX0 - 0.5, HY0 - 0.5, HX1 + 0.5, HY1 + 0.5))
+
 # ------------------------------------------------------------------ the New Castle on its knoll
-NX, NY, NH, NW = 24.0, -27.0, 21.0, 4.5
+NX, NY, NH, NW = 24.0, -27.0, 17.0, 4.5
 K.box('stone', NX - 8.0, NY - 8.0, NX + 8.0, NY + 8.0, -0.2, 1.1)
 K.box('white', NX - NW, NY - NW, NX + NW, NY + NW, 0.9, NH)
 NO = [(NX - NW, NY - NW), (NX + NW, NY - NW), (NX + NW, NY + NW), (NX - NW, NY + NW)]
 K.band('stone', NO, NH - 0.45, NH, 0.3)
 K.hip('tile', NX - NW, NY - NW, NX + NW, NY + NW, NH - 0.05, 6.5, 0.4)
 for nx, ny in ((0.0, -1.0), (-1.0, 0.0)):
-    for z in (3.0, 6.4, 9.8, 13.2, 16.6):
+    for z in (3.0, 6.4, 9.8, 13.2):
         win(NX + nx * NW, NY + ny * NW, z, nx, ny, 0.8, 1.3)
 K.opening('door', NX, NY - NW, 1.1, 1.4, 2.6, 0.0, -1.0, 'round', 0.3)
 for sx in (-1.0, 1.0):
@@ -203,7 +255,7 @@ for sx in (-1.0, 1.0):
         K.box('white', cx - 2.0, cy - 2.0, cx + 2.0, cy + 2.0, 0.9, NH + 2.5)
         K.band('stone', [(cx - 2.0, cy - 2.0), (cx + 2.0, cy - 2.0), (cx + 2.0, cy + 2.0), (cx - 2.0, cy + 2.0)], NH + 2.05, NH + 2.5, 0.25)
         K.hip('tile', cx - 2.0, cy - 2.0, cx + 2.0, cy + 2.0, NH + 2.45, 4.0, 0.35)
-        for z in (5.0, 12.0, 18.5):
+        for z in (5.0, 11.0, 16.0):
             K.opening('dark', cx + sx * 2.0, cy, z, 0.35, 0.9, sx, 0.0, 'rect', 0.25)
             K.opening('dark', cx, cy + sy * 2.0, z, 0.35, 0.9, 0.0, sy, 'rect', 0.25)
 BUILT.append((NX - 8.0, NY - 8.0, NX + 8.0, NY + 8.0))

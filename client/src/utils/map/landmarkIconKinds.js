@@ -170,6 +170,9 @@ const OVERRIDES = Object.freeze({
   'rachid-karami-fair': 'modern',
   'tassili-n-ajjer': 'desert',
   tiebele: 'old-town',
+  levuka: 'old-town',
+  'mons-klint': 'island',
+  'tauric-chersonese': 'ancient-ruins',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */
