@@ -336,6 +336,45 @@ test.describe('The home page', () => {
         expect(shots.y, id).toBeGreaterThan(words.y);
       }
     });
+
+    // 23 Dec 2026, the user's wishes: the guides' link and the line under the questions centred on
+    // a phone, and each link's underline running on under its arrow with no break
+    test('centres the guides’ link and the line under the questions on a phone, each link underlined in one piece', { tag: '@phone' }, async ({ page }) => {
+      test.skip(page.viewportSize().width > 760, 'phone only');
+      await openHome(page);
+      // How far a box's middle is from the middle of its parent's content
+      const offCentre = (locator) =>
+        locator.evaluate((element) => {
+          const box = element.getBoundingClientRect();
+          const parent = element.parentElement;
+          const outer = parent.getBoundingClientRect();
+          const style = getComputedStyle(parent);
+          const left = outer.left + parseFloat(style.paddingLeft);
+          const right = outer.right - parseFloat(style.paddingRight);
+          return Math.abs((box.left + box.right) / 2 - (left + right) / 2);
+        });
+      const guides = sections(page).locator('[data-home-feature="plan"] [data-home-text-link]');
+      if (await guides.count()) {
+        await guides.scrollIntoViewIfNeeded();
+        expect(await offCentre(guides)).toBeLessThanOrEqual(2);
+        await expect(guides).toHaveCSS('text-align', 'center');
+      }
+      const footer = sections(page).locator('[data-home-questions] [data-faq-card-footer]');
+      await footer.scrollIntoViewIfNeeded();
+      await expect(footer).toHaveCSS('text-align', 'center');
+      // The arrow starts where the words end: the no-break space before it is underlined with them
+      for (const link of await sections(page).locator('[data-home-text-link]').all()) {
+        const gap = await link.evaluate((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element.firstChild);
+          const words = [...range.getClientRects()].at(-1);
+          const arrow = element.lastElementChild.getBoundingClientRect();
+          return Math.abs(arrow.left - words.right);
+        });
+        expect(gap).toBeLessThanOrEqual(1);
+        await expect(link.locator('[aria-hidden="true"]')).toHaveCSS('display', 'inline');
+      }
+    });
   });
 
   test('puts the links behind a menu and the globe under the introduction on a phone', { tag: '@phone' }, async ({ page }) => {

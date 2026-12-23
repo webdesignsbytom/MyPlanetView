@@ -5,6 +5,7 @@ import HomeSections from '@/components/home/HomeSections';
 import HomeQuotes from '@/components/home/HomeQuotes';
 import { MAP_PAGE_URL, PRICING_PAGE_URL, SIGN_UP_PAGE_URL, FAQ_PAGE_URL, DAILY_LANDMARK_PAGE_URL } from '@/utils/constants/routes';
 import { homeQuestions } from '@/utils/data/homeData';
+import { HAS_CHECKED_COUNTRY_PAGES } from '@/utils/countries/countryPages';
 import { authValue, renderPage, signedIn } from '../../pages/renderPage';
 import { getFoundingOffer } from '@/api/plansApi';
 import { forgetFoundingOffer } from '@/utils/plans/houseCards';
@@ -107,6 +108,30 @@ describe('HomeSections', () => {
     expect(linkTo('Read the full FAQ').getAttribute('href')).toBe(FAQ_PAGE_URL);
     // Nothing points at the map before signing in
     expect([...sections().querySelectorAll('a')].some((a) => a.getAttribute('href') === MAP_PAGE_URL)).toBe(false);
+  });
+
+  // 23 Dec 2026, the user's wishes: one unbroken underline under the words and the arrow, and the
+  // guides' link centred on a phone
+  it('underlines each feature link and its arrow in one piece, the guides’ link centred on a phone', () => {
+    open();
+    const links = [...sections().querySelectorAll('[data-home-text-link]')];
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      // Inline words, not a grid of two pieces with a gap between their underlines
+      expect(link.className).not.toMatch(/\b(inline-grid|grid|gap-\d)\b/);
+      expect(link.className).toContain('underline');
+      const arrow = link.querySelector('[aria-hidden="true"]');
+      expect(arrow.textContent).toBe('\u00A0→');
+      expect(link.lastChild).toBe(arrow);
+    }
+    const game = linkTo('Guess today’s landmark');
+    expect(game.className).toContain('text-center');
+    // Shown once a country guide is checked
+    const guides = linkTo('Browse the country guides');
+    expect(Boolean(guides)).toBe(HAS_CHECKED_COUNTRY_PAGES);
+    if (HAS_CHECKED_COUNTRY_PAGES) {
+      expect(guides.className.split(' ')).toEqual(expect.arrayContaining(['justify-self-center', 'text-center', 'sm:justify-self-start', 'sm:text-left']));
+    }
   });
 
   it('opens the map signed in, and says so at the foot', () => {

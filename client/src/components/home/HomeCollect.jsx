@@ -35,7 +35,7 @@ function HomeCollect() {
           </li>
         ))}
       </ul>
-      <HomeTextLink to={DAILY_LANDMARK_PAGE_URL}>{homeCollect.dailyLink}</HomeTextLink>
+      <HomeTextLink to={DAILY_LANDMARK_PAGE_URL} className='text-center'>{homeCollect.dailyLink}</HomeTextLink>
     </section>
   );
 }

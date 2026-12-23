@@ -1121,6 +1121,29 @@ test.describe('The atlas look', () => {
     for (const link of await cta.getByRole('link').all()) expect(await link.locator('span').first().evaluate((words) => words.getClientRects().length)).toBe(1);
   });
 
+  // 23 Dec 2026, the user's report: stacked on a phone, the banner's two buttons' words started at
+  // different points and their arrows sat in different places
+  test('a banner’s two buttons on a phone: the words start at one point, the arrows line up', { tag: '@phone' }, async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    await signOut(page);
+    await goInApp(page, '/faq');
+    const cta = page.getByRole('region', { name: 'Start your map' });
+    await expect(cta.getByRole('link')).toHaveText(['Start your free map', 'Compare plans']);
+    const links = await cta.locator('[data-cta-buttons] a').all();
+    const [first, second] = await Promise.all(
+      links.map(async (link) => ({
+        link: await link.boundingBox(),
+        words: await link.locator('span').first().boundingBox(),
+        arrow: await link.locator('svg').boundingBox(),
+      })),
+    );
+    // Stacked at one width
+    expect(Math.abs(first.link.x - second.link.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(first.link.width - second.link.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(first.words.x - second.words.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(first.arrow.x - second.arrow.x)).toBeLessThanOrEqual(1);
+  });
+
   test('Pricing: the currency dropdown shows each currency’s symbol alone', { tag: '@phone' }, async ({ page }) => {
     // 20 Dec 2026, the user's wish: "Make the drop down just show the price currency symbol".
     // Signed out: mock mode's test user pays in pounds, and an account billed in one has no

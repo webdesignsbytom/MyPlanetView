@@ -37,7 +37,7 @@ function HomeSections() {
           <HomeFeature feature={feature('share')} flip />
           <HomeFree />
           <HomeFeature feature={feature('plan')}>
-            {HAS_CHECKED_COUNTRY_PAGES ? <HomeTextLink to={COUNTRIES_PAGE_URL}>{feature('plan').guidesLink}</HomeTextLink> : null}
+            {HAS_CHECKED_COUNTRY_PAGES ? <HomeTextLink to={COUNTRIES_PAGE_URL} className='justify-self-center text-center sm:justify-self-start sm:text-left'>{feature('plan').guidesLink}</HomeTextLink> : null}
           </HomeFeature>
           <HomeFeature feature={feature('moments')} flip />
           <HomeCollect />

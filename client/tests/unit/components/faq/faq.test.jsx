@@ -56,6 +56,24 @@ describe('FaqCard', () => {
     );
     expect(container.querySelector('[data-faq-card-count]').textContent).toBe('1 question');
   });
+
+  // 23 Dec 2026, the user's wish: the "More questions?" line under the questions centred on a phone
+  it('centres its footer on a phone and sets it left from sm, with no wrapper when it has none', () => {
+    const { container, rerender } = render(
+      <FaqCard headingId='z' title='Z' count={1} footer={<p data-footer=''>More</p>}>
+        <p />
+      </FaqCard>,
+    );
+    const footer = container.querySelector('[data-faq-card-footer]');
+    expect(footer.querySelector('[data-footer]')).not.toBeNull();
+    expect(footer.className.split(' ')).toEqual(expect.arrayContaining(['text-center', 'sm:text-left']));
+    rerender(
+      <FaqCard headingId='z' title='Z' count={1}>
+        <p />
+      </FaqCard>,
+    );
+    expect(container.querySelector('[data-faq-card-footer]')).toBeNull();
+  });
 });
 
 describe('FaqItem’s stamps', () => {

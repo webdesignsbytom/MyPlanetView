@@ -102,6 +102,15 @@ describe('CallToAction', () => {
     expect(links[0].parentElement.hasAttribute('data-cta-buttons')).toBe(true);
   });
 
+  it('starts both buttons’ words at one point, their arrows at the right, with one padding', () => {
+    const { container } = show({ secondLink: { to: '/pricing', label: 'Compare plans' } });
+    for (const link of container.querySelectorAll('a')) {
+      expect(link.className).toContain('justify-between');
+      expect(link.className).toContain('[--btn-pad-x:1.75rem]');
+      expect(link.lastElementChild.tagName.toLowerCase()).toBe('svg');
+    }
+  });
+
   it('names a link by where it goes when told', () => {
     const { container } = show({ link: { to: '/map', label: 'Open your map', description: 'your map' } });
     expect(container.querySelector('a').getAttribute('aria-label')).toBe('Go to your map');

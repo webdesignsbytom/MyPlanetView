@@ -16,8 +16,11 @@ const PHOTO_SIZES = '(min-width: 1024px) 40vw, 100vw';
 // over the dashed line drawn across the photo (stub-ticket-line, z 1)
 const NOTCH = 'absolute z-[2] size-5 rounded-full border border-atlas-gold atlas-leather';
 
-// A button's words with an arrow after them, as components/common/ButtonLink draws it
-const BUTTON = 'grid-flow-col gap-2 [--btn-size:1rem]';
+// A button's words with an arrow after them, as components/common/ButtonLink draws it. On a phone
+// the two buttons stack at one width: the words start at the left and the arrow sits at the right,
+// with the same padding on both (btn-paper's own is narrower), so the words start at one point and
+// the arrows line up (23 Dec 2026, the user's report)
+const BUTTON = 'grid-flow-col justify-between gap-2 [--btn-pad-x:1.75rem] [--btn-size:1rem]';
 const withArrow = (label) => (
   <>
     <span>{label}</span>
