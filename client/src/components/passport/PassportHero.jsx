@@ -4,6 +4,7 @@ import { PASSPORT_HERO_WORDS, passportHeroPictures } from '@/utils/passport/pass
 // Components
 import PrintsHero from '@/components/common/PrintsHero';
 import CountryStamp from '@/components/common/CountryStamp';
+import { LOADING_STAMPS } from '@/components/common/passportStampArt';
 import Postmark from '@/components/common/Postmark';
 
 // Country stamps from the map's loading screen (components/common/CountryStamp.jsx; 19 Dec 2026, the
@@ -23,12 +24,16 @@ import Postmark from '@/components/common/Postmark';
 // a red "Passport control" with a globe where the two prints behind meet, a green "Bon voyage"
 // with a ship off Abu Simbel's top corner and a blue "Air mail" with its lines to the right off the
 // tower's corner, the last two half on the page, the green and blue lighter there in dark mode
+// Since 23 Dec 2026 (the user's wish: the daily landmark's mix of stamps) no two side by side in one
+// ink, and Paris an oval, so no two of one shape (Seville's is a hexagon)
 const STAMPS = [
   { code: 'MA', ink: 'deep', rotate: -10, place: 'left-0 top-0 w-[24%]', onPage: true },
-  { code: 'ES', ink: 'deep', rotate: -12, place: 'left-[1%] top-[49%] w-[24%]', onPage: true },
-  { code: 'FR', ink: 'deep', rotate: 6, place: 'left-[24%] top-[41%] w-[21%]' },
-  { code: 'EG', ink: 'orange', rotate: 10, place: 'right-0 top-[44%] w-[22%]' },
+  { code: 'ES', ink: 'green', rotate: -12, place: 'left-[1%] top-[49%] w-[24%]', onPage: true },
+  { code: 'FR', ink: 'orange', rotate: 6, place: 'left-[24%] top-[41%] w-[21%]', shape: 'oval' },
+  { code: 'EG', ink: 'deep', rotate: 10, place: 'right-0 top-[44%] w-[22%]' },
 ];
+const STAMP_DATA = new Map(LOADING_STAMPS.map((stamp) => [stamp.code, stamp]));
+const stampOf = (code, shape) => (shape ? { ...STAMP_DATA.get(code), shape } : undefined);
 const POSTMARK = 'absolute block h-auto';
 const CONTROL = `${POSTMARK} left-[42%] top-[1%] w-[15%] rotate-6`;
 const VOYAGE = `${POSTMARK} right-[2%] top-[-2%] w-[16%] rotate-12`;
@@ -55,11 +60,12 @@ function PassportHero({ headingId, linesId, title, children }) {
       pictures={passportHeroPictures()}
       postmark={
         <>
-          {STAMPS.map(({ code, ink, rotate, place, onPage }) => (
+          {STAMPS.map(({ code, ink, rotate, place, onPage, shape }) => (
             <CountryStamp
               key={code}
               id={`passport-hero-stamp-${code}`}
               code={code}
+              stamp={stampOf(code, shape)}
               ink={ink}
               rotate={rotate}
               className={`absolute block h-auto ${place} ${onPage ? 'stamp-cream-in-dark' : ''}`}

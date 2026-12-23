@@ -281,8 +281,8 @@ def gabled(K, wall, roof, x0, x1, y0, y1, z, rise, over):
     ym = (y0 + y1) / 2
     slope = rise / (ym - y0)
     K.prism_x(wall, x0, x1, [(y0, z - 0.1), (y1, z - 0.1), (ym, z + rise - 0.5)])
-    K.prism_x(roof, x0 - 0.25, x1 + 0.25, [(y0 - over, z - over * slope), (ym, z + rise), (y1 + over, z - over * slope), (y1 + over - 0.45, z - over * slope),
-                                           (ym, z + rise - 0.45 * slope), (y0 - over + 0.45, z - over * slope)])
+    K.prism_x(roof, x0 - 0.25, x1 + 0.25, [(y0 - over + 0.45, z - over * slope), (ym, z + rise - 0.45 * slope), (y1 + over - 0.45, z - over * slope),
+                                           (y1 + over, z - over * slope), (ym, z + rise), (y0 - over, z - over * slope)])
 
 
 def grille(K, x, y, nx, ny, half, z0, z1, step, role):
@@ -309,16 +309,16 @@ def dial(K, x, y, nx, ny, z, r, hands):
 
 
 # ------------------------------------------------------------------ the parapet wall along the brow, the courtyards' obelisk
-KC.box('wall', -72.0, -10.9, 46.0, -9.7, -7.0, 1.3)
-KC.box('wall', -72.6, -11.2, -71.4, 46.0, -7.0, 1.3)
-pipe('stone', (-30.0, 10.0, 0.0), (-30.0, 10.0, 1.2), 1.6, 1.6, 4, math.pi / 4)
-pipe('trim', (-30.0, 10.0, 1.2), (-30.0, 10.0, 15.0), 0.85, 0.6, 4, math.pi / 4)
-pipe('trim', (-30.0, 10.0, 15.0), (-30.0, 10.0, 16.4), 0.6, 0.03, 4, math.pi / 4)
+for x0, y0, x1, y1 in ((-80.9, -10.9, 72.9, -9.7), (-80.9, -10.9, -79.7, 46.9), (71.7, -10.9, 72.9, 46.9), (-80.9, 45.7, 72.9, 46.9)):
+    KC.box('wall', x0, y0, x1, y1, -7.0, 1.3)
+pipe('stone', (14.0, -3.0, 0.0), (14.0, -3.0, 1.2), 1.6, 1.6, 4, math.pi / 4)
+pipe('trim', (14.0, -3.0, 1.2), (14.0, -3.0, 15.0), 0.85, 0.6, 4, math.pi / 4)
+pipe('trim', (14.0, -3.0, 15.0), (14.0, -3.0, 16.4), 0.6, 0.03, 4, math.pi / 4)
 
-# ------------------------------------------------------------------ the palace front along the brow
-PX0, PX1, PF, PB = -70.0, 22.0, -8.0, 4.0
-PAVILIONS = ((-70.0, -61.0), (-32.0, -19.0), (13.0, 22.0))
-FLOORS = ((0.0, 5.0), (5.0, 9.5), (9.5, 13.5), (13.5, 17.0))
+# ------------------------------------------------------------------ the palace front along the brow, west of the third courtyard
+PX0, PX1, PF, PB = -78.0, -22.0, -8.0, 4.0
+PAVILIONS = ((-78.0, -69.0), (-55.0, -42.0), (-31.0, -22.0))
+GATE = -48.5
 KC.box('palace', PX0, PF, PX1, PB, -0.2, 17.0)
 KC.relief('rustic', PX0, PF, 0.0, -1.0, -0.05, 0.15, [(0.0, -0.2), (PX1 - PX0, -0.2), (PX1 - PX0, 5.0), (0.0, 5.0)])
 for z0, z1, out in ((4.8, 5.2, 0.3), (9.3, 9.6, 0.2), (16.6, 17.4, 0.55)):

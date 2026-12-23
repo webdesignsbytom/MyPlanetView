@@ -177,8 +177,8 @@ def flats(X):
 def coast(X, Y):
     """Signed distance (m, roughly) inland from the nearest water's edge, and which land: 0 Orango, 1 the islet, 2 the sandbank."""
     dm = Y - ym(X)
-    di = ell(X, Y, *ISLET, 3.0) * 4.0
-    db = ell(X, Y, *BANK, 4.0, wob=0.1) * 1.8
+    di = ell(X, Y, *ISLET, 3.0) * 5.5
+    db = ell(X, Y, *BANK, 4.0, wob=0.1) * 3.0
     return max((dm, 0), (di, 1), (db, 2))
 
 
@@ -189,19 +189,24 @@ def runnels(X, Y):
     return sst(w * 1.6, w * 0.6, n1)
 
 
+def floor(d):
+    """The channel's floor d metres out from the water's edge."""
+    return max(BED, 0.3 * d - 0.02 * d * d)
+
+
 def H(X, Y):
     d, which = coast(X, Y)
     f = flats(X)
     if which == 0 and f > 0.0 and -4.5 < d < 3.0:                # the mudflats: barely above the water, runnels in them
-        flat = 0.07 + 0.05 * noise.noise((X / 3.0, Y / 3.0, 14.0)) - 0.3 * runnels(X, Y) + 0.35 * sst(0.5, 3.0, d)
-        tidal = flat * sst(-4.5, -3.2, d) + max(BED, 0.16 * d) * (1.0 - sst(-4.5, -3.2, d))
-        if d < 0.0:
-            land = 0.0
-        else:
-            land = 0.9 * (1.0 - math.exp(-d / 3.5)) + 0.3 * sst(4.0, 10.0, d)
-        return tidal * f + (max(BED, 0.16 * d - 0.012 * d * d) if d < 0.0 else land) * (1.0 - f) if d < 0.0 else max(tidal, land) * f + land * (1.0 - f)
+        usual = floor(d) if d < 0.0 else 0.9 * (1.0 - math.exp(-d / 3.5)) + 0.3 * sst(4.0, 10.0, d)
+        flat = 0.07 + 0.05 * noise.noise((X / 3.0, Y / 3.0, 14.0)) - 0.3 * runnels(X, Y)
+        edge = sst(-4.5, -3.2, d)                                 # dropping into the channel at the flats' outer edge
+        flat = flat * edge + floor(d + 3.2) * (1.0 - edge)
+        if d > 0.0:
+            flat = max(flat, usual)                               # rising into the island behind
+        return flat * f + usual * (1.0 - f)
     if d < 0.0:
-        return max(BED, 0.16 * d - 0.012 * d * d)
+        return floor(d)
     if which == 2:
         return 0.24 * (1.0 - math.exp(-d / 0.8))
     if which == 1:
@@ -306,12 +311,12 @@ def house(k, X, Y, r, face):
     z0 = min(H(X + r * math.cos(a), Y + r * math.sin(a)) for a in (0.0, 1.6, 3.1, 4.7)) - 0.25
     wall = 2.1
     lathe(f'house{k}Wall', M['bjWall'], [(r * S, 0.0), (r * S, (wall + 0.25) * S)], PL.p(X, Y, z0), segs=40)
-    lathe(f'house{k}Band', M['bjLime'], [((r + 0.03) * S, 0.25 * S), ((r + 0.03) * S, 0.75 * S)], PL.p(X, Y, z0), segs=40)
+    lathe(f'house{k}Band', M['bjLime'], [((r + 0.03) * S, 0.3 * S), ((r + 0.03) * S, 1.0 * S)], PL.p(X, Y, z0), segs=40)
     lathe(f'house{k}Step', M['bjYard'], [((r + 1.25) * S, 0.0), ((r + 1.25) * S, 0.38 * S), ((r + 1.1) * S, 0.42 * S), (0.0, 0.42 * S)], PL.p(X, Y, z0), segs=40)
     nx, ny = math.cos(face - math.pi / 2), math.sin(face - math.pi / 2)   # the door faces the yard, toward the camera
     dx, dy = X + nx * (r - 0.05), Y + ny * (r - 0.05)
-    K.relief('door', dx, dy, nx, ny, -0.2, 0.08, [(-0.45, z0 + 0.42), (0.45, z0 + 0.42), (0.45, z0 + 2.0), (-0.45, z0 + 2.0)])
-    for u0, u1, za, zb in ((-0.62, -0.45, 0.42, 2.18), (0.45, 0.62, 0.42, 2.18), (-0.62, 0.62, 2.0, 2.18)):
+    K.relief('door', dx, dy, nx, ny, -0.2, 0.08, [(-0.45, z0 + 0.45), (0.45, z0 + 0.45), (0.45, z0 + 2.0), (-0.45, z0 + 2.0)])
+    for u0, u1, za, zb in ((-0.62, -0.45, 0.44, 2.18), (0.45, 0.62, 0.44, 2.18), (-0.62, 0.62, 2.0, 2.18)):
         K.relief('post', dx, dy, nx, ny, -0.05, 0.14, [(u0, z0 + za), (u1, z0 + za), (u1, z0 + zb), (u0, z0 + zb)])
     for j in range(10):                                           # the veranda's posts
         a = 2 * math.pi * (j + 0.5) / 10 + face
@@ -324,7 +329,6 @@ def house(k, X, Y, r, face):
             (eave * 0.57, wall + 2.35), (eave * 0.33, wall + 3.4), (eave * 0.35, wall + 3.32), (0.32, wall + 4.15), (0.42, wall + 4.2),
             (0.2, wall + 4.65), (0.0, wall + 4.72)]
     lathe(f'house{k}Roof', M['bjThatch'], [(rr * S, zz * S) for rr, zz in prof], PL.p(X, Y, z0), segs=48, smooth=True)
-    lathe(f'house{k}Soffit', M['bjPost'], [(eave * S, (wall + 0.05) * S), (r * 0.95 * S, (wall + 0.25) * S)], PL.p(X, Y, z0), segs=40)
 
 
 for k, (X, Y, r, face) in enumerate(HOUSES):
@@ -360,18 +364,20 @@ def crown(x, y, top, r, mat, flat=0.72):
 
 KX, KY = (-7.6, 9.6)                                              # the silk-cotton tree: grey trunk on plank buttresses, a broad tiered crown
 kz = H(KX, KY)
-limb('kapokTrunk', M['bjKapokBark'], [PL.p(KX, KY, kz - 0.3), PL.p(KX + 0.2, KY, kz + 5.0), PL.p(KX + 0.3, KY + 0.2, kz + 10.5)], [1.0, 0.75, 0.55], segs=12)
+limb('kapokTrunk', M['bjKapokBark'], [PL.p(KX, KY, kz - 0.3), PL.p(KX + 0.2, KY, kz + 4.5), PL.p(KX + 0.3, KY + 0.2, kz + 8.8)], [1.0, 0.75, 0.55], segs=12)
+FINS = bmesh.new()
 for j in range(6):
     a = 2 * math.pi * j / 6 + 0.3
     ca, sa = math.cos(a), math.sin(a)
-    prof = [(0.7, 3.2), (1.3, 1.6), (2.0, 0.6), (2.6, 0.05), (0.7, -0.3)]
-    front = [WOOD.verts.new(PL.p(KX + d * ca - 0.13 * sa, KY + d * sa + 0.13 * ca, kz + zz)) for d, zz in prof]
-    back = [WOOD.verts.new(PL.p(KX + d * ca + 0.13 * sa, KY + d * sa - 0.13 * ca, kz + zz)) for d, zz in prof]
-    add_prism(WOOD, front, back)
-for a, L, zz in ((0.5, 4.0, 9.0), (2.3, 4.2, 9.6), (4.1, 3.8, 8.8), (5.3, 3.6, 10.2)):   # its limbs reaching out level
+    prof = [(0.7, 3.0), (1.3, 1.5), (2.0, 0.55), (2.6, 0.05), (0.7, -0.3)]
+    front = [FINS.verts.new(PL.p(KX + d * ca - 0.13 * sa, KY + d * sa + 0.13 * ca, kz + zz)) for d, zz in prof]
+    back = [FINS.verts.new(PL.p(KX + d * ca + 0.13 * sa, KY + d * sa - 0.13 * ca, kz + zz)) for d, zz in prof]
+    add_prism(FINS, front, back)
+finish('kapokFins', FINS, M['bjKapokBark'])
+for a, L, zz in ((0.5, 4.0, 7.4), (2.3, 4.2, 8.0), (4.1, 3.8, 7.2), (5.3, 3.6, 8.4)):   # its limbs reaching out level
     limb(f'kapokLimb{a}', M['bjKapokBark'], [PL.p(KX + 0.3, KY + 0.2, kz + zz - 1.5), PL.p(KX + L * math.cos(a), KY + L * math.sin(a), kz + zz + 0.4)], [0.35, 0.18], segs=8)
-    crown(KX + L * math.cos(a), KY + L * math.sin(a), kz + zz + 2.0, 3.0, M['bjKapok'], flat=0.5)
-crown(KX + 0.3, KY + 0.2, kz + 12.8, 3.6, M['bjKapok'], flat=0.5)
+    crown(KX + L * math.cos(a), KY + L * math.sin(a), kz + zz + 1.8, 3.0, M['bjKapok'], flat=0.5)
+crown(KX + 0.3, KY + 0.2, kz + 10.8, 3.6, M['bjKapok'], flat=0.5)
 
 TREES = [(KX, KY, 6.5)]
 
