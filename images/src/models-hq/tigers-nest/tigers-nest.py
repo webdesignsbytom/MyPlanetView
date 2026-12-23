@@ -163,7 +163,7 @@ def line_dist(px, py, pts):
 FYg = -22.0 + 0.0022 * GX ** 2
 ZFg = 25.0 + 3.0 * np.sin(GX / 23.0 + 0.7)
 FPg = 1.0 - np.where(GX >= 0.0, sstep(50.0, 112.0, GX), sstep(56.0, 118.0, -GX))
-Tg = ZFg + (126.0 + 9.0 * np.sin(GX / 37.0 + 0.5) + 5.0 * np.sin(GX / 13.0 + 2.0) - ZFg - 16.0 * np.exp(-((GX - FALL_X) / 7.0) ** 2)) * FPg
+Tg = ZFg + (126.0 + 9.0 * np.sin(GX / 37.0 + 0.5) + 5.0 * np.sin(GX / 13.0 + 2.0) - ZFg - 16.0 * np.exp(-((GX - FALL_X) / 7.0) ** 2) * (1.0 - sstep(24.0, 55.0, GY - FYg))) * FPg
 D = GY - FYg
 TOP = ZFg + (Tg - ZFg + 34.0 * FPg * sstep(22.0, 75.0, D) * (1.0 - sstep(85.0, 135.0, D)) * (0.8 + 0.2 * np.sin(GX / 29.0))) * sstep(12.0, 20.0, D) * (1.0 - sstep(95.0, 160.0, D))
 TOP = TOP + 2.5 * np.sin(GX / 11.0) * np.sin(GY / 9.0) * sstep(22.0, 34.0, D)
@@ -205,7 +205,7 @@ GROUND_MATS = [material('tnFloor', '#66703f', 0.92, vary='#5a6438', vary_scale=1
                material('tnTrail', '#a8916c', 0.9, vary='#9c855f', vary_scale=120),
                material('tnWater', '#7b9fa8', 0.45, emission=('#8fb0b8', 0.08)),
                material('tnScree', '#8c857b', 0.92, vary='#7c766d', vary_scale=80, bump=0.6, bump_scale=600),
-               material('tnMeadow', '#86904f', 0.92, vary='#7a8447', vary_scale=120, bump=0.4, bump_scale=900)]
+               material('tnMeadow', '#7a8547', 0.92, vary='#6e7a41', vary_scale=120, bump=0.4, bump_scale=900)]
 
 
 def pick(z, nz, x, y):
@@ -358,9 +358,9 @@ for k, dx in enumerate((-3.4, -1.9, -0.6, 0.7, 2.1, 3.3)):                      
 finish('tnFall', fall, material('tnFall', '#eef4f5', 0.4, emission=('#eef4f5', 0.35)), smooth_sides=False)
 spray = bpy.data.metaballs.new('tnSpray')
 spray.resolution = spray.render_resolution = 0.0022
-PUFFS = [(FALL_X + rng.uniform(-6.0, 6.0), POOL_Y + rng.uniform(-3.0, 5.0), PZ + rng.uniform(1.0, 6.0), rng.uniform(2.2, 4.2)) for _ in range(12)]
-PUFFS += [(FALL_X + rng.uniform(-3.0, 3.0), yface(FALL_X, zz) - 3.0, zz + rng.uniform(-1.0, 1.0), rng.uniform(1.4, 2.2)) for zz in (40.0, 54.0, 76.0, 112.0) for _ in range(2)]
-PUFFS += [(FALL_X + rng.uniform(-3.0, 3.0), yface(FALL_X, zz) - 3.5, zz, rng.uniform(1.6, 2.4)) for zz in (PZ + 9.0, PZ + 14.0)]
+PUFFS = [(FALL_X + rng.uniform(-6.0, 6.0), POOL_Y + rng.uniform(-3.0, 5.0), PZ + rng.uniform(0.5, 4.0), rng.uniform(1.2, 2.4)) for _ in range(10)]
+PUFFS += [(FALL_X + rng.uniform(-3.0, 3.0), yface(FALL_X, zz) - 3.0, zz + rng.uniform(-1.0, 1.0), rng.uniform(0.9, 1.5)) for zz in (38.0, 50.0, 68.0)]
+PUFFS += [(FALL_X + rng.uniform(-3.0, 3.0), yface(FALL_X, zz) - 3.5, zz, rng.uniform(1.0, 1.6)) for zz in (PZ + 8.0, PZ + 13.0)]
 for x, y, z, r in PUFFS:
     el = spray.elements.new(type='BALL')
     el.co = PL.p(x, y, z)
@@ -474,6 +474,24 @@ for _ in range(9000):
     PINES.append((x, y, rng.uniform(13.0, 23.0) if front else rng.uniform(10.0, 17.0)))
     if len(PINES) >= 340:
         break
+SHRUBS = bpy.data.metaballs.new('tnShrubs')                                   # rhododendron and juniper scrub in the clearings
+SHRUBS.resolution = SHRUBS.render_resolution = 0.0022
+n_sh = 0
+for _ in range(4000):
+    x, y = rng.uniform(-REACH, REACH), rng.uniform(OY - REACH, OY - 10.0)
+    if PL.r(x, y) > REACH - 6.0 or y - FY(x) > -10.0 or not -0.5 < WOODS[at(x, y)] < -0.05 or ZONE[at(x, y)] in (2, 3):
+        continue
+    z = ground(x, y)
+    for _ in range(rng.randint(2, 4)):
+        el = SHRUBS.elements.new(type='ELLIPSOID')
+        el.co = PL.p(x + rng.uniform(-1.5, 1.5), y + rng.uniform(-1.5, 1.5), z + 0.8)
+        el.radius = 1.6 * rng.uniform(1.0, 1.8) * S
+        el.size_z = 0.6
+    n_sh += 1
+    if n_sh >= 160:
+        break
+SHRUBS.materials.append(material('tnShrub', '#4f6a36', 0.85, vary='#5d7a3e', vary_scale=300, bump=0.6, bump_scale=2000, emission=('#4f6a36', 0.12)))
+bpy.context.collection.objects.link(bpy.data.objects.new('tnShrubs', SHRUBS))
 for half, (name, colour, vary) in enumerate((('tnPineA', '#35573c', '#3e6244'), ('tnPineB', '#45673f', '#4e7247'))):
     mb = bpy.data.metaballs.new(name)
     mb.resolution = mb.render_resolution = 0.0022

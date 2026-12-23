@@ -34,6 +34,15 @@ test.describe('Where to go, month by month', () => {
     await expect(hero.getByRole('navigation', { name: /breadcrumb/i }).getByRole('link', { name: 'Travel' })).toHaveAttribute('href', '/countries');
     await expect(hero.locator('[data-month-print]')).toHaveCount(3);
     await expect(hero.locator('[data-month-stamp]')).toHaveCount(4);
+    // No two of one shape (23 Dec 2026, the user's wish: the daily landmark's mix of stamps): each
+    // stamp's outline, the first shape it draws, is its own
+    const outlines = await hero.locator('[data-month-stamp]').evaluateAll((stamps) =>
+      stamps.map((stamp) => {
+        const outline = stamp.querySelector('g polygon, g rect, g ellipse, g circle, g path');
+        return `${outline.tagName}:${['points', 'd', 'width', 'rx', 'r'].map((name) => outline.getAttribute(name)).join('|')}`;
+      }),
+    );
+    expect(new Set(outlines).size).toBe(4);
     await expect(hero.locator('[data-month-postmark]')).toHaveCount(2);
     await expect(hero.locator('[data-month-glance] dd').first()).toHaveClass(/guide-ribbon/);
 

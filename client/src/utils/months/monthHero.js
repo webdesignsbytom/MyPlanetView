@@ -91,6 +91,7 @@ const SPARE_SHAPES = ['oval', 'hexagon', 'rectangle', 'triangle', 'rosette', 'sq
 /**
  * Where a month's top puts each of its country stamps (`codes`, from monthHeroStamps), with the
  * stamps' data (`stampsByCode`, the loading screen's): each month starts at its own spot and ink,
+ * its stamps tilted its own way,
  * so the twelve tops differ but each is always the same, and a stamp whose shape is already on the
  * top takes a spare one (23 Dec 2026, the user's wish: the daily landmark's mix of stamps, "we dont
  * want a pattern"). Pure.
@@ -104,6 +105,8 @@ export function monthStampLayout(codes, month = 1, stampsByCode = new Map()) {
       const shape = shapes.has(own.shape) ? SPARE_SHAPES.find((spare) => !shapes.has(spare)) : own.shape;
       shapes.add(shape);
       const spotIndex = (index + month - 1) % MONTH_STAMP_SPOTS.length;
-      return { code, stamp: shape === own.shape ? own : { ...own, shape }, ink: inkAt(spotIndex, month), ...MONTH_STAMP_SPOTS[spotIndex] };
+      const spot = MONTH_STAMP_SPOTS[spotIndex];
+      // Tilted one way in odd months and the other in even ones
+      return { code, stamp: shape === own.shape ? own : { ...own, shape }, ink: inkAt(spotIndex, month), ...spot, rotate: month % 2 ? spot.rotate : -spot.rotate };
     });
 }

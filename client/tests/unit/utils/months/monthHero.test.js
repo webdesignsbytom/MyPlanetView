@@ -1,7 +1,7 @@
 // A month page's top (utils/months/monthHero.js; 21 Dec 2026, the user's wishes: "these pages need
 // a hero like on the faq page", then "put more stamps in the hero")
 import { describe, expect, it } from 'vitest';
-import { MONTH_HERO_PRINTS, MONTH_HERO_STAMPS, monthHeroChoices, monthHeroPictures, monthHeroStamps } from '@/utils/months/monthHero';
+import { MONTH_HERO_PRINTS, MONTH_HERO_STAMPS, MONTH_STAMP_SPOTS, monthHeroChoices, monthHeroPictures, monthHeroStamps, monthStampLayout } from '@/utils/months/monthHero';
 
 const photo = { width: 480, height: 320, author: 'A. Person', licence: 'CC BY 4.0', licenceUrl: 'https://x', file: 'A photo.jpg' };
 const pick = (code, { festival = false, landmark = true } = {}) => ({
@@ -67,5 +67,47 @@ describe('monthHeroStamps', () => {
     expect(monthHeroStamps(best, 5, hasStamp)).toEqual(['IT', 'JP', 'AT', 'ES']);
     expect(monthHeroStamps(best, 1, hasStamp)).toHaveLength(MONTH_HERO_STAMPS);
     expect(monthHeroStamps([], 3, hasStamp)).toEqual([]);
+  });
+});
+
+// 23 Dec 2026, the user's wish: the daily landmark's mix of stamps on every page's prints, with no
+// pattern from page to page
+describe('monthStampLayout', () => {
+  const stamps = new Map([
+    ['FR', { code: 'FR', shape: 'hexagon', place: 'PARIS' }],
+    ['DE', { code: 'DE', shape: 'hexagon', place: 'BERLIN' }],
+    ['JP', { code: 'JP', shape: 'oval', place: 'TOKYO' }],
+    ['CN', { code: 'CN', shape: 'oval', place: 'BEIJING' }],
+  ]);
+
+  it('never draws one shape twice on a top', () => {
+    const layout = monthStampLayout(['FR', 'DE', 'JP', 'CN'], 4, stamps);
+    expect(layout.map((one) => one.code)).toEqual(['FR', 'DE', 'JP', 'CN']);
+    expect(new Set(layout.map((one) => one.stamp.shape)).size).toBe(4);
+    // The first keeps its own; the stamp data is otherwise the country's
+    expect(layout[0].stamp).toBe(stamps.get('FR'));
+    expect(layout[1].stamp.place).toBe('BERLIN');
+  });
+
+  it('starts each month at its own spot and ink, tilts odd and even months apart, the same every time', () => {
+    const april = monthStampLayout(['FR'], 4, stamps)[0];
+    const may = monthStampLayout(['FR'], 5, stamps)[0];
+    expect(april.place).not.toBe(may.place);
+    expect(monthStampLayout(['FR'], 4, stamps)).toEqual(monthStampLayout(['FR'], 4, stamps));
+    expect(Math.sign(monthStampLayout(['FR'], 1, stamps)[0].rotate)).toBe(-Math.sign(monthStampLayout(['FR'], 2, stamps)[0].rotate));
+    for (const one of MONTH_STAMP_SPOTS) expect(one.place).toMatch(/w-\[\d+%\]/);
+  });
+
+  it('puts no two stamps side by side in one ink, the shared one on opposite corners', () => {
+    for (let month = 1; month <= 12; month += 1) {
+      const layout = monthStampLayout(['FR', 'DE', 'JP', 'CN'], month, stamps);
+      const bySpot = new Map(layout.map((one) => [MONTH_STAMP_SPOTS.findIndex((spot) => spot.place === one.place), one.ink]));
+      expect(bySpot.get(0)).toBe(bySpot.get(3));
+      expect(new Set([bySpot.get(0), bySpot.get(1), bySpot.get(2)]).size).toBe(3);
+    }
+  });
+
+  it('leaves out a country with no stamp', () => {
+    expect(monthStampLayout(['XX', 'JP'], 1, stamps).map((one) => one.code)).toEqual(['JP']);
   });
 });
