@@ -165,7 +165,7 @@ def clear_water(name, tint, haze, opacity):
 def water_cut(name, top_colour, bottom_colour, deep, low):
     """The water in section at the tile's edge, as in a museum model: glossy, pale turquoise under the
     surface darkening to blue at the bottom, faintly mottled."""
-    mat = material(name, top_colour, 0.3, vary=top_colour, vary_scale=0.5 / S, coat=0.1)
+    mat = material(name, top_colour, 0.5, vary=top_colour, vary_scale=0.5 / S)
     n, l = mat.node_tree.nodes, mat.node_tree.links
     coord = [x for x in n if x.bl_idname == 'ShaderNodeTexCoord'][0]
     bsdf = n['Principled BSDF']
@@ -206,7 +206,7 @@ def water_cut(name, top_colour, bottom_colour, deep, low):
 M['srBed'] = seabed('srBed', [(0.0, '#eef2df'), (0.6, '#d9f1e2'), (0.95, '#bfeadf'), (1.4, '#8fdcd4'), (2.0, '#4fc1cb'), (2.7, '#2ea1c4'),
                               (3.4, '#1f80b3')], 3.4)
 M['srWater'] = clear_water('srWater', '#e8fbf6', '#47c4c6', 0.08)
-M['srWaterCut'] = water_cut('srWaterCut', '#78d9d2', '#1f7fae', '#2a98bf', 0.0)
+M['srWaterCut'] = water_cut('srWaterCut', '#56c6c9', '#1f7fae', '#2a98bf', 0.0)
 M['srSandCut'] = material('srSandCut', '#e6d9bb', 0.95, vary='#d8c9a6', vary_scale=0.4 / S, bump=0.4, bump_scale=1.0 / (0.06 * S))
 M['srLime'] = cavity(material('srLime', '#cbbd9c', 0.9, vary='#b9aa88', vary_scale=0.5 / S, bump=0.6, bump_scale=1.0 / (0.1 * S)), 0.04, 0.75)
 M['srLime2'] = cavity(material('srLime2', '#b8a988', 0.9, vary='#a99a79', vary_scale=0.5 / S, bump=0.6, bump_scale=1.0 / (0.1 * S)), 0.04, 0.75)
@@ -258,14 +258,17 @@ def bed(x, y):
 
 
 def surf(x, y):
-    """The water's rippled surface."""
-    return ZW + 0.045 * math.sin(0.95 * x + 0.35 * y + 0.3) + 0.03 * math.sin(-0.4 * x + 1.3 * y + 1.7) + 0.025 * nz(x * 0.45, y * 0.45, 8.0)
+    """The water's rippled surface, stilled to level over the last metres to the rim."""
+    calm = smooth((R_EDGE / S - math.hypot(x, y) - 0.3) / 2.0)
+    return ZW + calm * (0.045 * math.sin(0.95 * x + 0.35 * y + 0.3) + 0.03 * math.sin(-0.4 * x + 1.3 * y + 1.7) + 0.025 * nz(x * 0.45, y * 0.45, 8.0))
 
 
 def rim_side(z, x, y):
     """The tile's side under the water: sand, then beds of coral limestone."""
     zm = z / S
     top = bed(x / S, y / S)
+    if top - zm < 0.14:                                                # the rounded lip, under the water's section: the bottom's own colour
+        return 0
     if top - zm < 0.5 + 0.15 * nz(x / S * 0.3, y / S * 0.3, 5.0):
         return 1
     return 2 if math.floor((zm + 0.25 * nz(x / S * 0.2, y / S * 0.2, 6.0)) / 0.45) % 2 == 0 else 3
@@ -298,6 +301,8 @@ def water():
     for k in range(NS):
         f = bm.faces.new((edge[k], foot[k], foot[(k + 1) % NS], edge[(k + 1) % NS]))
         f.material_index = 1
+    for k in range(NS):                                                # a crisp square corner where the surface meets the section
+        bm.edges.get((edge[k], edge[(k + 1) % NS])).smooth = False
     multi('sea', bm, [M['srWater'], M['srWaterCut']], smooth=True)
 
 
@@ -405,6 +410,52 @@ def prism_uv(name, mat, F, profile, v0, v1):
     finish(name, bm, mat, smooth_sides=False)
 
 
+def dive_hull(name, F, L, B, D, draft):
+    """A dive boat's hull lofted from its sections: a pointed, flared bow raised a little, the sheer
+    sweeping down to a broad square transom, a vee bottom turning through rounded bilges into flaring
+    topsides; a blue band under the sheer, a rubbing strake along it, and its deck inside."""
+    z0 = F.z - draft
+    N = 26
+    secs, bands, rails, decks = [], [], [], []
+    for i in range(N + 1):
+        s = i / N
+        u = (s - 0.5) * L
+        t = max(0.0, s - 0.42) / 0.58
+        hb = B / 2 * (0.9 + 0.1 * smooth(s / 0.42)) * max(0.0, 1.0 - t ** 1.7) ** 0.85
+        hw = hb * (0.97 - 0.12 * t)                                    # the waterline narrower than the sheer: the flare
+        zs = z0 + D - 0.12 * (1.0 - smooth(s / 0.5)) + 0.5 * t * t     # the sheer
+        zk = z0 + 0.6 * t ** 1.8                                       # the keel rising to the stem
+        dr = (zs - zk) * (0.32 + 0.25 * t)                             # the vee, deeper forward
+        side = [(0.0, zk), (0.35 * hw, zk + 0.14 * dr), (0.68 * hw, zk + 0.4 * dr), (0.9 * hw, zk + 0.68 * dr), (hw, zk + dr),
+                (lerp(hw, hb, 0.55), lerp(zk + dr, zs, 0.5)), (hb, zs)]
+        secs.append([(-v, z) for v, z in reversed(side[1:])] + side)
+        lo = lerp(zk + dr, zs, 0.62)
+        bands.append([(-lerp(hw, hb, 0.68) * 1.012, lo), (-hb * 1.012, zs), (hb * 1.012, zs), (lerp(hw, hb, 0.68) * 1.012, lo)])
+        rails.append((u, hb, zs))
+        decks.append((u, hb * 0.92, zs - 0.18))
+    hull_bm, band_bm, deck_bm = bmesh.new(), bmesh.new(), bmesh.new()
+    rows = [[hull_bm.verts.new(PL.p(*F.at(u, v), z)) for v, z in sec] for (u, _, _), sec in zip(rails, secs)]
+    for a, b in zip(rows, rows[1:]):
+        for j in range(len(a) - 1):
+            hull_bm.faces.new((a[j], b[j], b[j + 1], a[j + 1]))
+    transom = hull_bm.faces.new(list(reversed(rows[0])))
+    for e in transom.edges:
+        e.smooth = False
+    brows = [[band_bm.verts.new(PL.p(*F.at(u, v), z)) for v, z in sec] for (u, _, _), sec in zip(rails, bands)]
+    for a, b in zip(brows, brows[1:]):
+        band_bm.faces.new((a[0], b[0], b[1], a[1]))
+        band_bm.faces.new((a[2], b[2], b[3], a[3]))
+    drows = [[deck_bm.verts.new(PL.p(*F.at(u, v), z)) for v in (-w, w)] for u, w, z in decks]
+    for a, b in zip(drows, drows[1:]):
+        deck_bm.faces.new((a[0], b[0], b[1], a[1]))
+    multi(name, hull_bm, [M['srHull']], smooth=True)
+    finish(name + 'Band', band_bm, M['srBand'], smooth_all=True)
+    finish(name + 'Deck', deck_bm, M['srDeck'], smooth_sides=False)
+    for sign in (-1.0, 1.0):                                           # the rubbing strakes
+        tube(f'{name}Strake{sign:+.0f}', M['srHull'], [PL.p(*F.at(u, sign * hb * 1.02), z + 0.02) for u, hb, z in rails], 0.05 * S)
+    return z0 + D
+
+
 def anchor_line(name, x, y, z, a, reach):
     """The anchor's line from the bow, slanting down ahead to the bottom."""
     bx, by = x + math.cos(a) * reach, y + math.sin(a) * reach
@@ -416,7 +467,7 @@ def dive_boat(x, y, a, L):
     twin outboards and a boarding ladder at the stern."""
     F = Frame(x, y, a, ZW)
     Bm = L * 0.34
-    top = hull('diveBoat', F, L, Bm / 2, 1.3, 0.45, band='srBand')
+    top = dive_hull('diveBoat', F, L, Bm, 1.3, 0.45)
     deck = top - 0.15
     K.turned_box('console', *F.at(0.1 * L, 0.0), L * 0.1, Bm * 0.36, deck, deck + 0.85, a)
     K.turned_box('glass', *F.at(0.15 * L, 0.0), L * 0.02, Bm * 0.36, deck + 0.85, deck + 1.15, a)

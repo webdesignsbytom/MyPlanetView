@@ -650,4 +650,7 @@ for x, y, yaw, _ in AFLOAT:
     people.append((x - 1.4 * math.cos(yaw), y - 1.4 * math.sin(yaw), LEVEL - 0.55))
 K.people(people, PL.people_scale(1.0), seed=72895)
 
-R = Matrix.Rotation(math.radians(-20.0), 4, 'Z')   #
+R = Matrix.Rotation(math.radians(-20.0), 4, 'Z')   # the lake turned a little to the viewer
+for ob in [land] + list(set(bpy.data.objects) - BEFORE):
+    ob.matrix_world = R @ ob.matrix_world
+render('moraine-lake')
