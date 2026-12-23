@@ -16,6 +16,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
+from scenery import *
 from mathutils import noise
 
 setup(base=False)
@@ -139,7 +140,7 @@ def leafy(name, colour, vary, glow=0.22):
 
 M['phWater'] = water()
 M['phWaterCut'] = water_cut()
-M['phLagoonBed'] = sand_bed('phLagoonBed', '#f2ead2', '#d6e2d2')
+M['phLagoonBed'] = sand_bed('phLagoonBed', '#eae6cf', '#62c6c4')
 M['phDeep'] = sand_bed('phDeep', '#3d6f9c', '#16375e', ripple=2.0)
 M['phFoam'] = foam()
 M['phSand'] = material('phSand', '#f5eedb', 0.9, vary='#ece2c8', vary_scale=0.5 / S, bump=0.2, bump_scale=2.0 / S)
@@ -153,8 +154,6 @@ M['phTrunk'] = material('phTrunk', '#8a7a62', 0.9, bump=0.5, bump_scale=6.0 / S)
 M['phFrond'] = material('phFrond', '#5c8c34', 0.75, vary='#68983a', vary_scale=0.5 / S, emission=('#5c8c34', 0.2))
 M['phDry'] = material('phDry', '#a3925a', 0.9)
 M['phNut'] = material('phNut', '#6b5a2a', 0.8)
-M['phNaupaka'] = leafy('phNaupaka', '#7fa04e', '#8aab58')
-M['phHelio'] = leafy('phHelio', '#9aae7a', '#a6b886')
 M['phPisonia'] = leafy('phPisonia', '#4f7a36', '#5a863d')
 M['phBark'] = material('phBark', '#9a907e', 0.85, emission=('#9a907e', 0.12))
 M['phDolphin'] = material('phDolphin', '#7d8a96', 0.35, coat=0.4)
@@ -447,21 +446,32 @@ for X, Y, r in PISONIA:
 finish('pisoniaTrunks', WOOD, M['phBark'], smooth_all=True)
 blob_cloud('pisonia', M['phPisonia'], crowns, subdivisions=3)
 
-bush = [[], []]
-placed = []
-for _ in range(30000):                                            # naupaka and heliotrope in mounds over the islets, thick along their crests
-    X, Y = rng.uniform(-24.0, 24.0), rng.uniform(-24.0, 24.0)
-    r = rng.uniform(1.0, 1.6)
-    z = H(X, Y)
-    if len(placed) > 300 or z < 0.6 or PL.r(X, Y) + r > PL.reach - 0.3 or noise.noise((X / 4.0, Y / 4.0, 10.0)) < -0.1 \
-            or any(math.hypot(X - px, Y - py) < 0.75 for px, py in PALMS) or any(math.hypot(X - px, Y - py) < 0.8 * pr_ for px, py, pr_ in PISONIA) \
-            or any(math.hypot(X - bx, Y - by) < 0.6 * (r + br) for bx, by, br in placed):
-        continue
-    placed.append((X, Y, r))
-    kind = 0 if noise.noise((X / 5.0, Y / 5.0, 11.0)) > -0.05 else 1
-    bush[kind].append((PL.p(X, Y, z + 0.35 * r), r * S, 0.7))
-blob_cloud('naupaka', M['phNaupaka'], bush[0], subdivisions=3)
-blob_cloud('heliotrope', M['phHelio'], bush[1], subdivisions=3)
+class Ground:
+    """What scenery's wood() asks of the land, read from this tile's own ground (tile units)."""
+    flat = False
+
+    def clear(self, x, y, r):
+        return True
+
+    def slope(self, x, y):
+        return 0.0
+
+    def ground(self, x, y, r):
+        X, Y, R = x / S, y / S, r / S
+        return min(H(X, Y), H(X + R, Y), H(X - R, Y), H(X, Y + R), H(X, Y - R)) * S
+
+    def occupy(self, x, y, r):
+        pass
+
+
+def scrub_mask(x, y):
+    """Above 0 on the islets' crests, where the naupaka and heliotrope grow."""
+    return (H(x / S, y / S) - 0.65) / 0.4
+
+
+wood(Ground(), scrub_mask, kind='broadleaf', size=1.35 * S, density=1.5, cap=170, seed=771, colours=('#7a9c4c', '#8fa962', '#5f8a3e'),
+     edge=0.3, gaps=0.25, trunks=False,
+     avoid=lambda x, y, r: any(math.hypot(x / S - px, y / S - py) < 0.7 + r / S for px, py in PALMS) or any(math.hypot(x / S - px, y / S - py) < pr_ for px, py, pr_ in PISONIA))
 
 
 # ------------------------------------------------------------------ the dolphins leaping in the deep blue off the near side

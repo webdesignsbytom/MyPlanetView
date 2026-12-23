@@ -42,7 +42,7 @@ def water():
     l.new(mix.outputs['Shader'], out.inputs['Surface'])
     vol = n.new('ShaderNodeVolumeAbsorption')
     vol.inputs['Color'].default_value = lin('#2e9c8c')
-    vol.inputs['Density'].default_value = 14.0
+    vol.inputs['Density'].default_value = 10.0
     l.new(vol.outputs['Volume'], out.inputs['Volume'])
     return mat
 
@@ -91,7 +91,7 @@ def seabed():
     span.inputs['From Max'].default_value = G
     l.new(sep.outputs['Z'], span.inputs['Value'])
     ramp = n.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].color = lin('#93a08a')
+    ramp.color_ramp.elements[0].color = lin('#b3bba0')
     ramp.color_ramp.elements[1].color = lin('#e2d5b2')
     ramp.color_ramp.elements[1].position = 0.8
     l.new(span.outputs['Result'], ramp.inputs['Fac'])
@@ -137,7 +137,7 @@ M['bjHull'] = material('bjHull', '#6a4a32', 0.7, vary='#5c3f2b', vary_scale=0.3 
 M['bjHullBand'] = material('bjHullBand', '#e8c34a', 0.6)
 M['bjHullBlue'] = material('bjHullBlue', '#3d78a8', 0.6)
 M['bjInside'] = material('bjInside', '#4a3424', 0.9)
-M['bjSail'] = material('bjSail', '#f2ead8', 0.85)
+M['bjSail'] = material('bjSail', '#e6d6b4', 0.85)
 M['bjMast'] = material('bjMast', '#8a6a4c', 0.8)
 M['bjPalmTrunk'] = material('bjPalmTrunk', '#8a7458', 0.9, bump=0.5, bump_scale=6.0 / S)
 M['bjFrond'] = material('bjFrond', '#558a33', 0.75, vary='#62963a', vary_scale=0.5 / S, emission=('#558a33', 0.2))
@@ -146,7 +146,7 @@ M['bjDry'] = material('bjDry', '#9a8a52', 0.9)
 M['bjMangrove'] = leafy('bjMangrove', '#2f5a33', '#376539')
 M['bjMangrove2'] = leafy('bjMangrove2', '#3d6c37', '#47783e')
 M['bjRoot'] = material('bjRoot', '#6b5a48', 0.9)
-M['bjKapok'] = leafy('bjKapok', '#6f9440', '#7a9e48')
+M['bjKapok'] = leafy('bjKapok', '#5a8838', '#64923e')
 M['bjKapokBark'] = material('bjKapokBark', '#a39b8c', 0.85, vary='#948c7e', vary_scale=0.3 / S, emission=('#a39b8c', 0.12))
 M['bjBark'] = material('bjBark', '#7c6a56', 0.85, emission=('#7c6a56', 0.12))
 
@@ -305,7 +305,7 @@ def body(name, mat, at, secs, sc, n=20):
 
 
 # ------------------------------------------------------------------ the village: round houses under deep thatch on posts, the silk-cotton tree
-HOUSES = ((-4.6, 2.2, 2.4, 0.4), (1.6, 1.2, 2.7, 0.1), (6.8, 3.0, 2.3, -0.3), (-1.6, 7.6, 2.5, 0.2), (4.6, 8.0, 2.2, -0.2))
+HOUSES = ((-7.0, 2.0, 2.3, 0.4), (0.4, 0.4, 2.6, 0.1), (7.6, 2.2, 2.2, -0.3), (-2.2, 9.4, 2.4, 0.2), (4.4, 9.0, 2.2, -0.2))
 
 
 def house(k, X, Y, r, face):
@@ -327,7 +327,7 @@ def house(k, X, Y, r, face):
         if math.hypot(px - dx - nx * 0.95, py - dy - ny * 0.95) < 0.9:
             continue
         limb(f'house{k}Post{j}', M['bjPost'], [PL.p(px, py, z0 + 0.3), PL.p(px, py, z0 + wall + 0.15)], [0.11, 0.1], segs=6)
-    eave = r + 1.45
+    eave = r + 1.2
     prof = [(eave, wall + 0.05), (eave + 0.05, wall + 0.3), (eave * 0.78, wall + 1.35), (eave * 0.8, wall + 1.25), (eave * 0.55, wall + 2.45),
             (eave * 0.57, wall + 2.35), (eave * 0.33, wall + 3.4), (eave * 0.35, wall + 3.32), (0.32, wall + 4.15), (0.42, wall + 4.2),
             (0.2, wall + 4.65), (0.0, wall + 4.72)]
@@ -459,7 +459,7 @@ for _ in range(8000):
     d, which = coast(X, Y)
     oil = which == 0 and d > 6.0
     if len(PALMS) > 30 or which == 2 or d < (1.5 if which == 1 else 2.2) or (which == 0 and flats(X) > 0.3) or on_house(X, Y, 0.5) \
-            or hides_village(X, Y) or yard(X, Y) > -0.1 or PL.r(X, Y) > PL.reach - 4.2 \
+            or hides_village(X, Y) or yard(X, Y) > -0.1 or PL.r(X, Y) > PL.reach - 5.0 \
             or (oil and noise.noise((X / 5.0, Y / 5.0, 21.0)) < 0.0) \
             or any(math.hypot(X - tx, Y - ty) < 0.6 * tr + 1.6 for tx, ty, tr in TREES) or any(math.hypot(X - px, Y - py) < 3.2 for px, py in PALMS):
         continue
@@ -485,17 +485,18 @@ for _ in range(20000):
     else:
         ok = False
     r = rng.uniform(1.3, 1.9)
-    if len(mang) > 70 or not ok or PL.r(X, Y) + 1.1 * r > PL.reach - 0.3 or noise.noise((X / 4.0, Y / 4.0, 22.0)) < -0.35 \
-            or any(math.hypot(X - mx, Y - my) < 0.95 * (r + mr) for mx, my, mr in mang):
+    if len(mang) > 95 or not ok or PL.r(X, Y) + 1.1 * r > PL.reach - 0.3 or noise.noise((X / 4.0, Y / 4.0, 22.0)) < -0.35 \
+            or any(math.hypot(X - mx, Y - my) < 0.62 * (r + mr) for mx, my, mr in mang):
         continue
     mang.append((X, Y, r))
 blobs = [[], []]
 for k, (X, Y, r) in enumerate(mang):
-    zt = max(H(X, Y), 0.0) + rng.uniform(2.2, 3.0)
-    blobs[k % 2].append((PL.p(X, Y, zt), r * S, 0.62))
-    blobs[k % 2].append((PL.p(X + 0.5 * r, Y + 0.3 * r, zt - 0.3), 0.75 * r * S, 0.62))
-    for j in range(5):                                            # the prop roots arching down from the trunk into the mud
-        a = 2 * math.pi * j / 5 + rng.uniform(-0.3, 0.3)
+    zt = max(H(X, Y), 0.0) + rng.uniform(1.9, 2.5)
+    tone = 0 if noise.noise((X / 5.0, Y / 5.0, 23.0)) > 0.0 else 1   # the fringe in two greens, in stretches
+    blobs[tone].append((PL.p(X, Y, zt), r * S, 0.6))
+    blobs[tone].append((PL.p(X + 0.5 * r, Y + 0.3 * r, zt - 0.3), 0.75 * r * S, 0.6))
+    for j in range(4):                                            # the prop roots arching down from the trunk into the mud
+        a = 2 * math.pi * j / 4 + rng.uniform(-0.3, 0.3)
         reach_ = 0.9 * r * rng.uniform(0.8, 1.1)
         fx, fy = X + reach_ * math.cos(a), Y + reach_ * math.sin(a)
         zf = min(H(fx, fy), 0.0) - 0.2
@@ -590,38 +591,38 @@ for k, (X, Y, h, band) in enumerate(((4.6, ym(4.6) + 2.0, 1.25, M['bjHullBand'])
     pirogue(f'dugout{k}', X, Y, h, 6.0, H(X, Y) - 0.02, band)
 SX, SY, SH = 1.4, -15.2, 0.25                                     # the sailing pirogue
 at = pirogue('sailer', SX, SY, SH, 7.5, -0.28, M['bjHullBand'])
-limb('mast', M['bjMast'], [at(1.2, 0.0, -0.1), at(1.2, 0.0, 7.0)], [0.07, 0.05], segs=6)
-limb('sprit', M['bjMast'], [at(1.2, 0.0, 1.0), at(-2.5, 0.3, 7.0)], [0.05, 0.04], segs=6)   # the spritsail, its sprit slanting up from the mast
-sail = bmesh.new()
-sail.faces.new([sail.verts.new(p) for p in (at(1.15, 0.06, 0.9), at(1.15, 0.06, 6.7), at(-2.4, 0.36, 6.95), at(-2.2, 0.46, 1.1))])
-finish('sail', sail, M['bjSail'])
+limb('mast', M['bjMast'], [at(1.2, 0.0, -0.1), at(1.2, 0.0, 5.4)], [0.07, 0.05], segs=6)
+limb('sprit', M['bjMast'], [at(1.2, 0.0, 0.9), at(-1.6, 0.25, 5.5)], [0.05, 0.04], segs=6)   # the spritsail, its sprit slanting up from the mast
+sail = bmesh.new()                                                # the sail bellying a little in the wind
+corners = ((1.15, 0.06, 0.8), (1.15, 0.06, 5.2), (-1.55, 0.3, 5.4), (-1.4, 0.36, 0.95))
+grid_ = []
+for i in range(7):
+    for j in range(7):
+        u, v = i / 6, j / 6
+        p = [(1 - u) * ((1 - v) * corners[0][k] + v * corners[1][k]) + u * ((1 - v) * corners[3][k] + v * corners[2][k]) for k in range(3)]
+        grid_.append(sail.verts.new(at(p[0], p[1] + 0.45 * math.sin(math.pi * u) * math.sin(math.pi * v), p[2])))
+for i in range(6):
+    for j in range(6):
+        sail.faces.new((grid_[i * 7 + j], grid_[(i + 1) * 7 + j], grid_[(i + 1) * 7 + j + 1], grid_[i * 7 + j + 1]))
+finish('sail', sail, M['bjSail'], smooth_all=True)
 
 
-# ------------------------------------------------------------------ foam lapping at every water's edge, swirling round the hippos in the water
+# ------------------------------------------------------------------ the channel is calm: foam only round the hippo swimming and in the pirogue's wake
 foam = []
-for i in range(170):
-    for j in range(170):
-        X, Y = -21.0 + 0.25 * i + rng.uniform(-0.1, 0.1), -21.0 + 0.25 * j + rng.uniform(-0.1, 0.1)
-        if PL.r(X, Y) > PL.reach - 0.8:
-            continue
-        d, which = coast(X, Y)
-        if which == 0 and flats(X) > 0.3:
-            continue
-        if -0.75 < d < -0.2 and noise.noise((X / 2.5, Y / 2.5, 30.0)) > -0.25 and H(X, Y) < -0.06:
-            foam.append((PL.p(X, Y, 0.02), rng.uniform(0.22, 0.36) * S, 0.3))
-for hx, hy, h, sc, zb in HIPPOS[1:]:
-    for j in range(14):
-        a = 2 * math.pi * j / 14 + rng.uniform(-0.15, 0.15)
-        u, v = 2.0 * sc * math.cos(a) + 0.4 * sc, 1.25 * sc * math.sin(a)
-        foam.append((PL.p(hx + u * math.cos(h) - v * math.sin(h), hy + u * math.sin(h) + v * math.cos(h), 0.02), rng.uniform(0.3, 0.45) * S, 0.32))
-for f in (-3.4, -3.9):                                            # the pirogue's wake
+for hx, hy, h, sc, zb in HIPPOS[2:]:
+    for j in range(30):
+        a = 2 * math.pi * j / 30 + rng.uniform(-0.1, 0.1)
+        u, v = (2.0 + rng.uniform(-0.25, 0.25)) * sc * math.cos(a) + 0.4 * sc, (1.25 + rng.uniform(-0.2, 0.2)) * sc * math.sin(a)
+        foam.append((PL.p(hx + u * math.cos(h) - v * math.sin(h), hy + u * math.sin(h) + v * math.cos(h), 0.02), rng.uniform(0.3, 0.45) * S, 0.25))
+for f in (-3.4, -3.8, -4.2):                                      # the pirogue's wake
     for side_ in (-1.0, 1.0):
-        foam.append((at(f, side_ * 0.5, 0.02), 0.3 * S, 0.3))
+        foam.append((at(f, side_ * (0.4 + 0.15 * (-3.4 - f)), 0.02), 0.32 * S, 0.25))
 blob_cloud('foam', M['bjFoam'], foam, subdivisions=2)
 
 
 # ------------------------------------------------------------------ the people: villagers in the yard and by the dugouts, two in the pirogue
-spots = [(-1.6, 1.6), (0.6, -2.0), (3.8, 4.6), (-3.2, 5.4), (2.4, 4.0), (-6.4, 5.6), (6.0, ym(6.0) + 3.6), (5.4, ym(5.4) + 0.9), (8.8, ym(8.8) + 1.0)]
+spots = [p for p in ((-3.4, 3.6), (0.8, -3.6), (3.8, 4.6), (-0.6, 5.2), (2.6, 4.2), (-5.6, 6.0), (6.0, ym(6.0) + 3.6), (5.4, ym(5.4) + 0.9), (8.8, ym(8.8) + 1.0))
+         if not on_house(*p, -0.2)]
 spots = [(x, y, H(x, y)) for x, y in spots]
 spots += [(SX + 2.8 * math.cos(SH), SY + 2.8 * math.sin(SH), -0.1), (SX - 3.0 * math.cos(SH), SY - 3.0 * math.sin(SH), -0.1)]
 K.people(spots, PL.people_scale(1.5), seed=6631)

@@ -308,7 +308,7 @@ def keep_clear(x, y, r):
     return math.hypot(x - LIP[0], y - (LIP[1] + POOL_C[1]) / 2) < 0.2 + r or math.hypot(x - VC[0], y - VC[1]) < 0.2 + r
 
 
-wood(land, behind_village, kind='broadleaf', size=0.085, cap=6, seed=13, colours=('#2c5428', '#335f2d', '#284c24'), gaps=0.0, avoid=keep_clear)
+wood(land, behind_village, kind='broadleaf', size=0.085, cap=9, seed=13, colours=('#2c5428', '#335f2d', '#284c24'), gaps=0.0, avoid=keep_clear)
 wood(land, foot_band, kind='broadleaf', size=0.04, cap=150, seed=12, colours=('#3d6a2e', '#4a7634', '#33602a'), avoid=keep_clear)
 wood(land, (0.95, -0.55, 0.35), kind='broadleaf', size=0.045, cap=40, seed=17, gaps=0.5, avoid=keep_clear)
 wood(land, (-1.0, -0.1, 0.3), kind='broadleaf', size=0.04, cap=30, seed=19, gaps=0.5, avoid=keep_clear)
