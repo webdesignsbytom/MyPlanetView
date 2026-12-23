@@ -323,7 +323,7 @@ M['rgDoor'] = material('rgDoor', '#6a4529', 0.7, vary='#5c3b23', vary_scale=60, 
 M['rgGrille'] = material('rgGrille', '#34435f', 0.6, vary='#3e4d6b', vary_scale=60)
 M['rgDome'] = cavity(material('rgDome', '#2aa6bd', 0.3, vary='#3cb8cc', vary_scale=30, coat=0.25), 0.02, 0.55)
 M['rgBrass'] = material('rgBrass', '#c8a24a', 0.3, metallic=0.8)
-M['rgBrickDome'] = material('rgBrickDome', '#c29567', 0.85, vary='#b48858', vary_scale=40, bump=0.3, bump_scale=300)
+M['rgRoof'] = material('rgRoof', '#b8936b', 0.9, vary='#a9845d', vary_scale=20, bump=0.4, bump_scale=300)
 M['rgTrunk'] = material('rgTrunk', '#5d4a37', 0.9)
 M['rgLeaf'] = material('rgLeaf', '#4f7f35', 0.85, vary='#5a8a3c', vary_scale=40, bump=0.6, bump_scale=300)
 M['rgLeaf2'] = material('rgLeaf2', '#6b9443', 0.85, vary='#759e4a', vary_scale=40, bump=0.6, bump_scale=300)
@@ -362,14 +362,16 @@ M['rgLawn'] = lawn('rgLawn', '#6c9a44', '#76a34b', '#93a457')
 
 
 # ------------------------------------------------------------------ the three madrasas' places
+FRONT = -50.0                                  # the square's front edge
+MIDDLE = -19.0                                 # its great star's middle
 SPLAY = math.radians(28.0)                     # the side madrasas turned towards the viewer, so their portals show
 MADRASAS = [
-    dict(key='ub', at=(-35.0, -11.0), turn=math.pi / 2 - SPLAY, W=56.0, D=15.0, Hw=17.0, Pw=24.0, Hp=35.0, P=4.0, aw=13.0, zs=19.0,
+    dict(key='ub', at=(-35.0, -17.0), turn=math.pi / 2 - SPLAY, W=52.0, D=15.0, Hw=17.0, Pw=24.0, Hp=35.0, P=4.0, aw=13.0, zs=19.0,
          rise=9.6, bays=2, art='rosette', gir=(CB, DB, YE, WH, TQ), kuf=(BRK, DB, '#b48a5c'), minarets=(3.0, 2.0), domes=()),
-    dict(key='sd', at=(35.0, -11.0), turn=-(math.pi / 2 - SPLAY), W=56.0, D=15.0, Hw=17.0, Pw=24.0, Hp=35.0, P=4.0, aw=13.0, zs=16.5,
+    dict(key='sd', at=(35.0, -17.0), turn=-(math.pi / 2 - SPLAY), W=52.0, D=15.0, Hw=17.0, Pw=24.0, Hp=35.0, P=4.0, aw=13.0, zs=16.5,
          rise=9.4, bays=2, art='tiger', gir=(DB, TQ, YE, WH, CB), kuf=(BRK, TQ, '#b48a5c'), minarets=(2.0, 2.6),
          domes=((-16.5, 8.0, 5.2, 5.5), (16.5, 8.0, 5.2, 5.5))),
-    dict(key='tk', at=(0.0, 27.0), turn=0.0, W=68.0, D=18.0, Hw=15.0, Pw=22.0, Hp=28.0, P=3.5, aw=12.0, zs=14.5,
+    dict(key='tk', at=(0.0, 21.0), turn=0.0, W=68.0, D=18.0, Hw=15.0, Pw=22.0, Hp=28.0, P=3.5, aw=12.0, zs=14.5,
          rise=8.8, bays=4, art='rosette', gir=(TQ, DB, WH, YE, CB), kuf=(DB, TQ, '#2a3f86'), minarets=(), domes=((-20.0, 9.5, 7.0, 3.5),)),
 ]
 
@@ -628,9 +630,9 @@ def melon(K, key, u, yy, Hw, R, drum, seed):
 
 
 # ------------------------------------------------------------------ the ground: the paved square, lawns and paths round it
-PATHS = [[(-21.0, -48.0), (-31.0, -54.0), (-45.0, -52.0), (-56.0, -42.0)], [(21.0, -48.0), (31.0, -54.0), (45.0, -52.0), (56.0, -42.0)],
-         [(-22.0, 16.0), (-30.0, 22.0), (-40.0, 30.0), (-46.0, 42.0)], [(22.0, 16.0), (30.0, 22.0), (40.0, 30.0), (46.0, 42.0)],
-         [(-52.0, -38.0), (-60.0, -24.0), (-66.0, -4.0)], [(52.0, -38.0), (60.0, -24.0), (66.0, -4.0)]]
+PATHS = [[(-9.0, -58.0), (-22.0, -64.0), (-38.0, -59.0), (-52.0, -46.0)], [(9.0, -58.0), (22.0, -64.0), (38.0, -59.0), (52.0, -46.0)],
+         [(-22.0, 10.0), (-30.0, 16.0), (-40.0, 24.0), (-46.0, 36.0)], [(22.0, 10.0), (30.0, 16.0), (40.0, 24.0), (46.0, 36.0)],
+         [(-52.0, -46.0), (-61.0, -30.0), (-67.0, -10.0)], [(52.0, -46.0), (61.0, -30.0), (67.0, -10.0)]]
 
 
 def seg_d(x, y, pts):
@@ -643,7 +645,7 @@ def seg_d(x, y, pts):
 
 
 def is_lawn(x, y):
-    return (y < -42.0 and abs(x) > 21.0) or not bool(in_square(x, y, -3.0))
+    return (y < FRONT + 2.0 and abs(x) > 24.0) or (y < -55.0 and abs(x) > 9.0) or not bool(in_square(x, y, -3.0))
 
 
 def paving(n=2048):
@@ -672,10 +674,10 @@ def paving(n=2048):
             ok = ok & (v < m)
         return ok
 
-    R1 = inside(-8.75, -43.25)
-    fill(img, inside(-7.25, -44.75) & ~R1, DARK)
-    fill(img, inside(-10.0, -42.0) & ~inside(-10.4, -41.6), DARK)
-    dx, dy = X, Y + 13.0
+    R1 = inside(-8.75, FRONT + 0.75)
+    fill(img, inside(-7.25, FRONT - 0.75) & ~R1, DARK)
+    fill(img, inside(-10.0, FRONT + 2.0) & ~inside(-10.4, FRONT + 2.4), DARK)
+    dx, dy = X, Y - MIDDLE
     ax, ay = np.abs(dx), np.abs(dy)
     st = np.minimum(np.maximum(ax, ay), (ax + ay) / math.sqrt(2))
     oc = np.maximum(np.maximum(ax, ay), (ax + ay) / math.sqrt(2))
@@ -689,13 +691,13 @@ def paving(n=2048):
     fill(img, st2 < 2.6, '#9a8f7c')
     fill(img, np.abs(st2 - 2.6) < 0.3, DARK)
     for md in MADRASAS + [None]:
-        tx, ty = plan_pt(md, 0.0, -md['P']) if md else (0.0, -60.0)
-        L = math.hypot(tx, ty + 13.0)
-        ux, uy = tx / L, (ty + 13.0) / L
+        tx, ty = plan_pt(md, 0.0, -md['P']) if md else (0.0, -70.0)
+        L = math.hypot(tx, ty - MIDDLE)
+        ux, uy = tx / L, (ty - MIDDLE) / L
         along = dx * ux + dy * uy
         across = np.abs(dx * uy - dy * ux)
         fill(img, (np.abs(across - 1.6) < 0.32) & (along > 0) & R1 & (st > 10.1), DARK)
-    for cx, cy in ((-16.0, -31.0), (16.0, -31.0), (-15.0, 3.0), (15.0, 3.0)):
+    for cx, cy in ((-16.0, -37.0), (16.0, -37.0), (-15.0, -3.0), (15.0, -3.0)):
         bx, by = np.abs(X - cx), np.abs(Y - cy)
         s3 = np.minimum(np.maximum(bx, by), (bx + by) / math.sqrt(2))
         fill(img, s3 < 3.0, '#c9a874')
@@ -734,12 +736,7 @@ for n_md, md in enumerate(MADRASAS):
     Wi, top = pishtaq(K, md)
     for k, (u, yy, R, drum) in enumerate(md['domes']):
         melon(K, f'{key}Dome{k}', u, yy, Hw, R, drum, 40 + n_md * 5 + k)
-    for yy in (D * 0.4, D * 0.78):                                       # the little domes over the cells
-        u = -W / 2 + 3.5
-        while u < W / 2 - 3.0:
-            if abs(u) > Pw / 2 + 1.5 and all(math.hypot(u - du, yy - dy) > R + 2.5 for du, dy, R, _ in md['domes']):
-                K.blob('brickDome', u, yy, Hw - 0.1, 1.45, 0.75)
-            u += 4.3
+    K.box('roof', -W / 2 + 0.12, 0.12, W / 2 - 0.12, D - 0.12, Hw - 0.3, Hw + 0.06)   # the flat clay roof
     if md['minarets']:
         for s, lean in zip((-1, 1), md['minarets']):
             minaret(f'{key}Minaret{s}', s * (W / 2 - 1.0), -1.4, 2.8, 2.2, 34.0, lean, (s, 0.0), seed=60 + n_md * 3 + s)
@@ -754,7 +751,7 @@ for n_md, md in enumerate(MADRASAS):
     sxp, szp = Wi * S, (top - md['zs']) * S
     mats = {'bannai': M['rgBannai'], 'girihN': M['rgGirihN'], 'girihS': M['rgGirihS'], 'beadV': M['rgBeadV'], 'beadH': M['rgBeadH'], 'tq': M['rgTQ'],
             'marble': M['rgMarble'], 'door': M['rgDoor'], 'grille': M['rgGrille'], 'muqW': M['rgMuqW'], 'muqT': M['rgMuqT'], 'muqB': M['rgMuqB'],
-            'muqY': M['rgMuqY'], 'brickDome': M['rgBrickDome'],
+            'muqY': M['rgMuqY'], 'roof': M['rgRoof'],
             'girih': picture(f'rg{key}Girih', girih8(md['gir']), 16.0 * S),
             'kufic': picture(f'rg{key}Kufic', kufic(*md['kuf'], 11 + n_md), 5.4 * S, rough=0.6, coat=0.05),
             'frieze': calli_mat(f'rg{key}Frieze', PL.p(0, 0, Hw - 2.4).z, 1.9, 20 + n_md),
@@ -782,8 +779,8 @@ def clear_of_buildings(x, y, m):
 
 
 CROWNS = {'rgLeaf': [], 'rgLeaf2': []}
-GROUPS = ((-38.0, -57.0, 9.0), (-55.0, -44.0, 5.5), (38.0, -57.0, 9.0), (55.0, -44.0, 5.5), (-62.0, 6.0, 6.0), (62.0, 6.0, 6.0),
-          (-50.0, 30.0, 7.0), (50.0, 30.0, 7.0), (-30.0, 50.0, 6.0), (30.0, 52.0, 6.0))
+GROUPS = ((-27.0, -61.0, 6.0), (-50.0, -50.0, 5.0), (27.0, -61.0, 6.0), (50.0, -50.0, 5.0), (-63.0, 0.0, 6.0), (63.0, 0.0, 6.0),
+          (-50.0, 24.0, 7.0), (50.0, 24.0, 7.0), (-30.0, 44.0, 6.0), (30.0, 46.0, 6.0))
 trees = []
 for gx, gy, gr in GROUPS:
     for _ in range(int(gr * gr * 0.9)):
@@ -801,7 +798,7 @@ for gx, gy, gr in GROUPS:
 for key, blobs in CROWNS.items():
     blob_cloud(key + 'Crowns', M[key], blobs, subdivisions=2)
 for lx in (-21.0, -10.0, 10.0, 21.0):
-    KS.lamp(lx, -46.5, 4.2, 'iron')
+    KS.lamp(lx, FRONT - 2.5, 4.2, 'iron')
 for md in MADRASAS[:2]:
     for u in (-18.0, 18.0):
         KS.lamp(*plan_pt(md, u, -6.0), 4.2, 'iron')
@@ -814,14 +811,15 @@ def crowd(cx, cy, sd, n):
     while n > 0 and tries < n * 60:
         tries += 1
         x, y = rng.gauss(cx, sd), rng.gauss(cy, sd * 0.8)
-        if (PL.r(x, y) < PL.reach - 4.0 and bool(in_square(x, y, 1.5)) and not (y < -42.0 and abs(x) > 21.0)
+        if (PL.r(x, y) < PL.reach - 4.0 and bool(in_square(x, y, 1.5)) and not is_lawn(x, y)
                 and all((x - a) ** 2 + (y - b) ** 2 > 1.3 ** 2 for a, b in spots)):
             spots.append((x, y))
             n -= 1
 
 
-for cx, cy, sd, n in ((0.0, 15.0, 4.0, 16), (-24.0, -14.0, 3.5, 13), (24.0, -12.0, 3.5, 13), (-7.0, -22.0, 2.6, 15), (10.0, -4.0, 2.2, 9),
-                      (2.0, -36.0, 5.0, 16), (-14.0, -42.0, 4.0, 10), (15.0, -44.0, 4.0, 10), (-14.0, 5.0, 3.0, 6), (-2.0, -12.0, 6.0, 10)):
+for cx, cy, sd, n in ((0.0, 9.0, 4.0, 16), (-24.0, -20.0, 3.5, 13), (24.0, -18.0, 3.5, 13), (-7.0, -28.0, 2.6, 15), (10.0, -10.0, 2.2, 9),
+                      (2.0, -42.0, 5.0, 16), (-14.0, -48.0, 4.0, 10), (15.0, -50.0, 4.0, 10), (-14.0, -1.0, 3.0, 6), (-2.0, -18.0, 6.0, 10),
+                      (0.0, -60.0, 3.5, 14), (-5.0, -66.0, 2.0, 5), (5.0, -54.0, 2.5, 6)):
     crowd(cx, cy, sd, n)
 for p in PATHS[:2]:                                                      # a few strolling on the front lawns' paths
     for t in (0.3, 0.65):

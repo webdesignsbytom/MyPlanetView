@@ -7,7 +7,8 @@ import PricingExtraMaps from '@/components/pricing/PricingExtraMaps';
 import PricingFeature from '@/components/pricing/PricingFeature';
 import PricingGifts from '@/components/pricing/PricingGifts';
 import PricingHero from '@/components/pricing/PricingHero';
-import { HERO_POSTMARK_LEFT_INWARD, HERO_POSTMARK_RIGHT_INWARD } from '@/components/common/PageHero';
+import { HERO_POSTMARK_LEFT_INWARD } from '@/components/common/PageHero';
+import { PLANS_POSTMARK } from '@/components/pricing/PricingHero';
 import PricingCompare from '@/components/pricing/PricingCompare';
 import PricingChoose from '@/components/pricing/PricingChoose';
 import PricingQuestions from '@/components/pricing/PricingQuestions';
@@ -481,13 +482,19 @@ describe('PricingHero', () => {
     // On phones moved in diagonally towards the prints, as About's (20 Dec 2026, the user's wish)
     const place = (name) => prints.querySelector(`[data-pricing-postmark="${name}"]`).getAttribute('class').split(/\s+/);
     for (const part of HERO_POSTMARK_LEFT_INWARD.split(' ')) expect(place('pass')).toContain(part);
-    for (const part of HERO_POSTMARK_RIGHT_INWARD.split(' ')) expect(place('plans')).toContain(part);
+    for (const part of PLANS_POSTMARK.split(' ')) expect(place('plans')).toContain(part);
+    // the right one where every hero's goes on a phone, and from sm higher, on the beach's sky and
+    // frame, where its green reads (23 Dec 2026)
+    expect(place('plans')).toEqual(expect.arrayContaining(['right-[7%]', 'top-[8%]', 'sm:top-[-11%]']));
     // "Boarding pass" in blue, "Travel plans" in green (23 Dec 2026, the user's wish)
     expect(place('pass')).toContain('postmark-blue');
     expect(place('plans')).toContain('postmark-green');
     const china = prints.querySelector('[data-pricing-hero-stamp="CN"]').getAttribute('class').split(/\s+/);
     expect(china).toEqual(expect.arrayContaining(['sm:left-[31%]', 'sm:top-[8%]', '-translate-x-1/2', '-translate-y-1/2', 'stamp-cream-in-dark']));
     expect(prints.querySelector('[data-pricing-hero-stamp="CN"]').textContent).toContain('CHINA');
+    // Beijing a triangle, so the two city stamps differ (23 Dec 2026): three-cornered outlines
+    expect(prints.querySelector('[data-pricing-hero-stamp="CN"] polygon').getAttribute('points')).toBe('0,-92 106,76 -106,76');
+    expect(prints.querySelector('[data-pricing-hero-stamp="US"] polygon[points="0,-92 106,76 -106,76"]')).toBeNull();
     expect(prints.querySelector('[data-pricing-hero-stamp="US"]').getAttribute('class')).toContain('stamp-cream-in-dark');
     // 19 Dec 2026, the user's wish: Cradle Mountain is never to be used on the site again
     expect(container.innerHTML).not.toContain('tasmanian-wilderness');

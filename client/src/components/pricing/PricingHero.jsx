@@ -27,7 +27,7 @@ const CHINA_STAMP = 'absolute left-[29%] top-[4%] block h-auto w-[28%] -translat
 // "Travel plans" where every hero's right postmark goes on a phone (PageHero's
 // HERO_POSTMARK_RIGHT_INWARD), and from sm higher, on the beach's sky and frame: green over the
 // hills' trees it didn't read (23 Dec 2026)
-export const PLANS_POSTMARK = 'absolute right-[7%] top-[8%] block h-auto w-[30%] sm:right-0 sm:top-[-7%] sm:w-[22%]';
+export const PLANS_POSTMARK = 'absolute right-[7%] top-[8%] block h-auto w-[30%] sm:right-0 sm:top-[-11%] sm:w-[22%]';
 const USA_STAMP = 'absolute bottom-[-3%] left-[41%] block h-auto w-[24%] sm:bottom-[-2%] sm:left-[44%] sm:w-[16%]';
 
 /**

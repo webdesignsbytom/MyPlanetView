@@ -1271,6 +1271,8 @@ test.describe('The atlas look', () => {
     // 2026, the user's wish)
     await expect(page.locator('[data-pricing-band-stamp="DE"] rect')).toHaveCount(2);
     await expect(page.locator('[data-pricing-band-stamp="ES"] polygon')).toHaveCount(2);
+    // and the top's Beijing a triangle beside San Francisco's oval (23 Dec 2026)
+    await expect(page.locator('[data-pricing-hero-stamp="CN"] polygon[points="0,-92 106,76 -106,76"]')).toHaveCount(1);
     // The extra maps and gifts are tickets as Vs mode's card, each stamp whole inside its card
     // (19 Dec 2026, the user's wish: "these stamps need to be inside the container")
     await expect(page.locator('[data-pricing-hero-stamp]')).toHaveCount(2);

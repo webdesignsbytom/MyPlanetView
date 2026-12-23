@@ -21,7 +21,7 @@ rng = random.Random(1593)
 PL = Plan(0.025, origin=(0.0, 0.0))
 S = PL.S
 R_EDGE = 1.495
-BED = -5.0                                     # the harbour channel's floor
+BED = -3.0                                     # the harbour channel's floor
 LH = 3.0                                       # the coral ridge's top
 WH = LH + 11.0                                 # the ramparts' walk
 HB, T = 22.0, 5.0                              # the body's half-width, the ramparts' thickness
@@ -87,8 +87,8 @@ def water():
     l.new(clear.outputs['BSDF'], mix.inputs[2])
     l.new(mix.outputs['Shader'], out.inputs['Surface'])
     vol = n.new('ShaderNodeVolumeAbsorption')
-    vol.inputs['Color'].default_value = lin('#4cc6e2')
-    vol.inputs['Density'].default_value = 0.16 / S
+    vol.inputs['Color'].default_value = lin('#3fb8de')
+    vol.inputs['Density'].default_value = 0.3 / S
     l.new(vol.outputs['Volume'], out.inputs['Volume'])
     return mat
 
@@ -130,7 +130,7 @@ def seabed():
     span.inputs['From Max'].default_value = G
     l.new(sep.outputs['Z'], span.inputs['Value'])
     ramp = n.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].color = lin('#8aa6a2')
+    ramp.color_ramp.elements[0].color = lin('#b9c6b4')
     ramp.color_ramp.elements[1].color = lin('#e4d6b2')
     ramp.color_ramp.elements[1].position = 0.88
     l.new(span.outputs['Result'], ramp.inputs['Fac'])

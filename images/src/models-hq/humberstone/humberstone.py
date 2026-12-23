@@ -24,7 +24,7 @@ from parts import *
 from mathutils import noise as mnoise
 
 setup(base=False)
-PL = Plan(0.031, origin=(0.0, 0.0))
+PL = Plan(0.033, origin=(0.0, 0.0))
 S = PL.S
 rng = random.Random(5405)
 
@@ -106,10 +106,10 @@ def earth(name, base, spots, bump):
 
 RIB = 0.3                                                         # the corrugated roofs' rib, metres
 RIB_SCALE = math.pi / (10.0 * RIB * S)                            # a wave's bands repeat every 2 pi / 20 of its coordinate
-M['hbSheetA'] = weathered('hbSheetA', '#7a4a32', ((2.5, 1.0, 0.45, 0.6, '#8e5a36'), (3.5, 4.0, 0.5, 0.64, '#5f4334')), '#4b342a', 0.7, 0.3)
-M['hbSheetB'] = weathered('hbSheetB', '#985f39', ((2.5, 2.0, 0.46, 0.6, '#a7703f'), (3.0, 5.0, 0.5, 0.64, '#7a4c33')), '#5a3b2b', 0.7, 0.3)
-M['hbSheetC'] = weathered('hbSheetC', '#6f6660', ((2.0, 3.0, 0.44, 0.58, '#8a5e40'), (4.0, 6.0, 0.5, 0.64, '#7d756d')), '#7e4e31', 0.6, 0.45)
-M['hbSheetD'] = weathered('hbSheetD', '#5b3e30', ((3.0, 7.0, 0.46, 0.6, '#6e4632'), (2.5, 8.0, 0.5, 0.64, '#4e382c')), '#3c2a22', 0.75, 0.3)
+M['hbSheetA'] = weathered('hbSheetA', '#7f4b31', ((4.0, 1.0, 0.45, 0.6, '#8d5735'), (5.0, 4.0, 0.5, 0.64, '#6c4331')), '#4b342a', 0.7, 0.3)
+M['hbSheetB'] = weathered('hbSheetB', '#8c5536', ((4.0, 2.0, 0.46, 0.6, '#98603a'), (5.0, 5.0, 0.5, 0.64, '#784a33')), '#5a3b2b', 0.7, 0.3)
+M['hbSheetC'] = weathered('hbSheetC', '#776258', ((3.0, 3.0, 0.44, 0.58, '#87583c'), (5.0, 6.0, 0.5, 0.64, '#7c6c62')), '#7e4e31', 0.6, 0.45)
+M['hbSheetD'] = weathered('hbSheetD', '#6a4230', ((4.0, 7.0, 0.46, 0.6, '#774a33'), (4.0, 8.0, 0.5, 0.64, '#5a3c2e')), '#3c2a22', 0.75, 0.3)
 M['hbRoofGX'] = banded(weathered('hbRoofGX', '#77716b', ((3.0, 9.0, 0.47, 0.62, '#86593c'), (5.0, 10.0, 0.5, 0.64, '#646059')), '#7a4c31', 0.6, 0.4), 'X', RIB_SCALE, strength=0.4)
 M['hbRoofGY'] = banded(weathered('hbRoofGY', '#77716b', ((3.0, 9.0, 0.47, 0.62, '#86593c'), (5.0, 10.0, 0.5, 0.64, '#646059')), '#7a4c31', 0.6, 0.4), 'Y', RIB_SCALE, strength=0.4)
 M['hbRoofRX'] = banded(weathered('hbRoofRX', '#7e5038', ((3.0, 11.0, 0.47, 0.62, '#946040'), (4.0, 12.0, 0.5, 0.64, '#66453a')), '#4b342a', 0.65, 0.3), 'X', RIB_SCALE, strength=0.4)
@@ -141,10 +141,10 @@ M['hbPoolIn'] = material('hbPoolIn', '#7d8f8b', 0.8, vary='#8a7a68', vary_scale=
 M['hbLeaf'] = material('hbLeaf', '#7b8a4b', 0.85, vary='#6d7c43', vary_scale=1.0 / (1.5 * S))
 M['hbBark'] = material('hbBark', '#6a5847', 0.9)
 M['hbLamp'] = material('hbLamp', '#efe6c8', 0.3)
-M['hbDesert'] = earth('hbDesert', '#b99c78', ((9.0, 21.0, 0.45, 0.6, '#a99682'), (7.0, 22.0, 0.5, 0.64, '#c4a57a'), (5.0, 23.0, 0.52, 0.66, '#9d8670')), 0.2)
-M['hbCrust'] = earth('hbCrust', '#cec2aa', ((4.0, 24.0, 0.46, 0.62, '#c1b49b'),), 0.1)
+M['hbDesert'] = earth('hbDesert', '#b99c78', ((9.0, 21.0, 0.45, 0.6, '#a99682'), (7.0, 22.0, 0.5, 0.64, '#c4a57a'), (5.0, 23.0, 0.52, 0.66, '#9d8670'),
+                                             (6.0, 24.0, 0.55, 0.68, '#c9b99c')), 0.25)
 M['hbTrack'] = earth('hbTrack', '#998169', ((5.0, 25.0, 0.46, 0.62, '#8c765f'),), 0.1)
-M['hbTailings'] = earth('hbTailings', '#a39e95', ((4.0, 26.0, 0.45, 0.6, '#8e8981'), (6.0, 27.0, 0.5, 0.64, '#b3a994')), 0.3)
+M['hbTailings'] = earth('hbTailings', '#94918b', ((4.0, 26.0, 0.45, 0.6, '#83807a'), (6.0, 27.0, 0.5, 0.64, '#a59d8e')), 0.3)
 M['hbStreet'] = earth('hbStreet', '#c7b291', ((5.0, 28.0, 0.46, 0.62, '#bba584'),), 0.1)
 
 # ------------------------------------------------------------------ the plan
@@ -160,19 +160,20 @@ RAILY, RAILX = -4.5, 37.0
 PLAZA = (-4.0, -40.0, 14.0, -26.0)
 THEATRE = (-2.0, -23.0, 10.0, -11.0)
 CHURCH = (-14.0, -28.0, -8.0, -13.0)
-MARKET = (17.0, -38.0, 25.0, -22.0)
-POOL = (-31.0, -32.0, -19.0, -24.0)
+MARKET = (17.0, -35.5, 24.5, -20.0)
+POOL = (-29.0, -31.0, -17.0, -24.0)
 ROWS = (((-38.0, -19.0), (-18.0, -19.0), 5.0, 'X', 31), ((-36.0, -12.6), (-18.0, -12.6), 4.5, 'X', 32),
-        ((28.0, -12.0), (28.0, -30.0), 5.0, 'Y', 33), ((35.0, -12.0), (35.0, -24.0), 4.0, 'Y', 34),
+        ((28.0, -12.0), (28.0, -28.0), 5.0, 'Y', 33), ((34.0, -8.0), (34.0, -20.0), 4.0, 'Y', 34),
         ((13.0, -18.0), (27.0, -18.0), 6.0, 'X', 35), ((-18.0, -37.5), (-6.0, -37.5), 5.0, 'X', 36))
 FOOT = [CRUSHER, TOWER, HALL, BOILER, (CX - 2.2, CY - 2.2, CX + 2.2, CY + 2.2), (-12.0, -1.0, 16.0, 5.0), (-38.0, -6.0, 38.0, -3.0),
         (-31.5, 0.0, -14.0, 15.0), (-30.5, 11.5, -22.5, 14.5), (-22.0, 16.4, -19.0, 18.6), (-18.5, 20.6, -15.5, 23.4),
-        (-2.5, -23.6, 10.5, -11.0), (-14.4, -31.4, -7.6, -13.0), (14.4, -38.4, 25.4, -21.6), (-34.0, -32.4, -16.5, -23.6),
-        (-38.0, -19.0, -18.0, -14.0), (-36.0, -12.6, -18.0, -8.1), (28.0, -30.0, 33.0, -12.0), (35.0, -24.0, 39.0, -12.0),
+        (-2.5, -23.6, 10.5, -11.0), (-14.4, -31.4, -7.6, -13.0), (14.4, -35.9, 24.9, -19.6), (-32.0, -31.4, -14.5, -23.6),
+        (-38.0, -19.0, -18.0, -14.0), (-36.0, -12.6, -18.0, -8.1), (28.0, -28.0, 33.0, -12.0), (34.0, -20.0, 38.0, -8.0),
         (13.0, -18.0, 27.0, -12.0), (-18.0, -37.5, -6.0, -32.5)]
-STREETS = (PLAZA, (-38.0, -23.6, -14.4, -19.0), (25.4, -38.0, 28.0, -12.0), (-14.4, -40.0, -4.0, -37.5), (10.5, -21.6, 28.0, -18.0))
-HEAPS = ((-24.0, 26.0, 35.0, 9.0, 5.5, 7.0), (14.0, 32.0, 0.0, 9.0, 5.0, 6.0))   # centre, heading (degrees), half-length, half-width, height
-TRACKS = (((-46.0, 6.0), (-40.0, 6.5), (-34.0, 8.5)), ((45.0, 4.0), (36.0, 6.0), (26.0, 4.0), (19.0, 6.5)), ((4.0, -40.0), (3.0, -47.0)))
+STREETS = (PLAZA, (-38.0, -23.6, -14.4, -19.0), (24.9, -36.0, 28.0, -12.0), (-14.4, -40.0, -4.0, -37.5), (10.5, -21.6, 28.0, -18.0))
+HEAPS = ((-22.0, 25.0, 35.0, 9.0, 5.5, 8.0), (12.0, 30.0, 0.0, 8.5, 5.0, 7.0))   # centre, heading (degrees), half-length, half-width, height
+TRACKS = (((-46.0, 6.0), (-40.0, 6.5), (-34.0, 8.5)), ((45.0, 4.0), (36.0, 6.0), (26.0, 4.0), (19.0, 6.5)), ((4.0, -40.0), (3.0, -47.0)),
+          ((-46.0, -8.0), (-41.0, -21.0), (-33.0, -36.0)), ((46.0, -12.0), (39.0, -26.0), (29.0, -37.0)))
 
 
 def rect_gap(rc, X, Y, pad):
@@ -221,19 +222,17 @@ def level(x, y):
 def pick(z, nz, x, y):
     X, Y = x / S, y / S
     if heap(X, Y) > 0.12:
-        return 3
+        return 2
     if min(rect_gap(rc, X, Y, 0.0) for rc in STREETS) == 0.0:
-        return 4
+        return 3
     if abs(Y - RAILY) < 1.4 and abs(X) < RAILX + 1.0:
-        return 2
+        return 1
     if rut(X, Y):
-        return 2
-    if mnoise.noise(Vector((X / 7.0, Y / 7.0, 9.0))) > 0.3:
         return 1
     return 0
 
 
-ground = ground_tile(level, [M['hbDesert'], M['hbCrust'], M['hbTrack'], M['hbTailings'], M['hbStreet']], pick, rings=260, segs=800)
+ground = ground_tile(level, [M['hbDesert'], M['hbTrack'], M['hbTailings'], M['hbStreet']], pick, rings=260, segs=800)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 ROUND = {}                                                        # turned shapes, one smooth mesh per material
@@ -287,7 +286,7 @@ def slanted(role, a, b, side, half, lo, hi):
 
 # ------------------------------------------------------------------ corrugated iron: sheets, walls, roofs
 RIBS, RIB_DEPTH = 3, 0.08
-TONE_BAG = ('sheetA', 'sheetA', 'sheetA', 'sheetA', 'sheetB', 'sheetB', 'sheetB', 'sheetC', 'sheetC', 'sheetD', 'sheetD')
+TONE_BAG = ('sheetA', 'sheetA', 'sheetA', 'sheetA', 'sheetA', 'sheetA', 'sheetB', 'sheetB', 'sheetB', 'sheetC', 'sheetD', 'sheetD')
 
 
 def sheet(role, p0, p1, q0, q1, n, lean):
@@ -622,10 +621,10 @@ K.box('ochre', mx0, my0, mx1, my1, -0.2, 5.2)
 K.band('trimW', [(mx0, my0), (mx1, my0), (mx1, my1), (mx0, my1)], 4.85, 5.2, 0.2)
 K.prism_y('roofGY', my0 - 0.4, my1 + 0.4, [(mx0 - 0.4, 5.15), (mx1 + 0.4, 5.15), ((mx0 + mx1) / 2, 7.6)])
 K.prism_y('roofRY', my0, my1, [(14.4, 3.35), (mx0, 3.35), (mx0, 3.95), (14.4, 3.55)])
-QX0, QY0, QX1, QY1 = 15.2, -31.8, 18.8, -28.2
-for y in (-37.6, -35.0, -32.4, -27.6, -25.0, -22.4):
+QX0, QY0, QX1, QY1 = 15.2, -29.55, 18.8, -25.95
+for y in (-35.1, -32.6, -30.1, -23.5, -20.6):
     K.box('trimW', 14.62, y - 0.12, 14.88, y + 0.12, 0.0, 3.4)
-for y in (-36.3, -33.7, -26.3, -23.7):
+for y in (-34.0, -31.4, -24.4, -21.8):
     K.opening('trimW', mx0, y, -0.05, 1.5, 2.65, -1.0, 0.0, 'rect', 0.18)
     K.opening('door', mx0, y, 0.0, 1.1, 2.4, -1.0, 0.0, 'rect', 0.26)
 for x in (19.0, 23.0):
@@ -725,12 +724,13 @@ drr = random.Random(77)
 
 
 def free(x, y, pad):
-    return (PL.r(x, y) < PL.reach - 3.0 and heap(x, y) < 0.05 and min(rect_gap(rc, x, y, pad) for rc in FOOT) > 0.0)
+    return (PL.r(x, y) < PL.reach - 3.0 and heap(x, y) < 0.05 and min(rect_gap(rc, x, y, pad) for rc in FOOT) > 0.0
+            and min(rect_gap(rc, x, y, 0.5) for rc in STREETS) > 0.0)
 
 
 laid = 0
-while laid < 18:
-    x, y = drr.uniform(-36.0, 34.0), drr.uniform(-8.0, 28.0)
+while laid < 24:
+    x, y = drr.uniform(-44.0, 44.0), drr.uniform(-44.0, 44.0)
     if not free(x, y, 1.2):
         continue
     a = drr.uniform(0.0, math.pi)
@@ -740,8 +740,8 @@ while laid < 18:
     sheet(drr.choice(TONE_BAG), p, p + t * 0.9, p + s_ * 2.3 + lift, p + t * 0.9 + s_ * 2.3 + lift, Vector((0.0, 0.0, 1.0)), 0.0)
     laid += 1
 laid = 0
-while laid < 12:
-    x, y = drr.uniform(-36.0, 34.0), drr.uniform(-8.0, 28.0)
+while laid < 16:
+    x, y = drr.uniform(-44.0, 44.0), drr.uniform(-44.0, 44.0)
     if not free(x, y, 0.8):
         continue
     if drr.random() < 0.35:
@@ -751,8 +751,8 @@ while laid < 12:
         pipe('drum', (x, y, 0.0), (x, y, 0.9), 0.3, 0.3, 14, 0.0)
     laid += 1
 laid = 0
-while laid < 6:
-    x, y = drr.uniform(-36.0, 34.0), drr.uniform(-8.0, 28.0)
+while laid < 8:
+    x, y = drr.uniform(-44.0, 44.0), drr.uniform(-44.0, 44.0)
     if not free(x, y, 1.8):
         continue
     a = drr.uniform(0.0, math.pi)
@@ -764,7 +764,7 @@ while laid < 6:
 spots = []
 prr = random.Random(5406)
 for region, count in (((-3.0, -39.0, 13.0, -27.0), 14), ((-36.0, -23.0, -15.0, -20.0), 5), ((17.0, -1.0, 23.0, 9.0), 5),
-                      ((-32.0, 8.0, -26.0, 11.0), 4), ((-15.0, -7.4, -3.0, -6.6), 4), ((15.2, -37.0, 16.4, -33.0), 3), ((-30.0, -23.4, -20.0, -22.8), 3)):
+                      ((-32.0, 8.0, -26.0, 11.0), 4), ((-15.0, -7.4, -3.0, -6.6), 4), ((15.2, -35.0, 16.4, -31.0), 3), ((-28.0, -23.4, -18.0, -22.8), 3)):
     x0, y0, x1, y1 = region
     placed = 0
     while placed < count:
