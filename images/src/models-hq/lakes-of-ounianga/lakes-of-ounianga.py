@@ -40,10 +40,10 @@ def hexrgb(h):
 
 
 # ------------------------------------------------------------------ the lakes: (middle s, d; half-length, half-width; angle from s; depth; level; deep and shallow colours; reeds)
-LAKES = [(0.12, -0.38, 0.78, 0.36, 8.0, 0.05, 0.005, '#163f7a', '#3f8fb0', False),    # the great deep-blue lake, salt round its shore
-         (-0.78, 0.30, 0.36, 0.18, 62.0, 0.03, 0.008, '#1f6b55', '#5aa07a', True),    # the narrow lakes between the dunes, half-covered in reeds
-         (0.70, 0.36, 0.28, 0.16, 50.0, 0.03, 0.007, '#1f7f86', '#5cc0b5', True),
-         (-0.12, 0.62, 0.17, 0.11, 40.0, 0.025, 0.009, '#1d4f63', '#4f8f95', False)]  # and a small dark one
+LAKES = [(0.12, -0.47, 1.0, 0.48, 8.0, 0.05, 0.005, '#163f7a', '#3f8fb0', False),    # the great deep-blue lake, salt round its shore
+         (-0.95, 0.32, 0.45, 0.24, 62.0, 0.03, 0.008, '#1f6b55', '#5aa07a', True),    # the narrow lakes between the dunes, half-covered in reeds
+         (0.86, 0.50, 0.33, 0.19, 40.0, 0.03, 0.007, '#1f7f86', '#5cc0b5', True),
+         (-0.10, 0.64, 0.24, 0.14, 30.0, 0.025, 0.009, '#1d4f63', '#4f8f95', False)]  # and a small dark one
 
 
 def lake_q(k, s, d):
@@ -53,7 +53,7 @@ def lake_q(k, s, d):
     u = (s - cs) * math.cos(a) + (d - cd) * math.sin(a)
     v = -(s - cs) * math.sin(a) + (d - cd) * math.cos(a)
     q = math.hypot(u / hl, v / hw)
-    if q > 1.7:
+    if q > 1.9:
         return q                                                     # far off: the wandering outline cannot reach here
     return q + 0.1 * nz(s * 3.0, d * 3.0, 1.7 + k) + 0.035 * nz(s * 9.0, d * 9.0, 2.3 + k)
 
@@ -70,7 +70,7 @@ def dunes(s, d):
     c = -s * math.sin(a) + d * math.cos(a) + 0.08 * nz(s * 1.2, d * 1.2, 3.3)
     along = s * math.cos(a) + d * math.sin(a)
     ridge = (1.0 - abs(math.sin(math.pi * c / 0.3))) ** 1.8
-    return (0.028 + 0.012 * nz(s * 1.6, d * 1.6, 2.0) + (0.05 + 0.025 * nz(along * 2.0, c, 3.8)) * ridge
+    return (0.026 + 0.012 * nz(s * 1.6, d * 1.6, 2.0) + (0.075 + 0.03 * nz(along * 2.0, c, 3.8)) * ridge
             + 0.004 * nz(s * 14.0, d * 14.0, 5.1))
 
 
@@ -83,7 +83,7 @@ def ground_sd(s, d):
             if reeds:
                 p = max(p, wl + 0.003 - 0.03 * (1.0 - reed_mat(k, s, d, q)))    # the reed mats, just afloat
         else:
-            p = wl + 0.2 * (q - 1.0)
+            p = wl + 0.25 * (q - 1.0)
         z = min(z, p)
     return z
 
@@ -110,7 +110,7 @@ def pick_sd(z, s, d):
             return KINDS.index('salt')
         if q < 1.05 and z < wl + 0.01:
             return KINDS.index('damp')
-    if z > 0.125 + 0.01 * nz(s * 8.0, d * 8.0, 7.7):
+    if z > 0.19 + 0.01 * nz(s * 8.0, d * 8.0, 7.7):
         return KINDS.index('rock')                                   # the plateau behind the escarpment
     return KINDS.index('sand2') if nz(s * 2.2, d * 2.2, 8.8) > 0.12 else KINDS.index('sand')
 
@@ -129,7 +129,7 @@ class Desert(Land):
 land = Desert(base=lambda x, y: ground_sd(*st(x, y)))
 land.mats = list(MATS)
 # the dark sandstone escarpment at the back, its face to the lakes, dying away before the edge
-cliff(land, [xy(s, d) for s, d in ((-1.15, 0.8), (-0.6, 0.93), (0.0, 0.99), (0.55, 0.9), (1.05, 0.72))], height=0.17, seed=19,
+cliff(land, [xy(s, d) for s, d in ((-1.0, 0.97), (-0.45, 1.08), (0.15, 1.12), (0.6, 1.02))], height=0.17, seed=19,
       colours=('#6e4934', '#7d5539', '#5f3f2d', '#8a6043'), talus='#87603f', fade=0.3, back=0.5)
 land.build()
 
@@ -200,14 +200,14 @@ def on_shore(x, y):
     return best
 
 
-grass_drifts(land, area=on_mat, size=0.022, density=1.6, cap=420, seed=12, colours=('#5d7f2e', '#6f8a36', '#4e6f28'))
+grass_drifts(land, area=on_mat, size=0.02, density=2.2, cap=1000, seed=12, colours=('#5d7f2e', '#6f8a36', '#4e6f28'))
 grass_drifts(land, area=on_shore, size=0.02, density=1.2, cap=200, seed=13, colours=('#8a8f45', '#9c9550', '#6f7d38'))
 
 
 # ------------------------------------------------------------------ date palm groves along the shores
 def palm_spots():
     spots, groves = [], []
-    for k, n in ((0, 6), (2, 2), (1, 1)):
+    for k, n in ((0, 8), (2, 2), (1, 2)):
         made = 0
         for _ in range(400):
             if made >= n:

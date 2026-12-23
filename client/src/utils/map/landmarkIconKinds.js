@@ -165,6 +165,11 @@ const OVERRIDES = Object.freeze({
   'al-jahili-fort': 'castle',
   bardejov: 'old-town',
   'heidentor-carnuntum': 'gate',
+  'dutch-water-defence-lines': 'castle',
+  'kingdom-of-saba-landmarks-marib': 'ancient-ruins',
+  'rachid-karami-fair': 'modern',
+  'tassili-n-ajjer': 'desert',
+  tiebele: 'old-town',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

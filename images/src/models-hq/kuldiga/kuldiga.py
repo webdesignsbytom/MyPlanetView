@@ -82,14 +82,14 @@ def lip(Y):
 
 def yc(X):
     """The river's line: a shallow bow away from the town, nearest it at the bridge."""
-    return -9.0 * (1.0 - math.cos((X - XB) / 70.0))
+    return -14.0 * (1.0 - math.cos((X - XB) / 70.0))
 
 
 def hws(X, side):
     """The river's half-width on one side of its line: both banks wander, the near one opening out at the rapid."""
-    if side > 0:
-        return 31.0 + 3.0 * nz(X, 11.0, 0.02) + 1.5 * nz(X, 17.0, 0.06)
     calm = smooth((abs(X - XB) - 10.0) / 25.0)
+    if side > 0:
+        return 30.0 + (6.0 * nz(X, 11.0, 0.025) + 2.5 * nz(X, 17.0, 0.08)) * calm
     return 30.0 + 14.0 * math.exp(-((X - XF) / 45.0) ** 2) + (6.0 * nz(X, 3.0, 0.022) + 2.0 * nz(X, 7.0, 0.07)) * calm
 
 
@@ -246,7 +246,7 @@ rows = []
 for k in range(-3, 124):
     Y = YR + (YL - YR) * k / 120
     X0, nx, ny = down_frame(Y)
-    tail = 10.0 + 4.0 * nz(Y, 5.0, 0.08) + 2.0 * nz(Y, 9.0, 0.3)
+    tail = 13.0 + 4.0 * nz(Y, 5.0, 0.08) + 2.0 * nz(Y, 9.0, 0.3)
     row = []
     for j in range(11):
         u = 2.8 + (tail - 2.8) * j / 10
@@ -262,13 +262,13 @@ foam, rocks, spray = [], [], []
 for k in range(900):                   # its boils and heaps
     Y = YR + (YL - YR) * rng.random()
     X0, nx, ny = down_frame(Y)
-    u = 2.6 + 11.0 * rng.random() ** 1.6
+    u = 2.6 + 13.5 * rng.random() ** 1.6
     r = rng.uniform(0.7, 1.8) * (1.0 - 0.45 * min(1.0, (u - 2.6) / 11.0))
     foam.append((PL.p(X0 + u * nx, Y + u * ny, W_LO + 0.2), r * S, 0.45))
 for k in range(45):                    # trails of foam drifting off downstream
     Y = YR + 4.0 + (YL - YR - 8.0) * rng.random()
     X0, nx, ny = down_frame(Y)
-    u = rng.uniform(11.0, 16.0)
+    u = rng.uniform(14.0, 19.0)
     for j in range(rng.randint(5, 9)):
         u += rng.uniform(1.2, 2.0)
         Y += rng.uniform(-0.5, 0.5)
@@ -448,8 +448,8 @@ wood(land, plan_mask(lambda X, Y: min((-48.0 - X) / 22.0, (-Y - 46.0) / 12.0, ed
      kind='broadleaf', size=0.045, cap=60, seed=14, avoid=avoid)
 wood(land, plan_mask(lambda X, Y: min((X - 52.0) / 18.0, (-Y - 44.0) / 12.0, edge(X, Y))),
      kind='broadleaf', size=0.045, cap=50, seed=15, avoid=avoid)
-wood(land, plan_mask(lambda X, Y: min((-50.0 - X) / 18.0, (Y - 41.0) / 4.0, (48.0 - Y) / 2.5, edge(X, Y))),
-     kind='broadleaf', size=0.04, cap=16, seed=16, avoid=avoid)
+wood(land, plan_mask(lambda X, Y: min((-45.0 - X) / 15.0, Y / 4.0, (48.0 - Y) / 2.5, edge(X, Y))),
+     kind='broadleaf', size=0.04, cap=34, seed=16, avoid=avoid)
 wood(land, plan_mask(lambda X, Y: min((-Y - 50.0) / 9.0, (X + 47.0) / 7.0, (26.0 - X) / 7.0, edge(X, Y))),
      kind='broadleaf', size=0.045, cap=55, seed=17, avoid=avoid, gaps=0.35)
 

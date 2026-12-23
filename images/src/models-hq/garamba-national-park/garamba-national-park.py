@@ -95,7 +95,7 @@ class Track:
 
 # ------------------------------------------------------------------ the ground: the savanna, the inselberg, the track, the river
 land = Land(grass=('#97994b', '#a2a253'), earth='#8a6e4c')
-mountain(land, (-0.66, 0.6), 0.4, 0.42, seed=3, snowline=5.0, ribs=5, rock=('#736b60', '#7f776b'), scree='#8c8374')
+mountain(land, (-0.66, 0.6), 0.4, 0.42, seed=3, snowline=5.0, ribs=5, rock=('#736b60', '#7f776b'), scree='#736b60')
 land.add(Track(land, TRACK_LINE, 0.04))
 riv = meander_river(land, RIVER, width=0.15, level=LEVEL, wiggle=0.6, seed=5, bar='sand', reeds=240, riffles=1, colour='#5b7f86', reed_h=0.075)
 land.build()

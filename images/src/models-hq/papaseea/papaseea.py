@@ -95,15 +95,36 @@ def H(a, b):
     return h
 
 
-def rocky(a, b, m=0.0):
-    """Bare basalt: the faces and ledges about the slides, the pools' rims."""
-    if pool_q(a, b, POOL) < 1.5 + m / 4.6 or pool_q(a, b, MIDPOOL) < 1.4 + m / 2.3:
-        return True
-    if abs(a) < 10.5 + m and -12.0 - m < b < 4.0 + m:
-        return True
-    if abs(a - UP_LANE) < 5.5 + m and 0.0 - m < b < 13.0 + m:
-        return True
+TIERS = ((1.0, 20.5, 11.0, MID_LANES), (10.5, 17.0, 8.0, (UP_LANE,)))
+SLIDES = ((UP_LANE, 15.0, -1.2), (MID_LANES[0], -4.2, -13.5), (MID_LANES[1], -4.2, -13.5))
+
+
+def on_face(a, b, m=0.0):
+    """On a terrace's face (its noise and width as tier() draws it)."""
+    if math.hypot(a, b) > 23.0 + m:
+        return False
+    for c, ra, rb, lanes in TIERS:
+        q = math.hypot(a / ra, min(0.0, b - c) / rb)
+        d = (1.0 - q) * rb + 0.7 * nz(a, b, 0.22, 6.1)
+        w = 1.2 + 4.2 * max(math.exp(-((a - l) / 2.4) ** 2) for l in lanes)
+        if abs(d) < w / 2 + 0.35 + m:
+            return True
     return False
+
+
+def by_water(a, b, m=0.0):
+    """The bare rock worn by the water: round the pools and along the slides, its edge ragged."""
+    n = nz(a, b, 0.35, 9.3)
+    if pool_q(a, b, POOL) < 1.3 + 0.12 * n + m / 4.6 or pool_q(a, b, MIDPOOL) < 1.35 + 0.15 * n + m / 2.3:
+        return True
+    for l, b_top, b_bot in SLIDES:
+        if b_bot - 0.5 < b < b_top - 1.5 and abs(a - l) < 2.2 + 0.8 * n + m:
+            return True
+    return False
+
+
+def rocky(a, b, m=0.0):
+    return on_face(a, b, m) or by_water(a, b, m)
 
 
 class Falls:
@@ -124,7 +145,7 @@ class Falls:
         a, b = plan(x / S, y / S)
         if abs(a - SA) < 1.25 and SB0 - 0.5 < b < SB1 + 0.5:
             return self.i_concrete
-        if rocky(a, b) or (nzv < 0.6 and abs(a) < 24.0 and b < 18.0) or (abs(a - SA) < 4.0 and SB0 < b < SB1 + 1.0 and nzv < 0.85):
+        if rocky(a, b) or (nzv < 0.7 and math.hypot(a, b) < 23.0) or (abs(a - SA) < 4.0 and SB0 < b < SB1 + 1.0 and nzv < 0.85):
             return self.i_rock
         return None
 

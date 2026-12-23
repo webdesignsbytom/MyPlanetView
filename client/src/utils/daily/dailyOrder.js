@@ -139,5 +139,8 @@ export const DAILY_ORDER = Object.freeze([
   'longmen', 'as-salt', 'st-gall', 'guaita-tower', 'le-havre', 'caracas-university',
   'koutammakou', 'selimiye', 'hassan-tower', 'lake-bled', 'lonja-valencia', 'alamut',
   'fyrkat', 'al-jahili-fort', 'cuenca-new-cathedral', 'debno-church', 'bardejov', 'trogir',
-  'kong-mosque', 'heidentor-carnuntum',
+  'kong-mosque', 'heidentor-carnuntum', 'chitwan-national-park', 'eladio-dieste-church',
+  'fray-bentos-industrial-landscape', 'gunung-mulu-national-park', 'ho-citadel', 'kingdom-of-saba-landmarks-marib',
+  'monuments-of-oviedo', 'rachid-karami-fair', 'san-javier-chiquitos', 'sangay-national-park',
+  'solovetsky', 'tassili-n-ajjer', 'tiebele', 'wadi-al-hitan-whale-valley',
 ]);

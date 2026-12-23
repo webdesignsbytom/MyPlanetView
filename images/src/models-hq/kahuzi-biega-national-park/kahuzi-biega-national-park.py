@@ -33,8 +33,8 @@ BAMBOO = material('kbBamboo', '#6f8f3c', 0.85, vary='#7a9a44', vary_scale=40, bu
 
 # ------------------------------------------------------------------ the ground: the volcanoes, the forest floor, the stream
 land = Land(grass=('#5d7f3a', '#66883f'), earth='#6b5a42')
-mountain(land, (0.25, 0.68), 0.56, 0.85, seed=6, snowline=5.0, ribs=6, rock=('#5f6550', '#6c7058'), scree='#7a7560')
-mountain(land, (-0.78, 0.5), 0.36, 0.55, seed=8, snowline=5.0, ribs=5, rock=('#626752', '#6e725b'), scree='#7a7560')
+mountain(land, (0.25, 0.68), 0.56, 0.85, seed=6, snowline=5.0, ribs=6, rock=('#5f6550', '#6c7058'), scree='#5f6550')
+mountain(land, (-0.78, 0.5), 0.36, 0.55, seed=8, snowline=5.0, ribs=5, rock=('#626752', '#6e725b'), scree='#626752')
 meander_river(land, STREAM, width=0.05, depth=0.02, seed=4, bar='pebble', reeds=40, riffles=2, colour='#5d7d6a')
 land.build()
 K = Kit(PL)
