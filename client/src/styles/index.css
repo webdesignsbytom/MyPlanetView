@@ -259,8 +259,10 @@
   --map-stamp: #ba9f0b;
 
   /* The countries: land not yet visited, its borders, the hover green the old map
-     used, the "want to go" outline, and the old map's seven pastels for visited
-     countries (old client/src/utils/data/ColoursArray.jsx). */
+     used, the "want to go" outline, and the seven colours the countries wear. The borders
+     and the seven come from a set in scripts/countryColourSets.mjs, put here by
+     scripts/swap-country-colours.mjs (23 Dec 2026: "promo", the user's pick, for the promo
+     photos; "classic", the old map's pastels and red borders, comes back after them). */
   --map-land: #f4f1e8;
   --map-land-edge: #0b2240;
   --map-hover: #66ff66;

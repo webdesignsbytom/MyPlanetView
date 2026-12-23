@@ -101,7 +101,6 @@ M['mlFloor'] = material('mlFloor', '#4d6a2f', 0.95, vary='#587536', vary_scale=0
 M['mlMud'] = creased(material('mlMud', '#6e5a43', 0.55, vary='#7a6449', vary_scale=0.3 / S, coat=0.2), 0.8)
 M['mlBed'] = material('mlBed', '#4d4636', 0.9)
 M['mlPath'] = material('mlPath', '#a48a66', 0.95, vary='#97805e', vary_scale=0.3 / S)
-M['mlSoil'] = material('mlSoil', '#6f5a43', 0.95)
 M['mlTuft'] = material('mlTuft', '#7f9c45', 0.95)
 M['mlTuftDry'] = material('mlTuftDry', '#a9a458', 0.95)
 M['mlCrownA'] = material('mlCrownA', '#3f6a2c', 0.85)
@@ -215,13 +214,9 @@ def pick(z, nz, x, y):
     return 6
 
 
-def side(z, x, y):
-    return 7
-
-
 ground = ground_tile(lambda x, y: H(*plan_of(x, y)) * S,
-                     [M['mlGranite'], M['mlLichen'], M['mlFloor'], M['mlMud'], M['mlBed'], M['mlPath'], M['mlGrass'], M['mlSoil']],
-                     pick, rings=330, segs=1050, side=side, side_rows=8)
+                     [M['mlGranite'], M['mlLichen'], M['mlFloor'], M['mlMud'], M['mlBed'], M['mlPath'], M['mlGrass']],
+                     pick, rings=330, segs=1050)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 

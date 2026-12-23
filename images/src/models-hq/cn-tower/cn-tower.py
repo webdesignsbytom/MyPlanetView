@@ -97,7 +97,7 @@ def match_rim_matte(scene, dg):
     me = bpy.data.objects['turf'].data
     for poly in me.polygons:
         if poly.normal.z < 0.3 and me.materials[poly.material_index] == M['ontario']:
-            paint_face(me, poly, M['ontarioCut'])
+            hq.paint_face(me, poly, M['ontarioCut'])
 
 
 import hq

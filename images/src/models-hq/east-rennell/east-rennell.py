@@ -236,11 +236,13 @@ def pick(z, nz, x, y):
 
 
 def side(z, x, y):
+    """The base's side in the top's own colour down to the wood (the user's rule, 23 Dec 2026): the forest
+    floor, the grass, the sand; the lake's matte water where the lake reaches the edge."""
     X, Y = plan_of(x, y)
     j, i = at(X, Y)
     if HEIGHT[j, i] < LEVEL:
-        return 8 if z > (HEIGHT[j, i] - 0.4) * S else 6
-    return 7 if z > (HEIGHT[j, i] - 0.55) * S else 6
+        return 8
+    return pick(z, 1.0, x, y)
 
 
 land = ground_tile(lambda x, y: ground(*plan_of(x, y)) * S,

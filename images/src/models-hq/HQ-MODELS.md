@@ -602,7 +602,7 @@ for placing anything else; `land.clear(x, y, r)` whether a spot is free.
   ones jointed into blocks and standing out, buttresses and gullies, talus cones below the gullies
   with fallen blocks; its ends lose height into slopes inside the tile and it dies away before the
   edge. `cliff(land, [(-1.2, 0.0), (-0.4, 0.12), (-0.1, 0.5)], height=0.2)`
-- `mountain(land, centre, radius=0.6, height=0.55, seed=5, snowline=0.55, ribs=7, rock=(two), snow, scree)`:
+- `mountain(land, centre, radius=0.6, height=0.55, seed=5, snowline=0.45, ribs=7, rock=(two), snow, scree)`:
   a massif: a bent main crest with its summit and a shoulder, kinked spurs off it, ribs and couloirs
   down the faces, ledges where dipping beds cross them; snow crisp-edged on the shelves, down the
   couloirs and on the gentler upper slopes; wholly inside the tile (`radius` cut to fit, with a

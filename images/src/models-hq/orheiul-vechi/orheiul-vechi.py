@@ -415,7 +415,7 @@ def pick(z, nz, x, y):
     return 0
 
 
-land = ground_tile(lambda x, y: hg(x / S, y / S) * S, [M[n] for n in NAMES], pick, rings=360, segs=1100, side=4)
+land = ground_tile(lambda x, y: hg(x / S, y / S) * S, [M[n] for n in NAMES], pick, rings=360, segs=1100)
 BEFORE = set(bpy.data.objects)
 
 # ------------------------------------------------------------------ materials

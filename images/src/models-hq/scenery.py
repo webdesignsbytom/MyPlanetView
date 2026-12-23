@@ -30,6 +30,7 @@ from hq import M, G, PLINTH_R, material, cavity, blob_cloud, ground_tile, sst
 __all__ = ['Land', 'meander_river', 'wood', 'grass_drifts', 'cliff', 'rock_wall', 'mountain', 'scenery_rock']
 
 REACH = PLINTH_R - 0.006          # the base's edge, less a hair (render() flags anything past 0.997 of it)
+RIM_IN = PLINTH_R - 0.03          # the ground's outermost faces, whose material the base's side takes: only grass or water
 _COUNT = {}
 
 
@@ -348,7 +349,9 @@ class Land:
             i = f.pick(z, nzv, x, y)
             if i is not None:
                 return i
-        return 1 if nzv < 0.6 else 0
+        if math.hypot(x, y) > RIM_IN:
+            return 0                                                      # grass at the rim, so the base's side is grass
+        return 1 if nzv < 0.45 else 0
 
     def occupy(self, x, y, r):
         self.taken.setdefault((int(math.floor(x / 0.1)), int(math.floor(y / 0.1))), []).append((x, y, r))
@@ -364,7 +367,7 @@ class Land:
 
     def build(self, rings=300, segs=900):
         """Lays the ground tile (its cut side in the earth's colour) and each feature's dressing."""
-        self.ob = ground_tile(self.z, self.mats, self.pick, rings=rings, segs=segs, side=2)
+        self.ob = ground_tile(self.z, self.mats, self.pick, rings=rings, segs=segs)   # the side in the top's own colour
         for f in self.feats:
             f.dress()
         return self.ob
@@ -382,7 +385,7 @@ def _flat():
 # ------------------------------------------------------------------ the river
 def _water_cut(name, colour, top, bottom):
     """Water in section at the tile's edge: matte, darkening with depth, casting no shadow."""
-    mat = material(name, _shade(colour, 0.6), 0.75)
+    mat = material(name, _shade(colour, 0.9), 0.75)
     n, l = mat.node_tree.nodes, mat.node_tree.links
     bsdf = n['Principled BSDF']
     bsdf.inputs['Specular IOR Level'].default_value = 0.1
@@ -393,8 +396,8 @@ def _water_cut(name, colour, top, bottom):
     span.inputs['From Max'].default_value = G + top
     l.new(sep.outputs['Z'], span.inputs['Value'])
     ramp = n.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].color = hq.lin(_shade(colour, 0.42))
-    ramp.color_ramp.elements[1].color = hq.lin(_shade(colour, 0.76))
+    ramp.color_ramp.elements[0].color = hq.lin(_shade(colour, 0.8))
+    ramp.color_ramp.elements[1].color = hq.lin(_shade(colour, 0.95))
     l.new(span.outputs['Result'], ramp.inputs['Fac'])
     l.new(ramp.outputs['Color'], bsdf.inputs['Base Color'])
     through = n.new('ShaderNodeBsdfTransparent')
@@ -471,6 +474,7 @@ class _River:
             self.hwOut.append(hw * (1.0 + 0.06 * b))
             self.barW.append(bw)
             self.reach.append(hw + bw + 1.0 * width)
+        self.i_side = land.mat(material(_uid('scWaterSide'), _shade(colour, 0.85), 0.75))
         self.i_bed = land.mat(material(_uid('scBed'), '#5a5040', 0.9, vary='#4c4436', vary_scale=30.0))
         self.i_bank = land.mat(material(_uid('scBank'), '#6e5539', 0.95, vary='#5f4a33', vary_scale=60.0, bump=0.4, bump_scale=260.0))
         if bar == 'pebble':
@@ -511,6 +515,8 @@ class _River:
         k, d, v = self.local(x, y)
         if d > self.reach[k]:
             return None
+        if math.hypot(x, y) > RIM_IN:                                    # at the rim only water or grass, never a cut bank
+            return self.i_side if z < self.level + 0.004 else None
         if z < self.level + 0.0008:
             return self.i_bed
         e = v - self.hwIn[k]
@@ -535,7 +541,7 @@ class _River:
         # the water: level, under the banks, and cut clean at the tile's edge over a matte section
         R_EDGE = PLINTH_R - 0.005
         NR, NS = 250, 720
-        bottom = lv - self.depth * 1.3 - 0.012
+        bottom = -hq.TURF + 0.002                                       # down to the wooden band: water stays water
         mat = material(_uid('scWater'), self.colour, 0.1, vary=_shade(self.colour, 1.15), vary_scale=7.0, bump=0.04, bump_scale=40.0, coat=0.5)
         cut = _water_cut(_uid('scWaterCut'), self.colour, lv, bottom)
         V, F, idx, vid = [], [], [], {}
@@ -810,7 +816,7 @@ class _Cliff:
         dip = 0.2 * self.H * _nz(s / 0.7, self.seed, 5.5)
         out, prev = [], -1e9
         for i, (z0, t, hard, tone) in enumerate(self.beds):
-            prev = max(prev, z0 + dip + t * _nz(s / 0.2, self.seed + 0.37 * i, 6.6))   # a bed thins to nothing: it pinches out
+            prev = max(prev, z0 + dip + t * (1.5 * _nz(s / 0.2, self.seed + 0.37 * i, 6.6) + 0.5 * _nz(s / 0.07, self.seed + 0.37 * i, 7.7)))   # a bed thins to nothing: it pinches out
             out.append(prev)
         return out
 
@@ -999,7 +1005,7 @@ class _Mountain:
             rib = (0.28 * _nz(a / self.R * 1.2 * self.ribs + 2.0 * d, d * 7.0, sd + 52.0 + i) * (0.6 + 0.8 * sst(-0.3, 0.3, _nz(a * 3.0, d * 3.0, sd + 55.0 + i)))
                    + 0.12 * _nz(a * 40.0, d * 12.0, sd + 53.0 + i))       # ribs that branch and fade down the face, never even stripes
             gully = max(0.0, 1.0 - 4.0 * abs(_nz(a / self.R * 1.7 * self.ribs, d * 1.5, sd + 54.0 + i))) ** 2 * sst(0.03, 0.12, d)
-            z = crest - slope * p * (1.25 - 0.45 * sst(0.0, 0.35, p)) * (1.0 - rib) - 0.07 * H * gully
+            z = crest - slope * p * (1.4 - 0.75 * sst(0.0, 0.5 * self.R, p)) * (1.0 - rib) - 0.07 * H * gully   # concave: steep high, a long foot
             if z > best:
                 best, bg = z, gully
         z = 0.5 * (best + math.sqrt(best * best + 0.03 ** 2)) - 0.015 * sst(-0.05, 0.05, best)   # a soft foot, no crease
@@ -1009,7 +1015,7 @@ class _Mountain:
         # ledges where the dipping beds cross the faces, in patches: shelves for the snow, never rings round the peak
         f = (z + self.dip[0] * dx + self.dip[1] * dy + 0.03 * H * _nz(x * 5.0, y * 5.0, sd + 4.0)) / (0.11 * H)
         fr = f - math.floor(f)
-        z += 0.045 * H * (sst(0.5, 0.82, fr) - fr) * sst(0.08, 0.2, z / H) * sst(-0.05, 0.25, _nz(x * 3.5, y * 3.5, sd + 5.0))
+        z += 0.07 * H * (sst(0.5, 0.82, fr) - fr) * sst(0.08, 0.2, z / H) * sst(-0.05, 0.25, _nz(x * 3.5, y * 3.5, sd + 5.0))
         z += 0.006 * H * _nz(x * 28.0, y * 28.0, sd + 6.0) * sst(0.0, 0.1, z / H)
         return max(0.0, z), bg
 
@@ -1022,9 +1028,9 @@ class _Mountain:
             return None
         rel = mz / self.Hh
         sl = self.snowline + 0.06 * _nz(x * 4.0, y * 4.0, self.seed + 20.0) + 0.03 * _nz(x * 15.0, y * 15.0, self.seed + 21.0)
-        if rel > sl and (nzv > 0.74 + 0.05 * _nz(x * 9.0, y * 9.0, self.seed + 22.0) or (gully > 0.45 and nzv > 0.35)):
+        if rel > sl and (nzv > 0.66 + 0.05 * _nz(x * 9.0, y * 9.0, self.seed + 22.0) or (gully > 0.35 and nzv > 0.3)):
             return self.i_snow                                            # snow on the shelves and down the couloirs
-        if rel > sl + 0.22 and nzv > 0.55:
+        if rel > sl + 0.2 and nzv > 0.48:
             return self.i_snow
         if nzv < 0.82:
             return self.i_rock if _nz(x * 2.5, y * 2.5, self.seed + 23.0) > -0.1 else self.i_rock2
@@ -1039,7 +1045,7 @@ class _Mountain:
         pass
 
 
-def mountain(land, centre, radius=0.6, height=0.55, seed=5, snowline=0.55, ribs=7, rock=('#6d665e', '#7a7166'), snow='#f4f6f9', scree='#8d8576'):
+def mountain(land, centre, radius=0.6, height=0.55, seed=5, snowline=0.45, ribs=7, rock=('#6d665e', '#7a7166'), snow='#f4f6f9', scree='#8d8576'):
     """A peak or massif raised from `land` about `centre`, `radius` across its foot (kept wholly inside
     the tile; cut down to fit with a printed note if not), `height` high: an uneven outline, concave
     flanks to a sharp summit with a lower shoulder summit beside it, ribs and buttresses down its faces
@@ -1109,10 +1115,10 @@ def wood(land=None, area=None, kind='broadleaf', size=0.045, density=1.0, cap=26
             _prism(TV, TF, x, y, z - 0.004, z + 0.2 * h, 0.1 * r, 0.07 * r, sides=5)
         else:
             cz = z + r * rng.uniform(1.1, 1.5) + 0.5 * size * sst(0.0, 0.5, m)
-            blobs[ti].append(((x, y, G + cz), r, rng.uniform(0.74, 0.9)))
-            for _ in range(rng.randint(1, 3)):
-                a, o = rng.uniform(0.0, 2 * math.pi), rng.uniform(0.4, 0.62) * r
-                blobs[ti].append(((x + o * math.cos(a), y + o * math.sin(a), G + cz - rng.uniform(0.1, 0.35) * r), r * rng.uniform(0.5, 0.7), rng.uniform(0.7, 0.9)))
+            blobs[ti].append(((x, y, G + cz), r * rng.uniform(0.85, 1.0), rng.uniform(0.66, 0.82)))
+            for _ in range(rng.randint(2, 4)):                            # a lumpy, uneven crown, never one round floret
+                a, o = rng.uniform(0.0, 2 * math.pi), rng.uniform(0.45, 0.7) * r
+                blobs[ti].append(((x + o * math.cos(a), y + o * math.sin(a), G + cz - rng.uniform(0.05, 0.4) * r), r * rng.uniform(0.42, 0.66), rng.uniform(0.65, 0.85)))
             if trunks and m < 0.3:
                 _prism(TV, TF, x, y, z - 0.004, cz - 0.4 * r, 0.13 * r, 0.09 * r)
         land.occupy(x, y, r)
@@ -1127,7 +1133,7 @@ def wood(land=None, area=None, kind='broadleaf', size=0.045, density=1.0, cap=26
 
 
 # ------------------------------------------------------------------ grass
-def grass_drifts(land=None, area=None, size=0.028, density=1.0, cap=380, seed=31, colours=('#8a9348', '#a49d58', '#6f8740'), avoid=None):
+def grass_drifts(land=None, area=None, size=0.028, density=1.0, cap=380, seed=31, colours=('#7f8e40', '#94954c', '#6a8a3a'), avoid=None):
     """Tussock grass in drifts that thicken and thin, a stray or two between, bare ground in between:
     3D fountains of blades `size` tall, in three tones by drift (`colours`). In `area` (as wood()) or
     over the whole tile; keeps off rivers, cliffs, high mountain slopes, woods and steep ground."""
@@ -1135,7 +1141,7 @@ def grass_drifts(land=None, area=None, size=0.028, density=1.0, cap=380, seed=31
     mask, (x0, x1, y0, y1) = _area(area)
     rng = random.Random(seed)
     mats = [material(_uid('scTussock'), c, 0.9, vary=_shade(c, 1.08), vary_scale=200.0) for c in colours]
-    fd, fd2 = 1.0 / (7.0 * size), 1.0 / (2.6 * size)
+    fd, fd2 = 1.0 / (16.0 * size), 1.0 / (5.0 * size)
     pts, grid, cell = [], {}, 2.0 * size
     for _ in range(cap * 150):
         if len(pts) >= cap:
@@ -1144,7 +1150,7 @@ def grass_drifts(land=None, area=None, size=0.028, density=1.0, cap=380, seed=31
         if mask(x, y) + 0.2 * _nz(x * fd2, y * fd2, seed + 2.0) < 0.0:
             continue
         D = _nz(x * fd, y * fd, seed) + 0.45 * _nz(x * fd2, y * fd2, seed + 1.3)
-        if rng.random() > min(1.0, (0.015 + 0.95 * sst(0.08, 0.38, D)) * density):
+        if rng.random() > min(1.0, (0.004 + 0.97 * sst(0.16, 0.36, D)) * density):
             continue
         h = size * (0.75 + 0.6 * sst(0.1, 0.5, D)) * rng.uniform(0.85, 1.15)
         if math.hypot(x, y) + 1.2 * h > REACH - 0.02 or not land.clear(x, y, 0.4 * h) or (avoid and avoid(x, y, h)):
@@ -1152,11 +1158,11 @@ def grass_drifts(land=None, area=None, size=0.028, density=1.0, cap=380, seed=31
         if not land.flat and land.slope(x, y) > 0.9:
             continue
         gx, gy = int(x // cell), int(y // cell)
-        if any(math.hypot(x - ox, y - oy) < 0.75 * h for i in (-1, 0, 1) for j in (-1, 0, 1) for ox, oy in grid.get((gx + i, gy + j), ())):
+        if any(math.hypot(x - ox, y - oy) < 0.6 * h for i in (-1, 0, 1) for j in (-1, 0, 1) for ox, oy in grid.get((gx + i, gy + j), ())):
             continue
         grid.setdefault((gx, gy), []).append((x, y))
         t = D + rng.uniform(-0.06, 0.06)
-        pts.append((x, y, h, 0 if t > 0.33 else (1 if t > 0.18 else 2)))
+        pts.append((x, y, h, 0 if t > 0.36 else (1 if t > 0.26 else 2)))
     V, F = [[] for _ in mats], [[] for _ in mats]
     for x, y, h, ti in pts:
         z = land.z(x, y) if not land.flat else 0.0
