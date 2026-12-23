@@ -194,9 +194,10 @@ def paving(n=2048):
     tone = hsh(ring_i * 1.7 + 0.3, idx)
     img = np.empty((n, n, 3))
     img[:] = rgb('#d9c4a0')
-    fill(img, tone > 0.3, '#cfb995')
-    fill(img, tone > 0.55, '#d4c19e')
-    fill(img, tone > 0.8, '#c9b28c')
+    fill(img, tone > 0.3, '#ccb490')
+    fill(img, tone > 0.55, '#d5c09b')
+    fill(img, tone > 0.8, '#c3a983')
+    fill(img, (rr > RM + HW + 2.7) & (rr < R_IN - 5.6) & (tone > 0.45), '#bea37c')
     fill(img, ((q - idx) * ln < 0.08) | ((rr / 1.3 - ring_i) * 1.3 < 0.08), '#b4a081')
     CREAM, GREY = '#efe4cb', '#9c9384'
     fill(img, np.abs(rr - (R_IN - 5.0)) < 0.5, CREAM)
@@ -212,7 +213,12 @@ def paving(n=2048):
         along = (X - fx) * ux + (Y - fy) * uy
         across = np.abs((X - fx) * uy - (Y - fy) * ux)
         on = (along > 16.6) & (along < L)
-        fill(img, on & (across < 0.9), CREAM)
+        fill(img, on & (across < 1.4), GREY)
+        fill(img, on & (across < 1.0), CREAM)
+    th = np.degrees(np.arctan2(X - fx, Y - fy))
+    rose = (df > 16.8) & (df < 29.0) & (np.floor((th + 180.0) / 11.25) % 2 == 0) & (rr < RM - HW - 2.7)
+    fill(img, rose, '#c2a37e')
+    fill(img, (np.abs(df - 29.3) < 0.35) & (rr < RM - HW - 2.7), GREY)
         fill(img, on & (np.abs(across - 1.2) < 0.25), GREY)
     fill(img, (Y > CY - 1.8) & (Y < CY - 0.6), CREAM)
     return img
@@ -827,16 +833,17 @@ for lx in (-80.0, -56.0, -32.0, -12.0, 12.0, 32.0, 56.0, 80.0):
 
 # ------------------------------------------------------------------ the park: groups of trees on the lawns
 CROWNS = {'pdLeaf': [], 'pdLeaf2': [], 'pdLeaf3': []}
-GROUPS = ((-72.0, -64.0, 9.0), (-44.0, -70.0, 8.0), (-16.0, -78.0, 8.0), (16.0, -76.0, 8.0), (44.0, -70.0, 9.0), (74.0, -62.0, 8.0), (-30.0, -92.0, 7.0),
-          (32.0, -92.0, 7.0), (-62.0, -84.0, 6.0), (64.0, -82.0, 6.0), (-95.0, -6.0, 5.0), (95.0, -6.0, 5.0), (-70.0, 52.0, 8.0), (70.0, 52.0, 8.0))
+GROUPS = ((-84.0, -56.0, 9.0), (-62.0, -70.0, 11.0), (-36.0, -80.0, 11.0), (-12.0, -90.0, 9.0), (14.0, -90.0, 9.0), (38.0, -80.0, 11.0),
+          (62.0, -70.0, 11.0), (84.0, -56.0, 9.0), (-24.0, -60.0, 7.0), (24.0, -60.0, 7.0), (-50.0, -94.0, 6.0), (50.0, -94.0, 6.0),
+          (0.0, -62.0, 5.0), (-95.0, -6.0, 5.0), (95.0, -6.0, 5.0), (-70.0, 52.0, 8.0), (70.0, 52.0, 8.0))
 trees = []
 for gx, gy, gr in GROUPS:
-    for _ in range(int(gr * gr * 0.9)):
+    for _ in range(int(gr * gr * 1.6)):
         a, dd = rng.uniform(0, 2 * math.pi), gr * math.sqrt(rng.random())
-        tx, ty, cr = gx + dd * math.cos(a), gy + dd * math.sin(a), rng.uniform(2.8, 4.4)
+        tx, ty, cr = gx + dd * math.cos(a), gy + dd * math.sin(a), rng.uniform(3.0, 4.8)
         r0, _a = polar(tx, ty)
         if (PL.r(tx, ty) > PL.reach - cr - 2.0 or (ty > CY - 10.0 - cr and r0 < R_OUT + cr + 2.0) or CY - 12.0 - cr < ty < CY + 1.0
-                or any(seg_d(tx, ty, p) < cr + 1.0 for p in PATHS) or any(math.hypot(tx - a2, ty - b2) < 0.72 * (cr + r2) for a2, b2, r2 in trees)):
+                or any(seg_d(tx, ty, p) < cr + 1.0 for p in PATHS) or any(math.hypot(tx - a2, ty - b2) < 0.6 * (cr + r2) for a2, b2, r2 in trees)):
             continue
         trees.append((tx, ty, cr))
         h = rng.uniform(3.0, 4.2)
