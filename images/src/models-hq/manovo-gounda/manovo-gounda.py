@@ -1,24 +1,31 @@
 # Manovo-Gounda St Floris National Park in the high-quality look (hq.py, parts.py), laid out in metres,
 # after the toon: the Central African Republic's savanna and floodplains under the Bongo massif. At the
-# back three sandstone buttes of the massif stand over the plain, sheer warm-tan cliffs in two steps
-# with a ledge between, green scrub on their flat tops, scree and fallen blocks round their feet. A
-# river winds across the middle between low earth banks through a band of green floodplain grass, a
-# sand bar on the inside of its bend; beyond it the savanna is golden and tufted, wooded with a few
-# umbrella acacias and round-crowned broadleaf trees, termite mounds of red-brown earth standing in it.
-# Elephants drink from the far bank, their calf between them, trunks down to the water; three hippos
-# wallow in the river by the sand bar, only their backs and heads out; two giraffes browse an acacia
+# back three buttes of the massif stand over the plain in weathered sandstone: their plans rough, jutting
+# in spurs and corners, bitten into bays; their walls split by joints and deep cracks into blocks and
+# pillars, fluted, undercut at the foot; their bedding stepping back in broken ledges at uneven heights
+# under an overhanging caprock; tan, ochre, rust and grey, streaked dark where the rain runs down. Their
+# caps are bare rock with clumps of scrub and a few small trees; scree and fallen blocks lie round their
+# feet. The river loops across the middle in meanders of changing width: a low earth cut bank on the
+# outside of each bend, pale sand bars on the insides, soft banks with reed beds between, and on the far
+# side at the left a crescent oxbow pool left by an old loop, reeds round it; the water pales over its
+# shallows. Golden grass grows over the savanna in drifts of tall tussocks, thick in places and thin in
+# others, the earth bare round the termite mounds and in patches along the track; it greens only by the
+# water. Umbrella acacias and round broadleaf trees stand about. Elephants drink from the sand bar on the
+# far bank, their calf between them; three hippos wallow in the river; two giraffes browse an acacia
 # under the buttes. On the near floodplain a herd of buffalo grazes, a black rhino walks the savanna in
-# front, and three lionesses lie in the shade of a broadleaf tree. At the front left a ranger post
-# keeps watch: a plastered house under a tin roof, a lookout tower of poles with a roofed platform and
-# a ladder, a ranger up on it and others by the door, their olive pickup on the track beside. The river
-# is cut clean at both edges of the tile, its surface level to the rim over a matte section.
+# front, and three lionesses lie in the shade of a broadleaf tree. At the front left a ranger post keeps
+# watch: a plastered house under a tin roof, a lookout tower of poles with a roofed platform and a
+# ladder, a ranger up on it and others by the door, their olive pickup on the track beside. The river is
+# cut clean at both edges of the tile, its surface level to the rim over a matte section.
 # Run: blender -b --factory-startup -P manovo-gounda.py -- manovo-gounda-1024.png 1024 manovo-gounda.blend [samples]
-import os, sys, itertools
+import os, sys, itertools, bisect
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
 from mathutils import noise
+from mathutils.kdtree import KDTree
+import numpy as np
 
 setup(base=False)
 PL = Plan(0.045, origin=(0.0, 0.0))
@@ -31,26 +38,19 @@ UP = 0.9                                                          # the savanna'
 
 
 def river():
-    """The river: a muddy blue-green, a sheen on it, the current drawing paler streaks along it."""
-    mat = material('mgRiver', '#4f8597', 0.12, coat=0.3, bump=0.06, bump_scale=0.6 / S)
+    """The river: muddy blue-green, paling over its shallows and sand bars toward its edges, a sheen on it."""
+    mat = material('mgRiver', '#457a8b', 0.12, coat=0.3, bump=0.06, bump_scale=0.6 / S)
     n, l = mat.node_tree.nodes, mat.node_tree.links
-    coord = n.new('ShaderNodeTexCoord').outputs['Object']
-    stretch = n.new('ShaderNodeMapping')
-    stretch.inputs['Scale'].default_value = (1.0 / (7.0 * S), 1.0 / (0.9 * S), 1.0)
-    l.new(coord, stretch.inputs['Vector'])
-    tex = n.new('ShaderNodeTexNoise')
-    tex.inputs['Scale'].default_value = 1.0
-    tex.inputs['Detail'].default_value = 3.0
-    l.new(stretch.outputs['Vector'], tex.inputs['Vector'])
+    depth = n.new('ShaderNodeAttribute')
+    depth.attribute_name = 'depth'
     span = n.new('ShaderNodeMapRange')
-    span.inputs['From Min'].default_value, span.inputs['From Max'].default_value = 0.48, 0.66
-    l.new(tex.outputs['Fac'], span.inputs['Value'])
-    mix = n.new('ShaderNodeMix')
-    mix.data_type = 'RGBA'
-    l.new(span.outputs['Result'], mix.inputs[0])
-    mix.inputs[6].default_value = lin('#4f8597')
-    mix.inputs[7].default_value = lin('#679bab')
-    l.new(mix.outputs[2], n['Principled BSDF'].inputs['Base Color'])
+    span.inputs['From Min'].default_value, span.inputs['From Max'].default_value = 0.0, 0.9
+    l.new(depth.outputs['Fac'], span.inputs['Value'])
+    ramp = n.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color = lin('#93ad96')
+    ramp.color_ramp.elements[1].color = lin('#457a8b')
+    l.new(span.outputs['Result'], ramp.inputs['Fac'])
+    l.new(ramp.outputs['Color'], n['Principled BSDF'].inputs['Base Color'])
     return mat
 
 
@@ -80,24 +80,24 @@ def river_cut():
     return mat
 
 
-def savanna():
-    """The savanna's grass: golden, in soft patches greener and drier."""
-    mat = material('mgGrass', '#bfac60', 0.95, bump=0.4, bump_scale=2.5 / S)
+def patches(mat, base, spots):
+    """Mix broad soft patches of other colours into a material: (how wide in metres, seed, where the
+    patch starts and is full, its colour) each; returns the colour, for more to go on it."""
     n, l = mat.node_tree.nodes, mat.node_tree.links
     coord = n.new('ShaderNodeTexCoord').outputs['Object']
     out = n.new('ShaderNodeRGB')
-    out.outputs[0].default_value = lin('#bfac60')
+    out.outputs[0].default_value = lin(base)
     col = out.outputs[0]
-    for f, seed, a, b, hexcol in ((14.0, 0.0, 0.5, 0.62, '#a3a455'), (9.0, 5.0, 0.52, 0.64, '#cbbb7c')):
+    for f, seed, a, b, hexcol in spots:
         tex = n.new('ShaderNodeTexNoise')
         tex.noise_dimensions = '4D'
         tex.inputs['Scale'].default_value = 1.0 / (f * S)
-        tex.inputs['Detail'].default_value = 3.0
+        tex.inputs['Detail'].default_value = 2.0
         tex.inputs['W'].default_value = seed
         l.new(coord, tex.inputs['Vector'])
         span = n.new('ShaderNodeMapRange')
         span.inputs['From Min'].default_value, span.inputs['From Max'].default_value = a, b
-        span.inputs['To Max'].default_value = 0.8
+        span.inputs['To Max'].default_value = 0.85
         l.new(tex.outputs['Fac'], span.inputs['Value'])
         mix = n.new('ShaderNodeMix')
         mix.data_type = 'RGBA'
@@ -105,7 +105,53 @@ def savanna():
         l.new(col, mix.inputs[6])
         mix.inputs[7].default_value = lin(hexcol)
         col = mix.outputs[2]
-    l.new(col, n['Principled BSDF'].inputs['Base Color'])
+    return col
+
+
+def savanna():
+    """The savanna's grass: golden, in broad patches more tawny and paler."""
+    mat = material('mgGrass', '#c4aa5c', 0.95)
+    col = patches(mat, '#c4aa5c', ((11.0, 0.0, 0.5, 0.64, '#b39550'), (8.0, 5.0, 0.52, 0.66, '#d2bd7c')))
+    mat.node_tree.links.new(col, mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
+    return mat
+
+
+def sandstone():
+    """The buttes' sandstone: warm tan weathered in broad patches of ochre, rust and grey, dark rain streaks
+    running down its walls (not on its ledges' tops)."""
+    mat = material('mgSand', '#bf8f5f', 0.9, bump=0.35, bump_scale=1.0 / (1.2 * S))
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    col = patches(mat, '#bf8f5f', ((5.0, 1.0, 0.5, 0.64, '#c99a4f'), (4.0, 4.0, 0.56, 0.68, '#a5623a'), (6.0, 7.0, 0.5, 0.64, '#8f857a')))
+    stretch = n.new('ShaderNodeMapping')
+    stretch.inputs['Scale'].default_value = (1.0 / (0.45 * S), 1.0 / (0.45 * S), 1.0 / (6.0 * S))
+    l.new(n.new('ShaderNodeTexCoord').outputs['Object'], stretch.inputs['Vector'])
+    streak = n.new('ShaderNodeTexNoise')
+    streak.inputs['Scale'].default_value = 1.0
+    streak.inputs['Detail'].default_value = 1.0
+    l.new(stretch.outputs['Vector'], streak.inputs['Vector'])
+    span = n.new('ShaderNodeMapRange')
+    span.inputs['From Min'].default_value, span.inputs['From Max'].default_value = 0.56, 0.7
+    span.inputs['To Max'].default_value = 0.6
+    l.new(streak.outputs['Fac'], span.inputs['Value'])
+    up = n.new('ShaderNodeSeparateXYZ')
+    l.new(n.new('ShaderNodeNewGeometry').outputs['Normal'], up.inputs['Vector'])
+    level = n.new('ShaderNodeMath')
+    level.operation = 'ABSOLUTE'
+    l.new(up.outputs['Z'], level.inputs[0])
+    wall = n.new('ShaderNodeMapRange')
+    wall.inputs['From Min'].default_value, wall.inputs['From Max'].default_value = 0.5, 0.85
+    wall.inputs['To Min'].default_value, wall.inputs['To Max'].default_value = 1.0, 0.0
+    l.new(level.outputs[0], wall.inputs['Value'])
+    both = n.new('ShaderNodeMath')
+    both.operation = 'MULTIPLY'
+    l.new(span.outputs['Result'], both.inputs[0])
+    l.new(wall.outputs['Result'], both.inputs[1])
+    mix = n.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    l.new(both.outputs[0], mix.inputs[0])
+    l.new(col, mix.inputs[6])
+    mix.inputs[7].default_value = lin('#6b5848')
+    l.new(mix.outputs[2], n['Principled BSDF'].inputs['Base Color'])
     return mat
 
 
@@ -162,19 +208,24 @@ def giraffe_coat():
 M['mgRiver'] = river()
 M['mgRiverCut'] = river_cut()
 M['mgGrass'] = savanna()
-M['mgFlood'] = material('mgFlood', '#86a94e', 0.95, vary='#94b358', vary_scale=0.15 / S, bump=0.2, bump_scale=2.0 / S)
-M['mgBank'] = creased(material('mgBank', '#8f7656', 0.95, vary='#7f684b', vary_scale=0.4 / S, bump=0.4, bump_scale=2.0 / S), 1.0)
-M['mgDirt'] = material('mgDirt', '#a88c66', 0.95, vary='#9a7f5c', vary_scale=0.3 / S)
+M['mgFlood'] = material('mgFlood', '#86a94e', 0.95, vary='#94b358', vary_scale=0.15 / S)
+M['mgBank'] = creased(material('mgBank', '#8f7656', 0.95, vary='#7f684b', vary_scale=0.4 / S, bump=0.2, bump_scale=1.0 / S), 1.0)
+M['mgDirt'] = material('mgDirt', '#a8825e', 0.95, vary='#9a7656', vary_scale=0.3 / S)
 M['mgSoil'] = material('mgSoil', '#7a644b', 0.95)
-M['mgSand'] = creased(material('mgSand', '#bd875a', 0.9, vary='#a8764f', vary_scale=0.25 / S, bump=0.35, bump_scale=1.5 / S), 2.0)
-M['mgTop'] = material('mgTop', '#7f9a47', 0.95, vary='#6f8c3e', vary_scale=0.3 / S)
+M['mgSand'] = creased(sandstone(), 1.5)
+M['mgCap'] = creased(material('mgCap', '#ab9475', 0.95, vary='#978268', vary_scale=0.3 / S, bump=0.3, bump_scale=1.0 / (1.5 * S)), 1.0)
 M['mgTalus'] = material('mgTalus', '#b08c68', 0.95, vary='#a07f5e', vary_scale=0.4 / S)
-M['mgSandbar'] = material('mgSandbar', '#c6b089', 0.9, vary='#b8a27d', vary_scale=0.4 / S)
-M['mgTuftDry'] = material('mgTuftDry', '#c4b067', 0.95)
+M['mgSandbar'] = material('mgSandbar', '#cdb88f', 0.9, vary='#bea983', vary_scale=0.4 / S)
+M['mgTuftDry'] = material('mgTuftDry', '#c9b066', 0.95)
+M['mgTuftPale'] = material('mgTuftPale', '#d8c486', 0.95)
+M['mgTuftDark'] = material('mgTuftDark', '#ad954f', 0.95)
 M['mgTuftGreen'] = material('mgTuftGreen', '#8f9c4c', 0.95)
+M['mgReed'] = material('mgReed', '#6f8740', 0.9)
+M['mgReedPale'] = material('mgReedPale', '#a39f5e', 0.9)
 M['mgAcacia'] = material('mgAcacia', '#6b8a3a', 0.9, vary='#7c9843', vary_scale=0.3 / S)
 M['mgBroadleaf'] = material('mgBroadleaf', '#557a34', 0.9, vary='#628540', vary_scale=0.3 / S)
-M['mgScrub'] = material('mgScrub', '#5f7f36', 0.9)
+M['mgScrub'] = material('mgScrub', '#677d38', 0.9, vary='#5a7232', vary_scale=0.5 / S)
+M['mgCapTree'] = material('mgCapTree', '#557535', 0.9)
 M['mgBark'] = material('mgBark', '#5e5143', 0.9)
 M['mgMound'] = creased(material('mgMound', '#a5714a', 0.95, vary='#966645', vary_scale=0.5 / S, bump=0.5, bump_scale=4.0 / S), 0.6)
 M['mgElephant'] = creased(material('mgElephant', '#7f7a73', 0.9, vary='#75706a', vary_scale=0.6 / S, bump=0.4, bump_scale=6.0 / S), 0.4)
@@ -199,57 +250,165 @@ M['mgGlass'] = material('mgGlass', '#2c353b', 0.15, coat=0.5)
 M['mgTyre'] = material('mgTyre', '#232323', 0.8)
 
 
-# ------------------------------------------------------------------ the plain, the river winding across it through the floodplain, the buttes at the back
-def middle(X):
-    """Where the river's middle runs, y at x."""
-    return 1.5 + 2.5 * math.sin(X / 9.0 + 0.8)
+# ------------------------------------------------------------------ the river looping across the plain, the floodplain along it, the buttes at the back
+def turning(s):
+    """How sharply the river turns s metres along from where it comes in at the left: in loops across the plain."""
+    return sum(math.radians(deg) * math.exp(-((s - c) / w) ** 2) / (w * math.sqrt(math.pi))
+               for deg, c, w in ((-60.0, 6.0, 3.5), (125.0, 18.0, 5.0), (-130.0, 32.0, 5.5), (130.0, 47.0, 5.5), (-115.0, 62.0, 5.5), (55.0, 75.0, 4.0)))
 
 
-def half(X):
-    return 3.6 + 0.6 * noise.noise((X / 7.0, 0.5, 1.0))
+DS, NF = 0.05, 2000                                               # the river's line, a point every DS metres
+FRAME = []                                                        # each point, its left-hand normal, how far along, how sharply it turns
+TREE = KDTree(NF)
+px, py, head = -37.0, -0.5, math.radians(5.0)
+for k in range(NF):
+    bend = turning(DS * k)
+    FRAME.append((px, py, -math.sin(head), math.cos(head), DS * k, bend))
+    TREE.insert((px, py, 0.0), k)
+    head += bend * DS
+    px, py = px + DS * math.cos(head), py + DS * math.sin(head)
+TREE.balance()
+
+EXTENT, STEP = 38.0, 0.25                                         # which side of a bend, and how wide the river, on a grid over the
+GRID = round(2 * EXTENT / STEP) + 1                               # tile, smoothed so the banks run on unbroken where two bends meet
+side = np.zeros((GRID, GRID))
+width = np.zeros((GRID, GRID))
+for i in range(GRID):
+    for j in range(GRID):
+        X, Y = STEP * i - EXTENT, STEP * j - EXTENT
+        _, k, _ = TREE.find((X, Y, 0.0))
+        fx, fy, nx, ny, s, bend = FRAME[k]
+        curl = math.tanh(5.0 * bend)
+        side[i, j] = curl * math.tanh((X - fx) * nx + (Y - fy) * ny)
+        width[i, j] = 3.0 + 0.5 * noise.noise((s / 9.0, 0.5, 2.0)) + 0.7 * abs(curl)
 
 
-def sandbar(X, d):
-    """A sand bar on the inside of the bend, under the near bank."""
-    return math.exp(-((X - 6.5) / 4.0) ** 2 - ((d + half(X) - 0.8) / 1.8) ** 2)
+def blurred(a, sigma):
+    """A grid smoothed by a Gaussian sigma metres wide."""
+    r = round(3.0 * sigma / STEP)
+    kern = [math.exp(-0.5 * (j * STEP / sigma) ** 2) for j in range(-r, r + 1)]
+    for axis in (0, 1):
+        a = sum(w * np.roll(a, j - r, axis=axis) for j, w in enumerate(kern)) / sum(kern)
+    return a.tolist()
+
+
+SIDE, WIDTH = blurred(side, 1.2), blurred(width, 1.2)
+
+
+def on_grid(g, X, Y):
+    """A value from a grid, between its points."""
+    u, v = (X + EXTENT) / STEP, (Y + EXTENT) / STEP
+    i, j = int(u), int(v)
+    fu, fv = u - i, v - j
+    return (g[i][j] * (1 - fu) + g[i + 1][j] * fu) * (1 - fv) + (g[i][j + 1] * (1 - fu) + g[i + 1][j + 1] * fu) * fv
+
+
+def section(X, Y):
+    """Where (X, Y) lies across the river: how far out from its water's edge (− in the water), how much on the
+    inside of a bend, where the sand bars build, and on the outside, where the current cuts its bank. The
+    channel shifts to the outside of each bend."""
+    _, _, d = TREE.find((X, Y, 0.0))
+    hw = on_grid(WIDTH, X, Y)
+    inner, outer = sst(0.1, 0.6, on_grid(SIDE, X, Y)), sst(-0.1, -0.6, on_grid(SIDE, X, Y))
+    return d - hw * (1.0 - 0.35 * inner + 0.1 * outer), inner, outer
+
+
+OX, OY, OR = -25.5, 2.0, 2.8                                      # the oxbow pool, a crescent left by an old loop of the river
+
+
+def oxbow(X, Y):
+    """How far (X, Y) lies out from the oxbow pool's water (− in it)."""
+    m = abs(math.atan2(Y - OY, X - OX) - 1.57) / 1.2
+    return abs(math.hypot(X - OX, Y - OY) - OR) - 0.95 * sst(1.05, 0.5, m) + 3.0 * sst(1.0, 1.6, m)
+
+
+def wet(X, Y):
+    """How far (X, Y) lies from open water, the river's or the oxbow pool's."""
+    _, _, d = TREE.find((X, Y, 0.0))
+    return min(d - on_grid(WIDTH, X, Y), oxbow(X, Y))
 
 
 def track(X):
     return -13.0 + 2.5 * math.sin(X / 12.0)
 
 
-def plain(X, Y):
-    """The savanna, the floodplain a step lower along the river, the ground rising a little toward the massif."""
-    d = abs(Y - middle(X)) - half(X)
-    return (UP - 0.45 * sst(12.0, 8.0, d + 1.5 * noise.noise((X / 8.0, 0.3, 7.0))) + 0.5 * sst(6.0, 30.0, Y)
+def plain(X, Y, e):
+    """The savanna e metres from the river, a step lower over the floodplain along it, the ground rising a
+    little toward the massif."""
+    return (UP - 0.45 * sst(9.0, 6.0, e + 1.5 * noise.noise((X / 8.0, Y / 8.0, 7.0))) + 0.5 * sst(6.0, 30.0, Y)
             + 0.2 * noise.noise((X / 12.0, Y / 12.0, 2.0)) + 0.06 * noise.noise((X / 2.5, Y / 2.5, 3.0)))
 
 
 MESAS = ((-16.0, 15.5, 6.2, 5.0, 9.0, 11.0), (1.5, 21.0, 7.2, 5.4, 11.0, 12.0), (17.0, 17.0, 5.2, 4.4, 8.5, 13.0))   # x, y, half length, half width, height, seed
+NA = 520                                                          # points round each butte
 
 
-def wobble(a, seed):
-    """A butte's outline, irregular all round: broad buttresses and bays."""
-    return 1.0 + 0.1 * noise.noise((math.cos(a) * 1.4, math.sin(a) * 1.4, seed)) + 0.04 * noise.noise((math.cos(a) * 4.0, math.sin(a) * 4.0, seed + 1.0))
+def outline(seed):
+    """A butte's plan: its radius (1 its mean) at NA angles round it, a rough polygon whose corners jut as
+    spurs, bays bitten into its sides, the corners softened a little."""
+    br = random.Random(int(seed))
+    corners = [(2 * math.pi * (k + br.uniform(-0.3, 0.3)) / 7, br.uniform(0.92, 1.14)) for k in range(7)]
+    bays = [(br.uniform(0.0, 2 * math.pi), br.uniform(0.08, 0.16), br.uniform(0.2, 0.35)) for _ in range(3)]
+    raw = []
+    for i in range(NA):
+        a = 2 * math.pi * i / NA
+        for k in range(7):
+            (a0, r0), (a1, r1) = corners[k], corners[(k + 1) % 7]
+            if (a - a0) % (2 * math.pi) < (a1 - a0) % (2 * math.pi):
+                ux, uy, wx, wy = r0 * math.cos(a0), r0 * math.sin(a0), r1 * math.cos(a1), r1 * math.sin(a1)
+                r = (ux * wy - uy * wx) / (math.cos(a) * (wy - uy) - math.sin(a) * (wx - ux))
+        for ab, depth, spread in bays:
+            r -= depth * math.exp(-((((a - ab + math.pi) % (2 * math.pi)) - math.pi) / spread) ** 2)
+        raw.append(r * (1.0 + 0.04 * noise.noise((math.cos(a) * 3.0, math.sin(a) * 3.0, seed))))
+    return [sum(raw[(i + j) % NA] for j in range(-4, 5)) / 9 for i in range(NA)]
 
 
-def butte(X, Y, cx, cy, rx, ry, h, seed):
+OUTLINE = {seed: outline(seed) for *_, seed in MESAS}
+
+
+def rad(R, a):
+    """A butte's plan radius at angle a, between its points."""
+    t = (a % (2 * math.pi)) / (2 * math.pi) * NA
+    i = int(t)
+    return R[i % NA] + (R[(i + 1) % NA] - R[i % NA]) * (t - i)
+
+
+def butte(X, Y, cx, cy, rx, ry, h, R):
     """How high the scree round a butte's foot stands over the plain at (X, Y); the butte itself is built on it."""
-    rho = math.hypot((X - cx) / rx, (Y - cy) / ry) / wobble(math.atan2(Y - cy, X - cx), seed)
-    return 0.3 * h * sst(1.7, 1.0, rho) ** 1.5
+    u, v = (X - cx) / rx, (Y - cy) / ry
+    return 0.3 * h * sst(1.6, 1.0, math.hypot(u, v) / rad(R, math.atan2(v, u))) ** 1.5
 
 
 def mesa(X, Y):
-    return max(butte(X, Y, *m) for m in MESAS)
+    return max(butte(X, Y, cx, cy, rx, ry, h, OUTLINE[seed]) for cx, cy, rx, ry, h, seed in MESAS)
 
 
 def H(X, Y):
-    d = Y - middle(X)
-    hw = half(X)
-    wide = 1.6 + 0.4 * noise.noise((X / 3.0, d, 4.0)) + 6.0 * sst(PL.reach - 12.0, PL.reach - 2.0, PL.r(X, Y))   # the banks easing into slopes at the rim
-    rise = sst(hw, hw + wide, abs(d))
-    bed = BED + 0.1 * noise.noise((X / 4.0, Y / 4.0, 5.0)) + (W + 0.3 - BED) * sandbar(X, d)
-    return bed + (plain(X, Y) - bed) * rise + mesa(X, Y)
+    """The ground: the river's bed rising to its banks (steep under a cut bank, in a long low sand bar on the
+    inside of a bend, soft along the straights, easing to slopes at the rim), the oxbow pool sunk in the
+    floodplain, the plain, the scree round the buttes."""
+    e, inner, outer = section(X, Y)
+    hw = on_grid(WIDTH, X, Y)
+    F = plain(X, Y, e)
+    ease = sst(PL.reach - 12.0, PL.reach - 2.0, PL.r(X, Y))
+    inner, outer = inner * (1.0 - ease), outer * (1.0 - ease)
+    if e < 0.0:
+        z = (W - (W - BED) * sst(0.0, 1.4 + inner * (1.2 * hw - 1.4) - 0.8 * outer, -e)
+             + 0.1 * noise.noise((X / 4.0, Y / 4.0, 5.0)) * sst(0.0, 1.5, -e))
+    else:
+        z = W + (F - W) * ((1.0 - inner) * sst(0.0, 2.2 - 1.5 * outer + 6.0 * ease, e) + inner * (0.3 * sst(0.0, 2.5, e) + 0.7 * sst(2.5, 7.0, e)))
+    q = oxbow(X, Y)
+    return z - (F - W) * sst(2.0, 0.0, q) - 0.7 * sst(0.0, -0.8, q) + mesa(X, Y)
+
+
+MOUNDS = ((-8.0, -10.5, 2.2, 1.3), (20.0, -22.5, 1.8, 1.1), (-27.0, 10.5, 2.4, 1.4), (11.0, -15.5, 1.6, 1.0))   # termite mounds: x, y, height, radius
+
+
+def bare(X, Y):
+    """Bare earth: trodden round the termite mounds, in patches along the track."""
+    rough = 0.6 * noise.noise((X / 2.0, Y / 2.0, 12.0))
+    return (any(math.hypot(X - mx, Y - my) < 1.7 * r + 0.7 + rough for mx, my, _, r in MOUNDS)
+            or (abs(Y - track(X)) < 2.4 and noise.noise((X / 3.5, Y / 3.5, 13.0)) > 0.15))
 
 
 def plan_of(x, y):
@@ -259,52 +418,67 @@ def plan_of(x, y):
 def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
     Z = z / S
-    d = Y - middle(X)
     if mesa(X, Y) > 0.3:
-        return 7
-    if sandbar(X, d) > 0.25 and Z > W - 0.1:
-        return 8
-    if Z < W + 0.45 or (nz < 0.85 and abs(d) < half(X) + 4.0):
+        return 5
+    e, inner, _ = section(X, Y)
+    if inner > 0.3 and e < 2.6 + 0.8 * noise.noise((X / 3.0, Y / 3.0, 6.0)) and Z > W - 0.2:
+        return 6
+    if Z < W + 0.3 or (nz < 0.8 and e < 4.0):
         return 2
     if abs(abs(Y - track(X)) - 0.75) < 0.35:                      # the track's two wheel ruts
         return 3
-    if abs(d) < half(X) + 9.0 + 2.5 * noise.noise((X / 8.0, 0.3, 7.0)):
+    if bare(X, Y):
+        return 3
+    if wet(X, Y) < 4.5 + 1.5 * noise.noise((X / 6.0, Y / 6.0, 7.0)):
         return 1
     return 0
 
 
-def side(z, x, y):
+def side_of(z, x, y):
     return 4
 
 
 ground = ground_tile(lambda x, y: H(*plan_of(x, y)) * S,
-                     [M['mgGrass'], M['mgFlood'], M['mgBank'], M['mgDirt'], M['mgSoil'], M['mgSand'], M['mgTop'], M['mgTalus'], M['mgSandbar']],
-                     pick, rings=330, segs=1050, side=side, side_rows=8)
+                     [M['mgGrass'], M['mgFlood'], M['mgBank'], M['mgDirt'], M['mgSoil'], M['mgTalus'], M['mgSandbar']],
+                     pick, rings=330, segs=1050, side=side_of, side_rows=8)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 
 
 def water():
-    """The river: its surface level right to the tile's edge (the banks rise over it everywhere else), and
-    there its section down to below its bed, a crisp square corner between the two."""
-    NS = 720
+    """The river and the oxbow pool: one surface level right to the tile's edge (the ground rises over it
+    everywhere else), carrying how deep the water is over each point so its shallows pale; at the edge its
+    section down to below its bed, a crisp square corner between the two."""
+    NS, NR = 720, 110
     Rm = R_EDGE / S
     bm = bmesh.new()
-    rings = [[bm.verts.new(PL.p(rr * math.cos(2 * math.pi * k / NS), rr * math.sin(2 * math.pi * k / NS), W)) for k in range(NS)]
-             for rr in (Rm * 0.25, Rm * 0.5, Rm * 0.75, Rm)]
+    deep = []
+    rings = []
+    for i in range(1, NR + 1):
+        ring = []
+        for k in range(NS):
+            X, Y = Rm * i / NR * math.cos(2 * math.pi * k / NS), Rm * i / NR * math.sin(2 * math.pi * k / NS)
+            ring.append(bm.verts.new(PL.p(X, Y, W)))
+            deep.append(W - H(X, Y))
+        rings.append(ring)
     centre = bm.verts.new(PL.p(0.0, 0.0, W))
+    deep.append(W - H(0.0, 0.0))
     for k in range(NS):
         bm.faces.new((centre, rings[0][k], rings[0][(k + 1) % NS]))
-    for i in range(len(rings) - 1):
+    for i in range(NR - 1):
         a, b = rings[i], rings[i + 1]
         for k in range(NS):
             bm.faces.new((a[k], b[k], b[(k + 1) % NS], a[(k + 1) % NS]))
     edge = rings[-1]
-    foot = [bm.verts.new(PL.p(Rm * math.cos(2 * math.pi * k / NS), Rm * math.sin(2 * math.pi * k / NS), BED - 0.1)) for k in range(NS)]
+    foot = []
+    for k in range(NS):
+        foot.append(bm.verts.new(PL.p(Rm * math.cos(2 * math.pi * k / NS), Rm * math.sin(2 * math.pi * k / NS), BED - 0.1)))
+        deep.append(W - BED)
     for k in range(NS):
         bm.faces.new((edge[k], foot[k], foot[(k + 1) % NS], edge[(k + 1) % NS])).material_index = 1
     bm.faces.new(list(reversed(foot))).material_index = 1
-    multi('river', bm, [M['mgRiver'], M['mgRiverCut']], smooth=False)
+    ob = multi('river', bm, [M['mgRiver'], M['mgRiverCut']], smooth=False)
+    ob.data.attributes.new('depth', 'FLOAT', 'POINT').data.foreach_set('value', deep)
 
 
 water()
@@ -550,16 +724,6 @@ def hippo(x0, y0, a):
         ellipsoid(part(M['mgHippo']), nx, ny, W + 0.17, 0.07, 0.07, 0.06, a, 0.0, 0.0, 8)
 
 
-def boulder(bm, x0, y0, z0, rx, ry, rz, seed):
-    """A rounded block: a ball softly dented by noise."""
-    m = Matrix.Translation(PL.p(x0, y0, z0)) @ Matrix.Rotation(seed, 4, 'Z') @ Matrix.Diagonal((rx * S, ry * S, rz * S, 1.0))
-    made = bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0, matrix=Matrix.Identity(4))
-    for v in made['verts']:
-        c = v.co.copy()
-        k = 1.0 + 0.14 * noise.noise((c.x * 1.3 + seed, c.y * 1.3, c.z * 1.3))
-        v.co = m @ Vector((c.x * k, c.y * k, c.z * k))
-
-
 def acacia(x0, y0, h, r, seed):
     """An umbrella thorn: a slim trunk forking into a few rising limbs under a broad flat crown."""
     tr = random.Random(seed)
@@ -605,54 +769,122 @@ def mound(x0, y0, h, r, seed):
     limb(bm, (tx, ty, z0 + 0.4 * h), (tx, ty, z0 + 0.95 * h), 0.3 * r, 0.12 * r, 10)
 
 
-# ------------------------------------------------------------------ the buttes: sheer walls in two steps on their scree, fallen blocks, scrub on their tops
-CLIFF = ((1.0, 0.3), (0.985, 0.47), (0.972, 0.63), (0.955, 0.652), (0.92, 0.665), (0.875, 0.675), (0.86, 0.7),   # (how far out, how high): the lower wall, the ledge,
-         (0.847, 0.85), (0.835, 0.965), (0.82, 0.992), (0.79, 1.0), (0.55, 1.012), (0.25, 1.02))                # the upper wall, its rounded rim, the cap
-CAP = 10                                                          # the faces from here inward are the green cap
-NA = 200
+# ------------------------------------------------------------------ the buttes: weathered sandstone on their scree, scrub and small trees on their bare caps
+def profile(br):
+    """One block of a butte's wall from its foot up, as (how far in from the plan's outline in metres, how
+    high as a share of the butte's height): its own undercut at the foot, ledges where its beds step back
+    at their own heights, and its caprock overhanging."""
+    po = br.uniform(-0.4, 0.3)                                    # the whole block standing out as a pillar, or set back
+    u0 = br.uniform(0.25, 0.6)
+    f1, f2, f3, fc = br.uniform(0.36, 0.42), br.uniform(0.5, 0.64), br.uniform(0.72, 0.82), br.uniform(0.89, 0.93)
+    s2, s3, oc = br.uniform(0.1, 0.8), br.uniform(0.0, 0.45), br.uniform(0.05, 0.4)
+    ft = br.uniform(0.97, 1.02)
+    return ((po + 0.35, 0.2), (po + u0, 0.31), (po + u0, f1 - 0.03), (po, f1), (po + 0.15, f2 - 0.005),
+            (po + 0.15 + s2, f2 + 0.005), (po + 0.3 + s2, f3 - 0.005), (po + 0.3 + s2 + s3, f3 + 0.005),
+            (po + 0.42 + s2 + s3, fc - 0.004), (po + 0.42 + s2 + s3 - oc, fc + 0.004), (po + 0.5 + s2 + s3 - oc, ft - 0.02),
+            (po + 0.7 + s2 + s3 - oc, ft))
+
+
+def cap(X, Y, base, h, seed):
+    """How high a butte's bare cap stands at (X, Y), gently uneven."""
+    return base + 1.005 * h + 0.25 * noise.noise((X / 3.0, Y / 3.0, seed))
+
+
+ROCKS = bmesh.new()
+
+
+def fallen(x0, y0, size, br):
+    """A block fallen from the walls: a rough box tipped where it landed, half sunk in the scree."""
+    made = bmesh.ops.create_cube(ROCKS, size=1.0)
+    m = (Matrix.Translation(PL.p(x0, y0, H(x0, y0) + 0.05 * size)) @ Matrix.Rotation(br.uniform(0.0, math.pi), 4, 'Z')
+         @ Matrix.Rotation(br.uniform(-0.35, 0.35), 4, 'X') @ Matrix.Diagonal((1.5 * size * S, size * S, 0.7 * size * S, 1.0)))
+    for v in made['verts']:
+        v.co = m @ (v.co + Vector((br.uniform(-0.1, 0.1), br.uniform(-0.1, 0.1), br.uniform(-0.1, 0.1))))
+
+
 for cx, cy, rx, ry, h, seed in MESAS:
-    base = plain(cx, cy)
+    R = OUTLINE[seed]
+    br = random.Random(int(seed) + 50)
+    base = H(cx, cy) - mesa(cx, cy)                               # the plain under the butte
+    pts, dirs = [], []
+    for i in range(NA):
+        a = 2 * math.pi * i / NA
+        ox, oy = rx * R[i] * math.cos(a), ry * R[i] * math.sin(a)
+        pts.append((cx + ox, cy + oy))
+        dirs.append((ox / math.hypot(ox, oy), oy / math.hypot(ox, oy)))
+    run = list(itertools.accumulate(math.dist(pts[i - 1], pts[i]) for i in range(NA)))   # how far round the foot
+    P = run[-1]
+    joints, u = [], br.uniform(0.8, 2.0)                          # the vertical joints splitting the walls into blocks
+    while u < P - 1.4:
+        joints.append(u)
+        u += br.uniform(1.6, 3.2)
+    cracks = [(br.uniform(0.5, 1.1), br.choice((0.2, 0.2, 0.45, 0.6))) for _ in joints]   # how deep each joint's crack, how low it reaches
+    blocks = [profile(br) for _ in joints]
     bm = bmesh.new()
-    rings = []
-    for k in range(NA):
-        a = 2 * math.pi * k / NA
-        wob = wobble(a, seed)
-        ox, oy = rx * wob * math.cos(a), ry * wob * math.sin(a)
-        foot = (cx + 1.07 * ox, cy + 1.07 * oy)
-        ring = [bm.verts.new(PL.p(*foot, H(*foot) - 0.6))]          # sunk in the scree
-        ring += [bm.verts.new(PL.p(cx + rho * ox, cy + rho * oy, base + f * h)) for rho, f in CLIFF]
+    rings, lips = [], []
+    for i in range(NA):
+        x0, y0 = pts[i]
+        dx, dy = dirs[i]
+        u = run[i]
+        g, depth, low = min((min(abs(u - ju), P - abs(u - ju)), depth, low) for ju, (depth, low) in zip(joints, cracks))
+        fx, fy = cx + 1.07 * (x0 - cx), cy + 1.07 * (y0 - cy)
+        ring = [bm.verts.new(PL.p(fx, fy, H(fx, fy) - 0.6))]       # sunk in the scree
+        for inset, f in blocks[bisect.bisect_right(joints, u) % len(joints)]:
+            z = f * h
+            inset += (depth * sst(0.32, 0.0, g) * sst(low, low + 0.08, f)
+                      + 0.12 * noise.noise((u / 0.55, z / 3.0, seed)) + 0.25 * noise.noise((u / 2.2, z / 6.0, seed + 0.5)))
+            ring.append(bm.verts.new(PL.p(x0 - inset * dx, y0 - inset * dy, base + z)))
+        lx, ly = x0 - inset * dx, y0 - inset * dy                 # the cap's lip, the last of the wall's stations
+        lips.append((lx, ly))
+        for t in (0.82, 0.55, 0.25):                              # the cap, bare rock
+            X, Y = cx + t * (lx - cx), cy + t * (ly - cy)
+            ring.append(bm.verts.new(PL.p(X, Y, cap(X, Y, base, h, seed))))
         rings.append(ring)
-    top = bm.verts.new(PL.p(cx, cy, base + 1.022 * h))
-    for k in range(NA):
-        a, b = rings[k], rings[(k + 1) % NA]
-        for j in range(CAP):
-            bm.faces.new((a[j], b[j], b[j + 1], a[j + 1]))
-        for j in range(CAP, len(CLIFF)):
-            bm.faces.new((a[j], b[j], b[j + 1], a[j + 1])).material_index = 1
-        bm.faces.new((a[len(CLIFF)], b[len(CLIFF)], top)).material_index = 1
-    multi(f'butte{int(seed)}', bm, [M['mgSand'], M['mgTop']], smooth=True)
-    br = random.Random(int(seed))
-    for k in range(6):                                            # blocks fallen from the walls, lying in the scree
-        b, rho = br.uniform(0.0, 2 * math.pi), br.uniform(1.12, 1.4)
-        wob = wobble(b, seed)
-        X, Y = cx + rho * wob * rx * math.cos(b), cy + rho * wob * ry * math.sin(b)
-        r = br.uniform(0.6, 1.1)
-        if PL.r(X, Y) < PL.reach - 2.0 * r:
-            boulder(part(M['mgSand']), X, Y, H(X, Y) - 0.2 * r, 1.4 * r, r, 0.6 * r, seed + k)
-    scrub = []
-    for _ in range(4):                                            # scrub in low patches on the cap
-        b, rho = br.uniform(0.0, 2 * math.pi), 0.45 * math.sqrt(br.random())
-        scrub.append((PL.p(cx + rho * rx * math.cos(b), cy + rho * ry * math.sin(b), base + 1.02 * h), br.uniform(1.3, 1.9) * S, 0.35))
+    top = bm.verts.new(PL.p(cx, cy, cap(cx, cy, base, h, seed)))
+    LIP = 12
+    for i in range(NA):
+        ra, rb = rings[i], rings[(i + 1) % NA]
+        for j in range(LIP):
+            bm.faces.new((ra[j], rb[j], rb[j + 1], ra[j + 1]))
+        for j in range(LIP, len(ra) - 1):
+            bm.faces.new((ra[j], rb[j], rb[j + 1], ra[j + 1])).material_index = 1
+        bm.faces.new((ra[-1], rb[-1], top)).material_index = 1
+    multi(f'butte{int(seed)}', bm, [M['mgSand'], M['mgCap']], smooth=True).data.set_sharp_from_angle(angle=math.radians(40.0))
+    for _ in range(8):                                            # blocks fallen from the walls, lying in the scree
+        (ox, oy), t = pts[br.randrange(NA)], br.uniform(1.1, 1.5)
+        X, Y = cx + t * (ox - cx), cy + t * (oy - cy)
+        size = br.uniform(0.5, 1.2)
+        if PL.r(X, Y) < PL.reach - 2.0 * size:
+            fallen(X, Y, size, br)
+    scrub, crowns = [], []
+    for _ in range(7):                                            # scrub in clumps on the cap, bare rock between
+        lx, ly = lips[br.randrange(NA)]
+        t = br.uniform(0.1, 0.72)
+        X, Y = cx + t * (lx - cx), cy + t * (ly - cy)
+        for _ in range(br.randint(3, 5)):
+            sx, sy = X + br.uniform(-0.9, 0.9), Y + br.uniform(-0.9, 0.9)
+            scrub.append((PL.p(sx, sy, cap(sx, sy, base, h, seed) + 0.1), br.uniform(0.55, 0.9) * S, 0.75))
+    for _ in range(3):                                            # and a few small trees
+        lx, ly = lips[br.randrange(NA)]
+        t = br.uniform(0.1, 0.6)
+        X, Y = cx + t * (lx - cx), cy + t * (ly - cy)
+        z0 = cap(X, Y, base, h, seed)
+        limb(part(M['mgBark']), (X, Y, z0 - 0.1), (X, Y, z0 + 1.6), 0.13, 0.08, 8)
+        for _ in range(3):
+            b = br.uniform(0.0, 2 * math.pi)
+            crowns.append((PL.p(X + 0.5 * math.cos(b), Y + 0.5 * math.sin(b), z0 + 2.1 + br.uniform(-0.15, 0.2)), br.uniform(0.8, 1.05) * S, 0.8))
     blob_cloud(f'scrub{int(seed)}', M['mgScrub'], scrub, subdivisions=3)
+    blob_cloud(f'capTrees{int(seed)}', M['mgCapTree'], crowns, subdivisions=3)
+finish('fallenBlocks', ROCKS, M['mgSand'], bevel=0.12 * S, segments=2, smooth_sides=False)
 
 # ------------------------------------------------------------------ trees and termite mounds over the savanna
-ACACIAS = ((8.2, 13.5, 6.0, 3.6), (-24.0, 4.0, 5.2, 3.2), (25.0, 9.0, 5.0, 3.0), (-7.0, -24.0, 5.5, 3.4), (5.0, -26.5, 4.8, 3.0))
+ACACIAS = ((8.2, 13.5, 6.0, 3.6), (-28.5, 8.0, 5.0, 2.8), (25.0, 9.0, 5.0, 3.0), (-7.0, -24.0, 5.5, 3.4), (5.0, -26.5, 4.8, 3.0))
 for k, (x, y, h, r) in enumerate(ACACIAS):
     acacia(x, y, h, r, 60 + k)
 SHADE = (16.0, -19.0)                                             # the lionesses' tree
-for k, (x, y, h, r) in enumerate((SHADE + (6.5, 3.2), (-25.0, -9.0, 6.0, 2.8), (-4.0, 9.5, 6.8, 3.0), (26.0, -8.0, 5.8, 2.7), (-14.0, 9.5, 6.2, 2.8))):
+for k, (x, y, h, r) in enumerate((SHADE + (6.5, 3.2), (-27.0, -12.5, 6.0, 2.8), (-4.0, 9.5, 6.8, 3.0), (26.0, -8.0, 5.8, 2.7), (-14.0, 9.5, 6.2, 2.8))):
     broadleaf(x, y, h, r, 80 + k)
-for k, (x, y, h, r) in enumerate(((-6.0, -9.0, 2.2, 1.3), (20.0, -22.5, 1.8, 1.1), (-27.0, 10.0, 2.4, 1.4), (11.0, -15.5, 1.6, 1.0))):
+for k, (x, y, h, r) in enumerate(MOUNDS):
     mound(x, y, h, r, 3.0 + k)
 
 # ------------------------------------------------------------------ the ranger post: a plastered house under a tin roof, the lookout tower, the pickup
@@ -737,45 +969,105 @@ for u in (1.6, -1.6):
         ox, oy = local(CX, CY, CA, u, v + math.copysign(0.25, v))
         limb(part(M['mgTyre']), (wx, wy, cz + 0.42), (ox, oy, cz + 0.42), 0.42, 0.42, 16)
 
-# ------------------------------------------------------------------ the grass in tufts
-made = 0
-for _ in range(14000):
-    X, Y = rng.uniform(-33.0, 33.0), rng.uniform(-33.0, 33.0)
-    d = Y - middle(X)
-    if made < 450 and noise.noise((X / 6.0, Y / 6.0, 8.0)) > -0.05 and PL.r(X, Y) < PL.reach - 0.8 and abs(d) > half(X) + 3.5 \
-            and abs(Y - track(X)) > 1.6 and mesa(X, Y) < 0.2 and math.hypot(X - PX, Y - PY) > 5.0 and math.hypot(X - TX, Y - TY) > 2.2:
-        mat = M['mgTuftDry']
-        if abs(d) < half(X) + 10.0 or noise.noise((X / 14.0, Y / 14.0, 7.0)) > 0.2:
-            mat = M['mgTuftGreen']
-        z0, h = H(X, Y), rng.uniform(0.7, 1.0)
-        for k in range(7):                                         # a tussock: its blades leaning out
-            b = 2 * math.pi * k / 7 + rng.uniform(-0.4, 0.4)
-            lean = rng.uniform(0.15, 0.35) * h
-            limb(part(mat), (X, Y, z0 - 0.02), (X + lean * math.cos(b), Y + lean * math.sin(b), z0 + h * rng.uniform(0.7, 1.0)), 0.07, 0.008, 4)
-        made += 1
-
 # ------------------------------------------------------------------ the animals
-for X, s, back, turn in ((-13.2, 1.0, 2.6, 0.15), (-8.2, 0.95, 2.6, -0.2), (-10.7, 0.55, 1.6, 0.1)):   # elephants drinking from the far bank, their calf between them
-    slope = middle(X + 0.5) - middle(X - 0.5)
-    elephant(X, middle(X) + half(X) + back, math.atan2(-1.0, slope) + turn, s)
-for X, dv, a in ((3.6, 1.0, 0.4), (6.8, 0.4, 3.3), (9.8, 1.3, 2.6)):    # hippos wallowing by the sand bar
-    hippo(X, middle(X) + dv, a)
+def spot(s, v):
+    """The point v metres to the left of the river's line s metres along it, and the heading from there back
+    toward the line."""
+    fx, fy, nx, ny, _, _ = FRAME[round(s / DS)]
+    return fx + v * nx, fy + v * ny, math.atan2(-v * ny, -v * nx)
+
+
+def shore(s, way):
+    """How far out from the river's line its water's edge lies s metres along it, to its left (way 1) or right (−1)."""
+    fx, fy, nx, ny, _, _ = FRAME[round(s / DS)]
+    v = 0.5
+    while H(fx + way * v * nx, fy + way * v * ny) < W:
+        v += 0.05
+    return v
+
+
+CLEAR = [(PX, PY, 5.0), (TX, TY, 2.2), (CX, CY, 3.5), (*SHADE, 3.5), (-2.0, -18.5, 2.2)]   # where nothing grows over the animals and the post
+
+
+def clear(X, Y):
+    return all(math.hypot(X - qx, Y - qy) > r for qx, qy, r in CLEAR)
+
+
+for s, size, turn in ((44.0, 1.0, 0.15), (49.5, 0.95, -0.2), (46.8, 0.55, 0.1)):   # elephants drinking at the sand bar on the far bank, their calf between them
+    x, y, a = spot(s, shore(s, 1.0) + 2.3 * size)
+    elephant(x, y, a + turn, size)
+    CLEAR.append((x, y, 3.5))
+for s, v, a in ((60.5, -0.6, 0.4), (63.5, 0.5, 3.3), (66.0, -1.3, 2.6)):   # hippos wallowing in the bend
+    x, y, _ = spot(s, v)
+    hippo(x, y, a)
+    CLEAR.append((x, y, 2.5))
 giraffe(10.6, 11.4, math.atan2(13.5 - 11.4, 8.2 - 10.6), 1.0)     # browsing the acacia under the buttes
-giraffe(13.6, 10.2, 2.9, 0.0)
+giraffe(14.2, 10.8, 2.9, 0.0)
 herd = []
 for _ in range(4000):                                             # buffalo grazing across the near floodplain
-    X, Y = rng.uniform(4.0, 21.0), rng.uniform(-12.0, -5.0)
-    if len(herd) < 9 and Y > track(X) + 2.2 and Y < middle(X) - half(X) - 2.4 and sandbar(X, Y - middle(X)) < 0.05 \
-            and math.hypot(X - 11.0, Y + 15.5) > 3.0 and all(math.hypot(X - hx, Y - hy) > 2.8 for hx, hy in herd):
+    X, Y = rng.uniform(4.0, 21.0), rng.uniform(-12.0, -3.0)
+    if len(herd) < 9 and Y > track(X) + 2.2 and wet(X, Y) > 3.0 and all(math.hypot(X - mx, Y - my) > 3.0 for mx, my, _, _ in MOUNDS) \
+            and all(math.hypot(X - hx, Y - hy) > 2.8 for hx, hy in herd):
         herd.append((X, Y))
 for X, Y in herd:
     buffalo(X, Y, 2.6 + rng.uniform(-0.6, 0.6), rng.choice((0.0, 1.0, 1.0)))
+    CLEAR.append((X, Y, 1.6))
 rhino(-2.0, -18.5, -0.4)
 for (u, v), a, turn in (((-1.4, -1.6), 0.4, 0.3), ((1.5, -1.2), 2.4, -0.4), ((0.3, 1.9), -1.1, 0.5)):   # lionesses resting about the shade tree's trunk
     lioness(SHADE[0] + u, SHADE[1] + v, a, turn)
 
 rangers = [(*local(PX, PY, PA, 0.9, -2.6), pz - 0.05), (*local(PX, PY, PA, -0.6, -2.9), pz - 0.05), (TX, TY, tz + TOP), (*local(CX, CY, CA, 0.4, -1.6), cz)]
 K.people(rangers, PL.people_scale(), seed=7)
+
+
+# ------------------------------------------------------------------ reed beds on the soft banks and round the oxbow pool, the golden grass in drifts of tussocks
+def reeds(X, Y, n, seed):
+    """A clump of reeds: tall blades fanning up out of the shallows."""
+    tr = random.Random(seed)
+    z0 = H(X, Y)
+    if z0 < W:
+        z0 = W
+    for _ in range(n):
+        b, lean, h = tr.uniform(0.0, 2 * math.pi), tr.uniform(0.15, 0.5), tr.uniform(1.5, 2.2)
+        limb(part(tr.choice((M['mgReed'], M['mgReed'], M['mgReedPale']))), (X + 0.15 * math.cos(b), Y + 0.15 * math.sin(b), z0 - 0.1),
+             (X + lean * math.cos(b), Y + lean * math.sin(b), z0 + h), 0.045, 0.006, 4)
+
+
+beds = 0
+for _ in range(8000):                                             # along the river's soft banks, in places
+    k, v = rng.randrange(NF), rng.uniform(1.5, 5.5) * rng.choice((-1.0, 1.0))
+    fx, fy, nx, ny, _, _ = FRAME[k]
+    X, Y = fx + v * nx, fy + v * ny
+    if beds == 45 or PL.r(X, Y) > PL.reach - 2.5:
+        continue
+    e, inner, outer = section(X, Y)
+    if -0.4 < e < 0.6 and inner < 0.3 and outer < 0.3 and noise.noise((X / 6.0, Y / 6.0, 3.0)) > 0.15 and clear(X, Y):
+        reeds(X, Y, 12, k)
+        beds += 1
+for _ in range(3000):                                             # round the oxbow pool
+    b, rr = rng.uniform(0.2, 2.95), OR + rng.uniform(-1.6, 1.6)
+    X, Y = OX + rr * math.cos(b), OY + rr * math.sin(b)
+    if beds < 62 and -0.3 < oxbow(X, Y) < 0.5 and noise.noise((X / 3.0, Y / 3.0, 4.0)) > -0.1:
+        reeds(X, Y, 12, 900 + beds)
+        beds += 1
+
+TUFTS = (M['mgTuftDry'], M['mgTuftDry'], M['mgTuftPale'], M['mgTuftDark'])
+made = 0
+for _ in range(40000):                                            # thick in drifts, thin between, green only by the water
+    X, Y = rng.uniform(-33.0, 33.0), rng.uniform(-33.0, 33.0)
+    drift = noise.noise((X / 7.0, Y / 7.0, 8.0)) + 0.4 * noise.noise((X / 2.5, Y / 2.5, 9.0))
+    if made < 1000 and (drift > 0.05 or rng.random() < 0.05) and PL.r(X, Y) < PL.reach - 0.8 and mesa(X, Y) < 0.2 \
+            and abs(Y - track(X)) > 1.6 and wet(X, Y) > 2.0 and not bare(X, Y) and clear(X, Y):
+        mat = rng.choice(TUFTS)
+        if wet(X, Y) < 5.5:
+            mat = M['mgTuftGreen']
+        z0, h = H(X, Y), rng.uniform(0.8, 1.3)
+        for k in range(9):                                         # a tussock: its blades fanning out
+            b = 2 * math.pi * k / 9 + rng.uniform(-0.35, 0.35)
+            lean = rng.uniform(0.2, 0.45) * h
+            limb(part(mat), (X + 0.08 * math.cos(b), Y + 0.08 * math.sin(b), z0 - 0.03),
+                 (X + lean * math.cos(b), Y + lean * math.sin(b), z0 + h * rng.uniform(0.65, 1.0)), 0.09, 0.008, 4)
+        made += 1
 
 for mat, bm in SHAPES.items():
     finish(f'{mat.name}Shapes', bm, mat, smooth_all=True)

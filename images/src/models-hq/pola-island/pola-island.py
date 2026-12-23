@@ -23,6 +23,8 @@ LITTLE = (11.0, -9.0, 3.4, 13.0, 23)         # the smaller stack beside it
 LEDGES = [(0.34, 1.2, 1.1), (0.52, 4.0, 1.4), (0.7, 2.5, 1.0), (0.83, 5.3, 1.2)]   # Pola's ledges: height (of its height), angle, half-reach
 VIEW = (16.0, 3.0)                           # the viewpoint's pad: its middle along x and how far it lies inland of the shore
 COVE = (33.0, 4.0)                           # the little cove with the fale: its middle along x and its half-width
+R_EDGE = 1.495                               # the water's section at the base's edge (units)
+ZB = -4.0                                    # the section's foot, metres, below the bay's floor everywhere
 
 
 def smooth(t):
@@ -148,11 +150,43 @@ def water():
     return mat
 
 
+def water_cut():
+    """The bay in section at the base's edge, as in a museum model: a flat matte blue, darker with depth; seen from
+    inside, the bay going on beyond the edge; no shadow cast."""
+    mat = material('plWaterCut', '#25809c', 0.8)
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    n['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0.1
+    sep = n.new('ShaderNodeSeparateXYZ')
+    l.new(n.new('ShaderNodeTexCoord').outputs['Object'], sep.inputs['Vector'])
+    span = n.new('ShaderNodeMapRange')
+    span.inputs['From Min'].default_value = PL.p(0.0, 0.0, -3.4).z
+    span.inputs['From Max'].default_value = PL.p(0.0, 0.0, 0.0).z
+    l.new(sep.outputs['Z'], span.inputs['Value'])
+    ramp = n.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color = lin('#174f68')
+    ramp.color_ramp.elements[1].color = lin('#2a87a4')
+    l.new(span.outputs['Result'], ramp.inputs['Fac'])
+    l.new(ramp.outputs['Color'], n['Principled BSDF'].inputs['Base Color'])
+    beyond = n.new('ShaderNodeBsdfDiffuse')
+    beyond.inputs['Color'].default_value = lin('#174f68')
+    face = n.new('ShaderNodeMixShader')
+    l.new(n.new('ShaderNodeNewGeometry').outputs['Backfacing'], face.inputs[0])
+    l.new(n['Principled BSDF'].outputs[0], face.inputs[1])
+    l.new(beyond.outputs[0], face.inputs[2])
+    through = n.new('ShaderNodeBsdfTransparent')
+    top = n.new('ShaderNodeMixShader')
+    l.new(n.new('ShaderNodeLightPath').outputs['Is Shadow Ray'], top.inputs[0])
+    l.new(face.outputs[0], top.inputs[1])
+    l.new(through.outputs[0], top.inputs[2])
+    l.new(top.outputs[0], n['Material Output'].inputs['Surface'])
+    return mat
+
+
 M['plGround'] = ground_mat()
 M['plCutSoil'] = material('plCutSoil', '#6b5c4b', 0.95, vary='#615345', vary_scale=6, bump=0.4, bump_scale=200)
 M['plCutRock'] = material('plCutRock', '#5a5550', 0.9, vary='#514c48', vary_scale=6, bump=0.5, bump_scale=120)
-M['plCutSand'] = material('plCutSand', '#c9bd9a', 0.95, vary='#bfb290', vary_scale=6, bump=0.3, bump_scale=200)
 M['plSea'] = water()
+M['plWaterCut'] = water_cut()
 M['plFoam'] = material('plFoam', '#f4f7f6', 0.6, vary='#e6ecea', vary_scale=40)
 M['plBasalt'] = basalt()
 M['plBoulder'] = cavity(material('plBoulder', '#4a4540', 0.85, vary='#423e3a', vary_scale=20, bump=0.6, bump_scale=200), 0.02, 0.5)
@@ -234,13 +268,15 @@ def site(x, y):
     if t >= 0.0:
         bank = 2.4 * fade * smooth((t - 2.5) / 2.0) + 0.6 * smooth((t - 1.0) / 3.0) * (1.0 - fade)
         z = 1.2 * smooth(t / 2.5) * (1.0 - 0.6 * cove(x)) + bank + 0.03 * max(0.0, t - 4.5)
-        z += 12.5 * smooth((t - 9.5) / 22.0) ** 0.9 * (0.85 + 0.3 * vnoise(x / 9.0, y / 9.0)) + 1.2 * (vnoise(x / 4.0, y / 4.0) - 0.5) * smooth((t - 10.0) / 4.0)
+        z += 12.5 * smooth((t - 9.5) / 22.0) ** 0.9 * (0.85 + 0.3 * vnoise(x / 9.0, y / 9.0))
+        z += 1.2 * (vnoise(x / 4.0, y / 4.0) - 0.5) * smooth((t - 10.0) / 4.0)
         z += 0.35 * (vnoise(x / 0.9, y / 0.9) - 0.5) * (1.0 - smooth((t - 4.5) / 0.5)) * (1.0 - cove(x))
         rocky = (1.0 - smooth((t - 4.4) / 0.5)) * (1.0 - cove(x))
         sand, sea, deep = cove(x) * (1.0 - smooth((t - 4.0) / 1.0)), 0.0, 0.0
     else:
         z = -0.15 - 3.2 * smooth(-t / 9.0) + 0.5 * (vnoise(x / 2.0, y / 2.0) - 0.5) * (1.0 - smooth(-t / 10.0))
-        rocky, sand, sea, deep = (1.0 - smooth(-t / 4.0)) * (1.0 - cove(x)), 0.0, 1.0, smooth((-z - 0.8) / 2.0)
+        deep = max(smooth((-z - 0.8) / 2.0), smooth((math.hypot(x, y) - PL.reach + 1.0) / 0.4))
+        rocky, sand, sea = (1.0 - smooth(-t / 4.0)) * (1.0 - cove(x)), 0.0, 1.0
     if z > 1.0:
         z = 1.0 + (z - 1.0) * (0.12 + 0.88 * smooth((PL.reach - math.hypot(x, y)) / 9.0))
     return z, rocky, sand, sea, deep
@@ -294,14 +330,11 @@ def pick(z, nz, x, y):
 
 
 def side(z, x, y):
-    """The cut at the base's edge: soil over rock, and under the bay its sand, seen through the water."""
-    top = ground(x / S + PL.ox, y / S + PL.oy) * S
-    if top < 0.0:
-        return 3 if z > top - 1.2 * S else 1
-    return 1 if z > top - 1.2 * S else 2
+    """The cut at the base's edge: soil over rock."""
+    return 1 if z > ground(x / S + PL.ox, y / S + PL.oy) * S - 1.2 * S else 2
 
 
-land = ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S, [M['plGround'], M['plCutSoil'], M['plCutRock'], M['plCutSand']], pick,
+land = ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S, [M['plGround'], M['plCutSoil'], M['plCutRock']], pick,
                    rings=300, segs=900, side=side, side_rows=6)
 PAINT = [paint(v.co.x / S + PL.ox, v.co.y / S + PL.oy) for v in land.data.vertices]
 for k, name in enumerate(NAMES):
@@ -309,7 +342,31 @@ for k, name in enumerate(NAMES):
 K = Kit(PL)
 
 # ------------------------------------------------------------------ the bay, the surf round the stacks and along the shore, the boulders
-K.clipped('sea', [((PL.reach + 2.0) * math.cos(2 * math.pi * k / 120), (PL.reach + 2.0) * math.sin(2 * math.pi * k / 120)) for k in range(120)], -4.5, 0.0)
+
+
+def bay():
+    """The bay: its surface level right to the base's edge, and there its matte section down below the floor, a crisp
+    square corner between the two."""
+    ns = 720
+    rm = R_EDGE / S
+    bm = bmesh.new()
+    rings = [[bm.verts.new(PL.p(rr * math.cos(2 * math.pi * k / ns), rr * math.sin(2 * math.pi * k / ns), 0.0)) for k in range(ns)]
+             for rr in (rm * 0.25, rm * 0.5, rm * 0.75, rm)]
+    centre = bm.verts.new(PL.p(0.0, 0.0, 0.0))
+    for k in range(ns):
+        bm.faces.new((centre, rings[0][k], rings[0][(k + 1) % ns]))
+    for a, b in zip(rings, rings[1:]):
+        for k in range(ns):
+            bm.faces.new((a[k], b[k], b[(k + 1) % ns], a[(k + 1) % ns]))
+    edge = rings[-1]
+    foot = [bm.verts.new(PL.p(rm * math.cos(2 * math.pi * k / ns), rm * math.sin(2 * math.pi * k / ns), ZB)) for k in range(ns)]
+    for k in range(ns):
+        bm.faces.new((edge[k], foot[k], foot[(k + 1) % ns], edge[(k + 1) % ns])).material_index = 1
+    bm.faces.new(list(reversed(foot))).material_index = 1
+    multi('bay', bm, [M['plSea'], M['plWaterCut']], smooth=False)
+
+
+bay()
 FOAM = []
 for spec, ledges in ((POLA, LEDGES), (LITTLE, ())):
     for j in range(int(spec[2] * 9)):
@@ -333,7 +390,9 @@ for k in range(160):                         # the boulders along the shore, fro
     if PL.r(x, y) < PL.reach - 1.5 and cove(x) < 0.3:
         BOULDERS.append((PL.p(x, y, ground(x, y) - 0.1), rng.uniform(0.35, 0.9) * S, 0.65))
 for spec, ledges in ((POLA, LEDGES), (LITTLE, ())):
-    for j in range(int(spec[2] * 4)):         # fallen blocks round the stacks' feet, breaking the surface
+    left = int(spec[2] * 4)
+    while left > 0:                           # fallen blocks round the stacks' feet, breaking the surface
+        left -= 1
         th = rng.uniform(0.0, 2 * math.pi)
         x, y = on_wall(spec, th, 0.0, ledges, rng.uniform(0.2, 1.2))
         BOULDERS.append((PL.p(x, y, rng.uniform(-0.5, -0.1)), rng.uniform(0.5, 1.1) * S, 0.7))
@@ -343,13 +402,15 @@ blob_cloud('boulders', M['plBoulder'], BOULDERS, subdivisions=1)
 BIRDS = []
 for f, a, w in LEDGES:
     z = f * POLA[3] + 0.12
-    for j in range(int(26 * w)):
+    left = int(26 * w)
+    while left > 0:
+        left -= 1
         th = a + rng.uniform(-0.85, 0.85) * w
         if smooth(1.0 - ang(th, a) / w) > 0.4:
             x, y = on_wall(POLA, th, z - 0.6, LEDGES, -0.2)
             BIRDS.append((PL.p(x, y, z), 0.16 * S, 1.2))
             BIRDS.append((PL.p(x + 0.12 * math.cos(th), y + 0.12 * math.sin(th), z + 0.2), 0.09 * S, 1.0))
-for j in range(70):                          # more scattered on the stack's walls and its top's edge
+while len(BIRDS) < 360:                      # more scattered on the stack's walls and its top's edge
     th, z = rng.uniform(0.0, 2 * math.pi), rng.uniform(0.3, 0.92) * POLA[3]
     x, y = on_wall(POLA, th, z, LEDGES, 0.08)
     BIRDS.append((PL.p(x, y, z), 0.15 * S, 1.2))
@@ -468,26 +529,25 @@ lathe('faleRoof', M['plThatch'], [(r * S, h * S) for r, h in ((3.0, 0.0), (2.9, 
 
 # ------------------------------------------------------------------ a fishing boat out on the bay
 def skiff(x, y, a):
-    """A small open fishing boat with an outboard: its hull in ribbed rings, its band, its motor."""
+    """A small open fishing boat, drawn 1.3 times its size like the people: its hull in rings from the square stern
+    to the pointed bow, a blue band along its side, and an outboard motor."""
     ca, sa = math.cos(a), math.sin(a)
 
     def at(u, v, z):
-        return PL.p(x + u * ca - v * sa, y + u * sa + v * ca, z)
+        return PL.p(x + 1.3 * (u * ca - v * sa), y + 1.3 * (u * sa + v * ca), 1.3 * z)
 
     rings = []
     for i in range(13):
-        s = i / 12
-        w = 0.85 * math.sin(math.pi * (0.5 + 0.5 * s)) ** 0.5 + 0.05 if s < 0.999 else 0.08
-        w = min(w, 0.85) if s < 0.6 else w
-        h = 0.55
-        u = (s - 0.55) * 5.0
-        zg = 0.45 + 0.25 * max(0.0, s - 0.7) / 0.3
-        outer = [(-w * math.cos(math.pi * k / 6), zg - h * math.sin(math.pi * k / 6) ** 0.7) for k in range(7)]
-        inner = [(-(w - 0.06) * math.cos(math.pi * k / 6), zg - (h - 0.08) * math.sin(math.pi * k / 6) ** 0.7) for k in range(6, -1, -1)]
-        rings.append([at(u, v, z) for v, z in outer + inner])
+        s_ = i / 12
+        w = 0.8 * (1.0 - s_ ** 2.2) + 0.04
+        zg = 0.45 + 0.2 * s_ ** 3
+        outer = [(-w * math.cos(math.pi * k / 6), zg - 0.55 * math.sin(math.pi * k / 6) ** 0.7) for k in range(7)]
+        inner = [(-0.9 * w * math.cos(math.pi * k / 6), zg - 0.47 * math.sin(math.pi * k / 6) ** 0.7) for k in range(6, -1, -1)]
+        rings.append([at((s_ - 0.5) * 4.6, v, z) for v, z in outer + inner])
     loft('skiff', M['plHull'], rings, cap=True, smooth=False)
-    K.turned_box('band', *[c / S for c in at(-0.3, 0.0, 0.0)[:2]], 4.9, 1.74, 0.28, 0.4, a)
-    K.turned_box('motor', *[c / S for c in at(-2.95, 0.0, 0.0)[:2]], 0.45, 0.35, 0.1, 1.0, a)
+    tube('skiffBand', M['plHullBand'], [at(-2.25, -0.82, 0.38), at(0.3, -0.75, 0.42), at(2.1, -0.1, 0.6)], 0.05 * S)
+    tube('skiffBand2', M['plHullBand'], [at(-2.25, 0.82, 0.38), at(0.3, 0.75, 0.42), at(2.1, 0.1, 0.6)], 0.05 * S)
+    tube('skiffMotor', M['plMotor'], [at(-2.45, 0.0, -0.1), at(-2.45, 0.0, 0.85)], 0.16 * S)
 
 
 BOAT = (17.0, -24.0)
@@ -498,8 +558,7 @@ SPOTS = [(VX - 3.2, VY0 + 0.8, ZP), (VX - 1.6, VY0 + 0.7, ZP), (VX - 0.9, VY0 + 
          (CX + 2.6, CY + 1.4, zc), (FX - 1.0, FY - 0.4, zf + 0.35), (FX + 3.2, FY - 1.2, ground(FX + 3.2, FY - 1.2)), (BOAT[0], BOAT[1], 0.15)]
 K.people(SPOTS, PL.people_scale(1.4), seed=1201)
 
-K.build({'sea': M['plSea'], 'concrete': M['plConcrete'], 'rail': M['plRail'], 'sign': M['plSign'], 'car': M['plCar'], 'glass': M['plGlass'],
-         'band': M['plHullBand'], 'motor': M['plMotor']})
+K.build({'concrete': M['plConcrete'], 'rail': M['plRail'], 'sign': M['plSign'], 'car': M['plCar'], 'glass': M['plGlass']})
 
 R_TURN = Matrix.Rotation(math.radians(-10.0), 4, 'Z')
 for ob in set(bpy.data.objects) - BEFORE:

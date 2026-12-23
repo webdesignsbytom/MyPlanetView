@@ -20,23 +20,22 @@ BEFORE = set(bpy.data.objects)
 PL = Plan(0.03, origin=(0.0, 0.0))
 S = PL.S
 rng = random.Random(594)
-PEAK = (0.0, 12.0)                           # the summit's middle
-TOP_H = 59.0                                 # the summit's height before its ledges cut into it, metres
-BODY_H, BODY_R = 38.0, 36.0                  # the body under the horn: the height of its rounded shoulders, and their foot's radius
+PEAK = (0.0, 18.0)                           # the summit's middle
+TOP_H = 61.0                                 # the summit's height before its ledges cut into it, metres
+BODY_H, BODY_R = 34.0, 36.0                  # the body under the horn: the height of its rounded shoulders, and their foot's radius
 # The horn's faces: the way each faces (degrees), its slope, and how far below the top it passes the summit's middle.
-FACES = [(-98.0, 2.9, 0.0), (-71.0, 2.6, 1.6), (-52.0, 2.7, 0.4), (-24.0, 3.1, 2.2), (-8.0, 3.2, 0.2), (38.0, 2.7, 0.9), (92.0, 2.4, 0.3),
-         (139.0, 2.3, 0.0), (178.0, 2.5, 0.6), (-142.0, 2.8, 0.5), (-121.0, 2.5, 1.9)]
+FACES = [(-98.0, 3.3, 0.0), (-71.0, 3.0, 1.6), (-52.0, 3.2, 0.4), (-24.0, 3.5, 2.2), (-8.0, 3.4, 0.2), (38.0, 3.1, 0.9), (92.0, 2.9, 0.3),
+         (139.0, 2.8, 0.0), (178.0, 3.0, 0.6), (-142.0, 3.2, 0.5), (-121.0, 3.0, 1.9)]
 FACE_DIRS = [(math.cos(math.radians(a)), math.sin(math.radians(a)), slope, off) for a, slope, off in FACES]
-SECOND = (-4.2, 15.5, 50.0)                  # the lesser point on the horn's shoulder: where, and its height
+SECOND = (-4.0, 20.5, 52.0)                  # the lesser point on the horn's shoulder: where, and its height
 SECOND_DIRS = [(f[0], f[1], f[2] + 0.3) for f in FACE_DIRS]
-LEDGES = [(38.0, 2.0, 0.3), (43.0, 1.8, 2.1), (48.0, 1.6, 4.0), (53.0, 1.2, 5.3)]   # the horn's ledges: height, width, the seed of where they run
-CRACKS = [(-118.0, 0.07, 1.4), (-84.0, 0.05, 1.0), (-63.0, 0.08, 1.6), (-27.0, 0.06, 1.2), (12.0, 0.07, 1.3), (64.0, 0.06, 1.1),
-          (-160.0, 0.07, 1.2)]                # cracks down the horn: the way (degrees), half-width (radians), depth
-SPURS = [(-158.0, 0.30, 0.50, 0.3), (-81.0, 0.34, 0.42, -0.25), (-36.0, 0.26, 0.45, 0.2), (14.0, 0.24, 0.5, -0.2), (66.0, 0.3, 0.55, 0.25),
+LEDGES = [(37.0, 2.5, 0.3), (42.0, 2.2, 2.1), (47.0, 2.0, 4.0), (52.0, 1.6, 5.3)]   # the horn's ledges: height, width, the seed of where they run
+CRACKS = [(-118.0, 0.1, 1.2), (-70.0, 0.09, 1.0), (-30.0, 0.1, 1.1), (60.0, 0.1, 1.0)]   # cracks down the horn: the way, half-width, depth
+SPURS = [(-158.0, 0.30, 0.50, 0.3), (-81.0, 0.2, 0.42, -0.25), (-36.0, 0.26, 0.45, 0.2), (14.0, 0.24, 0.5, -0.2), (66.0, 0.3, 0.55, 0.25),
          (121.0, 0.22, 0.5, -0.15), (171.0, 0.28, 0.5, 0.2)]   # the flanks' spurs: the way, how far they push out, half-width, curl
 GULLIES = [(-121.0, 3.4, 0.16, 0.25), (-58.0, 3.0, 0.13, -0.1), (-11.0, 2.6, 0.12, 0.1), (40.0, 2.4, 0.13, 0.0), (94.0, 2.8, 0.14, 0.1),
            (146.0, 2.6, 0.13, -0.1), (-178.0, 2.2, 0.12, 0.15)]   # the gullies between them: the way, depth, half-width, curl
-RIDGE = [(-56.0, 31.0), (-36.0, 27.0), (-18.0, 21.0), (-5.0, 15.0), (6.0, 16.0), (21.0, 23.0), (38.0, 28.0), (56.0, 32.0)]
+RIDGE = [(-56.0, 34.0), (-36.0, 30.0), (-18.0, 25.0), (-5.0, 19.0), (6.0, 20.0), (21.0, 26.0), (38.0, 31.0), (56.0, 35.0)]
 MANGROVE_X = -26.0                           # the mangrove stands in the water west of here
 TURTLE = (-5.0, -38.0)
 # The village's houses: middle, width, depth, walls and tin roof.
@@ -309,7 +308,7 @@ def body(x, y):
     u0 = d / BODY_R
     spur = sum(s * smooth(1.0 - ang(th, math.radians(a) + c * u0) / w) ** 0.8 for a, s, w, c in SPURS)
     u = min(1.0, u0 / (1.0 + spur))
-    z = BODY_H * (1.0 - u * u) ** 1.8
+    z = BODY_H * (1.0 - u) ** 1.6 * (1.0 + 1.6 * u)
     z -= smooth((u0 - 0.2) / 0.12) * smooth((1.0 - u0) / 0.35) * sum(depth * smooth(1.0 - ang(th, math.radians(a) + c * u0) / w)
                                                                      for a, depth, w, c in GULLIES)
     ribs = 1.4 * (vnoise(6.0 * math.cos(th) + d / 12.0, 6.0 * math.sin(th) - d / 15.0) - 0.5) + 0.9 * (vnoise(x / 3.2, y / 3.2) - 0.5)
@@ -326,10 +325,11 @@ def horn(x, y):
     for h, b, seed in LEDGES:
         run = smooth((vnoise(1.7 * math.cos(th) + seed, 1.7 * math.sin(th) + seed) - 0.38) / 0.2)
         hk = h + 0.09 * (x - ax) - 0.05 * (y - ay) + 1.4 * (vnoise(x / 5.0 + seed, y / 5.0) - 0.5)
-        z -= 0.7 * b * run * smooth((z - hk) / b)
+        z -= 0.8 * b * run * smooth((z - hk) / b)
     for a, w, depth in CRACKS:
-        z -= depth * smooth(1.0 - ang(th, math.radians(a)) / w) * smooth((z - 34.0) / 3.0)
-    return z + 0.9 * (vnoise(x / 1.5, y / 1.5) - 0.5) + 1.2 * (vnoise(7.0 * math.cos(th) + z / 6.0, 7.0 * math.sin(th)) - 0.5)
+        z -= depth * smooth(1.0 - ang(th, math.radians(a)) / w) * smooth((z - 33.0) / 3.0)
+    joints = vnoise(7.0 * math.cos(th) + z / 6.0, 7.0 * math.sin(th))
+    return z + 1.6 * (vnoise(x / 4.0, y / 4.0) - 0.5) + 0.9 * (vnoise(x / 1.5, y / 1.5) - 0.5) + 1.2 * (joints - 0.5)
 
 
 def ridge(x, y):
@@ -353,7 +353,7 @@ def site(x, y):
     rr = math.hypot(x, y)
     if t >= 0.0:
         m, hd = relief(x, y)
-        z = 0.35 + 0.9 * smooth(t / 4.0) + 0.02 * max(0.0, t - 4.0) + m * smooth((t - 9.0) / 18.0)
+        z = 0.35 + 0.9 * smooth(t / 4.0) + 0.02 * max(0.0, t - 4.0) + m * smooth((t - 6.0) / 12.0)
         sand, sea, deep, coral = (1.0 - smooth((t - 3.5) / 1.0)) * (1.0 - mz), 0.0, 0.0, 0.0
         mud = (1.0 - smooth((t - 2.0) / 1.5)) * mz
     else:
@@ -387,7 +387,7 @@ def village(x, y):
 def cover(x, y, z, hd, t):
     """How much forest and how much scrub stand here, each 0 to 1: forest over the lowland and up the flanks, open
     in clearings, thinning to scrub below the horn; none on the beach, in the village or the plantation."""
-    tl = 31.5 + 4.0 * (vnoise(x / 8.0 + 2.0, y / 8.0) - 0.5)
+    tl = 28.5 + 4.0 * (vnoise(x / 8.0 + 2.0, y / 8.0) - 0.5)
     land = smooth((t - 8.0) / 2.0) * (1.0 - plantation(x, y)) * (1.0 - village(x, y))
     clear = smooth((vnoise(x / 10.0 + 7.0, y / 10.0 + 3.0) - 0.27) / 0.06)
     forest = land * clear * (1.0 - smooth((z - tl) / 2.5)) * (1.0 - hd)
@@ -399,7 +399,7 @@ def paint(x, y, nz):
     """The ground's attributes at (x, y), each 0 to 1, in the order of NAMES; nz is how nearly the ground faces up."""
     z, sand, sea, deep, coral, mud, hd, t = site(x, y)
     forest, scrub = cover(x, y, z, hd, t)
-    outcrop = smooth((0.42 - nz) / 0.1) * smooth((z - 14.0) / 3.0) * smooth((vnoise(x / 4.0, y / 4.0) - 0.55) / 0.1)
+    outcrop = smooth((0.35 - nz) / 0.1) * smooth((z - 22.0) / 3.0) * smooth((vnoise(x / 4.0, y / 4.0) - 0.55) / 0.1)
     rock = max(hd, outcrop * smooth((PL.reach - 1.0 - math.hypot(x, y)) / 0.5))
     row = min(abs(y - r) for r in ROWS)
     soil = plantation(x, y) * (1.0 - smooth((row - 0.9) / 0.4))
@@ -491,15 +491,19 @@ CRAGS = bmesh.new()
 crag(CRAGS, PEAK[0] + 0.3, PEAK[1] - 0.2, TOP_H - 3.0, 2.6, 2.2, 5.0, 0.4, 0.12)
 crag(CRAGS, PEAK[0] - 1.2, PEAK[1] + 0.8, TOP_H - 4.5, 2.0, 1.8, 4.0, 1.3, -0.15)
 crag(CRAGS, SECOND[0], SECOND[1], SECOND[2] - 2.5, 2.0, 1.8, 3.6, 0.9, 0.1)
-for a, zt, w, d, h in ((-112.0, 38.0, 3.6, 2.6, 6.0), (-86.0, 44.0, 3.0, 2.2, 5.2), (-64.0, 40.0, 3.4, 2.4, 5.6), (-40.0, 47.0, 2.6, 2.0, 4.6),
-                       (-136.0, 46.0, 2.8, 2.2, 4.8), (-14.0, 37.0, 3.6, 2.8, 5.8), (-96.0, 51.0, 2.2, 1.8, 4.0), (165.0, 42.0, 3.0, 2.4, 5.0)):
-    x, y = on_mountain(math.radians(a), zt)
-    crag(CRAGS, x - 0.5 * math.cos(math.radians(a)), y - 0.5 * math.sin(math.radians(a)), zt - 0.35 * h, d, w, h, math.radians(a), -0.25)
+placed = 0
+while placed < 24:                           # buttresses jutting from the horn's faces, most on the faces seen from the sea
+    placed += 1
+    a = math.radians(rng.uniform(-200.0, 20.0))
+    zt = rng.uniform(33.0, 55.0)
+    h = rng.uniform(4.0, 6.5) * (1.0 - 0.35 * (zt - 33.0) / 22.0)
+    x, y = on_mountain(a, zt)
+    crag(CRAGS, x - 0.6 * math.cos(a), y - 0.6 * math.sin(a), zt - 0.4 * h, 0.5 * h, 0.65 * h, h, a, -0.2)
 fallen = 0
 while fallen < 14:                           # blocks fallen to the horn's foot, among the scrub
     fallen += 1
     a = math.radians(rng.uniform(-175.0, -5.0))
-    x, y = on_mountain(a, rng.uniform(31.0, 36.0))
+    x, y = on_mountain(a, rng.uniform(28.0, 32.0))
     s_ = rng.uniform(0.8, 1.8)
     crag(CRAGS, x, y, ground(x, y) - 0.3, s_, 0.8 * s_, 0.8 * s_, rng.uniform(0.0, math.pi), 0.0)
 finish('crags', CRAGS, M['mcRock'], smooth_sides=False)
@@ -512,19 +516,23 @@ while len(TUFTS) < 80 and tries < 4000:
     a, d = rng.uniform(0.0, 2 * math.pi), math.sqrt(rng.random()) * 11.0
     x, y = PEAK[0] + d * math.cos(a), PEAK[1] + d * math.sin(a)
     z = ground(x, y)
-    if z > 37.0 and math.hypot(ground(x + 0.3, y) - ground(x - 0.3, y), ground(x, y + 0.3) - ground(x, y - 0.3)) < 0.55:
+    if z > 34.0 and math.hypot(ground(x + 0.3, y) - ground(x - 0.3, y), ground(x, y + 0.3) - ground(x, y - 0.3)) < 0.55:
         r = rng.uniform(0.3, 0.6)
         TUFTS.append((PL.p(x, y, z + 0.2 * r), r * S, 0.65))
 blob_cloud('tufts', M['mcTuft'], TUFTS, subdivisions=2)
 SCRUB = ([], [])
-for gx in range(-14, 15):
-    for gy in range(-14, 15):
-        x, y = PEAK[0] + gx * 1.6 + rng.uniform(-0.6, 0.6), PEAK[1] + gy * 1.6 + rng.uniform(-0.6, 0.6)
+for gx in range(-9, 10):                     # scrub in clumps, open ground between them
+    for gy in range(-9, 10):
+        x, y = PEAK[0] + gx * 2.6 + rng.uniform(-1.0, 1.0), PEAK[1] + gy * 2.6 + rng.uniform(-1.0, 1.0)
         here = site(x, y)
-        if cover(x, y, here[0], here[6], here[7])[1] * (1.0 - smooth((here[0] - 36.0) / 8.0)) < rng.uniform(0.25, 0.9):
+        if cover(x, y, here[0], here[6], here[7])[1] * (1.0 - smooth((here[0] - 33.0) / 6.0)) < rng.uniform(0.3, 0.95):
             continue
-        r = rng.uniform(0.6, 1.3)
-        SCRUB[rng.randrange(2)].append((PL.p(x, y, here[0] + 0.3 * r), r * S, 0.7))
+        tone = rng.randrange(2)
+        left = rng.randint(3, 5)
+        while left > 0:
+            left -= 1
+            bx, by, r = x + rng.uniform(-1.3, 1.3), y + rng.uniform(-1.3, 1.3), rng.uniform(0.5, 1.1)
+            SCRUB[tone].append((PL.p(bx, by, ground(bx, by) + 0.3 * r), r * S, 0.7))
 blob_cloud('scrub', M['mcShrub'], SCRUB[0], subdivisions=2)
 blob_cloud('scrubDark', M['mcShrubDark'], SCRUB[1], subdivisions=2)
 
@@ -538,7 +546,7 @@ for gx in range(-17, 18):
         if PL.r(x, y) > PL.reach - 1.35 * r - 0.3 or cover(x, y, here[0], here[6], here[7])[0] < rng.uniform(0.35, 0.65):
             continue
         z = here[0]
-        r *= 1.0 - 0.15 * smooth((z - 22.0) / 8.0)
+        r *= 1.0 - 0.15 * smooth((z - 20.0) / 8.0)
         zt = z + 0.75 * r + rng.uniform(0.6, 1.4)
         tone = min(4, int(5.0 * vnoise(x / 12.0 + 11.0, y / 12.0))) if rng.random() < 0.75 else rng.randrange(5)
         CROWNS[tone].append((PL.p(x, y, zt), r * S, 0.72))

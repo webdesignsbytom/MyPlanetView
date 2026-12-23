@@ -31,16 +31,16 @@ SPH = (-12.0, 58.0)                            # the Sphinx: its knob's middle o
 TRACK = [(-10.0, 50.0), (-14.0, 45.0), (-9.0, 40.0), (-12.0, 35.0), (-8.0, 31.0)]
 WOODS = ((-44.0, -28.0, 14.0), (50.0, -20.0, 10.0))
 RIDGES = (                                     # the crests (u, v, height), how steeply their sides fall, how tall their towers
-    ([(-34.0, 46.0, 60.0), (-24.0, 54.0, 40.0), (-12.0, 58.0, 32.0), (-2.0, 57.0, 38.0), (10.0, 52.0, 56.0), (24.0, 47.0, 40.0),
-      (42.0, 40.0, 50.0)], 1.5, 2.0),                                                                # the Jungfrau, the Jungfraujoch, the Monch, the Eiger
-    ([(-34.0, 46.0, 60.0), (-46.0, 28.0, 40.0), (-52.0, 10.0, 30.0), (-56.0, -8.0, 18.0), (-56.0, -24.0, 6.0), (-52.0, -36.0, 0.0)], 1.5, 3.5),   # down the left
+    ([(-40.0, 42.0, 58.0), (-30.0, 50.0, 40.0), (-22.0, 55.0, 33.0), (-12.0, 58.0, 32.0), (-4.0, 57.0, 33.0), (3.0, 55.0, 38.0),
+      (12.0, 50.0, 54.0), (27.0, 45.0, 38.0), (42.0, 40.0, 50.0)], 1.5, 2.0),                       # the Jungfrau, the Jungfraujoch, the Monch, the Eiger
+    ([(-40.0, 42.0, 58.0), (-50.0, 26.0, 40.0), (-55.0, 8.0, 30.0), (-57.0, -8.0, 18.0), (-56.0, -24.0, 6.0), (-52.0, -36.0, 0.0)], 1.5, 3.5),   # down the left
     ([(42.0, 40.0, 50.0), (52.0, 24.0, 38.0), (57.0, 6.0, 26.0), (58.0, -10.0, 12.0), (56.0, -22.0, 0.0)], 1.5, 3.5),                           # down the right
-    ([(-34.0, 46.0, 60.0), (-30.0, 36.0, 34.0), (-27.0, 30.0, 22.0)], 1.5, 2.5),                    # spurs down to the glacier
-    ([(10.0, 52.0, 56.0), (16.0, 40.0, 30.0), (20.0, 32.0, 18.0)], 1.5, 2.5),
-    ([(-46.0, 28.0, 40.0), (-34.0, 22.0, 24.0), (-28.0, 18.0, 14.0)], 1.5, 3.0),
+    ([(-40.0, 42.0, 58.0), (-34.0, 33.0, 34.0), (-29.0, 27.0, 22.0)], 1.5, 2.5),                    # spurs down to the glacier
+    ([(12.0, 50.0, 54.0), (17.0, 40.0, 30.0), (20.0, 32.0, 18.0)], 1.5, 2.5),
+    ([(-50.0, 26.0, 40.0), (-38.0, 20.0, 24.0), (-30.0, 16.0, 14.0)], 1.5, 3.0),
     ([(52.0, 24.0, 38.0), (38.0, 20.0, 22.0), (27.0, 16.0, 12.0)], 1.5, 3.0),
-    ([(-34.0, 46.0, 60.0), (-40.0, 58.0, 36.0), (-42.0, 64.0, 10.0)], 1.4, 2.0),                    # behind
-    ([(10.0, 52.0, 56.0), (12.0, 62.0, 34.0), (13.0, 68.0, 8.0)], 1.4, 2.0),
+    ([(-40.0, 42.0, 58.0), (-47.0, 54.0, 34.0), (-50.0, 60.0, 10.0)], 1.4, 2.0),                    # behind
+    ([(12.0, 50.0, 54.0), (14.0, 60.0, 34.0), (15.0, 66.0, 8.0)], 1.4, 2.0),
     ([(42.0, 40.0, 50.0), (47.0, 50.0, 26.0), (49.0, 55.0, 6.0)], 1.4, 2.0))
 SEGS = []                                      # each crest's stretches: start, run, rise, length, how far along the crest it starts, ridge
 for ri, (pts, *_) in enumerate(RIDGES):
@@ -193,8 +193,8 @@ def hw(s):
 
 
 def surf(s):
-    """The height of the glacier's middle line `s` metres down it."""
-    return 15.0 - 0.07 * s
+    """The height of the glacier's middle line `s` metres down it: the firn rising steeply to the saddle at its head."""
+    return 15.0 - 0.07 * s + 18.0 * (1 - sst(20.0, 50.0, s))
 
 
 def sphinx(u, v):
@@ -317,7 +317,7 @@ def pick(z, nz, x, y):
         if k < 2.6 * sst(20.0, 40.0, s) or ad > h - 1.5:
             return 1                                                    # dirty ice either side of them, and at the margins
         return 0
-    if ad < h + 3.0 + 2.5 * nz2(u, v, 0.12, 18.0):
+    if ad < h + 1.5 + 1.5 * nz2(u, v, 0.12, 18.0):
         return 10
     if z / S > 22.0 + 4.0 * nz2(u, v, 0.05, 15.0):                      # high up: snow where gentle, rock where steep
         return 5 if nz > 0.7 + 0.05 * nz2(u, v, 0.2, 16.0) else 7
@@ -463,16 +463,17 @@ for wu, wv, wr in WOODS:
                 t = 0.28 + 0.1 * k
                 TREES[key].append((P(u, v, z + t * h), (0.2 - 0.025 * k) * h * S, 1.2))
 placed = 0
-for _ in range(5000):                                                   # dwarf pine and alpenrose in clumps over the meadows
-    if placed == 320:
+for _ in range(3000):                                                   # dwarf pine and alpenrose in clumps over the meadows
+    if placed == 40:
         break
-    u, v = rng.uniform(-70.0, 70.0), rng.uniform(-70.0, 30.0)
-    s, d = gl(u, v)
-    if (PL.r(*xy(u, v)) > PL.reach - 3.0 or abs(d) < hw(s) + 7.0 or mountains(u, v)[0] > ground(u, v) - 1.0 or nz2(u, v, 0.08, 19.0) < 0.0
-            or height(u, v) > 20.0 or any(math.hypot(u - wu, v - wv) < wr + 2.0 for wu, wv, wr in WOODS)):
+    cu, cv = rng.uniform(-70.0, 70.0), rng.uniform(-70.0, 30.0)
+    s, d = gl(cu, cv)
+    if (PL.r(*xy(cu, cv)) > PL.reach - 5.0 or abs(d) < hw(s) + 8.0 or mountains(cu, cv)[0] > ground(cu, cv) - 1.0
+            or height(cu, cv) > 20.0 or any(math.hypot(cu - wu, cv - wv) < wr + 4.0 for wu, wv, wr in WOODS)):
         continue
-    r = rng.uniform(0.6, 1.3)
-    TREES['gSpruce' if rng.random() < 0.6 else 'gLarch'].append((P(u, v, height(u, v) + 0.2 * r), r * S, 0.55))
+    for _ in range(rng.randint(4, 8)):                                  # a clump: bushes huddled together
+        u, v, r = cu + rng.gauss(0.0, 1.4), cv + rng.gauss(0.0, 1.4), rng.uniform(0.6, 1.2)
+        TREES['gSpruce'].append((P(u, v, height(u, v) + 0.2 * r), r * S, 0.55))
     placed += 1
 for key, blobs in TREES.items():
     blob_cloud(key + 'Crowns', M[key], blobs, subdivisions=2)

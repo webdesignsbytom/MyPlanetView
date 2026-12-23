@@ -3332,14 +3332,15 @@ export const LANDMARK_MODELS = [
   },
   {
     id: 'dja',
+    hq: true,
     name: 'Dja Faunal Reserve',
     latitude: 3.0167,
     longitude: 12.9833,
     maps: ['CM'],
     landmark: 'Q843147',
-    aspect: 1.9507,
-    size: 0.7,
-    anchor: [0.5, 0.3284],
+    aspect: 1.7366,
+    size: 0.629,
+    anchor: [0.5, 0.5],
     images: {
       160: new URL('../../assets/map/landmarkModels/dja-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/dja-320.webp', import.meta.url).href,

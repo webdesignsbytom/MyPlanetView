@@ -17,13 +17,14 @@ from mathutils import noise
 
 setup(base=False)
 rng = random.Random(2371)
-PL = Plan(0.012, origin=(0.0, 0.0))
+PL = Plan(0.018, origin=(0.0, 0.0))
 S = PL.S
 R_EDGE = 1.495                                                         # the water's section at the tile's edge (units)
-BED = -2.9                                                             # the deepest the lagoon goes
-ISLAND = (32.0, -8.0)                                                  # Dragon Island's middle (s, d)
-CAMP = (-64.0, 18.0)
-WIND = (0.2, -0.98)                                                    # the way the wind blows, off the land towards the camera
+BED = -3.4                                                             # the deepest the lagoon goes
+ISLAND = (18.0, -12.0)                                                 # Dragon Island's middle (s, d)
+CAMP = (-44.0, 12.0)
+WIND = (-0.6, -0.8)                                                    # the way the wind blows, off the land towards the camera's left
+FLATS = (-58.0, -5.0, 17.0)                                            # the sand flat the oyster racks stand on (s, d, radius)
 
 
 def smooth(t):
@@ -62,8 +63,8 @@ def water():
     l.new(clear.outputs['BSDF'], mix.inputs[2])
     l.new(mix.outputs['Shader'], out.inputs['Surface'])
     vol = n.new('ShaderNodeVolumeAbsorption')
-    vol.inputs['Color'].default_value = lin('#22b4b4')
-    vol.inputs['Density'].default_value = 0.42 / S
+    vol.inputs['Color'].default_value = lin('#40e1ee')
+    vol.inputs['Density'].default_value = 0.5 / S
     l.new(vol.outputs['Volume'], out.inputs['Volume'])
     return mat
 
@@ -149,10 +150,10 @@ def sand(name, base, dark, ripple):
 M['dkWater'] = water()
 M['dkWaterCut'] = water_cut()
 M['dkBed'] = seabed()
-M['dkSand'] = sand('dkSand', '#e8d2a2', '#e0c894', 0.12)
+M['dkSand'] = sand('dkSand', '#e6cc98', '#dcc08a', 0.12)
 M['dkWet'] = material('dkWet', '#cdb68c', 0.5, vary='#c4ab80', vary_scale=1.0 / (4.0 * S), coat=0.2)
-M['dkDune'] = sand('dkDune', '#ddb06c', '#d4a462', 0.15)
-M['dkWhite'] = sand('dkWhite', '#f4f0e6', '#ece6d8', 0.1)
+M['dkDune'] = cavity(sand('dkDune', '#d8a35c', '#cd9752', 0.15), 0.1, 0.6)
+M['dkWhite'] = cavity(sand('dkWhite', '#ded5c0', '#d3c9b2', 0.1), 0.12, 0.55)
 M['dkTrack'] = material('dkTrack', '#cfb586', 0.95)
 M['dkCut'] = material('dkCut', '#cfae78', 0.95, vary='#c4a26c', vary_scale=1.0 / (3.0 * S))
 M['dkCutWet'] = material('dkCutWet', '#a8936f', 0.95, vary='#9d8865', vary_scale=1.0 / (3.0 * S))
@@ -164,9 +165,9 @@ M['dkRug'] = material('dkRug', '#3f5f8a', 0.9)
 M['dkCar'] = material('dkCar', '#f1f0eb', 0.35, coat=0.5)
 M['dkGlass'] = material('dkGlass', '#2c3a44', 0.1, coat=0.7)
 M['dkTyre'] = material('dkTyre', '#2b2a29', 0.8)
-M['dkRack'] = material('dkRack', '#3a3d3e', 0.7, metallic=0.3)
+M['dkRack'] = material('dkRack', '#6b6f70', 0.6, metallic=0.3)
 M['dkPost'] = material('dkPost', '#7a6a55', 0.85)
-M['dkBag'] = material('dkBag', '#2e3634', 0.9, bump=0.5, bump_scale=1.0 / (0.15 * S))
+M['dkBag'] = material('dkBag', '#3d4846', 0.9, bump=0.5, bump_scale=1.0 / (0.15 * S))
 M['dkLine'] = material('dkLine', '#3c3c42', 0.6)
 M['dkStrut'] = material('dkStrut', '#2f3136', 0.5)
 KITES = [material('dkKiteBlue', '#2f74c6', 0.5, coat=0.3), material('dkKiteYellow', '#f2c32e', 0.5, coat=0.3),
@@ -178,13 +179,13 @@ BOARDS = [material('dkBoardW', '#f5f5f0', 0.4, coat=0.4), material('dkBoardB', '
 # ------------------------------------------------------------------ the land: the far shore and its headland, the dunes behind; the lagoon's bed and Dragon Island
 def shore_d(s):
     """Where the far shore's waterline runs, d at s; the headland on the left reaching out into the lagoon."""
-    return (34.0 + 0.1 * s + 6.0 * nz(s * 0.018, 0.3, 1.0) + 3.0 * nz(s * 0.05, 0.7, 1.2)
-            - 22.0 * math.exp(-((s - CAMP[0]) / 24.0) ** 2))
+    return (22.0 + 0.08 * s + 4.0 * nz(s * 0.027, 0.3, 1.0) + 2.0 * nz(s * 0.075, 0.7, 1.2)
+            - 15.0 * math.exp(-((s - CAMP[0]) / 16.0) ** 2))
 
 
 def rim_fall(s, d):
     """1 well inside the tile, falling to 0 at its edge."""
-    return 1.0 - smooth((math.hypot(*xy(s, d)) - (PL.reach - 24.0)) / 20.0)
+    return 1.0 - smooth((math.hypot(*xy(s, d)) - (PL.reach - 18.0)) / 15.0)
 
 
 def dunes(s, d):
@@ -192,11 +193,11 @@ def dunes(s, d):
     turned downwind to the sea; their crests wandering, their heights changing along them and dune to dune."""
     u = WIND[0] * s + WIND[1] * d
     v = -WIND[1] * s + WIND[0] * d
-    u += 7.0 * nz(v * 0.025, 0.5, 4.0) + 3.0 * nz(v * 0.07, 0.5, 4.2)
-    ph = u / 32.0
+    u += 5.0 * nz(v * 0.035, 0.5, 4.0) + 2.0 * nz(v * 0.1, 0.5, 4.2)
+    ph = u / 24.0
     k = math.floor(ph)
     f = ph - k
-    h = 7.5 * max(0.3, 0.6 + 0.5 * nz(v * 0.03, k * 1.37, 4.5))
+    h = 8.0 * max(0.3, 0.65 + 0.5 * nz(v * 0.045, k * 1.37, 4.5))
     fc = 0.68
     if f < fc:
         return h * math.sin(0.5 * math.pi * f / fc) ** 1.5
@@ -205,35 +206,50 @@ def dunes(s, d):
 
 def camp_flat(s, d):
     """0 on the camp's ground, levelled; 1 away from it."""
-    return smooth((math.hypot(s - CAMP[0], d - CAMP[1]) - 18.0) / 14.0)
+    return smooth((math.hypot(s - CAMP[0], d - CAMP[1]) - 14.0) / 10.0)
+
+
+def island_ab(s, d, cs, cd):
+    """A frame on the island: across the wind and downwind of (cs, cd), in metres."""
+    rs, rd = s - cs, d - cd
+    return -WIND[1] * rs + WIND[0] * rd, WIND[0] * rs + WIND[1] * rd
+
+
+ISLE = []                                                              # Dragon Island's crescent dunes, run together: (s, d, half-width, height)
+for off, back, hw, hh in ((-17.0, 4.0, 12.0, 5.0), (0.0, 0.0, 15.0, 8.0), (16.0, 5.0, 10.0, 4.5)):
+    ISLE.append((ISLAND[0] - WIND[1] * off + WIND[0] * back, ISLAND[1] + WIND[0] * off + WIND[1] * back, hw, hh))
 
 
 def island(s, d):
-    """Dragon Island: a crescent dune of white sand, its horns trailing downwind, the steep slip face in their arms."""
-    a = s - ISLAND[0]
-    b = -(d - ISLAND[1])                                               # downwind
-    ra = 21.0
-    rb = 15.0 if b < 0.0 else 8.0 + 9.0 * (a / ra) ** 2
-    body = 1.0 - (a / ra) ** 2 - (b / rb) ** 2
-    if body <= 0.0:
-        return 0.0
-    z = 6.5 * body ** 0.7 * (1.0 + 0.08 * nz(s * 0.1, d * 0.1, 5.0))
-    c = math.hypot(a / 13.5, (b - 7.5) / 8.5)
-    if c < 1.0:
-        z = max(0.0, z - 3.0 * 6.5 * (1.0 - c))
+    """Dragon Island: a long white dune of three barchans run together like a dragon's back, each with its
+    crest bowed upwind and its horns trailing downwind, a gentle back to the wind and a steep slip face
+    in the crescent's arms."""
+    z = 0.0
+    for cs, cd, hw, hh in ISLE:
+        a, b = island_ab(s, d, cs, cd)
+        a /= hw
+        if abs(a) < 1.0:
+            crest = hw * (-0.3 + 0.9 * a * a) + 0.8 * nz(a * 3.0, cs, 5.0)
+            h = hh * (1.0 - abs(a) ** 2.5) ** 0.8
+            if b < crest:
+                z = max(z, h * max(0.0, 1.0 - ((crest - b) / (1.6 * hw)) ** 2))
+            else:
+                z = max(z, h * max(0.0, 1.0 - (b - crest) / (0.4 + h / 0.68)))
     return z
 
 
 def island_q(s, d):
-    """How far out from Dragon Island, 1 at its edge."""
-    return math.hypot((s - ISLAND[0]) / 21.0, (d - ISLAND[1]) / 14.0)
+    """How far out from Dragon Island, about 1 at its edge."""
+    a, b = island_ab(s, d, *ISLAND)
+    return math.hypot(a / 33.0, (b - 1.0) / 17.0)
 
 
 def H(s, d):
     e = d - shore_d(s)
     if e < 0.0:
-        bed = -0.3 - 2.3 * smooth(-e / 38.0) + 0.35 * nz(s * 0.035, d * 0.035, 2.0) * smooth(-e / 10.0)
-        bed = max(bed, -0.25 - 2.2 * smooth((island_q(s, d) - 1.0) / 1.6))  # the pale shallows round the island
+        bed = -0.35 - 2.8 * smooth(-e / 30.0) + 0.4 * nz(s * 0.05, d * 0.05, 2.0) * smooth(-e / 8.0)
+        bed = max(bed, -0.3 - 2.6 * smooth((island_q(s, d) - 1.0) / 0.5))  # the pale shallows round the island
+        bed = max(bed, -0.6 - 2.4 * smooth((math.hypot(s - FLATS[0], d - FLATS[1]) / FLATS[2] - 1.0) / 0.7))   # and the oyster flat
         bed = min(bed, -0.15 - 0.05 * smooth(-e / 3.0))
         return bed + island(s, d)
     return (-0.3 + 1.6 * smooth(e / 12.0) + 0.1 * nz(s * 0.2, d * 0.2, 2.5)
@@ -246,17 +262,17 @@ def g(x, y):
 
 # ------------------------------------------------------------------ the 4x4's tracks along the beach
 def track_d(s):
-    return shore_d(s) + 7.0 + 2.5 * math.sin(s * 0.035)
+    return shore_d(s) + 5.0 + 1.5 * math.sin(s * 0.05)
 
 
-CAR = (-24.0, track_d(-24.0))                                          # where the 4x4 stands, heading along its tracks
-HX, HY = xy(1.0, (track_d(-23.0) - track_d(-25.0)) / 2.0)
+CAR = (-14.0, track_d(-14.0))                                          # where the 4x4 stands, heading along its tracks
+HX, HY = xy(1.0, (track_d(-13.0) - track_d(-15.0)) / 2.0)
 CAR_A = math.atan2(HY, HX)
 
 
 def on_track(s, d):
     """The 4x4's two wheel tracks, from where it came along the beach behind it."""
-    if not CAR[0] - 70.0 < s < CAR[0] - 2.5:
+    if not CAR[0] - 45.0 < s < CAR[0] - 2.5:
         return False
     off = abs(d - track_d(s))
     return abs(off - 0.85) < 0.3
@@ -278,7 +294,7 @@ def pick(z, nzv, x, y):
         return KINDS.index('wet')
     if on_track(s, d):
         return KINDS.index('track')
-    if e > 13.0 + 4.0 * nz(s * 0.04, d * 0.04, 6.2) and camp_flat(s, d) > 0.5:
+    if e > 10.0 + 3.0 * nz(s * 0.06, d * 0.06, 6.2) and camp_flat(s, d) > 0.5:
         return KINDS.index('dune')
     return KINDS.index('sand')
 
@@ -349,14 +365,15 @@ def kite(name, mat, rs, rd, side, rise, line):
     its fat leading edge tube and struts dark; flying downwind of the rider at (rs, rd), `side` metres off
     to one side, its lines `line` long rising at `rise` radians; the lines down to the rider's bar."""
     hands = Vector((rs, rd, 1.6))
-    centre = hands + line * Vector((0.0, -math.cos(rise), math.sin(rise))) + Vector((side, 0.0, 0.0))
+    wind = Vector((WIND[0], WIND[1], 0.0))
+    across = Vector((-WIND[1], WIND[0], 0.0))
+    centre = hands + line * (math.cos(rise) * wind + Vector((0.0, 0.0, math.sin(rise)))) + side * across
     up = (centre - hands).normalized()                                 # the lines pull along this
-    across = Vector((1.0, 0.0, 0.0))
     across = (across - up * across.dot(up)).normalized()
-    chord = up.cross(across).normalized()                              # leading edge to trailing edge
-    if chord.y > 0.0:
+    chord = up.cross(across).normalized()                              # leading edge to trailing edge, downwind
+    if chord.dot(wind) < 0.0:
         chord = -chord
-    rk, phi0, c0 = 8.0, 1.1, 3.6
+    rk, phi0, c0 = 6.5, 1.1, 3.0
     cols = 24
 
     def at(phi, t):
@@ -384,11 +401,11 @@ def kite(name, mat, rs, rd, side, rise, line):
 
 
 RIDERS = []
-for k, (rs, rd, heading, side, rise) in enumerate(((-38.0, -44.0, 0.15, -3.0, 0.9), (16.0, -66.0, math.pi - 0.1, 4.0, 0.8),
-                                                    (78.0, -30.0, 0.05, 2.0, 0.95), (-4.0, 14.0, math.pi + 0.12, -4.0, 0.85),
-                                                    (55.0, -84.0, math.pi - 0.2, 3.0, 0.88))):
-    kite(f'kite{k}', KITES[k], rs, rd, side, rise, 21.0)
-    wake(f'wake{k}', rs, rd, heading, 11.0)
+for k, (rs, rd, heading, side, rise) in enumerate(((-28.0, -30.0, -0.55, -2.0, 0.9), (4.0, -50.0, 2.6, 3.0, 0.8),
+                                                    (50.0, -22.0, -0.7, 2.0, 0.95), (-16.0, -10.0, 2.45, -3.0, 0.85),
+                                                    (30.0, -60.0, -0.6, 2.5, 0.88))):         # riding across the wind
+    kite(f'kite{k}', KITES[k], rs, rd, side, rise, 17.0)
+    wake(f'wake{k}', rs, rd, heading, 9.0)
     K.turned_box('board' + str(k % 2), *xy(rs, rd), 1.5, 0.45, 0.02, 0.1, A_S + heading)
     RIDERS.append((*xy(rs, rd), 0.1))
 
@@ -397,22 +414,20 @@ for k, (rs, rd, heading, side, rise) in enumerate(((-38.0, -44.0, 0.15, -3.0, 0.
 def rack(s0, d0, length):
     """An oyster table: a dark mesh bag laid along a low steel trestle, its posts down into the sand."""
     x, y = xy(s0, d0)
-    a = A_S + math.pi / 2
+    a = A_S
     K.turned_box('rack', x, y, 1.5, length, 0.05, 0.12, a)
-    for t in range(int(length // 2.5) + 1):
-        u = -length / 2 + t * length / (int(length // 2.5))
-        for v in (-0.65, 0.65):
-            ps, pd = s0 + v, d0 + u
-            K.turned_box('post', *xy(ps, pd), 0.12, 0.12, H(ps, pd) - 0.2, 0.12, a)
+    for t in range(4):
+        pd = d0 - length / 2 + 0.5 + t * (length - 1.0) / 3
+        K.turned_box('post', *xy(s0, pd), 0.15, 0.15, H(s0, pd) - 0.2, 0.1, a)
     for t in range(int(length // 1.2)):
         u = -length / 2 + 0.6 + t * 1.2
         K.blob('bag', *xy(s0 + rng.uniform(-0.1, 0.1), d0 + u), 0.26, 0.62, 0.45)
 
 
-for row in range(5):
-    for col in range(3):
-        rack(-104.0 + 4.0 * row + rng.uniform(-0.3, 0.3), -18.0 + 11.0 * col + rng.uniform(-0.6, 0.6), 9.0)
-FARMERS = [(*xy(fs, fd), H(fs, fd)) for fs, fd in ((-96.0, -2.5), (-90.5, 10.0))]
+for col in range(4):
+    for row in range(2):
+        rack(-66.0 + 5.0 * col + rng.uniform(-0.3, 0.3), -12.0 + 13.0 * row + 2.0 * (col % 2) + rng.uniform(-0.5, 0.5), 11.0)
+FARMERS = [(*xy(fs, fd), H(fs, fd)) for fs, fd in ((-58.5, -9.0), (-53.5, 4.5))]
 
 
 # ------------------------------------------------------------------ the desert camp on the headland: white bell tents round a long Saharan tent
@@ -449,12 +464,11 @@ def khaima(s0, d0):
 
 
 khaima(CAMP[0], CAMP[1] + 3.0)
-for k in range(8):
-    t = math.pi * (0.1 + 0.8 * k / 7)
-    bell_tent(CAMP[0] + 15.0 * math.cos(t) + rng.uniform(-1.0, 1.0), CAMP[1] + 1.0 + 11.0 * math.sin(t) * 0.8 - 6.0 + rng.uniform(-1.0, 1.0),
-              rng.uniform(2.3, 2.7))
-CAMPERS = [(*xy(CAMP[0] - 3.0, CAMP[1] - 4.5), H(CAMP[0] - 3.0, CAMP[1] - 4.5)), (*xy(CAMP[0] + 2.5, CAMP[1] - 5.5), H(CAMP[0] + 2.5, CAMP[1] - 5.5)),
-           (*xy(CAMP[0] + 8.0, CAMP[1] - 9.0), H(CAMP[0] + 8.0, CAMP[1] - 9.0)), (*xy(CAMP[0] - 10.0, CAMP[1] - 11.0), H(CAMP[0] - 10.0, CAMP[1] - 11.0))]
+for k in range(7):
+    t = math.pi * (0.05 + 0.9 * k / 6)
+    bell_tent(CAMP[0] + 12.0 * math.cos(t) + rng.uniform(-0.8, 0.8), CAMP[1] - 3.0 + 8.0 * math.sin(t) + rng.uniform(-0.8, 0.8),
+              rng.uniform(2.0, 2.4))
+CAMPERS = [(*xy(CAMP[0] + cs, CAMP[1] + cd), H(CAMP[0] + cs, CAMP[1] + cd)) for cs, cd in ((-3.0, -2.0), (2.5, -3.5), (7.0, -6.0), (-8.0, -5.0))]
 
 
 # ------------------------------------------------------------------ the white 4x4 on the beach
