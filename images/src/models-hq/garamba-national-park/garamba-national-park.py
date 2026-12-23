@@ -95,9 +95,9 @@ class Track:
 
 # ------------------------------------------------------------------ the ground: the savanna, the inselberg, the track, the river
 land = Land(grass=('#97994b', '#a2a253'), earth='#8a6e4c')
-mountain(land, (-0.66, 0.6), 0.4, 0.3, seed=3, snowline=5.0, ribs=5, rock=('#8f877b', '#9e9688'), scree='#a69d8d')
+mountain(land, (-0.66, 0.6), 0.4, 0.42, seed=3, snowline=5.0, ribs=5, rock=('#736b60', '#7f776b'), scree='#8c8374')
 land.add(Track(land, TRACK_LINE, 0.04))
-riv = meander_river(land, RIVER, width=0.13, level=LEVEL, wiggle=0.6, seed=5, bar='sand', reeds=240, riffles=1, colour='#6a7d58', reed_h=0.075)
+riv = meander_river(land, RIVER, width=0.15, level=LEVEL, wiggle=0.6, seed=5, bar='sand', reeds=240, riffles=1, colour='#5b7f86', reed_h=0.075)
 land.build()
 K = Kit(PL)
 
@@ -205,11 +205,11 @@ def hippo(x0, y0, a, s):
     def b(u, v, w, r, size=(1.0, 1.0, 1.0)):
         x, y = local(x0, y0, a, u * s, v * s)
         ball(HIPPO, x, y, zw + w * s, r * s, size, a)
-    b(0.0, 0.0, -0.25, 0.8, (1.6, 1.05, 0.6))
-    b(1.25, 0.0, -0.15, 0.48, (1.3, 0.95, 0.55))
+    b(0.0, 0.0, -0.1, 0.8, (1.6, 1.05, 0.6))
+    b(1.25, 0.0, 0.0, 0.48, (1.3, 0.95, 0.55))
     for v in (-1.0, 1.0):
-        b(1.05, 0.2 * v, 0.2, 0.12)
-        b(0.95, 0.28 * v, 0.32, 0.07, (0.7, 0.7, 1.2))
+        b(1.05, 0.2 * v, 0.32, 0.12)
+        b(0.95, 0.28 * v, 0.45, 0.07, (0.7, 0.7, 1.2))
 
 
 def kob(x0, y0, a, s, graze):
@@ -252,7 +252,7 @@ TREE = (0.95, -0.42)
 GIRAFFES = [(0.86, -0.48, 0.59, 0.0), (1.06, -0.33, 3.83, 0.4), (0.98, -0.56, 1.78, 0.0)]   # round the acacia, facing into its crown
 KOBS = [(-0.62 + 0.22 * math.cos(2.4 * k) + rng.uniform(-0.04, 0.04), -0.5 + 0.12 * math.sin(2.4 * k) + rng.uniform(-0.03, 0.03)) for k in range(7)]
 CRUISER_AT = (-0.05, -0.93)
-ACACIAS = [(-1.1, -0.35, 5.0, 2.6), (0.45, -0.62, 4.6, 2.3), (1.25, 0.65, 5.2, 2.6), (-0.25, 0.75, 4.8, 2.4)]
+ACACIAS = [(-1.1, -0.35, 5.0, 2.6), (0.45, -0.62, 4.6, 2.3), (1.05, 0.6, 5.2, 2.6), (-0.25, 0.75, 4.8, 2.4)]
 for (tx, ty), tr in [(e, 0.16) for e in ELES] + [(TREE, 0.18), (CRUISER_AT, 0.16)] + [((g[0], g[1]), 0.1) for g in GIRAFFES] + [(k, 0.06) for k in KOBS]:
     land.occupy(tx, ty, tr)
 for tx, ty, h, r in ACACIAS:
@@ -268,7 +268,7 @@ def far_bank(x, y):
 wood(land, far_bank, kind='broadleaf', size=0.08, cap=90, seed=12, density=0.9, gaps=0.35)
 wood(land, (1.15, -0.05, 0.2), kind='broadleaf', size=0.07, cap=8, seed=13)
 wood(land, (-1.2, 0.3, 0.18), kind='broadleaf', size=0.07, cap=7, seed=14)
-grass_drifts(land, None, size=0.05, cap=700, seed=15, density=1.8, colours=('#c2a95d', '#b09a52', '#9c9b4f'))
+grass_drifts(land, None, size=0.05, cap=600, seed=15, density=1.1, colours=('#c2a95d', '#b09a52', '#9c9b4f'))
 
 # ------------------------------------------------------------------ the animals, the acacias
 for x, y in ELES[:2]:

@@ -14,6 +14,7 @@ from hq import *
 from parts import *
 from scenery import *
 import scenery as sc
+import hq
 from mathutils import Quaternion
 
 setup(base=False)
@@ -157,9 +158,7 @@ def whale(x0, y0, a, length, top, rise=0.0):
         ball(WHALE, *local(x0, y0, a, u * length, 0.0), zc, r, size, a)
     for k in range(5):
         u = -0.12 - 0.06 * k
-        r = rm * 0.18
-        zc = ZW + top - rm * (0.9 - 0.5 * k / 4) - 0.9 * abs(u) ** 1.6 * length * 0.25 + 0.75 * rm * (0.9 - 0.5 * k / 4)
-        ball(WHALE, *local(x0, y0, a, u * length, 0.0), zc, r, (1.0, 1.0, 0.7), a)
+        ball(WHALE, *local(x0, y0, a, u * length, 0.0), ZW + top - 0.225 * abs(u) ** 1.6 * length - 0.05, 0.18 * rm, (1.0, 1.0, 0.7), a)
 
 
 def spyhop(x0, y0, a, length, out):
@@ -233,7 +232,7 @@ for (px, py, pa, n) in ((7.5, -9.0, math.radians(150.0), 6), (-13.0, 1.0, math.r
     for k in range(n):
         SPOTS.append(seat(-1.9 + 4.2 * (k // 2) / max(1, (n - 1) // 2), 0.45 if k % 2 else -0.45) + (ZW - 0.6,))
     SPOTS.append(seat(-2.9, 0.0) + (ZW - 0.1,))
-for (px, py) in ((15.0, 1.5), (18.5, 2.5)):
+for px in (15.0, 18.5):
     sy = shore(px) + 1.2
     panga(px, sy, math.radians(95.0), gz(px, sy, 2.0) - 0.2)
     land.occupy(px * S, (sy + 1.0) * S, 5.0 * S)
@@ -272,10 +271,9 @@ SPOTS += [(12.0, shore(12.0) + 1.5, gz(12.0, shore(12.0) + 1.5)), (20.5, shore(2
 
 # ------------------------------------------------------------------ cardón cacti, desert scrub, mangroves along the left shore
 for k in range(9):
-    for tries in range(60):
+    x, y = rng.uniform(-30.0, 30.0), rng.uniform(10.0, 34.0)
+    while not (y - shore(x) > 7.0 and PL.r(x, y) < PL.reach - 4.0 and land.clear(x * S, y * S, 1.5 * S)):
         x, y = rng.uniform(-30.0, 30.0), rng.uniform(10.0, 34.0)
-        if y - shore(x) > 7.0 and PL.r(x, y) < PL.reach - 4.0 and land.clear(x * S, y * S, 1.5 * S):
-            break
     z0 = gz(x, y, 0.6)
     h = rng.uniform(5.5, 8.0)
     tube(f'cardon{k}', CACTUS, [PL.p(x, y, z0 - 0.3), PL.p(x, y, z0 + h)], 0.42 * S)

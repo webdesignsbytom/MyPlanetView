@@ -15,7 +15,7 @@ from scenery import wood
 
 setup()
 rng = random.Random(1958)
-PL = Plan(0.05, origin=(-1.5, -2.0))
+PL = Plan(0.058, origin=(1.5, -2.0))
 S = PL.S
 M['dcGrass'] = material('dcGrass', '#7aa34c', 0.9, vary='#6c9644', vary_scale=6, bump=0.3, bump_scale=400)
 bpy.data.objects['turf'].data.materials[0] = M['dcGrass']   # hq.py paints the rim as the ground meeting it
@@ -101,7 +101,7 @@ for i in range(10):
 K.box('path', -3.0, Y0 - 2.2, 3.0, Y0 - 0.05, -0.2, 0.18)                                                         # the step at the door
 
 # ------------------------------------------------------------------ the bell tower of pierced brickwork
-TX, TY, TR, NC, NB = -12.5, -20.0, 1.7, 30, 14
+TX, TY, TR, NC, NB = -11.5, -19.5, 1.7, 30, 14
 K.box('brickDark', TX - 2.0, TY - 2.0, TX + 2.0, TY + 2.0, -0.2, 0.25)
 lathe('dcTowerFoot', M['dcBrick'], [(TR * S, 0.0), (TR * S, 1.2 * S), ((TR - 0.3) * S, 1.2 * S), ((TR - 0.3) * S, 0.0)], PL.p(TX, TY, 0.2), segs=40)
 for c in range(NC):
@@ -119,20 +119,20 @@ tube('dcStairPost', M['dcBrickDark'], [PL.p(TX, TY, 0.2), PL.p(TX, TY, ZTT)], 0.
 K.blob('bell', TX, TY, ZTT - 1.6, 0.45, 1.2)
 
 # ------------------------------------------------------------------ the lawn, the path, the street, trees, people
-slab('dcPath', M['dcPath'], [PL.xy(x, y) for x, y in ((-1.6, -26.6), (1.6, -26.6), (1.6, Y0 - 2.2), (-1.6, Y0 - 2.2))], G - 0.002, G + 0.0015, margin=0.006, ground=False)
+slab('dcPath', M['dcPath'], [PL.xy(x, y) for x, y in ((-1.6, -23.0), (1.6, -23.0), (1.6, Y0 - 2.2), (-1.6, Y0 - 2.2))], G - 0.002, G + 0.0015, margin=0.006, ground=False)
 slab('dcPath2', M['dcPath'], [PL.xy(x, y) for x, y in ((TX + 1.8, -22.0), (-1.4, -22.0), (-1.4, -20.6), (TX + 1.8, -20.6))], G - 0.002, G + 0.0015, margin=0.006, ground=False)
-slab('dcStreet', M['dcStreet'], [PL.xy(x, y) for x, y in ((-60.0, -31.0), (60.0, -31.0), (60.0, -26.6), (-60.0, -26.6))], G - 0.003, G, margin=0.006, ground=False)
+slab('dcStreet', M['dcStreet'], [PL.xy(x, y) for x, y in ((-60.0, -27.4), (60.0, -27.4), (60.0, -23.0), (-60.0, -23.0))], G - 0.003, G, margin=0.006, ground=False)
 
 
 def keep_clear(x, y, r):
     xm, ym = x / S + PL.ox, y / S + PL.oy
     m = r / S + 1.2
-    return (-HW - 1.0 - m < xm < HW + 1.0 + m and Y0 - 3.0 - m < ym < Y1 + 1.0 + m) or ym < -25.0 + m or math.hypot(xm - TX, ym - TY) < 3.0 + m or (abs(xm) < 2.5 + m and ym < Y0)
+    return (-HW - 1.0 - m < xm < HW + 1.0 + m and Y0 - 3.0 - m < ym < Y1 + 1.0 + m) or ym < -22.5 + m or math.hypot(xm - TX, ym - TY) < 3.0 + m or (abs(xm) < 2.5 + m and ym < Y0)
 
 
 wood(area=[(-1.5, -0.2), (1.5, -0.2), (1.5, 1.5), (-1.5, 1.5)], kind='broadleaf', size=0.13, cap=40, seed=19, avoid=keep_clear, gaps=0.3)
 wood(area=(1.15, -0.55, 0.35), kind='broadleaf', size=0.12, cap=8, seed=20, avoid=keep_clear)
-K.people([(0.6, -20.0), (-0.8, -22.5), (1.0, -24.5), (-9.5, -21.5), (4.5, -19.0), (-3.0, -18.5), (8.0, -29.0)], PL.people_scale(exaggerate=1.5), seed=1958)
+K.people([(0.6, -20.0), (-0.8, -22.5), (1.0, -21.4), (-8.5, -21.0), (4.5, -19.0), (-3.0, -18.5), (7.0, -25.2)], PL.people_scale(exaggerate=1.5), seed=1958)
 
 K.build({'brick': M['dcBrick'], 'brickDark': M['dcBrickDark'], 'onyx': M['dcOnyx'], 'door': M['dcDoor'], 'path': M['dcPath'], 'bell': M['bronze']})
 

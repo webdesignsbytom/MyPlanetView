@@ -124,7 +124,7 @@ gx = np.linspace(-GR, GR, GN)
 X, Y = np.meshgrid(gx, gx)
 RR = np.hypot(X, Y)
 n1, n2, n3 = fbm(X, Y, 8.0, 21), fbm(X, Y, 2.0, 22), fbm(X, Y, 18.0, 23)
-BANKY = -13.0 + 3.0 * np.sin(X / 14.0 + 0.6) + 1.6 * np.sin(X / 6.3) + 2.0 * (fbm(X, 0.37 * X, 9.0, 24) - 0.5)
+BANKY = -17.0 + 3.0 * np.sin(X / 14.0 + 0.6) + 1.6 * np.sin(X / 6.3) + 2.0 * (fbm(X, 0.37 * X, 9.0, 24) - 0.5)
 ABOVE = Y - BANKY                                                                     # metres up the bank from the waterline
 LANDH = PLAT * smooth((ABOVE - 0.6) / 7.0) * smooth((REACH - 2.5 - RR) / 6.0)
 HG = np.where(ABOVE < 0.0, WZ, WZ + (LANDH - WZ) * smooth(ABOVE / 1.2))
@@ -167,15 +167,15 @@ def ground_picture():
     fill(img, (RD >= 3.0) & (RD < 3.5), '#a7a091')
     fill(img, RLD < 1.4, '#857766')                                                   # the siding's ballast
     fill(img, (RLD > 0.45) & (RLD < 0.62), '#4d4842')                                 # its rails
-    fill(img, ABOVE < 0.0, '#7b7f62')                                                 # the river, brown-green
-    fill(img, (ABOVE < 0.0) & (n3 > 0.55), '#83866a')
+    river = (rgb('#6c8277') * (0.94 + 0.1 * n1)[..., None] + (rgb('#7d8c7c') - rgb('#6c8277')) * smooth((n3 - 0.4) / 0.4)[..., None])
+    img[ABOVE < 0.0] = river[ABOVE < 0.0]                                             # the river, brown-green, its tones drifting
     rim = (RR > REACH - 2.6) & (ABOVE >= 0.0)
     img[rim] = lawn[rim]                                                              # only grass or water at the rim
     return img
 
 
 M['fbGround'] = picture('fbGround', ground_picture(), 2 * GR)
-M['fbWater'] = material('fbWater', '#7b7f62', 0.4, vary='#83866a', vary_scale=10)
+M['fbWater'] = material('fbWater', '#6c8277', 0.45, vary='#7a8a7b', vary_scale=10)
 land = ground_tile(lambda x, y: hg(x / S, y / S) * S, [M['fbGround'], M['fbWater']],
                    lambda z, nz, x, y: 1 if z / S < WZ + 0.02 else 0, rings=320, segs=960)
 BEFORE = set(bpy.data.objects)
@@ -189,6 +189,7 @@ M['fbWhite'] = material('fbWhite', '#f3f1ea', 0.5)
 M['fbHouse'] = material('fbHouse', '#e9e1cf', 0.8, vary='#ddd3bd', vary_scale=20)
 M['fbTimber'] = material('fbTimber', '#7a6148', 0.85, vary='#6a523b', vary_scale=30, bump=0.2)
 M['fbDark'] = material('fbDark', '#2f2c2a', 0.9)
+M['fbHull'] = material('fbHull', '#3c4144', 0.6, vary='#454a4d', vary_scale=12)
 M['fbLeaf1'] = material('fbLeaf1', '#4f7d36', 0.85, vary='#5a8a3d', vary_scale=40, bump=0.6, bump_scale=300)
 M['fbLeaf2'] = material('fbLeaf2', '#6c9346', 0.85, vary='#779e4e', vary_scale=40, bump=0.6, bump_scale=300)
 M['fbEuca'] = material('fbEuca', '#6f8a63', 0.85, vary='#7c9670', vary_scale=40, bump=0.6, bump_scale=300)
@@ -280,32 +281,54 @@ K.box('stone', WX - 2.5, WY - 2.5, WX + 2.5, WY + 2.5, Z0 + 13.0, Z0 + 13.5)
 for f in range(3):
     K.window(WX, WY - 2.2, Z0 + 1.5 + 4.0 * f, 0.9, 2.0, 0.0, -1.0, frame='white', glass='dark', sill=True)
 cylinder('waterTank', M['fbRust'], 3.4 * S, 4.2 * S, PL.p(WX, WY, Z0 + 13.5).to_tuple(), segs=32)
-lathe('waterTankLid', M['fbRust'], [(3.5 * S, 0.0), (0.4 * S, 1.2 * S), (0.0, 1.25 * S)], PL.p(WX, WY, Z0 + 17.7).to_tuple(), segs=32)
+lathe('waterTankLid', M['fbRust'], [(3.5 * S, 0.0), (3.0 * S, 0.65 * S), (1.8 * S, 1.05 * S), (0.0, 1.2 * S)], PL.p(WX, WY, Z0 + 17.7).to_tuple(), segs=32, smooth=True)
 # the pier, its rails, shed and crane
 PY0, PY1, PXL, PXR = -9.0, -47.0, -9.6, -4.4
 DZ = 1.0
 K.box('timber', PXL, PY1 + 6.0, PXR, PY0, DZ - 0.35, DZ)
-K.box('timber', -17.0, PY1, 4.0, PY1 + 6.0, DZ - 0.35, DZ)
+K.box('timber', -19.0, PY1, PXR, PY1 + 6.0, DZ - 0.35, DZ)                          # its head
 for y in np.arange(PY0 - 2.0, PY1 + 6.0, -4.0):
     for x in (PXL + 0.4, PXR - 0.4):
         cylinder(f'pile{x:.0f}_{y:.0f}', M['fbTimber'], 0.28 * S, (DZ - WZ + 1.0) * S, PL.p(x, y, WZ - 1.0).to_tuple(), segs=8)
-for x in np.arange(-16.0, 4.0, 3.6):
+for x in np.arange(-18.4, -4.4, 3.4):
     for y in (PY1 + 0.5, PY1 + 5.5):
         cylinder(f'pileHead{x:.0f}_{y:.0f}', M['fbTimber'], 0.3 * S, (DZ - WZ + 1.0) * S, PL.p(x, y, WZ - 1.0).to_tuple(), segs=8)
 for x in (-7.75, -6.25):                                                              # the rails out along it
     K.box('steel', x - 0.06, PY1 + 2.5, x + 0.06, PY0 + 3.0, DZ, DZ + 0.12)
-for k, x in enumerate((-15.5, -12.5, -0.5, 2.5)):                                     # bollards
-    cylinder(f'bollard{k}', M['fbSteel'], 0.22 * S, 0.5 * S, PL.p(x, PY1 + 0.6, DZ).to_tuple(), segs=10)
-K.box('tin', -3.0, PY1 + 1.0, 3.2, PY1 + 5.4, DZ, DZ + 3.4)
-K.prism_y('rust', PY1 + 0.6, PY1 + 5.8, [(-3.4, DZ + 3.4), (3.6, DZ + 3.4), (0.1, DZ + 4.8)])
-K.window(0.1, PY1 + 1.0, DZ, 2.4, 2.6, 0.0, -1.0, frame='white', glass='dark', sill=False, bars=False)
-K.box('rust', -14.2, PY1 + 2.0, -11.8, PY1 + 4.4, DZ, DZ + 1.4)                       # the crane: its base, cab and jib
-K.box('rust', -14.6, PY1 + 1.7, -11.4, PY1 + 4.7, DZ + 1.4, DZ + 3.6)
-K.box('dark', -14.65, PY1 + 2.3, -12.6, PY1 + 4.1, DZ + 2.3, DZ + 3.3)
-tube('craneJib', M['fbRust'], [PL.p(-12.4, PY1 + 3.2, DZ + 3.0), PL.p(-7.0, PY1 - 2.5, DZ + 11.0)], 0.32 * S)
-tube('craneTie', M['fbSteel'], [PL.p(-13.0, PY1 + 3.2, DZ + 4.6), PL.p(-7.0, PY1 - 2.5, DZ + 11.0)], 0.06 * S)
-tube('craneRope', M['fbSteel'], [PL.p(-7.0, PY1 - 2.5, DZ + 11.0), PL.p(-7.0, PY1 - 2.5, DZ + 4.0)], 0.04 * S)
-K.box('rust', -14.2, PY1 + 3.0, -13.4, PY1 + 3.6, DZ + 3.6, DZ + 4.8)
+for k, (x, y) in enumerate(((-18.2, PY1 + 0.6), (-14.0, PY1 + 0.6), (-4.9, -40.0), (-4.9, -26.0))):   # bollards
+    cylinder(f'bollard{k}', M['fbSteel'], 0.22 * S, 0.5 * S, PL.p(x, y, DZ).to_tuple(), segs=10)
+K.box('tin', -12.8, PY1 + 1.0, -9.9, PY1 + 5.4, DZ, DZ + 3.2)                          # the shed
+K.prism_y('rust', PY1 + 0.6, PY1 + 5.8, [(-13.1, DZ + 3.2), (-9.6, DZ + 3.2), (-11.35, DZ + 4.3)])
+K.window(-11.35, PY1 + 1.0, DZ, 1.6, 2.4, 0.0, -1.0, frame='white', glass='dark', sill=False, bars=False)
+K.box('rust', -18.2, PY1 + 2.0, -15.8, PY1 + 4.4, DZ, DZ + 1.4)                       # the crane: its base, cab and jib
+K.box('rust', -18.6, PY1 + 1.7, -15.4, PY1 + 4.7, DZ + 1.4, DZ + 3.6)
+K.box('dark', -18.65, PY1 + 2.3, -16.6, PY1 + 4.1, DZ + 2.3, DZ + 3.3)
+K.box('rust', -18.2, PY1 + 3.0, -17.4, PY1 + 3.6, DZ + 3.6, DZ + 4.8)
+JIB = PL.p(-1.0, -40.0, DZ + 10.5)
+tube('craneJib', M['fbRust'], [PL.p(-16.4, PY1 + 3.2, DZ + 3.0), JIB], 0.32 * S)
+tube('craneTie', M['fbSteel'], [PL.p(-17.0, PY1 + 3.2, DZ + 4.6), JIB], 0.06 * S)
+tube('craneRope', M['fbSteel'], [JIB, PL.p(-1.0, -40.0, DZ + 4.0)], 0.04 * S)
+# a steamer moored alongside the pier, loading
+HULL = [(0.5 + 3.3 * math.cos(math.pi * j / 8), -22.5 + 1.2 * math.sin(math.pi * j / 8)) for j in range(9)]
+HULL += [(-2.8, -38.0), (-1.8, -41.5), (0.5, -44.0), (2.8, -41.5), (3.8, -38.0)]
+HULL = sorted(HULL, key=lambda q: math.atan2(q[1] + 32.0, q[0] - 0.5))
+K.solid('hull', HULL, WZ - 0.8, WZ + 2.4)
+K.band('rust', HULL, WZ - 0.1, WZ + 0.45, 0.04)
+inset = [(0.5 + (x - 0.5) * 0.9, -32.0 + (y + 32.0) * 0.95) for x, y in HULL]
+K.solid('timber', inset, WZ + 2.2, WZ + 2.55)
+K.box('white', -1.6, -30.5, 2.6, -25.0, WZ + 2.5, WZ + 5.6)                           # the bridge house
+K.box('white', -1.1, -29.8, 2.1, -26.6, WZ + 5.6, WZ + 7.4)
+K.box('dark', -1.15, -29.85, 2.15, -29.5, WZ + 6.2, WZ + 7.0)
+for j in range(4):
+    K.window(-1.0 + 1.0 * j, -30.5, WZ + 3.4, 0.5, 0.6, 0.0, -1.0, frame='white', glass='dark', sill=False, bars=False)
+cylinder('funnel', M['fbDark'], 0.95 * S, 4.4 * S, PL.p(0.5, -23.6, WZ + 5.4).to_tuple(), segs=20)
+annulus('funnelBand', M['fbWhite'], 1.0 * S, 0.9 * S, PL.p(0, 0, WZ + 8.4).z, PL.p(0, 0, WZ + 9.0).z, segs=20, center=PL.xy(0.5, -23.6))
+for y in (-37.5, -20.6):                                                              # masts and derricks
+    cylinder(f'mast{y:.0f}', M['fbDark'], 0.18 * S, 9.0 * S, PL.p(0.5, y, WZ + 2.5).to_tuple(), segs=10)
+    tube(f'derrick{y:.0f}', M['fbDark'], [PL.p(0.5, y, WZ + 3.2), PL.p(-3.5, y + (2.5 if y < -30 else -2.5), WZ + 7.5)], 0.1 * S)
+for y0 in (-36.0, -33.0):                                                             # hatches
+    K.box('dark', -0.6, y0, 1.6, y0 + 2.0, WZ + 2.5, WZ + 2.9)
+
 # the siding's wagons
 for y, col in ((-20.0, 'rust'), (-29.5, 'tin')):                                    # wagons on the pier's rails
     K.turned_box(col, -7.0, y, 2.6, 7.6, DZ + 0.6, DZ + 3.2, 0.0)
@@ -408,13 +431,13 @@ for key, blobs in CROWNS.items():
         blob_cloud(key + 'Crowns', M[key], blobs, subdivisions=2)
 
 # ------------------------------------------------------------------ visitors
-SPOTS = [(-7.0, -20.0, DZ), (-6.3, -31.0, DZ), (-8.0, -38.0, DZ), (-10.0, -44.0, DZ), (-4.5, -43.5, DZ), (1.0, -42.0, DZ), (-20.0, -2.5, hg(-20.0, -2.5)),
+SPOTS = [(-7.0, -20.0, DZ), (-6.3, -31.0, DZ), (-8.0, -38.0, DZ), (-10.0, -44.0, DZ), (-5.2, -44.5, DZ), (-14.5, -43.0, DZ), (1.0, -34.6, WZ + 2.55), (2.6, -38.0, WZ + 2.55), (-20.0, -2.5, hg(-20.0, -2.5)),
          (-17.0, -6.5, hg(-17.0, -6.5)), (-2.0, -0.5, hg(-2.0, -0.5)), (6.0, -1.0, hg(6.0, -1.0)), (14.0, 0.0, hg(14.0, 0.0)), (-12.0, 0.2, hg(-12.0, 0.2)),
          (19.0, 2.0, hg(19.0, 2.0)), (-30.0, 6.0, hg(-30.0, 6.0)), (-44.0, 7.5, hg(-44.0, 7.5)), (30.0, 22.0, hg(30.0, 22.0)), (36.0, 21.5, hg(36.0, 21.5)),
          (-26.0, -3.0, hg(-26.0, -3.0)), (2.0, -5.5, hg(2.0, -5.5))]
 K.people(SPOTS, PL.people_scale(exaggerate=1.5), seed=1865)
 K.build({'brick': M['fbBrick'], 'stone': M['fbStone'], 'tin': M['fbTin'], 'rust': M['fbRust'], 'steel': M['fbSteel'], 'white': M['fbWhite'], 'house': M['fbHouse'],
-         'timber': M['fbTimber'], 'dark': M['fbDark'], 'glass': M['window'], 'trunk': M['trunk']}, name='anglo')
+         'timber': M['fbTimber'], 'dark': M['fbDark'], 'glass': M['window'], 'trunk': M['trunk'], 'hull': M['fbHull']}, name='anglo')
 
 # turned so the works' river front looks at the camera
 R = Matrix.Rotation(math.radians(-32.0), 4, 'Z')

@@ -34,7 +34,7 @@ def seg_d(px, py, ax, ay, bx, by):
 
 # ------------------------------------------------------------------ the plan (tile units)
 ARCH = ((-0.98, 0.02), (-0.42, 0.22))             # the arch's two feet
-BUTTE = (0.78, 0.7, 0.36, 0.42)                   # the butte: centre, radius, height
+BUTTE = (0.62, 0.64, 0.3, 0.4)                   # the butte: centre, radius, height
 OUED = [(-1.55, -0.62), (-1.0, -0.5), (-0.45, -0.72), (0.1, -0.58), (0.55, -0.8), (1.05, -0.62), (1.55, -0.78)]
 CLUSTERS = [((-0.25, 0.78), 0.34, 9), ((0.15, 0.05), 0.3, 8), ((-0.95, 0.62), 0.26, 6), ((0.95, -0.15), 0.25, 6), ((-1.1, -0.65), 0.18, 3)]
 
@@ -210,7 +210,7 @@ for (gx, gy), spread, count in CLUSTERS:          # the stone forest: towers in 
         x, y = gx + d * math.cos(a), gy + d * math.sin(a)
         r = rng.uniform(0.045, 0.11) * (1.2 - 0.4 * d / spread)
         h = r * rng.uniform(2.2, 4.2) * (1.15 - 0.3 * d / spread)
-        if math.hypot(x, y) + r * 1.6 > 1.36 or oued_d(x, y) < r + 0.07:
+        if math.hypot(x, y) + r * 2.0 > 1.36 or oued_d(x, y) < r + 0.07:
             continue
         if any(math.hypot(x - px, y - py) < 0.85 * (r * 1.3 + pr) for px, py, pr in placed):
             continue

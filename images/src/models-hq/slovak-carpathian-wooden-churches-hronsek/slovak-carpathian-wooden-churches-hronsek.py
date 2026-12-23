@@ -17,7 +17,7 @@ from hq import wood_material
 
 setup()
 rng = random.Random(1726)
-PL = Plan(0.055, origin=(-1.5, 3.3))
+PL = Plan(0.065, origin=(-1.5, 3.3))
 S = PL.S
 M['hrGrass'] = material('hrGrass', '#7ea64e', 0.9, vary='#6f9645', vary_scale=6, bump=0.3, bump_scale=400)
 bpy.data.objects['turf'].data.materials[0] = M['hrGrass']
@@ -70,8 +70,9 @@ for z, h in ROWS:
     for y in (-6.6, 6.6):                             # along the short arm's sides
         framed(-SX, y, -1.0, 0.0, z, 0.8, h)
         framed(SX, y, 1.0, 0.0, z, 0.8, h)
-    for y in (-3.1, 3.1):                             # the long arm's ends, either side of their doors
+    for y in (-2.0, 2.0):                             # the west end
         framed(-LX, y, -1.0, 0.0, z, 0.8, h)
+    for y in (-3.1, 3.1):                             # the east end, either side of its door
         framed(LX, y, 1.0, 0.0, z, 0.8, h)
     framed(-2.0, SY, 0.0, 1.0, z, 0.8, h)             # the north end
     framed(2.0, SY, 0.0, 1.0, z, 0.8, h)
@@ -98,7 +99,6 @@ def door(x, y, nx, ny, w=1.6, h=2.3):
 
 
 door(0.0, -SY, 0.0, -1.0)                             # the main door, to the gate
-door(-LX, 0.0, -1.0, 0.0)
 door(LX, 0.0, 1.0, 0.0)
 
 # ------------------------------------------------------------------ the great roof: each arm hipped at its end, the two crossing at one ridge
@@ -114,7 +114,7 @@ cross(RL, 0.0, ZE + RISE, along_x=True, name='crossE')
 cross(0.0, -RS, ZE + RISE, along_x=False, name='crossS')
 
 # ------------------------------------------------------------------ the belfry apart: log walls, the overhanging belfry, the tented roof, needle and cross
-BX, BY = -19.5, -2.0
+BX, BY = -17.0, -3.5
 TB, TT, ZT = 2.5, 2.0, 9.0                            # its half-width at the ground and at the top of the walls, their top
 bm = K.bm('log')
 sq = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
@@ -142,7 +142,7 @@ K.box('iron', BX - 0.06, BY - 0.06, BX + 0.06, BY + 0.06, ZB1 + 6.6, ZB1 + 8.0)
 K.box('iron', BX - 0.06, BY - 0.42, BX + 0.06, BY + 0.42, ZB1 + 7.4, ZB1 + 7.52)
 
 # ------------------------------------------------------------------ the churchyard: its whitewashed wall with a shingle coping, the gate, the gravel path
-WR, WN = 21.5, 72                                      # the wall's radius about the tile's middle, its segments
+WR, WN = 21.0, 72                                      # the wall's radius about the tile's middle, its segments
 GA = math.atan2(-SY - PL.oy, -PL.ox)                   # the gate, on the line from the middle to the main door
 WALL = [(PL.ox + WR * math.cos(GA + 2 * math.pi * k / WN), PL.oy + WR * math.sin(GA + 2 * math.pi * k / WN)) for k in range(WN)]
 bmw, bmr = K.bm('lime'), K.bm('shingle')
@@ -160,23 +160,22 @@ for k in (1, WN - 1):                                  # the gate piers either s
     K.hip('shingle', px - 0.45, py - 0.45, px + 0.45, py + 0.45, 2.1, 0.55, over=0.12)
 slab('hrPath', M['hrPath'], [PL.xy(x, y) for x, y in ((GX - 1.1, GY - 1.0), (GX + 1.1, GY - 1.0), (1.1, -SY - 2.6), (-1.1, -SY - 2.6))], G - 0.002, G + 0.002, margin=0.006, ground=False)
 slab('hrApron', M['hrPath'], [PL.xy(x, y) for x, y in ((-2.6, -SY - 2.7), (2.6, -SY - 2.7), (2.6, -SY - 0.2), (-2.6, -SY - 0.2))], G - 0.002, G + 0.002, margin=0.006, ground=False)
-slab('hrBelfryPath', M['hrPath'], [PL.xy(x, y) for x, y in ((BX + TB, BY - 0.8), (-LX - 2.7, -0.8), (-LX - 2.7, 0.8), (BX + TB, BY + 0.8))], G - 0.002, G + 0.002, margin=0.006, ground=False)
 
 # ------------------------------------------------------------------ the four great lime trees: broad domed crowns on stout trunks
-LIMES = [(-7.6, 14.2, 5.6, 17.0), (8.5, 13.6, 6.0, 18.0), (17.0, -4.0, 5.0, 15.5), (-18.4, 9.6, 5.2, 16.0)]
+LIMES = [(-5.0, 15.5, 6.5, 15.5), (7.0, 15.0, 6.8, 16.5), (14.0, 7.0, 5.5, 14.0), (-15.0, 10.5, 5.8, 14.5)]
 for k, (tx, ty, cr, top) in enumerate(LIMES):
-    cylinder(f'limeTrunk{k}', M['hrBark'], 0.55 * S, (top * 0.45) * S, PL.p(tx, ty, -0.2), segs=14, r2=0.38 * S)
-    blobs = [(PL.p(tx, ty, top - cr * 0.95), cr * 0.85 * S, 0.88)]
-    for j in range(7):                                 # lobes round the crown, so it is a lime's dome and not a ball
-        a = 2 * math.pi * j / 7 + rng.uniform(-0.3, 0.3)
-        rr = cr * rng.uniform(0.45, 0.6)
-        blobs.append((PL.p(tx + rr * math.cos(a), ty + rr * math.sin(a), top - cr * rng.uniform(0.9, 1.35)), cr * rng.uniform(0.48, 0.62) * S, 0.85))
-    blobs.append((PL.p(tx + rng.uniform(-0.8, 0.8), ty + rng.uniform(-0.8, 0.8), top - cr * 0.55), cr * 0.55 * S, 0.8))
-    blob_cloud(f'limeCrown{k}', LEAVES[k % 2], blobs, 2)
+    zc = top - 0.8 * cr                                # the crown's middle: a broad dome low on the trunk
+    cylinder(f'limeTrunk{k}', M['hrBark'], 0.6 * S, (zc + 0.2) * S, PL.p(tx, ty, -0.2), segs=14, r2=0.4 * S)
+    blobs = [(PL.p(tx, ty, zc), cr * S, 0.85)]
+    for j in range(4):                                 # a few big lobes, so it is a lime's uneven dome
+        a = 2 * math.pi * j / 4 + rng.uniform(-0.4, 0.4)
+        blobs.append((PL.p(tx + 0.42 * cr * math.cos(a), ty + 0.42 * cr * math.sin(a), zc - cr * rng.uniform(0.0, 0.2)), cr * rng.uniform(0.62, 0.72) * S, 0.8))
+    blobs.append((PL.p(tx + rng.uniform(-1.0, 1.0), ty + rng.uniform(-1.0, 1.0), zc + 0.35 * cr), 0.6 * cr * S, 0.85))
+    blob_cloud(f'limeCrown{k}', LEAVES[k % 2], blobs, 3)
 
 # ------------------------------------------------------------------ people
 K.people([(GX + 0.4, GY + 1.6), (GX - 0.5, GY + 2.4), (0.3, -SY - 4.6), (-0.6, -SY - 6.2), (1.4, -SY - 2.1), (-1.5, -SY - 1.9),
-          (-14.5, -0.4), (-16.0, 0.6), (8.0, -7.5), (9.0, -8.3), (-9.5, -7.2), (13.5, 6.5), (-5.5, 10.5), (6.0, -14.0)],
+          (-13.5, -4.5), (-13.0, -2.0), (8.0, -7.5), (9.0, -8.3), (-9.5, -7.2), (12.5, -6.5), (-5.5, 10.5), (6.0, -14.0)],
          PL.people_scale(1.5), seed=1726)
 
 K.build({'log': M['hrLog'], 'shingle': M['hrShingle'], 'boards': M['hrBoards'], 'stone': M['hrStone'], 'wood': M['hrWood'],

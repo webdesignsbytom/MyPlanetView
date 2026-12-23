@@ -67,11 +67,11 @@ class Volcano:
         else:
             z = rim * ((1.0 - t) / (1.0 - TC)) ** 1.75 + 0.012 * H * (1.0 - sst(TC, TC + 0.04, t))
         # gullies from the summit down, wandering and branching lower down, never even stripes
-        thw = th + 0.13 * nz(rho * 6.0, th * 2.0, 7.7) + 0.05 * nz(rho * 18.0, th * 5.0, 8.1)
-        amp = 0.6 + 0.8 * sst(-0.3, 0.4, nz(c * 2.2, s * 2.2, 9.3))
-        g1 = (1.0 - abs(math.sin(thw * 12.0))) ** 3
-        g2 = (1.0 - abs(math.sin(thw * 23.0 + 1.3))) ** 3 * sst(0.4, 0.6, t)
-        gully = max(g1, 0.7 * g2) * amp
+        thw = th + 0.22 * nz(rho * 5.0, th * 1.5, 7.7) + 0.07 * nz(rho * 16.0, th * 4.0, 8.1)
+        amp = sst(-0.45, 0.35, nz(c * 4.5, s * 4.5, 9.3)) * (0.5 + 0.5 * sst(-0.2, 0.5, nz(rho * 4.0, th * 3.0, 9.9)))   # each gully its own depth, some fading out
+        g1 = (1.0 - abs(math.sin(thw * 7.0))) ** 4
+        g2 = (1.0 - abs(math.sin(thw * 15.0 + 1.3))) ** 4 * sst(0.45, 0.65, t)
+        gully = max(g1, 0.6 * g2) * amp
         z -= H * 0.05 * gully * sst(TC + 0.02, 0.3, t) * (1.0 - sst(0.7, 1.0, t))
         # the ravine: a V notch down the south-east flank, curving as it falls
         d = math.atan2(math.sin(th - THR - 0.3 * (t - 0.4)), math.cos(th - THR - 0.3 * (t - 0.4))) * rho
@@ -98,10 +98,10 @@ class Volcano:
             return self.i_lava
         streak = nz(math.atan2(y - CY, x - CX) * 9.0, rel * 2.0, 6.6)                      # tones running downhill
         if rel > 0.84 + 0.04 * streak:
-            return self.i_ash if gully > 0.45 else self.i_ashsnow
+            return self.i_ash if gully > 0.6 else self.i_ashsnow
         sl = 0.5 + 0.07 * nz(x * 4.0, y * 4.0, 2.2) + 0.03 * nz(x * 14.0, y * 14.0, 2.9)
         if rel > sl:
-            if gully > 0.4 or nzv < 0.5:
+            if gully > 0.55 or nzv < 0.45:
                 return self.i_ash
             return self.i_snow
         if nzv < 0.55:
@@ -124,7 +124,7 @@ land.build(rings=340, segs=1100)
 wood(land, (0.95, -0.55, 0.5), kind='broadleaf', size=0.04, seed=4, cap=150)
 wood(land, (-1.05, -0.1, 0.38), kind='broadleaf', size=0.038, seed=6, cap=90)
 wood(land, (0.2, -1.2, 0.3), kind='broadleaf', size=0.036, seed=11, cap=40)
-grass_drifts(land, size=0.022, cap=420, seed=8, colours=('#a39a55', '#b3a862', '#8f9147'))
+grass_drifts(land, size=0.026, cap=900, seed=8, colours=('#a39a55', '#b3a862', '#8f9147'))
 
 
 # ------------------------------------------------------------------ the plume: white steam from the crater, drifting east
@@ -163,13 +163,13 @@ def steam_mat(name, alpha, z0, z1):
 rng = random.Random(839603)
 TOP = G + H - 0.03
 PLUME = []
-for k in range(46):
-    h = 0.02 + 0.011 * k
+for k in range(30):
+    h = 0.02 + 0.016 * k
     a = rng.uniform(0.0, 2 * math.pi)
     spread = rng.uniform(0.0, 0.015 + 0.004 * k)
     PLUME.append((Vector((CX + 0.9 * h + spread * math.cos(a), CY + 0.25 * h + spread * math.sin(a), TOP + h * (1.0 - 0.35 * h))),
-                  0.035 + 0.0032 * k, 0.8))
-while len(PLUME) < 60:                            # wisps tearing off its edges
+                  0.035 + 0.0035 * k, 0.8))
+while len(PLUME) < 38:                            # wisps tearing off its edges
     h = rng.uniform(0.15, 0.48)
     a = rng.uniform(0.0, 2 * math.pi)
     spread = 0.05 + 0.08 * h
@@ -177,4 +177,5 @@ while len(PLUME) < 60:                            # wisps tearing off its edges
                   rng.uniform(0.025, 0.045), 0.7))
 blob_cloud('sgPlume', steam_mat('sgSteam', 0.85, TOP, TOP + 0.5), PLUME, subdivisions=2).visible_shadow = False
 
+bpy.context.scene.cycles.transparent_max_bounces = 48   # the plume's layers, so none goes dark
 render('sangay-national-park')

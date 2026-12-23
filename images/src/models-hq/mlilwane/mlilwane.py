@@ -69,7 +69,7 @@ def creased(mat, depth):
 
 M['mlWater'] = pool_water()
 M['mlGranite'] = creased(material('mlGranite', '#8b8882', 0.85, vary='#a18f7b', vary_scale=0.08 / S, bump=0.3, bump_scale=1.0 / S), 2.0)   # grey to warm grey
-M['mlScrub'] = material('mlScrub', '#4f6a31', 0.9, vary='#5c7437', vary_scale=0.5 / S)
+M['mlScrub'] = material('mlScrub', '#4a5a33', 0.9, vary='#556339', vary_scale=0.5 / S)
 M['mlMud'] = creased(material('mlMud', '#6e5a43', 0.55, vary='#7a6449', vary_scale=0.3 / S, coat=0.2), 0.8)
 M['mlBed'] = material('mlBed', '#4d4636', 0.9)
 M['mlPath'] = material('mlPath', '#a48a66', 0.95, vary='#97805e', vary_scale=0.3 / S)
@@ -199,7 +199,7 @@ class Valley(Land):
             return Land.pick(self, z, nzv, x, y)
         X, Y = plan_of(x, y)
         rho = dome_rho(X, Y)
-        if rho < 0.9 + 0.05 * noise.noise((X / 3.0, Y / 3.0, 4.0)):
+        if rho < 0.9 + 0.05 * noise.noise((X / 3.0, Y / 3.0, 4.0)) or (rho < 1.15 and nzv < 0.6):   # bare rock, and its steep foot
             return GRANITE
         if pool_rho(X, Y) < 1.3 and z / S < W + 0.02:
             return BED
@@ -467,7 +467,7 @@ for _ in range(20000):
     X, Y = rng.uniform(DX - DRX, DX + DRX), rng.uniform(DY - DRY, DY + DRY)
     rho = dome_rho(X, Y)
     (d1, d2, _, _), _ = noise.voronoi(Vector((X / 7.0, Y / 7.0, 0.0)))
-    if len(scrub) < 90 and 0.3 < rho < 0.88 and d2 - d1 < 0.03:
+    if len(scrub) < 54 and 0.3 < rho < 0.88 and d2 - d1 < 0.03:
         z = H(X, Y)
         for _ in range(3):
             scrub.append((PL.p(X + rng.uniform(-0.5, 0.5), Y + rng.uniform(-0.5, 0.5), z + 0.2), rng.uniform(0.4, 0.75) * S, 0.7))
