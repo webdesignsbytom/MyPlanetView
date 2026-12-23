@@ -32,8 +32,8 @@ RIAD = material('mmRiad', '#d49a6a', 0.9, vary='#c98f61', vary_scale=40, bump=0.
 RIAD2 = material('mmRiad2', '#c98a5d', 0.9, vary='#bd8054', vary_scale=40, bump=0.2, bump_scale=300)
 RIAD3 = material('mmRiad3', '#dcae84', 0.9, vary='#d1a379', vary_scale=40, bump=0.2, bump_scale=300)
 GATE = material('mmGate', '#a48d78', 0.85, vary='#97806b', vary_scale=60, bump=0.3, bump_scale=500)
-TRIM = material('mmTrim', '#cdb89a', 0.8, vary='#c2ad8f', vary_scale=60, bump=0.2, bump_scale=500)
-CARVE = material('mmCarve', '#8d7a66', 0.9, vary='#7f6d5a', vary_scale=200, bump=0.8, bump_scale=1800)   # the carved spandrels
+TRIM = material('mmTrim', '#ddd0b8', 0.8, vary='#d3c5ab', vary_scale=60, bump=0.2, bump_scale=500)
+CARVE = material('mmCarve', '#6f5e4c', 0.9, vary='#635342', vary_scale=200, bump=0.8, bump_scale=1800)   # the carved spandrels
 DARK = material('mmDark', '#2a2624', 0.9)
 GREEN = material('mmGreen', '#2f7d5a', 0.35, vary='#2a7050', vary_scale=150)
 ZELLIGE = material('mmZellige', '#e8dcc4', 0.4, vary='#d9e0d0', vary_scale=900)
@@ -70,15 +70,15 @@ for tx in TOWERS:
     out = [(tx - 3.5, -11.5), (tx + 3.5, -11.5), (tx + 3.5, WALL_Y1), (tx - 3.5, WALL_Y1)]
     K.box('ochre', tx - 3.5, -11.5, tx + 3.5, WALL_Y1, -0.3, 11.0)
     K.merlons([(x, y + (0.35 if y < -7.0 else -0.35)) for x, y in out], 11.0, closed=True, w=0.9, h=1.2, step=1.8, depth=0.6, role='ochre', caps='ochre')
-    for z in (2.0, 4.0, 6.0, 8.0, 10.0):
-        for u in (-2.4, -0.8, 0.8, 2.4):
+    for z in (3.0, 6.0, 9.0):
+        for u in (-1.6, 1.6):
             K.opening('dark', tx + u, -11.5, z, 0.3, 0.3, 0.0, -1.0, 'rect', 0.08)
 x = -WALL_X + 1.0
 while x < WALL_X - 1.0:
     if abs(x) > GATE_W + 0.4 and all(abs(x - tx) > 3.9 for tx in TOWERS):
-        for z in (1.8, 3.6, 5.4, 7.2):
+        for z in (2.6, 5.6):
             K.opening('dark', x, WALL_Y0, z, 0.3, 0.3, 0.0, -1.0, 'rect', 0.08)
-    x += 1.7
+    x += 2.4
 
 # ------------------------------------------------------------------ Bab Agnaou: the carved gate, front-on
 K.box('gate', -GATE_W, GATE_Y, GATE_W, WALL_Y0 + 0.2, -0.3, GATE_H)
@@ -104,7 +104,7 @@ def riad(x0, y0, x1, y1, h, k):
     role = ('riad', 'riad2', 'riad3')[k % 3]
     w, d = x1 - x0, y1 - y0
     out = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-    if min(w, d) >= 8.5:
+    if min(w, d) >= 6.5:
         cs = 0.21 * min(w, d)
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         K.box(role, x0, y0, x1, cy - cs, -0.2, h)
@@ -113,7 +113,7 @@ def riad(x0, y0, x1, y1, h, k):
         K.box(role, cx + cs, cy - cs, x1, cy + cs, -0.2, h)
         K.box('zellige', cx - cs, cy - cs, cx + cs, cy + cs, -0.2, 0.25)
         K.band(role, [(cx - cs, cy - cs), (cx + cs, cy - cs), (cx + cs, cy + cs), (cx - cs, cy + cs)], h - 0.1, h + 0.5, 0.3)
-        K.orange_tree(cx, cy, h=min(5.0, h - 1.0), r=1.5, name=f'mmOrange{k}')
+        K.orange_tree(cx, cy, h=h + 0.8, r=1.4, name=f'mmOrange{k}')              # its crown over the roofs
         if k % 2:
             K.band('green', [(cx - cs, cy - cs), (cx + cs, cy - cs), (cx + cs, cy + cs), (cx - cs, cy + cs)], h - 0.6, h - 0.2, 0.7)   # the green-tiled eaves round the court
     else:
@@ -137,18 +137,18 @@ def clear_of_mosque(x0, y0, x1, y1):
 
 
 k = 0
-for cx0, cx1 in ((-34.5, -25.5), (-23.0, -14.0), (-11.5, -2.5), (2.5, 11.5), (14.0, 23.0), (25.5, 34.5)):
-    for cy0, cy1 in ((-1.5, 7.5), (10.0, 19.0), (21.5, 30.5)):
+for cx0, cx1 in ((-35.5, -28.5), (-26.5, -19.5), (-17.5, -10.5), (-8.5, -1.5), (1.5, 8.5), (10.5, 17.5), (19.5, 26.5), (28.5, 35.5)):
+    for cy0, cy1 in ((-1.5, 5.5), (7.5, 14.5), (16.5, 23.5), (25.5, 32.5)):
         x0, x1, y0, y1 = cx0 + lr.uniform(0.0, 0.8), cx1 - lr.uniform(0.0, 0.8), cy0, cy1 - lr.uniform(0.0, 1.0)
-        while max(math.hypot(x, y) for x in (x0, x1) for y in (y0, y1)) > 33.0 and x1 - x0 >= 5.0 and y1 - y0 >= 5.0:
-            if y1 - y0 > 6.0:
+        while max(math.hypot(x, y) for x in (x0, x1) for y in (y0, y1)) > 33.5 and x1 - x0 >= 3.5 and y1 - y0 >= 3.5:
+            if y1 - y0 > 4.5:
                 y1 -= 1.0
             elif x0 < 0.0:
                 x0 += 1.0
             else:
                 x1 -= 1.0
-        if x1 - x0 >= 5.0 and y1 - y0 >= 5.0 and clear_of_mosque(x0, y0, x1, y1):
-            riad(x0, y0, x1, y1, lr.choice((6.5, 7.5, 8.5, 9.0)), k)
+        if x1 - x0 >= 3.5 and y1 - y0 >= 3.5 and clear_of_mosque(x0, y0, x1, y1):
+            riad(x0, y0, x1, y1, lr.choice((5.5, 6.0, 6.5, 7.5)), k)
             k += 1
 
 # ------------------------------------------------------------------ the Kasbah Mosque: its green-tiled prayer hall and small minaret

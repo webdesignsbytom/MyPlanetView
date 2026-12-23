@@ -119,6 +119,7 @@ PD = np.full(X.shape, 1e9)
 for p in PATHS:
     PD = np.minimum(PD, poly_dist(X, Y, p))
 PW = np.where(Y < -7.0, 1.0, 0.75)              # the path is wider out to the gate
+WD = poly_dist(X, Y, WALL)                      # how far from the churchyard wall
 
 
 def sample(grid, x, y):
@@ -138,6 +139,9 @@ def ground_picture():
     img[:] = rgb('#83ab4f') * (0.92 + 0.13 * n1)[..., None]                           # the meadow, two-toned
     img += (rgb('#9cbb5d') - img) * (0.5 * smooth((n3 - 0.55) / 0.15))[..., None]
     img += (rgb('#6e9547') - img) * (0.45 * smooth((n2 - 0.6) / 0.12))[..., None]
+    n4 = fbm(X, Y, 3.2, 84)
+    img += (rgb('#a6c065') - img) * (0.55 * smooth((n4 - 0.56) / 0.1))[..., None]          # the meadow's second tone, in patches
+    img += (rgb('#62893f') - img) * (0.4 * smooth((0.42 - n4) / 0.1))[..., None]
     rimg = img.copy()
     yard = (X > -11.8) & (X < 14.0) & (Y > -9.5) & (Y < 7.0)
     img[yard] += ((rgb('#79a44a') - img) * 0.35)[yard]                               # the mown churchyard
@@ -377,14 +381,21 @@ LANDS = Land(base=lambda x, y: hg(x / S, y / S) * S)
 
 def keep_clear(x, y, r):
     xm, ym, rm = x / S, y / S, r / S
-    return (-15.0 - rm < xm < 15.0 + rm and -10.4 - rm < ym < 7.2 + rm) or sample(PD, xm, ym) < 1.3 + rm
+    return (-13.2 - rm < xm < 14.6 + rm and -10.2 - rm < ym < 6.8 + rm) or sample(PD, xm, ym) < 1.3 + rm
+
+
+def keep_grass(x, y, r):
+    xm, ym, rm = x / S, y / S, r / S
+    return ((-12.9 - rm < xm < 12.4 + rm and -6.3 - rm < ym < 6.3 + rm) or sample(PD, xm, ym) < 1.2 + rm or sample(WD, xm, ym) < 0.8 + rm
+            or any(math.hypot(xm - gx_, ym - gy_) < 0.7 + rm for gx_, gy_ in GRAVES))
 
 
 WOODS = ('#4f7a34', '#5d8a3c', '#46702f')
-for k, (cx, cy, r) in enumerate(((-15.5, 9.0, 4.5), (-6.0, 13.5, 5.0), (5.0, 12.0, 4.5), (13.5, 9.5, 3.5), (-17.0, -2.5, 3.0), (16.2, 2.5, 2.2))):
-    wood(LANDS, (cx * S, cy * S, r * S), kind='broadleaf', size=1.9 * S, density=1.5, cap=90, seed=60 + k, colours=WOODS, gaps=0.05, edge=0.2, avoid=keep_clear)
-grass_drifts(LANDS, None, size=0.45 * S, density=1.4, cap=1300, seed=67, colours=('#78a042', '#8dac52', '#68903c'), avoid=keep_clear)
-SPOTS = [(-9.0, -12.0), (-9.9, -8.2), (-11.2, -6.0), (-12.9, -3.2), (-3.5, -7.7), (2.9, -7.5), (11.6, -0.8)]
+for k, (cx, cy, r) in enumerate(((-15.5, 9.0, 5.0), (-6.0, 13.5, 5.5), (5.0, 12.0, 5.0), (12.5, 10.0, 4.5), (-17.5, -2.0, 3.6), (-17.0, 3.8, 3.2), (-16.0, -6.5, 3.0),
+                                  (-12.5, -12.0, 2.4), (16.4, 1.0, 3.2))):
+    wood(LANDS, (cx * S, cy * S, r * S), kind='broadleaf', size=2.6 * S, density=1.4, cap=70, seed=60 + k, colours=WOODS, gaps=0.05, edge=0.2, avoid=keep_clear)
+grass_drifts(LANDS, None, size=0.55 * S, density=2.4, cap=2400, seed=67, colours=('#78a042', '#8dac52', '#68903c'), avoid=keep_grass)
+SPOTS = [(-10.6, -6.4), (-12.9, -3.2), (-3.5, -7.4), (11.6, -0.8)]
 K.people([(x, y, 0.0) for x, y in SPOTS], PL.people_scale(exaggerate=1.5), seed=1797)
 K.build({'wall': M['brWall'], 'shingle': M['brShingle'], 'boards': M['brBoards'], 'stone': M['brStone'], 'wood': M['brWood'], 'grave': M['brGrave'],
          'dark': M['brDark']}, name='brunary')

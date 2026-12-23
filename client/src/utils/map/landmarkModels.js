@@ -680,6 +680,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'aranjuez',
+    hq: true,
+    name: 'Aranjuez',
+    latitude: 40.0364,
+    longitude: -3.60934,
+    maps: ['ES'],
+    landmark: 'Q6057341',
+    aspect: 1.9843,
+    size: 0.55,
+    anchor: [0.5, 0.4283],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/aranjuez-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/aranjuez-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'arc-de-triomphe',
     hq: true,
     name: 'Arc de Triomphe',
@@ -1234,6 +1250,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'battir-land-of-olives-and-vines',
+    hq: true,
+    name: 'Battir: Land of Olives and Vines',
+    latitude: 31.7275,
+    longitude: 35.1361,
+    maps: ['PS'],
+    landmark: 'Q18031707',
+    aspect: 1.6506,
+    size: 0.661,
+    anchor: [0.5, 0.525],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/battir-land-of-olives-and-vines-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/battir-land-of-olives-and-vines-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'bauhaus',
     hq: true,
     name: 'Bauhaus Dessau',
@@ -1296,6 +1328,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/belem-tower-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/belem-tower-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'belfries-of-belgium-and-france-douai',
+    hq: true,
+    name: 'Belfry of Douai',
+    latitude: 50.37,
+    longitude: 3.0793,
+    maps: ['FR'],
+    landmark: 'Q2441211',
+    aspect: 1.4273,
+    size: 0.765,
+    anchor: [0.5, 0.5895],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/belfries-of-belgium-and-france-douai-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/belfries-of-belgium-and-france-douai-320.webp', import.meta.url).href,
     },
   },
   {
@@ -1459,6 +1507,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/birka-and-hovgarden-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/birka-and-hovgarden-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'bisotun',
+    hq: true,
+    name: 'Bisotun',
+    latitude: 34.38822,
+    longitude: 47.43436,
+    maps: ['IR'],
+    landmark: 'Q6547997',
+    aspect: 1.9781,
+    size: 0.552,
+    anchor: [0.5, 0.43],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bisotun-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bisotun-320.webp', import.meta.url).href,
     },
   },
   {
@@ -8454,6 +8518,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'mantua',
+    hq: true,
+    name: 'Mantua and Sabbioneta',
+    latitude: 45.15944,
+    longitude: 10.79444,
+    maps: ['IT'],
+    landmark: 'Q15623665',
+    aspect: 1.5534,
+    size: 0.703,
+    anchor: [0.5, 0.5533],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mantua-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mantua-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'maramures',
     hq: true,
     name: 'Wooden Churches of Maramureș',
@@ -11874,6 +11954,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/sacre-coeur-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/sacre-coeur-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'sacri-monti-varallo',
+    hq: true,
+    name: 'Sacri Monti (Varallo)',
+    latitude: 45.81861,
+    longitude: 8.25472,
+    maps: ['IT'],
+    landmark: 'Q2211082',
+    aspect: 1.3657,
+    size: 0.799,
+    anchor: [0.5, 0.6072],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sacri-monti-varallo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sacri-monti-varallo-320.webp', import.meta.url).href,
     },
   },
   {

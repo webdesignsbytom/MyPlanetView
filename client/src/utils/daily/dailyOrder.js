@@ -171,4 +171,6 @@ export const DAILY_ORDER = Object.freeze([
   'silk-roads-zarafshan-karakum-corridor', 'yaroslavl', 'aflaj-of-oman-falaj-daris', 'aquileia',
   'coffee-cultural-landscape-salento', 'historic-centre-of-guimaraes', 'historic-centre-of-zacatecas',
   'moravian-church-settlements', 'ombilin-coal-mine-sawahlunto', 'sansa-mountain-monasteries-tongdosa',
+  'aranjuez', 'battir-land-of-olives-and-vines', 'belfries-of-belgium-and-france-douai', 'bisotun', 'mantua',
+  'sacri-monti-varallo',
 ]);

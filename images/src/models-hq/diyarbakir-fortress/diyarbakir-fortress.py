@@ -17,16 +17,17 @@ from scenery import wood
 from mathutils import noise as mnoise
 
 setup(base=False)
+BEFORE = set(bpy.data.objects)
 rng = random.Random(1488)
-PL = Plan(0.021, origin=(0.0, 0.0))
+PL = Plan(0.026, origin=(0.0, 0.0))
 S = PL.S
-M['dyBasalt'] = cavity(ashlar('dyBasalt', '#665f58', '#978f83', '#5b554f', 0.9, 0.5, S, rough=0.9), 0.025, 0.45)
-M['dyBasalt2'] = cavity(ashlar('dyBasalt2', '#6f6961', '#a0988b', '#635d56', 1.1, 0.6, S, rough=0.9), 0.025, 0.45)
+M['dyBasalt'] = cavity(ashlar('dyBasalt', '#666059', '#746e66', '#5c5650', 0.7, 0.4, S, rough=0.9), 0.025, 0.45)
+M['dyBasalt2'] = cavity(ashlar('dyBasalt2', '#706a62', '#7e786f', '#655f58', 0.9, 0.5, S, rough=0.9), 0.025, 0.45)
 M['dyLime'] = cavity(material('dyLime', '#ddd3bc', 0.8, vary='#cfc4aa', vary_scale=14, bump=0.15, bump_scale=200), 0.02, 0.5)
 M['dyDark'] = material('dyDark', '#2e2a26', 0.9)
 M['dyRender'] = material('dyRender', '#d6cdb9', 0.88, vary='#cac0aa', vary_scale=12, bump=0.2, bump_scale=220)
 M['dyPlateau'] = material('dyPlateau', '#b8a274', 0.93, vary='#a9945f', vary_scale=6, bump=0.3, bump_scale=300)
-M['dyRock'] = material('dyRock', '#766e63', 0.92, vary='#625b52', vary_scale=9, bump=0.5, bump_scale=160)
+M['dyRock'] = material('dyRock', '#5f5952', 0.92, vary='#544f49', vary_scale=9, bump=0.5, bump_scale=160)
 M['dyTrack'] = material('dyTrack', '#c8b083', 0.94, vary='#bba276', vary_scale=10, bump=0.3, bump_scale=300)
 M['dyField'] = material('dyField', '#6f9a3e', 0.92, vary='#638e37', vary_scale=9, bump=0.3, bump_scale=300)
 M['dyField2'] = material('dyField2', '#8cab4d', 0.92, vary='#80a046', vary_scale=9, bump=0.3, bump_scale=300)
@@ -35,7 +36,7 @@ M['dyFallow'] = material('dyFallow', '#ab9864', 0.94, vary='#9e8b58', vary_scale
 HP = 5.0                                                   # the plateau's height above the gardens
 WH, WT = 11.0, 4.0                                         # the curtain walls' height above it, their thickness
 ZT = HP + WH                                               # the wall-walk
-LINE = [(-55.0, 22.0), (-21.0, 13.0), (17.0, -3.0), (50.0, -23.0)]   # the walls' run; the gardens on its right, the city on its left
+LINE = [(-42.0, 17.0), (-18.0, 11.0), (14.5, -2.6), (40.0, -18.5)]   # the walls' run; the gardens on its right, the city on its left
 SEGS = list(zip(LINE, LINE[1:]))
 
 
@@ -80,19 +81,20 @@ def uv(x, y):
 def garden_kind(x, y):
     """The gardens' tracks (2) and plots (3 green, 4 young green, 5 fallow), in a grid turned to the walls."""
     u, v = uv(x, y)
-    if abs(v + 34.0) < 1.4 or (abs(u - 6.0) < 1.2 and v < -22.0):
+    if abs(v + 31.0) < 1.4 or (abs(u - 6.0) < 1.2 and v < -20.0):
         return 2
-    i, j = math.floor((u + 3.0) / 15.0), math.floor((v + 1.0) / 9.0)
+    j = math.floor((v + 1.0) / 6.5)
+    i = math.floor((u + 3.0 + 4.0 * (j % 3)) / (8.0 + 3.0 * (j % 2)))
     return (3, 4, 3, 5, 4, 3, 5)[(i * 7 + j * 13) % 7]
 
 
 def pick(z, nzv, x, y):
     X, Y = x / S, y / S
-    d = dsig(X, Y)
-    if d > -6.0:
-        return 1 if nzv < 0.78 else 0
-    if d > -19.0:
-        return 1 if nzv < 0.9 else 0
+    d = dsig(X, Y) + 1.2 * nz3(X, Y, 0.12, 6.6)
+    if d > -4.5:
+        return 1 if nzv < 0.7 else 0
+    if d > -17.5 and z > 0.15 * S:
+        return 1                                                           # the scarp: one bank of dark basalt
     return garden_kind(X, Y)
 
 
@@ -190,6 +192,8 @@ for j, name in ((1, 'uluBeden'), (2, 'yediKardes')):
 for k in range(len(SEGS)):
     tx, ty, ox, oy = run(k)
     (ax, ay), (bx, by) = SEGS[k]
+    if math.hypot(bx - ax, by - ay) < 28.0:
+        continue
     cx, cy = (ax + bx) / 2 + ox * (WT / 2 + 1.2), (ay + by) / 2 + oy * (WT / 2 + 1.2)
     round_tower(f'dTower{k}', cx, cy, 4.6, ZT + 2.5, 1.0, M['dyBasalt'], segs=40, flare=0.8)
     band_ring(f'dTowerCourse{k}', cx, cy, 4.6, ZT - 1.9, ZT - 1.5, M['dyBasalt2'], out=0.2, segs=40)
@@ -207,14 +211,15 @@ for j, k in ((0, 0), (3, 2)):
     loops(cx, cy, 5.8, ox, oy, ((HP + 4.0, 1.7), (HP + 9.0, 1.5)), 1.1, 3)
 
 # ------------------------------------------------------------------ the old city behind: flat-roofed houses and a minaret
+MX, MY = 6.0 * 0.92 + 40.0 * 0.39, -6.0 * 0.39 + 40.0 * 0.92                      # the square minaret's middle
 HOUSES = []
 for _ in range(400):
-    if len(HOUSES) >= 11:
+    if len(HOUSES) >= 16:
         break
-    u, v = rng.uniform(-40.0, 42.0), rng.uniform(16.0, 46.0)
+    u, v = rng.uniform(-36.0, 36.0), rng.uniform(13.0, 44.0)
     x, y = u * 0.92 + v * 0.39, -u * 0.39 + v * 0.92
     w, dp = rng.uniform(7.0, 11.0), rng.uniform(6.0, 9.0)
-    if PL.r(x, y) + 0.6 * max(w, dp) > PL.reach - 12.0 or dsig(x, y) < 9.0 + dp / 2 or abs(u - 6.0) < 6.0 and v < 34.0:
+    if PL.r(x, y) + 0.6 * max(w, dp) > PL.reach - 10.0 or dsig(x, y) < 9.0 + dp / 2 or math.hypot(x - MX, y - MY) < 0.6 * max(w, dp) + 4.0:
         continue
     if any(math.hypot(x - hx, y - hy) < 0.55 * (max(w, dp) + hw) + 2.0 for hx, hy, hw in HOUSES):
         continue
@@ -239,11 +244,11 @@ for _ in range(400):
         for c in range(cols):
             off = (c + 0.5) / cols * span - span / 2
             for st in range(storeys):
-                K.opening('dark', p0[0] + along[0] * off, p0[1] + along[1] * off, HP + 1.0 + 3.4 * st, 0.9, 1.3 if st else 2.0 if c == 0 and sb == -1 else 1.3,
+                door = st == 0 and c == 0 and sb == -1
+                K.opening('dark', p0[0] + along[0] * off, p0[1] + along[1] * off, HP + 0.1 if door else HP + 1.2 + 3.4 * st, 0.9, 2.0 if door else 1.3,
                           nx, ny, 'round' if st else 'rect', 0.25)
 
-MX, MY = 6.0 * 0.92 + 40.0 * 0.39, -6.0 * 0.39 + 40.0 * 0.92                      # the square minaret
-MH = HP + 26.0
+MH = HP + 26.0                                                                   # the square minaret
 K.box('wall', MX - 2.3, MY - 2.3, MX + 2.3, MY + 2.3, HP - 0.5, MH)
 SQ = [(MX - 2.3, MY - 2.3), (MX + 2.3, MY - 2.3), (MX + 2.3, MY + 2.3), (MX - 2.3, MY + 2.3)]
 K.band('tower', SQ, HP - 0.5, HP + 1.2, 0.3)
@@ -288,29 +293,37 @@ class Gardens:
 GARDENS = Gardens()
 
 
+MASSES = [(-24.0, -38.0, 13.0), (6.0, -46.0, 12.0), (30.0, -27.0, 11.0)]          # (u, v, r): the orchards' joined masses
+
+
 def orchards(x, y):
-    X, Y = x / S, y / S
-    return min((-22.0 - dsig(X, Y)) / 8.0, nz3(X, Y, 0.03, 9.3) + 0.12)
+    u, v = uv(x / S, y / S)
+    return min((-21.0 - dsig(x / S, y / S)) / 6.0, max(1.0 - math.hypot(u - mu, v - mv) / mr for mu, mv, mr in MASSES))
 
 
 def poplar_rows(x, y):
     u, v = uv(x / S, y / S)
-    return 0.6 - min(abs(abs(v + 34.0) - 3.2), abs(abs(u - 6.0) - 3.0) + (0.0 if v < -24.0 else 99.0)) / 1.6
+    return 0.6 - min(abs(abs(v + 31.0) - 3.2), abs(abs(u - 6.0) - 3.0) + (0.0 if v < -22.0 else 99.0)) / 1.6
 
 
-wood(GARDENS, orchards, kind='broadleaf', size=0.045, cap=300, seed=1488, colours=('#4f7f34', '#5f8e3b', '#466f2e'), gaps=0.25)
+wood(GARDENS, orchards, kind='broadleaf', size=0.045, cap=300, seed=1488, colours=('#4f7f34', '#5f8e3b', '#466f2e'), gaps=0.15, edge=0.25)
 wood(GARDENS, poplar_rows, kind='conifer', size=0.022, cap=26, seed=1489, colours=('#6e9a44', '#7aa34b', '#618d3d'), gaps=0.0, edge=0.1)
 
 SPOTS = []
 for _ in range(60):
     u = rng.uniform(-45.0, 45.0)
-    x, y = u * 0.92 + (-34.0) * 0.39, -u * 0.39 + (-34.0) * 0.92
+    x, y = u * 0.92 + (-31.0) * 0.39, -u * 0.39 + (-31.0) * 0.92
     if PL.r(x, y) < PL.reach - 6.0 and all(math.hypot(x - a, y - b) > 6.0 for a, b, _ in SPOTS):
         SPOTS.append((x, y, 0.0))
 SPOTS = SPOTS[:9]
-for hx, hy, _ in HOUSES[:4]:
-    SPOTS.append((hx + 6.0, hy - 5.5, ground_m(hx + 6.0, hy - 5.5)))
+for k, t in ((1, 12.0), (1, 30.0), (2, 9.0)):                                    # on the wall-walk
+    tx, ty, ox, oy = run(k)
+    SPOTS.append((SEGS[k][0][0] + tx * t, SEGS[k][0][1] + ty * t, ZT))
 K.people(SPOTS, PL.people_scale(), seed=1488)
 
 K.build({'wall': M['dyBasalt'], 'tower': M['dyBasalt2'], 'lime': M['dyLime'], 'dark': M['dyDark'], 'render': M['dyRender']})
+
+R = Matrix.Rotation(math.radians(-25.0), 4, 'Z')                                # the walls run corner to corner in the picture
+for ob in list(set(bpy.data.objects) - BEFORE):
+    ob.matrix_world = R @ ob.matrix_world
 render('diyarbakir-fortress')

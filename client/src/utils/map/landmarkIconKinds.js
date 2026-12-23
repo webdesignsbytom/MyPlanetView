@@ -212,6 +212,12 @@ const OVERRIDES = Object.freeze({
   'silk-roads-zarafshan-karakum-corridor': 'ancient-ruins',
   'aflaj-of-oman-falaj-daris': 'water',
   aquileia: 'cathedral',
+  aranjuez: 'palace',
+  'battir-land-of-olives-and-vines': 'old-town',
+  'belfries-of-belgium-and-france-douai': 'tower',
+  bisotun: 'ancient-ruins',
+  mantua: 'castle',
+  'sacri-monti-varallo': 'cathedral',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */
