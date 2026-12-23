@@ -59,6 +59,13 @@ describe('sending one', () => {
     expect(db().postcards).toHaveLength(3);
   });
 
+  it('sends one in a ticket style (24 Dec 2026)', async () => {
+    economy();
+    const res = await post('/api/postcards', { ...CARD, style: 'ticket-admit' });
+    expect(res.status).toBe(201);
+    expect(res.data.postcard.style).toBe('ticket-admit');
+  });
+
   it('keeps a landmark’s card and a photo card for paid plans, as the server does', async () => {
     const landmark = { ...CARD, kind: 'LANDMARK', landmarkId: 'lm-eiffel-tower' };
     expect((await post('/api/postcards', landmark)).status).toBe(201);
@@ -108,6 +115,7 @@ describe('sending one', () => {
     expect((await post('/api/postcards', { ...CARD, message: '' })).body.message).toBe(M.postcardMessageRequired);
     expect((await post('/api/postcards', { ...CARD, countryCode: 'ZZ' })).body.message).toBe(M.countryNotFound);
     expect((await post('/api/postcards', { ...CARD, style: 'neon' })).body.message).toBe(M.postcardStyleInvalid);
+    expect((await post('/api/postcards', { ...CARD, style: 'ticket' })).body.message).toBe(M.postcardStyleInvalid);
     expect((await post('/api/postcards', { ...CARD, frontFont: 'gothic' })).body.message).toBe(M.postcardFontInvalid);
     expect((await post('/api/postcards', { ...CARD, messageFont: 'comic' })).body.message).toBe(M.postcardFontInvalid);
     expect((await post('/api/postcards', { ...CARD, frontLines: ['a', 'b', 'c', 'd'] })).body.message).toBe(M.postcardFrontTextInvalid);

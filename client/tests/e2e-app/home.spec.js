@@ -377,9 +377,10 @@ test.describe('The home page', () => {
     await expect(photo).toHaveAttribute('data-home-free-photo', 'celebrate');
     await expect.poll(() => photo.locator('img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
     const [ticket, words, picture] = await Promise.all([banner.boundingBox(), banner.locator(':scope > div').first().boundingBox(), photo.boundingBox()]);
-    // The words set the height; the photo fills it, cropped, and runs to the ticket's foot
-    expect(Math.abs(ticket.height - words.height)).toBeLessThanOrEqual(1);
-    expect(Math.abs(picture.y + picture.height - (ticket.y + ticket.height))).toBeLessThanOrEqual(1);
+    // The words set the height; the photo fills it, cropped, and runs to the ticket's foot (the
+    // ticket's own border, a pixel each side, between them)
+    expect(Math.abs(ticket.height - words.height)).toBeLessThanOrEqual(3);
+    expect(Math.abs(picture.y + picture.height - (ticket.y + ticket.height))).toBeLessThanOrEqual(2);
     expect(picture.height).toBeGreaterThan(200);
   });
 });

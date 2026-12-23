@@ -6,6 +6,7 @@
 
 /** Models whose name says their country (the name is the hint after the third miss). */
 export const DAILY_GIVEAWAYS = Object.freeze([
+  'aflaj-of-oman-falaj-daris',
   'antigua-guatemala',
   'bahrain-pearling-trail',
   'botanic-gardens',
@@ -170,7 +171,7 @@ export const DAILY_ORDER = Object.freeze([
   'pyu-ancient-cities-sri-ksetra', 'sebastia', 'baptism-site-al-maghtas', 'hortobagy-national-park',
   'land-of-frankincense-al-baleed', 'provins', 'quanzhou', 'yen-tu-vinh-nghiem-and-con-son-kiep-bac',
   'early-christian-necropolis-of-pecs', 'popocatepetl-monasteries-cuernavaca', 'san-millan-yuso-and-suso',
-  'silk-roads-zarafshan-karakum-corridor', 'yaroslavl', 'aflaj-of-oman-falaj-daris', 'aquileia',
+  'silk-roads-zarafshan-karakum-corridor', 'yaroslavl', 'aquileia',
   'coffee-cultural-landscape-salento', 'historic-centre-of-guimaraes', 'historic-centre-of-zacatecas',
   'moravian-church-settlements', 'ombilin-coal-mine-sawahlunto', 'sansa-mountain-monasteries-tongdosa',
   'aranjuez', 'battir-land-of-olives-and-vines', 'belfries-of-belgium-and-france-douai', 'bisotun', 'mantua',

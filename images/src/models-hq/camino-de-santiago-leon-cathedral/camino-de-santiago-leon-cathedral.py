@@ -121,7 +121,7 @@ gx = np.linspace(-GR, GR, GN)
 X, Y = np.meshgrid(gx + OX, gx + OY)
 RR = np.hypot(X - OX, Y - OY)
 n1, n2, n3, n4 = fbm(X, Y, 9.0, 31), fbm(X, Y, 2.0, 32), fbm(X, Y, 20.0, 33), fbm(X, Y, 5.0, 34)
-GARDEN = ((X > 16.0) & (Y < -18.0)) | (X > 38.0) | (Y > 30.0) | ((X > 22.0) & (Y > 18.0))
+GARDEN = ((X > 16.0) & (Y < -18.0)) | (X > 38.0) | (Y > 30.0) | ((X > 22.0) & (Y > 18.0)) | ((X > -26.0) & (Y < -27.0))   # the lawns, and a lawn panel along the south street
 GF = GARDEN.astype(float)
 
 
@@ -145,9 +145,12 @@ def ground_picture():
     pave = rgb('#cbbfa6') * (0.92 + 0.1 * n2)[..., None]
     pave += (rgb('#b4a78d') - pave) * (0.5 * smooth((n3 - 0.55) / 0.15))[..., None]
     pave[(sx < 0.05) | (sy < 0.07)] *= 0.86
-    paved = (RR < REACH - 3.2 + 1.5 * (n1 - 0.5)) & ~GARDEN
+    cols = np.floor(X / 1.9 + 0.37 * (row % 3))
+    keep = np.modf(np.abs(np.sin(row * 12.9898 + cols * 78.233)) * 43758.5453)[0]    # one draw per slab
+    edge = RR - (REACH - 7.0 + 2.0 * (n1 - 0.5))                                     # the paving frays into the grass a few metres inside the rim
+    paved = ((edge < 0.0) | ((edge < 3.0) & (keep > edge / 3.0))) & ~GARDEN
     img[paved] = pave[paved]
-    walk = GARDEN & (np.abs(Y + 30.0 - 0.25 * (X - 16.0)) < 1.1) & (RR < REACH - 3.0)  # a gravel walk through the lawn by the choir
+    walk = GARDEN & (X > 16.0) & (np.abs(Y + 30.0 - 0.25 * (X - 16.0)) < 1.1) & (RR < REACH - 3.0)  # a gravel walk through the lawn by the choir
     img[walk] = (rgb('#d6c9ad') * (0.95 + 0.08 * n2)[..., None])[walk]
     rim = RR > REACH - 2.6
     img[rim] = rimg[rim]                                                              # only grass at the rim
@@ -395,15 +398,15 @@ def tower(s, lantern_top, spire_h):
         a = math.radians(22.5 + 45.0 * k)
         K.opening('trim', xc + 3.42 * math.cos(a), yc + 3.42 * math.sin(a), 45.0, 1.7, lantern_top - 47.4, math.cos(a), math.sin(a), 'pointed', 0.32)
         K.opening('dark', xc + 3.42 * math.cos(a), yc + 3.42 * math.sin(a), 45.3, 1.05, lantern_top - 48.0, math.cos(a), math.sin(a), 'pointed', 0.4)
-    K.spire(xc, yc, lantern_top + 0.1, 3.95, spire_h, M['lnStone'], sides=8, crockets='trim', finial='cross', finial_mat=M['lnLead'], bands=(0.3, 0.58), band_mat=M['lnTrim'],
+    K.spire(xc, yc, lantern_top + 0.1, 3.2, spire_h, M['lnStone'], sides=8, crockets='trim', finial='cross', finial_mat=M['lnLead'], bands=(0.3, 0.58), band_mat=M['lnTrim'],
             name=f'spire{s}')
     for k in range(8):                                                               # pinnacles round the spire's foot
         a = math.radians(22.5 + 45.0 * k)
         K.pinnacle(xc + 3.6 * math.cos(a), yc + 3.6 * math.sin(a), lantern_top + 0.1, 3.4, 0.7, shaft='stone', top='trim')
 
 
-tower(-1, 52.0, 15.0)                                                                # the south tower (of the clock), a little the taller
-tower(1, 50.0, 14.0)                                                                 # the north tower (of the bells)
+tower(-1, 52.0, 19.0)                                                                # the south tower (of the clock), a little the taller
+tower(1, 50.0, 18.0)                                                                 # the north tower (of the bells)
 
 # ------------------------------------------------------------------ the trees in stands on the lawns behind the chevet and to the north, the lawns' grass (scenery.py), people
 LANDS = Land(base=lambda x, y: 0.0)
@@ -416,10 +419,11 @@ def keep_clear(x, y, r):
 
 
 WOODS = ('#4f7a34', '#5e8b3c', '#46702f')
-for k, (cx, cy, r) in enumerate(((28.0, -30.0, 6.0), (44.0, -20.0, 5.0), (46.0, 18.0, 5.5), (30.0, 30.0, 6.5), (6.0, 40.0, 6.0), (-16.0, 40.0, 5.5))):
+for k, (cx, cy, r) in enumerate(((28.0, -30.0, 6.0), (44.0, -20.0, 5.0), (46.0, 18.0, 5.5), (30.0, 30.0, 6.5), (6.0, 40.0, 6.0), (-16.0, 40.0, 5.5), (-22.0, -33.0, 3.8), (0.0, -42.0, 3.8))):
     wood(LANDS, ((cx - OX) * S, (cy - OY) * S, r * S), kind='broadleaf', size=2.6 * S, density=1.4, cap=90, seed=50 + k, colours=WOODS, gaps=0.06, edge=0.2, avoid=keep_clear)
 grass_drifts(LANDS, None, size=0.6 * S, density=1.6, cap=1400, seed=59, colours=('#78a042', '#8dac52', '#68903c'), avoid=keep_clear)
-SPOTS = [(-46.0, -6.0), (-48.5, 4.0), (-44.5, 10.5), (-45.0, -14.0), (-50.0, -1.0), (-36.0, -27.0), (-20.0, -21.0), (-6.0, -27.0), (16.0, -24.0), (-44.0, 19.0)]
+SPOTS = [(-46.0, -6.0), (-47.0, 3.5), (-44.5, 10.5), (-43.0, -15.0), (-47.5, -2.0), (-36.0, -24.0), (-20.0, -21.0), (-6.0, -24.5), (16.0, -24.0), (-44.0, 19.0),
+         (-28.0, -19.5), (-12.0, -23.5), (7.0, -25.5), (-40.0, -19.0), (-31.0, -24.5)]
 K.people([(x, y, 0.0) for x, y in SPOTS], PL.people_scale(exaggerate=1.5), seed=1255)
 K.build({'stone': M['lnStone'], 'shade': M['lnShade'], 'trim': M['lnTrim'], 'slate': M['lnSlate'], 'lead': M['lnLead'], 'glass': M['lnGlass'],
          'dark': M['lnDark'], 'door': M['lnDoor'], 'step': M['lnStep']}, name='leon')

@@ -1,11 +1,11 @@
 # The Koguryo Tombs, North Korea, in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres and kept
-# low, as a museum model of the Tomb of King Tongmyong near Pyongyang, founder of Koguryo. The great square tomb on
-# its stepped base of dressed granite, two courses high with the stair up its front, the grassed mound over it rising
-# in a rounded square; the paved forecourt with its offering table; the stone avenue up to it between pairs of
-# guardian beasts, generals and officials in granite, through the gate hall with its grey tiled hip-and-gable roof
-# and painted beams, the avenue fading away into the lawn before the rim; the stele pavilion to the right; to the left
-# Jongrung Temple's main hall on its platform, its gate, and the octagonal seven-storey stone pagoda between them;
-# clumps of pines round about and the pine wood behind the tomb.
+# low, as a museum model of the Tomb of King Tongmyong near Pyongyang, founder of Koguryo. The great square tomb fills
+# the middle: its stepped base of dressed granite, two courses high with the stair up its front, the grassed mound over
+# it rising in a rounded square with drifts of tufted grass on it; the paved forecourt with its offering table; the
+# dark stone avenue up to it between pairs of guardian beasts and officials in granite, through the low gate hall with
+# its grey tiled hip-and-gable roof and painted beams, the avenue fading away into the lawn before the rim; the stele
+# pavilion to the right; close on the left Jongrung Temple's gate, the octagonal seven-storey stone pagoda in its court
+# and the main hall on its platform; dense groups of pines at the back corners and on the right, grass drifts between.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P koguryo-tombs.py -- koguryo-tombs-1024.png 1024 koguryo-tombs.blend [samples]
 import math, os, sys
@@ -17,17 +17,20 @@ from scenery import *
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.03, origin=(0.0, 0.0))
+PL = Plan(0.041, origin=(0.0, 0.0))
 S = PL.S
 TCX, TCY = 0.0, 8.0                                 # the tomb's middle
-T1, T2 = 12.0, 11.2                                 # its base's two courses: half their sides
+T1, T2 = 14.0, 13.1                                 # its base's two courses: half their sides
 Z1, Z2 = 1.3, 2.4                                   # their tops
+MR, MH, MP = 12.4, 8.8, 5.0                         # the mound: half its side, its height, its squareness
 FY = TCY - T1                                       # the tomb's front
-GY = -30.0                                          # the gate hall's middle (y)
-WAYS = [((0.0, -46.0), (0.0, GY - 2.0), 3.2, True, 0),                              # the avenue's paving, fading towards the rim
-        ((-3.2, -38.0), (-30.0, -38.0), 1.4, False, 1), ((-30.0, -38.0), (-30.0, -28.0), 1.4, False, 1)]
+GY = -25.0                                          # the gate hall's middle (y)
+TX = -23.0                                          # the temple's axis (x)
+WAYS = [((0.0, -35.0), (0.0, GY), 3.6, True, 0),                                    # the avenue's paving, fading towards the rim
+        ((-3.6, -21.5), (TX, -21.5), 1.3, False, 1)]                                # the gravel path to the temple's gate
 # the avenue between the gate and the forecourt, the forecourt (0), the temple's court (1), the stele pavilion's pad (0)
-RECTS = [(-4.2, GY + 2.0, 4.2, FY - 4.0, 0), (-13.0, FY - 6.0, 13.0, FY, 0), (-38.0, -26.0, -22.0, -7.0, 1), (20.5, -17.5, 27.5, -10.5, 0)]
+RECTS = [(-3.6, GY, 3.6, FY - 6.0, 0), (-13.0, FY - 6.0, 13.0, FY, 0), (TX - 5.5, -14.5, TX + 5.5, -1.0, 1), (16.5, -17.5, 23.5, -10.5, 0)]
+TURF = material('kgTurf', '#58873a', 0.9, vary='#669540', vary_scale=4, bump=0.4, bump_scale=300)
 
 
 def smooth(t):
@@ -44,13 +47,18 @@ def seg(x, y, a, b):
     return t * L, math.hypot(x - ax - t * dx, y - ay - t * dy)
 
 
+def rho(x, y):
+    """How far (x, y) metres lies from the tomb's middle, in the mound's rounded-square measure."""
+    return (abs(x - TCX) ** MP + abs(y - TCY) ** MP) ** (1.0 / MP)
+
+
 class Ways:
     """The stone avenue (fading into the lawn towards the rim), the forecourt and the pavilion's pad in granite paving,
-    the paths and the temple's court in gravel: colours laid on the lawn."""
+    the path and the temple's court in gravel: colours laid on the lawn."""
     order = 0
 
     def __init__(self, land_):
-        self.mats = [land_.mat(material('kgPaving', '#b9b3a6', 0.85, vary='#ada79a', vary_scale=150.0, bump=0.3, bump_scale=900.0)),
+        self.mats = [land_.mat(material('kgPaving', '#9b958a', 0.85, vary='#8f897e', vary_scale=150.0, bump=0.3, bump_scale=900.0)),
                      land_.mat(material('kgGravel', '#cdc3aa', 0.95, vary='#c1b79e', vary_scale=80.0, bump=0.3, bump_scale=500.0))]
 
     @staticmethod
@@ -58,7 +66,7 @@ class Ways:
         """Which surface lies within r metres of (x, y) metres: an index into mats, or None for the lawn."""
         for a, b, half, fade, k in WAYS:
             along, d = seg(x, y, a, b)
-            if d < half * (smooth(along / 12.0) if fade else 1.0) + r:
+            if d < half * (smooth(along / 6.0) if fade else 1.0) + r:
                 return k
         for x0, y0, x1, y1, k in RECTS:
             if x0 - r < x < x1 + r and y0 - r < y < y1 + r:
@@ -81,8 +89,36 @@ class Ways:
         """Nothing to lay: each surface is its colour."""
 
 
+class Mound:
+    """The grassed mound rising from the tomb's stepped base: a rounded square dome in the ground itself, so grass
+    drifts grow on it. Under the granite courses the ground keeps flat just below the upper course's top, out of sight."""
+    order = 1
+
+    def __init__(self, land_):
+        self.mat = land_.mat(TURF)
+
+    def shape(self, x, y, z):
+        mx, my = x / S, y / S
+        if max(abs(mx - TCX), abs(my - TCY)) > MR + 0.3:
+            return z
+        t = min(1.0, rho(mx, my) / MR)
+        return (Z2 - 0.05 + MH * (1.0 - t ** 2.6)) * S
+
+    def pick(self, z, nzv, x, y):
+        if rho(x / S, y / S) < MR + 0.3:
+            return self.mat
+        return None
+
+    def clear(self, x, y, r):
+        return True
+
+    def dress(self):
+        """Nothing to lay: the mound is the ground itself."""
+
+
 land = Land(grass=('#76a046', '#80a84d'))
 land.add(Ways(land))
+land.add(Mound(land))
 land.build()
 K = Kit(PL)
 
@@ -101,7 +137,6 @@ def keep_rect(x0, y0, x1, y1):
 
 # ------------------------------------------------------------------ materials
 GRANITE = cavity(material('kgGranite', '#c4bfb3', 0.8, vary='#b8b3a7', vary_scale=40, bump=0.2, bump_scale=300), 0.02, 0.5)
-TURF = material('kgTurf', '#5f8d3e', 0.9, vary='#56833a', vary_scale=8, bump=0.4, bump_scale=300)
 PLASTER = material('kgPlaster', '#ece7da', 0.85)
 LATTICE = material('kgLattice', '#a8835a', 0.7, vary='#9b774f', vary_scale=60)
 BROWN = cavity(material('kgBrown', '#7d4b35', 0.6, vary='#70432f', vary_scale=40), 0.02, 0.5)
@@ -114,47 +149,25 @@ PINES = ('#3f6b3a', '#4a7a42', '#365f33')
 ROLES = {'granite': GRANITE, 'plaster': PLASTER, 'lattice': LATTICE, 'brown': BROWN, 'green': GREEN, 'blue': BLUE, 'ochre': OCHRE,
          'shade': SHADE}
 
-# ------------------------------------------------------------------ the tomb: its stepped granite base, the stair, the grassed mound
+# ------------------------------------------------------------------ the tomb: its stepped granite base and the stair (the mound is the ground)
 K.box('granite', TCX - T1, TCY - T1, TCX + T1, TCY + T1, -0.2, Z1)
 K.box('granite', TCX - T2, TCY - T2, TCX + T2, TCY + T2, Z1, Z2)
 for k in range(6):                                  # the stair up the front
-    K.box('granite', TCX - 3.0, FY - 2.4 + 0.4 * k, TCX + 3.0, FY, -0.2, Z2 * (k + 1) / 6)
+    K.box('granite', TCX - 3.4, FY - 2.4 + 0.4 * k, TCX + 3.4, FY, -0.2, Z2 * (k + 1) / 6)
 for s in (-1.0, 1.0):
-    K.box('granite', TCX + s * 3.0 - 0.35, FY - 2.6, TCX + s * 3.0 + 0.35, FY, -0.2, Z2 + 0.3)
-
-
-def mound(cx, cy, z0, profile, segs=72, p=5.0):
-    """A rounded square mound: rings of a superellipse (exponent p) of the half-sides and heights given, capped."""
-    bm = bmesh.new()
-    rings = []
-    for half, h in profile:
-        ring = []
-        for k in range(segs):
-            a = 2 * math.pi * k / segs
-            c, s_ = math.cos(a), math.sin(a)
-            ring.append(bm.verts.new(PL.p(cx + half * math.copysign(abs(c) ** (2.0 / p), c), cy + half * math.copysign(abs(s_) ** (2.0 / p), s_), z0 + h)))
-        rings.append(ring)
-    for ra, rb in zip(rings, rings[1:]):
-        for k in range(segs):
-            bm.faces.new((ra[k], ra[(k + 1) % segs], rb[(k + 1) % segs], rb[k]))
-    bm.faces.new(rings[-1])
-    finish('tombMound', bm, TURF, smooth_all=True)
-
-
-mound(TCX, TCY, Z2 - 0.05, [(10.9, 0.0), (10.7, 0.6), (10.1, 1.9), (8.9, 3.5), (7.1, 5.1), (4.9, 6.4), (2.6, 7.2), (0.8, 7.55)])
+    K.box('granite', TCX + s * 3.4 - 0.35, FY - 2.6, TCX + s * 3.4 + 0.35, FY, -0.2, Z2 + 0.3)
 K.box('granite', TCX - 1.5, FY - 5.0, TCX + 1.5, FY - 3.6, -0.2, 0.9)          # the offering table on the forecourt
 K.box('granite', TCX - 1.7, FY - 5.2, TCX + 1.7, FY - 3.4, 0.9, 1.1)
-keep_rect(TCX - T1 - 1.0, TCY - T1 - 3.0, TCX + T1 + 1.0, TCY + T1 + 1.0)
 
 # ------------------------------------------------------------------ the guardian figures along the avenue
-for y, kind in ((-24.5, 'beast'), (-19.0, 'beast'), (-13.5, 'man'), (-8.0, 'man')):
+for y, kind, x0 in ((-31.0, 'beast', 5.4), (-18.5, 'beast', 6.6), (-14.8, 'man', 6.6)):
     for s in (-1.0, 1.0):
-        x = s * 6.2
+        x = s * x0
         K.box('granite', x - 0.8, y - 1.0, x + 0.8, y + 1.0, -0.2, 0.5)
         if kind == 'beast':                         # a tiger or a horse, crouching towards the avenue
             K.box('granite', x - 0.45, y - 0.9, x + 0.45, y + 0.9, 0.5, 1.5)
             K.blob('granite', x - s * 0.15, y - 0.95, 1.65, 0.48, 1.0)
-        else:                                       # a general or an official, standing in his robe
+        else:                                       # an official, standing in his robe
             lathe(f'figure{x:+.0f}{y:+.0f}', GRANITE, [(0.55 * S, 0.0), (0.5 * S, 1.6 * S), (0.42 * S, 2.3 * S), (0.2 * S, 2.45 * S)], PL.p(x, y, 0.5),
                   segs=12, smooth=True)
             K.blob('granite', x, y, 3.2, 0.36, 1.1)
@@ -205,16 +218,16 @@ def hall(cx, cy, w, d, ch, turn, roof_h, bays_w, bays_d, tag, walls=True, gate=F
     keep_rect(cx - hx, cy - hy, cx + hx, cy + hy)
 
 
-hall(0.0, GY, 10.0, 4.0, 3.6, 0.0, 2.8, 3, 1, 'gateHall', gate=True)
-hall(24.0, -14.0, 4.2, 4.2, 3.2, 0.0, 2.4, 1, 1, 'stelePavilion', walls=False, plat=0.6)
-K.box('granite', 23.0, -14.9, 25.0, -13.1, 0.6, 1.3)                            # the stele on its turtle
-K.blob('granite', 24.0, -14.0, 1.2, 1.0, 0.6)
-K.box('granite', 23.2, -14.25, 24.8, -13.75, 1.3, 3.6)
-hall(-30.0, -2.0, 12.0, 7.5, 4.4, 0.0, 3.8, 5, 3, 'mainHall', plat=1.1)
-hall(-30.0, -27.5, 7.0, 3.4, 3.2, 0.0, 2.4, 3, 1, 'templeGate', gate=True)
+hall(0.0, GY, 7.5, 3.2, 2.8, 0.0, 1.9, 3, 1, 'gateHall', gate=True, plat=0.7)
+hall(20.0, -14.0, 4.0, 4.0, 3.2, 0.0, 2.4, 1, 1, 'stelePavilion', walls=False, plat=0.6)
+K.box('granite', 19.0, -14.9, 21.0, -13.1, 0.6, 1.3)                            # the stele on its turtle
+K.blob('granite', 20.0, -14.0, 1.2, 1.0, 0.6)
+K.box('granite', 19.2, -14.25, 20.8, -13.75, 1.3, 3.6)
+hall(TX, 3.5, 9.5, 5.5, 4.0, 0.0, 3.3, 5, 3, 'mainHall', plat=1.0)
+hall(TX, -16.5, 6.0, 3.0, 3.0, 0.0, 2.2, 3, 1, 'templeGate', gate=True)
 
 # ------------------------------------------------------------------ the octagonal seven-storey stone pagoda in the temple's court
-PX, PY = -30.0, -15.5
+PX, PY = TX, -8.0
 TURN8 = Matrix.Rotation(math.radians(22.5), 4, 'Z')
 
 
@@ -235,24 +248,24 @@ lathe('pagodaFinial', GRANITE, [(r * S, h * S) for r, h in ((0.3, 0.0), (0.3, 0.
 keep(PX, PY, 3.4)
 
 
-# ------------------------------------------------------------------ pines in clumps round about, the pine wood behind the tomb, grass
+# ------------------------------------------------------------------ dense pine groups at the back corners and on the right, grass drifts
 def avoid(x, y, r):
-    return not land.clear(x, y, r)
+    """Keeps trees and lawn grass off the tomb (tile units) and every spot already taken."""
+    return max(abs(x / S - TCX), abs(y / S - TCY)) < T1 + 1.0 + r / S or not land.clear(x, y, r)
 
 
-def behind(x, y):
-    return (y / S - (TCY + T1 + 5.0)) / 5.0
+def on_mound(x, y):
+    return (MR - 1.5 - rho(x / S, y / S)) / 3.0
 
 
-wood(land, behind, kind='broadleaf', size=0.08, cap=40, seed=61, edge=0.1, gaps=0.05, colours=PINES, avoid=avoid)
-for k, (x, y, r) in enumerate(((-40.0, 12.0, 6.0), (36.0, 8.0, 7.0), (38.0, -20.0, 5.0), (-16.0, -44.0, 3.5), (17.0, -40.0, 4.0),
-                               (-42.0, -16.0, 4.0))):
-    wood(land, (x * S, y * S, r * S), kind='broadleaf', size=0.075, cap=7, seed=62 + k, edge=0.05, gaps=0.0, colours=PINES, avoid=avoid)
-grass_drifts(land, None, size=0.026, density=0.8, cap=220, seed=70, colours=('#6a9440', '#78a048', '#5d8a3a'), avoid=avoid)
+for k, (x, y, r) in enumerate(((-19.0, 22.0, 6.5), (18.0, 22.0, 6.0), (28.5, 1.0, 5.0))):
+    wood(land, (x * S, y * S, r * S), kind='broadleaf', size=0.085, density=2.2, cap=26, seed=62 + k, edge=0.05, gaps=0.0, colours=PINES, avoid=avoid)
+grass_drifts(land, on_mound, size=0.034, density=1.8, cap=320, seed=135, colours=('#86a84c', '#4b7631', '#6f9a42'))
+grass_drifts(land, None, size=0.03, density=1.6, cap=600, seed=70, colours=('#6a9440', '#78a048', '#5d8a3a'), avoid=avoid)
 
 # ------------------------------------------------------------------ people: on the avenue, the forecourt and in the temple's court
-SPOTS = [(-1.2, -40.0), (1.0, -36.0), (-0.8, -22.0), (1.4, -16.0), (-1.6, -10.5), (2.4, FY - 7.0), (-2.5, FY - 6.5), (-28.0, -20.0),
-         (-33.5, -12.0), (-24.5, -9.5), (21.5, -17.8), (-14.0, -38.4)]
+SPOTS = [(-1.2, -32.0), (1.0, -29.8), (-0.8, -19.5), (1.4, -16.0), (-1.6, -13.0), (2.4, FY - 4.4), (-2.5, FY - 5.6), (TX + 2.6, -11.5),
+         (TX - 3.0, -4.0), (TX + 3.4, -3.0), (17.5, -17.8), (-12.0, -21.0)]
 K.people([(x, y, 0.0) for x, y in SPOTS], PL.people_scale(1.5), seed=427)
 K.build(ROLES)
 

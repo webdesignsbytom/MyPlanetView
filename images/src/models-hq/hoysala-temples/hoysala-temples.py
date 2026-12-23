@@ -162,12 +162,12 @@ class Court:
         pass
 
 
-MATS = {'wall': cavity(material('hyStone', '#9a9486', 0.85, vary='#8f897b', vary_scale=40.0, bump=0.7, bump_scale=900.0), 0.03, 0.55),
-        'frieze': cavity(material('hyFrieze', '#958f81', 0.88, vary='#8a8476', vary_scale=60.0, bump=1.0, bump_scale=1400.0), 0.03, 0.5),
+MATS = {'wall': cavity(material('hyStone', '#96937c', 0.85, vary='#8c8972', vary_scale=40.0, bump=0.7, bump_scale=900.0), 0.03, 0.55),
+        'frieze': cavity(material('hyFrieze', '#908d76', 0.88, vary='#86836c', vary_scale=60.0, bump=1.0, bump_scale=1400.0), 0.03, 0.5),
         'niche': material('hyNiche', '#5f5b52', 0.9, bump=0.8, bump_scale=900.0),
-        'roof': material('hyRoof', '#857f73', 0.9, vary='#7d786c', vary_scale=40.0, bump=0.3, bump_scale=500.0),
-        'plat': material('hyPlat', '#aaa395', 0.9, vary='#a0998b', vary_scale=40.0, bump=0.3, bump_scale=500.0),
-        'platDark': material('hyPlatDark', '#8f897c', 0.9),
+        'roof': material('hyRoof', '#87846e', 0.9, vary='#7f7c67', vary_scale=40.0, bump=0.3, bump_scale=500.0),
+        'plat': material('hyPlat', '#a6a38c', 0.9, vary='#9c9983', vary_scale=40.0, bump=0.3, bump_scale=500.0),
+        'platDark': material('hyPlatDark', '#8b8873', 0.9),
         'dark': material('hyDark', '#2c2a26', 0.9)}
 
 land = Land(base=lambda x, y: 0.0008 * nz(x, y, 1.3) + 0.0004 * nz(x, y, 6.0), grass=('#7fa24a', '#89ab52'), earth='#7fa24a', cut='#7fa24a')
@@ -211,13 +211,51 @@ def walls(outline, top, dz, gods=True, upper=True, every=1.0):
     K.band('wall', outline, ZB + top - 0.22 + dz, ZB + top, 0.45)
 
 
+def lobed(name, mat, profile, base, theta0, n=16, amp=0.1, segs=96):
+    """A bell turned on its axis, its sides swelling into n lobes that follow the star below (theta0, a
+    point's direction), fading toward the top."""
+    bm = bmesh.new()
+    rings = []
+    top = profile[-1][1]
+    for r, zz in profile:
+        f = amp * (1.0 - (zz / top) ** 2)
+        ring = []
+        for k in range(segs):
+            a = 2 * math.pi * k / segs
+            rr = r * (1.0 + f * math.cos(n * (a - theta0)))
+            ring.append(bm.verts.new((base[0] + rr * math.cos(a), base[1] + rr * math.sin(a), base[2] + zz)))
+        rings.append(ring)
+    for a_, b_ in zip(rings, rings[1:]):
+        for k in range(segs):
+            bm.faces.new((a_[k], a_[(k + 1) % segs], b_[(k + 1) % segs], b_[k]))
+    bm.faces.new(list(reversed(rings[0])))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    return finish(name, bm, mat, smooth_all=True)
+
+
 TOP_S = 5.0 * VZ                                          # the shrines' eave
 TOP_H = 4.3 * VZ                                          # the hall's
 T0 = ZB + TOP_S
 
 walls(notched(0.0, 0.0, 5.4, 1.0), TOP_H, 0.0, every=1.3)                       # the hall
 K.solid('roof', notched(0.0, 0.0, 4.9, 0.9), ZB + TOP_H - 0.2, ZB + TOP_H + 0.4)
-K.box('roof', -2.6, -2.6, 2.6, 2.6, ZB + TOP_H + 0.4, ZB + TOP_H + 0.9)
+RT = ZB + TOP_H + 0.4                                     # the hall roof's top
+PAR = notched(0.0, 0.0, 4.45, 0.9)
+K.band('wall', PAR, RT - 0.05, RT + 0.7, 0.45)            # its carved parapet, standing on the edge
+K.band('wall', PAR, RT + 0.7, RT + 0.85, 0.55)
+for i in range(len(PAR)):
+    (x0, y0), (x1, y1) = PAR[i], PAR[(i + 1) % len(PAR)]
+    L = math.hypot(x1 - x0, y1 - y0)
+    ox, oy = (y1 - y0) / L * 0.45, -(x1 - x0) / L * 0.45
+    K.row('niche', x0 + ox, y0 + oy, x1 + ox, y1 + oy, max(1, int(L / 0.9)), RT + 0.12, 0.34, 0.45, 'round', 0.12)
+for qx, qy in ((3.6, 3.6), (-3.6, 3.6), (-3.6, -3.6), (3.6, -3.6)):            # little shrines on its corners
+    K.box('wall', qx - 0.45, qy - 0.45, qx + 0.45, qy + 0.45, RT, RT + 1.2)
+    K.hip('roof', qx - 0.55, qy - 0.55, qx + 0.55, qy + 0.55, RT + 1.2, 0.7, over=0.05)
+K.box('roof', -2.6, -2.6, 2.6, 2.6, RT - 0.1, RT + 0.5)                    # the raised middle, stepping up
+K.band('wall', box_pts(-2.6, -2.6, 2.6, 2.6), RT + 0.32, RT + 0.5, 0.15)
+K.box('roof', -1.7, -1.7, 1.7, 1.7, RT + 0.5, RT + 0.95)
+for qx, qy in ((0.0, -3.4), (-3.4, 0.0), (3.4, 0.0)):                         # raised panels round it
+    K.box('roof', qx - 0.55, qy - 0.55, qx + 0.55, qy + 0.55, RT - 0.1, RT + 0.28)
 walls(box_pts(-3.0, -8.6, 3.0, -4.6), 3.6 * VZ, 0.012, gods=False, upper=False)   # the east porch, its door
 K.box('roof', -2.6, -8.2, 2.6, -5.0, ZB + 3.6 * VZ - 0.2, ZB + 3.6 * VZ + 0.35)
 K.opening('dark', 0.0, -8.6, ZB, 1.6, 2.6 * VZ, 0.0, -1.0, 'rect', 0.3)
@@ -244,18 +282,24 @@ for j, (cx, cy) in enumerate(SH):
     K.solid('wall', star(cx, cy, 1.75, 1.5), z - 0.2, z + 0.35)
     bx, by = PL.xy(cx, cy)
     cap = [(2.15, 0.0), (2.35, 0.35), (2.25, 0.85), (1.85, 1.35), (1.2, 1.7), (0.55, 1.88), (0.0, 1.92)]
-    lathe(f'hyCap{j}', MATS['wall'], [(r * S, h * S * VZ) for r, h in cap], PL.p(cx, cy, z + 0.3), segs=32, smooth=True)
+    lobed(f'hyCap{j}', MATS['wall'], [(r * S, h * S * VZ) for r, h in cap], PL.p(cx, cy, z + 0.3), -math.pi / 2 + BA)
     fin = [(0.4, 0.0), (0.5, 0.25), (0.34, 0.55), (0.13, 0.75), (0.2, 0.9), (0.0, 1.25)]
     lathe(f'hyFinial{j}', MATS['wall'], [(r * S, h * S * VZ) for r, h in fin], PL.p(cx, cy, z + 0.3 + 1.9 * VZ), segs=24, smooth=True)
     # the tower's nose, reaching out over the vestibule toward the hall, a big medallion on its face
     a0, a1 = 4.6, 8.4
-    prof = [(-1.9, ZB + TOP_H + 0.1), (1.9, ZB + TOP_H + 0.1), (1.9, T0 + 1.5), (0.0, T0 + 2.6), (-1.9, T0 + 1.5)]
-    if cy > 0:
-        K.prism_y('wall', a0, a1, prof)
-    else:
-        K.prism_x('wall', ux * a0, ux * a1, prof)
-        K.opening('niche', ux * 6.5, -1.9, ZB + TOP_H + 0.5, 1.2, 1.4, 0.0, -1.0, 'round', 0.2)   # a medallion on its side toward the camera
-    K.opening('niche', ux * a0, uy * a0, T0 + 0.1, 1.7, 1.9, -ux, -uy, 'round', 0.2)
+    zt = ZB + TOP_H + 0.1
+    for k, (hw, da, top) in enumerate(((1.9, 0.0, T0 + 0.5), (1.5, 0.45, T0 + 1.45), (1.1, 0.9, T0 + 2.25))):   # in tiers like the tower's
+        u0 = a0 + da
+        pts = [(ux * u0 + px * hw, uy * u0 + py * hw), (ux * a1 + px * hw, uy * a1 + py * hw), (ux * a1 - px * hw, uy * a1 - py * hw), (ux * u0 - px * hw, uy * u0 - py * hw)][::-1]
+        K.solid('wall', pts, zt - 0.3, top)
+        K.band('wall', pts, top - 0.26 + 0.008 * j, top, 0.3)
+        zt = top
+    nose_cap = [(ux * (a0 + 1.3) + px * 0.8, uy * (a0 + 1.3) + py * 0.8), (ux * a1 + px * 0.8, uy * a1 + py * 0.8), (ux * a1 - px * 0.8, uy * a1 - py * 0.8), (ux * (a0 + 1.3) - px * 0.8, uy * (a0 + 1.3) - py * 0.8)]
+    xs_, ys_ = [p_[0] for p_ in nose_cap], [p_[1] for p_ in nose_cap]
+    K.hip('roof', min(xs_), min(ys_), max(xs_), max(ys_), zt, 0.8, over=0.1)
+    K.opening('niche', ux * (a0 + 0.45), uy * (a0 + 0.45), T0 + 0.55, 1.4, 0.85, -ux, -uy, 'round', 0.2)   # its medallion, toward the hall
+    if cy == 0:
+        K.opening('niche', ux * 6.6, -1.9, ZB + TOP_H + 0.4, 1.0, 0.75, 0.0, -1.0, 'round', 0.2)            # and one on its side toward the camera
 print('HOYSALA tower top', round(z + 0.3 + 3.15 * VZ, 2), 'm')
 
 # ------------------------------------------------------------------ the courtyard: trees in the corners, grass, people
@@ -279,14 +323,12 @@ grass_drifts(land, None, size=0.03, density=1.6, cap=360, seed=31, colours=('#6f
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = []
-for k in range(4):
-    spots.append((rng.uniform(-1.4, 1.4), rng.uniform(-19.0, -15.0), 0.0))
-for k in range(4):
-    t = rng.uniform(0.0, 2 * math.pi)
+spots.append((0.6, -19.5, 0.0))                           # five, none by the porch door
+for t in (math.radians(200.0), math.radians(335.0)):
     rr = RP[int(t / (2 * math.pi) * NA) % NA] + 0.8
     spots.append((rr * math.cos(t), rr * math.sin(t), 0.0))
-for k in range(3):
-    spots.append((rng.choice((-1.0, 1.0)) * rng.uniform(3.8, 5.0), rng.uniform(-10.5, -9.2), PH))
+spots.append((-7.4, -6.6, PH))
+spots.append((7.0, -7.2, PH))
 pts = []
 for x, y, z in spots:
     X, Y = T(x, y)

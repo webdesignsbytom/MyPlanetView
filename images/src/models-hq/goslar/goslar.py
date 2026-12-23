@@ -287,20 +287,29 @@ def markt():
 
 
 # ------------------------------------------------------------------ the Rammelsberg's mine
-def plant():
-    """The ore plant stepping down the slope: halls under lean-to slate roofs, each a row of windows."""
+def hall():
+    """One of the ore plant's halls, under a lean-to slate roof, a row of windows; each set on the slope where
+    it stands, so the plant steps down the hill and none is buried in it."""
     K = Kit(PK)
-    for k in range(3):
-        y0, top = 6.0 * k, 9.0 + 3.2 * k
-        K.box('mine', -14.0, y0, 14.0, y0 + 6.2, -9.0, top)
-        K.prism_x('slate2', -14.4, 14.4, [(y0 - 0.5, top - 0.2), (y0 + 6.2, top - 0.2), (y0 + 6.2, top + 2.0)])
-        for i in range(10):
-            K.opening('shade', -12.6 + 2.8 * i, y0, top - 3.6, 1.8, 2.2, 0.0, -1.0, 'rect', 0.3)
-        K.opening('shade', -14.0, y0 + 3.1, top - 3.6, 3.0, 2.2, -1.0, 0.0, 'rect', 0.3)
-    K.box('mine', 6.0, 18.0, 12.0, 24.0, -9.0, 24.0)                     # the tall bunker house at the top
-    K.hip('slate2', 6.0, 18.0, 12.0, 24.0, 24.0, 2.5, over=0.4)
-    K.opening('shade', 9.0, 18.0, 19.0, 2.4, 2.4, 0.0, -1.0, 'rect', 0.3)
-    K.build(MATS, 'gsPlant')
+    K.box('mine', -14.0, 0.0, 14.0, 6.2, -9.0, 9.0)
+    K.prism_x('slate2', -14.4, 14.4, [(-0.5, 8.8), (6.2, 8.8), (6.2, 11.0)])
+    for i in range(10):
+        K.opening('shade', -12.6 + 2.8 * i, 0.0, 5.4, 1.8, 2.2, 0.0, -1.0, 'rect', 0.3)
+    K.opening('shade', -14.0, 3.1, 5.4, 3.0, 2.2, -1.0, 0.0, 'rect', 0.3)
+    K.build(MATS, 'gsHall')
+
+
+def bunker():
+    K = Kit(PK)
+    K.box('mine', -3.0, -3.0, 3.0, 3.0, -9.0, 14.0)
+    K.hip('slate2', -3.0, -3.0, 3.0, 3.0, 14.0, 2.5, over=0.4)
+    K.opening('shade', 0.0, -3.0, 9.0, 2.4, 2.4, 0.0, -1.0, 'rect', 0.3)
+    K.build(MATS, 'gsBunker')
+
+
+def foot(u, v, half):
+    """The lowest ground along a piece's front."""
+    return min(land.z(*to_tile(u + du, v)) for du in (-half, 0.0, half))
 
 
 def headframe():
@@ -406,7 +415,9 @@ place(porch, *PORCH, 0.0, r=5.0)
 for su, sv in STATUES:
     place(statue, su, sv, 0.0, r=3.0)
 place(markt, *MARKT, 0.0, r=9.0)
-place(plant, *PLANT, 0.0, r=4.0)
+for k in range(3):
+    place(hall, PLANT[0], PLANT[1] + 6.0 * k, 0.0, z=foot(PLANT[0], PLANT[1] + 6.0 * k, 14.0))
+place(bunker, PLANT[0] + 9.0, PLANT[1] + 21.0, 0.0, z=foot(PLANT[0] + 9.0, PLANT[1] + 18.0, 3.0))
 place(headframe, *HEAD, 0.0, r=4.0)
 place(malakoff, *MALAKOFF, 0.0, r=4.0)
 

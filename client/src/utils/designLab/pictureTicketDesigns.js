@@ -4,7 +4,7 @@
 // travel videos' frames and the compare map, each on the navy, cream and admit one tickets. For
 // the picture lab (/dev/pictures) only: the site draws none of these until the user picks. The
 // design lab's rule: no tests.
-import { TICKET_PARTS as P, drawTicketCard } from '@/utils/shareCard/ticketCards';
+import { TICKET_PARTS as P } from '@/utils/shareCard/ticketCards';
 import { canvasPng, drawMap, fittedText, loadFonts, CARD_MAP_LOOK, MAP_TOP, MAP_BOTTOM_NO_ANTARCTICA, cardLayout } from '@/utils/shareCard/drawShareCard';
 import { arcText, drawCover, loadImage } from '@/utils/postcards/drawPostcard';
 import { recapCardOptions } from '@/utils/recap/recap';
@@ -375,12 +375,9 @@ export async function drawTicketPoster(look, map, { width = 1414, names = true, 
 
 // ── The year's stories (1,080 × 1,920) ───────────────────────────────────────
 
-/** One of the year's stories (recapStories.js STORY_NAMES' kinds) on the ticket. */
+/** One of the year's stories (recapStories.js STORY_NAMES' kinds, but the year's card) on the ticket. */
 export async function drawTicketStory(kind, look, { recap, map, photos = [] }) {
   const card = recapCardOptions(recap, map);
-  const suffix = TICKET_LOOK_NAMES.find((entry) => entry.look === look)?.suffix ?? '';
-  // The year's card itself, in the share window's "Months" design (the trips story is its trip stack)
-  if (kind === 'share') return drawTicketCard({ ...card, design: `yearMonths${suffix}`, format: 'story' });
   const [loaded] = await Promise.all([kind === 'photos' ? Promise.all(photos.slice(0, 3).map((p) => pictureOf(p.displayUrl))) : null, ready()]);
   const { canvas, ctx } = storyCanvas();
   const trips = recap.trips.length;

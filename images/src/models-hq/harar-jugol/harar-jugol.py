@@ -134,6 +134,7 @@ MA0, MA1, MB0, MB1, MH = -5.0, 11.0, 12.0, 26.0, 6.5
 K.solid('white', rect(MA0, MA1, MB0, MB1), -0.2, MH)
 K.relief('green', *P2((MA0 + MA1) / 2, MB0), *nf, 0.0, 0.1, [(-8.0, MH - 1.0), (8.0, MH - 1.0), (8.0, MH - 0.6), (-8.0, MH - 0.6)])
 merlons([(MA0, MB0), (MA1, MB0), (MA1, MB1), (MA0, MB1)], MH, closed=True, role='white', w=0.6, gap=0.7, h=0.6, inset=0.25)
+K.solid('roof', rect(MA0 + 0.3, MA1 - 0.3, MB0 + 0.3, MB1 - 0.3), MH - 0.1, MH + 0.12)            # the earthen roof
 for k in range(5):
     u = MA0 + 2.0 + k * (MA1 - MA0 - 4.0) / 4
     if k == 2:
@@ -166,60 +167,75 @@ for box in ((YD[0], SA_ - 1.0, YD[2], YD[2] + 0.4), (SA_ + 1.0, YD[1], YD[2], YD
 # ------------------------------------------------------------------ the gey gar houses packed along the lanes, fronts to the camera
 LIM = 39.0
 HOUSE_ROLES = [f'h{k}' for k in range(len(HOUSE_COLS))]
-KEEP_OUT = [(MA0 - 2.0, MA1 + 2.0, MB0 - 3.0, MB1 + 1.5), (YD[0] - 1.2, YD[1] + 1.2, YD[2] - 1.5, YD[3] + 1.2), (GC - 2.2, GC + 2.2, -30.0, MB0 - 2.5)]
-HOUSES, SPARE = [], []
+KEEP_OUT = [(MA0 - 2.0, MA1 + 2.0, MB0 - 3.0, MB1 + 1.2), (YD[0] - 0.6, YD[1] + 0.6, YD[2] - 0.6, YD[3] + 0.6), (GC - 1.6, GC + 1.6, -30.0, MB0 - 2.5)]
+HOUSES = []
 
 
-def fits(a0, a1, b0, b1):
+def fits(a0, a1, b0, b1, lane=1.2):
     if any(math.hypot(qa, qb) > LIM for qa in (a0, a1) for qb in (b0, b1)):
         return False
-    if b0 < wall_b(a0) + WT / 2 + 1.8:                              # a lane along the inside of the wall
+    if b0 < wall_b(a0) + WT / 2 + 1.6:                              # a lane along the inside of the wall
         return False
     if any(a0 < k1 and a1 > k0 and b0 < l1 and b1 > l0 for k0, k1, l0, l1 in KEEP_OUT):
+        return False
+    if any(a0 < h1 + lane and a1 > h0 - lane and b0 < l1 + lane and b1 > l0 - lane for h0, h1, l0, l1 in HOUSES):
         return False
     return all(math.hypot(min(max(ta, a0), a1) - ta, min(max(tb, b0), b1) - tb) > tr + 1.2 for ta, tb, tr in TOWERS)
 
 
-def house(a0, a1, b0, d, r_):
-    """A gey gar: thick plastered walls, the parapet in the house's colour round its flat earthen roof, a framed door and small windows."""
-    b1 = b0 + d
-    HOUSES.append((a0, a1, b0, b1))
+def house(a0, a1, b0, b1, r_):
+    """A gey gar of one or two storeys: plastered walls, the parapet in the house's colour round its flat earthen
+    roof, a framed door and small windows; now and then a walled front yard with its own door."""
     k = r_.randrange(len(HOUSE_ROLES))
     role = HOUSE_ROLES[k]
-    h = r_.uniform(5.4, 7.6)
+    two = r_.random() < 0.5
+    h = r_.uniform(5.4, 6.8) if two else r_.uniform(3.3, 4.3)
+    yard = r_.random() < 0.22 and fits(a0, a1, b0 - 2.2, b1)
+    HOUSES.append((a0, a1, b0 - (2.2 if yard else 0.0), b1))
     K.solid(role, rect(a0, a1, b0, b1), -0.2, h)
-    K.solid(role, rect(a0, a1, b0, b1), h, h + 0.45)
-    K.solid('roof', rect(a0 + 0.3, a1 - 0.3, b0 + 0.3, b1 - 0.3), h - 0.1, h + 0.25)
+    K.solid(role, rect(a0, a1, b0, b1), h, h + 0.4)
+    K.solid('roof', rect(a0 + 0.28, a1 - 0.28, b0 + 0.28, b1 - 0.28), h - 0.1, h + 0.22)
     frame = r_.choice(('green', 'blue')) if k < 3 else 'white'
     w = a1 - a0
-    du = r_.uniform(0.25, 0.75)
-    K.window(*P2(a0 + w * du, b0), 0.0, 1.15, 2.3, *nf, shape='rect', frame=frame, glass='door', sill=False, bars=False)
-    for u in ((0.25, 0.75) if w > 6.5 else (1.0 - du,)):
-        K.window(*P2(a0 + w * u, b0), h - 2.3, 0.75, 1.0, *nf, shape='rect', frame=frame, glass='glass', sill=False, bars=False)
-    K.window(*P2(a0, b0 + d * 0.5), h - 2.3, 0.7, 0.9, *N2(-1.0, 0.0), shape='rect', frame=frame, glass='glass', sill=False, bars=False)
+    du = r_.uniform(0.28, 0.72)
+    K.window(*P2(a0 + w * du, b0), 0.0, 1.1, 2.2, *nf, shape='rect', frame=frame, glass='door', sill=False, bars=False)
+    if two:
+        for u in ((0.27, 0.73) if w > 5.0 else (0.5,)):
+            K.window(*P2(a0 + w * u, b0), h - 2.4, 0.9, 1.2, *nf, shape='rect', frame=frame, glass='glass', sill=False, bars=False)
+    else:
+        K.window(*P2(a0 + w * (1.0 - du), b0), 1.1, 0.9, 1.1, *nf, shape='rect', frame=frame, glass='glass', sill=False, bars=False)
+    K.window(*P2(a0, (b0 + b1) / 2), h - (2.4 if two else 2.2), 0.8, 1.0, *N2(-1.0, 0.0), shape='rect', frame=frame, glass='glass', sill=False,
+             bars=False)
+    if yard:
+        yr = HOUSE_ROLES[r_.randrange(3)]
+        for box in ((a0, a1, b0 - 2.2, b0 - 1.9), (a0, a0 + 0.3, b0 - 2.2, b0), (a1 - 0.3, a1, b0 - 2.2, b0)):
+            K.solid(yr, rect(*box), -0.2, 1.7)
+        K.window(*P2(a0 + w * du, b0 - 2.2), 0.0, 0.9, 1.5, *nf, shape='rect', frame=frame, glass='door', sill=False, bars=False)
 
 
 r_ = random.Random(4212)
-for row, bf in enumerate((-19.0, -10.5, -2.0, 6.5, 15.0, 23.5, 32.0)):
-    s = -44.0 + r_.uniform(0.0, 3.0)
+for row, bf in enumerate(-19.2 + 6.9 * j for j in range(9)):           # the rows along the lanes
+    s = -44.0 + r_.uniform(0.0, 2.0)
     while s < 44.0:
-        w = r_.uniform(5.0, 8.5)
-        b0 = bf + r_.uniform(-0.6, 0.6)
-        d = r_.uniform(5.8, 6.8)
-        if fits(s, s + w, b0, b0 + d):
-            house(s, s + w, b0, d, r_)
-        elif math.hypot(s + w / 2, b0 + d / 2) > LIM - 1.0 and b0 > wall_b(s) + 2.0:
-            SPARE.append((s + w / 2, b0 + d / 2))
-        s += w + (r_.uniform(1.5, 2.2) if r_.random() < 0.22 else 0.0)
+        w = r_.uniform(3.8, 6.4)
+        b0 = bf + r_.uniform(-0.5, 0.5)
+        d = r_.uniform(4.4, 5.2)
+        if fits(s, s + w, b0, b0 + d, lane=0.0):
+            house(s, s + w, b0, b0 + d, r_)
+        s += w + (1.4 if r_.random() < 0.2 else 0.0)
+for _ in range(5000):                                                 # then houses dropped into every space left, the lanes turning between them
+    w, d = r_.uniform(3.6, 5.4), r_.uniform(4.0, 5.0)
+    a0, b0 = r_.uniform(-40.0, 40.0 - w), r_.uniform(-22.0, 39.0 - d)
+    if fits(a0, a0 + w, b0, b0 + d):
+        house(a0, a0 + w, b0, b0 + d, r_)
 
 # ------------------------------------------------------------------ trees and dry grass from scenery.py; people
-GROUPS = [(-24.0, -28.0, 3.0), (20.0, -33.0, 2.8), (-36.0, -14.0, 2.8), (SA_ - 3.2, SB_ + 3.2, 1.2), (30.0, -30.0, 2.2)] + \
-         [(a, b, 1.8) for a, b in SPARE[::2]]
+GROUPS = [(-24.0, -28.0, 3.4), (20.0, -33.0, 3.2), (-36.0, -14.0, 3.0), (SA_ - 3.0, SB_ + 3.0, 1.4)]   # three clumps outside, two trees by the shrine
 for k, (ga, gb, gr) in enumerate(GROUPS):
     if math.hypot(ga, gb) > 41.5:
         continue
     cx, cy = PL.xy(*P2(ga, gb))
-    wood(land, (cx, cy, gr * S), kind='broadleaf', size=0.06, density=2.0, cap=max(2, int(gr * 1.6)), seed=4220 + k, gaps=0.0, edge=0.1,
+    wood(land, (cx, cy, gr * S), kind='broadleaf', size=0.06, density=3.0, cap=max(2, int(gr * 1.6)), seed=4220 + k, gaps=0.0, edge=0.1,
          colours=('#5d7a35', '#6b8a3c', '#52702f'))
 
 
@@ -238,7 +254,7 @@ def dry_patches(x, y):
     return min(mnoise.noise(Vector((a * 0.3, b * 0.3, 5.3))) + 0.05, (open_ground(a, b) - 0.3) / 2.0)
 
 
-grass_drifts(land, dry_patches, size=0.022, density=3.5, cap=800, seed=4231, colours=('#9a9a55', '#8a8f4c', '#a8a061'))
+grass_drifts(land, dry_patches, size=0.022, density=3.5, cap=1000, seed=4231, colours=('#9a9a55', '#8a8f4c', '#a8a061'))
 grass_drifts(land, dry_patches, size=0.02, density=0.7, cap=90, seed=4232, colours=('#d8b23a', '#ece4d2', '#b7a3cf'))
 SPOTS = []
 BLOCKED = HOUSES + KEEP_OUT[:2] + [GT, (MA0 - 2.2, MA0 - 1.0, MB0 - 2.8, MB0 - 0.4), (MA1 + 1.0, MA1 + 2.2, MB0 - 2.8, MB0 - 0.4)]

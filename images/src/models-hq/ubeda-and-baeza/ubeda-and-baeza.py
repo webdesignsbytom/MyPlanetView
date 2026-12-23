@@ -39,7 +39,8 @@ M['ubGlass'] = material('ubGlass', '#3e4650', 0.2)
 M['ubHedge'] = material('ubHedge', '#4d7a36', 0.9, vary='#588540', vary_scale=40, bump=0.5, bump_scale=150)
 M['ubWater'] = material('ubWater', '#7fb4c4', 0.1)
 M['ubFruit'] = material('ubFruit', '#e08a2c', 0.6)
-OLIVES = ('#7a8a55', '#87955f', '#6c7b4b')
+M['ubRelief'] = material('ubRelief', '#a67c4a', 0.85, vary='#977042', vary_scale=40, bump=0.9, bump_scale=500)
+OLIVES = ('#76855f', '#86926f', '#6a7756')
 
 
 def nz(x, y, s):
@@ -55,8 +56,27 @@ BEDS = [(-24.0 + 9.5 * k, -4.6, -16.0 + 9.5 * k, 4.6) for k in range(4)]
 PARADOR = (30.0, -32.0, 48.0, -15.0)
 
 
+GROVES = (([(-27.0, -62.0), (-6.5, -62.0), (-6.5, -26.0), (-27.0, -26.0)], 56.0),          # three olive groves below the walls, each its own
+          ([(-2.5, -62.0), (27.5, -62.0), (27.5, -26.0), (-2.5, -26.0)], 62.0),           # rows, lanes of grass between them
+          ([(31.5, -62.0), (72.0, -62.0), (72.0, -26.0), (51.0, -26.0), (51.0, -35.5), (31.5, -35.5)], 52.0))
+ROW, STEP = 6.0, 2.8
+CLUMPS = ((-33.0, -16.0, 3.5), (-3.0, -18.0, 3.5))                                    # two tree clumps on the promenade by the parapet
+
+
 def olive_ground(mx, my):
     return my < WALL_Y - 0.6 and not (PARADOR[0] - 1 < mx < PARADOR[2] + 1 and my > PARADOR[1] - 1)
+
+
+def inside(poly, x, y):
+    hit = False
+    for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+        if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+            hit = not hit
+    return hit
+
+
+def in_grove(mx, my):
+    return any(inside(poly, mx, my) for poly, _ in GROVES)
 
 
 class Ground(Land):
@@ -65,7 +85,9 @@ class Ground(Land):
         if olive_ground(mx, my):
             if math.hypot(x, y) > PLINTH_R - 0.03:
                 return 0
-            return self.i['soil'] if nzv < 0.62 else 0
+            return self.i['soil'] if in_grove(mx, my) else 0
+        if any(math.hypot(mx - cx, my - cy) < r + 0.8 for cx, cy, r in CLUMPS):
+            return 0
         if any(x0 + 0.5 < mx < x1 - 0.5 and y0 + 0.5 < my < y1 - 0.5 for x0, y0, x1, y1 in BEDS):
             return 0
         return self.i['pave']
@@ -142,7 +164,7 @@ for k in range(7):
         face('carved', cx, CY0, 0.0, -1.0, -2.4, 2.4, 4.9, 5.4, 0.6)
         K.balcony(cx, CY0, 6.1, 3.0, 0.0, -1.0, depth=0.9, slab='stone', rail='iron')
         K.window(cx, CY0, 6.3, 1.5, 3.0, 0.0, -1.0, 'round', frame='carved', glass='glass', sill=False)
-        face('carved', cx, CY0, 0.0, -1.0, -1.2, 1.2, 11.6, 14.6, 0.3)                 # the arms above
+        face('relief', cx, CY0, 0.0, -1.0, -1.2, 1.2, 11.6, 14.6, 0.3)                 # the arms above
         K.relief('stone', cx, CY0, 0.0, -1.0, -0.1, 0.45, [(-0.8, 14.1), (0.8, 14.1), (0.8, 12.9), (0.0, 12.1), (-0.8, 12.9)])
         continue
     K.window(cx, CY0, 1.4, 1.3, 2.3, 0.0, -1.0, 'rect', frame='carved', glass='glass')
@@ -195,12 +217,12 @@ for ty in (-1, 1):                                                              
 K.portal(SX0, 0.0, 0.0, 4.4, 7.6, -1.0, 0.0, orders=3, shape='round', frame='carved', inner='stone', door='door')
 for u in (-5.0, -3.7, 3.7, 5.0):                                                      # the columns, niches and the relief field
     face('stone', SX0, 0.0, -1.0, 0.0, u - 0.32, u + 0.32, 0.0, 10.4, 0.7)
-    face('carved', SX0, 0.0, -1.0, 0.0, u - 0.45, u + 0.45, 9.9, 10.4, 0.85)
+    face('relief', SX0, 0.0, -1.0, 0.0, u - 0.45, u + 0.45, 9.9, 10.4, 0.85)
 for u in (-4.35, 4.35):
     for z in (2.0, 6.0):
         K.opening('shade', SX0, -u, z, 0.75, 2.4, -1.0, 0.0, 'round', 0.5)
-face('carved', SX0, 0.0, -1.0, 0.0, -6.0, 6.0, 10.4, 11.3, 0.95)
-face('carved', SX0, 0.0, -1.0, 0.0, -3.4, 3.4, 11.3, 17.2, 0.4)
+face('relief', SX0, 0.0, -1.0, 0.0, -6.0, 6.0, 10.4, 11.3, 0.95)
+face('relief', SX0, 0.0, -1.0, 0.0, -3.4, 3.4, 11.3, 17.2, 0.4)
 K.opening('shade', SX0, 0.0, 11.9, 2.4, 4.4, -1.0, 0.0, 'round', 0.9)
 oculus(SX0 - 0.6, 0.0, -1.0, 0.0, 19.8, 1.0, 1.0)
 for u in (-7.0, 7.0):
@@ -254,8 +276,12 @@ for z, h, hood in ((1.3, 2.0, None), (5.2, 2.5, 'cornice'), (9.4, 2.1, 'cornice'
 # ------------------------------------------------------------------ the town behind: whitewashed houses under tiled roofs
 for x0, y0, x1, y1, h, front in ((-22.0, 36.0, -8.0, 46.0, 10.0, (0.0, -1.0)), (-6.0, 36.0, 8.0, 46.0, 9.0, (0.0, -1.0)),
                                  (10.0, 34.0, 26.0, 44.0, 10.0, (0.0, -1.0)), (29.0, 16.0, 41.0, 28.0, 9.5, (0.0, -1.0)),
-                                 (50.0, 16.0, 60.0, 28.0, 9.0, (-1.0, 0.0)), (-42.0, -5.0, -36.0, 9.0, 8.5, (1.0, 0.0))):
+                                 (50.0, 16.0, 60.0, 28.0, 9.0, (-1.0, 0.0))):
     K.house(x0, y0, x1, y1, h, 'white', roof='tile', trim='stone', front=front, roof_kind='hip', door='door', glass='glass')
+K.house(-42.0, -5.0, -36.0, 9.0, 8.5, 'stone', roof='tile', trim='carved', front=(0.0, -1.0), roof_kind='hip', door='door', glass='glass')
+for y in (-1.5, 2.5, 6.5):                                                            # a golden-stone house on the plaza's west side
+    for z, h in ((1.5, 1.9), (5.2, 2.0)):
+        K.window(-42.0, y, z, 1.0, h, -1.0, 0.0, 'rect', frame='carved', glass='glass')
 
 # ------------------------------------------------------------------ the plaza's garden, its fountain; the parapet over the olive groves
 for x0, y0, x1, y1 in BEDS:
@@ -275,22 +301,31 @@ K.clipped('carved', [(DX1 - 0.2, WALL_Y - 0.65), (80.0, WALL_Y - 0.65), (80.0, W
 
 
 def olive_rows(x, y):
-    """The olive groves: one tree every 6 metres in a grid turned a little, outside the town's parapet."""
+    """The olive groves: a tree every STEP metres along rows ROW metres apart, each grove's rows its own way, the
+    rows running away from the eye so the tilled earth shows between them."""
     mx, my = to_m(x, y)
-    if not olive_ground(mx, my) or my > WALL_Y - 3.0:
-        return -1.0
-    a = math.radians(18)
-    u, v = mx * math.cos(a) + my * math.sin(a), -mx * math.sin(a) + my * math.cos(a)
-    du, dv = u / 6.0 - math.floor(u / 6.0) - 0.5, v / 6.0 - math.floor(v / 6.0) - 0.5
-    return 0.28 - math.hypot(du, dv)
+    for poly, deg in GROVES:
+        if not inside(poly, mx, my):
+            continue
+        a = math.radians(deg)
+        u, v = -mx * math.sin(a) + my * math.cos(a), mx * math.cos(a) + my * math.sin(a)
+        cu, cv = (math.floor(u / ROW) + 0.5) * ROW, (math.floor(v / STEP) + 0.5) * STEP
+        cx, cy = cv * math.cos(a) - cu * math.sin(a), cv * math.sin(a) + cu * math.cos(a)
+        if not all(inside(poly, cx + ex, cy + ey) for ex, ey in ((1.2, 1.2), (-1.2, 1.2), (1.2, -1.2), (-1.2, -1.2))):
+            return -1.0
+        return 0.9 - math.hypot(u - cu, v - cv)
+    return -1.0
 
 
-wood(land, area=olive_rows, kind='broadleaf', size=0.038, density=2.5, cap=1400, seed=9, colours=OLIVES, edge=0.0, gaps=0.0)
+wood(land, area=olive_rows, kind='broadleaf', size=0.04, density=1.0, cap=900, seed=9, colours=OLIVES, edge=0.0, gaps=0.0)
+for k, (cx, cy, r) in enumerate(CLUMPS):
+    wood(land, (*PL.xy(cx, cy), r * S), kind='broadleaf', size=0.034, density=1.5, cap=12, seed=31 + k)
 wood(land, (*PL.xy(-36.5, 22.0), 4.0 * S), kind='conifer', size=0.03, density=1.4, cap=10, seed=13)
 
 PEOPLE = [(-28.0, -9.0), (-20.0, 9.0), (-12.0, 11.5), (-6.0, -9.5), (2.0, 9.0), (9.0, -10.0), (16.0, 8.5), (22.0, -6.0), (25.0, 3.0), (-14.0, -14.0),
           (4.0, -16.0), (-30.0, 5.0)]
 K.people(PEOPLE, PL.people_scale(1.5), seed=1540)
 K.build({'stone': M['ubStone'], 'carved': M['ubCarved'], 'tile': M['ubTile'], 'white': M['ubWhite'], 'shade': M['ubShade'], 'door': M['ubDoor'],
-         'iron': M['ubIron'], 'glass': M['ubGlass'], 'hedge': M['ubHedge'], 'fruit': M['ubFruit']}, name='ubeda')
+         'iron': M['ubIron'], 'glass': M['ubGlass'], 'hedge': M['ubHedge'], 'fruit': M['ubFruit'],
+         'relief': M['ubRelief']}, name='ubeda')
 render('ubeda-and-baeza')

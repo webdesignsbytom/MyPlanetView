@@ -1,10 +1,13 @@
 # Querétaro, in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres: the aqueduct (1726-38)
-# striding across the valley on its tall slender arches of pink cantera stone, its piers with their impost
-# mouldings, the deck and the channel's parapets on top, coming out of the Sangremal hill on the left and
-# going back into the rising ground on the right; on the hill the church and convent of the Santa Cruz: its
-# stone front with carved portal, pilasters, choir window and curved crest, the bell tower with its belfry,
-# bells and cupola, the yellow-tiled dome on its windowed drum, the convent's arcade, the atrium with its
-# cross; the street under an arch, jacaranda and laurel groups, colonial houses, people.
+# running in a long straight diagonal across the town on its tall slender arches of pink cantera stone, each
+# pier solid from its plinth to the deck, the impost mouldings, the deck's cornice and the channel's parapets,
+# its far end running into a wooded rise; at its near end the church and convent of the Santa Cruz on a low
+# rise: the stone front with its carved portal, pilasters, saints in their niches, choir window and curved
+# crest, the bell tower with its belfry, bells and cupola, the yellow-tiled dome on its windowed drum, the
+# convent's arcaded porteria, the atrium with its cross; packed rows of colonial houses under and beside the
+# arches, their parapets in their own colours, framed doors and windows, balconies; a lane passing under one
+# arch; jacaranda and laurel groups; people.
+# Laid out with x across the picture and y away from it, then turned to the camera.
 # Run: blender -b --factory-startup -P queretaro.py -- out.png 1024 out.blend 256
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -17,37 +20,50 @@ from mathutils import noise as mnoise
 setup(base=False)
 BEFORE = set(bpy.data.objects)
 rng = random.Random(1726)
-PL = Plan(0.024, origin=(0.0, 0.0))
+PL = Plan(0.026, origin=(0.0, 0.0))
 S = PL.S
-REACH_M = PL.reach
 M['qtStone'] = cavity(material('qtStone', '#d1a287', 0.9, vary='#c4967c', vary_scale=10, bump=0.35, bump_scale=170), 0.05, 0.45)
 M['qtTrim'] = cavity(material('qtTrim', '#e0bba0', 0.88, vary='#d5b095', vary_scale=10, bump=0.25, bump_scale=170), 0.04, 0.5)
 M['qtChurch'] = cavity(material('qtChurch', '#d8ad86', 0.9, vary='#cda27c', vary_scale=12, bump=0.3, bump_scale=170), 0.04, 0.5)
 M['qtCream'] = cavity(material('qtCream', '#eed8b8', 0.86, vary='#e4cdac', vary_scale=12, bump=0.2, bump_scale=170), 0.04, 0.5)
 M['qtDome'] = cavity(material('qtDome', '#e6bf4e', 0.45, vary='#dab345', vary_scale=14, coat=0.3), 0.03, 0.5)
 M['qtRoof'] = material('qtRoof', '#ddd0bb', 0.92, vary='#d2c5b0', vary_scale=20, bump=0.2, bump_scale=200)
-M['qtHouse'] = cavity(material('qtHouse', '#e6c9a0', 0.9, vary='#dcbe95', vary_scale=12, bump=0.25, bump_scale=170), 0.04, 0.5)
-M['qtHouse2'] = cavity(material('qtHouse2', '#d79a6f', 0.9, vary='#cd9066', vary_scale=12, bump=0.25, bump_scale=170), 0.04, 0.5)
+M['qtConvent'] = cavity(material('qtConvent', '#e8d2b0', 0.9, vary='#ddc7a5', vary_scale=12, bump=0.25, bump_scale=170), 0.04, 0.5)
 M['qtDark'] = material('qtDark', '#2b241e', 0.95)
 M['qtDoor'] = material('qtDoor', '#5a3a22', 0.7)
 M['qtShade'] = material('qtShade', '#8a6a55', 0.9)
 M['qtBronze'] = material('qtBronze', '#5c4a2c', 0.45, metallic=0.6)
-M['qtRoad'] = material('qtRoad', '#8e8a82', 0.92, vary='#86827a', vary_scale=60, bump=0.2, bump_scale=800)
+M['qtRoad'] = material('qtRoad', '#9a958c', 0.92, vary='#918c83', vary_scale=60, bump=0.2, bump_scale=800)
 M['qtPave'] = material('qtPave', '#cdb89c', 0.95, vary='#c2ad91', vary_scale=60, bump=0.25, bump_scale=700)
-M['qtHouse3'] = cavity(material('qtHouse3', '#dcb064', 0.9, vary='#d2a65b', vary_scale=12, bump=0.25, bump_scale=170), 0.04, 0.5)
-M['qtConvent'] = cavity(material('qtConvent', '#e8d2b0', 0.9, vary='#ddc7a5', vary_scale=12, bump=0.25, bump_scale=170), 0.04, 0.5)
+HOUSE_COLOURS = ['#ead3ad', '#dcb064', '#cc8558', '#e09a4f', '#9fb4c2', '#efe6d6']
+HOUSE_ROLES = []
+for k, c in enumerate(HOUSE_COLOURS):
+    M[f'qtHouse{k}'] = cavity(material(f'qtHouse{k}', c, 0.9, vary=c, vary_scale=12, bump=0.25, bump_scale=170), 0.04, 0.5)
+    HOUSE_ROLES.append(f'house{k}')
 
-
-YA, T = 2.0, 2.0                                      # the aqueduct's line and its thickness
-ZC = 20.0                                             # the channel's top
-ZD = ZC - 1.2                                         # the deck's underside
-BAY, PW = 11.0, 1.8                                   # pier spacing and a pier's width: slim, tall arches
-PIERS = [-18.0 + BAY * k for k in range(7)]           # -18 ... 48, the end ones buried in the hills
+# ------------------------------------------------------------------ the aqueduct's line: s along it, t across (to the back)
+TH = math.radians(30.0)
+DX, DY = math.cos(TH), math.sin(TH)
+C0 = (0.0, 6.0)
+YA_T = 2.0                                            # the aqueduct's thickness
+ZC = 19.5                                             # the channel's top
+ZD = ZC - 1.0                                         # the deck's underside
+BAY, PW = 4.8, 1.2                                    # pier spacing and a pier's width: slim, tall arches
 SPAN = BAY - PW
 ZS = ZD - SPAN / 2                                    # the arches' springing
-DX0, DX1 = -21.0, 47.0                                # the deck's ends, buried in the hills
-HH = 21.0                                             # the hills' height
-RX = (PIERS[2] + PIERS[3]) / 2                        # the street, under an arch
+XS, HW = 4.0, 1.25                                    # the lane, under one arch
+S_LANE = (XS - C0[0]) / DX
+PIERS = [S_LANE - BAY / 2 + BAY * k for k in range(-6, 8)]
+DS0, DS1 = -30.0, 40.0                                # the deck's ends: in the water house, in the rise
+RISE = 20.5
+
+
+def at(s, t):
+    return C0[0] + s * DX - t * DY, C0[1] + s * DY + t * DX
+
+
+def st(x, y):
+    return (x - C0[0]) * DX + (y - C0[1]) * DY, -(x - C0[0]) * DY + (y - C0[1]) * DX
 
 
 def to_m(x, y):
@@ -55,35 +71,42 @@ def to_m(x, y):
 
 
 def rim_blend(xm, ym):
-    return sst(46.0, 60.0, math.hypot(xm - PL.ox, ym - PL.oy))
+    return sst(44.0, 56.0, math.hypot(xm - PL.ox, ym - PL.oy))
 
 
 def ground_m(xm, ym):
-    hill = HH * (sst(-2.0, -21.0, xm) * sst(-48.0, -28.0, ym) + sst(24.0, 44.0, xm))
-    rough = sst(4.5, 7.5, abs(xm - RX))               # the street's strip lies flat
-    return hill * (1.0 - rim_blend(xm, ym)) + 0.12 * rough * mnoise.noise(Vector((xm * 0.08, ym * 0.08, 0.4)))
+    s, t = st(xm, ym)
+    ridge = RISE * sst(14.0, 38.0, s) * (1.0 - sst(5.0, 26.0, abs(t)))           # the rise the far end runs into
+    knoll = 3.0 * (1.0 - sst(12.0, 26.0, math.hypot(xm + 28.0, ym + 22.0)))     # the Santa Cruz's low rise
+    rough = sst(2.0, 4.0, abs(xm - XS))
+    return (ridge + knoll) * (1.0 - rim_blend(xm, ym)) + 0.1 * rough * mnoise.noise(Vector((xm * 0.08, ym * 0.08, 0.4)))
 
 
-# ------------------------------------------------------------------ the plan: the Santa Cruz on the Sangremal hill
-NX0, NX1, NY0, NY1 = -34.0, -22.0, -12.0, 10.0       # the nave
+# ------------------------------------------------------------------ the plan of the Santa Cruz
+NX0, NX1, NY0, NY1 = -38.0, -20.0, -34.0, -12.0      # the nave, its front at NY0
 NCX = (NX0 + NX1) / 2
-TX0, TX1, TY0, TY1 = -39.5, -34.0, -12.3, -6.8       # the tower, left of the front
-CVX0, CVX1, CVY0, CVY1 = -45.0, -34.0, -4.5, 9.0     # the convent
-AX0, AX1, AY0, AY1 = -40.0, -22.0, -21.0, -12.0      # the atrium
+TX0, TX1, TY0, TY1 = NX1, NX1 + 7.5, NY0 - 0.45, NY0 + 7.05   # the tower, right of the front
+VX0, VX1, VY0, VY1 = TX1, -1.5, -30.0, -18.0         # the convent's porteria wing
+WX0, WX1, WY0, WY1 = -27.0, -21.0, -11.0, -3.0       # the water house the aqueduct ends in, behind the nave
+AX0, AX1, AY0, AY1 = NX0, TX1, -44.0, NY0            # the atrium
 
 
-class Valley(Land):
+def lane_half(ym):
+    return HW * (1.0 - sst(36.0, 48.0, abs(ym)))
+
+
+class Town(Land):
     def pick(self, z, nzv, x, y):
         xm, ym = to_m(x, y)
         if math.hypot(x, y) < RIM_IN:
-            if abs(xm - RX) < 3.2 * (1.0 - sst(42.0, 53.0, abs(ym))):
+            if abs(xm - XS) < lane_half(ym):
                 return IROAD
             if AX0 < xm < AX1 and AY0 < ym < AY1 + 0.5:
                 return IPAVE
         return Land.pick(self, z, nzv, x, y)
 
 
-land = Valley(base=lambda x, y: ground_m(*to_m(x, y)) * S, grass=('#869a4e', '#93a558'), earth='#7f924b', cut='#7d6a4c')
+land = Town(base=lambda x, y: ground_m(*to_m(x, y)) * S, grass=('#879b4f', '#94a659'), earth='#80934c', cut='#7d6a4c')
 IROAD = land.mat(M['qtRoad'])
 IPAVE = land.mat(M['qtPave'])
 land.build()
@@ -98,7 +121,11 @@ def low(x0, y0, x1, y1):
     return min(hz(x, y) for x in (x0, (x0 + x1) / 2, x1) for y in (y0, (y0 + y1) / 2, y1))
 
 
-def half_round(span, zs, n=14):
+def low_st(s0, s1, t0, t1):
+    return min(hz(*at(s, t)) for s in (s0, (s0 + s1) / 2, s1) for t in (t0, t1))
+
+
+def half_round(span, zs, n=12):
     return [(-span / 2 * math.cos(math.pi * k / n), zs + span / 2 * math.sin(math.pi * k / n)) for k in range(n + 1)]
 
 
@@ -112,200 +139,211 @@ def urn(x, y, z, s, name):
     lathe(name, M['qtCream'], [(r * s * S, (z + s * t) * S) for r, t in prof], PL.p(x, y, 0.0), segs=16, smooth=True)
 
 
-def bell(x, y, z, name):
+def bell(x, y, z, k, name):
     prof = [(0.0, 0.0), (0.55, 0.0), (0.5, 0.15), (0.36, 0.5), (0.3, 0.85), (0.15, 0.95), (0.0, 0.95)]
-    lathe(name, M['qtBronze'], [(r * S, (z + t) * S) for r, t in prof], PL.p(x, y, 0.0), segs=16, smooth=True)
+    lathe(name, M['qtBronze'], [(r * k * S, (z + t * k) * S) for r, t in prof], PL.p(x, y, 0.0), segs=16, smooth=True)
 
 
-# ------------------------------------------------------------------ the aqueduct: piers, arches, deck, parapets
-for x in PIERS:
-    z0 = low(x - PW / 2 - 0.3, YA - T / 2 - 0.3, x + PW / 2 + 0.3, YA + T / 2 + 0.3) - 0.6
-    K.box('stone', x - PW / 2, YA - T / 2, x + PW / 2, YA + T / 2, ZS - 0.5, ZD + 0.3)   # the pier's head, up into the deck
+# ------------------------------------------------------------------ the aqueduct: piers solid to the deck, arches, deck, parapets
+for s in PIERS:
+    if s < DS0 + 1.0 or s > DS1 + 1.0:
+        continue
+    x, y = at(s, 0.0)
+    z0 = low_st(s - PW / 2 - 0.3, s + PW / 2 + 0.3, -YA_T / 2 - 0.3, YA_T / 2 + 0.3) - 0.6
+    K.turned_box('stone', x, y, PW, YA_T, ZS - 0.5, ZD + 0.3, TH)
     if z0 >= ZS - 0.05:
         continue
-    K.box('stone', x - PW / 2, YA - T / 2, x + PW / 2, YA + T / 2, z0, ZS)
-    K.box('trim', x - PW / 2 - 0.15, YA - T / 2 - 0.15, x + PW / 2 + 0.15, YA + T / 2 + 0.15, ZS - 0.45, ZS)
-    K.box('stone', x - PW / 2 - 0.25, YA - T / 2 - 0.25, x + PW / 2 + 0.25, YA + T / 2 + 0.25, z0, z0 + 1.4)
+    K.turned_box('stone', x, y, PW, YA_T, z0, ZS, TH)
+    K.turned_box('trim', x, y, PW + 0.3, YA_T + 0.3, ZS - 0.4, ZS, TH)
+    K.turned_box('stone', x, y, PW + 0.5, YA_T + 0.5, z0, z0 + 1.3, TH)
+NX_, NY_ = DY, -DX                                   # the arcade's front face's normal
 for a, b in zip(PIERS, PIERS[1:]):
-    K.relief('stone', (a + b) / 2, YA + T / 2, 0.0, -1.0, 0.0, T,
-             half_round(SPAN + 0.02, ZS) + [(SPAN / 2 + 0.01, ZD + 0.3), (-SPAN / 2 - 0.01, ZD + 0.3)])
-K.box('stone', DX0, YA - T / 2, DX1, YA + T / 2, ZD, ZC)
-K.box('trim', DX0, YA - T / 2 - 0.2, DX1, YA + T / 2 + 0.2, ZD - 0.1, ZD + 0.35)
-K.box('trim', DX0, YA - T / 2, DX1, YA - T / 2 + 0.35, ZC, ZC + 0.6)
-K.box('trim', DX0, YA + T / 2 - 0.35, DX1, YA + T / 2, ZC, ZC + 0.6)
+    if b > DS1 or a < DS0:
+        continue
+    x, y = at((a + b) / 2, YA_T / 2)
+    K.relief('stone', x, y, NX_, NY_, 0.0, YA_T, half_round(SPAN + 0.02, ZS) + [(SPAN / 2 + 0.01, ZD + 0.3), (-SPAN / 2 - 0.01, ZD + 0.3)])
+x, y = at((DS0 + DS1) / 2, 0.0)
+K.turned_box('stone', x, y, DS1 - DS0, YA_T, ZD, ZC, TH)
+K.turned_box('trim', x, y, DS1 - DS0, YA_T + 0.4, ZD - 0.1, ZD + 0.3, TH)
+for side in (-1, 1):
+    x, y = at((DS0 + DS1) / 2, side * (YA_T / 2 - 0.175))
+    K.turned_box('trim', x, y, DS1 - DS0, 0.35, ZC, ZC + 0.6, TH)
+
+# ------------------------------------------------------------------ the water house the aqueduct ends in, hidden behind the nave
+ZW = low(WX0, WY0, WX1, WY1)
+K.box('convent', WX0, WY0, WX1, WY1, ZW - 1.5, ZC + 1.6)
+K.band('cream', [(WX0, WY0), (WX1, WY0), (WX1, WY1), (WX0, WY1)], ZC + 1.2, ZC + 1.6, 0.2)
 
 # ------------------------------------------------------------------ the church's front: portal, pilasters, niches, choir window, crest
-ZP = min(low(TX0, TY0, NX1, NY1), low(CVX0, CVY0, CVX1, CVY1))
-NH, FH = 13.0, 14.5                                   # the nave's walls, the front's cornice
+ZP = low(NX0, AY1 - 0.5, TX1, NY1)
+NH, FH, FD = 19.5, 21.75, 2.4                         # the nave's walls, the front's cornice, the front's depth
 Z1 = ZP + FH
-K.box('church', NX0, NY0, NX1 + 0.4, NY0 + 1.6, ZP - 1.5, Z1)
-K.box('cream', NX0, NY0 - 0.5, NX1 + 0.5, NY0 + 1.6, Z1 - 0.5, Z1)
-K.box('cream', NX0, NY0 - 0.45, NX1 + 0.4, NY0, ZP + 7.0, ZP + 7.5)
-for x in (NX0 + 0.6, NCX - 3.0, NCX + 3.0, NX1 - 0.2):
-    K.box('cream', x - 0.4, NY0 - 0.35, x + 0.4, NY0, ZP - 0.4, Z1 - 0.5)
-K.portal(NCX, NY0, ZP, 2.8, 5.2, 0.0, -1.0, orders=2, shape='round', frame='cream', inner='shade', door='door', step=0.3)
-for s in (-1, 1):
-    x = NCX + s * 4.6
-    K.opening('shade', x, NY0, ZP + 1.6, 1.0, 2.6, 0.0, -1.0, 'round', 0.3)
-    statue(x, NY0 - 0.05, ZP + 1.65, 2.0, f'qtSaintL{s}')
-    K.opening('shade', x, NY0, ZP + 8.6, 1.0, 2.4, 0.0, -1.0, 'round', 0.3)
-    statue(x, NY0 - 0.05, ZP + 8.65, 1.8, f'qtSaintU{s}')
-K.window(NCX, NY0, ZP + 8.4, 2.0, 2.8, 0.0, -1.0, shape='round', frame='cream', glass='dark', sill=False, bars=False, depth=0.3)
-crest = [(-6.0, Z1 - 0.1), (6.4, Z1 - 0.1), (6.4, Z1 + 0.7), (4.8, Z1 + 0.9), (3.7, Z1 + 1.9), (2.4, Z1 + 2.3), (1.9, Z1 + 3.2),
-         (0.9, Z1 + 3.5), (0.0, Z1 + 4.3), (-0.9, Z1 + 3.5), (-1.9, Z1 + 3.2), (-2.4, Z1 + 2.3), (-3.7, Z1 + 1.9), (-4.8, Z1 + 0.9),
-         (-6.0, Z1 + 0.7)]
-K.relief('church', NCX, NY0 + 1.3, 0.0, -1.0, 0.0, 1.3, crest)
-K.opening('shade', NCX, NY0, Z1 + 0.9, 1.1, 1.6, 0.0, -1.0, 'round', 0.3)
-statue(NCX, NY0 + 0.1, Z1 + 0.95, 1.4, 'qtSaintTop')
-for x0, x1, z0, z1 in ((NCX - 0.14, NCX + 0.14, Z1 + 4.2, Z1 + 6.2), (NCX - 0.7, NCX + 0.7, Z1 + 5.3, Z1 + 5.58)):
-    K.box('cream', x0, NY0 + 0.5, x1, NY0 + 0.8, z0, z1)
-urn(NX1 + 0.1, NY0 + 0.6, Z1, 1.3, 'qtUrnR')
+K.box('church', NX0, NY0, NX1, NY0 + FD, ZP - 1.5, Z1)
+K.box('cream', NX0 - 0.6, NY0 - 0.6, NX1, NY0 + FD, Z1 - 0.6, Z1)
+K.box('cream', NX0 - 0.3, NY0 - 0.5, NX1, NY0, ZP + 10.5, ZP + 11.2)
+for x in (NX0 + 0.9, NCX - 4.5, NCX + 4.5, NX1 - 0.9):
+    K.box('cream', x - 0.6, NY0 - 0.45, x + 0.6, NY0, ZP - 0.4, Z1 - 0.6)
+K.portal(NCX, NY0, ZP, 4.2, 7.8, 0.0, -1.0, orders=2, shape='round', frame='cream', inner='shade', door='door', step=0.45)
+for sd in (-1, 1):
+    x = NCX + sd * 6.75
+    K.opening('shade', x, NY0, ZP + 2.4, 1.5, 3.9, 0.0, -1.0, 'round', 0.4)
+    statue(x, NY0 - 0.1, ZP + 2.45, 3.0, f'qtSaintL{sd}')
+    K.opening('shade', x, NY0, ZP + 12.9, 1.5, 3.6, 0.0, -1.0, 'round', 0.4)
+    statue(x, NY0 - 0.1, ZP + 12.95, 2.7, f'qtSaintU{sd}')
+K.window(NCX, NY0, ZP + 12.6, 3.0, 4.2, 0.0, -1.0, shape='round', frame='cream', glass='dark', sill=False, bars=False, depth=0.4)
+half = [(9.0, 1.05), (7.2, 1.35), (5.55, 2.85), (3.6, 3.45), (2.85, 4.8), (1.35, 5.25)]
+crest = [(-9.0, Z1 - 0.15), (9.0, Z1 - 0.15)] + [(u, Z1 + z) for u, z in half] + [(0.0, Z1 + 6.45)] + [(-u, Z1 + z) for u, z in reversed(half)]
+K.relief('church', NCX, NY0 + 1.95, 0.0, -1.0, 0.0, 1.95, crest)
+K.opening('shade', NCX, NY0, Z1 + 1.35, 1.65, 2.4, 0.0, -1.0, 'round', 0.4)
+statue(NCX, NY0 + 0.1, Z1 + 1.4, 2.1, 'qtSaintTop')
+for x0, x1, z0, z1 in ((NCX - 0.21, NCX + 0.21, Z1 + 6.3, Z1 + 9.3), (NCX - 1.05, NCX + 1.05, Z1 + 7.95, Z1 + 8.37)):
+    K.box('cream', x0, NY0 + 0.75, x1, NY0 + 1.2, z0, z1)
+urn(NX0 - 0.1, NY0 + 0.9, Z1, 1.95, 'qtUrnL')
 
 # ------------------------------------------------------------------ the bell tower
 TCX, TCY = (TX0 + TX1) / 2, (TY0 + TY1) / 2
 TO = [(TX0, TY0), (TX1, TY0), (TX1, TY1), (TX0, TY1)]
-K.box('church', TX0, TY0, TX1, TY1, ZP - 1.5, ZP + 17.0)
-K.band('cream', TO, ZP + 16.4, ZP + 17.0, 0.25)
-K.band('cream', TO, ZP + 7.0, ZP + 7.5, 0.15)
-K.opening('dark', TCX, TY0, ZP + 11.0, 0.9, 1.8, 0.0, -1.0, 'round', 0.3)
-K.opening('dark', TX0, TCY, ZP + 11.0, 0.9, 1.8, -1.0, 0.0, 'round', 0.3)
-BX0, BX1, BY0, BY1 = TX0 + 0.5, TX1 - 0.5, TY0 + 0.5, TY1 - 0.5
+K.box('church', TX0, TY0, TX1, TY1, ZP - 1.5, ZP + 25.5)
+K.band('cream', TO, ZP + 24.6, ZP + 25.5, 0.38)
+K.band('cream', TO, ZP + 10.5, ZP + 11.2, 0.22)
+K.opening('dark', TCX, TY0, ZP + 16.5, 1.35, 2.7, 0.0, -1.0, 'round', 0.4)
+K.opening('dark', TX1, TCY, ZP + 16.5, 1.35, 2.7, 1.0, 0.0, 'round', 0.4)
+BX0, BX1, BY0, BY1 = TX0 + 0.75, TX1 - 0.75, TY0 + 0.75, TY1 - 0.75
 BO = [(BX0, BY0), (BX1, BY0), (BX1, BY1), (BX0, BY1)]
-K.box('church', BX0, BY0, BX1, BY1, ZP + 17.0, ZP + 22.6)
+K.box('church', BX0, BY0, BX1, BY1, ZP + 25.5, ZP + 33.9)
 for (x, y), (nx, ny) in (((TCX, BY0), (0.0, -1.0)), ((BX0, TCY), (-1.0, 0.0)), ((TCX, BY1), (0.0, 1.0)), ((BX1, TCY), (1.0, 0.0))):
-    K.opening('dark', x, y, ZP + 17.8, 1.8, 3.5, nx, ny, 'round', 0.4)
+    K.opening('dark', x, y, ZP + 26.7, 2.7, 5.25, nx, ny, 'round', 0.5)
 for x, y in BO:
-    K.box('cream', x - 0.35, y - 0.35, x + 0.35, y + 0.35, ZP + 17.0, ZP + 22.6)
-    urn(x, y, ZP + 22.7, 1.1, f'qtUrnT{int(abs(x) * 10)}{int(abs(y) * 10)}')
-K.band('cream', BO, ZP + 22.0, ZP + 22.7, 0.3)
-bell(TCX, BY0 + 0.35, ZP + 18.8, 'qtBellS')
-bell(BX0 + 0.35, TCY, ZP + 18.8, 'qtBellW')
-K.dome(TCX, TCY, ZP + 22.7, 2.0, 2.4, M['qtDome'], ribs=8, rib_mat=M['qtCream'], drum=0.6, drum_mat=M['qtChurch'], cornice_mat=M['qtCream'],
+    K.box('cream', x - 0.52, y - 0.52, x + 0.52, y + 0.52, ZP + 25.5, ZP + 33.9)
+    urn(x, y, ZP + 34.05, 1.65, f'qtUrnT{int(abs(x) * 10)}{int(abs(y) * 10)}')
+K.band('cream', BO, ZP + 33.0, ZP + 34.05, 0.45)
+bell(TCX, BY0 + 0.5, ZP + 28.2, 1.5, 'qtBellS')
+bell(BX1 - 0.5, TCY, ZP + 28.2, 1.5, 'qtBellE')
+K.dome(TCX, TCY, ZP + 34.05, 3.0, 3.6, M['qtDome'], ribs=8, rib_mat=M['qtCream'], drum=0.9, drum_mat=M['qtChurch'], cornice_mat=M['qtCream'],
        lantern_mat=M['qtCream'], finial_mat=M['qtCream'], name='qtCupola')
 
-# ------------------------------------------------------------------ the nave, its buttresses and windows, the crossing and its dome
-NO = [(NX0, NY0 + 1.6), (NX1, NY0 + 1.6), (NX1, NY1), (NX0, NY1)]
-K.box('church', NX0, NY0 + 1.6, NX1, NY1, ZP - 1.5, ZP + NH)
-K.band('cream', NO, ZP + NH - 0.5, ZP + NH, 0.22)
-K.prism_y('roof', NY0 + 1.6, NY1, [(NCX - (NX1 - NX0 + 0.4) / 2 * math.cos(math.pi * k / 12), ZP + NH + 1.8 * math.sin(math.pi * k / 12))
-                                   for k in range(13)])
-for y in (-6.0, 8.6):
-    K.box('church', NX1, y - 0.7, NX1 + 1.5, y + 0.7, ZP - 1.5, ZP + 10.5)
-    K.box('cream', NX1, y - 0.8, NX1 + 1.65, y + 0.8, ZP + 10.5, ZP + 10.9)
-for y in (-2.8, 4.2):
-    K.window(NX1, y, ZP + 8.0, 1.2, 2.3, 1.0, 0.0, shape='round', frame='cream', glass='dark', sill=False, bars=False, depth=0.25)
-DCY = 3.6
-CO = [(NCX - 5.4, DCY - 5.4), (NCX + 5.4, DCY - 5.4), (NCX + 5.4, DCY + 5.4), (NCX - 5.4, DCY + 5.4)]
-K.box('church', NCX - 5.4, DCY - 5.4, NCX + 5.4, DCY + 5.4, ZP + NH - 0.5, ZP + NH + 2.0)
-K.band('cream', CO, ZP + NH + 1.6, ZP + NH + 2.0, 0.2)
-K.dome(NCX, DCY, ZP + NH + 2.0, 4.5, 4.6, M['qtDome'], ribs=8, rib_mat=M['qtCream'], drum=2.4, drum_mat=M['qtChurch'], cornice_mat=M['qtCream'],
+# ------------------------------------------------------------------ the nave, its vault, the crossing and its dome
+NO = [(NX0, NY0 + FD), (NX1, NY0 + FD), (NX1, NY1), (NX0, NY1)]
+K.box('church', NX0, NY0 + FD, NX1, NY1, ZP - 1.5, ZP + NH)
+K.band('cream', NO, ZP + NH - 0.75, ZP + NH, 0.33)
+K.prism_y('roof', NY0 + FD, NY1, [(NCX - (NX1 - NX0 + 0.6) / 2 * math.cos(math.pi * k / 12), ZP + NH + 2.7 * math.sin(math.pi * k / 12))
+                                  for k in range(13)])
+for y in (TY1 + 2.6, NY1 - 1.4):
+    K.box('church', NX1, y - 1.0, NX1 + 2.2, y + 1.0, ZP - 1.5, ZP + 15.5)
+    K.box('cream', NX1, y - 1.15, NX1 + 2.4, y + 1.15, ZP + 15.5, ZP + 16.1)
+K.window(NX1, (TY1 + 2.6 + NY1 - 1.4) / 2, ZP + 11.5, 1.8, 3.4, 1.0, 0.0, shape='round', frame='cream', glass='dark', sill=False, bars=False,
+         depth=0.35)
+DCY = NY1 - 6.0
+CO = [(NCX - 7.8, DCY - 5.4), (NCX + 7.8, DCY - 5.4), (NCX + 7.8, DCY + 5.4), (NCX - 7.8, DCY + 5.4)]
+K.box('church', NCX - 7.8, DCY - 5.4, NCX + 7.8, DCY + 5.4, ZP + NH - 0.5, ZP + NH + 3.0)
+K.band('cream', CO, ZP + NH + 2.4, ZP + NH + 3.0, 0.3)
+K.dome(NCX, DCY, ZP + NH + 3.0, 5.0, 5.4, M['qtDome'], ribs=8, rib_mat=M['qtCream'], drum=3.0, drum_mat=M['qtChurch'], cornice_mat=M['qtCream'],
        drum_windows=8, frame='cream', glass='dark', lantern_mat=M['qtCream'], finial_mat=M['qtCream'], name='qtDome')
 
-# ------------------------------------------------------------------ the convent: its block, roof, the arcaded porteria
-CVO = [(CVX0, CVY0), (CVX1, CVY0), (CVX1, CVY1), (CVX0, CVY1)]
-K.box('convent', CVX0, CVY0, CVX1, CVY1, ZP - 1.5, ZP + 9.0)
-K.band('cream', CVO, ZP + 8.6, ZP + 9.0, 0.2)
-K.band('convent', CVO, ZP + 8.9, ZP + 9.5, 0.12)
-K.box('roof', CVX0 + 0.1, CVY0 + 0.1, CVX1 - 0.1, CVY1 - 0.1, ZP + 8.95, ZP + 9.05)
-K.box('cream', CVX0, CVY0 - 0.22, TX0, CVY0, ZP + 4.3, ZP + 4.65)
-for k in range(2):
-    x = CVX0 + 1.6 + 2.6 * k
-    K.opening('shade', x, CVY0, ZP, 2.0, 3.6, 0.0, -1.0, 'round', 0.7)
-    K.opening('dark', x, CVY0, ZP + 5.6, 0.9, 1.5, 0.0, -1.0, 'rect', 0.3)
-for y in (-1.5, 2.5, 6.5):
-    K.opening('dark', CVX0, y, ZP + 5.6, 0.9, 1.5, -1.0, 0.0, 'rect', 0.3)
-    K.opening('dark', CVX0, y, ZP + 1.4, 0.9, 1.6, -1.0, 0.0, 'rect', 0.3)
+# ------------------------------------------------------------------ the convent's porteria wing, right of the tower
+ZV = low(VX0, VY0, VX1, VY1)
+VO = [(VX0, VY0), (VX1, VY0), (VX1, VY1), (VX0, VY1)]
+K.box('convent', VX0, VY0, VX1, VY1, ZV - 1.5, ZV + 10.5)
+K.band('cream', VO, ZV + 10.0, ZV + 10.5, 0.25)
+K.band('convent', VO, ZV + 10.4, ZV + 11.1, 0.12)
+K.box('roof', VX0 + 0.12, VY0 + 0.12, VX1 - 0.12, VY1 - 0.12, ZV + 10.47, ZV + 10.56)
+K.box('cream', VX0, VY0 - 0.3, VX1, VY0, ZV + 5.0, ZV + 5.45)
+for k in range(4):
+    x = VX0 + 1.6 + 2.6 * k
+    K.opening('shade', x, VY0, ZV, 2.1, 4.0, 0.0, -1.0, 'round', 0.9)
+    K.window(x, VY0, ZV + 6.4, 1.1, 1.9, 0.0, -1.0, shape='rect', frame='cream', glass='dark', sill=True, bars=False, depth=0.3)
+for y in (VY0 + 3.0, VY1 - 3.0):
+    K.window(VX1, y, ZV + 6.4, 1.1, 1.9, 1.0, 0.0, shape='rect', frame='cream', glass='dark', sill=True, bars=False, depth=0.3)
 
-# ------------------------------------------------------------------ the atrium: its low walls, the gate, the atrial cross
-for x0, x1 in ((AX0, NCX - 2.4), (NCX + 2.4, AX1)):
-    K.box('church', x0, AY0 - 0.3, x1, AY0 + 0.3, ZP - 1.0, ZP + 1.6)
-    K.box('cream', x0, AY0 - 0.4, x1, AY0 + 0.4, ZP + 1.6, ZP + 1.85)
-for x in (AX0, AX1):
-    K.box('church', x - 0.3, AY0 + 0.3, x + 0.3, AY1 - 0.4, ZP - 1.0, ZP + 1.6)
-    K.box('cream', x - 0.4, AY0 + 0.4, x + 0.4, AY1 - 0.4, ZP + 1.6, ZP + 1.85)
-K.relief('cream', NCX, AY0 + 0.35, 0.0, -1.0, 0.0, 0.7, [(u, ZP + z) for u, z in K.arch_band(4.8, 4.0, 4.0, 3.5, 'round')])
-for s in (-1, 1):
-    K.box('church', NCX + s * 2.4 - 0.4, AY0 - 0.4, NCX + s * 2.4 + 0.4, AY0 + 0.4, ZP - 1.0, ZP + 4.0)
-    urn(NCX + s * 2.4, AY0, ZP + 4.0, 1.0, f'qtUrnG{s}')
+# ------------------------------------------------------------------ the atrial cross
 CXY = AY0 + 4.5
-for x0, y0, x1, y1, z0, z1 in ((-1.3, -1.3, 1.3, 1.3, -0.3, 0.4), (-0.9, -0.9, 0.9, 0.9, 0.4, 0.9), (-0.5, -0.5, 0.5, 0.5, 0.9, 1.9),
-                               (-0.14, -0.14, 0.14, 0.14, 1.9, 4.6), (-0.8, -0.12, 0.8, 0.12, 3.7, 3.98)):
+for x0, y0, x1, y1, z0, z1 in ((-1.6, -1.6, 1.6, 1.6, -0.4, 0.5), (-1.1, -1.1, 1.1, 1.1, 0.5, 1.1), (-0.6, -0.6, 0.6, 0.6, 1.1, 2.3),
+                               (-0.18, -0.18, 0.18, 0.18, 2.3, 5.6), (-1.0, -0.15, 1.0, 0.15, 4.5, 4.85)):
     K.box('cream', NCX + x0, CXY + y0, NCX + x1, CXY + y1, ZP + z0, ZP + z1)
 
 
-# ------------------------------------------------------------------ colonial houses in the valley, either side of the street
-def house(cx, cy, w, d, h, role, face):
-    x0, x1, y0, y1 = cx - w / 2, cx + w / 2, cy - d / 2, cy + d / 2
-    K.box(role, x0, y0, x1, y1, -0.4, h)
-    K.band('cream', [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], h - 0.1, h + 0.45, 0.12)
-    K.box('roof', x0 + 0.12, y0 + 0.12, x1 - 0.12, y1 - 0.12, h - 0.03, h + 0.06)
-    fx = x1 if face > 0 else x0
-    K.opening('door', fx, cy, 0.0, 1.4, 2.6, face, 0.0, 'round', 0.3)
-    for dy in (-d / 2 + 1.5, d / 2 - 1.5):
-        K.window(fx, cy + dy, 0.9, 1.0, 1.6, face, 0.0, shape='rect', frame='cream', glass='dark', sill=True, bars=False, depth=0.25)
-        if h > 6.5:
-            K.window(fx, cy + dy, 4.0, 1.0, 1.6, face, 0.0, shape='rect', frame='cream', glass='dark', sill=True, bars=False, depth=0.25)
-    for u in (-w / 4, w / 4):
-        K.window(cx + u, y0, 4.0 if h > 6.5 else 0.9, 1.0, 1.6, 0.0, -1.0, shape='rect', frame='cream', glass='dark', sill=True, bars=False,
-                 depth=0.25)
+# ------------------------------------------------------------------ packed rows of houses, their fronts to the picture
+def house(x0, x1, y0, y1, h, role, balcony):
+    zb = low(x0, y0, x1, y1)
+    K.box(role, x0, y0, x1, y1, zb - 1.0, zb + h)
+    K.band(role, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], zb + h - 0.05, zb + h + 0.55, 0.1)
+    K.box('roof', x0 + 0.1, y0 + 0.1, x1 - 0.1, y1 - 0.1, zb + h - 0.03, zb + h + 0.06)
+    w = x1 - x0
+    dx = x0 + (1.3 if w > 4.6 else w / 2)
+    K.opening('cream', dx, y0, zb, 1.7, 2.95, 0.0, -1.0, 'rect', 0.24)
+    K.opening('door', dx, y0, zb, 1.15, 2.6, 0.0, -1.0, 'rect', 0.14)
+    if w > 4.6:
+        K.window(x1 - 1.4, y0, zb + 0.9, 1.0, 1.6, 0.0, -1.0, shape='rect', frame='cream', glass='dark', sill=True, bars=False, depth=0.25)
+    if h > 6.2:
+        ups = [x0 + w / 2] if w < 5.2 else [x0 + 1.4, x1 - 1.4]
+        for k, wx in enumerate(ups):
+            if balcony and k == 0:
+                K.window(wx, y0, zb + 3.75, 1.0, 2.1, 0.0, -1.0, shape='rect', frame='cream', glass='dark', sill=False, bars=False, depth=0.25)
+                K.box('cream', wx - 0.85, y0 - 0.7, wx + 0.85, y0, zb + 3.55, zb + 3.75)
+                K.box('dark', wx - 0.85, y0 - 0.72, wx + 0.85, y0 - 0.62, zb + 3.75, zb + 4.6)
+            else:
+                K.window(wx, y0, zb + 4.1, 1.0, 1.6, 0.0, -1.0, shape='rect', frame='cream', glass='dark', sill=True, bars=False, depth=0.25)
+    return x0, y0, x1, y1
 
 
-HOUSES = [(2.4, -18.5, 6.6, 9.0, 7.5, 'house', 1), (2.0, -29.5, 6.0, 8.0, 6.0, 'house2', 1), (16.8, -20.0, 7.0, 10.0, 8.0, 'house3', -1),
-          (17.2, -31.0, 6.4, 8.0, 6.0, 'house', -1), (2.0, 15.5, 6.4, 8.0, 7.0, 'house3', 1), (17.0, 14.5, 7.0, 8.0, 7.5, 'house2', -1),
-          (2.6, 25.5, 6.0, 7.0, 6.0, 'house', 1), (16.6, 25.0, 6.4, 7.0, 6.0, 'house', -1), (2.4, -40.0, 6.0, 8.0, 6.0, 'house3', 1),
-          (17.0, -41.5, 6.4, 8.0, 7.0, 'house2', -1)]
-for cx, cy, w, d, h, role, face in HOUSES:
-    house(cx, cy, w, d, h, role, face)
+def row(x_from, x_to, y_front, depth, seed):
+    r = random.Random(seed)
+    out, x = [], x_from
+    while x_to - x > 3.2:
+        w = min(x_to - x, r.uniform(4.4, 6.6))
+        if x_to - x - w < 3.2:
+            w = x_to - x
+        y0 = y_front + r.uniform(-0.25, 0.25)
+        out.append(house(x, x + w, y0, y0 + depth + r.uniform(-1.0, 1.0), r.uniform(5.4, 8.4), r.choice(HOUSE_ROLES), r.random() < 0.4))
+        x += w
+    return out
+
+
+LANE_L, LANE_R = XS - HW - 0.35, XS + HW + 0.35
+HOUSES = []
+HOUSES += row(-0.6, LANE_L, -24.0, 7.5, 11) + row(LANE_R, 19.0, -24.0, 7.5, 12)           # in front, either side of the lane
+HOUSES += row(0.2, LANE_L, -38.0, 7.0, 13) + row(LANE_R, 20.0, -38.0, 7.0, 14)
+HOUSES += row(-12.0, LANE_L, -9.5, 6.0, 15) + row(LANE_R, 12.5, -6.5, 6.0, 16)            # under the arches
+HOUSES += row(23.0, 37.0, -10.0, 7.0, 17) + row(24.0, 38.0, -24.0, 7.0, 18)               # on the rise's foot, to the right
+HOUSES += row(23.0, 36.0, -37.0, 6.5, 21) + row(14.0, 24.0, 2.0, 5.5, 22)
+HOUSES += row(-6.0, LANE_L, -51.0, 6.0, 19) + row(LANE_R, 16.0, -51.0, 6.0, 20)          # the front row
 
 # ------------------------------------------------------------------ jacaranda and laurel groups, drifts, people
-BUILT = [(TX0 - 1.5, TY0 - 1.5, NX1 + 2.5, NY1 + 1.5), (CVX0 - 1.5, CVY0 - 1.5, CVX1, CVY1 + 1.5), (AX0 - 1.0, AY0 - 1.0, AX1 + 1.0, AY1)]
-BUILT += [(cx - w / 2 - 1.0, cy - d / 2 - 1.0, cx + w / 2 + 1.0, cy + d / 2 + 1.0) for cx, cy, w, d, h, role, face in HOUSES]
+BUILT = [(NX0 - 1.0, TY0 - 1.0, VX1 + 1.0, NY1 + 1.0), (WX0 - 1.0, WY0 - 1.0, WX1 + 1.0, WY1 + 1.0)]
+BUILT += [(x0 - 0.8, y0 - 1.5, x1 + 0.8, y1 + 0.8) for x0, y0, x1, y1 in HOUSES]
 
 
 def keep_clear(x, y, r):
     xm, ym = to_m(x, y)
     m = r / S + 0.6
-    if any(p - m < xm < q + m and s - m < ym < t + m for p, s, q, t in BUILT):
+    if any(p - m < xm < q + m and s_ - m < ym < t_ + m for p, s_, q, t_ in BUILT):
         return True
-    if DX0 - m < xm < DX1 + m and abs(ym - YA) < T / 2 + 3.0 + m:
+    s, t = st(xm, ym)
+    if DS0 - m < s < DS1 + m and abs(t) < YA_T / 2 + 2.5 + m:
         return True
-    return abs(xm - RX) < 3.6 + m and abs(ym) < 53.0
-
-
-def lawn_clear(x, y, r):
-    xm, ym = to_m(x, y)
-    m = r / S + 0.3
-    return keep_clear(x, y, r) or (AX0 - m < xm < AX1 + m and AY0 - m < ym < AY1 + m)
+    if AX0 - m < xm < AX1 + m and AY0 - m < ym < AY1 + m:
+        return True
+    return abs(xm - XS) < lane_half(ym) + 1.0 + m
 
 
 JACARANDA = ('#8466b0', '#9479c0', '#735a9e')
 LAUREL = ('#3f6a30', '#4c7a37', '#365e2b')
-for (gx, gy, gr), seed, cols in (((-10.0, -24.0, 4.0), 91, JACARANDA), ((-5.0, -31.0, 3.6), 92, JACARANDA), ((1.0, -50.0, 3.4), 93, JACARANDA), ((17.0, -52.0, 3.0), 99, JACARANDA),
-                                 ((24.0, -24.0, 3.4), 94, JACARANDA), ((-12.0, 22.0, 3.6), 95, JACARANDA), ((-3.5, 34.0, 3.2), 96, JACARANDA)):
+for (gx, gy, gr), seed, cols in (((41.0, -32.0, 6.0), 91, JACARANDA), ((15.5, -12.5, 5.0), 92, JACARANDA), ((-31.0, 16.0, 10.0), 93, LAUREL),
+                                 ((38.0, 13.0, 8.0), 94, LAUREL), ((6.0, 32.0, 10.0), 95, LAUREL), ((-14.0, 34.0, 7.0), 96, JACARANDA)):
     cx, cy = PL.xy(gx, gy)
-    wood(land, area=(cx, cy, gr * S), kind='broadleaf', size=0.1, density=1.8, cap=14, seed=seed, gaps=0.05, edge=0.1, colours=cols,
+    wood(land, area=(cx, cy, gr * S), kind='broadleaf', size=0.1, density=2.0, cap=40, seed=seed, gaps=0.05, edge=0.12, colours=cols,
          avoid=keep_clear)
-
-
-def masses(x, y):
-    xm, ym = to_m(x, y)
-    for cx, cy, r in ((-35.0, -27.0, 5.5), (-14.0, -44.0, 6.0), (28.0, -40.0, 5.0), (-34.0, 24.0, 8.0), (-18.0, 36.0, 6.5), (32.0, -16.0, 7.0), (34.0, 22.0, 8.0), (26.0, 38.0, 6.0)):
-        if math.hypot(xm - cx, ym - cy) < r:
-            return 1.0
-    return -1.0
-
-
-wood(land, area=masses, kind='broadleaf', size=0.1, density=2.2, cap=220, seed=97, gaps=0.05, edge=0.15, colours=LAUREL, avoid=keep_clear)
-grass_drifts(land, area=None, size=0.022, density=2.6, cap=760, seed=98, colours=('#7a9142', '#8aa04c', '#6a8238'), avoid=lawn_clear)
-spots = [(RX - 1.0, -20.0), (RX + 1.2, -27.0), (RX - 0.8, -9.0), (RX + 0.9, 0.5), (RX - 1.1, 20.0), (RX + 1.4, -15.0), (-1.0, -6.0), (20.0, -6.5)]
-spots += [(x, y, hz(x, y)) for x, y in ((NCX - 1.5, -14.5), (NCX + 3.5, -16.0), (NCX - 6.0, -18.5), (NCX + 1.0, -19.6), (-36.0, -15.0))]
+grass_drifts(land, area=None, size=0.022, density=2.6, cap=760, seed=98, colours=('#7a9142', '#8aa04c', '#6a8238'), avoid=keep_clear)
+spots = [(XS - 0.5, -30.0), (XS + 0.6, -20.0), (XS - 0.4, -12.0), (XS + 0.5, 2.0), (XS - 0.6, 16.0), (9.0, -40.0), (-3.0, -26.5), (14.0, -27.0),
+         (28.0, -27.0), (1.0, -42.0), (11.0, -44.5), (29.0, -40.0)]
+spots += [(x, y, hz(x, y)) for x, y in ((NCX - 2.0, -37.0), (NCX + 3.5, -40.5), (NCX - 7.0, -41.0), (NCX + 9.0, -36.5), (-9.0, -33.0))]
 K.people(spots, PL.people_scale(exaggerate=1.5), seed=1726)
 
-K.build({'stone': M['qtStone'], 'trim': M['qtTrim'], 'church': M['qtChurch'], 'cream': M['qtCream'], 'roof': M['qtRoof'],
-         'house': M['qtHouse'], 'house2': M['qtHouse2'], 'house3': M['qtHouse3'], 'convent': M['qtConvent'], 'dark': M['qtDark'],
-         'door': M['qtDoor'], 'shade': M['qtShade']})
+K.build(dict({'stone': M['qtStone'], 'trim': M['qtTrim'], 'church': M['qtChurch'], 'cream': M['qtCream'], 'roof': M['qtRoof'],
+              'convent': M['qtConvent'], 'dark': M['qtDark'], 'door': M['qtDoor'], 'shade': M['qtShade']},
+             **{role: M[f'qtHouse{k}'] for k, role in enumerate(HOUSE_ROLES)}))
 
-R = Matrix.Rotation(math.radians(-22.0), 4, 'Z')
+R = Matrix.Rotation(math.radians(-44.0), 4, 'Z')
 for ob in list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('queretaro')

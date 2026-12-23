@@ -181,10 +181,11 @@ export const PICTURE_SECTIONS = Object.freeze([
   {
     id: 'stories',
     name: 'Year in travel stories',
-    note: 'Year of Travel → the last slide → Make my stories. A 1,080 × 1,920 story for each slide; the last is the year’s card as a story.',
-    items: Object.entries(STORY_NAMES).flatMap(([kind, words]) =>
-      tickets(`story-${kind}`, `Story · ${words[0].toUpperCase()}${words.slice(1)}`, '9/16', (look) => drawTicketStory(kind, look, { recap: RECAP, map: MAP, photos: PHOTOS }), kind === 'share' ? 'The year’s card in its “Months” design, one of those the share window offers.' : 'On the year cover’s ticket.'),
-    ),
+    note: 'Year of Travel → the last slide → Make my stories. A 1,080 × 1,920 story for each slide (the last, the year’s card as a story, isn’t drawn here).',
+    // The year's card as a story deleted at the user's word (24 Dec 2026)
+    items: Object.entries(STORY_NAMES)
+      .filter(([kind]) => kind !== 'share')
+      .flatMap(([kind, words]) => tickets(`story-${kind}`, `Story · ${words[0].toUpperCase()}${words.slice(1)}`, '9/16', (look) => drawTicketStory(kind, look, { recap: RECAP, map: MAP, photos: PHOTOS }), 'On the year cover’s ticket.')),
   },
   {
     id: 'videos',

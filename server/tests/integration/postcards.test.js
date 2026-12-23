@@ -96,6 +96,20 @@ describe('postcards', () => {
     expect((await anon().get('/api/postcard/not-a-code!')).status).toBe(404);
   });
 
+  // 24 Dec 2026: the share cards' tickets as postcard styles
+  it('sends and opens a card in each ticket style', async () => {
+    const sender = await signUp('PostcardTicket');
+    senders.push(sender.user.id);
+    for (const style of ['ticket-navy', 'ticket-cream', 'ticket-admit']) {
+      const res = await sender.agent.post('/api/postcards').send({ ...CARD, style });
+      expect(res.status).toBe(201);
+      const { postcard } = data(res);
+      expect(postcard.style).toBe(style);
+      expect(data(await anon().get(`/api/postcard/${postcard.code}`)).postcard.style).toBe(style);
+    }
+    expect((await sender.agent.post('/api/postcards').send({ ...CARD, style: 'ticket' })).status).toBe(400);
+  });
+
   it('keeps a landmark’s card and one from your own photo for paid plans', async () => {
     const landmark = { ...CARD, kind: 'LANDMARK', landmarkId: eiffel.id };
     const refused = await free.agent.post('/api/postcards').send(landmark);

@@ -125,6 +125,7 @@ MATS = {'brick': material('tmBrick', '#a3563c', 0.85, vary='#96503a', vary_scale
         'roof': material('tmRoof', '#4d5157', 0.7, vary='#45494f', vary_scale=60.0, bump=0.5, bump_scale=700.0),
         'ridge': material('tmRidge', '#3b3f44', 0.6),
         'stone': material('tmStone', '#cfc8b8', 0.9),
+        'archStone': material('tmArchStone', '#ebe5d6', 0.85),
         'plaster': material('tmPlaster', '#e8e2d4', 0.9),
         'wood': material('tmWood', '#5b4535', 0.85, vary='#523e30', vary_scale=50.0),
         'door': material('tmDoor', '#3a2e25', 0.85)}
@@ -163,17 +164,22 @@ def frame_face(x0, y0, x1, y1, nx, ny, floors, h, arch=None):
     ux, uy = (x1 - x0) / L, (y1 - y0) / L
     n = max(1, round(L / 3.85))
     fh = h / floors
+    AW, AT = 3.45, 6.0                                     # the arch's half width with its stone ring, and its top
     for k in range(n + 1):
         px, py = x0 + ux * L * k / n + nx * 0.06, y0 + uy * L * k / n + ny * 0.06
-        K.box('timber', px - 0.16, py - 0.16, px + 0.16, py + 0.16, -0.1, h)
+        z0 = AT if arch is not None and abs(L * k / n - arch) < AW else -0.1
+        K.box('timber', px - 0.16, py - 0.16, px + 0.16, py + 0.16, z0, h)
     for zb in [0.45] + [fh * f for f in range(1, floors)] + [h - 0.35]:
-        ax, ay, bx, by = x0 + nx * 0.06, y0 + ny * 0.06, x1 + nx * 0.06, y1 + ny * 0.06
-        K.box('timber', min(ax, bx) - 0.16, min(ay, by) - 0.16, max(ax, bx) + 0.16, max(ay, by) + 0.16, zb, zb + 0.3)
+        runs = [(0.0, L)] if arch is None or zb > AT else [(0.0, arch - AW), (arch + AW, L)]
+        for a, b in runs:
+            ax, ay = x0 + ux * a + nx * 0.06, y0 + uy * a + ny * 0.06
+            bx, by = x0 + ux * b + nx * 0.06, y0 + uy * b + ny * 0.06
+            K.box('timber', min(ax, bx) - 0.16, min(ay, by) - 0.16, max(ax, bx) + 0.16, max(ay, by) + 0.16, zb, zb + 0.3)
     for k in range(n):
         t = (k + 0.5) / n
         px, py = x0 + ux * L * t, y0 + uy * L * t
         for f in range(floors):
-            if arch is not None and f == 0 and abs(L * t - arch) < 3.0:
+            if arch is not None and f == 0 and abs(L * t - arch) < AW + 0.3:
                 continue
             K.window(px, py, f * fh + 1.25, 1.3, min(1.9, fh - 2.0), nx, ny, frame='timber', glass='glass', sill=False, bars=True, depth=0.25)
 
@@ -184,9 +190,12 @@ K.box('brick', -EL / 2, YF, EL / 2, -YF, -0.3, EH)
 frame_face(-EL / 2, YF, EL / 2, YF, 0.0, -1.0, 2, EH, arch=EL / 2)
 frame_face(-EL / 2, -YF, -EL / 2, YF, -1.0, 0.0, 2, EH)
 gable_roof_x(-EL / 2, EL / 2, YF, -YF, EH, ER)
-K.opening('dark', 0.0, YF, 0.0, 3.8, 4.7, 0.0, -1.0, 'round', 0.5)               # the arched gateway through it
-K.relief('stone', 0.0, YF, 0.0, -1.0, -0.1, 0.3, [(-0.4, 4.25), (0.4, 4.25), (0.5, 5.05), (-0.5, 5.05)])   # its keystone
-K.relief('brick', 0.0, YF, 0.0, -1.0, -0.1, 0.2, [(-2.6, 0.0), (-1.9, 0.0), (-1.9, 4.6), (1.9, 4.6), (1.9, 0.0), (2.6, 0.0), (2.6, 5.2), (-2.6, 5.2)])
+SPR, RI, RO = 2.5, 2.55, 3.3                              # the arch: its springing, the ring's inner and outer radii
+ring = [(-RO, 0.0)] + [(-RO * math.cos(math.pi * k / 16), SPR + RO * math.sin(math.pi * k / 16)) for k in range(17)] + [(RO, 0.0), (RI, 0.0)] \
+    + [(RI * math.cos(math.pi * k / 16), SPR + RI * math.sin(math.pi * k / 16)) for k in range(17)] + [(-RI, 0.0)]
+K.relief('archStone', 0.0, YF, 0.0, -1.0, -0.1, 0.3, ring)                         # the light stone ring round the gateway
+K.opening('dark', 0.0, YF, 0.0, 5.0, 5.0, 0.0, -1.0, 'round', 0.4)                 # the arched gateway through the warehouse
+K.relief('archStone', 0.0, YF, 0.0, -1.0, -0.1, 0.42, [(-0.5, SPR + RI - 0.15), (0.5, SPR + RI - 0.15), (0.65, SPR + RO + 0.35), (-0.65, SPR + RO + 0.35)])   # its keystone
 K.opening('dark', -EL / 2, 0.0, EH + 1.0, 1.0, 1.4, -1.0, 0.0, 'rect', 0.25)    # a vent in the gable
 FOOT.append((-EL / 2 - 1.5, YF - 1.5, EL / 2 + 1.5, -YF + 1.5))
 
@@ -205,9 +214,14 @@ K.box('brick', MX0, MY0, MX1, MY1, -0.3, MH)
 frame_face(MX0, MY1, MX0, MY0, -1.0, 0.0, 1, MH)
 gable_roof_y(MY0, MY1, MX0, MX1, MH, 3.6)
 xc = (MX0 + MX1) / 2
-K.box('timber', xc - 1.6, MY0 + 1.0, xc + 1.6, MY1 - 1.0, MH + 3.0, MH + 4.6)                 # the raised vent
-K.box('glass', xc - 1.62, MY0 + 1.4, xc + 1.62, MY1 - 1.4, MH + 3.4, MH + 4.3)
-gable_roof_y(MY0 + 0.6, MY1 - 0.6, xc - 1.6, xc + 1.6, MH + 4.6, 1.0, over=0.6, t=0.25)
+VB, VT = MH + 2.4, MH + 5.6                               # the raised vent along the ridge: tall, glazed both sides
+K.box('timber', xc - 2.0, MY0 + 1.0, xc + 2.0, MY1 - 1.0, VB, VT)
+K.box('glass', xc - 2.03, MY0 + 1.3, xc + 2.03, MY1 - 1.3, VB + 0.3, VT - 0.35)
+nm = int((MY1 - MY0 - 2.6) / 1.4)
+for k in range(nm + 1):
+    yy = MY0 + 1.3 + (MY1 - MY0 - 2.6) * k / nm
+    K.box('timber', xc - 2.07, yy - 0.12, xc + 2.07, yy + 0.12, VB + 0.3, VT - 0.35)
+gable_roof_y(MY0 + 0.6, MY1 - 0.6, xc - 2.0, xc + 2.0, VT, 1.3, over=0.6, t=0.25)
 FOOT.append((MX0 - 1.5, MY0 - 1.5, MX1 + 1.5, MY1 + 1.5))
 print('TOMIOKA reach', round(max(math.hypot(*T(x, y)) for x, y in ((-EL / 2 - 1, YF - 1), (-EL / 2 - 1, -YF + 1), (EL / 2 + 1, -YF + 1), (WX0 - 1, WY1 + 1), (MX1 + 1, MY1 + 1))), 3))
 
@@ -226,12 +240,19 @@ FOOT.append((-EL / 2 - 4.5, YW - 1.0, EL / 2 + 4.5, YW + 1.0))
 
 
 # ------------------------------------------------------------------ the old town across the street
+def box_pts(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
 def machiya(x0, x1, y0, y1, h, seed):
     r = random.Random(seed)
     if not inside(((x0, y0), (x1, y0), (x0, y1), (x1, y1)), 1.36):
         return
-    K.box('plaster', x0, y0, x1, y1, -0.2, h)
-    K.box('wood', x0 - 0.05, y1 - 0.05, x1 + 0.05, y1 + 0.05, -0.2, h)                 # its timber front, toward the street
+    K.box('wood', x0, y0, x1, y1, -0.2, h)
+    K.band('plaster', box_pts(x0, y0, x1, y1), h - 1.9, h - 0.5, 0.06)                # the plastered upper storey under the eaves
+    for k in range(max(1, int((x1 - x0) / 3.0))):
+        px = x0 + (x1 - x0) * (k + 0.5) / max(1, int((x1 - x0) / 3.0))
+        K.opening('dark', px, y0, h - 1.55, 0.9, 0.7, 0.0, -1.0, 'rect', 0.18)
     for k in range(max(1, int((x1 - x0) / 2.2))):
         px = x0 + (x1 - x0) * (k + 0.5) / max(1, int((x1 - x0) / 2.2))
         K.opening('door', px, y1 + 0.05, 0.0, 1.6, 2.2, 0.0, 1.0, 'rect', 0.2)
@@ -255,11 +276,12 @@ def trees(x, y):
     fx, fy = F(x, y)
     back = (fy - 42.0) / 4.0
     gaps = max(-abs(fx - 36.0) + 7.0, -abs(fx + 42.0) + 6.0) / 4.0 if 8.0 < fy < 30.0 else -9.0
-    front = (math.hypot(x, y) - 1.12) * 5.0 if fy < YS - 4.0 else -9.0
-    return max(back, gaps, front) + 0.7 * nz(x, y, 2.8, 3.3) - 0.1
+    front = (math.hypot(x, y) - 0.95) * 6.0 if fy < YS - 4.0 else -9.0
+    sides = (abs(fx) - EL / 2 - 2.0) / 4.0 if fy < 8.0 else -9.0
+    return max(back, gaps, front, sides) + 0.7 * nz(x, y, 2.8, 3.3) + 0.05
 
 
-wood(land, trees, kind='broadleaf', size=0.055, density=2.0, cap=160, seed=29, gaps=0.08, colours=('#3f6a2c', '#4b7532', '#5a8238'),
+wood(land, trees, kind='broadleaf', size=0.055, density=2.2, cap=280, seed=29, gaps=0.08, colours=('#3f6a2c', '#4b7532', '#5a8238'),
      avoid=lambda x, y, r: in_foot(*F(x, y), r / S + 0.5))
 
 
@@ -268,6 +290,14 @@ def keep_off(x, y, r):
 
 
 grass_drifts(land, None, size=0.026, density=1.4, cap=320, seed=31, colours=('#6f9a42', '#7fa44c', '#66903d'), avoid=keep_off)
+
+
+def rim_band(x, y):
+    return (math.hypot(x, y) - 1.12) * 6.0
+
+
+for seed in (37, 41, 43):                                 # three passes over the band by the rim, their drifts falling in different places
+    grass_drifts(land, rim_band, size=0.045, density=4.0, cap=260, seed=seed, colours=('#5d8836', '#8ea64c', '#a0a457'), avoid=keep_off)
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = []
