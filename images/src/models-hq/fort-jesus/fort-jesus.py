@@ -21,7 +21,7 @@ rng = random.Random(1593)
 PL = Plan(0.025, origin=(0.0, 0.0))
 S = PL.S
 R_EDGE = 1.495
-BED = -7.0                                     # the harbour channel's floor
+BED = -5.0                                     # the harbour channel's floor
 LH = 3.0                                       # the coral ridge's top
 WH = LH + 11.0                                 # the ramparts' walk
 HB, T = 22.0, 5.0                              # the body's half-width, the ramparts' thickness
@@ -87,8 +87,8 @@ def water():
     l.new(clear.outputs['BSDF'], mix.inputs[2])
     l.new(mix.outputs['Shader'], out.inputs['Surface'])
     vol = n.new('ShaderNodeVolumeAbsorption')
-    vol.inputs['Color'].default_value = lin('#38b2d6')
-    vol.inputs['Density'].default_value = 0.35 / S
+    vol.inputs['Color'].default_value = lin('#4cc6e2')
+    vol.inputs['Density'].default_value = 0.16 / S
     l.new(vol.outputs['Volume'], out.inputs['Volume'])
     return mat
 
@@ -130,7 +130,7 @@ def seabed():
     span.inputs['From Max'].default_value = G
     l.new(sep.outputs['Z'], span.inputs['Value'])
     ramp = n.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].color = lin('#5c7a7c')
+    ramp.color_ramp.elements[0].color = lin('#8aa6a2')
     ramp.color_ramp.elements[1].color = lin('#e4d6b2')
     ramp.color_ramp.elements[1].position = 0.88
     l.new(span.outputs['Result'], ramp.inputs['Fac'])
@@ -152,7 +152,7 @@ M['fjBed'] = seabed()
 M['fjCoral'] = cavity(rubble('fjCoral', '#c99a5e', '#a87d4c', 0.5, 0.3, S, vary='#b88a52'), 0.04, 0.45)
 M['fjCoral2'] = cavity(rubble('fjCoral2', '#bc8d55', '#9a7146', 0.45, 0.28, S, vary='#ad8050'), 0.04, 0.45)
 M['fjWalk'] = material('fjWalk', '#c9ae86', 0.9, vary='#bba07a', vary_scale=1.0 / (2.0 * S), bump=0.3, bump_scale=1.0 / (0.2 * S))
-M['fjPlaster'] = material('fjPlaster', '#dcc49b', 0.9, vary='#d6c299', vary_scale=1.0 / (0.6 * S), bump=0.3, bump_scale=1.0 / (0.15 * S))
+M['fjPlaster'] = material('fjPlaster', '#d4b98e', 0.9, vary='#d6c299', vary_scale=1.0 / (0.6 * S), bump=0.3, bump_scale=1.0 / (0.15 * S))
 M['fjStreak'] = material('fjStreak', '#765638', 0.9, vary='#684b30', vary_scale=1.0 / (0.5 * S))
 M['fjWhite'] = material('fjWhite', '#f0ebe0', 0.85, vary='#e4ddcf', vary_scale=1.0 / (1.5 * S), bump=0.15, bump_scale=1.0 / (0.2 * S))
 M['fjDark'] = material('fjDark', '#3a3029', 0.9)

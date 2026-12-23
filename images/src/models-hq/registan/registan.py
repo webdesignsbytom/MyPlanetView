@@ -471,7 +471,8 @@ def arcade(wl, u0, u1, z0, z1, n, deep=1.4, doors=True):
         u = u0 + bw * k
         wl.rect('beadV', u - 0.28, u + 0.28, z0, z1, deep - 0.05, deep + 0.12)
     wl.rect('beadH', u0 - 0.28, u1 + 0.28, z1 - 0.5, z1, deep - 0.05, deep + 0.17)
-    wl.rect('marble', u0, u1, -0.3, 0.9, deep - 0.1, deep + 0.3)
+    if doors:
+        wl.rect('marble', u0, u1, -0.3, 0.9, deep - 0.1, deep + 0.3)
 
 
 def front_range(wl, md, u0, u1, n):
@@ -684,7 +685,7 @@ def paving(n=2048):
     fill(img, oc < 6.0, '#ddd1b4')
     fill(img, np.abs(st - 9.5) < 0.6, DARK)
     fill(img, np.abs(oc - 6.0) < 0.4, DARK)
-    st2 = np.minimum(np.maximum(ax, ay) * 1.0, (ax + ay) / math.sqrt(2))
+    st2 = np.minimum(np.maximum(ax, ay), (ax + ay) / math.sqrt(2))
     fill(img, st2 < 2.6, '#9a8f7c')
     fill(img, np.abs(st2 - 2.6) < 0.3, DARK)
     for md in MADRASAS + [None]:
