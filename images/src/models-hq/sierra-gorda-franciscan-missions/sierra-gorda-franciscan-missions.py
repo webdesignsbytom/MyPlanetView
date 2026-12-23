@@ -22,12 +22,12 @@ PL = Plan(0.052, origin=(0.0, -1.0))
 S = PL.S
 REACH_M = PL.reach
 M['jpOchre'] = cavity(material('jpOchre', '#e0aa5e', 0.88, vary='#d69f55', vary_scale=12, bump=0.25, bump_scale=170), 0.04, 0.5)
-M['jpRetablo'] = cavity(material('jpRetablo', '#e7b468', 0.86, vary='#dca95e', vary_scale=12, bump=0.25, bump_scale=170), 0.05, 0.5)
+M['jpRetablo'] = cavity(material('jpRetablo', '#e39d4d', 0.86, vary='#d89246', vary_scale=12, bump=0.25, bump_scale=170), 0.05, 0.5)
 M['jpCream'] = cavity(material('jpCream', '#f1dcae', 0.85, vary='#e8d1a1', vary_scale=12, bump=0.2, bump_scale=170), 0.05, 0.5)
-M['jpCarve'] = cavity(material('jpCarve', '#cf8a42', 0.88, vary='#c27f3b', vary_scale=12, bump=0.35, bump_scale=200), 0.06, 0.45)
-M['jpBody'] = cavity(material('jpBody', '#e9cf9c', 0.9, vary='#dfc492', vary_scale=12, bump=0.25, bump_scale=170), 0.04, 0.5)
-M['jpConvent'] = cavity(material('jpConvent', '#efdcb6', 0.9, vary='#e5d1aa', vary_scale=12, bump=0.25, bump_scale=170), 0.04, 0.5)
-M['jpRoof'] = material('jpRoof', '#d9c6a2', 0.92, vary='#cfbb96', vary_scale=20, bump=0.2, bump_scale=200)
+M['jpCarve'] = cavity(material('jpCarve', '#c97f3a', 0.9, vary='#b87234', vary_scale=18, bump=0.8, bump_scale=320), 0.06, 0.45)
+M['jpBody'] = cavity(material('jpBody', '#e3b86e', 0.9, vary='#d9ad64', vary_scale=12, bump=0.25, bump_scale=170), 0.04, 0.5)
+M['jpConvent'] = cavity(material('jpConvent', '#e8c482', 0.9, vary='#dfba78', vary_scale=12, bump=0.25, bump_scale=170), 0.04, 0.5)
+M['jpRoof'] = material('jpRoof', '#c4a77e', 0.92, vary='#b99c74', vary_scale=20, bump=0.2, bump_scale=200)
 M['jpDome'] = cavity(material('jpDome', '#f0dfba', 0.8, vary='#e6d4ad', vary_scale=10), 0.03, 0.5)
 M['jpShade'] = material('jpShade', '#8b5d36', 0.9)
 M['jpDark'] = material('jpDark', '#2b231c', 0.95)
@@ -56,7 +56,7 @@ class Town(Land):
         if math.hypot(x, y) < RIM_IN:
             if abs(xm) < AX and AY < ym < YF + 0.5:
                 return IPAVE
-            if ym < AY - 0.6:
+            if ym < AY - 0.6 and (xm / 15.0) ** 2 + ((ym - AY + 3.0) / 3.6) ** 2 < 1.0 + 0.12 * mnoise.noise(Vector((xm * 0.3, ym * 0.3, 1.1))):
                 return ICOB
         return Land.pick(self, z, nzv, x, y)
 
@@ -184,6 +184,9 @@ CX0, CX1, CY0, CY1 = FX, 19.0, YF, 6.0
 CO = [(CX0, CY0), (CX1, CY0), (CX1, CY1), (CX0, CY1)]
 K.box('convent', CX0, CY0, CX1, CY1, -0.4, 9.2)
 K.band('cream', CO, 8.7, 9.2, 0.2)
+for x0, y0, x1, y1 in ((CX0, CY0, CX1, CY0 + 0.3), (CX0, CY1 - 0.3, CX1, CY1), (CX1 - 0.3, CY0, CX1, CY1)):   # its parapet, its roof
+    K.box('carve', x0, y0, x1, y1, 9.2, 9.8)
+K.box('roof', CX0, CY0 + 0.3, CX1 - 0.3, CY1 - 0.3, 9.2, 9.26)
 K.box('cream', CX0, CY0 - 0.22, CX1, CY0, 4.4, 4.75)
 for k in range(4):
     x = CX0 + 1.9 + 2.85 * k
@@ -217,7 +220,7 @@ def keep_clear(x, y, r):
     return abs(xm) < 6.0 + m and ym < YF and ym > AY - 6.0
 
 
-for (gx, gy, gr), seed in (((10.5, -16.5, 2.8), 81), ((-19.0, -13.0, 3.0), 82), ((-15.0, 9.0, 4.0), 83), ((16.0, 12.0, 4.0), 84)):
+for (gx, gy, gr), seed in (((10.5, -16.5, 2.8), 81), ((-19.0, -13.0, 3.0), 82)):
     cx, cy = PL.xy(gx, gy)
     wood(land, area=(cx, cy, gr * S), kind='broadleaf', size=0.11, density=1.8, cap=14, seed=seed, gaps=0.05, edge=0.1,
          colours=('#3f6a30', '#4c7a37', '#365e2b'), avoid=keep_clear)
@@ -226,11 +229,23 @@ for (gx, gy, gr), seed in (((10.5, -16.5, 2.8), 81), ((-19.0, -13.0, 3.0), 82), 
 def lawn_clear(x, y, r):
     xm, ym = to_m(x, y)
     m = r / S + 0.3
-    return keep_clear(x, y, r) or (abs(xm) < AX + m and AY - m < ym < YF + m) or ym < AY - 0.4 + m
+    return keep_clear(x, y, r) or (abs(xm) < AX + m and AY - m < ym < YF + m) or (xm / (15.0 + m)) ** 2 + ((ym - AY + 3.0) / (3.6 + m)) ** 2 < 1.1
 
 
-grass_drifts(land, area=None, size=0.02, density=1.6, cap=360, seed=85, colours=('#71913c', '#83a046', '#668535'), avoid=lawn_clear)
-spots = [(-3.0, -13.0), (3.5, -12.2), (-6.0, -17.0), (-8.0, -23.0), (6.0, -24.0), (1.0, -22.5), (0.9, -11.3), (10.0, -12.0)]
+
+
+def masses(x, y):
+    xm, ym = to_m(x, y)
+    for cx, cy, r in ((-21.0, 4.0, 8.5), (-6.0, 22.0, 7.5), (14.0, 22.0, 8.0), (24.0, 4.0, 6.5)):
+        if math.hypot(xm - cx, ym - cy) < r:
+            return 1.0
+    return -1.0
+
+
+wood(land, area=masses, kind='broadleaf', size=0.1, density=2.2, cap=200, seed=86, gaps=0.05, edge=0.15,
+     colours=('#3f6a30', '#4c7a37', '#365e2b'), avoid=keep_clear)
+grass_drifts(land, area=None, size=0.022, density=2.6, cap=720, seed=85, colours=('#71913c', '#83a046', '#5f7e33'), avoid=lawn_clear)
+spots = [(-3.0, -13.0), (3.5, -12.2), (-6.0, -17.0), (-9.5, -14.5), (6.5, -16.5), (-8.0, -23.0), (6.0, -24.0), (1.0, -22.5), (0.9, -11.3), (10.0, -12.0)]
 K.people(spots, PL.people_scale(exaggerate=1.5), seed=1751)
 
 K.build({'ochre': M['jpOchre'], 'retablo': M['jpRetablo'], 'cream': M['jpCream'], 'carve': M['jpCarve'], 'body': M['jpBody'],

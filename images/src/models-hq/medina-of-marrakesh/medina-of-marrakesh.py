@@ -114,8 +114,7 @@ def riad(x0, y0, x1, y1, h, k):
         K.box('zellige', cx - cs, cy - cs, cx + cs, cy + cs, -0.2, 0.25)
         K.band(role, [(cx - cs, cy - cs), (cx + cs, cy - cs), (cx + cs, cy + cs), (cx - cs, cy + cs)], h - 0.1, h + 0.5, 0.3)
         K.orange_tree(cx, cy, h=h + 0.8, r=1.4, name=f'mmOrange{k}')              # its crown over the roofs
-        if k % 2:
-            K.band('green', [(cx - cs, cy - cs), (cx + cs, cy - cs), (cx + cs, cy + cs), (cx - cs, cy + cs)], h - 0.6, h - 0.2, 0.7)   # the green-tiled eaves round the court
+        K.band('green', [(cx - cs, cy - cs), (cx + cs, cy - cs), (cx + cs, cy + cs), (cx - cs, cy + cs)], h - 0.6, h - 0.2, 0.7)   # the green-tiled eaves round the court
     else:
         K.box(role, x0, y0, x1, y1, -0.2, h)
     K.band(role, out, h - 0.1, h + 0.7, -0.3)
@@ -129,6 +128,11 @@ def riad(x0, y0, x1, y1, h, k):
             K.window(wx, y0, h - 2.6, 0.8, 1.1, 0.0, -1.0, frame='trim', glass='dark', sill=False, bars=True, depth=0.25)
     if k % 3 == 0:
         K.box(role, x1 - 2.8, y1 - 2.8, x1 - 0.4, y1 - 0.4, h - 0.1, h + 2.2)                                         # the roof's stair hut
+    elif k % 3 == 1:
+        xr = x0 + min(4.0, w - 0.8)
+        K.box(role, x0 + 0.4, y1 - 3.0, xr, y1 - 0.4, h - 0.1, h + 2.5)                                                 # a rooftop room
+        K.prism_x('green', x0 + 0.2, xr + 0.2, [(y1 - 3.4, h + 2.45), (y1 - 0.2, h + 3.0), (y1 - 0.2, h + 2.45)])
+        K.opening('door', (x0 + 0.4 + xr) / 2, y1 - 3.0, h, 0.9, 1.9, 0.0, -1.0, 'round', 0.25)
 
 
 def clear_of_mosque(x0, y0, x1, y1):

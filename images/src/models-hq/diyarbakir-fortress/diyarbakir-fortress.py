@@ -323,7 +323,7 @@ K.people(SPOTS, PL.people_scale(), seed=1488)
 
 K.build({'wall': M['dyBasalt'], 'tower': M['dyBasalt2'], 'lime': M['dyLime'], 'dark': M['dyDark'], 'render': M['dyRender']})
 
-R = Matrix.Rotation(math.radians(-25.0), 4, 'Z')                                # the walls run corner to corner in the picture
+R = Matrix.Rotation(math.radians(-50.0), 4, 'Z')                                # the walls run corner to corner in the picture
 for ob in list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('diyarbakir-fortress')

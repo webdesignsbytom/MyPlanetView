@@ -3,8 +3,8 @@
 # portico of columns ringed in square and round drums under a pediment and an oculus, a belvedere on its
 # tall roof, between the two long salt works under their great hipped roofs, all across the tile; in front
 # the gatehouse with its Doric portico and the dark grotto of its doorway; between them the courtyard as
-# its gardens are now, hedged kitchen-garden plots between the walks that fan out from the portico and a
-# mall of limes across them; woods behind, clumps of trees either side of the gate.
+# its gardens are now, hedged kitchen-garden plots between the walks that fan out from the portico, limes
+# down its sides; woods behind, clumps of trees either side of the gate.
 # Run: blender -b --factory-startup -P royal-saltworks-of-arc-et-senans.py -- royal-saltworks-of-arc-et-senans-1024.png 1024 royal-saltworks-of-arc-et-senans.blend [samples]
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -75,9 +75,10 @@ Q0 = -0.40                                                # the Director's House
 QS = -0.36                                                # the salt works' centres
 QF = 0.025                                                # the gravel apron before them ends here
 PV = 0.09                                                 # the portico's front, where the walks fan out
-QX = 0.50                                                 # the lime mall across the court
-QC = 0.82                                                 # the court's front: the gatehouse's back
-QG = 1.0                                                  # the gatehouse
+QX = 0.50                                                 # the cross walk
+PL_ = 1.08                                                # the lime walks down the court's two sides
+QC = 0.86                                                 # the court's front: the gatehouse's back
+QG = 1.05                                                 # the gatehouse
 RC = 1.27                                                 # the court stops short of the rim
 DIAG = math.radians(50.0)                                 # the two walks fanning out from the portico
 SD, CD = math.sin(DIAG), math.cos(DIAG)
@@ -95,15 +96,17 @@ def in_foot(x, y, m):
 
 
 def walk_pq(p, q, m=0.0):
-    """The court's gravel: the apron before the buildings, the axis from portico to gate, the lime mall
-    and the two walks fanning out (m widens them, to keep crops off the hedges)."""
+    """The court's gravel: the apron before the buildings, the axis from portico to gate, the cross walk,
+    the lime walks down its sides and the two walks fanning out (m widens them, to keep crops off the hedges)."""
     if -0.08 < q < QF + m and abs(p) < 1.32:
         return True
     if abs(p) < 0.25 + m and q < 0.125 + m:
         return True
     if abs(p) < 0.034 + m and 0.0 < q < QC + 0.03:
         return True
-    if QX - 0.024 - m < q < QX + 0.10 + m:
+    if abs(q - QX) < 0.024 + m:
+        return True
+    if abs(abs(p) - PL_) < 0.03 + m and q > 0.0:
         return True
     return q > PV and abs(abs(p) * CD - (q - PV) * SD) < 0.026 + m
 
@@ -331,14 +334,15 @@ def hedge_line(a, b, h=1.3, t=0.9):
 
 for sp in (-1.0, 1.0):
     hedge_line((sp * 0.05, 0.13), (sp * 0.05, QC))                          # along the axis
+    hedge_line((sp * (PL_ - 0.047), 0.03), (sp * (PL_ - 0.047), QC))         # inside the lime walks
     for off in (-0.042, 0.042):                                            # along the walks fanning out
         hedge_line((sp * (off * CD), PV - off * SD), (sp * (1.3 * SD + off * CD), PV + 1.3 * CD - off * SD))
-for qh in (QF + 0.016, QX - 0.04, QX + 0.116, QC - 0.004):                 # before the apron, either side of the mall, the court's front
+for qh in (QF + 0.016, QX - 0.04, QX + 0.04, QC - 0.004):                  # before the apron, either side of the cross walk, the court's front
     hedge_line((-1.3, qh), (1.3, qh))
 
 
-# ------------------------------------------------------------------ the mall's limes
-def lime(p, q, r=3.6):
+# ------------------------------------------------------------------ the limes down the court's sides
+def lime(p, q, r=3.0):
     x, y = tile(p, q)
     if math.hypot(x, y) + r * S > 1.36:
         return
@@ -349,13 +353,13 @@ def lime(p, q, r=3.6):
     for k in range(3):
         a = rng.uniform(0.0, 2 * math.pi)
         K.blob(role, X + 0.55 * r * math.cos(a), Y + 0.55 * r * math.sin(a), z + 2.6 + r * rng.uniform(0.7, 1.0), r * rng.uniform(0.5, 0.65), 0.9)
-    K.box('trunk', X - 0.3, Y - 0.3, X + 0.3, Y + 0.3, z - 0.2, z + 3.6)
+    K.box('trunk', X - 0.3, Y - 0.3, X + 0.3, Y + 0.3, z - 0.2, z + 3.4)
     land.occupy(x, y, r * S)
 
 
 for sp in (-1.0, 1.0):
-    for p in (0.24, 0.38, 0.7, 0.85, 1.0, 1.14):
-        lime(sp * p, QX + 0.06)
+    for q in (0.1, 0.25, 0.4, 0.55, 0.7):
+        lime(sp * PL_, q)
 
 
 # ------------------------------------------------------------------ woods behind, clumps either side of the gate, drifts outside the court
@@ -372,10 +376,12 @@ def front(x, y):
     p, q = local(x, y)
     if q < 0.0:
         return -1.0
-    return max(4.0 * (q - QC - 0.05), 4.0 * (abs(p) - 1.12)) + 0.7 * nz(x, y, 3.2, 5.7) - 0.05
+    if abs(p) < 0.48:
+        return -1.0
+    return max(4.0 * (q - QC - 0.06), 4.0 * (abs(p) - 1.16)) + 0.7 * nz(x, y, 3.2, 5.7) - 0.05
 
 
-wood(land, front, kind='broadleaf', size=0.05, density=2.2, cap=140, seed=23, gaps=0.1, colours=('#3f6a2c', '#4b7532', '#5a8238'),
+wood(land, front, kind='broadleaf', size=0.045, density=2.2, cap=140, seed=23, gaps=0.1, colours=('#3f6a2c', '#4b7532', '#5a8238'),
      avoid=lambda x, y, r: in_foot(x, y, r + 0.04))
 
 
@@ -384,7 +390,7 @@ def keep_off(x, y, r):
     return court_pq(p, q, x, y) or COURT.walk(x, y) or in_foot(x, y, r + 0.01)
 
 
-grass_drifts(land, None, size=0.028, density=1.4, cap=340, seed=31, colours=('#739b45', '#83a74f', '#6a9140'), avoid=keep_off)
+grass_drifts(land, None, size=0.028, density=1.7, cap=400, seed=31, colours=('#739b45', '#83a74f', '#6a9140'), avoid=keep_off)
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = []
@@ -392,7 +398,7 @@ for k in range(6):
     x, y = tile(rng.uniform(-0.015, 0.015), rng.uniform(0.15, 0.75))
     spots.append((x / S, y / S))
 for k in range(6):
-    x, y = tile(rng.uniform(-1.0, 1.0), QX + rng.uniform(-0.01, 0.02))
+    x, y = tile(rng.uniform(-1.0, 1.0), QX + rng.uniform(-0.01, 0.01))
     if math.hypot(x, y) < 1.2:
         spots.append((x / S, y / S))
 for k in range(4):

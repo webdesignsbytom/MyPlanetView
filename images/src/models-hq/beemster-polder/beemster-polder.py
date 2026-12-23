@@ -18,28 +18,30 @@ from mathutils import Quaternion
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.02, origin=(0.0, 0.0))
+PL = Plan(0.024, origin=(0.0, 0.0))
 S = PL.S
 rng = random.Random(1612)
 LEVEL_M = -0.45                                     # the ditches' water, metres
-MW = -30.0                                          # the Middenweg's line (x)
-RW = 30.0                                           # the Rijperweg's line (y)
-LIMIT = 66.0                                        # roads end inside this radius, metres
+MW = -28.0                                          # the Middenweg's line (x)
+RW = 26.0                                           # the Rijperweg's line (y)
+LIMIT = 54.0                                        # roads end inside this radius, metres
 END = math.sqrt(LIMIT ** 2 - MW ** 2)
 NX0, NX1, NY0, NY1, NH = -12.0, 20.0, 2.0, 16.0, 11.0    # the church's nave and its walls' height
 NYC = (NY0 + NY1) / 2
 TX0, TX1, TY0, TY1 = -20.0, -12.0, 5.0, 13.0       # its tower
 TCX, TCY = (TX0 + TX1) / 2, (TY0 + TY1) / 2
 # the ditches: each end fading out (True) or stopping round at a road, a lane or another ditch
-DITCHES = [((MW - 10.0, -50.0), (MW - 10.0, -20.0), True, False), ((MW + 10.0, -60.0), (MW + 10.0, -23.0), True, False),
-           ((MW + 10.0, -46.0), (46.0, -46.0), False, True), ((6.0, -46.0), (6.0, -64.0), False, True),
-           ((26.0, RW - 10.0), (62.0, RW - 10.0), False, True), ((30.0, RW + 10.0), (50.0, RW + 10.0), False, True)]
+DITCHES = [((MW - 8.0, -46.0), (MW - 8.0, -28.0), True, False), ((MW + 8.0, -50.0), (MW + 8.0, -20.5), True, False),
+           ((MW + 8.0, -40.0), (40.0, -40.0), False, True), ((6.0, -40.0), (6.0, -56.0), False, True),
+           ((26.0, RW - 9.0), (52.0, RW - 9.0), False, True), ((30.0, RW + 9.0), (46.0, RW + 9.0), False, True)]
 # the roads (index 0), lanes and paths (1): from, to, half-width, fading at each end
 WAYS = [((MW, -END), (MW, END), 3.0, True, True, 0), ((-END, RW), (END, RW), 3.0, True, True, 0),
-        ((MW + 2.5, -18.0), (24.0, -18.0), 1.8, False, False, 1), ((MW - 2.5, -14.0), (-45.0, -14.0), 1.8, False, False, 1),
-        ((4.0, -17.0), (4.0, NY0 - 0.2), 1.2, False, False, 1)]
-# the farmyard (1), the church square (2), the wheat field (3)
-RECTS = [(22.0, -30.0, 29.5, -10.0, 1), (MW + 3.0, NY0 + 1.0, TX0, NY1 - 1.0, 2), (-17.0, -62.0, 3.0, -50.0, 3)]
+        ((MW + 2.5, -16.0), (20.0, -16.0), 1.8, False, False, 1), ((MW - 2.5, -24.0), (-42.0, -24.0), 1.8, False, False, 1),
+        ((4.0, -15.0), (4.0, NY0 - 0.2), 1.2, False, False, 1)]
+# the farmyards (1), the church square (2), the wheat field (3)
+RECTS = [(18.0, -24.0, 25.0, -8.0, 1), (-50.0, -26.0, -42.0, -22.2, 1), (MW + 3.0, NY0 + 1.0, TX0, NY1 - 1.0, 2),
+         (-15.0, -56.0, 2.0, -44.0, 3)]
+WHEAT_R = 57.5                                      # its crop rows end inside this radius
 
 
 def smooth(t):
@@ -70,16 +72,16 @@ class Water:
 
     def __init__(self, land_):
         self.bed = land_.mat(material('bmBed', '#5a5040', 0.9, vary='#4c4436', vary_scale=30.0))
-        self.water = material('bmWater', '#4a7a78', 0.1, vary='#548684', vary_scale=7.0, bump=0.04, bump_scale=40.0, coat=0.5)
+        self.water = material('bmWater', '#2f4f4c', 0.1, vary='#365855', vary_scale=7.0, bump=0.04, bump_scale=40.0, coat=0.5)
 
     def shape(self, x, y, z):
         X, Y = x / S, y / S
         zm = z / S
         for a, b, fa, fb in DITCHES:
             along, L, d = seg(X, Y, a, b)
-            if d < 2.4:
+            if d < 1.9:
                 f = taper(along, L, fa, fb)
-                zm = min(zm, zm + (-f - zm) * smooth((2.2 * f + 0.1 - d) / 0.8))
+                zm = min(zm, zm + (-f - zm) * smooth((1.6 * f + 0.1 - d) / 0.6))
         return zm * S
 
     def pick(self, z, nzv, x, y):
@@ -89,7 +91,7 @@ class Water:
 
     def clear(self, x, y, r):
         rm = r / S
-        return all(seg(x / S, y / S, d[0], d[1])[2] > 2.8 + rm for d in DITCHES)
+        return all(seg(x / S, y / S, d[0], d[1])[2] > 2.2 + rm for d in DITCHES)
 
     def dress(self):
         """Each ditch's water a strip of quads as wide as its bank lets it be, round at an end that stops, each ditch a
@@ -104,7 +106,7 @@ class Water:
             left, right = [], []
             for i in range(n + 1):
                 u = L * i / n
-                w = max(0.02, 2.05 * taper(u, L, fa, fb))
+                w = max(0.02, 1.5 * taper(u, L, fa, fb))
                 left.append(bm.verts.new(PL.p(ax + ux * u - uy * w, ay + uy * u + ux * w, z)))
                 right.append(bm.verts.new(PL.p(ax + ux * u + uy * w, ay + uy * u - ux * w, z)))
             for i in range(n):
@@ -114,8 +116,8 @@ class Water:
                     continue
                 hub = bm.verts.new(PL.p(px, py, z))
                 head = math.atan2(sgn * uy, sgn * ux)
-                rim = [r_] + [bm.verts.new(PL.p(px + 2.05 * math.cos(head - math.pi / 2 + math.pi * j / 10),
-                                                 py + 2.05 * math.sin(head - math.pi / 2 + math.pi * j / 10), z)) for j in range(1, 10)] + [l_]
+                rim = [r_] + [bm.verts.new(PL.p(px + 1.5 * math.cos(head - math.pi / 2 + math.pi * j / 10),
+                                                 py + 1.5 * math.sin(head - math.pi / 2 + math.pi * j / 10), z)) for j in range(1, 10)] + [l_]
                 for j in range(len(rim) - 1):
                     bm.faces.new((hub, rim[j], rim[j + 1]))
         finish('ditchWater', bm, self.water)
@@ -130,7 +132,7 @@ class Ways:
         self.mats = [land_.mat(material('bmRoad', '#7b7974', 0.85, vary='#73716c', vary_scale=60.0, bump=0.2, bump_scale=400.0)),
                      land_.mat(material('bmGravel', '#bcb29b', 0.95, vary='#b0a690', vary_scale=80.0, bump=0.3, bump_scale=500.0)),
                      land_.mat(material('bmPaving', '#a59a8a', 0.9, vary='#998e7e', vary_scale=150.0, bump=0.3, bump_scale=900.0)),
-                     land_.mat(material('bmWheat', '#cbb262', 0.95, vary='#bea657', vary_scale=25.0, bump=0.4, bump_scale=300.0))]
+                     land_.mat(material('bmWheat', '#c4a24a', 0.95, vary='#b99845', vary_scale=25.0, bump=0.4, bump_scale=300.0))]
 
     @staticmethod
     def kind(x, y, r=0.0):
@@ -336,20 +338,19 @@ def house(x0, y0, x1, y1, h, face, wall, roof):
 WALLS = ['brick', 'cream', 'green', 'brick', 'white', 'darkbrick']
 ROOFS = ['tileOrange', 'tileDark', 'tileGrey', 'tileDark', 'tileOrange']
 HOUSES = []
-for k, y in enumerate((2.0, 10.5, 18.5, 38.0, 46.5)):          # the Middenweg's west side, facing the road
+for k, y in enumerate((0.0, 7.4, 15.0, 30.5)):                # the Middenweg's west side, facing the road
     w = 6.4 + 0.5 * (k % 3)
-    HOUSES.append((MW - 5.0 - 9.5, y, MW - 5.0, y + w, (1, 0)))
-for k, x in enumerate((-52.0, -43.0, -8.0, 6.0, 18.0)):       # the Rijperweg's north side
+    HOUSES.append((MW - 4.5 - 8.5, y, MW - 4.5, y + w, (1, 0)))
+for k, x in enumerate((-8.0, 4.0, 16.0)):                      # the Rijperweg's north side
     w = 6.6 + 0.4 * (k % 2)
-    HOUSES.append((x, RW + 5.0, x + w, RW + 14.0, (0, -1)))
-for y in (38.0, 46.5):                                         # the Middenweg's east side past the crossing
-    HOUSES.append((MW + 5.0, y, MW + 14.0, y + 6.6, (-1, 0)))
+    HOUSES.append((x, RW + 4.5, x + w, RW + 13.0, (0, -1)))
+HOUSES.append((MW + 4.5, RW + 4.5, MW + 13.0, RW + 11.1, (-1, 0)))     # the Middenweg's east side past the crossing
 for k, (x0, y0, x1, y1, face) in enumerate(HOUSES):
     house(x0, y0, x1, y1, 4.4 + 0.7 * (k % 3), face, WALLS[k % len(WALLS)], ROOFS[k % len(ROOFS)])
 
 
 # ------------------------------------------------------------------ the stolp farms
-def stolp(cx, cy, half, rise, turn, tag):
+def stolp(cx, cy, half, rise, turn, tag, hay):
     """A stolp farm, built facing -y about the origin then turned by `turn` and set at (cx, cy) metres: the square
     barn's low brick walls under the great thatched pyramid, the glazed tile mirror low on the pyramid's front, the
     green barn doors at the side; before it the front house of two storeys under its own tiled roof, its gable to the
@@ -390,7 +391,7 @@ def stolp(cx, cy, half, rise, turn, tag):
     KF.opening('green', -half, 2.0, 0.0, 3.8, 2.6, -1.0, 0.0, 'rect', 0.3)
     for x, y, nx, ny in ((half, -4.0, 1.0, 0.0), (half, 4.0, 1.0, 0.0), (-4.0, half, 0.0, 1.0), (4.0, half, 0.0, 1.0), (-half, -5.5, -1.0, 0.0)):
         KF.window(x, y, 1.4, 0.9, 0.8, nx, ny, frame='white', glass='glass', depth=0.22)
-    hx, hy = half + 6.0, -half + 3.0                # the hay barrack
+    hx, hy = hay                                    # the hay barrack, where it stands from the barn's middle
     for sx in (-2.6, 2.6):
         for sy in (-2.6, 2.6):
             KF.box('timber', hx + sx - 0.17, hy + sy - 0.17, hx + sx + 0.17, hy + sy + 0.17, -0.2, 8.9)
@@ -409,8 +410,8 @@ def stolp(cx, cy, half, rise, turn, tag):
         keep_rect(min(xa, xb), min(ya, yb), max(xa, xb), max(ya, yb))
 
 
-stolp(38.0, -24.0, 9.0, 13.0, 0.0, 'stolpRight')
-stolp(-58.0, -14.0, 7.0, 10.5, math.pi / 2, 'stolpLeft')
+stolp(34.0, -18.0, 9.0, 13.0, 0.0, 'stolpRight', (14.0, 6.0))
+stolp(-46.0, -9.0, 6.5, 10.0, 0.0, 'stolpLeft', (-4.0, 11.0))
 
 
 # ------------------------------------------------------------------ trees: the rows along the roads, the churchyard's limes, the orchard
@@ -430,21 +431,33 @@ def tree(x, y, h, r, mat, seed):
 
 
 ROW = []
-for y in range(-58, 0, 8):
-    for x, gap in ((MW - 6.0, -14.0), (MW + 6.0, -18.0)):
+for y in range(-50, 0, 7):
+    for x, gap in ((MW - 5.5, -24.0), (MW + 5.5, -16.0)):
         if abs(y - gap) > 4.0:
             ROW.append((x, float(y)))
-for x in range(30, 64, 8):
-    for y in (RW - 6.0, RW + 6.0):
+for x in range(28, 52, 7):
+    for y in (RW - 5.5, RW + 5.5):
         ROW.append((float(x), y))
-ROW += [(24.5, 4.5), (25.0, 13.0)]
 for k, (x, y) in enumerate(ROW):
-    if PL.r(x, y) < PL.reach - 12.0:
-        tree(x, y, rng.uniform(9.0, 10.5), rng.uniform(2.6, 3.0), LIMES[k % 2], 70 + k)
-for i, x in enumerate((52.0, 57.0, 62.0)):
-    for j, y in enumerate((-19.0, -14.0, -9.0)):
+    if PL.r(x, y) < PL.reach - 9.0:
+        tree(x, y, rng.uniform(9.0, 10.5), rng.uniform(2.5, 2.8), LIMES[k % 2], 70 + k)
+for k, (x, y) in enumerate(((24.5, 3.0), (28.0, 6.5), (24.8, 10.0))):     # the churchyard's limes in a group
+    tree(x, y, rng.uniform(10.0, 11.0), 2.9, LIMES[k % 2], 60 + k)
+for i, x in enumerate((45.5, 49.5)):
+    for j, y in enumerate((-4.0, 0.0, 4.0)):
         if PL.r(x, y) < PL.reach - 8.0:
             tree(x + rng.uniform(-0.4, 0.4), y + rng.uniform(-0.4, 0.4), 4.2, 1.7, FRUIT, 120 + 3 * i + j)
+
+
+# ------------------------------------------------------------------ the wheat field's crop rows: golden ridges on the darker ground
+WHEAT_ROWS = bmesh.new()
+WX0, WY0, WX1, WY1 = RECTS[3][:4]
+wx = WX0 + 0.8
+while wx < WX1 - 0.5:
+    lo, hi = PL.p(wx, max(WY0 + 0.5, -math.sqrt(WHEAT_R ** 2 - wx * wx)), 0.25), PL.p(wx, WY1 - 0.5, 0.25)
+    bmesh.ops.create_cube(WHEAT_ROWS, size=1.0, matrix=Matrix.Translation((lo + hi) / 2) @ Matrix.Diagonal(Vector((0.9 * S, (hi - lo).length, 0.9 * S, 1.0))))
+    wx += 2.0
+finish('wheatRows', WHEAT_ROWS, material('bmWheatRow', '#d8bb5e', 0.95, vary='#ccae55', vary_scale=40.0, bump=0.4, bump_scale=300.0))
 
 
 # ------------------------------------------------------------------ cows in the pastures
@@ -466,7 +479,7 @@ def cow(x0, y0, a, graze, mat):
 
 
 HERD = []
-for x0, x1, y0, y1, n in ((10.0, 48.0, -64.0, -51.0, 7), (-14.0, 24.0, -42.0, -23.0, 4), (-66.0, -45.0, -42.0, -26.0, 3)):
+for x0, x1, y0, y1, n in ((10.0, 40.0, -56.0, -44.0, 6), (-14.0, 20.0, -36.0, -21.0, 3), (-52.0, -40.0, -40.0, -28.0, 2)):
     placed, tries = 0, 0
     while placed < n and tries < 400:
         tries += 1
@@ -481,21 +494,21 @@ for k, (x, y) in enumerate(HERD):
 
 # ------------------------------------------------------------------ woods behind the village and the farms, grass in the meadows
 def behind(x, y):
-    return (y / S - 50.0) / 8.0
+    return (y / S - 41.0) / 6.0
 
 
 def avoid(x, y, r):
     return not land.clear(x, y, r)
 
 
-wood(land, behind, kind='broadleaf', size=0.075, cap=50, seed=41, avoid=avoid)
-wood(land, (50.0 * S, 3.0 * S, 9.0 * S), kind='broadleaf', size=0.065, cap=14, seed=42, edge=0.1, gaps=0.0, avoid=avoid)
-wood(land, (-57.0 * S, 13.0 * S, 7.0 * S), kind='broadleaf', size=0.065, cap=10, seed=43, edge=0.1, gaps=0.0, avoid=avoid)
+wood(land, behind, kind='broadleaf', size=0.075, cap=40, seed=41, edge=0.15, gaps=0.1, avoid=avoid)
+wood(land, tuple(v * S for v in (41.0, 10.0, 4.5)), kind='broadleaf', size=0.065, cap=8, seed=42, edge=0.05, gaps=0.0, avoid=avoid)
+wood(land, (-50.0 * S, 14.0 * S, 5.0 * S), kind='broadleaf', size=0.065, cap=8, seed=43, edge=0.05, gaps=0.0, avoid=avoid)
 grass_drifts(land, None, size=0.024, density=0.7, cap=240, seed=44, colours=('#5f8f3a', '#6f9c42', '#4f7f34'), avoid=avoid)
 
 # ------------------------------------------------------------------ people: at the church, on the lane, in the farmyard
-SPOTS = [(TX0 - 2.5, TCY - 1.0), (TX0 - 4.0, TCY + 2.0), (4.8, NY0 - 2.2), (2.6, NY0 - 4.0), (4.6, -10.0), (-8.0, -18.6), (12.0, -17.4),
-         (25.5, -20.0), (27.0, -15.0), (-44.0, -12.5), (MW + 2.0, -36.0)]
+SPOTS = [(TX0 - 2.5, TCY - 1.0), (TX0 - 4.0, TCY + 2.0), (4.8, NY0 - 2.2), (2.6, NY0 - 4.0), (4.6, -9.0), (-8.0, -16.6), (12.0, -15.4),
+         (21.5, -18.0), (23.0, -12.0), (-46.0, -24.0), (MW + 2.0, -30.0)]
 K.people([(x, y, gz(x, y)) for x, y in SPOTS], PL.people_scale(1.5), seed=1612)
 
 K.build(ROLES)

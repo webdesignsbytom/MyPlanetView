@@ -93,7 +93,7 @@ fine = [PH0 + (math.pi - 2 * PH0) * k / 2000 for k in range(2001)]
 arc = [0.0]
 for k in range(2000):
     arc.append(arc[-1] + math.dist(ell(fine[k]), ell(fine[k + 1])))
-NB = round(arc[-1] / 5.1)
+NB = round(arc[-1] / 5.1) | 1                                        # odd, so a bay sits on the axis
 PHI, j = [], 0
 for k in range(NB + 1):
     s = arc[-1] * k / NB
@@ -233,12 +233,11 @@ PAV = [(-35.8, -24.7, -29.5, -20.0), (24.7, 35.8, -29.5, -20.0), (GA0 - 0.5, GA1
 
 def clear_of(a, b):
     """How far a spot is outside the ring of ranges and the pavilions (metres; negative on them)."""
-    ring = (q(a, b, D + 0.5) - 1.0) * (SA + D)
-    piv = min(max(a0 - a, a - a1, b0 - b, b - b1) for a0, a1, b0, b1 in PAV)
-    front = (-21.0 - b) if q(a, b, -0.3) > 1.0 else -9.0                # the open end of the oval in front of the arms
-    if b < -21.0 and q(a, b, 0.0) > 1.0:
-        ring = max(ring, front)
-    return min(ring, piv)
+    if b >= -21.0:
+        ring = (q(a, b, D + 0.5) - 1.0) * (SA + D)                    # outside the ranges
+    else:
+        ring = (q(a, b, 0.3) - 1.0) * SA                              # the open end: outside the oval's walk
+    return min(ring, min(max(a0 - a, a - a1, b0 - b, b - b1) for a0, a1, b0, b1 in PAV))
 
 
 GROUPS = [(-41.0, -12.0, 3.2), (-41.5, 4.0, 3.0), (-31.0, 25.0, 2.8), (-15.0, 41.0, 2.6), (16.0, 41.0, 2.6), (32.0, 24.0, 2.8), (41.0, 2.0, 3.0),

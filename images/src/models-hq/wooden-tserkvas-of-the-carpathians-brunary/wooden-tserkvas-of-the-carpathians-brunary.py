@@ -345,11 +345,11 @@ stack('shingle', TC, 0.0, 4, tent(BH + 0.55, BH + 0.55, ZB1 - 0.08, 0.8, 0.8, ZB
 cupola(TC, 0.0, ZB1 + 3.25, 0.62, 1.32, 2.1)
 
 # ------------------------------------------------------------------ the churchyard: the low stone wall with its coping, the roofed gate, graves
-def wall_piece(p, q, ep, eq):
+def wall_piece(p, q, ep, eq, k):
     """A run of the wall from p to q with its shingled coping, carried on past a corner by ep or eq metres."""
     L = math.hypot(q[0] - p[0], q[1] - p[1])
     dx, dy = (q[0] - p[0]) / L, (q[1] - p[1]) / L
-    for role, half, e, z0, z1 in (('stone', 0.3, 0.0, -0.2, 0.95), ('shingle', 0.42, 0.1, 0.9, 1.08)):
+    for role, half, e, z0, z1 in (('stone', 0.3, 0.0, -0.2, 0.95 - 0.02 * k), ('shingle', 0.42, 0.1, 0.9 - 0.02 * k, 1.08 + 0.025 * k)):   # each run's top a little higher, so none lie in one plane where they cross
         a = (p[0] - dx * (ep + e), p[1] - dy * (ep + e))
         b = (q[0] + dx * (eq + e), q[1] + dy * (eq + e))
         K.solid(role, [(a[0] + dy * half, a[1] - dx * half), (b[0] + dy * half, b[1] - dx * half), (b[0] - dy * half, b[1] + dx * half), (a[0] - dy * half, a[1] + dx * half)], z0, z1)
@@ -358,10 +358,10 @@ def wall_piece(p, q, ep, eq):
 for k, (a, b) in enumerate(zip(WALL, WALL[1:])):
     ep, eq = (0.0 if k == 0 else 0.3), (0.0 if k == len(WALL) - 2 else 0.3)
     if a[1] == b[1] == -9.5 and a[0] < GX < b[0]:
-        wall_piece(a, (GX - 1.5, -9.5), ep, 0.0)
-        wall_piece((GX + 1.5, -9.5), b, 0.0, eq)
+        wall_piece(a, (GX - 1.5, -9.5), ep, 0.0, k)
+        wall_piece((GX + 1.5, -9.5), b, 0.0, eq, k)
     else:
-        wall_piece(a, b, ep, eq)
+        wall_piece(a, b, ep, eq, k)
 for x, y in (WALL[0], WALL[-1]):                                                   # the piers at the wall's two ends
     K.solid('stone', [(x - 0.36, y - 0.36), (x + 0.36, y - 0.36), (x + 0.36, y + 0.36), (x - 0.36, y + 0.36)], -0.2, 1.3)
 for sx in (-1, 1):                                                                 # the gate: its posts, beam and little shingle roof
