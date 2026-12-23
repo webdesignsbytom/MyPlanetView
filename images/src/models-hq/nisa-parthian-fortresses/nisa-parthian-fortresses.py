@@ -179,8 +179,10 @@ def ground_picture():
     img[:] = rgb('#b6ae77') * (0.93 + 0.12 * n1)[..., None]                           # the steppe, its tones shading into each other
     img += (rgb('#c6b98a') - img) * (0.55 * smooth((n3 - 0.5) / 0.3))[..., None]
     img += (rgb('#9fa067') - img) * (0.45 * smooth((0.38 - n3) / 0.25))[..., None]
+    img += (rgb('#c9bc8e') - img) * (0.5 * smooth((n2 - 0.62) / 0.12))[..., None]           # bare, paler ground between the tussocks
+    img += (rgb('#949860') - img) * (0.4 * smooth((0.36 - n2) / 0.12))[..., None]
     plain = img.copy()
-    clay = rgb('#c7b08a') * (0.93 + 0.1 * n1)[..., None]                               # the mound's clay
+    clay = rgb('#d2bf9b') * (0.93 + 0.1 * n1)[..., None]                               # the mound's clay
     mound = SD > -10.5
     img[mound] = (clay * smooth((SD + 10.5) / 1.5)[..., None] + plain * (1.0 - smooth((SD + 10.5) / 1.5))[..., None])[mound]
     img += (rgb('#ab9370') - img) * (0.6 * smooth(GUL / 0.5))[..., None]               # the gullies' darker clay
@@ -202,8 +204,8 @@ M['nsGround'] = picture('nsGround', ground_picture(), 2 * GR)
 land = ground_tile(lambda x, y: hg(x / S, y / S) * S, [M['nsGround']], lambda z, nz, x, y: 0, rings=320, segs=960)
 BEFORE = set(bpy.data.objects)
 
-M['nsClay'] = cavity(material('nsClay', '#b8966a', 0.95, vary='#a98a62', vary_scale=35, bump=0.5, bump_scale=160), 0.04, 0.55)   # mud brick, warmer than the ground
-M['nsPier'] = cavity(material('nsPier', '#c3a274', 0.92, vary='#b39367', vary_scale=40, bump=0.4, bump_scale=200), 0.03, 0.6)
+M['nsClay'] = cavity(material('nsClay', '#ab875c', 0.95, vary='#9d7c55', vary_scale=35, bump=0.5, bump_scale=160), 0.04, 0.55)   # mud brick, warmer than the ground
+M['nsPier'] = cavity(material('nsPier', '#b8955f', 0.92, vary='#a9885a', vary_scale=40, bump=0.4, bump_scale=200), 0.03, 0.6)
 K = Kit(PL)
 
 
@@ -273,13 +275,20 @@ TOWERS = []
 
 
 def tower(x, y, nx, ny, w, d, h, seed):
-    """A square tower of mud brick standing out from the wall, its top worn, its foot down the slope."""
-    zb = min(hg(x + nx * dd - ny * ww, y + ny * dd + nx * ww) for dd in (0.0, d / 2, d + 1.5) for ww in (-w / 2, 0.0, w / 2)) - 0.4
-    g = hg(x, y)
+    """A square tower of mud brick standing out from the wall, worn: its top a little over the wall's and rounded
+    off at its edges and corners in steps, its outer face battered and slumped down the slope in the clay washed off it."""
     tr = random.Random(seed)
-    tops = [g + h - tr.uniform(0.0, 1.4) for _ in range(6)]
-    K.relief('clay', x, y, nx, ny, -TW / 2 + 0.3, TW / 2 + d, [(-w / 2, zb), (w / 2, zb)] + [(w / 2 - w * k / 5, tops[k]) for k in range(6)])
-    TOWERS.append((x + nx * (TW / 2 + d / 2), y + ny * (TW / 2 + d / 2)))
+    g = hg(x, y)
+    top = g + h - tr.uniform(-0.4, 1.2)
+    out = TW / 2 + d
+    zf = min(hg(x + nx * dd - ny * ww, y + ny * dd + nx * ww) for dd in (out, out + 1.6) for ww in (-w / 2, 0.0, w / 2))
+    zb = min(zf, g) - 0.4
+    fall = 1.6 * tr.uniform(0.8, 1.2)
+    for k, (wk, dz, sh) in enumerate(((w, -0.75, 0.0), (w - 0.9, 0.0, 0.35), (w - 1.9, 0.3, 0.8))):   # the worn crown, narrower and lower to the edges
+        tk = top + dz
+        K.side_prism('clay', x, y, nx, ny, wk, [(-TW / 2 + 0.3 + 0.12 * k, zb - 0.05 * k), (out + 1.6 - sh, zb - 0.05 * k), (out + 1.6 - sh, zf + 0.2), (out + 0.4 - sh, zf + 0.25 * (tk - zf)),
+                                                (out - sh, tk - fall), (out - 0.5 - sh, tk - 0.5), (out - 1.2 - sh, tk), (-TW / 2 + 0.3 + 0.12 * k, tk)])
+    TOWERS.append((x + nx * out / 2, y + ny * out / 2))
 
 
 TSPOTS = []
@@ -287,7 +296,7 @@ for k in range(5):                                                              
     a, v, b = P[k - 1], P[k], P[(k + 1) % 5]
     n1_, n2_ = seg_normal(a, v), seg_normal(v, b)
     L = math.hypot(n1_[0] + n2_[0], n1_[1] + n2_[1])
-    TSPOTS.append((v[0], v[1], (n1_[0] + n2_[0]) / L, (n1_[1] + n2_[1]) / L, 6.4))
+    TSPOTS.append((v[0], v[1], (n1_[0] + n2_[0]) / L, (n1_[1] + n2_[1]) / L, 5.3))
 for k in range(5):                                                                 # along the runs, about every nine metres
     a, b = P[k], P[(k + 1) % 5]
     L = math.hypot(b[0] - a[0], b[1] - a[1])
@@ -296,11 +305,11 @@ for k in range(5):                                                              
     for j in range(1, n):
         x, y = a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n
         if math.hypot(x - GATE[0], y - GATE[1]) > 6.5:
-            TSPOTS.append((x, y, nx, ny, 5.8))
+            TSPOTS.append((x, y, nx, ny, 4.9))
 for s_ in (-1, 1):                                                                 # the two guarding the gate
-    TSPOTS.append((GATE[0] + s_ * GDX * 4.7, GATE[1] + s_ * GDY * 4.7, GNX, GNY, 6.8))
+    TSPOTS.append((GATE[0] + s_ * GDX * 4.7, GATE[1] + s_ * GDY * 4.7, GNX, GNY, 5.7))
 for k, (x, y, nx, ny, h) in enumerate(TSPOTS):
-    tower(x, y, nx, ny, 4.6, 3.2, h, 300 + k)
+    tower(x, y, nx, ny, 4.4, 2.4, h, 300 + k)
 
 # ------------------------------------------------------------------ the Square Hall: thick walls, its door, its four clustered piers
 cx, cy, hs = SQH
@@ -370,7 +379,7 @@ def keep_clear(x, y, r):
 SHRUB = ('#8b9666', '#7a8759', '#97a171')
 for k, (cx, cy, r) in enumerate(((-36.0, -24.0, 6.0), (33.0, -30.0, 5.5), (-40.0, 18.0, 5.0), (40.0, 12.0, 5.5), (-18.0, 39.0, 5.5), (20.0, 37.0, 5.5), (-25.0, -36.0, 4.0))):
     wood(LANDS, (cx * S, cy * S, r * S), kind='broadleaf', size=1.5 * S, density=0.9, cap=45, seed=70 + k, colours=SHRUB, gaps=0.35, avoid=keep_clear)
-grass_drifts(LANDS, None, size=0.6 * S, density=0.6, cap=380, seed=43, colours=('#a8a462', '#b5ad6c', '#9a9a55'), avoid=keep_clear)
+grass_drifts(LANDS, None, size=0.6 * S, density=1.0, cap=950, seed=43, colours=('#a8a462', '#b5ad6c', '#9a9a55'), avoid=keep_clear)
 
 # ------------------------------------------------------------------ visitors on the ramp, in the gate court, in the halls and the house, on the tracks
 SPOTS = [(GATE[0] + GNX * 8.0 + 0.6, GATE[1] + GNY * 8.0), (GATE[0] + GNX * 4.5 - 0.7, GATE[1] + GNY * 4.5), (GATE[0] + GNX * 11.5, GATE[1] + GNY * 11.5 + 0.5),

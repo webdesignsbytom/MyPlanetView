@@ -32,9 +32,11 @@ OPEN = []
 RI = 0.7            # the island's edge
 RR = 1.0            # the roundabout's outer edge
 ZI = G + 0.012      # the island's top
-ZR = G + 0.004      # the roundabout's top
-ZA = G + 0.005      # the avenues' top
-ZP = G + 0.009      # the pavements' top
+# the ground laid on the base sits a hair over the turf, so the rim rises by a hair at most and the coloured side band stays
+# the wood's height (23 Dec 2026, the user's rule)
+ZR = G + 0.001      # the roundabout's top
+ZA = G + 0.0015     # the avenues' top
+ZP = G + 0.0035     # the pavements' top
 # the twelve avenues: the Champs-Élysées towards the camera, the Grande Armée behind
 AVENUES = [(math.radians(-90 + 30 * k), 0.2 if k == 0 else (0.17 if k == 6 else 0.12)) for k in range(12)]
 
@@ -180,10 +182,10 @@ for k in range(12):
         for u in (-0.012, 0.0, 0.012):
             cylinder(f'pot{k}_{j}_{u}', M['terracotta'], 0.004, 0.01, (r * math.cos(t) + u * math.cos(t), r * math.sin(t) + u * math.sin(t), ZP + HB + HM + 0.027), segs=8)
     # the garden behind, with trees
-    slab(f'garden{k}', M['lawn'], wedge(k, R1 + 0.03, 1.8, 0.075), ZP - 0.002, ZP + 0.003, margin=0.035)
+    slab(f'garden{k}', M['lawn'], wedge(k, R1 + 0.03, 1.8, 0.075), ZP - 0.002, ZP + 0.001, margin=0.035)
     tm = (t0 + t1) / 2
     for j, (dt, r) in enumerate(((-0.05, 1.39), (0.06, 1.38))):
-        tree(f'garden{k}Tree{j}', r * math.cos(tm + dt), r * math.sin(tm + dt), h=0.13, r=0.04, z=ZP + 0.003, mat='leafDark' if j else 'leaf')
+        tree(f'garden{k}Tree{j}', r * math.cos(tm + dt), r * math.sin(tm + dt), h=0.13, r=0.04, z=ZP + 0.001, mat='leafDark' if j else 'leaf')
 
 # ------------------------------------------------------------------ the arch
 SOURCE_TURN = 20.1      # turns the scan square: its wide faces then face -y and +y

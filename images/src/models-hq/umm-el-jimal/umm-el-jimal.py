@@ -103,7 +103,9 @@ class Courts:
                 if abs(u) < hw and abs(v) < hd:
                     return self.i_court
                 trod = trod or (abs(u) < hw + m and abs(v) < hd + m)
-        return self.i_trod if trod else None
+        if trod:
+            return self.i_trod
+        return None
 
     def clear(self, x, y, r):
         return True

@@ -1,10 +1,10 @@
 # Chinchorro Settlements and Mummies, Arica, Chile, in the high-quality look (hq.py, parts.py, scenery.py), laid
 # out in metres and kept low, as a museum model of the world's oldest artificial mummies at the foot of the Morro de
 # Arica: the headland's bare grey-brown cliff across the back, talus at its foot; before it, on the Atacama's pale
-# sand, an excavation opened in the hillside's foot with eight Chinchorro mummies laid out on reed mats in two rows,
+# sand, an excavation opened in the hillside's foot with six Chinchorro mummies laid out on reed mats in two rows,
 # the black ones coated in manganese paste and the red ones in ochre, each under its dark clay mask with slits for
-# the eyes and mouth and a wig of dark hair, two of them children; archaeologists at work in and round the pit,
-# spoil heaps beside it, and a shade over the finds table with its sieve and buckets.
+# the eyes and mouth and a wig of dark hair, one of them a child; archaeologists at work in and round the pit,
+# spoil heaps beside it, a sieve on its stand before it, and a shade over the finds table with its sieve and buckets.
 # The ground is one piece with the base (ground_tile, through scenery.py's Land), its own surface wrapping over
 # the rounded edge and down the side to the wooden band.
 # Run: blender -b --factory-startup -P chinchorro-settlements-and-mummies.py -- chinchorro-settlements-and-mummies-1024.png 1024 chinchorro-settlements-and-mummies.blend [samples]
@@ -17,11 +17,11 @@ from scenery import *
 from mathutils import Quaternion
 
 setup(base=False)
-PL = Plan(0.045)
+PL = Plan(0.075)
 S = PL.S
-PIT = (0.0, -0.4, 0.72, 0.3, 0.045)                  # the excavation: middle, half length, half width and depth, tile units
+PIT = (0.0, -0.5, 0.74, 0.33, 0.05)                   # the excavation: middle, half length, half width and depth, tile units
 CLIFF = [(-1.3, 0.52), (-0.7, 0.3), (-0.05, 0.24), (0.6, 0.3), (1.2, 0.5)]   # the Morro's foot, left to right: its face looks to the camera
-HEAPS = [(-0.95, -0.72, 0.2, 0.07), (1.02, -0.36, 0.17, 0.06)]                # the spoil heaps: middle, radius and height, tile units
+HEAPS = [(-0.78, -1.0, 0.2, 0.07), (1.02, -0.42, 0.17, 0.06)]                # the spoil heaps: middle, radius and height, tile units
 
 
 def ease(t):
@@ -41,7 +41,7 @@ def ground(x, y):
     z = 0.005 * math.sin(3.1 * x + 1.3 * y) * math.cos(2.3 * y - 0.7 * x)
     for hx, hy, hr, hh in HEAPS:
         z += hh * math.exp(-(math.hypot(x - hx, y - hy) / hr) ** 2 * 2.2)
-    return z - PIT[4] * (1.0 - ease((pit_edge(x, y) + 0.035) / 0.035))
+    return z - PIT[4] * (1.0 - ease((pit_edge(x, y) + 0.05) / 0.05))
 
 
 # ------------------------------------------------------------------ materials
@@ -110,32 +110,41 @@ def mummy(x0, y0, a, s, skin):
 
 
 px, py = PIT[:2]
-ROWS = [((px - 0.45, py + 0.12), 0.0, 1.9, BLACK), ((px - 0.16, py + 0.12), math.pi, 1.9, RED), ((px + 0.12, py + 0.12), 0.0, 1.2, BLACK),
-        ((px + 0.42, py + 0.12), math.pi, 1.9, BLACK), ((px - 0.45, py - 0.12), math.pi, 1.9, RED), ((px - 0.16, py - 0.12), 0.0, 1.9, BLACK),
-        ((px + 0.14, py - 0.12), math.pi, 1.9, BLACK), ((px + 0.44, py - 0.12), 0.0, 1.2, RED)]
+ROWS = [((px - 0.42, py + 0.15), 0.0, 1.9, BLACK), ((px, py + 0.15), math.pi, 1.2, BLACK), ((px + 0.42, py + 0.15), 0.0, 1.9, RED),
+        ((px - 0.42, py - 0.15), math.pi, 1.9, RED), ((px, py - 0.15), 0.0, 1.9, BLACK), ((px + 0.42, py - 0.15), math.pi, 1.9, BLACK)]
 for (x, y), a, s, skin in ROWS:
     mummy(x / S, y / S, a, s, skin)
 
-# ------------------------------------------------------------------ the finds shade: a tarp on four poles over the table, its sieve and buckets
-TX, TY, TW, TD = 0.74 / S, -0.98 / S, 3.4, 2.6                       # its middle, metres, and its half width and depth
+# ------------------------------------------------------------------ the finds shade: a tarp on four poles over the table, the sieves, the buckets
+def sieve(x, y, z):
+    """A sieve on its stand: a mesh in a wooden frame on four legs, waist high."""
+    K.box('sieve', x - 0.7, y - 0.55, x + 0.7, y + 0.55, z + 1.0, z + 1.04)
+    for dx, dy, w, d in ((0.0, -0.55, 0.75, 0.06), (0.0, 0.55, 0.75, 0.06), (-0.7, 0.0, 0.06, 0.6), (0.7, 0.0, 0.06, 0.6)):
+        K.box('table', x + dx - w, y + dy - d, x + dx + w, y + dy + d, z + 1.0, z + 1.18)
+    for lx in (-0.6, 0.6):
+        for ly in (-0.45, 0.45):
+            K.box('table', x + lx - 0.05, y + ly - 0.05, x + lx + 0.05, y + ly + 0.05, z - 0.3, z + 1.0)
+
+
+def bucket(k, x, y):
+    cylinder(f'chBucket{k}', BUCKET, 0.35 * S, 0.7 * S, PL.p(x, y, gz(x, y, 0.4) - 0.05), segs=24, r2=0.42 * S)
+
+
+TX, TY, TW, TD = 0.6 / S, -0.98 / S, 2.6, 2.0                        # its middle, metres, and its half width and depth
 tz = gz(TX, TY, TW)
 for sx in (-1.0, 1.0):
     for sy in (-1.0, 1.0):
         K.box('pole', TX + sx * TW - 0.09, TY + sy * TD - 0.09, TX + sx * TW + 0.09, TY + sy * TD + 0.09, tz - 0.3, tz + 3.6)
-K.box('tarp', TX - TW - 0.25, TY - TD - 0.25, TX + TW + 0.25, TY + TD + 0.25, tz + 3.6, tz + 3.72)
+K.box('tarp', TX - TW - 0.2, TY - TD - 0.2, TX + TW + 0.2, TY + TD + 0.2, tz + 3.6, tz + 3.72)
 K.box('table', TX - 1.9, TY - 0.8, TX + 0.6, TY + 0.8, tz + 1.25, tz + 1.37)
 for lx in (-1.8, 0.5):
     for ly in (-0.7, 0.7):
         K.box('table', TX + lx - 0.06, TY + ly - 0.06, TX + lx + 0.06, TY + ly + 0.06, tz - 0.3, tz + 1.25)
-SX, SY = TX + 1.7, TY + 0.2                                          # the sieve on its stand beside the table
-K.box('sieve', SX - 0.7, SY - 0.55, SX + 0.7, SY + 0.55, tz + 1.0, tz + 1.04)
-for dx, dy, w, d in ((0.0, -0.55, 0.75, 0.06), (0.0, 0.55, 0.75, 0.06), (-0.7, 0.0, 0.06, 0.6), (0.7, 0.0, 0.06, 0.6)):
-    K.box('table', SX + dx - w, SY + dy - d, SX + dx + w, SY + dy + d, tz + 1.0, tz + 1.18)
-for lx in (-0.6, 0.6):
-    for ly in (-0.45, 0.45):
-        K.box('table', SX + lx - 0.05, SY + ly - 0.05, SX + lx + 0.05, SY + ly + 0.05, tz - 0.3, tz + 1.0)
-for k, (bx, by) in enumerate(((TX - 1.2, TY - 1.6), (TX - 0.5, TY - 1.7), (TX + 1.4, TY - 1.3))):
-    cylinder(f'chBucket{k}', BUCKET, 0.35 * S, 0.7 * S, PL.p(bx, by, gz(bx, by, 0.4) - 0.05), segs=24, r2=0.42 * S)
+sieve(TX + 1.7, TY + 0.2, tz)
+FX, FY = -0.12 / S, -1.04 / S                                        # a second sieve out in the open before the pit
+sieve(FX, FY, gz(FX, FY, 1.0))
+for k, (bx, by) in enumerate(((TX - 1.2, TY - 1.5), (TX - 0.4, TY - 1.6), (TX + 1.5, TY - 1.2), (FX - 1.3, FY - 0.3), (FX + 1.2, FY - 0.6))):
+    bucket(k, bx, by)
 K.build({'reed': REED, 'slit': SLIT, 'pole': POLE, 'tarp': TARP, 'table': TABLE, 'sieve': SIEVE}, 'ch')
 
 for mat_, els in BODIES.items():
@@ -151,7 +160,7 @@ for mat_, els in BODIES.items():
     bpy.context.collection.objects.link(bpy.data.objects.new(f'{mat_.name}Body', mb))
 
 # ------------------------------------------------------------------ the archaeologists: in the pit between the rows, on its edges, at the finds table
-DIG = [(px - 0.64, py), (px + 0.64, py + 0.1), (px - 0.02, py), (0.32, -0.04), (-0.86, -0.4), (0.62, -0.92), (0.88, -1.0)]
+DIG = [(px - 0.64, py), (px + 0.64, py + 0.1), (px + 0.21, py), (0.3, -0.06), (-0.92, -0.5), (0.54, -0.86), (0.73, -0.88), (-0.12, -0.96)]
 SPOTS = [(x / S, y / S, gz(x / S, y / S)) for x, y in DIG]
 K.people(SPOTS, PL.people_scale(1.5), seed=1983)
 render('chinchorro-settlements-and-mummies')

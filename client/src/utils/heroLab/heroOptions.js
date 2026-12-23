@@ -162,6 +162,21 @@ export const HERO_DESIGNS = Object.freeze([
     name: 'Blue collage over the faint world, stamped',
     about: '17’s words beside the map and its photos on the navy, with 21’s faint world map behind the whole top and eight stamps round the photos: four postmarks and four city stamps (Tokyo, Kyoto, Cusco, Chiang Mai), each its own shape.',
   },
+  // 24 Dec 2026, the user's wish: "copy that and make another one. try and write some stuff on
+  // tickets like this [the year in travel's slim tickets]. not the titles but little stuff. or have
+  // the buttons on them. then have the map going to the top of the page"
+  {
+    id: 'collage-tickets',
+    navy: true,
+    name: 'Blue collage, the little things on tickets',
+    about: '26 with its faint world map from the very top, under the bar, and the words under the title in pieces on three slim tickets, each with a burgundy stub (Sort, Share, Free).',
+  },
+  {
+    id: 'collage-buttons',
+    navy: true,
+    name: 'Blue collage, the buttons on tickets',
+    about: '26 with its faint world map from the very top, under the bar, and each button on a slim ticket of its own (Start, Tour), a little line over it.',
+  },
 ]);
 
 // The navy the blue designs stand on, in light and dark mode alike (the hero lab's frame draws it,

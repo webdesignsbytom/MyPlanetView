@@ -55,8 +55,6 @@ M['akGrass2'] = material('akGrass2', '#aca06a', 0.95, vary='#9d9160', vary_scale
 M['akPath'] = material('akPath', '#cdb996', 0.95, vary='#c0ab86', vary_scale=1.0 / (2.0 * S), bump=0.3, bump_scale=1.0 / (0.15 * S))
 M['akPaving'] = ashlar('akPaving', '#b4aa94', '#8f8674', '#a89e88', 1.4, 0.9, S)
 M['akPit'] = material('akPit', '#8b8070', 0.9, vary='#7e7465', vary_scale=1.0 / (1.0 * S), bump=0.4, bump_scale=1.0 / (0.2 * S))
-M['akCutSoil'] = material('akCutSoil', '#7b6448', 0.95, vary='#6d583e', vary_scale=1.0 / (1.0 * S), bump=0.4, bump_scale=1.0 / (0.3 * S))
-M['akCutRock'] = material('akCutRock', '#8c8475', 0.9, vary='#7e7769', vary_scale=1.0 / (2.0 * S), bump=0.5, bump_scale=1.0 / (0.4 * S))
 M['akGranite'] = material('akGranite', '#9b9385', 0.75, vary='#8a8275', vary_scale=1.0 / (2.5 * S), bump=0.35, bump_scale=1.0 / (0.25 * S))
 M['akCarve'] = material('akCarve', '#aaa293', 0.75, vary='#9c9485', vary_scale=1.0 / (2.5 * S), bump=0.3, bump_scale=1.0 / (0.25 * S))
 M['akDoor'] = material('akDoor', '#7f776b', 0.8, vary='#746c61', vary_scale=1.0 / (1.5 * S))
@@ -130,8 +128,8 @@ def g(x, y):
     return H(*st(x, y))
 
 
-KINDS = ['earth', 'grass', 'grass2', 'path', 'paving', 'pit', 'cutSoil', 'cutRock']
-MATS = [M['akEarth'], M['akGrass'], M['akGrass2'], M['akPath'], M['akPaving'], M['akPit'], M['akCutSoil'], M['akCutRock']]
+KINDS = ['earth', 'grass', 'grass2', 'path', 'paving', 'pit']
+MATS = [M['akEarth'], M['akGrass'], M['akGrass2'], M['akPath'], M['akPaving'], M['akPit']]
 PAVED = [(OBELISK, 6.0, 4.8), (EZANA, 6.0, 4.8)]                       # flagstones round the two platforms (centre, half sizes)
 
 
@@ -153,11 +151,7 @@ def pick(z, nzv, x, y):
     return KINDS.index('earth')
 
 
-def rim_side(z, x, y):
-    return KINDS.index('cutSoil' if g(x / S, y / S) - z / S < 1.0 else 'cutRock')
-
-
-ground_tile(lambda x, y: g(x / S, y / S) * S, MATS, pick, rings=330, segs=1100, side=rim_side, side_rows=6)
+ground_tile(lambda x, y: g(x / S, y / S) * S, MATS, pick, rings=330, segs=1100)     # the top wraps over the edge in its own colours
 K = Kit(PL)
 
 

@@ -65,7 +65,7 @@ const TITLE_SIZES = {
  * card's words are below lg (ground-inset), never a card among them; `onCard` inside a ticket, in
  * the ticket's (its gold and cream).
  */
-function Words({ headingId, centred = false, size = 'large', onCard = false, children = null }) {
+function Words({ headingId, centred = false, size = 'large', onCard = false, lede = true, buttons = true, children = null }) {
   const inset = onCard ? '' : 'ground-inset';
   const align = centred ? 'justify-items-center text-center' : 'justify-items-start';
   return (
@@ -85,12 +85,14 @@ function Words({ headingId, centred = false, size = 'large', onCard = false, chi
         </h2>
         <GoldSwash className={`h-4 w-48 sm:w-64 ${onCard ? 'text-atlas-gold' : 'text-ground-gold'}`} />
         <p className='max-w-3xl text-3xl font-bold italic leading-snug sm:text-4xl'>{W.tagline}</p>
-        <p className={`max-w-2xl text-lg italic leading-relaxed sm:text-xl ${onCard ? 'opacity-85' : 'text-ground-muted'}`}>{W.lede}</p>
+        {lede ? <p className={`max-w-2xl text-lg italic leading-relaxed sm:text-xl ${onCard ? 'opacity-85' : 'text-ground-muted'}`}>{W.lede}</p> : null}
       </div>
       {children}
-      <div className={`grid ${inset}`}>
-        <Buttons centred={centred} />
-      </div>
+      {buttons ? (
+        <div className={`grid ${inset}`}>
+          <Buttons centred={centred} />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -489,18 +491,102 @@ const CUSCO = { ...cityStampsFor('PE')[1], shape: 'rectangle' };
 const CHIANG_MAI = { ...cityStampsFor('TH')[1], shape: 'octagon' };
 const ON_PHOTO = 'absolute z-10 block h-auto';
 
-function CollageAtlasHero({ headingId }) {
+/**
+ * 21's world, faint behind the whole top: across its middle, or (`top`) from its very top edge, under
+ * the site's bar, out over the lab's frame's padding (the hero wrapper's in HeroLabPage.jsx)
+ */
+function FaintWorld({ top = false }) {
   const land = useMemo(() => worldByPastel().map(({ d }) => d).join(' '), []);
+  const place = top ? '-inset-x-4 -top-10 sm:-inset-x-8 lg:-top-14' : 'inset-x-0 top-1/2 -translate-y-1/2';
+  return (
+    <div aria-hidden='true' className={`absolute aspect-[2000/840] ${place}`}>
+      <svg viewBox={WORLD_VIEW_BOX} className='absolute inset-0 size-full'>
+        <path d={land} className='fill-ground-ink opacity-[0.08]' />
+      </svg>
+    </div>
+  );
+}
+
+// ---- 27 and 28. 26 with tickets, its world from the top --------------------------------------------
+
+// A slim ticket as the year in travel's share card draws its trips (utils/designLab/shareCardDesigns.js):
+// a burgundy stub with a short word in cream capitals behind a punched perforation, then its words.
+// Cream with navy words, as every card is on the leather (dark mode's): a navy one vanishes on the
+// navy. Its notches show the navy
+const TICKET_NOTCH = 'absolute left-[calc(5.5rem-0.5rem-1px)] size-4 rounded-full border border-atlas-gold-muted bg-(--atlas-night)';
+const TICKET_TILTS = ['-rotate-1', 'rotate-1 sm:translate-x-4', '-rotate-[0.5deg]'];
+const TICKET_SMALL = 'text-2xs font-semibold uppercase tracking-xl text-(--atlas-red)';
+
+function SlimTicket({ stub, tilt = '', children }) {
+  return (
+    <li className={`relative grid min-h-16 grid-cols-[5.5rem_minmax(0,1fr)] overflow-hidden rounded-xl border border-atlas-gold-muted bg-linear-to-br from-(--atlas-paper) to-(--cream-shade) text-atlas-deep shadow-paper outline-1 outline-offset-[-5px] outline-dashed outline-atlas-gold-muted/70 ${tilt}`}>
+      <span aria-hidden='true' className='grid place-items-center border-r-2 border-dashed border-atlas-gold-muted bg-linear-to-b from-(--atlas-red-top) via-(--atlas-red) to-(--atlas-red-deep) px-2 text-xl font-bold uppercase tracking-wide text-atlas-cream'>
+        {stub}
+      </span>
+      <div className='grid content-center justify-items-start gap-1.5 px-4 py-3'>{children}</div>
+      <span aria-hidden='true' className={`${TICKET_NOTCH} -top-2`} />
+      <span aria-hidden='true' className={`${TICKET_NOTCH} -bottom-2`} />
+    </li>
+  );
+}
+
+// 27's little things, each on its ticket: what the words under the title said, in pieces
+const LITTLE_TICKETS = [
+  { stub: 'Sort', name: 'Every photo on its country and trip', small: 'Matched to its landmarks' },
+  { stub: 'Share', name: 'Privately, with the people you choose', small: 'A whole map or one trip' },
+  { stub: 'Free', name: 'Free to start', small: 'Nothing to install' },
+];
+
+function LittleTickets() {
+  return (
+    <ul className='grid w-full max-w-md gap-3'>
+      {LITTLE_TICKETS.map(({ stub, name, small }, i) => (
+        <SlimTicket key={stub} stub={stub} tilt={TICKET_TILTS[i]}>
+          <span className='font-bold leading-snug'>{name}</span>
+          <span className={TICKET_SMALL}>{small}</span>
+        </SlimTicket>
+      ))}
+    </ul>
+  );
+}
+
+// 28's buttons, each on a ticket of its own, the same size (one --btn-size)
+function ButtonTickets() {
+  return (
+    <ul className='grid w-full max-w-md gap-3'>
+      <SlimTicket stub='Start' tilt={TICKET_TILTS[0]}>
+        <span className={TICKET_SMALL}>Economy class · free</span>
+        <Link to={SIGN_UP_PAGE_URL} className='btn-atlas grid grid-flow-col items-center justify-center gap-2 whitespace-nowrap [--btn-size:1.15rem]'>
+          {W.cta}
+          <FaArrowRight aria-hidden='true' className='text-sm' />
+        </Link>
+      </SlimTicket>
+      <SlimTicket stub='Tour' tilt={TICKET_TILTS[1]}>
+        <span className={TICKET_SMALL}>What it keeps · how it shares</span>
+        <Link to={ABOUT_PAGE_URL} className='btn-paper grid place-items-center whitespace-nowrap [--btn-size:1.15rem]'>
+          {W.second}
+        </Link>
+      </SlimTicket>
+    </ul>
+  );
+}
+
+function CollageAtlasHero({ headingId, tickets = null }) {
   return (
     <section aria-labelledby={headingId} className='relative grid grid-cols-[minmax(0,1fr)] items-center gap-12 py-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]'>
-      {/* 21's world, faint across the whole top */}
-      <div aria-hidden='true' className='absolute inset-x-0 top-1/2 aspect-[2000/840] -translate-y-1/2'>
-        <svg viewBox={WORLD_VIEW_BOX} className='absolute inset-0 size-full'>
-          <path d={land} className='fill-ground-ink opacity-[0.08]' />
-        </svg>
-      </div>
+      <FaintWorld top={Boolean(tickets)} />
       <div className='relative grid'>
-        <Words headingId={headingId} size='side' />
+        {tickets === 'little' ? (
+          <Words headingId={headingId} size='side' lede={false}>
+            <LittleTickets />
+          </Words>
+        ) : tickets === 'buttons' ? (
+          <Words headingId={headingId} size='side' buttons={false}>
+            <ButtonTickets />
+          </Words>
+        ) : (
+          <Words headingId={headingId} size='side' />
+        )}
       </div>
       <div aria-hidden='true' className='relative aspect-[5/4] w-full'>
         <ShotPrint shot='world' className='left-[8%] top-[14%] w-[84%] -rotate-1' />
@@ -811,6 +897,8 @@ const LAB_HEROES = {
   seal: SealHero,
   inline: InlineHero,
   'collage-atlas': CollageAtlasHero,
+  'collage-tickets': (props) => <CollageAtlasHero {...props} tickets='little' />,
+  'collage-buttons': (props) => <CollageAtlasHero {...props} tickets='buttons' />,
 };
 
 /**

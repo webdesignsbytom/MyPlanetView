@@ -17,7 +17,7 @@ BEFORE = set(bpy.data.objects)
 rng = random.Random(1555)
 PL = Plan(0.022, origin=(0.0, -4.0))
 S = PL.S
-M['ahPlaster'] = cavity(material('ahPlaster', '#d9c3a0', 0.9, vary='#cfb893', vary_scale=12, bump=0.25, bump_scale=160), 0.04, 0.5)
+M['ahPlaster'] = cavity(material('ahPlaster', '#e3cfac', 0.9, vary='#d9c4a0', vary_scale=12, bump=0.25, bump_scale=160), 0.04, 0.5)
 M['ahMud'] = cavity(material('ahMud', '#c8ad85', 0.92, vary='#bea27a', vary_scale=12, bump=0.3, bump_scale=160), 0.04, 0.5)
 M['ahDome'] = cavity(material('ahDome', '#efe9dc', 0.85, vary='#e6dfd0', vary_scale=10), 0.03, 0.5)
 M['ahWood'] = material('ahWood', '#6b4a2e', 0.8)
@@ -25,7 +25,7 @@ M['ahDoor'] = material('ahDoor', '#5b3c24', 0.7)
 M['ahDark'] = material('ahDark', '#2c2620', 0.95)
 M['ahShade'] = material('ahShade', '#8a7a62', 0.9)
 M['ahPalm'] = material('ahPalm', '#5f7f35', 0.75, vary='#52702e', vary_scale=20)
-M['ahSand'] = material('ahSand', '#dcc79f', 0.95, vary='#d2bc92', vary_scale=40, bump=0.3, bump_scale=600)
+M['ahSand'] = material('ahSand', '#cdb489', 0.95, vary='#c3a97e', vary_scale=40, bump=0.3, bump_scale=600)
 M['ahRoad'] = material('ahRoad', '#cbb58e', 0.95, vary='#c0aa83', vary_scale=40, bump=0.25, bump_scale=600)
 
 FX, FY, T, HW = 38.0, 30.0, 2.4, 8.0                  # the walls: half-width, half-depth, thickness, height

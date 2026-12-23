@@ -75,7 +75,6 @@ M['alPlaza'] = ashlar('alPlaza', '#cbbfa7', '#c0b39a', '#c4b79d', 2.2, 1.3, S)
 M['alLawn'] = material('alLawn', '#6d9643', 0.9, vary='#5d863a', vary_scale=1.0 / (2.5 * S), bump=0.6, bump_scale=1.0 / (0.1 * S))
 M['alGravel'] = material('alGravel', '#cdb991', 0.95, vary='#bea980', vary_scale=1.0 / (0.6 * S), bump=0.4, bump_scale=1.0 / (0.06 * S))
 M['alBed'] = material('alBed', '#5e4b37', 0.95, vary='#52412f', vary_scale=1.0 / (0.8 * S), bump=0.5, bump_scale=1.0 / (0.1 * S))
-M['alCut'] = material('alCut', '#8a7556', 0.95, vary='#7b684c', vary_scale=1.0 / (1.0 * S))
 M['alOak'] = material('alOak', '#3e5f2e', 0.85, vary='#4c6e36', vary_scale=1.0 / (2.0 * S), bump=0.4, bump_scale=1.0 / (0.4 * S))
 M['alBark'] = material('alBark', '#4e4236', 0.9)
 M['alShrub'] = material('alShrub', '#57803a', 0.85, vary='#4a7032', vary_scale=1.0 / (1.0 * S), bump=0.4, bump_scale=1.0 / (0.2 * S))
@@ -117,15 +116,15 @@ def kind(u, v):
         return 'bed'
     if min(poly_dist(u, v, w) for w in WALKS) < 1.2 + 0.15 * nz(u * 0.4, v * 0.4, 2.0):
         return 'gravel'
-    if nz(u * 0.12, v * 0.12, 4.0) > 0.12:
+    if nz(u * 0.12, v * 0.12, 4.0) > 0.12 and PL.r(*P2(u, v)) < PL.reach - 2.0:   # no bare beds at the rim: the lawn wraps over the edge
         return 'bed'
     return 'lawn'
 
 
-KINDS = ['plaza', 'lawn', 'gravel', 'bed', 'cut']
-MATS = [M['alPlaza'], M['alLawn'], M['alGravel'], M['alBed'], M['alCut']]
+KINDS = ['plaza', 'lawn', 'gravel', 'bed']
+MATS = [M['alPlaza'], M['alLawn'], M['alGravel'], M['alBed']]
 ground_tile(lambda x, y: H(*local(x / S, y / S)) * S, MATS, lambda z, nzv, x, y: KINDS.index(kind(*local(x / S, y / S))),
-            rings=220, segs=760, side=lambda z, x, y: KINDS.index('cut'), side_rows=4)
+            rings=220, segs=760)
 
 
 # ------------------------------------------------------------------ helpers in the plan's frame

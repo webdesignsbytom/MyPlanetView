@@ -1,9 +1,9 @@
 # Banc d'Arguin National Park, Mauritania, in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres
-# and kept low: where the Sahara meets the Atlantic, as a museum model. Golden dunes run down to a pale beach and a
-# shallow green-blue sea where low sandbanks lie awash, crowded with white pelicans, grey herons and cormorants. In
-# the shallows the Imraguen fishermen wade in an arc behind their net as dolphins drive the mullet in to them; a lanche,
-# the Imraguen sailing boat, runs past under its lateen sail and two more are drawn up below the village of low
-# whitewashed houses and nomad tents. Camels rest by the tents on the dunes.
+# and kept low: where the Sahara meets the Atlantic, as a museum model. Orange dunes run down to a pale beach and a
+# shallow green-blue sea where low sandbanks lie awash with grey herons and cormorants, and white pelicans float in
+# big rafts. Two lanches, the Imraguen sailing boats, run before the wind under their white lateen sails. In the
+# shallows the Imraguen fishermen wade in an arc behind their net as dolphins drive the mullet in to them; two more
+# lanches are drawn up on the beach below the village of low whitewashed houses and nomad tents, camels resting by.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P banc-d-arguin-national-park.py -- banc-d-arguin-national-park-1024.png 1024 banc-d-arguin-national-park.blend [samples]
 import math, os, sys
@@ -17,13 +17,13 @@ import hq
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.05, origin=(0.0, 0.0))
+PL = Plan(0.08, origin=(0.0, 0.0))
 S = PL.S
 rng = random.Random(5395)
 LEVEL = -0.02                                       # the sea's surface, tile units above G
 ZW = LEVEL / S                                      # the same in metres
 WATER_COLOUR = '#3f9e98'
-VX, VY = 12.0, 11.0                                 # the village's heart
+VX, VY = 2.5, 8.5                                   # the village's heart
 
 
 def smooth(t):
@@ -33,11 +33,11 @@ def smooth(t):
 
 def shore(x):
     """The waterline, its y at x, metres."""
-    return 1.0 + 2.5 * math.sin(x / 9.0 + 0.5) + 0.06 * x
+    return 1.0 + 1.5 * math.sin(x / 6.0 + 0.5) + 0.05 * x
 
 
 # the sandbanks: centre, half-lengths, top above the water (m), seed
-ISLES = [(-12.0, -13.0, 7.5, 2.4, 0.35, 1.0), (9.0, -19.0, 6.5, 2.2, 0.35, 2.0), (21.0, -7.0, 4.2, 1.8, 0.3, 3.0)]
+ISLES = [(-9.5, -6.0, 4.0, 1.5, 0.3, 1.0), (5.0, -12.5, 3.6, 1.3, 0.3, 2.0), (13.0, -3.5, 2.4, 1.1, 0.25, 3.0)]
 
 
 def isle_f(x, y, isle):
@@ -47,7 +47,7 @@ def isle_f(x, y, isle):
 
 
 def main_f(x, y):
-    return min(1.0, (y - shore(x)) / 6.0)
+    return min(1.0, (y - shore(x)) / 4.0)
 
 
 def landness(x, y):
@@ -59,11 +59,11 @@ def on_bank(x, y):
 
 
 def dunes(x, y):
-    """The land's top above the water (m): a flat beach, then dune ridges rising behind, gentler round the village."""
+    """The land's top above the water (m): a flat beach, then crested dune ridges rising behind, calm round the village."""
     t = y - shore(x)
-    ridge = 0.5 + 0.5 * math.sin(y / 3.4 + 0.7 * math.sin(x / 6.0) + 0.3 * math.sin(x / 2.3))
-    calm = 1.0 - 0.8 * smooth(1.0 - math.hypot(x - VX, y - VY) / 10.0)
-    return 0.9 + smooth((t - 5.0) / 8.0) * (0.8 + 2.4 * calm * ridge * ridge * (0.75 + 0.25 * math.sin(x / 11.0)))
+    ridge = 0.5 + 0.5 * math.sin(y / 2.2 + 0.7 * math.sin(x / 4.0) + 0.3 * math.sin(x / 1.7))
+    calm = 1.0 - 0.85 * smooth(1.0 - math.hypot(x - VX, y - VY) / 9.0)
+    return 0.5 + smooth((t - 2.5) / 4.0) * (0.6 + 3.6 * calm * ridge * ridge * (0.75 + 0.25 * math.sin(x / 7.0)))
 
 
 def profile(f, top):
@@ -79,15 +79,15 @@ def height(x, y):
     z = max([profile(main_f(x, y), dunes(x, y))] + [profile(isle_f(x, y, i), i[4]) for i in ISLES])
     d = math.hypot(x, y)
     if z > 0.0:
-        z *= smooth((PL.reach - 1.0 - d) / 6.0)
-    if z < ZW - 0.15:
-        z = ZW - 0.15 - (ZW - 0.15 - z) * smooth((PL.reach - 0.5 - d) / 5.0)
+        z *= smooth((PL.reach - 1.0 - d) / 4.0)
+    if z < ZW - 0.1:
+        z = ZW - 0.1 - (ZW - 0.1 - z) * smooth((PL.reach - 0.4 - d) / 3.0)
     return z
 
 
 class Sea:
-    """The shallow sea: its bed, level water to the base's edge in a flat matte cut, the pale beach, the wet sand of
-    the banks."""
+    """The shallow sea: its bed, level water to the base's edge in a flat matte cut, the pale beach along the
+    waterline, the wet sand of the banks."""
     order = 1
 
     def __init__(self, land_):
@@ -105,10 +105,11 @@ class Sea:
             return self.i_side if rim else self.i_bed
         if rim:
             return None
-        if on_bank(x / S, y / S):
+        X, Y = x / S, y / S
+        if on_bank(X, Y):
             return self.i_bank
-        if z < LEVEL + 1.3 * S:
-            return self.i_beach
+        if Y - shore(X) < 3.0 + 0.6 * math.sin(X / 2.5):
+            return self.i_beach                         # the beach: a strip along the waterline, by distance, not height
         return None
 
     def clear(self, x, y, r):
@@ -150,7 +151,7 @@ class Sea:
         sc._mesh('sea', V, F, [mat, cut], idx, smooth=False)
 
 
-land = Land(base=lambda x, y: height(x / S, y / S) * S, grass=('#e0b779', '#d8ad6f'), earth='#c99f68')
+land = Land(base=lambda x, y: height(x / S, y / S) * S, grass=('#e3a965', '#d99f5d'), earth='#c98f52')
 land.add(Sea(land))
 land.build()
 K = Kit(PL)
@@ -167,7 +168,7 @@ def local(x0, y0, a, u, v):
 # ------------------------------------------------------------------ materials
 HULL = material('baHull', '#3f6f8f', 0.6, vary='#386582', vary_scale=60)
 WOODM = material('baWood', '#8a6a48', 0.85, vary='#7e6040', vary_scale=60)
-SAIL = material('baSail', '#f1ece0', 0.85)
+SAIL = material('baSail', '#f4f0e6', 0.85)
 WHITE = material('baPelican', '#f3f1ea', 0.75)
 BILL = material('baBill', '#e2a640', 0.7)
 CORMORANT = material('baCormorant', '#2d2f30', 0.7)
@@ -178,6 +179,7 @@ FISH = material('baMullet', '#c9d0d3', 0.35, coat=0.4)
 CAMEL = material('baCamel', '#b88a55', 0.9, vary='#ab7e4b', vary_scale=200, bump=0.4, bump_scale=900)
 SPOTS = []
 BLOBS = {}
+NECKS = []
 
 
 def blob(mat, x, y, z, r, squash=1.0):
@@ -185,8 +187,8 @@ def blob(mat, x, y, z, r, squash=1.0):
 
 
 # ------------------------------------------------------------------ the village: low whitewashed houses, nomad tents
-for hx, hy, w, d, h, role in ((7.0, 9.0, 5.0, 4.0, 3.0, 'wall'), (12.5, 8.6, 4.5, 4.0, 2.8, 'ochre'), (17.0, 10.0, 4.0, 3.5, 2.8, 'wall'),
-                              (9.5, 13.8, 5.0, 4.0, 3.0, 'ochre'), (14.8, 14.6, 4.0, 3.5, 2.6, 'wall')):
+for hx, hy, w, d, h, role in ((-1.5, 6.0, 4.0, 3.2, 2.6, 'wall'), (3.0, 5.8, 3.8, 3.2, 2.5, 'ochre'), (7.3, 6.4, 3.8, 3.0, 2.5, 'wall'),
+                              (0.8, 10.0, 4.0, 3.2, 2.6, 'ochre'), (5.3, 10.2, 3.8, 3.2, 2.4, 'wall'), (-4.5, 10.5, 3.6, 3.0, 2.4, 'wall')):
     z0 = gz(hx, hy, 0.6 * max(w, d))
     K.box(role, hx - w / 2, hy - d / 2, hx + w / 2, hy + d / 2, z0 - 0.6, z0 + h)
     K.box(role, hx - w / 2 - 0.1, hy - d / 2 - 0.1, hx + w / 2 + 0.1, hy + d / 2 + 0.1, z0 + h, z0 + h + 0.3)
@@ -194,13 +196,13 @@ for hx, hy, w, d, h, role in ((7.0, 9.0, 5.0, 4.0, 3.0, 'wall'), (12.5, 8.6, 4.5
     K.opening('dark', hx - 0.2 * w, hy - d / 2, z0, 0.9, 1.9, 0.0, -1.0, 'rect', 0.25)
     K.opening('dark', hx + 0.25 * w, hy - d / 2, z0 + 1.2, 0.6, 0.6, 0.0, -1.0, 'rect', 0.25)
     land.occupy(hx * S, hy * S, 0.7 * max(w, d) * S)
-SPOTS += [(10.0, 6.4, gz(10.0, 6.4)), (14.6, 11.8, gz(14.6, 11.8)), (5.0, 11.5, gz(5.0, 11.5))]
+SPOTS += [(1.0, 4.0, gz(1.0, 4.0)), (5.3, 8.0, gz(5.3, 8.0)), (-3.4, 8.2, gz(-3.4, 8.2))]
 
-for tx, ty in ((1.5, 9.5), (4.0, 14.5)):
-    zt = gz(tx, ty, 2.5)
-    K.prism_x('tent', tx - 2.8, tx + 2.8, [(ty - 2.2, zt - 0.2), (ty + 2.2, zt - 0.2), (ty, zt + 1.9)])
-    K.prism_x('tentDark', tx - 2.82, tx - 2.78, [(ty - 0.7, zt - 0.1), (ty + 0.7, zt - 0.1), (ty, zt + 1.3)])
-    land.occupy(tx * S, ty * S, 3.0 * S)
+for tx, ty in ((-8.0, 6.5), (-7.0, 10.8)):
+    zt = gz(tx, ty, 2.0)
+    K.prism_x('tent', tx - 2.2, tx + 2.2, [(ty - 1.8, zt - 0.2), (ty + 1.8, zt - 0.2), (ty, zt + 1.6)])
+    K.prism_x('tentDark', tx - 2.22, tx - 2.18, [(ty - 0.6, zt - 0.1), (ty + 0.6, zt - 0.1), (ty, zt + 1.1)])
+    land.occupy(tx * S, ty * S, 2.5 * S)
 
 
 # ------------------------------------------------------------------ camels resting by the tents
@@ -222,12 +224,12 @@ def camel(x, y, a, couched):
     land.occupy(x * S, y * S, 1.8 * S)
 
 
-camel(-2.5, 13.0, 0.4, True)
-camel(-6.0, 11.0, -0.3, False)
-SPOTS += [(-4.3, 12.5, gz(-4.3, 12.5))]
+camel(-10.5, 3.5, 0.5, True)
+camel(-3.0, 13.5, -0.3, False)
+SPOTS += [(-9.0, 2.2, gz(-9.0, 2.2))]
 
 
-# ------------------------------------------------------------------ lanches: two drawn up, one under sail
+# ------------------------------------------------------------------ lanches: two under sail, two drawn up on the beach
 def hull(name, x, y, a, L, B, D, rise, zb):
     """A lanche's wooden hull, pointed at both ends, its sheer sweeping up to bow and stern, open inside; floating
     with its waterline at zb (m)."""
@@ -244,62 +246,86 @@ def hull(name, x, y, a, L, B, D, rise, zb):
     loft(name, HULL, rings, cap=True, smooth=False)
 
 
-for k, (bx, ba) in enumerate(((5.5, -1.35), (9.0, -1.75))):           # drawn up on the beach, sails furled along their yards
-    by = shore(bx) + 1.6
-    zb = gz(bx, by, 1.0) + 0.3
-    hull(f'lancheBeached{k}', bx, by, ba, 8.0, 2.2, 1.0, 0.6, zb)
-    mx, my = local(bx, by, ba, 0.8, 0.0)
-    tube(f'lancheMast{k}', WOODM, [PL.p(mx, my, zb), PL.p(mx, my, zb + 5.0)], 0.1 * S)
-    ax, ay = local(bx, by, ba, 3.4, 0.2)
-    cx, cy = local(bx, by, ba, -3.0, 0.2)
-    tube(f'lancheYard{k}', WOODM, [PL.p(ax, ay, zb + 1.2), PL.p(cx, cy, zb + 5.6)], 0.07 * S)
-    tube(f'lancheFurled{k}', SAIL, [PL.p(*local(bx, by, ba, 2.6, 0.32), zb + 1.6), PL.p(*local(bx, by, ba, -2.2, 0.32), zb + 5.0)], 0.18 * S)
-    land.occupy(bx * S, by * S, 3.0 * S)
-SPOTS += [(7.5, shore(7.5) + 0.6, gz(7.5, shore(7.5) + 0.6))]
+def lanche_sailing(name, x, y, a, crew):
+    """A lanche running under its lateen sail: the long yard slung from the mast, low at the bow and high aft, the
+    great white triangle of the sail between yard and clew."""
+    hull(name, x, y, a, 8.0, 2.2, 1.0, 0.6, ZW)
+    mx, my = local(x, y, a, 0.8, 0.0)
+    tube(f'{name}Mast', WOODM, [PL.p(mx, my, ZW), PL.p(mx, my, ZW + 5.8)], 0.11 * S)
+    tack, peak, clew = (local(x, y, a, 3.6, 0.0), ZW + 1.2), (local(x, y, a, -3.0, 0.7), ZW + 8.4), (local(x, y, a, -3.4, 0.7), ZW + 1.5)
+    tube(f'{name}Yard', WOODM, [PL.p(*tack[0], tack[1]), PL.p(*peak[0], peak[1] + 0.2)], 0.08 * S)
+    sc._mesh(f'{name}Sail', [tuple(PL.p(*c[0], c[1])) for c in (tack, peak, clew)], [(0, 1, 2)], [SAIL], smooth=False)
+    SPOTS.extend((*local(x, y, a, u, 0.0), ZW + 0.2) for u in crew)
 
-LX, LY, LA = -5.0, -21.0, math.pi + 0.2
-hull('lancheSailing', LX, LY, LA, 8.0, 2.2, 1.0, 0.6, ZW)
-mx, my = local(LX, LY, LA, 0.8, 0.0)
-tube('lancheSailingMast', WOODM, [PL.p(mx, my, ZW), PL.p(mx, my, ZW + 5.5)], 0.1 * S)
-tack, peak, clew = (local(LX, LY, LA, 3.3, 0.0), ZW + 1.3), (local(LX, LY, LA, -2.8, 0.6), ZW + 7.8), (local(LX, LY, LA, -3.3, 0.6), ZW + 1.6)
-tube('lancheSailingYard', WOODM, [PL.p(*tack[0], tack[1]), PL.p(*peak[0], peak[1] + 0.2)], 0.07 * S)
-sc._mesh('lateenSail', [tuple(PL.p(*c[0], c[1])) for c in (tack, peak, clew)], [(0, 1, 2)], [SAIL], smooth=False)
-SPOTS += [(*local(LX, LY, LA, -2.4, 0.0), ZW + 0.2), (*local(LX, LY, LA, 1.8, 0.0), ZW + 0.2)]
+
+lanche_sailing('lancheWest', -4.5, -13.5, math.pi + 0.25, (-2.4, 1.8))
+lanche_sailing('lancheNorth', 9.5, -8.5, 2.5, (-2.2,))
+
+for k, (bx, ba) in enumerate(((11.0, -1.45), (13.4, -1.7))):          # drawn up on the beach, sails furled along their yards
+    by = shore(bx) + 1.4
+    zb = gz(bx, by, 1.0) + 0.3
+    hull(f'lancheBeached{k}', bx, by, ba, 6.5, 2.0, 0.9, 0.5, zb)
+    mx, my = local(bx, by, ba, 0.7, 0.0)
+    tube(f'lancheBeachedMast{k}', WOODM, [PL.p(mx, my, zb), PL.p(mx, my, zb + 4.4)], 0.1 * S)
+    tube(f'lancheBeachedYard{k}', WOODM, [PL.p(*local(bx, by, ba, 2.9, 0.2), zb + 1.1), PL.p(*local(bx, by, ba, -2.6, 0.2), zb + 4.9)], 0.07 * S)
+    tube(f'lancheFurled{k}', SAIL, [PL.p(*local(bx, by, ba, 2.3, 0.32), zb + 1.5), PL.p(*local(bx, by, ba, -1.9, 0.32), zb + 4.4)], 0.17 * S)
+    land.occupy(bx * S, by * S, 2.6 * S)
+SPOTS += [(9.4, shore(9.4) + 0.8, gz(9.4, shore(9.4) + 0.8))]
 
 # ------------------------------------------------------------------ the Imraguen fishing with the dolphins
-NX, NY, NR = 1.0, -8.0, 4.5
-for k in range(15):                                 # the net's floats in an arc on the seaward side
-    a = math.pi + math.pi * k / 14
-    blob(FLOAT, NX + NR * math.cos(a), NY + NR * math.sin(a), ZW - 0.05, 0.22, 0.8)
-for x, y in ((-3.0, -2.2), (-0.8, -3.6), (1.4, -4.2), (3.6, -3.8), (5.4, -2.6)):
+NX, NY, NR = -0.5, -4.0, 3.0
+for k in range(13):                                 # the net's floats in an arc on the seaward side
+    a = math.pi + math.pi * k / 12
+    blob(FLOAT, NX + NR * math.cos(a), NY + NR * math.sin(a), ZW - 0.05, 0.2, 0.8)
+for x, y in ((-3.2, -1.0), (-1.6, -1.9), (0.2, -2.2), (2.0, -1.9), (3.4, -1.0)):
     SPOTS.append((x, y, ZW - 0.75))                 # the fishermen wade waist deep behind the net
 for k in range(10):                                 # mullet leaping inside the net
-    a, r = rng.uniform(math.pi, 2 * math.pi), rng.uniform(0.5, 3.6)
-    blob(FISH, NX + r * math.cos(a), NY + r * math.sin(a), ZW + rng.uniform(0.2, 0.9), 0.17, 0.5)
-for k, (x, y, a) in enumerate(((-1.5, -13.5, 0.3), (3.5, -14.0, 2.6), (6.5, -11.5, 2.0))):   # dolphins driving the shoal shoreward
-    for u, r, rise in ((-0.9, 0.3, 0.05), (-0.4, 0.45, 0.25), (0.15, 0.5, 0.35), (0.7, 0.4, 0.25), (1.1, 0.24, 0.05)):
+    a, r = rng.uniform(math.pi, 2 * math.pi), rng.uniform(0.4, 2.5)
+    blob(FISH, NX + r * math.cos(a), NY + r * math.sin(a), ZW + rng.uniform(0.2, 0.8), 0.15, 0.5)
+for k, (x, y, a) in enumerate(((-2.5, -8.4, 0.4), (1.5, -9.0, 2.7), (4.2, -6.6, 2.1))):    # dolphins arching as they drive the shoal in
+    for u, r, rise in ((-1.3, 0.24, -0.05), (-0.8, 0.4, 0.2), (-0.2, 0.55, 0.4), (0.45, 0.58, 0.45), (1.0, 0.45, 0.3), (1.45, 0.25, 0.05)):
         blob(DOLPHIN, *local(x, y, a, u, 0.0), ZW + rise, r, 0.8)
-    fx, fy = local(x, y, a, -0.05, 0.0)
-    K.turned_box('fin', fx, fy, 0.5, 0.08, ZW + 0.5, ZW + 1.05, a)
+    fx, fy = local(x, y, a, 0.05, 0.0)
+    K.turned_box('fin', fx, fy, 0.6, 0.1, ZW + 0.7, ZW + 1.4, a)
+    tx, ty = local(x, y, a, -1.55, 0.0)
+    K.turned_box('fin', tx, ty, 0.25, 1.0, ZW - 0.1, ZW + 0.12, a)
 
-# ------------------------------------------------------------------ the birds on the sandbanks
-NECKS = []
+
+# ------------------------------------------------------------------ the birds: rafts of pelicans, the banks' herons and cormorants
+def pelican(x, y, z, a, afloat):
+    zb = z + (0.12 if afloat else 0.55)
+    blob(WHITE, x, y, zb, 0.55, 0.68)
+    hx, hy = local(x, y, a, 0.5, 0.0)
+    blob(WHITE, hx, hy, zb + 0.5, 0.21)
+    NECKS.append((BILL, [PL.p(*local(x, y, a, 0.62, 0.0), zb + 0.48), PL.p(*local(x, y, a, 1.15, 0.0), zb + 0.32)], 0.08 * S))
 
 
-def bird_on(isle, n, kind, seed):
-    """`n` birds of a kind standing on a sandbank, clear of each other."""
+def flock(cx, cy, n, spread, seed, place):
+    """`n` birds packed close round (cx, cy), each set down by `place(x, y, a)` where it finds room."""
     pr = random.Random(seed)
     placed, tries = [], 0
-    while len(placed) < n and tries < 60 * n:
-        x, y = isle[0] + pr.uniform(-0.8, 0.8) * isle[2], isle[1] + pr.uniform(-0.7, 0.7) * isle[3]
+    while len(placed) < n and tries < 80 * n:
+        x, y = cx + pr.gauss(0.0, spread), cy + pr.gauss(0.0, 0.7 * spread)
         tries += 1
-        if isle_f(x, y, isle) > 0.3 and all(math.hypot(x - px, y - py) > 0.9 for px, py in placed):
+        if place(x, y, None) and all(math.hypot(x - px, y - py) > 1.0 for px, py in placed):
             placed.append((x, y))
-            z, a = gz(x, y), pr.uniform(0.0, 2 * math.pi)
+            place(x, y, pr.uniform(0.0, 2 * math.pi))
+
+
+def raft(x, y, a):
+    ok = landness(x, y) < -0.15 and PL.r(x, y) < PL.reach - 1.2
+    if ok and a is not None:
+        pelican(x, y, ZW, a, True)
+    return ok
+
+
+def bank_bird(isle, kind):
+    def place(x, y, a):
+        ok = isle_f(x, y, isle) > 0.3
+        if ok and a is not None:
+            z = gz(x, y)
             if kind == 'pelican':
-                blob(WHITE, x, y, z + 0.55, 0.5, 0.75)
-                blob(WHITE, *local(x, y, a, 0.45, 0.0), z + 1.0, 0.2)
-                NECKS.append((BILL, [PL.p(*local(x, y, a, 0.55, 0.0), z + 0.98), PL.p(*local(x, y, a, 1.05, 0.0), z + 0.85)], 0.07 * S))
+                pelican(x, y, z, a, False)
             elif kind == 'cormorant':
                 blob(CORMORANT, x, y, z + 0.5, 0.3, 0.9)
                 blob(CORMORANT, *local(x, y, a, 0.12, 0.0), z + 0.95, 0.13)
@@ -310,29 +336,34 @@ def bird_on(isle, n, kind, seed):
                 for s in (-1, 1):
                     lx, ly = local(x, y, a, 0.0, 0.08 * s)
                     NECKS.append((CORMORANT, [PL.p(lx, ly, z - 0.05), PL.p(lx, ly, z + 0.7)], 0.025 * S))
+        return ok
+    return place
 
 
-bird_on(ISLES[1], 14, 'pelican', 61)
-bird_on(ISLES[2], 8, 'pelican', 62)
-bird_on(ISLES[0], 9, 'cormorant', 63)
-bird_on(ISLES[0], 4, 'heron', 64)
+flock(-8.0, -11.0, 14, 1.4, 61, raft)
+flock(2.5, -16.0, 12, 1.3, 62, raft)
+flock(5.0, -12.5, 9, 1.6, 63, bank_bird(ISLES[1], 'pelican'))
+flock(13.0, -3.5, 5, 1.0, 64, bank_bird(ISLES[2], 'pelican'))
+flock(-9.5, -6.0, 7, 1.8, 65, bank_bird(ISLES[0], 'cormorant'))
+flock(-10.5, -6.2, 3, 1.6, 66, bank_bird(ISLES[0], 'heron'))
 for mat, els in BLOBS.items():
     blob_cloud(f'{mat.name}Blobs', mat, els, subdivisions=2)
 for k, (mat, pts, r) in enumerate(NECKS):
     tube(f'birdNeck{k}', mat, pts, r)
 
 # ------------------------------------------------------------------ dune grass, a few acacias
-wood(land, (-0.95, 0.55, 0.14), kind='broadleaf', size=0.05, cap=4, seed=71, colours=('#7d8a4a', '#8a9652', '#717f43'))
-wood(land, (0.2, 1.1, 0.12), kind='broadleaf', size=0.05, cap=3, seed=72, colours=('#7d8a4a', '#8a9652', '#717f43'))
-grass_drifts(land, lambda x, y: (y / S - shore(x / S) - 4.0) / 6.0, size=0.026, cap=220, seed=73, colours=('#b9b07a', '#a8a06c', '#c4ba84'))
+ACACIA = ('#7d8a4a', '#8a9652', '#717f43')
+wood(land, (-0.75, 0.75, 0.1), kind='broadleaf', size=0.06, cap=3, seed=71, colours=ACACIA)
+wood(land, (0.9, 0.55, 0.09), kind='broadleaf', size=0.06, cap=2, seed=72, colours=ACACIA)
+grass_drifts(land, lambda x, y: (y / S - shore(x / S) - 3.5) / 3.0, size=0.03, cap=200, seed=73, colours=('#b9b07a', '#a8a06c', '#c4ba84'))
 
 K.people(SPOTS, PL.people_scale(1.5), seed=5395)
-K.build({'wall': material('baWall', '#ebe1cc', 0.85, vary='#e2d6bf', vary_scale=40), 'ochre': material('baOchre', '#d4b27c', 0.85, vary='#c9a671',
-                                                                                                    vary_scale=40),
+K.build({'wall': material('baWall', '#ebe1cc', 0.85, vary='#e2d6bf', vary_scale=40),
+         'ochre': material('baOchre', '#d4b27c', 0.85, vary='#c9a671', vary_scale=40),
          'dark': material('baDark', '#2b2622', 0.85), 'tent': material('baTent', '#d9cdb6', 0.9, vary='#cfc2a9', vary_scale=60),
          'tentDark': material('baTentDoor', '#3a3128', 0.9), 'fin': DOLPHIN})
 
-R_TURN = Matrix.Rotation(math.radians(-32.0), 4, 'Z')   # the sea and its banks to the camera, the dunes behind
+R_TURN = Matrix.Rotation(math.radians(-32.0), 4, 'Z')   # the sea, its banks and boats to the camera, the dunes behind
 for ob in set(bpy.data.objects) - BEFORE:
     ob.matrix_world = R_TURN @ ob.matrix_world
 

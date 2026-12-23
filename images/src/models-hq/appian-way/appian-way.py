@@ -85,7 +85,7 @@ def pick(z, nz, x, y):
 
 
 NAMES = ['apGrass', 'apDry', 'apBasalt', 'apFoot', 'apSoil']
-land = ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S, [M[n] for n in NAMES], pick, rings=320, segs=960, side=4)
+land = ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S, [M[n] for n in NAMES], pick, rings=320, segs=960)     # the top wraps over the edge
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 rnd = random.Random(2312)
@@ -96,6 +96,9 @@ for side in (-1, 1):
     while y < PL.reach:
         step = rnd.uniform(0.9, 1.4)
         x0 = RX + side * LANE
+        if math.hypot(x0, y) > PL.reach - 1.2 or math.hypot(x0, y + step) > PL.reach - 1.2:     # the kerbs end before the rim, the road lying flat over it
+            y += step
+            continue
         K.clipped('kerb', [(x0, y + 0.04), (x0 + side * 0.4, y + 0.04), (x0 + side * 0.4, y + step - 0.04), (x0, y + step - 0.04)], 0.0, 0.38)
         y += step
 

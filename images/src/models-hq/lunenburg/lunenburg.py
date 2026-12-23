@@ -82,7 +82,7 @@ def pick(z, nz, x, y):
     return 2
 
 
-land = ground_tile(lambda x, y: hill(*plan_of(x, y)) * S, [M['lbWater'], M['lbStreet'], M['lbLawn']], pick, rings=360, segs=1000, side=2)
+land = ground_tile(lambda x, y: hill(*plan_of(x, y)) * S, [M['lbWater'], M['lbStreet'], M['lbLawn']], pick, rings=360, segs=1000)     # the top wraps over the edge: water, street, lawn
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 

@@ -10,9 +10,9 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
-from scenery import wood
+from scenery import Land, wood, grass_drifts
 
-setup()
+setup(base=False)
 rng = random.Random(3411)
 PL = Plan(1.494 / 34.0)
 S = PL.S
@@ -62,8 +62,10 @@ STYLES = ['az0', 'pt0', 'az1', 'az3', 'pt1', 'az2', 'pt2', 'az0', 'az1']
 M['slTrim'] = material('slTrim', '#f4f2ec', 0.8)
 M['slStone'] = material('slStone', '#dcd7cb', 0.8, vary='#d2ccbf', vary_scale=1.0 / (0.8 * S))
 M['slTile'] = material('slTile', '#b55f3d', 0.85, vary='#a35537', vary_scale=1.0 / (1.2 * S), bump=0.4, bump_scale=1.0 / (0.12 * S))
-M['slPave'] = material('slPave', '#ddd6c6', 0.9, vary='#d2cbba', vary_scale=1.0 / (1.5 * S), bump=0.3, bump_scale=1.0 / (0.15 * S))
-M['slStreet'] = material('slStreet', '#a8a093', 0.9, vary='#9f978a', vary_scale=1.0 / (1.0 * S), bump=0.4, bump_scale=1.0 / (0.12 * S))
+M['slPave'] = masonry('slPave', '#d9d2c2', '#c2baa9', scale=1.0 / (0.6 * S), vary='#cdc5b3')
+M['slStreet'] = masonry('slStreet', '#a69e90', '#857d70', scale=1.0 / (0.32 * S), vary='#9b9385')
+M['slBorder'] = material('slBorder', '#eeeae0', 0.8, vary='#e4dfd3', vary_scale=1.0 / (0.8 * S))
+M['slBed'] = material('slBed', '#4f7f34', 0.9, vary='#47752f', vary_scale=1.0 / (1.0 * S))
 M['slDoor'] = boarded(material('slDoor', '#4a5f3c', 0.75), 0.3 * S, strength=0.3, gap=0.3)
 M['slDark'] = material('slDark', '#2b2826', 0.95)
 M['slGlass'] = material('slGlass', '#38434a', 0.35)
@@ -72,13 +74,15 @@ M['slWood'] = material('slWood', '#5b3d27', 0.8)
 M['slWater'] = material('slWater', '#4f8f9a', 0.1)
 M['slLamp'] = material('slLamp', '#f3ecd2', 0.4)
 
-# ------------------------------------------------------------------ the ground: the cobbled streets and the paved square
+# ------------------------------------------------------------------ the ground: deep meadow grass, the cobbled streets and the paved square
+land = Land(base=lambda x, y: 0.0, grass=('#4f7f34', '#5a8a3a'))
+land.build()
 Q = 12.0                                                              # the square's half-side
 R0 = Q + 5.0                                                          # the fronts across the streets
 R1 = R0 + 10.0                                                        # the houses' backs
 slab('streets', M['slStreet'], [PL.xy(*p) for p in rect(-60.0, R0 + 0.5, -60.0, R0 + 0.5)], G - 0.004, G + 0.025 * S, margin=0.03, ground=False)
 slab('square', M['slPave'], [PL.xy(*p) for p in rect(-Q, Q, -Q, Q)], G - 0.003, G + 0.15 * S, margin=0.03, ground=False)
-K.band('stone', rect(-Q, Q, -Q, Q), 0.0, 0.3, 0.25)
+K.band('border', rect(-Q, Q, -Q, Q), 0.0, 0.2, 1.2)                    # the paler border round the square
 
 
 # ------------------------------------------------------------------ the sobrados: down the right side (+a, fronts to -a) and across the back (+b, fronts to -b)
@@ -164,7 +168,26 @@ def mangoes(x, y):
     return max(2.2 - math.hypot(a - ta, b - tb) for ta, tb in TREES) / 2.0
 
 
-wood(None, mangoes, kind='broadleaf', size=0.1, density=0.9, cap=8, seed=3412, gaps=0.0, colours=('#2f6b2c', '#3a7a33', '#2a6128'))
+wood(None, mangoes, kind='broadleaf', size=0.16, density=0.9, cap=6, seed=3412, gaps=0.0, colours=('#2f6b2c', '#3a7a33', '#2a6128'))
+BEDS = [(-Q - 8.5, -Q - 2.2, -6.0, 6.0), (-6.0, 6.0, -Q - 8.5, -Q - 2.2)]           # planted beds off the open front sides
+for a0, a1, b0, b1 in BEDS:
+    K.solid('bed', rect(a0, a1, b0, b1), -0.05, 0.35)
+    K.band('stone', rect(a0, a1, b0, b1), 0.0, 0.5, 0.25)
+
+
+def bed_trees(x, y):
+    a, b = plan(x / S, y / S)
+    return max(min(a - a0, a1 - a, b - b0, b1 - b) / 3.0 for a0, a1, b0, b1 in BEDS)
+
+
+def margins(x, y):
+    a, b = plan(x / S, y / S)
+    return max(a - R1 - 1.0, b - R1 - 1.0) / 2.5
+
+
+wood(None, bed_trees, kind='broadleaf', size=0.08, density=0.9, cap=12, seed=3414, gaps=0.2, colours=('#3f7a35', '#4b8a3c', '#376d30'))
+wood(land, margins, kind='broadleaf', size=0.08, density=0.8, cap=18, seed=3415, gaps=0.45, colours=('#3f7a35', '#4b8a3c', '#376d30'))
+grass_drifts(land, margins, size=0.024, density=1.1, cap=260, seed=3416, colours=('#4a7530', '#557f36', '#41692b'))
 for a, b in ((-Q + 0.8, -Q + 0.8), (Q - 0.8, -Q + 0.8), (-Q + 0.8, Q - 0.8), (Q - 0.8, Q - 0.8), (0.0, -Q + 0.8), (-Q + 0.8, 0.0), (Q - 0.8, 0.0), (0.0, Q - 0.8)):
     K.lamp(*P2(a, b), h=4.0, role='iron')
 for a, b, ang in ((-4.0, -Q + 1.0, 0.0), (4.0, -Q + 1.0, 0.0), (-Q + 1.0, 4.0, math.pi / 2), (Q - 1.0, -4.0, math.pi / 2)):
@@ -177,9 +200,9 @@ for _ in range(4000):
         break
     a, b = rng.uniform(-Q - 4.0, R0 - 0.8), rng.uniform(-Q - 4.0, R0 - 0.8)
     in_sq = max(abs(a), abs(b)) < Q - 0.6
-    if math.hypot(a, b) < 3.2 or any(math.hypot(a - ta, b - tb) < 1.2 for ta, tb in TREES):
+    if math.hypot(a, b) < 3.2 or any(math.hypot(a - ta, b - tb) < 2.0 for ta, tb in TREES):
         continue
-    if not in_sq and max(abs(a), abs(b)) < Q + 0.5:
+    if not in_sq and max(abs(a), abs(b)) < Q + 1.5 or any(a0 - 0.5 < a < a1 + 0.5 and b0 - 0.5 < b < b1 + 0.5 for a0, a1, b0, b1 in BEDS):
         continue
     x, y = P2(a, b)
     if math.hypot(x, y) > 31.0 or any(math.hypot(x - p, y - q) < 2.6 for p, q, _z in SPOTS):
@@ -187,7 +210,7 @@ for _ in range(4000):
     SPOTS.append((x, y, 0.15 if in_sq else 0.025))
 K.people(SPOTS, PL.people_scale(1.5), seed=3413)
 
-roles = {'trim': M['slTrim'], 'stone': M['slStone'], 'tile': M['slTile'], 'door': M['slDoor'], 'dark': M['slDark'], 'glass': M['slGlass'], 'iron': M['slIron'],
+roles = {'border': M['slBorder'], 'bed': M['slBed'], 'trim': M['slTrim'], 'stone': M['slStone'], 'tile': M['slTile'], 'door': M['slDoor'], 'dark': M['slDark'], 'glass': M['slGlass'], 'iron': M['slIron'],
          'wood': M['slWood'], 'water': M['slWater'], 'lampGlass': M['slLamp']}
 roles.update({s: M['sl' + s[0].upper() + s[1:]] for s in set(STYLES)})
 K.build(roles)

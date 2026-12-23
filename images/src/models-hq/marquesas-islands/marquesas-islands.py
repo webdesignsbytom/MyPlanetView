@@ -22,7 +22,7 @@ S = PL.S
 SEA = -0.004                                   # the sea's surface, a hair under the turf's top (tile units)
 ZV = 0.02                                      # the village's flat
 R_EDGE = 1.495
-SEABED = 0.055                                 # the bay's depth at the tile's edge
+SEABED = 0.055                                 # the bay's depth in its middle; it shelves up to just under the water at the rim
 
 
 def smooth(t):
@@ -49,18 +49,19 @@ def shore(s):
 
 
 def in_village(s, e):
-    return abs(s) < 0.92 and 0.09 <= e <= 0.42
+    return abs(s) < 0.92 and 0.065 <= e <= 0.42
 
 
 def base(x, y):
     """The ground's height (tile units above G): the bay's floor, the beach, the village's flat, the hills."""
     s, d = st(x, y)
     e = d - shore(s)
-    if e < 0.0:
-        return SEA - 0.003 - (SEABED - 0.003) * smooth(-e / 0.3)
+    if e < 0.0:                                                           # the floor shelving down, then up to just under the water at the rim
+        deep = (SEABED - 0.003) * smooth(-e / 0.3) * (1.0 - smooth((math.hypot(x, y) - (PLINTH_R - 0.16)) / 0.15))
+        return SEA - 0.003 - max(deep, 0.006 * smooth(-e / 0.3))
     head = 0.10 * smooth((abs(s) - 0.9) / 0.5) * smooth(e / 0.45)          # the low green headlands either side of the bay
-    if e < 0.09:                                                          # a flat strip of sand, then a short bank up to the village
-        return SEA + 0.0015 * smooth(e / 0.01) + (ZV - SEA - 0.0015) * smooth((e - 0.05) / 0.04) + head * (1.0 - smooth((math.hypot(x, y) - 1.12) / 0.3))
+    if e < 0.065:                                                         # a flat strip of sand, then a short green bank up to the village
+        return SEA + 0.0015 * smooth(e / 0.01) + (ZV - SEA - 0.0015) * smooth((e - 0.035) / 0.03) + head * (1.0 - smooth((math.hypot(x, y) - 1.12) / 0.3))
     if in_village(s, e):
         return ZV + head
     hill = 0.30 * smooth((e - 0.42) / 0.85) + 0.014 * nz(x * 3.0, y * 3.0, 1.1) * smooth((e - 0.42) / 0.2)
@@ -154,9 +155,9 @@ class Isle(Land):
             return 0
         if e < 0.025 and abs(s) > 0.9 + 0.06 * nz(s * 6.0, d * 6.0, 3.0):
             return self.i['rock']
-        if e < 0.06:
+        if e < 0.04:
             return self.i['beach']
-        if abs(s) < 0.98 and abs(e - 0.172) < 0.011:
+        if abs(s) < 0.98 and abs(e - 0.152) < 0.011:
             return self.i['track']
         return 1 if nzv < 0.6 else 0
 
@@ -169,8 +170,12 @@ class Isle(Land):
 
 land = Isle(base=base, grass=('#5f9a3c', '#69a443'), earth='#6d5a3f')
 land.i = {k: land.mat(M[m]) for k, m in (('beach', 'mqBeach'), ('bed', 'mqBed'), ('rock', 'mqShoreRock'), ('track', 'mqTrack'), ('cut', 'mqWaterCut'))}
-for (cs, cd), rr, hh, sd in (((-0.30, 0.62), 0.27, 0.80, 5), ((0.22, 0.78), 0.25, 0.92, 8), ((0.66, 0.50), 0.20, 0.60, 11), ((-0.80, 0.40), 0.18, 0.50, 14)):
-    mountain(land, xy(cs, cd), rr, hh, seed=sd, snowline=9.0, ribs=9, rock=('#55514a', '#625c52'), scree='#4f6d3a')    # the basalt spires, green-footed
+SPIRES = (((-0.30, 0.62), 0.30, 0.18, 0.13, 0.62, 5), ((0.22, 0.78), 0.31, 0.22, 0.13, 0.70, 8),
+          ((0.66, 0.50), 0.24, 0.14, 0.11, 0.46, 11), ((-0.80, 0.40), 0.22, 0.12, 0.10, 0.38, 14))
+for (cs, cd), rf, hf, rp, hp, sd in SPIRES:                           # each spire: a broad green-clad foot, a sheer basalt pillar on it
+    mountain(land, xy(cs, cd), rf, hf, seed=sd + 100, snowline=0.25, ribs=8, rock=('#466a36', '#52763c'), snow='#5c8a3e', scree='#4f6d3a')
+for (cs, cd), rf, hf, rp, hp, sd in SPIRES:
+    mountain(land, xy(cs, cd), rp, hp, seed=sd, snowline=0.3, ribs=14, rock=('#4b4843', '#6a645a'), snow='#557f3a', scree='#4f6d3a')
 land.build()
 
 
