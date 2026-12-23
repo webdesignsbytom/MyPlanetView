@@ -8,7 +8,7 @@ import { pricingHeroPictures } from '@/utils/pricing/pricingPictures';
 import CountryStamp from '@/components/common/CountryStamp';
 import { LOADING_STAMPS } from '@/components/common/passportStampArt';
 import Postmark from '@/components/common/Postmark';
-import PageHero, { HERO_POSTMARK_LEFT_INWARD, HERO_POSTMARK_RIGHT_INWARD } from '@/components/common/PageHero';
+import PageHero, { HERO_POSTMARK_LEFT_INWARD } from '@/components/common/PageHero';
 
 const HIGHLIGHT_ICONS = { map: FiMapPin, photos: FiImage, share: FiShare2 };
 
@@ -23,7 +23,11 @@ const HIGHLIGHT_ICONS = { map: FiMapPin, photos: FiImage, share: FiShare2 };
 // Beijing's a triangle, so the two city stamps differ (the United States' an oval with anchors) and
 // the page has none of its band's shapes twice (23 Dec 2026, the user's wish)
 const BEIJING = { ...LOADING_STAMPS.find((stamp) => stamp.code === 'CN'), shape: 'triangle', word: 'ARRIVAL' };
-const CHINA_STAMP = 'absolute left-[29%] top-[4%] block h-auto w-[22%] -translate-x-1/2 -translate-y-1/2 sm:left-[31%] sm:top-[8%] sm:w-[15%]';
+const CHINA_STAMP = 'absolute left-[29%] top-[4%] block h-auto w-[28%] -translate-x-1/2 -translate-y-1/2 sm:left-[31%] sm:top-[8%] sm:w-[18%]';
+// "Travel plans" where every hero's right postmark goes on a phone (PageHero's
+// HERO_POSTMARK_RIGHT_INWARD), and from sm higher, on the beach's sky and frame: green over the
+// hills' trees it didn't read (23 Dec 2026)
+export const PLANS_POSTMARK = 'absolute right-[7%] top-[8%] block h-auto w-[30%] sm:right-0 sm:top-[-7%] sm:w-[22%]';
 const USA_STAMP = 'absolute bottom-[-3%] left-[41%] block h-auto w-[24%] sm:bottom-[-2%] sm:left-[44%] sm:w-[16%]';
 
 /**
@@ -55,7 +59,7 @@ function PricingHero() {
         postmarks={
           <>
             <Postmark id='pricing-postmark-pass' top='BOARDING' bottom='PASS' className={`postmark-blue ${HERO_POSTMARK_LEFT_INWARD}`} data-pricing-postmark='pass' />
-            <Postmark id='pricing-postmark-plans' top='TRAVEL' bottom='PLANS' waves className={`postmark-green ${HERO_POSTMARK_RIGHT_INWARD}`} data-pricing-postmark='plans' />
+            <Postmark id='pricing-postmark-plans' top='TRAVEL' bottom='PLANS' waves className={`postmark-green ${PLANS_POSTMARK}`} data-pricing-postmark='plans' />
             <CountryStamp id='pricing-hero-stamp-cn' code='CN' stamp={BEIJING} ink='deep' rotate={-8} className={`stamp-cream-in-dark ${CHINA_STAMP}`} data-pricing-hero-stamp='CN' />
             <CountryStamp id='pricing-hero-stamp-us' code='US' ink='orange' rotate={8} className={`stamp-cream-in-dark ${USA_STAMP}`} data-pricing-hero-stamp='US' />
           </>

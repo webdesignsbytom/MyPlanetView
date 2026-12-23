@@ -22,7 +22,7 @@ from parts import *
 from mathutils import noise as mnoise
 
 setup(base=False)
-PL = Plan(0.013, origin=(-4.0, -8.0))
+PL = Plan(0.014, origin=(-2.0, -8.0))
 S = PL.S
 rng = random.Random(1078)                      # about when the White Tower was begun
 ZP = 4.0                                       # the wards', the wharf's and Tower Hill's level over the river
@@ -42,7 +42,7 @@ INNER = (-48.0, -54.0, 48.0, 44.0)             # the inner curtain wall's line
 OUTER = (-62.0, -70.0, 62.0, 58.0)             # the outer curtain wall's outside faces
 RIVER = -94.0                                  # the wharf's edge
 POOL = (3.0, -82.0, 19.0, -75.0)               # the pool before Traitors' Gate
-MOAT = (0.8, 14.0, 18.0)                       # the moat's floor, the foot and the top of its far bank (metres out from the wall)
+MOAT = (0.8, 11.0, 15.0)                       # the moat's floor, the foot and the top of its far bank (metres out from the wall)
 INNER_T = [('oct', -48.0, -54.0, 6.5, 18.0), ('sq', -27.0, -54.0, 5.0, 16.0), ('rnd', -12.0, -54.0, 7.5, 16.5), ('rnd', 22.0, -54.0, 5.5, 17.0),
            ('rnd', 48.0, -54.0, 6.5, 15.0), ('rnd', 48.0, -20.0, 5.0, 13.5), ('rnd', 48.0, 12.0, 5.0, 13.5), ('rnd', 48.0, 44.0, 6.5, 15.0),
            ('rnd', 25.0, 44.0, 4.5, 13.0), ('rnd', 0.0, 44.0, 4.5, 13.0), ('rnd', -24.0, 44.0, 4.5, 13.0), ('rnd', -48.0, 44.0, 6.5, 15.0),
@@ -116,7 +116,7 @@ M['tlDoor'] = material('tlDoor', '#3a2f26', 0.6)
 M['tlShade'] = material('tlShade', '#36312b', 0.85)
 M['tlIron'] = material('tlIron', '#34373a', 0.5, metallic=0.4)
 M['tlRaven'] = material('tlRaven', '#2d3035', 0.45, coat=0.3)
-M['tlWater'] = material('tlWater', '#506d6c', 0.15, vary='#587574', vary_scale=6, bump=0.06, bump_scale=60, coat=0.2)
+M['tlWater'] = material('tlWater', '#53665d', 0.34, vary='#5b6d62', vary_scale=6, bump=0.05, bump_scale=60)
 M['tlWaterCut'] = material('tlWaterCut', '#3e5857', 0.6)
 M['tlLawn'] = grass('tlLawn', '#5e8c3c', '#679543', '#83984d', '#4f7a33')
 M['tlGrass'] = grass('tlGrass', '#5a8739', '#649141', '#7f944a', '#4b7531')
@@ -124,6 +124,10 @@ M['tlCobbles'] = masonry('tlCobbles', '#8e887d', '#6c675f', scale=500, rough=0.8
 M['tlPaving'] = material('tlPaving', '#c0b9a9', 0.85, vary='#b4ad9d', vary_scale=60, bump=0.2, bump_scale=400)
 M['tlGravel'] = material('tlGravel', '#cdc2a6', 0.9, vary='#c1b699', vary_scale=200, bump=0.4, bump_scale=1500)
 M['tlWall'] = stone('tlWall', '#9f978a', '#8d8578', '#aca497', 0.5, 0.15)
+M['tlMeadowY'] = material('tlMeadowY', '#a9a443', 0.95, vary='#cdbd4c', vary_scale=900, bump=1.0, bump_scale=1200)
+M['tlMeadowB'] = material('tlMeadowB', '#6f7d8c', 0.95, vary='#7c80b4', vary_scale=900, bump=1.0, bump_scale=1200)
+M['tlMeadowW'] = material('tlMeadowW', '#b6b998', 0.95, vary='#dcdac8', vary_scale=900, bump=1.0, bump_scale=1200)
+M['tlMeadow'] = material('tlMeadow', '#6f863c', 0.95, vary='#8a9446', vary_scale=600, bump=1.0, bump_scale=1200)
 M['tlSoil'] = material('tlSoil', '#5a4a3a', 0.95, vary='#4f4133', vary_scale=30, bump=0.8, bump_scale=400)
 M['tlBed'] = material('tlBed', '#8c7a62', 0.9, vary='#82715b', vary_scale=10, bump=0.6, bump_scale=300)
 M['tlBed2'] = material('tlBed2', '#7b6c58', 0.9, vary='#726452', vary_scale=10, bump=0.6, bump_scale=300)
@@ -158,8 +162,10 @@ def height(x, y):
         return ZP
     d = moat_d(x, y)
     if d < MOAT[1]:
-        return ZP - (ZP - MOAT[0]) * sst(-0.8, -0.2, d)
-    return MOAT[0] + (ZP - MOAT[0]) * sst(MOAT[1], MOAT[2], d)
+        h = ZP - (ZP - MOAT[0]) * sst(-0.8, -0.2, d)
+    else:
+        h = MOAT[0] + (ZP - MOAT[0]) * sst(MOAT[1], MOAT[2], d)
+    return h + (ZP - h) * sst(PL.reach - 12.0, PL.reach - 2.0, PL.r(x, y))     # the moat rises to the hill by the rim
 
 
 def world_h(x, y):
@@ -178,10 +184,10 @@ def clear(x, y, m):
 
 CLUMPS = []
 for _ in range(4000):                                                   # plane trees in groups on Tower Hill
-    if len(CLUMPS) == 10:
+    if len(CLUMPS) == 18:
         break
     cx, cy, ra = rng.uniform(-PL.reach, PL.reach) + PL.ox, rng.uniform(-PL.reach, PL.reach) + PL.oy, rng.uniform(6.0, 10.0)
-    if clear(cx, cy, 3.0) and all(math.hypot(cx - a, cy - b) > ra + rb + 4.0 for a, b, rb in CLUMPS):
+    if clear(cx, cy, 3.0) and all(math.hypot(cx - a, cy - b) > ra + rb + 2.0 for a, b, rb in CLUMPS):
         CLUMPS.append((cx, cy, ra))
 
 
@@ -194,8 +200,13 @@ def pick(z, nz, x, y):
     if y < OUTER[1]:
         return 3                                                        # the wharf
     d = moat_d(x, y)
+    if 0.6 < d < MOAT[1] - 0.6:                                         # the moat's floor: a wildflower meadow, a winding path through it
+        if abs(d - MOAT[1] / 2 - 2.0 * nz2(x, y, 0.035, 2.0)) < 0.9:
+            return 4
+        f, g = nz2(x, y, 0.06, 3.0), nz2(x, y, 0.05, 9.0)
+        return 11 if f > 0.12 else 12 if f < -0.2 else 13 if g > 0.22 else 14
     if -0.2 < d < MOAT[2]:
-        return 1                                                        # the grass moat
+        return 1                                                        # its grass banks
     if d >= MOAT[2]:
         return 3 if d < MOAT[2] + 5.0 else 8                            # the promenade round it, then Tower Hill
     if any(in_box(x, y, b) for b in LAWNS):
@@ -216,7 +227,7 @@ def side(z, x, y):
 
 
 land = ground_tile(world_h, [M['tlWater'], M['tlLawn'], M['tlCobbles'], M['tlPaving'], M['tlGravel'], M['tlSoil'], M['tlWaterCut'], M['tlWall'],
-                             M['tlGrass'], M['tlBed'], M['tlBed2']], pick, rings=340, segs=1000, side=side, side_rows=50)
+                             M['tlGrass'], M['tlBed'], M['tlBed2'], M['tlMeadowY'], M['tlMeadowB'], M['tlMeadowW'], M['tlMeadow']], pick, rings=340, segs=1000, side=side, side_rows=50)
 BEFORE = set(bpy.data.objects)
 K = Kit(PR)
 LIMBS = {}
@@ -307,37 +318,37 @@ def timber_face(x0, y0, x1, y1, z0, z1, nx, ny, studs=0.9):
 # ------------------------------------------------------------------ the White Tower
 x0, y0, x1, y1 = WT
 WTO = rect(x0, y0, x1, y1)
-K.solid('wt', WTO, -0.3, 25.5)
+K.solid('wt', WTO, -0.3, 28.5)
 K.plinth('caen', WTO, h=1.2, out=0.5)
-K.solid('wt', ring(x1, -5.5, 6.5, 24)[18:] + ring(x1, -5.5, 6.5, 24)[:7], -0.3, 25.5)        # the apse of St John's Chapel
-battlements(WTO, 25.5, 'wt')
-K.merlons([(x1 + 6.15 * math.cos(a), -5.5 + 6.15 * math.sin(a)) for a in [-math.pi / 2 + math.pi * k / 10 for k in range(11)]], 25.5,
+K.solid('wt', ring(x1, -5.5, 6.5, 24)[18:] + ring(x1, -5.5, 6.5, 24)[:7], -0.3, 28.5)        # the apse of St John's Chapel
+battlements(WTO, 28.5, 'wt')
+K.merlons([(x1 + 6.15 * math.cos(a), -5.5 + 6.15 * math.sin(a)) for a in [-math.pi / 2 + math.pi * k / 10 for k in range(11)]], 28.5,
           closed=False, w=0.95, h=1.2, step=1.9, depth=0.7, role='wt')
 for nx, ny, us in ((0, -1, (-3.0, 6.0, 15.0)), (-1, 0, (-4.0, 4.0, 12.0)), (0, 1, (-3.0, 6.0, 15.0)), (1, 0, (4.0, 12.0))):
     fx, fy = (x0 if nx < 0 else x1), (y0 if ny < 0 else y1)
     for u in us:                                                        # the pilaster buttresses
         bx, by = (u, fy) if ny else (fx, u)
-        K.relief('caen', bx, by, nx, ny, -0.2, 0.6, [(-1.2, -0.3), (1.2, -0.3), (1.2, 25.5), (-1.2, 25.5)])
+        K.relief('caen', bx, by, nx, ny, -0.2, 0.6, [(-1.2, -0.3), (1.2, -0.3), (1.2, 28.5), (-1.2, 28.5)])
     if ny < 0 or nx < 0:                                                # paired round-headed windows in each bay, on the faces seen
         edges = (x0, x1) if ny else (y0, y1)
         stops = [edges[0]] + list(us) + [edges[1]]
         for a, b in zip(stops, stops[1:]):
             m = (a + b) / 2
-            for z, w, h, pair in ((5.5, 1.5, 3.0, False), (11.5, 1.3, 3.6, True), (18.5, 1.4, 4.2, True)):
+            for z, w, h, pair in ((6.0, 1.5, 3.0, False), (13.0, 1.3, 3.8, True), (20.8, 1.4, 4.4, True)):
                 for du in ((-1.1, 1.1) if pair else (0.0,)):
                     wx, wy = (m + du, fy) if ny else (fx, m + du)
                     K.window(wx, wy, z, w, h, nx, ny, 'round', frame='caen', glass='glass', sill=False, bars=False, depth=0.3)
 for cx, cy in ((x0, y0), (x0, y1), (x1, y0)):                           # the square corner turrets
-    t = square(cx, cy, 3.3)
-    K.solid('wt', t, -0.3, 30.5)
-    K.band('caen', t, 25.3, 25.8, 0.2)
-    battlements(t, 30.5, 'wt')
-    cupola(f'cupola{cx:+.0f}{cy:+.0f}', cx, cy, 30.5, 2.4)
-t = ring(x1, y1, 4.2)                                                   # and the round one
-K.solid('wt', t, -0.3, 30.5)
-K.band('caen', t, 25.3, 25.8, 0.2)
-battlements(t, 30.5, 'wt')
-cupola('cupolaRound', x1, y1, 30.5, 2.6)
+    t = square(cx, cy, 3.6)
+    K.solid('wt', t, -0.3, 34.5)
+    K.band('caen', t, 28.3, 28.8, 0.2)
+    battlements(t, 34.5, 'wt')
+    cupola(f'cupola{cx:+.0f}{cy:+.0f}', cx, cy, 34.5, 3.0)
+t = ring(x1, y1, 4.6)                                                   # and the round one
+K.solid('wt', t, -0.3, 34.5)
+K.band('caen', t, 28.3, 28.8, 0.2)
+battlements(t, 34.5, 'wt')
+cupola('cupolaRound', x1, y1, 34.5, 3.3)
 
 # the timber stair up to the door on the south side, under its little roof
 for k in range(13):
@@ -397,25 +408,25 @@ K.parapet([(POOL[0] - 0.3, POOL[3]), (POOL[0] - 0.3, POOL[1] - 0.3), (POOL[2] + 
 BY = rect(-62.0, -70.0, -51.0, -59.0)
 K.solid('curtain', BY, -0.3, 12.0)
 battlements(BY, 12.0)
-MT = rect(-90.0, -69.0, -81.0, -60.0)
-K.solid('caen', MT, -0.3, 11.0)
-battlements(MT, 11.0, 'caen')
-for x, ys, r, h, role in ((-62.0, (-68.0, -61.0), 4.0, 14.0, 'curtain'), (-90.0, (-67.5, -61.5), 3.4, 13.0, 'caen')):
+MT = rect(-82.0, -69.0, -74.0, -60.0)
+K.solid('wt', MT, -3.6, 11.0)
+battlements(MT, 11.0, 'wt')
+for x, ys, r, h, role in ((-62.0, (-68.0, -61.0), 4.0, 14.0, 'curtain'), (-82.0, (-67.5, -61.5), 3.4, 13.0, 'wt')):
     for y in ys:
         t = ring(x, y, r)
         K.solid(role, t, -3.6, h)
         battlements(t, h, role)
-for x, n in ((-62.0, -1), (-51.0, 1), (-90.0, -1), (-81.0, 1)):
+for x, n in ((-62.0, -1), (-51.0, 1), (-82.0, -1), (-74.0, 1)):
     K.opening('tlShade', x, -64.5, 0.0, 3.4, 5.2, n, 0, 'round', 0.4)
-for x in (-87.5, -83.5):
+for x in (-80.0, -76.0):
     K.window(x, -69.0, 6.0, 1.3, 2.0, 0, -1, 'rect', frame='caen', glass='glass', sill=True, bars=True, depth=0.3)
-prof = [(-81.0, 0.0), (-62.0, 0.0), (-62.0, -3.6)]
-for xc in (-67.0, -76.0):                                               # the causeway's two arches
-    prof += [(xc + 2.8 * math.cos(-k * math.pi / 10), -3.0 + 2.2 * math.sin(k * math.pi / 10)) for k in range(11)]
-prof.append((-81.0, -3.6))
+prof = [(-74.0, 0.0), (-62.0, 0.0), (-62.0, -3.6)]
+for xc in (-65.5, -70.5):                                               # the causeway's two arches
+    prof += [(xc + 2.0 * math.cos(-k * math.pi / 10), -3.0 + 2.0 * math.sin(k * math.pi / 10)) for k in range(11)]
+prof.append((-74.0, -3.6))
 K.prism_y('curtain', -68.5, -60.5, prof)
 for y in (-68.5, -61.1):
-    K.box('curtain', -81.0, y, -62.0, y + 0.6, 0.0, 1.2)
+    K.box('curtain', -74.0, y, -62.0, y + 0.6, 0.0, 1.2)
 
 # ------------------------------------------------------------------ inside: the Waterloo Block, the chapel, the Queen's House, the Hospital Block
 WB = rect(-36.0, 26.0, 28.0, 40.0)
@@ -533,8 +544,11 @@ for key, blobs in CROWNS.items():
 spots = [(rng.uniform(-70.0, 70.0), rng.uniform(RIVER + 2.0, OUTER[1] - 2.0)) for _ in range(14)]
 spots += [(rng.uniform(-48.0, 40.0), rng.uniform(-66.0, -60.0)) for _ in range(7)]
 spots += [(rng.uniform(-40.0, 40.0), rng.uniform(-46.0, 22.0)) for _ in range(22)]
-spots += [(rng.uniform(-75.0, 70.0), rng.uniform(78.0, 84.0)) for _ in range(6)]
-spots = [s for s in spots if not any(in_box(s[0], s[1], b) for b in ((-13.0, -18.0, 31.0, 21.0), (-41.0, 8.0, -23.0, 20.0), (-41.0, -49.0, -19.0, -37.0),
+spots += [(rng.uniform(-50.0, 50.0), rng.uniform(74.0, 77.0)) for _ in range(6)]
+FLOOR = MOAT[0] - ZP                                                    # visitors down in the moat's meadow
+spots += [(-62.0 - MOAT[1] / 2, rng.uniform(-50.0, 50.0), FLOOR) for _ in range(4)] + [(62.0 + MOAT[1] / 2, rng.uniform(-50.0, 50.0), FLOOR) for _ in range(4)]
+spots += [(rng.uniform(-50.0, 50.0), 58.0 + MOAT[1] / 2, FLOOR) for _ in range(4)]
+spots = [s for s in spots if PL.r(s[0], s[1]) < PL.reach - 4.0 and not any(in_box(s[0], s[1], b) for b in ((-13.0, -18.0, 31.0, 21.0), (-41.0, 8.0, -23.0, 20.0), (-41.0, -49.0, -19.0, -37.0),
                                                                      (32.0, -44.0, 44.0, -14.0), (-3.0, -76.0, 25.0, -60.0), POOL))]
 spots += [(14.0 - (i + 0.5) * 1.15, -16.0, 0.58 * (i + 1)) for i in (2, 6, 10)]
 K.people(spots, PR.people_scale(exaggerate=1.5), seed=1078)
