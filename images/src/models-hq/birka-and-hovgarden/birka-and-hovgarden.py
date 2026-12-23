@@ -42,7 +42,7 @@ MOUNDS = ((10.0, 20.0, 4.0, 1.2), (18.0, 24.5, 5.0, 1.6), (26.0, 19.0, 3.5, 1.0)
 # ------------------------------------------------------------------ the ground: the lake, the shore, the hill, the mounds
 def shore_d(xm, ym):
     """How far into the lake a point lies, in metres (above 0 in the lake)."""
-    return -16.0 + 0.009 * (xm + 18.0) ** 2 - ym + 0.8 * math.sin(xm / 5.0) + 0.5 * math.sin(ym / 3.3 + 0.7)
+    return -30.0 + 0.004 * (xm + 5.0) ** 2 - ym + 0.8 * math.sin(xm / 5.0) + 0.5 * math.sin(ym / 3.3 + 0.7)
 
 
 def to_m(x, y):
@@ -81,7 +81,7 @@ land = Island(base=lambda x, y: gm(*to_m(x, y)) * S, grass=('#6b9944', '#84a853'
 IW = land.mat(M['bkWater'])
 IG = land.mat(scenery_rock('bkShore', '#857c74', '#71695f'))
 ROCK = ('#7d776f', '#8a837a')
-for cx, cy, r, h, sd in ((-13.0, 8.0, 4.5, 2.6, 71), (-29.0, 9.0, 4.0, 2.2, 72), (-7.5, 19.0, 3.5, 2.0, 73), (8.0, -31.0, 3.2, 1.8, 74)):
+for cx, cy, r, h, sd in ((-13.0, 8.0, 4.5, 2.6, 71), (-29.0, 9.0, 4.0, 2.2, 72), (-7.5, 19.0, 3.5, 2.0, 73), (-14.0, -42.0, 3.2, 1.8, 74)):
     mountain(land, PL.xy(cx, cy), radius=r * S, height=h * S, seed=sd, snowline=5.0, ribs=5, rock=ROCK, scree='#8f887e')
 land.build()
 K = Kit(PL)
@@ -92,8 +92,8 @@ K.box('granite', HX - 2.2, HY - 2.2, HX + 2.2, HY + 2.2, CZ - 1.0, CZ + 0.5)
 K.box('granite', HX - 1.6, HY - 1.6, HX + 1.6, HY + 1.6, CZ + 0.45, CZ + 1.0)
 K.box('granite', HX - 1.0, HY - 1.0, HX + 1.0, HY + 1.0, CZ + 0.95, CZ + 3.6)
 K.box('granite', HX - 1.15, HY - 1.15, HX + 1.15, HY + 1.15, CZ + 3.55, CZ + 3.85)
-K.box('granite', HX - 0.4, HY - 0.4, HX + 0.4, HY + 0.4, CZ + 3.8, CZ + 10.5)
-K.box('granite', HX - 1.7, HY - 0.38, HX + 1.7, HY + 0.38, CZ + 8.2, CZ + 9.0)
+K.box('granite', HX - 0.45, HY - 0.45, HX + 0.45, HY + 0.45, CZ + 3.8, CZ + 12.0)
+K.box('granite', HX - 2.0, HY - 0.43, HX + 2.0, HY + 0.43, CZ + 9.4, CZ + 10.3)
 
 
 # ------------------------------------------------------------------ the town's thatched houses
@@ -111,19 +111,19 @@ def viking_house(cx, cy, L, D, a, wall_h=1.8):
 
 
 HOUSES = []
-for cx, cy, L, D, a in ((9.0, 4.0, 16.0, 6.5, 0.3), (24.5, 10.0, 9.0, 5.0, -0.2), (-4.0, 9.0, 8.0, 5.0, 0.5), (-2.0, -5.0, 9.0, 5.5, 0.15),
-                        (-12.0, -3.0, 7.0, 4.5, -0.35)):
+for cx, cy, L, D, a in ((6.0, -14.0, 16.0, 6.5, 0.3), (21.0, -10.0, 9.0, 5.0, -0.2), (-6.0, -6.0, 8.0, 5.0, 0.5), (-8.0, -20.0, 9.0, 5.5, 0.15),
+                        (19.0, 4.0, 7.0, 4.5, -0.35), (5.0, 2.0, 7.0, 4.5, 0.1)):
     viking_house(cx, cy, L, D, a)
 
 # ------------------------------------------------------------------ the jetty and the longship
-JX0, JX1, JY0, JY1 = 9.0, 11.6, -25.0, -6.5
+JX0, JX1, JY0, JY1 = 9.0, 11.6, -45.0, -26.5
 DZ = LEVEL + 0.9
 K.box('wood', JX0, JY0, JX1, JY1, DZ - 0.2, DZ)
 for y in [JY0 + 0.3 + 2.4 * k for k in range(8)]:
     for x in (JX0 + 0.2, JX1 - 0.2):
         K.box('wood', x - 0.15, y - 0.15, x + 0.15, y + 0.15, LEVEL - 0.6, DZ - 0.15)
 
-SX, SY, SL, SB = 15.6, -17.0, 17.0, 3.8               # the longship, her keel along y
+SX, SY, SL, SB = 15.6, -38.5, 17.0, 3.8               # the longship, her keel along y
 rings = []
 for i in range(17):
     t = -0.97 + 1.94 * i / 16
@@ -161,7 +161,7 @@ def keep_clear(x, y, r):
         return True
     if JX0 - 3.0 - m < xm < JX1 + 3.0 + m and ym < JY1 + 3.0 + m:
         return True
-    if -6.0 < xm < 30.0 and -12.0 < ym < 36.0:      # the town's and the mound field's open ground
+    if -14.0 < xm < 32.0 and -26.0 < ym < 36.0:     # the town's and the mound field's open ground
         return True
     return shore_d(xm, ym) > -4.0 - m
 
@@ -176,8 +176,8 @@ def drift_clear(x, y, r):
 
 
 grass_drifts(land, area=None, size=0.026, density=1.0, cap=300, seed=35, avoid=drift_clear)
-spots = [(10.3, -12.0, DZ), (10.2, -18.5, DZ), (HX + 3.0, HY - 2.0, gm(HX + 3.0, HY - 2.0)), (HX - 2.5, HY - 3.0, gm(HX - 2.5, HY - 3.0))]
-spots += [(x, y, gm(x, y)) for x, y in ((8.0, -3.5), (17.0, -1.0), (0.0, -1.0), (20.0, 5.0), (6.0, -8.0), (16.0, 20.5))]
+spots = [(10.3, -32.0, DZ), (10.2, -39.5, DZ), (HX + 3.0, HY - 2.0, gm(HX + 3.0, HY - 2.0)), (HX - 2.5, HY - 3.0, gm(HX - 2.5, HY - 3.0))]
+spots += [(x, y, gm(x, y)) for x, y in ((2.0, -22.0), (14.0, -20.0), (-2.0, -11.0), (12.0, -4.0), (26.0, -16.0), (16.0, 20.5))]
 K.people(spots, PL.people_scale(exaggerate=1.5), seed=829)
 
 K.build({'granite': M['bkGranite'], 'wattle': M['bkWattle'], 'thatch': M['bkThatch'], 'door': M['bkDoor'], 'wood': M['bkWood']})

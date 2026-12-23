@@ -169,13 +169,21 @@ export const HERO_DESIGNS = Object.freeze([
     id: 'collage-tickets',
     navy: true,
     name: 'Blue collage, the little things on tickets',
-    about: '26 with its faint world map from the very top, under the bar, and the words under the title in pieces on three slim tickets, each with a burgundy stub (Sort, Share, Free).',
+    about: '26 with its faint world map from the very top, under the bar, and the words under the title in pieces on three of the site’s slim navy tickets (Sort, Share, Free on their stubs).',
   },
+  // 24 Dec 2026, the user's words: "make anoher one with these in their normal blue colour and then
+  // one with them in the cream /white colour" and "dont llike the red" (the burgundy stubs, gone)
   {
     id: 'collage-buttons',
     navy: true,
-    name: 'Blue collage, the buttons on tickets',
-    about: '26 with its faint world map from the very top, under the bar, and each button on a slim ticket of its own (Start, Tour), a little line over it.',
+    name: 'Blue collage, the buttons on navy tickets',
+    about: '26 with its faint world map from the very top, under the bar, and each button on a slim ticket of its own in the site’s navy (Start, Tour on their stubs), a little line over it.',
+  },
+  {
+    id: 'collage-buttons-cream',
+    navy: true,
+    name: 'Blue collage, the buttons on cream tickets',
+    about: '28 with the tickets in the cream the site’s cards take in dark mode.',
   },
 ]);
 

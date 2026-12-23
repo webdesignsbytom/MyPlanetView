@@ -160,7 +160,6 @@ M['gbReef'] = creased(material('gbReef', '#9a9274', 0.9, vary='#8a846a', vary_sc
 M['gbDune'] = material('gbDune', '#d9d2b5', 0.95, vary='#b9b98a', vary_scale=0.4 / S, bump=0.3, bump_scale=2.0 / S)
 M['gbLawn'] = material('gbLawn', '#7d9645', 0.95, vary='#86a04c', vary_scale=0.3 / S)
 M['gbPath'] = material('gbPath', '#e6dccb', 0.85)
-M['gbCut'] = material('gbCut', '#cfc2a2', 0.95)
 def foam():
     """Whitewater: bright white where it heaps up, its thin films and edges a little blue-grey with the water under them."""
     mat = material('gbFoam', '#f4f8f7', 0.6, bump=0.35, bump_scale=1.2 / S)
@@ -261,13 +260,9 @@ def pick(z, nz, x, y):
     return 5
 
 
-def side(z, x, y):
-    return 6
-
-
 ground = ground_tile(lambda x, y: H(*plan_of(x, y)) * S,
-                     [M['gbBed'], M['gbSand'], M['gbWet'], M['gbReef'], M['gbDune'], M['gbLawn'], M['gbCut']],
-                     pick, rings=330, segs=1050, side=side, side_rows=8)
+                     [M['gbBed'], M['gbSand'], M['gbWet'], M['gbReef'], M['gbDune'], M['gbLawn'], M['gbWaterCut']],
+                     pick, rings=330, segs=1050, side_as={0: 6, 3: 6})     # under the sea the edge wears the water's section, the beach and the dune their own
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 
@@ -277,9 +272,14 @@ def sea():
     crisp square corner between the two."""
     NS = 720
     Rm = R_EDGE / S
+    # where the beach or the dune meets the edge the sea's rim dips under the ground (brought down to the turf's top there),
+    # so no sliver of water shows past it at the rim
+    land = [plan_of(R_EDGE * math.cos(2 * math.pi * k / NS), R_EDGE * math.sin(2 * math.pi * k / NS)) for k in range(NS)]
+    land = [Y >= shore(X) for X, Y in land]
     bm = bmesh.new()
     rings = [[bm.verts.new(PL.p(rr * math.cos(2 * math.pi * k / NS), rr * math.sin(2 * math.pi * k / NS), 0.0)) for k in range(NS)]
-             for rr in (Rm * 0.25, Rm * 0.5, Rm * 0.75, Rm)]
+             for rr in (Rm * 0.25, Rm * 0.5, Rm * 0.75, Rm - 0.07 / S)]
+    rings.append([bm.verts.new(PL.p(Rm * math.cos(2 * math.pi * k / NS), Rm * math.sin(2 * math.pi * k / NS), -0.012 / S if land[k] else 0.0)) for k in range(NS)])
     centre = bm.verts.new(PL.p(0.0, 0.0, 0.0))
     for k in range(NS):
         bm.faces.new((centre, rings[0][k], rings[0][(k + 1) % NS]))

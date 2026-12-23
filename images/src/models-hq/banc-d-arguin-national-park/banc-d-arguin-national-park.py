@@ -62,8 +62,8 @@ def dunes(x, y):
     """The land's top above the water (m): a flat beach, then crested dune ridges rising behind, calm round the village."""
     t = y - shore(x)
     ridge = 0.5 + 0.5 * math.sin(y / 2.2 + 0.7 * math.sin(x / 4.0) + 0.3 * math.sin(x / 1.7))
-    calm = 1.0 - 0.85 * smooth(1.0 - math.hypot(x - VX, y - VY) / 9.0)
-    return 0.5 + smooth((t - 2.5) / 4.0) * (0.6 + 3.6 * calm * ridge * ridge * (0.75 + 0.25 * math.sin(x / 7.0)))
+    calm = 1.0 - 0.6 * smooth(1.0 - math.hypot(x - VX, y - VY) / 7.0)
+    return 0.5 + smooth((t - 2.5) / 4.0) * (0.6 + 4.6 * calm * ridge * ridge * (0.75 + 0.25 * math.sin(x / 7.0)))
 
 
 def profile(f, top):
@@ -261,15 +261,15 @@ def lanche_sailing(name, x, y, a, crew):
 lanche_sailing('lancheWest', -4.5, -13.5, math.pi + 0.25, (-2.4, 1.8))
 lanche_sailing('lancheNorth', 9.5, -8.5, 2.5, (-2.2,))
 
-for k, (bx, ba) in enumerate(((11.0, -1.45), (13.4, -1.7))):          # drawn up on the beach, sails furled along their yards
-    by = shore(bx) + 1.4
-    zb = gz(bx, by, 1.0) + 0.3
-    hull(f'lancheBeached{k}', bx, by, ba, 6.5, 2.0, 0.9, 0.5, zb)
-    mx, my = local(bx, by, ba, 0.7, 0.0)
-    tube(f'lancheBeachedMast{k}', WOODM, [PL.p(mx, my, zb), PL.p(mx, my, zb + 4.4)], 0.1 * S)
-    tube(f'lancheBeachedYard{k}', WOODM, [PL.p(*local(bx, by, ba, 2.9, 0.2), zb + 1.1), PL.p(*local(bx, by, ba, -2.6, 0.2), zb + 4.9)], 0.07 * S)
-    tube(f'lancheFurled{k}', SAIL, [PL.p(*local(bx, by, ba, 2.3, 0.32), zb + 1.5), PL.p(*local(bx, by, ba, -1.9, 0.32), zb + 4.4)], 0.17 * S)
-    land.occupy(bx * S, by * S, 2.6 * S)
+BX, BA = 11.5, 0.15                                 # a third lanche drawn up side-on along the beach, its sail furled on the yard
+BY = shore(BX) + 1.4
+zb = gz(BX, BY, 1.0) + 0.3
+hull('lancheBeached', BX, BY, BA, 6.5, 2.0, 0.9, 0.5, zb)
+mx, my = local(BX, BY, BA, 0.7, 0.0)
+tube('lancheBeachedMast', WOODM, [PL.p(mx, my, zb), PL.p(mx, my, zb + 4.4)], 0.1 * S)
+tube('lancheBeachedYard', WOODM, [PL.p(*local(BX, BY, BA, 2.9, 0.2), zb + 1.1), PL.p(*local(BX, BY, BA, -2.6, 0.2), zb + 4.9)], 0.07 * S)
+tube('lancheFurled', SAIL, [PL.p(*local(BX, BY, BA, 2.3, 0.32), zb + 1.5), PL.p(*local(BX, BY, BA, -1.9, 0.32), zb + 4.4)], 0.17 * S)
+land.occupy(BX * S, BY * S, 2.6 * S)
 SPOTS += [(9.4, shore(9.4) + 0.8, gz(9.4, shore(9.4) + 0.8))]
 
 # ------------------------------------------------------------------ the Imraguen fishing with the dolphins
@@ -278,36 +278,39 @@ for k in range(13):                                 # the net's floats in an arc
     a = math.pi + math.pi * k / 12
     blob(FLOAT, NX + NR * math.cos(a), NY + NR * math.sin(a), ZW - 0.05, 0.2, 0.8)
 for x, y in ((-3.2, -1.0), (-1.6, -1.9), (0.2, -2.2), (2.0, -1.9), (3.4, -1.0)):
-    SPOTS.append((x, y, ZW - 0.75))                 # the fishermen wade waist deep behind the net
+    SPOTS.append((x, y, ZW - 0.55))                 # the fishermen wade waist deep behind the net
 for k in range(10):                                 # mullet leaping inside the net
     a, r = rng.uniform(math.pi, 2 * math.pi), rng.uniform(0.4, 2.5)
     blob(FISH, NX + r * math.cos(a), NY + r * math.sin(a), ZW + rng.uniform(0.2, 0.8), 0.15, 0.5)
 for k, (x, y, a) in enumerate(((-2.5, -8.4, 0.4), (1.5, -9.0, 2.7), (4.2, -6.6, 2.1))):    # dolphins arching as they drive the shoal in
-    for u, r, rise in ((-1.3, 0.24, -0.05), (-0.8, 0.4, 0.2), (-0.2, 0.55, 0.4), (0.45, 0.58, 0.45), (1.0, 0.45, 0.3), (1.45, 0.25, 0.05)):
+    for u, r, rise in ((-1.3, 0.24, -0.1), (-0.8, 0.4, 0.25), (-0.2, 0.55, 0.55), (0.45, 0.58, 0.62), (1.0, 0.45, 0.4), (1.45, 0.25, 0.0)):
         blob(DOLPHIN, *local(x, y, a, u, 0.0), ZW + rise, r, 0.8)
     fx, fy = local(x, y, a, 0.05, 0.0)
-    K.turned_box('fin', fx, fy, 0.6, 0.1, ZW + 0.7, ZW + 1.4, a)
-    tx, ty = local(x, y, a, -1.55, 0.0)
-    K.turned_box('fin', tx, ty, 0.25, 1.0, ZW - 0.1, ZW + 0.12, a)
+    K.turned_box('fin', fx, fy, 0.6, 0.1, ZW + 0.9, ZW + 1.6, a)
+    tx, ty = local(x, y, a, -1.6, 0.0)
+    K.turned_box('fin', tx, ty, 0.3, 1.3, ZW - 0.05, ZW + 0.2, a)
 
 
 # ------------------------------------------------------------------ the birds: rafts of pelicans, the banks' herons and cormorants
 def pelican(x, y, z, a, afloat):
-    zb = z + (0.12 if afloat else 0.55)
-    blob(WHITE, x, y, zb, 0.55, 0.68)
-    hx, hy = local(x, y, a, 0.5, 0.0)
-    blob(WHITE, hx, hy, zb + 0.5, 0.21)
-    NECKS.append((BILL, [PL.p(*local(x, y, a, 0.62, 0.0), zb + 0.48), PL.p(*local(x, y, a, 1.15, 0.0), zb + 0.32)], 0.08 * S))
+    """A great white pelican, drawn large: its body, the black wingtips folded at its tail, its head, the long
+    yellow bill."""
+    zb = z + (0.2 if afloat else 0.8)
+    blob(WHITE, x, y, zb, 0.85, 0.68)
+    blob(CORMORANT, *local(x, y, a, -0.75, 0.0), zb + 0.2, 0.3, 0.6)
+    hx, hy = local(x, y, a, 0.75, 0.0)
+    blob(WHITE, hx, hy, zb + 0.75, 0.32)
+    NECKS.append((BILL, [PL.p(*local(x, y, a, 0.95, 0.0), zb + 0.72), PL.p(*local(x, y, a, 1.75, 0.0), zb + 0.5)], 0.12 * S))
 
 
-def flock(cx, cy, n, spread, seed, place):
-    """`n` birds packed close round (cx, cy), each set down by `place(x, y, a)` where it finds room."""
+def flock(cx, cy, n, spread, seed, place, gap=1.0):
+    """`n` birds packed close round (cx, cy), `gap` apart, each set down by `place(x, y, a)` where it finds room."""
     pr = random.Random(seed)
     placed, tries = [], 0
     while len(placed) < n and tries < 80 * n:
         x, y = cx + pr.gauss(0.0, spread), cy + pr.gauss(0.0, 0.7 * spread)
         tries += 1
-        if place(x, y, None) and all(math.hypot(x - px, y - py) > 1.0 for px, py in placed):
+        if place(x, y, None) and all(math.hypot(x - px, y - py) > gap for px, py in placed):
             placed.append((x, y))
             place(x, y, pr.uniform(0.0, 2 * math.pi))
 
@@ -340,10 +343,10 @@ def bank_bird(isle, kind):
     return place
 
 
-flock(-8.0, -11.0, 14, 1.4, 61, raft)
-flock(2.5, -16.0, 12, 1.3, 62, raft)
-flock(5.0, -12.5, 9, 1.6, 63, bank_bird(ISLES[1], 'pelican'))
-flock(13.0, -3.5, 5, 1.0, 64, bank_bird(ISLES[2], 'pelican'))
+flock(-8.0, -11.0, 7, 1.2, 61, raft, gap=1.8)                     # fewer, bigger pelicans in tight rafts
+flock(2.5, -16.0, 6, 1.1, 62, raft, gap=1.8)
+flock(5.0, -12.5, 5, 1.4, 63, bank_bird(ISLES[1], 'pelican'), gap=1.8)
+flock(13.0, -3.5, 3, 0.9, 64, bank_bird(ISLES[2], 'pelican'), gap=1.8)
 flock(-9.5, -6.0, 7, 1.8, 65, bank_bird(ISLES[0], 'cormorant'))
 flock(-10.5, -6.2, 3, 1.6, 66, bank_bird(ISLES[0], 'heron'))
 for mat, els in BLOBS.items():
@@ -357,7 +360,7 @@ wood(land, (-0.75, 0.75, 0.1), kind='broadleaf', size=0.06, cap=3, seed=71, colo
 wood(land, (0.9, 0.55, 0.09), kind='broadleaf', size=0.06, cap=2, seed=72, colours=ACACIA)
 grass_drifts(land, lambda x, y: (y / S - shore(x / S) - 3.5) / 3.0, size=0.03, cap=200, seed=73, colours=('#b9b07a', '#a8a06c', '#c4ba84'))
 
-K.people(SPOTS, PL.people_scale(1.5), seed=5395)
+K.people(SPOTS, PL.people_scale(1.0), seed=5395)
 K.build({'wall': material('baWall', '#ebe1cc', 0.85, vary='#e2d6bf', vary_scale=40),
          'ochre': material('baOchre', '#d4b27c', 0.85, vary='#c9a671', vary_scale=40),
          'dark': material('baDark', '#2b2622', 0.85), 'tent': material('baTent', '#d9cdb6', 0.9, vary='#cfc2a9', vary_scale=60),

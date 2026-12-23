@@ -154,7 +154,7 @@ blk('lakeWall', M['fortWall'], -64.6, 52.6, -46.6, -45.4, -1.2, 3.2, bevel=0)
 crenels('lakeWallMerlons', -64.0, -46.0, 52.0, -46.0, 3.2, mat='fortWall')
 for k, x in enumerate((-40.0, 8.0)):
     for j in range(4):
-        blk(f'ghat{k}_{j}', M['court'], x - 6.0, x + 6.0, -50.0 + j * 1.0, -46.6 + j * 0.0, -1.2, 0.4 + j * 0.5 - 0.5, bevel=0)
+        blk(f'ghat{k}_{j}', M['court'], x - 6.0, x + 6.0, -50.0 + j * 1.0, -46.6, -1.2, 0.4 + j * 0.5 - 0.5, bevel=0)
 for k, x in enumerate((-64.0, -22.0, 22.0, 52.0)):
     cylinder(f'lakeBastion{k}', M['fortWall'], 4.0 * S, 7.0 * S, P(x, -46.0, -1.2), segs=24, r2=3.6 * S)
     chhatri(f'lakeBastionKiosk{k}', x, -46.0, 5.8, 1.8, 2.6)

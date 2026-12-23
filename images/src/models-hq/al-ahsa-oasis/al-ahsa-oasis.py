@@ -47,7 +47,7 @@ class Oasis(Land):
         return Land.pick(self, z, nzv, x, y)
 
 
-land = Oasis(base=lambda x, y: 0.004 * mnoise.noise(Vector((x * 1.4, y * 1.4, 0.2))), grass=('#8f9150', '#a29f5d'))
+land = Oasis(base=lambda x, y: 0.004 * mnoise.noise(Vector((x * 1.4, y * 1.4, 0.2))), grass=('#858e47', '#a8a565'))
 IS = land.mat(M['ahSand'])
 IR = land.mat(M['ahRoad'])
 land.build()
@@ -187,17 +187,47 @@ def free(x, y, r):
     return not (y < -FY - 4.0 and abs(x) < 26.0 and y > -FY - 15.0)
 
 
+def date_palm(x, y, h, lx, ly, name):
+    """A date palm: its trunk leaning (lx, ly) metres at the top, a full crown of drooping fronds round a
+    tuft of rising ones (the role 'palm')."""
+    bx, by = PL.xy(x, y)
+    z0 = PL.p(0.0, 0.0, 0.0).z
+    tube(name + 'Trunk', M['trunk'], [(bx, by, z0), (bx + 0.4 * lx * S, by + 0.4 * ly * S, z0 + h * 0.5 * S), (bx + lx * S, by + ly * S, z0 + h * S)], 0.32 * S)
+    bm = K.bm('palm')
+    top = Vector((bx + lx * S, by + ly * S, z0 + h * S))
+    for j in range(16):
+        a = 2 * math.pi * (j + 0.3 * (j % 2)) / 16
+        droop = (0.55 + 0.35 * (j % 3) / 2) * S
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0, matrix=Matrix.Translation(top + Vector((1.55 * S * math.cos(a), 1.55 * S * math.sin(a), -droop)))
+                                   @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(0.25, 4, 'Y') @ Matrix.Diagonal((2.1 * S, 0.55 * S, 0.32 * S, 1)))
+    for j in range(7):
+        a = 2 * math.pi * (j + 0.5) / 7
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0, matrix=Matrix.Translation(top + Vector((0.7 * S * math.cos(a), 0.7 * S * math.sin(a), 0.45 * S)))
+                                   @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(-0.55, 4, 'Y') @ Matrix.Diagonal((1.3 * S, 0.45 * S, 0.3 * S, 1)))
+
+
+def thinned(x, y):
+    """The front-left, in front of the south-west tower: only every third clump."""
+    return x < -16.0 and y < -FY + 6.0 and rng.random() < 0.67
+
+
 k = 0
-for i in range(-12, 13):
-    for j in range(-12, 13):
-        x = i * 6.2 + (j % 2) * 3.1 + rng.uniform(-1.3, 1.3)
-        y = j * 5.6 + rng.uniform(-1.2, 1.2)
-        h = rng.uniform(7.5, 11.5)
-        if free(x, y, 3.6):
-            K.palm(x, y, h, 0.0, f'ahPalm{k}')
+for i in range(-10, 11):
+    for j in range(-10, 11):
+        cx = i * 7.8 + (j % 2) * 3.9 + rng.uniform(-1.5, 1.5)
+        cy = j * 7.0 + rng.uniform(-1.4, 1.4)
+        if not free(cx, cy, 5.5) or thinned(cx, cy):
+            continue
+        n = rng.choice((2, 2, 3))
+        a0 = rng.uniform(0.0, 2 * math.pi)
+        for q in range(n):
+            a = a0 + 2 * math.pi * q / n
+            px, py = cx + 1.3 * math.cos(a), cy + 1.3 * math.sin(a)
+            lean = rng.uniform(0.5, 1.1)
+            date_palm(px, py, rng.uniform(5.5, 8.5), lean * math.cos(a), lean * math.sin(a), f'ahPalm{k}')
             k += 1
-for x, y, h in ((-26.0, -20.0, 8.5), (-30.0, 19.0, 9.0), (30.0, -2.0, 8.0), (28.0, -20.0, 9.5), (2.0, 20.0, 8.0)):
-    K.palm(x, y, h, 0.0, f'ahPalmIn{k}')
+for x, y, h in ((-26.0, -20.0, 7.0), (-30.0, 19.0, 7.5), (30.0, -2.0, 6.5), (28.0, -20.0, 7.5), (2.0, 20.0, 6.5)):
+    date_palm(x, y, h, 0.5, 0.2, f'ahPalmIn{k}')
     k += 1
 
 
@@ -207,7 +237,7 @@ def drift_clear(x, y, r):
     return (abs(xm) < FX + 6.5 + m and abs(ym) < FY + 6.5 + m) or (ym < -FY and abs(xm) < 6.0 + m)
 
 
-grass_drifts(land, area=None, size=0.024, density=0.8, cap=260, seed=41, colours=('#8e8f48', '#a09d55', '#7c8541'), avoid=drift_clear)
+grass_drifts(land, area=None, size=0.024, density=1.3, cap=520, seed=41, colours=('#8e8f48', '#a8a35a', '#76803e'), avoid=drift_clear)
 spots = [(0.0, -36.0), (1.5, -44.0), (-1.0, -52.0), (-2.0, -20.0), (6.0, -14.0), (-12.0, -12.0), (10.0, 4.0), (-4.0, 20.0), (20.0, -20.0), (-27.0, -8.0)]
 K.people(spots, PL.people_scale(exaggerate=1.5), seed=1555)
 

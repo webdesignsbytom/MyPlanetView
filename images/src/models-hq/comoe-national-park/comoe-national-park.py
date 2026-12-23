@@ -39,15 +39,16 @@ def line_y(pts, x):
 ELE = material('coElephant', '#857f78', 0.8, vary='#79736c', vary_scale=200, bump=0.4, bump_scale=900)
 IVORY = material('coIvory', '#e6dcc4', 0.5)
 HIPPO = material('coHippo', '#6e6160', 0.6, vary='#7d6a66', vary_scale=200, coat=0.3)
-KOB = material('coKob', '#b5733a', 0.8, vary='#a86934', vary_scale=200)
+KOB = material('coKob', '#9a7550', 0.8, vary='#8e6c49', vary_scale=200)
 BELLY = material('coBelly', '#ece4d2', 0.8)
 HORN = material('coHorn', '#3a3129', 0.6)
 
 # ------------------------------------------------------------------ the ground: the savanna, the inselbergs, the river
-land = Land(grass=('#a99d56', '#b3a65e'), earth='#8a6e4c')
+land = Land(grass=('#a99d56', '#b3a65e'), earth='#8b877e')
 mountain(land, (-0.68, 0.78), 0.3, 0.22, seed=3, snowline=5.0, ribs=3, rock=('#7a7368', '#857d71'), scree='#7a7368')
 mountain(land, (0.72, 0.84), 0.24, 0.17, seed=8, snowline=5.0, ribs=3, rock=('#7a7368', '#857d71'), scree='#7a7368')
 riv = meander_river(land, RIVER, width=0.18, level=LEVEL, wiggle=0.6, seed=5, bar='sand', reeds=160, riffles=1, colour='#5e7a68', reed_h=0.07)
+land.mats[riv.i_bank] = material('coBank', '#8b877e', 0.95, vary='#7f7b72', vary_scale=60.0, bump=0.4, bump_scale=260.0)   # the cut banks in the granite's grey
 land.build()
 K = Kit(PL)
 
@@ -183,6 +184,8 @@ for k, area in enumerate(((-1.05, -0.55, 0.17), (1.0, -0.5, 0.15), (-0.25, 0.7, 
                           (-0.75, -1.0, 0.12), (0.45, 0.78, 0.12))):
     wood(land, area, kind='broadleaf', size=0.06, density=1.0, cap=9, gaps=0.2, edge=0.1, seed=20 + k, colours=('#5d7a37', '#66833c', '#557033'))   # shea and savanna trees in stands
 grass_drifts(land, savanna, size=0.07, cap=2000, seed=15, density=2.2, colours=('#c2a95d', '#b09a52', '#9c9b4f'))
+grass_drifts(land, lambda x, y: min(savanna(x, y), (math.hypot(x, y) - 1.15) / 0.05), size=0.035, cap=1500, seed=19, density=25.0,
+             colours=('#c2a95d', '#b09a52', '#9c9b4f'))                # short tufts out to the rim
 
 # ------------------------------------------------------------------ the animals, the rangers
 for k, (x, y) in enumerate(ELES):

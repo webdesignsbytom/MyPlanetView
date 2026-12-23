@@ -11,17 +11,17 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
-from scenery import Land, wood, grass_drifts
+from scenery import Land, wood
 
 setup(base=False)
 rng = random.Random(3511)
-PL = Plan(1.494 / 36.0)
+PL = Plan(1.494 / 33.2)
 S = PL.S
 K = Kit(PL)
 
 TH = math.radians(-22.0)                                              # the church's front to the camera, a little turned
 CT, SN = math.cos(TH), math.sin(TH)
-OA, OB = -8.0, -2.0                                                   # the church and residence centred on the tile
+OA, OB = -8.25, 0.75                                                  # the church and residence centred on the tile
 
 
 def P2(a, b):
@@ -59,7 +59,22 @@ M['scIron'] = material('scIron', '#2f3133', 0.5, metallic=0.6)
 M['scStone'] = material('scStone', '#b9b09f', 0.85)
 
 # ------------------------------------------------------------------ the ground: the hill country's grass, the track and the yards
-land = Land(base=lambda x, y: 0.0, grass=('#6a9441', '#759e47'))
+KEEP = [(-10.5, 10.5, -8.0, 25.5), (-15.0, 15.0, -23.5, -6.0), (9.5, 31.0, -12.0, 22.0), (-3.5, 3.5, -60.0, -22.0)]
+
+
+def keep_d(a, b):
+    """How far a spot lies outside the buildings, yards and track, metres (negative inside)."""
+    return min(max(a0 - a, a - a1, b0 - b, b - b1) for a0, a1, b0, b1 in KEEP)
+
+
+def hills(x, y):
+    """Gentle hill country rising away from the estancia and easing down again inside the rim."""
+    a, b = plan(x / S, y / S)
+    rise = sst(3.0, 14.0, keep_d(a, b)) * (2.0 + 1.0 * math.sin(a * 0.19 + 0.7) * math.cos(b * 0.17 - 0.4))
+    return rise * (1.0 - sst(1.18, 1.42, math.hypot(x, y))) * S
+
+
+land = Land(base=hills, grass=('#6a9441', '#759e47'), earth='#5f8a3b', cut='#5a8338')
 land.build()
 slab('track', M['scGravel'], [PL.xy(*p) for p in rect(-2.6, 2.6, -60.0, -22.4)], G - 0.004, G + 0.03 * S, margin=0.03, ground=False)
 slab('walk', M['scGravel'], [PL.xy(*p) for p in rect(-1.8, 1.8, -21.6, -6.6)], G - 0.004, G + 0.03 * S, margin=0.03, ground=False)
@@ -174,17 +189,15 @@ wx, wy = P2((RA0 + RA1) / 2, (RB0 + RB1) / 2)
 lathe('well', M['scStone'], [(0.9 * S, 0.0), (0.9 * S, 0.9 * S), (0.7 * S, 0.9 * S), (0.7 * S, 0.3 * S), (0.0, 0.3 * S)], PL.p(wx, wy, 0.0), segs=24)
 
 # ------------------------------------------------------------------ the hill country: algarrobo groups and grass round the buildings, people in the forecourt
-KEEP = [(-10.5, 10.5, -8.0, 25.5), (-15.0, 15.0, -23.5, -6.0), (9.5, 31.0, -12.0, 22.0), (-3.5, 3.5, -60.0, -22.0)]
+CLUMPS = [(-17.0, -1.0, 6.5), (-14.0, 17.0, 6.0), (3.0, 29.5, 5.5), (22.0, 27.5, 6.5), (31.5, -14.0, 6.0)]   # the algarrobo groups
 
 
-def outside(x, y):
+def clumps(x, y):
     a, b = plan(x / S, y / S)
-    d = min(max(a0 - a, a - a1, b0 - b, b - b1) for a0, a1, b0, b1 in KEEP)
-    return (d - 2.5) / 3.0
+    return min(max(r - math.hypot(a - ca, b - cb) for ca, cb, r in CLUMPS) / 2.0, (keep_d(a, b) - 2.5) / 3.0)
 
 
-wood(land, outside, kind='broadleaf', size=0.075, density=0.6, cap=40, seed=3512, gaps=0.5, colours=('#5f7a35', '#6b8a3c', '#556e30'))
-grass_drifts(land, outside, size=0.024, density=0.9, cap=220, seed=3513, colours=('#7f8e40', '#8a9446', '#6a8a3a'))
+wood(land, clumps, kind='broadleaf', size=0.09, density=1.0, cap=60, seed=3512, gaps=0.0, colours=('#5f7a35', '#6b8a3c', '#556e30'))
 SPOTS = []
 for _ in range(3000):
     if len(SPOTS) >= 10:

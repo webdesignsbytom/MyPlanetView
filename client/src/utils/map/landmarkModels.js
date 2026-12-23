@@ -5822,6 +5822,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'historic-city-of-sucre',
+    hq: true,
+    name: 'Historic City of Sucre',
+    latitude: -19.04778,
+    longitude: -65.25972,
+    maps: ['BO'],
+    landmark: 'Q16522830',
+    aspect: 1.4842,
+    size: 0.735,
+    anchor: [0.5, 0.5734],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/historic-city-of-sucre-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/historic-city-of-sucre-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'historic-jeddah',
     hq: true,
     name: 'Historic Jeddah',
@@ -6649,6 +6665,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/kazanlak-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/kazanlak-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'kerkuane',
+    hq: true,
+    name: 'Kerkuane',
+    latitude: 36.9464,
+    longitude: 11.0992,
+    maps: ['TN'],
+    landmark: 'Q65944741',
+    aspect: 2.0995,
+    size: 0.52,
+    anchor: [0.5, 0.3962],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kerkuane-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kerkuane-320.webp', import.meta.url).href,
     },
   },
   {
@@ -8277,6 +8309,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/medina-azahara-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/medina-azahara-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'medina-of-tetouan',
+    hq: true,
+    name: 'Medina of Tétouan',
+    latitude: 35.57106,
+    longitude: -5.36647,
+    maps: ['MA'],
+    landmark: 'Q3847588',
+    aspect: 2.0452,
+    size: 0.534,
+    anchor: [0.5, 0.4117],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/medina-of-tetouan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/medina-of-tetouan-320.webp', import.meta.url).href,
     },
   },
   {
@@ -12402,6 +12450,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'sian-ka-an',
+    hq: true,
+    name: 'Sian Ka\'an',
+    latitude: 19.38333,
+    longitude: -87.79167,
+    maps: ['MX'],
+    landmark: 'Q559789',
+    aspect: 1.9387,
+    size: 0.563,
+    anchor: [0.5, 0.4421],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sian-ka-an-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sian-ka-an-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'sibenik',
     hq: true,
     name: 'Šibenik Cathedral',
@@ -13292,6 +13356,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'tai-national-park',
+    hq: true,
+    name: 'Taï National Park',
+    latitude: 5.75,
+    longitude: -7.12,
+    maps: ['CI'],
+    landmark: 'Q328577',
+    aspect: 1.9507,
+    size: 0.56,
+    anchor: [0.5, 0.439],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tai-national-park-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tai-national-park-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'taj-mahal',
     hq: true,
     name: 'Taj Mahal',
@@ -13804,6 +13884,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/timgad-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/timgad-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'tipasa',
+    hq: true,
+    name: 'Tipasa',
+    latitude: 36.59194,
+    longitude: 2.44917,
+    maps: ['DZ'],
+    landmark: 'Q3529269',
+    aspect: 2.0857,
+    size: 0.523,
+    anchor: [0.5, 0.3998],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tipasa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tipasa-320.webp', import.meta.url).href,
     },
   },
   {
@@ -14485,6 +14581,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/vatnajokull-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/vatnajokull-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'vega-archipelago',
+    hq: true,
+    name: 'Vega Archipelago',
+    latitude: 65.63333,
+    longitude: 11.9,
+    maps: ['NO'],
+    landmark: 'Q829084',
+    aspect: 1.6086,
+    size: 0.679,
+    anchor: [0.5, 0.5368],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/vega-archipelago-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/vega-archipelago-320.webp', import.meta.url).href,
     },
   },
   {

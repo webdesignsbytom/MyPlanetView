@@ -23,9 +23,9 @@ KW = Kit(PW)
 STUPA = (0.12, 0.22)                              # the Bawbawgyi's middle, in tile units
 # the temples: (x, y in tile units, turn in degrees, kind)
 TEMPLES = [(-0.78, -0.32, 15.0, 'bebe'), (-0.98, 0.28, 8.0, 'zegu'), (0.86, -0.42, -20.0, 'lemyethna'), (0.95, 0.3, -12.0, 'bebe')]
-PATHS = [[(STUPA[0], STUPA[1] - 0.45), (-0.15, -0.6), (-0.6, -0.95)], [(STUPA[0] - 0.4, STUPA[1] - 0.2), (-0.78, -0.2)],
-         [(STUPA[0] - 0.45, STUPA[1] + 0.02), (-0.86, 0.26)], [(STUPA[0] + 0.42, STUPA[1] - 0.22), (0.78, -0.33)],
-         [(STUPA[0] + 0.45, STUPA[1] + 0.06), (0.82, 0.28)]]
+PATHS = [[(STUPA[0], STUPA[1] - 0.6), (-0.15, -0.66), (-0.6, -0.98)], [(STUPA[0] - 0.55, STUPA[1] - 0.27), (-0.78, -0.2)],
+         [(STUPA[0] - 0.6, STUPA[1] + 0.03), (-0.86, 0.26)], [(STUPA[0] + 0.55, STUPA[1] - 0.29), (0.78, -0.33)],
+         [(STUPA[0] + 0.6, STUPA[1] + 0.08), (0.82, 0.28)]]
 
 
 def seg_d(px, py, ax, ay, bx, by):
@@ -52,7 +52,7 @@ class Site:
     def pick(self, z, nzv, x, y):
         if math.hypot(x, y) > RIM_IN:
             return None
-        if math.hypot(x - STUPA[0], y - STUPA[1]) < 0.48 + 0.01 * math.sin(9.0 * math.atan2(y - STUPA[1], x - STUPA[0])):
+        if math.hypot(x - STUPA[0], y - STUPA[1]) < 0.62 + 0.01 * math.sin(9.0 * math.atan2(y - STUPA[1], x - STUPA[0])):
             return self.gravel
         if any(math.hypot(x - tx, y - ty) < 0.24 for tx, ty, _, _ in TEMPLES):
             return self.earth
@@ -61,7 +61,7 @@ class Site:
         return None
 
     def clear(self, x, y, r):
-        if math.hypot(x - STUPA[0], y - STUPA[1]) < 0.56 + r:
+        if math.hypot(x - STUPA[0], y - STUPA[1]) < 0.7 + r:
             return False
         if any(math.hypot(x - tx, y - ty) < 0.3 + r for tx, ty, _, _ in TEMPLES):
             return False
@@ -93,14 +93,14 @@ def group(build, cx, cy, turn):
         ob.matrix_world = mw @ ob.matrix_world
 
 
-def ringed(r0, z0, rings, rise, shrink=0.8):
-    """A spire climbing in rings: each ring a short upright band then a ledge stepping in."""
+def ringed(r0, z0, rings, rise, taper=1.5):
+    """A spire climbing in rings: each ring a short upright band then a ledge stepping in, the rings shrinking
+    fast at first and the top drawn out to a slender point (taper above 1), never a dome."""
     prof, r, z = [], r0, z0
     for k in range(rings):
-        step = r0 / rings * (0.55 + 0.9 * k / rings)
         prof += [(r, z), (r, z + rise * 0.6)]
         z += rise * 0.6
-        r = max(0.25, r - step * shrink)
+        r = max(0.25, r0 * (1.0 - (k + 1) / (rings + 1)) ** taper)
         prof.append((r + 0.12, z))
         z += rise * 0.4
     return prof, r, z
@@ -108,22 +108,22 @@ def ringed(r0, z0, rings, rise, shrink=0.8):
 
 # ------------------------------------------------------------------ the Bawbawgyi stupa
 def stupa(K):
-    prof = [(12.6, -1.5), (12.6, 1.0)]
-    r, z = 12.6, 1.0
-    for rr, hh in ((11.6, 1.1), (10.7, 1.1), (9.9, 1.0), (9.1, 1.0), (8.3, 0.9)):    # the five round terraces
+    prof = [(16.0, -1.5), (16.0, 0.8)]
+    r, z = 16.0, 0.8
+    for rr, hh in ((14.6, 0.8), (13.2, 0.8), (11.8, 0.75), (10.4, 0.75), (9.0, 0.7)):    # the five round terraces, a broad stepped plinth
         prof += [(rr, z), (rr, z + hh)]
         z += hh
-    prof += [(7.6, z), (7.6, z + 0.6), (7.4, z + 0.6), (7.0, 35.0), (7.6, 35.0), (7.6, 36.2), (7.2, 36.2), (7.2, 37.0)]   # the body and its collar
-    top, r, z = ringed(7.2, 37.0, 9, 0.85)
+    prof += [(8.2, z), (8.2, z + 0.6), (8.0, z + 0.6), (6.2, 33.0), (6.8, 33.0), (6.8, 34.2), (6.4, 34.2), (6.4, 35.0)]   # the body tapering, its collar
+    top, r, z = ringed(6.4, 35.0, 14, 0.9, taper=1.5)
     prof += top[1:] + [(0.55, z), (0.55, z + 0.8), (0.32, z + 0.8), (0.3, z + 2.6), (0.0, z + 2.9)]
     lathe('pyBawbawgyi', BRICK, [(r * S, z * S) for r, z in prof], PW.p(0.0, 0.0, 0.0), segs=72)
     for k in range(8):                            # the terraces' little stairs, a flight up each quarter
         a = math.radians(45.0 * k + 22.5)
         if k % 2:
             continue
-        for i in range(5):
-            rr = 12.9 - 0.9 * i
-            K.turned_box('stucco', rr * math.cos(a), rr * math.sin(a), 0.9, 2.6, -0.5, 1.0 + 1.06 * i, a)
+        for i in range(6):
+            rr = 16.2 - 1.4 * i
+            K.turned_box('stucco', rr * math.cos(a), rr * math.sin(a), 1.4, 2.8, -0.5, 0.8 + 0.77 * i, a)
     lathe('pyFinial', GILT, [(0.42 * S, 0.0), (0.42 * S, 0.5 * S), (0.0, 0.9 * S)], PW.p(0.0, 0.0, z + 2.6), segs=16)
     K.build({'stucco': STUCCO, 'dark': SHADE}, 'pyStupa')
 
@@ -151,7 +151,7 @@ def temple(kind):
             K.cornice('brick', [(-ww, -ww), (ww, -ww), (ww, ww), (-ww, ww)], z + 1.1, out=0.25, h=0.3)
             z, ww = z + 1.3, ww - 0.9
         prof = [(ww + 0.2, -0.05), (ww + 0.2, 0.5), (ww - 0.2, 0.5), (ww - 0.2, 2.0), (ww + 0.05, 2.0), (ww + 0.05, 2.5)]
-        top, r, zt = ringed(ww - 0.1, 2.5, 4, 0.6)
+        top, r, zt = ringed(ww - 0.1, 2.5, 5, 0.6, taper=1.4)
         prof += top[1:] + [(0.2, zt), (0.0, zt + 0.6)]
         lathe(f'pyTempleTop{kind}{len(bpy.data.objects)}', OLDBRICK, [(r * S, zz * S) for r, zz in prof], K.pl.p(0.0, 0.0, z), segs=40)
         K.build({'brick': OLDBRICK, 'stucco': STUCCO, 'shade': SHADE, 'dark': SHADE}, f'pyTemple{kind}')
@@ -164,17 +164,17 @@ for tx, ty, turn, kind in TEMPLES:
 
 # ------------------------------------------------------------------ visitors, the trees in grouped clumps, grass
 spots = []
-for x, y in ((0.12, -0.32), (-0.2, -0.58), (-0.32, 0.18), (0.5, 0.02), (0.62, -0.3), (-0.62, -0.18), (0.1, 0.72)):
+for x, y in ((0.12, -0.45), (-0.2, -0.66), (-0.5, 0.12), (0.68, -0.05), (0.66, -0.3), (-0.62, -0.18), (0.1, 0.86)):
     spots.append((x / S, y / S, land.z(x, y) / S))
 KW.people(spots, PW.people_scale(1.5), seed=1535245)
 KW.build({'dark': SHADE}, 'pyPeople')
 
 
 def clumps(x, y):
-    return (mnoise.noise(Vector((x * 2.4, y * 2.4, 3.3))) + 0.05) * 7.0
+    return (mnoise.noise(Vector((x * 1.8, y * 1.8, 3.3))) + 0.05) * 7.0          # fewer, bigger clumps
 
 
-wood(land, clumps, kind='broadleaf', size=0.07, density=2.0, cap=170, seed=9, colours=('#3f6b2c', '#4b7832', '#355d27'), gaps=0.1, edge=0.0)
+wood(land, clumps, kind='broadleaf', size=0.085, density=2.0, cap=150, seed=9, colours=('#3f6b2c', '#4b7832', '#355d27'), gaps=0.1, edge=0.0)
 grass_drifts(land, None, size=0.024, cap=160, seed=21, colours=('#94954c', '#a5a35a', '#7f8c44'))
 
 render('pyu-ancient-cities-sri-ksetra')

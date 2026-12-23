@@ -57,7 +57,7 @@ def base(x, y):
     s, d = st(x, y)
     e = d - shore(s)
     if e < 0.0:                                                           # the floor shelving down, then up to just under the water at the rim
-        deep = (SEABED - 0.003) * smooth(-e / 0.3) * (1.0 - smooth((math.hypot(x, y) - (PLINTH_R - 0.16)) / 0.15))
+        deep = (SEABED - 0.003) * smooth(-e / 0.3) * (1.0 - smooth((math.hypot(x, y) - (PLINTH_R - 0.09)) / 0.08))
         return SEA - 0.003 - max(deep, 0.006 * smooth(-e / 0.3))
     head = 0.10 * smooth((abs(s) - 0.9) / 0.5) * smooth(e / 0.45)          # the low green headlands either side of the bay
     if e < 0.065:                                                         # a flat strip of sand, then a short green bank up to the village

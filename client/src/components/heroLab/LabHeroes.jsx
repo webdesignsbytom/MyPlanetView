@@ -509,18 +509,33 @@ function FaintWorld({ top = false }) {
 
 // ---- 27 and 28. 26 with tickets, its world from the top --------------------------------------------
 
-// A slim ticket as the year in travel's share card draws its trips (utils/designLab/shareCardDesigns.js):
-// a burgundy stub with a short word in cream capitals behind a punched perforation, then its words.
-// Cream with navy words, as every card is on the leather (dark mode's): a navy one vanishes on the
-// navy. Its notches show the navy
-const TICKET_NOTCH = 'absolute left-[calc(5.5rem-0.5rem-1px)] size-4 rounded-full border border-atlas-gold-muted bg-(--atlas-night)';
+// A slim ticket, the site's (styles/stubTicket.css stub-ticket-slim): a short word in capitals on its
+// stub behind a punched perforation, then its words. In the site's navy (`look` 'navy'), or the cream
+// its cards take on the leather in dark mode ('cream'); never a burgundy stub (24 Dec 2026, the
+// user's word: "dont like the red"). Built from the tokens here, so it keeps its colour in both modes,
+// as the navy it stands on does. Its notches show the navy
+const TICKET_LOOKS = {
+  navy: {
+    card: 'border-atlas-gold-muted bg-linear-to-b from-(--atlas-raised) to-(--atlas-deep) text-atlas-cream outline-atlas-gold-muted/70',
+    stub: 'border-atlas-gold-muted/80 bg-linear-to-b from-(--atlas-raised) to-transparent text-atlas-gold',
+    name: 'text-atlas-title',
+    small: 'text-atlas-gold',
+  },
+  cream: {
+    card: 'atlas-tokens-cream border-atlas-gold-muted bg-linear-to-br from-(--atlas-paper) to-(--cream-shade) text-atlas-deep outline-atlas-gold-muted/80',
+    stub: 'border-atlas-gold-muted bg-linear-to-b from-atlas-gold/20 to-transparent text-(--cream-gold)',
+    name: 'text-atlas-deep',
+    small: 'text-(--cream-gold)',
+  },
+};
+const TICKET_NOTCH = 'absolute left-[calc(6rem-0.5rem-1px)] size-4 rounded-full border border-atlas-gold-muted bg-(--atlas-night)';
 const TICKET_TILTS = ['-rotate-1', 'rotate-1 sm:translate-x-4', '-rotate-[0.5deg]'];
-const TICKET_SMALL = 'text-2xs font-semibold uppercase tracking-xl text-(--atlas-red)';
+const TICKET_SMALL = 'text-2xs font-semibold uppercase tracking-xl';
 
-function SlimTicket({ stub, tilt = '', children }) {
+function SlimTicket({ stub, look, tilt = '', children }) {
   return (
-    <li className={`relative grid min-h-16 grid-cols-[5.5rem_minmax(0,1fr)] overflow-hidden rounded-xl border border-atlas-gold-muted bg-linear-to-br from-(--atlas-paper) to-(--cream-shade) text-atlas-deep shadow-paper outline-1 outline-offset-[-5px] outline-dashed outline-atlas-gold-muted/70 ${tilt}`}>
-      <span aria-hidden='true' className='grid place-items-center border-r-2 border-dashed border-atlas-gold-muted bg-linear-to-b from-(--atlas-red-top) via-(--atlas-red) to-(--atlas-red-deep) px-2 text-xl font-bold uppercase tracking-wide text-atlas-cream'>
+    <li className={`relative grid min-h-16 grid-cols-[6rem_minmax(0,1fr)] overflow-hidden rounded-xl border shadow-paper outline-1 outline-offset-[-5px] outline-dashed ${look.card} ${tilt}`}>
+      <span aria-hidden='true' className={`grid place-items-center border-r-2 border-dashed px-2 text-lg font-bold uppercase tracking-wider ${look.stub}`}>
         {stub}
       </span>
       <div className='grid content-center justify-items-start gap-1.5 px-4 py-3'>{children}</div>
@@ -537,32 +552,32 @@ const LITTLE_TICKETS = [
   { stub: 'Free', name: 'Free to start', small: 'Nothing to install' },
 ];
 
-function LittleTickets() {
+function LittleTickets({ look }) {
   return (
     <ul className='grid w-full max-w-md gap-3'>
       {LITTLE_TICKETS.map(({ stub, name, small }, i) => (
-        <SlimTicket key={stub} stub={stub} tilt={TICKET_TILTS[i]}>
-          <span className='font-bold leading-snug'>{name}</span>
-          <span className={TICKET_SMALL}>{small}</span>
+        <SlimTicket key={stub} stub={stub} look={look} tilt={TICKET_TILTS[i]}>
+          <span className={`font-bold leading-snug ${look.name}`}>{name}</span>
+          <span className={`${TICKET_SMALL} ${look.small}`}>{small}</span>
         </SlimTicket>
       ))}
     </ul>
   );
 }
 
-// 28's buttons, each on a ticket of its own, the same size (one --btn-size)
-function ButtonTickets() {
+// 28's and 29's buttons, each on a ticket of its own, the same size (one --btn-size)
+function ButtonTickets({ look }) {
   return (
     <ul className='grid w-full max-w-md gap-3'>
-      <SlimTicket stub='Start' tilt={TICKET_TILTS[0]}>
-        <span className={TICKET_SMALL}>Economy class · free</span>
+      <SlimTicket stub='Start' look={look} tilt={TICKET_TILTS[0]}>
+        <span className={`${TICKET_SMALL} ${look.small}`}>Economy class · free</span>
         <Link to={SIGN_UP_PAGE_URL} className='btn-atlas grid grid-flow-col items-center justify-center gap-2 whitespace-nowrap [--btn-size:1.15rem]'>
           {W.cta}
           <FaArrowRight aria-hidden='true' className='text-sm' />
         </Link>
       </SlimTicket>
-      <SlimTicket stub='Tour' tilt={TICKET_TILTS[1]}>
-        <span className={TICKET_SMALL}>What it keeps · how it shares</span>
+      <SlimTicket stub='Tour' look={look} tilt={TICKET_TILTS[1]}>
+        <span className={`${TICKET_SMALL} ${look.small}`}>What it keeps · how it shares</span>
         <Link to={ABOUT_PAGE_URL} className='btn-paper grid place-items-center whitespace-nowrap [--btn-size:1.15rem]'>
           {W.second}
         </Link>
@@ -571,18 +586,18 @@ function ButtonTickets() {
   );
 }
 
-function CollageAtlasHero({ headingId, tickets = null }) {
+function CollageAtlasHero({ headingId, tickets = null, look = 'navy' }) {
   return (
     <section aria-labelledby={headingId} className='relative grid grid-cols-[minmax(0,1fr)] items-center gap-12 py-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]'>
       <FaintWorld top={Boolean(tickets)} />
       <div className='relative grid'>
         {tickets === 'little' ? (
           <Words headingId={headingId} size='side' lede={false}>
-            <LittleTickets />
+            <LittleTickets look={TICKET_LOOKS[look]} />
           </Words>
         ) : tickets === 'buttons' ? (
           <Words headingId={headingId} size='side' buttons={false}>
-            <ButtonTickets />
+            <ButtonTickets look={TICKET_LOOKS[look]} />
           </Words>
         ) : (
           <Words headingId={headingId} size='side' />
@@ -599,9 +614,15 @@ function CollageAtlasHero({ headingId, tickets = null }) {
         <Stamp navy id={`${headingId}-jp`} code='JP' rotate={-6} className='left-[38%] top-[-8%] w-[21%]' />
         <Stamp navy id={`${headingId}-th`} stamp={CHIANG_MAI} rotate={8} className='right-[-6%] top-[40%] w-[17%]' />
         {/* Pressed on the photos and the map: in their own colours */}
-        <Postmark id={`${headingId}-picture`} top='PICTURE' bottom='YOUR TRAVEL' middle='globe' className={`${ON_PHOTO} postmark-red right-[3%] top-[17%] w-[15%] rotate-12`} />
+        <Postmark id={`${headingId}-picture`} top='PICTURE' bottom='YOUR TRAVEL' middle='globe' className={`${ON_PHOTO} postmark-red rotate-12 ${tickets ? 'right-[-1%] top-[22%] w-[14%]' : 'right-[3%] top-[17%] w-[15%]'}`} />
         <Postmark id={`${headingId}-stories`} top='TRAVEL' bottom='STORIES' middle='compass' waves='left' className={`${ON_PHOTO} postmark-blue left-[12%] top-[36%] w-[22%] -rotate-6`} />
-        <CountryStamp id={`${headingId}-cusco`} stamp={CUSCO} ink='green' rotate={-8} className={`${ON_PHOTO} bottom-[-5%] left-[-4%] w-[20%]`} />
+        {/* 26's Cusco hangs off Machu Picchu onto the navy, where its green is lost; 27's and 28's
+            sit on its print's far corner and the map's sea */}
+        {tickets ? (
+          <CountryStamp id={`${headingId}-cusco`} stamp={CUSCO} ink='orange' rotate={8} className={`${ON_PHOTO} left-[27%] top-[57%] w-[17%]`} />
+        ) : (
+          <CountryStamp id={`${headingId}-cusco`} stamp={CUSCO} ink='green' rotate={-8} className={`${ON_PHOTO} bottom-[-5%] left-[-4%] w-[20%]`} />
+        )}
         <CountryStamp id={`${headingId}-kyoto`} stamp={KYOTO} ink='deep' rotate={6} className={`${ON_PHOTO} left-[52%] top-[34%] w-[17%]`} />
       </div>
     </section>
@@ -899,6 +920,7 @@ const LAB_HEROES = {
   'collage-atlas': CollageAtlasHero,
   'collage-tickets': (props) => <CollageAtlasHero {...props} tickets='little' />,
   'collage-buttons': (props) => <CollageAtlasHero {...props} tickets='buttons' />,
+  'collage-buttons-cream': (props) => <CollageAtlasHero {...props} tickets='buttons' look='cream' />,
 };
 
 /**

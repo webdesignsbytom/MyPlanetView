@@ -19,9 +19,9 @@ from mathutils import Quaternion
 setup(base=False)
 PL = Plan(0.075)
 S = PL.S
-PIT = (0.0, -0.5, 0.74, 0.33, 0.05)                   # the excavation: middle, half length, half width and depth, tile units
+PIT = (0.0, -0.5, 0.86, 0.4, 0.05)                    # the excavation: middle, half length, half width and depth, tile units
 CLIFF = [(-1.3, 0.52), (-0.7, 0.3), (-0.05, 0.24), (0.6, 0.3), (1.2, 0.5)]   # the Morro's foot, left to right: its face looks to the camera
-HEAPS = [(-0.78, -1.0, 0.2, 0.07), (1.02, -0.42, 0.17, 0.06)]                # the spoil heaps: middle, radius and height, tile units
+HEAPS = [(-1.1, -0.5, 0.16, 0.07), (1.1, -0.35, 0.15, 0.06)]                  # the spoil heaps: middle, radius and height, tile units
 
 
 def ease(t):
@@ -41,7 +41,7 @@ def ground(x, y):
     z = 0.005 * math.sin(3.1 * x + 1.3 * y) * math.cos(2.3 * y - 0.7 * x)
     for hx, hy, hr, hh in HEAPS:
         z += hh * math.exp(-(math.hypot(x - hx, y - hy) / hr) ** 2 * 2.2)
-    return z - PIT[4] * (1.0 - ease((pit_edge(x, y) + 0.05) / 0.05))
+    return z - PIT[4] * (1.0 - ease((pit_edge(x, y) + 0.022) / 0.022))
 
 
 # ------------------------------------------------------------------ materials
@@ -58,7 +58,7 @@ SIEVE = material('chSieve', '#6f6c66', 0.5, metallic=0.4)
 BUCKET = material('chBucket', '#2f3a44', 0.5)
 
 # ------------------------------------------------------------------ the ground: the desert, the Morro's cliff, the pit
-land = Land(base=ground, grass=('#d2b689', '#d9bf93'), earth='#b4956d', cut='#a5875f')
+land = Land(base=ground, grass=('#d4b88b', '#c9ab7d'), earth='#a3825a', cut='#a5875f')
 cliff(land, CLIFF, height=0.4, seed=17, colours=('#9b8a74', '#a3917b', '#93826d', '#a08e78'), talus='#a8977f', fade=0.3, back=None)
 land.build()
 K = Kit(PL)
@@ -110,8 +110,8 @@ def mummy(x0, y0, a, s, skin):
 
 
 px, py = PIT[:2]
-ROWS = [((px - 0.42, py + 0.15), 0.0, 1.9, BLACK), ((px, py + 0.15), math.pi, 1.2, BLACK), ((px + 0.42, py + 0.15), 0.0, 1.9, RED),
-        ((px - 0.42, py - 0.15), math.pi, 1.9, RED), ((px, py - 0.15), 0.0, 1.9, BLACK), ((px + 0.42, py - 0.15), math.pi, 1.9, BLACK)]
+ROWS = [((px - 0.5, py + 0.18), 0.0, 2.6, BLACK), ((px, py + 0.18), math.pi, 1.6, BLACK), ((px + 0.5, py + 0.18), 0.0, 2.6, RED),
+        ((px - 0.5, py - 0.18), math.pi, 2.6, RED), ((px, py - 0.18), 0.0, 2.6, BLACK), ((px + 0.5, py - 0.18), math.pi, 2.6, BLACK)]
 for (x, y), a, s, skin in ROWS:
     mummy(x / S, y / S, a, s, skin)
 
@@ -130,7 +130,7 @@ def bucket(k, x, y):
     cylinder(f'chBucket{k}', BUCKET, 0.35 * S, 0.7 * S, PL.p(x, y, gz(x, y, 0.4) - 0.05), segs=24, r2=0.42 * S)
 
 
-TX, TY, TW, TD = 0.6 / S, -0.98 / S, 2.6, 2.0                        # its middle, metres, and its half width and depth
+TX, TY, TW, TD = 0.55 / S, -1.07 / S, 2.2, 1.6                       # its middle, metres, and its half width and depth
 tz = gz(TX, TY, TW)
 for sx in (-1.0, 1.0):
     for sy in (-1.0, 1.0):
@@ -140,10 +140,10 @@ K.box('table', TX - 1.9, TY - 0.8, TX + 0.6, TY + 0.8, tz + 1.25, tz + 1.37)
 for lx in (-1.8, 0.5):
     for ly in (-0.7, 0.7):
         K.box('table', TX + lx - 0.06, TY + ly - 0.06, TX + lx + 0.06, TY + ly + 0.06, tz - 0.3, tz + 1.25)
-sieve(TX + 1.7, TY + 0.2, tz)
-FX, FY = -0.12 / S, -1.04 / S                                        # a second sieve out in the open before the pit
+sieve(TX + 1.5, TY + 0.2, tz)
+FX, FY = -0.3 / S, -1.17 / S                                          # a second sieve out in the open before the pit
 sieve(FX, FY, gz(FX, FY, 1.0))
-for k, (bx, by) in enumerate(((TX - 1.2, TY - 1.5), (TX - 0.4, TY - 1.6), (TX + 1.5, TY - 1.2), (FX - 1.3, FY - 0.3), (FX + 1.2, FY - 0.6))):
+for k, (bx, by) in enumerate(((TX - 1.2, TY - 1.3), (TX - 0.4, TY - 1.4), (TX + 1.4, TY - 1.1), (FX - 1.3, FY - 0.3), (FX + 1.2, FY - 0.5))):
     bucket(k, bx, by)
 K.build({'reed': REED, 'slit': SLIT, 'pole': POLE, 'tarp': TARP, 'table': TABLE, 'sieve': SIEVE}, 'ch')
 
@@ -160,7 +160,7 @@ for mat_, els in BODIES.items():
     bpy.context.collection.objects.link(bpy.data.objects.new(f'{mat_.name}Body', mb))
 
 # ------------------------------------------------------------------ the archaeologists: in the pit between the rows, on its edges, at the finds table
-DIG = [(px - 0.64, py), (px + 0.64, py + 0.1), (px + 0.21, py), (0.3, -0.06), (-0.92, -0.5), (0.54, -0.86), (0.73, -0.88), (-0.12, -0.96)]
+DIG = [(px - 0.78, py + 0.05), (px + 0.78, py - 0.1), (px + 0.25, py), (0.3, -0.06), (-0.85, -0.98), (0.5, -0.97), (0.66, -0.98), (-0.3, -1.1)]
 SPOTS = [(x / S, y / S, gz(x / S, y / S)) for x, y in DIG]
 K.people(SPOTS, PL.people_scale(1.5), seed=1983)
 render('chinchorro-settlements-and-mummies')
