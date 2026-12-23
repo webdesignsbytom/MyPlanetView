@@ -324,15 +324,15 @@ KC.relief('rustic', PX0, PF, 0.0, -1.0, -0.05, 0.15, [(0.0, -0.2), (PX1 - PX0, -
 for z0, z1, out in ((4.8, 5.2, 0.3), (9.3, 9.6, 0.2), (16.6, 17.4, 0.55)):
     KC.relief('palTrim', PX0, PF, 0.0, -1.0, -0.05, out, [(-0.2, z0), (PX1 - PX0 + 0.2, z0), (PX1 - PX0 + 0.2, z1), (-0.2, z1)])
 for x0, x1 in PAVILIONS:
-    KC.box('palace', x0, PF - 1.2, x1, PF, -0.2, 19.6)
+    KC.box('palace', x0, PF - 1.2, x1, PB, -0.2, 19.6)
     KC.relief('rustic', x0, PF - 1.2, 0.0, -1.0, -0.05, 0.18, [(0.0, -0.2), (x1 - x0, -0.2), (x1 - x0, 5.0), (0.0, 5.0)])
     KC.relief('palTrim', x0, PF - 1.2, 0.0, -1.0, -0.05, 0.5, [(-0.2, 19.0), (x1 - x0 + 0.2, 19.0), (x1 - x0 + 0.2, 19.8), (-0.2, 19.8)])
     KC.pilasters(x0 + 0.5, PF - 1.2, x1 - 0.5, PF - 1.2, max(2, round((x1 - x0) / 3.6)), 5.2, 17.0, w=0.8, out=0.3, role='palTrim')
     KC.hip('tileP', x0, PF - 1.2, x1, PB, 19.8, 6.5, over=0.5)
-KC.pediment(-32.0, PF - 1.2, -19.0, PF - 1.2, 19.8, 3.2, out=0.6, role='palTrim', fill='palace')
-KC.opening('palTrim', -25.5, PF - 1.2, 0.0, 4.6, 5.6, 0.0, -1.0, 'round', 0.3)
-KC.opening('shade', -25.5, PF - 1.2, 0.0, 3.6, 5.0, 0.0, -1.0, 'round', 0.4)
-wings = ((-61.0, -32.0), (-19.0, 13.0))
+KC.pediment(-55.0, PF - 1.2, -42.0, PF - 1.2, 19.8, 3.2, out=0.6, role='palTrim', fill='palace')
+KC.opening('palTrim', GATE, PF - 1.2, 0.0, 4.6, 5.6, 0.0, -1.0, 'round', 0.3)
+KC.opening('shade', GATE, PF - 1.2, 0.0, 3.6, 5.0, 0.0, -1.0, 'round', 0.4)
+wings = ((-69.0, -55.0), (-42.0, -31.0))
 for x0, x1 in wings:
     KC.hip('tileP', x0 - 0.3, PF, x1 + 0.3, PB, 17.3, 6.0, over=0.5)
     for k in range(1, round((x1 - x0) / 10.8)):
@@ -346,7 +346,7 @@ for x0, x1 in PAVILIONS + wings:
     for k in range(n):
         bays.append((x0 + (x1 - x0) * (k + 0.5) / n, face, (x0, x1) in PAVILIONS))
 for k, (x, face, pav) in enumerate(bays):
-    if pav and abs(x + 25.5) < 3.0:
+    if pav and abs(x - GATE) < 3.0:
         continue
     KC.opening('palTrim', x, face, 1.0, 1.8, 3.0, 0.0, -1.0, 'round', 0.2)
     KC.opening('glass', x, face, 1.15, 1.35, 2.6, 0.0, -1.0, 'round', 0.3)
@@ -360,13 +360,27 @@ for k, (x, face, pav) in enumerate(bays):
         KC.window(x, face, 17.6, 1.0, 1.0, 0.0, -1.0, 'rect', frame='palTrim', glass='glass', sill=False, bars=False, depth=0.22)
     elif k % 3 == 1:
         KC.dormer(x, PF + 1.7, 18.4, 1.3, 1.5, 0.0, -1.0, wall='palTrim', roof='tileP', glass='glass', out=0.9)
-for x in (-50.0, -40.0, -6.0, 4.0):
+for x in (-65.0, -59.0, -38.0):
     KC.chimney(x, PB - 2.5, 17.0, 8.2, 1.0, 'palace', 'palTrim')
+# the palace's west end, seen across the slope: its rusticated base, bands and three bays of windows
+KC.relief('rustic', PX0, PB, -1.0, 0.0, -0.05, 0.18, [(0.0, -0.2), (PB - PF + 1.2, -0.2), (PB - PF + 1.2, 5.0), (0.0, 5.0)])
+KC.relief('palTrim', PX0, PB, -1.0, 0.0, -0.05, 0.5, [(-0.2, 19.0), (PB - PF + 1.4, 19.0), (PB - PF + 1.4, 19.8), (-0.2, 19.8)])
+for y in (-6.6, -2.6, 1.4):
+    KC.opening('palTrim', PX0, y, 1.0, 1.8, 3.0, -1.0, 0.0, 'round', 0.2)
+    KC.opening('glass', PX0, y, 1.15, 1.35, 2.6, -1.0, 0.0, 'round', 0.3)
+    KC.window(PX0, y, 5.8, 1.4, 2.8, -1.0, 0.0, 'rect', frame='palTrim', glass='glass', sill=True, hood='cornice', bars=True, depth=0.24)
+    KC.window(PX0, y, 10.2, 1.3, 2.3, -1.0, 0.0, 'rect', frame='palTrim', glass='glass', sill=True, bars=True, depth=0.24)
+    KC.window(PX0, y, 14.3, 1.2, 1.4, -1.0, 0.0, 'rect', frame='palTrim', glass='glass', sill=False, bars=False, depth=0.24)
+    KC.window(PX0, y, 17.6, 1.0, 1.0, -1.0, 0.0, 'rect', frame='palTrim', glass='glass', sill=False, bars=False, depth=0.22)
 
 # the Old Royal Palace: the Vladislav Hall's great windows under its steep roof
 OX0, OX1, OF, OB = 24.0, 48.0, -8.0, 10.0
 KC.box('ochre', OX0, OF, OX1, OB, -0.2, 22.0)
-KC.prism_x('tileD', OX0 - 0.4, OX1 + 0.4, [(OF - 0.6, 21.9), (OB + 0.6, 21.9), ((OF + OB) / 2, 33.5)])
+gabled(KC, 'ochre', 'tileD', OX0, OX1, OF, OB, 22.0, 11.5, 0.6)
+KC.window(OX0, (OF + OB) / 2, 25.0, 1.4, 2.6, -1.0, 0.0, 'round', frame='palTrim', glass='glass', sill=True, bars=False, depth=0.26)
+for y in (-4.0, 1.0, 6.0):
+    KC.window(OX0, y, 6.6, 1.1, 1.9, -1.0, 0.0, 'rect', frame='palTrim', glass='glass', sill=True, bars=True, depth=0.24)
+    KC.window(OX0, y, 13.0, 1.6, 3.2, -1.0, 0.0, 'rect', frame='palTrim', glass='glass', sill=True, bars=True, depth=0.24)
 KC.relief('palTrim', OX0, OF, 0.0, -1.0, -0.05, 0.3, [(-0.2, 21.4), (OX1 - OX0 + 0.2, 21.4), (OX1 - OX0 + 0.2, 22.1), (-0.2, 22.1)])
 KC.relief('rustic', OX0, OF, 0.0, -1.0, -0.05, 0.25, [(0.0, 10.6), (OX1 - OX0, 10.6), (OX1 - OX0, 11.2), (0.0, 11.2)])
 for x in (28.0, 32.6, 37.2, 41.8, 46.4):
@@ -374,19 +388,21 @@ for x in (28.0, 32.6, 37.2, 41.8, 46.4):
     KC.opening('glass', x, OF, 12.5, 2.6, 6.0, 0.0, -1.0, 'rect', 0.34)
     KC.opening('palTrim', x, OF, 12.5, 0.25, 6.0, 0.0, -1.0, 'rect', 0.44)
     KC.opening('palTrim', x, OF, 16.0, 2.6, 0.25, 0.0, -1.0, 'rect', 0.44)
-for x in (26.0, 30.3, 34.6, 38.9, 43.2, 47.0):
+for x in (27.0, 31.4, 39.6, 43.8):
     KC.window(x, OF, 2.4, 1.0, 1.6, 0.0, -1.0, 'rect', frame='palTrim', glass='glass', sill=True, bars=True, depth=0.24)
     KC.window(x, OF, 6.6, 1.1, 1.9, 0.0, -1.0, 'rect', frame='palTrim', glass='glass', sill=True, bars=True, depth=0.24)
-for x in (24.4, 36.0, 47.6):
+for x in (25.0, 34.9, 47.5):
     KC.buttress(x, OF, 0.0, -1.0, 1.4, 1.6, 10.0, steps=2, role='wall')
 for x in (30.0, 42.0):
     KC.dormer(x, OF + 2.0, 24.0, 1.6, 1.8, 0.0, -1.0, wall='ochre', roof='tileD', glass='glass', out=1.0)
 
 # ------------------------------------------------------------------ St Vitus: the nave, aisles and choir, their buttresses and flying buttresses
 NA, NB, AS, AN = 23.0, 35.0, 16.0, 42.0                           # nave walls, aisle walls (south, north)
+for x0, x1 in ((-46.0, 3.0), (3.0, 40.0)):
+    KC.prism_x('roof', x0, x1, [(NA - 0.6, 32.9), (NB + 0.6, 32.9), ((NA + NB) / 2, 48.0)])
+KC.prism_x('stone', -47.0, -46.0, [(NA - 0.3, 32.9), (NB + 0.3, 32.9), ((NA + NB) / 2, 47.4)])
 for x0, x1 in ((-46.0, -4.0), (10.0, 40.0)):
     KC.box('stone', x0, NA, x1, NB, -0.2, 33.0)
-    KC.prism_x('roof', x0, x1, [(NA - 0.6, 32.9), (NB + 0.6, 32.9), ((NA + NB) / 2, 48.0)])
     KC.box('stone', x0, AS, x1, NA, -0.2, 14.0)
     KC.box('stone', x0, NB, x1, AN, -0.2, 14.0)
     KC.prism_x('roof', x0, x1, [(AS - 0.6, 13.9), (NA, 13.9), (NA, 20.2)])
@@ -434,17 +450,18 @@ for k in range(1, 4):
 # the transept and the Golden Gate: its three-arched porch and the gold mosaic over it
 TX0, TX1, TS = -4.0, 10.0, 8.0
 KC.box('stone', TX0, TS, TX1, 46.0, -0.2, 33.0)
-KC.prism_y('roof', TS - 0.4, 46.4, [(TX0 - 0.6, 32.9), (TX1 + 0.6, 32.9), (3.0, 47.0)])
-KC.prism_y('stone', TS - 0.2, TS + 0.4, [(TX0, 32.8), (TX1, 32.8), (3.0, 42.5)])
+KC.prism_y('roof', TS + 0.4, 46.4, [(TX0 - 0.6, 32.9), (TX1 + 0.6, 32.9), (3.0, 48.0)])
+KC.prism_y('stone', TS - 0.2, TS + 0.6, [(TX0, 32.8), (TX1, 32.8), (3.0, 47.0)])
+KC.opening('trim', 3.0, TS - 0.2, 35.6, 3.8, 3.8, 0.0, -1.0, 'round', 0.3)
+KC.opening('glass', 3.0, TS - 0.2, 35.9, 3.2, 3.2, 0.0, -1.0, 'round', 0.4)
 KC.box('stone', TX0, TS - 3.6, TX1, TS, -0.2, 9.6)
 KC.relief('trim', 3.0, TS - 3.6, 0.0, -1.0, -0.05, 0.35, [(-7.2, 9.2), (7.2, 9.2), (7.2, 9.9), (-7.2, 9.9)])
 for x in (-0.6, 3.0, 6.6):
     KC.opening('trim', x, TS - 3.6, 0.0, 3.2, 7.8, 0.0, -1.0, 'pointed', 0.3)
     KC.opening('shade', x, TS - 3.6, 0.0, 2.6, 7.3, 0.0, -1.0, 'pointed', 0.4)
-KC.relief('gold', 3.0, TS - 0.2, 0.0, -1.0, -0.1, 0.25, [(-6.4, 10.3), (6.4, 10.3), (6.4, 17.6), (-6.4, 17.6)])
-KC.relief('mosaic', 3.0, TS - 0.2, 0.0, -1.0, 0.25, 0.32, [(-5.9, 10.7), (5.9, 10.7), (5.9, 17.2), (-5.9, 17.2)])
-KC.gothic_window(3.0, TS - 0.2, 19.2, 6.0, 12.5, 0.0, -1.0, lights=4, frame='trim', glass='glass')
-KC.relief('trim', 3.0, TS - 0.2, 0.0, -1.0, 0.0, 0.3, [(-6.8, 33.0), (6.8, 33.0), (0.0, 42.0)])
+KC.relief('gold', 3.0, TS, 0.0, -1.0, -0.1, 0.35, [(-6.4, 10.3), (6.4, 10.3), (6.4, 17.6), (-6.4, 17.6)])
+KC.relief('mosaic', 3.0, TS, 0.0, -1.0, 0.35, 0.42, [(-5.9, 10.7), (5.9, 10.7), (5.9, 17.2), (-5.9, 17.2)])
+KC.gothic_window(3.0, TS, 19.2, 6.0, 12.5, 0.0, -1.0, lights=4, frame='trim', glass='glass')
 for x in (TX0, TX1):
     KC.buttress(x, TS, 0.0, -1.0, 1.8, 2.4, 30.0, steps=3, role='stone')
     KC.pinnacle(x, TS - 0.4, 30.0, 9.0, 1.5, 'stone', 'trim')

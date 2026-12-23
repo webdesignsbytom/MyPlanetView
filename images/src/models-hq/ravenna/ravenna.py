@@ -1,275 +1,453 @@
-# Ravenna's Basilica of San Vitale in the high-quality look (hq.py), laid out in metres: the brick octagon
-# in its two stages (the ambulatory under its lean-to roof, buttressed at every corner, two tiers of arched
-# windows on each face; the drum above with a great window in each face, divided by little marble
-# columns, and its low tiled roof); the presbytery and polygonal apse to the east between their two small
-# chapels; the narthex set askew against the octagon's western corner, as it is, with its two round stair
-# towers, the taller one the bell tower; and on the lawn to the north-west the little cross-shaped
-# Mausoleum of Galla Placidia under its square tower. Gravel paths, cypresses, umbrella pines and people.
+# The Basilica of San Vitale, Ravenna, in the high-quality look (hq.py, parts.py), laid out in metres (u east,
+# v north). In the middle the brick octagon: its ambulatory wall on two storeys of round-arched windows between
+# flat buttresses and pilaster strips, under a lean-to roof of red tiles, and the octagonal drum rising out of
+# it with a great three-light window on every side under its low tiled roof. On the west the narthex set askew
+# to the octagon, its round-arched doorway and windows, the two round stair towers at its ends, the northern
+# one raised as the bell tower; on the east the presbytery and its polygonal apse between two round chapels.
+# Brick laid in long Roman courses, its tone varying from wall to wall and patch to patch. To the north the
+# little cross of the Mausoleum of Galla Placidia with its square tower and blind arches; to the south the
+# Benedictine cloister of the National Museum round its garden court. Gravel paths, a paved forecourt with
+# box-hedged lawns, umbrella pines and ragged cypresses, and visitors everywhere.
 # Run: blender -b --factory-startup -P ravenna.py -- ravenna-1024.png 1024 ravenna.blend [samples]
-import os, sys
+import os, sys, random
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
+from parts import *
 
-setup()
+setup(base=False)
 rng = random.Random(547)
-S = 0.029               # metres to the tile's units
-M['brickR'] = cavity(ashlar('ravennaBrick', '#a37553', '#cdb99a', '#93684a', 0.9, 0.32, S, rough=0.85), 0.02, 0.42)
-M['brickDarkR'] = cavity(material('ravennaBrickDark', '#7a4f37', 0.8, vary='#6c452f', vary_scale=40, bump=0.1, bump_scale=300), 0.02, 0.5)
-M['roofR'] = cavity(banded(material('ravennaRoof', '#bb5e3a', 0.7, vary='#a65033', vary_scale=14, bump=0.12, bump_scale=200), 'Z', 430.0, strength=0.35), 0.02, 0.5)
-M['marbleR'] = cavity(material('ravennaMarble', '#ece6da', 0.45, vary='#ddd5c6', vary_scale=40), 0.01, 0.6)
-M['gravelR'] = material('ravennaGravel', '#d9cdb3', 0.9, vary='#cbbd9f', vary_scale=40, bump=0.15, bump_scale=500)
-M['cypressR'] = material('ravennaCypress', '#3b5d33', 0.85, vary='#31512b', vary_scale=14, bump=0.35, bump_scale=110)
-M['pineR'] = material('ravennaPine', '#4f7a3a', 0.85, vary='#446d33', vary_scale=14, bump=0.35, bump_scale=90)
-M['alabaster'] = material('ravennaAlabaster', '#d9b57a', 0.4, vary='#c99f62', vary_scale=60)
-
-C8 = math.cos(math.pi / 8)
+PL = Plan(0.034, origin=(0.0, 0.0))
+S = PL.S
+K = Kit(PL)
 
 
-def P(x, y, z):
-    return Vector((x * S, y * S, G + z * S))
+def xy(s, d):
+    return s * 0.848 + d * 0.53, -s * 0.53 + d * 0.848
 
 
-def cubes(bm, c, size, rot=0.0):
-    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(c) @ Matrix.Rotation(rot, 4, 'Z') @ Matrix.Diagonal((size[0], size[1], size[2], 1)))
+A = math.radians(60.0)                                                # east points back and to the right, the narthex faces the camera
+CA, SA = math.cos(A), math.sin(A)
 
 
-def octo(name, mat, cx, cy, profile, z0, segs=8, smooth=False):
-    """An octagonal solid with its faces (not its corners) turned to the axes: profile of (apothem, height)."""
-    prof = [(a / C8 * S, h * S) for a, h in profile]
-    return lathe(name, mat, prof, (0.0, 0.0, G + z0 * S), segs=segs, smooth=smooth,
-                 matrix=Matrix.Translation((cx * S, cy * S, 0.0)) @ Matrix.Rotation(math.pi / 8, 4, 'Z'))
+def P2(u, v):
+    return xy(u * CA - v * SA, u * SA + v * CA)
 
 
-def round_tower(name, cx, cy, r, h, z0=-0.3):
-    lathe(name, M['brickR'], [(r * S, 0.0), (r * S, (h - z0) * S)], (cx * S, cy * S, G + z0 * S), segs=24)
+def N2(nu, nv):
+    return xy(nu * CA - nv * SA, nu * SA + nv * CA)
 
 
-BEFORE = set(bpy.data.objects)
-# ------------------------------------------------------------------ San Vitale's octagon
-A1, H1 = 17.5, 14.0             # the ambulatory: apothem and eaves
-A2, H2 = 10.5, 26.0             # the drum
-octo('ambulatory', M['brickR'], 0, 0, [(A1, 0.0), (A1, H1 + 0.3)], -0.3)
-octo('ambCornice', M['brickDarkR'], 0, 0, [(A1 + 0.35, 0.0), (A1 + 0.35, 0.8)], H1 - 0.9)
-octo('ambCourse', M['brickDarkR'], 0, 0, [(A1 + 0.14, 0.0), (A1 + 0.14, 0.4)], 7.2)
-octo('ambPlinth', M['brickDarkR'], 0, 0, [(A1 + 0.2, 0.0), (A1 + 0.2, 1.1)], -0.3)
-octo('ambRoof', M['roofR'], 0, 0, [(A1 + 0.75, 0.0), (A1 + 0.75, 0.25), (A2, 4.0), (0.0, 4.0)], H1 - 0.1)
-octo('drum', M['brickR'], 0, 0, [(A2, 0.0), (A2, H2 - H1 + 0.5)], H1 - 0.5)
-octo('drumCornice', M['brickDarkR'], 0, 0, [(A2 + 0.35, 0.0), (A2 + 0.35, 0.8)], H2 - 0.9)
-octo('drumCourse', M['brickDarkR'], 0, 0, [(A2 + 0.12, 0.0), (A2 + 0.12, 0.35)], H1 + 4.4)
-octo('drumRoof', M['roofR'], 0, 0, [(A2 + 0.7, 0.0), (A2 + 0.7, 0.25), (0.5, 3.9), (0.0, 4.0)], H2 - 0.1)
-BUT = bmesh.new()
-for k in range(8):                                      # buttresses at the corners, pilaster strips on the faces
-    a = math.pi / 8 + k * math.pi / 4
-    for r0, z0, z1, w, d in ((A1 / C8, -0.3, H1 - 0.9, 1.9, 1.3), (A2 / C8, H1 + 2.5, H2 - 0.9, 1.3, 0.9)):
-        cubes(BUT, P(r0 * math.cos(a), r0 * math.sin(a), (z0 + z1) / 2), (d * S, w * S, (z1 - z0) * S), a)
-OWIN, DWIN, MULL = [], [], bmesh.new()
+def local(x, y):
+    s, d = x * 0.848 - y * 0.53, x * 0.53 + y * 0.848
+    return s * CA + d * SA, -s * SA + d * CA
+
+
+def sd(s, d):
+    """A point given straight in the camera's frame (s across, d away), as (u, v)."""
+    return s * CA + d * SA, -s * SA + d * CA
+
+
+def inside(u, v, margin):
+    return math.hypot(*P2(u, v)) < PL.reach - margin
+
+
+FRAME = math.atan2(N2(1.0, 0.0)[1], N2(1.0, 0.0)[0])                 # the u axis's angle on the tile
+
+# ------------------------------------------------------------------ materials: brick in long courses, a different batch on each part
+M['rvBrick'] = cavity(ashlar('rvBrick', '#a8714f', '#8f5f43', '#946347', 1.5, 0.3, S, rough=0.86), 0.02, 0.45)
+M['rvBrick2'] = cavity(ashlar('rvBrick2', '#b47f5b', '#98694c', '#a36f4f', 1.4, 0.28, S, rough=0.86), 0.02, 0.45)
+M['rvBrick3'] = cavity(ashlar('rvBrick3', '#9a6447', '#80533b', '#8c5b40', 1.5, 0.3, S, rough=0.86), 0.02, 0.45)
+M['rvTrim'] = cavity(material('rvTrim', '#8a573d', 0.85, vary='#7b4d36', vary_scale=1.0 / (1.5 * S), bump=0.2, bump_scale=1.0 / (0.1 * S)), 0.02, 0.5)
+M['rvTile'] = material('rvTile', '#b55e3a', 0.8, vary='#9e5133', vary_scale=1.0 / (1.8 * S), bump=0.4, bump_scale=1.0 / (0.12 * S))
+M['rvTile2'] = material('rvTile2', '#a65639', 0.8, vary='#bf6a44', vary_scale=1.0 / (1.2 * S), bump=0.4, bump_scale=1.0 / (0.12 * S))
+M['rvStone'] = material('rvStone', '#ddd4c4', 0.7, vary='#cfc5b3', vary_scale=1.0 / (0.8 * S))
+M['rvGlass'] = material('rvGlass', '#3b3e42', 0.35)
+M['rvAlab'] = material('rvAlab', '#d4ab6c', 0.45, vary='#c49758', vary_scale=1.0 / (0.3 * S))
+M['rvDark'] = material('rvDark', '#2c2826', 0.9)
+M['rvDoor'] = material('rvDoor', '#5a3b26', 0.7, vary='#4b311f', vary_scale=1.0 / (0.3 * S))
+M['rvPlaster'] = material('rvPlaster', '#e0c48f', 0.85, vary='#d5b67f', vary_scale=1.0 / (2.5 * S), bump=0.12, bump_scale=1.0 / (0.25 * S))
+M['rvGrass'] = material('rvGrass', '#6e9a44', 0.9, vary='#5d8a3a', vary_scale=1.0 / (2.5 * S), bump=0.6, bump_scale=1.0 / (0.08 * S))
+M['rvCourt'] = material('rvCourt', '#79a64b', 0.9, vary='#6a963f', vary_scale=1.0 / (1.5 * S), bump=0.6, bump_scale=1.0 / (0.08 * S))
+M['rvGravel'] = material('rvGravel', '#d6c7a6', 0.95, vary='#c8b796', vary_scale=1.0 / (1.2 * S), bump=0.3, bump_scale=1.0 / (0.05 * S))
+M['rvPave'] = rubble('rvPave', '#c9bca4', '#a89a82', 1.1, 0.8, S, vary='#bdb097')
+M['rvCut'] = material('rvCut', '#8a7258', 0.95, vary='#7c654d', vary_scale=1.0 / (1.0 * S))
+M['rvPine'] = material('rvPine', '#4b7537', 0.85, vary='#3f6630', vary_scale=1.0 / (2.0 * S), bump=0.5, bump_scale=1.0 / (0.3 * S))
+M['rvCypress'] = material('rvCypress', '#2f5530', 0.9, vary='#284a29', vary_scale=1.0 / (1.0 * S), bump=0.6, bump_scale=1.0 / (0.2 * S))
+M['rvHedge'] = material('rvHedge', '#3d6b30', 0.9, vary='#355f2a', vary_scale=1.0 / (0.8 * S), bump=0.5, bump_scale=1.0 / (0.15 * S))
+M['rvTrunk'] = material('rvTrunk', '#6e4b38', 0.85, vary='#5d3f2f', vary_scale=1.0 / (0.4 * S))
+M['rvIron'] = material('rvIron', '#2c2c2a', 0.5, metallic=0.6)
+M['rvLampGlass'] = material('rvLampGlass', '#f1e8c8', 0.4)
+M['rvWood'] = material('rvWood', '#6b4a2f', 0.75)
+
+# ------------------------------------------------------------------ the plan
+RO, RD = 18.5, 9.6                                                    # the octagon's and the drum's corners from the middle
+FLAT = RO * math.cos(math.pi / 8)
+NA = math.radians(202.5)                                              # the narthex stands off the octagon's west-south-west corner
+NB_U, NB_V = math.cos(NA), math.sin(NA)                               # its outward normal
+NA_U, NA_V = -NB_V, NB_U                                              # along it, to the south
+NC = (21.6 * NB_U, 21.6 * NB_V)
+NL, NW = 15.0, 3.25
+GP = (-8.0, 31.0)                                                     # the Mausoleum of Galla Placidia
+CL = (-2.0, 18.0, -37.0, -21.0)                                       # the cloister
+CD = 4.5
+
+
+def nf(a, b):
+    """A point in the narthex's frame: a along it (south), b out from it."""
+    return NC[0] + a * NA_U + b * NB_U, NC[1] + a * NA_V + b * NB_V
+
+
+def nloc(u, v):
+    du, dv = u - NC[0], v - NC[1]
+    return du * NA_U + dv * NA_V, du * NB_U + dv * NB_V
+
+
+def seg_dist(p, a, b):
+    ax, ay = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * ax + (p[1] - a[1]) * ay) / (ax * ax + ay * ay)))
+    return math.hypot(p[0] - a[0] - t * ax, p[1] - a[1] - t * ay)
+
+
+PATHS = [[nf(0.0, 9.0), nf(0.0, 40.0)],                               # from the forecourt out to the street
+         [nf(-19.0, 6.0), (-20.0, 19.0), (-8.0, 23.0)],               # to Galla Placidia
+         [(-8.0, 23.0), (6.0, 24.0), (18.0, 18.5), (27.0, 12.5)],      # round the north side
+         [nf(17.0, 4.0), (-4.0, -19.3), (24.0, -19.3), (31.0, -14.0)]]  # along the south side past the cloister
+
+
+def on_path(u, v, w=1.7):
+    return any(seg_dist((u, v), a, b) < w for line in PATHS for a, b in zip(line, line[1:]))
+
+
+def forecourt(u, v):
+    a, b = nloc(u, v)
+    return abs(a) < 19.5 and -NW < b < 9.5
+
+
+def in_cloister(u, v, grow=0.0):
+    return CL[0] - grow < u < CL[1] + grow and CL[2] - grow < v < CL[3] + grow
+
+
+def court(u, v):
+    return CL[0] + CD < u < CL[1] - CD and CL[2] + CD < v < CL[3] - CD
+
+
+def kind(u, v):
+    if court(u, v):
+        cu, cv = 0.5 * (CL[0] + CL[1]), 0.5 * (CL[2] + CL[3])
+        return 'gravel' if abs(u - cu) < 0.9 or abs(v - cv) < 0.9 or math.hypot(u - cu, v - cv) < 2.2 else 'court'
+    if math.hypot(u, v) < 21.5 or forecourt(u, v) or (14.0 < u < 32.0 and abs(v) < 13.5) or in_cloister(u, v, 1.5):
+        return 'pave'
+    if abs(u - GP[0]) < 8.0 and abs(v - GP[1]) < 9.0:
+        return 'pave'
+    if on_path(u, v):
+        return 'gravel'
+    return 'grass'
+
+
+KINDS = ['grass', 'gravel', 'pave', 'court', 'cut']
+MATS = [M['rvGrass'], M['rvGravel'], M['rvPave'], M['rvCourt'], M['rvCut']]
+ground_tile(lambda x, y: 0.0, MATS, lambda z, nzv, x, y: KINDS.index(kind(*local(x / S, y / S))),
+            rings=220, segs=760, side=lambda z, x, y: KINDS.index('cut'), side_rows=4)
+
+
+# ------------------------------------------------------------------ helpers
+def oct_pts(r, cu=0.0, cv=0.0):
+    return [P2(cu + r * math.cos(math.pi / 8 + k * math.pi / 4), cv + r * math.sin(math.pi / 8 + k * math.pi / 4)) for k in range(8)]
+
+
+def steps(r0, z0, r1, z1, n, lip=0.1):
+    """A roof's slope from (r0, z0) to (r1, z1) in n courses of tiles, each course's foot standing proud."""
+    pts = []
+    for i in range(n):
+        t0, t1 = i / n, (i + 1) / n
+        pts += [(r0 + (r1 - r0) * t0, z0 + (z1 - z0) * t0 + lip), (r0 + (r1 - r0) * t1, z0 + (z1 - z0) * t1)]
+    return pts
+
+
+def ring_roof(name, mat, cu, cv, prof, segs, turn):
+    """A tiled roof turned round (cu, cv): segs sides, its corners turned by `turn` from the u axis."""
+    lathe(name, mat, [(r * S, z * S) for r, z in prof], (0.0, 0.0, 0.0), segs=segs,
+          matrix=Matrix.Translation(PL.p(*P2(cu, cv), 0.0)) @ Matrix.Rotation(FRAME + turn, 4, 'Z'))
+
+
+def gable(role, p, a0, a1, b0, b1, z0, rise, courses, over=0.45):
+    """A tiled gable roof over a box in a frame p(a, b), its ridge along a."""
+    bm = K.bm(role)
+    prof = coursed_profile(b0 - over, b1 + over, z0 - 0.15, 0.5 * (b0 + b1), z0 + rise, courses, lip=0.09)
+    add_prism(bm, [bm.verts.new(PL.p(*P2(*p(a0 - over, b)), z)) for b, z in prof], [bm.verts.new(PL.p(*P2(*p(a1 + over, b)), z)) for b, z in prof])
+
+
+def uv(a, b):
+    return a, b
+
+
+def vu(a, b):
+    return b, a
+
+
+def strip(role, x, y, nx, ny, w, z0, z1, d=0.25):
+    K.relief(role, x, y, nx, ny, -0.1, d, [(-w / 2, z0), (w / 2, z0), (w / 2, z1), (-w / 2, z1)])
+
+
+def round_tower(name, cu, cv, r, h, mat, openings=0):
+    """A round brick stair tower: string courses, slit windows on the camera's side, a belfry stage of
+    arched openings if asked, a low conical roof of tiles in courses."""
+    lathe(f'{name}Body', mat, [(r * S, -0.3 * S), (r * S, h * S)], PL.p(*P2(cu, cv), 0.0), segs=40)
+    for z in [h * t for t in (0.33, 0.62)] + [h - 0.6]:
+        lathe(f'{name}Band{z:.0f}', M['rvTrim'], [((r + 0.18) * S, z * S), ((r + 0.18) * S, (z + 0.45) * S)], PL.p(*P2(cu, cv), 0.0), segs=40)
+    for k in range(7):
+        ang = math.radians(150.0 + k * 20.0) - A                      # spread across the side turned to the camera
+        nu, nv = math.cos(ang), math.sin(ang)
+        x, y = P2(cu + r * nu, cv + r * nv)
+        nx, ny = N2(nu, nv)
+        for z in (h * 0.2, h * 0.47):
+            if k % 3 == 1:
+                K.opening('dark', x, y, z, 0.5, 1.3, nx, ny, 'round', 0.3)
+        if openings and k % 2 == 0:
+            K.opening('dark', x, y, h - 4.6, 1.3, 3.0, nx, ny, 'round', 0.5)
+    ring_roof(f'{name}Roof', M['rvTile'], cu, cv, [(r + 0.4, h - 0.1), (r + 0.4, h + 0.15)] + steps(r + 0.4, h + 0.15, 0.0, h + 3.4, 6, 0.09), 24, 0.0)
+
+
+# ------------------------------------------------------------------ San Vitale: the ambulatory
+K.solid('brick', oct_pts(RO), -0.3, 15.5)
+K.band('trim', oct_pts(RO), -0.3, 0.7, 0.18)
+K.band('trim', oct_pts(RO), 7.6, 8.0, 0.2)                            # the string course between the storeys
+K.band('trim', oct_pts(RO), 14.9, 15.5, 0.35)
 for k in range(8):
-    phi = k * math.pi / 4
-    nx, ny = math.cos(phi), math.sin(phi)
-    tx, ty = -ny, nx
-    for u in (-4.4, 4.4):
-        c = P((A1 + 0.12) * nx + u * tx, (A1 + 0.12) * ny + u * ty, (0.8 + H1 - 0.9) / 2)
-        cubes(BUT, c, (0.25 * S, 0.9 * S, (H1 - 0.9 - 0.8) * S), phi)
-    if k not in (0, 4, 5):                              # the presbytery and the narthex cover these
-        for z, w, h in ((2.0, 2.6, 4.4), (8.2, 3.0, 4.9)):
-            c = P((A1 + 0.05) * nx, (A1 + 0.05) * ny, 0)
-            OWIN.append((c.x, c.y, G + z * S, w * S, h * S, (nx, ny), 'round'))
-    elif k in (4, 5):
-        c = P((A1 + 0.05) * nx, (A1 + 0.05) * ny, 0)
-        OWIN.append((c.x, c.y, G + 8.2 * S, 3.0 * S, 4.9 * S, (nx, ny), 'round'))
-    if k != 0:                                          # the drum's great windows, each divided by two columns
-        c = P((A2 + 0.05) * nx, (A2 + 0.05) * ny, 0)
-        zw, ww, hw = H1 + 5.2, 3.8, 5.4
-        DWIN.append((c.x, c.y, G + zw * S, ww * S, hw * S, (nx, ny), 'round'))
-        for u in (-0.65, 0.65):
-            cc = P((A2 + 0.3) * nx + u * tx, (A2 + 0.3) * ny + u * ty, zw + (hw - ww / 2) / 2)
-            cubes(MULL, cc, (0.3 * S, 0.3 * S, (hw - ww / 2) * S), phi)
-COR = bmesh.new()                                       # the little brick corbels under both cornices
+    ang = math.pi / 8 + k * math.pi / 4
+    x, y = P2(RO * math.cos(ang), RO * math.sin(ang))
+    K.buttress(x, y, *N2(math.cos(ang), math.sin(ang)), 1.8, 1.0, 15.3, steps=1, role='trim2', z0=-0.3)
+    side = k * math.pi / 4                                            # the flat sides face east, north-east, north...
+    if k == 0:
+        continue                                                      # the presbytery stands against the east side
+    nu, nv = math.cos(side), math.sin(side)
+    nx, ny = N2(nu, nv)
+    tu, tv = -nv, nu
+    for off in (-3.6, 3.6):                                           # pilaster strips dividing the side in three
+        strip('trim2', *P2(FLAT * nu + off * tu, FLAT * nv + off * tv), nx, ny, 0.9, 0.7, 14.9, 0.3)
+    x, y = P2(FLAT * nu, FLAT * nv)
+    K.window(x, y, 2.6, 2.6, 4.6, nx, ny, shape='round', frame='trim', glass='glass', sill=True, bars=False, depth=0.45)
+    for off in (-1.55, 0.0, 1.55):
+        K.window(*P2(FLAT * nu + off * tu, FLAT * nv + off * tv), 9.4, 1.15, 3.6, nx, ny, shape='round', frame='trim', glass='glass', sill=False,
+                 bars=False, depth=0.4)
+    K.relief('trim', x, y, nx, ny, -0.1, 0.22, [(u, z + 9.2) for u, z in K.arch_band(5.4, 4.6, 4.7, 4.25, 'round')])
+ring_roof('ambulatoryRoof', M['rvTile2'], 0.0, 0.0, [(RD, 15.1), (RO + 0.6, 15.1), (RO + 0.6, 15.35)] + steps(RO + 0.6, 15.35, RD, 19.3, 8, 0.1), 8, math.pi / 8)
+
+# the drum
+K.solid('brick2', oct_pts(RD), 15.0, 27.5)
+K.band('trim', oct_pts(RD), 26.8, 27.5, 0.35)
+K.band('trim', oct_pts(RD), 19.2, 19.6, 0.15)
+FD = RD * math.cos(math.pi / 8)
 for k in range(8):
-    phi = k * math.pi / 4
-    nx, ny = math.cos(phi), math.sin(phi)
-    tx, ty = -ny, nx
-    for apo, z, step in ((A1, H1 - 1.15, 0.95), (A2, H2 - 1.15, 0.9)):
-        half = apo * math.tan(math.pi / 8) - 1.2
-        m = int(2 * half / step)
-        for j in range(m + 1):
-            u = -half + j * 2 * half / m
-            cubes(COR, P((apo + 0.15) * nx + u * tx, (apo + 0.15) * ny + u * ty, z), (0.4 * S, 0.42 * S, 0.45 * S), phi)
-finish('corbels', COR, M['brickDarkR'], smooth_sides=False)
-finish('buttresses', BUT, M['brickDarkR'], smooth_sides=False)
-finish('mullions', MULL, M['marbleR'], smooth_sides=False)
+    ang = math.pi / 8 + k * math.pi / 4
+    K.buttress(*P2(RD * math.cos(ang), RD * math.sin(ang)), *N2(math.cos(ang), math.sin(ang)), 1.0, 0.5, 7.8, steps=1, role='trim2', z0=19.4)
+    side = k * math.pi / 4
+    nu, nv = math.cos(side), math.sin(side)
+    nx, ny = N2(nu, nv)
+    tu, tv = -nv, nu
+    x, y = P2(FD * nu, FD * nv)
+    K.window(x, y, 20.6, 3.6, 5.0, nx, ny, shape='round', frame='trim', glass='glass', sill=True, bars=False, depth=0.45)
+    for off in (-0.6, 0.6):                                           # the two mullions of its three lights
+        strip('stone', *P2(FD * nu + off * tu, FD * nv + off * tv), nx, ny, 0.22, 20.6, 24.4, 0.1)
+ring_roof('drumRoof', M['rvTile'], 0.0, 0.0, [(RD, 27.1), (RD + 0.6, 27.1), (RD + 0.6, 27.35)] + steps(RD + 0.6, 27.35, 0.0, 31.2, 9, 0.1), 8, math.pi / 8)
 
-# ------------------------------------------------------------------ the presbytery, the apse and its two chapels
-PX0, PX1, PY, PH = A2 - 0.5, 29.0, 6.6, 17.0
-box('presbytery', M['brickR'], P((PX0 + PX1) / 2, 0.0, (PH - 0.3) / 2), ((PX1 - PX0) * S, 2 * PY * S, (PH + 0.3) * S))
-box('presbyCornice', M['brickDarkR'], P((PX0 + PX1) / 2, 0.0, PH - 0.45), ((PX1 - PX0) * S, (2 * PY + 0.7) * S, 0.9 * S))
-gable_roof('presbyRoof', M['roofR'], PX0 * S, (PX1 + 0.4) * S, (-PY - 0.6) * S, (PY + 0.6) * S, G + (PH - 0.05) * S, 3.2 * S, over=0.0, along='x')
-for ny in (-1, 1):
-    for x in (20.5, 25.5):
-        c = P(x, ny * (PY + 0.05), 0)
-        OWIN.append((c.x, c.y, G + 10.2 * S, 2.2 * S, 4.4 * S, (0, ny), 'round'))
-octo('apse', M['brickR'], PX1, 0.0, [(6.2, 0.0), (6.2, 15.3)], -0.3)
-octo('apseCornice', M['brickDarkR'], PX1, 0.0, [(6.55, 0.0), (6.55, 0.8)], 14.2)
-octo('apseRoof', M['roofR'], PX1, 0.0, [(6.9, 0.0), (6.9, 0.25), (0.0, 2.6)], 14.95)
-for phi in (-math.pi / 4, 0.0, math.pi / 4):
-    nx, ny = math.cos(phi), math.sin(phi)
-    c = P(PX1 + 6.25 * nx, 6.25 * ny, 0)
-    OWIN.append((c.x, c.y, G + 6.4 * S, 2.3 * S, 5.0 * S, (nx, ny), 'round'))
-for sy in (-1, 1):
-    cy = sy * 9.6
-    octo(f'chapel{sy}', M['brickR'], 23.2, cy, [(3.1, 0.0), (3.1, 10.3)], -0.3)
-    octo(f'chapelCornice{sy}', M['brickDarkR'], 23.2, cy, [(3.4, 0.0), (3.4, 0.6)], 9.4)
-    octo(f'chapelRoof{sy}', M['roofR'], 23.2, cy, [(3.7, 0.0), (3.7, 0.2), (0.0, 1.9)], 9.95)
-    box(f'sacristy{sy}', M['brickR'], P(17.0, sy * 10.5, 4.3), (6.0 * S, 7.0 * S, 9.2 * S))
-    gable_roof(f'sacristyRoof{sy}', M['roofR'], 13.5 * S, 20.2 * S, sy * 6.8 * S if sy > 0 else -14.2 * S, sy * 14.2 * S if sy > 0 else -6.8 * S, G + 8.85 * S, 1.6 * S, over=0.0, along='x')
-    c = P(23.2, cy + sy * 3.15, 0)
-    OWIN.append((c.x, c.y, G + 4.2 * S, 1.4 * S, 3.0 * S, (0, sy), 'round'))
+# the presbytery, its apse and the round chapels either side
+K.solid('brick', [P2(15.0, -5.5), P2(26.0, -5.5), P2(26.0, 5.5), P2(15.0, 5.5)], -0.3, 17.5)
+K.band('trim', [P2(15.0, -5.5), P2(26.0, -5.5), P2(26.0, 5.5), P2(15.0, 5.5)], 16.9, 17.5, 0.3)
+gable('tile', uv, 15.0, 26.0, -5.5, 5.5, 17.5, 3.0, 8)
+sx, sy = N2(0.0, -1.0)
+for u in (19.0, 23.5):
+    K.window(*P2(u, -5.5), 11.2, 1.6, 3.4, sx, sy, shape='round', frame='trim', glass='glass', sill=True, bars=False)
+APSE = [(26.0, -5.5), (28.8, -3.6), (30.2, 0.0), (28.8, 3.6), (26.0, 5.5)]
+K.solid('brick3', [P2(u, v) for u, v in APSE], -0.3, 14.0)
+K.band('trim', [P2(u, v) for u, v in APSE], 13.4, 14.0, 0.3)
+bm = K.bm('tile2')
+rim_v = [bm.verts.new(PL.p(*P2(u + 0.4 * (u - 26.0) / 4.0, v * 1.07), 13.9)) for u, v in APSE]
+apex = bm.verts.new(PL.p(*P2(26.0, 0.0), 16.6))
+for a, b in zip(rim_v, rim_v[1:]):
+    bm.faces.new((a, b, apex))
+for cv in (-9.3, 9.3):
+    K.solid('brick3', [P2(17.0, cv - 2.0), P2(25.0, cv - 2.0), P2(25.0, cv + 2.0), P2(17.0, cv + 2.0)], -0.3, 9.0)
+    gable('tile2', uv, 17.0, 25.0, cv - 2.0, cv + 2.0, 9.0, 1.4, 4, over=0.3)
+    round_tower(f'chapel{cv:.0f}', 22.0, cv + 1.6 * (1 if cv > 0 else -1), 3.0, 10.5, M['rvBrick3'])
 
-# ------------------------------------------------------------------ the narthex, askew against the western corner, and its towers
-NB = set(bpy.data.objects)
-D0, ND, NL, NH = A1 / C8 - 0.9, 7.2, 15.5, 11.2     # built facing -y, then turned onto the corner
-yi, yo = -D0, -(D0 + ND)
-box('narthex', M['brickR'], P(0.0, (yi + yo) / 2, (NH - 0.3) / 2), (2 * NL * S, ND * S, (NH + 0.3) * S))
-box('narthexCornice', M['brickDarkR'], P(0.0, (yi + yo) / 2, NH - 0.4), ((2 * NL + 0.6) * S, (ND + 0.7) * S, 0.8 * S))
-box('narthexPlinth', M['brickDarkR'], P(0.0, (yi + yo) / 2, 0.25), ((2 * NL + 0.4) * S, (ND + 0.4) * S, 1.1 * S))
-gable_roof('narthexRoof', M['roofR'], -NL * S, NL * S, (yo - 0.6) * S, (yi + 0.6) * S, G + (NH - 0.05) * S, 2.6 * S, over=0.0, along='x')
-NW, NBM = [], bmesh.new()
-for u in range(-3, 4):                                  # its front: pilaster strips, arched windows, the portal
-    x = u * 4.2
-    if abs(u) < 3:
-        cubes(NBM, P(x + 2.1, yo - 0.12, (0.8 + NH - 0.8) / 2), (0.8 * S, 0.25 * S, (NH - 1.6) * S))
-        cubes(NBM, P(x - 2.1, yo - 0.12, (0.8 + NH - 0.8) / 2), (0.8 * S, 0.25 * S, (NH - 1.6) * S))
-    if u == 0:
+# ------------------------------------------------------------------ the narthex, askew to the octagon, and its two round towers
+NO = [nf(-NL, -NW), nf(NL, -NW), nf(NL, NW), nf(-NL, NW)]
+K.solid('brick3', NO, -0.3, 11.0)
+K.band('trim', NO, -0.3, 0.6, 0.15)
+K.band('trim', NO, 10.4, 11.0, 0.3)
+gable('tile', nf, -NL, NL, -NW, NW, 11.0, 2.7, 7)
+fx, fy = N2(NB_U, NB_V)
+K.portal(*P2(*nf(0.0, NW)), 0.0, 2.6, 4.8, fx, fy, orders=2, shape='round', frame='stone', inner='shade', door='door', step=0.4)
+for a in (-12.0, -8.0, -4.0, 4.0, 8.0, 12.0):
+    K.window(*P2(*nf(a, NW)), 1.6, 1.8, 3.2, fx, fy, shape='round', frame='trim', glass='glass', sill=True, bars=False)
+    K.window(*P2(*nf(a, NW)), 7.0, 1.0, 1.9, fx, fy, shape='round', frame='trim', glass='glass', sill=True, bars=False)
+for a in (-14.2, -10.0, -6.0, -2.0, 2.0, 6.0, 10.0, 14.2):
+    strip('trim2', *P2(*nf(a, NW)), fx, fy, 0.8, 0.6, 10.4, 0.25)
+round_tower('belltower', *nf(-NL - 1.2, 0.0), 3.3, 27.5, M['rvBrick3'], openings=1)
+round_tower('stairtower', *nf(NL + 1.2, 0.0), 3.3, 19.5, M['rvBrick'])
+
+# ------------------------------------------------------------------ the Mausoleum of Galla Placidia: a brick cross, its square tower, blind arches
+gu, gv = GP
+CROSS = [(-2.3, -6.4), (2.3, -6.4), (2.3, -2.3), (5.1, -2.3), (5.1, 2.3), (2.3, 2.3), (2.3, 6.4), (-2.3, 6.4), (-2.3, 2.3), (-5.1, 2.3), (-5.1, -2.3), (-2.3, -2.3)]
+K.solid('brick3', [P2(gu + a, gv + b) for a, b in CROSS], -0.3, 7.0)
+K.band('trim', [P2(gu + a, gv + b) for a, b in CROSS], 6.5, 7.0, 0.22)
+gable('tile2', vu, gv - 6.4, gv + 6.4, gu - 2.3, gu + 2.3, 7.0, 2.0, 5, over=0.35)
+gable('tile2', uv, gu - 5.1, gu + 5.1, gv - 2.3, gv + 2.3, 7.0, 2.0, 5, over=0.35)
+K.solid('brick3', [P2(gu - 2.9, gv - 2.9), P2(gu + 2.9, gv - 2.9), P2(gu + 2.9, gv + 2.9), P2(gu - 2.9, gv + 2.9)], 7.0, 11.4)
+K.band('trim', [P2(gu - 2.9, gv - 2.9), P2(gu + 2.9, gv - 2.9), P2(gu + 2.9, gv + 2.9), P2(gu - 2.9, gv + 2.9)], 10.9, 11.4, 0.25)
+ring_roof('gpRoof', M['rvTile'], gu, gv, [(4.1 * 1.0, 11.25), (4.6, 11.25), (4.6, 11.45)] + steps(4.6, 11.45, 0.0, 13.0, 5, 0.08), 4, math.pi / 4)
+for (a, b), (nu, nv), half in (((0.0, -6.4), (0.0, -1.0), 2.3), ((-5.1, 0.0), (-1.0, 0.0), 2.3), ((0.0, 6.4), (0.0, 1.0), 2.3),
+                               ((5.1, 0.0), (1.0, 0.0), 2.3)):
+    x, y = P2(gu + a, gv + b)
+    nx, ny = N2(nu, nv)
+    K.relief('trim2', x, y, nx, ny, -0.1, 0.3, [(u, z + 0.6) for u, z in K.arch_band(3.9, 5.6, 3.0, 5.1, 'round')])
+    K.window(x, y, 3.2, 0.7, 1.4, nx, ny, shape='round', frame='trim', glass='alab', sill=False, bars=False)
+for (a, b), (nu, nv) in (((-2.3, -4.35), (-1.0, 0.0)), ((2.3, -4.35), (1.0, 0.0)), ((-3.7, -2.3), (0.0, -1.0)), ((3.7, -2.3), (0.0, -1.0))):
+    x, y = P2(gu + a, gv + b)
+    nx, ny = N2(nu, nv)
+    K.relief('trim2', x, y, nx, ny, -0.1, 0.25, [(u, z + 0.6) for u, z in K.arch_band(2.8, 5.2, 2.0, 4.7, 'round')])
+for (nu, nv) in ((0.0, -1.0), (-1.0, 0.0)):
+    x, y = P2(gu + 2.9 * nu, gv + 2.9 * nv)
+    K.window(x, y, 8.4, 0.7, 1.4, *N2(nu, nv), shape='round', frame='trim', glass='alab', sill=False, bars=False)
+
+# ------------------------------------------------------------------ the cloister of the National Museum
+u0, u1, v0, v1 = CL
+RANGES = [(u0, u1, v0, v0 + CD, 'u', (0.0, -1.0)), (u0, u1, v1 - CD, v1, 'u', (0.0, 1.0)),
+          (u0, u0 + CD, v0 + CD, v1 - CD, 'v', (-1.0, 0.0)), (u1 - CD, u1, v0 + CD, v1 - CD, 'v', (1.0, 0.0))]
+for a0, a1, b0, b1, axis, (onu, onv) in RANGES:
+    K.solid('plaster', [P2(a0, b0), P2(a1, b0), P2(a1, b1), P2(a0, b1)], -0.3, 9.6)
+    K.band('trim', [P2(a0, b0), P2(a1, b0), P2(a1, b1), P2(a0, b1)], 9.1, 9.6, 0.25)
+    if axis == 'u':
+        gable('tile2', uv, a0, a1, b0, b1, 9.6, 1.8, 5, over=0.35)
+    else:
+        gable('tile', vu, b0, b1, a0, a1, 9.6, 1.8, 5, over=0.35)
+    inu, inv = -onu, -onv                                             # the court side: an arcade below, windows above
+    if axis == 'u':
+        b_in = b1 if onv < 0 else b0
+        p0, p1 = P2(a0 + CD, b_in), P2(a1 - CD, b_in)
+        b_out = b0 if onv < 0 else b1
+        o0, o1 = P2(a0, b_out), P2(a1, b_out)
+    else:
+        a_in = a1 if onu < 0 else a0
+        p0, p1 = P2(a_in, b0), P2(a_in, b1)
+        a_out = a0 if onu < 0 else a1
+        o0, o1 = P2(a_out, b0), P2(a_out, b1)
+    nx, ny = N2(inu, inv)
+    L = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+    n = max(2, int(L / 2.8))
+    for k in range(n):
+        t = (k + 0.5) / n
+        x, y = p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t
+        K.opening('shade', x, y, 0.0, 2.0, 3.4, nx, ny, 'round', 0.8)
+        K.window(x, y, 5.6, 0.9, 1.7, nx, ny, shape='rect', frame='trim', glass='glass', sill=True, bars=False)
+    if onu < 0 or onv < 0:                                            # the outer faces turned to the camera
+        ox, oy = N2(onu, onv)
+        L = math.hypot(o1[0] - o0[0], o1[1] - o0[1])
+        n = max(2, int(L / 3.4))
+        for k in range(n):
+            t = (k + 0.5) / n
+            x, y = o0[0] + (o1[0] - o0[0]) * t, o0[1] + (o1[1] - o0[1]) * t
+            for z in (1.4, 5.6):
+                K.window(x, y, z, 1.0, 1.9, ox, oy, shape='rect', frame='trim', glass='glass', sill=True, bars=False)
+cu_, cv_ = 0.5 * (u0 + u1), 0.5 * (v0 + v1)
+lathe('cloisterWell', M['rvStone'], [(p * S, q * S) for p, q in ((0.0, 0.0), (1.0, 0.0), (1.0, 0.95), (0.8, 0.95), (0.8, 0.2), (0.0, 0.2))],
+      PL.p(*P2(cu_, cv_), 0.0), segs=20)
+for su in (-1, 1):
+    for sv in (-1, 1):
+        for j in range(3):
+            K.blob('hedge', *P2(cu_ + su * (2.8 + rng.uniform(-0.6, 0.6)), cv_ + sv * (1.8 + rng.uniform(-0.4, 0.4))), 0.5, rng.uniform(0.6, 0.9), 0.8)
+
+
+# ------------------------------------------------------------------ gardens: box hedges round the forecourt's lawns, umbrella pines, cypresses
+def blocked(u, v, gap):
+    if math.hypot(u, v) < RO + gap or (14.0 - gap < u < 30.5 + gap and abs(v) < 11.5 + gap):
+        return True
+    a, b = nloc(u, v)
+    if abs(a) < NL + 4.6 + gap and -NW - gap < b < NW + 3.4 + gap:
+        return True
+    if abs(u - GP[0]) < 5.1 + gap and abs(v - GP[1]) < 6.4 + gap or in_cloister(u, v, gap):
+        return True
+    return forecourt(u, v) or on_path(u, v, 1.7 + gap)
+
+
+for sgn in (-1, 1):                                                   # two lawns either side of the forecourt's walk, hedged round
+    a0, a1 = sorted((sgn * 3.0, sgn * 16.0))
+    for (pa, pb), (qa, qb) in (((a0, 10.5), (a1, 10.5)), ((a0, 10.5), (a0, 22.0)), ((a1, 10.5), (a1, 22.0))):
+        n = int(math.hypot(qa - pa, qb - pb) / 0.9)
+        for k in range(n + 1):
+            a, b = pa + (qa - pa) * k / n, pb + (qb - pb) * k / n
+            if inside(*nf(a, b), 2.0):
+                K.blob('hedge', *P2(*nf(a, b)), 0.35, 0.7, 0.85)
+
+
+def umbrella_pine(k, u, v, h, r):
+    """An umbrella pine: a bare leaning trunk forking under a broad flat crown."""
+    x, y = P2(u, v)
+    lean = rng.uniform(0, 2 * math.pi)
+    lx, ly = math.cos(lean) * 1.2, math.sin(lean) * 1.2
+    tube(f'pineTrunk{k}', M['rvTrunk'], [PL.p(x, y, 0.0), PL.p(x + lx * 0.4, y + ly * 0.4, h * 0.4), PL.p(x + lx, y + ly, h * 0.72)], 0.38 * S)
+    for j in range(3):
+        a = lean + 2 * math.pi * j / 3
+        tube(f'pineBranch{k}{j}', M['rvTrunk'], [PL.p(x + lx, y + ly, h * 0.7), PL.p(x + lx + r * 0.45 * math.cos(a), y + ly + r * 0.45 * math.sin(a), h * 0.86)], 0.2 * S)
+    for j in range(8):
+        a, rr = rng.uniform(0, 2 * math.pi), r * math.sqrt(rng.uniform(0.0, 0.55))
+        K.blob('pine', x + lx + rr * math.cos(a), y + ly + rr * math.sin(a), h * 0.9 + rng.uniform(-0.4, 0.5), r * rng.uniform(0.5, 0.65), 0.42)
+
+
+def cypress(u, v, h, r):
+    """A cypress: a narrow ragged column of foliage, rounded at the top."""
+    x, y = P2(u, v)
+    n = 7
+    for j in range(n):
+        t = j / (n - 1)
+        rr = r * (1.0 - 0.45 * t * t) * rng.uniform(0.85, 1.1)
+        K.blob('cypress', x + rng.uniform(-0.25, 0.25), y + rng.uniform(-0.25, 0.25), 1.2 + t * (h - 2.6), rr, 1.9)
+
+
+PINES = [(-34.0, -7.0), (-31.0, -20.0), (-28.0, 20.0), (-16.0, 31.0), (-4.0, 33.0), (9.0, 32.0), (23.0, 27.0), (31.0, 16.0), (12.0, -31.0),
+         (-38.0, 6.0), (36.0, -6.0)]
+for k, (s, d) in enumerate(PINES):
+    u, v = sd(s, d)
+    r = rng.uniform(4.8, 5.8)
+    if inside(u, v, r + 1.0) and not blocked(u, v, 1.0):
+        umbrella_pine(k, u, v, rng.uniform(13.0, 16.0), r)
+CYPRESSES = [nf(a, b) for a in (-22.0, 22.0) for b in (6.0, 10.0, 14.0)] + [(-1.0, 36.0), (3.0, 32.5), (-14.5, 22.0), (26.0, 17.5), (30.0, 13.5),
+                                                                          (21.0, -27.0), (24.0, -24.5), (-27.0, 24.0), (-24.0, 27.5)]
+for u, v in CYPRESSES:
+    if inside(u, v, 3.0) and not blocked(u, v, -1.0):
+        cypress(u, v, rng.uniform(11.0, 14.5), rng.uniform(1.2, 1.6))
+
+# benches and lamps along the walks
+for line in PATHS:
+    for a, b in zip(line, line[1:]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        tu, tv = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+        for t in [x / L for x in range(6, int(L) - 3, 12)]:
+            u, v = a[0] + (b[0] - a[0]) * t + 2.2 * tv, a[1] + (b[1] - a[1]) * t - 2.2 * tu
+            if inside(u, v, 3.0) and not blocked(u, v, -2.0):
+                K.lamp(*P2(u, v), h=3.6, role='iron')
+
+# ------------------------------------------------------------------ visitors
+SPOTS = []
+for _ in range(1600):
+    if len(SPOTS) >= 58:
+        break
+    u, v = rng.uniform(-40.0, 40.0), rng.uniform(-40.0, 40.0)
+    if not inside(u, v, 3.0):
         continue
-    if abs(u) <= 3 and abs(x) < NL - 1.5:
-        c = P(x, yo - 0.05, 0)
-        NW.append((c.x, c.y, G + 6.0 * S, 1.6 * S, 3.0 * S, (0, -1), 'round'))
-        NW.append((c.x, c.y, G + 1.6 * S, 1.4 * S, 2.6 * S, (0, -1), 'round'))
-finish('narthexStrips', NBM, M['brickDarkR'], smooth_sides=False)
-c = P(0.0, yo - 0.1, 0)
-windows('portalDark', M['shadow'], [(c.x, c.y, G + 0.0, 3.0 * S, 5.2 * S, (0, -1), 'round')], depth=0.3 * S)
-POR = bmesh.new()
-for sx in (-1, 1):
-    cubes(POR, P(sx * 2.05, yo - 0.35, 2.6), (0.9 * S, 0.5 * S, 5.4 * S))
-cubes(POR, P(0.0, yo - 0.35, 5.75), (5.0 * S, 0.5 * S, 0.9 * S))
-cubes(POR, P(0.0, yo - 0.45, 6.45), (5.6 * S, 0.7 * S, 0.5 * S))
-finish('portal', POR, M['marbleR'], smooth_sides=False)
-gable_roof('portalPediment', M['marbleR'], -2.8 * S, 2.8 * S, (yo - 0.8) * S, (yo - 0.1) * S, G + 6.7 * S, 1.3 * S, over=0.0, along='y')
-glazed('narthexWindows', NW, M['brickDarkR'], depth=0.25 * S)
-TY = (yi + yo) / 2
-for sx, h, r in ((-1, 27.0, 3.5), (1, 15.5, 3.2)):     # the bell tower, and the lower stair tower
-    tx = sx * (NL + 2.0)
-    round_tower(f'tower{sx}', tx, TY, r, h)
-    for z in ([7.2, 14.8, 21.6] if h > 20 else [7.2]):
-        lathe(f'towerCourse{sx}{z:.0f}', M['brickDarkR'], [((r + 0.15) * S, 0.0), ((r + 0.15) * S, 0.4 * S)], (tx * S, TY * S, G + z * S), segs=24)
-    lathe(f'towerCornice{sx}', M['brickDarkR'], [((r + 0.3) * S, 0.0), ((r + 0.3) * S, 0.7 * S)], (tx * S, TY * S, G + (h - 0.75) * S), segs=24)
-    lathe(f'towerRoof{sx}', M['roofR'], [((r + 0.6) * S, 0.0), ((r + 0.6) * S, 0.2 * S), (0.0, (2.6 if h > 20 else 2.0) * S)], (tx * S, TY * S, G + (h - 0.1) * S), segs=24)
-    TW_ = []
-    for j in range(6 if h > 20 else 4):
-        a = 2 * math.pi * j / (6 if h > 20 else 4) + 0.3
-        c = P(tx + (r + 0.04) * math.cos(a), TY + (r + 0.04) * math.sin(a), 0)
-        if h > 20:
-            TW_.append((c.x, c.y, G + (h - 4.6) * S, 1.3 * S, 2.8 * S, (math.cos(a), math.sin(a)), 'round'))
-            TW_.append((c.x, c.y, G + 17.0 * S, 0.6 * S, 1.6 * S, (math.cos(a), math.sin(a)), 'round'))
-        TW_.append((c.x, c.y, G + (9.0 if j % 2 else 3.4) * S, 0.6 * S, 1.6 * S, (math.cos(a), math.sin(a)), 'round'))
-    glazed(f'towerWindows{sx}', TW_, M['brickDarkR'], depth=0.25 * S)
-TURN = Matrix.Rotation(math.radians(-67.5), 4, 'Z')
-for ob in set(bpy.data.objects) - NB:
-    ob.matrix_world = TURN @ ob.matrix_world
-
-glazed('octagonWindows', OWIN, M['brickDarkR'], depth=0.25 * S)
-glazed('drumWindows', DWIN, M['marbleR'], depth=0.25 * S)
-
-# ------------------------------------------------------------------ the Mausoleum of Galla Placidia
-GX, GY = -29.0, -27.0
-GA = 7.3
-for name, x0, x1, y0, y1, along in (('gArmX', -4.6, 4.6, -2.45, 2.45, 'x'), ('gArmY', -2.45, 2.45, -6.6, 4.6, 'y')):
-    box(name, M['brickR'], P(GX + (x0 + x1) / 2, GY + (y0 + y1) / 2, (GA - 0.3) / 2), ((x1 - x0) * S, (y1 - y0) * S, (GA + 0.3) * S))
-    box(name + 'Cornice', M['brickDarkR'], P(GX + (x0 + x1) / 2, GY + (y0 + y1) / 2, GA - 0.3), ((x1 - x0 + 0.5) * S, (y1 - y0 + 0.5) * S, 0.6 * S))
-    gable_roof(name + 'Roof', M['roofR'], (GX + x0 - 0.3) * S, (GX + x1 + 0.3) * S, (GY + y0 - 0.3) * S, (GY + y1 + 0.3) * S, G + (GA - 0.05) * S, 1.9 * S, over=0.0, along=along)
-box('gTower', M['brickR'], P(GX, GY, 5.0), (5.6 * S, 5.6 * S, 10.6 * S))
-box('gTowerCornice', M['brickDarkR'], P(GX, GY, 10.05), (6.1 * S, 6.1 * S, 0.6 * S))
-pyramid('gTowerRoof', M['roofR'], GX * S, GY * S, G + 10.3 * S, 6.6 * S, 1.6 * S)
-GW, GB = [], []
-for nx, ny, cx, cy in ((0, -1, 0.0, -6.6), (1, 0, 4.6, 0.0), (-1, 0, -4.6, 0.0), (0, 1, 0.0, 4.6)):
-    c = P(GX + cx + nx * 0.05, GY + cy + ny * 0.05, 0)      # a slit window in each arm's end, high up
-    GW.append((c.x, c.y, G + 3.8 * S, 0.6 * S, 1.5 * S, (nx, ny), 'round'))
-for nx, ny in ((0, -1), (1, 0), (-1, 0), (0, 1)):           # and in each face of the tower
-    c = P(GX + nx * 2.85, GY + ny * 2.85, 0)
-    GW.append((c.x, c.y, G + 8.0 * S, 0.7 * S, 1.4 * S, (nx, ny), 'round'))
-for x0 in (-3.55, 3.55):                                # the blind arches round the walls
-    for ny in (-1, 1):
-        c = P(GX + x0, GY + ny * 2.49, 0)
-        GB.append((c.x, c.y, G + 0.6 * S, 1.5 * S, 5.4 * S, (0, ny), 'round'))
-for sx in (-1, 1):
-    for y0 in (-4.55, 3.55):
-        c = P(GX + sx * 2.49, GY + y0, 0)
-        GB.append((c.x, c.y, G + 0.6 * S, (1.5 if y0 > 0 else 2.6) * S, 5.4 * S, (sx, 0), 'round'))
-c = P(GX, GY - 6.65, 0)
-windows('gDoor', M['shadow'], [(c.x, c.y, G, 1.5 * S, 2.6 * S, (0, -1), 'rect')], depth=0.2 * S)
-windows('gBlind', M['brickDarkR'], GB, depth=0.1 * S)
-glazed('gWindows', GW, M['brickDarkR'], glass=M['alabaster'], depth=0.2 * S)
-
-# ------------------------------------------------------------------ paths, trees, people
-octo('apron', M['gravelR'], 0, 0, [(A1 + 3.0, 0.0), (A1 + 3.0, 0.35)], -0.2)
-PX_, PY_ = -23.3, -9.7                                     # the narthex's portal, the path out from it
-nx_, ny_, tx_, ty_ = -0.924, -0.383, 0.383, -0.924
-slab('pathPortal', M['gravelR'], [((PX_ + 3.2 * tx_) * S, (PY_ + 3.2 * ty_) * S), ((PX_ - 3.2 * tx_) * S, (PY_ - 3.2 * ty_) * S),
-                                  ((PX_ - 3.2 * tx_ + 40.0 * nx_) * S, (PY_ - 3.2 * ty_ + 40.0 * ny_) * S), ((PX_ + 3.2 * tx_ + 40.0 * nx_) * S, (PY_ + 3.2 * ty_ + 40.0 * ny_) * S)],
-     G - 0.002, G + 0.05 * S, margin=0.04)
-slab('pathGalla', M['gravelR'], [(-32.0 * S, -20.0 * S), (-26.0 * S, -20.0 * S), (-27.5 * S, -12.0 * S), (-33.5 * S, -12.0 * S)], G - 0.002, G + 0.1 * S, margin=0.04)
-slab('gallaApron', M['gravelR'], [((GX - 7.5) * S, (GY - 9.0) * S), ((GX + 7.5) * S, (GY - 9.0) * S), ((GX + 7.5) * S, (GY + 7.5) * S), ((GX - 7.5) * S, (GY + 7.5) * S)], G - 0.002, G + 0.15 * S, margin=0.04)
-
-FA = math.radians(-62.0)                                # the walk up to the church from the front, its box hedges and benches
-fx, fy, gx_, gy_ = math.cos(FA), math.sin(FA), -math.sin(FA), math.cos(FA)
-slab('pathWalk', M['gravelR'], [((20.0 * fx + 3.0 * gx_) * S, (20.0 * fy + 3.0 * gy_) * S), ((20.0 * fx - 3.0 * gx_) * S, (20.0 * fy - 3.0 * gy_) * S),
-                                ((60.0 * fx - 3.0 * gx_) * S, (60.0 * fy - 3.0 * gy_) * S), ((60.0 * fx + 3.0 * gx_) * S, (60.0 * fy + 3.0 * gy_) * S)], G - 0.002, G + 0.05 * S, margin=0.04)
-HEDGE, BEN = bmesh.new(), bmesh.new()
-for side in (-1, 1):
-    for t0, t1 in ((23.5, 31.0), (34.0, 41.0), (44.0, 47.0)):
-        tm = (t0 + t1) / 2
-        cubes(HEDGE, P(tm * fx + side * 4.0 * gx_, tm * fy + side * 4.0 * gy_, 0.45), ((t1 - t0) * S, 1.0 * S, 0.95 * S), FA)
-    tb = 32.5
-    bx, by = tb * fx + side * 4.0 * gx_, tb * fy + side * 4.0 * gy_
-    cubes(BEN, P(bx, by, 0.5), (1.8 * S, 0.6 * S, 0.12 * S), FA)
-    cubes(BEN, P(bx + side * 0.3 * gx_, by + side * 0.3 * gy_, 0.85), (1.8 * S, 0.1 * S, 0.55 * S), FA)
-    for u in (-0.7, 0.7):
-        cubes(BEN, P(bx + u * fx, by + u * fy, 0.25), (0.12 * S, 0.6 * S, 0.5 * S), FA)
-finish('hedges', HEDGE, M['leafDark'], bevel=0.0004, smooth_sides=False)
-finish('benches', BEN, M['wood'], smooth_sides=False)
-for j in range(6):
-    t, u = rng.uniform(22.0, 44.0), rng.uniform(-2.2, 2.2)
-    c = P(t * fx + u * gx_, t * fy + u * gy_, 0.0)
-    person(f'walker{j}', c.x, c.y, rng.random() * 6, ('blue', 'white', 'red', 'denim', 'yellow', 'green')[j], scale=0.85)
-
-
-def cypress(name, x, y, h, r):
-    lathe(name, M['cypressR'], [(0.0, 0.0), (r * 0.7 * S, 0.1 * h * S), (r * S, 0.3 * h * S), (r * 0.85 * S, 0.6 * h * S), (r * 0.4 * S, 0.88 * h * S), (0.0, h * S)], (x * S, y * S, G), segs=14, smooth=True)
-
-
-for k, (x, y) in enumerate(((36.0, -22.0), (40.0, -14.0), (42.0, -6.0), (-41.0, -24.0), (-12.0, 42.0), (-4.0, 44.0), (-42.0, 14.0))):
-    if math.hypot(x, y) < 46.5:
-        cypress(f'cypress{k}', x, y, rng.uniform(11.0, 14.0), rng.uniform(1.3, 1.6))
-PINES = []
-for k, (x, y) in enumerate(((10.0, 41.0), (27.0, 33.0), (-40.0, 0.0))):
-    if math.hypot(x, y) < 46.0:
-        cylinder(f'pineTrunk{k}', M['trunk'], 0.4 * S, 10.0 * S, P(x, y, 0.0), segs=8, r2=0.3 * S)
-        for j in range(4):
-            a = 2 * math.pi * j / 4 + k
-            PINES.append((P(x + 2.6 * math.cos(a), y + 2.6 * math.sin(a), 10.8).to_tuple(), rng.uniform(3.0, 3.6) * S, 0.45))
-        PINES.append((P(x, y, 11.4).to_tuple(), 3.6 * S, 0.45))
-blob_cloud('pines', M['pineR'], PINES)
-for j in range(14):
-    t = rng.uniform(4.0, 22.0)
-    x, y = rng.choice(((PX_ + t * nx_ + rng.uniform(-2.5, 2.5) * tx_, PY_ + t * ny_ + rng.uniform(-2.5, 2.5) * ty_),
-                       (rng.uniform(-8.0, 16.0), -19.5 - rng.uniform(0.0, 0.8)), (rng.uniform(-32.0, -27.0), rng.uniform(-19.0, -13.0))))
-    if math.hypot(x, y) > 46.0:
+    a, b = nloc(u, v)
+    ok = (forecourt(u, v) and b > NW + 0.8) or on_path(u, v, 1.2) or court(u, v) and kind(u, v) == 'gravel' or (RO + 0.8 < math.hypot(u, v) < 21.0)
+    if not ok or blocked(u, v, -1.2) and not (forecourt(u, v) or on_path(u, v, 1.2) or court(u, v) or math.hypot(u, v) > RO + 0.8):
         continue
-    c = P(x, y, 0.0)
-    person(f'p{j}', c.x, c.y, rng.random() * 6, ('red', 'blue', 'yellow', 'green', 'white', 'denim')[j % 6], scale=0.85)
+    if abs(a) < NL + 4.6 and -NW - 0.8 < b < NW + 0.8 or any(math.hypot(u - p, v - q) < 1.4 for p, q in SPOTS):
+        continue
+    SPOTS.append((u, v))
+K.people([(*P2(u, v), 0.0) for u, v in SPOTS], PL.people_scale(1.5), seed=547)
 
-R = Matrix.Rotation(math.radians(-60.0), 4, 'Z')
-for ob in set(bpy.data.objects) - BEFORE:
-    ob.matrix_world = R @ ob.matrix_world
+K.build({'brick': M['rvBrick'], 'brick2': M['rvBrick2'], 'brick3': M['rvBrick3'], 'trim': M['rvTrim'], 'trim2': M['rvBrick3'], 'tile': M['rvTile'],
+         'tile2': M['rvTile2'], 'stone': M['rvStone'], 'glass': M['rvGlass'], 'alab': M['rvAlab'], 'dark': M['rvDark'], 'shade': M['rvDark'],
+         'door': M['rvDoor'], 'plaster': M['rvPlaster'], 'hedge': M['rvHedge'], 'pine': M['rvPine'], 'cypress': M['rvCypress'],
+         'iron': M['rvIron'], 'lampGlass': M['rvLampGlass'], 'wood': M['rvWood']})
 render('ravenna')

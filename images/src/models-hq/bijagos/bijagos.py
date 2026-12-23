@@ -521,8 +521,15 @@ def hippo(name, x, y, h, sc, zb):
             limb(f'{name}Leg{s}{fl}', M['bjHippo'], [up(sc * fl, s * sc * 0.55, -0.6), up(sc * fl, s * sc * 0.55, sc * 0.9)], [0.3 * sc, 0.34 * sc])
 
 
+def nearest(x0, x1, y0, y1, depth):
+    """The spot in the box whose floor lies nearest `depth`."""
+    return min(((x0 + (x1 - x0) * i / 24, y0 + (y1 - y0) * j / 24) for i in range(25) for j in range(25)), key=lambda p: abs(H(*p) - depth))
+
+
 bx, by = BANK[0] + 1.2, BANK[1] + 0.2
-HIPPOS = ((bx, by, 0.35, 1.25, H(bx, by) - 0.12), (-5.0, -10.6, 2.6, 1.2, -1.75), (-2.4, -12.4, 3.4, 1.05, -1.6))
+wx, wy = nearest(-5.5, -1.5, -11.0, -7.5, -0.45)                 # wading in the shallows off the beach
+sx, sy = nearest(-3.5, 0.5, -14.0, -11.0, BED)                   # swimming, just its back and head above the water
+HIPPOS = ((bx, by, 0.35, 1.25, H(bx, by) - 0.12), (wx, wy, 2.6, 1.2, H(wx, wy) - 0.1), (sx, sy, 3.4, 1.05, 0.38 - 1.94 * 1.05))
 for k, (x, y, h, sc, zb) in enumerate(HIPPOS):
     hippo(f'hippo{k}', x, y, h, sc, zb)
 
@@ -556,15 +563,11 @@ def pirogue(name, x, y, h, length, z, band):
         for j in range(10):
             bm.faces.new((a[j], a[j + 1], b[j + 1], b[j]))
     finish(name + 'Inside', bm, M['bjInside'], smooth_all=True)
-    bm = bmesh.new()                                              # the gunwale's lip joining the two
-    vs = [[bm.verts.new(at(f, s * w, z + sh)) for s in (1.0, 0.85)] + [bm.verts.new(at(f, s * 0.85 * w, z + sh - 0.06)) for s in (1.0,)] for f, w, sh in secs]
-    for a, b in zip(vs, vs[1:]):
-        bm.faces.new((a[0], b[0], b[1], a[1]))
-        bm.faces.new((a[1], b[1], b[2], a[2]))
-    vs = [[bm.verts.new(at(f, -s * w, z + sh)) for s in (1.0, 0.85)] + [bm.verts.new(at(f, -0.85 * w, z + sh - 0.06))] for f, w, sh in secs]
-    for a, b in zip(vs, vs[1:]):
-        bm.faces.new((a[0], a[1], b[1], b[0]))
-        bm.faces.new((a[1], a[2], b[2], b[1]))
+    bm = bmesh.new()                                              # the gunwale's lip, from the hull's edge over to the hollow
+    for s in (1.0, -1.0):
+        vs = [(bm.verts.new(at(f, s * w, z + sh)), bm.verts.new(at(f, s * 0.85 * w, z + sh - 0.06))) for f, w, sh in secs]
+        for a, b in zip(vs, vs[1:]):
+            bm.faces.new((a[0], b[0], b[1], a[1]))
     finish(name + 'Gunwale', bm, M['bjHull'], smooth_all=True)
     bm = bmesh.new()                                              # the painted band, standing a hair proud of the hull
     for s in (1.0, -1.0):
@@ -580,13 +583,10 @@ for k, (X, Y, h, band) in enumerate(((4.6, ym(4.6) + 2.0, 1.25, M['bjHullBand'])
     pirogue(f'dugout{k}', X, Y, h, 6.0, H(X, Y) - 0.02, band)
 SX, SY, SH = 1.4, -15.2, 0.25                                     # the sailing pirogue
 at = pirogue('sailer', SX, SY, SH, 7.5, -0.28, M['bjHullBand'])
-mast_foot, mast_top = at(1.2, 0.0, 0.0), at(1.2, 0.0, 7.0)
-limb('mast', M['bjMast'], [mast_foot, mast_top], [0.07, 0.05], segs=6)
-yard_a, yard_b = at(3.4, 0.0, 1.0), at(-2.6, 0.0, 7.6)            # the sprit sail on its yard, slanting
-limb('yard', M['bjMast'], [yard_a, yard_b], [0.05, 0.04], segs=6)
+limb('mast', M['bjMast'], [at(1.2, 0.0, -0.1), at(1.2, 0.0, 7.0)], [0.07, 0.05], segs=6)
+limb('sprit', M['bjMast'], [at(1.2, 0.0, 1.0), at(-2.5, 0.3, 7.0)], [0.05, 0.04], segs=6)   # the spritsail, its sprit slanting up from the mast
 sail = bmesh.new()
-pts = [yard_a, yard_b, at(-2.2, 0.35, 1.2), at(1.3, 0.2, 0.8)]
-sail.faces.new([sail.verts.new(p) for p in pts])
+sail.faces.new([sail.verts.new(p) for p in (at(1.15, 0.06, 0.9), at(1.15, 0.06, 6.7), at(-2.4, 0.36, 6.95), at(-2.2, 0.46, 1.1))])
 finish('sail', sail, M['bjSail'])
 
 
@@ -616,7 +616,7 @@ blob_cloud('foam', M['bjFoam'], foam, subdivisions=2)
 # ------------------------------------------------------------------ the people: villagers in the yard and by the dugouts, two in the pirogue
 spots = [(-1.6, 1.6), (0.6, -2.0), (3.8, 4.6), (-3.2, 5.4), (2.4, 4.0), (-6.4, 5.6), (6.0, ym(6.0) + 3.6), (5.4, ym(5.4) + 0.9), (8.8, ym(8.8) + 1.0)]
 spots = [(x, y, H(x, y)) for x, y in spots]
-spots += [tuple(PL.p(0, 0, 0)[:0]) + (SX + 2.2 * math.cos(SH), SY + 2.2 * math.sin(SH), -0.1), (SX - 2.4 * math.cos(SH), SY - 2.4 * math.sin(SH), -0.1)]
+spots += [(SX + 2.8 * math.cos(SH), SY + 2.8 * math.sin(SH), -0.1), (SX - 3.0 * math.cos(SH), SY - 3.0 * math.sin(SH), -0.1)]
 K.people(spots, PL.people_scale(1.5), seed=6631)
 
 K.build({'door': M['bjDoor'], 'post': M['bjPost']})
