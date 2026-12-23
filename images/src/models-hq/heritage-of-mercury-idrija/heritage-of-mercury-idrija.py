@@ -36,7 +36,7 @@ TX0, TX1, TY0, TY1 = -25.0, 25.0, -15.0, 27.0         # the terrace
 # ------------------------------------------------------------------ the ground: the river's flat, the slopes, the hill
 def lane_d(xm, ym):
     """How far outside the lanes a point lies (below 0 on a lane), in metres."""
-    up = abs(xm - 3.0 * math.sin((ym + 40.0) / 9.0)) - 1.8 if -40.0 < ym < -9.0 else 9.0     # up to the gate
+    up = abs(xm - 3.0 * math.sin((ym + 40.0) / 9.0)) - 1.8 if -38.0 < ym < -9.0 else 9.0     # up to the gate
     sides = min(abs(xm - sx * 37.5) for sx in (-1.0, 1.0)) - 1.6 if -34.0 < ym < 22.0 else 9.0     # between the houses
     return min(up, sides)
 
