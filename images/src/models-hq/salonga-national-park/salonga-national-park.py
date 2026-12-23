@@ -23,8 +23,8 @@ S = PL.S
 rng = random.Random(1970)                           # the year the park was founded
 LEVEL = -0.025                                      # the river's surface, tile units above G
 ZW = LEVEL / S                                      # the same in metres
-RIVER = [(1.7, 0.45), (0.8, 0.16), (0.0, -0.1), (-0.8, -0.04), (-1.7, -0.36)]      # tile units, upstream first
-BANK = (0.05, -0.55, 0.4)                           # the bonobos' clearing on the near bank: middle and radius
+RIVER = [(1.7, 0.6), (0.8, 0.3), (0.0, 0.06), (-0.8, 0.1), (-1.7, -0.22)]      # tile units, upstream first
+BANK = (0.0, -0.5, 0.44)                           # the bonobos' clearing on the near bank: middle and radius
 
 
 def line_y(pts, x):
@@ -49,7 +49,7 @@ PALM = material('slRaffiaTrunk', '#5f4f3d', 0.9, vary='#6a5843', vary_scale=200,
 
 # ------------------------------------------------------------------ the ground: the forest floor, the blackwater river
 land = Land(grass=('#4f6f33', '#58793a'), earth='#6b5a42')
-riv = meander_river(land, RIVER, width=0.3, level=LEVEL, wiggle=0.5, seed=9, bar='sand', reeds=70, riffles=0, colour='#3d3326')
+riv = meander_river(land, RIVER, width=0.36, level=LEVEL, wiggle=0.35, seed=9, bar='sand', reeds=70, riffles=0, colour='#463a2a')
 land.build()
 K = Kit(PL)
 
@@ -70,12 +70,16 @@ def in_river(tx, ty, side):
     return p[0], p[1], math.atan2(riv.F[k][5], riv.F[k][4])
 
 
-def bank(tx, ty, r, step):
-    """A tile point moved by `step` (towards the water or away) until a footprint of radius r stands just dry."""
-    for k in range(40):
-        if land.ground(tx, ty + step * k, r) > LEVEL + 0.01:
-            return tx, ty + step * k
-    return tx, ty + 40 * step
+def shore(tx, side, r, extra):
+    """The tile point on the river's near (side -1) or far (side 1) bank across from the sample nearest x = tx,
+    where a footprint of radius r first stands dry, then `extra` further from the water."""
+    k = min(range(len(riv.P)), key=lambda j: abs(riv.P[j][0] - tx))
+    sgn = side if riv.at(k, 0.1)[1] > riv.P[k][1] else -side
+    for i in range(80):
+        x, y = riv.at(k, sgn * 0.01 * i)
+        if land.ground(x, y, r) > LEVEL + 0.01:
+            return riv.at(k, sgn * (0.01 * i + extra))
+    return riv.at(k, sgn * 0.8)
 
 
 # ------------------------------------------------------------------ the sculpted shapes: metaball bodies, tapered limbs
@@ -111,10 +115,8 @@ def bonobo(x0, y0, a, s, pose):
         x, y = local(x0, y0, a, u * s, v * s)
         ball(BON, x, y, z0 + w * s, r * s, size, a)
 
-    def arm(p, q, r0, r1, n=4):
-        for k in range(n):
-            t = k / (n - 1)
-            b(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t, r0 + (r1 - r0) * t)
+    def arm(p, q, r0, r1):
+        limb(part(BON), local(x0, y0, a, p[0] * s, p[1] * s) + (z0 + p[2] * s,), local(x0, y0, a, q[0] * s, q[1] * s) + (z0 + q[2] * s,), r0 * s, r1 * s)
     if pose == 'sit':
         b(0.0, 0.0, 0.3, 0.25, (1.0, 1.0, 1.1))
         b(0.03, 0.0, 0.58, 0.22)
@@ -202,10 +204,10 @@ def pirogue(X, Y, a):
     ca, sa = math.cos(a), math.sin(a)
 
     def at(u, v, z):
-        return PL.p(X + 1.3 * (u * ca - v * sa), Y + 1.3 * (u * sa + v * ca), ZW + 1.3 * z)
+        return PL.p(X + 1.6 * (u * ca - v * sa), Y + 1.6 * (u * sa + v * ca), ZW + 1.6 * z)
 
     def spot(u, z):
-        return X + 1.3 * u * ca, Y + 1.3 * u * sa, ZW + z
+        return X + 1.6 * u * ca, Y + 1.6 * u * sa, ZW + z
     rings = []
     for i in range(17):
         t = 2.0 * i / 16 - 1.0
@@ -221,22 +223,21 @@ def pirogue(X, Y, a):
 
 # ------------------------------------------------------------------ the layout, tile units: kept clear before the wood and the grass
 bx0, by0, br = BANK
-TROOP = [((bx0 - 0.14, by0 + 0.06), 1.2, 'sit'), ((bx0 - 0.04, by0 + 0.1), 4.0, 'sit'), ((bx0 + 0.12, by0 + 0.02), 2.2, 'sit'),
-         ((bx0 + 0.02, by0 - 0.08), 1.6, 'stand'), ((bx0 + 0.24, by0 - 0.1), 3.4, 'walk'), ((bx0 - 0.22, by0 - 0.06), 0.4, 'walk'),
-         ((bx0 + 0.2, by0 + 0.12), 4.6, 'sit')]
+TROOP = [((bx0 - 0.2, by0 + 0.08), 1.2, 'sit'), ((bx0 - 0.05, by0 + 0.14), 4.0, 'sit'), ((bx0 + 0.17, by0 + 0.03), 2.2, 'sit'),
+         ((bx0 + 0.03, by0 - 0.1), 1.6, 'stand'), ((bx0 + 0.32, by0 - 0.13), 3.4, 'walk'), ((bx0 - 0.3, by0 - 0.08), 0.4, 'walk'),
+         ((bx0 + 0.28, by0 + 0.17), 4.6, 'sit')]
 for (x, y), *_ in TROOP:
-    land.occupy(x, y, 0.07)
-WATCHERS = [(bx0 - 0.3, by0 - 0.28), (bx0 - 0.2, by0 - 0.33)]
+    land.occupy(x, y, 0.09)
+WATCHERS = [(bx0 - 0.4, by0 - 0.34), (bx0 - 0.29, by0 - 0.4)]
 for x, y in WATCHERS:
     land.occupy(x, y, 0.04)
-ELES = [bank(-0.62, 0.32, 0.1, -0.02), bank(-0.4, 0.3, 0.1, -0.02)]
+ELES = [shore(-0.66, 1, 0.1, 0.06), shore(-0.4, 1, 0.1, 0.1)]
 for x, y in ELES:
     land.occupy(x, y, 0.14)
 PALMS = []
-for tx, ty in ((-1.05, -0.48), (0.6, -0.18), (0.95, 0.0), (-0.3, -0.36), (1.25, 0.66), (-0.95, 0.28)):
-    near = ty < line_y(RIVER, tx)
-    x, y = bank(tx, ty, 0.04, -0.02 if near else 0.02)
-    PALMS.append((x, y, math.pi / 2 if near else -math.pi / 2))
+for tx, side in ((-0.78, -1), (0.62, -1), (0.3, 1), (-1.0, 1)):
+    x, y = shore(tx, side, 0.04, 0.05)
+    PALMS.append((x, y, -side * math.pi / 2))
     land.occupy(x, y, 0.1)
 
 
@@ -251,20 +252,20 @@ def near(x, y):
 
 wood(land, far, kind='broadleaf', size=0.14, density=0.3, cap=16, gaps=0.6, seed=11, colours=('#4f7d38', '#5a873f', '#46723a'))
 wood(land, far, kind='broadleaf', size=0.1, density=1.4, cap=230, gaps=0.1, edge=0.15, seed=12, colours=('#2b5329', '#35612f', '#3f6b34'))
-wood(land, near, kind='broadleaf', size=0.1, density=1.2, cap=130, gaps=0.15, seed=13, colours=('#2f5a2a', '#3a6530', '#2b5329'))
+wood(land, near, kind='broadleaf', size=0.1, density=1.7, cap=170, gaps=0.05, edge=0.2, seed=13, colours=('#2f5a2a', '#3a6530', '#2b5329'))
 grass_drifts(land, None, size=0.04, cap=160, seed=15, density=0.8, colours=('#5d7f36', '#6c8c3e', '#4f7330'))
 
 # ------------------------------------------------------------------ the bonobos, the elephants, the palms, the pirogue, the people
 for (x, y), a, pose in TROOP:
-    bonobo(x / S, y / S, a, 1.6, pose)
+    bonobo(x / S, y / S, a, 2.2, pose)
 mx, my = TROOP[5][0]                                                    # the infant riding on its mother's back
-ball(BON, mx / S - 0.3 * math.cos(0.4), my / S - 0.3 * math.sin(0.4), gz(mx / S, my / S) + 1.45, 0.24, (1.2, 0.9, 0.8), 0.4)
+ball(BON, mx / S - 0.4 * math.cos(0.4), my / S - 0.4 * math.sin(0.4), gz(mx / S, my / S) + 2.0, 0.33, (1.2, 0.9, 0.8), 0.4)
 for (x, y), a in zip(ELES, (-1.4, -1.75)):
     elephant(x / S, y / S, a, 0.85)
 for x, y, lean in PALMS:
     raffia(x / S, y / S, lean)
 finish('slRaffiaFronds', FRONDS, FROND, smooth_sides=True)
-kx, ky, ka = in_river(0.45, 0.04, 0)
+kx, ky, ka = in_river(0.4, 0.2, 0)
 SPOTS = pirogue(kx / S, ky / S, ka)
 SPOTS += [(x / S, y / S, gz(x / S, y / S)) for x, y in WATCHERS]
 K.people(SPOTS, PL.people_scale(1.5), seed=1970)
