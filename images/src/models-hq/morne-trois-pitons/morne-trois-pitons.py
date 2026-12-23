@@ -148,21 +148,21 @@ def ground_mat():
     n, l = mat.node_tree.nodes, mat.node_tree.links
     for colour, size, lo, amount in (('#9a8f80', 9.0, 0.55, 0.35), ('#8f6443', 13.0, 0.6, 0.3)):
         mix_in(mat, ranged(mat, noise(mat, size, 1.0, 2.0), lo, lo + 0.15, amount), colour)
-    mix_in(mat, times(mat, ranged(mat, attribute(mat, 'mound'), 0.1, 0.8, 0.8), ranged(mat, noise(mat, 3.0, 1.0, 3.0), 0.3, 0.6, 1.0)), '#ddd1b1')
-    mix_in(mat, ranged(mat, attribute(mat, 'hollow'), 0.1, 0.9, 0.7), '#837e78')
+    mix_in(mat, times(mat, ranged(mat, attribute(mat, 'mound'), 0.1, 0.8, 0.8), ranged(mat, noise(mat, 3.0, 1.0, 3.0), 0.3, 0.6, 1.0)), '#d6c296')
+    mix_in(mat, ranged(mat, attribute(mat, 'hollow'), 0.1, 0.9, 0.85), '#7f7a74')
     cone = attribute(mat, 'cone')
     mix_in(mat, ranged(mat, cone, 0.1, 0.6, 0.92), '#d5be47')
     mix_in(mat, times(mat, ranged(mat, cone, 0.6, 0.95, 0.8), ranged(mat, noise(mat, 1.2, 1.0, 3.0), 0.4, 0.6, 1.0)), '#ede5bb')
     cream = attribute(mat, 'cream')
     mix_in(mat, ranged(mat, cream, 0.0, 1.0, 0.88), '#e5dabd')
     rust = attribute(mat, 'rust')
-    mix_in(mat, ranged(mat, rust, 0.0, 1.0, 0.9), '#b0753e')
-    mix_in(mat, times(mat, ranged(mat, rust, 0.0, 1.0, 0.7), ranged(mat, noise(mat, 2.5, 1.0, 3.0), 0.45, 0.65, 1.0)), '#86593a')
+    mix_in(mat, ranged(mat, rust, 0.0, 1.0, 0.85), '#b5813f')
+    mix_in(mat, times(mat, ranged(mat, rust, 0.0, 1.0, 0.7), ranged(mat, noise(mat, 2.5, 1.0, 3.0), 0.45, 0.65, 1.0)), '#8d6a45')
     vor = n.new('ShaderNodeTexVoronoi')
     vor.feature = 'DISTANCE_TO_EDGE'
     vor.inputs['Scale'].default_value = 1.0 / (1.4 * S)
     l.new(n.new('ShaderNodeNewGeometry').outputs['Position'], vor.inputs['Vector'])
-    mix_in(mat, times(mat, ranged(mat, vor.outputs['Distance'], 0.08, 0.0, 0.75), ranged(mat, cream, 0.4, 1.0, 1.0)), '#7a6d60')
+    mix_in(mat, times(mat, ranged(mat, vor.outputs['Distance'], 0.07, 0.0, 0.45), ranged(mat, cream, 0.6, 1.0, 1.0)), '#8a7e70')
     wall = attribute(mat, 'wall')
     mix_in(mat, wall, strata(mat))
     sep = n.new('ShaderNodeSeparateXYZ')
@@ -199,8 +199,13 @@ def lake_mat():
     mix_in(mat, ranged(mat, d, 9.0 * S, 2.0 * S, 0.45), '#a9bcc0')
     sine = n.new('ShaderNodeMath')
     sine.operation = 'SINE'
-    l.new(maths(mat, 'MULTIPLY', d, 2 * math.pi / (RING * S)), sine.inputs[0])
-    mix_in(mat, times(mat, ranged(mat, sine.outputs['Value'], 0.55, 1.0, 1.0), ranged(mat, d, 9.5 * S, 3.0 * S, 0.6)), '#dbe3e3')
+    wobble = n.new('ShaderNodeMath')
+    wobble.operation = 'MULTIPLY_ADD'
+    l.new(noise(mat, 4.0, 1.0, 2.0), wobble.inputs[0])
+    wobble.inputs[1].default_value = 1.2 * S
+    l.new(d, wobble.inputs[2])
+    l.new(maths(mat, 'MULTIPLY', wobble.outputs['Value'], 2 * math.pi / (RING * S)), sine.inputs[0])
+    mix_in(mat, times(mat, ranged(mat, sine.outputs['Value'], 0.72, 1.0, 1.0), ranged(mat, d, 9.5 * S, 3.0 * S, 0.35)), '#d3dcdd')
     mix_in(mat, ranged(mat, d, 3.6 * S, 1.2 * S, 0.85), '#e6ecec')
     return mat
 
@@ -208,13 +213,19 @@ def lake_mat():
 def steam_mat(name, alpha, z0, z1):
     """White, translucent steam: thinning to nothing at its edges, where it is seen edge-on, and fading out as it
     rises from z0 to z1 (metres)."""
-    mat = material(name, '#ffffff', 0.8, emission=('#ffffff', 1.2))
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
     n, l = mat.node_tree.nodes, mat.node_tree.links
+    bsdf = n['Principled BSDF']
+    bsdf.inputs['Base Color'].default_value = lin('#ffffff')
+    bsdf.inputs['Roughness'].default_value = 0.9
+    bsdf.inputs['Emission Color'].default_value = lin('#ffffff')
+    bsdf.inputs['Emission Strength'].default_value = 1.1
     edge = ranged(mat, n.new('ShaderNodeLayerWeight').outputs['Facing'], 0.75, 0.0, alpha)
     sep = n.new('ShaderNodeSeparateXYZ')
     l.new(n.new('ShaderNodeNewGeometry').outputs['Position'], sep.inputs[0])
     fade = ranged(mat, sep.outputs['Z'], PL.p(0.0, 0.0, z1).z, PL.p(0.0, 0.0, z0).z, 1.0)
-    l.new(times(mat, edge, fade), n['Principled BSDF'].inputs['Alpha'])
+    l.new(times(mat, edge, fade), bsdf.inputs['Alpha'])
     return mat
 
 
@@ -224,9 +235,9 @@ M['mtCutRock'] = material('mtCutRock', '#5a5550', 0.9, vary='#514c48', vary_scal
 M['mtLake'] = lake_mat()
 M['mtFroth'] = material('mtFroth', '#eef2f2', 0.6, vary='#e2e9e9', vary_scale=40)
 M['mtVent'] = material('mtVent', '#3b3632', 0.9)
-M['mtSteam'] = steam_mat('mtSteam', 0.08, LZ + 1.0, LZ + 17.0)
-M['mtWisp'] = steam_mat('mtWisp', 0.06, LZ, LZ + 10.0)
-M['mtPlume'] = steam_mat('mtPlume', 0.1, 1.0, 9.0)
+M['mtSteam'] = steam_mat('mtSteam', 0.12, LZ + 1.0, LZ + 11.0)
+M['mtWisp'] = steam_mat('mtWisp', 0.1, LZ, LZ + 10.0)
+M['mtPlume'] = steam_mat('mtPlume', 0.17, 1.0, 8.0)
 M['mtStone'] = cavity(material('mtStone', '#6b645d', 0.9, vary='#625b55', vary_scale=20, bump=0.5, bump_scale=200), 0.02, 0.5)
 M['mtShrub'] = material('mtShrub', '#557d36', 0.9, vary='#4c7230', vary_scale=10, bump=0.5, bump_scale=200)
 M['mtShrubDark'] = material('mtShrubDark', '#3f6a2e', 0.9, vary='#386129', vary_scale=10, bump=0.5, bump_scale=200)
@@ -436,7 +447,8 @@ def paint(x, y):
     water = 1.0 - smooth((m + 0.12) / 0.25)
     wall = 1.0 - smooth((r - RIM_R - 0.2 - 0.8 * vnoise(x / 2.0, y / 2.0)) / 1.0)
     f = forest(x, y)
-    return (water, (1.0 - smooth((m - 0.25 - 0.8 * vnoise(x / 2.2 + 9.0, y / 2.2)) / 0.5)) * (1.0 - water),
+    patch = smooth((vnoise(x / 3.5 + 1.0, y / 3.5 + 6.0) - 0.3) / 0.25)
+    return (water, (1.0 - smooth((m - 0.2 - 1.6 * vnoise(x / 2.2 + 9.0, y / 2.2)) / 0.6)) * (1.0 - water) * patch,
             1.0 - smooth((m - 1.0 - 1.8 * vnoise(x / 3.0 + 2.0, y / 3.0 + 7.0)) / 0.8), smooth((mound - 0.15) / 0.6), hollow,
             smooth((cone - 0.12 - 0.2 * vnoise(x / 1.5, y / 1.5)) / 0.3), wall,
             max(smooth((y + 2.0) / 5.0), smooth((f - 0.1) / 0.25)) * (1.0 - wall), smooth((f - 0.25) / 0.3),
@@ -505,30 +517,30 @@ while len(FROTH) < 60:
     a, rr = rng.uniform(0.0, 2 * math.pi), 3.0 * math.sqrt(rng.random())
     x, y = BOIL[0] + rr * math.cos(a), BOIL[1] + rr * math.sin(a)
     FROTH.append((PL.p(x, y, lake_z(x, y)), rng.uniform(0.25, 0.7) * S, 0.45))
-for ring_r in (RING * 2.25, RING * 3.25, RING * 4.25):           # broken rings of foam on the ripples' crests
+for ring_r in (RING * 2.25, RING * 3.25):                        # broken rings of foam on the ripples' crests
     for k in range(int(2 * math.pi * ring_r / 0.6)):
         a = 0.6 * k / ring_r
         x, y = BOIL[0] + ring_r * math.cos(a), BOIL[1] + ring_r * math.sin(a)
-        if vnoise(3.0 * math.cos(a) + ring_r, 3.0 * math.sin(a)) > 0.4:
+        if vnoise(3.0 * math.cos(a) + ring_r, 3.0 * math.sin(a)) > 0.62:
             FROTH.append((PL.p(x, y, lake_z(x, y)), rng.uniform(0.18, 0.32) * S, 0.3))
 blob_cloud('froth', M['mtFroth'], FROTH, subdivisions=2)
 
 STEAM = []
-for k in range(34):
-    h = 0.5 + 0.45 * k
+for k in range(60):
+    h = 0.4 + 0.15 * k
     a = rng.uniform(0.0, 2 * math.pi)
-    spread = 0.6 + 0.16 * k
-    STEAM.append((PL.p(BOIL[0] + 0.3 * h + spread * math.cos(a), BOIL[1] + 0.25 * h + spread * math.sin(a), LZ + h), (1.4 + 0.12 * k) * S, 0.8))
-while len(STEAM) < 48:                       # ragged wisps tearing off its edges
-    h = rng.uniform(3.0, 13.0)
+    spread = rng.uniform(0.0, 0.6 + 0.05 * k)
+    STEAM.append((PL.p(BOIL[0] + 0.3 * h + spread * math.cos(a), BOIL[1] + 0.25 * h + spread * math.sin(a), LZ + h), (1.2 + 0.035 * k) * S, 0.85))
+while len(STEAM) < 74:                       # ragged wisps tearing off its edges
+    h = rng.uniform(2.0, 8.0)
     a = rng.uniform(0.0, 2 * math.pi)
     spread = 2.2 + 0.3 * h
     STEAM.append((PL.p(BOIL[0] + 0.3 * h + spread * math.cos(a), BOIL[1] + 0.25 * h + spread * math.sin(a), LZ + h), rng.uniform(0.9, 1.5) * S, 0.7))
-blob_cloud('steam', M['mtSteam'], STEAM, subdivisions=2)
+blob_cloud('steam', M['mtSteam'], STEAM, subdivisions=2).visible_shadow = False
 WISPS = []
-while len(WISPS) < 16:                       # a low haze drifting over the lake
-    a, rr = rng.uniform(0.0, 2 * math.pi), 9.0 * math.sqrt(rng.random())
-    WISPS.append((PL.p(CRATER[0] + rr * math.cos(a), CRATER[1] + rr * math.sin(a), LZ + rng.uniform(0.5, 1.0)), rng.uniform(2.0, 3.0) * S, 0.35))
+while len(WISPS) < 7:                        # a low haze drifting off the boiling water
+    a, rr = rng.uniform(0.0, 2 * math.pi), 4.5 * math.sqrt(rng.random())
+    WISPS.append((PL.p(BOIL[0] + rr * math.cos(a), BOIL[1] + rr * math.sin(a), LZ + rng.uniform(0.6, 1.0)), rng.uniform(1.5, 2.2) * S, 0.5))
 for a in GULLIES[:7]:                        # steam clinging to the walls, rising up their gullies
     rs = shore(a)
     for j in range(4):
@@ -536,7 +548,7 @@ for a in GULLIES[:7]:                        # steam clinging to the walls, risi
         r = rs + u * (RIM_R - rs) - 0.6
         x, y = CRATER[0] + r * math.cos(a), CRATER[1] + r * math.sin(a)
         WISPS.append((PL.p(x, y, plain(x, y) + 0.7), (0.9 + 0.25 * j) * S, 0.7))
-blob_cloud('wisps', M['mtWisp'], WISPS, subdivisions=2)
+blob_cloud('wisps', M['mtWisp'], WISPS, subdivisions=2).visible_shadow = False
 
 # ------------------------------------------------------------------ the valley's vents, plumes, cascades and stones
 PLUMES = []
@@ -558,7 +570,7 @@ for x, y, z, half, cx, cy in CASCADES:
     if rng.random() < 0.5:
         PLUMES.append((PL.p(x + 0.3, y + 0.3, z + 0.8), rng.uniform(0.5, 0.75) * S, 0.85))
 blob_cloud('foam', M['mtFroth'], FOAM, subdivisions=2)
-blob_cloud('plumes', M['mtPlume'], PLUMES, subdivisions=2)
+blob_cloud('plumes', M['mtPlume'], PLUMES, subdivisions=2).visible_shadow = False
 # stepping stones where the trail fords a stream
 for (ax, ay), (bx, by) in zip(TRAIL, TRAIL[1:]):
     steps = int(math.hypot(bx - ax, by - ay) / 0.9)
@@ -660,4 +672,5 @@ R_TURN = Matrix.Rotation(math.radians(-20.0), 4, 'Z')
 for ob in set(bpy.data.objects) - BEFORE:
     ob.matrix_world = R_TURN @ ob.matrix_world
 
+bpy.context.scene.cycles.transparent_max_bounces = 64     # the steam's many translucent layers, so none goes black
 render('morne-trois-pitons')

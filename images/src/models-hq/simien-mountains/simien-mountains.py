@@ -1,14 +1,15 @@
 # The Simien Mountains in the high-quality look (hq.py, parts.py), laid out in metres: one headland of
 # the great escarpment. Its top is afroalpine grassland, golden-green and tufted with tussocks, running
-# to the brink; there it breaks off in a sheer cliff of basalt, four lava flows stacked one on another,
-# each a dark face of columns over a grassy ledge, its weathered top a brown band. Towards its ends the
-# cliff breaks down into stepped, rock-banded slopes that turn away and run down into a white sea of
-# cloud lying in the valley, basalt pinnacles rising out of it. On the grassy edge a troop of gelada
-# monkeys graze and sit, the males in their long pale capes, every one with the red patch on its
-# chest; giant lobelias stand behind them, some in flower; a walia ibex with its great curved horns
-# stands on a rock at the tip of the promontory; three hikers come along the edge path behind an
-# armed scout, at real size. The cliff is drawn 7.5 m high, a sliver of its height, and the geladas a
-# fifth larger than life, so the edge and the animals fill the tile.
+# to the brink; there it breaks off all round in a sheer cliff of basalt, four lava flows stacked one
+# on another, each a face of columns with long dark stains down it, fluted into buttresses that run the
+# whole height, its narrow grassy ledges coming and going. Under it scree, then the green valley, giant
+# heath in clumps, and pinnacles of basalt columns, kinked and broken off aslant, rising from it. On
+# the grassy edge a troop of gelada monkeys graze and sit, the males in their long brown capes, every
+# one with the red patch on its chest; giant lobelias stand behind them, some in flower; a walia ibex
+# with its great curved horns stands on a rock at the tip of the promontory; three hikers come along
+# the edge path behind an armed scout, at real size. The cliff is drawn 7.5 m high, a sliver of its
+# height, the headland ending in cliff on every side so nothing is cut at the tile's edge, and the
+# geladas half as large again as life, the ibex a third, so the edge and the animals fill the tile.
 # Run: blender -b --factory-startup -P simien-mountains.py -- simien-mountains-1024.png 1024 simien-mountains.blend [samples]
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -196,8 +197,8 @@ def basalt(name, banded=True):
 GRASS = grass()
 BASALT = basalt('smBasalt')
 MATS = [GRASS, BASALT, material('smPath', '#8f7c62', 0.95, vary='#9c8a6e', vary_scale=40, bump=0.3),
-        material('smScree', '#78726a', 0.95, vary='#8a837a', vary_scale=120, bump=0.8, bump_scale=600),
-        material('smValley', '#6c7552', 0.95, vary='#7a8460', vary_scale=40), material('smEarth', '#6e5a48', 0.9, vary='#5e4c3c')]
+        material('smScree', '#5f5a52', 0.95, vary='#6b655c', vary_scale=120, bump=0.8, bump_scale=600),
+        material('smValley', '#647048', 0.95, vary='#717d52', vary_scale=40), material('smEarth', '#6e5a48', 0.9, vary='#5e4c3c')]
 PATHD = to_path(GX, GY)
 
 
@@ -205,7 +206,7 @@ def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
     j, i = at(X, Y)
     if OUT[j, i] > W[j, i] - 0.3:
-        return 3 if z > 0.15 * S else 4
+        return 3 if z > 0.5 * S else 4
     if PATHD[j, i] < 0.45 and OUT[j, i] < 0.0:
         return 2
     return 0 if nz > 0.8 else 1
@@ -285,42 +286,69 @@ for n in range(N_EDGE):
     a, b, rows = grid_[n], grid_[(n + 1) % N_EDGE], SECTIONS[n]
     for m in range(len(a) - 1):
         f = cliff.faces.new((a[m], b[m], b[m + 1], a[m + 1]))
-        f.material_index = 1 if abs(rows[m + 1][1] - rows[m][1]) < 0.2 and m < len(a) - 2 else 0     # turf on the lip and the ledges
+        if abs(rows[m + 1][1] - rows[m][1]) < 0.2 and m < len(a) - 2:      # turf on the lip, darker grass on the ledges
+            f.material_index = 2 if m < 2 else 1
 cliff_ob = finish('smCliff', cliff, BASALT, smooth_sides=False)
+LEDGE = material('smLedge', '#66733e', 0.95, vary='#5c6a38', vary_scale=80, bump=0.6, bump_scale=900)
+cliff_ob.data.materials.append(LEDGE)
 cliff_ob.data.materials.append(GRASS)
 
-# ------------------------------------------------------------------ the pinnacles in the valley: stacked flows, ribbed, stepped, turf on their steps
+# ------------------------------------------------------------------ the pinnacles in the valley: clusters of basalt columns, kinked, their tops broken
 SPIRE = basalt('smSpire', banded=False)
-SPIRES = ((-9.5, -9.5, 6.2, 1.0, 0.3), (2.5, -12.0, 4.4, 0.85, 1.1), (10.0, -9.0, 5.6, 0.95, 2.0))
-PROFILE = ((0.0, 1.0), (0.3, 0.9), (0.32, 0.76), (0.58, 0.7), (0.6, 0.56), (0.82, 0.5), (0.84, 0.4), (0.95, 0.34), (1.0, 0.0))
+SPIRES = ((-9.5, -9.5, 6.2, 1.2), (2.5, -12.0, 4.4, 1.0), (10.0, -9.0, 5.6, 1.1))   # where, how tall, how wide
 spires = bmesh.new()
-for sx, sy, h, r0, turn in SPIRES:
+for sx, sy, h, spread in SPIRES:
     lr = random.Random(int(sx * 10))
-    rings_ = []
-    for t, r in PROFILE[:-1]:
-        rings_.append([spires.verts.new(PL.p(sx + r0 * r * (1.0 + 0.12 * (k % 2)) * lr.uniform(0.94, 1.06) * math.cos(turn + 2 * math.pi * k / 14),
-                                             sy + r0 * r * (1.0 + 0.12 * (k % 2)) * lr.uniform(0.94, 1.06) * math.sin(turn + 2 * math.pi * k / 14),
-                                             ground(sx, sy) - 0.3 + (h + 0.3) * t + lr.uniform(-0.04, 0.04))) for k in range(14)])
-    tip = spires.verts.new(PL.p(sx, sy, ground(sx, sy) + h + 0.1))
-    for a, b in zip(rings_, rings_[1:]):
-        for k in range(14):
-            spires.faces.new((a[k], a[(k + 1) % 14], b[(k + 1) % 14], b[k]))
-    for k in range(14):
-        spires.faces.new((rings_[-1][k], rings_[-1][(k + 1) % 14], tip))
+    for c in range(6):
+        a = lr.uniform(0.0, 2.0 * math.pi)
+        d = spread * lr.uniform(0.45, 0.85) * min(c, 1)
+        cx, cy = sx + d * math.cos(a), sy + d * math.sin(a)
+        ch = h * (lr.uniform(0.45, 0.85) if c else 1.0)
+        r = spread * lr.uniform(0.38, 0.55) * (0.85 if c else 1.0)
+        z0, turn, tx, ty = ground(cx, cy) - 0.3, lr.uniform(0.0, 1.0), lr.uniform(-0.5, 0.5), lr.uniform(-0.5, 0.5)
+        kx, ky, kz = lr.uniform(-0.12, 0.12) * r, lr.uniform(-0.12, 0.12) * r, lr.uniform(0.4, 0.6)
+        rings_ = []
+        for q, rs, ox, oy in ((0.0, 1.15, 0.0, 0.0), (kz, 0.97, kx, ky), (kz + 0.02, 0.92, kx, ky), (1.0, 0.8, 0.0, 0.0)):
+            ring = []
+            for k in range(6):
+                t = turn + 2.0 * math.pi * k / 6
+                top = (tx * math.cos(t) + ty * math.sin(t)) * r if q == 1.0 else 0.0     # the top broken off aslant
+                ring.append(spires.verts.new(PL.p(cx + ox + rs * r * math.cos(t), cy + oy + rs * r * math.sin(t), z0 + (ch + 0.3) * q + top)))
+            rings_.append(ring)
+        for lo, hi in zip(rings_, rings_[1:]):
+            for k in range(6):
+                spires.faces.new((lo[k], lo[(k + 1) % 6], hi[(k + 1) % 6], hi[k]))
+        spires.faces.new(rings_[-1])
 for f in spires.faces:
     f.normal_update()
-    f.material_index = 1 if f.normal.z > 0.55 else 0
-finish('smSpires', spires, SPIRE, smooth_sides=False).data.materials.append(GRASS)
+    f.material_index = 1 if f.normal.z > 0.7 else 0
+finish('smSpires', spires, SPIRE, smooth_sides=False).data.materials.append(LEDGE)
+
+CLUMP = np.random.default_rng(5).random((14, 14))
+
+
+def clumpy(x, y):
+    """A smooth random field, 0 to 1, its patches some 3 m across."""
+    fx, fy = (x + 21.0) / 3.0, (y + 21.0) / 3.0
+    i, j = int(fx), int(fy)
+    a, b = fx - i, fy - j
+    a, b = a * a * (3.0 - 2.0 * a), b * b * (3.0 - 2.0 * b)
+    return CLUMP[j, i] * (1 - a) * (1 - b) + CLUMP[j, i + 1] * a * (1 - b) + CLUMP[j + 1, i] * (1 - a) * b + CLUMP[j + 1, i + 1] * a * b
+
 
 HEATH = [material('smHeath', '#3d5a2e', 0.9, vary='#486837', vary_scale=80), material('smHeathDark', '#2f4626', 0.9, vary='#37512c', vary_scale=80)]
+for mat_ in HEATH:                                # light through the leaves: no black holes between the bushes
+    bsdf = mat_.node_tree.nodes['Principled BSDF']
+    bsdf.inputs['Emission Color'].default_value = bsdf.inputs['Base Color'].default_value
+    bsdf.inputs['Emission Strength'].default_value = 0.2
 heath = [[], []]
 for _ in range(9000):                             # giant heath and scrub in clumps over the scree and the valley floor
     x, y = rng.uniform(-14.8, 14.8), rng.uniform(-14.8, 14.8)
     r = rng.uniform(0.22, 0.48)
     j, i = at(x, y)
     if (OUT[j, i] < W[j, i] + 0.5 or PL.r(x, y) > PL.reach - 2.5 * r - 0.3 or len(heath[0]) + len(heath[1]) > 900
-            or any(math.hypot(x - a, y - b) < 1.4 * c for a, b, _, c, _ in SPIRES)
-            or math.sin(x / 2.1 + 0.3) * math.sin(y / 1.7) + 0.5 * math.sin(x / 0.9 - y / 1.1) < 0.15):
+            or any(math.hypot(x - a, y - b) < 1.6 * c for a, b, _, c in SPIRES)
+            or clumpy(x, y) < 0.55):
         continue
     z, m = ground(x, y), rng.random() < 0.4
     heath[m].append((PL.p(x, y, z + 0.6 * r), r * S, 0.95))
@@ -575,8 +603,8 @@ for _ in range(3000):                             # tussocks in clumps over the 
         tx, ty = x + rng.uniform(-0.7, 0.7), y + rng.uniform(-0.7, 0.7)
         tj, ti = at(tx, ty)
         if OUT[tj, ti] < -0.4 and PATHD[tj, ti] > 0.5 and clear_of(tx, ty):
-            r = rng.uniform(0.1, 0.2)
-            tufts[rng.random() < 0.45].append((PL.p(tx, ty, ground(tx, ty) + 0.25 * r), r * S, 0.85))
+            r = rng.uniform(0.08, 0.17)
+            tufts[rng.random() < 0.45].append((PL.p(tx, ty, ground(tx, ty) + 0.2 * r), r * S, 0.75))
 for x, y, z, n in LEDGE_SPOTS:                    # grass on the ledges, in clumps where they widen
     if math.sin(ARC[n] / 1.9 + z) + 0.6 * math.sin(ARC[n] / 0.7) > 0.6 and rng.random() < 0.45:
         r = rng.uniform(0.06, 0.14)
