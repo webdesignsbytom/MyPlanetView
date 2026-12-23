@@ -150,4 +150,116 @@ for k, (ma, mb) in enumerate(((MA0 - 1.6, MB0 - 1.6), (MA1 + 1.6, MB0 - 1.6))):
     lathe(f'minaretBand{k}', M['haGreen'], [(0.0, 8.0 * S), (1.27 * S, 8.0 * S), (1.27 * S, 8.6 * S), (0.0, 8.6 * S)], PL.p(mx, my, 0.0), segs=24)
     lathe(f'minaretCap{k}', M['haGreen'], [(0.0, 19.0 * S), (1.1 * S, 19.0 * S), (1.05 * S, 19.6 * S), (0.8 * S, 20.4 * S), (0.4 * S, 21.0 * S),
                                            (0.1 * S, 21.4 * S), (0.0, 21.5 * S)], PL.p(mx, my, 0.0), segs=24)
-    K.blob('green', ma, mb, 21.75, 0.2) if False else K.blob('green', mx, my, 21.75, 0.2)
+    K.blob('green', mx, my, 21.75, 0.2)
+
+# ------------------------------------------------------------------ the small domed shrine in its walled yard
+SA_, SB_ = -22.0, 4.0
+K.solid('white', rect(SA_ - 2.5, SA_ + 2.5, SB_ - 2.5, SB_ + 2.5), -0.2, 4.4)
+K.relief('green', *P2(SA_, SB_ - 2.5), *nf, 0.0, 0.08, [(-2.5, 3.7), (2.5, 3.7), (2.5, 4.0), (-2.5, 4.0)])
+K.window(*P2(SA_, SB_ - 2.5), 0.0, 1.2, 2.2, *nf, shape='pointed', frame='green', glass='door', sill=False, bars=False)
+K.dome(*P2(SA_, SB_), 4.4, 2.3, 2.4, M['haGreen'], finial='ball', finial_mat=M['haWhite'], name='shrineDome')
+YD = (SA_ - 4.5, SA_ + 4.5, SB_ - 4.5, SB_ + 4.5)
+for box in ((YD[0], SA_ - 1.0, YD[2], YD[2] + 0.4), (SA_ + 1.0, YD[1], YD[2], YD[2] + 0.4), (YD[0], YD[1], YD[3] - 0.4, YD[3]),
+            (YD[0], YD[0] + 0.4, YD[2], YD[3]), (YD[1] - 0.4, YD[1], YD[2], YD[3])):
+    K.solid('white', rect(*box), -0.2, 1.5)
+
+# ------------------------------------------------------------------ the gey gar houses packed along the lanes, fronts to the camera
+LIM = 39.0
+HOUSE_ROLES = [f'h{k}' for k in range(len(HOUSE_COLS))]
+KEEP_OUT = [(MA0 - 2.0, MA1 + 2.0, MB0 - 3.0, MB1 + 1.5), (YD[0] - 1.2, YD[1] + 1.2, YD[2] - 1.5, YD[3] + 1.2), (GC - 2.2, GC + 2.2, -30.0, MB0 - 2.5)]
+HOUSES, SPARE = [], []
+
+
+def fits(a0, a1, b0, b1):
+    if any(math.hypot(qa, qb) > LIM for qa in (a0, a1) for qb in (b0, b1)):
+        return False
+    if b0 < wall_b(a0) + WT / 2 + 1.8:                              # a lane along the inside of the wall
+        return False
+    if any(a0 < k1 and a1 > k0 and b0 < l1 and b1 > l0 for k0, k1, l0, l1 in KEEP_OUT):
+        return False
+    return all(math.hypot(min(max(ta, a0), a1) - ta, min(max(tb, b0), b1) - tb) > tr + 1.2 for ta, tb, tr in TOWERS)
+
+
+def house(a0, a1, b0, d, r_):
+    """A gey gar: thick plastered walls, the parapet in the house's colour round its flat earthen roof, a framed door and small windows."""
+    b1 = b0 + d
+    HOUSES.append((a0, a1, b0, b1))
+    k = r_.randrange(len(HOUSE_ROLES))
+    role = HOUSE_ROLES[k]
+    h = r_.uniform(5.4, 7.6)
+    K.solid(role, rect(a0, a1, b0, b1), -0.2, h)
+    K.solid(role, rect(a0, a1, b0, b1), h, h + 0.45)
+    K.solid('roof', rect(a0 + 0.3, a1 - 0.3, b0 + 0.3, b1 - 0.3), h - 0.1, h + 0.25)
+    frame = r_.choice(('green', 'blue')) if k < 3 else 'white'
+    w = a1 - a0
+    du = r_.uniform(0.25, 0.75)
+    K.window(*P2(a0 + w * du, b0), 0.0, 1.15, 2.3, *nf, shape='rect', frame=frame, glass='door', sill=False, bars=False)
+    for u in ((0.25, 0.75) if w > 6.5 else (1.0 - du,)):
+        K.window(*P2(a0 + w * u, b0), h - 2.3, 0.75, 1.0, *nf, shape='rect', frame=frame, glass='glass', sill=False, bars=False)
+    K.window(*P2(a0, b0 + d * 0.5), h - 2.3, 0.7, 0.9, *N2(-1.0, 0.0), shape='rect', frame=frame, glass='glass', sill=False, bars=False)
+
+
+r_ = random.Random(4212)
+for row, bf in enumerate((-19.0, -10.5, -2.0, 6.5, 15.0, 23.5, 32.0)):
+    s = -44.0 + r_.uniform(0.0, 3.0)
+    while s < 44.0:
+        w = r_.uniform(5.0, 8.5)
+        b0 = bf + r_.uniform(-0.6, 0.6)
+        d = r_.uniform(5.8, 6.8)
+        if fits(s, s + w, b0, b0 + d):
+            house(s, s + w, b0, d, r_)
+        elif math.hypot(s + w / 2, b0 + d / 2) > LIM - 1.0 and b0 > wall_b(s) + 2.0:
+            SPARE.append((s + w / 2, b0 + d / 2))
+        s += w + (r_.uniform(1.5, 2.2) if r_.random() < 0.22 else 0.0)
+
+# ------------------------------------------------------------------ trees and dry grass from scenery.py; people
+GROUPS = [(-24.0, -28.0, 3.0), (20.0, -33.0, 2.8), (-36.0, -14.0, 2.8), (SA_ - 3.2, SB_ + 3.2, 1.2), (30.0, -30.0, 2.2)] + \
+         [(a, b, 1.8) for a, b in SPARE[::2]]
+for k, (ga, gb, gr) in enumerate(GROUPS):
+    if math.hypot(ga, gb) > 41.5:
+        continue
+    cx, cy = PL.xy(*P2(ga, gb))
+    wood(land, (cx, cy, gr * S), kind='broadleaf', size=0.06, density=2.0, cap=max(2, int(gr * 1.6)), seed=4220 + k, gaps=0.0, edge=0.1,
+         colours=('#5d7a35', '#6b8a3c', '#52702f'))
+
+
+def open_ground(a, b):
+    """How far a spot is from the town, the wall, its towers and the gate (metres; negative on them)."""
+    t = math.atan2(b, a)
+    outside_wall = wall_b(a) - WT / 2 - 0.8 - b
+    beyond_town = math.hypot(a, b) - r_edge(t if t >= t0 else t + 2 * math.pi) - 0.4
+    d = max(outside_wall, beyond_town)
+    d = min(d, min(math.hypot(a - ta, b - tb) - tr - 0.8 for ta, tb, tr in TOWERS))
+    return min(d, max(GT[0] - 0.8 - a, a - GT[1] - 0.8, GT[2] - 6.0 - b, b - GT[3]))
+
+
+def dry_patches(x, y):
+    a, b = plan(x / S, y / S)
+    return min(mnoise.noise(Vector((a * 0.3, b * 0.3, 5.3))) + 0.05, (open_ground(a, b) - 0.3) / 2.0)
+
+
+grass_drifts(land, dry_patches, size=0.022, density=3.5, cap=800, seed=4231, colours=('#9a9a55', '#8a8f4c', '#a8a061'))
+grass_drifts(land, dry_patches, size=0.02, density=0.7, cap=90, seed=4232, colours=('#d8b23a', '#ece4d2', '#b7a3cf'))
+SPOTS = []
+BLOCKED = HOUSES + KEEP_OUT[:2] + [GT, (MA0 - 2.2, MA0 - 1.0, MB0 - 2.8, MB0 - 0.4), (MA1 + 1.0, MA1 + 2.2, MB0 - 2.8, MB0 - 0.4)]
+for _ in range(6000):
+    if len(SPOTS) >= 20:
+        break
+    a, b = rng.uniform(-36.0, 36.0), rng.uniform(-36.0, 30.0)
+    inside = b > wall_b(a) + WT / 2 + 0.6 and math.hypot(a, b) < 36.0
+    on_path = -0.5 < a < 4.5 and -35.0 < b < -25.0
+    if not (inside or on_path) or any(q0 - 0.5 < a < q1 + 0.5 and l0 - 0.5 < b < l1 + 0.5 for q0, q1, l0, l1 in BLOCKED):
+        continue
+    if MA0 - 0.5 < a < MA1 + 0.5 and MB0 - 0.5 < b < MB1 + 0.5:
+        continue
+    x, y = P2(a, b)
+    if any(math.hypot(x - p, y - q_) < 2.8 for p, q_, _z in SPOTS):
+        continue
+    SPOTS.append((x, y, 0.05 if inside else 0.03))
+K.people(SPOTS, PL.people_scale(1.5), seed=4233)
+
+roles = {'white': M['haWhite'], 'trim': M['haWhite'], 'wall': M['haWall'], 'green': M['haGreen'], 'blue': M['haBlue'], 'roof': M['haRoof'],
+         'door': M['haDoor'], 'dark': M['haDark'], 'glass': M['haGlass']}
+roles.update({f'h{k}': M[f'haH{k}'] for k in range(len(HOUSE_COLS))})
+K.build(roles)
+render('harar-jugol')

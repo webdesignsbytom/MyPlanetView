@@ -1,13 +1,12 @@
 // The site's other pictures (24 Dec 2026, the user's wish: "find all of those and create a new dev
 // page with them on"): every picture the site draws for people to keep or post that isn't a share
-// card (those are /dev/share-cards'), from a sample, for the picture lab (/dev/pictures). Today's
-// map posters and slideshow photo frame as the site draws them; the rest as the new ticket designs
-// (pictureTicketDesigns.js), today's deleted at the user's word (24 Dec 2026: "delete the old ones
-// i dont like"). Dev server only; the design lab's rule: no tests.
+// card (those are /dev/share-cards'), from a sample, for the picture lab (/dev/pictures): the new
+// ticket designs (pictureTicketDesigns.js) and, of today's, only the slideshow's photo frame; the
+// rest deleted at the user's word (24 Dec 2026: "delete the old ones i dont like", then "delete
+// the original map posters i dont like"). Dev server only; the design lab's rule: no tests.
 // Left out: the shop's previews (a person's own photo on a product's photo) and the photo copies
 // (their photos, made smaller).
 import { canvasPng, cardCanvas } from '@/utils/shareCard/drawShareCard';
-import { drawMapPoster, POSTER_LOOKS } from '@/utils/poster/drawMapPoster';
 import { posterSubtitle } from '@/utils/poster/posterOptions';
 import { drawPostcard, loadImage } from '@/utils/postcards/drawPostcard';
 import { placePoster, postcardArt } from '@/utils/postcards/postcardArt';
@@ -109,7 +108,6 @@ const POSTCARD = {
 };
 
 // ---- Drawing each
-const posterPng = async (options) => canvasPng(await drawMapPoster({ title: MAP_NAME, subtitle: posterSubtitle(STATS), highlight: PLACES, ...options }));
 
 // A postcard's side as the site draws it, in a ticket style (postcardRules.js POSTCARD_TICKET_STYLES)
 const POSTCARD_STYLE_OF = { navy: 'ticket-navy', cream: 'ticket-cream', window: 'ticket-admit' };
@@ -153,26 +151,14 @@ export const PICTURE_SECTIONS = Object.freeze([
   {
     id: 'poster',
     name: 'Map poster',
-    note: 'Statistics → Map Poster. A print-size PNG at 300 dpi (A4 to 70 × 50 cm, or your own size), in any of the map styles or Old paper. Drawn here small.',
-    items: POSTER_LOOKS.map((look) => ({
-      id: `poster-${look.id}`,
-      name: `Poster · ${look.label}`,
-      note: look.id === 'paper' ? 'The sepia old paper look.' : `In the ${look.label} style.`,
-      ratio: '297/210',
-      draw: () => posterPng({ width: 1414, height: 1000, look: look.id }),
-    })).concat({
-      id: 'poster-no-names',
-      name: 'Poster · no place names',
-      note: 'With “Show the places’ names” off.',
-      ratio: '297/210',
-      draw: () => posterPng({ width: 1414, height: 1000, look: 'animated', showNames: false }),
-    }).concat(
-      tickets('poster', 'Poster', '297/210', (look) => drawTicketPoster(look, MAP, { subtitle: posterSubtitle(STATS) }), 'The map on a landscape ticket, the numbers and the countries’ names on its stub.'),
-      tickets('poster-no-names', 'Poster · no place names', '297/210', (look) => drawTicketPoster(look, MAP, { subtitle: posterSubtitle(STATS), names: false }), 'With “Show the places’ names” off: the numbers fill the stub.'),
-      ...['blue-classic', 'blue-deep'].map((style) =>
+    note: 'Statistics → Map Poster. A print-size PNG at 300 dpi (A4 to 70 × 50 cm, or your own size). Drawn here small. Today’s deleted from the lab at the user’s word (24 Dec 2026).',
+    items: [
+      ...tickets('poster', 'Poster', '297/210', (look) => drawTicketPoster(look, MAP, { subtitle: posterSubtitle(STATS) }), 'The map on a landscape ticket, the numbers and the countries’ names on its stub.'),
+      ...tickets('poster-no-names', 'Poster · no place names', '297/210', (look) => drawTicketPoster(look, MAP, { subtitle: posterSubtitle(STATS), names: false }), 'With “Show the places’ names” off: the numbers fill the stub.'),
+      ...['blue-classic', 'blue-deep'].flatMap((style) =>
         tickets(`poster-${style}`, `Poster · ${mapStyleById(style).name} map`, '297/210', (look) => drawTicketPoster(look, MAP, { subtitle: posterSubtitle(STATS), mapStyle: mapStyleById(style) }), 'The same with the map in one of the share cards’ map styles.'),
-      ).flat(),
-    ),
+      ),
+    ],
   },
   {
     id: 'wallpaper',

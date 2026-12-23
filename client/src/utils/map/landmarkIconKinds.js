@@ -223,6 +223,10 @@ const OVERRIDES = Object.freeze({
   pienza: 'old-town',
   'sierra-gorda-franciscan-missions': 'cathedral',
   'wooden-tserkvas-of-the-carpathians-brunary': 'cathedral',
+  caceres: 'old-town',
+  campeche: 'old-town',
+  'first-coffee-plantations-of-cuba': 'countryside',
+  'tokaj-wine-region': 'countryside',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

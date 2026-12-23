@@ -48,6 +48,7 @@ M['ahRoof'] = material('ahRoof', '#b65a3b', 0.8, vary='#a54f33', vary_scale=18, 
 M['ahRoof2'] = material('ahRoof2', '#a85236', 0.8, vary='#9a4930', vary_scale=18, bump=0.3, bump_scale=200)
 M['ahCobble'] = material('ahCobble', '#a99d89', 0.93, vary='#9b8f7b', vary_scale=14, bump=0.4, bump_scale=420)
 M['ahPave'] = material('ahPave', '#cfc2a3', 0.9, vary='#c4b697', vary_scale=10, bump=0.2, bump_scale=300)
+M['ahLampGlass'] = material('ahLampGlass', '#f3e2b0', 0.4)
 M['ahCrown'] = material('ahCrown', '#5b8a3a', 0.85, vary='#4f7c33', vary_scale=14, bump=0.4, bump_scale=90)
 
 X0, X1, Y0, Y1 = -15.0, 15.0, -16.0, 20.0                # the hall: its portal front to the camera, the qibla wall at the back
@@ -211,18 +212,39 @@ for k, (x, y) in enumerate(((24.0, -14.0), (-25.5, -14.5))):                    
             a, dd = rng.uniform(0.0, 6.283), rng.uniform(0.0, 2.0)
             CROWNS.append((PL.p(tx + dd * math.cos(a), ty + dd * math.sin(a), h + rng.uniform(-0.6, 0.8)).to_tuple(), rng.uniform(1.7, 2.3) * S, 0.85))
 blob_cloud('planes', M['ahCrown'], CROWNS, subdivisions=2)
+# ------------------------------------------------------------------ the şadırvan at the square's front-left, lamps and benches along its front
+FX, FY = -9.0, -23.0
+lathe('sadirvanBasin', M['ahStone2'], [(2.0 * S, 0.0), (2.0 * S, 0.8 * S), (1.75 * S, 0.8 * S), (1.75 * S, 0.55 * S), (0.0, 0.55 * S)], PL.p(FX, FY, -0.1), segs=8)
+lathe('sadirvanRim', M['ahTrim'], [(1.7 * S, 0.0), (2.1 * S, 0.0), (2.1 * S, 0.15 * S), (1.7 * S, 0.15 * S)], PL.p(FX, FY, 0.7), segs=8)
+lathe('sadirvanSpout', M['ahTrim'], [(0.45 * S, 0.0), (0.3 * S, 0.6 * S), (0.5 * S, 0.8 * S), (0.0, 1.1 * S)], PL.p(FX, FY, 0.45), segs=12)
+for k in range(8):
+    a = 2 * math.pi * (k + 0.5) / 8
+    cylinder(f'sadirvanPost{k}', M['ahWood'], 0.13 * S, 2.6 * S, PL.p(FX + 2.35 * math.cos(a), FY + 2.35 * math.sin(a), 0.0), segs=8)
+lathe('sadirvanEave', M['ahWood'], [(2.95 * S, 0.0), (2.95 * S, 0.3 * S), (2.2 * S, 0.45 * S), (0.0, 0.45 * S)], PL.p(FX, FY, 2.6), segs=8)
+lathe('sadirvanDome', M['ahLead'], [(2.2 * math.cos(t * math.pi / 2) * S, 1.9 * math.sin(t * math.pi / 2) * S) for t in (j / 10 for j in range(11))],
+      PL.p(FX, FY, 3.0), segs=24, smooth=True)
+lathe('sadirvanAlem', M['ahGold'], [(0.0, 0.0), (0.08 * S, 0.05 * S), (0.2 * S, 0.3 * S), (0.08 * S, 0.55 * S), (0.0, 0.9 * S)], PL.p(FX, FY, 4.85), segs=10, smooth=True)
+for k, x in enumerate((-10.5, -3.5, 3.5, 10.5)):
+    K.lamp(x, -28.4, h=3.8, role='iron')
+    if k in (1, 2, 3):
+        bx = x + (2.2 if k < 3 else -2.2)
+        K.box('wood', bx - 0.9, -29.0, bx + 0.9, -28.55, 0.42, 0.52)                  # a bench, its seat on two stone feet
+        K.box('wood', bx - 0.9, -29.0, bx + 0.9, -28.9, 0.49, 0.95)
+        for u in (-0.7, 0.7):
+            K.box('trim', bx + u - 0.1, -28.95, bx + u + 0.1, -28.6, -0.1, 0.46)
+
 SPOTS = []
 for _ in range(400):
     if len(SPOTS) >= 14:
         break
     x, y = rng.uniform(-12.0, 12.0), rng.uniform(-25.0, -18.5)
-    if all(math.hypot(x - a, y - b) > 2.2 for a, b in SPOTS) and abs(x) > 1.6:
+    if all(math.hypot(x - a, y - b) > 2.2 for a, b in SPOTS) and abs(x) > 1.6 and math.hypot(x - FX, y - FY) > 3.4:
         SPOTS.append((x, y))
 K.people(SPOTS, PL.people_scale(), seed=1272)
 
 K.build({'stone': M['ahStone'], 'stone2': M['ahStone2'], 'trim': M['ahTrim'], 'wood': M['ahWood'], 'lead': M['ahLead'], 'tile': M['ahTile'],
          'glass': M['ahGlass'], 'shade': M['ahShade'], 'door': M['ahDoor'], 'iron': M['ahIron'], 'render': M['ahRender'], 'render2': M['ahRender2'],
-         'render3': M['ahRender3'], 'roof': M['ahRoof'], 'roof2': M['ahRoof2'], 'seam': M['ahLead'], 'leadDark': M['ahLeadDark']})
+         'render3': M['ahRender3'], 'roof': M['ahRoof'], 'roof2': M['ahRoof2'], 'seam': M['ahLead'], 'leadDark': M['ahLeadDark'], 'lampGlass': M['ahLampGlass']})
 
 R = Matrix.Rotation(math.radians(-18.0), 4, 'Z')                                    # the portal and the minaret turned a little to the camera
 for ob in list(set(bpy.data.objects) - BEFORE):

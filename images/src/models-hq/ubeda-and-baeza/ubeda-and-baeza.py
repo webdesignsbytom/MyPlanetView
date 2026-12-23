@@ -105,7 +105,7 @@ CX0, CY0, CX1, CY1, CH = -32.0, 16.0, 6.0, 34.0, 16.0
 K.box('stone', CX0, CY0, CX1, CY1, -0.3, CH)
 K.cornice('stone', [(CX0, CY0), (CX1, CY0), (CX1, CY1), (CX0, CY1)], CH, 0.8, 1.0)
 K.hip('tile', CX0, CY0, CX1, CY1, CH, 4.5, 0.5)
-TOWERS = ((CX0, CX0 + 5.5), (CX1 - 5.5, CX1))
+TOWERS = ((CX0 - 0.3, CX0 + 5.5), (CX1 - 5.5, CX1 + 0.3))                         # set proud of the body's ends, so no face is shared
 TH = 21.5
 for tx0, tx1 in TOWERS:                                                               # the corner towers
     K.box('stone', tx0, CY0 - 0.6, tx1, CY0 + 5.0, -0.3, TH)
@@ -118,10 +118,11 @@ for tx0, tx1 in TOWERS:                                                         
         face('carved', tc, CY0 - 0.6, 0.0, -1.0, u - 0.25, u + 0.25, 0.0, TH - 0.7, 0.16)
     for z, h, hood in ((1.4, 2.2, None), (6.4, 2.8, 'cornice'), (11.8, 2.6, 'cornice'), (17.2, 2.3, 'cornice')):
         K.window(tc, CY0 - 0.6, z, 1.3, h, 0.0, -1.0, 'rect', frame='carved', glass='glass', hood=hood)
-for y in (CY0 + 2.2, 24.5, 29.5):                                               # the palace's west end, to the lane
+for y in (24.5, 29.5):                                                          # the palace's west end, to the lane
     for z, h, hood in ((1.4, 2.2, None), (6.4, 2.8, 'cornice'), (11.8, 2.2, 'cornice')):
         K.window(CX0, y, z, 1.3, h, -1.0, 0.0, 'rect', frame='carved', glass='glass', hood=hood)
-K.window(CX0, CY0 + 2.2, 17.2, 1.3, 2.3, -1.0, 0.0, 'rect', frame='carved', glass='glass')
+for z, h, hood in ((1.4, 2.2, None), (6.4, 2.8, 'cornice'), (11.8, 2.6, 'cornice'), (17.2, 2.3, 'cornice')):   # the west tower's side
+    K.window(CX0 - 0.3, CY0 + 2.2, z, 1.3, h, -1.0, 0.0, 'rect', frame='carved', glass='glass', hood=hood)
 FX0, FX1 = CX0 + 5.5, CX1 - 5.5
 BAY = (FX1 - FX0) / 7
 for z0, z1 in ((5.4, 5.8), (10.8, 11.2)):

@@ -42,6 +42,11 @@ def shore(x):
     return -22.0 + 2.0 * math.sin(x / 10.0 + 0.6) + 0.04 * x
 
 
+def wet(x, y):
+    """Whether (x, y) metres lies on the river's side of the waterline."""
+    return y - shore(x) < 0.5
+
+
 def height(x, y):
     """The ground, metres: the island's hill with the monastery on its top, the beach and the river's bed; at the rim
     the land comes down to the turf top and the bed up to just under the water."""
@@ -72,12 +77,13 @@ class River:
         return z
 
     def pick(self, z, nzv, x, y):
-        rim = math.hypot(x, y) > sc.RIM_IN
-        if z < LEVEL + (0.004 if rim else 0.002):
-            return self.i_side if rim else self.i_bed
-        if rim:
-            return None
         X, Y = metres(x, y)
+        if math.hypot(x, y) > sc.RIM_IN:
+            if wet(X, Y):
+                return self.i_side                      # the river's colour down the side only where it meets the rim
+            return None
+        if z < LEVEL + 0.002:
+            return self.i_bed
         if Y - shore(X) < 3.2 + 0.5 * math.sin(X / 3.0):
             return self.i_beach                         # the beach: a strip along the waterline, by distance, not height
         return None
@@ -107,7 +113,7 @@ class River:
             r = r_edge * (i + 0.5) / nr
             for j in range(ns):
                 a = 2 * math.pi * (j + 0.5) / ns
-                if height(*metres(r * math.cos(a), r * math.sin(a))) > ZW + 0.4:
+                if not wet(*metres(r * math.cos(a), r * math.sin(a))):
                     continue
                 F.append((vert(0, 0), vert(1, j), vert(1, j + 1)) if i == 0 else (vert(i, j), vert(i + 1, j), vert(i + 1, j + 1), vert(i, j + 1)))
                 idx.append(0)
@@ -134,7 +140,7 @@ TIMBER = material('svTimber', '#7a5f44', 0.85, vary='#6e5540', vary_scale=60)
 HULL = material('svHull', '#3f5f7a', 0.6)
 
 # ------------------------------------------------------------------ the ground: the island hill and the river
-land = Land(base=lambda x, y: height(*metres(x, y)) * S, grass=('#5f9440', '#54873a'), earth='#4f7f36', cut='#4a7432')      # grass banks, so steep slopes stay green
+land = Land(base=lambda x, y: height(*metres(x, y)) * S, grass=('#5f9440', '#54873a'), earth='#5c9140', cut='#5a8c3e')      # the steep banks in the grass's own tones
 land.add(River(land))
 land.build()
 K = Kit(PL)
@@ -340,7 +346,8 @@ def clump(cx, cy, r, area):
 
 
 for k, (cx, cy, r) in enumerate(((-28.0, 4.0, 6.0), (-25.0, 22.0, 6.0), (27.0, 3.0, 6.0), (26.0, 20.0, 6.0), (-6.0, 34.0, 6.0), (12.0, 33.0, 5.5),
-                                 (-24.0, -13.5, 5.0), (-14.0, -18.5, 4.0), (10.0, -13.5, 4.0), (23.0, -14.0, 5.0))):
+                                 (-24.0, -13.5, 5.0), (-14.0, -18.5, 4.0), (10.0, -13.5, 4.0), (23.0, -14.0, 5.0),
+                                 (-30.0, -5.0, 5.0), (31.0, -4.0, 5.0), (-20.0, -16.5, 3.5), (17.0, -17.0, 3.5), (-32.0, 13.0, 4.5), (32.0, 12.0, 4.5))):
     wood(land, clump(cx, cy, r, slopes), kind='broadleaf', size=0.065, density=3.0, cap=12, gaps=0.02, edge=0.02, seed=80 + k,
          colours=('#4a7634', '#55803a', '#5e8a3e'))
 for k, (cx, cy, r) in enumerate(((-18.5, -5.0, 3.0), (17.0, 12.0, 4.0), (13.0, 21.5, 3.5))):

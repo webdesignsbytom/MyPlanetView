@@ -16,26 +16,28 @@ from scenery import RIM_IN
 from mathutils import noise as mnoise
 
 setup(base=False)
-S = 0.017
+S = 0.0187
 PK = Plan(S)
 TH = math.radians(-6.0)
 CT, ST = math.cos(TH), math.sin(TH)
 OX, OY = 0.0, 0.0
-HILL = 16.0
+HILL = 22.0
 PFALZ = (0.0, 10.0)
 CHAPEL = (44.0, 8.0)
-PORCH = (-38.0, -10.0)
+PORCH = (-19.0, -36.0)
+LAWN = (-26.0, 22.0, -42.0, 0.0)
+LANES = [((0.0, -42.0), (3.0, -72.0)), ((31.0, 0.0), (35.0, -72.0)), ((-33.0, -6.0), (-37.0, -72.0)), ((22.0, -34.0), (72.0, -30.0))]
 MARKT = (-52.0, 4.0)
-PLANT = (22.0, 38.0)
-HEAD = (-4.0, 50.0)
+PLANT = (20.0, 30.0)
+HEAD = (-6.0, 46.0)
 MALAKOFF = (48.0, 36.0)
 STATUES = [(-14.0, -19.0), (13.0, -19.0)]
 MONUMENTS = [(-28.0, 37.0, -27.0, 18.0),      # the Kaiserhaus, its wing and stair
              (35.0, 53.0, -1.0, 17.0),        # the Ulrichskapelle
-             (-45.0, -31.0, -15.0, -5.0),     # the cathedral porch
+             (-26.0, -12.0, -41.0, -31.0),    # the cathedral porch
              (-62.0, -42.0, -1.0, 26.0),      # the Market Church
-             (6.0, 38.0, 36.0, 70.0),         # the ore plant
-             (-8.0, 16.0, 44.0, 56.0),        # the headframe
+             (4.0, 36.0, 28.0, 56.0),         # the ore plant
+             (-10.0, 14.0, 40.0, 52.0),       # the headframe
              (42.0, 55.0, 30.0, 43.0)]        # the Malakoff tower
 
 
@@ -52,15 +54,21 @@ def in_rect(u, v, r, m=0.0):
     return r[0] - m < u < r[1] + m and r[2] - m < v < r[3] + m
 
 
+def seg_d(u, v, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((u - a[0]) * dx + (v - a[1]) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(u - a[0] - t * dx, v - a[1] - t * dy)
+
+
 def hill(x, y):
     """The Rammelsberg's foot rising behind the town, coming down again inside the rim."""
     u, v = to_local(x, y)
-    rise = sst(20.0, 62.0, v + 5.0 * mnoise.noise(Vector((x * 2.0, y * 2.0, 1.3))))
+    rise = sst(16.0, 52.0, v + 5.0 * mnoise.noise(Vector((x * 2.0, y * 2.0, 1.3))))
     return HILL * S * rise * (1.0 - sst(1.08, 1.42, math.hypot(x, y))) + 0.006 * mnoise.noise(Vector((x * 1.6, y * 1.6, 3.7)))
 
 
 def in_lawn(u, v):
-    return v < -12.0 and abs(u) < 28.0 + 0.2 * max(0.0, -v - 14.0)
+    return in_rect(u, v, LAWN)
 
 
 def in_town(u, v, x, y):
@@ -69,12 +77,12 @@ def in_town(u, v, x, y):
 
 
 def in_court(u, v):
-    return abs(u) < 30.0 and -14.0 < v < 2.0
+    return abs(u) < 7.5 and -17.0 < v < 0.5
 
 
 def on_path(u, v):
     """The walk down the lawn, narrowing to nothing before the rim."""
-    return -66.0 < v <= -12.0 and abs(u) < 2.2 * min(1.0, (v + 66.0) / 22.0)
+    return -66.0 < v <= -12.0 and abs(u - 0.1 * max(0.0, -42.0 - v)) < 2.2 * min(1.0, (v + 66.0) / 22.0)
 
 
 class Site:
@@ -282,16 +290,16 @@ def markt():
 def plant():
     """The ore plant stepping down the slope: halls under lean-to slate roofs, each a row of windows."""
     K = Kit(PK)
-    for k in range(4):
+    for k in range(3):
         y0, top = 6.0 * k, 9.0 + 3.2 * k
         K.box('mine', -14.0, y0, 14.0, y0 + 6.2, -9.0, top)
         K.prism_x('slate2', -14.4, 14.4, [(y0 - 0.5, top - 0.2), (y0 + 6.2, top - 0.2), (y0 + 6.2, top + 2.0)])
         for i in range(10):
             K.opening('shade', -12.6 + 2.8 * i, y0, top - 3.6, 1.8, 2.2, 0.0, -1.0, 'rect', 0.3)
         K.opening('shade', -14.0, y0 + 3.1, top - 3.6, 3.0, 2.2, -1.0, 0.0, 'rect', 0.3)
-    K.box('mine', 6.0, 24.0, 12.0, 30.0, -9.0, 27.0)                     # the tall bunker house at the top
-    K.hip('slate2', 6.0, 24.0, 12.0, 30.0, 27.0, 2.5, over=0.4)
-    K.opening('shade', 9.0, 24.0, 22.0, 2.4, 2.4, 0.0, -1.0, 'rect', 0.3)
+    K.box('mine', 6.0, 18.0, 12.0, 24.0, -9.0, 24.0)                     # the tall bunker house at the top
+    K.hip('slate2', 6.0, 18.0, 12.0, 24.0, 24.0, 2.5, over=0.4)
+    K.opening('shade', 9.0, 18.0, 19.0, 2.4, 2.4, 0.0, -1.0, 'rect', 0.3)
     K.build(MATS, 'gsPlant')
 
 
@@ -404,26 +412,27 @@ place(malakoff, *MALAKOFF, 0.0, r=4.0)
 
 rng = random.Random(10649093)
 seed = 0
-for j in range(-7, 3):
-    for i in range(-8, 9):
-        u = i * 10.0 + rng.uniform(-1.0, 1.0) + (4.0 if j % 2 else 0.0)
-        v = j * 11.0 + rng.uniform(-1.0, 1.0)
+for j in range(-8, 3):
+    for i in range(-9, 10):
+        u = i * 9.6 + rng.uniform(-0.8, 0.8) + (4.0 if j % 2 else 0.0)
+        v = j * 10.0 + rng.uniform(-0.8, 0.8)
         x, y = to_tile(u, v)
         if not in_town(u, v, x, y) or math.hypot(x, y) > 1.18 or v > 16.0 or in_court(u, v):
             continue
         if any(in_rect(u, v, m, 5.5) for m in MONUMENTS) or any(math.hypot(u - a, v - b) < 9.0 for a, b in STATUES):
             continue
-        if abs(u) < 34.0 + 0.2 * max(0.0, -v - 14.0) and v < -8.0:           # the lawn and its edge
+        if in_rect(u, v, LAWN, 5.0) or any(seg_d(u, v, a, b) < 4.6 for a, b in LANES):   # the lawn, the lanes between the clusters
             continue
         seed += 1
         kind = rng.choice(('timber', 'timber', 'timber', 'hung', 'hung', 'ochre', 'render'))
         gable = rng.random() < 0.4
         w = rng.uniform(6.2, 7.6) if gable else rng.uniform(7.5, 9.2)
         d = rng.uniform(8.5, 9.8) if gable else rng.uniform(7.5, 8.8)
-        place(house(w, d, rng.uniform(7.0, 10.5), rng.uniform(50.0, 56.0), kind, gable, seed), u, v, rng.uniform(-0.05, 0.05), r=5.0)
+        h = rng.uniform(6.5, 8.0) if v < -40.0 else rng.uniform(7.0, 10.5)                 # lower along the front
+        place(house(w, d, h, rng.uniform(50.0, 56.0), kind, gable, seed), u, v, rng.uniform(-0.05, 0.05), r=5.0)
 
 
-# ------------------------------------------------------------------ the Rammelsberg's woods, the lawn's trees, grass, visitors
+# ------------------------------------------------------------------ the Rammelsberg's woods, grass, visitors
 def slope_wood(x, y):
     u, v = to_local(x, y)
     if v < 24.0 or any(in_rect(u, v, m, 4.0) for m in MONUMENTS[3:]):
@@ -431,21 +440,13 @@ def slope_wood(x, y):
     return (mnoise.noise(Vector((x * 1.1, y * 1.1, 8.8))) + 0.55) * 7.0
 
 
-def lawn_trees(x, y):
-    u, v = to_local(x, y)
-    if not in_lawn(u, v) or abs(u) < 22.0 or v > -16.0:
-        return -1.0
-    return (mnoise.noise(Vector((x * 1.4, y * 1.4, 4.4))) + 0.15) * 7.0
-
-
 wood(land, slope_wood, kind='mixed', size=0.06, density=3.2, cap=420, seed=41, colours=('#3f6232', '#4b6f37', '#36552d'), gaps=0.05, edge=0.0)
-wood(land, lawn_trees, kind='broadleaf', size=0.06, density=3.0, cap=60, seed=43, colours=('#4d7a36', '#5a873d', '#44702f'), gaps=0.05, edge=0.0)
 grass_drifts(land, None, size=0.026, density=1.8, cap=900, seed=17, colours=('#6a8c3c', '#86a04c', '#5f8236'))
 grass_drifts(land, None, size=0.02, density=1.6, cap=600, seed=47, colours=('#7d9a46', '#94a656', '#6f8f3e'))
 
 KP = Kit(PK)
 spots = []
-for u, v in ((-3.0, -30.0), (-1.5, -31.0), (2.0, -44.0), (-18.0, -6.0), (15.0, -4.0), (-10.0, -24.0), (9.0, -26.0), (24.0, -8.0)):
+for u, v in ((-3.0, -30.0), (-1.5, -31.0), (2.0, -44.0), (-18.0, -6.0), (15.0, -4.0), (-10.0, -24.0), (9.0, -26.0), (24.0, -8.0), (32.5, -22.0), (-35.0, -30.0), (1.5, -56.0)):
     x, y = to_tile(u, v)
     spots.append((x / S, y / S, land.z(x, y) / S))
 KP.people(spots, PK.people_scale(1.5), seed=10649093)
