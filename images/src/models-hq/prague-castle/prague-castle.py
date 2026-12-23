@@ -542,7 +542,7 @@ KC.box('georgeW', SG0, SF + 1.0, SG1, 30.0, -0.2, 14.0)
 KC.prism_y('slate', SF + 1.0, 30.4, [(SG0 - 0.4, 13.9), (SG1 + 0.4, 13.9), ((SG0 + SG1) / 2, 21.0)])
 gc = (SG0 + SG1) / 2
 KC.box('george', SG0 - 0.5, SF, SG1 + 0.5, SF + 1.2, -0.2, 16.0)
-KC.relief('george', gc, SF, 0.0, -1.0, 0.0, 1.2, [(-5.0, 16.0), (5.0, 16.0), (4.6, 17.4), (3.4, 18.2), (2.6, 20.0), (1.2, 21.2), (0.0, 22.2), (-1.2, 21.2),
+KC.relief('george', gc, SF, 0.0, -1.0, -1.2, 0.0, [(-5.0, 16.0), (5.0, 16.0), (4.6, 17.4), (3.4, 18.2), (2.6, 20.0), (1.2, 21.2), (0.0, 22.2), (-1.2, 21.2),
                                                    (-2.6, 20.0), (-3.4, 18.2), (-4.6, 17.4)])
 KC.pilasters(SG0, SF, SG1, SF, 4, 0.6, 15.4, w=0.9, out=0.3, role='palTrim')
 KC.relief('palTrim', gc, SF, 0.0, -1.0, -0.05, 0.45, [(-9.6, 15.4), (9.6, 15.4), (9.6, 16.2), (-9.6, 16.2)])
@@ -632,10 +632,10 @@ def town_house(x0, x1, y0, depth, rr):
         if w > 7.0:
             KT.dormer((x0 + x1) / 2, y0 + 1.0, h + 0.6, 1.3, 1.4, 0.0, -1.0, wall='palTrim', roof=roof, glass='glass', out=0.8)
     else:
-        rise = 1.0 * (depth / 2 + 0.4)
-        KT.prism_x(roof, x0 - 0.2, x1 + 0.2, [(y0 - 0.4, h - 0.1), (y1 + 0.4, h - 0.1), ((y0 + y1) / 2, h - 0.1 + rise)])
-        for k in range(max(1, int(w / 4.0))):
-            KT.dormer(x0 + w * (k + 0.5) / max(1, int(w / 4.0)), y0 + 0.8, h + 0.9, 1.2, 1.3, 0.0, -1.0, wall='palTrim', roof=roof, glass='glass', out=0.8)
+        gabled(KT, wall, roof, x0, x1, y0, y1, h, depth / 2, 0.4)
+        count = max(1, int(w / 4.0))
+        for k in range(count):
+            KT.dormer(x0 + w * (k + 0.5) / count, y0 + 0.8, h + 0.9, 1.2, 1.3, 0.0, -1.0, wall='palTrim', roof=roof, glass='glass', out=0.8)
     if rr.random() < 0.45:
         KT.chimney(x0 + w * rr.uniform(0.25, 0.75), (y0 + y1) / 2 + 1.0, h, 4.0, 0.8, wall, 'palTrim')
 
@@ -660,13 +660,27 @@ seed = 300
 for y0, y1 in ((-66.0, -51.0), (-84.0, -70.0), (-104.0, -88.0)):
     for x0, x1 in ((-110.0, -84.0), (-79.0, -50.0), (-45.0, -2.0), (3.0, 30.0), (35.0, 62.0), (67.0, 92.0), (97.0, 110.0)):
         seed += 1
-        if x0 == -45.0 and y0 > -90.0:
+        if (x0, y0) in ((-45.0, -84.0), (35.0, -84.0)):
             continue
         town_block(x0, y0, x1, y1, seed)
 
+# a Gothic tower of the Lesser Town: its slate pyramid roof and four corner spirelets
+KT.box('wWhite', 42.0, -84.0, 50.0, -76.0, -0.2, 30.0)
+for z in (10.0, 20.0):
+    KT.band('palTrim', [(42.0, -84.0), (50.0, -84.0), (50.0, -76.0), (42.0, -76.0)], z, z + 0.5, 0.3)
+for z in (12.0, 22.5):
+    KT.window(46.0, -84.0, z, 1.6, 4.0, 0.0, -1.0, 'pointed', frame='palTrim', glass='shade', sill=True, bars=False, depth=0.3)
+    KT.window(42.0, -80.0, z, 1.6, 4.0, -1.0, 0.0, 'pointed', frame='palTrim', glass='shade', sill=True, bars=False, depth=0.3)
+KT.parapet([(42.0, -84.0), (50.0, -84.0), (50.0, -76.0), (42.0, -76.0)], 30.0, closed=True, h=0.9, spacing=0.9, role='wWhite')
+KT.polygon_roof('slate', [(42.6, -83.4), (49.4, -83.4), (49.4, -76.6), (42.6, -76.6)], (46.0, -80.0, 43.0), 29.9)
+for x, y in ((42.0, -84.0), (50.0, -84.0), (50.0, -76.0), (42.0, -76.0)):
+    KT.polygon_roof('slate', [(x - 0.9, y - 0.9), (x + 0.9, y - 0.9), (x + 0.9, y + 0.9), (x - 0.9, y + 0.9)], (x, y, 35.5), 30.8)
+    KT.box('wWhite', x - 0.9, y - 0.9, x + 0.9, y + 0.9, 29.0, 30.9)
+KT.box('gold', 45.93, -80.07, 46.07, -79.93, 42.6, 45.0)
+
 # St Nicholas: its nave, the drum and green dome over the crossing, the bell tower with its copper helm
 KT.box('wCream', -42.0, -86.0, -10.0, -68.0, -0.2, 22.0)
-KT.prism_x('tileA', -42.4, -10.0, [(-86.4, 21.9), (-67.6, 21.9), (-77.0, 29.0)])
+gabled(KT, 'wCream', 'tileA', -42.0, -10.0, -86.0, -68.0, 22.0, 7.0, 0.4)
 KT.relief('palTrim', -42.0, -86.0, 0.0, -1.0, -0.05, 0.5, [(-0.2, 21.2), (32.2, 21.2), (32.2, 22.2), (-0.2, 22.2)])
 for k in range(5):
     x = -38.5 + 5.5 * k
@@ -677,51 +691,47 @@ turned('copper', PL, -22.0, -77.0, 30.8, [(9.4, 0.0), (9.0, 2.8), (7.8, 5.6), (5
 for k in range(12):
     a = 2 * math.pi * k / 12
     KT.opening('shade', -22.0 + 8.95 * math.cos(a), -77.0 + 8.95 * math.sin(a), 24.0, 1.6, 4.0, math.cos(a), math.sin(a), 'round', 0.35)
-turned('wCream', PL, -22.0, -77.0, 41.2, [(1.8, 0.0), (1.8, 3.4)], 12)
-turned('copper', PL, -22.0, -77.0, 44.6, [(2.2, 0.0), (1.6, 1.4), (0.5, 2.4), (0.2, 3.6), (0.0, 4.2)], 12)
+turned('wCream', PL, -22.0, -77.0, 41.2, [(1.8, 0.0), (1.8, 3.4)], 24)
+turned('copper', PL, -22.0, -77.0, 44.6, [(2.2, 0.0), (1.6, 1.4), (0.5, 2.4), (0.2, 3.6), (0.0, 4.2)], 24)
 KT.box('wCream', -6.0, -84.0, 1.0, -77.0, -0.2, 40.0)
 for z in (12.0, 24.0, 32.0, 39.4):
     KT.band('palTrim', [(-6.0, -84.0), (1.0, -84.0), (1.0, -77.0), (-6.0, -77.0)], z, z + 0.5, 0.3)
 for z in (14.0, 26.0, 33.5):
     KT.window(-2.5, -84.0, z, 1.6, 3.4, 0.0, -1.0, 'round', frame='palTrim', glass='shade', sill=True, bars=False, depth=0.3)
 dial(KT, -2.5, -84.0, 0.0, -1.0, 29.0, 1.4, ((1.1, 0.5), (0.8, 2.6)))
-turned('copper', PL, -2.5, -80.5, 40.0, [(4.4, 0.0), (4.6, 1.4), (3.4, 3.4), (1.4, 4.4), (1.4, 6.0), (2.2, 7.2), (1.6, 8.6), (0.4, 9.8), (0.25, 12.0), (0.0, 13.0)], 16)
+turned('copper', PL, -2.5, -80.5, 40.0, [(4.4, 0.0), (4.6, 1.4), (3.4, 3.4), (1.4, 4.4), (1.4, 6.0), (2.2, 7.2), (1.6, 8.6), (0.4, 9.8), (0.25, 12.0), (0.0, 13.0)], 24)
 
 # ------------------------------------------------------------------ groups of trees: the gardens on the slope, the woods round the hill
-LEAVES = ('leafA', 'leafB', 'leafC')
+LEAVES = ('LeafA', 'LeafB', 'LeafC')
 blobs = {key: [] for key in LEAVES}
-trunks = []
 trr = random.Random(872)
 GROUPS = [(-52.0, -18.0, 7.0), (-36.0, -28.0, 6.0), (-14.0, -17.0, 6.5), (-46.0, -38.0, 6.0), (6.0, -30.0, 6.0), (-64.0, -27.0, 5.0), (16.0, -16.0, 4.5),
-          (-84.0, 8.0, 9.0), (-82.0, 34.0, 9.0), (-60.0, 60.0, 10.0), (-30.0, 64.0, 10.0), (4.0, 62.0, 9.0), (36.0, 62.0, 10.0), (66.0, 58.0, 9.0),
-          (86.0, 30.0, 8.0), (88.0, 6.0, 7.0), (-90.0, -22.0, 6.0), (-66.0, 28.0, 5.0), (-104.0, -40.0, 4.0)]
+          (-92.0, 8.0, 8.0), (-90.0, 34.0, 8.0), (-60.0, 60.0, 10.0), (-30.0, 64.0, 10.0), (4.0, 62.0, 9.0), (36.0, 62.0, 10.0), (66.0, 58.0, 9.0),
+          (86.0, 30.0, 8.0), (88.0, 6.0, 7.0), (-92.0, -22.0, 6.0), (-104.0, -40.0, 4.0)]
 for gx, gy, spread in GROUPS:
     leaf = trr.choice(LEAVES)
-    for k in range(int(spread * 1.6)):
+    for _ in range(int(spread * 1.6)):
         a, d = trr.uniform(0, 2 * math.pi), spread * math.sqrt(trr.random())
         x, y = gx + d * math.cos(a), gy + d * math.sin(a)
-        if PL.r(x, y) > PL.reach - 6.0 or rect_gap(PLAT, x, y) == 0.0 and abs(x) < 70.0 and y < 45.0:
+        if PL.r(x, y) > PL.reach - 6.0 or rect_gap(PLAT, x, y) < 3.0:
             continue
         r = trr.uniform(2.6, 3.8)
-        z = hill(x, y) + 2.4 + r * 0.8
+        ground = hill(x, y)
+        z = ground + 1.2 + r * 0.7
         blobs[leaf].append((PL.p(x, y, z), r * S, 0.82))
-        if trr.random() < 0.3:
-            trunks.append((x, y, hill(x, y), z - r * 0.6))
+        KT.box('bark', x - 0.3, y - 0.3, x + 0.3, y + 0.3, ground - 0.4, z - r * 0.5)
 for key in LEAVES:
     blob_cloud('pc' + key, M['pc' + key], blobs[key], subdivisions=2)
-for x, y, z0, z1 in trunks:
-    KT.box('bark', x - 0.3, y - 0.3, x + 0.3, y + 0.3, z0 - 0.3, z1)
 
 # ------------------------------------------------------------------ people
 spots, lifted = [], []
 prr = random.Random(873)
-for region, count, up in (((-46.0, 5.0, 22.0, 14.0), 18, True), ((48.0, 3.0, 72.0, 10.0), 6, True), ((50.0, -10.5, 66.0, -8.6), 5, True),
-                          ((-70.0, 7.0, -58.0, 40.0), 5, True), ((-100.0, -50.0, 100.0, -48.0), 8, False), ((-100.0, -69.5, 100.0, -67.0), 8, False)):
+for region, count, up in (((-21.0, -9.0, 22.0, 3.0), 18, True), ((49.0, 0.0, 71.0, 11.0), 6, True), ((50.0, -9.5, 66.0, -8.6), 5, True),
+                          ((-80.0, 5.0, -58.0, 15.0), 5, True), ((-100.0, -69.5, 100.0, -67.0), 8, False), ((-100.0, -87.5, 100.0, -85.0), 8, False),
+                          ((-60.0, -109.0, 60.0, -105.0), 8, False)):
     x0, y0, x1, y1 = region
-    placed = 0
-    while placed < count:
+    for _ in range(count):
         x, y = prr.uniform(x0, x1), prr.uniform(y0, y1)
-        placed += 1
         if up:
             lifted.append((x, y))
         else:
@@ -744,11 +754,7 @@ MATS = {'stone': 'pcStone', 'trim': 'pcTrim', 'shade': 'pcShade', 'glass': 'pcGl
         'tileA': 'pcTileA', 'tileB': 'pcTileB', 'tileC': 'pcTileC', 'bark': 'pcBark'}
 for key, bm in ROUND.items():
     ob = finish(f'pcRound{key}', bm, M[MATS[key]], smooth_all=True)
-    ob.data.set_sharp_from_angle(angle=math.radians(40.0))
+    ob.data.set_sharp_from_angle(angle=math.radians(25.0))
 KC.build({role: M[name] for role, name in MATS.items()}, name='pcC')
 KT.build({role: M[name] for role, name in MATS.items()}, name='pcT')
-R = Matrix.Rotation(math.radians(-20.0), 4, 'Z')
-for ob in [ground] + list(set(bpy.data.objects) - BEFORE):
-    ob.matrix_world = R @ ob.matrix_world
-
 render('prague-castle')

@@ -12634,9 +12634,9 @@ export const LANDMARK_MODELS = [
     longitude: 89.36333,
     maps: ['BT'],
     landmark: 'Q2209873',
-    aspect: 1.4738,
-    size: 0.741,
-    anchor: [0.5, 0.5755],
+    aspect: 1.3974,
+    size: 0.781,
+    anchor: [0.5, 0.5973],
     images: {
       160: new URL('../../assets/map/landmarkModels/tigers-nest-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/tigers-nest-320.webp', import.meta.url).href,
