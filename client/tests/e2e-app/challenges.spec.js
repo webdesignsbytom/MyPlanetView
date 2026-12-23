@@ -75,6 +75,10 @@ test.describe('Friends challenges', () => {
     await expect(band.locator('[data-challenges-band-postmark]')).toHaveCount(2);
     const stamps = band.locator('[data-challenges-band-postmark], [data-challenges-band-stamp]');
     await expect(stamps).toHaveCount(4);
+    // Vienna's a hexagon, Brussels' a rosette (23 Dec 2026), and the top's brown "The great
+    // adventure" shows on a phone and a large screen
+    await expect(band.locator('[data-challenges-band-stamp="AT"] polygon')).toHaveCount(2);
+    await expect(page.locator('[data-challenges-postmark="adventure"]')).toBeVisible();
     for (const stamp of await stamps.all()) {
       const spot = await stamp.boundingBox();
       expect(spot.x).toBeGreaterThanOrEqual(0);

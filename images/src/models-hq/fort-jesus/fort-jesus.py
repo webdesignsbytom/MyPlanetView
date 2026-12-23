@@ -165,7 +165,7 @@ M['fjBed'] = seabed()
 M['fjCoral'] = cavity(rubble('fjCoral', '#c99a5e', '#a87d4c', 0.5, 0.3, S, vary='#b88a52'), 0.04, 0.45)
 M['fjCoral2'] = cavity(rubble('fjCoral2', '#bc8d55', '#9a7146', 0.45, 0.28, S, vary='#ad8050'), 0.04, 0.45)
 M['fjWalk'] = material('fjWalk', '#c9ae86', 0.9, vary='#bba07a', vary_scale=1.0 / (2.0 * S), bump=0.3, bump_scale=1.0 / (0.2 * S))
-M['fjPlaster'] = material('fjPlaster', '#d4b98e', 0.9, vary='#d6c299', vary_scale=1.0 / (0.6 * S), bump=0.3, bump_scale=1.0 / (0.15 * S))
+M['fjPlaster'] = material('fjPlaster', '#cfae80', 0.9, vary='#c9a776', vary_scale=1.0 / (0.6 * S), bump=0.3, bump_scale=1.0 / (0.15 * S))
 M['fjStreak'] = material('fjStreak', '#765638', 0.9, vary='#684b30', vary_scale=1.0 / (0.5 * S))
 M['fjWhite'] = material('fjWhite', '#f0ebe0', 0.85, vary='#e4ddcf', vary_scale=1.0 / (1.5 * S), bump=0.15, bump_scale=1.0 / (0.2 * S))
 M['fjDark'] = material('fjDark', '#3a3029', 0.9)
@@ -329,9 +329,9 @@ for q in range(4):
     fsolid('walk', [rot(p, q) for p in FILL], WH, WH + 0.05)
     cur = [rot(p, q) for p in ((HB - T, -(HB - 10.0)), (HB, -(HB - 10.0)), (HB, HB - 10.0), (HB - T, HB - 10.0))]
     fsolid('coral', cur, BASE, WH)
-    fsolid('walk', cur, WH, WH + 0.05)
+    fsolid('walk', cur, WH, WH + 0.03)
 fsolid('coral', [(HB - T, -7.0), (HB + 8.0, -7.0), (HB + 8.0, 7.0), (HB - T, 7.0)], BASE, WH - 0.01)
-fsolid('walk', [(HB - T, -7.0), (HB + 8.0, -7.0), (HB + 8.0, 7.0), (HB - T, 7.0)], WH - 0.01, WH + 0.04)
+fsolid('walk', [(HB - T, -7.0), (HB + 8.0, -7.0), (HB + 8.0, 7.0), (HB - T, 7.0)], WH - 0.01, WH + 0.015)
 K.band('coral2', [FA(a, b) for a, b in OUTER], BASE, LH + 1.4, 0.7)                  # the battered foot
 K.band('plaster', [FA(a, b) for a, b in OUTER], WH - 0.45, WH - 0.1, 0.25)           # the string course under the parapet
 
@@ -348,19 +348,20 @@ for k in range(n_out):
     for t0, t1 in zip(cuts[0::2], cuts[1::2]):
         pts = [(a0 + ua * L * t0, b0 + ub * L * t0), (a0 + ua * L * t1, b0 + ub * L * t1)]
         pts += [(pts[1][0] - na * 1.4, pts[1][1] - nb * 1.4), (pts[0][0] - na * 1.4, pts[0][1] - nb * 1.4)]
-        fsolid('coral', pts, WH - 0.05, WH + 1.7)
-        fsolid('plaster', [(p[0] + na * 0.05, p[1] + nb * 0.05) for p in pts[:2]] + [(p[0] - na * 0.05, p[1] - nb * 0.05) for p in pts[2:]], WH + 1.7, WH + 1.85)
+        lift = 0.04 * (k % 2)                                          # neighbours' tops at different heights, so no two faces lie on each other at a corner
+        fsolid('coral', pts, WH - 0.05, WH + 1.7 + lift)
+        fsolid('plaster', [(p[0] + na * 0.05, p[1] + nb * 0.05) for p in pts[:2]] + [(p[0] - na * 0.05, p[1] - nb * 0.05) for p in pts[2:]], WH + 1.7 + lift, WH + 1.85 + lift)
     if L > 14.0 and k % 5 in (1, 2) and k < 20:
         CANNONS += [(a0 + ua * L * t - na * 2.6, b0 + ub * L * t - nb * 2.6, math.atan2(nb, na)) for t in gaps]
     fx, fy = FN(na, nb)                                                # weathering on the faces turned to the camera
     if fx * 0.53 + fy * 0.848 < 0.2:
-        for _ in range(int(L / 9.0) + 1):
+        for _ in range(int(L / 16.0) + 1):
             t = rng.uniform(0.1, 0.9)
             x, y = FA(a0 + ua * L * t, b0 + ub * L * t)
             if rng.random() < 0.5:                                    # a patch of old lime plaster
-                zc, rx, rz = rng.uniform(LH + 3.0, WH - 2.0), rng.uniform(1.2, 2.6), rng.uniform(0.8, 1.8)
-                K.relief('plaster', x, y, fx, fy, -0.1, 0.04,
-                         [(rx * rng.uniform(0.7, 1.1) * math.cos(2 * math.pi * i / 9), zc + rz * rng.uniform(0.7, 1.1) * math.sin(2 * math.pi * i / 9)) for i in range(9)])
+                zc, rx, rz = rng.uniform(LH + 3.0, WH - 2.0), rng.uniform(1.6, 3.2), rng.uniform(1.0, 2.0)
+                K.relief('plaster', x, y, fx, fy, -0.1, 0.02,
+                         [(rx * rng.uniform(0.8, 1.05) * math.cos(2 * math.pi * i / 14), zc + rz * rng.uniform(0.8, 1.05) * math.sin(2 * math.pi * i / 14)) for i in range(14)])
             else:                                                     # a dark streak down from the parapet
                 w, h = rng.uniform(0.9, 1.9), rng.uniform(3.5, 7.0)
                 K.relief('streak', x, y, fx, fy, -0.1, 0.03, [(-w / 2, WH - 0.5), (w / 2, WH - 0.5), (w * 0.2, WH - 0.5 - h), (-w * 0.25, WH - 0.5 - h * 0.85)])

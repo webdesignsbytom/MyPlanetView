@@ -59,7 +59,11 @@ describe('ChallengesPage', () => {
     // Turkey's for Cappadocia's balloons
     const stamp = (name) => hero.querySelector(`[data-challenges-postmark="${name}"]`);
     const classes = (name) => stamp(name).getAttribute('class').split(' ');
-    expect([...hero.querySelectorAll('[data-challenges-postmark]')].map((mark) => mark.dataset.challengesPostmark)).toEqual(['race', 'world']);
+    // and a brown "The great adventure" (23 Dec 2026, the user's wish: the daily landmark's mix of
+    // stamps), on phones and large screens, never between sm and lg
+    expect([...hero.querySelectorAll('[data-challenges-postmark]')].map((mark) => mark.dataset.challengesPostmark)).toEqual(['race', 'adventure', 'world']);
+    expect(classes('adventure')).toEqual(expect.arrayContaining(['postmark-brown', 'block', 'sm:hidden', 'lg:block']));
+    expect(stamp('adventure').textContent).toContain('ADVENTURE');
     expect([...hero.querySelectorAll('[data-challenges-stamp]')].map((mark) => mark.dataset.challengesStamp)).toEqual(['MN', 'TR']);
     const country = (code) => hero.querySelector(`[data-challenges-stamp="${code}"]`).getAttribute('class').split(' ');
     expect(country('MN')).toEqual(expect.arrayContaining(['left-[37%]', 'top-[33%]', 'sm:left-[-1%]', 'sm:top-auto', 'stamp-cream-in-dark']));
@@ -135,6 +139,9 @@ describe('ChallengesPage', () => {
     // foot, Austria's over the snowboarder's top corner
     expect([...band.querySelectorAll('[data-challenges-band-stamp]')].map((mark) => mark.dataset.challengesBandStamp)).toEqual(['BE', 'AT']);
     for (const mark of band.querySelectorAll('[data-challenges-band-stamp]')) expect(mark.getAttribute('class')).toContain('stamp-cream-in-dark');
+    // Vienna's a hexagon beside Brussels' rosette, so the two differ (23 Dec 2026)
+    expect(band.querySelectorAll('[data-challenges-band-stamp="AT"] polygon')).toHaveLength(2);
+    expect(band.querySelectorAll('[data-challenges-band-stamp="BE"] polygon')).not.toHaveLength(2);
     for (const name of Object.keys(about)) {
       const stamp = band.querySelector(`[data-challenges-band-postmark="${name}"]`);
       expect(stamp.getAttribute('class').split(' '), name).toEqual(expect.arrayContaining([about[name], inks[name]]));
