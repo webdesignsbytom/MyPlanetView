@@ -486,6 +486,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'angra-do-heroismo',
+    hq: true,
+    name: 'Angra do Heroísmo',
+    latitude: 38.65528,
+    longitude: -27.22111,
+    maps: ['PT'],
+    landmark: 'Q2945656',
+    aspect: 1.9937,
+    size: 0.547,
+    anchor: [0.5, 0.4256],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/angra-do-heroismo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/angra-do-heroismo-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'ani',
     hq: true,
     name: 'Ani',
@@ -1234,6 +1250,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/beni-hammad-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/beni-hammad-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'berat-and-gjirokaster-berat',
+    hq: true,
+    name: 'Historic Centres of Berat and Gjirokastra (Berat)',
+    latitude: 40.70583,
+    longitude: 19.95222,
+    maps: ['AL'],
+    landmark: 'Q64418433',
+    aspect: 1.6813,
+    size: 0.649,
+    anchor: [0.5, 0.5166],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/berat-and-gjirokaster-berat-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/berat-and-gjirokaster-berat-320.webp', import.meta.url).href,
     },
   },
   {
@@ -3001,6 +3033,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/cornwall-mines-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/cornwall-mines-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'coro-and-its-port',
+    hq: true,
+    name: 'Coro and its Port',
+    latitude: 11.4,
+    longitude: -69.6833,
+    maps: ['VE'],
+    landmark: 'Q65621655',
+    aspect: 1.8924,
+    size: 0.577,
+    anchor: [0.5, 0.4557],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/coro-and-its-port-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/coro-and-its-port-320.webp', import.meta.url).href,
     },
   },
   {
@@ -5691,6 +5739,38 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/historic-cairo-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/historic-cairo-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'historic-centre-of-camaguey',
+    hq: true,
+    name: 'Historic Centre of Camagüey',
+    latitude: 21.37833,
+    longitude: -77.92167,
+    maps: ['CU'],
+    landmark: 'Q65122987',
+    aspect: 1.7224,
+    size: 0.634,
+    anchor: [0.5, 0.5039],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/historic-centre-of-camaguey-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/historic-centre-of-camaguey-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'historic-centre-of-cienfuegos',
+    hq: true,
+    name: 'Urban Historic Centre of Cienfuegos',
+    latitude: 22.14611,
+    longitude: -80.45333,
+    maps: ['CU'],
+    landmark: 'Q8343758',
+    aspect: 1.6724,
+    size: 0.653,
+    anchor: [0.5, 0.519],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/historic-centre-of-cienfuegos-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/historic-centre-of-cienfuegos-320.webp', import.meta.url).href,
     },
   },
   {
@@ -8733,6 +8813,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'mount-nimba-nature-reserve',
+    hq: true,
+    name: 'Mount Nimba Nature Reserve',
+    latitude: 7.6,
+    longitude: -8.4,
+    maps: ['CI'],
+    landmark: 'Q924276',
+    aspect: 1.859,
+    size: 0.587,
+    anchor: [0.5, 0.4651],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mount-nimba-nature-reserve-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mount-nimba-nature-reserve-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'mount-pelee',
     hq: true,
     name: 'Mount Pelée',
@@ -10490,6 +10586,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'portobelo-and-san-lorenzo',
+    hq: true,
+    name: 'Portobelo and San Lorenzo',
+    latitude: 9.5533,
+    longitude: -79.6556,
+    maps: ['PA'],
+    landmark: 'Q3320082',
+    aspect: 2.1206,
+    size: 0.515,
+    anchor: [0.5, 0.39],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/portobelo-and-san-lorenzo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/portobelo-and-san-lorenzo-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'potala-palace',
     hq: true,
     name: 'Potala Palace',
@@ -11040,6 +11152,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/robben-island-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/robben-island-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'rocas-of-sao-tome-and-principe',
+    hq: true,
+    name: 'Roças of São Tomé and Príncipe',
+    latitude: 0.30061,
+    longitude: 6.63972,
+    maps: ['ST'],
+    landmark: 'Q140698922',
+    aspect: 1.9211,
+    size: 0.568,
+    anchor: [0.5, 0.4467],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/rocas-of-sao-tome-and-principe-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/rocas-of-sao-tome-and-principe-320.webp', import.meta.url).href,
     },
   },
   {
@@ -11654,6 +11782,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/sangay-national-park-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/sangay-national-park-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'sangha-trinational-dzanga-ndoki',
+    hq: true,
+    name: 'Sangha Trinational (Dzanga-Ndoki)',
+    latitude: 2.95,
+    longitude: 16.37,
+    maps: ['CF'],
+    landmark: 'Q3364411',
+    aspect: 2.0127,
+    size: 0.542,
+    anchor: [0.5, 0.4202],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sangha-trinational-dzanga-ndoki-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sangha-trinational-dzanga-ndoki-320.webp', import.meta.url).href,
     },
   },
   {
@@ -12644,6 +12788,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/statue-of-liberty-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/statue-of-liberty-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'stevns-klint',
+    hq: true,
+    name: 'Stevns Klint',
+    latitude: 55.27333,
+    longitude: 12.44167,
+    maps: ['DK'],
+    landmark: 'Q1614152',
+    aspect: 1.806,
+    size: 0.604,
+    anchor: [0.5, 0.4804],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/stevns-klint-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/stevns-klint-320.webp', import.meta.url).href,
     },
   },
   {

@@ -183,6 +183,11 @@ const OVERRIDES = Object.freeze({
   djerba: 'island',
   'kalwaria-zebrzydowska': 'cathedral',
   'modernist-kaunas': 'modern',
+  'angra-do-heroismo': 'old-town',
+  'coro-and-its-port': 'old-town',
+  'rocas-of-sao-tome-and-principe': 'countryside',
+  'sangha-trinational-dzanga-ndoki': 'wildlife',
+  'stevns-klint': 'island',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

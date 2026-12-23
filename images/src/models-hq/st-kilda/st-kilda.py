@@ -58,7 +58,7 @@ def shore_d(x, y):
     return math.hypot(x - ARC[0], y - ARC[1]) - R_SH - 0.02 * nz(x, y, 3.0)
 
 
-PEAKS = [(0.3, 0.85, 0.42, 0.42), (1.05, 0.15, 0.3, 0.3), (-0.6, 0.78, 0.34, 0.38), (-1.0, -0.5, 0.16, 0.25)]
+PEAKS = [(0.3, 0.85, 0.42, 0.42), (1.05, 0.15, 0.3, 0.3), (-0.6, 0.78, 0.34, 0.38), (-1.02, -0.72, 0.3, 0.24)]
 
 
 def base(x, y):
@@ -135,7 +135,7 @@ class Bay:
 
 land = Land(base=base, grass=('#7b9a4b', '#86a155'))
 land.add(Bay(land))
-mountain(land, (-0.35, -1.05), radius=0.26, height=0.15, seed=41, snowline=9.0, ribs=5, rock=('#5f5a52', '#6d665c'), scree='#7c766b')
+mountain(land, (-0.35, -1.05), radius=0.22, height=0.24, seed=41, snowline=9.0, ribs=5, rock=('#5f5a52', '#6d665c'), scree='#7c766b')
 land.build()
 
 
@@ -155,7 +155,7 @@ def footing(X, Y, th, w, d):
 
 
 # ------------------------------------------------------------------ the street: cottages, blackhouses, church and manse
-A0, A1 = math.radians(52.0), math.radians(128.0)
+A0, A1 = math.radians(52.0), math.radians(124.0)
 N = 16
 SPOTS = []
 for k in range(N):
@@ -268,6 +268,7 @@ for k in range(N + 1):
     a = A1 - (A1 - A0) * k / N
     wall_line([(x / S, y / S) for x, y in (on_arc(a, R_ST + 0.13 + 0.02 * j) for j in range(int((R_DYKE - R_ST - 0.14) / 0.02)))])
 CLEITS = []
+BUILT = [on_arc(math.radians(43.5), R_ST + 0.15), on_arc(math.radians(47.5), R_ST + 0.05)]
 tries = 0
 while len(CLEITS) < 150 and tries < 12000:
     tries += 1
@@ -276,8 +277,11 @@ while len(CLEITS) < 150 and tries < 12000:
     if r > PLINTH_R - 0.08 or shore_d(x, y) < 0.12:
         continue
     da = math.hypot(x - ARC[0], y - ARC[1])
-    if da < R_ST + 0.1 or (da < R_DYKE and rng.random() < 0.85):
+    ang = math.degrees(math.atan2(y - ARC[1], x - ARC[0]))
+    if (da < R_ST + 0.1 and 40.0 < ang < 140.0) or (da < R_DYKE and 47.0 < ang < 133.0 and rng.random() < 0.85):
         continue                                        # few inside the dyke, none on the street
+    if any(math.hypot(x - bx, y - by) < 0.09 for bx, by in BUILT):
+        continue
     if nz(x, y, 4.0, 2.2) < 0.18 + 0.12 * rng.random() or land.slope(x, y) > 1.2:
         continue                                        # in tight clusters, few strays, not on the steepest ground
     if any(math.hypot(x - cx, y - cy) < 0.045 for cx, cy in CLEITS):

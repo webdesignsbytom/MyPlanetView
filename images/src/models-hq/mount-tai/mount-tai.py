@@ -13,7 +13,7 @@ from hq import *
 from parts import *
 from scenery import *
 from scenery import RIM_IN
-from mathutils import Matrix
+from mathutils import Matrix, noise as mnoise
 import scenery as SC
 import bmesh
 
@@ -128,7 +128,7 @@ def level(c, hx, hy):
     return zs[len(zs) // 2]
 
 
-Z1 = level(C1, HX1, HY1)
+Z1 = max(level(C1, HX1, HY1), ZTOP - 0.06) - 0.02   # the summit's top cut off; its walls carry the rest
 site.terraces = [(*C1, HX1, HY1, Z1), (*C2, HX2, HY2, Z2)]
 LOW = (F, P(T_GATE + HY2 * S * 0.9), ZF, Z2)      # the Eighteen Bends: foot to the gate's terrace
 HIGH = (P(T_GATE - HY2 * S * 0.9), P(T_SUM + HY1 * S * 0.9), Z2, Z1)   # the last flight: gate to summit
@@ -210,7 +210,8 @@ def group(build, cx, cy, z):
 
 
 MATS = {'red': RED, 'stone': STONE, 'glaze': GLAZE, 'grey': GREYTILE, 'shade': SHADE, 'dark': SHADE, 'lattice': LATTICE,
-        'plaque': PLAQUE, 'gilt': GILT, 'trim': STONE, 'glass': SHADE}
+        'plaque': PLAQUE, 'gilt': GILT, 'trim': STONE, 'glass': SHADE,
+        'retain': ashlar('taAshlar', '#a7a196', '#837e74', '#b4aea2', 1.4, 0.7, S)}
 
 
 def hall(K, name, x0, y0, x1, y1, z0, h, roof_mat, over, rise, lift, doors=3, base=1.0):
@@ -320,7 +321,7 @@ for (cx, cy, hx, hy, zt), gaps in ((site.terraces[0], (-1.0,)), (site.terraces[1
             x = cx + (u * XL[0] + v * DX) * S
             y = cy + (u * XL[1] + v * DY) * S
             zo = land.z(cx + (ou * XL[0] + ov * DX) * S, cy + (ou * XL[1] + ov * DY) * S)
-            KW.turned_box('stone', x / S, y / S, wl, wd, min(zt, zo) / S - 1.0, max(zt, zo) / S + 0.9, TH)
+            KW.turned_box('retain', x / S, y / S, wl, wd, min(zt, zo) / S - 1.0, max(zt, zo) / S + 0.9, TH)
 
 # granite boulders strewn on the upper slopes, scenery's own blocks
 BV, BF = [], []
@@ -342,7 +343,14 @@ KW.build(MATS, 'taStair')
 
 # ------------------------------------------------------------------ pines on the lower slopes, grass between
 PINES = ('#2f5a2c', '#3b6a33', '#284d27')
-wood(land, None, kind='broadleaf', size=0.05, density=1.8, cap=400, seed=8, colours=PINES, gaps=0.2)   # Tai's umbrella pines, in clumps
+def pine_mask(x, y):
+    """Tai's umbrella pines: a forest round the foot, then big separate clumps up the slopes, bare rock between."""
+    clump = (mnoise.noise(Vector((x * 3.2, y * 3.2, 4.4))) - 0.12) * 7.0
+    foot = (0.12 - mt.field(x, y)[0] / 0.8) * 10.0
+    return max(clump, foot)
+
+
+wood(land, pine_mask, kind='broadleaf', size=0.055, density=2.2, cap=450, seed=8, colours=PINES, gaps=0.1, edge=0.0)
 grass_drifts(land, None, size=0.022, cap=120, seed=12)
 
 render('mount-tai')

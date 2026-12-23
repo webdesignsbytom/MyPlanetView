@@ -21,8 +21,9 @@ PL = Plan(0.03)
 S = PL.S
 rng = random.Random(1972)                           # the year the park was made
 LEVEL = -0.025                                      # the river's surface, tile units above G
-RIVER = [(1.7, -0.15), (0.9, -0.42), (0.3, -0.36), (-0.15, -0.72), (-0.45, -1.7)]   # tile units, upstream first
+RIVER = [(1.7, -0.32), (0.9, -0.62), (0.3, -0.52), (-0.1, -0.88), (-0.3, -1.7)]   # tile units, upstream first
 GLADE = (-0.62, -0.38, 0.25)                        # the chimpanzees' nut-cracking place: middle and radius, tile units
+BERG = (0.25, 0.6, 0.55, 0.85)                      # Mont Niénokoué: middle, foot radius and height, tile units
 
 
 def smooth(t):
@@ -37,8 +38,8 @@ HIPPO = material('taPygmyHippo', '#4b4548', 0.45, vary='#554e51', vary_scale=200
 
 # ------------------------------------------------------------------ the ground: the forest floor, the inselberg, the river
 land = Land(grass=('#4d6d31', '#567638'), earth='#6b5a42')
-mountain(land, (0.25, 0.55), 0.55, 0.62, seed=7, snowline=5.0, ribs=4, rock=('#8b877e', '#96918a'), scree='#8b877e')
-riv = meander_river(land, RIVER, width=0.14, level=LEVEL, wiggle=0.6, seed=5, bar='sand', reeds=60, riffles=0, colour='#4e4a36')
+mountain(land, BERG[:2], BERG[2], BERG[3], seed=7, snowline=5.0, ribs=3, rock=('#8b877e', '#96918a'), scree='#8b877e')
+riv = meander_river(land, RIVER, width=0.14, level=LEVEL, wiggle=0.35, seed=5, bar='sand', reeds=60, riffles=0, colour='#5a4a32')
 land.build()
 K = Kit(PL)
 
@@ -134,38 +135,40 @@ def pygmy_hippo(x0, y0, a, s, z0):
 
 # ------------------------------------------------------------------ the layout, tile units: kept clear before the wood and the grass
 gx, gy, gr = GLADE
-BAND = [((gx - 0.1, gy + 0.05), -0.5, 2.5, False), ((gx + 0.07, gy + 0.09), 3.7, 2.4, False), ((gx + 0.11, gy - 0.06), 2.5, 1.6, False),
-        ((gx - 0.07, gy - 0.09), 0.4, 2.5, True), ((gx - 0.17, gy - 0.02), 0.9, 1.5, False)]
+BAND = [((gx - 0.12, gy + 0.06), -0.5, 3.0, False), ((gx + 0.08, gy + 0.1), 3.7, 2.9, False), ((gx + 0.13, gy - 0.07), 2.5, 1.9, False),
+        ((gx - 0.08, gy - 0.1), 0.4, 3.0, True), ((gx - 0.2, gy - 0.02), 0.9, 1.8, False)]
 for (x, y), *_ in BAND:
-    land.occupy(x, y, 0.06)
+    land.occupy(x, y, 0.07)
 WATCH = [(gx + 0.12, gy - 0.18), (gx + 0.2, gy - 0.14)]
 for x, y in WATCH:
     land.occupy(x, y, 0.03)
-HIPPOS = [edge(0.62, 1, 0.05, 0.05), edge(0.42, 0, 0.05, 0.0)]
+HIPPOS = [edge(0.3, 1, 0.06, 0.05), edge(0.12, 0, 0.06, 0.0)]
 for x, y, _ in HIPPOS:
-    land.occupy(x, y, 0.07)
+    land.occupy(x, y, 0.09)
 
 
 # ------------------------------------------------------------------ the rainforest: giant trees out of the canopy, the canopy to the rim and the banks, the glade's grass
-def forest(x, y):
-    """Above 0 in the forest: the whole tile out to the rim but the glade; the river, its bars and the inselberg's
-    bare dome keep the trees off themselves."""
-    return min(1.0 - math.hypot(x, y) / (PL.reach * S), (math.hypot(x - gx, y - gy) - gr) / 0.12)
+def forest(margin, berg):
+    """A mask, above 0 in the forest: the whole tile out to the rim but the glade, kept `margin` clear of it so no
+    crown hangs over it, and `berg` clear of the inselberg's middle; the river, its bars and the inselberg's bare
+    dome keep the trees off themselves."""
+    return lambda x, y: min(1.0 - math.hypot(x, y) / (PL.reach * S), (math.hypot(x - gx, y - gy) - gr - margin) / 0.12,
+                            (math.hypot(x - BERG[0], y - BERG[1]) - berg) / 0.1)
 
 
-wood(land, forest, kind='broadleaf', size=0.15, density=0.3, cap=16, gaps=0.6, seed=11, colours=('#4a7a37', '#55843d', '#43703a'))
-wood(land, forest, kind='broadleaf', size=0.09, density=1.6, cap=400, gaps=0.06, edge=0.12, seed=12, colours=('#2a5228', '#33602e', '#3d6a33'))
-wood(land, forest, kind='broadleaf', size=0.08, density=1.4, cap=220, gaps=0.06, edge=0.12, seed=16, colours=('#2e5929', '#39642f', '#2a5228'))   # filling the thin stands
+wood(land, forest(0.22, 0.5), kind='broadleaf', size=0.12, density=0.3, cap=16, gaps=0.6, edge=0.12, seed=11, colours=('#4a7a37', '#55843d', '#43703a'))
+wood(land, forest(0.12, 0.0), kind='broadleaf', size=0.09, density=1.6, cap=400, gaps=0.06, edge=0.12, seed=12, colours=('#2a5228', '#33602e', '#3d6a33'))
+wood(land, forest(0.1, 0.0), kind='broadleaf', size=0.08, density=1.4, cap=220, gaps=0.06, edge=0.12, seed=16, colours=('#2e5929', '#39642f', '#2a5228'))   # filling the thin stands
 grass_drifts(land, (gx, gy, gr), size=0.03, cap=70, seed=15, density=0.7, colours=('#6d8a3e', '#7a9244', '#5f7f36'))
 
 # ------------------------------------------------------------------ the chimpanzees, the pygmy hippos, the people
 for (x, y), a, s, walking in BAND:
     chimp(x / S, y / S, a, s, walking)
 mx, my = BAND[3][0]                                                     # a young one riding on its mother's back
-ball(CHIMP, mx / S - 0.3, my / S, gz(mx / S, my / S) + 2.4, 0.36, (1.2, 0.9, 0.8), BAND[3][1])
+ball(CHIMP, mx / S - 0.36, my / S, gz(mx / S, my / S) + 2.9, 0.43, (1.2, 0.9, 0.8), BAND[3][1])
 (hx, hy, ha), (wx, wy, wa) = HIPPOS
-pygmy_hippo(hx / S, hy / S, ha + 2.6, 1.5, gz(hx / S, hy / S, 0.6))
-pygmy_hippo(wx / S, wy / S, wa, 1.5, LEVEL / S - 0.35)
+pygmy_hippo(hx / S, hy / S, ha + 2.6, 1.8, gz(hx / S, hy / S, 0.6))
+pygmy_hippo(wx / S, wy / S, wa, 1.8, LEVEL / S - 0.4)
 SPOTS = [(x / S, y / S, gz(x / S, y / S)) for x, y in WATCH]
 K.people(SPOTS, PL.people_scale(1.5), seed=1972)
 

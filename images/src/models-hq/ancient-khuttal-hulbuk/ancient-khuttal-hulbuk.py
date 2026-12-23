@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
-from scenery import wood, grass_drifts
+from scenery import wood, grass_drifts, Land
 import numpy as np
 
 setup(base=False)
@@ -109,6 +109,16 @@ RR = np.hypot(X, Y)
 n1, n2, n3 = fbm(X, Y, 7.0, 91), fbm(X, Y, 1.8, 92), fbm(X, Y, 16.0, 93)
 SD = ((np.abs(X - MC[0]) / MA) ** 4 + (np.abs(Y - MC[1]) / MB) ** 4) ** 0.25
 HM = MH * smooth((1.0 - SD) / 0.2) * (1.0 + 0.03 * (n3 - 0.5))
+RD = np.hypot(np.maximum(np.abs(X - (WX0 + WX1) / 2) - (WX1 - WX0) / 2, 0.0), np.maximum(np.abs(Y - (WY0 + WY1) / 2) - (WY1 - WY0) / 2, 0.0))
+FREE = smooth((RD - 4.5) / 2.0) * (1.0 - smooth((7.0 - np.abs(X)) / 1.5) * (Y < -8.0))   # off the towers' feet and the ramp
+TH = np.arctan2((Y - MC[1]) / MB, (X - MC[0]) / MA)
+GUL = np.zeros(X.shape)                                                            # rain gullies down the loess flanks, each its own width and wander
+for k, a in enumerate((-163.0, -134.0, -116.0, -63.0, -41.0, -17.0, 9.0, 33.0, 61.0, 94.0, 121.0, 148.0, 171.0)):
+    d = np.angle(np.exp(1j * (TH - math.radians(a) - 0.09 * (n2 - 0.5) - 0.04 * np.sin(SD * 11.0 + 1.7 * k))))
+    GUL = np.maximum(GUL, (0.7 + 0.3 * ((k * 7) % 5) / 4.0) * np.exp(-(d * 22.0 / (0.9 + 0.35 * (k % 3))) ** 2))
+FLANK = smooth((SD - 0.84) / 0.06) * smooth((1.03 - SD) / 0.07) * FREE
+GUL = GUL * FLANK
+HM = HM - GUL * np.sin(np.pi * np.clip((SD - 0.84) / 0.2, 0.0, 1.0)) + FLANK * (0.55 * (n2 - 0.5) + 0.3 * (n1 - 0.5))
 RAMP = MH * np.clip((Y + 29.0) / 14.4, 0.0, 1.0) * smooth((3.6 - np.abs(X)) / 0.6) * (Y < -12.0)
 HG = np.maximum(HM, RAMP)
 PATHS = [[(0.0, -29.0), (-2.0, -34.0), (-8.0, -40.0)], [(0.0, -29.0), (10.0, -31.0), (24.0, -30.0), (32.0, -24.0)], [(-27.0, 8.0), (-34.0, 14.0), (-38.0, 18.0)],
@@ -135,20 +145,12 @@ def ground_picture():
     img[:] = rgb('#a3a465') * (0.93 + 0.12 * n1)[..., None]                          # dry grass, its tones shading into each other
     img += (rgb('#b2ab70') - rgb('#a3a465')) * (0.6 * smooth((n3 - 0.45) / 0.35))[..., None]
     grass = img.copy()
-    a = math.radians(14.0)                                                           # the fields: patches of crops, plough and stubble, each its own rows
-    U, V = X * math.cos(a) + Y * math.sin(a), -X * math.sin(a) + Y * math.cos(a)
-    ci, cj = np.floor((U + 300.0) / 15.0), np.floor((V + 300.0 + 4.0 * np.floor((U + 300.0) / 15.0) % 7.0) / 10.0)
-    h = (np.sin(ci * 12.9898 + cj * 78.233) * 43758.5453) % 1.0
-    fu, fv = (U + 300.0) % 15.0, (V + 300.0 + 4.0 * np.floor((U + 300.0) / 15.0) % 7.0) % 10.0
-    field = (fu > 0.7) & (fu < 14.3) & (fv > 0.7) & (fv < 9.3) & (SD > 1.12) & (RR < REACH - 3.5) & (h < 0.8)
-    rows = 0.94 + 0.06 * np.sin(2 * math.pi * U / 1.3)
-    for lo, hi, col in ((0.0, 0.3, '#7f9d48'), (0.3, 0.5, '#a98a62'), (0.5, 0.65, '#c4b27a'), (0.65, 0.8, '#8fa651')):
-        m = field & (h >= lo) & (h < hi)
-        img[m] = (rgb(col) * rows[..., None] * (0.95 + 0.08 * n2)[..., None])[m]
     earth = rgb('#b59a72') * (0.93 + 0.1 * n1)[..., None]
     mound = SD < 1.06
     img[mound] = earth[mound]                                                        # the mound's bare loess
     img += (rgb('#9a9a5c') - img) * (0.45 * smooth((n2 - 0.55) / 0.2) * mound * (SD > 0.82))[..., None]
+    img += (rgb('#9b7f5d') - img) * (0.55 * smooth(GUL / 0.5))[..., None]               # the gullies' darker, wetter loess
+    img += (rgb('#8f9653') - img) * (0.5 * smooth(GUL / 0.5) * smooth((SD - 0.95) / 0.06))[..., None]   # grass creeping up their feet
     court = (X > WX0 + 1.0) & (X < WX1 - 1.0) & (Y > WY0 + 1.0) & (Y < WY1 - 1.0)
     row = np.floor((Y + 200.0) / 0.6)
     col = np.floor((X + 200.0 + (row % 2) * 0.3) / 0.6)
@@ -166,7 +168,7 @@ M['hbGround'] = picture('hbGround', ground_picture(), 2 * GR)
 land = ground_tile(lambda x, y: hg(x / S, y / S) * S, [M['hbGround']], lambda z, nz, x, y: 0, rings=320, segs=960)
 BEFORE = set(bpy.data.objects)
 
-M['hbBrick'] = ashlar('hbBrick', '#c49a6c', '#b08a60', '#ba9064', 0.5, 0.16, S)             # fired brick
+M['hbBrick'] = ashlar('hbBrick', '#c98d5d', '#bf9670', '#c08454', 0.9, 0.3, S)              # fired brick, warm, its courses quiet at map size
 M['hbLight'] = cavity(material('hbLight', '#d8bb92', 0.85, vary='#ccae85', vary_scale=25, bump=0.3, bump_scale=200), 0.03, 0.6)
 M['hbDark'] = material('hbDark', '#4a3d33', 0.85)
 M['hbTile'] = material('hbTile', '#3f8f9c', 0.45, vary='#357f8b', vary_scale=60)
@@ -198,8 +200,11 @@ def bwall(ax, ay, bx, by, z0, z1, t0, t1, crenel=True):
 
 
 def tower(x, y, z0, r0, r1, h, name):
-    """A round tower, battered, its band and its ring of rounded merlons."""
-    lathe(name, M['hbBrick'], [(r0 * S, 0.0), (r1 * S, h * S), (0.0, h * S)], PL.p(x, y, z0), segs=40)
+    """A round tower, battered, its band and its ring of rounded merlons; its foot carried down the batter
+    to the lowest ground under it, so it never stands out over the mound's shoulder."""
+    zb = min([z0] + [hg(x + (r0 + 0.3) * math.cos(a), y + (r0 + 0.3) * math.sin(a)) - 0.3 for a in np.linspace(0.0, 2 * math.pi, 16, endpoint=False)])
+    rb = r0 + (z0 - zb) * (r0 - r1) / h
+    lathe(name, M['hbBrick'], [(rb * S, 0.0), (r1 * S, (z0 + h - zb) * S), (0.0, (z0 + h - zb) * S)], PL.p(x, y, zb), segs=40)
     lathe(name + 'Band', M['hbLight'], [((r1 + 0.25) * S, 0.0), ((r1 + 0.25) * S, 0.45 * S), (0.0, 0.45 * S)], PL.p(x, y, z0 + h - 0.5), segs=40)
     n = max(8, int(2 * math.pi * r1 / 1.8))
     for k in range(n):
@@ -257,10 +262,25 @@ def keep_clear(x, y, r):
     return sd < 1.06 or sample(PD, xm, ym) < 1.4 + rm or (abs(xm) < 4.2 + rm and ym < -10.0)
 
 
+def flank_clear(x, y, r):
+    xm, ym, rm = x / S, y / S, r / S
+    sd = ((abs(xm - MC[0]) / MA) ** 4 + (abs(ym - MC[1]) / MB) ** 4) ** 0.25
+    rd = math.hypot(max(abs(xm - (WX0 + WX1) / 2) - (WX1 - WX0) / 2, 0.0), max(abs(ym - (WY0 + WY1) / 2) - (WY1 - WY0) / 2, 0.0))
+    return sd < 0.9 or rd < 4.5 + rm or sample(PD, xm, ym) < 1.4 + rm or (abs(xm) < 4.6 + rm and ym < -10.0)
+
+
+def flank_ring(x, y):
+    sd = ((abs(x / S - MC[0]) / MA) ** 4 + (abs(y / S - MC[1]) / MB) ** 4) ** 0.25
+    return 6.0 * min(sd - 0.91, 1.1 - sd)
+
+
+MOUND = Land(base=lambda x, y: hg(x / S, y / S) * S)                                # the mound for scenery.py, so scrub and tussocks sit on its flanks
 FRUIT = ('#5f8a3c', '#6c9643', '#577f37')
-for k, (cx, cy, r) in enumerate(((-33.0, -16.0, 8.0), (32.0, -10.0, 8.0), (-32.0, 24.0, 7.0), (30.0, 25.0, 8.0), (-14.0, -36.0, 5.0), (16.0, -36.0, 5.0), (0.0, 37.0, 6.0))):
-    wood(None, (cx * S, cy * S, r * S), kind='broadleaf', size=2.4 * S, density=0.7, cap=60, seed=150 + k, colours=FRUIT, gaps=0.2, avoid=keep_clear)
-grass_drifts(None, None, size=0.55 * S, density=0.45, cap=200, seed=37, colours=('#a7a25f', '#b4ab6a', '#98984f'), avoid=keep_clear)
+for k, (cx, cy, r) in enumerate(((-33.0, -16.0, 8.0), (32.0, -10.0, 8.0), (-32.0, 24.0, 7.0), (30.0, 25.0, 8.0), (-14.0, -36.0, 5.0), (16.0, -36.0, 5.0), (0.0, 37.0, 6.0),
+                                 (-25.0, -30.0, 5.5), (27.0, -27.0, 5.5), (-38.5, 5.0, 4.5), (38.5, 8.0, 4.5), (-15.0, 35.0, 5.0), (16.0, 36.0, 5.0))):
+    wood(MOUND, (cx * S, cy * S, r * S), kind='broadleaf', size=2.4 * S, density=0.8, cap=70, seed=150 + k, colours=FRUIT, gaps=0.2, avoid=keep_clear)
+wood(MOUND, flank_ring, kind='broadleaf', size=1.1 * S, density=0.5, cap=70, seed=171, colours=('#7d8a4a', '#6f7f42', '#879252'), edge=0.25, gaps=0.45, trunks=False, avoid=flank_clear)
+grass_drifts(MOUND, None, size=0.6 * S, density=0.6, cap=340, seed=37, colours=('#a7a25f', '#b4ab6a', '#98984f'), avoid=flank_clear)
 
 # ------------------------------------------------------------------ people
 SPOTS = [(0.8, -24.0), (-1.0, -20.0), (1.2, -16.5), (-0.6, WY0 - 3.0), (1.5, -4.0), (-3.0, 2.0), (4.0, 7.0), (-1.0, WY1 - 8.5), (-12.0, 0.0), (12.5, 1.0),

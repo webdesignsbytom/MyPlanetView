@@ -70,17 +70,19 @@ def seg_dist(x, y, pts):
 
 
 # ------------------------------------------------------------------ the plan (tile units)
-WALL = [(-1.38, 0.42), (-1.0, 0.62), (-0.45, 0.74), (0.15, 0.76), (0.65, 0.62), (1.02, 0.32), (1.22, -0.05), (1.3, -0.45), (1.27, -0.64)]
+WALL = [(-1.34, -0.12), (-1.08, 0.3), (-0.62, 0.56), (0.05, 0.64), (0.62, 0.5), (1.0, 0.1), (1.12, -0.42), (1.25, -0.62)]   # straight runs, in from the rim
 _a0 = math.atan2(WALL[-1][1], WALL[-1][0])
-_a1 = math.atan2(WALL[0][1], WALL[0][0]) - 2 * math.pi
-MEDINA = WALL + [(1.44 * math.cos(_a0 + (_a1 - _a0) * k / 24), 1.44 * math.sin(_a0 + (_a1 - _a0) * k / 24)) for k in range(1, 24)]
+_a1 = math.atan2(WALL[0][1], WALL[0][0])
+if _a1 > _a0:                                           # round the front, clockwise
+    _a1 -= 2 * math.pi
+MEDINA = WALL + [(1.53 * math.cos(_a0 + (_a1 - _a0) * k / 24), 1.53 * math.sin(_a0 + (_a1 - _a0) * k / 24)) for k in range(25)]   # paved out to the rim
 SQ = (-0.62, -0.66, 0.25, 0.16)                       # the Feddan: centre, half sizes
 PAL = (-0.88, -0.48, -0.36, -0.37)                    # the Royal Palace along its north side
 KAS = (0.22, 1.1, 0.15, 0.11, 0.1)                    # the kasbah: centre, half sizes, turn
-GATE_N, GATE_E = (-0.05, 0.75), (1.26, -0.25)
-PATH = [(-0.05, 0.79), (-0.13, 0.86), (0.0, 0.93), (0.12, 0.97), (0.2, 0.99)]
-MAIN = [(-0.36, -0.6), (-0.1, -0.5), (0.25, -0.42), (0.6, -0.3), (0.95, -0.22), (1.24, -0.25)]
-NORTH = [(-0.3, -0.5), (-0.25, -0.2), (-0.15, 0.15), (-0.1, 0.45), (-0.05, 0.73)]
+GATE_N, GATE_E = (-0.1, 0.622), (1.069, -0.2)
+PATH = [(-0.1, 0.66), (-0.17, 0.76), (-0.02, 0.86), (0.1, 0.94), (0.2, 0.99)]
+MAIN = [(-0.36, -0.6), (-0.1, -0.5), (0.25, -0.42), (0.6, -0.3), (0.82, -0.22), (1.05, -0.2)]
+NORTH = [(-0.3, -0.5), (-0.25, -0.2), (-0.15, 0.15), (-0.12, 0.4), (-0.1, 0.6)]
 STREETS = (MAIN, NORTH)
 PEAKS = [(-0.1, 1.2, 0.22, 0.9, 0.42), (1.15, 0.75, 0.12, 0.35, 0.35), (-1.15, 0.85, 0.1, 0.35, 0.3)]
 
@@ -204,13 +206,13 @@ for a, b in ((-PLN / 2 + 9.0, -10.0), (10.0, PLN / 2 - 9.0)):
         K.opening('dark', x, -PDP / 2, 1.2, 2.0, 3.6, 0.0, -1.0, 'round', 0.2)
         K.opening('tile', x, -PDP / 2, 0.9, 2.8, 4.4, 0.0, -1.0, 'round', 0.12)
 for sx in (-1.0, 1.0):                                  # the end pavilions
-    xa, xb = sorted((sx * PLN / 2, sx * PLN / 2 - sx * 9.0))
-    K.box('palace', xa, -PDP / 2 - 1.0, xb, PDP / 2, 0.0, 11.5)
-    K.band('tile', [(xa, -PDP / 2 - 1.0), (xb, -PDP / 2 - 1.0), (xb, PDP / 2), (xa, PDP / 2)], 10.8, 11.5, 0.3)
-    K.hip('tile', xa, -PDP / 2 - 1.0, xb, PDP / 2, 11.5, 4.0, over=0.6)
-K.box('palace', -10.0, -PDP / 2 - 3.0, 10.0, PDP / 2, 0.0, 13.5)       # the gate pavilion
-K.band('tile', [(-10.0, -PDP / 2 - 3.0), (10.0, -PDP / 2 - 3.0), (10.0, PDP / 2), (-10.0, PDP / 2)], 12.7, 13.5, 0.35)
-K.hip('tile', -10.0, -PDP / 2 - 3.0, 10.0, PDP / 2, 13.5, 5.0, over=0.7)
+    xa, xb = sorted((sx * (PLN / 2 + 0.4), sx * PLN / 2 - sx * 9.0))  # standing proud of the block's end: no faces on top of each other
+    K.box('palace', xa, -PDP / 2 - 1.0, xb, PDP / 2 + 0.4, 0.0, 11.5)
+    K.band('tile', [(xa, -PDP / 2 - 1.0), (xb, -PDP / 2 - 1.0), (xb, PDP / 2 + 0.4), (xa, PDP / 2 + 0.4)], 10.8, 11.5, 0.3)
+    K.hip('tile', xa, -PDP / 2 - 1.0, xb, PDP / 2 + 0.4, 11.5, 4.0, over=0.6)
+K.box('palace', -10.0, -PDP / 2 - 3.0, 10.0, PDP / 2 + 0.4, 0.0, 13.5)       # the gate pavilion
+K.band('tile', [(-10.0, -PDP / 2 - 3.0), (10.0, -PDP / 2 - 3.0), (10.0, PDP / 2 + 0.4), (-10.0, PDP / 2 + 0.4)], 12.7, 13.5, 0.35)
+K.hip('tile', -10.0, -PDP / 2 - 3.0, 10.0, PDP / 2 + 0.4, 13.5, 5.0, over=0.7)
 K.opening('tile', 0.0, -PDP / 2 - 3.0, 0.0, 8.0, 10.4, 0.0, -1.0, 'round', 0.14)
 K.opening('bronze', 0.0, -PDP / 2 - 3.0, 0.0, 5.6, 8.6, 0.0, -1.0, 'round', 0.3)
 for x in (-7.5, 7.5):
@@ -249,12 +251,12 @@ def minaret(X, Y, a, side, H, shaft):
         K.opening('dark', x, y, 0.64 * H, 0.9, 2.2, nx, ny, 'round', 0.12)
         K.opening('dark', x, y, 0.3 * H, 0.7, 1.4, nx, ny, 'round', 0.12)
     K.merlons(out, H, closed=True, w=0.55, h=0.9, step=1.15, depth=0.45, role=shaft)
-    l = side * 0.24
-    K.box(shaft, -l, -l, l, l, H, H + 3.8)
-    K.band('tile', [(-l, -l), (l, -l), (l, l), (-l, l)], H + 3.0, H + 3.8, 0.06)
-    K.hip('tile', -l, -l, l, l, H + 3.8, 2.0, over=0.25)
-    K.box('gold', -0.09, -0.09, 0.09, 0.09, H + 5.6, H + 7.4)
-    for zb, rb in ((H + 6.3, 0.34), (H + 6.95, 0.26)):
+    l = side * 0.26
+    K.box(shaft, -l, -l, l, l, H, H + 4.9)
+    K.band('tile', [(-l, -l), (l, -l), (l, l), (-l, l)], H + 3.9, H + 4.9, 0.06)
+    K.hip('tile', -l, -l, l, l, H + 4.9, 2.6, over=0.3)
+    K.box('gold', -0.1, -0.1, 0.1, 0.1, H + 7.3, H + 9.6)
+    for zb, rb in ((H + 8.2, 0.42), (H + 9.0, 0.32)):
         K.blob('gold', 0.0, 0.0, zb, rb, 1.0)
     PL.set()
 
@@ -277,10 +279,10 @@ def mosque(X, Y, a, w, d, naves, H, side, shaft):
 MOSQUES = [(0.1, 0.05, 0.08, 40.0, 28.0, 4, 30.0, 5.8, 'minStone'), (-0.75, 0.1, -0.1, 22.0, 16.0, 2, 24.0, 4.6, 'minW'),
            (0.55, 0.35, 0.2, 22.0, 16.0, 2, 25.0, 4.6, 'minW'), (0.75, -0.62, 0.05, 20.0, 15.0, 2, 23.0, 4.4, 'minW'),
            (-0.22, -0.88, -0.05, 20.0, 15.0, 2, 22.0, 4.4, 'minStone'), (-1.05, -0.22, 0.12, 18.0, 14.0, 2, 21.0, 4.2, 'minW'),
-           (0.95, 0.02, -0.15, 18.0, 14.0, 2, 22.0, 4.2, 'minW'), (-0.45, 0.45, 0.0, 18.0, 14.0, 2, 23.0, 4.4, 'minStone')]
+           (0.82, 0.05, -0.15, 18.0, 14.0, 2, 22.0, 4.2, 'minW'), (-0.45, 0.45, 0.0, 18.0, 14.0, 2, 23.0, 4.4, 'minStone')]
 for x, y, a, w, d, nv, H, side, shaft in MOSQUES:
     X, Y = x / S, y / S
-    mosque(X, Y, a, w, d, nv, H, side, shaft)
+    mosque(X, Y, a, w, d, nv, 1.3 * H, side, shaft)                  # minarets drawn tall, so they stand out of the white
     take(rect(X, Y, w + 4.0, d + 4.0, a))
 
 # ------------------------------------------------------------------ the rampart, its towers and gates, the kasbah
@@ -355,26 +357,59 @@ WALL_M = [(x / S, y / S) for x, y in WALL]
 STREETS_M = [[(x / S, y / S) for x, y in line] for line in STREETS]
 WHITES = ['houseA'] * 5 + ['houseB'] * 4 + ['houseC'] * 3 + ['houseBlue', 'houseOchre']
 HOUSES = []
-tries = 0
-while len(HOUSES) < 520 and tries < 42000:
-    tries += 1
-    x, y = rng.uniform(-1.45, 1.35), rng.uniform(-1.45, 0.78)
-    if not in_poly(x, y, MEDINA):
-        continue
-    X, Y = x / S, y / S
-    w, d = rng.uniform(7.0, 15.0), rng.uniform(7.0, 12.5)
-    a = 0.45 * nz(x, y, 1.1) + (math.pi / 2 if rng.random() < 0.12 else 0.0)
-    poly = rect(X, Y, w + 2.4, d + 2.4, a)
+
+
+def try_house(X, Y, w, d, a, gap):
+    poly = rect(X, Y, w + gap, d + gap, a)
     if not all(in_poly(px * S, py * S, MEDINA) and math.hypot(px * S, py * S) < 1.43 for px, py in poly):
-        continue
+        return False
     if seg_dist(X, Y, WALL_M) < 0.5 * math.hypot(w, d) + 3.5:
-        continue
+        return False
     if any(seg_dist(X, Y, line) < 0.5 * math.hypot(w, d) + 3.6 for line in STREETS_M):
-        continue
+        return False
     if not is_free(poly):
-        continue
+        return False
     take(poly)
     HOUSES.append((X, Y, w, d, a))
+    return True
+
+
+# quarters, each laid out on its own slightly turned grid of plots (a house a plot, now and then two
+# plots as one big courtyard house, a plot left open for a little square), then the gaps between the
+# quarters filled with smaller houses
+SEEDS = []
+while len(SEEDS) < 11:
+    x, y = rng.uniform(-1.3, 1.25), rng.uniform(-1.3, 0.7)
+    if in_poly(x, y, MEDINA) and all(math.hypot(x - u, y - v) > 0.42 for u, v, a in SEEDS):
+        SEEDS.append((x, y, rng.uniform(-0.45, 0.45)))
+CW, CD = 12.6, 10.6
+for q, (qx, qy, qa) in enumerate(SEEDS):
+    c, s_ = math.cos(qa), math.sin(qa)
+    QX, QY = qx / S, qy / S
+    span = int(0.75 / S / CD) + 1
+    for j in range(-span, span + 1):
+        row_shift = rng.uniform(0.0, CW)
+        i = -span
+        while i <= span:
+            u, v = i * CW + row_shift + rng.uniform(-0.5, 0.5), j * CD + rng.uniform(-0.4, 0.4)
+            X, Y = QX + u * c - v * s_, QY + u * s_ + v * c
+            i += 1
+            near = min(range(len(SEEDS)), key=lambda k: math.hypot(X * S - SEEDS[k][0], Y * S - SEEDS[k][1]))
+            if near != q or rng.random() < 0.05:
+                continue
+            two = rng.random() < 0.2
+            w = (2 * CW if two else CW) - 2.2 - rng.uniform(0.0, 1.2)
+            d = CD - 2.2 - rng.uniform(0.0, 1.0)
+            if two:
+                X, Y = X + 0.5 * CW * c, Y + 0.5 * CW * s_
+            if try_house(X, Y, w, d, qa, 1.8):
+                i += 1 if two else 0
+tries = 0
+while tries < 16000:
+    tries += 1
+    x, y = rng.uniform(-1.45, 1.35), rng.uniform(-1.45, 0.78)
+    if in_poly(x, y, MEDINA):
+        try_house(x / S, y / S, rng.uniform(6.0, 10.0), rng.uniform(6.0, 9.0), 0.45 * nz(x, y, 1.1), 2.2)
 print('TETOUAN houses', len(HOUSES), 'tries', tries)
 
 for X, Y, w, d, a in HOUSES:

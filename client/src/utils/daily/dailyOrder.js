@@ -25,6 +25,7 @@ export const DAILY_GIVEAWAYS = Object.freeze([
   'paoay-church',
   'port-arthur',
   'qalat-al-bahrain',
+  'rocas-of-sao-tome-and-principe',
   'rock-of-gibraltar',
   'santo-domingo',
   'slovak-carpathian-wooden-churches-hronsek',
@@ -153,5 +154,7 @@ export const DAILY_ORDER = Object.freeze([
   'historic-centre-of-olinda', 'kernave', 'kilwa-kisiwani-and-songo-mnara', 'makli-necropolis-thatta',
   'salonga-national-park', 'santa-cruz-de-mompox', 'si-thep', 'struve-geodetic-arc-tartu-observatory',
   'tashkent-modernist-architecture', 'banska-stiavnica', 'dilmun-burial-mounds', 'djerba',
-  'kalwaria-zebrzydowska', 'modernist-kaunas', 'okapi-wildlife-reserve',
+  'kalwaria-zebrzydowska', 'modernist-kaunas', 'okapi-wildlife-reserve', 'angra-do-heroismo',
+  'berat-and-gjirokaster-berat', 'coro-and-its-port', 'historic-centre-of-camaguey', 'historic-centre-of-cienfuegos',
+  'mount-nimba-nature-reserve', 'portobelo-and-san-lorenzo', 'sangha-trinational-dzanga-ndoki', 'stevns-klint',
 ]);
