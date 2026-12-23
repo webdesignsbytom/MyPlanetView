@@ -25,7 +25,7 @@ BED = -7.0
 
 def water():
     """The sea: crystal clear, turquoise over the sand, deepening to blue; shadows pass."""
-    mat = material('ptWater', '#f4fafb', 0.05, bump=0.05, bump_scale=0.3 / S, transmission=1.0)
+    mat = material('ptWater', '#bfefec', 0.12, bump=0.06, bump_scale=0.3 / S, transmission=1.0)
     n, l = mat.node_tree.nodes, mat.node_tree.links
     bsdf, out = n['Principled BSDF'], n['Material Output']
     bsdf.inputs['IOR'].default_value = 1.12
@@ -37,8 +37,8 @@ def water():
     l.new(clear.outputs['BSDF'], mix.inputs[2])
     l.new(mix.outputs['Shader'], out.inputs['Surface'])
     vol = n.new('ShaderNodeVolumeAbsorption')
-    vol.inputs['Color'].default_value = lin('#26a0d0')
-    vol.inputs['Density'].default_value = 13.0
+    vol.inputs['Color'].default_value = lin('#1fa8cc')
+    vol.inputs['Density'].default_value = 12.0
     l.new(vol.outputs['Volume'], out.inputs['Volume'])
     return mat
 
@@ -131,13 +131,32 @@ def rock():
     return creased(mat, 3.0)
 
 
+def bed():
+    """The sea's floor: white sand in the shallows, greying as it deepens, so the water over it runs from
+    pale turquoise to deep blue."""
+    mat = material('ptBed', '#e6dbbb', 0.9, bump=0.2, bump_scale=1.0 / S)
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    sep = n.new('ShaderNodeSeparateXYZ')
+    l.new(n.new('ShaderNodeTexCoord').outputs['Object'], sep.inputs['Vector'])
+    span = n.new('ShaderNodeMapRange')
+    span.inputs['From Min'].default_value = G + BED * S
+    span.inputs['From Max'].default_value = G
+    l.new(sep.outputs['Z'], span.inputs['Value'])
+    ramp = n.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color = lin('#a2ab9e')
+    ramp.color_ramp.elements[1].color = lin('#eee4c6')
+    ramp.color_ramp.elements[1].position = 0.8
+    l.new(span.outputs['Result'], ramp.inputs['Fac'])
+    l.new(ramp.outputs['Color'], n['Principled BSDF'].inputs['Base Color'])
+    return mat
+
+
 M['ptWater'] = water()
 M['ptWaterCut'] = water_cut()
 M['ptFloor'] = creased(material('ptFloor', '#2f4a26', 0.9, vary='#36522b', vary_scale=0.1 / S), 3.0)
 M['ptRock'] = rock()
 M['ptSand'] = material('ptSand', '#efe6cf', 0.9, vary='#e6dcc2', vary_scale=0.2 / S, bump=0.2, bump_scale=1.0 / S)
-M['ptShallow'] = material('ptShallow', '#e6dbbb', 0.9, vary='#dccfac', vary_scale=0.1 / S)
-M['ptDeep'] = material('ptDeep', '#aaa68f', 0.9, vary='#9f9b85', vary_scale=0.05 / S)
+M['ptBed'] = bed()
 M['ptCut'] = material('ptCut', '#6a5a48', 0.95)
 M['ptLawn'] = material('ptLawn', '#6f8a3c', 0.95, vary='#7a9443', vary_scale=0.1 / S, bump=0.3, bump_scale=1.0 / S)
 M['ptShore'] = creased(material('ptShore', '#6b6258', 0.9, vary='#625a51', vary_scale=0.3 / S, bump=0.5, bump_scale=1.0 / S), 1.5)
@@ -170,8 +189,9 @@ def land(X, Y):
     """The bay's floor and the land rising behind it."""
     e = Y - coast(X)
     if e < 0.0:
-        return max(BED, 0.18 * e)                                 # the bay shelving gently, turquoise over the sand, then blue
-    return 1.0 * sst(0.0, 5.0, e) + 6.0 * sst(12.0, 90.0, e) + 1.5 * noise.noise((X / 18.0, Y / 18.0, 1.0)) * sst(8.0, 30.0, e)
+        return max(BED, 0.07 * e - 0.0022 * e * e)                # the bay shelving gently, turquoise over the sand, then blue
+    fall = sst(PL.reach - 2.0, PL.reach - 30.0, PL.r(X, Y))       # the land sinking low toward the rim, its forest running on to it
+    return 1.0 * sst(0.0, 5.0, e) + (6.0 * sst(12.0, 90.0, e) + 1.5 * noise.noise((X / 18.0, Y / 18.0, 1.0)) * sst(8.0, 30.0, e)) * fall
 
 
 def plug(X, Y, cx, cy, R, sx, Ht, round_, seed):
@@ -215,7 +235,7 @@ def bare(X, Y, Z, top):
     ribs, and here and there a cliff lower down."""
     if Z > 0.7 * top + 11.0 * noise.noise((X / 8.0, Y / 8.0, 3.0)):
         return True
-    return Z > 14.0 and noise.noise((X / 11.0, Y / 11.0, Z / 11.0 + 7.0)) > 0.43
+    return Z > 14.0 and noise.noise((X / 11.0, Y / 11.0, Z / 11.0 + 7.0)) > 0.48
 
 
 def bay(X, Y):
@@ -227,31 +247,29 @@ def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
     Z = z / S
     if Z < -0.05:
-        if Z < -3.0:
-            return 4
         return 3
     top = peak_of(X, Y)
     if top > 0.0:
         if bare(X, Y, Z, top):
             return 1
         if Z < 1.2:
-            return 7
+            return 6
         return 0
     if bay(X, Y):
         if Y - coast(X) < 10.0:
             return 2
-        return 6
+        return 5
     if Z < 0.8:
-        return 7
+        return 6
     return 0
 
 
 def side(z, x, y):
-    return 5
+    return 4
 
 
 ground = ground_tile(lambda x, y: H(*plan_of(x, y)) * S,
-                     [M['ptFloor'], M['ptRock'], M['ptSand'], M['ptShallow'], M['ptDeep'], M['ptCut'], M['ptLawn'], M['ptShore']],
+                     [M['ptFloor'], M['ptRock'], M['ptSand'], M['ptBed'], M['ptCut'], M['ptLawn'], M['ptShore']],
                      pick, rings=330, segs=1050, side=side, side_rows=8)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)

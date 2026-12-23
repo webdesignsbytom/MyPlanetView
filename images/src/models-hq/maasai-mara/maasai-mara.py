@@ -23,8 +23,9 @@ PL = Plan(0.05, origin=(0.0, 0.0))
 S = PL.S
 rng = random.Random(4417)
 R_EDGE = 1.495                                                    # the river's section at the tile's edge (units)
-W = -1.8                                                          # the river's surface
-BED = -3.0                                                        # its bed
+W = -0.5                                                          # the river's surface
+BED = -1.5                                                        # its bed
+UP = 1.4                                                          # the plain's height over the tile's level, so the banks stand high over the water
 RX = -4.0                                                         # where the herd's ramp meets the water on the far side
 EX = 6.2                                                          # where they climb out on the near side
 
@@ -62,7 +63,7 @@ def river_cut():
     sep = n.new('ShaderNodeSeparateXYZ')
     l.new(n.new('ShaderNodeTexCoord').outputs['Object'], sep.inputs['Vector'])
     span = n.new('ShaderNodeMapRange')
-    span.inputs['From Min'].default_value = G + (BED - 0.6) * S
+    span.inputs['From Min'].default_value = G + (BED - 0.1) * S
     span.inputs['From Max'].default_value = G + W * S
     l.new(sep.outputs['Z'], span.inputs['Value'])
     ramp = n.new('ShaderNodeValToRGB')
@@ -224,7 +225,7 @@ def track(X):
 
 
 def plain(X, Y):
-    return 0.25 * noise.noise((X / 12.0, Y / 12.0, 2.0)) + 0.6 * sst(0.0, 28.0, Y) + 0.08 * noise.noise((X / 2.5, Y / 2.5, 3.0))
+    return UP + 0.25 * noise.noise((X / 12.0, Y / 12.0, 2.0)) + 0.6 * sst(0.0, 28.0, Y) + 0.08 * noise.noise((X / 2.5, Y / 2.5, 3.0))
 
 
 def H(X, Y):
@@ -232,7 +233,7 @@ def H(X, Y):
     hw = half(X)
     wide = 1.3 + 5.5 * ramp(X, d) + 0.4 * noise.noise((X / 3.0, d, 4.0))
     rise = sst(hw, hw + wide, abs(d))
-    bed = BED + 0.3 * noise.noise((X / 4.0, Y / 4.0, 5.0)) + (W + 0.35 - BED) * bar(X, d)
+    bed = BED + 0.1 * noise.noise((X / 4.0, Y / 4.0, 5.0)) + (W + 0.35 - BED) * bar(X, d)
     return bed + (plain(X, Y) - bed) * rise
 
 
@@ -292,7 +293,7 @@ def water():
         for k in range(NS):
             bm.faces.new((a[k], b[k], b[(k + 1) % NS], a[(k + 1) % NS]))
     edge = rings[-1]
-    foot = [bm.verts.new(PL.p(Rm * math.cos(2 * math.pi * k / NS), Rm * math.sin(2 * math.pi * k / NS), BED - 0.6)) for k in range(NS)]
+    foot = [bm.verts.new(PL.p(Rm * math.cos(2 * math.pi * k / NS), Rm * math.sin(2 * math.pi * k / NS), BED - 0.1)) for k in range(NS)]
     for k in range(NS):
         bm.faces.new((edge[k], foot[k], foot[(k + 1) % NS], edge[(k + 1) % NS])).material_index = 1
     bm.faces.new(list(reversed(foot))).material_index = 1

@@ -6,7 +6,7 @@
 # their ropes and crown rings, painted doors and a stove pipe, a mud-brick hut, a stone corral, a stack of dung for the
 # fire, a solar panel, and yaks grazing and resting down to the water. A jeep track runs up to the camp from the Pamir
 # Highway, a gravel road across the front with its line of telegraph poles and a truck raising dust; behind the
-# lake a low snowy ridge is cut along the back.
+# lake a low snowy ridge, its far side falling away in slopes to the edge.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P karakul.py -- karakul-1024.png 1024 karakul.blend [samples]
 import math, os, sys
@@ -223,15 +223,21 @@ def island(x, y):
     return 3.1 * smooth(1.0 - u * u - v * v + 0.15 * (vnoise(x / 4.0, y / 4.0) - 0.5))
 
 
+def back(x, y):
+    """Where the ridge runs, along the back and round to the right; it fades out to the left, where the water
+    runs on to the edge, and into the shore on the right."""
+    return smooth((y - 8.0) / 14.0) * smooth((x + 28.0) / 18.0)
+
+
 def ridge(x, y):
-    """The low ridge behind the lake, rising to the cut along the back, gullied; it fades out to the left,
-    where the water runs on to the edge."""
-    b = smooth((y - 8.0) / 14.0) * smooth((x + 28.0) / 18.0)
+    """The low ridge behind the lake, gullied, its crest a little in from the back edge and its far side
+    falling away in slopes to the edge, so that no wall of it is cut there."""
+    b = back(x, y)
     if b <= 0.0:
         return 0.0
-    t = smooth((12.0 - (PL.reach - math.hypot(x, y))) / 10.5)
+    t = math.exp(-((PL.reach - math.hypot(x, y) - 8.0) / 4.8) ** 2)
     h = 8.0 + 2.4 * (vnoise(x / 8.0, 7.1) - 0.5)
-    gully = 1.0 - 0.3 * smooth(t * 2.0) * (1.0 - abs(math.sin(x / 2.6 + 2.5 * vnoise(x / 6.0, y / 6.0))))
+    gully = 1.0 - 0.22 * smooth(t * 2.0) * (1.0 - abs(math.sin(x / 2.6 + 2.5 * vnoise(x / 6.0, y / 6.0))))
     return b * t * (h * gully + 1.0 * (vnoise(x / 3.5, y / 3.5) - 0.5))
 
 
@@ -243,6 +249,7 @@ def ground(x, y):
     u = (y - shore(x)) * 0.95
     if u > 0.0:
         z = -DEPTH * smooth(u / 8.0)
+        z += (0.4 - z) * back(x, y) * (1.0 - smooth((PL.reach - math.hypot(x, y) - 9.0) / 4.0))
     else:
         z = 0.12 * smooth(-u / 1.5) + 0.7 * smooth(-u / 22.0) + 0.5 * (vnoise(x / 13.0, y / 13.0) - 0.5) * smooth(-u / 8.0)
     return z + island(x, y) + ridge(x, y) + 0.3 * smooth((4.6 - abs(road_d(x, y))) / 1.2)

@@ -4,14 +4,16 @@
 # coming and going, deep gullies cut back into it at uneven spacing with buttresses of different widths
 # between, collapse scars of fresh paler rock with their debris below, the flows in turn split into columns
 # or massive and blocky, the rock brown-grey with ochre and pale lichen and streaked dark where the water
-# runs; its crest ragged, rising to the Eastern Buttress at the left-hand end and dipping to a col behind
-# the Sentinel, a tower of its own at the right-hand end; the thin strip of tussock grass and rock on top,
-# cut behind; the Tugela crossing it into its cleft and falling in six bright white stages from ledge to
-# ledge, spray drifting off each step and a mist cloud at its foot, then leaving through a gorge and
-# meandering down the slopes over riffles between boulders and out over the edge; the chain ladders up a
-# cleft, flow by flow, with hikers on them and on the path zigzagging up to their foot, and walkers by the
-# falls on top; the short band of grassy slopes below the wall, tufted, with outcrops of rock, bush in the
-# gullies, clumps of protea in flower and fallen blocks of basalt.
+# runs; its crest ragged, rising to the Eastern Buttress near the left-hand end and dipping to a col behind
+# the Sentinel, a tower of its own near the right-hand end; both ends breaking down inside the base in
+# ragged steps of rock, with scree and fallen blocks below and the slopes running on round them to the
+# edge; the thin strip of tussock grass and rock on top, cut behind; the Tugela crossing it into its cleft
+# and falling in six bright white stages from ledge to ledge, spray drifting off each step and a mist cloud
+# at its foot, then leaving through a gorge and meandering down the slopes over riffles between boulders and
+# out over the edge; the chain ladders up a cleft, flow by flow, with hikers on them and on the path
+# zigzagging up to their foot, and walkers by the falls on top; the short band of grassy slopes below the
+# wall, tufted, with outcrops of rock, bush in the gullies, clumps of protea in flower and fallen blocks of
+# basalt.
 # The ground is one piece with the base (ground_tile): its side cut through beds of basalt under the soil,
 # the river running out over the edge.
 # Run: blender -b --factory-startup -P drakensberg.py -- drakensberg-1024.png 1024 drakensberg.blend [samples]
@@ -226,10 +228,15 @@ def stands(s):
     over = over_end(s)
     if over == 0.0:
         return 1.0
-    q = 4.0 * max(0.0, 1 - over / FADE) + 0.3 * mnoise.noise(Vector((s * 0.4, 0.0, 41.0)))
+    q = 4.0 * max(0.0, 1 - over / FADE) + 0.45 * mnoise.noise(Vector((s * 0.3, 0.0, 41.0)))
     if q <= 0.0:
         return 0.0
-    return min(1.0, (math.floor(q) + sst(0.55, 1.0, q - math.floor(q))) / 4.0)
+    i = min(int(q), 3)
+    lo, hi = LEVELS[i], LEVELS[i + 1]                                     # broken steps, each its own height
+    return min(1.0, lo + (hi - lo) * sst(0.6, 1.0, q - i) + 0.04 * mnoise.noise(Vector((s * 1.3, 0.0, 43.0))))
+
+
+LEVELS = (0.0, 0.1, 0.38, 0.55, 1.0)
 
 
 def crest(phi):
@@ -392,12 +399,12 @@ def pick(z, nz, x, y):
     if seg_d(u, v, PATH) < 0.8:
         return 3
     s, fd = phi * R0, foot_d(phi, rho)
-    top = rr > 0.0 and stands(s) > 0.0                                  # on the escarpment, not the slopes round its ends
+    top = rr > 0.0 and stands(s) > 0.0 and rho < cliff_base(phi) + STRIP + 1.0   # on the escarpment, not the land round or behind it
     if nz < 0.6:
         return 2 if top or nz < 0.45 else 6                             # bare rock, and scree on the steepest slopes
     if top:
         return 2 if nz2(u, v, 0.15, 5.0) > 0.35 or stands(s) < 1.0 else 1   # the strip on top: tussock grass and rock; its broken ends rock
-    if over_end(s) > 0.0 and fd < 14.0 + 4.0 * nz2(u, v, 0.1, 8.0) and nz2(u, v, 0.3, 10.0) > -0.2:
+    if over_end(s) > 0.0 and -2.0 < fd < 14.0 + 4.0 * nz2(u, v, 0.1, 8.0) and nz2(u, v, 0.3, 10.0) > -0.2:
         return 6                                                        # scree spilling from the broken ends
     for ss, _, hw, _, _ in SCARS:                                       # the pale debris fanning out below the scars
         if abs(s - ss) < hw + 0.3 * fd and fd < 16.0 + 4.0 * nz2(u, v, 0.1, 9.0):
@@ -460,7 +467,7 @@ for (phi, col), a_, b_ in zip(cols, grid, grid[1:]):
         f = WALL.faces.new((a_[j], b_[j], b_[j + 1], a_[j + 1]))
         f.normal_update()
         if j == len(a_) - 2:                                            # the strip back over the top: tussock grass, or the river
-            f.material_index = 3 if abs(phi - FALLS) * R0 < 1.4 else 2
+            f.material_index = 3 if abs(phi - FALLS) * R0 < 1.4 else (2 if f.normal.z > 0.6 else 0)
         elif scar(phi * R0, col[j][2]) > 0.2 + 0.35 * mnoise.noise(f.calc_center_median() * 25.0):   # the fresh rock of the collapse scars
             f.material_index = 4
         elif abs(f.normal.z) > 0.6 and mnoise.noise(f.calc_center_median() * 15.0) > -0.15:   # grass on the ledges, in patches
@@ -728,6 +735,12 @@ while placed < 50:                                                     # blocks 
     if clear(u, v, 4.0):
         boulder(ROCKS, u, v, rng.uniform(0.7, 2.2), rng, rng.uniform(0.45, 0.7))
         placed += 1
+for k in range(60):                                                     # blocks fallen from the broken ends
+    end = (WALL_L, -1.0) if k % 2 else (WALL_R, 1.0)
+    phi = (end[0] + end[1] * rng.uniform(-2.0, FADE + 3.0)) / R0
+    u, v = at(phi, cliff_foot(phi) - rng.uniform(-1.0, 12.0))
+    if PL.r(*xy(u, v)) < PL.reach - 3.0 and (stands(phi * R0) < 0.4 or cliff_r(phi) - polar(u, v)[1] > out(phi, FOOT) + 1.0):
+        boulder(ROCKS, u, v, rng.uniform(0.8, 2.6), rng, rng.uniform(0.45, 0.75))
 finish('dkBoulders', ROCKS, M['dkBoulder'], smooth_sides=False)
 
 

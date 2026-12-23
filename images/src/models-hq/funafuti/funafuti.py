@@ -1,14 +1,20 @@
 # The Funafuti Conservation Area in the high-quality look (hq.py, parts.py), laid out in metres: a
 # stretch of the atoll's western rim, three of its narrow islets (motu) strung along the reef flat with
-# a channel between each. The open Pacific in front, its swells rising over the reef's outer slope,
-# turquoise up their faces, and breaking white along the crest, the whitewater running
-# on over the reef flat in streaks. The islets: coral rubble heaped in a ridge on the ocean side, white
-# sand on the lagoon side and round their ends, coconut palms leaning out over both, scrub round their
-# edges. Behind them the lagoon, clear water over white sand, turquoise deepening to blue, its coral
-# heads dark on the floor. The water is a body you look into, tinted by its depth. A small boat run
-# into the channel by the middle islet, visitors on the sand at its end and one wading, one on the
-# rubble watching the surf, all at real size. The islets are drawn shorter and narrower than they are,
-# the reef flat narrower, the swells steeper.
+# a channel between each. The open Pacific in front, the set's waves rising over the reef's outer
+# slope in sections; the set wave breaking on the crest, peeling: a smooth glassy shoulder, a lip
+# pitching over, turquoise where the light comes through and tearing white, foam thrown up in heaps
+# where it lands and spray blown back off it, already broken into a rolling bore of foam at the ends.
+# Its whitewater spreads over the reef flat in sheets, torn into lace and holes, thinning towards the
+# islets. The flat lies under half a metre of clear water, a turquoise wash with glints of sun over a
+# pavement of coral patches, ochre, olive and cream, pale sand in the runnels between them. The
+# islets: coral rubble heaped in a ridge on the ocean side, white sand on the lagoon side and round
+# their ends, coconut palms leaning out over both, scrub round their edges. Behind them the lagoon,
+# clear water over white sand, turquoise deepening to blue, its coral heads dark on the floor. The
+# water is a body you look into, tinted by its depth, and every wave dies away before the tile's edge,
+# so its cut is flat and level, a matte section of the sea. A small boat run in to a sandy landing on
+# the middle islet's ocean side, its visitors on the beach, one wading, one up on the rubble watching
+# the surf, all at real size. The islets are drawn shorter and narrower than they are, the reef flat
+# narrower, the set wave taller and steeper.
 # Run: blender -b --factory-startup -P funafuti.py -- funafuti-1024.png 1024 funafuti.blend [samples]
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -528,16 +534,16 @@ for x in np.arange(-56.0, 56.0, 0.6):
     x += rng.uniform(-0.25, 0.25)
     vb, tall, curl, broken = (float(q) for q in breaker(x))
     if curl > 0.25:                               # where the lip lands: foam thrown up
-        for n in range(4):
-            f = tall * rng.uniform(0.6, 1.25) * (0.3 + 0.7 * curl)
-            r = tall * (0.36 if n == 0 and rng.random() < 0.4 else rng.uniform(0.08, 0.22)) * (0.4 + 0.6 * curl)
-            piles.append((lift_point(x, vb, f, 0.96 * tall * math.exp(-(f / float(front_of(tall, broken))) ** 2) + 0.5 * r), r * S, 0.8))
+        for n in range(5):
+            f = tall * rng.uniform(0.5, 1.6) * (0.3 + 0.7 * curl)
+            r = tall * (0.36 if n == 0 and rng.random() < 0.4 else rng.uniform(0.06, 0.22)) * (0.4 + 0.6 * curl)
+            piles.append((lift_point(x, vb, f, 0.96 * tall * math.exp(-(f / float(front_of(tall, broken))) ** 2) + rng.uniform(0.1, 0.6) * r), r * S, rng.uniform(0.6, 0.9)))
     if broken > 0.15:                             # the broken wave: a rolling heap of foam
-        for _ in range(6):
-            f = rng.uniform(-0.8, 1.8)
-            r = (0.25 + 0.95 * rng.random() ** 2) * (0.4 + 0.6 * broken)
+        for _ in range(7):
+            f = rng.uniform(-1.2, 2.6)
+            r = (0.18 + 1.0 * rng.random() ** 2) * (0.4 + 0.6 * broken)
             w = 4.5 if f < 0.0 else float(front_of(tall, broken))
-            piles.append((lift_point(x, vb, f, 0.96 * tall * math.exp(-(f / w) ** 2) + 0.3 * r), r * S, 0.7))
+            piles.append((lift_point(x, vb, f, 0.96 * tall * math.exp(-(f / w) ** 2) + rng.uniform(0.0, 0.45) * r), r * S, rng.uniform(0.55, 0.85)))
     if curl > 0.35 or broken > 0.3:               # spray blown back off the crest
         for _ in range(2):
             r = rng.uniform(0.4, 0.9)

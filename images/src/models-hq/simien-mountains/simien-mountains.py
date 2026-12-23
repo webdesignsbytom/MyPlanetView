@@ -1,0 +1,523 @@
+# The Simien Mountains in the high-quality look (hq.py, parts.py), laid out in metres: one headland of
+# the great escarpment. Its top is afroalpine grassland, golden-green and tufted with tussocks, running
+# to the brink; there it breaks off in a sheer cliff of basalt, four lava flows stacked one on another,
+# each a dark face of columns over a grassy ledge, its weathered top a brown band. Towards its ends the
+# cliff breaks down into stepped, rock-banded slopes that turn away and run down into a white sea of
+# cloud lying in the valley, basalt pinnacles rising out of it. On the grassy edge a troop of gelada
+# monkeys graze and sit, the males in their long pale capes, every one with the red patch on its
+# chest; giant lobelias stand behind them, some in flower; a walia ibex with its great curved horns
+# stands on a rock at the tip of the promontory; three hikers come along the edge path behind an
+# armed scout, at real size. The cliff is drawn 7.5 m high, a sliver of its height, and the geladas a
+# fifth larger than life, so the edge and the animals fill the tile.
+# Run: blender -b --factory-startup -P simien-mountains.py -- simien-mountains-1024.png 1024 simien-mountains.blend [samples]
+import os, sys, random
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from hq import *
+from parts import *
+import numpy as np
+
+setup(base=False)
+rng = random.Random(504315)
+PL = Plan(0.1, origin=(0.0, 0.0))
+S = PL.S
+
+# ------------------------------------------------------------------ the plan: a height grid in metres
+TOP = 7.5                                         # the brink's height above the valley floor under the cloud
+FOOT = 0.6                                        # where the cliff meets its scree
+STEP = 0.05
+AXIS = np.arange(-15.2, 15.2 + STEP / 2, STEP)
+GX, GY = np.meshgrid(AXIS, AXIS)                  # [row = y, column = x]
+
+
+def sstep(a, b, x):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def edge_y(x):
+    """Where the brink runs along the front: out to a promontory on the left, back into a bay on the right."""
+    return -3.6 - 1.8 * np.exp(-((x + 3.5) / 3.2) ** 2) + 1.2 * np.exp(-((x - 5.0) / 2.8) ** 2) + 0.35 * np.sin(x / 2.6 + 0.4)
+
+
+def steps(k):
+    """How far a run of lava flows departs from an even slope at k: a ledge, then a sheer face."""
+    f = k - np.floor(k)
+    s = np.clip((f - 0.25) / 0.75, 0.0, 1.0)
+    return np.floor(k) + s * s * (3.0 - 2.0 * s) - k
+
+
+PATH = [(-11.5, 2.0), (-8.0, 1.0), (-5.0, 0.4), (0.0, 0.6), (5.0, 1.9), (8.5, 1.0), (11.5, 2.0)]
+
+
+def to_path(x, y):
+    """Metres to the edge path."""
+    best = np.full(np.shape(x), 1e9)
+    for (ax, ay), (bx, by) in zip(PATH, PATH[1:]):
+        dx, dy = bx - ax, by - ay
+        t = np.clip(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0.0, 1.0)
+        best = np.minimum(best, np.hypot(x - ax - t * dx, y - ay - t * dy))
+    return best
+
+
+E = edge_y(GX) - GY                               # metres out past the front brink
+Q = (np.abs(GX) / 8.6) ** 3 + (np.abs(GY - 1.5) / 5.0) ** 3
+OUT = np.maximum(E, 8.0 * (np.cbrt(Q) - 1.0))     # metres out past the headland's edge, all round; down to the valley before the rim
+CLIFF = (1.0 - sstep(4.5, 8.0, np.abs(GX))) * (1.0 - sstep(0.0, 4.0, GY))     # 1 under the sheer front, 0 where its ends break down
+W = 2.6 * CLIFF + 5.0 * (1.0 - CLIFF)             # how far out the foot lies from the edge
+PHASE = 0.35 * np.sin(GX / 4.0) + 0.2 * np.sin(GX / 1.7 + 1.0)                  # the flows' ledges wandering along the cliff
+ROLL = 0.25 * np.sin(GX / 3.1) * np.cos(GY / 3.7) + 0.1 * np.sin(GX / 1.3 + GY / 1.7)
+INLAND = np.clip(-OUT, 0.0, None)
+PLATEAU = TOP + 0.04 * INLAND + ROLL - 0.35 * (1.0 - np.clip(INLAND / 1.2, 0.0, 1.0)) ** 2 - 0.06 * np.exp(-(to_path(GX, GY) / 0.5) ** 2)
+BRINK = TOP + ROLL - 0.35
+D = np.clip(OUT / W, 0.0, 1.0)
+K = 4.0 * D + PHASE
+DROP = D + (0.4 + 0.6 * CLIFF) * (steps(K) - steps(PHASE)) / 4.0              # sheer steps under the brink, rock bands on the slopes
+TALUS = FOOT * (1.0 - np.clip((OUT - W) / 2.0, 0.0, 1.0)) ** 2 + 0.12 * np.sin(GX / 1.9) * np.sin(GY / 2.3)
+HEIGHT = np.where(OUT <= 0.0, PLATEAU, np.where(OUT < W, BRINK * (1.0 - DROP) + FOOT * DROP, TALUS))
+FLOWF = np.where((OUT > 0.0) & (OUT < W), K - np.floor(K), 0.0)              # where a point lies in its lava flow, 0 at its top
+
+
+def at(X, Y):
+    """The grid cell nearest a plan point."""
+    return (min(len(AXIS) - 1, max(0, int(round((Y - AXIS[0]) / STEP)))), min(len(AXIS) - 1, max(0, int(round((X - AXIS[0]) / STEP)))))
+
+
+def sample(grid, X, Y):
+    """Bilinear lookup of a grid at plan points (arrays or numbers)."""
+    fx = np.clip((np.asarray(X) - AXIS[0]) / STEP, 0.0, len(AXIS) - 1.001)
+    fy = np.clip((np.asarray(Y) - AXIS[0]) / STEP, 0.0, len(AXIS) - 1.001)
+    i, j = fx.astype(int), fy.astype(int)
+    a, b = fx - i, fy - j
+    return grid[j, i] * (1 - a) * (1 - b) + grid[j, i + 1] * a * (1 - b) + grid[j + 1, i] * (1 - a) * b + grid[j + 1, i + 1] * a * b
+
+
+def ground(X, Y):
+    return float(sample(HEIGHT, X, Y))
+
+
+def plan_of(x, y):
+    return x / S + PL.ox, y / S + PL.oy
+
+
+class Nodes:
+    """Shorthand for building a material's nodes."""
+
+    def __init__(self, mat):
+        self.nt = mat.node_tree
+        self.n, self.l = self.nt.nodes, self.nt.links
+        self.bsdf = self.n['Principled BSDF']
+        self.obj = self.n.new('ShaderNodeTexCoord').outputs['Object']
+
+    def mapped(self, squash):
+        mp = self.n.new('ShaderNodeMapping')
+        mp.inputs['Scale'].default_value = squash
+        self.l.new(self.obj, mp.inputs['Vector'])
+        return mp.outputs['Vector']
+
+    def noise(self, metres, squash=(1.0, 1.0, 1.0), detail=4.0):
+        tex = self.n.new('ShaderNodeTexNoise')
+        tex.inputs['Scale'].default_value = 1.0 / (metres * S)
+        tex.inputs['Detail'].default_value = detail
+        self.l.new(self.mapped(squash), tex.inputs['Vector'])
+        return tex.outputs['Fac']
+
+    def joints(self, metres, width):
+        """1 along the vertical joints between columns `metres` across."""
+        tex = self.n.new('ShaderNodeTexVoronoi')
+        tex.feature = 'DISTANCE_TO_EDGE'
+        tex.inputs['Scale'].default_value = 1.0 / (metres * S)
+        self.l.new(self.mapped((1.0, 1.0, 0.0)), tex.inputs['Vector'])
+        return self.span(tex.outputs['Distance'], width, 0.0)
+
+    def span(self, value, a, b, lo=0.0, hi=1.0):
+        mr = self.n.new('ShaderNodeMapRange')
+        mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = a, b
+        mr.inputs['To Min'].default_value, mr.inputs['To Max'].default_value = lo, hi
+        self.l.new(value, mr.inputs['Value'])
+        return mr.outputs['Result']
+
+    def upward(self):
+        sep = self.n.new('ShaderNodeSeparateXYZ')
+        self.l.new(self.n.new('ShaderNodeNewGeometry').outputs['Normal'], sep.inputs['Vector'])
+        return sep.outputs['Z']
+
+    def attr(self, name):
+        a = self.n.new('ShaderNodeAttribute')
+        a.attribute_name = name
+        return a.outputs['Fac']
+
+    def times(self, a, b):
+        m = self.n.new('ShaderNodeMath')
+        m.operation = 'MULTIPLY'
+        self.l.new(a, m.inputs[0])
+        self.l.new(b, m.inputs[1])
+        return m.outputs[0]
+
+    def mix(self, fac, a, b):
+        mx = self.n.new('ShaderNodeMix')
+        mx.data_type = 'RGBA'
+        self.l.new(fac, mx.inputs['Factor'])
+        self.l.new(a, mx.inputs[6])
+        mx.inputs[7].default_value = lin(b)
+        return mx.outputs[2]
+
+    def ramp(self, fac, stops):
+        rp = self.n.new('ShaderNodeValToRGB')
+        els = rp.color_ramp.elements
+        els[0].position, els[0].color = stops[0][0], lin(stops[0][1])
+        els[1].position, els[1].color = stops[-1][0], lin(stops[-1][1])
+        for p, c in stops[1:-1]:
+            els.new(p).color = lin(c)
+        self.l.new(fac, rp.inputs['Fac'])
+        return rp.outputs['Color']
+
+    def bump(self, height, strength):
+        b = self.n.new('ShaderNodeBump')
+        b.inputs['Strength'].default_value = strength
+        b.inputs['Distance'].default_value = 0.002
+        self.l.new(height, b.inputs['Height'])
+        self.l.new(b.outputs['Normal'], self.bsdf.inputs['Normal'])
+
+
+def grass():
+    """Afroalpine grassland: golden and green by turns, pale dry tufts, shade between the tussocks."""
+    mat = material('smGrass', '#a6a25a', 0.95)
+    k = Nodes(mat)
+    col = k.ramp(k.noise(3.0, detail=3.0), [(0.35, '#9a9a50'), (0.5, '#b0a85e'), (0.65, '#8c9a4c')])
+    col = k.mix(k.span(k.noise(0.4, detail=4.0), 0.58, 0.68, 0.0, 0.5), col, '#c6b872')
+    col = k.mix(k.span(k.noise(0.25, detail=3.0), 0.66, 0.72, 0.0, 0.45), col, '#676c3e')
+    k.l.new(col, k.bsdf.inputs['Base Color'])
+    k.bump(k.noise(0.2, detail=5.0), 0.5)
+    return mat
+
+
+def basalt(name, banded=True):
+    """Basalt: each lava flow's weathered top a brown band under its ledge (`flow`), then a sheer face of
+    dark columns, their joints running down it; pale lichen in patches."""
+    mat = material(name, '#524c47', 0.9)
+    k = Nodes(mat)
+    if banded:
+        col = k.ramp(k.attr('flow'), [(0.0, '#6e6250'), (0.25, '#77674f'), (0.37, '#635b52'), (0.6, '#534d48'), (1.0, '#48433f')])
+    else:
+        col = k.ramp(k.noise(2.0, detail=3.0), [(0.4, '#4c4743'), (0.6, '#5a534d')])
+    col = k.mix(k.times(k.joints(1.0, 0.07), k.span(k.upward(), 0.5, 0.2)), col, '#2b2826')
+    col = k.mix(k.span(k.noise(1.2, detail=4.0), 0.63, 0.7, 0.0, 0.65), col, '#9a9870')
+    k.l.new(col, k.bsdf.inputs['Base Color'])
+    k.bump(k.noise(0.4, detail=6.0), 0.5)
+    return mat
+
+
+GRASS = grass()
+BASALT = basalt('smBasalt')
+MATS = [GRASS, BASALT, material('smPath', '#8f7c62', 0.95, vary='#9c8a6e', vary_scale=40, bump=0.3),
+        material('smScree', '#78726a', 0.95, vary='#8a837a', vary_scale=120, bump=0.8, bump_scale=600),
+        material('smValley', '#6c7552', 0.95, vary='#7a8460', vary_scale=40), material('smEarth', '#6e5a48', 0.9, vary='#5e4c3c')]
+PATHD = to_path(GX, GY)
+
+
+def pick(z, nz, x, y):
+    X, Y = plan_of(x, y)
+    j, i = at(X, Y)
+    if OUT[j, i] > W[j, i] - 0.1:
+        return 3 if z > 0.15 * S else 4
+    if PATHD[j, i] < 0.45 and OUT[j, i] < 0.0:
+        return 2
+    return 0 if nz > 0.8 else 1
+
+
+land = ground_tile(lambda x, y: ground(*plan_of(x, y)) * S, MATS, pick, rings=480, segs=1500, side=lambda z, x, y: 5)
+NV = len(land.data.vertices)
+co = np.empty(NV * 3)
+land.data.vertices.foreach_get('co', co)
+PX, PY = co[0::3] / S + PL.ox, co[1::3] / S + PL.oy
+idx = [at(X, Y) for X, Y in zip(PX.tolist(), PY.tolist())]
+land.data.attributes.new('flow', 'FLOAT', 'POINT')
+land.data.attributes['flow'].data.foreach_set('value', np.array([FLOWF[j, i] for j, i in idx]))
+BEFORE = set(bpy.data.objects)
+K_ = Kit(PL)
+
+# ------------------------------------------------------------------ the sea of cloud in the valley, the pinnacles rising from it
+CLOUD = material('smCloud', '#f2f4f7', 1.0)
+CLOUD.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = lin('#f2f4f7')
+CLOUD.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0.12
+clouds = []
+for _ in range(6000):
+    x, y = rng.uniform(-15.0, 15.0), rng.uniform(-15.0, 15.0)
+    j, i = at(x, y)
+    near = OUT[j, i] - W[j, i]
+    r = rng.uniform(0.6, 1.2) if near < 1.5 else rng.uniform(1.0, 2.3)
+    if near > 0.3 and y < 6.0 and PL.r(x, y) < PL.reach - r - 0.4 and len(clouds) < 190:
+        clouds.append((PL.p(x, y, rng.uniform(0.5, 1.2) + (0.4 if near < 1.5 else 0.0)), r * S, rng.uniform(0.45, 0.6)))
+blob_cloud('smClouds', CLOUD, clouds, subdivisions=3)
+
+SPIRE = basalt('smSpire', banded=False)
+spires = bmesh.new()
+for sx, sy, h, turn in ((-9.0, -10.0, 4.4, 0.3), (2.0, -12.0, 3.8, 1.1), (10.0, -9.5, 4.2, 2.0)):
+    rings_ = []
+    for t, r in ((0.0, 1.15), (0.3, 1.0), (0.6, 0.82), (0.82, 0.62), (0.94, 0.42), (1.0, 0.18)):
+        rings_.append([spires.verts.new(PL.p(sx + r * rng.uniform(0.85, 1.1) * math.cos(turn + 2 * math.pi * k / 7),
+                                             sy + r * rng.uniform(0.85, 1.1) * math.sin(turn + 2 * math.pi * k / 7), h * t + rng.uniform(-0.1, 0.1)))
+                       for k in range(7)])
+    for a, b in zip(rings_, rings_[1:]):
+        for k in range(7):
+            spires.faces.new((a[k], a[(k + 1) % 7], b[(k + 1) % 7], b[k]))
+    spires.faces.new(rings_[-1])
+finish('smSpires', spires, SPIRE)
+
+# ------------------------------------------------------------------ the plateau's tussocks, its rocks, grass on the cliff's ledges
+TUSSOCK = [material('smTussock', '#b0a65c', 0.95, vary='#c0b46a', vary_scale=60, bump=0.6, bump_scale=900),
+           material('smTussockGreen', '#8c9a50', 0.95, vary='#7e8c48', vary_scale=60, bump=0.6, bump_scale=900)]
+ROCK = material('smRock', '#59534d', 0.9, vary='#6a635b', vary_scale=150, bump=0.8, bump_scale=700)
+KEEP = []                                         # spots kept clear of tussocks: (x, y, metres)
+
+
+def clear_of(x, y):
+    return all(math.hypot(x - kx, y - ky) > kr for kx, ky, kr in KEEP)
+
+
+def boulder(bm, x, y, z, r, seed):
+    """A faceted basalt boulder."""
+    lr = random.Random(seed)
+    one = bmesh.new()
+    bmesh.ops.create_icosphere(one, subdivisions=1, radius=1.0)
+    for v in one.verts:
+        v.co = Vector((v.co.x * r * 1.15 * lr.uniform(0.85, 1.1), v.co.y * r * 0.9 * lr.uniform(0.85, 1.1), max(-0.3, v.co.z) * r * 0.7 * lr.uniform(0.85, 1.1)))
+    bmesh.ops.transform(one, matrix=Matrix.Translation(PL.p(x, y, z)) @ Matrix.Rotation(lr.uniform(0, 6.3), 4, 'Z') @ Matrix.Scale(S, 4), verts=one.verts)
+    me = bpy.data.meshes.new('tmp')
+    one.to_mesh(me)
+    one.free()
+    bm.from_mesh(me)
+    bpy.data.meshes.remove(me)
+
+
+# ------------------------------------------------------------------ the walia ibex on its rock at the promontory's tip
+COAT, BELLY, DARK, HORN = (material('smIbex', '#7a5538', 0.85, vary='#6c4a30', vary_scale=200), material('smIbexBelly', '#cbb28a', 0.85),
+                           material('smIbexDark', '#3b2d24', 0.8), material('smHorn', '#4b4136', 0.7, bump=1.0, bump_scale=1500))
+FUR, CAPE, FACE, CHEST = (material('smGelada', '#8b6a48', 0.9, vary='#7c5c3e', vary_scale=300), material('smGeladaCape', '#b8976a', 0.9, vary='#c6a77a', vary_scale=300),
+                          material('smGeladaFace', '#34292a', 0.7), material('smGeladaChest', '#c63d2e', 0.6))
+PARTS = {m.name: [] for m in (COAT, BELLY, DARK, FUR, CAPE, FACE, CHEST)}
+
+
+def put(mat, x, y, z, yaw, lx, ly, lz, r, squat=1.0, sc=1.0):
+    """A blob of an animal at (lx, ly, lz) metres in its own frame, facing `yaw`."""
+    c, s = math.cos(yaw), math.sin(yaw)
+    PARTS[mat.name].append((PL.p(x + (lx * c - ly * s) * sc, y + (lx * s + ly * c) * sc, z + lz * sc), r * sc * S, squat))
+
+
+RX, RY = -3.5, float(edge_y(-3.5)) + 0.9
+rocks = bmesh.new()
+boulder(rocks, RX, RY, ground(RX, RY) - 0.15, 0.8, 1)
+KEEP.append((RX, RY, 1.4))
+IZ = ground(RX, RY) - 0.15 + 0.62
+IYAW = math.pi + 0.35
+
+
+def ibex(x, y, z, yaw):
+    """A walia ibex standing in profile, head up: chestnut, pale-bellied, dark-legged and bearded."""
+    def b(mat, lx, ly, lz, r, squat=1.0):
+        put(mat, x, y, z, yaw, lx, ly, lz, r, squat)
+    b(COAT, -0.42, 0.0, 0.82, 0.25, 0.95)
+    b(COAT, -0.12, 0.0, 0.8, 0.27, 0.9)
+    b(COAT, 0.22, 0.0, 0.84, 0.26, 1.0)
+    b(BELLY, -0.15, 0.0, 0.66, 0.2, 0.6)
+    b(DARK, 0.33, 0.0, 0.78, 0.15, 1.1)
+    b(COAT, 0.42, 0.0, 1.04, 0.13, 1.25)
+    b(COAT, 0.52, 0.0, 1.22, 0.115)
+    b(COAT, 0.66, 0.0, 1.17, 0.07, 0.9)
+    b(DARK, 0.56, 0.0, 1.06, 0.055, 1.4)
+    b(DARK, -0.67, 0.0, 0.93, 0.05)
+    for lx in (0.25, -0.42):
+        for s_ in (-1, 1):
+            for n, lz in enumerate((0.62, 0.49, 0.36, 0.23, 0.1)):
+                b(COAT if n < 2 else DARK, lx + 0.02 * n, 0.11 * s_, lz, 0.07 - 0.006 * n, 1.3)
+    c, s = math.cos(yaw), math.sin(yaw)
+    for side_ in (-1, 1):                         # the horns: great ridged arcs swept back over the neck
+        horn = bmesh.new()
+        ringsh = []
+        for i in range(25):
+            t = i / 24
+            th = math.radians(8.0 + 160.0 * t)
+            lx, lz = 0.25 + 0.27 * math.cos(th), 1.33 + 0.27 * math.sin(th)
+            ly = side_ * (0.05 + 0.08 * t)
+            rad = (0.05 - 0.037 * t) * (1.0 + 0.12 * (i % 2))
+            ring = []
+            for k in range(8):
+                ph = 2 * math.pi * k / 8
+                px, py, pz = lx + rad * math.sin(ph) * math.cos(th), ly + rad * math.cos(ph), lz + rad * math.sin(ph) * math.sin(th)
+                ring.append(horn.verts.new(PL.p(x + px * c - py * s, y + px * s + py * c, z + pz)))
+            ringsh.append(ring)
+        for a, b_ in zip(ringsh, ringsh[1:]):
+            for k in range(8):
+                horn.faces.new((a[k], a[(k + 1) % 8], b_[(k + 1) % 8], b_[k]))
+        horn.faces.new(ringsh[-1])
+        finish(f'smHorn{side_}', horn, HORN, smooth_all=True)
+
+
+ibex(RX + 0.1, RY, IZ, IYAW)
+
+# ------------------------------------------------------------------ the geladas
+GS = 1.2                                          # a fifth larger than life, so they read
+
+
+def gelada(x, y, yaw, pose, male=False, size=1.0):
+    """A gelada: cinnamon fur, a dark face, the red patch on its chest; a male in his long pale cape.
+    Sitting upright plucking grass, or on all fours grazing."""
+    z = ground(x, y)
+    sc = GS * size
+
+    def b(mat, lx, ly, lz, r, squat=1.0):
+        put(mat, x, y, z, yaw, lx, ly, lz, r, squat, sc)
+    if pose == 'sit':
+        b(FUR, -0.04, 0.0, 0.17, 0.19, 0.8)
+        b(FUR, 0.0, 0.0, 0.37, 0.15, 1.25)
+        b(FUR, 0.05, 0.0, 0.6, 0.1)
+        b(FACE, 0.13, 0.0, 0.58, 0.06, 0.9)
+        b(CHEST, 0.1, 0.0, 0.36, 0.065, 1.3)
+        for s_ in (-1, 1):
+            b(FUR, 0.1, 0.09 * s_, 0.2, 0.045, 1.6)
+            b(FUR, 0.13, 0.11 * s_, 0.04, 0.05, 0.6)
+        b(FUR, -0.25, 0.03, 0.04, 0.035, 0.8)
+        b(FUR, -0.36, 0.08, 0.04, 0.04, 0.8)
+        if male:
+            b(CAPE, -0.08, 0.0, 0.47, 0.19, 1.1)
+            b(CAPE, 0.0, 0.0, 0.64, 0.12)
+    else:
+        b(FUR, -0.16, 0.0, 0.3, 0.17, 0.9)
+        b(FUR, 0.1, 0.0, 0.32, 0.16, 0.95)
+        b(FUR, 0.33, 0.0, 0.2, 0.09)
+        b(FACE, 0.41, 0.0, 0.14, 0.055, 0.9)
+        b(CHEST, 0.22, 0.0, 0.25, 0.055, 1.2)
+        for lx in (-0.2, 0.15):
+            for s_ in (-1, 1):
+                b(FUR, lx, 0.08 * s_, 0.16, 0.045, 1.8)
+                b(FUR, lx + 0.02, 0.08 * s_, 0.04, 0.045, 0.7)
+        for n in range(4):
+            b(FUR, -0.32 - 0.08 * n, 0.0, 0.26 - 0.06 * n, 0.035)
+        b(FUR, -0.62, 0.0, 0.06, 0.05)
+        if male:
+            b(CAPE, 0.04, 0.0, 0.41, 0.2, 0.9)
+            b(CAPE, 0.28, 0.0, 0.27, 0.12)
+
+
+troop = 0
+for _ in range(4000):
+    x = rng.uniform(-8.5, 8.5)
+    y = float(edge_y(x)) + rng.uniform(0.7, 4.2)
+    j, i = at(x, y)
+    if troop < 24 and OUT[j, i] < -0.5 and PATHD[j, i] > 0.6 and clear_of(x, y) and PL.r(x, y) < PL.reach - 2.0:
+        troop += 1
+        pose = 'sit' if troop % 5 in (1, 3) else 'graze'
+        male = troop % 6 == 0
+        gelada(x, y, rng.uniform(0, 2 * math.pi), pose, male)
+        KEEP.append((x, y, 0.6))
+        if troop % 7 == 2:                        # a young one beside its mother
+            gelada(x + 0.5, y + 0.25, rng.uniform(0, 2 * math.pi), 'sit', size=0.5)
+            KEEP.append((x + 0.5, y + 0.25, 0.4))
+
+# ------------------------------------------------------------------ giant lobelias
+LEAF = [material('smLobelia', '#7a9a70', 0.7, vary='#86a678', vary_scale=60, sss=0.1), material('smLobeliaYoung', '#95b282', 0.7, sss=0.1)]
+DEAD = material('smLobeliaDead', '#6b5a43', 0.95, vary='#7a6850', vary_scale=200, bump=1.0, bump_scale=900)
+SPIKE = material('smLobeliaSpike', '#8c9a83', 0.85, bump=1.0, bump_scale=1600)
+sk = Nodes(SPIKE)
+sk.l.new(sk.mix(sk.span(sk.noise(0.12, detail=3.0), 0.6, 0.68), sk.ramp(sk.noise(0.5), [(0.4, '#869680'), (0.6, '#9aa68e')]), '#5a5f98'), sk.bsdf.inputs['Base Color'])
+LEAVES = [bmesh.new(), bmesh.new()]
+STEMS, SPIKES = bmesh.new(), bmesh.new()
+
+
+def strap(bm, x, y, z, a, length, rise, droop, width):
+    """A lobelia leaf: a long strap broad at its base, rising from the crown and arching out to a point."""
+    ca, sa = math.cos(a), math.sin(a)
+    rows = []
+    for i in range(7):
+        t = i / 6
+        d = length * t * math.cos(rise)
+        h = z + length * t * math.sin(rise) - droop * t * t
+        w = width * (1.0 - 0.85 * t) * math.sin(math.pi * min(1.0, 0.2 + t)) ** 0.4 + 0.004
+        rows.append([bm.verts.new(PL.p(x + ca * d - sa * s * w, y + sa * d + ca * s * w, h + (0.02 if s == 0 else 0.0))) for s in (-1, 0, 1)])
+    for r0, r1 in zip(rows, rows[1:]):
+        for j in range(2):
+            bm.faces.new((r0[j], r0[j + 1], r1[j + 1], r1[j]))
+
+
+def column(bm, x, y, z0, h, profile, segs=10, knobs=0.0):
+    """A solid of revolution from (radius, height fraction) pairs, knobbly if asked."""
+    rings_ = [[bm.verts.new(PL.p(x + r * (1.0 + knobs * math.sin(7 * k + 3 * n)) * math.cos(2 * math.pi * k / segs),
+                                 y + r * (1.0 + knobs * math.sin(7 * k + 3 * n)) * math.sin(2 * math.pi * k / segs), z0 + t * h))
+               for k in range(segs)] for n, (r, t) in enumerate(profile)]
+    for a, b in zip(rings_, rings_[1:]):
+        for k in range(segs):
+            bm.faces.new((a[k], a[(k + 1) % segs], b[(k + 1) % segs], b[k]))
+    bm.faces.new(rings_[-1])
+    bm.faces.new(rings_[0][::-1])
+
+
+def lobelia(x, y, trunk, spike, seed):
+    """A giant lobelia: a stout trunk in a shaggy skirt of dead leaves, a great rosette of long straps,
+    and in flower a tall spike thick with bracts."""
+    lr = random.Random(seed)
+    z = ground(x, y)
+    column(STEMS, x, y, z - 0.2, trunk + 0.2, [(0.17, 0.0), (0.15, 1.0)])
+    column(STEMS, x, y, z + trunk - 0.6, 0.55, [(0.27, 0.0), (0.3, 0.5), (0.2, 1.0)], knobs=0.12)
+    top = z + trunk
+    for n in range(42):
+        t = n / 41
+        strap(LEAVES[0 if t > 0.3 else 1], x, y, top, n * 2.4 + seed, lr.uniform(0.5, 0.8) * (0.7 + 0.3 * t), math.radians(75 - 62 * t),
+              0.1 + 0.3 * t, 0.075)
+    if spike:
+        column(SPIKES, x, y, top - 0.1, spike, [(0.17, 0.0), (0.21, 0.15), (0.22, 0.4), (0.2, 0.65), (0.16, 0.82), (0.09, 0.94), (0.03, 1.0)], segs=12, knobs=0.06)
+    KEEP.append((x, y, 1.0))
+
+
+for n, (x, y, trunk, spike) in enumerate(((-6.0, 3.8, 1.2, 2.8), (-2.5, 5.0, 0.8, 0.0), (1.5, 3.6, 1.5, 3.2), (4.6, 5.0, 1.0, 0.0),
+                                          (6.6, 3.0, 0.6, 2.4), (-7.4, 1.4, 0.9, 0.0), (-10.5, 3.0, 1.1, 2.6), (10.8, 2.6, 0.7, 0.0))):
+    lobelia(x, y, trunk, spike, n)
+for n, (mat_, bm) in enumerate(zip(LEAF, LEAVES)):
+    finish(f'smLeaves{n}', bm, mat_, smooth_all=True)
+finish('smTrunks', STEMS, DEAD, smooth_all=True)
+finish('smSpikes', SPIKES, SPIKE, smooth_all=True)
+
+# ------------------------------------------------------------------ the hikers and their scout on the edge path
+HIKERS = [(-0.8, 0.55), (1.0, 0.8), (2.4, 1.15), (3.8, 1.5)]
+for x, y in HIKERS:
+    KEEP.append((x, y, 0.8))
+spots = [(x, y, ground(x, y)) for x, y in HIKERS]
+K_.people(spots, PL.people_scale(1.0), seed=504315)
+sx_, sy_, sz_ = spots[0]
+rifle = bmesh.new()                               # the scout's rifle, slung across his back
+bmesh.ops.create_cube(rifle, size=1.0, matrix=Matrix.Translation(PL.p(sx_ + 0.22, sy_ + 0.18, sz_ + 1.15)) @ Matrix.Rotation(0.4, 4, 'Y')
+                      @ Matrix.Diagonal((0.035 * S, 0.035 * S, 1.05 * S, 1.0)))
+finish('smRifle', rifle, material('smRifleWood', '#2b2520', 0.6))
+
+for n in range(9):                                # boulders strewn on the plateau
+    for _ in range(50):
+        x, y = rng.uniform(-8.0, 8.0), rng.uniform(-3.0, 6.0)
+        j, i = at(x, y)
+        if OUT[j, i] < -0.8 and PATHD[j, i] > 0.8 and clear_of(x, y):
+            boulder(rocks, x, y, ground(x, y) - 0.1, rng.uniform(0.25, 0.5), n + 10)
+            KEEP.append((x, y, 0.7))
+            break
+finish('smRocks', rocks, ROCK)
+
+tufts = [[], []]
+for _ in range(30000):
+    x, y = rng.uniform(-14.5, 14.5), rng.uniform(-8.0, 14.5)
+    j, i = at(x, y)
+    o = OUT[j, i]
+    if PL.r(x, y) > PL.reach - 1.0 or not clear_of(x, y) or PATHD[j, i] < 0.5:
+        continue
+    if o < -0.3 and rng.random() < 0.12:          # tussocks over the grassland
+        r = rng.uniform(0.13, 0.28)
+        tufts[rng.random() < 0.4].append((PL.p(x, y, ground(x, y) + 0.25 * r), r * S, 0.7))
+    elif 0.0 < o < W[j, i] and FLOWF[j, i] < 0.2 and rng.random() < 0.5:     # grass on the ledges
+        r = rng.uniform(0.07, 0.13)
+        tufts[1].append((PL.p(x, y, ground(x, y) + 0.2 * r), r * S, 0.75))
+for n, (mat_, blobs) in enumerate(zip(TUSSOCK, tufts)):
+    blob_cloud(f'smTussocks{n}', mat_, blobs, subdivisions=2)
+for mat_ in (COAT, BELLY, DARK, FUR, CAPE, FACE, CHEST):
+    blob_cloud(f'{mat_.name}Blobs', mat_, PARTS[mat_.name], subdivisions=2)
+
+R = Matrix.Rotation(math.radians(-20.0), 4, 'Z')   # turned a little to the viewer
+for ob in [land] + list(set(bpy.data.objects) - BEFORE):
+    ob.matrix_world = R @ ob.matrix_world
+render('simien-mountains')
