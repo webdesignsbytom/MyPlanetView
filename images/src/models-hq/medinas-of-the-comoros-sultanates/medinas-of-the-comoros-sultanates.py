@@ -20,7 +20,8 @@ import hq
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.065, origin=(0.0, 0.0))
+OX, OY = 0.0, 2.0                                   # the harbour drawn 2 m forward of the base's middle, the medina with room behind
+PL = Plan(0.062, origin=(OX, OY))
 S = PL.S
 rng = random.Random(7268)
 LEVEL = -0.02                                       # the sea's surface, tile units above G
@@ -48,7 +49,7 @@ def main_f(x, y):
 def town(x, y):
     """The land's top above the water (m): a level waterfront, then the medina climbing gently inland."""
     t = y - shore(x)
-    return 1.5 + 0.13 * max(0.0, t - 11.0) + 0.2 * math.sin(x / 4.0) * smooth((t - 11.0) / 5.0)
+    return 1.5 + 0.06 * max(0.0, t - 11.0) + 0.15 * math.sin(x / 4.0) * smooth((t - 11.0) / 5.0)
 
 
 def profile(f, top):
@@ -62,9 +63,9 @@ def height(x, y):
     """The ground, metres; at the rim the land comes down to the turf top and the seabed up to just under the water,
     inside the turf's band."""
     z = profile(main_f(x, y), town(x, y))
-    d = math.hypot(x, y)
+    d = PL.r(x, y)
     if z > 0.0:
-        z *= smooth((PL.reach - 1.0 - d) / 4.0)
+        z *= smooth((PL.reach - 0.8 - d) / 3.0)
     if z < ZW - 0.1:
         z = ZW - 0.1 - (ZW - 0.1 - z) * smooth((PL.reach - 0.4 - d) / 3.0)
     return z
@@ -89,13 +90,13 @@ class Sea:
             return self.i_side if rim else self.i_bed
         if rim:
             return None
-        X, Y = x / S, y / S
+        X, Y = x / S + OX, y / S + OY
         if (X < -10.8 or X > 14.4) and Y - shore(X) < 3.2 + 0.5 * math.sin(X / 2.0):
             return self.i_beach                         # the black sand: a strip along the waterline, by distance
         return None
 
     def clear(self, x, y, r):
-        X, Y, R = x / S, y / S, r / S
+        X, Y, R = x / S + OX, y / S + OY, r / S
         return min(height(X + i * R, Y + j * R) for i, j in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))) > ZW + 1.0
 
     def dress(self):
@@ -118,7 +119,7 @@ class Sea:
             r = r_edge * (i + 0.5) / nr
             for j in range(ns):
                 a = 2 * math.pi * (j + 0.5) / ns
-                if main_f(r * math.cos(a) / S, r * math.sin(a) / S) > 0.12:
+                if main_f(r * math.cos(a) / S + OX, r * math.sin(a) / S + OY) > 0.12:
                     continue
                 F.append((vert(0, 0), vert(1, j), vert(1, j + 1)) if i == 0 else (vert(i, j), vert(i + 1, j), vert(i + 1, j + 1), vert(i, j + 1)))
                 idx.append(0)
@@ -133,14 +134,14 @@ class Sea:
         sc._mesh('sea', V, F, [mat, cut], idx, smooth=False)
 
 
-land = Land(base=lambda x, y: height(x / S, y / S) * S, grass=('#a39680', '#9a8d77'), earth='#8a7a62')
+land = Land(base=lambda x, y: height(x / S + OX, y / S + OY) * S, grass=('#a39680', '#9a8d77'), earth='#8a7a62')
 land.add(Sea(land))
 land.build()
 K = Kit(PL)
 
 
 def gz(x, y, r=0.0):
-    return land.ground(x * S, y * S, r * S) / S
+    return land.ground(*PL.xy(x, y), r * S) / S
 
 
 def local(x0, y0, a, u, v):
@@ -175,20 +176,29 @@ K.box('basalt', -11.0, -5.6, 14.5, -3.3, ZW - 1.0, QUAY_TOP - 0.1)
 K.box('quayTop', -11.0, -5.6, 14.5, -3.3, QUAY_TOP - 0.1, QUAY_TOP)
 for k in range(5):
     K.box('quayTop', -2.5, -5.6 - 0.45 * (k + 1), 2.5, -5.6, ZW - 0.6, QUAY_TOP - 0.33 * (k + 1))
-SPOTS += [(x, y, QUAY_TOP) for x, y in ((-8.5, -4.3), (-5.8, -4.8), (-3.6, -4.1), (3.4, -4.6), (5.6, -4.0), (12.6, -4.5))]
-SPOTS += [(-1.4, -6.1, QUAY_TOP - 0.66), (1.2, -6.5, QUAY_TOP - 0.99)]
+SPOTS += [(x, y, QUAY_TOP) for x, y in ((-7.8, -4.5), (4.6, -4.2), (13.0, -4.7))] + [(1.2, -6.5, QUAY_TOP - 0.99)]
 
 # ------------------------------------------------------------------ the breakwater and its harbour light
-JETTY = [(15.0, -5.0), (15.6, -9.5), (13.8, -13.8), (10.2, -16.6), (6.4, -17.6)]
-for (ax, ay), (bx, by) in zip(JETTY, JETTY[1:]):
-    a, length = math.atan2(by - ay, bx - ax), math.hypot(bx - ax, by - ay)
-    K.turned_box('basalt', (ax + bx) / 2, (ay + by) / 2, length + 2.6, 2.6, ZW - 1.0, ZW + 1.0, a)
-    K.turned_box('quayTop', (ax + bx) / 2, (ay + by) / 2, length + 2.2, 2.2, ZW + 1.0, ZW + 1.1, a)
+def strip(pts, w):
+    """The outline of a band w metres wide along a line of points, counter-clockwise."""
+    left, right = [], []
+    for i, (x, y) in enumerate(pts):
+        (ax, ay), (bx, by) = pts[max(0, i - 1)], pts[min(len(pts) - 1, i + 1)]
+        n = math.hypot(bx - ax, by - ay)
+        nx, ny = -(by - ay) / n, (bx - ax) / n
+        left.append((x + nx * w / 2, y + ny * w / 2))
+        right.append((x - nx * w / 2, y - ny * w / 2))
+    return right + left[::-1]
+
+
+JETTY = sc._spline([(15.4, -4.4), (15.8, -8.6), (13.8, -12.6), (10.0, -15.2), (6.0, -16.0)], 6)
+K.solid('basalt', strip(JETTY, 2.8), ZW - 1.0, ZW + 1.0)            # one curved arm of basalt, its paving set into its top
+K.solid('quayTop', strip(JETTY[:-2], 2.2), ZW + 0.9, ZW + 1.1)
 LX, LY = JETTY[-1]
-lathe('harbourLight', LIGHT_WHITE, [(0.75 * S, 0.0), (0.6 * S, 3.6 * S), (0.0, 3.6 * S)], PL.p(LX, LY, ZW + 1.05), segs=24)
+lathe('harbourLight', LIGHT_WHITE, [(0.75 * S, 0.0), (0.6 * S, 3.6 * S), (0.0, 3.6 * S)], PL.p(LX, LY, ZW + 0.98), segs=24)
 lathe('harbourLantern', TEAL, [(0.75 * S, 0.0), (0.75 * S, 0.3 * S), (0.45 * S, 0.35 * S), (0.45 * S, 1.1 * S), (0.0, 1.5 * S)],
       PL.p(LX, LY, ZW + 4.6), segs=16)
-SPOTS += [(8.6, -17.4, ZW + 1.1), (12.2, -15.4, ZW + 1.1), (15.3, -8.2, ZW + 1.1)]
+SPOTS += [(15.7, -7.6, ZW + 1.1), (12.0, -14.0, ZW + 1.1)]
 
 # ------------------------------------------------------------------ the Old Friday Mosque: two storeys of arcades, crenellated
 MX0, MX1, MY0, MY1 = -9.0, 9.0, -2.2, 7.8
@@ -198,15 +208,15 @@ K.box('wall', MX0, MY0, MX1, MY1, mz - 2.0, mz + 8.6)
 K.band('trim', hall, mz - 0.5, mz + 0.6, 0.2)
 K.string_course('trim', hall, mz + 4.4, 0.2, 0.35)
 K.cornice('trim', hall, mz + 8.6, 0.5, 0.8)
-K.merlons(hall, mz + 8.6, closed=True, w=0.7, h=0.9, step=1.4, depth=0.45, role='wall')
+K.merlons(hall, mz + 8.6, closed=True, w=0.55, h=0.65, step=1.1, depth=0.4, role='wall', caps='wall')
 K.box('flatRoof', MX0 + 0.3, MY0 + 0.3, MX1 - 0.3, MY1 - 0.3, mz + 8.5, mz + 8.66)
 for z, h, w in ((0.7, 3.0, 1.7), (5.0, 2.5, 1.5)):
     K.row('shade', MX0, MY0, 7.5, MY0, 7, mz + z, w, h, 'round', 0.5)        # the seaward arcades, either side of the doorway
     K.row('shade', MX1, 0.7, MX1, MY1, 3, mz + z, w, h, 'round', 0.5)
     K.row('shade', MX0, MY1, MX0, MY0, 4, mz + z, w, h, 'round', 0.5)
 K.opening('door', -0.4, MY0, mz + 0.6, 1.2, 2.4, 0.0, -1.0, 'round', 0.62)  # the carved door seen through the middle arch
-land.occupy(0.0, 2.8 * S, 9.5 * S)
-SPOTS += [(-4.0, -2.9, mz), (1.8, -2.8, mz)]
+land.occupy(*PL.xy(0.0, 2.8), 9.5 * S)
+SPOTS.append((-0.9, -2.9, mz))
 
 # the minaret at the seaward corner: a square white shaft, its gallery, the arcaded belvedere and the green cupola
 TX0, TX1, TY0, TY1 = 7.5, 11.5, -3.3, 0.7
@@ -221,23 +231,23 @@ for z in (2.0, 6.0, 9.8):
     K.opening('shade', TCX, TY0, tz + z, 0.7, 1.6, 0.0, -1.0, 'round', 0.3)
     K.opening('shade', TX1, TCY, tz + z, 0.7, 1.6, 1.0, 0.0, 'round', 0.3)
 K.band('trim', tower, tz + 12.7, tz + 13.2, 0.6)
-K.merlons(outline(TX0 - 0.4, TY0 - 0.4, TX1 + 0.4, TY1 + 0.4), tz + 13.2, closed=True, w=0.5, h=0.8, step=0.95, depth=0.3, role='wall')
+K.merlons(outline(TX0 - 0.4, TY0 - 0.4, TX1 + 0.4, TY1 + 0.4), tz + 13.2, closed=True, w=0.5, h=0.6, step=0.95, depth=0.3, role='wall', caps='wall')
 upper = outline(TCX - 1.2, TCY - 1.2, TCX + 1.2, TCY + 1.2)
 K.box('wall', TCX - 1.2, TCY - 1.2, TCX + 1.2, TCY + 1.2, tz + 13.0, tz + 16.4)
 for nx, ny in ((0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)):
     K.opening('shade', TCX + 1.2 * nx, TCY + 1.2 * ny, tz + 13.9, 1.0, 1.8, nx, ny, 'round', 0.3)
 K.cornice('trim', upper, tz + 16.4, 0.35, 0.5)
-K.merlons(upper, tz + 16.4, closed=True, w=0.4, h=0.55, step=0.8, depth=0.3, role='wall')
+K.merlons(upper, tz + 16.4, closed=True, w=0.4, h=0.45, step=0.8, depth=0.3, role='wall', caps='wall')
 lathe('minaretCupola', CUPOLA, [(0.95 * math.cos(t * math.pi / 16) * S, 1.25 * math.sin(t * math.pi / 16) * S) for t in range(9)],
       PL.p(TCX, TCY, tz + 16.35), segs=32, smooth=True)
 tube('minaretFinial', GOLD, [PL.p(TCX, TCY, tz + 17.5), PL.p(TCX, TCY, tz + 18.7)], 0.07 * S)
 blob(GOLD, TCX, TCY, tz + 18.2, 0.24)
-land.occupy(TCX * S, TCY * S, 2.6 * S)
+land.occupy(*PL.xy(TCX, TCY), 2.6 * S)
 
 
 # ------------------------------------------------------------------ the medina: tight houses, flat-roofed or under tin
-WALLS = ['wallWhite'] * 7 + ['wallCream'] * 5 + ['wallGrey'] * 4 + ['wallOchre'] * 2 + ['wallBlue'] * 2
-OPEN = ((-10.8, -30.0, 13.4, 9.4), (-16.5, -30.0, -10.8, 2.6))   # the mosque, its waterfront and the little square to the west
+WALLS = ['wallWhite'] * 6 + ['wallCream'] * 4 + ['wallCoral'] * 4 + ['wallGrey'] * 3
+OPEN = ((-10.2, -30.0, 12.4, 8.6), (-14.0, -30.0, -10.2, 0.6))   # the mosque, its waterfront and the little square to the west
 
 
 def house(hx, hy, w, d, h, wall, tin):
@@ -252,39 +262,43 @@ def house(hx, hy, w, d, h, wall, tin):
         K.band(wall, outline(x0, y0, x1, y1), z0 + h - 0.05, z0 + h + 0.4, 0.15)
         K.box('flatRoof', x0 + 0.1, y0 + 0.1, x1 - 0.1, y1 - 0.1, z0 + h - 0.1, z0 + h + 0.05)
     K.opening('door', hx - 0.2 * w, y0, z0, 1.0, 2.1, 0.0, -1.0, 'rect', 0.25)
+    K.opening('dark', hx + 0.22 * w, y0, z0 + 1.1, 0.8, 1.1, 0.0, -1.0, 'rect', 0.25)
+    for f in range(1, int(h // 2.4)):
+        for u in (-0.22, 0.22):
+            K.opening('dark', hx + u * w, y0, z0 + 1.1 + 2.4 * f, 0.8, 1.1, 0.0, -1.0, 'rect', 0.25)
     for f in range(int(h // 2.4)):
-        K.opening('dark', hx + 0.22 * w, y0, z0 + 1.1 + 2.4 * f, 0.8, 1.1, 0.0, -1.0, 'rect', 0.25)
         K.opening('dark', x1, hy, z0 + 1.1 + 2.4 * f, 0.8, 1.1, 1.0, 0.0, 'rect', 0.25)
-    land.occupy(hx * S, hy * S, 0.6 * max(w, d) * S)
-    HOUSES.append((hx, hy, 0.6 * max(w, d)))
+    land.occupy(*PL.xy(hx, hy), 0.6 * max(w, d) * S)
+    HOUSES.append((x0, y0, x1, y1))
     return hx - 0.2 * w, y0 - 0.9, z0
 
 
-for gx in range(-4, 5):
-    for gy in range(-2, 5):
-        hx, hy = 6.2 * gx + rng.uniform(-0.6, 0.6), 6.0 * gy + 2.0 + rng.uniform(-0.6, 0.6)
-        w, d, h = rng.uniform(3.8, 5.2), rng.uniform(3.8, 5.0), rng.choice((3.4, 3.4, 5.8, 5.8, 5.8, 7.8))
-        wall, tin = rng.choice(WALLS), rng.choice((None, None, None, 'tinGrey', 'tinTeal'))
+for gx in range(-5, 6):                             # packed tight, their fronts to the harbour, lanes a stride wide
+    for gy in range(-2, 6):
+        hx, hy = 4.9 * gx + rng.uniform(-0.25, 0.25), 4.6 * gy + 1.5 + rng.uniform(-0.25, 0.25)
+        w, d = rng.uniform(3.5, 4.2), rng.uniform(3.2, 3.9)
+        h = rng.choice((5.8, 7.8, 7.8) if -10.2 < hx < 12.4 else (3.4, 5.8, 5.8, 7.8))   # taller behind the mosque, to show over it
+        wall, tin = rng.choice(WALLS), rng.choice((None, None, None, None, 'tinGrey'))
         x0, y0, x1, y1 = hx - w / 2, hy - d / 2, hx + w / 2, hy + d / 2
         if any(x1 > a and x0 < c and y1 > b and y0 < e for a, b, c, e in OPEN):
             continue
-        if max(PL.r(x, y) for x, y in outline(x0, y0, x1, y1)) > PL.reach - 5.5 or y0 < max(shore(x0), shore(x1)) + 3.6:
+        if max(PL.r(x, y) for x, y in outline(x0, y0, x1, y1)) > PL.reach - 3.6 or y0 < max(shore(x0), shore(x1)) + 3.4:
             continue
         door = house(hx, hy, w, d, h, wall, tin)
-        if len(HOUSES) % 3 == 1:
+        if len(HOUSES) % 4 == 1:
             SPOTS.append(door)
 
 
 def in_house(x, y, r):
-    return any(math.hypot(x - hx, y - hy) < hr + r for hx, hy, hr in HOUSES)
+    return any(x0 - r < x < x1 + r and y0 - r < y < y1 + r for x0, y0, x1, y1 in HOUSES)
 
 
 # palms on the square, along the beach and in the yards
-for k, (px, py, ph) in enumerate(((-12.2, -0.6, 8.0), (-14.6, 1.4, 9.0), (-17.4, 0.6, 7.5), (13.2, -1.6, 8.5), (-10.4, 8.6, 7.0), (12.4, 9.6, 8.0))):
+for k, (px, py, ph) in enumerate(((-12.0, -1.0, 8.0), (-16.8, -0.4, 7.5), (13.4, -1.8, 8.5), (-19.0, 2.4, 7.0), (12.6, 9.8, 8.0))):
     if not in_house(px, py, 1.0):
         K.palm(px, py, ph, gz(px, py, 0.6), name=f'palm{k}')
-        land.occupy(px * S, py * S, 1.2 * S)
-SPOTS += [(-12.8, 0.9, gz(-12.8, 0.9)), (-11.6, -1.6, gz(-11.6, -1.6)), (-14.2, -0.4, gz(-14.2, -0.4))]
+        land.occupy(*PL.xy(px, py), 1.2 * S)
+SPOTS.append((-11.6, -1.6, gz(-11.6, -1.6)))
 
 
 # ------------------------------------------------------------------ the boats: two boutres at their moorings, the galawas
@@ -331,24 +345,32 @@ def galawa(name, x, y, a, zb):
                                             PL.p(*local(x, y, a, u, 1.0), zb + 0.42), PL.p(*local(x, y, a, u, 2.0), zb + 0.12)], 0.06 * S)
     for v in (-2.0, 2.0):
         tube(f'{name}Float{v:+.0f}', CANOE, [PL.p(*local(x, y, a, -1.6, v), zb + 0.08), PL.p(*local(x, y, a, 1.6, v), zb + 0.08)], 0.13 * S)
-    land.occupy(x * S, y * S, 2.4 * S)
+    land.occupy(*PL.xy(x, y), 2.4 * S)
 
 
-boutre('boutreWhite', 7.0, -10.6, math.pi - 0.3, HULL_WHITE, (-2.0, 2.6))
+boutre('boutreWhite', 7.0, -10.6, math.pi - 0.3, HULL_WHITE, (2.6,))
 boutre('boutreWood', -3.2, -11.4, 0.15, HULL_WOOD, (-3.4,))
 for k, (bx, by, ba) in enumerate(((-13.6, -3.4, -0.25), (-16.2, -2.0, -0.4), (-18.6, -0.2, -0.55))):
     galawa(f'galawaBeach{k}', bx, by, ba, gz(bx, by, 1.0) + 0.25)
 galawa('galawaOut', -10.5, -13.8, 0.5, ZW)
-SPOTS += [(-10.5, -13.8, ZW + 0.2), (-15.0, -1.4, gz(-15.0, -1.4)), (-17.2, 0.6, gz(-17.2, 0.6)), (-12.4, -2.6, gz(-12.4, -2.6))]
+SPOTS += [(-10.5, -13.8, ZW + 0.2), (-15.0, -1.4, gz(-15.0, -1.4)), (-12.4, -2.6, gz(-12.4, -2.6))]
 
 # ------------------------------------------------------------------ mango and breadfruit round the back of the town
 GREENS = ('#3f6b34', '#4a7a3a', '#365f2e')
-wood(land, lambda x, y: (math.hypot(x, y) - (PL.reach - 4.6) * S) / (2.0 * S) if y / S > shore(x / S) + 6.0 else -1.0, kind='broadleaf',
-     size=0.07, cap=40, seed=81, colours=GREENS, avoid=lambda x, y, r: in_house(x / S, y / S, r / S + 0.5))
+
+
+def back_ring(x, y):
+    """Above 0 in a ring round the back of the town (x, y on the tile)."""
+    X, Y = x / S + OX, y / S + OY
+    return (PL.r(X, Y) - (PL.reach - 4.6)) / 2.0 if Y > shore(X) + 6.0 else -1.0
+
+
+wood(land, back_ring, kind='broadleaf', size=0.07, cap=40, seed=81, colours=GREENS,
+     avoid=lambda x, y, r: in_house(x / S + OX, y / S + OY, r / S + 0.5))
 
 for mat, els in BLOBS.items():
     blob_cloud(f'{mat.name}Blobs', mat, els, subdivisions=2)
-K.people(SPOTS, PL.people_scale(1.5), seed=7268)
+K.people([s for s in SPOTS if not in_house(s[0], s[1], 0.2)], PL.people_scale(1.5), seed=7268)
 K.build({'wall': material('kmWall', '#f1ede4', 0.85, vary='#e8e3d8', vary_scale=40),
          'trim': material('kmTrim', '#e2dccd', 0.85, vary='#d9d2c2', vary_scale=40),
          'shade': material('kmShade', '#3c464a', 0.9), 'door': material('kmDoor', '#4a3426', 0.85),
@@ -357,11 +379,9 @@ K.build({'wall': material('kmWall', '#f1ede4', 0.85, vary='#e8e3d8', vary_scale=
          'quayTop': material('kmQuayTop', '#9b968c', 0.9, vary='#918c82', vary_scale=80),
          'wallWhite': material('kmWallWhite', '#efeae0', 0.85, vary='#e6e0d4', vary_scale=40),
          'wallCream': material('kmWallCream', '#e6dcc6', 0.85, vary='#ddd2bb', vary_scale=40),
-         'wallGrey': material('kmWallGrey', '#bcb6a9', 0.9, vary='#b1ab9e', vary_scale=40, bump=0.3, bump_scale=400),
-         'wallOchre': material('kmWallOchre', '#dcc69c', 0.85, vary='#d2bb90', vary_scale=40),
-         'wallBlue': material('kmWallBlue', '#bccfd3', 0.85, vary='#b2c5c9', vary_scale=40),
+         'wallGrey': material('kmWallGrey', '#cbc4b6', 0.9, vary='#c1baac', vary_scale=40, bump=0.3, bump_scale=400),
+         'wallCoral': material('kmWallCoral', '#e0d2bd', 0.9, vary='#d6c7b0', vary_scale=40, bump=0.25, bump_scale=400),
          'tinGrey': material('kmTinGrey', '#7f8a8e', 0.6, vary='#768185', vary_scale=60),
-         'tinTeal': material('kmTinTeal', '#5d8c88', 0.6, vary='#558380', vary_scale=60),
          'deck': WOODM, 'palm': material('kmPalm', '#4f7f3a', 0.8, vary='#467535', vary_scale=40)})
 
 R_TURN = Matrix.Rotation(math.radians(-32.0), 4, 'Z')   # the harbour and the mosque's arcades to the camera, the medina behind

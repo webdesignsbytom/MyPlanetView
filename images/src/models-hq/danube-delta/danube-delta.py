@@ -74,8 +74,8 @@ class Delta(Land):
 land = Delta(base=lambda x, y: gm(*to_m(x, y)) * S, grass=('#6d9944', '#88a955'))
 IW = land.mat(M['ddWater'])
 IST = land.mat(M['ddStreet'])
-meander_river(land, [PL.xy(-85.0, 27.0), PL.xy(-35.0, 23.0), PL.xy(-5.0, 30.0), PL.xy(25.0, 22.0), PL.xy(85.0, 26.0)], width=0.3, depth=0.02,
-              level=WL, wiggle=0.5, seed=1856, bar='sand', reeds=260, reed_h=0.05, riffles=0, colour='#4f8a83')
+meander_river(land, [PL.xy(-85.0, 24.0), PL.xy(-40.0, 18.0), PL.xy(-15.0, 32.0), PL.xy(10.0, 20.0), PL.xy(35.0, 31.0), PL.xy(85.0, 22.0)], width=0.2,
+              depth=0.02, level=WL, wiggle=1.1, seed=1856, bar='pebble', reeds=260, reed_h=0.05, riffles=0, colour='#4f8a83')
 land.build()
 K = Kit(PL)
 
@@ -183,10 +183,10 @@ for k in range(16):                                   # the pelicans, a tight fl
     rr = 4.2 * math.sqrt(rng.random())
     px, py = 37.0 + rr * math.cos(a) * 1.3, -23.5 + rr * math.sin(a)
     h = rng.uniform(-0.4, 0.4) + 2.6
-    K.blob('pelican', px, py, LEVEL + 0.25, 0.6, 0.6)
-    hx, hy = px + 0.65 * math.cos(h), py + 0.65 * math.sin(h)
-    K.blob('pelican', hx, hy, LEVEL + 0.75, 0.24)
-    K.blob('beak', hx + 0.35 * math.cos(h), hy + 0.35 * math.sin(h), LEVEL + 0.68, 0.14, 0.7)
+    K.blob('pelican', px, py, LEVEL + 0.32, 0.78, 0.6)                    # 1.3 times life, to read at map size
+    hx, hy = px + 0.85 * math.cos(h), py + 0.85 * math.sin(h)
+    K.blob('pelican', hx, hy, LEVEL + 0.98, 0.31)
+    K.blob('beak', hx + 0.45 * math.cos(h), hy + 0.45 * math.sin(h), LEVEL + 0.88, 0.18, 0.7)
 
 # ------------------------------------------------------------------ willow woods in groups, reed beds, meadow, people
 def keep_clear(x, y, r):
@@ -201,7 +201,8 @@ def keep_clear(x, y, r):
 
 WILLOW = ('#6f8f4f', '#829f5d', '#5f7d45')
 for k, (gx, gy, gr, cap) in enumerate(((-30.0, 44.0, 14.0, 60), (2.0, 46.0, 12.0, 50), (34.0, 40.0, 13.0, 55), (48.0, 2.0, 8.0, 25),
-                                       (-52.0, -6.0, 7.0, 20), (-28.0, -36.0, 8.0, 25))):
+                                       (-52.0, -6.0, 7.0, 20), (-28.0, -36.0, 8.0, 25), (-2.0, -44.0, 7.0, 22), (24.0, -42.0, 6.5, 18),
+                                       (-44.0, -30.0, 6.0, 16))):
     wood(land, area=(*PL.xy(gx, gy), gr * S), kind='broadleaf', size=0.06, cap=cap, seed=40 + k, colours=WILLOW, avoid=keep_clear,
          gaps=0.08, density=1.8, edge=0.12)
 
@@ -231,6 +232,8 @@ def meadow_clear(x, y, r):
 
 
 grass_drifts(land, area=None, size=0.026, density=1.0, cap=300, seed=53, avoid=meadow_clear)
+grass_drifts(land, area=lambda x, y: 1.0 if to_m(x, y)[1] < -27.0 else -1.0, size=0.05, density=1.6, cap=260, seed=57,
+             colours=('#a6a45f', '#8f9a52', '#b8ad6c'), avoid=meadow_clear)      # reed beds over the front meadow, out to the rim
 spots = [(x, y, gm(x, y)) for x, y in ((-40.0, -14.5), (-28.0, -13.5), (-12.0, -14.0), (-2.0, -15.0), (6.0, -32.0), (14.0, -11.0))]
 spots += [(20.0, -15.0, DZ), (23.5, -17.0, DZ)]
 K.people(spots, PL.people_scale(exaggerate=1.5), seed=1856)

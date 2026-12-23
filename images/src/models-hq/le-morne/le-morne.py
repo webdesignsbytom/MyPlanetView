@@ -120,9 +120,6 @@ M['lmFloor'] = material('lmFloor', '#5a6238', 0.95, vary='#4f5832', vary_scale=1
 M['lmBasalt'] = basalt('lmBasalt', '#5d554d', '#675e55')
 M['lmBasaltDark'] = basalt('lmBasaltDark', '#4c4640', '#554e47')
 M['lmLawn'] = material('lmLawn', '#86a24e', 0.9, vary='#7a9646', vary_scale=20, bump=0.3, bump_scale=400)
-M['lmSide1'] = material('lmSide1', '#b3a688', 0.95, vary='#a6997c', vary_scale=20, bump=0.4, bump_scale=300)
-M['lmSide2'] = material('lmSide2', '#9d9074', 0.95, vary='#908468', vary_scale=20, bump=0.4, bump_scale=300)
-M['lmSeaCut'] = material('lmSeaCut', '#1d8fb3', 0.3, vary='#2296b8', vary_scale=8, coat=0.2)
 M['lmFoam'] = material('lmFoam', '#f4fbf9', 0.4)
 M['lmStone'] = cavity(material('lmStone', '#55504a', 0.8, vary='#4a4540', vary_scale=20, bump=0.6, bump_scale=300), 0.02, 0.5)
 M['lmBoard'] = material('lmBoard', '#2b3540', 0.4)
@@ -227,7 +224,10 @@ def height(u, v):
     if s > 0.0:
         return 0.0
     low = 0.9 * sst(0.0, -BEACH, s) + 0.4 * sst(-BEACH, -BEACH - 4.0, s) + 0.25 * nz2(u, v, 0.15, 5.0) * sst(-BEACH, -BEACH - 3.0, s)
-    return max(low, mountain(u, v) * sst(-3.0, -10.0, s) * sst(9.0, 16.0, math.hypot(u - MEM[0], v - MEM[1])))   # the memorial's lawn kept level
+    r = math.hypot(u, v)
+    rim = 1.0 - sst(PL.reach - 24.0, PL.reach - 5.0, r)                # the mountain comes down inside the rim, never cut off at it
+    h = max(low, mountain(u, v) * sst(-3.0, -10.0, s) * sst(9.0, 16.0, math.hypot(u - MEM[0], v - MEM[1])) * rim)   # the memorial's lawn kept level
+    return h * (1.0 - sst(PL.reach - 4.0, PL.reach - 0.5, r))          # and the low ground eased to the turf's top before the rim
 
 
 def world_h(x, y):
@@ -250,17 +250,8 @@ def pick(z, nz, x, y):
     return 3
 
 
-def side(z, x, y):
-    u, v = uv(x / S, y / S)
-    if sea_d(u, v) > 0.0 and z > -1.1 * S:
-        return 8
-    if z / S > 3.0:
-        return 4 if int(z / S / 5.0) % 2 == 0 else 9
-    return 6 if int(z / S / 0.6) % 2 == 0 else 7
-
-
-land = ground_tile(world_h, [M['lmSea'], M['lmSand'], M['lmSandWet'], M['lmFloor'], M['lmBasalt'], M['lmLawn'], M['lmSide1'], M['lmSide2'],
-                             M['lmSeaCut'], M['lmBasaltDark']], pick, rings=360, segs=1100, side=side, side_rows=30)
+land = ground_tile(world_h, [M['lmSea'], M['lmSand'], M['lmSandWet'], M['lmFloor'], M['lmBasalt'], M['lmLawn']], pick, rings=360, segs=1100)
+# the top wraps over the edge in its own colours: the sea (matte, its depth's colour), the sand, the scrub
 FALL = (34.0, -112.0)             # where the plumes of sand pouring off the shelf seem to fall to
 depth = land.data.color_attributes.new('depth', 'FLOAT_COLOR', 'POINT')
 for vert, c in zip(land.data.vertices, depth.data):
@@ -275,7 +266,8 @@ for vert, c in zip(land.data.vertices, depth.data):
         dist = math.hypot(u - FALL[0], v - FALL[1])
         plume = (sst(0.1, 0.95, math.cos(a * 9.0 + 1.2 * nz2(u, v, 0.03, 32.0)) + 0.3 * nz2(u, v, 0.12, 33.0)) * sst(-2.0, -8.0, rd)
                  * sst(25.0, 58.0, dist) * sst(2.0, 18.0, u))                    # broad plumes of sand fanning down into the deep
-        c.color = (k, surf, 0.55 * plume, 1.0)
+        plain = 1.0 - sst(PL.reach - 7.0, PL.reach - 2.5, math.hypot(u, v))    # no surf or plumes at the rim: the sea wraps over it one colour
+        c.color = (k, surf * plain, 0.55 * plume * plain, 1.0)
 K = Kit(PL)
 
 
@@ -284,7 +276,7 @@ SURF = []
 for i in range(220):
     u = -74.0 + i * 0.68
     v = reef_v(u) - 0.6
-    if PL.r(*xy(u, v)) > PL.reach - 1.5 or nz2(u, v, 0.06, 31.0) < -0.1:
+    if PL.r(*xy(u, v)) > PL.reach - 4.0 or nz2(u, v, 0.06, 31.0) < -0.1:
         continue
     SURF.append((P(u + rng.uniform(-0.2, 0.2), v + rng.uniform(-0.4, 0.4), 0.0), rng.uniform(0.7, 1.2) * S, 0.35))
 blob_cloud('lmSurf', M['lmFoam'], SURF, subdivisions=2)

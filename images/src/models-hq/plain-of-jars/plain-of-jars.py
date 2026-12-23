@@ -171,14 +171,14 @@ def lid(x, y, rm):
     land.occupy(x, y, r)
 
 
-jar(0.2, 0.18, 1.25, 2.9, 0.04, 0.0)                              # Hai Jeuam
+jar(0.32, 0.12, 1.25, 2.9, 0.04, 0.0)                              # Hai Jeuam
 n, tries = 0, 0
 while n < 40 and tries < 6000:
     tries += 1
     x, y = rng.uniform(-1.2, 1.2), rng.uniform(-1.15, 1.2)
     if nz(x * 1.7, y * 1.7, 9.0) < -0.12:                       # in loose groups, open ground between
         continue
-    rm, hm = rng.uniform(0.45, 0.95), 0.0
+    rm = rng.uniform(0.45, 0.95)
     hm = rm * rng.uniform(1.6, 2.4)
     lying = n % 10 == 7
     rr = (hm * 0.55 if lying else rm) * S * BIG
