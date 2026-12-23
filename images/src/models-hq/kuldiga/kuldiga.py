@@ -392,6 +392,8 @@ wood(land, plan_mask(lambda X, Y: min((X - 52.0) / 18.0, (-Y - 44.0) / 12.0, edg
      kind='broadleaf', size=0.045, cap=50, seed=15, avoid=avoid)
 wood(land, plan_mask(lambda X, Y: min((-50.0 - X) / 18.0, (Y - 41.0) / 4.0, (48.0 - Y) / 2.5, edge(X, Y))),
      kind='broadleaf', size=0.04, cap=16, seed=16, avoid=avoid)
+wood(land, plan_mask(lambda X, Y: min((-Y - 50.0) / 9.0, (X + 47.0) / 7.0, (26.0 - X) / 7.0, edge(X, Y))),
+     kind='broadleaf', size=0.045, cap=55, seed=17, avoid=avoid, gaps=0.35)
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = []

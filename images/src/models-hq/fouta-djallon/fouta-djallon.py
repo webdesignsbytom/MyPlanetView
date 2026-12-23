@@ -170,7 +170,7 @@ for n, (x, y) in enumerate(brook.P):
     if d >= cl.bk[k] + 0.006:
         LIP_N = n
 LIP = (brook.P[LIP_N][0], brook.P[LIP_N][1], land.z(*brook.P[LIP_N]) + 0.011)
-_, KL, _ = cl.frame(LIP[0], LIP[1])
+KL, _, _ = cl.frame(LIP[0], LIP[1])
 OUTX, OUTY = -cl.F[KL][2], -cl.F[KL][3]           # out from the face, towards the valley
 V0 = 3.6                                          # metres a second over the lip
 T_LAND = math.sqrt(2.0 * (LIP[2] - LEVEL) / S / 9.8)

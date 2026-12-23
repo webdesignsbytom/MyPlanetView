@@ -138,4 +138,6 @@ export const DAILY_ORDER = Object.freeze([
   'old-faithful', 'karakul', 'bremen-roland', 'drottningholm', 'djenne', 'chernivtsi',
   'longmen', 'as-salt', 'st-gall', 'guaita-tower', 'le-havre', 'caracas-university',
   'koutammakou', 'selimiye', 'hassan-tower', 'lake-bled', 'lonja-valencia', 'alamut',
+  'fyrkat', 'al-jahili-fort', 'cuenca-new-cathedral', 'debno-church', 'bardejov', 'trogir',
+  'kong-mosque', 'heidentor-carnuntum',
 ]);

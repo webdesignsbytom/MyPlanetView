@@ -1,6 +1,7 @@
 # Mlilwane Wildlife Sanctuary in the high-quality look (hq.py, parts.py), laid out in metres, after the
-# toon: Eswatini's Ezulwini Valley under Nyonyane. At the back the bare granite dome swells up out of a
-# skirt of woodland, smooth grey rock, its foot sloping down into the trees all
+# toon: Eswatini's Ezulwini Valley under Nyonyane. At the back the bare granite dome rises steep and round
+# out of a skirt of woodland, grey to warm grey, exfoliation sheets peeling off it in curved slabs, gullies
+# and joint cracks down it with tufts of scrub in them, its foot sloping down into the trees all
 # round. Below it the valley's grassland, green and tufted, with a few round-crowned trees; on the right
 # the hippo pool, a hippo wallowing in it and another with its back out, a muddy beach on its near side.
 # Zebra graze in the middle, a warthog and her piglets trot by with their tails up, blesbok with white
@@ -22,7 +23,7 @@ setup(base=False)
 PL = Plan(0.045, origin=(0.0, 0.0))
 S = PL.S
 rng = random.Random(7307)
-DX, DY, DRX, DRY, DH = -3.0, 15.0, 15.0, 10.5, 9.0                # Nyonyane: where, how long and wide, how high
+DX, DY, DRX, DRY, DH = -3.0, 14.5, 17.0, 11.5, 13.0               # Nyonyane: where, how long and wide, how high
 QX, QY = 13.0, 1.0                                                # the hippo pool
 
 
@@ -67,7 +68,8 @@ def creased(mat, depth):
 
 
 M['mlWater'] = pool_water()
-M['mlGranite'] = creased(material('mlGranite', '#8e897f', 0.85, vary='#77736b', vary_scale=0.05 / S, bump=0.25, bump_scale=1.0 / S), 2.0)
+M['mlGranite'] = creased(material('mlGranite', '#8b8882', 0.85, vary='#a18f7b', vary_scale=0.08 / S, bump=0.3, bump_scale=1.0 / S), 2.0)   # grey to warm grey
+M['mlScrub'] = material('mlScrub', '#4f6a31', 0.9, vary='#5c7437', vary_scale=0.5 / S)
 M['mlMud'] = creased(material('mlMud', '#6e5a43', 0.55, vary='#7a6449', vary_scale=0.3 / S, coat=0.2), 0.8)
 M['mlBed'] = material('mlBed', '#4d4636', 0.9)
 M['mlPath'] = material('mlPath', '#a48a66', 0.95, vary='#97805e', vary_scale=0.3 / S)
@@ -116,9 +118,33 @@ def valley(X, Y):
 W = valley(QX, QY) - 0.4                                          # the pool's surface
 
 
+SHEETS = ((0.42, -1.9, 0.9, 0.9), (0.62, -1.1, 0.7, 0.7), (0.3, -2.6, 0.8, 0.6), (0.74, -2.2, 0.6, 0.55), (0.55, 0.8, 0.9, 0.7), (0.5, 2.4, 0.7, 0.6))
+GULLIES = ((-2.35, 1.2), (-1.7, 0.9), (-1.05, 1.3), (-0.3, 0.8), (0.6, 1.0), (1.7, 0.9), (2.8, 1.1))
+
+
+def granite(X, Y, rho):
+    """Nyonyane's bare rock: a steep, round-shouldered granite dome; exfoliation sheets peeling off it in
+    big curved slabs (each over part of its round, at its own height, their edges ledges), gullies
+    wandering down its sides, cracks along its joints, the whole surface knobbly; all fading out at its
+    foot."""
+    a = math.atan2((Y - DY) / DRY, (X - DX) / DRX)
+    fade = sst(1.0, 0.8, rho)
+    h = DH * sst(1.0, 0.0, rho) ** 0.4
+    for edge, face, half, thick in SHEETS:
+        da = math.atan2(math.sin(a - face), math.cos(a - face))
+        h += thick * sst(edge + 0.025, edge - 0.025, rho) * sst(half, 0.6 * half, abs(da))
+    for angle, depth in GULLIES:
+        wander = angle + 0.12 * noise.noise((rho * 3.0, angle, 11.0))
+        across = math.atan2(math.sin(a - wander), math.cos(a - wander)) * rho * DRX
+        h -= depth * math.exp(-(across / 1.3) ** 2) * sst(0.15, 0.5, rho) * fade
+    (d1, d2, _, _), _ = noise.voronoi(Vector((X / 7.0, Y / 7.0, 0.0)))
+    h -= 0.7 * sst(0.07, 0.0, d2 - d1) * sst(0.1, 0.35, rho) * fade   # cracks along the joints
+    return h + (0.45 * noise.noise((X / 3.0, Y / 3.0, 12.0)) + 0.25 * noise.noise((X / 1.4, Y / 1.4, 13.0))) * fade
+
+
 def H(X, Y):
     rho = dome_rho(X, Y)
-    rock = DH * math.sqrt(sst(1.0, 0.0, rho)) + 0.6 * noise.noise((X / 5.0, Y / 5.0, 9.0)) * sst(1.0, 0.7, rho)   # the bare dome, round-topped, its sides falling
+    rock = granite(X, Y, rho)
     skirt = 2.2 * sst(1.45, 0.9, rho)                             # the wooded slopes round its foot
     dig = 1.6 * sst(1.15, 0.55, pool_rho(X, Y))
     return (valley(X, Y) + rock + skirt - dig) * sst(PL.reach - 0.3, PL.reach - 7.0, PL.r(X, Y))   # down to the turf top at the rim
@@ -436,6 +462,16 @@ for k in range(7):                                                # granite boul
     X, Y = DX + DRX * math.cos(b), DY + DRY * math.sin(b)
     r = rng.uniform(0.8, 1.5)
     boulder(part(M['mlGranite']), X, Y, H(X, Y) - 0.2 * r, 1.3 * r, r, 0.8 * r, 30.0 + k)
+scrub = []                                                        # tufts of scrub rooted in the dome's cracks
+for _ in range(20000):
+    X, Y = rng.uniform(DX - DRX, DX + DRX), rng.uniform(DY - DRY, DY + DRY)
+    rho = dome_rho(X, Y)
+    (d1, d2, _, _), _ = noise.voronoi(Vector((X / 7.0, Y / 7.0, 0.0)))
+    if len(scrub) < 90 and 0.3 < rho < 0.88 and d2 - d1 < 0.03:
+        z = H(X, Y)
+        for _ in range(3):
+            scrub.append((PL.p(X + rng.uniform(-0.5, 0.5), Y + rng.uniform(-0.5, 0.5), z + 0.2), rng.uniform(0.4, 0.75) * S, 0.7))
+blob_cloud('scrub', M['mlScrub'], scrub, subdivisions=2)
 
 # ------------------------------------------------------------------ the rest camp: beehive huts of thick grass thatch round the fire ring
 HUT = ((2.2, -0.2), (2.25, 0.5), (2.15, 1.25), (1.9, 2.0), (1.5, 2.65), (1.0, 3.15), (0.5, 3.45), (0.15, 3.6))   # (radius, height)
