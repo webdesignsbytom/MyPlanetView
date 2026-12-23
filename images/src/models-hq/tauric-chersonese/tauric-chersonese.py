@@ -98,6 +98,7 @@ THX, THY, THR = -24.0, 6.0, 9.5                # the theatre, opening south
 CAX, CAY, CAW = 22.0, 19.0, 11.0               # the cathedral, its half-width
 WALLY = 33.0                                   # the city wall's line, behind
 BELL = (-27.0, -17.0)
+ZX, ZY = -30.0, 27.0                           # Zeno's tower, at the wall's corner
 
 GN, GR = 1001, 51.0
 gx = np.linspace(-GR, GR, GN)
@@ -184,7 +185,8 @@ K = Kit(PL)
 # ------------------------------------------------------------------ the Basilica of 1935 on the shore
 bx, by = BAS
 zb = hg(bx, by)
-K.box('ashlar', bx - 12.0, by - 3.8, bx + 12.0, by + 3.8, zb - 0.6, zb + 0.15)          # its floor's edge
+for y0_ in (by - 2.3, by + 1.1):                                                     # the two rows' stylobates; the floor between shows
+    K.box('ashlar', bx - 10.0, y0_, bx + 10.0, y0_ + 1.4, zb - 0.6, zb + 0.15)
 for s in (-1, 1):                                                                     # the outer walls' footings
     K.box('rubble', bx - 12.0, by + s * 3.8 - 0.4, bx + 12.0, by + s * 3.8 + 0.4, zb - 0.3, zb + rng.uniform(0.5, 0.9))
 apse = [(bx + 12.0 + 3.6 * math.sin(math.pi * j / 10), by + 3.6 * math.cos(math.pi * j / 10)) for j in range(11)]
@@ -202,7 +204,7 @@ for x0, x1 in ((COLS[1] - 0.6, COLS[3] + 0.6), (COLS[4] - 0.6, COLS[5] + 0.6)): 
     K.box('marble', x0, by - 1.95, x1, by - 1.25, CTOP + 0.1, CTOP + 0.75)
     K.box('marble', x0 - 0.1, by - 2.05, x1 + 0.1, by - 1.15, CTOP + 0.75, CTOP + 0.95)
 K.turned_box('marble', bx + 6.5, by + 0.4, 4.2, 0.62, zb + 0.15, zb + 0.75, math.radians(12.0))   # a fallen shaft
-K.box('marble', bx - 4.0, by + 0.0, bx - 2.6, by + 1.1, zb + 0.15, zb + 0.65)             # a capital lying on the floor
+K.box('marble', bx - 4.0, by, bx - 2.6, by + 1.1, zb + 0.15, zb + 0.65)             # a capital lying on the floor
 
 # ------------------------------------------------------------------ the fog bell between its piers
 gx_, gy_ = BELL
@@ -232,7 +234,7 @@ K.box('ashlar', THX - 6.0, THY - 4.5, THX + 6.0, THY - 2.8, hg(THX, THY) - 0.4, 
 
 # ------------------------------------------------------------------ the ruined town in its grid
 SKIP = [(BAS[0] - 15.0, BAS[1] - 6.0, BAS[0] + 17.0, BAS[1] + 6.0), (THX - 12.0, THY - 6.0, THX + 12.0, THY + 12.0), (CAX - CAW - 4.0, CAY - CAW - 5.0, CAX + CAW + 4.0, CAY + CAW + 3.0),
-        (gx_ - 4.0, gy_ - 3.0, gx_ + 4.0, gy_ + 3.0)]
+        (gx_ - 4.0, gy_ - 3.0, gx_ + 4.0, gy_ + 3.0), (ZX - 8.0, ZY - 8.0, ZX + 8.0, ZY + 8.0)]
 for i in range(len(STREETS_X) - 1):
     for j in range(len(STREETS_Y) - 1):
         x0, x1 = STREETS_X[i] + 1.8, STREETS_X[i + 1] - 1.8
@@ -259,7 +261,7 @@ for i in range(len(STREETS_X) - 1):
                 K.box('rubble', min(px0, px1) - 0.35, min(py0, py1) - 0.35, max(px0, px1) + 0.35, max(py0, py1) + 0.35, z - 0.4, z + rng.uniform(0.3, 1.9))
 
 # ------------------------------------------------------------------ the city wall, its towers, Zeno's tower
-WPTS = [(-44.0, WALLY - 6.0), (-34.0, WALLY), (-6.0, WALLY + 1.5), (8.0, WALLY + 4.5)]
+WPTS = [(ZX, ZY), (-18.0, 32.0), (-6.0, 34.5), (8.0, 37.5)]
 for (ax, ay), (cx, cy) in zip(WPTS, WPTS[1:]):
     L = math.hypot(cx - ax, cy - ay)
     n = max(1, int(L / 3.0))
@@ -270,11 +272,10 @@ for (ax, ay), (cx, cy) in zip(WPTS, WPTS[1:]):
             continue
         z = hg(px, py)
         K.turned_box('ashlar', px, py, L / n + 0.1, 2.4, z - 0.5, z + rng.uniform(4.2, 5.6), math.atan2(cy - ay, cx - ax))
-for x, y in ((-20.0, WALLY + 0.75), (1.0, WALLY + 3.0)):
+for x, y in ((-12.0, 33.25), (1.0, 36.0)):
     if PL.r(x, y) < REACH - 6.0:
         z = hg(x, y)
         K.box('ashlar', x - 3.0, y - 3.4, x + 3.0, y + 2.4, z - 0.5, z + 7.2)
-ZX, ZY = -34.0, WALLY - 1.0                                                           # Zeno's tower
 lathe('zeno', M['tcAshlar'], [(6.2 * S, 0.0), (6.2 * S, 7.8 * S), (5.6 * S, 7.8 * S), (5.6 * S, 8.4 * S)], PL.p(ZX, ZY, hg(ZX, ZY) - 0.5).to_tuple(), segs=40)
 cylinder('zenoTop', M['tcRubble'], 5.5 * S, 0.25 * S, PL.p(ZX, ZY, hg(ZX, ZY) + 7.6).to_tuple(), segs=40)
 
@@ -291,13 +292,15 @@ KC.band('ashlar', CROSS, -1.0, 1.4, 0.3)
 KC.band('cream', CROSS, 13.4, 14.2, 0.5)
 for z in (4.6, 9.2):
     KC.band('ashlar', CROSS, z, z + 0.4, 0.12)
-for u, v, nx, ny in ((0, -CAW, 0, -1), (CAW, 0, 1, 0), (0, CAW, 0, 1), (-CAW, 0, -1, 0)):
-    KC.pediment(CAX + u - ny * CW, CAY + v + nx * CW, CAX + u + ny * CW, CAY + v - nx * CW, 14.0, 3.6, out=0.5, role='cream') if False else None
+for u, v, nx, ny in ((0, -CAW, 0, -1), (CAW, 0, 1, 0), (0, CAW, 0, 1), (-CAW, 0, -1, 0)):           # a gable over each arm's end
+    KC.pediment(CAX + u + ny * CW, CAY + v - nx * CW, CAX + u - ny * CW, CAY + v + nx * CW, 14.2, 3.2, out=0.5, role='cream')
 for u, v, nx, ny in ((0, -CAW, 0, -1), (CAW, 0, 1, 0), (0, CAW, 0, 1), (-CAW, 0, -1, 0)):
     for t in (-3.0, 0.0, 3.0):
         KC.window(CAX + u - ny * t, CAY + v + nx * t, 5.6 if t else 2.0, 1.3 if t else 2.6, 3.0 if t else 6.6, nx, ny, shape='arch', frame='cream', glass='glass' if t else 'dark', sill=True)
     KC.window(CAX + u, CAY + v, 10.0, 2.2, 3.0, nx, ny, shape='arch', frame='cream', glass='glass', sill=True)
-KC.build({'cream': M['tcCream'], 'ashlar': M['tcAshlar'], 'glass': M['window'], 'dark': M['tcDark']}, name='cathedral')
+KC.prism_y('roof', CAY - CAW - 0.3, CAY + CAW + 0.3, [(CAX - CW - 0.3, 14.2), (CAX + CW + 0.3, 14.2), (CAX, 17.3)])   # the arms' roofs
+KC.prism_x('roof', CAX - CAW - 0.3, CAX + CAW + 0.3, [(CAY - CW - 0.3, 14.2), (CAY + CW + 0.3, 14.2), (CAY, 17.3)])
+KC.build({'cream': M['tcCream'], 'ashlar': M['tcAshlar'], 'glass': M['window'], 'dark': M['tcDark'], 'roof': M['tcDome']}, name='cathedral')
 for u, v in ((-CW, -CW), (CW, -CW), (CW, CW), (-CW, CW)):                            # the corner turrets with small domes
     x, y = CAX + u * 1.35, CAY + v * 1.35
     cylinder(f'turret{u:.0f}{v:.0f}', M['tcCream'], 1.4 * S, 2.6 * S, PL.p(x, y, 14.0).to_tuple(), segs=16)
@@ -306,9 +309,6 @@ for u, v in ((-CW, -CW), (CW, -CW), (CW, CW), (-CW, CW)):                       
     cylinder(f'turretCross{u:.0f}{v:.0f}', M['tcGold'], 0.08 * S, 1.3 * S, PL.p(x, y, 18.3).to_tuple(), segs=6)
 cylinder('drum', M['tcCream'], 4.2 * S, 5.2 * S, PL.p(CAX, CAY, 15.0).to_tuple(), segs=32)
 annulus('drumCornice', M['tcAshlar'], 4.6 * S, 4.1 * S, PL.p(0, 0, 19.8).z, PL.p(0, 0, 20.3).z, segs=32, center=PL.xy(CAX, CAY))
-for j in range(12):
-    a = 2 * math.pi * (j + 0.5) / 12
-    KC2 = None
 lathe('cathedralDome', M['tcDome'], [(4.5 * S, 0.0), (4.3 * S, 1.4 * S), (3.6 * S, 2.9 * S), (2.4 * S, 4.0 * S), (1.0 * S, 4.5 * S), (0.0, 4.6 * S)],
       PL.p(CAX, CAY, 20.3).to_tuple(), segs=40, smooth=True)
 cylinder('domeLantern', M['tcGold'], 0.5 * S, 1.0 * S, PL.p(CAX, CAY, 24.8).to_tuple(), segs=12)

@@ -162,6 +162,9 @@ const OVERRIDES = Object.freeze({
   'sgang-gwaay': 'monument',
   'vall-de-boi': 'cathedral',
   'verona-arena': 'ancient-ruins',
+  'al-jahili-fort': 'castle',
+  bardejov: 'old-town',
+  'heidentor-carnuntum': 'gate',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

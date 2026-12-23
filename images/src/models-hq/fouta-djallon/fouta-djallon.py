@@ -5,11 +5,12 @@
 # brook winds across the plateau and leaps from a notch in the brink as a waterfall (like the Ditinn or
 # Kambadaga falls), thin streaks and veils with the dark rock between, into a plunge pool, spray and foam
 # at the foot; from the pool a stream meanders away down the green valley with its bars, cut banks and
-# sedges. Below the cliff the gallery woods either side of the pool; on the plateau a few low trees. In
-# front a Fula village: round mud huts under thick bell-shaped thatch with bound topknots, a woven fence
-# round the swept yard, mango trees spreading dark crowns behind; zebu grazing by the stream, white and
-# brown, with their herder; tussock grass in drifts. One tile unit is 50 m; the cliff is drawn some 18 m
-# high, far below the real drop; the zebu a third larger than life.
+# sedges. Below the cliff the gallery woods either side of the pool and wooded savanna in clumps and
+# glades down the valley; on the plateau gallery trees along the brook and a few groves. In front a Fula
+# village: round mud huts under thick bell-shaped thatch with bound topknots, a woven fence round the
+# swept yard, mango trees spreading dark crowns behind, and a smaller compound nearer the stream; zebu
+# grazing by the stream, white and brown, with their herder; tussock grass in drifts. One tile unit is
+# 33 m; the cliff is drawn some 17 m high, far below the real drop; the zebu a third larger than life.
 # Run: blender -b --factory-startup -P fouta-djallon.py -- fouta-djallon-1024.png 1024 fouta-djallon.blend [samples]
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -22,7 +23,7 @@ from mathutils.kdtree import KDTree
 
 setup(base=False)
 rng = random.Random(850245)
-S = 0.02                                          # tile units a metre
+S = 0.03                                          # tile units a metre
 PL = Plan(S, origin=(0.0, 0.0))
 K = Kit(PL)
 LEVEL = -0.025                                    # the pool's and the stream's water, tile units above G
@@ -106,8 +107,10 @@ class Pool:
         if q > 1.7:
             return z
         if q < 1.0:
-            return min(z, LEVEL - 0.032 * (1.0 - q * q))
-        return min(z, LEVEL + (z - LEVEL) * sst(1.0, 1.7, q))
+            dug = min(z, LEVEL - 0.032 * (1.0 - q * q))
+        else:
+            dug = min(z, LEVEL + (z - LEVEL) * sst(1.0, 1.7, q))
+        return z + (dug - z) * (1.0 - sst(0.05, 0.13, z))      # the cliff's foot and its talus stay whole
 
     def pick(self, z, nzv, x, y):
         if self.q(x, y) < 1.05 and z < LEVEL + 0.001:
@@ -161,8 +164,8 @@ class Yard:
 
 # ------------------------------------------------------------------ the ground: the brook, the escarpment, the stream, the pool, the yard
 land = Land(grass=('#7b9844', '#86a14b'), earth='#875c3d', cut='#6a4a33')
-brook = land.add(Brook(land, [(0.44, 1.3), (0.3, 1.02), (0.1, 0.84), (0.16, 0.62), (0.06, 0.46), (0.05, 0.27)]))
-cl = cliff(land, [(-1.32, 0.02), (-0.78, -0.04), (-0.36, 0.14), (0.05, 0.3), (0.42, 0.16), (0.86, 0.02), (1.32, 0.1)], height=0.36, seed=11,
+brook = land.add(Brook(land, [(0.44, 1.3), (0.3, 1.02), (0.1, 0.8), (0.16, 0.55), (0.06, 0.34), (0.05, 0.1)]))
+cl = cliff(land, [(-1.32, -0.14), (-0.78, -0.2), (-0.36, -0.03), (0.05, 0.12), (0.42, -0.02), (0.86, -0.17), (1.32, -0.08)], height=0.5, seed=11,
            colours=('#a0573a', '#b26b47', '#8c4b32', '#a96241'), talus='#8b5d43', fade=0.28, back=None)
 LIP_N = 0
 for n, (x, y) in enumerate(brook.P):
@@ -172,15 +175,17 @@ for n, (x, y) in enumerate(brook.P):
 LIP = (brook.P[LIP_N][0], brook.P[LIP_N][1], land.z(*brook.P[LIP_N]) + 0.011)
 KL, _, _ = cl.frame(LIP[0], LIP[1])
 OUTX, OUTY = -cl.F[KL][2], -cl.F[KL][3]           # out from the face, towards the valley
-V0 = 3.6                                          # metres a second over the lip
+V0 = 4.4                                          # metres a second over the lip
 T_LAND = math.sqrt(2.0 * (LIP[2] - LEVEL) / S / 9.8)
 THROW = V0 * T_LAND * S
 IMPACT = (LIP[0] + OUTX * THROW, LIP[1] + OUTY * THROW)
-POOL_C = (IMPACT[0] + 0.01, IMPACT[1] - 0.025)
-river = meander_river(land, [POOL_C, (0.3, -0.25), (0.52, -0.72), (0.66, -1.15), (0.8, -1.7)], width=0.075, seed=6, bar='pebble', reeds=110, colour=WATER)
-land.add(Pool(land, POOL_C, 0.13, 0.09))
-VC = (-0.74, -0.56)                               # the village, in tile units
-land.add(Yard(land, VC, 0.17))
+POOL_C = (IMPACT[0] + OUTX * 0.035, IMPACT[1] + OUTY * 0.035)
+river = meander_river(land, [POOL_C, (0.3, -0.42), (0.5, -0.85), (0.62, -1.2), (0.75, -1.7)], width=0.075, seed=6, bar='pebble', reeds=110, colour=WATER)
+land.add(Pool(land, POOL_C, 0.15, 0.1))
+VC = (-0.6, -0.72)                                # the village, in tile units
+VC2 = (-0.06, -1.06)                              # the smaller compound by the stream
+land.add(Yard(land, VC, 9.6 * S))
+land.add(Yard(land, VC2, 7.4 * S))
 land.build()
 
 
@@ -192,24 +197,28 @@ def gz(xm, ym):
 # ------------------------------------------------------------------ the waterfall: streaks and veils leaping clear, broken, the rock between; spray and foam
 fall = bmesh.new()
 tx, ty = -OUTY, OUTX                              # across the fall
-for dx in (-2.7, -1.6, -0.6, 0.5, 1.5, 2.6):
-    w0 = rng.uniform(0.25, 0.5)
-    z = LIP[2] / S - rng.uniform(0.0, 0.4)
-    while z > LEVEL / S + 0.3:
-        zb = max(LEVEL / S - 0.1, z - rng.uniform(3.0, 7.5))
-        nq = int((z - zb) / 0.5) + 1
+ZTOP, ZBOT = LIP[2] / S, LEVEL / S - 0.1
+for dx in (-3.1, -2.3, -1.5, -0.7, 0.1, 0.9, 1.7, 2.5, 3.2):
+    w0, ph = rng.uniform(0.32, 0.55), rng.uniform(0.0, 6.283)
+    cuts = sorted(rng.uniform(ZBOT + 2.0, ZTOP - 2.0) for _ in range(rng.choice((0, 1, 1, 2))))
+    spans, z = [], ZTOP - rng.uniform(0.0, 0.3)  # each streak falls whole but for a break or two
+    for c in cuts:
+        spans.append((z, c + 0.5))
+        z = c - rng.uniform(0.4, 0.9)
+    spans.append((z, ZBOT))
+    for z, zb in spans:
+        nq = int((z - zb) / 0.4) + 1
         row = []
         for q in range(nq + 1):
             zz = z - (z - zb) * q / nq
-            out = V0 * math.sqrt(2.0 * max(0.0, LIP[2] / S - zz) / 9.8)
-            spread = 1.0 + 0.45 * (LIP[2] / S - zz) / (LIP[2] / S - LEVEL / S)
-            u = dx * spread + 0.25 * math.sin(zz * 0.6 + dx * 3.0)
-            w = w0 * spread
+            out = V0 * math.sqrt(2.0 * max(0.0, ZTOP - zz) / 9.8)
+            spread = 1.0 + 0.4 * (ZTOP - zz) / (ZTOP - ZBOT)
+            u = dx * spread + 0.2 * math.sin(zz * 0.5 + ph)
+            w = w0 * spread * (0.75 + 0.25 * math.sin(zz * 0.9 + ph))
             cx, cy = LIP[0] / S + OUTX * out + tx * u, LIP[1] / S + OUTY * out + ty * u
             row.append((fall.verts.new(PL.p(cx - tx * w, cy - ty * w, zz)), fall.verts.new(PL.p(cx + tx * w, cy + ty * w, zz))))
         for (a0, a1), (b0, b1) in zip(row, row[1:]):
             fall.faces.new((a0, a1, b1, b0))
-        z = zb - (rng.uniform(0.8, 2.0) if rng.random() < 0.5 else 0.2)
 finish('fjFall', fall, material('fjFallWater', '#f2f6f5', 0.3, emission=('#eef3f2', 0.3)), smooth_sides=False)
 SPRAY = []
 for _ in range(14):

@@ -3,8 +3,8 @@
 # stand in clusters out of orange sand, dark with desert varnish at their tops, rust down their sides and
 # paler at their sand-blasted feet, fluted down their faces and broken by uneven ledges; alleys of sand
 # wind between them. At the left a great natural arch spans an alley on its two legs; at the back right
-# a broad flat-topped butte; dunes drift against the rocks at the front right; a dry oued of pale gravel
-# meanders across the sand; two of the ancient Saharan cypresses grow by it. Drawn in tile units.
+# a broad flat-topped butte; dunes drift against the rocks; two of the ancient Saharan cypresses and a few
+# acacias grow in the alleys. Drawn in tile units.
 # Run: blender -b --factory-startup -P tassili-n-ajjer.py -- tassili-n-ajjer-1024.png 1024 tassili-n-ajjer.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
@@ -26,61 +26,27 @@ def sst(a, b, x):
     return t * t * (3.0 - 2.0 * t)
 
 
-def seg_d(px, py, ax, ay, bx, by):
-    dx, dy = bx - ax, by - ay
-    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
-    return math.hypot(px - ax - t * dx, py - ay - t * dy)
-
-
 # ------------------------------------------------------------------ the plan (tile units)
 ARCH = ((-0.98, 0.02), (-0.42, 0.22))             # the arch's two feet
 BUTTE = (0.62, 0.64, 0.3, 0.4)                   # the butte: centre, radius, height
-OUED = [(-1.55, -0.62), (-1.0, -0.5), (-0.45, -0.72), (0.1, -0.58), (0.55, -0.8), (1.05, -0.62), (1.55, -0.78)]
-CLUSTERS = [((-0.25, 0.78), 0.34, 9), ((0.15, 0.05), 0.3, 8), ((-0.95, 0.62), 0.26, 6), ((0.95, -0.15), 0.25, 6), ((-1.1, -0.65), 0.18, 3)]
-
-
-def oued_d(x, y):
-    w = 0.03 * nz(x * 3.0, y * 3.0, 1.7)
-    return min(seg_d(x, y, *a, *b) for a, b in zip(OUED, OUED[1:])) + w
+CLUSTERS = [((-0.25, 0.8), 0.32, 8, 1.0), ((0.12, 0.1), 0.3, 8, 1.0), ((-0.98, 0.62), 0.24, 5, 1.0), ((1.0, 0.05), 0.26, 6, 0.9),
+            ((-1.0, -0.62), 0.24, 5, 0.75), ((-0.15, -0.72), 0.3, 7, 0.7), ((0.72, -0.78), 0.26, 6, 0.7)]   # centre, spread, count, height
 
 
 def dunes(x, y):
-    """Sand drifts: low swells everywhere, two dunes heaped against the rocks at the front right, all down
+    """Sand drifts: low swells everywhere, dunes heaped in the alleys at the front and the right, all down
     to the turf's height at the rim."""
     rim = 1.0 - sst(1.2, 1.42, math.hypot(x, y))
     swell = 0.012 * (1.0 + nz(x * 2.2, y * 2.2, 4.4))
-    d1 = math.exp(-(((x - 0.62) * math.cos(0.5) + (y + 0.42) * math.sin(0.5)) / 0.32) ** 2 - ((-(x - 0.62) * math.sin(0.5) + (y + 0.42) * math.cos(0.5)) / 0.12) ** 2)
-    d2 = math.exp(-(((x - 1.1) * math.cos(0.7) + (y - 0.25) * math.sin(0.7)) / 0.24) ** 2 - ((-(x - 1.1) * math.sin(0.7) + (y - 0.25) * math.cos(0.7)) / 0.1) ** 2)
-    return (swell + 0.075 * d1 + 0.06 * d2) * rim * sst(0.02, 0.1, oued_d(x, y))
+    heap = 0.0
+    for cx, cy, a, L, W, h in ((0.35, -0.42, 0.5, 0.32, 0.1, 0.07), (1.12, -0.42, 0.9, 0.22, 0.08, 0.05), (-0.55, -0.35, 0.2, 0.26, 0.08, 0.05)):
+        u = (x - cx) * math.cos(a) + (y - cy) * math.sin(a)
+        v = -(x - cx) * math.sin(a) + (y - cy) * math.cos(a)
+        heap = max(heap, h * math.exp(-(u / L) ** 2 - (v / (W * (1.6 if v > 0 else 0.7))) ** 2))   # gentle to the wind, steep in the lee
+    return (swell + heap) * rim
 
 
-class Ground:
-    """The sand's dressing: the dry oued's pale gravel, darker sand in the rocks' lee."""
-    order = 0
-
-    def __init__(self, land):
-        self.i_oued = land.mat(material('taOued', '#cdb8a0', 0.95, vary='#bba58c', vary_scale=60.0, bump=0.5, bump_scale=700.0))
-        self.i_lee = land.mat(material('taLee', '#b8703f', 0.95, vary='#c27a46', vary_scale=40.0, bump=0.3, bump_scale=500.0))
-
-    def shape(self, x, y, z):
-        return z - 0.006 * (1.0 - sst(0.03, 0.07, oued_d(x, y)))
-
-    def pick(self, z, nzv, x, y):
-        if oued_d(x, y) < 0.05:
-            return self.i_oued
-        if math.hypot(x, y) < 1.44 and nz(x * 3.5, y * 3.5, 8.8) > 0.25:
-            return self.i_lee
-        return None
-
-    def clear(self, x, y, r):
-        return oued_d(x, y) > r + 0.04
-
-    def dress(self):
-        pass
-
-
-land = Land(base=dunes, grass=('#cf8a4e', '#d8965a'), earth='#b77a48')
-land.add(Ground(land))
+land = Land(base=dunes, grass=('#cf8a4e', '#d8965a'), earth='#c98650')
 land.build(rings=320, segs=1000)
 
 # ------------------------------------------------------------------ the rocks: one mesh, each vertex knowing how high up its rock it is
@@ -104,8 +70,8 @@ def rock(cx, cy, r, h, seed, kind='pillar'):
     """A rock tower: its plan lumpy, fluted down its faces by the joints, broken by ledges that wander
     round it (never even rings), its foot flared into the sand. kind: 'pillar', 'mushroom' (pinched waist
     under a wide cap) or 'butte' (broad and flat-topped)."""
-    n = 40 if kind != 'butte' else 72
-    rows = 22 if kind != 'butte' else 26
+    n = 48 if kind != 'butte' else 84
+    rows = 30 if kind != 'butte' else 30
     z0 = G + land.ground(cx, cy, r) - 0.02
     flutes = rng.randint(5, 9) if kind != 'butte' else 15
     ph = rng.uniform(0, 6.28)
@@ -121,13 +87,13 @@ def rock(cx, cy, r, h, seed, kind='pillar'):
     for i in range(rows + 1):
         u = i / rows
         z = z0 + h * u
-        ledge = 0.05 * nz(u * 9.0 + seed, ph, seed * 0.37)
-
-        def rad(th, c, s, u=u, ledge=ledge):
+        def rad(th, c, s, u=u):
             lump = 1.0 + 0.16 * nz(c * 1.4 + seed, s * 1.4, u * 1.5) + 0.07 * nz(c * 3.0, s * 3.0 + seed, u * 3.0)
-            flute = 0.07 * (1.0 - abs(math.sin(flutes * th / 2 + ph + 0.4 * nz(c, s, u * 2.0 + seed))) ** 0.5)
-            edge = ledge * (0.5 + 0.5 * nz(c * 2.0, s * 2.0, seed + 5.0))
-            return r * prof(u) * (lump - flute + edge)
+            flute = 0.15 * (1.0 - abs(math.sin(flutes * th / 2 + ph + 0.4 * nz(c, s, u * 2.0 + seed))) ** 0.4)
+            ub = u * 6.0 + 0.35 * nz(c * 1.5, s * 1.5, seed + 7.0)          # the beds, tilting and wandering round the rock
+            bed = ub - math.floor(ub)
+            ledge = 0.09 * (sst(0.0, 0.12, bed) - sst(0.8, 1.0, bed) - 0.5) * (0.5 + 0.5 * nz(c * 2.0, s * 2.0, seed + 5.0 + math.floor(ub)))
+            return r * prof(u) * (lump - flute + ledge)
         allrows.append(ring(cx, cy, z, rad, n, seed, u))
     for a, b in zip(allrows, allrows[1:]):
         for k in range(n):
@@ -200,7 +166,7 @@ rock(ARCH[1][0] + 0.02, ARCH[1][1] + 0.02, 0.09, 0.26, 12, 'pillar')
 rock(BUTTE[0], BUTTE[1], BUTTE[2], BUTTE[3], 13, 'butte')
 placed = list(SPOTS)
 seed = 20
-for (gx, gy), spread, count in CLUSTERS:          # the stone forest: towers in clusters, alleys of sand between
+for (gx, gy), spread, count, tall in CLUSTERS:          # the stone forest: towers in clusters, alleys of sand between
     tries = 0
     made = 0
     while made < count and tries < 400:
@@ -209,8 +175,8 @@ for (gx, gy), spread, count in CLUSTERS:          # the stone forest: towers in 
         d = spread * math.sqrt(rng.random())
         x, y = gx + d * math.cos(a), gy + d * math.sin(a)
         r = rng.uniform(0.045, 0.11) * (1.2 - 0.4 * d / spread)
-        h = r * rng.uniform(2.2, 4.2) * (1.15 - 0.3 * d / spread)
-        if math.hypot(x, y) + r * 2.0 > 1.36 or oued_d(x, y) < r + 0.07:
+        h = r * rng.uniform(2.2, 4.2) * (1.15 - 0.3 * d / spread) * tall
+        if math.hypot(x, y) + r * 2.0 > 1.36:
             continue
         if any(math.hypot(x - px, y - py) < 0.85 * (r * 1.3 + pr) for px, py, pr in placed):
             continue
@@ -222,7 +188,7 @@ for (gx, gy), spread, count in CLUSTERS:          # the stone forest: towers in 
 print('ROCKS', len(SPOTS))
 
 # the rock's colour by how high up it is: the pale sand-blasted foot, rust sides, desert varnish dark at the top
-ROCK = material('taRock', '#6a4330', 0.88, bump=0.6, bump_scale=180.0)
+ROCK = material('taRock', '#8a5434', 0.88, bump=1.0, bump_scale=260.0)
 nt = ROCK.node_tree
 n_, l_ = nt.nodes, nt.links
 att = n_.new('ShaderNodeAttribute')
@@ -232,15 +198,19 @@ tex.inputs['Scale'].default_value = 14.0
 tex.inputs['Detail'].default_value = 4.0
 mix = n_.new('ShaderNodeMath')
 mix.operation = 'MULTIPLY_ADD'
+streaks = n_.new('ShaderNodeMapping')             # desert varnish running down the faces in streaks
+streaks.inputs['Scale'].default_value = (40.0, 40.0, 3.0)
+l_.new(n_.new('ShaderNodeTexCoord').outputs['Object'], streaks.inputs['Vector'])
+l_.new(streaks.outputs['Vector'], tex.inputs['Vector'])
 l_.new(tex.outputs['Fac'], mix.inputs[0])
-mix.inputs[1].default_value = 0.3
+mix.inputs[1].default_value = 0.35
 l_.new(att.outputs['Fac'], mix.inputs[2])
 rp = n_.new('ShaderNodeValToRGB')
 els = rp.color_ramp.elements
-els[0].position, els[0].color = 0.15, lin('#b07548')
-els[1].position, els[1].color = 1.05, lin('#33251d')
-els.new(0.42).color = lin('#7d4a2f')
-els.new(0.75).color = lin('#553627')
+els[0].position, els[0].color = 0.2, lin('#c98a55')
+els[1].position, els[1].color = 1.15, lin('#3e2a20')
+els.new(0.45).color = lin('#a0603a')
+els.new(0.8).color = lin('#72432c')
 l_.new(mix.outputs['Value'], rp.inputs['Fac'])
 l_.new(rp.outputs['Color'], n_['Principled BSDF'].inputs['Base Color'])
 ROCK = cavity(ROCK, 0.02, 0.45)
@@ -249,7 +219,7 @@ rock_ob.data.attributes.new('rel', 'FLOAT', 'POINT')
 rock_ob.data.attributes['rel'].data.foreach_set('value', REL)
 
 
-# ------------------------------------------------------------------ the Saharan cypresses by the oued, and a few acacias
+# ------------------------------------------------------------------ the Saharan cypresses and a few acacias in the alleys
 def avoid(x, y, r):
     return any(math.hypot(x - px, y - py) < pr + r + 0.03 for px, py, pr in placed)
 
@@ -258,7 +228,9 @@ TRUNK = material('taTrunk', '#5a4030', 0.85, vary='#4a3426', vary_scale=200.0)
 CYP = material('taCypress', '#3f5a33', 0.85, vary='#34502c', vary_scale=150.0, bump=0.5, bump_scale=400.0)
 ACA = material('taAcacia', '#6d7a3c', 0.85, vary='#5f6c34', vary_scale=150.0, bump=0.4, bump_scale=400.0)
 crowns, acacias = [], []
-for x, y, hh in ((-0.62, -0.46, 0.2), (0.34, -0.44, 0.16)):
+for x, y, hh in ((-0.62, -0.46, 0.2), (0.4, -0.2, 0.16), (-0.6, 0.3, 0.17)):
+    if avoid(x, y, 0.05):
+        continue
     z = G + land.ground(x, y, 0.02)
     tube('taCypTrunk', TRUNK, [(x, y, z - 0.01), (x + 0.01, y, z + hh * 0.45), (x - 0.005, y + 0.01, z + hh * 0.8)], 0.012)
     for k in range(9):                            # a broad gnarled crown in lumps, never a cone
@@ -267,7 +239,7 @@ for x, y, hh in ((-0.62, -0.46, 0.2), (0.34, -0.44, 0.16)):
         rr = 0.045 * (1.0 - 0.55 * t) + rng.uniform(0.0, 0.01)
         crowns.append((Vector((x + 0.035 * (1 - t) * math.cos(a), y + 0.035 * (1 - t) * math.sin(a), z + hh * (0.4 + 0.6 * t))), rr, 0.85))
 for x, y in ((-1.25, -0.22), (0.95, -0.95), (-0.15, -0.98), (1.2, 0.35)):
-    if avoid(x, y, 0.06) or oued_d(x, y) < 0.06:
+    if avoid(x, y, 0.06):
         continue
     z = G + land.ground(x, y, 0.02)
     tube('taAcTrunk', TRUNK, [(x, y, z - 0.01), (x + 0.012, y + 0.006, z + 0.06)], 0.007)

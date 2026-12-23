@@ -19,7 +19,7 @@ from mathutils import Quaternion
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.04, origin=(0.0, 0.0))
+PL = Plan(0.05, origin=(0.0, 0.0))
 S = PL.S
 rng = random.Random(2068)
 LEVEL = -0.02                                       # the lagoon's surface, tile units above G
@@ -34,7 +34,7 @@ def smooth(t):
 
 def shore(x):
     """The waterline's y at x, metres: the lagoon's bay bites into the desert, the land curving forward at both sides."""
-    return 9.0 + 4.0 * math.sin(x / 10.0 + 0.6) + 12.0 * smooth((abs(x) - 20.0) / 14.0)
+    return 7.0 + 3.0 * math.sin(x / 8.0 + 0.6) + 9.0 * smooth((abs(x) - 15.0) / 11.0)
 
 
 def dunes(x, y):
@@ -122,6 +122,7 @@ def gz(x, y, r=0.0):
 # ------------------------------------------------------------------ materials
 WHALE = material('vzWhale', '#5f6668', 0.55, vary='#585f61', vary_scale=200, bump=0.3, bump_scale=600, coat=0.3)
 BLOW = material('vzBlow', '#f3f6f6', 0.9)
+BLOW.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = 0.55
 HULL = material('vzHull', '#ebe9e3', 0.4, coat=0.3)
 BAND = material('vzHullBand', '#3d74a0', 0.4, coat=0.3)
 MOTOR = material('vzMotor', '#2a2c2f', 0.5)
@@ -187,16 +188,16 @@ def blow(x0, y0, h):
     for v in (-1.0, 1.0):
         for k in range(6):
             t = k / 5.0
-            ball(BLOW, x0 + v * (0.2 + 0.9 * t), y0 + rng.uniform(-0.2, 0.2), ZW + 0.8 + h * t, 0.35 + 0.45 * t, (1.0, 1.0, 1.2))
+            ball(BLOW, x0 + v * (0.15 + 0.6 * t), y0 + rng.uniform(-0.15, 0.15), ZW + 0.9 + h * t, 0.22 + 0.3 * t, (1.0, 1.0, 1.2))
 
 
-WHALES = [(-3.0, -6.0, math.radians(18.0), 12.5), (0.6, -10.2, math.radians(14.0), 5.0)]
-whale(*WHALES[0], top=0.55, rise=0.6)
-whale(*WHALES[1], top=0.35, rise=0.3)
-blow(*local(-3.0, -6.0, math.radians(18.0), 0.22 * 12.5, 0.0), 4.0)
-spyhop(-20.0, -14.0, math.radians(30.0), 12.0, 4.2)
-flukes(17.0, -18.0, math.radians(200.0), 3.4)
-blow(9.0, -4.0, 3.0)
+WHALES = [(-4.0, -5.0, math.radians(18.0), 14.0, 1.0, 1.1), (-0.8, -9.6, math.radians(14.0), 6.0, 0.6, 0.5), (5.5, -19.0, math.radians(-20.0), 13.0, 0.8, 0.6)]
+for wx, wy, wa, wl, top, rise in WHALES:
+    whale(wx, wy, wa, wl, top, rise)
+blow(*local(-4.0, -5.0, math.radians(18.0), 0.22 * 14.0, 0.0), 2.6)
+blow(*local(5.5, -19.0, math.radians(-20.0), 0.22 * 13.0, 0.0), 2.2)
+spyhop(-16.0, -12.0, math.radians(30.0), 13.0, 5.5)
+flukes(15.0, -12.0, math.radians(200.0), 4.4)
 
 
 # ------------------------------------------------------------------ the pangas
@@ -226,14 +227,14 @@ def panga(x, y, a, z0):
 
 
 SPOTS = []
-for (px, py, pa, n) in ((7.5, -9.0, math.radians(150.0), 6), (-13.0, 1.0, math.radians(100.0), 5)):
+for (px, py, pa, n) in ((6.5, -8.0, math.radians(150.0), 6), (-12.0, 0.5, math.radians(100.0), 5)):
     seat = panga(px, py, pa, ZW - 0.15)
     for k in range(n):
         SPOTS.append(seat(-1.9 + 4.2 * (k // 2) / max(1, (n - 1) // 2), 0.45 if k % 2 else -0.45) + (ZW - 0.6,))
     SPOTS.append(seat(-2.9, 0.0) + (ZW - 0.1,))
-for px in (15.0, 18.5):
-    sy = shore(px) + 1.2
-    panga(px, sy, math.radians(95.0), gz(px, sy, 2.0) - 0.2)
+for px in (12.0, 15.0):
+    sy = shore(px) + 1.5
+    panga(px, sy, math.radians(95.0), gz(px, sy, 2.0) + 0.35)
     land.occupy(px * S, (sy + 1.0) * S, 5.0 * S)
 
 
@@ -244,7 +245,7 @@ def palapa(x, y, a):
     for u, v in ((-1.8, -1.8), (1.8, -1.8), (1.8, 1.8), (-1.8, 1.8)):
         px, py = local(x, y, a, u, v)
         tube(f'palapaPost{int(x)}_{u}_{v}', POST, [PL.p(px, py, z0 - 0.3), PL.p(px, py, z0 + 2.4)], 0.12 * S)
-    lathe(f'palapaRoof{int(x)}', THATCH, [(r * S, h * S) for r, h in ((3.6, 0.0), (3.4, 0.3), (2.6, 0.9), (1.4, 1.5), (0.4, 1.9), (0.0, 2.0))],
+    lathe(f'palapaRoof{int(x)}', THATCH, [(r * S, h * S) for r, h in ((3.2, 0.0), (3.0, 0.3), (2.3, 0.9), (1.25, 1.5), (0.35, 1.9), (0.0, 2.0))],
           (0.0, 0.0, 0.0), segs=4, matrix=Matrix.Translation(PL.p(x, y, z0 + 2.3)) @ Matrix.Rotation(a + math.pi / 4, 4, 'Z'))
     land.occupy(x * S, y * S, 4.0 * S)
     return z0
@@ -259,10 +260,10 @@ def tent(x, y, mat):
 
 
 CAMP = []
-for k, (x, dy) in enumerate(((10.0, 6.0), (16.5, 5.5), (23.0, 7.0))):
+for k, (x, dy) in enumerate(((7.5, 5.0), (13.0, 5.0), (18.5, 5.5))):
     y = shore(x) + dy
     CAMP.append((x, y, palapa(x, y, math.radians(10.0 * k))))
-for k, (x, dy) in enumerate(((3.0, 9.0), (6.0, 11.5), (27.0, 10.0), (13.0, 11.0))):
+for k, (x, dy) in enumerate(((1.5, 8.0), (4.5, 10.0), (16.0, 10.0), (10.0, 10.5))):
     tent(x, shore(x) + dy, TENTS[k % 3])
 for x, y, z in CAMP:
     SPOTS += [(x - 0.8, y - 0.6, z), (x + 0.9, y + 0.4, z)]
@@ -270,9 +271,9 @@ SPOTS += [(12.0, shore(12.0) + 1.5, gz(12.0, shore(12.0) + 1.5)), (20.5, shore(2
 
 # ------------------------------------------------------------------ cardón cacti, desert scrub, mangroves along the left shore
 for k in range(9):
-    x, y = rng.uniform(-30.0, 30.0), rng.uniform(10.0, 34.0)
-    while not (y - shore(x) > 7.0 and PL.r(x, y) < PL.reach - 4.0 and land.clear(x * S, y * S, 1.5 * S)):
-        x, y = rng.uniform(-30.0, 30.0), rng.uniform(10.0, 34.0)
+    x, y = rng.uniform(-24.0, 24.0), rng.uniform(8.0, 28.0)
+    while not (y - shore(x) > 5.0 and PL.r(x, y) < PL.reach - 4.0 and land.clear(x * S, y * S, 1.5 * S)):
+        x, y = rng.uniform(-24.0, 24.0), rng.uniform(8.0, 28.0)
     z0 = gz(x, y, 0.6)
     h = rng.uniform(5.5, 8.0)
     tube(f'cardon{k}', CACTUS, [PL.p(x, y, z0 - 0.3), PL.p(x, y, z0 + h)], 0.42 * S)
