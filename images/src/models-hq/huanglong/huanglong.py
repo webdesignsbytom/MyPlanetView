@@ -45,7 +45,7 @@ def P2t(a, b):
 
 def zf(b):
     """The valley floor's rise, metres."""
-    return 0.17 * (b + 27.0)
+    return 0.13 * (b + 27.0)
 
 
 def Wf(b):
@@ -53,40 +53,65 @@ def Wf(b):
     return 8.5 + 1.6 * math.sin(b / 8.0 + 0.6)
 
 
-# ------------------------------------------------------------------ the terraces: rows of scalloped dams across the floor
-NR = 15
-B = [-22.5 + 2.8 * i for i in range(NR)]
-L = [zf(bb) + 0.1 for bb in B]                                        # each row's water level
+# ------------------------------------------------------------------ the terraces: rows of scalloped dams across the floor, each row split into cells
+B = [-22.5]
+while B[-1] < 15.5:
+    B.append(B[-1] + rng.uniform(2.3, 3.3))
+NR = len(B)
+L = [zf(bb) + 0.1 for bb in B]                                        # each row's mean water level
 LAM, AMP, PHI = [], [], []
 for i in range(NR):
-    if i >= 11:
-        LAM.append(rng.uniform(2.6, 3.4)); AMP.append(0.55)
-    elif i >= 5:
-        LAM.append(rng.uniform(4.0, 5.4)); AMP.append(0.8)
-    else:
-        LAM.append(rng.uniform(5.0, 6.8)); AMP.append(1.0)
+    high = B[i] > 8.0                                                 # the small pools of the upper basin
+    LAM.append(rng.uniform(2.4, 3.4) if high else rng.uniform(3.6, 5.6))
+    AMP.append(0.55 if high else 0.85)
     PHI.append(rng.uniform(0.0, 6.0))
 WP = [Wf(bb) - 1.0 for bb in B]                                       # the pools' half-width in each row
-DRY = {5, 6, 7, 10}                                                   # the golden flow: dry travertine
+GOLD0, GOLD1 = -7.0, 1.0                                              # the golden flow: dry travertine, no dams
+CREST, FACE, DIP = 0.3, 0.35, 0.25                                    # a dam's crest, the run of its face, of its inner side
+
+
+def hsh(i, k, s):
+    v = math.sin(i * 12.9898 + k * 78.233 + s * 37.719) * 43758.5453
+    return v - math.floor(v)
+
+
+def cell(i, a):
+    return int(math.floor((a - PHI[i]) / LAM[i]))
+
+
+def lev(i, k):
+    """A cell's water level: its row's, give or take, so the mosaic steps."""
+    return L[i] + 0.24 * (hsh(i, k, 1.0) - 0.5)
+
+
+def dry_row(i):
+    if GOLD0 < B[i] < GOLD1 or i >= NR - 1:
+        return True
+    return not all(math.hypot(*P2(a, b)) < 25.5 for a in (-WP[i] - 0.3, WP[i] + 0.3) for b in (B[i] - 1.2, B[i + 1] + 0.5))
+
+
+DRY = [dry_row(i) for i in range(NR)]
+
+
+def span(i, k):
+    return max(-WP[i], PHI[i] + k * LAM[i]), min(WP[i], PHI[i] + (k + 1) * LAM[i])
+
+
+def wet(i, k):
+    a0, a1 = span(i, k)
+    return not DRY[i] and a1 - a0 >= 0.6 and hsh(i, k, 2.0) < 0.8
 
 
 def dam(i, a):
-    return B[i] - AMP[i] * math.sin(math.pi * (a - PHI[i]) / LAM[i]) ** 2
+    k = cell(i, a)
+    return B[i] - AMP[i] * (0.6 + 0.6 * hsh(i, k, 3.0)) * math.sin(math.pi * (a - PHI[i]) / LAM[i]) ** 2
 
 
-def wall_d(i, a):
-    """Distance across the floor to the nearest cell wall of row i."""
-    f = ((a - PHI[i]) / LAM[i]) % 1.0
-    return LAM[i] * min(f, 1.0 - f)
+def top(i, a):
+    """The height of row i's dam crest at a."""
+    return L[i] + 0.06 if DRY[i] else lev(i, cell(i, a)) + 0.06
 
 
-def wet_row(i):
-    if i in DRY or i >= NR - 1:
-        return False
-    return all(math.hypot(*P2(a, b)) < 25.5 for a in (-WP[i] - 0.3, WP[i] + 0.3) for b in (B[i] - 1.2, B[i + 1] + 0.5))
-
-
-WET = [wet_row(i) for i in range(NR)]
 ZP = zf(20.0)                                                         # the temple's terrace
 
 
@@ -97,42 +122,43 @@ def ridge_nz(a, b):
 def classify(a, b):
     """The floor's height (metres) and its kind: 'crest' (dams and walls), 'bottom' (under water), 'gold'."""
     if b < dam(0, a):
-        return min(zf(b), L[0] + 0.1), 'gold'
-    if b >= dam(NR - 1, a) + 0.5:
-        return max(zf(b), L[NR - 1] + 0.1), 'gold'
-    i = min(NR - 1, max(0, int((b - B[0]) / 2.8)))
-    while i < NR - 1 and dam(i + 1, a) <= b:
+        return min(zf(b), top(0, a)), 'gold'
+    if b >= dam(NR - 1, a):
+        return max(zf(b), top(NR - 1, a)), 'gold'
+    i = min(NR - 2, max(0, int((b - B[0]) / 2.8)))
+    while i < NR - 2 and dam(i + 1, a) <= b:
         i += 1
     while i > 0 and dam(i, a) > b:
         i -= 1
-    t = b - dam(i, a)
-    if t < 0.5 or i == NR - 1:
-        return L[i] + 0.1, 'crest'
-    u = dam(i + 1, a) - b
-    up = L[i + 1] + 0.1
-    if not WET[i] or abs(a) > WP[i]:
-        g = (t - 0.5) / max(0.5, dam(i + 1, a) - dam(i, a) - 0.5)
-        return L[i] + 0.1 + (up - L[i] - 0.1) * g * g, 'gold'
-    if wall_d(i, a) < 0.22:
-        z = L[i] + 0.1
-        if u < 0.6:
-            z = max(z, L[i] - 0.35 + (up - L[i] + 0.35) * (1.0 - u / 0.6))
-        return z, 'crest'
-    if u < 0.6:
-        return L[i] - 0.35 + (up - L[i] + 0.35) * (1.0 - u / 0.6), 'crest'
-    if t < 0.8:
-        return L[i] + 0.1 - 0.45 * (t - 0.5) / 0.3, 'crest'
-    return L[i] - 0.35, 'bottom'
-
+    t, u = b - dam(i, a), dam(i + 1, a) - b
+    up = top(i + 1, a)
+    k = cell(i, a)
+    if not wet(i, k) or abs(a) > WP[i] - 0.15:
+        lo = top(i, a) if abs(a) < WP[i] - 0.15 else max(top(i, a), L[i] + 0.2)
+        return lo + (up - lo) * t / max(0.5, t + u), 'gold'
+    lv = lev(i, k)
+    f = ((a - PHI[i]) / LAM[i]) % 1.0
+    if LAM[i] * min(f, 1.0 - f) < 0.18:                               # the low wall between two cells
+        z = max(lv, lev(i, k - 1 if f < 0.5 else k + 1)) + 0.06
+    elif t < CREST:
+        z = lv + 0.06
+    elif t < CREST + DIP:
+        z = lv + 0.06 - 0.36 * (t - CREST) / DIP
+    elif u >= FACE:
+        return lv - 0.3, 'bottom'
+    else:
+        z = lv - 0.3
+    if u < FACE:                                                      # the next dam's face
+        z = max(z, lv - 0.3 + (up - lv + 0.3) * (1.0 - u / FACE))
+    return z, 'crest'
 
 def H(a, b):
     zc, _k = classify(a, b)
-    side = sst(Wf(b) - 0.5, Wf(b) + 13.0, abs(a))
-    z = zc + side * (9.0 + 5.0 * ridge_nz(a, b))
-    pad = (1.0 - sst(6.0, 8.5, abs(a))) * sst(18.5, 20.0, b) * (1.0 - sst(28.0, 30.0, b))
-    z = z + (ZP - z) * pad * (1.0 - side)
     r = math.hypot(*P2(a, b))
-    return z * (1.0 - sst(26.5, 32.5, r))
+    side = sst(Wf(b) - 0.5, Wf(b) + 11.0, abs(a))
+    z = zc * (1.0 - sst(25.5, 33.0, r)) + side * (5.0 + 3.0 * ridge_nz(a, b)) * (1.0 - sst(19.0, 32.5, r))
+    pad = (1.0 - sst(6.0, 8.5, abs(a))) * sst(18.5, 20.0, b) * (1.0 - sst(28.0, 29.5, b))
+    return z + (ZP - z) * pad * (1.0 - side)
 
 
 # ------------------------------------------------------------------ the ground
@@ -160,7 +186,9 @@ class Travertine:
         w = Wf(b)
         if abs(a) > w + 0.8 + 0.8 * nzv:
             return None
-        if 18.5 < b < 29.0 and abs(a) < 7.5:
+        if b > 28.5:
+            return None
+        if 18.5 < b and abs(a) < 7.5:
             return self.i_cream if nzv < 0.5 else None
         if abs(a) > w - 0.5:
             return self.i_cream
@@ -174,9 +202,9 @@ class Travertine:
     def clear(self, x, y, r):
         a, b = plan(x / S, y / S)
         m = r / S
-        if abs(a) < Wf(b) + 1.6 + m:
+        if b < 28.8 + m and abs(a) < Wf(b) + 1.6 + m:
             return False
-        if 17.5 - m < b < 30.0 + m and abs(a) < 9.0 + m:
+        if 17.5 - m < b < 28.8 + m and abs(a) < 9.0 + m:
             return False
         return True
 
@@ -189,19 +217,25 @@ land.add(Travertine(land))
 mountain(land, P2t(-16.0, 19.0), radius=0.36, height=0.5, seed=3312, snowline=0.5)
 land.build(rings=360, segs=1100)
 
-# ------------------------------------------------------------------ the water in each wet row, its colour by row
+# ------------------------------------------------------------------ the water in each wet cell, its own level and colour
 WATER = ['#3fbcc6', '#52c8bb', '#2ea6cf', '#5ccfc4', '#47b4d2']
-for k, c in enumerate(WATER):
-    M[f'hlWater{k}'] = material(f'hlWater{k}', c, 0.1, vary=c, vary_scale=1.0 / (2.0 * S), bump=0.03, bump_scale=1.0 / (0.5 * S))
+for c, col in enumerate(WATER):
+    M[f'hlWater{c}'] = material(f'hlWater{c}', col, 0.1, vary=col, vary_scale=1.0 / (2.0 * S), bump=0.03, bump_scale=1.0 / (0.5 * S))
+BMS = [bmesh.new() for _ in WATER]
 for i in range(NR - 1):
-    if not WET[i]:
+    if DRY[i]:
         continue
-    n = max(8, int(2 * (WP[i] + 0.2) / 0.25))
-    xs = [-WP[i] - 0.2 + 2 * (WP[i] + 0.2) * j / n for j in range(n + 1)]
-    pts = [(a, dam(i, a) + 0.3) for a in xs] + [(a, dam(i + 1, a) + 0.3) for a in reversed(xs)]
-    bm = bmesh.new()
-    bm.faces.new([bm.verts.new(PL.p(*P2(a, b), L[i])) for a, b in pts])
-    finish(f'pool{i}', bm, M[f'hlWater{(i * 3) % len(WATER)}'], smooth_sides=False)
+    for k in range(cell(i, -WP[i]), cell(i, WP[i]) + 1):
+        if not wet(i, k):
+            continue
+        a0, a1 = span(i, k)
+        n = max(4, int((a1 - a0) / 0.25))
+        xs = [a0 + (a1 - a0) * j / n for j in range(n + 1)]
+        pts = [(a, dam(i, a) + 0.15) for a in xs] + [(a, dam(i + 1, a) + 0.15) for a in reversed(xs)]
+        bm = BMS[int(hsh(i, k, 4.0) * len(WATER))]
+        bm.faces.new([bm.verts.new(PL.p(*P2(a, b), lev(i, k))) for a, b in pts])
+for c, bm in enumerate(BMS):
+    finish(f'pools{c}', bm, M[f'hlWater{c}'], smooth_sides=False)
 
 
 # ------------------------------------------------------------------ the old temple on its terrace at the valley's head, and its gate
@@ -261,7 +295,7 @@ def off_walk(x, y, r):
 # ------------------------------------------------------------------ the forest on the slopes, people on the boardwalk
 def slopes(x, y):
     a, b = plan(x / S, y / S)
-    return (abs(a) - Wf(b) - 1.6) / 2.5
+    return max(abs(a) - Wf(b) - 1.6, b - 30.0) / 2.5
 
 
 wood(land, slopes, kind='mixed', size=0.055, density=1.0, cap=260, seed=3313, gaps=0.25, avoid=off_walk)

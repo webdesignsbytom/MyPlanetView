@@ -100,9 +100,59 @@ def picture(name, img, sx, rough=0.85, vary=0.08, bump=0.35):
 # ------------------------------------------------------------------ the plan
 WZ = -0.4                                       # the sea
 TOPH = 2.2                                      # the town's terrace over the beach
-EA, EB, EC = 34.0, 52.0, -26.0                  # the inner wall: a rounded curve round the town, its middle out on the shore
-OA, OB = 39.0, 56.5                             # the outer wall
-TG = 2.3                                        # the gate's place round the curves
+IW = [(-33.0, -16.5), (-32.0, 2.0), (-22.0, 15.5), (-2.0, 22.0), (11.0, 21.5), (24.5, 13.0), (32.0, -1.0), (33.0, -16.5)]   # the inner wall: straight runs, angled corners, bank to bank
+OW_D = 5.2                                      # the outer wall, this far beyond it
+GATE_SEG, GATE_T = 2, 0.58                      # the gate: on the inner wall's third run, at the main street's head
+
+
+def seg_normal(a, b):
+    L = math.hypot(b[0] - a[0], b[1] - a[1])
+    return (-(b[1] - a[1]) / L, (b[0] - a[0]) / L)                                 # outward: the walls run clockwise round the town
+
+
+def offset_line(vs, d):
+    out = []
+    for k, v in enumerate(vs):
+        ns = ([seg_normal(vs[k - 1], v)] if k > 0 else []) + ([seg_normal(v, vs[k + 1])] if k < len(vs) - 1 else [])
+        mx, my = sum(n[0] for n in ns), sum(n[1] for n in ns)
+        L = math.hypot(mx, my)
+        mx, my = mx / L, my / L
+        c = mx * ns[0][0] + my * ns[0][1]
+        out.append((v[0] + mx * d / c, v[1] + my * d / c))
+    return out
+
+
+def pip(x, y, poly):
+    ins = False
+    for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+        if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+            ins = not ins
+    return ins
+
+
+def np_inside(X, Y, poly):
+    ins = np.zeros(X.shape, bool)
+    for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+        if ay != by:
+            ins ^= ((ay > Y) != (by > Y)) & (X < ax + (Y - ay) * (bx - ax) / (by - ay))
+    return ins
+
+
+def dist_line(x, y, vs):
+    best = 1e9
+    for (ax, ay), (bx, by) in zip(vs, vs[1:]):
+        dx, dy = bx - ax, by - ay
+        t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+        best = min(best, math.hypot(x - ax - t * dx, y - ay - t * dy))
+    return best
+
+
+OW = offset_line(IW, OW_D)
+IWC = IW + [(IW[-1][0], -45.0), (IW[0][0], -45.0)]                                  # the town's side of the inner wall, closed through the sea
+GA, GB = IW[GATE_SEG], IW[GATE_SEG + 1]
+GATE_IN = (GA[0] + (GB[0] - GA[0]) * GATE_T, GA[1] + (GB[1] - GA[1]) * GATE_T)
+GNX, GNY = seg_normal(GA, GB)
+GATE_OUT = (GATE_IN[0] + GNX * OW_D, GATE_IN[1] + GNY * OW_D)
 NS = [(-21.0, 3.0), (-8.0, 4.0), (6.0, 3.0), (19.0, 3.0)]      # streets running inland: x, width (the main street the wide one)
 EW = [(-6.0, 3.0), (8.0, 3.0)]                                 # cross streets: y, width
 BX = [(-34.0, -22.5), (-19.5, -10.0), (-6.0, 4.5), (7.5, 17.5), (20.5, 34.0)]
@@ -121,10 +171,8 @@ for x, w in NS:
     STREET = np.minimum(STREET, np.abs(X - x) - w / 2)
 for y, w in EW:
     STREET = np.minimum(STREET, np.abs(Y - y) - w / 2)
-TOWN = np.abs(X / (EA - 1.2)) ** 3 + np.abs((Y - EC) / (EB - 1.2)) ** 3 < 1.0
-GATE_IN = (EA * math.copysign(abs(math.cos(TG)) ** (2 / 3), math.cos(TG)), EC + EB * abs(math.sin(TG)) ** (2 / 3))
-GATE_OUT = (OA * math.copysign(abs(math.cos(TG)) ** (2 / 3), math.cos(TG)), EC + OB * abs(math.sin(TG)) ** (2 / 3))
-ROAD = poly_dist(X, Y, [(-21.0, 9.0), GATE_IN, GATE_OUT, (-30.5, 28.5), (-34.0, 33.0)])
+TOWN = np_inside(X, Y, IWC) & (poly_dist(X, Y, IW) > 1.0)
+ROAD = poly_dist(X, Y, [(-8.0, 8.0), GATE_IN, GATE_OUT, (-11.5, 31.0), (-14.0, 37.5)])
 
 
 def sample(grid, x, y):
@@ -145,10 +193,10 @@ def ground_picture():
     img += (rgb('#c1b57a') - rgb('#a9a868')) * (0.6 * smooth((n3 - 0.45) / 0.35))[..., None]
     img += (rgb('#8f9a58') - rgb('#a9a868')) * (0.5 * smooth((0.4 - n3) / 0.3))[..., None]
     grass = img.copy()
-    earth = rgb('#c4ad84') * (0.93 + 0.1 * n1)[..., None]                              # the dig's earth inside the walls, weeds in it
+    weeds = rgb('#a2a267') * (0.93 + 0.1 * n1)[..., None]                              # weeds and grass over the dig inside the walls, bare earth in patches
     town = TOWN & (UP > 6.0)
-    img[town] = earth[town]
-    img += (rgb('#a3a368') - img) * (0.55 * smooth((n2 - 0.55) / 0.15) * town)[..., None]
+    img[town] = weeds[town]
+    img += (rgb('#c2ab82') - img) * (0.6 * smooth((n2 - 0.58) / 0.12) * town)[..., None]
     st = (STREET < 0.0) & town
     img[st] = (rgb('#d8c9a2') * (0.95 + 0.07 * n2)[..., None])[st]                    # the streets, packed and pale
     fill(img, (ROAD < 1.4) & ~st & (RR < REACH - 2.8), '#d2c39c')                      # the road out through the gates
@@ -173,9 +221,9 @@ land = ground_tile(lambda x, y: hg(x / S, y / S) * S, [M['kkGround'], M['kkSea']
                    lambda z, nz, x, y: 1 if z / S < WZ + 0.02 else 0, rings=320, segs=960)
 BEFORE = set(bpy.data.objects)
 
-M['kkStone'] = rubble('kkStone', '#dac7a0', '#b49f78', 0.5, 0.3, S, vary='#cbb58b')       # the yellow sandstone of the walls
-M['kkFloor'] = material('kkFloor', '#c9876f', 0.85, vary='#dcae9c', vary_scale=900, bump=0.2, bump_scale=900)   # pink cocciopesto, white chips in it
-M['kkTub'] = cavity(material('kkTub', '#b5604a', 0.7, vary='#c2735d', vary_scale=60), 0.03, 0.6)
+M['kkStone'] = rubble('kkStone', '#c9a46c', '#a88b5e', 0.5, 0.3, S, vary='#bd9862')       # the golden sandstone of the walls, warmer than the ground
+M['kkFloor'] = material('kkFloor', '#cd7d63', 0.85, vary='#e0ae9a', vary_scale=900, bump=0.2, bump_scale=900)   # pink cocciopesto, white chips in it
+M['kkTub'] = cavity(material('kkTub', '#b4533d', 0.7, vary='#c0664f', vary_scale=60), 0.03, 0.6)
 M['kkWhite'] = material('kkWhite', '#f1ece2', 0.6, vary='#e4ddd0', vary_scale=200)
 M['kkStucco'] = cavity(material('kkStucco', '#ece4d4', 0.75, vary='#ddd3c0', vary_scale=30, bump=0.2, bump_scale=200), 0.03, 0.6)
 K = Kit(PL)
@@ -228,28 +276,23 @@ def curved_wall(pts, t, h, rag, seed, role='stone'):
     bm.faces.new(rows[-1])
 
 
-def sup(a, b, t):
-    """The point at parameter t on the walls' rounded curve (a superellipse, power 3) of half-sizes a, b."""
-    c, s_ = math.cos(t), math.sin(t)
-    return (a * math.copysign(abs(c) ** (2.0 / 3.0), c), EC + b * math.copysign(abs(s_) ** (2.0 / 3.0), s_))
-
-
-def sup_q(x, y, a, b):
-    return (abs(x / a) ** 3 + abs((y - EC) / b) ** 3) ** (1.0 / 3.0)
+def polyline_pts(vs, step=0.8):
+    pts = []
+    for a, b in zip(vs, vs[1:]):
+        n = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / step))
+        pts += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
+    return pts + [vs[-1]]
 
 
 def on_land(p, margin):
     return sample(UP, p[0], p[1]) > 6.5 and math.hypot(p[0], p[1]) < REACH - margin
 
 
-def wall_runs(a, b, margin, step=0.8):
-    """The curve's points on the land and clear of the rim and the gate, in unbroken runs."""
-    n = int(math.pi * max(a, b) / step)
+def wall_runs(vs, margin, gate):
+    """The wall's points on the land, clear of the rim and the gate's gap, in unbroken runs."""
     runs, run = [], []
-    for k in range(n + 1):
-        t = 0.03 + (math.pi - 0.06) * k / n
-        p = sup(a, b, t)
-        if on_land(p, margin) and abs(t - TG) > GW / 2:
+    for p in polyline_pts(vs):
+        if on_land(p, margin) and math.hypot(p[0] - gate[0], p[1] - gate[1]) > 2.2:
             run.append(p)
         elif run:
             runs.append(run)
@@ -260,33 +303,41 @@ def wall_runs(a, b, margin, step=0.8):
 
 
 # ------------------------------------------------------------------ the walls round the town: the inner with its towers and gate, the outer beyond
-GW = 4.2 / ((EA + EB) / 2)                                                        # the gate's gap, as an angle
-for k, run in enumerate(wall_runs(EA, EB, 4.0)):
-    curved_wall(run, 2.0, 3.0, 0.9, 11 + k)
-for k, run in enumerate(wall_runs(OA, OB, 6.0)):
-    curved_wall(run, 1.4, 1.9, 0.7, 21 + k)
+for k, run in enumerate(wall_runs(IW, 4.0, GATE_IN)):
+    curved_wall(run, 2.0, 2.5, 0.8, 11 + k)
+for k, run in enumerate(wall_runs(OW, 6.0, GATE_OUT)):
+    curved_wall(run, 1.4, 1.8, 0.6, 21 + k)
+TOWERS = []
 
 
-def tower(th, w, d, h, seed):
-    """A square tower standing out from the inner wall at parameter th, its top broken."""
-    x, y = sup(EA, EB, th)
-    nx, ny = x * abs(x) / EA ** 3, (y - EC) * abs(y - EC) / EB ** 3
-    L = math.hypot(nx, ny)
-    nx, ny = nx / L, ny / L
+def tower(x, y, nx, ny, w, d, h, seed):
+    """A square tower standing out from the inner wall, its top broken."""
     g = hg(x + nx * d / 2, y + ny * d / 2) - 0.5
     tr = random.Random(seed)
     tops = [g + 0.5 + h - tr.uniform(0.0, 0.8) for _ in range(5)]
     K.relief('stone', x, y, nx, ny, -0.8, 1.0 + d, [(-w / 2, g), (w / 2, g)] + [(w / 2 - w * k / 4, tops[k]) for k in range(5)])
+    TOWERS.append((x + nx * (1.0 + d / 2), y + ny * (1.0 + d / 2)))
 
 
-for k, th in enumerate((0.5, 0.86, 1.22, 1.62, 1.98, 2.68, 2.98, TG - GW / 2 - 0.06, TG + GW / 2 + 0.06)):
-    if on_land(sup(EA, EB, th), 7.5):
-        tower(th, 4.2, 3.0, 3.6 if k >= 7 else 3.3, 40 + k)
+SPOTS_T = []
+for k in range(1, len(IW) - 1):                                                    # at each corner, square to its bisector
+    n1_, n2_ = seg_normal(IW[k - 1], IW[k]), seg_normal(IW[k], IW[k + 1])
+    L = math.hypot(n1_[0] + n2_[0], n1_[1] + n2_[1])
+    SPOTS_T.append((IW[k][0], IW[k][1], (n1_[0] + n2_[0]) / L, (n1_[1] + n2_[1]) / L, 3.3))
+for k in (0, 1, 3, 4, 5, 6):                                                       # midway along the runs
+    a, b = IW[k], IW[k + 1]
+    SPOTS_T.append(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) + seg_normal(a, b) + (3.3,))
+GL = math.hypot(GB[0] - GA[0], GB[1] - GA[1])
+for s_ in (-1, 1):                                                                 # the two flanking the gate
+    SPOTS_T.append((GATE_IN[0] + s_ * 3.9 * (GB[0] - GA[0]) / GL, GATE_IN[1] + s_ * 3.9 * (GB[1] - GA[1]) / GL, GNX, GNY, 3.7))
+for k, (x, y, nx, ny, h) in enumerate(SPOTS_T):
+    if on_land((x, y), 7.5):
+        tower(x, y, nx, ny, 4.2, 3.0, h, 40 + k)
 
 
 # ------------------------------------------------------------------ the houses: each round its court, its passage, its rooms and its bathroom
 def inside(x, y):
-    return sup_q(x, y, EA - 2.6, EB - 2.6) < 1.0 and sample(UP, x, y) > 7.0 and math.hypot(x, y) < REACH - 6.0
+    return pip(x, y, IWC) and dist_line(x, y, IW) > 2.6 and sample(UP, x, y) > 7.0 and math.hypot(x, y) < REACH - 6.0
 
 
 TEMPLE_BLOCK = (3, 1)
@@ -419,17 +470,18 @@ LANDS = Land(base=lambda x, y: hg(x / S, y / S) * S)
 
 def clear_of_town(x, y, r):
     xm, ym, rm = x / S, y / S, r / S
-    return (sup_q(xm, ym, EA + 4.8 + rm, EB + 4.8 + rm) < 1.0 or abs(sup_q(xm, ym, OA, OB) - 1.0) * 45.0 < 1.1 + rm
-            or sample(ROAD, xm, ym) < 1.7 + rm or sample(UP, xm, ym) < 2.8 + rm)
+    return ((pip(xm, ym, IWC) and sample(UP, xm, ym) > 5.0) or dist_line(xm, ym, IW) < 1.8 + rm or dist_line(xm, ym, OW) < 1.3 + rm
+            or any(math.hypot(xm - tx, ym - ty) < 3.2 + rm for tx, ty in TOWERS) or sample(ROAD, xm, ym) < 1.7 + rm or sample(UP, xm, ym) < 2.8 + rm)
 
 
 SCRUB = ('#5d7a3b', '#6a8743', '#4f6d35')
-for k, (cx, cy, r) in enumerate(((-27.0, 33.0, 6.0), (21.0, 34.0, 7.0), (37.0, 13.0, 5.0), (-38.0, 9.0, 4.5), (6.0, 39.0, 4.0), (-13.0, 38.0, 4.0))):
+for k, (cx, cy, r) in enumerate(((-3.0, 35.0, 6.0), (16.0, 33.0, 6.0), (-21.0, 31.0, 5.5), (30.0, 22.0, 5.0), (-31.0, 21.0, 5.0), (-37.5, 3.0, 4.0),
+                                 (37.5, 4.0, 4.0), (-37.5, -10.0, 3.5), (37.5, -11.0, 3.5))):
     wood(LANDS, (cx * S, cy * S, r * S), kind='broadleaf', size=1.9 * S, density=1.0, cap=70, seed=60 + k, colours=SCRUB, gaps=0.25, avoid=clear_of_town)
 grass_drifts(LANDS, None, size=0.55 * S, density=0.6, cap=360, seed=41, colours=('#a7a25f', '#b4ab6a', '#98984f'), avoid=clear_of_town)
 
 # ------------------------------------------------------------------ visitors in the streets, at the temple, on the beach
-SPOTS = [(-8.0, -12.0), (-7.4, -2.0), (-8.6, 4.0), (-7.6, 15.0), (-20.6, 2.0), (6.0, -1.0), (6.4, 13.0), (19.0, -2.0), (18.6, 5.0), (0.0, -6.0),
+SPOTS = [(-8.0, -12.0), (-7.4, -2.0), (-8.6, 4.0), (-7.6, 15.0), (-8.5, 19.6), (-10.2, 26.0), (-20.6, 2.0), (6.0, -1.0), (6.4, 13.0), (19.0, -2.0), (18.6, 5.0), (0.0, -6.0),
          (-15.0, -6.2), (13.0, -6.1), (27.0, -6.0), (-3.0, 8.0), (13.0, 8.2), (TD - 1.0, BY[1][0] + 4.0), (TD + 3.0, BY[1][0] + 3.5), (-4.0, -23.5), (11.0, -20.8)]
 K.people([(x, y, hg(x, y)) for x, y in SPOTS], PL.people_scale(exaggerate=1.5), seed=332)
 K.build({'stone': M['kkStone'], 'floor': M['kkFloor'], 'tub': M['kkTub'], 'white': M['kkWhite'], 'stucco': M['kkStucco']}, name='kerkuane')

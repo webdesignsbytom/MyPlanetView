@@ -40,7 +40,7 @@ class HPlan(Plan):
         lst.append((q.x, q.y, q.z, w * self.S, h * self.S, (nx * self.c - ny * self.s, nx * self.s + ny * self.c), shape))
 
 
-PL = HPlan(0.006)
+PL = HPlan(0.011)                                   # zoomed in on the town's middle
 S = PL.S
 K = Kit(PL)
 
@@ -80,9 +80,37 @@ class Reservoir:
         pass
 
 
-land = Land(base=lambda x, y: 0.004 * nz(x, y, 1.4) + 0.002 * nz(x, y, 6.0), grass=('#bba982', '#c4b38c'))
+COURTS = []                                         # compounds' courtyards, tile units: centre, turn, half sizes
+
+
+class Courts:
+    """The trodden earth inside the compounds, darker than the pale sand of the lanes."""
+    order = 1
+
+    def __init__(self, land):
+        self.i_court = land.mat(material('ujCourt', '#ab9977', 0.95, vary='#a28f6e', vary_scale=40.0, bump=0.2, bump_scale=400.0))
+
+    def shape(self, x, y, z):
+        return z
+
+    def pick(self, z, nzv, x, y):
+        for cx, cy, c, s_, hw, hd in COURTS:
+            if abs(x - cx) < hw + hd and abs(y - cy) < hw + hd:
+                u, v = (x - cx) * c + (y - cy) * s_, -(x - cx) * s_ + (y - cy) * c
+                if abs(u) < hw and abs(v) < hd:
+                    return self.i_court
+        return None
+
+    def clear(self, x, y, r):
+        return True
+
+    def dress(self):
+        pass
+
+
+land = Land(base=lambda x, y: 0.003 * nz(x, y, 1.4) + 0.0015 * nz(x, y, 6.0), grass=('#d4c6a4', '#dbcdac'))
 land.add(Reservoir(land))
-land.build()
+land.add(Courts(land))
 
 
 def gz(X, Y):
@@ -115,7 +143,7 @@ def free(poly):
 # ------------------------------------------------------------------ ruined walls
 
 
-def ruin_wall(x0, y0, x1, y1, t, H, gaps=0.12, door=-1.0):
+def ruin_wall(x0, y0, x1, y1, t, H, gaps=0.03, door=-1.0):
     """A straight wall from (x0, y0) to (x1, y1) in the current frame, t thick, broken into stones' worth
     of lengths standing to uneven heights about H, some fallen to the ground, a doorway under its lintel."""
     L = math.hypot(x1 - x0, y1 - y0)
@@ -129,7 +157,7 @@ def ruin_wall(x0, y0, x1, y1, t, H, gaps=0.12, door=-1.0):
             s += piece
             continue
         if rng.random() > gaps:
-            h = H * rng.uniform(0.35, 1.0) if rng.random() > 0.15 else rng.uniform(0.4, 1.0)
+            h = H * rng.uniform(0.55, 1.0) if rng.random() > 0.05 else rng.uniform(0.8, 1.6)
             K.turned_box('basalt', x0 + ux * mid, y0 + uy * mid, piece + 0.05, t, -0.6, h, a)
         s += piece
     if door >= 0.0:
@@ -154,21 +182,21 @@ def arch_x(x0, x1, yc, span, zs, role='basalt', rib=0.75):
 
 def heap(x, y, n, r):
     for k in range(n):
-        K.blob('rubble', x + rng.uniform(-r, r), y + rng.uniform(-r, r), 0.0, rng.uniform(0.6, 1.4), 0.5)
+        K.blob('rubble', x + rng.uniform(-r, r), y + rng.uniform(-r, r), 0.0, rng.uniform(1.0, 2.2), 0.5)
 
 
 def compound(X, Y, a, w, d):
     """A house compound round its courtyard: outer walls, rooms along one or two sides, perhaps arches or a
     slab roof over a room, heaps of fallen stone."""
     PL.set(X, Y, a, gz(X, Y))
-    H = rng.uniform(3.0, 7.5)
+    H = rng.uniform(4.0, 9.0)
     t = 1.1
     sides = [(-w / 2, -d / 2, w / 2, -d / 2), (w / 2, -d / 2, w / 2, d / 2), (w / 2, d / 2, -w / 2, d / 2), (-w / 2, d / 2, -w / 2, -d / 2)]
     door_side = rng.randrange(4)
     for k, (x0, y0, x1, y1) in enumerate(sides):
         L = math.hypot(x1 - x0, y1 - y0)
         ruin_wall(x0, y0, x1, y1, t, H, door=rng.uniform(3.0, L - 3.0) if k == door_side else -1.0)
-    rd = rng.uniform(5.0, 6.5)                            # the rooms along the north side, maybe the west too
+    rd = min(rng.uniform(5.0, 6.5), 0.45 * d)             # the rooms along the north side, maybe the west too
     ruin_wall(-w / 2, d / 2 - rd, w / 2, d / 2 - rd, 0.9, H * 0.8, gaps=0.2, door=rng.uniform(2.5, w - 2.5))
     nroom = max(1, int(w / 6.0))
     for k in range(1, nroom):
@@ -200,7 +228,7 @@ def compound(X, Y, a, w, d):
 
 
 # ------------------------------------------------------------------ the Barracks and its tower
-BX, BY, BA = 0.42 / S, -0.52 / S, 0.04
+BX, BY, BA = 0.6 / S, -0.72 / S, 0.04
 PL.set(BX, BY, BA, gz(BX, BY))
 BW, BD = 46.0, 38.0
 for x0, y0, x1, y1 in ((-BW / 2, -BD / 2, BW / 2, -BD / 2), (BW / 2, -BD / 2, BW / 2, BD / 2), (BW / 2, BD / 2, -BW / 2, BD / 2), (-BW / 2, BD / 2, -BW / 2, -BD / 2)):
@@ -213,31 +241,32 @@ for k in range(1, 6):                                     # the rooms round the 
     ruin_wall(x, -BD / 2, x, -BD / 2 + 7.0, 0.9, 5.5, gaps=0.1)
 ruin_wall(-BW / 2, BD / 2 - 7.0, BW / 2, BD / 2 - 7.0, 1.0, 5.5, gaps=0.15)
 TX, TY = -BW / 2, -BD / 2                                 # the tall tower at the south-west corner
-K.box('basalt', TX - 3.6, TY - 3.6, TX + 3.6, TY + 3.6, -0.6, 19.5)
-for zc in (3.4, 6.6, 9.8, 13.0, 16.2):
-    K.band('lintel', [(TX - 3.6, TY - 3.6), (TX + 3.6, TY - 3.6), (TX + 3.6, TY + 3.6), (TX - 3.6, TY + 3.6)], zc, zc + 0.3, 0.12)
-    for nx, ny, x, y in ((0.0, -1.0, TX, TY - 3.6), (-1.0, 0.0, TX - 3.6, TY)):
-        K.opening('dark', x, y, zc + 0.8, 0.5, 1.4, nx, ny, 'round', 0.12)
-K.box('basalt', TX - 3.9, TY - 3.9, TX + 3.9, TY + 3.9, 19.5, 20.2)
-K.box('lintel', TX - 0.12, TY - 3.75, TX + 0.12, TY - 3.65, 17.0, 19.0)  # the cross on its face
-K.box('lintel', TX - 0.7, TY - 3.75, TX + 0.7, TY - 3.65, 18.1, 18.35)
-K.opening('dark', TX, TY - 3.6, 0.0, 1.6, 2.4, 0.0, -1.0, 'rect', 0.2)
+TW, THT = 5.0, 27.3                                      # drawn 1.4 times its size, so it reads as the landmark
+K.box('basalt', TX - TW, TY - TW, TX + TW, TY + TW, -0.6, THT)
+for zc in (4.8, 9.2, 13.7, 18.2, 22.7):
+    K.band('lintel', [(TX - TW, TY - TW), (TX + TW, TY - TW), (TX + TW, TY + TW), (TX - TW, TY + TW)], zc, zc + 0.42, 0.17)
+    for nx, ny, x, y in ((0.0, -1.0, TX, TY - TW), (-1.0, 0.0, TX - TW, TY)):
+        K.opening('dark', x, y, zc + 1.1, 0.7, 2.0, nx, ny, 'round', 0.15)
+K.box('basalt', TX - TW - 0.4, TY - TW - 0.4, TX + TW + 0.4, TY + TW + 0.4, THT, THT + 1.0)
+K.box('lintel', TX - 0.17, TY - TW - 0.2, TX + 0.17, TY - TW - 0.05, 23.8, 26.6)  # the cross on its face
+K.box('lintel', TX - 1.0, TY - TW - 0.2, TX + 1.0, TY - TW - 0.05, 25.3, 25.65)
+K.opening('dark', TX, TY - TW, 0.0, 2.2, 3.4, 0.0, -1.0, 'rect', 0.2)
 heap(BW / 2 - 6.0, -BD / 2 - 2.5, 4, 2.0)
 heap(-BW / 2 + 9.0, BD / 2 + 2.0, 4, 2.0)
 PL.set()
 TAKEN.append(rect(BX, BY, BW + 16.0, BD + 16.0, BA))
 
 # ------------------------------------------------------------------ the West Church and its row of arches
-CX, CY, CA = -0.72 / S, 0.08 / S, -0.03
+CX, CY, CA = -0.62 / S, -0.68 / S, -0.03
 PL.set(CX, CY, CA, gz(CX, CY))
-CW, CD = 30.0, 15.0
+CW, CD = 39.0, 19.5                                       # drawn 1.3 times its size
 for x0, y0, x1, y1 in ((-CW / 2, -CD / 2, CW / 2, -CD / 2), (CW / 2, -CD / 2, CW / 2, CD / 2), (CW / 2, CD / 2, -CW / 2, CD / 2), (-CW / 2, CD / 2, -CW / 2, -CD / 2)):
-    ruin_wall(x0, y0, x1, y1, 1.2, 3.2, gaps=0.1, door=7.5 if x0 == x1 == -CW / 2 else -1.0)
-for x in (-9.0, -3.0, 3.0, 9.0):
-    arch_x(x - 0.45, x + 0.45, 0.0, CD - 2.4, 5.0, rib=0.85)
+    ruin_wall(x0, y0, x1, y1, 1.5, 4.0, gaps=0.05, door=CD / 2 if x0 == x1 == -CW / 2 else -1.0)
+for x in (-11.7, -3.9, 3.9, 11.7):
+    arch_x(x - 0.6, x + 0.6, 0.0, CD - 3.1, 6.5, rib=1.1)
 for k in range(9):                                        # the apse, its wall low
     a0, a1 = math.pi * (k / 9 - 0.5), math.pi * ((k + 1) / 9 - 0.5)
-    r = 5.6
+    r = 7.3
     xa, ya, xb, yb = CW / 2 + r * math.cos(a0), r * math.sin(a0), CW / 2 + r * math.cos(a1), r * math.sin(a1)
     K.turned_box('basalt', (xa + xb) / 2, (ya + yb) / 2, math.hypot(xb - xa, yb - ya) + 0.3, 1.1, -0.6, rng.uniform(1.5, 3.0), math.atan2(yb - ya, xb - xa))
 heap(-4.0, -CD / 2 - 2.0, 4, 1.8)
@@ -245,7 +274,7 @@ PL.set()
 TAKEN.append(rect(CX, CY, CW + 22.0, CD + 16.0, CA))
 
 # ------------------------------------------------------------------ the Cathedral, its column stumps and apse
-DX, DY, DA = -0.08 / S, 0.42 / S, 0.06
+DX, DY, DA = -0.12 / S, 0.45 / S, 0.06
 PL.set(DX, DY, DA, gz(DX, DY))
 DW, DD = 38.0, 21.0
 for x0, y0, x1, y1 in ((-DW / 2, -DD / 2, DW / 2, -DD / 2), (DW / 2, -DD / 2, DW / 2, DD / 2), (DW / 2, DD / 2, -DW / 2, DD / 2), (-DW / 2, DD / 2, -DW / 2, -DD / 2)):
@@ -279,13 +308,16 @@ TAKEN.append(rect(RX, RY, 2 * RH + 14.0, 2 * RH + 14.0, 0.0))
 # ------------------------------------------------------------------ the house compounds, the town's lanes between them
 COMPOUNDS = []
 tries = 0
-while len(COMPOUNDS) < 95 and tries < 7000:
+while len(COMPOUNDS) < 150 and tries < 26000:          # the big compounds first, then smaller houses in the gaps
     tries += 1
     x, y = rng.uniform(-1.4, 1.4), rng.uniform(-1.4, 1.4)
-    w, d = rng.uniform(15.0, 30.0), rng.uniform(13.0, 24.0)
+    if tries < 14000:
+        w, d = rng.uniform(14.0, 26.0), rng.uniform(12.0, 22.0)
+    else:
+        w, d = rng.uniform(9.0, 14.0), rng.uniform(9.0, 13.0)
     a = 0.12 * nz(x, y, 1.5) + rng.uniform(-0.05, 0.05)
     X, Y = x / S, y / S
-    poly = rect(X, Y, w + rng.uniform(6.0, 12.0), d + rng.uniform(6.0, 12.0), a)
+    poly = rect(X, Y, w + rng.uniform(3.0, 6.0), d + rng.uniform(3.0, 6.0), a)
     if any(math.hypot(px * S, py * S) > 1.44 for px, py in rect(X, Y, w + 2.0, d + 2.0, a)):
         continue
     if not free(poly):
@@ -294,17 +326,11 @@ while len(COMPOUNDS) < 95 and tries < 7000:
     COMPOUNDS.append((X, Y, a, w, d))
 for X, Y, a, w, d in COMPOUNDS:
     compound(X, Y, a, w, d)
+    COURTS.append((X * S, Y * S, math.cos(a), math.sin(a), w / 2 * S, d / 2 * S))
+for X, Y, a, w, d in ((BX, BY, BA, BW, BD), (CX, CY, CA, CW, CD), (DX, DY, DA, DW, DD)):
+    COURTS.append((X * S, Y * S, math.cos(a), math.sin(a), w / 2 * S, d / 2 * S))
 print('JIMAL compounds', len(COMPOUNDS), 'tries', tries)
-
-
-def open_ground(x, y):
-    X, Y = x / S, y / S
-    if any(overlap(rect(X, Y, 3.0, 3.0, 0.0), q) for q in TAKEN if abs(q[0][0] - X) < 60.0 and abs(q[0][1] - Y) < 60.0):
-        return -1.0
-    return 0.1 + 0.3 * nz(x, y, 5.0, 3.3)
-
-
-grass_drifts(land, open_ground, size=0.02, cap=260, seed=33, colours=('#a39a6a', '#b0a473', '#968f62'))
+land.build()
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = [(BX - 30.0 + rng.uniform(-4.0, 4.0), BY - 25.0 + rng.uniform(-4.0, 4.0)) for k in range(4)]

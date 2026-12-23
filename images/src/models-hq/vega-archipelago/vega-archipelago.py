@@ -61,7 +61,7 @@ def profile(f, top):
     """The height (m) across a shore: the seabed shelving up to the waterline, the land rising to its top."""
     if f > -0.25:
         return ZW - 0.4 + (top + 0.4) * smooth((f + 0.25) / 0.75)
-    return ZW - 0.4 - smooth((-0.25 - f) / 0.4)
+    return ZW - 0.4 - 0.5 * smooth((-0.25 - f) / 0.4)
 
 
 def landness(x, y):
@@ -75,8 +75,11 @@ def rocky(x, y):
 def height(x, y):
     """The ground, metres: the islands and the seabed between; the land comes down to the turf top at the rim."""
     z = max([profile(main_f(x, y), main_top(x, y))] + [profile(isle_f(x, y, i), i[4]) for i in ISLES])
+    d = math.hypot(x, y)
     if z > 0.0:
-        z *= smooth((PL.reach - 1.0 - math.hypot(x, y)) / 6.0)
+        z *= smooth((PL.reach - 1.0 - d) / 6.0)
+    if z < ZW - 0.15:                               # the seabed comes up to just under the water at the rim, inside the turf's band
+        z = ZW - 0.15 - (ZW - 0.15 - z) * smooth((PL.reach - 0.5 - d) / 5.0)
     return z
 
 
@@ -147,7 +150,7 @@ class Sea:
 
 land = Land(base=lambda x, y: height(x / S, y / S) * S, grass=('#7c9f4c', '#729547'), earth='#7f7868')
 land.add(Sea(land))
-mountain(land, (-0.72, 0.8), radius=0.36, height=0.38, seed=29, snowline=1.3, ribs=6, rock=('#77736b', '#837e75'), scree='#8b877e')
+mountain(land, (-0.72, 0.8), radius=0.3, height=0.16, seed=29, snowline=1.3, ribs=3, rock=('#77736b', '#837e75'), scree='#8b877e')   # a broad low fell
 land.build()
 K = Kit(PL)
 
@@ -227,13 +230,13 @@ for bx in (-4.0, 17.5):
     K.opening('door', bx, by - 3.5, zb, 2.6, 2.0, 0.0, -1.0, 'rect', 0.2)
 
 # the houses and the barn
-for hx, hy, w, d, h, wall in ((-10.0, 8.0, 6.0, 4.5, 4.4, 'white'), (2.5, 9.5, 7.0, 5.0, 4.8, 'white'), (13.0, 10.0, 7.0, 5.0, 4.6, 'ochre'),
+for hx, hy, w, d, h, wall in ((-10.0, 8.0, 6.0, 4.5, 4.4, 'white'), (-2.5, 10.5, 7.0, 5.0, 4.8, 'white'), (13.0, 10.0, 7.0, 5.0, 4.6, 'ochre'),
                               (20.0, 9.0, 5.5, 4.5, 4.2, 'white')):
     z0 = gable(wall, 'roof', hx, hy, w, d, h)
     facade(hx, hy - d / 2, w, z0, h)
     K.chimney(hx + 0.22 * w, hy + 0.4, z0 + h + 0.25 * d, 2.2, 0.8, role='roof', cap='trim')
-zb = gable('barn', 'roof', 16.0, 16.5, 8.0, 6.0, 4.6)
-K.opening('door', 16.0, 13.5, zb, 2.8, 3.0, 0.0, -1.0, 'rect', 0.2)
+zb = gable('barn', 'roof', 15.5, 18.5, 7.0, 5.0, 4.4)
+K.opening('door', 15.5, 16.0, zb, 2.6, 2.8, 0.0, -1.0, 'rect', 0.2)
 
 # the white church: nave, chancel, the west tower and its spire
 CX, CY = 3.0, 16.5
@@ -248,7 +251,8 @@ K.box('trim', TX - 2.0, CY - 2.0, TX + 2.0, CY + 2.0, zt + 10.7, zt + 11.1)
 K.opening('glass', TX, CY - 1.8, zt + 8.2, 0.9, 1.5, 0.0, -1.0, 'round', 0.2)
 K.opening('glass', TX - 1.8, CY, zt + 8.2, 0.9, 1.5, -1.0, 0.0, 'round', 0.2)
 K.opening('door', TX - 1.8, CY, zt, 1.2, 2.4, -1.0, 0.0, 'round', 0.25)
-K.spire(TX, CY, zt + 11.1, 2.3, 6.5, ROOF, sides=8, finial='ball', finial_mat=WHITE, name='churchSpire')
+K.hip('roof', TX - 2.0, CY - 2.0, TX + 2.0, CY + 2.0, zt + 11.1, 6.5, over=0.15)                         # the spire, a square pyramid
+lathe('churchFinial', WHITE, [(0.0, 0.0), (0.3 * S, 0.15 * S), (0.3 * S, 0.4 * S), (0.0, 0.6 * S)], PL.p(TX, CY, zt + 17.5), segs=12, smooth=True)
 TAKEN.append((TX, CY, 2.6))
 land.occupy(TX * S, CY * S, 2.8 * S)
 SPOTS += [(TX - 3.2, CY - 0.6, gz(TX - 3.2, CY - 0.6))]
@@ -306,10 +310,11 @@ def eider(x, y, z, a, male):
 
 for k, (x, y) in enumerate(((-15.0, -11.0), (-12.0, -14.0), (-8.0, -14.5), (-4.8, -11.8), (-13.5, -7.6), (-9.5, -9.0), (-5.8, -8.2))):
     ridge = k % 3 != 1
-    z0 = gable('plank', 'oldroof', x, y, 2.6 if ridge else 2.1, 2.1 if ridge else 2.6, 1.25, ridge_x=ridge, rise=0.45, over=0.2)
-    y0 = y - (1.05 if ridge else 1.3)
-    K.opening('door', x - 0.3, y0, z0, 0.6, 0.75, 0.0, -1.0, 'rect', 0.2)
-    eider(x + 0.6, y0 - 0.55, gz(x + 0.6, y0 - 0.55), rng.uniform(-2.0, -1.0), False)
+    z0 = gable('plank', 'oldroof', x, y, 3.4 if ridge else 2.7, 2.7 if ridge else 3.4, 1.6, ridge_x=ridge, rise=0.45, over=0.25)
+    y0 = y - (1.35 if ridge else 1.7)
+    K.opening('door', x - 0.4, y0, z0, 0.8, 1.0, 0.0, -1.0, 'rect', 0.2)
+    eider(x + 0.7, y0 - 0.6, gz(x + 0.7, y0 - 0.6), rng.uniform(-2.0, -1.0), False)
+    eider(x - 0.9, y0 - 0.9, gz(x - 0.9, y0 - 0.9), rng.uniform(-2.0, -1.0), k % 2 == 0)
 SPOTS += [(-11.0, -11.8, gz(-11.0, -11.8))]
 
 
@@ -359,10 +364,10 @@ SPOTS += [(15.2, -16.4, gz(15.2, -16.4))]
 
 # ------------------------------------------------------------------ rafts of eiders in the sounds
 BOATS = [(NBX, NBY, 6.0), (13.6, QY - 2.5, 3.0)]
-for rx, ry, n in ((-5.0, -2.5, 6), (-3.0, -22.0, 9), (21.5, -11.0, 7), (-18.0, -19.0, 8), (8.0, -24.5, 6)):
+for rx, ry, n in ((-1.5, -2.5, 6), (-4.0, -19.5, 6)):                    # two tight rafts off the eider islet
     placed, tries = 0, 0
     while placed < n and tries < 40 * n:
-        x, y = rx + rng.gauss(0.0, 1.6), ry + rng.gauss(0.0, 1.3)
+        x, y = rx + rng.gauss(0.0, 0.9), ry + rng.gauss(0.0, 0.7)
         tries += 1
         if landness(x, y) < -0.15 and PL.r(x, y) < PL.reach - 1.5 and all(math.hypot(x - bx, y - by) > br for bx, by, br in BOATS):
             eider(x, y, ZW - 0.12, rng.uniform(0.0, 2 * math.pi), rng.random() < 0.55)

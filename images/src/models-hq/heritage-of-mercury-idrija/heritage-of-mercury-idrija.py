@@ -42,7 +42,7 @@ def lane_d(xm, ym):
 
 
 def gm(xm, ym):
-    rise = sst(-30.0, -14.5, ym)                     # flat by the river, so it cuts no tall bank; the slope above it
+    rise = sst(-26.0, -14.5, ym)                     # flat by the river, so it cuts no tall bank; the slope above it
     base = 0.3 + 6.2 * rise + 5.0 * sst(28.0, 50.0, ym) + (0.08 + 0.42 * rise) * mnoise.noise(Vector((xm * 0.06, ym * 0.06, 0.3)))
     e = max(TX0 - xm, xm - TX1, TY0 - ym, ym - TY1, 0.0)
     return HT + (base - HT) * sst(0.0, 8.0, e)
@@ -75,7 +75,7 @@ class Paving:
 
 land = Land(base=lambda x, y: gm(x / S + PL.ox, y / S + PL.oy) * S, grass=('#6a9741', '#86a853'))
 land.add(Paving(land))
-meander_river(land, [PL.xy(-75.0, -44.0), PL.xy(-30.0, -42.0), PL.xy(-12.0, -51.0), PL.xy(8.0, -45.0), PL.xy(28.0, -43.0), PL.xy(75.0, -45.0)],
+meander_river(land, [PL.xy(-75.0, -46.0), PL.xy(-30.0, -44.5), PL.xy(-12.0, -51.0), PL.xy(8.0, -45.5), PL.xy(28.0, -44.5), PL.xy(75.0, -46.0)],
               width=0.15, depth=0.025, level=-0.006, wiggle=0.8, seed=1490,
               bar='pebble', reeds=40, riffles=2, colour='#4a857c')
 land.build()
