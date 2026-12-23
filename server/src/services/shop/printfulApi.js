@@ -25,8 +25,10 @@ export class PrintfulError extends Error {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Retry-After in ms: Printful sends seconds; none at all means one short wait
+// Retry-After in ms: Printful sends seconds; none at all means one short wait (a missing header
+// is null, which Number() reads as 0: asked again at once, until audit 3, 23 Dec 2026)
 const retryAfterMs = (header) => {
+  if (header == null || String(header).trim() === '') return 1000;
   const seconds = Number(header);
   return Number.isFinite(seconds) && seconds >= 0 ? Math.round(seconds * 1000) : 1000;
 };

@@ -230,6 +230,14 @@ describe('AccountProfileSection', () => {
     expect(side.lastElementChild).toBe(ticket);
     expect(document.querySelector('[data-profile-photo]').parentElement).toBe(side.parentElement);
   });
+
+  // 23 Dec 2026, the user's wish: "Dont want the border around the account photo"
+  it('shows the photo with no frame round it', () => {
+    open({ name: 'Sam', email: 's@example.com', emailVerified: true, image: 'avatars/sam.webp' });
+    const frame = document.querySelector('[data-profile-photo-frame]');
+    expect(frame.querySelector('img')).toBeTruthy();
+    expect(frame.className).not.toMatch(/\bborder|\bbg-photo-white|\bring-|\bp-\d/);
+  });
 });
 
 describe('AccountReferralSection', () => {

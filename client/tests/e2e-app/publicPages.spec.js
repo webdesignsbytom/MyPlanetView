@@ -458,7 +458,8 @@ test.describe('Public pages', () => {
     await expect(hero.locator('[data-countries-print] img')).toHaveCount(3);
     await expect(hero.locator('[data-countries-postmark]')).toHaveCount(3);
     // Egypt's and Japan's country stamps, for Giza and Tokyo (22 Dec 2026, the user's wish)
-    for (const code of ['EG', 'JP']) await expect(hero.locator(`[data-countries-stamp="${code}"]`)).toBeVisible();
+    // and Bangladesh's Dhaka for Paharpur since 23 Dec 2026
+    for (const code of ['EG', 'BD', 'JP']) await expect(hero.locator(`[data-countries-stamp="${code}"]`)).toBeVisible();
     // "All aboard" only where the prints are in a row (20 Dec 2026, the user's wish)
     const train = hero.locator('[data-countries-postmark="train"]');
     if (page.viewportSize().width < 640) await expect(train).toBeHidden();

@@ -21,8 +21,8 @@ setup(base=False)
 PL = Plan(0.0096, origin=(66.0, 20.0))
 S = PL.S
 rng = random.Random(1238)
-ZP = 30.0                                    # the hilltop inside the walls
-ZG = 38.0                                    # the Generalife's hilltop, higher, behind
+ZP = 34.0                                    # the hilltop inside the walls
+ZG = 41.0                                    # the Generalife's hilltop, higher, behind
 # The line of the walls round the hilltop (x metres to the west, y to the south), from the Alcazaba's point.
 OUTLINE = [(200.0, 0.0), (185.0, -28.0), (150.0, -44.0), (105.0, -54.0), (60.0, -58.0), (15.0, -53.0), (-30.0, -52.0), (-52.0, -44.0),
            (-64.0, -18.0), (-62.0, 14.0), (-50.0, 40.0), (-20.0, 54.0), (20.0, 58.0), (75.0, 56.0), (125.0, 46.0), (168.0, 30.0)]
@@ -87,7 +87,7 @@ def site(x, y):
         z = ZP + 0.3 * rough
     else:
         g = gen_r(x, y)
-        z = max(ZP * (1.0 - smooth(d / 80.0)) + 2.5 * rough * smooth(d / 8.0),
+        z = max(ZP * (1.0 - smooth(d / 62.0)) + 2.5 * rough * smooth(d / 8.0),
                 ZG * (1.0 - smooth((g - 24.0) / 48.0)) + 2.0 * rough * smooth((g - 26.0) / 8.0))
     if z > 1.0:
         z = 1.0 + (z - 1.0) * (0.12 + 0.88 * smooth((PL.reach - PL.r(x, y)) / min(45.0, 10.0 + 0.35 * z)))
@@ -101,9 +101,9 @@ def ground(x, y):
 def wooded(x, y, z, d):
     """Whether the Alhambra woods grow at (x, y): in groves with gaps between, on the slopes just below the walls, not on
     the Generalife's hilltop or across the cypress walk."""
-    if d < 5.0 or d > 46.0 or z < 2.0 or gen_r(x, y) < 31.0 or (abs(x - AVE_X) < 6.0 and y > 58.0):
+    if d < 4.0 or d > 80.0 or z < 1.2 or gen_r(x, y) < 31.0 or (abs(x - AVE_X) < 6.0 and y > 58.0):
         return False
-    return vnoise(x / 24.0 + 3.0, y / 24.0) > 0.5
+    return vnoise(x / 24.0 + 3.0, y / 24.0) > 0.34
 
 
 def paint(x, y):
@@ -113,7 +113,7 @@ def paint(x, y):
     avenue = (1.0 - smooth((abs(x - AVE_X) - 1.6) / 0.6)) * smooth((y - 63.0) / 1.0) * smooth((GY - 10.0 - y) / 1.0)
     top = max(1.0 - smooth((d + 0.5) / 1.0), 1.0 - smooth((gen_r(x, y) - 24.0) / 2.0), avenue)
     wood = 1.0 if wooded(x, y, z, d) else 0.0
-    scrub = smooth((d - 2.0) / 4.0) * (1.0 - wood) * (1.0 - top) * (0.35 + 0.65 * vnoise(x / 30.0 + 7.0, y / 30.0))
+    scrub = smooth((d - 2.0) / 4.0) * (1.0 - wood) * (1.0 - top) * (0.25 + 0.6 * vnoise(x / 30.0 + 7.0, y / 30.0))
     return top * (1.0 - garden), garden, wood, scrub
 
 
@@ -181,8 +181,8 @@ def ground_mat():
     mix_in(mat, attribute(mat, 'garden'), '#5d7a37')
     mix_in(mat, attribute(mat, 'wood'), '#4b5a2e')
     scrub = attribute(mat, 'scrub')
-    mix_in(mat, scrub, '#8d8b64')
-    mix_in(mat, times(mat, scrub, ranged(mat, noise(mat, 25.0, 1.0, 4.0), 0.48, 0.62, 0.7)), '#76794f')
+    mix_in(mat, scrub, '#83845a')
+    mix_in(mat, times(mat, scrub, ranged(mat, noise(mat, 25.0, 1.0, 4.0), 0.48, 0.62, 0.7)), '#6f7448')
     return cavity(mat, 0.02, 0.6)
 
 
@@ -643,19 +643,19 @@ for gx in range(-n, n + 1):
             a = rng.uniform(0.0, 2 * math.pi)
             CROWNS[tone].append((PL.p(x + 0.55 * r * math.cos(a), y + 0.55 * r * math.sin(a), zt - 0.3 * r), 0.65 * r * S, 0.8))
 tries = 0
-while tries < 700:
+while tries < 600:
     tries += 1
     x, y = rng.uniform(-PL.reach, PL.reach) + PL.ox, rng.uniform(-PL.reach, PL.reach) + PL.oy
-    if PL.r(x, y) > PL.reach - 4.0 or taken(x, y, 3.0) or (abs(x - AVE_X) < 5.0 and y > 58.0):
+    if PL.r(x, y) > PL.reach - 6.5 or taken(x, y, 4.0) or (abs(x - AVE_X) < 5.0 and y > 58.0):
         continue
     z, d = site(x, y)
     if d < 6.0 or gen_r(x, y) < 30.0 or wooded(x, y, z, d) or vnoise(x / 9.0 + 5.0, y / 9.0) < 0.45:
         continue
     tone = rng.randrange(4)
-    j = rng.randint(3, 5)
+    j = rng.randint(5, 8)
     while j > 0:
-        r = rng.uniform(0.8, 1.5)
-        u, v = x + rng.uniform(-2.2, 2.2), y + rng.uniform(-2.2, 2.2)
+        r = rng.uniform(1.4, 2.4)
+        u, v = x + rng.uniform(-3.5, 3.5), y + rng.uniform(-3.5, 3.5)
         CROWNS[tone].append((PL.p(u, v, ground(u, v) + 0.5 * r), r * S, 0.75))
         j -= 1
 for x, y, z, h in CYPRESS:

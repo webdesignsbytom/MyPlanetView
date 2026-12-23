@@ -69,7 +69,14 @@ test('the guess game’s photo and a shared slideshow’s cover are framed in wh
   await expectWhiteFrames(page.locator('[data-show-cover]'));
 });
 
-test('the account page’s profile photo is framed in white', async ({ page }) => {
+// 23 Dec 2026, the user's wish: "Dont want the border around the account photo"
+test('the account page’s profile photo has no frame', async ({ page }) => {
   await page.goto('/account');
-  await expectWhiteFrames(page.locator('[data-profile-photo-frame]'));
+  const frame = page.locator('[data-profile-photo-frame]');
+  await expect(frame).toBeVisible({ timeout: 30_000 });
+  await expect(frame).toHaveCSS('border-top-width', '0px');
+  await expect(frame).toHaveCSS('border-left-width', '0px');
+  // Nothing round the picture: the picture's own box fills the frame's
+  const [outer, inner] = await frame.evaluate((el) => [el.getBoundingClientRect(), el.firstElementChild.getBoundingClientRect()].map((r) => [r.width, r.height]));
+  expect(inner).toEqual(outer);
 });

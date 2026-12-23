@@ -38,9 +38,9 @@ const EGYPT_STAMP = 'absolute bottom-[-3%] left-0 block h-auto w-[27%] sm:bottom
 // from sm higher, on Tokyo's frame and the paper, as over the night street it didn't read; "Air mail"
 // blue, so no two postmarks share an ink; and Bangladesh's Dhaka, a rectangle in orange, for
 // Paharpur: on a phone on the paper under it, from sm over its top right corner
-const NEXT_MARK = 'absolute right-0 top-[8%] block h-auto w-[30%] rotate-[6deg] sm:right-[4%] sm:top-[1%] sm:w-[21%]';
+const NEXT_MARK = 'absolute right-0 top-[8%] block h-auto w-[30%] rotate-[6deg] sm:right-[4%] sm:top-[-7%] sm:w-[21%]';
 const DHAKA = { ...cityStampsFor('BD')[0], shape: 'rectangle' };
-const BANGLADESH_STAMP = 'absolute right-[2%] top-[57%] block h-auto w-[30%] sm:left-[55%] sm:right-auto sm:top-[2%] sm:w-[13%]';
+const BANGLADESH_STAMP = 'absolute right-[2%] top-[57%] block h-auto w-[30%] sm:left-[57%] sm:right-auto sm:top-[1%] sm:w-[13%]';
 const AIR_MAIL = 'absolute left-[14%] top-[-5%] block h-auto w-[17%] -rotate-12 sm:left-[16%] sm:top-[3%] sm:w-[9%]';
 const JAPAN_STAMP = 'absolute bottom-[-2%] right-0 block h-auto w-[27%] sm:bottom-[-2%] sm:right-[1%] sm:w-[17%]';
 // "All aboard" with a train, under Paharpur's print (20 Dec 2026, the user's wish), only where the

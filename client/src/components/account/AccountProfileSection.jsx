@@ -83,11 +83,11 @@ function AccountProfileSection() {
   return (
     <div className='grid gap-6'>
       <div className='grid gap-6 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-8'>
-        {/* The photo, as a passport's: a print in the site's white photo frame (21 Dec 2026, the
-            user's wish: every photo's frame white; it was gold-edged), its buttons and note beside
-            it on a phone and under it from sm */}
+        {/* The photo, as a passport's, with no frame (23 Dec 2026, the user's wish: "Dont want the
+            border around the account photo"; it was white, before that gold-edged), its buttons and
+            note beside it on a phone and under it from sm */}
         <div className='grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-4 sm:grid-cols-1 sm:items-start' data-profile-photo=''>
-          <div className='border-4 border-photo-white bg-photo-white shadow-[0_6px_16px_var(--atlas-shadow)]' data-profile-photo-frame=''>
+          <div className='shadow-[0_6px_16px_var(--atlas-shadow)]' data-profile-photo-frame=''>
             <div className='grid aspect-[3/4] place-items-center overflow-hidden bg-atlas-field'>
               {user?.image ? (
                 <AppImage

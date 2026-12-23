@@ -18,7 +18,7 @@ from parts import *
 from mathutils import noise as mnoise
 
 setup(base=False)
-PL = Plan(0.0142, origin=(-4.0, 2.0))
+PL = Plan(0.0155, origin=(2.0, 4.0))
 S = PL.S
 rng = random.Random(1409)                      # about when the island castle was finished
 ZP = 2.5                                       # the island's level over the lake
@@ -33,16 +33,17 @@ class Raised(Plan):
 
 PR = Raised(S, origin=(PL.ox, PL.oy))
 
-ISLE = [(-50.0, -70.0), (-20.0, -75.0), (20.0, -73.0), (52.0, -70.0), (60.0, -40.0), (58.0, 0.0), (56.0, 26.0), (52.0, 44.0), (44.0, 74.0),
-        (10.0, 82.0), (-20.0, 80.0), (-30.0, 60.0), (-32.0, 30.0), (-46.0, 10.0), (-52.0, -20.0), (-56.0, -50.0)]   # the castle island's shore
-ISLET = (-78.0, -12.0, 7.0)                    # the reedy islet the footbridges cross: x, y, radius
+ISLE = [(-47.0, -69.0), (-20.0, -71.0), (20.0, -70.0), (47.0, -69.0), (56.0, -56.0), (56.0, -20.0), (54.0, 10.0), (50.0, 30.0), (44.0, 56.0),
+        (34.0, 78.0), (8.0, 80.0), (-18.0, 78.0), (-26.0, 60.0), (-26.0, 32.0), (-40.0, 14.0), (-48.0, -10.0), (-52.0, -40.0)]   # the castle island's shore
+ISLET = (-62.0, -12.0, 5.0)                    # the reedy islet the footbridges cross: x, y, radius
 ISLET_TOP = 1.5
+WOODED = (66.0, 52.0, 8.0)                     # a wooded islet out in the lake: x, y, radius
 BAILEY = [(-40.0, -60.0), (44.0, -60.0), (44.0, 16.0), (-34.0, 16.0)]   # the outer bailey's walls, their outer faces, anticlockwise
 T = 2.6                                        # the curtain walls' thickness
 MOAT = (16.6, 27.6)                            # the moat between the bailey and the palace's islet
 COURT = (-6.0, 40.0, 14.0, 58.0)               # the palace's courtyard
-PATHS = [[(-101.0, -12.0), (-50.0, -12.0), (-42.0, -20.0)], [(-31.0, -20.0), (-14.0, -8.0), (4.0, 4.0), (4.0, 13.0)], [(-14.0, -8.0), (6.0, -30.0), (20.0, -40.0)]]
-BRIDGES = [(-74.0, -47.0), (-101.0, -82.0)]    # the footbridges along y = -12: x from, x to
+PATHS = [[(-90.0, -12.0), (-48.0, -12.0), (-42.0, -20.0)], [(-31.0, -20.0), (-14.0, -8.0), (4.0, 4.0), (4.0, 13.0)], [(-14.0, -8.0), (6.0, -30.0), (20.0, -40.0)]]
+BRIDGES = [(-58.0, -45.0), (-80.0, -66.0)]    # the footbridges along y = -12: x from, x to
 DECK = 1.8                                     # their decks over the lake
 WELL = (-6.0, -14.0)
 
@@ -102,7 +103,7 @@ def tiles(name, base, dark):
     """Clay tiles in courses, weathered darker in patches."""
     mat = material(name, base, 0.75, vary=dark, vary_scale=60, bump=0.2, bump_scale=300)
     mix_in(mat, ranged(mat, noise(mat, 4.0), 0.52, 0.72, 0.45), dark)
-    return banded(mat, 'Z', 0.314 / (0.42 * S), strength=0.18)
+    return banded(mat, 'Z', 0.314 / (0.42 * S), strength=0.35)
 
 
 M['tkBrick'] = brick('tkBrick', '#934530', '#7c3828', '#a65a3d')
@@ -164,13 +165,14 @@ def poly_d(x, y, pts):
 
 
 def shores(x, y):
-    """Signed distances to the shores of the island, the islet and the lakeshore (negative on land)."""
+    """Signed distances to the shores of the island, the islets and the lakeshore (negative on land)."""
     isle = poly_d(x, y, ISLE) + 2.5 * nz2(x, y, 0.06, 1.0) + 1.2 * nz2(x, y, 0.18, 2.0)
     islet = math.hypot(x - ISLET[0], y - ISLET[1]) - ISLET[2] - 1.5 * nz2(x, y, 0.2, 3.0)
-    a = (math.degrees(math.atan2(y - PL.oy, x - PL.ox)) % 360.0 - 148.0) / 84.0      # the lakeshore: a crescent along the rim in the west
-    w = 16.0 * math.sin(math.pi * min(1.0, max(0.0, a)))
+    a = (math.degrees(math.atan2(y - PL.oy, x - PL.ox)) % 360.0 - 90.0) / 160.0      # the lakeshore: a crescent along the rim from the north round to the south-west
+    w = 24.0 * math.sin(math.pi * min(1.0, max(0.0, a)))
     main = PL.reach + 1.0 - w * (1.0 + 0.2 * nz2(x, y, 0.05, 4.0)) - PL.r(x, y)
-    return isle, islet, main
+    wooded = math.hypot(x - WOODED[0], y - WOODED[1]) - WOODED[2] - 1.8 * nz2(x, y, 0.15, 5.0)
+    return isle, islet, main, wooded
 
 
 def shore_d(x, y):
@@ -185,8 +187,8 @@ def bank(d, top):
 def height(x, y):
     if MOAT[0] < y < MOAT[1] and x > -60.0:
         return 0.0
-    isle, islet, main = shores(x, y)
-    return max(bank(isle, ZP), bank(islet, ISLET_TOP), bank(main, ZP))
+    isle, islet, main, wooded = shores(x, y)
+    return max(bank(isle, ZP), bank(islet, ISLET_TOP), bank(main, ZP), bank(wooded, 1.8))
 
 
 def world_h(x, y):
@@ -509,7 +511,7 @@ def sheer_band(F, L, B, D, key, drop):
                       D * (1.0 + 0.35 * (i / 14) ** 3) - drop) for i in range(15)], 0.1, 0.1, 6)
 
 
-for k, (x, y, hd) in enumerate(((-18.0, -90.0, 0.25), (64.0, -52.0, 2.0), (80.0, -2.0, 1.45))):
+for k, (x, y, hd) in enumerate(((-6.0, -80.0, 0.25), (64.0, -52.0, 2.0), (80.0, -2.0, 1.45))):
     F = Frame(x, y, hd, -0.45)
     hull(f'tkYacht{k}', F, 9.0, 3.0, 1.1, 'tkHullWhite')
     sheer_band(F, 9.0, 3.0, 1.1, 'tkHullBlue', 0.3)
@@ -518,7 +520,7 @@ for k, (x, y, hd) in enumerate(((-18.0, -90.0, 0.25), (64.0, -52.0, 2.0), (80.0,
     F.limb('tkSpar', [(3.7, 0.0, 2.1), (3.7 + 4.6 * math.cos(b), 4.6 * math.sin(b), 2.1)], 0.08, 0.08, 6)
     sail(F, [(3.75, 0.0, 2.2), (3.75, 0.0, 13.0), (3.7 + 4.5 * math.cos(b), 4.5 * math.sin(b), 2.2)])          # the mainsail
     sail(F, [(0.3, 0.0, 1.5), (3.4, 0.0, 12.0), (3.0, math.copysign(1.4, b), 1.7)])                          # the jib
-for k, (x, y, hd) in enumerate(((24.0, -86.0, 2.6), (-36.0, -84.0, 0.9), (-66.0, -44.0, 1.9), (70.0, 40.0, 4.0))):
+for k, (x, y, hd) in enumerate(((22.0, -80.0, 2.6), (-26.0, -79.0, 0.9), (-58.0, -40.0, 1.9), (74.0, 22.0, 4.0))):
     F = Frame(x, y, hd, -0.25)
     hull(f'tkRowing{k}', F, 4.2, 1.5, 0.6, ('tkHullWhite', 'tkHullBlue', 'tkHullWood')[k % 3], open_=True)
     F.limb('tkDeck', [(1.9, -0.6, 0.38), (1.9, 0.6, 0.38)], 0.12, 0.12, 4)                     # the thwart
@@ -533,9 +535,11 @@ def tree_ok(x, y, cr):
     bridge's landing, or on the island behind the castle or to its east, clear of the walls and the moat."""
     if PL.r(x, y) > PL.reach - cr - 2.0:
         return False
-    isle, islet, main = shores(x, y)
+    isle, islet, main, wooded = shores(x, y)
     if main < -3.0:
         return abs(y + 12.0) > cr + 6.0
+    if wooded < -2.0:
+        return True
     if isle > -3.0 or MOAT[0] - cr < y < MOAT[1] + cr or poly_d(x, y, BAILEY) < cr + 4.0:
         return False
     if -22.0 - cr < x < 30.0 + cr and 26.0 < y < 74.0 + cr:
@@ -559,7 +563,7 @@ def plant(tx, ty, cr, key):
 
 GROUPS = []
 for _ in range(5000):
-    if len(GROUPS) == 16:
+    if len(GROUPS) == 22:
         break
     cx, cy, ra = rng.uniform(-PL.reach, PL.reach) + PL.ox, rng.uniform(-PL.reach, PL.reach) + PL.oy, rng.uniform(5.0, 9.0)
     if tree_ok(cx, cy, 3.0) and all(math.hypot(cx - a, cy - b) > ra + rb + 3.0 for a, b, rb in GROUPS):
@@ -579,20 +583,35 @@ for key, blobs in CROWNS.items():
 
 # ------------------------------------------------------------------ reed beds along the shores
 REEDS = {'tkReed': [], 'tkReedDry': []}
-for _ in range(14000):
-    if len(REEDS['tkReed']) + len(REEDS['tkReedDry']) >= 700:
+
+
+def reedy(x, y):
+    """Whether reeds may grow at (x, y): in the shallows by a shore, clear of the bridges, the moat and the rim."""
+    if PL.r(x, y) > PL.reach - 6.0 or (x < -40.0 and abs(y + 12.0) < 3.5) or (x > -58.0 and MOAT[0] - 4.0 < y < MOAT[1] + 4.0):
+        return False
+    return -0.6 < shore_d(x, y) < 3.8
+
+
+beds = 0
+for _ in range(9000):                                                   # in beds: clumps of reeds along stretches of shore
+    if beds == 55:
         break
-    x, y = rng.uniform(-PL.reach, PL.reach) + PL.ox, rng.uniform(-PL.reach, PL.reach) + PL.oy
-    if PL.r(x, y) > PL.reach - 2.5 or (x < -45.0 and abs(y + 12.0) < 3.5) or (x > -58.0 and MOAT[0] - 4.0 < y < MOAT[1] + 4.0):
+    cx, cy = rng.uniform(-PL.reach, PL.reach) + PL.ox, rng.uniform(-PL.reach, PL.reach) + PL.oy
+    if not reedy(cx, cy) or nz2(cx, cy, 0.045, 7.0) < -0.05:
         continue
-    if -0.6 < shore_d(x, y) < 3.8 and nz2(x, y, 0.045, 7.0) > -0.05:
-        REEDS['tkReedDry' if rng.random() < 0.35 else 'tkReed'].append((PL.p(x, y, rng.uniform(0.6, 1.1)), rng.uniform(0.45, 0.7) * S, rng.uniform(2.2, 3.0)))
+    beds += 1
+    dry = 0.8 if rng.random() < 0.35 else 0.2                          # how many of the bed's reeds are last year's, dry
+    for _ in range(16):
+        a, dd = rng.uniform(0.0, 2 * math.pi), 2.6 * math.sqrt(rng.random())
+        x, y = cx + dd * math.cos(a), cy + dd * math.sin(a)
+        if reedy(x, y):
+            REEDS['tkReedDry' if rng.random() < dry else 'tkReed'].append((PL.p(x, y, rng.uniform(0.6, 1.1)), rng.uniform(0.45, 0.7) * S, rng.uniform(2.2, 3.0)))
 for key, blobs in REEDS.items():
     blob_cloud(key + 'Beds', M[key], blobs, subdivisions=1)
 
 # ------------------------------------------------------------------ visitors on the bridges, in the bailey, in the palace's courtyard
-spots = [(rng.uniform(-72.0, -50.0), rng.uniform(-12.6, -11.4), zb) for _ in range(5)]
-spots += [(rng.uniform(-99.0, -84.0), rng.uniform(-12.6, -11.4), zb) for _ in range(2)]
+spots = [(rng.uniform(-57.0, -47.0), rng.uniform(-12.6, -11.4), zb) for _ in range(3)]
+spots += [(rng.uniform(-79.0, -68.0), rng.uniform(-12.6, -11.4), zb) for _ in range(3)]
 spots += [(rng.uniform(-50.0, -44.0), rng.uniform(-18.0, -12.0)) for _ in range(3)]
 spots += [(rng.uniform(-28.0, 28.0), rng.uniform(-45.0, 8.0)) for _ in range(20)]
 spots += [(rng.uniform(-2.0, 10.0), rng.uniform(44.0, 54.0)) for _ in range(5)]
