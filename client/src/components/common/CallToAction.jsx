@@ -45,8 +45,11 @@ export const CTA_KICKER = 'Your travel map';
  * FAQ, the country guides and their index, the month pages, the daily landmark, a trip's page), the
  * Pricing page's (Ha Long Bay) and About's banner to the plans (`name` 'about-plans', its marks
  * `data-about-plans…`; the airport).
+ * `photoFitsWords`: from lg the photo is cropped to the words' height instead of setting the
+ * banner's own, so a tall photo leaves no empty room under the buttons (24 Dec 2026, the user's
+ * report on the home page's "Your map is free"; `data-photo-fits`).
  */
-function CallToAction({ headingId, kicker = CTA_KICKER, title, text, link, secondLink = null, picture = null, name = 'call-to-action' }) {
+function CallToAction({ headingId, kicker = CTA_KICKER, title, text, link, secondLink = null, picture = null, name = 'call-to-action', photoFitsWords = false }) {
   const photo = picture || backToMapPicture();
   return (
     <section
@@ -90,7 +93,11 @@ function CallToAction({ headingId, kicker = CTA_KICKER, title, text, link, secon
       >
         <span className={`${NOTCH} -bottom-2.5 -left-2.5`} />
         <span className={`${NOTCH} -bottom-2.5 -right-2.5 lg:-left-2.5 lg:-top-2.5 lg:bottom-auto lg:right-auto`} />
-        <picture {...{ [`data-${name}-photo`]: photo.key || '' }} className='block aspect-[2/1] bg-atlas-deep lg:aspect-auto'>
+        <picture
+          {...{ [`data-${name}-photo`]: photo.key || '' }}
+          data-photo-fits={photoFitsWords || undefined}
+          className={`block aspect-[2/1] bg-atlas-deep lg:aspect-auto ${photoFitsWords ? 'lg:relative' : ''}`}
+        >
           <source type='image/avif' srcSet={photo.avif} sizes={PHOTO_SIZES} />
           <img
             src={photo.src}
@@ -99,7 +106,7 @@ function CallToAction({ headingId, kicker = CTA_KICKER, title, text, link, secon
             alt=''
             loading='lazy'
             decoding='async'
-            className='block size-full object-cover'
+            className={`block size-full object-cover ${photoFitsWords ? 'lg:absolute lg:inset-0' : ''}`}
             style={photo.position ? { objectPosition: photo.position } : undefined}
           />
         </picture>

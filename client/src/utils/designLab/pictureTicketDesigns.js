@@ -9,6 +9,8 @@ import { canvasPng, drawMap, fittedText, loadFonts, CARD_MAP_LOOK, MAP_TOP, MAP_
 import { arcText, drawCover, HAND, loadImage, messageLayout } from '@/utils/postcards/drawPostcard';
 import { postcardArt } from '@/utils/postcards/postcardArt';
 import { recapCardOptions } from '@/utils/recap/recap';
+import { drawPictureCover, VIDEO_LAYOUT } from '@/utils/travelVideos/videoDrawing';
+import { panAndZoom } from '@/utils/travelVideos/drawSlideshow';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
 
@@ -263,7 +265,8 @@ function storyCanvas() {
 
 const mapNumbers = (map) => {
   const n = map.stats.countries;
-  const share = Math.max(1, Math.round((n / map.stats.countriesInWorld) * 100));
+  const exact = (n / map.stats.countriesInWorld) * 100;
+  const share = exact < 10 ? Math.round(exact * 10) / 10 : Math.round(exact);
   return { n, share, items: [{ value: n, label: n === 1 ? 'Country' : 'Countries' }, { value: map.stats.continents, label: 'Continents' }, { value: `${share}%`, label: 'Of the world' }] };
 };
 const mapCodes = (map) => map.visits.map((v) => v.countryCode);
@@ -334,6 +337,70 @@ export async function drawTicketDesktopWallpaper(look, map) {
   stubStats(ctx, { cx: scx, top: sTop, bottom: y + th - 150, width: stubW - 80, items, c });
   P.barcode(ctx, px + 60, y + th - 128, stubW - 120, 44, 9, c.strip);
   say(ctx, DISPLAY_BUSINESS_URL, { x: scx, y: y + th - 48, width: stubW - 70, max: 20, colour: L.muted, spacing: 2 });
+  return canvasPng(canvas);
+}
+
+// ── The map poster ──────────────────────────────────────────────────────────
+
+/**
+ * The map poster (24 Dec 2026, the user's wish: "remake the posters as well") on a landscape
+ * ticket, the map on its face (in a map style's colours with `mapStyle`, ticketCards.js
+ * MAP_STYLES) and on its stub the numbers and (`names`) the countries' names. Laid out at 1,414 ×
+ * 1,000 and drawn `width` wide (a print's 300 dpi), so every size keeps its look.
+ */
+export async function drawTicketPoster(look, map, { width = 1414, names = true, mapStyle = null, subtitle = '' } = {}) {
+  await ready();
+  const W = 1414;
+  const H = 1000;
+  const scale = width / W;
+  const { canvas, ctx } = canvasOf(Math.round(W * scale), Math.round(H * scale));
+  ctx.scale(scale, scale);
+  const c = lookOf(look);
+  const { L } = c;
+  const { n, items } = mapNumbers(map);
+  backdrop(ctx, W, H, L);
+  const x = 70;
+  const y = 70;
+  const w = W - 140;
+  const h = H - 140;
+  const stubW = 360;
+  const px = x + w - stubW;
+  sideTicket(ctx, { x, y, w, h, px, L });
+  // The face: the barcode, the name, the world
+  const fcx = (x + px) / 2;
+  P.barcode(ctx, x + 56, y + 50, 230, 34, 5, c.strip);
+  const ky = y + 122;
+  say(ctx, 'My travel map', { x: fcx, y: ky, width: px - x - 200, max: 24, colour: L.sub, spacing: 7 });
+  say(ctx, map.name, { x: fcx, y: ky + 80, width: px - x - 120, max: 76, min: 40, colour: L.ink });
+  say(ctx, subtitle, { x: fcx, y: ky + 128, width: px - x - 160, max: 30, colour: L.sub, weight: 'italic 400' });
+  const mapTop = ky + 160;
+  P.openWorld(ctx, { x: x + 44, y: mapTop, width: px - x - 88, height: y + h - 44 - mapTop }, { highlight: mapCodes(map), splitUk: Boolean(map.splitUk) }, c.cream, mapStyle);
+  // The stub: the numbers (or, with the names, the count over the countries' names), the barcode
+  // and the site
+  const scx = px + stubW / 2;
+  let sTop = y + 44;
+  if (c.window) {
+    say(ctx, 'Admit one', { x: scx, y: y + 80, width: stubW - 80, max: 26, colour: L.sub, spacing: 8 });
+    sTop = y + 100;
+  }
+  if (!names) stubStats(ctx, { cx: scx, top: sTop, bottom: y + h - 150, width: stubW - 80, items, c, figure: 80 });
+  else {
+    say(ctx, String(n), { x: scx, y: sTop + 74, width: stubW - 80, max: 80, colour: L.ink });
+    say(ctx, n === 1 ? 'Country' : 'Countries', { x: scx, y: sTop + 114, width: stubW - 80, max: 22, colour: L.muted, spacing: 3 });
+    ctx.fillStyle = L.rule;
+    ctx.fillRect(scx - (stubW - 80) * 0.28, sTop + 146, (stubW - 80) * 0.56, 2);
+    const listed = mapCodes(map).map(nameOf).sort((a, b) => a.localeCompare(b));
+    const rows = Math.ceil(listed.length / 2);
+    const listTop = sTop + 176;
+    const line = Math.min(34, (y + h - 160 - listTop) / rows);
+    const colW = (stubW - 76) / 2;
+    listed.forEach((name, i) => {
+      const col = Math.floor(i / rows);
+      say(ctx, name, { x: px + 38 + colW * col + 4, y: listTop + line * (i % rows) + line * 0.72, width: colW - 10, max: Math.min(22, line * 0.66), min: 11, colour: L.ink, weight: '400', align: 'left' });
+    });
+  }
+  P.barcode(ctx, px + 60, y + h - 120, stubW - 120, 40, 9, c.strip);
+  say(ctx, DISPLAY_BUSINESS_URL, { x: scx, y: y + h - 46, width: stubW - 70, max: 18, colour: L.muted, spacing: 2 });
   return canvasPng(canvas);
 }
 
@@ -616,6 +683,47 @@ export async function drawTicketSlideshow(look, kind, { map, photos }) {
     });
     finish(numbers);
   }
+  return canvasPng(canvas);
+}
+
+/**
+ * The slideshow's photo (24 Dec 2026, the user's wish: "improve this one the text is terrible"):
+ * today's photo, panned and zoomed, its words on a small ticket at the foot, clear of a story's
+ * buttons: the photo's number, its country and month on the face, the country's outline and the
+ * site on the stub (no longer floating on the photo).
+ */
+export async function drawTicketSlideshowPhoto(look, { photos, index = 0 }) {
+  const photo = photos[index];
+  const [picture] = await Promise.all([pictureOf(photo.displayUrl), ready()]);
+  const layout = VIDEO_LAYOUT;
+  const { canvas, ctx } = canvasOf(layout.width, layout.height);
+  const c = lookOf(look);
+  const { L } = c;
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, layout.width, layout.height);
+  if (picture) drawPictureCover(ctx, picture, { x: 0, y: 0, width: layout.width, height: layout.height }, panAndZoom(index, 0.5));
+  // A soft shade under the ticket, so it sits on the photo
+  const bottom = layout.height - layout.clearBottom - 50;
+  const th = 250;
+  const top = bottom - th;
+  const shade = ctx.createLinearGradient(0, top - 260, 0, layout.height);
+  shade.addColorStop(0, 'rgba(0,0,0,0)');
+  shade.addColorStop(1, 'rgba(0,0,0,0.45)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, top - 260, layout.width, layout.height - top + 260);
+  const tw = 880;
+  const x = (layout.width - tw) / 2;
+  const stubW = 240;
+  const px = x + tw - stubW;
+  sideTicket(ctx, { x, y: top, w: tw, h: th, px, pr: 20, L });
+  const { month, year } = dayOf(photo.takenAt);
+  const fcx = (x + px) / 2;
+  const count = `Photo ${index + 1} of ${photos.length}`;
+  say(ctx, c.window ? `Admit one  ·  ${count}` : count, { x: fcx, y: top + 66, width: px - x - 80, max: 22, colour: L.sub, spacing: 5 });
+  say(ctx, nameOf(photo.countryCode), { x: fcx, y: top + 154, width: px - x - 90, max: 84, min: 40, colour: L.ink });
+  say(ctx, `${MONTH_NAMES[month]} ${year}`, { x: fcx, y: top + 208, width: px - x - 90, max: 34, colour: L.sub, weight: 'italic 400' });
+  P.placeShape(ctx, photo.countryCode, { x: px + 44, y: top + 36, w: stubW - 88, h: 130 }, { x: px + 24, y: top + 26, w: stubW - 48, h: 150 }, c.shape);
+  say(ctx, DISPLAY_BUSINESS_URL, { x: px + stubW / 2, y: top + th - 36, width: stubW - 50, max: 16, min: 10, colour: L.muted, spacing: 2 });
   return canvasPng(canvas);
 }
 

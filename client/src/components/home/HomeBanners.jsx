@@ -29,6 +29,8 @@ export function HomeFree() {
       link={user ? { to: MAP_PAGE_URL, label: homeFree.linkSignedIn } : { to: SIGN_UP_PAGE_URL, label: homeFree.link }}
       secondLink={{ to: PRICING_PAGE_URL, label: homeFree.secondLink }}
       picture={world ? { ...world, position: 'center' } : null}
+      // As tall as its words, never its picture (24 Dec 2026, the user's wish: no empty space below the buttons)
+      photoFitsWords
     />
   );
 }

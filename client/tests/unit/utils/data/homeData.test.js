@@ -152,6 +152,18 @@ describe('the home page’s words', () => {
     expect(new Set([...shown, 'world']).size).toBe(shown.length + 1);
   });
 
+  // 24 Dec 2026, the user's wish: "that section cant have 2 red stamps make 1 green"
+  it('never gives a row two stamps of one colour', () => {
+    // The postmarks' inks (styles/prints.css postmark-<ink>) and the country stamps' (CountryStamp)
+    // by colour: the deep ink is a red
+    const colourOf = { red: 'red', deep: 'red', brown: 'brown', blue: 'blue', green: 'green', orange: 'orange', cream: 'cream' };
+    for (const row of rows.filter((item) => item.postmark && item.stamp)) {
+      expect(colourOf[row.postmark.ink], row.id).toBeTruthy();
+      expect(colourOf[row.stamp.ink], row.id).not.toBe(colourOf[row.postmark.ink]);
+    }
+    expect(homeFeatures.find((row) => row.id === 'album').stamp).toEqual({ code: 'FR', ink: 'green' });
+  });
+
   it('asks five questions, each with its own id', () => {
     expect(homeQuestions.items.map((item) => item.id)).toEqual(['free', 'private', 'install', 'family', 'stop-paying']);
     expect(homeQuestions.items.find((item) => item.id === 'install').answer).toContain('is a website');

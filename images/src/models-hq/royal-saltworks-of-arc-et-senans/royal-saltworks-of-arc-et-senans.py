@@ -342,23 +342,25 @@ for qh in (QF + 0.016, QX - 0.04, QX + 0.04, QC - 0.004):                  # bef
 
 
 # ------------------------------------------------------------------ the limes down the court's sides
-def lime(p, q, r=3.0):
+def lime(p, q, r=3.4):
     x, y = tile(p, q)
     if math.hypot(x, y) + r * S > 1.36:
         return
     X, Y = x / S, y / S
     z = gz(X, Y)
     role = 'lime' if rng.random() < 0.6 else 'lime2'
-    K.blob(role, X, Y, z + 3.0 + r, r, 0.9)
+    zc = z + 2.2 + 0.85 * r                                # a low round head on a short trunk
+    K.blob(role, X, Y, zc, r, 0.85)
+    a0 = rng.uniform(0.0, 2 * math.pi)
     for k in range(3):
-        a = rng.uniform(0.0, 2 * math.pi)
-        K.blob(role, X + 0.55 * r * math.cos(a), Y + 0.55 * r * math.sin(a), z + 2.6 + r * rng.uniform(0.7, 1.0), r * rng.uniform(0.5, 0.65), 0.9)
-    K.box('trunk', X - 0.3, Y - 0.3, X + 0.3, Y + 0.3, z - 0.2, z + 3.4)
+        a = a0 + 2.1 * k
+        K.blob(role, X + 0.5 * r * math.cos(a), Y + 0.5 * r * math.sin(a), zc - 0.3 * r, r * 0.62, 0.85)
+    K.box('trunk', X - 0.3, Y - 0.3, X + 0.3, Y + 0.3, z - 0.2, z + 2.6)
     land.occupy(x, y, r * S)
 
 
 for sp in (-1.0, 1.0):
-    for q in (0.1, 0.25, 0.4, 0.55, 0.7):
+    for q in (0.12, 0.34, 0.56):
         lime(sp * PL_, q)
 
 
@@ -391,6 +393,14 @@ def keep_off(x, y, r):
 
 
 grass_drifts(land, None, size=0.028, density=1.7, cap=400, seed=31, colours=('#739b45', '#83a74f', '#6a9140'), avoid=keep_off)
+
+
+def front_band(x, y):
+    p, q = local(x, y)
+    return 4.0 * (q - QC - 0.04) + 3.0 * (math.hypot(x, y) - 1.3)
+
+
+grass_drifts(land, front_band, size=0.05, density=4.0, cap=320, seed=37, colours=('#5d8836', '#8ea64c', '#a0a457'), avoid=keep_off)
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = []

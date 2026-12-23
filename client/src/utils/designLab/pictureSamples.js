@@ -1,22 +1,21 @@
 // The site's other pictures (24 Dec 2026, the user's wish: "find all of those and create a new dev
 // page with them on"): every picture the site draws for people to keep or post that isn't a share
-// card (those are /dev/share-cards'), each as the site draws it today, from a sample, for the
-// picture lab (/dev/pictures). Dev server only; the design lab's rule: no tests.
+// card (those are /dev/share-cards'), from a sample, for the picture lab (/dev/pictures). Today's
+// map posters and slideshow photo frame as the site draws them; the rest as the new ticket designs
+// (pictureTicketDesigns.js), today's deleted at the user's word (24 Dec 2026: "delete the old ones
+// i dont like"). Dev server only; the design lab's rule: no tests.
 // Left out: the shop's previews (a person's own photo on a product's photo) and the photo copies
 // (their photos, made smaller).
 import { canvasPng, cardCanvas } from '@/utils/shareCard/drawShareCard';
 import { drawMapPoster, POSTER_LOOKS } from '@/utils/poster/drawMapPoster';
 import { posterSubtitle } from '@/utils/poster/posterOptions';
-import { drawPostcard, loadImage } from '@/utils/postcards/drawPostcard';
-import { placePoster, postcardArt } from '@/utils/postcards/postcardArt';
-import { POSTCARD_STYLES } from '@/utils/postcards/postcardRules';
-import { drawRecapStory, STORY_NAMES } from '@/utils/recap/recapStories';
-import { revealPainter } from '@/utils/travelVideos/drawReveal';
+import { loadImage } from '@/utils/postcards/drawPostcard';
+import { placePoster } from '@/utils/postcards/postcardArt';
+import { STORY_NAMES } from '@/utils/recap/recapStories';
 import { slideshowPainter } from '@/utils/travelVideos/drawSlideshow';
-import { passportPainter } from '@/utils/travelVideos/drawPassport';
-import { passportPlan, revealPlaces, revealTimeline, slideshowPlan } from '@/utils/travelVideos/videoRules';
+import { slideshowPlan } from '@/utils/travelVideos/videoRules';
 import { VIDEO_LAYOUT } from '@/utils/travelVideos/videoDrawing';
-import { drawCompareMap } from '@/utils/compare/drawCompareMap';
+import { mapStyleById } from '@/utils/shareCard/ticketCards';
 import {
   TICKET_LOOK_NAMES,
   drawTicketCompare,
@@ -25,8 +24,10 @@ import {
   drawTicketPhoneWallpaper,
   drawTicketPostcardBack,
   drawTicketPostcardFront,
+  drawTicketPoster,
   drawTicketReveal,
   drawTicketSlideshow,
+  drawTicketSlideshowPhoto,
   drawTicketStory,
 } from '@/utils/designLab/pictureTicketDesigns';
 
@@ -112,26 +113,14 @@ const POSTCARD = {
 // ---- Drawing each
 const posterPng = async (options) => canvasPng(await drawMapPoster({ title: MAP_NAME, subtitle: posterSubtitle(STATS), highlight: PLACES, ...options }));
 
-async function postcardSide(card, side) {
-  const drawn = await drawPostcard(card, postcardArt(card));
-  return canvasPng(drawn[side]);
-}
-
-// The videos: one frame at a time, at `at` of the way through, or (a slideshow) halfway through
-// its first slide of a kind
-const videoFrame = async (scene, at) => {
-  const { painter, seconds, plan } = await scene();
+// The slideshow: one frame, halfway through its first slide of a kind
+const videoFrame = async (scene, kind) => {
+  const { painter, plan } = await scene();
   const { canvas, ctx } = cardCanvas(VIDEO_LAYOUT);
-  const slide = typeof at === 'string' ? plan.slides.find((entry) => entry.kind === at) : null;
-  painter.draw(ctx, slide ? slide.at + slide.seconds / 2 : seconds * at);
+  const slide = plan.slides.find((entry) => entry.kind === kind);
+  painter.draw(ctx, slide.at + slide.seconds / 2);
   return canvasPng(canvas);
 };
-let revealScene = null;
-const reveal = () =>
-  (revealScene ??= (async () => {
-    const timeline = revealTimeline(revealPlaces(MAP.visits, { splitUk: false }), {});
-    return { painter: await revealPainter({ map: MAP, timeline, strings: [], continents: STATS.continents }), seconds: timeline.seconds };
-  })());
 let slideshowScene = null;
 const slideshow = () =>
   (slideshowScene ??= (async () => {
@@ -139,17 +128,11 @@ const slideshow = () =>
     const pictures = new Map(await Promise.all(plan.photos.map(async (photo) => [photo.id, await loadImage(photo.displayUrl)])));
     const codes = [...new Set(plan.photos.map((photo) => photo.countryCode))];
     const posters = new Map(await Promise.all(codes.map(async (code) => [code, await loadImage(placePoster(code)?.url)])));
-    return { painter: await slideshowPainter({ map: MAP, plan, pictures, posters }), seconds: plan.seconds, plan };
-  })());
-let passportScene = null;
-const passport = () =>
-  (passportScene ??= (async () => {
-    const plan = passportPlan(PASSPORT);
-    return { painter: await passportPainter({ passport: PASSPORT, plan }), seconds: plan.seconds };
+    return { painter: await slideshowPainter({ map: MAP, plan, pictures, posters }), plan };
   })());
 
-// The new ticket designs (pictureTicketDesigns.js), one in each ticket: "Name · Ticket · Navy"
-const tickets = (id, name, ratio, draw, note = 'New: the share cards’ ticket.') =>
+// The ticket designs (pictureTicketDesigns.js), one in each ticket: "Name · Ticket · Navy"
+const tickets = (id, name, ratio, draw, note) =>
   TICKET_LOOK_NAMES.map(({ look, name: lookName }) => ({ id: `${id}-ticket-${look}`, name: `${name} · Ticket · ${lookName}`, note, ratio, draw: () => draw(look) }));
 const COMPARE = { both: ['FR', 'IT', 'ES', 'GB'], onlyA: ['US', 'MX', 'CU'], onlyB: ['JP', 'TH', 'AU', 'NZ'] };
 
@@ -178,61 +161,38 @@ export const PICTURE_SECTIONS = Object.freeze([
       note: 'With “Show the places’ names” off.',
       ratio: '297/210',
       draw: () => posterPng({ width: 1414, height: 1000, look: 'animated', showNames: false }),
-    }),
+    }).concat(
+      tickets('poster', 'Poster', '297/210', (look) => drawTicketPoster(look, MAP, { subtitle: posterSubtitle(STATS) }), 'The map on a landscape ticket, the numbers and the countries’ names on its stub.'),
+      tickets('poster-no-names', 'Poster · no place names', '297/210', (look) => drawTicketPoster(look, MAP, { subtitle: posterSubtitle(STATS), names: false }), 'With “Show the places’ names” off: the numbers fill the stub.'),
+      ...['blue-classic', 'blue-deep'].map((style) =>
+        tickets(`poster-${style}`, `Poster · ${mapStyleById(style).name} map`, '297/210', (look) => drawTicketPoster(look, MAP, { subtitle: posterSubtitle(STATS), mapStyle: mapStyleById(style) }), 'The same with the map in one of the share cards’ map styles.'),
+      ).flat(),
+    ),
   },
   {
     id: 'wallpaper',
     name: 'Wallpapers',
-    note: 'The Map Poster’s other sizes: a phone’s wallpaper (1,290 × 2,796) and a computer’s (3,840 × 2,160). Drawn here at half size.',
+    note: 'The Map Poster’s other sizes: a phone’s wallpaper (1,290 × 2,796) and a computer’s (3,840 × 2,160, drawn here at half size). Today’s deleted from the lab at the user’s word (24 Dec 2026).',
     items: [
-      { id: 'wallpaper-phone', name: 'Phone wallpaper', note: 'Its words kept clear of the lock screen’s clock and buttons.', ratio: '1290/2796', draw: () => posterPng({ width: 645, height: 1398, look: 'animated', wallpaper: 'phone' }) },
-      { id: 'wallpaper-phone-starry', name: 'Phone wallpaper · Starry night', note: 'The same in a pictured sea.', ratio: '1290/2796', draw: () => posterPng({ width: 645, height: 1398, look: 'starry', wallpaper: 'phone' }) },
-      { id: 'wallpaper-desktop', name: 'Computer wallpaper', note: 'The poster at a screen’s shape.', ratio: '16/9', draw: () => posterPng({ width: 1920, height: 1080, look: 'animated', wallpaper: 'desktop' }) },
-      ...tickets('wallpaper-phone', 'Phone wallpaper', '1290/2796', (look) => drawTicketPhoneWallpaper(look, MAP), 'New: the ticket under the lock screen’s clock, clear of its buttons.'),
-      ...tickets('wallpaper-desktop', 'Computer wallpaper', '16/9', (look) => drawTicketDesktopWallpaper(look, MAP), 'New: a landscape ticket, the numbers on its stub.'),
+      ...tickets('wallpaper-phone', 'Phone wallpaper', '1290/2796', (look) => drawTicketPhoneWallpaper(look, MAP), 'The ticket under the lock screen’s clock, clear of its buttons.'),
+      ...tickets('wallpaper-desktop', 'Computer wallpaper', '16/9', (look) => drawTicketDesktopWallpaper(look, MAP), 'A landscape ticket, the numbers on its stub.'),
     ],
   },
   {
     id: 'postcards',
     name: 'Postcards',
-    note: 'A place’s ticket → Send a postcard. 1,200 × 800, front and back, in four styles; the front a photo (yours, a landmark’s, a city’s or the wilderness) or the place’s travel poster.',
+    note: 'A place’s ticket → Send a postcard. 1,200 × 800, front and back. Here with your own photo of Paris on the front.',
     items: [
-      ...POSTCARD_STYLES.flatMap((style) =>
-        ['front', 'back'].map((side) => ({
-          id: `postcard-${style}-${side}`,
-          name: `Postcard · ${style[0].toUpperCase()}${style.slice(1)} · ${side}`,
-          note: side === 'front' ? 'Your own photo of Paris on the front.' : 'The message, the stamp, the postmark and who it’s to.',
-          ratio: '3/2',
-          draw: () => postcardSide({ ...POSTCARD, style }, side),
-        })),
-      ),
-      { id: 'postcard-serif', name: 'Postcard · Classic · serif lettering', note: 'The front’s other lettering.', ratio: '3/2', draw: () => postcardSide({ ...POSTCARD, style: 'classic', frontFont: 'serif' }, 'front') },
-      { id: 'postcard-comic', name: 'Postcard · Classic · comic lettering', note: 'The front’s other lettering.', ratio: '3/2', draw: () => postcardSide({ ...POSTCARD, style: 'classic', frontFont: 'comic' }, 'front') },
-      {
-        id: 'postcard-poster',
-        name: 'Postcard · Vintage · a country’s poster',
-        note: 'A country card with its travel poster on the front.',
-        ratio: '3/2',
-        draw: () => postcardSide({ ...POSTCARD, kind: 'COUNTRY', countryCode: 'JP', pictureUrl: null, style: 'vintage' }, 'front'),
-      },
-      ...tickets('postcard-front', 'Postcard · front', '3/2', (look) => drawTicketPostcardFront(look, POSTCARD), 'New: the photo as a print on the ticket, “Greetings from” and the country on its stub.'),
-      ...tickets('postcard-back', 'Postcard · back', '3/2', (look) => drawTicketPostcardBack(look, POSTCARD), 'New: the ticket torn down the middle, the message on the left, the stamp, postmark and “To” on the right.'),
+      ...tickets('postcard-front', 'Postcard · front', '3/2', (look) => drawTicketPostcardFront(look, POSTCARD), 'The photo as a print on the ticket, “Greetings from” and the country on its stub.'),
+      ...tickets('postcard-back', 'Postcard · back', '3/2', (look) => drawTicketPostcardBack(look, POSTCARD), 'The ticket torn down the middle, the message on the left, the stamp, postmark and “To” on the right.'),
     ],
   },
   {
     id: 'stories',
     name: 'Year in travel stories',
-    note: 'Year of Travel → the last slide → Make my stories. A 1,080 × 1,920 story for each slide, in the old share card’s cream look. The last is the year’s card as a story.',
-    items: Object.entries(STORY_NAMES).map(([kind, words]) => ({
-      id: `story-${kind}`,
-      name: `Story · ${words[0].toUpperCase()}${words.slice(1)}`,
-      note: kind === 'share' ? 'Still the old cream card: the share window now offers the ticket designs instead.' : '',
-      ratio: '9/16',
-      draw: () => drawRecapStory(kind, { recap: RECAP, map: MAP }),
-    })).concat(
-      Object.entries(STORY_NAMES).flatMap(([kind, words]) =>
-        tickets(`story-${kind}`, `Story · ${words[0].toUpperCase()}${words.slice(1)}`, '9/16', (look) => drawTicketStory(kind, look, { recap: RECAP, map: MAP, photos: PHOTOS }), kind === 'share' ? 'New: the year’s card in its “Months” design, one of those the share window offers.' : 'New: the year cover’s ticket.'),
-      ),
+    note: 'Year of Travel → the last slide → Make my stories. A 1,080 × 1,920 story for each slide; the last is the year’s card as a story.',
+    items: Object.entries(STORY_NAMES).flatMap(([kind, words]) =>
+      tickets(`story-${kind}`, `Story · ${words[0].toUpperCase()}${words.slice(1)}`, '9/16', (look) => drawTicketStory(kind, look, { recap: RECAP, map: MAP, photos: PHOTOS }), kind === 'share' ? 'The year’s card in its “Months” design, one of those the share window offers.' : 'On the year cover’s ticket.'),
     ),
   },
   {
@@ -240,36 +200,21 @@ export const PICTURE_SECTIONS = Object.freeze([
     name: 'Travel videos',
     note: 'Statistics → Travel videos. 1,080 × 1,920 videos; shown here as single frames.',
     items: [
-      ...FRAMES.map(([id, at, words]) => ({ id: `reveal-${id}`, name: `Map reveal · ${words}`, note: 'Your countries filling in on the map, in the order first visited.', ratio: '9/16', draw: () => videoFrame(reveal, at) })),
-      ...[
-        ['intro', 'Its start'],
-        ['title', 'A place’s title'],
-        ['photo', 'A photo'],
-        ['end', 'The end'],
-      ].map(([kind, words]) => ({ id: `slideshow-${kind}`, name: `Photo slideshow · ${words}`, note: 'Your photos, panned and zoomed, each place brought in by its poster.', ratio: '9/16', draw: () => videoFrame(slideshow, kind) })),
-      ...FRAMES.map(([id, at, words]) => ({ id: `passport-${id}`, name: `Passport · ${words}`, note: 'Your passport’s pages turning, stamped.', ratio: '9/16', draw: () => videoFrame(passport, at) })),
-      ...FRAMES.flatMap(([id, at, words]) => tickets(`reveal-${id}`, `Map reveal · ${words}`, '9/16', (look) => drawTicketReveal(look, at, MAP), 'New: the countries so far on the ticket, the latest named.')),
+      ...FRAMES.flatMap(([id, at, words]) => tickets(`reveal-${id}`, `Map reveal · ${words}`, '9/16', (look) => drawTicketReveal(look, at, MAP), 'The countries so far on the ticket, the latest named.')),
+      { id: 'slideshow-photo', name: 'Photo slideshow · A photo', note: 'Today’s: your photos, panned and zoomed.', ratio: '9/16', draw: () => videoFrame(slideshow, 'photo') },
+      ...tickets('slideshow-photo', 'Photo slideshow · A photo', '9/16', (look) => drawTicketSlideshowPhoto(look, { photos: PHOTOS }), 'The same photo, its words on a small ticket at the foot, the site on its stub instead of floating on the photo.'),
       ...[
         ['intro', 'Its start'],
         ['title', 'A place’s title'],
         ['end', 'The end'],
-      ].flatMap(([kind, words]) => tickets(`slideshow-${kind}`, `Photo slideshow · ${words}`, '9/16', (look) => drawTicketSlideshow(look, kind, { map: MAP, photos: PHOTOS }), 'New: the slides between the photos as tickets (the photos stay as they are).')),
-      ...FRAMES.flatMap(([id, at, words]) => tickets(`passport-${id}`, `Passport · ${words}`, '9/16', (look) => drawTicketPassport(look, at, PASSPORT), 'New: each page as a ticket, its stamps on it.')),
+      ].flatMap(([kind, words]) => tickets(`slideshow-${kind}`, `Photo slideshow · ${words}`, '9/16', (look) => drawTicketSlideshow(look, kind, { map: MAP, photos: PHOTOS }), 'The slides between the photos as tickets.')),
+      ...FRAMES.flatMap(([id, at, words]) => tickets(`passport-${id}`, `Passport · ${words}`, '9/16', (look) => drawTicketPassport(look, at, PASSPORT), 'Each page as a ticket, its stamps on it.')),
     ],
   },
   {
     id: 'compare',
     name: 'Compare maps',
     note: 'Statistics → Compare map. Two maps’ places together, on the page only (no download).',
-    items: [
-      {
-        id: 'compare-map',
-        name: 'Compare map',
-        note: 'Places both have been, places only one has.',
-        ratio: '2/1',
-        draw: () => drawCompareMap(COMPARE),
-      },
-      ...tickets('compare-map', 'Compare map', '2/1', (look) => drawTicketCompare(look, { ...COMPARE, nameA: 'Charlie', nameB: 'Alex' }), 'New: a landscape ticket, the key on its stub.'),
-    ],
+    items: tickets('compare-map', 'Compare map', '2/1', (look) => drawTicketCompare(look, { ...COMPARE, nameA: 'Charlie', nameB: 'Alex' }), 'A landscape ticket, the key on its stub.'),
   },
 ]);

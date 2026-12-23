@@ -69,7 +69,7 @@ export const homeFeatures = [
     id: 'album',
     postmark: { top: 'PHOTO', bottom: 'ALBUM', middle: 'globe', ink: 'red' },
     // France's country stamp, as its second picture shows France (22 Dec 2026)
-    stamp: { code: 'FR', ink: 'deep' },
+    stamp: { code: 'FR', ink: 'green' },
     kicker: 'Your photo album',
     title: 'Your travel album, organised by your map',
     paragraphs: [

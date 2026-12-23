@@ -1,14 +1,15 @@
 # The Major Town Houses of the Architect Victor Horta (Brussels) in the high-quality look (hq.py, parts.py,
-# scenery.py), laid out in metres: Horta's four town houses side by side along one street, between two
-# ordinary Brussels neighbours. The Hotel Solvay, wide and symmetrical in pale stone banded in warm stone,
+# scenery.py), laid out in metres: Horta's four town houses side by side along one street, one ordinary
+# Brussels neighbour among them. The Hotel Solvay on the corner, wide and symmetrical in pale stone banded in warm stone,
 # its two curved bay windows rising through two floors on carved corbels, glazed between slender iron
 # mullions, balconies on their roofs, the carriage arch between them; the Hotel Tassel, narrow, its one
 # curved bay over the door and a loggia above it; Horta's own house and studio, the house with its iron
 # balcony across the front, its iron-and-glass oriel and its top balcony, the studio beside it with its
 # wide arched door and big windows; the Hotel van Eetvelde with its iron frame showing in the front, the
 # windows set between; the iron everywhere in Horta's whiplash curves. Slate mansards with dormers over
-# deep cornices; in front the pavement with its lamps, the avenue with its tram lines, a tram and parked
-# cars, the far pavement and a hedge; gardens with trees behind; people.
+# deep cornices; in front the pavement with its lamps, the avenue with its tram lines, a tram and a
+# parked car, the far pavement, the avenue ending at both corners in hedges and clumps of trees;
+# gardens with trees behind; people.
 # Liberties: the four houses stand in four different streets in life, drawn side by side; the facades
 # simplified to their main lines.
 # Run: blender -b --factory-startup -P victor-horta-town-houses.py -- out-1024.png 1024 out.blend 256
@@ -29,7 +30,6 @@ DEEP = 14.0                                     # the houses' depth behind the s
 M['vhStone'] = material('vhStone', '#ece4d2', 0.85, vary='#e2d9c5', vary_scale=20, bump=0.12, bump_scale=200)
 M['vhWarm'] = material('vhWarm', '#cba57a', 0.85, vary='#c09a6f', vary_scale=20, bump=0.12, bump_scale=200)
 M['vhBlue'] = material('vhBlue', '#737b84', 0.8, vary='#6a727b', vary_scale=20, bump=0.2, bump_scale=200)
-M['vhBrick'] = material('vhBrick', '#b88d64', 0.9, vary='#ab815a', vary_scale=40, bump=0.3, bump_scale=300)
 M['vhStucco'] = material('vhStucco', '#d9d1c1', 0.85, vary='#cfc7b6', vary_scale=20)
 M['vhOchre'] = material('vhOchre', '#dcc496', 0.85, vary='#d1b98b', vary_scale=20, bump=0.12, bump_scale=200)
 M['vhIron'] = material('vhIron', '#3f5648', 0.45, vary='#465e4f', vary_scale=30, metallic=0.4)
@@ -43,8 +43,6 @@ M['vhKerb'] = material('vhKerb', '#a59d91', 0.9)
 M['vhRail'] = material('vhRail', '#a8a49d', 0.4, metallic=0.6)
 M['vhTram'] = material('vhTram', '#e9e7e0', 0.5)
 M['vhTramBand'] = material('vhTramBand', '#3b4a5a', 0.5)
-M['vhCarBlue'] = material('vhCarBlue', '#3e5f8a', 0.35, metallic=0.3)
-M['vhCarCream'] = material('vhCarCream', '#e3d6b5', 0.35, metallic=0.2)
 M['vhCarGreen'] = material('vhCarGreen', '#4d6b4f', 0.35, metallic=0.3)
 M['vhTyre'] = material('vhTyre', '#34322f', 0.9)
 M['vhHedge'] = material('vhHedge', '#4f7d3a', 0.9, vary='#5a8842', vary_scale=40, bump=0.5, bump_scale=150)
@@ -137,25 +135,8 @@ def bay(name, xc, z0, z1, w, dp, mid=None, band='stone', mullions=7, rail=True):
             K.box('iron', px - 0.04, py - 0.04, px + 0.04, py + 0.04, top, top + 1.0)
 
 
-# ------------------------------------------------------------------ the neighbour on the corner, in buff brick
-N1 = (-25.0, -19.4, 15.5)
-x0, x1, H = N1
-block('brick', x0, x1, H, 2)
-strip('trim', x0, x1, -0.3, 0.9, 0.12)
-cornice('trim', x0, x1, H, 0.6)
-win(-23.6, 0.9, 1.2, 2.4, 'rect', 'trim', 'cornice')
-K.opening('trim', -20.9, 0.0, -0.1, 1.8, 3.2, 0.0, -1.0, 'round', 0.25)
-K.opening('door', -20.9, 0.0, 0.0, 1.3, 2.8, 0.0, -1.0, 'round', 0.32)
-for z in (4.4, 8.0, 11.6):
-    for x in (-23.6, -20.8):
-        win(x, z, 1.1, 2.3, 'rect', 'trim', 'cornice')
-for z in (0.9, 4.4, 8.0, 11.6):
-    for y in (2.5, 6.0, 9.5, 13.0):
-        K.window(x0, y, z, 1.1, 2.3, -1.0, 0.0, 'rect', frame='trim', glass='glass', hood='cornice')
-K.relief('trim', x0, DEEP / 2, -1.0, 0.0, -0.1, 0.6, [(-DEEP / 2, H - 0.6), (DEEP / 2, H - 0.6), (DEEP / 2, H), (-DEEP / 2, H)])
-
 # ------------------------------------------------------------------ the Hotel Solvay
-SOL = (-19.4, -4.4, 16.5)
+SOL = (-22.2, -7.2, 16.5)
 x0, x1, H = SOL
 xc = (x0 + x1) / 2
 block('stone', x0, x1, H, 4)
@@ -179,8 +160,24 @@ win(xc, 8.4, 1.5, 2.4, 'rect', 'warm')
 for x in (xc - 4.2, xc, xc + 4.2):
     win(x, 12.3, 1.6, 2.2, 'round', 'warm')
 
+
+def side_strip(role, x, z0, z1, d, ext=0.0):
+    """A flat band along the corner house's side wall, d metres out, run on ext metres past its front."""
+    K.relief(role, x, DEEP / 2, -1.0, 0.0, -0.1, d, [(-DEEP / 2, z0), (DEEP / 2 + ext, z0), (DEEP / 2 + ext, z1), (-DEEP / 2, z1)])
+
+
+side_strip('warm', x0, -0.3, 1.0, 0.15, 0.15)                                         # the Solvay's side to the corner
+for z0, z1 in ((3.9, 4.25), (11.3, 11.6)):
+    side_strip('warm', x0, z0, z1, 0.12, 0.12)
+for z0, z1, d in ((H - 1.0, H - 0.6, 0.315), (H - 0.6, H - 0.25, 0.63), (H - 0.25, H, 0.9)):
+    side_strip('stone', x0, z0, z1, d, d)
+K.relief('warm', x0, 0.35, -1.0, 0.0, -0.1, 0.18, [(-0.35, 1.0), (0.53, 1.0), (0.53, H - 1.0), (-0.35, H - 1.0)])
+for z, h, shape in ((1.0, 2.0, 'rect'), (4.8, 2.6, 'round'), (8.4, 2.4, 'rect'), (12.3, 2.2, 'round')):
+    for y in (3.5, 7.0, 10.5):
+        K.window(x0, y, z, 1.4, h, -1.0, 0.0, shape, frame='warm', glass='glass')
+
 # ------------------------------------------------------------------ the Hotel Tassel
-TAS = (-4.4, 2.8, 15.0)
+TAS = (-7.2, 0.0, 15.0)
 x0, x1, H = TAS
 xc = (x0 + x1) / 2
 block('stone', x0, x1, H, 2)
@@ -201,7 +198,7 @@ for x in (xc - 1.0, xc + 1.0):
     K.box('stone', x - 0.14, -0.3, x + 0.14, -0.02, 11.4, 13.9)
 
 # ------------------------------------------------------------------ Horta's house and studio
-HH = (2.8, 9.0, 14.5)
+HH = (0.0, 6.2, 14.5)
 x0, x1, H = HH
 xc = (x0 + x1) / 2
 block('stone', x0, x1, H, 1)
@@ -218,7 +215,7 @@ balcony('hhBalc3', x0 + 0.6, x1 - 0.6, 11.7, 0.8)
 for x in (x0 + 1.7, x1 - 1.7):
     win(x, 11.8, 1.1, 1.4, 'round', 'stone', sill=False)
 
-ST = (9.0, 15.2, 14.0)
+ST = (6.2, 12.4, 14.0)
 x0, x1, H = ST
 xc = (x0 + x1) / 2
 block('stone', x0, x1, H, 2)
@@ -235,7 +232,7 @@ for x in (xc - 1.4, xc + 1.4):
     win(x, 11.7, 1.2, 1.1, 'rect', 'stone')
 
 # ------------------------------------------------------------------ the neighbour in grey stucco
-N2 = (15.2, 19.4, 15.5)
+N2 = (12.4, 16.6, 15.5)
 x0, x1, H = N2
 xc = (x0 + x1) / 2
 block('stucco', x0, x1, H, 1)
@@ -249,7 +246,7 @@ for z in (4.4, 8.0, 11.6):
         win(x, z, 1.0, 2.3, 'rect', 'trim', 'cornice')
 
 # ------------------------------------------------------------------ the Hotel van Eetvelde: its iron frame showing in the front
-VE = (19.4, 25.0, 14.5)
+VE = (16.6, 22.2, 14.5)
 x0, x1, H = VE
 xc = (x0 + x1) / 2
 block('ochre', x0, x1, H, 2)
@@ -268,20 +265,24 @@ win((xc + x1) / 2, 1.1, 1.8, 1.8, 'rect', 'iron', sill=False)
 bay('veBay', xc, 4.4, 7.5, 5.0, 0.6, band='iron', mullions=9)
 
 # ------------------------------------------------------------------ the street: pavements, the avenue with its tram lines, the far pavement and hedge
-K.clipped('pave', [(-40.0, -3.6), (40.0, -3.6), (40.0, 0.2), (-40.0, 0.2)], -0.05, 0.15)
-K.clipped('kerb', [(-40.0, -3.8), (40.0, -3.8), (40.0, -3.6), (-40.0, -3.6)], -0.05, 0.15)
-K.clipped('asphalt', [(-40.0, -12.2), (40.0, -12.2), (40.0, -3.8), (-40.0, -3.8)], -0.05, 0.03)
+RX = 15.0                                       # the avenue ends at both corners, in hedges and trees
+K.clipped('pave', [(SOL[0], -3.6), (VE[1], -3.6), (VE[1], 0.2), (SOL[0], 0.2)], -0.05, 0.15)
+K.clipped('kerb', [(SOL[0], -3.8), (VE[1], -3.8), (VE[1], -3.6), (SOL[0], -3.6)], -0.05, 0.15)
+K.clipped('asphalt', [(-RX, -12.2), (RX, -12.2), (RX, -3.8), (-RX, -3.8)], -0.05, 0.03)
 for ty in (-6.3, -9.7):
     for s in (-0.72, 0.72):
-        K.clipped('rail', [(-40.0, ty + s - 0.06), (40.0, ty + s - 0.06), (40.0, ty + s + 0.06), (-40.0, ty + s + 0.06)], 0.0, 0.06)
-K.clipped('kerb', [(-40.0, -12.4), (40.0, -12.4), (40.0, -12.2), (-40.0, -12.2)], -0.05, 0.15)
-K.clipped('pave', [(-40.0, -15.0), (40.0, -15.0), (40.0, -12.4), (-40.0, -12.4)], -0.05, 0.15)
-K.clipped('hedge', [(-40.0, -15.9), (40.0, -15.9), (40.0, -15.1), (-40.0, -15.1)], 0.0, 0.9)
-for x in (-17.0, -5.0, 6.5, 18.5):
+        K.clipped('rail', [(-RX, ty + s - 0.06), (RX, ty + s - 0.06), (RX, ty + s + 0.06), (-RX, ty + s + 0.06)], 0.0, 0.06)
+K.clipped('kerb', [(-RX, -12.4), (RX, -12.4), (RX, -12.2), (-RX, -12.2)], -0.05, 0.15)
+K.clipped('pave', [(-RX, -15.0), (RX, -15.0), (RX, -12.4), (-RX, -12.4)], -0.05, 0.15)
+K.clipped('hedge', [(-RX - 0.6, -15.9), (RX + 0.6, -15.9), (RX + 0.6, -15.1), (-RX - 0.6, -15.1)], 0.0, 0.9)
+for hx in (-RX - 0.6, RX):
+    K.clipped('hedge', [(hx, -15.1), (hx + 0.6, -15.1), (hx + 0.6, -3.9), (hx, -3.9)], 0.0, 0.9)
+for k, (cx, cy) in enumerate(((-18.0, -6.0), (18.0, -6.5))):
+    wood(land, (*PL.xy(cx, cy), 2.4 * S), kind='broadleaf', size=0.1, density=1.3, cap=9, seed=31 + k, gaps=0.0)
+for x in (-18.0, -6.0, 6.0, 18.0):
     K.lamp(x, -3.0, 4.6, 'iron')
-for x in (-12.0, 2.0, 14.0):
+for x in (-11.0, 1.0, 12.0):
     K.lamp(x, -13.0, 4.6, 'iron')
-
 
 def tram(x0, x1, ty):
     """A tram on the far track: its two cars, the dark band of windows, the pantograph."""
@@ -296,12 +297,11 @@ def tram(x0, x1, ty):
         K.box('tramBand', a + 1.5, ty - 0.7, b - 1.5, ty + 0.7, 3.25, 3.6)
         K.box('tramBand', a + 0.4, ty - 1.1, b - 0.4, ty + 1.1, 0.1, 0.4)
     px = x0 + (x1 - x0) * 0.3
-    bar('pantoA', M['vhIron'], PL.p(px - 0.8, ty, 3.6), PL.p(px, ty, 4.9), 0.06 * S)
-    bar('pantoB', M['vhIron'], PL.p(px + 0.8, ty, 3.6), PL.p(px, ty, 4.9), 0.06 * S)
-    K.box('iron', px - 0.8, ty - 0.6, px + 0.8, ty + 0.6, 4.85, 4.95)
+    bar('panto', M['vhIron'], PL.p(px - 0.7, ty, 3.6), PL.p(px + 0.5, ty, 4.75), 0.07 * S)
+    K.box('iron', px + 0.45, ty - 0.55, px + 0.55, ty + 0.55, 4.72, 4.8)
 
 
-tram(-17.0, 4.0, -9.7)
+tram(-12.5, 7.5, -9.7)
 
 
 def car(x, y, role):
@@ -312,19 +312,17 @@ def car(x, y, role):
         K.box('tyre', wx - 0.35, y - 0.9, wx + 0.35, y + 0.9, 0.0, 0.55)
 
 
-for x, role in ((-13.0, 'carBlue'), (-1.5, 'carCream'), (11.0, 'carGreen')):
-    car(x, -4.75, role)
+car(10.5, -4.75, 'carGreen')
 
 # ------------------------------------------------------------------ the gardens behind, people
-wood(land, [(-30.0, DEEP + 1.5), (30.0, DEEP + 1.5), (30.0, 40.0), (-30.0, 40.0)], kind='broadleaf', size=0.12, density=0.9, cap=60, seed=7,
+wood(land, [PL.xy(x, y) for x, y in ((-30.0, DEEP + 1.5), (30.0, DEEP + 1.5), (30.0, 40.0), (-30.0, 40.0))], kind='broadleaf', size=0.12, density=0.9, cap=60, seed=7,
      gaps=0.2)
 
-PEOPLE = [(-22.0, -1.6), (-15.5, -2.2), (-9.0, -1.4), (-2.5, -2.0), (4.5, -1.7), (10.0, -2.4), (13.0, -1.5), (17.5, -2.0), (22.5, -1.8),
-          (-14.0, -13.6), (-6.0, -13.9), (5.0, -13.5), (12.0, -14.0)]
+PEOPLE = [(-19.5, -1.8), (-13.0, -2.3), (-8.0, -1.5), (-2.5, -2.1), (3.0, -1.6), (9.0, -2.3), (14.5, -1.7), (19.5, -2.0)]
 K.people([(x, y, 0.15) for x, y in PEOPLE], PL.people_scale(1.5), seed=1893)
-K.build({'stone': M['vhStone'], 'warm': M['vhWarm'], 'blue': M['vhBlue'], 'brick': M['vhBrick'], 'stucco': M['vhStucco'], 'ochre': M['vhOchre'],
+K.build({'stone': M['vhStone'], 'warm': M['vhWarm'], 'blue': M['vhBlue'], 'stucco': M['vhStucco'], 'ochre': M['vhOchre'],
          'iron': M['vhIron'], 'glass': M['vhGlass'], 'slate': M['vhSlate'], 'door': M['vhDoor'], 'trim': M['vhTrim'], 'asphalt': M['vhAsphalt'],
-         'pave': M['vhPave'], 'kerb': M['vhKerb'], 'rail': M['vhRail'], 'tram': M['vhTram'], 'tramBand': M['vhTramBand'], 'carBlue': M['vhCarBlue'],
-         'carCream': M['vhCarCream'], 'carGreen': M['vhCarGreen'], 'tyre': M['vhTyre'], 'hedge': M['vhHedge'], 'lampGlass': M['vhLampGlass']},
+         'pave': M['vhPave'], 'kerb': M['vhKerb'], 'rail': M['vhRail'], 'tram': M['vhTram'], 'tramBand': M['vhTramBand'], 
+         'carGreen': M['vhCarGreen'], 'tyre': M['vhTyre'], 'hedge': M['vhHedge'], 'lampGlass': M['vhLampGlass']},
         name='horta')
 render('victor-horta-town-houses')
