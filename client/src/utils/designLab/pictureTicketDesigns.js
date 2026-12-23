@@ -177,6 +177,205 @@ function stampGrid(ctx, area, stamps, c, seed = 7) {
   });
 }
 
+// ── The passport's stamps ────────────────────────────────────────────────────
+// 24 Dec 2026, the user's wish ("make the stamps a bit fancier"): three shapes in turn, as in a
+// real passport (a toothed seal, an entry stamp with cut corners, an oval with a ribbon). Each is
+// inked on its own canvas with its date punched out of a solid band, then worn with a few specks.
+
+// Words round the foot of a circle about the origin, reading left to right
+function arcUnder(ctx, text, r) {
+  const chars = [...text];
+  const widths = chars.map((ch) => ctx.measureText(ch).width);
+  let angle = widths.reduce((a, b) => a + b, 0) / r / 2;
+  chars.forEach((ch, i) => {
+    const step = widths[i] / r;
+    ctx.save();
+    ctx.rotate(angle - step / 2);
+    ctx.translate(0, r);
+    ctx.fillText(ch, 0, 0);
+    ctx.restore();
+    angle -= step;
+  });
+}
+
+// `text` in capitals at up to `size`, shrunk and then cut to fit `turn` radians of a circle of `r`
+function arcFit(ctx, text, r, size, turn) {
+  let s = Math.round(size);
+  let words = String(text).toUpperCase();
+  ctx.font = `700 ${s}px Gelasio`;
+  while (s > 10 && ctx.measureText(words).width > r * turn) ctx.font = `700 ${--s}px Gelasio`;
+  while (words.length > 3 && ctx.measureText(words).width > r * turn) words = `${words.slice(0, -2).trimEnd()}…`;
+  return words;
+}
+
+// Spaced capitals on one line at `y`, fitted to `width`
+function stampLine(ctx, text, { y, width, size, spacing = 2 }) {
+  P.spaced(ctx, text, spacing, (t) => fittedText(ctx, t, { x: 0, y, width, max: Math.round(size), min: 9, family: 'Gelasio', weight: '700' }));
+}
+
+// A solid band (a ribbon when `notch`) at `y` with `text` punched out of it
+function punchedBand(ctx, text, { y, w, h, size, notch = 0 }) {
+  ctx.beginPath();
+  ctx.moveTo(-w / 2, y - h / 2);
+  ctx.lineTo(w / 2, y - h / 2);
+  ctx.lineTo(w / 2 - notch, y);
+  ctx.lineTo(w / 2, y + h / 2);
+  ctx.lineTo(-w / 2, y + h / 2);
+  ctx.lineTo(-w / 2 + notch, y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-out';
+  stampLine(ctx, text, { y: y + h * 0.04, width: w - notch * 2 - h * 0.5, size, spacing: 3 });
+  ctx.restore();
+}
+
+function ring(ctx, r, width) {
+  ctx.lineWidth = Math.max(1.5, width);
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+function cutCorners(ctx, w, h, cut) {
+  const x = w / 2;
+  const y = h / 2;
+  ctx.beginPath();
+  [[-x + cut, -y], [x - cut, -y], [x, -y + cut], [x, y - cut], [x - cut, y], [-x + cut, y], [-x, y - cut], [-x, -y + cut]].forEach(([px, py]) => ctx.lineTo(px, py));
+  ctx.closePath();
+}
+
+// The seal: a toothed edge, the landmark round the top and the country round the foot, the
+// year punched out of a ribbon across the middle
+function sealStamp(ctx, r, s) {
+  const teeth = 60;
+  ctx.lineWidth = Math.max(1.5, r * 0.02);
+  ctx.beginPath();
+  for (let i = 0; i <= teeth * 2; i++) {
+    const a = (i * Math.PI) / teeth;
+    const d = i % 2 ? r * 0.93 : r;
+    ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
+  }
+  ctx.closePath();
+  ctx.stroke();
+  ring(ctx, r * 0.87, r * 0.035);
+  ring(ctx, r * 0.59, r * 0.016);
+  arcText(ctx, arcFit(ctx, s.name, r * 0.73, r * 0.15, Math.PI * 0.8), { cx: 0, cy: 0, r: r * 0.73 });
+  arcUnder(ctx, arcFit(ctx, s.country, r * 0.73, r * 0.12, Math.PI * 0.6), r * 0.73);
+  stampLine(ctx, s.day, { y: -r * 0.33, width: r * 0.8, size: r * 0.12, spacing: 3 });
+  punchedBand(ctx, String(s.year), { y: 0, w: r * 1.5, h: r * 0.32, size: r * 0.24, notch: r * 0.09 });
+  if (s.unesco) stampLine(ctx, 'UNESCO', { y: r * 0.33, width: r * 0.8, size: r * 0.1, spacing: 3 });
+  else [-1, 0, 1].forEach((k) => star(ctx, k * r * 0.15, r * 0.33, r * 0.05));
+}
+
+// The entry stamp: a double frame with its corners cut, the landmark, the date punched out of a
+// band, the country at the foot
+function entryStamp(ctx, r, s) {
+  const w = r * 1.9;
+  const h = r * 1.3;
+  ctx.lineWidth = Math.max(2, r * 0.04);
+  cutCorners(ctx, w, h, r * 0.2);
+  ctx.stroke();
+  ctx.lineWidth = Math.max(1.5, r * 0.016);
+  cutCorners(ctx, w - r * 0.13, h - r * 0.13, r * 0.15);
+  ctx.stroke();
+  stampLine(ctx, 'Admitted', { y: -r * 0.42, width: r * 0.9, size: r * 0.1, spacing: 4 });
+  [-1, 1].forEach((k) => star(ctx, k * r * 0.62, -r * 0.42, r * 0.05));
+  fittedText(ctx, String(s.name).toUpperCase(), { x: 0, y: -r * 0.18, width: r * 1.6, max: Math.round(r * 0.2), min: 10, family: 'Gelasio', weight: '700' });
+  punchedBand(ctx, s.date, { y: r * 0.1, w: r * 1.6, h: r * 0.27, size: r * 0.16 });
+  stampLine(ctx, s.unesco ? `${s.country} · UNESCO` : s.country, { y: r * 0.4, width: r * 1.5, size: r * 0.1, spacing: 3 });
+}
+
+// The oval: two rings with beads between, the landmark, the date on a ribbon that runs past the
+// edges, the country under it
+function ovalStamp(ctx, r, s) {
+  const rx = r * 0.98;
+  const ry = r * 0.74;
+  ctx.lineWidth = Math.max(2, r * 0.035);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = Math.max(1.5, r * 0.016);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, rx * 0.9, ry * 0.86, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  for (let i = 0; i < 44; i++) {
+    const a = (i / 44) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * rx * 0.95, Math.sin(a) * ry * 0.93, Math.max(1, r * 0.016), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  fittedText(ctx, String(s.name).toUpperCase(), { x: 0, y: -r * 0.34, width: r * 1.2, max: Math.round(r * 0.16), min: 10, family: 'Gelasio', weight: '700' });
+  punchedBand(ctx, s.date, { y: 0, w: r * 2.1, h: r * 0.3, size: r * 0.17, notch: r * 0.1 });
+  stampLine(ctx, s.country, { y: r * 0.3, width: r * 1.1, size: r * 0.1, spacing: 3 });
+  if (s.unesco) stampLine(ctx, 'UNESCO', { y: r * 0.47, width: r * 0.6, size: r * 0.07, spacing: 2 });
+}
+
+// One stamp drawn on its own canvas, worn with specks and a lighter side where it was pressed
+// unevenly, then put down at (cx, cy) turned by `tilt` degrees
+function inkStamp(ctx, { cx, cy, r, tilt, colour, seed }, draw) {
+  const size = Math.ceil(r * 2.4);
+  const sheet = document.createElement('canvas');
+  sheet.width = size;
+  sheet.height = size;
+  const g = sheet.getContext('2d');
+  g.translate(size / 2, size / 2);
+  g.strokeStyle = colour;
+  g.fillStyle = colour;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  draw(g, r);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'destination-out';
+  const rnd = P.rand(seed);
+  const specks = Math.round(size * size * 0.002);
+  for (let k = 0; k < specks; k++) {
+    g.globalAlpha = 0.3 + rnd() * 0.7;
+    g.beginPath();
+    g.arc(rnd() * size, rnd() * size, 0.4 + rnd() * Math.max(1, r * 0.012), 0, Math.PI * 2);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+  const side = rnd() * Math.PI * 2;
+  const lx = size / 2 + Math.cos(side) * r * 0.9;
+  const ly = size / 2 + Math.sin(side) * r * 0.9;
+  const light = g.createRadialGradient(lx, ly, 0, lx, ly, r * 1.2);
+  light.addColorStop(0, 'rgba(0,0,0,0.4)');
+  light.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = light;
+  g.fillRect(0, 0, size, size);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate((tilt * Math.PI) / 180);
+  ctx.globalAlpha = 0.94;
+  ctx.drawImage(sheet, -size / 2, -size / 2);
+  ctx.restore();
+}
+
+// The passport page's stamps spread over an area, the three shapes in turn, in turns of the
+// look's gold and its words' colour
+function passportStamps(ctx, area, stamps, c, seed) {
+  const n = stamps.length;
+  if (!n) return;
+  const cols = n === 1 ? 1 : n <= 4 ? 2 : 3;
+  const rows = Math.ceil(n / cols);
+  const cw = area.width / cols;
+  const ch = area.height / rows;
+  const r = Math.min(cw * 0.45, ch * 0.46, 250);
+  const rnd = P.rand(seed);
+  const colours = [c.L.sub, c.L.ink];
+  const shapes = [sealStamp, entryStamp, ovalStamp];
+  stamps.forEach((s, i) => {
+    const row = Math.floor(i / cols);
+    const inRow = Math.min(cols, n - row * cols);
+    const col = i % cols;
+    const cx = area.x + area.width / 2 + (col - (inRow - 1) / 2) * cw + (rnd() - 0.5) * cw * 0.1;
+    const cy = area.y + ch * (row + 0.5) + (rnd() - 0.5) * ch * 0.1;
+    const shape = shapes[(i + seed) % shapes.length];
+    inkStamp(ctx, { cx, cy, r: r * (0.92 + rnd() * 0.08), tilt: (rnd() - 0.5) * 22, colour: colours[i % 2], seed: seed * 31 + i }, (g, size) => shape(g, size, s));
+  });
+}
+
 // A story-shaped ticket (1,080 × 1,920) from the year cover's: the barcode and corner, the
 // kicker, the big title and its tagline, the stub torn off at the foot
 function storyTicket(ctx, look, { kicker, title, tagline = '', corner }) {
@@ -541,12 +740,14 @@ export async function drawTicketPassport(look, at, passport) {
   const entered = dayOf(page.enteredOn);
   const tagline = page.status === 'LIVED' ? `Lived here since ${entered.year}` : `Entered ${entered.day} ${MONTH_NAMES[entered.month]} ${entered.year}`;
   const { area, c, finish } = storyTicket(ctx, look, { kicker: 'My passport', title: nameOf(page.countryCode), tagline, corner: `PAGE ${i + 1} OF ${pages.length}` });
-  stampGrid(
+  const country = nameOf(page.countryCode);
+  passportStamps(
     ctx,
     area,
     page.stamps.map((s) => {
       const d = dayOf(s.stampedOn);
-      return { name: s.name, small: `${d.day} ${MONTHS[d.month]}`, big: d.year };
+      const day = `${d.day} ${MONTHS[d.month]}`;
+      return { name: s.name, day, year: d.year, date: `${day} ${d.year}`, country, unesco: s.isUnesco };
     }),
     c,
     3 + i,
