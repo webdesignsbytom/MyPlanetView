@@ -23,8 +23,6 @@ Last updated: 20 Dec 2026.
 
 ### The test site, now
 1. Finish setting up the test site, then try every payment with a test card: see [launch/TEST-SITE.md](launch/TEST-SITE.md).
-2. **(Claude)** CI on `dev` fails: the e2e test of the high-quality models uses the Lake District as a model not yet remade, and it has been remade ([audit3.md](audit3.md) B1). Pick the model at run time instead. Blocks merging to `master`.
-3. **(Claude)** Every link that opens a new tab says so to screen readers, with a house-rules check for new ones ([audit3.md](audit3.md) D1).
 
 ### The domain and the name
 2. Point myplanetview.me at InMotion (bought on 20 Dec 2026; already the domain in `constants.js` and `siteConstants.js`), with `www.` redirecting to it, and upload the coming-soon page there until launch, then verify the domain in Search Console and Bing: see [../coming-soon/README.md](../coming-soon/README.md).

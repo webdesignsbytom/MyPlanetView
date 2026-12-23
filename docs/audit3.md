@@ -18,7 +18,7 @@ A third full pass, a day after [audit 2](audit2.md), to check its fixes held and
 
 | ID | Severity | Area | Issue | Status |
 | --- | --- | --- | --- | --- |
-| B1 | High | Bugs | CI on `dev` fails: an e2e test uses the Lake District as its example of a model not yet remade, and it has been remade | Open |
+| B1 | High | Bugs | CI on `dev` fails: an e2e test uses the Lake District as its example of a model not yet remade, and it has been remade | Fixed; passes locally, CI with the next push |
 | B2 | Low | Bugs | Eight landmark model cards ended in the middle of a sentence | Fixed, with tests |
 | B3 | Low | Bugs | The Printful client asked again at once, not after a second, when Printful's "too many requests" named no wait | Fixed, with tests |
 | S1 | Low | Security | `npm audit` reports 25 issues (1 critical) in the client, all in build and test tools, none in the site | All 25 fixed, with the jsdom 31 and Lighthouse CLI 0.18 upgrades; 2 moderate ones published since, in a build tool, left until the plugin moves |
@@ -29,14 +29,15 @@ A third full pass, a day after [audit 2](audit2.md), to check its fixes held and
 
 ## Bugs
 
-### B1. CI on `dev` fails on a landmark model test (High)
+### B1. CI on `dev` fails on a landmark model test (High, fixed)
 
 - **Where:**
   - `client/tests/e2e-app/countryMap.spec.js:213-227`, "the models remade in the high-quality look are drawn as dioramas, each base the same width"
   - CI run on `dev`, 23 Dec 08:47: "Client end-to-end tests (part 1 of 3)", 1 failed, 535 passed
 - **What:** the test needs one United Kingdom model still in the old look, and it uses the Lake District (`lake-district`, line 219). The Lake District has since been remade in the high-quality look, so the check at line 222 (`not.toHaveAttribute('data-landmark-model-hq')`) fails. The 9 commits on `dev` not yet pushed don't change the test, so the next push fails the same way. Any merge to `master` waits on it.
-- **Fix:** don't name the model. Take the first United Kingdom model in `LANDMARK_MODELS` that isn't `hq`, so the test keeps working as models are remade. Once every UK model is remade, drop that part of the test or use another country.
-- **Question:** none. It's on [todo.md](todo.md); not changed in this audit, as the high-quality models are being changed now.
+- **Fixed (23 Dec 2026, at your word):** every United Kingdom model has been remade since, so the HQ test no longer looks for an old one. A new test, "a model not remade yet is still drawn in the toon look", picks one at run time from `LANDMARK_MODELS`: the first not `hq`, shown on the map, in a country with its own country map (Ala Archa in Kyrgyzstan today), and skips itself once every model is remade.
+- **Tests:** both pass on desktop and phone (`client/tests/e2e-app/countryMap.spec.js`). CI on `dev` turns green with the next push.
+- **Question:** none.
 
 ### B2. Eight landmark model cards ended in the middle of a sentence (Low, fixed)
 
@@ -118,7 +119,7 @@ A third full pass, a day after [audit 2](audit2.md), to check its fixes held and
 - **Fixed (23 Dec 2026, at your word):**
   - `client/src/components/common/NewTabHint.jsx`, an `sr-only` " (opens in a new tab)" (the words in `utils/layout/newTab.js`), in all 30 such links across 20 files. `SocialMediaPin`'s own label says it too when it is given none. Links whose label already said it (the offers, the map's icon buttons) were left.
   - The house-rules check (`client/scripts/check-house-rules.mjs`, through `scripts/newTabLinks.mjs`) now fails on a `target="_blank"` link whose words or label don't say it. The design labs and the dev tools are left out.
-- **Tests:** `client/tests/unit/scripts/newTabLinks.test.js` (the check) and `tests/unit/components/common/NewTabHint.test.jsx`; the unit tests of the changed parts now expect the words.
+- **Tests:** `client/tests/unit/scripts/newTabLinks.test.js` (the check) and `tests/unit/components/common/NewTabHint.test.jsx`; the unit tests of the changed parts now expect the words. In the e2e tests, the credits page checks each link's name in a real browser ("FeaturedPics (opens in a new tab)"), and the credits and landmark-card checks expect the words.
 - **Question:** none.
 
 ---

@@ -196,8 +196,8 @@ cylinder('clockRim', M['slSlate'], 1.6 * S, 0.14 * S, (0, 0, 0), segs=32, matrix
 # ------------------------------------------------------------------ the plaza: young wax palms round it, benches, the jeeps along its front
 px0, py0, px1, py1 = PLAZA
 cxp, cyp = (px0 + px1) / 2, (py0 + py1) / 2
-PALMS = [(px0 + 1.2 + (px1 - px0 - 2.4) * t / 6, y) for t in range(7) for y in (py0 + 1.2, py1 - 1.2)]
-PALMS += [(x, py0 + (py1 - py0) * t / 5) for t in range(1, 5) for x in (px0 + 1.2, px1 - 1.2)]
+PALMS = [(x, y) for x in (px0 + 1.2, px1 - 1.2) for y in (py0 + 1.2, py1 - 1.2)]                # at the corners and the middles of the sides
+PALMS += [(cxp, py0 + 1.2), (cxp, py1 - 1.2), (px0 + 1.2, cyp), (px1 - 1.2, cyp)]
 for a in range(4):
     ca, sa = math.cos(a * math.pi / 2), math.sin(a * math.pi / 2)
     for s in (-1.0, 1.0):
@@ -269,7 +269,8 @@ def keep_clear(x, y, r):
 
 
 BLOCKS = [(-14.0, -50.0, 13.0, 0.3), (17.0, -44.0, 12.0, -0.5), (44.0, -28.0, 11.0, 1.1), (58.0, 4.0, 8.0, 0.2), (-48.0, 34.0, 13.0, 0.9),
-          (-2.0, 52.0, 10.0, 1.4), (27.0, 52.0, 10.0, -0.8), (27.0, 24.0, 8.0, 0.6), (-42.0, -50.0, 8.0, -0.2), (58.0, 26.0, 7.0, 1.3)]
+          (-2.0, 52.0, 10.0, 1.4), (27.0, 52.0, 10.0, -0.8), (27.0, 24.0, 8.0, 0.6), (-42.0, -50.0, 8.0, -0.2), (58.0, 26.0, 7.0, 1.3),
+          (33.0, 38.0, 9.0, 0.4), (55.0, 30.0, 7.0, -0.6), (52.0, 16.0, 7.0, 0.9), (-58.0, 20.0, 6.0, 0.3), (-32.0, -46.0, 8.0, 0.8)]
 
 
 def coffee_rows(x, y):
@@ -297,7 +298,7 @@ def shade(x, y):
 
 
 wood(land, area=shade, kind='broadleaf', size=0.06, density=1.3, cap=60, seed=12, colours=SHADE, edge=0.1, gaps=0.0, avoid=keep_clear)
-wood(land, area=coffee_rows, kind='broadleaf', size=0.016, density=3.0, cap=4000, seed=11, colours=COFFEE, edge=0.0, gaps=0.0, trunks=False,
+wood(land, area=coffee_rows, kind='broadleaf', size=0.016, density=3.0, cap=5500, seed=11, colours=COFFEE, edge=0.0, gaps=0.0, trunks=False,
      avoid=keep_clear)
 
 # ------------------------------------------------------------------ the wax palms: young ones round the plaza, tall ones in groups on the pasture

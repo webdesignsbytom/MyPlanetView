@@ -254,6 +254,8 @@ for k, (cx, cy, r) in enumerate(((-29.0, 16.0, 9.0), (-31.0, -2.0, 8.0), (-28.0,
 grass_drifts(LANDS, None, size=0.5 * S, density=1.6, cap=1600, seed=57, colours=('#7a9e44', '#8eaa52', '#6a8f3d'), avoid=keep_clear)
 FRONT = [(-36.0 * S, -37.0 * S), (36.0 * S, -37.0 * S), (36.0 * S, -24.0 * S), (-36.0 * S, -24.0 * S)]
 grass_drifts(LANDS, FRONT, size=0.7 * S, density=1.6, cap=500, seed=59, colours=('#88a64c', '#a0ad5c', '#74943f'), avoid=keep_clear)
+for k, cx in enumerate((-22.0, 22.0)):                                            # the lawn's front corners, thick with tufts
+    grass_drifts(LANDS, (cx * S, -27.0 * S, 8.0 * S), size=0.65 * S, density=2.2, cap=320, seed=61 + k, colours=('#86a44a', '#9eab5a', '#71913e'), avoid=keep_clear)
 SPOTS = [(0.0, -31.5), (0.6, -20.0), (-4.0, -16.5), (4.5, -15.0), (-6.5, -7.0), (7.0, -6.0), (-1.0, 0.8), (3.0, 3.5), (-3.5, 3.8), (-11.0, 17.5), (-13.5, 18.6),
          (11.0, 15.0), (2.0, -21.2)]
 K.people([(x, y, 0.0) for x, y in SPOTS], PL.people_scale(exaggerate=1.5), seed=1562)

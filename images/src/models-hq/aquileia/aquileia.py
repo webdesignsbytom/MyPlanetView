@@ -7,6 +7,7 @@
 # slab-paved strip, the Roman forum's re-erected columns, a few still carrying their architrave. Lawns with
 # cypresses and clumps of trees, visitors on the piazza; the paving stops well short of the rim. The forum
 # brought nearer the basilica than it stands so all fits.
+# Cypresses stand in the two rows of an alley behind the basilica, joined woods beyond; the front kept open.
 # Run: blender -b --factory-startup -P aquileia.py -- aquileia-1024.png 1024 aquileia.blend [samples]
 import os, sys, math, random
 sys.dont_write_bytecode = True
@@ -18,11 +19,11 @@ from scenery import RIM_IN
 from mathutils import noise as mnoise
 
 setup(base=False)
-S = 0.0185
+S = 0.02
 PA = Plan(S)
 TH = math.radians(-20.0)
 CT, ST = math.cos(TH), math.sin(TH)
-OX, OY = 0.05, 0.12                     # the basilica's frame origin on the tile
+OX, OY = 0.2, 0.1                       # the basilica's frame origin on the tile
 CAMP = (-38.0, 17.0)                    # the campanile's centre
 BAPT = (-53.0, 0.0)                     # the baptistery's octagon
 FORUM_Y = -34.0
@@ -195,23 +196,30 @@ def keep_off(u, v, m):
     return in_rect(u, v, FORUM, m) or any(in_rect(u, v, q, m) for q in APRONS)
 
 
+ALLEY = (-25.0, 35.0, 29.5, 34.5)              # the cypress alley's two rows behind the basilica: u from, u to, row, row
+FRONT = (-36.0, 42.0, -90.0, -14.0)              # open from the basilica's south side out past the forum: drifts only
+
+
 def cypress(x, y):
     u, v = to_local(x, y)
-    if keep_off(u, v, 3.0):
+    if keep_off(u, v, 3.0) or not ALLEY[0] < u < ALLEY[1]:
         return -1.0
-    return min((v - 24.0) / 3.0, (mnoise.noise(Vector((x * 1.6, y * 1.6, 3.3))) + 0.35) * 7.0)
+    return max((1.3 - abs(v - ALLEY[2])) / 0.5, (1.3 - abs(v - ALLEY[3])) / 0.5)
 
 
 def clumps(x, y):
+    """Broadleaf woods: joined masses behind the alley, clumps at the sides, none in front."""
     u, v = to_local(x, y)
-    if keep_off(u, v, 3.0) or v > 24.0:
+    if keep_off(u, v, 3.0) or in_rect(u, v, FRONT) or in_rect(u, v, (ALLEY[0] - 4.0, ALLEY[1] + 4.0, ALLEY[2] - 4.0, ALLEY[3] + 4.0)):
         return -1.0
-    return (mnoise.noise(Vector((x * 1.3, y * 1.3, 7.7))) + 0.1) * 7.0
+    join = 0.4 if v > ALLEY[3] + 4.0 else 0.15
+    return (mnoise.noise(Vector((x * 1.2, y * 1.2, 7.7))) + join) * 7.0
 
 
-wood(land, cypress, kind='conifer', size=0.03, density=2.2, cap=140, seed=13, colours=('#2f4f2c', '#365a32', '#2a4728'), gaps=0.1, edge=0.0)
-wood(land, clumps, kind='broadleaf', size=0.065, density=2.4, cap=120, seed=29, colours=('#4d7a36', '#5a873d', '#44702f'), gaps=0.1, edge=0.0)
+wood(land, cypress, kind='conifer', size=0.038, density=2.6, cap=60, seed=13, colours=('#2f4f2c', '#365a32', '#2a4728'), gaps=0.1, edge=0.0)
+wood(land, clumps, kind='broadleaf', size=0.065, density=2.6, cap=190, seed=29, colours=('#4d7a36', '#5a873d', '#44702f'), gaps=0.1, edge=0.0)
 grass_drifts(land, None, size=0.028, density=1.8, cap=900, seed=5, colours=('#6a8c3c', '#86a04c', '#5f8236'))
+grass_drifts(land, None, size=0.018, density=1.6, cap=600, seed=31, colours=('#7d9a46', '#94a656', '#6f8f3e'))
 
 KP = Kit(PA)
 spots = []

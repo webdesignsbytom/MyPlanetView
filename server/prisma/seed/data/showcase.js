@@ -85,7 +85,9 @@ export const HANNAH_TRIPS = [
     endDate: '2009-07-10',
     per: 8,
     cover: 'eiffel-tower',
-    stops: [{ countryCode: 'FR', placeName: 'Paris', landmark: 'eiffel-tower', sights: ['paris-banks-of-the-seine', 'palace-of-versailles'], arriveOn: '2009-07-06', leaveOn: '2009-07-10' }],
+    // The Saint-Jacques Tower and a day at Fontainebleau, one photo each, for the moment's four
+    // (24 Dec 2026, the user's wish: "more images in the france moments")
+    stops: [{ countryCode: 'FR', placeName: 'Paris', landmark: 'eiffel-tower', sights: ['paris-banks-of-the-seine', 'palace-of-versailles'], per: 8, loose: 1, shots: ['camino-de-santiago-france-saint-jacques-tower', 'palace-of-fontainebleau'], arriveOn: '2009-07-06', leaveOn: '2009-07-10' }],
   },
   {
     key: 'barcelona-2011',
@@ -738,7 +740,7 @@ export const HANNAH_ONE_SHOTS = [
 
 export const HANNAH_MOMENTS = [
   { kind: 'BORN', title: 'Born in Bristol', happenedOn: '1992-05-14', countryCode: 'XE', placeName: 'Bristol' },
-  { kind: 'FIRST_TRIP', title: 'My first trip abroad', text: 'Fifteen, a school coach and the Eiffel Tower.', happenedOn: '2009-07-06', countryCode: 'FR', landmark: 'eiffel-tower', trip: 'paris-2009', photos: { landmark: 'eiffel-tower', trip: 'paris-2009' } },
+  { kind: 'FIRST_TRIP', title: 'My first trip abroad', text: 'Fifteen, a school coach and the Eiffel Tower.', happenedOn: '2009-07-06', countryCode: 'FR', landmark: 'eiffel-tower', trip: 'paris-2009', photos: [{ landmark: 'eiffel-tower', trip: 'paris-2009' }, { landmark: 'paris-banks-of-the-seine', trip: 'paris-2009' }, { landmark: 'camino-de-santiago-france-saint-jacques-tower', trip: 'paris-2009' }, { landmark: 'palace-of-fontainebleau', trip: 'paris-2009' }] },
   { kind: 'SHOW', title: 'Flamenco in the Gothic Quarter', happenedOn: '2011-06-26', countryCode: 'ES', placeName: 'Barcelona', trip: 'barcelona-2011' },
   { kind: 'GRADUATED', title: 'Graduated from Manchester', happenedOn: '2013-07-12', countryCode: 'XE', placeName: 'Manchester' },
   { kind: 'MOVED_HERE', title: 'Moved to London', happenedOn: '2014-09-01', datePrecision: 'MONTH', countryCode: 'XE', placeName: 'London' },
@@ -755,8 +757,9 @@ export const HANNAH_MOMENTS = [
   { kind: 'TOUR', title: 'Tikal at sunrise', happenedOn: '2025-03-21', countryCode: 'GT', landmark: 'tikal', trip: 'guatemala-2025', photos: { landmark: 'tikal', trip: 'guatemala-2025' } },
   { kind: 'HIKE', title: 'Dead Woman’s Pass', text: '4,215 metres. I may have cried.', happenedOn: '2025-08-15', countryCode: 'PE', placeName: 'The Inca Trail', trip: 'peru-2025', peopleMet: ['Rosa', 'Diego'], photos: { picture: 'people/pe-machu-3' } },
   { kind: 'SAW_OR_DID', title: 'Sunrise over Machu Picchu', happenedOn: '2025-08-17', countryCode: 'PE', landmark: 'machu-picchu', trip: 'peru-2025', photos: [{ picture: 'people/pe-machu-4' }, { picture: 'people/pe-machu-8' }] },
-  { kind: 'MEAL', title: 'Ramen at midnight', happenedOn: '2026-03-29', countryCode: 'JP', placeName: 'Tokyo', trip: 'japan-2026', photos: [{ picture: 'people/jp-ramen-9' }, { picture: 'people/jp-ramen-2' }] },
-  { kind: 'CELEBRATION', title: 'Hanami in Ueno Park', happenedOn: '2026-03-30', countryCode: 'JP', placeName: 'Tokyo', trip: 'japan-2026', photos: [{ picture: 'people/jp-hanami-7' }, { picture: 'people/jp-hanami-12' }] },
+  { kind: 'MEAL', title: 'Ramen at midnight', happenedOn: '2026-03-29', countryCode: 'JP', placeName: 'Tokyo', trip: 'japan-2026', photos: [{ picture: 'people/jp-ramen-9' }, { picture: 'people/jp-ramen-2' }, { picture: 'people/jp-ramen-15' }] },
+  { kind: 'CELEBRATION', title: 'Hanami in Ueno Park', happenedOn: '2026-03-30', countryCode: 'JP', placeName: 'Tokyo', trip: 'japan-2026', photos: [{ picture: 'people/jp-hanami-12' }, { picture: 'people/jp-hanami-1' }, { picture: 'people/jp-hanami-9' }, { picture: 'people/jp-hanami-7' }] },
+  { kind: 'SAW_OR_DID', title: 'Temples in kimono', text: 'Hired kimono for the day, from Kiyomizu-dera to the Golden Pavilion.', happenedOn: '2026-04-03', countryCode: 'JP', placeName: 'Kyoto', landmark: 'historic-monuments-of-ancient-kyoto', trip: 'japan-2026', photos: [{ picture: 'people/jp-kimono-10' }, { picture: 'historic-monuments-of-ancient-kyoto' }, { picture: 'people/jp-kimono-2' }, { picture: 'people/jp-kimono-6' }] },
   { kind: 'TOUR', title: 'Fushimi Inari after dark', happenedOn: '2026-04-04', countryCode: 'JP', placeName: 'Kyoto', trip: 'japan-2026', photos: [{ picture: 'people/jp-inari-8' }, { picture: 'people/jp-inari-13' }] },
   { kind: 'TOUR', title: 'Under the Colosseum', happenedOn: '2026-09-19', countryCode: 'IT', landmark: 'colosseum', trip: 'italy-2026', spot: { latitude: 41.8902, longitude: 12.4922, shared: true }, photos: [{ picture: 'people/it-colosseum-2' }, { picture: 'people/it-colosseum-4' }] },
   { kind: 'MEAL', title: 'Best carbonara of my life', happenedOn: '2026-09-20', countryCode: 'IT', placeName: 'Trastevere', trip: 'italy-2026', photos: [{ picture: 'people/it-food-9' }, { picture: 'people/it-food-13' }] },

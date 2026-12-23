@@ -93,7 +93,7 @@ STREETS = [(-80.0, 80.0, -32.5, -24.9),                               # the aven
            (-8.0, 1.0, -24.9, 46.0), (-41.0, 1.0, 14.0, 18.0),             # between the plaza and the cathedral, before the palace
            (-41.0, -34.0, -32.5, 31.0), (-41.0, -8.0, 27.0, 31.0)]         # down the plaza's west side, behind the palace
 for k, (a0, a1, b0, b1) in enumerate(STREETS):
-    slab(f'street{k}', M['zaStreet'], [PL.xy(*p) for p in rect(a0, a1, b0, b1)], G - 0.004, G + 0.025 * S, margin=0.03, ground=False)
+    slab(f'street{k}', M['zaStreet'], [PL.xy(*p) for p in rect(a0, a1, b0, b1)], G - 0.004, G + (0.025 + 0.012 * k) * S, margin=0.03, ground=False)   # never level with another
 PA0, PA1, PB0, PB1 = -34.0, -8.0, -22.0, 14.0                         # the Plaza de Armas
 slab('plaza', M['zaPlaza'], [PL.xy(*p) for p in rect(PA0, PA1, PB0, PB1)], G - 0.003, G + 0.15 * S, margin=0.03, ground=False)
 K.band('trim', rect(PA0, PA1, PB0, PB1), 0.0, 0.2, 0.4)
@@ -295,21 +295,17 @@ terrace((-8.0, 31.0), (-36.0, 31.0), (0.0, 1.0), 3723)               # behind th
 # ------------------------------------------------------------------ the plaza's planted beds, lamps
 BEDS = [(-27.0, -12.0), (-15.0, -12.0), (-27.0, 4.0), (-15.0, 4.0)]
 for k, (ba, bb) in enumerate(BEDS):
-    K.solid('trim', rect(ba - 3.2, ba + 3.2, bb - 3.2, bb + 3.2), -0.2, 0.4)
+    for ra0, ra1, rb0, rb1 in ((-3.2, 3.2, -3.2, -2.9), (-3.2, 3.2, 2.9, 3.2), (-3.2, -2.9, -2.9, 2.9), (2.9, 3.2, -2.9, 2.9)):   # the kerb round it
+        K.solid('trim', rect(ba + ra0, ba + ra1, bb + rb0, bb + rb1), -0.2, 0.4)
     slab(f'bed{k}', M['zaBed'], [PL.xy(*p) for p in rect(ba - 2.9, ba + 2.9, bb - 2.9, bb + 2.9)], G, G + 0.05 * S, margin=0.03, ground=False)
 
 
-def bed_mask(ba, bb, m):
-    def mask(x, y):
-        a, b = plan(x / S, y / S)
-        return m - max(abs(a - ba), abs(b - bb))
-    return mask
-
-
-for k, (ba, bb) in enumerate(BEDS):                                   # two or three joined crowns in each bed
-    wood(None, bed_mask(ba, bb, 1.4), kind='broadleaf', size=0.062, density=1.6, cap=3, seed=3712 + k, gaps=0.0, colours=('#3f7a35', '#4b8a3c', '#376d30'))
-    grass_drifts(None, bed_mask(ba, bb, 2.7), size=0.02, density=1.6, cap=26, seed=3730 + k, colours=('#d8b23a', '#c75d7a', '#ece4d2'))
-    grass_drifts(None, bed_mask(ba, bb, 2.7), size=0.02, density=1.2, cap=14, seed=3740 + k, colours=('#4a7530', '#557f36', '#41692b'))
+for k, (ba, bb) in enumerate(BEDS):                                   # two or three joined crowns in each bed, flowers round them
+    bx, by = PL.xy(*P2(ba, bb))
+    wood(None, (bx, by, 1.6 * S), kind='broadleaf', size=0.062, density=1.6, cap=3, seed=3712 + k, gaps=0.0, edge=0.1,
+         colours=('#3f7a35', '#4b8a3c', '#376d30'))
+    grass_drifts(None, (bx, by, 2.7 * S), size=0.02, density=1.6, cap=26, seed=3730 + k, colours=('#d8b23a', '#c75d7a', '#ece4d2'))
+    grass_drifts(None, (bx, by, 2.7 * S), size=0.02, density=1.2, cap=14, seed=3740 + k, colours=('#4a7530', '#557f36', '#41692b'))
 for a, b in ((PA0 + 1.0, PB0 + 1.0), (PA1 - 1.0, PB0 + 1.0), (PA0 + 1.0, PB1 - 1.0), (PA1 - 1.0, PB1 - 1.0), (-21.0, -20.5), (-21.0, 12.5), (PA0 + 1.0, -4.0)):
     K.lamp(*P2(a, b), h=4.2, role='iron')
 
