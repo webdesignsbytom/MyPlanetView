@@ -230,6 +230,8 @@ const OVERRIDES = Object.freeze({
   goslar: 'old-town',
   'harar-jugol': 'old-town',
   'ubeda-and-baeza': 'old-town',
+  'koguryo-tombs': 'temple',
+  queretaro: 'old-town',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

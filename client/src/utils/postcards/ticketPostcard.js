@@ -31,7 +31,7 @@ const dayOf = (value) => {
 // The front's picture as a white-edged print, turned a little, in `area`: a photo filling it, a
 // poster (`whole`) at its own shape
 function print(ctx, area, picture, whole) {
-  const border = 16;
+  const border = 8;
   let w = area.w - 70;
   let h = area.h - 44;
   if (whole) {

@@ -181,5 +181,5 @@ export const DAILY_ORDER = Object.freeze([
   'caceres', 'campeche', 'diyarbakir-fortress', 'mining-sites-of-wallonia', 'royal-saltworks-of-arc-et-senans',
   'tokaj-wine-region', 'victor-horta-town-houses', 'goslar', 'harar-jugol', 'hoysala-temples',
   'nord-pas-de-calais-mining-basin-lewarde', 'sviyazhsk-assumption-monastery', 'ubeda-and-baeza',
-  'wooden-hypostyle-mosques',
+  'wooden-hypostyle-mosques', 'jewish-quarter-of-trebic', 'koguryo-tombs', 'queretaro', 'tomioka-silk-mill',
 ]);

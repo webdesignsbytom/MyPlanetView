@@ -6842,6 +6842,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'jewish-quarter-of-trebic',
+    hq: true,
+    name: 'Jewish Quarter of Třebíč',
+    latitude: 49.2172,
+    longitude: 15.8789,
+    maps: ['CZ'],
+    landmark: 'Q16988075',
+    aspect: 1.5345,
+    size: 0.711,
+    anchor: [0.5, 0.5587],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/jewish-quarter-of-trebic-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/jewish-quarter-of-trebic-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'jiangjun-tomb',
     hq: true,
     name: 'Jiangjun Tomb',
@@ -7469,6 +7485,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/knossos-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/knossos-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'koguryo-tombs',
+    hq: true,
+    name: 'Koguryo Tombs',
+    latitude: 38.8892,
+    longitude: 125.8681,
+    maps: ['KP'],
+    landmark: 'Q277525',
+    aspect: 2.2056,
+    size: 0.495,
+    anchor: [0.5, 0.3652],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/koguryo-tombs-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/koguryo-tombs-320.webp', import.meta.url).href,
     },
   },
   {
@@ -11661,6 +11693,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'queretaro',
+    hq: true,
+    name: 'Querétaro',
+    latitude: 20.58333,
+    longitude: -100.36667,
+    maps: ['MX'],
+    landmark: 'Q3848141',
+    aspect: 2.072,
+    size: 0.527,
+    anchor: [0.5, 0.4042],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/queretaro-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/queretaro-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'quirigua',
     hq: true,
     name: 'Quiriguá',
@@ -14926,6 +14974,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/tomb-of-askia-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/tomb-of-askia-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'tomioka-silk-mill',
+    hq: true,
+    name: 'Tomioka Silk Mill',
+    latitude: 36.2553,
+    longitude: 138.8878,
+    maps: ['JP'],
+    landmark: 'Q7769551',
+    aspect: 2.0995,
+    size: 0.52,
+    anchor: [0.5, 0.3958],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tomioka-silk-mill-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tomioka-silk-mill-320.webp', import.meta.url).href,
     },
   },
   {

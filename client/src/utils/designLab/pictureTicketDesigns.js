@@ -97,7 +97,7 @@ const openWorld = (ctx, area, codes, c, splitUk = false) => P.openWorld(ctx, are
 
 // A photo as a white-edged print, turned by `tilt` degrees, cropped to fill
 function print(ctx, { cx, cy, w, h, tilt, picture }) {
-  const border = Math.max(10, Math.round(w * 0.035));
+  const border = Math.max(5, Math.round(w * 0.0175));
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate((tilt * Math.PI) / 180);

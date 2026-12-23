@@ -951,7 +951,7 @@ function closeUpMap(ctx, box, card, shown, mapStyle = null) {
 // A photo as a print, slightly turned: a white edge (a photo's frame is white) and a soft shadow,
 // the photo cropped to fill it
 function photoPrint(ctx, box, picture) {
-  const border = 16;
+  const border = 8;
   const w = box.width - 70;
   const h = box.height - 44;
   const pw = picture.width;
