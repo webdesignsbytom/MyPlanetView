@@ -22,8 +22,8 @@ import numpy as np
 
 setup(base=False)
 rng = random.Random(1645)
-OX, OY = 0.0, 25.0
-PL = Plan(0.008, origin=(OX, OY))
+OX, OY = 0.0, 34.0
+PL = Plan(0.0094, origin=(OX, OY))
 S = PL.S
 REACH = PL.reach
 K = Kit(PL)
@@ -55,9 +55,12 @@ def sstep(a, b, x):
 
 
 def hill(x, y):
-    """Marpo Ri: its ridge rising behind the palace, falling away to the sides and the back."""
-    up = sstep(-16.0, 50.0, y) * (1.0 - 0.88 * sstep(55.0, 160.0, y))
-    return 36.0 * up * (1.0 - sstep(105.0, 178.0, np.abs(x)))
+    """Marpo Ri: rising steeply behind the Shöl, its ridge behind the palace, falling away to the sides and
+    down to the plain well inside the tile's edge."""
+    up = sstep(-50.0, 30.0, y) * (1.0 - 0.6 * sstep(70.0, 150.0, y))
+    side = 1.0 - 0.7 * sstep(118.0, 150.0, np.abs(x))
+    edge = 1.0 - sstep(REACH - 42.0, REACH - 10.0, np.hypot(x - OX, y - OY))
+    return 52.0 * up * side * edge
 
 
 # ------------------------------------------------------------------ the ground: the hill, the Shöl, the square
@@ -65,23 +68,25 @@ STEP = 0.5
 AXIS = np.arange(-REACH - 1.0, REACH + 1.0 + STEP / 2, STEP)
 AXX, AXY = AXIS + OX, AXIS + OY
 GX, GY = np.meshgrid(AXX, AXY)
-PLAIN = 1.0 + 4.0 * sstep(-62.0, -14.0, GY)
+PLAIN = 1.0 + 2.0 * sstep(-100.0, -46.0, GY)
 HH = hill(GX, GY)
-CRAG = (np.sin(GX / 7.0 + 1.3) * np.sin(GY / 5.5) + 0.6 * np.sin(GX / 2.9 + GY / 3.7)) * sstep(6.0, 18.0, HH)
-H = np.maximum(PLAIN, HH + 1.6 * CRAG)
-SQ_X, SQ_Y = 0.0, -112.0                                     # the square's middle
+CRAG = (np.sin(GX / 7.0 + 1.3) * np.sin(GY / 5.5) + 0.6 * np.sin(GX / 2.9 + GY / 3.7)) * sstep(4.0, 14.0, HH)
+H = np.maximum(PLAIN, HH + 2.2 * CRAG)
+SW, WX = -80.0, 84.0                                          # the Shöl's front wall, its half width
+SQ_X, SQ_Y = 0.0, -104.0                                     # the square's middle
 DX, DY = np.abs(GX - SQ_X), np.abs(GY - SQ_Y)
 RING = np.floor(np.maximum(DX / 1.5, DY) / 7.0).astype(int)
 # 0 dry scrub, 1 rock, 2 the Shöl's earth, 3 lane paving, 4..6 the square's paving tones
 ZONE = np.full(GX.shape, 0, np.int8)
-ZONE[(HH > 6.0) & (CRAG > -0.2)] = 1
-ZONE[(GY > -60.0) & (GY < -14.0) & (np.abs(GX) < 128.0)] = 2
-ZONE[(GY > -60.0) & (GY < -14.0) & ((np.abs(GX) < 4.0) | (np.abs(GY + 37.0) < 2.6))] = 3
-SQUARE = (GY < -64.0)
+ZONE[(HH > 5.0) & (CRAG > -0.3)] = 1
+SHOL = (GY > SW) & (GY < -46.0) & (np.abs(GX) < WX)
+ZONE[SHOL] = 2
+ZONE[SHOL & ((np.abs(GX) < 4.0) | (np.abs(np.abs(GX) - 50.0) < 3.0) | (np.abs(GY + 64.0) < 2.6))] = 3
+SQUARE = (GY < SW - 4.0)
 ZONE[SQUARE] = np.where(RING % 2 == 0, 4, 5)[SQUARE]
 ZONE[SQUARE & ((DX < 2.2) | (DY < 2.2) | (np.abs(DX / 1.5 - DY) < 1.6))] = 6
 MED = np.hypot(DX, DY)
-ZONE[SQUARE & (MED < 12.0)] = np.where((np.floor(MED / 2.4) % 2) == 0, 6, 4)[SQUARE & (MED < 12.0)]
+ZONE[SQUARE & (MED < 10.0)] = np.where((np.floor(MED / 2.4) % 2) == 0, 6, 4)[SQUARE & (MED < 10.0)]
 
 
 def at(X, Y):
@@ -114,6 +119,7 @@ BEFORE = set(bpy.data.objects)
 
 # ------------------------------------------------------------------ helpers: lofted battered blocks, their windows, friezes, parapets
 DRUMS = {}
+FOOT = []                                                     # the blocks' footprints, kept clear of boulders
 
 
 def loft(role, rings):
@@ -147,7 +153,7 @@ def gyaltsen(x, y, z, gilt=True):
         K.blob('gold', x, y, z + 3.5, 0.45, 1.2)
 
 
-def block(role, x0, x1, yf, zt, frieze_gold=False, banners=True, zmin=0.0):
+def block(role, x0, x1, yf, zt, frieze_gold=False, banners=True, zmin=0.0, clear_mid=0.0):
     """A battered block of the palace from deep in the hill up to zt, its front at yf at the hill: its
     windows storey by storey, the penbey frieze and the parapet round its top."""
     z0 = ground((x0 + x1) / 2, yf - 1.0)
@@ -155,6 +161,7 @@ def block(role, x0, x1, yf, zt, frieze_gold=False, banners=True, zmin=0.0):
     while yb < 46.0 and float(hill(0.0, yb + 2.0)) < zt - 4.0:
         yb += 2.0
     zl = z0 - 14.0
+    FOOT.append((x0 - 4.0, yf - 4.0, x1 + 4.0, yb + 2.0))
     dz_lo, dz_hi = z0 - zl, zt - z0
     loft(role, [(rect(x0 - BAT * dz_lo, yf - BAT * dz_lo, x1 + BAT * dz_lo, yb), zl), (rect(x0 + BAT * dz_hi, yf + BAT * dz_hi, x1 - BAT * dz_hi, yb), zt)])
     top = rect(x0 + BAT * dz_hi, yf + BAT * dz_hi, x1 - BAT * dz_hi, yb)
@@ -170,22 +177,21 @@ def block(role, x0, x1, yf, zt, frieze_gold=False, banners=True, zmin=0.0):
     for f in range(n_st):
         z = zs + 3.4 * f
         up = (f + 1) / max(1, n_st)                      # 0 low down to 1 at the top
-        w, h = 0.9 + 1.1 * up, 1.2 + 1.1 * up
-        gap = 9.0 - 5.6 * up
-        x = x0 + BAT * (z - z0) + rng.uniform(1.5, gap)
-        while x < x1 - BAT * (z - z0) - 2.0:
-            if rng.random() > 0.25 - 0.2 * up:
-                xx = x
-                for _ in range(rng.choice((1, 1, 2, 3)) if up > 0.4 else 1):
-                    if xx > x1 - BAT * (z - z0) - 2.0:
-                        break
-                    yy = face(z + h / 2)
-                    K.opening('frame', xx, yy, z - 0.25, w + 1.0, h + 0.5, 0.0, -1.0, 'trap', 0.45)
-                    K.opening('glass', xx, yy, z, w, h, 0.0, -1.0, 'rect', 0.55)
-                    K.side_prism('awning', xx, face(z + h + 0.3), 0.0, -1.0, w + 0.8, [(-0.1, z + h + 0.55), (0.7, z + h + 0.05), (0.7, z + h - 0.15), (-0.1, z + h + 0.3)])
-                    xx += w + 1.6
-                x = xx
-            x += rng.uniform(gap * 0.7, gap * 1.4)
+        w, h = 0.9 + 1.3 * up, 1.2 + 1.2 * up
+        pitch = (8.5 - 4.6 * up) * rng.uniform(0.85, 1.15)
+        skip = 0.5 - 0.45 * up
+        pairs = up > 0.5 and rng.random() < 0.4
+        xl, xr = x0 + BAT * (z - z0) + 2.2, x1 - BAT * (z - z0) - 2.2
+        n = max(1, int((xr - xl) / pitch))
+        for k in range(n):
+            xc = xl + (k + 0.5) * (xr - xl) / n
+            if rng.random() < skip or abs(xc) < clear_mid:
+                continue
+            for xx in ((xc - (w + 1.4) / 2, xc + (w + 1.4) / 2) if pairs else (xc,)):
+                yy = face(z + h / 2)
+                K.opening('frame', xx, yy, z - 0.25, w + 1.0, h + 0.5, 0.0, -1.0, 'trap', 0.45)
+                K.opening('glass', xx, yy, z, w, h, 0.0, -1.0, 'rect', 0.55)
+                K.side_prism('awning', xx, face(z + h + 0.3), 0.0, -1.0, w + 0.8, [(-0.1, z + h + 0.55), (0.7, z + h + 0.05), (0.7, z + h - 0.15), (-0.1, z + h + 0.3)])
     if banners:
         for cx in (top[0][0] + 0.8, top[1][0] - 0.8):
             gyaltsen(cx, top[0][1] + 0.8, zt + 0.9, gilt=True)

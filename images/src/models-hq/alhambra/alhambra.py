@@ -130,11 +130,11 @@ def ground(x, y):
 def wooded(x, y, z, d, t, mw):
     """Whether the Alhambra woods grow at (x, y): on the slopes below the walls and round the Generalife's hill, not in
     the valley, on the range or across the Darro."""
-    if mw > 0.3 or z < 2.5 or d < 7.0 or t < 9.0 or y < darro(x) + 6.0 or gen_r(x, y) < 38.0:
+    if mw > 0.3 or z < 0.6 or d < 7.0 or t < 7.5 or y < darro(x) + 6.0 or gen_r(x, y) < 38.0:
         return False
     if abs(y - 1.0) < 6.0 and -185.0 < x < -138.0:
         return False
-    return vnoise(x / 30.0 + 3.0, y / 30.0) > 0.3
+    return vnoise(x / 22.0 + 3.0, y / 22.0) > 0.16
 
 
 def paint(x, y, nz):
@@ -146,8 +146,8 @@ def paint(x, y, nz):
     garden = in_garden(x, y)
     avenue = (1.0 - smooth((abs(y - 1.0) - 2.0) / 0.6)) * smooth((x + 185.0) / 1.0) * smooth((-138.0 - x) / 1.0)
     top = max(1.0 - smooth((d + 0.5) / 1.0), 1.0 - smooth((gen_r(x, y) - 30.0) / 2.0), avenue)
-    snow = mw * smooth((real - 2620.0 - 140.0 * (vnoise(x / 25.0, y / 25.0) - 0.5)) / 60.0)
-    rock = mw * max(smooth((real - 1950.0) / 120.0), smooth((0.62 - nz) / 0.1)) * (1.0 - snow)
+    snow = mw * smooth((real - 3020.0 - 260.0 * (vnoise(x / 25.0, y / 25.0) - 0.5)) / 60.0)
+    rock = mw * max(smooth((real - 2350.0 - 200.0 * (vnoise(x / 18.0, y / 9.0) - 0.5)) / 120.0), smooth((0.6 - nz) / 0.1)) * (1.0 - snow)
     wood = 1.0 if wooded(x, y, z, d, t, mw) else 0.0
     return top * (1.0 - garden), garden, wood * (1.0 - mw), mw, rock, snow, bed, deep, road
 
@@ -220,7 +220,7 @@ def ground_mat():
     """The ground, painted by its attributes: the valley's meadows; the gravel of the hilltops ('sand'); the gardens'
     beds; the woods' shaded floor; the range's scrub, rock and snow; the Darro's pebbly bed and its deeper water; the
     cobbled road beside it ('pave')."""
-    mat = material('alGround', '#86914f', 0.95, vary='#7a8748', vary_scale=8, bump=0.35, bump_scale=250)
+    mat = material('alGround', '#78874a', 0.95, vary='#6d7d43', vary_scale=8, bump=0.35, bump_scale=250)
     mix_in(mat, ranged(mat, noise(mat, 6.0, 1.0, 3.0), 0.5, 0.64, 0.5), '#9a9461')
     sand = attribute(mat, 'sand')
     mix_in(mat, sand, '#c9ad80')
@@ -807,7 +807,7 @@ for xb in (35.0, -70.0):
     for u in (-2.2, 1.8):
         K.prism_x('stone', xb + u, xb + u + 0.4, [(yd - 6.0, 1.8), (yd, 2.6), (yd + 6.0, 1.8), (yd + 6.0, 2.6), (yd, 3.4), (yd - 6.0, 2.6)])
     BLOCKS.append((xb - 3.0, yd - 9.0, xb + 3.0, yd + 7.0))
-for row, (d0, d1, skip) in enumerate(((-15.0, -23.0, 0.25), (-34.0, -42.0, 0.45), (-55.0, -63.0, 0.6))):
+for row, (d0, d1, skip) in enumerate(((-15.0, -23.0, 0.15), (-34.0, -42.0, 0.3), (-55.0, -63.0, 0.45))):
     x = -PL.reach + PL.ox + 20.0
     while x < PL.reach + PL.ox - 20.0:
         w = rng.uniform(8.0, 12.0)
@@ -850,7 +850,7 @@ while x < PL.reach + PL.ox:
 for gx in range(-60, 61):
     for gy in range(-60, -10):
         x, y = gx * 4.0 + rng.uniform(-1.6, 1.6) + PL.ox, gy * 4.0 + rng.uniform(-1.6, 1.6) + PL.oy
-        if y > darro(x) - 14.0 or PL.r(x, y) > PL.reach - 4.0 or taken(x, y, 2.2) or vnoise(x / 16.0, y / 16.0 + 3.0) < 0.42:
+        if y > darro(x) - 14.0 or PL.r(x, y) > PL.reach - 4.0 or taken(x, y, 2.2) or vnoise(x / 16.0, y / 16.0 + 3.0) < 0.27:
             continue
         z = ground(x, y)
         if rng.random() < 0.3:

@@ -54,7 +54,8 @@ describe('AboutHero', () => {
     expect([...prints.querySelectorAll('[data-about-stamp]')].map((mark) => mark.dataset.aboutStamp)).toEqual(['FR', 'TR']);
     const france = prints.querySelector('[data-about-stamp="FR"]');
     expect(france.textContent).toContain('PARIS');
-    expect(france.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['sm:left-[31%]', '-translate-x-1/2', 'stamp-cream-in-dark']));
+    // On the left print's top edge, mostly on the paper above it, where it reads (23 Dec 2026)
+    expect(france.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['sm:left-[31%]', 'top-[-13%]', 'sm:top-[-11%]', '-translate-x-1/2', 'stamp-cream-in-dark']));
     const turkey = prints.querySelector('[data-about-stamp="TR"]');
     expect(turkey.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['left-1/2', '-translate-x-1/2', 'stamp-cream-in-dark']));
     expect(container.textContent).not.toMatch(/Photo:/);

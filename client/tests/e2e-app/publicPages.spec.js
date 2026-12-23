@@ -105,6 +105,8 @@ test.describe('Public pages', () => {
     expect(Math.abs(turkey.x + turkey.width / 2 - (prints.x + prints.width / 2))).toBeLessThan(prints.width * 0.04);
     const [france, sunset] = await Promise.all([hero.locator('[data-about-stamp="FR"]').boundingBox(), hero.locator('[data-about-print="friends-sunset"]').boundingBox()]);
     expect(Math.abs(france.x + france.width / 2 - (sunset.x + sunset.width / 2))).toBeLessThan(sunset.width * 0.08);
+    // its middle on the print's top edge, not over the photo's dark figures (23 Dec 2026)
+    expect(france.y + france.height / 2).toBeLessThan(sunset.y + sunset.height * 0.12);
     // The sunset, then the mountain river (20 Dec 2026, the user's wishes: in Neuschwanstein's and
     // Humayun's Tomb's places)
     await expect(hero.locator('[data-about-print]').first()).toHaveAttribute('data-about-print', 'friends-sunset');
