@@ -238,13 +238,13 @@ while s < ST_L[-1] - 9.0:
     w, dp = rng.uniform(7.5, 9.5), rng.uniform(4.8, 5.6)
     for side in (1, -1):                                                                      # north of the street, else south of it
         a = math.atan2(ty, tx) + (0.0 if side > 0 else math.pi)
-        off = 2.3 + 2.2 + dp / 2
+        off = 2.3 + 1.6 + dp / 2
         cx, cy = x - ty * off * side, y + tx * off * side
-        corners = [loc(cx, cy, a, u, v) for u in (-w / 2 - 1.0, w / 2 + 4.8) for v in (-dp / 2 - 2.4, dp / 2 + (1.0 if side > 0 else 6.0))]
-        if abs(x + 20.0) > 8.0 and all(PL.r(*c) < PL.reach - 2.0 and sample(RVS, *c) < -1.0 for c in corners):
+        corners = [loc(cx, cy, a, u, v) for u in (-w / 2 - 1.0, w / 2 + 4.6) for v in (-dp / 2 - 1.8, dp / 2 + (0.4 if side > 0 else 2.0))]
+        if abs(x + 20.0) > 6.5 and all(PL.r(*c) < PL.reach - 1.5 and sample(RVS, *c) < -0.4 for c in corners):
             HOUSES.append((cx, cy, a, w, dp, rng.random(), side))
             break
-    s += rng.uniform(14.5, 17.0)
+    s += rng.uniform(13.5, 15.5)
 
 # fields beyond the street, strips slanting out to the rim
 UX = X + 0.35 * (Y + 36.0)
@@ -739,8 +739,8 @@ for n_, (cx, cy, a, w, dp, kind, side) in enumerate(HOUSES):
     K.window(*loc(kx, ky, a, 0.0, -1.3), z0, 0.85, 1.9, fnx, fny, frame='blue', glass='door', sill=False, bars=False, depth=0.2)
     # the fence and gate on the street
     for u0, u1 in ((-w / 2 - 1.2, w / 2 + 1.0), (w / 2 + 3.2, w / 2 + 4.8)):
-        K.solid('fence', rect(cx, cy, a, u0, -dp / 2 - 2.75, u1, -dp / 2 - 2.65), z0 - 0.3, z0 + 1.15)
-    K.solid('blue', rect(cx, cy, a, w / 2 + 1.0, -dp / 2 - 2.78, w / 2 + 3.2, -dp / 2 - 2.62), z0 - 0.1, z0 + 1.6)
+        K.solid('fence', rect(cx, cy, a, u0, -dp / 2 - 2.15, u1, -dp / 2 - 2.05), z0 - 0.3, z0 + 1.15)
+    K.solid('blue', rect(cx, cy, a, w / 2 + 1.0, -dp / 2 - 2.18, w / 2 + 3.2, -dp / 2 - 2.02), z0 - 0.1, z0 + 1.6)
     # a haystack or two, the orchard behind
     if kind > 0.4:
         hx, hy = loc(cx, cy, a, -w / 2 + rng.uniform(0.5, 2.5), dp / 2 + rng.uniform(8.0, 9.5))

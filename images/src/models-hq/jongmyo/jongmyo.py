@@ -51,9 +51,6 @@ M['jmPath'] = cavity(rubble('jmPath', '#b6b2a7', '#949086', 1.4, 0.8, S, vary='#
 M['jmGravel'] = material('jmGravel', '#cbc4b2', 0.95, vary='#bdb6a4', vary_scale=30, bump=0.4, bump_scale=400)
 M['jmLawn'] = material('jmLawn', '#68953f', 0.9, vary='#5b8737', vary_scale=10, bump=0.35, bump_scale=300)
 M['jmMoss'] = material('jmMoss', '#567c35', 0.92, vary='#62873d', vary_scale=8, bump=0.4, bump_scale=300)
-M['jmSoil'] = material('jmSoil', '#6e5640', 0.95, vary='#7a6249', vary_scale=12, bump=0.4, bump_scale=120)
-M['jmSand'] = cavity(banded(material('jmSand', '#c2a67a', 0.9, vary='#b5996c', vary_scale=8, bump=0.5, bump_scale=70), 'Z', 0.314 / 0.006, strength=0.3), 0.03, 0.5)
-M['jmClay'] = banded(material('jmClay', '#a07c5a', 0.92, vary='#926f4f', vary_scale=10, bump=0.4, bump_scale=90), 'Z', 0.314 / 0.005, strength=0.25)
 
 WOLDAE = (-48.5, -31.0, 48.5, 13.4)              # the raised court
 COURT_Z = 1.4
@@ -76,8 +73,8 @@ def gh(X, Y):
     return COURT_Z if inside(X, Y, WOLDAE, 0.4) else 0.0
 
 
-NAMES = ['jmLawn', 'jmMoss', 'jmWoldae', 'jmPath', 'jmGravel', 'jmSoil', 'jmSand', 'jmClay']
-LAWN, MOSS, WOLDAE_M, PATH, GRAVEL, SOIL, SAND, CLAY = range(len(NAMES))
+NAMES = ['jmLawn', 'jmMoss', 'jmWoldae', 'jmPath', 'jmGravel']
+LAWN, MOSS, WOLDAE_M, PATH, GRAVEL = range(len(NAMES))
 
 
 def plan_of(x, y):
@@ -101,18 +98,8 @@ def pick(z, nz, x, y):
     return MOSS
 
 
-def side(z, x, y):
-    """The cut down the base's edge: the ground's cover, its soil, then sands and clays."""
-    top = gh(*plan_of(x, y)) * S
-    if z > top - 0.008:
-        return pick(z, 1.0, x, y)
-    if z > top - 0.022:
-        return SOIL
-    u = z + 0.01 * math.sin(math.atan2(y, x) * 3.0 + 0.8)
-    return CLAY if math.sin(u * 90.0) + 0.5 * math.sin(u * 215.0 + 1.3) > 0.6 else SAND
 
-
-land = ground_tile(lambda x, y: gh(*plan_of(x, y)) * S, [M[n] for n in NAMES], pick, rings=360, segs=1000, side=side, side_rows=40)
+land = ground_tile(lambda x, y: gh(*plan_of(x, y)) * S, [M[n] for n in NAMES], pick, rings=360, segs=1000)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 
