@@ -51,7 +51,7 @@ ZD = ZC - 1.0                                         # the deck's underside
 BAY, PW = 4.8, 1.2                                    # pier spacing and a pier's width: slim, tall arches
 SPAN = BAY - PW
 ZS = ZD - SPAN / 2                                    # the arches' springing
-XS, HW = 4.0, 1.25                                    # the lane, under one arch
+XS, HW = 4.0, 1.5                                     # the lane, under one arch
 S_LANE = (XS - C0[0]) / DX
 PIERS = [S_LANE - BAY / 2 + BAY * k for k in range(-6, 8)]
 DS0, DS1 = -30.0, 40.0                                # the deck's ends: in the water house, in the rise
@@ -95,6 +95,11 @@ def lane_half(ym):
     return HW * (1.0 - sst(36.0, 48.0, abs(ym)))
 
 
+def on_rise(xm, ym):
+    s, t = st(xm, ym)
+    return sst(14.0, 38.0, s) * (1.0 - sst(5.0, 26.0, abs(t))) > 0.12
+
+
 class Town(Land):
     def pick(self, z, nzv, x, y):
         xm, ym = to_m(x, y)
@@ -103,12 +108,15 @@ class Town(Land):
                 return IROAD
             if AX0 < xm < AX1 and AY0 < ym < AY1 + 0.5:
                 return IPAVE
+            if on_rise(xm, ym) and mnoise.noise(Vector((xm * 0.16, ym * 0.16, 2.3))) > 0.05:
+                return IGRASS2                        # the rise's grass in two tones
         return Land.pick(self, z, nzv, x, y)
 
 
 land = Town(base=lambda x, y: ground_m(*to_m(x, y)) * S, grass=('#879b4f', '#94a659'), earth='#80934c', cut='#7d6a4c')
 IROAD = land.mat(M['qtRoad'])
 IPAVE = land.mat(M['qtPave'])
+IGRASS2 = land.mat(material('qtGrass2', '#7a9045', 0.95, vary='#83984a', vary_scale=40, bump=0.3, bump_scale=300))
 land.build()
 K = Kit(PL)
 
@@ -329,11 +337,26 @@ def keep_clear(x, y, r):
 JACARANDA = ('#8466b0', '#9479c0', '#735a9e')
 LAUREL = ('#3f6a30', '#4c7a37', '#365e2b')
 for (gx, gy, gr), seed, cols in (((41.0, -32.0, 6.0), 91, JACARANDA), ((15.5, -12.5, 5.0), 92, JACARANDA), ((-31.0, 16.0, 10.0), 93, LAUREL),
-                                 ((38.0, 13.0, 8.0), 94, LAUREL), ((6.0, 32.0, 10.0), 95, LAUREL), ((-14.0, 34.0, 7.0), 96, JACARANDA)):
+                                 ((38.0, 13.0, 8.0), 94, LAUREL), ((6.0, 32.0, 10.0), 95, LAUREL), ((-14.0, 34.0, 7.0), 96, JACARANDA), ((-45.0, -26.0, 5.0), 97, JACARANDA)):
     cx, cy = PL.xy(gx, gy)
     wood(land, area=(cx, cy, gr * S), kind='broadleaf', size=0.1, density=2.0, cap=40, seed=seed, gaps=0.05, edge=0.12, colours=cols,
          avoid=keep_clear)
 grass_drifts(land, area=None, size=0.022, density=2.6, cap=760, seed=98, colours=('#7a9142', '#8aa04c', '#6a8238'), avoid=keep_clear)
+
+
+def corners(x, y):
+    xm, ym = to_m(x, y)
+    front_left = (xm < AX0 + 2.0 and ym < -12.0) or (ym < AY0 + 1.0 and xm < 0.0)
+    right_edge = xm * 0.978 + ym * 0.208 > 36.0 and not on_rise(xm, ym)
+    return 1.0 if front_left or right_edge else -1.0
+
+
+def rise(x, y):
+    return 1.0 if on_rise(*to_m(x, y)) else -1.0
+
+
+grass_drifts(land, area=corners, size=0.024, density=4.0, cap=360, seed=101, colours=('#738c3e', '#87a04a', '#9aa85a'), avoid=keep_clear)
+grass_drifts(land, area=rise, size=0.026, density=3.6, cap=420, seed=102, colours=('#6b8538', '#819a45', '#97a656'), avoid=keep_clear)
 spots = [(XS - 0.5, -30.0), (XS + 0.6, -20.0), (XS - 0.4, -12.0), (XS + 0.5, 2.0), (XS - 0.6, 16.0), (9.0, -40.0), (-3.0, -26.5), (14.0, -27.0),
          (28.0, -27.0), (1.0, -42.0), (11.0, -44.5), (29.0, -40.0)]
 spots += [(x, y, hz(x, y)) for x, y in ((NCX - 2.0, -37.0), (NCX + 3.5, -40.5), (NCX - 7.0, -41.0), (NCX + 9.0, -36.5), (-9.0, -33.0))]
