@@ -60,7 +60,7 @@ YA = 70.0             # its arches run from -YA to YA
 YE = 84.0             # its ends on the banks
 DECK = 2.4            # its road's top
 Z_SP = -2.3           # the arches spring here
-RISE = 3.6            # and rise this much
+RISE = 3.4            # and rise this much
 BAYS = 7
 PIER = 3.0
 
@@ -196,7 +196,7 @@ M['kuFall'] = material('kuFall', '#eef2ee', 0.35, vary='#c7d6d2', vary_scale=9.0
 M['kuFoam'] = material('kuFoam', '#f4f5f0', 0.6, vary='#dde5e1', vary_scale=12.0, bump=0.3, bump_scale=150.0)
 M['kuRock'] = scenery_rock('kuRock', '#76705f', scale=0.04)
 D = W_HI - W_LO
-PROF = [(-0.4, 0.03), (0.5, -0.08), (1.2, -0.35), (1.8, -0.9), (2.3, -1.9), (2.7, -3.1), (2.95, -D - 0.15)]
+PROF = [(-0.4, 0.03), (0.4, -0.04 * D), (0.9, -0.12 * D), (1.4, -0.3 * D), (1.8, -0.55 * D), (2.1, -0.8 * D), (2.3, -D - 0.15)]
 bm = bmesh.new()
 rows = []
 for k in range(-3, 124):
@@ -280,7 +280,7 @@ body.append((-YA + PIER / 2 - 0.01, FOOT + 1.0))
 body.append((-YE, -1.0))
 K.prism_x('brick', XB - BW, XB + BW, body)
 for c in centres:                                        # the arch rings, proud of both faces
-    ring = arch_ring(c, 0.85)
+    ring = arch_ring(c, 0.6)
     K.prism_x('brickDark', XB - BW - 0.18, XB - BW + 0.05, ring)
     K.prism_x('brickDark', XB + BW - 0.05, XB + BW + 0.18, ring)
 for yp in PIERS:                                         # cutwaters upstream, rounded starlings downstream, pilasters over them

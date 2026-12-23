@@ -25,7 +25,7 @@ M['slope'] = material('misenSlope', '#4f7a38', 0.9, vary='#5a8541', vary_scale=1
 
 S = 0.03                # metres to the tile's units
 Z0 = G
-WATER = 0.8             # the sea's surface over the base's top
+WATER = 0.8             # the tide's height on the shore; the sea's surface lies at the base's top, so the rim's band stays the wood's height
 
 
 def smooth(t):
@@ -43,14 +43,14 @@ def H(x, y):
     falling back to the shore inside the rim."""
     hm = ground(x / S, y / S)
     if hm <= WATER:
-        return WATER * S
-    return (WATER + (hm - WATER) * smooth((1.48 - math.hypot(x, y)) / 0.1)) * S
+        return 0.0
+    return (hm - WATER) * smooth((1.48 - math.hypot(x, y)) / 0.1) * S
 
 
 def pick(z, nz, x, y):
     if ground(x / S, y / S) <= WATER:
         return 2
-    return 0 if z < 1.6 * S else 1
+    return 0 if z < 0.8 * S else 1
 
 
 M['seaCut'] = material('setoSeaCut', '#5b8e9c', 0.9, vary='#588a98', vary_scale=20)    # the sea over the edge: its look, matte

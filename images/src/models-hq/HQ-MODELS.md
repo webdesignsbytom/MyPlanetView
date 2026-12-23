@@ -83,6 +83,13 @@ is for: a model is built to it once, and a request that would lower it gets a wa
   matte twin of itself over the edge (`matte_twin`), so the rim shows no shine or light band. Where a
   water body or ice lies on a `ground_tile`'s seabed, `side_as={seabed: water}` makes the edge wear the
   water's colour, not the seabed's.
+  **The coloured side band is the wood's height, never taller** (23 Dec 2026, the user's rule: "the
+  rims are only supposed to be the same height as the brown base part, not twice the height"; the
+  scenery test tile is the example): the ground meets the edge at the turf's top, `G`. `ground_tile`
+  brings ground above `G` down to it over a band inside the rim (wider the higher it stands; ground
+  below `G`, a river running off the edge, is left alone), and `raise_rim` lifts the rim by a hair at
+  most (`RIM_RAISE_MAX`, 0.012). Hills, cliffs, banks, quays and plinths come down inside the rim in
+  the model's own script; nothing placed on the ground should stand in that last band.
 - **Checked before showing.** A preview at 700 px, a look at it against this list, the black pixels
   counted (two surfaces on each other render black), then the final render.
 - **Warning.** If a request would lower any of this (quicker, fewer credits, simpler, less detail),

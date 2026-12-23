@@ -16,6 +16,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
+from scenery import *
 from mathutils import noise
 import numpy as np
 
@@ -249,6 +250,8 @@ def H(X, Y):
     L = sst(-0.1, 0.3, lagoon(X, Y))
     if L > 0.0:
         h = min(h, h + (-0.45 - h) * L)
+    if h > 0.04:                                                  # the land comes down to the turf's top at the rim, rising inside it
+        h = 0.04 + (h - 0.04) * sst(PL.reach - 0.2, PL.reach - 3.5, PL.r(X, Y))
     return h
 
 
@@ -540,59 +543,50 @@ def crown(x, y, top, r, m, flat=0.72):
         crowns[m].append((PL.p(x + 0.42 * r * math.cos(a), y + 0.42 * r * math.sin(a), top - rr * flat - rng.uniform(0.15, 0.4) * r), rr * S, flat))
 
 
-def in_forest(X, Y, margin):
-    e = Y - shore(X)
-    if e < edge_e(X) + margin or creek(X, Y) > 0.0 or lagoon(X, Y) > -0.35 or savanna(X - 1.5, Y):
-        return False
-    if math.hypot(X - ELEPHANTS[2][0], Y - ELEPHANTS[2][1]) < 4.5:       # clear of the bull stepping out of the trees
-        return False
-    return grid(CD, X, Y, 99.0) > 3.2 + margin
-
-
 TREES = []
-EMERGENTS = ((-6.0, 9.5, 13.5, 4.4, 2), (4.5, 12.5, 13.0, 4.2, 3), (-12.0, 8.5, 12.5, 3.8, 4))
+EMERGENTS = ((-6.0, 9.5, 12.5, 4.2, 3), (4.5, 12.5, 12.0, 4.0, 4), (-12.0, 8.5, 11.5, 3.8, 3))
 for X, Y, h, r, m in EMERGENTS:                                  # a few giants standing out above the canopy, broad flat crowns
     z0 = H(X, Y)
     bole(X, Y, z0, z0 + h - 1.6, 0.6, 0.35)
     crown(X, Y, z0 + h, r, m, flat=0.5)
     TREES.append((X, Y, r))
-clumps = []
-for _ in range(4000):                                             # the canopy in clumps, each of one or two greens
-    X, Y = rng.uniform(-19.0, 12.0), rng.uniform(-6.0, 19.0)
-    if len(clumps) < 12 and in_forest(X, Y, 0.6) and all(math.hypot(X - cx, Y - cy) > 5.2 for cx, cy, _ in clumps):
-        clumps.append((X, Y, rng.choices(range(len(CANOPY)), weights=(4, 4, 1, 2, 1))[0]))
-for cx, cy, m in clumps:
-    for _ in range(60):
-        X, Y = cx + rng.uniform(-4.5, 4.5), cy + rng.uniform(-4.5, 4.5)
-        r = rng.uniform(3.0, 3.9)
-        if not in_forest(X, Y, 0.3) or PL.r(X, Y) + 1.15 * r > PL.reach - 0.4 or any(math.hypot(X - tx, Y - ty) < 0.7 * (r + tr) for tx, ty, tr in TREES):
-            continue
-        TREES.append((X, Y, r))
-        depth = Y - shore(X) - edge_e(X)
-        h = rng.uniform(6.8, 8.6) + min(2.0, 0.15 * depth)
-        z0 = H(X, Y)
-        lean = 1.0 if depth < 2.5 else 0.0                       # at the edge they lean out over the light
-        bole(X, Y, z0, z0 + h - 0.9 * r, 0.32, 0.2)
-        crown(X, Y - lean, z0 + h, r, m if rng.random() < 0.75 else rng.randrange(len(CANOPY)))
-for _ in range(6000):                                             # and the gaps between the clumps filled
-    X, Y = rng.uniform(-19.0, 12.0), rng.uniform(-6.0, 19.0)
-    r = rng.uniform(2.8, 3.6)
-    if len(TREES) > 85 or not in_forest(X, Y, 0.3) or PL.r(X, Y) + 1.15 * r > PL.reach - 0.4 \
-            or any(math.hypot(X - tx, Y - ty) < 0.75 * (r + tr) for tx, ty, tr in TREES):
-        continue
-    TREES.append((X, Y, r))
-    near = min(clumps, key=lambda c: math.hypot(X - c[0], Y - c[1]))
-    h = rng.uniform(6.5, 8.2) + min(2.0, 0.15 * (Y - shore(X) - edge_e(X)))
-    z0 = H(X, Y)
-    bole(X, Y, z0, z0 + h - 0.9 * r, 0.3, 0.2)
-    crown(X, Y, z0 + h, r, near[2])
-for X, Y, r in ((15.2, 6.0, 2.2), (13.4, 4.4, 1.8)):   # a few trees on the savanna by the lagoon
+for X, Y, r in ((15.2, 6.0, 2.2), (13.4, 4.4, 1.8)):             # a few trees on the savanna by the lagoon
     z0 = H(X, Y)
     bole(X, Y, z0, z0 + 6.5 - 0.9 * r, 0.26, 0.17)
     crown(X, Y, z0 + 6.5, r, 2, flat=0.7)
 finish('boles', WOOD, M['loBark'], smooth_all=True)
 for n, (mat_, blobs) in enumerate(zip(CANOPY, crowns)):
     blob_cloud(f'loCrowns{n}', mat_, blobs, subdivisions=3)
+
+
+class Ground:
+    """What scenery's wood() asks of the land, read from this tile's own ground (tile units)."""
+    flat = False
+
+    def clear(self, x, y, r):
+        return True
+
+    def slope(self, x, y):
+        return 0.0
+
+    def ground(self, x, y, r):
+        X, Y, R = x / S, y / S, r / S
+        return min(H(X, Y), H(X + R, Y), H(X - R, Y), H(X, Y + R), H(X, Y - R)) * S
+
+    def occupy(self, x, y, r):
+        pass
+
+
+def forest_mask(x, y):
+    """Above 0 in the forest, growing inward: behind the beach, off the creek, the lagoon, the savanna
+    and the bull stepping out of the trees."""
+    X, Y = x / S, y / S
+    return min((Y - shore(X) - edge_e(X) - 0.6) / 5.0, (grid(CD, X, Y, 99.0) - 3.4) / 4.0, (-0.35 - lagoon(X, Y)) * 3.0,
+               (9.7 + 1.3 * noise.noise((Y / 5.0, 0.5, 6.0)) - X) / 4.0, (math.hypot(X - ELEPHANTS[2][0], Y - ELEPHANTS[2][1]) - 4.6) / 3.0)
+
+
+wood(Ground(), forest_mask, kind='broadleaf', size=3.1 * S, density=1.25, cap=110, seed=611, colours=('#2f5b2b', '#45732f', '#5f8434'),
+     edge=0.25, gaps=0.12, avoid=lambda x, y, r: any(math.hypot(x / S - tx, y / S - ty) < 0.6 * tr + r / S for tx, ty, tr in TREES))
 
 thicket = []
 for _ in range(8000):                                             # the thicket along the forest's edge, in mounds

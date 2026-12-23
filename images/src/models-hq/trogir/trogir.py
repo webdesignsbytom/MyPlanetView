@@ -27,7 +27,7 @@ S = PL.S
 K = Kit(PL)
 SEA = -1.6            # the sea's level under the island's top
 
-ISLE = [(-94, -50), (-88, -55.5), (-62, -56.5), (140, -56.5), (140, 72), (-60, 72), (-80, 64), (-95, 48), (-99, 20), (-97, -20)]
+ISLE = [(-88, -44), (-84, -52.5), (-56, -54.5), (-50, -56.5), (140, -56.5), (140, 72), (-60, 72), (-80, 64), (-95, 48), (-99, 20), (-93, -16)]
 
 
 def inside(poly, x, y):
@@ -52,7 +52,7 @@ def ground(x, y):
     return SEA
 
 
-GREEN = [(-92, -17), (-58, -17), (-58, 40), (-80, 44), (-93, 40)]
+GREEN = [(-92, -12), (-58, -12), (-58, 40), (-80, 44), (-93, 40)]
 SQUARE = (-24.0, 0.0, 0.0, 36.0)
 
 
@@ -125,14 +125,12 @@ R4 = 3.6
 top = [(tcx - R4, tcy - R4), (tcx + R4, tcy - R4), (tcx + R4, tcy + R4), (tcx - R4, tcy + R4)]
 K.box('tStone', tcx - R4, tcy - R4, tcx + R4, tcy + R4, 32.8, 34.0)
 for nx, ny in FACES:
-    for u in (-R4 + 0.4, 0.0, R4 - 0.4):
+    for u in (-R4 + 0.4, 0.0):
         px, py = face_pt(nx, ny, R4 - 0.4, u)
         K.box('tStone', px - 0.4, py - 0.4, px + 0.4, py + 0.4, 34.0, 39.2)
     for u in (-1.6, 1.6):
         px, py = face_pt(nx, ny, R4 - 0.4, u)
-        K.relief('tTrim', px, py, nx, ny, 0.0, 0.5, [(u_, zz) for u_, zz in K.arch_band(3.6, 4.6, 2.6, 4.1, 'round')])
-        for z_ in (34.0,):
-            K.relief('tTrim', px, py, nx, ny, -0.1, 0.1, [(u_, z_ + zz) for u_, zz in K.arch_band(3.6, 4.6, 2.6, 4.1, 'round')])
+        K.relief('tTrim', px, py, nx, ny, -0.1, 0.12, [(u_, 34.0 + zz) for u_, zz in K.arch_band(3.6, 4.6, 2.6, 4.1, 'round')])
 K.box('tShade', tcx - R4 + 0.9, tcy - R4 + 0.9, tcx + R4 - 0.9, tcy + R4 - 0.9, 34.0, 39.0)
 K.box('tStone', tcx - R4 + 0.4, tcy - R4 + 0.4, tcx + R4 - 0.4, tcy + R4 - 0.4, 38.6, 39.6)
 K.cornice('tTrim', top, 40.4, 0.7, 1.0)
@@ -170,8 +168,8 @@ for k in range(6):                                                      # the ai
     K.window(x, AY0, 5.0, 1.1, 3.0, 0.0, -1.0, shape='round', frame='cTrim', glass='tGlass', sill=False, depth=0.3)
     K.window(x, NY0, 14.6, 1.0, 2.6, 0.0, -1.0, shape='round', frame='cTrim', glass='tGlass', sill=False, depth=0.3)
     K.relief('cTrim', x + 3.5, AY0, 0.0, -1.0, -0.05, 0.3, [(-0.4, 1.0), (0.4, 1.0), (0.4, 11.6), (-0.4, 11.6)])
-K.rose(NX0, (NY0 + NY1) / 2, 16.6, 2.0, -1.0, 0.0, M['ivory'] if 'ivory' in M else M['whiteStone'], M['glass'], spokes=12, name='cRose')
-K.prism_y('cTrim', NY0 - 0.6, NY1 + 0.6, [(NX0 - 0.35, 19.9), (NX0 + 0.3, 19.9), (NX0 + 0.3, 23.7), (NX0 - 0.35, 23.7)])
+K.rose(NX0, (NY0 + NY1) / 2, 17.4, 1.6, -1.0, 0.0, M['whiteStone'], M['glass'], spokes=12, name='cRose')
+K.prism_x('cTrim', NX0 - 0.35, NX0 + 0.3, [(NY0 - 0.7, 19.85), (NY1 + 0.7, 19.85), ((NY0 + NY1) / 2, 23.75)])
 K.apse(NX1, (NY0 + NY1) / 2, 4.4, 15.0, 3.4, 0.0, wall='cStone', roof='roof1', trim='cTrim', recess='tShade', bays=4, windows=(-30, 0, 30), frieze=10)
 K.apse(NX1, (AY0 + NY0) / 2, 2.6, 9.5, 2.2, 0.0, wall='cStone', roof='roof1', trim='cTrim', recess='tShade', bays=2, windows=(0,), frieze=6)
 K.apse(NX1, (NY1 + AY1) / 2, 2.6, 9.5, 2.2, 0.0, wall='cStone', roof='roof1', trim='cTrim', recess='tShade', bays=2, windows=(0,), frieze=6)
@@ -181,8 +179,7 @@ K.apse(NX1, (NY1 + AY1) / 2, 2.6, 9.5, 2.2, 0.0, wall='cStone', roof='roof1', tr
 LX0, LX1, LY0, LY1 = -22.0, -8.0, 0.5, 7.5
 K.box('cStone', LX0, LY0, LX1, LY0 + 1.2, -0.2, 7.0)                  # its back wall
 for k in range(4):
-    for x in (LX0 + 0.6 + k * (LX1 - LX0 - 1.2) / 3,):
-        column(f'logCol{k}', M['whiteStone'], *PL.xy(x, LY1 - 0.5), G, 5.6 * S, 0.35 * S)
+    column(f'logCol{k}', M['whiteStone'], *PL.xy(LX0 + 0.6 + k * (LX1 - LX0 - 1.2) / 3, LY1 - 0.5), G, 5.6 * S, 0.35 * S)
 for x in (LX0 + 0.6, LX1 - 0.6):
     column(f'logColS{x:.0f}', M['whiteStone'], *PL.xy(x, (LY0 + LY1) / 2), G, 5.6 * S, 0.35 * S)
 K.box('cTrim', LX0, LY0, LX1, LY1, 5.6, 6.4)
@@ -204,7 +201,7 @@ K.merlons([(HALL[0], HALL[1]), (HALL[2], HALL[1]), (HALL[2], HALL[3]), (HALL[0],
 
 
 # ------------------------------------------------------------------ the Kamerlengo fortress and St Mark's tower
-KC = [(-92.0, -52.0), (-62.0, -50.0), (-64.0, -22.0), (-90.0, -24.0)]
+KC = [(-86.0, -48.0), (-56.0, -46.0), (-58.0, -18.0), (-84.0, -20.0)]
 KH = 11.0
 inner_c = offset_outline(KC, -2.6)
 for k in range(4):
@@ -213,15 +210,15 @@ for k in range(4):
     K.solid('kStone', [a, b, ib, ia], SEA - 0.2, KH)
 K.band('kTrim', KC, KH - 1.6, KH - 1.1, 0.35)
 K.merlons(KC, KH, closed=True, w=1.1, h=1.5, step=2.2, depth=0.8, role='kStone')
-K.portal(-63.0, -36.0, 0.0, 3.0, 5.0, 1.0, 0.0, orders=2, shape='round', frame='kTrim', inner='tShade', door='cDoor')
-oct_ = [(-91.0 + 7.6 * math.cos(math.pi / 8 + k * math.pi / 4), -51.0 + 7.6 * math.sin(math.pi / 8 + k * math.pi / 4)) for k in range(8)]
+K.portal(-57.0, -32.0, 0.0, 3.0, 5.0, 1.0, 0.0, orders=2, shape='round', frame='kTrim', inner='tShade', door='cDoor')
+oct_ = [(-85.0 + 7.6 * math.cos(math.pi / 8 + k * math.pi / 4), -47.0 + 7.6 * math.sin(math.pi / 8 + k * math.pi / 4)) for k in range(8)]
 K.solid('kStone', oct_, SEA - 0.2, 16.0)
 K.band('kTrim', oct_, 13.4, 14.0, 0.45)
 K.merlons(oct_, 16.0, closed=True, w=1.1, h=1.5, step=2.2, depth=0.8, role='kStone')
 for k in range(0, 8, 2):
     a = math.pi / 8 + (k + 0.5) * math.pi / 4
-    K.opening('tShade', -91.0 + 7.2 * math.cos(a) + 0.0, -51.0 + 7.2 * math.sin(a), 8.0, 0.5, 1.8, math.cos(a), math.sin(a), 'rect', 0.5)
-VT = (-68.5, -27.0, -59.5, -18.0)                                       # the Veneranda tower
+    K.opening('tShade', -85.0 + 7.6 * math.cos(a), -47.0 + 7.6 * math.sin(a), 8.0, 0.5, 1.8, math.cos(a), math.sin(a), 'rect', 0.5)
+VT = (-62.5, -23.0, -53.5, -14.0)                                       # the Veneranda tower
 K.box('kStone', VT[0], VT[1], VT[2], VT[3], -0.2, 21.0)
 vt = [(VT[0], VT[1]), (VT[2], VT[1]), (VT[2], VT[3]), (VT[0], VT[3])]
 K.band('kTrim', vt, 18.3, 18.9, 0.45)
@@ -231,7 +228,7 @@ for nx, ny in ((0.0, -1.0), (-1.0, 0.0), (1.0, 0.0)):
         x = (VT[0] + VT[2]) / 2 + nx * 4.5
         y = (VT[1] + VT[3]) / 2 + ny * 4.5
         K.window(x, y, zz, 0.7, 1.6, nx, ny, shape='round', frame='kTrim', glass='tShade', sill=False, depth=0.3)
-for cx, cy, r, h in ((-89.5, -25.0, 3.6, 13.5), (-63.0, -50.5, 3.4, 13.0)):
+for cx, cy, r, h in ((-83.5, -21.0, 3.6, 13.5), (-57.0, -46.5, 3.4, 13.0)):
     ring = [(cx + r * math.cos(2 * math.pi * k / 16), cy + r * math.sin(2 * math.pi * k / 16)) for k in range(16)]
     K.solid('kStone', ring, SEA - 0.2, h)
     K.band('kTrim', ring, h - 2.4, h - 1.9, 0.35)
@@ -248,11 +245,11 @@ for k in range(5):
 
 
 # ------------------------------------------------------------------ the town: rows of houses along the lanes
-BLOCKS = [(-40.0, -27.0, [(-56, -30), (-25, -3), (2, 22), (27, 50), (55, 78), (83, 100)], 1),
-          (-22.0, -2.0, [(-56, -32), (-27, -6), (-1, 22), (27, 52), (57, 80), (85, 104)], 2),
+BLOCKS = [(-40.0, -27.0, [(-50, -30), (-25, -3), (2, 22), (27, 50), (55, 78), (83, 100)], 1),
+          (-22.0, -2.0, [(-48, -32), (-27, -6), (-1, 22), (27, 52), (57, 80), (85, 104)], 2),
           (3.0, 37.0, [(-56, -30), (63, 84), (89, 100)], 2),
-          (42.0, 60.0, [(-54, -30), (-25, -2), (3, 30), (35, 60), (65, 88)], 2),
-          (-1.0, 37.0, [(-24.5, -23.0)], 0)]
+          (42.0, 60.0, [(-54, -30), (3, 30), (35, 60), (65, 88)], 2),
+          (30.0, 37.0, [(4, 26), (30, 56)], 1)]
 GATE = (12.0, 56.0, 24.0, 66.0)
 HOUSES = []
 for y0, y1, spans, rows_ in BLOCKS:
@@ -293,15 +290,13 @@ K.cornice('kTrim', [(GATE[0], GATE[1]), (GATE[2], GATE[1]), (GATE[2], GATE[3]), 
 K.box('kStone', (GATE[0] + GATE[2]) / 2 - 1.2, (GATE[1] + GATE[3]) / 2 - 1.2, (GATE[0] + GATE[2]) / 2 + 1.2, (GATE[1] + GATE[3]) / 2 + 1.2, 12.0, 15.5)
 K.hip('roof0', (GATE[0] + GATE[2]) / 2 - 1.6, (GATE[1] + GATE[3]) / 2 - 1.6, (GATE[0] + GATE[2]) / 2 + 1.6, (GATE[1] + GATE[3]) / 2 + 1.6, 15.4, 2.4, over=0.3)
 GX = (GATE[0] + GATE[2]) / 2
-K.box('kStone', GX - 3.2, 71.0, GX + 3.2, 91.0, 0.0, 0.4)
-arc = [(GX, 0.0)]
-bridge = [(71.0, 0.4), (91.0, 0.4), (91.0, SEA - 0.3), (88.5, SEA - 0.3)]
-bridge += [(81.0 + 7.5 * math.cos(math.pi * k / 12), SEA - 0.3 + 1.5 * math.sin(math.pi * k / 12)) for k in range(13)]
-bridge += [(73.5, SEA - 0.3), (71.0, SEA - 0.3)]
-bridge = [(y, z) for y, z in bridge]
-K.prism_x('kStone', GX - 3.0, GX + 3.0, [(y, z) for y, z in bridge])
+K.box('kStone', GX - 3.2, 71.0, GX + 3.2, 93.5, 0.3, 0.45)
+bridge = [(71.0, 0.35), (93.5, 0.35), (93.5, SEA - 0.3), (89.0, SEA - 0.3)]
+bridge += [(81.5 + 7.5 * math.cos(math.pi * k / 12), SEA - 0.3 + 1.5 * math.sin(math.pi * k / 12)) for k in range(1, 12)]
+bridge += [(74.0, SEA - 0.3), (71.0, SEA - 0.3)]
+K.prism_x('kStone', GX - 3.0, GX + 3.0, bridge)
 for s in (-1, 1):
-    K.box('kTrim', GX + s * 3.0 - 0.4, 72.0, GX + s * 3.0 + 0.4, 90.0, 0.4, 1.4)
+    K.box('kTrim', GX + s * 3.0 - 0.4, 72.0, GX + s * 3.0 + 0.4, 92.5, 0.3, 1.4)
 
 
 # ------------------------------------------------------------------ the Riva: palms, lamps, yachts moored stern-to

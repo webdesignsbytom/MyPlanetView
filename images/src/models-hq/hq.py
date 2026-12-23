@@ -1294,8 +1294,9 @@ def ground_tile(height, mats, pick, rings=300, segs=900, side=None, side_rows=1,
     rounded edge in the top's own paint, the side below it in the top's colour with similar colours on
     the edge made one (even_cut), a glossy top matte there (matte_twin). `side` is no longer used (it
     drew soil and rock bands); `side_as` maps a top material's index to the one its edge and side wear
-    instead (a lake floor under ice wearing the ice's colour). Lays the wood too. Bring height to about
-    0 at the edge for the usual rim's depth."""
+    instead (a lake floor under ice wearing the ice's colour). Lays the wood too. Ground above G is
+    brought down to G at the edge (the coloured side band the wood's height, never taller); keep
+    hills, cliffs and anything placed on the ground inside that band."""
     cylinder('plinth', M['wood'], PLINTH_R, TURF, (0, 0, G - 2 * TURF), segs=128, bevel=0.01)
     rin = PLINTH_R - 0.01
     given = height
