@@ -16,6 +16,7 @@ M['concreteShade'] = material('cnConcreteShade', '#bcb9b2', 0.65, vary='#adaaa3'
 M['podGlass'] = material('podGlass', '#5d7f99', 0.15, vary='#6f92ab', vary_scale=4, metallic=0.5, coat=0.4)
 M['mast'] = material('mastSteel', '#b9bcc0', 0.35, metallic=0.7)
 M['ontario'] = material('ontario', '#2f7fae', 0.06, vary='#3a8cba', vary_scale=3, coat=0.6, bump=0.1, bump_scale=40)
+M['ontarioCut'] = material('ontarioCut', '#2a6890', 0.7)
 M['parkPath'] = material('parkPath', '#d8cfbf', 0.7, vary='#cbc1b0', vary_scale=40, bump=0.1, bump_scale=200)
 
 S = 3.0 / 553.0         # metres to the tile's units: the tip 3 units up
@@ -88,4 +89,17 @@ for a in LEGS:
 for k, (x, y, shirt) in enumerate(((-0.2, -0.3, 'red'), (0.15, -0.35, 'blue'), (0.3, -0.12, 'yellow'), (-0.32, 0.05, 'green'), (0.05, -0.62, 'red'), (-0.45, -0.7, 'blue'), (0.5, -0.78, 'green'))):
     person(f'p{k}', x, y, rng.random() * 6, shirt, z=Z0)
 
+
+def match_rim_matte(scene, dg):
+    """The base's rim as hq.match_rim paints and raises it, then the lake's cut down the base's side
+    flat and matte (the lake's glossy coat would mirror the sky down the side)."""
+    rim_painter(scene, dg)
+    me = bpy.data.objects['turf'].data
+    for poly in me.polygons:
+        if poly.normal.z < 0.3 and me.materials[poly.material_index] == M['ontario']:
+            paint_face(me, poly, M['ontarioCut'])
+
+
+import hq
+rim_painter, hq.match_rim = hq.match_rim, match_rim_matte
 render('cn-tower')

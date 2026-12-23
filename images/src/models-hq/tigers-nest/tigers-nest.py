@@ -181,7 +181,7 @@ H = np.where(DP < 11.0, np.minimum(H, PZ + 5.0 * sstep(5.0, 11.0, DP)), H)
 H = 1.0 + (H - 1.0) * (1.0 - sstep(REACH - 30.0, REACH - 3.0, np.hypot(GX - OX, GY - OY)))
 # 0 the grass and the forest floor, 1 rock, 2 the trail, 3 water, 4 scree
 ZONE = np.zeros(GX.shape, np.int8)
-ZONE[(D > 11.0) & (D < 30.0) & (FPg > 0.2)] = 1
+ZONE[(D > 11.0) & (D < 30.0) & (FPg > 0.5)] = 1
 ZONE[(D > -9.0) & (D < 0.0) & (FPg > 0.08)] = 4
 ZONE[DT < 1.7] = 2
 ZONE[(DS < 1.4 + 1.1 * (0.5 + 0.5 * np.sin(GX / 9.0 + GY / 11.0))) | (DP < 7.5)] = 3
@@ -208,7 +208,7 @@ GROUND_MATS = [material('tnFloor', '#717c43', 0.92, vary='#646f3c', vary_scale=1
 def pick(z, nz, x, y):
     j, i = at(x / S + OX, y / S + OY)
     zone = int(ZONE[j, i])
-    return 1 if zone in (0, 4) and nz < 0.7 and D[j, i] < 34.0 else zone        # the top stays grass: its rock is outcrops
+    return 1 if zone == 4 and nz < 0.7 else zone                                  # the slopes stay grass: their rock is outcrops
 
 
 land = ground_tile(lambda x, y: ground(x / S + OX, y / S + OY) * S, GROUND_MATS, pick, rings=360, segs=1150)

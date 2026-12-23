@@ -92,7 +92,8 @@ BED = LEVEL - 0.12 - 0.55 * sstep(0.0, 1.2, -WDIST)
 BAI_H = LEVEL + 0.1 + 0.25 * sstep(0.0, 3.5, WDIST) + 0.18 * (NOISE - 0.5)
 FOREST_H = LEVEL + 0.55 + 0.5 * sstep(0.0, 6.0, WDIST) + 0.5 * (field(5.0, 5) - 0.5)
 HEIGHT = np.where(WATER, BED, BW * BAI_H + (1.0 - BW) * FOREST_H)
-MUD = ~WATER & (WDIST < 1.4 + 1.6 * NOISE) & (BW > 0.3)
+FINE = field(0.8, 9)
+MUD = ~WATER & (WDIST < 0.35 + 1.9 * (FINE - 0.3) + 0.8 * (NOISE - 0.5)) & (BW > 0.3)   # trodden mud in tongues and bays, the sedge reaching the water between
 FOREST = BW < 0.25
 
 
@@ -171,8 +172,8 @@ def mud():
     """The bai's trodden mud: red-brown, darker and wetter down to the water (`wet`), pocked."""
     mat = material('odMud', '#8a5e3e', 0.85)
     k = Nodes(mat)
-    col = k.ramp(k.noise(1.8, detail=3.0), [(0.3, '#83583a'), (0.7, '#94684a')])
-    col = k.mix(k.span(k.attr('wet'), 0.0, 1.0, 0.0, 0.75), col, '#5a3e2a')
+    col = k.ramp(k.noise(1.8, detail=3.0), [(0.3, '#74503a'), (0.7, '#86604a')])
+    col = k.mix(k.span(k.attr('wet'), 0.0, 1.0, 0.0, 0.8), col, '#4e3626')
     k.l.new(col, k.bsdf.inputs['Base Color'])
     k.bump(k.noise(0.25, detail=4.0), 0.35)
     return mat
@@ -266,7 +267,7 @@ def stream_water():
     k.l.new(clear.outputs[0], surface.inputs[0])
     k.l.new(k.bsdf.outputs[0], surface.inputs[1])
     skin = k.n.new('ShaderNodeBsdfPrincipled')
-    skin.inputs['Base Color'].default_value = lin('#6a6a42')
+    skin.inputs['Base Color'].default_value = lin('#7e7a52')
     skin.inputs['Roughness'].default_value = 0.12
     k.l.new(ripple.outputs['Normal'], skin.inputs['Normal'])
     mx = k.n.new('ShaderNodeMixShader')
@@ -527,11 +528,11 @@ for _ in range(40000):
     j, i = at(x, y)
     if BW[j, i] < 0.3 or WATER[j, i] or MUD[j, i] or PL.r(x, y) > PL.reach - 0.8:
         continue
-    if rng.random() > (DRIFT[j, i] - 0.4) * 2.2 + (1.0 - BW[j, i]) * 0.8:
+    if rng.random() > (DRIFT[j, i] - 0.3) * 2.6 + (1.0 - BW[j, i]) * 0.8:
         continue
     tufted += 1
-    tuft(x, y, rng.uniform(0.45, 0.85), tufted)
-    if tufted > 1300:
+    tuft(x, y, rng.uniform(0.5, 0.95), tufted)
+    if tufted > 2600:
         break
 for n, (mat_, bm_) in enumerate(zip(TUFT, tufts_bm)):
     finish(f'odTufts{n}', bm_, mat_, smooth_all=True)
@@ -600,7 +601,7 @@ BUF_DARK = material('odBuffaloDark', '#4a2c1c', 0.8, emission=('#4a2c1c', 0.1))
 EAR_FRINGE = material('odEarFringe', '#d8c8a8', 0.9)
 
 
-def buffalo(x0, y0, a, graze, s=1.3):
+def buffalo(x0, y0, a, graze, s=1.5):
     """A forest buffalo: small and red, its horns swept back off its brow, its big ears fringed pale;
     graze 1 with its head down to the sedge."""
     z0 = ground(x0, y0)
@@ -620,7 +621,7 @@ def buffalo(x0, y0, a, graze, s=1.3):
         b(BUF, 1.04, 0.25 * v, hw + 0.08, 0.11, (0.5, 1.1, 0.75), 0.3 * v)
         bx, by = local(x0, y0, a, 1.12 * s, 0.1 * v * s)
         ox, oy = local(x0, y0, a, 0.92 * s, 0.32 * v * s)
-        limb(HORNS, (bx, by, z0 + (hw + 0.17) * s), (ox, oy, z0 + (hw + 0.25) * s), 0.06 * s, 0.02 * s, 6)
+        limb(HORNS, (bx, by, z0 + (hw + 0.17) * s), (ox, oy, z0 + (hw + 0.27) * s), 0.08 * s, 0.025 * s, 6)
         for u in (0.5, -0.6):
             for k, w in enumerate((0.62, 0.42, 0.24)):
                 b(BUF if k == 0 else BUF_DARK, u, 0.2 * v, w, 0.1 - 0.012 * k)
@@ -631,7 +632,7 @@ def buffalo(x0, y0, a, graze, s=1.3):
 FUR = material('odGorilla', '#2c2926', 0.75, vary='#34302c', vary_scale=200, emission=('#2c2926', 0.25))
 SILVER = material('odSilver', '#9c9a94', 0.8, emission=('#9c9a94', 0.1))
 FACE = material('odFace', '#24221f', 0.5, emission=('#24221f', 0.2))
-GS = 1.4
+GS = 1.8
 
 
 def gorilla_sitting(x0, y0, a, silverback, sc=1.0):
@@ -685,10 +686,11 @@ def dry_spot(x, y, need=0.8):
     return x, y
 
 
-elephant(*dry_spot(-0.6, 4.6, 0.3), math.pi + 0.15, 1.3, drink=1.0)
-elephant(*dry_spot(6.5, -6.0), 2.75, 1.3)
-elephant(*dry_spot(4.4, -8.6), 2.6, 0.7)
-for (x, y, a, g) in ((11.0, -14.0, 2.2, 1.0), (14.0, -12.0, 2.9, 0.0), (12.5, -18.0, 1.9, 1.0), (16.0, -16.0, 2.5, 1.0), (9.5, -19.5, 0.6, 0.0)):
+elephant(*dry_spot(-0.6, 4.6, 0.3), math.pi + 0.15, 1.45, drink=1.0)
+elephant(*dry_spot(6.8, -6.0), 2.75, 1.45)
+elephant(*dry_spot(4.4, -8.9), 2.6, 0.78)
+for (x, y, a, g) in ((11.0, -14.0, 2.2, 1.0), (14.5, -11.5, 2.9, 0.0), (12.5, -18.5, 1.9, 1.0), (16.5, -16.0, 2.5, 1.0), (9.0, -20.5, 0.6, 0.0),
+                     (-7.0, -15.0, 0.3, 1.0), (-10.5, -18.5, 0.9, 1.0), (-4.5, -20.0, 2.8, 0.0), (-12.5, -12.5, -0.4, 1.0)):
     buffalo(*dry_spot(x, y), a, g)
 gorilla_sitting(-18.5, -4.0, -0.5, True)
 gorilla_walking(-16.0, -1.5, -0.2)

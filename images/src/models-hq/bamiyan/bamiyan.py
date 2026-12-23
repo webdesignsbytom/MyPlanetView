@@ -23,7 +23,7 @@ S = PL.S
 CA, SA = math.cos(math.radians(32)), math.sin(math.radians(32))   # the camera's turn: u to the right, w away
 CT, ST = math.cos(math.radians(10)), math.sin(math.radians(10))   # the site's own frame, turned from the picture's
 B0 = 9.0                       # the cliff's foot line, facing the camera (b)
-AE = 59.0                      # where the cliff's top has come down to the scree at each end (a)
+AE = 64.0                      # where the cliff's top has come down to the scree at each end (a), well inside the rim
 BACK0, FALLB = B0 + 17.0, 24.0  # the plateau is level this far back, then falls away over this
 ZV = 0.4                       # the valley floor at the cliff's foot
 HC = 66.0                      # the plateau on top
@@ -186,7 +186,6 @@ M['bmBund'] = material('bmBund', '#8d9c52', 0.95, vary='#7f8e4a', vary_scale=30,
 M['bmTrack'] = material('bmTrack', '#c6b28f', 0.95, vary='#b8a382', vary_scale=30, bump=0.4, bump_scale=500)
 M['bmWater'] = material('bmWater', '#5b8c92', 0.08, vary='#679799', vary_scale=4, bump=0.05, bump_scale=40, coat=0.8)
 M['bmSide1'] = material('bmSide1', '#8b7658', 0.95, vary='#7e6a4f', vary_scale=20, bump=0.4, bump_scale=300)
-M['bmSide2'] = material('bmSide2', '#7a6749', 0.95, vary='#6e5c42', vary_scale=20, bump=0.4, bump_scale=300)
 M['bmPoplar'] = material('bmPoplar', '#5f8d36', 0.9, vary='#557f30', vary_scale=8)
 M['bmPoplar2'] = material('bmPoplar2', '#7c9f40', 0.9, vary='#70913a', vary_scale=8)
 M['bmPoplar3'] = material('bmPoplar3', '#a2ad4b', 0.9, vary='#949f44', vary_scale=8)
@@ -284,9 +283,9 @@ class Stair:
 
 def cliff_h(a):
     """The cliff's height along it: level over the middle; at each end it steps down to a lower shoulder,
-    then drops to the scree."""
+    then tapers down to the scree well inside the rim (no sheer end)."""
     x = abs(a) + (1.5 if a < 0 else -1.0)
-    return ZV + (HC - ZV) * (0.62 * smooth((AE - x) / 6.0) + 0.38 * smooth((49.0 - x) / 5.0)) - 1.5 * smooth((x - 49.0) / 4.0) * smooth((AE - x) / 3.0)
+    return ZV + (HC - ZV) * (0.62 * smooth((AE - x) / 16.0) + 0.38 * smooth((49.0 - x) / 5.0)) - 1.5 * smooth((x - 49.0) / 4.0) * smooth((AE - x) / 3.0)
 
 
 GULLIES = [(-52.5, 1.4, ZV), (-45.5, 1.5, ZV + 18.0), (-39.0, 1.3, ZV + 24.0), (-34.2, 1.0, ZV + 30.0), (-2.5, 1.2, ZV + 46.0),
@@ -376,8 +375,9 @@ def b_rim(a):
 
 
 def mesa(a, b):
-    """The plateau's top: level, with a few low swells, stepping down toward the cliff's ends and falling away behind it."""
-    w = (cliff_h(a) - ZV) / (HC - ZV) * smooth((BACK0 + FALLB - b) / FALLB) * smooth((b_rim(a) - 1.5 - b) / 4.0)
+    """The plateau's top: level, with a few low swells, stepping down toward the cliff's ends and falling away behind it,
+    down to the valley well inside the rim."""
+    w = (cliff_h(a) - ZV) / (HC - ZV) * smooth((BACK0 + FALLB - b) / FALLB) * smooth((b_rim(a) - 8.0 - b) / 16.0)
     swell = 1.2 * math.sin(a / 7.3 + 1.0) * math.cos(b / 6.1) + 0.8 * math.sin(a / 3.1 + b / 4.3 + 2.0) + 0.35 * math.sin(a / 1.7 - b / 2.3)
     return ZV + (HC - ZV + swell) * w
 
@@ -477,16 +477,17 @@ def ground(a, b):
 
 def pick(z, nz, x, y):
     mat = ground(*to_site(*view(x / S, y / S)))[1]
-    return 13 if mat == 8 and nz < 0.75 else mat
+    return 12 if mat == 8 and nz < 0.75 else mat
 
 
 def side(z, x, y):
-    return 11 if int(z / S / 1.2) % 2 == 0 else 12
+    """The rounded edge in the top's own paint, the cut below it one even face of soil."""
+    return pick(z, 1.0, x, y) if math.hypot(x, y) < PLINTH_R - 1e-4 else 11
 
 
 ground_tile(lambda x, y: ground(*to_site(*view(x / S, y / S)))[0] * S,
             [M['bmGreen'], M['bmGreen2'], M['bmClover'], M['bmGold'], M['bmFallow'], M['bmBund'], M['bmTrack'], M['bmScree'], M['bmTop'],
-             M['bmWater'], M['bmFloor'], M['bmSide1'], M['bmSide2'], M['bmSlope']], pick, rings=320, segs=960, side=side, side_rows=40)
+             M['bmWater'], M['bmFloor'], M['bmSide1'], M['bmSlope']], pick, rings=320, segs=960, side=side)
 K = Kit(PL)
 
 

@@ -203,8 +203,17 @@ def pick(z, nz, x, y):
     return 1 if t < 2.5 else 3
 
 
-land = ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S, [M['bkFloor'], M['bkBeach'], M['bkSnow'], M['bkSteppe'], M['bkSide']], pick,
-                   rings=300, segs=900, side=4)
+def side(z, x, y):
+    """The rim: under the ice one matte cut in the ice's own colour, so the ice runs flush over the edge; under the
+    shore the rounded edge in the ground's own paint and the cut below it in soil."""
+    if y / S + PL.oy < shore_y(x / S + PL.ox):
+        return 5
+    return pick(z, 1.0, x, y) if math.hypot(x, y) < PLINTH_R - 1e-4 else 4
+
+
+M['bkIceCut'] = material('bkIceCut', '#2a6c84', 0.9, vary='#286782', vary_scale=20)
+land = ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S, [M['bkFloor'], M['bkBeach'], M['bkSnow'], M['bkSteppe'], M['bkSide'],
+                                                                         M['bkIceCut']], pick, rings=300, segs=900, side=side)
 land.data.attributes.new('deep', 'FLOAT', 'POINT').data.foreach_set('value', [deep(v.co.x / S + PL.ox, v.co.y / S + PL.oy) for v in land.data.vertices])
 K = Kit(PL)
 EDGE = [(x, shore_y(x) + 0.3) for x in [-60.0 + 0.75 * k for k in range(161)]]

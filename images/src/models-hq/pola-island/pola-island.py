@@ -15,16 +15,16 @@ from parts import *
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.03, origin=(0.0, 0.0))
+PL = Plan(0.036, origin=(0.0, 0.0))
 S = PL.S
 rng = random.Random(1201)
-POLA = (-5.0, -2.0, 7.0, 30.0, 11)           # the stack: its middle, its radius and height, metres, and the seed of its shape
-LITTLE = (11.0, -9.0, 3.4, 13.0, 23)         # the smaller stack beside it
+POLA = (-4.0, -6.0, 9.0, 38.0, 11)           # the stack: its middle, its radius and height, metres, and the seed of its shape
+LITTLE = (14.0, -14.0, 4.2, 17.0, 23)        # the smaller stack beside it
 LEDGES = [(0.34, 1.2, 1.1), (0.52, 4.0, 1.4), (0.7, 2.5, 1.0), (0.83, 5.3, 1.2)]   # Pola's ledges: height (of its height), angle, half-reach
 VIEW = (16.0, 3.0)                           # the viewpoint's pad: its middle along x and how far it lies inland of the shore
-COVE = (33.0, 4.0)                           # the little cove with the fale: its middle along x and its half-width
+COVE = (26.0, 4.0)                           # the little cove with the fale: its middle along x and its half-width
 R_EDGE = 1.495                               # the water's section at the base's edge (units)
-ZB = -2.7                                    # the section's foot, metres: below the bay's floor, above the base's underside
+ZB = -2.25                                   # the section's foot, metres: below the bay's floor, above the base's underside
 
 
 def smooth(t):
@@ -103,11 +103,11 @@ def basalt():
     droppings in streaks below the ledges, mossy green in patches higher up."""
     mat = cavity(material('plBasalt', '#4f4943', 0.85, vary='#47423d', vary_scale=10, bump=0.6, bump_scale=120), 0.04, 0.45)
     n, l = mat.node_tree.nodes, mat.node_tree.links
-    mix_in(mat, ranged(mat, noise(mat, 0.9, 9.0, 2.0), 0.48, 0.64, 0.75), '#36322e')
+    mix_in(mat, ranged(mat, noise(mat, 2.5, 1.6, 3.0), 0.5, 0.66, 0.6), '#3a3631')
     sep = n.new('ShaderNodeSeparateXYZ')
     l.new(n.new('ShaderNodeNewGeometry').outputs['Position'], sep.inputs[0])
     high = ranged(mat, sep.outputs['Z'], PL.p(0.0, 0.0, 6.0).z, PL.p(0.0, 0.0, 22.0).z, 1.0)
-    mix_in(mat, times(mat, high, ranged(mat, noise(mat, 0.7, 10.0, 2.0), 0.6, 0.72, 0.8)), '#d9d5ca')
+    mix_in(mat, times(mat, high, ranged(mat, noise(mat, 1.4, 2.5, 2.0), 0.6, 0.72, 0.7)), '#d9d5ca')
     mix_in(mat, times(mat, high, ranged(mat, noise(mat, 4.0, 2.0, 2.0), 0.58, 0.7, 0.6)), '#5b7438')
     return mat
 
@@ -216,9 +216,10 @@ def stack_radius(spec, th, z, ledges=()):
     and fluted in columns, a little wider at its foot, stepped back above each ledge."""
     r0, height, seed = spec[2], spec[3], spec[4]
     lobes = sum(s * smooth(1.0 - ang(th, a) / w) for a, s, w in ((0.6 * seed, 0.28, 1.0), (1.9 * seed, 0.2, 0.8), (3.1 * seed, -0.18, 0.7)))
-    wobble = 0.22 * (vnoise(1.3 * math.cos(th) + seed, 1.3 * math.sin(th) + z / 7.0) - 0.5)
-    flutes = 0.05 * abs(math.sin(13.0 * th + 1.5 * vnoise(2.0 * math.cos(th), 2.0 * math.sin(th) + z / 5.0)))
-    r = r0 * (1.0 + lobes + wobble + flutes) * (1.0 - 0.1 * z / height) * (1.0 + 0.22 * smooth((1.5 - z) / 3.0))
+    stretch = 0.3 * math.cos(2.0 * (th - 0.35 * seed))
+    wobble = 0.3 * (vnoise(1.3 * math.cos(th) + seed, 1.3 * math.sin(th) + z / 7.0) - 0.5)
+    flutes = 0.04 * abs(math.sin(13.0 * th + 1.5 * vnoise(2.0 * math.cos(th), 2.0 * math.sin(th) + z / 5.0)))
+    r = r0 * (1.0 + stretch + lobes + wobble + flutes) * (1.0 - 0.18 * z / height) * (1.0 + 0.22 * smooth((1.5 - z) / 3.0))
     for f, a, w in ledges:
         r -= 0.45 * smooth((z - f * height) / 0.4) * smooth(1.0 - ang(th, a) / w)
     return r
@@ -231,7 +232,7 @@ def stack(name, spec, ledges=()):
     count = int((height + 3.5) / 0.4)
     for i in range(count + 1):
         z = -3.5 + (height + 3.5) * i / count
-        dome = max(0.0, (z - 0.93 * height) / (0.07 * height))
+        dome = max(0.0, (z - 0.88 * height) / (0.12 * height))
         shrink = math.sqrt(max(0.0, 1.0 - dome * dome)) if dome < 1.0 else 0.0
         rings.append([PL.p(cx + stack_radius(spec, th, z, ledges) * max(shrink, 0.02) * math.cos(th),
                            cy + stack_radius(spec, th, z, ledges) * max(shrink, 0.02) * math.sin(th), z)
@@ -251,7 +252,7 @@ def on_wall(spec, th, z, ledges=(), out=0.0):
 # ------------------------------------------------------------------ the ground: Tutuila's shore across the bay, and the bay's floor
 def coast(x):
     """Where the back shore meets the water, y at x: curving back towards the rim at both ends."""
-    return 17.0 + 3.0 * math.sin(x / 11.0 + 0.5) + 1.5 * (vnoise(x / 6.0, 4.0) - 0.5) + 10.0 * smooth((abs(x) - 30.0) / 18.0)
+    return 10.0 + 3.0 * math.sin(x / 11.0 + 0.5) + 1.5 * (vnoise(x / 6.0, 4.0) - 0.5) + 8.0 * smooth((abs(x) - 22.0) / 14.0)
 
 
 def cove(x):
@@ -274,8 +275,8 @@ def site(x, y):
         rocky = (1.0 - smooth((t - 4.4) / 0.5)) * (1.0 - cove(x))
         sand, sea, deep = cove(x) * (1.0 - smooth((t - 4.0) / 1.0)), 0.0, 0.0
     else:
-        z = -0.15 - 2.2 * smooth(-t / 9.0) + 0.4 * (vnoise(x / 2.0, y / 2.0) - 0.5) * (1.0 - smooth(-t / 10.0))
-        deep = max(smooth((-z - 0.7) / 1.5), smooth((math.hypot(x, y) - PL.reach + 1.0) / 0.4))
+        z = -0.15 - 1.85 * smooth(-t / 9.0) + 0.3 * (vnoise(x / 2.0, y / 2.0) - 0.5) * (1.0 - smooth(-t / 10.0))
+        deep = max(smooth((-z - 0.7) / 1.2), smooth((math.hypot(x, y) - PL.reach + 1.0) / 0.4))
         rocky, sand, sea = (1.0 - smooth(-t / 4.0)) * (1.0 - cove(x)), 0.0, 1.0
     if z > 1.0:
         z = 1.0 + (z - 1.0) * (0.12 + 0.88 * smooth((PL.reach - math.hypot(x, y)) / 9.0))
@@ -410,10 +411,14 @@ for f, a, w in LEDGES:
             x, y = on_wall(POLA, th, z - 0.6, LEDGES, -0.2)
             BIRDS.append((PL.p(x, y, z), 0.16 * S, 1.2))
             BIRDS.append((PL.p(x + 0.12 * math.cos(th), y + 0.12 * math.sin(th), z + 0.2), 0.09 * S, 1.0))
-while len(BIRDS) < 360:                      # more scattered on the stack's walls and its top's edge
-    th, z = rng.uniform(0.0, 2 * math.pi), rng.uniform(0.3, 0.92) * POLA[3]
-    x, y = on_wall(POLA, th, z, LEDGES, 0.08)
-    BIRDS.append((PL.p(x, y, z), 0.15 * S, 1.2))
+while len(BIRDS) < 300:                      # more in flocks on the stack's walls
+    th0, z0 = rng.uniform(0.0, 2 * math.pi), rng.uniform(0.3, 0.85) * POLA[3]
+    n = rng.randint(6, 11)
+    while n > 0:
+        th, z = th0 + rng.uniform(-0.12, 0.12), z0 + rng.uniform(-0.9, 0.9)
+        x, y = on_wall(POLA, th, z, LEDGES, 0.08)
+        BIRDS.append((PL.p(x, y, z), 0.16 * S, 1.2))
+        n -= 1
 blob_cloud('birds', M['plBird'], BIRDS, subdivisions=1)
 for k in range(16):                          # birds on the wing: a shallow V of two wings
     a, d = rng.uniform(0.0, 2 * math.pi), rng.uniform(POLA[2] + 3.0, POLA[2] + 13.0)
@@ -427,20 +432,25 @@ for k in range(16):                          # birds on the wing: a shallow V of
 
 # ------------------------------------------------------------------ the forest: on the stacks' tops and on the slopes across the bay
 def crowns(into, x, y, zt, r):
-    into[rng.randrange(5)].append((PL.p(x, y, zt), 0.8 * r * S, 0.75))
-    for j in range(4):
-        a = 1.57 * j + rng.uniform(0.0, 0.9)
-        into[rng.randrange(5)].append((PL.p(x + 0.65 * r * math.cos(a), y + 0.65 * r * math.sin(a), zt - 0.3 * r + rng.uniform(-0.3, 0.3)),
-                                       rng.uniform(0.45, 0.62) * r * S, 0.78))
+    tone = rng.randrange(5)
+    into[tone].append((PL.p(x, y, zt), 0.9 * r * S, 0.8))
+    if rng.random() < 0.6:
+        a = rng.uniform(0.0, 2 * math.pi)
+        into[tone].append((PL.p(x + 0.5 * r * math.cos(a), y + 0.5 * r * math.sin(a), zt - 0.25 * r), 0.62 * r * S, 0.8))
 
 
 CROWNS = ([], [], [], [], [])
-for spec in (POLA, LITTLE):
+for spec, ledges in ((POLA, LEDGES), (LITTLE, ())):
     cx, cy, r0, height = spec[0], spec[1], spec[2], spec[3]
     placed = 0
-    while placed < int(r0 * r0 * 0.55):
-        a, d = rng.uniform(0.0, 2 * math.pi), 0.78 * r0 * math.sqrt(rng.random())
-        crowns(CROWNS, cx + d * math.cos(a), cy + d * math.sin(a), height + 0.8 + rng.uniform(0.0, 1.2) - 0.4 * d / r0, rng.uniform(1.2, 1.9))
+    while placed < int(r0 * r0 * 0.45):
+        a = rng.uniform(0.0, 2 * math.pi)
+        wall = stack_radius(spec, a, 0.88 * height, ledges)
+        f = 0.8 * math.sqrt(rng.random())
+        d = f * wall
+        rr = rng.uniform(1.4, 2.2)
+        top = 0.88 * height + 0.12 * height * math.sqrt(1.0 - f * f)
+        crowns(CROWNS, cx + d * math.cos(a), cy + d * math.sin(a), top + 0.45 * rr, rr)
         placed += 1
 for gx in range(-18, 19):
     for gy in range(4, 19):

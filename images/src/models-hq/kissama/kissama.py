@@ -92,7 +92,7 @@ def shore_u(v):
 SEA_D = shore_u(V) - U                            # metres out to sea from the shoreline (the land negative)
 # the Kwanza: down from the back left in bends to its mouth across the beach
 RIV_D, RIV_HW, RLX, RLY = line_field([(-13.0, 33.5), (-19.0, 22.0), (-12.5, 13.0), (-20.0, 4.5), (-22.0, -4.0), (-25.5, -12.0), (-30.0, -18.0)],
-                                     lambda t: 2.1 + 0.6 * np.sin(t * 0.3 + 0.5) + 0.35 * np.sin(t * 0.8) + 0.9 * sstep(28.0, 50.0, t))
+                                     lambda t: 2.7 + 0.7 * np.sin(t * 0.3 + 0.5) + 0.4 * np.sin(t * 0.8) + 1.0 * sstep(28.0, 50.0, t))
 RIV_W = RIV_D - RIV_HW                            # metres from the river's bank, in the river negative
 TRK_D, _, TKX, TKY = line_field([(2.0, -34.0), (7.0, -23.0), (15.0, -14.0), (19.5, -8.0), (27.0, -1.0), (34.0, 4.0)], lambda t: np.ones_like(t), smooth=30)
 NOISE = field(3.0, 2)
@@ -102,8 +102,8 @@ WATER = SEA | RIVER
 BEACH = ~WATER & (SEA_D > -3.8 - 0.8 * (NOISE - 0.5))
 BANK = ~WATER & ~BEACH & (RIV_W < 1.3 + 0.8 * NOISE)
 TRACK = ~WATER & ~BEACH & (TRK_D < 1.15)
-SEA_BED = LEVEL - 0.15 - 2.7 * sstep(0.0, 10.0, SEA_D)
-RIV_BED = LEVEL - 0.15 - 0.6 * sstep(0.0, 1.5, -RIV_W)
+SEA_BED = LEVEL - 0.15 - 1.45 * sstep(0.0, 9.0, SEA_D)   # kept above the turf's foot so the section stays whole
+RIV_BED = LEVEL - 0.2 - 0.85 * sstep(0.0, 1.8, -RIV_W)
 LANDH = LEVEL + 0.55 + 0.5 * (field(6.0, 3) - 0.5) + 0.35 * sstep(-12.0, 10.0, U) + 0.15 * (NOISE - 0.5)
 LANDH = np.minimum(LANDH, LEVEL + 0.08 + 0.45 * np.maximum(RIV_W, 0.0))            # the river's soft banks
 LANDH = np.minimum(LANDH, LEVEL + 0.06 + 0.16 * np.maximum(-SEA_D, 0.0))           # the beach shelving to the sea
@@ -192,7 +192,7 @@ def sand():
 def bed():
     mat = material('kiBed', '#b8a47a', 0.9)
     k = Nodes(mat)
-    col = k.ramp(k.attr('deep'), [(0.05, '#d6c49a'), (0.4, '#a89470'), (1.0, '#5e5a4a')])
+    col = k.ramp(k.attr('deep'), [(0.05, '#d6c49a'), (0.35, '#a08a64'), (1.0, '#4e4a3a')])
     k.l.new(col, k.bsdf.inputs['Base Color'])
     return mat
 
@@ -201,7 +201,7 @@ def water_cut(name, top, bottom):
     mat = material(name, '#000000', 1.0)
     k = Nodes(mat)
     k.bsdf.inputs['Specular IOR Level'].default_value = 0.0
-    col = k.ramp(k.height(-3.0, LEVEL), [(0.0, bottom), (1.0, top)])
+    col = k.ramp(k.height(-1.7, LEVEL), [(0.0, bottom), (1.0, top)])
     k.l.new(col, k.bsdf.inputs['Emission Color'])
     k.bsdf.inputs['Emission Strength'].default_value = 1.0
     return mat
@@ -236,7 +236,7 @@ def side(z, x, y):
 
 
 land = ground_tile(lambda x, y: ground(*plan_of(x, y)) * S,
-                   [sand(), material('kiSavanna', '#b89a52', 0.95, vary='#a88c48', vary_scale=40, bump=0.5, bump_scale=700),
+                   [sand(), material('kiSavanna', '#a8944c', 0.95, vary='#b49c54', vary_scale=40, bump=0.6, bump_scale=700),
                     material('kiTrack', '#a8724a', 0.95, vary='#9a6842', vary_scale=60, bump=0.4, bump_scale=800),
                     material('kiBank', '#8a6a48', 0.9, vary='#7c5e40', vary_scale=60), bed(),
                     material('kiEarthCut', '#9a6040', 0.9, vary='#8a563a'), material('kiTurfCut', '#8e7448', 0.9, vary='#806842'), SEA_CUT, RIVER_CUT],
@@ -246,7 +246,7 @@ co = np.empty(NV * 3)
 land.data.vertices.foreach_get('co', co)
 PX, PY = co[0::3] / S + PL.ox, co[1::3] / S + PL.oy
 GV = sample(HEIGHT, PX, PY)
-for name, values in (('wet', np.clip(1.0 - (GV - LEVEL) / 0.25, 0.0, 1.0)), ('deep', np.clip((LEVEL - GV) / 2.6, 0.0, 1.0))):
+for name, values in (('wet', np.clip(1.0 - (GV - LEVEL) / 0.25, 0.0, 1.0)), ('deep', np.clip((LEVEL - GV) / 1.5, 0.0, 1.0))):
     land.data.attributes.new(name, 'FLOAT', 'POINT')
     land.data.attributes[name].data.foreach_set('value', values)
 BEFORE = set(bpy.data.objects)
@@ -282,11 +282,11 @@ def water():
     k.l.new(clear.outputs[0], surface.inputs[0])
     k.l.new(k.bsdf.outputs[0], surface.inputs[1])
     skin = k.n.new('ShaderNodeBsdfPrincipled')
-    k.l.new(k.ramp(k.attr('river'), [(0.0, '#3f9aa6'), (1.0, '#8c7a4e')]), skin.inputs['Base Color'])
+    k.l.new(k.ramp(k.attr('river'), [(0.0, '#3f9aa6'), (1.0, '#7a6c44')]), skin.inputs['Base Color'])
     skin.inputs['Roughness'].default_value = 0.15
     k.l.new(ripple.outputs['Normal'], skin.inputs['Normal'])
     mx = k.n.new('ShaderNodeMixShader')
-    k.l.new(k.span(k.attr('river'), 0.0, 1.0, 0.18, 0.72), mx.inputs[0])
+    k.l.new(k.span(k.attr('river'), 0.0, 1.0, 0.16, 0.42), mx.inputs[0])
     k.l.new(surface.outputs[0], mx.inputs[1])
     k.l.new(skin.outputs[0], mx.inputs[2])
     shadow = k.n.new('ShaderNodeMixShader')
@@ -295,7 +295,7 @@ def water():
     k.l.new(k.n.new('ShaderNodeBsdfTransparent').outputs[0], shadow.inputs[2])
     out = k.n['Material Output']
     k.l.new(shadow.outputs[0], out.inputs['Surface'])
-    soak = np.array([0.9, 0.32, 0.22]) / S
+    soak = np.array([1.3, 0.42, 0.3]) / S
     tint = k.n.new('ShaderNodeVolumeAbsorption')
     tint.inputs['Density'].default_value = float(soak.max())
     tint.inputs['Color'].default_value = (*(1.0 - soak / soak.max()), 1.0)
@@ -523,6 +523,7 @@ acacia(20.5, 4.5, 6.5, 3.6, 4)
 acacia(-9.5, 15.0, 6.0, 3.2, 5)
 acacia(25.0, -7.5, 5.5, 3.0, 6)
 acacia(5.5, 26.5, 6.0, 3.2, 7)
+acacia(23.5, -15.0, 5.0, 2.8, 11)
 euphorbia(-9.0, 0.5, 5.5, 8)
 euphorbia(23.0, 13.5, 6.0, 9)
 euphorbia(-2.5, -15.0, 4.8, 10)
@@ -544,12 +545,12 @@ scrub = []
 for _ in range(6000):
     x, y = rng.uniform(-32.0, 32.0), rng.uniform(-32.0, 32.0)
     j, i = at(x, y)
-    if not SAVANNA[j, i] or NOISE[j, i] < 0.58 or PL.r(x, y) > PL.reach - 2.5 or any(math.hypot(x - tx, y - ty) < tr + 2.5 for tx, ty, tr in trees):
+    if not SAVANNA[j, i] or NOISE[j, i] < 0.55 or PL.r(x, y) > PL.reach - 2.5 or any(math.hypot(x - tx, y - ty) < tr + 2.5 for tx, ty, tr in trees):
         continue
     for _ in range(4):
         bx, by, r = x + rng.uniform(-1.2, 1.2), y + rng.uniform(-0.9, 0.9), rng.uniform(0.7, 1.1)
         scrub.append((PL.p(bx, by, ground(bx, by) + 0.4 * r), r * S, 0.7))
-    if len(scrub) > 70:
+    if len(scrub) > 150:
         break
 TUFT = [material('kiTuft', '#c9a858', 0.9, vary='#d4b464', vary_scale=60), material('kiTuftPale', '#d8c07a', 0.9, vary='#e0ca86', vary_scale=60),
         material('kiTuftGreen', '#9a9a4a', 0.9, vary='#a6a452', vary_scale=60)]
@@ -580,11 +581,11 @@ for _ in range(40000):
     j, i = at(x, y)
     if not (SAVANNA[j, i] or BANK[j, i]) or PL.r(x, y) > PL.reach - 0.8:
         continue
-    if rng.random() > (DRIFT[j, i] - 0.38) * 2.4:
+    if rng.random() > (DRIFT[j, i] - 0.28) * 2.6:
         continue
     tufted += 1
-    tuft(x, y, rng.uniform(0.5, 0.95), tufted, green=bool(BANK[j, i]))
-    if tufted > 1500:
+    tuft(x, y, rng.uniform(0.6, 1.1), tufted, green=bool(BANK[j, i]))
+    if tufted > 3200:
         break
 
 # ------------------------------------------------------------------ the animals
@@ -643,7 +644,7 @@ GIRAFFE_LEG = material('kiGiraffeLeg', '#e2d4b6', 0.8)
 DARK = material('kiDark', '#2e2620', 0.7)
 
 
-def giraffe(x0, y0, a, browse, s=1.25):
+def giraffe(x0, y0, a, browse, s=1.35):
     """An Angolan giraffe: the long legs, the back sloping from the shoulders, the long neck reaching up
     (browse 1 stretching into a crown), the small head with its ossicones."""
     z0 = ground(x0, y0)
@@ -692,7 +693,7 @@ def stripes():
 ZEBRA = stripes()
 
 
-def zebra(x0, y0, a, graze, s=1.3):
+def zebra(x0, y0, a, graze, s=1.45):
     """A plains zebra grazing: a round barrel on slim legs, the neck with its upright mane, head down to
     the grass when grazing; its stripes black and white."""
     z0 = ground(x0, y0)
@@ -763,7 +764,7 @@ def truck(x0, y0, a):
 
 TYRE = material('kiTyre', '#26241f', 0.8)
 
-for x, y, a, s, t in ((-3.9, 9.0, 0.0, 1.25, 1), (6.8, 2.0, 2.8, 1.3, 0), (4.6, 0.2, 2.6, 0.7, 0)):
+for x, y, a, s, t in ((-4.2, 9.0, 0.0, 1.35, 1), (7.0, 2.0, 2.8, 1.4, 0), (4.6, 0.0, 2.6, 0.75, 0)):
     elephant(x, y, a, s, t)
 giraffe(17.6, 2.6, 0.55, 1.0)
 giraffe(21.5, 8.0, -2.0, 0.6)

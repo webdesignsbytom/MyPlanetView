@@ -94,6 +94,7 @@ M['cmSandstone'] = cavity(material('cmSandstone', '#c4aa80', 0.9, vary='#b39a70'
 M['cmGranite'] = cavity(material('cmGranite', '#4c4a47', 0.7, vary='#5c5955', vary_scale=30, bump=0.6, bump_scale=120), 0.05, 0.5)
 M['cmGrey'] = cavity(material('cmGrey', '#86837d', 0.8, vary='#76736d', vary_scale=24, bump=0.6, bump_scale=90), 0.05, 0.5)
 M['cmField'] = crops('cmField', '#6ea242', '#7bad4c', '#7f744c', 0.9)
+M['cmFieldCut'] = material('cmFieldCut', '#6ea242', 0.92, vary='#7bad4c', vary_scale=6)
 M['cmSand'] = material('cmSand', '#d8c398', 0.95, vary='#ccb68a', vary_scale=18, bump=0.5, bump_scale=500)
 M['cmRoad'] = material('cmRoad', '#5e5b56', 0.85, vary='#67635d', vary_scale=40, bump=0.3, bump_scale=600)
 M['cmDig'] = material('cmDig', '#c3a678', 0.95, vary='#b39669', vary_scale=14, bump=0.6, bump_scale=400)
@@ -132,8 +133,17 @@ def pick(z, nz, x, y):
     return 0
 
 
-NAMES = ['cmField', 'cmSand', 'cmRoad', 'cmDig', 'cmBund']
-land = ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S, [M[n] for n in NAMES], pick, rings=300, segs=900, side=4)
+def side(z, x, y):
+    """The base's edge: the rounded top in the ground's own paint, the cut below it each ground's own
+    colour, the field's a plain green (its crop rows would stripe the cut)."""
+    k = pick(z, 1.0, x, y)
+    if z > ground(x / S + PL.ox, y / S + PL.oy) * S - 0.0115:
+        return k
+    return 5 if k == 0 else k
+
+
+NAMES = ['cmField', 'cmSand', 'cmRoad', 'cmDig', 'cmBund', 'cmFieldCut']
+land = ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S, [M[n] for n in NAMES], pick, rings=300, segs=900, side=side)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 rnd = random.Random(1350)

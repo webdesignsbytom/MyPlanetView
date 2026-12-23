@@ -318,7 +318,7 @@ pipe('trim', (14.0, -3.0, 15.0), (14.0, -3.0, 16.4), 0.6, 0.03, 4, math.pi / 4)
 PX0, PX1, PF, PB = -78.0, -22.0, -8.0, 4.0
 PAVILIONS = ((-78.0, -69.0), (-55.0, -42.0), (-31.0, -22.0))
 GATE = -48.5
-KC.box('palace', PX0, PF, PX1, PB, -0.2, 17.0)
+KC.box('palace', PX0 + 0.3, PF, PX1, PB, -0.2, 17.0)                # the west pavilion alone makes the west face
 KC.relief('rustic', PX0, PF, 0.0, -1.0, -0.05, 0.15, [(0.0, -0.2), (PX1 - PX0, -0.2), (PX1 - PX0, 5.0), (0.0, 5.0)])
 for z0, z1, out in ((4.8, 5.2, 0.3), (9.3, 9.6, 0.2), (16.6, 17.4, 0.55)):
     KC.relief('palTrim', PX0, PF, 0.0, -1.0, -0.05, out, [(-0.2, z0), (PX1 - PX0 + 0.2, z0), (PX1 - PX0 + 0.2, z1), (-0.2, z1)])
@@ -501,7 +501,8 @@ turned('gold', PR, GXC, GYC, GH + 24.0, [(0.2, -0.45), (0.45, -0.25), (0.45, 0.2
 
 # the west front: the twin spires, the rose window and the portal between them
 WX = -56.0
-KC.box('stone', WX, AS, -46.0, AN, -0.2, 33.0)
+KC.box('stone', WX, AS + 8.0, WX + 8.0, AN - 8.0, -0.2, 33.0)          # between the towers, which make their own faces
+KC.box('stone', WX + 8.0, AS, -46.0, AN, -0.2, 33.0)
 KC.relief('stone', WX, 29.0, -1.0, 0.0, -0.6, 0.0, [(-5.0, 32.9), (5.0, 32.9), (0.0, 41.0)])
 KC.relief('trim', WX, 29.0, -1.0, 0.0, 0.0, 0.3, [(-5.4, 32.6), (5.4, 32.6), (5.4, 33.3), (-5.4, 33.3)])
 KC.rose(WX, 29.0, 23.5, 4.4, -1.0, 0.0, M['pcTrim'], M['pcRose'], spokes=16, name='rose')
@@ -662,15 +663,15 @@ for y0, y1 in ((-66.0, -51.0), (-84.0, -70.0), (-104.0, -88.0)):
         town_block(x0, y0, x1, y1, seed)
 
 # the west wing closing the courtyards, seen across the west slope
-KC.box('palace', -80.9, 10.0, -74.0, 44.0, -0.2, 10.0)
-KC.hip('tileP', -80.9, 10.0, -74.0, 44.0, 10.0, 3.6, over=0.4)
-KC.relief('rustic', -80.9, 44.0, -1.0, 0.0, -0.05, 0.15, [(0.0, -0.2), (34.0, -0.2), (34.0, 4.6), (0.0, 4.6)])
-KC.relief('palTrim', -80.9, 44.0, -1.0, 0.0, -0.05, 0.4, [(-0.2, 9.5), (34.2, 9.5), (34.2, 10.1), (-0.2, 10.1)])
+KC.box('palace', -80.6, 10.0, -74.0, 44.0, -0.2, 10.0)
+KC.hip('tileP', -80.6, 10.0, -74.0, 44.0, 10.0, 3.6, over=0.4)
+KC.relief('rustic', -80.6, 44.0, -1.0, 0.0, -0.05, 0.15, [(0.0, -0.2), (34.0, -0.2), (34.0, 4.6), (0.0, 4.6)])
+KC.relief('palTrim', -80.6, 44.0, -1.0, 0.0, -0.05, 0.4, [(-0.2, 9.5), (34.2, 9.5), (34.2, 10.1), (-0.2, 10.1)])
 for k in range(9):
     y = 10.0 + 34.0 * (k + 0.5) / 9
-    KC.opening('palTrim', -80.9, y, 1.0, 1.7, 2.8, -1.0, 0.0, 'round', 0.2)
-    KC.opening('glass', -80.9, y, 1.15, 1.3, 2.4, -1.0, 0.0, 'round', 0.3)
-    KC.window(-80.9, y, 5.6, 1.3, 2.5, -1.0, 0.0, 'rect', frame='palTrim', glass='glass', sill=True, hood='cornice', bars=True, depth=0.24)
+    KC.opening('palTrim', -80.6, y, 1.0, 1.7, 2.8, -1.0, 0.0, 'round', 0.2)
+    KC.opening('glass', -80.6, y, 1.15, 1.3, 2.4, -1.0, 0.0, 'round', 0.3)
+    KC.window(-80.6, y, 5.6, 1.3, 2.5, -1.0, 0.0, 'rect', frame='palTrim', glass='glass', sill=True, hood='cornice', bars=True, depth=0.24)
 
 # a Gothic tower of the Lesser Town: its slate pyramid roof and four corner spirelets
 KT.box('wWhite', 42.0, -84.0, 50.0, -76.0, -0.2, 30.0)
