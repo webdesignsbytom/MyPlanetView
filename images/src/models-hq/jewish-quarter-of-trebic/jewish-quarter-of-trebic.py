@@ -16,22 +16,23 @@ from scenery import RIM_IN
 from mathutils import noise as mnoise
 
 setup(base=False)
-S = 0.019
+S = 0.0209
 PK = Plan(S)
 TH = math.radians(-6.0)
 CT, ST = math.cos(TH), math.sin(TH)
 OX, OY = 0.0, 0.0
-HILL = 11.0
-BASILICA = (-2.0, 36.0)
+HILL = 10.0
+BSC = 1.15                                     # the basilica drawn bigger than the town, so it leads
+BASILICA = (-2.0, 30.0)
 SYNAGOGUE = (27.0, -17.0)
-PASSAGE = (9.0, -17.0)
-FORECOURT = (-58.0, -30.0, 22.0, 50.0)
-CLIMB = ((-30.0, 0.0), (-46.0, 24.0))
-ROWS = [-12.4, -21.2, -36.0, -44.8, -57.0]    # the houses' rows: back to back in pairs, a lane between the pairs
+PASSAGE = (9.4, -44.8)
+FORECOURT = (-52.0, -38.0, 16.0, 38.0)
+CLIMB = ((-30.0, -4.0), (-44.0, 18.0))
+ROWS = [-1.0, -12.4, -21.2, -36.0, -44.8, -57.0]    # the houses' rows: one at the bank's foot, then back to back in pairs, lanes between
 LANES = [((-30.0, 2.0), (-34.0, -80.0)), ((8.5, 2.0), (9.5, -80.0)), ((44.0, 2.0), (48.0, -80.0))]
-MONUMENTS = [(-36.0, 40.0, 22.0, 64.0),       # the basilica and the monastery's wing
+MONUMENTS = [(-42.0, 44.0, 13.0, 57.0),       # the basilica and the monastery's wing
              (16.0, 38.0, -25.0, -9.0),       # the Rear Synagogue
-             (3.0, 15.0, -23.0, -11.0)]       # the house over the passage
+             (3.0, 15.0, -51.0, -39.0)]       # the house over the passage, in the front row
 
 
 def to_tile(u, v):
@@ -56,13 +57,13 @@ def seg_d(u, v, a, b):
 def hill(x, y):
     """The basilica's rise behind the quarter, coming down again inside the rim."""
     u, v = to_local(x, y)
-    rise = sst(3.0, 22.0, v + 3.0 * mnoise.noise(Vector((x * 2.0, y * 2.0, 1.3))))
+    rise = sst(-3.0, 13.0, v + 2.0 * mnoise.noise(Vector((x * 2.0, y * 2.0, 1.3))))
     return HILL * S * rise * (1.0 - sst(1.2, 1.44, math.hypot(x, y))) + 0.004 * mnoise.noise(Vector((x * 1.6, y * 1.6, 3.7)))
 
 
 def in_quarter(u, v, x, y):
     return (v < 3.0 + 2.0 * mnoise.noise(Vector((x * 3.0, y * 3.0, 5.1)))
-            and math.hypot(x, y) < 1.24 + 0.03 * mnoise.noise(Vector((x * 4.0, y * 4.0, 2.2))))
+            and math.hypot(x, y) < 1.23 + 0.04 * mnoise.noise(Vector((x * 4.0, y * 4.0, 2.2))))
 
 
 def on_climb(u, v):
@@ -161,14 +162,15 @@ def roof_x(K, role, wall, x0, x1, y0, y1, h, rise):
                                          (y1 + 0.6, h - 0.4), (c, h + rise + 0.3), (y0 - 0.6, h - 0.4)])
 
 
-def place(build, u, v, a=0.0, r=0.0, z=None):
+def place(build, u, v, a=0.0, r=0.0, z=None, sc=1.0):
     """Builds a piece round its own origin, turns it by a in the scene's frame and sets it at (u, v) on the
     lowest ground under its footprint (radius r metres), or at z."""
     before = set(bpy.data.objects)
     build()
     x, y = to_tile(u, v)
     zz = land.ground(x, y, r * S) if z is None else z
-    mw = Matrix.Translation((x, y, zz)) @ Matrix.Rotation(TH + a, 4, 'Z')
+    mw = (Matrix.Translation((x, y, zz)) @ Matrix.Rotation(TH + a, 4, 'Z') @ Matrix.Translation((0.0, 0.0, G))
+          @ Matrix.Scale(sc, 4) @ Matrix.Translation((0.0, 0.0, -G)))
     for ob in set(bpy.data.objects) - before:
         ob.matrix_world = mw @ ob.matrix_world
 
@@ -216,8 +218,8 @@ def basilica():
             pyramid(f'tbPin{int(px)}{int(py)}', STONE, px, py, 35.6, 37.8, 0.6, 0.7, 0.08, segs=4, rot=45.0)
         pyramid(f'tbSpire{int(ty)}', SLATE, (x0 + x1) / 2, ty, 33.3, 48.0, 4.3, 1.25, 0.3)
     # the monastery's wing behind, now the chateau
-    K.box('cream', -20.0, 14.0, 18.0, 26.0, -1.5, 13.0)
-    K.hip('tile3', -20.0, 14.0, 18.0, 26.0, 13.0, 6.0, over=0.5)
+    K.box('cream', -10.0, 14.0, 14.0, 22.0, -1.5, 12.0)
+    K.hip('tile3', -10.0, 14.0, 14.0, 22.0, 12.0, 5.0, over=0.5)
     K.build(MATS, 'tbBasilica')
 
 
@@ -284,7 +286,7 @@ def house(w, d, h, pitch, wall, roof, gable, seed):
     return build
 
 
-place(basilica, *BASILICA, 0.0, r=22.0)
+place(basilica, *BASILICA, 0.0, r=25.0, sc=BSC)
 place(synagogue, *SYNAGOGUE, 0.0, r=8.0)
 place(passage, *PASSAGE, 0.0, r=5.0)
 
@@ -295,7 +297,7 @@ for j, row in enumerate(ROWS):
         u = i * 8.8 + rng.uniform(-0.5, 0.5) + (3.0 if j % 2 else 0.0)
         v = row + rng.uniform(-0.3, 0.3)
         x, y = to_tile(u, v)
-        if not in_quarter(u, v, x, y) or math.hypot(x, y) > 1.17:
+        if not in_quarter(u, v, x, y) or math.hypot(x, y) > 1.19:
             continue
         if any(in_rect(u, v, m, 4.6) for m in MONUMENTS) or any(seg_d(u, v, a, b) < 5.6 for a, b in LANES):
             continue
@@ -313,9 +315,9 @@ def woods(x, y):
     u, v = to_local(x, y)
     if v < 2.0 or any(in_rect(u, v, m, 5.0) for m in MONUMENTS) or in_rect(u, v, FORECOURT, 4.0):
         return -1.0
-    if -30.0 < u < 44.0 and v < 24.0:                                    # the bank before the basilica kept open
+    if -62.0 < u < 46.0 and v < 20.0:                                    # the bank before the basilica and its path kept open
         return -1.0
-    join = 0.5 if (v > 56.0 or abs(u) > 50.0) else 0.0
+    join = 0.5 if (v > 46.0 or abs(u) > 50.0) else -0.1
     return (mnoise.noise(Vector((x * 1.2, y * 1.2, 8.8))) + join) * 7.0
 
 
@@ -326,7 +328,7 @@ grass_drifts(land, None, size=0.02, density=1.6, cap=600, seed=59, colours=('#7d
 KP = Kit(PK)
 spots = []
 for u, v in ((-12.0, -27.5), (-10.5, -28.5), (22.0, -28.0), (9.5, -30.0), (9.0, -42.0), (-31.0, -40.0), (46.0, -40.0),
-             (-44.0, 30.0), (-42.0, 34.0), (-38.0, 12.0), (2.0, -6.0)):
+             (-44.0, 24.0), (-42.0, 28.0), (-37.0, 7.0), (2.0, -6.5)):
     x, y = to_tile(u, v)
     spots.append((x / S, y / S, land.z(x, y) / S))
 KP.people(spots, PK.people_scale(1.5), seed=16988075)

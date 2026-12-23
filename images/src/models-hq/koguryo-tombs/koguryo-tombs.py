@@ -5,15 +5,16 @@
 # dark stone avenue up to it between pairs of guardian beasts and officials in granite, through the low gate hall with
 # its grey tiled hip-and-gable roof and painted beams, the avenue fading away into the lawn before the rim; the stele
 # pavilion to the right; close on the left Jongrung Temple's gate, the octagonal seven-storey stone pagoda in its court
-# and the main hall on its platform; dense groups of pines at the back corners and on the right, grass drifts between.
+# and the main hall on its platform; dense groups of pines at the back corners, on the right and at the front corners, grass drifts between.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P koguryo-tombs.py -- koguryo-tombs-1024.png 1024 koguryo-tombs.blend [samples]
-import math, os, sys
+import math, os, random, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
 from scenery import *
+import scenery
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
@@ -26,7 +27,7 @@ MR, MH, MP = 12.4, 8.8, 5.0                         # the mound: half its side, 
 FY = TCY - T1                                       # the tomb's front
 GY = -25.0                                          # the gate hall's middle (y)
 TX = -23.0                                          # the temple's axis (x)
-WAYS = [((0.0, -35.0), (0.0, GY), 3.6, True, 0),                                    # the avenue's paving, fading towards the rim
+WAYS = [((0.0, -35.5), (0.0, GY), 3.6, True, 0),                                    # the avenue's paving, fraying out near the rim
         ((-3.6, -21.5), (TX, -21.5), 1.3, False, 1)]                                # the gravel path to the temple's gate
 # the avenue between the gate and the forecourt, the forecourt (0), the temple's court (1), the stele pavilion's pad (0)
 RECTS = [(-3.6, GY, 3.6, FY - 6.0, 0), (-13.0, FY - 6.0, 13.0, FY, 0), (TX - 5.5, -14.5, TX + 5.5, -1.0, 1), (16.5, -17.5, 23.5, -10.5, 0)]
@@ -66,7 +67,7 @@ class Ways:
         """Which surface lies within r metres of (x, y) metres: an index into mats, or None for the lawn."""
         for a, b, half, fade, k in WAYS:
             along, d = seg(x, y, a, b)
-            if d < half * (smooth(along / 6.0) if fade else 1.0) + r:
+            if d < half * (smooth(along / 3.5 + 0.4 * scenery._nz(x * 0.6, y * 0.6, 4.0)) if fade else 1.0) + r:
                 return k
         for x0, y0, x1, y1, k in RECTS:
             if x0 - r < x < x1 + r and y0 - r < y < y1 + r:
@@ -146,6 +147,7 @@ OCHRE = material('kgOchre', '#d6a648', 0.6)
 TILE = cavity(material('kgTile', '#5d5f60', 0.6, vary='#4f5152', vary_scale=10, bump=0.15, bump_scale=200), 0.03, 0.5)
 SHADE = material('kgShade', '#2a2622', 0.8)
 PINES = ('#3f6b3a', '#4a7a42', '#365f33')
+MOUND_TUFTS = ('#86a84c', '#4b7631', '#6f9a42')
 ROLES = {'granite': GRANITE, 'plaster': PLASTER, 'lattice': LATTICE, 'brown': BROWN, 'green': GREEN, 'blue': BLUE, 'ochre': OCHRE,
          'shade': SHADE}
 
@@ -258,9 +260,42 @@ def on_mound(x, y):
     return (MR - 1.5 - rho(x / S, y / S)) / 3.0
 
 
-for k, (x, y, r) in enumerate(((-19.0, 22.0, 6.5), (18.0, 22.0, 6.0), (28.5, 1.0, 5.0))):
-    wood(land, (x * S, y * S, r * S), kind='broadleaf', size=0.085, density=2.2, cap=26, seed=62 + k, edge=0.05, gaps=0.0, colours=PINES, avoid=avoid)
-grass_drifts(land, on_mound, size=0.034, density=1.8, cap=320, seed=135, colours=('#86a84c', '#4b7631', '#6f9a42'))
+for k, (x, y, r, size, cap) in enumerate(((-19.0, 22.0, 6.5, 0.085, 26), (18.0, 22.0, 6.0, 0.085, 26), (28.5, 1.0, 5.0, 0.085, 22),
+                                          (-11.0, -29.0, 3.0, 0.07, 9), (12.0, -28.5, 3.2, 0.07, 9))):
+    wood(land, (x * S, y * S, r * S), kind='broadleaf', size=size, density=2.2, cap=cap, seed=62 + k, edge=0.05, gaps=0.0, colours=PINES, avoid=avoid)
+grass_drifts(land, on_mound, size=0.034, density=1.8, cap=320, seed=135, colours=MOUND_TUFTS)
+
+
+def slope_tufts(cap=520, size=0.034, seed=136):
+    """Tufts in drifts over the mound's steep lower slopes, where grass_drifts leaves the ground bare: scenery's own
+    tussocks, each sunk to the lowest ground under it so none floats."""
+    rng = random.Random(seed)
+    mats = [material(f'kgSlopeTuft{n}', c, 0.9) for n, c in enumerate(MOUND_TUFTS)]
+    V, F, spots = [[], [], []], [[], [], []], []
+    fd, fd2 = 1.0 / (16.0 * size), 1.0 / (5.0 * size)
+    tries = 0
+    while len(spots) < cap and tries < cap * 60:
+        tries += 1
+        mx, my = TCX + rng.uniform(-MR, MR), TCY + rng.uniform(-MR, MR)
+        t = rho(mx, my) / MR
+        x, y = mx * S, my * S
+        if not 0.5 < t < 0.96 or land.slope(x, y) <= 0.9:
+            continue
+        D = scenery._nz(x * fd, y * fd, seed) + 0.45 * scenery._nz(x * fd2, y * fd2, seed + 1.3)
+        if rng.random() > 0.12 + 0.88 * sst(0.0, 0.25, D):
+            continue
+        h = size * (0.75 + 0.5 * sst(0.0, 0.4, D)) * rng.uniform(0.85, 1.15)
+        if any(math.hypot(x - ox, y - oy) < 0.6 * h for ox, oy in spots):
+            continue
+        spots.append((x, y))
+        ti = 0 if D + rng.uniform(-0.06, 0.06) > 0.25 else (1 if D > 0.08 else 2)
+        scenery._tussock(V[ti], F[ti], x, y, land.ground(x, y, 0.2 * h) - 0.06 * h, h, rng)
+    for n, mat in enumerate(mats):
+        if V[n]:
+            scenery._mesh(f'kgSlopeTufts{n}', V[n], F[n], [mat], smooth=True)
+
+
+slope_tufts()
 grass_drifts(land, None, size=0.03, density=1.6, cap=600, seed=70, colours=('#6a9440', '#78a048', '#5d8a3a'), avoid=avoid)
 
 # ------------------------------------------------------------------ people: on the avenue, the forecourt and in the temple's court

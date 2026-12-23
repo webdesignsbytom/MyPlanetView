@@ -296,6 +296,14 @@ def rim_band(x, y):
     return (math.hypot(x, y) - 1.12) * 6.0
 
 
+def rim_shrubs(x, y):
+    return (math.hypot(x, y) - 1.2) * 6.0 + 0.6 * nz(x, y, 3.4, 7.7) - 0.1
+
+
+wood(land, rim_shrubs, kind='broadleaf', size=0.032, density=2.6, cap=220, seed=33, gaps=0.05, colours=('#4b7532', '#5a8238', '#668c3e'),
+     avoid=lambda x, y, r: in_foot(*F(x, y), r / S + 0.3))
+
+
 for seed in (37, 41, 43):                                 # three passes over the band by the rim, their drifts falling in different places
     grass_drifts(land, rim_band, size=0.045, density=4.0, cap=260, seed=seed, colours=('#5d8836', '#8ea64c', '#a0a457'), avoid=keep_off)
 
