@@ -63,6 +63,7 @@ def ragged(role, a0, a1, b0, b1, z, amp, seed, lean=(0.0, 0.0)):
     """A broken-off top over a pier or a wall: one rough surface of crumbled masonry, higher where `lean`
     points (the masonry still standing to the arch), worn down at its edges, its sides dropping into
     the pier below."""
+    a0, a1, b0, b1 = a0 + 0.04, a1 - 0.04, b0 + 0.04, b1 - 0.04        # a hair inside the faces below, so no face lies on another
     na, nb = max(5, int((a1 - a0) / 0.4)), max(5, int((b1 - b0) / 0.4))
     bm = K.bm(role)
     grid = []
@@ -125,12 +126,12 @@ bm = K.bm('stone')
 R_IN, R_OUT = IN, IN + 1.5
 steps = 18
 front, back = [], []
-for b, lst in ((IN, front), (HALF, back)):
+for b, lst in ((IN + 0.03, front), (HALF - 0.03, back)):
     pts = [(R_OUT * math.cos(math.pi * k / steps), SPRING + R_OUT * math.sin(math.pi * k / steps)) for k in range(steps + 1)]
     pts += [(R_IN * math.cos(math.pi * k / steps), SPRING + R_IN * math.sin(math.pi * k / steps)) for k in range(steps, -1, -1)]
     lst.extend(bm.verts.new(PL.p(*P2(a, b), z)) for a, z in pts)
 add_prism(bm, front, back)
-K.solid('stone', rect(-IN - 0.1, IN + 0.1, IN, HALF), SPRING + R_IN + 0.3, TOP - 0.4)
+K.solid('stone', rect(-IN - 0.1, IN + 0.1, IN + 0.05, HALF - 0.05), SPRING + R_IN + 0.3, TOP - 0.4)
 DL = 0.42 * math.pi / steps
 for k in range(steps + 1):                                            # the arch's voussoirs, dressed, round its face
     if k % 2:

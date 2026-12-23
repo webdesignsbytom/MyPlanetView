@@ -1,5 +1,5 @@
-// First, before React DOM loads: the browser's AnimationEvent, which jsdom lacks (see there)
-import './browserEvents.js';
+// First, before React DOM loads: what jsdom lacks that a browser has (see there)
+import './jsdomGaps.js';
 import { afterEach } from 'vitest';
 import { cleanup, configure } from '@testing-library/react';
 

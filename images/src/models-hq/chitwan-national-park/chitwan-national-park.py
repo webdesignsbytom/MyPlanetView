@@ -23,7 +23,7 @@ rng = random.Random(1075)
 LEVEL = -0.025                                      # the river's surface, tile units above G
 ZW = LEVEL / S                                      # the same in metres
 RIM = PLINTH_R - 0.05                               # the track shows inside this; the meadow's grass outside it
-TRACK_LINE = [(-1.56, -0.45), (-1.0, -0.78), (-0.35, -0.92), (0.45, -0.86), (1.05, -0.66), (1.5, -0.3)]   # tile units
+TRACK_LINE = [(-1.56, -0.5), (-1.0, -0.88), (-0.35, -1.02), (0.45, -0.98), (1.05, -0.8), (1.5, -0.42)]   # tile units
 
 
 def smooth(t):
@@ -69,8 +69,8 @@ class Track:
 # ------------------------------------------------------------------ the ground: the grassland, the track, the Rapti
 land = Land(grass=('#6b9b3f', '#75a547'))
 land.add(Track(land, TRACK_LINE, 0.045))
-riv = meander_river(land, [(1.7, 0.42), (0.6, 0.3), (-0.5, 0.36), (-1.7, 0.2)], width=0.36, level=LEVEL, wiggle=0.45, seed=11,
-                    bar='sand', reeds=110, riffles=1, colour='#5e8a72')
+riv = meander_river(land, [(1.7, 0.2), (0.6, 0.04), (-0.5, 0.12), (-1.7, 0.0)], width=0.36, level=LEVEL, wiggle=0.45, seed=11,
+                    bar='sand', reeds=60, riffles=1, colour='#5e8a72')
 land.build()
 K = Kit(PL)
 
@@ -100,15 +100,16 @@ def in_river(tx, ty, side):
 
 
 # ------------------------------------------------------------------ materials
-RHINO = material('cnRhino', '#7b726a', 0.8, vary='#6e665f', vary_scale=200, bump=0.5, bump_scale=900)
-HORN = material('cnHorn', '#4a4038', 0.6)
-ELE = material('cnElephant', '#6d6864', 0.8, vary='#625e5a', vary_scale=200, bump=0.4, bump_scale=900)
+RHINO = material('cnRhino', '#76695d', 0.8, vary='#6b5f54', vary_scale=200, bump=0.5, bump_scale=900)
+FOLD = material('cnRhinoFold', '#564c43', 0.85)
+HORN = material('cnHorn', '#3c342d', 0.6)
+ELE = material('cnElephant', '#7c7a78', 0.8, vary='#72706e', vary_scale=200, bump=0.4, bump_scale=900)
 MUD = material('cnMud', '#594c3f', 0.85, vary='#4e4236', vary_scale=200)
 DEER = material('cnChital', '#a86b3e', 0.8, vary='#9c6238', vary_scale=200)
 BELLY = material('cnBelly', '#ece4d2', 0.8)
 WOOD = cavity(material('cnSal', '#7a5f43', 0.85, vary='#6d543b', vary_scale=60, bump=0.4, bump_scale=400), 0.02, 0.5)
 THATCH = cavity(material('cnThatch', '#b8955a', 0.95, vary='#a9864f', vary_scale=200, bump=0.8, bump_scale=900), 0.02, 0.5)
-HULL = cavity(material('cnDugout', '#5b4532', 0.8, vary='#513d2c', vary_scale=80, bump=0.3, bump_scale=500), 0.02, 0.5)
+HULL = cavity(material('cnDugout', '#86664a', 0.8, vary='#7a5c42', vary_scale=80, bump=0.3, bump_scale=500), 0.02, 0.5)
 JEEP = material('cnJeep', '#5f6b3c', 0.55, vary='#58633a', vary_scale=300)
 GLASS = material('cnGlass', '#2d3d4c', 0.1)
 TYRE = material('cnTyre', '#1f1f21', 0.85)
@@ -138,8 +139,8 @@ def limb(bm, p0, p1, r0, r1, segs=8):
 
 
 def rhino(x0, y0, a, s, z0, graze=0.0):
-    """A greater one-horned rhinoceros, s of its size: the long barrel body, its shoulder shield and rump plate, the
-    head carried low with its one horn, small ears, short pillar legs."""
+    """A greater one-horned rhinoceros, s of its size: the long barrel body, its shoulder shield and rump plate parted
+    by deep folds of skin, the head carried low with its one thick horn, small ears, short pillar legs."""
 
     def b(u, v, w, r, size=(1.0, 1.0, 1.0), pitch=0.0):
         x, y = local(x0, y0, a, u * s, v * s)
@@ -155,9 +156,15 @@ def rhino(x0, y0, a, s, z0, graze=0.0):
             b(u, 0.36 * v, 0.55, 0.24, (1.0, 1.0, 1.9))
             b(u, 0.36 * v, 0.14, 0.22)
     b(-1.3, 0.0, 1.0, 0.07, (1.0, 1.0, 3.0))
-    root = local(x0, y0, a, 2.15 * s, 0.0) + (z0 + (0.95 - 0.55 * graze) * s,)
-    tip = local(x0, y0, a, 2.25 * s, 0.0) + (z0 + (1.38 - 0.55 * graze) * s,)
-    limb(part(HORN), root, tip, 0.13 * s, 0.035 * s)
+    for n, (u, rf) in enumerate(((0.22, 0.62), (-0.2, 0.64), (1.12, 0.45))):
+        ring = []
+        for j in range(13):
+            t = math.radians(-25.0 + 230.0 * j / 12)
+            ring.append(PL.p(*local(x0, y0, a, u * s, rf * math.cos(t) * s), z0 + (1.04 + rf * math.sin(t)) * s))
+        tube(f'rhinoFold{n}_{int(x0)}_{int(y0)}', FOLD, ring, 0.06 * s * S)
+    root = local(x0, y0, a, 2.12 * s, 0.0) + (z0 + (0.86 - 0.55 * graze) * s,)
+    tip = local(x0, y0, a, 2.3 * s, 0.0) + (z0 + (1.5 - 0.55 * graze) * s,)
+    limb(part(HORN), root, tip, 0.17 * s, 0.04 * s)
 
 
 def elephant(x0, y0, a, s, z0, trunk_up=False):
@@ -206,12 +213,12 @@ def chital(x0, y0, a, s, graze):
 
 
 # ------------------------------------------------------------------ the layout, tile units: kept clear before the wood and the grass
-TOWER = dry(-0.98, -0.5, 0.2)
-RHINO_AT = dry(0.12, -0.32, 0.26)
+TOWER = dry(-0.95, -0.45, 0.2)
+RHINO_AT = dry(0.08, -0.42, 0.26)
 CALF_AT = (RHINO_AT[0] + 0.3, RHINO_AT[1] - 0.12)
-HOWDAH = dry(-0.5, -0.02, 0.26)
-JEEP_AT = (0.75, -0.8)
-HERD = [(0.95 + 0.2 * math.cos(2.4 * k) + rng.uniform(-0.04, 0.04), -0.1 + 0.12 * math.sin(2.4 * k) + rng.uniform(-0.03, 0.03)) for k in range(6)]
+HOWDAH = dry(-0.45, -0.3, 0.26)
+JEEP_AT = (0.75, -0.9)
+HERD = [(0.98 + 0.2 * math.cos(2.4 * k) + rng.uniform(-0.04, 0.04), -0.32 + 0.12 * math.sin(2.4 * k) + rng.uniform(-0.03, 0.03)) for k in range(6)]
 for (tx, ty), tr in [(TOWER, 0.24), (RHINO_AT, 0.3), (CALF_AT, 0.16), (HOWDAH, 0.3), (JEEP_AT, 0.2)] + [(h, 0.07) for h in HERD]:
     land.occupy(tx, ty, tr)
 
@@ -219,27 +226,28 @@ for (tx, ty), tr in [(TOWER, 0.24), (RHINO_AT, 0.3), (CALF_AT, 0.16), (HOWDAH, 0
 
 
 def far_bank(x, y):
-    return (y - 0.7 - 0.1 * math.sin(1.7 * x + 0.6)) / 0.4
+    return (y - 0.45 - 0.1 * math.sin(1.7 * x + 0.6)) / 0.4
 
 
-wood(land, far_bank, kind='broadleaf', size=0.16, cap=130, seed=12, density=1.1, gaps=0.15)
-wood(land, (-1.25, 0.0, 0.24), kind='broadleaf', size=0.12, cap=14, seed=13)
-wood(land, (1.25, -0.62, 0.2), kind='broadleaf', size=0.11, cap=10, seed=14)
-grass_drifts(land, lambda x, y: (0.6 - y) / 0.4, size=0.1, cap=360, seed=15, colours=('#9ea64e', '#b5ad5c', '#86a148'))
+wood(land, far_bank, kind='broadleaf', size=0.16, cap=170, seed=12, density=1.1, gaps=0.15)
+wood(land, (-1.25, -0.2, 0.24), kind='broadleaf', size=0.12, cap=14, seed=13)
+wood(land, (1.25, -0.7, 0.2), kind='broadleaf', size=0.11, cap=10, seed=14)
+wood(land, (-0.9, -1.12, 0.22), kind='broadleaf', size=0.11, cap=10, seed=16)
+grass_drifts(land, lambda x, y: (0.3 - y) / 0.4, size=0.1, cap=750, seed=15, density=1.4, colours=('#9ea64e', '#b5ad5c', '#86a148'))
 
 # ------------------------------------------------------------------ the animals
 SPOTS = []
 RX, RY = RHINO_AT[0] / S, RHINO_AT[1] / S
-rhino(RX, RY, math.radians(205.0), 1.6, gz(RX, RY, 2.0), graze=1.0)
+rhino(RX, RY, math.radians(200.0), 1.6, gz(RX, RY, 2.0), graze=0.25)
 CX, CY = CALF_AT[0] / S, CALF_AT[1] / S
 rhino(CX, CY, math.radians(220.0), 0.95, gz(CX, CY, 1.2), graze=0.3)
-wx, wy, wa = in_river(1.0, 0.4, 1)
+wx, wy, wa = in_river(1.0, 0.15, 1)
 rhino(wx / S, wy / S, wa + math.pi, 1.6, ZW - 1.45)
 
-bx, by, ba = in_river(0.35, 0.3, -1)
+bx, by, ba = in_river(0.4, 0.05, -1)
 BX, BY = bx / S, by / S
 bz = gz(BX, BY, 1.5)
-elephant(BX, BY, ba + math.radians(160.0), 1.4, bz, trunk_up=True)
+elephant(BX, BY, ba + math.radians(160.0), 1.4, bz)
 SPOTS.append(local(BX, BY, ba + math.radians(160.0), 0.1 * 1.4, 0.0) + (bz + 2.95 * 1.4 - 0.1,))
 
 HX, HY, HA = HOWDAH[0] / S, HOWDAH[1] / S, math.radians(10.0)
@@ -279,10 +287,10 @@ def dugout(X, Y, a):
         rings.append([at(3.6 * t, v, z) for v, z in outer + inner])
     loft('dugout', HULL, rings, cap=True, smooth=False)
     tube('dugoutPole', WOOD, [at(-2.6, 0.35, 1.9), at(-4.0, 0.55, -0.9)], 0.04 * S)
-    return [spot(-2.85, -0.34), spot(-1.1, -0.5), spot(0.1, -0.5), spot(1.3, -0.5)]
+    return [spot(-2.85, -0.34), spot(-1.1, -0.95), spot(0.1, -0.95), spot(1.3, -0.95)]
 
 
-kx, ky, ka = in_river(-0.75, 0.3, 0)
+kx, ky, ka = in_river(-0.8, 0.06, 0)
 SPOTS += dugout(kx / S, ky / S, ka)
 
 

@@ -73,20 +73,8 @@ def laid(X, Y):
 
 
 # the lawn is the base's own turf; the square and the road are slabs on it, so the rim rises to them at the edge
-SQUARE = slab('square', M['calcada'], [laid(X, Y) for X, Y in ((-78.0, -48.0), (36.0, -48.0), (36.0, -12.0), (-50.0, -12.0), (-50.0, 64.0), (-78.0, 64.0))], G - 0.0005, G + 0.0012)
-ROAD = slab('road', M['asphalt'], [laid(X, Y) for X, Y in ((-200.0, ROAD_Y - 4.0), (200.0, ROAD_Y - 4.0), (200.0, ROAD_Y + 4.0), (-200.0, ROAD_Y + 4.0))], G - 0.0005, G + 0.0008)
-for ob in (SQUARE, ROAD):      # their long clipped tops cut in a grid of small triangles: long thin slivers left pinholes showing the lawn
-    bm = bmesh.new()
-    bm.from_mesh(ob.data)
-    for axis in (Vector((1, 0, 0)), Vector((0, 1, 0))):
-        lo, hi = min(v.co.dot(axis) for v in bm.verts), max(v.co.dot(axis) for v in bm.verts)
-        c = lo + 0.04
-        while c < hi:
-            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=axis * c, plane_no=axis)
-            c += 0.04
-    bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method='BEAUTY', ngon_method='BEAUTY')
-    bm.to_mesh(ob.data)
-    bm.free()
+slab('square', M['calcada'], [laid(X, Y) for X, Y in ((-78.0, -48.0), (36.0, -48.0), (36.0, -12.0), (-50.0, -12.0), (-50.0, 64.0), (-78.0, 64.0))], G - 0.0005, G + 0.0012)
+slab('road', M['asphalt'], [laid(X, Y) for X, Y in ((-200.0, ROAD_Y - 4.0), (200.0, ROAD_Y - 4.0), (200.0, ROAD_Y + 4.0), (-200.0, ROAD_Y + 4.0))], G - 0.0005, G + 0.0008)
 BEFORE = set(bpy.data.objects)
 
 PIN = bmesh.new()

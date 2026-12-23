@@ -446,6 +446,8 @@ def field(a, b):
     if (i - 1 == DITCH and bw - lo < 0.6) or (i == DITCH and hi - bw < 0.6):
         d = min(bw - lo, hi - bw)
         return level - 0.35 * (1.0 - (d / 0.6) ** 2), 9
+    if math.hypot(a, b) > PL.reach - 2.5:                          # a grass verge round the rim, so one green wraps over the edge
+        return level, 0
     d = min(bw - lo, hi - bw, aw - cols[j - 1], cols[j] - aw)
     if d < 0.45:
         return level + 0.22 * (1.0 - (d / 0.45) ** 2), 5

@@ -217,7 +217,7 @@ def island_ab(s, d, cs, cd):
 
 
 ISLE = []                                                              # Dragon Island's crescent dunes, run together: (s, d, half-width, height)
-for off, back, hw, hh in ((-13.0, 3.0, 9.0, 4.5), (0.0, 0.0, 11.0, 6.5), (12.0, 4.0, 7.5, 4.0)):
+for off, back, hw, hh in ((-13.0, 3.0, 9.0, 5.5), (0.0, 0.0, 11.0, 8.0), (12.0, 4.0, 7.5, 4.5)):
     ISLE.append((ISLAND[0] - WIND[1] * off + WIND[0] * back, ISLAND[1] + WIND[0] * off + WIND[1] * back, hw, hh))
 
 
@@ -233,16 +233,16 @@ def island(s, d):
             crest = hw * (-0.35 + 1.1 * a * a) + 0.8 * nz(a * 3.0, cs, 5.0)
             h = hh * (1.0 - abs(a) ** 2.5) ** 0.8
             if b < crest:
-                z = max(z, h * max(0.0, 1.0 - ((crest - b) / (1.15 * hw)) ** 2))
+                z = max(z, h * max(0.0, 1.0 - (crest - b) / (2.2 * hh)) ** 1.2)   # the back, rising steadily to the brink
             else:
-                z = max(z, h * max(0.0, 1.0 - (b - crest) / (0.4 + h / 0.68)))
+                z = max(z, h * max(0.0, 1.0 - (b - crest) / (0.3 + h / 0.68)))   # the slip face at the sand's angle of rest
     return z
 
 
 def island_q(s, d):
     """How far out from Dragon Island, about 1 at its edge."""
     a, b = island_ab(s, d, *ISLAND)
-    return math.hypot(a / 27.0, (b - 1.0) / 15.0)
+    return math.hypot(a / 27.0, (b + 6.0) / 17.0)
 
 
 def H(s, d):
@@ -330,7 +330,7 @@ land.mats = MATS + [M['dkWaterCut']]
 # the low headland under the camp: a sandstone cliff out of the water, its beds jointed, talus at its foot, its
 # ends lying back into the beach on either side (scenery.py's cliff; the face looks at the camera)
 cliff(land, [tuple(c * S for c in xy(cs, shore_d(cs) - 1.5)) for cs in (-42.0, -35.0, -28.0, -22.0, -16.0, -10.0, -4.0)],
-      height=0.13, seed=11, colours=('#c6a274', '#b48f63', '#d3b688', '#a9875d'), talus='#bc9d72', fade=0.3, back=0.5)
+      height=0.15, seed=11, colours=('#c6a274', '#b48f63', '#d3b688', '#a9875d'), talus='#bc9d72', fade=0.3, back=0.5)
 land.build()
 K = Kit(PL)
 
@@ -436,8 +436,8 @@ def kite(name, mat, rs, rd, side, rise, line, hz=1.6):
 
 RIDERS = []
 for k, (rs, rd, heading, side, rise, line, jump) in enumerate((
-        (-8.0, -4.0, 1.9, -2.0, 0.85, 17.0, 0.0), (-4.0, -20.0, -1.25, 2.0, 0.55, 16.0, 0.0), (-16.0, -26.0, 1.95, 1.5, 0.95, 18.0, 2.6),
-        (4.0, -33.0, -1.3, -2.5, 0.4, 15.0, 0.0), (14.0, 5.0, 1.85, 2.5, 1.0, 17.0, 0.0), (-2.0, 5.0, -1.2, -2.0, 0.7, 19.0, 3.0),
+        (-8.0, -4.0, 1.9, -2.0, 0.85, 17.0, 0.0), (-10.0, -23.0, -1.25, 2.0, 0.55, 16.0, 0.0), (-16.0, -26.0, 1.95, 1.5, 0.95, 18.0, 2.6),
+        (4.0, -33.0, -1.3, -2.5, 0.4, 15.0, 0.0), (21.0, 10.0, 1.85, 2.5, 1.0, 17.0, 0.0), (-2.0, 5.0, -1.2, -2.0, 0.7, 19.0, 3.0),
         (-22.0, -30.0, -1.25, 2.0, 1.15, 15.0, 0.0), (-8.0, -38.0, -1.3, 1.0, 0.6, 14.0, 0.0), (24.0, 1.0, 1.85, -1.5, 0.8, 14.0, 0.0),
         (-12.0, -13.0, -1.2, -1.5, 0.75, 16.0, 2.2))):            # riding across the wind, kites high and low, some in the air
     kite(f'kite{k}', KITES[k % len(KITES)], rs, rd, side, rise, line, hz=1.6 + jump)

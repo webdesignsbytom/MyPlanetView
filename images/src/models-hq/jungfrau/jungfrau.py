@@ -266,7 +266,7 @@ def plan(X, Y):
 
 land = Land(base=lambda X, Y: valley(*plan(X, Y)) * S, grass=('#61793d', '#6b8343'), earth='#6d6356')
 for (pu, pv), radius, top, seed in PEAKS:
-    mountain(land, PL.xy(*xy(pu, pv)), radius, top, seed=seed, snowline=0.32, ribs=8)
+    mountain(land, PL.xy(*xy(pu, pv)), radius, top, seed=seed, snowline=0.24, ribs=8)
 
 
 class Glacier:
