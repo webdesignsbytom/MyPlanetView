@@ -39,7 +39,7 @@ class HPlan(Plan):
         lst.append((q.x, q.y, q.z, w * self.S, h * self.S, (nx * self.c - ny * self.s, nx * self.s + ny * self.c), shape))
 
 
-PL = HPlan(0.0115)
+PL = HPlan(0.0222)
 S = PL.S
 K = Kit(PL)
 PLB = HPlan(S * 1.5)                                      # the Church Hall, drawn larger so it leads
@@ -62,12 +62,12 @@ def UV(x, y):
     return R2 * (x - y), R2 * (x + y)
 
 
-LINDE = (-0.66, -0.58)                                    # Lindegade, the main street (v from, to)
-BACK = (0.58, 0.62)                                       # the street behind
-LANE_U = 0.39                                             # the two lanes between them, at u = ±0.39
-SQ = (-0.33, 0.33, -0.52, -0.08)                            # the square's lawn: u0, u1, v0, v1
-FORE = (-0.33, 0.33, -0.08, 0.13)                           # the gravel before the Church Hall
-GA = (-0.95, -0.12, -1.15, -0.74)                         # God's Acre
+LINDE = (-0.92, -0.72)                                    # Lindegade, the main street (v from, to)
+BACK = (0.72, 0.8)                                        # the street behind
+SQ = (-0.5, 0.5, -0.66, -0.06)                            # the square's lawn: u0, u1, v0, v1
+FORE = (-0.66, 0.66, -0.06, 0.03)                         # the gravel before the Church Hall
+GA = (-0.55, 0.55, -1.34, -0.98)                          # God's Acre, across Lindegade
+STREET_R = 1.26                                           # the streets fade into the grass before the rim
 FOOT = []                                                 # (u0, u1, v0, v1) kept clear, town units
 
 
@@ -76,7 +76,7 @@ def in_foot(u, v, m):
 
 
 class Town:
-    """The streets' setts, the gravel walks, the trodden forecourt."""
+    """The streets' setts, fading out before the rim; the gravel walks and the forecourt."""
     order = 0
 
     def __init__(self, land):
@@ -86,24 +86,24 @@ class Town:
     def shape(self, x, y, z):
         return z
 
-    def street(self, u, v):
-        if LINDE[0] < v < LINDE[1] or BACK[0] < v < BACK[1]:
-            return True
-        return abs(abs(u) - LANE_U) < 0.018 and LINDE[0] < v < BACK[1]
+    def street(self, u, v, x, y):
+        if not (LINDE[0] < v < LINDE[1] or BACK[0] < v < BACK[1]):
+            return False
+        return math.hypot(x, y) < STREET_R + 0.06 * nz(x, y, 9.0, 4.4)
 
     def walk(self, u, v):
         if FORE[0] < u < FORE[1] and FORE[2] < v < FORE[3]:
             return True
-        if SQ[0] - 0.02 < u < SQ[1] + 0.02 and SQ[2] - 0.02 < v < SQ[3] + 0.02:
-            inner = SQ[0] + 0.006 < u < SQ[1] - 0.006 and SQ[2] + 0.006 < v < SQ[3] - 0.006
-            return not inner or abs(u) < 0.014 or abs(v - (SQ[2] + SQ[3]) / 2) < 0.012
+        if SQ[0] - 0.024 < u < SQ[1] + 0.024 and SQ[2] - 0.024 < v < SQ[3]:
+            inner = SQ[0] < u < SQ[1] and SQ[2] < v
+            return not inner or abs(u) < 0.02 or abs(v - (SQ[2] + SQ[3]) / 2) < 0.018
         if GA[0] < u < GA[1] and GA[2] < v < GA[3]:
-            return abs(u - (GA[0] + GA[1]) / 2) < 0.014 or u < GA[0] + 0.012 or u > GA[1] - 0.012 or v > GA[3] - 0.012 or v < GA[2] + 0.012
+            return abs(u) < 0.022 and v > GA[2] + 0.06
         return False
 
     def pick(self, z, nzv, x, y):
         u, v = UV(x, y)
-        if self.street(u, v):
+        if self.street(u, v, x, y):
             return self.i_sett
         if self.walk(u, v):
             return self.i_gravel
@@ -111,7 +111,7 @@ class Town:
 
     def clear(self, x, y, r):
         u, v = UV(x, y)
-        return not (self.street(u, v) or self.walk(u, v) or in_foot(u, v, r))
+        return not (self.street(u, v, x, y) or self.walk(u, v) or in_foot(u, v, r))
 
     def dress(self):
         pass
@@ -135,7 +135,7 @@ def frame(u, v, kit_plan=PL):
 
 
 # ------------------------------------------------------------------ the Church Hall, big on its square
-CU, CV = 0.0, 0.3
+CU, CV = 0.0, 0.36
 frame(CU, CV, PLB)
 HW, HD, HH = 18.0, 10.0, 11.0
 outline = [(-HW, -HD), (HW, -HD), (HW, HD), (-HW, HD)]
@@ -158,19 +158,19 @@ cap = material('mcCopper', '#5f8f7a', 0.6, vary='#56836f', vary_scale=40.0)
 gold = material('mcGold', '#c9a54a', 0.35, metallic=0.8)
 KB.dome(0.0, 0.0, 22.0, 1.9, 2.2, mat=cap, finial='ball', finial_mat=gold, name='mcLantern')
 PLB.set()
-FOOT.append((CU - 0.33, CU + 0.33, CV - 0.18, CV + 0.18))
+FOOT.append((CU - 0.62, CU + 0.62, CV - 0.34, CV + 0.35))
 
 # ------------------------------------------------------------------ the Brethren's House and the Sisters' House
 for su in (-1.0, 1.0):
-    U, V = su * 0.75, 0.02
+    U, V = su * 1.0, 0.06
     frame(U, V)
-    K.house(-24.0, -6.5, 24.0, 6.5, 10.2, 'brick', roof='roof', trim='trim', front=(0.0, -1.0), roof_kind='hip', door='door',
+    K.house(-14.0, -6.5, 14.0, 6.5, 10.2, 'brick', roof='roof', trim='trim', front=(0.0, -1.0), roof_kind='hip', door='door',
             storey=3.2, glass='glass')
-    K.pediment(-5.0, -6.5, 5.0, -6.5, 10.2, 2.8, out=0.5, role='trim', fill='brick')
-    for dx in (-19.0, -13.0, -7.0, 7.0, 13.0, 19.0):
+    K.pediment(-4.0, -6.5, 4.0, -6.5, 10.2, 2.6, out=0.5, role='trim', fill='brick')
+    for dx in (-10.5, -6.0, 6.0, 10.5):
         K.dormer(dx, -4.4, 11.6, 1.5, 1.5, 0.0, -1.0, wall='trim', roof='roof', glass='glass')
     PL.set()
-    FOOT.append((U - 0.285, U + 0.285, V - 0.08, V + 0.08))
+    FOOT.append((U - 0.32, U + 0.32, V - 0.15, V + 0.15))
 
 
 # ------------------------------------------------------------------ the houses, their fronts to the camera
@@ -197,15 +197,13 @@ def town_row(u0, u1, v_front, seed, deep=10.0):
         u += uw + hr.choice((0.0, 0.0, 0.6, 1.2)) * S
 
 
-town_row(-1.3, -0.42, -0.555, 1)                         # Lindegade, the side away from the camera
-town_row(0.42, 1.3, -0.555, 2)
-town_row(0.05, 1.1, -0.98, 3)                            # Lindegade's near side, past God's Acre
-town_row(-1.2, -0.42, 0.665, 4)                          # the street behind
-town_row(0.42, 1.2, 0.665, 5)
-town_row(-0.36, 0.36, 0.665, 6)
+town_row(-1.4, -0.56, -0.7, 1)                           # Lindegade, the side by the square
+town_row(0.56, 1.4, -0.7, 2)
+town_row(-1.3, -0.7, 0.82, 4)                            # the street behind
+town_row(0.7, 1.3, 0.82, 5)
 
 
-# ------------------------------------------------------------------ the limes: avenues and rows
+# ------------------------------------------------------------------ the square's two rows of limes
 def lime(u, v, r=4.2):
     X, Y = T(u, v)
     if math.hypot(X, Y) * S + r * S > 1.42 or not land.clear(X * S, Y * S, 0.4 * r * S):
@@ -221,73 +219,92 @@ def lime(u, v, r=4.2):
     return True
 
 
-for v in (SQ[2] + 0.06, SQ[3] - 0.06):                    # the square's two rows
-    for k in range(8):
-        lime(-0.27 + 0.54 * k / 7, v, 3.6)
-for k in range(30):                                        # Lindegade's avenue, on the near side
-    lime(-1.3 + 2.6 * k / 29, LINDE[0] - 0.045, 4.0)
-gm = (GA[0] + GA[1]) / 2
-for k in range(9):                                         # God's Acre: the avenue down its middle and round it
-    v = GA[2] + 0.04 + (GA[3] - GA[2] - 0.08) * k / 8
-    lime(gm - 0.04, v, 3.4)
-    lime(gm + 0.04, v, 3.4)
-for k in range(14):
-    u = GA[0] + 0.03 + (GA[1] - GA[0] - 0.06) * k / 13
-    lime(u, GA[3] - 0.03, 3.4)
-    lime(u, GA[2] + 0.03, 3.4)
-for k in range(7):
-    v = GA[2] + 0.04 + (GA[3] - GA[2] - 0.08) * k / 6
-    lime(GA[0] + 0.03, v, 3.4)
-    lime(GA[1] - 0.03, v, 3.4)
+for v in (SQ[2] + 0.09,):                                # the front row only, so the hall's doorway shows
+    for k in range(6):
+        lime(-0.4 + 0.8 * k / 5, v, 3.8)
 
-# ------------------------------------------------------------------ God's Acre: the flat stones in even rows, grass between
+
+# ------------------------------------------------------------------ hedges, cut in pieces so none runs past the rim
+def hedge(u0, v0, u1, v1, h=1.4, t=0.9):
+    L = math.hypot(u1 - u0, v1 - v0) / S
+    n = max(1, int(L / 3.0))
+    for k in range(n):
+        a, b = k / n, (k + 1) / n
+        ua, va, ub, vb = u0 + (u1 - u0) * a, v0 + (v1 - v0) * a, u0 + (u1 - u0) * b, v0 + (v1 - v0) * b
+        if max(math.hypot(*T(ua, va)), math.hypot(*T(ub, vb))) * S > 1.4:
+            continue
+        frame((ua + ub) / 2, (va + vb) / 2)
+        ang = math.atan2(vb - va, ub - ua)
+        K.turned_box('hedge', 0.0, 0.0, L / n + 0.2, t, -0.2, h, ang)
+        PL.set()
+        land.occupy(T((ua + ub) / 2, (va + vb) / 2)[0] * S, T((ua + ub) / 2, (va + vb) / 2)[1] * S, 1.6 * S)
+
+
+# ------------------------------------------------------------------ God's Acre: the flat stones in even rows, grass between, a clipped hedge round it
 STONES = 0
-row_v = GA[2] + 0.07
-while row_v < GA[3] - 0.07:
+row_v = GA[2] + 0.08
+while row_v < GA[3] - 0.06:
     for side in (-1.0, 1.0):
-        u = gm + side * 0.085
-        while (u < GA[1] - 0.06) if side > 0 else (u > GA[0] + 0.06):
+        u = side * 0.075
+        while abs(u) < GA[1] - 0.05:
             X, Y = T(u, row_v)
-            if math.hypot(X, Y) * S < 1.36:
+            if math.hypot(X, Y) * S < 1.34:
                 frame(u, row_v)
-                K.box('stone', -0.9, -1.25, 0.9, 1.25, -0.1, 0.32)
+                K.box('stone', -1.17, -1.62, 1.17, 1.62, -0.1, 0.4)
                 PL.set()
                 STONES += 1
-            u += side * 3.4 * S
-    row_v += 5.2 * S
+            u += side * 4.6 * S
+    row_v += 7.0 * S
+hedge(GA[0], GA[3], -0.04, GA[3])
+hedge(0.04, GA[3], GA[1], GA[3])
+hedge(GA[0], GA[3], GA[0], GA[2])
+hedge(GA[1], GA[3], GA[1], GA[2])
 FOOT.append((GA[0], GA[1], GA[2], GA[3]))
 print('CHRISTIANSFELD stones', STONES)
 
+# ------------------------------------------------------------------ the hedged gardens either side of it, across Lindegade
+for su in (-1.0, 1.0):
+    hedge(su * 0.6, -0.96, su * 1.3, -0.96)
+    for u in (0.62, 0.86, 1.1):
+        hedge(su * u, -0.96, su * u, -1.5)
+
 land.build()
 
-# ------------------------------------------------------------------ gardens and orchards behind the houses, hedges in front
-wood(land, lambda x, y: 4.0 * (UV(x, y)[1] - 0.8), kind='broadleaf', size=0.04, density=1.4, cap=160, seed=21, gaps=0.2,
-     colours=('#4f7a34', '#5e8a3c', '#6a9442'))
-def gardens(x, y):                                         # the gardens behind the houses either side of the church
+
+# ------------------------------------------------------------------ gardens and orchards: trees in clumps, crowns overlapping
+def gardens(x, y):
     u, v = UV(x, y)
-    return 1.0 if abs(u) > 0.43 and -0.42 < v < 0.56 else -1.0
+    if abs(u) > 0.56 and -0.47 < v < 0.75:                    # behind the houses, either side of the church
+        return 1.0
+    if v > 0.72:                                              # behind the street at the back
+        return 1.0
+    return -1.0
 
 
-wood(land, gardens, kind='broadleaf', size=0.04, density=1.3, cap=220, seed=25, gaps=0.25, colours=('#4f7a34', '#5e8a3c', '#6a9442'))
-wood(land, lambda x, y: 4.0 * (-0.74 - UV(x, y)[1]) if UV(x, y)[0] > 0.0 else -1.0, kind='broadleaf', size=0.034, density=1.3, cap=60,
-     seed=23, gaps=0.2, colours=('#4f7a34', '#5e8a3c', '#6a9442'))
+wood(land, gardens, kind='broadleaf', size=0.07, density=1.7, cap=200, seed=25, gaps=0.12, colours=('#4f7a34', '#5e8a3c', '#6a9442'))
+wood(land, lambda x, y: 1.0 if abs(UV(x, y)[0]) > 0.6 and UV(x, y)[1] < -0.98 else -1.0, kind='broadleaf', size=0.06, density=2.0,
+     cap=80, seed=23, gaps=0.05, colours=('#4f7a34', '#5e8a3c', '#6a9442'))
+
+
 def lawn_kept(x, y, r):
     u, v = UV(x, y)
     return (GA[0] < u < GA[1] and GA[2] < v < GA[3]) or (SQ[0] < u < SQ[1] and SQ[2] < v < SQ[3])
 
 
-grass_drifts(land, None, size=0.02, density=0.8, cap=200, seed=31, colours=('#6f9a43', '#7fa34a', '#628f3c'), avoid=lawn_kept)
+grass_drifts(land, None, size=0.03, density=1.0, cap=320, seed=31, colours=('#6f9a43', '#7fa34a', '#628f3c'), avoid=lawn_kept)
+grass_drifts(land, lambda x, y: 6.0 * (-1.3 - UV(x, y)[1]) if abs(UV(x, y)[0]) < 0.7 else -1.0, size=0.032, density=1.8, cap=260, seed=33,
+             colours=('#6a9440', '#7a9f47', '#5f8a3a'), avoid=lawn_kept)          # dense tufts along the front rim
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = []
-for k in range(14):
-    u, v = rng.uniform(-1.0, 1.0), rng.uniform(*LINDE)
+for k in range(10):
+    u, v = rng.uniform(-0.9, 0.9), rng.uniform(*LINDE)
     spots.append(T(u, v))
 for k in range(4):                                         # on the forecourt, and walking the square's middle path
-    spots.append(T(rng.uniform(-0.35, 0.35), rng.uniform(FORE[2] + 0.01, FORE[3] - 0.03)))
+    spots.append(T(rng.uniform(-0.5, 0.5), rng.uniform(FORE[2] + 0.01, FORE[3] - 0.01)))
     spots.append(T(rng.uniform(-0.01, 0.01), rng.uniform(SQ[2], SQ[3])))
-for k in range(3):
-    spots.append(T(gm + rng.uniform(-0.01, 0.01), rng.uniform(GA[2] + 0.05, GA[3] - 0.05)))
+for k in range(2):
+    spots.append(T(rng.uniform(-0.01, 0.01), rng.uniform(GA[2] + 0.1, GA[3] - 0.03)))
 K.people([(X, Y, gz(X, Y)) for X, Y in spots], SC, seed=19)
 
 MATS = {'plaster': material('mcPlaster', '#f3efe6', 0.9, vary='#ebe6dc', vary_scale=30.0),
@@ -303,7 +320,8 @@ MATS = {'plaster': material('mcPlaster', '#f3efe6', 0.9, vary='#ebe6dc', vary_sc
         'stone': material('mcStone', '#efede6', 0.8),
         'lime': material('mcLime', '#5f8a3a', 0.9, vary='#567f34', vary_scale=30.0),
         'lime2': material('mcLime2', '#6a9442', 0.9, vary='#60893b', vary_scale=30.0),
-        'trunk': material('mcTrunk', '#5a4634', 0.9)}
+        'trunk': material('mcTrunk', '#5a4634', 0.9),
+        'hedge': material('mcHedge', '#4a7432', 0.9, vary='#426a2d', vary_scale=40.0, bump=0.6, bump_scale=500.0)}
 K.build(MATS)
 KB.build(MATS, name='hall')
 render('moravian-church-settlements')

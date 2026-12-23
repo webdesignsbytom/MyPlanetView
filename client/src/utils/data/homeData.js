@@ -83,7 +83,7 @@ export const homeFeatures = [
       { icon: 'folder', text: 'Scan a whole folder of photos at once' },
     ],
     shots: [
-      { key: 'album', alt: 'The photo album, a map’s photos grouped by when they were added' },
+      { key: 'album', alt: 'The photo album by country: an album for every country, with its photos and years' },
       { key: 'country', alt: 'France on the map: its travel poster, a slideshow and the moments there' },
     ],
   },

@@ -105,11 +105,13 @@ async function postcardSide(card, side) {
   return canvasPng(drawn[side]);
 }
 
-// The videos: one frame at a time, at `at` of the way through
+// The videos: one frame at a time, at `at` of the way through, or (a slideshow) halfway through
+// its first slide of a kind
 const videoFrame = async (scene, at) => {
-  const { painter, seconds } = await scene();
+  const { painter, seconds, plan } = await scene();
   const { canvas, ctx } = cardCanvas(VIDEO_LAYOUT);
-  painter.draw(ctx, seconds * at);
+  const slide = typeof at === 'string' ? plan.slides.find((entry) => entry.kind === at) : null;
+  painter.draw(ctx, slide ? slide.at + slide.seconds / 2 : seconds * at);
   return canvasPng(canvas);
 };
 let revealScene = null;
@@ -125,7 +127,7 @@ const slideshow = () =>
     const pictures = new Map(await Promise.all(plan.photos.map(async (photo) => [photo.id, await loadImage(photo.displayUrl)])));
     const codes = [...new Set(plan.photos.map((photo) => photo.countryCode))];
     const posters = new Map(await Promise.all(codes.map(async (code) => [code, await loadImage(placePoster(code)?.url)])));
-    return { painter: await slideshowPainter({ map: MAP, plan, pictures, posters }), seconds: plan.seconds };
+    return { painter: await slideshowPainter({ map: MAP, plan, pictures, posters }), seconds: plan.seconds, plan };
   })());
 let passportScene = null;
 const passport = () =>
@@ -150,7 +152,7 @@ export const PICTURE_SECTIONS = Object.freeze([
     items: POSTER_LOOKS.map((look) => ({
       id: `poster-${look.id}`,
       name: `Poster · ${look.label}`,
-      note: look.id === 'paper' ? 'The sepia old paper look.' : `The ${look.label} map style.`,
+      note: look.id === 'paper' ? 'The sepia old paper look.' : `In the ${look.label} style.`,
       ratio: '297/210',
       draw: () => posterPng({ width: 1414, height: 1000, look: look.id }),
     })).concat({
@@ -214,7 +216,12 @@ export const PICTURE_SECTIONS = Object.freeze([
     note: 'Statistics → Travel videos. 1,080 × 1,920 videos; shown here as single frames.',
     items: [
       ...FRAMES.map(([id, at, words]) => ({ id: `reveal-${id}`, name: `Map reveal · ${words}`, note: 'Your countries filling in on the map, in the order first visited.', ratio: '9/16', draw: () => videoFrame(reveal, at) })),
-      ...FRAMES.map(([id, at, words]) => ({ id: `slideshow-${id}`, name: `Photo slideshow · ${words}`, note: 'Your photos, panned and zoomed, with each place’s poster.', ratio: '9/16', draw: () => videoFrame(slideshow, at) })),
+      ...[
+        ['intro', 'Its start'],
+        ['title', 'A place’s title'],
+        ['photo', 'A photo'],
+        ['end', 'The end'],
+      ].map(([kind, words]) => ({ id: `slideshow-${kind}`, name: `Photo slideshow · ${words}`, note: 'Your photos, panned and zoomed, each place brought in by its poster.', ratio: '9/16', draw: () => videoFrame(slideshow, kind) })),
       ...FRAMES.map(([id, at, words]) => ({ id: `passport-${id}`, name: `Passport · ${words}`, note: 'Your passport’s pages turning, stamped.', ratio: '9/16', draw: () => videoFrame(passport, at) })),
     ],
   },

@@ -11,7 +11,8 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
-from scenery import Land, wood
+from scenery import Land, wood, grass_drifts
+from mathutils import Vector, noise as mnoise
 
 setup(base=False)
 rng = random.Random(3711)
@@ -85,9 +86,14 @@ for k, c in enumerate(('#d9a85b', '#e7c86a', '#6f9cc0', '#d99aa6', '#efe9dc', '#
     M[f'zaH{k}'] = cavity(material(f'zaH{k}', c, 0.88, vary=c, vary_scale=1.0 / (3.0 * S)), 0.03, 0.6)
 
 # ------------------------------------------------------------------ the ground: streets of setts, the plaza, the cathedral's raised forecourt
-land = Land(base=lambda x, y: 0.0, grass=('#9a8e81', '#a19486'))   # the rim in the street's own tone
+land = Land(base=lambda x, y: 0.0, grass=('#4f7f34', '#5a8a3a'), earth='#4f7f34', cut='#4b7832')   # the gardens beyond the streets
 land.build()
-slab('streets', M['zaStreet'], [PL.xy(*p) for p in rect(-80.0, 80.0, -80.0, 80.0)], G - 0.004, G + 0.025 * S, margin=0.03, ground=False)
+STREETS = [(-80.0, 80.0, -32.5, -24.9),                               # the avenue before the front
+           (24.0, 29.0, -32.5, 80.0), (-8.0, 29.0, 42.0, 46.0),            # down the south side, behind the apse
+           (-8.0, 1.0, -24.9, 46.0), (-41.0, 1.0, 14.0, 18.0),             # between the plaza and the cathedral, before the palace
+           (-41.0, -34.0, -32.5, 31.0), (-41.0, -8.0, 27.0, 31.0)]         # down the plaza's west side, behind the palace
+for k, (a0, a1, b0, b1) in enumerate(STREETS):
+    slab(f'street{k}', M['zaStreet'], [PL.xy(*p) for p in rect(a0, a1, b0, b1)], G - 0.004, G + 0.025 * S, margin=0.03, ground=False)
 PA0, PA1, PB0, PB1 = -34.0, -8.0, -22.0, 14.0                         # the Plaza de Armas
 slab('plaza', M['zaPlaza'], [PL.xy(*p) for p in rect(PA0, PA1, PB0, PB1)], G - 0.003, G + 0.15 * S, margin=0.03, ground=False)
 K.band('trim', rect(PA0, PA1, PB0, PB1), 0.0, 0.2, 0.4)
@@ -282,38 +288,61 @@ def terrace(p0, p1, n, seed):
         s += w
 
 
-terrace((29.0, -19.0), (29.0, 40.0), (1.0, 0.0), 3721)               # the street down the south side
+terrace((29.0, -24.5), (29.0, 40.0), (1.0, 0.0), 3721)               # the street down the south side
 terrace((24.0, 46.0), (-6.0, 46.0), (0.0, 1.0), 3722)                # the street behind the apse
 terrace((-8.0, 31.0), (-36.0, 31.0), (0.0, 1.0), 3723)               # behind the palace
 
-# ------------------------------------------------------------------ the plaza's planted beds, lamps; trees along the avenue and the plaza's open side
+# ------------------------------------------------------------------ the plaza's planted beds, lamps
 BEDS = [(-27.0, -12.0), (-15.0, -12.0), (-27.0, 4.0), (-15.0, 4.0)]
 for k, (ba, bb) in enumerate(BEDS):
-    K.solid('trim', rect(ba - 3.2, ba + 3.2, bb - 3.2, bb + 3.2), -0.2, 0.55)
-    slab(f'bed{k}', M['zaBed'], [PL.xy(*p) for p in rect(ba - 2.9, ba + 2.9, bb - 2.9, bb + 2.9)], G, G + 0.6 * S, margin=0.03, ground=False)
+    K.solid('trim', rect(ba - 3.2, ba + 3.2, bb - 3.2, bb + 3.2), -0.2, 0.4)
+    slab(f'bed{k}', M['zaBed'], [PL.xy(*p) for p in rect(ba - 2.9, ba + 2.9, bb - 2.9, bb + 2.9)], G, G + 0.05 * S, margin=0.03, ground=False)
 
 
-def in_beds(x, y):
-    a, b = plan(x / S, y / S)
-    return max(1.0 - max(abs(a - ba), abs(b - bb)) / 2.2 for ba, bb in BEDS)
+def bed_mask(ba, bb, m):
+    def mask(x, y):
+        a, b = plan(x / S, y / S)
+        return m - max(abs(a - ba), abs(b - bb))
+    return mask
 
 
-wood(None, in_beds, kind='broadleaf', size=0.06, density=1.0, cap=12, seed=3712, gaps=0.0, colours=('#3f7a35', '#4b8a3c', '#376d30'))
+for k, (ba, bb) in enumerate(BEDS):                                   # two or three joined crowns in each bed
+    wood(None, bed_mask(ba, bb, 1.4), kind='broadleaf', size=0.062, density=1.6, cap=3, seed=3712 + k, gaps=0.0, colours=('#3f7a35', '#4b8a3c', '#376d30'))
+    grass_drifts(None, bed_mask(ba, bb, 2.7), size=0.02, density=1.6, cap=26, seed=3730 + k, colours=('#d8b23a', '#c75d7a', '#ece4d2'))
+    grass_drifts(None, bed_mask(ba, bb, 2.7), size=0.02, density=1.2, cap=14, seed=3740 + k, colours=('#4a7530', '#557f36', '#41692b'))
 for a, b in ((PA0 + 1.0, PB0 + 1.0), (PA1 - 1.0, PB0 + 1.0), (PA0 + 1.0, PB1 - 1.0), (PA1 - 1.0, PB1 - 1.0), (-21.0, -20.5), (-21.0, 12.5), (PA0 + 1.0, -4.0)):
     K.lamp(*P2(a, b), h=4.2, role='iron')
-GROUPS = [(-20.0, -38.0, 3.5), (-6.0, -36.0, 2.8), (14.0, -35.5, 2.8), (-40.5, -14.0, 3.2), (-41.0, 6.0, 3.0)] + [(a, b, 2.6) for a, b in SPARE]
+
+# ------------------------------------------------------------------ the gardens beyond the streets: drifts in patches, grouped trees, benches, lamps along the avenue
+PAVED = STREETS + [(PA0, PA1, PB0, PB1), (-7.4, 25.4, -25.6, -20.0), (-6.0, 24.0, -20.0, 42.0), (GA0, GA1, GB0, GB1)]
 
 
-def street_trees(x, y):
+def garden_d(a, b):
+    """How far a spot is from the paving and the buildings (metres; negative on them)."""
+    return min(max(a0 - a, a - a1, b0 - b, b - b1) for a0, a1, b0, b1 in PAVED)
+
+
+GROUPS = [(-26.0, -37.5, 3.6), (-12.0, -38.0, 3.0), (17.0, -36.0, 3.0), (-44.0, -16.0, 3.2), (-44.5, 0.0, 3.2), (-43.0, 16.0, 2.8)] + \
+         [(a, b, 2.8) for a, b in SPARE]
+
+
+def tree_groups(x, y):
     a, b = plan(x / S, y / S)
-    if PA0 - 1.5 < a < PA1 + 1.0 and PB0 - 1.5 < b < PB1 + 1.0:
-        return -1.0
-    if b > -31.0 and a > -36.0:
-        return -1.0 if not any(math.hypot(a - ga, b - gb) < gr for ga, gb, gr in GROUPS[5:]) else 1.0
-    return max(gr - math.hypot(a - ga, b - gb) for ga, gb, gr in GROUPS) / 2.0
+    return min(max(gr - math.hypot(a - ga, b - gb) for ga, gb, gr in GROUPS) / 2.0, (garden_d(a, b) - 1.5) / 2.0)
 
 
-wood(None, street_trees, kind='broadleaf', size=0.07, density=1.0, cap=34, seed=3714, gaps=0.0, colours=('#3f7a35', '#4b8a3c', '#376d30'))
+def drift_patches(x, y):
+    a, b = plan(x / S, y / S)
+    return min(mnoise.noise(Vector((a * 0.16, b * 0.16, 3.7))) + 0.05, (garden_d(a, b) - 0.6) / 2.0)
+
+
+wood(land, tree_groups, kind='broadleaf', size=0.072, density=1.0, cap=40, seed=3714, gaps=0.0, colours=('#3f7a35', '#4b8a3c', '#376d30'))
+grass_drifts(land, drift_patches, size=0.024, density=1.6, cap=420, seed=3716, colours=('#4a7530', '#557f36', '#41692b'))
+grass_drifts(land, drift_patches, size=0.02, density=0.5, cap=90, seed=3717, colours=('#d8b23a', '#ece4d2', '#c75d7a'))
+for k, a in enumerate((-24.0, -10.0, 3.0, 15.0)):                # benches and lamps on the avenue's garden side
+    K.turned_box('trim', *P2(a, -33.3), 1.8, 0.5, 0.42, 0.52, TH)
+    K.turned_box('trim', *P2(a, -33.55), 1.8, 0.08, 0.52, 0.95, TH)
+    K.lamp(*P2(a + 5.0, -33.0), h=4.2, role='iron')
 
 # ------------------------------------------------------------------ people in the plaza and before the cathedral
 SPOTS = []
@@ -323,7 +352,7 @@ for _ in range(4000):
     a, b = rng.uniform(-33.0, 24.0), rng.uniform(-30.0, 13.0)
     in_plaza = PA0 + 0.8 < a < PA1 - 0.8 and PB0 + 0.8 < b < PB1 - 0.8 and min(max(abs(a - ba), abs(b - bb)) for ba, bb in BEDS) > 4.0
     in_front = -6.5 < a < 24.5 and -24.5 < b < -20.6
-    on_avenue = -30.0 < b < -26.0 and -20.0 < a < 26.0
+    on_avenue = -31.5 < b < -26.0 and -30.0 < a < 26.0
     if not (in_plaza or in_front or on_avenue):
         continue
     x, y = P2(a, b)

@@ -1,93 +1,77 @@
 import { test, expect, signOut, HOME_MAP, HOME_TITLE } from './fixtures.js';
 
-// The home page (29 Nov 2026, the user's wish: the draft at /dev/home with its picture 19 made the
-// real one; components/home/): the user's travel collage behind the title, the Earth turning on a
-// canvas with three destination cards, the site's real links in its own bar. The tests' browsers
-// ask for reduced motion, so the globe stands still unless a test says otherwise. Mock mode is
-// signed in as the test user.
+// The home page (components/home/). Its top since 24 Dec 2026 is the hero lab's design 32 (the
+// user's pick: "thats perfect lets use it on the home page"): the title, the tag line, three slim
+// navy tickets and two buttons, beside a collage of the world map's screenshot and three travel
+// photos with stamps round them, over a faint world map on the leather; the screen's height under
+// the bar on a desktop, no more. The globe that turned there before is gone (the user's answer, the
+// same day). Mock mode is signed in as the test user.
 const HOME = '/';
-
-// A fingerprint of a band across the globe's middle, to tell whether it has moved
-const globeBand = (page) =>
-  page.locator('[data-home-page] canvas').evaluate((canvas) => {
-    const y = Math.floor(canvas.height * 0.49);
-    const x = Math.floor(canvas.width * 0.55);
-    const { data } = canvas.getContext('2d').getImageData(x, y - 20, canvas.width - x, 40);
-    let sum = 0;
-    for (let i = 0; i < data.length; i += 3) sum = (sum * 31 + data[i]) % 1000000007;
-    return sum;
-  });
 
 async function openHome(page) {
   await page.goto(HOME);
   await expect(page.getByRole('heading', { level: 1, name: HOME_TITLE })).toBeVisible();
-  await expect(page.locator('[data-globe-drawn]')).toBeAttached({ timeout: 30000 });
 }
 
-// The hero, the top of the page's one main (since 21 Dec 2026 everything else is under it)
-const hero = (page) => page.locator('[data-home-page] .hero');
+// The top of the page's one main (since 21 Dec 2026 everything else is under it)
+const hero = (page) => page.locator('[data-home-hero]');
 
-const cardIds = (page) => page.locator('[data-destination]').evaluateAll((cards) => cards.map((card) => card.getAttribute('data-destination')));
+// Every picture in the collage loaded
+const collageLoaded = (page) =>
+  page.locator('[data-home-collage] img').evaluateAll((imgs) => imgs.length === 4 && imgs.every((img) => img.complete && img.naturalWidth > 0));
+
+// How many lines the title's big words take
+const titleLines = (page) =>
+  page.locator('#home-heading > span').first().evaluate((span) => {
+    const range = document.createRange();
+    range.selectNodeContents(span);
+    return new Set([...range.getClientRects()].filter((rect) => rect.width > 1).map((rect) => Math.round(rect.top))).size;
+  });
 
 test.describe('The home page', () => {
-  test('draws the travel collage and the globe with three destination cards, on one screen, indexed', async ({ page }) => {
+  test('shows the title, its three tickets and the collage of the map and three photos on one screen, indexed', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (error) => errors.push(String(error)));
     await openHome(page);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index,follow');
-    // Picture 19, the user's choice (29 Nov 2026), loaded, covering the hero; no picker of others
-    const picture = page.locator('[data-hero-picture="home"]');
-    await expect.poll(() => picture.evaluate((img) => img.complete && img.naturalWidth)).toBe(1683);
-    expect(await picture.evaluate((img) => img.currentSrc)).toMatch(/hero-1683.(avif|webp)/);
-    expect(await picture.evaluate((img) => getComputedStyle(img).objectFit)).toBe('cover');
-    await expect(page.locator('[data-background-picker]')).toHaveCount(0);
-    await expect(page.getByText('Photo credits')).toHaveCount(0);
-    await expect(page.getByText('Every photo sorted by country and trip, and shared privately with the people you choose.')).toBeVisible();
-    expect(await cardIds(page)).toEqual(['392', '764', '036']);
-    await expect(page.getByRole('button', { name: /Japan\s*Mount Fuji/ })).toBeVisible();
-    // The Earth is painted at the right-hand side of the canvas
-    const alpha = await page.locator('[data-home-page] canvas').evaluate((canvas) => {
-      const pixel = canvas.getContext('2d').getImageData(Math.floor(canvas.width * 0.9), Math.floor(canvas.height * 0.49), 1, 1);
-      return pixel.data[3];
-    });
-    expect(alpha).toBe(255);
-    // A wide screen shows the hero exactly, the picture covering it, "PHOTO ALBUM" ("TRAVEL" until
-    // 21 Dec 2026) on one line, and "on your own world map" too, no pause button
+    await expect(hero(page).getByText('Picture your travel.')).toBeVisible();
+    const tickets = hero(page).locator('[data-home-ticket]');
+    await expect(tickets).toHaveCount(3);
+    await expect(tickets.nth(0)).toContainText('Every photo on its country and trip');
+    await expect(tickets.nth(1)).toContainText('Privately, with the people you choose');
+    await expect(tickets.nth(2)).toContainText('Free for as long as you like');
+    // Nothing under the buttons (24 Dec 2026, the user's word: "this text wasnt in the mock up")
+    await expect(hero(page).locator('blockquote, figure, [data-community-count]')).toHaveCount(0);
+    // The world map's screenshot and three photos, loaded, and eight stamps round them
+    await expect(hero(page).locator('[data-home-photo]')).toHaveCount(4);
+    await expect.poll(() => collageLoaded(page)).toBe(true);
+    await expect(hero(page).locator('[data-home-stamp]')).toHaveCount(8);
+    // No globe, destination cards, photo dialog or picture behind
+    await expect(page.locator('[data-home-page] canvas, [data-destination], [data-hero-picture], [role="dialog"]')).toHaveCount(0);
+    // A desktop: the screen's height under the bar exactly, "YOUR TRAVEL PHOTO ALBUM" on two
+    // lines, the collage beside the words, and nothing past the screen's edge
+    await page.evaluate(() => document.fonts.ready);
     const heroBox = await hero(page).boundingBox();
     expect(Math.round(heroBox.y + heroBox.height)).toBe(page.viewportSize().height);
-    expect(await picture.boundingBox()).toEqual(heroBox);
-    for (const part of ['h1 strong', 'h1 .h1-under']) {
-      const line = page.locator(`[data-home-page] ${part}`);
-      expect(await line.evaluate((words) => words.getClientRects().length)).toBe(1);
-      // ...inside the introduction's column
-      const [lineBox, introBox] = [await line.boundingBox(), await page.locator('[data-home-page] .intro').boundingBox()];
-      expect(lineBox.x).toBeGreaterThanOrEqual(introBox.x - 1);
-      expect(lineBox.x + lineBox.width).toBeLessThanOrEqual(introBox.x + introBox.width + 1);
+    expect(await titleLines(page)).toBe(2);
+    const [title, collage] = [await page.locator('#home-heading').boundingBox(), await hero(page).locator('[data-home-collage]').boundingBox()];
+    expect(collage.x).toBeGreaterThan(title.x + title.width);
+    expect(collage.y + collage.height).toBeLessThanOrEqual(heroBox.y + heroBox.height);
+    for (const box of await tickets.evaluateAll((all) => all.map((ticket) => ticket.getBoundingClientRect().toJSON()))) {
+      expect(box.right).toBeLessThanOrEqual(collage.x);
     }
-    await expect(page.getByRole('button', { name: /rotation/ })).toHaveCount(0);
-    // The button a quarter smaller than the design's (27 Nov 2026, the user's wish): 1.46vw
-    const ctaSize = await page.locator('[data-home-page] .cta').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-    expect(ctaSize).toBeCloseTo(page.viewportSize().width * 0.0146, 0);
-    // The features a fifth shorter than the design's (27 Nov 2026, the user's wish), every word
-    // still in its cell: 86 pixels tall on a 1280 screen, 106 before
-    const features = page.locator('[data-home-page] .features');
-    const featuresBox = await features.boundingBox();
-    expect(featuresBox.height).toBeLessThan(page.viewportSize().width * 0.07);
-    // ...and a little wider than the introduction's column, with more room round each feature
-    // (the same day): 451 pixels on a 1280 screen, 403 before, still clear of the cards
-    expect(featuresBox.width).toBeGreaterThan(page.viewportSize().width * 0.34);
-    const cardsLeft = await page.locator('[data-destination]').evaluateAll((cards) => Math.min(...cards.map((c) => c.getBoundingClientRect().left)));
-    expect(featuresBox.x + featuresBox.width).toBeLessThan(cardsLeft);
-    // Each destination card 14.5% narrower than the design's, and the three together (27 Nov
-    // 2026, the user's wishes: 10%, then another 5%): the block 20% of the screen's width, 23%
-    // in the design
-    const slots = await page.locator('[data-home-page] .slot').evaluateAll((all) => all.map((slot) => slot.getBoundingClientRect().toJSON()));
-    const width = page.viewportSize().width;
-    const block = Math.max(...slots.map((r) => r.right)) - Math.min(...slots.map((r) => r.left));
-    expect(block / width).toBeCloseTo(0.199, 2);
-    expect(slots[1].width / width).toBeCloseTo(0.1436, 2);
-    expect(await features.locator('li').evaluateAll((items) => items.filter((li) => li.scrollWidth > li.clientWidth + 1).length)).toBe(0);
     expect(errors).toEqual([]);
+  });
+
+  test('stays the screen’s height on a short laptop screen, the title still on two lines', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 657 });
+    await openHome(page);
+    await page.evaluate(() => document.fonts.ready);
+    const heroBox = await hero(page).boundingBox();
+    expect(Math.round(heroBox.y + heroBox.height)).toBe(657);
+    expect(await titleLines(page)).toBe(2);
+    const button = await hero(page).getByRole('link', { name: /Open Your Travel Map/ }).boundingBox();
+    expect(button.y + button.height).toBeLessThanOrEqual(657);
   });
 
   test('has the site’s real links, and its button opens the map', async ({ page }) => {
@@ -159,34 +143,11 @@ test.describe('The home page', () => {
     expect(await login.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
   });
 
-  test('opens a destination from its card, its photo credited, and Escape closes it', async ({ page }) => {
-    await openHome(page);
-    await page.getByRole('button', { name: /Australia\s*Uluru/ }).click();
-    const dialog = page.getByRole('dialog', { name: 'Australia' });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('heading', { level: 3, name: 'Uluru' })).toBeVisible();
-    await expect(dialog.getByRole('img', { name: 'Uluru' })).toBeVisible();
-    await expect(dialog.locator('[data-photo-credit]')).toHaveText('Photo: Ek2030372672, CC BY-SA 4.0');
-    await page.keyboard.press('Escape');
-    await expect(dialog).toBeHidden();
-  });
-
-  test.describe('with motion', () => {
-    test.use({ contextOptions: { reducedMotion: 'no-preference' } });
-
-    test('turns by itself, and changes a card every few seconds', async ({ page }) => {
-      await openHome(page);
-      const start = await globeBand(page);
-      await expect.poll(() => globeBand(page)).not.toBe(start);
-      await expect.poll(() => cardIds(page), { timeout: 15000 }).not.toEqual(['392', '764', '036']);
-    });
-  });
-
-  test('stands still for a viewer who asked for less motion', async ({ page }) => {
-    await openHome(page);
-    const still = await globeBand(page);
-    await page.waitForTimeout(1000);
-    expect(await globeBand(page)).toBe(still);
+  test('signed out, the top’s buttons start a free map and show how it works', async ({ page }) => {
+    await signOut(page);
+    await expect(hero(page).getByRole('link', { name: /Start Your Free Map/ })).toHaveAttribute('href', '/sign-up');
+    await expect(hero(page).getByRole('link', { name: 'See how it works', exact: true })).toHaveAttribute('href', '/about');
+    await expect(hero(page).getByRole('link', { name: /Open Your Travel Map/ })).toHaveCount(0);
   });
 
   // 21 Dec 2026, the user's wish: the home page "made for perfect seo", showing off the features
@@ -377,22 +338,22 @@ test.describe('The home page', () => {
     });
   });
 
-  test('puts the links behind a menu and the globe under the introduction on a phone', { tag: '@phone' }, async ({ page }) => {
-    // The page stacks below 761px (and on upright tablets), the picture behind both
+  test('puts the links behind a menu and the collage under the words on a phone', { tag: '@phone' }, async ({ page }) => {
     test.skip(page.viewportSize().width > 760, 'phone only');
     await openHome(page);
     const button = await hero(page).getByRole('link', { name: /Open Your Travel Map/ }).boundingBox();
-    const globe = await page.getByRole('region', { name: 'Rotating Earth with highlighted countries' }).boundingBox();
-    expect(globe.y).toBeGreaterThanOrEqual(button.y + button.height);
-    const heroBox = await hero(page).boundingBox();
-    expect(await page.locator('[data-hero-picture="home"]').boundingBox()).toEqual(heroBox);
-    // The title's two long lines each on one line, inside the screen
-    for (const part of ['h1 strong', 'h1 .h1-under']) {
-      const line = page.locator(`[data-home-page] ${part}`);
-      expect(await line.evaluate((words) => words.getClientRects().length)).toBe(1);
-      const box = await line.boundingBox();
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+    const collage = await hero(page).locator('[data-home-collage]').boundingBox();
+    expect(collage.y).toBeGreaterThanOrEqual(button.y + button.height);
+    await expect.poll(() => collageLoaded(page)).toBe(true);
+    // The title, the tickets and the buttons inside the screen
+    const width = page.viewportSize().width;
+    const boxes = await hero(page)
+      .locator('#home-heading, [data-home-ticket], a')
+      .evaluateAll((all) => all.map((el) => el.getBoundingClientRect().toJSON()));
+    expect(boxes.length).toBe(6);
+    for (const box of boxes) {
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(width);
     }
 
     const nav = page.getByRole('navigation', { name: 'Main' });

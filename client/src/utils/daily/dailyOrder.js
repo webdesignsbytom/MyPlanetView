@@ -165,5 +165,6 @@ export const DAILY_ORDER = Object.freeze([
   'tipasa', 'umm-el-jimal', 'vega-archipelago', 'al-ahsa-oasis', 'banc-d-arguin-national-park',
   'birka-and-hovgarden', 'danube-delta', 'gedi-ruins', 'ischigualasto-talampaya',
   'jesuit-block-and-estancias-of-cordoba', 'khinalig-and-the-koc-yolu-route', 'nisa-parthian-fortresses',
-  'pyu-ancient-cities-sri-ksetra', 'sebastia',
+  'pyu-ancient-cities-sri-ksetra', 'sebastia', 'baptism-site-al-maghtas', 'hortobagy-national-park',
+  'land-of-frankincense-al-baleed', 'provins', 'quanzhou', 'yen-tu-vinh-nghiem-and-con-son-kiep-bac',
 ]);

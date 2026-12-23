@@ -245,7 +245,7 @@ def free(x, y, r):
         return False
     if any(p - r < x < q + r and s - r < y < t + r for p, s, q, t in BUILT):
         return False
-    if min(seg_d(x, y, MAIN), seg_d(x, y, B1), seg_d(x, y, B2), seg_d(x, y, B3)) < r + 1.2 or math.hypot(x, y + 2.0) < r + 3.5:
+    if min(seg_d(x, y, MAIN), seg_d(x, y, B1), seg_d(x, y, B2), seg_d(x, y, B3)) < r + 3.2 or math.hypot(x, y + 2.0) < r + 6.5:
         return False
     for g in (GW, GE):                                # not astride a garden wall
         if in_box(x, y, g, 1.7) and not in_box(x, y, g, -1.7):
@@ -294,7 +294,7 @@ for i in range(-10, 11):
             a = a0 + 2 * math.pi * q / n
             px, py = cx + 1.2 * math.cos(a), cy + 1.2 * math.sin(a)
             lean = rng.uniform(0.5, 1.0)
-            date_palm(px, py, rng.uniform(5.5, 8.0), lean * math.cos(a), lean * math.sin(a), f'fjPalm{k}')
+            date_palm(px, py, rng.uniform(4.8, 7.0), lean * math.cos(a), lean * math.sin(a), f'fjPalm{k}')
             k += 1
         if rng.random() < 0.7:
             a = a0 + math.pi / max(n, 2)

@@ -1,11 +1,11 @@
 # The Ombilin Coal Mine heritage of Sawahlunto, West Sumatra, Indonesia, in the high-quality look (hq.py, parts.py,
 # scenery.py), laid out in metres and kept low, as a museum model. In the green valley of the Batang Lunto the three
 # great concrete coal silos stand side by side on their loading plinth, a head house across their tops and a conveyor
-# gallery running down on steel trestles to the screening house, a black heap of coal beside it. Before them the
-# railway: the black steam locomotive Mak Itam, steam rising from its chimney, draws two hopper wagons heaped with coal
-# past the colonial station with its platform canopy, and the white mine office stands across the yard under its
-# green hipped roof. The old boiler house and its tall chimney stand behind the station, the forested hills close in
-# behind the town, and the little river runs along the front under palms.
+# gallery running down on steel trestles to the screening house. Before them, on the railway, the black steam
+# locomotive Mak Itam, steam rising from its chimney and drawn large to read, pulls a hopper wagon heaped with coal
+# across the silo yard; the colonial station with its platform canopy stands to the west, and the white mine office
+# across the yard under its green hipped roof. The old boiler house and its tall chimney stand behind the station, the
+# forested hills close in behind the town, palms stand at its ends and a grassy bank runs along the front.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P ombilin-coal-mine-sawahlunto.py --
 #      ombilin-coal-mine-sawahlunto-1024.png 1024 ombilin-coal-mine-sawahlunto.blend [samples]
@@ -21,10 +21,8 @@ setup(base=False)
 BEFORE = set(bpy.data.objects)
 PL = Plan(0.06, origin=(0.0, 0.0))
 S = PL.S
-LEVEL = -0.025                                      # the river's surface, tile units above G
-ZW = LEVEL / S
 TRACK_Y = -11.0                                     # the railway's line, metres
-LX, LY = -3.0, TRACK_Y                              # the locomotive's middle
+LX, LY = 4.25, TRACK_Y                              # the locomotive's middle
 SILO_Y = 5.0
 YARDS = [(-21.0, -7.9, 8.0, 1.4), (-10.6, 1.4, 10.6, 9.2), (8.0, -7.9, 21.0, -5.5), (10.6, 4.5, 18.0, 10.0)]   # gravel, metres
 
@@ -69,8 +67,6 @@ class Yard:
 
 land = Land(base=lambda x, y: height(x / S, y / S) * S)
 land.add(Yard(land))
-meander_river(land, [(-1.8, -1.05), (-0.6, -1.15), (0.4, -1.0), (1.8, -1.15)], width=0.22, level=LEVEL, wiggle=0.6, seed=17,
-               bar='pebble', reeds=70, riffles=2, colour='#5f7f78')
 land.build()
 K = Kit(PL)
 
@@ -88,6 +84,7 @@ WHEEL = material('omWheel', '#2a2a2a', 0.5)
 BRASS = material('omBrass', '#c8a24a', 0.35, metallic=0.8)
 COAL = material('omCoal', '#242322', 0.8, bump=0.6, bump_scale=600)
 STEAM = material('omSteam', '#f1f1ee', 1.0)
+GLASS = material('omGlass', '#8aa0a8', 0.2, coat=0.4)
 BRICK = material('omChimney', '#857869', 0.9, vary='#7a6e60', vary_scale=60, bump=0.3, bump_scale=400)
 BLOBS = {}
 SPOTS = []
@@ -112,15 +109,17 @@ def wheel(name, x, y, z, r):
     lathe(name, WHEEL, [(r * S, 0.0), (r * S, 0.18 * S)], (0.0, 0.0, -0.09 * S), segs=24, matrix=Matrix.Translation(PL.p(x, y, z)) @ ROT_X)
 
 
-# ------------------------------------------------------------------ the railway, Mak Itam and its coal wagons
+# ------------------------------------------------------------------ the railway; Mak Itam and its coal wagon, drawn 1.4 times over
 K.railway(-30.0, TRACK_Y, 30.0, TRACK_Y, material('omBallast', '#7d776d', 0.95, vary='#726c63', vary_scale=60, bump=0.4, bump_scale=500),
-          gauge=1.6)
-K.box('locoBlack', LX - 4.4, LY - 1.1, LX + 4.4, LY + 1.1, 1.0, 1.5)
+          gauge=2.2)
+TRAIN_BEFORE = set(bpy.data.objects)
+KT = Kit(PL)
+KT.box('locoBlack', LX - 4.4, LY - 1.1, LX + 4.4, LY + 1.1, 1.0, 1.5)
 for k, u in enumerate((-2.4, -1.2, 0.0, 1.2, 2.4)):
     for s in (-1.0, 1.0):
-        wheel(f'locoWheel{k}{s:+.0f}', LX + u, LY + s, 1.08, 0.58)
+        wheel(f'locoWheel{k}{s:+.0f}', LX + u, LY + 0.8 * s, 1.08, 0.58)
 for s in (-1.0, 1.0):                               # the side tanks either side of the boiler
-    K.box('locoBlack', LX - 1.6, LY + 0.75 * s, LX + 2.4, LY + 1.15 * s, 1.5, 2.9)
+    KT.box('locoBlack', LX - 1.6, LY + 0.75 * s, LX + 2.4, LY + 1.15 * s, 1.5, 2.9)
 lying('locoBoiler', BLACK, LX - 1.6, LY, 2.25, 0.8, 5.5)
 lying('locoSmokebox', BLACK, LX + 3.15, LY, 2.25, 0.86, 0.8)
 lying('locoDoor', STEEL, LX + 3.95, LY, 2.25, 0.6, 0.1)
@@ -128,25 +127,31 @@ for k, u in enumerate((0.0, 2.4)):
     lying(f'locoBand{k}', BRASS, LX + u, LY, 2.25, 0.83, 0.14)
 lathe('locoChimney', BLACK, [(0.32 * S, 0.0), (0.32 * S, 0.9 * S), (0.45 * S, 1.2 * S), (0.45 * S, 1.35 * S)], PL.p(LX + 3.4, LY, 2.9), segs=20)
 lathe('locoDome', BRASS, [(0.45 * S, 0.0), (0.45 * S, 0.35 * S), (0.3 * S, 0.6 * S), (0.1 * S, 0.7 * S)], PL.p(LX + 1.2, LY, 2.95), segs=20, smooth=True)
-K.box('locoBlack', LX - 4.2, LY - 1.3, LX - 1.6, LY + 1.3, 1.5, 4.1)       # the cab, its roof and windows
-K.box('locoRoof', LX - 4.5, LY - 1.45, LX - 1.4, LY + 1.45, 4.1, 4.3)
-K.opening('glass', LX - 2.9, LY - 1.3, 2.6, 1.2, 1.0, 0.0, -1.0, 'rect', 0.2)
+KT.box('locoBlack', LX - 4.2, LY - 1.3, LX - 1.6, LY + 1.3, 1.5, 4.1)      # the cab, its roof and windows
+KT.box('locoRoof', LX - 4.5, LY - 1.45, LX - 1.4, LY + 1.45, 4.1, 4.3)
+KT.opening('glass', LX - 2.9, LY - 1.3, 2.6, 1.2, 1.0, 0.0, -1.0, 'rect', 0.2)
 for s in (-1.0, 1.0):
-    K.opening('glass', LX - 1.6, LY + 0.7 * s, 3.0, 0.6, 0.6, 1.0, 0.0, 'round', 0.2)
-K.box('locoBlack', LX + 4.3, LY - 1.3, LX + 4.6, LY + 1.3, 1.0, 1.6)
+    KT.opening('glass', LX - 1.6, LY + 0.7 * s, 3.0, 0.6, 0.6, 1.0, 0.0, 'round', 0.2)
+KT.box('locoBlack', LX + 4.3, LY - 1.3, LX + 4.6, LY + 1.3, 1.0, 1.6)
 for u, z, r in ((3.4, 4.9, 0.6), (2.6, 5.6, 0.8), (1.5, 6.2, 1.0), (0.1, 6.6, 1.2), (-1.5, 6.9, 1.3)):   # steam drifting back
     blob(STEAM, LX + u, LY + 0.2 * r, z, r, 0.85)
-
-for k in range(2):                                  # the hopper wagons heaped with coal
-    cx = LX - 8.0 - 6.8 * k
-    K.box('wagonFrame', cx - 3.1, LY - 1.0, cx + 3.1, LY + 1.0, 0.75, 1.15)
-    K.box('wagon', cx - 3.0, LY - 1.2, cx + 3.0, LY + 1.2, 1.15, 2.7)
-    for u in (-2.0, 2.0):
-        for s in (-1.0, 1.0):
-            wheel(f'wagon{k}Wheel{u:+.0f}{s:+.0f}', cx + u, LY + s, 0.95, 0.45)
-    for u, v, r in ((-1.9, 0.0, 1.0), (-0.6, 0.3, 1.1), (0.7, -0.2, 1.1), (1.9, 0.1, 0.95)):
-        blob(COAL, cx + u, LY + v, 2.65, r, 0.5)
-SPOTS += [(2.5, TRACK_Y + 3.4, 0.15), (-6.5, TRACK_Y + 3.3, 0.15)]
+WX = LX - 8.0                                       # the hopper wagon heaped with coal
+KT.box('wagonFrame', WX - 3.1, LY - 1.0, WX + 3.1, LY + 1.0, 0.75, 1.15)
+KT.box('wagon', WX - 3.0, LY - 1.2, WX + 3.0, LY + 1.2, 1.15, 2.7)
+for u in (-2.0, 2.0):
+    for s in (-1.0, 1.0):
+        wheel(f'wagonWheel{u:+.0f}{s:+.0f}', WX + u, LY + 0.8 * s, 0.95, 0.45)
+for u, v, r in ((-1.9, 0.0, 1.0), (-0.6, 0.3, 1.1), (0.7, -0.2, 1.1), (1.9, 0.1, 0.95)):
+    blob(COAL, WX + u, LY + v, 2.65, r, 0.5)
+for mat, els in BLOBS.items():
+    blob_cloud(f'{mat.name}Blobs', mat, els, subdivisions=2)
+KT.build({'locoBlack': BLACK, 'locoRoof': material('omLocoRoof', '#2d2f31', 0.5), 'glass': GLASS, 'wagonFrame': STEEL,
+          'wagon': material('omWagon', '#5d5047', 0.7, vary='#54483f', vary_scale=60)}, name='train')
+T_PIVOT = PL.p(LX - 3.25, LY, 0.5)                 # about the train's middle at the rails' top, so the wheels stay on them
+T_SCALE = Matrix.Translation(T_PIVOT) @ Matrix.Scale(1.4, 4) @ Matrix.Translation(-T_PIVOT)
+for ob in set(bpy.data.objects) - TRAIN_BEFORE:
+    ob.matrix_world = T_SCALE @ ob.matrix_world
+SPOTS += [(-1.0, TRACK_Y + 3.6, 0.15), (9.5, TRACK_Y + 3.6, 0.15)]
 
 # ------------------------------------------------------------------ the station, its platform and canopy
 K.box('platform', -21.0, -7.9, -7.0, -6.0, -0.2, 0.7)
@@ -183,8 +188,6 @@ K.box('tin', 13.0, 5.5, 17.5, 9.5, sz - 1.0, sz + 8.0)                  # the sc
 K.hip('roofGrey', 13.0, 5.5, 17.5, 9.5, sz + 7.95, 1.5, over=0.35)
 K.row('dark', 13.0, 5.5, 17.5, 5.5, 2, sz + 4.5, 1.2, 1.4, 'rect', 0.2)
 K.opening('dark', 15.25, 5.5, sz, 2.4, 3.0, 0.0, -1.0, 'rect', 0.3)
-for u, v, r in ((0.0, 0.0, 2.6), (-2.0, 0.8, 2.0), (2.1, -0.5, 2.1), (0.6, 2.0, 1.8), (-1.2, -1.6, 1.7)):   # the coal heap
-    blob(COAL, 10.5 + u, 11.0 + v, gz(10.5 + u, 11.0 + v) - 0.3, r, 0.42)
 SPOTS += [(-3.0, 0.0, gz(-3.0, 0.0)), (4.5, -0.4, gz(4.5, -0.4)), (12.2, 4.6, gz(12.2, 4.6))]
 
 # ------------------------------------------------------------------ the old boiler house and its chimney behind the station
@@ -195,8 +198,8 @@ K.row('dark', -18.0, 3.5, -11.5, 3.5, 3, bz + 1.4, 1.1, 2.2, 'round', 0.3)
 lathe('chimney', BRICK, [(1.5 * S, 0.0), (S, 21.5 * S), (1.2 * S, 21.8 * S), (1.2 * S, 22.6 * S), (1.05 * S, 22.6 * S)],
       PL.p(-14.5, 8.5, gz(-14.5, 8.5, 1.5) - 0.5), segs=24)
 
-# ------------------------------------------------------------------ the forested hills, palms by the river, the meadow
-BUILT = [(-21.5, -8.4, 21.0, 10.5), (-19.0, 2.5, -10.5, 10.5)]
+# ------------------------------------------------------------------ the forested hills, palms at the sides, the grassy bank
+BUILT = [(-21.5, -8.4, 21.0, 10.5), (-19.0, 2.5, -10.5, 10.5), (-30.0, TRACK_Y - 4.6, 30.0, TRACK_Y + 4.6)]
 TROPIC = ('#3f6e34', '#4b7d3b', '#365f2d')
 
 
@@ -206,21 +209,15 @@ def built(x, y, r):
 
 wood(land, lambda x, y: max((y / S - 11.5) / 4.0, (abs(x / S) - 20.0) / 2.5), kind='broadleaf', size=0.07, cap=200, seed=51, colours=TROPIC,
      avoid=lambda x, y, r: built(x / S, y / S, r / S + 0.8))
-wood(land, lambda x, y: (-1.28 - y) / 0.08, kind='broadleaf', size=0.06, cap=30, seed=52, colours=TROPIC)
-for k, (px, py, ph) in enumerate(((-8.0, -15.4, 8.0), (-12.5, -16.2, 7.0), (9.5, -15.6, 8.5), (14.0, -15.0, 7.5), (-7.0, -2.0, 8.0))):
-    pz = gz(px, py, 0.6)
-    if pz > ZW + 0.2:
-        K.palm(px, py, ph, pz, name=f'palm{k}')
-        land.occupy(px * S, py * S, 1.4 * S)
+wood(land, lambda x, y: (-1.0 - y) / 0.1, kind='broadleaf', size=0.04, cap=22, seed=52, colours=TROPIC)    # low shrubs on the bank
+for k, (px, py, ph) in enumerate(((-20.5, -2.5, 8.0), (-20.0, 2.8, 7.0), (20.5, 3.5, 8.0))):
+    K.palm(px, py, ph, gz(px, py, 0.6), name=f'palm{k}')
+    land.occupy(px * S, py * S, 1.4 * S)
 grass_drifts(land, None, size=0.026, density=0.5, cap=160, seed=53, avoid=lambda x, y, r: built(x / S, y / S, r / S + 0.4))
-SPOTS += [(x, y, gz(x, y)) for x, y in ((-3.5, -15.6), (5.5, -15.8)) if gz(x, y) > ZW + 0.2]
+SPOTS += [(x, y, gz(x, y)) for x, y in ((-3.5, -17.6), (5.5, -18.2))]
 
-for mat, els in BLOBS.items():
-    blob_cloud(f'{mat.name}Blobs', mat, els, subdivisions=2)
 K.people(SPOTS, PL.people_scale(1.5), seed=1610)
-K.build({'concrete': CONCRETE, 'tin': TIN, 'steel': STEEL, 'locoBlack': BLACK, 'locoRoof': material('omLocoRoof', '#2d2f31', 0.5),
-         'glass': material('omGlass', '#8aa0a8', 0.2, coat=0.4), 'dark': material('omDark', '#2e2f30', 0.85),
-         'wagonFrame': STEEL, 'wagon': material('omWagon', '#5d5047', 0.7, vary='#54483f', vary_scale=60),
+K.build({'concrete': CONCRETE, 'tin': TIN, 'steel': STEEL, 'glass': GLASS, 'dark': material('omDark', '#2e2f30', 0.85),
          'platform': material('omPlatform', '#a9a397', 0.9, vary='#9f998d', vary_scale=40),
          'colonialWall': material('omWall', '#efe9da', 0.85, vary='#e6dfcf', vary_scale=40),
          'trim': material('omTrim', '#ddd5c2', 0.85), 'door': material('omDoor', '#4a3a2c', 0.85),

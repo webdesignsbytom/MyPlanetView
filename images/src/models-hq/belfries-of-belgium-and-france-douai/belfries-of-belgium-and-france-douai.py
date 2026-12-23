@@ -17,7 +17,7 @@ from scenery import *
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.024)
+PL = Plan(0.026)
 S = PL.S
 BX, BY, HW = 0.0, 12.0, 6.0                          # the belfry's middle and half width, metres
 SHAFT = 36.0                                         # the shaft's top, under the parapet gallery
@@ -53,10 +53,10 @@ K.box('stone', BX - HW, BY - HW, BX + HW, BY + HW, -0.3, SHAFT)
 K.plinth('trim', OUT, h=1.6, out=0.4)
 for z in (12.0, 22.0, 30.0):
     K.string_course('trim', OUT, z, out=0.35, h=0.45)
-for cx, cy in OUT:                                                    # stepped buttresses at the corners, set diagonally
-    for sx, sy in ((1.0, 0.0), (0.0, 1.0)):
-        nx, ny = (sx if cx > BX else -sx), (sy if cy > BY else -sy)
-        K.buttress(cx - nx * 0.9 * sy - ny * 0.0, cy - ny * 0.9 * sx, nx, ny, 1.4, 1.5, 29.0, steps=3, role='stone')
+for cx, cy in OUT:                                                    # stepped buttresses either side of each corner
+    ex, ey = math.copysign(1.0, cx - BX), math.copysign(1.0, cy - BY)
+    K.buttress(cx, cy - ey, ex, 0.0, 1.4, 1.5, 29.0, steps=3, role='stone')
+    K.buttress(cx - ex, cy, 0.0, ey, 1.4, 1.5, 29.0, steps=3, role='stone')
 for (fx, fy), (nx, ny) in FACES:
     K.gothic_window(fx, fy, 14.0, 2.4, 6.4, nx, ny, lights=2, frame='trim', glass='glass', depth=0.45)
     K.gothic_window(fx, fy, 23.2, 3.0, 5.8, nx, ny, lights=2, frame='trim', glass='dark', depth=0.45)
@@ -66,9 +66,8 @@ for (fx, fy), (nx, ny) in FACES:
     cylinder(f'dwClockRing{nx:+.0f}{ny:+.0f}', M['gold'], 2.0 * S, 0.12 * S, (0, 0, 0), segs=32, matrix=Matrix.Translation(c) @ q)
     cylinder(f'dwClock{nx:+.0f}{ny:+.0f}', FACE, 1.75 * S, 0.2 * S, (0, 0, 0), segs=32, matrix=Matrix.Translation(c) @ q)
     tx, ty = -ny, nx
-    bar(f'dwHandA{nx:+.0f}{ny:+.0f}', DARK, PL.p(fx + nx * 0.55, fy + ny * 0.55, 32.8), PL.p(fx + nx * 0.55 + tx * 1.0, fy + ny * 0.55 + ty * 1.0, 33.3), 0.18 * S)
+    bar(f'dwHandA{nx:+.0f}{ny:+.0f}', DARK, PL.p(fx + nx * 0.55, fy + ny * 0.55, 32.8), PL.p(fx + nx * 0.55 + tx, fy + ny * 0.55 + ty, 33.3), 0.18 * S)
     bar(f'dwHandB{nx:+.0f}{ny:+.0f}', DARK, PL.p(fx + nx * 0.55, fy + ny * 0.55, 32.8), PL.p(fx + nx * 0.55, fy + ny * 0.55, 34.3), 0.18 * S)
-K.door = None
 
 # the parapet gallery on its corbels, pinnacles at the middle of each side, the corner turrets and their spires
 G0 = [(BX - HW - 0.7, BY - HW - 0.7), (BX + HW + 0.7, BY - HW - 0.7), (BX + HW + 0.7, BY + HW + 0.7), (BX - HW - 0.7, BY + HW + 0.7)]
@@ -150,7 +149,7 @@ K.build({'stone': STONE, 'trim': TRIM, 'slate': SLATE, 'dark': DARK, 'recess': R
 
 # ------------------------------------------------------------------ the square's paving, the lime trees, the lawns
 paving_strip('dwSquare', -21.0 * S, -9.0 * S, 21.0 * S, -9.0 * S, 28.0 * S, tile=2.0 * S, gap=0.15 * S)
-paving_strip('dwStreet', -48.0 * S, -27.0 * S, 48.0 * S, -27.0 * S, 7.0 * S, tile=1.5 * S, gap=0.12 * S)
+paving_strip('dwStreet', -46.0 * S, -27.0 * S, 46.0 * S, -27.0 * S, 7.0 * S, tile=1.5 * S, gap=0.12 * S)
 BUILT = [(-31.0, -24.0, 25.0, 19.0), (-44.5, -23.0, -21.5, -11.0), (21.5, -23.0, 44.5, -11.0), (-48.5, -5.5, -33.0, 5.5), (33.0, -5.5, 48.0, 5.5),
          (-50.0, -31.0, 50.0, -23.0)]
 

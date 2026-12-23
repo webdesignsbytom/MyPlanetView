@@ -177,7 +177,7 @@ export default function HomeHero() {
           have to use max width on it"); on a wide screen one screen tall below the bar, its words
           and collage sized by the screen's height so they fit ("should only be the screen height
           max on desktops"), taller only if a very short screen can't hold them */}
-      <div className='relative grid w-full grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 pb-24 pt-20 sm:px-8 lg:h-[calc(100svh-var(--site-bar-height))] lg:min-h-fit lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:px-12 lg:py-[4svh] xl:px-16'>
+      <div className='relative grid w-full grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 pb-24 pt-20 sm:px-8 lg:h-[calc(100svh-var(--site-bar-height))] lg:min-h-fit lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:px-12 lg:py-[2.5svh] xl:px-16'>
         <HeroWords />
         <div aria-hidden='true' className='relative aspect-[5/4] w-full lg:w-[min(100%,calc((100svh-var(--site-bar-height)-10svh)*1.2))] lg:justify-self-center' data-home-collage=''>
           <MapPrint />
