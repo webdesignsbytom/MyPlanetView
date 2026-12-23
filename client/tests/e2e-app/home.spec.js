@@ -365,4 +365,21 @@ test.describe('The home page', () => {
     await expect(nav).toBeHidden();
     await expect(menu).toBeFocused();
   });
+
+  // 24 Dec 2026, the user's wishes: not a map (the planning row below shows one) but Thailand's
+  // celebration, and no empty space below the buttons
+  test('“Your map is free” shows Thailand’s celebration and is only as tall as its words', async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await openHome(page);
+    const banner = page.locator('[data-home-free]');
+    await banner.scrollIntoViewIfNeeded();
+    const photo = banner.locator('[data-home-free-photo]');
+    await expect(photo).toHaveAttribute('data-home-free-photo', 'celebrate');
+    await expect.poll(() => photo.locator('img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+    const [ticket, words, picture] = await Promise.all([banner.boundingBox(), banner.locator(':scope > div').first().boundingBox(), photo.boundingBox()]);
+    // The words set the height; the photo fills it, cropped, and runs to the ticket's foot
+    expect(Math.abs(ticket.height - words.height)).toBeLessThanOrEqual(1);
+    expect(Math.abs(picture.y + picture.height - (ticket.y + ticket.height))).toBeLessThanOrEqual(1);
+    expect(picture.height).toBeGreaterThan(200);
+  });
 });

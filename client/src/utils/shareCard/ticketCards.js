@@ -1380,9 +1380,84 @@ export async function drawTicketCard({ design, format = 'post', mapStyle = null,
   return canvasPng(canvas);
 }
 
-// The ticket's parts, for the picture lab's designs of the site's other pictures in the same look
-// (24 Dec 2026, the user's wish: "can we redesign them to match the share cards"; utils/designLab/
-// pictureTicketDesigns.js)
+// ---- The tickets' parts for the site's other pictures (24 Dec 2026, the user's wish: "redesign
+// them to match the share cards"): the postcards' ticket styles (utils/postcards/
+// ticketPostcard.js) and the picture lab's designs (utils/designLab/pictureTicketDesigns.js)
+
+// The inks besides a look's own: navy words on cream, a stamp's paper, a stamp's sky
+const TICKET_INK = Object.freeze({ navy: '#0a2c50', navyLand: '#16406e', stampPaper: '#ffffff', sky: '#dcecf7', black: '#000000', shade: 'rgba(0,0,0,0.35)' });
+
+// A look's colours (TICKET_LOOKS' navy, cream, window) with its barcode's ink and the colours a
+// place's outline takes on its face
+function ticketLook(look) {
+  const L = TICKET_LOOKS[look] ?? TICKET_LOOKS.navy;
+  const cream = look === 'cream';
+  return { L, cream, window: look === 'window', strip: cream ? TICKET_INK.navy : L.sub, shape: cream ? { fill: TICKET_INK.navyLand, edge: TICKET_INK.navy } : { fill: L.land, edge: L.sub } };
+}
+
+// The paper behind a ticket: the look's leather or cream, its grain and the world faint across it
+function ticketBackdrop(ctx, w, h, L) {
+  paper(ctx, w, h, L.bg);
+  grain(ctx, w, h, TICKET_INK.black, Math.round((w * h) / 9000), 31);
+  mapBackdrop(ctx, w, h, L.mapLine, L.mapFill);
+}
+
+// Words in Gelasio, smaller to fit `width`; spaced out, in capitals, with `spacing`
+function ticketWords(ctx, text, { x, y, width, max, min = Math.max(10, Math.round(max * 0.5)), colour, weight = '700', spacing = 0, align = 'center' }) {
+  if (text == null || text === '') return;
+  ctx.fillStyle = colour;
+  ctx.textAlign = align;
+  const draw = (words) => fittedText(ctx, words, { x, y, width, max, min, family: 'Gelasio', weight });
+  if (spacing) spaced(ctx, text, spacing, draw);
+  else draw(String(text));
+  ctx.textAlign = 'center';
+}
+
+// A landscape ticket, its stub on the right torn off at `px` (half-circle punches top and bottom):
+// the look's face, the gold edge, the dashed line inside it and the dashed tear line
+function sideTicket(ctx, { x, y, w, h, px, pr = 26, L }) {
+  const r = 26;
+  ctx.save();
+  ctx.shadowColor = TICKET_INK.shade;
+  ctx.shadowBlur = 30;
+  ctx.shadowOffsetY = 12;
+  const g = ctx.createLinearGradient(x, y, x + w, y + h);
+  g.addColorStop(0, L.from);
+  g.addColorStop(1, L.to);
+  ctx.fillStyle = g;
+  sideTicketPath(ctx, x, y, w, h, r, px, pr);
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = '#c9a35c';
+  ctx.lineWidth = 3;
+  sideTicketPath(ctx, x, y, w, h, r, px, pr);
+  ctx.stroke();
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x - 5, y - 5, w + 10, h + 10);
+  for (const cy of [y, y + h]) {
+    ctx.moveTo(px + pr + 14, cy);
+    ctx.arc(px, cy, pr + 14, 0, Math.PI * 2);
+  }
+  ctx.clip('evenodd');
+  ctx.strokeStyle = 'rgba(201,163,92,0.75)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([10, 8]);
+  roundedRectPath(ctx, x + 14, y + 14, w - 28, h - 28, r - 10);
+  ctx.stroke();
+  ctx.restore();
+  ctx.save();
+  ctx.strokeStyle = L.perf;
+  ctx.lineWidth = 3;
+  ctx.setLineDash([12, 10]);
+  ctx.beginPath();
+  ctx.moveTo(px, y + pr + 18);
+  ctx.lineTo(px, y + h - pr - 18);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// The ticket's parts, for the site's other pictures in the same look (above)
 export const TICKET_PARTS = Object.freeze({
   rand,
   paper,
@@ -1410,4 +1485,9 @@ export const TICKET_PARTS = Object.freeze({
   MONTHS,
   OPEN_LEFT,
   OPEN_RIGHT,
+  INK: TICKET_INK,
+  lookOf: ticketLook,
+  backdrop: ticketBackdrop,
+  say: ticketWords,
+  sideTicket,
 });

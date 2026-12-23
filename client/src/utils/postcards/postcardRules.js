@@ -9,8 +9,13 @@ import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 
 export const POSTCARD_KINDS = Object.freeze(['COUNTRY', 'LANDMARK', 'PHOTO']);
 export const PAID_POSTCARD_KINDS = Object.freeze(['LANDMARK', 'PHOTO']);
-export const POSTCARD_STYLES = Object.freeze(['classic', 'vintage', 'airmail', 'night']);
+export const POSTCARD_STYLES = Object.freeze(['classic', 'vintage', 'airmail', 'night', 'ticket-navy', 'ticket-cream', 'ticket-admit']);
 export const POSTCARD_DEFAULT_STYLE = 'classic';
+// The ticket styles (24 Dec 2026, the user's wish: the picture lab's ticket postcards "a option to
+// select in the post card panel"), each the share cards' ticket look it's drawn in
+// (ticketPostcard.js); they have their own lettering
+export const POSTCARD_TICKET_STYLES = Object.freeze({ 'ticket-navy': 'navy', 'ticket-cream': 'cream', 'ticket-admit': 'window' });
+export const isTicketStyle = (style) => Object.hasOwn(POSTCARD_TICKET_STYLES, style ?? '');
 // The big place name's lettering on the front, and the hand the message is written in on the back
 // (22 Dec 2026, the user's wish: different fonts in the maker)
 export const POSTCARD_FRONT_FONTS = Object.freeze(['block', 'serif', 'comic']);
@@ -157,6 +162,9 @@ export const POSTCARD_STYLE_CHOICES = Object.freeze([
   { value: 'vintage', label: 'Vintage', hint: 'Old linen, sepia ink' },
   { value: 'airmail', label: 'Airmail', hint: 'Red and blue striped edge' },
   { value: 'night', label: 'Night', hint: 'Navy card, gold lettering' },
+  { value: 'ticket-navy', label: 'Navy ticket', hint: 'Gold on a navy ticket, cream round it' },
+  { value: 'ticket-cream', label: 'Cream ticket', hint: 'Navy on a cream ticket, navy round it' },
+  { value: 'ticket-admit', label: 'Admit one', hint: 'A navy ticket on burgundy' },
 ]);
 
 // The fonts the maker offers (`sample` is what its swatch says). The canvas faces they're drawn in

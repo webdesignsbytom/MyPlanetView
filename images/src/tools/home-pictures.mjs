@@ -35,8 +35,10 @@ const NAMES = [
   'country',
   'share',
   'slideshow',
-  // The free banner's (24 Dec 2026, the user's choice: a country's celebration, Thailand's; the
-  // world map before, too like the planning row's map)
+  // The hero's biggest print
+  'world',
+  // The free banner's (24 Dec 2026, the user's choice: a country's celebration, Thailand's, as the
+  // world map there was too like the planning row's map)
   'celebrate',
   'trip',
   'bucket',

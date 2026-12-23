@@ -12,14 +12,14 @@ import CallToAction from '@/components/common/CallToAction';
 
 /**
  * "Your map is free" between the features (21 Dec 2026, the user's wish: "stress the free map"):
- * the site's ticket banner (common/CallToAction) with the world map, every country visited
- * starred, on its right. Signed in it opens the map. The first render is signed out, as the
- * pre-rendered page is.
+ * the site's ticket banner (common/CallToAction) with a country's celebration on its right,
+ * Thailand's (24 Dec 2026), cropped to the words' height (`photoFitsWords`). Signed in it opens
+ * the map. The first render is signed out, as the pre-rendered page is.
  */
 export function HomeFree() {
   const { user } = useAuth();
   // Thailand's celebration (24 Dec 2026, the user's choice: not a map, as the planning row below shows one)
-  const world = homeShot('celebrate');
+  const celebration = homeShot('celebrate');
   return (
     <CallToAction
       name='home-free'
@@ -29,7 +29,7 @@ export function HomeFree() {
       text={homeFree.text}
       link={user ? { to: MAP_PAGE_URL, label: homeFree.linkSignedIn } : { to: SIGN_UP_PAGE_URL, label: homeFree.link }}
       secondLink={{ to: PRICING_PAGE_URL, label: homeFree.secondLink }}
-      picture={world ? { ...world, position: 'center' } : null}
+      picture={celebration ? { ...celebration, position: 'center' } : null}
       // As tall as its words, never its picture (24 Dec 2026, the user's wish: no empty space below the buttons)
       photoFitsWords
     />

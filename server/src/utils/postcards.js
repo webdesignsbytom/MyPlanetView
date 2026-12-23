@@ -24,8 +24,9 @@ const MB = 1024 * 1024;
 export const POSTCARD_KINDS = Object.freeze(['COUNTRY', 'LANDMARK', 'PHOTO']);
 // The kinds that need a paid plan (the user, 26 Nov 2026: "country postcards free")
 export const PAID_POSTCARD_KINDS = Object.freeze(['LANDMARK', 'PHOTO']);
-// The card's look (its paper, ink and edge): drawn by the client (utils/postcards/drawPostcard.js)
-export const POSTCARD_STYLES = Object.freeze(['classic', 'vintage', 'airmail', 'night']);
+// The card's look (its paper, ink and edge): drawn by the client (utils/postcards/drawPostcard.js;
+// the three tickets, 24 Dec 2026, by ticketPostcard.js in the share cards' ticket looks)
+export const POSTCARD_STYLES = Object.freeze(['classic', 'vintage', 'airmail', 'night', 'ticket-navy', 'ticket-cream', 'ticket-admit']);
 export const POSTCARD_DEFAULT_STYLE = 'classic';
 // The lettering of the big place name on the front, and the hand the message is written in on the
 // back (22 Dec 2026, the user's wish: different fonts in the maker); drawn by the client too

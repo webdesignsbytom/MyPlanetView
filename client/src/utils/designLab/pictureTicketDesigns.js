@@ -6,8 +6,7 @@
 // design lab's rule: no tests.
 import { TICKET_PARTS as P, drawTicketCard } from '@/utils/shareCard/ticketCards';
 import { canvasPng, drawMap, fittedText, loadFonts, CARD_MAP_LOOK, MAP_TOP, MAP_BOTTOM_NO_ANTARCTICA, cardLayout } from '@/utils/shareCard/drawShareCard';
-import { arcText, drawCover, HAND, loadImage, messageLayout } from '@/utils/postcards/drawPostcard';
-import { postcardArt } from '@/utils/postcards/postcardArt';
+import { arcText, drawCover, loadImage } from '@/utils/postcards/drawPostcard';
 import { recapCardOptions } from '@/utils/recap/recap';
 import { drawPictureCover, VIDEO_LAYOUT } from '@/utils/travelVideos/videoDrawing';
 import { panAndZoom } from '@/utils/travelVideos/drawSlideshow';
@@ -21,7 +20,6 @@ export const TICKET_LOOK_NAMES = Object.freeze([
   { look: 'window', name: 'Admit one', suffix: 'Window' },
 ]);
 
-const NAVY = '#0a2c50';
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const nameOf = (code) => COUNTRY_BY_CODE[code]?.name ?? code;
@@ -56,77 +54,14 @@ function canvasOf(width, height) {
   return { canvas, ctx };
 }
 
-// The look's colours: the ticket's (L), its barcode's and the countries' shapes' on its face
-function lookOf(look) {
-  const L = P.TICKET_LOOKS[look];
-  const cream = look === 'cream';
-  return { L, cream, window: look === 'window', strip: cream ? NAVY : L.sub, shape: cream ? { fill: '#16406e', edge: NAVY } : { fill: L.land, edge: L.sub } };
-}
-
-// The paper behind the ticket: the look's leather, grain and the world faint across it
-function backdrop(ctx, w, h, L) {
-  P.paper(ctx, w, h, L.bg);
-  P.grain(ctx, w, h, '#000000', Math.round((w * h) / 9000), 31);
-  P.mapBackdrop(ctx, w, h, L.mapLine, L.mapFill);
-}
-
-// Words in Gelasio, smaller to fit `width`; spaced out, in capitals, with `spacing`
-function say(ctx, text, { x, y, width, max, min = Math.max(10, Math.round(max * 0.5)), colour, weight = '700', spacing = 0, align = 'center' }) {
-  if (text == null || text === '') return;
-  ctx.fillStyle = colour;
-  ctx.textAlign = align;
-  const draw = (words) => fittedText(ctx, words, { x, y, width, max, min, family: 'Gelasio', weight });
-  if (spacing) P.spaced(ctx, text, spacing, draw);
-  else draw(String(text));
-  ctx.textAlign = 'center';
-}
+// The ticket's shared parts (ticketCards.js TICKET_PARTS): a look's colours, the paper behind,
+// fitted words and the landscape ticket
+const lookOf = P.lookOf;
+const backdrop = P.backdrop;
+const say = P.say;
+const sideTicket = P.sideTicket;
 
 const figureOf = (value) => (typeof value === 'number' ? value.toLocaleString('en-GB') : String(value));
-
-// A landscape ticket, its stub on the right torn off at `px` (half-circle punches top and bottom),
-// with the share cards' gold edge, the dashed line inside it and the dashed tear line
-function sideTicket(ctx, { x, y, w, h, px, pr = 26, L }) {
-  const r = 26;
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.35)';
-  ctx.shadowBlur = 30;
-  ctx.shadowOffsetY = 12;
-  const g = ctx.createLinearGradient(x, y, x + w, y + h);
-  g.addColorStop(0, L.from);
-  g.addColorStop(1, L.to);
-  ctx.fillStyle = g;
-  P.sideTicketPath(ctx, x, y, w, h, r, px, pr);
-  ctx.fill();
-  ctx.restore();
-  ctx.strokeStyle = '#c9a35c';
-  ctx.lineWidth = 3;
-  P.sideTicketPath(ctx, x, y, w, h, r, px, pr);
-  ctx.stroke();
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(x - 5, y - 5, w + 10, h + 10);
-  for (const cy of [y, y + h]) {
-    ctx.moveTo(px + pr + 14, cy);
-    ctx.arc(px, cy, pr + 14, 0, Math.PI * 2);
-  }
-  ctx.clip('evenodd');
-  ctx.strokeStyle = 'rgba(201,163,92,0.75)';
-  ctx.lineWidth = 2;
-  ctx.setLineDash([10, 8]);
-  ctx.beginPath();
-  ctx.roundRect(x + 14, y + 14, w - 28, h - 28, r - 10);
-  ctx.stroke();
-  ctx.restore();
-  ctx.save();
-  ctx.strokeStyle = L.perf;
-  ctx.lineWidth = 3;
-  ctx.setLineDash([12, 10]);
-  ctx.beginPath();
-  ctx.moveTo(px, y + pr + 18);
-  ctx.lineTo(px, y + h - pr - 18);
-  ctx.stroke();
-  ctx.restore();
-}
 
 // Numbers in a row across a stub (`x`, `width`): the figure, its name under it, gold rules between
 function rowStats(ctx, { x, width, top, items, c, figure = 96 }) {
@@ -271,7 +206,11 @@ const mapNumbers = (map) => {
 };
 const mapCodes = (map) => map.visits.map((v) => v.countryCode);
 
-/** A phone's wallpaper (1,290 × 2,796): the ticket kept clear of the lock screen's clock and buttons. */
+/**
+ * A phone's wallpaper (1,290 × 2,796): the world faint behind the lock screen's clock, then the
+ * ticket from just under it to clear of the buttons at the foot: the name, the world, every
+ * country's name, and the numbers on the stub.
+ */
 export async function drawTicketPhoneWallpaper(look, map) {
   await ready();
   const w = 1290;
@@ -280,12 +219,17 @@ export async function drawTicketPhoneWallpaper(look, map) {
   const c = lookOf(look);
   const { L } = c;
   const { n, share, items } = mapNumbers(map);
-  backdrop(ctx, w, h, L);
-  // The clock takes the top third, the buttons the foot
+  P.paper(ctx, w, h, L.bg);
+  P.grain(ctx, w, h, P.INK.black, Math.round((w * h) / 9000), 31);
+  // The faint world behind the clock (the top quarter)
+  ctx.save();
+  ctx.translate(0, 400 - h / 2);
+  P.mapBackdrop(ctx, w, h, L.mapLine, L.mapFill);
+  ctx.restore();
   const x = 96;
   const tw = w - 192;
-  const top = 1020;
-  const bottom = 2460;
+  const top = 720;
+  const bottom = 2470;
   const statsTop = bottom - 230;
   const perf = statsTop - 24;
   P.drawTicket(ctx, { x, y: top, w: tw, h: bottom - top, from: L.from, to: L.to, py: perf, pr: 30 });
@@ -300,7 +244,28 @@ export async function drawTicketPhoneWallpaper(look, map) {
   say(ctx, 'My travel map', { x: w / 2, y, width: tw - 160, max: 30, colour: L.sub, spacing: 7 });
   say(ctx, map.name, { x: w / 2, y: y + 112, width: tw - 140, max: 104, min: 50, colour: L.ink });
   say(ctx, `${plural(map.stats.continents, 'continent', 'continents')} · ${share}% of the world`, { x: w / 2, y: y + 184, width: tw - 160, max: 40, colour: L.sub, weight: 'italic 400' });
-  openWorld(ctx, { x: x + 44, y: y + 230, width: tw - 88, height: perf - 40 - (y + 230) }, mapCodes(map), c, map.splitUk);
+  // The world, as wide as the ticket
+  const mapTop = y + 224;
+  const mapH = 600;
+  openWorld(ctx, { x: x + 30, y: mapTop, width: tw - 60, height: mapH }, mapCodes(map), c, map.splitUk);
+  // Every country's name, in three columns, under a rule
+  const listed = mapCodes(map).map(nameOf).sort((a, b) => a.localeCompare(b));
+  const ruleY = mapTop + mapH + 40;
+  ctx.fillStyle = L.rule;
+  ctx.fillRect(w / 2 - 160, ruleY, 320, 2);
+  say(ctx, 'The countries', { x: w / 2, y: ruleY + 62, width: tw - 200, max: 26, colour: L.sub, spacing: 6 });
+  const cols = 3;
+  const rows = Math.ceil(listed.length / cols);
+  const listTop = ruleY + 100;
+  const line = Math.min(64, (perf - 50 - listTop) / Math.max(1, rows));
+  const colW = (tw - 120) / cols;
+  let size = Math.floor(Math.min(38, line * 0.62));
+  ctx.font = `400 ${size}px Gelasio`;
+  while (size > 18 && listed.some((name) => ctx.measureText(name).width > colW - 16)) ctx.font = `400 ${--size}px Gelasio`;
+  listed.forEach((name, i) => {
+    const col = Math.floor(i / rows);
+    say(ctx, name, { x: x + 60 + colW * col + colW / 2, y: listTop + line * (i % rows) + line * 0.7, width: colW - 16, max: size, min: 14, colour: L.ink, weight: '400' });
+  });
   rowStats(ctx, { x, width: tw, top: statsTop, items, c });
   say(ctx, DISPLAY_BUSINESS_URL, { x: w / 2, y: bottom + 84, width: w - 400, max: 34, colour: L.siteInk, spacing: 3 });
   return canvasPng(canvas);
@@ -394,175 +359,17 @@ export async function drawTicketPoster(look, map, { width = 1414, names = true, 
     const listTop = sTop + 176;
     const line = Math.min(34, (y + h - 160 - listTop) / rows);
     const colW = (stubW - 76) / 2;
+    // One size for every name: the biggest the longest fits at
+    let size = Math.floor(Math.min(22, line * 0.66));
+    ctx.font = `400 ${size}px Gelasio`;
+    while (size > 11 && listed.some((name) => ctx.measureText(name).width > colW - 10)) ctx.font = `400 ${--size}px Gelasio`;
     listed.forEach((name, i) => {
       const col = Math.floor(i / rows);
-      say(ctx, name, { x: px + 38 + colW * col + 4, y: listTop + line * (i % rows) + line * 0.72, width: colW - 10, max: Math.min(22, line * 0.66), min: 11, colour: L.ink, weight: '400', align: 'left' });
+      say(ctx, name, { x: px + 38 + colW * col + 4, y: listTop + line * (i % rows) + line * 0.72, width: colW - 10, max: size, min: 10, colour: L.ink, weight: '400', align: 'left' });
     });
   }
   P.barcode(ctx, px + 60, y + h - 120, stubW - 120, 40, 9, c.strip);
   say(ctx, DISPLAY_BUSINESS_URL, { x: scx, y: y + h - 46, width: stubW - 70, max: 18, colour: L.muted, spacing: 2 });
-  return canvasPng(canvas);
-}
-
-// ── Postcards (1,200 × 800) ──────────────────────────────────────────────────
-
-const POSTCARD_TICKET = { x: 40, y: 40, w: 1120, h: 720 };
-
-/** A postcard's front: the photo as a print on the ticket, "Greetings from" and the place on its stub. */
-export async function drawTicketPostcardFront(look, card) {
-  const art = postcardArt(card);
-  const [picture] = await Promise.all([pictureOf(art.cover?.url), ready()]);
-  const { canvas, ctx } = canvasOf(1200, 800);
-  const c = lookOf(look);
-  const { L } = c;
-  const { x, y, w, h } = POSTCARD_TICKET;
-  const stubW = 340;
-  const px = x + w - stubW;
-  backdrop(ctx, 1200, 800, L);
-  sideTicket(ctx, { x, y, w, h, px, pr: 24, L });
-  if (picture) P.photoPrint(ctx, { x: x + 24, y: y + 30, width: px - x - 34, height: h - 60 }, picture);
-  const cx = px + stubW / 2;
-  let sy = y + 82;
-  if (c.window) {
-    say(ctx, 'Admit one', { x: cx, y: y + 80, width: stubW - 70, max: 28, colour: L.sub, spacing: 8 });
-    sy = y + 128;
-  }
-  say(ctx, 'Greetings from', { x: cx, y: sy, width: stubW - 60, max: 24, colour: L.sub, spacing: 5 });
-  say(ctx, art.placeName, { x: cx, y: sy + 74, width: stubW - 50, max: 64, min: 28, colour: L.ink });
-  const shapeTop = sy + 110;
-  const shapeBottom = y + h - 196;
-  P.placeShape(ctx, card.countryCode, { x: px + 50, y: shapeTop, w: stubW - 100, h: shapeBottom - shapeTop }, { x: px + 20, y: shapeTop - 10, w: stubW - 40, h: shapeBottom - shapeTop + 20 }, c.shape);
-  say(ctx, shortDate(card.sentAt), { x: cx, y: y + h - 152, width: stubW - 60, max: 26, colour: L.ink, spacing: 4 });
-  P.barcode(ctx, px + 50, y + h - 126, stubW - 100, 42, 7, c.strip);
-  say(ctx, DISPLAY_BUSINESS_URL, { x: cx, y: y + h - 44, width: stubW - 60, max: 18, colour: L.muted, spacing: 2 });
-  return canvasPng(canvas);
-}
-
-// The stamp: a white perforated stamp with the photo and the place's name
-function perforatedStamp(ctx, box, picture, placeName) {
-  const stamp = document.createElement('canvas');
-  stamp.width = box.w;
-  stamp.height = box.h;
-  const s = stamp.getContext('2d');
-  s.fillStyle = '#ffffff';
-  s.fillRect(0, 0, box.w, box.h);
-  const pic = { x: 14, y: 14, w: box.w - 28, h: box.h - 56 };
-  if (picture) drawCover(s, picture, pic, { focusY: 0.35 });
-  else {
-    s.fillStyle = NAVY;
-    s.fillRect(pic.x, pic.y, pic.w, pic.h);
-  }
-  s.fillStyle = NAVY;
-  s.textAlign = 'center';
-  s.textBaseline = 'alphabetic';
-  fittedText(s, placeName.toUpperCase(), { x: box.w / 2, y: box.h - 18, width: box.w - 28, max: 17, min: 10, family: 'Gelasio', weight: '700' });
-  s.globalCompositeOperation = 'destination-out';
-  const hole = 6;
-  for (let hx = 8; hx <= box.w - 4; hx += 16) {
-    for (const hy of [0, box.h]) {
-      s.beginPath();
-      s.arc(hx, hy, hole, 0, Math.PI * 2);
-      s.fill();
-    }
-  }
-  for (let hy = 8; hy <= box.h - 4; hy += 16) {
-    for (const hx of [0, box.w]) {
-      s.beginPath();
-      s.arc(hx, hy, hole, 0, Math.PI * 2);
-      s.fill();
-    }
-  }
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.35)';
-  ctx.shadowBlur = 10;
-  ctx.shadowOffsetY = 4;
-  ctx.drawImage(stamp, box.x, box.y);
-  ctx.restore();
-}
-
-// The postmark in the ticket's gold: two rings, the place round the top, the day in the middle,
-// and waves across the stamp beside it
-function postmark(ctx, { cx, cy, r, linesTo, place, sentAt, colour }) {
-  const { day, month, year } = dayOf(sentAt);
-  ctx.save();
-  ctx.globalAlpha = 0.85;
-  ctx.strokeStyle = colour;
-  ctx.fillStyle = colour;
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r - 24, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = '700 15px Gelasio';
-  arcText(ctx, place.toUpperCase(), { cx, cy, r: r - 12 });
-  ctx.font = '700 22px Gelasio';
-  ctx.fillText(`${day} ${MONTHS[month]}`, cx, cy - 8);
-  ctx.font = '700 18px Gelasio';
-  ctx.fillText(String(year), cx, cy + 16);
-  ctx.lineWidth = 3;
-  for (let i = 0; i < 4; i++) {
-    const y0 = cy - 27 + i * 18;
-    ctx.beginPath();
-    for (let lx = cx + r - 4; lx <= linesTo; lx += 4) {
-      const ly = y0 + Math.sin((lx - cx) / 14) * 5;
-      if (lx === cx + r - 4) ctx.moveTo(lx, ly);
-      else ctx.lineTo(lx, ly);
-    }
-    ctx.stroke();
-  }
-  ctx.restore();
-  ctx.textBaseline = 'alphabetic';
-}
-
-/** A postcard's back: the ticket torn down the middle, the message on the left, the stamp, postmark and "To" on the right. */
-export async function drawTicketPostcardBack(look, card) {
-  const art = postcardArt(card);
-  const [picture] = await Promise.all([pictureOf(art.cover?.url), ready()]);
-  const { canvas, ctx } = canvasOf(1200, 800);
-  const c = lookOf(look);
-  const { L } = c;
-  const { x, y, w, h } = POSTCARD_TICKET;
-  const px = 640;
-  backdrop(ctx, 1200, 800, L);
-  sideTicket(ctx, { x, y, w, h, px, pr: 24, L });
-  // The message, then who it's from
-  const lx = x + 56;
-  const lw = px - x - 56 - 50;
-  say(ctx, c.window ? 'Admit one · post card' : 'Post card', { x: (x + px) / 2, y: y + 78, width: lw, max: 24, colour: L.sub, spacing: 9 });
-  const { size, lineHeight, lines } = messageLayout(ctx, card.message, { w: lw, h: 430, max: 40, min: 22, family: HAND, weight: '' });
-  ctx.fillStyle = L.ink;
-  ctx.textAlign = 'left';
-  ctx.font = `${size}px ${HAND}`;
-  lines.forEach((line, i) => ctx.fillText(line, lx, y + 120 + size + i * lineHeight));
-  if (card.fromName) {
-    ctx.textAlign = 'right';
-    fittedText(ctx, card.fromName, { x: px - 50, y: y + h - 64, width: lw - 60, max: 44, min: 26, family: HAND, weight: '' });
-  }
-  ctx.textAlign = 'center';
-  // The stamp and postmark
-  const rx = px + 50;
-  const rr = x + w - 50;
-  const stamp = { x: rr - 160, y: y + 44, w: 160, h: 196 };
-  perforatedStamp(ctx, stamp, picture, art.placeName);
-  postmark(ctx, { cx: stamp.x - 60, cy: stamp.y + 142, r: 72, linesTo: stamp.x + stamp.w - 10, place: art.placeName, sentAt: card.sentAt, colour: L.sub });
-  // "To" and the address lines
-  const first = y + 420;
-  say(ctx, 'To', { x: rx, y: first - 14, width: 80, max: 24, colour: L.sub, spacing: 4, align: 'left' });
-  if (card.toName) {
-    ctx.fillStyle = L.ink;
-    ctx.textAlign = 'left';
-    fittedText(ctx, card.toName, { x: rx + 66, y: first - 14, width: rr - rx - 66, max: 44, min: 24, family: HAND, weight: '' });
-    ctx.textAlign = 'center';
-  }
-  ctx.fillStyle = L.rule;
-  for (let i = 0; i < 3; i++) ctx.fillRect(rx, first + i * 70, rr - rx, 2);
-  P.barcode(ctx, rx, y + h - 92, 180, 34, 11, c.strip);
-  say(ctx, DISPLAY_BUSINESS_URL, { x: rr, y: y + h - 62, width: 200, max: 18, colour: L.muted, spacing: 2, align: 'right' });
   return canvasPng(canvas);
 }
 

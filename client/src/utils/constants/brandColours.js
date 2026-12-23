@@ -244,6 +244,15 @@ export const POSTCARD_COLOURS = Object.freeze({
   }),
 });
 
+// The style picker's swatches for the postcards' ticket styles (24 Dec 2026; drawn in the share
+// cards' ticket colours, ticketCards.js TICKET_LOOKS): the ticket's face, what's round it (gold
+// round the burgundy one: never a red edge) and its lettering
+export const POSTCARD_TICKET_SWATCHES = Object.freeze({
+  'ticket-navy': Object.freeze({ paper: '#17436f', edge: '#f1e1c3', lettering: '#e6c36f' }),
+  'ticket-cream': Object.freeze({ paper: '#fffaf0', edge: '#16406e', lettering: '#0a2c50' }),
+  'ticket-admit': Object.freeze({ paper: '#7d1f17', edge: '#c9a35c', lettering: '#e6c36f' }),
+});
+
 // Comparing two maps (utils/compare/drawCompareMap.js; 22 Nov 2026): the countries on both,
 // only on the first, only on the second, on the share card's sea and land. Three hues told
 // apart without colour vision too (purple, amber, teal), and the page lists each group in words.

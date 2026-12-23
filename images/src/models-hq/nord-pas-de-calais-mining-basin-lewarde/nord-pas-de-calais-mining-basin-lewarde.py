@@ -100,7 +100,7 @@ def picture(name, img, sx, rough=0.85, vary=0.08, bump=0.35):
 # ------------------------------------------------------------------ the plan: the shaft no. 2 headframe over its bank house in the middle, its back legs running to the winding house on
 # the right, the screening plant on the left, shaft no. 1's smaller headframe and winding house behind, the glazed hall and the coal train in front
 HX, HY, HTOP = -4.0, 4.5, 24.0                  # shaft no. 2's headframe: its middle and its deck
-H1X, H1Y, H1TOP = 4.0, 24.0, 15.0               # shaft no. 1's, its back legs running the other way
+H1X, H1Y, H1TOP = -14.0, 22.0, 15.0             # shaft no. 1's, behind the screening plant
 TRACK_Y = -25.0                                 # the railway siding
 GN, GR = 1001, 37.0
 gx = np.linspace(-GR, GR, GN)
@@ -109,6 +109,9 @@ RR = np.hypot(X, Y)
 n1, n2, n3, n4 = fbm(X, Y, 9.0, 91), fbm(X, Y, 2.0, 92), fbm(X, Y, 20.0, 93), fbm(X, Y, 5.0, 94)
 YARD = (RR + 3.0 * (n3 - 0.5) < 29.0) & (Y > -22.0) & (Y < 29.0) & (X > -30.0)
 HG = np.zeros_like(X)                           # the pithead stands on level ground
+VERGE = (((X > -27.0) & (X < -20.8) & (Y > -9.0) & (Y < -4.5)) | ((X > 4.5) & (X < 14.0) & (Y > -10.5) & (Y < -4.0))
+         | ((X > 9.5) & (X < 16.0) & (Y > -1.0) & (Y < 10.0)) | ((X > -9.0) & (X < -1.0) & (Y > 12.5) & (Y < 17.0)))   # the lawn verges kept in the yard
+YARD = YARD & ~VERGE
 YF = YARD.astype(float)
 
 
@@ -130,15 +133,15 @@ def ground_picture():
     img += (rgb('#a3bf63') - img) * (0.5 * smooth((n4 - 0.56) / 0.1))[..., None]
     img += (rgb('#668e41') - img) * (0.4 * smooth((0.42 - n4) / 0.1))[..., None]
     rimg = img.copy()
-    row = np.floor((Y + 0.15 * n2) / 0.55)                                            # the yard's setts in running bond, dusted with coal
-    sx = (X / 0.8 + 0.5 * (row % 2)) % 1.0
-    sy = ((Y + 0.15 * n2) / 0.55) % 1.0
-    joint = (sx < 0.1) | (sy < 0.14)
+    row = np.floor((Y + 0.15 * n2) / 1.0)                                             # the yard's setts in running bond, dusted with coal
+    sx = (X / 1.4 + 0.5 * (row % 2)) % 1.0
+    sy = ((Y + 0.15 * n2) / 1.0) % 1.0
+    joint = (sx < 0.08) | (sy < 0.1)
     sett = rgb('#9e968b') * (0.9 + 0.14 * n2)[..., None]
     sett += (rgb('#6f6a63') - sett) * (0.5 * smooth((n3 - 0.58) / 0.12))[..., None]
-    sett[joint] *= 0.82
+    sett[joint] *= 0.74
     img[YARD] = sett[YARD]
-    bal = (np.abs(Y - TRACK_Y) < 1.6) & (X > -20.8) & (X < 16.8)                      # the siding's ballast and sleepers
+    bal = (np.abs(Y - TRACK_Y) < 1.6) & (X > -19.6) & (X < 13.4)                      # the siding's ballast and sleepers
     img[bal] = (rgb('#857e74') * (0.92 + 0.1 * n2)[..., None])[bal]
     slp = bal & (np.abs(Y - TRACK_Y) < 1.25) & ((X % 0.68) < 0.24)
     img[slp] = rgb('#5c4c3d')
@@ -198,7 +201,7 @@ M['lwBrick'] = cavity(ashlar('lwBrick', '#a9533b', '#86412e', '#9c4d37', 0.5, 0.
 M['lwTrim'] = material('lwTrim', '#e2dccf', 0.75, vary='#d3ccbe', vary_scale=1.0 / (3.0 * S), bump=0.15, bump_scale=1.0 / (0.3 * S))
 M['lwRoofX'] = cavity(canals(material('lwRoofX', '#5e6266', 0.7, vary='#53575b', vary_scale=1.0 / (3.0 * S), bump=0.2, bump_scale=1.0 / (0.3 * S)), 'X', 0.55), 0.02, 0.55)
 M['lwRoofY'] = cavity(canals(material('lwRoofY', '#5e6266', 0.7, vary='#53575b', vary_scale=1.0 / (3.0 * S), bump=0.2, bump_scale=1.0 / (0.3 * S)), 'Y', 0.55), 0.02, 0.55)
-M['lwGlazing'] = canals(material('lwGlazing', '#6f8494', 0.25, vary='#61788a', vary_scale=1.0 / (4.0 * S), coat=0.4), 'X', 1.2, gap=0.6)
+M['lwGlazing'] = canals(material('lwGlazing', '#a7bfcc', 0.1, vary='#93aebd', vary_scale=1.0 / (4.0 * S), coat=0.6), 'X', 1.2, gap=0.55)
 M['lwSteel'] = material('lwSteel', '#3f4d47', 0.5, vary='#36433e', vary_scale=1.0 / (2.0 * S), metallic=0.35, bump=0.05)
 M['lwClad'] = cavity(banded(material('lwClad', '#7e8a83', 0.55, vary='#727d77', vary_scale=1.0 / (3.0 * S), metallic=0.2), 'X', zs(0.25), 0.5), 0.02, 0.5)
 M['lwConcrete'] = material('lwConcrete', '#b8b2a6', 0.85, vary='#a9a397', vary_scale=1.0 / (2.0 * S), bump=0.2, bump_scale=1.0 / (0.2 * S))
@@ -313,8 +316,8 @@ hall(-11.0, -2.0, 3.0, 11.0, 7.5, 3.2, 'x', 'roofY', bays=3, win_h=3.2)
 WZ2 = headframe('h2', HX, HY, HTOP, 3.4, 2.8, 2.3, 2.0, [12.0, 16.0, 20.0, HTOP - 0.3], 14.0, 2.8, 1.3, 1.1)
 W2X0 = 17.0
 for y in (HY - 1.25, HY + 1.25):
-    tube(f'rope2out{y:.1f}', M['lwCoal'], [PL.p(HX + 0.6, y, WZ2 + 2.43), PL.p(W2X0 - 0.3, y, 9.4)], 0.07 * S)
-    tube(f'rope2in{y:.1f}', M['lwCoal'], [PL.p(HX - 2.5, y, WZ2), PL.p(HX - 2.5, y, 12.0)], 0.07 * S)
+    tube(f'rope2out{y:.1f}', M['lwCoal'], [PL.p(HX + 0.6, y, WZ2 + 2.43), PL.p(W2X0 - 0.3, y, 9.4)], 0.14 * S)
+    tube(f'rope2in{y:.1f}', M['lwCoal'], [PL.p(HX - 2.5, y, WZ2), PL.p(HX - 2.5, y, 12.0)], 0.14 * S)
 
 # ------------------------------------------------------------------ the winding house of shaft no. 2: its gable to the headframe, the ropes' openings, a lean-to on its side
 hall(W2X0, -1.5, 28.0, 10.5, 10.0, 4.4, 'x', 'roofY', bays=2, win_h=5.0, gable_win=False)
@@ -348,21 +351,21 @@ add_prism(bm, [bm.verts.new(PL.p(x, y, 6.42)) for x, y in stack_pts], [bm.verts.
 
 # ------------------------------------------------------------------ shaft no. 1 behind: its smaller headframe over a low bank house, its winding house
 hall(H1X - 4.5, H1Y - 4.0, H1X + 4.5, H1Y + 4.0, 6.0, 2.6, 'y', 'roofX', bays=0, gable_win=False)
-WZ1 = headframe('h1', H1X, H1Y, H1TOP, 2.4, 2.0, 1.7, 1.45, [8.6, 11.8, H1TOP - 0.3], H1X - 11.0, 1.8, 0.9, 0.65)
-hall(-16.0, 20.5, -9.0, 27.5, 7.0, 2.8, 'x', 'roofY', bays=1, win_h=3.0, gable_win=False)
+WZ1 = headframe('h1', H1X, H1Y, H1TOP, 2.4, 2.0, 1.7, 1.45, [8.6, 11.8, H1TOP - 0.3], H1X + 11.0, 1.8, 0.9, 0.65)
+hall(0.0, 18.0, 8.0, 26.0, 7.0, 2.8, 'x', 'roofY', bays=1, win_h=3.0, gable_win=False)
 for y in (H1Y - 0.9, H1Y + 0.9):
-    tube(f'rope1out{y:.1f}', M['lwCoal'], [PL.p(H1X - 0.5, y, WZ1 + 1.75), PL.p(-8.7, y, 5.6)], 0.06 * S)
-    K.opening('dark', -9.0, y, 5.0, 0.7, 1.2, 1.0, 0.0, 'rect', 0.35)
+    tube(f'rope1out{y:.1f}', M['lwCoal'], [PL.p(H1X + 0.5, y, WZ1 + 1.75), PL.p(-0.3, y, 5.6)], 0.12 * S)
+    K.opening('dark', 0.0, y, 5.0, 0.7, 1.2, -1.0, 0.0, 'rect', 0.35)
 
 # ------------------------------------------------------------------ the glazed hall at the front right: brick walls, a roof of glass on steel ribs
 hall(6.0, -21.0, 20.0, -12.0, 6.2, 3.0, 'x', 'glazing', bays=4, win_h=2.6, gable_win=True)
 
 # ------------------------------------------------------------------ the siding: its rails, buffer stops, the coal wagons
 for dy in (-0.72, 0.72):
-    K.box('rail', -20.4, TRACK_Y + dy - 0.06, 16.4, TRACK_Y + dy + 0.06, -0.05, 0.22)
-for x, sx in ((-20.5, 1), (16.5, -1)):
+    K.box('rail', -18.6, TRACK_Y + dy - 0.06, 12.5, TRACK_Y + dy + 0.06, -0.05, 0.22)
+for x, sx in ((-18.75, -1), (12.65, 1)):                                          # the buffer stops, well inside the rim
     K.box('steel', x - 0.25, TRACK_Y - 1.2, x + 0.25, TRACK_Y + 1.2, -0.1, 1.2)
-    beam('steel', (x + sx * 1.6, TRACK_Y, 0.0), (x, TRACK_Y, 1.0), 0.3)
+    beam('steel', (x + sx, TRACK_Y, 0.0), (x, TRACK_Y, 1.0), 0.3)
 
 
 def wagon(x, coal):
@@ -383,7 +386,29 @@ for x, coal in ((-14.0, True), (-5.5, True), (4.5, False)):
     wagon(x, coal)
 
 # ------------------------------------------------------------------ the trees in stands round the pithead, the lawns' grass (scenery.py), visitors
+# ------------------------------------------------------------------ the coal stockpile in its concrete bunker, the yard's lamps
+K.box('concrete', -10.9, -12.9, -1.1, -12.5, -0.2, 1.5)
+for x in (-10.9, -1.5):
+    K.box('concrete', x, -19.0, x + 0.4, -12.55, -0.2, 1.45)
+for k in range(34):
+    x, y = rng.uniform(-9.8, -2.2), rng.uniform(-18.4, -13.2)
+    back = (y + 18.4) / 5.2
+    K.blob('coal', x, y, 0.1 + 1.1 * back + 0.3 * rng.random(), 0.9 + 0.7 * rng.random(), squat=0.5)
+
+
+def lamp(x, y, ax, ay):
+    """A yard lamp: its iron post, its arm reaching (ax, ay) and the lamp's hood."""
+    K.box('steel', x - 0.13, y - 0.13, x + 0.13, y + 0.13, -0.1, 5.3)
+    K.box('steel', min(x, x + ax) - 0.07, min(y, y + ay) - 0.07, max(x, x + ax) + 0.07, max(y, y + ay) + 0.07, 5.05, 5.19)
+    K.box('trim', x + ax - 0.28, y + ay - 0.28, x + ax + 0.28, y + ay + 0.28, 4.72, 5.04)
+
+
+for x, y, ax, ay in ((-9.5, -7.5, 0.9, 0.0), (5.5, -11.0, 0.0, 0.9), (1.5, -17.0, -0.9, 0.0), (13.5, -10.5, 0.0, 0.9)):
+    lamp(x, y, ax, ay)
+
 LANDS = Land(base=lambda x, y: hg(x / S, y / S) * S)
+BUILT = [(-11.5, -2.5, 3.5, 11.5), (16.5, -2.0, 28.5, 11.0), (-27.5, -3.5, -11.0, 12.5), (5.5, -21.5, 20.5, -11.5), (-19.0, 17.5, -9.0, 26.5), (-0.5, 17.5, 8.5, 26.5),
+         (-17.0, -28.0, -11.0, -22.0), (-11.2, -19.3, -0.8, -12.3), (-19.8, -26.8, 13.6, -23.2)]
 CLEAR = [(-28.0, -10.0, 29.0, 28.0), (-22.0, -27.5, 21.0, -10.0)]
 
 
@@ -394,7 +419,8 @@ def keep_clear(x, y, r):
 
 def keep_grass(x, y, r):
     xm, ym = x / S, y / S
-    return keep_clear(x, y, r) or bool(sample(YF, xm, ym) > 0.3)
+    rm = r / S
+    return any(x0 - rm < xm < x1 + rm and y0 - rm < ym < y1 + rm for x0, y0, x1, y1 in BUILT) or bool(sample(YF, xm, ym) > 0.3)
 
 
 WOODS = ('#4f7a34', '#5e8b3c', '#46702f')

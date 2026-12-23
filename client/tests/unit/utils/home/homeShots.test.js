@@ -6,7 +6,7 @@ import { HOME_SHOT_KEYS, homeShot } from '@/utils/home/homeShots';
 // each at two widths in AVIF and WebP, listed in homeShotFiles.js
 describe('the home page’s pictures', () => {
   it('has every picture the page names', () => {
-    for (const key of ['album', 'country', 'share', 'slideshow', 'world', 'trip', 'bucket', 'oneshots', 'timeline', 'passport', 'countrymap', 'flights', 'badges', 'stats', 'starry', 'poster', 'postcard']) {
+    for (const key of ['album', 'country', 'share', 'slideshow', 'world', 'celebrate', 'trip', 'bucket', 'oneshots', 'timeline', 'passport', 'countrymap', 'flights', 'badges', 'stats', 'starry', 'poster', 'postcard']) {
       expect(HOME_SHOT_KEYS).toContain(key);
     }
   });

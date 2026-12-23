@@ -88,6 +88,18 @@ describe('CallToAction', () => {
     expect(photo.querySelector('img').style.objectPosition).toBe('');
   });
 
+  // 24 Dec 2026, the user's wish for the home page's "Your map is free": no empty space below the buttons
+  it('can crop its photo to the words’ height, and keeps the photo’s own height otherwise', () => {
+    const picture = { key: 'bay', avif: 'bay-640.avif 640w', webp: 'bay-640.webp 640w', src: 'bay-640.webp' };
+    const fits = show({ picture, photoFitsWords: true }).container.querySelector('[data-call-to-action-photo="bay"]');
+    expect(fits.getAttribute('data-photo-fits')).toBe('true');
+    expect(fits.getAttribute('class')).toContain('lg:relative');
+    expect(fits.querySelector('img').getAttribute('class')).toContain('lg:absolute lg:inset-0');
+    const own = show({ picture }).container.querySelector('[data-call-to-action-photo="bay"]');
+    expect(own.hasAttribute('data-photo-fits')).toBe(false);
+    expect(own.querySelector('img').getAttribute('class')).not.toContain('lg:absolute');
+  });
+
   it('takes a quieter second button beside the first', () => {
     const { container } = show({ secondLink: { to: '/pricing', label: 'Compare the plans' } });
     const links = [...container.querySelectorAll('a')];

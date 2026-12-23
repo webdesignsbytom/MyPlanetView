@@ -68,7 +68,7 @@ M['caDark'] = material('caDark', '#2b2826', 0.95)
 M['caGlass'] = material('caGlass', '#38434a', 0.35)
 M['caIron'] = material('caIron', '#2f3133', 0.5, metallic=0.6)
 M['caLamp'] = material('caLamp', '#f3ecd2', 0.4)
-M['caRoof'] = material('caRoof', '#dcd6ca', 0.9, vary='#d2ccbf', vary_scale=1.0 / (2.0 * S))
+M['caRoof'] = material('caRoof', '#a59d91', 0.9, vary='#9c9488', vary_scale=1.0 / (2.0 * S))
 M['caKiosk'] = material('caKiosk', '#4f7d78', 0.7, vary='#477370', vary_scale=1.0 / (1.0 * S))
 M['caFrond'] = material('caFrond', '#4f8c37', 0.8, vary='#5d9a40', vary_scale=20)
 M['caFruit'] = material('caFruit', '#c9a03a', 0.6)
@@ -168,8 +168,8 @@ K.polygon_roof('kiosk', ring(4.7), (kx, ky, 7.6), 5.3)
 K.solid('kiosk', ring(0.9), 7.2, 8.0)
 K.polygon_roof('kiosk', ring(1.15), (kx, ky, 8.9), 7.95)
 K.blob('white', *P2(*KC), 9.05, 0.2)
-for k, (a0, a1, b0, b1) in enumerate(QS):                            # a laurel group at each lawn's outer corner
-    ga, gb = (a0 + 2.6, b0 + 2.6) if a0 < 0 and b0 < -5 else (a1 - 2.6, b0 + 2.6) if b0 < -5 else (a0 + 2.6, b1 - 2.6) if a0 < 0 else (a1 - 2.6, b1 - 2.6)
+LAURELS = [(-13.4, -10.4), (13.4, -10.4), (-13.4, 2.4), (13.4, 2.4)]   # a laurel group at each lawn's outer corner
+for k, ((a0, a1, b0, b1), (ga, gb)) in enumerate(zip(QS, LAURELS)):
     cx, cy = PL.xy(*P2(ga, gb))
     wood(None, (cx, cy, 2.2 * S), kind='broadleaf', size=0.06, density=1.8, cap=3, seed=4120 + k, gaps=0.0, edge=0.1,
          colours=('#3f7a35', '#4b8a3c', '#376d30'))
@@ -196,7 +196,8 @@ K.relief('wall', gx, gy, *nf, -1.0, 0.0, top)
 for (u0, z0), (u1, z1) in zip(top, top[1:]):
     K.relief('wallL', gx, gy, *nf, -1.1, 0.12, [(u0, z0), (u1, z1), (u1, z1 + 0.3), (u0, z0 + 0.3)])
 K.window(gx, gy, 8.3, 0.9, 1.4, *nf, shape='round', frame='wallL', glass='dark', sill=False, bars=False)
-merlons([(GT[0], GT[2]), (GT[1], GT[2])], 8.0, closed=False, inset=0.35)
+merlons([(GT[0], GT[2]), (-4.6, GT[2])], 8.0, closed=False, inset=0.35)
+merlons([(2.6, GT[2]), (GT[1], GT[2])], 8.0, closed=False, inset=0.35)
 merlons([(GT[0], GT[3]), (GT[0], GT[2])], 8.0, closed=False, inset=0.35)
 # the wall to the bastion, and the bastion: its faces to the salient, cordon, parapet and sentry boxes
 WL = (4.0, 14.0, -27.0, -21.0)
@@ -210,10 +211,117 @@ K.solid('wall', bas, -0.2, 7.0)
 K.band('wall', bas, -0.1, 1.4, 0.35)
 K.string_course('wallL', bas, 5.4, out=0.32, h=0.42)
 merlons(BAS, 7.0, closed=False, inset=0.35)
-for (pa, pb), (da, db) in ((BAS[2], (0.0, 1.0)), (BAS[1], (0.7, 0.7)), (BAS[3], (-0.7, 0.7))):   # the round sentry boxes at the angles
+for (pa, pb), (da, db) in ((BAS[2], (0.0, 1.0)), (BAS[1], (0.7071, 0.7071)), (BAS[3], (-0.7071, 0.7071))):   # the round sentry boxes at the angles
     ga, gb = pa + da * 0.7, pb + db * 0.7
     lathe('garita', M['caWallL'], [(0.0, 5.4 * S), (0.35 * S, 5.4 * S), (0.95 * S, 6.6 * S), (0.95 * S, 8.6 * S), (1.1 * S, 8.7 * S), (1.1 * S, 8.9 * S),
                                    (0.8 * S, 9.4 * S), (0.4 * S, 9.75 * S), (0.0, 9.85 * S)], PL.p(*P2(ga, gb), 0.0), segs=20)
     K.blob('wallL', *P2(ga, gb), 10.05, 0.22)
-    K.window(*P2(ga - 0.95 * da / max(1e-9, math.hypot(da, db)), gb - 0.95 * db / max(1e-9, math.hypot(da, db))), 7.2, 0.25, 0.7,
+    K.window(*P2(ga - 0.95 * da, gb - 0.95 * db), 7.2, 0.25, 0.7,
              *N2(-da, -db), shape='rect', frame='wallL', glass='dark', sill=False, bars=False)
+
+# ------------------------------------------------------------------ the painted houses in their rows, fronts to the camera
+LIM = 1.40 / S
+HOUSE_ROLES = [f'h{k}' for k in range(len(HOUSE_COLS))]
+SPARE, HOUSES = [], []
+
+
+def house(f0, f1, d, r_):
+    """A house fronting the line f0-f1 (along a), reaching d metres back: painted walls, white cornice and
+    parapet, a flat roof; its door and grilled windows, a balconied upper floor on the taller ones."""
+    a0, a1 = sorted((f0[0], f1[0]))
+    b0, b1 = f0[1], f0[1] + d
+    HOUSES.append((a0, a1, b0, b1))
+    tall = r_.random() < 0.45
+    h = r_.uniform(8.6, 9.6) if tall else r_.uniform(5.6, 6.6)
+    role = r_.choice(HOUSE_ROLES)
+    out = rect(a0, a1, b0, b1)
+    K.solid(role, out, -0.2, h)
+    K.band('white', out, -0.1, 0.6, 0.06)
+    K.cornice('white', out, h - 0.45, out=0.22, h=0.3)
+    K.solid(role, out, h, h + 0.5)                                    # the parapet in the house's own colour
+    K.solid('roof', rect(a0 + 0.25, a1 - 0.25, b0 + 0.25, b1 - 0.25), h + 0.1, h + 0.55)
+    w = a1 - a0
+    count = max(2, int(w / 2.6))
+    door = r_.randrange(count)
+    for k in range(count):
+        x, y = P2(a0 + w * (k + 0.5) / count, b0)
+        if k == door:
+            K.window(x, y, 0.0, 1.4, 2.9, *nf, shape='rect', frame='white', glass='door', sill=False, bars=False)
+        else:
+            K.window(x, y, 0.7, 1.1, 2.3, *nf, shape='rect', frame='white', glass='shutter', sill=True, bars=True)
+        if tall:
+            K.window(x, y, 4.6, 1.1, 2.4, *nf, shape='rect', frame='white', glass='shutter', sill=False, bars=False)
+            K.turned_box('white', *P2(a0 + w * (k + 0.5) / count, b0 - 0.35), 1.6, 0.7, 4.45, 4.6, TH)
+            K.turned_box('iron', *P2(a0 + w * (k + 0.5) / count, b0 - 0.68), 1.6, 0.06, 4.6, 5.5, TH)
+
+
+def terrace(a_from, a_to, b, seed, dmax=9.0):
+    """Houses side by side along a street at b, their fronts on it, from a_from to a_to; a spare spot where the tile ends."""
+    r_ = random.Random(seed)
+    lo, hi = sorted((a_from, a_to))
+    s = lo
+    while s < hi - 3.0:
+        w = min(r_.uniform(5.5, 8.0), hi - s)
+        f0, f1 = (s, b), (s + w, b)
+        d = dmax
+        while d >= 5.0 and max(math.hypot(*P2(qa, qb)) for qa, qb in (f0, f1, (s, b + d), (s + w, b + d))) > LIM:
+            d -= 0.5
+        if d < 5.0:
+            SPARE.append((s + w / 2, b + 2.5))
+        else:
+            house(f0, f1, d, r_)
+        s += w
+
+
+for k, (a_from, a_to, b) in enumerate(((-46.0, -24.0, -15.0), (24.0, 46.0, -15.0), (-46.0, -24.0, 0.0), (24.0, 46.0, 0.0),
+                                       (-46.0, -16.0, 15.0), (16.0, 46.0, 15.0), (-44.0, -16.0, 29.0), (16.0, 44.0, 29.0))):
+    terrace(a_from, a_to, b, 4140 + k)
+
+# ------------------------------------------------------------------ lawns outside: drift patches, palm groups, people
+PAVED = STREETS + HOUSES + [(PA0, PA1, PB0, PB1), (-12.5, 12.5, CB0, 44.5), GT, WL, (14.0, 32.0, -37.5, -21.0)]
+
+
+def garden_d(a, b):
+    """How far a spot is from the paving, the walls and the buildings (metres; negative on them)."""
+    return min(max(a0 - a, a - a1, b0 - b, b - b1) for a0, a1, b0, b1 in PAVED)
+
+
+def drift_patches(x, y):
+    a, b = plan(x / S, y / S)
+    return min(mnoise.noise(Vector((a * 0.3, b * 0.3, 1.7))) + 0.02, (garden_d(a, b) - 0.6) / 2.0)
+
+
+PALMS = [(-22.0, -32.0, 4), (-27.0, -25.0, 3), (-36.0, -16.0, 2), (38.0, -14.0, 2)]           # clear of the Puerta de Mar + [(a, b, 1) for a, b in SPARE]
+k = 0
+for ga, gb, n in PALMS:
+    if garden_d(ga, gb) < 1.5 or math.hypot(*P2(ga, gb)) > 41.5:
+        continue
+    for j in range(n):
+        t = 2 * math.pi * j / n + 0.6 * k
+        pa, pb = (ga + 1.6 * math.cos(t), gb + 1.6 * math.sin(t)) if n > 1 else (ga, gb)
+        K.palm(*P2(pa, pb), rng.uniform(8.0, 11.0), name=f'palm{k}')
+        k += 1
+grass_drifts(land, drift_patches, size=0.022, density=3.5, cap=900, seed=4150, colours=('#4a7530', '#557f36', '#41692b'))
+grass_drifts(land, drift_patches, size=0.02, density=0.9, cap=110, seed=4151, colours=('#d8b23a', '#ece4d2', '#c75d7a'))
+SPOTS = []
+for _ in range(4000):
+    if len(SPOTS) >= 22:
+        break
+    a, b = rng.uniform(-30.0, 30.0), rng.uniform(-21.0, 9.5)
+    in_park = PA0 + 0.8 < a < PA1 - 0.8 and PB0 + 0.8 < b < PB1 - 0.8
+    on_path = in_park and min(max(qa0 - a, a - qa1, qb0 - b, b - qb1) for qa0, qa1, qb0, qb1 in QS) > 0.6 and math.hypot(a - KC[0], b - KC[1]) > 5.0
+    on_street = not in_park and garden_d(a, b) < 0 and any(sa0 < a < sa1 and sb0 < b < sb1 for sa0, sa1, sb0, sb1 in STREETS)
+    if not (on_path or on_street) or any(ha0 - 0.5 < a < ha1 + 0.5 and hb0 - 0.5 < b < hb1 + 0.5 for ha0, ha1, hb0, hb1 in HOUSES + [GT, WL]):
+        continue
+    x, y = P2(a, b)
+    if any(math.hypot(x - p, y - r_) < 2.8 for p, r_, _z in SPOTS):
+        continue
+    SPOTS.append((x, y, 0.1 if in_park else 0.04))
+K.people(SPOTS, PL.people_scale(1.5), seed=4152)
+
+roles = {'stone': M['caStone'], 'white': M['caWhite'], 'trim': M['caWhite'], 'wall': M['caWall'], 'wallL': M['caWallL'], 'roof': M['caRoof'],
+         'kiosk': M['caKiosk'], 'door': M['caDoor'], 'shutter': M['caShutter'], 'dark': M['caDark'], 'glass': M['caGlass'], 'iron': M['caIron'],
+         'lampGlass': M['caLamp'], 'palm': M['caFrond'], 'fruit': M['caFruit']}
+roles.update({f'h{k}': M[f'caH{k}'] for k in range(len(HOUSE_COLS))})
+K.build(roles)
+render('campeche')

@@ -1,11 +1,11 @@
 # The Tokaj Wine Region, Hungary, in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres and kept
-# low, as a museum model of Tokaj town at the foot of its vineyard hill above the Bodrog. On the main street stands the
+# low, as a museum model of Tokaj town at the foot of its vineyard hill. On the main street stands the
 # baroque Roman Catholic church in ochre and white, its tower rising from the middle of its front past the clocks and
 # belfry to a copper helm, lantern and cross, its curved shoulders either side, its apse to the hill; on the square
 # before it the Holy Trinity column and limes, the town hall with its little roof turret beside it, the town's long
 # baroque houses either side of the street. Behind the town the hill rises in blocks of vines in rows across the slope,
-# with press houses on the tracks between them; at its foot the cellar rows, stone portals with their arched doors
-# and little tiled roofs set in the retaining walls, barrels by the doors. In front, the promenade and the river.
+# with press houses on the tracks between them; at its foot the cellar row, stone portals with their arched doors
+# and little tiled roofs set in the retaining wall facing the street, barrels by the doors. In front, the promenade.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P tokaj-wine-region.py -- tokaj-wine-region-1024.png 1024 tokaj-wine-region.blend [samples]
 import math, os, sys
@@ -17,27 +17,27 @@ from scenery import *
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.024, origin=(0.0, 0.0))
+PL = Plan(0.0276, origin=(0.0, 0.0))
 S = PL.S
 rng = random.Random(1737)
 ST = -14.0                                          # the main street's line (y)
-QY = -33.0                                          # the promenade's line
-LIMIT = 56.0                                        # the street and the promenade end inside this radius
-WALL_Y = 12.0                                       # the cellar rows' retaining walls
-WALLS = [(-50.0, -14.0), (14.0, 44.0)]              # their ends (x)
-CELLARS = [-44.0, -36.0, -28.0, -20.0, 20.0, 28.0, 36.0]
+QY = -31.0                                          # the promenade's line
+LIMIT = 48.0                                        # the street and the promenade end inside this radius
+RISE_Y = 12.0                                       # where the hill starts to rise
+WALL_Y = 3.0                                        # the cellar row's retaining wall, facing the street
+WALLS = [(-44.0, -13.0)]                            # its ends (x)
+CELLARS = [-38.5, -31.0, -23.5, -16.0]
 NX0, NX1, NY0, NY1, NH = -7.5, 7.5, -2.0, 15.0, 12.5    # the church's nave and its walls' height
 TX0, TX1, TY0, TY1, TH = -3.6, 3.6, -5.8, 1.0, 23.0     # its tower
 TCX, TCY = (TX0 + TX1) / 2, (TY0 + TY1) / 2
-VR = 48.0                                           # the vine rows end inside this radius
-BLOCKS = [(-52.0, -34.0, 16.0, 27.0), (-52.0, -34.0, 33.0, 46.0), (-30.0, -15.0, 16.0, 27.0), (-30.0, -15.0, 33.0, 46.0),
-          (-10.0, 10.0, 33.0, 47.0), (15.0, 30.0, 16.0, 27.0), (15.0, 30.0, 33.0, 46.0), (34.0, 50.0, 16.0, 27.0),
-          (34.0, 50.0, 33.0, 44.0)]
-PRESSES = [(-41.0, 30.0), (-22.0, 30.0), (24.0, 30.0)]
+VR = 40.0                                           # the vine rows end inside this radius
+BLOCKS = [(-44.0, -30.0, 7.0, 22.0), (-44.0, -30.0, 28.0, 38.0), (-27.0, -14.0, 7.0, 22.0), (-27.0, -14.0, 28.0, 39.0),
+          (-10.0, 10.0, 31.0, 40.0), (15.0, 29.0, 14.0, 24.0), (15.0, 29.0, 29.0, 38.0), (33.0, 45.0, 14.0, 24.0)]
+PRESSES = [(-37.0, 25.0), (-20.5, 25.0), (22.0, 26.5)]
 WAYS = [((-math.sqrt(LIMIT ** 2 - ST ** 2), ST), (math.sqrt(LIMIT ** 2 - ST ** 2), ST), 3.8, 0),
         ((-math.sqrt(LIMIT ** 2 - QY ** 2), QY), (math.sqrt(LIMIT ** 2 - QY ** 2), QY), 2.2, 1)]
 # the square and the church's forecourt (2), the cellar lanes (1)
-RECTS = [(-24.0, -27.0, 22.0, -9.0, 2), (-8.0, -9.0, 8.0, TY0, 2), (-50.0, 8.0, -14.0, WALL_Y - 0.4, 1), (14.0, 8.0, 44.0, WALL_Y - 0.4, 1)]
+RECTS = [(-24.0, -27.0, 22.0, -9.0, 2), (-8.0, -9.0, 8.0, TY0, 2), (-44.0, -6.5, -13.0, WALL_Y - 1.3, 1)]
 
 
 def smooth(t):
@@ -49,14 +49,14 @@ def hill(X, Y):
     """The ground's height in metres: the town's level strip, the hill rising behind it to its crest and falling away
     before the rim, the step up behind each cellar row's wall (widening into a grassy ramp past the wall's ends, never a
     cut face), and the church's terrace cut into the foot of the slope."""
-    rise = 9.0 * smooth((Y - WALL_Y) / 30.0)
+    rise = 8.0 * smooth((Y - RISE_Y) / 26.0)
     terrace = smooth((14.0 - abs(X)) / 3.0) * smooth((30.0 - Y) / 4.0)
     step = 0.0
     for x0, x1 in WALLS:
         inside = smooth((X - x0) / 1.0) * smooth((x1 - X) / 1.0)
         fade = smooth((X - x0 + 5.0) / 5.0) * smooth((x1 + 5.0 - X) / 5.0)
         step = max(step, 2.8 * fade * smooth((Y - WALL_Y + 0.4) / (0.8 + 5.0 * (1.0 - inside))))
-    fall = 1.0 - smooth((math.hypot(X, Y) - (PL.reach - 20.0)) / 14.0)
+    fall = 1.0 - smooth((math.hypot(X, Y) - (PL.reach - 16.0)) / 12.0)
     return (rise * (1.0 - terrace) + step) * fall
 
 
@@ -112,8 +112,6 @@ class Ways:
 
 
 land = Land(base=lambda x, y: hill(x / S, y / S) * S, grass=('#7ea44c', '#88ad53'), earth='#7d6a4c')
-meander_river(land, [(-1.6, -1.06), (-0.8, -1.1), (0.0, -1.07), (0.8, -1.12), (1.6, -1.06)], width=0.25, wiggle=0.25, seed=17, reeds=50,
-              riffles=0)
 land.add(Ways(land))
 land.build()
 K = Kit(PL)
@@ -260,15 +258,12 @@ def town_house(x0, y0, x1, y1, h, wall, roof, face, kind='hip'):
     keep_rect(x0, y0, x1, y1)
 
 
-NORTH = [(-54.0, -45.5, 5.4, 'cream', 'tileOrange', 'hip'), (-44.0, -34.5, 7.8, 'ochre', 'tileDark', 'hip'),
-         (-33.0, -24.0, 5.6, 'sage', 'tileOrange', 'gable'), (-22.5, -13.5, 8.2, 'white', 'tileOrange', 'hip'),
-         (32.5, 42.0, 5.6, 'bluegrey', 'tileOrange', 'gable'), (43.5, 52.0, 7.6, 'cream', 'tileDark', 'hip')]
+NORTH = [(32.5, 42.0, 6.8, 'bluegrey', 'tileOrange', 'hip')]
 for x0, x1, h, wall, roof, kind in NORTH:
     town_house(x0, -8.5, x1, 1.0, h, wall, roof, (0.0, -1.0), kind)
-SOUTH = [(-50.0, -40.0, 5.4, 'ochre', 'tileOrange'), (-38.0, -28.5, 7.4, 'cream', 'tileDark'), (27.0, 37.0, 7.4, 'white', 'tileOrange'),
-         (39.0, 48.0, 5.4, 'sage', 'tileOrange')]
+SOUTH = [(-42.0, -32.5, 7.4, 'cream', 'tileDark'), (26.0, 35.5, 7.4, 'white', 'tileOrange'), (37.0, 44.0, 5.4, 'sage', 'tileOrange')]
 for x0, x1, h, wall, roof in SOUTH:
-    town_house(x0, -28.0, x1, -20.5, h, wall, roof, (0.0, 1.0))
+    town_house(x0, -27.0, x1, -20.5, h, wall, roof, (0.0, 1.0))
 # the town hall: two storeys, its middle standing forward under a pediment, the little turret on its roof
 HX0, HX1 = 14.0, 31.0
 K.house(HX0, -8.5, HX1, 1.5, 9.4, 'cream', roof='tileOrange', trim='white', front=(0.0, -1.0), roof_kind='hip', storey=4.2)
@@ -353,15 +348,17 @@ def avoid(x, y, r):
 
 
 def crest(x, y):
-    return min((math.hypot(x, y) / S - 47.0) / 5.0, (y / S - 14.0) / 6.0)
+    return min((math.hypot(x, y) / S - 38.0) / 5.0, (y / S - 12.0) / 6.0)
 
 
 wood(land, crest, kind='broadleaf', size=0.07, cap=40, seed=51, edge=0.1, gaps=0.1, avoid=avoid)
-grass_drifts(land, None, size=0.024, density=0.6, cap=200, seed=52, colours=('#6f9a42', '#7fa64a', '#5f8a3a'), avoid=avoid)
+for k, (x, y) in enumerate(((-22.0, -41.0), (21.0, -42.0))):                 # grouped trees on the grass in front
+    wood(land, (x * S, y * S, 4.5 * S), kind='broadleaf', size=0.07, cap=5, seed=53 + k, edge=0.05, gaps=0.0, avoid=avoid)
+grass_drifts(land, None, size=0.026, density=1.0, cap=240, seed=52, colours=('#6f9a42', '#7fa64a', '#5f8a3a'), avoid=avoid)
 
 # ------------------------------------------------------------------ people: on the square, the street, the promenade, at the cellar doors
 SPOTS = [(-1.5, TY0 - 3.2), (1.8, TY0 - 4.0), (-9.5, -21.0), (-6.0, -24.5), (3.0, -22.0), (8.0, -12.5), (-30.0, -15.5), (36.0, -12.0),
-         (-12.0, QY), (14.0, QY - 0.8), (-36.0, WALL_Y - 3.0), (-27.0, WALL_Y - 2.6), (28.0, WALL_Y - 3.0), (-17.0, 30.0)]
+         (-12.0, QY), (14.0, QY - 0.8), (-36.0, WALL_Y - 3.0), (-27.0, WALL_Y - 2.6), (-19.5, WALL_Y - 3.4), (-15.5, 25.0)]
 K.people([(x, y, gz(x, y)) for x, y in SPOTS], PL.people_scale(1.5), seed=1737)
 
 K.build(ROLES)

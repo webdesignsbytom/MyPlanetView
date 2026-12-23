@@ -9,8 +9,8 @@
 import { canvasPng, cardCanvas } from '@/utils/shareCard/drawShareCard';
 import { drawMapPoster, POSTER_LOOKS } from '@/utils/poster/drawMapPoster';
 import { posterSubtitle } from '@/utils/poster/posterOptions';
-import { loadImage } from '@/utils/postcards/drawPostcard';
-import { placePoster } from '@/utils/postcards/postcardArt';
+import { drawPostcard, loadImage } from '@/utils/postcards/drawPostcard';
+import { placePoster, postcardArt } from '@/utils/postcards/postcardArt';
 import { STORY_NAMES } from '@/utils/recap/recapStories';
 import { slideshowPainter } from '@/utils/travelVideos/drawSlideshow';
 import { slideshowPlan } from '@/utils/travelVideos/videoRules';
@@ -22,8 +22,6 @@ import {
   drawTicketDesktopWallpaper,
   drawTicketPassport,
   drawTicketPhoneWallpaper,
-  drawTicketPostcardBack,
-  drawTicketPostcardFront,
   drawTicketPoster,
   drawTicketReveal,
   drawTicketSlideshow,
@@ -113,6 +111,13 @@ const POSTCARD = {
 // ---- Drawing each
 const posterPng = async (options) => canvasPng(await drawMapPoster({ title: MAP_NAME, subtitle: posterSubtitle(STATS), highlight: PLACES, ...options }));
 
+// A postcard's side as the site draws it, in a ticket style (postcardRules.js POSTCARD_TICKET_STYLES)
+const POSTCARD_STYLE_OF = { navy: 'ticket-navy', cream: 'ticket-cream', window: 'ticket-admit' };
+async function postcardSide(card, side) {
+  const drawn = await drawPostcard(card, postcardArt(card));
+  return canvasPng(drawn[side]);
+}
+
 // The slideshow: one frame, halfway through its first slide of a kind
 const videoFrame = async (scene, kind) => {
   const { painter, plan } = await scene();
@@ -181,10 +186,10 @@ export const PICTURE_SECTIONS = Object.freeze([
   {
     id: 'postcards',
     name: 'Postcards',
-    note: 'A place’s ticket → Send a postcard. 1,200 × 800, front and back. Here with your own photo of Paris on the front.',
+    note: 'A place’s ticket → Send a postcard. 1,200 × 800, front and back. The ticket styles are in the maker (24 Dec 2026): drawn here as the site draws them, with your own photo of Paris on the front.',
     items: [
-      ...tickets('postcard-front', 'Postcard · front', '3/2', (look) => drawTicketPostcardFront(look, POSTCARD), 'The photo as a print on the ticket, “Greetings from” and the country on its stub.'),
-      ...tickets('postcard-back', 'Postcard · back', '3/2', (look) => drawTicketPostcardBack(look, POSTCARD), 'The ticket torn down the middle, the message on the left, the stamp, postmark and “To” on the right.'),
+      ...tickets('postcard-front', 'Postcard · front', '3/2', (look) => postcardSide({ ...POSTCARD, style: POSTCARD_STYLE_OF[look] }, 'front'), 'The photo as a print on the ticket, “Greetings from” and the country on its stub.'),
+      ...tickets('postcard-back', 'Postcard · back', '3/2', (look) => postcardSide({ ...POSTCARD, style: POSTCARD_STYLE_OF[look] }, 'back'), 'The ticket torn down the middle, the message on the left, the stamp, postmark and “To” on the right.'),
     ],
   },
   {

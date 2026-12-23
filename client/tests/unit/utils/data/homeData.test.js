@@ -147,9 +147,10 @@ describe('the home page’s words', () => {
       expect(HOME_SHOT_KEYS, shot.key).toContain(shot.key);
       expect(shot.alt.length).toBeGreaterThan(10);
     }
-    // No picture shown twice on the page (the free banner shows the world map)
+    // No picture shown twice on the page (the hero shows the world map, the free banner Thailand's
+    // celebration)
     const shown = [...rows.flatMap((row) => row.shots), ...homeCollect.shots].map((shot) => shot.key);
-    expect(new Set([...shown, 'world']).size).toBe(shown.length + 1);
+    expect(new Set([...shown, 'world', 'celebrate']).size).toBe(shown.length + 2);
   });
 
   // 24 Dec 2026, the user's wish: "that section cant have 2 red stamps make 1 green"

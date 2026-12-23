@@ -99,6 +99,18 @@ describe('HomeSections', () => {
     for (const figure of sections().querySelectorAll('[data-home-shot]')) expect(figure.className).toContain('content-start');
   });
 
+  // 24 Dec 2026, the user's wishes: not a map (the planning row shows one), Thailand's celebration,
+  // and the banner only as tall as its words
+  it('shows Thailand’s celebration on the free banner, cropped to its words’ height', () => {
+    open();
+    const photo = sections().querySelector('[data-home-free-photo]');
+    expect(photo.getAttribute('data-home-free-photo')).toBe('celebrate');
+    expect(photo.getAttribute('data-photo-fits')).toBe('true');
+    expect(photo.querySelector('img').getAttribute('class')).toContain('lg:absolute');
+    // Every other page's banner keeps its photo's own height
+    expect(sections().querySelector('[data-home-cta-photo]').hasAttribute('data-photo-fits')).toBe(false);
+  });
+
   it('points to sign up signed out, to the plans and to today’s game', () => {
     open();
     expect(linkTo('Start your free map').getAttribute('href')).toBe(SIGN_UP_PAGE_URL);
