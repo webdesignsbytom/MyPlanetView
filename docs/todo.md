@@ -111,7 +111,7 @@ None of these holds the launch up: each has a default in the code.
 - **The capital cities checklist's defaults** (job 19, built 10 Dec 2026 with them): each of a country's several capitals ticked on its own, territories and the UK nations' capitals counted apart from the UN's 193, nothing in the passport, and Israel's, Palestine's and Western Sahara's capitals held back until the guides' Israel and Palestine wording is read (so the count reaches 192 of 193 at most until then). Say if any should differ.
 - **Pressing through the landmark models on a country's map:** a press on a model's see-through parts goes to the state under it (the model itself still opens its card), or every press goes through and the card opens only from the list (WAITING-ON-YOU.md section 7). Until then, the whole picture opens the model's card.
 - **Audit 2's defaults:** a 30-day life for the "On this day" photo links, the guides' poster share pictures, the security policy's new subdomains and the rest (WAITING-ON-YOU.md section 8). Until then, as built.
-- **The client's last `npm audit` issues** (audit 3, S1): 18 left after `npm audit fix` and the jsdom 31 upgrade (23 Dec 2026), all in the Lighthouse tool's chain, none in the site. The major upgrade to `@lhci/cli` 0.18 clears them. Until you say, left as they are.
+- **The client's last `npm audit` issues** (audit 3, S1): 2 moderate, one advisory in `postcss-selector-parser`, which the Tailwind typography plugin pins at 6.0.10 (fixed in 6.1.6). Build time only, on the site's own CSS. An npm `overrides` entry could lift it under the plugin, or wait for the plugin to move. Until you say, left as it is.
 
 ## 3. Your proofreading
 

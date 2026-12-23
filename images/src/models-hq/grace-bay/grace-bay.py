@@ -236,7 +236,8 @@ def H(X, Y):
         return sand + (crest - sand) * g
     fall = sst(PL.reach - 2.0, PL.reach - 14.0, PL.r(X, Y))       # the dune sinking low toward the rim
     dune = 1.8 * math.exp(-((e - 18.0) / 3.5) ** 2) * (1.0 + 0.3 * noise.noise((X / 7.0, 0.5, 5.0))) * fall
-    return 1.1 * sst(0.0, 20.0, e) + dune + 0.12 * noise.noise((X / 5.0, Y / 5.0, 6.0)) * sst(2.0, 6.0, e)
+    land = 1.1 * sst(0.0, 20.0, e) + dune + 0.12 * noise.noise((X / 5.0, Y / 5.0, 6.0)) * sst(2.0, 6.0, e)
+    return land * (1.0 - sst(PL.reach - 4.0, PL.reach - 0.5, PL.r(X, Y)))      # the beach eased to the turf's top before the rim
 
 
 def plan_of(x, y):

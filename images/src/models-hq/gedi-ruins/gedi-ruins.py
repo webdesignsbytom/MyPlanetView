@@ -39,7 +39,7 @@ class HPlan(Plan):
         lst.append((q.x, q.y, q.z, w * self.S, h * self.S, (nx * self.c - ny * self.s, nx * self.s + ny * self.c), shape))
 
 
-PL = HPlan(0.011)
+PL = HPlan(0.0176)
 S = PL.S
 K = Kit(PL)
 
@@ -90,8 +90,10 @@ def in_court(x, y, m):
 
 
 # the paths of pale sand, tile units: in from the front, to the tombs, the mosque and the palace
-PATHS = [[(0.15, -1.45), (0.1, -1.0), (0.0, -0.72), (-0.08, -0.45)], [(-0.08, -0.45), (-0.3, -0.2), (-0.35, -0.08)],
-         [(-0.08, -0.45), (0.25, -0.2), (0.45, 0.0)], [(0.1, -1.0), (0.55, -0.72), (0.75, -0.55)]]
+PATHS = [[(0.1, -1.45), (0.05, -0.85), (-0.05, -0.62)], [(-0.05, -0.4), (-0.3, -0.18), (-0.42, -0.12)],
+         [(-0.05, -0.4), (0.2, -0.2), (0.33, -0.05)], [(0.05, -0.85), (0.45, -0.62), (0.56, -0.5)]]
+SANDS = [(-0.05, -0.5, 0.16)]                                # the Fluted Pillar's sand court
+CLEAR = [(0.42, 0.3, 0.5), (-0.45, 0.05, 0.36), (-0.05, -0.5, 0.2), (0.62, -0.42, 0.13)]   # glades round the monuments
 
 
 class Ground:
@@ -107,7 +109,9 @@ class Ground:
         return z
 
     def pick(self, z, nzv, x, y):
-        if any(seg_dist(x, y, line) < 0.022 + 0.004 * nz(x, y, 30.0) for line in PATHS):
+        if any(seg_dist(x, y, line) < 0.026 + 0.004 * nz(x, y, 30.0) for line in PATHS):
+            return self.i_path
+        if any(math.hypot(x - sx, y - sy) < sr + 0.02 * nz(x, y, 12.0, 3.3) for sx, sy, sr in SANDS):
             return self.i_path
         m = (2.0 + 1.3 * (1.0 + nz(x, y, 40.0, 7.7))) * S
         trod = False
@@ -122,7 +126,7 @@ class Ground:
         return None
 
     def clear(self, x, y, r):
-        return not in_court(x, y, r + 3.0 * S) and all(seg_dist(x, y, line) > 0.03 + r for line in PATHS)
+        return not in_court(x, y, r + 1.0 * S) and all(seg_dist(x, y, line) > 0.02 + r for line in PATHS)
 
     def dress(self):
         pass
@@ -206,7 +210,7 @@ def compound(X, Y, a, w, d):
 
 
 # ------------------------------------------------------------------ the Great Mosque: its hall, pillar stumps and mihrab
-MX, MY, MA = -0.42 / S, 0.02 / S, 0.03
+MX, MY, MA = -0.5 / S, 0.05 / S, 0.03
 PL.set(MX, MY, MA, gz(MX, MY))
 MW, MD = 28.0, 17.0
 for x0, y0, x1, y1 in ((-MW / 2, -MD / 2, MW / 2, -MD / 2), (MW / 2, -MD / 2, MW / 2, MD / 2), (MW / 2, MD / 2, -MW / 2, MD / 2), (-MW / 2, MD / 2, -MW / 2, -MD / 2)):
@@ -225,11 +229,11 @@ K.box('water', MW / 2 + 1.6, -4.4, MW / 2 + 8.4, 2.4, 0.3, 0.75)
 lathe('geWell', M['geCoralM'], [(1.6 * S, -0.5 * S), (1.6 * S, 1.0 * S), (1.0 * S, 1.0 * S), (1.0 * S, 0.2 * S), (0.0, 0.2 * S)], PL.p(MW / 2 + 5.0, 7.0, 0.0), segs=20)
 heap(-6.0, -MD / 2 - 2.0, 4, 1.8)
 PL.set()
-TAKEN.append(rect(MX, MY, MW + 26.0, MD + 14.0, MA))
+TAKEN.append(rect(MX, MY, MW + 16.0, MD + 10.0, MA))
 COURTS.append((MX * S, MY * S, math.cos(MA), math.sin(MA), MW / 2 * S, MD / 2 * S))
 
 # ------------------------------------------------------------------ the Palace: courts and rooms behind its arched gateway
-QX, QY, QA = 0.48 / S, 0.32 / S, -0.04
+QX, QY, QA = 0.42 / S, 0.3 / S, -0.04
 PL.set(QX, QY, QA, gz(QX, QY))
 QW, QD = 44.0, 32.0
 for x0, y0, x1, y1 in ((-QW / 2, -QD / 2, QW / 2, -QD / 2), (QW / 2, -QD / 2, QW / 2, QD / 2), (QW / 2, QD / 2, -QW / 2, QD / 2), (-QW / 2, QD / 2, -QW / 2, -QD / 2)):
@@ -245,11 +249,11 @@ K.opening('lintel', -5.0, -QD / 2 - 2.4, 0.0, 4.4, 6.8, 0.0, -1.0, 'pointed', 0.
 for x, y in ((QW / 2 - 8.0, -QD / 2 - 2.0), (-QW / 2 + 4.0, QD / 2 + 2.0), (8.0, -6.0)):
     heap(x, y, 5, 2.2)
 PL.set()
-TAKEN.append(rect(QX, QY, QW + 14.0, QD + 14.0, QA))
+TAKEN.append(rect(QX, QY, QW + 8.0, QD + 8.0, QA))
 COURTS.append((QX * S, QY * S, math.cos(QA), math.sin(QA), QW / 2 * S, QD / 2 * S))
 
 # ------------------------------------------------------------------ the pillar tombs
-for TX, TY, TA, pillar, fluted in ((-0.1 / S, -0.55 / S, 0.0, 7.2, True), (0.78 / S, -0.38 / S, 0.1, 4.6, False)):
+for TX, TY, TA, pillar, fluted in ((-0.05 / S, -0.5 / S, 0.0, 10.8, True), (0.62 / S, -0.42 / S, 0.1, 5.2, False)):
     z = gz(TX, TY)
     PL.set(TX, TY, TA, z)
     for x0, y0, x1, y1 in ((-4.5, -3.5, 4.5, -3.5), (4.5, -3.5, 4.5, 3.5), (4.5, 3.5, -4.5, 3.5), (-4.5, 3.5, -4.5, -3.5)):
@@ -267,7 +271,7 @@ for TX, TY, TA, pillar, fluted in ((-0.1 / S, -0.55 / S, 0.0, 7.2, True), (0.78 
     else:
         lathe(f'gePillar{int(TX)}', M['geCoralM'], [(0.9 * S, 0.0), (0.9 * S, pillar * S), (0.55 * S, (pillar + 0.5) * S), (0.0, (pillar + 0.6) * S)], base, segs=16)
     PL.set()
-    TAKEN.append(rect(TX, TY, 20.0, 18.0, TA))
+    TAKEN.append(rect(TX, TY, 16.0, 14.0, TA))
     COURTS.append((TX * S, TY * S, math.cos(TA), math.sin(TA), 4.5 * S, 3.5 * S))
 
 # ------------------------------------------------------------------ the inner town wall, in straight runs across the back
@@ -283,14 +287,24 @@ for (ax, ay), (bx, by) in zip(WALL, WALL[1:]):
 # ------------------------------------------------------------------ the houses
 COMPOUNDS = []
 tries = 0
-while len(COMPOUNDS) < 70 and tries < 20000:
+SIZES = (((14.0, 20.0), (12.0, 17.0)), ((10.0, 14.0), (9.0, 12.0)), ((7.0, 10.0), (7.0, 9.0)))
+while len(COMPOUNDS) < 20 and tries < 20000:
     tries += 1
-    x, y = rng.uniform(-1.4, 1.4), rng.uniform(-1.4, 1.4)
-    w, d = (rng.uniform(13.0, 22.0), rng.uniform(11.0, 18.0)) if tries < 12000 else (rng.uniform(9.0, 13.0), rng.uniform(9.0, 12.0))
+    if rng.random() < 0.7:                                   # along the paths, either side
+        line = PATHS[rng.randrange(len(PATHS))]
+        k = rng.randrange(len(line) - 1)
+        (ax, ay), (bx, by) = line[k], line[k + 1]
+        t, L = rng.random(), math.hypot(bx - ax, by - ay)
+        off = rng.choice((-1.0, 1.0)) * rng.uniform(0.12, 0.38)
+        x, y = ax + (bx - ax) * t - (by - ay) / L * off, ay + (by - ay) * t + (bx - ax) / L * off
+    else:
+        x, y = rng.uniform(-1.15, 1.15), rng.uniform(-1.15, 1.15)
+    (w0, w1), (d0, d1) = SIZES[rng.choices((0, 1, 2), (3, 4, 3))[0] if tries < 10000 else 2]
+    w, d = rng.uniform(w0, w1), rng.uniform(d0, d1)
     a = 0.15 * nz(x, y, 1.5) + rng.uniform(-0.05, 0.05)
     X, Y = x / S, y / S
-    poly = rect(X, Y, w + rng.uniform(7.0, 12.0), d + rng.uniform(7.0, 12.0), a)
-    if any(math.hypot(px * S, py * S) > 1.44 for px, py in rect(X, Y, w, d, a)) or not free(poly):
+    poly = rect(X, Y, w + rng.uniform(4.0, 9.0), d + rng.uniform(4.0, 9.0), a)
+    if any(math.hypot(px * S, py * S) > 1.2 for px, py in rect(X, Y, w, d, a)) or not free(poly):
         continue
     if any(seg_dist(px * S, py * S, line) < 0.03 for px, py in poly for line in PATHS):
         continue
@@ -303,8 +317,21 @@ print('GEDI houses', len(COMPOUNDS), 'tries', tries)
 land.build()
 
 # ------------------------------------------------------------------ the forest round and among the ruins, the visitors
-wood(land, None, kind='broadleaf', size=0.055, density=0.9, cap=320, seed=21, gaps=0.35,
-     colours=('#3f6a2c', '#4b7532', '#355a27'), avoid=lambda x, y, r: in_court(x, y, r + 2.5 * S))
+def forest(x, y):                                          # whole canopy at the rim, patches closing in among the ruins
+    return 0.75 * sst(0.75, 1.1, math.hypot(x, y)) + 0.3 * nz(x, y, 2.2, 5.1) - 0.08
+
+
+def glade(x, y, r):
+    return (in_court(x, y, 0.3 * r + 0.5 * S) or any(math.hypot(x - cx, y - cy) < cr + 0.3 * r for cx, cy, cr in CLEAR)
+            or seg_dist(x, y, WALL) < 0.3 * r + 1.5 * S or any(seg_dist(x, y, line) < 0.03 for line in PATHS))
+
+
+wood(land, forest, kind='broadleaf', size=0.09, density=2.0, cap=460, seed=21, gaps=0.05,
+     colours=('#3f6a2c', '#4b7532', '#355a27'), avoid=glade)
+wood(land, lambda x, y: 4.0 * (math.hypot(x, y) - 1.2), kind='broadleaf', size=0.035, density=1.6, cap=260, seed=23, gaps=0.05,
+     colours=('#3a6229', '#456d2f', '#4f7834'), avoid=glade)          # the undergrowth right out to the rim
+grass_drifts(land, lambda x, y: 5.0 * (math.hypot(x, y) - 1.28), size=0.024, cap=300, seed=33,
+             colours=('#56702f', '#62783a', '#4b6a2c'), avoid=glade)
 SC = PL.people_scale(exaggerate=1.5)
 spots = []
 for line in PATHS:
@@ -313,7 +340,7 @@ for line in PATHS:
         t = rng.random()
         spots.append(((ax + (bx - ax) * t) / S + rng.uniform(-1.0, 1.0), (ay + (by - ay) * t) / S + rng.uniform(-1.0, 1.0)))
 spots += [(MX + rng.uniform(-10.0, 10.0), MY + rng.uniform(-5.0, 5.0)) for k in range(3)]
-spots += [(-0.1 / S + rng.uniform(-3.0, 3.0), -0.55 / S - 6.0) for k in range(2)]
+spots += [(-0.05 / S + rng.uniform(-3.0, 3.0), -0.5 / S - 6.0) for k in range(2)]
 K.people([(x, y, gz(x, y)) for x, y in spots], SC, seed=19)
 
 K.build({'coral': cavity(rubble('geCoral', '#c9c0ad', '#b3aa98', 0.45, 0.25, S, vary='#bdb4a1'), 0.02, 0.45),

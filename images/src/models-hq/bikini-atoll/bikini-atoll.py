@@ -147,7 +147,7 @@ M['baWater'] = water()
 M['baFloor'] = sea_floor()
 M['baSand'] = material('baSand', '#efe5cc', 0.9, vary='#e3d6b6', vary_scale=60, bump=0.4, bump_scale=300)
 M['baLitter'] = material('baLitter', '#8f8458', 0.95, vary='#7c7349', vary_scale=40, bump=0.6, bump_scale=400)
-M['baSide'] = material('baSide', '#8a6e48', 0.95, vary='#7d6342', vary_scale=20)
+M['baWaterCut'] = material('baWaterCut', '#84c0ba', 0.9, vary='#7cb8b3', vary_scale=20)     # the lagoon's colour, matte, where it wraps over the edge
 M['baFoam'] = material('baFoam', '#fbfdfd', 0.6)
 M['baWash'] = material('baWash', '#dff3f1', 0.5)
 M['baWash'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = 0.45
@@ -216,7 +216,8 @@ def seabed(x, y):
         h = max(h, -0.5 + 2.4 * smooth((q + 0.12) / 0.4) + 0.5 * smooth((q - 0.3) / 0.4))
     c = crater(x, y)
     h = h * (1.0 - c) + BED * c
-    return max(BED, h) * (1.0 - smooth((math.hypot(x, y) - PL.reach + 1.8) / 1.4))
+    f = smooth((math.hypot(x, y) - PL.reach + 1.8) / 1.4)
+    return max(BED, h) * (1.0 - f) - 0.05 * f                        # at the rim a hair under the water, never on its plane
 
 
 def deep(x, y):
@@ -236,13 +237,14 @@ def pick(z, nz, x, y):
     return 1 if islet(mx, my) < 0.28 else 2
 
 
-land = ground_tile(lambda x, y: seabed(x / S + PL.ox, y / S + PL.oy) * S, [M['baFloor'], M['baSand'], M['baLitter'], M['baSide']], pick, rings=300,
-                   segs=900, side=3)
+land = ground_tile(lambda x, y: seabed(x / S + PL.ox, y / S + PL.oy) * S, [M['baFloor'], M['baSand'], M['baLitter'], M['baWaterCut']], pick, rings=300,
+                   segs=900, side_as={0: 3})                          # under the water the edge wears the water's colour
 XY = [(v.co.x / S + PL.ox, v.co.y / S + PL.oy) for v in land.data.vertices]
 for attr, fn in (('deep', deep), ('reef', reef), ('lagoon', lambda x, y: smooth(-ring(x, y)[1] / 16.0))):
     land.data.attributes.new(attr, 'FLOAT', 'POINT').data.foreach_set('value', [fn(x, y) for x, y in XY])
 K = Kit(PL)
-K.clipped('water', [(1.6 * PL.reach * math.cos(2 * math.pi * k / 96), 1.6 * PL.reach * math.sin(2 * math.pi * k / 96)) for k in range(96)], BED - 0.2, 0.0)
+K.clipped('water', [(1.6 * PL.reach * math.cos(2 * math.pi * k / 96), 1.6 * PL.reach * math.sin(2 * math.pi * k / 96)) for k in range(96)], BED - 0.2, 0.0,
+          margin=0.0098)                                               # to the rounded edge, which wraps on over it matte
 
 # the surf breaking along the crest, broken where the crater has blown the reef away
 def surf_width(s, row, w):

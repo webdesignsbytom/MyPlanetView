@@ -495,13 +495,28 @@ const ON_PHOTO = 'absolute z-10 block h-auto';
  * 21's world, faint behind the whole top: across its middle, or (`top`) from its very top edge, under
  * the site's bar, out over the lab's frame's padding (the hero wrapper's in HeroLabPage.jsx)
  */
-function FaintWorld({ top = false }) {
+// The land's edges, the same width at any size (30 and 31: 24 Dec 2026, the user's wish, "a dark
+// outline around the map and one with a light but faded outline")
+const WORLD_EDGES = {
+  dark: 'stroke-(--atlas-deep) opacity-90',
+  light: 'stroke-ground-ink opacity-25',
+};
+
+// The land's fill: faintly lighter than the navy, or (32: 24 Dec 2026, the user's wish, "have the
+// countries a little darker. the light outline makes it a bit too bright") a shade darker than it
+const WORLD_FILLS = {
+  faint: 'fill-ground-ink opacity-[0.08]',
+  dark: 'fill-(--atlas-deep) opacity-40',
+};
+
+function FaintWorld({ top = false, edge = null, fill = 'faint' }) {
   const land = useMemo(() => worldByPastel().map(({ d }) => d).join(' '), []);
   const place = top ? '-inset-x-4 -top-10 sm:-inset-x-8 lg:-top-14' : 'inset-x-0 top-1/2 -translate-y-1/2';
   return (
     <div aria-hidden='true' className={`absolute aspect-[2000/840] ${place}`}>
       <svg viewBox={WORLD_VIEW_BOX} className='absolute inset-0 size-full'>
-        <path d={land} className='fill-ground-ink opacity-[0.08]' />
+        <path d={land} className={WORLD_FILLS[fill]} />
+        {edge ? <path d={land} vectorEffect='non-scaling-stroke' className={`fill-none stroke-[1.25] ${WORLD_EDGES[edge]}`} /> : null}
       </svg>
     </div>
   );
@@ -528,17 +543,18 @@ const TICKET_LOOKS = {
     small: 'text-(--cream-gold)',
   },
 };
-const TICKET_NOTCH = 'absolute left-[calc(6rem-0.5rem-1px)] size-4 rounded-full border border-atlas-gold-muted bg-(--atlas-night)';
+// The stub narrower on a phone, so the burgundy button fits beside it
+const TICKET_NOTCH = 'absolute left-[calc(4.5rem-0.5rem-1px)] sm:left-[calc(6rem-0.5rem-1px)] size-4 rounded-full border border-atlas-gold-muted bg-(--atlas-night)';
 const TICKET_TILTS = ['-rotate-1', 'rotate-1 sm:translate-x-4', '-rotate-[0.5deg]'];
 const TICKET_SMALL = 'text-2xs font-semibold uppercase tracking-xl';
 
 function SlimTicket({ stub, look, tilt = '', children }) {
   return (
-    <li className={`relative grid min-h-16 grid-cols-[6rem_minmax(0,1fr)] overflow-hidden rounded-xl border shadow-paper outline-1 outline-offset-[-5px] outline-dashed ${look.card} ${tilt}`}>
-      <span aria-hidden='true' className={`grid place-items-center border-r-2 border-dashed px-2 text-lg font-bold uppercase tracking-wider ${look.stub}`}>
+    <li className={`relative grid min-h-16 grid-cols-[4.5rem_minmax(0,1fr)] overflow-hidden rounded-xl border shadow-paper outline-1 outline-offset-[-5px] outline-dashed sm:grid-cols-[6rem_minmax(0,1fr)] ${look.card} ${tilt}`}>
+      <span aria-hidden='true' className={`grid place-items-center border-r-2 border-dashed px-1 text-base font-bold uppercase tracking-wide sm:px-2 sm:text-lg sm:tracking-wider ${look.stub}`}>
         {stub}
       </span>
-      <div className='grid content-center justify-items-start gap-1.5 px-4 py-3'>{children}</div>
+      <div className='grid content-center justify-items-start gap-1.5 px-3 py-3 sm:px-4'>{children}</div>
       <span aria-hidden='true' className={`${TICKET_NOTCH} -top-2`} />
       <span aria-hidden='true' className={`${TICKET_NOTCH} -bottom-2`} />
     </li>
@@ -573,7 +589,8 @@ function ButtonTickets({ look }) {
         <span className={`${TICKET_SMALL} ${look.small}`}>Economy class · free</span>
         <Link to={SIGN_UP_PAGE_URL} className='btn-atlas grid grid-flow-col items-center justify-center gap-2 whitespace-nowrap [--btn-size:1.15rem]'>
           {W.cta}
-          <FaArrowRight aria-hidden='true' className='text-sm' />
+          {/* No room for the arrow beside the stub on a phone */}
+          <FaArrowRight aria-hidden='true' className='text-sm max-sm:hidden' />
         </Link>
       </SlimTicket>
       <SlimTicket stub='Tour' look={look} tilt={TICKET_TILTS[1]}>
@@ -586,10 +603,10 @@ function ButtonTickets({ look }) {
   );
 }
 
-function CollageAtlasHero({ headingId, tickets = null, look = 'navy' }) {
+function CollageAtlasHero({ headingId, tickets = null, look = 'navy', edge = null, fill = 'faint' }) {
   return (
     <section aria-labelledby={headingId} className='relative grid grid-cols-[minmax(0,1fr)] items-center gap-12 py-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]'>
-      <FaintWorld top={Boolean(tickets)} />
+      <FaintWorld top={Boolean(tickets)} edge={edge} fill={fill} />
       <div className='relative grid'>
         {tickets === 'little' ? (
           <Words headingId={headingId} size='side' lede={false}>
@@ -921,6 +938,9 @@ const LAB_HEROES = {
   'collage-tickets': (props) => <CollageAtlasHero {...props} tickets='little' />,
   'collage-buttons': (props) => <CollageAtlasHero {...props} tickets='buttons' />,
   'collage-buttons-cream': (props) => <CollageAtlasHero {...props} tickets='buttons' look='cream' />,
+  'collage-tickets-dark-edge': (props) => <CollageAtlasHero {...props} tickets='little' edge='dark' />,
+  'collage-tickets-light-edge': (props) => <CollageAtlasHero {...props} tickets='little' edge='light' />,
+  'collage-tickets-dark-land': (props) => <CollageAtlasHero {...props} tickets='little' edge='light' fill='dark' />,
 };
 
 /**

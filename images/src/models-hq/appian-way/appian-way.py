@@ -53,7 +53,8 @@ def ground(mx, my):
     u = abs(mx - RX)
     field = 0.05 + 0.12 * math.sin(0.23 * mx + 0.6) * math.sin(0.19 * my + 1.3) * smooth((u - FOOT - 1.0) / 2.0)
     road = 0.18 + 0.1 * (1.0 - (u / LANE) ** 2) if u < LANE else 0.22
-    return field + (road - 0.05) * smooth((FOOT + 0.15 - u) / 0.3)
+    h = field + (road - 0.05) * smooth((FOOT + 0.15 - u) / 0.3)
+    return h * (1.0 - smooth((math.hypot(mx, my) - PL.reach + 3.5) / 2.9))     # eased to the turf's top before the rim
 
 
 patch_rnd = random.Random(31)

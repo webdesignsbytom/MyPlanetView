@@ -5,6 +5,9 @@
 # outrigger canoes drawn up on the sand. The village on its flat behind the beach: small houses with
 # painted walls and tin roofs (rust-red, green, blue-grey) along a dirt road, the white church with its
 # tower facing the sea; people. The water is cut clean and flat at the tile's edge.
+# PARKED (24 Dec 2026): the final (marquesas-islands-parked.png) failed review because the four spires read as smooth
+# cones at 160 px, even as slender pillars on green feet. For a later attempt: one long ridge from mountain(), with a
+# large radius whose crest gets towers and notches (Ua Pou's spires rise from a ridge), not four separate peaks.
 # Run: blender -b --factory-startup -P marquesas-islands.py -- marquesas-islands-1024.png 1024 marquesas-islands.blend 256
 import os, sys, random
 sys.dont_write_bytecode = True

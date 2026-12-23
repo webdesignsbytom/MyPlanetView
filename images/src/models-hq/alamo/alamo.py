@@ -106,7 +106,8 @@ def H(u, v):
         return 0.0
     z = 0.12 + 0.05 * nz(u * 0.15, v * 0.15, 1.3)
     a = acq_dist(u, v)
-    return z - 0.8 * (1.0 - min(1.0, max(0.0, (a - 0.45) / 0.35)))
+    z -= 0.8 * (1.0 - min(1.0, max(0.0, (a - 0.45) / 0.35)))
+    return z * (1.0 - sst(PL.reach - 3.5, PL.reach - 0.6, PL.r(*P2(u, v))))     # eased to the turf's top before the rim
 
 
 def kind(u, v):

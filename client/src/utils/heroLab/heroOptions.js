@@ -185,6 +185,28 @@ export const HERO_DESIGNS = Object.freeze([
     name: 'Blue collage, the buttons on cream tickets',
     about: '28 with the tickets in the cream the site’s cards take in dark mode.',
   },
+  // 24 Dec 2026, the user's words: "love 27 can i see with a dark outline around the map and one
+  // with a light but faded outline around the map"
+  {
+    id: 'collage-tickets-dark-edge',
+    navy: true,
+    name: '27, the faint map with a dark outline',
+    about: '27 with every country of the faint world map behind it edged in a dark navy line.',
+  },
+  {
+    id: 'collage-tickets-light-edge',
+    navy: true,
+    name: '27, the faint map with a light, faded outline',
+    about: '27 with every country of the faint world map behind it edged in a faded cream line.',
+  },
+  // 24 Dec 2026, the user's words: "love 31 but can we have the countries a little darker. the light
+  // outline makes it a bit too brigh. do a new one"
+  {
+    id: 'collage-tickets-dark-land',
+    navy: true,
+    name: '31, the countries a little darker',
+    about: '31 with the countries filled a shade darker than the navy, not lighter, under the same faded cream outline.',
+  },
 ]);
 
 // The navy the blue designs stand on, in light and dark mode alike (the hero lab's frame draws it,

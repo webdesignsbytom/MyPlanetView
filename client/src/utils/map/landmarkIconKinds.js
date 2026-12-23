@@ -190,6 +190,12 @@ const OVERRIDES = Object.freeze({
   'stevns-klint': 'island',
   'naval-port-of-karlskrona': 'castle',
   'st-kilda': 'island',
+  'heritage-of-mercury-idrija': 'castle',
+  kerkuane: 'ancient-ruins',
+  'sian-ka-an': 'pyramid',
+  'sulaiman-too': 'mountain',
+  tipasa: 'ancient-ruins',
+  'umm-el-jimal': 'ancient-ruins',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

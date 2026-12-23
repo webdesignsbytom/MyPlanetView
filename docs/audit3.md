@@ -21,7 +21,7 @@ A third full pass, a day after [audit 2](audit2.md), to check its fixes held and
 | B1 | High | Bugs | CI on `dev` fails: an e2e test uses the Lake District as its example of a model not yet remade, and it has been remade | Open |
 | B2 | Low | Bugs | Eight landmark model cards ended in the middle of a sentence | Fixed, with tests |
 | B3 | Low | Bugs | The Printful client asked again at once, not after a second, when Printful's "too many requests" named no wait | Fixed, with tests |
-| S1 | Low | Security | `npm audit` reports 25 issues (1 critical) in the client, all in build and test tools, none in the site | 7 fixed (the critical one too), with jsdom 31; 18 wait on the Lighthouse tool's major upgrade |
+| S1 | Low | Security | `npm audit` reports 25 issues (1 critical) in the client, all in build and test tools, none in the site | All 25 fixed, with the jsdom 31 and Lighthouse CLI 0.18 upgrades; 2 moderate ones published since, in a build tool, wait on your word |
 | D1 | Low | Accessibility | Links that open a new tab don't all say so to screen readers | Fixed, with tests and a house-rules check |
 | T1 | — | Tests | Ten parts had no test of their own: the Printful and Stream clients, three API routes, four client parts and the facts tool's sentence rule | Tests added |
 
@@ -88,8 +88,9 @@ A third full pass, a day after [audit 2](audit2.md), to check its fixes held and
   - jsdom 31 writes styles back as a browser does (`16 / 9`, `minmax(0px, 1fr)`, `translate(72px)`, `center top`, a scale to six figures, `path("…")`): eight tests now expect that.
   - It calls a span inline, as a browser does, and the tests' name library then drops a space that starts or ends a hidden span ("Createyour first adventure"). A browser keeps it, so the site is unchanged; four lookups in the bucket list's tests take the name with or without that space.
   - It has no `AnimationEvent`, and its style now knows `WebkitAnimation`, so React listened for `webkitAnimationEnd` and a test's `animationend` went unheard. Vitest 4 also can't read a jsdom 31 file's bytes, so `URL.createObjectURL` threw on a picked photo. `client/tests/unit/jsdomGaps.js` (loaded first by `setup.js`) gives the tests both, as a browser has them; the second switches itself off once Vitest reads jsdom's files itself. Tested in `jsdomGaps.test.jsx`.
-- **Left:** one major upgrade, `@lhci/cli` 0.18, which clears the Lighthouse chain (`basic-ftp`, `extract-zip`, `tmp`, `uuid`, `zod`).
-- **Question:** take it, and when? It's on [todo.md](todo.md) under your decisions.
+- **Fixed last (24 Dec 2026, at your word):** `@lhci/cli` 0.15.1 → 0.18.0 (Lighthouse 12 → 13.9.0), which clears the Lighthouse chain (`basic-ftp`, `extract-zip`, `tmp`, `uuid`, `zod`). `lighthouserc.cjs` needed no change: it asserts only the four category scores, which Lighthouse 13 keeps. Checked with `lhci healthcheck` and one run of the about page on the mock dev server with the site's own assertions.
+- **Left:** 2 moderate issues published since the audit, both one advisory in `postcss-selector-parser` (slow parsing of a crafted CSS selector; fixed in 6.1.6). It comes in through `@tailwindcss/typography`, whose newest release (0.5.20) pins the parser at exactly 6.0.10, so `npm audit fix` can only offer to downgrade the plugin. It runs at build time on the site's own CSS only, so nothing a visitor sends ever reaches it. An npm `overrides` entry could lift the parser to 6.1.6 under the plugin.
+- **Question:** add that override, or leave it until the plugin moves? It's on [todo.md](todo.md) under your decisions.
 
 ---
 
