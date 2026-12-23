@@ -29,6 +29,10 @@ def ang_in(a, a0, a1):
     return a0 < a < a1
 
 
+def in_square(d, a):
+    return ang_in(a, SQ_A0, SQ_A1) and LANE0 - 2.0 < d < 46.0
+
+
 def polar(x, y):
     """A tile point as (metres from the keep, angle)."""
     u, v = x / S - TX, y / S - TY
@@ -52,14 +56,11 @@ class Site:
     def shape(self, x, y, z):
         return z
 
-    def square(self, d, a):
-        return ang_in(a, SQ_A0, SQ_A1) and LANE0 - 2.0 < d < 46.0
-
     def pick(self, z, nzv, x, y):
         if math.hypot(x, y) > RIM_IN:
             return None
         d, a = polar(x, y)
-        if self.square(d, a):
+        if in_square(d, a):
             return self.pave
         if LANE0 < d < LANE1 + 0.8 * mnoise.noise(Vector((x * 12.0, y * 12.0, 1.0))):
             return self.cobble
@@ -68,7 +69,7 @@ class Site:
     def clear(self, x, y, r):
         d, a = polar(x, y)
         m = r / S + 1.0
-        if self.square(d, a) or LANE0 - m < d < LANE1 + m:
+        if in_square(d, a) or LANE0 - m < d < LANE1 + m:
             return False
         return d > 18.0 + m
 
@@ -216,7 +217,7 @@ print('HOUSES', len(HOUSES))
 # ------------------------------------------------------------------ trees in clumps on the motte's slopes and behind the houses
 def clumps(x, y):
     d, a = polar(x, y)
-    if Site.square(None, d, a) or d < MOTTE_TOP - 1.0:
+    if in_square(d, a) or d < MOTTE_TOP - 1.0:
         return -1.0
     return (mnoise.noise(Vector((x * 1.8, y * 1.8, 2.7))) + 0.15) * 7.0
 

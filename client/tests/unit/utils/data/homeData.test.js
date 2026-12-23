@@ -7,6 +7,7 @@ import {
   homeFeatures,
   homeFree,
   homeHero,
+  homeHeroTickets,
   homeIntroduction,
   homeKeepsakes,
   homeMembers,
@@ -19,7 +20,7 @@ import { GROUP_TYPES } from '@/utils/map/saveMapSetup';
 import { CUSTOM_CM_MAX } from '@/utils/poster/drawMapPoster';
 import { FREE_MAPS, PLANS } from '@/utils/constants/plans';
 import { TRIAL_DAYS } from '@/utils/plans/trials';
-import { CompanyName } from '@/utils/constants/constants';
+import { CompanyName, CompanyTagLine } from '@/utils/constants/constants';
 import { HOME_SHOT_KEYS } from '@/utils/home/homeShots';
 import { POINT_ICONS } from '@/utils/home/homeIcons';
 
@@ -30,6 +31,7 @@ const rows = [...homeFeatures, homeKeepsakes];
 // Every word the page shows, for the copy rules
 const allWords = [
   ...Object.values(homeHero),
+  ...homeHeroTickets.flatMap((ticket) => [ticket.stub, ticket.line, ticket.small]),
   homeIntroduction.kicker,
   homeIntroduction.title,
   ...homeIntroduction.paragraphs,
@@ -95,6 +97,18 @@ describe('the home page’s words', () => {
     expect(`${homeHero.titleTop} ${homeHero.titleMain} ${homeHero.titleBottom}`).toBe('Your travel Photo Album on your own world map');
     expect(homeHero.cta).toBe('Start Your Free Map');
     expect(homeIntroduction.paragraphs[0]).toContain(CompanyName);
+  });
+
+  // 24 Dec 2026, the user's pick from the hero lab (design 32): the site's tag line under the h1,
+  // and what it does on three tickets, each a claim the page makes again below
+  it('gives the tag line, and the three tickets claims the page backs up', () => {
+    expect(homeHero.tagline).toBe(CompanyTagLine);
+    expect(homeHeroTickets.map((ticket) => ticket.stub)).toEqual(['Sort', 'Share', 'Free']);
+    const rest = allWords.filter((words) => !homeHeroTickets.some((ticket) => [ticket.line, ticket.small].includes(words))).join('\n');
+    expect(homeFeatures.find((row) => row.id === 'album').points.map((point) => point.text)).toContain('Search by place, landmark or tag');
+    expect(rest).toContain('Invite people by email, or send a link');
+    expect(rest).toContain('free for as long as you like');
+    expect(rest).toContain('No card, nothing to install');
   });
 
   // The user's wish: "we need to stress that all these images are private. we dont use them in

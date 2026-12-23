@@ -196,6 +196,13 @@ const OVERRIDES = Object.freeze({
   'sulaiman-too': 'mountain',
   tipasa: 'ancient-ruins',
   'umm-el-jimal': 'ancient-ruins',
+  'al-ahsa-oasis': 'castle',
+  'birka-and-hovgarden': 'ancient-ruins',
+  'danube-delta': 'wildlife',
+  'ischigualasto-talampaya': 'desert',
+  'jesuit-block-and-estancias-of-cordoba': 'cathedral',
+  'khinalig-and-the-koc-yolu-route': 'old-town',
+  sebastia: 'ancient-ruins',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */
