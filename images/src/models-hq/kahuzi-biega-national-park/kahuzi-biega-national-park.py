@@ -115,7 +115,7 @@ def bamboo(x0, y0):
         a, d = rng.uniform(0.0, 2 * math.pi), rng.uniform(0.0, 0.6)
         bx, by = x0 + d * math.cos(a), y0 + d * math.sin(a)
         h = rng.uniform(3.6, 4.8)
-        tx, ty = bx + 0.35 * h * 0.25 * math.cos(a), by + 0.35 * h * 0.25 * math.sin(a)
+        tx, ty = bx + 0.09 * h * math.cos(a), by + 0.09 * h * math.sin(a)
         limb(part(CULM), (bx, by, z0 - 0.2), (tx, ty, z0 + h), 0.06, 0.03, 6)
         plumes.append((PL.p(0.5 * (bx + tx), 0.5 * (by + ty), z0 + 0.72 * h), rng.uniform(0.55, 0.75) * S, 1.6))
         plumes.append((PL.p(tx, ty, z0 + 0.92 * h), rng.uniform(0.45, 0.6) * S, 1.4))

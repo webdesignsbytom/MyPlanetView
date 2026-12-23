@@ -125,8 +125,8 @@ for k, (x, y, h) in enumerate(((4.0, 6.0, 27.0), (-5.0, 10.0, 22.0), (12.0, 13.0
     x, y = x + rng.uniform(-1.5, 1.5), y + rng.uniform(-1.5, 1.5)
     r0 = 2.2 + 0.16 * h + rng.uniform(-0.4, 0.4)
     pinnacle(f'pinnacle{k}', x, y, gz(x, y) + h, r0, 31 + 7 * k)
-    SPIRES.append((x, y, 1.1 * r0))
-    land.occupy(x * S, y * S, 0.9 * r0 * S)
+    SPIRES.append((x, y, 1.25 * r0))
+    land.occupy(x * S, y * S, 1.1 * r0 * S)
 
 # ------------------------------------------------------------------ the viewing deck on its knoll, the ladders up to it
 DX, DY = DECK

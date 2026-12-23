@@ -161,16 +161,20 @@ def arch(a, b, h, thick, seed):
     px, py = -uy, ux
     n, m = 18, 34
     za, zb = G + land.ground(ax, ay, 0.05) - 0.03, G + land.ground(bx, by, 0.05) - 0.03
+    def cz(t):
+        return za + (zb - za) * t + h * max(0.0, math.sin(math.pi * t)) ** 0.7
+
     rows = []
     for i in range(m + 1):
         t = i / m
         cxx, cyy = ax + (bx - ax) * t, ay + (by - ay) * t
-        zc = za + (zb - za) * t + h * math.sin(math.pi * t) ** 0.7
+        zc = cz(t)
         w = thick * (1.35 - 0.55 * math.sin(math.pi * t)) * (1.0 + 0.12 * nz(t * 6.0, seed, 0.3))
         dep = thick * (1.7 - 0.6 * math.sin(math.pi * t))
-        tx, tz = math.cos(math.pi * t) * (math.pi * 0.5), 1.0                     # the band's tangent in its plane
-        norm = math.hypot(tx * h, L)
-        nxx, nzz = -tz * L / norm, tx * h / norm
+        t0, t1 = max(0.0, t - 0.01), min(1.0, t + 0.01)
+        dz = (cz(t1) - cz(t0)) / (t1 - t0)
+        norm = math.hypot(dz, L)
+        nxx, nzz = -dz / norm, L / norm               # the band's normal in its own plane
         row = []
         for k in range(n):
             ph = 2 * math.pi * k / n
@@ -256,7 +260,7 @@ ACA = material('taAcacia', '#6d7a3c', 0.85, vary='#5f6c34', vary_scale=150.0, bu
 crowns, acacias = [], []
 for x, y, hh in ((-0.62, -0.46, 0.2), (0.34, -0.44, 0.16)):
     z = G + land.ground(x, y, 0.02)
-    tube('taCypTrunk', TRUNK, [(x, y, z - 0.01), (x + 0.01, y, z + hh * 0.45), (x - 0.005, y + 0.01, z + hh * 0.8)], 0.012, segs=8)
+    tube('taCypTrunk', TRUNK, [(x, y, z - 0.01), (x + 0.01, y, z + hh * 0.45), (x - 0.005, y + 0.01, z + hh * 0.8)], 0.012)
     for k in range(9):                            # a broad gnarled crown in lumps, never a cone
         t = k / 8
         a = rng.uniform(0, 6.28)
@@ -266,7 +270,7 @@ for x, y in ((-1.25, -0.22), (0.95, -0.95), (-0.15, -0.98), (1.2, 0.35)):
     if avoid(x, y, 0.06) or oued_d(x, y) < 0.06:
         continue
     z = G + land.ground(x, y, 0.02)
-    tube('taAcTrunk', TRUNK, [(x, y, z - 0.01), (x + 0.012, y + 0.006, z + 0.06)], 0.007, segs=6)
+    tube('taAcTrunk', TRUNK, [(x, y, z - 0.01), (x + 0.012, y + 0.006, z + 0.06)], 0.007)
     for k in range(5):
         a = 2 * math.pi * k / 5 + rng.uniform(-0.3, 0.3)
         acacias.append((Vector((x + 0.035 * math.cos(a), y + 0.035 * math.sin(a), z + 0.075)), 0.035, 0.35))

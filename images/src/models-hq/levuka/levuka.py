@@ -340,7 +340,7 @@ for k, (x, y) in enumerate(palms):
 SC = PL.people_scale(exaggerate=1.5)
 spots = [(rng.uniform(-95, 95), rng.uniform(FRONT - 2.6, ROAD[1] - 0.5), 0.0) for k in range(16)]
 spots += [(rng.uniform(-95, 95), rng.uniform(ROAD[0] + 1.0, SHORE + 3.0), 0.0) for k in range(6)]
-spots += [(WX + rng.uniform(-2.5, 2.5), rng.uniform(-92.0, -55.0), 0.8) for k in range(5)]
+spots += [(WX + rng.uniform(-2.5, 2.5), rng.uniform(-78.0, -53.0), 0.8) for k in range(5)]
 spots += [(STEPS_X + rng.uniform(-1.0, 1.0), y_, ground(STEPS_X, y_) + 0.18) for y_ in (2.0, 14.0, 31.0)]
 spots = [p for p in spots if not any(x0 - 0.3 < p[0] < x1 + 0.3 and FRONT - 3.1 < p[1] < FRONT - 2.7 for x0, x1 in SHOPS)]
 K.people(spots, SC, seed=11)
