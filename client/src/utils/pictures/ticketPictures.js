@@ -11,6 +11,7 @@ import { drawPictureCover, VIDEO_LAYOUT } from '@/utils/travelVideos/videoDrawin
 import { panAndZoom } from '@/utils/travelVideos/drawSlideshow';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
+import { COMPARE_COLOURS } from '@/utils/constants/brandColours';
 import { LANDMARK_ICON_FILES } from '@/utils/map/landmarkIconFiles';
 import { landmarkIconKind } from '@/utils/map/landmarkIconKinds';
 
@@ -701,10 +702,11 @@ export async function drawTicketPassport(look, at, passport) {
 
 // ── The compare map (1,600 × 800) ────────────────────────────────────────────
 
-// Both people's places in the ticket's gold, one person's in blue, the other's in green
-const COMPARE = { both: '#d6a640', onlyA: '#5b8fd0', onlyB: '#6fae8f' };
-
-/** Two maps' places on a landscape ticket, the key on its stub. */
+/**
+ * Two maps' places on a landscape ticket (ComparePage: compareMaps' groups, the two maps' names),
+ * both people's in the ticket's gold, one person's in blue, the other's in green (COMPARE_COLOURS),
+ * the key on its stub. -> a PNG blob
+ */
 export async function drawTicketCompare(look, { both, onlyA, onlyB, nameA, nameB }) {
   await ready();
   const W = 1600;
@@ -728,9 +730,9 @@ export async function drawTicketCompare(look, { both, onlyA, onlyB, nameA, nameB
   const land = c.cream ? '#ffffff' : '#efe6cf';
   const edge = c.cream ? '#16406e' : '#0a2240';
   const colours = {};
-  for (const code of both) colours[code] = COMPARE.both;
-  for (const code of onlyA) colours[code] = COMPARE.onlyA;
-  for (const code of onlyB) colours[code] = COMPARE.onlyB;
+  for (const code of both) colours[code] = COMPARE_COLOURS.both;
+  for (const code of onlyA) colours[code] = COMPARE_COLOURS.onlyA;
+  for (const code of onlyB) colours[code] = COMPARE_COLOURS.onlyB;
   const palette = { ...CARD_MAP_LOOK.palette, land, landEdge: edge, ice: land, iceEdge: edge, brown: edge };
   drawMap(ctx, { box, highlight: new Set(Object.keys(colours)), splitUk: false, colours, withAntarctica: false, view, detail: null, palette, seaPainter: () => {}, radius: 0, edgeWidth: 1.1, frameWidth: 0 });
   // The key on the stub
@@ -741,9 +743,9 @@ export async function drawTicketCompare(look, { both, onlyA, onlyB, nameA, nameB
     ky = y + 120;
   }
   const rows = [
-    [COMPARE.both, both.length, 'Both of you'],
-    [COMPARE.onlyA, onlyA.length, `Only ${nameA}`],
-    [COMPARE.onlyB, onlyB.length, `Only ${nameB}`],
+    [COMPARE_COLOURS.both, both.length, 'Both of you'],
+    [COMPARE_COLOURS.onlyA, onlyA.length, `Only ${nameA}`],
+    [COMPARE_COLOURS.onlyB, onlyB.length, `Only ${nameB}`],
   ];
   const step = (y + h - 150 - ky) / rows.length;
   rows.forEach(([colour, count, label], i) => {

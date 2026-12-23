@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import RecapStories from '@/components/recap/RecapStories';
 import { drawRecapStories } from '@/utils/recap/recapStories';
 import { canShareImageSet, downloadImages, shareImageSet } from '@/utils/shareCard/shareImage';
+import { TICKET_LOOK_KEY } from '@/utils/pictures/ticketLookChoice';
 
 // "Your year as stories" (10 Dec 2026, job 7): the drawing is recapStories' own test's; here it
 // hands back three pictures
@@ -23,6 +24,7 @@ const shown = () =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  window.localStorage.removeItem(TICKET_LOOK_KEY);
   drawRecapStories.mockResolvedValue(STORIES);
   canShareImageSet.mockReturnValue(false);
   shareImageSet.mockResolvedValue(true);
@@ -43,7 +45,9 @@ describe('RecapStories', () => {
     expect(section().getAttribute('data-recap-stories')).toBe('idle');
     const heading = screen.getByText('Your year as stories');
     expect(section().getAttribute('aria-labelledby')).toBe(heading.id);
-    expect(section().textContent).toContain('never your photos');
+    // 24 Dec 2026, the user's decision: the photos' story shows three of the year's photos
+    expect(section().textContent).toContain('three of your year’s photos');
+    expect(section().textContent).not.toContain('never your photos');
     expect(screen.getByText('Make my stories')).toBeTruthy();
     expect(drawRecapStories).not.toHaveBeenCalled();
   });
@@ -61,7 +65,7 @@ describe('RecapStories', () => {
     expect(section().getAttribute('data-recap-stories')).toBe('making');
     expect(screen.getByText('Making your stories…').className).toBe('sr-only');
     await shown();
-    expect(drawRecapStories).toHaveBeenCalledWith(OPTIONS);
+    expect(drawRecapStories).toHaveBeenCalledWith({ ...OPTIONS, look: 'navy' });
     const list = screen.getByLabelText('Your stories');
     const pictures = [...list.querySelectorAll('img')];
     expect(pictures.map((img) => img.getAttribute('data-recap-story'))).toEqual(['cover', 'photos', 'share']);
@@ -120,5 +124,31 @@ describe('RecapStories', () => {
     await shown();
     unmount();
     expect(URL.revokeObjectURL.mock.calls.map(([url]) => url)).toEqual(['blob:story-1', 'blob:story-2', 'blob:story-3']);
+  });
+
+  // 24 Dec 2026, the user's wish: each picture on the ticket people pick, remembered
+  it('offers the three tickets, Navy first, and draws the stories on the one chosen', async () => {
+    render(<RecapStories options={OPTIONS} />);
+    const choice = section().querySelector('[data-ticket-look-choice]');
+    expect([...choice.querySelectorAll('[data-ticket-look-option]')].map((o) => o.textContent)).toEqual(['Navy', 'Cream', 'Admit one']);
+    expect(screen.getByLabelText('Navy').checked).toBe(true);
+    fireEvent.click(screen.getByLabelText('Cream'));
+    fireEvent.click(screen.getByText('Make my stories'));
+    await shown();
+    expect(drawRecapStories).toHaveBeenLastCalledWith({ ...OPTIONS, look: 'cream' });
+    expect(JSON.parse(window.localStorage.getItem(TICKET_LOOK_KEY))).toEqual({ stories: 'cream' });
+  });
+
+  it('draws them again on a new ticket once they’re made, and starts on the ticket kept', async () => {
+    window.localStorage.setItem(TICKET_LOOK_KEY, JSON.stringify({ stories: 'window' }));
+    render(<RecapStories options={OPTIONS} />);
+    expect(screen.getByLabelText('Admit one').checked).toBe(true);
+    fireEvent.click(screen.getByText('Make my stories'));
+    await shown();
+    expect(drawRecapStories).toHaveBeenLastCalledWith({ ...OPTIONS, look: 'window' });
+    fireEvent.click(screen.getByLabelText('Navy'));
+    await waitFor(() => expect(drawRecapStories).toHaveBeenLastCalledWith({ ...OPTIONS, look: 'navy' }));
+    await shown();
+    expect(drawRecapStories).toHaveBeenCalledTimes(2);
   });
 });

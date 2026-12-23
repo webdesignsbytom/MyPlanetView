@@ -2,7 +2,8 @@
 // 2026, the user's wish: "ship them to the live side replacing the old ones"), drawn against a
 // stand-in canvas
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ticketDesktopWallpaperCanvas, ticketMapOf, ticketMapPictureCanvas, ticketPhoneWallpaperCanvas, ticketPosterCanvas } from '@/utils/pictures/ticketPictures';
+import { drawTicketCompare, ticketDesktopWallpaperCanvas, ticketMapOf, ticketMapPictureCanvas, ticketPhoneWallpaperCanvas, ticketPosterCanvas } from '@/utils/pictures/ticketPictures';
+import { COMPARE_COLOURS } from '@/utils/constants/brandColours';
 import { mapStyleById } from '@/utils/shareCard/ticketCards';
 import { FakePath2D, fakeContext, textsDrawn } from '../shareCard/fakeCanvas';
 
@@ -15,6 +16,7 @@ beforeEach(() => {
     contexts.push(ctx);
     return ctx;
   });
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback, type) => callback(new Blob(['png'], { type })));
 });
 
 const POSTER = { title: 'Our travels', subtitle: '3 countries', stats: { countries: 3, continents: 2, countriesInWorld: 228 }, highlight: ['FR', 'JP', 'GB'], splitUk: false };
@@ -93,5 +95,17 @@ describe('the wallpapers', () => {
     expect(texts(desktop)).not.toContain('France');
     const poster = await ticketMapPictureCanvas({ look: 'navy', map: MAP, width: 1414, height: 1000, names: true });
     expect(texts(poster)).toContain('France');
+  });
+});
+
+describe('the compare map', () => {
+  it('colours both people’s places gold, one’s own blue and the other’s green, the maps named on the key', async () => {
+    const blob = await drawTicketCompare('window', { both: ['FR'], onlyA: ['JP'], onlyB: ['BR'], nameA: 'Our map', nameB: 'Jo’s map' });
+    expect(blob.type).toBe('image/png');
+    const [ctx] = contexts;
+    expect([ctx.canvas.width, ctx.canvas.height]).toEqual([1600, 800]);
+    expect(textsDrawn(ctx)).toEqual(expect.arrayContaining(['OUR MAPS TOGETHER', 'ADMIT TWO', 'BOTH OF YOU', 'ONLY OUR MAP', 'ONLY JO’S MAP']));
+    const fills = new Set(ctx.calls.filter((c) => c.name === 'fill').map((c) => c.fillStyle));
+    for (const colour of Object.values(COMPARE_COLOURS)) expect(fills.has(colour), colour).toBe(true);
   });
 });

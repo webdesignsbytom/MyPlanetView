@@ -162,13 +162,13 @@ export const POSTCARD_TICKET_SWATCHES = Object.freeze({
   'ticket-admit': Object.freeze({ paper: '#7d1f17', edge: '#c9a35c', lettering: '#e6c36f' }),
 });
 
-// Comparing two maps (utils/compare/drawCompareMap.js; 22 Nov 2026): the countries on both,
-// only on the first, only on the second, on the share card's sea and land. Three hues told
-// apart without colour vision too (purple, amber, teal), and the page lists each group in words.
+// Comparing two maps (22 Nov 2026; on its ticket since 24 Dec 2026, utils/pictures/ticketPictures.js):
+// the countries on both in the ticket's gold, only on the first in blue, only on the second in
+// green, and the page's key in the same; the page lists each group in words too.
 export const COMPARE_COLOURS = Object.freeze({
-  both: '#7b2d8b',
-  onlyA: '#f0a830',
-  onlyB: '#2a9d8f',
+  both: '#d6a640',
+  onlyA: '#5b8fd0',
+  onlyB: '#6fae8f',
 });
 
 // The travel videos (utils/travelVideos/; 10 Dec 2026, job 8), fixed as the share card's are:

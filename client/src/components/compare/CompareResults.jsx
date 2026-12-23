@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 // Components
 import PaperCard from '@/components/common/PaperCard';
+import TicketLookChoice from '@/components/pictures/TicketLookChoice';
 // Utils
 import { compareMaps } from '@/utils/compare/compareMaps';
-import { drawCompareMap } from '@/utils/compare/drawCompareMap';
+import { drawTicketCompare } from '@/utils/pictures/ticketPictures';
+import { keepTicketLook, keptTicketLook } from '@/utils/pictures/ticketLookChoice';
 import { COMPARE_COLOURS } from '@/utils/constants/brandColours';
 import { countryName } from '@/utils/map/countries';
 
@@ -31,18 +33,24 @@ function Group({ id, swatch, title, codes, empty }) {
 
 /**
  * Two maps side by side (ComparePage): the world with the countries on both, only on the
- * first and only on the second coloured in, then each group in words, and the countries both
- * want to go to. `a` and `b` are `{ label, visits }`.
+ * first and only on the second coloured in, on the ticket chosen under it (Navy, Cream or Admit
+ * one, remembered: 24 Dec 2026, the user's wish), then each group in words, and the countries
+ * both want to go to. `a` and `b` are `{ label, visits }`.
  */
 function CompareResults({ a, b }) {
   const groups = compareMaps(a.visits, b.visits);
   const [picture, setPicture] = useState('');
-  const key = `${groups.both.join()}|${groups.onlyA.join()}|${groups.onlyB.join()}`;
+  const [look, setLook] = useState(() => keptTicketLook('compare'));
+  const key = `${groups.both.join()}|${groups.onlyA.join()}|${groups.onlyB.join()}|${a.label}|${b.label}|${look}`;
+  const chooseLook = (next) => {
+    setLook(next);
+    keepTicketLook('compare', next);
+  };
 
   useEffect(() => {
     let cancelled = false;
     let url = '';
-    drawCompareMap(groups)
+    drawTicketCompare(look, { ...groups, nameA: a.label, nameB: b.label })
       .then((blob) => {
         if (cancelled) return;
         url = URL.createObjectURL(blob);
@@ -53,7 +61,7 @@ function CompareResults({ a, b }) {
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
     };
-    // Drawn again only when the groups change
+    // Drawn again only when the groups, the names or the ticket change
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
@@ -68,10 +76,11 @@ function CompareResults({ a, b }) {
           <img
             src={picture}
             alt={`The world: ${countWord(groups.both.length)} on both maps, ${countWord(groups.onlyA.length)} only on ${a.label}, ${countWord(groups.onlyB.length)} only on ${b.label}.`}
-            className='w-full border-2 border-poster-brown'
+            className='w-full'
             data-compare-picture
           />
         ) : null}
+        <TicketLookChoice value={look} onChange={chooseLook} className='max-w-sm' />
         <Group id='compare-both' swatch={COMPARE_COLOURS.both} title='Both' codes={groups.both} empty='None yet: somewhere to go together?' />
         <Group id='compare-only-a' swatch={COMPARE_COLOURS.onlyA} title={`Only ${a.label}`} codes={groups.onlyA} empty='None.' />
         <Group id='compare-only-b' swatch={COMPARE_COLOURS.onlyB} title={`Only ${b.label}`} codes={groups.onlyB} empty='None.' />
