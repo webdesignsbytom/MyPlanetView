@@ -120,6 +120,7 @@ def bell(x, y, z, name):
 # ------------------------------------------------------------------ the aqueduct: piers, arches, deck, parapets
 for x in PIERS:
     z0 = low(x - PW / 2 - 0.3, YA - T / 2 - 0.3, x + PW / 2 + 0.3, YA + T / 2 + 0.3) - 0.6
+    K.box('stone', x - PW / 2, YA - T / 2, x + PW / 2, YA + T / 2, ZS - 0.5, ZD + 0.3)   # the pier's head, up into the deck
     if z0 >= ZS - 0.05:
         continue
     K.box('stone', x - PW / 2, YA - T / 2, x + PW / 2, YA + T / 2, z0, ZS)

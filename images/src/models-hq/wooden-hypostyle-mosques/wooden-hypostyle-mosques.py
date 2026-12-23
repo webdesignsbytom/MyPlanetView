@@ -61,20 +61,31 @@ def in_box(x, y, b, g=0.0):
 
 
 # ------------------------------------------------------------------ the old town's houses: tight clusters beside and behind the hall, lanes between
-CLUSTERS = [(-32.0, -19.5, -9.0, 22.0), (20.5, 32.0, -3.0, 22.0), (-13.0, 13.0, 23.5, 33.0)]   # (x0, x1, y0, y1): left of the hall, right, behind
 HOUSES = []
-for cx0, cx1, cy0, cy1 in CLUSTERS:
-    y = cy0
-    while y < cy1 - 5.0:
-        d = rng.uniform(6.0, 7.5)
-        x = cx0 + rng.uniform(0.0, 1.0)
-        while x < cx1 - 4.5:
-            w = rng.uniform(6.0, 8.0)
-            hx0, hx1, hy0, hy1 = x, min(x + w, cx1), y + rng.uniform(0.0, 0.6), y + d
-            if hx1 - hx0 > 4.5 and max(PL.r(px, py) for px in (hx0, hx1) for py in (hy0, hy1)) < PL.reach - 3.0:
-                HOUSES.append((hx0, hx1, hy0, hy1))
-            x += w + rng.uniform(1.6, 2.4)                                          # a lane
-        y += d + rng.uniform(1.8, 2.6)
+
+
+def cluster(edge, axis, sense, lo, hi):
+    """Rows of houses packed out from the hall's side (edge, on x or y) towards the rim, lanes between, while they fit inside it."""
+    a = lo
+    while a < hi - 4.5:
+        span = rng.uniform(6.0, 7.5)
+        b = edge
+        while True:
+            depth = rng.uniform(6.0, 8.0)
+            b0, b1 = (b, b + sense * depth)
+            u0, u1 = min(b0, b1), max(b0, b1)
+            v0, v1 = a + rng.uniform(0.0, 0.5), min(a + span, hi)
+            box = (u0, u1, v0, v1) if axis == 'x' else (v0, v1, u0, u1)
+            if max(PL.r(px, py) for px in box[:2] for py in box[2:]) > PL.reach - 3.0:
+                break
+            HOUSES.append(box)
+            b = b1 + sense * rng.uniform(1.6, 2.2)                                   # a lane
+        a += span + rng.uniform(1.6, 2.2)
+
+
+cluster(X0 - 4.4, 'x', -1.0, -9.0, 20.0)                                           # left of the hall
+cluster(X1 + 5.5, 'x', 1.0, -3.0, 20.0)                                            # right of it, behind the minaret
+cluster(Y1 + 3.5, 'y', 1.0, -14.0, 14.0)                                           # behind it
 
 # ------------------------------------------------------------------ the ground: cobbled lanes, the paved square fraying into them, the hall's apron
 
@@ -189,7 +200,7 @@ for k, (x0, x1, y0, y1) in enumerate(HOUSES):
 
 # ------------------------------------------------------------------ plane trees on the square, people
 CROWNS = []
-for k, (x, y) in enumerate(((-18.0, -23.0), (24.0, -14.0), (-25.5, -14.5))):      # three clumps of plane trees, clear of the portal and the minaret
+for k, (x, y) in enumerate(((24.0, -14.0), (-25.5, -14.5))):                       # two clumps of plane trees, beside the facade, clear of it and the minaret
     for j in range(4):
         tx, ty = x + rng.uniform(-3.2, 3.2), y + rng.uniform(-3.2, 3.2)
         if PL.r(tx, ty) + 3.0 > PL.reach - 1.0 or in_box(tx, ty, PLAZA, -1.0):
