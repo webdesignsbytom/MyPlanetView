@@ -34,13 +34,13 @@ const TICKET_TILTS = ['-rotate-1', 'rotate-1 sm:translate-x-4', '-rotate-[0.5deg
 function HeroTicket({ ticket, tilt }) {
   return (
     <li
-      className={`relative grid min-h-16 grid-cols-[4.5rem_minmax(0,1fr)] overflow-hidden rounded-xl border border-atlas-gold-muted bg-linear-to-b from-(--atlas-raised) to-(--atlas-deep) text-atlas-cream shadow-paper outline-1 outline-offset-[-5px] outline-dashed outline-atlas-gold-muted/70 sm:grid-cols-[6rem_minmax(0,1fr)] ${tilt}`}
+      className={`relative grid min-h-16 lg:min-h-0 grid-cols-[4.5rem_minmax(0,1fr)] overflow-hidden rounded-xl border border-atlas-gold-muted bg-linear-to-b from-(--atlas-raised) to-(--atlas-deep) text-atlas-cream shadow-paper outline-1 outline-offset-[-5px] outline-dashed outline-atlas-gold-muted/70 sm:grid-cols-[6rem_minmax(0,1fr)] ${tilt}`}
       data-home-ticket={ticket.id}
     >
       <span aria-hidden='true' className='grid place-items-center border-r-2 border-dashed border-atlas-gold-muted/80 bg-linear-to-b from-(--atlas-raised) to-transparent px-1 text-base font-bold uppercase tracking-wide text-atlas-gold sm:px-2 sm:text-lg sm:tracking-wider'>
         {ticket.stub}
       </span>
-      <span className='grid content-center gap-1.5 px-3 py-3 sm:px-4'>
+      <span className='grid content-center gap-1.5 px-3 py-3 sm:px-4 lg:py-[min(0.75rem,1.2svh)]'>
         <span className='font-bold leading-snug text-atlas-title'>{ticket.line}</span>
         <span className='text-2xs font-semibold uppercase tracking-xl text-atlas-gold'>
           {/* "Every photo on its country and trip, search by place…" to a screen reader */}
@@ -82,7 +82,7 @@ function HeroWords() {
           {homeHero.tagline}
         </p>
       </div>
-      <ul className='grid w-full max-w-md gap-3'>
+      <ul className='grid w-full max-w-md gap-3 lg:gap-[min(0.75rem,1.2svh)]'>
         {homeHeroTickets.map((ticket, i) => (
           <HeroTicket key={ticket.id} ticket={ticket} tilt={TICKET_TILTS[i]} />
         ))}

@@ -77,8 +77,8 @@ def H(x, y):
 
 
 def pick(z, nz, x, y):
-    if z < 0.0:
-        return 2                     # the lake
+    if z < -0.0005:
+        return 2                     # the lake (at -0.001; ground at G reads a hair below 0 in a face's centre)
     return 1 if nz < 0.72 else 0
 
 

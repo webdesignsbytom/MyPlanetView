@@ -28,7 +28,7 @@ M['fjWood'] = material('fjWood', '#6b4a2e', 0.8)
 M['fjDark'] = material('fjDark', '#2b241d', 0.95)
 M['fjPalm'] = material('fjPalm', '#5d7d34', 0.75, vary='#506e2d', vary_scale=20)
 M['fjBush'] = material('fjBush', '#4f7a34', 0.85, vary='#456c2e', vary_scale=30, bump=0.3, bump_scale=120)
-M['fjSoil'] = material('fjSoil', '#866f4f', 0.96, vary='#7a6447', vary_scale=40, bump=0.3, bump_scale=600)
+M['fjSoil'] = material('fjSoil', '#7c6a48', 0.96, vary='#736242', vary_scale=90, bump=0.3, bump_scale=600)
 M['fjPath'] = material('fjPath', '#c6b18c', 0.95, vary='#bba683', vary_scale=40, bump=0.25, bump_scale=600)
 
 GW = (-40.0, -30.0, -12.0, 2.0)                       # the west garden (x0, y0, x1, y1)
@@ -69,7 +69,7 @@ class Oasis(Land):
         return Land.pick(self, z, nzv, x, y)
 
 
-land = Oasis(base=lambda x, y: 0.003 * mnoise.noise(Vector((x * 1.4, y * 1.4, 0.6))), grass=('#a6977a', '#b8a986'), earth='#9a8667', cut='#80705a')
+land = Oasis(base=lambda x, y: 0.003 * mnoise.noise(Vector((x * 1.4, y * 1.4, 0.6))), grass=('#a38c69', '#ab9472'), earth='#9c8564', cut='#80705a')
 ISO = land.mat(M['fjSoil'])
 IPA = land.mat(M['fjPath'])
 land.build()
@@ -241,14 +241,14 @@ BUILT = [(MX0 - 2.0, MY0 - 2.5, -8.8, MY1 + 1.5), (-13.0, 33.5, -3.0, 39.5), (TX
 
 
 def free(x, y, r):
-    if PL.r(x, y) > REACH_M - r - 1.0:
+    if PL.r(x, y) > REACH_M - r - 3.0:
         return False
     if any(p - r < x < q + r and s - r < y < t + r for p, s, q, t in BUILT):
         return False
-    if min(seg_d(x, y, MAIN), seg_d(x, y, B1), seg_d(x, y, B2), seg_d(x, y, B3)) < r + 1.6 or math.hypot(x, y + 2.0) < r + 3.5:
+    if min(seg_d(x, y, MAIN), seg_d(x, y, B1), seg_d(x, y, B2), seg_d(x, y, B3)) < r + 1.2 or math.hypot(x, y + 2.0) < r + 3.5:
         return False
     for g in (GW, GE):                                # not astride a garden wall
-        if in_box(x, y, g, r + 0.6) and not in_box(x, y, g, -(r + 0.6)):
+        if in_box(x, y, g, 1.7) and not in_box(x, y, g, -1.7):
             return False
     return True
 
@@ -274,23 +274,19 @@ def date_palm(x, y, h, lx, ly, name):
 
 def grove(x, y):
     """Where the palms grow: thick in the gardens, along the channel and behind the mosque, none out front."""
-    if in_box(x, y, GW, -1.2) or in_box(x, y, GE, -1.2):
+    if in_box(x, y, GW) or in_box(x, y, GE):
         return 1.0
-    if x < -26.0 and y > 3.0:
-        return 0.8
-    if -4.0 < x < 9.0 and 8.0 < y < 34.0:
-        return 0.7
-    if -3.0 < x < 10.0 and -32.0 < y < -8.0:
-        return 0.55
-    return 0.0
+    if y < -30.0:
+        return 0.3
+    return 0.72
 
 
 k = 0
-for i in range(-9, 10):
-    for j in range(-9, 10):
-        cx = i * 6.6 + (j % 2) * 3.3 + rng.uniform(-1.3, 1.3)
-        cy = j * 6.0 + rng.uniform(-1.2, 1.2)
-        if rng.random() > grove(cx, cy) or not free(cx, cy, 4.5):
+for i in range(-10, 11):
+    for j in range(-10, 11):
+        cx = i * 5.8 + (j % 2) * 2.9 + rng.uniform(-1.2, 1.2)
+        cy = j * 5.4 + rng.uniform(-1.1, 1.1)
+        if rng.random() > grove(cx, cy) or not free(cx, cy, 2.2):
             continue
         n = rng.choice((2, 2, 3))
         a0 = rng.uniform(0.0, 2 * math.pi)
@@ -300,7 +296,7 @@ for i in range(-9, 10):
             lean = rng.uniform(0.5, 1.0)
             date_palm(px, py, rng.uniform(5.5, 8.0), lean * math.cos(a), lean * math.sin(a), f'fjPalm{k}')
             k += 1
-        if rng.random() < 0.55:
+        if rng.random() < 0.7:
             a = a0 + math.pi / max(n, 2)
             K.blob('bush', cx + 2.6 * math.cos(a), cy + 2.6 * math.sin(a), 0.6, rng.uniform(1.0, 1.4), 0.8)
 
@@ -311,7 +307,21 @@ def drift_clear(x, y, r):
     return not free(xm, ym, m) or in_box(xm, ym, GW, m) or in_box(xm, ym, GE, m) or seg_d(xm, ym, MAIN) < 3.4 + m
 
 
-grass_drifts(land, area=None, size=0.022, density=1.3, cap=520, seed=43, colours=('#9a9460', '#aba06c', '#868454'), avoid=drift_clear)
+grass_drifts(land, area=None, size=0.022, density=1.8, cap=700, seed=43, colours=('#9a9460', '#aba06c', '#868454'), avoid=drift_clear)
+
+
+def alfalfa(x, y):
+    xm, ym = to_m(x, y)
+    return 1.0 if in_box(xm, ym, GW, -0.9) or in_box(xm, ym, GE, -0.9) else -1.0
+
+
+def alfalfa_clear(x, y, r):
+    xm, ym = to_m(x, y)
+    m = r / S + 0.3
+    return min(seg_d(xm, ym, B1), seg_d(xm, ym, B3)) < 1.2 + m
+
+
+grass_drifts(land, area=alfalfa, size=0.02, density=2.4, cap=600, seed=47, colours=('#6b8a3a', '#7b9844', '#5e7a34'), avoid=alfalfa_clear)
 spots = [(-6.2, 25.5), (-5.0, 23.5), (-20.2, 12.4), (TX + 0.5, TY - 5.4), (30.0, 8.6), (2.6, 0.8), (-2.6, -7.0), (22.0, -9.0)]
 K.people(spots, PL.people_scale(exaggerate=1.5), seed=1700)
 

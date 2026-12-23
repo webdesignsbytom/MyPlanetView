@@ -22,7 +22,7 @@ PY = Plan(S)
 TH = math.radians(-22.0)
 CT, ST = math.cos(TH), math.sin(TH)
 OX, OY = 0.0, 0.06                      # the church's centre on the tile
-PAVE_X, PAVE_Y = 22.0, 23.0
+APRON = (-20.0, 16.8, -20.6, 20.4)          # the paving's apron hugging the church, metres in its own frame
 
 
 def to_tile(u, v):
@@ -35,7 +35,11 @@ def to_local(x, y):
 
 
 def walk(u, v, m=0.0):
-    return abs(u + 1.0) < 3.2 + m and v < -PAVE_Y + 1.0
+    return abs(u) < 3.0 + m and v < APRON[2] + 1.0
+
+
+def apron(u, v, m=0.0):
+    return APRON[0] - m < u < APRON[1] + m and APRON[2] - m < v < APRON[3] + m
 
 
 class Site:
@@ -52,14 +56,14 @@ class Site:
         if math.hypot(x, y) > RIM_IN:
             return None
         u, v = to_local(x, y)
-        if (abs(u) < PAVE_X and abs(v) < PAVE_Y) or walk(u, v):
+        if apron(u, v) or walk(u, v):
             return self.pave
         return None
 
     def clear(self, x, y, r):
         u, v = to_local(x, y)
         m = r / S + 1.0
-        return not ((abs(u) < PAVE_X + m and abs(v) < PAVE_Y + m) or walk(u, v, m))
+        return not (apron(u, v, m) or walk(u, v, m))
 
     def dress(self):
         pass
@@ -210,17 +214,18 @@ for ob in set(bpy.data.objects) - before:
 # ------------------------------------------------------------------ lime trees in clumps round the square, grass, visitors
 def clumps(x, y):
     u, v = to_local(x, y)
-    if (abs(u) < PAVE_X + 3.0 and abs(v) < PAVE_Y + 3.0) or walk(u, v, 3.0):
+    if apron(u, v, 3.0) or walk(u, v, 3.0):
         return -1.0
-    return (mnoise.noise(Vector((x * 1.3, y * 1.3, 4.4))) + 0.15) * 7.0
+    return (mnoise.noise(Vector((x * 1.3, y * 1.3, 4.4))) + 0.22) * 7.0
 
 
-wood(land, clumps, kind='broadleaf', size=0.07, density=2.4, cap=150, seed=17, colours=('#4d7a36', '#5a873d', '#44702f'), gaps=0.1, edge=0.0)
-grass_drifts(land, None, size=0.028, density=1.6, cap=650, seed=5, colours=('#6a8c3c', '#86a04c', '#5f8236'))
+wood(land, clumps, kind='broadleaf', size=0.07, density=2.4, cap=210, seed=17, colours=('#4d7a36', '#5a873d', '#44702f'), gaps=0.1, edge=0.0)
+grass_drifts(land, None, size=0.03, density=2.0, cap=1000, seed=5, colours=('#6a8c3c', '#86a04c', '#5f8236'))
+grass_drifts(land, None, size=0.02, density=1.6, cap=600, seed=23, colours=('#7d9a46', '#94a656', '#6f8f3e'))
 
 KP = Kit(PY)
 spots = []
-for u, v in ((-2.0, -24.0), (-0.5, -25.0), (12.0, -18.0), (20.0, -6.0), (-21.0, -4.0), (5.0, -30.0), (15.0, 18.0)):
+for u, v in ((-1.5, -24.0), (0.5, -25.0), (12.0, -18.5), (15.5, -12.0), (-18.5, -4.0), (1.0, -30.0), (15.0, 18.0)):
     x, y = to_tile(u, v)
     spots.append((x / S, y / S, land.z(x, y) / S))
 KP.people(spots, PY.people_scale(1.5), seed=4204534)
