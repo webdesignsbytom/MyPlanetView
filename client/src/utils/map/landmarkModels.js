@@ -1008,6 +1008,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'bahrain-pearling-trail',
+    hq: true,
+    name: 'Bahrain Pearling Trail',
+    latitude: 26.24128,
+    longitude: 50.61351,
+    maps: ['BH'],
+    landmark: 'Q1889313',
+    aspect: 1.8536,
+    size: 0.589,
+    anchor: [0.5, 0.4667],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bahrain-pearling-trail-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bahrain-pearling-trail-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'bali-subak',
     hq: true,
     name: 'Jatiluwih Rice Terraces',
@@ -1312,6 +1328,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/beaufort-castle-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/beaufort-castle-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'beemster-polder',
+    hq: true,
+    name: 'Beemster Polder',
+    latitude: 52.5486,
+    longitude: 4.9113,
+    maps: ['NL'],
+    landmark: 'Q9900',
+    aspect: 1.8428,
+    size: 0.592,
+    anchor: [0.5, 0.4698],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/beemster-polder-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/beemster-polder-320.webp', import.meta.url).href,
     },
   },
   {
@@ -8713,6 +8745,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'medina-of-marrakesh',
+    hq: true,
+    name: 'Medina of Marrakesh',
+    latitude: 31.63139,
+    longitude: -7.98667,
+    maps: ['MA'],
+    landmark: 'Q966780',
+    aspect: 1.7632,
+    size: 0.619,
+    anchor: [0.5, 0.4921],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/medina-of-marrakesh-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/medina-of-marrakesh-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'medina-of-tetouan',
     hq: true,
     name: 'Medina of Tétouan',
@@ -10824,6 +10872,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'pienza',
+    hq: true,
+    name: 'Pienza',
+    latitude: 43.0766,
+    longitude: 11.679,
+    maps: ['IT'],
+    landmark: 'Q2945646',
+    aspect: 1.6148,
+    size: 0.676,
+    anchor: [0.5, 0.5348],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pienza-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pienza-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'pig-beach',
     hq: true,
     name: 'Pig Beach',
@@ -11305,6 +11369,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/provins-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/provins-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'pskov-school-churches',
+    hq: true,
+    name: 'Pskov School Churches',
+    latitude: 57.8072,
+    longitude: 28.3286,
+    maps: ['RU'],
+    landmark: 'Q66053233',
+    aspect: 1.8374,
+    size: 0.594,
+    anchor: [0.5, 0.4713],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pskov-school-churches-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pskov-school-churches-320.webp', import.meta.url).href,
     },
   },
   {
@@ -13106,6 +13186,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/siena-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/siena-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'sierra-gorda-franciscan-missions',
+    hq: true,
+    name: 'Sierra Gorda Franciscan Missions',
+    latitude: 21.2181,
+    longitude: -99.4729,
+    maps: ['MX'],
+    landmark: 'Q751146',
+    aspect: 1.5572,
+    size: 0.701,
+    anchor: [0.5, 0.5516],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sierra-gorda-franciscan-missions-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sierra-gorda-franciscan-missions-320.webp', import.meta.url).href,
     },
   },
   {
@@ -15974,6 +16070,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/wittenberg-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/wittenberg-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'wooden-tserkvas-of-the-carpathians-brunary',
+    hq: true,
+    name: 'Wooden Tserkvas of the Carpathians (Brunary)',
+    latitude: 49.53406,
+    longitude: 21.03257,
+    maps: ['PL'],
+    landmark: 'Q9187742',
+    aspect: 1.2827,
+    size: 0.851,
+    anchor: [0.5, 0.6312],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/wooden-tserkvas-of-the-carpathians-brunary-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/wooden-tserkvas-of-the-carpathians-brunary-320.webp', import.meta.url).href,
     },
   },
   {

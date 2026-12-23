@@ -35,7 +35,9 @@ const NAMES = [
   'country',
   'share',
   'slideshow',
-  'world',
+  // The free banner's (24 Dec 2026, the user's choice: a country's celebration, Thailand's; the
+  // world map before, too like the planning row's map)
+  'celebrate',
   'trip',
   'bucket',
   'oneshots',

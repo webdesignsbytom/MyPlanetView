@@ -16,23 +16,23 @@ from scenery import RIM_IN
 from mathutils import noise as mnoise
 
 setup(base=False)
-S = 0.0155
+S = 0.0186
 PK = Plan(S)
 TH = math.radians(-8.0)
 CT, ST = math.cos(TH), math.sin(TH)
 OX, OY = 0.0, 0.0
 LIFT = 4.0                                    # the town's hill above the plaza, metres
-WALL = [(-84.0, -6.0), (-52.0, -15.0), (-14.0, -24.0), (18.0, -22.0), (52.0, -12.0), (84.0, 4.0)]
+WALL = [(-66.0, -10.0), (-40.0, -17.0), (-14.0, -24.0), (18.0, -22.0), (44.0, -14.0), (66.0, -2.0)]
 GATE = (2.0, -23.25)
-PLAZA = (-42.0, 42.0, -64.0)                  # u from, u to, front edge v (the wall is its back)
-ARC_L = (-54.0, -43.0, -63.0, -31.0)
-ARC_R = (43.0, 54.0, -61.0, -31.0)
-MONUMENTS = [(-30.0, 38.0, 16.0, 40.0),       # Santa Maria and its tower
-             (-30.0, 30.0, 3.0, 18.0),        # the square before it
+PLAZA = (-28.0, 30.0, -46.0)                  # u from, u to, front edge v (the wall is its back)
+ARC_L = (-38.0, -28.0, -46.0, -25.0)
+ARC_R = (29.0, 40.0, -47.0, -25.0)
+MONUMENTS = [(-30.0, 38.0, 14.0, 40.0),       # Santa Maria and its tower
+             (-30.0, 30.0, 3.0, 14.0),        # the square before it
              (-60.0, -36.0, 4.0, 19.0),       # the Ciguenas palace and tower
              (36.0, 66.0, 8.0, 25.0),         # the Carvajal palace and round tower
              (-40.0, -14.0, -14.0, 2.0),      # the Golfines
-             (-38.0, -10.0, 34.0, 74.0),      # San Francisco Javier and its square
+             (-38.0, -10.0, 38.0, 64.0),      # San Francisco Javier and its square
              (-12.0, 16.0, -20.0, 3.0)]       # inside the gate
 
 
@@ -73,15 +73,15 @@ def in_town(u, v, x, y):
 
 
 def in_plaza(u, v, x, y):
-    front = PLAZA[2] + 2.5 * mnoise.noise(Vector((x * 5.0, y * 5.0, 4.4)))
+    front = PLAZA[2] + 2.0 * mnoise.noise(Vector((x * 5.0, y * 5.0, 4.4)))
     return PLAZA[0] < u < PLAZA[1] and front < v < wall_v(u) - 1.0
 
 
 def on_path(u, v):
     """The lane out of the plaza's front, narrowing to nothing before the rim."""
-    if v > PLAZA[2] + 1.0 or v < -82.0:
+    if v > PLAZA[2] + 1.0 or v < -66.0:
         return False
-    return abs(u - 0.15 * (v + 64.0)) < 2.6 * (v + 82.0) / 18.0
+    return abs(u - 0.15 * (v + 46.0)) < 2.4 * (v + 66.0) / 20.0
 
 
 class Site:
@@ -90,7 +90,7 @@ class Site:
 
     def __init__(self, land):
         self.cobble = land.mat(ashlar('ccCobble', '#b9ac95', '#9e927d', '#c3b69f', 0.5, 0.35, S))
-        self.slabs = land.mat(ashlar('ccSlabs', '#cdc1aa', '#ada18b', '#d6cab3', 1.6, 1.1, S))
+        self.slabs = land.mat(ashlar('ccSlabs', '#b6aa93', '#998e79', '#bfb39c', 1.4, 1.0, S))
 
     def shape(self, x, y, z):
         u, v = to_local(x, y)
@@ -126,8 +126,8 @@ GRANITE = ashlar('ccGranite', '#c4b496', '#a6977b', '#cdbea0', 0.9, 0.45, S)
 TAPIA = ashlar('ccTapia', '#c8ad88', '#ab9270', '#d0b692', 2.2, 0.9, S)
 WHITE = cavity(material('ccWhite', '#ece5d6', 0.85, vary='#e1d9c8', vary_scale=1.0 / (2.0 * S), bump=0.15, bump_scale=1.0 / (0.25 * S)), 0.02, 0.6)
 OCHRE = cavity(material('ccOchre', '#dbc49e', 0.85, vary='#d0b890', vary_scale=1.0 / (2.0 * S), bump=0.15, bump_scale=1.0 / (0.25 * S)), 0.02, 0.6)
-TILE = material('ccTile', '#9a6048', 0.75, vary='#8a5642', vary_scale=1.0 / (1.5 * S), bump=0.35, bump_scale=1.0 / (0.2 * S))
-TILE2 = material('ccTile2', '#93654f', 0.75, vary='#845a47', vary_scale=1.0 / (1.5 * S), bump=0.35, bump_scale=1.0 / (0.2 * S))
+TILE = material('ccTile', '#93604c', 0.75, vary='#84563f', vary_scale=1.0 / (1.5 * S), bump=0.35, bump_scale=1.0 / (0.2 * S))
+TILE2 = material('ccTile2', '#8d6452', 0.75, vary='#7f5a49', vary_scale=1.0 / (1.5 * S), bump=0.35, bump_scale=1.0 / (0.2 * S))
 NEST = material('ccNest', '#5e4c3b', 0.95, vary='#4f3f31', vary_scale=1.0 / (0.3 * S), bump=0.8, bump_scale=1.0 / (0.08 * S))
 STORK = material('ccStork', '#f3f1ec', 0.6)
 SHADE = material('ccShade', '#2b2724', 0.95)
@@ -226,7 +226,7 @@ def sq_tower(w, h, role='tapia', nests=1, slits=True):
 
 def bujaco():
     K = Kit(PK)
-    w, h = 10.0, LIFT + 21.0
+    w, h = 10.0, LIFT + 24.0
     K.box('granite', -w / 2, -w / 2, w / 2, w / 2, -1.5, h)
     K.box('granite', -w / 2 - 0.3, -w / 2 - 0.3, w / 2 + 0.3, w / 2 + 0.3, h - 9.0, h - 8.5)     # a string course
     K.box('granite', -2.0, -w / 2 - 1.6, 2.0, -w / 2, h - 7.0, h - 4.2)                        # the balcony on its corbels
@@ -352,8 +352,8 @@ def golfines():
 def san_francisco_javier():
     """The white baroque front of San Francisco Javier between its twin towers, stone spires on them."""
     K = Kit(PK)
-    K.box('white', -5.0, -1.0, 5.0, 26.0, -1.5, 16.0)                   # the nave
-    K.prism_y('tile', -1.0, 26.4, [(-5.6, 16.0), (5.6, 16.0), (0.0, 19.2)])
+    K.box('white', -5.0, -1.0, 5.0, 16.0, -1.5, 16.0)                   # the nave
+    K.prism_y('tile', -1.0, 16.4, [(-5.6, 16.0), (5.6, 16.0), (0.0, 19.2)])
     K.box('white', -5.5, -2.0, 5.5, -1.0, -1.5, 20.0)                   # the front and its pediment
     K.prism_y('white', -2.0, -1.0, [(-5.5, 20.0), (5.5, 20.0), (0.0, 23.0)])
     K.box('granite', -5.8, -2.3, 5.8, -0.8, 19.6, 20.2)
@@ -435,13 +435,14 @@ for k, ((u, v), w, h, n) in enumerate(zip(WALL, (8.0, 8.0, 0.0, 7.0, 8.0, 8.0), 
         place(sq_tower(w, h, nests=n), u, v, a, z=z_out(u))
 place(gate, GATE[0], GATE[1], angles[2], z=z_out(GATE[0]))
 
-place(santa_maria, 6.0, 28.0, 0.0, r=24.0)
+place(santa_maria, 6.0, 26.0, 0.0, r=24.0)
 place(ciguenas, -40.0, 12.0, 0.0, r=10.0)
 place(carvajal, 42.0, 16.0, 0.0, r=10.0)
 place(golfines, -26.0, -6.0, 0.0, r=9.0)
-place(san_francisco_javier, -24.0, 44.0, 0.0, r=14.0)
-place(arcade_row([(10.0, 9.5), (9.0, 10.5), (11.0, 9.0)], 1), -44.0, -62.0, math.pi / 2, r=12.0)
-place(arcade_row([(9.5, 10.0), (10.0, 9.0), (9.0, 10.5)], 2), 44.0, -32.0, -math.pi / 2, r=12.0)
+place(san_francisco_javier, -24.0, 46.0, 0.0, r=12.0)
+place(arcade_row([(10.0, 10.0), (10.0, 9.0)], 2), 30.0, -26.0, -math.pi / 2, r=10.0)
+for k, (v, w, d, h, wall) in enumerate(((-30.0, 9.0, 8.5, 9.5, 'white'), (-39.5, 8.5, 9.0, 8.5, 'ochre'))):   # the plaza's west side
+    place(house(w, d, h, wall, ('tile', 'tile2')[k], 80 + k), -33.0, v, 0.0, r=6.0)
 
 rng = random.Random(9757828)
 for j in range(-2, 9):
@@ -449,9 +450,9 @@ for j in range(-2, 9):
         u = i * 10.5 + rng.uniform(-1.2, 1.2) + (5.0 if j % 2 else 0.0)
         v = j * 10.5 + rng.uniform(-1.2, 1.2)
         x, y = to_tile(u, v)
-        if v < wall_v(u) + 7.5 or math.hypot(x, y) > 1.17 or any(in_rect(u, v, m, 6.0) for m in MONUMENTS):
+        if v < wall_v(u) + 7.5 or math.hypot(x, y) > 1.2 or any(in_rect(u, v, m, 4.5) for m in MONUMENTS):
             continue
-        if mnoise.noise(Vector((u * 0.05, v * 0.05, 1.1))) < -0.4:      # a yard here and there
+        if mnoise.noise(Vector((u * 0.05, v * 0.05, 1.1))) < -0.62:     # a yard here and there
             continue
         w, d = rng.uniform(7.6, 9.4), rng.uniform(7.6, 9.4)
         wall = rng.choice(('white', 'white', 'ochre', 'granite'))
@@ -464,7 +465,7 @@ def clumps(x, y):
     u, v = to_local(x, y)
     if in_town(u, v, x, y) or in_plaza(u, v, x, y) or on_path(u, v) or wall_d(u, v) < 8.0:
         return -1.0
-    if in_rect(u, v, ARC_L, 4.0) or in_rect(u, v, ARC_R, 4.0) or (y < -0.85 and abs(x) < 0.6):
+    if in_rect(u, v, ARC_L, 4.0) or in_rect(u, v, ARC_R, 4.0) or (y < -0.85 and abs(x) < 0.6) or in_rect(u, v, (-62.0, -18.0, -80.0, -24.0)):
         return -1.0
     return (mnoise.noise(Vector((x * 1.2, y * 1.2, 3.3))) + 0.3) * 7.0
 
@@ -475,8 +476,8 @@ grass_drifts(land, None, size=0.02, density=1.6, cap=600, seed=37, colours=('#86
 
 KP = Kit(PK)
 spots = []
-for u, v in ((-20.0, -45.0), (-18.5, -46.5), (12.0, -42.0), (25.0, -52.0), (-6.0, -56.0), (30.0, -38.0), (-30.0, -36.0),
-             (-6.0, 10.0), (14.0, 8.0), (22.0, 12.0), (-24.0, 37.0)):
+for u, v in ((-15.0, -35.0), (-13.5, -36.5), (12.0, -34.0), (22.0, -41.0), (-4.0, -42.0), (-22.0, -30.0),
+             (-6.0, 8.0), (14.0, 6.0), (20.0, 10.0), (-24.0, 41.0)):
     x, y = to_tile(u, v)
     spots.append((x / S, y / S, land.z(x, y) / S))
 KP.people(spots, PK.people_scale(1.5), seed=9757828)

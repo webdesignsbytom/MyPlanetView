@@ -21,8 +21,20 @@ BEFORE = set(bpy.data.objects)
 rng = random.Random(1488)
 PL = Plan(0.026, origin=(0.0, 0.0))
 S = PL.S
-M['dyBasalt'] = cavity(ashlar('dyBasalt', '#666059', '#746e66', '#5c5650', 0.7, 0.4, S, rough=0.9), 0.025, 0.45)
-M['dyBasalt2'] = cavity(ashlar('dyBasalt2', '#706a62', '#7e786f', '#655f58', 0.9, 0.5, S, rough=0.9), 0.025, 0.45)
+
+
+def dressed(mat):
+    """Dressed basalt, not a brick grid: its joints only a hair darker than the stone (ashlar's mortar colour multiplies the
+    stone's) and shallow."""
+    for nd in mat.node_tree.nodes:
+        if nd.bl_idname == 'ShaderNodeBump':
+            nd.inputs['Strength'].default_value = 0.12
+    return mat
+
+
+M['dyBasalt'] = cavity(dressed(ashlar('dyBasalt', '#666059', '#ececec', '#5c5650', 0.7, 0.4, S, rough=0.9)), 0.025, 0.45)
+M['dyBasalt2'] = cavity(dressed(ashlar('dyBasalt2', '#706a62', '#ececec', '#655f58', 0.9, 0.5, S, rough=0.9)), 0.025, 0.45)
+M['dyRoofFlat'] = material('dyRoofFlat', '#625c55', 0.92, vary='#5a554f', vary_scale=10, bump=0.15, bump_scale=220)
 M['dyLime'] = cavity(material('dyLime', '#ddd3bc', 0.8, vary='#cfc4aa', vary_scale=14, bump=0.15, bump_scale=200), 0.02, 0.5)
 M['dyDark'] = material('dyDark', '#2e2a26', 0.9)
 M['dyRender'] = material('dyRender', '#d6cdb9', 0.88, vary='#cac0aa', vary_scale=12, bump=0.2, bump_scale=220)
@@ -231,6 +243,9 @@ for _ in range(400):
     role = rng.choice(('wall', 'render', 'wall'))
     K.solid(role, quad, zb, h)
     K.band(role, quad, h, h + 0.7, 0.12)                                           # the roof's parapet
+    if role == 'wall':                                                             # a basalt house's flat roof plain, a hair above its walls' top
+        cx_, cy_ = sum(px for px, _ in quad) / 4, sum(py for _, py in quad) / 4
+        K.solid('roof', [(cx_ + (px - cx_) * 0.99, cy_ + (py - cy_) * 0.99) for px, py in quad], h - 0.1, h + 0.04)
     K.band('tower', quad, zb, HP + 0.5, 0.15)
     storeys = 1 if h < HP + 4.0 else 2
     for sb, (nx, ny) in ((-1, (-tb[0], -tb[1])), (-2, (ta[0], ta[1]))):
@@ -321,7 +336,7 @@ for k, t in ((1, 12.0), (1, 30.0), (2, 9.0)):                                   
     SPOTS.append((SEGS[k][0][0] + tx * t, SEGS[k][0][1] + ty * t, ZT))
 K.people(SPOTS, PL.people_scale(), seed=1488)
 
-K.build({'wall': M['dyBasalt'], 'tower': M['dyBasalt2'], 'lime': M['dyLime'], 'dark': M['dyDark'], 'render': M['dyRender']})
+K.build({'wall': M['dyBasalt'], 'tower': M['dyBasalt2'], 'lime': M['dyLime'], 'dark': M['dyDark'], 'render': M['dyRender'], 'roof': M['dyRoofFlat']})
 
 R = Matrix.Rotation(math.radians(-50.0), 4, 'Z')                                # the walls run corner to corner in the picture
 for ob in list(set(bpy.data.objects) - BEFORE):

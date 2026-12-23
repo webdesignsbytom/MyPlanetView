@@ -100,7 +100,7 @@ def picture(name, img, sx, rough=0.85, vary=0.08, bump=0.35):
 # ------------------------------------------------------------------ the plan: the shaft no. 2 headframe over its bank house in the middle, its back legs running to the winding house on
 # the right, the screening plant on the left, shaft no. 1's smaller headframe and winding house behind, the glazed hall and the coal train in front
 HX, HY, HTOP = -4.0, 4.5, 24.0                  # shaft no. 2's headframe: its middle and its deck
-H1X, H1Y, H1TOP = -15.0, 20.0, 15.0             # shaft no. 1's
+H1X, H1Y, H1TOP = 4.0, 24.0, 15.0               # shaft no. 1's, its back legs running the other way
 TRACK_Y = -25.0                                 # the railway siding
 GN, GR = 1001, 37.0
 gx = np.linspace(-GR, GR, GN)
@@ -227,6 +227,8 @@ def beam(role, a, b, w, h=None, push=0.0):
 def headframe(tag, cx, cy, top, bx, by, tx, ty, levels, foot_x, wr, gap, wl):
     """A steel headframe: four raking legs, girders and crossed braces on every face, the deck and its railing, the two
     winding wheels on their bearings, and the two back legs (the bigue) raking down to their feet at foot_x."""
+    side = 1 if foot_x > cx else -1
+
     def leg(sx, sy, z):
         t = z / top
         return (cx + sx * (bx + (tx - bx) * t), cy + sy * (by + (ty - by) * t), z)
@@ -257,10 +259,10 @@ def headframe(tag, cx, cy, top, bx, by, tx, ty, levels, foot_x, wr, gap, wl):
             beam('steel', (cx - 1.1, y + dy, top + 0.6), (cx, y + dy, wz), 0.4)
             beam('steel', (cx + 1.1, y + dy, top + 0.6), (cx, y + dy, wz), 0.4, push=0.05)
     for sy in (-1, 1):                                                                 # the back legs and their feet
-        beam('steel', (cx + tx, cy + sy * ty, top + 0.3), (foot_x, cy + sy * (by + 0.4), 0.3), wl * 1.2)
+        beam('steel', (cx + side * tx, cy + sy * ty, top + 0.3), (foot_x, cy + sy * (by + 0.4), 0.3), wl * 1.2)
         K.box('concrete', foot_x - 0.9, cy + sy * (by + 0.4) - 0.9, foot_x + 0.9, cy + sy * (by + 0.4) + 0.9, -0.2, 0.8)
     for t0, t1 in ((0.12, 0.35), (0.35, 0.6), (0.6, 0.82)):                            # ties and crossed braces between them
-        pa = [(cx + tx + (foot_x - cx - tx) * t, cy + sy * (ty + (by + 0.4 - ty) * t), top + 0.3 - (top) * t) for t in (t0, t1) for sy in (-1, 1)]
+        pa = [(cx + side * tx + (foot_x - cx - side * tx) * t, cy + sy * (ty + (by + 0.4 - ty) * t), top + 0.3 - (top) * t) for t in (t0, t1) for sy in (-1, 1)]
         beam('steel', pa[0], pa[1], wl * 0.55)
         beam('steel', pa[0], pa[3], wl * 0.32)
         beam('steel', pa[1], pa[2], wl * 0.32, push=0.06)
@@ -346,11 +348,11 @@ add_prism(bm, [bm.verts.new(PL.p(x, y, 6.42)) for x, y in stack_pts], [bm.verts.
 
 # ------------------------------------------------------------------ shaft no. 1 behind: its smaller headframe over a low bank house, its winding house
 hall(H1X - 4.5, H1Y - 4.0, H1X + 4.5, H1Y + 4.0, 6.0, 2.6, 'y', 'roofX', bays=0, gable_win=False)
-WZ1 = headframe('h1', H1X, H1Y, H1TOP, 2.4, 2.0, 1.7, 1.45, [8.6, 11.8, H1TOP - 0.3], H1X + 11.0, 1.8, 0.9, 0.65)
-hall(-1.0, 15.5, 8.0, 24.5, 8.0, 3.2, 'x', 'roofY', bays=2, win_h=3.6, gable_win=False)
+WZ1 = headframe('h1', H1X, H1Y, H1TOP, 2.4, 2.0, 1.7, 1.45, [8.6, 11.8, H1TOP - 0.3], H1X - 11.0, 1.8, 0.9, 0.65)
+hall(-16.0, 20.5, -9.0, 27.5, 7.0, 2.8, 'x', 'roofY', bays=1, win_h=3.0, gable_win=False)
 for y in (H1Y - 0.9, H1Y + 0.9):
-    tube(f'rope1out{y:.1f}', M['lwCoal'], [PL.p(H1X + 0.5, y, WZ1 + 1.75), PL.p(-1.3, y, 6.8)], 0.06 * S)
-    K.opening('dark', -1.0, y, 6.0, 0.7, 1.2, -1.0, 0.0, 'rect', 0.35)
+    tube(f'rope1out{y:.1f}', M['lwCoal'], [PL.p(H1X - 0.5, y, WZ1 + 1.75), PL.p(-8.7, y, 5.6)], 0.06 * S)
+    K.opening('dark', -9.0, y, 5.0, 0.7, 1.2, 1.0, 0.0, 'rect', 0.35)
 
 # ------------------------------------------------------------------ the glazed hall at the front right: brick walls, a roof of glass on steel ribs
 hall(6.0, -21.0, 20.0, -12.0, 6.2, 3.0, 'x', 'glazing', bays=4, win_h=2.6, gable_win=True)

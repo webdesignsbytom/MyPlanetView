@@ -18,7 +18,8 @@ import CallToAction from '@/components/common/CallToAction';
  */
 export function HomeFree() {
   const { user } = useAuth();
-  const world = homeShot('world');
+  // Thailand's celebration (24 Dec 2026, the user's choice: not a map, as the planning row below shows one)
+  const world = homeShot('celebrate');
   return (
     <CallToAction
       name='home-free'

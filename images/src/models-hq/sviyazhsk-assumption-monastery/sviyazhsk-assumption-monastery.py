@@ -19,11 +19,11 @@ import hq
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.026)
+PL = Plan(0.032)
 S = PL.S
 LEVEL = -0.02                                       # the river's surface, tile units above G
 ZW = LEVEL / S                                      # the same in metres
-TOP = 14.0                                          # the island hill's top over the shore, metres
+TOP = 13.0                                          # the island hill's top over the shore, metres
 WATER_COLOUR = '#4d8aa0'
 
 
@@ -34,7 +34,7 @@ def smooth(t):
 
 def shore(x):
     """The waterline, its y at x, metres."""
-    return -33.0 + 3.5 * math.sin(x / 14.0 + 0.6) + 0.04 * x
+    return -31.0 + 3.0 * math.sin(x / 12.0 + 0.6) + 0.04 * x
 
 
 def height(x, y):
@@ -42,7 +42,7 @@ def height(x, y):
     the land comes down to the turf top and the bed up to just under the water."""
     t = y - shore(x)
     if t > -0.25:
-        z = ZW - 0.3 + 1.2 * smooth((t + 0.25) / 1.5) + TOP * smooth((t - 3.0) / 18.0) * smooth((54.0 - math.hypot(x * 0.95, y - 6.0)) / 20.0)
+        z = ZW - 0.3 + 1.2 * smooth((t + 0.25) / 1.5) + TOP * smooth((t - 3.0) / 16.0) * smooth((44.0 - math.hypot(x * 0.95, y - 6.0)) / 16.0)
     else:
         z = ZW - 0.3 - 0.5 * smooth((-0.25 - t) / 0.4)
     d = math.hypot(x, y)
@@ -226,7 +226,7 @@ cylinder('svNicDrum', WHITE, 1.3 * S, 2.4 * S, PL.p((NX0 + NX1) / 2, (NY0 + NY1)
 onion('svNicOnion', (NX0 + NX1) / 2, (NY0 + NY1) / 2, NZ + 12.0, 1.6, 3.2, ROOF)
 
 # ------------------------------------------------------------------ the monks' cells
-MX0, MY0, MX1, MY1 = -25.0, 23.0, -8.0, 30.0
+MX0, MY0, MX1, MY1 = -20.0, 23.0, -5.0, 29.5
 MZ = foot(MX0, MY0, MX1, MY1)
 K.box('white', MX0, MY0, MX1, MY1, MZ - 1.5, MZ + 7.5)
 K.band('trim', [(MX0, MY0), (MX1, MY0), (MX1, MY1), (MX0, MY1)], MZ + 3.6, MZ + 3.9, 0.15)
@@ -237,7 +237,7 @@ for k in range(7):
         K.window(x, MY0, MZ + z, 0.9, 1.6, 0.0, -1.0, shape='rect', frame='trim', glass='dark', sill=True, bars=False, depth=0.3)
 
 # ------------------------------------------------------------------ the monastery's wall and holy gate
-WX0, WY0, WX1, WY1 = -28.0, -11.0, 25.0, 33.0
+WX0, WY0, WX1, WY1 = -22.0, -11.0, 24.0, 31.0
 GX = -2.0
 
 
@@ -275,7 +275,7 @@ for k in range(5):
     for x in (PX - 1.1, PX + 1.1):
         K.box('timber', x - 0.15, y - 0.15, x + 0.15, y + 0.15, ZW - 1.2, ZW + 1.0)
 K.box('timber', PX - 1.4, PY0 - 11.0, PX + 1.4, PY0 + 0.5, ZW + 0.9, ZW + 1.15)
-K.boat(PX + 5.0, PY0 - 8.0, 0.35, length=7.0, hull='hull', cabin='white')
+K.boat(PX + 5.0, PY0 - 6.0, 0.35, length=7.0, hull='hull', cabin='white')
 K.build({'white': WHITE, 'trim': TRIM, 'roof': ROOF, 'dark': DARK, 'recess': RECESS, 'door': M['door'], 'glass': M['glass'], 'path': PATH,
          'timber': TIMBER, 'hull': HULL}, 'sv')
 
@@ -305,11 +305,11 @@ def slopes(x, y):
     return min(open_ground(x, y), outside(x, y, WX0 - 2.0, WY0 - 2.0, WX1 + 2.0, WY1 + 2.0) / 0.02)
 
 
-for k, (cx, cy, r) in enumerate(((-36.0, -14.0, 7.0), (-40.0, 8.0, 6.5), (-34.0, 30.0, 7.0), (34.0, -10.0, 6.5), (38.0, 12.0, 7.0), (32.0, 34.0, 6.5),
-                                 (-8.0, 42.0, 6.5), (14.0, 44.0, 6.0), (-22.0, -22.0, 5.0), (26.0, -20.0, 5.0))):
+for k, (cx, cy, r) in enumerate(((-30.5, -12.0, 6.0), (-34.0, 7.0, 5.5), (-29.0, 25.5, 6.0), (29.0, -8.5, 5.5), (32.5, 10.0, 6.0), (27.0, 29.0, 5.5),
+                                 (-7.0, 36.0, 5.5), (12.0, 37.5, 5.0), (-18.5, -19.0, 4.5), (22.0, -17.5, 4.5))):
     wood(land, lambda x, y, cx=cx, cy=cy, r=r: min(1.0 - math.hypot(x - cx * S, y - cy * S) / (r * S), slopes(x, y)), kind='broadleaf', size=0.06,
          density=1.8, cap=10, gaps=0.05, edge=0.05, seed=80 + k, colours=('#4a7634', '#55803a', '#5e8a3e'))
-for k, (cx, cy, r) in enumerate(((-23.0, 4.0, 3.5), (18.0, 13.0, 4.5), (14.0, 25.0, 4.0), (-23.0, -6.0, 3.0))):
+for k, (cx, cy, r) in enumerate(((-18.0, -5.0, 3.0), (18.0, 13.0, 4.5), (14.0, 25.0, 4.0))):
     wood(land, lambda x, y, cx=cx, cy=cy, r=r: min(1.0 - math.hypot(x - cx * S, y - cy * S) / (r * S), open_ground(x, y)), kind='broadleaf', size=0.05,
          density=1.6, cap=5, gaps=0.05, edge=0.05, seed=95 + k, colours=('#4a7634', '#55803a', '#3f6b2e'))
 grass_drifts(land, open_ground, size=0.03, cap=2600, seed=61, density=10.0, colours=('#57893a', '#629640', '#4d7d33'))

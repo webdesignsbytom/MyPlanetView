@@ -218,6 +218,11 @@ const OVERRIDES = Object.freeze({
   bisotun: 'ancient-ruins',
   mantua: 'castle',
   'sacri-monti-varallo': 'cathedral',
+  'bahrain-pearling-trail': 'old-town',
+  'beemster-polder': 'countryside',
+  pienza: 'old-town',
+  'sierra-gorda-franciscan-missions': 'cathedral',
+  'wooden-tserkvas-of-the-carpathians-brunary': 'cathedral',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

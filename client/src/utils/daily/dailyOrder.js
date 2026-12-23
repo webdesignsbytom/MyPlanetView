@@ -7,6 +7,7 @@
 /** Models whose name says their country (the name is the hint after the third miss). */
 export const DAILY_GIVEAWAYS = Object.freeze([
   'antigua-guatemala',
+  'bahrain-pearling-trail',
   'botanic-gardens',
   'brasilia',
   'dutch-water-defence-lines',
@@ -172,5 +173,6 @@ export const DAILY_ORDER = Object.freeze([
   'coffee-cultural-landscape-salento', 'historic-centre-of-guimaraes', 'historic-centre-of-zacatecas',
   'moravian-church-settlements', 'ombilin-coal-mine-sawahlunto', 'sansa-mountain-monasteries-tongdosa',
   'aranjuez', 'battir-land-of-olives-and-vines', 'belfries-of-belgium-and-france-douai', 'bisotun', 'mantua',
-  'sacri-monti-varallo',
+  'sacri-monti-varallo', 'beemster-polder', 'medina-of-marrakesh', 'pienza', 'pskov-school-churches',
+  'sierra-gorda-franciscan-missions', 'wooden-tserkvas-of-the-carpathians-brunary',
 ]);

@@ -380,7 +380,7 @@ def front(x, y):
         return -1.0
     if abs(p) < 0.48:
         return -1.0
-    return max(4.0 * (q - QC - 0.06), 4.0 * (abs(p) - 1.16)) + 0.7 * nz(x, y, 3.2, 5.7) - 0.05
+    return max(4.0 * (q - QC - 0.06), 4.0 * (abs(p) - 1.16)) + 0.7 * nz(x, y, 3.2, 5.7) + 0.15
 
 
 wood(land, front, kind='broadleaf', size=0.045, density=2.2, cap=140, seed=23, gaps=0.1, colours=('#3f6a2c', '#4b7532', '#5a8238'),
@@ -400,7 +400,8 @@ def front_band(x, y):
     return 4.0 * (q - QC - 0.04) + 3.0 * (math.hypot(x, y) - 1.3)
 
 
-grass_drifts(land, front_band, size=0.05, density=4.0, cap=320, seed=37, colours=('#5d8836', '#8ea64c', '#a0a457'), avoid=keep_off)
+for seed in (37, 41):                                     # two passes, their drifts falling in different places, so the front rim is covered
+    grass_drifts(land, front_band, size=0.05, density=4.0, cap=260, seed=seed, colours=('#5d8836', '#8ea64c', '#a0a457'), avoid=keep_off)
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = []
