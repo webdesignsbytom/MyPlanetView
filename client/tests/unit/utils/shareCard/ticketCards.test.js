@@ -2,7 +2,7 @@
 // in", people choosing which one they share and, on a card with a map, its map style): which
 // designs a card is offered, and what each draws from the card's words and its `ticket` ones
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CARD_DESIGNS, MAP_STYLES, cardDesigns, drawTicketCard, mapStyleById } from '@/utils/shareCard/ticketCards';
+import { CARD_DESIGNS, MAP_STYLES, TICKET_PARTS, cardDesigns, drawTicketCard, mapStyleById } from '@/utils/shareCard/ticketCards';
 import { FakePath2D, fakeContext, textsDrawn } from './fakeCanvas';
 
 let contexts;
@@ -173,5 +173,16 @@ describe('drawTicketCard', () => {
     await drawTicketCard({ ...medal, ticket: { corner: '2 OF 3', person: null }, design: 'ticketNavyMap' });
     expect(texts()).not.toContain('AWARDED TO');
     vi.unstubAllGlobals();
+  });
+});
+
+describe('a photo on a ticket', () => {
+  it('is a print with a thin white edge: 8 pixels round the photo', () => {
+    const ctx = fakeContext();
+    TICKET_PARTS.photoPrint(ctx, { x: 0, y: 0, width: 600, height: 400 }, { width: 1200, height: 800 });
+    const paper = ctx.calls.find((c) => c.name === 'fillRect' && c.fillStyle === '#ffffff');
+    const photo = ctx.calls.find((c) => c.name === 'rect');
+    expect(paper.args[2] - photo.args[2]).toBe(16);
+    expect(paper.args[3] - photo.args[3]).toBe(16);
   });
 });

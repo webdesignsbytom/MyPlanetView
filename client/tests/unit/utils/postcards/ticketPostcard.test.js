@@ -90,6 +90,14 @@ describe('the front', () => {
     expect(w / h).toBeCloseTo(2 / 3, 2);
   });
 
+  it('keeps the print’s white edge thin: 8 pixels round the picture', () => {
+    const ctx = front(CARD, { ...ART, cover: { url: '/p.webp', isPoster: true } }, { cover: img(800, 1200, 'poster') });
+    const paper = ctx.calls.find((c) => c.name === 'fillRect' && c.fillStyle === TICKET_PARTS.INK.stampPaper);
+    const drawn = ctx.calls.find((c) => c.name === 'drawImage');
+    expect(paper.args[2] - drawn.args[7]).toBeCloseTo(16, 5);
+    expect(paper.args[3] - drawn.args[8]).toBeCloseTo(16, 5);
+  });
+
   it('draws the place’s outline on the ticket when there’s no picture', () => {
     const ctx = front(CARD, ART, {});
     expect(pictures(ctx)).toEqual([]);
