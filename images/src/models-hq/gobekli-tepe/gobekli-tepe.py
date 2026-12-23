@@ -153,6 +153,8 @@ def walk_d(x, y):
 
 def pick(z, nz, x, y):
     xm, ym = x / S, y / S
+    if math.hypot(x, y) > 1.42:
+        return 0                                      # the steppe's grass at the rim, which wraps over the edge
     if nz < 0.6:
         return 2 if dug(xm, ym) < nat(xm, ym) + 1.5 else 4
     if dug(xm, ym) < nat(xm, ym) - 0.4:
@@ -164,7 +166,8 @@ def pick(z, nz, x, y):
     return 0
 
 
-land = ground_tile(ground, [M['gtGrass'], M['gtSoil'], M['gtStrata'], M['gtFloor'], M['gtOutcrop']], pick)    # the hill and the base one piece
+land = ground_tile(ground, [M['gtGrass'], M['gtSoil'], M['gtStrata'], M['gtFloor'], M['gtOutcrop']], pick,
+                  side_as={1: 0, 2: 0, 3: 0, 4: 0})    # the hill and the base one piece, the steppe's grass wrapping over the edge
 _bm = bmesh.new()
 _bm.from_mesh(land.data)
 from mathutils.bvhtree import BVHTree  # noqa: E402

@@ -4,7 +4,7 @@
 # curving through the sand, the ribs splayed either side of its chest, the long-snouted skull with its
 # teeth, the little front flippers; a ring of stones marks it off and a wooden sign stands by it, visitors
 # and their guide on the path of lined stones that leads to it from the museum. A second skeleton, half
-# buried, lies to the front left. Round them the wind has carved the soft pale rock: mushroom rocks with
+# buried, lies to the front left, and a third, smaller, at the front. Round them the wind has carved the soft pale rock: mushroom rocks with
 # dark hard caps on narrowing stems, conical buttes under dark caps at the back left, and at the
 # back right a flat-topped hill under its dark caprock, its sides gullied, scree at its foot. At the right
 # the museum, its domes and vaults of mud plaster half sunk in the sand. Sand ripples everywhere, dark
@@ -305,6 +305,7 @@ def skeleton(path, sink=0.0, ribs=True, skull=True, flippers=True, scale=1.0):
 
 skeleton([(-12.0, -3.6), (-9.6, -4.3), (-6.3, -5.3), (-3.0, -5.6), (0.3, -4.9), (3.2, -3.7), (5.5, -3.5), (7.4, -4.2)], scale=1.2)
 skeleton([(-14.0, -12.0), (-11.5, -13.2), (-8.5, -13.8), (-5.8, -13.3), (-4.0, -12.4)], sink=0.25, ribs=True, skull=True, flippers=False, scale=1.0)
+skeleton([(-6.5, -19.0), (-4.0, -19.9), (-1.0, -20.1), (1.6, -19.4)], sink=0.3, ribs=True, skull=True, flippers=False, scale=0.85)
 finish('whBones', BONE_BM, BONE, smooth_all=True)
 finish('whTeeth', TOOTH, material('whTooth', '#e6dcc4', 0.5), smooth_all=True)
 

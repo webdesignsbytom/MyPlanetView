@@ -25,12 +25,13 @@ rng = random.Random(1227)
 class RPlan(Plan):
     """A Plan turned on the tile: x runs down the river, y across it to the town's bank."""
 
-    def __init__(self, scale, angle):
-        super().__init__(scale)
+    def __init__(self, scale, angle, origin=(0.0, 0.0)):
+        super().__init__(scale, origin)
         self.c, self.s = math.cos(angle), math.sin(angle)
         self.zoff = 0.0
 
     def xy(self, x, y):
+        x, y = x - self.ox, y - self.oy
         return ((x * self.c - y * self.s) * self.S, (x * self.s + y * self.c) * self.S)
 
     def p(self, x, y, z=0.0):
@@ -39,25 +40,25 @@ class RPlan(Plan):
 
     def back(self, X, Y):
         """Tile units to the plan's metres."""
-        return (X * self.c + Y * self.s) / self.S, (-X * self.s + Y * self.c) / self.S
+        return (X * self.c + Y * self.s) / self.S + self.ox, (-X * self.s + Y * self.c) / self.S + self.oy
 
     def opening(self, lst, x, y, z, w, h, nx, ny, shape='rect'):
         q = self.p(x, y, z)
         lst.append((q.x, q.y, q.z, w * self.S, h * self.S, (nx * self.c - ny * self.s, nx * self.s + ny * self.c), shape))
 
 
-PL = RPlan(0.0105, math.radians(-70.0))
+PL = RPlan(0.0135, math.radians(-70.0), origin=(0.0, 22.0))       # the river runs across the front half
 S = PL.S
 K = Kit(PL)
 
 LAND = 0.0            # the banks' top: the turf's own top at the rim
 W_HI = -0.6           # the river above the rapid
 W_LO = -3.0           # and below it
-XF = -38.0            # the rapid's middle
-XB = 50.0             # the bridge's middle
+XF = -30.0            # the rapid's middle
+XB = 34.0             # the bridge's middle
 BW = 4.0              # half the bridge's width
-YA = 70.0             # its arches run from -YA to YA
-YE = 84.0             # its ends on the banks
+YA = 43.75            # its arches run from -YA to YA
+YE = 52.0             # its ends on the banks
 DECK = 2.4            # its road's top
 Z_SP = -2.3           # the arches spring here
 RISE = 3.4            # and rise this much
@@ -76,15 +77,15 @@ def nz(x, y, f=1.0):
 
 def lip(Y):
     """The rapid's lip, x at y: oblique and bowed across the river."""
-    return XF + 0.32 * Y + 0.0011 * Y * Y
+    return XF + 0.32 * Y + 0.0015 * Y * Y
 
 
 def yc(X):
-    return 3.0 * math.sin(X / 55.0)
+    return 3.0 * math.sin(X / 45.0)
 
 
 def hw(X):
-    return 56.0 + 10.0 * math.exp(-((X - XF) / 45.0) ** 2)
+    return 38.0 + 7.0 * math.exp(-((X - XF) / 35.0) ** 2)
 
 
 def wl_bank(X, Y):
@@ -99,7 +100,7 @@ def road_dist(X, Y):
 
 
 def lane(X, Y):
-    return 77.0 < Y < 81.5
+    return 54.0 < Y < 58.5
 
 
 def path(X, Y):
@@ -112,7 +113,7 @@ def ground(X, Y):
     d = abs(Y - yc(X)) - hw(X)
     if d < 0.0:
         wl = W_HI if X < lip(Y) else W_LO
-        deep = 1.5 if X < lip(Y) else 2.0
+        deep = 1.5
         return wl - 0.6 - (deep - 0.6) * smooth(-d / 20.0)
     wl = wl_bank(X, Y)
     z = wl - 0.6 + 1.2 * min(d / 1.6, 1.0)
@@ -188,20 +189,21 @@ water('kuUpper', up, W_HI, W_HI - 2.0)
 down = [(X, edge_y(X, 1)) for X in [XL + 0.6 + (240 - XL) * k / 80 for k in range(81)]]
 down += [(X, edge_y(X, -1)) for X in [240 + (XR + 0.6 - 240) * k / 80 for k in range(81)]]
 down += [(lip(Y) + 0.6, Y) for Y in LIPS[1:-1]]
-water('kuLower', down, W_LO, W_LO - 2.0)
+water('kuLower', down, W_LO, W_LO - 1.6)
 
 
 # ------------------------------------------------------------------ the rapid: the falling curtain, foam below, wet rocks at its ends
 M['kuFall'] = material('kuFall', '#eef2ee', 0.35, vary='#c7d6d2', vary_scale=9.0, bump=0.25, bump_scale=90.0)
 M['kuFoam'] = material('kuFoam', '#f4f5f0', 0.6, vary='#dde5e1', vary_scale=12.0, bump=0.3, bump_scale=150.0)
 M['kuRock'] = scenery_rock('kuRock', '#76705f', scale=0.04)
+M['kuSpire'] = material('kuSpire', '#46504b', 0.6, vary='#3e4843', vary_scale=40.0, bump=0.3, bump_scale=400.0)
 D = W_HI - W_LO
 PROF = [(-0.4, 0.03), (0.4, -0.04 * D), (0.9, -0.12 * D), (1.4, -0.3 * D), (1.8, -0.55 * D), (2.1, -0.8 * D), (2.3, -D - 0.15)]
 bm = bmesh.new()
 rows = []
 for k in range(-3, 124):
     Y = YR + (YL - YR) * k / 120
-    tx, ty = 0.32 + 0.0022 * Y, 1.0
+    tx, ty = 0.32 + 0.003 * Y, 1.0
     nl = math.hypot(1.0, tx)
     nx, ny = 1.0 / nl, -tx / nl
     wob = 0.25 * nz(Y, 3.0, 0.15)
@@ -212,14 +214,14 @@ for a, b in zip(rows, rows[1:]):
 finish('kuCurtain', bm, M['kuFall'], smooth_all=True)
 
 foam, rocks = [], []
-for k in range(420):
+for k in range(700):
     Y = YR + (YL - YR) * rng.random()
-    tx = 0.32 + 0.0022 * Y
+    tx = 0.32 + 0.003 * Y
     nl = math.hypot(1.0, tx)
-    u = 2.6 + rng.expovariate(1.0 / 5.0)
-    if u > 22.0:
+    u = 2.2 + rng.expovariate(1.0 / 3.5)
+    if u > 16.0:
         continue
-    r = rng.uniform(0.9, 2.2) * (1.0 - 0.4 * min(1.0, u / 20.0))
+    r = rng.uniform(0.6, 1.4) * (1.0 - 0.4 * min(1.0, u / 14.0))
     foam.append((PL.p(lip(Y) + u / nl, Y - u * tx / nl, W_LO - 0.35 * r * 0.3), r * S, 0.3))
 blob_cloud('kuFoamBlobs', M['kuFoam'], foam, subdivisions=2)
 for side, Yend in ((-1, YR), (1, YL)):
@@ -258,7 +260,7 @@ def arch_ring(yc_, thick, n=18):
     return inner + list(reversed(outer))
 
 
-FOOT = -4.9
+FOOT = -4.7
 
 
 def tetra(role, pts):
@@ -307,18 +309,50 @@ K.box('deck', XB - BW + 0.5, -YE, XB + BW - 0.5, YE, DECK - 0.6, DECK)
 
 
 # ------------------------------------------------------------------ the old town on the far bank
-HOUSES = [(-100, 83, -88, 92, 6.5, 0), (-84, 83, -72, 93, 7.5, 1), (-68, 83, -56, 91, 6.0, 2), (-51, 83, -36, 93, 8.0, 3),
-          (-31, 83, -19, 92, 6.5, 1), (-14, 83, 2, 93, 7.5, 0), (7, 83, 19, 91, 6.0, 2), (23, 83, 39, 93, 8.0, 3),
-          (60, 83, 74, 92, 7.0, 1), (78, 83, 91, 91, 6.0, 0), (95, 83, 105, 89, 6.5, 2),
-          (-78, 101, -65, 110, 6.5, 2), (-60, 101, -45, 111, 7.5, 0), (-39, 101, -27, 109, 6.0, 3), (-21, 101, -5, 111, 8.0, 1),
-          (1, 101, 15, 110, 6.5, 2), (20, 101, 33, 109, 7.0, 0), (60, 101, 72, 110, 6.5, 3),
-          (-50, 118, -37, 126, 6.5, 1), (-31, 118, -17, 127, 7.0, 3), (-11, 118, 5, 126, 6.0, 0), (13, 118, 27, 126, 6.5, 2)]
+CHURCH = (-46.0, 76.0, -16.0, 90.0)                  # St Catherine's: its nave (the tower at its west end)
+HOUSES = []
+for y0, y1 in ((61.0, 70.0), (75.0, 84.0), (89.0, 98.0), (103.0, 111.0), (116.0, 123.0)):
+    x = -120.0 + rng.uniform(0.0, 6.0)
+    while x < 120.0:
+        w = rng.uniform(10.0, 15.0)
+        x1 = x + w
+        ok = all(PL.r(px, py) < PL.reach - 6.0 for px in (x, x1) for py in (y0, y1 + 4.0))
+        ok = ok and (x1 < XB - 7.0 or x > XB + 7.0)
+        ok = ok and not (x1 > CHURCH[0] - 12.0 and x < CHURCH[2] + 3.0 and y1 > CHURCH[1] - 3.0 and y0 < CHURCH[3] + 3.0)
+        if ok and rng.random() > 0.12:
+            HOUSES.append((x, y0, x1, y1, rng.uniform(5.5, 8.0), rng.randrange(4)))
+        x = x1 + rng.uniform(3.0, 6.0)
 PL.zoff = LAND
 for k, (x0, y0, x1, y1, h, w) in enumerate(HOUSES):
     K.house(x0, y0, x1, y1, h, f'wall{w}', roof='roof' if k % 3 else 'roof2', trim='trim', front=(0.0, -1.0),
             shutters='shutter' if w in (0, 1) else None)
     if k % 2 == 0:
         K.chimney(x0 + (x1 - x0) * 0.7, (y0 + y1) / 2 + 1.0, h + 1.0, 3.6, role='chimney', cap='trim')
+cx0, cy0, cx1, cy1 = CHURCH
+cym = (cy0 + cy1) / 2
+nave = [(cx0, cy0), (cx1, cy0), (cx1, cy1), (cx0, cy1)]
+K.box('church', cx0, cy0, cx1, cy1, -0.2, 10.0)
+K.plinth('trim', nave, 0.9, 0.25)
+K.cornice('trim', nave, 10.0, 0.5, 0.8)
+K.prism_x('roof2', cx0 - 0.3, cx1 + 0.5, [(cy0 - 0.7, 9.9), (cy1 + 0.7, 9.9), (cym, 17.0)])
+for k in range(5):
+    K.window(cx0 + 4.5 + k * 5.4, cy0, 3.0, 1.6, 4.4, 0.0, -1.0, shape='round', frame='trim', glass='glass', depth=0.3)
+    K.relief('trim', cx0 + 1.8 + k * 5.4, cy0, 0.0, -1.0, -0.05, 0.3, [(-0.45, 0.9), (0.45, 0.9), (0.45, 9.0), (-0.45, 9.0)])
+K.apse(cx1, cym, 5.0, 8.5, 3.0, 0.0, wall='church', roof='roof2', trim='trim', recess='dark', windows=(-40, 0, 40))
+tx0, tx1, ty0, ty1 = cx0 - 7.0, cx0 + 0.2, cym - 3.5, cym + 3.5
+tower = [(tx0, ty0), (tx1, ty0), (tx1, ty1), (tx0, ty1)]
+K.box('church', tx0, ty0, tx1, ty1, -0.2, 24.0)
+K.plinth('trim', tower, 1.0, 0.3)
+for z in (10.0, 17.0):
+    K.string_course('trim', tower, z, 0.25, 0.4)
+K.cornice('trim', tower, 24.0, 0.55, 0.9)
+K.portal(tx0, cym, 0.0, 2.6, 4.6, -1.0, 0.0, orders=2, shape='round', frame='trim', inner='dark', door='door')
+for nx, ny in ((0.0, -1.0), (-1.0, 0.0), (0.0, 1.0), (1.0, 0.0)):
+    fx, fy = (tx0 + tx1) / 2 + nx * 3.6, cym + ny * 3.5
+    K.window(fx, fy, 18.6, 1.3, 3.0, nx, ny, shape='round', frame='trim', glass='dark', sill=False, depth=0.3)
+    if (nx, ny) != (1.0, 0.0):
+        K.window(fx, fy, 12.0, 1.0, 2.2, nx, ny, shape='round', frame='trim', glass='glass', depth=0.3)
+K.spire((tx0 + tx1) / 2, cym, 23.9, 3.9, 13.0, M['kuSpire'], sides=8, finial='cross', finial_mat=M['gold'], name='kuSpire')
 PL.zoff = 0.0
 
 
@@ -328,9 +362,9 @@ land = Land(base=lambda x, y: ground(*PL.back(x, y)) * S, flat=True)
 
 def clear_of(X, Y, r):
     d = abs(Y - yc(X)) - hw(X)
-    if d < 7.0 + r or road_dist(X, Y) < 3.0 + r or (75.0 - r < Y < 84.0 + r) or path(X, Y):
+    if d < 7.0 + r or road_dist(X, Y) < 3.0 + r or (52.0 - r < Y < 61.0 + r) or path(X, Y):
         return False
-    for x0, y0, x1, y1, h, w in HOUSES:
+    for x0, y0, x1, y1, h, w in HOUSES + [CHURCH + (0.0, 0)]:
         if x0 - 3.0 - r < X < x1 + 3.0 + r and y0 - 3.0 - r < Y < y1 + 3.0 + r:
             return False
     return True
@@ -345,14 +379,18 @@ def plan_mask(fn):
     return lambda x, y: fn(*PL.back(x, y))
 
 
-wood(land, plan_mask(lambda X, Y: min((Y - 84.0) / 30.0, 1.0 - math.hypot(X, Y) / 140.0) if Y > 84.0 else -1.0),
-     kind='broadleaf', size=0.04, density=0.55, cap=110, seed=12, avoid=avoid, gaps=0.45)
-wood(land, plan_mask(lambda X, Y: min((-60.0 - X) / 25.0, (-Y - 70.0) / 20.0, 1.0 - math.hypot(X, Y) / 140.0)),
-     kind='broadleaf', size=0.045, cap=70, seed=14, avoid=avoid)
-wood(land, plan_mask(lambda X, Y: min((X - 70.0) / 20.0, (-Y - 66.0) / 15.0, 1.0 - math.hypot(X, Y) / 140.0)),
+def edge(X, Y):
+    return 1.0 - PL.r(X, Y) / PL.reach
+
+
+wood(land, plan_mask(lambda X, Y: min((Y - 61.0) / 20.0, edge(X, Y)) if Y > 61.0 else -1.0),
+     kind='broadleaf', size=0.04, density=0.5, cap=60, seed=12, avoid=avoid, gaps=0.5)
+wood(land, plan_mask(lambda X, Y: min((-48.0 - X) / 22.0, (-Y - 46.0) / 12.0, edge(X, Y))),
+     kind='broadleaf', size=0.045, cap=60, seed=14, avoid=avoid)
+wood(land, plan_mask(lambda X, Y: min((X - 52.0) / 18.0, (-Y - 44.0) / 12.0, edge(X, Y))),
      kind='broadleaf', size=0.045, cap=50, seed=15, avoid=avoid)
-wood(land, plan_mask(lambda X, Y: min((-75.0 - X) / 20.0, (Y - 66.0) / 6.0, (76.0 - Y) / 3.0, 1.0 - math.hypot(X, Y) / 140.0)),
-     kind='broadleaf', size=0.04, cap=20, seed=16, avoid=avoid)
+wood(land, plan_mask(lambda X, Y: min((-50.0 - X) / 18.0, (Y - 47.0) / 4.0, (53.0 - Y) / 2.5, edge(X, Y))),
+     kind='broadleaf', size=0.04, cap=16, seed=16, avoid=avoid)
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = []
@@ -360,14 +398,14 @@ for k in range(7):                                       # wading along the rapi
     Y = rng.uniform(YR + 12, YL - 20)
     spots.append((lip(Y) - rng.uniform(1.5, 4.0), Y, W_HI - 0.2))
 for k in range(6):                                       # on the bridge
-    spots.append((XB + rng.uniform(-2.5, 2.5), rng.uniform(-70, 70), DECK))
-for k in range(7):                                       # on the near bank's path
-    X = rng.uniform(-70, 40)
+    spots.append((XB + rng.uniform(-2.5, 2.5), rng.uniform(-YA, YA), DECK))
+for k in range(6):                                       # on the near bank's path
+    X = rng.uniform(-45, 25)
     spots.append((X, yc(X) - hw(X) - 8.5, ground(X, yc(X) - hw(X) - 8.5)))
-for k in range(6):                                       # in the town's lane
-    X = rng.uniform(-95, 95)
+for k in range(8):                                       # in the town's lane
+    X = rng.uniform(-80, 80)
     if abs(X - XB) > 6:
-        spots.append((X, 79.0, LAND))
+        spots.append((X, 56.3, LAND))
 K.people(spots, SC, seed=5)
 
 K.build({'brick': cavity(material('kuBrick', '#b4603d', 0.85, vary='#a5553a', vary_scale=40.0, bump=0.25, bump_scale=300.0), 0.02, 0.5),
@@ -385,5 +423,7 @@ K.build({'brick': cavity(material('kuBrick', '#b4603d', 0.85, vary='#a5553a', va
          'glass': material('kuGlass', '#3a4146', 0.35),
          'shutter': material('kuShutter', '#4f6b55', 0.75),
          'chimney': material('kuChimney', '#a5583c', 0.85),
+         'church': cavity(material('kuChurch', '#f1ede4', 0.85, vary='#e7e2d6', vary_scale=30.0, bump=0.15, bump_scale=300.0), 0.02, 0.5),
+         'dark': material('kuDark', '#34302c', 0.9),
          'lampGlass': material('kuLampGlass', '#f1e8c8', 0.4)})
 render('kuldiga')

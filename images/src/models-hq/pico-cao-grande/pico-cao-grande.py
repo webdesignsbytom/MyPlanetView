@@ -269,12 +269,12 @@ def road_y(x):
 def behind(X, Y):
     """Above 0 behind the road, growing inwards from the rim."""
     x, y = metres(X, Y)
-    return min(1.0 - math.hypot(X, Y) / REACH, (y - road_y(x) - 4.0) / 25.0)
+    return min(1.0 - math.hypot(X, Y) / (PL.reach * S), (y - road_y(x) - 4.0) / 25.0)
 
 
 def before(X, Y):
     x, y = metres(X, Y)
-    return min(1.0 - math.hypot(X, Y) / REACH, (road_y(x) - 4.0 - y) / 12.0)
+    return min(1.0 - math.hypot(X, Y) / (PL.reach * S), (road_y(x) - 4.0 - y) / 12.0)
 
 
 wood(land, behind, kind='broadleaf', size=0.11, density=0.35, cap=30, gaps=0.6, seed=12, colours=('#55843d', '#4b7a37', '#618c44'))

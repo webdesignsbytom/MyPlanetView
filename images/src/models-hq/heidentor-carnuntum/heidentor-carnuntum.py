@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
 from scenery import wood, grass_drifts
+from mathutils import noise as mnoise
 
 setup()
 rng = random.Random(354)
@@ -53,37 +54,38 @@ inner = [P2((LAWN_R - 1.4) * math.cos(2 * math.pi * k / 64), (LAWN_R - 1.4) * ma
 for k in range(64):
     j = (k + 1) % 64
     slab(f'pathRing{k}', M['htGravel'], [PL.xy(*p) for p in (inner[k], inner[j], ring[j], ring[k])], G + 0.01 * S, G + 0.05 * S, margin=0.02)
-slab('pathIn', M['htGravel'], [PL.xy(*p) for p in rect(-0.9, 0.9, -30.0, -LAWN_R + 0.6)], G - 0.004, G + 0.05 * S, margin=0.006)
-slab('pathCross', M['htGravel'], [PL.xy(*p) for p in rect(-0.9, 0.9, -LAWN_R + 1.0, -8.4)], G + 0.01 * S, G + 0.05 * S, margin=0.02)
+slab('pathIn', M['htGravel'], [PL.xy(*p) for p in rect(-0.9, 0.9, -30.0, -LAWN_R + 0.6)], G - 0.004, G + 0.043 * S, margin=0.006)
+slab('pathCross', M['htGravel'], [PL.xy(*p) for p in rect(-0.9, 0.9, -LAWN_R + 1.0, -8.4)], G + 0.01 * S, G + 0.043 * S, margin=0.02)
 
 
 # ------------------------------------------------------------------ helpers
 def ragged(role, a0, a1, b0, b1, z, amp, seed, lean=(0.0, 0.0)):
-    """A broken-off top over a pier or a wall: blocks of uneven size and height, higher where `lean`
-    points (the masonry still standing to the arch), crumbling at the edges."""
-    lr = random.Random(seed)
-    cuts_a, x = [a0], a0
-    while x < a1 - 0.6:
-        x += lr.uniform(0.5, 1.2)
-        cuts_a.append(min(x, a1))
-    if cuts_a[-1] < a1:
-        cuts_a.append(a1)
-    cuts_b, y = [b0], b0
-    while y < b1 - 0.6:
-        y += lr.uniform(0.5, 1.2)
-        cuts_b.append(min(y, b1))
-    if cuts_b[-1] < b1:
-        cuts_b.append(b1)
-    for i in range(len(cuts_a) - 1):
-        for j in range(len(cuts_b) - 1):
-            ca, cb = 0.5 * (cuts_a[i] + cuts_a[i + 1]), 0.5 * (cuts_b[j] + cuts_b[j + 1])
-            ta = (ca - a0) / max(a1 - a0, 1e-6) - 0.5
-            tb = (cb - b0) / max(b1 - b0, 1e-6) - 0.5
-            edge = 1.0 - 1.6 * max(abs(ta), abs(tb))
-            h = amp * (0.35 + 0.65 * lr.random()) * (0.6 + 0.4 * edge) + lean[0] * ta + lean[1] * tb
-            if h <= 0.05:
-                continue
-            K.solid(role, rect(cuts_a[i] + 0.02, cuts_a[i + 1] - 0.02, cuts_b[j] + 0.02, cuts_b[j + 1] - 0.02), z - 0.3, z + h)
+    """A broken-off top over a pier or a wall: one rough surface of crumbled masonry, higher where `lean`
+    points (the masonry still standing to the arch), worn down at its edges, its sides dropping into
+    the pier below."""
+    na, nb = max(5, int((a1 - a0) / 0.4)), max(5, int((b1 - b0) / 0.4))
+    bm = K.bm(role)
+    grid = []
+    for i in range(na + 1):
+        row = []
+        for j in range(nb + 1):
+            ta, tb = i / na - 0.5, j / nb - 0.5
+            a, b = a0 + (a1 - a0) * (ta + 0.5), b0 + (b1 - b0) * (tb + 0.5)
+            edge = 1.0 - 2.0 * max(abs(ta), abs(tb))
+            n1 = mnoise.noise(Vector((a * 0.55, b * 0.55, seed * 1.7)))
+            n2 = mnoise.noise(Vector((a * 1.9, b * 1.9, seed * 3.1)))
+            h = amp * (0.55 + 0.5 * n1 + 0.18 * n2) * (0.45 + 0.55 * edge ** 0.5) + lean[0] * ta + lean[1] * tb
+            row.append(bm.verts.new(PL.p(*P2(a, b), z + max(0.05, h))))
+        grid.append(row)
+    for i in range(na):
+        for j in range(nb):
+            bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+    loop = [grid[i][0] for i in range(na + 1)] + [grid[na][j] for j in range(1, nb + 1)] + [grid[i][nb] for i in range(na - 1, -1, -1)] + [grid[0][j] for j in range(nb - 1, 0, -1)]
+    foot = [bm.verts.new((v.co.x, v.co.y, PL.p(0.0, 0.0, z - 0.4).z)) for v in loop]
+    for k in range(len(loop)):
+        k2 = (k + 1) % len(loop)
+        bm.faces.new((loop[k], foot[k], foot[k2], loop[k2]))
+    bm.faces.new(list(reversed(foot)))
 
 
 def putlogs(a0, a1, b, nb, z0, z1, seed):
@@ -111,10 +113,10 @@ for sa in (-1.0, 1.0):
     ragged('stone2', a0, a1, b0, b1, TOP, 1.6, 11 + int(sa), lean=(-sa * 0.8, 0.6))
     # the stub of the vault that ran forward, broken off the pier's front face
     K.side_prism('stone2', *P2(0.5 * (a0 + a1), b0), *N2(0.0, -1.0), PIER - 0.4,
-                 [(-0.2, SPRING), (0.9, SPRING), (1.5, SPRING + 1.4), (1.2, SPRING + 2.6), (0.7, SPRING + 3.2), (-0.2, SPRING + 3.4)])
+                 [(-0.2, SPRING), (0.6, SPRING), (0.95, SPRING + 1.1), (0.7, SPRING + 2.0), (0.3, SPRING + 2.6), (-0.2, SPRING + 2.8)])
     # and the side arch's stub on the outer face
     K.side_prism('stone2', *P2(a0 if sa < 0 else a1, 0.5 * (b0 + b1)), *N2(sa, 0.0), PIER - 0.6,
-                 [(-0.2, SPRING), (0.7, SPRING), (1.1, SPRING + 1.5), (0.6, SPRING + 2.5), (-0.2, SPRING + 2.7)])
+                 [(-0.2, SPRING), (0.5, SPRING), (0.8, SPRING + 1.2), (0.4, SPRING + 2.1), (-0.2, SPRING + 2.4)])
     putlogs(a0, a1, b0, -1.0, 2.2, 11.5, 20 + int(sa))
     for z in (3.0, 6.0, 11.0):                                        # courses of dressed stone binding the rubble
         K.band('dress', rect(a0, a1, b0, b1), z, z + 0.22, 0.03)
@@ -189,7 +191,7 @@ wood(None, grove, kind='broadleaf', size=0.2, density=1.0, cap=16, seed=354, gap
 grass_drifts(None, meadow, size=0.05, density=1.0, cap=260, seed=355)
 
 # ------------------------------------------------------------------ visitors
-SPOTS = [(-1.0, -11.8), (0.4, -9.4), (-4.5, -9.2), (3.5, -8.4), (-9.6, -4.2), (9.9, 2.0), (-0.6, -4.2), (1.8, -3.6), (-2.2, 6.0)]
+SPOTS = [(-0.3, -11.8), (-10.6, -3.6), (10.9, 2.4), (-1.2, 5.6), (1.6, -4.4)]
 K.people([P2(a, b) for a, b in SPOTS], PL.people_scale(1.5), seed=354)
 
 K.build({'stone': M['htStone'], 'stone2': M['htStone2'], 'dress': M['htDress'], 'dark': M['htDark'], 'sign': M['htSign']})

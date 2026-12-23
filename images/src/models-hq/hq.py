@@ -1299,26 +1299,27 @@ def ground_tile(height, mats, pick, rings=300, segs=900, side=None, side_rows=1,
     hills, cliffs and anything placed on the ground inside that band."""
     cylinder('plinth', M['wood'], PLINTH_R, TURF, (0, 0, G - 2 * TURF), segs=128, bevel=0.01)
     rin = PLINTH_R - 0.01
-    given = height
+    # the ground brought down to the turf's top at the edge (23 Dec 2026, the user's rule: the coloured side band is
+    # the wood's height, never taller): where a bearing's ground stands above G at the edge, that height is taken off
+    # over a band inside the rim, wider the higher it stands; ground already at G there, or below it (a river running
+    # off the edge), is left as it is
+    lift = [height(rin * math.cos(2 * math.pi * k / segs), rin * math.sin(2 * math.pi * k / segs)) for k in range(segs)]
 
-    def height(x, y):
-        """The ground brought down to the turf's top at the edge (23 Dec 2026, the user's rule: the coloured
-        side band is the wood's height, never taller): ground above G comes down over a band inside the
-        rim, wider the higher it stands; ground below G (a river running off the edge) is left alone."""
-        h = given(x, y)
-        if h <= 0.0:
+    def lowered(r, k):
+        x, y = r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs)
+        h, e = height(x, y), lift[k]
+        if e <= 0.0:
             return h
-        band = min(max(1.2 * h, 0.04), 0.3)
-        t = min(1.0, max(0.0, (rin - math.hypot(x, y)) / band))
-        return h * t * t * (3 - 2 * t)
+        t = min(1.0, max(0.0, (rin - r) / min(max(1.2 * e, 0.04), 0.3)))
+        return h - e * (1.0 - t * t * (3 - 2 * t))
 
     bm = bmesh.new()
     centre = bm.verts.new((0, 0, G + height(0.0, 0.0)))
     ringv = []
     for i in range(1, rings + 1):
         r = rin * i / rings
-        ringv.append([bm.verts.new((r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs),
-                                    G + height(r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs)))) for k in range(segs)])
+        ringv.append([bm.verts.new((r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs), G + lowered(r, k)))
+                      for k in range(segs)])
     top = [bm.faces.new((centre, ringv[0][k], ringv[0][(k + 1) % segs])) for k in range(segs)]
     for a, b in zip(ringv, ringv[1:]):
         for k in range(segs):

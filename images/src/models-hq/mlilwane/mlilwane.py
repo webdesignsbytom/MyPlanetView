@@ -1,6 +1,6 @@
 # Mlilwane Wildlife Sanctuary in the high-quality look (hq.py, parts.py), laid out in metres, after the
 # toon: Eswatini's Ezulwini Valley under Nyonyane. At the back the bare granite dome swells up out of a
-# skirt of woodland, smooth grey rock patched with lichen, its foot sloping down into the trees all
+# skirt of woodland, smooth grey rock, its foot sloping down into the trees all
 # round. Below it the valley's grassland, green and tufted, with a few round-crowned trees; on the right
 # the hippo pool, a hippo wallowing in it and another with its back out, a muddy beach on its near side.
 # Zebra graze in the middle, a warthog and her piglets trot by with their tails up, blesbok with white
@@ -68,7 +68,6 @@ def creased(mat, depth):
 
 M['mlWater'] = pool_water()
 M['mlGranite'] = creased(material('mlGranite', '#9b968d', 0.85, vary='#8a867e', vary_scale=0.12 / S, bump=0.25, bump_scale=1.0 / S), 2.0)
-M['mlLichen'] = material('mlLichen', '#a7a28f', 0.9)
 M['mlFloor'] = material('mlFloor', '#4d6a2f', 0.95, vary='#587536', vary_scale=0.4 / S)
 M['mlMud'] = creased(material('mlMud', '#6e5a43', 0.55, vary='#7a6449', vary_scale=0.3 / S, coat=0.2), 0.8)
 M['mlBed'] = material('mlBed', '#4d4636', 0.9)
@@ -120,7 +119,7 @@ W = valley(QX, QY) - 0.4                                          # the pool's s
 
 def H(X, Y):
     rho = dome_rho(X, Y)
-    rock = DH * sst(1.0, 0.12, rho) + 0.35 * noise.noise((X / 4.0, Y / 4.0, 9.0)) * sst(1.0, 0.7, rho)   # the bare dome, swelling smoothly
+    rock = DH * math.sqrt(sst(1.0, 0.0, rho)) + 0.6 * noise.noise((X / 5.0, Y / 5.0, 9.0)) * sst(1.0, 0.7, rho)   # the bare dome, round-topped, its sides falling
     skirt = 2.2 * sst(1.45, 0.9, rho)                             # the wooded slopes round its foot
     dig = 1.6 * sst(1.15, 0.55, pool_rho(X, Y))
     return (valley(X, Y) + rock + skirt - dig) * sst(PL.reach - 0.3, PL.reach - 7.0, PL.r(X, Y))   # down to the turf top at the rim
@@ -165,7 +164,7 @@ HERD = [(x, y) for x, y, _, _ in ZEBRA + BLESBOK] + [spot for spot, _ in HOGS] +
 
 
 class Valley(Land):
-    """scenery.py's ground under the valley: Nyonyane's granite and lichen, the woodland floor round its
+    """scenery.py's ground under the valley: Nyonyane's granite, the woodland floor round its
     foot, the pool's bed and its muddy beach, the trail and the camp; scenery's grass elsewhere and at
     the rim."""
 
@@ -175,10 +174,8 @@ class Valley(Land):
         X, Y = plan_of(x, y)
         rho = dome_rho(X, Y)
         if rho < 0.9 + 0.05 * noise.noise((X / 3.0, Y / 3.0, 4.0)):
-            if noise.noise((X / 2.0, Y / 2.0, 5.0)) > 0.35:
-                return LICHEN
             return GRANITE
-        if z / S < W + 0.02:
+        if pool_rho(X, Y) < 1.3 and z / S < W + 0.02:
             return BED
         if pool_rho(X, Y) < 1.2 and Y < QY - 2.0:                  # the hippos' muddy beach on the near side
             return MUD
@@ -190,7 +187,7 @@ class Valley(Land):
 
 
 land = Valley(base=lambda x, y: H(*plan_of(x, y)) * S, grass=('#86a94c', '#7ba046'))
-GRANITE, LICHEN, FLOOR, MUD, BED, PATH = [land.mat(M[k]) for k in ('mlGranite', 'mlLichen', 'mlFloor', 'mlMud', 'mlBed', 'mlPath')]
+GRANITE, FLOOR, MUD, BED, PATH = [land.mat(M[k]) for k in ('mlGranite', 'mlFloor', 'mlMud', 'mlBed', 'mlPath')]
 ground = land.build()
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)

@@ -74,7 +74,9 @@ async function buildModel(id, makePictures) {
   const hq = await exists(join(hqDir, id, `${id}-1024.png`));
   const renderDir = hq ? join(hqDir, id) : dir;
   const render = join(renderDir, `${id}-1024.png`);
-  const info = JSON.parse(await readFile(join(dir, 'model.json'), 'utf8'));
+  // A model made only in the high-quality look (23 Dec 2026) keeps its model.json beside its render
+  const infoDir = (await exists(join(dir, 'model.json'))) ? dir : renderDir;
+  const info = JSON.parse(await readFile(join(infoDir, 'model.json'), 'utf8'));
   const { anchor, unitsPerPixel } = JSON.parse(await readFile(join(renderDir, `${id}-1024.json`), 'utf8'));
   if (!unitsPerPixel) throw new Error(`${id}-1024.json has no unitsPerPixel: render the model again`);
   for (const key of ['name', 'latitude', 'longitude', 'maps']) {
@@ -144,6 +146,12 @@ for (const entry of await readdir(modelsDir, { withFileTypes: true })) {
   if (!entry.isDirectory()) continue;
   if (await exists(join(modelsDir, entry.name, `${entry.name}-1024.png`))) ids.push(entry.name);
   else console.warn(`skipped ${entry.name}: no ${entry.name}-1024.png yet (run its Blender script)`);
+}
+// A model made only in the high-quality look: its render and model.json in models-hq/<id>/, no toon
+for (const entry of await readdir(hqDir, { withFileTypes: true })) {
+  if (!entry.isDirectory() || ids.includes(entry.name)) continue;
+  const folder = join(hqDir, entry.name);
+  if ((await exists(join(folder, `${entry.name}-1024.png`))) && (await exists(join(folder, 'model.json')))) ids.push(entry.name);
 }
 ids.sort();
 // Which models' pictures to make: all of them, or only `--only id,id`, or `--hq` (every model with

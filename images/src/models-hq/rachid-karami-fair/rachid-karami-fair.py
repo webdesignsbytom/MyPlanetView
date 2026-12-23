@@ -20,20 +20,20 @@ from mathutils import noise as mnoise
 
 setup(base=False)
 rng = random.Random(1962)
-PL = Plan(0.011, origin=(0.0, 0.0))
+PL = Plan(0.0125, origin=(0.0, 10.0))
 S = PL.S
 K = Kit(PL)
 
 # the Grand Canopy: an arc about (0, CY), centreline radius RC, half width HWC, from -TH to TH radians
-CY, RC, HWC, TH = -318.0, 400.0, 20.0, math.radians(11.5)
+CY, RC, HWC, TH = -318.0, 400.0, 20.0, math.radians(9.5)
 CZ = 9.0                                     # its roof's underside
-DOME = (-55.0, 5.0, 26.0, 16.0)              # centre, base radius, height
+DOME = (-52.0, 6.0, 28.0, 20.0)              # centre, base radius, height
 STAGE = (55.0, 0.0, 12.0)                  # the open-air theatre's stage: centre, radius
 ARCH_SPAN, ARCH_H = 54.0, 27.0
-PAV = (-35.0, -72.0, 50.0, 14.0)             # the Lebanese Pavilion: centre, length, width
-POOL_P = (-35.0, -72.0, 72.0, 32.0)          # its pool
+PAV = (-30.0, -60.0, 50.0, 14.0)             # the Lebanese Pavilion: centre, length, width
+POOL_P = (-30.0, -60.0, 72.0, 30.0)          # its pool
 POOL_D = [(-95.0, 37.0), (-30.0, 37.0), (-18.0, 44.0), (-28.0, 52.0), (-88.0, 52.0), (-100.0, 45.0)]
-MUSEUM = (42.0, -62.0)
+MUSEUM = (45.0, -56.0)
 
 
 def smooth(t):
@@ -95,13 +95,13 @@ M['rkPool'] = material('rkPool', '#4b97ab', 0.1, vary='#5aa5b6', vary_scale=5.0,
 
 
 def pick(z, nzv, x, y):
-    X, Y = x / S, y / S
+    X, Y = x / S + PL.ox, y / S + PL.oy
     if z < -0.3 * S:
         return 2
     return 1 if concourse(X, Y) else 0
 
 
-ground_tile(lambda x, y: ground(x / S, y / S) * S, [M['rkLawn'], M['rkPave'], M['rkPool']], pick, rings=300, segs=900)
+ground_tile(lambda x, y: ground(x / S + PL.ox, y / S + PL.oy) * S, [M['rkLawn'], M['rkPave'], M['rkPool']], pick, rings=300, segs=900)
 
 
 def ring_pts(cx, cy, r, n=48, a0=0.0, a1=2 * math.pi):
@@ -217,7 +217,7 @@ for k in range(8):                                                      # the te
     r0, r1 = sr + 8.0 + k * 3.0, sr + 8.0 + (k + 1) * 3.0
     arc_o = ring_pts(sx, sy, r1, 40, math.radians(25), math.radians(155)) + [(sx + r1 * math.cos(math.radians(155)), sy + r1 * math.sin(math.radians(155)))]
     arc_i = ring_pts(sx, sy, r0, 40, math.radians(25), math.radians(155)) + [(sx + r0 * math.cos(math.radians(155)), sy + r0 * math.sin(math.radians(155)))]
-    K.solid('concrete' if k % 2 == 0 else 'concrete2', arc_i + list(reversed(arc_o)), -0.2, 0.6 + k * 0.85)
+    K.solid('seat' if k % 2 == 0 else 'concrete2', arc_i + list(reversed(arc_o)), -0.2, 0.6 + k * 0.85)
 bm = K.bm('concrete')
 prof = []
 for k in range(41):                                                     # the parabolic arch over the stage
@@ -225,12 +225,12 @@ for k in range(41):                                                     # the pa
     prof.append((sx + t * ARCH_SPAN / 2, ARCH_H * (1.0 - t * t)))
 for k, (x, z) in enumerate(prof[:-1]):
     x2, z2 = prof[k + 1]
-    th0 = 3.4 - 1.2 * (1.0 - abs(-1.0 + 2.0 * k / 40))
-    th1 = 3.4 - 1.2 * (1.0 - abs(-1.0 + 2.0 * (k + 1) / 40))
+    th0 = 4.4 - 1.6 * (1.0 - abs(-1.0 + 2.0 * k / 40))
+    th1 = 4.4 - 1.6 * (1.0 - abs(-1.0 + 2.0 * (k + 1) / 40))
     dx, dz = x2 - x, z2 - z
     L = math.hypot(dx, dz)
     nx_, nz_ = -dz / L, dx / L
-    w0 = 1.8
+    w0 = 2.2
     quad = [(x - nx_ * th0 / 2, z - nz_ * th0 / 2), (x2 - nx_ * th1 / 2, z2 - nz_ * th1 / 2), (x2 + nx_ * th1 / 2, z2 + nz_ * th1 / 2), (x + nx_ * th0 / 2, z + nz_ * th0 / 2)]
     front = [bm.verts.new(PL.p(qx, sy - w0, qz - (0.8 if k == 0 and i in (0, 3) else 0.0))) for i, (qx, qz) in enumerate(quad)]
     back = [bm.verts.new(PL.p(qx, sy + w0, qz - (0.8 if k == 0 and i in (0, 3) else 0.0))) for i, (qx, qz) in enumerate(quad)]
@@ -284,7 +284,7 @@ for k in range(-9, 10):
         palms.append((x, y + side * 9.5))
 placed = 0
 for x, y in palms:
-    if math.hypot(x, y) > PL.reach - 8.0 or under_canopy(x, y, 4.0) or in_pool_p(x, y) or inside(POOL_D, x, y):
+    if PL.r(x, y) > PL.reach - 8.0 or under_canopy(x, y, 4.0) or in_pool_p(x, y) or inside(POOL_D, x, y):
         continue
     if math.hypot(x - DOME[0], y - DOME[1]) < DOME[2] + 6.0 or math.hypot(x - STAGE[0], y - STAGE[1]) < 22.0 or math.hypot(x - MUSEUM[0], y - MUSEUM[1]) < 16.0:
         continue
@@ -298,22 +298,24 @@ def clear_of(X, Y, r):
     return math.hypot(X - STAGE[0], Y - STAGE[1]) > 50.0 + r
 
 
-for k, (cx, cy, r) in enumerate(((-100.0, -42.0, 24.0), (96.0, -62.0, 26.0), (100.0, 30.0, 14.0), (-112.0, 10.0, 12.0))):
-    wood(None, (cx * S, cy * S, r * S), kind='broadleaf', size=0.045, cap=40, seed=7 + k, avoid=lambda x, y, r: not clear_of(x / S, y / S, r / S))
+for k, (cx, cy, r) in enumerate(((-82.0, -60.0, 20.0), (84.0, -62.0, 20.0), (98.0, 28.0, 12.0), (-102.0, 12.0, 12.0), (0.0, -96.0, 16.0))):
+    wood(None, (*PL.xy(cx, cy), r * S), kind='broadleaf', size=0.045, cap=40, seed=7 + k,
+         avoid=lambda x, y, r: not clear_of(x / S + PL.ox, y / S + PL.oy, r / S))
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = []
 while len(spots) < 40:
-    x, y = rng.uniform(-130, 130), rng.uniform(-130, 130)
-    if math.hypot(x, y) < PL.reach - 10 and concourse(x, y) and not in_pool_p(x, y) and not inside(POOL_D, x, y) \
+    x, y = rng.uniform(-120, 120), rng.uniform(-110, 130)
+    if PL.r(x, y) < PL.reach - 10 and concourse(x, y) and not in_pool_p(x, y) and not inside(POOL_D, x, y) \
             and math.hypot(x - DOME[0], y - DOME[1]) > DOME[2] + 1.0 and math.hypot(x - STAGE[0], y - STAGE[1]) > sr + 1.0 \
             and math.hypot(x - MUSEUM[0], y - MUSEUM[1]) > 8.0:
         spots.append((x, y, 0.0))
 K.people(spots, SC, seed=3)
 
 K.build({'concrete': M['rkConcrete'],
-         'concrete2': cavity(material('rkConcrete2', '#dcd8ce', 0.85, vary='#cfcabe', vary_scale=1.0 / (6.0 * S), bump=0.25, bump_scale=1.0 / (0.4 * S)), 0.02, 0.55),
+         'concrete2': cavity(material('rkConcrete2', '#c2bdb2', 0.85, vary='#cfcabe', vary_scale=1.0 / (6.0 * S), bump=0.25, bump_scale=1.0 / (0.4 * S)), 0.02, 0.55),
          'shade': material('rkShade', '#45423d', 0.9),
+         'seat': cavity(material('rkSeat', '#cfcac0', 0.85, vary='#c4beb3', vary_scale=1.0 / (6.0 * S)), 0.02, 0.55),
          'skylight': material('rkSkylight', '#7f9aa6', 0.25, coat=0.4),
          'palm': material('rkFrond', '#4f8a36', 0.75, vary='#5e9a3e', vary_scale=60.0),
          'lampGlass': material('rkLampGlass', '#f1e8c8', 0.4)})
