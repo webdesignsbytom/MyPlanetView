@@ -1257,6 +1257,10 @@ test.describe('The atlas look', () => {
     const table = page.getByRole('table', { name: 'What each plan gives, side by side' });
     await expect(table.locator('thead th[data-compare-plan]')).toHaveCount(3);
     await expect(table.locator('tbody tr[data-compare-row]')).toHaveCount(11);
+    // The photo band's Germany a double rectangle and Spain a hexagon, so the two differ (23 Dec
+    // 2026, the user's wish)
+    await expect(page.locator('[data-pricing-band-stamp="DE"] rect')).toHaveCount(2);
+    await expect(page.locator('[data-pricing-band-stamp="ES"] polygon')).toHaveCount(2);
     // The extra maps and gifts are tickets as Vs mode's card, each stamp whole inside its card
     // (19 Dec 2026, the user's wish: "these stamps need to be inside the container")
     await expect(page.locator('[data-pricing-hero-stamp]')).toHaveCount(2);

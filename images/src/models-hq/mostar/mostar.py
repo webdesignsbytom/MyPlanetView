@@ -145,8 +145,8 @@ def ground_mat():
     gorge's limestone ('rock'), pale and rough, darker in hollows and in streaks down its steep faces, with plants
     on its ledges ('ledge'); the cobbled lanes ('pave'); the river's pebbly bed ('bed') and its deeper pools
     ('deep')."""
-    mat = material('moGround', '#8a8a5a', 0.95, vary='#7f8452', vary_scale=8, bump=0.35, bump_scale=250)
-    mix_in(mat, ranged(mat, noise(mat, 3.0, 1.0, 3.0), 0.48, 0.62, 0.7), '#a08f6b')
+    mat = material('moGround', '#7d8b4c', 0.95, vary='#728246', vary_scale=8, bump=0.35, bump_scale=250)
+    mix_in(mat, ranged(mat, noise(mat, 3.0, 1.0, 3.0), 0.5, 0.64, 0.45), '#94895f')
     mix_in(mat, ranged(mat, noise(mat, 2.2, 1.0, 3.0), 0.55, 0.68, 0.4), '#6f8146')
     rock = attribute(mat, 'rock')
     mix_in(mat, rock, '#cbc3b1')
@@ -582,6 +582,15 @@ while placed < 600:
         left -= 1
         bx, by, r = x + rng.uniform(-0.8, 0.8), y + rng.uniform(-0.8, 0.8), rng.uniform(0.35, 0.8)
         SHRUBS[tone].append((PL.p(bx, by, ground(bx, by) + 0.25 * r), r * S, 0.75))
+placed = 0
+while placed < 2200:
+    placed += 1
+    x, y = rng.uniform(-PL.reach, PL.reach), rng.uniform(-PL.reach, PL.reach)
+    r = rng.uniform(0.6, 1.3)
+    if not PL.reach - 9.0 < PL.r(x, y) < PL.reach - r - 0.2 or site(x, y)[1] < 6.8 or paved(x, y) > 0.1 or not free(x, y, 0.4) \
+            or vnoise(x / 4.0 + 9.0, y / 4.0) < 0.3:
+        continue
+    SHRUBS[rng.randrange(2)].append((PL.p(x, y, ground(x, y) + 0.3 * r), r * S, 0.75))
 blob_cloud('shrubs', M['moShrub'], SHRUBS[0], subdivisions=2)
 blob_cloud('shrubsOlive', M['moShrubOlive'], SHRUBS[1], subdivisions=2)
 CROWNS = ([], [], [], [])
@@ -590,7 +599,7 @@ for gx in range(-18, 19):
         x, y = gx * 2.2 + rng.uniform(-0.8, 0.8), gy * 2.3 + rng.uniform(-0.8, 0.8)
         r = rng.uniform(1.5, 2.6)
         here = site(x, y)
-        if here[1] < 6.8 or PL.r(x, y) > PL.reach - 1.3 * r - 0.4 or not free(x, y, 0.6 + 0.6 * r) or paved(x, y) > 0.1 \
+        if here[1] < 6.8 or PL.r(x, y) > PL.reach - r - 0.3 or not free(x, y, 0.6 + 0.6 * r) or paved(x, y) > 0.1 \
                 or vnoise(x / 9.0 + 4.0, y / 9.0) < 0.16:
             continue
         zt = here[0] + 0.8 * r + rng.uniform(1.2, 2.2)
