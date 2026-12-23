@@ -64,11 +64,10 @@ class Lagoon:
 
     def pick(self, z, nzv, x, y):
         t = y / S - shore(x / S)
-        if math.hypot(x, y) > sc.RIM_IN:
-            return self.i_side if z < LEVEL + 0.004 else None
-        if z < LEVEL + 0.002:
-            return self.i_bed
-        if t < 3.5:
+        rim = math.hypot(x, y) > sc.RIM_IN                 # at the rim only the water's or the desert's own colour
+        if z < LEVEL + (0.004 if rim else 0.002):
+            return self.i_side if rim else self.i_bed
+        if t < 3.5 and not rim:
             return self.i_sand
         return None
 
@@ -282,9 +281,9 @@ for k in range(9):
         zb = z0 + rng.uniform(1.6, 3.2)
         out = rng.uniform(0.9, 1.5)
         top = zb + rng.uniform(1.6, h - (zb - z0) - 0.6)
+        ex, ey = x + out * math.cos(a), y + out * math.sin(a)
         tube(f'cardonArm{k}_{j}', CACTUS, [PL.p(x, y, zb), PL.p(x + 0.6 * out * math.cos(a), y + 0.6 * out * math.sin(a), zb + 0.2),
-                                           PL.p(x + out * math.cos(a), y + out * math.sin(a), zb + 0.9), PL.p(x + out * math.cos(a), y + out * math.sin(a), top)],
-             0.3 * S)
+                                           PL.p(ex, ey, zb + 0.9), PL.p(ex, ey, top)], 0.3 * S)
     land.occupy(x * S, y * S, 1.6 * S)
 
 

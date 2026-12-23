@@ -33,8 +33,8 @@ BAMBOO = material('kbBamboo', '#8ea54b', 0.85, vary='#97ad52', vary_scale=40, bu
 
 # ------------------------------------------------------------------ the ground: the volcanoes, the forest floor, the stream
 land = Land(grass=('#5d7f3a', '#66883f'), earth='#6b5a42')
-mountain(land, (0.25, 0.68), 0.56, 0.55, seed=6, snowline=5.0, ribs=6, rock=('#5f6550', '#6c7058'), scree='#7a7560')
-mountain(land, (-0.78, 0.5), 0.36, 0.34, seed=8, snowline=5.0, ribs=5, rock=('#626752', '#6e725b'), scree='#7a7560')
+mountain(land, (0.25, 0.68), 0.56, 0.85, seed=6, snowline=5.0, ribs=6, rock=('#5f6550', '#6c7058'), scree='#7a7560')
+mountain(land, (-0.78, 0.5), 0.36, 0.55, seed=8, snowline=5.0, ribs=5, rock=('#626752', '#6e725b'), scree='#7a7560')
 meander_river(land, STREAM, width=0.05, depth=0.02, seed=4, bar='pebble', reeds=40, riffles=2, colour='#5d7d6a')
 land.build()
 K = Kit(PL)
@@ -124,11 +124,11 @@ def bamboo(x0, y0):
 
 # ------------------------------------------------------------------ the layout, tile units: kept clear before the wood and the grass
 cx, cy, cr = CLEARING
-FAMILY = [((0.0, -0.22), 3.8, 1.25, False, True), ((-0.2, -0.32), 0.2, 1.0, False, False), ((0.18, -0.36), 2.6, 1.0, False, False),
-          ((-0.1, -0.46), 0.4, 1.0, True, False), ((0.12, -0.12), 4.4, 0.62, False, False), ((-0.22, -0.16), 5.6, 0.6, True, False)]
+FAMILY = [((0.0, -0.2), 4.4, 2.0, False, True), ((-0.26, -0.3), 5.2, 1.6, False, False), ((0.24, -0.34), 3.9, 1.6, False, False),
+          ((-0.08, -0.48), 0.4, 1.6, True, False), ((0.16, -0.08), 4.4, 1.0, False, False), ((-0.24, -0.1), 5.6, 1.0, True, False)]   # drawn larger than life, as the people are
 for (gx, gy), *_ in FAMILY:
-    land.occupy(gx, gy, 0.08)
-WATCH = [(-0.32 + 0.1 * k + rng.uniform(-0.02, 0.02), -0.72 + 0.03 * math.sin(2.0 * k)) for k in range(7)]
+    land.occupy(gx, gy, 0.12)
+WATCH = [(-0.36 + 0.11 * k + rng.uniform(-0.02, 0.02), -0.78 + 0.03 * math.sin(2.0 * k)) for k in range(7)]
 for wx, wy in WATCH:
     land.occupy(wx, wy, 0.04)
 CLUMPS = [(-0.35, 0.3), (0.75, 0.32), (0.15, 0.18), (-0.55, 0.05), (0.98, 0.0), (-1.0, 0.0)]
@@ -142,20 +142,21 @@ blob_cloud('kbBambooLeaves', BAMBOO, PLUMES, subdivisions=2)
 
 # ------------------------------------------------------------------ the montane forest round the clearing and up the volcanoes' flanks, the grass
 def forest(x, y):
-    """Above 0 in the forest: outside the clearing, behind a line that runs low at the front and rises at the sides."""
-    return min(1.0 - math.hypot(x, y) / (PL.reach * S), (math.hypot(x - cx, (y - cy) * 0.9) - cr) / 0.25, (y + 0.95 - 0.45 * abs(x)) / 0.25)
+    """Above 0 in the forest: outside the clearing, behind a line that runs across its middle and rises at the
+    sides, so the forest wraps round it and the meadow in front lies open."""
+    return min(1.0 - math.hypot(x, y) / (PL.reach * S), (math.hypot(x - cx, (y - cy) * 0.9) - cr) / 0.25, (y + 0.55 - 0.55 * abs(x)) / 0.25)
 
 
-wood(land, forest, kind='broadleaf', size=0.13, cap=200, seed=12, density=1.2, gaps=0.15, colours=('#2f5a2a', '#3a6530', '#476f34'))
-wood(land, (-0.9, -0.85, 0.3), kind='broadleaf', size=0.1, cap=12, seed=13, colours=('#3a6530', '#476f34', '#2f5a2a'))
-grass_drifts(land, None, size=0.05, cap=300, seed=15, density=1.3, colours=('#7a9244', '#88994a', '#6d8a3e'))
+wood(land, forest, kind='broadleaf', size=0.1, cap=240, seed=12, density=1.2, gaps=0.15, colours=('#2f5a2a', '#3a6530', '#476f34'))
+wood(land, (-0.95, -0.75, 0.26), kind='broadleaf', size=0.08, cap=10, seed=13, colours=('#3a6530', '#476f34', '#2f5a2a'))
+grass_drifts(land, None, size=0.05, cap=260, seed=15, density=0.9, colours=('#7a9244', '#88994a', '#6d8a3e'))
 
 # ------------------------------------------------------------------ the gorillas, the trackers and visitors watching
 for (gx, gy), a, s, walking, silverback in FAMILY:
     gorilla(gx / S, gy / S, a, s, walking, silverback)
 mx, my = FAMILY[3][0]                                                   # an infant riding on its mother's back
-ball(GOR, mx / S - 0.1, my / S, gz(mx / S, my / S) + 1.25, 0.22, (1.2, 0.9, 0.8), FAMILY[3][1])
-ball(GOR, mx / S + 0.15 * math.cos(FAMILY[3][1]), my / S + 0.15 * math.sin(FAMILY[3][1]), gz(mx / S, my / S) + 1.4, 0.12)
+ball(GOR, mx / S - 0.16, my / S, gz(mx / S, my / S) + 2.0, 0.35, (1.2, 0.9, 0.8), FAMILY[3][1])
+ball(GOR, mx / S + 0.24 * math.cos(FAMILY[3][1]), my / S + 0.24 * math.sin(FAMILY[3][1]), gz(mx / S, my / S) + 2.25, 0.19)
 SPOTS = [(wx / S, wy / S, gz(wx / S, wy / S)) for wx, wy in WATCH]
 K.people(SPOTS, PL.people_scale(1.5), seed=1970)
 

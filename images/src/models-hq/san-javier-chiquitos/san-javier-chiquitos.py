@@ -72,9 +72,8 @@ def roof_z(v):
 
 
 # ------------------------------------------------------------------ the ground: paths of red earth across the lawn
-slab('forecourt', M['sjPath'], [PL.xy(*p) for p in [(-40.0, -2.0), (FRONT - 3.6, -2.0), (FRONT - 3.6, -20.0), (FRONT + 0.4, -20.0),
-                                                      (FRONT + 0.4, 20.0), (FRONT - 3.6, 20.0), (FRONT - 3.6, 2.0), (-40.0, 2.0)]],
-     G - 0.004, G + 0.03 * S, margin=0.006)
+slab('approach', M['sjPath'], [PL.xy(*p) for p in rect(-40.0, FRONT - 3.6, -2.0, 2.0)], G - 0.004, G + 0.03 * S, margin=0.006)
+slab('forecourt', M['sjPath'], [PL.xy(*p) for p in rect(FRONT - 3.6, FRONT + 0.4, -20.0, 20.0)], G - 0.003, G + 0.034 * S, margin=0.006)
 slab('porchFloor', M['sjStep'], [PL.xy(*p) for p in rect(FRONT, L0 + 0.2, -GV - 0.4, GV + 0.4)], G - 0.002, G + 0.25 * S, margin=0.02)
 for sv in (-1.0, 1.0):
     va, vb = sorted((sv * (WV - 0.2), sv * (GV + 0.4)))

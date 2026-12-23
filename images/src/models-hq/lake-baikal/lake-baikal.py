@@ -183,8 +183,8 @@ def ground(x, y):
     t = y - shore_y(x)
     if t > 0.0:
         h = 1.3 * smooth(t / 5.0) + 2.6 * smooth((t - 5.0) / 18.0) + 0.7 * vnoise(x / 9.0, y / 9.0) * smooth(t / 4.0)
-    else:
-        h = FLOOR * smooth(-t / 4.0) + 0.15 * vnoise(x / 2.0, y / 2.0) * smooth(-t / 1.5)
+    else:                                       # the lake floor keeps its depth out to the edge, so the ice reads the same there
+        return FLOOR * smooth(-t / 4.0) + 0.15 * vnoise(x / 2.0, y / 2.0) * smooth(-t / 1.5)
     return h * (1.0 - smooth((math.hypot(x, y) - PL.reach + 1.6) / 1.3))
 
 
@@ -430,6 +430,13 @@ K.people([(x, y, ICE) for x, y in ON_ICE] + [(x, y, ground(x, y)) for x, y in AT
 K.build({'ice': M['bkIce'], 'snow': M['bkSnow'], 'log': M['bkLog'], 'roofGreen': M['bkRoofGreen'], 'roofGrey': M['bkRoofGrey'],
          'roofBrown': M['bkRoofBrown'], 'trim': M['bkTrim'], 'frame': M['bkFrame'], 'glass': M['bkGlass'], 'chimney': M['bkMarble'],
          'van': M['bkVan']})
+
+ice = bpy.data.objects['ice']                   # the ice's cut at the edge: opaque and matte in the ice's colour, flush with the rim below
+ice.data.materials.append(M['bkIceCut'])
+for poly in ice.data.polygons:
+    c = ice.matrix_world @ poly.center
+    if abs(poly.normal.z) < 0.3 and math.hypot(c.x, c.y) > PLINTH_R - 0.02:
+        poly.material_index = len(ice.data.materials) - 1
 
 R_TURN = Matrix.Rotation(math.radians(-20.0), 4, 'Z')
 for ob in set(bpy.data.objects) - BEFORE:
