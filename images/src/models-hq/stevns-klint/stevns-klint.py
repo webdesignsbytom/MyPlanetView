@@ -307,7 +307,7 @@ RAILM = material('stRail', '#3b3e41', 0.5, metallic=0.4)
 
 # ------------------------------------------------------------------ Højerup old church, in its own metres about the nave's middle
 ZS = [land.z(*tile(u, v)) for x0, y0, x1, y1 in FOOT for u in np.linspace(x0, x1, 8) for v in np.linspace(y0, y1, 6)]
-ZC = min(ZS)
+ZC = 0.5 * (min(ZS) + max(ZS))           # the walls run 1.6 m below, so neither end floats
 print('CHURCH GROUND', round(ZC, 4), 'SPREAD', round(max(ZS) - ZC, 4))
 
 

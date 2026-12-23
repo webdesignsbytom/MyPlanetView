@@ -110,7 +110,7 @@ arcade(CX0, CY1, CX1, CY1, 0.0, -1.0, wide=5.0)          # the prayer hall's arc
 arcade(CX1, CY0, CX1, CY1, -1.0, 0.0)                    # the east gallery
 arcade(CX0, CY0, CX1, CY0, 0.0, 1.0)                     # the north gallery (its arches face away)
 arcade(CX0, CY0, CX0, CY1, 1.0, 0.0)
-DOMES = (('bahw', 0.0, 1.0, ZG + 0.3, 3.0, 3.0, 2.6), ('mihrabDome', 0.0, 26.0, ZH + 0.5, 3.0, 2.9, 2.2))   # the Bahw over the arcade's middle bay, the mihrab's
+DOMES = (('bahw', 0.0, 1.0, ZG - 0.05, 3.0, 3.0, 2.95), ('mihrabDome', 0.0, 26.0, ZH - 0.05, 3.0, 2.9, 2.75))   # the Bahw over the arcade's middle bay, the mihrab's; their drums seated in the roofs
 for name, dx, dy, z, r, rise, drum in DOMES:
     K.dome(dx, dy, z, r, rise, M['tnDome'], ribs=16, rib_mat=M['tnLime'], drum=drum, drum_mat=M['tnStone'], cornice_mat=M['tnLime'], name=name)
     dz = z + drum + rise

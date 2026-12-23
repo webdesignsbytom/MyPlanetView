@@ -23,10 +23,10 @@ S = PL.S
 rng = random.Random(1990)                           # the year the Dzanga-Sangha reserve was made
 LEVEL = -0.025                                      # the stream's surface, tile units above G
 RIM = PLINTH_R - 0.05                               # the bai and the path show inside this; the grass outside it
-BAI = (0.05, 0.08, 0.98, 0.64)                      # the clearing: middle, half-width and half-depth, tile units
+BAI = (0.05, 0.0, 0.98, 0.7)                        # the clearing: middle, half-width and half-depth, tile units
 STREAM = [(1.7, 0.42), (0.75, 0.2), (0.05, 0.26), (-0.6, 0.1), (-1.7, 0.3)]      # tile units, upstream first
-DECK = (-0.22, -0.74)                               # the viewing platform at the bai's near edge, tile units
-PATH = [(-0.22, -0.84), (-0.3, -1.1), (-0.26, -1.45)]                          # the footpath in to it
+DECK = (-0.42, -0.8)                                # the viewing platform at the bai's near left edge, tile units
+PATH = [(-0.42, -0.9), (-0.5, -1.15), (-0.46, -1.45)]                          # the footpath in to it
 PITS = [(-0.5, -0.12, 0.09), (0.28, -0.2, 0.1), (0.62, 0.05, 0.08), (-0.2, 0.0, 0.07), (0.05, -0.32, 0.08), (-0.72, 0.18, 0.07), (0.45, 0.38, 0.08)]
 
 
@@ -66,8 +66,8 @@ THATCH = material('sgThatch', '#9d8452', 0.95, vary='#8a7247', vary_scale=90, bu
 
 
 class Bai:
-    """The bai's floor: grey-brown mud worn a little below the forest floor, dark and wet down in the pits, sedge
-    left in patches of grass, its edge wavering; kept clear of trees; the grass again at the rim."""
+    """The bai's floor: grey-brown mud worn a little below the forest floor, dark and wet down in the pits, its
+    edge wavering; kept clear of trees; the grass again at the rim."""
     order = 0
 
     def __init__(self, land_):
@@ -84,8 +84,6 @@ class Bai:
         n = math.sin(7.0 * x + 2.0) * math.sin(6.0 * y - 1.0) + 0.5 * math.sin(13.0 * x - 9.0 * y + 0.7)
         if pit(x, y) > 0.25 or n > 0.95:
             return self.wet
-        if n < -0.75 and e < -0.08:
-            return None                                                 # a sedge patch
         return self.dry
 
     def clear(self, x, y, r):
@@ -214,20 +212,25 @@ def forest(x, y):
     return min(1.0 - math.hypot(x, y) / (PL.reach * S), (bai_edge(x, y) - 0.02) / 0.1)
 
 
+def canopy(x, y):
+    """The tall forest: set back from the bai's near edge, so only the low fringe stands between it and the eye."""
+    return min(forest(x, y), (bai_edge(x, y) - 0.02 - 0.16 * smooth((BAI[1] - y) / 0.4)) / 0.1)
+
+
 def fringe(x, y):
     """The lower trees round the bai's edge, so the canopy steps down to the clearing."""
-    return min(forest(x, y), (0.22 - bai_edge(x, y)) / 0.08)
+    return min(forest(x, y), (0.24 - bai_edge(x, y)) / 0.08)
 
 
 def sedge(x, y):
     return -bai_edge(x, y) - 0.06
 
 
-wood(land, forest, kind='broadleaf', size=0.14, density=0.3, cap=18, gaps=0.6, seed=11, colours=('#4a7a37', '#55843d', '#43703a'))
+wood(land, canopy, kind='broadleaf', size=0.14, density=0.3, cap=18, gaps=0.6, seed=11, colours=('#4a7a37', '#55843d', '#43703a'))
 wood(land, fringe, kind='broadleaf', size=0.07, density=1.4, cap=140, gaps=0.05, edge=0.1, seed=14, colours=('#3d6a31', '#47733a', '#365f2d'))
-wood(land, forest, kind='broadleaf', size=0.1, density=1.6, cap=320, gaps=0.06, edge=0.15, seed=12, colours=('#2a5228', '#33602e', '#3d6a33'))
-wood(land, forest, kind='broadleaf', size=0.09, density=1.4, cap=200, gaps=0.06, edge=0.15, seed=16, colours=('#2e5929', '#39642f', '#2a5228'))   # filling the thin stands
-grass_drifts(land, sedge, size=0.035, cap=120, seed=15, density=0.5, colours=('#6d8a3e', '#7a9244', '#5f7f36'))
+wood(land, canopy, kind='broadleaf', size=0.1, density=1.6, cap=320, gaps=0.06, edge=0.15, seed=12, colours=('#2a5228', '#33602e', '#3d6a33'))
+wood(land, canopy, kind='broadleaf', size=0.09, density=1.4, cap=200, gaps=0.06, edge=0.15, seed=16, colours=('#2e5929', '#39642f', '#2a5228'))   # filling the thin stands
+grass_drifts(land, sedge, size=0.035, cap=160, seed=15, density=0.6, colours=('#6d8a3e', '#7a9244', '#5f7f36'))
 
 # ------------------------------------------------------------------ the herd, the platform, the people
 for (x, y), a, s, mud, trunk in HERD:
@@ -238,11 +241,11 @@ mz = gz(mx, my, 3.0)
 W, D, H = 3.2, 2.0, 4.5                                                 # half its width and depth, the deck's height, metres
 for u in (-W, 0.0, W):
     for v in (-D, D):
-        limb(part(TIMBER), (mx + u, my + v, mz - 0.3), (mx + u, my + v, mz + H + 2.6), 0.16, 0.13, 6)
+        limb(part(TIMBER), (mx + u, my + v, mz - 0.3), (mx + u, my + v, mz + H + 3.1), 0.16, 0.13, 6)
 K.box('deck', mx - W - 0.2, my - D - 0.2, mx + W + 0.2, my + D + 0.2, mz + H - 0.3, mz + H)
 for u0, v0, u1, v1 in ((-W, D, W, D), (-W, -D, -W, D), (W, -D, W, D), (-W, -D, -1.0, -D), (1.0, -D, W, -D)):   # open at the ladder
     K.box('deck', mx + min(u0, u1) - 0.06, my + min(v0, v1) - 0.06, mx + max(u0, u1) + 0.06, my + max(v0, v1) + 0.06, mz + H + 0.95, mz + H + 1.08)
-K.hip('thatch', mx - W, my - D, mx + W, my + D, mz + H + 2.5, 2.0, over=0.9)
+K.hip('thatch', mx - W, my - D, mx + W, my + D, mz + H + 3.0, 2.0, over=0.7)
 for k in range(9):                                                      # the ladder up from the path
     t = k / 8.0
     limb(part(TIMBER), (mx - 0.6, my - D - 2.6 + 2.6 * t, mz + H * t), (mx + 0.6, my - D - 2.6 + 2.6 * t, mz + H * t), 0.05, 0.05, 6)

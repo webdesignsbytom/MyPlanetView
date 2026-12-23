@@ -74,7 +74,7 @@ def H(a, b):
     for ma, mb, mr, mh in BUCKET.get((int(math.floor(a / 8.0)), int(math.floor(b / 8.0))), ()):
         d = math.hypot(a - ma, b - mb) / mr
         if d < 1.0:
-            h = max(h, mh * (1.0 - d * d) ** 1.6)
+            h = max(h, mh * (1.0 - d * d * d) ** 1.2)              # a rounded dome: flattened crown, convex shoulders
     h += 0.06 * mnoise.noise(Vector((a * 0.2, b * 0.2, 2.6)))
     return h * (1.0 - sst(52.0, 55.6, math.hypot(a, b)))
 

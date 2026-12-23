@@ -418,13 +418,13 @@ def keep_clear(x, y, r):
 
 
 OLIVE = ('#7f8d5a', '#8c9864', '#6f7f4e')
-for k, (cx, cy, r) in enumerate(((-28.0, 8.0, 7.0), (-14.0, 29.0, 6.0), (0.0, 29.0, 6.0), (-27.0, 22.0, 5.0), (17.0, 28.0, 6.0), (31.0, 6.0, 4.0), (-27.0, -17.0, 4.0))):
-    wood(None, (cx * S, cy * S, r * S), kind='broadleaf', size=2.0 * S, density=0.22, cap=40, seed=90 + k, colours=OLIVE, gaps=0.15, avoid=keep_clear)
+for k, (cx, cy, r) in enumerate(((-28.0, 8.0, 7.0), (-14.0, 29.0, 6.0), (0.0, 29.0, 6.0), (-27.0, 22.0, 5.0), (17.0, 28.0, 6.0), (31.0, 6.0, 4.0), (-27.0, -17.0, 4.0), (-17.0, -14.5, 5.5))):
+    wood(None, (cx * S, cy * S, r * S), kind='broadleaf', size=2.4 * S, density=0.4, cap=40, seed=90 + k, colours=OLIVE, gaps=0.15, avoid=keep_clear)
 grass_drifts(None, None, size=0.55 * S, density=0.5, cap=260, seed=33, colours=('#a7a25f', '#b4ab6a', '#98984f'), avoid=keep_clear)
 
 # ------------------------------------------------------------------ people
 SPOTS = [(hx0 + 4.0, hy0 - 1.6), (hx0 + 5.0, hy0 - 2.3), (-3.0, -7.0), (8.0, -7.6), (hx1 + 3.5, hy0 - 1.4), (0.0, 13.0), (-6.0, 11.0), (gx0 + 2.2, my0 - 3.6), (gx0 + 0.5, my0 - 4.2),
-         (mx0 + 5.0, my0 + 4.5), (mx0 + 7.5, my0 + 3.0), (sx + 1.5, sy - 4.0), (sx - 1.0, sy - 4.6), (12.0, -2.5), (27.0, -2.0), (-21.0, -9.0), (-7.0, -21.5), (4.0, -20.5)]
+         (mx0 + 5.0, my0 + 4.5), (mx0 + 7.5, my0 + 3.0), (sx + 1.5, sy - 4.0), (sx - 1.0, sy - 4.6), (12.0, -2.5), (27.0, -2.0), (-21.0, -9.0), (-7.0, -21.5), (1.5, -18.5)]
 K.people([(x, y, hg(x, y)) for x, y in SPOTS], PL.people_scale(exaggerate=1.5), seed=1640)
 K.build({'lime': M['djLime'], 'dark': M['djDark'], 'door': M['djBlue'], 'palm': M['djPalm']}, name='djerba')
 
