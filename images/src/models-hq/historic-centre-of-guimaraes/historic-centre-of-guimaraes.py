@@ -57,7 +57,7 @@ def merlons(pts, z, closed=True, w=0.9, gap=0.75, h=1.1, d=0.55, inset=0.3, role
 
 
 # ------------------------------------------------------------------ materials
-M['guGranite'] = masonry('guGranite', '#9d988e', '#86817a', scale=1.0 / (0.5 * S), vary='#958f86')
+M['guGranite'] = masonry('guGranite', '#9d988e', '#938e85', scale=1.0 / (0.32 * S), vary='#99948a')
 M['guTile'] = material('guTile', '#b4613f', 0.85, vary='#a25638', vary_scale=1.0 / (1.2 * S), bump=0.4, bump_scale=1.0 / (0.12 * S))
 M['guSetts'] = masonry('guSetts', '#a39d92', '#857f75', scale=1.0 / (0.25 * S), vary='#968f84')
 M['guDoor'] = boarded(material('guDoor', '#5a3b22', 0.75), 0.3 * S, strength=0.3, gap=0.3)
@@ -114,11 +114,16 @@ for (a0, b0), (a1, b1) in zip(PATH, PATH[1:]):
     n = max(2, int(math.hypot(a1 - a0, b1 - b0) / 0.6))
     pts += [(a0 + (a1 - a0) * k / n, b0 + (b1 - b0) * k / n) for k in range(n)]
 pts.append(PATH[-1])
+run = 0.0
 for k, (a, b) in enumerate(pts):
     (pa, pb), (qa, qb) = pts[max(0, k - 1)], pts[min(len(pts) - 1, k + 1)]
     L = math.hypot(qa - pa, qb - pb)
     na, nb = -(qb - pb) / L, (qa - pa) / L
-    row = [bm.verts.new(PL.p(*P2(a + na * 1.3 * u, b + nb * 1.3 * u), gz(a + na * 1.3 * u, b + nb * 1.3 * u) + 0.06)) for u in (-1.0, -0.5, 0.0, 0.5, 1.0)]
+    if k:
+        run += math.hypot(a - pts[k - 1][0], b - pts[k - 1][1])
+    hw = 1.3 * min(1.0, 0.1 + run / 5.0)                              # the lower end narrows away into the grass
+    row = [bm.verts.new(PL.p(*P2(a + na * hw * u, b + nb * hw * u), gz(a + na * hw * u, b + nb * hw * u) + 0.06 * min(1.0, 0.3 + run / 5.0)))
+           for u in (-1.0, -0.5, 0.0, 0.5, 1.0)]
     if prev:
         for j in range(4):
             bm.faces.new([prev[j], prev[j + 1], row[j + 1], row[j]])
@@ -199,7 +204,7 @@ for b in (CHB - 2.0, CHB + 2.0):
 
 # ------------------------------------------------------------------ oak groups on the slopes, drifts in patches over the grass
 GROUPS = [(-37.0, -6.0, 4.2), (-33.0, 15.0, 4.0), (-13.0, 34.5, 4.0), (12.0, 33.0, 3.6), (34.0, -3.0, 4.0), (30.0, 18.0, 3.6), (29.0, -24.0, 3.6),
-          (-33.0, -22.0, 3.2)]
+          (-33.0, -22.0, 3.2), (-29.0, -31.0, 3.0)]
 
 
 def outside_castle(a, b, m):
@@ -221,12 +226,12 @@ def patches(x, y):
     a, b = plan(x / S, y / S)
     if path_d(a, b) < 2.2 or max(abs(a - CHA) - 4.0, abs(b - CHB) - 7.5) < 1.0:
         return -1.0
-    return mnoise.noise(Vector((a * 0.15, b * 0.15, 5.1))) + 0.08
+    return mnoise.noise(Vector((a * 0.32, b * 0.32, 5.1))) - 0.22   # small patches
 
 
 wood(land, groups, kind='broadleaf', size=0.085, density=1.0, cap=60, seed=3812, gaps=0.0, colours=('#3f7a35', '#4b8a3c', '#376d30'))
-grass_drifts(land, patches, size=0.024, density=1.6, cap=460, seed=3813, colours=('#4a7530', '#557f36', '#41692b'))
-grass_drifts(land, patches, size=0.02, density=0.4, cap=80, seed=3814, colours=('#d8b23a', '#ece4d2', '#b7a3cf'))
+grass_drifts(land, patches, size=0.022, density=2.6, cap=520, seed=3813, colours=('#4a7530', '#557f36', '#41692b'))
+grass_drifts(land, patches, size=0.02, density=0.8, cap=90, seed=3814, colours=('#d8b23a', '#ece4d2', '#b7a3cf'))
 
 # ------------------------------------------------------------------ visitors: on the path, in the courtyard, on the wall walk
 SPOTS = []

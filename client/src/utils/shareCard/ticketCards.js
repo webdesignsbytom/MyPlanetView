@@ -1408,4 +1408,6 @@ export const TICKET_PARTS = Object.freeze({
   yearMonthsCard,
   TICKET_LOOKS,
   MONTHS,
+  OPEN_LEFT,
+  OPEN_RIGHT,
 });

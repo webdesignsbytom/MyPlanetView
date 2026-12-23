@@ -110,9 +110,8 @@ HG = 0.5 * (n1 - 0.5) * smooth((np.hypot(np.maximum(np.abs(X) - 26.0, 0.0), np.m
 SQUARE = (np.abs(X) < WX0) & (Y > -11.0) & (Y < FY + 0.5)
 CHAPELS = [(-27.0, -15.0, 'oct'), (-14.0, -24.0, 'gable'), (-31.0, 0.0, 'hip'), (-29.0, 15.0, 'gable'), (13.5, -24.0, 'hip'), (27.0, -14.0, 'gable'),
            (31.0, 1.0, 'oct'), (28.5, 16.0, 'hip'), (-4.5, -19.5, 'oct')]
-PATHS = [[(0.0, -36.0), (0.0, -28.5), (6.0, -21.5), (0.0, -14.0), (0.0, -11.0)], [(0.0, -28.5), (-9.0, -26.5), (-14.0, -20.0), (-22.0, -15.5), (-27.0, -10.5),
-          (-30.0, -4.0)], [(6.0, -21.5), (13.5, -19.5), (22.0, -15.0), (27.0, -9.5), (30.5, -3.5)], [(-30.0, -4.0), (-30.0, 4.5), (-27.5, 10.5)],
-         [(30.5, -3.5), (30.5, 5.5), (28.0, 11.5)], [(-14.0, -11.0), (-12.0, -11.5), (-6.0, -16.0)]]
+PATHS = [[(0.0, -36.0), (0.0, -11.0)], [(0.0, -28.5), (-8.0, -31.0), (-14.0, -31.5), (-21.0, -26.0), (-27.0, -22.5)],
+         [(0.0, -28.5), (8.0, -31.0), (13.5, -31.5), (21.0, -26.0), (27.0, -22.0)]]
 PD = np.full(X.shape, 1e9)
 for p in PATHS:
     PD = np.minimum(PD, poly_dist(X, Y, p))
@@ -205,9 +204,9 @@ M['svRecess'] = material('svRecess', '#5c5146', 0.9)
 K = Kit(PL)
 
 # ------------------------------------------------------------------ the basilica: its nave, the white marble front in two orders, the raised crossing, the drum and dome with its lantern, the apse; the bell tower
-K.prism_y('plaster', FY, 31.0, [(-7.5, -0.3), (7.5, -0.3), (7.5, NH), (0.0, NH + 4.2), (-7.5, NH)])
-K.prism_y('tileX', FY + 0.4, 31.4, [(-8.2, NH - 0.05), (8.2, NH - 0.05), (0.0, NH + 4.6)])
-K.cornice('trim', [(-7.5, FY), (7.5, FY), (7.5, 31.0), (-7.5, 31.0)], NH, out=0.5, h=0.7)
+K.prism_y('plaster', FY, 20.3, [(-7.5, -0.3), (7.5, -0.3), (7.5, NH), (0.0, NH + 4.2), (-7.5, NH)])
+K.prism_y('tileX', FY + 0.4, 20.3, [(-8.2, NH - 0.05), (8.2, NH - 0.05), (0.0, NH + 4.6)])
+K.cornice('trim', [(-7.5, FY), (7.5, FY), (7.5, 20.3), (-7.5, 20.3)], NH, out=0.5, h=0.7)
 K.box('marble', -8.8, FY - 1.0, 8.8, FY + 0.3, -0.3, 10.0)                        # the front: the lower order, full width
 K.box('marble', -6.2, FY - 0.9, 6.2, FY + 0.3, 9.9, 20.5)                          # the upper order, narrower, with its scrolls
 for sx in (-1, 1):
@@ -222,9 +221,9 @@ for sx in (-1, 1):
     K.opening('recess', sx * 5.6, FY - 1.0, 2.0, 1.6, 4.0, 0.0, -1.0, 'round', 0.35)            # niches with their statues' shadows
     K.opening('recess', sx * 3.4, FY - 0.9, 13.4, 1.3, 3.2, 0.0, -1.0, 'round', 0.35)
 K.window(0.0, FY - 0.9, 13.0, 2.0, 4.2, 0.0, -1.0, shape='round', frame='trim', glass='glass', sill=True, bars=False, depth=0.3)
-K.box('plaster', -6.4, 20.0, 6.4, 32.4, -0.3, NH + 3.0)                            # the crossing raised square under the drum
-K.cornice('trim', [(-6.4, 20.0), (6.4, 20.0), (6.4, 32.4), (-6.4, 32.4)], NH + 3.0, out=0.45, h=0.7)
-K.hip('tileY', -6.4, 20.0, 6.4, 32.4, NH + 2.95, 1.6, over=0.5)
+K.box('plaster', -7.9, 20.0, 7.9, 32.4, -0.3, NH + 3.0)                            # the crossing raised square under the drum
+K.cornice('trim', [(-7.9, 20.0), (7.9, 20.0), (7.9, 32.4), (-7.9, 32.4)], NH + 3.0, out=0.45, h=0.7)
+K.hip('tileY', -7.9, 20.0, 7.9, 32.4, NH + 2.95, 1.6, over=0.5)
 K.dome(0.0, 26.2, NH + 3.6, 5.2, 5.0, M['svDome'], ribs=8, rib_mat=M['svTrim'], drum=4.2, drum_mat=M['svPlaster'], cornice_mat=M['svTrim'], drum_windows=8,
        frame='trim', glass='glass', lantern_mat=M['svMarble'], finial='ball', finial_mat=M['svDome'], name='svDome')
 K.apse(0.0, 32.4, 4.6, NH - 3.0, 3.2, 90.0, wall='plaster', roof='tileX', trim='trim', recess='recess', bays=4, windows=(-40.0, 0.0, 40.0), window_w=1.2, window_h=3.0)
@@ -261,10 +260,10 @@ lathe('svFountain', M['svTrim'], [(r * S, zz * S) for r, zz in ((2.6, 0.0), (2.6
 lathe('svFountainWater', M['water'], [(2.31 * S, 0.0), (2.31 * S, 0.05 * S), (0.0, 0.05 * S)], PL.p(0.0, 1.0, 0.45), segs=32)
 for sx in (-1, 1):
     K.box('trim', sx * 2.4, -11.3, sx * WX0, -10.5, -0.3, 0.9)                    # the balustrade
-    K.box('trim', sx * 2.45 - 0.05 * sx, -11.45, sx * (WX0 - 0.05), -10.35, 0.85, 1.15)
+    K.box('trim', sx * 2.3, -11.45, sx * (WX0 - 0.05), -10.35, 0.85, 1.15)
     for k in range(5):
         x = sx * (3.6 + 2.6 * k)
-        K.box('trim', x - 0.3, -11.45, x + 0.3, -10.35, 0.8, 1.3)
+        K.box('trim', x - 0.3, -11.55, x + 0.3, -10.25, 0.8, 1.3)
 
 # ------------------------------------------------------------------ the chapels in the gardens: plastered, each with its portico of two columns, under tiles or stone slabs; the Golden Gate
 def chapel(k, x, y, kind):
@@ -283,14 +282,14 @@ def chapel(k, x, y, kind):
         K.band('trim', [(x - w / 2, y - d / 2), (x + w / 2, y - d / 2), (x + w / 2, y + d / 2), (x - w / 2, y + d / 2)], -0.3, 0.5, 0.18)
         roof = ('slab' if k % 3 == 0 else 'tile') + ('X' if kind == 'gable' else 'Y')
         if kind == 'gable':
-            K.prism_y(wall, y - d / 2, y + d / 2, [(x - w / 2, h - 0.05), (x + w / 2, h - 0.05), (x, h + 2.2)])
+            K.prism_y(wall, y - d / 2 + 0.01, y + d / 2 - 0.01, [(x - w / 2 + 0.01, h - 0.05), (x + w / 2 - 0.01, h - 0.05), (x, h + 2.2)])
             K.prism_y(roof, y - d / 2 - 2.9, y + d / 2 + 0.4, [(x - w / 2 - 0.5, h - 0.1), (x + w / 2 + 0.5, h - 0.1), (x, h + 2.55)])
         else:
             K.hip(roof, x - w / 2, y - d / 2 - 2.5, x + w / 2, y + d / 2, h - 0.05, 2.2, over=0.45)
         fy = y - d / 2
     K.opening('door', x, fy, 0.0, 1.3, 2.5, 0.0, -1.0, 'round', 0.3)
     for sx in (-1, 1):                                                             # the portico's two columns before the door
-        cylinder(f'svCol{k}{sx}', M['svTrim'], 0.25 * S, 4.4 * S, PL.p(x + sx * 1.6, fy - 2.3, -0.1), segs=12)
+        cylinder(f'svCol{k}{sx}', M['svTrim'], 0.25 * S, ((4.35 if kind == 'oct' else h) + 0.1) * S, PL.p(x + sx * 1.6, fy - 2.3, -0.1), segs=12)
     if kind == 'oct':
         K.box('trim', x - 2.1, fy - 2.7, x + 2.1, fy + 0.4, 4.3, 4.65)
         K.prism_x('slabX', x - 2.5, x + 2.5, [(fy - 3.0, 4.6), (fy + 0.6, 4.6), (fy + 0.6, 5.6)])
@@ -299,7 +298,7 @@ def chapel(k, x, y, kind):
 for k, (x, y, kind) in enumerate(CHAPELS):
     chapel(k, x, y, kind)
 K.prism_y('marble', -31.0, -29.6, [(-4.2, -0.3), (-1.7, -0.3), (-1.7, 3.2)] + [(1.7 * math.cos(a), 3.2 + 1.7 * math.sin(a)) for a in np.linspace(math.pi, 0.0, 13)][1:-1]
-          + [(1.7, 3.2), (1.7, -0.3), (4.2, -0.3), (4.2, 6.2), (-4.2, 6.2)])      # the Golden Gate at the foot of the walk
+          + [(1.7, 3.2), (1.7, -0.3), (4.2, -0.3), (4.2, 6.6), (-4.2, 6.6)])      # the Golden Gate at the foot of the walk
 K.cornice('trim', [(-4.2, -31.0), (4.2, -31.0), (4.2, -29.6), (-4.2, -29.6)], 6.9, out=0.35, h=0.7)
 K.relief('trim', 0.0, -31.0, 0.0, -1.0, -0.2, 0.5, [(-4.4, 6.85), (4.4, 6.85), (0.0, 8.4)])
 
@@ -318,7 +317,7 @@ def keep_clear(x, y, r):
 
 WOODS = ('#3d6a2d', '#4a7533', '#355f2a', '#5a7d36')
 for k, (cx, cy, r) in enumerate(((-21.0, -31.0, 6.0), (21.0, -31.0, 6.0), (-35.0, -14.0, 6.0), (35.0, -12.0, 6.0), (-35.0, 8.0, 6.0), (36.0, 9.0, 5.5),
-                                 (-22.0, 30.0, 8.0), (24.0, 30.0, 8.0), (-20.0, -6.0, 4.0), (20.0, -6.5, 4.0))):
+                                 (-22.0, 30.0, 8.0), (24.0, 30.0, 8.0))):
     wood(LANDS, (cx * S, cy * S, r * S), kind='broadleaf', size=1.8 * S, density=1.5, cap=120, seed=20 + k, colours=WOODS, gaps=0.06, edge=0.2, avoid=keep_clear)
 grass_drifts(LANDS, None, size=0.5 * S, density=1.5, cap=1500, seed=29, colours=('#7a9e44', '#8eaa52', '#6a8f3d'), avoid=keep_clear)
 SPOTS = [(0.0, -33.5), (-1.0, -24.0), (4.0, -19.0), (-9.5, -26.5), (-21.5, -15.5), (13.5, -19.8), (24.0, -13.5), (-4.0, -5.0), (5.0, -2.5), (3.5, 6.5), (-6.0, 8.0),

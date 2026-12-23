@@ -167,4 +167,6 @@ export const DAILY_ORDER = Object.freeze([
   'jesuit-block-and-estancias-of-cordoba', 'khinalig-and-the-koc-yolu-route', 'nisa-parthian-fortresses',
   'pyu-ancient-cities-sri-ksetra', 'sebastia', 'baptism-site-al-maghtas', 'hortobagy-national-park',
   'land-of-frankincense-al-baleed', 'provins', 'quanzhou', 'yen-tu-vinh-nghiem-and-con-son-kiep-bac',
+  'early-christian-necropolis-of-pecs', 'popocatepetl-monasteries-cuernavaca', 'san-millan-yuso-and-suso',
+  'silk-roads-zarafshan-karakum-corridor', 'yaroslavl',
 ]);

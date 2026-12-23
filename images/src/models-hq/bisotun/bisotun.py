@@ -56,7 +56,9 @@ class Road:
 
     def pick(self, z, nzv, x, y):
         half, d = road_half(x / S, y / S)
-        return self.i if d < half else None
+        if d >= half:
+            return None
+        return self.i
 
     def clear(self, x, y, r):
         half, d = road_half(x / S, y / S)
@@ -66,10 +68,10 @@ class Road:
         """Nothing to lay: the road is its colour."""
 
 
-land = Land(grass=('#c2b383', '#b3a474'), earth='#a89a74')
+land = Land(grass=('#c2b383', '#b3a474'), earth='#a7a398')            # the steep ground in the cliff's grey, no tan seams
 land.add(Road(land))
 cliff(land, [(-1.4, 0.68), (-0.8, 0.76), (-0.2, 0.84), (0.4, 0.8), (1.0, 0.72), (1.4, 0.64)], height=0.5, seed=23,
-      colours=('#a8a49a', '#b6b2a7', '#9a968d', '#aeaa9f'), talus='#a39f95', fade=0.3, back=0.35)
+      colours=('#aaa69c', '#b1ada2'), talus='#a5a197', fade=0.3, back=0.35)
 land.build()
 K = Kit(PL)
 
@@ -189,9 +191,9 @@ SPOTS += [(-3.9, -19.5, gz(-3.9, -19.5)), (-16.6, -17.2, gz(-16.6, -17.2))]
 
 # ------------------------------------------------------------------ poplars at the sides, the dry steppe's tufts
 POPLAR = ('#6b8a3e', '#7a9848', '#5f7e37')
-for k, area in enumerate(((-0.98, -0.12, 0.17), (0.98, -0.2, 0.17), (-1.08, 0.38, 0.12))):
-    wood(land, area, kind='conifer', size=0.035, cap=14, seed=61 + k, colours=POPLAR, avoid=lambda x, y, r: caravanserai(x / S, y / S, r / S))
-grass_drifts(land, None, size=0.03, density=0.8, cap=300, seed=64, colours=('#b3a868', '#a49a5c', '#c0b477'),
+for k, area in enumerate(((-0.98, -0.12, 0.21), (0.98, -0.2, 0.21), (-1.08, 0.38, 0.15))):
+    wood(land, area, kind='conifer', size=0.045, cap=24, seed=61 + k, colours=POPLAR, avoid=lambda x, y, r: caravanserai(x / S, y / S, r / S))
+grass_drifts(land, None, size=0.032, density=1.6, cap=620, seed=64, colours=('#b3a868', '#a49a5c', '#c0b477'),
              avoid=lambda x, y, r: caravanserai(x / S, y / S, r / S))
 
 for mat, els in BLOBS.items():

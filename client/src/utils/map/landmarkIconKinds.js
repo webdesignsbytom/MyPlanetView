@@ -208,6 +208,8 @@ const OVERRIDES = Object.freeze({
   provins: 'castle',
   quanzhou: 'temple',
   'yen-tu-vinh-nghiem-and-con-son-kiep-bac': 'temple',
+  'early-christian-necropolis-of-pecs': 'cathedral',
+  'silk-roads-zarafshan-karakum-corridor': 'ancient-ruins',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */
