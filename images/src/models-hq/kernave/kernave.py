@@ -56,7 +56,7 @@ def mound(x, y, m):
     if d <= rt:
         return H
     t = (d - rt) / (rb - rt)
-    return H * (1.0 - 0.6 * sst(0.0, 0.5, t) - 0.4 * sst(0.5, 1.0, t))
+    return H * (1.0 - t) ** 1.6                       # a crisp shoulder round the flat top, the slope easing out at the foot
 
 
 def base(x, y):
@@ -101,7 +101,31 @@ STAIR_C = [(0.25, -0.55), (0.25, -0.15)]
 PATHS = [[(-1.42, -0.42), (-0.95, -0.58), (-0.5, -0.62), (-0.03, -0.58), (0.35, -0.64), (0.6, -0.74)],
          [(-0.3, -0.61), STAIR_B[0], STAIR_B[1]], [(0.25, -0.6), STAIR_C[0], STAIR_C[1]],
          [(-0.03, -0.58), (-0.02, -0.25), (0.05, 0.25), (0.2, 0.62)]]
+class MownTops:
+    """The mounds' flat tops, mown short and lighter than their slopes."""
+    order = 1
+
+    def __init__(self, land):
+        self.i = land.mat(material('knMown', '#8dba5e', 0.9, vary='#82ad55', vary_scale=40.0, bump=0.1, bump_scale=300.0))
+
+    def shape(self, x, y, z):
+        return z
+
+    def pick(self, z, nzv, x, y):
+        for cx, cy, H, rt, rb, st in MOUNDS:
+            if math.hypot((x - cx) / st, y - cy) + 0.006 * nz(x, y, 6.0) <= rt + 0.002:
+                return self.i
+        return None
+
+    def clear(self, x, y, r):
+        return True
+
+    def dress(self):
+        pass
+
+
 land = Land(base=base, grass=('#6f9a43', '#79a34a'))
+land.add(MownTops(land))
 meander_river(land, [(-1.7, -0.86), (-0.8, -1.02), (0.1, -0.98), (0.9, -1.1), (1.7, -0.92)], width=0.15, wiggle=0.6, seed=4, bar='sand', reeds=120)
 land.add(Paths(land, PATHS, 0.028, '#c4b592'))
 land.build()

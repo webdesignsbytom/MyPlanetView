@@ -8,8 +8,9 @@
 # sedges. Below the cliff the gallery woods either side of the pool and wooded savanna in clumps and
 # glades down the valley; on the plateau gallery trees along the brook and a few groves. In front a Fula
 # village: round mud huts under thick bell-shaped thatch with bound topknots, a woven fence round the
-# swept yard, mango trees spreading dark crowns behind, and a smaller compound nearer the stream; zebu
-# grazing by the stream, white and brown, with their herder; tussock grass in drifts. One tile unit is
+# swept yard, mango trees spreading dark crowns behind, and a smaller compound nearer the stream; zebu,
+# white and brown, grazing by the stream and out in front with their herders; tussock grass in drifts;
+# the plateau rounding down in grass to the rim behind and at the ends. One tile unit is
 # 33 m; the cliff is drawn some 17 m high, far below the real drop; the zebu a third larger than life.
 # Run: blender -b --factory-startup -P fouta-djallon.py -- fouta-djallon-1024.png 1024 fouta-djallon.blend [samples]
 import os, sys, random
@@ -405,6 +406,18 @@ for _ in range(3000):
     zebu(HERD[name][1], x / S, y / S, rng.uniform(0.0, 6.283), rng.random() < 0.6)
     if len(COWS) >= 5:
         break
+FRONT = []                                          # more of the herd out on the open ground in front
+for _ in range(3000):
+    x, y = rng.uniform(-0.3, 0.75), rng.uniform(-1.42, -1.12)
+    if math.hypot(x, y) > 1.36 or not land.clear(x, y, 0.05) or any(math.hypot(x - cx, y - cy) < 0.08 for cx, cy in COWS + FRONT):
+        continue
+    FRONT.append((x, y))
+    land.occupy(x, y, 0.04)
+    name = ('fjZebuBrown', 'fjZebuWhite', 'fjZebuDark', 'fjZebuWhite')[len(FRONT) - 1]
+    zebu(HERD[name][1], x / S, y / S, rng.uniform(0.0, 6.283), rng.random() < 0.7)
+    if len(FRONT) >= 4:
+        break
+COWS += FRONT
 for name, (colour, parts_) in HERD.items():
     mb = bpy.data.metaballs.new(name)
     mb.resolution = mb.render_resolution = 0.0009
@@ -428,8 +441,16 @@ wood(land, valley, kind='broadleaf', size=0.05, cap=160, seed=17, colours=('#3f6
 for c in ((-1.05, -0.5, 0.22), (-0.62, -1.22, 0.16), (0.3, -1.28, 0.14), (1.08, -0.82, 0.2), (-1.2, 0.1, 0.18)):   # clumps out on the open ground
     wood(land, c, kind='broadleaf', size=0.045, cap=14, seed=int(40 + 10 * c[0] - 7 * c[1]), colours=('#3f6c30', '#4c7937', '#5a843e'), gaps=0.0, avoid=pasture)
 grass_drifts(land, seed=29, colours=('#9a9a4e', '#8c9446', '#7f8e40'), avoid=keep_clear)
+
+
+def front_band(x, y):
+    """The open ground between the compounds and the rim."""
+    return 1.0 - abs(y + 1.2) / 0.25
+
+
+grass_drifts(land, front_band, cap=220, seed=31, colours=('#9a9a4e', '#8c9446', '#a3a055'), avoid=pasture)
 K.build(MATS_K, 'fj')
-spots = [(COWS[0][0] / S + 2.5, COWS[0][1] / S - 1.5)]
+spots = [(COWS[0][0] / S + 2.5, COWS[0][1] / S - 1.5), (FRONT[0][0] / S - 2.0, FRONT[0][1] / S + 1.5)]
 for _ in range(80):
     a, d = rng.uniform(0.0, 6.283), rng.uniform(0.8, 3.4)
     x, y = VX + d * math.cos(a), VY + d * math.sin(a)

@@ -110,8 +110,15 @@ RR = np.hypot(X, Y)
 n1, n2, n3 = fbm(X, Y, 6.0, 41), fbm(X, Y, 1.6, 42), fbm(X, Y, 14.0, 43)
 SHORE = -19.0 + 2.2 * np.sin(X / 8.0 + 0.4) + 1.2 * np.sin(X / 3.7) + 2.0 * (fbm(X, 0.31 * X, 8.0, 44) - 0.5)
 UP = Y - SHORE
-LANDH = TOPH * smooth((UP - 3.0) / 4.0) * smooth((REACH - 2.5 - RR) / 5.0)
+LANDH = TOPH * smooth((UP - 3.0) / 4.0) * smooth((REACH - 1.5 - RR) / 3.0)
 HG = np.where(UP < 0.0, WZ, WZ + (LANDH - WZ) * smooth(UP / 1.5))
+POOLR = 3.0                                                                         # the pool's octagon, metres from its middle to a side
+OCTD = np.maximum(np.maximum(np.abs(X - HK[0]), np.abs(Y - HK[1])), (np.abs(X - HK[0]) + np.abs(Y - HK[1])) / math.sqrt(2.0))
+HG = HG - 1.3 * smooth((POOLR - OCTD) / 0.2)
+MOSQ = (X > -2.0) & (X < 18.4) & (Y > 6.0) & (Y < 27.0)
+SMALL = (X > -24.0) & (X < -16.4) & (Y > 10.0) & (Y < 17.6)
+FORT = (X > -23.3) & (X < -10.7) & (Y > -12.8) & (Y < -0.2)
+COURT = (X > 11.3) & (X < 30.7) & (Y > -12.2) & (Y < 3.2)
 PATHS = [[(-17.0, 1.0), (-10.0, 3.0), (-3.0, 3.5), (8.0, 1.0), (14.0, -1.0)], [(-6.0, 3.4), (-8.0, 14.0), (-12.0, 26.0)], [(-17.0, 0.5), (-16.0, -1.0)]]
 PD = np.full(X.shape, 1e9)
 for p in PATHS:
@@ -142,7 +149,13 @@ def ground_picture():
     fill(img, (UP >= 0.0) & (UP < 1.0), '#cdbd97')
     sea = (rgb('#2f8d95') * (0.94 + 0.1 * n1)[..., None] + (rgb('#5bb3ac') - rgb('#2f8d95')) * smooth((UP + 6.0) / 6.0)[..., None])
     img[UP < 0.0] = sea[UP < 0.0]                                                     # the sea, paler over the shallows
-    pool = np.abs(X - HK[0]) + np.abs(Y - HK[1]) * 0.0                                # placeholder replaced below
+    fill(img, MOSQ | SMALL, '#d9d0bb')                                                # lime-plastered floors
+    fill(img, (MOSQ | SMALL) & (n2 > 0.6), '#cbc1a9')
+    fill(img, (MOSQ | SMALL) & (n2 < 0.25), '#e2dac6')
+    fill(img, FORT & (n2 > 0.5), '#c3b78f')                                           # the fort's court, sand through the grass
+    fill(img, COURT & (n2 > 0.45), '#cfc29c')                                         # the palace's courts
+    fill(img, COURT & (n2 > 0.7), '#c2b48c')
+    fill(img, OCTD < POOLR + 0.6, '#ddd3bd')                                          # the pool and its paving
     rim = (RR > REACH - 2.4) & (UP >= 4.5)
     img[rim] = grass[rim]
     return img

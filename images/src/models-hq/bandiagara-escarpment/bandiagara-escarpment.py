@@ -4,7 +4,7 @@
 # dwellings and granaries, small mud towers in the shadow of the overhang. At its foot the village climbs the talus:
 # flat-roofed mud houses in walled clusters and the tall square granaries under their thatched hats, two tiers of
 # millet stalks with a topknot; the toguna, the men's shelter with its thick roof of stalks on stout pillars, stands
-# in front. Out on the sandy plain grow millet in drifts and two old baobabs, acacias in clumps; villagers go about.
+# in front. Out on the plain stand the millet fields, two old baobabs and acacias in clumps; villagers go about.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P bandiagara-escarpment.py -- bandiagara-escarpment-1024.png 1024 bandiagara-escarpment.blend [samples]
 import math, os, sys
@@ -16,14 +16,14 @@ from scenery import *
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.03, origin=(0.0, 0.0))
+PL = Plan(0.04, origin=(0.0, 0.0))
 S = PL.S
 rng = random.Random(6505)
-CLIFF_H = 0.42                                      # the escarpment's height, tile units (about 14 m)
+CLIFF_H = 0.5                                       # the escarpment's height, tile units (about 12.5 m)
 
-land = Land(grass=('#c7a176', '#bf9a6f'), earth='#a9805a', cut='#8f6a48')
-cliff(land, [(-1.35, 0.3), (-0.75, 0.4), (-0.15, 0.46), (0.45, 0.42), (1.0, 0.34), (1.35, 0.22)], height=CLIFF_H, seed=17,
-      colours=('#b48d68', '#c29d78', '#a07a58', '#b89472'), talus='#a8865f', back=0.6)
+land = Land(grass=('#9d9a5c', '#929254'), earth='#a87d57', cut='#8f6a48')
+cliff(land, [(-1.35, 0.2), (-0.75, 0.3), (-0.15, 0.36), (0.45, 0.32), (1.0, 0.24), (1.35, 0.12)], height=CLIFF_H, seed=17,
+      colours=('#bf8a5c', '#cc976a', '#a97650', '#c4905f'), talus='#9e8a72', back=0.6)
 land.build()
 K = Kit(PL)
 
@@ -38,8 +38,9 @@ def flat(x, y, r):
 
 
 # ------------------------------------------------------------------ materials
-MUD = cavity(material('bdMud', '#a87c55', 0.95, vary='#9c714c', vary_scale=60, bump=0.5, bump_scale=500), 0.03, 0.5)
-MUD_LIGHT = cavity(material('bdMudLight', '#b98d63', 0.95, vary='#ad8159', vary_scale=60, bump=0.5, bump_scale=500), 0.03, 0.5)
+MUD = cavity(material('bdMud', '#9c6c48', 0.95, vary='#916342', vary_scale=60, bump=0.5, bump_scale=500), 0.03, 0.5)
+MUD_LIGHT = cavity(material('bdMudLight', '#b5835c', 0.95, vary='#a97a55', vary_scale=60, bump=0.5, bump_scale=500), 0.03, 0.5)
+ROCK = cavity(material('bdLedge', '#b8835a', 0.9, vary='#a97650', vary_scale=40, bump=0.8, bump_scale=300), 0.04, 0.5)
 THATCH = cavity(material('bdThatch', '#bfa064', 0.95, vary='#b0915a', vary_scale=200, bump=0.9, bump_scale=900), 0.03, 0.45)
 DARK = material('bdDark', '#2e241c', 0.85)
 BARK = cavity(material('bdBaobab', '#9d8a7a', 0.85, vary='#8f7d6e', vary_scale=120, bump=0.7, bump_scale=500), 0.03, 0.5)
@@ -99,17 +100,18 @@ def granary(x, y, a, g, gh, seed):
 
 
 # ------------------------------------------------------------------ the village at the cliff's foot, in walled clusters
-CLUSTERS = [(-24.0, 1.0, 0.2), (-13.0, 4.0, -0.1), (-2.0, 1.5, 0.05), (9.0, 4.5, 0.3), (20.0, 0.0, -0.2), (-7.0, -7.0, 0.15), (13.0, -6.0, -0.05)]
+CLUSTERS = [(-24.0, -2.0, 0.2), (-13.0, 1.0, -0.1), (-2.0, -1.5, 0.05), (9.0, 1.5, 0.3), (20.0, -3.0, -0.2), (-7.0, -10.0, 0.15),
+            (13.0, -9.0, -0.05), (-19.0, -12.5, 0.1), (24.0, -13.0, -0.15)]
 n_gr = 0
 for cx, cy, ca in CLUSTERS:
-    houses, granaries = rng.randint(2, 3), rng.randint(2, 4)
+    houses, granaries = rng.randint(2, 3), rng.randint(3, 4)
     for k in range(houses + granaries):
         size = 2.8 if k < houses else 1.4
-        spots = [(cx + rng.uniform(-6.0, 6.0), cy + rng.uniform(-4.5, 4.5)) for j in range(40 + k)]
-        good = [(x, y) for x, y in spots if free(x, y, size)]
-        if not good:
+        x, y, tries = cx, cy, 0
+        while not free(x, y, size) and tries < 40:
+            x, y, tries = cx + rng.uniform(-6.0, 6.0), cy + rng.uniform(-4.5, 4.5), tries + 1
+        if not free(x, y, size):
             continue
-        x, y = good[0]
         a = ca + rng.uniform(-0.12, 0.12)
         if k < houses:
             top = house(x, y, a, rng.uniform(4.0, 5.5), rng.uniform(3.2, 4.2), rng.uniform(2.6, 3.4), 'mud' if k % 2 else 'mudLight')
@@ -125,7 +127,7 @@ for cx, cy, ca in CLUSTERS:
             K.turned_box('mud', x, y, 1.05, 0.45, z - 0.4, z + 1.3, 0.0)
 
 # ------------------------------------------------------------------ the toguna in front of the village
-TGX, TGY = 2.0, -12.0
+TGX, TGY = 2.0, -16.0
 tg = gz(TGX, TGY, 3.5)
 for i in (-1, 0, 1):
     for j in (-1, 0, 1):
@@ -138,18 +140,25 @@ land.occupy(TGX * S, TGY * S, 4.4 * S)
 SPOTS += [(TGX - 1.3, TGY - 0.4, tg - 0.6), (TGX + 1.2, TGY + 0.3, tg - 0.6), (TGX + 0.1, TGY - 1.0, tg - 0.6)]
 
 # ------------------------------------------------------------------ the Tellem dwellings on a ledge halfway up the cliff
-for k, x in enumerate((-19.0, -15.5, -11.0, -6.5, -2.0, 3.0, 7.5, 12.0)):
-    y = 6.0
-    while gz(x, y) < 0.5 * CLIFF_H / S and y < 30.0:
-        y += 0.25
-    z = gz(x, y)
-    y += 0.4
-    K.box('dark', x - 1.6, y - 0.2, x + 1.6, y + 1.2, z - 0.3, z + 2.6)
+def face(x, z):
+    """Where the cliff's face stands at height z metres above x: walking back from the talus till the ground rises past z."""
+    y = -2.0
+    while gz(x, y) < z and y < 30.0:
+        y += 0.2
+    return y
+
+
+ZM = 0.45 * CLIFF_H / S                             # the ledge's height on the face
+for k, x in enumerate((-21.0, -16.5, -12.0, -7.5, -3.0, 1.5, 6.0, 10.5, 15.0)):
+    y = min(face(x, ZM - 0.6), face(x, ZM + 2.8)) + 0.3
+    K.box('ledge', x - 2.4, y - 2.0, x + 2.4, y + 0.6, ZM - 0.9, ZM)                 # the shelf of rock under the overhang
+    K.box('dark', x - 2.0, y - 0.3, x + 2.0, y + 0.8, ZM, ZM + 2.8)                   # the shadowed cave behind
     if k % 3 == 1:
-        cylinder(f'tellemRound{k}', MUD, 0.75 * S, 1.9 * S, PL.p(x, y - 0.9, z - 0.2), segs=12)
+        cylinder(f'tellemRound{k}', MUD, 0.7 * S, 2.0 * S, PL.p(x - 0.9, y - 1.0, ZM - 0.1), segs=12)
+        K.box('mud', x + 0.3, y - 1.5, x + 1.6, y - 0.3, ZM - 0.1, ZM + 1.6)
     else:
-        K.box('mud', x - 0.8, y - 1.6, x + 0.8, y - 0.2, z - 0.2, z + 1.7)
-        K.box('dark', x - 0.25, y - 1.66, x + 0.25, y - 1.5, z + 0.5, z + 1.2)
+        K.box('mud', x - 0.8, y - 1.6, x + 0.8, y - 0.3, ZM - 0.1, ZM + 1.9)
+        K.box('dark', x - 0.25, y - 1.66, x + 0.25, y - 1.5, ZM + 0.6, ZM + 1.3)
 
 
 # ------------------------------------------------------------------ baobabs and acacias on the plain, millet in drifts
@@ -160,33 +169,43 @@ def baobab(x, y, h, seed):
     lathe(f'baobab{seed}', BARK, [(r * S, zz * S) for r, zz in ((1.9, -0.4), (2.1, 0.6), (1.85, 2.5), (1.5, 0.75 * h), (1.15, h))],
           PL.p(x, y, z0), segs=20, smooth=True)
     blobs = []
-    for k in range(6):
-        a = 2 * math.pi * k / 6 + pr.uniform(-0.3, 0.3)
-        out = pr.uniform(2.2, 3.4)
+    for k in range(7):
+        a = 2 * math.pi * k / 7 + pr.uniform(-0.3, 0.3)
+        out = pr.uniform(2.4, 3.6)
         tip = (x + out * math.cos(a), y + out * math.sin(a), z0 + h + pr.uniform(1.2, 2.4))
         tube(f'baobabBranch{seed}_{k}', BARK, [PL.p(x + 0.6 * math.cos(a), y + 0.6 * math.sin(a), z0 + h - 0.5),
                                               PL.p(x + 0.6 * out * math.cos(a), y + 0.6 * out * math.sin(a), z0 + h + 0.6), PL.p(*tip)], 0.3 * S)
-        blobs.append((PL.p(*tip), pr.uniform(0.9, 1.3) * S, 0.75))
-        blobs.append((PL.p(tip[0] + 0.6, tip[1], tip[2] - 0.4), pr.uniform(0.6, 0.9) * S, 0.75))
+        blobs.append((PL.p(*tip), pr.uniform(1.5, 1.9) * S, 0.7))
+        blobs.append((PL.p(tip[0] + 0.9 * math.cos(a + 1.2), tip[1] + 0.9 * math.sin(a + 1.2), tip[2] - 0.5), pr.uniform(1.1, 1.4) * S, 0.7))
+    blobs.append((PL.p(x, y, z0 + h + 2.2), 1.8 * S, 0.7))
     blob_cloud(f'baobabLeaves{seed}', LEAF, blobs, subdivisions=2)
-    land.occupy(x * S, y * S, 4.0 * S)
+    land.occupy(x * S, y * S, 5.0 * S)
 
 
-baobab(-26.0, -22.0, 6.5, 1)
-baobab(22.0, -27.0, 5.5, 2)
-wood(land, (-0.2, -1.05, 0.3), kind='broadleaf', size=0.05, cap=12, seed=61, colours=('#6f8a3e', '#7c9446', '#667f39'))
-wood(land, (1.0, -0.55, 0.22), kind='broadleaf', size=0.05, cap=8, seed=62, colours=('#6f8a3e', '#7c9446', '#667f39'))
-grass_drifts(land, lambda x, y: (-0.25 - y) / 0.4, size=0.035, cap=320, seed=63, colours=('#c9b064', '#b9a258', '#a99a52'))
-grass_drifts(land, lambda x, y: (y - 0.6) / 0.3, size=0.03, cap=120, seed=64, colours=('#8d8a4c', '#9a9454', '#7f8046'))
+PLOTS = [(-0.42, -0.68, 0.24, 0.13), (0.28, -0.72, 0.22, 0.12), (-0.05, -1.08, 0.26, 0.14), (0.62, -1.02, 0.17, 0.12)]
+
+
+def millet(x, y):
+    """The millet fields: above 0 inside a plot, growing inwards."""
+    return max(min(hw - abs(x - px), hh - abs(y - py)) for px, py, hw, hh in PLOTS) / 0.04
+
+
+baobab(-25.0, -20.0, 7.0, 1)
+baobab(21.0, -24.0, 6.0, 2)
+ACACIA = ('#6f8a3e', '#7c9446', '#667f39')
+wood(land, (-0.75, -0.98, 0.26), kind='broadleaf', size=0.06, cap=14, density=1.4, seed=61, colours=ACACIA)
+wood(land, (1.0, -0.5, 0.24), kind='broadleaf', size=0.06, cap=12, density=1.4, seed=62, colours=ACACIA)
+wood(land, (-0.55, 0.85, 0.3), kind='broadleaf', size=0.05, cap=10, seed=65, colours=ACACIA)
+wood(land, (0.5, 0.9, 0.25), kind='broadleaf', size=0.05, cap=8, seed=66, colours=ACACIA)
+grass_drifts(land, millet, size=0.06, density=2.0, cap=520, seed=63, colours=('#c2b062', '#b6a75a', '#a99c50'))
+grass_drifts(land, lambda x, y: (-0.2 - y) / 0.4 - 0.3 * abs(x), size=0.035, cap=260, seed=67, colours=('#8f9a4c', '#9aa254', '#7f8a46'))
+grass_drifts(land, lambda x, y: (y - 0.55) / 0.3 - 0.2 * abs(x), size=0.03, cap=140, seed=64, colours=('#8d8a4c', '#9a9454', '#7f8046'))
 
 # ------------------------------------------------------------------ villagers
-for k in range(7):
-    x, y = rng.uniform(-28.0, 26.0), rng.uniform(-30.0, -10.0)
-    if PL.r(x, y) < PL.reach - 4.0:
-        SPOTS.append((x, y, gz(x, y)))
+SPOTS += [(x, y, gz(x, y)) for x, y in ((-16.0, -18.0), (-6.0, -21.0), (8.0, -20.0), (15.0, -16.5), (-12.0, -25.0), (4.0, -27.0), (17.5, -19.5))]
 K.people(SPOTS, PL.people_scale(1.5), seed=6505)
 blob_cloud('hatTops', THATCH, TOPS, subdivisions=2)
-K.build({'mud': MUD, 'mudLight': MUD_LIGHT, 'dark': DARK, 'stalks': THATCH})
+K.build({'mud': MUD, 'mudLight': MUD_LIGHT, 'dark': DARK, 'stalks': THATCH, 'ledge': ROCK})
 
 R_TURN = Matrix.Rotation(math.radians(-32.0), 4, 'Z')   # the cliff's face and the village to the camera
 for ob in set(bpy.data.objects) - BEFORE:

@@ -15,10 +15,10 @@ from parts import *
 from scenery import wood
 
 setup(top='paving')
-M['hbGround'] = material('hbGround', '#ab9f87', 0.9, vary='#9e927b', vary_scale=40, bump=0.4, bump_scale=900)
+M['hbGround'] = material('hbGround', '#958b7c', 0.9, vary='#887e70', vary_scale=40, bump=0.4, bump_scale=900)
 bpy.data.objects['turf'].data.materials[0] = M['hbGround']   # hq.py paints the rim as the ground meeting it
 rng = random.Random(1267)
-PL = Plan(0.035, origin=(4.0, -2.0))
+PL = Plan(0.032, origin=(4.0, -2.0))
 S = PL.S
 M['hbStone'] = cavity(ashlar('hbStone', '#dccfae', '#c4b694', '#e6dcc2', 3.0, 1.15, S), 0.03, 0.5)
 M['hbStone2'] = cavity(ashlar('hbStone2', '#d5c7a7', '#bdaf8f', '#dfd3b7', 0.9, 0.45, S), 0.03, 0.5)
@@ -30,7 +30,7 @@ M['hbShade'] = material('hbShade', '#a89a7e', 0.9)
 M['hbGreen'] = material('hbGreen', '#3f6a5c', 0.6)
 M['hbDoor'] = material('hbDoor', '#5a4433', 0.7)
 M['hbLamp'] = material('hbLamp', '#fff2c8', 0.3)
-M['hbHDome'] = cavity(material('hbHDome', '#e4dbc7', 0.85, vary='#d8ceb8', vary_scale=20, bump=0.2, bump_scale=300), 0.04, 0.5)
+M['hbHDome'] = cavity(material('hbHDome', '#f1ece2', 0.85, vary='#e6e0d3', vary_scale=20, bump=0.2, bump_scale=300), 0.04, 0.5)
 HOUSE = (('#ddd3bd', '#c6bba2'), ('#cfc3a6', '#b9ad90'), ('#e5ddca', '#cfc6b2'), ('#d4c7aa', '#bdb094'))
 for k, (c, mortar) in enumerate(HOUSE):
     M[f'hbH{k}'] = cavity(masonry(f'hbH{k}', c, mortar, scale=60.0), 0.04, 0.5)
@@ -196,7 +196,7 @@ drum_dome('hbJawliyya', JC[0], JC[1], 9.25, 3.6, 3.4, 1.6, windows=8)
 
 # ------------------------------------------------------------------ the old town's houses
 BUILT = []
-KEEP = [(X0 - 3.0, Y0 - 5.5, X1 + 3.0, Y1 + 3.0), (JX0 - 0.5, JY0 - 2.5, JX1 + 2.5, JY1 + 2.5)]
+KEEP = [(X0 - 3.0, Y0 - 5.5, X1 + 3.0, Y1 + 3.0), (JX0 - 0.5, JY0 - 2.5, JX1 + 2.5, JY1 + 2.5), (-60.0, -60.0, -3.0, Y0 - 5.0)]   # the last: the stair stays in view
 
 
 def blocked(x0, y0, x1, y1):
@@ -211,7 +211,7 @@ def town_house(x0, y0, x1, y1, h):
     role = f'h{rng.randrange(len(HOUSE))}'
     BUILT.append((x0, y0, x1, y1))
     K.box(role, x0, y0, x1, y1, -0.2, h)
-    K.band(role, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], h - 0.1, h + 0.55, 0.12)
+    K.band(role, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], h - 0.1, h + 0.4, 0.12)
     floors = max(1, int((h - 0.6) / 3.1))
     for ax, ay, bx, by, nx, ny in ((x0, y0, x1, y0, 0.0, -1.0), (x0, y0, x0, y1, -1.0, 0.0)):
         n = max(1, int(math.hypot(bx - ax, by - ay) / 2.6))
@@ -227,7 +227,10 @@ def town_house(x0, y0, x1, y1, h):
     w, d = x1 - x0, y1 - y0
     roll = rng.random()
     if roll < 0.45:
-        K.blob('hdome', x0 + w * rng.uniform(0.35, 0.65), y0 + d * rng.uniform(0.35, 0.65), h, min(w, d) * 0.3, 0.5)
+        dx, dy, dr = x0 + w * rng.uniform(0.4, 0.6), y0 + d * rng.uniform(0.4, 0.6), min(w, d) * 0.28
+        n = len(BUILT)
+        lathe(f'hbRoofDrum{n}', M[f'hbH{role[1:]}'], [((dr + 0.15) * S, 0.0), ((dr + 0.15) * S, 0.75 * S), (0.0, 0.75 * S)], PL.p(dx, dy, h - 0.1), segs=24)
+        dome(f'hbRoofDome{n}', M['hbHDome'], dx, dy, h + 0.6, dr, dr * 0.75, segs=24)
     elif roll < 0.7:
         rx, ry = x0 + rng.uniform(0.4, max(0.5, w - 3.0)), y0 + rng.uniform(0.4, max(0.5, d - 3.0))
         K.box(role, rx, ry, rx + 2.6, ry + 2.6, h - 0.1, h + 2.4)
@@ -262,7 +265,7 @@ row_x(-36.5, -29.5, -40.0, 50.0)
 row_x(-46.0, -39.0, -30.0, 40.0)
 row_x(20.5, 27.5, -40.0, 48.0)
 row_x(30.0, 37.0, -22.0, 26.0)
-row_y(-41.0, -34.0, -27.0, 19.0)
+row_y(-38.5, -33.0, -22.0, 19.0)
 row_y(32.5, 39.0, 7.0, 19.5)
 row_y(33.0, 40.0, -27.5, -13.0)
 
@@ -274,11 +277,11 @@ for x in (-18.0, -2.0, 14.0, 27.0):
 def keep_clear(x, y, r):
     xm, ym = x / S + PL.ox, y / S + PL.oy
     m = r / S + 0.8
-    return any(p - m < xm < q + m and s - m < ym < t + m for p, s, q, t in BUILT + KEEP) or (-28.5 - m < ym < Y0 - 5.0 + m)
+    return any(p - m < xm < q + m and s - m < ym < t + m for p, s, q, t in BUILT + KEEP[:2]) or (-28.5 - m < ym < Y0 - 5.0 + m)
 
 
 OLIVE = ('#6b7a4c', '#7b8a5a', '#5d6b42')
-for k, (cx, cy, r) in enumerate(((-34.0, 30.0, 11.0), (34.0, 26.0, 10.0), (42.0, -22.0, 7.0), (-36.0, -32.0, 8.0))):
+for k, (cx, cy, r) in enumerate(((-34.0, 30.0, 11.0), (34.0, 26.0, 10.0), (43.0, -22.0, 6.0), (-27.0, -31.0, 6.0), (-37.0, -18.0, 5.0))):
     tx, ty = PL.xy(cx, cy)
     wood(area=(tx, ty, r * S), kind='broadleaf', size=0.055, cap=14, seed=60 + k, colours=OLIVE, avoid=keep_clear, gaps=0.2)
 spots = [(-16.0, -23.5), (-3.5, -25.0), (7.0, -22.5), (17.5, -24.5), (24.0, -21.5), (-11.0, -26.5), (31.0, -19.0), (-31.5, -6.0)]

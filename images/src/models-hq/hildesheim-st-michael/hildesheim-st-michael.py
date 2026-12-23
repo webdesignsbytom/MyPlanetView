@@ -174,7 +174,7 @@ K.prism_x('wall', X(24), X(28), [(-5.0, 12.95), (5.0, 12.95), (0.0, 17.8)])
 K.prism_x('roof', X(24), X(28), coursed_profile(-5.6, 5.6, 12.8, 0.0, 18.2, 5, lip=0.15))
 K.apse(X(28), 0.0, 4.2, 12.0, 3.2, 0.0, wall='wall', roof='roof', trim='trim', recess='shade', windows=(-40.0, 0.0, 40.0), window_w=1.0, window_h=2.6, plinth=0.9)
 
-K.build({'wall': WALL, 'trim': TRIM, 'roof': SLATE, 'shade': SHADE, 'glass': GLASS, 'door': DOOR}, 'hi')
+K.build({'wall': WALL, 'trim': TRIM, 'roof': SLATE, 'shade': SHADE, 'dark': SHADE, 'glass': GLASS, 'door': DOOR}, 'hi')
 blob_cloud('hiFinials', material('hiGilt', '#b8954a', 0.4, metallic=0.6), CONE, subdivisions=2)
 
 # ------------------------------------------------------------------ the hill's lime trees and the visitors
