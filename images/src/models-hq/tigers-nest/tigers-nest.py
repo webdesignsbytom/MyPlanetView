@@ -29,7 +29,7 @@ REACH = PL.reach
 K = Kit(PL)
 FALL_X = -62.0                                                 # the waterfall's gully
 
-GRANITE = cavity(material('tnGranite', '#7f7970', 0.9, vary='#6c665e', vary_scale=25, bump=0.5, bump_scale=260), 0.02, 0.55)
+GRANITE = cavity(material('tnGranite', '#7f7970', 0.9, vary='#69635b', vary_scale=25, bump=0.9, bump_scale=120), 0.025, 0.45)
 MATS_K = {
     'granite': GRANITE,
     'white': cavity(material('tnWhite', '#f1ede4', 0.8, vary='#e7e1d4', vary_scale=60, bump=0.2, bump_scale=500), 0.008, 0.6),
@@ -80,10 +80,10 @@ XA, XB = -120.0, 116.0
 BUTT = []
 bx = XA + rng.uniform(4.0, 10.0)
 while bx < XB:
-    BUTT.append((bx, rng.uniform(4.0, 9.0), rng.uniform(2.5, 6.5)))
-    bx += rng.uniform(13.0, 24.0)
-CRACKS = [(rng.uniform(XA + 8.0, XB - 8.0), rng.uniform(0.7, 1.4), rng.uniform(2.5, 4.5), rng.uniform(30.0, 80.0), rng.uniform(95.0, 150.0)) for _ in range(14)]
-LEDGES = [(40.0, 3.0), (54.0, 2.6), (112.0, 3.5), (128.0, 3.0)]
+    BUTT.append((bx, rng.uniform(4.0, 10.0), rng.uniform(4.0, 9.0)))
+    bx += rng.uniform(11.0, 20.0)
+CRACKS = [(rng.uniform(XA + 8.0, XB - 8.0), rng.uniform(0.8, 1.8), rng.uniform(4.0, 7.0), rng.uniform(30.0, 80.0), rng.uniform(95.0, 150.0)) for _ in range(22)]
+LEDGES = [(40.0, 4.0), (54.0, 3.5), (76.0, 3.0), (112.0, 5.0), (128.0, 4.0)]
 
 
 def out(x, z):
@@ -91,8 +91,8 @@ def out(x, z):
     overhangs over them, the bulge under the brink, the alcove the monastery stands in, the gully."""
     zt = brink(x)
     gully = math.exp(-((x - FALL_X) / 6.0) ** 2)
-    alcove = ss(-38.0, -28.0, x) * (1.0 - ss(58.0, 68.0, x)) * ss(50.0, 57.0, z) * (1.0 - ss(103.0, 111.0, z))
-    calm = (1.0 - gully) * (1.0 - alcove)
+    alcove = ss(-42.0, -24.0, x) * (1.0 - ss(52.0, 72.0, x)) * ss(44.0, 58.0, z) * (1.0 - ss(100.0, 116.0, z)) * (0.75 + 0.25 * mn.noise(Vector((x / 9.0, 2.5, z / 9.0))))
+    calm = (1.0 - gully) * (1.0 - 0.6 * alcove)
     o = 2.0
     for cx, bw, ba in BUTT:
         o += ba * math.exp(-((x - cx) / bw) ** 2) * calm
@@ -102,9 +102,9 @@ def out(x, z):
         m = ss(-0.1, 0.4, mn.noise(Vector((x / 26.0, lz, 0.5))))
         o -= la * m * ss(lz, lz + 1.6, z) * (1.0 - ss(lz + 7.0, lz + 12.0, z)) * calm
     o += 3.5 * ss(zt - 34.0, zt - 22.0, z) * (1.0 - ss(zt - 9.0, zt - 1.0, z)) * calm
-    o += (1.4 * mn.noise(Vector((x / 7.0, 0.5, z / 9.0))) + 0.6 * mn.noise(Vector((x / 2.6, 3.5, z / 3.2)))) * (1.0 - 0.6 * alcove)
-    o -= 4.5 * alcove + 9.0 * gully * ss(ZF(x) - 2.0, ZF(x) + 4.0, z)
-    return max(-10.5, min(11.0, o))
+    o += 2.0 * mn.noise(Vector((x / 7.0, 0.5, z / 9.0))) + 1.0 * mn.noise(Vector((x / 2.6, 3.5, z / 3.2)))
+    o -= 2.5 * alcove + 10.0 * gully * ss(ZF(x) - 2.0, ZF(x) + 4.0, z)
+    return max(-10.5, min(14.0, o))
 
 
 def yface(x, z):
@@ -301,21 +301,32 @@ for xa, z0, xb, z1 in ((-52.0, za, -36.0, 44.0), (-36.0, 44.0, -50.0, 53.0), (-5
 # ------------------------------------------------------------------ the waterfall: streaks down the gully, spray, the pool
 TOPZ = brink(FALL_X) - 1.0
 fall = bmesh.new()
-for k, (dx, w, z_hi) in enumerate(((-2.6, 0.8, TOPZ - 22.0), (-1.2, 1.4, TOPZ), (0.2, 1.0, TOPZ - 6.0), (1.5, 1.6, TOPZ), (2.7, 0.7, TOPZ - 40.0))):
+for k in range(11):                                                             # thin streaks, broken, fanning out as they fall
+    dx, w = rng.uniform(-1.0, 1.0), rng.uniform(0.35, 1.0)
+    z = TOPZ - rng.choice((0.0, 0.0, 3.0, 9.0, 20.0, 34.0))
     rows = []
-    z = z_hi
     while z > PZ + 0.5:
-        x = FALL_X + dx + 0.5 * math.sin(z / 9.0 + k)
+        if rows and rng.random() < 0.1:
+            for (a0, a1), (b0, b1) in zip(rows, rows[1:]):
+                fall.faces.new((a0, a1, b1, b0))
+            rows = []
+            z -= rng.uniform(3.0, 7.0)
+            continue
+        drop = (TOPZ - z) / (TOPZ - PZ)
+        x = FALL_X + dx * (1.0 + 3.5 * drop) + 0.6 * math.sin(z / 8.0 + k)
         y = yface(x, z) - 2.2 - 5.0 * math.exp(-(TOPZ - z) / 14.0)
-        rows.append((fall.verts.new(PL.p(x - w / 2, y, z)), fall.verts.new(PL.p(x + w / 2, y, z))))
+        ww = w * (1.0 + 0.8 * drop)
+        rows.append((fall.verts.new(PL.p(x - ww / 2, y, z)), fall.verts.new(PL.p(x + ww / 2, y, z))))
         z -= 2.0
     for (a0, a1), (b0, b1) in zip(rows, rows[1:]):
         fall.faces.new((a0, a1, b1, b0))
 finish('tnFall', fall, material('tnFall', '#eef4f5', 0.4, emission=('#eef4f5', 0.35)), smooth_sides=False)
 spray = bpy.data.metaballs.new('tnSpray')
 spray.resolution = spray.render_resolution = 0.0022
-for x, y, z, r in [(FALL_X + rng.uniform(-4.0, 4.0), POOL_Y + rng.uniform(-3.0, 4.0), PZ + rng.uniform(1.0, 5.0), rng.uniform(2.0, 3.6)) for _ in range(9)] + \
-                  [(FALL_X, yface(FALL_X, zz) - 3.0, zz, 2.2) for zz in (54.0, 112.0)]:
+PUFFS = [(FALL_X + rng.uniform(-6.0, 6.0), POOL_Y + rng.uniform(-3.0, 5.0), PZ + rng.uniform(1.0, 6.0), rng.uniform(2.2, 4.2)) for _ in range(12)]
+PUFFS += [(FALL_X + rng.uniform(-3.0, 3.0), yface(FALL_X, zz) - 3.0, zz + rng.uniform(-1.0, 1.0), rng.uniform(1.4, 2.2)) for zz in (40.0, 54.0, 76.0, 112.0) for _ in range(2)]
+PUFFS += [(FALL_X + rng.uniform(-3.0, 3.0), yface(FALL_X, zz) - 3.5, zz, rng.uniform(1.6, 2.4)) for zz in (PZ + 9.0, PZ + 14.0)]
+for x, y, z, r in PUFFS:
     el = spray.elements.new(type='BALL')
     el.co = PL.p(x, y, z)
     el.radius = 1.6 * r * S
