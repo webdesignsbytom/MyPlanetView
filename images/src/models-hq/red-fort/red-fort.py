@@ -50,6 +50,12 @@ MATS_K = {
 }
 
 
+for mat_ in (MATS_K['red'], MATS_K['marble']):                       # light bounced into the bastions' tops and the deep reveals: no black holes
+    bsdf_ = mat_.node_tree.nodes['Principled BSDF']
+    mat_.node_tree.links.new(bsdf_.inputs['Base Color'].links[0].from_socket, bsdf_.inputs['Emission Color'])
+    bsdf_.inputs['Emission Strength'].default_value = 0.12
+
+
 def sstep(a, b, x):
     t = np.clip((x - a) / (b - a), 0.0, 1.0)
     return t * t * (3.0 - 2.0 * t)

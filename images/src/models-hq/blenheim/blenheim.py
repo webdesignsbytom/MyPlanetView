@@ -40,11 +40,11 @@ PR = Raised(S, origin=(PL.ox, PL.oy))
 TX, TY, TH = 48.0, (0.0, 46.0), 7.0           # the corner towers: their centres' x, their two rows' y, their half-width
 BX, CX = TX - TH, 22.0                        # the main block's ends between the towers; the half-width of its centre
 QC, QR = -17.0, 18.0                          # the curved colonnades: their centre's y (about x = +-55), their columns' radius
-RANGE = (71.6, 84.0, -74.0, -17.0)            # the court's two long ranges: |x| inside and out, y from and to
-GATE = (65.0, 91.0, -88.0, -74.0)             # their gate towers
-NORTH = -86.0                                 # the Great Court's north wall
+RANGE = (71.6, 84.0, -64.0, -17.0)            # the court's two long ranges: |x| inside and out, y from and to
+GATE = (65.0, 91.0, -78.0, -64.0)             # their gate towers
+NORTH = -76.0                                 # the Great Court's north wall
 BW = 8.0                                      # the bridge's half-width to the outside of its parapets
-PATHS = [[(96.0, -66.0), (101.0, -92.0), (88.0, -112.0), (74.0, -121.0)], [(-96.0, -58.0), (-94.0, -94.0), (-72.0, -119.0)]]
+PATHS = [[(96.0, -60.0), (100.0, -84.0), (88.0, -102.0), (76.0, -112.0)], [(-96.0, -56.0), (-94.0, -84.0), (-72.0, -110.0)]]
 
 
 def mix_in(mat, fac, colour):
@@ -116,8 +116,8 @@ M['blLawn'] = grass('blLawn', '#6a9a44', '#74a44b', '#89a554', '#5c8a3a')
 M['blShore'] = material('blShore', '#5d6941', 0.9, vary='#67714b', vary_scale=30)
 M['blFloor'] = material('blFloor', '#46602f', 0.95, vary='#4e6835', vary_scale=30)
 M['blSoil'] = material('blSoil', '#5a4a3a', 0.95, vary='#4f4133', vary_scale=30, bump=0.8, bump_scale=400)
-M['blBed'] = material('blBed', '#b5a079', 0.9, vary='#a99470', vary_scale=10, bump=0.6, bump_scale=300)
-M['blBed2'] = material('blBed2', '#9b8865', 0.9, vary='#907e5e', vary_scale=10, bump=0.6, bump_scale=300)
+M['blBed'] = material('blBed', '#a89572', 0.9, vary='#a99470', vary_scale=10, bump=0.6, bump_scale=300)
+M['blBed2'] = material('blBed2', '#9a8766', 0.9, vary='#907e5e', vary_scale=10, bump=0.6, bump_scale=300)
 M['blOak'] = material('blOak', '#4a7431', 0.85, vary='#547e38', vary_scale=40, bump=0.6, bump_scale=300)
 M['blLime'] = material('blLime', '#6a9342', 0.85, vary='#749c49', vary_scale=40, bump=0.6, bump_scale=300)
 M['blCedar'] = material('blCedar', '#2f4e33', 0.85, vary='#375738', vary_scale=40, bump=0.6, bump_scale=300)
@@ -144,23 +144,26 @@ def seg_d(x, y, pts):
 
 def lake_in(x):
     """The lake's near shore, on the palace's side."""
-    return -110.0 - 0.0025 * x * x + 2.0 * nz2(x, 0.0, 0.035, 3.0)
+    return -100.0 - 0.0025 * x * x + 2.0 * nz2(x, 0.0, 0.035, 3.0)
 
 
 def lake_out(x):
     """Its far shore, curving away out of the base on either hand."""
-    return -141.0 - 0.0045 * x * x + 2.0 * nz2(x, 0.0, 0.04, 5.0)
+    return -136.0 - 0.004 * x * x + 2.0 * nz2(x, 0.0, 0.04, 5.0)
 
 
 YC = (lake_in(0.0) + lake_out(0.0)) / 2        # the bridge's great arch stands over the lake's middle
-YS, YN = lake_in(0.0) + 19.0, lake_out(0.0) - 17.0   # the bridge's two ends, on the park's level
+YS, YN = lake_in(0.0) + 19.0, lake_out(0.0) - 15.0   # the bridge's two ends, on the park's level
 
 
 def height(x, y):
     a, b = lake_in(x), lake_out(x)
     if b < y < a:
         return 0.0
-    s = sst(0.0, 18.0, y - a) if y >= a else sst(0.0, 16.0, b - y)
+    if y >= a:
+        s = sst(0.0, 18.0, y - a)
+    else:                                                               # the far bank, falling away again towards the base's edge
+        s = sst(0.0, 14.0, b - y) * (1.0 - 0.75 * sst(PL.reach - 15.0, PL.reach - 1.0, PL.r(x, y)))
     return max(0.0, ZP * s + 0.8 * nz2(x, y, 0.04, 2.0) * 4.0 * s * (1.0 - s))
 
 
@@ -173,9 +176,9 @@ def clear(x, y, m):
     and its lawns, out of the view down the avenue to the bridge, and off the lake."""
     if PL.r(x, y) > PL.reach - m - 1.5:
         return False
-    if -96.0 - m < x < 96.0 + m and -92.0 - m < y < 58.0:
+    if -96.0 - m < x < 96.0 + m and NORTH - 8.0 - m < y < 58.0:
         return False
-    if abs(x) < 20.0 + m and y < NORTH:
+    if (abs(x) < 20.0 + m or x < 40.0 and y > lake_in(x) + 9.0) and y < NORTH:   # only low by the water before the court
         return False
     return not (lake_out(x) - 3.0 < y < lake_in(x) + 3.0)
 
@@ -196,14 +199,14 @@ def in_clump(x, y):
 def court(x, y):
     """The Great Court's pattern: bands of setts down the middle and across it, an oval where they cross,
     and a panel in each quarter edged in setts with a lozenge in it; the rest pale gravel."""
-    ax, dy = abs(x), y + 50.0
+    ax, dy = abs(x), y + 47.0
     if (ax < 4.0 and y < -13.0) or abs(dy) < 1.8 or abs(math.hypot(x / 16.0, dy / 11.0) - 1.0) < 0.1:
         return 3
-    for y0, y1 in ((-82.0, -54.0), (-46.0, -18.0)):
+    for y0, y1 in ((-72.0, -52.0), (-42.0, -18.0)):
         if y0 < y < y1 and 18.0 < ax < 60.0:
             if min(ax - 18.0, 60.0 - ax, y - y0, y1 - y) < 1.2:
                 return 3
-            if abs(abs(ax - 39.0) / 21.0 + abs(y - (y0 + y1) / 2) / 14.0 - 0.75) < 0.05:
+            if abs(abs(ax - 39.0) / 21.0 + abs(y - (y0 + y1) / 2) / ((y1 - y0) / 2) - 0.75) < 0.05:
                 return 3
     return 2
 
@@ -215,7 +218,7 @@ def pick(z, nz, x, y):
         return 0
     if min(abs(y - a), abs(y - b)) < 1.2:
         return 6
-    if abs(x) < 6.5 and y < NORTH and z > (ZP - 0.05) * S:
+    if abs(x) < 6.5 and (y < YN or YS < y < NORTH):
         return 4                                                        # the avenue on to the bridge, and on beyond it
     if abs(x) < RANGE[0] and NORTH < y < 0.0:
         return court(x, y)
@@ -518,11 +521,11 @@ for sx in (-1, 1):
     KP.hip('lead', xa + 0.5, y0 + 0.5, xb - 0.5, y1 - 0.5, 13.6, 3.6, over=0.0)
     KP.parapet([(sx * (xi - 0.3), y0 + 1.0), (sx * (xi - 0.3), y1 - 1.0)], 13.6, h=1.1, spacing=0.8)
     for k in range(5):
-        y = -68.0 + 12.0 * k
+        y = -60.0 + 10.0 * k
         KP.box('trim', sx * (xi - 0.3) - 0.55, y - 0.55, sx * (xi - 0.3) + 0.55, y + 0.55, 13.6, 15.0)
         (grenade if k % 2 else urn)(KP, sx * (xi - 0.3), y, 15.0, 0.9)
     for fx, nx in ((sx * xi, -sx), (sx * xo, sx)):
-        for k in range(9):
+        for k in range(7):
             win(fx, -22.0 - 6.0 * k, 1.8, 1.8, 3.8, nx, 0, 'round')
             win(fx, -22.0 - 6.0 * k, 8.0, 1.7, 3.6, nx, 0, hood='cornice')
 
@@ -665,7 +668,7 @@ for cx, cy, ra in CLUMPS:
         tx, ty = cx + dd * math.cos(a), cy + dd * math.sin(a)
         kind = rng.choice(('oak', 'oak', 'lime', 'cedar'))
         cr = rng.uniform(3.6, 5.6) if kind == 'cedar' else rng.uniform(3.0, 4.8)
-        if clear(tx, ty, cr) and all(math.hypot(tx - px, ty - py) > 0.72 * (cr + pr) for px, py, pr, _ in TREES):
+        if clear(tx, ty, cr) and all(math.hypot(tx - px, ty - py) > 0.58 * (cr + pr) for px, py, pr, _ in TREES):
             TREES.append((tx, ty, cr, kind))
 LONE = []
 for _ in range(600):                                                    # a few great trees standing alone in the park
@@ -679,15 +682,15 @@ for tx, ty, cr, kind in TREES + LONE:
     z = height(tx, ty)
     q = rng.uniform(0.0, 2 * math.pi)
     if kind == 'cedar':                                                 # flat tiers, dark
-        for dz, rr, off in ((0.0, 1.0, 0.0), (0.75, 0.8, 0.3), (1.4, 0.55, -0.25)):
-            CROWNS['blCedar'].append((PL.p(tx + off * cr * math.cos(q), ty + off * cr * math.sin(q), z + 2.6 + dz * cr), rr * cr * S, 0.4))
-        top = z + 2.6 + 1.2 * cr
+        for dz, rr, off in ((0.0, 1.0, 0.0), (0.6, 0.74, 0.25)):
+            CROWNS['blCedar'].append((PL.p(tx + off * cr * math.cos(q), ty + off * cr * math.sin(q), z + 2.2 + dz * cr), rr * cr * S, 0.5))
+        top = z + 2.2 + 0.5 * cr
     elif kind == 'lime':                                                # tall and rounded, paler
-        top = z + 2.0 * cr + 1.0
+        top = z + 1.7 * cr + 0.8
         CROWNS['blLime'].append((PL.p(tx, ty, top), cr * S, 1.15))
         CROWNS['blLime'].append((PL.p(tx + 0.3 * cr * math.cos(q), ty + 0.3 * cr * math.sin(q), top + 0.7 * cr), 0.7 * cr * S, 1.1))
     else:                                                               # broad oaks
-        top = z + 1.6 * cr + 1.5
+        top = z + 1.3 * cr + 1.2
         CROWNS['blOak'].append((PL.p(tx, ty, top), cr * S, 0.8))
         for t in (-1, 1):
             CROWNS['blOak'].append((PL.p(tx + t * 0.45 * cr * math.cos(q), ty + t * 0.45 * cr * math.sin(q), top + 0.25 * cr), 0.72 * cr * S, 0.8))
@@ -696,8 +699,8 @@ for key, blobs in CROWNS.items():
     blob_cloud(key + 'Crowns', M[key], blobs, subdivisions=2)
 
 # ------------------------------------------------------------------ visitors: in the court, on the steps, on the bridge, by the lake
-spots = [(rng.uniform(-62.0, 62.0), rng.uniform(-84.0, -18.0)) for _ in range(26)]
-spots += [(rng.uniform(-3.0, 3.0), rng.uniform(-84.0, -18.0)) for _ in range(8)]
+spots = [(rng.uniform(-62.0, 62.0), rng.uniform(-74.0, -18.0)) for _ in range(26)]
+spots += [(rng.uniform(-3.0, 3.0), rng.uniform(-74.0, -18.0)) for _ in range(8)]
 spots += [(rng.uniform(-10.0, 10.0), rng.uniform(-15.0, -13.2), 1.2) for _ in range(6)]
 KP.people(spots, PR.people_scale(exaggerate=1.5), seed=1705)
 shore = [(x, lake_in(x) + 2.5) for x in (-70.0, -66.0, 72.0, 75.5, 40.0)]

@@ -583,14 +583,18 @@ while placed < 600:
         bx, by, r = x + rng.uniform(-0.8, 0.8), y + rng.uniform(-0.8, 0.8), rng.uniform(0.35, 0.8)
         SHRUBS[tone].append((PL.p(bx, by, ground(bx, by) + 0.25 * r), r * S, 0.75))
 placed = 0
-while placed < 2200:
+while placed < 900:
     placed += 1
     x, y = rng.uniform(-PL.reach, PL.reach), rng.uniform(-PL.reach, PL.reach)
-    r = rng.uniform(0.6, 1.3)
-    if not PL.reach - 9.0 < PL.r(x, y) < PL.reach - r - 0.2 or site(x, y)[1] < 6.8 or paved(x, y) > 0.1 or not free(x, y, 0.4) \
-            or vnoise(x / 4.0 + 9.0, y / 4.0) < 0.3:
+    if not PL.reach - 9.0 < PL.r(x, y) < PL.reach - 2.2 or site(x, y)[1] < 6.8 or paved(x, y) > 0.1 or not free(x, y, 0.8) \
+            or vnoise(x / 5.0 + 9.0, y / 5.0) < 0.45:
         continue
-    SHRUBS[rng.randrange(2)].append((PL.p(x, y, ground(x, y) + 0.3 * r), r * S, 0.75))
+    tone = rng.randrange(2)
+    left = rng.randint(3, 5)
+    while left > 0:
+        left -= 1
+        bx, by, r = x + rng.uniform(-1.1, 1.1), y + rng.uniform(-1.1, 1.1), rng.uniform(0.55, 1.0)
+        SHRUBS[tone].append((PL.p(bx, by, ground(bx, by) + 0.3 * r), r * S, 0.75))
 blob_cloud('shrubs', M['moShrub'], SHRUBS[0], subdivisions=2)
 blob_cloud('shrubsOlive', M['moShrubOlive'], SHRUBS[1], subdivisions=2)
 CROWNS = ([], [], [], [])
