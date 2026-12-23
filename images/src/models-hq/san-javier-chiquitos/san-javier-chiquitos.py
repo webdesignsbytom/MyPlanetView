@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
-from scenery import wood
+from scenery import wood, grass_drifts
 
 setup()
 rng = random.Random(1752)
@@ -72,15 +72,9 @@ def roof_z(v):
 
 
 # ------------------------------------------------------------------ the ground: paths of red earth across the lawn
-PATHS = [[(-40.0, 0.0), (FRONT - 1.0, 0.0)], [(-12.0, -30.0), (-12.0, 30.0)], [(FRONT - 1.0, -21.0), (FRONT - 1.0, 21.0)]]
-for k, line in enumerate(PATHS):
-    (ua, va), (ub, vb) = line
-    w = 1.6
-    if ua == ub:
-        poly = rect(ua - w, ua + w, va, vb)
-    else:
-        poly = rect(ua, ub, va - w, va + w)
-    slab(f'path{k}', M['sjPath'], [PL.xy(*p) for p in poly], G - 0.004 + 0.001 * k, G + (0.03 + 0.004 * k) * S, margin=0.006)
+slab('forecourt', M['sjPath'], [PL.xy(*p) for p in [(-40.0, -2.0), (FRONT - 3.6, -2.0), (FRONT - 3.6, -20.0), (FRONT + 0.4, -20.0),
+                                                      (FRONT + 0.4, 20.0), (FRONT - 3.6, 20.0), (FRONT - 3.6, 2.0), (-40.0, 2.0)]],
+     G - 0.004, G + 0.03 * S, margin=0.006)
 slab('porchFloor', M['sjStep'], [PL.xy(*p) for p in rect(FRONT, L0 + 0.2, -GV - 0.4, GV + 0.4)], G - 0.002, G + 0.25 * S, margin=0.02)
 for sv in (-1.0, 1.0):
     va, vb = sorted((sv * (WV - 0.2), sv * (GV + 0.4)))
@@ -233,13 +227,13 @@ def near_church(x, y, g):
     return (FRONT - g < u < L1 + 2.0 + g and abs(v) < GV + 1.0 + g) or (TU - 4.5 - g < u < TU + 4.5 + g and TV - 4.5 - g < v < TV + 4.5 + g)
 
 
-GROVES = [(46.0, 18.0, 6.0), (46.0, -14.0, 6.0), (30.0, -24.0, 4.5)]
+GROVES = [(46.0, 18.0, 6.0), (46.0, -14.0, 6.0), (30.0, -24.0, 4.5), (-20.0, 23.0, 4.5), (12.0, 26.5, 3.6), (-21.0, -22.0, 3.6)]
 GT = [(P2(gu, gv)[0] * S, P2(gu, gv)[1] * S, gr * S) for gu, gv, gr in GROVES]
-wood(None, lambda x, y: max(1.0 - math.hypot(x - gx, y - gy) / gr for gx, gy, gr in GT), kind='broadleaf', size=0.09, density=1.0, cap=30, seed=1752, gaps=0.15,
+wood(None, lambda x, y: max(1.0 - math.hypot(x - gx, y - gy) / gr for gx, gy, gr in GT), kind='broadleaf', size=0.09, density=1.0, cap=44, seed=1752, gaps=0.15,
      avoid=lambda x, y, r: near_church(x, y, 1.0 + r / S))
 SPOTS = []
 for _ in range(5000):
-    if len(SPOTS) >= 26:
+    if len(SPOTS) >= 13:
         break
     u, v = rng.uniform(-30.0, 44.0), rng.uniform(-30.0, 30.0)
     x, y = P2(u, v)
@@ -251,6 +245,16 @@ for _ in range(5000):
         continue
     SPOTS.append((x, y, 0.25 if FRONT < u < L0 else 0.0))
 K.people(SPOTS, PL.people_scale(1.5), seed=1752)
+
+
+def lawn(x, y):
+    u, v = plan(x / S, y / S)
+    if near_church(x, y, 1.2) or (u < FRONT + 1.0 and abs(v) < 3.0) or (FRONT - 4.6 < u < FRONT + 1.0 and abs(v) < 21.0) or abs(u - CU) < 3.2 and abs(v - CV) < 3.2:
+        return -1.0
+    return (1.47 - math.hypot(x, y)) * 10.0
+
+
+grass_drifts(None, lawn, size=0.05, density=0.8, cap=220, seed=1753, colours=('#6f9a3e', '#83a84a', '#5d8a36'))
 
 K.build({'adobe': M['sjAdobe'], 'paint': M['sjPaint'], 'ochre': M['sjOchre'], 'tile': M['sjTile'], 'wood': M['sjWood'], 'door': M['sjDoor'], 'dark': M['sjDark'],
          'glass': M['sjGlass'], 'step': M['sjStep'], 'palm': M['sjPalm']})
