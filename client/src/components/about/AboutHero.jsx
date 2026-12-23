@@ -14,7 +14,7 @@ import PageHero, { HERO_POSTMARK_LEFT_INWARD as POSTMARK_LEFT, HERO_POSTMARK_RIG
 // made"'s places): France's, for the words "par avion", green, half way across the left print's
 // top edge, and Turkey's, for the page's couple in Cappadocia, orange, across the prints' feet.
 // Both half on the page, so never in the cream ink, and in it in dark mode (.stamp-cream-in-dark)
-const FRANCE_STAMP = 'absolute left-[29%] top-[-8%] block h-auto w-[28%] -translate-x-1/2 sm:left-[31%] sm:top-[-4%] sm:w-[19%]';
+const FRANCE_STAMP = 'absolute left-[29%] top-[-13%] block h-auto w-[28%] -translate-x-1/2 sm:left-[29%] sm:top-[-13%] sm:w-[19%]';
 const TURKEY_STAMP = 'absolute bottom-[-3%] left-1/2 block h-auto w-[29%] -translate-x-1/2 sm:bottom-[-2%] sm:w-[19%]';
 
 /**
