@@ -27,6 +27,10 @@ import PageHero, { HERO_POSTMARK_RIGHT } from '@/components/common/PageHero';
 const MONGOLIA_STAMP = 'absolute left-[37%] top-[33%] block h-auto w-[26%] sm:bottom-[-2%] sm:left-[-1%] sm:top-auto sm:w-[17%]';
 const TURKEY_STAMP = 'absolute left-0 top-[-5%] block h-auto w-[22%] sm:hidden lg:left-[25%] lg:top-[-9%] lg:block lg:w-[15%]';
 const WORLD_POSTMARK = 'absolute left-[19.4%] top-[67.3%] block h-auto w-[19.2%] rotate-6 sm:hidden lg:left-[57.4%] lg:top-[60.2%] lg:block lg:w-[7.2%] lg:-rotate-[5deg]';
+// A brown "The great adventure" with mountains (23 Dec 2026, the user's wish: every page's prints
+// with the daily landmark's mix of stamps), a fifth ink: on phones on the paper under the bottom
+// right print's foot, on large screens under the balloons, neither between sm and lg
+const ADVENTURE_POSTMARK = 'absolute bottom-[-10%] right-[2%] block h-auto w-[22%] -rotate-[4deg] sm:hidden lg:bottom-auto lg:left-[33%] lg:right-auto lg:top-[66%] lg:block lg:w-[11%]';
 // About's place on the right print's top corner, tilted
 const RACE_POSTMARK = `${HERO_POSTMARK_RIGHT} rotate-[8deg]`;
 
@@ -58,6 +62,7 @@ function ChallengesHero({ headingId, kicker, title, titleSize = 'large', tagline
           <CountryStamp id='challenges-hero-stamp-mn' code='MN' ink='deep' rotate={-10} className={`stamp-cream-in-dark ${MONGOLIA_STAMP}`} data-challenges-stamp='MN' />
           <Postmark id='challenges-postmark-race' top='RACE YOUR' bottom='FRIENDS' waves className={`postmark-red ${RACE_POSTMARK}`} data-challenges-postmark='race' />
           <CountryStamp id='challenges-hero-stamp-tr' code='TR' ink='green' rotate={-7} className={`stamp-cream-in-dark ${TURKEY_STAMP}`} data-challenges-stamp='TR' />
+          <Postmark id='challenges-postmark-adventure' top='THE GREAT' bottom='ADVENTURE' middle='mountains' className={`postmark-brown ${ADVENTURE_POSTMARK}`} data-challenges-postmark='adventure' />
           <Postmark id='challenges-postmark-world' top='AROUND THE' bottom='WORLD' middle='ship' className={`postmark-blue ${WORLD_POSTMARK}`} data-challenges-postmark='world' />
         </>
       }
