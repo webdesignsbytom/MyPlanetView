@@ -200,12 +200,12 @@ def foot(s):
     """How far back the wall's foot is: bowed round the water, set back where the falls come down,
     pushed forward on its buttresses and back in its gullies."""
     bow = 30.0 - 0.0026 * s * s + 5.0 * nz(s * 0.02, 0.0, 1.0) + 2.0 * nz(s * 0.07, 0.0, 1.5) + 4.0 * smooth(1.0 - abs(s) / 26.0)
-    spur = 6.0 * nz(s * 0.022, 0.0, 3.0) - 2.5 * smooth(1.0 - abs(nz(s * 0.11, 0.0, 3.1)) / 0.25) + 1.2 * nz(s * 0.3, 0.0, 3.2)
+    spur = 6.0 * nz(s * 0.022, 0.0, 3.0) - 4.0 * smooth(1.0 - abs(nz(s * 0.05, 0.0, 3.1)) / 0.2) + 0.6 * nz(s * 0.3, 0.0, 3.2)
     return bow - spur
 
 
 def height(s):
-    return 70.0 + 7.0 * nz(s * 0.018, 0.0, 2.5) + 3.0 * nz(s * 0.06, 0.0, 2.6)
+    return 62.0 + 7.0 * nz(s * 0.018, 0.0, 2.5) + 3.0 * nz(s * 0.06, 0.0, 2.6)
 
 
 def farm_w(s):
@@ -216,16 +216,18 @@ def profile(s):
     """The wall's section at s: (back from the foot, height) points from the foot to the lip, its benches
     widening and pinching out along it, the farm's bench widened into a ledge."""
     top = height(s)
-    total = sum(rise * (1.0 + 0.5 * nz(s * 0.02, k, 3.7)) if rise >= 5.0 else rise for k, (rise, run) in enumerate(STEPS))
-    pts, t, z = [(0.0, ZF)], 0.0, ZF
+    rises, runs = [], []
     for k, (rise, run) in enumerate(STEPS):
-        if rise < 5.0:                                                 # a bench, wandering up and down and pinching out
-            run *= max(0.0, 0.2 + 1.8 * nz(s * 0.03, k, 3.4))
-        else:
-            run *= 1.0 + 0.4 * nz(s * 0.05, k, 3.5)
-            rise *= 1.0 + 0.5 * nz(s * 0.02, k, 3.7)
-        if k == FARM_BENCH:
-            run += 12.0 * farm_w(s)
+        if rise >= 5.0:
+            rises.append(rise * (1.0 + 0.5 * nz(s * 0.02, k, 3.7)))
+            runs.append(run * (1.0 + 0.4 * nz(s * 0.05, k, 3.5)))
+        else:                                                          # a bench, wandering and pinching out
+            rises.append(rise)
+            runs.append(run * max(0.06, 0.2 + 1.8 * nz(s * 0.03, k, 3.4)))
+    runs[FARM_BENCH] += 12.0 * farm_w(s)
+    total = sum(rises)
+    pts, t, z = [(0.0, ZF)], 0.0, ZF
+    for rise, run in zip(rises, runs):
         t += run
         z += (top - ZF) * rise / total
         pts.append((t, z))

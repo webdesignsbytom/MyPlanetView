@@ -96,10 +96,45 @@ def creased(mat, depth):
     return mat
 
 
+def rock():
+    """The Pitons' bare rock: grey, streaked down its fall line, in soft paler and darker patches, a little
+    green with lichen, darker in its clefts."""
+    mat = material('ptRock', '#7d766b', 0.9, bump=0.5, bump_scale=0.8 / S)
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    coord = n.new('ShaderNodeTexCoord').outputs['Object']
+    col = n.new('ShaderNodeRGB')
+    col.outputs[0].default_value = lin('#7d766b')
+    out = col.outputs[0]
+    for scale, seed, a, b, hexcol in (((1.0 / (1.6 * S), 1.0 / (1.6 * S), 1.0 / (14.0 * S)), 0.0, 0.42, 0.62, '#615b53'),
+                                      ((1.0 / (12.0 * S),) * 3, 4.0, 0.5, 0.64, '#8f897e'),
+                                      ((1.0 / (9.0 * S),) * 3, 8.0, 0.55, 0.68, '#6d7459')):
+        stretch = n.new('ShaderNodeMapping')
+        stretch.inputs['Scale'].default_value = scale
+        l.new(coord, stretch.inputs['Vector'])
+        tex = n.new('ShaderNodeTexNoise')
+        tex.noise_dimensions = '4D'
+        tex.inputs['Scale'].default_value = 1.0
+        tex.inputs['Detail'].default_value = 3.0
+        tex.inputs['W'].default_value = seed
+        l.new(stretch.outputs['Vector'], tex.inputs['Vector'])
+        span = n.new('ShaderNodeMapRange')
+        span.inputs['From Min'].default_value, span.inputs['From Max'].default_value = a, b
+        span.inputs['To Max'].default_value = 0.85
+        l.new(tex.outputs['Fac'], span.inputs['Value'])
+        mix = n.new('ShaderNodeMix')
+        mix.data_type = 'RGBA'
+        l.new(span.outputs['Result'], mix.inputs[0])
+        l.new(out, mix.inputs[6])
+        mix.inputs[7].default_value = lin(hexcol)
+        out = mix.outputs[2]
+    l.new(out, n['Principled BSDF'].inputs['Base Color'])
+    return creased(mat, 3.0)
+
+
 M['ptWater'] = water()
 M['ptWaterCut'] = water_cut()
 M['ptFloor'] = creased(material('ptFloor', '#2f4a26', 0.9, vary='#36522b', vary_scale=0.1 / S), 3.0)
-M['ptRock'] = creased(material('ptRock', '#7d766b', 0.9, vary='#6f685e', vary_scale=0.08 / S, bump=0.5, bump_scale=0.8 / S), 3.0)
+M['ptRock'] = rock()
 M['ptSand'] = material('ptSand', '#efe6cf', 0.9, vary='#e6dcc2', vary_scale=0.2 / S, bump=0.2, bump_scale=1.0 / S)
 M['ptShallow'] = material('ptShallow', '#e6dbbb', 0.9, vary='#dccfac', vary_scale=0.1 / S)
 M['ptDeep'] = material('ptDeep', '#aaa68f', 0.9, vary='#9f9b85', vary_scale=0.05 / S)
@@ -154,7 +189,8 @@ def plug(X, Y, cx, cy, R, sx, Ht, round_, seed):
     wide = 0.12 + 0.08 * (1.0 + noise.noise((1.3 * c, 1.3 * s, seed + 40.0)))
     deep = 4.5 + 2.2 * noise.noise((1.8 * c, 1.8 * s, seed + 41.0))
     relief = (1.8 * abs(g) - deep * math.exp(-(g / wide) ** 2)) * 4.0 * x * (1.0 - x)
-    return (Ht - BED) * (1.0 - x) ** 1.15 + BED + relief
+    crag = 2.2 * noise.noise((X / 5.0, Y / 5.0, seed + 20.0)) * (1.0 - x) ** 2   # knobbly crags about the summit
+    return (Ht - BED) * (1.0 - x) ** 1.15 + BED + relief + crag
 
 
 def H(X, Y):
@@ -174,8 +210,12 @@ def peak_of(X, Y):
     return top
 
 
-def rock_line(X, Y, top):
-    return 0.72 * top + 8.0 * noise.noise((X / 12.0, Y / 12.0, 3.0))
+def bare(X, Y, Z, top):
+    """True where the Piton's rock shows: its upper faces above a ragged line, forest climbing up its
+    ribs, and here and there a cliff lower down."""
+    if Z > 0.7 * top + 11.0 * noise.noise((X / 8.0, Y / 8.0, 3.0)):
+        return True
+    return Z > 14.0 and noise.noise((X / 11.0, Y / 11.0, Z / 11.0 + 7.0)) > 0.43
 
 
 def bay(X, Y):
@@ -192,9 +232,9 @@ def pick(z, nz, x, y):
         return 3
     top = peak_of(X, Y)
     if top > 0.0:
-        if Z > rock_line(X, Y, top) or nz < 0.42:
+        if bare(X, Y, Z, top):
             return 1
-        if Z < 2.0:
+        if Z < 1.2:
             return 7
         return 0
     if bay(X, Y):
@@ -257,20 +297,20 @@ def crown(X, Y, r):
     """Put a crown at (X, Y) if the ground there is forest and there is room."""
     z = H(X, Y)
     top = peak_of(X, Y)
-    if z < 2.0 or PL.r(X, Y) > PL.reach - 1.2 * r - 0.3 or bay(X, Y):
+    if z < 0.8 or PL.r(X, Y) > PL.reach - 1.2 * r - 0.3 or bay(X, Y):
         return
-    if top > 0.0 and z > rock_line(X, Y, top) - 2.0:
+    if top > 0.0 and bare(X, Y, z + 1.5, top):
         return
     gx, gy = int(X // 7.0), int(Y // 7.0)
     near = [grid.get((gx + i, gy + j), []) for i in (-1, 0, 1) for j in (-1, 0, 1)]
-    if any(math.sqrt((X - ox) ** 2 + (Y - oy) ** 2 + (z - oz) ** 2) < 0.85 * (r + orr) for cell in near for ox, oy, oz, orr in cell):
+    if any(math.sqrt((X - ox) ** 2 + (Y - oy) ** 2 + (z - oz) ** 2) < 0.72 * (r + orr) for cell in near for ox, oy, oz, orr in cell):
         return
     grid.setdefault((gx, gy), []).append((X, Y, z, r))
     CROWNS[rng.randint(0, 2)].append((PL.p(X, Y, z + 0.55 * r), r * S, 0.8))
 
 
 for cx, cy, R, sx, *_ in PLUGS:                                   # over the Pitons, sampled round each so their steep flanks fill too
-    for _ in range(60000):
+    for _ in range(90000):
         d, a = rng.uniform(0.0, R), rng.uniform(0.0, 2 * math.pi)
         crown(cx + sx * d * math.cos(a), cy + d * math.sin(a), rng.uniform(1.6, 2.6))
 for _ in range(40000):                                            # over the land behind
