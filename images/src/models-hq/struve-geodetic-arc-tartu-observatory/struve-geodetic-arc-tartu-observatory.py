@@ -125,9 +125,9 @@ for k in range(12):
 # ------------------------------------------------------------------ the Arc's marker: a granite pillar on its little paved ring
 MA, MB = 6.5, -12.0
 x, y = P2(MA, MB)
-annulus('markerRing', M['toStone'], 1.6 * S, 0.0, G - 0.002, G + 0.12 * S, segs=32, center=(x * S, y * S))
-K.box('stone', x - 0.35, y - 0.35, x + 0.35, y + 0.35, 0.1, 1.3)
-K.blob('stone', x, y, 1.35, 0.32, squat=0.6)
+annulus('markerRing', M['toStone'], 2.4 * S, 0.0, G - 0.002, G + 0.12 * S, segs=32, center=(x * S, y * S))
+K.box('stone', x - 0.52, y - 0.52, x + 0.52, y + 0.52, 0.1, 1.95)
+K.blob('stone', x, y, 2.02, 0.48, squat=0.6)
 
 # ------------------------------------------------------------------ the park: old trees round about, grass, people
 def clear_of_house(x, y, r):
@@ -139,7 +139,7 @@ def clear_of_house(x, y, r):
         return True
     if -17.0 - g < b < -14.4 + g:
         return True
-    return math.hypot(a - MA, b - MB) < 1.8 + g
+    return math.hypot(a - MA, b - MB) < 2.6 + g
 
 
 def park(x, y):

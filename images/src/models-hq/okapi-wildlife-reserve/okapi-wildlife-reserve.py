@@ -27,7 +27,7 @@ RIM = PLINTH_R - 0.05                               # the road shows inside this
 RIVER = [(1.7, 0.5), (0.9, 0.4), (0.1, 0.5), (-0.7, 0.36), (-1.7, 0.48)]          # tile units, upstream first
 ROAD = [(1.45, -0.36), (1.1, -0.46), (0.78, -0.5)]                                # the red earth road to the station
 PEN = (0.3, -0.3, 0.36)                             # the okapi enclosure: middle and radius, tile units
-CAMP = (-0.66, -0.28, 0.34)                         # the Mbuti camp's clearing: middle and radius, tile units
+CAMP = (-0.66, -0.28, 0.4)                         # the Mbuti camp's clearing: middle and radius, tile units
 
 
 def smooth(t):
@@ -63,7 +63,7 @@ POLE = material('okPole', '#7d6247', 0.9, vary='#6f573f', vary_scale=80, bump=0.
 MUD = cavity(material('okMudWall', '#b4875a', 0.95, vary='#a87b50', vary_scale=60, bump=0.4, bump_scale=300), 0.02, 0.6)
 THATCH = material('okThatch', '#a2844f', 0.95, vary='#8f7243', vary_scale=90, bump=0.9, bump_scale=700)
 DOOR = material('okDoor', '#3b2d22', 0.85)
-LEAFHUT = material('okLeafHut', '#5d6e38', 0.85, vary='#4d5e2f', vary_scale=120, bump=1.0, bump_scale=300)
+LEAFHUT = material('okLeafHut', '#86834b', 0.85, vary='#75723f', vary_scale=120, bump=1.0, bump_scale=300)
 LOG = material('okLog', '#4f3c2c', 0.9)
 ASH = material('okAsh', '#8a857c', 0.95)
 
@@ -223,24 +223,34 @@ for x, y in WATCH + CAMPERS:
 
 
 # ------------------------------------------------------------------ the Ituri forest: beyond the river, and round both clearings with an open view in to each
-def far(x, y):
-    return min(1.0 - math.hypot(x, y) / (PL.reach * S), (y - line_y(RIVER, x) - 0.2) / 0.22)
+def clearing(cx, cy, r, lane, x, y):
+    """The distance outside a clearing of radius r, and outside the open lane, `lane` either side, from it
+    straight to the front edge, so the camera sees in."""
+    d = math.hypot(x - cx, y - cy) - r
+    return min(d, abs(x - cx) - lane) if y < cy else d
 
 
-def open_to(cx, cy, r, x, y):
-    """The distance outside a clearing of radius r and the open lane from it straight to the front edge."""
-    return math.hypot(x - cx, max(0.0, y - cy)) - r
+def open_ground(x, y):
+    """Below 0 in the forest, above 0 in the station's clearing (the enclosure, the huts and the road's yard) and
+    the camp's."""
+    return -min(clearing(px + 0.25, py - 0.1, 0.62, 0.35, x, y), clearing(qx, qy, qr, 0.25, x, y))
 
 
-def near(x, y):
-    return min(1.0 - math.hypot(x, y) / (PL.reach * S), (line_y(RIVER, x) - 0.22 - y) / 0.22,
-               (open_to(px + 0.15, py, pr + 0.2, x, y)) / 0.18, (open_to(qx, qy, qr, x, y)) / 0.18)
+def forest(x, y):
+    """Above 0 in the Ituri forest: the whole tile out to the rim but the two clearings; the river and its bars
+    keep the trees off themselves, so the forest stands right up to both banks."""
+    return min(1.0 - math.hypot(x, y) / (PL.reach * S), -open_ground(x, y) / 0.15)
 
 
-wood(land, far, kind='broadleaf', size=0.13, density=0.3, cap=14, gaps=0.6, seed=11, colours=('#4a7a37', '#55843d', '#43703a'))
-wood(land, far, kind='broadleaf', size=0.1, density=1.5, cap=240, gaps=0.08, edge=0.15, seed=12, colours=('#2a5228', '#33602e', '#3d6a33'))
-wood(land, near, kind='broadleaf', size=0.095, density=1.6, cap=170, gaps=0.08, edge=0.2, seed=13, colours=('#2e5929', '#39642f', '#2a5228'))
-grass_drifts(land, None, size=0.035, cap=180, seed=15, density=0.8, colours=('#5d7f36', '#6c8c3e', '#4f7330'))
+def fringe(x, y):
+    """The lower trees along both banks, so the canopy steps down to the water and the river shows over it."""
+    return min(forest(x, y), (0.3 - abs(y - line_y(RIVER, x))) / 0.1)
+
+
+wood(land, forest, kind='broadleaf', size=0.13, density=0.3, cap=16, gaps=0.6, seed=11, colours=('#4a7a37', '#55843d', '#43703a'))
+wood(land, fringe, kind='broadleaf', size=0.07, density=1.4, cap=150, gaps=0.05, edge=0.1, seed=14, colours=('#3d6a31', '#47733a', '#365f2d'))
+wood(land, forest, kind='broadleaf', size=0.1, density=1.6, cap=380, gaps=0.06, edge=0.15, seed=12, colours=('#2a5228', '#33602e', '#3d6a33'))
+grass_drifts(land, open_ground, size=0.035, cap=140, seed=15, density=0.8, colours=('#5d7f36', '#6c8c3e', '#4f7330'))
 
 # ------------------------------------------------------------------ the enclosure and its okapis, the station, the camp, the people
 n_posts = 64

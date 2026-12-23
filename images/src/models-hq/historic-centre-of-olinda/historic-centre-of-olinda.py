@@ -173,75 +173,90 @@ for sa in (-1.0, 1.0):
 
 # ------------------------------------------------------------------ the houses, lining the streets
 RESERVED = (-14.5, 8.5, -5.0, 30.0)
-HOUSES = []
+HOUSES = []                                                           # (centre x, centre y, radius) for the trees and palms to keep off
+FOOTPRINTS = []                                                       # each house's corners in (a, b)
 
 
-def free(cx, cy, r):
-    a, b = plan(cx, cy)
-    if RESERVED[0] - r < a < RESERVED[1] + r and RESERVED[2] - r < b < RESERVED[3] + r:
-        return False
-    if math.hypot(cx, cy) > 40.5 - r:
-        return False
-    return all(math.hypot(cx - hx, cy - hy) > r + hr for hx, hy, hr in HOUSES)
+def separate(p, q):
+    """Whether two convex outlines in (a, b) miss each other (touching counts as missing)."""
+    for poly in (p, q):
+        for i in range(len(poly)):
+            (x0, y0), (x1, y1) = poly[i], poly[(i + 1) % len(poly)]
+            nx, ny = y1 - y0, x0 - x1
+            pa = [nx * x + ny * y for x, y in p]
+            qa = [nx * x + ny * y for x, y in q]
+            L = math.hypot(nx, ny)
+            if min(pa) >= max(qa) - 0.05 * L or min(qa) >= max(pa) - 0.05 * L:
+                return True
+    return False
 
 
-def house(a, b, ta, tb, side, k):
-    """A two-storey house fronting the street at (a, b): (ta, tb) the street's way, side which side it stands."""
+def house(a, b, ta, tb, side, W, h, k):
+    """A house in a terraced row, fronting the street at (a, b): (ta, tb) the street's way, side which
+    side it stands, W its frontage, h its height to the eaves above its highest corner."""
     na, nb = tb * side, -ta * side                                    # from the street to the house
-    W, D = 5.6, 8.0
+    D = 8.0
     ca, cb = a + na * (HALF + 0.4 + D / 2), b + nb * (HALF + 0.4 + D / 2)
-    cx, cy = P2(ca, cb)
-    if not free(cx, cy, 4.2) or street_d(ca, cb) < HALF + 0.3 + D / 2 - 0.6:
-        return False
     corners = [(ca + ta * u * W / 2 + na * v * D / 2, cb + tb * u * W / 2 + nb * v * D / 2) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for ca_, cb_ in corners + [(ca, cb)]:
+        if math.hypot(*P2(ca_, cb_)) > 40.0 or street_d(ca_, cb_) < HALF + 0.25:
+            return False
+        if RESERVED[0] < ca_ < RESERVED[1] and RESERVED[2] < cb_ < RESERVED[3]:
+            return False
+    if not all(separate(corners, f) for f in FOOTPRINTS):
+        return False
+    cx, cy = P2(ca, cb)
     zs = [H(*c) for c in corners]
     zf = H(a + na * (HALF + 0.4), b + nb * (HALF + 0.4))
-    top = max(zs) + 6.3
+    top = max(zs) + h
     poly = [P2(*c) for c in corners]
     area = sum(poly[i][0] * poly[(i + 1) % 4][1] - poly[(i + 1) % 4][0] * poly[i][1] for i in range(4))
     if area < 0:
         poly.reverse()
-    role = f'wall{k % len(COLOURS)}'
-    K.solid(role, poly, min(zs) - 0.6, top)
-    K.cornice('trim', poly, top - 0.35, out=0.25, h=0.4)
+    K.solid(f'wall{k % len(COLOURS)}', poly, min(zs) - 0.6, top)
+    K.cornice('trim', poly, top - 0.35, out=0.22, h=0.4)
     nx, ny = N2(-na, -nb)
-    K.side_prism('tile', cx, cy, *N2(na, nb), W + 0.7, [(-D / 2 - 0.6, top - 0.1), (D / 2 + 0.6, top - 0.1), (0.0, top + 2.3)])
+    K.side_prism('tile', cx, cy, *N2(na, nb), W + 0.02, [(-D / 2 - 0.6, top - 0.1), (D / 2 + 0.6, top - 0.1), (0.0, top + 2.2)])
     fa, fb = ca - na * D / 2, cb - nb * D / 2
-    for j, u in enumerate((-1.6, 0.0, 1.6)):
+    bays = (-1.6, 0.0, 1.6) if W >= 5.2 else (-1.1, 1.1)
+    for j, u in enumerate(bays):
         x, y = P2(fa + ta * u, fb + tb * u)
-        if j == 1:
+        if j == len(bays) // 2:
             K.window(x, y, zf, 1.1, 2.5, nx, ny, shape='rect', frame='trim', glass='door', sill=False, bars=False)
         else:
             K.window(x, y, zf + 0.9, 1.0, 1.6, nx, ny, shape='rect', frame='trim', glass='shut', sill=True, bars=False)
-        K.window(x, y, top - 2.9, 1.0, 1.9, nx, ny, shape='rect', frame='trim', glass='shut', sill=True, bars=False)
-    HOUSES.append((cx, cy, 4.2))
+        if top - zf > 5.6:
+            K.window(x, y, top - 2.9, 1.0, 1.9, nx, ny, shape='rect', frame='trim', glass='shut', sill=True, bars=False)
+    FOOTPRINTS.append(corners)
+    HOUSES.append((cx, cy, math.hypot(W, D) / 2))
     return True
 
 
-def line_points(line, step):
-    out = []
-    for (a0, b0), (a1, b1) in zip(line, line[1:]):
-        L = math.hypot(a1 - a0, b1 - b0)
-        n = max(1, int(L / step))
-        for k in range(n):
-            t = (k + 0.5) / n
-            out.append((a0 + (a1 - a0) * t, b0 + (b1 - b0) * t, (a1 - a0) / L, (b1 - b0) / L))
-    return out
-
-
-k = 0
-for line in (STREETS[2], STREETS[0], STREETS[1]):
-    for a, b, ta, tb in line_points(line, 6.3):
-        for side in (-1.0, 1.0):
-            if house(a, b, ta, tb, side, k):
-                k += 1
-
+WIDTHS = (4.6, 5.2, 5.8, 6.4)
+HEIGHTS = (4.4, 6.3, 6.9, 5.6, 7.4)
+k, last_h = 0, None
+for line in (STREETS[0], STREETS[1], STREETS[2]):
+    for side in (-1.0, 1.0):
+        for (a0, b0), (a1, b1) in zip(line, line[1:]):
+            L = math.hypot(a1 - a0, b1 - b0)
+            ta, tb = (a1 - a0) / L, (b1 - b0) / L
+            sp = 0.3
+            while sp < L - 2.0:
+                W = rng.choice(WIDTHS)
+                if sp + W > L + 0.6:
+                    break
+                h = rng.choice([v for v in HEIGHTS if v != last_h])
+                m = sp + W / 2
+                if house(a0 + ta * m, b0 + tb * m, ta, tb, side, W, h, k):
+                    k += 1
+                    last_h = h
+                sp += W
 # ------------------------------------------------------------------ palms and the yards' trees
 PALMS = [(-15.6, -2.0), (9.6, -2.0), (-15.6, 3.0), (9.6, 3.0), (-32.0, -26.0), (27.0, -27.0), (-6.0, -31.0), (8.0, -33.0), (-30.0, 4.0), (24.0, 2.0),
          (-36.0, -6.0), (33.0, -4.0)]
 for j, (a, b) in enumerate(PALMS):
     x, y = P2(a, b)
-    if on_square(a, b, 1.0) or (free(x, y, 1.2) and street_d(a, b) > HALF + 0.6):
+    if on_square(a, b, 1.0) or (all(math.hypot(x - hx, y - hy) > hr + 1.2 for hx, hy, hr in HOUSES) and street_d(a, b) > HALF + 0.6):
         K.palm(x, y, rng.uniform(9.0, 12.0), z=H(a, b), name=f'palm{j}')
 
 

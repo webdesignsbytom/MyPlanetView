@@ -61,7 +61,7 @@ def profile(f, top):
     """The height (m) across a shore: the seabed shelving up to the waterline, the land rising to its top."""
     if f > -0.25:
         return ZW - 0.4 + (top + 0.4) * smooth((f + 0.25) / 0.75)
-    return ZW - 0.4 - 1.0 * smooth((-0.25 - f) / 0.4)
+    return ZW - 0.4 - smooth((-0.25 - f) / 0.4)
 
 
 def landness(x, y):
