@@ -16,6 +16,8 @@ from parts import *
 from scenery import wood
 
 setup(top='paving')
+M['bjCobble'] = material('bjCobble', '#c9bda6', 0.9, vary='#b9ac93', vary_scale=40, bump=0.4, bump_scale=900)
+bpy.data.objects['turf'].data.materials[0] = M['bjCobble']   # hq.py paints the rim as the ground meeting it
 rng = random.Random(1505)
 PL = Plan(0.031, origin=(0.0, 4.0))
 S = PL.S
@@ -53,7 +55,7 @@ def line_z(u, hw, h, rise, over):
     return h - 0.1 + (rise + 0.3) * (1.0 - abs(u) / (hw + over))
 
 
-def burgher(xf, ya, yb, side, depth, h, wall, gable, roof, k):
+def burgher(xf, ya, yb, side, depth, h, wall, gable, roof, k, end=False):
     """A burgher house gable-on to the square, its front at x=xf (side +1: east of the square, facing
     west; -1: west of it, facing east), from ya to yb along the square."""
     nx = -float(side)
@@ -99,6 +101,14 @@ def burgher(xf, ya, yb, side, depth, h, wall, gable, roof, k):
     for u in ((-hw * 0.3, hw * 0.3) if hw > 3.2 else (0.0,)):
         K.window(gx, ym + u, h + 0.9, 0.8, 1.3, nx, 0.0, frame='trim', glass='glass', depth=0.2)
     K.window(gx, ym, h + rr * 0.55 + 0.6, 0.6, 0.9, nx, 0.0, frame='trim', glass='glass', sill=False, bars=False, depth=0.2)
+    for u in us:                                     # the back wall's windows
+        for z in (1.3, 5.0):
+            K.window(xb, ym + u, z, 0.9, 1.5, float(side), 0.0, frame='trim', glass='glass', depth=0.2)
+    K.window(xb, ym, h + 0.8, 0.7, 1.1, float(side), 0.0, frame='trim', glass='glass', depth=0.2)
+    if end:                                          # the side wall at the row's end
+        for t in (0.25, 0.5, 0.75):
+            for z in (1.3, 5.0):
+                K.window(xf + side * depth * t, ya, z, 0.9, 1.5, 0.0, -1.0, frame='trim', glass='glass', depth=0.2)
     if k % 2 == 0:
         cx = xf + side * depth * 0.7
         K.chimney(cx, ym + hw * 0.35, h + rr * 0.45, rr * 0.75, w=0.8, role='brick', cap='trim')
@@ -109,7 +119,7 @@ WIDTHS = [8.0, 7.0, 9.0, 7.5, 8.5, 7.0, 8.0, 9.0, 7.5]
 GABLES = ['step', 'tri', 'curve', 'tri', 'step', 'curve', 'tri', 'step', 'curve']
 ROOFS = ['tile', 'tile2', 'tile3']
 for side in (-1, 1):
-    y, k = -32.0, 0 if side > 0 else 4
+    y, k, first = -32.0, 0 if side > 0 else 4, True
     while y < 24.0:
         w = min(WIDTHS[k % len(WIDTHS)], 25.0 - y)
         if w < 5.0:
@@ -117,7 +127,8 @@ for side in (-1, 1):
         depth = 9.0 + (k % 3) * 0.6
         if PL.r(SQ * side + side * (depth + 0.4), y) < PL.reach - 1.0 and PL.r(SQ * side + side * (depth + 0.4), y + w) < PL.reach - 1.0:
             xf = side * (SQ + (0.12 if k % 2 else 0.0))
-            burgher(xf, y - 0.05, y + w + 0.05, side, depth, 7.6 + (k * 7 % 5) * 0.4, f'w{k % len(WALLS)}', GABLES[k % len(GABLES)], ROOFS[k % 3], k)
+            burgher(xf, y - 0.05, y + w + 0.05, side, depth, 7.6 + (k * 7 % 5) * 0.4, f'w{k % len(WALLS)}', GABLES[k % len(GABLES)], ROOFS[k % 3], k, first)
+            first = False
         y += w
         k += 1
 

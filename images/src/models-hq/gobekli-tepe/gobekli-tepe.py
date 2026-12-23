@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from hq import wood_material
 
-setup(top='sand')
+setup(base=False)
 rng = random.Random(9600)
 S = 0.042
 TURN = math.radians(-12.0)
@@ -138,8 +138,8 @@ def surface(x, y):
 
 
 def ground(xu, yu):
-    rim = smooth((PLINTH_R - math.hypot(xu, yu)) / 0.1)
-    return S * (BASE + surface(xu / S, yu / S)) * rim - 0.003 * (1.0 - rim)
+    """The hill's height over the base's top (ground_tile brings it down to the base's top inside the rim)."""
+    return S * (BASE + surface(xu / S, yu / S))
 
 
 def walk_d(x, y):
@@ -164,7 +164,20 @@ def pick(z, nz, x, y):
     return 0
 
 
-land = terrain('hill', ground, [M['gtGrass'], M['gtSoil'], M['gtStrata'], M['gtFloor'], M['gtOutcrop']], pick, rings=220, segs=660)
+land = ground_tile(ground, [M['gtGrass'], M['gtSoil'], M['gtStrata'], M['gtFloor'], M['gtOutcrop']], pick)    # the hill and the base one piece
+_bm = bmesh.new()
+_bm.from_mesh(land.data)
+from mathutils.bvhtree import BVHTree  # noqa: E402
+LAND = BVHTree.FromBMesh(_bm)
+_bm.free()
+
+
+def land_nat(x, y):
+    """The finished ground's height at (x, y), as nat() gives it (lower by the rim, where the tile comes down)."""
+    hit = LAND.ray_cast(Vector((x * S, y * S, 3.0)), Vector((0, 0, -1)), 5.0)
+    return nat(x, y) if hit[0] is None else (hit[0].z - G) / S - BASE
+
+
 BEFORE = set(bpy.data.objects)
 STONE, RELIEF, WALL, SAND = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
 
@@ -492,7 +505,7 @@ blob_cloud('ragsRed', M['ragRed'], RAGS_R, subdivisions=1)
 blob_cloud('ragsBlue', M['ragBlue'], RAGS_B, subdivisions=1)
 blob_cloud('ragsWhite', M['white'], RAGS_W, subdivisions=1)
 for k, (x, y, h) in enumerate(((31.0, -8.0, 4.0), (-30.0, 6.0, 3.8))):
-    tree(f'pistachio{k}', *xy(x, y), h=h * S, r=2.2 * S, mat='leafDark', z=Z(nat(x, y) - 0.2))
+    tree(f'pistachio{k}', *xy(x, y), h=h * S, r=2.2 * S, mat='leafDark', z=Z(land_nat(x, y) - 0.2))
 STONES = [((p.x, p.y, p.z + 0.1 * S), rng.uniform(0.35, 0.9) * S, 0.55)
           for p in scatter_on(land, 2500, (-1.5, 1.5, -1.5, 1.5), lambda p, m: m == 4 and p.length < 1.46, seed=3)]
 blob_cloud('limestones', M['gtOutcrop'], STONES, subdivisions=1)

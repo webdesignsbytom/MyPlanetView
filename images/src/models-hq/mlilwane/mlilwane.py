@@ -8,12 +8,14 @@
 # lyre horns and the rufous female, come out of the trees. At the front left is the rest camp: Swazi
 # beehive huts, their domes of thick grass thatch with low doorways, round a ring of fire stones, visitors
 # between them. A dirt trail winds up the valley from the front to the woods, mountain bikers riding it.
+# The ground, the woods and the tussocks are scenery.py's (Land, wood, grass_drifts), the rim at the turf top.
 # Run: blender -b --factory-startup -P mlilwane.py -- mlilwane-1024.png 1024 mlilwane.blend [samples]
 import os, sys, itertools
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
+from scenery import *
 from mathutils import noise
 
 setup(base=False)
@@ -44,35 +46,6 @@ def pool_water():
     return mat
 
 
-def grassland():
-    """The valley's grass: fresh green, in soft patches greener and paler."""
-    mat = material('mlGrass', '#86a94c', 0.95, bump=0.3, bump_scale=2.5 / S)
-    n, l = mat.node_tree.nodes, mat.node_tree.links
-    coord = n.new('ShaderNodeTexCoord').outputs['Object']
-    out = n.new('ShaderNodeRGB')
-    out.outputs[0].default_value = lin('#86a94c')
-    col = out.outputs[0]
-    for f, seed, a, b, hexcol in ((14.0, 0.0, 0.5, 0.62, '#77a046'), (9.0, 5.0, 0.52, 0.64, '#a3b45e')):
-        tex = n.new('ShaderNodeTexNoise')
-        tex.noise_dimensions = '4D'
-        tex.inputs['Scale'].default_value = 1.0 / (f * S)
-        tex.inputs['Detail'].default_value = 3.0
-        tex.inputs['W'].default_value = seed
-        l.new(coord, tex.inputs['Vector'])
-        span = n.new('ShaderNodeMapRange')
-        span.inputs['From Min'].default_value, span.inputs['From Max'].default_value = a, b
-        span.inputs['To Max'].default_value = 0.8
-        l.new(tex.outputs['Fac'], span.inputs['Value'])
-        mix = n.new('ShaderNodeMix')
-        mix.data_type = 'RGBA'
-        l.new(span.outputs['Result'], mix.inputs[0])
-        l.new(col, mix.inputs[6])
-        mix.inputs[7].default_value = lin(hexcol)
-        col = mix.outputs[2]
-    l.new(col, n['Principled BSDF'].inputs['Base Color'])
-    return mat
-
-
 def creased(mat, depth):
     """Darken a material down in its creases and hollows (ambient occlusion within `depth` metres)."""
     n, l = mat.node_tree.nodes, mat.node_tree.links
@@ -94,20 +67,12 @@ def creased(mat, depth):
 
 
 M['mlWater'] = pool_water()
-M['mlGrass'] = grassland()
 M['mlGranite'] = creased(material('mlGranite', '#9b968d', 0.85, vary='#8a867e', vary_scale=0.12 / S, bump=0.25, bump_scale=1.0 / S), 2.0)
 M['mlLichen'] = material('mlLichen', '#a7a28f', 0.9)
 M['mlFloor'] = material('mlFloor', '#4d6a2f', 0.95, vary='#587536', vary_scale=0.4 / S)
 M['mlMud'] = creased(material('mlMud', '#6e5a43', 0.55, vary='#7a6449', vary_scale=0.3 / S, coat=0.2), 0.8)
 M['mlBed'] = material('mlBed', '#4d4636', 0.9)
 M['mlPath'] = material('mlPath', '#a48a66', 0.95, vary='#97805e', vary_scale=0.3 / S)
-M['mlTuft'] = material('mlTuft', '#7f9c45', 0.95)
-M['mlTuftDry'] = material('mlTuftDry', '#a9a458', 0.95)
-M['mlCrownA'] = material('mlCrownA', '#3f6a2c', 0.85)
-M['mlCrownB'] = material('mlCrownB', '#4d7832', 0.85)
-M['mlCrownC'] = material('mlCrownC', '#5a8338', 0.85)
-M['mlCrownDark'] = material('mlCrownDark', '#335a29', 0.85)
-M['mlBark'] = material('mlBark', '#5e5143', 0.9)
 M['mlThatch'] = material('mlThatch', '#b59a5a', 0.95, vary='#a68b50', vary_scale=0.4 / S, bump=0.5, bump_scale=4.0 / S)
 M['mlDoor'] = material('mlDoor', '#2f2822', 0.9)
 M['mlStone'] = material('mlStone', '#8c877d', 0.85)
@@ -147,7 +112,7 @@ def pool_rho(X, Y):
 
 
 def valley(X, Y):
-    return 0.6 + 0.03 * (Y + 33.0) + 0.25 * noise.noise((X / 11.0, Y / 11.0, 2.0)) + 0.06 * noise.noise((X / 2.5, Y / 2.5, 3.0))
+    return 0.4 + 0.02 * (Y + 33.0) + 0.25 * noise.noise((X / 11.0, Y / 11.0, 2.0)) + 0.06 * noise.noise((X / 2.5, Y / 2.5, 3.0))
 
 
 W = valley(QX, QY) - 0.4                                          # the pool's surface
@@ -158,7 +123,7 @@ def H(X, Y):
     rock = DH * sst(1.0, 0.12, rho) + 0.35 * noise.noise((X / 4.0, Y / 4.0, 9.0)) * sst(1.0, 0.7, rho)   # the bare dome, swelling smoothly
     skirt = 2.2 * sst(1.45, 0.9, rho)                             # the wooded slopes round its foot
     dig = 1.6 * sst(1.15, 0.55, pool_rho(X, Y))
-    return valley(X, Y) + rock + skirt - dig
+    return (valley(X, Y) + rock + skirt - dig) * sst(PL.reach - 0.3, PL.reach - 7.0, PL.r(X, Y))   # down to the turf top at the rim
 
 
 def plan_of(x, y):
@@ -192,31 +157,41 @@ def trail_d(X, Y):
 
 
 CAMP = (-15.0, -9.0)                                              # the rest camp's fire ring
+ZEBRA = ((-1.0, -8.0, 2.8, 1.0), (2.5, -10.0, 2.4, 0.0), (5.0, -7.5, 3.1, 1.0), (1.0, -12.5, 2.0, 1.0), (6.5, -11.5, 2.7, 0.0))
+HOGS = (((7.5, -3.0), 1.0), ((5.6, -2.2), 0.5), ((6.0, -4.0), 0.48))   # a warthog sow and her piglets trotting to the pool
+BLESBOK = ((15.0, -13.0, 2.5, 1.0), (18.0, -15.0, 2.9, 0.0), (16.5, -17.5, 2.2, 1.0), (19.5, -11.5, 3.3, 1.0))
+NYALA = ((19.5, 5.5), (21.5, 7.0))
+HERD = [(x, y) for x, y, _, _ in ZEBRA + BLESBOK] + [spot for spot, _ in HOGS] + list(NYALA)
 
 
-def pick(z, nz, x, y):
-    X, Y = plan_of(x, y)
-    Z = z / S
-    rho = dome_rho(X, Y)
-    if rho < 0.9 + 0.05 * noise.noise((X / 3.0, Y / 3.0, 4.0)):
-        if noise.noise((X / 2.0, Y / 2.0, 5.0)) > 0.35:
-            return 1
-        return 0
-    q = pool_rho(X, Y)
-    if Z < W + 0.02:
-        return 4
-    if q < 1.2 and Y < QY - 2.0:                                  # the hippos' muddy beach on the near side
-        return 3
-    if trail_d(X, Y) < 0.75 or math.hypot(X - CAMP[0], Y - CAMP[1]) < 3.2:
-        return 5
-    if rho < 1.4 + 0.08 * noise.noise((X / 4.0, Y / 4.0, 6.0)):
-        return 2
-    return 6
+class Valley(Land):
+    """scenery.py's ground under the valley: Nyonyane's granite and lichen, the woodland floor round its
+    foot, the pool's bed and its muddy beach, the trail and the camp; scenery's grass elsewhere and at
+    the rim."""
+
+    def pick(self, z, nzv, x, y):
+        if math.hypot(x, y) > PLINTH_R - 0.05:
+            return Land.pick(self, z, nzv, x, y)
+        X, Y = plan_of(x, y)
+        rho = dome_rho(X, Y)
+        if rho < 0.9 + 0.05 * noise.noise((X / 3.0, Y / 3.0, 4.0)):
+            if noise.noise((X / 2.0, Y / 2.0, 5.0)) > 0.35:
+                return LICHEN
+            return GRANITE
+        if z / S < W + 0.02:
+            return BED
+        if pool_rho(X, Y) < 1.2 and Y < QY - 2.0:                  # the hippos' muddy beach on the near side
+            return MUD
+        if trail_d(X, Y) < 0.75 or math.hypot(X - CAMP[0], Y - CAMP[1]) < 3.2:
+            return PATH
+        if rho < 1.4 + 0.08 * noise.noise((X / 4.0, Y / 4.0, 6.0)):
+            return FLOOR
+        return Land.pick(self, z, nzv, x, y)
 
 
-ground = ground_tile(lambda x, y: H(*plan_of(x, y)) * S,
-                     [M['mlGranite'], M['mlLichen'], M['mlFloor'], M['mlMud'], M['mlBed'], M['mlPath'], M['mlGrass']],
-                     pick, rings=330, segs=1050)
+land = Valley(base=lambda x, y: H(*plan_of(x, y)) * S, grass=('#86a94c', '#7ba046'))
+GRANITE, LICHEN, FLOOR, MUD, BED, PATH = [land.mat(M[k]) for k in ('mlGranite', 'mlLichen', 'mlFloor', 'mlMud', 'mlBed', 'mlPath')]
+ground = land.build()
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 
@@ -436,39 +411,31 @@ def boulder(bm, x0, y0, z0, rx, ry, rz, seed):
         v.co = m @ Vector((c.x * k, c.y * k, c.z * k))
 
 
-CROWNS = {}
+# ------------------------------------------------------------------ the woods round Nyonyane's foot, a few trees out on the grass (scenery.py's)
+def skirt(x, y):
+    """scenery's wood mask for the woodland round Nyonyane's foot: above 0 between its rock and the grass."""
+    rho = dome_rho(*plan_of(x, y))
+    return min(rho - 0.9, 1.42 - rho) / 0.2
 
 
-def tree(X, Y, h, r, mat, seed):
-    """A round-crowned tree: a short trunk under a crown of soft overlapping masses."""
-    tr = random.Random(seed)
-    z0 = H(X, Y)
-    limb(part(M['mlBark']), (X, Y, z0 - 0.2), (X, Y, z0 + 0.6 * h), 0.09 * r + 0.08, 0.14, 8)
-    blobs = CROWNS.setdefault(mat, [])
-    blobs.append((PL.p(X, Y, z0 + h), 0.8 * r * S, 0.8))
-    for k in range(4):
-        b = 2 * math.pi * k / 4 + tr.uniform(-0.4, 0.4)
-        dd = r * tr.uniform(0.35, 0.5)
-        blobs.append((PL.p(X + dd * math.cos(b), Y + dd * math.sin(b), z0 + h - 0.15 * r + tr.uniform(-0.2, 0.2)), r * tr.uniform(0.55, 0.65) * S, 0.8))
+def keep_off(x, y, r):
+    """No tree or tussock on the trail, in the pool, in the camp or on an animal."""
+    X, Y = plan_of(x, y)
+    m = r / S
+    return trail_d(X, Y) < 1.4 + m or pool_rho(X, Y) < 1.3 or math.hypot(X - CAMP[0], Y - CAMP[1]) < 8.0 + m \
+        or any(math.hypot(X - ax, Y - ay) < 2.0 + m for ax, ay in HERD)
 
 
-# ------------------------------------------------------------------ the woods round Nyonyane's foot, a few trees out on the grass
-spots = []
-for _ in range(40000):
-    X, Y = rng.uniform(-30.0, 30.0), rng.uniform(-6.0, 33.0)
-    rho = dome_rho(X, Y)
-    r = rng.uniform(1.5, 2.4)
-    if len(spots) < 150 and 0.86 < rho < 1.42 and PL.r(X, Y) < PL.reach - 1.2 * r - 0.3 and trail_d(X, Y) > 1.4 + r \
-            and all(math.hypot(X - sx, Y - sy) > 0.8 * (r + sr) for sx, sy, sr in spots):
-        spots.append((X, Y, r))
-for k, (X, Y, r) in enumerate(spots):
-    mat = rng.choice((M['mlCrownA'], M['mlCrownB'], M['mlCrownA'], M['mlCrownDark']))
-    tree(X, Y, 1.4 * r + rng.uniform(1.0, 2.5), r, mat, 200 + k)
-LONE = ((-24.0, -2.0, 2.8), (4.5, -25.0, 2.6), (22.0, -6.0, 2.7), (-6.0, -12.5, 2.3), (20.0, 12.0, 2.6), (-20.5, -18.0, 3.0))
-for k, (X, Y, r) in enumerate(LONE):
-    tree(X, Y, 1.6 * r + 2.5, r, M['mlCrownC'], 90 + k)
-for mat, blobs in CROWNS.items():
-    blob_cloud(f'crowns{mat.name}', mat, blobs, subdivisions=3)
+def open_grass(x, y):
+    """scenery's grass mask: the valley floor out from the woods."""
+    return (dome_rho(*plan_of(x, y)) - 1.5) / 0.6
+
+
+wood(land, skirt, kind='broadleaf', size=0.085, density=1.5, cap=220, seed=41, colours=('#3f6a2c', '#4d7832', '#335a29'), avoid=keep_off)
+LONE = ((-24.0, -2.0), (4.5, -25.0), (22.0, -6.0), (-6.0, -14.5), (21.0, 13.0), (-21.5, -19.0))
+for k, (X, Y) in enumerate(LONE):
+    wood(land, (X * S, Y * S, 4.5 * S), kind='broadleaf', size=0.075, cap=3, seed=50 + k, colours=('#4d7832', '#5a8338', '#3f6a2c'),
+         edge=0.0, gaps=0.0, avoid=keep_off)
 for k in range(7):                                                # granite boulders shed from the dome at its foot
     b = rng.uniform(-2.6, -0.5)
     X, Y = DX + DRX * math.cos(b), DY + DRY * math.sin(b)
@@ -498,21 +465,8 @@ for k in range(9):                                                # the fire rin
     boulder(part(M['mlStone']), CAMP[0] + 0.85 * math.cos(b), CAMP[1] + 0.85 * math.sin(b), H(*CAMP) + 0.02, 0.24, 0.2, 0.16, 50.0 + k)
 limb(part(M['mlLog']), (CAMP[0] - 0.6, CAMP[1] - 0.2, H(*CAMP) + 0.12), (CAMP[0] + 0.6, CAMP[1] + 0.25, H(*CAMP) + 0.12), 0.12, 0.11, 10)
 
-# ------------------------------------------------------------------ the grass in tussocks
-made = 0
-for _ in range(14000):
-    X, Y = rng.uniform(-33.0, 33.0), rng.uniform(-33.0, 33.0)
-    if made < 420 and noise.noise((X / 6.0, Y / 6.0, 8.0)) > -0.05 and PL.r(X, Y) < PL.reach - 0.8 and dome_rho(X, Y) > 1.5 \
-            and pool_rho(X, Y) > 1.3 and trail_d(X, Y) > 1.5 and math.hypot(X - CAMP[0], Y - CAMP[1]) > 9.0:
-        mat = M['mlTuft']
-        if noise.noise((X / 12.0, Y / 12.0, 7.0)) > 0.25:
-            mat = M['mlTuftDry']
-        z0, h = H(X, Y), rng.uniform(0.7, 1.0)
-        for k in range(7):                                         # a tussock: its blades leaning out
-            b = 2 * math.pi * k / 7 + rng.uniform(-0.4, 0.4)
-            lean = rng.uniform(0.15, 0.35) * h
-            limb(part(mat), (X, Y, z0 - 0.02), (X + lean * math.cos(b), Y + lean * math.sin(b), z0 + h * rng.uniform(0.7, 1.0)), 0.07, 0.008, 4)
-        made += 1
+# ------------------------------------------------------------------ the grass in tussocks (scenery.py's drifts)
+grass_drifts(land, open_grass, size=0.035, cap=380, seed=43, colours=('#7f9c45', '#a9a458', '#8f9f4a'), avoid=keep_off)
 
 
 # ------------------------------------------------------------------ the mountain bikers on the trail
@@ -539,14 +493,14 @@ for k, mat in ((40, M['mlBikeA']), (44, M['mlBikeB']), (62, M['mlBikeC'])):   # 
     riders.append(bike(x0, y0, math.atan2(y1 - y0, x1 - x0), mat))
 
 # ------------------------------------------------------------------ the animals
-for x, y, a, g in ((-1.0, -8.0, 2.8, 1.0), (2.5, -10.0, 2.4, 0.0), (5.0, -7.5, 3.1, 1.0), (1.0, -12.5, 2.0, 1.0), (6.5, -11.5, 2.7, 0.0)):
+for x, y, a, g in ZEBRA:
     zebra(x, y, a, g)
-for (x, y), s in (((7.5, -3.0), 1.0), ((5.6, -2.2), 0.5), ((6.0, -4.0), 0.48)):   # a warthog sow and her piglets trotting to the pool
+for (x, y), s in HOGS:
     warthog(x, y, 0.3, s)
-for x, y, a, g in ((15.0, -13.0, 2.5, 1.0), (18.0, -15.0, 2.9, 0.0), (16.5, -17.5, 2.2, 1.0), (19.5, -11.5, 3.3, 1.0)):
+for x, y, a, g in BLESBOK:
     blesbok(x, y, a, g)
-nyala_bull(19.5, 5.5, -2.2)
-nyala_ewe(21.5, 7.0, -2.5)
+nyala_bull(*NYALA[0], -2.2)
+nyala_ewe(*NYALA[1], -2.5)
 hippo(QX + 1.0, QY + 1.0, W, 2.8)
 hippo(QX - 2.5, QY - 0.5, W, 0.4)
 visitors = [(CAMP[0] - 1.6, CAMP[1] - 1.6, H(CAMP[0] - 1.6, CAMP[1] - 1.6)), (CAMP[0] + 1.7, CAMP[1] - 1.2, H(CAMP[0] + 1.7, CAMP[1] - 1.2)),

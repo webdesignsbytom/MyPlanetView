@@ -16,13 +16,14 @@ from scenery import *
 from mathutils import Quaternion
 
 setup(base=False)
-PL = Plan(0.04, origin=(0.0, 0.0))
+BEFORE = set(bpy.data.objects)
+PL = Plan(0.065, origin=(0.0, 0.0))
 S = PL.S
 rng = random.Random(1075)
 LEVEL = -0.025                                      # the river's surface, tile units above G
 ZW = LEVEL / S                                      # the same in metres
 RIM = PLINTH_R - 0.05                               # the track shows inside this; the meadow's grass outside it
-TRACK_LINE = [(-1.56, -0.3), (-1.0, -0.56), (-0.3, -0.7), (0.4, -0.78), (0.95, -0.95), (1.2, -1.0)]   # tile units
+TRACK_LINE = [(-1.56, -0.45), (-1.0, -0.78), (-0.35, -0.92), (0.45, -0.86), (1.05, -0.66), (1.5, -0.3)]   # tile units
 
 
 def smooth(t):
@@ -68,7 +69,7 @@ class Track:
 # ------------------------------------------------------------------ the ground: the grassland, the track, the Rapti
 land = Land(grass=('#6b9b3f', '#75a547'))
 land.add(Track(land, TRACK_LINE, 0.045))
-riv = meander_river(land, [(1.7, 0.14), (0.75, 0.05), (-0.25, -0.1), (-1.7, -0.04)], width=0.32, level=LEVEL, wiggle=0.55, seed=11,
+riv = meander_river(land, [(1.7, 0.42), (0.6, 0.3), (-0.5, 0.36), (-1.7, 0.2)], width=0.36, level=LEVEL, wiggle=0.45, seed=11,
                     bar='sand', reeds=110, riffles=1, colour='#5e8a72')
 land.build()
 K = Kit(PL)
@@ -80,11 +81,11 @@ def gz(x, y, r=0.0):
 
 
 def dry(tx, ty, r):
-    """A tile point moved towards the front until a footprint of radius r (tile units) is clear of the river."""
-    for k in range(60):
-        if land.clear(tx, ty - 0.02 * k, r):
+    """A tile point moved towards the front until a footprint of radius r (tile units) stands on dry ground."""
+    for k in range(30):
+        if land.ground(tx, ty - 0.02 * k, r) > LEVEL + 0.012:
             return tx, ty - 0.02 * k
-    return tx, ty - 1.2
+    return tx, ty - 0.6
 
 
 def in_river(tx, ty, side):
@@ -205,26 +206,26 @@ def chital(x0, y0, a, s, graze):
 
 
 # ------------------------------------------------------------------ the layout, tile units: kept clear before the wood and the grass
-TOWER = dry(-0.95, -0.3, 0.14)
-RHINO_AT = dry(0.3, -0.28, 0.17)
-CALF_AT = (RHINO_AT[0] + 0.19, RHINO_AT[1] - 0.09)
-HOWDAH = dry(-0.45, -0.36, 0.17)
-JEEP_AT = (0.12, -0.735)
-HERD = [(-0.2 + 0.16 * math.cos(2.4 * k) + rng.uniform(-0.04, 0.04), -1.0 + 0.09 * math.sin(2.4 * k) + rng.uniform(-0.03, 0.03)) for k in range(6)]
-for (tx, ty), tr in [(TOWER, 0.14), (RHINO_AT, 0.17), (CALF_AT, 0.1), (HOWDAH, 0.17), (JEEP_AT, 0.12)] + [(h, 0.05) for h in HERD]:
+TOWER = dry(-0.98, -0.5, 0.2)
+RHINO_AT = dry(0.12, -0.32, 0.26)
+CALF_AT = (RHINO_AT[0] + 0.3, RHINO_AT[1] - 0.12)
+HOWDAH = dry(-0.5, -0.02, 0.26)
+JEEP_AT = (0.75, -0.8)
+HERD = [(0.95 + 0.2 * math.cos(2.4 * k) + rng.uniform(-0.04, 0.04), -0.1 + 0.12 * math.sin(2.4 * k) + rng.uniform(-0.03, 0.03)) for k in range(6)]
+for (tx, ty), tr in [(TOWER, 0.24), (RHINO_AT, 0.3), (CALF_AT, 0.16), (HOWDAH, 0.3), (JEEP_AT, 0.2)] + [(h, 0.07) for h in HERD]:
     land.occupy(tx, ty, tr)
 
 # ------------------------------------------------------------------ the sal forest across the river, clumps on the near bank, the elephant grass
 
 
 def far_bank(x, y):
-    return (y - 0.36 - 0.12 * math.sin(1.7 * x + 0.6)) / 0.5
+    return (y - 0.7 - 0.1 * math.sin(1.7 * x + 0.6)) / 0.4
 
 
-wood(land, far_bank, kind='broadleaf', size=0.085, cap=240, seed=12, density=1.1, gaps=0.15)
-wood(land, (-1.0, -0.92, 0.3), kind='broadleaf', size=0.07, cap=36, seed=13)
-wood(land, (1.02, -0.5, 0.26), kind='broadleaf', size=0.065, cap=28, seed=14)
-grass_drifts(land, lambda x, y: (0.1 - y) / 0.4, size=0.06, cap=420, seed=15, colours=('#9ea64e', '#b5ad5c', '#86a148'))
+wood(land, far_bank, kind='broadleaf', size=0.16, cap=130, seed=12, density=1.1, gaps=0.15)
+wood(land, (-1.25, 0.0, 0.24), kind='broadleaf', size=0.12, cap=14, seed=13)
+wood(land, (1.25, -0.62, 0.2), kind='broadleaf', size=0.11, cap=10, seed=14)
+grass_drifts(land, lambda x, y: (0.6 - y) / 0.4, size=0.1, cap=360, seed=15, colours=('#9ea64e', '#b5ad5c', '#86a148'))
 
 # ------------------------------------------------------------------ the animals
 SPOTS = []
@@ -232,16 +233,16 @@ RX, RY = RHINO_AT[0] / S, RHINO_AT[1] / S
 rhino(RX, RY, math.radians(205.0), 1.6, gz(RX, RY, 2.0), graze=1.0)
 CX, CY = CALF_AT[0] / S, CALF_AT[1] / S
 rhino(CX, CY, math.radians(220.0), 0.95, gz(CX, CY, 1.2), graze=0.3)
-wx, wy, wa = in_river(0.95, 0.12, 1)
+wx, wy, wa = in_river(1.0, 0.4, 1)
 rhino(wx / S, wy / S, wa + math.pi, 1.6, ZW - 1.45)
 
-bx, by, ba = in_river(0.0, -0.08, -1)
+bx, by, ba = in_river(0.35, 0.3, -1)
 BX, BY = bx / S, by / S
 bz = gz(BX, BY, 1.5)
 elephant(BX, BY, ba + math.radians(160.0), 1.4, bz, trunk_up=True)
 SPOTS.append(local(BX, BY, ba + math.radians(160.0), 0.1 * 1.4, 0.0) + (bz + 2.95 * 1.4 - 0.1,))
 
-HX, HY, HA = HOWDAH[0] / S, HOWDAH[1] / S, math.radians(25.0)
+HX, HY, HA = HOWDAH[0] / S, HOWDAH[1] / S, math.radians(10.0)
 hz = gz(HX, HY, 3.0)
 elephant(HX, HY, HA, 1.4, hz)
 FLOOR = hz + 2.95 * 1.4
@@ -281,7 +282,7 @@ def dugout(X, Y, a):
     return [spot(-2.85, -0.34), spot(-1.1, -0.5), spot(0.1, -0.5), spot(1.3, -0.5)]
 
 
-kx, ky, ka = in_river(-0.85, -0.05, 0)
+kx, ky, ka = in_river(-0.75, 0.3, 0)
 SPOTS += dugout(kx / S, ky / S, ka)
 
 
@@ -348,12 +349,12 @@ def jeep(X, Y, a):
 
 
 JX, JY = JEEP_AT[0] / S, JEEP_AT[1] / S
-JA = math.atan2(TRACK_LINE[3][1] - TRACK_LINE[2][1], TRACK_LINE[3][0] - TRACK_LINE[2][0])
+JA = math.atan2(TRACK_LINE[4][1] - TRACK_LINE[3][1], TRACK_LINE[4][0] - TRACK_LINE[3][0])
 floor = jeep(JX, JY, JA)
 SPOTS += [local(JX, JY, JA, 0.3, 0.42) + (floor - 0.45,), local(JX, JY, JA, -0.9, -0.42) + (floor,), local(JX, JY, JA, -1.5, 0.4) + (floor,),
           local(JX, JY, JA, -1.1, 0.05) + (floor,)]
 for k in range(4):
-    x, y = local(JX, JY, JA, -7.5 - 1.6 * k, 0.5 * (k % 2) - 0.25)
+    x, y = local(JX, JY, JA, -6.0 - 1.6 * k, 0.5 * (k % 2) - 0.25)
     SPOTS.append((x, y, gz(x, y)))
 K.people(SPOTS, PL.people_scale(1.5), seed=1075)
 
@@ -371,5 +372,9 @@ for mat_, els in BODIES.items():
     bpy.context.collection.objects.link(bpy.data.objects.new(f'{mat_.name}Body', mb))
 for mat_, bm_ in SHAPES.items():
     finish(f'{mat_.name}Shape', bm_, mat_, smooth_all=True)
+
+R_TURN = Matrix.Rotation(math.radians(-32.0), 4, 'Z')   # the near bank and its rhinos to the camera
+for ob in set(bpy.data.objects) - BEFORE:
+    ob.matrix_world = R_TURN @ ob.matrix_world
 
 render('chitwan-national-park')

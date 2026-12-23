@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
 from scenery import *
+import hq
 from mathutils import noise
 
 setup(base=False)
@@ -363,7 +364,7 @@ def sea():
         for k in range(ns):
             bm.faces.new((a[k], b[k], b[(k + 1) % ns], a[(k + 1) % ns]))
     edge = rings[-1]
-    foot = [bm.verts.new(PL.p(out[k] * math.cos(2 * math.pi * k / ns), out[k] * math.sin(2 * math.pi * k / ns), -TURF / S)) for k in range(ns)]   # down to the wood: the band the wood's height
+    foot = [bm.verts.new(PL.p(out[k] * math.cos(2 * math.pi * k / ns), out[k] * math.sin(2 * math.pi * k / ns), -hq.TURF / S)) for k in range(ns)]   # down to the wood: the band the wood's height
     for k in range(ns):
         bm.faces.new((edge[k], foot[k], foot[(k + 1) % ns], edge[(k + 1) % ns])).material_index = 1
     bm.faces.new(list(reversed(foot))).material_index = 1

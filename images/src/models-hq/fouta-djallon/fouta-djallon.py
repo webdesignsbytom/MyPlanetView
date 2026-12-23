@@ -62,7 +62,9 @@ class Brook:
         return z - 0.032 * (1.0 - sst(0.014, 0.055, self.dist(x, y))) * (1.0 - sst(1.12, 1.26, math.hypot(x, y)))
 
     def pick(self, z, nzv, x, y):
-        return self.i_bed if self.dist(x, y) < 0.03 and math.hypot(x, y) < 1.2 else None
+        if self.dist(x, y) < 0.03 and math.hypot(x, y) < 1.2:
+            return self.i_bed
+        return None
 
     def clear(self, x, y, r):
         return self.dist(x, y) > 0.06 + r
@@ -108,7 +110,9 @@ class Pool:
         return min(z, LEVEL + (z - LEVEL) * sst(1.0, 1.7, q))
 
     def pick(self, z, nzv, x, y):
-        return self.i_bed if self.q(x, y) < 1.05 and z < LEVEL + 0.001 else None
+        if self.q(x, y) < 1.05 and z < LEVEL + 0.001:
+            return self.i_bed
+        return None
 
     def clear(self, x, y, r):
         return self.q(x, y) > 1.35 + r / self.ry
@@ -144,7 +148,9 @@ class Yard:
         return z
 
     def pick(self, z, nzv, x, y):
-        return self.i_yard if self.q(x, y) < 0.86 else None
+        if self.q(x, y) < 0.86:
+            return self.i_yard
+        return None
 
     def clear(self, x, y, r):
         return self.q(x, y) > 1.1 + r / self.r

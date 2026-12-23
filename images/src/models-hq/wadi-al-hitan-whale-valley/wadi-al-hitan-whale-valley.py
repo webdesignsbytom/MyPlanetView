@@ -5,7 +5,7 @@
 # teeth, the little front flippers; a ring of stones marks it off and a wooden sign stands by it, visitors
 # and their guide on the path of lined stones that leads to it from the museum. A second skeleton, half
 # buried, lies to the front left. Round them the wind has carved the soft pale rock: mushroom rocks with
-# dark hard caps on narrowing stems, whale-backed ridges lying with the wind at the back left, and at the
+# dark hard caps on narrowing stems, conical buttes under dark caps at the back left, and at the
 # back right a flat-topped hill under its dark caprock, its sides gullied, scree at its foot. At the right
 # the museum, its domes and vaults of mud plaster half sunk in the sand. Sand ripples everywhere, dark
 # stones broken from the caps scattered over it. The scale is shrunk for the rock, the skeletons at real
@@ -21,12 +21,12 @@ import numpy as np
 
 setup(base=False)
 rng = random.Random(501833)
-PL = Plan(0.045, origin=(0.0, 0.0))
+PL = Plan(0.06, origin=(0.0, 0.0))
 S = PL.S
 
 # ------------------------------------------------------------------ the plan: the desert's heights in metres
 STEP = 0.1
-AXIS = np.arange(-34.0, 34.0 + STEP / 2, STEP)
+AXIS = np.arange(-26.0, 26.0 + STEP / 2, STEP)
 GX, GY = np.meshgrid(AXIS, AXIS)
 
 
@@ -58,7 +58,7 @@ def sample(grid, X, Y):
 
 SAND_H = 0.35 + 0.7 * (field(5.0, 1) - 0.5) + 0.25 * (field(1.6, 2) - 0.5)      # low drifts of sand
 # the flat-topped hill at the back right: steep gullied sides under a dark caprock, scree at its foot
-MX, MY, MR, MH = 13.0, 17.0, 8.0, 9.0
+MX, MY, MR, MH = 8.0, 10.5, 5.5, 8.0
 ANG = np.arctan2(GY - MY, GX - MX)
 GULLY = np.zeros(GX.shape)
 for k, (f, a) in enumerate(((5, 0.9), (8, 0.55), (13, 0.35))):
@@ -66,24 +66,35 @@ for k, (f, a) in enumerate(((5, 0.9), (8, 0.55), (13, 0.35))):
 MD = np.hypot((GX - MX) / 1.15, GY - MY) + 0.55 * GULLY + 1.6 * (field(2.0, 3) - 0.5)
 MESA = MH * sstep(MR + 2.2, MR - 0.4, MD) + 0.25 * (field(1.5, 4) - 0.5) * (MD < MR)
 TALUS = 1.8 * sstep(MR + 7.5, MR + 1.5, MD) ** 1.4
-# the whale-backed ridges lying with the wind at the back left: blunt and high to the wind, tapering away
-YARD = np.zeros(GX.shape)
-for cx, cy, L, W, H, a in ((-14.0, 18.0, 13.0, 3.6, 6.0, -0.9), (-22.5, 7.0, 9.0, 2.8, 4.5, -0.8), (-4.0, 25.0, 8.0, 2.6, 4.0, -1.0)):
-    ca, sa = math.cos(a), math.sin(a)
-    u = (GX - cx) * ca + (GY - cy) * sa          # along the wind, the blunt head at u = -L/2
-    v = -(GX - cx) * sa + (GY - cy) * ca
-    t = np.clip((u + L / 2) / L, 0.0, 1.0)
-    w = W * (1.0 - 0.75 * t) * (np.abs(u) < L / 2 + 0.5)
-    prof = np.clip(1.0 - (v / np.maximum(w, 0.05)) ** 2, 0.0, 1.0) ** 0.55
-    along = sstep(-L / 2 - 0.3, -L / 2 + 1.6, u) * (1.0 - sstep(L / 2 - 3.5, L / 2 + 0.3, u) * 0.9) * (1.0 - 0.45 * t)
-    YARD = np.maximum(YARD, H * prof * along + 0.3 * (field(0.9, 5) - 0.5) * (prof > 0.1))
-HEIGHT = np.maximum(SAND_H, np.maximum(MESA, np.maximum(TALUS + SAND_H, YARD + SAND_H * 0.5)))
-CAP_Z = MH - 1.6
-RIP = field(0.7, 6)
+# the conical buttes at the back left: a talus skirt, gullied cliffs, a dark caprock on the flat top
+BUTTE = np.zeros(GX.shape)
+BTAL = np.zeros(GX.shape)
+CAPZ = np.where((MESA > 0.5) & (MD < MR + 1.2), MH - 1.6, 1e9)
+for k, (cx, cy, R, H) in enumerate(((-10.5, 10.0, 3.4, 6.5), (-16.0, 1.5, 2.6, 5.0), (-2.0, 16.5, 2.4, 4.2))):
+    ang = np.arctan2(GY - cy, GX - cx)
+    g = 0.8 * np.sin(5 * ang + k) + 0.5 * np.sin(9 * ang + 2 * k) + 0.3 * np.sin(14 * ang + 3 * k)
+    d = np.hypot(GX - cx, GY - cy) + 0.12 * R * g + 0.8 * (field(1.5, 20 + k) - 0.5)
+    body = H * (0.22 * sstep(1.75 * R, 0.95 * R, d) + 0.78 * sstep(0.98 * R, 0.6 * R, d)) + 0.2 * (field(1.2, 30 + k) - 0.5) * (d < 0.6 * R)
+    BUTTE = np.maximum(BUTTE, body)
+    BTAL = np.maximum(BTAL, sstep(1.9 * R, 1.0 * R, d))
+    CAPZ = np.where(d < 1.0 * R, np.minimum(CAPZ, H - 1.0), CAPZ)
+HEIGHT = np.maximum(SAND_H, np.maximum(MESA, np.maximum(TALUS + SAND_H, BUTTE + SAND_H * 0.5)))
+SKIRT = np.maximum(TALUS / 1.8, BTAL)
+
+
+def raw_ground(X, Y):
+    return float(sample(HEIGHT, X, Y))
 
 
 def ground(X, Y):
-    return float(sample(HEIGHT, X, Y))
+    """The ground's height as the tile lays it: hq.py's ground_tile brings ground above G down to G over a
+    band inside the rim (the side band the wood's height), so whatever stands near the rim sits on it."""
+    h = raw_ground(X, Y)
+    if h <= 0.0:
+        return h
+    band = min(max(1.2 * h * S, 0.04), 0.3)
+    t = min(1.0, max(0.0, (PLINTH_R - 0.01 - PL.r(X, Y) * S) / band))
+    return h * t * t * (3.0 - 2.0 * t)
 
 
 def plan_of(x, y):
@@ -160,16 +171,16 @@ def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
     j, i = at(X, Y)
     h = z / S
-    if MESA[j, i] > 0.5 and h > CAP_Z and MD[j, i] < MR + 1.2:
+    if h > CAPZ[j, i]:
         return 2
     if nz < 0.78:
         return 1
-    if TALUS[j, i] > 0.3 and MD[j, i] > MR - 0.5:
+    if SKIRT[j, i] > 0.3 and nz < 0.95:
         return 3
     return 0
 
 
-land = ground_tile(lambda x, y: ground(*plan_of(x, y)) * S, [SAND, ROCK, CAP, SCREE], pick, rings=340, segs=1150)
+land = ground_tile(lambda x, y: raw_ground(*plan_of(x, y)) * S, [SAND, ROCK, CAP, SCREE], pick, rings=340, segs=1150)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 
@@ -203,27 +214,27 @@ def mushroom(cx, cy, r, h, seed):
     multi(f'whMushroom{seed}', bm, [ROCK, CAP])
 
 
-for n_, (x, y, r, h) in enumerate(((-13.0, 3.0, 2.2, 6.0), (-7.5, 10.0, 1.6, 4.5), (8.5, 5.0, 2.0, 5.2), (19.0, -3.5, 1.7, 4.4), (-21.5, -9.5, 1.9, 4.8),
-                                   (2.0, 14.0, 1.3, 3.6), (-17.5, -1.0, 1.1, 3.0))):
+for n_, (x, y, r, h) in enumerate(((-7.0, 2.5, 1.9, 5.5), (-3.0, 7.5, 1.5, 4.4), (3.5, 4.0, 1.7, 4.8), (16.0, 2.0, 1.6, 4.4), (-17.0, -8.0, 1.7, 4.6),
+                                   (0.5, 11.5, 1.2, 3.4), (-12.0, -2.0, 1.1, 3.0))):
     mushroom(x, y, r, h, n_ + 1)
 
-# the dark stones broken from the caps, scattered over the sand, thickest round the rocks
+# the dark stones broken from the caps, lying in the skirts at the foot of the hills only
 stones = []
-for _ in range(9000):
-    x, y = rng.uniform(-32.0, 32.0), rng.uniform(-32.0, 32.0)
+for _ in range(6000):
+    x, y = rng.uniform(-25.0, 25.0), rng.uniform(-25.0, 25.0)
     j, i = at(x, y)
-    if PL.r(x, y) > PL.reach - 0.8 or HEIGHT[j, i] > SAND_H[j, i] + 0.4 or abs(y + 6.0) < 4.0 and abs(x + 1.0) < 12.0:
+    if PL.r(x, y) > PL.reach - 0.8 or HEIGHT[j, i] > SAND_H[j, i] + 1.2 or SKIRT[j, i] < 0.08:
         continue
-    if rng.random() > 0.15 + 0.7 * float(TALUS[j, i] > 0.05) + 0.4 * float(RIP[j, i] > 0.6):
+    if rng.random() > 0.8 * SKIRT[j, i]:
         continue
-    r = rng.uniform(0.12, 0.35)
+    r = rng.uniform(0.1, 0.3) * (1.0 + 0.6 * SKIRT[j, i])
     stones.append((PL.p(x, y, ground(x, y) + 0.3 * r), r * S, 0.6))
-    if len(stones) > 520:
+    if len(stones) > 220:
         break
 blob_cloud('whStones', material('whStone', '#5e4a38', 0.8, vary='#4e3c2e', vary_scale=200), stones, subdivisions=1)
 
 # ------------------------------------------------------------------ the skeletons
-BONE = material('whBone', '#8a7258', 0.75, vary='#7a6450', vary_scale=300, bump=0.4, bump_scale=1500, emission=('#8a7258', 0.08))
+BONE = material('whBone', '#6e5a46', 0.75, vary='#5e4c3c', vary_scale=300, bump=0.4, bump_scale=1500, emission=('#6e5a46', 0.06))
 BONE_BM = bmesh.new()
 TOOTH = bmesh.new()
 
@@ -292,8 +303,8 @@ def skeleton(path, sink=0.0, ribs=True, skull=True, flippers=True, scale=1.0):
             limb(TOOTH, (tx, ty, z), (tx + 0.04 * ca, ty + 0.04 * sa, z - 0.22 * scale), 0.05 * scale, 0.01 * scale, 5)
 
 
-skeleton([(-11.0, -5.0), (-8.5, -5.6), (-5.0, -6.6), (-1.5, -6.9), (2.0, -6.0), (5.0, -4.6), (7.5, -4.4), (9.5, -5.2)], scale=1.1)
-skeleton([(-15.0, -17.5), (-12.0, -18.6), (-8.5, -19.0), (-5.5, -18.2), (-3.5, -17.0)], sink=0.25, ribs=True, skull=True, flippers=False, scale=0.85)
+skeleton([(-12.0, -3.6), (-9.6, -4.3), (-6.3, -5.3), (-3.0, -5.6), (0.3, -4.9), (3.2, -3.7), (5.5, -3.5), (7.4, -4.2)], scale=1.2)
+skeleton([(-14.0, -12.0), (-11.5, -13.2), (-8.5, -13.8), (-5.8, -13.3), (-4.0, -12.4)], sink=0.25, ribs=True, skull=True, flippers=False, scale=1.0)
 finish('whBones', BONE_BM, BONE, smooth_all=True)
 finish('whTeeth', TOOTH, material('whTooth', '#e6dcc4', 0.5), smooth_all=True)
 
@@ -301,9 +312,9 @@ finish('whTeeth', TOOTH, material('whTooth', '#e6dcc4', 0.5), smooth_all=True)
 ring_ = []
 for k in range(96):
     t = 2 * math.pi * k / 96
-    x, y = -0.6 + 12.8 * math.cos(t), -5.8 + 4.6 * math.sin(t)
+    x, y = -2.3 + 11.6 * math.cos(t), -4.6 + 4.4 * math.sin(t)
     ring_.append((PL.p(x, y, ground(x, y) + 0.06), rng.uniform(0.17, 0.24) * S, 0.65))
-PATH = [(-0.6 + 12.8 * math.cos(-0.35), -5.8 + 4.6 * math.sin(-0.35)), (15.0, -9.5), (18.5, -11.5), (21.0, -13.5)]
+PATH = [(-2.3 + 11.6 * math.cos(-0.75), -4.6 + 4.4 * math.sin(-0.75)), (5.6, -11.5), (6.0, -15.5), (8.0, -19.0)]
 for (x0, y0), (x1, y1) in zip(PATH, PATH[1:]):
     L = math.hypot(x1 - x0, y1 - y0)
     for k in range(int(L / 0.55)):
@@ -313,7 +324,7 @@ for (x0, y0), (x1, y1) in zip(PATH, PATH[1:]):
         for v in (-1.0, 1.0):
             ring_.append((PL.p(x + v * 1.0 * nx, y + v * 1.0 * ny, ground(x, y) + 0.05), rng.uniform(0.13, 0.19) * S, 0.65))
 blob_cloud('whMarkers', material('whMarker', '#ece2cc', 0.85), ring_, subdivisions=1)
-SX, SY = 3.5, -11.0
+SX, SY = -1.5, -10.0
 SZ = ground(SX, SY)
 for dx in (-0.7, 0.7):
     K.box('post', SX + dx - 0.07, SY - 0.07, SX + dx + 0.07, SY + 0.07, SZ - 0.3, SZ + 1.6)
@@ -322,7 +333,7 @@ K.box('boardFace', SX - 0.82, SY - 0.09, SX + 0.82, SY - 0.05, SZ + 0.95, SZ + 1
 
 # ------------------------------------------------------------------ the museum: domes and vaults of mud plaster, half sunk in the sand
 PLASTER = material('whPlaster', '#d6b082', 0.9, vary='#c9a274', vary_scale=200, bump=0.4, bump_scale=900)
-UX, UY = 22.5, -15.5
+UX, UY = 13.5, -12.5
 UZ = ground(UX, UY) - 0.6
 lathe('whDrum', PLASTER, [(4.6 * S, -0.5 * S), (4.6 * S, 2.2 * S), (4.9 * S, 2.25 * S), (4.9 * S, 2.6 * S), (4.6 * S, 2.65 * S)], PL.p(UX, UY, UZ), segs=48)
 K.dome(UX, UY, UZ + 2.6, 4.5, 3.4, PLASTER, name='whDome')
@@ -331,7 +342,7 @@ for k in range(8):                                # the drum's arched windows in
     a = 2 * math.pi * (k + 0.5) / 8
     c, s_ = math.cos(a), math.sin(a)
     K.window(UX + 4.6 * c, UY + 4.6 * s_, UZ + 0.6, 0.9, 1.3, c, s_, shape='round', frame='trim', glass='glass', bars=False, sill=True)
-for k, (dx, dy, r) in enumerate(((-6.2, 1.5, 2.2), (-3.5, 5.6, 1.9), (5.0, 3.5, 2.0))):   # the little domes round it
+for k, (dx, dy, r) in enumerate(((-1.5, 5.6, 1.9), (4.5, 3.8, 1.9))):   # the little domes round it
     x, y = UX + dx, UY + dy
     if PL.r(x, y) + r > PL.reach - 0.6:
         continue
@@ -340,8 +351,8 @@ for k, (dx, dy, r) in enumerate(((-6.2, 1.5, 2.2), (-3.5, 5.6, 1.9), (5.0, 3.5, 
     K.dome(x, y, z + 1.7, r * 0.95, r * 0.8, PLASTER, name=f'whSmallDome{k}')
     c, s_ = math.cos(math.atan2(-dy, -dx) + math.pi), math.sin(math.atan2(-dy, -dx) + math.pi)
     K.window(x + r * c, y + r * s_, z + 0.5, 0.6, 0.8, c, s_, shape='round', frame='trim', glass='glass', bars=False, sill=False)
-EX, EY = UX - 3.2, UY - 3.9                       # the entrance: a vaulted porch to the path, its arch framed
-EA = math.atan2(-11.5 - EY, 18.5 - EX)
+EA = math.radians(235.0)                          # the entrance: a vaulted porch to the path, its arch framed
+EX, EY = UX + 5.2 * math.cos(EA), UY + 5.2 * math.sin(EA)
 K.turned_box('porch', EX, EY, 3.4, 3.2, UZ, UZ + 2.6, EA)
 ca, sa = math.cos(EA), math.sin(EA)
 K.opening('door', EX + 1.7 * ca, EY + 1.7 * sa, UZ + 0.6, 1.4, 1.8, ca, sa, 'round', 0.3)
@@ -360,7 +371,7 @@ K.build({'post': material('whPost', '#6e5236', 0.8), 'board': material('whBoard'
          'trim': material('whTrim', '#e4cfa8', 0.8), 'glass': material('whGlass', '#3e4a52', 0.2), 'porch': PLASTER, 'door': material('whDoor', '#4a3424', 0.8)}, 'wh')
 
 # ------------------------------------------------------------------ the people: visitors and their guide at the skeleton, more on the path
-spots = [(x, y, ground(x, y)) for x, y in ((4.8, -9.6), (6.4, -10.4), (8.2, -10.0), (2.0, -10.8), (11.5, -8.2), (16.8, -10.9), (19.6, -12.7))]
+spots = [(x, y, ground(x, y)) for x, y in ((1.2, -9.8), (2.6, -10.4), (4.0, -9.9), (-3.5, -10.3), (5.8, -12.8), (6.6, -16.8))]
 K.people(spots, PL.people_scale(1.5), seed=501833)
 
 R = Matrix.Rotation(math.radians(-32.0), 4, 'Z')  # the skeleton side on to the viewer

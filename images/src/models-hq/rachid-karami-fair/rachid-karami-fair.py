@@ -20,20 +20,20 @@ from mathutils import noise as mnoise
 
 setup(base=False)
 rng = random.Random(1962)
-PL = Plan(0.0072, origin=(0.0, 0.0))
+PL = Plan(0.011, origin=(0.0, 0.0))
 S = PL.S
 K = Kit(PL)
 
 # the Grand Canopy: an arc about (0, CY), centreline radius RC, half width HWC, from -TH to TH radians
-CY, RC, HWC, TH = -440.0, 560.0, 25.0, math.radians(12.5)
+CY, RC, HWC, TH = -318.0, 400.0, 20.0, math.radians(11.5)
 CZ = 9.0                                     # its roof's underside
-DOME = (-60.0, 8.0, 31.0, 19.0)              # centre, base radius, height
-STAGE = (78.0, -12.0, 16.0)                  # the open-air theatre's stage: centre, radius
-ARCH_SPAN, ARCH_H = 64.0, 30.0
-PAV = (-58.0, -98.0, 58.0, 15.0)             # the Lebanese Pavilion: centre, length, width
-POOL_P = (-58.0, -98.0, 84.0, 38.0)          # its pool
-POOL_D = [(-112.0, 40.0), (-10.0, 40.0), (8.0, 52.0), (-6.0, 66.0), (-104.0, 64.0), (-120.0, 54.0)]
-MUSEUM = (24.0, -66.0)
+DOME = (-55.0, 5.0, 26.0, 16.0)              # centre, base radius, height
+STAGE = (55.0, 0.0, 12.0)                  # the open-air theatre's stage: centre, radius
+ARCH_SPAN, ARCH_H = 54.0, 27.0
+PAV = (-35.0, -72.0, 50.0, 14.0)             # the Lebanese Pavilion: centre, length, width
+POOL_P = (-35.0, -72.0, 72.0, 32.0)          # its pool
+POOL_D = [(-95.0, 37.0), (-30.0, 37.0), (-18.0, 44.0), (-28.0, 52.0), (-88.0, 52.0), (-100.0, 45.0)]
+MUSEUM = (42.0, -62.0)
 
 
 def smooth(t):
@@ -72,13 +72,13 @@ def concourse(x, y):
         return True
     if math.hypot(x - DOME[0], y - DOME[1]) < DOME[2] + 9.0:
         return True
-    if math.hypot(x - STAGE[0], y - STAGE[1]) < 62.0 and y > STAGE[1] - 20.0:
+    if math.hypot(x - STAGE[0], y - STAGE[1]) < 50.0 and y > STAGE[1] - 16.0:
         return True
     if abs(x - POOL_P[0]) < POOL_P[2] / 2 + 6.0 and abs(y - POOL_P[1]) < POOL_P[3] / 2 + 6.0:
         return True
     if math.hypot(x - MUSEUM[0], y - MUSEUM[1]) < 18.0:
         return True
-    if abs(y + 40.0 + 0.12 * x) < 6.0 or abs(x - 8.0 + 0.1 * y) < 6.0:          # the two main walks crossing
+    if abs(y + 32.0 + 0.05 * x) < 7.0 or abs(x + 0.08 * y) < 7.0:          # the two main walks crossing
         return True
     return inside(POOL_D, x, y) or inside([(x_ + d_, y_ + e_) for (x_, y_), (d_, e_) in zip(POOL_D, ((-6, -6), (6, -6), (6, 0), (6, 6), (-6, 6), (-6, 0)))], x, y)
 
@@ -118,7 +118,7 @@ def canopy_outline(off, n=90):
     ex, ey = RC * math.sin(TH), CY + RC * math.cos(TH)
     for k in range(1, 16):
         t = math.pi * k / 16
-        a = TH + 0.0
+        a = TH
         nx, ny = math.sin(a), math.cos(a)
         tx, ty = math.cos(a), -math.sin(a)
         pts.append((ex + (HWC + off) * (nx * math.cos(t) + tx * math.sin(t)), ey + (HWC + off) * (ny * math.cos(t) + ty * math.sin(t))))
@@ -139,16 +139,16 @@ roof = canopy_outline(0.0)
 K.solid('concrete', roof, CZ, CZ + 1.1)
 K.band('concrete', roof, CZ - 0.6, CZ + 2.0, 0.35)                     # the deep fascia round its edge
 K.band('shade', roof, CZ - 0.6, CZ - 0.2, 0.05)
-for k in range(56):                                                     # skylights in two rows along it
-    a = -TH + 0.03 + (2 * TH - 0.06) * k / 55
-    for d in (-9.0, 9.0):
+for k in range(40):                                                     # skylights in two rows along it
+    a = -TH + 0.03 + (2 * TH - 0.06) * k / 39
+    for d in (-7.0, 7.0):
         cx, cy = math.sin(a) * (RC + d), CY + math.cos(a) * (RC + d)
         K.turned_box('skylight', cx, cy, 5.0, 3.2, CZ + 1.05, CZ + 1.6, -a)
         K.turned_box('concrete', cx, cy, 5.8, 4.0, CZ + 1.05, CZ + 1.35, -a)
 cols = []
-for k in range(34):                                                     # its columns in three rows
-    a = -TH + 2 * TH * k / 33
-    for d in (-16.0, 0.0, 16.0):
+for k in range(26):                                                     # its columns in three rows
+    a = -TH + 2 * TH * k / 25
+    for d in (-13.0, 0.0, 13.0):
         cols.append((math.sin(a) * (RC + d), CY + math.cos(a) * (RC + d)))
 for k, (x, y) in enumerate(cols):
     column(f'canCol{k}', M['whiteStone'], *PL.xy(x, y), G, CZ * S, 0.55 * S, segs=10)
@@ -213,8 +213,8 @@ lathe('domeOculus', M['rkConcrete'], [(3.2 * S, 0.0), (3.2 * S, 0.9 * S), (2.4 *
 sx, sy, sr = STAGE
 K.solid('concrete', ring_pts(sx, sy, sr, 64), -0.2, 1.4)
 K.band('shade', ring_pts(sx, sy, sr, 64), 1.0, 1.3, 0.12)
-for k in range(9):                                                      # the terraced seats behind it
-    r0, r1 = sr + 10.0 + k * 3.2, sr + 10.0 + (k + 1) * 3.2
+for k in range(8):                                                      # the terraced seats behind it
+    r0, r1 = sr + 8.0 + k * 3.0, sr + 8.0 + (k + 1) * 3.0
     arc_o = ring_pts(sx, sy, r1, 40, math.radians(25), math.radians(155)) + [(sx + r1 * math.cos(math.radians(155)), sy + r1 * math.sin(math.radians(155)))]
     arc_i = ring_pts(sx, sy, r0, 40, math.radians(25), math.radians(155)) + [(sx + r0 * math.cos(math.radians(155)), sy + r0 * math.sin(math.radians(155)))]
     K.solid('concrete' if k % 2 == 0 else 'concrete2', arc_i + list(reversed(arc_o)), -0.2, 0.6 + k * 0.85)
@@ -225,12 +225,12 @@ for k in range(41):                                                     # the pa
     prof.append((sx + t * ARCH_SPAN / 2, ARCH_H * (1.0 - t * t)))
 for k, (x, z) in enumerate(prof[:-1]):
     x2, z2 = prof[k + 1]
-    th0 = 2.2 - 0.9 * (1.0 - abs(-1.0 + 2.0 * k / 40))
-    th1 = 2.2 - 0.9 * (1.0 - abs(-1.0 + 2.0 * (k + 1) / 40))
+    th0 = 3.4 - 1.2 * (1.0 - abs(-1.0 + 2.0 * k / 40))
+    th1 = 3.4 - 1.2 * (1.0 - abs(-1.0 + 2.0 * (k + 1) / 40))
     dx, dz = x2 - x, z2 - z
     L = math.hypot(dx, dz)
     nx_, nz_ = -dz / L, dx / L
-    w0, w1 = 1.6, 1.6
+    w0 = 1.8
     quad = [(x - nx_ * th0 / 2, z - nz_ * th0 / 2), (x2 - nx_ * th1 / 2, z2 - nz_ * th1 / 2), (x2 + nx_ * th1 / 2, z2 + nz_ * th1 / 2), (x + nx_ * th0 / 2, z + nz_ * th0 / 2)]
     front = [bm.verts.new(PL.p(qx, sy - w0, qz - (0.8 if k == 0 and i in (0, 3) else 0.0))) for i, (qx, qz) in enumerate(quad)]
     back = [bm.verts.new(PL.p(qx, sy + w0, qz - (0.8 if k == 0 and i in (0, 3) else 0.0))) for i, (qx, qz) in enumerate(quad)]
@@ -277,21 +277,16 @@ tube('musRail', M['iron'], [PL.p(mx + 12.7 * math.cos(2 * math.pi * k / 48), my 
 
 # ------------------------------------------------------------------ palms along the walks, people
 palms = []
-for k in range(-6, 7):
-    x = k * 15.0
-    y = -40.0 - 0.12 * x
+for k in range(-9, 10):
+    x = k * 12.0
+    y = -32.0 - 0.05 * x
     for side in (-1, 1):
-        palms.append((x, y + side * 8.0))
-for k in range(-5, 5):
-    y = k * 15.0 - 7.0
-    x = 8.0 - 0.1 * y
-    for side in (-1, 1):
-        palms.append((x + side * 8.0, y))
+        palms.append((x, y + side * 9.5))
 placed = 0
 for x, y in palms:
     if math.hypot(x, y) > PL.reach - 8.0 or under_canopy(x, y, 4.0) or in_pool_p(x, y) or inside(POOL_D, x, y):
         continue
-    if math.hypot(x - DOME[0], y - DOME[1]) < DOME[2] + 6.0 or math.hypot(x - STAGE[0], y - STAGE[1]) < 50.0 or math.hypot(x - MUSEUM[0], y - MUSEUM[1]) < 16.0:
+    if math.hypot(x - DOME[0], y - DOME[1]) < DOME[2] + 6.0 or math.hypot(x - STAGE[0], y - STAGE[1]) < 22.0 or math.hypot(x - MUSEUM[0], y - MUSEUM[1]) < 16.0:
         continue
     K.palm(x, y, rng.uniform(10.0, 13.0), 0.0, name=f'palm{placed}')
     placed += 1
@@ -300,16 +295,16 @@ for x, y in palms:
 def clear_of(X, Y, r):
     if concourse(X, Y) or in_pool_p(X, Y) or inside(POOL_D, X, Y):
         return False
-    return math.hypot(X - STAGE[0], Y - STAGE[1]) > 62.0 + r
+    return math.hypot(X - STAGE[0], Y - STAGE[1]) > 50.0 + r
 
 
-wood(None, lambda x, y: 1.0 if clear_of(x / S, y / S, 0.0) else -1.0, kind='broadleaf', size=0.05, density=0.35, cap=60, seed=7,
-     avoid=lambda x, y, r: not clear_of(x / S, y / S, r / S), gaps=0.5)
+for k, (cx, cy, r) in enumerate(((-100.0, -42.0, 24.0), (96.0, -62.0, 26.0), (100.0, 30.0, 14.0), (-112.0, 10.0, 12.0))):
+    wood(None, (cx * S, cy * S, r * S), kind='broadleaf', size=0.045, cap=40, seed=7 + k, avoid=lambda x, y, r: not clear_of(x / S, y / S, r / S))
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = []
 while len(spots) < 40:
-    x, y = rng.uniform(-180, 180), rng.uniform(-180, 180)
+    x, y = rng.uniform(-130, 130), rng.uniform(-130, 130)
     if math.hypot(x, y) < PL.reach - 10 and concourse(x, y) and not in_pool_p(x, y) and not inside(POOL_D, x, y) \
             and math.hypot(x - DOME[0], y - DOME[1]) > DOME[2] + 1.0 and math.hypot(x - STAGE[0], y - STAGE[1]) > sr + 1.0 \
             and math.hypot(x - MUSEUM[0], y - MUSEUM[1]) > 8.0:

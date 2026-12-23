@@ -161,7 +161,7 @@ GARDEN = (Y < WALLY) & (np.abs(X) < 31.0)
 STEP = smooth((WALLY - Y) / 0.45) * smooth((26.0 - np.abs(X)) / 5.0)
 WD, WS = poly_dist(X, Y, WALK)
 BORDER = (WD > 1.0) & (WD < 2.4)                                                       # the flower borders both sides of the walk
-OVALS = [(-19.5, 0.0, 2.0, 1.3), (19.5, 0.0, 2.0, 1.3), (-19.5, 6.5, 1.4, 2.2), (19.5, 6.5, 1.4, 2.2)]
+OVALS = [(-19.5, -0.5, 2.6, 1.6), (19.5, -0.5, 2.6, 1.6), (-19.8, 6.5, 1.7, 2.6), (19.8, 6.5, 1.7, 2.6)]
 OV = np.zeros(X.shape, bool)
 for ox, oy, ax, ay in OVALS:
     OV |= ((X - ox) / ax) ** 2 + ((Y - oy) / ay) ** 2 < 1.0
@@ -185,34 +185,32 @@ def hg(x, y):
     return sample(HG, x, y)
 
 
-PD = np.full(X.shape, 1e9)
-for w in WALKS:
+PD = WD.copy()                                                                    # how far from any walk
+for w in WALKS[1:]:
     PD = np.minimum(PD, poly_dist(X, Y, w)[0])
 
 
 def ground_picture():
     img = np.empty((GN, GN, 3))
     n1, n2, n3 = fbm(X, Y, 7.0, 41), fbm(X, Y, 2.2, 42), fbm(X, Y, 15.0, 43)
-    img[:] = rgb('#6f9e45')                                                           # the lawns
-    fill(img, n1 > 0.57, '#79a74d')
-    fill(img, n1 < 0.42, '#66933f')
-    fill(img, (n2 > 0.66) & (n3 > 0.5), '#86ad57')
-    fill(img, (TOP < TOPZ - 0.3) & ~GARDEN & (n1 > 0.5), '#7a9f4c')
+    img[:] = rgb('#6f9e45') * (0.93 + 0.13 * n1)[..., None]                           # the lawns, their tones shading into each other
+    img += (rgb('#86ad57') - rgb('#6f9e45')) * (0.55 * smooth((n3 - 0.42) / 0.35) * (0.6 + 0.4 * n2))[..., None]
     lawn = img.copy()                                                                 # kept for the rim
     fill(img, PD < 0.95, '#d8cba8')                                                    # gravel walks
     fill(img, (PD < 0.95) & (n2 > 0.6), '#cdbf9b')
     fill(img, (PD < 1.1) & (PD >= 0.95), '#b8aa86')
     # the flower borders: drifts of one kind of flower after another along the walk, foliage between
-    drift = np.floor(WS / 1.7 + 1.3 * fbm(X, Y, 3.0, 44))
-    kind = (np.sin(drift * 12.9898 + np.floor(WD / 0.7) * 3.3) * 43758.5453) % 1.0
+    drift = np.floor(WS / 3.6 + 1.6 * fbm(X, Y, 4.0, 44))                            # drifts a few metres long, two along the border's width
+    kind = (np.sin(drift * 12.9898 + np.floor(WD / 1.7) * 3.3) * 43758.5453) % 1.0
     fill(img, BEDS, '#4f7a37')
     cols = ['#e5c23e', '#8a62b5', '#f1ede3', '#e08a3a', '#5d7fc6', '#b19ad6', '#f0d35c']
     for j, c in enumerate(cols):
         fill(img, BORDER & (kind >= j / len(cols)) & (kind < (j + 1) / len(cols)) & (n2 > 0.3), c)
     fill(img, BORDER & (n2 > 0.78), '#5c8a3e')
     for k, (ox, oy, ax, ay) in enumerate(OVALS):
-        m = ((X - ox) / ax) ** 2 + ((Y - oy) / ay) ** 2 < 0.82
-        fill(img, m & (n2 > 0.35), cols[(k * 2 + 1) % len(cols)])
+        q = ((X - ox) / ax) ** 2 + ((Y - oy) / ay) ** 2
+        fill(img, (q < 0.85) & (n2 > 0.3), cols[(k * 2 + 1) % len(cols)])
+        fill(img, (q < 0.35) & (n2 > 0.3), cols[(k * 2 + 4) % len(cols)])
     # the vegetable garden: beds of different crops, each its own size, its rows running its own way
     gb = (Y < WALLY - 0.8) & (np.abs(X) < 24.5) & (RR < REACH - 2.8)
     fill(img, gb, '#b9aa86')
