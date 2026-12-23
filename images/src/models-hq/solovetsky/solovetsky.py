@@ -6,7 +6,7 @@
 # gallery, its corner chapels and tall drum with silver shingled onion domes and Orthodox crosses; the
 # bell tower in its tiers; the refectory with the Dormition Church; the Annunciation Church by the gate;
 # the long ranges of monks' cells along the walls. Outside the shingle beaches, the bay with its pier and
-# boats, the lake behind, woods of pine and birch, people.
+# boats, the lake behind, groves of pine and birch, people.
 # Run: blender -b --factory-startup -P solovetsky.py -- solovetsky-1024.png 1024 solovetsky.blend 256
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -330,7 +330,7 @@ def hull(x, y, a, length, width, depth, name, cabin=False):
 SIDE = (-BN[1], BN[0])
 hull(P0[0] + BN[0] * 6.5 + SIDE[0] * 3.6, P0[1] + BN[1] * 6.5 + SIDE[1] * 3.6, ANG, 8.0, 2.6, 1.0, 'slBoat0', cabin=True)
 hull(P0[0] + BN[0] * 6.0 - SIDE[0] * 3.2, P0[1] + BN[1] * 6.0 - SIDE[1] * 3.2, ANG + 0.1, 5.0, 1.6, 0.6, 'slBoat1')
-hull(gx + BN[0] * 15.0 - SIDE[0] * 10.0, gy + BN[1] * 15.0 - SIDE[1] * 10.0, ANG + 0.9, 4.6, 1.5, 0.6, 'slBoat2')
+hull(gx + BN[0] * 17.0 - SIDE[0] * 10.0, gy + BN[1] * 17.0 - SIDE[1] * 10.0, ANG + 0.9, 4.6, 1.5, 0.6, 'slBoat2')
 
 # ------------------------------------------------------------------ woods of pine and birch, people
 INSIDE = offset_outline(LOOP, 9.0)
@@ -352,7 +352,7 @@ def keep_clear(x, y, r):
 for k, area in enumerate(([(40.0, -50.0), (62.0, -50.0), (62.0, -8.0), (44.0, -8.0)], [(-30.0, -62.0), (14.0, -62.0), (14.0, -47.0), (-30.0, -47.0)],
                           [(-48.0, 36.0), (-14.0, 36.0), (-14.0, 62.0), (-48.0, 62.0)])):
     wood(land, [PL.xy(x, y) for x, y in area], kind='mixed', size=0.045, cap=70, seed=23 + k, avoid=keep_clear, gaps=0.15, density=1.3)
-SPOTS = [(-48.0, 4.0), (-46.5, 6.5), (-47.0, -3.0), (-40.0, 12.0), (-30.0, -9.0), (-16.0, -6.0), (-15.0, -10.5), (2.0, -13.0), (20.0, -6.0), (-6.0, 17.0), (24.0, 4.0),
+SPOTS = [(-44.6, 4.0), (-45.0, 7.0), (-44.2, -4.0), (-40.0, 12.0), (-30.0, -9.0), (-16.0, -6.0), (-15.0, -10.5), (2.0, -13.0), (20.0, -6.0), (-6.0, 17.0), (24.0, 4.0),
          (-44.0, -32.0), (-12.0, -12.0)]
 K.people(SPOTS, PL.people_scale(exaggerate=1.5), seed=1436)
 

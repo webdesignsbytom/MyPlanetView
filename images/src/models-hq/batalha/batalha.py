@@ -72,9 +72,11 @@ def laid(X, Y):
     return (x * math.cos(t) - y * math.sin(t), x * math.sin(t) + y * math.cos(t))
 
 
-# the lawn is the base's own turf; the square and the road are slabs on it, so the rim rises to them at the edge
-slab('square', M['calcada'], [laid(X, Y) for X, Y in ((-78.0, -48.0), (36.0, -48.0), (36.0, -12.0), (-50.0, -12.0), (-50.0, 64.0), (-78.0, 64.0))], G - 0.0005, G + 0.0012)
-slab('road', M['asphalt'], [laid(X, Y) for X, Y in ((-200.0, ROAD_Y - 4.0), (200.0, ROAD_Y - 4.0), (200.0, ROAD_Y + 4.0), (-200.0, ROAD_Y + 4.0))], G - 0.0005, G + 0.0008)
+# the lawn, the square and the road are slabs, so the rim rises to them at the edge; the lawn's a hair over the turf,
+# so what stands on it at G sits in it (standing on the bare turf left a gap under the houses that light leaked through)
+slab('lawn', M['lawn'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], G - 0.004, G + 0.0006)
+slab('square', M['calcada'], [laid(X, Y) for X, Y in ((-78.0, -48.0), (36.0, -48.0), (36.0, -12.0), (-50.0, -12.0), (-50.0, 64.0), (-78.0, 64.0))], G - 0.0005, G + 0.0016)
+slab('road', M['asphalt'], [laid(X, Y) for X, Y in ((-200.0, ROAD_Y - 4.0), (200.0, ROAD_Y - 4.0), (200.0, ROAD_Y + 4.0), (-200.0, ROAD_Y + 4.0))], G - 0.0005, G + 0.0014)
 BEFORE = set(bpy.data.objects)
 
 PIN = bmesh.new()

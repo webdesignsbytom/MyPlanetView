@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
 from scenery import *
+import hq
 import scenery
 from mathutils import noise as mnoise
 
@@ -155,7 +156,7 @@ def river():
     R_EDGE = PLINTH_R - 0.005
     NR, NS = 200, 640
     lv = W * S
-    cut = scenery._water_cut('pvWaterCut', RIVER, lv, -TURF + 0.002)   # down to the wooden band: water stays water
+    cut = scenery._water_cut('pvWaterCut', RIVER, lv, -hq.TURF + 0.002)   # down to the wooden band: water stays water
     V, F, idx, vid = [], [], [], {}
 
     def vert(i, j):
@@ -180,7 +181,7 @@ def river():
     for j in edge:
         a0, a1 = 2 * math.pi * j / NS, 2 * math.pi * (j + 1) / NS
         b0 = len(V)
-        V.extend(((R_EDGE * math.cos(a0), R_EDGE * math.sin(a0), G - TURF + 0.002), (R_EDGE * math.cos(a1), R_EDGE * math.sin(a1), G - TURF + 0.002)))
+        V.extend(((R_EDGE * math.cos(a0), R_EDGE * math.sin(a0), G - hq.TURF + 0.002), (R_EDGE * math.cos(a1), R_EDGE * math.sin(a1), G - hq.TURF + 0.002)))
         F.append((vert(NR, j), b0, b0 + 1, vert(NR, j + 1)))
         idx.append(1)
     scenery._mesh('pvRiver', V, F, [M['pvWater'], cut], idx, smooth=False)
@@ -268,14 +269,14 @@ for i in range(7):
             b = rng.uniform(A0 + 0.2, A1 - 0.2)
             seats.append((ax + (r0 + 0.65) * math.cos(b), ay + (r0 + 0.65) * math.sin(b), top))
 sector('white', 5.5 + 1.3 * 7, 5.5 + 1.3 * 7 + 0.35, A0, A1, g + 3.4, g + 4.4)   # a low wall round the top walk
-sector('concrete', 0.0, 4.5, A1, A0 + 2 * math.pi, g - 0.4, g + 0.9)              # the stage
+K.solid('concrete', [(ax + 4.5 * math.cos(A1 + math.pi * k / 24), ay + 4.5 * math.sin(A1 + math.pi * k / 24)) for k in range(25)], g - 0.4, g + 0.9)   # the stage
 K.box('white', STAGE[0] - 0.2, STAGE[1] - 0.2, STAGE[0] + 0.2, STAGE[1] + 0.2, g + 0.9, g + 1.9)   # a lectern
 
 # ------------------------------------------------------------------ the bridge on its piers, from the island over the channel
 ux, uy = B[0] - A[0], B[1] - A[1]
 LB = math.hypot(ux, uy)
 ux, uy = ux / LB, uy / LB
-px, py = -uy, ux
+sx, sy = -uy, ux                                                  # across the bridge
 
 
 def deck(t):
@@ -288,7 +289,7 @@ bm = K.bm('concrete')
 rings = []
 for i in range(NB + 1):
     x, y, z = deck(i / NB)
-    rings.append([bm.verts.new(PL.p(x + px * o, y + py * o, z + dz)) for o, dz in
+    rings.append([bm.verts.new(PL.p(x + sx * o, y + sy * o, z + dz)) for o, dz in
                   ((-4.6, -0.9), (4.6, -0.9), (4.6, 1.0), (4.2, 1.0), (4.2, 0.0), (-4.2, 0.0), (-4.2, 1.0), (-4.6, 1.0))])
 for i in range(NB):
     for j in range(8):
@@ -300,24 +301,24 @@ road = K.bm('asphalt')
 strip = []
 for i in range(NB + 1):
     x, y, z = deck(i / NB)
-    strip.append([road.verts.new(PL.p(x + px * o, y + py * o, z + 0.05)) for o in (-3.2, 3.2)])
+    strip.append([road.verts.new(PL.p(x + sx * o, y + sy * o, z + 0.05)) for o in (-3.2, 3.2)])
 for i in range(NB):
     road.faces.new((strip[i][0], strip[i][1], strip[i + 1][1], strip[i + 1][0]))
 for i in range(2, NB - 1, 4):                                     # piers where the river runs under it
     x, y, z = deck(i / NB)
     if ground(x, y) < W + 0.3:
         for o in (-2.6, 2.6):
-            K.turned_box('concrete', x + px * o, y + py * o, 1.2, 1.2, BED, z - 0.85, math.atan2(uy, ux))
+            K.turned_box('concrete', x + sx * o, y + sy * o, 1.2, 1.2, BED, z - 0.85, math.atan2(uy, ux))
         K.turned_box('concrete', x, y, 1.6, 7.2, z - 1.6, z - 0.85, math.atan2(uy, ux))
 lamps = []
 for i in (4, 12, 20):
     for o in (-4.4, 4.4):
         x, y, z = deck(i / NB)
-        lamps.append((x + px * o, y + py * o, z + 1.0))
+        lamps.append((x + sx * o, y + sy * o, z + 1.0))
 bridge_cars = []
 for t, o, role in ((0.3, -1.6, 'carB'), (0.62, 1.6, 'carA'), (0.8, -1.6, 'carC')):
     x, y, z = deck(t)
-    bridge_cars.append((x + px * o, y + py * o, z, math.atan2(uy, ux), role))
+    bridge_cars.append((x + sx * o, y + sy * o, z, math.atan2(uy, ux), role))
 
 # ------------------------------------------------------------------ the walks' lamps, the jetty and its canoe
 for a, b in WALKS:
@@ -380,7 +381,8 @@ for row, depth in ((7.0, 11.0), (25.0, 12.0)):
         X = x1 + rng.uniform(1.5, 3.5)
         inside = all(PL.r(cx, cy) < PL.reach - 3.0 for cx, cy in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)))
         if inside and seg_d((x0 + x1) / 2, (y0 + y1) / 2, A, (B[0] + ux * 8.0, B[1] + uy * 8.0)) > 4.0 + w / 2:
-            buildings.append((x0, y0, x1, y1, rng.randint(2, 5), rng.choice(WALLS)[0], rng.random() < 0.5, rng.random() < 0.5))
+            wall, _ = rng.choice(WALLS)
+            buildings.append((x0, y0, x1, y1, rng.randint(2, 5), wall, rng.random() < 0.5, rng.random() < 0.5))
 for x0, y0, x1, y1, floors, wall, zinc, awning in buildings:
     top = LAND + 3.2 * floors
     K.box(wall, x0, y0, x1, y1, LAND - 0.3, top)
@@ -509,7 +511,7 @@ for (px, py), r in PLAZAS:
 on_bridge = []
 for t in (0.15, 0.45, 0.7, 0.9):
     x, y, z = deck(t)
-    on_bridge.append((x + px * 3.7, y + py * 3.7, z))
+    on_bridge.append((x + sx * 3.7, y + sy * 3.7, z))
 in_town = [(x, y, LAND) for x, y in shop_spots] + [(X, quay(X) + 1.6, LAND) for X in (-40.0, -18.0, 4.0, 22.0)]
 K.people(walkers + seats + on_bridge + in_town + paddlers, PL.people_scale(exaggerate=1.5), seed=1824)
 
