@@ -210,6 +210,7 @@ describe('MapExperience', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     media.wide = false;
+    localStorage.setItem(COOKIE_POLICY_NAME, JSON.stringify({ analytics: 'denied', version: '1.1.0' }));
     preloadCountryLists.mockImplementation(() => Promise.resolve());
     loadYearRecap.mockReset();
     loadRangeRecap.mockReset();

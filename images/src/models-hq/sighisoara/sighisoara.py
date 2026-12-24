@@ -1,15 +1,15 @@
 # Sighișoara's Clock Tower in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres and turned
 # three-quarters to the camera: the 64 m gate tower of the Saxon citadel, its foot faced in coursed stone round the
 # vaulted gateway with its ring of voussoirs, the plastered shaft above with its stone quoins, string courses and
-# framed windows, the clock with its dial, numerals and hands in a stone surround between the round-headed niches
-# of the figures, the wooden gallery running round under the eaves on its brackets with its arched openings, and
-# the steep roof laid tile by tile in coloured glazed tiles, green lines drawing lozenges over the red with yellow
-# at their hearts, its hips rolled, the four corner turrets with their own tiled spires and gilded balls, and the
-# spire's ball and vane; the citadel's wall either side in coursed stone with its arrow slits under a shingled
-# roof, turning back at both ends into the trees; the burgher houses of the citadel above the wall and of the
-# lower town in front, plastered in their colours on stone plinths, with string courses and cornices, framed
-# windows, round-arched cart gates, steep roofs in tile courses with their eyebrow dormers and chimneys; the
-# cobbled lane climbing to the gate and its little square, woods on the hill behind, the grass, people.
+# framed windows, the clock with its dial, numerals and hands in a stone surround between the round-headed niches of
+# the figures, the wooden gallery running round under the eaves on its brackets with its arched openings, and the
+# steep roof laid tile by tile in coloured glazed tiles, green lines drawing lozenges over the red with yellow at
+# their hearts, its hips rolled, the four corner turrets with their own tiled spires and gilded balls, and the
+# spire's ball and vane; the citadel's wall either side in coursed stone with its arrow slits under a shingled roof,
+# turning back at both ends to a guild tower among the trees; the burgher houses of the citadel above the wall and
+# of the lower town in front, plastered in their colours on stone plinths, with string courses and cornices, framed
+# windows, round-arched cart gates, steep roofs in tile courses with their eyebrow dormers and chimneys; the cobbled
+# lane climbing to the gate and its little square, woods on the hill behind, the grass, people.
 # The ground is one piece with the base (ground_tile, through scenery.py's Land), its own surface wrapping over
 # the rounded edge and down the side to the wooden band.
 # Run: blender -b --factory-startup -P sighisoara.py -- sighisoara-1024.png 1024 sighisoara.blend [samples]
@@ -75,8 +75,8 @@ RB = GO + 0.8                                              # the eaves' half-wid
 # ------------------------------------------------------------------ the ground: the lower town, the citadel's terrace, the wooded hill behind
 def base(x, y):
     X, Y = x / S, y / S
-    h = ZC * sst(WY - 10.0, WY + 4.0, Y) + 4.0 * sst(WY + 18.0, WY + 34.0, Y)
-    return (h * (1.0 - sst(PL.reach - 14.0, PL.reach - 2.0, math.hypot(X, Y))) + 0.12 * noise.noise(Vector((X / 9.0, Y / 9.0, 1.7)))) * S
+    h = ZC * sst(WY - 10.0, WY + 4.0, Y) + 2.0 * sst(WY + 16.0, WY + 30.0, Y)
+    return (h * (1.0 - sst(PL.reach - 12.0, PL.reach - 1.0, math.hypot(X, Y))) + 0.12 * noise.noise(Vector((X / 9.0, Y / 9.0, 1.7)))) * S
 
 
 land = Land(base=base, grass=('#6f8f45', '#7b9a4f'), earth='#6c8c44', cut='#688842')
@@ -177,12 +177,10 @@ def tiled(cx, cy, z0, prof, sides, tile, pattern, roll='gG'):
     tn = math.tan(math.pi / sides)
     cr = 1.0 / math.cos(math.pi / sides)
     body = K.bm('joint')
-    rings = []
-    for r, h in prof:
-        rings.append([body.verts.new(PL.p(cx + r * cr * math.cos(a), cy + r * cr * math.sin(a), z0 + h))
-                      for a in [math.pi / sides + 2 * math.pi * k / sides for k in range(sides)]])
-    for lo, hi in zip(rings, rings[1:]):
-        add_prism(body, lo, hi)
+    corners = [math.pi / sides + 2 * math.pi * k / sides for k in range(sides)]
+    for (ra, ha), (rb, hb) in zip(prof, prof[1:]):         # the body in stacked frusta, each its own closed solid
+        add_prism(body, [body.verts.new(PL.p(cx + ra * cr * math.cos(a), cy + ra * cr * math.sin(a), z0 + ha)) for a in corners],
+                  [body.verts.new(PL.p(cx + rb * cr * math.cos(a), cy + rb * cr * math.sin(a), z0 + hb)) for a in corners])
     courses = max(1, round(L / tile))
     lc = L / courses
     for k in range(sides):
@@ -195,6 +193,8 @@ def tiled(cx, cy, z0, prof, sides, tile, pattern, roll='gG'):
             r0, h0, nr0, nh0 = at(j * lc + 0.03)
             r1, h1, nr1, nh1 = at((j + 1) * lc - 0.03)
             w0, w1 = r0 * tn, r1 * tn
+            if w0 < 0.08:
+                continue
             n = max(1, round(2 * w0 / tile))
             for i in range(n):
                 f0, f1 = i / n, (i + 1) / n
@@ -209,14 +209,9 @@ def tiled(cx, cy, z0, prof, sides, tile, pattern, roll='gG'):
         a = th + math.pi / sides                           # the hip after this face, rolled in tile
         hx, hy = math.cos(a), math.sin(a)
         bm = K.bm(roll)
-        prev = None
-        for r, h in prof:
-            R = r * cr
-            ring = [bm.verts.new(PL.p(cx + hx * (R + dr) - hy * du, cy + hy * (R + dr) + hx * du, z0 + h + dz))
-                    for du, dr, dz in ((-0.16, 0.0, 0.05), (0.0, 0.1, 0.2), (0.16, 0.0, 0.05), (0.0, -0.1, -0.05))]
-            if prev:
-                add_prism(bm, prev, ring)
-            prev = ring
+        for (ra, ha), (rb, hb) in zip(prof, prof[1:]):
+            add_prism(bm, *[[bm.verts.new(PL.p(cx + hx * (r * cr + dr) - hy * du, cy + hy * (r * cr + dr) + hx * du, z0 + h + dz))
+                             for du, dr, dz in ((-0.16, 0.0, 0.05), (0.0, 0.1, 0.2), (0.16, 0.0, 0.05), (0.0, -0.1, -0.05))] for r, h in ((ra, ha), (rb, hb))])
 
 
 def roof_pattern(q, j):
@@ -248,9 +243,9 @@ OUT = [(-T2, YF), (T2, YF), (T2, WY + T2), (-T2, WY + T2)]
 K.box('plaster', -T2, YF, T2, WY + T2, TZ0, TOP)
 GW, GH = 4.2, 6.2                                          # the gateway's width and height
 gate_skip = lambda u0, u1, z0, z1: u1 > T2 - GW / 2 - 0.9 and u0 < T2 + GW / 2 + 0.9 and z0 < ZG + GH + 0.9
-face_blocks(('stone', 'stone2', 'stone3'), -T2, YF, T2, YF, 0.0, -1.0, TZ0, ZB, 11, skip=gate_skip)
+face_blocks(('stone', 'stone2', 'stone3'), -T2, YF, T2, YF, 0.0, -1.0, TZ0, ZB, 11, skip=gate_skip, ground=gz)
 face_blocks(('stone', 'stone2', 'stone3'), T2, YF, T2, WY + T2, 1.0, 0.0, TZ0, ZB, 12,
-            skip=lambda u0, u1, z0, z1: abs((u0 + u1) / 2 - 3.0) < 0.9 and abs((z0 + z1) / 2 - 6.6) < 1.0, ground=gz)
+            skip=lambda u0, u1, z0, z1: abs((u0 + u1) / 2 - 8.0) < 0.9 and abs((z0 + z1) / 2 - 6.6) < 1.0, ground=gz)
 K.string_course('stone2', OUT, ZB, out=0.22, h=0.4)
 K.string_course('stone2', OUT, 18.2, out=0.16, h=0.3)
 K.opening('shade', 0.0, YF, ZG, GW, GH, 0.0, -1.0, 'round', 1.6)                  # the gateway, its vault running back into the dark
@@ -284,14 +279,14 @@ K.relief('stone3', 0.0, YF, 0.0, -1.0, -0.05, 0.2, [(-2.95, ZK + 2.65), (2.95, Z
 C = PL.p(0.0, YF - 0.14, ZK)
 FACE = Matrix.Translation(C) @ Matrix.Rotation(math.pi / 2, 4, 'X')                # the dial's own z out of the face, to the town
 DIAL = material('sgDial', '#22304d', 0.6)
-cylinder('sgDial', DIAL, 2.05 * S, 0.2 * S, (0, 0, 0), segs=48, matrix=FACE)
-lathe('sgDialRim', GOLD, [(2.0 * S, 0.0), (2.35 * S, 0.0), (2.35 * S, 0.32 * S), (2.0 * S, 0.32 * S)], (0, 0, 0), segs=48, matrix=FACE)
+cylinder('sgDial', DIAL, 2.05 * S, 0.36 * S, (0, 0, 0), segs=48, matrix=FACE)
+cylinder('sgDialRim', GOLD, 2.35 * S, 0.3 * S, (0, 0, 0), segs=48, matrix=FACE)
 for h in range(12):                                        # the hours, in gilt
     a = 2 * math.pi * h / 12
-    K.box('gold', 1.65 * math.sin(a) - 0.13, YF - 0.44, 1.65 * math.sin(a) + 0.13, YF - 0.34, ZK + 1.65 * math.cos(a) - 0.2, ZK + 1.65 * math.cos(a) + 0.2)
-bar('sgHandHour', GOLD, PL.p(0.0, YF - 0.46, ZK), PL.p(0.75, YF - 0.46, ZK + 0.95), 0.2 * S)
-bar('sgHandMinute', GOLD, PL.p(0.0, YF - 0.52, ZK), PL.p(-1.45, YF - 0.52, ZK + 0.45), 0.14 * S)
-lathe('sgDialBoss', GOLD, [(0.0, 0.0), (0.22 * S, 0.0), (0.18 * S, 0.5 * S), (0.0, 0.55 * S)], (0, 0, 0), segs=16, matrix=FACE, smooth=True)
+    K.box('gold', 1.65 * math.sin(a) - 0.13, YF - 0.58, 1.65 * math.sin(a) + 0.13, YF - 0.48, ZK + 1.65 * math.cos(a) - 0.2, ZK + 1.65 * math.cos(a) + 0.2)
+bar('sgHandHour', GOLD, PL.p(0.0, YF - 0.62, ZK), PL.p(0.75, YF - 0.62, ZK + 0.95), 0.2 * S)
+bar('sgHandMinute', GOLD, PL.p(0.0, YF - 0.68, ZK), PL.p(-1.45, YF - 0.68, ZK + 0.45), 0.14 * S)
+lathe('sgDialBoss', GOLD, [(0.0, 0.0), (0.22 * S, 0.0), (0.18 * S, 0.72 * S), (0.0, 0.78 * S)], (0, 0, 0), segs=16, matrix=FACE, smooth=True)
 for s in (-1, 1):                                          # the niches the figures turn out of, framed in gilt
     K.opening('gold', s * 3.85, YF, ZK - 2.1, 1.55, 4.1, 0.0, -1.0, 'round', 0.5)
     K.opening('shade', s * 3.85, YF, ZK - 1.95, 1.2, 3.8, 0.0, -1.0, 'round', 0.3)
@@ -336,22 +331,32 @@ for ex in (-1, 1):
         lathe(f'sgTurretBall{ex}{ey}', GOLD, [(0.0, 0.0), (0.3 * S, 0.15 * S), (0.3 * S, 0.45 * S), (0.0, 0.62 * S)], PL.p(cx, cy, RZ + 11.5), segs=12, smooth=True)
 
 # ------------------------------------------------------------------ the citadel's wall either side, in coursed stone under its shingled roof
-ARMS = (((T2, WY - 1.0), (XW + 1.0, WY - 1.0)), ((-XW - 1.0, WY - 1.0), (-T2, WY - 1.0)))
-SLITS = [x for x in (-29.0, -24.0, -19.0, -14.0, -9.0, 9.0, 14.0, 19.0, 24.0, 29.0)]
+ARMS = ((T2, XW + 1.0, T2, XW + 1.4), (-XW - 1.0, -T2, -XW - 1.4, -T2))    # (from, to, its roof from, to)
+SLITS = (-29.0, -24.0, -19.0, -14.0, -9.0, 9.0, 14.0, 19.0, 24.0, 29.0)
 ZS = ZT - 1.8                                              # the arrow slits' sills
-for (ax, ay), (bx, by) in ARMS:
+for ax, bx, ra, rb in ARMS:
     K.box('mortar', ax, WY - 1.0, bx, WY + 1.0, -0.6, ZT)
-    face_blocks(('wallA', 'wallB', 'wallC'), ax, ay, bx, by, 0.0, -1.0, -0.6, ZT - 0.05, int(ax),
+    face_blocks(('wallA', 'wallB', 'wallC'), ax, WY - 1.0, bx, WY - 1.0, 0.0, -1.0, -0.6, ZT - 0.05, int(ax),
                 skip=lambda u0, u1, z0, z1, ax=ax: z1 > ZS - 0.1 and z0 < ZS + 1.0 and any(u1 > sx - ax - 0.35 and u0 < sx - ax + 0.35 for sx in SLITS),
                 ground=gz, course=0.55)
-    K.prism_x('shingle', ax - (0.4 if ax < 0 else 0.0), bx + (0.4 if bx > 0 else 0.0), coursed_profile(WY - 1.6, WY + 1.6, ZT, WY, ZT + 1.9, 5, 0.08))
+    K.prism_x('shingle', ra, rb, coursed_profile(WY - 1.6, WY + 1.6, ZT, WY, ZT + 1.9, 5, 0.08))
 for sx in SLITS:
     K.opening('shade', sx, WY - 1.0, ZS, 0.28, 1.0, 0.0, -1.0, 'rect', 0.06)
-for s in (-1, 1):                                          # the wall turning back into the trees at both ends
+GT = 3.3                                                   # the guild towers' half-width
+for s in (-1, 1):                                          # the wall turning back at both ends to a guild tower among the trees
     xa, xb = sorted((s * (XW - 1.0), s * (XW + 1.0)))
     K.box('mortar', xa, WY + 1.0, xb, WY + 14.0, -0.6, ZT)
     face_blocks(('wallA', 'wallB', 'wallC'), xb, WY - 1.0 if s > 0 else WY + 1.0, xb, WY + 14.0, 1.0, 0.0, -0.6, ZT - 0.05, 40 + s, ground=gz, course=0.55)
     K.prism_y('shingle', WY - 1.6, WY + 14.3, coursed_profile(s * XW - 1.6, s * XW + 1.6, ZT, s * XW, ZT + 1.9, 5, 0.08))
+    gx, gy = s * XW, WY + 14.0 + GT
+    g0 = min(gz(gx + i * GT, gy + j * GT) for i in (-1, 1) for j in (-1, 1)) - 0.4
+    K.box('mortar', gx - GT, gy - GT, gx + GT, gy + GT, g0, ZT + 6.5)
+    face_blocks(('wallA', 'wallB', 'wallC'), gx - GT, gy - GT, gx + GT, gy - GT, 0.0, -1.0, g0, ZT + 6.45, 50 + s, ground=gz, course=0.55)
+    face_blocks(('wallA', 'wallB', 'wallC'), gx + GT, gy - GT, gx + GT, gy + GT, 1.0, 0.0, g0, ZT + 6.45, 60 + s, ground=gz, course=0.55)
+    for x, y, nx, ny in ((gx, gy - GT, 0.0, -1.0), (gx + GT, gy, 1.0, 0.0)):
+        K.window(x, y, ZT + 3.2, 0.7, 1.1, nx, ny, frame='stone2', glass='shade', sill=True, bars=True, depth=0.4)
+    tiled(gx, gy, ZT + 6.5, [((GT + 0.6) * (1 - i / 10) + 0.15 * i / 10, 5.5 * i / 10) for i in range(11)], 4, 0.6,
+          lambda q, j: 'cap' if (q + j) % 5 == 0 else 'roof', 'cap')
 
 
 # ------------------------------------------------------------------ the burgher houses
@@ -380,12 +385,12 @@ def saxon(wall, W, D, H, kind, gate, dormers, chimney):
     K.opening('door', xg, y0, 0.0, 2.5, 2.95, 0.0, -1.0, 'round', 0.34)
     K.opening('shade', xg, y0, 0.0, 0.06, 2.6, 0.0, -1.0, 'rect', 0.4)
     n = max(2, int(W / 2.5))
-    for f, z in ((0, 1.1), (1, 4.3)):
+    for f, z, hood in ((0, 1.1, None), (1, 4.3, 'cornice')):
         for i in range(n):
             x = x0 + W * (i + 0.5) / n
             if f == 0 and abs(x - xg) < 2.4:
                 continue
-            K.window(x, y0, z, 0.95, 1.45, 0.0, -1.0, frame='trim', glass='glass', sill=True, hood='cornice' if f else None, bars=True, depth=0.3)
+            K.window(x, y0, z, 0.95, 1.45, 0.0, -1.0, frame='trim', glass='glass', sill=True, hood=hood, bars=True, depth=0.3)
     K.window(x1, -D / 4, 4.3, 0.95, 1.45, 1.0, 0.0, frame='trim', glass='glass', sill=True, hood='cornice', bars=True, depth=0.3)
     if kind == 'eave':
         R = 0.78 * D
@@ -399,7 +404,6 @@ def saxon(wall, W, D, H, kind, gate, dormers, chimney):
             zb = H + R * (0.28 if i % 2 == 0 else 0.5)
             x = x0 + W * (i + 0.5) / dormers
             eyebrow(x, (y0 - 0.55) + (zb - H + 0.05) / slope + 0.06, zb, 1.7, 0.5, 0.0, -1.0, slope)
-        top = (H + R, 0.0)
     else:
         R = 0.85 * W
         K.prism_y('roof', y0 - 0.45, y1 + 0.45, coursed_profile(x0 - 0.55, x1 + 0.55, H - 0.05, 0.0, H + R, 12, 0.09))
@@ -413,15 +417,15 @@ def saxon(wall, W, D, H, kind, gate, dormers, chimney):
             zb = H + R * (0.3 if i % 2 == 0 else 0.48)
             y = y0 + D * (i + 0.5) / dormers
             eyebrow((x1 + 0.55) - (zb - H + 0.05) / slope - 0.06, y, zb, 1.7, 0.5, 1.0, 0.0, slope)
-        top = (0.0, H + R)
     if chimney:
-        cz = top[0] if kind == 'eave' else top[1]
-        K.chimney(W * 0.22, 0.6 if kind == 'eave' else D * 0.2, cz - 1.4, 2.6, 0.8, 'chimney', 'cap')
+        cxh, cyh = (W * 0.22, 0.6) if kind == 'eave' else (0.6, D * 0.2)
+        K.chimney(cxh, cyh, H + R - 1.4, 2.6, 0.8, 'chimney', 'cap')
 
 
 HOUSES = []                                                # (x, y, w, d, kind)
 hr = random.Random(1191)
-for xa, xb, y0 in ((-28.0, -7.5, -30.5), (8.0, 31.0, -30.5), (-33.0, -12.5, WY + 7.0), (4.0, 31.0, WY + 7.0)):
+for xa, xb, y0 in ((-28.0, -7.5, -30.5), (8.0, 31.0, -30.5), (-38.5, -29.0, -15.0), (4.0, 31.0, WY + 7.0), (0.0, 26.0, WY + 19.0)):
+    # the lower town, then the citadel's two rows east of the tower (its west side wooded)
     x = xa
     while True:
         kind = 'eave' if hr.random() < 0.65 else 'gable'
@@ -478,9 +482,11 @@ def open_ground(x, y):
     return min([(PL.reach * S - 0.01 - math.hypot(x, y)) / 0.02] + [(math.hypot(X - hx, Y - hy) - hr_) * S / 0.02 for hx, hy, hr_ in RES])
 
 
-for k, (cx, cy, r) in enumerate(((-24.0, 31.0, 10.0), (20.0, 31.0, 9.0), (-38.0, -7.0, 6.0), (35.0, -14.0, 5.0))):
-    wood(land, lambda x, y, cx=cx, cy=cy, r=r: min(1.0 - math.hypot(x - cx * S, y - cy * S) / (r * S), open_ground(x, y)), kind='broadleaf', size=0.05,
+TREES = []
+for k, (cx, cy, r) in enumerate(((-20.0, 19.0, 9.5), (-31.0, 23.0, 6.0), (28.0, 25.0, 6.5), (35.0, -14.0, 5.0))):
+    TREES += wood(land, lambda x, y, cx=cx, cy=cy, r=r: min(1.0 - math.hypot(x - cx * S, y - cy * S) / (r * S), open_ground(x, y)), kind='broadleaf', size=0.05,
          density=2.5, cap=40, gaps=0.1, edge=0.15, seed=180 + k, colours=('#6f9a48', '#628c40', '#7aa552'))
+print('WOODS', len(TREES))
 grass_drifts(land, open_ground, size=0.016, density=2.0, cap=800, seed=31, colours=('#62833d', '#71904a', '#5a7a38'))
 
 # ------------------------------------------------------------------ people in the lane and the square

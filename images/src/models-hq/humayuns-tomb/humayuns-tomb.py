@@ -21,7 +21,7 @@ from hq import window_outline
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.022, origin=(0.0, 0.0))
+PL = Plan(0.025, origin=(0.0, 0.0))
 S = PL.S
 M['htRed'] = cavity(ashlar('htRed', '#b45a3f', '#a65038', '#aa533a', 1.4, 0.6, S), 0.02, 0.5)
 M['htRedDark'] = cavity(material('htRedDark', '#9a4834', 0.85, vary='#8f4230', vary_scale=20, bump=0.1, bump_scale=220), 0.02, 0.5)
@@ -46,7 +46,7 @@ class Garden(Land):
     def pick(self, z, nzv, x, y):
         if math.hypot(x, y) < RIM_IN:
             xm, ym = to_m(x, y)
-            if max(abs(xm), abs(ym)) < 46.0:
+            if max(abs(xm), abs(ym)) < 40.0:
                 return IPAVE
         return Land.pick(self, z, nzv, x, y)
 
@@ -115,7 +115,7 @@ def shaft(name, x, y, z0, h, r):
 
 
 # ------------------------------------------------------------------ the platform: deep arched cells round a notched core, the four stairs
-PW, PC, NH, ND = 42.0, 40.2, 3.5, 30.0           # its outer face, its cells' backs, the stair notch's half-width and inner end
+PW, PC, NH, ND = 36.0, 34.2, 3.5, 26.4           # its outer face, its cells' backs, the stair notch's half-width and inner end
 
 
 def notched(h):
@@ -132,7 +132,7 @@ K.band('redDark', notched(PW), PH - 0.45, PH, 0.35)                       # the 
 for sx in (-1.0, 1.0):
     for sy in (-1.0, 1.0):
         K.box('red', min(sx * PC, sx * PW), min(sy * PC, sy * PW), max(sx * PC, sx * PW), max(sy * PC, sy * PW), -0.2, PH)
-CELLS = 7
+CELLS = 6
 cw = (PC - NH) / CELLS
 for nx, ny in AXES:
     cx, cy = nx * PC, ny * PC
@@ -147,7 +147,7 @@ for nx, ny in AXES:
             K.opening('dark', x, y, 0.0, 1.3, 2.6, nx, ny, 'rect', 0.08)
     steps = 12                                                            # the stair up through the notch
     for k in range(steps):
-        r0, r1 = PW - 1.0 * k, (PW - 1.0 * (k + 1)) if k < steps - 1 else ND
+        r0, r1 = PW - 0.8 * k, (PW - 0.8 * (k + 1)) if k < steps - 1 else ND
         top = 0.6 + (PH - 0.6) * (k + 1) / steps
         xa, ya = nx * r0 + (-ny) * -NH, ny * r0 + nx * -NH
         xb, yb = nx * r1 + (-ny) * NH, ny * r1 + nx * NH
@@ -190,7 +190,7 @@ for nx, ny in AXES:
     rect_frame('marble', cx, cy, nx, ny, 0.0, D - 0.05, D + 0.12, 9.6, PH + 17.2, PH + 19.3, 0.3)          # the inscription panel
     for s in (-1.0, 1.0):
         star('marble', cx, cy, nx, ny, s * 4.75, PH + 14.6, 0.9, D - 0.05, D + 0.12)
-    rel('marble', cx, cy, nx, ny, 0.0, -0.1, D + 0.18, [(-7.15, PT), (7.15, PT), (7.15, PT + 0.3), (-7.15, PT + 0.3)])   # its coping
+    rel('marble', cx, cy, nx, ny, 0.0, D - 0.8, D + 0.18, [(-7.15, PT), (7.15, PT), (7.15, PT + 0.3), (-7.15, PT + 0.3)])   # its coping
     # the iwan's back: an arch line, a lattice over a door
     rel('marble', cx, cy, nx, ny, 0.0, -0.05, 0.15, [(a, PH + b) for a, b in Kit.arch_band(6.6, 12.3, 6.0, 12.0, 'pointed')])
     x, y = at(cx, cy, nx, ny, 0.0)
@@ -214,6 +214,8 @@ for k in range(4):                                                        # the 
 for k, (x, y) in enumerate(OUT):                                          # shafts on the corners
     shaft(f'cornerShaft{k}', x, y, PH, TOP - PH + 1.6, 0.5)
 K.band('marble', OUT, PH - 0.05, PH + 0.45, 0.3)                          # the plinth's marble band
+K.band('buff', OUT, PH, PH + 0.06, 1.5)                                   # the paving round the tomb, the platform's border
+K.band('buff', offset_outline(notched(PW), -1.4), PH, PH + 0.06, 1.4)
 K.band('marble', OUT, TOP - 0.55, TOP - 0.1, 0.25)                        # the cornice's
 K.band('red', offset_outline(OUT, -0.9), TOP - 0.04, TOP + 1.1, 0.9)      # the parapet
 K.band('marble', offset_outline(OUT, -0.95), TOP + 1.1, TOP + 1.3, 1.03)
@@ -278,7 +280,7 @@ def wbox(role, nx, ny, u0, u1, r0, r1, z0, z1):
     K.box(role, min(xa, xb), min(ya, yb), max(xa, xb), max(ya, yb), z0, z1)
 
 
-WE, PE = 54.0, 62.0                              # where the walkways end, and their pools' platforms
+WE, PE = 46.0, 53.0                              # where the walkways end, and their pools' platforms
 for nx, ny in AXES:
     for s in (-1.0, 1.0):
         wbox('pave', nx, ny, s * 1.1, s * 4.6, PW, WE, -0.3, 0.6)
@@ -299,28 +301,28 @@ for nx, ny in AXES:
 def keep_clear(x, y, r):
     xm, ym = to_m(x, y)
     m = r / S + 1.2
-    if max(abs(xm), abs(ym)) < 46.0 + m:
+    if max(abs(xm), abs(ym)) < 40.0 + m:
         return True
-    return (abs(xm) < 5.5 + m and abs(ym) > 40.0) or (abs(ym) < 5.5 + m and abs(xm) > 40.0)
+    return (abs(xm) < 5.5 + m and abs(ym) > 34.0) or (abs(ym) < 5.5 + m and abs(xm) > 34.0)
 
 
 GREEN = ('#3d6b30', '#4a7a37', '#345e2a')
-for (gx, gy, gr), seed, size in (((-24.0, 56.0, 8.0), 61, 0.08), ((24.0, 56.0, 7.5), 62, 0.075), ((-56.0, 24.0, 7.5), 63, 0.08), ((-56.0, -24.0, 7.0), 64, 0.075),
-                                 ((56.0, 24.0, 6.5), 65, 0.07), ((-46.0, 46.0, 6.0), 66, 0.08), ((46.0, 46.0, 5.5), 67, 0.07), ((-46.0, -46.0, 5.5), 68, 0.07),
-                                 ((24.0, -56.0, 6.0), 69, 0.06), ((56.0, -24.0, 6.0), 70, 0.06), ((46.0, -46.0, 4.5), 71, 0.055)):
+for (gx, gy, gr), seed, size in (((-20.0, 48.0, 7.0), 61, 0.08), ((20.0, 48.0, 6.5), 62, 0.075), ((-48.0, 20.0, 6.5), 63, 0.08), ((-48.0, -20.0, 6.0), 64, 0.075),
+                                 ((48.0, 20.0, 6.0), 65, 0.07), ((-40.0, 40.0, 5.0), 66, 0.08), ((40.0, 40.0, 5.0), 67, 0.07), ((-40.0, -40.0, 5.0), 68, 0.07),
+                                 ((20.0, -48.0, 5.0), 69, 0.06), ((48.0, -20.0, 5.0), 70, 0.06), ((40.0, -40.0, 4.0), 71, 0.055)):
     cx, cy = PL.xy(gx, gy)
     wood(land, area=(cx, cy, gr * S), kind='broadleaf', size=size, density=2.2, cap=40, seed=seed, gaps=0.08, edge=0.15, colours=GREEN, avoid=keep_clear)
 grass_drifts(land, area=None, size=0.02, density=1.2, cap=500, seed=81, colours=('#6c9a40', '#7aa648', '#5f8d38'), avoid=keep_clear)
 
 # ------------------------------------------------------------------ visitors
-spots = [(0.0, -47.0, 0.6), (2.2, -51.5, 0.6), (-2.4, -56.0, 0.6), (48.0, 2.4, 0.6), (52.5, -2.6, 0.6), (-8.0, -32.0, PH), (12.0, -30.5, PH), (31.0, 8.0, PH),
-         (30.5, -14.0, PH), (33.0, 20.0, PH), (-27.0, -30.0, PH), (0.4, -36.0, 0.6 + (PH - 0.6) * 7 / 12), (3.0, -26.2, PH), (27.0, -1.5, PH), (-1.8, -60.5, 0.6)]
+spots = [(0.0, -39.0, 0.6), (2.2, -42.5, 0.6), (-2.4, -45.0, 0.6), (40.0, 2.4, 0.6), (44.0, -2.6, 0.6), (-9.0, -28.5, PH), (12.0, -27.5, PH), (28.5, 8.0, PH),
+         (28.0, -14.0, PH), (29.0, 18.0, PH), (-27.0, -27.0, PH), (0.4, -31.0, 0.6 + (PH - 0.6) * 7 / 12), (3.0, -25.6, PH), (26.0, -6.0, PH), (-4.2, -50.0, 0.6)]
 K.people(spots, PL.people_scale(exaggerate=1.5), seed=1572)
 
 K.build({'red': M['htRed'], 'redDark': M['htRedDark'], 'buff': M['htBuff'], 'marble': M['htMarble'], 'pave': M['htPave'], 'dark': M['shadow'],
          'water': M['htWater']})
 
-R = Matrix.Rotation(math.radians(-69.0), 4, 'Z')
+R = Matrix.Rotation(math.radians(-56.0), 4, 'Z')
 for ob in list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('humayuns-tomb')

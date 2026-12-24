@@ -108,7 +108,7 @@ M['jsTile'] = cavity(banded(material('jsTile', '#5c5f62', 0.6, vary='#505356', v
                             0.314 / (0.25 * S), strength=0.35), 0.03, 0.5)
 M['jsRidge'] = material('jsRidge', '#e7e3d9', 0.8)
 M['jsGranite'] = cavity(masonry('jsGranite', '#c3beb2', '#a29d91', scale=1.0 / (0.7 * S), rough=0.8, vary='#bab5a9'), 0.02, 0.5)
-M['jsStone'] = cavity(material('jsStone', '#bcb7ab', 0.8, vary='#b1ac a0'.replace(' ', ''), vary_scale=1.0 / (0.4 * S), bump=0.3, bump_scale=1.0 / (0.05 * S)), 0.02, 0.6)
+M['jsStone'] = cavity(material('jsStone', '#bcb7ab', 0.8, vary='#b1aca0', vary_scale=1.0 / (0.4 * S), bump=0.3, bump_scale=1.0 / (0.05 * S)), 0.02, 0.6)
 M['jsWood'] = cavity(material('jsWood', '#8a5a3c', 0.7, vary='#7d5136', vary_scale=1.0 / (0.5 * S)), 0.02, 0.5)
 M['jsDark'] = material('jsDark', '#3a3430', 0.8)
 M['jsMound'] = material('jsMound', '#6a9445', 0.9, vary='#729c4b', vary_scale=1.0 / (2.0 * S), bump=0.4, bump_scale=1.0 / (0.05 * S))
@@ -314,11 +314,15 @@ kerb(Y_MID, T_MID)
 kerb(Y_UP, T_UP)
 
 
+FIGS = []
+
+
 def figure(x, y, z, h, role='stone', warrior=False):
     """A stone official or soldier: a plinth, the robed body standing in a block, the hands joined over a
     tablet (or a sword), the head under its hat."""
     K.box(role, x - 0.6, y - 0.55, x + 0.6, y + 0.55, z - 0.3, z + 0.3)
-    lathe(f'jsFig{rng.randrange(10 ** 6)}', M['jsStone'], [(0.52 * S, 0.0), (0.56 * S, 0.5 * S), (0.5 * S, (h - 1.1) * S), (0.42 * S, (h - 0.9) * S),
+    FIGS.append(1)
+    lathe(f'jsFig{len(FIGS)}', M['jsStone'], [(0.52 * S, 0.0), (0.56 * S, 0.5 * S), (0.5 * S, (h - 1.1) * S), (0.42 * S, (h - 0.9) * S),
                                                           (0.0, (h - 0.88) * S)], PL.p(x, y, z + 0.3), segs=12, sy=0.8)
     K.blob(role, x, y - 0.05, z + 0.3 + h - 0.62, 0.34, 1.05)
     K.box(role, x - 0.4, y - 0.4, x + 0.4, y + 0.35, z + 0.3 + h - 0.38, z + 0.3 + h - 0.26)
@@ -368,7 +372,7 @@ for k in range(12):                                                   # the scre
     a2 = a + math.pi / 12
     cx_, cy_ = MC[0] + MR * math.cos(a2), MC[1] + MR * math.sin(a2)
     K.relief('stone', cx_, cy_, math.cos(a2), math.sin(a2), -0.05, 0.1, [(-0.7, T_UP - 0.1), (0.7, T_UP - 0.1), (0.7, T_UP + 0.5), (-0.7, T_UP + 0.5)])
-    K.relief('stone', cx_, cy_, math.cos(a2), math.sin(a2), 0.05, 0.17, [(-0.2, T_UP + 0.0), (0.2, T_UP + 0.0), (0.25, T_UP + 0.25), (0.0, T_UP + 0.42),
+    K.relief('stone', cx_, cy_, math.cos(a2), math.sin(a2), 0.05, 0.17, [(-0.2, T_UP), (0.2, T_UP), (0.25, T_UP + 0.25), (0.0, T_UP + 0.42),
                                                                          (-0.25, T_UP + 0.25)])
 lathe('jsMound', M['jsMound'], [((MR - 0.08) * S, 0.0)] + [((MR - 0.08) * math.cos(t_ * math.pi / 24) * S, 3.6 * math.sin(t_ * math.pi / 24) ** 0.85 * S)
                                                        for t_ in range(1, 13)], PL.p(MC[0], MC[1], T_UP + 0.75), segs=96, smooth=True)

@@ -1,29 +1,72 @@
-# Rila Monastery in the high-quality look (hq.py), laid out in metres (its courtyard drawn smaller, the
-# front wing low, to show it): the monastery's courtyard enclosed by its tall wings, their inner faces
-# tiered with arcades of striped arches and wooden balconies under roofs of stone slabs; the Church of
-# the Nativity in the middle, its galleries of red-and-white striped arches and its five lead domes;
-# Hrelyo's medieval stone tower beside it; the pine-forested Rila mountains all round, and people.
+# Rila Monastery in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres (the courtyard
+# drawn smaller than it is and the front wing low, to show it). The wings round the cobbled courtyard,
+# their courtyard fronts in tiers: arcades of white piers and arches, every arch ringed in its own red,
+# white and black voussoirs, the galleries set back behind them with their doors and windows, wooden
+# railings across the upper arches; on top the open wooden galleries on their posts under the deep
+# eaves, the rafters' ends showing; the roofs in coursed slabs; outside, the stone of the fortress walls
+# with small windows and the gate. The Church of the Nativity in the middle: its arcaded porch on three
+# sides, slender columns under striped arches; the walls above with their striped bands; five domes on
+# their drums, each drum with arched windows between pilasters, lead domes, lanterns and crosses.
+# Hrelyo's Tower beside it in its stone courses, its small arched windows, the belfry on top and its
+# roof. The fountain in the courtyard; the cobbled way to the gate; the pine forest grouped on the
+# mountain slopes behind; people.
 # Run: blender -b --factory-startup -P rila.py -- rila-1024.png 1024 rila.blend [samples]
-import os, sys
+import os, sys, random
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
+from parts import *
+from scenery import *
+from mathutils import noise as mnoise
 
 setup(base=False)
 rng = random.Random(927)
-M['stripes'] = striped('rilaStripes', ['#f2ede2', '#a8402e', '#f2ede2', '#2a2a2a'], 'X', 70.0, rough=0.6)
-M['whiteR'] = material('rilaWhite', '#efe9dc', 0.7, vary='#e4ddcf', vary_scale=24)
-M['stoneR'] = masonry('rilaStone', '#a39a8a', '#7c7466', scale=90, rough=0.9, vary='#9a9181')
-M['slabR'] = material('rilaSlabRoof', '#6f655a', 0.85, vary='#625a50', vary_scale=40, bump=0.3, bump_scale=200)
-M['leadR'] = material('rilaLead', '#7c858a', 0.5, metallic=0.4)
-M['woodR'] = material('rilaBalcony', '#6b4a30', 0.75)
-M['courtR'] = masonry('rilaCourt', '#c9bfa9', '#a69c86', scale=70, rough=0.85, vary='#bfb59f')
-M['recessR'] = material('rilaRecess', '#3a2a22', 0.9)
-M['slopeR'] = material('rilaSlope', '#5a7a3a', 0.9, vary='#668643', vary_scale=14)
-M['pineR'] = material('rilaPine', '#2c5631', 0.85, vary='#37643b', vary_scale=14, bump=0.3, bump_scale=90)
 
-S = 0.024               # metres to the tile's units
-Z0 = G
+
+class HPlan(Plan):
+    """A Plan in metres; set() puts a frame (origin in tile metres, turn, floor) in place."""
+
+    def __init__(self, scale):
+        super().__init__(scale)
+        self.set()
+
+    def set(self, cx=0.0, cy=0.0, a=0.0, z=0.0):
+        self.cx, self.cy, self.c, self.s, self.zoff = cx, cy, math.cos(a), math.sin(a), z
+
+    def xy(self, x, y):
+        return ((self.cx + x * self.c - y * self.s) * self.S, (self.cy + x * self.s + y * self.c) * self.S)
+
+    def p(self, x, y, z=0.0):
+        X, Y = self.xy(x, y)
+        return Vector((X, Y, G + (z + self.zoff) * self.S))
+
+    def opening(self, lst, x, y, z, w, h, nx, ny, shape='rect'):
+        q = self.p(x, y, z)
+        lst.append((q.x, q.y, q.z, w * self.S, h * self.S, (nx * self.c - ny * self.s, nx * self.s + ny * self.c), shape))
+
+
+PL = HPlan(0.028)
+S = PL.S
+K = Kit(PL)
+
+
+def nz(x, y, f=1.0, s=0.29):
+    return mnoise.noise(Vector((x * f, y * f, s)))
+
+
+TA = -math.radians(32.0)                                  # the frame whose x runs straight across the picture
+BA = TA + math.radians(10.0)                              # turned so the camera stands a little to the left
+CB, SB = math.cos(BA), math.sin(BA)
+YC = 0.0
+
+
+def T(x, y):
+    return (x * CB - (y - YC) * SB) * S, (x * SB + (y - YC) * CB) * S
+
+
+def F(x, y):
+    X, Y = x / S, y / S
+    return X * CB + Y * SB, -X * SB + Y * CB + YC
 
 
 def smooth(t):
@@ -31,102 +74,109 @@ def smooth(t):
     return t * t * (3 - 2 * t)
 
 
-def ground(x, y):
-    """The valley floor round the monastery, the mountains rising behind and at the sides."""
-    return 26.0 * smooth((y - 30.0) / 26.0) + 14.0 * smooth((abs(x) - 36.0) / 20.0)
+# ------------------------------------------------------------------ the plan (frame metres, -y toward the camera)
+CX, CY0, CY1 = 26.0, -24.0, 22.0                           # the courtyard: half-width, front and back (the arcades' lines)
+GD = 1.8                                                   # the galleries' depth behind the arcades
+OX, OY0, OY1 = 34.0, -32.0, 31.0                           # the wings' outer faces
+SH = 3.6                                                   # a storey
+FOOT = []
 
 
-def H(x, y):
-    rim = smooth((1.48 - math.hypot(x, y)) / 0.14)
-    return ground(x / S, y / S) * S * rim
+def in_court(fx, fy, m=0.0):
+    return -CX + m < fx < CX - m and CY0 + m < fy < CY1 - m
 
 
-land = ground_tile(H, [M['slopeR']], lambda z, nz, x, y: 0, rings=300, segs=900)
-BEFORE = set(bpy.data.objects)
+def in_foot(fx, fy, m):
+    return any(x0 - m < fx < x1 + m and y0 - m < fy < y1 + m for x0, y0, x1, y1 in FOOT)
 
 
-def P(x, y, z):
-    return Vector((x * S, y * S, Z0 + z * S))
+def ground(fx, fy):
+    """The valley floor, the mountain rising behind the monastery and a little at its sides."""
+    if abs(fx) < OX + 3.0 and OY0 - 3.0 < fy < OY1 + 3.0:
+        return 0.0
+    return 11.0 * smooth((fy - OY1 - 2.0) / 20.0) + 4.0 * smooth((abs(fx) - OX - 2.0) / 14.0) * smooth((fy + 10.0) / 30.0) + 0.5 * nz(fx, fy, 0.08)
 
 
-WIN = []
-slab('court', M['courtR'], [(-30.0 * S, -26.0 * S), (30.0 * S, -26.0 * S), (30.0 * S, 26.0 * S), (-30.0 * S, 26.0 * S)], Z0, Z0 + 0.15 * S, margin=0.03)
+class Court:
+    """The courtyard's joints (its cobbles stand on them) and the cobbled way out of the gate."""
+    order = 5
+
+    def __init__(self, land):
+        self.i = land.mat(material('rlJoint', '#7a7268', 0.95, vary='#706860', vary_scale=30.0))
+
+    def shape(self, x, y, z):
+        return z
+
+    def paved(self, fx, fy):
+        return in_court(fx, fy, -0.5) or (abs(fx) < 3.2 + 0.4 * nz(fx, fy, 0.5) and fy < OY0 + 0.5)
+
+    def pick(self, z, nzv, x, y):
+        return self.i if self.paved(*F(x, y)) else None
+
+    def clear(self, x, y, r):
+        fx, fy = F(x, y)
+        return not (self.paved(fx, fy) or (abs(fx) < OX + 2.0 and OY0 - 2.0 < fy < OY1 + 2.0))
+
+    def dress(self):
+        pass
 
 
-def wing(name, x0, x1, y0, y1, h, face, storeys):
-    """A residential wing: stone outside, its courtyard face tiered with striped arcades and balconies."""
-    box(name, M['stoneR'], P((x0 + x1) / 2, (y0 + y1) / 2, h / 2), ((x1 - x0) * S, (y1 - y0) * S, h * S), bevel=0)
-    gable_roof(name + 'Roof', M['slabR'], (x0 - 0.8) * S, (x1 + 0.8) * S, (y0 - 0.8) * S, (y1 + 0.8) * S, Z0 + h * S, 3.0 * S, over=0.0, along='x' if face[0] == 0 else 'y')
-    along = (x1 - x0) if face[0] == 0 else (y1 - y0)
-    sh = h / storeys
-    for st in range(storeys):
-        z = st * sh
-        if face[0] == 0:
-            yy = y0 - 0.05 if face[1] < 0 else y1 + 0.05
-            box(f'{name}Band{st}', M['whiteR'], P((x0 + x1) / 2, yy + face[1] * 0.05, z + sh - 0.4), ((x1 - x0) * S, 0.2 * S, 0.8 * S), bevel=0)
-            if st:
-                box(f'{name}Balcony{st}', M['woodR'], P((x0 + x1) / 2, yy + face[1] * 0.8, z + 0.2), ((x1 - x0) * S, 1.6 * S, 0.3 * S), bevel=0)
-        else:
-            xx = x0 - 0.05 if face[0] < 0 else x1 + 0.05
-            box(f'{name}Band{st}', M['whiteR'], P(xx + face[0] * 0.05, (y0 + y1) / 2, z + sh - 0.4), (0.2 * S, (y1 - y0) * S, 0.8 * S), bevel=0)
-            if st:
-                box(f'{name}Balcony{st}', M['woodR'], P(xx + face[0] * 0.8, (y0 + y1) / 2, z + 0.2), (1.6 * S, (y1 - y0) * S, 0.3 * S), bevel=0)
-        n = int(along / 3.2)
-        for k in range(n):
-            u = (k + 0.5) / n
-            if face[0] == 0:
-                c = P(x0 + u * along, y0 - 0.06 if face[1] < 0 else y1 + 0.06, 0)
-            else:
-                c = P(x0 - 0.06 if face[0] < 0 else x1 + 0.06, y0 + u * along, 0)
-            WIN.append((c.x, c.y, Z0 + (z + 0.5) * S, 2.2 * S, (sh - 1.4) * S, face, 'round'))
+land = Land(base=lambda x, y: ground(*F(x, y)) * S, grass=('#6f9442', '#79a04a'), earth='#6f9442', cut='#6f9442')
+COURT = land.add(Court(land))
+land.build()
+PL.set(YC * SB, -YC * CB, BA, 0.0)
+
+MATS = {'plaster': cavity(material('rlPlaster', '#f1ece0', 0.75, vary='#e7e1d3', vary_scale=24.0, bump=0.1, bump_scale=300.0), 0.02, 0.5),
+        'red': cavity(material('rlRed', '#a8432f', 0.7, vary='#9a3b29', vary_scale=40.0), 0.015, 0.6),
+        'white': cavity(material('rlWhite', '#f4f0e6', 0.7), 0.015, 0.6),
+        'black': cavity(material('rlBlack', '#2c2a28', 0.7), 0.015, 0.6),
+        'stone': cavity(rubble('rlStone', '#a1998a', '#6f685d', 0.9, 0.45, S, vary='#8d8476'), 0.02, 0.55),
+        'course': cavity(ashlar('rlCourse', '#a49b8b', '#787063', '#958c7c', 1.1, 0.55, S), 0.02, 0.55),
+        'wood': cavity(material('rlWood', '#6d4a30', 0.75, vary='#5f402a', vary_scale=40.0, bump=0.2, bump_scale=300.0), 0.02, 0.55),
+        'roof': cavity(material('rlRoof', '#6e655b', 0.85, vary='#625a51', vary_scale=40.0, bump=0.3, bump_scale=260.0), 0.02, 0.55),
+        'lead': cavity(material('rlLead', '#7d868b', 0.5, vary='#737c81', vary_scale=14.0, metallic=0.4), 0.02, 0.6),
+        'shade': material('rlShade', '#2f2620', 0.9),
+        'glass': material('rlGlass', '#33404a', 0.3),
+        'gold': material('rlGold', '#d6aa45', 0.3, metallic=0.85),
+        'water': material('rlWater', '#5d8a98', 0.15)}
+STRIPES = ('red', 'white', 'black', 'white')
 
 
-# ------------------------------------------------------------------ the wings round the courtyard (the front one kept low)
-wing('wingBack', -32.0, 32.0, 26.0, 34.0, 18.0, (0, -1), 4)
-wing('wingLeft', -40.0, -32.0, -26.0, 34.0, 16.0, (1, 0), 4)
-wing('wingRight', 32.0, 40.0, -26.0, 34.0, 16.0, (-1, 0), 4)
-box('frontWall', M['stoneR'], P(0.0, -30.0, 2.5), (72.0 * S, 4.0 * S, 5.0 * S), bevel=0)
-box('gate', M['stripes'], P(0.0, -32.1, 2.4), (6.0 * S, 0.3 * S, 4.4 * S), bevel=0)
+# ------------------------------------------------------------------ the details, all standing proud or set back
+def rect(u0, z0, u1, z1):
+    return [(u0, z0), (u1, z0), (u1, z1), (u0, z1)]
 
-# ------------------------------------------------------------------ the church: its striped galleries, the five lead domes
-box('church', M['whiteR'], P(0.0, 4.0, 6.0), (28.0 * S, 18.0 * S, 12.0 * S), bevel=0)
-box('churchStripe', M['stripes'], P(0.0, 4.0, 11.2), (28.3 * S, 18.3 * S, 1.2 * S), bevel=0)
-for s, (x0, x1, y0, y1) in (('front', (-16.0, 16.0, -8.0, -5.0)), ('left', (-17.0, -14.0, -5.0, 13.0)), ('right', (14.0, 17.0, -5.0, 13.0))):
-    box(f'gallery{s}', M['stripes'], P((x0 + x1) / 2, (y0 + y1) / 2, 3.6), ((x1 - x0) * S, (y1 - y0) * S, 7.2 * S), bevel=0)
-    gable_roof(f'galleryRoof{s}', M['leadR'], (x0 - 0.4) * S, (x1 + 0.4) * S, (y0 - 0.4) * S, (y1 + 0.4) * S, Z0 + 7.2 * S, 1.6 * S, over=0.0, along='x' if s == 'front' else 'y')
-for k in range(9):
-    x = -14.0 + 28.0 * (k + 0.5) / 9
-    c = P(x, -8.06, 0)
-    WIN.append((c.x, c.y, Z0 + 0.2 * S, 2.2 * S, 5.4 * S, (0, -1), 'round'))
-gable_roof('churchRoof', M['leadR'], -14.6 * S, 14.6 * S, -5.6 * S, 13.6 * S, Z0 + 12.0 * S, 3.0 * S, over=0.0, along='x')
-for k, (x, y, r, dz) in enumerate(((0.0, 4.0, 3.6, 4.0), (-9.0, 4.0, 2.4, 2.6), (9.0, 4.0, 2.4, 2.6), (0.0, -2.0, 2.2, 2.2), (0.0, 10.0, 2.2, 2.2))):
-    cylinder(f'drum{k}', M['whiteR'], r * S, dz * S, P(x, y, 13.0), segs=24)
-    lathe(f'dome{k}', M['leadR'], [(r * 1.05 * S, 0.0), (r * 1.0 * S, r * 0.5 * S), (r * 0.6 * S, r * 0.95 * S), (0.0, r * 1.15 * S)], P(x, y, 13.0 + dz), segs=24, smooth=True)
-    lathe(f'cross{k}', M['leadR'], [(0.15 * S, 0.0), (0.12 * S, 1.6 * S), (0.0, 1.8 * S)], P(x, y, 13.0 + dz + r * 1.15), segs=6)
 
-# ------------------------------------------------------------------ Hrelyo's Tower, the pines on the mountains, people
-box('hrelyoTower', M['stoneR'], P(20.0, 16.0, 11.5), (8.0 * S, 8.0 * S, 23.0 * S), bevel=0)
-hip_roof('hrelyoRoof', M['slabR'], 20.0 * S, 16.0 * S, Z0 + 23.0 * S, 9.0 * S, 9.0 * S, 3.4 * S, over=0.0)
-for z in (8.0, 14.0, 19.0):
-    c = P(20.0, 11.95, 0)
-    WIN.append((c.x, c.y, Z0 + z * S, 0.8 * S, 1.6 * S, (0, -1), 'round'))
-glazed('arches', WIN, M['whiteR'], glass=M['recessR'], depth=0.3 * S, bars=False)
-PINES = []
-for p in scatter_on(land, 8000, (-1.5, 1.5, -1.5, 1.5), lambda p, m: math.hypot(p.x, p.y) < 1.34, seed=6):
-    x, y = p.x / S, p.y / S
-    if -44.0 < x < 44.0 and -36.0 < y < 38.0:
-        continue
-    PINES.append((p.x, p.y, p.z))
-    if len(PINES) >= 160:
-        break
-for k, (x, y, z) in enumerate(PINES):
-    h = rng.uniform(6.0, 10.0) * S
-    lathe(f'pine{k}', M['pineR'], [(h * 0.32, 0.0), (h * 0.28, h * 0.3), (h * 0.18, h * 0.65), (0.0, h)], (x, y, z + 0.4 * S), segs=7)
-for k, (x, y, shirt) in enumerate(((-8.0, -16.0, 'red'), (6.0, -18.0, 'blue'), (-20.0, -4.0, 'yellow'), (22.0, 0.0, 'green'))):
-    c = P(x, y, 0.15)
-    person(f'p{k}', c.x, c.y, rng.random() * 6, shirt, z=c.z, scale=0.8)
+def arc(uc, r, zs, a0=0.0, a1=math.pi, n=10):
+    return [(uc + r * math.cos(a0 + (a1 - a0) * j / n), zs + r * math.sin(a0 + (a1 - a0) * j / n)) for j in range(n + 1)]
 
-R = Matrix.Rotation(math.radians(-32.0 + 14.0), 4, 'Z')
-for ob in [land] + list(set(bpy.data.objects) - BEFORE):
-    ob.matrix_world = R @ ob.matrix_world
-render('rila')
+
+class Face:
+    """A façade line from (x0, y0) to (x1, y1), its outside to the right; reliefs placed along it."""
+
+    def __init__(self, x0, y0, x1, y1):
+        self.x0, self.y0 = x0, y0
+        self.L = math.hypot(x1 - x0, y1 - y0)
+        self.tx, self.ty = (x1 - x0) / self.L, (y1 - y0) / self.L
+        self.nx, self.ny = self.ty, -self.tx
+
+    def at(self, u, d=0.0):
+        return self.x0 + self.tx * u + self.nx * d, self.y0 + self.ty * u + self.ny * d
+
+    def rel(self, role, d0, d1, pts, back=0.0):
+        """pts as (u along the face, z); back moves the whole relief behind the face line."""
+        x, y = self.at(0.0, -back)
+        K.relief(role, x, y, self.nx, self.ny, d0, d1, pts)
+
+    def box(self, role, u0, u1, d0, d1, z0, z1):
+        """A block between u0..u1 along the face and d0..d1 out from it."""
+        pts = [self.at(u0, d0), self.at(u1, d0), self.at(u1, d1), self.at(u0, d1)]
+        K.solid(role, pts, z0, z1)
+
+
+def striped_arch(face, uc, zs, r, ring, d0, d1, n=9, back=0.0):
+    """An arch's ring of voussoirs, each its own block, red, white and black in turn, with joints between."""
+    for k in range(n):
+        a0, a1 = math.pi * (k + 0.04) / n, math.pi * (k + 0.96) / n
+        face.rel(STRIPES[k % 4], d0, d1, arc(0.0, r + ring, zs, a0, a1, 3) and [(uc + x, z) for x, z in arc(0.0, r + ring, zs, a0, a1, 3)] +
+                 [(uc + x, z) for x, z in reversed(arc(0.0, r, zs, a0, a1, 3))], back=back)

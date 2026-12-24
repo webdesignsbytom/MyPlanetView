@@ -13,7 +13,7 @@
 # lawns beyond, people. Every pilaster, frame, panel, niche, triglyph, cornice and opening stands proud or is
 # set back in real depth. The statues are the scanned St John of Nepomuk in _sources/nepomuk/ (CC0) and the
 # scanned Madonnina in _sources/madonnina/ (UBICA.srl, CC BY 4.0), in white stone. The hill is drawn lower than
-# the real one (18 metres, not 48) and nearer, the bell tower a little nearer the portico.
+# the real one (24 metres, not 48) and nearer, the bell tower a little nearer the portico.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P vilnius.py -- vilnius-1024.png 1024 vilnius.blend [samples]
 import itertools, math, os, sys
@@ -27,7 +27,7 @@ import scenery
 
 setup(base=False)
 T0 = (-6.2, 16.8)                                 # the plan's point at the tile's middle (metres, the cathedral's middle at 0, 0)
-PL = Plan(0.0179, origin=T0)
+PL = Plan(0.0186, origin=T0)
 S = PL.S
 UID = itertools.count()
 rng = random.Random(1387)
@@ -41,7 +41,7 @@ def nm(prefix):
 CW, CE, CS, CN = -32.0, 20.0, -15.0, 15.0        # the cathedral's walls
 B = (-68.0, -18.0)                                 # the bell tower
 H = (35.0, 40.0)                                   # Gediminas Hill's middle
-HILL_H, HILL_P, HILL_R = 18.0, 8.0, 30.0           # its height over the square, its flat top's radius, its foot's
+HILL_H, HILL_P, HILL_R = 24.0, 8.0, 32.0           # its height over the square, its flat top's radius, its foot's
 TG = (33.0, 41.5)                                  # Gediminas Tower
 RECTS = [(-43.6, -14.7, CW, 14.7), (CW, -21.7, CE, CN), (6.0, -25.0, CE, CS)]
 CIRCLES = [(B[0], B[1], 7.2)]
@@ -124,8 +124,8 @@ class Site:
 
 land = Land(base=base, grass=('#5a8939', '#679641'))
 land.add(Site(land))
-RIVER = meander_river(land, [(x * S, y * S) for x, y in RIVER_TILE], width=0.3, depth=0.03, level=-0.025, wiggle=0.6, seed=11, bar='pebble',
-                      reeds=40, riffles=0)
+meander_river(land, [(x * S, y * S) for x, y in RIVER_TILE], width=0.17, depth=0.03, level=-0.025, wiggle=0.5, seed=11, bar='sand',
+              reeds=20, riffles=0)
 land.build()
 
 
@@ -150,7 +150,8 @@ STEPS = cavity(material('viSteps', '#cdc7ba', 0.75, vary='#c1bbad', vary_scale=1
 STONE = material('viStatue', '#e6e1d4', 0.7, vary='#d8d2c3', vary_scale=1.0 / S, bump=0.1, bump_scale=1.0 / (0.05 * S))
 TIN = cavity(banded(material('viTin', '#7d8487', 0.45, vary='#737a7d', vary_scale=1.0 / (2.0 * S), metallic=0.3), 'X', 50.0, strength=0.25), 0.015, 0.6)
 SPIRE = cavity(material('viSpire', '#4a5056', 0.45, vary='#535a60', vary_scale=1.0 / (2.0 * S), metallic=0.3, bump=0.2, bump_scale=1.0 / (0.3 * S)), 0.015, 0.6)
-COPPER = cavity(material('viCopper', '#4f9a7f', 0.45, vary='#5aa88b', vary_scale=1.0 / (2.0 * S), bump=0.05, bump_scale=1.0 / (0.2 * S), metallic=0.2), 0.015, 0.6)
+COPPER = cavity(material('viCopper', '#4f9a7f', 0.45, vary='#5aa88b', vary_scale=1.0 / (2.0 * S), bump=0.05, bump_scale=1.0 / (0.2 * S),
+                         metallic=0.2), 0.015, 0.6)
 GOLD = material('viGold', '#e3ae36', 0.3, metallic=0.9)
 DIAL = material('viDial', '#2b2d31', 0.4)
 BRICK = cavity(ashlar('viBrick', '#a8503a', '#b98f78', '#b45c46', 0.8, 0.4, S, rough=0.85), 0.02, 0.5)
@@ -260,10 +261,10 @@ K.plinth('relief', BODY, h=1.2, out=0.35)
 entablature(BODY, 16.4, CH)
 K.band('relief', BODY, AT - 0.35, AT, 0.3)
 K.hip('tin', CW + 0.8, CS + 0.8, CE - 0.8, CN - 0.8, AT - 0.5, 4.6, over=0.0)
-triglyphs(CW, CS, 0.0, -1.0, CW + 1.2, CE - 0.8, 17.6, 18.4, 2.6)
-triglyphs(CW, CN, -1.0, 0.0, CN - 1.2, CS + 1.2, 17.6, 18.4, 2.6)
-for x in (CW + 0.9, 4.6):                           # the corner pilasters of the south front
-    K.relief('relief', x, CS, 0.0, -1.0, -0.1, 0.4, quad(-0.9, 1.2, 0.9, 16.4))
+triglyphs(0.0, CS, 0.0, -1.0, CW + 1.2, CE - 0.8, 17.6, 18.4, 2.6)
+K.relief('relief', CW + 0.9, CS, 0.0, -1.0, -0.1, 0.4, quad(-0.9, 1.2, 0.9, 16.4))       # the corner pilaster
+for k in range(11):                                 # the attic's panels
+    frame('relief', -27.0 + 4.0 * k, CS, 0.0, -1.0, -1.3, 19.95, 1.3, 20.95, 0.18, 0.15)
 for y in (CS + 0.9, CN - 0.9):
     K.relief('relief', CW, y, -1.0, 0.0, -0.1, 0.4, quad(-0.9, 1.2, 0.9, 16.4))
 
@@ -284,13 +285,13 @@ K.prism_x('relief', -40.9, -39.0, [(-14.1, 19.5), (0.0, 26.4), (14.1, 19.5), (12
 K.prism_x('tin', -39.0, CW, [(-13.8, 19.55), (0.0, 26.0), (13.8, 19.55)])
 for dy, h, figure in ((0.0, 3.8, 'nepomuk'), (-3.6, 3.0, 'madonnina'), (3.6, 3.0, 'madonnina'), (-6.9, 2.1, 'nepomuk'), (6.9, 2.1, 'nepomuk'),
                       (-9.6, 1.3, 'madonnina'), (9.6, 1.3, 'madonnina')):
-    statue(figure, -39.25, dy, 19.6, h, math.pi)                     # Noah's sacrifice in the tympanum
+    statue(figure, -40.05, dy, 19.6, h, math.pi)                     # Noah's sacrifice in the tympanum
 K.box('relief', -41.0, -0.8, -39.4, 0.8, 25.3, 27.2)                # St Helena's pedestal, her and her cross
 statue('nepomuk', -40.2, 0.0, 27.2, 4.4, math.pi)
 K.box('gold', -40.35, 1.15, -40.05, 1.45, 28.0, 33.6)
 K.box('gold', -40.35, 0.2, -40.05, 2.4, 32.0, 32.3)
-for y, figure in ((-12.6, 'madonnina'), (12.6, 'nepomuk')):        # St Casimir to the south, St Stanislaus to the north
-    K.box('relief', -41.0, y - 0.9, -39.2, y + 0.9, 19.6, 20.9)
+for y, figure in ((-13.4, 'madonnina'), (13.4, 'nepomuk')):        # St Casimir to the south, St Stanislaus to the north
+    K.box('relief', -41.0, y - 0.7, -39.2, y + 0.7, 19.6, 20.9)
     statue(figure, -40.1, y, 20.9, 4.0, math.pi)
 # the west wall in the portico: the great door, the side doors and the saints in their niches
 for y, w, h in ((0.0, 3.6, 7.4), (-8.6, 2.2, 5.0), (8.6, 2.2, 5.0)):
@@ -300,8 +301,8 @@ for y, w, h in ((0.0, 3.6, 7.4), (-8.6, 2.2, 5.0), (8.6, 2.2, 5.0)):
     rwin(CW, y, 10.0 if y else 11.0, 1.8 if y else 1.6, 3.0 if y else 2.6, -1.0, 0.0, shape='rect')
 for y, figure in ((-4.8, 'nepomuk'), (4.8, 'nepomuk'), (-12.0, 'madonnina'), (12.0, 'madonnina')):
     niche(CW, y, 3.0, 1.9, 4.8, -1.0, 0.0, figure, 3.4)
-frame('relief', CW, 0.0, -1.0, 0.0, -3.2, 13.3, 3.2, 15.6, 0.3, 0.35)
-K.relief('recess', CW, 0.0, -1.0, 0.0, -0.1, 0.06, quad(-3.2, 13.3, 3.2, 15.6))
+frame('relief', CW, 0.0, -1.0, 0.0, -3.2, 14.3, 3.2, 15.9, 0.3, 0.35)
+K.relief('recess', CW, 0.0, -1.0, 0.0, -0.1, 0.06, quad(-3.2, 14.3, 3.2, 15.9))
 
 # the Doric colonnade down the south side, the saints in the wall behind it, the panels over them
 K.box('steps', -28.6, -21.7, 4.6, CS, -0.8, 0.3)
@@ -320,8 +321,6 @@ for k in range(7):
     niche(x, CS, 1.8, 1.7, 4.4, 0.0, -1.0, ('nepomuk', 'madonnina')[k % 2], 3.0)
     frame('relief', x, CS, 0.0, -1.0, -1.1, 7.6, 1.1, 10.6, 0.25, 0.32)
     K.relief('recess', x, CS, 0.0, -1.0, -0.1, 0.06, quad(-1.1, 7.6, 1.1, 10.6))
-for x in (-30.0, 4.0):
-    rwin(x, CS, 5.0, 1.6, 4.4, 0.0, -1.0)
 
 # St Casimir's chapel at the south-east corner: its walls, drum, copper dome, lantern and crown
 KX0, KX1, KY0 = 6.0, CE, -25.0
@@ -335,7 +334,7 @@ for u in (KX0 + 0.9, KC[0], KX1 - 0.9):
     K.relief('relief', u, KY0, 0.0, -1.0, -0.1, 0.4, quad(-0.8, 1.2, 0.8, 14.0))
 for u in (KY0 + 0.9, KC[1]):
     K.relief('relief', KX0, u, -1.0, 0.0, -0.1, 0.4, quad(-0.8, 1.2, 0.8, 14.0))
-for x in (KX0 + 3.6, KX1 - 3.6):
+for x in (9.95, 16.05):
     rwin(x, KY0, 4.6, 2.1, 6.4, 0.0, -1.0)
 rwin(KX0, KY0 + 3.2, 4.6, 2.0, 6.4, -1.0, 0.0)
 DRUM_R = 5.0
@@ -349,7 +348,8 @@ for k in range(8):
     rwin(KC[0] + DRUM_R * c, KC[1] + DRUM_R * s_, 18.8, 1.2, 2.8, c, s_)
     b = a + math.pi / 8
     K.relief('relief', KC[0] + DRUM_R * math.cos(b), KC[1] + DRUM_R * math.sin(b), math.cos(b), math.sin(b), -0.1, 0.3, quad(-0.35, 17.8, 0.35, 22.4))
-lathe('viDome', COPPER, [(r * S, z * S) for r, z in ((5.5, 0.0), (5.35, 1.2), (4.7, 3.0), (3.5, 4.6), (2.0, 5.7), (1.2, 6.1))], PL.p(KC[0], KC[1], 23.3), segs=48, smooth=True)
+DOME = ((5.5, 0.0), (5.35, 1.2), (4.7, 3.0), (3.5, 4.6), (2.0, 5.7), (1.2, 6.1))
+lathe('viDome', COPPER, [(r * S, z * S) for r, z in DOME], PL.p(KC[0], KC[1], 23.3), segs=48, smooth=True)
 for k in range(8):                                  # the dome's ribs
     a = k * math.pi / 4
     pts = [(5.45, 0.1), (5.3, 1.2), (4.65, 3.0), (3.45, 4.6), (1.95, 5.7), (1.2, 6.05)]
@@ -367,14 +367,14 @@ annulus('viCrown', GOLD, 0.78 * S, 0.55 * S, PL.p(0, 0, 32.9).z, PL.p(0, 0, 33.4
 for k in range(8):
     a = k * math.pi / 4
     cylinder(nm('viCrownPoint'), GOLD, 0.13 * S, 0.55 * S, PL.p(KC[0] + 0.66 * math.cos(a), KC[1] + 0.66 * math.sin(a), 33.45), segs=6, r2=0.02 * S)
-cylinder('viCrownBall', GOLD, 0.3 * S, 0.6 * S, PL.p(KC[0], KC[1], 33.4), segs=12)
+K.blob('gold', KC[0], KC[1], 33.75, 0.36)
 K.box('gold', KC[0] - 0.09, KC[1] - 0.09, KC[0] + 0.09, KC[1] + 0.09, 34.0, 35.8)
 K.box('gold', KC[0] - 0.5, KC[1] - 0.09, KC[0] + 0.5, KC[1] + 0.09, 35.1, 35.3)
 
 # ------------------------------------------------------------------ the bell tower standing apart in the square
 BX, BY = B
 lathe('viBellBase', WALL, [(6.3 * S, 0.0), (6.3 * S, 21.8 * S)], PL.p(BX, BY, -0.8), segs=48)
-for z0, z1, r in ((-0.8, 1.0, 6.7), (10.0, 10.6, 6.6), (20.4, 21.4, 6.9)):
+for z0, z1, r in ((-0.8, 1.0, 6.7), (10.0, 10.6, 6.6), (20.0, 21.0, 6.9)):
     lathe(nm('viBellBand'), RELIEF, [(r * S, 0.0), (r * S, (z1 - z0) * S)], PL.p(BX, BY, z0), segs=48)
 for k in range(6):
     a = k * math.pi / 3 + 0.3
@@ -384,22 +384,22 @@ for k in range(6):
 a = math.radians(225.0)
 arch('relief', BX + 6.3 * math.cos(a), BY + 6.3 * math.sin(a), 1.0, math.cos(a), math.sin(a), 3.0, 4.5, 2.2, 4.0, 0.4)
 K.opening('door', BX + 6.3 * math.cos(a), BY + 6.3 * math.sin(a), 1.0, 2.2, 4.0, math.cos(a), math.sin(a), 'round', 0.2)
-SKIRTS = [(21.4, 6.9, 4.9, 1.6, 48, 0.0), (31.7, 5.7, 3.7, 1.2, 8, math.pi / 8), (40.9, 4.6, 2.6, 1.0, 8, math.pi / 8)]
-for z, r0, r1, rise, segs, phase in SKIRTS:
-    lathe(nm('viSkirt'), SPIRE, [(r0 * S, 0.0), (r0 * S, 0.15 * S), (r1 * S, rise * S), (r1 * S, (rise + 0.15) * S)], (0.0, 0.0, 0.0), segs=segs,
-          matrix=Matrix.Translation(PL.p(BX, BY, z)) @ Matrix.Rotation(phase, 4, 'Z'))
-TIERS = [(21.4, 31.4, 5.0, 'openings'), (31.7, 40.6, 4.0, 'clocks'), (40.9, 45.6, 2.9, 'little')]
-for k, (z0, z1, r, kind) in enumerate(TIERS):
+# the three octagonal tiers, each on its skirt of roof: arched openings, the clocks, little openings
+TIERS = [(21.0, 31.4, 5.0, 'openings', 6.9, 1.6), (31.4, 40.6, 4.0, 'clocks', 5.6, 1.2), (40.6, 45.6, 2.9, 'little', 4.5, 1.0)]
+for z0, z1, r, kind, skirt, rise in TIERS:
+    segs, phase = (48, 0.0) if kind == 'openings' else (8, math.pi / 8)
+    r1 = r * math.cos(math.pi / 8) - 0.1
+    lathe(nm('viSkirt'), SPIRE, [(skirt * S, 0.0), (skirt * S, 0.15 * S), (r1 * S, rise * S), (r1 * S, (rise + 0.15) * S)], (0.0, 0.0, 0.0), segs=segs,
+          matrix=Matrix.Translation(PL.p(BX, BY, z0)) @ Matrix.Rotation(phase, 4, 'Z'))
     K.solid('wall', octagon(BX, BY, r), z0, z1)
     K.band('relief', octagon(BX, BY, r), z1 - 0.7, z1 - 0.35, 0.25)
     K.band('relief', octagon(BX, BY, r), z1 - 0.35, z1, 0.5)
-    ap = r * math.cos(math.pi / 8)
-    for j in range(8):
+    ap, cr = r * math.cos(math.pi / 8), 0.06 * r
+    for j, q in enumerate(octagon(BX, BY, r)):
+        cylinder(nm('viBellColumn'), RELIEF, cr * S, (z1 - z0 - 0.7) * S, PL.p(q[0], q[1], z0), segs=10)
         a = j * math.pi / 4
         c, s_ = math.cos(a), math.sin(a)
         cx, cy = BX + ap * c, BY + ap * s_
-        q = octagon(BX, BY, r)[j]
-        cylinder(nm('viBellColumn'), RELIEF, 0.3 * S, (z1 - z0 - 0.7) * S, PL.p(q[0], q[1], z0), segs=10)
         if kind == 'openings':
             arch('relief', cx, cy, z0 + 2.6, c, s_, 2.4, 5.8, 1.7, 5.4, 0.35)
             K.relief('recess', cx, cy, c, s_, -0.1, 0.12, [(u, z0 + 2.6 + v) for u, v in K.arch_band(1.7, 5.4, 1.4, 5.25, 'round')])
@@ -407,21 +407,21 @@ for k, (z0, z1, r, kind) in enumerate(TIERS):
             K.relief('relief', cx, cy, c, s_, -0.1, 0.45, quad(-1.3, z0 + 2.2, 1.3, z0 + 2.6))
         elif kind == 'clocks' and j % 2 == 0:
             m = Matrix.Translation(PL.p(cx, cy, z0 + 4.4)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y')
-            K.relief('relief', cx, cy, c, s_, -0.1, 0.25, quad(-1.7, z0 + 2.7, 1.7, z0 + 6.1))
-            cylinder(nm('viDial'), DIAL, 1.25 * S, 0.5 * S, (0.0, 0.0, 0.0), segs=40, matrix=m)
-            annulus(nm('viDialRim'), GOLD, 1.4 * S, 1.15 * S, 0.0, 0.6 * S, segs=40, matrix=m)
-            hc = (cx + 0.62 * c, cy + 0.62 * s_)
-            bar(nm('viHand'), GOLD, PL.p(hc[0], hc[1], z0 + 4.4), PL.p(hc[0], hc[1], z0 + 5.15), 0.14 * S)
-            bar(nm('viHand'), GOLD, PL.p(hc[0], hc[1], z0 + 4.4), PL.p(hc[0] - 0.95 * s_, hc[1] + 0.95 * c, z0 + 4.4), 0.11 * S)
+            K.relief('relief', cx, cy, c, s_, -0.1, 0.25, quad(-1.15, z0 + 2.9, 1.15, z0 + 5.9))
+            cylinder(nm('viDial'), DIAL, S, 0.5 * S, (0.0, 0.0, 0.0), segs=40, matrix=m)
+            annulus(nm('viDialRim'), GOLD, 1.12 * S, 0.92 * S, 0.0, 0.6 * S, segs=40, matrix=m)
+            hc = (cx + 0.55 * c, cy + 0.55 * s_)
+            bar(nm('viHand'), GOLD, PL.p(hc[0], hc[1], z0 + 4.4), PL.p(hc[0], hc[1], z0 + 5.1), 0.14 * S)
+            bar(nm('viHand'), GOLD, PL.p(hc[0], hc[1], z0 + 4.4), PL.p(hc[0] - 0.85 * s_, hc[1] + 0.85 * c, z0 + 4.4), 0.11 * S)
         elif kind == 'clocks':
             arch('relief', cx, cy, z0 + 3.0, c, s_, 1.5, 2.9, 0.9, 2.6, 0.3)
             K.opening('dark', cx, cy, z0 + 3.0, 0.9, 2.6, c, s_, 'round', 0.1)
         else:
-            arch('relief', cx, cy, z0 + 1.0, c, s_, 1.3, 2.5, 0.8, 2.2, 0.3)
-            K.opening('dark', cx, cy, z0 + 1.0, 0.8, 2.2, c, s_, 'round', 0.1)
+            arch('relief', cx, cy, z0 + 1.2, c, s_, 1.3, 2.5, 0.8, 2.2, 0.3)
+            K.opening('dark', cx, cy, z0 + 1.2, 0.8, 2.2, c, s_, 'round', 0.1)
 lathe('viBellSpire', SPIRE, [(r * S, z * S) for r, z in ((3.2, 0.0), (2.5, 1.0), (1.3, 3.8), (0.35, 8.6), (0.08, 9.8))], (0.0, 0.0, 0.0), segs=8,
       matrix=Matrix.Translation(PL.p(BX, BY, 45.6)) @ Matrix.Rotation(math.pi / 8, 4, 'Z'))
-cylinder('viBellBall', GOLD, 0.35 * S, 0.7 * S, PL.p(BX, BY, 55.2), segs=12)
+K.blob('gold', BX, BY, 55.6, 0.42)
 K.box('gold', BX - 0.08, BY - 0.08, BX + 0.08, BY + 0.08, 55.8, 58.2)
 K.box('gold', BX - 0.6, BY - 0.08, BX + 0.6, BY + 0.08, 57.3, 57.46)
 
@@ -458,6 +458,8 @@ for a0, a1 in ((20.0, 75.0), (100.0, 150.0), (205.0, 245.0)):                   
         a, b = math.radians(a0 + (a1 - a0) * k / n), math.radians(a0 + (a1 - a0) * (k + 1) / n)
         p0 = (H[0] + 7.6 * math.cos(a), H[1] + 1.1 * 7.6 * math.sin(a))
         p1 = (H[0] + 7.6 * math.cos(b), H[1] + 1.1 * 7.6 * math.sin(b))
+        if math.hypot((p0[0] + p1[0]) / 2 - GX, (p0[1] + p1[1]) / 2 - GY) < 7.5:
+            continue
         zb = min(gz(*p0), gz(*p1)) - FLOOR - 1.0
         top = zb + 1.0 + rng.uniform(1.6, 4.4)
         K.turned_box('brick', (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + 0.1, 1.4, zb, top,

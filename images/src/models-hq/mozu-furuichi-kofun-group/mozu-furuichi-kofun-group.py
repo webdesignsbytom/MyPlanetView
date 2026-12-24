@@ -151,9 +151,9 @@ class Grounds:
         d = inside(a, b)
         if platform(a, b) > 1.5 + rr:
             return True
-        if d > -MOAT - 2.5 - rr and d < 1.5 + rr:
+        if d > -MOAT - 2.5 - rr and d < 0.5:
             return False
-        if WP[1] - 8.0 - rr <= a <= WP[0] + 4.0 + rr and abs(b) <= WP[2] + 6.0 + rr:
+        if WP[1] - 14.0 - rr <= a <= WP[0] + 4.0 + rr and abs(b) <= WP[2] + 12.0 + rr:
             return False
         if abs(d - PROM) < 5.0 + rr or (a < WP[1] and abs(b) < 6.0 + rr):
             return False
@@ -169,24 +169,26 @@ land.build(rings=420, segs=1260)
 
 # ------------------------------------------------------------------ the worship place: the torii, the stone fence on the moat's edge, lanterns, a notice board
 Z = 0.0
-TA = WP[0] - 9.0                                                      # the torii, facing the mound
-TH, TS = 7.5, 3.6                                                     # its height, its posts' half span
+TK = 1.6                                                              # the torii and the fence drawn larger, so they show
+TA = WP[0] - 10.0                                                     # the torii, facing the mound
+TH, TS = 7.5 * TK, 3.6 * TK                                           # its height, its posts' half span
 for s_ in (-1, 1):
-    cylinder(f'kfPost{s_}', M['kfWood'], 0.42 * S, (TH + 0.3) * S, PL.p(TA, s_ * TS, Z - 0.3), segs=16)
-    cylinder(f'kfFoot{s_}', M['kfStone'], 0.6 * S, 0.5 * S, PL.p(TA, s_ * TS, Z - 0.2), segs=16)
-K.box('wood', TA - 0.45, -TS - 1.6, TA + 0.45, TS + 1.6, Z + TH - 0.2, Z + TH + 0.55)       # the kasagi, the top beam
-K.box('wood', TA - 0.3, -TS - 0.9, TA + 0.3, TS + 0.9, Z + TH - 1.9, Z + TH - 1.35)       # the nuki, the tie beam through the posts
-K.box('wood', TA - 0.22, -0.4, TA + 0.22, 0.4, Z + TH - 1.35, Z + TH - 0.2)              # the post between them
-for s_ in (-1, 1):
-    K.box('wood', TA - 0.36, s_ * (TS + 1.6) - 0.35, TA + 0.36, s_ * (TS + 1.6) + 0.35, Z + TH - 0.1, Z + TH + 0.72)   # the beam's ends turned up
-FA = WP[0] - 0.8                                                      # the stone fence along the water, its posts and rails
+    cylinder(f'kfPost{s_}', M['kfWood'], 0.42 * TK * S, (TH + 0.3) * S, PL.p(TA, s_ * TS, Z - 0.3), segs=16)
+    cylinder(f'kfFoot{s_}', M['kfStone'], 0.6 * TK * S, 0.5 * TK * S, PL.p(TA, s_ * TS, Z - 0.2), segs=16)
+K.box('wood', TA - 0.45 * TK, -TS - 1.6 * TK, TA + 0.45 * TK, TS + 1.6 * TK, Z + TH - 0.2 * TK, Z + TH + 0.55 * TK)    # the kasagi, the top beam
+K.box('wood', TA - 0.3 * TK, -TS - 0.9 * TK, TA + 0.3 * TK, TS + 0.9 * TK, Z + TH - 1.9 * TK, Z + TH - 1.35 * TK)    # the nuki, the tie beam
+K.box('wood', TA - 0.22 * TK, -0.4 * TK, TA + 0.22 * TK, 0.4 * TK, Z + TH - 1.35 * TK, Z + TH - 0.2 * TK)           # the post between them
+for s_ in (-1, 1):                                                    # the top beam's ends turned up
+    K.box('wood', TA - 0.36 * TK, s_ * (TS + 1.6 * TK) - 0.35 * TK, TA + 0.36 * TK, s_ * (TS + 1.6 * TK) + 0.35 * TK, Z + TH - 0.1 * TK,
+          Z + TH + 0.72 * TK)
+FA = WP[0] - 1.0                                                      # the stone fence along the water, its posts and rails
 b = -WP[2]
 while b <= WP[2] + 0.01:
-    K.box('stone', FA - 0.22, b - 0.22, FA + 0.22, b + 0.22, Z - 0.3, Z + 1.5)
-    K.box('stone', FA - 0.3, b - 0.3, FA + 0.3, b + 0.3, Z + 1.5, Z + 1.7)
-    b += 2.6
-for zz in (Z + 0.45, Z + 1.15):
-    K.box('stone', FA - 0.12, -WP[2], FA + 0.12, WP[2], zz, zz + 0.2)
+    K.box('stone', FA - 0.22 * TK, b - 0.22 * TK, FA + 0.22 * TK, b + 0.22 * TK, Z - 0.3, Z + 1.5 * TK)
+    K.box('stone', FA - 0.3 * TK, b - 0.3 * TK, FA + 0.3 * TK, b + 0.3 * TK, Z + 1.5 * TK, Z + 1.7 * TK)
+    b += 2.6 * TK
+for zz in (Z + 0.45 * TK, Z + 1.15 * TK):
+    K.box('stone', FA - 0.12 * TK, -WP[2], FA + 0.12 * TK, WP[2], zz, zz + 0.2 * TK)
 for s_ in (-1, 1):                                                    # stone lanterns either side of the way in
     lb = s_ * 9.0
     la = TA - 9.0
@@ -228,11 +230,11 @@ K.build({'wood': M['kfWood'], 'stone': M['kfStone'], 'copper': M['kfCopper'], 'b
 # ------------------------------------------------------------------ the forest over the mound, the wooded bank, the park's trees; grass in drifts
 def on_mound(x, y):
     a, b = loc(x, y)
-    return max(inside(a, b), platform(a, b)) - 3.0
+    return max(inside(a, b), platform(a, b)) - 0.5
 
 
 wood(land, lambda x, y: 0.6 if on_mound(x, y) > 0.0 else -1.0, kind='broadleaf', size=0.034, density=1.9, cap=1900, seed=4870,
-     colours=('#3a6430', '#457237', '#52803e'), edge=0.05, gaps=0.04, trunks=False)
+     colours=('#426d35', '#4a773a', '#55833f'), edge=0.05, gaps=0.04, trunks=False)
 
 
 def bank(x, y):
@@ -250,8 +252,10 @@ def park(x, y):
     return 0.3 if inside(a, b) < PROM - 7.0 else -1.0
 
 
-wood(land, park, kind='broadleaf', size=0.028, density=0.4, cap=80, seed=4872, colours=('#4f7e3a', '#5b8b43', '#47733a'), edge=0.5, gaps=0.45,
-     trunks=True)
-grass_drifts(land, lambda x, y: 0.3 if park(x, y) > 0.0 and nz(x, y, 6.0, 4.4) > -0.1 else -1.0, size=0.02, density=1.2, cap=700, seed=4873,
+for k, (ga, gb, gr) in enumerate(((-150.0, -235.0, 28.0), (120.0, -215.0, 30.0), (-120.0, 230.0, 30.0), (190.0, 175.0, 26.0), (-300.0, 140.0, 22.0))):
+    gx, gy = PL.xy(ga, gb)
+    wood(land, (gx, gy, gr * S), kind='broadleaf', size=0.028, density=1.0, cap=30, seed=4872 + k, colours=('#4f7e3a', '#5b8b43', '#47733a'),
+         edge=0.4, gaps=0.2, trunks=True)
+grass_drifts(land, lambda x, y: 0.3 if park(x, y) > 0.0 and nz(x, y, 6.0, 4.4) > 0.15 else -1.0, size=0.02, density=0.9, cap=350, seed=4873,
              colours=('#6f9a46', '#7ea551', '#5e8a3c'))
 render('mozu-furuichi-kofun-group')
