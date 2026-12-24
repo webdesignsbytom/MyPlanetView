@@ -56,6 +56,13 @@ export const CELEBRATION_LAB_DESIGNS = Object.freeze([
     name: 'Fireworks',
     about: 'Gold and coloured fireworks go up all round the screen, again and again while it’s open. The country floats gently and its landmarks pop up.',
   },
+  {
+    id: 'touchdownConfetti',
+    number: 7,
+    name: 'Touchdown with confetti',
+    about:
+      '1’s plane landing, with 2’s confetti falling over the screen as it lands, and the landmarks bigger: half as big again on a wide screen, where the picture is taller too, and a little bigger on a phone.',
+  },
 ]);
 
 // A little generator from a word (xorshift), so each country's confetti falls its own way

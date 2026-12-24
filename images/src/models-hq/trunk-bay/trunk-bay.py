@@ -150,7 +150,7 @@ BEACH = np.where(DL > 0.0, 0.021 * (1.0 - np.exp(-DL / 0.05)), -0.02) + 0.0025 *
 HILLS = ridges([([(-0.98, 0.36, 0.36), (-0.60, 0.70, 0.58), (-0.08, 0.84, 0.52), (0.42, 0.74, 0.62), (0.98, 0.32, 0.38)], 1.3),
                 ([(-0.60, 0.70, 0.58), (-0.48, 0.30, 0.24)], 1.3), ([(0.42, 0.74, 0.62), (0.30, 0.30, 0.24)], 1.3),
                 ([(-0.08, 0.84, 0.52), (0.02, 0.44, 0.22)], 1.3)], 0.08, 0.14, 300)
-HILLS = np.maximum(0.0, HILLS) * ss(0.36, 0.58, DL) * (1.0 - ss(1.12, 1.40, R))
+HILLS = 0.85 * np.maximum(0.0, HILLS) * ss(0.36, 0.58, DL) * (1.0 - ss(1.12, 1.40, R))
 HEADS = ridges([([(-0.96, 0.22, 0.30), (-1.06, -0.30, 0.18), (-0.96, -0.74, 0.065)], 1.05),
                 ([(0.96, 0.20, 0.30), (1.07, -0.32, 0.17), (0.95, -0.73, 0.06)], 1.05)], 0.04, 0.16, 400)
 HEADS = HEADS * (1.0 - ss(1.25, 1.44, R)) + 0.012 * (ridged(U * 14.0, V * 14.0, 4, 410) - 0.4) * ss(0.0, 0.03, HEADS)
@@ -184,7 +184,7 @@ for u, v in ROAD_LINE:                                                        # 
 _rz = np.convolve(np.pad(_rz, 12, mode='edge'), np.ones(25) / 25.0, mode='valid')
 ROADZ = np.interp(RT_, np.linspace(0.0, 1.0, len(_rz)), _rz)
 OVERLOOK = (-0.36, 0.40)
-RW = 0.021 + 0.016 * np.exp(-((U - OVERLOOK[0]) ** 2 + (V - OVERLOOK[1] + 0.02) ** 2) / 0.004)   # wider at the overlook
+RW = 0.018 + 0.016 * np.exp(-((U - OVERLOOK[0]) ** 2 + (V - OVERLOOK[1] + 0.02) ** 2) / 0.004)   # wider at the overlook
 WROAD = ss(RW + 0.035, RW, RDIST) * (R < 1.47)
 H = H * (1.0 - WROAD) + (ROADZ + 0.002) * WROAD
 ROADP = ss(RW + 0.002, RW - 0.002, RDIST) * (H > 0.004)
@@ -293,7 +293,7 @@ def coast_material():
     w_land = step(jitter(attr('land'), (noise(120.0), 0.08)), 0.46, 0.54)
     w_sand = step(jitter(attr('sand'), (noise(25.0), 0.3), (noise(90.0), 0.12)), 0.46, 0.54)
     w_rock = step(jitter(attr('rock'), (noise(30.0), 0.3), (noise(110.0), 0.15)), 0.46, 0.54)
-    floor = mix(step(noise(6.0), 0.4, 0.65), '#3f6a2e', '#53783a')
+    floor = mix(step(noise(6.0), 0.4, 0.65), '#365f28', '#476d33')
     sand = mix(step(noise(60.0, 6.0), 0.4, 0.7), '#f2ecdb', '#e7dec7')
     sand = mix(op('MULTIPLY', attr('wet'), 0.9), sand, '#d8c9a6')
     rock = mix(step(noise(9.0), 0.35, 0.65), '#6a5f55', '#7e7266')
@@ -375,7 +375,7 @@ class _Woodland:
 
     def clear(self, x, y, r=0.0, margin=0.03):
         return (math.hypot(x, y) + r < 1.45 - margin and field(SAND, x, y) < 0.05 and field(ROCK, x, y) < 0.2 and field(H, x, y) > 0.006
-                and field(CAY, x, y) < 0.0004 and field(RDIST, x, y) > field(RW, x, y) + 0.02 + 0.9 * r and free(x, y, 0.5 * r))
+                and field(CAY, x, y) < 0.0004 and field(RDIST, x, y) > field(RW, x, y) + 0.006 + 0.5 * r and free(x, y, 0.5 * r))
 
     def occupy(self, x, y, r):
         pass                                                            # crowns crowd each other as wood() lets them

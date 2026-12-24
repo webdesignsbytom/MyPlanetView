@@ -134,30 +134,41 @@ test.describe('Accessibility', () => {
     });
   }
 
-  // The scrapbook page (15 Dec 2026): the whole page with its little cards (24 Dec 2026), then a
-  // page open on each of its four papers in turn with its photos drawn, turned to with Next; its
-  // models' list takes a while on the dev server
-  test('the scrapbook page has no WCAG AA problems, its cards and a page on every paper', { tag: '@phone' }, async ({ page }) => {
+  // The scrapbook page (15 Dec 2026): the book picker of its first visit (24 Dec 2026), then in each
+  // of the four books (their search, sort and page bars drawn in it) the whole page with its little
+  // cards, a country's page and a landmark's open with their photos drawn; its models' list takes
+  // a while on the dev server
+  test('the scrapbook page has no WCAG AA problems: the book picker, then each book’s cards and pages', { tag: '@phone' }, async ({ page }) => {
+    test.slow();
     await page.goto('/scrapbook');
-    await expect(page.locator('[data-scrapbook-card]').first()).toBeVisible({ timeout: 30_000 });
+    const picker = page.locator('[data-scrap-book-picker]');
+    await expect(picker.locator('[data-scrap-picker-book]').first()).toBeVisible({ timeout: 30_000 });
     await page.waitForLoadState('networkidle');
     await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
-    await page.locator('[data-scrapbook-card]').first().click();
-    const opened = page.locator('[data-sight-entry]');
-    await expect(opened).toHaveCount(1);
-    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
-    const next = page.getByRole('navigation', { name: 'Scrapbook pages' }).getByRole('button', { name: 'Next page' });
-    const papers = new Set();
-    for (let turns = 0; papers.size < 4 && turns < 12; turns += 1) {
-      const paper = await opened.getAttribute('data-sight-paper');
-      if (!papers.has(paper)) {
-        papers.add(paper);
-        await expect(opened.locator('[data-sight-prints]')).not.toHaveAttribute('data-sight-prints', 'loading');
-        await expect.poll(() => problems(page, '[data-sight-entry]'), { timeout: 15_000 }).toEqual([]);
-      }
+    const next = page.getByRole('navigation', { name: 'Scrapbook pages' }).first().getByRole('button', { name: 'Next page' });
+    for (const [id, name] of [
+      ['collage', 'Rose collage'],
+      ['journal', 'Kraft journal'],
+      ['night', 'Black album'],
+      ['keepsake', 'Ivory keepsake'],
+    ]) {
+      if (!(await picker.count())) await page.locator('[data-scrap-change-book]').click();
+      await picker.getByRole('button', { name: `Choose ${name}` }).click();
+      await expect(page.locator('[data-scrapbook-seen]')).toHaveAttribute('data-scrap-design', id);
+      await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+      // Its first page, a country's, then the next, a landmark's
+      await page.locator('[data-scrapbook-card]').first().click();
+      const country = page.locator('[data-country-page]');
+      await expect(country).toHaveAttribute('data-design', id);
+      await expect(country.locator('[data-sight-prints]')).not.toHaveAttribute('data-sight-prints', 'loading');
+      await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
       await next.click();
+      const sight = page.locator('[data-sight-entry]');
+      await expect(sight).toHaveCount(1);
+      await expect(sight.locator('[data-sight-prints]')).not.toHaveAttribute('data-sight-prints', 'loading');
+      await expect.poll(() => problems(page, '[data-sight-entry]'), { timeout: 15_000 }).toEqual([]);
+      await page.getByRole('button', { name: 'Back to all pages' }).first().click();
     }
-    expect([...papers].sort()).toEqual(['chalk', 'corners', 'kraft', 'postcard']);
   });
 
   // Signed out, as mock mode signs the test user in on every load (3 Dec 2026: the first page in

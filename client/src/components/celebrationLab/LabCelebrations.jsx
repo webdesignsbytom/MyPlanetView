@@ -31,8 +31,15 @@ const DIALOG_BOX =
   'relative grid max-h-full w-full max-w-sm grid-rows-[auto_minmax(0,1fr)] justify-items-center lg:nophone:w-auto lg:nophone:max-w-none lg:nophone:grid-cols-[30rem_24rem] lg:nophone:grid-rows-[minmax(0,1fr)] lg:nophone:items-center lg:nophone:gap-x-4 min-[70rem]:nophone:[zoom:1.2] sideways:w-auto sideways:max-w-full sideways:grid-cols-[minmax(0,20rem)_minmax(0,24rem)] sideways:grid-rows-[minmax(0,1fr)] sideways:items-center sideways:gap-x-4';
 const PICTURE_BOX =
   'relative grid h-56 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-52 shortphone:h-48 nophone:h-52 lg:nophone:h-72';
+// 7's picture: taller on a wide screen, where the pass beside it is taller still, so the models
+// can be bigger
+const PICTURE_BOX_TALL = PICTURE_BOX.replace('lg:nophone:h-72', 'lg:nophone:h-[26rem]');
 // A picture's country over its landmarks, as today's (CountryCelebrationPicture)
 const PICTURE_STACK = 'relative grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] gap-1 lg:nophone:max-w-80';
+const PICTURE_STACK_WIDE = PICTURE_STACK.replace('lg:nophone:max-w-80', 'lg:nophone:max-w-[27rem]');
+// The big models' height for each unit of their size: a little bigger than today's 4 on a phone,
+// half as big again on a wide screen
+const BIG_MODELS = '[--cl-model:4.6] sideways:[--cl-model:4.2] shortphone:[--cl-model:4.2] lg:nophone:[--cl-model:6.6]';
 // One cell, its layers on top of each other
 const LAYERS = 'relative grid min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center';
 const LAYER = 'col-start-1 row-start-1 grid h-full w-full min-h-0';
@@ -118,13 +125,27 @@ function LabStars({ seed, start = 0 }) {
 }
 
 /** The country's landmarks in a row, the tallest first, popping up one after another from `start` */
-function ModelRow({ models, start, step = 0.15, scale = 4, className = '' }) {
+function ModelRow({ models, start, step = 0.15, scale = 4, big = false, className = '' }) {
   if (!models.length) return null;
   return (
-    <div className={`relative grid grid-flow-col items-end justify-center gap-1 ${className}`}>
+    <div className={`relative grid grid-flow-col items-end justify-center gap-1 ${big ? BIG_MODELS : ''} ${className}`}>
       {models.map((model, i) => (
         <span key={model.id} className='cl-pop grid' style={{ '--pop-delay': `${start + i * step}s` }}>
-          <LandmarkModelImage model={model} height={Math.round(scale * model.size * 10) / 10} />
+          {big ? (
+            // As LandmarkModelImage draws them, its biggest picture, as tall as the screen allows
+            <img
+              src={model.images[320]}
+              alt=''
+              width={Math.round(320 * model.aspect)}
+              height={320}
+              decoding='async'
+              draggable='false'
+              className='block w-auto max-w-none select-none'
+              style={{ height: `calc(var(--cl-model) * ${model.size}rem)` }}
+            />
+          ) : (
+            <LandmarkModelImage model={model} height={Math.round(scale * model.size * 10) / 10} />
+          )}
         </span>
       ))}
     </div>
@@ -151,12 +172,12 @@ function TodayPicture({ code, name, models }) {
 // to 30°, so the plane follows the arc nose first
 const ARC = 'M -252.6 -22.1 A 300 300 0 0 1 0 0';
 
-function TouchdownPicture({ code, outline, models }) {
+function TouchdownPicture({ code, outline, models, big = false }) {
   const maskId = useId();
   return (
     <>
       <LabStars seed={code} start={1.65} />
-      <div className={PICTURE_STACK}>
+      <div className={big ? PICTURE_STACK_WIDE : PICTURE_STACK}>
         <div className={LAYERS}>
           {/* The country waiting in the map's plain land colour, then its own spreading from the middle */}
           <div className={LAYER}>
@@ -185,7 +206,7 @@ function TouchdownPicture({ code, outline, models }) {
             </g>
           </svg>
         </div>
-        <ModelRow models={models} start={2.0} />
+        <ModelRow models={models} start={2.0} big={big} />
       </div>
     </>
   );
@@ -383,11 +404,25 @@ function FireworksPicture({ code, outline, models }) {
   );
 }
 
+/* ---------- 7 Touchdown with confetti ---------- */
+
+// 1's landing with 2's confetti, falling as the plane lands, and the models bigger (24 Dec 2026,
+// the user's pick: "the animation from number 1, adding the confetti from number 2. and making the
+// models bigger where possible")
+function TouchdownBigPicture(props) {
+  return <TouchdownPicture {...props} big />;
+}
+
+function LandingConfetti({ code }) {
+  return <ConfettiStage code={code} start={1.6} />;
+}
+
 /* ---------- The screen ---------- */
 
 const DESIGNS = {
   today: { Picture: TodayPicture },
   touchdown: { Picture: TouchdownPicture, slam: 2.5, pass: 'cl-pass-slide', passDelay: 0.3 },
+  touchdownConfetti: { Picture: TouchdownBigPicture, Stage: LandingConfetti, tall: true, slam: 2.5, pass: 'cl-pass-slide', passDelay: 0.3 },
   colourIn: { Picture: ColourInPicture, Stage: ConfettiStage, slam: 2.6, pass: 'cl-pass-rise' },
   board: { Picture: BoardPicture, slam: (name) => boardTimes(name).slam, pass: 'cl-pass-slide' },
   passport: { Picture: PassportPicture, slam: 2.1, pass: 'cl-pass-slide' },
@@ -455,7 +490,7 @@ function LabCelebration({ design, code, screen = false, dialogRef = undefined, o
         className={DIALOG_BOX}
         data-celebration-lab={design}
       >
-        <div aria-hidden='true' inert className={PICTURE_BOX}>
+        <div aria-hidden='true' inert className={spec.tall ? PICTURE_BOX_TALL : PICTURE_BOX}>
           <Picture code={code} name={name} outline={outline} models={models} />
         </div>
         <div className={`grid max-h-full min-h-0 w-full ${spec.pass || ''}`} style={spec.passDelay ? { '--pass-delay': `${spec.passDelay}s` } : undefined}>

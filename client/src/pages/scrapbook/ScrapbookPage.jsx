@@ -50,7 +50,7 @@ const SECTION_HEADING = 'ground-inset text-xl uppercase tracking-wide text-groun
  * /maps/:mapId/scrapbook, and your own map's at /scrapbook (found as /map finds it); the passport page
  * links to it, nothing of it is in the book. Under an album's cover (ScrapbookCover), every
  * landmark in the map's passport (a confirmed photo or a "been here" tick), each a scrapbook page
- * on one of four cards (ScrapbookEntry, utils/scrapbook/scrapbook.js scrapbookPapers), in the order chosen
+ * in its book's paper (ScrapbookEntry; the book: below), in the order chosen
  * ("Sort by": the date first seen, the name, the country). Under them, every landmark still to see as a grey
  * tile (ScrapbookGrid), the grid fetching its few shared sheets of pictures only as it's scrolled
  * to. Anyone who can open the map reads it, as they see its passport. "Switch scrapbook" on the

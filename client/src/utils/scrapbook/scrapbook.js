@@ -34,23 +34,6 @@ const STICKERS = Object.freeze({
 
 const pick = (id, key, list) => list[hashOf(`${key}:${id}`) % list.length];
 
-/**
- * Each sight's card in the order shown, `{ paper, flip }`: picked from its landmark's id, never
- * the same card as the page above it; `flip` mirrors the card's layout, so the same card can
- * come round the other way.
- */
-export function scrapbookPapers(sights) {
-  const out = [];
-  for (const sight of sights) {
-    const hash = hashOf(`paper:${sight.landmarkId}`);
-    let paper = SCRAPBOOK_PAPERS[hash % SCRAPBOOK_PAPERS.length];
-    const above = out[out.length - 1]?.paper;
-    if (paper === above) paper = SCRAPBOOK_PAPERS[(SCRAPBOOK_PAPERS.indexOf(paper) + 1 + ((hash >>> 8) % (SCRAPBOOK_PAPERS.length - 1))) % SCRAPBOOK_PAPERS.length];
-    out.push({ paper, flip: Boolean((hash >>> 4) % 2) });
-  }
-  return out;
-}
-
 /** A tilt for a piece stuck on a page, between −`most` and `most` degrees, the same every visit. */
 export const artTilt = (id, key, most = 3) => ((hashOf(`tilt:${key}:${id}`) % 201) / 100 - 1) * most;
 

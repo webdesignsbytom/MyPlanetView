@@ -192,13 +192,13 @@ def ranges():
 MZ, GULLY = ranges()
 print('ranges', round(time.time() - T0, 1))
 
-# ------------------------------------------------------------------ the glacier in its trough
-GLACIER = [(-0.01, 0.62), (0.02, 0.45), (0.07, 0.29), (0.12, 0.13)]
+# ------------------------------------------------------------------ the cirque glacier high under the headwall
+GLACIER = [(-0.02, 0.62), (0.01, 0.52), (0.04, 0.42)]
 GD, GT, _ = polyline_field(GLACIER, 0.006)
-GZ = np.interp(GT, [0.0, 0.15, 0.32, 0.55, 1.0], [0.58, 0.50, 0.38, 0.28, 0.19])   # a firn basin, an icefall, then a gentler tongue
-GW = np.interp(GT, [0.0, 0.5, 1.0], [0.15, 0.11, 0.065]) * (1.0 + 0.22 * perlin(U * 7.0, V * 7.0, 97) + 0.08 * perlin(U * 19.0, V * 19.0, 98))   # ragged margins
-CREV = ss(0.86, 0.95, np.abs(np.sin(GT * 52.0 + 2.5 * perlin(U * 6, V * 6, 95)))) * ss(0.0, 0.25, perlin(U * 22, V * 22, 96)) * (GD < GW * 0.8) \
-    * (ss(0.12, 0.2, GT) * (1.0 - ss(0.4, 0.5, GT)) + ss(0.8, 0.9, GT))      # crevasses in the icefall and near the snout
+GZ = np.interp(GT, [0.0, 0.5, 1.0], [0.615, 0.545, 0.475])                    # the ice filling the hollow under the crest
+GW = np.interp(GT, [0.0, 0.6, 1.0], [0.15, 0.12, 0.08]) * (1.0 + 0.22 * perlin(U * 7.0, V * 7.0, 97) + 0.08 * perlin(U * 19.0, V * 19.0, 98))   # ragged margins
+CREV = ss(0.86, 0.95, np.abs(np.sin(GT * 40.0 + 2.5 * perlin(U * 6, V * 6, 95)))) * ss(0.0, 0.25, perlin(U * 22, V * 22, 96)) * (GD < GW * 0.85) \
+    * ss(0.4, 0.6, GT)                                                          # crevasses where it spills down from the hollow
 
 # ------------------------------------------------------------------ the valley floor, the river, the trail
 RIVER_PTS = [(0.12, 0.05), (0.09, -0.10), (0.17, -0.33), (0.06, -0.57), (-0.06, -0.80), (0.05, -1.02), (0.15, -1.23), (0.08, -1.45), (0.03, -1.80)]
@@ -214,14 +214,19 @@ SD_, ST_, SPUR = polyline_field(SPUR_PTS, 0.006)
 
 FLOOR = 0.012 + 0.085 * ss(-1.25, 0.2, V) + 0.006 * fbm(U * 4.0, V * 4.0, 3, 80) + 0.03 * ss(0.03, 0.4, RD)
 H0 = FLOOR + MZ
-SERAC = ss(0.06, 0.12, GT) * (1.0 - ss(0.3, 0.38, GT)) * (ridged(U * 26.0, V * 26.0, 3, 92) - 0.4)     # the icefall broken into seracs
-ICE_TOP = GZ + 0.022 * (1.0 - np.minimum(1.0, GD / GW) ** 2) + 0.004 * perlin(U * 12, V * 12, 91) - 0.008 * CREV + 0.022 * SERAC   # bulging, crevassed
+SERAC = ss(0.7, 0.85, GT) * (ridged(U * 26.0, V * 26.0, 3, 92) - 0.4)            # its snout broken into seracs
+ICE_TOP = GZ + 0.02 * (1.0 - np.minimum(1.0, GD / GW) ** 2) + 0.004 * perlin(U * 12, V * 12, 91) - 0.008 * CREV + 0.02 * SERAC   # bulging, crevassed
 E = np.maximum(0.0, GD - GW)                                                    # how far out from the ice's margin
-TROUGH = np.maximum(np.minimum(H0, ICE_TOP + 2.0 * E), ICE_TOP - 1.0 * E)        # the walls rise from the ice; moraine banks heaped where the ground is lower
-H = H0 + (TROUGH - H0) * ss(0.34, 0.14, E)
-WG = ss(1.04 * GW, 0.92 * GW, GD)                                               # the ice itself
-MOR = ss(0.0, 0.006, E) * (1.0 - ss(0.03, 0.07, E)) + ss(0.004, 0.012, H - H0) * (E > 0.0)   # lateral and end moraines along its edges
-H = H + 0.008 * ss(0.0, 0.006, E) * (1.0 - ss(0.03, 0.07, E)) * (0.7 + 0.5 * perlin(U * 30, V * 30, 90))
+H = np.maximum(H0, (ICE_TOP - 1.2 * E) * (E < 0.12))                             # the ice fills the hollow; the rock stands up through it where higher
+WG = ss(1.04 * GW, 0.92 * GW, GD) * ss(0.0, 0.006, ICE_TOP - H0)                 # the ice itself
+MOR = ss(0.0, 0.006, E) * ss(0.002, 0.008, H - H0)                              # the moraine banked round its edge and snout
+H = H + 0.006 * MOR * (0.7 + 0.5 * perlin(U * 30, V * 30, 90))
+STREAM_PTS = [(0.04, 0.40), (0.02, 0.35), (-0.01, 0.29), (0.00, 0.21), (0.07, 0.12), (0.12, 0.05)]   # the meltwater tumbling down the gorge to the river
+SDD, STT, STREAM = polyline_field(STREAM_PTS, 0.006)
+SDD = SDD + 0.002 * perlin(U * 50.0, V * 50.0, 72)
+STREAM_W = 0.007 + 0.009 * STT
+CASC = ss(STREAM_W + 0.003, STREAM_W - 0.002, SDD) * (1.0 - ss(0.3, 0.6, WG))
+H = H - 0.007 * ss(STREAM_W + 0.012, STREAM_W, SDD) * (1.0 - ss(0.3, 0.6, WG))
 HW_R = 0.024 + 0.022 * RT                                                       # the river's half-width, widening downstream
 CARVE = 0.013 * (1.0 - ss(HW_R, HW_R + 0.022, RD)) * (1.0 - ss(1.34, 1.46, R))
 H = H - CARVE
@@ -260,13 +265,12 @@ NOISE1 = perlin(U * 6.0, V * 6.0, 201) + 0.5 * perlin(U * 15.0, V * 15.0, 202)
 ROCKP = np.maximum(ss(0.55, 1.05, SLOPE + 0.25 * NOISE1), ss(0.30, 0.44, H + 0.05 * NOISE1)) * ss(0.012, 0.05, MZ)
 SNOWLINE = 0.46 + 0.06 * perlin(U * 3.0, V * 3.0, 203)
 SNOWP = ss(SNOWLINE - 0.05, SNOWLINE + 0.05, H) * (1.0 - ss(1.7, 2.8, SLOPE)) + 0.75 * GULLY * ss(0.28, 0.42, H) + 0.35 * ss(0.7, 0.95, H)
-SNOWP = np.clip(np.maximum(SNOWP, ss(0.2, 0.6, WG) * (1.0 - ss(0.12, 0.25, GT))), 0.0, 1.0)   # the glacier's upper basin under snow
+SNOWP = np.clip(np.maximum(SNOWP, ss(0.2, 0.6, WG) * (1.0 - ss(0.42, 0.62, GT + 0.1 * perlin(U * 14, V * 14, 99)))), 0.0, 1.0)   # the glacier's upper part under snow
 SCREEP = (ss(0.25, 0.5, SLOPE) * (1.0 - ss(0.22, 0.36, H)) * ss(0.01, 0.04, MZ) * ss(-0.1, 0.25, perlin(U * 9.0, V * 9.0, 204) + 0.5 * GULLY)
           + 1.0 * ss(0.3, 0.6, MOR) * (1.0 - ss(0.6, 0.9, WG)) + 1.0 * ((RD > HW_R - 0.002) & (RD < HW_R + 0.014 + 0.012 * perlin(U * 25, V * 25, 205) + 0.03 * (RT < 0.12))))
 SCREEP = np.clip(SCREEP, 0.0, 1.0)
-ICEP = ss(0.45, 0.7, WG + 0.15 * perlin(U * 40, V * 40, 206)) * ss(0.12, 0.25, GT)
-DIRT = ICEP * np.clip(ss(0.75, 1.0, GT) + 0.6 * ss(0.8, 1.0, GD / GW) * ss(0.5, 0.7, GT)
-                      + 0.9 * ss(0.10, 0.04, np.abs(GD / GW - 0.42 + 0.1 * perlin(U * 9.0, V * 9.0, 207))) * ss(0.4, 0.6, GT), 0.0, 1.0)   # grit at its snout and edges and in its medial moraines
+ICEP = ss(0.45, 0.7, WG + 0.15 * perlin(U * 40, V * 40, 206)) * ss(0.42, 0.62, GT + 0.1 * perlin(U * 14, V * 14, 99))
+DIRT = ICEP * np.clip(ss(0.8, 1.0, GT) + 0.7 * ss(0.75, 1.0, GD / GW), 0.0, 1.0)   # grey with grit at its snout and edges, blue in its cracks
 FOREST = ss(0.02, 0.2, fbm(U * 3.4, V * 3.4, 3, 210) + 0.4 * ss(0.03, 0.12, MZ) - 0.12) * ss(0.005, 0.03, MZ + 0.04 * ss(0.12, 0.3, RD)) \
     * (1.0 - ss(0.3, 0.4, H)) * (R < 1.32)
 LAP = (np.roll(H, 1, 0) + np.roll(H, -1, 0) + np.roll(H, 1, 1) + np.roll(H, -1, 1) - 4.0 * H) / (DX * DX)
@@ -367,8 +371,10 @@ def land_material():
     col = mix(w_rock, col, rock)
     col = mix(w_snow, col, snow)
     col = mix(w_ice, col, ice)
+    w_casc = step(attr('casc'), 0.4, 0.6)
+    col = mix(w_casc, col, mix(step(noise(60.0, 6.0), 0.4, 0.7), '#eef4f5', '#a7c8d1'))   # the meltwater white over its stones
     l.new(col, bsdf.inputs['Base Color'])
-    rough = op('MULTIPLY_ADD', w_snow, -0.3, op('MULTIPLY_ADD', w_ice, -0.5, 0.92))
+    rough = op('MULTIPLY_ADD', w_casc, -0.4, op('MULTIPLY_ADD', w_snow, -0.3, op('MULTIPLY_ADD', w_ice, -0.5, 0.92)))
     l.new(rough, bsdf.inputs['Roughness'])
     bt = n.new('ShaderNodeTexNoise')
     bt.inputs['Scale'].default_value = 380.0
@@ -403,7 +409,7 @@ me = turf.data
 co = np.zeros(len(me.vertices) * 3)
 me.vertices.foreach_get('co', co)
 vx, vy = co[0::3], co[1::3]
-for name, F in (('rockp', ROCKP), ('snowp', SNOWP), ('screep', SCREEP), ('icep', ICEP), ('forest', FOREST), ('dirt', DIRT), ('crev', CREV * ICEP), ('cav', CAV)):
+for name, F in (('rockp', ROCKP), ('snowp', SNOWP), ('screep', SCREEP), ('icep', ICEP), ('forest', FOREST), ('dirt', DIRT), ('crev', CREV * ICEP), ('cav', CAV), ('casc', CASC)):
     at = me.attributes.new(name, 'FLOAT', 'POINT')
     at.data.foreach_set('value', sample_many(F.astype(np.float64), vx, vy).astype(np.float32))
 me.update()
@@ -518,7 +524,11 @@ sc._mesh('aaRiverStones', STV, STF, [cavity(material('aaStone', '#9a968d', 0.8, 
 blob_cloud('aaRiffles', material('aaFoam', '#eef5f4', 0.6), FOAM, subdivisions=2)
 
 # ------------------------------------------------------------------ the ice cave the river leaves the glacier by
-cx_, cy_ = to_xy(0.12, 0.072)
+su, sv = GLACIER[-1]
+for k in range(60):                                                             # walk down from the glacier's end to its snout
+    if field(WG, *to_xy(su + 0.3 * 0.004 * k, sv - 0.004 * k)) < 0.5:
+        break
+cx_, cy_ = to_xy(su + 0.3 * 0.004 * (k - 3), sv - 0.004 * (k - 3))
 blob_cloud('aaIceCave', material('aaCaveDark', '#22323c', 0.6), [((cx_, cy_, G + hgt(cx_, cy_) + 0.004), 0.022, 0.75)], subdivisions=3)
 blob_cloud('aaIceCaveLip', material('aaCaveIce', '#9fc0cf', 0.3), [((cx_ + dx, cy_ + dy, G + hgt(cx_, cy_) + 0.02), 0.012, 0.5)
                                                                 for dx, dy in ((0.012, 0.004), (-0.012, -0.004), (0.0, 0.006))], subdivisions=2)
