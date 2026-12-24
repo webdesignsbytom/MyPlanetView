@@ -28,7 +28,7 @@ export const LOADER_TYPES = [
       'Life’s One Shots on the map, while its ticks or its photos’ credits load (“Opening Life’s One Shots…”, binoculars)',
       'The bucket list on the map (“Opening the bucket list…”, a clipboard)',
       'The passport page, passport-shaped (“Opening the passport…”, a passport)',
-      'A page loading, in the gold-edged card: the trip page (a suitcase), the bucket list page (a clipboard), Wonders (a landmark), the credits (a camera), gifts (a gift), the print shop’s product, orders and an order (a shop, a parcel), comparing two maps (scales)',
+      'A page loading, in the gold-edged card: the trip page (a suitcase), the bucket list page (a clipboard), the scrapbook (a landmark), the credits (a camera), gifts (a gift), the print shop’s product, orders and an order (a shop, a parcel), comparing two maps (scales)',
       'A card, inside a card or dialog: the account page’s plan and leaving choices, the upgrade dialog, paying for a map and an admin’s membership dialog (a ticket); joining a challenge (a chequered flag) or a Vs (a medal), a gift’s page (a gift), an invite (an envelope), /welcome (a map); your maps and compare’s map list (a map); badges and goals (a suitcase), a badge’s story (an award), a pin (a pin); the Travel Desk (a plane), Print or download (photos), saved slideshows (a film), travel copies (a suitcase); every admin list (each its own icon)',
       'A postcard’s shape: the account page’s postcards (a stamp)',
       'The photo viewer opened from a stamp, filling the photo’s room (a camera)',

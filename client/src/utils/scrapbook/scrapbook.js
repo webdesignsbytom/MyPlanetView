@@ -1,4 +1,4 @@
-// The scrapbook page's scrapbook (15 Dec 2026, the user's wishes, with six photos of real
+// The scrapbook's cards (15 Dec 2026, the user's wishes, with six photos of real
 // scrapbooks: "fine quality card pages", "more personal and designed a bit more fun. with some
 // random art work, stuck in images, well laid out infomation areas"): which card each sight's
 // page is, and what's drawn and stuck on it, picked from its landmark's id so a page looks the

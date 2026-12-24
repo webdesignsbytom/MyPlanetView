@@ -57,6 +57,30 @@ test.describe('Screen sizes', () => {
     expect(sizes).toEqual(['11px', '14px']);
   });
 
+  test('a month page’s month pills step down a size on a 320px phone, each name clear of its arrow, and are back from 360px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/where-to-go/march');
+    const pills = page.locator('section[data-month-nav] li > *');
+    await expect(pills).toHaveCount(12, { timeout: PAGE_MS });
+    const looks = () =>
+      pills.evaluateAll((items) =>
+        items.map((pill) => {
+          const range = document.createRange();
+          range.selectNodeContents(pill.tagName === 'A' ? pill.firstElementChild : pill.firstChild);
+          return { name: pill.textContent, size: getComputedStyle(pill).fontSize, clear: range.getBoundingClientRect().right < pill.querySelector('svg').getBoundingClientRect().left };
+        }),
+      );
+    for (const look of await looks()) {
+      expect(look.size, look.name).toBe('12px');
+      expect(look.clear, look.name).toBe(true);
+    }
+    await page.setViewportSize({ width: 360, height: 640 });
+    for (const look of await looks()) {
+      expect(look.size, look.name).toBe('14px');
+      expect(look.clear, look.name).toBe(true);
+    }
+  });
+
   test('the plans’ names fit their columns on a 320px phone, at their own size from about 385px', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/pricing');

@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures.js';
 
-// The scrapbook page (15 Dec 2026, the user's wishes: "a page with a list of the sights you have
+// The scrapbook page (15 Dec 2026, the user's wishes: "a page with a list of the wonders you have
 // seen. The model as the main image. Some information about it. Then your photos", a page
 // outside the map linked from the passport page, a scrapbook page each on one of four cards under
 // an album's cover ("fine quality card pages ... random art work, stuck in images"), sorted by

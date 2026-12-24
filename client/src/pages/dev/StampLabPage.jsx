@@ -367,7 +367,7 @@ function StampLabPage() {
             <StampTile name='Visit status' where='The map’s hover postcard' poster>
               <MapPostmark>Visited</MapPostmark>
             </StampTile>
-            <StampTile name='Wonders postmark' where='Wonders, a wonder’s page and the cover' poster>
+            <StampTile name='Scrapbook postmark' where='The scrapbook, a landmark’s page and the cover' poster>
               <ScrapbookPostmark place='France' day='12 Apr 2019' />
             </StampTile>
           </Section>

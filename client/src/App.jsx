@@ -471,7 +471,7 @@ function App() {
                 </AuthenticateUser>
               }
             />
-            {/* The wonders seen on a map, a scrapbook page each (15 Dec 2026), and your own map's */}
+            {/* The scrapbook of the landmarks seen on a map, a page each (15 Dec 2026), and your own map's */}
             <Route
               path={MAP_SCRAPBOOK_PAGE_URL}
               element={

@@ -141,7 +141,7 @@ describe('PassportPage', () => {
     expect(headings()).toEqual(['Charlie & Alex’s travels']);
     expect(onlyMain().main.getAttribute('aria-busy')).toBeNull();
     expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/maps/map-1');
-    // The map's wonders: a page of their own, linked from here, nothing of them in the book (15 Dec 2026)
+    // The map's scrapbook: a page of its own, linked from here, nothing of them in the book (15 Dec 2026)
     expect(document.querySelector('[data-scrapbook-link]').getAttribute('href')).toBe('/maps/map-1/scrapbook');
     // Both the bucket list's navy pills, each with its icon (19 Dec 2026, the user's wish)
     for (const link of document.querySelectorAll('[data-back-to-map], [data-scrapbook-link]')) {

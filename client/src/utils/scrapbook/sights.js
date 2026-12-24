@@ -1,4 +1,4 @@
-// The scrapbook page (15 Dec 2026, the user's wish: "a page with a list of the sights you have
+// The scrapbook page (15 Dec 2026, the user's wish: "a page with a list of the wonders you have
 // seen. The model as the main image. Some information about it. Then your photos"): the rules,
 // kept pure. The sights seen are the map's passport stamps (a confirmed photo or a "been here"
 // tick; docs/API.md "Passport"), each a ring binder scrapbook page; the rest are the landmarks

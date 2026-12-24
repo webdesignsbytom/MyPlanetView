@@ -227,7 +227,7 @@ function PassportPage() {
               <MapIcon className={NAVY_PILL_ICON} />
               Back to the map
             </Link>
-            {/* The map's wonders, a page of their own outside the book (15 Dec 2026, the user's wish) */}
+            {/* The map's scrapbook, a page of its own outside the book (15 Dec 2026, the user's wish) */}
             {!shareCode && mapId ? (
               <Link to={mapScrapbookPath(mapId)} data-scrapbook-link='' className={NAVY_PILL}>
                 <BinocularsIcon className={NAVY_PILL_ICON} />

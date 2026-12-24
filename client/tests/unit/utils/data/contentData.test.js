@@ -523,6 +523,10 @@ describe('navData', () => {
     expect(paths(signedIn)).not.toContain('/pricing');
     expect(signedIn.find((item) => item.path === '/passport').label).toBe('Passport');
     expect(after(signedIn, '/faq')).toBe('/passport');
+    // Then the scrapbook (24 Dec 2026, the user's wish), never for a visitor
+    expect(after(signedIn, '/passport')).toBe('/scrapbook');
+    expect(signedIn.find((item) => item.path === '/scrapbook').label).toBe('Scrapbook');
+    expect(paths(signedOut)).not.toContain('/scrapbook');
     expect(after(signedOut, '/faq')).toBe('/pricing');
     expect(paths(signedOut)).not.toContain('/passport');
   });

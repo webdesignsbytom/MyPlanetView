@@ -1,9 +1,11 @@
-import React, { useEffect, useId, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 // Api
 import { getPassport } from '@/api/travelApi';
+// Auth
+import { useAuth } from '@/auth/AuthContext';
 // Constants
-import { MAP_PAGE_URL, MAP_SCRAPBOOK_PAGE_URL, WELCOME_PAGE_URL, SCRAPBOOK_PAGE_URL, mapPassportPath, mapPath } from '@/utils/constants/routes';
+import { MAP_PAGE_URL, MAP_SCRAPBOOK_PAGE_URL, WELCOME_PAGE_URL, SCRAPBOOK_PAGE_URL, mapPassportPath, mapPath, mapScrapbookPath } from '@/utils/constants/routes';
 // Hooks
 import useDefaultMap from '@/hooks/useDefaultMap';
 import useRememberLastMap from '@/hooks/useRememberLastMap';
@@ -21,7 +23,10 @@ import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import ScrapbookEntry from '@/components/scrapbook/ScrapbookEntry';
 import ScrapbookGrid from '@/components/scrapbook/ScrapbookGrid';
 import ScrapbookCover from '@/components/scrapbook/ScrapbookCover';
+import PassportMapPicker from '@/components/passport/PassportMapPicker';
 // Utils
+import { myMaps } from '@/utils/map/mapListCache';
+import { rememberLastMap } from '@/utils/map/lastMap';
 import { DEFAULT_SCRAPBOOK_SORT, SCRAPBOOK_SORTS, isScrapbookSort, seenCountWords, seenSights, sortSeen, stillToSee } from '@/utils/scrapbook/sights';
 import { scrapbookPapers } from '@/utils/scrapbook/scrapbook';
 // Styles
@@ -31,7 +36,7 @@ import '@/styles/scrapbook.css';
 const SECTION_HEADING = 'ground-inset text-xl uppercase tracking-wide text-ground-title sm:text-2xl';
 
 /**
- * The sights seen on a map (15 Dec 2026, the user's wishes: "a page with a list of the sights
+ * The scrapbook of the landmarks seen on a map (15 Dec 2026, the user's wishes: "a page with a list of the wonders
  * you have seen. The model as the main image. Some information about it. Then your photos", "a
  * page outside the map", "a ring binder scrap book kinda vibe", then "fine quality card pages"):
  * /maps/:mapId/scrapbook, and your own map's at /scrapbook (found as /map finds it); the passport page
@@ -40,13 +45,36 @@ const SECTION_HEADING = 'ground-inset text-xl uppercase tracking-wide text-groun
  * on one of four cards (ScrapbookEntry, utils/scrapbook/scrapbook.js scrapbookPapers), in the order chosen
  * ("Sort by": the date first seen, the name, the country). Under them, every landmark still to see as a grey
  * tile (ScrapbookGrid), the grid fetching its few shared sheets of pictures only as it's scrolled
- * to. Anyone who can open the map reads it, as they see its passport.
+ * to. Anyone who can open the map reads it, as they see its passport. "Switch scrapbook" on the
+ * cover (24 Dec 2026, the user's wish: another map's without going back to the map) moves to any
+ * map you can open, as the passport's "Switch passport" does: on /scrapbook in place, remembered
+ * as the last map, on a map's own address to that map's scrapbook.
  */
 function ScrapbookPage() {
   const { mapId: routeMapId } = useParams();
   const ownMap = !routeMapId;
+  const { user } = useAuth();
+  const userId = user?.id || null;
+  const navigate = useNavigate();
   const defaultMap = useDefaultMap(ownMap);
-  const mapId = routeMapId || defaultMap.mapId;
+  // Every map you can open, for the picker (useDefaultMap's list, the one request)
+  const [maps, setMaps] = useState(() => (userId ? (myMaps.peek?.(userId) ?? null) : null));
+  useEffect(() => {
+    if (!userId) return undefined;
+    let cancelled = false;
+    myMaps.load(userId).then(
+      (list) => {
+        if (!cancelled) setMaps(list);
+      },
+      () => {}, // the picker isn't shown; the page says why itself (useDefaultMap)
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+  // /scrapbook: the map chosen here, else your map as every page finds it
+  const [chosen, setChosen] = useState(null);
+  const mapId = routeMapId || chosen || defaultMap.mapId;
   const headingId = useId();
   const seenHeadingId = useId();
   const toSeeHeadingId = useId();
@@ -87,6 +115,16 @@ function ScrapbookPage() {
   const lookupError = ownMap && !passport ? (defaultMap.noMap ? 'You don’t have a map yet.' : defaultMap.error) : null;
   const shownError = lookupError || error;
   const mapHref = ownMap ? MAP_PAGE_URL : mapPath(mapId || '');
+  // Another map's scrapbook: remembered as the last map, and on a map's own address its own
+  const chooseMap = useCallback(
+    (id) => {
+      if (id === mapId) return;
+      rememberLastMap(userId, id);
+      if (routeMapId) navigate(mapScrapbookPath(id));
+      else setChosen(id);
+    },
+    [mapId, userId, routeMapId, navigate],
+  );
 
   return (
     <>
@@ -111,6 +149,7 @@ function ScrapbookPage() {
               <Link to={mapHref}>Back to the map</Link>
             </p>
           ) : null}
+          <PassportMapPicker maps={maps} mapId={mapId} onChoose={chooseMap} label='Switch scrapbook' />
         </ScrapbookCover>
 
         {shownError ? (

@@ -20,6 +20,7 @@ import {
   PASSPORT_PAGE_URL,
   CHALLENGES_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
+  SCRAPBOOK_PAGE_URL,
 } from '../constants/routes';
 // Utils
 import { hasRole, ROLES } from '../user/permissions';
@@ -47,8 +48,14 @@ export const getNavLinkItemsArray = (user) => [
   // once one is published (before that, /countries doesn't exist), as in the footer
   ...(HAS_CHECKED_COUNTRY_PAGES ? [{ path: COUNTRIES_SECTION.href, label: COUNTRIES_SECTION.name }] : []),
   { path: FAQ_PAGE_URL, label: 'FAQ' },
-  // Signed in, your passport in Pricing's place (3 Dec 2026, the user's wish)
-  user ? { path: PASSPORT_PAGE_URL, label: 'Passport' } : { path: PRICING_PAGE_URL, label: 'Pricing' },
+  // Signed in, your passport in Pricing's place (3 Dec 2026, the user's wish), then your scrapbook
+  // (24 Dec 2026, the user's wish)
+  ...(user
+    ? [
+        { path: PASSPORT_PAGE_URL, label: 'Passport' },
+        { path: SCRAPBOOK_PAGE_URL, label: 'Scrapbook' },
+      ]
+    : [{ path: PRICING_PAGE_URL, label: 'Pricing' }]),
   { path: CONTACT_PAGE_URL, label: 'Contact' },
 
   // Admin

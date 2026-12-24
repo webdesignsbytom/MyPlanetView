@@ -108,7 +108,7 @@ describe('StampLabPage (dev server only)', () => {
       'airport-stamps',
       'site-stamps',
     ]);
-    // Icons drawn round (the moments', the stamp loader's, close, menu, cookies) and the Wonders
+    // Icons drawn round (the moments', the stamp loader's, close, menu, cookies) and the scrapbook's
     // travel posters aren't stamps (22 Dec 2026, the user's word: "these are not stamps they are icons")
     expect(document.querySelector('[data-stamp-tile="Icon stamp"], [data-stamp-tile="Cookies"], [data-stamp-tile^="Postage stamp"]')).toBeNull();
     // A button for each group, in the same order

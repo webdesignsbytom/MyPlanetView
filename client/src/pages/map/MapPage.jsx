@@ -60,7 +60,7 @@ function MapPage() {
     if (pinsAtOnce) preloadLandmarks();
   }, [pinsAtOnce]);
   // The map open here is the one every page with no map in its address opens (/map, the site
-  // bar's "Passport", the bucket list, the wonders: utils/map/lastMap.js)
+  // bar's "Passport", the bucket list, the scrapbook: utils/map/lastMap.js)
   useRememberLastMap(travelMap.map?.id || null);
 
   if (noMap) {

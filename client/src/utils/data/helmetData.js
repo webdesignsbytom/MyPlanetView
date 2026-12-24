@@ -349,16 +349,16 @@ export const helmetData = {
     indexing: 'noindex,nofollow',
   },
 
-  // The wonders seen on a map (15 Dec 2026): its own address, and your own map's
+  // The scrapbook of the landmarks seen on a map (15 Dec 2026): its own address, and your own map's
   [MAP_SCRAPBOOK_PAGE_URL]: {
-    pageName: 'Wonders',
-    desc: `A ${CompanyName} map's wonders: every landmark seen, a scrapbook page each with its model and photos.`,
+    pageName: 'Scrapbook',
+    desc: `A ${CompanyName} map's scrapbook: every landmark seen, a page each with its model and photos.`,
     indexing: 'noindex,nofollow',
   },
 
   [SCRAPBOOK_PAGE_URL]: {
-    pageName: 'Wonders',
-    desc: `Your ${CompanyName} wonders: every landmark you've seen, a scrapbook page each with its model and your photos.`,
+    pageName: 'Scrapbook',
+    desc: `Your ${CompanyName} scrapbook: every landmark you've seen, a page each with its model and your photos.`,
     indexing: 'noindex,nofollow',
   },
 

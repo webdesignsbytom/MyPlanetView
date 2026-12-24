@@ -157,7 +157,7 @@ export const CreditsPage = lazyPage(() => import('@/pages/credits/CreditsPage'))
 export const PassportPage = lazyPage(() => import('@/pages/passport/PassportPage'));
 // A map's bucket list, written and changed (/maps/:mapId/bucket-list, and your own at /bucket-list)
 export const BucketListPage = lazyPage(() => import('@/pages/bucketList/BucketListPage'));
-// The wonders seen on a map (/maps/:mapId/scrapbook, and your own at /scrapbook)
+// The scrapbook of the landmarks seen on a map (/maps/:mapId/scrapbook, and your own at /scrapbook)
 export const ScrapbookPage = lazyPage(() => import('@/pages/scrapbook/ScrapbookPage'));
 // Every trip on a map (/maps/:mapId/trips, and your own at /trips)
 export const MapTripsPage = lazyPage(() => import('@/pages/trips/MapTripsPage'));

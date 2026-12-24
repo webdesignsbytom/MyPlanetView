@@ -1,8 +1,8 @@
 // The map you last had open (on the map page, chosen in the passport, or a map's own passport,
-// bucket list or wonders), per signed-in user, in this browser: every page with no map in its
+// bucket list or scrapbook), per signed-in user, in this browser: every page with no map in its
 // address opens it first (14 Dec 2026, the user's wish: "if i have a map selected from the map
 // page, that should be the passport that shows up first"; 16 Dec 2026, the map page, the bucket
-// list and the wonders too: "Once a map is selected we need to make sure its the one used site
+// list and the scrapbook too: "Once a map is selected we need to make sure its the one used site
 // wide"; hooks/useDefaultMap.js pickYourMap). Only ever a hint: the map list decides whether
 // it's still yours to open.
 import { getStoredItem, removeStoredItem, setStoredItem } from '@/utils/functions/safeStorage';

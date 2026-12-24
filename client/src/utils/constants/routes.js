@@ -85,7 +85,7 @@ export const mapPassportPath = (mapId) => `${mapPath(mapId)}/passport`;
 export const MAP_BUCKET_LIST_PAGE_URL = '/maps/:mapId/bucket-list';
 export const BUCKET_LIST_PAGE_URL = '/bucket-list';
 export const mapBucketListPath = (mapId) => `${mapPath(mapId)}/bucket-list`;
-// The wonders seen on a map (15 Dec 2026, the user's wish: a page outside the map, a link on the
+// The scrapbook of the landmarks seen on a map (15 Dec 2026, the user's wish: a page outside the map, a link on the
 // passport page): a map's, and your own map's (found as /map finds it)
 export const MAP_SCRAPBOOK_PAGE_URL = '/maps/:mapId/scrapbook';
 export const SCRAPBOOK_PAGE_URL = '/scrapbook';

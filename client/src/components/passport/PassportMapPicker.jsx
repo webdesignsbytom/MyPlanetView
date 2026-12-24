@@ -11,9 +11,10 @@ const optionFor = (map) => ({ value: map.id, label: map.role !== 'OWNER' && map.
  * account and need to be able to switch between them"): every map you can open, yours first,
  * then those shared with you, as the map switcher groups them. Nothing with one map or none.
  * `onChoose(mapId)` when another is chosen. In the page's top, under its words, lined up with
- * them (19 Dec 2026, the user's wish: "with the drop down menu in the hero").
+ * them (19 Dec 2026, the user's wish: "with the drop down menu in the hero"). The scrapbook's
+ * cover has it too (24 Dec 2026, the user's wish), its `label` "Switch scrapbook".
  */
-function PassportMapPicker({ maps, mapId, onChoose }) {
+function PassportMapPicker({ maps, mapId, onChoose, label = 'Switch passport' }) {
   const id = useId();
   if (!maps || maps.length < 2) return null;
   const own = maps.filter((map) => map.role === 'OWNER').map(optionFor);
@@ -26,7 +27,7 @@ function PassportMapPicker({ maps, mapId, onChoose }) {
   const value = maps.some((map) => map.id === mapId) ? mapId : '';
   return (
     <div className='grid w-full max-w-xs justify-self-start' data-passport-map-picker=''>
-      <FormField id={id} label='Switch passport' align='start'>
+      <FormField id={id} label={label} align='start'>
         <GroupedOptionSelect value={value} placeholder='Choose a map' onChange={(e) => e.target.value && onChoose(e.target.value)} groups={groups} />
       </FormField>
     </div>

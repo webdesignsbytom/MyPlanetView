@@ -839,19 +839,19 @@ test.describe('The passport', () => {
   test('the links are navy pills, and the stamps are smaller on a phone', { tag: '@phone' }, async ({ page }) => {
     await openPassport(page);
     const back = page.getByRole('link', { name: 'Back to the map' });
-    const wonders = page.getByRole('link', { name: 'Scrapbook: every landmark seen' });
+    const scrapbook = page.getByRole('link', { name: 'Scrapbook: every landmark seen' });
     // A pill: rounded-full's radius, which Chrome gives as 3.35544e+07px
     expect(parseFloat(await back.evaluate((el) => getComputedStyle(el).borderTopLeftRadius))).toBeGreaterThan(100);
     await expect(back.locator('svg')).toHaveCount(1);
-    await expect(wonders.locator('svg')).toHaveCount(1);
-    const [backBox, wondersBox, rowBox] = await Promise.all([back.boundingBox(), wonders.boundingBox(), page.locator('[data-passport-links]').boundingBox()]);
+    await expect(scrapbook.locator('svg')).toHaveCount(1);
+    const [backBox, scrapbookBox, rowBox] = await Promise.all([back.boundingBox(), scrapbook.boundingBox(), page.locator('[data-passport-links]').boundingBox()]);
     if (page.viewportSize().width < 640) {
       // One under the other, each the row's whole width
       expect(Math.abs(backBox.width - rowBox.width)).toBeLessThanOrEqual(1);
-      expect(wondersBox.y).toBeGreaterThan(backBox.y + backBox.height - 1);
+      expect(scrapbookBox.y).toBeGreaterThan(backBox.y + backBox.height - 1);
     } else {
-      expect(Math.abs(backBox.y - wondersBox.y)).toBeLessThanOrEqual(1);
-      expect(wondersBox.x).toBeGreaterThan(backBox.x + backBox.width - 1);
+      expect(Math.abs(backBox.y - scrapbookBox.y)).toBeLessThanOrEqual(1);
+      expect(scrapbookBox.x).toBeGreaterThan(backBox.x + backBox.width - 1);
     }
 
     const labels = await pageList(page).locator('option').allTextContents();

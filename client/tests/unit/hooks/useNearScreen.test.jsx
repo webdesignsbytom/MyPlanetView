@@ -1,5 +1,5 @@
 // Whether an element has come near the screen (src/hooks/useNearScreen.js; 15 Dec 2026, the
-// scrapbook page: a wonder's photos are fetched only then).
+// scrapbook: a landmark's photos are fetched only then).
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
