@@ -65,37 +65,6 @@ export const CELEBRATION_LAB_DESIGNS = Object.freeze([
   },
 ]);
 
-// A little generator from a word (xorshift), so each country's confetti falls its own way
-function randomFrom(seed) {
-  let state = [...String(seed)].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) | 0, 7) || 1;
-  return () => {
-    state ^= state << 13;
-    state ^= state >>> 17;
-    state ^= state << 5;
-    return (state >>> 0) / 4294967296;
-  };
-}
-
-// The confetti's papers: the site's gold and cream, and the map's own colours
-const CONFETTI_INKS = ['bg-poster-gold-light', 'bg-atlas-gold', 'bg-poster-cream', 'bg-map-visit-1', 'bg-map-visit-3', 'bg-map-visit-5', 'bg-map-visit-6'];
-
-/** "Coloured in": `count` pieces of paper falling from the top, each its own place, size and spin */
-export function confettiPieces(seed, count = 90) {
-  const next = randomFrom(seed);
-  return Array.from({ length: count }, (_, id) => ({
-    id,
-    left: Math.round(next() * 1000) / 10,
-    delay: Math.round(next() * 1400),
-    duration: Math.round(2600 + next() * 1800),
-    drift: Math.round((next() * 2 - 1) * 60) / 10,
-    spin: Math.round((next() * 2 - 1) * 720),
-    flutter: Math.round(380 + next() * 420),
-    width: Math.round((0.6 + next() * 0.5) * 100) / 100,
-    round: next() < 0.25,
-    ink: CONFETTI_INKS[id % CONFETTI_INKS.length],
-  }));
-}
-
 /** "Fireworks": where each goes off, as a share of the screen, when, and in what colour */
 export const FIREWORKS = Object.freeze([
   { id: 1, x: 14, y: 22, delay: 0, ink: 'stroke-poster-gold-light' },

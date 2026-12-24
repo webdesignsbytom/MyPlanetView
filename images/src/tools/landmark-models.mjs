@@ -47,8 +47,9 @@
 //
 // The old toon models left the repo on 24 Dec 2026 (the user's wish): every one with an HQ remake
 // went, folder and all, to the user's Design Files/MyPlanetView/models-old/toon/ for the record, its
-// model.json kept beside its HQ render. images/src/models/ holds only the last few toon models
-// until their remakes land.
+// model.json kept beside its HQ render, and once the last were remade images/src/models/ went too
+// (toon.py with it; the old build list is images/src/models-hq/NEXT-MODELS.md). The folders above
+// describe how the set began: today every model is a folder in images/src/models-hq/.
 import { readdir, readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
@@ -166,7 +167,8 @@ async function writePlainPictures(files, trimmed) {
 await mkdir(assetsDir, { recursive: true });
 await mkdir(plainDir, { recursive: true });
 const ids = [];
-for (const entry of await readdir(modelsDir, { withFileTypes: true })) {
+// The old toon models' folder is gone (24 Dec 2026); a toon model put back there would still be read
+for (const entry of (await exists(modelsDir)) ? await readdir(modelsDir, { withFileTypes: true }) : []) {
   if (!entry.isDirectory()) continue;
   if (await exists(join(modelsDir, entry.name, `${entry.name}-1024.png`))) ids.push(entry.name);
   else console.warn(`skipped ${entry.name}: no ${entry.name}-1024.png yet (run its Blender script)`);

@@ -591,7 +591,7 @@ const LAST_MODELS = [
   ['Western Sahara', 'dakhla', 'EH-16', 'Oued Ed-Dahab', true],
 ];
 
-// Then more for countries that had one (23 Nov 2026, images/src/models/NEXT-MODELS.md part 2), so a
+// Then more for countries that had one (23 Nov 2026, images/src/models-hq/NEXT-MODELS.md part 2), so a
 // map shows several: those on the map (the rest are drawn for other uses, kept off it by a more
 // famous one's picture; tested below). Within the bounds (`true`): spots on a coast or islet the
 // map draws coarsely (the Great Barrier Reef, Komodo, Lamu, Galle's fort, Kronborg). Skellig

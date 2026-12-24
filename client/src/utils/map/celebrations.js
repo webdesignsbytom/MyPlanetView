@@ -134,15 +134,19 @@ export const STAR_INKS = ['text-poster-gold-light', 'text-poster-cream', 'text-p
  * (ms) and ink, worked out from `seed` (never Math.random, so the same place bursts the same
  * way). `x` and `y` are where each one ends up from the middle.
  */
-export function burstStars(seed, count = 18) {
+// A little generator (xorshift) from `seed`, so each star's or paper's numbers differ
+function seededRandom(seed) {
   let state = hashOf(seed) || 1;
-  // A little generator (xorshift), so each star's numbers differ
-  const next = () => {
+  return () => {
     state ^= state << 13;
     state ^= state >>> 17;
     state ^= state << 5;
     return (state >>> 0) / 4294967296;
   };
+}
+
+export function burstStars(seed, count = 18) {
+  const next = seededRandom(seed);
   return Array.from({ length: count }, (_, index) => {
     const angle = ((index + next() * 0.6 - 0.3) / count) * Math.PI * 2;
     const distance = 7 + next() * 7;
@@ -156,4 +160,30 @@ export function burstStars(seed, count = 18) {
       ink: STAR_INKS[index % STAR_INKS.length],
     };
   });
+}
+
+// The confetti's papers, in turn: the site's gold and cream, and the map's own colours
+export const CONFETTI_INKS = ['bg-poster-gold-light', 'bg-atlas-gold', 'bg-poster-cream', 'bg-map-visit-1', 'bg-map-visit-3', 'bg-map-visit-5', 'bg-map-visit-6'];
+
+/**
+ * The confetti falling over the screen as the plane lands (24 Dec 2026, the user's pick from the
+ * celebration lab): `count` papers, each from its own place along the top (`left`, per cent),
+ * after its own `delay` (ms), falling for `duration` (ms), drifting sideways `drift` (rem) and
+ * turning `spin` (degrees) as it goes, fluttering every `flutter` (ms); `width` (rem), a round
+ * one or a strip, and its ink. Worked out from `seed`, never Math.random.
+ */
+export function confettiPieces(seed, count = 90) {
+  const next = seededRandom(`confetti-${seed}`);
+  return Array.from({ length: count }, (_, id) => ({
+    id,
+    left: Math.round(next() * 1000) / 10,
+    delay: Math.round(next() * 1400),
+    duration: Math.round(2600 + next() * 1800),
+    drift: Math.round((next() * 2 - 1) * 60) / 10,
+    spin: Math.round((next() * 2 - 1) * 720),
+    flutter: Math.round(380 + next() * 420),
+    width: Math.round((0.6 + next() * 0.5) * 100) / 100,
+    round: next() < 0.25,
+    ink: CONFETTI_INKS[id % CONFETTI_INKS.length],
+  }));
 }

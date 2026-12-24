@@ -295,7 +295,7 @@ function ScrapbookPage() {
               </div>
             ) : null}
 
-            <section aria-labelledby={seenHeadingId} className='grid gap-6'>
+            <section aria-labelledby={seenHeadingId} className='grid gap-6' data-scrap-design={book.id}>
               <div className='grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3'>
                 <h2 id={seenHeadingId} className={SECTION_HEADING}>
                   Your pages

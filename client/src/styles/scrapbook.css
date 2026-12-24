@@ -2139,9 +2139,23 @@
   --ctl-edge: color-mix(in oklab, #3a2923 35%, transparent);
   --ctl-hover: color-mix(in oklab, var(--rose) 30%, #fffdf7);
   --ctl-fill: var(--rose-deep);
-  --ctl-fill-hover: color-mix(in oklab, var(--rose-deep) 88%, white);
+  --ctl-fill-image: linear-gradient(rgb(255 255 255 / 0.1), transparent 60%);
+  --ctl-fill-hover: color-mix(in oklab, var(--rose-deep) 85%, black);
   --ctl-fill-ink: #fffdf7;
-  --ctl-fill-edge: color-mix(in oklab, #3a2923 55%, transparent);
+  --ctl-fill-edge: var(--rose-deep);
+  --ctl-face: #fffdf7;
+  --ctl-face-image: var(--grain-dark);
+  --ctl-face-ink: #3a2923;
+  --ctl-face-edge: color-mix(in oklab, #3a2923 35%, transparent);
+  --ctl-face-hover: color-mix(in oklab, var(--rose) 30%, #fffdf7);
+  --ctl-btn-radius: 0.3rem;
+  --ctl-btn-edge-width: 1px;
+  --ctl-btn-font: var(--font-atlas);
+  --ctl-btn-weight: 700;
+  --ctl-btn-spacing: 0.01em;
+  --ctl-btn-shadow: 0 2px 5px rgb(0 0 0 / 0.3);
+  --ctl-ring: #3a2923;
+  --ctl-halo: #fffdf7;
   --ctl-focus: #3a2923;
   --ctl-scheme: light;
   --ctl-bar: var(--vintage);
@@ -2165,9 +2179,18 @@
   --ctl-edge: color-mix(in oklab, #2d1d0f 40%, transparent);
   --ctl-hover: color-mix(in oklab, var(--kraft) 40%, var(--ticket));
   --ctl-fill: #5b4330;
-  --ctl-fill-hover: #6b5039;
+  --ctl-fill-image: var(--fibres);
+  --ctl-fill-hover: #4a3524;
   --ctl-fill-ink: var(--ticket);
   --ctl-fill-edge: #3e2a1a;
+  --ctl-face: color-mix(in oklab, var(--kraft) 70%, var(--ticket));
+  --ctl-face-image: var(--fibres), var(--grain-dark);
+  --ctl-face-ink: #2d1d0f;
+  --ctl-face-edge: #5b4330;
+  --ctl-face-hover: color-mix(in oklab, var(--kraft) 40%, var(--ticket));
+  --ctl-btn-radius: 0.25rem;
+  --ctl-ring: #2d1d0f;
+  --ctl-halo: var(--ticket);
   --ctl-focus: #2d1d0f;
   --ctl-bar: var(--kraft);
   --ctl-bar-image: var(--fibres), var(--grain-dark);
@@ -2190,9 +2213,21 @@
   --ctl-edge: color-mix(in oklab, #f3eee4 35%, transparent);
   --ctl-hover: color-mix(in oklab, var(--washi-blush) 22%, #34373b);
   --ctl-fill: var(--washi-blush);
+  --ctl-fill-image: none;
   --ctl-fill-hover: color-mix(in oklab, var(--washi-blush) 82%, white);
   --ctl-fill-ink: var(--chalk);
-  --ctl-fill-edge: color-mix(in oklab, #f3eee4 45%, transparent);
+  --ctl-fill-edge: var(--washi-blush);
+  --ctl-face: #1f2023;
+  --ctl-face-image: var(--grain-light);
+  --ctl-face-ink: #f3eee4;
+  --ctl-face-edge: color-mix(in oklab, #f3eee4 85%, transparent);
+  --ctl-face-hover: #34373b;
+  /* Drawn round in white pen: a little uneven */
+  --ctl-btn-radius: 0.9rem 0.35rem 0.8rem 0.4rem / 0.4rem 0.8rem 0.35rem 0.9rem;
+  --ctl-btn-edge-width: 1.5px;
+  --ctl-btn-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
+  --ctl-ring: #f3eee4;
+  --ctl-halo: #1f1c1a;
   --ctl-focus: var(--washi-blush);
   --ctl-scheme: dark;
   --ctl-bar: var(--chalk);
@@ -2216,9 +2251,22 @@
   --ctl-edge: color-mix(in oklab, #2a2420 35%, transparent);
   --ctl-hover: color-mix(in oklab, #2c3e57 12%, #fffdf7);
   --ctl-fill: #2c3e57;
-  --ctl-fill-hover: #384d6b;
+  --ctl-fill-image: none;
+  --ctl-fill-hover: #1f2d42;
   --ctl-fill-ink: var(--ivory);
   --ctl-fill-edge: #1f2d42;
+  --ctl-face: #fffdf7;
+  --ctl-face-image: var(--grain-dark);
+  --ctl-face-ink: #2a2420;
+  --ctl-face-edge: color-mix(in oklab, #2a2420 40%, transparent);
+  --ctl-face-hover: color-mix(in oklab, #2c3e57 12%, #fffdf7);
+  /* A typed label */
+  --ctl-btn-radius: 0.15rem;
+  --ctl-btn-font: var(--typed);
+  --ctl-btn-weight: 400;
+  --ctl-btn-spacing: 0.04em;
+  --ctl-ring: #2c3e57;
+  --ctl-halo: #fffdf7;
   --ctl-focus: #2c3e57;
   --ctl-bar: var(--ivory);
   --ctl-bar-image: var(--grain-dark);
@@ -2247,7 +2295,7 @@
   --color-colour6: var(--ctl-focus);
   color-scheme: var(--ctl-scheme);
 }
-[data-scrap-design] :is(input, textarea)::placeholder {
+:root:root:root body [data-scrap-design] :is(input, textarea)::placeholder {
   color: color-mix(in oklab, var(--ctl-ink) 55%, transparent);
 }
 
@@ -2267,20 +2315,63 @@
   color-scheme: var(--ctl-scheme);
 }
 
-/* Quiet buttons (btn-paper): filled in the book's colour, lettering in its paper's */
-[data-scrap-design] .btn-paper {
+/* Every button in a book (24 Dec 2026, the user's wish: "even the buttons on these pages need to
+   match the style of the selected book style"): the quiet one (btn-paper) is the book's paper
+   button (a postcard, a kraft tag, white pen on black, a typed ivory label), the main one
+   (btn-poster: the book picker's chosen book, a link to the map) its filled one (a rose ribbon,
+   dark brown board, pink, navy). The lettering's size stays the site's (--btn-size); every
+   colour, face and corner is a variable of the nearest book, so a book inside another (the
+   picker's) keeps its own. The ring for the keyboard is two-tone, dark round light, so it reads
+   on the book's paper and on the page in either mode; none after a click
+   (utils/layout/pointerFocusRing.js). `:root:root:root body` so these outrank index.css's
+   unlayered `:root[data-site-look='atlas'] body .btn-paper:not(.poster-look *)` (and its
+   placeholder rule), which a plain [data-scrap-design] rule doesn't */
+:root:root:root body [data-scrap-design] :is(.btn-paper, .btn-poster) {
+  border-width: var(--ctl-btn-edge-width);
+  border-style: solid;
+  border-radius: var(--ctl-btn-radius);
+  font-family: var(--ctl-btn-font);
+  font-weight: var(--ctl-btn-weight);
+  letter-spacing: var(--ctl-btn-spacing);
+  text-decoration: none;
+  filter: none;
+}
+:root:root:root body [data-scrap-design] .btn-paper {
+  border-color: var(--ctl-face-edge);
+  background-color: var(--ctl-face);
+  background-image: var(--ctl-face-image);
+  color: var(--ctl-face-ink);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    var(--ctl-btn-shadow);
+}
+:root:root:root body [data-scrap-design] .btn-poster {
   border-color: var(--ctl-fill-edge);
   background-color: var(--ctl-fill);
-  background-image: none;
+  background-image: var(--ctl-fill-image);
   color: var(--ctl-fill-ink);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.2),
-    0 2px 5px rgb(0 0 0 / 0.3);
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    var(--ctl-btn-shadow);
 }
-[data-scrap-design] .btn-paper:hover:not(:disabled) {
+:root:root:root body [data-scrap-design] .btn-paper:hover:not(:disabled) {
+  border-color: var(--ctl-face-edge);
+  background-color: var(--ctl-face-hover);
+  color: var(--ctl-face-ink);
+  filter: none;
+}
+:root:root:root body [data-scrap-design] .btn-poster:hover:not(:disabled) {
   border-color: var(--ctl-fill-edge);
   background-color: var(--ctl-fill-hover);
   color: var(--ctl-fill-ink);
+  filter: none;
+}
+:root:root:root body [data-scrap-design] :is(.btn-paper, .btn-poster):focus-visible:not([data-pointer-focus]) {
+  outline: 2px solid var(--ctl-ring);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--ctl-halo),
+    var(--ctl-btn-shadow);
 }
 
 /* The open page's bars (ScrapbookViewer): a strip of the book's paper, a page showing under it,

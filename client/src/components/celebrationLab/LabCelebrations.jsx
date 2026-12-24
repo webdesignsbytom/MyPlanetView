@@ -17,11 +17,11 @@ import CountryCelebrationPicture from '@/components/map/celebration/CountryCeleb
 import LandmarkModelImage from '@/components/map/celebration/LandmarkModelImage';
 // Utils
 import { countryName } from '@/utils/map/countries';
-import { burstStars, countryCelebrationTitle, countryPassWords, destinationWords, passLabel } from '@/utils/map/celebrations';
+import { burstStars, confettiPieces, countryCelebrationTitle, countryPassWords, destinationWords, passLabel } from '@/utils/map/celebrations';
 import { modelsForPlace } from '@/utils/map/celebrationModels';
 import { pastelFill, pastelNumberFor } from '@/utils/map/visitStatus';
 import { cityStampsFor } from '@/utils/countries/cityStamps';
-import { FIREWORKS, boardRows, confettiPieces } from '@/utils/celebrationLab/celebrationLabOptions';
+import { FIREWORKS, boardRows } from '@/utils/celebrationLab/celebrationLabOptions';
 
 const NOTHING = () => {};
 

@@ -95,7 +95,7 @@ LAWN, PATH, BANK, SHALLOW, SEA = range(5)
 def pick(z, nz, x, y):
     c, a = ca(x / S, y / S)
     s = shore(a)
-    if z < 0.02 * S:
+    if gh(c, a) < 0.02:                  # by the ground's own height, so the land brought down at the rim keeps its colour
         return SHALLOW if c < s + 1.1 + 0.3 * math.sin(a * 0.7) else SEA
     if c > s - 2.45:
         return BANK
@@ -135,23 +135,24 @@ class Sculpt:
     """An organic form gathered from ellipsoids and tapering limbs in one mesh and welded into one smooth surface by
     a voxel remesh and a softening pass (with `relief`, a cloudy displacement first, for rock)."""
 
-    def __init__(self, name, mat, voxel=0.0017, soften=4, relief=0.0, grain=0.035):
+    def __init__(self, name, mat, voxel=0.0017, soften=4, relief=0.0, grain=0.035, subdiv=3):
         self.name, self.mat, self.voxel, self.soften, self.relief, self.grain = name, mat, voxel, soften, relief, grain
+        self.subdiv = subdiv            # finer for a figure seen large, so no facets of its parts show through the weld
         self.bm = bmesh.new()
 
-    def ell(self, f, u, v, w, a, b, c, pitch=0.0, yaw=0.0, roll=0.0, subdiv=3):
+    def ell(self, f, u, v, w, a, b, c, pitch=0.0, yaw=0.0, roll=0.0):
         m = (Matrix.Translation(f.p(u, v, w)) @ f.rot() @ Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Rotation(-pitch, 4, 'Y')
              @ Matrix.Rotation(roll, 4, 'X') @ Matrix.Diagonal((f.t(a), f.t(b), f.t(c), 1.0)))
-        bmesh.ops.create_icosphere(self.bm, subdivisions=subdiv, radius=1.0, matrix=m)
+        bmesh.ops.create_icosphere(self.bm, subdivisions=self.subdiv, radius=1.0, matrix=m)
 
     def limb(self, f, a, b, r0, r1):
         p0, p1 = f.p(*a), f.p(*b)
         d = p1 - p0
         rot = d.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()
-        bmesh.ops.create_cone(self.bm, cap_ends=True, segments=16, radius1=f.t(r0), radius2=f.t(r1), depth=d.length,
+        bmesh.ops.create_cone(self.bm, cap_ends=True, segments=8 * 2 ** (self.subdiv - 2), radius1=f.t(r0), radius2=f.t(r1), depth=d.length,
                               matrix=Matrix.Translation((p0 + p1) / 2) @ rot)
         for p, r in ((p0, r0), (p1, r1)):
-            bmesh.ops.create_icosphere(self.bm, subdivisions=2, radius=f.t(r), matrix=Matrix.Translation(p))
+            bmesh.ops.create_icosphere(self.bm, subdivisions=self.subdiv - 1, radius=f.t(r), matrix=Matrix.Translation(p))
 
     def done(self):
         ob = finish(self.name, self.bm, self.mat, smooth_all=True)
@@ -236,7 +237,7 @@ def mermaid(sc, f):
     E(0.28, 0.2, 0.17, 0.05, 0.03, 0.02, pitch=-0.4)
 
 
-MER = Sculpt('lmMermaid', M['lmBronze'], voxel=0.0014, soften=4)
+MER = Sculpt('lmMermaid', M['lmBronze'], voxel=0.0012, soften=4, subdiv=5)
 mermaid(MER, MF)
 MER.done()
 
@@ -386,7 +387,7 @@ boat_box('canopy', x0, y0, ux, uy, 0.4, 0.55, 0.7, 0.6, 1.0)
 boat_box('trim', x0, y0, ux, uy, -1.6, -0.6, 0.5, 0.6, 0.95)
 # three swans out on the harbour: the body, the tail raised, the neck curving up to the head
 M['lmSwan'] = material('lmSwan', '#f3f1ea', 0.6)
-SW = Sculpt('lmSwans', M['lmSwan'], voxel=0.0012, soften=3)
+SW = Sculpt('lmSwans', M['lmSwan'], voxel=0.0012, soften=3, subdiv=4)
 for c, a, h in ((9.6, -0.4, 2.4), (10.5, 0.7, 2.1), (9.1, 1.5, 2.7)):
     f = Frame(*xy(c, a), 0.0, h, 1.5)
     SW.ell(f, 0.0, 0.0, 0.16, 0.5, 0.28, 0.2)

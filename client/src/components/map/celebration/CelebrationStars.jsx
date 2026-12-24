@@ -1,4 +1,6 @@
 import React, { useId, useMemo } from 'react';
+// Styles: each star's burst after its own delay
+import '@/styles/celebration.css';
 // Utils
 import { burstStars } from '@/utils/map/celebrations';
 
@@ -16,37 +18,43 @@ const RAYS = Array.from({ length: RAY_COUNT }, (_, index) => {
 /**
  * The celebration's stars (CelebrationDialog): a gold sunburst turning slowly behind the
  * picture, and stars bursting out from its middle to their places, then twinkling (each
- * place's own, from `seed`: utils/map/celebrations.js burstStars). With reduced motion they
+ * place's own, from `seed`: utils/map/celebrations.js burstStars; each after its own delay since
+ * 24 Dec 2026, styles/celebration.css: they all burst at once before). `start` (seconds) holds
+ * them and the sunburst back, a landing's until the plane lands. With reduced motion they
  * stand still in their places. Decorative. The stars' inks are on their <svg>s, so a map
  * style's own poster colours (the starry night's navy) never reach them.
  */
-function CelebrationStars({ seed }) {
+function CelebrationStars({ seed, start = 0 }) {
   const fadeId = useId();
   const stars = useMemo(() => burstStars(seed), [seed]);
+  const startMs = Math.round(start * 1000);
   return (
     <div aria-hidden='true' className='pointer-events-none absolute inset-0 grid place-items-center' data-celebration-stars=''>
-      <svg viewBox='-100 -100 200 200' className='absolute h-[26rem] w-[26rem] max-w-none text-poster-gold-light opacity-60 motion-safe:animate-rays-turn'>
-        <defs>
-          <radialGradient id={fadeId} cx='0' cy='0' r='100' gradientUnits='userSpaceOnUse'>
-            <stop offset='0.15' stopColor='currentColor' stopOpacity='0.7' />
-            <stop offset='1' stopColor='currentColor' stopOpacity='0' />
-          </radialGradient>
-        </defs>
-        <g fill={`url(#${fadeId})`}>
-          {RAYS.map((points) => (
-            <polygon key={points} points={points} />
-          ))}
-        </g>
-      </svg>
+      {/* The sunburst (in a box of its own, so the stars are the spans) */}
+      <div className={`absolute grid place-items-center ${start ? 'celebration-rays-in' : ''}`} style={start ? { '--rays-delay': `${start}s` } : undefined}>
+        <svg viewBox='-100 -100 200 200' className='h-[26rem] w-[26rem] max-w-none text-poster-gold-light opacity-60 motion-safe:animate-rays-turn'>
+          <defs>
+            <radialGradient id={fadeId} cx='0' cy='0' r='100' gradientUnits='userSpaceOnUse'>
+              <stop offset='0.15' stopColor='currentColor' stopOpacity='0.7' />
+              <stop offset='1' stopColor='currentColor' stopOpacity='0' />
+            </radialGradient>
+          </defs>
+          <g fill={`url(#${fadeId})`}>
+            {RAYS.map((points) => (
+              <polygon key={points} points={points} />
+            ))}
+          </g>
+        </svg>
+      </div>
       {stars.map((star) => (
         <span
           key={star.id}
-          className='absolute grid [transform:translate(var(--star-x),var(--star-y))_rotate(var(--star-spin))] motion-safe:animate-star-burst'
+          className='celebration-star absolute grid'
           style={{
             '--star-x': `${star.x}rem`,
             '--star-y': `${star.y}rem`,
             '--star-spin': `${star.spin}deg`,
-            '--star-delay': `${star.delay}ms`,
+            '--star-delay': `${star.delay + startMs}ms`,
             width: `${star.size}rem`,
             height: `${star.size}rem`,
           }}

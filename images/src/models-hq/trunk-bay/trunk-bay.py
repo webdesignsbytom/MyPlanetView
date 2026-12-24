@@ -374,7 +374,7 @@ class _Woodland:
         return min(field(SLOPE, x, y), 1.3)                         # the woods climb the steepest of these hills
 
     def clear(self, x, y, r=0.0, margin=0.03):
-        return (math.hypot(x, y) + r < 1.45 - margin and field(SAND, x, y) < 0.05 and field(ROCK, x, y) < 0.2 and field(H, x, y) > 0.006
+        return (math.hypot(x, y) + r < 1.46 - margin and field(SAND, x, y) < 0.05 and field(ROCK, x, y) < 0.2 and field(H, x, y) > 0.002
                 and field(CAY, x, y) < 0.0004 and field(RDIST, x, y) > field(RW, x, y) + 0.006 + 0.5 * r and free(x, y, 0.5 * r))
 
     def occupy(self, x, y, r):
@@ -486,10 +486,12 @@ for k in range(2):
     blob_cloud(f'tbSeaGrape{k}', gmats[k], GRAPE[k::2], subdivisions=2)
 
 # ------------------------------------------------------------------ the woods: rounded crowns over the hills and headlands
-sc.wood(WOODS, lambda x, y: 1.0 if field(H, x, y) > 0.02 and field(SAND, x, y) < 0.05 else -1.0, kind='broadleaf', size=0.05, density=1.6,
+sc.wood(WOODS, lambda x, y: 1.0 if field(H, x, y) > 0.003 and field(SAND, x, y) < 0.05 else -1.0, kind='broadleaf', size=0.05, density=1.6,
         cap=1700, seed=631, colours=('#3d7530', '#4d8538', '#2f6128'), gaps=0.08, edge=0.15)
-sc.wood(WOODS, lambda x, y: 1.0 if field(H, x, y) > 0.02 and field(SAND, x, y) < 0.05 else -1.0, kind='broadleaf', size=0.04, density=1.2,
-        cap=260, seed=632, colours=('#6b9a3f', '#7aa648', '#5a8a36'), gaps=0.3, edge=0.15)   # paler crowns among them, gumbo limbo and genip
+sc.wood(WOODS, lambda x, y: 1.0 if field(H, x, y) > 0.003 and field(SAND, x, y) < 0.05 else -1.0, kind='broadleaf', size=0.04, density=1.2,
+        cap=420, seed=632, colours=('#6b9a3f', '#7aa648', '#5a8a36'), gaps=0.3, edge=0.15)   # paler crowns among them, gumbo limbo and genip
+sc.wood(WOODS, lambda x, y: 1.0 if field(H, x, y) > 0.03 and perlin(np.array(x * 4.0), np.array(y * 4.0), 633) > 0.05 else -1.0, kind='broadleaf',
+        size=0.045, density=1.0, cap=200, seed=634, colours=('#94b04e', '#a3bb5a', '#88a646'), gaps=0.4, edge=0.2)   # stands of yellow-green dry forest
 print('woods', round(time.time() - T0, 1))
 
 # ------------------------------------------------------------------ Trunk Cay: its scrub, the surf at its foot

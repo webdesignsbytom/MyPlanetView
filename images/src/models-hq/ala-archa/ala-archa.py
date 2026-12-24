@@ -656,8 +656,8 @@ STRAP = material('aaStrap', '#5a4130', 0.9)
 WOOD = cavity(material('aaYurtWood', '#8b5d34', 0.7, vary='#7a5030', vary_scale=200), 0.006, 0.6)
 DOOR = cavity(material('aaDoor', '#a7743c', 0.65, vary='#96672f', vary_scale=150), 0.006, 0.55)
 lathe('aaYurtWall', FELT, [(YR, -0.004), (YR * 1.012, YW * 0.5), (YR, YW)], (yx, yy, yz), segs=72, smooth=True)
-annulus('aaYurtSkirt', STRAP, YR * 1.004 + 0.0018, YR * 0.97, yz, yz + 0.008, segs=72)
-annulus('aaYurtBand', BAND, YR * 1.006 + 0.002, YR * 0.97, yz + YW * 0.70, yz + YW * 0.86, segs=72)
+annulus('aaYurtSkirt', STRAP, YR * 1.004 + 0.0018, YR * 0.97, yz, yz + 0.008, segs=72, center=(yx, yy))
+annulus('aaYurtBand', BAND, YR * 1.006 + 0.002, YR * 0.97, yz + YW * 0.70, yz + YW * 0.86, segs=72, center=(yx, yy))
 DOOR_A = math.atan2(*reversed(to_xy(-0.35, -1.0)))                    # the door faces down the valley, towards the camera
 OB = bmesh.new()
 for k in range(28):                                                     # the band's ochre motifs, set out round it
@@ -681,7 +681,7 @@ for t_ in (0.18, 0.55):                                                 # and th
     r, z = prof[j]
     pts = [(yx + (r + 0.0016) * math.cos(2 * math.pi * k / 72), yy + (r + 0.0016) * math.sin(2 * math.pi * k / 72), yz + z + 0.0012) for k in range(73)]
     tube(f'aaYurtTie{j}', STRAP, pts, 0.0014, 1)
-annulus('aaYurtCrown', WOOD, YC + 0.0035, YC - 0.003, yz + YH - 0.003, yz + YH + 0.0045, segs=40)
+annulus('aaYurtCrown', WOOD, YC + 0.0035, YC - 0.003, yz + YH - 0.003, yz + YH + 0.0045, segs=40, center=(yx, yy))
 cylinder('aaYurtHole', material('aaSmokeHole', '#2b2621', 0.9), YC - 0.002, 0.001, (yx, yy, yz + YH - 0.004), segs=32)
 for k in range(3):                                                     # the tunduk: three bars each way, arched
     for a in (0.0, math.pi / 2):
