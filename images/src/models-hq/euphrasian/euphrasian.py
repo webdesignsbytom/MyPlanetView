@@ -167,10 +167,13 @@ K.box('stone', BX0, -NW, BX1, NW, -0.2, NH)
 K.box('stone', BX0, -AW, BX1, -NW + 0.2, -0.2, AH)                                              # the aisles
 K.box('stone', BX0, NW - 0.2, BX1, AW, -0.2, AH)
 K.plinth('trim', [(BX0, -AW), (BX1, -AW), (BX1, AW), (BX0, AW)], h=0.8, out=0.25)
-K.prism_x('roof', BX0 - 0.3, BX1 + 0.3, [(-NW - 0.5, NH - 0.2), (NW + 0.5, NH - 0.2), (0.0, 18.6)])
+K.prism_x('roof', BX0 + 0.35, BX1 + 0.3, [(-NW - 0.5, NH - 0.2), (NW + 0.5, NH - 0.2), (0.0, 18.6)])
+K.prism_x('stone', BX0, BX0 + 0.7, [(-NW, NH - 0.1), (NW, NH - 0.1), (0.0, 18.45)])                                # the west gable's wall
+K.prism_x('trim', BX0 - 0.15, BX0 + 0.75, [(-NW - 0.2, NH - 0.15), (-NW + 0.25, NH - 0.15), (0.0, 18.3), (0.0, 18.75)])   # its coping
+K.prism_x('trim', BX0 - 0.15, BX0 + 0.75, [(NW - 0.25, NH - 0.15), (NW + 0.2, NH - 0.15), (0.0, 18.75), (0.0, 18.3)])
 K.prism_x('roof', BX0 - 0.3, BX1 + 0.3, [(-AW - 0.5, AH - 0.2), (-NW + 0.3, AH - 0.2), (-NW + 0.3, AH + 2.6)])
 K.prism_x('roof', BX0 - 0.3, BX1 + 0.3, [(NW - 0.3, AH - 0.2), (AW + 0.5, AH - 0.2), (NW - 0.3, AH + 2.6)])
-ridge('euNaveRidge', (BX0 - 0.3, 0.0, 18.6), (BX1 + 0.3, 0.0, 18.6))
+ridge('euNaveRidge', (BX0 + 0.35, 0.0, 18.6), (BX1 + 0.3, 0.0, 18.6))
 for k in range(9):
     x = -3.0 + 3.0 * k
     K.window(x, -NW, 12.0, 1.1, 2.4, 0.0, -1.0, shape='round', frame='trim', glass='glass', depth=0.35)
@@ -346,8 +349,7 @@ def pine(name, X, Y, h, r, seed):
 
 
 PINES = ((-31.0, 14.5, 13.0, 4.6), (-25.5, 17.0, 14.0, 5.0), (-19.0, 14.6, 12.5, 4.4), (-13.0, 16.8, 13.5, 4.8),
-         (6.0, 14.6, 12.5, 4.4), (12.5, 16.8, 13.5, 4.8), (19.0, 14.8, 12.0, 4.2),
-         (-33.0, -12.0, 12.0, 4.4), (-28.5, -17.5, 11.0, 4.0))
+         (6.0, 14.6, 12.5, 4.4), (12.5, 16.8, 13.5, 4.8), (19.0, 14.8, 12.0, 4.2))
 crowns = [[], []]
 for k, (X, Y, h, r) in enumerate(PINES):
     crowns[k % 2] += pine(f'euPine{k}', X, Y, h, r, 30 + k)
@@ -367,11 +369,11 @@ def keep_clear(x, y, r):
     return complex_d(X, Y) < 3.0 + r / S
 
 
-for k, (X, Y, R) in enumerate(((26.0, -16.0, 7.0), (-40.0, -9.0, 5.0), (30.0, 12.0, 4.0))):
+for k, (X, Y, R) in enumerate(((26.0, -16.0, 7.0), (10.0, -25.0, 6.0), (-6.0, -27.0, 5.0), (-40.0, -9.0, 5.0), (30.0, 12.0, 4.0))):
     x, y = xy_of(X, Y)
     wood(land, lambda px, py, x=x, y=y, R=R: min(1.0 - math.hypot(px - x, py - y) / (R * S), lawn(px, py)), size=0.03, cap=14, seed=50 + k,
          gaps=0.1, edge=0.25, colours=('#3f5a33', '#4a6438', '#56703e'), avoid=keep_clear)
-grass_drifts(land, lawn, size=0.02, cap=160, seed=61, colours=('#7a9141', '#8c9a4c', '#6b8a3b'), avoid=keep_clear)
+grass_drifts(land, lawn, size=0.02, cap=420, seed=61, colours=('#7a9141', '#8c9a4c', '#6b8a3b'), avoid=keep_clear)
 
 # ------------------------------------------------------------------ people on the street, in the court, on the riva
 SHIRTS = ('red', 'blue', 'yellow', 'green', 'white')

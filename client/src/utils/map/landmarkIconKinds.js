@@ -246,6 +246,7 @@ const OVERRIDES = Object.freeze({
   sardis: 'ancient-ruins',
   'bet-shearim': 'ancient-ruins',
   'xidi-and-hongcun': 'old-town',
+  zagori: 'bridge',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

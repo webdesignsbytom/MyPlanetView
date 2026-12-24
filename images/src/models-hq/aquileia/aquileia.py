@@ -130,7 +130,7 @@ def zl(u, v):
 
 
 # ------------------------------------------------------------------ materials
-STONE = cavity(rubble('aqStone', '#cdb995', '#8a7a60', 0.55, 0.26, S, vary='#dccaa6'), 0.03, 0.55)
+STONE = cavity(rubble('aqStone', '#cdb995', '#8a7a60', 0.9, 0.38, S, vary='#dccaa6'), 0.03, 0.55)
 STONE2 = cavity(rubble('aqStone2', '#c4ad88', '#83735a', 0.45, 0.22, S, vary='#d3bd97'), 0.03, 0.55)
 TOWER = cavity(rubble('aqTower', '#dcd4c3', '#a09784', 1.1, 0.5, S, vary='#e9e2d3', joint=0.06), 0.03, 0.55)
 RUIN = cavity(rubble('aqRuin', '#bdb099', '#7f735f', 0.5, 0.25, S, vary='#cbbfa8'), 0.03, 0.55)
@@ -167,18 +167,42 @@ def gable_frieze(K, u, v0, v1, z0, rise, nx, n, role='trim'):
         for j in range(n):
             vc = (v0 + v1) / 2 + s * (half - w * (j + 0.5))
             zc = z0 + rise * (j + 0.5) / n - 0.55
-            K.relief(role, u, vc, nx, 0.0, -0.1, 0.16, [(a, zc + b) for a, b in K.arch_band(w, 0.7, w - 0.28, 0.56, 'round')])
-            K.opening('recess', u, vc, zc, w - 0.28, 0.56, nx, 0.0, 'round', 0.1)
+            K.relief(role, u, vc, nx, 0.0, -0.1, 0.3, [(a, zc + b) for a, b in K.arch_band(w, 0.7, w - 0.28, 0.54, 'round')])
 
 
 def lesenes(K, u0, v0, u1, v1, n, z0, z1, role='stone2'):
     """Flat pilaster strips dividing a wall into bays (the wall's normal to the right of the line)."""
-    K.pilasters(u0, v0, u1, v1, n, z0, z1, w=0.8, out=0.22, role=role, capitals=False)
+    K.pilasters(u0, v0, u1, v1, n, z0, z1, w=0.85, out=0.35, role=role, capitals=False)
 
 
-def rwin(K, u, v, z, w, h, nx, ny):
-    """A round-headed window in its pale stone frame."""
-    K.window(u, v, z, w, h, nx, ny, shape='round', frame='trim', glass='glass', sill=False, bars=False, depth=0.45)
+def rwin(K, u, v, z, w, h, nx, ny, glass='glass'):
+    """A round-headed window: its pale stone frame standing 0.32 m proud of the wall, the glass set back 0.17 m
+    behind the frame, a sill under it."""
+    m = max(0.18, w * 0.2)
+    K.relief('trim', u, v, nx, ny, -0.1, 0.32, [(a, z + b) for a, b in K.arch_band(w + 2 * m, h + m, w + 0.04, h + 0.02, 'round')])
+    K.opening(glass, u, v, z, w, h, nx, ny, 'round', 0.3)
+    K.relief('trim', u, v, nx, ny, -0.1, 0.42, [(-w / 2 - m - 0.1, z - 0.22), (w / 2 + m + 0.1, z - 0.22), (w / 2 + m + 0.1, z + 0.02), (-w / 2 - m - 0.1, z + 0.02)])
+
+
+def frieze(K, u0, v0, u1, v1, z, n, role='brick', h=0.8):
+    """A Lombard band hanging under z along a wall (its normal to the right of the line): little arches standing
+    0.3 m proud, the corbel course over them standing 0.4 m proud."""
+    L = math.hypot(u1 - u0, v1 - v0)
+    tu, tv = (u1 - u0) / L, (v1 - v0) / L
+    nx, ny = tv, -tu
+    w = L / n
+    for j in range(n):
+        x, y = u0 + tu * w * (j + 0.5), v0 + tv * w * (j + 0.5)
+        K.relief(role, x, y, nx, ny, -0.1, 0.3, [(a, z - h + b) for a, b in K.arch_band(w, h, w - 0.3, h - 0.18, 'round')])
+    K.relief(role, (u0 + u1) / 2, (v0 + v1) / 2, nx, ny, -0.1, 0.4, [(-L / 2, z), (L / 2, z), (L / 2, z + 0.3), (-L / 2, z + 0.3)])
+
+
+def frieze_round(K, outline, z, size, role='brick', h=0.8, skip=()):
+    for k in range(len(outline)):
+        if k in skip:
+            continue
+        (a, b), (c, d) = outline[k], outline[(k + 1) % len(outline)]
+        frieze(K, a, b, c, d, z, max(2, round(math.hypot(c - a, d - b) / size)), role, h)
 
 
 def ridge(K, u0, u1, v, z, along='u'):
@@ -212,10 +236,10 @@ def basilica(K):
         vw = 11.0 * s
         a, b = ((-26.0, 20.0) if s < 0 else (20.0, -26.0))
         lesenes(K, a, vw, b, vw, 10, 0.9, 9.6)
-        K.arch_frieze(a, vw, b, vw, 10.2, 40, 0.7, 'brick', 'recess')
+        frieze(K, a, vw, b, vw, 10.2, 40)
         vc = 5.5 * s
         lesenes(K, a, vc, b, vc, 10, 10.6, 18.7)
-        K.arch_frieze(a, vc, b, vc, 19.2, 40, 0.7, 'brick', 'recess')
+        frieze(K, a, vc, b, vc, 19.2, 40)
         for i in range(10):
             u = -23.7 + 4.6 * i
             rwin(K, u, vw, 3.6, 1.0, 2.6, 0.0, s)
@@ -236,8 +260,8 @@ def basilica(K):
     for s in (-1.0, 1.0):
         vt = 16.0 * s
         a, b = ((20.0, 30.0) if s < 0 else (30.0, 20.0))
-        lesenes(K, a, vt, b, vt, 2, 0.9, 16.6)
-        K.arch_frieze(a, vt, b, vt, 17.2, 9, 0.7, 'brick', 'recess')
+        lesenes(K, a, vt, b, vt, 1, 0.9, 16.6)
+        frieze(K, a, vt, b, vt, 17.2, 9)
         y0, y1 = sorted((15.7 * s, 16.3 * s))
         K.prism_y('stone', y0, y1, [(20.0, 17.3), (30.0, 17.3), (25.0, 21.3)])
         rwin(K, 25.0, vt, 7.0, 1.7, 4.4, 0.0, s)
@@ -264,7 +288,7 @@ def porch_and_pagani(K):
     K.plinth('trim', rect(CP), h=0.8, out=0.25)
     K.band('brick', rect(CP), 4.6, 5.3, 0.12)
     K.string_course('trim', rect(CP), 5.45, out=0.25, h=0.3)
-    K.lombard(rect(CP), 10.0, size=1.2, h=0.7, skip=(1, 3), role='brick', recess='recess')
+    frieze_round(K, rect(CP), 9.7, 1.2, skip=(1, 3))
     K.prism_x('roofU', -44.5, -31.6, [(-7.7, 9.8), (7.7, 9.8), (0.0, 13.0)])
     ridge(K, -44.5, -31.6, 0.0, 13.0)
     K.prism_x('trim', -44.7, -44.1, [(-7.6, 9.75), (7.6, 9.75), (7.6, 10.15), (0.0, 13.35), (-7.6, 10.15)])
@@ -276,7 +300,7 @@ def porch_and_pagani(K):
         rwin(K, u, -7.0, 6.4, 1.0, 2.2, 0.0, -1.0)
     for v in (-3.5, 3.5):
         rwin(K, -44.0, v, 6.4, 0.9, 2.1, -1.0, 0.0)
-    K.window(-44.0, 0.0, 10.6, 0.6, 1.2, -1.0, 0.0, shape='round', frame='trim', glass='glass', sill=False, bars=False, depth=0.45)
+    rwin(K, -44.0, 0.0, 10.6, 0.6, 1.2, -1.0, 0.0)
     rwin(K, -44.0, 0.0, 1.6, 0.8, 1.8, -1.0, 0.0)
 
 
@@ -297,12 +321,41 @@ def baptistery(K):
     K.solid('shade', hexa, -0.6, 0.0)
 
 
+def belfry(K, cx, cy, hw):
+    """The belfry stage, 55.2 to 62 m: on each face a wall 0.9 m thick pierced right through by two round arches on
+    a slender pier, framed in pale stone standing proud, an impost at the springing, dark within."""
+    floor, top, t = 55.2, 62.0, 0.9
+    spring, r = 58.6, 1.0
+    for nx, ny in ((0.0, -1.0), (0.0, 1.0), (1.0, 0.0), (-1.0, 0.0)):
+        tx, ty = -ny, nx
+        half = hw if ny else hw - t                                       # the east and west walls between the others
+        prof = [(-half, floor)]
+        for c in (-1.25, 1.25):
+            prof += [(c - r, floor), (c - r, spring)]
+            prof += [(c - r * math.cos(math.pi * k / 16), spring + r * math.sin(math.pi * k / 16)) for k in range(1, 16)]
+            prof += [(c + r, spring), (c + r, floor)]
+        prof += [(half, floor), (half, top), (-half, top)]
+        bm = K.bm('tower')
+        front = [bm.verts.new(PA.p(cx + nx * hw + tx * a, cy + ny * hw + ty * a, z)) for a, z in prof]
+        back = [bm.verts.new(PA.p(cx + nx * (hw - t) + tx * a, cy + ny * (hw - t) + ty * a, z)) for a, z in prof]
+        add_prism(bm, front, back)
+        fx, fy = cx + nx * hw, cy + ny * hw
+        for c in (-1.25, 1.25):
+            K.relief('trim', fx + tx * c, fy + ty * c, nx, ny, -0.1, 0.3,
+                     [(a, floor + b) for a, b in K.arch_band(2.5, 4.65, 2.06, 4.43, 'round')])
+        K.relief('trim', fx, fy, nx, ny, -0.1, 0.35, [(-0.42, spring - 0.3), (0.42, spring - 0.3), (0.42, spring), (-0.42, spring)])
+        K.relief('trim', fx, fy, nx, ny, -0.1, 0.4, [(-hw, floor - 0.05), (hw, floor - 0.05), (hw, floor + 0.55), (-hw, floor + 0.55)])
+    K.box('shade', cx - hw + 2.0, cy - hw + 2.0, cx + hw - 2.0, cy + hw - 2.0, floor, top - 0.1)
+    K.box('tower', cx - hw, cy - hw, cx + hw, cy + hw, top - 0.1, top + 0.6)
+
+
 def campanile(K):
     cx, cy = CAMP
     hw = 4.75
     sq = rect((cx - hw, cx + hw, cy - hw, cy + hw))
-    K.box('tower', cx - hw, cy - hw, cx + hw, cy + hw, -1.0, 62.0)
+    K.box('tower', cx - hw, cy - hw, cx + hw, cy + hw, -1.0, 55.2)
     K.plinth('trim', sq, h=1.4, out=0.35)
+    belfry(K, cx, cy, hw)
     for k in range(53):                                                             # quoins: long and short blocks by turns
         z = 1.6 + k * 1.0
         if any(sc - 1.4 < z < sc + 0.5 for sc in (13.0, 27.0, 41.0)):
@@ -314,21 +367,14 @@ def campanile(K):
             ya, yb = sorted((qy - sy * ly, qy + sy * 0.08))
             K.box('trim', xa, ya, xb, yb, z, z + 0.92)
     for z in (13.0, 27.0, 41.0):
-        K.lombard(sq, z - 0.25, size=1.6, h=0.85, role='trim', recess='recess', course=False)
-        K.string_course('trim', sq, z + 0.1, out=0.32, h=0.42)
+        frieze_round(K, sq, z - 0.25, 1.6, role='trim', h=0.85)
+        K.string_course('trim', sq, z + 0.1, out=0.45, h=0.42)
     for nx, ny in ((0.0, -1.0), (0.0, 1.0), (1.0, 0.0), (-1.0, 0.0)):
         fx, fy = cx + hw * nx, cy + hw * ny
         for z in (7.0, 20.0, 34.0, 47.5):
-            K.window(fx, fy, z, 0.42, 2.4, nx, ny, shape='round', frame='trim', glass='shade', sill=False, bars=False, depth=0.45)
-        # the belfry: a recessed arch on each face holding two round arches on a colonnette
-        K.relief('trim', fx, fy, nx, ny, -0.1, 0.25, [(a, 55.6 + b) for a, b in K.arch_band(6.4, 5.4, 5.8, 5.1, 'round')])
-        K.opening('stone2', fx, fy, 55.6, 5.8, 5.1, nx, ny, 'round', 0.2)
-        for o in (-1.35, 1.35):
-            ox, oy = fx - o * ny, fy + o * nx
-            K.window(ox, oy, 56.2, 1.7, 3.9, nx, ny, shape='round', frame='trim', glass='shade', sill=False, bars=False, depth=0.35)
-        column(f'aqBelfryCol{nx:+.0f}{ny:+.0f}', TRIM, *PA.xy(fx + 0.35 * nx, fy + 0.35 * ny), PA.p(0, 0, 56.2).z, 3.3 * S, 0.2 * S, cap_mat=TRIM, segs=10)
-    K.string_course('trim', sq, 55.2, out=0.35, h=0.5)
-    K.lombard(sq, 61.7, size=1.3, h=0.7, role='trim', recess='recess', course=False)
+            rwin(K, fx, fy, z, 0.42, 2.4, nx, ny, glass='shade')
+    K.string_course('trim', sq, 55.2, out=0.45, h=0.5)
+    frieze_round(K, sq, 61.7, 1.3, role='trim', h=0.7)
     K.cornice('trim', sq, 62.8, out=0.6, h=0.9)
     # the octagonal drum with little arched openings and the stone cone with its cross
     m = Matrix.Translation(PA.p(cx, cy, 0.0)) @ Matrix.Rotation(math.radians(22.5), 4, 'Z') @ Matrix.Translation(-PA.p(cx, cy, 0.0))
@@ -337,7 +383,7 @@ def campanile(K):
     for k in range(8):
         a = math.radians(45 * k)
         ap = 3.9 * math.cos(math.radians(22.5))
-        K.opening('shade', cx + ap * math.cos(a), cy + ap * math.sin(a), 63.2, 0.7, 1.5, math.cos(a), math.sin(a), 'round', 0.3)
+        rwin(K, cx + ap * math.cos(a), cy + ap * math.sin(a), 63.2, 0.6, 1.4, math.cos(a), math.sin(a), glass='shade')
     spire('aqCone', TOWER, cx, cy, 65.5, 72.0, 3.7, 0.4, segs=16)
     cylinder('aqCrossPost', IRON, 0.08 * S, 2.2 * S, PA.p(cx, cy, 71.8), segs=6)
     bar('aqCrossBar', IRON, PA.p(cx - 0.6, cy, 73.4), PA.p(cx + 0.6, cy, 73.4), 0.12 * S)

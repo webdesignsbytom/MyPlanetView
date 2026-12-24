@@ -189,5 +189,6 @@ export const DAILY_ORDER = Object.freeze([
   'blaenavon-industrial-landscape', 'stari-grad-plain', 'takalik-abaj',
   'kazan-university-observatories', 'rock-mosques-of-mangystau', 'ruins-of-leon-viejo',
   'jewish-medieval-heritage-of-erfurt', 'las-medulas', 'sardis',
-  'bet-shearim', 'lavaux-vineyard-terraces', 'xidi-and-hongcun',
+  'bet-shearim', 'lavaux-vineyard-terraces', 'xidi-and-hongcun', 'grand-canal',
+  'honghe-hani-rice-terraces', 'zagori',
 ]);

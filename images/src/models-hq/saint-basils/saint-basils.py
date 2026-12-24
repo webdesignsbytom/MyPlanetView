@@ -185,7 +185,7 @@ def rbox_sd(x, y, x0, y0, x1, y1, r):
     return math.hypot(max(qx, 0.0), max(qy, 0.0)) + min(max(qx, qy), 0.0) - r
 
 
-LAWNS = ((-1.11, -0.38, -0.85, 0.84), (0.86, -0.74, 1.17, 0.34), (-1.0, -0.88, -0.58, -0.72))   # small lawns on the terrace
+LAWNS = ((-1.11, -0.38, -0.85, 0.84), (0.86, -0.74, 1.17, 0.34))   # small lawns on the terrace
 
 
 def lawn(x, y, m=0.0):
@@ -193,13 +193,13 @@ def lawn(x, y, m=0.0):
 
 
 class Square:
-    """Red Square's cobbles a step below the terrace (its rise hidden in the retaining wall), the terrace's
-    paving, the lawns."""
+    """The ground between the setts: Red Square a step below the terrace (its rise hidden in the retaining
+    wall), the terrace, the lawns."""
     order = 5
 
     def __init__(self, land):
-        self.cobble = land.mat(masonry('sbCobble', '#8a857e', '#57534f', scale=150.0, rough=0.88, vary='#7a756f'))
-        self.flags = land.mat(masonry('sbTerrace', '#a7a29a', '#75716b', scale=95.0, rough=0.85, vary='#9a958d'))
+        self.cobble = land.mat(material('sbJoint', '#706b65', 0.95, vary='#66625c', vary_scale=30.0))
+        self.flags = land.mat(material('sbTerraceJoint', '#8b8680', 0.95, vary='#827d77', vary_scale=30.0))
 
     def shape(self, x, y, z):
         return z if tsd(x, y) < 0.003 else z - TH
@@ -216,7 +216,7 @@ class Square:
         pass
 
 
-land = Land(base=lambda x, y: 0.0, grass=('#6e9a45', '#78a24c'), earth='#8a857e', cut='#8a857e')
+land = Land(base=lambda x, y: 0.0, grass=('#6e9a45', '#78a24c'), earth='#706b65', cut='#706b65')
 SQ = land.add(Square(land))
 land.build()
 
@@ -264,8 +264,31 @@ def off_steps(x, y):
 
 M['sbWall'] = ashlar('sbWall', '#a9a399', '#77726b', '#b4aea4', 1.2, 0.6, 0.023)
 M['sbIron'] = material('sbIron', '#303235', 0.5, metallic=0.5)
+def sweep(bm, a, b, z0, z1):
+    """A solid along two matching polylines (inner a, outer b), from z0 to z1, its ends closed."""
+    rings = [[bm.verts.new(v) for v in ((*p, z0), (*q, z0), (*q, z1), (*p, z1))] for p, q in zip(a, b)]
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(4):
+            bm.faces.new((r0[k], r0[(k + 1) % 4], r1[(k + 1) % 4], r1[k]))
+    bm.faces.new(list(reversed(rings[0])))
+    bm.faces.new(rings[-1])
+
+
 bm = bmesh.new()
-ring_band(bm, -0.008, 0.014, GS - 0.004, G + 0.003, keep=off_steps)   # the retaining wall
+ring_band(bm, -0.008, 0.0115, GS - 0.004, G + 0.003, keep=off_steps)   # the retaining wall's core
+WA, WB = outline(0.009, 0.002), outline(0.0148, 0.002)
+NW = min(len(WA), len(WB))
+wr = random.Random(5)
+for c in range(4):                                         # its blocks, in four courses, each joint pressed in
+    z0 = GS - 0.002 + c * 0.012
+    i = int(wr.uniform(0, 14))
+    while i < NW - 4:
+        L = wr.randint(11, 17)
+        j = min(i + L, NW - 1)
+        seg = list(range(i, j + 1))
+        if all(off_steps(*WA[k]) for k in seg):
+            sweep(bm, [WA[k] for k in seg], [WB[k] for k in seg], z0 + 0.0006, z0 + 0.0114)
+        i = j + 1
 ring_band(bm, -0.01, 0.017, G + 0.001, G + 0.006, keep=off_steps)   # its coping
 finish('terraceWall', bm, M['sbWall'], smooth_sides=False)
 bm = bmesh.new()
@@ -296,13 +319,57 @@ for k in range(3):                                         # the steps down to t
 finish('terracePiers', bm, M['sbWall'], smooth_sides=False)
 
 
+def sett(bm, x, y, a, t, z0, z1, rot):
+    """A stone: a square a across at its foot, t at its top, from z0 to z1, turned rot."""
+    c, s_ = math.cos(rot), math.sin(rot)
+    ring = lambda h, z: [bm.verts.new((x + c * u - s_ * v, y + s_ * u + c * v, z)) for u, v in ((-h, -h), (h, -h), (h, h), (-h, h))]
+    lo, hi = ring(a / 2, z0), ring(t / 2, z1)
+    for k in range(4):
+        bm.faces.new((lo[k], lo[(k + 1) % 4], hi[(k + 1) % 4], hi[k]))
+    bm.faces.new(hi)
+
+
+def under_church(x, y, m=0.0):
+    return ((-0.765 - m < x < 0.765 + m and -0.665 - m < y < 0.865 + m) or (0.85 - m < x < 1.11 + m and 0.59 - m < y < 0.85 + m) or
+            (-0.47 - m < x < -0.23 + m and -0.82 - m < y < -0.6) or (0.27 - m < x < 0.49 + m and -0.75 - m < y < -0.6))
+
+
+sr = random.Random(11)
+bm = bmesh.new()
+P_S = 0.018                                                # Red Square's setts, in rows set over by half a stone
+for j in range(int(3.0 / P_S) + 1):
+    y = -1.5 + j * P_S
+    for i in range(int(3.0 / P_S) + 1):
+        x = -1.5 + i * P_S + (j % 2) * P_S / 2
+        if math.hypot(x, y) > PLINTH_R - 0.02 or tsd(x, y) < 0.026:
+            continue
+        if -0.39 < x < -0.11 and -1.18 < y < -0.98:        # the monument's plinth
+            continue
+        if STEPS[0] - 0.02 < x < STEPS[1] + 0.02 and y > FRONT - 0.09:
+            continue
+        a = P_S * sr.uniform(0.74, 0.84)
+        sett(bm, x + sr.uniform(-0.0012, 0.0012), y + sr.uniform(-0.0012, 0.0012), a, a * 0.7, GS - 0.0005, GS + sr.uniform(0.0016, 0.0026), sr.uniform(-0.08, 0.08))
+finish('squareSetts', bm, material('sbSett', '#908b84', 0.85, vary='#7c776f', vary_scale=90.0, bump=0.2, bump_scale=600.0), smooth_sides=False)
+bm = bmesh.new()
+P_F = 0.03                                                 # the terrace's flags
+for j in range(int(3.0 / P_F) + 1):
+    y = -1.5 + j * P_F
+    for i in range(int(3.0 / P_F) + 1):
+        x = -1.5 + i * P_F + (j % 2) * P_F / 2
+        if tsd(x, y) > -0.024 or lawn(x, y, -0.02) or under_church(x, y, 0.012):
+            continue
+        a = P_F * sr.uniform(0.86, 0.9)
+        sett(bm, x, y, a, a * 0.9, G - 0.001, G + sr.uniform(0.0009, 0.0014), sr.uniform(-0.02, 0.02))
+finish('terraceFlags', bm, material('sbFlag', '#aba69e', 0.85, vary='#9f9a92', vary_scale=60.0, bump=0.15, bump_scale=500.0), smooth_sides=False)
+
+
 def keep_off(x, y, r):
     """The church, its porch and stairs, and the bell tower stay clear of the trees."""
     return (-0.8 - r < x < 0.8 + r and -0.84 - r < y < 0.9 + r) or (0.82 - r < x < 1.14 + r and 0.56 - r < y < 0.88 + r)
 
 
-CLUMPS = ((-0.98, 0.6, 0.2), (1.02, -0.42, 0.17))
-wood(land, lambda x, y: max((r - math.hypot(x - cx, y - cy)) / r for cx, cy, r in CLUMPS), kind='broadleaf', size=0.05, density=1.6, cap=26, seed=41,
+CLUMPS = ((-0.98, 0.56, 0.24), (1.02, -0.4, 0.2))
+wood(land, lambda x, y: max((r - math.hypot(x - cx, y - cy)) / r for cx, cy, r in CLUMPS), kind='broadleaf', size=0.06, density=2.0, cap=30, seed=41,
      gaps=0.0, colours=('#3f6a2c', '#4b7532', '#58803a'), avoid=keep_off)
 
 # ------------------------------------------------------------------ the arcaded gallery the church stands on
@@ -400,6 +467,6 @@ cylinder('pozharskyBody', M['bronze'], 0.02, 0.07, (MX + 0.045, MY, PZ + 0.03), 
 lathe('pozharskyHead', M['bronze'], [(0.0, 0), (0.012, 0.006), (0.011, 0.017), (0.0, 0.024)], (MX + 0.045, MY, PZ + 0.1), segs=12, smooth=True)
 box_m('pozharskyShield', M['bronze'], Matrix.Translation((MX + 0.07, MY - 0.01, PZ + 0.04)) @ Matrix.Rotation(0.3, 4, 'Z'), (0.006, 0.035, 0.05), bevel=0.002)
 for k, (x, y, shirt) in enumerate(((-0.6, -1.0, 'red'), (0.15, -0.98, 'blue'), (0.45, -1.1, 'yellow'), (-0.85, -0.7, 'green'), (0.75, -0.85, 'red'), (0.9, -0.3, 'blue'))):
-    person(f'p{k}', x, y, rng.random() * 6, shirt, z=G + land.z(x, y))
+    person(f'p{k}', x, y, rng.random() * 6, shirt, z=G + land.z(x, y) + (0.0012 if tsd(x, y) < 0.0 else 0.002))   # on the stones
 
 render('saint-basils')
