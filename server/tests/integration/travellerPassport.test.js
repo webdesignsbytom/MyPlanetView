@@ -267,6 +267,36 @@ describe('a traveller’s passport page', () => {
     expect(data(await owner.agent.get(`/api/users/export/maps/${map.id}`)).map).toMatchObject({ passportColour: 'PURPLE', passportLettering: 'BRONZE' });
   });
 
+  // 24 Dec 2026, the user's wish: four scrapbook books, each a cover and a page design; a map's
+  // scrapbook is one book, chosen on the first visit and seen by everyone who opens it
+  it('lets the owner choose the scrapbook’s book, for everyone who opens it', async () => {
+    expect((await passportOf(owner.agent)).map).toMatchObject({ scrapbookDesign: null, canChooseScrapbook: true });
+    expect((await passportOf(editor.agent)).map.canChooseScrapbook).toBe(false);
+    expect((await passportOf(viewer.agent)).map).toMatchObject({ scrapbookDesign: null, canChooseScrapbook: false });
+    const choose = (scrapbookDesign, agent = owner.agent) => agent.patch(`/api/maps/${map.id}`).send({ scrapbookDesign });
+    for (const bad of ['ATLAS', 'journal', '', 3]) {
+      const res = await choose(bad);
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBe("Choose one of the scrapbook's designs.");
+    }
+    expect((await choose('JOURNAL', editor.agent)).status).toBe(403);
+    expect((await choose('JOURNAL', viewer.agent)).status).toBe(403);
+    expect((await passportOf(owner.agent)).map.scrapbookDesign).toBeNull();
+    expect((await choose('JOURNAL')).status).toBe(200);
+    expect((await passportOf(viewer.agent)).map.scrapbookDesign).toBe('JOURNAL');
+    expect((await passportOf(editor.agent)).map.scrapbookDesign).toBe('JOURNAL');
+    const { shareCode } = data(await owner.agent.get(`/api/maps/${map.id}/sharing`));
+    expect(data(await anon().get(`/api/shared/${shareCode}/passport`)).passport.map).toMatchObject({ scrapbookDesign: 'JOURNAL', canChooseScrapbook: false });
+    expect(data(await owner.agent.get(`/api/users/export/maps/${map.id}`)).map.scrapbookDesign).toBe('JOURNAL');
+    // The book is chosen apart from the passport's cover: one leaves the other as it was
+    expect((await choose('NIGHT')).status).toBe(200);
+    expect((await passportOf(owner.agent)).map).toMatchObject({ scrapbookDesign: 'NIGHT', passportColour: 'PURPLE', passportLettering: 'BRONZE' });
+    // Back to not chosen
+    expect((await choose(null)).status).toBe(200);
+    expect((await passportOf(owner.agent)).map.scrapbookDesign).toBeNull();
+    expect(data(await owner.agent.get(`/api/users/export/maps/${map.id}`)).map.scrapbookDesign).toBeNull();
+  });
+
   it('keeps a crop and a signature in shape, by the database’s own checks too', async () => {
     await expect(prisma.traveller.update({ where: { id: me.id }, data: { portraitZoom: 5 } })).rejects.toThrow();
     await expect(prisma.traveller.update({ where: { id: me.id }, data: { portraitPhotoId: other.id, portraitFocusX: null } })).rejects.toThrow();

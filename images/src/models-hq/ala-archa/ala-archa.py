@@ -201,7 +201,7 @@ CREV = ss(0.86, 0.95, np.abs(np.sin(GT * 52.0 + 2.5 * perlin(U * 6, V * 6, 95)))
     * (ss(0.12, 0.2, GT) * (1.0 - ss(0.4, 0.5, GT)) + ss(0.8, 0.9, GT))      # crevasses in the icefall and near the snout
 
 # ------------------------------------------------------------------ the valley floor, the river, the trail
-RIVER_PTS = [(0.11, -0.02), (0.08, -0.12), (0.17, -0.33), (0.06, -0.57), (-0.06, -0.80), (0.05, -1.02), (0.15, -1.23), (0.08, -1.45), (0.03, -1.80)]
+RIVER_PTS = [(0.12, 0.05), (0.09, -0.10), (0.17, -0.33), (0.06, -0.57), (-0.06, -0.80), (0.05, -1.02), (0.15, -1.23), (0.08, -1.45), (0.03, -1.80)]
 RD, RT, RIVER = polyline_field(RIVER_PTS, 0.006)
 RD = RD + 0.004 * perlin(U * 40.0, V * 40.0, 71)                              # ragged banks
 TRAIL_PTS = [(-0.50, -1.60), (-0.37, -1.25), (-0.30, -0.98), (-0.30, -0.72), (-0.22, -0.46), (-0.12, -0.25), (-0.06, -0.05),
@@ -214,7 +214,8 @@ SD_, ST_, SPUR = polyline_field(SPUR_PTS, 0.006)
 
 FLOOR = 0.012 + 0.085 * ss(-1.25, 0.2, V) + 0.006 * fbm(U * 4.0, V * 4.0, 3, 80) + 0.03 * ss(0.03, 0.4, RD)
 H0 = FLOOR + MZ
-ICE_TOP = GZ + 0.016 * (1.0 - np.minimum(1.0, GD / GW) ** 2) + 0.004 * perlin(U * 12, V * 12, 91) - 0.003 * CREV   # bulging, crevassed
+SERAC = ss(0.06, 0.12, GT) * (1.0 - ss(0.3, 0.38, GT)) * (ridged(U * 26.0, V * 26.0, 3, 92) - 0.4)     # the icefall broken into seracs
+ICE_TOP = GZ + 0.016 * (1.0 - np.minimum(1.0, GD / GW) ** 2) + 0.004 * perlin(U * 12, V * 12, 91) - 0.006 * CREV + 0.02 * SERAC   # bulging, crevassed
 WG = ss(1.2 * GW, 0.6 * GW, GD)                                                 # the ice filling the valley, its edges lapping the slopes
 H = H0 * (1.0 - WG) + ICE_TOP * WG
 MOR = ss(0.85 * GW, GW, GD) * (1.0 - ss(1.25 * GW, 1.6 * GW, GD))                 # lateral and end moraines heaped along its edges
@@ -255,13 +256,13 @@ def huv(u, v):
 # ------------------------------------------------------------------ what lies where: fields the ground's paint reads
 NOISE1 = perlin(U * 6.0, V * 6.0, 201) + 0.5 * perlin(U * 15.0, V * 15.0, 202)
 ROCKP = np.maximum(ss(0.55, 1.05, SLOPE + 0.25 * NOISE1), ss(0.30, 0.44, H + 0.05 * NOISE1)) * ss(0.012, 0.05, MZ)
-SNOWLINE = 0.50 + 0.06 * perlin(U * 3.0, V * 3.0, 203)
+SNOWLINE = 0.46 + 0.06 * perlin(U * 3.0, V * 3.0, 203)
 SNOWP = ss(SNOWLINE - 0.05, SNOWLINE + 0.05, H) * (1.0 - ss(1.7, 2.8, SLOPE)) + 0.75 * GULLY * ss(0.28, 0.42, H) + 0.35 * ss(0.7, 0.95, H)
-SNOWP = np.clip(np.maximum(SNOWP, ss(0.2, 0.6, WG) * (1.0 - ss(0.3, 0.5, GT))), 0.0, 1.0)   # the glacier's upper basin under snow
+SNOWP = np.clip(np.maximum(SNOWP, ss(0.2, 0.6, WG) * (1.0 - ss(0.12, 0.25, GT))), 0.0, 1.0)   # the glacier's upper basin under snow
 SCREEP = (ss(0.25, 0.5, SLOPE) * (1.0 - ss(0.22, 0.36, H)) * ss(0.01, 0.04, MZ) * ss(-0.1, 0.25, perlin(U * 9.0, V * 9.0, 204) + 0.5 * GULLY)
           + 1.0 * ss(0.3, 0.6, MOR) * (1.0 - ss(0.6, 0.9, WG)) + 1.0 * ((RD > HW_R - 0.002) & (RD < HW_R + 0.014 + 0.012 * perlin(U * 25, V * 25, 205) + 0.03 * (RT < 0.12))))
 SCREEP = np.clip(SCREEP, 0.0, 1.0)
-ICEP = ss(0.45, 0.7, WG + 0.15 * perlin(U * 40, V * 40, 206)) * ss(0.28, 0.42, GT)
+ICEP = ss(0.45, 0.7, WG + 0.15 * perlin(U * 40, V * 40, 206)) * ss(0.12, 0.25, GT)
 DIRT = ICEP * np.clip(ss(0.7, 1.0, GT) + 0.6 * ss(0.8, 1.0, GD / GW) * ss(0.5, 0.7, GT), 0.0, 1.0)   # grey with grit at its snout and edges, blue in its cracks
 FOREST = ss(0.02, 0.2, fbm(U * 3.4, V * 3.4, 3, 210) + 0.4 * ss(0.03, 0.12, MZ) - 0.12) * ss(0.005, 0.03, MZ + 0.04 * ss(0.12, 0.3, RD)) \
     * (1.0 - ss(0.3, 0.4, H)) * (R < 1.32)
@@ -343,7 +344,7 @@ def land_material():
     nz = sep.outputs['Z']
     w_scree = step(jitter(attr('screep'), (noise(22.0), 0.35), (noise(90.0), 0.2)), 0.47, 0.53)
     w_rock = step(jitter(attr('rockp'), (noise(16.0), 0.35), (noise(70.0), 0.18)), 0.47, 0.53)
-    w_snow = step(op('MULTIPLY_ADD', op('SUBTRACT', nz, 0.72), 0.8, jitter(attr('snowp'), (noise(12.0), 0.4), (noise(55.0), 0.16))), 0.47, 0.53)
+    w_snow = step(op('MULTIPLY_ADD', op('SUBTRACT', nz, 0.70), 0.65, jitter(attr('snowp'), (noise(12.0), 0.4), (noise(55.0), 0.16))), 0.47, 0.53)
     w_ice = step(jitter(attr('icep'), (noise(26.0), 0.25)), 0.45, 0.55)
     meadow = mix(step(noise(7.0), 0.42, 0.62), '#6f9440', '#8fa04c')
     meadow = mix(op('MULTIPLY', step(noise(3.0), 0.5, 0.66), 0.7), meadow, '#5b8636')
@@ -355,9 +356,10 @@ def land_material():
     rock = mix(step(cav, 0.5, 0.15), rock, '#45423e')                  # dark down the gullies and hollows
     rock = mix(op('MULTIPLY', step(cav, 0.55, 0.85), 0.6), rock, '#9a9286')   # pale along the ribs and crests
     snow = mix(step(noise(18.0), 0.4, 0.7), '#f4f7fa', '#e3eaf1')
-    ice = mix(step(noise(11.0), 0.35, 0.7), '#dbe6ea', '#c3d5de')
-    ice = mix(op('MULTIPLY', step(jitter(attr('dirt'), (noise(30.0), 0.4)), 0.4, 0.7), 0.75), ice, '#a3a9a8')
-    ice = mix(op('MULTIPLY', step(attr('crev'), 0.3, 0.7), 0.8), ice, '#86aabb')
+    ice = mix(step(noise(11.0), 0.35, 0.7), '#c4d8e1', '#a9c4d1')
+    ice = mix(op('MULTIPLY', step(noise(70.0, 6.0), 0.5, 0.75), 0.5), ice, '#e3ecef')   # pale wind-scoured patches
+    ice = mix(op('MULTIPLY', step(jitter(attr('dirt'), (noise(30.0), 0.4)), 0.35, 0.65), 0.85), ice, '#8e9391')
+    ice = mix(step(attr('crev'), 0.25, 0.6), ice, '#5d8ca6')
     col = mix(w_scree, meadow, scree)
     col = mix(w_rock, col, rock)
     col = mix(w_snow, col, snow)
@@ -511,6 +513,12 @@ for k in range(4, len(RIVER) - 2, 2):
             FOAM.append(((x + rng.uniform(-0.6, 0.6) * rr, y + rng.uniform(-0.6, 0.6) * rr, G + zw + 0.0005), 0.6 * rr, 0.2))
 sc._mesh('aaRiverStones', STV, STF, [cavity(material('aaStone', '#9a968d', 0.8, vary='#84807a', vary_scale=60.0, bump=0.3, bump_scale=300), 0.01, 0.6)])
 blob_cloud('aaRiffles', material('aaFoam', '#eef5f4', 0.6), FOAM, subdivisions=2)
+
+# ------------------------------------------------------------------ the ice cave the river leaves the glacier by
+cx_, cy_ = to_xy(0.12, 0.072)
+blob_cloud('aaIceCave', material('aaCaveDark', '#22323c', 0.6), [((cx_, cy_, G + hgt(cx_, cy_) + 0.004), 0.022, 0.75)], subdivisions=3)
+blob_cloud('aaIceCaveLip', material('aaCaveIce', '#9fc0cf', 0.3), [((cx_ + dx, cy_ + dy, G + hgt(cx_, cy_) + 0.02), 0.012, 0.5)
+                                                                for dx, dy in ((0.012, 0.004), (-0.012, -0.004), (0.0, 0.006))], subdivisions=2)
 
 # ------------------------------------------------------------------ granite boulders on the meadow and the slopes' feet
 BV, BF = [], []

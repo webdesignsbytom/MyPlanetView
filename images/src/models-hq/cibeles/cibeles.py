@@ -572,8 +572,8 @@ def car(name, x, y, a, paint):
         box_m(name + f'Lamp{sy}', M['cpLampGlass'], m @ Matrix.Translation((2.1, sy * 0.6, 0.8)), (0.06, 0.34, 0.14))
 
 
-for j, (rr, a, paint) in enumerate(((9.95, 205.0, 'carWhite'), (11.45, 285.0, 'carBlue'), (9.95, 335.0, 'carSilver'), (11.45, 40.0, 'carWhite'),
-                                    (9.95, 125.0, 'carSilver'))):
+for j, (rr, a, paint) in enumerate(((9.95, 205.0, 'carWhite'), (11.45, 285.0, 'carBlue'), (9.95, 335.0, 'carSilver'), (11.45, 245.0, 'carWhite'),
+                                    (9.95, 165.0, 'carSilver'))):
     ar = math.radians(a)
     car(f'car{j}', rr * math.cos(ar), rr * math.sin(ar), ar + math.pi / 2, paint)
 
@@ -700,7 +700,7 @@ def lamp(x, y):
     lathe(nm('cbLanternCap'), M['cpIron'], [(0.25 * S, 0.0), (0.0, 0.3 * S)], PL.p(x, y, 4.4), segs=6)
 
 
-for x, y in ((-9.8, -8.6), (9.8, -8.6), (-12.6, 4.4), (12.6, 4.4), (-4.5, 13.0), (4.5, 13.0), (-12.6, -4.4), (12.6, -4.4)):
+for x, y in ((-9.8, -8.6), (9.8, -8.6), (-12.6, 4.4), (12.6, 4.4), (-12.6, -4.4), (12.6, -4.4)):
     lamp(x, y)
 
 
@@ -726,8 +726,8 @@ def plane_tree(name, x, y, h, r):
 for j, (x, y, h, r) in enumerate(((-11.6, 9.4, 6.5, 2.0), (-13.4, 5.8, 6.0, 1.8), (11.6, 9.4, 6.5, 2.0), (13.4, 5.8, 6.0, 1.8))):
     plane_tree(f'cbTree{j}', x, y, h, r)
 
-K.people([(-10.6, -7.3), (-12.3, -5.6), (10.8, -7.0), (12.2, 5.6), (-9.2, 9.0), (9.2, 9.0), (-8.5, -9.6), (8.5, -9.6), (-3.2, 12.95),
-          (3.6, 12.9)],
+K.people([(-10.6, -7.3), (-12.3, -5.6), (10.8, -7.0), (12.2, 5.6), (-9.2, 9.0), (9.2, 9.0), (-8.5, -9.6), (8.5, -9.6), (-13.0, -1.0),
+          (13.2, 0.5)],
          PL.people_scale(1.5), seed=1782)
 
 K.build({'marble': M['cbMarble'], 'kerb': M['cbKerb'], 'white': M['cbLine'], 'zebra': M['cbLine'], 'stone': M['cpStone'], 'trim': M['cpTrim'],

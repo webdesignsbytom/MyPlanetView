@@ -14,67 +14,49 @@ export const CELEBRATION_LAB_PLACES = Object.freeze([
   { code: 'GL', label: 'Greenland' },
 ]);
 
-// Today's first, to compare with, then the new ones, numbered to be picked by number
+// Today's first, to compare with, then the new ones, numbered to be picked by number. Each keeps
+// its number when one is deleted (3, "Zoom from the world", went the same day: the user didn't
+// like it)
 export const CELEBRATION_LAB_DESIGNS = Object.freeze([
   {
     id: 'today',
+    number: 0,
     name: 'Today’s, to compare',
     about: 'As the map plays it now: the gold rays turning, stars bursting out, the outline and its landmarks popping up, and the entry stamp coming down on the boarding pass.',
   },
   {
     id: 'touchdown',
+    number: 1,
     name: 'Touchdown',
     about:
       'A plane flies in along a dashed flight path and lands on the country, which waits in the map’s plain land colour. Its own colour spreads out from where it lands, with gold rings, then come the stars, its landmarks one by one, and the entry stamp.',
   },
   {
     id: 'colourIn',
+    number: 2,
     name: 'Coloured in',
     about:
       'The country’s edge draws itself and a gold pencil scribbles its colour in, as you colour in the map. Then paper confetti falls over the screen and its landmarks pop up.',
   },
   {
-    id: 'world',
-    name: 'Zoom from the world',
-    about:
-      'The world map, the country lit up and pulsing in its own place. It zooms in until the country fills the picture and lifts off the map, then the stars and its landmarks come.',
-  },
-  {
     id: 'board',
+    number: 4,
     name: 'Arrivals board',
     about: 'An airport’s arrivals board flaps over, letter by letter, to the country’s name and “Landed”, then the country and its landmarks pop up under it.',
   },
   {
     id: 'passport',
+    number: 5,
     name: 'Stamped in',
     about: 'An open passport: the entry stamp thumps down on its left page, then two of the country’s city stamps on its right, the book jolting at each. Its landmarks stand in front.',
   },
   {
     id: 'fireworks',
+    number: 6,
     name: 'Fireworks',
     about: 'Gold and coloured fireworks go up all round the screen, again and again while it’s open. The country floats gently and its landmarks pop up.',
   },
 ]);
-
-// The world map's drawing (the home page's masks, assets/home/world-*.svg): its viewBox
-const WORLD = Object.freeze({ x: 0, y: 10, width: 2000, height: 840 });
-
-/**
- * "Zoom from the world": where the country is on the world map, as a share of the map's box
- * (`ox`, `oy`, per cent), and how far the map must grow (`scale`) for the country to fill `fill`
- * of a `width` × `height` box, as its outline drawn in that much of the box does. The map is as
- * wide as the box.
- */
-export function worldZoom(viewBox, width, height, fill = 0.8) {
-  const [x, y, w, h] = viewBox.split(' ').map(Number);
-  const perUnit = width / WORLD.width;
-  const target = Math.min((fill * width) / w, (fill * height) / h);
-  return {
-    ox: Math.round(((x + w / 2 - WORLD.x) / WORLD.width) * 10000) / 100,
-    oy: Math.round(((y + h / 2 - WORLD.y) / WORLD.height) * 10000) / 100,
-    scale: Math.round((target / perUnit) * 100) / 100,
-  };
-}
 
 // A little generator from a word (xorshift), so each country's confetti falls its own way
 function randomFrom(seed) {
