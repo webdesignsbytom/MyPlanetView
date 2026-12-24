@@ -37,9 +37,10 @@ const tilt = (id, key, most) => ({ '--turn': `${artTilt(id, key, most).toFixed(2
  * (utils/scrapbook/countryPages.js scrapbookPages). `blank` draws the design with the pictures and
  * names left out, as a new country's page starts (the scrapbook lab's). `flip` lays it out the
  * other way round (scrapbookDesigns.js pageArrangements). `titleAs` the name's heading ("h3"; the
- * lab's "h4").
+ * lab's "h4"). `examplePhotos` stick in ready-made pictures instead of the map's (the book
+ * picker's made-up pages; ScrapbookPrints `examples`).
  */
-function ScrapbookCountryPage({ design, page, mapId, note = '', blank = false, flip = false, titleAs = 'h3' }) {
+function ScrapbookCountryPage({ design, page, mapId, note = '', blank = false, flip = false, titleAs = 'h3', examplePhotos = null }) {
   const titleId = useId();
   const [ref, near] = useNearScreen();
   const code = page.countryCode;
@@ -128,7 +129,15 @@ function ScrapbookCountryPage({ design, page, mapId, note = '', blank = false, f
           {blank ? (
             <BlankPrints look={design.look} />
           ) : (
-            <ScrapbookPrints mapId={mapId} sight={{ id: page.id, name: place }} country={code} near={near} look={design.look} tapes={design.tapes} />
+            <ScrapbookPrints
+              mapId={mapId}
+              sight={{ id: page.id, name: place }}
+              country={code}
+              near={near}
+              look={design.look}
+              tapes={design.tapes}
+              examples={examplePhotos}
+            />
           )}
         </div>
 

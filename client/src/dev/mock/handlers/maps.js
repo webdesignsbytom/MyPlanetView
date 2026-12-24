@@ -1,6 +1,7 @@
 // Mock mode only: maps, travellers, visits, stats, and the map's trips and photos.
 import { deny, fail, ok, route } from '../mockAdapter';
 import { COVER_COLOURS, COVER_LETTERINGS } from '@/utils/passport/passportBook';
+import { SCRAPBOOK_DESIGNS } from '@/utils/scrapbook/scrapbookDesigns';
 import { countryListPages } from '../countryLists';
 import { getDb, me, newId, newShareCode, session } from '../store';
 import { declaredSizeProblem, mockUpload, presignMockUpload } from '../uploads';
@@ -432,6 +433,11 @@ export function registerMapRoutes() {
     if (body.passportLettering !== undefined && body.passportLettering !== null && !letteringIds.includes(body.passportLettering)) {
       return fail(400, 'Choose gold, silver or bronze lettering for the passport.');
     }
+    // The scrapbook's book (24 Dec 2026; null: not chosen yet), as the server's utils/scrapbookDesigns.js
+    const scrapbookIds = SCRAPBOOK_DESIGNS.map((d) => d.value);
+    if (body.scrapbookDesign !== undefined && body.scrapbookDesign !== null && !scrapbookIds.includes(body.scrapbookDesign)) {
+      return fail(400, "Choose one of the scrapbook's designs.");
+    }
     // A seasonal style in its place until the season ends, and the Christmas map switched round
     // (docs/API.md "Seasonal map styles"; the server's utils/seasonStyles.js parseSeasonStyle, by
     // this browser's day): choosing a style ends a seasonal one
@@ -458,6 +464,7 @@ export function registerMapRoutes() {
     if (body.style !== undefined) map.style = body.style;
     if (body.passportColour !== undefined) map.passportColour = body.passportColour;
     if (body.passportLettering !== undefined) map.passportLettering = body.passportLettering;
+    if (body.scrapbookDesign !== undefined) map.scrapbookDesign = body.scrapbookDesign;
     if (body.groupType !== undefined) map.groupType = body.groupType;
     // The UK as its four nations: changing it moves the map's UK data (as the server)
     if (body.splitUk !== undefined) {

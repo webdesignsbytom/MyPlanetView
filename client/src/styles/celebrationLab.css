@@ -1,7 +1,8 @@
 /* Dev only: the celebration lab's animations (pages/dev/CelebrationLabPage.jsx,
    components/celebrationLab/LabCelebrations.jsx; 24 Dec 2026). Each runs only when the device
    allows motion; with reduced motion everything stands where it ends up, and what only shows
-   while moving (the plane, the rings, the pencil, the confetti, the fireworks) stays hidden. Colours come from the classes in the components. */
+   while moving (the plane, the rings, the pencil, the confetti, the fireworks) stays hidden.
+   Colours come from the classes in the components. */
 
 .cl-plane,
 .cl-ring,
