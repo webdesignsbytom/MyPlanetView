@@ -59,7 +59,65 @@ const ROW_VALUE = 'text-right text-xs font-semibold min-[340px]:text-sm';
 // a boarding pass's rows in a dashed box, then a stub behind a dashed perforation punched at both
 // ends (the card's colour) with its buttons, "Admit one" and a barcode. Their stubs line up side by
 // side, their tear lines level (subgrid). An offer is a notice with a gold edge and star.
-function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
+// Economy (24 Dec 2026, the user's wish: "a card for both options of other tiers"): a paying
+// member's last ticket, whatever the interval, unless the subscription already stops;
+// `onEconomy()` takes them there (utils/plans/downgrade.js economyAtOnce: at once with extra maps
+// paid for, else Stripe's page cancels it at the end of the time paid for). Every move to a lower
+// plan asks first (ConfirmModal): when it happens, that nothing is deleted, and what the lower
+// plan's limits mean for content already over them.
+function PlanTicket({ plan, fare, children }) {
+  const fareClass = FARE_CLASSES[plan.id];
+  return (
+    <li
+      // Side by side, the two share their rows (subgrid), so their tear lines are level
+      className='stub-ticket stub-ticket-slim relative grid min-w-0 grid-rows-[1fr_auto] overflow-hidden sm:row-span-2 sm:grid-rows-subgrid sm:gap-y-0'
+      data-plan-choice={plan.id}
+    >
+      <div className='grid content-start gap-3 px-5 pb-4 pt-4'>
+        <p aria-hidden='true' className={`grid grid-cols-[auto_auto] justify-between gap-3 ${LABEL}`} data-plan-ticket-label=''>
+          <span>Boarding pass</span>
+          <span>Fare class {fareClass}</span>
+        </p>
+        <div className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3'>
+          <div className='grid min-w-0 gap-1'>
+            <span className='text-xl font-bold uppercase leading-tight tracking-wider text-atlas-title'>{plan.name}</span>
+            <p className='text-sm leading-snug' data-plan-fare=''>
+              {fare}
+            </p>
+          </div>
+          <ClassStamp fareClass={fareClass} small />
+        </div>
+        {/* What it keeps, as a boarding pass's rows */}
+        <dl
+          className='grid rounded-lg border border-dashed border-atlas-gold-muted/70 bg-atlas-raised/60 px-3 [&>div+div]:border-t [&>div+div]:border-dashed [&>div+div]:border-atlas-gold-muted/50'
+          data-plan-fields=''
+        >
+          {ticketFields(plan.id).map((field) => (
+            <div key={field.label} className='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-1.5'>
+              <dt className={ROW_LABEL}>{field.label}</dt>
+              <dd className={ROW_VALUE}>{field.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      {/* The ticket's stub, behind a dashed perforation punched at both ends: its buttons
+          across it, then "Admit one" and a barcode */}
+      <div className='stub-ticket-stub relative grid content-between gap-3 border-t-2 border-dashed px-5 pb-4 pt-4' data-plan-stub=''>
+        <span aria-hidden='true' className={`${NOTCH} -left-2`} />
+        <span aria-hidden='true' className={`${NOTCH} -right-2`} />
+        <div className='grid gap-2'>{children}</div>
+        <span aria-hidden='true' className='grid grid-cols-[auto_auto] items-center justify-between gap-3'>
+          <span className={LABEL}>Admit one</span>
+          <span data-barcode='' className='atlas-barcode h-7 w-16' />
+        </span>
+      </div>
+    </li>
+  );
+}
+
+function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy }) {
+  // The lower plan being asked about before the move
+  const [asking, setAsking] = useState(null);
   const current = planOf(billing.plan);
   const currency = billingCurrency(billing);
   const money = (amount) => formatPrice(amount, currency);
@@ -73,7 +131,13 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
     paying ? plan.id !== current.id || interval !== billing.interval : plan.rank > current.rank,
   );
 
-  if (!choices.length) {
+  // Economy, for a paying member whose subscription isn't already stopping
+  const economy = paying && current.id !== 'FREE' && !billing.cancelAtPeriodEnd;
+  const choose = (planId) => (isDowngrade(current.id, planId) ? setAsking(planId) : onChoose(planId));
+  const asked = asking ? planOf(asking) : null;
+  const limitLines = asked ? downgradeLimitLines(current.id, asked.id) : [];
+
+  if (!choices.length && !economy) {
     return <p className='text-sm'>You’re on our top plan, so there’s nothing to upgrade to.</p>;
   }
 
@@ -113,7 +177,6 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
         {choices.map((plan) => {
           const price = choicePrice(billing, plan.id, interval);
           const usual = planPrice(billing, plan.id, interval);
-          const fareClass = FARE_CLASSES[plan.id];
           const label =
             plan.id === current.id
               ? `Pay ${INTERVAL_NAMES[interval]} instead`
@@ -122,91 +185,89 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
                 : plan.rank > current.rank
                   ? `Upgrade to ${plan.name}`
                   : `Change to ${plan.name}`;
-          return (
-            <li
-              key={plan.id}
-              // Side by side, the two share their rows (subgrid), so their tear lines are level
-              className='stub-ticket stub-ticket-slim relative grid min-w-0 grid-rows-[1fr_auto] overflow-hidden sm:row-span-2 sm:grid-rows-subgrid sm:gap-y-0'
-              data-plan-choice={plan.id}
-            >
-              <div className='grid content-start gap-3 px-5 pb-4 pt-4'>
-                <p aria-hidden='true' className={`grid grid-cols-[auto_auto] justify-between gap-3 ${LABEL}`} data-plan-ticket-label=''>
-                  <span>Boarding pass</span>
-                  <span>Fare class {fareClass}</span>
-                </p>
-                <div className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3'>
-                  <div className='grid min-w-0 gap-1'>
-                    <span className='text-xl font-bold uppercase leading-tight tracking-wider text-atlas-title'>{plan.name}</span>
-                    <p className='text-sm leading-snug' data-plan-fare=''>
-                      {trial ? `Free for ${trial.days} days, then ` : ''}
-                      {offerCovers(offer, plan.id)
-                        ? interval === 'YEAR'
-                          ? `${money(price - yearlyInviteSaving(plan.id, currency))} for your first year, then `
-                          : `${money(offerMonthlyPrice(plan.id, price))} a month for 3 months, then `
-                        : ''}
-                      {price < usual ? (
-                        <span data-founding-price={deal ? undefined : plan.id} data-deal-price={deal ? plan.id : undefined}>
-                          <s className='opacity-70' aria-hidden='true'>
-                            {interval === 'YEAR' ? perMonthPrice(usual, currency) : money(usual)}
-                          </s>{' '}
-                          {interval === 'YEAR' ? (
-                            <>
-                              <strong className='font-semibold'>{yearlyMonthText(price, currency)}</strong> ({priceText(price, 'YEAR', currency)}
-                              <span className='sr-only'>, usually {money(usual)}</span>)
-                            </>
-                          ) : (
-                            <>
-                              <strong className='font-semibold'>{priceText(price, interval, currency)}</strong>
-                              <span className='sr-only'> (usually {money(usual)})</span>
-                            </>
-                          )}
-                          <span className='font-semibold text-atlas-gold'>{deal ? ', for as long as you keep it' : ', the founding members’ price'}</span>
-                        </span>
-                      ) : (
-                        <strong className='font-semibold'>{intervalPriceText(price, interval, currency)}</strong>
-                      )}
-                      .
-                    </p>
-                  </div>
-                  <ClassStamp fareClass={fareClass} small />
-                </div>
-                {/* What it keeps, as a boarding pass's rows */}
-                <dl
-                  className='grid rounded-lg border border-dashed border-atlas-gold-muted/70 bg-atlas-raised/60 px-3 [&>div+div]:border-t [&>div+div]:border-dashed [&>div+div]:border-atlas-gold-muted/50'
-                  data-plan-fields=''
-                >
-                  {ticketFields(plan.id).map((field) => (
-                    <div key={field.label} className='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-1.5'>
-                      <dt className={ROW_LABEL}>{field.label}</dt>
-                      <dd className={ROW_VALUE}>{field.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-              {/* The ticket's stub, behind a dashed perforation punched at both ends: its buttons
-                  across it, then "Admit one" and a barcode */}
-              <div className='stub-ticket-stub relative grid content-between gap-3 border-t-2 border-dashed px-5 pb-4 pt-4' data-plan-stub=''>
-                <span aria-hidden='true' className={`${NOTCH} -left-2`} />
-                <span aria-hidden='true' className={`${NOTCH} -right-2`} />
-                <div className='grid gap-2'>
-                  {tries.includes(plan.id) ? (
-                    <Button small busy={busy} disabled={!billing.paymentsEnabled} onClick={() => onTry(plan.id, interval)}>
-                      {tryLabel(plan.id)}
-                    </Button>
-                  ) : null}
-                  <Button small quiet={tries.includes(plan.id)} busy={busy} disabled={!billing.paymentsEnabled} onClick={() => onChoose(plan.id)}>
-                    {label}
-                  </Button>
-                </div>
-                <span aria-hidden='true' className='grid grid-cols-[auto_auto] items-center justify-between gap-3'>
-                  <span className={LABEL}>Admit one</span>
-                  <span data-barcode='' className='atlas-barcode h-7 w-16' />
+          const fare = (
+            <>
+              {trial ? `Free for ${trial.days} days, then ` : ''}
+              {offerCovers(offer, plan.id)
+                ? interval === 'YEAR'
+                  ? `${money(price - yearlyInviteSaving(plan.id, currency))} for your first year, then `
+                  : `${money(offerMonthlyPrice(plan.id, price))} a month for 3 months, then `
+                : ''}
+              {price < usual ? (
+                <span data-founding-price={deal ? undefined : plan.id} data-deal-price={deal ? plan.id : undefined}>
+                  <s className='opacity-70' aria-hidden='true'>
+                    {interval === 'YEAR' ? perMonthPrice(usual, currency) : money(usual)}
+                  </s>{' '}
+                  {interval === 'YEAR' ? (
+                    <>
+                      <strong className='font-semibold'>{yearlyMonthText(price, currency)}</strong> ({priceText(price, 'YEAR', currency)}
+                      <span className='sr-only'>, usually {money(usual)}</span>)
+                    </>
+                  ) : (
+                    <>
+                      <strong className='font-semibold'>{priceText(price, interval, currency)}</strong>
+                      <span className='sr-only'> (usually {money(usual)})</span>
+                    </>
+                  )}
+                  <span className='font-semibold text-atlas-gold'>{deal ? ', for as long as you keep it' : ', the founding members’ price'}</span>
                 </span>
-              </div>
-            </li>
+              ) : (
+                <strong className='font-semibold'>{intervalPriceText(price, interval, currency)}</strong>
+              )}
+              .
+            </>
+          );
+          return (
+            <PlanTicket key={plan.id} plan={plan} fare={fare}>
+              {tries.includes(plan.id) ? (
+                <Button small busy={busy} disabled={!billing.paymentsEnabled} onClick={() => onTry(plan.id, interval)}>
+                  {tryLabel(plan.id)}
+                </Button>
+              ) : null}
+              <Button small quiet={tries.includes(plan.id)} busy={busy} disabled={!billing.paymentsEnabled} onClick={() => choose(plan.id)}>
+                {label}
+              </Button>
+            </PlanTicket>
           );
         })}
+        {economy ? (
+          <PlanTicket
+            plan={planOf('FREE')}
+            fare={
+              <>
+                <strong className='font-semibold'>Free</strong>
+                {economyFareWords(billing)}
+              </>
+            }
+          >
+            <Button small busy={busy} disabled={!billing.paymentsEnabled} onClick={() => setAsking('FREE')}>
+              Change to Economy
+            </Button>
+          </PlanTicket>
+        ) : null}
       </ul>
+      {asked ? (
+        <ConfirmModal
+          portal
+          header={`Change to ${asked.name}?`}
+          message={downgradeWhenText(billing, asked.id)}
+          confirmLabel={`Change to ${asked.name}`}
+          cancelLabel={`Keep ${current.name}`}
+          onClose={() => setAsking(null)}
+          onConfirm={() => (asked.id === 'FREE' ? onEconomy() : onChoose(asked.id))}
+        >
+          {limitLines.length ? (
+            <>
+              <p>If you have more than {asked.name} allows:</p>
+              <ul className='grid list-disc gap-1.5 pl-5' data-downgrade-limits=''>
+                {limitLines.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </ConfirmModal>
+      ) : null}
       {tries.length ? <p className='text-xs opacity-80'>{TRIAL_PROMISE}</p> : null}
       <p className='text-xs opacity-80'>
         {paying

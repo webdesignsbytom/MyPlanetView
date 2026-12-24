@@ -32,7 +32,7 @@ const businessForLife = (email, name) => {
 
 export const SPECIAL_ACCOUNTS = [
   {
-    email: 'chloe@chloe.com',
+    email: 'chloe@myplanetview.me',
     name: 'Chloe',
     membership: { plan: 'PREMIUM', forLife: true, extraMaps: 2, reason: 'Family: First Class for life on all three maps' },
     maps: [
@@ -43,7 +43,7 @@ export const SPECIAL_ACCOUNTS = [
   },
   {
     // As Chloe's membership; no family map yet, so a third map made later is First Class too
-    email: 'sam@sam.com',
+    email: 'sam@myplanetview.me',
     name: 'Sam',
     membership: { plan: 'PREMIUM', forLife: true, extraMaps: 2, reason: 'Family: First Class for life on all three maps' },
     maps: [
@@ -58,20 +58,20 @@ export const SPECIAL_ACCOUNTS = [
     membership: { plan: 'PREMIUM', forLife: true, extraMaps: 2, reason: 'First Class for life on all three maps' },
     maps: [{ name: "Laura's travels", groupType: 'SOLO', travellers: ['Laura'] }],
   },
-  businessForLife('mandy@myplanetview.com', 'Mandy'),
-  businessForLife('alexbrockington@myplanetview.com', 'Alex Brockington'),
-  businessForLife('vladana@myplanetview.com', 'Vladana'),
-  businessForLife('benhq@myplanetview.com', 'Ben HQ'),
-  businessForLife('ione@myplanetview.com', 'Ione'),
-  businessForLife('chloeg@myplanetview.com', 'Chloe G'),
-  businessForLife('jesssaunders@myplanetview.com', 'Jess Saunders'),
-  businessForLife('harper@myplanetview.com', 'Harper'),
-  businessForLife('josh@myplanetview.com', 'Josh'),
-  businessForLife('indigorose@myplanetview.com', 'Indigo Rose'),
-  businessForLife('mar@myplanetview.com', 'Mar'),
-  businessForLife('phoenix@myplanetview.com', 'Phoenix'),
-  businessForLife('asal@myplanetview.com', 'Asal'),
-  businessForLife('ellab@myplanetview.com', 'Ella B'),
-  businessForLife('alexb@myplanetview.com', 'Alex B'),
-  businessForLife('robb@myplanetview.com', 'Rob B'),
+  businessForLife('mandy@myplanetview.me', 'Mandy'),
+  businessForLife('alexbrockington@myplanetview.me', 'Alex Brockington'),
+  businessForLife('vladana@myplanetview.me', 'Vladana'),
+  businessForLife('benhq@myplanetview.me', 'Ben HQ'),
+  businessForLife('ione@myplanetview.me', 'Ione'),
+  businessForLife('chloeg@myplanetview.me', 'Chloe G'),
+  businessForLife('jesssaunders@myplanetview.me', 'Jess Saunders'),
+  businessForLife('harper@myplanetview.me', 'Harper'),
+  businessForLife('josh@myplanetview.me', 'Josh'),
+  businessForLife('indigorose@myplanetview.me', 'Indigo Rose'),
+  businessForLife('mar@myplanetview.me', 'Mar'),
+  businessForLife('phoenix@myplanetview.me', 'Phoenix'),
+  businessForLife('asal@myplanetview.me', 'Asal'),
+  businessForLife('ellab@myplanetview.me', 'Ella B'),
+  businessForLife('alexb@myplanetview.me', 'Alex B'),
+  businessForLife('robb@myplanetview.me', 'Rob B'),
 ];

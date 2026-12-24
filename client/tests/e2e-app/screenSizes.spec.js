@@ -112,7 +112,7 @@ test.describe('Screen sizes', () => {
     }
   });
 
-  test('the About page’s three cards sit closer below lg, so their labels fit', async ({ page }) => {
+  test('the About page’s three cards sit closer below lg, so their labels fit, and a third closer from xl', async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto('/about');
     const gap = () => page.locator('[data-about-group]').first().evaluate((card) => getComputedStyle(card.closest('ul')).columnGap);
@@ -121,6 +121,8 @@ test.describe('Screen sizes', () => {
     expect(await spills(page, '[data-about-group-head] *')).toEqual([]);
     await page.setViewportSize({ width: 1024, height: 768 });
     expect(await gap()).toBe('24px');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    expect(await gap()).toBe('16px');
   });
 
   test('the country finder’s letters take two rows from lg, A to M over N to Z, each letter inside its button', async ({ page }) => {

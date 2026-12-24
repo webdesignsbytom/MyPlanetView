@@ -151,7 +151,7 @@ describe('adding your accounts to the live site', () => {
   it('adds a Business for life account as written, signing in with its 8-character password', async () => {
     // Mandy's entry as the seed has it, at a test address
     const email = testEmail('LiveBusiness');
-    const written = { ...SPECIAL_ACCOUNTS.find((a) => a.email === 'mandy@myplanetview.com'), email };
+    const written = { ...SPECIAL_ACCOUNTS.find((a) => a.email === 'mandy@myplanetview.me'), email };
     const result = await addMissingAccounts({ owner: ownerAt(testEmail('LiveBusinessOwner')), ownerPassword: null, accounts: [written] });
     const user = await track(email);
 

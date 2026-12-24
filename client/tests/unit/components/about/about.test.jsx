@@ -149,8 +149,8 @@ describe('AboutGroups', () => {
     expect(container.querySelector('#about-groups-title').textContent).toBe(aboutGroups.title);
     const cards = container.querySelectorAll('[data-about-group]');
     expect([...cards].map((card) => card.getAttribute('data-about-group'))).toEqual(['solo', 'couple', 'family']);
-    // A third of the gap below lg (24 Dec 2026, the user's wish), so the cards have the room
-    expect(cards[0].closest('ul').className.split(' ')).toEqual(expect.arrayContaining(['gap-2', 'lg:gap-6']));
+    // A third of the gap below lg, and a third less across from xl (24 Dec 2026, the user's wishes)
+    expect(cards[0].closest('ul').className.split(' ')).toEqual(expect.arrayContaining(['gap-2', 'lg:gap-6', 'xl:gap-x-4']));
     aboutGroups.items.forEach((item, index) => {
       const card = cards[index];
       expect(card.querySelector('h3').textContent).toBe(item.title);

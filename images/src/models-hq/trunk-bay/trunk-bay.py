@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
 import scenery as sc
+import hq
 import numpy as np
 
 setup(base=False)
@@ -297,7 +298,7 @@ def coast_material():
 
 
 M['tbCoast'] = coast_material()
-RINGS, SEGS = (420, 1300) if SIZE >= 700 else (230, 720)                   # a coarser ground for quick checks
+RINGS, SEGS = (420, 1300) if hq.SIZE >= 700 else (230, 720)                   # a coarser ground for quick checks
 turf = ground_tile(hgt, [M['tbCoast']], lambda z, nz, x, y: 0, rings=RINGS, segs=SEGS)
 me = turf.data
 co = np.zeros(len(me.vertices) * 3)

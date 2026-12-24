@@ -119,7 +119,7 @@ LAMPG = material('pmLampGlass', '#f3e6c2', 0.3)
 SHADE = material('pmShade', '#4a443d', 0.95)
 HEDGE = material('pmHedge', '#3f6b2e', 0.85, vary='#365e28', vary_scale=40, bump=0.4, bump_scale=400)
 VINE = [material(f'pmVine{k}', c, 0.85, vary=v, vary_scale=40, bump=0.5, bump_scale=420)
-        for k, (c, v) in enumerate((('#4a7731', '#416a2b'), ('#5a8839', '#4f7a33'), ('#6b9543', '#5e873a')))]
+        for k, (c, v) in enumerate((('#3f6a2c', '#375f27'), ('#4c7a33', '#436d2d'), ('#5b873a', '#507a33')))]
 ROLES = {'brick': BRICK, 'sand': SAND, 'trim': TRIM, 'blue': BLUE, 'slate': SLATE, 'glass': GLASS, 'sash': SASH, 'door': DOOR,
          'doorD': DOORD, 'iron': IRON, 'gilt': GILT, 'wood': WOOD, 'lantern': LAMPG, 'shade': SHADE, 'hedge': HEDGE}
 
@@ -612,7 +612,33 @@ hole('W', -2.7, 0.0, 2.7, 6.0, m=0.0)
 VB = [[], [], []]
 
 
-def vines(key, x, y, nx, ny, u0, u1, z0, z1, seed, cover=0.0, stems=(), step=0.4, fade=0.4):
+def leaf_cloud(name, mat, leaves):
+    """Leafy masses as one mesh: each an ellipsoid (its centre, its radii along x, y and z), so a vine lies flat on
+    its wall."""
+    tmpl = bmesh.new()
+    bmesh.ops.create_icosphere(tmpl, subdivisions=2, radius=1.0)
+    tv = [v.co.copy() for v in tmpl.verts]
+    tf = [[v.index for v in f.verts] for f in tmpl.faces]
+    tmpl.free()
+    verts, faces = [], []
+    for c, rx, ry, rz in leaves:
+        base = len(verts)
+        verts += [(c[0] + v.x * rx, c[1] + v.y * ry, c[2] + v.z * rz) for v in tv]
+        faces += [[base + i for i in f] for f in tf]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
+    me.materials.append(mat)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def leaf(x, y, z, r, rz=None):
+    return (PL.p(x, y, z), r * S, r * S, (rz if rz is not None else r) * S)
+
+
+def vines(key, x, y, nx, ny, u0, u1, z0, z1, seed, cover=0.0, stems=(), step=0.34, fade=0.4):
     """A vine climbing a wall: overlapping leafy blobs pressed to it in patches that thin out upwards, thickest
     round its stems, keeping clear of the windows."""
     r_ = random.Random(seed)
@@ -629,8 +655,10 @@ def vines(key, x, y, nx, ny, u0, u1, z0, z1, seed, cover=0.0, stems=(), step=0.4
             m -= fade * (z - z0) / max(1.0, z1 - z0)
             if m < 0.0 or u < u0 or u > u1 or z < z0:
                 continue
-            px, py = at(x, y, nx, ny, u, r_.uniform(0.06, 0.2))
-            VB[r_.randrange(3)].append((PL.p(px, py, z), r_.uniform(0.28, 0.45) * S, r_.uniform(0.8, 1.0)))
+            px, py = at(x, y, nx, ny, u, r_.uniform(0.03, 0.14))
+            r, ru, rz = r_.uniform(0.22, 0.4), r_.uniform(1.0, 1.3), r_.uniform(0.8, 1.0)
+            radii = (0.5 * r, ru * r, rz * r) if abs(nx) > 0.5 else (ru * r, 0.5 * r, rz * r)
+            VB[r_.randrange(3)].append((PL.p(px, py, z), *(q * S for q in radii)))
 
 
 vines('B', *at(*BC, *NB, 0.0, 0.1), *NB, FX1 + 0.4, RX0 - 0.4, 3.0, 12.0, 11, cover=0.05, stems=(-7.5, 3.75, 11.25))
@@ -639,7 +667,7 @@ vines('W', *CW, *NE, -14.6, 14.6, 0.3, 3.1, 37, cover=-0.05, stems=(-9.0, 4.5, 1
 for k, x in enumerate((FX1 + BAY * 2, FX1 + BAY * 5)):     # up two of the columns into the spandrels
     for j in range(9):
         a = j * 1.4 + k
-        VB[(j + k) % 3].append((PL.p(x + 0.3 * math.cos(a), BY0 + 0.2 + 0.3 * math.sin(a), 0.3 + j * 0.32), 0.24 * S, 1.0))
+        VB[(j + k) % 3].append(leaf(x + 0.3 * math.cos(a), BY0 + 0.2 + 0.3 * math.sin(a), 0.3 + j * 0.32, 0.24))
 
 # ------------------------------------------------------------------ the parterre, its urn, and the vine arbours
 hedge = []
@@ -658,7 +686,7 @@ blob_cloud('pmHedge', HEDGE, hedge, subdivisions=2)
 K.box('blue', PCX - 0.7, PCY - 0.7, PCX + 0.7, PCY + 0.7, -0.2, 0.25)
 lathe(nm('pmUrn'), TRIM, [(0.5 * S, 0.0), (0.42 * S, 0.12 * S), (0.36 * S, 0.9 * S), (0.5 * S, 1.0 * S), (0.18 * S, 1.15 * S), (0.2 * S, 1.3 * S),
                           (0.62 * S, 1.7 * S), (0.58 * S, 2.1 * S), (0.4 * S, 2.25 * S), (0.0, 2.25 * S)], PL.p(PCX, PCY, 0.25), segs=16, smooth=True)
-VB[0].append((PL.p(PCX, PCY, 2.55), 0.4 * S, 0.7))
+VB[0].append(leaf(PCX, PCY, 2.55, 0.4, 0.28))
 
 
 def arbour(x, y, w=2.6, dd=2.6, h=2.5, seed=1):
@@ -675,19 +703,20 @@ def arbour(x, y, w=2.6, dd=2.6, h=2.5, seed=1):
         for j in range(8):
             px, py = x - w / 2 - 0.3 + (w + 0.6) * i / 7, y - dd / 2 - 0.3 + (dd + 0.6) * j / 7
             if r_.random() < 0.85:
-                VB[r_.randrange(3)].append((PL.p(px + r_.uniform(-0.12, 0.12), py + r_.uniform(-0.12, 0.12), h + 0.42 + r_.uniform(-0.1, 0.15)),
-                                            r_.uniform(0.3, 0.42) * S, 0.8))
+                r = r_.uniform(0.3, 0.42)
+                VB[r_.randrange(3)].append(leaf(px + r_.uniform(-0.12, 0.12), py + r_.uniform(-0.12, 0.12), h + 0.42 + r_.uniform(-0.1, 0.15), r, 0.8 * r))
             if (i in (0, 7) or j in (0, 7)) and r_.random() < 0.5:
-                VB[r_.randrange(3)].append((PL.p(px, py, h - 0.1 - r_.uniform(0.0, 0.5)), r_.uniform(0.22, 0.32) * S, 1.2))
+                r = r_.uniform(0.22, 0.32)
+                VB[r_.randrange(3)].append(leaf(px, py, h - 0.1 - r_.uniform(0.0, 0.5), r, 1.2 * r))
     for sx, sy in ((-1, -1), (1, 1)):
         for j in range(7):
-            VB[j % 3].append((PL.p(x + sx * w / 2 + 0.1 * math.cos(j), y + sy * dd / 2 + 0.1 * math.sin(j), 0.3 + 0.33 * j), 0.2 * S, 1.0))
+            VB[j % 3].append(leaf(x + sx * w / 2 + 0.1 * math.cos(j), y + sy * dd / 2 + 0.1 * math.sin(j), 0.3 + 0.33 * j, 0.2))
 
 
 arbour(-6.5, -15.0, seed=3)
 arbour(9.5, 7.5, seed=5)
 for k in range(3):
-    blob_cloud(f'pmVines{k}', VINE[k], VB[k], subdivisions=2)
+    leaf_cloud(f'pmVines{k}', VINE[k], VB[k])
 
 
 # ------------------------------------------------------------------ lamps on the square and the street

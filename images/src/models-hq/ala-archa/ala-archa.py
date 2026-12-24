@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
 import scenery as sc
+import hq
 import numpy as np
 
 setup(base=False)
@@ -358,7 +359,7 @@ def pick(z, nz, x, y):
     return LAND
 
 
-RINGS, SEGS = (420, 1300) if SIZE >= 700 else (230, 720)                   # a coarser ground for quick checks
+RINGS, SEGS = (420, 1300) if hq.SIZE >= 700 else (230, 720)                   # a coarser ground for quick checks
 turf = ground_tile(hgt, [M['aaLand'], M['aaWater'], M['aaTrail']], pick, rings=RINGS, segs=SEGS)
 print('tile', round(time.time() - T0, 1))
 # the fields onto the ground's vertices, so the paint reads them smoothly
