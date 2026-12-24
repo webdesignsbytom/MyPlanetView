@@ -1,4 +1,4 @@
-import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, makeJpeg, mapReady, openMap, openTool, signOut, sharedMapReady } from './fixtures.js';
+import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, makeJpeg, mapReady, opacityOf, openMap, openTool, signOut, sharedMapReady, stopCelebrationAt } from './fixtures.js';
 
 // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish): written and changed
 // on a page of its own, ticked off on the map (a moment of its own kind, with its photos and an
@@ -108,6 +108,11 @@ test.describe('The bucket list', () => {
     const words = await hero.locator('h1 ~ p').boundingBox();
     const clear = greenBox.x >= words.x + words.width || greenBox.y >= words.y + words.height;
     expect(clear, 'the green stamp clear of the words').toBe(true);
+    // A blue "Once in a lifetime" under the tiger's foot (23 Dec 2026), inside the page
+    const lifetime = hero.locator('[data-bucket-postmark-lifetime]');
+    await expect(lifetime).toBeVisible();
+    const lifetimeBox = await lifetime.boundingBox();
+    expect(lifetimeBox.x + lifetimeBox.width).toBeLessThanOrEqual(page.viewportSize().width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     await expect(hero).not.toContainText('Photo');
     await expect(statOf(page, 'done')).toHaveText('2 Completed adventures');
@@ -546,6 +551,51 @@ test.describe('The bucket list', () => {
       await expect(share.getByRole('textbox', { name: 'Words to go with it' })).toHaveValue(
         'Ticked off my bucket list: See the Northern Lights! That’s 3 of 8 things on my list.',
       );
+    });
+
+    // 24 Dec 2026, the user's wish: "they dont all need the plane landing, but we want the same
+    // basic style" as the landing: its picture popping up part by part, a gold tick drawn over
+    // it, then the confetti and the stars, and its "Done" stamp last
+    test.describe('with motion', () => {
+      test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
+      test('a tick opens with its picture popping up part by part and a gold tick drawn over it, its stamp last', { tag: '@phone' }, async ({ page }) => {
+        await openMap(page);
+        const panel = await openTool(page, 'Bucket list', 'Bucket list');
+        await panel.getByRole('button', { name: 'Tick off Climb Kilimanjaro' }).click();
+        const tick = page.getByRole('dialog', { name: 'Tick it off: Climb Kilimanjaro' });
+        await expect(tick.getByRole('combobox', { name: 'Landmark' })).toHaveValue(/.+/);
+        await tick.getByRole('button', { name: 'Tick it off', exact: true }).click();
+
+        const party = celebrationOf(page, 'Climb Kilimanjaro');
+        await expect(party.locator('[data-bucket-picture]')).toHaveAttribute('data-bucket-picture', 'outline model');
+        const outline = party.locator('[data-celebration-outline="TZ"]').locator('xpath=..');
+        const model = party.locator('[data-celebration-model]');
+        const drawn = party.locator('[data-celebration-tick] path').last();
+        const stamp = party.locator('[data-celebration-bucket-stamp]');
+        await expect(party.locator('[data-celebration-plane]')).toHaveCount(0);
+        await expect(page.locator('[data-celebration-confetti] > *')).toHaveCount(90);
+        const undrawn = () => drawn.evaluate((el) => parseFloat(getComputedStyle(el).strokeDashoffset));
+
+        // Nothing yet
+        await stopCelebrationAt(page, 100);
+        expect(await opacityOf(outline)).toBe(0);
+        expect(await opacityOf(model)).toBe(0);
+        expect(await undrawn()).toBe(1);
+
+        // Its picture up, the tick drawn over it, no stamp yet
+        await stopCelebrationAt(page, 1500);
+        expect(await opacityOf(outline)).toBe(1);
+        expect(await opacityOf(model)).toBe(1);
+        expect(await undrawn()).toBe(0);
+        expect(await opacityOf(party.locator('[data-celebration-tick]'))).toBe(1);
+        expect(await opacityOf(stamp)).toBe(0);
+
+        // The tick gone, the stamp down
+        await stopCelebrationAt(page, 2900);
+        expect(await opacityOf(party.locator('[data-celebration-tick]'))).toBe(0);
+        expect(await opacityOf(stamp)).toBe(1);
+      });
     });
   });
 

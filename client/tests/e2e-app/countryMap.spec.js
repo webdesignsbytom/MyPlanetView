@@ -1,17 +1,28 @@
 import fs from 'node:fs';
 import { test, expect, openMap, openTool, expectStats, watchForWords, HOME_SHARE_CODE, MOCK_STORE_KEY, signOut, goInApp, sharedMapReady } from './fixtures.js';
 import { COUNTRIES } from '../../src/utils/map/countries.js';
+import { LANDMARK_MODELS } from '../../src/utils/map/landmarkModels.js';
 import AQ_MAP from '../../src/utils/map/countryMaps/AQ.js';
 import XN_MAP from '../../src/utils/map/countryMaps/XN.js';
 
-// Every landmark model's model.json (images/src/models/<id>/), as the export reads them: the maps
-// each is on (`maps`), and whether a more famous one's picture keeps it off them (`onMap: false`;
-// 23 Nov 2026, the user's decision)
-const MODELS_DIR = new URL('../../../images/src/models/', import.meta.url);
-const MODEL_INFO = fs
-  .readdirSync(MODELS_DIR, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && fs.existsSync(new URL(`${entry.name}/model.json`, MODELS_DIR)))
-  .map((entry) => ({ id: entry.name, ...JSON.parse(fs.readFileSync(new URL(`${entry.name}/model.json`, MODELS_DIR), 'utf8')) }));
+// Every landmark model's model.json, as the export reads them: the maps each is on (`maps`), and
+// whether a more famous one's picture keeps it off them (`onMap: false`; 23 Nov 2026, the user's
+// decision). A model is a folder with its render in images/src/models-hq/ (or, until the last are
+// remade, an old one in images/src/models/; 24 Dec 2026 the rest went to the user's models-old
+// folder); its model.json is beside the old render if there is one, else beside the HQ render.
+const HQ_DIR = new URL('../../../images/src/models-hq/', import.meta.url);
+const OLD_DIR = new URL('../../../images/src/models/', import.meta.url);
+const renderedIn = (dir) =>
+  fs.existsSync(dir)
+    ? fs
+        .readdirSync(dir, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && fs.existsSync(new URL(`${entry.name}/${entry.name}-1024.png`, dir)))
+        .map((entry) => entry.name)
+    : [];
+const MODEL_INFO = [...new Set([...renderedIn(HQ_DIR), ...renderedIn(OLD_DIR)])].map((id) => {
+  const dir = fs.existsSync(new URL(`${id}/model.json`, OLD_DIR)) ? OLD_DIR : HQ_DIR;
+  return { id, ...JSON.parse(fs.readFileSync(new URL(`${id}/model.json`, dir), 'utf8')) };
+});
 const CODE_BY_NAME = new Map(COUNTRIES.map((place) => [place.name, place.code]));
 
 // A country opened on its own (docs/API.md "Country maps"; 18 Nov 2026, the user's wish): its
@@ -215,15 +226,31 @@ test('the models remade in the high-quality look are drawn as dioramas, each bas
   const map = await openCountryMap(page, 'United Kingdom');
   const bigBen = await expectModelOn(map, 'big-ben', 'GB-WSM');
   const castle = await expectModelOn(map, 'edinburgh-castle', 'GB-EDH');
-  // A model not remade yet (Caernarfon Castle was)
-  const lakes = await expectModelOn(map, 'lake-district', 'GB-CMA');
   await expect(bigBen).toHaveAttribute('data-landmark-model-hq', '');
   await expect(castle).toHaveAttribute('data-landmark-model-hq', '');
-  await expect(lakes).not.toHaveAttribute('data-landmark-model-hq');
   const [tower, fortress] = await Promise.all([bigBen.locator('image').boundingBox(), castle.locator('image').boundingBox()]);
   expect(Math.abs(tower.width - fortress.width) / fortress.width).toBeLessThan(0.05);
   // Big Ben's clock tower stands taller than the castle on its rock
   expect(tower.height).toBeGreaterThan(fortress.height);
+});
+
+// A model not remade yet keeps the toon look: picked from the models list as the test runs, the
+// first still in it that's drawn on a country with a map of its own. It used to be the Lake
+// District, named here, which broke CI once it was remade (23 Dec 2026, audit 3); every UK model
+// is remade now. Once none is left in the old look, there's nothing to check.
+const NAME_BY_CODE = new Map(COUNTRIES.map((place) => [place.code, place.name]));
+const hasOwnMap = (code) => fs.existsSync(new URL(`../../src/utils/map/countryMaps/${code}.js`, import.meta.url));
+const OLD_LOOK = LANDMARK_MODELS.filter((model) => !model.hq && model.onMap !== false)
+  .map((model) => ({ id: model.id, code: model.maps.find((code) => NAME_BY_CODE.has(code) && hasOwnMap(code)) }))
+  .find((model) => model.code);
+
+test('a model not remade yet is still drawn in the toon look', async ({ page }) => {
+  test.skip(!OLD_LOOK, 'every model has been remade in the high-quality look');
+  await openMap(page);
+  const map = await openCountryMap(page, NAME_BY_CODE.get(OLD_LOOK.code));
+  const model = map.locator(`[data-landmark-model="${OLD_LOOK.id}"]`);
+  await expect(model.locator('image')).toBeVisible();
+  await expect(model).not.toHaveAttribute('data-landmark-model-hq');
 });
 
 test('the Eiffel Tower stands on Paris on France’s own map, taller than the map’s model height', async ({ page }) => {
@@ -554,7 +581,7 @@ const LAST_MODELS = [
   ['Somalia', 'laas-geel', 'SOL+00?', 'Somaliland'],
   ['South Sudan', 'boma', 'SS-JG', 'Jonglei'],
   ['Suriname', 'paramaribo', 'SR-PM', 'Paramaribo'],
-  ['Timor-Leste', 'cristo-rei-dili', 'TL-DI', 'Dili', true],
+  ['Timor-Leste', 'cristo-rei-of-dili', 'TL-DI', 'Dili', true],
   ['Trinidad and Tobago', 'pitch-lake', 'TT-SIP', 'Siparia'],
   ['Turks and Caicos Islands', 'grace-bay', 'TC-X03', 'Providenciales and West Caicos'],
   ['Tuvalu', 'funafuti', 'TV-X01', 'Tuvalu', true],
@@ -564,7 +591,7 @@ const LAST_MODELS = [
   ['Western Sahara', 'dakhla', 'EH-16', 'Oued Ed-Dahab', true],
 ];
 
-// Then more for countries that had one (23 Nov 2026, images/src/models/NEXT-MODELS.md part 2), so a
+// Then more for countries that had one (23 Nov 2026, images/src/models-hq/NEXT-MODELS.md part 2), so a
 // map shows several: those on the map (the rest are drawn for other uses, kept off it by a more
 // famous one's picture; tested below). Within the bounds (`true`): spots on a coast or islet the
 // map draws coarsely (the Great Barrier Reef, Komodo, Lamu, Galle's fort, Kronborg). Skellig

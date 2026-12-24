@@ -109,6 +109,8 @@ describe('parsePostcardInput', () => {
       },
     });
     expect(parsePostcardInput(card({ style: 'airmail' })).value.style).toBe('airmail');
+    // The three tickets (24 Dec 2026)
+    for (const style of ['ticket-navy', 'ticket-cream', 'ticket-admit']) expect(parsePostcardInput(card({ style })).value.style).toBe(style);
     // The block lettering and the script unless fonts are chosen
     expect(parsePostcardInput(card()).value).toMatchObject({ frontFont: 'block', messageFont: 'script' });
     expect(parsePostcardInput(card({ frontLines: ['Hello from', '<b>Peru</b>'] })).value.frontLines).toEqual(['Hello from', 'Peru', '']);

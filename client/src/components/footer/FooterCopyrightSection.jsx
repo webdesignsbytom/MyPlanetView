@@ -5,6 +5,7 @@ import { CompanyName, DEVELOPER_NAME, DEVELOPER_URL } from '@/utils/constants/co
 // Components
 import AppAnchor from '@/components/common/AppAnchor';
 import { useAtlasLook } from '@/components/site/siteLook';
+import NewTabHint from '@/components/common/NewTabHint';
 
 // A pre-rendered page says the year it was built in, and hydration needs the first render
 // to say the same (__BUILD_YEAR__, vite.config.js); this year follows straight after
@@ -30,6 +31,7 @@ function FooterCopyrightSection() {
           className='underline hover:text-poster-red-deep'
         >
           {DEVELOPER_NAME}
+          <NewTabHint />
         </AppAnchor>
       </p>
     </>

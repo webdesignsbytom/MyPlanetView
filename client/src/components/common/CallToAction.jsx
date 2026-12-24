@@ -1,10 +1,9 @@
 import React from 'react';
-// Icons
-import { FiArrowRight } from 'react-icons/fi';
 // Utils
 import { backToMapPicture } from '@/utils/layout/backToMapPhoto';
 // Components
 import AppLink from './AppLink';
+import PlaneArrow from './PlaneArrow';
 // Styles
 import '@/styles/stubTicket.css';
 
@@ -16,12 +15,15 @@ const PHOTO_SIZES = '(min-width: 1024px) 40vw, 100vw';
 // over the dashed line drawn across the photo (stub-ticket-line, z 1)
 const NOTCH = 'absolute z-[2] size-5 rounded-full border border-atlas-gold atlas-leather';
 
-// A button's words with an arrow after them, as components/common/ButtonLink draws it
-const BUTTON = 'grid-flow-col gap-2 [--btn-size:1rem]';
+// A button's words with the plane arrow after them, as components/common/ButtonLink draws it. On a phone
+// the two buttons stack at one width: the words start at the left and the arrow sits at the right,
+// with the same padding on both (btn-paper's own is narrower), so the words start at one point and
+// the arrows line up (23 Dec 2026, the user's report)
+const BUTTON = 'grid-flow-col justify-between gap-2 [--btn-pad-x:1.75rem] [--btn-size:1rem]';
 const withArrow = (label) => (
   <>
     <span>{label}</span>
-    <FiArrowRight aria-hidden='true' />
+    <PlaneArrow />
   </>
 );
 
@@ -42,8 +44,11 @@ export const CTA_KICKER = 'Your travel map';
  * FAQ, the country guides and their index, the month pages, the daily landmark, a trip's page), the
  * Pricing page's (Ha Long Bay) and About's banner to the plans (`name` 'about-plans', its marks
  * `data-about-plans…`; the airport).
+ * `photoFitsWords`: from lg the photo is cropped to the words' height instead of setting the
+ * banner's own, so a tall photo leaves no empty room under the buttons (24 Dec 2026, the user's
+ * report on the home page's "Your map is free"; `data-photo-fits`).
  */
-function CallToAction({ headingId, kicker = CTA_KICKER, title, text, link, secondLink = null, picture = null, name = 'call-to-action' }) {
+function CallToAction({ headingId, kicker = CTA_KICKER, title, text, link, secondLink = null, picture = null, name = 'call-to-action', photoFitsWords = false }) {
   const photo = picture || backToMapPicture();
   return (
     <section
@@ -87,7 +92,11 @@ function CallToAction({ headingId, kicker = CTA_KICKER, title, text, link, secon
       >
         <span className={`${NOTCH} -bottom-2.5 -left-2.5`} />
         <span className={`${NOTCH} -bottom-2.5 -right-2.5 lg:-left-2.5 lg:-top-2.5 lg:bottom-auto lg:right-auto`} />
-        <picture {...{ [`data-${name}-photo`]: photo.key || '' }} className='block aspect-[2/1] bg-atlas-deep lg:aspect-auto'>
+        <picture
+          {...{ [`data-${name}-photo`]: photo.key || '' }}
+          data-photo-fits={photoFitsWords || undefined}
+          className={`block aspect-[2/1] bg-atlas-deep lg:aspect-auto ${photoFitsWords ? 'lg:relative' : ''}`}
+        >
           <source type='image/avif' srcSet={photo.avif} sizes={PHOTO_SIZES} />
           <img
             src={photo.src}
@@ -96,7 +105,7 @@ function CallToAction({ headingId, kicker = CTA_KICKER, title, text, link, secon
             alt=''
             loading='lazy'
             decoding='async'
-            className='block size-full object-cover'
+            className={`block size-full object-cover ${photoFitsWords ? 'lg:absolute lg:inset-0' : ''}`}
             style={photo.position ? { objectPosition: photo.position } : undefined}
           />
         </picture>

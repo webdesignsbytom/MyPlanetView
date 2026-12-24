@@ -37,6 +37,7 @@ import {
 } from '@/utils/plans/billing';
 import { trackCheckoutPaid, trackCheckoutStarted, trackTrialCheckout, trackTrialReturned, trackTrialStarted } from '@/utils/analytics/siteActions';
 import { trialStartedText } from '@/utils/plans/trials';
+import { economyAtOnce } from '@/utils/plans/downgrade';
 import { announcePlanChanged } from '@/utils/plans/planEvents';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -226,6 +227,14 @@ function AccountPlanSection() {
 
   const manageBilling = () => act(() => openBillingPortal());
 
+  // Economy (24 Dec 2026, the user's wish), asked about first in PlanChoices: with extra maps paid
+  // for, the plan line goes now and they carry on, on the interval they're paid on; else Stripe's
+  // page cancels the subscription, which lasts to the end of the time paid for
+  const changeToEconomy = () =>
+    economyAtOnce(billing)
+      ? act(() => changePlan({ plan: 'FREE', interval: billing.interval || interval }), 'Done: you’re on Economy, and your extra maps carry on.')
+      : act(() => openBillingPortal({ flow: 'cancel' }));
+
   return (
     <div className='grid gap-4'>
       {billingReturn === 'success' ? (
@@ -296,7 +305,7 @@ function AccountPlanSection() {
             ) : (
               <InlineAlert tone='info'>Payments aren’t set up yet.</InlineAlert>
             )}
-            <PlanChoices billing={billing} interval={interval} busy={busy} onChoose={choosePlan} onTry={tryPlan} />
+            <PlanChoices billing={billing} interval={interval} busy={busy} onChoose={choosePlan} onTry={tryPlan} onEconomy={changeToEconomy} />
           </section>
 
           <ExtraMapsSummary

@@ -1,4 +1,6 @@
 import { test, expect, HOME_MAP, expectMapOpen, openMap, openSettings, openSwitcher, openTool, openUploader, toolbar } from './fixtures.js';
+import { COUNTRY_COLOUR } from '../../src/utils/map/countryStyle.js';
+import { COUNTRY_COLOUR_SETS, countryColourSetIn } from '../../scripts/countryColourSets.mjs';
 
 // Map features no other test reaches: the keyboard hint (the map's focus indicator, shown only
 // when Tab brings focus to it), the Black and white style, the country list's A–Z letters,
@@ -123,10 +125,12 @@ test('the Engraved ocean draws the World map’s countries on its waves, and sta
 
   const waves = frame.locator('picture img').first();
   await expect.poll(() => waves.evaluate((img) => img.complete && img.currentSrc)).toContain('engraved-ocean');
-  // The countries keep the World map's colours; the paperwork keeps its own
+  // The countries keep the World map's colours (the colour set the site wears); the paperwork
+  // keeps its own
   const tokens = () =>
     frame.evaluate((el) => ['--map-land', '--map-visit-1', '--map-visit-7', '--map-land-edge'].map((name) => getComputedStyle(el).getPropertyValue(name).trim()));
-  expect(await tokens()).toEqual(['#f4f1e8', '#f0f038', '#da92be', '#b91c1c']);
+  const worn = COUNTRY_COLOUR_SETS[countryColourSetIn(COUNTRY_COLOUR)];
+  expect(await tokens()).toEqual(['#f4f1e8', worn.visits[0], worn.visits[6], worn.edge]);
   await expect(page.locator('html')).not.toHaveAttribute('data-mono', /.*/);
 
   await page.reload();

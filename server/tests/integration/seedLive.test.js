@@ -6,6 +6,7 @@ import request from 'supertest';
 import app from '../../src/server.js';
 import { PASSWORD, cleanUp, data, prisma, sentEmails, signUp, testEmail, trackUser } from './helpers.js';
 import { addMissingAccounts } from '../../prisma/seed/liveAccounts.js';
+import { SPECIAL_ACCOUNTS } from '../../prisma/seed/data/specialAccounts.js';
 
 afterAll(cleanUp);
 
@@ -145,5 +146,33 @@ describe('adding your accounts to the live site', () => {
     ).rejects.toThrow(/No accounts added/);
     expect(await prisma.user.findUnique({ where: { email: ownerEmail } })).toBeNull();
     expect(await prisma.user.findUnique({ where: { email: good } })).toBeNull();
+  });
+
+  it('adds a Business for life account as written, signing in with its 8-character password', async () => {
+    // Mandy's entry as the seed has it, at a test address
+    const email = testEmail('LiveBusiness');
+    const written = { ...SPECIAL_ACCOUNTS.find((a) => a.email === 'mandy@myplanetview.me'), email };
+    const result = await addMissingAccounts({ owner: ownerAt(testEmail('LiveBusinessOwner')), ownerPassword: null, accounts: [written] });
+    const user = await track(email);
+
+    expect(result.ownerSkipped).toBe(true);
+    const [{ password }] = result.created;
+    expect(password).toMatch(/^[A-Za-z2-9!@#$%&*?]{8}$/);
+    expect(password).not.toContain('-');
+    expect(user).toMatchObject({ name: 'Mandy', role: 'USER', emailVerified: true });
+
+    const { agent, status } = await signIn(email, password);
+    expect(status).toBe(200);
+    expect(data(await agent.get('/api/billing'))).toMatchObject({
+      plan: 'REGULAR',
+      source: 'COMPLIMENTARY',
+      grant: { plan: 'REGULAR', endsAt: '9999-12-31T00:00:00.000Z' },
+      extraMapsGiven: 0,
+    });
+    const maps = await mapsOf(user.id);
+    expect(maps.map((m) => [m.name, m.groupType, m.isDefault, m.travellers.map((t) => [t.name, t.userId])])).toEqual([
+      ["Mandy's travels", 'SOLO', true, [['Mandy', user.id]]],
+    ]);
+    expect(data(await agent.get(`/api/maps/${maps[0].id}`)).map).toMatchObject({ plan: { id: 'REGULAR' }, tier: 'PLAN' });
   });
 });

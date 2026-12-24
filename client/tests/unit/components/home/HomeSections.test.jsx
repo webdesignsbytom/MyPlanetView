@@ -5,6 +5,7 @@ import HomeSections from '@/components/home/HomeSections';
 import HomeQuotes from '@/components/home/HomeQuotes';
 import { MAP_PAGE_URL, PRICING_PAGE_URL, SIGN_UP_PAGE_URL, FAQ_PAGE_URL, DAILY_LANDMARK_PAGE_URL } from '@/utils/constants/routes';
 import { homeQuestions } from '@/utils/data/homeData';
+import { HAS_CHECKED_COUNTRY_PAGES } from '@/utils/countries/countryPages';
 import { authValue, renderPage, signedIn } from '../../pages/renderPage';
 import { getFoundingOffer } from '@/api/plansApi';
 import { forgetFoundingOffer } from '@/utils/plans/houseCards';
@@ -80,8 +81,33 @@ describe('HomeSections', () => {
     }
     // Each row's postmark is a drawing, hidden from screen readers
     const marks = [...sections().querySelectorAll('[data-home-postmark]')];
-    expect(marks).toHaveLength(5);
+    expect(marks).toHaveLength(4);
     for (const mark of marks) expect(mark.closest('[aria-hidden="true"]')).not.toBeNull();
+    // on the bigger print's outer top corner, mirrored on a flipped row; the album's further right
+    // and up, off its buttons, and only the album's (24 Dec 2026, the user's wish)
+    const placeOf = (row) => sections().querySelector(`[data-home-postmark="${row}"]`).closest('[aria-hidden="true"]').getAttribute('class');
+    expect(placeOf('album')).toContain('right-[4%] -top-10 rotate-12');
+    // and the share row's further left and up (the same day, the user's wish)
+    expect(placeOf('share')).toContain('left-[4%] -top-10 -rotate-12');
+    // and the keepsakes' further up and right (the same day)
+    expect(placeOf('keepsakes')).toContain('right-[4%] -top-10 rotate-12');
+    for (const row of ['moments']) {
+      expect(placeOf(row)).toMatch(/(right|left)-\[10%\] -top-6 -?rotate-12/);
+    }
+    // The share row's postmark is yellow (the same day, the user's wish)
+    expect(sections().querySelector('[data-home-postmark="share"]').getAttribute('class')).toContain('postmark-yellow');
+    // and the city stamps and the second postmark the user placed, each on its own row
+    const cities = [...sections().querySelectorAll('[data-home-city-stamp]')];
+    expect(cities.map((city) => [city.closest('[data-home-shots]').dataset.homeShots, city.dataset.homeCityStamp])).toEqual([
+      ['share', 'NEW YORK'],
+      ['plan', 'MARRAKESH'],
+      ['plan', 'LA HABANA'],
+      ['keepsakes', 'ROME'],
+    ]);
+    for (const city of cities) expect(city.textContent).toContain(city.dataset.homeCityStamp);
+    const airMail = sections().querySelector('[data-home-extra-postmark="keepsakes-2"]');
+    expect(airMail.getAttribute('class')).toContain('postmark-orange');
+    expect(airMail.closest('[aria-hidden="true"]')).not.toBeNull();
     // and a country stamp where the pictures show a country (22 Dec 2026, the user's wish: "a
     // combination of these country stamps and the little stamps"): France on the album's, Kenya's
     // safari on the moments'
@@ -98,15 +124,71 @@ describe('HomeSections', () => {
     for (const figure of sections().querySelectorAll('[data-home-shot]')) expect(figure.className).toContain('content-start');
   });
 
+  // 24 Dec 2026, the user's wishes: not a map (the planning row shows one), Thailand's celebration,
+  // and the banner only as tall as its words
+  // 24 Dec 2026, the user's wishes: a row of four travel photos between the members' words and the
+  // questions, half the sections' gap either side of it
+  it('lays the travel photos between the members’ words and the questions, closer than the sections', () => {
+    open();
+    const band = sections().querySelector('[data-home-row-band]');
+    // (the members' words first, when there are any: none have loaded here)
+    const kids = [...band.children].slice(-2);
+    expect(kids[0].hasAttribute('data-home-row-prints')).toBe(true);
+    expect(kids[1].hasAttribute('data-home-questions')).toBe(true);
+    expect(band.getAttribute('class')).toContain('gap-10 sm:gap-12 lg:gap-14');
+    expect(band.parentElement.getAttribute('class')).toContain('gap-20 sm:gap-24 lg:gap-28');
+  });
+
+  it('shows Thailand’s celebration on the free banner, cropped to its words’ height', () => {
+    open();
+    const photo = sections().querySelector('[data-home-free-photo]');
+    expect(photo.getAttribute('data-home-free-photo')).toBe('celebrate');
+    expect(photo.getAttribute('data-photo-fits')).toBe('true');
+    expect(photo.querySelector('img').getAttribute('class')).toContain('lg:absolute');
+    // Every other page's banner keeps its photo's own height
+    expect(sections().querySelector('[data-home-cta-photo]').hasAttribute('data-photo-fits')).toBe(false);
+  });
+
   it('points to sign up signed out, to the plans and to today’s game', () => {
     open();
     expect(linkTo('Start your free map').getAttribute('href')).toBe(SIGN_UP_PAGE_URL);
     expect(linkTo('Compare plans').getAttribute('href')).toBe(PRICING_PAGE_URL);
     expect(linkTo('Compare the plans').getAttribute('href')).toBe(PRICING_PAGE_URL);
+    // The plans' two buttons each end in the plane arrow (24 Dec 2026, the user's wish)
+    const planButtons = [...sections().querySelectorAll('[data-home-plans-buttons] a')];
+    expect(planButtons).toHaveLength(2);
+    for (const link of planButtons) expect(link.lastElementChild.getAttribute('data-plane-arrow')).toBe('right');
     expect(linkTo('Guess today’s landmark').getAttribute('href')).toBe(DAILY_LANDMARK_PAGE_URL);
     expect(linkTo('Read the full FAQ').getAttribute('href')).toBe(FAQ_PAGE_URL);
     // Nothing points at the map before signing in
     expect([...sections().querySelectorAll('a')].some((a) => a.getAttribute('href') === MAP_PAGE_URL)).toBe(false);
+  });
+
+  // 23 Dec 2026, the user's wishes: one unbroken underline under the words and the arrow, and the
+  // guides' link centred on a phone
+  it('underlines each feature link and its arrow in one piece, the guides’ link centred on a phone', () => {
+    open();
+    const links = [...sections().querySelectorAll('[data-home-text-link]')];
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      // Inline words, not a grid of two pieces with a gap between their underlines
+      expect(link.className).not.toMatch(/\b(inline-grid|grid|gap-\d)\b/);
+      expect(link.className).toContain('underline');
+      // The plane arrow (24 Dec 2026, the user's wish) over spaces the underline runs under
+      const arrow = link.querySelector('[data-inline-plane-arrow]');
+      expect(arrow.getAttribute('aria-hidden')).toBe('true');
+      expect(arrow.textContent).toBe('\u00A0\u2003\u2009');
+      expect(arrow.querySelector('svg[data-plane-arrow="right"]')).toBeTruthy();
+      expect(link.lastChild).toBe(arrow);
+    }
+    const game = linkTo('Guess today’s landmark');
+    expect(game.className).toContain('text-center');
+    // Shown once a country guide is checked
+    const guides = linkTo('Browse the country guides');
+    expect(Boolean(guides)).toBe(HAS_CHECKED_COUNTRY_PAGES);
+    if (HAS_CHECKED_COUNTRY_PAGES) {
+      expect(guides.className.split(' ')).toEqual(expect.arrayContaining(['justify-self-center', 'text-center', 'sm:justify-self-start', 'sm:text-left']));
+    }
   });
 
   it('opens the map signed in, and says so at the foot', () => {
@@ -197,11 +279,12 @@ describe('HomeQuotes', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('shows up to three, never the one the hero shows, with who said each and their plan', () => {
+  // The one marked for the home page first (under the top's button until 24 Dec 2026)
+  it('shows up to three, the home page’s own first, with who said each and their plan', () => {
     const quotes = [quote('Ana'), quote('Ben', { home: true }), quote('Cat'), quote('Dan'), quote('Eve')];
     const { container } = render(<HomeQuotes quotes={quotes} />);
     const shown = [...container.querySelectorAll('[data-home-quote]')];
-    expect(shown.map((item) => item.querySelector('[data-member-byline] span').textContent)).toEqual(['Ana from Leeds', 'Cat from Leeds', 'Dan from Leeds']);
+    expect(shown.map((item) => item.querySelector('[data-member-byline] span').textContent)).toEqual(['Ben from Leeds', 'Ana from Leeds', 'Cat from Leeds']);
     expect(shown[0].textContent).toContain('Business member');
     // The Pricing page's own quote card (the user's wish, 21 Dec 2026): its barcode, the tear line
     // punched at both ends and the plan's class stamp
@@ -213,8 +296,8 @@ describe('HomeQuotes', () => {
     expect(container.querySelector('h2').textContent).toBe('What members say');
   });
 
-  it('shows nothing when the only quote is the hero’s', () => {
+  it('shows a quote on its own (the top shows none since 24 Dec 2026)', () => {
     const { container } = render(<HomeQuotes quotes={[quote('Ana')]} />);
-    expect(container.innerHTML).toBe('');
+    expect(container.querySelectorAll('[data-home-quote]')).toHaveLength(1);
   });
 });

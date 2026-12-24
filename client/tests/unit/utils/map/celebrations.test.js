@@ -6,6 +6,9 @@ import {
   CELEBRATION_KICKERS,
   STAR_INKS,
   burstStars,
+  CELEBRATION_TIMING,
+  CONFETTI_INKS,
+  confettiPieces,
   celebratesStamp,
   celebratesVisit,
   celebrationOutlineCode,
@@ -209,5 +212,54 @@ describe('burstStars', () => {
     });
     // Every quarter of the circle has some
     expect(quarters.size).toBe(4);
+  });
+});
+
+// 24 Dec 2026, the user's pick from the celebration lab: confetti falls as the plane lands
+describe('confettiPieces', () => {
+  it('is ninety papers, the same each time for the same place, another place’s its own', () => {
+    expect(confettiPieces('FR')).toHaveLength(90);
+    expect(confettiPieces('FR')).toEqual(confettiPieces('FR'));
+    expect(confettiPieces('FR')).not.toEqual(confettiPieces('JP'));
+    expect(confettiPieces('FR', 12)).toHaveLength(12);
+  });
+
+  it('spreads them along the top, each falling, drifting and turning its own way, in the inks in turn', () => {
+    const pieces = confettiPieces('lm-eiffel');
+    for (const piece of pieces) {
+      expect(piece.left).toBeGreaterThanOrEqual(0);
+      expect(piece.left).toBeLessThanOrEqual(100);
+      expect(piece.delay).toBeGreaterThanOrEqual(0);
+      expect(piece.delay).toBeLessThanOrEqual(1400);
+      expect(piece.duration).toBeGreaterThanOrEqual(2600);
+      expect(piece.duration).toBeLessThanOrEqual(4400);
+      expect(Math.abs(piece.drift)).toBeLessThanOrEqual(6);
+      expect(Math.abs(piece.spin)).toBeLessThanOrEqual(720);
+      expect(piece.width).toBeGreaterThanOrEqual(0.6);
+      expect(piece.width).toBeLessThanOrEqual(1.1);
+    }
+    expect(pieces.slice(0, CONFETTI_INKS.length).map((piece) => piece.ink)).toEqual(CONFETTI_INKS);
+    // Some round, most strips
+    expect(pieces.some((piece) => piece.round)).toBe(true);
+    expect(pieces.filter((piece) => piece.round).length).toBeLessThan(pieces.length / 2);
+  });
+});
+
+// 24 Dec 2026: the landing for a country and a landmark, then "the last 3 ... we want the same basic style"
+describe('CELEBRATION_TIMING', () => {
+  it('times each celebration: its picture first, the rings with it, then the confetti and the stars, the stamp last', () => {
+    expect(Object.keys(CELEBRATION_TIMING).sort()).toEqual(['bucket', 'complete', 'country', 'landmark', 'oneShot']);
+    for (const timing of Object.values(CELEBRATION_TIMING)) {
+      expect(timing.rings).toBeLessThanOrEqual(timing.picture);
+      expect(timing.confetti).toBeGreaterThanOrEqual(timing.picture);
+      expect(timing.stars).toBeGreaterThan(timing.confetti);
+      expect(timing.stamp).toBeGreaterThan(timing.stars + 0.3);
+      // Short: everything in within three seconds
+      expect(timing.stamp).toBeLessThan(3);
+    }
+    // A landing waits for the plane (1.6 s); the plane-free ones are quicker
+    expect(CELEBRATION_TIMING.country).toEqual(CELEBRATION_TIMING.landmark);
+    expect(CELEBRATION_TIMING.oneShot.stamp).toBeLessThan(CELEBRATION_TIMING.country.stamp);
+    expect(Object.isFrozen(CELEBRATION_TIMING.bucket)).toBe(true);
   });
 });

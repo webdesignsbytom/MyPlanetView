@@ -27,8 +27,10 @@ def smooth(e0, e1, x):
 
 
 def H(x, y):
-    r = math.hypot(x, y)
-    taper = max(0.0, 1 - (r / 1.49) ** 8)
+    # the cliffs come down to the sand inside the rim, on an uneven foot, so sand runs round the edge at the turf's top
+    a = math.atan2(y, x)
+    r = math.hypot(x, y) + 0.035 * math.sin(5 * a + 0.7) + 0.02 * math.sin(9 * a + 2.1)
+    taper = 1 - smooth(1.06, 1.38, r)
     side = smooth(0.62, 0.72, abs(x))
     face = 0.1 * (1 - side) - 0.14 * side
     back = 1.5 * smooth(face - 0.03, face + 0.03, y) * (1 + (0.1 * math.sin(4 * x + 1) * math.sin(3 * y + 0.5) + 0.05 * math.sin(11 * x) + 0.04 * math.cos(13 * y)) * smooth(0.25, 0.5, y))

@@ -46,11 +46,13 @@ import {
   DEV_SELECT_LAB_PAGE_URL,
   DEV_DESIGN_LAB_PAGE_URL,
   DEV_HERO_LAB_PAGE_URL,
+  DEV_CELEBRATION_LAB_PAGE_URL,
   DEV_OLD_BUTTON_LAB_PAGE_URL,
   DEV_BUTTON_COLOUR_LAB_PAGE_URL,
-  DEV_HOME_DRAFT_PAGE_URL,
   DEV_SHARE_CARD_LAB_PAGE_URL,
+  DEV_PICTURE_LAB_PAGE_URL,
   DEV_STAMP_LAB_PAGE_URL,
+  DEV_SCRAPBOOK_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
@@ -87,8 +89,8 @@ import {
   SHARED_PASSPORT_PAGE_URL,
   MAP_BUCKET_LIST_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
-  MAP_WONDERS_PAGE_URL,
-  WONDERS_PAGE_URL,
+  MAP_SCRAPBOOK_PAGE_URL,
+  SCRAPBOOK_PAGE_URL,
   MAP_TRIPS_PAGE_URL,
   TRIPS_PAGE_URL,
 } from '@/utils/constants/routes';
@@ -136,9 +138,11 @@ import {
   SelectLabPage,
   DesignLabPage,
   HeroLabPage,
-  HomeDraftPage,
+  CelebrationLabPage,
   ShareCardLabPage,
+  PictureLabPage,
   StampLabPage,
+  ScrapbookLabPage,
   MapErrorDraftPage,
   ButtonColourLabPage,
   MapPage,
@@ -169,7 +173,7 @@ import {
   CreditsPage,
   PassportPage,
   BucketListPage,
-  WondersPage,
+  ScrapbookPage,
   MapTripsPage,
   CountriesIndexPage,
   COUNTRY_GUIDE_PAGES,
@@ -471,20 +475,20 @@ function App() {
                 </AuthenticateUser>
               }
             />
-            {/* The wonders seen on a map, a scrapbook page each (15 Dec 2026), and your own map's */}
+            {/* The scrapbook of the landmarks seen on a map, a page each (15 Dec 2026), and your own map's */}
             <Route
-              path={MAP_WONDERS_PAGE_URL}
+              path={MAP_SCRAPBOOK_PAGE_URL}
               element={
                 <AuthenticateUser>
-                  <WondersPage />
+                  <ScrapbookPage />
                 </AuthenticateUser>
               }
             />
             <Route
-              path={WONDERS_PAGE_URL}
+              path={SCRAPBOOK_PAGE_URL}
               element={
                 <AuthenticateUser>
-                  <WondersPage />
+                  <ScrapbookPage />
                 </AuthenticateUser>
               }
             />
@@ -672,11 +676,13 @@ function App() {
             {SelectLabPage ? <Route path={DEV_SELECT_LAB_PAGE_URL} element={<SelectLabPage />} /> : null}
             {DesignLabPage ? <Route path={DEV_DESIGN_LAB_PAGE_URL} element={<DesignLabPage />} /> : null}
             {HeroLabPage ? <Route path={DEV_HERO_LAB_PAGE_URL} element={<HeroLabPage />} /> : null}
+            {CelebrationLabPage ? <Route path={DEV_CELEBRATION_LAB_PAGE_URL} element={<CelebrationLabPage />} /> : null}
             {/* Its old name's address (the button lab until 16 Dec 2026) */}
             {DesignLabPage ? <Route path={DEV_OLD_BUTTON_LAB_PAGE_URL} element={<Navigate to={DEV_DESIGN_LAB_PAGE_URL} replace />} /> : null}
-            {HomeDraftPage ? <Route path={DEV_HOME_DRAFT_PAGE_URL} element={<HomeDraftPage />} /> : null}
             {ShareCardLabPage ? <Route path={DEV_SHARE_CARD_LAB_PAGE_URL} element={<ShareCardLabPage />} /> : null}
+            {PictureLabPage ? <Route path={DEV_PICTURE_LAB_PAGE_URL} element={<PictureLabPage />} /> : null}
             {StampLabPage ? <Route path={DEV_STAMP_LAB_PAGE_URL} element={<StampLabPage />} /> : null}
+            {ScrapbookLabPage ? <Route path={DEV_SCRAPBOOK_LAB_PAGE_URL} element={<ScrapbookLabPage />} /> : null}
             {ButtonColourLabPage ? <Route path={DEV_BUTTON_COLOUR_LAB_PAGE_URL} element={<ButtonColourLabPage />} /> : null}
             {MapErrorDraftPage ? (
               <>

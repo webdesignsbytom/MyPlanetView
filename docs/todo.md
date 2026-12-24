@@ -47,7 +47,7 @@ Last updated: 20 Dec 2026.
 15. The production database: the pooled address for the site, the direct one for updates (LAUNCH-CHECKLIST section 3).
 16. Vercel: the API on `api.myplanetview.me`, and every production key set (LAUNCH-CHECKLIST section 3).
 17. Resend: the domain verified and the sending address set (LAUNCH-CHECKLIST section 3).
-18. Stripe, live: the products and prices (founding and other currencies included), the webhook and its events, the customer portal, renewal reminders, failed payments ending in a cancel (LAUNCH-CHECKLIST section 3).
+18. Stripe, live: the products and prices (founding and other currencies included), the webhook and its events, the customer portal (with cancelling turned on: the account page's Economy ticket opens Stripe's cancel page), renewal reminders, failed payments ending in a cancel (LAUNCH-CHECKLIST section 3).
 19. Cloudflare Stream: turned on, with its keys, signing key and webhook (LAUNCH-CHECKLIST section 3).
 20. Cut the client's env example files down to `VITE_API_URL`, `VITE_MEDIA_CDN` and `VITE_ANALYTICS_ID` (Claude may not edit them).
 
@@ -100,6 +100,7 @@ Last updated: 20 Dec 2026.
 - **Weekly for two months:** Search Console, and a plan for the first outside links.
 - **Every month:** pay creators: `/admin/creators`, "Download what's due", pay each in dollars by PayPal or Wise, then "Mark paid" with the payment's reference. Look at any follower held for the same card as another, and pay or cancel it.
 - **Every January:** move the magnetic poles' pins to that year's positions (the admin overview reminds you).
+- **(Claude) Every month:** `npm audit` on both sides. The client's 2 moderate issues (audit 3, S1) wait on the Tailwind typography plugin, which pins `postcss-selector-parser` at 6.0.10 (fixed in 6.1.6): update the plugin once a release moves past it. Build time only, never in the site.
 
 ## 2. Your decisions
 
@@ -108,6 +109,7 @@ None of these holds the launch up: each has a default in the code.
 - **What an offer link tells the partner:** keep sending a planned trip's first stop and dates (as built), or send only the country.
 - **The capital cities checklist's defaults** (job 19, built 10 Dec 2026 with them): each of a country's several capitals ticked on its own, territories and the UK nations' capitals counted apart from the UN's 193, nothing in the passport, and Israel's, Palestine's and Western Sahara's capitals held back until the guides' Israel and Palestine wording is read (so the count reaches 192 of 193 at most until then). Say if any should differ.
 - **Pressing through the landmark models on a country's map:** a press on a model's see-through parts goes to the state under it (the model itself still opens its card), or every press goes through and the card opens only from the list (WAITING-ON-YOU.md section 7). Until then, the whole picture opens the model's card.
+- **Models for the 99 places with only one** ([images/src/models-hq/THIN-PLACES.md](../images/src/models-hq/THIN-PLACES.md), 24 Dec 2026): say which of the suggestions to build. (The 12 places with none, the poles, Antarctica and the 7 regions, are being built as models only, without landmark rows, as agreed on 24 Dec.)
 - **Audit 2's defaults:** a 30-day life for the "On this day" photo links, the guides' poster share pictures, the security policy's new subdomains and the rest (WAITING-ON-YOU.md section 8). Until then, as built.
 
 ## 3. Your proofreading
@@ -128,6 +130,7 @@ None of these holds the launch up: each has a default in the code.
 None of these is agreed or scheduled.
 
 **The map's look**
+- After the promo photos, put the map's own country colours back: `node scripts/swap-country-colours.mjs classic` (in `client/`). The site wears "promo" (05f, the user's pick) only for the photos (23 Dec 2026, the user: "we dont want it on the site for real yet").
 - Quick colour options for the map's countries: Scandi soft and Sunset first, picked in one press (FEATURE-PLAN.md "Quick colour options for the map's countries"; pictures in `Design Files/MyPlanetView/Quick map colours/`).
 
 **Selling and keeping members**

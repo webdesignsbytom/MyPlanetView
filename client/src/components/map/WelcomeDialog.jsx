@@ -54,6 +54,7 @@ function WelcomePassport({ map }) {
       </div>
       <Postmark
         id={`${id}-postmark`}
+        thinRing
         top='WELCOME'
         bottom='ABOARD'
         className='absolute bottom-0 right-0 block h-auto w-36 -rotate-12 text-atlas-gold opacity-90'

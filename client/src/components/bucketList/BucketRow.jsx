@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 // Icons: Feather's thin outline set, crisp at small sizes (16 Dec 2026, the user's report: Font
 // Awesome's solid shapes looked blurry at 12 to 13 pixels)
-import { FiArrowDown, FiArrowUp, FiCalendar, FiCheck, FiEdit2, FiGlobe, FiMapPin } from 'react-icons/fi';
+import { FiCalendar, FiCheck, FiEdit2, FiGlobe, FiMapPin } from 'react-icons/fi';
 import { FaTrashAlt } from 'react-icons/fa';
 // Components
 import Button from '@/components/common/Button';
+import PlaneArrow from '@/components/common/PlaneArrow';
 import MapIconButton from '@/components/map/MapIconButton';
 // Utils
 import { posterUrl } from '@/utils/map/posterData';
@@ -159,10 +160,10 @@ function RowActions({ item, canMove, first, last, busy, onMove, onEdit, onDelete
       {canMove ? (
         <>
           <MapIconButton quiet small disabled={first || busy} label={`Move ${item.title} up`} onClick={() => onMove(-1)}>
-            <FiArrowUp aria-hidden='true' className='size-4' />
+            <PlaneArrow way='up' className='size-4' />
           </MapIconButton>
           <MapIconButton quiet small disabled={last || busy} label={`Move ${item.title} down`} onClick={() => onMove(1)}>
-            <FiArrowDown aria-hidden='true' className='size-4' />
+            <PlaneArrow way='down' className='size-4' />
           </MapIconButton>
         </>
       ) : null}

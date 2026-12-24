@@ -402,6 +402,8 @@ test.describe('Trips', () => {
     await expect(print).toHaveAttribute('data-trip-hero-photo', /.+/);
     await expect.poll(() => print.locator('img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
     await expect(print.locator('[data-trip-hero-postmark]')).toBeVisible();
+    // one of three, by the photo's country (23 Dec 2026)
+    await expect(print.locator('[data-trip-hero-postmark]')).toHaveAttribute('data-trip-hero-postmark', /^(voyage|mail|adventure)$/);
     // and the photo's country's stamp, where its country has one (22 Dec 2026, the user's wish),
     // never past the screen's side
     const stamp = print.locator('[data-trip-hero-stamp]');

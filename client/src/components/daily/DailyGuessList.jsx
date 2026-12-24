@@ -1,5 +1,7 @@
 import React from 'react';
-import { FiArrowUp, FiCheck } from 'react-icons/fi';
+import { FiCheck } from 'react-icons/fi';
+// Components
+import PlaneArrow from '@/components/common/PlaneArrow';
 // Utils
 import { ARROW_TURNS } from '@/utils/daily/arrowTurns';
 import { DIRECTION_WORDS, distanceWords } from '@/utils/daily/dailyWords';
@@ -52,7 +54,7 @@ function DailyGuessList({ guesses, unit = 'km' }) {
               </span>
               {guess.direction ? (
                 <>
-                  <FiArrowUp aria-hidden='true' data-daily-way={guess.direction} className={`size-4 shrink-0 text-(--atlas-gold-bright) ${ARROW_TURNS[guess.direction]}`} />
+                  <PlaneArrow way='up' data-daily-way={guess.direction} className={`size-4 shrink-0 text-(--atlas-gold-bright) ${ARROW_TURNS[guess.direction]}`} />
                   <span className='sr-only'>, to the {DIRECTION_WORDS[guess.direction]}</span>
                 </>
               ) : null}

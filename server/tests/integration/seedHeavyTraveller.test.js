@@ -104,7 +104,9 @@ describe('the heavy traveller', () => {
   it('has One Shots with their photos, moments, a bucket list half ticked, goals and flights', async () => {
     const { oneShots } = data(await owner.agent.get(`/api/maps/${map.id}/one-shots`));
     expect(oneShots).toHaveLength(HEAVY_ONE_SHOTS.length);
-    expect(await prisma.oneShotPhoto.count({ where: { oneShot: { mapId: map.id } } })).toBeGreaterThan(20);
+    // Photos only on the items that are the place photographed (the rest show the item's picture)
+    const withPhotos = await prisma.oneShot.findMany({ where: { mapId: map.id, photos: { some: {} } }, select: { itemKey: true } });
+    expect(withPhotos.map((s) => s.itemKey).sort()).toEqual(HEAVY_ONE_SHOTS.filter((s) => s.photos).map((s) => s.itemKey).sort());
 
     const ticked = HEAVY_BUCKET_LIST.filter((b) => b.tick).length;
     expect(await prisma.moment.count({ where: { mapId: map.id } })).toBe(HEAVY_MOMENTS.length + ticked);

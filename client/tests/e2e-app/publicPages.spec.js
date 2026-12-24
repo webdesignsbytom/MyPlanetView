@@ -105,6 +105,8 @@ test.describe('Public pages', () => {
     expect(Math.abs(turkey.x + turkey.width / 2 - (prints.x + prints.width / 2))).toBeLessThan(prints.width * 0.04);
     const [france, sunset] = await Promise.all([hero.locator('[data-about-stamp="FR"]').boundingBox(), hero.locator('[data-about-print="friends-sunset"]').boundingBox()]);
     expect(Math.abs(france.x + france.width / 2 - (sunset.x + sunset.width / 2))).toBeLessThan(sunset.width * 0.08);
+    // its middle on the print's top edge, not over the photo's dark figures (23 Dec 2026)
+    expect(france.y + france.height / 2).toBeLessThan(sunset.y + sunset.height * 0.12);
     // The sunset, then the mountain river (20 Dec 2026, the user's wishes: in Neuschwanstein's and
     // Humayun's Tomb's places)
     await expect(hero.locator('[data-about-print]').first()).toHaveAttribute('data-about-print', 'friends-sunset');
@@ -266,6 +268,14 @@ test.describe('Public pages', () => {
     for (const img of await band.locator('img').all()) {
       await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
     }
+    // Two city stamps on any screen, the Maldives' on a phone too (23 Dec 2026), inside the band
+    const bandBox = await band.boundingBox();
+    for (const code of ['CH', 'MV']) {
+      const stamp = band.locator(`[data-about-band-stamp="${code}"]`);
+      await expect(stamp).toBeVisible();
+      const box = await stamp.boundingBox();
+      expect(box.x + box.width).toBeLessThanOrEqual(bandBox.x + bandBox.width + 1);
+    }
     // The words on the paper are navy, its links too
     await expect(page.getByRole('heading', { name: 'Why My Planet View exists' })).toHaveCSS('color', 'rgb(3, 29, 55)'); // --atlas-deep
     const policy = page.getByRole('link', { name: 'Read the privacy policy' });
@@ -315,8 +325,10 @@ test.describe('Public pages', () => {
     // Five stamps (19 Dec 2026, the user's wish: "add some more stamps"; the fifth, "Passport
     // control" on the passport, 20 Dec 2026), since 22 Dec 2026 four postmarks and the United
     // States' country stamp on its map's print, every one inside it
-    await expect(hero.locator('[data-faq-postmark]')).toHaveCount(4);
+    // and since 23 Dec 2026 France's country stamp in "Questions answered"'s place
+    await expect(hero.locator('[data-faq-postmark]')).toHaveCount(3);
     await expect(hero.locator('[data-faq-stamp="US"]')).toHaveCount(1);
+    await expect(hero.locator('[data-faq-stamp="FR"]')).toHaveCount(1);
     const postmarks = hero.locator('[data-faq-postmark], [data-faq-stamp]');
     const heroBox = await hero.boundingBox();
     for (const postmark of await postmarks.all()) {
@@ -446,7 +458,8 @@ test.describe('Public pages', () => {
     await expect(hero.locator('[data-countries-print] img')).toHaveCount(3);
     await expect(hero.locator('[data-countries-postmark]')).toHaveCount(3);
     // Egypt's and Japan's country stamps, for Giza and Tokyo (22 Dec 2026, the user's wish)
-    for (const code of ['EG', 'JP']) await expect(hero.locator(`[data-countries-stamp="${code}"]`)).toBeVisible();
+    // and Bangladesh's Dhaka for Paharpur since 23 Dec 2026
+    for (const code of ['EG', 'BD', 'JP']) await expect(hero.locator(`[data-countries-stamp="${code}"]`)).toBeVisible();
     // "All aboard" only where the prints are in a row (20 Dec 2026, the user's wish)
     const train = hero.locator('[data-countries-postmark="train"]');
     if (page.viewportSize().width < 640) await expect(train).toBeHidden();
@@ -632,6 +645,10 @@ test.describe('Public pages', () => {
   test('the footer’s links and a guide’s trail are 24 px tall at least', { tag: '@phone' }, async ({ page }) => {
     const height = async (locator) => (await locator.boundingBox()).height;
     await page.goto('/countries/germany');
+    // Germany's top takes another arrangement of its stamps than Cambodia's (23 Dec 2026, the user's
+    // wish: no pattern from guide to guide): the brown postmark on the photo's lower left corner
+    await expect(page.locator('[data-guide-postmark]')).toHaveClass(/postmark-brown/);
+    await expect(page.locator('[data-guide-postmark]')).toBeVisible();
     const footer = page.getByRole('contentinfo');
     expect(await height(footer.getByRole('button', { name: 'Cookie settings' }))).toBeGreaterThanOrEqual(24);
     expect(await height(footer.getByRole('link', { name: /^Email / }))).toBeGreaterThanOrEqual(24);
@@ -1121,6 +1138,29 @@ test.describe('The atlas look', () => {
     for (const link of await cta.getByRole('link').all()) expect(await link.locator('span').first().evaluate((words) => words.getClientRects().length)).toBe(1);
   });
 
+  // 23 Dec 2026, the user's report: stacked on a phone, the banner's two buttons' words started at
+  // different points and their arrows sat in different places
+  test('a banner’s two buttons on a phone: the words start at one point, the arrows line up', { tag: '@phone' }, async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    await signOut(page);
+    await goInApp(page, '/faq');
+    const cta = page.getByRole('region', { name: 'Start your map' });
+    await expect(cta.getByRole('link')).toHaveText(['Start your free map', 'Compare plans']);
+    const links = await cta.locator('[data-cta-buttons] a').all();
+    const [first, second] = await Promise.all(
+      links.map(async (link) => ({
+        link: await link.boundingBox(),
+        words: await link.locator('span').first().boundingBox(),
+        arrow: await link.locator('svg').boundingBox(),
+      })),
+    );
+    // Stacked at one width
+    expect(Math.abs(first.link.x - second.link.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(first.link.width - second.link.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(first.words.x - second.words.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(first.arrow.x - second.arrow.x)).toBeLessThanOrEqual(1);
+  });
+
   test('Pricing: the currency dropdown shows each currency’s symbol alone', { tag: '@phone' }, async ({ page }) => {
     // 20 Dec 2026, the user's wish: "Make the drop down just show the price currency symbol".
     // Signed out: mock mode's test user pays in pounds, and an account billed in one has no
@@ -1161,6 +1201,16 @@ test.describe('The atlas look', () => {
     await expect(prints).toHaveCount(2);
     for (const img of await prints.locator('img').all()) await expect.poll(() => loaded(img)).toBe(true);
     await expect(page.locator('[data-pricing-postmark]')).toHaveCount(2);
+    // "Boarding pass" in blue, "Travel plans" in green (23 Dec 2026, the user's wish)
+    const ink = (name) =>
+      page.locator(`[data-pricing-postmark="${name}"]`).evaluate((mark) => {
+        const parts = getComputedStyle(mark).color.match(/[\d.]+/g).map(Number);
+        const [r, g, b] = getComputedStyle(mark).color.startsWith('color(') ? parts.map((part) => part * 255) : parts;
+        return { r, g, b };
+      });
+    const [pass, plans] = await Promise.all([ink('pass'), ink('plans')]);
+    expect(pass.b).toBeGreaterThan(Math.max(pass.r, pass.g));
+    expect(plans.g).toBeGreaterThan(Math.max(plans.r, plans.b));
     await expect(page.locator('[data-pricing-hero-stamp]')).toHaveCount(2);
     // China's stamp, for Fanjingshan (22 Dec 2026, in "All aboard"'s place; 20 Dec 2026, the user's
     // wish: "center the one of the top left half way over the first image. center on the top of the
@@ -1222,6 +1272,12 @@ test.describe('The atlas look', () => {
     const table = page.getByRole('table', { name: 'What each plan gives, side by side' });
     await expect(table.locator('thead th[data-compare-plan]')).toHaveCount(3);
     await expect(table.locator('tbody tr[data-compare-row]')).toHaveCount(11);
+    // The photo band's Germany a double rectangle and Spain a hexagon, so the two differ (23 Dec
+    // 2026, the user's wish)
+    await expect(page.locator('[data-pricing-band-stamp="DE"] rect')).toHaveCount(2);
+    await expect(page.locator('[data-pricing-band-stamp="ES"] polygon')).toHaveCount(2);
+    // and the top's Beijing a triangle beside San Francisco's oval (23 Dec 2026)
+    await expect(page.locator('[data-pricing-hero-stamp="CN"] polygon[points="0,-92 106,76 -106,76"]')).toHaveCount(1);
     // The extra maps and gifts are tickets as Vs mode's card, each stamp whole inside its card
     // (19 Dec 2026, the user's wish: "these stamps need to be inside the container")
     await expect(page.locator('[data-pricing-hero-stamp]')).toHaveCount(2);

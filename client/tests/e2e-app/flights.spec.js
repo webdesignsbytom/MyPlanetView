@@ -165,7 +165,9 @@ test('a pasted boarding pass makes the trip, logs the flight and marks the count
   await dialog.getByRole('button', { name: 'Read it' }).click();
 
   const confirm = dialog.locator('[data-flight-confirm]');
-  await expect(confirm.locator('[data-flight-leg]')).toContainText('London (LHR) → New York (JFK) · BA 117');
+  // The plane arrow between the airports, "to" in words (24 Dec 2026, the user's wish)
+  await expect(confirm.locator('[data-flight-leg]')).toContainText('London (LHR) to New York (JFK) · BA 117');
+  await expect(confirm.locator('[data-flight-leg] svg[data-plane-arrow="right"]')).toBeVisible();
   await expect(confirm.getByRole('checkbox', { name: /United States/ })).toBeChecked();
   await expect(confirm.getByRole('combobox', { name: 'The trip it was part of' })).toHaveValue('new');
   await expect(confirm.getByRole('textbox', { name: 'Its title' })).toHaveValue('Trip to New York');
@@ -201,7 +203,7 @@ test('a picture of a boarding pass’s barcode is read in the browser', async ({
   await openAdding(dialog);
   await dialog.locator('[data-boarding-pass-file]').setInputFiles(await qrPicture(page, PASS_TO_ICELAND));
   const confirm = dialog.locator('[data-flight-confirm]');
-  await expect(confirm.locator('[data-flight-leg]')).toContainText('London (LGW) → Reykjavík (KEF) · U2 8073', { timeout: 20_000 });
+  await expect(confirm.locator('[data-flight-leg]')).toContainText('London (LGW) to Reykjavík (KEF) · U2 8073', { timeout: 20_000 });
   await expect(confirm.getByRole('checkbox', { name: /Iceland/ })).toBeChecked();
 });
 
@@ -216,7 +218,7 @@ test('a typed flight needs real airports and a day', async ({ page }) => {
   await dialog.getByRole('textbox', { name: 'To (airport code)' }).fill('CDG');
   await dialog.getByLabel('Day', { exact: true }).fill('2024-05-04');
   await dialog.getByRole('button', { name: 'Add this flight' }).click();
-  await expect(dialog.locator('[data-flight-leg]')).toContainText('London (LHR) → Paris');
+  await expect(dialog.locator('[data-flight-leg]')).toContainText('London (LHR) to Paris');
 });
 
 // 24 Nov 2026, the user's wish: the trips panel's buttons half the panel's gap apart; since

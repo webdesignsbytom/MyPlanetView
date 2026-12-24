@@ -4,6 +4,7 @@ import { FaKeyboard, FaPaste, FaQrcode, FaTrashAlt } from 'react-icons/fa';
 // Components
 import Button from '@/components/common/Button';
 import MapIconButton from '@/components/map/MapIconButton';
+import PlaneArrow from '@/components/common/PlaneArrow';
 import PhotoSourceCard from '@/components/moments/PhotoSourceCard';
 import InlineAlert from '@/components/common/InlineAlert';
 import FormField from '@/components/ui/FormField';
@@ -241,7 +242,8 @@ function FlightAddForm({ mapId, airports, trips = [], visitsByCode = {}, splitUk
             return (
               <li key={`${flight.from}-${flight.to}-${flight.flownOn}-${index}`} className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm' data-flight-leg>
                 <span>
-                  <span className='font-semibold'>{dayWords(flight.flownOn)}</span> · {from ? airportLabel(from) : flight.from} → {to ? airportLabel(to) : flight.to}
+                  <span className='font-semibold'>{dayWords(flight.flownOn)}</span> · {from ? airportLabel(from) : flight.from} <PlaneArrow className='inline align-middle' />
+                  <span className='sr-only'>to</span> {to ? airportLabel(to) : flight.to}
                   {flightCode(flight) ? ` · ${flightCode(flight)}` : ''}
                   {from && to ? ` · ${distanceWords(flightKm(from, to), unit)}` : ''}
                 </span>

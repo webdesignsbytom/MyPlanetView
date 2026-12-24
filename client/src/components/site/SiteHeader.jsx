@@ -13,6 +13,7 @@ import {
   MAP_PAGE_URL,
   PASSPORT_PAGE_URL,
   PRICING_PAGE_URL,
+  SCRAPBOOK_PAGE_URL,
   SIGN_UP_PAGE_URL,
 } from '@/utils/constants/routes';
 import { CompanyName } from '@/utils/constants/constants';
@@ -27,6 +28,7 @@ import {
   FLAG_CHECKERED_ICON,
   GLOBE_ICON,
   HOME_ICON,
+  IMAGE_ICON,
   INFO_CIRCLE_ICON,
   MAP_MARKED_ICON,
   PASSPORT_ICON,
@@ -48,7 +50,7 @@ import '@/styles/siteBar.css';
 
 // The page you're on is in gold words alone on a wide screen (20 Dec 2026, the user's wish; a
 // burgundy pill in the menu below 1200px): the link the address matches, or `current`
-// whatever the address (the home page's draft at /dev/home draws Home as the page you're on).
+// whatever the address (the hero lab's copies of the bar draw Home as the page you're on).
 // Sign Up is the bar's one call to action, a gold-edged pill (`sign-up`).
 const linkClass =
   (path, current) =>
@@ -67,6 +69,8 @@ const NAV_ICONS = {
   [COUNTRIES_SECTION.href]: GLOBE_ICON,
   [FAQ_PAGE_URL]: QUESTION_CIRCLE_ICON,
   [PASSPORT_PAGE_URL]: PASSPORT_ICON,
+  // A photo for the scrapbook of your photos (24 Dec 2026)
+  [SCRAPBOOK_PAGE_URL]: IMAGE_ICON,
   [PRICING_PAGE_URL]: TAGS_ICON,
   [CONTACT_PAGE_URL]: ENVELOPE_ICON,
   [ACCOUNT_PAGE_URL]: USER_CIRCLE_ICON,

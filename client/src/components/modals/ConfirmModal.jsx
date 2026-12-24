@@ -17,10 +17,14 @@ import { useAtlasLook } from '@/components/site/siteLook';
  * above them all (z 70, over the celebration's 60). In the atlas look (every page's) it's the
  * atlas card, rounded as Modal and the map's panels are (17 Dec 2026, the user's wish: it was
  * square), its title in gold capitals over a gold rule, as PaperStripHeader's.
+ * `children`, when given, go under the message as more of its description (the account page's
+ * downgrade warning, 24 Dec 2026), and `cancelLabel` names Cancel where "Cancel" would read as the
+ * thing being asked about ("Keep First Class" before cancelling it).
  */
-function ConfirmModal({ onClose, onConfirm, header, message, confirmLabel = 'Confirm', danger = false, portal = false }) {
+function ConfirmModal({ onClose, onConfirm, header, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = false, portal = false, children }) {
   const titleId = useId();
   const descId = useId();
+  const detailsId = useId();
 
   // Locks the page, focuses Cancel (its first button), keeps Tab inside, closes on Escape and
   // hands the focus back (bodyScrollLock.js's one counted lock)
@@ -36,7 +40,7 @@ function ConfirmModal({ onClose, onConfirm, header, message, confirmLabel = 'Con
         role='dialog'
         aria-modal='true'
         aria-labelledby={titleId}
-        aria-describedby={descId}
+        aria-describedby={children ? `${descId} ${detailsId}` : descId}
         data-atlas-card={atlas ? '' : undefined}
         className={`${atlas ? 'atlas-card' : 'ticket-edge bg-paper-cream'} grid w-full max-w-md overflow-hidden text-colour4`}
       >
@@ -62,9 +66,14 @@ function ConfirmModal({ onClose, onConfirm, header, message, confirmLabel = 'Con
           <p id={descId} className='leading-relaxed'>
             {message}
           </p>
+          {children ? (
+            <div id={detailsId} className='grid gap-2 text-sm leading-relaxed' data-confirm-details=''>
+              {children}
+            </div>
+          ) : null}
           <div className='grid grid-row justify-end gap-3'>
             <Button quiet onClick={onClose}>
-              Cancel
+              {cancelLabel}
             </Button>
             <Button
               danger={danger}

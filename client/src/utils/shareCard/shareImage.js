@@ -1,6 +1,19 @@
 // Handing a picture on (the share card): the phone's or computer's own share sheet where it
 // takes files (Instagram, WhatsApp, Messages…), else a download.
 import { trackShare } from '@/utils/analytics/siteActions';
+import { FULL_BUSINESS_URL, SHORT_BUSINESS_URL } from '@/utils/constants/constants';
+
+/**
+ * The words sent with a picture, the site's address on a line under them (23 Dec 2026, the user's
+ * wish: "include a url for the website. Just the sites url not theirs"), so the caption has a link
+ * to tap. In the words, not the share's `url`: Android drops that when files go with it. Added as
+ * it's sent, never into the words box; not twice when the words already have it.
+ */
+export function withSiteAddress(text) {
+  const words = (text || '').trim();
+  if (words.toLowerCase().includes(SHORT_BUSINESS_URL)) return words;
+  return words ? `${words}\n${FULL_BUSINESS_URL}` : FULL_BUSINESS_URL;
+}
 
 /** Can this browser share an image file? */
 export function canShareImages() {
@@ -29,7 +42,7 @@ export function canShareFile(blob, fileName) {
 export async function shareImage(blob, { fileName, title, text, contentType = 'card', method = 'picture' }) {
   const file = new File([blob], fileName, { type: blob.type || 'image/png' });
   try {
-    await navigator.share({ files: [file], title, text });
+    await navigator.share({ files: [file], title, text: withSiteAddress(text) });
     trackShare({ method, contentType });
     return true;
   } catch (err) {
@@ -56,7 +69,7 @@ export function canShareImageSet(pictures) {
  */
 export async function shareImageSet(pictures, { title, text, contentType = 'story' }) {
   try {
-    await navigator.share({ files: filesOf(pictures), title, text });
+    await navigator.share({ files: filesOf(pictures), title, text: withSiteAddress(text) });
     trackShare({ method: 'picture', contentType });
     return true;
   } catch (err) {

@@ -84,7 +84,8 @@ describe('ShareCardPreview', () => {
     expect(files[0].name).toBe('my-planet-view-2026.png');
     expect(files[0].type).toBe('image/png');
     expect(title).toBe('2026 in travel');
-    expect(text).toBe('My 2026 in travel: 12 countries.');
+    // The site's address on a line under the words (23 Dec 2026, the user's wish)
+    expect(text).toBe('My 2026 in travel: 12 countries.\nhttps://myplanetview.me');
     expect(saved).toEqual([]);
   });
 
@@ -138,7 +139,9 @@ describe('ShareCardPreview', () => {
     await waitFor(() => expect(share.disabled).toBe(false));
     fireEvent.click(share);
     await waitFor(() => expect(navigator.share).toHaveBeenCalled());
-    expect(navigator.share.mock.calls[0][0].text).toBe('Twelve and counting!');
+    // The site's address added under them as it's sent, never into the box (23 Dec 2026)
+    expect(navigator.share.mock.calls[0][0].text).toBe('Twelve and counting!\nhttps://myplanetview.me');
+    expect(screen.getByLabelText('Words to go with it').value).toBe('  Twelve and counting!  ');
   });
 
   it('has no Copy words: the words go with Share (19 Dec 2026, the user’s wish)', () => {

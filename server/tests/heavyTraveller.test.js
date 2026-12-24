@@ -15,7 +15,7 @@ const { LANDMARKS } = await import('../prisma/seed/data/landmarks.js');
 const { UNESCO_LANDMARKS } = await import('../prisma/seed/data/landmarksUnesco.js');
 const { COUNTRIES } = await import('../prisma/seed/data/countries.js');
 const { slugify } = await import('../src/utils/slug.js');
-const { isOneShotKey } = await import('../src/utils/constants/oneShots.js');
+const { isOneShotKey, ONE_SHOT_BY_KEY } = await import('../src/utils/constants/oneShots.js');
 const { isMomentKind } = await import('../src/utils/constants/momentKinds.js');
 const { REGION_KEYS } = await import('../src/utils/constants/regions.js');
 const { POSTCARD_STYLES } = await import('../src/utils/postcards.js');
@@ -64,6 +64,13 @@ describe('the heavy traveller’s history', () => {
   it('keeps to the site’s own lists: One Shots, moment kinds, regions, styles, seconds', () => {
     expect(data.HEAVY_ONE_SHOTS.filter((s) => !isOneShotKey(s.itemKey)).map((s) => s.itemKey)).toEqual([]);
     expect(new Set(data.HEAVY_ONE_SHOTS.map((s) => s.itemKey)).size).toBe(data.HEAVY_ONE_SHOTS.length);
+    // A tick's photo stands in for the item's picture, and the seed's photos are the landmarks':
+    // never one on an animal, and never one photo on two items (24 Dec 2026: the lion and the
+    // leopard both showed the Maasai Mara from the air)
+    const withPhotos = data.HEAVY_ONE_SHOTS.filter((s) => s.photos);
+    expect(withPhotos.filter((s) => ONE_SHOT_BY_KEY.get(s.itemKey)?.list === 'WILDLIFE').map((s) => s.itemKey)).toEqual([]);
+    const picked = withPhotos.map((s) => `${s.trip}:${s.photos.landmark ?? s.photos.look}`);
+    expect(new Set(picked).size).toBe(picked.length);
     expect(data.HEAVY_MOMENTS.filter((m) => !isMomentKind(m.kind))).toEqual([]);
     expect(data.HEAVY_GOALS.filter((g) => g.region && !REGION_KEYS.includes(g.region))).toEqual([]);
     expect(data.HEAVY_POSTCARDS.every((p) => POSTCARD_STYLES.includes(p.style) && p.message.length <= 400)).toBe(true);

@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(2007)
 M['marbleZ'] = material('zayedMarble', '#f6f5f1', 0.35, vary='#ecebe6', vary_scale=30)
 M['marbleShadeZ'] = material('zayedMarbleShade', '#e3e1da', 0.4)
@@ -54,8 +54,8 @@ def instance(name, data, at):
     ob.matrix_world = Matrix.Translation(at)
 
 
+ground_tile(lambda x, y: Z0 - G, [M['lawnZ']], lambda z, n, x, y: 0)          # the lawn over the whole base, wrapping its edge to the wood
 BEFORE = set(bpy.data.objects)
-slab('ground', M['lawnZ'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], Z0 - 0.003, Z0, margin=0.02)
 XW, YF, YB = 92.0, -92.0, 96.0
 block('platform', M['marbleShadeZ'], -XW - 6.0, XW + 6.0, YF - 6.0, YB + 2.0, -0.3, PLAT)
 WIN = []

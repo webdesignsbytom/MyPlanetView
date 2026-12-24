@@ -16,6 +16,7 @@ import { FOUNDING_NAME } from '@/utils/plans/foundingPlaces';
 import { HOME_PLAN_IDS, planPoints, planPriceWords } from '@/utils/home/homePlans';
 // Components
 import ButtonLink from '@/components/common/ButtonLink';
+import PlaneArrow from '@/components/common/PlaneArrow';
 import PricingFoundingOffer from '@/components/pricing/PricingFoundingOffer';
 import HomeHeading from './HomeHeading';
 // Styles
@@ -106,8 +107,10 @@ function HomePlans() {
       </ul>
       <div className='grid justify-items-center gap-3 sm:grid-cols-[auto_auto]' data-home-plans-buttons=''>
         <ButtonLink to={user ? MAP_PAGE_URL : SIGN_UP_PAGE_URL}>{user ? homePlans.linkSignedIn : homePlans.link}</ButtonLink>
-        <Link to={PRICING_PAGE_URL} className='btn-paper [--btn-size:1rem]'>
-          {homePlans.secondLink}
+        {/* The plane arrow after its words too, as on the burgundy button beside it (24 Dec 2026, the user's wish) */}
+        <Link to={PRICING_PAGE_URL} className='btn-paper grid-flow-col gap-2 [--btn-size:1rem]'>
+          <span>{homePlans.secondLink}</span>
+          <PlaneArrow />
         </Link>
       </div>
     </section>

@@ -44,6 +44,23 @@ describe('ConfirmModal', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
+  // The account page's downgrade (24 Dec 2026): more words under the message, and Cancel named
+  // for what it keeps
+  it('takes details under its message, described by both, and its own Cancel word', () => {
+    const onClose = vi.fn();
+    render(
+      <ConfirmModal onClose={onClose} onConfirm={vi.fn()} header='Change to Economy?' message='Nothing is deleted.' cancelLabel='Keep First Class'>
+        <p>If you have more than Economy allows:</p>
+      </ConfirmModal>,
+    );
+    const dialog = document.querySelector('[role="dialog"]');
+    const described = dialog.getAttribute('aria-describedby').split(' ').map((id) => document.getElementById(id).textContent);
+    expect(described).toEqual(['Nothing is deleted.', 'If you have more than Economy allows:']);
+    expect(document.activeElement.textContent).toBe('Keep First Class');
+    fireEvent.click(screen.getByText('Keep First Class'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   // A moment's delete (15 Dec 2026): "Delete" in a delete button's red, in the page's <body>
   it('takes its own confirm word and a delete button’s red, and can sit in the page’s body', () => {
     const onClose = vi.fn();

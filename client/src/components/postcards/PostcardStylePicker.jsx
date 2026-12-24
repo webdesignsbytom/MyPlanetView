@@ -2,12 +2,14 @@ import React, { useId } from 'react';
 // Utils
 import { POSTCARD_STYLE_CHOICES } from '@/utils/postcards/postcardRules';
 import { paletteFor } from '@/utils/postcards/drawPostcard';
+import { POSTCARD_TICKET_SWATCHES } from '@/utils/constants/brandColours';
 import { CHOICE_LABEL, postcardChoice } from '@/utils/postcards/postcardLook';
 
 /**
- * The postcard's style (26 Nov 2026): Classic, Vintage, Airmail or Night, each a radio card with a
- * swatch of its paper and lettering (the canvas's own colours, brandColours.js POSTCARD_COLOURS,
- * as the card is drawn in them), its name and a few words.
+ * The postcard's style (26 Nov 2026): Classic, Vintage, Airmail or Night, or (24 Dec 2026) one of
+ * the three tickets, each a radio card with a swatch of its paper and lettering (the canvas's own
+ * colours, brandColours.js POSTCARD_COLOURS and POSTCARD_TICKET_SWATCHES, as the card is drawn in
+ * them), its name and a few words.
  */
 function PostcardStylePicker({ value, onChange, disabled = false }) {
   const uid = useId();
@@ -17,7 +19,7 @@ function PostcardStylePicker({ value, onChange, disabled = false }) {
       <legend className='sr-only'>Style</legend>
       <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
         {POSTCARD_STYLE_CHOICES.map((choice) => {
-          const p = paletteFor(choice.value);
+          const p = POSTCARD_TICKET_SWATCHES[choice.value] ?? paletteFor(choice.value);
           const chosen = value === choice.value;
           return (
             <label

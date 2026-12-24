@@ -67,7 +67,9 @@ describe('CountryWhenToGo', () => {
     const { container } = show();
     const nav = container.querySelector('nav[aria-label="Where to go, month by month"]');
     expect(within(nav).getByText('Where else is at its best in France’s best months:')).toBeTruthy();
-    expect([...nav.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([['April', '/where-to-go/april']]);
+    expect([...nav.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([['Apr', '/where-to-go/april']]);
+    // Three letters on the pill, the link named with the whole month (24 Dec 2026, the user's wish)
+    expect(nav.querySelector('a').getAttribute('aria-label')).toBe('April');
   });
 
   it('leaves the strip’s label out when there is none', () => {

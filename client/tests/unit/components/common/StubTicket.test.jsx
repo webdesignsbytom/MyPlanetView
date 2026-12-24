@@ -54,6 +54,31 @@ describe('StubTicket', () => {
     expect(card.querySelector('[data-tear-off]').textContent).toBe('No. 01');
   });
 
+  // 24 Dec 2026: a challenge's medal in the middle of the phone's strip, before the barcode
+  it('puts a mark in the middle of the phone’s strip, before the barcode, hidden from sm', () => {
+    const { container } = show({ mark: <img alt='' data-the-mark='' /> });
+    const stub = container.querySelector('[data-tear-off]');
+    const mark = stub.querySelector('[data-stub-mark]');
+    expect(mark.querySelector('[data-the-mark]')).toBeTruthy();
+    expect(mark.className).toContain('sm:hidden');
+    expect(mark.nextElementSibling.hasAttribute('data-barcode')).toBe(true);
+    // Stamp, number, mark, a space as wide as the number's and the barcode: the mark centred
+    expect(stub.className).toContain('grid-cols-[auto_1fr_auto_1fr_auto]');
+    expect(stub.querySelector('[data-barcode]').className).toContain('col-start-5');
+    expect(stub.querySelector('[data-barcode]').className).toContain('sm:col-start-auto');
+    // Still no words but its number, which never wraps
+    expect(stub.textContent).toBe('No. 03');
+    expect(stub.children[1].className).toContain('whitespace-nowrap');
+  });
+
+  it('keeps the plain strip with no mark', () => {
+    const { container } = show();
+    const stub = container.querySelector('[data-tear-off]');
+    expect(stub.querySelector('[data-stub-mark]')).toBeNull();
+    expect(stub.className).toContain('grid-cols-[auto_minmax(0,1fr)_auto]');
+    expect(stub.querySelector('[data-barcode]').className).not.toContain('col-start-5');
+  });
+
   it('draws the stub with no icon when given none', () => {
     const { container } = show({ icon: null });
     expect(container.querySelector('[data-tear-off] svg')).toBeNull();

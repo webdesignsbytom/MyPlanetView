@@ -2,6 +2,6 @@
   "name": "Kīlauea",
   "latitude": 19.40083,
   "longitude": -155.12361,
-  "maps": ["US"],
+  "maps": ["US"], "places": ["XH"],
   "landmark": "Q205952"
 }

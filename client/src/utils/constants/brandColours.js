@@ -24,10 +24,10 @@ export const SHARE_CARD_COLOURS = Object.freeze({
   title: '#991b1b',
   sea: '#1d9dda',
   land: '#f4f1e8',
-  landEdge: '#b91c1c',
+  landEdge: '#0b2240',
   ice: '#f4f9ff',
   iceEdge: '#8fb3d1',
-  visits: Object.freeze(['#f0f038', '#0eb4a6', '#d8845a', '#ff6d6a', '#73b76a', '#b1a2ca', '#da92be']),
+  visits: Object.freeze(['#f5d90a', '#12a594', '#e07b39', '#f2545b', '#5fae4e', '#9d8ac7', '#e26fae']),
   // A badge's luggage sticker (25 Nov 2026; BadgeSticker's look): the double ring in poster
   // red on parchment, the icon and number in the deep red, the tick's disc and its mark
   sticker: Object.freeze({ ring: '#ef4444', face: '#dcbc90', ink: '#991b1b', tick: '#ef4444', tickInk: '#ffffff' }),
@@ -75,97 +75,6 @@ export const MEDAL_ART = Object.freeze({
   silver: Object.freeze({ shine: '#ffffff', light: '#eef1f5', mid: '#bcc3cc', dark: '#858d98', deep: '#4f5660' }),
   bronze: Object.freeze({ shine: '#ffe3c8', light: '#e9a674', mid: '#c27a45', dark: '#8a4c20', deep: '#5a2e12' }),
   ribbon: Object.freeze({ edge: '#0a2c50', stripe: '#c9a35c', middle: '#742015', shade: '#000000' }),
-});
-
-// The map poster's looks (utils/poster/drawMapPoster.js), fixed for print as the share card's
-// are: one per map style (27 Nov 2026, the user's wish: "all the map types as the look
-// options"), keyed by its id, each the style's own map colours (index.css's [data-map-style]
-// blocks and Black and white's grey tokens) on its own paperwork (the style's paper, frame and
-// lettering), and "Old paper" (22 Nov 2026: an atlas in sepia, a parchment sea, pale land,
-// brown edges). The pictured seas (Old map, Starry night, Engraved ocean) are the style's own
-// picture over `sea`. Visited places wear `visits` (the pastels; Black and white's greys; on
-// the starry night, where the site shows visits by their badges alone, its "visited" purple),
-// or the map design's colours.
-const POSTER_PASTELS = SHARE_CARD_COLOURS.visits;
-export const POSTER_COLOURS = Object.freeze({
-  animated: Object.freeze({
-    paper: '#fdf8ee',
-    frame: '#991b1b',
-    title: '#991b1b',
-    ink: '#3b2a1a',
-    brown: '#97572b',
-    sea: '#1d9dda',
-    land: '#f4f1e8',
-    landEdge: '#b91c1c',
-    ice: '#f4f9ff',
-    iceEdge: '#8fb3d1',
-    visits: POSTER_PASTELS,
-  }),
-  mono: Object.freeze({
-    paper: '#ffffff',
-    frame: '#000000',
-    title: '#000000',
-    ink: '#000000',
-    brown: '#404040',
-    sea: '#262626',
-    land: '#f7f7f7',
-    landEdge: '#000000',
-    ice: '#ffffff',
-    iceEdge: '#000000',
-    visits: Object.freeze(['#dcdcdc', '#cdcdcd', '#bebebe', '#afafaf', '#a0a0a0', '#919191', '#c6c6c6']),
-  }),
-  'old-map': Object.freeze({
-    paper: '#f4e8cc',
-    frame: '#6b4423',
-    title: '#6e2318',
-    ink: '#2a1a0c',
-    brown: '#6b4423',
-    sea: '#c9a86a',
-    land: '#ecd9b4',
-    landEdge: '#7c2d12',
-    ice: '#eef1ea',
-    iceEdge: '#8c9a96',
-    visits: POSTER_PASTELS,
-  }),
-  starry: Object.freeze({
-    paper: '#0c1c40',
-    frame: '#6fa8d8',
-    title: '#9fd0f2',
-    ink: '#e3f0fb',
-    brown: '#9fbad6',
-    sea: '#06102b',
-    land: '#8ec3e6',
-    landEdge: '#34689e',
-    ice: '#8ec3e6',
-    iceEdge: '#34689e',
-    visits: Object.freeze(Array(7).fill('#c084fc')),
-  }),
-  engraved: Object.freeze({
-    paper: '#fdf8ee',
-    frame: '#991b1b',
-    title: '#991b1b',
-    ink: '#3b2a1a',
-    brown: '#97572b',
-    sea: '#164a6b',
-    land: '#f4f1e8',
-    landEdge: '#b91c1c',
-    ice: '#f4f9ff',
-    iceEdge: '#8fb3d1',
-    visits: POSTER_PASTELS,
-  }),
-  paper: Object.freeze({
-    paper: '#f6ecd6',
-    frame: '#7a4a24',
-    title: '#7a2e1a',
-    ink: '#3b2a1a',
-    brown: '#7a4a24',
-    sea: '#e9d9b8',
-    land: '#fbf4e4',
-    landEdge: '#8a5a33',
-    ice: '#fdf9f0',
-    iceEdge: '#b89a74',
-    visits: POSTER_PASTELS,
-  }),
 });
 
 // A postcard's four styles (utils/postcards/drawPostcard.js; 26 Nov 2026), drawn on a canvas so
@@ -244,56 +153,22 @@ export const POSTCARD_COLOURS = Object.freeze({
   }),
 });
 
-// Comparing two maps (utils/compare/drawCompareMap.js; 22 Nov 2026): the countries on both,
-// only on the first, only on the second, on the share card's sea and land. Three hues told
-// apart without colour vision too (purple, amber, teal), and the page lists each group in words.
-export const COMPARE_COLOURS = Object.freeze({
-  both: '#7b2d8b',
-  onlyA: '#f0a830',
-  onlyB: '#2a9d8f',
+// The style picker's swatches for the postcards' ticket styles (24 Dec 2026; drawn in the share
+// cards' ticket colours, ticketCards.js TICKET_LOOKS): the ticket's face, what's round it (gold
+// round the burgundy one: never a red edge) and its lettering
+export const POSTCARD_TICKET_SWATCHES = Object.freeze({
+  'ticket-navy': Object.freeze({ paper: '#17436f', edge: '#f1e1c3', lettering: '#e6c36f' }),
+  'ticket-cream': Object.freeze({ paper: '#fffaf0', edge: '#16406e', lettering: '#0a2c50' }),
+  'ticket-admit': Object.freeze({ paper: '#7d1f17', edge: '#c9a35c', lettering: '#e6c36f' }),
 });
 
-// The travel videos (utils/travelVideos/; 10 Dec 2026, job 8), fixed as the share card's are:
-// the red thread between places (the World map's --map-string) and the gold star pressed on
-// each place (the medal's gold); a photo's dark wash under its words and the corner mark's
-// shadow; the passport's desk (the site's navy, --atlas-night), its pages, their ink and print,
-// each cover's leather (the --cover-* tokens) and foil (--foil-gold, --foil-silver, --foil-bronze), and the
-// stamps' inks (the passport's: --colour6, --colour7, --colour9, --status-good, light).
-export const TRAVEL_VIDEO_COLOURS = Object.freeze({
-  string: '#c8102e',
-  star: '#e3b53d',
-  starEdge: '#8a6a12',
-  starShine: '#fff0c2',
-  photoBlack: '#000000',
-  wash: 'rgba(0, 0, 0, 0.6)',
-  clear: 'rgba(0, 0, 0, 0)',
-  light: '#ffffff',
-  shadow: 'rgba(0, 0, 0, 0.7)',
-  desk: '#04295b',
-  deskInk: '#fdf8ee',
-  page: '#fbf5e6',
-  pageEdge: '#d9c9a6',
-  pageRule: '#e8dcc0',
-  pageInk: '#5b3a1e',
-  spine: 'rgba(60, 35, 10, 0.28)',
-  turnShade: 'rgba(30, 15, 5, 0.35)',
-  covers: Object.freeze({
-    BURGUNDY: '#5a1621',
-    NAVY: '#14294b',
-    BLACK: '#171513',
-    GREEN: '#1e3b2a',
-    BLUE: '#1b3f86',
-    TAN: '#6a4528',
-    PINK: '#b3456f',
-    PURPLE: '#522a72',
-  }),
-  foils: Object.freeze({ GOLD: '#d6aa4c', SILVER: '#c2c8d2', BRONZE: '#c8874f' }),
-  inks: Object.freeze({
-    'text-colour6': '#b91c1c',
-    'text-colour7': '#0056b3',
-    'text-stamp-purple': '#6b2fa0',
-    'text-status-good': '#1f6f4d',
-  }),
+// Comparing two maps (22 Nov 2026; on its ticket since 24 Dec 2026, utils/pictures/ticketPictures.js):
+// the countries on both in the ticket's gold, only on the first in blue, only on the second in
+// green, and the page's key in the same; the page lists each group in words too.
+export const COMPARE_COLOURS = Object.freeze({
+  both: '#d6a640',
+  onlyA: '#5b8fd0',
+  onlyB: '#6fae8f',
 });
 
 // The print shop (utils/shop/): the white a print file starts on (round a mug's two pictures,

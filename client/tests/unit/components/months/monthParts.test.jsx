@@ -129,7 +129,9 @@ describe('MonthNav', () => {
     const { container } = inRouter(<MonthNav months={months} current={5} />);
     for (const box of container.querySelectorAll('li > *')) {
       const classes = box.getAttribute('class').split(' ');
-      expect(classes).toContain('text-sm');
+      // A size smaller below 360px, where "September" ran under its arrow (24 Dec 2026, the user's wish)
+      expect(classes).toEqual(expect.arrayContaining(['text-xs', 'min-[360px]:text-sm']));
+      expect(classes).not.toContain('text-sm');
       expect(classes).toContain('whitespace-nowrap');
       expect(classes).not.toContain('uppercase');
     }

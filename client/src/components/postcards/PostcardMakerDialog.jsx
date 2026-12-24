@@ -31,6 +31,7 @@ import {
   POSTCARD_LIMITS,
   POSTCARD_MESSAGE_FONT_CHOICES,
   POSTCARD_STYLE_CHOICES,
+  isTicketStyle,
   postcardLink,
 } from '@/utils/postcards/postcardRules';
 import { postcardShare } from '@/utils/sharing/shareLinks';
@@ -100,6 +101,8 @@ function PostcardMakerDialog({ countryCode, placeName, photoFilters = null, onCl
   const [made, setMade] = useState(null);
   // The part open, one at a time (the photo to start with)
   const [openPart, setOpenPart] = useState('photo');
+  // A ticket style has its own lettering (ticketPostcard.js): no Lettering part for it
+  const parts = isTicketStyle(style) ? PARTS.filter((part) => part.id !== 'lettering') : PARTS;
 
   useEffect(() => {
     let alive = true;
@@ -258,7 +261,7 @@ function PostcardMakerDialog({ countryCode, placeName, photoFilters = null, onCl
               "Folding tickets"), each saying what's chosen, one open at a time; opening one shows
               the side it's for */}
           <ul className='grid gap-2 lg:col-start-1 lg:row-span-2 lg:row-start-1' aria-label='The postcard’s parts' data-postcard-parts=''>
-            {PARTS.map((part) => (
+            {parts.map((part) => (
               <PostcardPartTicket
                 key={part.id}
                 id={part.id}

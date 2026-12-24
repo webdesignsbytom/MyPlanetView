@@ -21,7 +21,7 @@ const PAGES = [
   ['gifts', '/gifts', 'h1'],
   // The bucket list's own page (10 Dec 2026): the list, its progress and the form
   ['bucket list', '/bucket-list', '[data-bucket-row]'],
-  // The Wonders page (15 Dec 2026): its binder pages and the grey grid still to see
+  // The scrapbook page (15 Dec 2026): its little cards and the grey grid still to see (its pages: below)
   // The print shop (11 Dec 2026, JOBS.md job 20): its products, and your orders
   ['print shop', '/shop', '[data-shop-from]'],
   ['print shop orders', '/shop/orders', '[data-shop-order-item]'],
@@ -134,19 +134,40 @@ test.describe('Accessibility', () => {
     });
   }
 
-  // The Wonders page (15 Dec 2026): the whole page, then each of its four cards in turn with its
-  // photos drawn, as a card off the screen isn't drawn (content-visibility) and axe can't judge
-  // its colours there; its models' list takes a while on the dev server
-  test('the wonders page has no WCAG AA problems, on every card', { tag: '@phone' }, async ({ page }) => {
-    await page.goto('/wonders');
-    await expect(page.locator('[data-wonder-entry]').first()).toBeVisible({ timeout: 30_000 });
+  // The scrapbook page (15 Dec 2026): the book picker of its first visit (24 Dec 2026), then in each
+  // of the four books (their search, sort and page bars drawn in it) the whole page with its little
+  // cards, a country's page and a landmark's open with their photos drawn; its models' list takes
+  // a while on the dev server
+  test('the scrapbook page has no WCAG AA problems: the book picker, then each book’s cards and pages', { tag: '@phone' }, async ({ page }) => {
+    test.slow();
+    await page.goto('/scrapbook');
+    const picker = page.locator('[data-scrap-book-picker]');
+    await expect(picker.locator('[data-scrap-picker-book]').first()).toBeVisible({ timeout: 30_000 });
     await page.waitForLoadState('networkidle');
     await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
-    for (const paper of ['kraft', 'chalk', 'corners', 'postcard']) {
-      const card = page.locator(`[data-wonder-paper="${paper}"]`).first();
-      await card.scrollIntoViewIfNeeded();
-      await expect(card.locator('[data-wonder-prints]')).not.toHaveAttribute('data-wonder-prints', 'loading');
-      await expect.poll(() => problems(page, `[data-wonder-paper="${paper}"]`), { timeout: 15_000 }).toEqual([]);
+    const next = page.getByRole('navigation', { name: 'Scrapbook pages' }).first().getByRole('button', { name: 'Next page' });
+    for (const [id, name] of [
+      ['collage', 'Rose collage'],
+      ['journal', 'Kraft journal'],
+      ['night', 'Black album'],
+      ['keepsake', 'Ivory keepsake'],
+    ]) {
+      if (!(await picker.count())) await page.locator('[data-scrap-change-book]').click();
+      await picker.getByRole('button', { name: `Choose ${name}` }).click();
+      await expect(page.locator('[data-scrapbook-seen]')).toHaveAttribute('data-scrap-design', id);
+      await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+      // Its first page, a country's, then the next, a landmark's
+      await page.locator('[data-scrapbook-card]').first().click();
+      const country = page.locator('[data-country-page]');
+      await expect(country).toHaveAttribute('data-design', id);
+      await expect(country.locator('[data-sight-prints]')).not.toHaveAttribute('data-sight-prints', 'loading');
+      await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+      await next.click();
+      const sight = page.locator('[data-sight-entry]');
+      await expect(sight).toHaveCount(1);
+      await expect(sight.locator('[data-sight-prints]')).not.toHaveAttribute('data-sight-prints', 'loading');
+      await expect.poll(() => problems(page, '[data-sight-entry]'), { timeout: 15_000 }).toEqual([]);
+      await page.getByRole('button', { name: 'Back to all pages' }).first().click();
     }
   });
 

@@ -6,6 +6,7 @@ import { makeTravelVideo } from '@/utils/travelVideos/makeTravelVideo';
 import { canShareFile, downloadImage, shareImage } from '@/utils/shareCard/shareImage';
 import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
 import { VIDEO_SECONDS_KEY } from '@/utils/travelVideos/videoLength';
+import { TICKET_LOOK_KEY } from '@/utils/pictures/ticketLookChoice';
 
 // The drawing and encoding are makeTravelVideo's own (its tests); here it answers as told
 vi.mock('@/utils/travelVideos/makeTravelVideo', () => ({ makeTravelVideo: vi.fn() }));
@@ -38,7 +39,10 @@ afterEach(() => {
   delete URL.createObjectURL;
   delete URL.revokeObjectURL;
   window.localStorage.removeItem(VIDEO_SECONDS_KEY);
+  window.localStorage.removeItem(TICKET_LOOK_KEY);
 });
+
+const look = (id) => dialog().querySelector(`[data-ticket-look-option="${id}"] input`);
 
 describe('VideoMakerDialog', () => {
   it('offers the three videos, the reveal first, the slideshow only with photos', () => {
@@ -51,11 +55,11 @@ describe('VideoMakerDialog', () => {
   });
 
   it('makes the chosen video, shows it and saves it', async () => {
-    open({ design: { string: '#00aa11' }, showStrings: false });
+    open();
     fireEvent.click(kind('passport'));
     fireEvent.click(button('Make the video'));
     const section = await made();
-    expect(makeTravelVideo).toHaveBeenCalledWith('passport', expect.objectContaining({ map: MAP, design: { string: '#00aa11' }, showStrings: false, seconds: undefined }));
+    expect(makeTravelVideo).toHaveBeenCalledWith('passport', expect.objectContaining({ map: MAP, look: 'navy', seconds: undefined }));
     expect(section.dataset.videoMade).toBe('passport');
     expect(section.dataset.videoType).toBe('video/mp4');
     expect(section.querySelector('video[data-video-preview]').getAttribute('src')).toBe('blob:video');
@@ -67,6 +71,28 @@ describe('VideoMakerDialog', () => {
     expect(downloadImage).toHaveBeenCalledWith(MP4.blob, MP4.fileName);
     expect(note()).toBe(`Saved as ${MP4.fileName}.`);
     expect(button('Make it again')).toBeTruthy();
+  });
+
+  // 24 Dec 2026, the user's wish ("ship them to the live side replacing the old ones"): the
+  // videos on the share cards' ticket, Navy, Cream or Admit one, remembered for each video
+  it('draws it on the ticket chosen, remembered for each kind of video', async () => {
+    const first = open();
+    expect(dialog().querySelector('[data-ticket-look-choice]').dataset.ticketLookChoice).toBe('navy');
+    fireEvent.click(look('window'));
+    fireEvent.click(button('Make the video'));
+    await made();
+    expect(makeTravelVideo).toHaveBeenLastCalledWith('reveal', expect.objectContaining({ look: 'window' }));
+    // Another ticket asks for the video again
+    fireEvent.click(look('cream'));
+    expect(button('Make the video')).toBeTruthy();
+    // The passport keeps its own: navy until chosen
+    fireEvent.click(kind('passport'));
+    expect(dialog().querySelector('[data-ticket-look-choice]').dataset.ticketLookChoice).toBe('navy');
+    fireEvent.click(kind('reveal'));
+    expect(dialog().querySelector('[data-ticket-look-choice]').dataset.ticketLookChoice).toBe('cream');
+    first.unmount();
+    open();
+    expect(dialog().querySelector('[data-ticket-look-choice]').dataset.ticketLookChoice).toBe('cream');
   });
 
   it('shares it with the phone’s share sheet where it takes a video', async () => {

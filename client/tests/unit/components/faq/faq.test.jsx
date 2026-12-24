@@ -56,6 +56,24 @@ describe('FaqCard', () => {
     );
     expect(container.querySelector('[data-faq-card-count]').textContent).toBe('1 question');
   });
+
+  // 23 Dec 2026, the user's wish: the "More questions?" line under the questions centred on a phone
+  it('centres its footer on a phone and sets it left from sm, with no wrapper when it has none', () => {
+    const { container, rerender } = render(
+      <FaqCard headingId='z' title='Z' count={1} footer={<p data-footer=''>More</p>}>
+        <p />
+      </FaqCard>,
+    );
+    const footer = container.querySelector('[data-faq-card-footer]');
+    expect(footer.querySelector('[data-footer]')).not.toBeNull();
+    expect(footer.className.split(' ')).toEqual(expect.arrayContaining(['text-center', 'sm:text-left']));
+    rerender(
+      <FaqCard headingId='z' title='Z' count={1}>
+        <p />
+      </FaqCard>,
+    );
+    expect(container.querySelector('[data-faq-card-footer]')).toBeNull();
+  });
 });
 
 describe('FaqItem’s stamps', () => {
@@ -335,7 +353,12 @@ describe('FaqPageHeader', () => {
     // Since 22 Dec 2026 (the user's wish: "a combination of these country stamps and the little
     // stamps") the United States' country stamp on its map's print, "Air mail" in the site's name's
     // place on the world map's corner
-    expect(postmarks.map((mark) => mark.getAttribute('data-faq-postmark'))).toEqual(['air', 'answered', 'guide', 'passport']);
+    // Since 23 Dec 2026 (the user's wish: "make the center stamp one of the city stamps") France's,
+    // Paris, in "Questions answered"'s place in the middle, in the deep ink
+    expect(postmarks.map((mark) => mark.getAttribute('data-faq-postmark'))).toEqual(['air', 'guide', 'passport']);
+    const france = prints.querySelector('svg[data-faq-stamp="FR"]');
+    expect(france.textContent).toContain('PARIS');
+    expect(france.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['left-[32%]', 'top-[20%]', 'stamp-cream-in-dark']));
     const usa = prints.querySelector('svg[data-faq-stamp="US"]');
     expect(usa.textContent).toContain('UNITED STATES');
     expect(usa.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['right-0', 'top-[1%]', 'stamp-cream-in-dark']));
@@ -345,8 +368,6 @@ describe('FaqPageHeader', () => {
     expect(mark('guide').getAttribute('class')).toContain('postmark-red');
     expect(mark('air').textContent).toContain('MAIL');
     expect(mark('air').getAttribute('class')).toContain('left-[1%] top-[4%]');
-    expect(mark('answered').textContent).toContain('ANSWERED');
-    expect(mark('answered').getAttribute('class')).toContain('postmark-red');
     expect(mark('passport').textContent).toContain('PASSPORT');
     expect(mark('passport').textContent).toContain('CONTROL');
     expect(mark('passport').getAttribute('class')).toContain('postmark-green');
@@ -354,7 +375,6 @@ describe('FaqPageHeader', () => {
     // Only "Air mail" a plane, and blue (the same day, the user's wish: "all the stamps on the faq
     // page are planes. change them up to other stamps and make 1 blue")
     expect(mark('air').getAttribute('class')).toContain('postmark-blue');
-    expect(mark('answered').querySelector('[data-postmark-middle="compass"]')).not.toBeNull();
     expect(mark('guide').querySelector('[data-postmark-middle="globe"]')).not.toBeNull();
     // The ship: upright (not the plane's tilt), 58 wide
     expect(mark('passport').querySelector('g[transform] svg')).toBeNull();

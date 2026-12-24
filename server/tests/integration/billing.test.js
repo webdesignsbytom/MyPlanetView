@@ -477,6 +477,37 @@ describe('changing a subscription', () => {
     const none = await signUp('NoCustomer');
     expect((await none.agent.post('/api/billing/portal')).status).toBe(409);
   });
+
+  // 24 Dec 2026, the user's wish: the account page's Economy ticket opens Stripe on cancelling
+  it('opens the portal on cancelling the subscription with flow "cancel"', async () => {
+    const s = await subscriber('PortalCancel', [['price_it_premium_year', 1]], { plan: 'PREMIUM', interval: 'YEAR' });
+    const res = await s.agent.post('/api/billing/portal').send({ flow: 'cancel' });
+    expect(data(res)).toEqual({ url: 'https://billing.stripe.test/p/session' });
+    expect(callsTo('billingPortal.sessions.create').at(-1).args[0]).toEqual({
+      customer: `cus_it_${s.user.id}`,
+      return_url: 'http://localhost:5173/account',
+      flow_data: {
+        type: 'subscription_cancel',
+        subscription_cancel: { subscription: s.subscriptionId },
+        after_completion: { type: 'redirect', redirect: { return_url: 'http://localhost:5173/account' } },
+      },
+    });
+
+    const bad = await s.agent.post('/api/billing/portal').send({ flow: 'refund' });
+    expect(bad.status).toBe(400);
+    expect(bad.body.message).toBe('The billing page opens as it is, or with flow "cancel" to stop your plan.');
+
+    // Already stopping at the end of its period: nothing more to cancel
+    await prisma.subscription.update({ where: { userId: s.user.id }, data: { cancelAtPeriodEnd: true } });
+    const again = await s.agent.post('/api/billing/portal').send({ flow: 'cancel' });
+    expect(again.status).toBe(409);
+    expect(again.body.message).toBe("Your plan already stops at the end of the time you've paid for.");
+
+    // An ended subscription has none to cancel, though the portal still opens for its invoices
+    await prisma.subscription.update({ where: { userId: s.user.id }, data: { status: 'canceled', cancelAtPeriodEnd: false } });
+    expect((await s.agent.post('/api/billing/portal').send({ flow: 'cancel' })).status).toBe(409);
+    expect((await s.agent.post('/api/billing/portal')).status).toBe(200);
+  });
 });
 
 describe('deleting an account', () => {

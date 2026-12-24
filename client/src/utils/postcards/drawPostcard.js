@@ -14,7 +14,7 @@ import { POSTCARD_COLOURS, SHARE_CARD_COLOURS } from '@/utils/constants/brandCol
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
 import { fittedText, font, loadFonts as loadCardFonts, textLines } from '@/utils/shareCard/drawShareCard';
 import '@/styles/handwriting-fonts.css';
-import { POSTCARD_DEFAULT_FRONT_FONT, POSTCARD_DEFAULT_MESSAGE_FONT, POSTCARD_DEFAULT_STYLE } from './postcardRules';
+import { POSTCARD_DEFAULT_FRONT_FONT, POSTCARD_DEFAULT_MESSAGE_FONT, POSTCARD_DEFAULT_STYLE, isTicketStyle } from './postcardRules';
 
 export const POSTCARD_WIDTH = 1200;
 export const POSTCARD_HEIGHT = 800;
@@ -667,6 +667,8 @@ export async function loadFonts(card = null) {
       document.fonts.load('700 200px Poppins'),
       document.fonts.load(`${front.weight} 200px ${front.family}`),
       document.fonts.load(`${hand.weight} 40px ${hand.family}`),
+      // A ticket style's lettering
+      ...(isTicketStyle(card?.style) ? [document.fonts.load('700 80px Gelasio'), document.fonts.load('italic 400 40px Gelasio')] : []),
     ]);
   } catch {
     // Drawn in the browser's own bold
@@ -682,14 +684,15 @@ const canvasOf = () => {
 
 /**
  * Both sides of a card, drawn: `{ front, back }` canvases. `images` are its art's pictures
- * (loadPostcardImages); loaded here when not given. Waits for the site's fonts first.
+ * (loadPostcardImages); loaded here when not given. Waits for the site's fonts first. A ticket
+ * style is drawn by ticketPostcard.js, fetched only for one.
  */
 export async function drawPostcard(card, art, images = null) {
-  const [, pictures] = await Promise.all([loadFonts(card), images ?? loadPostcardImages(art)]);
+  const [, pictures, ticket] = await Promise.all([loadFonts(card), images ?? loadPostcardImages(art), isTicketStyle(card?.style) ? import('./ticketPostcard') : null]);
   const front = canvasOf();
   const back = canvasOf();
-  drawFront(front.getContext('2d'), card, art, pictures);
-  drawBack(back.getContext('2d'), card, art, pictures);
+  (ticket?.drawTicketFront ?? drawFront)(front.getContext('2d'), card, art, pictures);
+  (ticket?.drawTicketBack ?? drawBack)(back.getContext('2d'), card, art, pictures);
   return { front, back };
 }
 

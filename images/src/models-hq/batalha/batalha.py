@@ -13,7 +13,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup()
+setup(top='lawn')
 rng = random.Random(1385)
 S = 0.0155              # metres to the tile's units
 TURN = 24.0             # seen from the west-south-west: the west front, the Founder's Chapel to its right
@@ -59,7 +59,6 @@ def prism(name, mat, pts, z0, z1):
 
 
 # ------------------------------------------------------------------ the ground: lawns, the calçada square, the road (west is -x)
-SQUARE = [(-78.0, 36.0, -48.0, -12.0), (-78.0, -50.0, -48.0, 64.0)]
 ROAD_Y = -60.0
 
 
@@ -67,16 +66,17 @@ def in_rect(x, y, r, m=0.0):
     return r[0] - m < x < r[1] + m and r[2] - m < y < r[3] + m
 
 
-def pick(z, nz, x, y):
-    X, Y = x / S - OX, y / S
-    if abs(Y - ROAD_Y) < 4.0:
-        return 2
-    if any(in_rect(X, Y, r) for r in SQUARE):
-        return 1
-    return 0
+def laid(X, Y):
+    """A plan point as it lies on the base: shifted west and turned with the model."""
+    x, y, t = (X + OX) * S, Y * S, math.radians(TURN)
+    return (x * math.cos(t) - y * math.sin(t), x * math.sin(t) + y * math.cos(t))
 
 
-land = terrain('ground', lambda x, y: 0.0006, [M['lawn'], M['calcada'], M['asphalt']], pick, rings=260, segs=1100)
+# the lawn, the square and the road are slabs, so the rim rises to them at the edge; the lawn's a hair over the turf,
+# so what stands on it at G sits in it (standing on the bare turf left a gap under the houses that light leaked through)
+slab('lawn', M['lawn'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], G - 0.004, G + 0.0006)
+slab('square', M['calcada'], [laid(X, Y) for X, Y in ((-78.0, -48.0), (36.0, -48.0), (36.0, -12.0), (-50.0, -12.0), (-50.0, 64.0), (-78.0, 64.0))], G - 0.0005, G + 0.0016)
+slab('road', M['asphalt'], [laid(X, Y) for X, Y in ((-200.0, ROAD_Y - 4.0), (200.0, ROAD_Y - 4.0), (200.0, ROAD_Y + 4.0), (-200.0, ROAD_Y + 4.0))], G - 0.0005, G + 0.0014)
 BEFORE = set(bpy.data.objects)
 
 PIN = bmesh.new()
@@ -311,5 +311,4 @@ R = Matrix.Rotation(math.radians(TURN), 4, 'Z')
 shift = Matrix.Translation((OX * S, 0.0, 0.0))
 for ob in set(bpy.data.objects) - BEFORE:
     ob.matrix_world = R @ shift @ ob.matrix_world
-land.matrix_world = R @ land.matrix_world
 render('batalha')

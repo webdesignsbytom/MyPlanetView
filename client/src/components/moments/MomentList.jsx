@@ -7,6 +7,7 @@ import MomentCard from './MomentCard';
 import MomentForm from './MomentForm';
 import Button from '@/components/common/Button';
 import ListLoading from '@/components/common/ListLoading';
+import PlaneArrow from '@/components/common/PlaneArrow';
 import MapActionButton from '@/components/map/MapActionButton';
 import MapIconButton from '@/components/map/MapIconButton';
 
@@ -197,7 +198,23 @@ function MomentList({
               <li key={group.key} className='grid gap-2' data-moment-day={group.key}>
                 <div className='grid gap-0.5 border-b-2 border-dashed border-poster-brown/40 pb-1'>
                   <GroupHeading className='font-travel text-lg leading-tight text-poster-red-deep'>{group.title}</GroupHeading>
-                  {group.where ? <p className='text-sm opacity-80'>{group.where}</p> : null}
+                  {group.where ? (
+                    <p className='text-sm opacity-80'>
+                      {/* A day of travel: its places with the plane arrow between them, "to" in words */}
+                      {group.where.map((place, i) => (
+                        <React.Fragment key={place}>
+                          {i ? (
+                            <>
+                              {' '}
+                              <PlaneArrow className='inline align-middle' />
+                              <span className='sr-only'>to</span>{' '}
+                            </>
+                          ) : null}
+                          {place}
+                        </React.Fragment>
+                      ))}
+                    </p>
+                  ) : null}
                 </div>
                 <ul className='grid gap-2'>{group.moments.map(renderMoment)}</ul>
               </li>

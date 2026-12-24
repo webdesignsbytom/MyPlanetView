@@ -47,6 +47,19 @@ function ChallengeFields({ challenge, unit }) {
   );
 }
 
+// A finished challenge's medal (24 Dec 2026, the user's wish: under the status stamp it made the
+// ticket too tall): on a phone in the middle of the stub's strip, before the barcode (`where`
+// 'stub', hidden from sm by the stub); from sm right after the title (`where` 'title'), no taller
+// than the title's line, so the ticket is as tall as one with no medal
+function ChallengeMedal({ medal, where }) {
+  const onTitle = where === 'title';
+  return (
+    <span data-challenge-medal={medal} data-medal-place={where} className={onTitle ? 'hidden sm:grid' : 'grid'}>
+      <Medal tier={medal.toLowerCase()} className={onTitle ? 'size-7.5' : 'size-10'} />
+    </span>
+  );
+}
+
 // The challenges you're in, newest joined first (19 Dec 2026, the user's wish: the page redesigned
 // in About's and the bucket list's look; then "give this a bit of a improvement as well in our cool
 // style for tickets"): the heading on the page's ground, then each challenge a ticket
@@ -83,23 +96,27 @@ function ChallengeListCard({ onStart = null }) {
               key={challenge.id}
               icon={FaFlagCheckered}
               number={index + 1}
+              mark={challenge.medal ? <ChallengeMedal medal={challenge.medal} where='stub' /> : null}
               data-challenge-row={challenge.status}
               className='stub-ticket-link'
             >
               <div className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-4'>
-                <h3 className='break-words text-xl font-bold leading-tight sm:text-2xl'>
-                  {/* The whole ticket opens it: the link's press area stretched over the ticket.
-                      Pointed at or focused, its challenge starts loading, so its page usually opens
-                      whole (19 Dec 2026) */}
-                  <Link
-                    to={challengePath(challenge.id)}
-                    onPointerEnter={() => preloadChallenge(challenge.id)}
-                    onFocus={() => preloadChallenge(challenge.id)}
-                    className='text-atlas-title underline-offset-4 after:absolute after:inset-0 after:rounded-[16px] hover:underline'
-                  >
-                    {challengeName(challenge.title)}
-                  </Link>
-                </h3>
+                <span className='grid grid-cols-[minmax(0,auto)_auto] items-center justify-start gap-3'>
+                  <h3 className='break-words text-xl font-bold leading-tight sm:text-2xl'>
+                    {/* The whole ticket opens it: the link's press area stretched over the ticket.
+                        Pointed at or focused, its challenge starts loading, so its page usually
+                        opens whole (19 Dec 2026) */}
+                    <Link
+                      to={challengePath(challenge.id)}
+                      onPointerEnter={() => preloadChallenge(challenge.id)}
+                      onFocus={() => preloadChallenge(challenge.id)}
+                      className='text-atlas-title underline-offset-4 after:absolute after:inset-0 after:rounded-[16px] hover:underline'
+                    >
+                      {challengeName(challenge.title)}
+                    </Link>
+                  </h3>
+                  {challenge.medal ? <ChallengeMedal medal={challenge.medal} where='title' /> : null}
+                </span>
                 <span className='grid justify-items-end gap-2'>
                 <span
                   data-challenge-status={challenge.status}
@@ -107,11 +124,6 @@ function ChallengeListCard({ onStart = null }) {
                 >
                   {STATUS_WORDS[challenge.status]}
                 </span>
-                {challenge.medal ? (
-                  <span data-challenge-medal={challenge.medal}>
-                    <Medal tier={challenge.medal.toLowerCase()} className='size-10' />
-                  </span>
-                ) : null}
                 {challenge.news ? (
                   <span className='rounded-full bg-atlas-gold px-2.5 py-0.5 text-2xs font-bold uppercase tracking-wider text-atlas-night' data-challenge-news-mark=''>
                     {listNewsWords(challenge.news)}

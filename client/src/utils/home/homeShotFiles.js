@@ -20,6 +20,10 @@ import worldAvif640 from '@/assets/home/features/world-640.avif';
 import worldWebp640 from '@/assets/home/features/world-640.webp';
 import worldAvif1200 from '@/assets/home/features/world-1200.avif';
 import worldWebp1200 from '@/assets/home/features/world-1200.webp';
+import celebrateAvif640 from '@/assets/home/features/celebrate-640.avif';
+import celebrateWebp640 from '@/assets/home/features/celebrate-640.webp';
+import celebrateAvif1200 from '@/assets/home/features/celebrate-1200.avif';
+import celebrateWebp1200 from '@/assets/home/features/celebrate-1200.webp';
 import tripAvif640 from '@/assets/home/features/trip-640.avif';
 import tripWebp640 from '@/assets/home/features/trip-640.webp';
 import tripAvif1200 from '@/assets/home/features/trip-1200.avif';
@@ -75,6 +79,7 @@ export const HOME_SHOT_FILES = Object.freeze({
   share: Object.freeze({ 640: [shareAvif640, shareWebp640], 1200: [shareAvif1200, shareWebp1200] }),
   slideshow: Object.freeze({ 640: [slideshowAvif640, slideshowWebp640], 1200: [slideshowAvif1200, slideshowWebp1200] }),
   world: Object.freeze({ 640: [worldAvif640, worldWebp640], 1200: [worldAvif1200, worldWebp1200] }),
+  celebrate: Object.freeze({ 640: [celebrateAvif640, celebrateWebp640], 1200: [celebrateAvif1200, celebrateWebp1200] }),
   trip: Object.freeze({ 640: [tripAvif640, tripWebp640], 1200: [tripAvif1200, tripWebp1200] }),
   bucket: Object.freeze({ 640: [bucketAvif640, bucketWebp640], 1200: [bucketAvif1200, bucketWebp1200] }),
   oneshots: Object.freeze({ 640: [oneshotsAvif640, oneshotsWebp640], 1200: [oneshotsAvif1200, oneshotsWebp1200] }),

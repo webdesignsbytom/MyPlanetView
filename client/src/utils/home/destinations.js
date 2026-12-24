@@ -1,8 +1,8 @@
-// The home page's destinations (the user's design, first drawn as a Next.js mock-up;
-// the home page since 29 Nov 2026): the places the turning globe shows on its cards. Each is a
-// country by its ISO 3166 numeric code (world-atlas's ids), a place there, a line about it, its
-// [longitude, latitude], its photo and the photo's credit (each asks for its author's name and
-// licence: shown under the photo when it's opened); three have a smaller copy for their card. The files' names are in src/assets/home/CREDITS.txt.
+// The home page's travel photos: twenty places, first the turning globe's cards (29 Nov to 24 Dec
+// 2026), now the hero lab's (dev only) and, three of them, the home page's top (HOME_HERO_PHOTOS).
+// Each is a country by its ISO 3166 numeric code (world-atlas's ids), a place there, a line about
+// it, its [longitude, latitude], its photo and the photo's credit (each asks for its author's name
+// and licence: the credits page shows them). The files' names are in src/assets/home/CREDITS.txt.
 import photo036 from '@/assets/home/036.jpg';
 import photo076 from '@/assets/home/076.jpg';
 import photo152 from '@/assets/home/152.jpg';
@@ -23,9 +23,6 @@ import photo804 from '@/assets/home/804.jpg';
 import photo818 from '@/assets/home/818.jpg';
 import photo840 from '@/assets/home/840.jpg';
 import photo882 from '@/assets/home/882.jpg';
-import card036 from '@/assets/home/036-card.webp';
-import card392 from '@/assets/home/392-card.webp';
-import card764 from '@/assets/home/764-card.webp';
 
 const PHOTOS = {
   '036': photo036,
@@ -50,7 +47,15 @@ const PHOTOS = {
   '882': photo882,
 };
 
-const CARD_PHOTOS = { '036': card036, '392': card392, '764': card764 };
+// The three on the home page's top (components/home/HomeHero.jsx; 24 Dec 2026, the user's pick from
+// the hero lab): Mount Fuji, Machu Picchu and Railay Beach, round your world map
+export const HOME_HERO_PHOTOS = Object.freeze(['392', '604', '764']);
+// The four in the row between the members' words and the questions (components/home/HomeTravelRow.jsx;
+// the same day, the user's wish: "a row of 4 images just like this from the challenges page"):
+// Cuernos del Paine, Hawa Mahal, Uluru and the Mamanuca Islands, none of them the top's
+export const HOME_ROW_PHOTOS = Object.freeze(['152', '356', '036', '242']);
+// Every one the home page shows, each credited on the credits page
+export const HOME_PAGE_PHOTOS = Object.freeze([...HOME_HERO_PHOTOS, ...HOME_ROW_PHOTOS]);
 
 // The licences the photos are under
 export const LICENCES = {
@@ -61,16 +66,6 @@ export const LICENCES = {
 };
 
 const COMMONS = 'https://commons.wikimedia.org/wiki/File:';
-
-// The globe's picture of the Earth (assets/home/earth-*.webp, utils/home/globeTexture.js): Solar System
-// Scope's Earth textures, put together and colour graded (assets/home/CREDITS.txt). Credited on the
-// credits page (utils/credits/creditSections.js), as the home page has no footer.
-export const GLOBE_CREDIT = Object.freeze({
-  author: 'Solar System Scope',
-  licence: 'CC BY 4.0',
-  licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
-  source: 'https://www.solarsystemscope.com/textures/',
-});
 
 // Each photo's author, licence and page (Wikimedia Commons; Apia's is on English Wikipedia)
 const CREDITS = {
@@ -132,7 +127,6 @@ export const HOME_PLACES = PLACES.map(([id, country, site, detail, lon, lat]) =>
     detail,
     point: [lon, lat],
     image: PHOTOS[id],
-    cardImage: CARD_PHOTOS[id] ?? null,
     credit: { author, licence, licenceUrl: LICENCES[licence], source },
   };
 });

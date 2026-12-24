@@ -15,7 +15,7 @@ import '@/styles/faq.css';
  * object, as some FAQs are on eager pages), how many questions in gold (`count`), the title in
  * gold capitals (`title`, its h2 `headingId`; `headingProps` for the FAQ page's focusable one) and
  * its line under it (`intro`), a gold rule below. Then the questions (`children`, FaqItems: the Q
- * and A stamps) and `footer` under them. The FAQ page, the home page, Pricing, the guides' index,
+ * and A stamps) and `footer` under them, centred on a phone (23 Dec 2026, the user's wish). The FAQ page, the home page, Pricing, the guides' index,
  * the print shop and the challenges page.
  */
 function FaqCard({ title, headingId, intro = null, count, icon = QUESTION_CIRCLE_ICON, headingProps = {}, footer = null, className = '', children, ...rest }) {
@@ -44,7 +44,11 @@ function FaqCard({ title, headingId, intro = null, count, icon = QUESTION_CIRCLE
       </header>
       <div className='grid min-w-0 content-start gap-5 px-4 py-6 sm:px-8'>
         <div className='grid gap-3'>{children}</div>
-        {footer}
+        {footer ? (
+          <div className='text-center sm:text-left' data-faq-card-footer=''>
+            {footer}
+          </div>
+        ) : null}
       </div>
     </section>
   );

@@ -49,10 +49,10 @@ describe('LandmarkCard', () => {
     expect(img.getAttribute('alt')).toBe('');
     expect(container.querySelector('source').getAttribute('srcset')).toBe('/p.avif');
     const [author, licence] = container.querySelectorAll('a');
-    expect(author.textContent).toBe('A. Photographer');
+    expect(author.textContent).toBe('A. Photographer (opens in a new tab)');
     expect(author.getAttribute('href')).toBe(PHOTO.source);
     expect(author.getAttribute('rel')).toBe('noopener noreferrer');
-    expect(licence.textContent).toBe('CC BY 4.0');
+    expect(licence.textContent).toBe('CC BY 4.0 (opens in a new tab)');
   });
 
   it('shows the licence unlinked when it has no address, and the landmark icon without a photo', () => {

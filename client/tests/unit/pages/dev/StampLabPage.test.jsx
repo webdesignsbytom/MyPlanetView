@@ -37,11 +37,68 @@ describe('StampLabPage (dev server only)', () => {
     }
   });
 
+  // 24 Dec 2026, the user's wish: "a new row with a copy of these stamps but making them look a
+  // little worn with little bits missing like a real stamp"; then "apply the stamp changes from the
+  // dev page site wide": the kinds worn on the site wear themselves, the others the page wears
+  it('prints the same stamps again worn after the clean row: the site’s own wear, or the page’s', () => {
+    renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
+    const order = [...document.querySelectorAll('[data-stamp-section]')].map((group) => group.dataset.stampSection);
+    expect(order.slice(0, 2)).toEqual(['one-of-each', 'one-of-each-worn']);
+    const names = (id) => [...tiles(id)].map((tile) => tile.querySelector('figcaption strong').textContent);
+    // All but the kinds always printed perfect (24 Dec 2026, the user's word: "they can always be
+    // perfect this type of stamp")
+    const perfect = ['Gold postmarks', 'Round rubber stamps'];
+    expect(names('one-of-each-worn')).toEqual(names('one-of-each').filter((name) => !perfect.includes(name)));
+    expect(names('one-of-each')).toEqual(expect.arrayContaining(perfect));
+    const byName = new Map([...tiles('one-of-each-worn')].map((tile) => [tile.querySelector('figcaption strong').textContent, tile]));
+    // Worn by themselves, as on the site
+    for (const name of ['Postmarks', 'Country stamps', 'Passport stamps']) {
+      expect(byName.get(name).querySelector('svg [data-stamp-wear]'), name).not.toBeNull();
+      expect(byName.get(name).querySelector('[data-stamp-worn]'), name).toBeNull();
+    }
+    // Worn by the page (not worn on the site): each its own filter, on the page, set on the drawing
+    const paged = ['Airport stamps', 'Site and notice stamps'].map((name) => byName.get(name).querySelector('[data-stamp-worn]'));
+    const filters = paged.map((drawing) => drawing.dataset.stampWorn);
+    expect(new Set(filters).size).toBe(filters.length);
+    for (const [i, drawing] of paged.entries()) {
+      expect(document.querySelector(`[data-worn-filters] filter#${filters[i]}`)).not.toBeNull();
+      expect(drawing.style.filter).toMatch(new RegExp(`^url\\("?#${filters[i]}"?\\)$`));
+      expect(drawing.querySelector('svg, img')).not.toBeNull();
+    }
+    // The clean row is never worn
+    expect(section('one-of-each').querySelector('[data-stamp-worn], [data-stamp-wear]')).toBeNull();
+  });
+
+  // 24 Dec 2026, the user's word: "with the damaged/worn effect, never effect the name of the
+  // places or the dates on the stamps"
+  it('never wears a place’s name or a date in the worn row', () => {
+    renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
+    const byName = new Map([...tiles('one-of-each-worn')].map((tile) => [tile.querySelector('figcaption strong').textContent, tile]));
+    const keptOutside = (name) => [...byName.get(name).querySelectorAll('[data-stamp-keep]')].filter((text) => !text.closest('[data-stamp-wear]')).map((text) => text.textContent);
+    // The site's own wear leaves them out of its worn part
+    expect(keptOutside('Country stamps')).toEqual(expect.arrayContaining(['PARIS', '07.07.2017']));
+    expect(keptOutside('Passport stamps')).toEqual(['FRANCE', '12 APR 2019']);
+    expect(byName.get('Country stamps').querySelector('[data-stamp-wear] [data-stamp-keep]')).toBeNull();
+    // The page's: the worn copy hides the marked words, an unworn copy shows only them, hidden from
+    // screen readers
+    const tile = byName.get('Airport stamps');
+    const worn = tile.querySelector('[data-stamp-worn]');
+    const words = tile.querySelector('[data-stamp-kept]');
+    expect(worn.className).toContain('[&_[data-stamp-keep]]:invisible');
+    expect(words.className).toContain('[&_*]:invisible');
+    expect(words.className).toContain('[&_[data-stamp-keep]]:visible');
+    expect(words.getAttribute('aria-hidden')).toBe('true');
+    expect(words.style.filter).toBe('');
+    const kept = (layer) => [...tile.querySelectorAll(`${layer} [data-stamp-keep]`)].map((text) => text.textContent);
+    expect(kept('[data-stamp-kept]')).toEqual(kept('[data-stamp-worn]'));
+    expect(kept('[data-stamp-kept]').slice(0, 2)).toEqual(['NRT', 'TOKYO']);
+  });
+
   it('groups the stamps by kind, each named with where it is used, with a button to each group', () => {
     renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
     const groups = [...document.querySelectorAll('[data-stamp-section]')]
       .map((group) => group.dataset.stampSection)
-      .filter((id) => id !== 'one-of-each');
+      .filter((id) => !id.startsWith('one-of-each'));
     expect(groups).toEqual([
       'postmarks',
       'gold-postmarks',
@@ -51,7 +108,7 @@ describe('StampLabPage (dev server only)', () => {
       'airport-stamps',
       'site-stamps',
     ]);
-    // Icons drawn round (the moments', the stamp loader's, close, menu, cookies) and the Wonders
+    // Icons drawn round (the moments', the stamp loader's, close, menu, cookies) and the scrapbook's
     // travel posters aren't stamps (22 Dec 2026, the user's word: "these are not stamps they are icons")
     expect(document.querySelector('[data-stamp-tile="Icon stamp"], [data-stamp-tile="Cookies"], [data-stamp-tile^="Postage stamp"]')).toBeNull();
     // A button for each group, in the same order
@@ -77,5 +134,69 @@ describe('StampLabPage (dev server only)', () => {
     for (const id of groups) document.getElementById(id).scrollIntoView = () => scrolled.push(id);
     fireEvent.click(buttons[3]);
     expect(scrolled).toEqual(['country-stamps']);
+  });
+
+  // 24 Dec 2026, the user's wishes: "apply the worn look to exactly these stamps on the dev page",
+  // with the pages' postmarks listed, all the country stamps and the passport stamps; then "apply
+  // the stamp changes from the dev page site wide": they wear themselves, as on the site
+  it('shows worn, in their groups, exactly the pages’ postmarks, the country stamps and the passport stamps', () => {
+    renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
+    const nameOf = (tile) => tile.querySelector('figcaption strong').textContent;
+    const worn = (id) => [...tiles(id)].filter((tile) => tile.querySelector('[data-stamp-wear]')).map(nameOf);
+    expect(worn('postmarks')).toEqual([
+      'MY PLANET · VIEW',
+      'TRAVEL · STORIES',
+      'ALL · ABOARD',
+      'WISH YOU · WERE HERE',
+      'BON · VOYAGE',
+      'AIR · MAIL',
+      'ONE DAY · SOMEDAY',
+      'RACE YOUR · FRIENDS',
+      'AROUND THE · WORLD',
+      'FIRST · PLACE',
+      'FINISH · LINE',
+      'WHERE · NEXT?',
+      'SAFE · TRAVELS',
+      'GUESS THE · COUNTRY',
+      'WHERE IN · THE WORLD?',
+      'NEW EVERY · DAY',
+      'SIX TRIES · TO GUESS',
+      'QUESTIONS · ANSWERED',
+      'TRAVEL · GUIDE',
+      'PASSPORT · CONTROL',
+      'DECEMBER · BEST TIME',
+      'DECEMBER · WORLDWIDE',
+      'BOARDING · PASS',
+      'TRAVEL · PLANS',
+      'SEE THE · WORLD',
+      'HEAD TO · HEAD',
+      'PHOTO · ALBUM',
+      'SENT WITH · LOVE',
+      'ONCE IN A · LIFETIME',
+    ]);
+    for (const id of ['country-stamps', 'passport-stamps']) expect(worn(id), id).toEqual([...tiles(id)].map(nameOf));
+    expect(worn('country-stamps')).toHaveLength(LOADING_STAMPS.length + 2);
+    for (const id of ['gold-postmarks', 'rubber-stamps', 'airport-stamps', 'site-stamps']) expect(worn(id), id).toEqual([]);
+    // Only the worn row's airport and site stamps are worn by the page
+    expect([...document.querySelectorAll('[data-stamp-worn]')].map((drawing) => drawing.closest('[data-stamp-section]').dataset.stampSection)).toEqual([
+      'one-of-each-worn',
+      'one-of-each-worn',
+    ]);
+    // Places' names and dates are never in the worn part
+    const kept = (id, name) =>
+      [...[...tiles(id)].find((tile) => nameOf(tile) === name).querySelectorAll('[data-stamp-keep]')]
+        .filter((text) => !text.closest('[data-stamp-wear]'))
+        .map((text) => text.textContent);
+    expect(kept('postmarks', 'DECEMBER · BEST TIME')).toEqual(['DECEMBER']);
+    expect(kept('postmarks', 'BON · VOYAGE')).toEqual([]);
+    expect(kept('passport-stamps', `Landmark stamp · ${STAMP_SHAPES[0]}`)).toEqual(['EIFFEL TOWER', '12 APR 2019']);
+    expect(kept('passport-stamps', 'Guide stamp')).toEqual(['PORTUGAL']);
+    // The entry stamps and the guide's with their laurel sprigs, the standard since 24 Dec 2026 ("make
+    // them the standard across the site")
+    for (const name of ['Entry stamp · visited', 'Entry stamp · lived', 'Guide stamp']) {
+      expect([...tiles('passport-stamps')].find((tile) => nameOf(tile) === name).querySelectorAll('[data-stamp-laurel]'), name).toHaveLength(2);
+    }
+    expect(kept('country-stamps', 'City stamp · LUANDA')).toEqual(expect.arrayContaining(['LUANDA']));
+    expect(document.querySelector('[data-stamp-wear] [data-stamp-keep]')).toBeNull();
   });
 });

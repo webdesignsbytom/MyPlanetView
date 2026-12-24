@@ -102,6 +102,15 @@ vi.mock('@/utils/map/preloadCountryLists', () => ({
 vi.mock('@/utils/sharing/sharingCache', () => ({ preloadSharing: vi.fn(() => Promise.resolve()) }));
 vi.mock('@/utils/shows/showsCache', () => ({ preloadPhotoShows: vi.fn(() => Promise.resolve()) }));
 vi.mock('@/hooks/useReferral', () => ({ preloadReferral: vi.fn(() => Promise.resolve()) }));
+// The rest of the loading screen's jobs, answered at once: unmocked they'd call the network, and how
+// long that takes to fail depends on the machine, so the loading screen lifted late (or not at all)
+vi.mock('@/hooks/usePhotoGroups', async (importOriginal) => ({ ...(await importOriginal()), preloadPhotoGroups: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/hooks/usePhotoTags', async (importOriginal) => ({ ...(await importOriginal()), preloadPhotoTags: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/utils/achievements/badgeStoryCache', async (importOriginal) => ({ ...(await importOriginal()), preloadBadgeStories: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/hooks/useBucketList', async (importOriginal) => ({ ...(await importOriginal()), preloadBucketList: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/utils/map/pinDetailCache', async (importOriginal) => ({ ...(await importOriginal()), preloadPinDetails: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/utils/flights/flightLogCache', async (importOriginal) => ({ ...(await importOriginal()), preloadFlightLog: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/utils/travelCopies/travelCopyCache', async (importOriginal) => ({ ...(await importOriginal()), preloadTravelCopies: vi.fn(() => Promise.resolve()) }));
 vi.mock('@/components/map/WorldMap', async () => {
   // It reads the page's One Shots context too, as a country's ticket does
   const { useOneShotsHere } = await vi.importActual('@/hooks/useOneShots');
@@ -535,6 +544,18 @@ describe('MapExperience', () => {
       expect(onChangeSetting).toHaveBeenCalledWith('newYearReviewShown', 2027);
       expect(sessionStorage.getItem(LOOK_BACK_SHOWN_KEY)).toBe('1');
       click('close YearRecapDialog');
+      expect(panel('YearRecapDialog')).toBeNull();
+    });
+
+    // 23 Dec 2026, the user's wish: "a button like share my map url" on the year's share slide
+    it('the year’s “Share my map’s link” closes it and opens the map’s own sharing', async () => {
+      on(new Date(2027, 0, 6, 10));
+      seenDialogs();
+      const { panel } = open();
+      await waitFor(() => expect(panel('YearRecapDialog')).not.toBeNull());
+      expect(panel('ShareDialog')).toBeNull();
+      act(() => panelProps.YearRecapDialog.onShareLink());
+      await waitFor(() => expect(panel('ShareDialog')).not.toBeNull());
       expect(panel('YearRecapDialog')).toBeNull();
     });
 

@@ -27,7 +27,7 @@ describe('SocialMediaPin', () => {
   it('falls back to the service’s name for both', () => {
     const { container } = render(<ul><SocialMediaPin {...INSTAGRAM} /></ul>);
     const link = container.querySelector('a');
-    expect(link.getAttribute('aria-label')).toBe('Open Instagram');
+    expect(link.getAttribute('aria-label')).toBe('Open Instagram (opens in a new tab)');
     expect(link.getAttribute('title')).toBe('Instagram');
   });
 });

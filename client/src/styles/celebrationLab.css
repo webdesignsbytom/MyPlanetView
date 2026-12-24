@@ -1,0 +1,394 @@
+/* Dev only: the celebration lab's animations (pages/dev/CelebrationLabPage.jsx,
+   components/celebrationLab/LabCelebrations.jsx; 24 Dec 2026). Each runs only when the device
+   allows motion; with reduced motion everything stands where it ends up, and what only shows
+   while moving (the plane, the rings, the pencil, the confetti, the fireworks) stays hidden.
+   Colours come from the classes in the components. */
+
+.cl-plane,
+.cl-ring,
+.cl-pencil-sweep,
+.cl-confetti,
+.cl-rocket,
+.cl-firework {
+  opacity: 0;
+}
+
+/* The world map's land behind each frame, as the home page's top draws it (scripts/generate-home-world.mjs) */
+.cl-world-mask {
+  mask-position: center;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+.cl-world-land {
+  mask-image: url('../assets/home/world-land.svg');
+}
+
+/* A star in its place (today's stars' own, CelebrationStars) */
+.cl-star {
+  transform: translate(var(--star-x), var(--star-y)) rotate(var(--star-spin));
+}
+
+/* A line drawn as it goes: its path's pathLength is 1 */
+.cl-draw-edges path,
+.cl-trail-draw {
+  stroke-dasharray: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Shared: popping up, the stamp coming down, the pass coming in, each after its own delay */
+  .cl-pop {
+    animation: cl-pop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) var(--pop-delay, 0.15s) both;
+  }
+  /* Each star after its own --star-delay (the site's animate-star-burst reads it where its token
+     is set, so all of today's burst at once) */
+  .cl-star {
+    animation:
+      cl-star-burst 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) var(--star-delay, 0ms) both,
+      cl-star-twinkle 1.8s ease-in-out calc(var(--star-delay, 0ms) + 0.9s) infinite;
+  }
+  .cl-fade-in {
+    animation: cl-fade-in 0.6s ease-out var(--fade-delay, 0s) both;
+  }
+  .cl-slam {
+    animation: cl-slam 0.42s cubic-bezier(0.55, 0, 0.7, 1.35) var(--slam-delay, 0.75s) both;
+  }
+  .cl-pass-slide {
+    animation: cl-pass-slide 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) var(--pass-delay, 0.2s) both;
+  }
+  .cl-pass-rise {
+    animation: cl-pass-rise 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) var(--pass-delay, 0.2s) both;
+  }
+
+  /* 1 Touchdown: the plane flies round an arc (its group turns about the arc's middle), the
+     dashed trail drawn behind it, then shrinks onto the map; the country's colour spreads from
+     the middle, rings going out */
+  .cl-fly {
+    animation: cl-fly 1.6s cubic-bezier(0.45, 0, 0.4, 1) both;
+  }
+  .cl-trail-draw {
+    animation: cl-draw 1.6s cubic-bezier(0.45, 0, 0.4, 1) both;
+  }
+  .cl-plane {
+    animation: cl-plane 1.95s linear both;
+  }
+  .cl-flood {
+    animation: cl-flood 0.9s cubic-bezier(0.3, 0, 0.2, 1) var(--flood-delay, 1.55s) both;
+  }
+  .cl-ring {
+    animation: cl-ring 1.1s ease-out var(--ring-delay, 1.55s) both;
+  }
+
+  /* 2 Coloured in: the edge drawn, the colour swept in behind a scribbling pencil, confetti */
+  .cl-draw-edges path {
+    animation: cl-draw 1.2s ease-in-out 0.2s both;
+  }
+  .cl-colour-in {
+    animation: cl-colour-in 1.1s ease-in-out 1.25s both;
+  }
+  .cl-pencil-sweep {
+    animation: cl-pencil-sweep 1.1s ease-in-out 1.25s both;
+  }
+  .cl-pencil {
+    animation: cl-scribble 0.13s ease-in-out infinite alternate;
+  }
+  .cl-confetti {
+    animation: cl-confetti var(--c-dur, 3s) cubic-bezier(0.25, 0.4, 0.5, 1) var(--c-delay, 0s) both;
+  }
+  .cl-flutter {
+    animation: cl-flutter var(--c-flutter, 0.5s) ease-in-out 16 alternate;
+  }
+
+  /* 5 Stamped in: the book jolts as each stamp comes down */
+  .cl-jolt {
+    animation: cl-jolt 1.7s linear 0.4s both;
+  }
+
+  /* 6 Fireworks: each goes up and bursts, again and again; the country floats */
+  .cl-rocket {
+    animation: cl-rocket 3.2s ease-out var(--fw-delay, 0s) infinite both;
+  }
+  .cl-firework {
+    animation: cl-firework 3.2s linear var(--fw-delay, 0s) infinite both;
+  }
+  .cl-float {
+    animation: cl-float 2.6s ease-in-out 1s infinite alternate;
+  }
+}
+
+@keyframes cl-pop {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-0.5rem) scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cl-star-burst {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.2) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translate(var(--star-x), var(--star-y)) scale(1) rotate(var(--star-spin));
+  }
+}
+
+@keyframes cl-star-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes cl-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cl-slam {
+  from {
+    opacity: 0;
+    transform: scale(2.4) rotate(-14deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cl-pass-slide {
+  from {
+    opacity: 0;
+    transform: translateX(3rem) rotate(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cl-pass-rise {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cl-fly {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(30deg);
+  }
+}
+
+@keyframes cl-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cl-plane {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  8% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes cl-flood {
+  from {
+    clip-path: circle(0% at 50% 50%);
+  }
+  to {
+    clip-path: circle(75% at 50% 50%);
+  }
+}
+
+@keyframes cl-ring {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  4% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+@keyframes cl-colour-in {
+  from {
+    clip-path: polygon(0 0, 0% 0, -15% 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 115% 0, 100% 100%, 0 100%);
+  }
+}
+
+@keyframes cl-pencil-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%);
+  }
+  10% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(50%);
+  }
+}
+
+@keyframes cl-scribble {
+  from {
+    transform: translateY(-2.2rem);
+  }
+  to {
+    transform: translateY(2.2rem);
+  }
+}
+
+@keyframes cl-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--c-drift, 0rem), var(--cl-fall, 46rem)) rotate(var(--c-spin, 360deg));
+  }
+}
+
+@keyframes cl-flutter {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(80deg);
+  }
+}
+
+/* The stamps land at 0.92 s, 1.42 s and 1.92 s */
+@keyframes cl-jolt {
+  0%,
+  29% {
+    transform: none;
+  }
+  31% {
+    transform: translateY(3px) scale(0.985);
+  }
+  37%,
+  58% {
+    transform: none;
+  }
+  60.5% {
+    transform: translateY(3px) scale(0.985);
+  }
+  66%,
+  88% {
+    transform: none;
+  }
+  90% {
+    transform: translateY(3px) scale(0.985);
+  }
+  96%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes cl-rocket {
+  0% {
+    opacity: 0;
+    transform: translateY(9rem);
+  }
+  2% {
+    opacity: 1;
+  }
+  16% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  17%,
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cl-firework {
+  0%,
+  16% {
+    opacity: 0;
+    transform: scale(0.1);
+    animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1);
+  }
+  18% {
+    opacity: 1;
+  }
+  42% {
+    opacity: 0.9;
+  }
+  56% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes cl-float {
+  from {
+    transform: translateY(0) rotate(0deg);
+  }
+  to {
+    transform: translateY(-0.45rem) rotate(-1deg);
+  }
+}

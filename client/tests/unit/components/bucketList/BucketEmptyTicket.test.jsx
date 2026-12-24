@@ -47,7 +47,10 @@ describe('BucketEmptyTicket', () => {
     const { container } = render(<BucketEmptyTicket onAdd={onAdd} />);
     expect(container.textContent).toContain('Your first adventure goes here');
     expect(container.textContent).toContain('Nothing on the list yet. Add something you’d love to do one day and it lands on this ticket.');
-    const button = screen.getByRole('button', { name: 'Create your first adventure' });
+    // "Create", then a hidden " your first adventure": a browser reads the space; the tests' name library
+    // drops it under jsdom 31 (a span is inline there, and it trims an inline element's words), so the
+    // name is matched either way and the two parts are checked word for word below
+    const button = screen.getByRole('button', { name: /^Create ?your first adventure$/ });
     expect(button.querySelector('.sr-only').textContent).toBe(' your first adventure');
     expect(button.textContent.replace(' your first adventure', '')).toBe('Create');
     fireEvent.click(button);

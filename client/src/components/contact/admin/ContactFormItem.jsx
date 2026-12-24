@@ -4,6 +4,7 @@ import { getSignedViewUrl } from '@/utils/media/getSignedViewUrl';
 // Components
 import AppAnchor from '@/components/common/AppAnchor';
 import { ADMIN_ROW, ADMIN_RULE, ADMIN_SMALL } from '@/utils/layout/adminStyles';
+import NewTabHint from '@/components/common/NewTabHint';
 
 // The admin pages' gold labels
 const LABEL = 'text-atlas-gold-muted';
@@ -84,6 +85,7 @@ function ContactFormItem({ form, handleDelete }) {
                   loading='lazy'
                   className='max-h-48 rounded border border-atlas-gold-muted/60'
                 />
+                <NewTabHint />
               </AppAnchor>
             ) : imageError ? (
               <span className='text-sm text-status-critical'>

@@ -21,13 +21,13 @@ const NOTCH = 'absolute z-10 size-5 rounded-full border border-atlas-gold-muted 
  * the medal) coming down beside the `words` (the dialog's description) and the `buttons`.
  * `labelProps` marks the label (a One Shot's list). On a short phone held upright a little
  * tighter, and on a phone held sideways the facts are for screen readers alone, so the whole
- * ticket fits the screen's height.
+ * ticket fits the screen's height. `className` adds to the ticket's own (a landing's slide in).
  */
-function CelebrationPass({ label, labelProps = {}, kicker, heading, titleId, textId, words, facts = [], stamp = null, buttons, after = null, onClose }) {
+function CelebrationPass({ label, labelProps = {}, kicker, heading, titleId, textId, words, facts = [], stamp = null, buttons, after = null, onClose, className = '' }) {
   const spans = factSpans(facts);
   return (
     <div
-      className='ticket-edge relative grid max-h-full w-full grid-rows-[minmax(0,1fr)] overflow-hidden rounded-xl bg-paper-cream text-colour4 shadow-paper outline-1 outline-offset-[-8px] outline-dashed outline-atlas-gold-muted/70'
+      className={`ticket-edge relative grid max-h-full w-full grid-rows-[minmax(0,1fr)] overflow-hidden rounded-xl bg-paper-cream text-colour4 shadow-paper outline-1 outline-offset-[-8px] outline-dashed outline-atlas-gold-muted/70 ${className}`}
       data-celebration-ticket=''
     >
       {/* Never scrolls (25 Nov 2026, the user's wish: "there should be no scrollbars on any of

@@ -25,16 +25,16 @@ const mapsOf = (userId) =>
 describe("the seed's special accounts", () => {
   it('gives Chloe First Class for life on her solo, couple’s and family maps, with a new password', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    const logins = await seedSpecialAccounts(SPECIAL_ACCOUNTS.filter((a) => a.email === 'chloe@chloe.com'));
+    const logins = await seedSpecialAccounts(SPECIAL_ACCOUNTS.filter((a) => a.email === 'chloe@myplanetview.me'));
     printSpecialLogins(logins);
     const printed = log.mock.calls.flat().map(String);
     log.mockRestore();
     // Tracked first, so a failed check below still cleans the account up
-    const user = await prisma.user.findUniqueOrThrow({ where: { email: 'chloe@chloe.com' } });
+    const user = await prisma.user.findUniqueOrThrow({ where: { email: 'chloe@myplanetview.me' } });
     trackUser(user.id);
 
     const [{ email, password }] = logins;
-    expect(email).toBe('chloe@chloe.com');
+    expect(email).toBe('chloe@myplanetview.me');
     // Printed, as nothing else keeps it
     expect(printed.filter((line) => line.includes(password))).toHaveLength(2);
     expect(user).toMatchObject({ name: 'Chloe', emailVerified: true, role: 'USER' });
@@ -77,9 +77,9 @@ describe("the seed's special accounts", () => {
 
   it('gives Sam the same on a solo and a couple’s map, and a family map made later is First Class too', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    const [login] = await seedSpecialAccounts(SPECIAL_ACCOUNTS.filter((a) => a.email === 'sam@sam.com'));
+    const [login] = await seedSpecialAccounts(SPECIAL_ACCOUNTS.filter((a) => a.email === 'sam@myplanetview.me'));
     log.mockRestore();
-    const user = await prisma.user.findUniqueOrThrow({ where: { email: 'sam@sam.com' } });
+    const user = await prisma.user.findUniqueOrThrow({ where: { email: 'sam@myplanetview.me' } });
     trackUser(user.id);
 
     const maps = await mapsOf(user.id);
@@ -88,7 +88,7 @@ describe("the seed's special accounts", () => {
       ["Sam & Alex's travels", 'COUPLE', [['Sam', user.id], ['Alex', null]]],
     ]);
 
-    const agent = await signIn('sam@sam.com', login.password);
+    const agent = await signIn('sam@myplanetview.me', login.password);
     for (const map of maps) {
       expect(data(await agent.get(`/api/maps/${map.id}`)).map).toMatchObject({ plan: { id: 'PREMIUM' }, tier: 'PLAN' });
     }

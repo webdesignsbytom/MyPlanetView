@@ -1,9 +1,10 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 // Icons
 import { FaPen, FaTrashAlt } from 'react-icons/fa';
-import { FiArrowDown, FiArrowUp, FiCalendar } from 'react-icons/fi';
+import { FiCalendar } from 'react-icons/fi';
 // Components
 import TripStopFormCard from './TripStopFormCard';
+import PlaneArrow from '@/components/common/PlaneArrow';
 import MapIconButton from '@/components/map/MapIconButton';
 // Utils
 import { countryName } from '@/utils/map/countries';
@@ -114,10 +115,10 @@ function TripStopItem({ stop, index, count, canEdit, busy, onMove, onSave, onRem
   const buttons = canEdit ? (
     <div ref={movesRef} className={`grid grid-flow-col justify-end gap-1.5 ${planner ? 'col-span-2 sm:col-span-1' : ''}`} data-stop-actions=''>
       <MapIconButton quiet small label={`Move ${label} up`} onClick={(e) => move(-1, e)} disabled={index === 0} data-stop-move='up'>
-        <FiArrowUp aria-hidden='true' />
+        <PlaneArrow way='up' className='size-[1.1em]' />
       </MapIconButton>
       <MapIconButton quiet small label={`Move ${label} down`} onClick={(e) => move(1, e)} disabled={index === count - 1} data-stop-move='down'>
-        <FiArrowDown aria-hidden='true' />
+        <PlaneArrow way='down' className='size-[1.1em]' />
       </MapIconButton>
       {editing ? null : (
         <>

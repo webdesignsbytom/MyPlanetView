@@ -134,15 +134,19 @@ export const STAR_INKS = ['text-poster-gold-light', 'text-poster-cream', 'text-p
  * (ms) and ink, worked out from `seed` (never Math.random, so the same place bursts the same
  * way). `x` and `y` are where each one ends up from the middle.
  */
-export function burstStars(seed, count = 18) {
+// A little generator (xorshift) from `seed`, so each star's or paper's numbers differ
+function seededRandom(seed) {
   let state = hashOf(seed) || 1;
-  // A little generator (xorshift), so each star's numbers differ
-  const next = () => {
+  return () => {
     state ^= state << 13;
     state ^= state >>> 17;
     state ^= state << 5;
     return (state >>> 0) / 4294967296;
   };
+}
+
+export function burstStars(seed, count = 18) {
+  const next = seededRandom(seed);
   return Array.from({ length: count }, (_, index) => {
     const angle = ((index + next() * 0.6 - 0.3) / count) * Math.PI * 2;
     const distance = 7 + next() * 7;
@@ -157,3 +161,47 @@ export function burstStars(seed, count = 18) {
     };
   });
 }
+
+// The confetti's papers, in turn: the site's gold and cream, and the map's own colours
+export const CONFETTI_INKS = ['bg-poster-gold-light', 'bg-atlas-gold', 'bg-poster-cream', 'bg-map-visit-1', 'bg-map-visit-3', 'bg-map-visit-5', 'bg-map-visit-6'];
+
+/**
+ * The confetti falling over the screen as the plane lands (24 Dec 2026, the user's pick from the
+ * celebration lab): `count` papers, each from its own place along the top (`left`, per cent),
+ * after its own `delay` (ms), falling for `duration` (ms), drifting sideways `drift` (rem) and
+ * turning `spin` (degrees) as it goes, fluttering every `flutter` (ms); `width` (rem), a round
+ * one or a strip, and its ink. Worked out from `seed`, never Math.random.
+ */
+export function confettiPieces(seed, count = 90) {
+  const next = seededRandom(`confetti-${seed}`);
+  return Array.from({ length: count }, (_, id) => ({
+    id,
+    left: Math.round(next() * 1000) / 10,
+    delay: Math.round(next() * 1400),
+    duration: Math.round(2600 + next() * 1800),
+    drift: Math.round((next() * 2 - 1) * 60) / 10,
+    spin: Math.round((next() * 2 - 1) * 720),
+    flutter: Math.round(380 + next() * 420),
+    width: Math.round((0.6 + next() * 0.5) * 100) / 100,
+    round: next() < 0.25,
+    ink: CONFETTI_INKS[id % CONFETTI_INKS.length],
+  }));
+}
+
+/**
+ * When each part of a celebration comes in, in seconds from when it opens (24 Dec 2026: the
+ * landing, the user's pick from the celebration lab, for a country and a landmark; then "the
+ * last 3. obviously they dont all need the plane landing, but we want the same basic style").
+ * Each opens with its own move, the picture first: the plane landing (`picture`: when it lands),
+ * a One Shot's camera flash and its print dropping in, a bucket list tick drawn over its picture,
+ * a place completed filling with gold to the top. Then the rings go out from it (`rings`), the
+ * confetti falls (`confetti`), the stars burst (`stars`), and last the stamp, or the medal,
+ * comes down on the pass (`stamp`). styles/celebration.css draws each move.
+ */
+export const CELEBRATION_TIMING = Object.freeze({
+  country: Object.freeze({ picture: 1.6, rings: 1.55, confetti: 1.6, stars: 1.65, stamp: 2.5 }),
+  landmark: Object.freeze({ picture: 1.6, rings: 1.55, confetti: 1.6, stars: 1.65, stamp: 2.5 }),
+  oneShot: Object.freeze({ picture: 0.85, rings: 0.85, confetti: 0.9, stars: 0.95, stamp: 2 }),
+  bucket: Object.freeze({ picture: 1.35, rings: 1.35, confetti: 1.4, stars: 1.45, stamp: 2.2 }),
+  complete: Object.freeze({ picture: 1.35, rings: 1.35, confetti: 1.4, stars: 1.45, stamp: 2.3 }),
+});

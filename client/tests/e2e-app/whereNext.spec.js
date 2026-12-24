@@ -38,7 +38,9 @@ test('links this month’s and next month’s ideas at its foot, each name insid
   const months = panel.getByRole('navigation', { name: 'Where to go, month by month' });
   await expect(months.getByText('Where else to go in December and January:')).toBeVisible();
   const links = months.getByRole('link');
-  await expect(links).toHaveText(['December', 'January']);
+  // Three letters on the pills, each link named with the whole month (24 Dec 2026, the user's wish)
+  await expect(links).toHaveText(['Dec', 'Jan']);
+  await expect(links.first()).toHaveAttribute('aria-label', 'December');
   await expect(links.nth(0)).toHaveAttribute('href', '/where-to-go/december');
   await expect(links.nth(1)).toHaveAttribute('href', '/where-to-go/january');
   for (const link of await links.all()) {

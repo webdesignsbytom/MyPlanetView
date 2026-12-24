@@ -43,7 +43,8 @@ function stopDays(trip) {
  * The trip's moments by day: `[{ key, title, where, moments }]`, the days in order, then the
  * moments not dated to a day ("Other moments": a month, a year or no date). A day inside the
  * trip is "Day N · <date>" (its start date is day 1); one outside it just its date. `where`
- * names the stops the trip was at that day ("Rome → Florence" on a day of travel), or null.
+ * names the stops the trip was at that day, in order (['Rome', 'Florence'] on a day of travel,
+ * drawn with the plane arrow between them), or null.
  * A trip with no start date isn't laid out by day: null.
  */
 export function tripMomentDays(trip, moments) {
@@ -67,7 +68,7 @@ export function tripMomentDays(trip, moments) {
       return {
         key: ymd,
         title: inTrip ? `Day ${day - start + 1} · ${dayWords(ymd)}` : dayWords(ymd),
-        where: where.length ? where.join(' → ') : null,
+        where: where.length ? where : null,
         moments: list,
       };
     });

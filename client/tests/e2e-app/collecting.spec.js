@@ -110,7 +110,7 @@ test('every landmark on a ticket opens its own card: about it, its model or its 
   // we not have a little infomation about the place instead of just saying read on wikipedia")
   const words = machu.locator('[data-landmark-words]');
   await expect(words).toContainText('Machu Picchu is a 15th-century Inca citadel');
-  await expect(words).toContainText('Text from Wikipedia’s article Machu Picchu, CC BY-SA 4.0');
+  await expect(words).toContainText('Text from Wikipedia’s article Machu Picchu (opens in a new tab), CC BY-SA 4.0 (opens in a new tab)');
   await expect(machu.locator('[data-landmark-fact="Where"]')).toContainText('Peru');
   await expect(machu.getByRole('link', { name: /^Read more on Wikipedia/ })).toBeVisible();
   await expect(machu.getByRole('checkbox', { name: 'Been to Machu Picchu' })).not.toBeChecked();

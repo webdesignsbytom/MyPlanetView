@@ -235,7 +235,7 @@ export const LANDMARKS = [
   { countryCode: 'VI', name: 'Trunk Bay', category: 'natural', latitude: 18.3525, longitude: -64.76972, matchRadiusM: 1000, wikidataId: 'Q4573739' },
   { countryCode: 'YT', name: 'Mont Choungui', category: 'mountain', latitude: -12.95694, longitude: 45.13389, matchRadiusM: 3000, wikidataId: 'Q3321752' },
   // Added 23 Nov 2026: 10 famous places the data lacked, for their country maps' 3D models
-  // (images/src/models/NEXT-MODELS.md). Points and items from Wikidata that day. Santorini's
+  // (images/src/models-hq/NEXT-MODELS.md). Points and items from Wikidata that day. Santorini's
   // point is the island's middle, so 12 km reaches Oia and Akrotiri; the Matterhorn's 10 km
   // reaches Zermatt, where most of its photos are taken; Torres del Paine's is the park's.
   { countryCode: 'AE', name: 'Sheikh Zayed Grand Mosque', category: 'building', latitude: 24.412, longitude: 54.474, matchRadiusM: 600, wikidataId: 'Q695604' },

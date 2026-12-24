@@ -30,9 +30,11 @@ import {
   DEV_SELECT_LAB_PAGE_URL,
   DEV_DESIGN_LAB_PAGE_URL,
   DEV_HERO_LAB_PAGE_URL,
-  DEV_HOME_DRAFT_PAGE_URL,
+  DEV_CELEBRATION_LAB_PAGE_URL,
   DEV_SHARE_CARD_LAB_PAGE_URL,
+  DEV_PICTURE_LAB_PAGE_URL,
   DEV_STAMP_LAB_PAGE_URL,
+  DEV_SCRAPBOOK_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
@@ -47,7 +49,7 @@ import {
   MAP_PAGE_URL,
   PASSPORT_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
-  WONDERS_PAGE_URL,
+  SCRAPBOOK_PAGE_URL,
   TRIPS_PAGE_URL,
   WELCOME_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
@@ -55,7 +57,7 @@ import {
   MAP_PASSPORT_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
   MAP_BUCKET_LIST_PAGE_URL,
-  MAP_WONDERS_PAGE_URL,
+  MAP_SCRAPBOOK_PAGE_URL,
   MAP_TRIPS_PAGE_URL,
   TRIP_PAGE_URL,
   SHARED_PAGE_URL,
@@ -157,17 +159,19 @@ export const CreditsPage = lazyPage(() => import('@/pages/credits/CreditsPage'))
 export const PassportPage = lazyPage(() => import('@/pages/passport/PassportPage'));
 // A map's bucket list, written and changed (/maps/:mapId/bucket-list, and your own at /bucket-list)
 export const BucketListPage = lazyPage(() => import('@/pages/bucketList/BucketListPage'));
-// The wonders seen on a map (/maps/:mapId/wonders, and your own at /wonders)
-export const WondersPage = lazyPage(() => import('@/pages/wonders/WondersPage'));
+// The scrapbook of the landmarks seen on a map (/maps/:mapId/scrapbook, and your own at /scrapbook)
+export const ScrapbookPage = lazyPage(() => import('@/pages/scrapbook/ScrapbookPage'));
 // Every trip on a map (/maps/:mapId/trips, and your own at /trips)
 export const MapTripsPage = lazyPage(() => import('@/pages/trips/MapTripsPage'));
 // Dev server only: null in production builds, so the page isn't bundled
 export const SelectLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/SelectLabPage')) : null;
 export const DesignLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/DesignLabPage')) : null;
 export const HeroLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/HeroLabPage')) : null;
-export const HomeDraftPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/HomeDraftPage')) : null;
+export const CelebrationLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/CelebrationLabPage')) : null;
 export const ShareCardLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/ShareCardLabPage')) : null;
+export const PictureLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/PictureLabPage')) : null;
 export const StampLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/StampLabPage')) : null;
+export const ScrapbookLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/ScrapbookLabPage')) : null;
 export const MapErrorDraftPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/MapErrorDraftPage')) : null;
 export const ButtonColourLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/ButtonColourLabPage')) : null;
 
@@ -238,16 +242,18 @@ const PAGES_BY_PATH = {
   [MAP_PAGE_URL]: MapPage,
   [PASSPORT_PAGE_URL]: PassportPage,
   [BUCKET_LIST_PAGE_URL]: BucketListPage,
-  [WONDERS_PAGE_URL]: WondersPage,
+  [SCRAPBOOK_PAGE_URL]: ScrapbookPage,
   [TRIPS_PAGE_URL]: MapTripsPage,
   [WELCOME_PAGE_URL]: WelcomePage,
   [UNSUBSCRIBE_PAGE_URL]: UnsubscribePage,
   ...(SelectLabPage ? { [DEV_SELECT_LAB_PAGE_URL]: SelectLabPage } : {}),
   ...(DesignLabPage ? { [DEV_DESIGN_LAB_PAGE_URL]: DesignLabPage } : {}),
   ...(HeroLabPage ? { [DEV_HERO_LAB_PAGE_URL]: HeroLabPage } : {}),
-  ...(HomeDraftPage ? { [DEV_HOME_DRAFT_PAGE_URL]: HomeDraftPage } : {}),
+  ...(CelebrationLabPage ? { [DEV_CELEBRATION_LAB_PAGE_URL]: CelebrationLabPage } : {}),
   ...(ShareCardLabPage ? { [DEV_SHARE_CARD_LAB_PAGE_URL]: ShareCardLabPage } : {}),
+  ...(PictureLabPage ? { [DEV_PICTURE_LAB_PAGE_URL]: PictureLabPage } : {}),
   ...(StampLabPage ? { [DEV_STAMP_LAB_PAGE_URL]: StampLabPage } : {}),
+  ...(ScrapbookLabPage ? { [DEV_SCRAPBOOK_LAB_PAGE_URL]: ScrapbookLabPage } : {}),
   ...(ButtonColourLabPage ? { [DEV_BUTTON_COLOUR_LAB_PAGE_URL]: ButtonColourLabPage } : {}),
   ...(MapErrorDraftPage
     ? {
@@ -277,7 +283,7 @@ const PAGES_BY_PATTERN = [
   [MAP_PASSPORT_PAGE_URL, PassportPage],
   [SHARED_PASSPORT_PAGE_URL, PassportPage],
   [MAP_BUCKET_LIST_PAGE_URL, BucketListPage],
-  [MAP_WONDERS_PAGE_URL, WondersPage],
+  [MAP_SCRAPBOOK_PAGE_URL, ScrapbookPage],
   [MAP_TRIPS_PAGE_URL, MapTripsPage],
   [TRIP_PAGE_URL, TripPage],
   [SHARED_PAGE_URL, SharedPage],

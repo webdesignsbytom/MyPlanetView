@@ -10,12 +10,14 @@ import { adFreeStamps } from '@/utils/data/pricingData';
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { STAMP_SHAPES, stampLook } from '@/utils/passport/passportBook';
+import { WORN_SEEDS } from '@/utils/passport/wornInk';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import CountryStamp from '@/components/common/CountryStamp';
 import { LOADING_STAMPS } from '@/components/common/passportStampArt';
 import Postmark from '@/components/common/Postmark';
 import RubberStamp from '@/components/common/RubberStamp';
+import { WornFilter } from '@/components/common/WornInk';
 import SavedStamp from '@/components/common/SavedStamp';
 import PrivateStamp from '@/components/about/PrivateStamp';
 import GuideStamp from '@/components/countries/CountryStamp';
@@ -38,11 +40,11 @@ import PlanStamp from '@/components/plans/PlanStamp';
 import { AdFreeStamp, ExtraMapsStamp, GiftStamp } from '@/components/pricing/PricingStamps';
 import SiteStamp from '@/components/site/SiteStamp';
 import VsModeStamp from '@/components/vs/VsModeStamp';
-import WondersPostmark from '@/components/wonders/art/Postmark';
+import ScrapbookPostmark from '@/components/scrapbook/art/Postmark';
 // Styles: the stamps' inks and looks, which their pages load
 import '@/styles/prints.css';
 import '@/styles/countryGuide.css';
-import '@/styles/wonders.css';
+import '@/styles/scrapbook.css';
 
 // A postmark's ink, by the name each entry below gives it (styles/prints.css, the gold token, a
 // country guide's red)
@@ -95,8 +97,9 @@ const POSTMARKS = [
   { id: 'answered', top: 'QUESTIONS', bottom: 'ANSWERED', middle: 'compass', waves: 'left', ink: 'red', where: 'FAQ' },
   { id: 'guide', top: 'TRAVEL', bottom: 'GUIDE', middle: 'globe', waves: true, ink: 'red', where: 'FAQ' },
   { id: 'control', top: 'PASSPORT', bottom: 'CONTROL', middle: 'ship', waves: true, ink: 'green', where: 'FAQ; Passport (red, a globe, no lines)' },
-  { id: 'best-time', top: 'DECEMBER', bottom: 'BEST TIME', middle: 'compass', ink: 'green', where: 'Month pages (each its own month)' },
-  { id: 'worldwide', top: 'DECEMBER', bottom: 'WORLDWIDE', middle: 'globe', ink: 'guide', where: 'Month pages, by “Worldwide”' },
+  // The month is a date: kept whole when printed worn
+  { id: 'best-time', top: 'DECEMBER', bottom: 'BEST TIME', middle: 'compass', ink: 'green', keep: { top: 'date' }, where: 'Month pages (each its own month)' },
+  { id: 'worldwide', top: 'DECEMBER', bottom: 'WORLDWIDE', middle: 'globe', ink: 'guide', keep: { top: 'date' }, where: 'Month pages, by “Worldwide”' },
   { id: 'pass', top: 'BOARDING', bottom: 'PASS', ink: 'brown', where: 'Pricing (top)' },
   { id: 'plans', top: 'TRAVEL', bottom: 'PLANS', waves: true, ink: 'red', where: 'Pricing (top)' },
   { id: 'see', top: 'SEE THE', bottom: 'WORLD', middle: 'mountains', waves: true, ink: 'brown', where: 'Pricing (photo row)' },
@@ -104,9 +107,9 @@ const POSTMARKS = [
   { id: 'album', top: 'PHOTO', bottom: 'ALBUM', middle: 'globe', ink: 'red', where: 'Home' },
   { id: 'love', top: 'SENT WITH', bottom: 'LOVE', ink: 'blue', where: 'Home' },
   { id: 'lifetime', top: 'ONCE IN A', bottom: 'LIFETIME', middle: 'mountains', ink: 'green', where: 'Home' },
-  { id: 'welcome', top: 'WELCOME', bottom: 'ABOARD', ink: 'gold', ground: 'card', where: 'The welcome dialog' },
-  { id: 'end-plane', waves: 'left', ink: 'gold', ground: 'navy', where: 'Slideshow end card' },
-  { id: 'end-place', middle: 'mountains', waves: 'right', ink: 'gold', ground: 'navy', where: 'Slideshow end card (the landmark’s kind, else mountains)' },
+  { id: 'welcome', thinRing: true, top: 'WELCOME', bottom: 'ABOARD', ink: 'gold', ground: 'card', where: 'The welcome dialog' },
+  { id: 'end-plane', thinRing: true, waves: 'left', ink: 'gold', ground: 'navy', where: 'Slideshow end card' },
+  { id: 'end-place', thinRing: true, middle: 'mountains', waves: 'right', ink: 'gold', ground: 'navy', where: 'Slideshow end card (the landmark’s kind, else mountains)' },
 ];
 
 // A landmark stamp's id for each shape the passport draws (its shape comes from its id)
@@ -137,9 +140,26 @@ const SECTIONS = [
 
 const goToSection = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
+// The worn print for the stamps not worn on the site (the airport and the site stamps), tried in
+// the worn row: the site's worn look (components/common/WornInk.jsx) over the tile's drawing, in
+// its pixels, each tile its own seed
+const wornId = (i) => `stamp-worn-${WORN_SEEDS[i % WORN_SEEDS.length]}`;
+
+function WornInkFilters() {
+  return (
+    <svg aria-hidden='true' focusable='false' width='0' height='0' className='absolute' data-worn-filters=''>
+      <defs>
+        {WORN_SEEDS.map((seed) => (
+          <WornFilter key={seed} id={`stamp-worn-${seed}`} seed={seed} />
+        ))}
+      </defs>
+    </svg>
+  );
+}
+
 /**
  * One stamp: drawn on a tile of the ground it sits on (TILE_GROUNDS), its name under it and where
- * the site uses it. `poster` puts the
+ * the site uses it. `worn` names a WornInkFilters filter to print it worn. `poster` puts the
  * tile in the poster look, as the passport and the map's loading screen draw theirs.
  */
 // The ground under each stamp, as the site has it (the page is in the atlas look, so each is seen
@@ -153,12 +173,40 @@ const TILE_GROUNDS = {
   poster: 'bg-paper-cream text-atlas-night',
 };
 
-function StampTile({ name, where, ground = 'page', poster = false, wide = false, children }) {
+// The drawing's box in a tile, a stamp's picture or drawing in its middle
+const DRAWING = 'grid w-full place-items-center [&>img]:max-h-36 [&>img]:object-contain [&>svg]:max-h-36';
+
+function StampTile({ name, where, ground = 'page', poster = false, wide = false, worn = null, draw = null, children }) {
   const tile = poster ? `poster-look rounded-lg border border-current/20 ${TILE_GROUNDS.poster}` : TILE_GROUNDS[ground];
+  const width = wide ? 'max-w-80' : 'max-w-56';
   return (
     <figure className={`m-0 grid content-start gap-2 ${wide ? 'sm:col-span-2' : ''}`} data-stamp-tile={name}>
       <div className={`relative grid min-h-40 place-items-center overflow-hidden p-4 ${tile}`} data-keep-navy={ground === 'navy' ? '' : undefined}>
-        <div className={`grid w-full place-items-center ${wide ? 'max-w-80' : 'max-w-56'} [&>img]:max-h-36 [&>img]:object-contain [&>svg]:max-h-36`}>{children}</div>
+        {worn ? (
+          // Printed worn, but never a bit missing from a place's name or a date (24 Dec 2026, the
+          // user's word: "with the damaged/worn effect, never effect the name of the places or the
+          // dates on the stamps"): the worn copy leaves out the words marked data-stamp-keep, and a
+          // second copy of the same stamp lays just those words over it, unworn. `draw(copy)` draws
+          // the stamp, its ids ending in `copy`, so the two copies' ids differ
+          <div className={`grid w-full ${width}`}>
+            <div
+              className={`${DRAWING} col-start-1 row-start-1 [&_[data-stamp-keep]]:invisible`}
+              style={{ filter: `url(#${worn})` }}
+              data-stamp-worn={worn}
+            >
+              {draw('')}
+            </div>
+            <div
+              aria-hidden='true'
+              className={`${DRAWING} col-start-1 row-start-1 [&_*]:invisible [&_[data-stamp-keep]]:visible [&_[data-stamp-keep]_*]:visible`}
+              data-stamp-kept=''
+            >
+              {draw('-words')}
+            </div>
+          </div>
+        ) : (
+          <div className={`${DRAWING} ${width}`}>{draw ? draw('') : children}</div>
+        )}
       </div>
       <figcaption className='grid gap-0.5'>
         <strong className='leading-snug'>{name}</strong>
@@ -190,22 +238,43 @@ function Section({ id, title, note, children }) {
 const ONE_OF_EACH = {
   postmarks: {
     shows: 'Bon voyage (About, Home, the passport, a trip’s photo)',
-    draw: () => <Postmark id='lab-one-postmark' top='BON' bottom='VOYAGE' middle='ship' waves aria-hidden='true' className='postmark-green block h-auto w-full' />,
+    wornOnSite: true,
+    draw: (suffix = '', worn = false) => (
+      <Postmark id={`lab-one-postmark${suffix}`} top='BON' bottom='VOYAGE' middle='ship' waves worn={worn} aria-hidden='true' className='postmark-green block h-auto w-full' />
+    ),
   },
-  'gold-postmarks': { shows: 'First Class (Pricing’s tickets)', ground: 'card', draw: () => <PlanStamp planId='PREMIUM' /> },
-  'rubber-stamps': { shows: 'Passport office (Contact, the passport)', ground: 'card', draw: () => <PassportOfficeStamp /> },
+  'gold-postmarks': { shows: 'First Class (Pricing’s tickets)', ground: 'card', alwaysPerfect: true, draw: () => <PlanStamp planId='PREMIUM' /> },
+  'rubber-stamps': { shows: 'Passport office (Contact, the passport)', ground: 'card', alwaysPerfect: true, draw: () => <PassportOfficeStamp /> },
   'country-stamps': {
     shows: 'France (the map’s loading screen, the pages’ photos)',
-    draw: () => <CountryStamp id='lab-one-country' code='FR' className='block h-auto w-full' />,
+    wornOnSite: true,
+    draw: (suffix = '', worn = false) => <CountryStamp id={`lab-one-country${suffix}`} code='FR' worn={worn} className='block h-auto w-full' />,
   },
   'passport-stamps': {
     shows: 'Entry stamp, visited (the passport)',
     poster: true,
-    draw: () => <EntryStamp countryCode='FR' status='VISITED' enteredOn='2019-04-12' />,
+    wornOnSite: true,
+    draw: (_suffix, worn = false) => <EntryStamp countryCode='FR' status='VISITED' enteredOn='2019-04-12' worn={worn} />,
   },
   'airport-stamps': { shows: 'Tokyo (the flight log)', poster: true, draw: () => <AirportStamp airport={AIRPORTS[0].airport} firstFlownOn={AIRPORTS[0].day} /> },
   'site-stamps': { shows: 'Saved (forms, once saved)', ground: 'card', draw: () => <SavedStamp /> },
 };
+
+// A country stamp in the loading screen's cream ink is printed on the map's navy loading screen,
+// and all but vanishes on the cream paper: its tile is navy
+const inkGround = (stamp) => (stamp.loadingInk === 'cream' ? 'navy' : 'page');
+
+// The groups the one-of-each rows take a stamp from; the worn row leaves out the
+// kinds that are always printed perfect, the gold postmarks and the round rubber stamps (24 Dec
+// 2026, the user's word: "they can always be perfect this type of stamp")
+const SAMPLED_SECTIONS = SECTIONS.filter((section) => ONE_OF_EACH[section.id]);
+const WORN_SECTIONS = SAMPLED_SECTIONS.filter((section) => !ONE_OF_EACH[section.id].alwaysPerfect);
+
+// The kinds printed worn on the site (24 Dec 2026, the user's wishes: "apply the worn look to
+// exactly these stamps on the dev page", then "apply the stamp changes from the dev page site
+// wide"): the pages' postmarks (all but the thin-ringed ones), every country stamp and every
+// passport stamp, each wearing itself (components/common/WornInk.jsx), so their groups below show
+// them as the site does; the clean row asks for them clean (`worn` false)
 
 /**
  * Dev server only (22 Dec 2026, the user's wish: "a dev page with all the stamps we have anywhere
@@ -220,6 +289,7 @@ function StampLabPage() {
       <HelmetItem PageName={pageHelmet.pageName} desc={pageHelmet.desc} indexing={pageHelmet.indexing} canonicalPath={DEV_STAMP_LAB_PAGE_URL} />
       <div className='atlas-page atlas-paperwork grid min-h-svh'>
         <main id='main-content' tabIndex={-1} aria-labelledby='stamp-lab-heading' className='grid gap-12 p-6' data-stamp-lab=''>
+          <WornInkFilters />
           <div className='grid gap-2'>
             <h1 id='stamp-lab-heading' className='font-atlas text-3xl'>
               Stamps
@@ -235,7 +305,7 @@ function StampLabPage() {
           </nav>
 
           <Section id='one-of-each' title='One of each' note='A stamp from every group below, to review them side by side. The buttons above go to each whole group.'>
-            {SECTIONS.map((section) => {
+            {SAMPLED_SECTIONS.map((section) => {
               const sample = ONE_OF_EACH[section.id];
               return (
                 <StampTile key={section.id} name={section.name} where={sample.shows} ground={sample.ground} poster={sample.poster}>
@@ -245,23 +315,49 @@ function StampLabPage() {
             })}
           </Section>
 
+          <Section id='one-of-each-worn' title='One of each, worn' note='The same stamps printed worn, as a real rubber stamp is: as sharp as the clean ones, with a few little bits missing where the ink didn’t take.'>
+            {WORN_SECTIONS.map((section, i) => {
+              const sample = ONE_OF_EACH[section.id];
+              return (
+                <StampTile
+                  key={section.id}
+                  name={section.name}
+                  where={sample.shows}
+                  ground={sample.ground}
+                  poster={sample.poster}
+                  worn={sample.wornOnSite ? null : wornId(i)}
+                  draw={(copy) => sample.draw(`-worn${copy}`, true)}
+                />
+              );
+            })}
+          </Section>
+
+
           <Section
             id='postmarks'
             title='Postmarks'
             note='The round postmarks over the pages’ photos and cards (components/common/Postmark.jsx), each design once, and the other round postmarks.'
           >
             {POSTMARKS.map((mark) => (
-              <StampTile key={mark.id} name={[mark.top, mark.bottom].filter(Boolean).join(' · ') || 'No words'} where={mark.where} ground={mark.ground}>
-                <Postmark
-                  id={`lab-postmark-${mark.id}`}
-                  top={mark.top}
-                  bottom={mark.bottom}
-                  middle={mark.middle}
-                  waves={mark.waves}
-                  aria-hidden='true'
-                  className={`block h-auto w-full ${INKS[mark.ink]}`}
-                />
-              </StampTile>
+              <StampTile
+                key={mark.id}
+                name={[mark.top, mark.bottom].filter(Boolean).join(' · ') || 'No words'}
+                where={mark.where}
+                ground={mark.ground}
+                draw={() => (
+                  <Postmark
+                    id={`lab-postmark-${mark.id}`}
+                    top={mark.top}
+                    bottom={mark.bottom}
+                    middle={mark.middle}
+                    waves={mark.waves}
+                    thinRing={mark.thinRing}
+                    keep={mark.keep}
+                    aria-hidden='true'
+                    className={`block h-auto w-full ${INKS[mark.ink]}`}
+                  />
+                )}
+              />
             ))}
             <StampTile name='Travel bucket list' where='Bucket list (the user’s own picture, yellow ink)'>
               <img src={bucketPostmarkPicture} alt='' width={640} height={426} className='block h-auto w-full' />
@@ -272,8 +368,8 @@ function StampLabPage() {
             <StampTile name='Visit status' where='The map’s hover postcard' poster>
               <MapPostmark>Visited</MapPostmark>
             </StampTile>
-            <StampTile name='Wonders postmark' where='Wonders, a wonder’s page and the cover' poster>
-              <WondersPostmark place='France' day='12 Apr 2019' />
+            <StampTile name='Scrapbook postmark' where='The scrapbook, a landmark’s page and the cover' poster>
+              <ScrapbookPostmark place='France' day='12 Apr 2019' />
             </StampTile>
           </Section>
 
@@ -329,46 +425,73 @@ function StampLabPage() {
             note={`The map loading screen’s ${LOADING_STAMPS.length} country stamps (components/common/CountryStamp.jsx), each in its loading ink. Also on the pages’ photos: About, the bucket list, challenges, the country guides and their index, the FAQ, Pricing, the passport, the daily landmark, Vs mode, the month pages, the home page and a trip’s top.`}
           >
             {LOADING_STAMPS.map((stamp) => (
-              <StampTile key={stamp.code} name={countryName(stamp.code) || stamp.code} where={`${stamp.code} · ${stamp.loadingInk} ink`}>
-                <CountryStamp id={`lab-country-${stamp.code}`} code={stamp.code} className='block h-auto w-full' />
-              </StampTile>
+              <StampTile
+                key={stamp.code}
+                name={countryName(stamp.code) || stamp.code}
+                where={`${stamp.code} · ${stamp.loadingInk} ink`}
+                ground={inkGround(stamp)}
+                draw={() => <CountryStamp id={`lab-country-${stamp.code}`} code={stamp.code} className='block h-auto w-full' />}
+              />
             ))}
             {/* A country guide's two city stamps, the same kind, for every guide's country (here
                 Angola, which the loading screen has no stamp for) */}
             {cityStampsFor('AO').map((stamp, i) => (
-              <StampTile key={stamp.place} name={`City stamp · ${stamp.place}`} where='A country guide’s top (two cities of its country)'>
-                <CountryStamp id={`lab-city-${i}`} stamp={stamp} ink={i ? 'orange' : 'deep'} className='block h-auto w-full' />
-              </StampTile>
+              <StampTile
+                key={stamp.place}
+                name={`City stamp · ${stamp.place}`}
+                where='A country guide’s top (two cities of its country)'
+                draw={() => <CountryStamp id={`lab-city-${i}`} stamp={stamp} ink={i ? 'orange' : 'deep'} className='block h-auto w-full' />}
+              />
             ))}
           </Section>
 
           <Section id='passport-stamps' title='Passport stamps' note='The passport book’s stamps, in its poster look, and the country guides’ entry stamp.'>
-            <StampTile name='Entry stamp · visited' where='The passport, a country’s page' poster>
-              <EntryStamp countryCode='FR' status='VISITED' enteredOn='2019-04-12' />
-            </StampTile>
-            <StampTile name='Entry stamp · lived' where='The passport, a country’s page' poster>
-              <EntryStamp countryCode='JP' status='LIVED' enteredOn='2015-09-01' />
-            </StampTile>
-            <StampTile name='Guide stamp' where='A country guide, under “Overview”' wide>
-              <GuideStamp code='PT' lines={['Olá', 'Bem-vindo']} />
-            </StampTile>
+            <StampTile
+              name='Entry stamp · visited'
+              where='The passport, a country’s page'
+              poster
+              draw={() => <EntryStamp countryCode='FR' status='VISITED' enteredOn='2019-04-12' />}
+            />
+            <StampTile
+              name='Entry stamp · lived'
+              where='The passport, a country’s page'
+              poster
+              draw={() => <EntryStamp countryCode='JP' status='LIVED' enteredOn='2015-09-01' />}
+            />
+            <StampTile name='Guide stamp' where='A country guide, under “Overview”' wide draw={() => <GuideStamp code='PT' lines={['Olá', 'Bem-vindo']} />} />
             {STAMP_SHAPES.map((shape) => (
-              <StampTile key={shape} name={`Landmark stamp · ${shape}`} where='The passport, a landmark seen' poster>
-                <LandmarkStamp stamp={{ landmarkId: landmarkIdWithShape(shape), name: 'Eiffel Tower', stampedOn: '2019-04-12', isUnesco: false, photo: null }} countryCode='FR' />
-              </StampTile>
+              <StampTile
+                key={shape}
+                name={`Landmark stamp · ${shape}`}
+                where='The passport, a landmark seen'
+                poster
+                draw={() => (
+                  <LandmarkStamp stamp={{ landmarkId: landmarkIdWithShape(shape), name: 'Eiffel Tower', stampedOn: '2019-04-12', isUnesco: false, photo: null }} countryCode='FR' />
+                )}
+              />
             ))}
-            <StampTile name='Landmark stamp on its page' where='The passport, with its words' poster>
-              <ul className='m-0 grid list-none p-0'>
-                <PassportStamp stamp={{ landmarkId: 'lm-1', name: 'Colosseum', stampedOn: '2019-06-02', isUnesco: true, photoCount: 0, photoChosen: false, photo: null }} countryCode='IT' onOpenPhoto={nothing} />
-              </ul>
-            </StampTile>
-            <StampTile name='Stamp still to get' where='The passport, a landmark not seen yet' poster>
-              {/* Drawn small, beside the landmark's name in the passport's list of those still to get */}
-              <div className='grid grid-cols-[1.25rem_minmax(0,1fr)] items-center gap-2 rounded-md border-2 border-dotted border-colour9/60 px-2 py-1 text-xs'>
-                <StampOutline landmarkId='lm-7' />
-                <span>Sagrada Família</span>
-              </div>
-            </StampTile>
+            <StampTile
+              name='Landmark stamp on its page'
+              where='The passport, with its words'
+              poster
+              draw={() => (
+                <ul className='m-0 grid list-none p-0'>
+                  <PassportStamp stamp={{ landmarkId: 'lm-1', name: 'Colosseum', stampedOn: '2019-06-02', isUnesco: true, photoCount: 0, photoChosen: false, photo: null }} countryCode='IT' onOpenPhoto={nothing} />
+                </ul>
+              )}
+            />
+            <StampTile
+              name='Stamp still to get'
+              where='The passport, a landmark not seen yet'
+              poster
+              draw={() => (
+                // Drawn small, beside the landmark's name in the passport's list of those still to get
+                <div className='grid grid-cols-[1.25rem_minmax(0,1fr)] items-center gap-2 rounded-md border-2 border-dotted border-colour9/60 px-2 py-1 text-xs'>
+                  <StampOutline landmarkId='lm-7' />
+                  <span>Sagrada Família</span>
+                </div>
+              )}
+            />
           </Section>
 
           <Section id='airport-stamps' title='Airport stamps' note='One for every airport in the flight log (components/flights/AirportStamp.jsx).'>

@@ -5,7 +5,7 @@
 // does on the plan it's said of (the SEO playbook's C8): never "app", never "all your photos" on
 // the free plan, never a rival's name, no em or en dashes. The numbers are checked against the
 // site's own data by tests/unit/utils/data/homeData.test.js.
-import { CompanyName } from '../constants/constants.js';
+import { CompanyName, CompanyTagLine } from '../constants/constants.js';
 
 // The site's own numbers the words give
 export const HOME_NUMBERS = Object.freeze({
@@ -23,16 +23,27 @@ const count = (n) => n.toLocaleString('en-GB');
 // A small number in words, as a sentence writes it: "three maps"
 const inWords = (n) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? count(n);
 
-// The hero's words (components/home/HomeIntro.jsx): the h1 in three parts, read as one line
+// The hero's words (components/home/HomeHero.jsx): the h1 in three parts, read as one line, and
+// the site's tag line under it (24 Dec 2026, the user's pick from the hero lab, design 32)
 export const homeHero = {
   titleTop: 'Your travel',
   titleMain: 'Photo Album',
   titleBottom: 'on your own world map',
-  tagline: 'Keep · Share · Plan · Collect',
-  lede: 'Every photo sorted by country and trip, and shared privately with the people you choose.',
+  tagline: CompanyTagLine,
   cta: 'Start Your Free Map',
   ctaSignedIn: 'Open Your Travel Map',
+  // The second button, to the About page
+  second: 'See how it works',
 };
+
+// What the site does, in short, each on a slim ticket under the tag line: a word on its stub, a
+// line and a small line under it (the claims the page makes below: the album's search, how it's
+// shared, the free map)
+export const homeHeroTickets = Object.freeze([
+  { id: 'sort', stub: 'Sort', line: 'Every photo on its country and trip', small: 'Search by place, landmark or tag' },
+  { id: 'share', stub: 'Share', line: 'Privately, with the people you choose', small: 'By email or by link' },
+  { id: 'free', stub: 'Free', line: 'Free for as long as you like', small: 'No card, nothing to install' },
+]);
 
 // What the site is, straight under the hero
 export const homeIntroduction = {
@@ -56,9 +67,11 @@ export const homeIntroduction = {
 export const homeFeatures = [
   {
     id: 'album',
-    postmark: { top: 'PHOTO', bottom: 'ALBUM', middle: 'globe', ink: 'red' },
+    // Its own place, further right and up, off the album's buttons (24 Dec 2026, the user's wish:
+    // "right and up a bit"; the other rows keep theirs)
+    postmark: { top: 'PHOTO', bottom: 'ALBUM', middle: 'globe', ink: 'red', place: 'right-[4%] -top-10 rotate-12' },
     // France's country stamp, as its second picture shows France (22 Dec 2026)
-    stamp: { code: 'FR', ink: 'deep' },
+    stamp: { code: 'FR', ink: 'green' },
     kicker: 'Your photo album',
     title: 'Your travel album, organised by your map',
     paragraphs: [
@@ -72,13 +85,17 @@ export const homeFeatures = [
       { icon: 'folder', text: 'Scan a whole folder of photos at once' },
     ],
     shots: [
-      { key: 'album', alt: 'The photo album, a map’s photos grouped by when they were added' },
+      { key: 'album', alt: 'The photo album by country: an album for every country, with its photos and years' },
       { key: 'country', alt: 'France on the map: its travel poster, a slideshow and the moments there' },
     ],
   },
   {
     id: 'share',
-    postmark: { top: 'SENT WITH', bottom: 'LOVE', middle: 'plane', ink: 'blue' },
+    // Yellow, and New York's city stamp in green across the slideshow's corner (24 Dec 2026, the
+    // user's wishes)
+    postmark: { top: 'SENT WITH', bottom: 'LOVE', middle: 'plane', ink: 'yellow', place: 'left-[4%] -top-10 -rotate-12' },
+    // (a quarter bigger than first drawn, round the same middle; the user's wish, the same day)
+    extras: [{ city: { code: 'US', place: 'NEW YORK' }, ink: 'green', rotate: 8, place: 'left-[43%] bottom-[4%] w-[32.5%]' }],
     kicker: 'Shared privately',
     title: 'Share it privately, with the people you choose',
     paragraphs: [
@@ -98,7 +115,13 @@ export const homeFeatures = [
   },
   {
     id: 'plan',
-    postmark: { top: 'BON', bottom: 'VOYAGE', middle: 'ship', ink: 'brown' },
+    // City stamps of the trip's stops, Marrakesh's orange where the postmark was and Havana's red
+    // on the map's lower corner (24 Dec 2026, the user's wish), then twice as big round the same
+    // middles (the same day, the user's wish)
+    extras: [
+      { city: { code: 'MA', place: 'MARRAKESH', shape: 'diamond' }, ink: 'orange', rotate: 10, place: 'right-[-1%] -top-12 w-[44%]' },
+      { city: { code: 'CU', place: 'LA HABANA' }, ink: 'deep', rotate: -8, place: 'left-[-6%] bottom-[-8%] w-[48%]' },
+    ],
     kicker: 'Trips and plans',
     title: 'Plan your next adventure',
     paragraphs: [
@@ -164,7 +187,15 @@ export const homeCollect = {
 // Keepsakes, a feature row like the others
 export const homeKeepsakes = {
   id: 'keepsakes',
-  postmark: { top: 'WISH YOU', bottom: 'WERE HERE', middle: 'plane', ink: 'red' },
+  // Further up and right than the rows' own place (24 Dec 2026, the user's wish)
+  postmark: { top: 'WISH YOU', bottom: 'WERE HERE', middle: 'plane', ink: 'red', place: 'right-[4%] -top-10 rotate-12' },
+  // Rome's city stamp in green under the poster, and an orange postmark between the poster and the
+  // postcard (24 Dec 2026, the user's wish)
+  extras: [
+    // (75% bigger than first drawn and a touch lower; the user's wish, the same day)
+    { city: { code: 'IT', place: 'ROME' }, ink: 'green', rotate: -6, place: 'left-[9%] bottom-[3%] w-[42%]' },
+    { top: 'PAR AVION', bottom: 'AIR MAIL', middle: 'globe', ink: 'orange', place: 'right-[-1%] top-[37%] w-[18%] -rotate-12' },
+  ],
   kicker: 'Keepsakes',
   title: 'Turn your travels into keepsakes',
   paragraphs: [
@@ -179,7 +210,8 @@ export const homeKeepsakes = {
   ],
   shots: [
     { key: 'poster', alt: 'A poster of the map, ready to download and print' },
-    { key: 'postcard', alt: 'A postcard from France, sent by link' },
+    // Japan's card, on the user's photo of Fuji and the Chureito pagoda (24 Dec 2026, the user's pick)
+    { key: 'postcard', alt: 'A postcard from Japan, Mount Fuji behind a pagoda in cherry blossom, sent by link' },
   ],
 };
 

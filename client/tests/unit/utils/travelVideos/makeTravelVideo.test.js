@@ -5,7 +5,8 @@ vi.mock('@/api/travelApi', () => api);
 const encode = vi.hoisted(() => ({ encodeVideo: vi.fn() }));
 vi.mock('@/utils/travelVideos/encodeVideo', () => encode);
 vi.mock('@/utils/postcards/uploadPostcardPicture', () => ({ photoAsBlob: vi.fn(async (url) => (url.includes('broken') ? Promise.reject(new Error('404')) : new Blob([url]))) }));
-vi.mock('@/utils/postcards/drawPostcard', () => ({ loadImage: vi.fn(async () => null) }));
+// The stamps' icons load as nothing (a star in their place); the rest of the drawing is real
+vi.mock('@/utils/postcards/drawPostcard', async (actual) => ({ ...(await actual()), loadImage: vi.fn(async () => null) }));
 
 import { NO_PAGES_MESSAGE, NO_PHOTOS_MESSAGE, NO_PLACES_MESSAGE, inOrderTaken, makeTravelVideo, samplePhotos, videoScene } from '@/utils/travelVideos/makeTravelVideo';
 import { FakePath2D, fakeContext } from '../shareCard/fakeCanvas';

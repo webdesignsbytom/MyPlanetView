@@ -56,7 +56,7 @@ My Planet View (`myplanetview.me`, not live yet): a private travel photo album o
 | `server/` | Express 5 API, Prisma 7 (Postgres), better-auth 1.7.20 (pinned), Cloudflare R2 storage, Cloudflare Stream videos, Resend email, Stripe, Printful. Hosted on Vercel. |
 | `docs/` | Every document (above). |
 | `coming-soon/` | What `myplanetview.me` shows until launch; its `README.md` says how. |
-| `images/` | The image toolchain (`npm run img:gen`), the tools in `images/src/tools/`, the landmark models (`images/src/models/`, `models-hq/`). Searches from the repo root skip it (`.ignore`): search it by its path only when the work is about it. What the site doesn't need but is worth a copy goes in `WorkTop/Design Files/MyPlanetView/` (the user's wish, 22 Dec 2026), never back in the repo: the models' Blender `.blend` working copies are there (`model-blend-files/hq`, `toon`), and `images/.gitignore` keeps new ones out of git. |
+| `images/` | The image toolchain (`npm run img:gen`), the tools in `images/src/tools/`, the landmark models (`images/src/models-hq/`; the old toon ones are in `WorkTop/Design Files/MyPlanetView/models-old/toon/`). Searches from the repo root skip it (`.ignore`): search it by its path only when the work is about it. What the site doesn't need but is worth a copy goes in `WorkTop/Design Files/MyPlanetView/` (the user's wish, 22 Dec 2026), never back in the repo: the models' Blender `.blend` working copies are there (`model-blend-files/hq`, `toon`), and `images/.gitignore` keeps new ones out of git. |
 | `assets/` | Files the code reads: `media/` (the public bucket's copy), `seed-photos/`, `seed-videos/`. |
 
 ## Branches and CI
@@ -106,7 +106,7 @@ Full rules in `docs/API.md` "Access".
 
 ## Migrations
 
-- One init (`20261204000000_init`) and the ones after it in `server/prisma/migrations/`.
+- One init (`20261224000000_init`, all 24 before it squashed on 24 Dec 2026 for a fresh database) and the ones after it in `server/prisma/migrations/`.
 - Make a new one without a database: from a scratch folder (above), `migrate diff --from-schema <copy of the old schema> --to-schema <server>/prisma/schema.prisma --script` into `prisma/migrations/<timestamp>_<name>/migration.sql`, then regenerate the client. CHECK constraints Prisma can't express go at the end by hand; Prisma drops partial indexes, so enforce such rules in code.
 - No migration loads data: countries and landmarks come from the seed or `npm run db:reference` (which never deletes).
 

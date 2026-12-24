@@ -73,9 +73,17 @@ describe('MonthLinks', () => {
     expect(list.className).toContain('grid-cols-2');
     expect(list.className).not.toContain('auto-fill');
     expect(links(container)).toEqual([
-      ['January', '/where-to-go/january'],
-      ['June', '/where-to-go/june'],
+      ['Jan', '/where-to-go/january'],
+      ['Jun', '/where-to-go/june'],
     ]);
+  });
+
+  // 24 Dec 2026, the user's wish: "September" ran under a pill's arrow
+  it('writes a pill’s month in three letters, the link named with the whole month', () => {
+    const { container } = show({ months: [1, 6], look: 'pill' });
+    const pills = [...container.querySelectorAll('a')];
+    expect(pills.map((a) => a.querySelector('span').textContent)).toEqual(['Jan', 'Jun']);
+    expect(pills.map((a) => a.getAttribute('aria-label'))).toEqual(['January', 'June']);
   });
 
   // 17 Dec 2026, the user's report: in capitals at the body's size they ran out of their boxes

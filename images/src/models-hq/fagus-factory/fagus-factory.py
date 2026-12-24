@@ -118,6 +118,7 @@ slab('yard', M['fgYard'], [PL.xy(x, y) for x, y in ((MX0 - 4.0, MY1), (WX1 + 2.0
 slab('path', M['fgYard'], [PL.xy(x, y) for x, y in ((10.6, -16.0), (13.4, -16.0), (13.4, -4.0), (10.6, -4.0))], G - 0.003, G)
 slab('frontPath', M['fgYard'], [PL.xy(x, y) for x, y in ((MX0 - 2.0, -4.0), (WX1 + 2.0, -4.0), (WX1 + 2.0, -1.0), (MX0 - 2.0, -1.0))], G - 0.003, G)
 K.railway(-80.0, -24.0, 80.0, -24.0, M['fgBallast'])
+as_ground(bpy.data.objects['ballast'])                                                 # the rim rises to the ballast at the edge: the railway cut on one line there
 for x, y in ((-6.0, -5.0), (8.0, -5.0), (22.0, -7.0), (-20.0, -5.0)):
     K.lamp(x, y, 4.6)
 for x, y in ((0.0, -6.2), (-12.0, -6.2)):                                                # benches along the front path

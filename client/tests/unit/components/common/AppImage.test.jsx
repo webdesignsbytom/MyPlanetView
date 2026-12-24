@@ -29,7 +29,7 @@ describe('AppImage', () => {
     const img = screen.getByAltText('Hero');
     expect(img.getAttribute('loading')).toBe('eager');
     expect(img.getAttribute('fetchpriority')).toBe('high');
-    expect(img.parentElement.style.aspectRatio).toBe('16/9');
+    expect(img.parentElement.style.aspectRatio).toBe('16 / 9');
   });
 
   it('falls back to its fallback when the picture fails', () => {

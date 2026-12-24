@@ -44,6 +44,9 @@ export const HANNAH = {
   email: 'hannahtaylor@gmail.com',
   name: 'Hannah Taylor',
   mapName: 'Hannah’s world',
+  // Her main map's places been to: the badge and a deep purple (23 Dec 2026, the user's pick of
+  // the visited colour tests, "02b"), as the PATCH /maps/:mapId body takes them
+  visitedLook: { visitedLook: 'BOTH', visitedColour: '#4c1d95' },
   traveller: {
     name: 'Hannah',
     lastName: 'Taylor',
@@ -82,7 +85,9 @@ export const HANNAH_TRIPS = [
     endDate: '2009-07-10',
     per: 8,
     cover: 'eiffel-tower',
-    stops: [{ countryCode: 'FR', placeName: 'Paris', landmark: 'eiffel-tower', sights: ['paris-banks-of-the-seine', 'palace-of-versailles'], arriveOn: '2009-07-06', leaveOn: '2009-07-10' }],
+    // The Saint-Jacques Tower and a day at Fontainebleau, one photo each, for the moment's four
+    // (24 Dec 2026, the user's wish: "more images in the france moments")
+    stops: [{ countryCode: 'FR', placeName: 'Paris', landmark: 'eiffel-tower', sights: ['paris-banks-of-the-seine', 'palace-of-versailles'], per: 8, loose: 1, shots: ['camino-de-santiago-france-saint-jacques-tower', 'palace-of-fontainebleau'], arriveOn: '2009-07-06', leaveOn: '2009-07-10' }],
   },
   {
     key: 'barcelona-2011',
@@ -369,20 +374,23 @@ export const HANNAH_TRIPS = [
     ],
   },
   {
-    key: 'canada-2023',
-    title: 'Toronto and the Rockies',
+    // Cuba, not Canada (23 Dec 2026, the user's wish: Canada and Mexico unvisited, so North
+    // America isn't one block of the visited colour on her map)
+    key: 'cuba-2023',
+    title: 'Havana and Viñales',
     status: 'COMPLETED',
     startDate: '2023-09-15',
     endDate: '2023-09-26',
     per: 8,
     stops: [
-      { countryCode: 'CA', placeName: 'Toronto', landmark: 'cn-tower', arriveOn: '2023-09-15', leaveOn: '2023-09-19' },
-      { countryCode: 'CA', placeName: 'Banff', landmark: 'canadian-rocky-mountain-parks', arriveOn: '2023-09-19', leaveOn: '2023-09-26' },
+      { countryCode: 'CU', placeName: 'Havana', landmark: 'old-havana', arriveOn: '2023-09-15', leaveOn: '2023-09-20' },
+      { countryCode: 'CU', placeName: 'Viñales', landmark: 'vinales-valley', arriveOn: '2023-09-20', leaveOn: '2023-09-26' },
     ],
     flights: [
-      ['LHR', 'YYZ', '2023-09-15', 'AC', 'AC869'],
-      ['YYZ', 'YYC', '2023-09-19', 'AC', 'AC139'],
-      ['YYC', 'LHR', '2023-09-26', 'AC', 'AC850'],
+      ['LHR', 'MAD', '2023-09-15', 'IB', 'IB3167'],
+      ['MAD', 'HAV', '2023-09-15', 'IB', 'IB6621'],
+      ['HAV', 'MAD', '2023-09-26', 'IB', 'IB6620'],
+      ['MAD', 'LHR', '2023-09-26', 'IB', 'IB3176'],
     ],
   },
   {
@@ -444,20 +452,23 @@ export const HANNAH_TRIPS = [
     ],
   },
   {
-    key: 'mexico-2025',
-    title: 'Mexico City and the Yucatán',
+    // Guatemala, not Mexico (23 Dec 2026, the user's wish, as Cuba for Canada above)
+    key: 'guatemala-2025',
+    title: 'Antigua and Tikal',
     status: 'COMPLETED',
     startDate: '2025-03-14',
     endDate: '2025-03-26',
     per: 8,
     stops: [
-      { countryCode: 'MX', placeName: 'Mexico City', landmark: 'mexico-city-centre-and-xochimilco', sights: ['teotihuacan'], arriveOn: '2025-03-14', leaveOn: '2025-03-19' },
-      { countryCode: 'MX', placeName: 'The Yucatán', landmark: 'chichen-itza', sights: ['uxmal'], arriveOn: '2025-03-19', leaveOn: '2025-03-26' },
+      { countryCode: 'GT', placeName: 'Antigua', landmark: 'antigua-guatemala', arriveOn: '2025-03-14', leaveOn: '2025-03-19' },
+      { countryCode: 'GT', placeName: 'Tikal', landmark: 'tikal', arriveOn: '2025-03-19', leaveOn: '2025-03-26' },
     ],
     flights: [
-      ['LHR', 'MEX', '2025-03-14', 'BA', 'BA243'],
-      ['MEX', 'CUN', '2025-03-19', 'AM', 'AM531'],
-      ['CUN', 'LGW', '2025-03-26', 'BA', 'BA2166'],
+      ['LHR', 'MAD', '2025-03-14', 'IB', 'IB3163'],
+      ['MAD', 'GUA', '2025-03-14', 'IB', 'IB6341'],
+      ['GUA', 'FRS', '2025-03-19', 'AV', 'AV7700'],
+      ['FRS', 'GUA', '2025-03-26', 'AV', 'AV7703'],
+      ['GUA', 'MAD', '2025-03-26', 'IB', 'IB6342'],
     ],
   },
   {
@@ -688,7 +699,7 @@ export const HANNAH_TICKS = [
 
 export const HANNAH_CAPITALS = [
   'London', 'Edinburgh', 'Cardiff', 'Belfast', 'Dublin', 'Paris', 'Amsterdam', 'Athens', 'Lisbon', 'Reykjavík', 'New Delhi',
-  'Oslo', 'Cairo', 'Bangkok', 'Hanoi', 'Buenos Aires', 'Cape Town', 'Mexico City', 'Lima', 'Tokyo', 'Rome', 'Canberra',
+  'Oslo', 'Cairo', 'Bangkok', 'Hanoi', 'Buenos Aires', 'Cape Town', 'Havana', 'Lima', 'Tokyo', 'Rome', 'Canberra',
 ];
 
 // Life's One Shots. `photos`: picks of the trip's photos (`picture` or `landmark`)
@@ -717,7 +728,7 @@ export const HANNAH_ONE_SHOTS = [
   { itemKey: 'zebra', seenOn: '2024-08-05', countryCode: 'TZ', trip: 'africa-2024' },
   { itemKey: 'wildebeest', seenOn: '2024-08-05', countryCode: 'TZ', trip: 'africa-2024' },
   { itemKey: 'hippo', seenOn: '2024-08-09', countryCode: 'TZ', trip: 'africa-2024' },
-  { itemKey: 'sea-turtle', seenOn: '2025-03-22', countryCode: 'MX', trip: 'mexico-2025' },
+  { itemKey: 'toucan', seenOn: '2025-03-22', countryCode: 'GT', trip: 'guatemala-2025' },
   { itemKey: 'andean-condor', seenOn: '2025-08-13', countryCode: 'PE', trip: 'peru-2025' },
   { itemKey: 'llama', seenOn: '2025-08-15', countryCode: 'PE', trip: 'peru-2025', photos: { picture: 'people/pe-machu-20' } },
   { itemKey: 'inca-trail', seenOn: '2025-08-17', countryCode: 'PE', trip: 'peru-2025', photos: [{ picture: 'people/pe-machu-4' }, { picture: 'people/pe-machu-3' }] },
@@ -729,7 +740,7 @@ export const HANNAH_ONE_SHOTS = [
 
 export const HANNAH_MOMENTS = [
   { kind: 'BORN', title: 'Born in Bristol', happenedOn: '1992-05-14', countryCode: 'XE', placeName: 'Bristol' },
-  { kind: 'FIRST_TRIP', title: 'My first trip abroad', text: 'Fifteen, a school coach and the Eiffel Tower.', happenedOn: '2009-07-06', countryCode: 'FR', landmark: 'eiffel-tower', trip: 'paris-2009', photos: { landmark: 'eiffel-tower', trip: 'paris-2009' } },
+  { kind: 'FIRST_TRIP', title: 'My first trip abroad', text: 'Fifteen, a school coach and the Eiffel Tower.', happenedOn: '2009-07-06', countryCode: 'FR', landmark: 'eiffel-tower', trip: 'paris-2009', photos: [{ landmark: 'eiffel-tower', trip: 'paris-2009' }, { landmark: 'paris-banks-of-the-seine', trip: 'paris-2009' }, { landmark: 'camino-de-santiago-france-saint-jacques-tower', trip: 'paris-2009' }, { landmark: 'palace-of-fontainebleau', trip: 'paris-2009' }] },
   { kind: 'SHOW', title: 'Flamenco in the Gothic Quarter', happenedOn: '2011-06-26', countryCode: 'ES', placeName: 'Barcelona', trip: 'barcelona-2011' },
   { kind: 'GRADUATED', title: 'Graduated from Manchester', happenedOn: '2013-07-12', countryCode: 'XE', placeName: 'Manchester' },
   { kind: 'MOVED_HERE', title: 'Moved to London', happenedOn: '2014-09-01', datePrecision: 'MONTH', countryCode: 'XE', placeName: 'London' },
@@ -743,11 +754,12 @@ export const HANNAH_MOMENTS = [
   { kind: 'DIVE', title: 'First dive in the Red Sea', happenedOn: '2022-10-30', countryCode: 'EG', placeName: 'Hurghada', trip: 'egypt-2022', peopleMet: ['Karim, our dive guide'], photos: [{ picture: 'people/act-dive-2' }, { picture: 'people/act-dive-4' }] },
   { kind: 'SAFARI', title: 'Dawn game drive', text: 'A lioness walked right past the jeep.', happenedOn: '2024-08-05', countryCode: 'TZ', landmark: 'serengeti-national-park', trip: 'africa-2024', peopleMet: ['Joseph'], photos: [{ picture: 'people/tz-safari-1' }, { picture: 'people/tz-safari-14' }] },
   { kind: 'HIKE', title: 'Up Table Mountain', happenedOn: '2024-08-15', countryCode: 'ZA', landmark: 'table-mountain', trip: 'africa-2024', photos: { landmark: 'table-mountain', trip: 'africa-2024' } },
-  { kind: 'TOUR', title: 'Teotihuacan at sunrise', happenedOn: '2025-03-16', countryCode: 'MX', landmark: 'teotihuacan', trip: 'mexico-2025', photos: { landmark: 'teotihuacan', trip: 'mexico-2025' } },
+  { kind: 'TOUR', title: 'Tikal at sunrise', happenedOn: '2025-03-21', countryCode: 'GT', landmark: 'tikal', trip: 'guatemala-2025', photos: { landmark: 'tikal', trip: 'guatemala-2025' } },
   { kind: 'HIKE', title: 'Dead Woman’s Pass', text: '4,215 metres. I may have cried.', happenedOn: '2025-08-15', countryCode: 'PE', placeName: 'The Inca Trail', trip: 'peru-2025', peopleMet: ['Rosa', 'Diego'], photos: { picture: 'people/pe-machu-3' } },
   { kind: 'SAW_OR_DID', title: 'Sunrise over Machu Picchu', happenedOn: '2025-08-17', countryCode: 'PE', landmark: 'machu-picchu', trip: 'peru-2025', photos: [{ picture: 'people/pe-machu-4' }, { picture: 'people/pe-machu-8' }] },
-  { kind: 'MEAL', title: 'Ramen at midnight', happenedOn: '2026-03-29', countryCode: 'JP', placeName: 'Tokyo', trip: 'japan-2026', photos: [{ picture: 'people/jp-ramen-9' }, { picture: 'people/jp-ramen-2' }] },
-  { kind: 'CELEBRATION', title: 'Hanami in Ueno Park', happenedOn: '2026-03-30', countryCode: 'JP', placeName: 'Tokyo', trip: 'japan-2026', photos: [{ picture: 'people/jp-hanami-7' }, { picture: 'people/jp-hanami-12' }] },
+  { kind: 'MEAL', title: 'Ramen at midnight', happenedOn: '2026-03-29', countryCode: 'JP', placeName: 'Tokyo', trip: 'japan-2026', photos: [{ picture: 'people/jp-ramen-9' }, { picture: 'people/jp-ramen-2' }, { picture: 'people/jp-ramen-15' }] },
+  { kind: 'CELEBRATION', title: 'Hanami in Ueno Park', happenedOn: '2026-03-30', countryCode: 'JP', placeName: 'Tokyo', trip: 'japan-2026', photos: [{ picture: 'people/jp-hanami-12' }, { picture: 'people/jp-hanami-1' }, { picture: 'people/jp-hanami-9' }, { picture: 'people/jp-hanami-7' }] },
+  { kind: 'SAW_OR_DID', title: 'Temples in kimono', text: 'Hired kimono for the day, from Kiyomizu-dera to the Golden Pavilion.', happenedOn: '2026-04-03', countryCode: 'JP', placeName: 'Kyoto', landmark: 'historic-monuments-of-ancient-kyoto', trip: 'japan-2026', photos: [{ picture: 'people/jp-kimono-10' }, { picture: 'historic-monuments-of-ancient-kyoto' }, { picture: 'people/jp-kimono-2' }, { picture: 'people/jp-kimono-6' }] },
   { kind: 'TOUR', title: 'Fushimi Inari after dark', happenedOn: '2026-04-04', countryCode: 'JP', placeName: 'Kyoto', trip: 'japan-2026', photos: [{ picture: 'people/jp-inari-8' }, { picture: 'people/jp-inari-13' }] },
   { kind: 'TOUR', title: 'Under the Colosseum', happenedOn: '2026-09-19', countryCode: 'IT', landmark: 'colosseum', trip: 'italy-2026', spot: { latitude: 41.8902, longitude: 12.4922, shared: true }, photos: [{ picture: 'people/it-colosseum-2' }, { picture: 'people/it-colosseum-4' }] },
   { kind: 'MEAL', title: 'Best carbonara of my life', happenedOn: '2026-09-20', countryCode: 'IT', placeName: 'Trastevere', trip: 'italy-2026', photos: [{ picture: 'people/it-food-9' }, { picture: 'people/it-food-13' }] },
@@ -855,7 +867,7 @@ export const HANNAH_STRINGS = {
   visited: [
     ['XE', 'MA'], ['MA', 'EG'], ['EG', 'TZ'], ['TZ', 'ZA'],
     ['XE', 'IN'], ['IN', 'TH'], ['TH', 'VN'], ['VN', 'ID'], ['ID', 'AU'], ['AU', 'NZ'],
-    ['XE', 'IS'], ['IS', 'CA'], ['CA', 'US'], ['US', 'MX'], ['MX', 'PE'], ['PE', 'AR'], ['AR', 'AQ'],
+    ['XE', 'IS'], ['IS', 'US'], ['US', 'CU'], ['CU', 'GT'], ['GT', 'PE'], ['PE', 'AR'], ['AR', 'AQ'],
   ],
   planned: [['XE', 'SE'], ['JP', 'KR'], ['PE', 'BR'], ['EG', 'JO']],
 };
@@ -884,7 +896,7 @@ export const SHOWCASE_PHOTO_TAGS = [
   ['table-mountain', ['hiking']],
   ['machu-picchu', ['hiking']],
   ['mount-fuji', ['mountains']],
-  ['canadian-rocky', ['mountains', 'hiking']],
+  ['vinales', ['hiking']],
   ['yosemite', ['hiking']],
   ['grand-canyon', ['hiking']],
   ['milford-sound', ['mountains']],

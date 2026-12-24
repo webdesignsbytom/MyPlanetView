@@ -5,16 +5,18 @@
 # some with a wooden balcony; Lamaria church on its rise above the village, the tower beside it and the
 # wall round them; the Enguri running down the valley in its stony bed, the wooden bridge over it, the
 # track up through the village, the dry-stone walls round the meadows, haystacks on their poles; and
-# Shkhara's wall of rock and snow rising behind to the north. The mountain is drawn much nearer and
-# lower than the real one (5,193 metres, about seven kilometres away). The base's rim is cut through the
-# rock where the mountain meets it.
+# Shkhara's rock and snow rising behind to the north (scenery.py's massifs), drawn much nearer and lower
+# than the real one (5,193 metres, about seven kilometres away). The ground is one piece with the base's
+# rim: the meadows wrap its edge, the Enguri runs off it as matte water, the mountains stand inside it.
 # Run: blender -b --factory-startup -P svaneti-towers.py -- svaneti-towers-1024.png 1024 svaneti-towers.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
+from scenery import *
+from scenery import _nz
 
-setup()
+setup(base=False)
 rng = random.Random(1567)
 S = 0.0165              # metres to the tile's units
 TURN = -12.0            # seen from the south-south-west, up the village to the mountain
@@ -27,12 +29,9 @@ M['slate'] = cavity(banded(material('svanSlate', '#57585a', 0.6, vary='#636466',
 M['timber'] = banded(material('svanTimber', '#6e5038', 0.8, vary='#5e4430', vary_scale=30, bump=0.1, bump_scale=300), 'Z', 0.314 / (0.25 * S), strength=0.4)
 M['dark'] = material('svanOpening', '#211e1b', 0.85)
 M['meadow'] = material('svanMeadow', '#6fab4a', 0.85, vary='#64a043', vary_scale=7, bump=0.15, bump_scale=420)
-M['rock'] = material('shkharaRock', '#7b7670', 0.9, vary='#6a655f', vary_scale=12, bump=0.5, bump_scale=90)
-M['snow'] = material('shkharaSnow', '#f6f8fb', 0.45, vary='#e6edf5', vary_scale=10, bump=0.15, bump_scale=120)
 M['track'] = material('svanTrack', '#8f7659', 0.95, vary='#806a4f', vary_scale=20, bump=0.3, bump_scale=300)
 M['shingle'] = material('enguriShingle', '#a7a29a', 0.9, vary='#96918a', vary_scale=40, bump=0.4, bump_scale=500)
 M['enguri'] = material('enguri', '#6f9eab', 0.08, vary='#7fadb9', vary_scale=4, coat=0.6, bump=0.15, bump_scale=60)
-M['strata'] = banded(material('shkharaStrata', '#807a72', 0.9, vary='#6e6962', vary_scale=10, bump=0.4, bump_scale=100), 'Z', 0.314 / (1.4 * S), strength=0.5)
 M['cowBrown'] = material('svanCowBrown', '#7a5236', 0.8, vary='#6a4630', vary_scale=40)
 M['cowBlack'] = material('svanCowBlack', '#2f2a26', 0.8)
 M['hay'] = material('svanHay', '#c8a65a', 0.9, vary='#b8954a', vary_scale=30, bump=0.4, bump_scale=300)
@@ -43,7 +42,7 @@ def smooth(t):
     return t * t * (3 - 2 * t)
 
 
-# ------------------------------------------------------------------ the ground: the meadows, the Enguri's bed, Shkhara behind
+# ------------------------------------------------------------------ the ground: the meadows, the Enguri, Shkhara behind
 def river_y(x):
     """The Enguri's middle line, flowing east to west below the village."""
     return -58.0 + 0.16 * x + 6.0 * math.sin(x / 26.0)
@@ -57,21 +56,49 @@ def meadow(x, y):
     return max(2.4, 3.2 + 0.085 * (y + 50.0)) + 1.6 * math.sin(x / 37.0 + 0.4) * math.cos(y / 29.0)
 
 
-def rib(x, y):
-    """0 on a rib of rock running down the face, 1 down the gully between two."""
-    return abs(math.sin(x / 4.6 + y / 15.0 + 1.4 * math.sin(x / 14.0 + 0.5) + 0.6 * math.sin(y / 7.0)))
+def ground_raw(x, y):
+    """The meadows and the Enguri's bed, in metres (the mountains are scenery.py's, added below)."""
+    d = abs(y - river_y(x))
+    bed = smooth((RIVER + 3.0 - d) / 3.0)
+    return meadow(x, y) * (1.0 - bed)
 
 
-def mountain(x, y):
-    t = smooth((y - 32.0 - 5.0 * math.sin(x / 23.0)) / 52.0)
-    peaks = 1.0 + 0.18 * math.sin(x / 11.0 + 0.6) + 0.1 * math.sin(x / 5.3 + 2.0) + 0.05 * math.sin(x / 2.7)
-    return 44.0 * t * (peaks - 0.16 * rib(x, y) * t)
+def wet(x, y):
+    """The shoreline test: inside it the Enguri's surface lies over its bed (only in the river's valley, not
+    where the meadow's swell dips low)."""
+    return abs(y - river_y(x)) < RIVER + 3.0 and ground_raw(x, y) < WATER
+
+
+# the river folded into the ground: its surface the ground's height wherever it covers the bed, so it runs
+# off the tile's front down the base's side as matte water
+land = Land(base=lambda xs, ys: (WATER if wet(xs / S, ys / S) else ground_raw(xs / S, ys / S)) * S)
+land.mats[0] = M['meadow']
+SUMMIT = mountain(land, (-0.05, 0.95), 0.39, 0.82, seed=15, snowline=0.28, ribs=8)   # Shkhara's summit
+WEST = mountain(land, (-0.68, 0.72), 0.34, 0.6, seed=23, snowline=0.3)             # its western shoulder
+EAST = mountain(land, (0.55, 0.93), 0.28, 0.56, seed=31, snowline=0.3)             # and the eastern
+I_WATER, I_SHINGLE, I_TRACK = land.mat(M['enguri']), land.mat(M['shingle']), land.mat(M['track'])
+
+
+RIN = PLINTH_R - 0.01    # where ground_tile's rounded edge starts
 
 
 def ground(x, y):
-    d = abs(y - river_y(x))
-    bed = smooth((RIVER + 3.0 - d) / 3.0)
-    return meadow(x, y) * (1.0 - bed) + mountain(x, y)
+    """The finished ground's height in metres as ground_tile lays it: the mountains included, and brought
+    down to the rim's height over a band inside the edge (hq.py's formula), so the walls, haystacks,
+    cows and firs near the edge sit on it."""
+    xs, ys = x * S, y * S
+    h, r = land.z(xs, ys), math.hypot(xs, ys)
+    if r > 1e-6:
+        e = land.z(xs * RIN / r, ys * RIN / r)
+        if e > 0.0:
+            t = min(1.0, max(0.0, (RIN - r) / min(max(1.2 * e, 0.04), 0.3)))
+            h -= e * (1.0 - t * t * (3 - 2 * t))
+    return h / S
+
+
+def mtn(x, y):
+    """How far the mountains stand over the meadow here, in metres."""
+    return (land.z(x * S, y * S) - land.base(x * S, y * S)) / S
 
 
 TRACKS = [[(-14.0, -61.0), (-12.0, -40.0), (-4.0, -22.0), (-2.0, -6.0), (6.0, 10.0), (22.0, 20.0), (40.0, 26.0)],
@@ -90,39 +117,49 @@ def on_track(x, y):
     return min(seg_dist(x, y, a, b) for line in TRACKS for a, b in zip(line, line[1:])) < 1.8
 
 
+LAND_PICK = land.pick
+
+
+def summit_snow(nz, x, y):
+    """The summit's own snow and rock, from noise, slope and height rather than its ledges (whose shelves
+    drew the snow in parallel stripes): a full cap over its upper third with a ragged lower edge, irregular
+    patches and filled couloirs below it, bare rock only on the steepest crags; None where it isn't the
+    summit's ground."""
+    mz, gully = SUMMIT.field(x, y)
+    if mz < 0.02 * SUMMIT.Hh or WEST.field(x, y)[0] + EAST.field(x, y)[0] > mz:
+        return None
+    rel = mz / SUMMIT.Hh
+    if rel > 0.64 + 0.1 * _nz(x * 3.0, y * 3.0, 71.0) + 0.04 * _nz(x * 11.0, y * 11.0, 72.0) and nz > 0.12:
+        return SUMMIT.i_snow
+    patch = _nz(x * 3.5, y * 3.5, 73.0) + 0.4 * _nz(x * 10.0, y * 10.0, 74.0)
+    if rel > 0.3 and nz > 0.1 and patch > 0.18 - 0.4 * (rel - 0.3):
+        return SUMMIT.i_snow
+    if gully > 0.45 and rel > 0.34 and nz > 0.15 and _nz(x * 4.0, y * 4.0, 75.0) > 0.05:   # some couloirs, never every one
+        return SUMMIT.i_snow
+    if nz < 0.82:
+        return SUMMIT.i_rock if _nz(x * 2.5, y * 2.5, 38.0) > -0.1 else SUMMIT.i_rock2
+    return SUMMIT.i_scree if rel > 0.18 else None
+
+
 def pick(z, nz, x, y):
     X, Y = x / S, y / S
-    h = z / S
-    gully = rib(X, Y)
-    if h > 40.0 - 18.0 * gully + 3.0 * math.sin(X / 9.0) and (gully > 0.25 or h > 52.0):
-        return 3
-    if h > 28.0 and nz > 0.8:
-        return 3
-    if nz < 0.66 and h > 6.0:
-        return 1
+    if wet(X, Y):
+        return I_WATER
+    i = summit_snow(nz, x, y)
+    if i is not None:
+        return i
+    i = LAND_PICK(z, nz, x, y)            # the shoulders' rock, scree and snow; else meadow, or bare earth on the steep
+    if i not in (0, 1):
+        return i
     if abs(Y - river_y(X)) < RIVER + 3.4:
-        return 4
-    if on_track(X, Y):
-        return 2
-    return 0
+        return I_SHINGLE
+    if on_track(X, Y) and math.hypot(x, y) < PLINTH_R - 0.03:
+        return I_TRACK
+    return i
 
 
-land = terrain('ground', lambda x, y: ground(x / S, y / S) * S + 0.0006, [M['meadow'], M['rock'], M['track'], M['snow'], M['shingle']], pick, rings=420, segs=1440)
-river = [(x, river_y(x) + RIVER + 1.2) for x in range(-130, 131, 4)] + [(x, river_y(x) - RIVER - 1.2) for x in range(130, -131, -4)]
-enguri = slab('enguri', M['enguri'], [(x * S, y * S) for x, y in river], G - 0.002, G + WATER * S, margin=0.006)
-bpy.data.objects['turf'].data.materials[0] = M['lawn']   # hq.py paints the rim as the ground meeting it
-# the cut down the base's rim where the ground stands above it
-RIM = PLINTH_R * 0.995
-bm = bmesh.new()
-ring = []
-for k in range(1441):
-    a = 2 * math.pi * k / 1440
-    x, y = RIM * math.cos(a), RIM * math.sin(a)
-    ring.append((x, y, max(0.0, ground(x / S, y / S) * S + 0.0006)))
-for (x0, y0, h0), (x1, y1, h1) in zip(ring, ring[1:]):
-    if h0 > 0.001 or h1 > 0.001:
-        bm.faces.new((bm.verts.new((x0, y0, G)), bm.verts.new((x1, y1, G)), bm.verts.new((x1, y1, G + h1)), bm.verts.new((x0, y0, G + h0))))
-rim_cut = finish('rimCut', bm, M['strata'], smooth_sides=False)
+land.pick = pick
+land.build(rings=360, segs=1200)
 
 BEFORE = set(bpy.data.objects)
 
@@ -290,13 +327,13 @@ HAY = bmesh.new()
 k = 0
 while k < 16:
     x, y = rng.uniform(-90.0, 90.0), rng.uniform(-90.0, 40.0)
-    if math.hypot(x, y) > RC - 6.0 or abs(y - river_y(x)) < RIVER + 6.0 or on_track(x, y) or mountain(x, y) > 3.0:
+    if math.hypot(x, y) > RC - 6.0 or abs(y - river_y(x)) < RIVER + 6.0 or on_track(x, y) or mtn(x, y) > 3.0:
         continue
     if any(math.hypot(x - tx, y - ty) < 12.0 for tx, ty, _ in TOWERS) or any(math.hypot(x - hx, y - hy) < 10.0 for hx, hy, _, _, _ in HOUSES) or math.hypot(x - LX, y - LY) < 18.0:
         continue
     z = ground(x, y)
     bmesh.ops.create_cone(HAY, cap_ends=True, cap_tris=False, segments=14, radius1=1.7 * S, radius2=0.25 * S, depth=3.2 * S, matrix=Matrix.Translation(P(x, y, z + 1.9)))
-    bmesh.ops.create_cone(HAY, cap_ends=True, cap_tris=False, segments=14, radius1=1.2 * S, radius2=1.7 * S, depth=0.9 * S, matrix=Matrix.Translation(P(x, y, z + 0.0)))
+    bmesh.ops.create_cone(HAY, cap_ends=True, cap_tris=False, segments=14, radius1=1.2 * S, radius2=1.7 * S, depth=0.9 * S, matrix=Matrix.Translation(P(x, y, z)))
     bmesh.ops.create_cone(TIMBER, cap_ends=True, cap_tris=False, segments=6, radius1=0.09 * S, radius2=0.07 * S, depth=1.2 * S, matrix=Matrix.Translation(P(x, y, z + 3.8)))
     k += 1
 
@@ -335,7 +372,9 @@ windows('openings', M['dark'], DARK, depth=0.6 * S)
 # ------------------------------------------------------------------ a few firs on the lower slopes, people on the track
 for k, (x, y) in enumerate(((-74.0, 38.0), (-82.0, 30.0), (-64.0, 44.0), (74.0, 34.0), (66.0, 42.0), (80.0, 24.0), (-30.0, 44.0), (18.0, 42.0), (-84.0, -20.0), (84.0, -8.0))):
     if math.hypot(x, y) < RC - 5.0:
-        fir(f'fir{k}', x * S, y * S, rng.uniform(9.0, 13.0) * S, 2.6 * S, z=P(x, y, ground(x, y)).z - 0.3 * S)
+        fh = rng.uniform(9.0, 13.0)
+        if mtn(x, y) < 4.0:               # on the meadow or the mountains' foot, never up their faces
+            fir(f'fir{k}', x * S, y * S, fh * S, 2.6 * S, z=P(x, y, ground(x, y)).z - 0.3 * S)
 SHIRTS = ('red', 'blue', 'yellow', 'white', 'green')
 for k in range(18):
     line = TRACKS[k % len(TRACKS)]
@@ -346,6 +385,6 @@ for k in range(18):
         person(f'p{k}', x * S, y * S, rng.random() * 6.28, SHIRTS[k % 5], scale=PS, z=P(x, y, ground(x, y)).z)
 
 R = Matrix.Rotation(math.radians(TURN), 4, 'Z')
-for ob in [land, enguri, rim_cut] + list(set(bpy.data.objects) - BEFORE):
+for ob in [land.ob] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('svaneti-towers')

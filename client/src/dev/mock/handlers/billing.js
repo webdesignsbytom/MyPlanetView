@@ -36,6 +36,8 @@ const M = {
   noSubscription: 'You don’t have a subscription to change yet. Choose a plan to start one.',
   cancelInPortal: 'To stop paying altogether, cancel from the billing portal.',
   noBillingAccount: 'There’s no billing account yet. Choose a plan first.',
+  invalidPortalFlow: 'The billing page opens as it is, or with flow "cancel" to stop your plan.',
+  alreadyStopping: 'Your plan already stops at the end of the time you’ve paid for.',
   leavingPlanInvalid: 'List each map you own once, with TRANSFER (to someone on that map) or DELETE, and say whether to leave your photos.',
   invalidGrant: 'Give a plan of REGULAR or PREMIUM, a number of months from 1 to 36 or for life, and 0 or more extra maps.',
   grantNotFound: 'That membership doesn’t exist.',
@@ -275,9 +277,19 @@ export function registerBillingRoutes() {
     return ok({ url: TRIAL_DONE_URL });
   });
 
-  route('POST', '/api/billing/portal', () => {
+  // `{ flow: 'cancel' }`: Stripe's cancel page, done at once here, as Checkout is: the subscription
+  // stops at the end of its period (the server's webhook records Stripe's cancel_at_period_end)
+  route('POST', '/api/billing/portal', ({ body }) => {
     if (!session.signedIn) return signedOut();
-    if (!subscriptionOf(me().id)?.stripeCustomerId) return fail(409, M.noBillingAccount);
+    const flow = body?.flow;
+    if (flow !== undefined && flow !== 'cancel') return fail(400, M.invalidPortalFlow);
+    const sub = subscriptionOf(me().id);
+    if (!sub?.stripeCustomerId) return fail(409, M.noBillingAccount);
+    if (flow === 'cancel') {
+      if (!isLive(sub)) return fail(409, M.noSubscription);
+      if (sub.cancelAtPeriodEnd) return fail(409, M.alreadyStopping);
+      sub.cancelAtPeriodEnd = true;
+    }
     return ok({ url: PORTAL_URL });
   });
 

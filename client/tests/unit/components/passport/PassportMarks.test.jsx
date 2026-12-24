@@ -55,7 +55,8 @@ describe('StampOutline', () => {
     expect(svg.getAttribute('aria-hidden')).toBe('true');
     expect(svg.getAttribute('viewBox')).toBe(`-6 -6 ${width + 12} ${height + 12}`);
     expect(svg.style.transform).toBe(`rotate(${tilt}deg)`);
-    const drawn = svg.firstElementChild;
+    // Printed worn, as the passport's stamps are (24 Dec 2026)
+    const drawn = svg.querySelector('[data-stamp-wear]').firstElementChild;
     expect(drawn.tagName).toBe(outer.tag);
     expect(drawn.getAttribute('fill')).toBe('none');
     expect(drawn.getAttribute('stroke')).toBe('currentColor');
@@ -63,9 +64,9 @@ describe('StampOutline', () => {
   });
 
   it('always draws the same landmark the same way', () => {
-    const first = render(<StampOutline landmarkId='lm-7' />).container.innerHTML;
-    const second = render(<StampOutline landmarkId='lm-7' />).container.innerHTML;
-    expect(second).toBe(first);
+    // Its filter's id is the page's own (useId)
+    const drawn = () => render(<StampOutline landmarkId='lm-7' />).container.innerHTML.replace(/id="[^"]*"|url\(#[^)]*\)/g, '');
+    expect(drawn()).toBe(drawn());
   });
 });
 

@@ -1,12 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 // Icons
-import { FiArrowRight, FiCalendar } from 'react-icons/fi';
+import { FiCalendar } from 'react-icons/fi';
 // Constants
 import { countryPagePath } from '@/utils/constants/routes';
 // Data
 import { postersFor, posterUrl } from '@/utils/map/posterData';
 // Components
+import PlaneArrow from '@/components/common/PlaneArrow';
 import GuideSection from '@/components/countries/GuideSection';
 import PosterPlaceholder from '@/components/map/PosterPlaceholder';
 // Styles
@@ -96,7 +97,7 @@ function MonthBestList({ label, picks }) {
               ) : null}
               <p aria-hidden='true' className='grid grid-flow-col items-center justify-start gap-1.5 text-xs font-bold uppercase tracking-xl text-atlas-gold'>
                 Read the guide
-                <FiArrowRight />
+                <PlaneArrow />
               </p>
             </div>
           </li>

@@ -16,6 +16,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
+from scenery import wood
 
 setup(base=False)
 rng = random.Random(1050)
@@ -32,23 +33,25 @@ RW0 = RW1 - 3.2                           # its inner face
 RM = (RW0 + RW1) / 2
 ZW = 8.5                                  # its walk
 
-M['soWall'] = cavity(material('soWall', '#f1ede4', 0.85, vary='#e2dbcc', vary_scale=5, bump=0.3, bump_scale=45), 0.03, 0.6)
+M['soWall'] = cavity(masonry('soWall', '#f0ebe1', '#e6e0d4', scale=1 / (0.55 * S), rough=0.9, vary='#ebe5da'), 0.04, 0.62)     # clean lime-wash, the rubble under it faint
 M['soTrim'] = cavity(material('soTrim', '#f8f5ee', 0.7, vary='#efebe2', vary_scale=10, bump=0.12, bump_scale=120), 0.02, 0.6)
-M['soRecess'] = material('soRecess', '#d4cdbf', 0.8)
+M['soRecess'] = cavity(material('soRecess', '#cfc7b7', 0.85, vary='#c2b9a8', vary_scale=8, bump=0.3, bump_scale=60), 0.03, 0.5)
 M['soGlass'] = material('soGlass', '#38424e', 0.3, vary='#45515e', vary_scale=4)
 M['soDoor'] = material('soDoor', '#5b3e29', 0.7)
 M['soBronze'] = material('soBronze', '#4d3a22', 0.45, vary='#5f4a2c', vary_scale=8, metallic=0.7)
 M['soBronzeHi'] = material('soBronzeHi', '#8c6b3b', 0.38, metallic=0.75)
 for ax in ('X', 'Y', 'Z'):
-    M['soRoof' + ax] = cavity(banded(material('soRoof' + ax, '#7d8889', 0.4, vary='#737f80', vary_scale=8, metallic=0.4), ax, 0.314 / (0.6 * S), strength=0.4),
-                              0.02, 0.6)
-M['soLead'] = material('soLead', '#9ba3a7', 0.3, vary='#8c9498', vary_scale=6, metallic=0.6)
+    M['soRoof' + ax] = cavity(banded(material('soRoof' + ax, '#86919a', 0.38, vary='#6f7b84', vary_scale=6, metallic=0.45, bump=0.15, bump_scale=40), ax,
+                                     0.314 / (0.5 * S), strength=0.8), 0.03, 0.5)
+M['soLead'] = banded(material('soLead', '#a3adb3', 0.28, vary='#8e989e', vary_scale=6, metallic=0.65), 'Z', 0.314 / (0.55 * S), strength=0.45)    # the domes' lead sheets in courses
+M['soLeadRib'] = material('soLeadRib', '#b7c0c5', 0.25, metallic=0.7)
+M['soRim'] = material('soRim', '#4c5357', 0.6, metallic=0.4)
 M['soBrick'] = cavity(ashlar('soBrick', '#a44c34', '#b8917c', '#b55a3f', 0.6, 0.24, S), 0.03, 0.55)
 M['soBrickShade'] = material('soBrickShade', '#3a2520', 0.9)
-M['soWood'] = cavity(banded(material('soWood', '#77664f', 0.85, vary='#665746', vary_scale=14, bump=0.3, bump_scale=150), 'Z', 0.314 / (0.45 * S),
-                            strength=0.45), 0.02, 0.6)
+M['soWood'] = cavity(banded(material('soWood', '#7d6a50', 0.88, vary='#6a5843', vary_scale=30, bump=0.35, bump_scale=160), 'Z', 0.314 / (0.4 * S),
+                            strength=0.65), 0.03, 0.55)    # aspen shingles in rows
 M['soPost'] = material('soPost', '#5a4938', 0.85)
-M['soLawn'] = material('soLawn', '#6ba246', 0.88, vary='#7aae51', vary_scale=12, bump=0.35, bump_scale=200)
+M['soLawn'] = material('soLawn', '#679c43', 0.9, vary='#7cad52', vary_scale=4, bump=0.4, bump_scale=200)
 M['soPave'] = ashlar('soPave', '#c3b9a7', '#a39a89', '#b9af9c', 1.0, 1.0, S)
 M['soPath'] = material('soPath', '#cdbfa1', 0.95, vary='#bfb091', vary_scale=60, bump=0.35, bump_scale=300)
 M['soEarth'] = material('soEarth', '#8e7b5c', 0.95, vary='#7f6d50', vary_scale=40, bump=0.4, bump_scale=260)
@@ -77,8 +80,11 @@ def wall_weight(ang):
 
 
 def H(X, Y):
-    z = 0.1 * math.sin(X / 5.0 + 0.4) * math.sin(Y / 6.0 + 1.1)
-    return z + 1.8 * smooth((PL.r(X, Y) - RW0 + 6.0) / 5.0) * wall_weight(angle_of(X, Y))
+    """The lawn: level round the cathedral's apron, swelling gently away from it, up on to the rampart under the wall."""
+    d = math.hypot(max(GX0 - 2.2 - X, 0.0, X - GX1 - 6.0), max(abs(Y) - GY - 2.2, 0.0))
+    d = min(d, max(0.0, math.hypot(X - TX, Y - TY) - TR - 2.2))
+    swell = 0.45 * (1.0 + math.sin(X / 7.0 + 0.4) * math.sin(Y / 8.0 + 1.1)) + 0.25 * math.sin(X / 3.1 - Y / 4.3)
+    return smooth((d - 1.0) / 6.0) * swell + 1.8 * smooth((PL.r(X, Y) - RW0 + 6.0) / 5.0) * wall_weight(angle_of(X, Y))
 
 
 def pick(z, nz, x, y):
@@ -138,17 +144,23 @@ def zakomara(nx, ny, c, u0, u1, zs, depth):
             K.prism_y('roofY', min(ny * d0, ny * d1), max(ny * d0, ny * d1), [(um + u, z) for u, z in prof])
 
 
-def lesenes(nx, ny, c, us, z0, z1, w=0.9):
+def lesenes(nx, ny, c, us, z0, z1, w=1.0):
     at = facade(nx, ny, c)
     for u in us:
         x, y = at(u)
-        K.relief('stone', x, y, nx, ny, -0.2, 0.2, [(-w / 2, z0), (w / 2, z0), (w / 2, z1), (-w / 2, z1)])
+        K.relief('stone', x, y, nx, ny, -0.2, 0.38, [(-w / 2, z0), (w / 2, z0), (w / 2, z1), (-w / 2, z1)])
 
 
-def window(x, y, z, w, h, nx, ny):
-    """A small arched window deep in the lime-washed wall."""
+def window(x, y, z, w, h, nx, ny, orders=2):
+    """A small arched window set deep in the lime-washed wall: its arched surround standing proud in one or
+    two stepped orders round the reveal, the glass well back inside them, the sill under it."""
     K.opening('recess', x, y, z - 0.12, w + 0.36, h + 0.26, nx, ny, 'round', 0.3)
     K.opening('glass', x, y, z, w, h, nx, ny, 'round', 0.4)
+    K.relief('trim', x, y, nx, ny, -0.25, 0.36, [(u, z - 0.12 + v) for u, v in K.arch_band(w + 0.75, h + 0.45, w + 0.3, h + 0.22, 'round')])
+    if orders > 1:
+        K.relief('trim', x, y, nx, ny, -0.25, 0.52, [(u, z - 0.14 + v) for u, v in K.arch_band(w + 1.15, h + 0.68, w + 0.7, h + 0.43, 'round')])
+    e = 0.62 if orders > 1 else 0.42
+    K.relief('trim', x, y, nx, ny, -0.25, 0.58, [(-w / 2 - e, z - 0.42), (w / 2 + e, z - 0.42), (w / 2 + e, z - 0.1), (-w / 2 - e, z - 0.1)])
 
 
 def helmet(r0, h):
@@ -171,26 +183,43 @@ def cross(x, y, z, h, dove=False):
         K.blob('lead', x + 0.22, y, z + h + 0.32, 0.12, 1.0)
 
 
-def drum(name, cx, cy, z0, z1, r, n, dome_mat, dome_h, cross_h, dove=False):
+def drum(name, cx, cy, z0, z1, r, n, dome_mat, dome_h, cross_h, dove=False, rib_mat=None):
     """A tall drum: its base, n narrow windows between lesenes, the arcading and cornice under its rim,
     the helmet dome and the cross."""
     ring(name, M['soWall'], [(r, -0.3), (r, z1 - z0), (0.0, z1 - z0)], z0, cx, cy)
     ring(name + 'Base', M['soTrim'], [(r + 0.25, 0.0), (r + 0.25, 0.45), (0.0, 0.45)], z0, cx, cy)
     wh = (z1 - z0) * 0.42
+    runner = z1 - z0 > 5.0                                      # the tall drums carry the runner frieze under their arcading
+    zl = z1 - 1.92 if runner else z1 - 1.45
     for k in range(n):
         a = 2 * math.pi * (k + 0.5) / n
         c, s_ = math.cos(a), math.sin(a)
-        window(cx + r * c, cy + r * s_, z0 + 1.2, 0.5, wh, c, s_)
+        window(cx + r * c, cy + r * s_, z0 + 1.2, 0.5, wh, c, s_, orders=1)
         b = 2 * math.pi * k / n
         cb, sb = math.cos(b), math.sin(b)
-        K.relief('stone', cx + r * cb, cy + r * sb, cb, sb, -0.2, 0.16, [(-0.22, z0 + 0.45), (0.22, z0 + 0.45), (0.22, z1 - 1.45), (-0.22, z1 - 1.45)])
+        K.relief('stone', cx + r * cb, cy + r * sb, cb, sb, -0.2, 0.26, [(-0.24, z0 + 0.45), (0.24, z0 + 0.45), (0.24, zl), (-0.24, zl)])
     for k in range(2 * n):
         a = 2 * math.pi * (k + 0.5) / (2 * n)
         c, s_ = math.cos(a), math.sin(a)
-        K.opening('recess', cx + r * c, cy + r * s_, z1 - 1.25, math.pi * r / n - 0.3, 0.7, c, s_, 'round', 0.14)
+        wa = math.pi * r / n - 0.3
+        K.opening('recess', cx + r * c, cy + r * s_, z1 - 1.25, wa, 0.7, c, s_, 'round', 0.14)
+        K.relief('trim', cx + r * c, cy + r * s_, c, s_, -0.2, 0.2, [(u, z1 - 1.27 + v) for u, v in K.arch_band(wa + 0.28, 0.86, wa - 0.04, 0.68, 'round')])
     ring(name + 'Course', M['soTrim'], [(r + 0.12, 0.0), (r + 0.12, 0.2), (0.0, 0.2)], z1 - 1.5, cx, cy)
+    nt = int(2 * math.pi * r / 0.5)
+    for k in range(nt if runner else 0):                        # the 'runner': a frieze of little triangles under the course
+        a = 2 * math.pi * (k + 0.25) / nt
+        c, s_ = math.cos(a), math.sin(a)
+        K.relief('trim', cx + r * c, cy + r * s_, c, s_, -0.15, 0.1, [(-0.19, z1 - 1.52), (0.19, z1 - 1.52), (0.0, z1 - 1.8)])
+    if runner:
+        ring(name + 'Course2', M['soTrim'], [(r + 0.08, 0.0), (r + 0.08, 0.14), (0.0, 0.14)], z1 - 1.93, cx, cy)
     ring(name + 'Cornice', M['soTrim'], [(r, 0.0), (r + 0.2, 0.0), (r + 0.35, 0.25), (r + 0.35, 0.45), (0.0, 0.45)], z1 - 0.3, cx, cy)
     ring(name + 'Dome', dome_mat, helmet(r + 0.2, dome_h), z1 + 0.15, cx, cy, segs=48, smooth_=True)
+    prof = helmet(r + 0.2, dome_h)[:-2]
+    for k in range(16 if r > 3.0 else 12):                     # the seams of its sheets, up from the rim to the neck
+        a = 2 * math.pi * k / (16 if r > 3.0 else 12)
+        c, s_ = math.cos(a), math.sin(a)
+        tube(f'{name}Rib{k}', rib_mat, [PL.p(cx + (rr + 0.05) * c, cy + (rr + 0.05) * s_, z1 + 0.15 + zz) for rr, zz in prof], 0.07 * S)
+    ring(name + 'Rim', M['soRim'], [(r + 0.3, 0.0), (r + 0.3, 0.16), (0.0, 0.16)], z1 + 0.06, cx, cy)
     cross(cx, cy, z1 + 0.15 + 1.12 * dome_h - 0.15, cross_h, dove)
 
 
@@ -283,27 +312,27 @@ ring('stairTower', M['soWall'], [(TR, -0.5), (TR, ZT), (0.0, ZT)], 0.0, TX, TY)
 ring('stairPlinth', M['soTrim'], [(TR + 0.22, -0.5), (TR + 0.22, 0.55), (0.0, 0.55)], 0.0, TX, TY)
 for k, a in enumerate((165.0, 195.0, 225.0, 255.0, 200.0, 240.0)):
     c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
-    K.opening('recess', TX + TR * c, TY + TR * s_, 2.2 + 2.3 * k, 0.6, 1.4, c, s_, 'round', 0.3)
-    K.opening('glass', TX + TR * c, TY + TR * s_, 2.3 + 2.3 * k, 0.32, 1.15, c, s_, 'round', 0.4)
+    window(TX + TR * c, TY + TR * s_, 2.3 + 2.3 * k, 0.32, 1.15, c, s_, orders=1)
 for k in range(16):
     a = 2 * math.pi * (k + 0.5) / 16
     c, s_ = math.cos(a), math.sin(a)
     K.opening('recess', TX + TR * c, TY + TR * s_, ZT - 1.4, 0.85, 0.75, c, s_, 'round', 0.14)
+    K.relief('trim', TX + TR * c, TY + TR * s_, c, s_, -0.2, 0.2, [(u, ZT - 1.42 + v) for u, v in K.arch_band(1.12, 0.92, 0.8, 0.73, 'round')])
 ring('stairCornice', M['soTrim'], [(TR, 0.0), (TR + 0.2, 0.0), (TR + 0.35, 0.25), (TR + 0.35, 0.45), (0.0, 0.45)], ZT - 0.3, TX, TY)
 ring('stairRoof', M['soRoofZ'], [(TR + 0.3, 0.0), (1.9, 0.9), (0.0, 0.9)], ZT + 0.1, TX, TY)
-drum('stairDrum', TX, TY, ZT + 0.9, ZT + 4.3, 1.75, 6, M['soLead'], 3.0, 2.0)
+drum('stairDrum', TX, TY, ZT + 0.9, ZT + 4.3, 1.75, 6, M['soLead'], 3.0, 2.0, rib_mat=M['soLeadRib'])
 
 # ------------------------------------------------------------------ the drums and domes
 ZD0 = ZC + 3.2
 K.solid('stone', circle(0.0, 0.0, 4.0, 8), ZC + 0.5, ZD0)
 ring('drumCCollar', M['soRoofZ'], [(4.5, 0.0), (3.6, 0.7), (0.0, 0.7)], ZD0 - 0.55, 0.0, 0.0)
-drum('drumC', 0.0, 0.0, ZD0, ZD0 + 8.0, 3.6, 12, M['gold'], 5.4, 3.8, dove=True)
+drum('drumC', 0.0, 0.0, ZD0, ZD0 + 8.0, 3.6, 12, M['gold'], 5.4, 3.8, dove=True, rib_mat=M['gold'])
 for sx in (-1.0, 1.0):
     for sy in (-1.0, 1.0):
         dx, dy = 5.5 * sx, 6.2 * sy
         K.solid('stone', circle(dx, dy, 2.6, 8), ZC + 0.5, ZC + 1.6)
         ring(f'drumCollar{sx:.0f}{sy:.0f}', M['soRoofZ'], [(2.95, 0.0), (2.3, 0.5), (0.0, 0.5)], ZC + 1.2, dx, dy)
-        drum(f'drum{sx:.0f}{sy:.0f}', dx, dy, ZC + 1.6, ZC + 7.8, 2.3, 8, M['soLead'], 3.6, 2.6)
+        drum(f'drum{sx:.0f}{sy:.0f}', dx, dy, ZC + 1.6, ZC + 7.8, 2.3, 8, M['soLead'], 3.6, 2.6, rib_mat=M['soLeadRib'])
 
 
 # ------------------------------------------------------------------ the kremlin wall and its towers
@@ -329,17 +358,23 @@ def polar(r, ang):
     return PL.ox + r * math.cos(a), PL.oy + r * math.sin(a)
 
 
-sweep('brick', [(RW0, -1.0), (RW1, -1.0), (RW1, ZW + 2.1), (RW1 - 0.9, ZW + 2.1), (RW1 - 0.9, ZW), (RW0, ZW)], A0, A1)
+sweep('brick', [(RW0, -1.0), (RW1, -1.0), (RW1, ZW + 1.0), (RW1 - 0.9, ZW + 1.0), (RW1 - 0.9, ZW), (RW0, ZW)], A0, A1)
 sweep('brick', [(RW0 - 0.3, -1.0), (RW0, -1.0), (RW0, 2.6), (RW0 - 0.3, 2.3)], A0, A1)
-sweep('wood', [(RW0 - 0.5, ZW + 1.85), (RM, ZW + 3.5), (RW1 + 0.3, ZW + 1.85), (RW1 + 0.3, ZW + 2.1), (RM, ZW + 3.75), (RW0 - 0.5, ZW + 2.1)], A0, A1)
-for k in range(int((A1 - A0) / 5.0) + 1):
-    ang = A0 + 5.0 * k
-    x, y = polar(RW0 + 0.2, ang)
-    K.turned_box('post', x, y, 0.25, 0.25, ZW, ZW + 2.2, math.radians(ang))
+sweep('brick', [(RW0 - 0.25, ZW - 0.9), (RW0 + 0.1, ZW - 0.9), (RW0 + 0.1, ZW - 0.45), (RW0 - 0.25, ZW - 0.55)], A0, A1)       # a corbelled course under the walk
+RMER = RW1 - 0.47                                         # the merlons' middle, a hair inside the faces of the breastwork
+N_MER = int(math.radians(A1 - A0 - 14.0) * RMER / 2.7)
+for k in range(N_MER):                                    # swallow-tail merlons along the breastwork
+    ang = A0 + 7.0 + (A1 - A0 - 14.0) * (k + 0.5) / N_MER
+    a = math.radians(ang)
+    x, y = polar(RMER, ang)
+    K.relief('brick', x, y, math.cos(a), math.sin(a), -0.42, 0.42,
+             [(-0.95, ZW + 0.95), (0.95, ZW + 0.95), (1.08, ZW + 2.95), (0.0, ZW + 2.2), (-1.08, ZW + 2.95)])
 for ang in range(int(A0) + 14, int(A1) - 10, 9):
     a = math.radians(ang)
     x, y = polar(RW0, ang)
-    K.opening('brickShade', x, y, H(*polar(RW0 - 0.5, ang)) + 0.2, 2.4, 3.4, -math.cos(a), -math.sin(a), 'round', 0.6)
+    zn = H(*polar(RW0 - 0.5, ang)) + 0.2
+    K.opening('brickShade', x, y, zn, 2.4, 3.4, -math.cos(a), -math.sin(a), 'round', 0.6)
+    K.relief('brick', x, y, -math.cos(a), -math.sin(a), -0.3, 0.6, [(u, zn - 0.2 + v) for u, v in K.arch_band(3.3, 4.15, 2.34, 3.54, 'round')])
 
 # the round tower at the wall's left end: loopholes, a corbelled band, a conical wooden roof
 TA = math.radians(A1)
@@ -348,10 +383,16 @@ ring('towerRound', M['soBrick'], [(4.4, -1.0), (4.4, 15.5), (0.0, 15.5)], 0.0, t
 ring('towerRoundBand', M['soBrick'], [(4.4, 0.0), (4.75, 0.3), (4.75, 0.8), (0.0, 0.8)], 13.6, tx1, ty1, segs=40)
 ring('towerRoundRoof', M['soWood'], [(5.0, 0.0), (5.0, 0.3), (0.3, 9.0), (0.0, 9.3)], 15.4, tx1, ty1, segs=40)
 K.box('post', tx1 - 0.08, ty1 - 0.08, tx1 + 0.08, ty1 + 0.08, 24.4, 26.0)
-for z, angs in ((4.5, (215.0, 255.0, 295.0)), (9.0, (235.0, 275.0, 315.0)), (12.2, (215.0, 255.0, 295.0))):
+for z, angs in ((4.5, (215.0, 255.0, 295.0)), (8.6, (235.0, 275.0, 315.0))):
     for d in angs:
         c, s_ = math.cos(math.radians(d)), math.sin(math.radians(d))
         K.opening('brickShade', tx1 + 4.4 * c, ty1 + 4.4 * s_, z, 0.45, 1.3, c, s_, 'round', 0.3)
+        K.relief('brick', tx1 + 4.4 * c, ty1 + 4.4 * s_, c, s_, -0.25, 0.32, [(u, z - 0.25 + v) for u, v in K.arch_band(1.05, 1.85, 0.42, 1.52, 'round')])
+for k in range(18):                                       # a blind arcade round its top under the corbelled band
+    a = 2 * math.pi * (k + 0.5) / 18
+    c, s_ = math.cos(a), math.sin(a)
+    K.opening('brickShade', tx1 + 4.4 * c, ty1 + 4.4 * s_, 11.6, 0.8, 1.3, c, s_, 'round', 0.2)
+    K.relief('brick', tx1 + 4.4 * c, ty1 + 4.4 * s_, c, s_, -0.25, 0.28, [(u, 11.45 + v) for u, v in K.arch_band(1.32, 1.7, 0.76, 1.42, 'round')])
 
 # the square tower at its right end: loopholes, a corbelled band, a pyramid roof and its watch turret
 TB = math.radians(A0)
@@ -370,25 +411,33 @@ K.turned_box('post', tx2, ty2, 1.9, 1.9, 22.0, 24.8, TB)
 K.polygon_roof('wood', square(tx2, ty2, 1.3, TB), (tx2, ty2, 26.8), 24.8)
 for fx, fy in ((-math.cos(TB), -math.sin(TB)), (math.sin(TB), -math.cos(TB))):
     for u in (-2.0, 0.0, 2.0):
-        for z in (4.5, 9.0, 12.6):
+        for z in (4.5, 8.6):
             K.opening('brickShade', tx2 + 4.0 * fx - fy * u, ty2 + 4.0 * fy + fx * u, z, 0.45, 1.3, fx, fy, 'round', 0.3)
+            K.relief('brick', tx2 + 4.0 * fx - fy * u, ty2 + 4.0 * fy + fx * u, fx, fy, -0.25, 0.32,
+                     [(w_, z - 0.25 + v) for w_, v in K.arch_band(1.05, 1.85, 0.42, 1.52, 'round')])
+    for u in (-3.0, -1.5, 0.0, 1.5, 3.0):                 # and its blind arcade under the band
+        K.opening('brickShade', tx2 + 4.0 * fx - fy * u, ty2 + 4.0 * fy + fx * u, 11.6, 0.8, 1.3, fx, fy, 'round', 0.2)
+        K.relief('brick', tx2 + 4.0 * fx - fy * u, ty2 + 4.0 * fy + fx * u, fx, fy, -0.25, 0.28,
+                 [(w_, 11.45 + v) for w_, v in K.arch_band(1.32, 1.7, 0.76, 1.42, 'round')])
 
 
-# ------------------------------------------------------------------ lime trees, people
-def linden(x, y, h, seed):
-    lr = random.Random(seed)
-    z = H(x, y)
-    tube(f'lindenTrunk{seed}', M['trunk'], [PL.p(x, y, z - 0.3), PL.p(x + 0.1, y, z + h * 0.55)], 0.3 * S)
-    for j in range(9):
-        a = 2 * math.pi * j / 9 + lr.uniform(-0.3, 0.3)
-        rr = lr.uniform(0.9, 1.7)
-        K.blob('leaf', x + rr * math.cos(a), y + rr * math.sin(a), z + h * lr.uniform(0.5, 0.72), lr.uniform(1.4, 1.9), 1.1)
-    K.blob('leaf', x, y, z + h * 0.82, 1.9, 1.0)
+# ------------------------------------------------------------------ lime trees in groups on the lawn, lamps, people
+def kept_clear(x, y, r):
+    """No tree on the apron, the paths, the rampart or the towers, nor leaning over the cathedral."""
+    X, Y = plan_of(x, y)
+    m = 0.5 * r / S
+    if GX0 - 2.2 - m < X < GX1 + 6.0 + m and abs(Y) < GY + 2.2 + m:
+        return True
+    if math.hypot(X - TX, Y - TY) < TR + 2.2 + m or (X < GX0 and abs(Y) < 1.7 + m) or (Y < -GY and abs(X + 0.29) < 1.5 + m):
+        return True
+    if (PL.r(X, Y) > RW0 - 4.5 and wall_weight(angle_of(X, Y)) > 0.05) or math.hypot(X - tx1, Y - ty1) < 5.0 + m or math.hypot(X - tx2, Y - ty2) < 6.0 + m:
+        return True
+    return False
 
 
-for X, Y, h, seed in ((-22.0, 15.0, 9.5, 1), (18.0, -8.0, 9.0, 2), (21.0, -5.0, 9.5, 3)):
-    if PL.r(X, Y) < PL.reach - 4.0:
-        linden(X, Y, h, seed)
+for (X, Y, rr), seed in (((-23.0, 14.5, 4.5), 11), ((20.5, -6.0, 5.0), 12)):
+    wood(area=(*PL.xy(X, Y), rr * S), kind='broadleaf', size=3.2 * S, cap=12, seed=seed, colours=('#4f8a35', '#5f9a3f', '#437a2e'),
+         edge=0.2, gaps=0.0, avoid=kept_clear)
 
 for x, y in ((-22.0, 2.6), (-27.0, 2.6), (-22.0, -2.6), (-27.0, -2.6), (2.0, -22.5), (2.0, -27.0), (-2.6, -22.5), (-2.6, -27.0)):
     if PL.r(x, y) < PL.reach - 1.5:

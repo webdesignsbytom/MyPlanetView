@@ -39,9 +39,6 @@ M['cnCourt'] = rubble('cnCourt', '#a59c8b', '#857d6f', 0.9, 0.9, S, vary='#988f7
 M['cnLawn'] = material('cnLawn', '#6a9a44', 0.9, vary='#5d8c3b', vary_scale=10, bump=0.35, bump_scale=300)
 M['cnMoat'] = material('cnMoat', '#5f8f3e', 0.9, vary='#557f37', vary_scale=10, bump=0.35, bump_scale=300)
 M['cnGravel'] = material('cnGravel', '#c8bea8', 0.95, vary='#bab09a', vary_scale=30, bump=0.4, bump_scale=400)
-M['cnSoil'] = material('cnSoil', '#6b5640', 0.95, vary='#77614a', vary_scale=12, bump=0.4, bump_scale=120)
-M['cnTufoA'] = cavity(banded(material('cnTufoA', '#c2a467', 0.9, vary='#b4965c', vary_scale=8, bump=0.5, bump_scale=70), 'Z', 0.314 / 0.006, strength=0.3), 0.03, 0.5)
-M['cnTufoB'] = banded(material('cnTufoB', '#a98e5c', 0.92, vary='#9b8153', vary_scale=10, bump=0.4, bump_scale=90), 'Z', 0.314 / 0.005, strength=0.25)
 M['cnIron'] = material('cnIron', '#2b2d2f', 0.5, metallic=0.6)
 M['cnLampGlass'] = material('cnLampGlass', '#f4e7c4', 0.3)
 M['cnFrond'] = material('cnFrond', '#4f8c37', 0.8, vary='#5d9a40', vary_scale=20)
@@ -95,8 +92,8 @@ def gh(X, Y):
     return MOAT * (1.0 - min(1.0, (d - 14.0) / 0.8))
 
 
-NAMES = ['cnPave', 'cnLawn', 'cnMoat', 'cnCourt', 'cnGravel', 'cnSoil', 'cnTufoA', 'cnTufoB']
-PAVE, LAWN, MOATG, COURT, GRAVEL, SOIL, TUFO_A, TUFO_B = range(len(NAMES))
+NAMES = ['cnPave', 'cnLawn', 'cnMoat', 'cnCourt', 'cnGravel']
+PAVE, LAWN, MOATG, COURT, GRAVEL = range(len(NAMES))
 
 
 def plan_of(x, y):
@@ -115,18 +112,8 @@ def pick(z, nz, x, y):
     return LAWN
 
 
-def side(z, x, y):
-    """The cut down the base's edge: the ground's cover, its soil, then beds of yellow Neapolitan tuff."""
-    top = gh(*plan_of(x, y)) * S
-    if z > top - 0.01:
-        return pick(z, 1.0, x, y)
-    if z > top - 0.025:
-        return SOIL
-    u = z + 0.01 * math.sin(math.atan2(y, x) * 3.0 + 1.1)
-    return TUFO_B if math.sin(u * 90.0) + 0.5 * math.sin(u * 210.0 + 0.7) > 0.7 else TUFO_A
 
-
-land = ground_tile(lambda x, y: gh(*plan_of(x, y)) * S, [M[n] for n in NAMES], pick, rings=360, segs=1000, side=side, side_rows=40)
+land = ground_tile(lambda x, y: gh(*plan_of(x, y)) * S, [M[n] for n in NAMES], pick, rings=360, segs=1000)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 

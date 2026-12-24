@@ -29,6 +29,30 @@ describe('states on a country map', () => {
     expect(data(await owner.agent.get(`/api/maps/${map.id}/stats`)).stats.countries).toBe(1);
   });
 
+  // GET /api/shared/:code/subdivisions (audit 3, 23 Dec 2026: the one share-link read no test asked for)
+  it('shows the states through a share link, for the country asked about only', async () => {
+    const sharer = await signUp('StatesSharer', { verified: true });
+    const sharedMap = await defaultMapOf(sharer.agent);
+    await sharer.agent.put(`/api/maps/${sharedMap.id}/subdivisions/US-NY`).send({ status: 'VISITED' });
+    await sharer.agent.put(`/api/maps/${sharedMap.id}/subdivisions/US-OR`).send({ status: 'WANT_TO_GO' });
+    await sharer.agent.patch(`/api/maps/${sharedMap.id}/sharing`).send({ linkAccess: 'ANYONE_WITH_LINK' });
+    const code = data(await sharer.agent.get(`/api/maps/${sharedMap.id}/sharing`)).shareCode;
+
+    const res = await anon().get(`/api/shared/${code}/subdivisions?country=US`);
+    expect(res.status).toBe(200);
+    expect(data(res).subdivisions).toEqual(expect.arrayContaining([{ code: 'US-NY', status: 'VISITED' }, { code: 'US-OR', status: 'WANT_TO_GO' }]));
+    expect(data(res).subdivisions).toHaveLength(2);
+    expect(data(await anon().get(`/api/shared/${code}/subdivisions?country=CA`)).subdivisions).toEqual([]);
+    // A country with no map of its own, or none named, is refused; a code that isn't a link is not found
+    expect((await anon().get(`/api/shared/${code}/subdivisions?country=ZZ`)).status).toBe(400);
+    expect((await anon().get(`/api/shared/${code}/subdivisions`)).status).toBe(400);
+    expect((await anon().get('/api/shared/ZZZZ-ZZZZ-ZZZZ/subdivisions?country=US')).status).toBe(404);
+
+    // The link turned off: nothing through it
+    await sharer.agent.patch(`/api/maps/${sharedMap.id}/sharing`).send({ linkAccess: 'RESTRICTED' });
+    expect((await anon().get(`/api/shared/${code}/subdivisions?country=US`)).status).toBe(404);
+  });
+
   it("keeps Hawaii's state and the Hawaii region one visit", async () => {
     await owner.agent.put(`/api/maps/${map.id}/subdivisions/US-HI`).send({ status: 'LIVED' });
     expect((await visitsOf(owner.agent, map.id)).find((v) => v.countryCode === 'XH')).toMatchObject({ status: 'LIVED' });

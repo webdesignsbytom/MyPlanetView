@@ -172,3 +172,36 @@ describe('the passport’s cover colour in the mock', () => {
     expect(await lettering()).toBeNull();
   });
 });
+
+// 24 Dec 2026, the user's wish: four scrapbook books; a map's scrapbook is one book, chosen on
+// the first visit and seen by everyone who opens it
+describe('the scrapbook’s book in the mock', () => {
+  const homeMap = async () => (await get(`/api/maps/${HOME_MAP}/passport`)).data.passport.map;
+
+  it('is the owner’s to choose, kept apart from the cover, and null goes back to not chosen', async () => {
+    expect(await homeMap()).toMatchObject({ scrapbookDesign: null, canChooseScrapbook: true });
+    for (const value of ['ATLAS', 'journal', '']) {
+      const bad = await patch(`/api/maps/${HOME_MAP}`, { scrapbookDesign: value });
+      expect(bad.status).toBe(400);
+      expect(bad.body.message).toBe(EVENT_MESSAGES.invalidScrapbookDesign);
+    }
+    expect((await homeMap()).scrapbookDesign).toBeNull();
+    for (const value of ['COLLAGE', 'JOURNAL', 'NIGHT', 'KEEPSAKE']) {
+      expect((await patch(`/api/maps/${HOME_MAP}`, { scrapbookDesign: value })).status).toBe(200);
+      expect((await homeMap()).scrapbookDesign).toBe(value);
+    }
+    expect((await patch(`/api/maps/${HOME_MAP}`, { passportColour: 'TAN' })).status).toBe(200);
+    expect(await homeMap()).toMatchObject({ passportColour: 'TAN', scrapbookDesign: 'KEEPSAKE' });
+    expect((await get(`/api/users/export/maps/${HOME_MAP}`)).data.map.scrapbookDesign).toBe('KEEPSAKE');
+    expect((await patch(`/api/maps/${HOME_MAP}`, { scrapbookDesign: null })).status).toBe(200);
+    expect((await homeMap()).scrapbookDesign).toBeNull();
+    expect((await get(`/api/users/export/maps/${HOME_MAP}`)).data.map.scrapbookDesign).toBeNull();
+  });
+
+  it('shows a viewer and the share link the book chosen, with no say over it', async () => {
+    db().maps.find((m) => m.id === SAM_MAP).scrapbookDesign = 'NIGHT';
+    expect((await get(`/api/maps/${SAM_MAP}/passport`)).data.passport.map).toMatchObject({ scrapbookDesign: 'NIGHT', canChooseScrapbook: false });
+    expect((await patch(`/api/maps/${SAM_MAP}`, { scrapbookDesign: 'JOURNAL' })).status).toBe(403);
+    expect((await get('/api/shared/SAMG4PYEAR22/passport')).data.passport.map).toMatchObject({ scrapbookDesign: 'NIGHT', canChooseScrapbook: false });
+  });
+});

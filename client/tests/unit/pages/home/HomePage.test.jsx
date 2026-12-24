@@ -13,13 +13,10 @@ vi.mock('@/api/communityApi', () => ({ getCommunityCounts: () => Promise.resolve
 // render: none here
 vi.mock('@/api/plansApi', () => ({ getFoundingOffer: () => Promise.resolve({ founding: null }) }));
 
-// The home page (29 Nov 2026, the user's wish: the draft at /dev/home with its picture 19 made the
-// real one). jsdom loads no pictures, so the globe is never drawn here: the page's bar, cards and
-// dialog still work (the e2e test, home.spec.js, sees the globe)
+// The home page: the site's bar, its top (since 24 Dec 2026, the user's pick from the hero lab,
+// design 32: components/home/HomeHero.jsx, tested in components/home/home.test.jsx), the sections
+// and the footer
 const open = (auth = authValue()) => renderPage(<HomePage />, { path: HOME_PAGE_URL, auth });
-const cardIds = () => [...document.querySelectorAll('[data-destination]')].map((card) => card.getAttribute('data-destination'));
-const dialog = () => document.querySelector('dialog');
-const isOpen = () => dialog().hasAttribute('open');
 const nav = () => within(screen.getByRole('navigation', { name: 'Main' }));
 const navLinks = () => [...document.querySelectorAll('#site-nav a')].map((link) => [link.textContent, link.getAttribute('href')]);
 
@@ -33,8 +30,8 @@ describe('HomePage', () => {
     expect(main.getAttribute('aria-labelledby')).toBe('home-heading');
     // Since 21 Dec 2026 (the user's message): what the site is, for search, in three lines
     expect(headings()).toEqual(['Your travel Photo Album on your own world map']);
-    expect(main.textContent).toContain('Keep · Share · Plan · Collect');
-    expect(main.textContent).toContain('Every photo sorted by country and trip, and shared privately with the people you choose.');
+    expect(main.textContent).toContain('Picture your travel.');
+    expect(main.textContent).toContain('Every photo on its country and trip');
   });
 
   it('uses the full home title and its structured data, indexed', async () => {
@@ -45,21 +42,16 @@ describe('HomePage', () => {
     expect(document.querySelectorAll('script[type="application/ld+json"]').length).toBeGreaterThanOrEqual(2);
   });
 
-  it('draws the travel collage (picture 19) behind the hero, decorative, preloaded and fetched first', () => {
+  // 24 Dec 2026: your world map on a print the page's first paint, fetched first; the travel
+  // collage behind the words (picture 19), preloaded, before
+  it('fetches the world map on its print first, decorative, and preloads no picture', () => {
     open();
     const main = onlyMain().main;
-    const img = main.querySelector('[data-hero-picture]');
-    expect(img.getAttribute('data-hero-picture')).toBe('home');
-    expect(img.getAttribute('alt')).toBe('');
-    expect(img.getAttribute('src')).toMatch(/hero-1683\.webp/);
-    expect(img.getAttribute('fetchpriority')).toBe('high');
-    expect(img.closest('picture').querySelector('source').getAttribute('type')).toBe('image/avif');
-    expect(img.closest('picture').querySelector('source').getAttribute('srcset')).toMatch(/hero-1683\.avif/);
-    const preload = document.head.querySelector('link[rel="preload"][as="image"]');
-    expect(preload.getAttribute('href')).toMatch(/hero-1683\.avif/);
-    expect(preload.getAttribute('type')).toBe('image/avif');
-    // The dev page's picker of other pictures isn't on the real page
-    expect(document.querySelector('[data-background-picker]')).toBeNull();
+    const map = main.querySelector('[data-home-photo="world"] img');
+    expect(map.getAttribute('alt')).toBe('');
+    expect(map.getAttribute('fetchpriority')).toBe('high');
+    expect(main.querySelector('[data-hero-picture]')).toBeNull();
+    expect(document.head.querySelector('link[rel="preload"][as="image"]')).toBeNull();
   });
 
   it('has the site’s real links in its own bar, signed out, Home the page you’re on', () => {
@@ -125,41 +117,14 @@ describe('HomePage', () => {
     expect(screen.getByText('Open Your Travel Map').closest('a').getAttribute('href')).toBe(MAP_PAGE_URL);
   });
 
-  it('shows the features, three destination cards and no pause button', () => {
+  // 24 Dec 2026: the turning globe, its destination cards and their photo dialog gone with the old top
+  it('has no globe, destination cards or photo dialog', () => {
     open();
-    const lede = screen.getByText('Every photo sorted by country and trip, and shared privately with the people you choose.');
-    expect(lede.previousElementSibling.textContent).toBe('Keep · Share · Plan · Collect');
-    const features = screen.getByLabelText('Travel map features');
-    expect([...features.querySelectorAll('li')].map((item) => item.textContent)).toEqual([
-      'YourPhoto Album',
-      'On YourWorld Map',
-      'PlanAdventures',
-      'CollectThe World',
-    ]);
-    expect(cardIds()).toEqual(['392', '764', '036']);
-    expect(screen.queryByLabelText(/rotation/)).toBeNull();
+    expect(document.querySelector('canvas')).toBeNull();
+    expect(document.querySelector('[data-destination]')).toBeNull();
+    expect(document.querySelector('dialog')).toBeNull();
+    expect(screen.queryByLabelText('Travel map features')).toBeNull();
   });
-
-  it('opens a destination from its card, its photo credited, and closes it', () => {
-    open();
-    expect(isOpen()).toBe(false);
-    fireEvent.click(document.querySelector('[data-destination="392"]'));
-    expect(isOpen()).toBe(true);
-    const box = within(dialog());
-    expect(box.getByRole('heading', { level: 2 }).textContent).toBe('Japan');
-    expect(box.getByRole('heading', { level: 3 }).textContent).toBe('Mount Fuji');
-    expect(box.getByText('A solitary volcanic peak above Honshu.')).toBeTruthy();
-    expect(box.getByAltText('Mount Fuji')).toBeTruthy();
-    const credit = dialog().querySelector('[data-photo-credit]');
-    expect(credit.textContent).toBe('Photo: Suicasmo, CC BY-SA 4.0');
-    expect([...credit.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
-      'https://commons.wikimedia.org/wiki/File:View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg',
-      'https://creativecommons.org/licenses/by-sa/4.0/',
-    ]);
-    fireEvent.click(box.getByLabelText('Close'));
-    expect(isOpen()).toBe(false);
-  });
-
 
   // 29 Nov 2026, the user's wish: "get rid of the credits" (the list under the hero). The footer,
   // gone with it, came back on 21 Dec 2026 with the sections under the hero

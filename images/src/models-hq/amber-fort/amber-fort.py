@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='sand')
+setup(base=False)
 rng = random.Random(1592)
 M['amber'] = material('amberWall', '#e7c98b', 0.75, vary='#dbba78', vary_scale=14, bump=0.1, bump_scale=200)
 M['amberLight'] = material('amberLight', '#f0ddb2', 0.7, vary='#e6cf9e', vary_scale=14, bump=0.08, bump_scale=200)
@@ -29,7 +29,6 @@ M['lake'] = material('maotaLake', '#4a8a96', 0.06, vary='#55969f', vary_scale=4,
 M['bed'] = material('kesarBed', '#5f9a3c', 0.85, vary='#6aa645', vary_scale=20, bump=0.3, bump_scale=200)
 M['saffron'] = material('kesarFlowers', '#e8963a', 0.8, vary='#f0a84a', vary_scale=40)
 M['court'] = masonry('amberCourt', '#e2d3b4', '#c4b392', scale=120, rough=0.8, vary='#d9c9a8')
-bpy.data.objects['turf'].data.materials[0] = M['lake']
 
 S = 0.0145             # metres to the tile's units
 YO = -6.0              # the plan's middle on the tile's
@@ -72,14 +71,19 @@ BEFORE = set(bpy.data.objects)
 
 def H(x, y):
     h = ground(x / S, y / S - YO)
-    return -0.003 if h < 0 else (Z0 - G) + h * S
+    if h < 0:
+        return -0.001
+    return (Z0 - G) * (1.0 - sst(PLINTH_R - 0.12, PLINTH_R - 0.02, math.hypot(x, y))) + h * S     # at the turf's top by the rim
 
 
 def pick(z, nz, x, y):
+    if z < -0.0005:
+        return 2                     # the lake (at -0.001; ground at G reads a hair below 0 in a face's centre)
     return 1 if nz < 0.72 else 0
 
 
-terrain('hills', H, [M['scrub'], M['rockA']], pick, rings=150, segs=420)
+# the hills, the lake and the base one piece (ground_tile): the lake's water and the hills' scrub wrap over the edge in their own colours
+ground_tile(H, [M['scrub'], M['rockA'], M['lake']], pick, rings=300, segs=900)
 
 WIN, DARK = [], []
 
@@ -154,7 +158,7 @@ blk('lakeWall', M['fortWall'], -64.6, 52.6, -46.6, -45.4, -1.2, 3.2, bevel=0)
 crenels('lakeWallMerlons', -64.0, -46.0, 52.0, -46.0, 3.2, mat='fortWall')
 for k, x in enumerate((-40.0, 8.0)):
     for j in range(4):
-        blk(f'ghat{k}_{j}', M['court'], x - 6.0, x + 6.0, -50.0 + j * 1.0, -46.6 + j * 0.0, -1.2, 0.4 + j * 0.5 - 0.5, bevel=0)
+        blk(f'ghat{k}_{j}', M['court'], x - 6.0, x + 6.0, -50.0 + j * 1.0, -46.6, -1.2, 0.4 + j * 0.5 - 0.5, bevel=0)
 for k, x in enumerate((-64.0, -22.0, 22.0, 52.0)):
     cylinder(f'lakeBastion{k}', M['fortWall'], 4.0 * S, 7.0 * S, P(x, -46.0, -1.2), segs=24, r2=3.6 * S)
     chhatri(f'lakeBastionKiosk{k}', x, -46.0, 5.8, 1.8, 2.6)

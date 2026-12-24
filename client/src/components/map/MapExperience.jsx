@@ -1513,7 +1513,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             onShowBadges={openBadges}
             // Not through a share link: the card is the map of someone who's on it
             onShareCard={shareCode ? undefined : () => setShareCard(mapCardOptions(map, design))}
-            onPoster={shareCode ? undefined : () => setPoster(mapPosterOptions(map, design, styleId))}
+            onPoster={shareCode ? undefined : () => setPoster(mapPosterOptions(map))}
             // A video of the map, its photos or its passport (job 8): never through a share link
             onMakeVideo={shareCode ? undefined : () => setVideoMakerOpen(true)}
             onGuessGame={canEdit ? () => setGuessGameOpen(true) : undefined}
@@ -2262,14 +2262,41 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
 
         {recapYear ? (
           <MapOverlayBoundary onClose={() => setRecapYear(null)}>
-            <YearRecapDialog map={map} design={design} year={recapYear} onClose={() => setRecapYear(null)} />
+            <YearRecapDialog
+              map={map}
+              design={design}
+              year={recapYear}
+              // "Share my map's link": the year closed, the map's own sharing dialog open
+              onShareLink={
+                canShare
+                  ? () => {
+                      setRecapYear(null);
+                      dispatch({ type: 'share', open: true });
+                    }
+                  : null
+              }
+              onClose={() => setRecapYear(null)}
+            />
           </MapOverlayBoundary>
         ) : null}
 
         {/* The New Year's or a birthday's look back (utils/recap/lookBacks.js) */}
         {lookBackOpen ? (
           <MapOverlayBoundary onClose={() => setLookBackOpen(null)}>
-            <YearRecapDialog map={map} design={design} lookBack={lookBackOpen} onClose={() => setLookBackOpen(null)} />
+            <YearRecapDialog
+              map={map}
+              design={design}
+              lookBack={lookBackOpen}
+              onShareLink={
+                canShare
+                  ? () => {
+                      setLookBackOpen(null);
+                      dispatch({ type: 'share', open: true });
+                    }
+                  : null
+              }
+              onClose={() => setLookBackOpen(null)}
+            />
           </MapOverlayBoundary>
         ) : null}
 
@@ -2295,8 +2322,6 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
           <MapOverlayBoundary onClose={() => setVideoMakerOpen(false)}>
             <VideoMakerDialog
               map={map}
-              design={design}
-              showStrings={settings.showStrings !== false}
               hasPhotos={(map.stats?.photos ?? 0) > 0}
               onClose={() => setVideoMakerOpen(false)}
             />

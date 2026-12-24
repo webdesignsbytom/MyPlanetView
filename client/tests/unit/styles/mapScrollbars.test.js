@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 // 18 Dec 2026, the user's wish: "I want scrollbars on the map page hidden on phones and tablets.
 // People know to use their fingers to scroll. Hide them all on the map page only."
-const css = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/index.css'), 'utf8');
+const css = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/index.css'), 'utf8').replace(/\r\n/g, '\n');
 
 function touchRule() {
   const start = css.indexOf('@media (pointer: coarse) {\n    :root[data-map-open]');

@@ -54,7 +54,7 @@ describe('Navbar', () => {
     const { labels, desktop } = draw({ user: { email: 'sam@example.com', role: 'USER' } });
     // The bucket list's navy copy (16 Dec 2026) went on 17 Dec 2026, when it became dark mode
     // About straight after My map (20 Dec 2026, the user's wish)
-    expect(labels()).toEqual(['Home', 'My Map', 'About', 'Bucket List', 'Challenges', 'FAQ', 'Passport', 'Contact', 'Account', 'Logout']);
+    expect(labels()).toEqual(['Home', 'My Map', 'About', 'Bucket List', 'Challenges', 'FAQ', 'Passport', 'Scrapbook', 'Contact', 'Account', 'Logout']);
     expect(desktop.querySelector(`a[href="${PASSPORT_PAGE_URL}"]`)).toBeTruthy();
     expect(desktop.querySelector(`a[href="${MAP_PAGE_URL}"]`)).toBeTruthy();
     expect(desktop.querySelector(`a[href="${BUCKET_LIST_PAGE_URL}"]`)).toBeTruthy();

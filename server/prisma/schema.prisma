@@ -457,6 +457,11 @@ model TravelMap {
   // lettering"): GOLD or SILVER (PASSPORT_LETTERINGS), chosen as the colour is; null is the
   // plan's own (Business silver, the others gold). Checked in code
   passportLettering String?
+  // The scrapbook's book (24 Dec 2026, the user's wish: four books, each a cover and a page
+  // design, every page in one book alike): one of utils/scrapbookDesigns.js SCRAPBOOK_DESIGNS,
+  // chosen by the owner or a co-owner on their first visit and seen by everyone who opens the
+  // scrapbook; null is not chosen yet. Checked in code
+  scrapbookDesign   String?
 
   travellers Traveller[]
   members    MapMember[]

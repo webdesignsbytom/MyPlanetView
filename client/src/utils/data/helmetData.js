@@ -37,9 +37,11 @@ import {
   DEV_SELECT_LAB_PAGE_URL,
   DEV_DESIGN_LAB_PAGE_URL,
   DEV_HERO_LAB_PAGE_URL,
-  DEV_HOME_DRAFT_PAGE_URL,
+  DEV_CELEBRATION_LAB_PAGE_URL,
   DEV_SHARE_CARD_LAB_PAGE_URL,
+  DEV_PICTURE_LAB_PAGE_URL,
   DEV_STAMP_LAB_PAGE_URL,
+  DEV_SCRAPBOOK_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
@@ -75,8 +77,8 @@ import {
   SHARED_PASSPORT_PAGE_URL,
   MAP_BUCKET_LIST_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
-  MAP_WONDERS_PAGE_URL,
-  WONDERS_PAGE_URL,
+  MAP_SCRAPBOOK_PAGE_URL,
+  SCRAPBOOK_PAGE_URL,
   MAP_TRIPS_PAGE_URL,
   TRIPS_PAGE_URL,
 } from '../constants/routes.js';
@@ -349,16 +351,16 @@ export const helmetData = {
     indexing: 'noindex,nofollow',
   },
 
-  // The wonders seen on a map (15 Dec 2026): its own address, and your own map's
-  [MAP_WONDERS_PAGE_URL]: {
-    pageName: 'Wonders',
-    desc: `A ${CompanyName} map's wonders: every landmark seen, a scrapbook page each with its model and photos.`,
+  // The scrapbook of the landmarks seen on a map (15 Dec 2026): its own address, and your own map's
+  [MAP_SCRAPBOOK_PAGE_URL]: {
+    pageName: 'Scrapbook',
+    desc: `A ${CompanyName} map's scrapbook: every landmark seen, a page each with its model and photos.`,
     indexing: 'noindex,nofollow',
   },
 
-  [WONDERS_PAGE_URL]: {
-    pageName: 'Wonders',
-    desc: `Your ${CompanyName} wonders: every landmark you've seen, a scrapbook page each with its model and your photos.`,
+  [SCRAPBOOK_PAGE_URL]: {
+    pageName: 'Scrapbook',
+    desc: `Your ${CompanyName} scrapbook: every landmark you've seen, a page each with its model and your photos.`,
     indexing: 'noindex,nofollow',
   },
 
@@ -501,10 +503,20 @@ export const helmetData = {
     indexing: 'noindex,nofollow',
     desc: 'The home page’s top drawn several very different ways, to pick a design from.',
   },
+  [DEV_CELEBRATION_LAB_PAGE_URL]: {
+    pageName: 'Celebration Lab (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'The celebration a country marked visited plays, drawn several new ways, to pick a design from.',
+  },
   [DEV_DESIGN_LAB_PAGE_URL]: {
     pageName: 'Design Lab (Dev)',
     indexing: 'noindex,nofollow',
     desc: 'Buttons, loading looks and cards drawn several ways, to pick a design from.',
+  },
+  [DEV_SCRAPBOOK_LAB_PAGE_URL]: {
+    pageName: 'Scrapbook Lab (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'The scrapbook’s cover and pages, its pages laid out several ways, to design with.',
   },
   [DEV_STAMP_LAB_PAGE_URL]: {
     pageName: 'Stamps (Dev)',
@@ -516,10 +528,10 @@ export const helmetData = {
     indexing: 'noindex,nofollow',
     desc: 'New looks for the medal, share and social images, to pick from.',
   },
-  [DEV_HOME_DRAFT_PAGE_URL]: {
-    pageName: 'Home Page Pictures (Dev)',
+  [DEV_PICTURE_LAB_PAGE_URL]: {
+    pageName: 'Picture Lab (Dev)',
     indexing: 'noindex,nofollow',
-    desc: 'The home page with other pictures to try behind its hero.',
+    desc: 'Every other picture the site draws, as it draws them today: the poster, postcards, stories and videos.',
   },
   [DEV_BUTTON_COLOUR_LAB_PAGE_URL]: {
     pageName: 'Button Colours (Dev)',

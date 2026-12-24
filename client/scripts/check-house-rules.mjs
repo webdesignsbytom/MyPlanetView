@@ -18,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { unsaidNewTabLinks } from './newTabLinks.mjs';
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 
@@ -34,6 +35,8 @@ const COLOUR_EXEMPT = new Set([
   'utils/designLab/shareCardDesigns.js',
   // The share cards' designs, drawn on a canvas (22 Dec 2026, moved from the design lab).
   'utils/shareCard/ticketCards.js',
+  // The picture lab's ticket designs of the site's other pictures, on a canvas (24 Dec 2026).
+  'utils/pictures/ticketPictures.js',
 ]);
 
 function sourceFiles(dir = SRC, out = []) {
@@ -47,10 +50,11 @@ function sourceFiles(dir = SRC, out = []) {
 
 const FILES = sourceFiles().map((f) => ({
   rel: path.relative(SRC, f).split(path.sep).join('/'),
-  // Comments stripped, so a comment naming a banned pattern doesn't trip it.
+  // Comments stripped, so a comment naming a banned pattern doesn't trip it. A block comment
+  // keeps its line breaks, so the lines reported are the file's own.
   src: fs
     .readFileSync(f, 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ''))
     .replace(/^\s*\/\/.*$/gm, ''),
 }));
 
@@ -98,7 +102,7 @@ for (const [label, pattern] of COLOUR_RULES) {
 // contact form's): a bare <input>, <textarea> or <select> elsewhere, or ui/'s surface class
 // borrowed for one, draws a field of its own. The exceptions are fields with nothing of their
 // own to draw: a hidden file picker, a colour swatch, a radio card's hidden radio.
-const FIELD_EXEMPT_DIRS = ['components/ui/', 'pages/dev/', 'components/designLab/', 'components/homeDraft/'];
+const FIELD_EXEMPT_DIRS = ['components/ui/', 'pages/dev/', 'components/designLab/'];
 const BARE_INPUT_TYPES = new Set(['file', 'color', 'radio']);
 const fieldProblems = [];
 for (const { rel, src } of FILES) {
@@ -132,6 +136,22 @@ if (barProblems.length) {
   console.error(`\n✖ the browser's own progress bar (${barProblems.length}): use components/common/ProgressBar`);
   for (const f of barProblems) console.error(`   ${f}`);
   console.error('\nHouse rules: every progress bar is the site\'s own, so they all look alike.');
+  process.exit(1);
+}
+
+// A link that opens a new tab says so to screen readers (audit 3, 23 Dec 2026, D1; WCAG 3.2.5):
+// <NewTabHint /> inside it, or NEW_TAB_WORDS at the end of its aria-label (scripts/newTabLinks.mjs).
+// The labs (dev server only) are left out.
+const NEW_TAB_EXEMPT_DIRS = ['pages/dev/', 'components/designLab/', 'components/heroLab/', 'components/buttonColourLab/', 'dev/'];
+const tabProblems = [];
+for (const { rel, src } of FILES) {
+  if (NEW_TAB_EXEMPT_DIRS.some((dir) => rel.startsWith(dir))) continue;
+  for (const { index, tag } of unsaidNewTabLinks(src)) tabProblems.push(`${rel}:${src.slice(0, index).split('\n').length}  <${tag} target="_blank">`);
+}
+if (tabProblems.length) {
+  console.error(`\n✖ a link that opens a new tab without saying so (${tabProblems.length}): put <NewTabHint /> (components/common) inside it, or end its aria-label with NEW_TAB_WORDS`);
+  for (const f of tabProblems) console.error(`   ${f}`);
+  console.error('\nHouse rules: a screen reader is told before a link takes it to a new tab.');
   process.exit(1);
 }
 

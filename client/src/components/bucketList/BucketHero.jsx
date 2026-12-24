@@ -37,7 +37,13 @@ const SECOND_MARK = 'postmark-red absolute left-[55%] top-[54%] block h-auto w-[
 // left of that print. Peru's country stamp from the map's loading screen, for Machu Picchu above it
 // (22 Dec 2026, the user's wish: "a combination of these country stamps and the little stamps";
 // "Adventure awaits" before), taking the cream ink in dark mode (.stamp-cream-in-dark)
-const PERU_STAMP = 'stamp-cream-in-dark absolute left-0 top-[58%] block h-auto w-[27%] lg:left-[-6%] lg:top-[71%] lg:w-[19%]';
+// Bigger since 23 Dec 2026, so it holds its own beside the postmarks
+const PERU_STAMP = 'stamp-cream-in-dark absolute left-0 top-[57%] block h-auto w-[33%] lg:left-[-6%] lg:top-[69%] lg:w-[22%]';
+
+// A fourth, blue, "Once in a lifetime" with a globe, on the paper under the tiger's foot (23 Dec
+// 2026, the user's wish: every page's prints with the daily landmark's mix of stamps), the ink the
+// others lack
+const LIFETIME_MARK = 'postmark-blue absolute right-[3%] top-[72%] block h-auto w-[24%] -rotate-6 lg:left-[57%] lg:right-auto lg:top-[71%] lg:w-[17%]';
 
 /**
  * The bucket list page's top (16 Dec 2026, the user's design): "One day, someday" between gold
@@ -64,6 +70,7 @@ function BucketHero({ headingId }) {
         <>
           <HeroPostmark />
           <Postmark id='bucket-postmark-someday' top='ONE DAY' bottom='SOMEDAY' className={SECOND_MARK} data-bucket-postmark-second='' />
+          <Postmark id='bucket-postmark-lifetime' top='ONCE IN A' bottom='LIFETIME' middle='globe' className={LIFETIME_MARK} data-bucket-postmark-lifetime='' />
           <CountryStamp id='bucket-hero-stamp-pe' code='PE' ink='green' rotate={-12} className={PERU_STAMP} data-bucket-stamp='PE' />
         </>
       }

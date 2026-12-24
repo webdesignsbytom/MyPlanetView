@@ -21,7 +21,6 @@ M['flagWhite'] = material('cnFlagWhite', '#f2f2ee', 0.6)
 M['flagGreen'] = material('cnFlagGreen', '#2f8a3e', 0.6)
 M['dragon'] = material('cnDragon', '#c8282a', 0.6)
 TOWN = [material(f'cnTown{k}', c, 0.8, vary=c, vary_scale=30, bump=0.06, bump_scale=200) for k, c in enumerate(('#efeadf', '#e3dccd', '#d8d0c0', '#f2ece0', '#e9dfcb'))]
-bpy.data.objects['turf'].data.materials[0] = M['water']
 
 S = 0.0170             # metres to the tile's units
 Z0 = G + 0.004
@@ -73,8 +72,14 @@ def tower(name, x, y, r, h, segs=10, slits=True):
 
 # ------------------------------------------------------------------ the quay, the bank, the town's ground
 QY = -34.0                 # the quay's edge on the river
-slab('land', M['grass'], [((x + XO) * S, (y + YO) * S) for x, y in ((-140.0, QY), (140.0, QY), (140.0, 140.0), (-140.0, 140.0))], G - 0.002, Z0 - 0.0002)
-slab('quay', M['quay'], [((x + XO) * S, (y + YO) * S) for x, y in ((-140.0, QY - 0.3), (140.0, QY - 0.3), (140.0, -24.0), (-140.0, -24.0))], G - 0.002, Z0 + 0.6 * S)
+QH = 0.4                   # the quay's top over the town's ground: low enough for the rim to rise to it at the edge
+# the river, the quay and the town's ground each run out to the edge, so the rim wraps each in its own colour (the river matte)
+slab('river', M['water'], [((x + XO) * S, (y + YO) * S) for x, y in ((-140.0, -140.0), (140.0, -140.0), (140.0, QY - 0.2), (-140.0, QY - 0.2))],
+     G - 0.0008, G + 0.0004, margin=0.005)
+slab('land', M['grass'], [((x + XO) * S, (y + YO) * S) for x, y in ((-140.0, QY), (140.0, QY), (140.0, 140.0), (-140.0, 140.0))], G - 0.002, Z0 - 0.0002,
+     margin=0.005)
+slab('quay', M['quay'], [((x + XO) * S, (y + YO) * S) for x, y in ((-140.0, QY - 0.3), (140.0, QY - 0.3), (140.0, -24.0), (-140.0, -24.0))], G - 0.002, Z0 + QH * S,
+     margin=0.005)
 for k, (x, y, rot, col) in enumerate(((-40.0, -46.0, 0.1, 'white'), (-8.0, -52.0, -0.2, 'blue'), (26.0, -47.0, 0.15, 'red'), (52.0, -42.0, -0.1, 'white'))):
     c = P(x, y, 0.0)
     c.z = G - 0.4 * S
@@ -175,7 +180,7 @@ for j in range(20):
     x, y = rng.uniform(-70.0, 70.0), rng.uniform(-33.0, -27.0)
     if math.hypot(x + XO, y + YO) > R_MAX - 2.0:
         continue
-    c = P(x, y, 0.6)
+    c = P(x, y, QH)
     person(f'p{j}', c.x, c.y, rng.random() * 6, ('red', 'blue', 'yellow', 'green', 'white')[j % 5], z=c.z, scale=1.05)
 
 R = Matrix.Rotation(math.radians(-14.0), 4, 'Z')

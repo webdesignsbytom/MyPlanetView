@@ -6,6 +6,7 @@ import CompassRule from '@/components/common/CompassRule';
 // Utils
 import { pastelFill } from '@/utils/map/visitStatus';
 import { WORLD_VIEW_BOX, worldByPastel } from '@/utils/trips/planTripWorld';
+import NewTabHint from '@/components/common/NewTabHint';
 
 const CREDIT_LINK = 'underline underline-offset-2 hover:text-(--atlas-gold)';
 // Words over a photo keep a soft dark edge, so they read on a light one too (OneShotHero's)
@@ -77,11 +78,13 @@ function PlanTripHero({ titleId, picture, firstStop = null }) {
             Photo:{' '}
             <a href={credit.source} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
               {credit.author}
+              <NewTabHint />
             </a>
             {credit.licence ? ', ' : null}
             {credit.licence && credit.licenceUrl ? (
               <a href={credit.licenceUrl} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
                 {credit.licence}
+                <NewTabHint />
               </a>
             ) : (
               credit.licence

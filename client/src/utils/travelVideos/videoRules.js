@@ -1,14 +1,13 @@
 // Videos for TikTok, Reels and Shorts (10 Dec 2026, job 8; docs/design/site-design.md "Travel
 // videos"): three, each worked out from the map before a frame is drawn. The map reveal fills the
 // world in country by country in the order visited; the photo slideshow plays the photos in the
-// order taken, each country's poster before its photos; the passport is flicked through page by
+// order taken, a ticket with each country's shape before its photos; the passport is flicked through page by
 // page, its stamps landing. Each is 1080 × 1920 at 30 frames a second, 10 to 30 seconds long,
 // never a hidden photo (videoPhotos; the passport is read as a viewer sees it). Pure.
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { countsAsVisited } from '@/utils/map/visitStatus';
 import { countedCountryCodes } from '@/utils/map/ukNations';
 import { isSpecialPlace } from '@/utils/map/specialPlaces';
-import { stringsOfKind } from '@/utils/map/mapStrings';
 import { passportPageOrder } from '@/utils/passport/passportOrder';
 
 export const VIDEO_WIDTH = 1080;
@@ -19,7 +18,7 @@ export const MAX_SECONDS = 30;
 
 export const VIDEO_KINDS = Object.freeze([
   Object.freeze({ id: 'reveal', name: 'Map reveal', blurb: 'Your map filling in, country by country, in the order you went.' }),
-  Object.freeze({ id: 'slideshow', name: 'Photo slideshow', blurb: 'Your photos in the order taken, each country’s poster before its photos.' }),
+  Object.freeze({ id: 'slideshow', name: 'Photo slideshow', blurb: 'Your photos in the order taken, a ticket with each country’s shape before its photos.' }),
   Object.freeze({ id: 'passport', name: 'Passport', blurb: 'Your passport flicked through, page by page, the stamps landing.' }),
 ]);
 export const videoKind = (id) => VIDEO_KINDS.find((kind) => kind.id === id) ?? VIDEO_KINDS[0];
@@ -80,22 +79,7 @@ export function revealTimeline(places, { seconds } = {}) {
   };
 }
 
-/**
- * The map's strings between places been to, each drawn from the end reached first to the other
- * as the second is reached: `[{ from, to, at }]` (`from` the earlier). Strings to a place the
- * reveal doesn't reach are left out.
- */
-export function revealStrings(strings, timeline) {
-  const atOf = new Map(timeline.events.map((event) => [event.code, event.at]));
-  return stringsOfKind(strings, 'VISITED').flatMap((string) => {
-    const a = atOf.get(string.from);
-    const b = atOf.get(string.to);
-    if (a === undefined || b === undefined) return [];
-    return [a <= b ? { from: string.from, to: string.to, at: b } : { from: string.to, to: string.from, at: a }];
-  });
-}
-
-// The photo slideshow: a title card, then each country's poster and its photos, then the end card
+// The photo slideshow: an opening ticket, then each country's ticket and its photos, then "The end"
 export const SLIDE_INTRO_SECONDS = 2;
 export const SLIDE_TITLE_SECONDS = 1.5;
 export const SLIDE_PHOTO_SECONDS = 2.5;

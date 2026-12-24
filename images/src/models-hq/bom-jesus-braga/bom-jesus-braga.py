@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='grass')
+setup(base=False)
 rng = random.Random(1723)
 S = 0.016
 TURN = math.radians(-10.0)
@@ -93,6 +93,8 @@ def ramp(y):
 
 def ground(x, y):
     ax = abs(x)
+    if -91.0 < y < -81.0:                              # the road at the foot, level out to the edge on both sides
+        return 0.0
     if y >= YT - 0.5 and ax < 28.5:                    # the terrace
         return ZT - 0.4
     if y < Y0 and ax < 22.0:                           # the plaza at the foot
@@ -115,10 +117,12 @@ def H(x, y):
 def pick(z, nz, x, y):
     if z < 0.3 * S and abs(x / S) < 22 and y / S < Y0:
         return 1
+    if math.hypot(x, y) > 1.25:                        # the hillside's grass where it comes down to the rim, wrapping over the edge
+        return 0
     return 2 if nz < 0.55 else 0
 
 
-terrain('ground', H, [M['grass'], M['paving'], M['earth']], pick, rings=200, segs=600)
+ground_tile(H, [M['grass'], M['paving'], M['earth']], pick)    # the hillside and the base one piece
 
 STEPS, CAPS, PLASTER, GRAN = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
 PINNACLES, STATUES = [], []
@@ -331,7 +335,7 @@ for k, (y0, y1, z) in enumerate(((TY0 - 7.0, TY0, track_z(-31.5, TY0)), (TY1 - 1
     win(-36.0, (y0 + y1) / 2, z + 1.5, 1.4, 2.2, (-1, 0))
 
 # ------------------------------------------------------------------ the plaza at the foot: the road, the granite gateway, its walls
-slab('road', M['road'], [xy(-95, -90), xy(95, -90), xy(95, -82), xy(-95, -82)], G + 0.0006, G + 0.06 * S, margin=0.012)
+slab('road', M['road'], [xy(-95, -90), xy(95, -90), xy(95, -82), xy(-95, -82)], G + 0.0006, G + 0.06 * S, margin=0.005)    # cut on one line at the edge
 arcade_path('gateway', M['granite'], [xy(-5.0, -76.0), xy(5.0, -76.0)], 1.4 * S, G, 7.0 * S, 2.6 * S)
 for s in (-1, 1):
     cube(GRAN, s * 4.4, -76.0, 4.0, 1.6, 1.8, 8.0)

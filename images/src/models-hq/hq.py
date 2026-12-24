@@ -33,6 +33,7 @@ COL = None
 GROUND = []        # the names of the scene's ground (terrain, slabs on the turf, water): the rim takes its colour
 GROUND_TOPS = []   # the tops of the ground slabs, so a slab laid on one counts as ground too
 TERRAINS = []      # the terrains among them, whose edge brought down onto the turf is painted as the rim
+MATTE = {}         # the matte twins of glossy tops, worn where they wrap over the base's edge (matte_twin)
 rng = random.Random(1173)
 
 
@@ -375,6 +376,7 @@ def setup(top='grass', base=True):
     GROUND.clear()
     GROUND_TOPS.clear()
     TERRAINS.clear()
+    MATTE.clear()
     scene = bpy.context.scene
     COL = scene.collection
     build_materials()
@@ -437,8 +439,14 @@ def setup(top='grass', base=True):
         # the turf's top lies a hair under G, so ground laid at G never shares its plane (coplanar faces render black)
         top_z = TURF - 0.001
         rings = [(RING_IN - RIM_STEP * k, top_z) for k in range(round((RING_IN - RIM_REACH) / RIM_STEP) + 1)]
-        lathe('turf', M[top], [(PLINTH_R, 0), (PLINTH_R, TURF - 0.012), (PLINTH_R - 0.003, TURF - 0.005), (PLINTH_R - 0.01, TURF - 0.001)]
-              + rings + [(0.0, top_z)], (0, 0, G - TURF), segs=360)
+        turf = lathe('turf', M[top], [(PLINTH_R, 0), (PLINTH_R, TURF - 0.012), (PLINTH_R - 0.003, TURF - 0.005), (PLINTH_R - 0.01, TURF - 0.001)]
+                     + rings + [(0.0, top_z)], (0, 0, G - TURF), segs=360)
+        twin = matte_twin(M[top])
+        if twin is not M[top]:                            # a glossy top (water) wraps over the edge matte
+            turf.data.materials.append(twin)
+            for poly in turf.data.polygons:
+                if math.hypot(poly.center.x, poly.center.y) > PLINTH_R - 0.01:
+                    poly.material_index = 1
     return scene
 
 
@@ -514,9 +522,10 @@ def hit_material(ob, index, dg):
 
 
 def edge_ground(scene, dg, names, x, y):
-    """The ground at (x, y) by the base's edge, as (its height, its material): the topmost ground
-    under a ray from above; where the ground stands up at the edge, its cut face's material (what a
-    level ray from outside meets first); None where no ground is there, or it lies under the turf."""
+    """The ground at (x, y) by the base's edge, as (its height, the material the rim's side wears, its
+    name, its top's material): the topmost ground under a ray from above; the side wears the top's own
+    colour, wrapping over the edge (23 Dec 2026, the user's rule: never a cut face of soil or rock), matte
+    where the top is glossy; None where no ground is there, or it lies under the turf."""
     origin, down = Vector((x, y, 20.0)), Vector((0, 0, -1))
     for _ in range(64):
         hit = scene.ray_cast(dg, origin, down)
@@ -530,14 +539,8 @@ def edge_ground(scene, dg, names, x, y):
         return None
     if loc.z < G - 0.001:
         return None
-    if loc.z - G > 0.006:
-        r = math.hypot(x, y)
-        inward = Vector((-x / r, -y / r, 0))
-        side = scene.ray_cast(dg, Vector((x, y, (G + loc.z) / 2)) - inward * 0.5, inward)
-        if side[0] and math.hypot(side[1].x, side[1].y) > RING_IN - 0.05:
-            return loc.z, hit_material(side[4], side[3], dg), ob.name, hit_material(ob, index, dg)
     top = hit_material(ob, index, dg)
-    return loc.z, top, ob.name, top
+    return loc.z, matte_twin(top), ob.name, top
 
 
 def rim_ground(scene, dg, names, a):
@@ -590,12 +593,14 @@ def paint_rim(ob, by_degree, flat_only):
         found = by_degree[int(math.degrees(math.atan2(c.y, c.x)) % 360)]
         if found is None or max(math.hypot(v.x, v.y) for v in corners) < found[0] + 1e-4:
             continue
-        if paint_face(me, poly, found[1]):
+        flat = poly.normal.z >= 0.6 and math.hypot(c.x, c.y) <= PLINTH_R - 0.01 and len(found) >= 5
+        if paint_face(me, poly, found[4] if flat else found[1]):
             changed += 1
     return changed
 
 
-RIM_RAISE_MAX = 1.2    # the most the rim rises to meet a ground laid on the base (a quay, a raised square, a cliff)
+RIM_RAISE_MAX = 0.012  # the most the rim rises to meet a ground laid on the base: a hair, so the coloured side band stays the
+                       # wood's height (23 Dec 2026, the user's rule); anything higher comes down inside the rim in the model
 
 
 def raise_rim(turf, by_degree):
@@ -642,7 +647,7 @@ def raise_rim(turf, by_degree):
         if poly.normal.z < 0.6:
             continue
         c = mw @ poly.center
-        if c.z < G + 0.0001:
+        if c.z < G + 0.0001 or math.hypot(c.x, c.y) > PLINTH_R - 0.01:     # the rounded edge keeps the side's (matte) colour
             continue
         found = by_degree[int(math.degrees(math.atan2(c.y, c.x)) % 360)]
         if found is None or len(found) < 5 or math.hypot(c.x, c.y) < found[0] - 1e-4:
@@ -1213,23 +1218,112 @@ def layered(name, colours, scale=6.0, distortion=2.0, rough=0.8, bump=0.3, bump_
     return mat
 
 
-def ground_tile(height, mats, pick, rings=300, segs=900, side=None, side_rows=1):
+def base_colour(mat):
+    """A material's base colour as sRGB (0-1), or None where it has none to read."""
+    bsdf = mat.node_tree.nodes.get('Principled BSDF') if mat is not None and mat.use_nodes else None
+    if bsdf is None:
+        return None
+    c = bsdf.inputs['Base Color'].default_value
+    return tuple(max(c[i], 0.0) ** (1 / 2.2) for i in range(3))
+
+
+def matte_twin(mat):
+    """The material a glossy top (water, ice, polished paving) wears where it wraps over the base's edge
+    and down its side: the same colour, matte, so the rim shows no shine or light band; any other
+    material is its own."""
+    bsdf = mat.node_tree.nodes.get('Principled BSDF') if mat is not None and mat.use_nodes else None
+    if bsdf is None:
+        return mat
+
+    def val(key):
+        sock = bsdf.inputs.get(key)
+        return sock.default_value if sock is not None and not sock.is_linked else 0.0
+
+    rough = bsdf.inputs['Roughness']
+    if not ((not rough.is_linked and rough.default_value < 0.35) or val('Coat Weight') > 0.05 or val('Transmission Weight') > 0.05):
+        return mat
+    if mat.name not in MATTE:
+        twin = mat.copy()
+        twin.name = mat.name + 'Side'
+        nt = twin.node_tree
+        b = nt.nodes['Principled BSDF']
+        for key, v in (('Roughness', 0.9), ('Coat Weight', 0.0), ('Transmission Weight', 0.0)):
+            sock = b.inputs.get(key)
+            if sock is not None:
+                for link in list(sock.links):
+                    nt.links.remove(link)
+                sock.default_value = v
+        out = nt.nodes.get('Material Output')
+        if out is not None:
+            for link in list(out.inputs['Volume'].links):
+                nt.links.remove(link)
+            nt.links.new(b.outputs['BSDF'], out.inputs['Surface'])
+        MATTE[mat.name] = twin
+    return MATTE[mat.name]
+
+
+def even_cut(indices, mats, near=0.2):
+    """The materials for a ground_tile's cut side under its outer faces (`indices` into mats): a
+    material looking like a commoner one on the edge (two greens of a lawn's paint patches) takes that
+    one's, so the side reads as one even cut and not a patchwork of segments (Tiger's Nest, 23 Dec
+    2026); a river, road or beach meeting the edge keeps its own colour down the side. A material marked
+    `own_cut` (a river's section) always keeps its own and takes no other's."""
+    def own(m):
+        return m is not None and bool(m.get('own_cut', False))
+
+    counts = {}
+    for i in indices:
+        counts[i] = counts.get(i, 0) + 1
+    order = sorted(counts, key=lambda i: -counts[i])
+    to = {}
+    for n, i in enumerate(order):
+        to[i] = i
+        a = base_colour(mats[i])
+        if a is None or own(mats[i]):
+            continue
+        for j in order[:n]:
+            b = base_colour(mats[j]) if to[j] == j and not own(mats[j]) else None
+            if b is not None and math.dist(a, b) < near:
+                to[i] = j
+                break
+    return [to[i] for i in indices]
+
+
+def ground_tile(height, mats, pick, rings=300, segs=900, side=None, side_rows=1, side_as=None):
     """The ground and the base's turf as one piece, for a landscape (use with setup(base=False)): a
     surface over the whole base, height(x, y) above G (below G too, down to the wood), its edge
-    rounded as the turf's is and dropping straight down the turf's depth to the wooden base, the side
-    in the ground's own material there (or mats[side]; or, with side a function side(z, x, y) of a
-    side face's middle, z above G, the cut in bands of rock, side_rows of them down the side), so no
-    seam or step shows between the model and its rim. Lays the wood too. Bring height to about 0 at
-    the edge for the usual rim's depth."""
+    rounded as the turf's is and dropping straight down the turf's depth to the wooden base, so no
+    seam or step shows between the model and its rim. The top wraps over the edge and down the side
+    to the wood (23 Dec 2026, the user's rule: never a cut face of soil, earth or rock layers): the
+    rounded edge in the top's own paint, the side below it in the top's colour with similar colours on
+    the edge made one (even_cut), a glossy top matte there (matte_twin). `side` is no longer used (it
+    drew soil and rock bands); `side_as` maps a top material's index to the one its edge and side wear
+    instead (a lake floor under ice wearing the ice's colour). Lays the wood too. Ground above G is
+    brought down to G at the edge (the coloured side band the wood's height, never taller); keep
+    hills, cliffs and anything placed on the ground inside that band."""
     cylinder('plinth', M['wood'], PLINTH_R, TURF, (0, 0, G - 2 * TURF), segs=128, bevel=0.01)
     rin = PLINTH_R - 0.01
+    # the ground brought down to the turf's top at the edge (23 Dec 2026, the user's rule: the coloured side band is
+    # the wood's height, never taller): where a bearing's ground stands above G at the edge, that height is taken off
+    # over a band inside the rim, wider the higher it stands; ground already at G there, or below it (a river running
+    # off the edge), is left as it is
+    lift = [height(rin * math.cos(2 * math.pi * k / segs), rin * math.sin(2 * math.pi * k / segs)) for k in range(segs)]
+
+    def lowered(r, k):
+        x, y = r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs)
+        h, e = height(x, y), lift[k]
+        if e <= 0.0:
+            return h
+        t = min(1.0, max(0.0, (rin - r) / min(max(1.2 * e, 0.04), 0.3)))
+        return h - e * (1.0 - t * t * (3 - 2 * t))
+
     bm = bmesh.new()
     centre = bm.verts.new((0, 0, G + height(0.0, 0.0)))
     ringv = []
     for i in range(1, rings + 1):
         r = rin * i / rings
-        ringv.append([bm.verts.new((r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs),
-                                    G + height(r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs)))) for k in range(segs)])
+        ringv.append([bm.verts.new((r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs), G + lowered(r, k)))
+                      for k in range(segs)])
     top = [bm.faces.new((centre, ringv[0][k], ringv[0][(k + 1) % segs])) for k in range(segs)]
     for a, b in zip(ringv, ringv[1:]):
         for k in range(segs):
@@ -1240,6 +1334,21 @@ def ground_tile(height, mats, pick, rings=300, segs=900, side=None, side_rows=1)
         c = f.calc_center_median()
         f.material_index = pick(c.z - G, abs(f.normal.z), c.x, c.y)
     outer = top[-segs:]
+    mats = list(mats)
+
+    def worn(i):
+        """The material index the edge and side wear under top material i."""
+        if side_as and i in side_as:
+            return side_as[i]
+        twin = matte_twin(mats[i])
+        if twin is mats[i]:
+            return i
+        if twin not in mats:
+            mats.append(twin)
+        return mats.index(twin)
+
+    cut = [worn(i) for i in even_cut([f.material_index for f in outer], mats)]
+    rounded = [worn(f.material_index) for f in outer]
     edge = ringv[-1]
     # the turf's rounded top edge (as setup()'s lathe), then straight down to the wood
     prof = [(PLINTH_R - 0.003, -0.004), (PLINTH_R, -0.011)]
@@ -1251,17 +1360,12 @@ def ground_tile(height, mats, pick, rings=300, segs=900, side=None, side_rows=1)
         rims.append([bm.verts.new((PLINTH_R * math.cos(2 * math.pi * k / segs), PLINTH_R * math.sin(2 * math.pi * k / segs),
                                    lip[k].co.z + (G - TURF - lip[k].co.z) * row / side_rows)) for k in range(segs)])
     sides = []
-    for a, b in zip(rims, rims[1:]):
+    for row, (a, b) in enumerate(zip(rims, rims[1:])):
         for k in range(segs):
             j = (k + 1) % segs
             f = bm.faces.new((a[k], b[k], b[j], a[j]))
-            if side is None:
-                f.material_index = outer[k].material_index
-            elif callable(side):
-                c = f.calc_center_median()
-                f.material_index = side(c.z - G, c.x, c.y)
-            else:
-                f.material_index = side
+            # the rounded edge in the top's own paint; the side below it one even colour of the top
+            f.material_index = rounded[k] if row < len(prof) else cut[k]
             sides.append(f)
     bottom = bm.faces.new(list(reversed(rims[-1])))
     bottom.material_index = 0

@@ -8,7 +8,7 @@ import { monthPagePath } from '@/utils/constants/routes';
 import { formatDay } from '@/utils/countries/countryContent';
 import { COUNTRIES_SECTION } from '@/utils/countries/countryRoutes';
 import { MONTH_LABELS } from '@/utils/months/monthContent';
-import { monthHeroPictures, monthHeroStamps } from '@/utils/months/monthHero';
+import { monthHeroPictures, monthHeroStamps, monthStampLayout } from '@/utils/months/monthHero';
 // Components
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 import CountryStamp from '@/components/common/CountryStamp';
@@ -19,21 +19,9 @@ import PrintsHero, { POSTMARK_PLACE } from '@/components/common/PrintsHero';
 // The second postmark, on the ground under the back left print, clear of the front one
 const MONTH_POSTMARK = 'absolute bottom-[3%] left-0 block h-auto w-[19%] -rotate-12';
 
-// The country stamps' places round the three prints (21 Dec 2026, the user's wish: "put more stamps
-// in the hero"), as the passport page's top scatters them: off the back left print's top corner onto
-// the page, where the two prints behind meet, off the right print's foot onto the page, and off the
-// front print's bottom corner. Those half on the page are never in the cream ink, which vanishes on
-// light mode's paper, and take the cream ink in dark mode (`onPage`, styles/prints.css
-// .stamp-cream-in-dark). Filled in order, as many as the month has
-const STAMP_PLACES = [
-  { ink: 'deep', rotate: -10, place: 'left-[-2%] top-[-4%] w-[27%]', onPage: true },
-  { ink: 'orange', rotate: 8, place: 'left-[37%] top-0 w-[24%]' },
-  { ink: 'green', rotate: 12, place: 'right-[-3%] top-[47%] w-[25%]', onPage: true },
-  { ink: 'deep', rotate: -6, place: 'bottom-[-4%] right-[10%] w-[25%]', onPage: true },
-];
-// The countries with a stamp to draw
-const STAMPED = new Set(LOADING_STAMPS.map((stamp) => stamp.code));
-const hasStamp = (code) => STAMPED.has(code);
+// The countries with a stamp to draw, and where each goes (utils/months/monthHero.js)
+const STAMPS_BY_CODE = new Map(LOADING_STAMPS.map((stamp) => [stamp.code, stamp]));
+const hasStamp = (code) => STAMPS_BY_CODE.has(code);
 
 const countries = (count) => (count === 1 ? '1 country' : `${count} countries`);
 
@@ -71,13 +59,13 @@ function MonthPageHeader({ page }) {
       trail={<Breadcrumbs items={[COUNTRIES_SECTION, { name: title, href: monthPagePath(page.slug) }]} className='w-full' />}
       postmark={
         <>
-          {monthHeroStamps(page.picks.best, page.month, hasStamp).map((code, index) => {
-            const { ink, rotate, place, onPage } = STAMP_PLACES[index];
+          {monthStampLayout(monthHeroStamps(page.picks.best, page.month, hasStamp), page.month, STAMPS_BY_CODE).map(({ code, stamp, ink, rotate, place, onPage }) => {
             return (
               <CountryStamp
                 key={code}
                 id={`month-hero-stamp-${code}`}
                 code={code}
+                stamp={stamp}
                 ink={ink}
                 rotate={rotate}
                 className={`absolute block h-auto ${place} ${onPage ? 'stamp-cream-in-dark' : ''}`}

@@ -163,4 +163,34 @@ describe('LandmarkStamp', () => {
     const circle = draw(stampOf({ isUnesco: true }));
     expect(circle.querySelector('g[transform^="translate"]').getAttribute('transform')).toBe('translate(93 146)');
   });
+
+  // 24 Dec 2026, the user's word: "with the damaged/worn effect, never effect the name of the
+  // places or the dates on the stamps"
+  it('marks the landmark’s name and the date’s line to be kept whole when printed worn', () => {
+    for (const shape of STAMP_SHAPES) {
+      const stamp = { landmarkId: idWithShape(shape), name: 'Eiffel Tower', stampedOn: '2019-04-12', isUnesco: false, photo: null };
+      const { container, unmount } = render(<LandmarkStamp stamp={stamp} countryCode='JP' />);
+      const kept = [...container.querySelectorAll('[data-stamp-keep]')].map((text) => [text.textContent, text.getAttribute('data-stamp-keep')]);
+      expect(kept, shape).toEqual([
+        ['EIFFEL TOWER', 'place'],
+        ['12 APR 2019 • 日本', 'date'],
+      ]);
+      unmount();
+    }
+  });
+
+  // 24 Dec 2026, the user's wish: "apply the stamp changes from the dev page site wide"
+  it('prints worn through its own filter, never its photo, name or date; clean when asked', () => {
+    const stamp = { landmarkId: idWithShape('circle'), name: 'Colosseum', stampedOn: '2019-06-02', isUnesco: true, photo: { thumbUrl: 'https://example.test/c.jpg' } };
+    const { container, unmount } = render(<LandmarkStamp stamp={stamp} countryCode='IT' />);
+    const wear = container.querySelector('[data-stamp-wear]');
+    expect(wear.getAttribute('filter')).toBe(`url(#${container.querySelector('filter').id})`);
+    // The rings, the photo's frame and the UNESCO temple worn
+    expect(wear.querySelectorAll('[stroke]').length).toBeGreaterThan(0);
+    expect(wear.querySelector('image, text')).toBeNull();
+    expect(container.querySelector('image').closest('[data-stamp-wear]')).toBeNull();
+    expect([...container.querySelectorAll('[data-stamp-keep]')].map((t) => t.closest('[data-stamp-wear]'))).toEqual([null, null]);
+    unmount();
+    expect(render(<LandmarkStamp stamp={stamp} worn={false} />).container.querySelector('[data-stamp-wear], filter')).toBeNull();
+  });
 });

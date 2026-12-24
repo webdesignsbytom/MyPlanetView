@@ -1,3 +1,5 @@
+// First, before React DOM loads: what jsdom lacks that a browser has (see there)
+import './jsdomGaps.js';
 import { afterEach } from 'vitest';
 import { cleanup, configure } from '@testing-library/react';
 

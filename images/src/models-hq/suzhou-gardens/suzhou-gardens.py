@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 import numpy as np
 
-setup()
+setup(base=False)
 rng = random.Random(1509)
 S = 0.0195              # metres to the tile's units
 CX, CY = 10.0, 0.0      # the tile's middle, in the garden's metres
@@ -203,21 +203,33 @@ def pick(z, nz, x, y):
     return 1 if nz < 0.8 else 0
 
 
-land = terrain('garden', lambda x, y: ground(x / S + CX, y / S + CY) * S, [M['moss'], M['earth'], M['bank'], M['pebble'], M['court']], pick, rings=300, segs=1200)
-ponds = slab('ponds', M['water'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], G - 0.002, G + WATER * S, margin=0.0085)
-bpy.data.objects['turf'].data.materials[0] = M['earth']   # hq.py paints the rim as the ground meeting it
-# the cut down the base's rim, the garden standing above it
-RIM = PLINTH_R * 0.995
-bm = bmesh.new()
-ring = []
-for k in range(1441):
-    a = 2 * math.pi * k / 1440
-    x, y = RIM * math.cos(a), RIM * math.sin(a)
-    ring.append((x, y, max(0.0, ground(x / S + CX, y / S + CY) * S)))
-for (x0, y0, h0), (x1, y1, h1) in zip(ring, ring[1:]):
-    if h0 > 0.0005 or h1 > 0.0005:
-        bm.faces.new((bm.verts.new((x0, y0, G)), bm.verts.new((x1, y1, G)), bm.verts.new((x1, y1, G + h1)), bm.verts.new((x0, y0, G + h0))))
-rim_cut = finish('rimCut', bm, M['strata'], smooth_sides=False)
+# the ground one piece with its base (ground_tile): the garden's top wraps over the edge in its own colours,
+# brought down to the turf's top at the rim; where the pond reaches the rim at the back, its water runs on
+# to the edge as the ground's own surface in the water's colour, a hair under the ponds' surface
+RIM_W = 1.44            # from here out the ponds are the ground's own water, and no bare earth shows
+WATERLINE = WATER - 0.03
+
+
+def rim_wet(x, y):
+    return math.hypot(x, y) > RIM_W and ground(x / S + CX, y / S + CY) < WATERLINE + 0.001
+
+
+def tile_height(x, y):
+    z = ground(x / S + CX, y / S + CY)
+    return (max(z, WATERLINE) if math.hypot(x, y) > RIM_W else z) * S
+
+
+def tile_pick(z, nz, x, y):
+    if rim_wet(x, y):
+        return 5
+    k = pick(z, nz, x, y)
+    return 0 if k == 1 and math.hypot(x, y) > RIM_W else k
+
+
+M['courtEdge'] = material('courtEdge', '#b6b0a3', 0.88)     # the paving's own grey, plain, down the side
+land = ground_tile(tile_height, [M['moss'], M['earth'], M['bank'], M['pebble'], M['court'], M['water'], M['courtEdge']], tile_pick,
+                   rings=300, segs=1200, side_as={4: 6})
+ponds = slab('ponds', M['water'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], G - 0.002, G + WATER * S, margin=PLINTH_R - RIM_W - 0.01)
 
 BEFORE = set(bpy.data.objects)
 
@@ -620,7 +632,7 @@ def moon_wall(name, cx, cy, ang, W, z0, H, T, zc, r, N=40):
 def wall(name, pts, h=4.0, half=0.2, windows=5.5):
     """A white garden wall along a polyline, cut to the base, under a little roof of grey tiles, with
     lattice windows through it every `windows` metres (0 for none)."""
-    for n, piece in enumerate(clip_line(pts)):
+    for n, piece in enumerate(clip_line(pts, 3.0)):          # the walls end before the ground comes down to the rim
         left, right = strip(piece, half)
         low = min(ground(x, y) for x, y in along(piece, 2.0)) - 0.5
         ribbon(PLASTER, left, right, level(low, piece), level(LAND + h, piece))
@@ -1044,6 +1056,6 @@ for poly in roofs.data.polygons:
     poly.use_smooth = poly.material_index < TP
 
 R = Matrix.Rotation(math.radians(TURN), 4, 'Z')
-for ob in [land, rim_cut, ponds] + list(set(bpy.data.objects) - BEFORE):
+for ob in [land, ponds] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('suzhou-gardens')

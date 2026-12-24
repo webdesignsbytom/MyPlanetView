@@ -2,6 +2,7 @@ import React from 'react';
 // Components
 import OneShotPicture from './OneShotPicture';
 import OneShotSeenStamp from './OneShotSeenStamp';
+import NewTabHint from '@/components/common/NewTabHint';
 
 const CREDIT_LINK = 'underline underline-offset-2 hover:text-(--atlas-gold)';
 // Words over a photo keep a soft dark edge, so they read on a light one too
@@ -60,11 +61,13 @@ function OneShotHero({ titleId, name, kicker, ticked, tickText, notYetText = 'No
               Photo:{' '}
               <a href={photo.source} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
                 {photo.author}
+                <NewTabHint />
               </a>
               {photo.licence ? ', ' : null}
               {photo.licence && photo.licenceUrl ? (
                 <a href={photo.licenceUrl} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
                   {photo.licence}
+                  <NewTabHint />
                 </a>
               ) : (
                 photo.licence

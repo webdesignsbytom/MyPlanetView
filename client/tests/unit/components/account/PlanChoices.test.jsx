@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import PlanChoices from '@/components/account/PlanChoices';
 
@@ -9,13 +9,14 @@ const PAYING = { ...FREE, plan: 'REGULAR', source: 'STRIPE', status: 'active', i
 
 const open = (billing, props = {}) => {
   const onChoose = vi.fn();
+  const onEconomy = vi.fn();
   const view = render(
     <MemoryRouter>
-      <PlanChoices billing={billing} interval='MONTH' onChoose={onChoose} {...props} />
+      <PlanChoices billing={billing} interval='MONTH' onChoose={onChoose} onEconomy={onEconomy} {...props} />
     </MemoryRouter>,
   );
   const cards = () => [...view.container.querySelectorAll('li')].map((li) => li.textContent);
-  return { onChoose, cards, ...view };
+  return { onChoose, onEconomy, cards, ...view };
 };
 
 describe('PlanChoices', () => {
@@ -49,6 +50,11 @@ describe('PlanChoices', () => {
       ['Videos per country', 'None'],
     ]);
     expect(rows(container.querySelector('li[data-plan-choice="PREMIUM"]'))[2]).toEqual(['Videos per country', '20']);
+    // A size smaller below 340px, their own sizes from there (24 Dec 2026, the user's wish: at 320
+    // "Photos per country" ran into its value)
+    const row = ticket.querySelector('dl[data-plan-fields] > div');
+    expect(row.querySelector('dt').className.split(' ')).toEqual(expect.arrayContaining(['text-[0.625rem]', 'min-[340px]:text-2xs']));
+    expect(row.querySelector('dd').className.split(' ')).toEqual(expect.arrayContaining(['text-xs', 'min-[340px]:text-sm']));
     // The stub: behind a dashed perforation, a notch at each end, its button across it, then
     // "Admit one" and a barcode for the eye
     const stub = ticket.querySelector('[data-plan-stub]');
@@ -117,8 +123,9 @@ describe('PlanChoices', () => {
   });
 
   it('changes a subscription in place: the other plans, and its own on the other interval', () => {
-    const { cards, onChoose } = open(PAYING, { interval: 'YEAR' });
-    expect(cards().length).toBe(2);
+    const { container, onChoose } = open(PAYING, { interval: 'YEAR' });
+    // Its own plan yearly, First Class, and Economy last
+    expect([...container.querySelectorAll('li[data-plan-choice]')].map((li) => li.dataset.planChoice)).toEqual(['REGULAR', 'PREMIUM', 'FREE']);
     fireEvent.click(screen.getByText('Pay yearly instead'));
     expect(onChoose).toHaveBeenCalledWith('REGULAR');
     expect(screen.getByText('Upgrade to First Class')).toBeTruthy();
@@ -127,13 +134,87 @@ describe('PlanChoices', () => {
 
   it('doesn’t offer a subscription its own plan on its own interval', () => {
     const { cards } = open(PAYING);
-    expect(cards().length).toBe(1);
+    expect(cards().length).toBe(2);
+    expect(cards()[1]).toContain('Fare class Y');
     expect(screen.queryByText('Pay monthly instead')).toBeNull();
   });
 
   it('calls a lower plan a change, not an upgrade', () => {
     open({ ...PAYING, plan: 'PREMIUM' });
     expect(screen.getByText('Change to Business')).toBeTruthy();
+  });
+
+  // 24 Dec 2026, the user's wish: "a card for both options of other tiers", and "an are you sure
+  // modal" before a downgrade with what happens to content over the lower plan's limits
+  const FIRST = { ...PAYING, plan: 'PREMIUM', interval: 'YEAR', renewsAt: '2027-01-12T10:00:00.000Z', extraMapsPaid: 0 };
+  const dialog = () => document.querySelector('[role="dialog"]');
+
+  it('gives a paying member an Economy ticket, last, on either interval, saying when it starts', () => {
+    for (const interval of ['YEAR', 'MONTH']) {
+      const { container } = open(FIRST, { interval });
+      const economy = container.querySelector('li[data-plan-choice="FREE"]');
+      expect(container.querySelector('li[data-plan-choice]:last-child')).toBe(economy);
+      expect(economy.querySelector('[data-plan-ticket-label]').textContent).toBe('Boarding passFare class Y');
+      expect(economy.querySelector('[data-plan-fare]').textContent).toBe('Free, from 12 Jan 2027, when the time you’ve paid for ends.');
+      expect([...economy.querySelectorAll('dl[data-plan-fields] dd')].map((dd) => dd.textContent)).toEqual(['30', 'Print copies', 'None']);
+      expect(economy.querySelector('[data-plan-stub] button').textContent).toBe('Change to Economy');
+      cleanup();
+    }
+    const { container } = open({ ...FIRST, extraMapsPaid: 2 });
+    expect(container.querySelector('li[data-plan-choice="FREE"] [data-plan-fare]').textContent).toBe('Free, from now. Your extra maps carry on.');
+  });
+
+  it('has no Economy ticket without a paid subscription, or once it already stops', () => {
+    for (const billing of [FREE, { ...FREE, plan: 'REGULAR', source: 'COMPLIMENTARY' }, { ...FIRST, cancelAtPeriodEnd: true }]) {
+      const { container } = open(billing);
+      expect(container.querySelector('li[data-plan-choice="FREE"]')).toBeNull();
+      cleanup();
+    }
+  });
+
+  it('asks before Business, with what happens to content over its limits', () => {
+    const { onChoose } = open(FIRST);
+    fireEvent.click(screen.getByText('Change to Business'));
+    expect(onChoose).not.toHaveBeenCalled();
+    const asked = within(dialog());
+    expect(asked.getByText('Change to Business?')).toBeTruthy();
+    expect(asked.getByText('You’re on Business from now, and Stripe takes the time left on First Class off your next payment. Nothing is deleted.')).toBeTruthy();
+    expect(asked.getByText('If you have more than Business allows:')).toBeTruthy();
+    expect([...dialog().querySelectorAll('[data-downgrade-limits] li')].map((li) => li.textContent)).toEqual([
+      'A country with more than 200 photos on a map keeps them all, but takes no new ones until it has fewer than 200.',
+      'Your videos stay, but you can’t add new ones.',
+      'A map with more than 25 saved slideshows keeps them, but can’t save new ones until it has fewer than 25.',
+      'A map with more than 50 GB of photos takes no new ones.',
+    ]);
+    // Keeping First Class changes nothing
+    fireEvent.click(asked.getByText('Keep First Class'));
+    expect(dialog()).toBeNull();
+    expect(onChoose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Change to Business'));
+    fireEvent.click(within(dialog()).getByText('Change to Business'));
+    expect(onChoose).toHaveBeenCalledWith('REGULAR');
+    expect(dialog()).toBeNull();
+  });
+
+  it('asks before Economy, then takes them there', () => {
+    const { onEconomy, onChoose } = open(FIRST);
+    fireEvent.click(screen.getByText('Change to Economy'));
+    expect(onEconomy).not.toHaveBeenCalled();
+    const asked = within(dialog());
+    expect(asked.getByText('Change to Economy?')).toBeTruthy();
+    expect(asked.getByText(/^Stripe’s page opens to cancel First Class\. You keep it until 12 Jan 2027/)).toBeTruthy();
+    expect(dialog().querySelectorAll('[data-downgrade-limits] li')).toHaveLength(4);
+    fireEvent.click(asked.getByText('Change to Economy'));
+    expect(onEconomy).toHaveBeenCalledTimes(1);
+    expect(onChoose).not.toHaveBeenCalled();
+  });
+
+  it('goes straight on for an upgrade or the same plan on the other interval', () => {
+    const { onChoose } = open(PAYING, { interval: 'YEAR' });
+    fireEvent.click(screen.getByText('Upgrade to First Class'));
+    fireEvent.click(screen.getByText('Pay yearly instead'));
+    expect(onChoose.mock.calls).toEqual([['PREMIUM'], ['REGULAR']]);
+    expect(dialog()).toBeNull();
   });
 
   it('locks the buttons while payments aren’t set up, or busy', () => {
@@ -194,7 +275,7 @@ describe('PlanChoices: free trials', () => {
       { ...PAYING, plan: 'PREMIUM', status: 'trialing', trials: [], trial: { plan: 'PREMIUM', daysLeft: 12, interval: 'MONTH' } },
       { onTry: vi.fn() },
     );
-    expect(cards()).toHaveLength(1);
+    expect(cards()).toHaveLength(2);
     expect(screen.getByText('Change to Business')).toBeTruthy();
     expect(screen.getByText(/Stripe adjusts your next payment/)).toBeTruthy();
   });

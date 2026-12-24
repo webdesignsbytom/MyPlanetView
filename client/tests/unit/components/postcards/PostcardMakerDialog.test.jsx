@@ -137,6 +137,22 @@ describe('PostcardMakerDialog', () => {
     expect(summary('message')).toBe('To Gran: Bonjour!');
   });
 
+  // 24 Dec 2026: the tickets have their own lettering
+  it('folds the Lettering ticket away for a ticket style, and sends the card in it', async () => {
+    await open();
+    fireEvent.click(document.querySelector('[data-postcard-style="ticket-cream"] input'));
+    expect(summary('style')).toBe('Cream ticket');
+    expect(part('lettering')).toBeNull();
+    expect([...document.querySelectorAll('[data-postcard-part]')].map((p) => p.getAttribute('data-postcard-part'))).toEqual(['photo', 'style', 'words', 'writing', 'message']);
+    // Another style brings it back
+    fireEvent.click(document.querySelector('[data-postcard-style="night"] input'));
+    expect(part('lettering')).not.toBeNull();
+    fireEvent.click(document.querySelector('[data-postcard-style="ticket-admit"] input'));
+    write('Bonjour!');
+    await act(async () => fireEvent.click(sendButton()));
+    expect(sendPostcard).toHaveBeenCalledWith(expect.objectContaining({ style: 'ticket-admit', message: 'Bonjour!' }));
+  });
+
   it('a send with no message opens the Message ticket to say so', async () => {
     await open();
     await act(async () => fireEvent.click(sendButton()));

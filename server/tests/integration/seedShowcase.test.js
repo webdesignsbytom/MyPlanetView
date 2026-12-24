@@ -120,6 +120,8 @@ describe('the showcase account', () => {
     expect(map.stats.countries).toBeGreaterThanOrEqual(28);
     expect(map.stats.photos).toBeGreaterThan(700);
     expect(map.visits.find((v) => v.countryCode === 'XE')).toMatchObject({ status: 'LIVED' });
+    // Her places been to show by badge and the user's deep purple
+    expect(map).toMatchObject({ visitedLook: 'BOTH', visitedColour: '#4c1d95', visitedFinish: null });
     expect(map.strings.filter((s) => s.kind === 'VISITED')).toHaveLength(HANNAH_HISTORY.strings.visited.length);
     expect(map.strings.filter((s) => s.kind === 'PLANNED')).toHaveLength(HANNAH_HISTORY.strings.planned.length);
     expect(map.travellers[0]).toMatchObject({ name: 'Hannah', lastName: 'Taylor', birthCountryCode: 'GB', homeCountryCode: 'GB' });
@@ -134,6 +136,17 @@ describe('the showcase account', () => {
       take: 50,
     });
     expect(people.flatMap((p) => p.variants).every((v) => inBucket(v.media.key))).toBe(true);
+
+    // France's and Japan's moments with a full row of photos (24 Dec 2026, the user's wish)
+    const moments = await prisma.moment.findMany({
+      where: { mapId: result.mapIds.main, title: { in: ['My first trip abroad', 'Hanami in Ueno Park', 'Temples in kimono'] } },
+      select: { title: true, photos: { select: { photoId: true } } },
+    });
+    expect(moments.map((m) => [m.title, new Set(m.photos.map((p) => p.photoId)).size]).sort()).toEqual([
+      ['Hanami in Ueno Park', 4],
+      ['My first trip abroad', 4],
+      ['Temples in kimono', 4],
+    ]);
 
     const { passport } = data(await hannah.get(`/api/maps/${result.mapIds.main}/passport`));
     expect(passport.totals.landmarks).toBeGreaterThan(40);

@@ -78,6 +78,9 @@ describe('CountryFinder', () => {
 
   it('picks guides by their first letter, with the letters no guide starts with turned off', async () => {
     const { container } = show();
+    // From lg two rows, All and A to M over N to Z (24 Dec 2026, the user's wish: in one row the
+    // wide letters ran out of their buttons)
+    expect(letter(container, 'A').parentElement.className).toContain('lg:grid-cols-[repeat(14,minmax(0,1fr))]');
     expect(letter(container, 'B').disabled).toBe(true);
     expect(letter(container, 'J').disabled).toBe(false);
     fireEvent.click(letter(container, 'F'));

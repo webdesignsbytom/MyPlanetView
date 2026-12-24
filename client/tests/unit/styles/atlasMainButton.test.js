@@ -72,7 +72,6 @@ function ruleIn(file, selector) {
 describe('the main button’s copies', () => {
   it.each([
     ['src/styles/countryGuide.css', '.guide-ribbon'],
-    ['src/styles/home.css', '[data-home-page] .cta'],
   ])('%s %s has the thin muted gold edge and no ring inside it', (file, selector) => {
     const rule = ruleIn(file, selector);
     expect(rule).toContain('border: 1px solid var(--atlas-gold-muted);');

@@ -20,6 +20,7 @@ import {
 import { accountCurrency, currencyAsked } from '../services/billing/currency.js';
 import { saveProfileCurrency } from '../domain/profiles.js';
 import { hasLiveSubscription } from '../utils/stripeState.js';
+import { isPortalFlow, portalSessionParams } from '../utils/billingPortal.js';
 import { findSubscription, forgetStripeEvent, recordStripeEvent } from '../domain/billing.js';
 import { ensureStripeCustomer } from '../services/billing/customers.js';
 import {
@@ -441,13 +442,24 @@ export const extraMapsHandler = handler(D, 'Extra maps', async (req, res) => {
   return sendDataResponse(res, 200, { billing: await billingView(req.user.id, currencyAsked(req)) });
 });
 
-// Stripe's customer portal: payment method, invoices, cancelling
+// Stripe's customer portal: payment method, invoices, cancelling. `{ flow: 'cancel' }` opens it
+// on cancelling the subscription (the account page's Economy ticket, 24 Dec 2026, the user's
+// wish): Stripe stops it at the end of the time paid for, then the account is on Economy, and
+// comes back to the account page (utils/billingPortal.js)
 export const portalHandler = handler(D, 'Billing portal', async (req, res) => {
   if (!paymentsEnabled()) return paymentsOff(req, res);
+  const flow = req.body?.flow;
+  if (!isPortalFlow(flow)) return badRequest(req, res, D, EVENT_MESSAGES.invalidPortalFlow);
   const sub = await findSubscription(req.user.id);
   if (!sub?.stripeCustomerId) return conflict(req, res, D, EVENT_MESSAGES.noBillingAccount);
+  if (flow === 'cancel') {
+    if (!hasLiveSubscription(sub)) return conflict(req, res, D, EVENT_MESSAGES.noSubscription);
+    if (sub.cancelAtPeriodEnd) return conflict(req, res, D, EVENT_MESSAGES.alreadyStopping);
+  }
   const stripe = await stripeClient();
-  const session = await stripe.billingPortal.sessions.create({ customer: sub.stripeCustomerId, return_url: accountUrl() });
+  const session = await stripe.billingPortal.sessions.create(
+    portalSessionParams({ customerId: sub.stripeCustomerId, subscriptionId: sub.stripeSubscriptionId, returnUrl: accountUrl(), flow }),
+  );
   return sendDataResponse(res, 200, { url: session.url });
 });
 

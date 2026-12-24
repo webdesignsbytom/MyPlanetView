@@ -178,6 +178,25 @@ test.describe('Postcards', () => {
     await expect(page.getByRole('link', { name: 'Make your own travel map, free' })).toBeVisible();
   });
 
+  // 24 Dec 2026: the share cards' tickets as postcard styles, with their own lettering
+  test('a card in a ticket style is sent, drawn on its ticket, and opens for whoever has the link', async ({ page }) => {
+    const maker = await openMaker(page, 'France');
+    await expect(maker.locator('[data-postcard-drawn="true"]')).toBeVisible(DRAWN);
+    await expect(maker.locator('[data-postcard-part="lettering"]')).toHaveCount(1);
+    await choose(maker, 'style', 'ticket-admit');
+    await expect(maker.locator('[data-postcard-part="style"] [data-postcard-part-summary]')).toHaveText('Admit one');
+    // The ticket's lettering is its own: no Lettering ticket for it
+    await expect(maker.locator('[data-postcard-part="lettering"]')).toHaveCount(0);
+    await expect(maker.locator('[data-postcard-drawn="true"]')).toBeVisible(DRAWN);
+    const link = await sendIt(page, maker, { message: 'Bonjour from Paris!', to: 'Gran' });
+    await maker.getByRole('button', { name: 'Done' }).click();
+    await signOut(page);
+    await page.goto(new URL(link).pathname);
+    await cardOpened(page, 'A postcard from France');
+    await page.getByRole('button', { name: 'Turn it over to see the back' }).click();
+    await expect(page.getByRole('img', { name: /The message: “Bonjour from Paris!/ })).toBeVisible();
+  });
+
   test('a postcard is offered only from a place visited or lived in', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
     const list = await openTool(page, 'Country list', 'Countries');

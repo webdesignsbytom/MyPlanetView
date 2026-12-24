@@ -238,6 +238,20 @@ describe('changing plan and extra maps', () => {
     noSubscription();
     expect((await post('/api/billing/portal')).status).toBe(409);
   });
+
+  // 24 Dec 2026, the user's wish: the account page's Economy ticket, as the server's flow 'cancel'
+  it('cancels the subscription at the end of its period on flow "cancel", once', async () => {
+    expect((await post('/api/billing/portal', { flow: 'refund' })).status).toBe(400);
+    expect((await post('/api/billing/portal', { flow: 'cancel' })).data).toEqual({ url: '/account' });
+    expect(subscriptionOf(USER)).toMatchObject({ plan: 'REGULAR', cancelAtPeriodEnd: true });
+    expect((await get('/api/billing')).data).toMatchObject({ plan: 'REGULAR', cancelAtPeriodEnd: true });
+    const again = await post('/api/billing/portal', { flow: 'cancel' });
+    expect(again.status).toBe(409);
+    expect(again.message).toBe('Your plan already stops at the end of the time you’ve paid for.');
+    db().subscriptions[0].status = 'canceled';
+    db().subscriptions[0].cancelAtPeriodEnd = false;
+    expect((await post('/api/billing/portal', { flow: 'cancel' })).status).toBe(409);
+  });
 });
 
 describe('leaving', () => {

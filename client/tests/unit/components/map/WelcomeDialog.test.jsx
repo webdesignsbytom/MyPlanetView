@@ -47,6 +47,8 @@ describe('WelcomeDialog', () => {
     // Two stamped pages behind it, and a "Welcome aboard" postmark over its corner
     expect(passport.querySelectorAll('[data-welcome-page]')).toHaveLength(2);
     expect(passport.querySelector('[data-welcome-postmark]').textContent).toBe('WELCOMEABOARD');
+    // Its outer ring stays thin: only the pages' postmarks got the thicker one (24 Dec 2026)
+    expect(passport.querySelector('[data-welcome-postmark] [data-postmark-ring="outer"]').getAttribute('stroke-width')).toBe('5');
   });
 
   it('wears a paid plan’s cover, and the colour and lettering chosen for the map’s passport', () => {

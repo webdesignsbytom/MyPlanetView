@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { canShareFile, canShareImageSet, canShareImages, downloadImage, downloadImages, shareImage, shareImageSet } from '@/utils/shareCard/shareImage';
+import { canShareFile, canShareImageSet, canShareImages, downloadImage, downloadImages, shareImage, shareImageSet, withSiteAddress } from '@/utils/shareCard/shareImage';
 import { trackShare } from '@/utils/analytics/siteActions';
+import { FULL_BUSINESS_URL } from '@/utils/constants/constants';
 
 vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackShare: vi.fn() }));
 
@@ -47,6 +48,34 @@ describe('canShareFile', () => {
   });
 });
 
+// 23 Dec 2026, the user's wish: "include a url for the website. Just the sites url not theirs"
+describe('withSiteAddress', () => {
+  it('puts the site’s own address on a line under the words, trimmed', () => {
+    expect(FULL_BUSINESS_URL).toBe('https://myplanetview.me');
+    expect(withSiteAddress('  My 2026 in travel: 3 countries.  ')).toBe('My 2026 in travel: 3 countries.\nhttps://myplanetview.me');
+  });
+
+  it('is the address alone with no words', () => {
+    expect(withSiteAddress('')).toBe(FULL_BUSINESS_URL);
+    expect(withSiteAddress('   ')).toBe(FULL_BUSINESS_URL);
+    expect(withSiteAddress(undefined)).toBe(FULL_BUSINESS_URL);
+    expect(withSiteAddress(null)).toBe(FULL_BUSINESS_URL);
+  });
+
+  it('never adds it twice when the words have it already, however it’s written', () => {
+    expect(withSiteAddress('Made on myplanetview.me')).toBe('Made on myplanetview.me');
+    expect(withSiteAddress('See https://MyPlanetView.me')).toBe('See https://MyPlanetView.me');
+  });
+
+  it('a video and a set of stories take it too', async () => {
+    const share = vi.fn().mockResolvedValue();
+    setNavigator('share', share);
+    await shareImage(new Blob(['mp4'], { type: 'video/mp4' }), { fileName: 'reveal.mp4', text: 'Our trip', method: 'video' });
+    await shareImageSet(pictures, {});
+    expect(share.mock.calls.map(([data]) => data.text)).toEqual([`Our trip\n${FULL_BUSINESS_URL}`, FULL_BUSINESS_URL]);
+  });
+});
+
 describe('shareImage', () => {
   it('opens the share sheet with the picture as a file', async () => {
     const share = vi.fn().mockResolvedValue();
@@ -56,7 +85,8 @@ describe('shareImage', () => {
     const [{ files, title, text }] = share.mock.calls[0];
     expect(files[0].name).toBe('map.png');
     expect(files[0].type).toBe('image/png');
-    expect({ title, text }).toEqual({ title: 'My map', text: 'Look' });
+    // The site's address on a line under the words (23 Dec 2026, the user's wish)
+    expect({ title, text }).toEqual({ title: 'My map', text: `Look\n${FULL_BUSINESS_URL}` });
     expect(trackShare).toHaveBeenCalledWith({ method: 'picture', contentType: 'card' });
   });
 
@@ -139,7 +169,7 @@ describe('shareImageSet', () => {
       ['story-1.png', 'image/png'],
       ['story-2.png', 'image/png'],
     ]);
-    expect({ title, text }).toEqual({ title: 'My 2025', text: 'My year' });
+    expect({ title, text }).toEqual({ title: 'My 2025', text: `My year\n${FULL_BUSINESS_URL}` });
     expect(trackShare).toHaveBeenCalledWith({ method: 'picture', contentType: 'story' });
   });
 

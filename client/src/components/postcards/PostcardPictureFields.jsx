@@ -18,6 +18,7 @@ import { isPictureFile, photoAsBlob, uploadPostcardPicture } from '@/utils/postc
 import { photoLabel } from '@/utils/photos/photoLabel';
 import { postcardChoice } from '@/utils/postcards/postcardLook';
 import { PHOTO_CHOSEN_RING, PHOTO_FRAME } from '@/utils/photos/photoTile';
+import NewTabHint from '@/components/common/NewTabHint';
 
 // Each tab's icon: a city, the wilderness, a landmark, your own photo
 const TAB_ICONS = { c: FaCity, w: FaMountain, l: FaLandmark, own: FaCamera };
@@ -268,6 +269,7 @@ function PostcardPictureFields({ items, choice, onChoose, picture, onPicture, pa
           ) : (
             <Link to={PRICING_PAGE_URL} target='_blank' rel='noopener noreferrer' className='font-semibold text-poster-red-deep underline underline-offset-2'>
               See the plans
+              <NewTabHint />
             </Link>
           )}
         </p>

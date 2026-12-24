@@ -141,10 +141,10 @@ describe('PassportPage', () => {
     expect(headings()).toEqual(['Charlie & Alex’s travels']);
     expect(onlyMain().main.getAttribute('aria-busy')).toBeNull();
     expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/maps/map-1');
-    // The map's wonders: a page of their own, linked from here, nothing of them in the book (15 Dec 2026)
-    expect(document.querySelector('[data-wonders-link]').getAttribute('href')).toBe('/maps/map-1/wonders');
+    // The map's scrapbook: a page of its own, linked from here, nothing of them in the book (15 Dec 2026)
+    expect(document.querySelector('[data-scrapbook-link]').getAttribute('href')).toBe('/maps/map-1/scrapbook');
     // Both the bucket list's navy pills, each with its icon (19 Dec 2026, the user's wish)
-    for (const link of document.querySelectorAll('[data-back-to-map], [data-wonders-link]')) {
+    for (const link of document.querySelectorAll('[data-back-to-map], [data-scrapbook-link]')) {
       expect(link.className).toBe(NAVY_PILL);
       expect(link.querySelectorAll('svg')).toHaveLength(1);
     }
@@ -261,7 +261,7 @@ describe('PassportPage', () => {
       );
       expect(hero.contains(picker())).toBe(true);
       expect(hero.querySelector('[data-back-to-map]')).not.toBeNull();
-      expect(hero.querySelector('[data-wonders-link]')).not.toBeNull();
+      expect(hero.querySelector('[data-scrapbook-link]')).not.toBeNull();
       expect([...hero.querySelectorAll('[data-passport-print]')].map((print) => print.getAttribute('data-passport-print'))).toEqual([
         'seville-cathedral-and-alcazar',
         'nubian-monuments-abu-simbel',
@@ -276,6 +276,13 @@ describe('PassportPage', () => {
       for (const stamp of stamps) expect(stamp.getAttribute('class')).toContain('poster-look');
       expect(hero.querySelector('[data-passport-stamp="FR"]').textContent).toContain('PARIS');
       expect(hero.querySelector('[data-passport-stamp="EG"]').textContent).toContain('CAIRO');
+      // No two side by side in one ink, and Paris an oval beside Seville's hexagon (23 Dec 2026,
+      // the user's wish: the daily landmark's mix of stamps)
+      expect(hero.querySelector('[data-passport-stamp="FR"] ellipse')).not.toBeNull();
+      expect(hero.querySelector('[data-passport-stamp="ES"] ellipse')).toBeNull();
+      const inkOf = (code) => hero.querySelector(`[data-passport-stamp="${code}"] g [class*="stroke-"]`).getAttribute('class');
+      expect(inkOf('ES')).not.toBe(inkOf('MA'));
+      expect(inkOf('FR')).not.toBe(inkOf('ES'));
       const postmarks = [...hero.querySelectorAll('[data-passport-postmark]')];
       expect(postmarks.map((mark) => [mark.getAttribute('data-passport-postmark'), mark.textContent])).toEqual([
         ['control', 'PASSPORTCONTROL'],
@@ -369,8 +376,8 @@ describe('PassportPage', () => {
     await waitFor(() => expect(book()).toBeTruthy());
     expect(getPassport).toHaveBeenCalledWith({ shareCode: 'ABCD-EFGH-JKMN' });
     expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/shared/ABCD-EFGH-JKMN');
-    // The wonders page is for signed-in people on the map, never through a share link
-    expect(document.querySelector('[data-wonders-link]')).toBeNull();
+    // The scrapbook page is for signed-in people on the map, never through a share link
+    expect(document.querySelector('[data-scrapbook-link]')).toBeNull();
   });
 
   // One passport per map, everyone in it (29 Nov 2026, the user's decision): no "Whose passport"

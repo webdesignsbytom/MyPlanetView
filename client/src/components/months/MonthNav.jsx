@@ -1,13 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 // Icons
-import { FiArrowRight, FiCalendar, FiMapPin } from 'react-icons/fi';
+import { FiCalendar, FiMapPin } from 'react-icons/fi';
 // Constants
 import { monthPagePath } from '@/utils/constants/routes';
 // Utils
 import { MONTH_LABELS } from '@/utils/months/monthContent';
 // Components
 import { MONTH_PILL } from './MonthLinks';
+import PlaneArrow from '@/components/common/PlaneArrow';
 // Styles
 import '@/styles/stubTicket.css';
 import '@/styles/countryGuide.css';
@@ -16,8 +17,11 @@ import '@/styles/countryGuide.css';
 // small and as written, kept on one line (17 Dec 2026, the user's report: in capitals at the
 // body's size "September" ran out of its box on a phone); the one shown burgundy, the site's
 // chosen look, with a pin in place of the arrow
-const PILL_SHAPE = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-4 pr-3 text-sm font-semibold';
-const OTHER_PILL = `${MONTH_PILL} whitespace-nowrap`;
+// One size smaller below 360px (24 Dec 2026, the user's wish: at 320 "September" ran under its arrow),
+// their own size as soon as the longest name fits
+const PILL_TEXT = 'text-xs min-[360px]:text-sm';
+const PILL_SHAPE = `grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-4 pr-3 ${PILL_TEXT} font-semibold`;
+const OTHER_PILL = `${MONTH_PILL.replace('text-sm', PILL_TEXT)} whitespace-nowrap`;
 const CURRENT_PILL = `${PILL_SHAPE} guide-ribbon`;
 
 /**
@@ -57,7 +61,7 @@ function MonthNav({ months, current }) {
             ) : (
               <Link to={monthPagePath(slug)} className={OTHER_PILL} data-month-link={month}>
                 <span>{MONTH_LABELS[month - 1]}</span>
-                <FiArrowRight aria-hidden='true' />
+                <PlaneArrow />
               </Link>
             )}
           </li>

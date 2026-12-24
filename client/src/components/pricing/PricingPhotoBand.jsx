@@ -1,6 +1,8 @@
 import React from 'react';
 // Utils
 import { pricingBandPictures } from '@/utils/pricing/pricingPictures';
+// The stamps
+import { LOADING_STAMPS } from '@/components/common/passportStampArt';
 // Components
 import CountryStamp from '@/components/common/CountryStamp';
 import Postmark from '@/components/common/Postmark';
@@ -13,9 +15,12 @@ import { HERO_POSTMARK_RIGHT, HeroPrintsRow } from '@/components/common/PageHero
 // postmarks, and Australia's, for K'gari, off the right print's foot; on a phone, where the middle
 // print is lower, Germany's on the paper left of it (the left print's dark night sky swallowed the
 // ink) and Spain's by the right print's foot, Australia's left out, as there's no room. Half on the
-// page, so in the cream ink in dark mode (.stamp-cream-in-dark)
-const GERMANY_STAMP = 'absolute left-0 top-[50%] block h-auto w-[22%] sm:left-[6%] sm:top-[-4%] sm:w-[15%]';
-const SPAIN_STAMP = 'absolute bottom-[2%] right-[1%] block h-auto w-[25%] sm:bottom-[13%] sm:left-[43%] sm:right-auto sm:w-[15%]';
+// page, so in the cream ink in dark mode (.stamp-cream-in-dark). Germany's a double rectangle and
+// Spain's its hexagon, so the two differ, both bigger on a phone, Germany's a little higher and
+// further right (23 Dec 2026, the user's wish)
+const GERMANY_STAMP = 'absolute left-[2%] top-[44%] block h-auto w-[24%] sm:left-[6%] sm:top-[-4%] sm:w-[15%]';
+const SPAIN_STAMP = 'absolute bottom-[1%] right-0 block h-auto w-[30%] sm:bottom-[13%] sm:left-[43%] sm:right-auto sm:w-[15%]';
+const BERLIN = { ...LOADING_STAMPS.find((stamp) => stamp.code === 'DE'), shape: 'rectangle', date: '21 SEP 2019' };
 const AUSTRALIA_STAMP = 'absolute hidden h-auto sm:bottom-[5%] sm:right-0 sm:block sm:w-[18%]';
 // "See the world" where every hero's left postmark goes (PageHero's HERO_POSTMARK_LEFT), with
 // wavy lines running off to its right under the left print's foot (20 Dec 2026, the user's wish:
@@ -44,7 +49,7 @@ function PricingPhotoBand() {
         <>
           <Postmark id='pricing-postmark-world' top='SEE THE' bottom='WORLD' middle='mountains' waves className={`postmark-brown ${SEE_THE_WORLD}`} data-pricing-band-postmark='world' />
           <Postmark id='pricing-postmark-wish' top='WISH YOU' bottom='WERE HERE' waves className={`postmark-red ${HERO_POSTMARK_RIGHT}`} data-pricing-band-postmark='wish' />
-          <CountryStamp id='pricing-band-stamp-de' code='DE' ink='orange' rotate={-10} className={`stamp-cream-in-dark ${GERMANY_STAMP}`} data-pricing-band-stamp='DE' />
+          <CountryStamp id='pricing-band-stamp-de' code='DE' stamp={BERLIN} ink='orange' rotate={-10} className={`stamp-cream-in-dark ${GERMANY_STAMP}`} data-pricing-band-stamp='DE' />
           <CountryStamp id='pricing-band-stamp-es' code='ES' ink='green' rotate={8} className={`stamp-cream-in-dark ${SPAIN_STAMP}`} data-pricing-band-stamp='ES' />
           <CountryStamp id='pricing-band-stamp-au' code='AU' ink='deep' rotate={-6} className={`stamp-cream-in-dark ${AUSTRALIA_STAMP}`} data-pricing-band-stamp='AU' />
         </>

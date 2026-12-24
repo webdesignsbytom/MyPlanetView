@@ -261,7 +261,8 @@ describe('BucketListPage', () => {
     });
     expect(ticket.className).toContain('bucket-row');
     expect(document.querySelector('[data-bucket-filter]')).toBeNull();
-    fireEvent.click(within(ticket).getByRole('button', { name: 'Create your first adventure' }));
+    // the space before the hidden words is optional: see BucketEmptyTicket.test.jsx
+    fireEvent.click(within(ticket).getByRole('button', { name: /^Create ?your first adventure$/ }));
     expect(document.activeElement).toBe(screen.getByLabelText(/What is it\?/));
   });
 

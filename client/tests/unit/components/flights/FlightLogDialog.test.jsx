@@ -304,7 +304,9 @@ describe('FlightLogDialog', () => {
     fireEvent.change(screen.getByLabelText(/The barcode’s text/), { target: { value: IATA_PASS } });
     fireEvent.click(screen.getByText('Read it'));
 
-    expect(await screen.findByText(/London \(LHR\) → New York \(JFK\) · BA 117/)).toBeTruthy();
+    // The plane arrow between the airports, "to" in words (24 Dec 2026, the user's wish)
+    await waitFor(() => expect(document.querySelector('[data-flight-leg]')?.textContent).toMatch(/London \(LHR\) to New York \(JFK\) · BA 117/));
+    expect(document.querySelector('[data-flight-leg] svg[data-plane-arrow="right"]')).toBeTruthy();
     expect(screen.getByLabelText(/United Kingdom/).disabled).toBe(true);
     expect(screen.getByLabelText(/United States/).checked).toBe(true);
     expect(screen.getByLabelText('Its title').value).toBe('Trip to New York');
@@ -344,7 +346,7 @@ describe('FlightLogDialog', () => {
     expect(await screen.findByText('Give the day of the flight.')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Day'), { target: { value: '2026-06-01' } });
     fireEvent.click(screen.getByText('Add this flight'));
-    expect(await screen.findByText(/London \(LHR\) → New York \(JFK\)/)).toBeTruthy();
+    await waitFor(() => expect(document.querySelector('[data-flight-leg]')?.textContent).toMatch(/London \(LHR\) to New York \(JFK\)/));
     expect(document.querySelector('[data-flight-leg]').textContent).toMatch(/^1 Jun 2026 · London/);
     // The flight read has a red bin too
     expect(screen.getByLabelText('Remove the flight LHR to JFK').className).toContain('btn-danger');

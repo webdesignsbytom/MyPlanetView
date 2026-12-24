@@ -35,12 +35,12 @@ describe('Postmark', () => {
 
   // The slideshow's end card (19 Dec 2026, the user's design): no words, lines to the left
   it('can have no words, its lines to its left and a drawing of its own in the middle, drawn bigger', () => {
-    const { container } = render(<Postmark id='end' waves='left' middle={<rect data-own='' x='68' y='68' width='64' height='64' />} />);
+    const { container } = render(<Postmark id='end' waves='left' thinRing middle={<rect data-own='' x='68' y='68' width='64' height='64' />} />);
     const svg = container.querySelector('svg');
     expect(svg.getAttribute('viewBox')).toBe('-100 0 300 200');
     expect(svg.querySelectorAll('textPath')).toHaveLength(0);
     expect(svg.querySelector('defs')).toBeNull();
-    // The rings close together, four lines running off to the left
+    // The rings close together (the end card's thin ring), four lines running off to the left
     expect([...svg.querySelectorAll('circle')].map((c) => c.getAttribute('r'))).toEqual(['84', '72']);
     const waves = [...svg.querySelectorAll('g[stroke] path')];
     expect(waves).toHaveLength(4);
@@ -95,5 +95,45 @@ describe('Postmark', () => {
     const svg = container.querySelector('svg');
     expect(svg.getAttribute('viewBox')).toBe('0 0 300 200');
     expect(svg.querySelector('g[stroke] path').getAttribute('d')).toMatch(/^M 186 70 q 7\.5/);
+  });
+
+  // 24 Dec 2026, the user's wish: "just the outside round border of these and only these 1 half
+  // thicker", then "at lest another 1/2 wider"
+  it('draws its outer ring 11.25 thick, grown outward so the words keep their room; thinRing keeps the first ring', () => {
+    const ringsOf = (container) => [...container.querySelectorAll('g[stroke] > circle')].map((c) => c.getAttribute('stroke-width'));
+    const { container, unmount } = render(<Postmark id='mark' top='SAFE' bottom='TRAVELS' />);
+    expect(ringsOf(container)).toEqual(['11.25', '2.5']);
+    const outer = container.querySelector('[data-postmark-ring="outer"]');
+    // Its inside edge where the 7.5 ring's was (84 less half of 7.5)
+    expect(Number(outer.getAttribute('r')) - 11.25 / 2).toBe(84 - 7.5 / 2);
+    unmount();
+    const thin = render(<Postmark id='mark' top='WELCOME' bottom='ABOARD' thinRing />).container;
+    expect(ringsOf(thin)).toEqual(['5', '2.5']);
+    expect(thin.querySelector('[data-postmark-ring="outer"]').getAttribute('r')).toBe('84');
+  });
+
+  // 24 Dec 2026, the user's word: a worn print never loses a bit of a place's name or a date
+  it('marks a line that is a date or a place’s name to be kept whole when printed worn, and none unasked', () => {
+    const kept = (props) => [...render(<Postmark id='mark' {...props} />).container.querySelectorAll('[data-stamp-keep]')].map((text) => [text.textContent, text.dataset.stampKeep]);
+    expect(kept({ top: 'DECEMBER', bottom: 'BEST TIME', keep: { top: 'date' } })).toEqual([['DECEMBER', 'date']]);
+    expect(kept({ top: 'BON', bottom: 'VOYAGE' })).toEqual([]);
+  });
+
+  // 24 Dec 2026, the user's wish: "apply the stamp changes from the dev page site wide": the pages'
+  // postmarks printed worn, the thin-ringed ones clean
+  it('prints the pages’ postmarks worn through their own filter, but never a kept line; thin-ringed ones clean', () => {
+    const { container, unmount } = render(<Postmark id='month' top='DECEMBER' bottom='BEST TIME' keep={{ top: 'date' }} />);
+    const wear = container.querySelector('[data-stamp-wear]');
+    expect(wear.getAttribute('filter')).toBe('url(#month-worn)');
+    expect(container.querySelector('filter#month-worn feTurbulence')).not.toBeNull();
+    // The rings, the other line and the middle worn; the month not
+    expect(wear.querySelector('[data-postmark-ring="outer"]')).not.toBeNull();
+    expect([...wear.querySelectorAll('textPath')].map((t) => t.textContent)).toEqual(['BEST TIME']);
+    const month = container.querySelector('[data-stamp-keep="date"]');
+    expect(month.textContent).toBe('DECEMBER');
+    expect(month.closest('[data-stamp-wear]')).toBeNull();
+    unmount();
+    expect(render(<Postmark id='welcome' top='WELCOME' bottom='ABOARD' thinRing />).container.querySelector('[data-stamp-wear], filter')).toBeNull();
+    expect(render(<Postmark id='clean' top='BON' bottom='VOYAGE' worn={false} />).container.querySelector('[data-stamp-wear], filter')).toBeNull();
   });
 });

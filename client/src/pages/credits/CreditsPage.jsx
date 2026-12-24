@@ -18,6 +18,7 @@ import CreditSection from '@/components/credits/CreditSection';
 // Utils
 import { loadCredits } from '@/utils/credits/loadCredits';
 import { creditCount, creditCountWords, filterCredits } from '@/utils/credits/creditSections';
+import NewTabHint from '@/components/common/NewTabHint';
 
 const LINK = 'text-colour6 underline underline-offset-2 hover:brightness-75';
 const WIKIPEDIA_LICENCE = 'https://creativecommons.org/licenses/by-sa/4.0/';
@@ -120,6 +121,7 @@ function CreditsPage() {
             The few sentences about each landmark, on its card and on its 3D model’s card, are from its English Wikipedia article, shared under{' '}
             <a href={WIKIPEDIA_LICENCE} target='_blank' rel='noopener noreferrer' className={LINK}>
               CC BY-SA 4.0
+              <NewTabHint />
             </a>
             . Each card names the article and links to it.
           </p>

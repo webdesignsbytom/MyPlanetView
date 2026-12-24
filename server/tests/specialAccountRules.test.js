@@ -18,11 +18,62 @@ describe('special account passwords', () => {
     const passwords = Array.from({ length: 200 }, seedPassword);
     for (const password of passwords) {
       expect(isValidPassword(password)).toBe(true);
-      expect(password).toMatch(/^[A-Za-z2-9]{5}-[A-Za-z2-9]{5}-[A-Za-z2-9]{5}$/);
+      // 8 characters: one uppercase letter, one special character (never a hyphen), the rest
+      // lowercase letters and numbers, at least one of each
+      expect(password).toMatch(/^[A-Za-z2-9!@#$%&*?]{8}$/);
+      expect(password.match(/[A-Z]/g)).toHaveLength(1);
+      expect(password.match(/[!@#$%&*?]/g)).toHaveLength(1);
+      expect(password).toMatch(/[a-z]/);
+      expect(password).toMatch(/\d/);
+      expect(password).not.toContain('-');
       // Nothing easily mixed up when read out
       expect(password).not.toMatch(/[01OIlo]/);
     }
     expect(new Set(passwords).size).toBe(passwords.length);
+  });
+
+  it('puts the uppercase letter and the special character anywhere, not always in one place', () => {
+    const passwords = Array.from({ length: 200 }, seedPassword);
+    expect(new Set(passwords.map((p) => p.search(/[A-Z]/))).size).toBeGreaterThan(1);
+    expect(new Set(passwords.map((p) => p.search(/[!@#$%&*?]/))).size).toBeGreaterThan(1);
+  });
+});
+
+const BUSINESS_FOR_LIFE = [
+  ['mandy@myplanetview.me', 'Mandy'],
+  ['alexbrockington@myplanetview.me', 'Alex Brockington'],
+  ['vladana@myplanetview.me', 'Vladana'],
+  ['benhq@myplanetview.me', 'Ben HQ'],
+  ['ione@myplanetview.me', 'Ione'],
+  ['chloeg@myplanetview.me', 'Chloe G'],
+  ['jesssaunders@myplanetview.me', 'Jess Saunders'],
+  ['harper@myplanetview.me', 'Harper'],
+  ['josh@myplanetview.me', 'Josh'],
+  ['indigorose@myplanetview.me', 'Indigo Rose'],
+  ['mar@myplanetview.me', 'Mar'],
+  ['phoenix@myplanetview.me', 'Phoenix'],
+  ['asal@myplanetview.me', 'Asal'],
+  ['ellab@myplanetview.me', 'Ella B'],
+  ['alexb@myplanetview.me', 'Alex B'],
+  ['robb@myplanetview.me', 'Rob B'],
+];
+
+describe('the Business for life accounts', () => {
+  it('has each, Business free for life on a solo main map, as a paying Business member has it', () => {
+    for (const [email, name] of BUSINESS_FOR_LIFE) {
+      const written = SPECIAL_ACCOUNTS.find((a) => a.email === email);
+      const first = name.split(' ')[0];
+      expect(written).toMatchObject({ name, membership: { plan: 'REGULAR', forLife: true, extraMaps: 0 } });
+      expect(written.role).toBeUndefined();
+      expect(written.maps).toEqual([{ name: `${first}'s travels`, groupType: 'SOLO', travellers: [first] }]);
+    }
+  });
+
+  it('has no one else on Business, and Chloe, Sam and Laura on First Class', () => {
+    const business = SPECIAL_ACCOUNTS.filter((a) => a.membership?.plan === 'REGULAR').map((a) => a.email);
+    const firstClass = SPECIAL_ACCOUNTS.filter((a) => a.membership?.plan === 'PREMIUM').map((a) => a.email);
+    expect(business).toEqual(BUSINESS_FOR_LIFE.map(([email]) => email));
+    expect(firstClass).toEqual(['chloe@myplanetview.me', 'sam@myplanetview.me', 'laura44b@aol.com']);
   });
 });
 
@@ -33,7 +84,7 @@ describe('special accounts as written', () => {
   });
 
   it('has Chloe on First Class for life on her solo, couple’s and family maps', () => {
-    const chloe = SPECIAL_ACCOUNTS.find((a) => a.email === 'chloe@chloe.com');
+    const chloe = SPECIAL_ACCOUNTS.find((a) => a.email === 'chloe@myplanetview.me');
     expect(chloe.membership).toMatchObject({ plan: 'PREMIUM', forLife: true, extraMaps: 2 });
     expect(chloe.maps.map((m) => [m.groupType, m.travellers])).toEqual([
       ['SOLO', ['Chloe']],
@@ -43,7 +94,7 @@ describe('special accounts as written', () => {
   });
 
   it('has Sam on the same, with a solo and a couple’s map and no family map yet', () => {
-    const sam = SPECIAL_ACCOUNTS.find((a) => a.email === 'sam@sam.com');
+    const sam = SPECIAL_ACCOUNTS.find((a) => a.email === 'sam@myplanetview.me');
     expect(sam.membership).toMatchObject({ plan: 'PREMIUM', forLife: true, extraMaps: 2 });
     expect(sam.maps.map((m) => [m.groupType, m.travellers])).toEqual([
       ['SOLO', ['Sam']],

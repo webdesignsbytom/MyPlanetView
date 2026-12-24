@@ -373,6 +373,58 @@ describe('sharing one trip', () => {
     expect((await friend.agent.delete(`/api/trips/${trip.id}/members/${friend.user.id}`)).status).toBe(200);
     expect((await friend.agent.get(`/api/trips/${trip.id}`)).status).toBe(404);
   });
+
+  // POST /api/trips/:id/sharing/reset-link and DELETE /api/trips/:id/invites/:inviteId (audit 3,
+  // 23 Dec 2026: the map's own were tested, the trip's weren't)
+  it('kills a trip’s old link when it is reset, for those who manage its sharing only', async () => {
+    const owner = await signUp('TripResetter', { verified: true });
+    const viewer = await signUp('TripResetViewer', { verified: true });
+    const stranger = await signUp('TripResetStranger', { verified: true });
+    const map = await defaultMapOf(owner.agent);
+    const trip = data(await owner.agent.post(`/api/maps/${map.id}/trips`).send({ startDate: '2020-06-01', endDate: '2020-06-05', title: 'Lisbon' })).trip;
+    await owner.agent.patch(`/api/trips/${trip.id}/sharing`).send({ linkAccess: 'ANYONE_WITH_LINK' });
+    const code = data(await owner.agent.get(`/api/trips/${trip.id}/sharing`)).shareCode;
+    expect((await anon().get(`/api/shared/${code}`)).status).toBe(200);
+    expect((await owner.agent.post(`/api/trips/${trip.id}/members`).send({ email: viewer.email, role: 'VIEWER' })).status).toBe(201);
+
+    // A viewer can't reset it, and someone with no access is told there's no such trip
+    expect((await viewer.agent.post(`/api/trips/${trip.id}/sharing/reset-link`)).status).toBe(403);
+    expect((await stranger.agent.post(`/api/trips/${trip.id}/sharing/reset-link`)).status).toBe(404);
+    expect((await anon().post(`/api/trips/${trip.id}/sharing/reset-link`)).status).toBe(401);
+    expect((await anon().get(`/api/shared/${code}`)).status).toBe(200);
+
+    const reset = await owner.agent.post(`/api/trips/${trip.id}/sharing/reset-link`);
+    expect(reset.status).toBe(200);
+    const newCode = data(reset).shareCode;
+    expect(newCode).not.toBe(code);
+    expect(data(await owner.agent.get(`/api/trips/${trip.id}/sharing`)).shareCode).toBe(newCode);
+    expect((await anon().get(`/api/shared/${code}`)).status).toBe(404);
+    expect(data(await anon().get(`/api/shared/${newCode}`))).toMatchObject({ resource: 'trip', id: trip.id });
+  });
+
+  it('lets the owner cancel an invite to a trip, and no one else', async () => {
+    const owner = await signUp('TripCanceller', { verified: true });
+    const viewer = await signUp('TripCancelViewer', { verified: true });
+    const map = await defaultMapOf(owner.agent);
+    const trip = data(await owner.agent.post(`/api/maps/${map.id}/trips`).send({ startDate: '2021-02-01', endDate: '2021-02-03', title: 'Rome' })).trip;
+    expect((await owner.agent.post(`/api/trips/${trip.id}/members`).send({ email: viewer.email, role: 'VIEWER' })).status).toBe(201);
+    // An address with no account is invited
+    const invited = await owner.agent.post(`/api/trips/${trip.id}/members`).send({ email: testEmail('trip-never'), role: 'VIEWER' });
+    expect(invited.status).toBe(201);
+    const invite = data(invited).invite;
+    expect(data(await owner.agent.get(`/api/trips/${trip.id}/sharing`)).invites.map((i) => i.id)).toEqual([invite.id]);
+
+    expect((await viewer.agent.delete(`/api/trips/${trip.id}/invites/${invite.id}`)).status).toBe(403);
+    expect((await owner.agent.delete(`/api/trips/${trip.id}/invites/${invite.id}`)).status).toBe(200);
+    expect(data(await owner.agent.get(`/api/trips/${trip.id}/sharing`)).invites).toEqual([]);
+    expect((await owner.agent.delete(`/api/trips/${trip.id}/invites/${invite.id}`)).status).toBe(404);
+
+    // Another trip's invite can't be cancelled through this one
+    const other = data(await owner.agent.post(`/api/maps/${map.id}/trips`).send({ startDate: '2021-03-01', endDate: '2021-03-02', title: 'Milan' })).trip;
+    const elsewhere = data(await owner.agent.post(`/api/trips/${other.id}/members`).send({ email: testEmail('trip-other'), role: 'VIEWER' })).invite;
+    expect((await owner.agent.delete(`/api/trips/${trip.id}/invites/${elsewhere.id}`)).status).toBe(404);
+    expect(data(await owner.agent.get(`/api/trips/${other.id}/sharing`)).invites.map((i) => i.id)).toEqual([elsewhere.id]);
+  });
 });
 
 describe('accepting an invite', () => {

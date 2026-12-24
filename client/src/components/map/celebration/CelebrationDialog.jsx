@@ -14,9 +14,14 @@ import Button from '@/components/common/Button';
 import EntryStamp from '@/components/passport/EntryStamp';
 import LandmarkStamp from '@/components/passport/LandmarkStamp';
 import BucketCelebrationPicture from './BucketCelebrationPicture';
+import CelebrationConfetti from './CelebrationConfetti';
 import CelebrationPass from './CelebrationPass';
+import CelebrationRings from './CelebrationRings';
 import CelebrationStars from './CelebrationStars';
-import CountryCelebrationPicture from './CountryCelebrationPicture';
+import CelebrationTick from './CelebrationTick';
+import CountryCompletePicture from './CountryCompletePicture';
+import CountryLandingPicture from './CountryLandingPicture';
+import LandingFlight from './LandingFlight';
 import LandmarkModelImage from './LandmarkModelImage';
 import LandmarkPhotoPrint from './LandmarkPhotoPrint';
 import OneShotPicture from '@/components/oneShots/OneShotPicture';
@@ -26,6 +31,7 @@ import { MedalFace } from '@/components/achievements/CollectionMedal';
 import { countryName } from '@/utils/map/countries';
 import {
   CELEBRATION_KICKERS,
+  CELEBRATION_TIMING,
   completionText,
   completionTitle,
   countryCelebrationTitle,
@@ -44,14 +50,15 @@ import { ONE_SHOTS_NAME, ONE_SHOT_LIST_LABELS, ONE_SHOT_TICK_WORDS, oneShotProgr
 import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
 import { bucketProgressWords } from '@/utils/bucketList/bucketWords';
 
-// A photo on the dimmed page (a One Shot's, a bucket list tick's): a print in a white frame (19 Dec
-// 2026, the user's wish: it was the atlas look's cream), popping up as it shows
-const PHOTO_PRINT = 'grid w-60 max-w-full bg-photo-white p-2 shadow-paper motion-safe:animate-model-pop shortphone:w-52 lg:nophone:w-72';
+// A One Shot's photo on the dimmed page: a print in a white frame (19 Dec 2026, the user's wish:
+// it was the atlas look's cream), dropping in after the camera's flash (24 Dec 2026)
+const PHOTO_PRINT = 'celebration-print-drop grid w-60 max-w-full bg-photo-white p-2 shadow-paper shortphone:w-52 lg:nophone:w-72';
 // The quiet button's link ("Open passport"), Button's `small` size, as "Carry on" beside it
 const SMALL_LINK =
   'btn-paper grid-flow-col justify-center gap-2 text-center [--btn-leading:1.25rem] [--btn-pad-x:0.75rem] [--btn-pad-y:0.25rem] [--btn-size:1rem] pointer-coarse:[--btn-pad-y:0.5rem]';
-// The stamp on the pass's stub, coming down onto it as a stamp is pressed
-const STUB_STAMP = 'grid motion-safe:animate-stamp-slam';
+// The stamp (or the medal) on the pass's stub, coming down onto it as a stamp is pressed, last of
+// all (styles/celebration.css; when: CELEBRATION_TIMING)
+const STUB_STAMP = 'grid celebration-slam-late';
 
 /**
  * The celebration (24 Nov 2026, the user's wish): stars bursting out, the place's little 3D
@@ -92,6 +99,21 @@ const STUB_STAMP = 'grid motion-safe:animate-stamp-slam';
  * (`showCelebrations`). On a wide screen the picture and its stars stand beside the ticket,
  * never behind it, the pair in the middle of the screen (4 Dec 2026, the user's wish), and on a
  * phone held sideways (8 Dec 2026, the user's wish); on phones held upright and tablets, above it.
+ * A country's and a landmark's are a landing (24 Dec 2026, the user's pick from the celebration
+ * lab, /dev/celebration-lab, its 7, and "the same sort of thing for the landmark"): the plane flies
+ * in on a dashed flight path and lands in the picture's middle (LandingFlight), where a country
+ * waiting in the map's plain land colour takes its own colour from where it lands, its models
+ * popping up one by one, bigger (CountryLandingPicture), or a landmark's model or photo pops up;
+ * then the stars, confetti falling over the screen (CelebrationConfetti), the pass sliding in and
+ * its stamp coming down. A country's picture is taller on a wide screen, for its bigger models;
+ * a landmark's model is already as big as its picture can be drawn sharp (320 px). The others
+ * open their own way in the same style (24 Dec 2026, the user's wish: "they dont all need the
+ * plane landing, but we want the same basic style"): a One Shot with a camera's flash, its print
+ * dropping in and its photo developing; a bucket list tick with its picture popping up part by
+ * part and a gold tick drawn over it (CelebrationTick); a place completed with its models popping
+ * up as it fills with gold to the top (CountryCompletePicture). Each then has its rings
+ * (CelebrationRings), confetti, stars, the pass sliding in and its stamp or medal coming down
+ * last, each when CELEBRATION_TIMING says.
  * The photo scan (22 Dec 2026, the user's wish: a country it adds plays its celebration) gives
  * no `passportHref` (leaving would lose the scan: no passport button) and, with more queued
  * behind this one (`waiting`), `onSkipRest`: "Skip the other 4".
@@ -109,6 +131,14 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose,
   const isBucket = celebration.kind === 'bucket';
   // A place completed (15 Dec 2026): its gold medal in the stamp's place
   const isComplete = celebration.kind === 'complete';
+  // A landing (24 Dec 2026): a country marked visited, a landmark stamped
+  const isCountry = celebration.kind === 'country';
+  // When each part comes in (24 Dec 2026)
+  const timing = CELEBRATION_TIMING[celebration.kind];
+  const stampStyle = { '--slam-delay': `${timing.stamp}s` };
+  // Its stars and confetti, the same each time for the same thing; a place completed bursts its
+  // own way, not as its visit did
+  const seed = isBucket ? celebration.itemId : isOneShot ? celebration.itemKey : isLandmark ? celebration.landmarkId : isComplete ? `complete-${celebration.code}` : celebration.code;
   // Neither is in the passport: no stamp and no passport button
   const noStamp = isOneShot || isBucket;
   // Shared as a picture (`onShare`): a bucket list item ticked off, a place completed
@@ -226,22 +256,22 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose,
   // The stamp coming down on the stub: the passport's own, else a One Shot's, a bucket list's
   // "Done", or a place's gold medal. Decorative: the words say it all
   const stamp = isComplete ? (
-    <div aria-hidden='true' className={`${STUB_STAMP} justify-items-center`} data-celebration-medal='gold'>
+    <div aria-hidden='true' className={`${STUB_STAMP} justify-items-center`} style={stampStyle} data-celebration-medal='gold'>
       <MedalFace tier='gold' earned large className='-rotate-6' />
     </div>
   ) : isBucket ? (
-    <div aria-hidden='true' className={`${STUB_STAMP} justify-items-center`} data-celebration-bucket-stamp=''>
+    <div aria-hidden='true' className={`${STUB_STAMP} justify-items-center`} style={stampStyle} data-celebration-bucket-stamp=''>
       <span className='grid size-24 -rotate-12 place-items-center content-center gap-1 rounded-full border-[6px] border-double border-atlas-gold text-atlas-gold sideways:size-20'>
         <FaCheck className='size-7' />
         <span className='text-xs font-bold uppercase tracking-widest'>Done</span>
       </span>
     </div>
   ) : shot ? (
-    <div aria-hidden='true' className={STUB_STAMP} data-celebration-one-shot-stamp=''>
+    <div aria-hidden='true' className={STUB_STAMP} style={stampStyle} data-celebration-one-shot-stamp=''>
       <OneShotStamp list={shot.list} />
     </div>
   ) : isOneShot ? null : (
-    <div aria-hidden='true' className={STUB_STAMP} data-celebration-stamp=''>
+    <div aria-hidden='true' className={STUB_STAMP} style={stampStyle} data-celebration-stamp=''>
       {isLandmark ? (
         landmark ? (
           <LandmarkStamp
@@ -271,6 +301,8 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose,
     >
       {/* Darker than other dialogs' backdrop, so the picture and its stars stand out */}
       <div aria-hidden='true' className='pointer-events-none absolute inset-0 bg-scrim' />
+      {/* Confetti falling over the whole screen behind the picture and the ticket */}
+      <CelebrationConfetti seed={seed} start={timing.confetti} />
       <div
         ref={dialogRef}
         role='dialog'
@@ -295,45 +327,59 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose,
         <div
           aria-hidden='true'
           inert
-          className='relative grid h-56 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-52 shortphone:h-48 nophone:h-52 lg:nophone:h-72'
+          className={`relative grid h-56 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-52 shortphone:h-48 nophone:h-52 ${
+            isCountry || isComplete ? 'lg:nophone:h-[26rem]' : 'lg:nophone:h-72'
+          }`}
           data-celebration-picture=''
         >
           {/* A place completed bursts its own way, not as its visit did */}
-          <CelebrationStars
-            seed={isBucket ? celebration.itemId : isOneShot ? celebration.itemKey : isLandmark ? celebration.landmarkId : isComplete ? `complete-${celebration.code}` : celebration.code}
-          />
+          <CelebrationStars seed={seed} start={timing.stars} />
           {isBucket ? (
-            <BucketCelebrationPicture
-              code={bucketCode}
-              name={bucketCode ? countryName(bucketCode) : ''}
-              model={bucketModel}
-              photoUrl={celebration.photoUrl || null}
-            />
+            // Its picture popping up part by part, then ticked off: a gold tick drawn over it
+            <div className='relative grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center' data-celebration-ticking=''>
+              <BucketCelebrationPicture
+                code={bucketCode}
+                name={bucketCode ? countryName(bucketCode) : ''}
+                model={bucketModel}
+                photoUrl={celebration.photoUrl || null}
+              />
+              <CelebrationTick />
+              <CelebrationRings at={timing.rings} />
+            </div>
           ) : isOneShot ? (
-            <div className='relative grid h-full place-items-center'>
+            // The camera's flash, then its print dropping in, its photo developing from white
+            <div className='relative grid h-full place-items-center' data-celebration-shot=''>
+              <span className='celebration-flash pointer-events-none absolute left-1/2 top-1/2 size-48 -translate-1/2 rounded-full bg-photo-white blur-2xl' data-celebration-flash='' />
               <span className={`${PHOTO_PRINT} -rotate-2`} data-celebration-print=''>
                 {/* The map's own photo of it, when the tick has one; else its photo from Commons */}
                 {celebration.photoUrl ? (
-                  <img src={celebration.photoUrl} alt='' className='block aspect-[4/3] w-full object-cover' referrerPolicy='no-referrer' />
+                  <img src={celebration.photoUrl} alt='' className='celebration-develop block aspect-[4/3] w-full object-cover' referrerPolicy='no-referrer' />
                 ) : (
-                  <OneShotPicture photo={shotPhoto} className='aspect-[4/3] w-full' />
+                  <OneShotPicture photo={shotPhoto} className='celebration-develop aspect-[4/3] w-full' />
                 )}
               </span>
+              <CelebrationRings at={timing.rings} />
             </div>
           ) : isLandmark ? (
-            model ? (
-              <LandmarkModelImage model={model} height={11} className='relative h-full! max-w-full! object-contain motion-safe:animate-model-pop' />
-            ) : landmark ? (
-              <div className='relative grid h-full place-items-center'>
-                {/* Smaller below lg (but a phone held upright), so the print and its credit fit
-                    the picture's box whole */}
-                <LandmarkPhotoPrint slug={landmark.slug} photoUrl={celebration.photoUrl} width='w-52 sideways:w-48 shortphone:w-44 nophone:w-48 lg:nophone:w-72' />
-              </div>
-            ) : null
-          ) : (
-            <div className='relative grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] lg:nophone:max-w-80'>
-              <CountryCelebrationPicture code={celebration.code} name={name} models={countryModels} />
+            // The plane lands where its model or photo then pops up
+            <div className='relative grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center' data-celebration-landing='landmark'>
+              {model ? (
+                <div className='celebration-pop-late relative grid h-full min-h-0 max-w-full place-items-center'>
+                  <LandmarkModelImage model={model} height={11} className='h-full! max-w-full! object-contain' />
+                </div>
+              ) : landmark ? (
+                <div className='celebration-pop-late relative grid h-full place-items-center'>
+                  {/* Smaller below lg (but a phone held upright), so the print and its credit fit
+                      the picture's box whole */}
+                  <LandmarkPhotoPrint slug={landmark.slug} photoUrl={celebration.photoUrl} pop={false} width='w-52 sideways:w-48 shortphone:w-44 nophone:w-48 lg:nophone:w-72' />
+                </div>
+              ) : null}
+              <LandingFlight />
             </div>
+          ) : isCountry ? (
+            <CountryLandingPicture code={celebration.code} name={name} models={countryModels} />
+          ) : (
+            <CountryCompletePicture code={celebration.code} name={name} models={countryModels} />
           )}
         </div>
 
@@ -348,6 +394,7 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose,
           facts={facts}
           stamp={stamp}
           onClose={onClose}
+          className='celebration-pass-in'
           buttons={
             <>
               {/* A bucket list item: "Share a picture" (the user's wish: "a special share option

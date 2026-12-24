@@ -5,6 +5,7 @@ import { TAG_ICON } from '@/utils/data/svgIcons';
 import { FOUNDING_NAME, FOUNDING_PROMISE, placesLeftText } from '@/utils/plans/foundingPlaces';
 // Components
 import SvgIcon from '@/components/common/SvgIcon';
+import PassportOfficeStamp from '@/components/passport/PassportOfficeStamp';
 // Styles: its ticket (.pricing-ticket), so it looks the same wherever it's shown
 import '@/styles/pricing.css';
 
@@ -20,6 +21,10 @@ import '@/styles/pricing.css';
  * like it glowing").
  * The home page shows it over its plans too (components/home/HomePlans.jsx; 21 Dec 2026, the
  * user's wish), so it imports nothing heavy.
+ * The passport office's stamp, big, on its left (24 Dec 2026, the user's wish: "a big smart stamp
+ * like this on the left"), in the card's gold (the plain gold on the navy card, the darker one on
+ * the cream card in dark mode). From tablets up only: on a phone the lines fill the banner.
+ * Decoration (RoundStamp is aria-hidden): the banner says it all in words.
  */
 function PricingFoundingOffer({ offer }) {
   return (
@@ -27,6 +32,9 @@ function PricingFoundingOffer({ offer }) {
       className='pricing-ticket relative grid justify-items-center gap-2 rounded-2xl px-5 py-5 text-center sm:px-8'
       data-founding-offer={offer.left}
     >
+      <span className='pointer-events-none absolute left-6 top-1/2 hidden w-32 -translate-y-1/2 md:block lg:left-10 lg:w-36' data-founding-stamp=''>
+        <PassportOfficeStamp ink='text-atlas-gold' />
+      </span>
       <span aria-hidden='true' className='grid size-10 place-items-center rounded-full bg-atlas-gold text-lg text-atlas-deep' data-founding-icon>
         <SvgIcon icon={TAG_ICON} />
       </span>

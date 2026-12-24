@@ -17,6 +17,7 @@ import { MAP_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
 import { answerCodes } from '@/utils/daily/dailyRules';
 import { articleUrl, landmarkOfModel, modelFactRows, wikipediaUrlFor } from '@/utils/map/landmarkModelInfo';
 import { countryName } from '@/utils/map/countries';
+import NewTabHint from '@/components/common/NewTabHint';
 
 const CREDIT_LINK = 'underline underline-offset-2';
 // A link on the page's ground: its words (AppLink's own colour is the cards' gold, which the
@@ -87,10 +88,12 @@ function DailyLandmarkAbout({ model }) {
             Text from Wikipedia’s article{' '}
             <a href={readMore} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
               {facts.article}
+              <NewTabHint />
             </a>
             ,{' '}
             <a href={textLicence[1]} target='_blank' rel='noopener noreferrer' className={CREDIT_LINK}>
               {textLicence[0]}
+              <NewTabHint />
             </a>
           </p>
         ) : null}

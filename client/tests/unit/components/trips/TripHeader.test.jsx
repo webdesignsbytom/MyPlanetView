@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import TripHeader from '@/components/trips/TripHeader';
+import { tripPostmarkFor } from '@/utils/trips/tripPostmark';
 import { putTripTravellers, updateTrip } from '@/api/travelApi';
 
 vi.mock('@/api/travelApi', () => ({ putTripTravellers: vi.fn(), updateTrip: vi.fn() }));
@@ -423,6 +424,15 @@ describe('TripHeader’s photo', () => {
     expect(stamp.getAttribute('class').split(' ')).toEqual(expect.arrayContaining(['left-0', 'sm:left-[-4%]', 'stamp-cream-in-dark']));
     cleanup();
     expect(show({ picture: { ...picture, countryCode: 'BD' } }).container.querySelector('[data-trip-hero-stamp]')).toBeNull();
+  });
+
+  // 23 Dec 2026, the user's wish: the daily landmark's mix of stamps, different per page
+  it('picks the postmark by the photo’s country, so trips don’t all wear the same one', () => {
+    expect(tripPostmarkFor('IT').bottom).toBe('MAIL');
+    const postmark = show({ picture: { ...picture, countryCode: 'IT' } }).container.querySelector('[data-trip-hero-postmark]');
+    expect(postmark.getAttribute('data-trip-hero-postmark')).toBe('mail');
+    expect(postmark.getAttribute('class')).toContain('postmark-blue');
+    expect(postmark.textContent).toBe('AIRMAIL');
   });
 
   it('puts one of the trip’s photos on a print beside the title, under a postmark, named by its caption', () => {

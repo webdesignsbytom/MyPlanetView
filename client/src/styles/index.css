@@ -259,10 +259,12 @@
   --map-stamp: #ba9f0b;
 
   /* The countries: land not yet visited, its borders, the hover green the old map
-     used, the "want to go" outline, and the old map's seven pastels for visited
-     countries (old client/src/utils/data/ColoursArray.jsx). */
+     used, the "want to go" outline, and the seven colours the countries wear. The borders
+     and the seven come from a set in scripts/countryColourSets.mjs, put here by
+     scripts/swap-country-colours.mjs (23 Dec 2026: "promo", the user's pick, for the promo
+     photos; "classic", the old map's pastels and red borders, comes back after them). */
   --map-land: #f4f1e8;
-  --map-land-edge: #b91c1c;
+  --map-land-edge: #0b2240;
   --map-hover: #66ff66;
   --map-wish: #b45309;
   /* A planned trip's places (not yet visited): a dash-dot outline in violet, apart from "want
@@ -280,13 +282,13 @@
   /* The places been to, filled when a map design shows them by colour (25 Nov 2026, the user's
      wish: "so it's obvious where they have been"): purple unless the design chooses */
   --map-visited: #7c3aed;
-  --map-visit-1: #f0f038;
-  --map-visit-2: #0eb4a6;
-  --map-visit-3: #d8845a;
-  --map-visit-4: #ff6d6a;
-  --map-visit-5: #73b76a;
-  --map-visit-6: #b1a2ca;
-  --map-visit-7: #da92be;
+  --map-visit-1: #f5d90a;
+  --map-visit-2: #12a594;
+  --map-visit-3: #e07b39;
+  --map-visit-4: #f2545b;
+  --map-visit-5: #5fae4e;
+  --map-visit-6: #9d8ac7;
+  --map-visit-7: #e26fae;
   /* Antarctica's ice sheet and shelves, and their outline, as a printed atlas draws them:
      not a pastel, so it never reads as a country you've coloured in */
   --map-ice: #f4f9ff;
@@ -819,12 +821,10 @@
   --animate-tip-in: tip-in 0.24s ease-out both;
   /* The "Make your own map" card rising from the foot of a shared map (SignUpInviteCard) */
   --animate-rise-in: rise-in 0.35s ease-out both;
-  /* The celebration screen (components/map/celebration/; only with motion-safe): each star
-     bursts out to its place (--star-x, --star-y, after --star-delay) and then twinkles, the
-     sunburst behind turns, the model pops up and the passport stamp comes down on the ticket */
-  --animate-star-burst:
-    star-burst 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) var(--star-delay, 0ms) both,
-    star-twinkle 1.8s ease-in-out calc(var(--star-delay, 0ms) + 0.9s) infinite;
+  /* The celebration screen (components/map/celebration/; only with motion-safe): the sunburst
+     behind turns, the model pops up and the passport stamp comes down on the ticket. Its stars
+     and its landing are in styles/celebration.css (a theme token here reads --star-delay where
+     the token is set, so every star burst at once, till 24 Dec 2026) */
   --animate-rays-turn: rays-turn 60s linear infinite;
   --animate-model-pop: model-pop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 0.15s both;
   --animate-stamp-slam: stamp-slam 0.42s cubic-bezier(0.55, 0, 0.7, 1.35) 0.75s both;
@@ -958,30 +958,6 @@
     to {
       opacity: 1;
       transform: translateY(0);
-    }
-  }
-
-  @keyframes star-burst {
-    from {
-      opacity: 0;
-      transform: translate(0, 0) scale(0.2) rotate(0deg);
-    }
-    20% {
-      opacity: 1;
-    }
-    to {
-      opacity: 1;
-      transform: translate(var(--star-x), var(--star-y)) scale(1) rotate(var(--star-spin));
-    }
-  }
-
-  @keyframes star-twinkle {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.35;
     }
   }
 
@@ -1556,6 +1532,21 @@ textarea:-webkit-autofill {
 @utility atlas-leather {
   background-color: var(--atlas-night);
   background-image: url('../assets/site/dark-leather.png');
+}
+/* The navy leather in both modes, with what's drawn straight on it in the leather's colours (the
+   --ground-* tokens as atlas-page sets them in dark mode): the home page's top (components/home/
+   HomeHero.jsx; 24 Dec 2026, the user's pick from the hero lab, design 32) */
+@utility atlas-band {
+  --ground-ink: var(--atlas-cream);
+  --ground-title: var(--atlas-title);
+  --ground-gold: var(--atlas-gold);
+  --ground-muted: var(--atlas-muted);
+  --ground-focus: var(--atlas-focus);
+  --ground-title-shadow: 0 2px 8px var(--atlas-shadow);
+  --focus-ring: var(--ground-focus);
+  background-color: var(--atlas-night);
+  background-image: url('../assets/site/dark-leather.png');
+  color: var(--ground-ink);
 }
 /* Light mode and dark mode (17 Dec 2026, the user's design: "the navy version is how we will
    design pages in dark mode, and the /bucket-list normal page is how we will design light mode

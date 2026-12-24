@@ -54,7 +54,8 @@ describe('AboutHero', () => {
     expect([...prints.querySelectorAll('[data-about-stamp]')].map((mark) => mark.dataset.aboutStamp)).toEqual(['FR', 'TR']);
     const france = prints.querySelector('[data-about-stamp="FR"]');
     expect(france.textContent).toContain('PARIS');
-    expect(france.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['sm:left-[31%]', '-translate-x-1/2', 'stamp-cream-in-dark']));
+    // On the left print's top edge, mostly on the paper above it, where it reads (23 Dec 2026)
+    expect(france.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['sm:left-[31%]', 'top-[-13%]', 'sm:top-[-11%]', '-translate-x-1/2', 'stamp-cream-in-dark']));
     const turkey = prints.querySelector('[data-about-stamp="TR"]');
     expect(turkey.getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['left-1/2', '-translate-x-1/2', 'stamp-cream-in-dark']));
     expect(container.textContent).not.toMatch(/Photo:/);
@@ -148,6 +149,8 @@ describe('AboutGroups', () => {
     expect(container.querySelector('#about-groups-title').textContent).toBe(aboutGroups.title);
     const cards = container.querySelectorAll('[data-about-group]');
     expect([...cards].map((card) => card.getAttribute('data-about-group'))).toEqual(['solo', 'couple', 'family']);
+    // A third of the gap below lg, and a third less across from xl (24 Dec 2026, the user's wishes)
+    expect(cards[0].closest('ul').className.split(' ')).toEqual(expect.arrayContaining(['gap-2', 'lg:gap-6', 'xl:gap-x-4']));
     aboutGroups.items.forEach((item, index) => {
       const card = cards[index];
       expect(card.querySelector('h3').textContent).toBe(item.title);
@@ -330,9 +333,11 @@ describe('AboutPhotoBand', () => {
     // "All aboard" with its lines to the left (20 Dec 2026, the user's wish)
     const bandMark = (name) => band.querySelector(`[data-about-band-postmark="${name}"]`);
     expect(bandMark('aboard').getAttribute('viewBox')).toBe('-100 0 300 200');
-    // Switzerland's stamp by the train and, from sm, the Maldives' by the beach (22 Dec 2026)
+    // Switzerland's stamp by the train and the Maldives' by the beach (22 Dec 2026), on a phone too
+    // since 23 Dec 2026, and "Bon voyage" blue, so the five are five inks
     expect([...band.querySelectorAll('[data-about-band-stamp]')].map((mark) => mark.dataset.aboutBandStamp)).toEqual(['CH', 'MV']);
-    expect(band.querySelector('[data-about-band-stamp="MV"]').getAttribute('class').split(/\s+/)).toEqual(expect.arrayContaining(['hidden', 'sm:block']));
+    expect(band.querySelector('[data-about-band-stamp="MV"]').getAttribute('class').split(/\s+/)).not.toContain('hidden');
+    expect(bandMark('voyage').getAttribute('class')).toContain('postmark-blue');
   });
 });
 

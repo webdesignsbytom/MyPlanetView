@@ -316,6 +316,33 @@ describe('RecapSlide', () => {
     expect(container.querySelector('[data-share-side]').firstElementChild.hasAttribute('data-recap-map-choice')).toBe(true);
   });
 
+  // 23 Dec 2026, the user's wish: "a button like share my map url"
+  it('the share slide offers the map’s link under Share and Save, before the stories, when it can be shared', () => {
+    const onShareLink = vi.fn();
+    const stories = { recap: recap(), map: MAP, closeUp: false };
+    drawRecapStories.mockReturnValue(new Promise(() => {}));
+    const { container } = render(
+      <RecapSlide kind='share' recap={recap()} map={MAP} card={{ title: 'x', fileName: 'x.png' }} stories={stories} onShareLink={onShareLink} headingRef={{ current: null }} />,
+    );
+    const holder = container.querySelector('[data-recap-share-link]');
+    const button = holder.querySelector('button');
+    expect(button.textContent).toBe('Share my map’s link');
+    // The small blue one, its link icon hidden from screen readers
+    expect(button.className).toContain('btn-paper');
+    expect(button.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+    // Straight after Share and Save, the stories after it
+    expect(holder.previousElementSibling.hasAttribute('data-share-actions')).toBe(true);
+    expect(holder.nextElementSibling.hasAttribute('data-recap-stories')).toBe(true);
+    fireEvent.click(button);
+    expect(onShareLink).toHaveBeenCalledTimes(1);
+  });
+
+  it('the share slide has no map link for those who can’t share the map', () => {
+    const { container } = render(<RecapSlide kind='share' recap={recap()} map={MAP} card={{ title: 'x', fileName: 'x.png' }} headingRef={{ current: null }} />);
+    expect(container.querySelector('[data-recap-share-link]')).toBeNull();
+    expect(screen.queryByText('Share my map’s link')).toBeNull();
+  });
+
   // The looks back (8 Dec 2026, the user's wish): the New Year's and a birthday's
   it('the New Year’s cover greets it', () => {
     const { container } = render(<RecapSlide kind='cover' recap={recap()} map={MAP} card={null} occasion={{ kind: 'newYear' }} headingRef={{ current: null }} />);
@@ -605,6 +632,24 @@ describe('YearRecapDialog', () => {
     expect(screen.queryByText('Next')).toBeNull();
     fireEvent.click(screen.getByText('Done'));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('hands its share slide the map’s link when it has one to give, and none otherwise', async () => {
+    loadYearRecap.mockResolvedValue(recap({ places: [], countries: 0, continents: 0, newCountries: [], stamps: { count: 0, landmarks: [] }, trips: [], moments: 0 }));
+    const onShareLink = vi.fn();
+    const { unmount } = open({ onShareLink });
+    await waitFor(() => expect(stage()).toBeTruthy());
+    fireEvent.click(screen.getByText('Next'));
+    fireEvent.click(screen.getByText('Next'));
+    fireEvent.click(screen.getByText('Share my map’s link'));
+    expect(onShareLink).toHaveBeenCalledTimes(1);
+    unmount();
+    open();
+    await waitFor(() => expect(stage()).toBeTruthy());
+    fireEvent.click(screen.getByText('Next'));
+    fireEvent.click(screen.getByText('Next'));
+    expect(stage().querySelector('[data-recap-share-slide]')).toBeTruthy();
+    expect(screen.queryByText('Share my map’s link')).toBeNull();
   });
 
   it('another year starts from its first slide', async () => {

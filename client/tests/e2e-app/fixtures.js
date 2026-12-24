@@ -372,7 +372,7 @@ export async function openTrips(page) {
 /**
  * A trip's page opened from its address, waiting for its title. On the dev server its code is
  * about 590 files, which took past 10 seconds on a busy machine (15 Dec 2026), so the first
- * wait is 30, as the Wonders page's tests'.
+ * wait is 30, as the scrapbook page's tests'.
  */
 export async function openTrip(page, id) {
   await page.goto(`/trips/${id}`);
@@ -496,6 +496,24 @@ export async function tickLandmark(page, ticket, name, been = true) {
   await box.setChecked(been);
   return card;
 }
+
+/**
+ * Every animation of the celebration screen (styles/celebration.css, each named celebration-…)
+ * stopped at `ms` after the screen opened, to look at that moment of it (24 Dec 2026). Only
+ * with motion on (`reducedMotion: 'no-preference'`).
+ */
+export function stopCelebrationAt(page, ms) {
+  return page.evaluate((at) => {
+    for (const animation of document.getAnimations()) {
+      if (!animation.animationName?.startsWith('celebration-')) continue;
+      animation.pause();
+      animation.currentTime = at;
+    }
+  }, ms);
+}
+
+/** An element's opacity as drawn now, a number. */
+export const opacityOf = (locator) => locator.evaluate((el) => Number(getComputedStyle(el).opacity));
 
 /** Shut a landmark's card with its close stamp, back to the ticket. */
 export async function closeLandmark(card) {

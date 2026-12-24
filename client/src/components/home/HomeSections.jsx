@@ -12,6 +12,7 @@ import HomeFeature, { HomeTextLink } from './HomeFeature';
 import HomeCollect from './HomeCollect';
 import HomePlans from './HomePlans';
 import HomeQuotes from './HomeQuotes';
+import HomeTravelRow from './HomeTravelRow';
 import HomeQuestions from './HomeQuestions';
 import { HomeCta, HomeFree } from './HomeBanners';
 
@@ -37,14 +38,19 @@ function HomeSections() {
           <HomeFeature feature={feature('share')} flip />
           <HomeFree />
           <HomeFeature feature={feature('plan')}>
-            {HAS_CHECKED_COUNTRY_PAGES ? <HomeTextLink to={COUNTRIES_PAGE_URL}>{feature('plan').guidesLink}</HomeTextLink> : null}
+            {HAS_CHECKED_COUNTRY_PAGES ? <HomeTextLink to={COUNTRIES_PAGE_URL} className='justify-self-center text-center sm:justify-self-start sm:text-left'>{feature('plan').guidesLink}</HomeTextLink> : null}
           </HomeFeature>
           <HomeFeature feature={feature('moments')} flip />
           <HomeCollect />
           <HomeFeature feature={homeKeepsakes} />
           <HomePlans />
-          <HomeQuotes />
-          <HomeQuestions />
+          {/* Four travel photos between the members' words and the questions, half the sections' gap
+              either side (24 Dec 2026, the user's wishes) */}
+          <div className='grid w-full gap-10 sm:gap-12 lg:gap-14' data-home-row-band=''>
+            <HomeQuotes />
+            <HomeTravelRow />
+            <HomeQuestions />
+          </div>
           <HomeCta />
         </div>
       </div>

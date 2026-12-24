@@ -17,9 +17,22 @@
 //   travellers }`, `groupType` 'SOLO', 'COUPLE' or 'FAMILY'; a traveller is a first name, or
 //   `{ name, lastName, birthDate: 'YYYY-MM-DD' }`. The first traveller on every map is the
 //   account holder, linked to the login.
+
+// Business free for life on the main map, as a paying Business member has it; their other two
+// free maps are on Economy, as anyone's are (24 Dec 2026, the user's wish)
+const businessForLife = (email, name) => {
+  const first = name.split(' ')[0];
+  return {
+    email,
+    name,
+    membership: { plan: 'REGULAR', forLife: true, extraMaps: 0, reason: 'Business free for life' },
+    maps: [{ name: `${first}'s travels`, groupType: 'SOLO', travellers: [first] }],
+  };
+};
+
 export const SPECIAL_ACCOUNTS = [
   {
-    email: 'chloe@chloe.com',
+    email: 'chloe@myplanetview.me',
     name: 'Chloe',
     membership: { plan: 'PREMIUM', forLife: true, extraMaps: 2, reason: 'Family: First Class for life on all three maps' },
     maps: [
@@ -30,7 +43,7 @@ export const SPECIAL_ACCOUNTS = [
   },
   {
     // As Chloe's membership; no family map yet, so a third map made later is First Class too
-    email: 'sam@sam.com',
+    email: 'sam@myplanetview.me',
     name: 'Sam',
     membership: { plan: 'PREMIUM', forLife: true, extraMaps: 2, reason: 'Family: First Class for life on all three maps' },
     maps: [
@@ -45,4 +58,20 @@ export const SPECIAL_ACCOUNTS = [
     membership: { plan: 'PREMIUM', forLife: true, extraMaps: 2, reason: 'First Class for life on all three maps' },
     maps: [{ name: "Laura's travels", groupType: 'SOLO', travellers: ['Laura'] }],
   },
+  businessForLife('mandy@myplanetview.me', 'Mandy'),
+  businessForLife('alexbrockington@myplanetview.me', 'Alex Brockington'),
+  businessForLife('vladana@myplanetview.me', 'Vladana'),
+  businessForLife('benhq@myplanetview.me', 'Ben HQ'),
+  businessForLife('ione@myplanetview.me', 'Ione'),
+  businessForLife('chloeg@myplanetview.me', 'Chloe G'),
+  businessForLife('jesssaunders@myplanetview.me', 'Jess Saunders'),
+  businessForLife('harper@myplanetview.me', 'Harper'),
+  businessForLife('josh@myplanetview.me', 'Josh'),
+  businessForLife('indigorose@myplanetview.me', 'Indigo Rose'),
+  businessForLife('mar@myplanetview.me', 'Mar'),
+  businessForLife('phoenix@myplanetview.me', 'Phoenix'),
+  businessForLife('asal@myplanetview.me', 'Asal'),
+  businessForLife('ellab@myplanetview.me', 'Ella B'),
+  businessForLife('alexb@myplanetview.me', 'Alex B'),
+  businessForLife('robb@myplanetview.me', 'Rob B'),
 ];

@@ -81,7 +81,7 @@ describe('MomentList', () => {
   // 23 Nov 2026: a trip's moments day by day
   it('draws each group under its own heading, a level above the moments, with where it was', () => {
     const groupMoments = vi.fn((moments) => [
-      { key: '2025-03-04', title: 'Day 3 · Tuesday 4 March 2025', where: 'Maasai Mara', moments: moments.slice(0, 2) },
+      { key: '2025-03-04', title: 'Day 3 · Tuesday 4 March 2025', where: ['Maasai Mara'], moments: moments.slice(0, 2) },
       { key: 'other', title: 'Other moments', where: null, moments: moments.slice(2) },
     ]);
     const { container } = render(

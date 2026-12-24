@@ -12,11 +12,11 @@ import {
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import HomeView from '@/components/home/HomeView';
 
-// The home page (29 Nov 2026, the user's wish: the draft at /dev/home with its picture 19 made
-// the real one): its own bar, the travel collage behind the title, and the turning globe
-// (HomeView); since 21 Dec 2026 (the user's wish: "made for perfect seo", showing off the
-// features) what the site is, its features with pictures of the site, the plans, a few questions
-// and the footer under it (HomeSections). Why it exists and who runs it are on the About page.
+// The home page (HomeView): the site's bar; its top (since 24 Dec 2026, the user's pick from the
+// hero lab: the words beside your world map and travel photos on the navy leather); since 21 Dec
+// 2026 (the user's wish: "made for perfect seo", showing off the features) what the site is, its
+// features with pictures of the site, the plans, a few questions and the footer under it
+// (HomeSections). Why it exists and who runs it are on the About page.
 const HomePage = React.memo(() => {
   const pageHelmet = helmetData[HOME_PAGE_URL];
 

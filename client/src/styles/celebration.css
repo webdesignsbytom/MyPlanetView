@@ -1,0 +1,330 @@
+/* The celebration's landing (components/map/celebration/; 24 Dec 2026, the user's pick from the
+   celebration lab, /dev/celebration-lab, its 7: "the animation from number 1, adding the
+   confetti from number 2. and making the models bigger where possible"; for a landmark too: "use
+   the same sort of thing for the landmark seen animation"). A plane flies in along a dashed flight
+   path and lands at the picture's middle at 1.6 s: a country waits there in the map's plain land
+   colour and its own colour spreads out from where it lands; a landmark's model or photo pops up
+   there. Gold rings go out, the stars burst, confetti falls over the screen, the landmarks pop up
+   one by one, and the stamp comes down at 2.5 s. Each runs only when the device allows motion;
+   with reduced motion everything stands where it ends up, and what only shows while moving (the
+   plane, the rings, the confetti) stays hidden. Colours come from the classes in the components.
+   The other celebrations open their own way in the same style (24 Dec 2026, the user's wish: "they
+   dont all need the plane landing, but we want the same basic style"; when each part comes in:
+   utils/map/celebrations.js CELEBRATION_TIMING): a One Shot with a camera flash, its print
+   dropping in and its photo developing; a bucket list tick with its picture popping up part by
+   part and a gold tick drawn over it; a place completed with its models popping up as the
+   country fills with gold to the top. */
+
+.celebration-plane,
+.celebration-ring,
+.celebration-confetti,
+.celebration-flash,
+.celebration-tick,
+.celebration-gold-rise {
+  opacity: 0;
+}
+
+/* The flight path, drawn as the plane goes: its mask's path's pathLength is 1 */
+.celebration-trail-draw,
+.celebration-tick-draw {
+  stroke-dasharray: 1;
+}
+
+/* A star in its place (CelebrationStars) */
+.celebration-star {
+  transform: translate(var(--star-x), var(--star-y)) rotate(var(--star-spin));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Each star bursts out after its own --star-delay, then twinkles. (Until 24 Dec 2026 this was a
+     theme token, which read --star-delay where the token is set, so every star burst at once) */
+  .celebration-star {
+    animation:
+      celebration-star-burst 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) var(--star-delay, 0ms) both,
+      celebration-star-twinkle 1.8s ease-in-out calc(var(--star-delay, 0ms) + 0.9s) infinite;
+  }
+  /* The sunburst comes in with the stars */
+  .celebration-rays-in {
+    animation: celebration-fade-in 0.6s ease-out var(--rays-delay, 0s) both;
+  }
+
+  /* The plane: its group turns about the arc's middle; the trail is drawn behind it; it shrinks
+     onto the map as it lands */
+  .celebration-fly {
+    animation: celebration-fly 1.6s cubic-bezier(0.45, 0, 0.4, 1) both;
+  }
+  .celebration-trail-draw {
+    animation: celebration-draw 1.6s cubic-bezier(0.45, 0, 0.4, 1) both;
+  }
+  .celebration-plane {
+    animation: celebration-plane 1.95s linear both;
+  }
+  .celebration-ring {
+    animation: celebration-ring 1.1s ease-out var(--ring-delay, 1.55s) both;
+  }
+  /* A country's own colour, spreading out from where the plane lands */
+  .celebration-flood {
+    animation: celebration-flood 0.9s cubic-bezier(0.3, 0, 0.2, 1) 1.55s both;
+  }
+  /* Popping up once it has landed: a landmark's picture, a place with no outline's poster, and
+     each of a country's landmarks in turn (--pop-delay) */
+  .celebration-pop-late {
+    animation: celebration-pop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) var(--pop-delay, 1.6s) both;
+  }
+  /* The pass sliding in, at its own size (no tilt or scale, so it never opens bigger or
+     smaller: 25 Nov 2026, the user's wish), and its stamp coming down after the landing */
+  .celebration-pass-in {
+    animation: celebration-pass-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) 0.3s both;
+  }
+  .celebration-slam-late {
+    animation: celebration-slam 0.42s cubic-bezier(0.55, 0, 0.7, 1.35) var(--slam-delay, 2.5s) both;
+  }
+
+  /* A One Shot: the camera's flash, the print dropping in, its photo developing from white */
+  .celebration-flash {
+    animation: celebration-flash 0.65s ease-out 0.1s both;
+  }
+  .celebration-print-drop {
+    animation: celebration-print-drop 0.65s cubic-bezier(0.25, 1.35, 0.5, 1) 0.2s both;
+  }
+  .celebration-develop {
+    animation: celebration-develop 1.3s ease-out 0.85s both;
+  }
+
+  /* A bucket list tick: the tick drawn over its picture, held a moment as the rings go out,
+     then going as the stamp comes down */
+  .celebration-tick {
+    animation: celebration-tick 1.6s ease-out 0.8s both;
+  }
+  .celebration-tick-draw {
+    animation: celebration-draw 0.5s cubic-bezier(0.5, 0, 0.3, 1) 0.85s both;
+  }
+
+  /* A place completed: gold filling the country to the top, then fading back to its colour */
+  .celebration-gold-rise {
+    animation: celebration-gold-rise 1.9s ease-in-out 0.3s both;
+  }
+  /* Confetti falling over the screen, each paper fluttering as it goes */
+  .celebration-confetti {
+    animation: celebration-confetti var(--confetti-duration, 3s) cubic-bezier(0.25, 0.4, 0.5, 1) var(--confetti-delay, 1.6s) both;
+  }
+  .celebration-flutter {
+    animation: celebration-flutter var(--confetti-flutter, 0.5s) ease-in-out 16 alternate;
+  }
+}
+
+@keyframes celebration-star-burst {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.2) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translate(var(--star-x), var(--star-y)) scale(1) rotate(var(--star-spin));
+  }
+}
+
+@keyframes celebration-star-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes celebration-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes celebration-fly {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(30deg);
+  }
+}
+
+@keyframes celebration-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes celebration-plane {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  8% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes celebration-ring {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  4% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+@keyframes celebration-flood {
+  from {
+    clip-path: circle(0% at 50% 50%);
+  }
+  to {
+    clip-path: circle(75% at 50% 50%);
+  }
+}
+
+@keyframes celebration-pop {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-0.5rem) scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes celebration-pass-in {
+  from {
+    opacity: 0;
+    transform: translateX(3rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes celebration-slam {
+  from {
+    opacity: 0;
+    transform: scale(2.4) rotate(-14deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes celebration-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--confetti-drift, 0rem), 110vh) rotate(var(--confetti-spin, 360deg));
+  }
+}
+
+@keyframes celebration-flutter {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(80deg);
+  }
+}
+
+@keyframes celebration-flash {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes celebration-print-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4rem) rotate(-16deg) scale(1.2);
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes celebration-develop {
+  from {
+    filter: brightness(2.4) saturate(0) contrast(0.5);
+  }
+  to {
+    filter: none;
+  }
+}
+
+@keyframes celebration-tick {
+  0%,
+  55% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+@keyframes celebration-gold-rise {
+  0% {
+    opacity: 0.9;
+    clip-path: inset(100% 0 0 0);
+  }
+  55% {
+    opacity: 0.9;
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+  }
+}

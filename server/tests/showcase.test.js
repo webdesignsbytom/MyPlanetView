@@ -18,6 +18,7 @@ const { UNESCO_LANDMARKS } = await import('../prisma/seed/data/landmarksUnesco.j
 const { COUNTRIES } = await import('../prisma/seed/data/countries.js');
 const { slugify } = await import('../src/utils/slug.js');
 const { isOneShotKey } = await import('../src/utils/constants/oneShots.js');
+const { parseVisitedLook } = await import('../src/utils/mapDesigns.js');
 const { isMomentKind } = await import('../src/utils/constants/momentKinds.js');
 const { REGION_KEYS } = await import('../src/utils/constants/regions.js');
 const { POSTCARD_FRONT_FONTS, POSTCARD_MESSAGE_FONTS, POSTCARD_STYLES, parsePostcardInput } = await import('../src/utils/postcards.js');
@@ -118,12 +119,18 @@ describe('the showcase’s data', () => {
     const countries = [...been].filter((code) => !regionCodes.has(code) && code !== 'AQ');
     expect(countries.length).toBeGreaterThanOrEqual(28);
     expect(countries.length).toBeLessThanOrEqual(36);
+    // The USA but neither of its neighbours, so North America isn't one block of the visited
+    // colour on her map (23 Dec 2026, the user's wish): nothing of hers names Canada or Mexico
+    expect(been.has('US')).toBe(true);
+    expect(JSON.stringify(hannah)).not.toMatch(/"(CA|MX)"/);
     const continents = new Set([...been].map((code) => COUNTRIES.find((c) => c.code === code).continent).filter(Boolean));
     expect(continents.size).toBe(7);
     expect(['XE', 'XC', 'XW', 'XI'].every((code) => been.has(code))).toBe(true);
     expect(hannah.visits.find((v) => v.countryCode === 'XE')).toMatchObject({ status: 'LIVED' });
     expect(data.HANNAH.traveller).toMatchObject({ birthCountryCode: 'GB', homeCountryCode: 'GB' });
     expect(data.HANNAH.mapSettings.distanceUnit).toBe('miles');
+    // Her places been to: badge and deep purple (the user's pick), a look the site takes
+    expect(parseVisitedLook(data.HANNAH.visitedLook)).toEqual({ data: { visitedLook: 'BOTH', visitedColour: '#4c1d95' } });
     expect(new Set(hannah.trips.map((t) => t.status))).toEqual(new Set(['COMPLETED', 'ACTIVE', 'PLANNED']));
     expect(data.HANNAH.subscription).toMatchObject({ plan: 'PREMIUM', extraMaps: 2 });
   });
@@ -311,6 +318,20 @@ describe('the showcase’s photos', () => {
       const finds = (pick) =>
         made.some((p) => (pick.landmark ? p.landmark === pick.landmark : true) && (pick.look ? p.look === pick.look : true) && (pick.picture ? p.slug === pick.picture : true) && (pick.trip ? p.trip === pick.trip : true));
       expect(picksOf(history).filter((pick) => !finds(pick)).map((pick) => `${name}: ${JSON.stringify(pick)}`)).toEqual([]);
+    }
+  });
+
+  // The moments the country panels show in the promo pictures (24 Dec 2026, the user's wish: more
+  // images in France's and Japan's moments): a full row of four, each a different picture
+  it('gives France’s first trip and Japan’s blossom and temples a full row of four different photos', () => {
+    const made = photosOf(hannah).filter((p) => !p.hidden);
+    const slugOf = (pick) =>
+      made.find((p) => (pick.landmark ? p.landmark === pick.landmark : true) && (pick.picture ? p.slug === pick.picture : true) && (pick.trip ? p.trip === pick.trip : true))?.slug;
+    for (const title of ['My first trip abroad', 'Hanami in Ueno Park', 'Temples in kimono']) {
+      const moment = hannah.moments.find((m) => m.title === title);
+      const slugs = [moment.photos].flat().map(slugOf);
+      expect(slugs, title).toHaveLength(4);
+      expect(new Set(slugs).size, title).toBe(4);
     }
   });
 

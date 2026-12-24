@@ -1,4 +1,4 @@
-import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, makeJpeg, mapReady, openMap, openTool, sharedMapReady, signOut } from './fixtures.js';
+import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, makeJpeg, mapReady, opacityOf, openMap, openTool, sharedMapReady, signOut, stopCelebrationAt } from './fixtures.js';
 
 // Life's One Shots (24 Nov 2026, the user's wish and name; docs/API.md "Life's One Shots"):
 // wildlife seen, nature's wonders (volcanoes too) and great journeys, ticked on the map. The
@@ -768,5 +768,47 @@ test.describe('with the celebration on', () => {
     await expect(party.getByRole('link', { name: 'Open passport' })).toHaveCount(0);
     await party.getByRole('button', { name: 'Carry on' }).click();
     await expect(party).toBeHidden();
+  });
+
+  // 24 Dec 2026, the user's wish: "they dont all need the plane landing, but we want the same
+  // basic style" as the landing: a camera's flash, its print dropping in and its photo
+  // developing, then the confetti and the stars, and its stamp last
+  test.describe('with motion', () => {
+    test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
+    test('a first tick opens with a camera’s flash, its print dropping in and its photo developing, its stamp last', { tag: '@phone' }, async ({ page }) => {
+      await openMap(page);
+      const panel = await oneShots(page);
+      await openChapter(panel, 'On safari');
+      await card(panel, 'leopard').getByRole('button').click();
+      await page.getByRole('dialog', { name: 'Leopard' }).getByRole('button', { name: 'Tick it' }).click();
+      const party = page.getByRole('dialog', { name: 'Leopard' }).and(page.locator('[data-celebration]'));
+      const print = party.locator('[data-celebration-print]');
+      await expect(print).toBeVisible();
+      const flash = party.locator('[data-celebration-flash]');
+      const photo = print.locator(':scope > *').first();
+      const stamp = party.locator('[data-celebration-one-shot-stamp]');
+      await expect(party.locator('[data-celebration-plane]')).toHaveCount(0);
+      await expect(page.locator('[data-celebration-confetti] > *')).toHaveCount(90);
+      const filter = () => photo.evaluate((el) => getComputedStyle(el).filter);
+
+      // The flash, the print on its way
+      await stopCelebrationAt(page, 250);
+      expect(await opacityOf(flash)).toBeGreaterThan(0.3);
+      expect(await opacityOf(print)).toBeLessThan(1);
+
+      // Landed, its photo still developing, no stamp yet
+      await stopCelebrationAt(page, 1100);
+      expect(await opacityOf(flash)).toBe(0);
+      expect(await opacityOf(print)).toBe(1);
+      expect(parseFloat(/brightness\(([\d.]+)\)/.exec(await filter())[1])).toBeGreaterThan(1.05);
+      expect(await opacityOf(stamp)).toBe(0);
+
+      // Developed, and the stamp down
+      await stopCelebrationAt(page, 2700);
+      // No filter left (the browser may give it as each part at its plain value)
+      expect(await filter()).toMatch(/^(none|brightness\(1\) saturate\(1\) contrast\(1\))$/);
+      expect(await opacityOf(stamp)).toBe(1);
+    });
   });
 });

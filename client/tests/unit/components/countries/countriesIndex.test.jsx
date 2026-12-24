@@ -35,7 +35,15 @@ describe('the guides’ index', () => {
     expect([...hero.querySelectorAll('[data-countries-postmark]')].map((mark) => mark.dataset.countriesPostmark)).toEqual(['next', 'air', 'train']);
     // 22 Dec 2026, the user's wish ("a combination of these country stamps and the little stamps"):
     // the prints' own countries' stamps, Egypt's on Giza's foot and Japan's on Tokyo's
-    expect([...hero.querySelectorAll('[data-countries-stamp]')].map((mark) => mark.dataset.countriesStamp)).toEqual(['EG', 'JP']);
+    // and since 23 Dec 2026 Bangladesh's Dhaka, a rectangle, for Paharpur (the user's wish: every
+    // page's prints with the daily landmark's mix of stamps)
+    expect([...hero.querySelectorAll('[data-countries-stamp]')].map((mark) => mark.dataset.countriesStamp)).toEqual(['EG', 'BD', 'JP']);
+    const dhaka = hero.querySelector('[data-countries-stamp="BD"]');
+    expect(dhaka.textContent).toContain('DHAKA');
+    expect(dhaka.querySelectorAll('rect')).toHaveLength(2);
+    // "Air mail" blue, so no two postmarks share an ink, and "Where next?" from sm on Tokyo's frame
+    expect(hero.querySelector('[data-countries-postmark="air"]').getAttribute('class')).toContain('postmark-blue');
+    expect(hero.querySelector('[data-countries-postmark="next"]').getAttribute('class')).toContain('sm:top-[-7%]');
     for (const mark of hero.querySelectorAll('[data-countries-stamp]')) expect(mark.getAttribute('class')).toContain('stamp-cream-in-dark');
     // 20 Dec 2026, the user's wish: "All aboard" a train under the middle print, only where the
     // prints are in a row (from sm)

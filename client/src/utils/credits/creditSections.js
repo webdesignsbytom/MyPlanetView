@@ -8,7 +8,7 @@ import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
 import { festivalGuidePhoto } from '@/utils/countries/guidePhotos';
 import { countryName } from '@/utils/map/countries';
 import { countryPagePath } from '@/utils/constants/routes';
-import { GLOBE_CREDIT, HOME_PLACES } from '@/utils/home/destinations';
+import { HOME_PAGE_PHOTOS, HOME_PLACES } from '@/utils/home/destinations';
 import {
   ABOUT_BAND_PHOTOS,
   ABOUT_HERO_PHOTOS,
@@ -56,7 +56,7 @@ export const CREDIT_SECTIONS = Object.freeze([
     id: 'landmarks',
     title: 'Landmarks',
     where:
-      'On the map’s landmark cards, in the country guides, on the Wonders page and in the daily landmark. Some are also on postcard fronts, cropped.',
+      'On the map’s landmark cards, in the country guides, on the scrapbook page and in the daily landmark. Some are also on postcard fronts, cropped.',
   },
   { id: 'festivals', title: 'Festivals', where: 'In the country guides’ “When to go”.' },
   { id: 'one-shots', title: ONE_SHOTS_NAME, where: `In ${ONE_SHOTS_NAME} on the map, until a photo of your own takes its place.` },
@@ -126,17 +126,16 @@ function byCountry(entries, prefix) {
     .sort((a, b) => (a.id.endsWith('-other') ? 1 : b.id.endsWith('-other') ? -1 : a.title.localeCompare(b.title, 'en')));
 }
 
+// The travel photos on the home page: its top's three (components/home/HomeHero.jsx; the turning
+// globe's twenty cards and its picture of the Earth until 24 Dec 2026) and the row of four further
+// down (components/home/HomeTravelRow.jsx)
 function homeSection() {
-  const globe = entry('home:globe', 'The Earth on the home page’s globe', 'The home page', GLOBE_CREDIT, {
-    note: 'Made into a globe and colour graded.',
-    word: 'Picture',
-  });
-  const places = HOME_PLACES.map((place) =>
-    entry(`home:${place.id}`, `${place.site}, ${place.country}`, 'The home page’s globe cards', place.credit, {
-      picture: { avif: '', webp: '', src: place.cardImage || place.image, full: place.image },
+  const places = HOME_PAGE_PHOTOS.map((id) => HOME_PLACES.find((place) => place.id === id)).map((place) =>
+    entry(`home:${place.id}`, `${place.site}, ${place.country}`, 'The home page', place.credit, {
+      picture: { avif: '', webp: '', src: place.image, full: place.image },
     }),
   );
-  return [{ id: 'home-page', title: null, entries: [globe, ...places] }];
+  return [{ id: 'home-page', title: null, entries: places }];
 }
 
 function pagesSection({ photos, nameOf }) {

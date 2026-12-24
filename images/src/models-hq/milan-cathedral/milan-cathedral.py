@@ -71,10 +71,12 @@ M['candogliaShade'] = material('candogliaShade', '#ddd0c5', 0.55, vary='#d2c4b8'
 M['roofMarble'] = material('roofMarble', '#e2d9d0', 0.6, vary='#d6ccc2', vary_scale=30, bump=0.08, bump_scale=200)
 M['statueMarble'] = material('statueMarble', '#e8e3dc', 0.5, vary='#d9d3cb', vary_scale=40)
 M['piazzaPaving'] = masonry('piazzaDuomo', '#9a948c', '#cfc8bd', scale=36, rough=0.8, vary='#8f8980')
+M['piazzaSide'] = material('piazzaSide', '#a39d95', 0.85)          # the paving's colour, plain and matte, where it wraps over the edge
 M['lampIron'] = material('lampIron', '#2a2b2e', 0.45, metallic=0.5)
 
 # ------------------------------------------------------------------ the Piazza del Duomo
-ground_tile(lambda x, y: 0.004, [M['piazzaPaving']], lambda z, nz, x, y: 0, rings=300, segs=900)     # the piazza, one piece with the base
+ground_tile(lambda x, y: 0.0, [M['piazzaPaving'], M['piazzaSide']], lambda z, nz, x, y: 0, rings=300, segs=900,
+            side_as={0: 1})     # the piazza, one piece with the base; its edge and side one plain band, no cracks running down it
 for k, x in enumerate(range(-90, 91, 15)):
     slab(f'lineNS{k}', M['candogliaPlain'], [T(x - 0.4, -80.0), T(x + 0.4, -80.0), T(x + 0.4, -3.0), T(x - 0.4, -3.0)], G + 0.003, G + 0.0045, margin=0.04)
 for k, y in enumerate(range(-63, -2, 15)):

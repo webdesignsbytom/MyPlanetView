@@ -205,6 +205,41 @@ describe('ChallengeListCard', () => {
     await waitFor(() => expect(container.querySelector('li h3 a')?.textContent).toBe('Sdacs'));
   });
 
+  // 24 Dec 2026, the user's wish: the medal under the status stamp made the ticket too tall; on a
+  // phone it goes in the middle of the stub's strip before the barcode, on bigger screens after
+  // the name
+  it('puts a finished challenge’s medal in the stub on a phone and after the name from sm, never under the stamp', async () => {
+    getMyChallenges.mockResolvedValue({
+      challenges: [
+        { ...challenge({ status: 'ENDED' }), counting: true, myCount: 13, memberCount: 4, myRank: 1, reachedTarget: true, medal: 'GOLD' },
+        { ...challenge({ id: 'ch-2', title: 'Summer of landmarks' }), counting: true, myCount: 1, memberCount: 2, medal: null },
+      ],
+    });
+    const { container } = inPage(<ChallengeListCard />);
+    await waitFor(() => expect(container.querySelectorAll('li').length).toBe(2));
+    const [finished, running] = container.querySelectorAll('li');
+    // In the stub, between the number and the barcode, hidden from sm
+    const stub = finished.querySelector('[data-tear-off]');
+    const inStub = stub.querySelector('[data-challenge-medal]');
+    expect(inStub.dataset.medalPlace).toBe('stub');
+    expect(inStub.querySelector('[data-medal-art]').dataset.medalArt).toBe('gold');
+    expect(inStub.closest('[data-stub-mark]').className).toContain('sm:hidden');
+    expect(inStub.closest('[data-stub-mark]').nextElementSibling.hasAttribute('data-barcode')).toBe(true);
+    // Right after the title from sm, no taller than its line
+    const afterTitle = finished.querySelector('[data-medal-place="title"]');
+    expect(afterTitle.previousElementSibling.tagName).toBe('H3');
+    expect(afterTitle.className).toContain('hidden');
+    expect(afterTitle.className).toContain('sm:grid');
+    expect(afterTitle.querySelector('[data-medal-art]').dataset.medalArt).toBe('gold');
+    expect(afterTitle.querySelector('[data-medal-art]').getAttribute('class')).toContain('size-7.5');
+    // Not with the status stamp any more
+    expect(finished.querySelector('[data-challenge-status]').parentElement.querySelector('[data-challenge-medal]')).toBeNull();
+    expect(finished.querySelectorAll('[data-challenge-medal]')).toHaveLength(2);
+    // None on a challenge with no medal
+    expect(running.querySelector('[data-challenge-medal]')).toBeNull();
+    expect(running.querySelector('[data-stub-mark]')).toBeNull();
+  });
+
   // 19 Dec 2026, the user's wish: the plain card "needs some better styling to match the sites
   // theme": a blank ticket in the rows' look
   it('says when there are none on a blank ticket in the rows’ look, with a way to start one', async () => {

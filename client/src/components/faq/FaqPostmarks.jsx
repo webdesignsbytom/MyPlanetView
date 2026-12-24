@@ -14,7 +14,10 @@ const AIR_MAIL = 'absolute left-[1%] top-[4%] block h-auto w-[12%] -rotate-[8deg
 // The United States' country stamp, for the country map's print under it (22 Dec 2026), where "Air
 // mail" was, over its top corner
 const USA_STAMP = 'stamp-cream-in-dark absolute right-0 top-[1%] block h-auto w-[20%]';
-const ANSWERED = 'absolute left-[31%] top-[24%] block h-auto w-[19%] -rotate-[6deg]';
+// France's country stamp, Paris, in the middle where "Questions answered" was, over the world map's
+// corner (23 Dec 2026, the user's wish: "make the center stamp one of the city stamps"); France for
+// the passport's own page under it
+const FRANCE_STAMP = 'stamp-cream-in-dark absolute left-[32%] top-[20%] block h-auto w-[22%]';
 // In the passport print's bottom-left corner, half off it over its foot, its wavy lines running
 // off to the right (20 Dec 2026, the user's wishes: "need stamp on the bottom left image in the
 // bottom left corner ... a different colour and with wavy lines", then "move the one over the
@@ -36,14 +39,15 @@ const PASSPORT = 'absolute bottom-[1%] left-[8%] block h-auto w-[16.5%] -rotate-
  * and the blue a lighter one in dark mode). Since 22 Dec 2026 (the user's wish: "a combination of
  * these country stamps and the little stamps") the United States' country stamp from the map's
  * loading screen is on the country map's print, the United States', in "Air mail"'s place, and
- * "Air mail" in the site's name's, which went. Decorative, inside the hero's hidden prints.
+ * "Air mail" in the site's name's, which went; since 23 Dec 2026 (the user's wish) France's, Paris,
+ * in "Questions answered"'s place in the middle. Decorative, inside the hero's hidden prints.
  */
 function FaqPostmarks() {
   return (
     <>
       <Postmark id='faq-postmark-air' top='AIR' bottom='MAIL' className={`postmark-blue ${AIR_MAIL}`} data-faq-postmark='air' />
       <CountryStamp id='faq-hero-stamp-us' code='US' ink='deep' rotate={10} className={USA_STAMP} data-faq-stamp='US' />
-      <Postmark id='faq-postmark-answered' top='QUESTIONS' bottom='ANSWERED' middle='compass' waves='left' className={`postmark-red ${ANSWERED}`} data-faq-postmark='answered' />
+      <CountryStamp id='faq-hero-stamp-fr' code='FR' ink='deep' rotate={-6} className={FRANCE_STAMP} data-faq-stamp='FR' />
       <Postmark id='faq-postmark' top='TRAVEL' bottom='GUIDE' middle='globe' waves className={`postmark-red ${GUIDE}`} data-faq-postmark='guide' />
       <Postmark id='faq-postmark-passport' top='PASSPORT' bottom='CONTROL' middle='ship' waves className={`postmark-green ${PASSPORT}`} data-faq-postmark='passport' />
     </>

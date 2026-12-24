@@ -66,10 +66,12 @@ function PageTitleCard({
           </span>
           <span aria-hidden='true' className={`hidden h-px sm:block ${tone.line}`} />
         </p>
+        {/* One size smaller below 360px (24 Dec 2026, the user's wish): at 320 "Dashboard" and
+            "Polarsteps" ran past the screen; back to text-4xl as soon as the longest word fits */}
         <h1
           id={headingId}
           ref={headingRef}
-          className={`text-balance text-4xl font-bold uppercase leading-none tracking-wider focus:outline-none sm:text-5xl ${tone.title}`}
+          className={`text-balance text-3xl font-bold uppercase leading-none tracking-wider focus:outline-none min-[360px]:text-4xl sm:text-5xl ${tone.title}`}
           {...headingProps}
         >
           {title}

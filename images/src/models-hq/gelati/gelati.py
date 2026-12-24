@@ -1,182 +1,464 @@
-# Gelati Monastery in the high-quality look (hq.py, parts.py), laid out in metres: David the Builder's
-# Cathedral of the Virgin, founded in 1106, in golden dressed sandstone; its cross of gabled arms over
-# the lower corners, the tall blind arcades on slender colonnettes down every face, the five-sided apse at
-# the east, the porches south and west, and the high twelve-sided drum with its windows and arcades
-# under a cone; the smaller domed church of St George; St Nicholas's church raised on its open arcade; the
-# bell tower; roofs of red tiles; the stone wall, the wooded slope, lawns, paths and people.
+# Gelati Monastery in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres: David the Builder's
+# Cathedral of the Virgin, founded in 1106, built of coursed blocks of warm golden sandstone on its stepped plinth;
+# its cross of gabled arms rising over the corners' lean-to roofs, deep blind arcades down every face, the arches on
+# colonnettes in stepped jambs with a roll carved round each, the windows set deep in carved frames; the five-sided
+# apse at the east in its own arcade under a half-tented roof; the porch at the south with its door in three orders
+# of arches, the narthex at the west; the high twelve-sided drum with its tall windows set in deep arches under a
+# tented cone; St George's church with its apse and drum; St Nicholas's church raised on its arcade, open right
+# through; the bell tower over the gate, its passage open on four sides and its belfry open with the bells hanging
+# in it; every roof laid in courses of tiles with rolls along its ridges and hips; the precinct's wall of rubble
+# stone with its gate piers, the paved yard and the path in through the gate, groups of trees, shrubs and grass, and
+# people. Every arcade, colonnette, frame, roll, cornice and opening stands proud or is set back in real depth.
+# The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P gelati.py -- gelati-1024.png 1024 gelati.blend [samples]
-import os, sys, random
+import itertools, math, os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
+from scenery import *
+import scenery
 
-setup()
-rng = random.Random(439)
-PL = Plan(0.05, origin=(3.0, 0.0))
+setup(base=False)
+OX, OY = 3.0, 0.0
+PL = Plan(0.05, origin=(OX, OY))
 S = PL.S
-M['glStone'] = cavity(ashlar('glStone', '#d6c290', '#c4af7d', '#cfba88', 0.5, 0.25, S), 0.02, 0.45)
-M['glTrim'] = cavity(material('glTrim', '#e3d3a6', 0.7, vary='#dacb9c', vary_scale=14, bump=0.05, bump_scale=200), 0.02, 0.45)
-M['glRecess'] = material('glRecess', '#c3ad7b', 0.85)
-M['glTiles'] = banded(material('glTiles', '#a8553a', 0.7, vary='#984c34', vary_scale=14), 'Z', 1.0 / (0.3 * S), strength=0.35)
-M['glWall'] = masonry('glWall', '#bfb193', '#968a6f', scale=70.0, vary='#b3a587')
-M['glPath'] = material('glPath', '#d3c8ae', 0.95, vary='#c6ba9f', vary_scale=60, bump=0.15, bump_scale=400)
-BEFORE = set(bpy.data.objects)
+ROT = math.radians(12.0)                           # the whole monastery turned a little on its tile
+UID = itertools.count()
+
+
+def nm(prefix):
+    return f'{prefix}{next(UID)}'
+
+
+# ------------------------------------------------------------------ the plan, in metres
+X0, X1, HW, LOW, ARM, HIGH = -8.0, 10.0, 6.5, 10.0, 3.6, 13.5   # the cathedral: its east and west walls, half-width, the corners' eaves, the arms
+CX, AR, AZ = 0.0, 3.4, 10.4                        # the crossing, the apse's radius and its eaves
+PX0, PX1, PY0 = -3.2, 3.2, -10.0                   # the south porch
+NX1 = X1 + 4.0                                     # the west narthex
+GX0, GX1, GY0, GY1 = 17.0, 25.0, 4.0, 10.0         # St George's church
+NX, NY = -16.0, 11.0                               # St Nicholas's church
+BX, BY, BH = 14.0, -14.0, 2.2                      # the bell tower over the gate
+WY0, WY1 = -19.8, -19.0                            # the precinct's wall
+RECTS = [(X0 - AR - 0.2, -HW, NX1, HW), (PX0, PY0, PX1, -HW), (GX0 - 2.4, GY0, GX1, GY1), (NX - 3.0, NY - 3.0, NX + 3.0, NY + 3.0),
+         (BX - BH, BY - BH, BX + BH, BY + BH), (-12.0, WY0, 9.2, WY1), (19.0, WY0 - 0.2, 20.2, WY1 + 0.2)]
+YARD = (-3.0, WY1, 17.0, PY0)
+PATH = ((14.0, -34.0), (14.0, WY0), 2.0)
+
+
+def to_plan(x, y):
+    """The plan's metres at the tile's (x, y), undoing the monastery's turn."""
+    c, s_ = math.cos(ROT), math.sin(ROT)
+    return (c * x + s_ * y) / S + OX, (c * y - s_ * x) / S + OY
+
+
+def to_tile(xm, ym):
+    """The tile's (x, y) of the plan's metres, the monastery turned."""
+    tx, ty = PL.xy(xm, ym)
+    c, s_ = math.cos(ROT), math.sin(ROT)
+    return c * tx - s_ * ty, s_ * tx + c * ty
+
+
+def base(x, y):
+    """The hilltop's level ground, the least swell in it (tile units in and out)."""
+    return 0.0015 * scenery._nz(x * 2.0, y * 2.0, 1.3)
+
+
+def near(xm, ym, m):
+    return any(x0 - m < xm < x1 + m and y0 - m < ym < y1 + m for x0, y0, x1, y1 in RECTS)
+
+
+def path_d(xm, ym):
+    """How far a spot lies outside the path (below 0 on it)."""
+    (ax, ay), (bx, by), hw = PATH
+    t = max(0.0, min(1.0, ((xm - ax) * (bx - ax) + (ym - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)))
+    return math.hypot(xm - ax - t * (bx - ax), ym - ay - t * (by - ay)) - hw
+
+
+def paved(xm, ym, x, y):
+    """Whether flags pave plan (xm, ym), tile (x, y): a margin at the buildings' feet, the yard and the path in through
+    the gate, fading into the grass short of the rim."""
+    if near(xm, ym, 1.0) or (YARD[0] < xm < YARD[2] and YARD[1] < ym < YARD[3]):
+        return True
+    return path_d(xm, ym) < 0.15 * math.sin(0.7 * xm + 0.9 * ym) and math.hypot(x, y) / S < PL.reach - 3.5 + 1.5 * scenery._nz(x, y, 6.6)
+
+
+class Site:
+    """The monastery's flags: round the buildings, the yard before the porch and the path; nothing grows there."""
+    order = 0
+
+    def __init__(self, land_):
+        self.flags = land_.mat(ashlar('glFlags', '#cbbd9c', '#a2967b', '#c1b393', 0.9, 0.7, S))
+
+    def shape(self, x, y, z):
+        return z
+
+    def pick(self, z, nzv, x, y):
+        xm, ym = to_plan(x, y)
+        if paved(xm, ym, x, y):
+            return self.flags
+        return None
+
+    def clear(self, x, y, r):
+        xm, ym = to_plan(x, y)
+        return not near(xm, ym, r / S + 2.0) and not paved(xm, ym, x, y) and path_d(xm, ym) > r / S + 1.0
+
+    def dress(self):
+        """Nothing to lay: the flags are their colour."""
+
+
+land = Land(base=base, grass=('#5c8a3a', '#689643'))
+land.add(Site(land))
+land.build()
+
+
+def gz(xm, ym):
+    """The ground's height in metres at plan (xm, ym)."""
+    return land.z(*to_tile(xm, ym)) / S
+
+
+FLOOR = max(gz(x, y) for x0, y0, x1, y1 in RECTS for x in (x0, x1) for y in (y0, y1)) + 0.05
+CB = set(bpy.data.objects)
 K = Kit(PL)
 
+# ------------------------------------------------------------------ materials
+ROLES = {'stone': cavity(ashlar('glAshlar', '#d4b784', '#c9ad7c', '#cdaf7b', 1.6, 0.7, S, rough=0.8), 0.02, 0.45),
+         'trim': cavity(material('glCarved', '#dfc48c', 0.72, vary='#d5b981', vary_scale=1.0 / S, bump=0.15, bump_scale=1.0 / (0.08 * S)), 0.02, 0.5),
+         'tiles': cavity(material('glTiles', '#b45c3b', 0.72, vary='#a35034', vary_scale=1.0 / (1.2 * S), bump=0.1, bump_scale=1.0 / (0.12 * S)),
+                         0.02, 0.5),
+         'ridge': material('glRidge', '#9b4a30', 0.7, vary='#8c4229', vary_scale=1.0 / (0.5 * S)),
+         'wall': cavity(rubble('glRubble', '#b6a686', '#7f745e', 3.5, 2.0, S, vary='#9e8e70', joint=0.07), 0.02, 0.5),   # stones about 0.7 x 0.4 m
+         'beam': material('glBeam', '#5a4030', 0.75), 'bronze': material('glBronze', '#b2873f', 0.35, metallic=0.4),
+         'dark': M['shadow'], 'shade': M['shadow'], 'door': M['door'], 'iron': M['iron']}
 
-def rect(x0, y0, x1, y1):
+
+# ------------------------------------------------------------------ the parts
+def quad(u0, z0, u1, z1):
+    return [(u0, z0), (u1, z0), (u1, z1), (u0, z1)]
+
+
+def ring4(x0, y0, x1, y1):
     """A rectangle's outline, anticlockwise, so each edge's outward normal is to its right."""
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
-def gable_x(x0, x1, y0, y1, h, ridge, over=0.5):
-    """Walls' gables and a tiled roof along x over the walls from y0 to y1, its gables at both ends."""
-    cy, hw = (y0 + y1) / 2, (y1 - y0) / 2
-    K.prism_x('stone', x0, x1, [(y0, h - 0.05), (y1, h - 0.05), (cy, ridge - 0.25)])
-    K.prism_x('tiles', x0 - over, x1 + over, [(cy - hw - 0.6, h - 0.2), (cy, ridge), (cy + hw + 0.6, h - 0.2), (cy + hw + 0.6, h - 0.45), (cy, ridge - 0.25), (cy - hw - 0.6, h - 0.45)])
+def polygon(cx, cy, r, n, a0=0.0, a1=360.0):
+    """n + 1 points round (cx, cy) from a0 to a1 degrees, anticlockwise (n sides; a whole ring when a1 - a0 is 360,
+    its last point dropped)."""
+    pts = [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
+    return pts[:-1] if a1 - a0 == 360.0 else pts
 
 
-def gable_y(y0, y1, x0, x1, h, ridge, over=0.5):
-    cx, hw = (x0 + x1) / 2, (x1 - x0) / 2
-    K.prism_y('stone', y0, y1, [(x0, h - 0.05), (x1, h - 0.05), (cx, ridge - 0.25)])
-    K.prism_y('tiles', y0 - over, y1 + over, [(cx - hw - 0.6, h - 0.2), (cx, ridge), (cx + hw + 0.6, h - 0.2), (cx + hw + 0.6, h - 0.45), (cx, ridge - 0.25), (cx - hw - 0.6, h - 0.45)])
+def semi(uc, r, z, n=12):
+    """A semicircle's points from (uc - r, z) over the top to (uc + r, z)."""
+    return [(uc - r * math.cos(math.pi * k / n), z + r * math.sin(math.pi * k / n)) for k in range(n + 1)]
 
 
-def arcade(x0, y0, x1, y1, n, z, h):
-    """A blind arcade along a wall from (x0, y0) to (x1, y1) (its normal to the right): n tall shallow
-    arches on slender colonnettes."""
+def ring_band(uc, r0, r1, z):
+    """The band between two semicircles about (uc, z), as (u, z) points."""
+    return semi(uc, r1, z) + list(reversed(semi(uc, r0, z)))
+
+
+def colonnette(x, y, z0, z1, r=0.12):
+    """A colonnette: its moulded base, the slender shaft and the cushion capital (both shallower on a short one)."""
+    hb, hc = min(0.22, 0.2 * (z1 - z0)), min(0.3, 0.25 * (z1 - z0))
+    K.solid('trim', polygon(x, y, r * 1.6, 8), z0, z0 + hb)
+    K.solid('trim', polygon(x, y, r, 8), z0 + hb - 0.02, z1 - hc + 0.02)
+    K.solid('trim', polygon(x, y, r * 1.7, 8), z1 - hc, z1)
+
+
+def carved_window(x, y, z, w, h, nx, ny, f=1.0):
+    """A window set deep in a carved frame: the broad frame standing out with a roll round it, the reveal stepping in,
+    the dark of the opening set back, a sill under it. The frame's breadth goes with the window's width, its depth
+    with f."""
+    m = w / 0.5
+    for a0, b0, a1, b1, d, role in ((0.0, 0.0, 0.12, 0.06, 0.1, 'stone'), (0.12, 0.06, 0.4, 0.2, 0.24, 'trim'), (0.4, 0.2, 0.55, 0.28, 0.32, 'trim')):
+        K.relief(role, x, y, nx, ny, -0.1, d * f, [(u, z + v) for u, v in K.arch_band(w + a1 * m, h + b1 * m, w + a0 * m, h + b0 * m, 'round')])
+    K.opening('dark', x, y, z, w, h, nx, ny, 'round', 0.06)
+    K.relief('trim', x, y, nx, ny, -0.1, 0.36 * f, quad(-(w + 0.55 * m) / 2, z - 0.2 * m, (w + 0.55 * m) / 2, z))
+
+
+def arcade(x0, y0, x1, y1, n, z0, zs, ztop, d=0.45, p=0.3, windows=(), win=(0.6, 2.2, 3.6), ext=(0.0, 0.0)):
+    """A deep blind arcade on a wall from (x0, y0) to (x1, y1), its outward normal to the right: the wall built out d
+    metres in piers between n round arches and in the wall over them up to ztop, so each arch's field lies d deep;
+    the jambs and the arch stepping in a second order, a colonnette in each jamb, imposts, a roll carved round each
+    arch, and a window (w, h, z) set deep in the fields listed in `windows`. ext carries the ends on past the wall's
+    ends, round a corner."""
     length = math.hypot(x1 - x0, y1 - y0)
     ux, uy = (x1 - x0) / length, (y1 - y0) / length
     nx, ny = uy, -ux
     w = length / n
-    for k in range(n):
-        x, y = x0 + ux * w * (k + 0.5), y0 + uy * w * (k + 0.5)
-        K.opening('recess', x, y, z, w - 0.4, h, nx, ny, 'round', 0.08)
-        K.relief('trim', x, y, nx, ny, -0.1, 0.14, [(u, z + zz) for u, zz in Kit.arch_band(w - 0.1, h + 0.15, w - 0.4, h, 'round')])
+    r = w / 2 - p
+    jw, cr = min(0.2, 0.3 * r), min(0.11, 0.16 * r)                     # the jambs' second order, the colonnettes
     for k in range(n + 1):
-        x, y = x0 + ux * w * k, y0 + uy * w * k
-        K.relief('trim', x, y, nx, ny, -0.1, 0.16, [(-0.13, z), (0.13, z), (0.13, z + h - w / 2 + 0.2), (-0.13, z + h - w / 2 + 0.2)])
-
-
-def drum(cx, cy, r, z0, z1, n, rise, name):
-    """A drum of n sides with a tall window under an arch on every other face and blind arches on the
-    rest, its cornice, and a cone of tiles with its cross."""
-    pts = [(cx + r * math.cos(math.pi / n + k * 2 * math.pi / n), cy + r * math.sin(math.pi / n + k * 2 * math.pi / n)) for k in range(n)]
-    K.solid('stone', pts, z0, z1)
-    K.band('trim', pts, z1 - 0.45, z1, 0.3)
-    K.band('trim', pts, z0, z0 + 0.5, 0.2)
-    rin = r * math.cos(math.pi / n)
-    side = 2 * r * math.sin(math.pi / n)
+        u0 = k * w - p if k else -ext[0]
+        u1 = k * w + p if k < n else length + ext[1]
+        K.relief('stone', x0, y0, nx, ny, -0.1, d, quad(u0, z0, u1, zs))
+        K.relief('trim', x0, y0, nx, ny, -0.1, d + 0.08, quad(u0 - jw - 0.04, zs - 0.2, u1 + jw + 0.04, zs))
     for k in range(n):
-        a = k * 2 * math.pi / n
-        c, s_ = math.cos(a), math.sin(a)
-        x, y = cx + rin * c, cy + rin * s_
-        wh = (z1 - z0) - 2.0
-        K.opening('recess', x, y, z0 + 0.9, side - 0.45, wh, c, s_, 'round', 0.08)
-        K.relief('trim', x, y, c, s_, -0.1, 0.14, [(u, z0 + 0.9 + zz) for u, zz in Kit.arch_band(side - 0.15, wh + 0.15, side - 0.45, wh, 'round')])
-        if k % 2 == 0:
-            K.opening('dark', x, y, z0 + 1.8, side * 0.32, wh * 0.55, c, s_, 'round', 0.3)
-    K.polygon_roof('tiles', [(cx + (r + 0.45) * math.cos(math.pi / n + k * 2 * math.pi / n), cy + (r + 0.45) * math.sin(math.pi / n + k * 2 * math.pi / n)) for k in range(n)],
-                   (cx, cy, z1 + rise), z1 - 0.05)
-    K.spire(cx, cy, z1 + rise - 0.1, 0.05, 1.6, M['iron'], sides=4, finial='cross', finial_mat=M['iron'], name=f'{name}Cross')
+        uc = (k + 0.5) * w
+        left = uc - w / 2 if k else -ext[0]
+        right = uc + w / 2 if k < n - 1 else length + ext[1]
+        K.relief('stone', x0, y0, nx, ny, -0.1, d, [(left, zs)] + semi(uc, r, zs) + [(right, zs), (right, ztop), (left, ztop)])
+        K.relief('stone', x0, y0, nx, ny, -0.1, d - 0.16, ring_band(uc, r - jw, r, zs))
+        K.relief('stone', x0, y0, nx, ny, -0.1, d - 0.16, quad(uc - r, z0, uc - r + jw, zs))
+        K.relief('stone', x0, y0, nx, ny, -0.1, d - 0.16, quad(uc + r - jw, z0, uc + r, zs))
+        K.relief('trim', x0, y0, nx, ny, d - 0.05, d + 0.12, ring_band(uc, r, r + jw, zs))
+        for side in (-1.0, 1.0):
+            u = uc + side * (r - jw / 2)
+            colonnette(x0 + ux * u + nx * (d - 0.12), y0 + uy * u + ny * (d - 0.12), z0, zs - 0.2, cr)
+        if k in windows:
+            carved_window(x0 + ux * uc, y0 + uy * uc, win[2], win[0], win[1], nx, ny, min(1.0, d / 0.45))
+
+
+def open_arcade(x0, y0, x1, y1, n, z0, zs, ztop, t, p):
+    """An open arcade along a wall t thick from (x0, y0) to (x1, y1), its outward normal to the right: piers between n
+    round arches open right through, the wall over them up to ztop, imposts, a roll carved round each arch and a
+    colonnette in each jamb."""
+    length = math.hypot(x1 - x0, y1 - y0)
+    ux, uy = (x1 - x0) / length, (y1 - y0) / length
+    nx, ny = uy, -ux
+    w = length / n
+    r = w / 2 - p
+    for k in range(n + 1):
+        u0, u1 = max(0.0, k * w - p), min(length, k * w + p)
+        K.relief('stone', x0, y0, nx, ny, -t, 0.0, quad(u0, z0, u1, zs))
+        K.relief('trim', x0, y0, nx, ny, -t - 0.05, 0.1, quad(u0 - 0.2 if k else -0.1, zs - 0.2, u1 + 0.2 if k < n else length + 0.1, zs))
+    for k in range(n):
+        uc = (k + 0.5) * w
+        K.relief('stone', x0, y0, nx, ny, -t, 0.0, [(uc - w / 2, zs)] + semi(uc, r, zs) + [(uc + w / 2, zs), (uc + w / 2, ztop), (uc - w / 2, ztop)])
+        K.relief('trim', x0, y0, nx, ny, -0.05, 0.14, ring_band(uc, r, r + 0.2, zs))
+        for side in (-1.0, 1.0):
+            u = uc + side * (r - 0.06)
+            colonnette(x0 + ux * u + nx * 0.05, y0 + uy * u + ny * 0.05, z0, zs - 0.2, 0.11)
+
+
+def plinth(ol, d=0.45):
+    """A stepped plinth round a building, its upper step under the arcades' piers."""
+    K.band('trim', ol, -0.2, 0.45, d + 0.4)
+    K.band('trim', ol, 0.44, 0.8, d + 0.15)
+
+
+def coursed_lean(y0, z0, y1, z1, courses, lip, t):
+    """A lean-to roof's end profile as (across, z) points, from its eaves at (y0, z0) up to the wall at (y1, z1),
+    laid in courses of tiles, t thick."""
+    pts = [(y0, z0 - t), (y0, z0)]
+    for i in range(courses):
+        t0, t1 = i / courses, (i + 1) / courses
+        pts.append((y0 + (y1 - y0) * t0, z0 + (z1 - z0) * t0 + lip))
+        pts.append((y0 + (y1 - y0) * t1, z0 + (z1 - z0) * t1))
+    return pts + [(y1, z1 - t)]
+
+
+def tile_gable(x0, y0, x1, y1, z, rise, along_x, courses, over, verge):
+    """A gable roof on the walls (x0, y0)-(x1, y1) from their eaves at z, its ridge along x or along y: the gables under
+    its ends in the walls' ashlar, its slopes laid in courses of tiles as a shell overhanging the walls `over` metres
+    and the gables `verge` metres, a roll of ridge tiles along its top."""
+    b0, b1, l0, l1 = (y0, y1, x0, x1) if along_x else (x0, x1, y0, y1)
+    prism = K.prism_x if along_x else K.prism_y
+    mid = (b0 + b1) / 2
+    ze = z - over * rise / (mid - b0)
+    prism('stone', l0, l1, [(b0, z - 0.05), (b1, z - 0.05), (mid, z + rise - 0.42)])
+    prism('tiles', l0 - verge, l1 + verge, coursed_profile(b0 - over, b1 + over, ze, mid, z + rise, courses, lip=0.1)
+          + [(b1 + over, ze - 0.3), (mid, z + rise - 0.38), (b0 - over, ze - 0.3)])
+    prism('ridge', l0 - verge, l1 + verge, [(mid - 0.2, z + rise - 0.08), (mid + 0.2, z + rise - 0.08), (mid + 0.14, z + rise + 0.2),
+                                            (mid - 0.14, z + rise + 0.2)])
+
+
+def roll(a, b, w=0.24):
+    """A roll of ridge tiles w across from a to b (plan points with heights)."""
+    bm = K.bm('ridge')
+    pa, pb = PL.p(*a), PL.p(*b)
+    d = (pb - pa).normalized()
+    side = d.cross(Vector((0.0, 0.0, 1.0))).normalized() * (w * S / 2)
+    up = side.cross(d).normalized() * (w * S / 2)
+    corners = [up + side, up - side, -up - side, -up + side]
+    add_prism(bm, [bm.verts.new(pa + c) for c in corners], [bm.verts.new(pb + c) for c in corners])
+
+
+def tent(pts, cx, cy, z0, rise, courses, hips):
+    """A tented roof over the outline `pts` up to a point over (cx, cy): its faces laid in courses of tiles, each
+    course's foot standing out over the one below, rolls of ridge tiles up the hips from the points `hips`."""
+    bm = K.bm('tiles')
+    top = 0.95
+    for k in range(courses):
+        t0, t1 = top * k / courses, top * (k + 1) / courses
+        low = offset_outline([(cx + (x - cx) * (1.0 - t0), cy + (y - cy) * (1.0 - t0)) for x, y in pts], 0.1)
+        high = [(cx + (x - cx) * (1.0 - t1), cy + (y - cy) * (1.0 - t1)) for x, y in pts]
+        add_prism(bm, [bm.verts.new(PL.p(x, y, z0 + rise * t0)) for x, y in low], [bm.verts.new(PL.p(x, y, z0 + rise * t1)) for x, y in high])
+    for x, y in hips:
+        roll((x, y, z0 + 0.08), (cx, cy, z0 + rise * top + 0.1))
+
+
+def cross(x, y, z, s, nx, ny):
+    """A cross carved standing out of a gable, its arms flaring to their ends, s metres tall."""
+    a, b, arm, zc = 0.08 * s, 0.16 * s, 0.4 * s, 0.62 * s
+    pts = [(-b, 0.0), (b, 0.0), (a, zc - a), (arm, zc - b), (arm, zc + b), (a, zc + a), (b, s), (-b, s), (-a, zc + a), (-arm, zc + b),
+           (-arm, zc - b), (-a, zc - a)]
+    K.relief('trim', x, y, nx, ny, -0.1, 0.18, [(u, z + v) for u, v in pts])
+
+
+def drum(cx, cy, r, n, z0, z1, rise, win, name):
+    """A drum of n faces, each in a deep blind arch on colonnettes, a tall window set in every other one, its cornice,
+    and a tented cone of tiles with its cross."""
+    pts = polygon(cx, cy, r, n, 180.0 / n, 180.0 / n + 360.0)
+    K.solid('stone', pts, z0, z1)
+    K.band('trim', pts, z0, z0 + 0.6, 0.45)
+    ext = 0.3 * math.tan(math.pi / n)
+    for k in range(n):
+        arcade(*pts[k], *pts[(k + 1) % n], 1, z0 + 0.6, z1 - 1.7 * win[1] / 2.6, z1 - 0.5, d=0.3, p=0.22, windows=(0,) if k % 2 == 0 else (),
+               win=(win[0], win[1], z0 + 0.6 + 0.45 * win[1]), ext=(ext, ext))
+    K.cornice('trim', pts, z1, out=0.6, h=0.6)
+    roof = offset_outline(pts, 0.6)
+    tent(roof, cx, cy, z1 - 0.05, rise, 9 if n > 8 else 6, roof)
+    K.spire(cx, cy, z1 + rise * 0.95 - 0.25, 0.25, 0.8, M['iron'], sides=8, finial='cross', finial_mat=M['iron'], name=f'{name}Cross')
+
+
+def apse(cx, cy, r, az, rise, z0, zs, win, d=0.4):
+    """A five-sided apse on the wall at x = cx, facing east (-x): its stepped plinth, a deep blind arch on each face
+    with windows set in the middle three, its cornice and its half-tented roof of tiles."""
+    pts = polygon(cx, cy, r, 5, 90.0, 270.0)
+    full = pts + [(cx + 0.4, cy - r), (cx + 0.4, cy + r)]
+    K.solid('stone', full, -0.2, az)
+    plinth(full, d)
+    e = d * math.tan(math.radians(18.0))
+    for k in range(5):
+        arcade(*pts[k], *pts[k + 1], 1, 0.8, zs, az - 0.3, d=d, p=0.25 * r / AR, windows=(0,) if 0 < k < 4 else (),
+               win=(win[0] * (1.0 if k == 2 else 0.85), win[1] * (1.0 if k == 2 else 0.8), z0), ext=(e if k else 0.0, e if k < 4 else 0.0))
+    K.cornice('trim', full, az, out=0.6, h=0.5)
+    roof = offset_outline(full, 0.4)
+    tent(roof, cx, cy, az - 0.05, rise, 7, roof[1:5])
 
 
 # ------------------------------------------------------------------ the Cathedral of the Virgin
-X0, X1, HW, LOW, ARM, HIGH = -8.0, 10.0, 6.5, 10.0, 3.6, 13.5
-CX = 0.0                                                                                          # the crossing
+MAIN = ring4(X0, -HW, X1, HW)
 K.box('stone', X0, -HW, X1, HW, -0.2, LOW)
-K.plinth('trim', rect(X0, -HW, X1, HW), h=0.8, out=0.25)
-K.cornice('trim', rect(X0, -HW, X1, HW), LOW, out=0.4, h=0.5)
-K.box('stone', X0, -ARM, X1, ARM, LOW - 0.5, HIGH)                                               # the arms rise over the corners
+K.box('stone', X0, -ARM, X1, ARM, LOW - 0.5, HIGH)                       # the cross's arms rise over the corners
 K.box('stone', CX - ARM, -HW, CX + ARM, HW, LOW - 0.5, HIGH)
-K.cornice('trim', rect(X0, -ARM, X1, ARM), HIGH, out=0.4, h=0.5)
-K.cornice('trim', rect(CX - ARM, -HW, CX + ARM, HW), HIGH, out=0.4, h=0.5)
-gable_x(X0, X1, -ARM, ARM, HIGH, HIGH + 3.4)
-gable_y(-HW, HW, CX - ARM, CX + ARM, HIGH, HIGH + 3.4)
-for xa, xb in ((X0, CX - ARM), (CX + ARM, X1)):                                                    # the corners' lean-to roofs
+plinth(MAIN)
+K.cornice('trim', MAIN, LOW, out=0.75, h=0.6)
+for ol in (ring4(X0, -ARM, X1, ARM), ring4(CX - ARM, -HW, CX + ARM, HW)):
+    K.cornice('trim', ol, HIGH, out=0.7, h=0.6)
+tile_gable(X0, -ARM, X1, ARM, HIGH, 3.4, True, 9, 0.6, 0.45)
+tile_gable(CX - ARM, -HW, CX + ARM, HW, HIGH, 3.4, False, 9, 0.6, 0.45)
+for xa, xb in ((X0, CX - ARM), (CX + ARM, X1)):                         # the corners' lean-to roofs
     for sy in (-1.0, 1.0):
-        K.prism_x('tiles', xa - 0.4, xb + 0.4, [(sy * (HW + 0.6), LOW - 0.2), (sy * ARM, LOW + 1.6), (sy * ARM, LOW + 1.85), (sy * (HW + 0.6), LOW + 0.05)])
-for xa, xb in ((X0 + 0.2, CX - ARM - 0.2), (CX + ARM + 0.2, X1 - 0.2)):                              # blind arcades down the south side
-    arcade(xa, -HW, xb, -HW, 3, 1.0, 7.6)
-arcade(CX - ARM + 0.2, -HW, CX + ARM - 0.2, -HW, 3, 1.0, 10.8)
-for ya, yb in ((-HW + 0.2, -ARM - 0.2), (ARM + 0.2, HW - 0.2)):                                    # and on the east corners beside the apse
-    arcade(X0, yb, X0, ya, 2, 1.0, 7.6)
-for x, y, nx, ny in ((CX, -HW, 0.0, -1.0), (X0, 0.0, -1.0, 0.0)):                                   # the gables' windows and crosses
-    K.opening('trim', x, y, HIGH + 0.3, 1.1, 1.9, nx, ny, 'round', 0.3)
-    K.opening('dark', x, y, HIGH + 0.45, 0.6, 1.5, nx, ny, 'round', 0.4)
-K.apse(X0, 0.0, 3.4, 11.6, 2.2, 180.0, wall='stone', roof='tiles', trim='trim', recess='recess', sides=5, frieze=0, windows=(0.0,), window_w=0.6, window_h=2.6)
-for k in range(5):                                                                                # blind arches on the apse's faces
-    a = math.radians(180.0 - 72.0 + 36.0 * k)
-    c, s_ = math.cos(a), math.sin(a)
-    if k == 2:
-        continue
-    K.relief('trim', X0 + 3.4 * c, 3.4 * s_, c, s_, -0.1, 0.14, [(u, 1.2 + zz) for u, zz in Kit.arch_band(1.85, 8.8, 1.45, 8.6, 'round')])
-    K.opening('recess', X0 + 3.4 * c, 3.4 * s_, 1.2, 1.45, 8.6, c, s_, 'round', 0.08)
-K.box('stone', CX - 3.6, -3.6, CX + 3.6, 3.6, HIGH, HIGH + 3.6)                                    # the drum's square base
-K.cornice('trim', rect(CX - 3.6, -3.6, CX + 3.6, 3.6), HIGH + 3.6, out=0.35, h=0.5)
-drum(CX, 0.0, 3.35, HIGH + 3.5, HIGH + 11.5, 12, 3.6, 'dome')
-PX0, PX1 = CX - 3.2, CX + 3.2                                                                      # the south porch
-K.box('stone', PX0, -HW - 3.5, PX1, -HW, -0.2, 7.0)
-K.cornice('trim', rect(PX0, -HW - 3.5, PX1, -HW), 7.0, out=0.35, h=0.45)
-gable_y(-HW - 3.5, -HW, PX0, PX1, 7.0, 9.3)
-K.opening('trim', CX, -HW - 3.5, 0.0, 3.4, 5.0, 0.0, -1.0, 'round', 0.35)
-K.opening('dark', CX, -HW - 3.5, 0.0, 2.6, 4.6, 0.0, -1.0, 'round', 0.45)
-K.relief('stone', CX, -HW - 3.5, 0.0, -1.0, -0.2, 0.12, [(-3.2, 7.0), (3.2, 7.0), (0.0, 9.05)])
-NX1 = X1 + 4.0                                                                                    # the west narthex
+        K.prism_x('tiles', xa - 0.4, xb + 0.4, coursed_lean(sy * (HW + 0.6), LOW - 0.2, sy * ARM, LOW + 1.6, 6, 0.1, 0.28))
+# the south side: the corners' arcades with their windows, the arm's over the porch, a little arcade over the lean-tos
+arcade(X0, -HW, CX - ARM, -HW, 2, 0.8, 7.4, LOW - 0.3, windows=(0, 1), win=(0.45, 2.2, 3.6), ext=(0.45, 0.0))
+arcade(CX + ARM, -HW, X1, -HW, 3, 0.8, 7.4, LOW - 0.3, windows=(1,), win=(0.45, 2.2, 3.6))
+arcade(CX - ARM, -HW, CX + ARM, -HW, 3, LOW + 0.1, 12.0, HIGH - 0.3, windows=(1,), win=(0.5, 1.3, 10.5), ext=(0.25, 0.25))
+arcade(X0, -ARM, CX - ARM, -ARM, 4, LOW + 1.7, HIGH - 1.15, HIGH - 0.55, d=0.25, p=0.18, ext=(0.25, 0.0))
+arcade(CX + ARM, -ARM, X1, -ARM, 6, LOW + 1.7, HIGH - 1.15, HIGH - 0.55, d=0.25, p=0.18, ext=(0.0, 0.25))
+arcade(CX - ARM, -ARM, CX - ARM, -HW, 3, LOW + 1.7, HIGH - 1.15, HIGH - 0.55, d=0.25, p=0.18, ext=(0.0, 0.25))
+# the east side: the corners' arcades beside the apse, the window in the gable over it
+arcade(X0, -ARM, X0, -HW, 1, 0.8, 7.4, LOW - 0.3, windows=(0,), win=(0.6, 2.2, 3.6), ext=(0.0, 0.45))
+arcade(X0, HW, X0, ARM, 1, 0.8, 7.4, LOW - 0.3, windows=(0,), win=(0.6, 2.2, 3.6), ext=(0.45, 0.0))
+for x, y, nx, ny in ((X0, 0.0, -1.0, 0.0), (CX, -HW, 0.0, -1.0)):
+    carved_window(x, y, HIGH + 0.25, 0.55, 1.4, nx, ny)
+apse(X0, 0.0, AR, AZ, 2.8, 3.0, 6.6, (0.45, 2.6))
+K.box('stone', CX - 3.6, -3.6, CX + 3.6, 3.6, HIGH, HIGH + 3.6)          # the drum's square foot among the roofs
+K.cornice('trim', ring4(CX - 3.6, -3.6, CX + 3.6, 3.6), HIGH + 3.6, out=0.45, h=0.5)
+drum(CX, 0.0, 3.35, 12, HIGH + 3.5, HIGH + 11.5, 3.6, (0.32, 2.6), 'dome')
+# the south porch: its door in three orders on its steps, an arch on its side, the cross in its gable
+PORCH = ring4(PX0, PY0, PX1, -HW)
+K.box('stone', PX0, PY0, PX1, -HW, -0.2, 7.0)
+plinth(PORCH)
+K.cornice('trim', PORCH, 7.0, out=0.6, h=0.5)
+tile_gable(PX0, PY0, PX1, -HW, 7.0, 2.3, False, 6, 0.5, 0.4)
+K.side_prism('trim', CX, PY0, 0.0, -1.0, 4.4, [(-0.1, -0.3), (1.7, -0.3), (1.7, 0.4), (-0.1, 0.4)])
+K.side_prism('trim', CX, PY0, 0.0, -1.0, 3.6, [(-0.1, 0.4), (1.1, 0.4), (1.1, 0.8), (-0.1, 0.8)])
+K.portal(CX, PY0, 0.8, 1.9, 3.3, 0.0, -1.0, orders=3, shape='round', frame='trim', inner='stone', door='door', step=0.38)
+arcade(PX0, -HW, PX0, PY0, 1, 0.8, 3.6, 6.7, d=0.4, p=0.4, windows=(0,), win=(0.45, 1.4, 1.7), ext=(0.0, 0.45))
+cross(CX, PY0, 7.25, 1.1, 0.0, -1.0)
+# the west narthex under its lean-to roof
+NAR = ring4(X1, -HW, NX1, HW)
 K.box('stone', X1, -HW, NX1, HW, -0.2, 8.0)
-K.cornice('trim', rect(X1, -HW, NX1, HW), 8.0, out=0.35, h=0.45)
-K.prism_y('tiles', -HW - 0.5, HW + 0.5, [(X1 - 0.3, 9.6), (NX1 + 0.6, 7.8), (NX1 + 0.6, 7.55), (X1 - 0.3, 9.35)])
-arcade(X1 + 0.2, -HW, NX1 - 0.2, -HW, 2, 1.0, 5.6)
+plinth(NAR)
+K.cornice('trim', NAR, 8.0, out=0.6, h=0.5)
+K.prism_y('tiles', -HW - 0.5, HW + 0.5, coursed_lean(NX1 + 0.6, 7.75, X1 - 0.3, 9.6, 6, 0.1, 0.28))
+arcade(X1, -HW, NX1, -HW, 2, 0.8, 5.0, 7.7, d=0.4, windows=(0, 1), win=(0.36, 1.8, 2.2), ext=(0.0, 0.45))
 
-# ------------------------------------------------------------------ St George's church, St Nicholas's church and the bell tower
-GX0, GX1, GY0, GY1 = 17.0, 25.0, 4.0, 10.0
+# ------------------------------------------------------------------ St George's church: its arcade, apse and drum
+GEO = ring4(GX0, GY0, GX1, GY1)
 K.box('stone', GX0, GY0, GX1, GY1, -0.2, 7.0)
-K.cornice('trim', rect(GX0, GY0, GX1, GY1), 7.0, out=0.35, h=0.45)
-gable_x(GX0, GX1, GY0, GY1, 7.0, 9.4)
-arcade(GX0 + 0.2, GY0, GX1 - 0.2, GY0, 4, 0.9, 4.8)
-K.apse(GX0, (GY0 + GY1) / 2, 2.2, 6.6, 1.5, 180.0, wall='stone', roof='tiles', trim='trim', recess='recess', sides=5, windows=(0.0,), window_w=0.4, window_h=1.6)
+plinth(GEO, 0.4)
+K.cornice('trim', GEO, 7.0, out=0.6, h=0.5)
+tile_gable(GX0, GY0, GX1, GY1, 7.0, 2.4, True, 6, 0.5, 0.4)
+arcade(GX0, GY0, GX1, GY0, 4, 0.8, 4.6, 6.7, d=0.4, windows=(1, 2), win=(0.36, 1.8, 2.0), ext=(0.4, 0.0))
+apse(GX0, (GY0 + GY1) / 2, 2.2, 5.8, 1.6, 1.8, 4.0, (0.26, 1.5), d=0.3)
+cross(GX0, (GY0 + GY1) / 2, 7.55, 0.8, -1.0, 0.0)
 K.box('stone', 19.4, 5.4, 22.6, 8.6, 8.2, 9.8)
-drum(21.0, 7.0, 1.6, 9.6, 13.4, 8, 1.9, 'george')
-NX, NY = -16.0, 11.0                                                                              # St Nicholas raised on its open arcade
-BASE = rect(NX - 3.0, NY - 3.0, NX + 3.0, NY + 3.0)
-K.box('stone', NX - 3.0, NY - 3.0, NX + 3.0, NY + 3.0, -0.2, 4.2)
+K.cornice('trim', ring4(19.4, 5.4, 22.6, 8.6), 9.8, out=0.35, h=0.4)
+drum(21.0, 7.0, 1.6, 8, 9.6, 13.4, 1.9, (0.2, 1.4), 'george')
+
+# ------------------------------------------------------------------ St Nicholas's church raised on its open arcade
+NB = ring4(NX - 3.0, NY - 3.0, NX + 3.0, NY + 3.0)
 for k in range(4):
-    (x0, y0), (x1, y1) = BASE[k], BASE[(k + 1) % 4]
-    K.row('dark', x0, y0, x1, y1, 2, 0.0, 2.0, 3.2, 'round', 0.4)
-K.cornice('trim', rect(NX - 3.0, NY - 3.0, NX + 3.0, NY + 3.0), 4.2, out=0.3, h=0.4)
+    open_arcade(*NB[k], *NB[(k + 1) % 4], 2, -0.2, 2.3, 4.2, 0.8, 0.5)
+K.box('stone', NX - 0.5, NY - 0.5, NX + 0.5, NY + 0.5, -0.2, 4.0)
+K.box('stone', NX - 2.3, NY - 2.3, NX + 2.3, NY + 2.3, 3.8, 4.2)
+K.cornice('trim', NB, 4.2, out=0.5, h=0.4)
 K.box('stone', NX - 2.0, NY - 2.0, NX + 2.0, NY + 2.0, 4.1, 8.0)
-gable_x(NX - 2.0, NX + 2.0, NY - 2.0, NY + 2.0, 8.0, 9.6)
-gable_y(NY - 2.0, NY + 2.0, NX - 2.0, NX + 2.0, 8.0, 9.6)
-K.opening('dark', NX, NY - 2.0, 5.6, 0.5, 1.4, 0.0, -1.0, 'round', 0.3)
+K.cornice('trim', ring4(NX - 2.0, NY - 2.0, NX + 2.0, NY + 2.0), 8.0, out=0.5, h=0.45)
+tile_gable(NX - 2.0, NY - 2.0, NX + 2.0, NY + 2.0, 8.0, 1.6, True, 4, 0.4, 0.35)
+tile_gable(NX - 2.0, NY - 2.0, NX + 2.0, NY + 2.0, 8.0, 1.6, False, 4, 0.4, 0.35)
+arcade(NX - 2.0, NY - 2.0, NX + 2.0, NY - 2.0, 3, 4.6, 6.5, 7.6, d=0.3, p=0.2, windows=(1,), win=(0.24, 1.2, 5.0), ext=(0.3, 0.0))
+arcade(NX - 2.0, NY + 2.0, NX - 2.0, NY - 2.0, 3, 4.6, 6.5, 7.6, d=0.3, p=0.2, windows=(1,), win=(0.24, 1.2, 5.0), ext=(0.0, 0.3))
 K.spire(NX, NY, 9.5, 0.05, 1.3, M['iron'], sides=4, finial='cross', finial_mat=M['iron'], name='nicholasCross')
-BX, BY = 14.0, -14.0                                                                              # the bell tower
-K.box('stone', BX - 2.2, BY - 2.2, BX + 2.2, BY + 2.2, -0.2, 9.0)
-K.cornice('trim', rect(BX - 2.2, BY - 2.2, BX + 2.2, BY + 2.2), 9.0, out=0.3, h=0.4)
-for x, y, nx, ny in ((BX, BY - 2.2, 0.0, -1.0), (BX - 2.2, BY, -1.0, 0.0), (BX + 2.2, BY, 1.0, 0.0), (BX, BY + 2.2, 0.0, 1.0)):
-    K.opening('dark', x, y, 0.0, 1.6, 2.8, nx, ny, 'round', 0.4)
-    K.opening('trim', x, y, 5.6, 2.0, 2.9, nx, ny, 'round', 0.3)
-    K.opening('dark', x, y, 5.75, 1.5, 2.6, nx, ny, 'round', 0.4)
-K.hip('tiles', BX - 2.2, BY - 2.2, BX + 2.2, BY + 2.2, 9.0, 3.0, over=0.4)
-K.spire(BX, BY, 11.9, 0.05, 1.2, M['iron'], sides=4, finial='cross', finial_mat=M['iron'], name='bellCross')
 
-# ------------------------------------------------------------------ the wall, the wooded slope, paths and people
-for x0, y0, x1, y1 in ((-12.0, -20.0, 8.0, -19.2), (20.0, -20.0, 23.0, -19.2)):
-    K.box('wall', x0, y0, x1, y1, -0.2, 2.4)
-    K.box('trim', x0 - 0.05, y0 - 0.1, x1 + 0.05, y1 + 0.1, 2.4, 2.6)
-slab('path', M['glPath'], [PL.xy(x, y) for x, y in ((8.0, -40.0), (20.0, -40.0), (20.0, -19.2), (8.0, -19.2))], G - 0.003, G, margin=0.005)
-slab('yard', M['glPath'], [PL.xy(x, y) for x, y in ((-3.0, -19.2), (17.0, -19.2), (17.0, -HW - 3.6), (-3.0, -HW - 3.6))], G - 0.003, G, margin=0.005)
-for x, y, h in ((-4.0, 20.0, 12.0), (8.0, 21.0, 11.0), (28.0, -4.0, 9.0), (-24.0, -2.0, 9.0), (30.0, 14.0, 10.0),
-                (16.0, 19.0, 10.0), (-26.0, -12.0, 8.0)):
-    if PL.r(x, y) + 3.0 < PL.reach - 0.3:
-        tree(f'tree{x:.0f}{y:.0f}', *PL.xy(x, y), h=h * S, r=3.2 * S, mat=rng.choice(('leaf', 'leafDark')))
-K.people([(rng.uniform(9.0, 19.0), rng.uniform(-30.0, -12.0)) for _ in range(7)] + [(rng.uniform(-2.0, 6.0), rng.uniform(-17.0, -11.0)) for _ in range(3)],
-         PL.people_scale(), seed=439)
+# ------------------------------------------------------------------ the bell tower over the gate: its passage, the belfry and its bells
+TB = ring4(BX - BH, BY - BH, BX + BH, BY + BH)
+for k in range(4):
+    open_arcade(*TB[k], *TB[(k + 1) % 4], 1, -0.2, 2.3, 4.3, 0.8, 0.7)
+    open_arcade(*TB[k], *TB[(k + 1) % 4], 2, 5.6, 7.2, 8.7, 0.5, 0.3)
+K.box('stone', BX - BH, BY - BH, BX + BH, BY + BH, 4.3, 5.6)
+K.string_course('trim', TB, 4.45, out=0.3, h=0.3)
+K.band('trim', TB, 5.35, 5.65, 0.35)
+K.box('stone', BX - BH, BY - BH, BX + BH, BY + BH, 8.7, 9.0)
+K.cornice('trim', TB, 9.0, out=0.5, h=0.45)
+TROOF = offset_outline(TB, 0.5)
+tent(TROOF, BX, BY, 8.95, 3.2, 7, TROOF)
+K.spire(BX, BY, 8.95 + 3.2 * 0.95 - 0.25, 0.2, 0.7, M['iron'], sides=8, finial='cross', finial_mat=M['iron'], name='bellCross')
+BELL = [(0.0, 0.0), (0.44, 0.0), (0.46, 0.06), (0.37, 0.22), (0.31, 0.45), (0.29, 0.68), (0.21, 0.8), (0.08, 0.85), (0.0, 0.86)]
+for x in (BX - 1.1, BX + 1.1):                                         # a bell hung in each south arch from a beam, a clapper in its mouth
+    K.box('beam', x - 0.85, BY - 2.04, x + 0.85, BY - 1.86, 7.08, 7.26)
+    lathe(nm('glBell'), ROLES['bronze'], [(1.1 * r * S, 1.1 * z * S) for r, z in BELL], PL.p(x, BY - 1.95, 6.14), segs=24, smooth=True)
+    K.blob('iron', x, BY - 1.95, 6.1, 0.1)
 
-K.build({'stone': M['glStone'], 'trim': M['glTrim'], 'recess': M['glRecess'], 'tiles': M['glTiles'], 'wall': M['glWall'], 'glass': M['window'],
-         'dark': M['shadow'], 'shade': M['shadow'], 'door': M['door'], 'iron': M['iron']})
+# ------------------------------------------------------------------ the precinct's wall of rubble stone and the gate's piers
+K.box('wall', -12.0, WY0, 8.0, WY1, -0.2, 2.4)
+K.prism_x('trim', -12.05, 8.05, [(WY0 - 0.12, 2.38), (WY1 + 0.12, 2.38), (WY1 + 0.12, 2.52), ((WY0 + WY1) / 2, 2.75), (WY0 - 0.12, 2.52)])
+for x in (8.6, 19.6):
+    K.box('stone', x - 0.6, WY0 - 0.2, x + 0.6, WY1 + 0.2, -0.2, 3.2)
+    K.box('trim', x - 0.75, WY0 - 0.35, x + 0.75, WY1 + 0.35, 3.2, 3.45)
+    K.hip('trim', x - 0.7, WY0 - 0.3, x + 0.7, WY1 + 0.3, 3.45, 0.55, over=0.0)
 
-R = Matrix.Rotation(math.radians(12.0), 4, 'Z')
-for ob in list(set(bpy.data.objects) - BEFORE):
+K.build(ROLES, 'gl')
+R = Matrix.Rotation(ROT, 4, 'Z')
+M_ = R @ Matrix.Translation(Vector((0.0, 0.0, FLOOR * S)))       # the monastery set on its floor and turned on its tile
+for ob in set(bpy.data.objects) - CB:
+    ob.matrix_world = M_ @ ob.matrix_world
+
+# ------------------------------------------------------------------ people on the path and in the yard, then the trees in groups, shrubs, grass
+P0 = set(bpy.data.objects)
+SPOTS = [(13.0, -24.5), (15.0, -22.0), (12.8, -21.0), (9.5, -17.5), (18.0, -17.5), (5.0, -13.0), (1.5, -14.5), (-1.5, -12.5), (8.0, -11.5),
+         (-6.0, -15.0)]
+K.people([(x, y, gz(x, y)) for x, y in SPOTS], PL.people_scale(), seed=439)
+for ob in set(bpy.data.objects) - P0:
     ob.matrix_world = R @ ob.matrix_world
+
+
+def avoid(x, y, r):
+    return not land.clear(x, y, r)
+
+
+for k, (x, y, r, cap) in enumerate(((-4.0, 20.0, 5.0, 7), (8.0, 21.0, 4.0, 5), (24.0, -4.0, 3.0, 3), (-21.0, 0.0, 3.5, 4), (16.0, 19.0, 4.0, 5),
+                                    (-19.0, -8.0, 3.0, 3))):
+    wood(land, (*to_tile(x, y), r * S), kind='broadleaf', size=0.11, density=1.4, cap=cap, seed=7 + 3 * k, edge=0.1, gaps=0.1, avoid=avoid)
+for k, (x, y, r) in enumerate(((-9.0, -15.0, 3.0), (2.0, -22.0, 2.5), (22.0, -12.0, 2.5), (-18.0, 4.0, 3.0))):    # shrubs in clumps
+    wood(land, (*to_tile(x, y), r * S), kind='broadleaf', size=0.045, density=1.6, cap=9, seed=41 + 5 * k, edge=0.2, gaps=0.1,
+         colours=('#4f7a34', '#5d8a3c', '#46702f'), avoid=avoid)
+grass_drifts(land, None, size=0.028, density=1.5, cap=600, seed=23, avoid=avoid)
+
 render('gelati')

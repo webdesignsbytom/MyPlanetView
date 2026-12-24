@@ -163,7 +163,8 @@ describe('The stamp art', () => {
     expect(container.querySelector('polygon')).not.toBeNull();
     const qatar = LOADING_STAMPS.find((s) => s.place === 'QATAR');
     rerender(<svg>{drawStamp(qatar, 'arc')}</svg>);
-    const [own, place] = container.querySelectorAll('text');
+    // The kept words (names and dates), drawn after the worn part (24 Dec 2026)
+    const [own, place] = container.querySelectorAll('[data-stamp-keep]');
     expect(own.textContent).toBe('قطر');
     expect(place.textContent).toBe('QATAR');
     expect(Number(own.getAttribute('y'))).toBeLessThan(Number(place.getAttribute('y')));

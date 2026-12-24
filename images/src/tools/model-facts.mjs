@@ -6,7 +6,7 @@
 //
 // Run from the repo root:   node images/src/tools/model-facts.mjs [--cache <dir>]
 //
-// For each model (images/src/models/<id>/model.json) the article is, first match wins:
+// For each model (its model.json, read as landmark-models.mjs reads it) the article is, first match wins:
 //   1. OVERRIDES below (an article picked by hand);
 //   2. the article named as the model is (redirects followed; never a disambiguation page);
 //   3. the article named as a part of its name is: the words in its brackets ("Ayutthaya (Wat
@@ -32,6 +32,7 @@ import { createHash } from 'node:crypto';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const modelsDir = resolve(root, 'images/src/models');
+const hqDir = resolve(root, 'images/src/models-hq');
 const outPath = resolve(root, 'client/src/utils/map/landmarkModelFacts.js');
 
 const args = process.argv.slice(2);
@@ -351,6 +352,21 @@ export function shortText(extract) {
   return text.length > TEXT_MAX + 200 ? `${text.slice(0, TEXT_MAX).replace(/\s+\S*$/, '')}…` : text;
 }
 
+// The text without an unfinished sentence at its end: shortText splits at every full stop before
+// a capital, so it can stop after an abbreviation ("dedicated to St.", "the only U.S.") or on a
+// line that leads into a list ("are: Cima Piccola … (\"little peak\")"). Eight models' cards ended
+// that way until audit 3 (23 Dec 2026). A sentence ends in . ! ? or …, then any closing quotes or
+// brackets; landmark-facts.mjs uses it too.
+const SENTENCE_END = /[.!?…]["'”’)\]]*$/;
+const ABBREVIATION = /\b(?:St|Ste|Mt|No|Nos|Dr|Mr|Mrs|Ft|Rev|Jr|Sr|vs|etc|c|ca|[A-Z])\.$/;
+const unfinished = (sentence) =>
+  !SENTENCE_END.test(sentence) || ABBREVIATION.test(sentence) || (sentence.match(/\(/g) || []).length !== (sentence.match(/\)/g) || []).length;
+export function wholeSentences(text) {
+  const sentences = text.split(/(?<=[.!?])\s+(?=[A-Z“"‘'(])/);
+  while (sentences.length && unfinished(sentences.at(-1))) sentences.pop();
+  return sentences.join(' ');
+}
+
 export function factsOf(entity) {
   const built = values(entity, 'P571').map(whenWords).find(Boolean) || values(entity, 'P1619').map(whenWords).find(Boolean) || null;
   const height = values(entity, 'P2048').map(metres).find(Boolean) || null;
@@ -363,11 +379,20 @@ export function factsOf(entity) {
 
 // ── The run ─────────────────────────────────────────────────────────────────────────────────
 
+// The models the site draws, as landmark-models.mjs finds them: a folder with its render in
+// images/src/models-hq/ (or, until the last are remade, an old one in images/src/models/; the rest
+// went to the user's models-old folder on 24 Dec 2026), its model.json beside the old render if
+// there is one, else beside the HQ render
 async function readModels() {
+  const rendered = async (dir) =>
+    existsSync(dir)
+      ? (await readdir(dir, { withFileTypes: true })).filter((entry) => entry.isDirectory() && existsSync(join(dir, entry.name, `${entry.name}-1024.png`))).map((entry) => entry.name)
+      : [];
+  const ids = [...new Set([...(await rendered(hqDir)), ...(await rendered(modelsDir))])];
   const models = [];
-  for (const entry of await readdir(modelsDir, { withFileTypes: true })) {
-    const file = join(modelsDir, entry.name, 'model.json');
-    if (entry.isDirectory() && existsSync(file)) models.push({ id: entry.name, ...JSON.parse(await readFile(file, 'utf8')) });
+  for (const id of ids) {
+    const file = existsSync(join(modelsDir, id, 'model.json')) ? join(modelsDir, id, 'model.json') : join(hqDir, id, 'model.json');
+    if (existsSync(file)) models.push({ id, ...JSON.parse(await readFile(file, 'utf8')) });
   }
   return models.sort((a, b) => a.id.localeCompare(b.id));
 }
@@ -424,7 +449,7 @@ async function main() {
   const report = [];
   for (const model of models) {
     const page = chosen.get(model.id);
-    const text = page && texts.get(page.title) ? shortText(texts.get(page.title)) : '';
+    const text = page && texts.get(page.title) ? wholeSentences(shortText(texts.get(page.title))) : '';
     if (!page || !text) {
       report.push(`NONE      ${model.id}  (${model.name})`);
       continue;

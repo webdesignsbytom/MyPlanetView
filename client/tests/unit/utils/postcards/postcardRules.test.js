@@ -86,6 +86,10 @@ describe('the server’s rules, copied', () => {
       { kind: 'COUNTRY', countryCode: 'FR', message: 'Hi!', toName: ' Gran\n', fromName: 'Sam' },
       { kind: 'LANDMARK', countryCode: 'FR', landmarkId, message: 'Hi', style: 'night' },
       { kind: 'PHOTO', countryCode: 'FR', pictureKey: 'k', message: 'Hi', style: 'airmail' },
+      // The ticket styles (24 Dec 2026)
+      { kind: 'COUNTRY', countryCode: 'FR', message: 'Hi', style: 'ticket-navy' },
+      { kind: 'COUNTRY', countryCode: 'FR', message: 'Hi', style: 'ticket-admit' },
+      { kind: 'COUNTRY', countryCode: 'FR', message: 'Hi', style: 'ticket' },
       { kind: 'PHOTO', countryCode: 'FR', message: 'Hi' },
       { kind: 'POSTER', countryCode: 'FR', message: 'Hi' },
       { kind: 'COUNTRY', countryCode: 'fr', message: 'Hi' },
@@ -146,7 +150,7 @@ describe('the words', () => {
     expect(sentOnWords('2026-11-26T22:30:00.000Z')).toBe('26 November 2026');
   });
 
-  it('offers the front’s photos in four tabs, a city’s and the wilderness’s free, and the four styles in order', () => {
+  it('offers the front’s photos in four tabs, a city’s and the wilderness’s free, and the seven styles in order', () => {
     expect(POSTCARD_PHOTO_TABS.map((t) => [t.value, t.label, t.free])).toEqual([
       ['c', 'City', true],
       ['w', 'Wilderness', true],

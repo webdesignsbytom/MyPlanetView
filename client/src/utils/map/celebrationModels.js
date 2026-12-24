@@ -19,10 +19,11 @@ export const modelById = (id) => (id ? BY_ID.get(id) || null : null);
 /**
  * A country's models (or a UK nation's), for its celebration: those its own map draws (never
  * one left off for overlapping a more famous one, `onMap: false`), the tallest first, then by
- * name; at most `max`. A place with no map of its own (a region, a pole) has none.
+ * name; at most `max`. A region, a pole or a country with no map of its own has the models
+ * that stand for it (`places`: Bali's Jatiluwih and Garuda Wisnu Kencana; 24 Dec 2026).
  */
 export function modelsForPlace(code, max = 3) {
-  return LANDMARK_MODELS.filter((model) => model.onMap !== false && model.maps.includes(code))
+  return LANDMARK_MODELS.filter((model) => model.onMap !== false && (model.maps.includes(code) || model.places?.includes(code)))
     .sort((a, b) => b.size - a.size || a.name.localeCompare(b.name))
     .slice(0, max);
 }

@@ -1,8 +1,8 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 // Icons
 import { FaPen } from 'react-icons/fa';
-import { FiArrowDown, FiArrowUp } from 'react-icons/fi';
 // Components
+import PlaneArrow from '@/components/common/PlaneArrow';
 import MapIconButton from '@/components/map/MapIconButton';
 import { Disc } from './PlanTripSteps';
 // Utils
@@ -87,12 +87,12 @@ function PlanTripRouteStop({ stop, index, count, onMove, onSave, onRemove }) {
           {/* An arrow only where the stop can go that way */}
           {index > 0 ? (
             <MapIconButton quiet small label={`Move ${label} up`} onClick={(e) => move(-1, e)} data-stop-move='up'>
-              <FiArrowUp aria-hidden='true' />
+              <PlaneArrow way='up' className='size-[1.1em]' />
             </MapIconButton>
           ) : null}
           {index < count - 1 ? (
             <MapIconButton quiet small label={`Move ${label} down`} onClick={(e) => move(1, e)} data-stop-move='down'>
-              <FiArrowDown aria-hidden='true' />
+              <PlaneArrow way='down' className='size-[1.1em]' />
             </MapIconButton>
           ) : null}
           {editing ? null : (

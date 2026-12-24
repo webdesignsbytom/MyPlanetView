@@ -85,8 +85,10 @@ const open = (props = {}) => {
   return { ...view, ...handlers };
 };
 const row = (container, id) => container.querySelector(`[data-bucket-item="${id}"]`);
-// A thing done's own button, which opens its card (an editor's row has its bin too)
-const openDone = (container, id) => fireEvent.click(within(row(container, id)).getByRole('button', { name: /^Done: / }));
+// A thing done's own button, which opens its card (an editor's row has its bin too). "Done: " is a
+// hidden span; jsdom 31 (rightly) calls a span inline and the tests' name library trims an inline
+// element's words, so it reads "Done:Kiss…" where a browser reads "Done: Kiss…": the space is optional
+const openDone = (container, id) => fireEvent.click(within(row(container, id)).getByRole('button', { name: /^Done: ?/ }));
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -206,7 +208,7 @@ describe('BucketListPanel', () => {
     const photo = row(container, 'bucket-eiffel').querySelector('[data-bucket-stub="done"] [data-bucket-done-photo] img');
     expect(photo.getAttribute('src')).toBe('/thumb.webp');
     expect(photo.closest('[data-bucket-done-photo]').className).not.toMatch(/border-/);
-    expect(within(row(container, 'bucket-eiffel')).getByRole('button', { name: /^Done: Kiss at the top of the Eiffel Tower/ })).toBeTruthy();
+    expect(within(row(container, 'bucket-eiffel')).getByRole('button', { name: /^Done: ?Kiss at the top of the Eiffel Tower/ })).toBeTruthy();
     // Each part headed with its count for the eye, its name alone for screen readers
     const todo = screen.getByRole('region', { name: 'Still to do' });
     expect(todo.querySelector('[data-bucket-part-heading]').textContent).toBe('Still to do· 2');

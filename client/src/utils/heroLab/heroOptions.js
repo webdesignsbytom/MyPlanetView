@@ -154,6 +154,59 @@ export const HERO_DESIGNS = Object.freeze([
     name: 'Photos between the words',
     about: 'The tag line huge, with travel photos set in between its words (“Picture [Fuji] your [Railay] travel.”), then the title, the swash, the words and the buttons smaller under it.',
   },
+  // 24 Dec 2026, the user's wish: "use the design from 17, the background map outline from 21, add
+  // more stamps around the images"
+  {
+    id: 'collage-atlas',
+    navy: true,
+    name: 'Blue collage over the faint world, stamped',
+    about: '17’s words beside the map and its photos on the navy, with 21’s faint world map behind the whole top and eight stamps round the photos: four postmarks and four city stamps (Tokyo, Kyoto, Cusco, Chiang Mai), each its own shape.',
+  },
+  // 24 Dec 2026, the user's wish: "copy that and make another one. try and write some stuff on
+  // tickets like this [the year in travel's slim tickets]. not the titles but little stuff. or have
+  // the buttons on them. then have the map going to the top of the page"
+  {
+    id: 'collage-tickets',
+    navy: true,
+    name: 'Blue collage, the little things on tickets',
+    about: '26 with its faint world map from the very top, under the bar, and the words under the title in pieces on three of the site’s slim navy tickets (Sort, Share, Free on their stubs).',
+  },
+  // 24 Dec 2026, the user's words: "make anoher one with these in their normal blue colour and then
+  // one with them in the cream /white colour" and "dont llike the red" (the burgundy stubs, gone)
+  {
+    id: 'collage-buttons',
+    navy: true,
+    name: 'Blue collage, the buttons on navy tickets',
+    about: '26 with its faint world map from the very top, under the bar, and each button on a slim ticket of its own in the site’s navy (Start, Tour on their stubs), a little line over it.',
+  },
+  {
+    id: 'collage-buttons-cream',
+    navy: true,
+    name: 'Blue collage, the buttons on cream tickets',
+    about: '28 with the tickets in the cream the site’s cards take in dark mode.',
+  },
+  // 24 Dec 2026, the user's words: "love 27 can i see with a dark outline around the map and one
+  // with a light but faded outline around the map"
+  {
+    id: 'collage-tickets-dark-edge',
+    navy: true,
+    name: '27, the faint map with a dark outline',
+    about: '27 with every country of the faint world map behind it edged in a dark navy line.',
+  },
+  {
+    id: 'collage-tickets-light-edge',
+    navy: true,
+    name: '27, the faint map with a light, faded outline',
+    about: '27 with every country of the faint world map behind it edged in a faded cream line.',
+  },
+  // 24 Dec 2026, the user's words: "love 31 but can we have the countries a little darker. the light
+  // outline makes it a bit too brigh. do a new one"
+  {
+    id: 'collage-tickets-dark-land',
+    navy: true,
+    name: '31, the countries a little darker',
+    about: '31 with the countries filled a shade darker than the navy, not lighter, under the same faded cream outline.',
+  },
 ]);
 
 // The navy the blue designs stand on, in light and dark mode alike (the hero lab's frame draws it,
@@ -171,7 +224,8 @@ export const HERO_WORDS = Object.freeze({
   title: `${homeHero.titleTop} ${homeHero.titleMain}`,
   under: homeHero.titleBottom,
   tagline: CompanyTagLine,
-  lede: `${homeHero.lede} Free to start, with nothing to install.`,
+  // The home page's words under its tag line until 24 Dec 2026 (its tickets since)
+  lede: 'Every photo sorted by country and trip, and shared privately with the people you choose. Free to start, with nothing to install.',
   cta: homeHero.cta,
   second: 'See how it works',
 });

@@ -16,6 +16,7 @@ import LinedKicker from '@/components/common/LinedKicker';
 import Postmark from '@/components/common/Postmark';
 import LoadingCountryStamp from '@/components/common/CountryStamp';
 import { cityStampsFor } from '@/utils/countries/cityStamps';
+import { guideStampPlaces } from '@/utils/countries/guideStampPlaces';
 import CountryPagePoster from './CountryPagePoster';
 // Styles: the deckle-edged prints
 import '@/styles/prints.css';
@@ -34,7 +35,7 @@ const TITLE_BANDS = 'text-[length:var(--title-xs)] sm:text-[length:var(--title-s
  * 2026, the user's wish); beside it from lg (under it before), the country's travel poster and its best-known landmark's
  * photo as deckle-edged prints, tilted apart, with a blue "Safe travels" postmark by them (21 Dec
  * 2026, the user's wish: "a travel stamp here") and two city stamps of the country, the map's loading
- * screen's kind (22 Dec 2026, the user's wish: "1 circle one and 2 city stamps"; CITY_STAMPS). No entry stamp or credit there (19 Dec 2026, the
+ * screen's kind (22 Dec 2026, the user's wish: "1 circle one and 2 city stamps"; guideStampPlaces). No entry stamp or credit there (19 Dec 2026, the
  * user's wish: the entry stamp moved to the room under the Overview heading, CountryStamp; the
  * photo is credited on the credits page, with every landmark's).
  *
@@ -101,34 +102,23 @@ function CountryPageHeader({ page }) {
   );
 }
 
-// The postmark's place, its wavy lines running off to the left of its ring (21 Dec 2026, the user's
-// wish): with the landmark's photo, in the room above it and left of the poster, its ring's foot on
-// the photo's top edge; with the poster alone, half on the poster's left edge, low down
-const POSTMARK_PLACE = {
-  withPhoto: 'left-[18%] top-[-4%] w-[36%] -rotate-[8deg]',
-  posterOnly: 'left-[4%] top-[54%] w-[36%] -rotate-[8deg]',
-};
-// The country's two city stamps (utils/countries/cityStamps.js; 22 Dec 2026, the user's wish: "the
-// country pages only have stamps for that country and custom ones … 1 circle one and 2 city
-// stamps", the circle the postmark): the first off the poster's foot onto the page, right of the
-// photo's foot, inside the box (past it, it ran out of the top), or with the poster alone over its
-// bottom right corner; the second on the photo's lower left corner, or with the poster alone over
-// its top right one. Each in its own ink and turn; half on the page, so in the cream ink in dark
-// mode (.stamp-cream-in-dark)
-const CITY_STAMPS = [
-  { ink: 'deep', rotate: 8, withPhoto: 'bottom-[-4%] right-0 w-[34%]', posterOnly: 'bottom-[2%] right-[8%] w-[34%]' },
-  { ink: 'orange', rotate: -10, withPhoto: 'bottom-[1%] left-0 w-[30%]', posterOnly: 'right-[6%] top-[2%] w-[30%]' },
-];
+// The postmark (21 Dec 2026, the user's wish: "a travel stamp here") and the country's two city
+// stamps (utils/countries/cityStamps.js; 22 Dec 2026, the user's wish: "the country pages only have
+// stamps for that country and custom ones … 1 circle one and 2 city stamps", the circle the
+// postmark), each in its own ink and turn, placed by one of a few arrangements the country's code
+// picks (utils/countries/guideStampPlaces.js; 23 Dec 2026, the user's wish: no pattern from page to
+// page). Half on the page, the city stamps take the cream ink in dark mode (.stamp-cream-in-dark),
+// and the postmarks' inks a lighter one, laid on (styles/prints.css)
 
 /**
  * The top's prints: the travel poster in front, high on the right, the landmark's photo behind it,
- * lower on the left, tilted apart, the postmark over them (POSTMARK_PLACE) and the country's two
- * city stamps (CITY_STAMPS), decorative. Without
+ * lower on the left, tilted apart, the postmark over them and the country's two city stamps
+ * (guideStampPlaces), decorative. Without
  * a photo, the poster alone in the middle.
  */
 function CountryHeroPrints({ code, name, featured }) {
   const photo = featured ? landmarkGuidePhoto(featured) : null;
-  const postmarkPlace = photo ? POSTMARK_PLACE.withPhoto : POSTMARK_PLACE.posterOnly;
+  const places = guideStampPlaces(code, Boolean(photo));
   const cityStamps = cityStampsFor(code);
   return (
     <div className='grid w-full max-w-xl justify-self-center lg:max-w-none' data-guide-prints=''>
@@ -161,15 +151,13 @@ function CountryHeroPrints({ code, name, featured }) {
             <CountryPagePoster code={code} name={name} className='block overflow-hidden' />
           </div>
         </div>
-        {/* Blue, as it's mostly on the page's ground: laid on in dark mode, where the other inks
-            would vanish on the leather (styles/prints.css) */}
         <Postmark
           id='guide-postmark'
           top='SAFE'
           bottom='TRAVELS'
-          waves='left'
+          waves={places.postmark.waves}
           aria-hidden='true'
-          className={`postmark-blue absolute block h-auto ${postmarkPlace}`}
+          className={`${places.postmark.ink} absolute block h-auto ${places.postmark.place}`}
           data-guide-postmark=''
         />
         {cityStamps.map((stamp, i) => (
@@ -177,9 +165,9 @@ function CountryHeroPrints({ code, name, featured }) {
             key={stamp.place}
             id={`guide-hero-stamp-${i}`}
             stamp={stamp}
-            ink={CITY_STAMPS[i].ink}
-            rotate={CITY_STAMPS[i].rotate}
-            className={`stamp-cream-in-dark absolute block h-auto ${photo ? CITY_STAMPS[i].withPhoto : CITY_STAMPS[i].posterOnly}`}
+            ink={places.stamps[i].ink}
+            rotate={places.stamps[i].rotate}
+            className={`stamp-cream-in-dark absolute block h-auto ${places.stamps[i].place}`}
             data-guide-hero-stamp={stamp.place}
           />
         ))}

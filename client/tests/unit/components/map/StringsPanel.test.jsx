@@ -105,15 +105,13 @@ describe('StringsPanel', () => {
     expect(heading.querySelector('[aria-hidden="true"]').textContent).toBe('·');
     const items = () => [...document.querySelectorAll('[data-strings-tab] [data-string-item]')].map((li) => li.getAttribute('data-string-item'));
     expect(items()).toEqual(['FR-JP', 'BR-PE']);
-    // "France → Japan", read as "France to Japan"
+    // "France", the plane arrow, "Japan" (24 Dec 2026, the user's wish), read as "France to Japan"
     const first = document.querySelector('[data-string-item="FR-JP"] span');
     const shown = first.cloneNode(true);
     shown.querySelector('.sr-only').remove();
-    expect(shown.textContent.replace(/\s+/g, ' ')).toBe('France → Japan');
-    const read = first.cloneNode(true);
-    read.querySelector('[aria-hidden="true"]').remove();
-    expect(read.textContent.replace(/\s+/g, ' ')).toBe('France to Japan');
-    expect(first.querySelector('[aria-hidden="true"]').textContent).toBe('→');
+    expect(shown.textContent.replace(/\s+/g, ' ')).toBe('France Japan');
+    expect(first.textContent.replace(/\s+/g, ' ')).toBe('France to Japan');
+    expect(first.querySelector('svg[data-plane-arrow="right"]').getAttribute('aria-hidden')).toBe('true');
     expect(first.querySelector('.sr-only').textContent).toBe('to');
     choose('PLANNED');
     expect(items()).toEqual(['IS-JP']);

@@ -20,7 +20,7 @@ describe('modelForLandmark', () => {
 
   it('finds every model’s landmark in the landmark data', () => {
     const items = new Set(LANDMARKS.map((landmark) => landmark.wikidataId));
-    const missing = LANDMARK_MODELS.filter((model) => !items.has(model.landmark)).map((model) => model.id);
+    const missing = LANDMARK_MODELS.filter((model) => model.landmark && !items.has(model.landmark)).map((model) => model.id);
     expect(missing).toEqual([]);
   });
 });
@@ -53,9 +53,12 @@ describe('modelsForPlace', () => {
     expect(modelsForPlace('FR', 10).map((model) => model.id)).not.toContain('versailles');
   });
 
-  it('gives a UK nation its own, and a place with no map of its own none', () => {
+  it('gives a UK nation its own, a region the models that stand for it, and an unknown place none', () => {
     expect(modelsForPlace('XE', 10).map((model) => model.id)).toContain('big-ben');
-    expect(modelsForPlace('XB')).toEqual([]);
-    expect(modelsForPlace('XN')).toEqual([]);
+    // Bali (24 Dec 2026): its map is Indonesia's, its models those whose `places` name it
+    const bali = modelsForPlace('XB', 10).map((model) => model.id);
+    expect(bali).toContain('bali-subak');
+    expect(bali.every((id) => LANDMARK_MODELS.find((model) => model.id === id).places.includes('XB'))).toBe(true);
+    expect(modelsForPlace('ZZ')).toEqual([]);
   });
 });

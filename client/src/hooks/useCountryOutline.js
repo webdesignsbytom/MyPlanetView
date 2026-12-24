@@ -10,7 +10,7 @@ const optionsFor = (pad) => (pad === undefined ? {} : { pad });
  * detailed outline (17 Dec 2026, the user's report: Bali was a jagged polygon), at once when
  * it's been fetched this visit (the celebration waits for it; the world map, zoomed in, has
  * fetched the places it showed), else the usual one until it's here. `fetch` false holds the
- * fetch back (a Wonders card off the screen), drawing the detailed outline only if it's here
+ * fetch back (a scrapbook page off the screen), drawing the detailed outline only if it's here
  * already. Null for a place with no shape.
  */
 export default function useCountryOutline(code, { pad, fetch = true } = {}) {

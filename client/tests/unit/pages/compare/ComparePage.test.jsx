@@ -3,12 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import ComparePage from '@/pages/compare/ComparePage';
 import { getMap, getMyMaps, openShareCode } from '@/api/travelApi';
-import { drawCompareMap } from '@/utils/compare/drawCompareMap';
+import { drawTicketCompare } from '@/utils/pictures/ticketPictures';
 import { COMPARE_PAGE_URL } from '@/utils/constants/routes';
 import { headings, here, onlyMain, renderPage, signedIn } from '../renderPage';
 
 vi.mock('@/api/travelApi', () => ({ getMap: vi.fn(), getMyMaps: vi.fn(), openShareCode: vi.fn() }));
-vi.mock('@/utils/compare/drawCompareMap', () => ({ drawCompareMap: vi.fn() }));
+vi.mock('@/utils/pictures/ticketPictures', () => ({ drawTicketCompare: vi.fn() }));
 
 const visit = (countryCode, status = 'VISITED') => ({ countryCode, status });
 const MAPS = [
@@ -31,7 +31,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   getMyMaps.mockResolvedValue({ maps: MAPS });
   getMap.mockImplementation((id) => (DETAIL[id] ? Promise.resolve({ map: DETAIL[id] }) : Promise.reject(notFound())));
-  drawCompareMap.mockResolvedValue(new Blob(['png']));
+  drawTicketCompare.mockResolvedValue(new Blob(['png']));
   URL.createObjectURL = vi.fn(() => 'blob:compare');
   URL.revokeObjectURL = vi.fn();
 });

@@ -4,6 +4,7 @@ import { FaMagic, FaMapPin, FaTrashAlt } from 'react-icons/fa';
 import HelpButton from './HelpButton';
 import MapActionButton from './MapActionButton';
 import MapIconButton from './MapIconButton';
+import PlaneArrow from '@/components/common/PlaneArrow';
 import PanelFoldSection from './PanelFoldSection';
 import VerifyFirstNote from './VerifyFirstNote';
 import StringColourFields from './design/StringColourFields';
@@ -185,7 +186,7 @@ function StringsTab({ kind, strings, shown, onShow, locked = false, colours = nu
             {strings.map((string) => (
               <li key={string.id} className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-1.5 text-sm' data-string-item={`${string.from}-${string.to}`}>
                 <span>
-                  {countryName(string.from)} <span aria-hidden='true'>→</span>
+                  {countryName(string.from)} <PlaneArrow className='inline align-middle' />
                   <span className='sr-only'>to</span> {countryName(string.to)}
                 </span>
                 {/* A small red delete button, as a moment's (15 Dec 2026, the user's wish) */}

@@ -8,6 +8,7 @@ import { FACT_FIELDS, formatDay } from '@/utils/countries/countryContent';
 // Components
 import AppAnchor from '@/components/common/AppAnchor';
 import GuideSection from './GuideSection';
+import NewTabHint from '@/components/common/NewTabHint';
 
 // The official travel advice linked under the facts, in this order
 const ADVICE_SOURCES = [
@@ -74,6 +75,7 @@ function CountryFacts({ name, facts, advice = null }) {
             From{' '}
             <AppAnchor href={`https://www.wikidata.org/wiki/${facts.wikidata}`} target='_blank' className='underline underline-offset-2 hover:opacity-80'>
               {name} on Wikidata
+              <NewTabHint />
             </AppAnchor>{' '}
             (free to reuse, CC0), queried on {formatDay(facts.queried)}. Rules and numbers change: check before you travel.
           </p>
@@ -85,6 +87,7 @@ function CountryFacts({ name, facts, advice = null }) {
                   {i ? ' and ' : ''}
                   <AppAnchor href={advice[key]} target='_blank' className='underline underline-offset-2 hover:opacity-80'>
                     {label}
+                    <NewTabHint />
                   </AppAnchor>
                 </React.Fragment>
               ))}

@@ -87,12 +87,37 @@ def brink(x, i):
     return y
 
 
+# The rock comes down inside the rim (23 Dec 2026, the user's rule: no cliff sheared off at the base's edge): each bed is
+# set back from the one under it round the town's sides and back, its edge ragged, so the cliff steps down to the grass
+# a little way in from the rim, which stays grass all round behind the gorge.
+RB0, STEP = 50.0, 0.33         # the lowest bed's edge (metres from the middle), the set-back per metre of height
+
+
+def bed_r(i, a):
+    """How far out bed i reaches at bearing a, in metres: less the higher it lies, ragged."""
+    return RB0 - STEP * BEDS[i] - 0.8 * (1.0 + 0.6 * math.sin(7.0 * a + 1.9 * i) + 0.4 * math.sin(17.0 * a + 0.7 * i))
+
+
+def bed_outline(poly, i, inset=0.0):
+    """A bed's outline (tile units) cut to its reach round the sides and back."""
+    top = RB0 - STEP * BEDS[i] - inset
+    out = []
+    for x, y in clip_to_plinth(poly, margin=PLINTH_R - top * S):
+        r = math.hypot(x, y)
+        if abs(r - top * S) < 1e-5:                      # on the cut circle: drawn in to the bed's ragged edge
+            k = (bed_r(i, math.atan2(y, x)) - inset) * S / r
+            x, y = x * k, y * k
+        out.append((x, y))
+    return out
+
+
 for i in range(len(BEDS) - 1):
     z0, z1 = BEDS[i] - 0.05, BEDS[i + 1]
     xs = [-80.0 + 1.5 * k for k in range(107)]
     poly = [(x * S, brink(x, i) * S) for x in xs] + [(xs[-1] * S, 3.0), (xs[0] * S, 3.0)]
-    slab(f'cliff{i}', M['cliff'], poly, G + z0 * S, G + z1 * S, margin=0.0015)
+    slab(f'cliff{i}', M['cliff'], bed_outline(poly, i), G + z0 * S, G + z1 * S, margin=0.0015, ground=False)
 TOPI = len(BEDS) - 2
+TOWN_R = RB0 - STEP * BEDS[TOPI] - 1.6 - 0.3 - 0.6    # the town's houses stay this far in (metres), on the clifftop
 
 
 def top_brink(x):
@@ -100,7 +125,8 @@ def top_brink(x):
 
 
 xs = [-80.0 + 1.5 * k for k in range(107)]
-slab('clifftop', M['street'], [(x * S, (top_brink(x) + 0.3) * S) for x in xs] + [(xs[-1] * S, 3.0), (xs[0] * S, 3.0)], G + ZT * S - 0.0005, G + (ZT + 0.2) * S, margin=0.0035)
+slab('clifftop', M['street'], bed_outline([(x * S, (top_brink(x) + 0.3) * S) for x in xs] + [(xs[-1] * S, 3.0), (xs[0] * S, 3.0)], TOPI, inset=0.3),
+     G + ZT * S - 0.0005, G + (ZT + 0.2) * S, margin=0.0035, ground=False)
 SCRUB = []                                                # scrub in the cracks and on the ledges
 for k in range(160):
     x = rng.uniform(-70.0, 70.0)
@@ -113,7 +139,7 @@ for k in range(160):
     y2 = brink(x, i + 1)
     if y2 - y < 0.8:
         continue
-    if math.hypot(x, y) * S > R_EDGE - 0.04:
+    if math.hypot(x, y) * S > R_EDGE - 0.04 or math.hypot(x, y + 0.5) > bed_r(i, math.atan2(y + 0.5, x)) - 1.0:
         continue
     c = P(x, y + 0.5, BEDS[i + 1])
     SCRUB.append(((c.x, c.y, c.z), rng.uniform(0.7, 1.4) * S, 0.7))
@@ -217,7 +243,7 @@ for gy in range(0, 6):
         else:
             y0 = HD + 2.5 + (gy - 1) * 9.6 + rng.uniform(-0.5, 0.5)
         y1 = y0 + rng.uniform(7.6, 8.8)
-        if max(math.hypot(xx, yy) for xx in (x0, x1) for yy in (y0, y1)) * S > R_EDGE - 0.03:
+        if max(math.hypot(xx, yy) for xx in (x0, x1) for yy in (y0, y1)) > TOWN_R:
             continue
         if any(x0 < b and a < x1 and y0 < d and c < y1 for a, b, c, d in TAKEN):
             continue

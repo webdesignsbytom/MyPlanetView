@@ -219,6 +219,9 @@ export function buildPassport(map, role) {
       passportColour: map.passportColour ?? null,
       passportLettering: map.passportLettering ?? null,
       canChooseCover: atLeast(role, 'CO_OWNER'),
+      // The scrapbook's book (24 Dec 2026; null: not chosen yet) and whether the caller may choose it
+      scrapbookDesign: map.scrapbookDesign ?? null,
+      canChooseScrapbook: atLeast(role, 'CO_OWNER'),
     },
     travellers,
     pages,

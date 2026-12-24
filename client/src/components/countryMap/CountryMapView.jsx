@@ -1,6 +1,5 @@
 import React, { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 // Icons
-import { FaArrowLeft } from 'react-icons/fa';
 import { FiList } from 'react-icons/fi';
 import { FaSuitcaseRolling } from 'react-icons/fa';
 // Hooks
@@ -10,6 +9,7 @@ import useMapChrome from '@/hooks/useMapChrome';
 import useLandmarks from '@/hooks/useLandmarks';
 import useLandmarkMarks from '@/hooks/useLandmarkMarks';
 // Components
+import PlaneArrow from '@/components/common/PlaneArrow';
 import MapZoomControls from '@/components/map/MapZoomControls';
 import MapRoundButton from '@/components/map/MapRoundButton';
 import MapPanel from '@/components/map/MapPanel';
@@ -522,7 +522,7 @@ function CountryMapView({
   ) : null;
   const backToWorld = (
     <button type='button' onClick={onClose} className={`${HEADER_BUTTON} ${STAMP_INK}`}>
-      <FaArrowLeft aria-hidden='true' className='self-center' />
+      <PlaneArrow way='left' className='self-center' />
       World map
     </button>
   );
