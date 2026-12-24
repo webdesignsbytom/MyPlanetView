@@ -16,7 +16,7 @@ import { pastelFill, pastelNumberFor } from '@/utils/map/visitStatus';
  * polygon; useCountryOutline), which `celebrate` in MapExperience fetches before the screen
  * opens. A place with no shape (a micro-state's dot, a pole) shows its poster, or the
  * placeholder card. Decorative: the screen names it. A country's celebration
- * (CountryLandingPicture), a place completed's (CountryCelebrationPicture) and a bucket list
+ * (CountryLandingPicture), a place completed's (CountryCompletePicture) and a bucket list
  * tick's (BucketCelebrationPicture) draw it. It pops up as it shows, but `still` (the landing
  * picture times it itself); `pale` draws it in the map's plain land colour, as it waits for the
  * plane to land before its own colour spreads over it (24 Dec 2026), marked

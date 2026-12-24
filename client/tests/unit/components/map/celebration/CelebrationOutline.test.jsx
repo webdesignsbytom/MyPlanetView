@@ -37,6 +37,16 @@ describe('CelebrationOutline', () => {
     expect(pale.querySelectorAll('path').length).toBeGreaterThan(0);
   });
 
+  // 24 Dec 2026: a place completed fills with gold to the top
+  it('draws a gold outline, marked apart, with no code for a map design to colour', () => {
+    const { container } = render(<CelebrationOutline code='FR' name='France' gold still />);
+    expect(container.querySelector('[data-celebration-outline]')).toBeNull();
+    const gold = container.querySelector('[data-celebration-outline-gold="FR"]');
+    expect(gold.querySelector('g').getAttribute('class')).toBe('fill-poster-gold-light stroke-atlas-gold');
+    expect(gold.querySelector('g').hasAttribute('data-code')).toBe(false);
+    expect(render(<CelebrationOutline code='XN' name='North Pole' gold still />).container.firstChild).toBeNull();
+  });
+
   it('draws no pale one for a place with no shape (its card shows once the plane lands)', () => {
     const { container } = render(<CelebrationOutline code='XN' name='North Pole' pale still />);
     expect(container.firstChild).toBeNull();

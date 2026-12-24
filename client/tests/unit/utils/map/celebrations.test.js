@@ -6,6 +6,7 @@ import {
   CELEBRATION_KICKERS,
   STAR_INKS,
   burstStars,
+  CELEBRATION_TIMING,
   CONFETTI_INKS,
   confettiPieces,
   celebratesStamp,
@@ -241,5 +242,24 @@ describe('confettiPieces', () => {
     // Some round, most strips
     expect(pieces.some((piece) => piece.round)).toBe(true);
     expect(pieces.filter((piece) => piece.round).length).toBeLessThan(pieces.length / 2);
+  });
+});
+
+// 24 Dec 2026: the landing for a country and a landmark, then "the last 3 ... we want the same basic style"
+describe('CELEBRATION_TIMING', () => {
+  it('times each celebration: its picture first, the rings with it, then the confetti and the stars, the stamp last', () => {
+    expect(Object.keys(CELEBRATION_TIMING).sort()).toEqual(['bucket', 'complete', 'country', 'landmark', 'oneShot']);
+    for (const timing of Object.values(CELEBRATION_TIMING)) {
+      expect(timing.rings).toBeLessThanOrEqual(timing.picture);
+      expect(timing.confetti).toBeGreaterThanOrEqual(timing.picture);
+      expect(timing.stars).toBeGreaterThan(timing.confetti);
+      expect(timing.stamp).toBeGreaterThan(timing.stars + 0.3);
+      // Short: everything in within three seconds
+      expect(timing.stamp).toBeLessThan(3);
+    }
+    // A landing waits for the plane (1.6 s); the plane-free ones are quicker
+    expect(CELEBRATION_TIMING.country).toEqual(CELEBRATION_TIMING.landmark);
+    expect(CELEBRATION_TIMING.oneShot.stamp).toBeLessThan(CELEBRATION_TIMING.country.stamp);
+    expect(Object.isFrozen(CELEBRATION_TIMING.bucket)).toBe(true);
   });
 });

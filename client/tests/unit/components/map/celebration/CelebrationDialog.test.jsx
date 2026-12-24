@@ -5,7 +5,7 @@ import CelebrationDialog from '@/components/map/celebration/CelebrationDialog';
 import { medalUrl } from '@/utils/achievements/medalArt';
 import { LandmarkMarksContext } from '@/hooks/useLandmarkMarks';
 import { SplitUkProvider } from '@/hooks/useSplitUk';
-import { burstStars } from '@/utils/map/celebrations';
+import { CELEBRATION_TIMING, burstStars } from '@/utils/map/celebrations';
 import { modelsForPlace } from '@/utils/map/celebrationModels';
 import { withProviders } from '../helpers';
 
@@ -480,7 +480,9 @@ describe('CelebrationDialog', () => {
       const medal = dialog.querySelector('[data-celebration-medal]');
       expect(medal.getAttribute('data-celebration-medal')).toBe('gold');
       expect(medal.getAttribute('aria-hidden')).toBe('true');
-      expect(medal.getAttribute('class')).toContain('motion-safe:animate-stamp-slam');
+      // Coming down last, after the gold has filled the country (24 Dec 2026)
+      expect(medal.getAttribute('class')).toContain('celebration-slam-late');
+      expect(medal.style.getPropertyValue('--slam-delay')).toBe('2.3s');
       // The site's gold medal on its ribbon (19 Dec 2026)
       expect(medal.querySelector('img[data-medal-art="gold"]').getAttribute('src')).toBe(medalUrl('gold', { ribbon: true }));
       // On the pass's stub, beside its words, with no passport stamp
@@ -717,16 +719,85 @@ describe('CelebrationDialog', () => {
       }
     });
 
-    it('is only for a country and a landmark: a place completed and a bucket list tick keep their own', () => {
-      for (const celebration of [{ kind: 'complete', code: 'FR', total: 3 }, { kind: 'bucket', itemId: 'b1', title: 'Ride a gondola in Venice', countryCode: 'IT', photoUrl: null, progress: null }]) {
+    // 24 Dec 2026, the user's wish: "the last 3. obviously they dont all need the plane landing,
+    // but we want the same basic style"
+    const seen = { kind: 'oneShot', itemKey: 'northern-lights', seenOn: '2023-02-14', datePrecision: 'DAY', countryCode: 'NO', photoUrl: 'https://photos.example/p1.webp' };
+    const ticked = (extra = {}) => ({ kind: 'bucket', itemId: 'b1', title: 'Ride a gondola in Venice', countryCode: 'IT', photoUrl: null, progress: null, ...extra });
+    const completed = { kind: 'complete', code: 'FR', total: 3 };
+
+    it('times every celebration the same way by its own clock: confetti, stars and rings as the picture arrives, the pass sliding in, the stamp last', () => {
+      const seeds = { country: 'FR', landmark: 'lm-eiffel', oneShot: 'northern-lights', bucket: 'b1', complete: 'complete-FR' };
+      for (const celebration of [visit, tick('lm-eiffel'), seen, ticked(), completed]) {
         const { dialog, unmount } = open(celebration);
-        expect(dialog.querySelector('[data-celebration-plane]')).toBeNull();
-        expect(dialog.parentElement.querySelector('[data-celebration-confetti]')).toBeNull();
-        expect(dialog.querySelector('[data-celebration-ticket]').className).not.toContain('celebration-pass-in');
-        // Their stars burst as they open
-        expect(Math.min(...starDelays(dialog))).toBeLessThan(300);
+        const timing = CELEBRATION_TIMING[celebration.kind];
+        expect(starDelays(dialog)).toEqual(burstStars(seeds[celebration.kind]).map((star) => star.delay + Math.round(timing.stars * 1000)));
+        const confetti = [...dialog.parentElement.querySelector('[data-celebration-confetti]').children];
+        expect(confetti).toHaveLength(90);
+        expect(Math.min(...confetti.map((piece) => parseInt(piece.style.getPropertyValue('--confetti-delay'), 10)))).toBeGreaterThanOrEqual(Math.round(timing.confetti * 1000));
+        expect(dialog.querySelector('[data-celebration-rings]').style.getPropertyValue('--ring-delay')).toBe(`${timing.rings}s`);
+        expect(dialog.querySelector('[data-celebration-ticket]').className).toContain('celebration-pass-in');
+        const stamp = dialog.querySelector('[data-celebration-stub] [aria-hidden="true"][style]');
+        expect(stamp.className).toContain('celebration-slam-late');
+        expect(stamp.style.getPropertyValue('--slam-delay')).toBe(`${timing.stamp}s`);
+        // The stamp after everything else has come in
+        expect(timing.stamp).toBeGreaterThan(timing.stars);
         unmount();
       }
+    });
+
+    it('opens a One Shot with the camera’s flash, its print dropping in and its photo developing, no plane', () => {
+      const { dialog } = open(seen);
+      const shot = dialog.querySelector('[data-celebration-shot]');
+      expect(shot.querySelector('[data-celebration-flash]').className).toContain('celebration-flash');
+      const print = shot.querySelector('[data-celebration-print]');
+      expect(print.className).toContain('celebration-print-drop');
+      expect(print.className).not.toContain('animate-model-pop');
+      expect(print.querySelector('img').className).toContain('celebration-develop');
+      expect(shot.querySelector('[data-celebration-rings]')).not.toBeNull();
+      expect(dialog.querySelector('[data-celebration-plane]')).toBeNull();
+      expect(dialog.querySelector('[data-celebration-one-shot-stamp]').className).toContain('celebration-slam-late');
+    });
+
+    it('opens a bucket list tick with its picture popping up part by part, then a gold tick drawn over it, no plane', () => {
+      const { dialog } = open(ticked({ countryCode: 'FR', landmarkId: 'lm-eiffel', photoUrl: 'https://photos.example/gondola.webp' }));
+      const ticking = dialog.querySelector('[data-celebration-ticking]');
+      expect(ticking.querySelector('[data-celebration-tick]').getAttribute('class')).toContain('celebration-tick');
+      expect([...ticking.querySelectorAll('[data-celebration-tick] path')].map((path) => path.getAttribute('class'))).toEqual([
+        'celebration-tick-draw stroke-atlas-deep',
+        'celebration-tick-draw stroke-poster-gold-light',
+      ]);
+      // The outline first, then the photo, then the model, none popping up on its own
+      const outline = ticking.querySelector('[data-celebration-outline="FR"]');
+      expect(outline.getAttribute('class')).not.toContain('animate-model-pop');
+      expect(outline.parentElement.className).toContain('celebration-pop-late [--pop-delay:0.2s]');
+      expect(ticking.querySelector('[data-celebration-print]').className).toContain('celebration-pop-late [--pop-delay:0.4s]');
+      expect(ticking.querySelector('[data-celebration-model="eiffel-tower"]').className).toContain('celebration-pop-late [--pop-delay:0.6s]');
+      expect(dialog.querySelector('[data-celebration-plane]')).toBeNull();
+      expect(dialog.querySelector('[data-celebration-bucket-stamp]').className).toContain('celebration-slam-late');
+    });
+
+    it('opens a place completed with its models popping up as it fills with gold to the top, its picture as tall as a country’s, no plane', () => {
+      const { dialog } = open(completed);
+      const picture = dialog.querySelector('[data-celebration-complete]');
+      // Its colour, and a gold one over it rising from its foot
+      expect(picture.querySelector('[data-celebration-outline="FR"]').getAttribute('class')).not.toContain('animate-model-pop');
+      const gold = picture.querySelector('[data-celebration-outline-gold="FR"]');
+      expect(gold.querySelector('g').getAttribute('class')).toBe('fill-poster-gold-light stroke-atlas-gold');
+      expect(gold.parentElement.className).toContain('celebration-gold-rise');
+      // The models in turn, from its 320px pictures, as big as a visit's
+      const models = [...picture.querySelectorAll('[data-celebration-models] > span')];
+      expect(models.map((span) => span.style.getPropertyValue('--pop-delay'))).toEqual(['0.25s', '0.45s', '0.65s'].slice(0, models.length));
+      expect(models.length).toBe(modelsForPlace('FR').length);
+      for (const img of picture.querySelectorAll('[data-celebration-model]')) expect(img.style.height).toMatch(/^calc\(var\(--celebration-model\) \* [\d.]+rem\)$/);
+      expect(dialog.querySelector('[data-celebration-picture]').className).toContain('lg:nophone:h-[26rem]');
+      expect(picture.querySelector('[data-celebration-rings]')).not.toBeNull();
+      expect(dialog.querySelector('[data-celebration-plane]')).toBeNull();
+    });
+
+    it('fills no gold for a place with no outline, its card popping up as it shows', () => {
+      const { dialog } = open({ kind: 'complete', code: 'XN', total: 1 });
+      expect(dialog.querySelector('[data-celebration-outline-gold]')).toBeNull();
+      expect(dialog.querySelector('[data-celebration-poster]').getAttribute('class')).toContain('motion-safe:animate-model-pop');
     });
   });
 });
