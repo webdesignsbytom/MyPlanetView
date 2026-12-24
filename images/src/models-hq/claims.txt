@@ -7,7 +7,6 @@ north-pole P2 (place)
 south-pole P2 (place)
 magnetic-north-pole P2 (place)
 magnetic-south-pole P2 (place)
-antarctica P2 (place)
 bali R3 (Bali)
 royal-tombs-of-joseon P1 (Q625330)
 STYLE sviyazhsk-assumption-monastery P1

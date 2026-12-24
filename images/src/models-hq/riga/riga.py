@@ -162,7 +162,7 @@ def frame_outline(w_out, h_out, s_out, w_in, h_in, s_in):
     return [outer[1]] + outer[2:] + [outer[0], inner[0]] + list(reversed(inner[2:])) + [inner[1]]
 
 
-def win(x, y, nx, ny, z, w, h, shape='rect', frame='trim', pane='glass', band=0.28, proud=0.3, sill=True, hood=None, bars=True):
+def win(x, y, nx, ny, z, w, h, shape='rect', frame='trim', pane='glass', band=0.17, proud=0.3, sill=True, hood=None, bars=True):
     """A window set back in its surround: the surround standing proud, the pane behind it with its glazing
     bars, a sill, and a hood: None, 'cornice' or 'pediment'."""
     K.relief(frame, x, y, nx, ny, 0.0, proud, [(u, z + v) for u, v in frame_outline(w + 2 * band, h + band, shape, w, h, shape)])
@@ -171,7 +171,7 @@ def win(x, y, nx, ny, z, w, h, shape='rect', frame='trim', pane='glass', band=0.
         K.relief(frame, x, y, nx, ny, 0.0, 0.12, rect(-0.05, z, 0.05, z + h - (w / 2 if shape == 'round' else 0.0)))
         if shape == 'rect':
             K.relief(frame, x, y, nx, ny, 0.0, 0.12, rect(-w / 2, z + h * 0.64, w / 2, z + h * 0.64 + 0.1))
-    hw = w / 2 + band + 0.14
+    hw = w / 2 + band + 0.06
     if sill:
         K.relief(frame, x, y, nx, ny, 0.0, proud + 0.14, rect(-hw, z - 0.26, hw, z - 0.02))
     top = z + h + band + 0.03
@@ -383,7 +383,7 @@ def townhouse(x, y, nx, ny, w, depth, floors, wall, kind, rise, ground='shop', p
         portal(*at(x, y, nx, ny, 0.0), nx, ny, 0.35, 1.3, 2.7)
         for s in (-1, 1):
             if hw > 2.6:
-                win(*at(x, y, nx, ny, s * (hw - 1.25)), nx, ny, 1.2, 1.1, 2.0, 'rect', hood='cornice')
+                win(*at(x, y, nx, ny, s * (hw - 1.25)), nx, ny, 1.2, 0.95, 2.0, 'rect', hood='cornice', band=0.15)
     for s in (-1, 1):
         quoins(x, y, nx, ny, s * hw, gh, H - 0.7)
     cornice('trim', x, y, nx, ny, -hw, hw, gh + 0.35, out=0.35, h=0.4)
@@ -393,7 +393,7 @@ def townhouse(x, y, nx, ny, w, depth, floors, wall, kind, rise, ground='shop', p
         z = gh + 3.4 * (f - 1) + 0.95
         for i in range(n):
             u = -hw + 0.6 + (w - 1.2) * (i + 0.5) / n
-            win(*at(x, y, nx, ny, u), nx, ny, z, 1.05, 1.75, 'rect', hood=hoods.get(f), band=0.2)
+            win(*at(x, y, nx, ny, u), nx, ny, z, 0.9, 1.75, 'rect', hood=hoods.get(f), band=0.15)
         if 1 < f:
             slab('trim', x, y, nx, ny, 0.0, 0.16, -hw, z - 0.72, hw, z - 0.52)
     cornice('trim', x, y, nx, ny, -hw, hw, H, out=0.55, h=0.7)
@@ -404,7 +404,7 @@ def townhouse(x, y, nx, ny, w, depth, floors, wall, kind, rise, ground='shop', p
             z = gh + 3.4 * (f - 1) + 0.95
             for v in (-depth * 0.3, -depth * 0.7):
                 px, py = at(x, y, nx, ny, s * hw, v)
-                win(px, py, sx, sy, z, 0.95, 1.7, 'rect', hood=None)
+                win(px, py, sx, sy, z, 0.85, 1.7, 'rect', band=0.15)
     if kind == 'eaves':
         K.side_prism(roof, x, y, nx, ny, w + 0.3, coursed_profile(0.6, -depth - 0.4, H - 0.3, -depth / 2, H + 0.5 * depth, max(6, int(depth / 0.9)), 0.17))
         slope = (0.5 * depth + 0.3) / (0.6 + depth / 2)
@@ -452,9 +452,9 @@ for u in (-4.2, -1.4, 1.4, 4.2):                                         # the p
         bslab('trim', 0.0, 0.34, u - 0.29, z1 - 0.3, u + 0.29, z1)
 for u in BAYS:
     if u:
-        win(*B(u), 0.0, -1.0, 1.3, 1.3, 2.7, 'rect', band=0.2)
-    win(*B(u), 0.0, -1.0, H1 + 0.95, 1.3, 2.4, 'rect', hood='pediment', band=0.2)
-    win(*B(u), 0.0, -1.0, H2 + 0.75, 1.15, 2.45, 'rect', hood='cornice', band=0.2)
+        win(*B(u), 0.0, -1.0, 1.3, 1.05, 2.7, 'rect', band=0.16)
+    win(*B(u), 0.0, -1.0, H1 + 0.95, 1.05, 2.4, 'rect', hood='pediment', band=0.16)
+    win(*B(u), 0.0, -1.0, H2 + 0.75, 1.0, 2.45, 'rect', hood='cornice', band=0.16)
 # the portal: columns on pedestals, the entablature, a broken pediment with a gilded cartouche, steps
 K.relief('trim', BX, BY, 0.0, -1.0, 0.0, 0.36, [(u, 0.5 + v) for u, v in frame_outline(2.5, 3.45, 'round', 1.7, 3.1, 'round')])
 K.relief('trim', BX, BY, 0.0, -1.0, 0.0, 0.5, rect(-0.22, 3.45, 0.22, 4.0))
@@ -494,8 +494,8 @@ def statue(folder, cut, turn, height, mat, x, y, z):
 
 
 for k, u in enumerate((-4.2, -1.4, 1.4, 4.2)):
-    K.relief('trim', BX, BY, 0.0, -1.0, 0.0, 0.5, [(u + a, H2 + 0.45 + b) for a, b in frame_outline(0.95, 3.05, 'round', 0.66, 2.85, 'round')])
-    K.relief('rgShell', BX, BY, 0.0, -1.0, 0.0, 0.26, [(u + a, H2 + 0.45 + b) for a, b in window_outline(0.66, 2.85, 'round')])
+    K.relief('trim', BX, BY, 0.0, -1.0, 0.0, 0.5, [(u + a, H2 + 0.45 + b) for a, b in frame_outline(0.82, 3.0, 'round', 0.58, 2.85, 'round')])
+    K.relief('rgShell', BX, BY, 0.0, -1.0, 0.0, 0.26, [(u + a, H2 + 0.45 + b) for a, b in window_outline(0.58, 2.85, 'round')])
     bslab('trim', 0.0, 0.75, u - 0.36, H2 + 0.3, u + 0.36, H2 + 0.6)
     sx, sy = B(u, 0.52)
     statue(('nepomuk', 'st-cyril')[k % 2], 0.2, (0.0, 180.0)[k % 2], 2.25, M['bronze'], sx, sy, H2 + 0.6)
@@ -578,10 +578,10 @@ cornice('trim', SXC, SY, 0.0, -1.0, -3.25, 3.25, 4.95, out=0.4, h=0.45)
 cornice('trim', SXC, SY, 0.0, -1.0, -3.25, 3.25, SH, out=0.6, h=0.75)
 portal(*sw_(0.0), 0.0, -1.0, 0.45, 1.4, 2.9, steps=3)
 for s in (-1, 1):
-    win(*sw_(s * 2.0), 0.0, -1.0, 1.3, 1.05, 2.2, 'rect', hood='cornice')
+    win(*sw_(s * 2.0), 0.0, -1.0, 1.3, 0.95, 2.2, 'rect', hood='cornice', band=0.15)
 for f, z in enumerate((5.6, 8.95, 12.1)):
     for u in (-2.0, 0.0, 2.0):
-        win(*sw_(u), 0.0, -1.0, z, 1.05, 1.95 if f < 2 else 1.6, 'rect', hood=('pediment', 'cornice', None)[f])
+        win(*sw_(u), 0.0, -1.0, z, 0.95, 1.95 if f < 2 else 1.6, 'rect', hood=('pediment', 'cornice', None)[f], band=0.15)
     slab('trim', SXC, SY, 0.0, -1.0, 0.0, 0.16, -3.25, z - 0.72, 3.25, z - 0.52)
 ridge = gable('baroque', SXC, SY, 0.0, -1.0, 3.25, SH, 8.2, 'rgFschwab', 'rgRoof')
 roof_behind('rgRoof', SXC, SY, 0.0, -1.0, 3.25, SH, ridge, 11.0)

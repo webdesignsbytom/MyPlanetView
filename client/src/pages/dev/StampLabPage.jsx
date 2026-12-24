@@ -138,10 +138,10 @@ const SECTIONS = [
 const goToSection = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 // The worn prints' look (24 Dec 2026, the user's wish: "a copy of these stamps but making them look a
-// little worn with little bits missing like a real stamp"): the ink only taken away, never a colour
-// added, in three layers of noise multiplied together: a fine grain of pin-prick gaps, a few
-// larger patches where the rubber missed the paper, and the ink a little uneven across the print.
-// Each print its own seed, so no two wear alike
+// little worn with little bits missing like a real stamp"; then "lots of pin holes that dont make
+// sense being there", with real stamps to go by): the wear is on the edges, not inside. Each
+// outline and letter is ragged, as a rubber stamp prints, and the ink keeps only a faint texture,
+// with no holes; never a colour added. Each print its own seed, so no two wear alike
 const WORN_SEEDS = [3, 11, 19, 27, 35, 43, 51];
 const wornId = (i) => `stamp-worn-${WORN_SEEDS[i % WORN_SEEDS.length]}`;
 
@@ -151,18 +151,14 @@ function WornInkFilters() {
       <defs>
         {WORN_SEEDS.map((seed) => (
           <filter key={seed} id={`stamp-worn-${seed}`} x='-5%' y='-5%' width='110%' height='110%' colorInterpolationFilters='sRGB'>
-            {/* Pin-prick gaps: the noise's low spots, cut out */}
-            <feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' seed={seed} result='grain' />
-            <feColorMatrix in='grain' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  30 0 0 0 -7.5' result='grainMask' />
-            {/* Larger patches the rubber missed */}
-            <feTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='3' seed={seed + 100} result='patches' />
-            <feColorMatrix in='patches' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  24 0 0 0 -5.3' result='patchMask' />
-            {/* Uneven ink, lighter here and there */}
-            <feTurbulence type='fractalNoise' baseFrequency='0.12' numOctaves='2' seed={seed + 200} result='ink' />
-            <feColorMatrix in='ink' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.8 0 0 0 0.2' result='inkMask' />
-            <feComposite in='grainMask' in2='patchMask' operator='in' result='gaps' />
-            <feComposite in='gaps' in2='inkMask' operator='in' result='wear' />
-            <feComposite in='SourceGraphic' in2='wear' operator='in' />
+            {/* Ragged edges: every outline and letter nudged a pixel or two by fine noise, so its
+                edge is chewed as a rubber stamp's print is, the ink inside it left whole */}
+            <feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' seed={seed} result='rough' />
+            <feDisplacementMap in='SourceGraphic' in2='rough' scale='2.4' xChannelSelector='R' yChannelSelector='G' result='ragged' />
+            {/* A faint texture in the ink: never a hole, at most a little lighter */}
+            <feTurbulence type='fractalNoise' baseFrequency='0.35' numOctaves='2' seed={seed + 100} result='grain' />
+            <feColorMatrix in='grain' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0.55' result='inkMask' />
+            <feComposite in='ragged' in2='inkMask' operator='in' />
           </filter>
         ))}
       </defs>
@@ -285,7 +281,7 @@ function StampLabPage() {
             })}
           </Section>
 
-          <Section id='one-of-each-worn' title='One of each, worn' note='The same stamps printed worn, as a real rubber stamp is: pin-prick gaps, a few patches the stamp missed and uneven ink.'>
+          <Section id='one-of-each-worn' title='One of each, worn' note='The same stamps printed worn, as a real rubber stamp is: ragged, chewed edges and a faint texture in the ink.'>
             {SECTIONS.map((section, i) => {
               const sample = ONE_OF_EACH[section.id];
               return (

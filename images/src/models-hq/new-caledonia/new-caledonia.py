@@ -19,7 +19,7 @@ from mathutils import noise as mnoise
 setup(base=False)
 BEFORE = set(bpy.data.objects)
 rng = random.Random(1998)
-PL = Plan(0.019, origin=(0.0, -2.0))
+PL = Plan(0.019, origin=(0.0, 2.0))
 S = PL.S
 LAND = 2.5 * S
 
@@ -84,7 +84,7 @@ def case_centre(X, R):
 
 
 def shore(X):
-    return -35.0 + X * X / 420.0 + 3.0 * math.sin(X / 28.0 + 0.6) + 1.5 * math.sin(X / 9.0)
+    return -31.0 + X * X / 420.0 + 3.0 * math.sin(X / 28.0 + 0.6) + 1.5 * math.sin(X / 9.0)
 
 
 def sea_d(X, Y):
@@ -184,7 +184,7 @@ def case(k, X, Hc, R):
         top = Hc * (0.5 + 0.5 * math.cos((a - phi) * 0.78)) * rng.uniform(0.97, 1.03)
         tops.append(top)
         zs = [0.0, 0.2, 0.4, 0.6, 0.75, 0.86, 0.94, 1.0]
-        sweep('rib', [at(a, rad(f * top) - 0.14 * R * f ** 5, f * top) for f in zs], 0.22, 0.42, sides=4, up=(math.cos(a), math.sin(a), 0.0))
+        sweep('rib', [at(a, rad(f * top) - 0.1 * R * f ** 5, f * top) for f in zs], 0.22, 0.42, sides=4, up=(math.cos(a), math.sin(a), 0.0))
     nsl = 18
     for i in range(nsl):                                             # the slats: close at the foot, opening out above, stopping short of the tips
         z = 1.0 + (0.7 * Hc - 1.0) * (i / (nsl - 1)) ** 1.3

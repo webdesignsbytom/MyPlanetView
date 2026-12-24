@@ -237,7 +237,7 @@ class Pools:
     def __init__(self, land):
         self.i_w = land.mat(material('npMelt', '#3fa9c9', 0.05, vary='#56bfd8', vary_scale=6.0, bump=0.03, bump_scale=40.0, coat=0.6))
         self.i_s = land.mat(material('npSlush', '#bfe0ec', 0.5, vary='#cde8f1', vary_scale=30.0, bump=0.1, bump_scale=200.0, sss=0.1))
-        self.i_b = land.mat(material('npRidge', '#dbe9f2', 0.55, vary='#cfe2ee', vary_scale=40.0, bump=0.2, bump_scale=160.0, sss=0.1))
+        self.i_b = land.mat(material('npRidge', '#cfe2ee', 0.55, vary='#cfe2ee', vary_scale=40.0, bump=0.2, bump_scale=160.0, sss=0.1))
 
     def shape(self, x, y, z):
         return z
@@ -262,7 +262,7 @@ class Pools:
 land = Land(base=snow, grass=('#eef3f9', '#e7eef6'), earth='#eef3f9', cut='#e7eef6')
 land.add(Pools(land))
 land.build()
-ice_blocks('ridgeIce', [r[0] for r in RIDGES], land, 41, keep=lambda x, y: pool_e(x, y) < 1.4)
+ice_blocks('ridgeIce', [r[0] for r in RIDGES], land, 41, size=(0.035, 0.085), step=0.026, keep=lambda x, y: pool_e(x, y) < 1.4)
 
 # ------------------------------------------------------------------ the pole and its sign
 Z0 = G + land.z(PX, PY) - 0.04
