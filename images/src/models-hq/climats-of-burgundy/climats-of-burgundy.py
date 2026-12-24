@@ -23,7 +23,7 @@ from mathutils import noise
 setup(base=False)
 
 OX, OY = 6.0, 9.0                                                      # the château's middle, put in the tile's
-PL = Plan(0.034, (OX, OY))
+PL = Plan(0.036, (OX, OY))
 S = PL.S
 K = Kit(PL)
 RIN = (PLINTH_R - 0.01) / S
@@ -67,7 +67,7 @@ def inside(poly, px, py):
 
 # ------------------------------------------------------------------ materials
 M['cvStone'] = cavity(material('cvStone', '#d8c8a3', 0.88, vary='#c6b48e', vary_scale=1.0 / (1.5 * S), bump=0.35, bump_scale=1.0 / (0.12 * S)), 0.03, 0.7)
-M['cvTrim'] = cavity(material('cvTrim', '#e7dcc0', 0.8, vary='#dccfb1', vary_scale=1.0 / (1.0 * S), bump=0.15, bump_scale=1.0 / (0.05 * S)), 0.02, 0.8)
+M['cvTrim'] = cavity(material('cvTrim', '#e7dcc0', 0.8, vary='#dccfb1', vary_scale=1.0 / S, bump=0.15, bump_scale=1.0 / (0.05 * S)), 0.02, 0.8)
 M['cvOld'] = cavity(material('cvOld', '#cdbd99', 0.9, vary='#b9a883', vary_scale=1.0 / (0.9 * S), bump=0.45, bump_scale=1.0 / (0.15 * S)), 0.03, 0.65)
 M['cvRoofA'] = material('cvRoofA', '#5f4b41', 0.75, vary='#4d3d35', vary_scale=1.0 / (0.7 * S), bump=0.3, bump_scale=1.0 / (0.15 * S))
 M['cvRoofB'] = material('cvRoofB', '#8d5b43', 0.75, vary='#744936', vary_scale=1.0 / (0.6 * S), bump=0.3, bump_scale=1.0 / (0.15 * S))
@@ -92,7 +92,7 @@ CUVERIE = (12.0, 10.0, 30.0, 26.0)
 WEST = (-14.0, 6.0, -4.0, 26.0)
 NORTH = (-4.0, 18.0, 12.0, 26.0)
 BUILDINGS = [LOGIS, TOWER, CELLIER, CUVERIE, WEST, NORTH]
-ENCL = [(-25.0, -10.0), (37.0, -10.0), (39.0, -6.0), (38.0, 22.0), (32.0, 30.0), (-16.0, 31.0), (-23.0, 26.0), (-28.0, 4.0), (-28.0, -6.0)]
+ENCL = [(-24.0, -9.5), (36.0, -9.5), (37.5, -6.0), (36.5, 20.0), (31.0, 28.5), (-15.0, 29.5), (-21.0, 25.0), (-25.5, 4.0), (-25.5, -6.0)]
 GATE = (-2.5, 2.5)                                                     # the gateway in the front wall
 TRACKS_X = (-24.0, 21.0)                                               # grass tracks between the parcels, along the rows
 TRACK_Y = -24.0                                                        # and the one across them
@@ -105,7 +105,7 @@ def encl_d(x, y):
 
 
 def on_drive(x, y, grow=0.0):
-    return abs(x) < 2.6 + grow and y < -9.0
+    return abs(x) < 2.6 + grow and y < -8.5
 
 
 def on_track(x, y, grow=0.0):
@@ -170,23 +170,25 @@ def lancet(x, y, z, w, h, nx, ny):
     K.relief('trim', x, y, nx, ny, -0.15, 0.3, [(u, z + v) for u, v in Kit.arch_band(w + 0.45, h + 0.3, w, h, 'pointed')])
 
 
-def quoins(x, y, nx, ny, z0, z1, side):
-    """Long and short dressed stones up a corner, on the face whose normal is (nx, ny); side +1 or -1
-    says which way along the face the corner lies."""
-    z, k = z0, 0
+def quoins(x, y, nx, ny, z0, z1, s, phase):
+    """Long and short dressed stones up a corner at (x, y), on the face whose normal is (nx, ny), running
+    s (+1 or -1) along the face from the corner; phase alternates them with the other face's."""
+    z, k = z0, phase
     while z < z1 - 0.2:
-        ln = 0.9 if k % 2 == 0 else 0.5
-        u0 = side * 0.0
-        K.relief('trim', x, y, nx, ny, -0.1, 0.08, [(u0, z), (u0 - side * ln, z), (u0 - side * ln, z + 0.48), (u0, z + 0.48)])
+        ln = s * (0.9 if k % 2 == 0 else 0.5)
+        K.relief('trim', x, y, nx, ny, -0.1, 0.08, [(0.0, z), (ln, z), (ln, z + 0.48), (0.0, z + 0.48)])
         z += 0.55
         k += 1
 
 
 def corners(box, z0, z1):
     x0, y0, x1, y1 = box
-    for (cx, cy) in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
-        quoins(cx, cy, 0.0, -1.0 if cy == y0 else 1.0, z0, z1, -1 if cx == x0 else 1)
-        quoins(cx, cy, -1.0 if cx == x0 else 1.0, 0.0, z0, z1, 1 if cy == y0 else -1)
+    for cx, cy in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+        dx, dy = (1.0 if cx == x0 else -1.0), (1.0 if cy == y0 else -1.0)
+        ny = -dy
+        quoins(cx, cy, 0.0, ny, z0, z1, int(dx * -ny), 0)
+        nx = -dx
+        quoins(cx, cy, nx, 0.0, z0, z1, int(dy * nx), 1)
 
 
 def coursed_hip(role, box, z, rise, over=0.5, courses=12, lip=0.12, ridge='ridge'):
@@ -323,8 +325,8 @@ for x in (GATE[0] - 0.6, GATE[1] + 0.6):
     K.box('trim', x - 0.75, ENCL[0][1] - 0.85, x + 0.75, ENCL[0][1] + 0.65, 3.0, 3.3)
     K.blob('trim', x, ENCL[0][1] - 0.1, 3.75, 0.45)
 CRX, CRY = -6.0, -13.5
-for i, (w, z) in enumerate(((2.6, 0.35), (1.9, 0.7), (1.2, 1.05))):
-    K.box('cope', CRX - w / 2, CRY - w / 2, CRX + w / 2, CRY + w / 2, -0.3 + 0.35 * i - 0.05 * (i > 0), z)
+for w, z in ((2.6, 0.35), (1.9, 0.7), (1.2, 1.05)):
+    K.box('cope', CRX - w / 2, CRY - w / 2, CRX + w / 2, CRY + w / 2, -0.3, z)
 K.box('trim', CRX - 0.2, CRY - 0.2, CRX + 0.2, CRY + 0.2, 1.0, 4.4)
 K.box('trim', CRX - 0.75, CRY - 0.16, CRX + 0.75, CRY + 0.16, 3.4, 3.75)
 
@@ -338,7 +340,8 @@ for k in range(int(2 * RIN / ROW) + 1):
     run = []
     y = OY - RIN
     while y < OY + RIN:
-        ok = (math.hypot(x - OX, y - OY) < RIN - 4.0 and encl_d(x, y) > 2.6 and abs(y - TRACK_Y) > 2.0 and not on_drive(x, y, 1.0))
+        ok = (math.hypot(x - OX, y - OY) < RIN - 4.0 and encl_d(x, y) > 2.6 and abs(y - TRACK_Y) > 2.0 and not on_drive(x, y, 1.0)
+              and y < 34.0 + 3.0 * nz(x * 0.1, 0.0, 5.0))
         if ok:
             run.append(y)
         if run and (not ok or y + 0.7 >= OY + RIN):
@@ -365,7 +368,7 @@ def in_tile(fn):
     return lambda x, y: fn(x / S + OX, y / S + OY)
 
 
-for k, (cx, cy, r) in enumerate(((-24.0, 14.0, 3.6), (35.0, 14.0, 3.0), (-20.0, 28.0, 2.6))):
+for k, (cx, cy, r) in enumerate(((-19.5, 14.0, 3.2), (33.5, 13.0, 2.8))):
     wood(land, ((cx - OX) * S, (cy - OY) * S, r * S), kind='broadleaf', size=0.08, density=1.2, cap=4, seed=41 + k, avoid=avoid, gaps=0.0, edge=0.1)
 wood(land, in_tile(lambda x, y: (y - 36.0 - 3.0 * nz(x * 0.1, 0.0, 5.0)) / 3.0 if encl_d(x, y) > 3.0 else -1.0), kind='broadleaf', size=0.07,
      density=1.1, cap=40, seed=47, avoid=avoid, gaps=0.2)
@@ -377,7 +380,7 @@ grass_drifts(land, in_tile(lambda x, y: 0.35 if encl_d(x, y) < -1.0 and not near
 
 # ------------------------------------------------------------------ people: in the forecourt, at the gate, on the drive, at work in the vines
 SPOTS = [(-8.5, -7.5), (-5.0, -6.5), (3.5, -7.0), (8.0, -8.0), (12.5, -6.0), (0.8, -11.0), (-1.2, -16.0), (1.0, -22.0), (-0.8, -29.0),
-         (-13.0, -19.0), (9.0, -27.5), (27.0, -16.0), (-31.0, -8.0), (40.0, 2.0), (17.0, -31.0)]
+         (-13.8, -19.0), (10.2, -27.5), (26.2, -16.0), (-29.8, -12.0), (39.2, 4.0), (18.2, -31.0)]
 SPOTS = [(x, y, ground(x, y)) for x, y in SPOTS]
 K.people(SPOTS, PL.people_scale(1.5), seed=1551)
 

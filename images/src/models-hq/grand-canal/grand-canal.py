@@ -203,7 +203,7 @@ qr = random.Random(57)
 
 def quay_in(pts):
     cx, cy = sum(x for x, _ in pts) / len(pts), sum(y for _, y in pts) / len(pts)
-    return all(math.hypot(x, y) <= PL.reach - 3.5 for x, y in pts) and not on_bridge(cx, cy, 0.4)
+    return all(math.hypot(x, y) <= PL.reach - 2.0 for x, y in pts) and not on_bridge(cx, cy, 0.4)
 
 
 def stone(role, side, ka, kb, o0, o1, z0, z1, j):
@@ -240,6 +240,9 @@ for side in (1, -1):
             run.append(edge(k, side, 0.05))
     if len(run) > 1:
         K.parapet(run, QT + 0.14, h=0.85, spacing=2.4, role='rail')
+    ends = round(0.8 * S / CANAL.ds)                       # a kerb returning across each end of the quay, by the rim
+    for ka in (min(laid), max(laid) + STEP - ends):
+        stone('kerb', side, ka, ka + ends, -0.35, QW, ZW - 1.0, QT + 0.14, 0.04)
     for r in range(5):                                     # the flags in five courses, their joints staggered
         o0, o1 = 0.5 + (QW - 0.5) * r / 5, 0.5 + (QW - 0.5) * (r + 1) / 5
         k = qr.randrange(0, 8)
