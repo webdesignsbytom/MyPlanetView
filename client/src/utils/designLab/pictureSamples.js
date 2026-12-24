@@ -1,19 +1,16 @@
 // The site's other pictures (24 Dec 2026, the user's wish: "find all of those and create a new dev
 // page with them on"): every picture the site draws for people to keep or post that isn't a share
 // card (those are /dev/share-cards'), from a sample, for the picture lab (/dev/pictures): the new
-// ticket designs (utils/pictures/ticketPictures.js) and, of today's, only the slideshow's photo frame; the
-// rest deleted at the user's word (24 Dec 2026: "delete the old ones i dont like", then "delete
-// the original map posters i dont like"). Dev server only; the design lab's rule: no tests.
+// ticket designs (utils/pictures/ticketPictures.js), which the site draws since 24 Dec 2026 ("there
+// all perfect ship them to the live side replacing the old ones"); the old ones are gone. Dev
+// server only; the design lab's rule: no tests.
 // Left out: the shop's previews (a person's own photo on a product's photo) and the photo copies
 // (their photos, made smaller).
-import { canvasPng, cardCanvas } from '@/utils/shareCard/drawShareCard';
+import { canvasPng } from '@/utils/shareCard/drawShareCard';
 import { posterSubtitle } from '@/utils/poster/posterOptions';
-import { drawPostcard, loadImage } from '@/utils/postcards/drawPostcard';
-import { placePoster, postcardArt } from '@/utils/postcards/postcardArt';
+import { drawPostcard } from '@/utils/postcards/drawPostcard';
+import { postcardArt } from '@/utils/postcards/postcardArt';
 import { STORY_NAMES } from '@/utils/recap/recapStories';
-import { slideshowPainter } from '@/utils/travelVideos/drawSlideshow';
-import { slideshowPlan } from '@/utils/travelVideos/videoRules';
-import { VIDEO_LAYOUT } from '@/utils/travelVideos/videoDrawing';
 import { mapStyleById } from '@/utils/shareCard/ticketCards';
 import {
   TICKET_LOOK_NAMES,
@@ -116,24 +113,6 @@ async function postcardSide(card, side) {
   return canvasPng(drawn[side]);
 }
 
-// The slideshow: one frame, halfway through its first slide of a kind
-const videoFrame = async (scene, kind) => {
-  const { painter, plan } = await scene();
-  const { canvas, ctx } = cardCanvas(VIDEO_LAYOUT);
-  const slide = plan.slides.find((entry) => entry.kind === kind);
-  painter.draw(ctx, slide.at + slide.seconds / 2);
-  return canvasPng(canvas);
-};
-let slideshowScene = null;
-const slideshow = () =>
-  (slideshowScene ??= (async () => {
-    const plan = slideshowPlan(PHOTOS);
-    const pictures = new Map(await Promise.all(plan.photos.map(async (photo) => [photo.id, await loadImage(photo.displayUrl)])));
-    const codes = [...new Set(plan.photos.map((photo) => photo.countryCode))];
-    const posters = new Map(await Promise.all(codes.map(async (code) => [code, await loadImage(placePoster(code)?.url)])));
-    return { painter: await slideshowPainter({ map: MAP, plan, pictures, posters }), plan };
-  })());
-
 // The ticket designs (utils/pictures/ticketPictures.js), one in each ticket: "Name · Ticket · Navy"
 const tickets = (id, name, ratio, draw, note) =>
   TICKET_LOOK_NAMES.map(({ look, name: lookName }) => ({ id: `${id}-ticket-${look}`, name: `${name} · Ticket · ${lookName}`, note, ratio, draw: () => draw(look) }));
@@ -193,7 +172,6 @@ export const PICTURE_SECTIONS = Object.freeze([
     note: 'Statistics → Travel videos. 1,080 × 1,920 videos; shown here as single frames.',
     items: [
       ...FRAMES.flatMap(([id, at, words]) => tickets(`reveal-${id}`, `Map reveal · ${words}`, '9/16', (look) => drawTicketReveal(look, at, MAP), 'The countries so far on the ticket, the latest named.')),
-      { id: 'slideshow-photo', name: 'Photo slideshow · A photo', note: 'Today’s: your photos, panned and zoomed.', ratio: '9/16', draw: () => videoFrame(slideshow, 'photo') },
       ...tickets('slideshow-photo', 'Photo slideshow · A photo', '9/16', (look) => drawTicketSlideshowPhoto(look, { photos: PHOTOS }), 'The same photo, its words on a small ticket at the foot, the site on its stub instead of floating on the photo.'),
       ...[
         ['intro', 'Its start'],

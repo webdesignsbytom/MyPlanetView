@@ -46,6 +46,11 @@ test('the statistics make a three-second map reveal: an H.264 MP4, 1080 × 1920'
   await expect(kinds.getByLabel(/Map reveal/)).toBeChecked();
   await expect(kinds.getByLabel(/Photo slideshow/)).toBeEnabled();
   await expect(kinds.getByLabel(/Passport/)).toBeEnabled();
+  // 24 Dec 2026, the user's wish: on the share cards' ticket, Navy, Cream or Admit one
+  const ticket = dialog.locator('[data-ticket-look-choice]');
+  await expect(ticket).toHaveAttribute('data-ticket-look-choice', 'navy');
+  await ticket.locator('[data-ticket-look-option="window"]').click();
+  await expect(ticket).toHaveAttribute('data-ticket-look-choice', 'window');
 
   const download = await makeAndSave(dialog, page, 'reveal');
   expect(download.suggestedFilename()).toBe('my-planet-view-map-reveal.mp4');

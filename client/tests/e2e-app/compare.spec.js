@@ -27,6 +27,14 @@ test('the statistics open the comparison, which lists both, only one and only th
   await expect(group(page, 'compare-only-a')).toContainText("Only Charlie & Alex's travels: 20 countries");
   await expect(group(page, 'compare-both')).toContainText('None yet: somewhere to go together?');
   await expect(page.locator('[data-compare-picture]')).toBeVisible();
+
+  // 24 Dec 2026, the user's wish: the picture on the share cards' ticket, Navy, Cream or Admit one
+  const ticket = page.locator('[data-ticket-look-choice]');
+  await expect(ticket).toHaveAttribute('data-ticket-look-choice', 'navy');
+  const navy = await page.locator('[data-compare-picture]').getAttribute('src');
+  await ticket.locator('[data-ticket-look-option="cream"]').click();
+  await expect(page.locator('[data-compare-picture]')).not.toHaveAttribute('src', navy);
+  await expect(ticket).toHaveAttribute('data-ticket-look-choice', 'cream');
 });
 
 test('a map’s share link can be compared too', async ({ page }) => {

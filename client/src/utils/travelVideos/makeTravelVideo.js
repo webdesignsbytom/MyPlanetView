@@ -1,10 +1,9 @@
 // Making one of the travel videos (job 8): its scene from the map (the reveal from the map's
 // visits and strings, the slideshow from a sample of its photos, the passport as a viewer sees
-// it), drawn frame by frame on a canvas and encoded (encodeVideo.js). The dialog loads this
+// it), drawn frame by frame on a canvas on the ticket chosen (`look`: Navy, Cream or Admit one,
+// 24 Dec 2026) and encoded (encodeVideo.js). The dialog loads this
 // lazily, with the drawing, as its own chunk; Mediabunny comes after, only to encode.
 import { getPassport, getPhotoPage } from '@/api/travelApi';
-import { placePoster } from '@/utils/postcards/postcardArt';
-import { loadImage } from '@/utils/postcards/drawPostcard';
 import { photoAsBlob } from '@/utils/postcards/uploadPostcardPicture';
 import { newShuffleSeed } from '@/utils/photos/slideshow';
 import { cardCanvas } from '@/utils/shareCard/drawShareCard';
@@ -18,7 +17,6 @@ import {
   frameCount,
   passportPlan,
   revealPlaces,
-  revealStrings,
   revealTimeline,
   slideshowPlan,
   videoFileName,
@@ -74,10 +72,10 @@ async function loadAll(items, keyOf, load) {
 }
 
 /**
- * A video's scene, ready to draw: `{ painter, seconds }`. `seconds` asks for a length (the tests').
+ * A video's scene, ready to draw on `look`'s ticket: `{ painter, seconds }`. `seconds` asks for a length (the tests').
  * Throws with a message to show when there's nothing to make it from.
  */
-export async function videoScene(kind, { map, design = null, showStrings = true, seconds, onStage } = {}) {
+export async function videoScene(kind, { map, look = 'navy', seconds, onStage } = {}) {
   if (kind === 'slideshow') {
     onStage?.('photos');
     const sample = await samplePhotos(map.id);
@@ -95,22 +93,19 @@ export async function videoScene(kind, { map, design = null, showStrings = true,
     const shown = plan.photos.filter((photo) => pictures.has(photo.id));
     if (!shown.length) throw new Error('Your photos couldn’t be loaded. Please try again.');
     const final = shown.length === plan.photos.length ? plan : slideshowPlan(shown, { seconds });
-    const codes = [...new Set(final.photos.map((photo) => photo.countryCode).filter(Boolean))];
-    const posters = await loadAll(codes, (code) => code, (code) => loadImage(placePoster(code)?.url));
-    return { painter: await slideshowPainter({ map, design, plan: final, pictures, posters }), seconds: final.seconds };
+    return { painter: await slideshowPainter({ map, plan: final, pictures, look }), seconds: final.seconds };
   }
   if (kind === 'passport') {
     onStage?.('passport');
     const { passport } = await getPassport({ mapId: map.id }, { asViewer: true });
     const plan = passportPlan(passport, { seconds });
     if (!plan.pages.length) throw new Error(NO_PAGES_MESSAGE);
-    return { painter: await passportPainter({ passport, plan }), seconds: plan.seconds };
+    return { painter: await passportPainter({ map, passport, plan, look }), seconds: plan.seconds };
   }
   const places = revealPlaces(map.visits, { splitUk: Boolean(map.splitUk) });
   if (!places.length) throw new Error(NO_PLACES_MESSAGE);
   const timeline = revealTimeline(places, { seconds });
-  const strings = showStrings ? revealStrings(map.strings, timeline) : [];
-  return { painter: await revealPainter({ map, design, timeline, strings, continents: map.stats?.continents ?? null }), seconds: timeline.seconds };
+  return { painter: await revealPainter({ map, timeline, continents: map.stats?.continents ?? null, look }), seconds: timeline.seconds };
 }
 
 /**
@@ -118,8 +113,8 @@ export async function videoScene(kind, { map, design = null, showStrings = true,
  * a share link's). `onProgress({ stage, share })`: 'photos' or 'passport' while its data loads, then
  * 'drawing' from 0 to 1. -> `{ blob, fileName, type, webm, seconds }`
  */
-export async function makeTravelVideo(kind, { map, design = null, showStrings = true, seconds, onProgress, signal } = {}) {
-  const scene = await videoScene(kind, { map, design, showStrings, seconds, onStage: (stage) => onProgress?.({ stage, share: 0 }) });
+export async function makeTravelVideo(kind, { map, look = 'navy', seconds, onProgress, signal } = {}) {
+  const scene = await videoScene(kind, { map, look, seconds, onStage: (stage) => onProgress?.({ stage, share: 0 }) });
   const { canvas, ctx } = cardCanvas(VIDEO_LAYOUT);
   const fps = VIDEO_FPS;
   const made = await encodeVideo({

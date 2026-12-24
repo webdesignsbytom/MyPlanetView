@@ -2322,8 +2322,6 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
           <MapOverlayBoundary onClose={() => setVideoMakerOpen(false)}>
             <VideoMakerDialog
               map={map}
-              design={design}
-              showStrings={settings.showStrings !== false}
               hasPhotos={(map.stats?.photos ?? 0) > 0}
               onClose={() => setVideoMakerOpen(false)}
             />

@@ -7,8 +7,7 @@ import { TICKET_PARTS as P } from '@/utils/shareCard/ticketCards';
 import { canvasPng, drawMap, fittedText, loadFonts, roundedRectPath, CARD_MAP_LOOK, MAP_TOP, MAP_BOTTOM_NO_ANTARCTICA, cardLayout } from '@/utils/shareCard/drawShareCard';
 import { drawCover, loadImage } from '@/utils/postcards/drawPostcard';
 import { recapCardOptions } from '@/utils/recap/recap';
-import { drawPictureCover, VIDEO_LAYOUT } from '@/utils/travelVideos/videoDrawing';
-import { panAndZoom } from '@/utils/travelVideos/drawSlideshow';
+import { drawPictureCover, panAndZoom, VIDEO_LAYOUT } from '@/utils/travelVideos/videoDrawing';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
 import { COMPARE_COLOURS } from '@/utils/constants/brandColours';
@@ -178,9 +177,9 @@ function inkedIcon(ctx, icon, colour, box) {
   ctx.drawImage(sheet, box.x + (box.w - w) / 2, box.y + (box.h - h) / 2);
 }
 
-// One stamp of radius `r` at (cx, cy), turned by `tilt` degrees, in `colour`, at nine-tenths ink
-// like the site's: drawn on its own canvas so the band's date can be knocked out of it
-function roundRubberStamp(ctx, { cx, cy, r, tilt, colour, top, foot, band, icon }) {
+// One stamp of radius `r` in `colour`, drawn on its own sheet (so the band's date can be knocked
+// out of it, and a video draws it once): the sheet, `r` × 2.2 square, the stamp in its middle
+function stampSheet({ r, colour, top, foot, band, icon }) {
   const k = r / 112;
   const size = Math.ceil(r * 2.2);
   const { canvas: sheet, ctx: g } = canvasOf(size, size);
@@ -217,11 +216,18 @@ function roundRubberStamp(ctx, { cx, cy, r, tilt, colour, top, foot, band, icon 
   star(g, -22 * k, 40 * k, 7 * k);
   star(g, 0, 38 * k, 10 * k);
   star(g, 22 * k, 40 * k, 7 * k);
+  return sheet;
+}
+
+// A stamp's sheet put down at (cx, cy), turned by `tilt` degrees, at nine-tenths ink like the
+// site's: `scale` and `alpha` (0 to 1) as it lands in a video
+function placeStamp(ctx, sheet, { cx, cy, tilt, scale = 1, alpha = 1 }) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate((tilt * Math.PI) / 180);
-  ctx.globalAlpha = 0.9;
-  ctx.drawImage(sheet, -size / 2, -size / 2);
+  ctx.scale(scale, scale);
+  ctx.globalAlpha = 0.9 * alpha;
+  ctx.drawImage(sheet, -sheet.width / 2, -sheet.height / 2);
   ctx.restore();
 }
 
@@ -231,26 +237,35 @@ function stampIconOf(stamp) {
   return url ? pictureOf(url) : Promise.resolve(null);
 }
 
-// The passport page's stamps spread over an area, in turns of the look's gold and its words'
-// colour, each turned a little
-function passportStamps(ctx, area, stamps, c, seed) {
-  const n = stamps.length;
-  if (!n) return;
+// Where `n` stamps go in an area: rows of one, two or three, each a little off its place and
+// turned a little, slightly different sizes. -> [{ cx, cy, r, tilt }]
+function stampPlaces(area, n, seed) {
+  if (!n) return [];
   const cols = n === 1 ? 1 : n <= 4 ? 2 : 3;
   const rows = Math.ceil(n / cols);
   const cw = area.width / cols;
   const ch = area.height / rows;
   const r = Math.min(cw * 0.48, ch * 0.48, 250);
   const rnd = P.rand(seed);
-  const colours = [c.L.sub, c.L.ink];
-  stamps.forEach((s, i) => {
+  return Array.from({ length: n }, (_, i) => {
     const row = Math.floor(i / cols);
     const inRow = Math.min(cols, n - row * cols);
     const col = i % cols;
     const cx = area.x + area.width / 2 + (col - (inRow - 1) / 2) * cw + (rnd() - 0.5) * cw * 0.08;
     const cy = area.y + ch * (row + 0.5) + (rnd() - 0.5) * ch * 0.08;
-    roundRubberStamp(ctx, { cx, cy, r: r * (0.93 + rnd() * 0.07), tilt: -8 + (rnd() - 0.5) * 16, colour: colours[i % 2], ...s });
+    return { cx, cy, r: r * (0.93 + rnd() * 0.07), tilt: -8 + (rnd() - 0.5) * 16 };
   });
+}
+
+// Each stamp's sheet and place, in turns of the look's gold and its words' colour
+function stampsLaidOut(area, stamps, c, seed) {
+  const colours = [c.L.sub, c.L.ink];
+  return stampPlaces(area, stamps.length, seed).map((place, i) => ({ ...place, sheet: stampSheet({ r: place.r, colour: colours[i % 2], ...stamps[i] }) }));
+}
+
+// The stamps spread over an area, all down
+function passportStamps(ctx, area, stamps, c, seed) {
+  for (const stamp of stampsLaidOut(area, stamps, c, seed)) placeStamp(ctx, stamp.sheet, stamp);
 }
 
 // A story-shaped ticket (1,080 × 1,920) from the year cover's: the barcode and corner, the
@@ -567,85 +582,123 @@ export async function drawTicketStory(kind, look, { recap, map, photos = [], occ
   return canvasPng(canvas);
 }
 
-// ── The travel videos' frames (1,080 × 1,920) ────────────────────────────────
+// ── The travel videos (1,080 × 1,920) ────────────────────────────────────────
+// Each video's frames on the ticket (24 Dec 2026, the user's wish), drawn straight on the video's
+// canvas by its painter (utils/travelVideos/: the reveal, the slideshow, the passport, which keep
+// their timings), and as single pictures for the picture lab.
 
-/** The map reveal at `at` (0 to 1) of the way through: the countries so far, the latest named. */
+/** A frame drawn on a canvas of its own by `draw(ctx)`, to be drawn again and again. -> the canvas */
+export function frameCanvas(draw) {
+  const { canvas, ctx } = storyCanvas();
+  draw(ctx);
+  return canvas;
+}
+
+/**
+ * The map reveal with `codes` coloured in (in the order reached), its count on the title, the
+ * place last reached (`latest`: `{ code, year }`) under it, or (`ending`) the words it ends on.
+ * `inWorld` the countries in the world, for the share.
+ */
+export function revealFrame(ctx, look, { name, splitUk = false, codes, count = codes.length, latest = null, inWorld = 195, ending = null }) {
+  const year = latest?.year ? String(latest.year) : '';
+  const reached = latest ? `${nameOf(latest.code)}${year ? `, ${year}` : ''}` : '';
+  const { area, c, finish } = storyTicket(ctx, look, { kicker: name, title: plural(count, 'country', 'countries'), tagline: ending ?? reached, corner: year });
+  openWorld(ctx, area, codes, c, splitUk);
+  const share = (count / (inWorld || 195)) * 100;
+  finish([
+    { value: count, label: count === 1 ? 'Country' : 'Countries' },
+    { value: `${count ? Math.max(1, share < 10 ? Math.round(share * 10) / 10 : Math.round(share)) : 0}%`, label: 'Of the world' },
+    ...(year ? [{ value: year, label: 'Year' }] : []),
+  ]);
+}
+
+/** The map reveal at `at` (0 to 1) of the way through: the countries so far, the latest named (the picture lab's). */
 export async function drawTicketReveal(look, at, map) {
   await ready();
-  const { canvas, ctx } = storyCanvas();
   const visits = [...map.visits].sort((a, b) => String(a.firstVisitedOn).localeCompare(String(b.firstVisitedOn)));
   const n = Math.max(1, Math.min(visits.length, Math.ceil(visits.length * at)));
   const latest = visits[n - 1];
-  const year = String(latest.firstVisitedOn).slice(0, 4);
-  const { area, c, finish } = storyTicket(ctx, look, { kicker: map.name, title: plural(n, 'country', 'countries'), tagline: `${nameOf(latest.countryCode)}, ${year}`, corner: year });
-  openWorld(ctx, area, visits.slice(0, n).map((v) => v.countryCode), c, map.splitUk);
-  finish([
-    { value: n, label: n === 1 ? 'Country' : 'Countries' },
-    { value: `${Math.max(1, Math.round((n / map.stats.countriesInWorld) * 100))}%`, label: 'Of the world' },
-    { value: year, label: 'Year' },
-  ]);
+  const canvas = frameCanvas((ctx) =>
+    revealFrame(ctx, look, {
+      name: map.name,
+      splitUk: map.splitUk,
+      codes: visits.slice(0, n).map((v) => v.countryCode),
+      latest: { code: latest.countryCode, year: String(latest.firstVisitedOn).slice(0, 4) },
+      inWorld: map.stats?.countriesInWorld,
+    }),
+  );
   return canvasPng(canvas);
 }
 
-/** The photo slideshow's `kind` of slide (intro, title, end; its photos keep today's look). */
-export async function drawTicketSlideshow(look, kind, { map, photos }) {
-  const [loaded] = await Promise.all([kind === 'end' ? Promise.all(photos.map((p) => pictureOf(p.displayUrl))) : null, ready()]);
-  const { canvas, ctx } = storyCanvas();
-  const codes = [...new Set(photos.map((p) => p.countryCode))];
-  const years = photos.map((p) => dayOf(p.takenAt).year);
-  const span = `${Math.min(...years)} – ${Math.max(...years)}`;
-  const numbers = [
-    { value: photos.length, label: 'Photos' },
-    { value: codes.length, label: 'Countries' },
-    { value: Math.max(...years) - Math.min(...years) + 1, label: 'Years' },
-  ];
-  if (kind === 'intro') {
-    const { area, c, finish } = storyTicket(ctx, look, { kicker: 'A travel film', title: map.name, tagline: `${plural(photos.length, 'photo', 'photos')} · ${plural(codes.length, 'country', 'countries')}`, corner: span });
-    openWorld(ctx, area, codes, c, map.splitUk);
-    finish(numbers);
-  } else if (kind === 'title') {
-    const code = photos[0].countryCode;
-    const { month, year } = dayOf(photos[0].takenAt);
-    const here = photos.filter((p) => p.countryCode === code).length;
-    const { area, c, finish } = storyTicket(ctx, look, { kicker: 'Next stop', title: nameOf(code), tagline: `${MONTH_NAMES[month]} ${year}`, corner: `STOP 1 OF ${codes.length}` });
-    P.placeShape(ctx, code, { x: area.x + 40, y: area.y + 20, w: area.width - 80, h: area.height - 40 }, { x: area.x, y: area.y, w: area.width, h: area.height }, c.shape);
-    finish([
-      { value: here, label: here === 1 ? 'Photo' : 'Photos' },
-      { value: shortDate(photos[0].takenAt).replace(/ \d{4}$/, ''), label: 'Arrived' },
-    ]);
-  } else {
-    const { area, finish } = storyTicket(ctx, look, { kicker: 'The end', title: map.name, tagline: 'Thanks for watching', corner: span });
-    const cols = 2;
-    const rows = Math.ceil((loaded ?? []).length / cols);
-    const cw = area.width / cols;
-    const ch = area.height / Math.max(1, rows);
-    const rnd = P.rand(5);
-    (loaded ?? []).forEach((picture, i) => {
-      const w = cw * 0.9;
-      const h = Math.min(ch * 0.9, w * 0.72);
-      print(ctx, { cx: area.x + cw * ((i % cols) + 0.5), cy: area.y + ch * (Math.floor(i / cols) + 0.5), w, h, tilt: (rnd() - 0.5) * 10, picture });
-    });
-    finish(numbers);
-  }
-  return canvasPng(canvas);
+// The slideshow's numbers: its photos, countries and the years they span
+function slideshowNumbers(photos) {
+  const codes = [...new Set(photos.map((p) => p.countryCode).filter(Boolean))];
+  const years = photos.map((p) => dayOf(p.takenAt).year).filter(Number.isFinite);
+  const first = years.length ? Math.min(...years) : null;
+  const last = years.length ? Math.max(...years) : null;
+  return {
+    codes,
+    span: first === null ? '' : first === last ? String(first) : `${first} – ${last}`,
+    items: [
+      { value: photos.length, label: photos.length === 1 ? 'Photo' : 'Photos' },
+      { value: codes.length, label: codes.length === 1 ? 'Country' : 'Countries' },
+      ...(first === null ? [] : [{ value: last - first + 1, label: last === first ? 'Year' : 'Years' }]),
+    ],
+  };
+}
+
+/** The slideshow's first slide: the world with its photos' countries, and how many. */
+export function slideshowIntroFrame(ctx, look, { name, splitUk = false, photos }) {
+  const { codes, span, items } = slideshowNumbers(photos);
+  const { area, c, finish } = storyTicket(ctx, look, { kicker: 'A travel film', title: name, tagline: `${plural(photos.length, 'photo', 'photos')} · ${plural(codes.length, 'country', 'countries')}`, corner: span });
+  openWorld(ctx, area, codes, c, splitUk);
+  finish(items);
+}
+
+/**
+ * The card before a country's photos: "Next stop", its name, the month of its first photo, its
+ * shape, which stop it is (`stop` of `stops`), its photos and the day they start.
+ */
+export function slideshowTitleFrame(ctx, look, { code, photos, stop = 1, stops = 1 }) {
+  const here = photos.filter((p) => p.countryCode === code);
+  const first = here.find((p) => p.takenAt) ?? null;
+  const when = first ? dayOf(first.takenAt) : null;
+  const { area, c, finish } = storyTicket(ctx, look, { kicker: 'Next stop', title: nameOf(code), tagline: when ? `${MONTH_NAMES[when.month]} ${when.year}` : '', corner: `STOP ${stop} OF ${stops}` });
+  P.placeShape(ctx, code, { x: area.x + 40, y: area.y + 20, w: area.width - 80, h: area.height - 40 }, { x: area.x, y: area.y, w: area.width, h: area.height }, c.shape);
+  finish([{ value: here.length, label: here.length === 1 ? 'Photo' : 'Photos' }, ...(first ? [{ value: shortDate(first.takenAt).replace(/ \d{4}$/, ''), label: 'Arrived' }] : [])]);
+}
+
+/** The slideshow's last slide: "The end", up to four of its photos as prints, its numbers. */
+export function slideshowEndFrame(ctx, look, { name, photos, pictures = [] }) {
+  const { span, items } = slideshowNumbers(photos);
+  const { area, finish } = storyTicket(ctx, look, { kicker: 'The end', title: name, tagline: 'Thanks for watching', corner: span });
+  const shown = pictures.filter(Boolean).slice(0, 4);
+  const cols = shown.length > 1 ? 2 : 1;
+  const rows = Math.ceil(shown.length / cols);
+  const cw = area.width / cols;
+  const ch = area.height / Math.max(1, rows);
+  const rnd = P.rand(5);
+  shown.forEach((picture, i) => {
+    const w = cw * 0.9;
+    const h = Math.min(ch * 0.9, w * 0.72);
+    print(ctx, { cx: area.x + cw * ((i % cols) + 0.5), cy: area.y + ch * (Math.floor(i / cols) + 0.5), w, h, tilt: (rnd() - 0.5) * 10, picture });
+  });
+  finish(items);
 }
 
 /**
  * The slideshow's photo (24 Dec 2026, the user's wish: "improve this one the text is terrible"):
- * today's photo, panned and zoomed, its words on a small ticket at the foot, clear of a story's
- * buttons: the photo's number, its country and month on the face, the country's outline and the
- * site on the stub (no longer floating on the photo).
+ * the photo across the frame, panned and zoomed (`move`, panAndZoom's), its words on a small
+ * ticket at the foot, clear of a story's buttons: the photo's number (`index` of `count`), its
+ * country and month on the face, the country's outline and the site on the stub.
  */
-export async function drawTicketSlideshowPhoto(look, { photos, index = 0 }) {
-  const photo = photos[index];
-  const [picture] = await Promise.all([pictureOf(photo.displayUrl), ready()]);
+export function slideshowPhotoFrame(ctx, look, { photo, picture, index = 0, count = 1, move = undefined }) {
   const layout = VIDEO_LAYOUT;
-  const { canvas, ctx } = canvasOf(layout.width, layout.height);
   const c = lookOf(look);
   const { L } = c;
-  ctx.fillStyle = '#000000';
+  ctx.fillStyle = P.INK.black;
   ctx.fillRect(0, 0, layout.width, layout.height);
-  if (picture) drawPictureCover(ctx, picture, { x: 0, y: 0, width: layout.width, height: layout.height }, panAndZoom(index, 0.5));
+  if (picture) drawPictureCover(ctx, picture, { x: 0, y: 0, width: layout.width, height: layout.height }, move);
   // A soft shade under the ticket, so it sits on the photo
   const bottom = layout.height - layout.clearBottom - 50;
   const th = 250;
@@ -660,45 +713,118 @@ export async function drawTicketSlideshowPhoto(look, { photos, index = 0 }) {
   const stubW = 240;
   const px = x + tw - stubW;
   sideTicket(ctx, { x, y: top, w: tw, h: th, px, pr: 20, L });
-  const { month, year } = dayOf(photo.takenAt);
   const fcx = (x + px) / 2;
-  const count = `Photo ${index + 1} of ${photos.length}`;
-  say(ctx, c.window ? `Admit one  ·  ${count}` : count, { x: fcx, y: top + 66, width: px - x - 80, max: 22, colour: L.sub, spacing: 5 });
-  say(ctx, nameOf(photo.countryCode), { x: fcx, y: top + 154, width: px - x - 90, max: 84, min: 40, colour: L.ink });
-  say(ctx, `${MONTH_NAMES[month]} ${year}`, { x: fcx, y: top + 208, width: px - x - 90, max: 34, colour: L.sub, weight: 'italic 400' });
-  P.placeShape(ctx, photo.countryCode, { x: px + 44, y: top + 36, w: stubW - 88, h: 130 }, { x: px + 24, y: top + 26, w: stubW - 48, h: 150 }, c.shape);
+  const number = `Photo ${index + 1} of ${count}`;
+  say(ctx, c.window ? `Admit one  ·  ${number}` : number, { x: fcx, y: top + 66, width: px - x - 80, max: 22, colour: L.sub, spacing: 5 });
+  say(ctx, photo.countryCode ? nameOf(photo.countryCode) : '', { x: fcx, y: top + 154, width: px - x - 90, max: 84, min: 40, colour: L.ink });
+  if (photo.takenAt && !Number.isNaN(Date.parse(photo.takenAt))) {
+    const { month, year } = dayOf(photo.takenAt);
+    say(ctx, `${MONTH_NAMES[month]} ${year}`, { x: fcx, y: top + 208, width: px - x - 90, max: 34, colour: L.sub, weight: 'italic 400' });
+  }
+  if (photo.countryCode) P.placeShape(ctx, photo.countryCode, { x: px + 44, y: top + 36, w: stubW - 88, h: 130 }, { x: px + 24, y: top + 26, w: stubW - 48, h: 150 }, c.shape);
   say(ctx, DISPLAY_BUSINESS_URL, { x: px + stubW / 2, y: top + th - 36, width: stubW - 50, max: 16, min: 10, colour: L.muted, spacing: 2 });
+}
+
+/** The photo slideshow's `kind` of slide (intro, title, end) for the picture lab. */
+export async function drawTicketSlideshow(look, kind, { map, photos }) {
+  const [loaded] = await Promise.all([kind === 'end' ? Promise.all(photos.map((p) => pictureOf(p.displayUrl))) : null, ready()]);
+  const canvas = frameCanvas((ctx) => {
+    if (kind === 'intro') slideshowIntroFrame(ctx, look, { name: map.name, splitUk: map.splitUk, photos });
+    else if (kind === 'title') {
+      const codes = [...new Set(photos.map((p) => p.countryCode))];
+      slideshowTitleFrame(ctx, look, { code: photos[0].countryCode, photos, stop: 1, stops: codes.length });
+    } else slideshowEndFrame(ctx, look, { name: map.name, photos, pictures: loaded ?? [] });
+  });
   return canvasPng(canvas);
 }
 
-/** The passport video at `at` (0 to 1): its page then, the country and its stamps. */
+/** The slideshow's photo at `index` for the picture lab, halfway through its move. */
+export async function drawTicketSlideshowPhoto(look, { photos, index = 0 }) {
+  const photo = photos[index];
+  const [picture] = await Promise.all([pictureOf(photo.displayUrl), ready()]);
+  const canvas = frameCanvas((ctx) => slideshowPhotoFrame(ctx, look, { photo, picture, index, count: photos.length, move: panAndZoom(index, 0.5) }));
+  return canvasPng(canvas);
+}
+
+/** A passport page's stamps as the stamp drawing wants them: the landmark, the country (and UNESCO), the day stamped. */
+export const passportStampWords = (page) => {
+  const country = nameOf(page.countryCode);
+  return (page.stamps ?? []).map((s) => {
+    const d = dayOf(s.stampedOn);
+    return { top: s.name, foot: s.isUnesco ? `${country} · UNESCO` : country, band: Number.isFinite(d.year) ? `${d.day} ${MONTHS[d.month]} ${d.year}` : '' };
+  });
+};
+
+/** Each landmark stamp's icon picture (null where its kind has none), for `stamps` (the passport's). */
+export const stampIconsOf = (stamps) => Promise.all((stamps ?? []).map(stampIconOf));
+
+/**
+ * A passport page on the ticket, without its stamps: the country, when it was entered (or lived
+ * in since), which page (`index` of `count`) and its numbers. -> the room for the stamps and the
+ * look's colours (`area`, `c`)
+ */
+export function passportPageFrame(ctx, look, { page, index = 0, count = 1 }) {
+  const entered = page.enteredOn ? dayOf(page.enteredOn) : null;
+  const known = entered && Number.isFinite(entered.year);
+  const tagline = !known ? '' : page.status === 'LIVED' ? `Lived here since ${entered.year}` : `Entered ${entered.day} ${MONTH_NAMES[entered.month]} ${entered.year}`;
+  const { area, c, finish } = storyTicket(ctx, look, { kicker: 'My passport', title: nameOf(page.countryCode), tagline, corner: `PAGE ${index + 1} OF ${count}` });
+  const stamps = page.stamps ?? [];
+  finish([
+    { value: stamps.length, label: stamps.length === 1 ? 'Landmark' : 'Landmarks' },
+    { value: stamps.filter((s) => s.isUnesco).length, label: 'UNESCO' },
+    ...(known ? [{ value: String(entered.year), label: page.status === 'LIVED' ? 'Since' : 'Entered' }] : []),
+  ]);
+  return { area, c };
+}
+
+/**
+ * A passport page's stamps laid out on it (`stamps` as passportStampWords gives them, `icons`
+ * their pictures), each drawn once: `[{ cx, cy, r, tilt, sheet }]` for placeStamps to put down.
+ */
+export const passportPageStamps = (area, c, { stamps, icons = [], seed = 3 }) => stampsLaidOut(area, stamps.map((s, k) => ({ ...s, icon: icons[k] ?? null })), c, seed);
+
+/**
+ * Stamps put down on a page, `landed(i)` (0 to 1) how far each has landed: it comes down from a
+ * little bigger, fading in.
+ */
+export function placeStamps(ctx, laid, landed = () => 1) {
+  laid.forEach((stamp, i) => {
+    const p = Math.max(0, Math.min(1, landed(i)));
+    if (p <= 0) return;
+    placeStamp(ctx, stamp.sheet, { ...stamp, scale: 1 + 0.35 * (1 - p), alpha: p });
+  });
+}
+
+/** The passport video at `at` (0 to 1): its page then, the country and its stamps (the picture lab's). */
 export async function drawTicketPassport(look, at, passport) {
   const pages = passport.pages;
   const i = Math.min(pages.length - 1, Math.floor(pages.length * at));
   const page = pages[i];
-  const [icons] = await Promise.all([Promise.all(page.stamps.map(stampIconOf)), ready()]);
-  const { canvas, ctx } = storyCanvas();
-  const entered = dayOf(page.enteredOn);
-  const tagline = page.status === 'LIVED' ? `Lived here since ${entered.year}` : `Entered ${entered.day} ${MONTH_NAMES[entered.month]} ${entered.year}`;
-  const { area, c, finish } = storyTicket(ctx, look, { kicker: 'My passport', title: nameOf(page.countryCode), tagline, corner: `PAGE ${i + 1} OF ${pages.length}` });
-  const country = nameOf(page.countryCode);
-  passportStamps(
-    ctx,
-    area,
-    page.stamps.map((s, k) => {
-      const d = dayOf(s.stampedOn);
-      return { top: s.name, foot: s.isUnesco ? `${country} · UNESCO` : country, band: `${d.day} ${MONTHS[d.month]} ${d.year}`, icon: icons[k] };
-    }),
-    c,
-    3 + i,
-  );
-  finish([
-    { value: page.stamps.length, label: page.stamps.length === 1 ? 'Landmark' : 'Landmarks' },
-    { value: page.stamps.filter((s) => s.isUnesco).length, label: 'UNESCO' },
-    { value: String(entered.year), label: page.status === 'LIVED' ? 'Since' : 'Entered' },
-  ]);
+  const [icons] = await Promise.all([stampIconsOf(page.stamps), ready()]);
+  const canvas = frameCanvas((ctx) => {
+    const { area, c } = passportPageFrame(ctx, look, { page, index: i, count: pages.length });
+    placeStamps(ctx, passportPageStamps(area, c, { stamps: passportStampWords(page), icons, seed: 3 + i }));
+  });
   return canvasPng(canvas);
 }
+
+/**
+ * The passport video's first and last frames: "My passport" over the world with its pages'
+ * countries, how many pages and stamps (`ending`: the words it ends on, under the title).
+ */
+export function passportCoverFrame(ctx, look, { name, pages, splitUk = false, ending = null }) {
+  const codes = pages.map((page) => page.countryCode);
+  const stamps = pages.reduce((sum, page) => sum + (page.stamps?.length ?? 0), 0);
+  const { area, c, finish } = storyTicket(ctx, look, { kicker: name, title: 'My passport', tagline: ending ?? `${plural(pages.length, 'page', 'pages')} · ${plural(stamps, 'stamp', 'stamps')}`, corner: `${pages.length} ${pages.length === 1 ? 'PAGE' : 'PAGES'}` });
+  openWorld(ctx, area, codes, c, splitUk);
+  finish([
+    { value: pages.length, label: pages.length === 1 ? 'Page' : 'Pages' },
+    { value: stamps, label: stamps === 1 ? 'Stamp' : 'Stamps' },
+  ]);
+}
+
+/** The fonts the ticket frames are drawn in, loaded (a painter waits for them before its first frame). */
+export const ticketFramesReady = ready;
 
 // ── The compare map (1,600 × 800) ────────────────────────────────────────────
 

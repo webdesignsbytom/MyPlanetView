@@ -5,9 +5,11 @@ import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
 import RadioInput from '@/components/ui/RadioInput';
 import ProgressBar from '@/components/common/ProgressBar';
+import TicketLookChoice from '@/components/pictures/TicketLookChoice';
 // Utils
 import { VIDEO_KINDS } from '@/utils/travelVideos/videoRules';
 import { askedSeconds } from '@/utils/travelVideos/videoLength';
+import { keepTicketLook, keptTicketLook } from '@/utils/pictures/ticketLookChoice';
 import { canShareFile, downloadImage, shareImage } from '@/utils/shareCard/shareImage';
 import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
 import { CompanyName } from '@/utils/constants/constants';
@@ -24,10 +26,13 @@ const FAILED = 'The video couldn’t be made. Please try again.';
  * music. Made in the browser, nothing sent anywhere; then shared with the phone's share sheet
  * where it takes a video, else saved. `hasPhotos` whether the map has photos to play (the
  * slideshow is offered only then). Never on a share link (the map page doesn't offer it there).
+ * Each is drawn on the share cards' ticket (24 Dec 2026, the user's wish), Navy, Cream or Admit
+ * one, chosen here and remembered for each kind of video.
  */
-function VideoMakerDialog({ map, design = null, showStrings = true, hasPhotos = true, onClose }) {
+function VideoMakerDialog({ map, hasPhotos = true, onClose }) {
   const uid = useId();
   const [kind, setKind] = useState('reveal');
+  const [look, setLook] = useState(() => keptTicketLook('video-reveal'));
   const [work, setWork] = useState({ phase: 'choose' });
   const [note, setNote] = useState({ text: '', error: false });
   const controllerRef = useRef(null);
@@ -49,8 +54,7 @@ function VideoMakerDialog({ map, design = null, showStrings = true, hasPhotos = 
       const { makeTravelVideo } = await import('@/utils/travelVideos/makeTravelVideo');
       const video = await makeTravelVideo(kind, {
         map,
-        design,
-        showStrings,
+        look,
         seconds: askedSeconds(),
         signal: controller.signal,
         onProgress: ({ stage, share }) => {
@@ -63,7 +67,7 @@ function VideoMakerDialog({ map, design = null, showStrings = true, hasPhotos = 
       });
       if (controller.signal.aborted) return;
       trackKeepsakeMade('video');
-      setWork({ phase: 'made', video, kind, url: URL.createObjectURL(video.blob) });
+      setWork({ phase: 'made', video, kind, look, url: URL.createObjectURL(video.blob) });
     } catch (err) {
       if (controller.signal.aborted || err?.name === 'AbortError') return;
       setWork({ phase: 'choose' });
@@ -122,6 +126,7 @@ function VideoMakerDialog({ map, design = null, showStrings = true, hasPhotos = 
                 disabled={off}
                 onChange={() => {
                   setKind(choice.id);
+                  setLook(keptTicketLook(`video-${choice.id}`));
                   setNote({ text: '', error: false });
                 }}
                 label={
@@ -133,6 +138,16 @@ function VideoMakerDialog({ map, design = null, showStrings = true, hasPhotos = 
               />
             );
           })}
+        </fieldset>
+        <fieldset className='grid' disabled={making}>
+          <legend className='sr-only'>The video’s ticket</legend>
+          <TicketLookChoice
+            value={look}
+            onChange={(next) => {
+              setLook(next);
+              keepTicketLook(`video-${kind}`, next);
+            }}
+          />
         </fieldset>
 
         {making ? (
@@ -146,7 +161,7 @@ function VideoMakerDialog({ map, design = null, showStrings = true, hasPhotos = 
             </Button>
           </div>
         ) : (
-          <Button onClick={make}>{work.phase === 'made' && work.kind === kind ? 'Make it again' : 'Make the video'}</Button>
+          <Button onClick={make}>{work.phase === 'made' && work.kind === kind && work.look === look ? 'Make it again' : 'Make the video'}</Button>
         )}
 
         {work.phase === 'made' ? (

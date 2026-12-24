@@ -25,7 +25,6 @@ import {
   passportPlan,
   progressOf,
   revealPlaces,
-  revealStrings,
   revealTimeline,
   slideAt,
   slideshowPlan,
@@ -138,24 +137,6 @@ describe('revealTimeline: when each place is reached', () => {
 
   it('has nothing to reach with no places', () => {
     expect(revealTimeline([])).toMatchObject({ seconds: MIN_SECONDS, step: 0, events: [] });
-  });
-});
-
-describe('revealStrings: strings drawn as their second end is reached', () => {
-  const timeline = revealTimeline(revealPlaces([visit('GB', '1990-01-01'), visit('FR', '2014-01-01'), visit('ES', '2016-01-01')]));
-  const atOf = (code) => timeline.events.find((e) => e.code === code).at;
-
-  it('draws each from the end reached first, when the other is reached', () => {
-    const strings = revealStrings([{ from: 'FR', to: 'GB' }, { from: 'ES', to: 'FR', kind: 'VISITED' }], timeline);
-    expect(strings).toEqual([
-      { from: 'GB', to: 'FR', at: atOf('FR') },
-      { from: 'FR', to: 'ES', at: atOf('ES') },
-    ]);
-  });
-
-  it('leaves out planned strings and strings to a place not reached', () => {
-    expect(revealStrings([{ from: 'ES', to: 'GB', kind: 'PLANNED' }, { from: 'FR', to: 'JP' }], timeline)).toEqual([]);
-    expect(revealStrings(null, timeline)).toEqual([]);
   });
 });
 

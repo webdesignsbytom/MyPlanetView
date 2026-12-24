@@ -263,9 +263,19 @@ test('the share slide makes the year as stories, one 1080 × 1920 picture a slid
 
   const stories = recap.locator('[data-recap-stories]');
   await expect(stories).toHaveAttribute('data-recap-stories', 'idle');
+  // 24 Dec 2026, the user's wish: on the share cards' ticket, Navy, Cream or Admit one
+  const ticket = stories.locator('[data-ticket-look-choice]');
+  await expect(ticket).toHaveAttribute('data-ticket-look-choice', 'navy');
+  await ticket.locator('[data-ticket-look-option="cream"]').click();
+  await expect(ticket).toHaveAttribute('data-ticket-look-choice', 'cream');
   await recap.getByRole('button', { name: 'Make my stories' }).click();
   await expect(stories).toHaveAttribute('data-recap-stories', 'ready', { timeout: 30_000 });
   const pictures = recap.getByRole('list', { name: 'Your stories' }).locator('img[data-recap-story]');
+  await expect(pictures).toHaveCount(6);
+  // Another ticket draws them again
+  const cover = await pictures.first().getAttribute('src');
+  await ticket.locator('[data-ticket-look-option="window"]').click();
+  await expect(pictures.first()).not.toHaveAttribute('src', cover, { timeout: 30_000 });
   await expect(pictures).toHaveCount(6);
   await expect(pictures.first()).toHaveAttribute('alt', 'Story 1 of 6: the cover');
   expect(await pictures.evaluateAll((imgs) => imgs.map((img) => img.dataset.recapStory))).toEqual(['cover', 'places', 'photos', 'stamps', 'trips', 'share']);

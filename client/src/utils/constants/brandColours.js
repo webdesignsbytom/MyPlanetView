@@ -171,49 +171,6 @@ export const COMPARE_COLOURS = Object.freeze({
   onlyB: '#6fae8f',
 });
 
-// The travel videos (utils/travelVideos/; 10 Dec 2026, job 8), fixed as the share card's are:
-// the red thread between places (the World map's --map-string) and the gold star pressed on
-// each place (the medal's gold); a photo's dark wash under its words and the corner mark's
-// shadow; the passport's desk (the site's navy, --atlas-night), its pages, their ink and print,
-// each cover's leather (the --cover-* tokens) and foil (--foil-gold, --foil-silver, --foil-bronze), and the
-// stamps' inks (the passport's: --colour6, --colour7, --colour9, --status-good, light).
-export const TRAVEL_VIDEO_COLOURS = Object.freeze({
-  string: '#c8102e',
-  star: '#e3b53d',
-  starEdge: '#8a6a12',
-  starShine: '#fff0c2',
-  photoBlack: '#000000',
-  wash: 'rgba(0, 0, 0, 0.6)',
-  clear: 'rgba(0, 0, 0, 0)',
-  light: '#ffffff',
-  shadow: 'rgba(0, 0, 0, 0.7)',
-  desk: '#04295b',
-  deskInk: '#fdf8ee',
-  page: '#fbf5e6',
-  pageEdge: '#d9c9a6',
-  pageRule: '#e8dcc0',
-  pageInk: '#5b3a1e',
-  spine: 'rgba(60, 35, 10, 0.28)',
-  turnShade: 'rgba(30, 15, 5, 0.35)',
-  covers: Object.freeze({
-    BURGUNDY: '#5a1621',
-    NAVY: '#14294b',
-    BLACK: '#171513',
-    GREEN: '#1e3b2a',
-    BLUE: '#1b3f86',
-    TAN: '#6a4528',
-    PINK: '#b3456f',
-    PURPLE: '#522a72',
-  }),
-  foils: Object.freeze({ GOLD: '#d6aa4c', SILVER: '#c2c8d2', BRONZE: '#c8874f' }),
-  inks: Object.freeze({
-    'text-colour6': '#b91c1c',
-    'text-colour7': '#0056b3',
-    'text-stamp-purple': '#6b2fa0',
-    'text-status-good': '#1f6f4d',
-  }),
-});
-
 // The print shop (utils/shop/): the white a print file starts on (round a mug's two pictures,
 // and behind a picture with see-through parts), and the previews' ground, the white of
 // Printful's product photos
