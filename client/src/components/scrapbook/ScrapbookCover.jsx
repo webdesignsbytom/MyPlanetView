@@ -6,6 +6,7 @@ import Postmark from './art/Postmark';
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { modelForLandmark } from '@/utils/map/celebrationModels';
+import { modelPictures } from '@/utils/scrapbook/modelPictures';
 import { stampDate } from '@/utils/passport/passportBook';
 
 // The models stuck on the cover: the first sights seen with one
@@ -62,7 +63,7 @@ function ScrapbookCover({ headingId, subtitle, seen = [], landmarkById, children
             {models.map(({ model }, i) => (
               <img
                 key={model.id}
-                src={model.images[i === 0 ? 320 : 160]}
+                src={modelPictures(model)[i === 0 ? 320 : 160]}
                 alt=''
                 width={Math.round((i === 0 ? 320 : 160) * model.aspect)}
                 height={i === 0 ? 320 : 160}

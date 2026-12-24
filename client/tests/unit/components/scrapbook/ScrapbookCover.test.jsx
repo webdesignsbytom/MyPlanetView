@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import ScrapbookCover from '@/components/scrapbook/ScrapbookCover';
 import { modelForLandmark } from '@/utils/map/celebrationModels';
+import { modelPictures } from '@/utils/scrapbook/modelPictures';
 
 const LANDMARKS = [
   { id: 'lm-eiffel', name: 'Eiffel Tower', wikidataId: 'Q243', countryCode: 'FR' },
@@ -39,9 +40,9 @@ describe('ScrapbookCover', () => {
     render(<ScrapbookCover headingId='h' seen={seen('lm-x', 'lm-eiffel', 'lm-colosseum', 'lm-liberty', 'lm-taj')} landmarkById={byId} />);
     const models = [...cover().querySelectorAll('[data-cover-model]')];
     expect(models).toHaveLength(3);
-    expect(models[0].getAttribute('src')).toBe(modelForLandmark(byId.get('lm-eiffel')).images[320]);
-    expect(models[1].getAttribute('src')).toBe(modelForLandmark(byId.get('lm-colosseum')).images[160]);
-    expect(models[2].getAttribute('src')).toBe(modelForLandmark(byId.get('lm-liberty')).images[160]);
+    expect(models[0].getAttribute('src')).toBe(modelPictures(modelForLandmark(byId.get('lm-eiffel')))[320]);
+    expect(models[1].getAttribute('src')).toBe(modelPictures(modelForLandmark(byId.get('lm-colosseum')))[160]);
+    expect(models[2].getAttribute('src')).toBe(modelPictures(modelForLandmark(byId.get('lm-liberty')))[160]);
     for (const model of models) expect(model.getAttribute('alt')).toBe('');
   });
 

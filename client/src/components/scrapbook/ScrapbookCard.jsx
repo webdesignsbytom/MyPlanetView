@@ -4,6 +4,7 @@ import { FaLandmark } from 'react-icons/fa';
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { modelForLandmark } from '@/utils/map/celebrationModels';
+import { modelPictures } from '@/utils/scrapbook/modelPictures';
 import { artTilt } from '@/utils/scrapbook/scrapbook';
 import { seenWhen } from '@/utils/scrapbook/sights';
 
@@ -30,7 +31,7 @@ function ScrapbookCard({ sight, landmark, onOpen }) {
       <span className='scrap-card-picture' aria-hidden='true'>
         {model ? (
           <img
-            src={model.images[160]}
+            src={modelPictures(model)[160]}
             alt=''
             width={Math.round(160 * model.aspect)}
             height={160}

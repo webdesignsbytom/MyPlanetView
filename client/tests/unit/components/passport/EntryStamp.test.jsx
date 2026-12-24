@@ -43,7 +43,10 @@ describe('EntryStamp', () => {
     expect(short.getAttribute('font-size')).toBe('28');
     const long = render(<EntryStamp countryCode='CF' status='VISITED' />).container.querySelectorAll('text')[1];
     expect(long.textContent).toBe('CENTRAL AFRICAN REPUBLIC');
-    expect(Number(long.getAttribute('font-size'))).toBeCloseTo(236 / (24 * 0.74), 5);
+    // Fitted between the laurel sprigs (160 across, 24 Dec 2026), the whole band without them
+    expect(Number(long.getAttribute('font-size'))).toBeCloseTo(160 / (24 * 0.74), 5);
+    const bare = render(<EntryStamp countryCode='CF' status='VISITED' laurels={false} />).container.querySelectorAll('text')[1];
+    expect(Number(bare.getAttribute('font-size'))).toBeCloseTo(236 / (24 * 0.74), 5);
   });
 
   // 16 Dec 2026, the user's wish: "a little of the countries alphabet characters" on the stamps

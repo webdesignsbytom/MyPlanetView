@@ -15,6 +15,7 @@ import ScrapbookPrints from './ScrapbookPrints';
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { modelForLandmark } from '@/utils/map/celebrationModels';
+import { modelPictures } from '@/utils/scrapbook/modelPictures';
 import { articleUrl, modelFactRows, wikipediaUrlFor } from '@/utils/map/landmarkModelInfo';
 import { stampDate } from '@/utils/passport/passportBook';
 import { artTilt, scrapArt } from '@/utils/scrapbook/scrapbook';
@@ -143,7 +144,7 @@ function ScrapbookEntry({ sight, landmark, paper = 'kraft', flip = false, mapId 
           <Doodle name={art.model} className='scrap-model-doodle' pen={1.6} />
           {model ? (
             <img
-              src={model.images[320]}
+              src={modelPictures(model)[320]}
               alt=''
               width={Math.round(320 * model.aspect)}
               height={320}
