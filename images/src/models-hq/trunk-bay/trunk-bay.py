@@ -142,7 +142,7 @@ def ridges(lines, rounding, rough, seed):
 def coast_v(u):
     """Where the waterline runs, as v for each u: the crescent of the beach, turning back past the headlands."""
     au = np.abs(u)
-    return np.where(au < 1.0, -0.42 - 0.30 * au * au, -0.72 + 1.1 * (au - 1.0))
+    return np.where(au < 1.0, -0.28 - 0.30 * au * au, -0.58 + 1.1 * (au - 1.0))
 
 
 DL = (V - coast_v(U)) / np.sqrt(1.0 + (0.6 * np.minimum(np.abs(U), 1.0)) ** 2) + 0.006 * perlin(U * 30.0, V * 30.0, 11)   # how far inland
@@ -154,9 +154,9 @@ HILLS = np.maximum(0.0, HILLS) * ss(0.36, 0.58, DL) * (1.0 - ss(1.12, 1.40, R))
 HEADS = ridges([([(-0.96, 0.22, 0.30), (-1.06, -0.30, 0.18), (-0.96, -0.74, 0.065)], 1.05),
                 ([(0.96, 0.20, 0.30), (1.07, -0.32, 0.17), (0.95, -0.73, 0.06)], 1.05)], 0.04, 0.16, 400)
 HEADS = HEADS * (1.0 - ss(1.25, 1.44, R)) + 0.012 * (ridged(U * 14.0, V * 14.0, 4, 410) - 0.4) * ss(0.0, 0.03, HEADS)
-CAY_AT = (-0.32, -1.05)
-CAY = ridges([([(-0.61, -1.02, 0.11), (-0.47, -1.09, 0.19), (-0.31, -1.07, 0.165), (-0.15, -1.00, 0.10), (-0.04, -0.94, 0.035)], 1.7),
-              ([(-0.47, -1.09, 0.19), (-0.50, -1.19, 0.08)], 1.8), ([(-0.31, -1.07, 0.165), (-0.27, -0.96, 0.08)], 1.8)], 0.03, 0.28, 500)
+CAY_AT = (-0.32, -0.95)
+CAY = ridges([([(-0.61, -0.92, 0.11), (-0.47, -0.99, 0.19), (-0.31, -0.97, 0.165), (-0.15, -0.90, 0.10), (-0.04, -0.84, 0.035)], 1.7),
+              ([(-0.47, -0.99, 0.19), (-0.50, -1.09, 0.08)], 1.8), ([(-0.31, -0.97, 0.165), (-0.27, -0.86, 0.08)], 1.8)], 0.03, 0.28, 500)
 CAY = CAY + (0.02 * (ridged(U * 16.0, V * 16.0, 4, 510) - 0.4) + 0.008 * (ridged(U * 45.0, V * 45.0, 3, 520) - 0.4)) * ss(0.0, 0.03, CAY)
 H = np.maximum.reduce([BEACH + HILLS, HEADS, CAY])
 # the North Shore Road winding along the hillside behind the bay, benched into the slope, with the overlook's pull-off
@@ -540,14 +540,14 @@ sc._mesh('tbBoulders', BV, BF, [cavity(material('tbBoulder', '#7a6e63', 0.85, va
 
 # ------------------------------------------------------------------ the snorkel trail's buoys curving out round the cay
 BUOYS, BUOYS2 = [], []
-trail = sc._resample(sc._spline([(-0.70, -0.58), (-0.78, -0.90), (-0.70, -1.20), (-0.40, -1.32), (-0.08, -1.22), (0.06, -0.98), (0.05, -0.68)], 10), 0.06)[0]
+trail = sc._resample(sc._spline([(-0.70, -0.48), (-0.78, -0.80), (-0.70, -1.10), (-0.40, -1.22), (-0.08, -1.12), (0.06, -0.88), (0.05, -0.58)], 10), 0.06)[0]
 for k, (u, v) in enumerate(trail):
     x, y = to_xy(u, v)
     if field(H, x, y) <= 0.0 and math.hypot(x, y) < 1.4:
         (BUOYS if k % 2 else BUOYS2).append(((x, y, G + 0.002), 0.0065, 0.8))
 blob_cloud('tbBuoysWhite', material('tbBuoyWhite', '#f3f1ea', 0.4), BUOYS, subdivisions=2)
 blob_cloud('tbBuoysYellow', material('tbBuoyYellow', '#f0b429', 0.4), BUOYS2, subdivisions=2)
-sx, sy = to_xy(-0.71, -0.63)                                            # the trail's marker at its start
+sx, sy = to_xy(-0.71, -0.53)                                            # the trail's marker at its start
 cylinder('tbMarkerFloat', bpy.data.materials['tbBuoyWhite'], 0.011, 0.012, (sx, sy, G - 0.004), segs=20)
 cylinder('tbMarkerPole', material('tbPole', '#6d6a66', 0.5, metallic=0.5), 0.0016, 0.03, (sx, sy, G + 0.008), segs=8)
 blob_cloud('tbMarkerTop', bpy.data.materials['tbBuoyYellow'], [((sx, sy, G + 0.04), 0.0045, 1.0)], subdivisions=2)
@@ -567,7 +567,7 @@ def lying(name, x, y, z, a, shirt, scale, face_down=False):
 PS = PL.people_scale(exaggerate=1.5)
 SNORKEL = material('tbSnorkel', '#f2c232', 0.4)
 MASK = material('tbMask', '#2c3e50', 0.3)
-for k, (u, v) in enumerate(((-0.74, -0.86), (-0.58, -1.28), (-0.16, -1.25), (0.03, -0.86))):
+for k, (u, v) in enumerate(((-0.74, -0.76), (-0.58, -1.18), (-0.16, -1.15), (0.03, -0.76))):
     x, y = to_xy(u, v)
     a = rng.uniform(0, 2 * math.pi)
     m = lying(f'tbSnork{k}', x, y, G - 0.0055 * PS, a, rng.choice(('blue', 'green', 'yellow')), PS, face_down=True)
@@ -685,7 +685,7 @@ def sloop(u, v, heading, L):
         cylinder(f'tbStanchion{k}', MET, 0.0006, 0.022, (x, y, G + 0.030 * L + 0.035 * L * ((k % 11) / 11) ** 2.2), segs=6)
 
 
-sloop(0.52, -1.02, math.atan2(*reversed(to_xy(0.4, 1.0))) + 0.5, 0.30)
+sloop(0.52, -0.92, math.atan2(*reversed(to_xy(0.4, 1.0))) + 0.5, 0.30)
 
 # ------------------------------------------------------------------ the lifeguard's stand on the sand
 LG = bmesh.new()

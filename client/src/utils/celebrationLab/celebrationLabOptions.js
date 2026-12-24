@@ -73,7 +73,7 @@ function randomFrom(seed) {
 const CONFETTI_INKS = ['bg-poster-gold-light', 'bg-atlas-gold', 'bg-poster-cream', 'bg-map-visit-1', 'bg-map-visit-3', 'bg-map-visit-5', 'bg-map-visit-6'];
 
 /** "Coloured in": `count` pieces of paper falling from the top, each its own place, size and spin */
-export function confettiPieces(seed, count = 56) {
+export function confettiPieces(seed, count = 90) {
   const next = randomFrom(seed);
   return Array.from({ length: count }, (_, id) => ({
     id,
@@ -83,7 +83,7 @@ export function confettiPieces(seed, count = 56) {
     drift: Math.round((next() * 2 - 1) * 60) / 10,
     spin: Math.round((next() * 2 - 1) * 720),
     flutter: Math.round(380 + next() * 420),
-    width: Math.round((0.45 + next() * 0.35) * 100) / 100,
+    width: Math.round((0.6 + next() * 0.5) * 100) / 100,
     round: next() < 0.25,
     ink: CONFETTI_INKS[id % CONFETTI_INKS.length],
   }));

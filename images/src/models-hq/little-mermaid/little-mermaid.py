@@ -337,7 +337,8 @@ for a in (-7.4, 2.6):
     bench(shore(a) - 6.6, a)
 for a in (-9.4, -1.6, 6.2):
     lamp(shore(a) - 6.8, a)
-for j, (c, a, h, r) in enumerate(((-9.0, -5.4, 4.9, 2.0), (-9.4, 0.0, 5.2, 2.1), (-8.8, 5.4, 4.9, 2.0))):
+for j, (c, a, h, r) in enumerate(((-9.0, -5.4, 4.9, 2.0), (-9.4, 0.0, 5.2, 2.1), (-8.8, 5.4, 4.9, 2.0), (-7.9, -9.0, 4.4, 1.7),
+                                     (-12.0, -2.6, 4.6, 1.7))):
     lime(f'lmLime{j}', c, a, h, r)
 
 
@@ -368,7 +369,7 @@ def boat_box(role, x0, y0, ux, uy, u0, u1, hw, z0, z1):
 
 
 # the open canal-tour boat: a long low hull, its gunwale, rows of benches with their backs, the wheelhouse at the stern
-x0, y0, ux, uy = hull('lmTourHull', 6.5, -6.6, ALONG + 0.08, 9.0, 2.8, 0.7, 0.5, M['lmHullBlue'], M['lmDeck'])
+x0, y0, ux, uy = hull('lmTourHull', 8.3, -5.2, ALONG + 0.08, 9.0, 2.8, 0.7, 0.5, M['lmHullBlue'], M['lmDeck'])
 boat_box('trim', x0, y0, ux, uy, -4.3, 2.6, 1.4, 0.7, 0.86)
 for k in range(7):
     u0 = -2.9 + 0.72 * k

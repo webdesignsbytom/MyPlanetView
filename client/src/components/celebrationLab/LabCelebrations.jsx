@@ -98,7 +98,7 @@ function LabStars({ seed, start = 0 }) {
       {stars.map((star) => (
         <span
           key={star.id}
-          className='absolute grid [transform:translate(var(--star-x),var(--star-y))_rotate(var(--star-spin))] motion-safe:animate-star-burst'
+          className='cl-star absolute grid'
           style={{
             '--star-x': `${star.x}rem`,
             '--star-y': `${star.y}rem`,
@@ -178,7 +178,7 @@ function TouchdownPicture({ code, outline, models }) {
               <g className='cl-fly'>
                 <g transform='translate(0 -300)'>
                   <g className='cl-plane'>
-                    <path d={PLANE_ARROW_PATH} transform='scale(1.25) translate(-11.65 -12)' className='fill-atlas-cream' />
+                    <path d={PLANE_ARROW_PATH} transform='scale(1.7) translate(-11.65 -12)' strokeWidth='0.7' strokeLinejoin='round' className='fill-poster-gold-light stroke-atlas-deep' />
                   </g>
                 </g>
               </g>
@@ -310,15 +310,16 @@ function PassportPicture({ code, outline, models }) {
   const [first, second] = cityStampsFor(code);
   return (
     <div className='relative grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] justify-items-center'>
-      {/* The open passport: its two pages, the fold between them, its page numbers */}
-      <div className='cl-jolt relative grid aspect-[3/2] h-full min-h-0 max-w-full -rotate-2 grid-cols-2 overflow-hidden rounded-md bg-poster-paper shadow-paper'>
+      {/* The open passport, in the passport book's own look (poster-look): its two pages, the fold between them, its page numbers */}
+      <div className='cl-jolt poster-look relative grid aspect-[3/2] h-full min-h-0 max-w-full -rotate-2 grid-cols-2 overflow-hidden rounded-md bg-paper-cream shadow-paper'>
         <span aria-hidden='true' className='pointer-events-none absolute inset-y-0 left-1/2 w-10 -translate-x-1/2 bg-linear-to-r from-transparent via-poster-ink/15 to-transparent' />
         <div className='relative grid place-items-center p-[10%]'>
           <div className='absolute inset-[14%] grid'>
             <OutlineSvg outline={outline} code={code} tone='watermark' />
           </div>
           <div className='cl-slam relative grid w-[82%]' style={{ '--slam-delay': '0.5s' }}>
-            <EntryStamp countryCode={code} status='VISITED' enteredOn={null} />
+            {/* In navy: the passport look's own ink is red (no red lines, the user's rule) */}
+            <EntryStamp countryCode={code} status='VISITED' enteredOn={null} inkClass='text-poster-ink' />
           </div>
           <span className='absolute bottom-1.5 left-3 font-atlas text-[0.6rem] text-poster-ink/50'>12</span>
         </div>
@@ -330,7 +331,7 @@ function PassportPicture({ code, outline, models }) {
           ) : null}
           {second ? (
             <span className='cl-slam grid w-[72%] translate-x-3' style={{ '--slam-delay': '1.5s' }}>
-              <CountryStamp id={`${stampId}-b`} stamp={second} ink='orange' rotate={10} className='w-full' />
+              <CountryStamp id={`${stampId}-b`} stamp={second} ink='yellow' rotate={10} className='w-full' />
             </span>
           ) : null}
           <span className='absolute bottom-1.5 right-3 font-atlas text-[0.6rem] text-poster-ink/50'>13</span>
@@ -353,7 +354,7 @@ function FireworksStage() {
       {FIREWORKS.map((firework) => (
         <span key={firework.id} className='absolute' style={{ left: `${firework.x}%`, top: `${firework.y}%`, '--fw-delay': `${firework.delay}ms` }}>
           <span className='cl-rocket absolute left-0 top-0 h-5 w-0.5 -translate-x-1/2 rounded-full bg-poster-gold-light' />
-          <svg viewBox='-50 -50 100 100' className={`cl-firework absolute left-0 top-0 size-40 -translate-1/2 overflow-visible ${firework.ink}`} fill='none' strokeLinecap='round'>
+          <svg viewBox='-50 -50 100 100' className={`cl-firework absolute left-0 top-0 size-40 max-w-none -translate-1/2 overflow-visible ${firework.ink}`} fill='none' strokeLinecap='round'>
             {BURST.map((angle) => (
               <g key={angle} transform={`rotate(${angle})`}>
                 <line x1='0' y1='-12' x2='0' y2='-34' strokeWidth='2.4' />

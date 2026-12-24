@@ -195,8 +195,8 @@ print('ranges', round(time.time() - T0, 1))
 # ------------------------------------------------------------------ the glacier in its trough
 GLACIER = [(-0.01, 0.62), (0.02, 0.45), (0.07, 0.29), (0.12, 0.13)]
 GD, GT, _ = polyline_field(GLACIER, 0.006)
-GZ = np.interp(GT, [0.0, 0.25, 0.6, 1.0], [0.50, 0.33, 0.22, 0.145])          # an icefall under the headwall, then a gentle tongue
-GW = np.interp(GT, [0.0, 0.5, 1.0], [0.16, 0.12, 0.07])
+GZ = np.interp(GT, [0.0, 0.15, 0.32, 0.55, 1.0], [0.58, 0.50, 0.38, 0.28, 0.19])   # a firn basin, an icefall, then a gentler tongue
+GW = np.interp(GT, [0.0, 0.5, 1.0], [0.15, 0.11, 0.065]) * (1.0 + 0.22 * perlin(U * 7.0, V * 7.0, 97) + 0.08 * perlin(U * 19.0, V * 19.0, 98))   # ragged margins
 CREV = ss(0.86, 0.95, np.abs(np.sin(GT * 52.0 + 2.5 * perlin(U * 6, V * 6, 95)))) * ss(0.0, 0.25, perlin(U * 22, V * 22, 96)) * (GD < GW * 0.8) \
     * (ss(0.12, 0.2, GT) * (1.0 - ss(0.4, 0.5, GT)) + ss(0.8, 0.9, GT))      # crevasses in the icefall and near the snout
 
@@ -215,11 +215,13 @@ SD_, ST_, SPUR = polyline_field(SPUR_PTS, 0.006)
 FLOOR = 0.012 + 0.085 * ss(-1.25, 0.2, V) + 0.006 * fbm(U * 4.0, V * 4.0, 3, 80) + 0.03 * ss(0.03, 0.4, RD)
 H0 = FLOOR + MZ
 SERAC = ss(0.06, 0.12, GT) * (1.0 - ss(0.3, 0.38, GT)) * (ridged(U * 26.0, V * 26.0, 3, 92) - 0.4)     # the icefall broken into seracs
-ICE_TOP = GZ + 0.016 * (1.0 - np.minimum(1.0, GD / GW) ** 2) + 0.004 * perlin(U * 12, V * 12, 91) - 0.006 * CREV + 0.02 * SERAC   # bulging, crevassed
-WG = ss(1.2 * GW, 0.6 * GW, GD)                                                 # the ice filling the valley, its edges lapping the slopes
-H = H0 * (1.0 - WG) + ICE_TOP * WG
-MOR = ss(0.85 * GW, GW, GD) * (1.0 - ss(1.25 * GW, 1.6 * GW, GD))                 # lateral and end moraines heaped along its edges
-H = H + 0.010 * MOR * (0.7 + 0.5 * perlin(U * 30, V * 30, 90))
+ICE_TOP = GZ + 0.022 * (1.0 - np.minimum(1.0, GD / GW) ** 2) + 0.004 * perlin(U * 12, V * 12, 91) - 0.008 * CREV + 0.022 * SERAC   # bulging, crevassed
+E = np.maximum(0.0, GD - GW)                                                    # how far out from the ice's margin
+TROUGH = np.maximum(np.minimum(H0, ICE_TOP + 2.0 * E), ICE_TOP - 1.0 * E)        # the walls rise from the ice; moraine banks heaped where the ground is lower
+H = H0 + (TROUGH - H0) * ss(0.34, 0.14, E)
+WG = ss(1.04 * GW, 0.92 * GW, GD)                                               # the ice itself
+MOR = ss(0.0, 0.006, E) * (1.0 - ss(0.03, 0.07, E)) + ss(0.004, 0.012, H - H0) * (E > 0.0)   # lateral and end moraines along its edges
+H = H + 0.008 * ss(0.0, 0.006, E) * (1.0 - ss(0.03, 0.07, E)) * (0.7 + 0.5 * perlin(U * 30, V * 30, 90))
 HW_R = 0.024 + 0.022 * RT                                                       # the river's half-width, widening downstream
 CARVE = 0.013 * (1.0 - ss(HW_R, HW_R + 0.022, RD)) * (1.0 - ss(1.34, 1.46, R))
 H = H - CARVE
@@ -263,7 +265,8 @@ SCREEP = (ss(0.25, 0.5, SLOPE) * (1.0 - ss(0.22, 0.36, H)) * ss(0.01, 0.04, MZ) 
           + 1.0 * ss(0.3, 0.6, MOR) * (1.0 - ss(0.6, 0.9, WG)) + 1.0 * ((RD > HW_R - 0.002) & (RD < HW_R + 0.014 + 0.012 * perlin(U * 25, V * 25, 205) + 0.03 * (RT < 0.12))))
 SCREEP = np.clip(SCREEP, 0.0, 1.0)
 ICEP = ss(0.45, 0.7, WG + 0.15 * perlin(U * 40, V * 40, 206)) * ss(0.12, 0.25, GT)
-DIRT = ICEP * np.clip(ss(0.7, 1.0, GT) + 0.6 * ss(0.8, 1.0, GD / GW) * ss(0.5, 0.7, GT), 0.0, 1.0)   # grey with grit at its snout and edges, blue in its cracks
+DIRT = ICEP * np.clip(ss(0.75, 1.0, GT) + 0.6 * ss(0.8, 1.0, GD / GW) * ss(0.5, 0.7, GT)
+                      + 0.9 * ss(0.10, 0.04, np.abs(GD / GW - 0.42 + 0.1 * perlin(U * 9.0, V * 9.0, 207))) * ss(0.4, 0.6, GT), 0.0, 1.0)   # grit at its snout and edges and in its medial moraines
 FOREST = ss(0.02, 0.2, fbm(U * 3.4, V * 3.4, 3, 210) + 0.4 * ss(0.03, 0.12, MZ) - 0.12) * ss(0.005, 0.03, MZ + 0.04 * ss(0.12, 0.3, RD)) \
     * (1.0 - ss(0.3, 0.4, H)) * (R < 1.32)
 LAP = (np.roll(H, 1, 0) + np.roll(H, -1, 0) + np.roll(H, 1, 1) + np.roll(H, -1, 1) - 4.0 * H) / (DX * DX)

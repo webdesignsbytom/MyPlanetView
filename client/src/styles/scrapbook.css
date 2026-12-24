@@ -2119,3 +2119,187 @@
     opacity: 1;
   }
 }
+
+/* ── Each book's look on what's round it (24 Dec 2026, the user's wishes: "these parts will always
+   need to match the scrapbook design the person selects", "the drop down menus need to match the
+   selected style as well"). [data-scrap-design] marks what takes a book's look: its cover, its
+   cards, the open page's viewer, the search and sort above the cards. Its cards' paper and inks
+   (--card-*, read by .scrap-card), and its controls' (--ctl-*): the site's own text fields,
+   dropdowns (open list too) and quiet buttons keep their shapes and sizes and take the book's
+   paper, ink and fill; the viewer's bars are a strip of its paper. Real paper, so the same in light
+   and dark mode. Never a red or burgundy line (the user's rule): the edges and focus rings are in
+   the book's dark ink, navy or pink. Unlayered, so these win over the site's layered utilities
+   (atlas-paperwork, the poster look's islands such as the cover). ──────────────────────────────── */
+
+/* The rose collage: rose fills, brown ink on a cream note (also the default, so a book's look never
+   inherits another's) */
+[data-scrap-design] {
+  --ctl-paper: #fffdf7;
+  --ctl-ink: #3a2923;
+  --ctl-edge: color-mix(in oklab, #3a2923 35%, transparent);
+  --ctl-hover: color-mix(in oklab, var(--rose) 30%, #fffdf7);
+  --ctl-fill: var(--rose-deep);
+  --ctl-fill-hover: color-mix(in oklab, var(--rose-deep) 88%, white);
+  --ctl-fill-ink: #fffdf7;
+  --ctl-fill-edge: color-mix(in oklab, #3a2923 55%, transparent);
+  --ctl-focus: #3a2923;
+  --ctl-scheme: light;
+  --ctl-bar: var(--vintage);
+  --ctl-bar-image: var(--grain-dark);
+  --ctl-bar-under: #d9c4ae;
+  --card-paper: var(--vintage);
+  --card-image: var(--grain-dark);
+  --card-under: #d9c4ae;
+  --card-shine: rgb(255 255 255 / 0.25);
+  --card-ink: #3a2923;
+  --card-name: var(--rose-deep);
+  --card-icon: var(--rose-deep);
+  --card-accent: var(--rose-deep);
+  --card-accent-ink: var(--note);
+}
+
+/* The kraft journal: a cream ticket's paper, dark brown ink and fills */
+[data-scrap-design='journal'] {
+  --ctl-paper: var(--ticket);
+  --ctl-ink: #2d1d0f;
+  --ctl-edge: color-mix(in oklab, #2d1d0f 40%, transparent);
+  --ctl-hover: color-mix(in oklab, var(--kraft) 40%, var(--ticket));
+  --ctl-fill: #5b4330;
+  --ctl-fill-hover: #6b5039;
+  --ctl-fill-ink: var(--ticket);
+  --ctl-fill-edge: #3e2a1a;
+  --ctl-focus: #2d1d0f;
+  --ctl-bar: var(--kraft);
+  --ctl-bar-image: var(--fibres), var(--grain-dark);
+  --ctl-bar-under: #b08c62;
+  --card-paper: var(--kraft);
+  --card-image: var(--fibres), var(--grain-dark);
+  --card-under: #b08c62;
+  --card-shine: rgb(255 255 255 / 0.18);
+  --card-ink: #2d1d0f;
+  --card-name: #2d1d0f;
+  --card-icon: #3b2715;
+  --card-accent: var(--ticket);
+  --card-accent-ink: #2d1d0f;
+}
+
+/* The black album: dark grey fields in white pen, pink fills with dark lettering */
+[data-scrap-design='night'] {
+  --ctl-paper: #34373b;
+  --ctl-ink: #f3eee4;
+  --ctl-edge: color-mix(in oklab, #f3eee4 35%, transparent);
+  --ctl-hover: color-mix(in oklab, var(--washi-blush) 22%, #34373b);
+  --ctl-fill: var(--washi-blush);
+  --ctl-fill-hover: color-mix(in oklab, var(--washi-blush) 82%, white);
+  --ctl-fill-ink: var(--chalk);
+  --ctl-fill-edge: color-mix(in oklab, #f3eee4 45%, transparent);
+  --ctl-focus: var(--washi-blush);
+  --ctl-scheme: dark;
+  --ctl-bar: var(--chalk);
+  --ctl-bar-image: var(--grain-light);
+  --ctl-bar-under: #161718;
+  --card-paper: var(--chalk);
+  --card-image: var(--grain-light);
+  --card-under: #161718;
+  --card-shine: rgb(255 255 255 / 0.08);
+  --card-ink: #f3eee4;
+  --card-name: #f3eee4;
+  --card-icon: var(--washi-blush);
+  --card-accent: var(--washi-blush);
+  --card-accent-ink: var(--chalk);
+}
+
+/* The ivory keepsake: a white note's paper, dark ink, navy fills */
+[data-scrap-design='keepsake'] {
+  --ctl-paper: #fffdf7;
+  --ctl-ink: #2a2420;
+  --ctl-edge: color-mix(in oklab, #2a2420 35%, transparent);
+  --ctl-hover: color-mix(in oklab, #2c3e57 12%, #fffdf7);
+  --ctl-fill: #2c3e57;
+  --ctl-fill-hover: #384d6b;
+  --ctl-fill-ink: var(--ivory);
+  --ctl-fill-edge: #1f2d42;
+  --ctl-focus: #2c3e57;
+  --ctl-bar: var(--ivory);
+  --ctl-bar-image: var(--grain-dark);
+  --ctl-bar-under: #ddd6c6;
+  --card-paper: var(--ivory);
+  --card-image: var(--grain-dark);
+  --card-under: #ddd6c6;
+  --card-shine: rgb(255 255 255 / 0.4);
+  --card-ink: #2a2420;
+  --card-name: #2a2420;
+  --card-icon: #2c3e57;
+  --card-accent: #2c3e57;
+  --card-accent-ink: var(--ivory);
+}
+
+/* Text fields (TextInput, components/ui): the tokens its classes read (bg-field,
+   border-field-edge, text-colour4, focus:border-colour6, focus:ring-colour6), set on the field
+   itself so nothing round it repoints them */
+[data-scrap-design] :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden']), textarea) {
+  --field: var(--ctl-paper);
+  --colour4: var(--ctl-ink);
+  --colour6: var(--ctl-focus);
+  --color-field: var(--ctl-paper);
+  --color-field-edge: var(--ctl-edge);
+  --color-colour4: var(--ctl-ink);
+  --color-colour6: var(--ctl-focus);
+  color-scheme: var(--ctl-scheme);
+}
+[data-scrap-design] :is(input, textarea)::placeholder {
+  color: color-mix(in oklab, var(--ctl-ink) 55%, transparent);
+}
+
+/* Dropdowns (styles/select.css): the box and its open list, a hovered option tinted, the chosen
+   one in the book's fill (it was the poster look's red on a grey list) */
+[data-scrap-design] .app-select {
+  --select-bg: var(--ctl-paper);
+  --select-text: var(--ctl-ink);
+  --select-border: var(--ctl-edge);
+  --select-list-bg: var(--ctl-paper);
+  --select-list-text: var(--ctl-ink);
+  --select-hover-bg: var(--ctl-hover);
+  --select-hover-text: var(--ctl-ink);
+  --select-checked-bg: var(--ctl-fill);
+  --select-checked-text: var(--ctl-fill-ink);
+  --select-focus: var(--ctl-focus);
+  color-scheme: var(--ctl-scheme);
+}
+
+/* Quiet buttons (btn-paper): filled in the book's colour, lettering in its paper's */
+[data-scrap-design] .btn-paper {
+  border-color: var(--ctl-fill-edge);
+  background-color: var(--ctl-fill);
+  background-image: none;
+  color: var(--ctl-fill-ink);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 2px 5px rgb(0 0 0 / 0.3);
+}
+[data-scrap-design] .btn-paper:hover:not(:disabled) {
+  border-color: var(--ctl-fill-edge);
+  background-color: var(--ctl-fill-hover);
+  color: var(--ctl-fill-ink);
+}
+
+/* The open page's bars (ScrapbookViewer): a strip of the book's paper, a page showing under it,
+   "Page 3 of 112" typed in its ink */
+[data-scrap-design] .scrap-viewer-bar,
+.scrap-viewer-bar[data-scrap-design] {
+  border-radius: 0.3rem;
+  background-color: var(--ctl-bar);
+  background-image: var(--ctl-bar-image);
+  color: var(--ctl-ink);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.18),
+    0 1px 0 rgb(0 0 0 / 0.18),
+    0 3px 0 -1px var(--ctl-bar-under),
+    0 4px 0 -1px rgb(0 0 0 / 0.16),
+    0 12px 18px -12px rgb(0 0 0 / 0.55);
+}
+[data-scrap-design] .scrap-viewer-at {
+  font-family: var(--typed);
+  letter-spacing: 0.06em;
+  color: var(--ctl-ink);
+}
