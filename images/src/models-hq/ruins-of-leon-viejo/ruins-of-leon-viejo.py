@@ -37,12 +37,12 @@ HOUSES = [((-23.0, -15.0, -8.5, 2.5), (-19.0,), (-3.0,), {'right': [(6.5, 1.4)],
           ((-17.0, -11.0, -17.5, -12.0), (-14.0,), (), {'right': [(2.6, 1.3)], 'back': [(1.8, 1.2)]}, 12),     # room walls across u and v, doors, seed
           ((10.5, 14.0, -20.0, -15.5), (), (-17.2,), {'left': [(1.4, 1.2)]}, 13),
           ((-20.0, -13.0, 5.0, 11.0), (-16.6,), (), {'front': [(4.5, 1.3)], 'right': [(3.0, 1.2)]}, 14)]
-VOLCANO = (3.0, 16.5, 16.0, 10.0, 9.0, 11.5)  # Momotombo: its summit, its foot's half-width and depth in front and behind, its height
+VOLCANO = (2.5, 16.5, 17.5, 10.5, 9.0, 12.5)  # Momotombo: its summit, its foot's half-width and depth in front and behind, its height
 PATHS = [[(8.5, -13.0), (14.0, -12.6), (16.75, -10.6)], [(-3.0, -10.5), (-3.0, -8.2)], [(-8.5, -14.9), (-11.6, -14.9)],
          [(-12.6, -2.0), (-15.6, -2.0)], [(-8.5, -11.5), (-13.6, -9.0), (-13.6, -2.0)], [(8.5, -18.6), (10.4, -18.6)]]
 APPROACH = ((0.0, -20.5), (0.0, -26.0))
 GUANACASTE = [(-14.5, 14.0, 6.6, 3.6), (17.5, 10.5, 6.4, 3.6)]       # u, v, the crown's height and radius, at the massif's sides
-GROVES = [(-6.5, 12.5, 3.6), (10.5, 11.0, 3.2)]                     # the groves on the massif's lower flanks: u, v, radius
+GROVES = [(-9.5, 15.5, 3.0), (14.0, 14.5, 2.8)]                     # the groves on the massif's lower flanks: u, v, radius
 FRONT_GROVE = (6.2, -22.6, 2.2)                                      # the low grove on the front lawn
 
 
@@ -81,8 +81,8 @@ RUINS = [CATH, MERCED, CLOISTER] + [h[0] for h in HOUSES]
 
 
 class Volcano:
-    """Momotombo: a broad massif behind the ruins, its foot two thirds of the tile wide, the concave flanks rising
-    gently and steepening into a cone cut into nine facets that meet in creases, gullied by broad ravines with spurs
+    """Momotombo: a broad massif behind the ruins, its foot two thirds of the tile wide, the full flanks easing out
+    at the toe, rising into a cone cut into nine facets that meet in creases, gullied by broad ravines with spurs
     between and lumpy all over; its crater a dish behind a jagged rim notched towards the camera, a pale fumarole in
     it. Forest-green scrub on the lower flanks and up the ravines, bare grey-brown rock and scree above, rusty near
     the top. Its far side comes down to the lawn well inside the rim."""
@@ -129,7 +129,7 @@ class Volcano:
         rim = 1.0 - 0.1 * math.exp(-(da / 0.4) ** 2) + 0.04 * _nz(a * 3.0, 0.0, sd + 1.0)        # the rim jagged, notched to the front
         if t > tc:
             s = (t - tc) / (1.0 - tc)
-            z = rim * (1.0 - s) ** 1.5 + 0.06 * lean * s * (1.0 - s) * 4.0                         # concave flanks, each facet tilted its own way
+            z = rim * (1.0 - s) ** 1.1 * sst(1.0, 0.82, t) + 0.06 * lean * s * (1.0 - s) * 4.0     # full flanks easing out at the toe, each facet tilted its own way
         else:
             s = t / tc
             z = rim - 0.12 * (1.0 - s * s) ** 1.5                                                  # the crater's dish
@@ -154,7 +154,7 @@ class Volcano:
         veg = 0.34 + 0.08 * _nz(x * 6.0, y * 6.0, self.seed + 5.0) + 0.25 * gully
         if rel < veg:
             return self.i_veg if _nz(x * 9.0, y * 9.0, self.seed + 6.0) > -0.15 else self.i_veg2
-        if rel > 0.74 and _nz(x * 7.0, y * 7.0, self.seed + 7.0) > 0.2:
+        if rel > 0.8 and _nz(x * 7.0, y * 7.0, self.seed + 7.0) > 0.35:
             return self.i_rust
         if nzv < 0.8:
             return self.i_rock if _nz(x * 3.0, y * 3.0, self.seed + 8.0) > -0.1 else self.i_rock2
@@ -455,7 +455,7 @@ def volcano_foot(x, y):
     return min(rel - 0.05, 0.3 - rel) * 6.0 + 0.25 * _nz(x * 3.0, y * 3.0, 8.8)
 
 
-wood(land, groves, kind='broadleaf', size=0.085, density=2.2, cap=44, seed=91, colours=('#2f5a2a', '#386630', '#2b5226'), gaps=0.05, edge=0.0)
+wood(land, groves, kind='broadleaf', size=0.07, density=2.0, cap=30, seed=91, colours=('#2f5a2a', '#386630', '#2b5226'), gaps=0.05, edge=0.0)
 wood(land, front_grove, kind='broadleaf', size=0.05, density=2.0, cap=8, seed=95, colours=('#3a6630', '#447236', '#355d2c'), gaps=0.0, edge=0.0)
 wood(land, volcano_foot, kind='broadleaf', size=0.036, density=1.4, cap=150, seed=93, colours=('#4f7434', '#5a7d3a', '#466b2f'), gaps=0.35, edge=0.0)
 

@@ -106,7 +106,7 @@ class Ridge:
         return crest * max(core, fan)
 
 
-A = Peak(0.02, 0.5, 0.27, 1.0, 1.5, 0, 1, 0.3)             # the tallest, in the middle of the amphitheatre
+A = Peak(0.02, 0.5, 0.27, 1.0, 1.5, 0, 1, 0.12)             # the tallest, in the middle of the amphitheatre
 B = Peak(-0.52, 0.62, 0.2, 0.78, 1.3, 25, 2, 0.12)
 C = Peak(0.7, 0.3, 0.19, 0.74, 1.35, -20, 3, 0.2)
 BACK = Peak(0.4, 0.88, 0.14, 0.66, 1.4, 10, 7, 0.1)
@@ -269,37 +269,6 @@ for h in HOUSES:
     hx, hy = house_spot(h)
     zg = min(land.z(hx + i * h[2] * 0.5 * S * HSC, hy + j * h[3] * 0.5 * S * HSC) for i in (-1, 1) for j in (-1, 1))
     place_at(house(h[2], h[3], h[4], h[5], h[7]), hx, hy, zg, -AZ + math.radians(h[6]))
-
-
-# ------------------------------------------------------------------ heath and scrub on the gentler shelves high on the peaks
-HEATH = [material('mdHeathBush', c, 0.9, vary=v, vary_scale=60.0, bump=0.4, bump_scale=200.0) for c, v in (('#4f6a31', '#5a7536'), ('#5d7738', '#687f3e'))]
-
-
-def heath():
-    rng = random.Random(4141)
-    blobs = [[], []]
-    for p in PEAKS:
-        spots = []
-        for _ in range(500):
-            if len(spots) >= 8:
-                break
-            rho, phi = rng.uniform(0.0, 0.8) * p.r, rng.uniform(-math.pi, math.pi)
-            u, v = rho * p.e * math.cos(phi), rho * math.sin(phi)
-            x, y = p.cx + u * p.ca - v * p.sa, p.cy + u * p.sa + v * p.ca
-            if field(x, y) < 0.5 * p.h or land.slope(x, y) > 1.7 or any(math.hypot(x - a, y - b) < 0.06 for a, b in spots):
-                continue
-            spots.append((x, y))
-            for k in range(rng.randint(4, 6)):
-                bx, by = x + rng.uniform(-0.03, 0.03), y + rng.uniform(-0.03, 0.03)
-                r = rng.uniform(0.018, 0.03)
-                blobs[k % 2].append((Vector((bx, by, G + land.ground(bx, by, r) + 0.35 * r)), r, 0.7))
-    for mat, b in zip(HEATH, blobs):
-        if b:
-            blob_cloud('mdHeathClumps', mat, b, subdivisions=2)
-    print('HEATH', sum(len(b) for b in blobs))
-
-
-heath()
 
 
 # ------------------------------------------------------------------ chestnut groves on the floor, the meadow, the visitors

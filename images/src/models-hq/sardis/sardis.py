@@ -26,7 +26,7 @@ rng = random.Random(1731)
 
 M['sdBrick'] = cavity(masonry('sardisBrick', '#a8654b', '#c8a88d', scale=1 / (0.34 * S), rough=0.9, vary='#b5755a'), 0.02, 0.55)
 M['sdRuin'] = cavity(masonry('sardisRuin', '#9d6a52', '#bba08a', scale=1 / (0.42 * S), rough=0.92, vary='#a88a70'), 0.02, 0.5)
-M['sdMarble'] = cavity(masonry('sardisMarble', '#e4ded3', '#c9c1b3', scale=1 / (1.1 * S), rough=0.55, vary='#dad3c6'), 0.015, 0.6)
+M['sdMarble'] = cavity(material('sardisMarble', '#e4ded3', 0.5, vary='#d8d1c5', vary_scale=40, bump=0.04, bump_scale=300), 0.015, 0.6)
 M['sdColGrey'] = material('sardisColGrey', '#c3beb5', 0.45, vary='#b4afa6', vary_scale=60, bump=0.05, bump_scale=300)
 M['sdColRose'] = material('sardisColRose', '#c9a294', 0.45, vary='#bd9384', vary_scale=60, bump=0.05, bump_scale=300)
 M['sdColWhite'] = material('sardisColWhite', '#e2ddd3', 0.45, vary='#d5cfc4', vary_scale=60, bump=0.05, bump_scale=300)
@@ -204,18 +204,18 @@ for s in (-1, 1):
         column(s * x, UY, UZ0, UZ1 - UZ0, UR, 'sdColWhite', twist=0.9 * s)
     for a, b in PAIRS:                                                                        # the entablature breaking forward over each pair
         entab(min(s * a, s * b), max(s * a, s * b), -1.95, WY0 + 0.3, LZ1, LZ2 - LZ1)
-    entab(min(s * 7.25, s * 8.65), max(s * 7.25, s * 8.65), -0.45, WY0 + 0.3, LZ1, LZ2 - LZ1)
+    entab(min(s * 7.25, s * 8.65), max(s * 7.25, s * 8.65), -0.45, WY0 + 0.3, LZ1, LZ2 - LZ1 - 0.04)    # recessed: its top below the pairs' (no shared planes)
     niche(s * 7.95, WY0, 2.6, 1.6, 4.6)                                                       # between the pairs: a niche below, a window above
     K.window(s * 7.95, WY0, 12.6, 1.3, 2.6, 0.0, -1.0, frame='sdMarble', glass='sdShade', bars=False, hood='cornice', depth=0.3)
     door(s * 4.95, WY0, Z0, 1.3, 3.0)                                                         # doors inside the pairs
     door(s * 10.8, WY0, Z0, 1.3, 3.0)
     niche(s * 4.95, WY0, 4.9, 1.1, 2.9)
     niche(s * 10.8, WY0, 4.9, 1.1, 2.9)
-entab(-2.95, 2.95, -0.45, WY0 + 0.3, LZ1, LZ2 - LZ1)                                          # over the gate
+entab(-2.95, 2.95, -0.45, WY0 + 0.3, LZ1, LZ2 - LZ1 - 0.04)                                   # over the gate
 for s in (-1, 1):
     a, b = PAIRS[1]
     entab(min(s * a, s * b), max(s * a, s * b), -1.7, WY0 + 0.3, UZ1, UZ2 - UZ1)              # the outer pairs' upper entablature
-    entab(min(s * 7.25, s * 8.65), max(s * 7.25, s * 8.65), -0.4, WY0 + 0.3, UZ1, UZ2 - UZ1)
+    entab(min(s * 7.25, s * 8.65), max(s * 7.25, s * 8.65), -0.4, WY0 + 0.3, UZ1, UZ2 - UZ1 - 0.04)
 entab(-7.25, 7.25, -1.7, WY0 + 0.3, UZ1, UZ2 - UZ1)                                          # the middle, under the pediment
 pediment(-7.25, 7.25, -1.95, WY0 + 0.6, UZ2, 2.9)
 
@@ -228,7 +228,7 @@ for s in (-1, 1):
         K.box('sdMarble', x0 - 0.3, ya, x1 + 0.3, yb, 19.3, 19.75)
     for xa, xb in ((x0 - 0.3, x0 + 0.3), (x1 - 0.3, x1 + 0.3)):
         K.box('sdMarble', xa, -0.4, xb, 6.7, 19.3, 19.75)
-    K.box('sdMarble', x0 - 0.15, -0.85, x1 + 0.15, 7.15, LZ2 - 0.3, LZ2)                       # a string course at the screen's cornice
+    K.box('sdMarble', x0 - 0.15, -0.85, x1 + 0.15, 7.15, LZ2 - 0.35, LZ2 - 0.05)                     # a string course at the screen's cornice
     xm = (x0 + x1) / 2
     for zz in (4.0, 13.0):
         K.opening('sdShade', xm, -0.7, zz, 1.1, 2.6, 0.0, -1.0, 'round', 0.3)

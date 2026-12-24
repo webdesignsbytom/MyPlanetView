@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
 from scenery import Land, wood, grass_drifts, scenery_rock, RIM_IN
+from hq import window_outline
 from mathutils import noise as mnoise
 
 setup(base=False)
@@ -161,6 +162,14 @@ def cut_rock(c):
 
 
 # ------------------------------------------------------------------ the facade: three arches on piers, archivolts, a cornice, the vestibule's stone doors
+def arch_wall(w_out, h_out, w_in, h_in):
+    """A bay of wall with a round arch through it, as (u, z) points: square outside, so the spandrels
+    between the arches are whole."""
+    outer = window_outline(w_out, h_out, 'rect')
+    inner = window_outline(w_in, h_in, 'round')
+    return [outer[1]] + outer[2:] + [outer[0], inner[0]] + list(reversed(inner[2:])) + [inner[1]]
+
+
 def facade(c):
     f, yb, top = c.floor, c.yb, c.ftop
     W = c.x1 - c.x0
@@ -172,7 +181,7 @@ def facade(c):
     K.box('ashlar', c.x0, yb - D, c.x0 + pier / 2, yb, f - 0.3, f + top)
     K.box('ashlar', c.x1 - pier / 2, yb - D, c.x1, yb, f - 0.3, f + top)
     for cx, (w, h) in zip(centres, c.arches):
-        K.relief('ashlar', cx, yb, 0.0, -1.0, 0.0, D, [(u, f + z) for u, z in Kit.arch_band(w + pier, top, w, h, 'round')])
+        K.relief('ashlar', cx, yb, 0.0, -1.0, 0.0, D, [(u, f + z) for u, z in arch_wall(w + pier, top, w, h)])
         K.relief('trim', cx, yb - D, 0.0, -1.0, 0.0, 0.14, [(u, f + z) for u, z in Kit.arch_band(w + 0.7, h + 0.35, w, h, 'round')])
         dw, dh = 0.55 * w, min(h - 2.4, 3.0)
         z0 = f + 0.35
@@ -285,7 +294,7 @@ def clear_all(x, y, r):
 
 OAK = ('#58693a', '#64753f', '#4c5d33')
 for (gx, gy, gr), seed in (((-12.0, 10.5, 6.5), 41), ((9.0, 7.5, 6.0), 42), ((5.0, 20.5, 6.0), 43), ((-13.0, 18.5, 5.0), 44),
-                           ((22.5, 6.0, 4.5), 45), ((-23.5, -2.0, 4.0), 46), ((-19.0, -18.0, 3.5), 47), ((23.5, -7.0, 3.5), 48)):
+                           ((22.5, 6.0, 4.5), 45), ((-23.5, -2.0, 4.0), 46), ((-19.0, -18.0, 3.5), 47), ((23.5, -7.0, 3.5), 48), ((17.0, -21.0, 3.5), 49)):
     cx, cy = PL.xy(gx, gy)
     wood(land, area=(cx, cy, gr * S), kind='broadleaf', size=0.08, density=2.4, cap=50, seed=seed, gaps=0.05, edge=0.12, colours=OAK,
          avoid=clear_all)

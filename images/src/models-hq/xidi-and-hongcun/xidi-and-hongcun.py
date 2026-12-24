@@ -6,7 +6,7 @@
 # embankment with washing steps runs in front of the village: white lime-washed houses with black-tiled
 # roofs, their gables raised in stepped horse-head walls capped in tile with upturned ends, their fronts
 # almost blind but for small windows under little tiled hoods and doorways under carved brick canopies;
-# South Lake Academy stands in the middle with its hall behind. The houses climb the slope in three rows
+# South Lake Academy stands in the middle with its hall behind. The houses climb the slope in two rows
 # to a wooded hill behind; willows stand at the horns of the lake and on the south bank, where a path runs
 # along the water, art students paint at their easels, lotus leaves float in the west of the lake, and
 # two great old trees mark the village's entrance.
@@ -48,7 +48,7 @@ class RPlan(Plan):
         lst.append((q.x, q.y, q.z, w * self.S, h * self.S, (nx * self.c - ny * self.s, nx * self.s + ny * self.c), shape))
 
 
-PL = RPlan(0.036, math.radians(-20.0))
+PL = RPlan(0.034, math.radians(-20.0))
 S = PL.S
 K = Kit(PL)
 RIN = (PLINTH_R - 0.01) / S                                            # where the ground tile's top meets its rounded edge, in metres
@@ -70,29 +70,29 @@ M['xhPlinth'] = material('xhPlinth', '#8e8b83', 0.9, vary='#7f7c75', vary_scale=
 M['xhTile'] = cavity(material('xhTile', '#4b4d50', 0.8, vary='#404245', vary_scale=1.0 / (1.5 * S), bump=0.4, bump_scale=1.0 / (0.08 * S)), 0.04, 0.6)
 M['xhCap'] = material('xhCap', '#3c3e41', 0.75, vary='#36383b', vary_scale=1.0 / (0.6 * S))
 M['xhStone'] = cavity(material('xhStone', '#9d988d', 0.85, vary='#8c877c', vary_scale=1.0 / (0.4 * S), bump=0.4, bump_scale=1.0 / (0.05 * S)), 0.03, 0.7)
-M['xhBridge'] = cavity(material('xhBridge', '#a39d90', 0.88, vary='#928c7f', vary_scale=1.0 / (0.7 * S), bump=0.5, bump_scale=1.0 / (0.06 * S)), 0.04, 0.65)
-M['xhRing'] = material('xhRing', '#8e887c', 0.85, vary='#827c71', vary_scale=1.0 / (0.3 * S), bump=0.4, bump_scale=1.0 / (0.05 * S))
+M['xhBridge'] = cavity(material('xhBridge', '#8f897c', 0.88, vary='#827c70', vary_scale=1.0 / (0.7 * S), bump=0.5, bump_scale=1.0 / (0.06 * S)), 0.04, 0.65)
+M['xhRing'] = material('xhRing', '#7b766b', 0.85, vary='#706b61', vary_scale=1.0 / (0.3 * S), bump=0.4, bump_scale=1.0 / (0.05 * S))
 M['xhBrick'] = material('xhBrick', '#8d8981', 0.85, vary='#827e77', vary_scale=1.0 / (0.2 * S), bump=0.5, bump_scale=1.0 / (0.03 * S))
 M['xhDoor'] = material('xhDoor', '#4d3a2b', 0.7, vary='#433226', vary_scale=1.0 / (0.3 * S))
 M['xhShade'] = material('xhShade', '#2e2b28', 0.8)
 M['xhLattice'] = material('xhLattice', '#6b4c33', 0.7)
 M['xhPlaque'] = material('xhPlaque', '#3b2c21', 0.5, coat=0.3)
-M['xhWater'] = material('xhWater', '#557a6b', 0.06, vary='#4c7062', vary_scale=1.0 / (5.0 * S), bump=0.03, bump_scale=1.0 / (0.8 * S), coat=0.6)
+M['xhWater'] = material('xhWater', '#46695a', 0.12, vary='#3f6253', vary_scale=1.0 / (5.0 * S), bump=0.03, bump_scale=1.0 / (0.8 * S), coat=0.4)
 M['xhLotus'] = material('xhLotus', '#5b8a3a', 0.6, vary='#6d9a44', vary_scale=1.0 / (0.8 * S))
 M['xhCanvas'] = material('xhCanvas', '#f2efe6', 0.8)
 M['xhEasel'] = material('xhEasel', '#6b4f36', 0.75)
 
 
 # ------------------------------------------------------------------ South Lake: an irregular crescent, its horns reaching forward
-XT = 22.5                                                              # its horns' tips, either side
+XT = 24.0                                                              # its horns' tips, either side
 
 
 def yc(x):
-    return -17.5 - 0.016 * x * x
+    return -17.0 - 0.016 * x * x
 
 
 def hw(x):
-    return 6.2 * max(0.0, 1.0 - (x / XT) ** 2) ** 0.55
+    return 10.0 * max(0.0, 1.0 - (x / XT) ** 2) ** 0.55
 
 
 def yb(x):
@@ -107,7 +107,7 @@ def yf(x):
 
 def yv(x):
     """The village's line: its rows and terraces follow the shore's sweep."""
-    return -11.3 - 0.016 * x * x
+    return -7.5 - 0.016 * x * x
 
 
 XS = [-XT + 2 * XT * k / 90 for k in range(91)]
@@ -129,7 +129,7 @@ def inside(poly, px, py):
     return hit
 
 
-GX0, GY0, GS, GNX, GNY = -27.0, -34.0, 0.5, 109, 63                    # the lake's distance field, on a grid
+GX0, GY0, GS, GNX, GNY = -28.0, -32.0, 0.5, 113, 61                    # the lake's distance field, on a grid
 SDF = []
 for j in range(GNY):
     row = []
@@ -156,9 +156,9 @@ def lake_d(x, y):
 # the dyke across the lake on the slant, the bridge at its middle (its arch faces the camera's way)
 TX, TY = -math.sqrt(0.5), math.sqrt(0.5)                               # along the dyke, from the south bank to the north
 NX_, NY_ = -math.sqrt(0.5), -math.sqrt(0.5)                            # its face towards the camera
-CX, CY = 0.0, -17.6                                                    # the bridge's middle
-DYKE = 11.0                                                            # the dyke's half-length
-SPAN = 7.0                                                             # the bridge's half-length along the dyke
+CX, CY = 0.0, -17.0                                                    # the bridge's middle
+DYKE, DYKE_B = 16.0, 13.0                                              # the dyke's length to the south bank, and to the north
+SPAN = 9.0                                                             # the bridge's half-length along the dyke
 
 
 def along_dyke(x, y):
@@ -172,19 +172,18 @@ def bed(d):
 
 def hill(x, y):
     s = y - yv(x)
-    return 7.5 * smooth((s - 37.5) / 9.0) * (0.85 + 0.15 * nz(x * 0.1, y * 0.1, 7.0))
+    return 8.0 * smooth((s - 25.0) / 8.0) * (0.85 + 0.15 * nz(x * 0.1, y * 0.1, 7.0))
 
 
 def terrace(x, y):
-    s = y - yv(x)
-    return 1.2 * smooth((s - 14.0) / 1.2) + 1.2 * smooth((s - 25.5) / 1.2)
+    return smooth((y - yv(x) - 13.5) / 1.2)
 
 
 def ground_raw(x, y):
     d, back = lake_d(x, y)
     soft = bed(d) if d > 0.0 else WL + 0.05 + (-WL - 0.05) * smooth(-d / 1.8)
     if back:
-        hard = smooth((21.0 - abs(x)) / 1.0)
+        hard = smooth((XT - 1.0 - abs(x)) / 1.0)
         firm = bed(d) if d > -0.3 else 0.0                              # the embankment's wall hides the step
         z = hard * firm + (1.0 - hard) * soft
         if d < -0.3:
@@ -220,13 +219,13 @@ class Ground(Land):
             return self.i['bed']
         if math.hypot(x, y) > PLINTH_R - 0.03:
             return 0
-        if back and abs(mx) < 29.0 + 1.5 * nz(my * 0.2, 0.0, 5.0) and hill(mx, my) < 0.25 and (abs(mx) < 21.0 or d < -1.5):
+        if back and abs(mx) < 28.5 + 1.5 * nz(my * 0.2, 0.0, 5.0) and hill(mx, my) < 0.25 and (my > yv(mx) + 1.5 or d > -4.5):
             return self.i['pave']
         if not back and -3.0 < d < -1.7:
             return self.i['path']
         if not back and d > -0.9:
             return self.i['mud']
-        if nzv < 0.75:
+        if nzv < 0.55 and hill(mx, my) < 0.5:
             return 1
         return 0
 
@@ -240,9 +239,9 @@ land.build()
 
 
 # ------------------------------------------------------------------ the water, the embankment, the washing steps, lotus
-K.solid('water', [(-26.0, -30.0), (26.0, -30.0), (26.0, -7.5), (-26.0, -7.5)], WL - 0.3, WL)     # under the land but where the lake is
+K.solid('water', [(-27.0, -29.0), (27.0, -29.0), (27.0, -4.0), (-27.0, -4.0)], WL - 0.3, WL)     # under the land but where the lake is
 
-WALL = [p for p in SHORE_B if abs(p[0]) < 21.8]
+WALL = [p for p in SHORE_B if abs(p[0]) < XT - 0.7]
 
 
 def shore_normal(k, pts):
@@ -256,7 +255,7 @@ INNER = [(x - nx * 0.6, y - ny * 0.6) for k, (x, y) in enumerate(WALL) for nx, n
 for k in range(len(WALL) - 1):
     K.solid('stone', [FACE[k], FACE[k + 1], INNER[k + 1], INNER[k]], -1.3, 0.12)
 
-for sx in (-14.5, 11.5):                                               # washing steps down to the water
+for sx in (-15.5, 12.5):                                               # washing steps down to the water
     k = min(range(len(WALL)), key=lambda i: abs(WALL[i][0] - sx))
     nx, ny = shore_normal(k, WALL)
     a = math.atan2(ny, nx) - math.pi / 2
@@ -268,8 +267,8 @@ LOTUS = []
 for _ in range(400):                                                    # lotus leaves in the west of the lake
     if len(LOTUS) >= 48:
         break
-    x, y = rng.uniform(-19.0, -8.0), rng.uniform(-24.0, -15.0)
-    if math.hypot((x + 13.5) / 1.4, y + 20.0) > 3.6 + 0.8 * nz(x * 0.4, y * 0.4, 8.0) or lake_d(x, y)[0] < 0.9:
+    x, y = rng.uniform(-21.0, -9.0), rng.uniform(-24.0, -13.0)
+    if math.hypot((x + 15.0) / 1.4, y + 19.0) > 3.8 + 0.8 * nz(x * 0.4, y * 0.4, 8.0) or lake_d(x, y)[0] < 0.9:
         continue
     if abs(along_dyke(x, y)[1]) < 3.0 or any(math.hypot(x - lx, y - ly) < 0.75 for lx, ly in LOTUS):
         continue
@@ -283,27 +282,28 @@ def dyke_quad(u0, u1, half):
             (CX + TX * u1 - NX_ * half, CY + TY * u1 - NY_ * half), (CX + TX * u0 - NX_ * half, CY + TY * u0 - NY_ * half)]
 
 
-for u0, u1 in ((-DYKE, -SPAN + 0.3), (SPAN - 0.3, DYKE)):
+for u0, u1 in ((-DYKE, -SPAN + 0.3), (SPAN - 0.3, DYKE_B)):
     K.solid('stone', dyke_quad(u0, u1, 1.5), -1.4, 0.1)
-    for side in (-1, 1):                                                # kerbs along its edges
-        q = dyke_quad(u0, u1, 1.5)
-        inner = dyke_quad(u0, u1, 1.2)
+    k0, k1 = (u0 + 0.15, u1) if u0 < -SPAN else (u0, u1 - 0.15)
+    for side in (-1, 1):                                                # kerbs along its edges, a little proud of its sides
+        q = dyke_quad(k0, k1, 1.55)
+        inner = dyke_quad(k0, k1, 1.2)
         if side > 0:
             K.solid('bridge', [q[0], q[1], inner[1], inner[0]], 0.05, 0.24)
         else:
             K.solid('bridge', [inner[3], inner[2], q[2], q[3]], 0.05, 0.24)
 
-R_ARC, Z_SPRING = 2.7, WL - 0.15
+R_ARC, Z_SPRING = 3.5, WL - 0.15
 
 
 def deck(u):
-    return 0.1 + 2.55 * max(0.0, 1.0 - (u / SPAN) ** 2) ** 0.9
+    return 0.1 + 3.5 * max(0.0, 1.0 - (u / SPAN) ** 2) ** 0.9
 
 
 prof = [(-SPAN, -1.6), (-R_ARC, -1.6), (-R_ARC, Z_SPRING)]
 prof += [(R_ARC * math.cos(math.pi * (1 - k / 24)), Z_SPRING + R_ARC * math.sin(math.pi * (1 - k / 24))) for k in range(1, 24)]
 prof += [(R_ARC, Z_SPRING), (R_ARC, -1.6), (SPAN, -1.6), (SPAN, 0.1)]
-TREADS = 28
+TREADS = 36
 for k in range(TREADS):                                                # the stairs over the hump
     ua, ub = SPAN - 2 * SPAN * k / TREADS, SPAN - 2 * SPAN * (k + 1) / TREADS
     zt = deck((ua + ub) / 2)
@@ -316,7 +316,7 @@ for side in (-1, 1):                                                   # the par
     d0, d1 = (1.4, 1.78) if side > 0 else (-1.78, -1.4)
     K.relief('bridge', CX, CY, NX_, NY_, d0, d1, pp)
     for end in (-1, 1):                                                # the posts at its ends
-        uc = end * (SPAN - 0.1)
+        uc = end * (SPAN - 0.35)
         d0p, d1p = (1.3, 1.86) if side > 0 else (-1.86, -1.3)
         K.relief('stone', CX, CY, NX_, NY_, d0p, d1p, [(uc - 0.3, 0.0), (uc + 0.3, 0.0), (uc + 0.3, deck(uc) + 0.95), (uc - 0.3, deck(uc) + 0.95)])
         K.relief('cap', CX, CY, NX_, NY_, d0p - 0.05, d1p + 0.05, [(uc - 0.36, deck(uc) + 0.95), (uc + 0.36, deck(uc) + 0.95), (uc + 0.2, deck(uc) + 1.15), (uc - 0.2, deck(uc) + 1.15)])
@@ -373,7 +373,7 @@ def horse_wall(cx, cy, nx, ny, half_w, foot, roofz, ridge, steps, t=0.5):
     coping(*at(0.0), nx, ny, 2 * (half_w - steps * sw) + 0.12, zs[steps], dc, half)
     for i in range(steps + 1):
         for s in (-1, 1):
-            coping(*at(s * (half_w - i * sw - 0.2)), nx, ny, 0.6, zs[i], dc, half + 0.04, lift=0.12, rise=0.34)
+            coping(*at(s * (half_w - i * sw - 0.2)), nx, ny, 0.6, zs[i], dc, half + 0.04, lift=0.08, rise=0.34)
 
 
 def gate(x, y, w=1.4, h=2.4, tiers=1):
@@ -466,47 +466,41 @@ def front_y(x0, x1):
 
 
 # the first row along the embankment; South Lake Academy in the middle, where the dyke comes ashore
-ROW1 = [(-29.0, -21.6, 'gable', 6.8, 2, 0.35, [(0.7, 4.3)], []), (-20.8, -16.3, 'eave', 6.4, 2, 0.5, [(0.25, 4.2)], []),
-        (1.3, 9.3, 'gable', 7.4, 3, 0.5, [(0.22, 4.6), (0.78, 4.6)], []), (10.1, 15.0, 'eave', 6.8, 2, 0.4, [], [(0.62, 4.1)]),
-        (15.8, 22.8, 'gable', 7.0, 2, 0.6, [(0.25, 4.4)], []), (23.6, 29.0, 'eave', 6.4, 2, 0.5, [(0.25, 4.1), (0.75, 4.1)], [])]
+ROW1 = [(-27.5, -21.4, 'gable', 6.6, 2, 0.35, [(0.7, 4.2)], []), (-20.6, -16.4, 'eave', 6.4, 2, 0.5, [(0.25, 4.2)], []),
+        (-15.6, -11.8, 'eave', 6.2, 2, 0.5, [], []), (1.8, 8.4, 'gable', 7.2, 3, 0.5, [(0.22, 4.5), (0.78, 4.5)], []),
+        (9.2, 13.6, 'eave', 6.6, 2, 0.4, [], [(0.62, 4.0)]), (14.4, 19.4, 'gable', 6.8, 2, 0.6, [(0.25, 4.3)], []),
+        (20.2, 25.5, 'eave', 6.4, 2, 0.5, [(0.25, 4.1), (0.75, 4.1)], [])]
 for x0, x1, kind, H, st, dr, ws, lt in ROW1:
     y0 = front_y(x0, x1)
-    huizhou(x0, y0, x1, min(y0 + 11.0, yv((x0 + x1) / 2) + 13.2), H, kind, st, door=dr, wins=ws, lattice=lt)
+    huizhou(x0, y0, x1, min(y0 + 11.0, yv((x0 + x1) / 2) + 12.6), H, kind, st, door=dr, wins=ws, lattice=lt)
 
-AX0, AX1 = -15.4, 0.4                                                  # South Lake Academy
+AX0, AX1 = -11.0, 1.0                                                  # South Lake Academy
 AY0 = front_y(AX0, AX1)
-huizhou(AX0, AY0, AX1, AY0 + 11.0, 8.2, 'eave', 3, door=0.5, wins=[(0.08, 2.2), (0.92, 2.2)],
-        lattice=[(0.14, 4.9), (0.3, 4.9), (0.7, 4.9), (0.86, 4.9)], gate_w=2.3, tiers=2)
+huizhou(AX0, AY0, AX1, yv(-5.0) + 12.6, 8.0, 'eave', 3, door=0.5,
+        lattice=[(0.12, 4.8), (0.88, 4.8)], wins=[(0.3, 5.0), (0.7, 5.0)], gate_w=2.3, tiers=2)
 for a in (0.2, 0.8):                                                   # its side doors
     gate(AX0 + (AX1 - AX0) * a, AY0 - 0.05, 1.2, 2.3)
-K.relief('stone', (AX0 + AX1) / 2, AY0 - 0.05, 0.0, -1.0, -0.1, 0.2, [(-1.5, 6.15), (1.5, 6.15), (1.5, 7.25), (-1.5, 7.25)])    # its name board
-K.relief('plaque', (AX0 + AX1) / 2, AY0 - 0.05, 0.0, -1.0, -0.1, 0.27, [(-1.3, 6.3), (1.3, 6.3), (1.3, 7.1), (-1.3, 7.1)])
-huizhou(-14.0, yv(-7.3) + 15.6, -1.0, yv(-7.3) + 25.0, 9.4, 'eave', 3, z0=1.2, foot=-1.6, door=0.5,
-        lattice=[(0.25, 5.6), (0.5, 5.6), (0.75, 5.6)], gate_w=1.8)    # its hall behind, on the terrace
+K.relief('stone', (AX0 + AX1) / 2, AY0 - 0.05, 0.0, -1.0, -0.1, 0.2, [(-1.5, 6.6), (1.5, 6.6), (1.5, 7.6), (-1.5, 7.6)])    # its name board
+K.relief('plaque', (AX0 + AX1) / 2, AY0 - 0.05, 0.0, -1.0, -0.1, 0.27, [(-1.3, 6.75), (1.3, 6.75), (1.3, 7.45), (-1.3, 7.45)])
+huizhou(-10.0, yv(-5.0) + 15.0, 0.0, yv(-5.0) + 24.0, 9.0, 'eave', 3, z0=1.0, foot=-1.4, door=0.5,
+        lattice=[(0.25, 5.4), (0.5, 5.4), (0.75, 5.4)], gate_w=1.8)    # its hall behind, on the terrace
 
-ROW2 = [(-27.0, -20.0, 'eave', 7.0, 2, [(0.3, 4.5), (0.7, 4.5)], []), (-19.2, -14.8, 'gable', 7.4, 2, [(0.5, 4.8)], []),
-        (0.0, 7.2, 'gable', 8.0, 3, [(0.25, 5.0), (0.75, 5.0)], []), (8.0, 13.6, 'eave', 7.0, 2, [], [(0.5, 4.6)]),
-        (14.4, 21.4, 'gable', 7.6, 2, [(0.5, 4.8)], []), (22.2, 27.5, 'eave', 6.8, 2, [(0.5, 4.4)], [])]
+ROW2 = [(-27.5, -20.5, 'eave', 6.8, 2, [(0.3, 4.4), (0.7, 4.4)], []), (-19.7, -15.3, 'gable', 7.2, 2, [(0.5, 4.7)], []),
+        (-14.5, -10.8, 'eave', 6.6, 2, [(0.5, 4.3)], []), (0.8, 7.6, 'gable', 7.6, 3, [(0.25, 4.9), (0.75, 4.9)], []),
+        (8.4, 13.8, 'eave', 6.8, 2, [], [(0.5, 4.5)]), (14.6, 21.0, 'gable', 7.2, 2, [(0.5, 4.7)], []), (21.8, 27.0, 'eave', 6.6, 2, [(0.5, 4.3)], [])]
 for x0, x1, kind, H, st, ws, lt in ROW2:
-    y0 = yv((x0 + x1) / 2) + 15.6
-    huizhou(x0, y0, x1, y0 + 9.0, H, kind, st, z0=1.2, foot=-1.6, door=0.5 if kind == 'eave' else 0.3, wins=ws, lattice=lt)
-
-ROW3 = [(-22.0, -15.0, 'gable', 7.4, 2, [(0.5, 4.8)]), (-14.2, -7.6, 'eave', 7.2, 2, [(0.3, 4.6), (0.7, 4.6)]),
-        (-6.8, 0.6, 'gable', 8.4, 3, [(0.3, 5.0), (0.7, 5.0)]), (1.4, 7.8, 'eave', 7.2, 2, [(0.5, 4.6)]),
-        (8.6, 15.6, 'gable', 7.6, 2, [(0.5, 4.8)]), (16.4, 21.6, 'eave', 6.8, 2, [(0.4, 4.4)])]
-for x0, x1, kind, H, st, ws in ROW3:
-    y0 = yv((x0 + x1) / 2) + 27.1
-    huizhou(x0, y0, x1, y0 + 8.5, H, kind, st, z0=2.4, foot=-1.6, door=None, wins=ws)
+    y0 = yv((x0 + x1) / 2) + 15.0
+    huizhou(x0, y0, x1, y0 + 8.5, H, kind, st, z0=1.0, foot=-1.4, door=0.5 if kind == 'eave' else 0.3, wins=ws, lattice=lt)
 print('XIDI houses', len(HOUSES))
 
 
 # ------------------------------------------------------------------ the south bank: easels, then trees and grass
-EASELS = [(-6.5, -28.4, 0.25), (-3.4, -29.3, -0.15), (9.6, -29.9, 0.3)]
+EASELS = [(-6.5, -31.6, 0.25), (-3.4, -32.5, -0.15), (12.6, -32.2, 0.3)]
 for ex, ey, a in EASELS:
     z = ground(ex, ey)
     PL.zoff = z
     K.turned_box('canvas', ex, ey, 0.75, 0.05, 0.95, 1.55, a)
-    for lx, ly in ((-0.3, 0.05), (0.3, 0.05), (0.0, 0.45)):
+    for lx, ly in ((-0.3, 0.08), (0.3, 0.08), (0.0, 0.45)):
         c, s_ = math.cos(a), math.sin(a)
         K.turned_box('easel', ex + c * lx - s_ * ly, ey + s_ * lx + c * ly, 0.05, 0.05, 0.0, 1.7, a)
     PL.zoff = 0.0
@@ -527,21 +521,42 @@ def avoid(x, y, r):
     return abs(u) < DYKE + 1.0 and abs(v) < 2.5 + rm
 
 
+def off_dyke(x, y, r):
+    u, v = along_dyke(*PL.back(x, y))
+    return abs(u) < DYKE + 1.0 and abs(v) < 2.2 + r / S
+
+
+def houses_only(x, y, r):
+    """Keeps the willows off the houses and the dyke only: they lean out over the water."""
+    mx, my = PL.back(x, y)
+    rm = r / S + 0.4
+    if any(x0 - rm < mx < x1 + rm and y0 - rm - 1.0 < my < y1 + rm for x0, y0, x1, y1 in HOUSES):
+        return True
+    if lake_d(mx, my)[0] > 0.3:
+        return True
+    u, v = along_dyke(mx, my)
+    return abs(u) < DYKE + 1.0 and abs(v) < 2.5 + rm
+
+
 def in_tile(fn):
     return lambda x, y: fn(*PL.back(x, y))
 
 
-wood(land, in_tile(lambda x, y: (hill(x, y) - 0.6) / 2.0), kind='mixed', size=0.085, density=1.1, cap=170, seed=41, avoid=avoid, gaps=0.2)
+wood(land, in_tile(lambda x, y: (hill(x, y) - 0.6) / 2.0), kind='broadleaf', size=0.08, density=1.15, cap=190, seed=41, avoid=avoid, gaps=0.2)
+wood(land, in_tile(lambda x, y: (hill(x, y) - 2.5) / 2.0 - 0.6 * nz(x * 0.15, y * 0.15, 9.0)), kind='broadleaf', size=0.06, density=1.3, cap=40, seed=43,
+     avoid=avoid, colours=('#7f9e45', '#8ba84e', '#71923f'))                # bamboo groves, paler
 WILLOWS = ('#7c9e48', '#8aa953', '#6c9040')
-for k, (cx, cy, r) in enumerate(((-16.5, -30.5, 3.2), (15.5, -31.0, 2.8), (-25.6, -26.5, 2.6), (25.4, -25.8, 2.6), (-22.0, -33.5, 2.2))):
-    wood(land, (*PL.xy(cx, cy), r * S), kind='broadleaf', size=0.07, density=1.4, cap=5, seed=61 + k, colours=WILLOWS, avoid=avoid, edge=0.15, gaps=0.0)
-for k, (cx, cy) in enumerate(((-32.5, -15.5), (-33.0, -8.0))):         # the two great old trees at the village's entrance
+for k, (cx, cy, r) in enumerate(((-22.0, -32.0, 2.6), (22.0, -32.5, 2.6), (-27.0, -26.0, 2.6), (27.0, -25.5, 2.6), (-19.5, -15.5, 1.8),
+                                 (19.0, -14.5, 1.8))):
+    wood(land, (*PL.xy(cx, cy), r * S), kind='broadleaf', size=0.065, density=1.4, cap=5, seed=61 + k, colours=WILLOWS, avoid=houses_only,
+         edge=0.15, gaps=0.0)
+for k, (cx, cy) in enumerate(((-33.5, -16.0), (-34.0, -8.5))):         # the two great old trees at the village's entrance
     wood(land, (*PL.xy(cx, cy), 1.5 * S), kind='broadleaf', size=0.12, density=1.0, cap=1, seed=71 + k, colours=('#4f7a30', '#5d8536', '#456d2b'),
          edge=0.0, gaps=0.0)
 for k, (cx, cy, r) in enumerate(((31.5, -12.0, 4.0), (32.0, 1.0, 3.5), (-32.0, 3.0, 3.5))):
     wood(land, (*PL.xy(cx, cy), r * S), kind='broadleaf', size=0.08, density=1.3, cap=8, seed=81 + k, avoid=avoid)
 grass_drifts(land, in_tile(lambda x, y: 1.0 - abs(lake_d(x, y)[0] + 0.7) / 0.5 if not lake_d(x, y)[1] else -1.0), size=0.03, density=1.4, cap=260,
-             seed=33, colours=('#7d9446', '#8f9a4f', '#6b8a3c'))
+             seed=33, colours=('#7d9446', '#8f9a4f', '#6b8a3c'), avoid=off_dyke)
 grass_drifts(land, in_tile(lambda x, y: 0.4 if not lake_d(x, y)[1] and lake_d(x, y)[0] < -4.0 else -1.0), size=0.026, density=0.5, cap=160, seed=35,
              avoid=avoid)
 
@@ -551,12 +566,12 @@ def along(u, v=0.0):
     return CX + TX * u + NX_ * v, CY + TY * u + NY_ * v
 
 
-SPOTS = [(-9.0, -26.6), (-1.5, -27.2), (12.0, -27.9), (17.5, -27.4), (-5.8, -29.3), (-2.8, -30.2), (10.3, -30.7)]
+SPOTS = [(-9.0, -29.6), (-1.5, -30.0), (14.5, -30.2), (18.5, -29.4), (-5.8, -32.3), (-2.8, -33.2), (13.3, -32.9)]
 SPOTS = [(x, y, ground(x, y)) for x, y in SPOTS]
-SPOTS += [(*along(0.3, 0.4), deck(0.3)), (*along(-3.6, -0.3), deck(3.6)), (*along(-9.0, 0.2), 0.1), (*along(8.6, -0.4), 0.1)]
-for x in (-18.5, -12.0, -1.5, 5.5, 13.0):
+SPOTS += [(*along(0.3, 0.4), deck(0.3)), (*along(-3.6, -0.3), deck(3.6)), (*along(-10.5, 0.2), 0.1), (*along(10.5, -0.4), 0.1)]
+for x in (-17.5, -12.0, -1.5, 5.5, 13.0):
     SPOTS.append((x, yb(x) + 1.6, 0.0))
-SPOTS.append((-6.2, AY0 - 1.2, 0.0))
+SPOTS.append((-3.8, AY0 - 1.2, 0.0))
 K.people(SPOTS, PL.people_scale(1.5), seed=1002)
 
 K.build({'wall': M['xhWall'], 'plinth': M['xhPlinth'], 'roof': M['xhTile'], 'cap': M['xhCap'], 'stone': M['xhStone'], 'bridge': M['xhBridge'],

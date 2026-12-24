@@ -1,0 +1,2 @@
+STYLE florence-duomo X
+STYLE hildesheim-st-michael R2
