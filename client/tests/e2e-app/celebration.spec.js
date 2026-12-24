@@ -1,4 +1,4 @@
-import { test, expect, closeLandmark, openMap, openSettings, openTool, tickLandmark } from './fixtures.js';
+import { test, expect, closeLandmark, opacityOf, openMap, openSettings, openTool, stopCelebrationAt, tickLandmark } from './fixtures.js';
 
 // The celebration (24 Nov 2026, the user's wish): stars, the landmark's little 3D model and its
 // passport stamp when a landmark is stamped for the first time (a tick, or a photo's landmark
@@ -511,15 +511,8 @@ test.describe('with motion', () => {
   // the confetti from number 2. and making the models bigger where possible"), for a landmark too
   // ("use the same sort of thing for the landmark seen animation"). Its animations are stopped
   // at moments after the screen opens, to see each in turn
-  const stopAt = (page, ms) =>
-    page.evaluate((at) => {
-      for (const animation of document.getAnimations()) {
-        if (!animation.animationName?.startsWith('celebration-')) continue;
-        animation.pause();
-        animation.currentTime = at;
-      }
-    }, ms);
-  const opacity = (locator) => locator.evaluate((el) => Number(getComputedStyle(el).opacity));
+  const stopAt = stopCelebrationAt;
+  const opacity = opacityOf;
 
   test('a country lands: the plane flies in, its colour spreads over its plain outline, the confetti falls, its landmarks pop up, then the stamp comes down', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
@@ -584,6 +577,50 @@ test.describe('with motion', () => {
 
     await stopAt(page, 3200);
     expect(await opacity(stamp)).toBe(1);
+  });
+
+  // 24 Dec 2026, the user's wish: "they dont all need the plane landing, but we want the same
+  // basic style"
+  test('a place completed fills with gold to the top as its models pop up, back to its colour before its medal comes down', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const ticket = await openCountry(page, 'Estonia');
+    const tallinnCard = await tickLandmark(page, ticket, 'Tallinn Old Town');
+    await celebrationOf(page, 'Tallinn Old Town').getByRole('button', { name: 'Carry on' }).click();
+    await celebrationOf(page, 'You visited Estonia!').getByRole('button', { name: 'Carry on' }).click();
+    await expect(page.locator('[data-celebration]')).toHaveCount(0);
+    await closeLandmark(tallinnCard);
+    await tickLandmark(page, ticket, 'Struve Geodetic Arc (Tartu Observatory)');
+    await celebrationOf(page, 'Struve Geodetic Arc (Tartu Observatory)').getByRole('button', { name: 'Carry on' }).click();
+
+    const complete = celebrationOf(page, 'You completed Estonia!');
+    await expect(complete.locator('[data-celebration-outline="EE"]')).toBeVisible();
+    const gold = complete.locator('[data-celebration-outline-gold="EE"]').locator('xpath=..');
+    const models = complete.locator('[data-celebration-models] > *');
+    const medal = complete.locator('[data-celebration-medal]');
+    expect(await models.count()).toBeGreaterThan(0);
+    await expect(complete.locator('[data-celebration-plane]')).toHaveCount(0);
+    await expect(page.locator('[data-celebration-confetti] > *')).toHaveCount(90);
+    // How far down the gold's top edge is, as a share of the country
+    const goldTop = () => gold.evaluate((el) => parseFloat(getComputedStyle(el).clipPath.replace(/^inset\(/, '')));
+
+    // Rising: the gold part of the way up, the first model popping up, no medal
+    await stopAt(page, 800);
+    expect(await goldTop()).toBeGreaterThan(5);
+    expect(await goldTop()).toBeLessThan(95);
+    expect(await opacity(gold)).toBeGreaterThan(0.8);
+    expect(await opacity(medal)).toBe(0);
+
+    // Full: to the top, fading back to its colour, every model up, the medal still to come
+    await stopAt(page, 1600);
+    expect(await goldTop()).toBe(0);
+    expect(await opacity(gold)).toBeLessThan(0.9);
+    for (const model of await models.all()) expect(await opacity(model)).toBe(1);
+    expect(await opacity(medal)).toBe(0);
+
+    // Its colour again, and the medal down
+    await stopAt(page, 3000);
+    expect(await opacity(gold)).toBe(0);
+    expect(await opacity(medal)).toBe(1);
   });
 });
 

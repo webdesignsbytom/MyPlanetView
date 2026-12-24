@@ -497,6 +497,24 @@ export async function tickLandmark(page, ticket, name, been = true) {
   return card;
 }
 
+/**
+ * Every animation of the celebration screen (styles/celebration.css, each named celebration-…)
+ * stopped at `ms` after the screen opened, to look at that moment of it (24 Dec 2026). Only
+ * with motion on (`reducedMotion: 'no-preference'`).
+ */
+export function stopCelebrationAt(page, ms) {
+  return page.evaluate((at) => {
+    for (const animation of document.getAnimations()) {
+      if (!animation.animationName?.startsWith('celebration-')) continue;
+      animation.pause();
+      animation.currentTime = at;
+    }
+  }, ms);
+}
+
+/** An element's opacity as drawn now, a number. */
+export const opacityOf = (locator) => locator.evaluate((el) => Number(getComputedStyle(el).opacity));
+
 /** Shut a landmark's card with its close stamp, back to the ticket. */
 export async function closeLandmark(card) {
   await card.getByRole('button', { name: 'Close', exact: true }).click();
