@@ -127,4 +127,59 @@ describe('StampLabPage (dev server only)', () => {
     fireEvent.click(buttons[3]);
     expect(scrolled).toEqual(['country-stamps']);
   });
+
+  // 24 Dec 2026, the user's wish: "apply the worn look to exactly these stamps on the dev page", with
+  // the pages' postmarks listed, all the country stamps and the passport stamps
+  it('prints worn, in their groups, exactly the pages’ postmarks, the country stamps and the passport stamps', () => {
+    renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
+    const nameOf = (tile) => tile.querySelector('figcaption strong').textContent;
+    const worn = (id) => [...tiles(id)].filter((tile) => tile.querySelector('[data-stamp-worn]')).map(nameOf);
+    expect(worn('postmarks')).toEqual([
+      'MY PLANET · VIEW',
+      'TRAVEL · STORIES',
+      'ALL · ABOARD',
+      'WISH YOU · WERE HERE',
+      'BON · VOYAGE',
+      'AIR · MAIL',
+      'ONE DAY · SOMEDAY',
+      'RACE YOUR · FRIENDS',
+      'AROUND THE · WORLD',
+      'FIRST · PLACE',
+      'FINISH · LINE',
+      'WHERE · NEXT?',
+      'SAFE · TRAVELS',
+      'GUESS THE · COUNTRY',
+      'WHERE IN · THE WORLD?',
+      'NEW EVERY · DAY',
+      'SIX TRIES · TO GUESS',
+      'QUESTIONS · ANSWERED',
+      'TRAVEL · GUIDE',
+      'PASSPORT · CONTROL',
+      'DECEMBER · BEST TIME',
+      'DECEMBER · WORLDWIDE',
+      'BOARDING · PASS',
+      'TRAVEL · PLANS',
+      'SEE THE · WORLD',
+      'HEAD TO · HEAD',
+      'PHOTO · ALBUM',
+      'SENT WITH · LOVE',
+      'ONCE IN A · LIFETIME',
+    ]);
+    for (const id of ['country-stamps', 'passport-stamps']) expect(worn(id), id).toEqual([...tiles(id)].map(nameOf));
+    expect(worn('country-stamps')).toHaveLength(LOADING_STAMPS.length + 2);
+    for (const id of ['gold-postmarks', 'rubber-stamps', 'airport-stamps', 'site-stamps']) expect(worn(id), id).toEqual([]);
+    // Each worn tile's places' names and dates lie unworn over it
+    for (const tile of document.querySelectorAll('[data-stamp-section]:not([data-stamp-section^="one-of-each"]) [data-stamp-tile]')) {
+      if (!tile.querySelector('[data-stamp-worn]')) continue;
+      expect(tile.querySelector('[data-stamp-kept]').getAttribute('aria-hidden'), nameOf(tile)).toBe('true');
+    }
+    const kept = (id, name) =>
+      [...[...tiles(id)].find((tile) => nameOf(tile) === name).querySelectorAll('[data-stamp-kept] [data-stamp-keep]')].map((text) => text.textContent);
+    expect(kept('postmarks', 'DECEMBER · BEST TIME')).toEqual(['DECEMBER']);
+    expect(kept('postmarks', 'BON · VOYAGE')).toEqual([]);
+    expect(kept('passport-stamps', `Landmark stamp · ${STAMP_SHAPES[0]}`)).toEqual(['EIFFEL TOWER', '12 APR 2019']);
+    expect(kept('passport-stamps', 'Guide stamp')).toEqual(['PORTUGAL']);
+    expect(kept('passport-stamps', 'Stamp still to get')).toEqual(['Sagrada Família']);
+    expect(kept('country-stamps', 'City stamp · LUANDA')).toEqual(expect.arrayContaining(['LUANDA']));
+  });
 });

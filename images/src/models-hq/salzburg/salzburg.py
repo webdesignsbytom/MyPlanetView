@@ -161,6 +161,7 @@ ROLES = {'render': cavity(material('sbRender', '#f0ebe0', 0.9, vary='#e3ddcf', v
          'glass': material('sbGlass', '#3d4750', 0.3), 'door': material('sbDoor', '#5a4636', 0.7),
          'dark': material('sbDark', '#35302b', 0.9), 'louvre': material('sbLouvre', '#6b5b48', 0.8),
          'gold': M['gold'], 'steel': material('sbSteel', '#7c8387', 0.45, metallic=0.6), 'iron': material('sbIron', '#3e4245', 0.5, metallic=0.5),
+         'stone': cavity(ashlar('sbBastion', '#cbc1ac', '#8f8676', '#bfb5a0', 1.5, 0.75, S), 0.02, 0.55),
          'quay': cavity(ashlar('sbQuay', '#b9b2a4', '#8c8579', '#aea799', 1.4, 0.7, S), 0.02, 0.55),
          'kerb': cavity(material('sbKerb', '#a59e91', 0.85, vary='#999285', vary_scale=1.0 / (0.6 * S), bump=0.3, bump_scale=1.0 / (0.05 * S)), 0.02, 0.6),
          'water': material('sbFountainWater', '#6e9c98', 0.1),
@@ -331,6 +332,8 @@ house_row(36.0, 74.0, -36.0, 10.0, 13.0, 17.0, 15, arcades=0.2)
 house_row(40.0, 74.0, -21.0, 10.0, 12.0, 16.0, 16, arcades=0.0)
 house_row(40.0, 66.0, -6.0, 10.0, 12.0, 15.0, 17, arcades=0.0)
 house_row(-34.0, -8.0, 9.0, 9.0, 11.0, 14.0, 18, arcades=0.0)
+house_row(-95.0, -79.0, -23.0, 10.0, 12.0, 15.0, 19, arcades=0.0)              # the town's ends, out to the rim
+house_row(77.0, 93.0, -24.0, 10.0, 12.0, 15.0, 20, arcades=0.0)
 
 # ------------------------------------------------------------------ the cathedral
 KD = Kit(PL)
@@ -630,12 +633,28 @@ def block(x0, y0, x1, y1, h, rise, name, roof='tile', faces=(), rows=(), wstep=3
         dormer(KC, xd, y0 + 0.4, h + s * 1.1, roof, 'render', frame='trim')
 
 
-def round_tower(name, x, y, r, h, cap_rise, cap_over=0.7, segs=48, ports=0, wins=()):
+def round_tower(name, x, y, r, h, cap_rise, cap_over=0.7, segs=48, ports=0, wins=(), plinth=0):
     """A round tower or bastion: rough stone below, white render above, cordon and eaves, gun ports and windows,
-    its tiled cap and finial."""
+    its tiled cap and finial. A bastion (`plinth` gun ports) stands on a battered plinth of dressed stone with a
+    rounded cordon on top and its gun ports, the render above it."""
     lo = low(x - r, y - r, x + r, y + r) - 1.0
     rb = r + 0.5 + 0.12 * (3.0 - lo)                                   # battered
-    lathe(f'{name}Base', ROLES['footing'], [(rb * S, lo * S), ((r + 0.5) * S, 3.0 * S)], PL.p(x, y, 0.0), segs=segs)
+    if plinth:
+        zc, rc = lo + 0.6 * (3.0 - lo), r + 0.9
+        lathe(f'{name}Plinth', ROLES['stone'], [(rb * S, lo * S), (rc * S, zc * S)], PL.p(x, y, 0.0), segs=segs)
+        lathe(f'{name}Cordon', ROLES['trim'], [(a * S, b * S) for a, b in ((rc - 0.2, zc - 0.45), (rc + 0.25, zc - 0.32), (rc + 0.42, zc),
+                                                                          (rc + 0.25, zc + 0.32), (rc - 0.35, zc + 0.45))],
+              PL.p(x, y, 0.0), segs=segs, smooth=True)
+        lathe(f'{name}Base', ROLES['footing'], [((rc - 0.12) * S, zc * S), ((r + 0.5) * S, 3.0 * S)], PL.p(x, y, 0.0), segs=segs)
+        zp = lo + 0.55 * (zc - lo)
+        rp = rb + (rc - rb) * (zp + 0.35 - lo) / (zc - lo)
+        for k in range(plinth):
+            a = math.radians(212.0 + 116.0 * k / max(1, plinth - 1))
+            ca, sa = math.cos(a), math.sin(a)
+            KC.relief('trim', x + rp * ca, y + rp * sa, ca, sa, -0.6, 0.4, [(u, zp + v) for u, v in Kit.arch_band(1.5, 1.05, 0.95, 0.7, 'round')])
+            KC.relief('dark', x + rp * ca, y + rp * sa, ca, sa, -0.6, 0.12, [(u, zp + v) for u, v in hq.window_outline(0.95, 0.7, 'round')])
+    else:
+        lathe(f'{name}Base', ROLES['footing'], [(rb * S, lo * S), ((r + 0.5) * S, 3.0 * S)], PL.p(x, y, 0.0), segs=segs)
     lathe(f'{name}Skirt', ROLES['rubble'], [((rb + 0.3) * S, lo * S), ((rb + 0.05) * S, min(3.0, lo + 2.5) * S)], PL.p(x, y, 0.0), segs=segs)
     lathe(f'{name}', ROLES['render'], [(r * S, 3.0 * S), (r * S, h * S)], PL.p(x, y, 0.0), segs=segs)
     for z0, z1, o in ((2.8, 3.4, 0.75), (h - 0.5, h, 0.35)):
@@ -676,8 +695,8 @@ for k in range(6):
     a = 2 * math.pi * k / 6 + 0.3
     KC.relief('dark', 24.0 + 4.2 * math.cos(a), 52.0 + 4.2 * math.sin(a), math.cos(a), math.sin(a), -0.4, 0.02, [(u, 25.0 + v) for u, v in hq.window_outline(1.2, 3.2, 'round')])
     KC.relief('trim', 24.0 + 4.2 * math.cos(a), 52.0 + 4.2 * math.sin(a), math.cos(a), math.sin(a), -0.05, 0.25, [(u, 25.0 + v) for u, v in Kit.arch_band(1.7, 3.45, 1.2, 3.2, 'round')])
-round_tower('bastionW', -46.0, 40.0, 7.0, 13.0, 4.5, segs=56, ports=6, wins=((230.0, 9.0), (270.0, 9.0), (310.0, 9.0)))
-round_tower('bastionE', 42.0, 44.0, 6.0, 15.0, 4.5, segs=48, ports=5, wins=((250.0, 10.5), (300.0, 10.5), (340.0, 10.5)))
+round_tower('bastionW', -46.0, 40.0, 7.0, 13.0, 4.5, segs=56, ports=6, wins=((230.0, 9.0), (270.0, 9.0), (310.0, 9.0)), plinth=4)
+round_tower('bastionE', 42.0, 44.0, 6.0, 15.0, 4.5, segs=48, ports=5, wins=((250.0, 10.5), (300.0, 10.5), (340.0, 10.5)), plinth=3)
 # the Reckturm: tall and square, its corbelled gallery, the turrets at its corners, a tall roof
 RX0, RY0, RA, RH = -50.0, 58.0, 7.5, 32.0
 footing(RX0, RY0, RX0 + RA, RY0 + RA)
@@ -756,6 +775,21 @@ for k, (x, y, r) in enumerate(((-62.0, 30.0, 6.0), (56.0, 34.0, 6.0), (-30.0, 76
     wood(land, (x * S, y * S, r * S), kind='conifer', size=0.04, density=2.4, cap=10, seed=60 + k, edge=0.1, gaps=0.0, avoid=avoid)
 wood(None, lambda x, y: min(far_bank(x, y), (38.0 - abs(x / S)) / 2.0), kind='broadleaf', size=0.042, density=1.4, cap=30, seed=41, edge=0.05, gaps=0.0,
      colours=('#4f8a3a', '#5a9442', '#46803a'))
+
+
+def avoid_town(x, y, r):
+    """Keeps a square's tree off the buildings and inside the rim."""
+    if math.hypot(x, y) + r > (PLINTH_R - 0.07) or Town.kind(x / S, y / S) != 0:
+        return True
+    cx, cy = int(math.floor(x / 0.1)), int(math.floor(y / 0.1))
+    return any(math.hypot(x - ox, y - oy) < 0.8 * (r + orr) for i in (-1, 0, 1) for j in (-1, 0, 1)
+               for ox, oy, orr in land.taken.get((cx + i, cy + j), ()))
+
+
+for k, (x, y, r) in enumerate(((-87.0, 7.0, 8.0), (60.0, 13.0, 8.0), (84.0, 2.0, 7.0))):    # trees in the squares at the town's ends
+    for tx, ty, tr in wood(None, (x * S, y * S, r * S), kind='broadleaf', size=0.04, density=2.0, cap=9, seed=70 + k, edge=0.1, gaps=0.0,
+                           colours=('#4f8a3a', '#5a9442', '#46803a'), avoid=avoid_town):
+        annulus(f'sbTreePit{k}_{int(tx * 1000)}_{int(ty * 1000)}', ROLES['kerb'], 1.1 * S, 0.8 * S, G - 0.05 * S, G + 0.28 * S, segs=20, center=(tx, ty))
 grass_drifts(land, lambda x, y: (YF - 18.0 - y / S) / 2.0, size=0.026, density=1.0, cap=200, seed=47, avoid=avoid)
 
 # ------------------------------------------------------------------ people on the quays, the squares and the bridge

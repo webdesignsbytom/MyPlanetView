@@ -3,6 +3,9 @@ import { test, expect } from './fixtures.js';
 // 24 Dec 2026, the user's wishes after a sweep of every page at seven screen sizes (320 to 2560px):
 // nothing runs past a narrow phone, each thing shrunk only as far as it must and back to its own
 // size as soon as it fits, and nothing squeezed on a 1024px screen
+// A page's first opening on the dev server waits for its code: past the suite's 10 s on a busy
+// machine, so the 30 s the map's tests allow
+const PAGE_MS = 30_000;
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const titleSize = (page) => page.locator('h1').first().evaluate((h1) => parseFloat(getComputedStyle(h1).fontSize));
 // Every element under `selector` whose words run out of its box
@@ -19,7 +22,7 @@ test.describe('Screen sizes', () => {
     ];
     for (const [path, heading, size] of pages) {
       await page.goto(path);
-      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible({ timeout: PAGE_MS });
       expect(await sideways(page), path).toBe(0);
       expect(await titleSize(page), path).toBe(size);
     }
@@ -29,7 +32,7 @@ test.describe('Screen sizes', () => {
     expect(await sideways(page)).toBe(0);
     await page.goto('/account');
     await page.setViewportSize({ width: 350, height: 640 });
-    await expect(page.getByRole('heading', { level: 1, name: 'Your account' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Your account' })).toBeVisible({ timeout: PAGE_MS });
     expect(await titleSize(page)).toBe(48);
     expect(await sideways(page)).toBe(0);
   });
@@ -38,7 +41,7 @@ test.describe('Screen sizes', () => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/pricing');
     const names = '[data-compare-plan] > span:first-child, [data-compare-heading] span span';
-    await expect(page.locator('[data-compare-plan]')).toHaveCount(3);
+    await expect(page.locator('[data-compare-plan]')).toHaveCount(3, { timeout: PAGE_MS });
     expect(await spills(page, names)).toEqual([]);
     await page.setViewportSize({ width: 390, height: 844 });
     const sizes = await page.locator(names).evaluateAll((els) => els.map((el) => getComputedStyle(el).fontSize));
@@ -49,7 +52,7 @@ test.describe('Screen sizes', () => {
     await page.setViewportSize({ width: 1024, height: 768 });
     await page.goto('/countries/australia');
     const pills = page.getByRole('navigation', { name: 'Where to go, month by month' }).getByRole('link');
-    await expect(pills.first()).toBeVisible();
+    await expect(pills.first()).toBeVisible({ timeout: PAGE_MS });
     const looks = await pills.evaluateAll((links) =>
       links.map((a) => {
         const words = a.querySelector('span').getBoundingClientRect();
@@ -69,7 +72,7 @@ test.describe('Screen sizes', () => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto('/about');
     const gap = () => page.locator('[data-about-group]').first().evaluate((card) => getComputedStyle(card.closest('ul')).columnGap);
-    await expect(page.locator('[data-about-group]')).toHaveCount(3);
+    await expect(page.locator('[data-about-group]')).toHaveCount(3, { timeout: PAGE_MS });
     expect(await gap()).toBe('8px');
     expect(await spills(page, '[data-about-group-head] *')).toEqual([]);
     await page.setViewportSize({ width: 1024, height: 768 });
@@ -79,7 +82,7 @@ test.describe('Screen sizes', () => {
   test('the country finder’s letters take two rows from lg, A to M over N to Z, each letter inside its button', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 768 });
     await page.goto('/countries');
-    await expect(page.locator('[data-letter="Z"]')).toBeVisible();
+    await expect(page.locator('[data-letter="Z"]')).toBeVisible({ timeout: PAGE_MS });
     const top = (value) => page.locator(`[data-letter="${value}"]`).evaluate((el) => Math.round(el.getBoundingClientRect().top));
     const first = await top('all');
     expect(await top('M')).toBe(first);
@@ -92,7 +95,7 @@ test.describe('Screen sizes', () => {
   test('the account’s cards take the whole width beside the index until xl', async ({ page }) => {
     await page.setViewportSize({ width: 1075, height: 824 });
     await page.goto('/account');
-    await expect(page.getByRole('heading', { level: 1, name: 'Your account' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Your account' })).toBeVisible({ timeout: PAGE_MS });
     const width = (selector) => page.locator(selector).evaluate((el) => el.getBoundingClientRect().width);
     // 1075 less the page's edges, the index and the gap: about 680px (three quarters left 440)
     expect(await width('[data-account-cards]')).toBeGreaterThan(640);

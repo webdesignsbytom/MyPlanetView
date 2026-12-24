@@ -163,4 +163,19 @@ describe('LandmarkStamp', () => {
     const circle = draw(stampOf({ isUnesco: true }));
     expect(circle.querySelector('g[transform^="translate"]').getAttribute('transform')).toBe('translate(93 146)');
   });
+
+  // 24 Dec 2026, the user's word: "with the damaged/worn effect, never effect the name of the
+  // places or the dates on the stamps"
+  it('marks the landmark’s name and the date’s line to be kept whole when printed worn', () => {
+    for (const shape of STAMP_SHAPES) {
+      const stamp = { landmarkId: idWithShape(shape), name: 'Eiffel Tower', stampedOn: '2019-04-12', isUnesco: false, photo: null };
+      const { container, unmount } = render(<LandmarkStamp stamp={stamp} countryCode='JP' />);
+      const kept = [...container.querySelectorAll('[data-stamp-keep]')].map((text) => [text.textContent, text.getAttribute('data-stamp-keep')]);
+      expect(kept, shape).toEqual([
+        ['EIFFEL TOWER', 'place'],
+        ['12 APR 2019 • 日本', 'date'],
+      ]);
+      unmount();
+    }
+  });
 });

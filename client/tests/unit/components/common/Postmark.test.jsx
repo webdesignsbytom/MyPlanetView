@@ -111,4 +111,11 @@ describe('Postmark', () => {
     expect(ringsOf(thin)).toEqual(['5', '2.5']);
     expect(thin.querySelector('[data-postmark-ring="outer"]').getAttribute('r')).toBe('84');
   });
+
+  // 24 Dec 2026, the user's word: a worn print never loses a bit of a place's name or a date
+  it('marks a line that is a date or a place’s name to be kept whole when printed worn, and none unasked', () => {
+    const kept = (props) => [...render(<Postmark id='mark' {...props} />).container.querySelectorAll('[data-stamp-keep]')].map((text) => [text.textContent, text.dataset.stampKeep]);
+    expect(kept({ top: 'DECEMBER', bottom: 'BEST TIME', keep: { top: 'date' } })).toEqual([['DECEMBER', 'date']]);
+    expect(kept({ top: 'BON', bottom: 'VOYAGE' })).toEqual([]);
+  });
 });
