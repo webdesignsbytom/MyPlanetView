@@ -212,8 +212,16 @@ def magnetic_signs(name, x, y, z0, h, a, upside, south):
 # ------------------------------------------------------------------ the sea off Adélie Land, its ice floes; the post on the biggest
 PX, PY = -0.02, 0.18                                       # the pole
 SEA = -0.03
-FLOES = [(0.0, 0.05, 0.58, 1.0), (-1.0, -0.42, 0.22, 2.0), (0.95, -0.5, 0.17, 3.0), (1.02, 0.52, 0.21, 4.0), (-0.88, 0.72, 0.19, 5.0),
-         (-0.32, -1.02, 0.13, 6.0), (0.42, 1.08, 0.14, 7.0), (0.38, -1.0, 0.09, 8.0), (-1.18, 0.12, 0.08, 9.0), (0.62, -0.95, 0.06, 10.0)]
+FLOE_AT = [(0.0, 0.05, 0.6, 0.018), (0.95, 0.42, 0.3, 0.016), (1.12, -0.16, 0.17, 0.013), (0.72, -0.64, 0.12, 0.011), (-0.95, -0.3, 0.3, 0.016),
+           (-0.7, 0.78, 0.22, 0.014), (-1.2, 0.36, 0.12, 0.011), (-0.2, -1.0, 0.13, 0.012), (0.25, -1.13, 0.07, 0.01), (0.32, 1.1, 0.14, 0.012)]
+_fr = random.Random(5)
+FLOES = []                                                 # each an angular plate: its outline, its reach, its top
+for cx, cy, r, top in FLOE_AT:
+    n = _fr.randint(6, 9)
+    angs = sorted(_fr.uniform(0, 2 * math.pi) for _ in range(n))
+    angs = [a for k, a in enumerate(angs) if k == 0 or a - angs[k - 1] > 0.35]
+    pts = [(cx + r * _fr.uniform(0.72, 1.15) * math.cos(a), cy + r * _fr.uniform(0.72, 1.15) * math.sin(a)) for a in angs]
+    FLOES.append((cx, cy, r * 1.2, top, pts))
 
 
 def smooth01(t):
@@ -222,21 +230,25 @@ def smooth01(t):
 
 
 def floe_d(x, y):
-    """How far inside the nearest floe's edge (x, y) lies (below 0 in the water), and that floe's seed."""
-    best, seed = -9.0, 0.0
-    for cx, cy, r, sd in FLOES:
-        dx, dy = x - cx, y - cy
-        rr = math.hypot(dx, dy)
-        a = math.atan2(dy, dx)
-        edge = r * (1.0 + 0.16 * nz(math.cos(a) * 1.6, math.sin(a) * 1.6, sd) + 0.05 * nz(math.cos(a) * 5.0, math.sin(a) * 5.0, sd + 0.5))
-        if edge - rr > best:
-            best, seed = edge - rr, sd
-    return best, seed
+    """How far inside the nearest floe's edge (x, y) lies (below 0 in the water), and that floe's top."""
+    best, top = -9.0, 0.012
+    for cx, cy, reach, t, pts in FLOES:
+        if math.hypot(x - cx, y - cy) > reach + 0.25:
+            continue
+        d = seg_dist(x, y, pts + pts[:1])
+        inside = False
+        for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
+            if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+                inside = not inside
+        d = d if inside else -d
+        if d > best:
+            best, top = d, t
+    return best, top
 
 
 def surface(x, y):
-    d, sd = floe_d(x, y)
-    top = 0.014 + 0.004 * nz(x, y, 6.0, sd) + 0.003 * (1.0 - abs(nz(x * 3.0, y * 12.0, sd + 2.0))) ** 4
+    d, t = floe_d(x, y)
+    top = t + 0.004 * nz(x, y, 6.0, 1.5) + 0.004 * (1.0 - abs(nz(x * 3.0, y * 12.0, 2.0))) ** 4
     rp = math.hypot(x - PX, y - PY)
     top += 0.022 * max(0.0, 1.0 - rp / 0.2) ** 2
     if d <= 0.0:
@@ -284,7 +296,7 @@ n = 0
 while n < 70:
     x, y = rng.uniform(-1.4, 1.4), rng.uniform(-1.4, 1.4)
     d, _ = floe_d(x, y)
-    if math.hypot(x, y) > 1.38 or not -0.2 < d < -0.03:
+    if math.hypot(x, y) > 1.38 or not -0.16 < d < -0.03:
         continue
     s = rng.uniform(0.012, 0.03)
     M = Matrix.Translation((x, y, G + SEA + s * 0.1)) @ Matrix.Rotation(rng.uniform(0, 6.3), 4, 'Z') @ Matrix.Rotation(rng.uniform(-0.25, 0.25), 4, 'X')

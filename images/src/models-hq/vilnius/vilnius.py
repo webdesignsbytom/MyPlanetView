@@ -1,19 +1,25 @@
-# Vilnius Cathedral, its bell tower and Gediminas Hill in the high-quality look (hq.py, parts.py, scenery.py),
-# laid out in metres with north up and seen from the south-west: the white neoclassical cathedral big in the
-# tile, its west portico of six Doric columns on their steps under the triglyph frieze and the pediment, the
-# group of Noah's sacrifice in the tympanum, St Helena with her gilded cross on the top and St Stanislaus and
-# St Casimir on the corners, the doors and saints in their niches in the wall behind; the Doric colonnade down
-# the south side with the saints in the niches behind it and panels over them; the low tin roof behind the
-# attic; St Casimir's chapel at the south-east corner, its drum with windows and pilasters, the green copper
-# dome, the lantern and the gilded crown; the white bell tower standing apart in the square, its round lower
-# part with bands, the three octagonal tiers with pilasters, arched openings and the clocks, their skirts of
-# roof, the spire and cross; Gediminas Hill behind, wooded all over its steep slopes, the path up it, the
-# Upper Castle's ruined walls and Gediminas Tower on the top in red brick with the flag; the Neris running past
-# behind, grassy banks and groups of trees, a square of granite flags round the portico and the bell tower and
-# lawns beyond, people. Every pilaster, frame, panel, niche, triglyph, cornice and opening stands proud or is
-# set back in real depth. The statues are the scanned St John of Nepomuk in _sources/nepomuk/ (CC0) and the
-# scanned Madonnina in _sources/madonnina/ (UBICA.srl, CC BY 4.0), in white stone. The hill is drawn lower than
-# the real one (24 metres, not 48) and nearer, the bell tower a little nearer the portico.
+# Vilnius Cathedral Square in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres with north up
+# and seen from the south-west: the white neoclassical cathedral, its west portico of six Doric columns on their
+# steps under the triglyph frieze and the pediment, the group of Noah's sacrifice in the tympanum, St Helena with
+# her gilded cross on the top and St Stanislaus and St Casimir on the corners, the doors and saints in their niches
+# in the wall behind; the Doric colonnade down the south side with the saints in the niches behind it and panels
+# over them; the low tin roof behind the attic; St Casimir's chapel at the south-east corner, its drum with windows
+# and pilasters, the green copper dome, the lantern and the gilded crown; the white bell tower standing apart in
+# the square, its round lower part with bands, the three octagonal tiers with pilasters, arched openings and the
+# clocks, their skirts of roof, the spire and cross. Behind the cathedral the Palace of the Grand Dukes, white
+# round its courtyard: its plinth, quoins, string courses and cornice, the arched windows of its ground floor and
+# the framed ones over them, the door on its steps under the balcony, the gateway facing the cathedral, the arcade
+# in the courtyard, its red roofs laid in courses of tiles with dormers and chimneys. Across the street the Old
+# Arsenal, its windows, doors, cornice, round window in the gable and high tiled roof; along the square's south
+# side the old town's houses in their colours, each with its framed windows and door, cornice, tiled roof, dormers
+# and chimney. The square paved in granite out to the street and its kerbs, lamps and benches, people. Gediminas
+# Hill behind the palace, wooded all over its steep slopes, the path up it, the Upper Castle's ruined walls and
+# Gediminas Tower on the top in red brick with the flag; the Neris past its grassy bank and groups of trees. Every
+# pilaster, frame, panel, niche, triglyph, quoin, cornice, dormer and opening stands proud or is set back in real
+# depth. The statues are the scanned St John of Nepomuk in _sources/nepomuk/ (CC0) and the scanned Madonnina in
+# _sources/madonnina/ (UBICA.srl, CC BY 4.0), in white stone. The hill is drawn lower than the real one (24
+# metres, not 48) and everything nearer together, the bell tower a little nearer the portico, the arsenal moved
+# west of its real place beside the hill so that it shows beside the cathedral.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P vilnius.py -- vilnius-1024.png 1024 vilnius.blend [samples]
 import itertools, math, os, sys
@@ -26,8 +32,8 @@ from scenery import *
 import scenery
 
 setup(base=False)
-T0 = (-6.2, 16.8)                                 # the plan's point at the tile's middle (metres, the cathedral's middle at 0, 0)
-PL = Plan(0.0186, origin=T0)
+T0 = (-4.0, 0.0)                                  # the plan's point at the tile's middle (metres, the cathedral's middle at -6, 0)
+PL = Plan(0.0166, origin=T0)
 S = PL.S
 UID = itertools.count()
 rng = random.Random(1387)
@@ -40,13 +46,17 @@ def nm(prefix):
 # ------------------------------------------------------------------ the plan, in metres (x east, y north)
 CW, CE, CS, CN = -32.0, 20.0, -15.0, 15.0        # the cathedral's walls
 B = (-68.0, -18.0)                                 # the bell tower
-H = (35.0, 40.0)                                   # Gediminas Hill's middle
+H = (46.0, 46.0)                                   # Gediminas Hill's middle
 HILL_H, HILL_P, HILL_R = 24.0, 8.0, 32.0           # its height over the square, its flat top's radius, its foot's
-TG = (33.0, 41.5)                                  # Gediminas Tower
+TG = (44.0, 47.5)                                  # Gediminas Tower
+PX0, PX1, PY0, PY1, PD, PH = 30.0, 66.0, -20.0, 16.0, 11.0, 16.6   # the palace round its courtyard, its wings' depth, its eaves
+AX0, AX1, AY0, AY1, AH = -66.0, -40.0, 33.0, 42.0, 9.6             # the Old Arsenal and its eaves
+SXW, SX1, SY0, SY1 = -74.0, 20.0, 24.0, 31.0       # the street: its ends and its kerbs
 RECTS = [(-43.6, -14.7, CW, 14.7), (CW, -21.7, CE, CN), (6.0, -25.0, CE, CS)]
 CIRCLES = [(B[0], B[1], 7.2)]
-HILL_PATH = [(12.0, 22.0), (22.0, 16.5), (34.0, 17.5), (44.0, 23.5), (43.5, 30.5), (36.0, 32.5)]
-RIVER_TILE = [(-100.0, -5.0), (-62.0, 18.0), (-36.0, 40.0), (-14.0, 62.0), (-2.0, 100.0)]    # the Neris (tile metres)
+BUILT = RECTS + [(PX0, PY0, PX1, PY1), (AX0, AY0, AX1, AY1)]      # the houses join it as they are built
+HILL_PATH = [(22.0, 27.0), (31.0, 22.0), (44.0, 20.5), (55.0, 25.0), (56.0, 33.5), (48.0, 37.5)]
+RIVER_PLAN = [(-112.0, 40.0), (-84.0, 48.0), (-60.0, 53.0), (-42.0, 58.0), (-30.0, 66.0), (-24.0, 82.0), (-20.0, 110.0)]   # the Neris
 
 
 def sdbox(xm, ym, x0, y0, x1, y1, r):
@@ -61,13 +71,18 @@ def hill_d(xm, ym):
     return math.hypot(dx, dy) * (1.0 + 0.05 * math.sin(3.0 * math.atan2(dy, dx) + 0.7))
 
 
-def base(x, y):
-    """The square's level ground and Gediminas Hill rising steeply from it, its top flat, its foot back to the
-    square's level short of the rim (tile units in and out)."""
-    xm, ym = x / S + T0[0], y / S + T0[1]
+def hill_m(xm, ym, x, y):
+    """Gediminas Hill's height in metres at plan (xm, ym), tile (x, y), its foot cut level round the palace."""
     h = HILL_H * (1.0 - sst(HILL_P, HILL_R, hill_d(xm, ym) + 1.5 * scenery._nz(x * 1.2, y * 1.2, 2.2)))
+    return h * sst(2.0, 9.0, sdbox(xm, ym, PX0, PY0, PX1, PY1, 1.0))
+
+
+def base(x, y):
+    """The square's level paving and the river's bank, Gediminas Hill rising steeply behind the palace, its top
+    flat, its foot back to the square's level short of the rim (tile units in and out)."""
+    xm, ym = x / S + T0[0], y / S + T0[1]
     rim = 1.0 - sst(PLINTH_R - 0.17, PLINTH_R - 0.03, math.hypot(x, y))
-    return h * S * rim + 0.0015 * scenery._nz(x * 2.0, y * 2.0, 1.3)
+    return hill_m(xm, ym, x, y) * S * rim + 0.0015 * scenery._nz(x * 2.0, y * 2.0, 1.3) * sst(SY1 + 1.0, SY1 + 6.0, ym)
 
 
 def seg_d(px, py, ax, ay, bx, by):
@@ -76,29 +91,37 @@ def seg_d(px, py, ax, ay, bx, by):
     return math.hypot(px - ax - t * dx, py - ay - t * dy)
 
 
-def near_church(xm, ym, m):
-    return (any(x0 - m < xm < x1 + m and y0 - m < ym < y1 + m for x0, y0, x1, y1 in RECTS)
+def near_built(xm, ym, m):
+    return (any(x0 - m < xm < x1 + m and y0 - m < ym < y1 + m for x0, y0, x1, y1 in BUILT)
             or any(math.hypot(xm - cx, ym - cy) < r + m for cx, cy, r in CIRCLES))
-
-
-def on_square(xm, ym, x, y):
-    """The square of granite flags round the portico and the bell tower, and a walk along the south side, its edge
-    wandering into the lawns."""
-    e = 1.4 * scenery._nz(x * 0.9, y * 0.9, 5.1)
-    return min(sdbox(xm, ym, -84.0, -36.0, -34.0, 13.0, 10.0), sdbox(xm, ym, -40.0, -31.0, 23.0, -20.0, 4.0)) < e
 
 
 def path_d(xm, ym):
     return min(seg_d(xm, ym, *a, *b) for a, b in zip(HILL_PATH, HILL_PATH[1:]))
 
 
+def paving(xm, ym, x, y):
+    """What paves plan (xm, ym), tile (x, y): the street's asphalt ('street') between its kerbs, the square's granite
+    ('flags') everywhere south of it, round the palace and the arsenal; None on the hill and the river's bank."""
+    if hill_m(xm, ym, x, y) > 0.35 + 0.3 * scenery._nz(x * 2.5, y * 2.5, 7.7):
+        return None
+    if SXW < xm < SX1 and SY0 < ym < SY1:
+        return 'street'
+    if ym < SY0 + 0.5 or sdbox(xm, ym, AX0, AY0, AX1, AY1, 0.5) < 2.6 + 0.8 * scenery._nz(x * 2.0, y * 2.0, 8.1):
+        return 'flags'
+    if (xm >= SX1 and ym < SY1 + 3.0 + 1.5 * scenery._nz(x * 1.5, y * 1.5, 3.3)) or (xm <= SXW and ym < SY1 + 1.5 * scenery._nz(x * 1.5, y * 1.5, 4.4)):
+        return 'flags'
+    return None
+
+
 class Site:
-    """The square's granite flags, the flags at the buildings' feet and the gravel path up the hill; nothing grows
-    there."""
+    """The square's granite flags, the street's asphalt and the gravel path up the hill; nothing grows there."""
     order = 0
 
     def __init__(self, land_):
-        self.flags = land_.mat(ashlar('viFlags', '#c9c4b9', '#a59f93', '#bdb7ab', 1.4, 1.4, S))
+        self.mats = {'flags': land_.mat(ashlar('viFlags', '#c9c4b9', '#a59f93', '#bdb7ab', 1.4, 1.4, S)),
+                     'street': land_.mat(material('viAsphalt', '#5f6163', 0.85, vary='#57595c', vary_scale=1.0 / (3.0 * S), bump=0.15,
+                                                  bump_scale=1.0 / (0.2 * S)))}
         self.gravel = land_.mat(material('viGravel', '#c9b98f', 0.95, vary='#bcab80', vary_scale=1.0 / S, bump=0.4, bump_scale=1.0 / (0.08 * S)))
 
     def shape(self, x, y, z):
@@ -106,26 +129,24 @@ class Site:
 
     def pick(self, z, nzv, x, y):
         xm, ym = x / S + T0[0], y / S + T0[1]
-        if math.hypot(x, y) / S > PL.reach - 6.0 + 2.0 * scenery._nz(x * 0.5, y * 0.5, 6.6):
-            return None
-        if near_church(xm, ym, 1.2) or on_square(xm, ym, x, y):
-            return self.flags
+        kind = paving(xm, ym, x, y)
+        if kind:
+            return self.mats[kind]
         if path_d(xm, ym) < 1.2 + 0.15 * math.sin(0.5 * xm + 0.8 * ym):
             return self.gravel
         return None
 
     def clear(self, x, y, r):
         xm, ym, rr = x / S + T0[0], y / S + T0[1], r / S
-        return not near_church(xm, ym, rr + 3.0) and not on_square(xm, ym, x, y) and path_d(xm, ym) > rr + 1.5
+        return not near_built(xm, ym, rr + 2.5) and not paving(xm, ym, x, y) and path_d(xm, ym) > rr + 1.5
 
     def dress(self):
-        """Nothing to lay: the flags and the gravel are their colours."""
+        """Nothing to lay: the flags, the street and the gravel are their colours."""
 
 
 land = Land(base=base, grass=('#5a8939', '#679641'))
 land.add(Site(land))
-meander_river(land, [(x * S, y * S) for x, y in RIVER_TILE], width=0.17, depth=0.03, level=-0.025, wiggle=0.5, seed=11, bar='sand',
-              reeds=20, riffles=0)
+meander_river(land, [PL.xy(x, y) for x, y in RIVER_PLAN], width=0.17, depth=0.03, level=-0.025, wiggle=0.3, seed=11, bar='sand', reeds=16, riffles=0)
 land.build()
 
 
@@ -465,13 +486,227 @@ for a0, a1 in ((20.0, 75.0), (100.0, 150.0), (205.0, 245.0)):                   
         K.turned_box('brick', (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + 0.1, 1.4, zb, top,
                      math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
 
+
+# ------------------------------------------------------------------ the town round the square: its materials and parts
+ROLES.update({'palace': cavity(material('viPalace', '#f1ebdd', 0.7, vary='#e7e0d0', vary_scale=1.0 / (2.0 * S), bump=0.06, bump_scale=1.0 / (0.2 * S)),
+                               0.02, 0.42),
+              'ptrim': cavity(material('viPalaceTrim', '#d9d0bc', 0.7, vary='#cec4ae', vary_scale=1.0 / S, bump=0.08, bump_scale=1.0 / (0.1 * S)),
+                              0.015, 0.5),
+              'arsenal': cavity(material('viArsenal', '#eee2c8', 0.72, vary='#e3d7bc', vary_scale=1.0 / (2.0 * S), bump=0.06,
+                                         bump_scale=1.0 / (0.2 * S)), 0.02, 0.42),
+              'iron': POLE, 'lampGlass': material('viLampGlass', '#f4ecd0', 0.3),
+              'bench': material('viBench', '#6b4f36', 0.7, vary='#5e4430', vary_scale=1.0 / (0.3 * S))})
+for k, colour in enumerate(('#bf5a3a', '#a94d31')):
+    ROLES[f'tiles{k}'] = cavity(material(f'viTiles{k}', colour, 0.75, vary=scenery._shade(colour, 0.9), vary_scale=1.0 / (1.5 * S), bump=0.12,
+                                         bump_scale=1.0 / (0.15 * S)), 0.02, 0.5)
+HOUSE_COLOURS = ('#e7b65a', '#a8c49a', '#9fbad4', '#f0e2bf', '#efe9dc', '#f1d27a', '#e8c9a0')
+for k, colour in enumerate(HOUSE_COLOURS):
+    ROLES[f'house{k}'] = cavity(material(f'viHouse{k}', colour, 0.75, vary=scenery._shade(colour, 0.94), vary_scale=1.0 / (2.0 * S), bump=0.06,
+                                         bump_scale=1.0 / (0.2 * S)), 0.02, 0.45)
+
+
+def gable_roof(wall, tiles, x0, y0, x1, y1, z, rise, along_x, courses, over, verge):
+    """A tiled gable roof on the walls (x0, y0)-(x1, y1) from their eaves at z, its ridge along x or along y: the
+    gables under its ends in the walls' plaster, its slopes laid in courses of tiles as a shell overhanging the
+    walls `over` metres and the gables `verge` metres, capping tiles along the ridge."""
+    b0, b1, l0, l1 = (y0, y1, x0, x1) if along_x else (x0, x1, y0, y1)
+    prism = K.prism_x if along_x else K.prism_y
+    mid = (b0 + b1) / 2
+    ze = z - over * rise / (mid - b0)
+    prism(wall, l0, l1, [(b0, z - 0.05), (b1, z - 0.05), (mid, z + rise - 0.42)])
+    prism(tiles, l0 - verge, l1 + verge, coursed_profile(b0 - over, b1 + over, ze, mid, z + rise, courses)
+          + [(b1 + over, ze - 0.32), (mid, z + rise - 0.4), (b0 - over, ze - 0.32)])
+    prism(tiles, l0 - verge, l1 + verge, [(mid - 0.24, z + rise - 0.1), (mid + 0.24, z + rise - 0.1), (mid + 0.18, z + rise + 0.22),
+                                          (mid - 0.18, z + rise + 0.22)])
+
+
+def dormer(x, y, z, w, h, nx, ny, wall, trim, tiles, slope, out=1.1):
+    """A dormer standing out of a roof rising `slope` (up per across), its front out from (x, y): its cheeks in the
+    walls' plaster, the window set back in its frame, a little tiled gable over it running back into the roof, the
+    plaster gable inside the tiles' verge."""
+    K.side_prism(wall, x, y, nx, ny, w, [(-0.6, z - 0.6), (out, z - 0.6), (out, z + h), (-0.6, z + h)])
+    hw = w / 2 + 0.3
+    K.relief(tiles, x, y, nx, ny, -0.6 - (hw * 0.9 + 0.3) / slope, out + 0.3, [(-hw, z + h - 0.12), (hw, z + h - 0.12), (0.0, z + h - 0.12 + hw * 0.9)])
+    K.relief(wall, x, y, nx, ny, out, out + 0.33, [(0.3 - hw, z + h - 0.12), (hw - 0.3, z + h - 0.12), (0.0, z + h - 0.12 + (hw - 0.3) * 0.9)])
+    fx, fy = x + nx * out, y + ny * out
+    frame(trim, fx, fy, nx, ny, 0.35 - w / 2, z + 0.3, w / 2 - 0.35, z + h - 0.3, 0.16, 0.16)
+    K.opening('glass', fx, fy, z + 0.3, w - 0.7, h - 0.6, nx, ny, 'rect', 0.04)
+
+
+def quoins(x, y, nx, ny, side, z0, z1, role):
+    """The quoins up a corner, long and short stones in turn standing out of the plaster, wrapping the corner."""
+    n = int((z1 - z0) / 0.85)
+    for k in range(n):
+        za, zb = z0 + (z1 - z0) * k / n + 0.05, z0 + (z1 - z0) * (k + 1) / n - 0.05
+        length = (0.65, 1.0)[k % 2]
+        K.relief(role, x, y, nx, ny, -0.1, 0.14, quad(-0.14, za, length, zb) if side > 0 else quad(-length, za, 0.14, zb))
+
+
+def portal(x, y, nx, ny, w, h, inner, role):
+    """A round-headed doorway on the plinth: two steps up to it, its frame of stone and keystone, the door (or the
+    dark of a passage) set back in it."""
+    K.side_prism('steps', x, y, nx, ny, w + 2.4, [(-0.1, -0.3), (1.4, -0.3), (1.4, 0.45), (-0.1, 0.45)])
+    K.side_prism('steps', x, y, nx, ny, w + 1.6, [(-0.1, 0.45), (0.7, 0.45), (0.7, 1.1), (-0.1, 1.1)])
+    arch(role, x, y, 1.1, nx, ny, w + 1.2, h + 0.6, w, h, 0.45)
+    K.blob(role, x + nx * 0.45, y + ny * 0.45, 1.1 + h + 0.15, 0.45, 1.3)
+    K.opening(inner, x, y, 1.1, w, h, nx, ny, 'round', 0.2)
+
+
+def oculus(x, y, z, r, nx, ny, role):
+    """A round window: its ring of stone standing out, the glass set back inside it."""
+    ring = [(math.cos(2.0 * math.pi * k / 16), math.sin(2.0 * math.pi * k / 16)) for k in range(17)]
+    for (ca, sa), (cb, sb) in zip(ring, ring[1:]):
+        K.relief(role, x, y, nx, ny, -0.1, 0.3, [(r * ca, z + r * sa), (r * cb, z + r * sb), ((r + 0.3) * cb, z + (r + 0.3) * sb),
+                                                 ((r + 0.3) * ca, z + (r + 0.3) * sa)])
+    K.relief('glass', x, y, nx, ny, -0.1, 0.03, [(r * c, z + r * s_) for c, s_ in ring[:16]])
+
+
+# ------------------------------------------------------------------ the Palace of the Grand Dukes round its courtyard
+CX0, CY0, CX1, CY1 = PX0 + PD, PY0 + PD, PX1 - PD, PY1 - PD          # the courtyard
+MIDX, MIDY = (PX0 + PX1) / 2, (PY0 + PY1) / 2
+OUT = [(PX0, PY0), (PX1, PY0), (PX1, PY1), (PX0, PY1)]
+COURT = [(CX0, CY0), (CX1, CY0), (CX1, CY1), (CX0, CY1)]
+for x0, y0, x1, y1 in ((PX0, PY0, PX1, CY0), (PX0, CY1, PX1, PY1), (PX0, CY0, CX0, CY1), (CX1, CY0, PX1, CY1)):
+    K.box('palace', x0, y0, x1, y1, -0.8, PH)
+K.plinth('ptrim', OUT, h=0.9, out=0.3)
+K.plinth('ptrim', COURT, h=0.9, out=-0.3)
+for z in (5.6, 10.4):
+    K.string_course('ptrim', OUT, z, out=0.22, h=0.32)
+    K.string_course('ptrim', COURT, z, out=-0.22, h=0.32)
+K.cornice('ptrim', OUT, PH, out=0.9, h=1.1)
+K.cornice('ptrim', COURT, PH, out=-0.7, h=0.9)
+for x, y, nx, ny, side in ((PX0, PY0, 0.0, -1.0, 1), (PX1, PY0, 0.0, -1.0, -1), (PX0, PY0, -1.0, 0.0, -1), (PX0, PY1, -1.0, 0.0, 1)):
+    quoins(x, y, nx, ny, side, 1.1, PH - 1.1, 'ptrim')
+for k in range(9):                                  # the south front and the west front facing the cathedral, nine bays each
+    for x, y, nx, ny in ((MIDX + 3.9 * (k - 4), PY0, 0.0, -1.0), (PX0, MIDY + 3.9 * (k - 4), -1.0, 0.0)):
+        if k == 4:
+            portal(x, y, nx, ny, 2.2 if ny else 3.2, 3.6, 'door' if ny else 'dark', 'ptrim')
+        else:
+            rwin(x, y, 1.9, 1.5, 2.5, nx, ny, 'round', 'ptrim')
+        rwin(x, y, 6.5, 1.5, 2.5, nx, ny, 'rect', 'ptrim')
+        rwin(x, y, 11.4, 1.5, 2.2, nx, ny, 'rect', 'ptrim')
+K.balcony(MIDX, PY0, 6.2, 3.6, 0.0, -1.0, depth=1.1, slab='ptrim', rail='iron')
+for k in range(3):                                  # the courtyard's arcade and windows on the faces that show
+    for x, y, nx, ny in ((CX0 + 3.5 + 3.5 * k, CY1, 0.0, -1.0), (CX1, CY0 + 3.5 + 3.5 * k, -1.0, 0.0)):
+        arch('ptrim', x, y, 0.9, nx, ny, 3.0, 4.2, 2.4, 3.9, 0.35)
+        K.opening('dark', x, y, 0.9, 2.4, 3.9, nx, ny, 'round', 0.1)
+        rwin(x, y, 6.5, 1.4, 2.4, nx, ny, 'rect', 'ptrim')
+        rwin(x, y, 11.4, 1.4, 2.1, nx, ny, 'rect', 'ptrim')
+RISE = 5.0
+for y0, y1 in ((PY0, CY0), (CY1, PY1)):             # the south and north wings' roofs, then the west and east wings' meeting them
+    gable_roof('palace', 'tiles0', PX0, y0, PX1, y1, PH, RISE, True, 9, 0.5, 0.4)
+for x0 in (PX0, CX1):
+    gable_roof('palace', 'tiles0', x0, PY0 + PD / 2, x0 + PD, PY1 - PD / 2, PH, RISE, False, 9, 0.5, 0.0)
+DZ = PH + RISE * 1.6 / (PD / 2) + 0.3               # a dormer's sill, its front 1.6 metres in from the wall below
+for k in (1, 3, 5, 7):
+    dormer(MIDX + 3.9 * (k - 4), PY0 + 2.7, DZ, 1.6, 1.6, 0.0, -1.0, 'palace', 'ptrim', 'tiles0', RISE / (PD / 2))
+for u in (-3.5, 3.5):
+    dormer(MIDX + u, CY1 + 2.7, DZ, 1.6, 1.6, 0.0, -1.0, 'palace', 'ptrim', 'tiles0', RISE / (PD / 2))
+    dormer(CX1 + 2.7, MIDY + u, DZ, 1.6, 1.6, -1.0, 0.0, 'palace', 'ptrim', 'tiles0', RISE / (PD / 2))
+for x, y in ((38.0, PY0 + PD / 2), (58.0, PY0 + PD / 2), (40.0, PY1 - PD / 2), (62.0, PY1 - PD / 2), (PX0 + PD / 2, -3.0), (PX1 - PD / 2, 2.0)):
+    K.chimney(x, y, PH + RISE - 0.8, 2.8, 1.0, role='palace', cap='ptrim')
+
+# ------------------------------------------------------------------ the Old Arsenal across the street
+A_OUT = [(AX0, AY0), (AX1, AY0), (AX1, AY1), (AX0, AY1)]
+AMID = (AX0 + AX1) / 2
+K.box('arsenal', AX0, AY0, AX1, AY1, -0.8, AH)
+K.plinth('ptrim', A_OUT, h=0.8, out=0.25)
+K.string_course('ptrim', A_OUT, 4.95, out=0.2, h=0.3)
+K.cornice('ptrim', A_OUT, AH, out=0.75, h=0.9)
+for x, y, nx, ny, side in ((AX0, AY0, 0.0, -1.0, 1), (AX1, AY0, 0.0, -1.0, -1), (AX0, AY0, -1.0, 0.0, -1), (AX0, AY1, -1.0, 0.0, 1)):
+    quoins(x, y, nx, ny, side, 1.0, AH - 0.9, 'ptrim')
+for k in range(7):
+    x = AMID + 3.5 * (k - 3)
+    if k in (1, 5):
+        portal(x, AY0, 0.0, -1.0, 1.8, 3.0, 'door', 'ptrim')
+    else:
+        rwin(x, AY0, 1.6, 1.3, 2.1, 0.0, -1.0, 'round', 'ptrim')
+    rwin(x, AY0, 6.0, 1.3, 1.9, 0.0, -1.0, 'rect', 'ptrim')
+for y in (AY0 + 2.5, AY1 - 2.5):                   # the west gable
+    rwin(AX0, y, 1.6, 1.3, 2.1, -1.0, 0.0, 'round', 'ptrim')
+    rwin(AX0, y, 6.0, 1.3, 1.9, -1.0, 0.0, 'rect', 'ptrim')
+oculus(AX0, (AY0 + AY1) / 2, AH + 2.0, 0.85, -1.0, 0.0, 'ptrim')
+ARISE = 5.2
+gable_roof('arsenal', 'tiles1', AX0, AY0, AX1, AY1, AH, ARISE, True, 8, 0.55, 0.4)
+for x in (AMID - 7.0, AMID, AMID + 7.0):
+    dormer(x, AY0 + 2.6, AH + ARISE * 1.5 / ((AY1 - AY0) / 2) + 0.3, 1.5, 1.4, 0.0, -1.0, 'arsenal', 'ptrim', 'tiles1', ARISE / ((AY1 - AY0) / 2))
+for x in (AX0 + 4.0, AX1 - 4.0):
+    K.chimney(x, (AY0 + AY1) / 2, AH + ARISE - 0.8, 2.4, 0.9, role='brick', cap='ptrim')
+
+# ------------------------------------------------------------------ the old town's houses along the square's south side
+hr = random.Random(2207)
+
+
+def town_house(x0, x1, back, storeys, wall, tiles):
+    """A house of the old town, its back on the lane: plinth, string course, cornice, framed windows and its door
+    on steps, its tiled gable roof along the row with a dormer or two and a chimney."""
+    front = back + 10.0
+    h = 4.2 + 3.3 * (storeys - 1) + 0.8
+    ol = [(x0, back), (x1, back), (x1, front), (x0, front)]
+    K.box(wall, x0, back, x1, front, -0.8, h)
+    K.band('trim', ol, -0.2, 0.6, 0.12)
+    K.string_course('trim', ol, 4.0, out=0.15, h=0.25)
+    K.cornice('trim', ol, h, out=0.55, h=0.6)
+    n = max(2, int((x1 - x0) / 2.8))
+    door = hr.randrange(n)
+    for j in range(n):
+        x = x0 + (x1 - x0) * (j + 0.5) / n
+        if j == door:
+            frame('trim', x, back, 0.0, -1.0, -0.65, 0.6, 0.65, 3.0, 0.3, 0.35)
+            K.opening('door', x, back, 0.6, 1.3, 2.4, 0.0, -1.0, 'rect', 0.2)
+            K.box('steps', x - 0.95, back - 0.6, x + 0.95, back, -0.3, 0.6)
+        else:
+            rwin(x, back, 1.1, 1.2, 1.8, 0.0, -1.0, 'rect', 'trim')
+        for f in range(1, storeys):
+            rwin(x, back, 5.0 + 3.3 * (f - 1), 1.1, 1.7, 0.0, -1.0, 'rect', 'trim')
+    rise = hr.uniform(3.8, 4.6)
+    gable_roof(wall, tiles, x0, back, x1, front, h, rise, True, 6, 0.45, 0.25)
+    for j in range(n):
+        if n == 2 or j % 2:
+            dormer(x0 + (x1 - x0) * (j + 0.5) / n, back + 2.6, h + rise * 1.5 / 5.0 + 0.3, 1.4, 1.3, 0.0, -1.0, wall, 'trim', tiles, rise / 5.0)
+    K.chimney(x0 + (x1 - x0) * hr.uniform(0.25, 0.75), back + 4.0, h + rise * 0.8 - 0.3, 1.8 + rise * 0.2, 0.8, role='brick', cap='trim')
+    BUILT.append((x0, back, x1, front))
+
+
+x0, colour = -46.0, 0
+while x0 < 31.0:
+    x1 = min(x0 + hr.uniform(7.5, 10.5), 38.0)
+    far = max(abs(x0 - T0[0]), abs(x1 - T0[0]))
+    colour = (colour + hr.randrange(1, len(HOUSE_COLOURS))) % len(HOUSE_COLOURS)
+    town_house(x0, x1, hr.uniform(0.0, 0.8) - min(67.0, math.sqrt(76.0 ** 2 - far ** 2)), hr.choice((2, 3, 3)), f'house{colour}', f'tiles{len(BUILT) % 2}')
+    x0 = x1
+
+# ------------------------------------------------------------------ the street's kerbs, lamps and benches on the square
+for y in (SY0, SY1):
+    K.box('steps', SXW - 0.25, y - 0.25, SX1 + 0.25, y + 0.25, -0.3, 0.15)
+for x in (SXW, SX1):
+    K.box('steps', x - 0.25, SY0, x + 0.25, SY1, -0.3, 0.15)
+for x, y in ((-66.0, 22.4), (-48.0, 22.4), (-30.0, 22.4), (-12.0, 22.4), (6.0, 22.4), (-78.0, -8.0), (-66.0, -40.0), (-40.0, -47.0), (-16.0, -48.0),
+             (8.0, -48.0), (30.0, -47.0), (24.0, -26.0), (62.0, -27.0)):
+    K.box('iron', x - 0.22, y - 0.22, x + 0.22, y + 0.22, -0.2, 0.7)
+    K.lamp(x, y, 4.2, 'iron')
+
+
+def bench(x, y, a):
+    """A bench: its seat and back of wood on iron ends, facing a + 90 degrees."""
+    c, s_ = math.cos(a), math.sin(a)
+    K.turned_box('bench', x, y, 1.9, 0.45, 0.42, 0.5, a)
+    K.turned_box('bench', x + s_ * 0.22, y - c * 0.22, 1.9, 0.07, 0.55, 0.95, a)
+    for u in (-0.85, 0.85):
+        K.turned_box('iron', x + c * u, y + s_ * u, 0.07, 0.5, 0.0, 0.92, a)
+
+
+for x, y, a in ((-56.0, -32.0, 0.0), (-76.0, -16.0, -math.pi / 2), (-36.0, -44.0, 0.0), (-4.0, -44.0, 0.0), (20.0, -44.0, 0.0),
+                (50.0, -34.0, 0.0), (-58.0, 20.5, math.pi)):
+    bench(x, y, a)
+
 K.build(ROLES, 'vi')
 M_ = Matrix.Translation(Vector((0.0, 0.0, FLOOR * S)))         # everything set on the square's floor
 for ob in set(bpy.data.objects) - CB:
     ob.matrix_world = M_ @ ob.matrix_world
 
 
-# ------------------------------------------------------------------ the wooded hill, groups of trees by the river and in the park, grass, people
+# ------------------------------------------------------------------ the wooded hill, groups of trees on the river's bank, grass, people
 def avoid(x, y, r):
     return not land.clear(x, y, r) or math.hypot(x / S + T0[0] - TG[0], y / S + T0[1] - TG[1]) < r / S + 7.5
 
@@ -483,13 +718,16 @@ def hill_slopes(x, y):
 
 
 wood(land, hill_slopes, kind='broadleaf', size=0.05, density=2.2, cap=150, seed=17, edge=0.15, gaps=0.08, avoid=avoid)
-for k, (x, y, r, cap) in enumerate(((55.0, -45.0, 14.0, 12), (25.0, -72.0, 9.0, 6), (70.0, -10.0, 9.0, 6), (-70.0, 30.0, 9.0, 6),
-                                    (-40.0, 58.0, 10.0, 8), (-10.0, 75.0, 9.0, 6), (5.0, 45.0, 10.0, 8))):
-    wood(land, (x * S, y * S, r * S), kind='broadleaf', size=0.05, density=1.6, cap=cap, seed=31 + 3 * k, edge=0.1, gaps=0.15, avoid=avoid)
+for k, (x, y, r, cap) in enumerate(((-30.0, 46.0, 7.0, 6), (-14.0, 54.0, 9.0, 8), (2.0, 44.0, 8.0, 6), (-6.0, 70.0, 7.0, 5))):
+    wood(land, (*PL.xy(x, y), r * S), kind='broadleaf', size=0.05, density=1.6, cap=cap, seed=31 + 3 * k, edge=0.1, gaps=0.15, avoid=avoid)
 wood(land, None, kind='broadleaf', size=0.022, density=0.6, cap=36, seed=41, edge=0.3, gaps=0.7, colours=('#4f7a34', '#5d8a3c', '#46702f'), avoid=avoid)
 grass_drifts(land, None, size=0.028, density=1.5, cap=600, seed=23, avoid=avoid)
-SPOTS = [(-46.0, -6.0), (-48.5, 3.0), (-51.0, -12.0), (-56.0, 6.0), (-58.0, -24.0), (-62.0, -30.0), (-76.0, -10.0), (-78.0, -28.0),
-         (-70.0, -4.0), (-46.0, -24.0), (-36.0, -26.0), (-20.0, -25.5), (-8.0, -26.5), (8.0, -28.5), (-64.0, 4.0), (-82.0, -18.0)]
+pr = random.Random(5426)
+SPOTS = []
+while len(SPOTS) < 60:
+    x, y = pr.uniform(-86.0, 72.0), pr.uniform(-82.0, 23.0)
+    if PL.r(x, y) < PL.reach - 12.0 and not near_built(x, y, 1.5) and math.hypot(x - B[0], y - B[1]) > 8.5 and paving(x, y, *PL.xy(x, y)) == 'flags':
+        SPOTS.append((x, y))
 K.people([(x, y, gz(x, y)) for x, y in SPOTS], PL.people_scale(1.5), seed=5426)
 
 render('vilnius')

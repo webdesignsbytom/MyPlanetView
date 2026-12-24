@@ -279,9 +279,9 @@ WIND = 0.45
 
 def snow(x, y):
     u, v = x * math.cos(WIND) + y * math.sin(WIND), -x * math.sin(WIND) + y * math.cos(WIND)
-    crest = 1.0 - abs(nz(u * 1.4, v * 8.0, 3.3))
-    fine = 1.0 - abs(nz(u * 3.0, v * 18.0, 7.7))
-    z = 0.036 * crest ** 6 * (0.55 + 0.45 * nz(x, y, 2.2, 1.9)) + 0.01 * fine ** 5 + 0.006 * nz(x, y, 1.3, 0.4)
+    crest = 1.0 - abs(nz(u * 1.0, v * 6.0, 3.3))
+    fine = 1.0 - abs(nz(u * 2.4, v * 15.0, 7.7))
+    z = 0.05 * crest ** 5 * (0.5 + 0.5 * nz(x, y, 2.2, 1.9)) + 0.012 * fine ** 5 + 0.006 * nz(x, y, 1.3, 0.4)
     rp = math.hypot(x - PX, y - PY)
     z = z * min(1.0, rp / 0.25) + 0.02 * max(0.0, 1.0 - rp / 0.22) ** 2
     return z
