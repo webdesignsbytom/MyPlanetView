@@ -25,8 +25,7 @@ from scenery import Land, wood, RIM_IN
 import scenery
 
 setup(base=False)
-BEFORE = set(bpy.data.objects)
-PL = Plan(0.0385, origin=(-4.0, -2.5))
+PL = Plan(0.040, origin=(-3.0, -2.0))
 S = PL.S
 UID = itertools.count()
 rng = random.Random(1576)
@@ -129,7 +128,7 @@ FX0, FX1 = -24.0, -15.0            # the front range: the Vrijdagmarkt front at 
 RX0, RX1 = 15.0, 23.0              # the east wing
 BY0, BY1, BYG = 13.0, 22.0, 16.0   # the gallery wing: its court face, its back, the gallery's back wall
 NY = -22.0                         # the wing ends and the court's wall
-H_F, H_R, H_B = 9.8, 9.6, 13.0     # the eaves
+H_F, H_R, H_B = 10.4, 9.6, 13.0     # the eaves
 SL_F, SL_R, SL_B = 1.15, 1.15, 1.1  # the roofs' slopes
 R_F = H_F - 0.15 + 5.2 * SL_F
 R_R = H_R - 0.15 + 4.6 * SL_R
@@ -290,7 +289,7 @@ def lwin(x, y, nx, ny, u, z, w, h, d=0.0):
         slab('trim', px, py, nx, ny, -0.1, 0.22, a, z + h - rise - 0.42, c, z + h - rise + b)
     K.relief('trim', px, py, nx, ny, -0.1, 0.36, [(-0.2, z + h - 0.1), (0.2, z + h - 0.1), (0.28, z + h + b + 0.28), (-0.28, z + h + b + 0.28)])
     slab('blue', px, py, nx, ny, -0.1, 0.34, -w / 2 - b - 0.1, z - 0.22, w / 2 + b + 0.1, z + 0.03)
-    K.relief('glass', px, py, nx, ny, -0.06, 0.03, seg_outline(w, h, rise) and lift(seg_outline(w, h, rise), 0.0, z))
+    K.relief('glass', px, py, nx, ny, -0.06, 0.03, lift(seg_outline(w, h, rise), 0.0, z))
     K.relief('sash', px, py, nx, ny, -0.05, 0.09, lift(band_shape(seg_outline(w, h, rise), seg_outline(w - 0.2, h - 0.1, rise)), 0.0, z))
     slab('sash', px, py, nx, ny, -0.05, 0.1, -0.06, z, 0.06, z + h - 0.05)
     for t in (0.3, 0.56, 0.8):
@@ -320,7 +319,7 @@ def stepped_gable(x, y, nx, ny, hw, z_low, foot, rise, steps, role='brick', d0=-
           segs=8)
     K.blob('trim', fx, fy, foot + rise + 1.55, 0.2)
     if top_window:
-        xwin(None, x, y, nx, ny, 0.0, foot + 0.35, 1.2, 1.9, relieving=False, proud=d1 + 0.18)
+        xwin(None, *at(x, y, nx, ny, 0.0, d1), nx, ny, 0.0, foot + 0.35, 1.2, 1.9, relieving=False, proud=0.18)
         K.opening('glass', *at(x, y, nx, ny, 0.0, d1), foot + rise * 0.62, 0.55, 0.9, nx, ny, 'round', 0.1)
         K.relief('trim', *at(x, y, nx, ny, 0.0, d1), nx, ny, -0.1, 0.12, lift(band_shape(window_outline(0.85, 1.05, 'round'), window_outline(0.55, 0.9, 'round')), 0.0,
                                                                               foot + rise * 0.62))
@@ -345,7 +344,7 @@ def dormer_step(x, y, nx, ny, u, H, slope, w=2.3, h=2.3, d=-0.35, rise=1.9):
     line = stepped_top(w / 2, top - 0.25, rise, 2)
     K.relief('brick', fx, fy, nx, ny, -0.6, 0.06, line)
     K.relief('trim', fx, fy, nx, ny, -0.68, 0.16, strip(line, 0.04, 0.15))
-    K.relief('slate', fx, fy, nx, ny, -back - 0.3, -0.4, [(-w / 2 - 0.14, top - 0.08), (w / 2 + 0.14, top - 0.08), (0.0, top + rise * 0.7)])
+    K.relief('slate', fx, fy, nx, ny, -back - 0.3, -0.4, [(-w / 2 - 0.14, top - 0.08), (w / 2 + 0.14, top - 0.08), (0.0, top + 0.86)])
     xwin(None, fx, fy, nx, ny, 0.0, zr + 0.45, 0.95, h - 0.95, relieving=False, proud=0.16)
     K.blob('trim', *at(fx, fy, nx, ny, 0.0, -0.25), top - 0.25 + rise + 0.22, 0.2)
     slab('trim', fx, fy, nx, ny, -0.1, 0.12, -w / 2 - 0.06, zr - 0.15, w / 2 + 0.06, zr + 0.12)
@@ -399,16 +398,16 @@ for k in range(11):
         continue
     d = 0.45 if 4 <= k <= 6 else 0.0
     lwin(*FC, *NF, u, 1.25, 1.5, 2.95, d=d)
-    lwin(*FC, *NF, u, 6.05, 1.5, 2.6, d=d)
+    lwin(*FC, *NF, u, 6.2, 1.5, 2.6, d=d)
 # the gateway: its rusticated arch and jambs, the doors and the fanlight
-GW, GH = 3.0, 4.3
+GW, GH = 3.0, 3.8
 K.relief('trim', *AC, *NF, -0.1, 0.32, band_shape(window_outline(GW + 1.0, GH + 0.5, 'round'), window_outline(GW, GH, 'round')))
 for k in range(5):
     z = 0.9 + 0.62 * k
     for s in (-1, 1):
         a, b = sorted((s * (GW / 2 + 0.45), s * (GW / 2 + (0.9 if k % 2 == 0 else 0.7))))
         slab('trim', *AC, *NF, -0.1, 0.4, a, z, b, z + 0.5)
-K.relief('trim', *AC, *NF, -0.1, 0.5, [(-0.3, GH - 0.25), (0.3, GH - 0.25), (0.42, GH + 0.62), (-0.42, GH + 0.62)])
+K.relief('trim', *AC, *NF, -0.1, 0.5, [(-0.3, GH - 0.25), (0.3, GH - 0.25), (0.4, GH + 0.42), (-0.4, GH + 0.42)])
 K.opening('door', *AC, 0.0, GW, GH - GW / 2, *NF, 'rect', 0.12)
 door_panels(*AC, *NF, 0.0, 0.0, GW, GH - GW / 2, 0.06)
 K.relief('glass', *AC, *NF, -0.06, 0.04, [(u, GH - GW / 2 + v) for u, v in arc(0.0, 0.0, GW / 2, 0.0, math.pi, 12)])
@@ -419,7 +418,7 @@ for k in range(1, 6):
                                           (GW / 2 * math.cos(a) + 0.07 * math.sin(a), GH - GW / 2 + GW / 2 * math.sin(a) - 0.07 * math.cos(a))])
 slab('sash', *AC, *NF, -0.05, 0.12, -GW / 2, GH - GW / 2 - 0.1, GW / 2, GH - GW / 2 + 0.05)
 # the cartouche of the Golden Compasses over the gateway
-CZ = 5.75
+CZ = 5.1
 for sgn in (1, -1):
     K.relief('trim', *AC, *NF, -0.1, 0.42, [(1.05 * math.cos(a), CZ + sgn * 0.8 * math.sin(a)) for a in [math.pi * k / 16 for k in range(17)]]
              + [(0.82 * math.cos(a), CZ + sgn * 0.6 * math.sin(a)) for a in [math.pi * (16 - k) / 16 for k in range(17)]])
@@ -428,12 +427,10 @@ for s in (-1, 1):                                  # the compasses' legs, open, 
     K.relief('gilt', *AC, *NF, -0.1, 0.44, [(-0.05, CZ + 0.42), (0.05, CZ + 0.42), (s * 0.4 + 0.05, CZ - 0.45), (s * 0.4 - 0.05, CZ - 0.45)])
 K.relief('gilt', *AC, *NF, -0.1, 0.46, [(0.11 * math.cos(a), CZ + 0.42 + 0.11 * math.sin(a)) for a in [2 * math.pi * k / 12 for k in range(12)]])
 K.relief('gilt', *AC, *NF, -0.1, 0.45, [(u, CZ - 0.1 + 0.05 * math.cos(u * 2.5)) for u in (-0.3, 0.0, 0.3)] + [(0.3, CZ - 0.18), (-0.3, CZ - 0.18)])
-K.relief('gilt', *AC, *NF, -0.1, 0.38, [(-1.25, CZ - 1.02), (1.25, CZ - 1.02), (1.35, CZ - 0.84), (0.0, CZ - 0.72), (-1.35, CZ - 0.84)])
 for s in (-1, 1):
     K.relief('trim', *AC, *NF, -0.1, 0.36, [(s * 1.05 + s * 0.35 * math.cos(a), CZ + 0.35 * math.sin(a)) for a in [2 * math.pi * k / 12 for k in range(12)]])
-# the first floor's middle window, its balcony
-lwin(*FC, *NF, 0.0, 6.9, 1.6, 2.4, d=0.45)
-K.balcony(*at(*AC, *NF, 0.0, 0.0), 6.9, 2.4, *NF, depth=0.7, slab='blue', rail='iron')
+# the first floor's middle window
+lwin(*FC, *NF, 0.0, 6.45, 1.6, 2.4, d=0.45)
 # the high stone dormer breaking the eaves
 DZ0, DZ1 = H_F - 0.6, H_F + 3.7
 DB = at(*AC, *NF, 0.0, 0.05)
@@ -495,9 +492,10 @@ for k in range(8):                                 # the arcade: spandrels, vous
     r = BAY / 2 - 0.36
     K.relief('brick', *BC, *NB, -0.5, 0.1, [(uc - BAY / 2 - 0.01, SPRING)] + arc(uc, SPRING, r, math.pi, 0.0, 14)
              + [(uc + BAY / 2 + 0.01, SPRING), (uc + BAY / 2 + 0.01, 5.15), (uc - BAY / 2 - 0.01, 5.15)])
-    K.relief('trim', *BC, *NB, -0.1, 0.22, arc(uc, SPRING, r + 0.34, 0.0, math.pi, 14) + arc(uc, SPRING, r, math.pi, 0.0, 14))
+    K.relief('trim', *BC, *NB, -0.1, 0.22, arc(uc, SPRING, r + 0.34, 0.0, math.pi, 14) + arc(uc, SPRING, r - 0.02, math.pi, 0.0, 14))
     K.relief('trim', *BC, *NB, -0.1, 0.32, [(uc - 0.2, SPRING + r - 0.1), (uc + 0.2, SPRING + r - 0.1), (uc + 0.28, SPRING + r + 0.5), (uc - 0.28, SPRING + r + 0.5)])
-    hole('B', uc - r - 0.3, 0.0, uc + r + 0.3, SPRING + r * 0.75, m=0.0)
+    hole('B', uc - r - 0.15, 0.0, uc + r + 0.15, SPRING + 0.5, m=0.0)
+    hole('B', uc - r * 0.75, 0.0, uc + r * 0.75, SPRING + r + 0.15, m=0.0)
 for k in range(1, 8):                              # the Tuscan columns
     x = FX1 + BAY * k
     y = BY0 + 0.2
@@ -526,8 +524,8 @@ for k in range(8):
     xwin('B', *BC, *NB, uc, 9.75, 1.4, 2.2, relieving=False)
 for z0, z1 in ((5.55, 5.78), (9.2, 9.48), (12.0, 12.2)):
     slab('trim', *BC, *NB, -0.1, 0.07, FX1, z0, RX0, z1)
-cornice('trim', *BC, *NB, FX1, RX1 + 0.05, H_B, out=0.6, h=0.7)
-K.prism_x('slate', FX1 - 4.4, RX1 + 0.6, course(BY0 - 0.6, BY1 + 0.6, H_B - 0.15, (BY0 + BY1) / 2, R_B))
+cornice('trim', *BC, *NB, FX1 - 0.9, RX1 + 0.05, H_B, out=0.6, h=0.7)
+K.prism_x('slate', FX1 - 0.6, RX1 + 0.6, course(BY0 - 0.6, BY1 + 0.6, H_B - 0.15, (BY0 + BY1) / 2, R_B))
 for u in (-9.4, -1.9, 5.6, 12.4):
     dormer_step(*BC, *NB, u, H_B, SL_B)
 for xc in (-5.5, 8.0):
@@ -583,27 +581,31 @@ WY = NY + 0.3
 CW = (0.0, WY)
 K.box('brick', FX1 - 0.2, WY, RX0 + 0.2, WY + 0.6, -0.5, 3.2)
 slab('blue', *CW, *NE, -0.1, 0.14, FX1, -0.3, RX0, 0.6)
-K.box('trim', FX1, WY - 0.18, RX0, WY + 0.78, 3.15, 3.42)
-K.box('trim', FX1, WY - 0.08, RX0, WY + 0.68, 3.4, 3.55)
+for x0, x1 in ((FX1 - 0.1, -2.5), (2.5, RX0 + 0.1)):     # the coping, broken by the gateway
+    K.box('trim', x0, WY - 0.18, x1, WY + 0.78, 3.15, 3.42)
+    K.box('trim', x0, WY - 0.08, x1, WY + 0.68, 3.4, 3.55)
 for u in (-11.0, -6.5, 6.5, 11.0):                 # brick piers with stone caps
     slab('brick', *CW, *NE, -0.1, 0.24, u - 0.35, -0.3, u + 0.35, 3.15)
     slab('trim', *CW, *NE, -0.1, 0.34, u - 0.45, 3.1, u + 0.45, 3.6)
     K.blob('trim', u, WY + 0.15, 3.9, 0.32)
-for s in (-1, 1):                                  # the gateway's piers, entablature and pediment
-    a, b = sorted((s * 1.6, s * 2.5))
-    K.box('trim', a, WY - 0.35, b, WY + 0.95, -0.3, 4.4)
-    K.box('blue', a - 0.08, WY - 0.43, b + 0.08, WY + 1.03, -0.3, 0.55)
-K.relief('trim', *CW, *NE, -0.1, 0.25, band_shape(window_outline(3.6, 4.0, 'round'), window_outline(3.2, 3.8, 'round')))
-K.box('trim', -1.6, WY - 0.1, 1.6, WY + 0.7, 3.8, 4.4)
-K.box('trim', -2.75, WY - 0.5, 2.75, WY + 1.1, 4.4, 4.9)
-K.relief('trim', *CW, *NE, -1.5, 0.5, [(t * 2.75, 4.88 + 1.1 * (1 - t * t)) for t in [1.0 - 2.0 * k / 12 for k in range(13)]]
-         + [(t * 2.2, 4.88 + 0.75 * (1 - t * t)) for t in [-1.0 + 2.0 * k / 12 for k in range(13)]])
-K.relief('trim', *CW, *NE, -1.5, 0.35, [(t * 2.2, 4.88 + 0.75 * (1 - t * t)) for t in [1.0 - 2.0 * k / 12 for k in range(13)]])
-K.relief('trim', *CW, *NE, -0.1, 0.42, [(-0.25, 3.55), (0.25, 3.55), (0.32, 4.4), (-0.32, 4.4)])
-K.opening('door', *CW, 0.0, 3.2, 3.8, *NE, 'round', 0.16)
-door_panels(*CW, *NE, 0.0, 0.1, 3.2, 2.2, 0.08)
-for u in (-1.2, -0.6, 0.6, 1.2):
-    slab('iron', *CW, *NE, -0.05, 0.14, u - 0.04, 2.45, u + 0.04, 3.4)
+# the gateway: a stone block standing proud of the wall, the arch in it, pilasters, entablature, segmental pediment
+K.box('trim', -2.5, WY - 0.35, 2.5, WY + 0.95, -0.3, 4.4)
+GB = at(*CW, *NE, 0.0, 0.35)
+for s in (-1, 1):
+    a, b = sorted((s * 1.6, s * 2.58))
+    K.box('blue', a, WY - 0.43, b, WY + 1.03, -0.3, 0.55)
+    slab('trim', *GB, *NE, -0.1, 0.16, s * 2.1 - 0.25, 0.55, s * 2.1 + 0.25, 4.4)
+K.relief('trim', *GB, *NE, -0.1, 0.18, band_shape(window_outline(3.75, 4.0, 'round'), window_outline(3.2, 3.75, 'round')))
+K.relief('trim', *GB, *NE, -0.1, 0.3, [(-0.25, 3.5), (0.25, 3.5), (0.32, 4.3), (-0.32, 4.3)])
+K.opening('door', *GB, 0.0, 3.2, 3.75, *NE, 'round', 0.1)
+door_panels(*GB, *NE, 0.0, 0.1, 3.2, 2.2, 0.05)
+for u in (-1.2, -0.6, 0.0, 0.6, 1.2):
+    slab('iron', *GB, *NE, -0.05, 0.1, u - 0.04, 2.45, u + 0.04, 2.45 + 1.2 * math.sqrt(max(0.0, 1.0 - (u / 1.6) ** 2)))
+K.box('trim', -2.85, WY - 0.6, 2.85, WY + 1.15, 4.4, 4.9)
+GP = at(*CW, *NE, 0.0, 0.6)
+K.relief('trim', *GP, *NE, -1.6, 0.06, [(t * 2.85, 4.88 + 1.1 * (1 - t * t)) for t in [1.0 - 2.0 * k / 12 for k in range(13)]]
+         + [(t * 2.25, 4.88 + 0.75 * (1 - t * t)) for t in [-1.0 + 2.0 * k / 12 for k in range(13)]])
+K.relief('trim', *GP, *NE, -1.6, -0.1, [(t * 2.25, 4.88 + 0.75 * (1 - t * t)) for t in [1.0 - 2.0 * k / 12 for k in range(13)]])
 hole('W', -2.7, 0.0, 2.7, 6.0, m=0.0)
 
 # ------------------------------------------------------------------ the vines on the court's walls and the street wall
@@ -631,7 +633,7 @@ def vines(key, x, y, nx, ny, u0, u1, z0, z1, seed, cover=0.0, stems=(), step=0.4
             VB[r_.randrange(3)].append((PL.p(px, py, z), r_.uniform(0.28, 0.45) * S, r_.uniform(0.8, 1.0)))
 
 
-vines('B', *at(*BC, *NB, 0.0, 0.1), *NB, FX1 + 0.4, RX0 - 0.4, 3.0, 12.0, 11, cover=0.05, stems=(-9.4, 1.9, 9.4))
+vines('B', *at(*BC, *NB, 0.0, 0.1), *NB, FX1 + 0.4, RX0 - 0.4, 3.0, 12.0, 11, cover=0.05, stems=(-7.5, 3.75, 11.25))
 vines('E', *EW, *NF, -17.2, 17.2, 0.5, 9.0, 23, cover=0.0, stems=(-14.0, -4.0, 9.5, 15.5))
 vines('W', *CW, *NE, -14.6, 14.6, 0.3, 3.1, 37, cover=-0.05, stems=(-9.0, 4.5, 12.5), fade=0.1)
 for k, x in enumerate((FX1 + BAY * 2, FX1 + BAY * 5)):     # up two of the columns into the spandrels

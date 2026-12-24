@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 // Constants
 import { PRICING_PAGE_URL } from '@/utils/constants/routes';
 // Components
 import Button from '@/components/common/Button';
 import AppLink from '@/components/common/AppLink';
+import ConfirmModal from '@/components/modals/ConfirmModal';
 import { ClassStamp } from '@/components/pricing/TicketParts';
 // Styles
 import '@/styles/stubTicket.css';
@@ -17,6 +18,7 @@ import { FOUNDING_PROMISE, foundingOffered, hasFoundingPrice, placesLeftText } f
 import { freeTimeWords, promoTrialText } from '@/utils/plans/promoCodes';
 import { inviteOfferText, offerCovers, offerMonthlyPrice, yearlyInviteSaving } from '@/utils/plans/inviteOffer';
 import { TRIAL_PROMISE, tryLabel } from '@/utils/plans/trials';
+import { downgradeLimitLines, downgradeWhenText, economyFareWords, isDowngrade } from '@/utils/plans/downgrade';
 
 // An offer's notice (a code's free days, the founding members' price, a special offer, the invite
 // offer): a gold-edged box on the card, a star in its corner

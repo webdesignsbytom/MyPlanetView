@@ -20,7 +20,7 @@ from parts import *
 
 setup(top='paving')
 rng = random.Random(1782)
-PL = Plan(0.055, origin=(0.0, 5.0))
+PL = Plan(0.075, origin=(0.0, 4.5))
 S = PL.S
 K = Kit(PL)
 UID = itertools.count()
@@ -70,13 +70,13 @@ turf = bpy.data.objects['turf']
 turf.data.materials[0] = M['cbPave']
 
 # ------------------------------------------------------------------ the plan (metres; x east, y north, the fountain at the origin)
-R_BASIN, R_WALL, R_LAWN, R_KERB, R_RING = 8.25, 9.05, 11.45, 11.75, 17.0
+R_BASIN, R_WALL, R_LAWN, R_KERB, R_RING = 7.02, 7.8, 8.8, 9.1, 12.8
 WATER = 0.6
 HD = math.radians(-160.0)            # the way the lions stride: towards the near left
-GS = 1.6                             # the sculpture drawn this much larger than life
+GS = 2.0                             # the sculpture drawn this much larger than life
 ROCK = 2.3                           # the mound's top, where the chariot and the lions stand
-ROADS = [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0)]     # the avenues running off: west, east and south
-ROAD_W = 10.0
+ROADS = [(-1.0, 0.0), (1.0, 0.0)]                  # Calle de Alcala running off west and east
+ROAD_W = 7.0
 
 
 def in_road(x, y, m=0.0):
@@ -375,17 +375,17 @@ PUTTI.done()
 MOUND = Sculpt('cbMound', M['cbRock'], voxel=0.003, soften=2, relief=0.012)
 for i in range(44):
     t = i / 44
-    u = rng.uniform(-2.3, 2.5)
+    u = rng.uniform(-2.0, 2.2)
     v = rng.uniform(-1.25, 1.25) * math.sqrt(max(0.0, 1.0 - (u / 2.95) ** 2))
-    r = rng.uniform(0.35, 0.6)
+    r = rng.uniform(0.3, 0.5)
     MOUND.ell(G0, u, v, rng.uniform(-0.5, -0.3), r, r * rng.uniform(0.7, 1.0), r * 0.55, yaw=rng.uniform(0, math.pi))
 for u, v, w in ((-0.86, 0.86, -0.25), (-0.86, -0.86, -0.25), (2.2, 0.75, -0.2), (2.2, -0.75, -0.2), (1.05, 0.0, -0.2), (-2.2, 0.0, -0.2)):
     MOUND.ell(G0, u, v, w, 0.45, 0.4, 0.26)
 MOUND.ell(G0, 0.1, 0.0, -0.35, 2.7, 1.2, 0.4)
 MOUND.done()
 
-STEPS = [(5.9, 0.42, 1.0), (5.25, 1.0, 1.38), (4.6, 1.38, 1.76)]
-ASPECT = 0.7
+STEPS = [(5.6, 0.42, 1.0), (5.0, 1.0, 1.38), (4.4, 1.38, 1.76)]
+ASPECT = 0.68
 prof = []
 for k, (a, z0, z1) in enumerate(STEPS):
     prof += [(a, z1)] if k else [(a, z0), (a, z1)]
@@ -396,15 +396,15 @@ lathe('cbSteps', M['cbGranite'], [(r * S, z * S) for r, z in prof], (0, 0, 0), s
       matrix=Matrix.Translation(PL.p(0, 0, 0)) @ Matrix.Rotation(HD, 4, 'Z'), bevel=0.05 * S)
 # the basin: its wall with the moulded coping, the water
 lathe('cbBasin', M['cbGranite'], [(r * S, z * S) for r, z in
-      ((9.05, 0.2), (9.05, 0.72), (9.22, 0.82), (9.22, 1.0), (9.08, 1.1), (8.32, 1.1), (8.22, 1.02), (8.22, 0.3))],
+      ((7.8, 0.2), (7.8, 0.72), (7.96, 0.82), (7.96, 1.0), (7.84, 1.1), (7.12, 1.1), (7.02, 1.02), (7.02, 0.3))],
       PL.p(0, 0, 0), segs=160, bevel=0.03 * S)
-cylinder('cbWater', M['cbWater'], 8.28 * S, 0.25 * S, PL.p(0, 0, WATER - 0.25), segs=160)
+cylinder('cbWater', M['cbWater'], 7.08 * S, 0.25 * S, PL.p(0, 0, WATER - 0.25), segs=160)
 
 
 # the jets arching in from the rim, and the foam where they fall
 def jet(name, a):
     c, s_ = math.cos(a), math.sin(a)
-    r0, r1, z0, z1, peak = 8.1, 6.55, 1.02, WATER, 1.9
+    r0, r1, z0, z1, peak = 6.95, 5.95, 1.02, WATER, 1.6
     rings = []
     n = 14
     for i in range(n + 1):
@@ -428,15 +428,14 @@ for k in range(20):
 
 
 # ------------------------------------------------------------------ the island: lawn, flower beds, the granite kerb
-annulus('cbLawn', M['cbLawn'], R_LAWN * S, 9.0 * S, G - 0.002, PL.p(0, 0, 0.28).z, segs=160, center=PL.xy(0, 0))
+annulus('cbLawn', M['cbLawn'], R_LAWN * S, 7.75 * S, G - 0.002, PL.p(0, 0, 0.28).z, segs=160, center=PL.xy(0, 0))
 annulus('cbIslandKerb', M['cbKerb'], R_KERB * S, (R_LAWN - 0.05) * S, G - 0.002, PL.p(0, 0, 0.36).z, segs=160, center=PL.xy(0, 0), bevel=0.02 * S)
-annulus('cbHedgeRing', M['cbHedge'], 9.85 * S, 9.4 * S, G, PL.p(0, 0, 0.75).z, segs=160, center=PL.xy(0, 0), bevel=0.12 * S)
 FLOWERS = {'cbFlowerY': [], 'cbFlowerW': [], 'cbFlowerV': []}
-for k in range(150):
-    a = 2 * math.pi * k / 150
-    for rr, key in ((10.4, ('cbFlowerY', 'cbFlowerW')[(k // 10) % 2]), (11.0, ('cbFlowerV', 'cbFlowerY')[(k // 10) % 2])):
-        r = rr + rng.uniform(-0.15, 0.15)
-        FLOWERS[key].append((PL.p(r * math.cos(a), r * math.sin(a), 0.32), rng.uniform(0.28, 0.36) * S, 0.7))
+for k in range(130):
+    a = 2 * math.pi * k / 130
+    for rr, key in ((8.1, ('cbFlowerY', 'cbFlowerW')[(k // 10) % 2]), (8.5, ('cbFlowerV', 'cbFlowerY')[(k // 10) % 2])):
+        r = rr + rng.uniform(-0.08, 0.08)
+        FLOWERS[key].append((PL.p(r * math.cos(a), r * math.sin(a), 0.32), rng.uniform(0.22, 0.3) * S, 0.7))
 for key, blobs in FLOWERS.items():
     blob_cloud(key + 'Bed', M[key], blobs, subdivisions=2)
 
@@ -451,9 +450,9 @@ for dx, dy in ROADS:
         a0, a1 = R_RING + 0.3, 40.0
         K.clipped('kerb', [(dx * a0 + px * (o - 0.15), dy * a0 + py * (o - 0.15)), (dx * a1 + px * (o - 0.15), dy * a1 + py * (o - 0.15)),
                            (dx * a1 + px * (o + 0.15), dy * a1 + py * (o + 0.15)), (dx * a0 + px * (o + 0.15), dy * a0 + py * (o + 0.15))], -0.05, 0.15)
-    for k in range(9):                                  # the zebra crossing
-        o = -ROAD_W / 2 + 0.85 + k * 1.05
-        a0, a1 = R_RING + 3.0, R_RING + 6.0
+    for k in range(6):                                  # the zebra crossing
+        o = -ROAD_W / 2 + 0.85 + k * 1.06
+        a0, a1 = R_RING + 1.6, R_RING + 4.0
         K.clipped('zebra', [(dx * a0 + px * (o - 0.27), dy * a0 + py * (o - 0.27)), (dx * a1 + px * (o - 0.27), dy * a1 + py * (o - 0.27)),
                             (dx * a1 + px * (o + 0.27), dy * a1 + py * (o + 0.27)), (dx * a0 + px * (o + 0.27), dy * a0 + py * (o + 0.27))], 0.0, 0.045)
 N = 240
@@ -468,7 +467,7 @@ for k in range(N):                                      # the ring's outer kerb,
 for k in range(36):                                     # the lanes round the ring
     if k % 2:
         continue
-    for rr in (13.6, 15.4):
+    for rr in (10.95,):
         a0, a1 = 2 * math.pi * k / 36, 2 * math.pi * (k + 0.55) / 36
         pts = []
         for j in range(5):
@@ -499,113 +498,117 @@ def car(name, x, y, a, paint):
         box_m(name + f'Lamp{sy}', M['cpLampGlass'], m @ Matrix.Translation((2.1, sy * 0.6, 0.8)), (0.06, 0.34, 0.14))
 
 
-for j, (rr, a, paint) in enumerate(((14.5, 200.0, 'carWhite'), (16.3, 285.0, 'carBlue'), (14.5, 335.0, 'carSilver'), (16.3, 45.0, 'carWhite'),
-                                    (14.5, 120.0, 'carSilver'))):
+for j, (rr, a, paint) in enumerate(((10.0, 205.0, 'carWhite'), (11.9, 285.0, 'carBlue'), (10.0, 335.0, 'carSilver'), (11.9, 40.0, 'carWhite'),
+                                    (10.0, 125.0, 'carSilver'))):
     ar = math.radians(a)
     car(f'car{j}', rr * math.cos(ar), rr * math.sin(ar), ar + math.pi / 2, paint)
 
 
 # ------------------------------------------------------------------ the Palacio de Cibeles
+# laid out in its own metres on a plan seven tenths the scale, so it stands behind the fountain without outgrowing it
+PLP = Plan(S * 0.7, origin=(0.0, 4.886))
+SP = PLP.S
+KP = Kit(PLP)
 XC, XW, XP = 6.0, 11.5, 15.0          # the centre's, the wings' and the pavilions' half-widths
 YC, YF, YP, YB = 19.6, 20.8, 20.3, 24.4
 Z1, Z2, ZW, ZC, ZP, ZT = 3.4, 6.0, 8.4, 9.0, 9.9, 13.2
 OUT = [(-XP, YP), (-XW, YP), (-XW, YF), (-XC, YF), (-XC, YC), (XC, YC), (XC, YF), (XW, YF), (XW, YP), (XP, YP), (XP, YB), (-XP, YB)]
-K.solid('stone', OUT, -0.2, ZW - 0.75)
-K.plinth('trim', OUT, h=0.75, out=0.22)
-K.string_course('trim', OUT, Z1, out=0.22, h=0.3)
-K.string_course('trim', OUT, Z2, out=0.22, h=0.3)
-K.cornice('trim', OUT, ZW, out=0.55, h=0.75)
+KP.solid('stone', OUT, -0.2, ZW - 0.75)
+KP.plinth('trim', OUT, h=0.75, out=0.22)
+KP.string_course('trim', OUT, Z1, out=0.22, h=0.3)
+KP.string_course('trim', OUT, Z2, out=0.22, h=0.3)
+KP.cornice('trim', OUT, ZW, out=0.55, h=0.75)
 CENTRE = [(-XC, YC), (XC, YC), (XC, YB - 0.6), (-XC, YB - 0.6)]
-K.box('stone', -XC, YC, XC, YB - 0.6, ZW - 0.76, ZC - 0.7)
-K.cornice('trim', CENTRE, ZC, out=0.6, h=0.7)
+KP.box('stone', -XC, YC, XC, YB - 0.6, ZW - 0.76, ZC - 0.7)
+KP.cornice('trim', CENTRE, ZC, out=0.6, h=0.7)
 for s in (-1, 1):
     x0, x1 = sorted((s * XW, s * XP))
-    K.box('stone', x0, YP, x1, YB, ZW - 0.76, ZP - 0.7)
-    K.cornice('trim', [(x0, YP), (x1, YP), (x1, YB), (x0, YB)], ZP, out=0.6, h=0.7)
+    KP.box('stone', x0, YP, x1, YB, ZW - 0.76, ZP - 0.7)
+    KP.cornice('trim', [(x0, YP), (x1, YP), (x1, YB), (x0, YB)], ZP, out=0.6, h=0.7)
     # the quoins up the pavilion's corners
     for qx, sx in ((s * XP, -s), (s * XW, s)):
         z, k = 0.75, 0
         while z + 0.5 < ZP - 0.8:
             a, b = (0.9, 0.55) if k % 2 == 0 else (0.55, 0.9)
-            K.box('trim', qx - sx * 0.12, YP - 0.12, qx + sx * a, YP + b, z, z + 0.48)
+            KP.box('trim', qx - sx * 0.12, YP - 0.12, qx + sx * a, YP + b, z, z + 0.48)
             z, k = z + 0.58, k + 1
 # the front's windows: the wings (two bays a side), the pavilions, the centre's arcade and its windows above
 for s in (-1, 1):
     for xb in (7.55, 9.75):
         x = s * xb
-        K.window(x, YF, 0.95, 1.0, 1.85, 0.0, -1.0, shape='round', frame='trim', glass='glass', hood=None)
-        K.window(x, YF, 3.95, 1.0, 1.5, 0.0, -1.0, frame='trim', glass='glass', hood='pediment')
-        K.balcony(x, YF, 3.75, 1.7, 0.0, -1.0, depth=0.55, slab='trim', rail='iron')
-        K.window(x, YF, 6.45, 0.9, 1.15, 0.0, -1.0, frame='trim', glass='glass', hood='cornice')
+        KP.window(x, YF, 0.95, 1.0, 1.85, 0.0, -1.0, shape='round', frame='trim', glass='glass', hood=None)
+        KP.window(x, YF, 3.95, 1.0, 1.5, 0.0, -1.0, frame='trim', glass='glass', hood='pediment')
+        KP.balcony(x, YF, 3.75, 1.7, 0.0, -1.0, depth=0.55, slab='trim', rail='iron')
+        KP.window(x, YF, 6.45, 0.9, 1.15, 0.0, -1.0, frame='trim', glass='glass', hood='cornice')
     xp = s * (XW + XP) / 2
-    K.window(xp, YP, 0.95, 1.1, 1.85, 0.0, -1.0, shape='round', frame='trim', glass='glass')
-    K.window(xp, YP, 3.95, 1.2, 1.5, 0.0, -1.0, frame='trim', glass='glass', hood='pediment')
-    K.balcony(xp, YP, 3.75, 2.0, 0.0, -1.0, depth=0.6, slab='trim', rail='iron')
-    K.window(xp, YP, 6.45, 1.1, 1.15, 0.0, -1.0, frame='trim', glass='glass', hood='cornice')
-    K.window(xp, YP, 8.55, 0.9, 0.75, 0.0, -1.0, shape='round', frame='trim', glass='glass', sill=False)
+    KP.window(xp, YP, 0.95, 1.1, 1.85, 0.0, -1.0, shape='round', frame='trim', glass='glass')
+    KP.window(xp, YP, 3.95, 1.2, 1.5, 0.0, -1.0, frame='trim', glass='glass', hood='pediment')
+    KP.balcony(xp, YP, 3.75, 2.0, 0.0, -1.0, depth=0.6, slab='trim', rail='iron')
+    KP.window(xp, YP, 6.45, 1.1, 1.15, 0.0, -1.0, frame='trim', glass='glass', hood='cornice')
+    KP.window(xp, YP, 8.55, 0.9, 0.75, 0.0, -1.0, shape='round', frame='trim', glass='glass', sill=False)
     for yb in (21.6, 23.3):                              # the pavilions' ends
         xs = s * XP
-        K.window(xs, yb, 0.95, 0.9, 1.85, s, 0.0, shape='round', frame='trim', glass='glass')
-        K.window(xs, yb, 3.95, 0.9, 1.5, s, 0.0, frame='trim', glass='glass', hood='pediment')
-        K.window(xs, yb, 6.45, 0.8, 1.15, s, 0.0, frame='trim', glass='glass', hood='cornice')
-        K.window(xs, yb, 8.55, 0.8, 0.75, s, 0.0, shape='round', frame='trim', glass='glass', sill=False)
+        KP.window(xs, yb, 0.95, 0.9, 1.85, s, 0.0, shape='round', frame='trim', glass='glass')
+        KP.window(xs, yb, 3.95, 0.9, 1.5, s, 0.0, frame='trim', glass='glass', hood='pediment')
+        KP.window(xs, yb, 6.45, 0.8, 1.15, s, 0.0, frame='trim', glass='glass', hood='cornice')
+        KP.window(xs, yb, 8.55, 0.8, 0.75, s, 0.0, shape='round', frame='trim', glass='glass', sill=False)
 for x in (-4.0, 0.0, 4.0):
-    K.portal(x, YC, 0.45, 2.2, 2.2, 0.0, -1.0, orders=2, shape='round', frame='trim', inner='recess', door='dark', step=0.3)
-    K.window(x, YC, 3.95, 1.3, 1.6, 0.0, -1.0, frame='trim', glass='glass', hood='pediment')
-    K.balcony(x, YC, 3.75, 2.2, 0.0, -1.0, depth=0.7, slab='trim', rail='iron')
-    K.window(x, YC, 6.45, 1.1, 1.25, 0.0, -1.0, shape='round', frame='trim', glass='glass', hood='cornice')
-K.pilasters(-XC, YC, XC, YC, 3, Z1 + 0.15, ZW - 0.8, w=0.7, out=0.25, role='trim')
+    KP.portal(x, YC, 0.45, 2.2, 2.2, 0.0, -1.0, orders=2, shape='round', frame='trim', inner='recess', door='dark', step=0.3)
+    KP.window(x, YC, 3.95, 1.3, 1.6, 0.0, -1.0, frame='trim', glass='glass', hood='pediment')
+    KP.balcony(x, YC, 3.75, 2.2, 0.0, -1.0, depth=0.7, slab='trim', rail='iron')
+    KP.window(x, YC, 6.45, 1.1, 1.25, 0.0, -1.0, shape='round', frame='trim', glass='glass', hood='cornice')
+KP.pilasters(-XC, YC, XC, YC, 3, Z1 + 0.15, ZW - 0.8, w=0.7, out=0.25, role='trim')
 for s in (-1, 1):
-    K.relief('trim', s * XC, YC, 0.0, -1.0, -0.2, 0.3, [(-0.5, 0.75), (0.5, 0.75), (0.5, Z1 - 0.15), (-0.5, Z1 - 0.15)])
+    KP.relief('trim', s * XC, YC, 0.0, -1.0, -0.2, 0.3, [(-0.5, 0.75), (0.5, 0.75), (0.5, Z1 - 0.15), (-0.5, Z1 - 0.15)])
 # the steps up to the arcade
 for k in range(3):
-    K.box('trim', -5.6, YC - 1.2 + 0.4 * k, 5.6, YC + 0.2, -0.2, 0.15 + 0.15 * k)
+    KP.box('trim', -5.6, YC - 1.2 + 0.4 * k, 5.6, YC + 0.2, -0.2, 0.15 + 0.15 * k)
 # the skyline: balustrades along the wings' and centre's fronts, pinnacles on their posts, the pavilions' crestings
 for s in (-1, 1):
     xa, xb = sorted((s * (XC + 0.1), s * (XW - 0.1)))
-    K.parapet([(xa, YF - 0.25), (xb, YF - 0.25)], ZW, h=0.75, spacing=0.45, role='trim')
+    KP.parapet([(xa, YF - 0.25), (xb, YF - 0.25)], ZW, h=0.75, spacing=0.45, role='trim')
     for x in (xa + 0.2, (xa + xb) / 2, xb - 0.2):
-        K.pinnacle(x, YF - 0.25, ZW + 0.6, 1.6, 0.36, shaft='trim', top='trim', crockets='trim')
-K.parapet([(-XC + 0.2, YC - 0.25), (XC - 0.2, YC - 0.25)], ZC, h=0.75, spacing=0.45, role='trim')
+        KP.pinnacle(x, YF - 0.25, ZW + 0.6, 1.6, 0.36, shaft='trim', top='trim', crockets='trim')
+KP.parapet([(-XC + 0.2, YC - 0.25), (XC - 0.2, YC - 0.25)], ZC, h=0.75, spacing=0.45, role='trim')
 for x in (-XC + 0.3, -2.0, 2.0, XC - 0.3):
-    K.pinnacle(x, YC - 0.25, ZC + 0.6, 1.9, 0.42, shaft='trim', top='trim', crockets='trim')
+    KP.pinnacle(x, YC - 0.25, ZC + 0.6, 1.9, 0.42, shaft='trim', top='trim', crockets='trim')
 for s in (-1, 1):
     x0, x1 = sorted((s * XW, s * XP))
     for x, y in ((x0 + 0.3, YP + 0.3), (x1 - 0.3, YP + 0.3), (x1 - 0.3, YB - 0.3), (x0 + 0.3, YB - 0.3)):
-        K.pinnacle(x, y, ZP - 0.1, 2.0, 0.42, shaft='trim', top='trim', crockets='trim')
+        KP.pinnacle(x, y, ZP - 0.1, 2.0, 0.42, shaft='trim', top='trim', crockets='trim')
     # the pavilion's slate roof, its dormer and finial
-    K.hip('slate', x0 + 0.25, YP + 0.25, x1 - 0.25, YB - 0.25, ZP - 0.05, 3.4, over=0.1)
-    K.dormer((x0 + x1) / 2, YP + 1.3, ZP + 0.6, 0.9, 1.0, 0.0, -1.0, wall='trim', roof='slate', glass='glass', out=1.1)
-    K.spire((x0 + x1) / 2, (YP + YB) / 2, ZP + 3.2, 0.3, 1.6, M['cpIron'], sides=8, finial='ball', finial_mat=M['cpGold'], name=nm('cpPavFinial'))
+    KP.hip('slate', x0 + 0.25, YP + 0.25, x1 - 0.25, YB - 0.25, ZP - 0.05, 3.4, over=0.1)
+    KP.dormer((x0 + x1) / 2, YP + 1.3, ZP + 0.6, 0.9, 1.0, 0.0, -1.0, wall='trim', roof='slate', glass='glass', out=1.1)
+    KP.spire((x0 + x1) / 2, (YP + YB) / 2, ZP + 3.2, 0.3, 1.6, M['cpIron'], sides=8, finial='ball', finial_mat=M['cpGold'], name=nm('cpPavFinial'))
 # the low slate roofs behind the balustrades
-K.hip('slate', -XW + 0.1, YF + 0.4, XW - 0.1, YB - 0.4, ZW - 0.06, 1.5, over=0.0)
-K.hip('slate', -XC + 0.3, YC + 0.4, XC - 0.3, YB - 0.9, ZC - 0.06, 1.6, over=0.0)
+KP.hip('slate', -XW + 0.1, YF + 0.4, XW - 0.1, YB - 0.4, ZW - 0.06, 1.5, over=0.0)
+KP.hip('slate', -XC + 0.3, YC + 0.4, XC - 0.3, YB - 0.9, ZC - 0.06, 1.6, over=0.0)
 # the clock tower: its body with pilasters, clock and windows, its cornice and corner turrets, the slate spire
 TX, TY0, TY1 = 2.9, 20.4, 23.6
 TOWER = [(-TX, TY0), (TX, TY0), (TX, TY1), (-TX, TY1)]
-K.box('stone', -TX, TY0, TX, TY1, ZC - 0.75, ZT - 0.6)
-K.string_course('trim', TOWER, ZC + 0.4, out=0.2, h=0.3)
-K.cornice('trim', TOWER, ZT, out=0.5, h=0.6)
-K.pilasters(-TX, TY0, TX, TY0, 1, ZC + 0.55, ZT - 0.6, w=0.6, out=0.2, role='trim')
-K.pilasters(-TX, TY1, -TX, TY0, 1, ZC + 0.55, ZT - 0.6, w=0.6, out=0.2, role='trim')
-dial = PL.p(0.0, TY0 - 0.02, 11.4)
+KP.box('stone', -TX, TY0, TX, TY1, ZC - 0.75, ZT - 0.6)
+KP.string_course('trim', TOWER, ZC + 0.4, out=0.2, h=0.3)
+KP.cornice('trim', TOWER, ZT, out=0.5, h=0.6)
+KP.pilasters(-TX, TY0, TX, TY0, 1, ZC + 0.55, ZT - 0.6, w=0.6, out=0.2, role='trim')
+KP.pilasters(-TX, TY1, -TX, TY0, 1, ZC + 0.55, ZT - 0.6, w=0.6, out=0.2, role='trim')
+dial = PLP.p(0.0, TY0 - 0.02, 11.4)
 dm = Matrix.Translation(dial) @ Matrix.Rotation(math.pi / 2, 4, 'X')
-cylinder('cpDial', M['cpDial'], 0.95 * S, 0.18 * S, (0, 0, 0), segs=40, matrix=dm)
-annulus('cpDialRing', M['cpTrim'], 1.2 * S, 0.92 * S, 0.0, 0.3 * S, segs=40, matrix=dm)
+cylinder('cpDial', M['cpDial'], 0.95 * SP, 0.18 * SP, (0, 0, 0), segs=40, matrix=dm)
+annulus('cpDialRing', M['cpTrim'], 1.2 * SP, 0.92 * SP, 0.0, 0.3 * SP, segs=40, matrix=dm)
 for k in range(12):
     a = 2 * math.pi * k / 12
-    box_m(f'cpHour{k}', M['cpIron'], dm @ Matrix.Translation((0.78 * S * math.cos(a), 0.78 * S * math.sin(a), 0.2 * S)) @ Matrix.Rotation(a, 4, 'Z'),
-          (0.18 * S, 0.06 * S, 0.04 * S))
+    box_m(f'cpHour{k}', M['cpIron'], dm @ Matrix.Translation((0.78 * SP * math.cos(a), 0.78 * SP * math.sin(a), 0.2 * SP)) @ Matrix.Rotation(a, 4, 'Z'),
+          (0.18 * SP, 0.06 * SP, 0.04 * SP))
 for a, ln in ((math.radians(65), 0.62), (math.radians(160), 0.45)):
-    box_m(nm('cpHand'), M['cpIron'], dm @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Translation((ln * S / 2, 0.0, 0.24 * S)), (ln * S, 0.07 * S, 0.04 * S))
-K.window(-TX, 22.0, 10.4, 0.9, 1.4, -1.0, 0.0, shape='round', frame='trim', glass='glass', hood='cornice')
+    box_m(nm('cpHand'), M['cpIron'], dm @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Translation((ln * SP / 2, 0.0, 0.24 * SP)), (ln * SP, 0.07 * SP, 0.04 * SP))
+KP.window(-TX, 22.0, 10.4, 0.9, 1.4, -1.0, 0.0, shape='round', frame='trim', glass='glass', hood='cornice')
 for x, y in ((-TX, TY0), (TX, TY0), (TX, TY1), (-TX, TY1)):
-    lathe(nm('cpTurret'), M['cpTrim'], [(0.5 * S, 0.0), (0.5 * S, 1.9 * S), (0.62 * S, 1.9 * S), (0.62 * S, 2.15 * S), (0.0, 2.15 * S)], PL.p(x, y, ZT - 1.2), segs=8)
-    K.spire(x, y, ZT + 0.95, 0.5, 2.0, M['cpSlate'], sides=8, crockets='trim', finial='ball', finial_mat=M['cpGold'], name=nm('cpTurretSpire'))
-K.hip('slate', -TX + 0.15, TY0 + 0.15, TX - 0.15, TY1 - 0.15, ZT - 0.05, 3.5, over=0.15)
+    lathe(nm('cpTurret'), M['cpTrim'], [(0.5 * SP, 0.0), (0.5 * SP, 1.9 * SP), (0.62 * SP, 1.9 * SP), (0.62 * SP, 2.15 * SP), (0.0, 2.15 * SP)], PLP.p(x, y, ZT - 1.2), segs=8)
+    KP.spire(x, y, ZT + 0.95, 0.5, 2.0, M['cpSlate'], sides=8, crockets='trim', finial='ball', finial_mat=M['cpGold'], name=nm('cpTurretSpire'))
+KP.hip('slate', -TX + 0.15, TY0 + 0.15, TX - 0.15, TY1 - 0.15, ZT - 0.05, 3.5, over=0.15)
 for nx_, ny_, x, y in ((0.0, -1.0, 0.0, TY0 + 1.0), (-1.0, 0.0, -TX + 1.0, (TY0 + TY1) / 2)):
-    K.dormer(x, y, ZT + 0.4, 0.8, 0.9, nx_, ny_, wall='trim', roof='slate', glass='glass', out=0.9)
-K.spire(0.0, (TY0 + TY1) / 2, ZT + 3.3, 0.35, 2.2, M['cpIron'], sides=8, finial='ball', finial_mat=M['cpGold'], name='cpTowerFinial')
+    KP.dormer(x, y, ZT + 0.4, 0.8, 0.9, nx_, ny_, wall='trim', roof='slate', glass='glass', out=0.9)
+KP.spire(0.0, (TY0 + TY1) / 2, ZT + 3.3, 0.35, 2.2, M['cpIron'], sides=8, finial='ball', finial_mat=M['cpGold'], name='cpTowerFinial')
 
 
 # ------------------------------------------------------------------ Madrid's lamp posts, the plane trees, people
@@ -623,7 +626,7 @@ def lamp(x, y):
     lathe(nm('cbLanternCap'), M['cpIron'], [(0.25 * S, 0.0), (0.0, 0.3 * S)], PL.p(x, y, 4.4), segs=6)
 
 
-for x, y in ((-12.5, -14.6), (12.5, -14.6), (-15.0, 9.0), (15.0, 9.0), (-7.5, 17.9), (7.5, 17.9), (-19.5, -6.6), (19.5, -6.6)):
+for x, y in ((-10.5, -8.6), (10.5, -8.6), (-12.7, 4.9), (12.7, 4.9), (-6.5, 12.4), (6.5, 12.4), (-12.7, -4.9), (12.7, -4.9)):
     lamp(x, y)
 
 
@@ -646,14 +649,15 @@ def plane_tree(name, x, y, h, r):
     blob_cloud(name, M['cbLeaf' if tr.random() < 0.5 else 'cbLeafDark'], blobs, subdivisions=3)
 
 
-for j, (x, y, h, r) in enumerate(((-19.0, 11.0, 8.5, 3.2), (-21.5, 7.0, 8.0, 3.0), (-19.5, 16.0, 7.0, 2.4), (19.0, 11.0, 8.5, 3.2), (21.5, 7.0, 8.0, 3.0),
-                                   (17.5, 15.5, 7.5, 2.8), (12.5, -14.5, 7.0, 2.4), (18.0, -9.5, 7.5, 2.6))):
+for j, (x, y, h, r) in enumerate(((-13.5, 10.6, 7.0, 2.6), (-16.4, 6.9, 6.5, 2.2), (13.5, 10.6, 7.0, 2.6), (16.4, 6.9, 6.5, 2.2))):
     plane_tree(f'cbTree{j}', x, y, h, r)
 
-K.people([(-11.0, -15.0), (-15.0, -11.0), (-8.5, -17.5), (-17.5, -8.5), (-13.0, -14.0), (11.0, -16.0), (15.5, -12.5), (-9.5, 19.6),
-          (-3.0, 18.0), (2.5, 18.0), (9.2, 19.8), (-13.0, 19.3), (12.8, 19.2), (-16.8, 7.0), (16.8, 7.0), (-20.4, 13.4)],
+K.people([(-12.4, -6.9), (-11.4, -8.9), (-13.7, -5.6), (12.6, -6.6), (11.2, -9.2), (-14.2, 5.2), (14.6, 5.4), (-9.4, 11.2), (-3.0, 13.6),
+          (2.6, 13.5), (9.6, 11.0), (-11.6, 7.9), (11.8, 8.0)],
          PL.people_scale(1.5), seed=1782)
 
 K.build({'marble': M['cbMarble'], 'kerb': M['cbKerb'], 'white': M['cbLine'], 'zebra': M['cbLine'], 'stone': M['cpStone'], 'trim': M['cpTrim'],
          'recess': M['cpRecess'], 'dark': M['cpDark'], 'glass': M['cpGlass'], 'slate': M['cpSlate'], 'iron': M['cpIron']})
+KP.build({'stone': M['cpStone'], 'trim': M['cpTrim'], 'recess': M['cpRecess'], 'dark': M['cpDark'], 'glass': M['cpGlass'], 'slate': M['cpSlate'],
+          'iron': M['cpIron'], 'marble': M['cbMarble']}, name='pal')
 render('cibeles')

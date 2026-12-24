@@ -1,0 +1,580 @@
+# Trunk Bay on St John, US Virgin Islands, in the high-quality look (hq.py, parts.py, scenery.py's woods): the
+# long crescent of white sand curving between two rocky headlands, sea grape sprawling along its back and
+# coconut palms leaning out over it; behind it the green hills of the national park, rounded and wooded to
+# their tops, rising inside the rim and falling to it. Out in front the turquoise bay, pale over the sand
+# and deepening seawards, dark with reef round the little rocky Trunk Cay, its scrub on top and the surf at
+# its foot; the buoys marking its snorkel trail curving out from the beach round the cay, snorkellers
+# along it, swimmers in the shallows, and visitors on the sand by their towels and umbrellas.
+# The ground is one piece with the base (ground_tile); its sand, rock, wood floor and water are one paint
+# laid by fields worked out once on a grid, so the waterline is crisp and never stepped; the sea lies level
+# with the base's top and runs out over the edge matte, at the wood's height.
+# Run: blender -b --factory-startup -P trunk-bay.py -- trunk-bay-1024.png 1024 trunk-bay.blend [samples]
+import os, sys, math, random, time
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from hq import *
+from parts import *
+import scenery as sc
+import numpy as np
+
+setup(base=False)
+T0 = time.time()
+PL = Plan(0.022)
+S = PL.S
+rng = random.Random(5521)
+CA, SA = math.cos(math.radians(32.0)), math.sin(math.radians(32.0))     # u across the camera's view, v away from it
+
+
+def to_xy(u, v):
+    return u * CA + v * SA, -u * SA + v * CA
+
+
+def to_uv(x, y):
+    return x * CA - y * SA, x * SA + y * CA
+
+
+# ------------------------------------------------------------------ noise on whole arrays
+_PERMS = {}
+_GA = np.arange(256) * 2.39996323
+_GX, _GY = np.cos(_GA), np.sin(_GA)
+
+
+def perlin(x, y, seed=0):
+    """Gradient noise over arrays, about -0.7 to 0.7."""
+    if seed not in _PERMS:
+        p = np.random.RandomState(seed).permutation(256)
+        _PERMS[seed] = np.concatenate([p, p])
+    p = _PERMS[seed]
+    x, y = np.asarray(x, dtype=np.float64), np.asarray(y, dtype=np.float64)
+    fx, fy = np.floor(x), np.floor(y)
+    xf, yf = x - fx, y - fy
+    xi, yi = fx.astype(np.int64) & 255, fy.astype(np.int64) & 255
+    a, b = p[xi], p[xi + 1]
+    h00, h01, h10, h11 = p[a + yi], p[a + yi + 1], p[b + yi], p[b + yi + 1]
+    n00 = _GX[h00] * xf + _GY[h00] * yf
+    n10 = _GX[h10] * (xf - 1) + _GY[h10] * yf
+    n01 = _GX[h01] * xf + _GY[h01] * (yf - 1)
+    n11 = _GX[h11] * (xf - 1) + _GY[h11] * (yf - 1)
+    fu = xf * xf * xf * (xf * (xf * 6 - 15) + 10)
+    fv = yf * yf * yf * (yf * (yf * 6 - 15) + 10)
+    nx0 = n00 + fu * (n10 - n00)
+    nx1 = n01 + fu * (n11 - n01)
+    return nx0 + fv * (nx1 - nx0)
+
+
+def fbm(x, y, octaves, seed):
+    out, amp, f = 0.0, 1.0, 1.0
+    for i in range(octaves):
+        out = out + amp * perlin(x * f, y * f, seed + i)
+        amp, f = amp * 0.5, f * 2.03
+    return out
+
+
+def ridged(x, y, octaves, seed):
+    out, amp, f, tot = 0.0, 1.0, 1.0, 0.0
+    for i in range(octaves):
+        out = out + amp * (1.0 - np.minimum(1.0, 1.5 * np.abs(perlin(x * f, y * f, seed + i)))) ** 2
+        tot += amp
+        amp, f = amp * 0.5, f * 2.07
+    return out / tot
+
+
+def ss(a, b, x):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def blur(F, cells, passes=3):
+    """A box blur `cells` wide, run a few times (near enough a Gaussian)."""
+    out = F.astype(np.float64)
+    for _ in range(passes):
+        for ax in (0, 1):
+            c = np.cumsum(np.pad(out, [(cells + 1, cells) if a == ax else (0, 0) for a in (0, 1)], mode='edge'), axis=ax)
+            hi = np.take(c, np.arange(2 * cells + 1, c.shape[ax]), axis=ax)
+            lo = np.take(c, np.arange(0, c.shape[ax] - 2 * cells - 1), axis=ax)
+            out = (hi - lo) / (2 * cells + 1)
+    return out
+
+
+# ------------------------------------------------------------------ the grid every field is worked out on
+N = 1201
+EXT = 1.5
+DX = 2 * EXT / (N - 1)
+_xs = np.linspace(-EXT, EXT, N)
+X, Y = np.meshgrid(_xs, _xs, indexing='ij')
+U, V = X * CA - Y * SA, X * SA + Y * CA
+R = np.hypot(X, Y)
+
+
+def ridges(lines, rounding, rough, seed):
+    """Land raised along ridge lines [(u, v, crest)] with the faces falling from them at `slope`; crests
+    rounded `rounding` wide; ribs and hollows down the faces."""
+    best = np.full(U.shape, -1.0)
+    for ri, (line, slope) in enumerate(lines):
+        acc = 0.0
+        for si, ((u0, v0, h0), (u1, v1, h1)) in enumerate(zip(line, line[1:])):
+            du, dv = u1 - u0, v1 - v0
+            Lg = math.hypot(du, dv)
+            a0, acc = acc, acc + Lg
+            t = np.clip(((U - u0) * du + (V - v0) * dv) / (Lg * Lg), 0.0, 1.0)
+            d = np.hypot(U - u0 - t * du, V - v0 - t * dv)
+            crest = h0 + (h1 - h0) * t
+            m = crest + 0.05 - 0.9 * slope * d > best - 0.03
+            if not m.any():
+                continue
+            t, d, crest = t[m], d[m], crest[m]
+            a = a0 + t * Lg
+            sd = seed + 100 * ri + 10 * si
+            crest = crest + 0.03 * crest * perlin(a * 6.0, np.full(a.shape, 0.4 + ri), sd + 1)
+            p = np.where(d > rounding, d, d * d / (2 * rounding) + rounding / 2)
+            rib = rough * (perlin(a * 12.0 + 1.5 * d, d * 5.0, sd + 3) + 0.4 * perlin(a * 30.0, d * 10.0, sd + 5))
+            z = crest - slope * p * (1.3 - 0.6 * ss(0.0, 0.4, p)) * (1.0 - rib)
+            sub = best[m]
+            up = z > sub
+            sub[up] = z[up]
+            best[m] = sub
+    return best
+
+
+# ------------------------------------------------------------------ the coast: the beach's crescent, the headlands, the hills, the cay
+def coast_v(u):
+    """Where the waterline runs, as v for each u: the crescent of the beach, turning back past the headlands."""
+    au = np.abs(u)
+    return np.where(au < 1.0, 0.08 - 0.30 * au * au, -0.22 + 1.1 * (au - 1.0))
+
+
+DL = (V - coast_v(U)) / np.sqrt(1.0 + (0.6 * np.minimum(np.abs(U), 1.0)) ** 2) + 0.006 * perlin(U * 30.0, V * 30.0, 11)   # how far inland
+BEACH = np.where(DL > 0.0, 0.021 * (1.0 - np.exp(-DL / 0.05)), -0.02) + 0.0025 * fbm(U * 9.0, V * 9.0, 2, 12) * ss(0.03, 0.08, DL)
+HILLS = ridges([([(-0.95, 0.52, 0.30), (-0.55, 0.80, 0.44), (-0.05, 0.92, 0.40), (0.45, 0.84, 0.47), (0.95, 0.46, 0.32)], 1.0),
+                ([(-0.55, 0.80, 0.44), (-0.45, 0.52, 0.24)], 1.0), ([(0.45, 0.84, 0.47), (0.30, 0.55, 0.22)], 1.0),
+                ([(-0.05, 0.92, 0.40), (0.05, 0.62, 0.20)], 1.0)], 0.09, 0.12, 300)
+HILLS = np.maximum(0.0, HILLS) * ss(0.2, 0.42, DL) * (1.0 - ss(1.12, 1.40, R))
+HEADS = ridges([([(-0.92, 0.45, 0.30), (-1.06, 0.02, 0.19), (-1.00, -0.34, 0.075)], 1.35),
+                ([(0.92, 0.42, 0.30), (1.07, -0.02, 0.18), (0.98, -0.33, 0.07)], 1.35)], 0.03, 0.18, 400)
+HEADS = HEADS * (1.0 - ss(1.12, 1.40, R)) + 0.012 * (ridged(U * 14.0, V * 14.0, 4, 410) - 0.4) * ss(0.0, 0.03, HEADS)
+CAY_AT = (-0.40, -0.74)
+CAY = ridges([([(-0.50, -0.71, 0.07), (-0.41, -0.75, 0.098), (-0.30, -0.72, 0.065), (-0.25, -0.67, 0.03)], 1.6),
+              ([(-0.41, -0.75, 0.098), (-0.43, -0.82, 0.05)], 1.8)], 0.02, 0.2, 500)
+CAY = CAY + 0.012 * (ridged(U * 22.0, V * 22.0, 4, 510) - 0.4) * ss(0.0, 0.03, CAY)
+H = np.maximum.reduce([BEACH + HILLS, HEADS, CAY])
+H = np.where(H > 0.0, H, 0.0)
+LAND = H > 0.0004
+GY_, GX_ = np.gradient(H, DX)
+SLOPE = np.hypot(GX_, GY_)
+print('fields', round(time.time() - T0, 1))
+
+
+def sample(F, x, y):
+    fx, fy = (x + EXT) / DX, (y + EXT) / DX
+    i, j = min(max(int(fx), 0), N - 2), min(max(int(fy), 0), N - 2)
+    a, b = min(max(fx - i, 0.0), 1.0), min(max(fy - j, 0.0), 1.0)
+    return (F[i, j] * (1 - a) + F[i + 1, j] * a) * (1 - b) + (F[i, j + 1] * (1 - a) + F[i + 1, j + 1] * a) * b
+
+
+def sample_many(F, x, y):
+    fx, fy = np.clip((x + EXT) / DX, 0, N - 1.001), np.clip((y + EXT) / DX, 0, N - 1.001)
+    i, j = fx.astype(np.int64), fy.astype(np.int64)
+    a, b = fx - i, fy - j
+    return (F[i, j] * (1 - a) + F[i + 1, j] * a) * (1 - b) + (F[i, j + 1] * (1 - a) + F[i + 1, j + 1] * a) * b
+
+
+def hgt(x, y):
+    return sample(H, x, y)
+
+
+def field(F, x, y):
+    return F[min(max(int(round((x + EXT) / DX)), 0), N - 1), min(max(int(round((y + EXT) / DX)), 0), N - 1)]
+
+
+# ------------------------------------------------------------------ what lies where: the fields the ground's paint reads
+LANDW = ss(0.0002, 0.0012, H)                                                      # 0 on the water, 1 on land
+NEAR = blur(LAND.astype(np.float64), 28)                                            # how near the shore, out on the water
+SHALLOW = np.clip(1.6 * NEAR, 0.0, 1.0) * (1.0 - LANDW) + LANDW
+NEAR_ROCK = blur(((HEADS > 0.0004) | (CAY > 0.0004)).astype(np.float64), 22)
+REEF = np.clip(ss(0.04, 0.3, NEAR_ROCK) * ss(-0.05, 0.25, fbm(U * 7.0, V * 7.0, 3, 600) + 0.3 * NEAR_ROCK), 0.0, 1.0) * (1.0 - LANDW)
+SAND = ss(-0.05, 0.05, 0.15 + 0.02 * perlin(U * 8.0, V * 8.0, 610) - DL) * (np.abs(U) < 1.06) * (HEADS < 0.012) * (CAY < 0.0004)
+ROCK = np.clip(np.maximum(ss(0.5, 0.9, SLOPE) * ss(0.0004, 0.004, np.maximum(HEADS, CAY)), ss(0.0004, 0.003, CAY) * (1.0 - ss(0.07, 0.09, CAY)))
+               * (1.0 - SAND), 0.0, 1.0)
+ROCK = np.maximum(ROCK, ss(0.0004, 0.002, HEADS) * (1.0 - ss(0.015, 0.035, HEADS)) * (BEACH + HILLS < HEADS))   # the headlands' rocky feet
+WET = ss(0.0, 0.006, DL) * (1.0 - ss(0.012, 0.026, DL)) * SAND
+FOREST = (1.0 - SAND) * ss(0.0004, 0.01, H) * (1.0 - ROCK)
+
+# ------------------------------------------------------------------ the one paint: water, sand, rock and the woods' floor
+def coast_material():
+    mat = bpy.data.materials.new('tbCoast')
+    mat.use_nodes = True
+    nt = mat.node_tree
+    n, l = nt.nodes, nt.links
+    bsdf = n['Principled BSDF']
+    tc = n.new('ShaderNodeTexCoord')
+
+    def attr(name):
+        a = n.new('ShaderNodeAttribute')
+        a.attribute_name = name
+        return a.outputs['Fac']
+
+    def noise(scale, detail=4.0):
+        t = n.new('ShaderNodeTexNoise')
+        t.inputs['Scale'].default_value = scale
+        t.inputs['Detail'].default_value = detail
+        l.new(tc.outputs['Object'], t.inputs['Vector'])
+        return t.outputs['Fac']
+
+    def op(kind, a, b=None, c=None):
+        m = n.new('ShaderNodeMath')
+        m.operation = kind
+        for k, s in enumerate((a, b, c)):
+            if s is None:
+                continue
+            if isinstance(s, (int, float)):
+                m.inputs[k].default_value = s
+            else:
+                l.new(s, m.inputs[k])
+        return m.outputs[0]
+
+    def jitter(src, *terms):
+        out = src
+        for sock, amt in terms:
+            out = op('MULTIPLY_ADD', op('SUBTRACT', sock, 0.5), amt, out)
+        return out
+
+    def step(src, lo, hi):
+        r = n.new('ShaderNodeMapRange')
+        r.clamp = True
+        l.new(src, r.inputs['Value'])
+        r.inputs['From Min'].default_value, r.inputs['From Max'].default_value = lo, hi
+        return r.outputs['Result']
+
+    def mix(fac, a, b):
+        m = n.new('ShaderNodeMix')
+        m.data_type = 'RGBA'
+        if isinstance(fac, (int, float)):
+            m.inputs['Factor'].default_value = fac
+        else:
+            l.new(fac, m.inputs['Factor'])
+        for idx, c in ((6, a), (7, b)):
+            if isinstance(c, str):
+                m.inputs[idx].default_value = lin(c)
+            else:
+                l.new(c, m.inputs[idx])
+        return m.outputs[2]
+
+    w_land = step(jitter(attr('land'), (noise(120.0), 0.08)), 0.46, 0.54)
+    w_sand = step(jitter(attr('sand'), (noise(25.0), 0.3), (noise(90.0), 0.12)), 0.46, 0.54)
+    w_rock = step(jitter(attr('rock'), (noise(30.0), 0.3), (noise(110.0), 0.15)), 0.46, 0.54)
+    floor = mix(step(noise(6.0), 0.4, 0.65), '#3f6a2e', '#53783a')
+    sand = mix(step(noise(60.0, 6.0), 0.4, 0.7), '#f2ecdb', '#e7dec7')
+    sand = mix(op('MULTIPLY', attr('wet'), 0.9), sand, '#d8c9a6')
+    rock = mix(step(noise(9.0), 0.35, 0.65), '#6a5f55', '#7e7266')
+    rock = mix(op('MULTIPLY', step(noise(150.0, 6.0), 0.55, 0.7), 0.5), rock, '#4b443e')
+    land = mix(w_sand, floor, sand)
+    land = mix(w_rock, land, rock)
+    sh = jitter(attr('shallow'), (noise(5.0), 0.25))
+    water = mix(step(sh, 0.05, 0.55), '#1c7fae', '#2bb5c4')
+    water = mix(step(sh, 0.55, 0.95), water, '#7fdcd0')
+    water = mix(op('MULTIPLY', step(jitter(attr('reef'), (noise(14.0, 5.0), 0.6)), 0.45, 0.6), 0.75), water, '#3b8582')
+    water = mix(op('MULTIPLY', step(noise(4.0), 0.6, 0.75), op('SUBTRACT', 1.0, attr('reef'))), water, '#8fe3d6')
+    col = mix(w_land, water, land)
+    l.new(col, bsdf.inputs['Base Color'])
+    # matte over the base's rounded edge and down its side, as a glossy top always is (matte_twin)
+    pos = n.new('ShaderNodeSeparateXYZ')
+    l.new(tc.outputs['Object'], pos.inputs[0])
+    rad = op('SQRT', op('ADD', op('MULTIPLY', pos.outputs['X'], pos.outputs['X']), op('MULTIPLY', pos.outputs['Y'], pos.outputs['Y'])))
+    edge = step(rad, PLINTH_R - 0.014, PLINTH_R - 0.008)
+    wet_ = op('MULTIPLY', op('SUBTRACT', 1.0, w_land), op('SUBTRACT', 1.0, edge))
+    l.new(op('MULTIPLY_ADD', wet_, -0.84, 0.92), bsdf.inputs['Roughness'])
+    l.new(op('MULTIPLY', wet_, 0.6), bsdf.inputs['Coat Weight'])
+    bt = n.new('ShaderNodeTexNoise')
+    bt.inputs['Scale'].default_value = 300.0
+    bt.inputs['Detail'].default_value = 8.0
+    l.new(tc.outputs['Object'], bt.inputs['Vector'])
+    bump = n.new('ShaderNodeBump')
+    bump.inputs['Distance'].default_value = 0.002
+    l.new(op('MULTIPLY_ADD', w_rock, 0.5, op('MULTIPLY_ADD', w_land, 0.2, 0.04)), bump.inputs['Strength'])
+    l.new(bt.outputs['Fac'], bump.inputs['Height'])
+    l.new(bump.outputs['Normal'], bsdf.inputs['Normal'])
+    return cavity(mat, 0.025, 0.6)
+
+
+M['tbCoast'] = coast_material()
+RINGS, SEGS = (420, 1300) if SIZE >= 700 else (230, 720)                   # a coarser ground for quick checks
+turf = ground_tile(hgt, [M['tbCoast']], lambda z, nz, x, y: 0, rings=RINGS, segs=SEGS)
+me = turf.data
+co = np.zeros(len(me.vertices) * 3)
+me.vertices.foreach_get('co', co)
+vx, vy = co[0::3], co[1::3]
+for name, F in (('land', LANDW), ('sand', SAND), ('rock', ROCK), ('wet', WET), ('shallow', SHALLOW), ('reef', REEF)):
+    at = me.attributes.new(name, 'FLOAT', 'POINT')
+    at.data.foreach_set('value', sample_many(F.astype(np.float64), vx, vy).astype(np.float32))
+me.update()
+print('ground', round(time.time() - T0, 1))
+
+TAKEN = {}
+
+
+def free(x, y, r):
+    cx, cy = int(math.floor(x / 0.08)), int(math.floor(y / 0.08))
+    return not any(math.hypot(x - ox, y - oy) < (r + orr) for i in (-1, 0, 1) for j in (-1, 0, 1) for ox, oy, orr in TAKEN.get((cx + i, cy + j), ()))
+
+
+def take(x, y, r):
+    TAKEN.setdefault((int(math.floor(x / 0.08)), int(math.floor(y / 0.08))), []).append((x, y, r))
+
+
+def on_ground(x, y, r=0.0):
+    if r <= 0.0:
+        return hgt(x, y)
+    return min(hgt(x + r * i, y + r * j) for i, j in ((0, 0), (0.7, 0.7), (-0.7, 0.7), (0.7, -0.7), (-0.7, -0.7)))
+
+
+# ------------------------------------------------------------------ the woods on the hills and headlands
+class _Woodland:
+    flat = False
+    feats = []
+
+    def z(self, x, y):
+        return hgt(x, y)
+
+    def ground(self, x, y, r=0.0):
+        return on_ground(x, y, r)
+
+    def slope(self, x, y, e=0.008):
+        return field(SLOPE, x, y)
+
+    def clear(self, x, y, r=0.0, margin=0.03):
+        return (math.hypot(x, y) + r < 1.45 - margin and field(SAND, x, y) < 0.05 and field(ROCK, x, y) < 0.2 and field(H, x, y) > 0.006
+                and field(CAY, x, y) < 0.0004 and free(x, y, 0.5 * r))
+
+    def occupy(self, x, y, r):
+        take(x, y, r)
+
+
+WOODS = _Woodland()
+
+# ------------------------------------------------------------------ coconut palms leaning out over the sand
+TRUNK = cavity(material('tbPalmTrunk', '#8c7b63', 0.85, vary='#7a6a55', vary_scale=300, bump=0.6, bump_scale=900), 0.004, 0.6)
+FRONDS = [material('tbFrond0', '#5e9a3b', 0.75, vary='#6ba844', vary_scale=120, bump=0.3, bump_scale=600),
+          material('tbFrond1', '#6aa443', 0.75, vary='#77b04b', vary_scale=120, bump=0.3, bump_scale=600)]
+NUT = material('tbCoconut', '#6b5a2e', 0.7)
+PTV, PTF = [], []
+PFV, PFF = ([], []), ([], [])
+NUTS = []
+
+
+def palm(x, y, h, lean_a, lean, prng):
+    """A coconut palm: its ringed trunk curving up from a lean, a crown of arching, drooping fronds cut
+    into leaflets, coconuts under them."""
+    z0 = on_ground(x, y, 0.006) - 0.004
+    lx, ly = math.cos(lean_a), math.sin(lean_a)
+    rings, sides = 26, 7
+    base = len(PTV)
+    for i in range(rings + 1):
+        s = i / rings
+        cx, cy = x + lx * lean * h * s ** 1.5, y + ly * lean * h * s ** 1.5
+        cz = z0 + h * s
+        r = 0.0062 * (1.0 - 0.32 * s) * (1.12 if i % 2 else 1.0) * (1.25 - 0.25 * min(1.0, s * 8.0))
+        for k in range(sides):
+            a = 2 * math.pi * k / sides
+            PTV.append((cx + r * math.cos(a), cy + r * math.sin(a), G + cz))
+    for i in range(rings):
+        for k in range(sides):
+            j = (k + 1) % sides
+            PTF.append((base + i * sides + k, base + i * sides + j, base + (i + 1) * sides + j, base + (i + 1) * sides + k))
+    top = (x + lx * lean * h, y + ly * lean * h, z0 + h)
+    nf = prng.randint(11, 14)
+    fi = prng.randrange(2)
+    for k in range(nf):
+        a = 2 * math.pi * k / nf + prng.uniform(-0.2, 0.2)
+        rise = prng.uniform(-0.15, 0.55)                          # some fronds held up, most arching over and down
+        L = h * prng.uniform(0.36, 0.48)
+        da, db = math.cos(a), math.sin(a)
+        segs = 14
+        mids, lefts, rights = [], [], []
+        for i in range(segs + 1):
+            s = i / segs
+            px = top[0] + da * L * s
+            py = top[1] + db * L * s
+            pz = top[2] + L * (rise * s - (0.55 + 0.5 * (1 - rise)) * s * s)
+            w = 0.16 * L * math.sin(math.pi * min(1.0, s * 1.05)) ** 0.6 * (1.0 if i % 2 else 0.55)   # cut into leaflets
+            fold = 0.45 * w
+            mids.append((px, py, G + pz + 0.003 * math.sin(math.pi * s)))
+            lefts.append((px - db * w, py + da * w, G + pz - fold))
+            rights.append((px + db * w, py - da * w, G + pz - fold))
+        V_, F_ = PFV[fi], PFF[fi]
+        b0 = len(V_)
+        V_ += mids + lefts + rights
+        n1 = segs + 1
+        for i in range(segs):
+            F_.append((b0 + i, b0 + n1 + i, b0 + n1 + i + 1, b0 + i + 1))
+            F_.append((b0 + i, b0 + i + 1, b0 + 2 * n1 + i + 1, b0 + 2 * n1 + i))
+    for k in range(prng.randint(3, 5)):
+        a = prng.uniform(0, 2 * math.pi)
+        NUTS.append(((top[0] + 0.006 * math.cos(a), top[1] + 0.006 * math.sin(a), G + top[2] - 0.006), 0.0042, 0.95))
+
+
+PALMS = []
+for k in range(15):
+    for _ in range(200):
+        u = -0.92 + 1.84 * (k + rng.uniform(0.1, 0.9)) / 15
+        dl = rng.uniform(0.10, 0.17)
+        v = float(coast_v(np.array(u))) + dl * math.sqrt(1.0 + (0.6 * min(abs(u), 1.0)) ** 2)
+        x, y = to_xy(u, v)
+        if field(SAND, x, y) > 0.3 and free(x, y, 0.03):
+            h = rng.uniform(0.20, 0.27)
+            sea_a = math.atan2(*reversed(to_xy(-0.6 * u, -1.0)))     # leaning out towards the water
+            palm(x, y, h, sea_a + rng.uniform(-0.35, 0.35), rng.uniform(0.12, 0.3), rng)
+            take(x, y, 0.03)
+            PALMS.append((x, y))
+            break
+sc._mesh('tbPalmTrunks', PTV, PTF, [TRUNK], smooth=True)
+for k in range(2):
+    sc._mesh(f'tbFronds{k}', PFV[k], PFF[k], [FRONDS[k]], smooth=True)
+blob_cloud('tbCoconuts', NUT, NUTS, subdivisions=1)
+print('palms', len(PALMS), round(time.time() - T0, 1))
+
+# ------------------------------------------------------------------ sea grape sprawling along the back of the beach
+GRAPE = []
+for _ in range(9000):
+    if len(GRAPE) >= 520:
+        break
+    u = rng.uniform(-1.0, 1.0)
+    dl = rng.uniform(0.12, 0.26)
+    if perlin(np.array(u * 5.0), np.array(dl * 5.0), 620) < -0.12:
+        continue
+    v = float(coast_v(np.array(u))) + dl * math.sqrt(1.0 + (0.6 * min(abs(u), 1.0)) ** 2)
+    x, y = to_xy(u, v)
+    r = rng.uniform(0.016, 0.03) * (0.7 if dl < 0.15 else 1.0)
+    if math.hypot(x, y) + r > 1.42 or not free(x, y, 0.35 * r) or field(HEADS, x, y) > 0.03:
+        continue
+    GRAPE.append(((x, y, G + on_ground(x, y, 0.5 * r) + 0.55 * r), r, rng.uniform(0.55, 0.75)))
+    take(x, y, 0.35 * r)
+gmats = [material('tbGrape0', '#6c983b', 0.8, vary='#7aa446', vary_scale=60, bump=0.4, bump_scale=200),
+         material('tbGrape1', '#86a948', 0.8, vary='#93b253', vary_scale=60, bump=0.4, bump_scale=200)]
+for k in range(2):
+    blob_cloud(f'tbSeaGrape{k}', gmats[k], GRAPE[k::2], subdivisions=2)
+
+# ------------------------------------------------------------------ the woods: rounded crowns over the hills and headlands
+sc.wood(WOODS, lambda x, y: 1.0 if field(H, x, y) > 0.02 and field(SAND, x, y) < 0.05 else -1.0, kind='broadleaf', size=0.05, density=1.5,
+        cap=1200, seed=631, colours=('#3d7530', '#4d8538', '#2f6128'), gaps=0.08, edge=0.15)
+print('woods', round(time.time() - T0, 1))
+
+# ------------------------------------------------------------------ Trunk Cay: its scrub, the surf at its foot
+SCRUB = []
+for _ in range(3000):
+    if len(SCRUB) >= 70:
+        break
+    u, v = CAY_AT[0] + rng.uniform(-0.16, 0.16), CAY_AT[1] + rng.uniform(-0.1, 0.1)
+    x, y = to_xy(u, v)
+    if field(CAY, x, y) > 0.03 and field(SLOPE, x, y) < 0.9:
+        r = rng.uniform(0.008, 0.016)
+        SCRUB.append(((x, y, G + hgt(x, y) + 0.35 * r), r, 0.7))
+blob_cloud('tbCayScrub', material('tbScrub', '#5f7d36', 0.85, vary='#73893f', vary_scale=60, bump=0.4, bump_scale=200), SCRUB, subdivisions=2)
+SURF = []
+for k in range(1300):
+    x, y = rng.uniform(-1.45, 1.45), rng.uniform(-1.45, 1.45)
+    h_ = field(H, x, y)
+    if 0.0 < h_ or math.hypot(x, y) > 1.44:
+        continue
+    near = field(NEAR, x, y)
+    if 0.42 < near < 0.62 and field(NEAR_ROCK, x, y) > 0.25:
+        SURF.append(((x, y, G + 0.0006), rng.uniform(0.004, 0.009), 0.15))
+blob_cloud('tbSurf', material('tbFoam', '#f4f8f7', 0.6), SURF, subdivisions=2)
+# the waves breaking along the sand: a thin line of foam just off the waterline
+SWASH = []
+for k in range(900):
+    u = rng.uniform(-1.0, 1.0)
+    v = float(coast_v(np.array(u))) - rng.uniform(0.004, 0.016) * math.sqrt(1.0 + (0.6 * min(abs(u), 1.0)) ** 2)
+    x, y = to_xy(u, v)
+    if field(H, x, y) <= 0.0 and math.hypot(x, y) < 1.43 and field(CAY, x, y) <= 0.0 and perlin(np.array(u * 9.0), np.array(0.3), 640) > -0.2:
+        SWASH.append(((x, y, G + 0.0005), rng.uniform(0.004, 0.008), 0.12))
+blob_cloud('tbSwash', bpy.data.materials['tbFoam'], SWASH, subdivisions=2)
+# boulders at the beach's ends, under the headlands
+BV, BF = [], []
+rocks = 0
+for _ in range(600):
+    if rocks >= 26:
+        break
+    u = rng.choice((-1, 1)) * rng.uniform(0.82, 1.02)
+    v = float(coast_v(np.array(u))) + rng.uniform(-0.02, 0.1)
+    x, y = to_xy(u, v)
+    r = rng.uniform(0.012, 0.028)
+    if free(x, y, r) and math.hypot(x, y) < 1.4:
+        sc._block(BV, BF, x, y, max(0.0, on_ground(x, y, 0.5 * r)) - 0.3 * r, r, rng)
+        take(x, y, r)
+        rocks += 1
+sc._mesh('tbBoulders', BV, BF, [cavity(material('tbBoulder', '#7a6e63', 0.85, vary='#695f55', vary_scale=50, bump=0.5, bump_scale=300), 0.01, 0.55)], smooth=False)
+
+# ------------------------------------------------------------------ the snorkel trail's buoys curving out round the cay
+BUOYS, BUOYS2 = [], []
+trail = sc._resample(sc._spline([(-0.62, -0.30), (-0.66, -0.55), (-0.58, -0.88), (-0.38, -0.95), (-0.18, -0.86), (-0.14, -0.62), (-0.08, -0.40)], 10), 0.06)[0]
+for k, (u, v) in enumerate(trail):
+    x, y = to_xy(u, v)
+    if field(H, x, y) <= 0.0 and math.hypot(x, y) < 1.4:
+        (BUOYS if k % 2 else BUOYS2).append(((x, y, G + 0.002), 0.0065, 0.8))
+blob_cloud('tbBuoysWhite', material('tbBuoyWhite', '#f3f1ea', 0.4), BUOYS, subdivisions=2)
+blob_cloud('tbBuoysYellow', material('tbBuoyYellow', '#f0b429', 0.4), BUOYS2, subdivisions=2)
+sx, sy = to_xy(-0.64, -0.36)                                            # the trail's marker at its start
+cylinder('tbMarkerFloat', bpy.data.materials['tbBuoyWhite'], 0.011, 0.012, (sx, sy, G - 0.004), segs=20)
+cylinder('tbMarkerPole', material('tbPole', '#6d6a66', 0.5, metallic=0.5), 0.0016, 0.03, (sx, sy, G + 0.008), segs=8)
+blob_cloud('tbMarkerTop', bpy.data.materials['tbBuoyYellow'], [((sx, sy, G + 0.04), 0.0045, 1.0)], subdivisions=2)
+
+
+# ------------------------------------------------------------------ people: snorkellers on the trail, swimmers, visitors on the sand
+def lying(name, x, y, z, a, shirt, scale, face_down=False):
+    """A figure lying on its back (or front) along the angle a, as person() draws one standing."""
+    m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y') @ Matrix.Scale(scale, 4)
+    cylinder(name + 'legs', M['denim' if not face_down else 'skin'], 0.0085, 0.032, (0, 0, -0.045), segs=10, r2=0.0095, matrix=m)
+    cylinder(name + 'body', M[shirt], 0.011, 0.026, (0, 0, -0.013), segs=12, r2=0.009, matrix=m)
+    cylinder(name + 'head', M['skin'], 0.0075, 0.012, (0, 0, 0.014), segs=12, r2=0.007, matrix=m)
+    lathe(name + 'hair', M['hair'], [(0.0078, 0), (0.0068, 0.004), (0.0, 0.006)], (0, 0, 0), segs=12, matrix=m @ Matrix.Translation((0, 0, 0.024)))
+    return m
+
+
+PS = PL.people_scale(exaggerate=1.5)
+SNORKEL = material('tbSnorkel', '#f2c232', 0.4)
+MASK = material('tbMask', '#2c3e50', 0.3)
+for k, (u, v) in enumerate(((-0.60, -0.70), (-0.48, -0.93), (-0.22, -0.90), (-0.12, -0.52))):
+    x, y = to_xy(u, v)
+    a = rng.uniform(0, 2 * math.pi)
+    m = lying(f'tbSnork{k}', x, y, G - 0.0055 * PS, a, rng.choice(('blue', 'green', 'yellow')), PS, face_down=True)
+    hx, hy = x + math.cos(a) * 0.026 * PS, y + math.sin(a) * 0.026 * PS
+    tube(f'tbSnorkTube{k}', SNORKEL, [(hx - math.sin(a) * 0.006 * PS, hy + math.cos(a) * 0.006 * PS, G + 0.002),
+                                      (hx - math.sin(a) * 0.007 * PS, hy + math.cos(a) * 0.007 * PS, G + 0.016 * PS)], 0.0011, 1)
+    blob_cloud(f'tbKick{k}', bpy.data.materials['tbFoam'], [((x - math.cos(a) * (0.05 + 0.01 * j) * PS, y - math.sin(a) * (0.05 + 0.01 * j) * PS, G + 0.0006),
+                                                           0.006 - 0.0015 * j, 0.2) for j in range(3)], subdivisions=2)
+spots = []
+for u, dl in ((-0.55, -0.05), (-0.18, -0.06), (0.05, -0.04), (0.42, -0.07), (0.62, -0.03)):        # swimmers waist deep in the shallows
+    v = float(coast_v(np.array(u))) + dl
+    x, y = to_xy(u, v)
+    spots.append((x / S, y / S, -0.030 / S))
+for u, dl in ((-0.70, 0.035), (-0.33, 0.05), (-0.05, 0.02), (0.18, 0.06), (0.35, 0.03), (0.70, 0.05), (0.52, 0.09)):   # visitors on the sand
+    v = float(coast_v(np.array(u))) + dl
+    x, y = to_xy(u, v)
+    spots.append((x / S, y / S, hgt(x, y) / S))
+    take(x, y, 0.02)
+K = Kit(PL)
+K.people(spots, PS, seed=5521)
+TOWELS = [material(f'tbTowel{k}', c, 0.9) for k, c in enumerate(('#f0c03c', '#3e78b8', '#f1efe8', '#4fa88f'))]
+for k, (u, dl) in enumerate(((-0.50, 0.07), (-0.10, 0.08), (0.27, 0.07), (0.60, 0.08))):        # sunbathers on their towels
+    v = float(coast_v(np.array(u))) + dl
+    x, y = to_xy(u, v)
+    a = math.atan2(*reversed(to_xy(-0.6 * u, -1.0))) + rng.uniform(-0.4, 0.4)
+    z = G + on_ground(x, y, 0.03)
+    box(f'tbTowel{k}', TOWELS[k], (x, y, z + 0.0006), (0.075 * PS, 0.032 * PS, 0.0012), rot_z=a, bevel=0.0)
+    lying(f'tbSun{k}', x, y, z + 0.0012 + 0.0105 * PS, a, rng.choice(('red', 'white', 'blue', 'yellow')), PS)
+    take(x, y, 0.04)
+CANOPIES = [material('tbShade0', '#f2c94c', 0.7), material('tbShade1', '#3f80c0', 0.7)]
+for k, (u, dl) in enumerate(((-0.42, 0.085), (0.32, 0.09))):          # two beach umbrellas by them
+    v = float(coast_v(np.array(u))) + dl
+    x, y = to_xy(u, v)
+    z = G + hgt(x, y) - 0.004
+    cylinder(f'tbUmbPole{k}', bpy.data.materials['tbPole'], 0.0013, 0.07, (x, y, z), segs=8)
+    UR = 0.048
+    prof_ = [(UR, 0.06), (UR * 0.55, 0.0705), (0.004, 0.078), (0.0, 0.0795)]
+    lathe(f'tbUmb{k}', CANOPIES[k], prof_, (x, y, z), segs=8)
+    for j in range(8):                                                 # its ribs under the canopy's seams
+        a = 2 * math.pi * j / 8
+        tube(f'tbRib{k}{j}', bpy.data.materials['tbPole'], [(x, y, z + 0.072), (x + UR * 0.98 * math.cos(a), y + UR * 0.98 * math.sin(a), z + 0.0592)], 0.0007, 1)
+K.build({})
+print('scene', round(time.time() - T0, 1))
+render('trunk-bay')

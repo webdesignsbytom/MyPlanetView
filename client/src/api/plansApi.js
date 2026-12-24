@@ -39,8 +39,8 @@ export const setExtraMaps = ({ quantity, interval }) =>
 // The currency the account sees prices in, kept on it (docs/API.md "Prices in your currency") ->
 // { currency, fixed }: once it's billed in one, that one stays
 export const saveCurrency = (currency) => data(client.put(`${BILLING_API}/currency`, { currency }));
-// Stripe's customer portal -> { url }
-export const openBillingPortal = () => data(client.post(`${BILLING_API}/portal`, {}));
+// Stripe's customer portal -> { url }; `{ flow: 'cancel' }` opens it on cancelling the subscription
+export const openBillingPortal = (body = {}) => data(client.post(`${BILLING_API}/portal`, body));
 // A free trial of a paid plan, 30 days with a card (docs/API.md "Free trials"): `{ url }`,
 // Stripe's Checkout to go to, or `{ billing }` when a Business subscription moved to it at once
 export const startTrial = (plan, interval = 'MONTH') => data(client.post(`${BILLING_API}/trials`, withCurrency({ plan, interval })));

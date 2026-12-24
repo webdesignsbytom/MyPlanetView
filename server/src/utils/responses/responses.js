@@ -355,6 +355,8 @@ export const EVENT_MESSAGES = {
   extraMapsAfterFreeMonth: `Extra maps can be added once your free trial ends.`,
   subscriptionNotCancelled: `We couldn't cancel your subscription just now, so your account hasn't been deleted. Please try again in a few minutes.`,
   noBillingAccount: `There's no billing account yet. Choose a plan first.`,
+  invalidPortalFlow: `The billing page opens as it is, or with flow "cancel" to stop your plan.`,
+  alreadyStopping: `Your plan already stops at the end of the time you've paid for.`,
   invalidGrant: `Give a plan of REGULAR or PREMIUM, a number of months from 1 to 36 or for life, and 0 or more extra maps.`,
   grantNotFound: `That membership doesn't exist.`,
   grantAlreadyEnded: `That membership has already ended.`,

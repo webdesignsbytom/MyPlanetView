@@ -169,10 +169,11 @@ MZ, GULLY = ranges()
 print('ranges', round(time.time() - T0, 1))
 
 # ------------------------------------------------------------------ the glacier in its trough
-GLACIER = [(0.00, 0.64), (0.04, 0.47), (0.09, 0.31), (0.12, 0.17)]
+GLACIER = [(-0.01, 0.62), (0.02, 0.45), (0.07, 0.29), (0.12, 0.13)]
 GD, GT, _ = polyline_field(GLACIER, 0.006)
-GZ = np.interp(GT, [0.0, 0.35, 0.7, 1.0], [0.64, 0.47, 0.31, 0.175])
-GW = np.interp(GT, [0.0, 0.5, 1.0], [0.15, 0.12, 0.065])
+GZ = np.interp(GT, [0.0, 0.25, 0.6, 1.0], [0.50, 0.33, 0.22, 0.145])          # an icefall under the headwall, then a gentle tongue
+GW = np.interp(GT, [0.0, 0.5, 1.0], [0.16, 0.12, 0.07])
+CREV = ss(0.82, 0.93, np.abs(np.sin(GT * 52.0 + 2.5 * perlin(U * 6, V * 6, 95)))) * ss(-0.05, 0.2, perlin(U * 22, V * 22, 96)) * (GD < GW * 0.85)
 
 # ------------------------------------------------------------------ the valley floor, the river, the trail
 RIVER_PTS = [(0.125, 0.11), (0.08, -0.10), (0.17, -0.33), (0.06, -0.57), (-0.06, -0.80), (0.05, -1.02), (0.15, -1.23), (0.08, -1.45), (0.03, -1.80)]
@@ -189,7 +190,7 @@ SD_, ST_, SPUR = polyline_field(SPUR_PTS, 0.006)
 FLOOR = 0.012 + 0.085 * ss(-1.25, 0.2, V) + 0.006 * fbm(U * 4.0, V * 4.0, 3, 80) + 0.03 * ss(0.03, 0.6, RD) * (1.0 - ss(1.25, 1.45, R))
 H0 = FLOOR + MZ
 TROUGH = GZ + np.where(GD < GW, 0.014 * (1.0 - (GD / GW) ** 2), 2.4 * (GD - GW))
-H = np.where(GD < GW, TROUGH, np.minimum(H0, TROUGH))
+H = np.where(GD < GW, TROUGH - 0.004 * CREV, np.minimum(H0, TROUGH))       # crevasses broken across the ice
 MOR = (GD > GW - 0.005) & (GD < GW + 0.05)                                     # lateral and end moraines heaped round it
 H = H + np.where(MOR, 0.012 * np.sin(np.clip((GD - GW + 0.005) / 0.055, 0.0, 1.0) * math.pi) * (0.7 + 0.5 * perlin(U * 30, V * 30, 90)), 0.0)
 HW_R = 0.024 + 0.022 * RT                                                       # the river's half-width, widening downstream
@@ -229,20 +230,21 @@ def huv(u, v):
 NOISE1 = perlin(U * 6.0, V * 6.0, 201) + 0.5 * perlin(U * 15.0, V * 15.0, 202)
 ROCKP = np.maximum(ss(0.55, 1.05, SLOPE + 0.25 * NOISE1), ss(0.30, 0.44, H + 0.05 * NOISE1)) * ss(0.012, 0.05, MZ)
 ROCKP = np.where(GD < GW, 0.0, ROCKP)
-SNOWLINE = 0.53 + 0.06 * perlin(U * 3.0, V * 3.0, 203)
-SNOWP = ss(SNOWLINE - 0.05, SNOWLINE + 0.05, H) * (1.0 - ss(1.25, 2.1, SLOPE)) + 0.75 * GULLY * ss(0.33, 0.48, H) + 0.4 * ss(0.85, 1.0, H)
+SNOWLINE = 0.44 + 0.06 * perlin(U * 3.0, V * 3.0, 203)
+SNOWP = ss(SNOWLINE - 0.05, SNOWLINE + 0.05, H) * (1.0 - ss(1.7, 2.8, SLOPE)) + 0.75 * GULLY * ss(0.28, 0.42, H) + 0.35 * ss(0.7, 0.95, H)
 SNOWP = np.clip(SNOWP, 0.0, 1.0)
 SCREEP = (ss(0.25, 0.5, SLOPE) * (1.0 - ss(0.22, 0.36, H)) * ss(0.01, 0.04, MZ) * ss(-0.1, 0.25, perlin(U * 9.0, V * 9.0, 204) + 0.5 * GULLY)
           + 1.0 * MOR + 1.0 * ((RD > HW_R - 0.002) & (RD < HW_R + 0.014 + 0.012 * perlin(U * 25, V * 25, 205) + 0.03 * (RT < 0.12))))
 SCREEP = np.clip(SCREEP, 0.0, 1.0)
 ICEP = np.where(GD < GW * (0.97 + 0.04 * perlin(U * 40, V * 40, 206)), 1.0, 0.0)
+DIRT = ICEP * np.clip(ss(0.65, 1.0, GT) + 0.6 * ss(0.75, 0.95, GD / GW) + 0.5 * CREV, 0.0, 1.0)   # grey with grit at its snout and edges, blue in its cracks
 FOREST = ss(0.02, 0.2, fbm(U * 3.4, V * 3.4, 3, 210) + 0.4 * ss(0.03, 0.12, MZ) - 0.12) * ss(0.005, 0.03, MZ + 0.04 * ss(0.12, 0.3, RD)) \
     * (1.0 - ss(0.3, 0.4, H)) * (R < 1.32)
 WATER = RD < HW_R - 0.003
 TRAILM = (np.minimum(TD, SD_) < 0.011) & ~WATER
 
 # ------------------------------------------------------------------ materials
-M['aaWater'] = material('aaWater', '#78aab0', 0.08, vary='#6a9da5', vary_scale=9, bump=0.05, bump_scale=50, coat=0.5)
+M['aaWater'] = material('aaWater', '#5f9ea6', 0.08, vary='#558f98', vary_scale=9, bump=0.05, bump_scale=50, coat=0.5)
 M['aaTrail'] = material('aaTrail', '#a99a7f', 0.95, vary='#9a8b70', vary_scale=40, bump=0.35, bump_scale=500)
 
 
@@ -321,7 +323,9 @@ def land_material():
     rock = mix(step(noise(5.0), 0.38, 0.66), '#6c6862', '#857e72')
     rock = mix(op('MULTIPLY', step(noise(140.0, 6.0), 0.55, 0.7), 0.55), rock, '#4f4c48')
     snow = mix(step(noise(18.0), 0.4, 0.7), '#f4f7fa', '#e3eaf1')
-    ice = mix(step(noise(11.0), 0.35, 0.7), '#d3e6ee', '#b7d3df')
+    ice = mix(step(noise(11.0), 0.35, 0.7), '#cbdde6', '#b2cbd8')
+    ice = mix(op('MULTIPLY', step(jitter(attr('dirt'), (noise(30.0), 0.4)), 0.4, 0.7), 0.8), ice, '#9aa5a6')
+    ice = mix(step(attr('crev'), 0.3, 0.7), ice, '#6f9fb8')
     col = mix(w_scree, meadow, scree)
     col = mix(w_rock, col, rock)
     col = mix(w_snow, col, snow)
@@ -354,13 +358,15 @@ def pick(z, nz, x, y):
     return LAND
 
 
-turf = ground_tile(hgt, [M['aaLand'], M['aaWater'], M['aaTrail']], pick, rings=420, segs=1300)
+RINGS, SEGS = (420, 1300) if SIZE >= 700 else (230, 720)                   # a coarser ground for quick checks
+turf = ground_tile(hgt, [M['aaLand'], M['aaWater'], M['aaTrail']], pick, rings=RINGS, segs=SEGS)
+print('tile', round(time.time() - T0, 1))
 # the fields onto the ground's vertices, so the paint reads them smoothly
 me = turf.data
 co = np.zeros(len(me.vertices) * 3)
 me.vertices.foreach_get('co', co)
 vx, vy = co[0::3], co[1::3]
-for name, F in (('rockp', ROCKP), ('snowp', SNOWP), ('screep', SCREEP), ('icep', ICEP), ('forest', FOREST)):
+for name, F in (('rockp', ROCKP), ('snowp', SNOWP), ('screep', SCREEP), ('icep', ICEP), ('forest', FOREST), ('dirt', DIRT), ('crev', CREV)):
     at = me.attributes.new(name, 'FLOAT', 'POINT')
     at.data.foreach_set('value', sample_many(F.astype(np.float64), vx, vy).astype(np.float32))
 me.update()
