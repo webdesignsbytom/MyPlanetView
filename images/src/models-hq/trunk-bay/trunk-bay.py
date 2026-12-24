@@ -158,6 +158,35 @@ CAY = ridges([([(-0.58, -1.02, 0.10), (-0.46, -1.08, 0.18), (-0.32, -1.06, 0.155
               ([(-0.46, -1.08, 0.18), (-0.49, -1.17, 0.07)], 2.0), ([(-0.32, -1.06, 0.155), (-0.28, -0.97, 0.07)], 2.0)], 0.03, 0.28, 500)
 CAY = CAY + (0.02 * (ridged(U * 16.0, V * 16.0, 4, 510) - 0.4) + 0.008 * (ridged(U * 45.0, V * 45.0, 3, 520) - 0.4)) * ss(0.0, 0.03, CAY)
 H = np.maximum.reduce([BEACH + HILLS, HEADS, CAY])
+# the North Shore Road winding along the hillside behind the bay, benched into the slope, with the overlook's pull-off
+ROAD_PTS = [(-1.50, -0.02), (-1.10, 0.16), (-0.72, 0.30), (-0.36, 0.40), (0.0, 0.44), (0.34, 0.41), (0.70, 0.30), (1.06, 0.14), (1.50, -0.04)]
+ROAD_LINE, _ = sc._resample(sc._spline(ROAD_PTS, 12), 0.008)
+RDIST, RT_ = np.full(U.shape, 9.0), np.zeros(U.shape)
+for i, ((u0, v0), (u1, v1)) in enumerate(zip(ROAD_LINE, ROAD_LINE[1:])):
+    (x0, y0), (x1, y1) = to_xy(u0, v0), to_xy(u1, v1)
+    i0, i1 = max(0, int((min(x0, x1) - 0.12 + EXT) / DX)), min(N, int((max(x0, x1) + 0.12 + EXT) / DX) + 2)
+    j0, j1 = max(0, int((min(y0, y1) - 0.12 + EXT) / DX)), min(N, int((max(y0, y1) + 0.12 + EXT) / DX) + 2)
+    if i0 >= i1 or j0 >= j1:
+        continue
+    Us, Vs = U[i0:i1, j0:j1], V[i0:i1, j0:j1]
+    du, dv = u1 - u0, v1 - v0
+    t = np.clip(((Us - u0) * du + (Vs - v0) * dv) / (du * du + dv * dv), 0.0, 1.0)
+    d = np.hypot(Us - u0 - t * du, Vs - v0 - t * dv)
+    Ds, Ts = RDIST[i0:i1, j0:j1], RT_[i0:i1, j0:j1]
+    c = d < Ds
+    Ds[c] = d[c]
+    Ts[c] = (i + t[c]) / (len(ROAD_LINE) - 1)
+_rz = []
+for u, v in ROAD_LINE:                                                        # the road's level: the hillside's, smoothed along it
+    x, y = to_xy(u, v)
+    _rz.append(H[min(max(int(round((x + EXT) / DX)), 0), N - 1), min(max(int(round((y + EXT) / DX)), 0), N - 1)])
+_rz = np.convolve(np.pad(_rz, 12, mode='edge'), np.ones(25) / 25.0, mode='valid')
+ROADZ = np.interp(RT_, np.linspace(0.0, 1.0, len(_rz)), _rz)
+OVERLOOK = (-0.36, 0.40)
+RW = 0.016 + 0.014 * np.exp(-((U - OVERLOOK[0]) ** 2 + (V - OVERLOOK[1] + 0.02) ** 2) / 0.004)   # wider at the overlook
+WROAD = ss(RW + 0.035, RW, RDIST) * (R < 1.47)
+H = H * (1.0 - WROAD) + (ROADZ + 0.002) * WROAD
+ROADP = ss(RW + 0.002, RW - 0.002, RDIST) * (H > 0.004)
 H = np.where(H > 0.0, H, 0.0)
 LAND = H > 0.0004
 GY_, GX_ = np.gradient(H, DX)
@@ -194,7 +223,7 @@ SHALLOW = np.clip(1.4 * blur(LAND.astype(np.float64), 70) + 0.55 * ss(-1.35, -0.
 NEAR_ROCK = blur(((HEADS > 0.0004) | (CAY > 0.0004)).astype(np.float64), 22)
 REEF = np.clip(ss(0.04, 0.3, NEAR_ROCK) * ss(-0.05, 0.25, fbm(U * 7.0, V * 7.0, 3, 600) + 0.3 * NEAR_ROCK), 0.0, 1.0) * (1.0 - LANDW)
 SAND = ss(-0.05, 0.05, 0.15 + 0.02 * perlin(U * 8.0, V * 8.0, 610) - DL) * (np.abs(U) < 1.06) * (HEADS < 0.012) * (CAY < 0.0004)
-ROCK = np.clip(np.maximum(ss(0.5, 0.9, SLOPE) * ss(0.0004, 0.004, HEADS) * (1.0 - ss(0.03, 0.06, HEADS)), ss(0.0004, 0.003, CAY) * (1.0 - ss(0.12, 0.15, CAY) * (1.0 - ss(0.5, 0.9, SLOPE))))
+ROCK = np.clip(np.maximum(ss(0.5, 0.9, SLOPE) * ss(0.0004, 0.004, HEADS) * (1.0 - ss(0.03, 0.06, HEADS)), ss(0.0004, 0.003, CAY) * (1.0 - ss(0.04, 0.07, CAY) * (1.0 - ss(0.7, 1.1, SLOPE))))
                * (1.0 - SAND), 0.0, 1.0)
 ROCK = np.maximum(ROCK, ss(0.0004, 0.002, HEADS) * (1.0 - ss(0.015, 0.035, HEADS)) * (BEACH + HILLS < HEADS))   # the headlands' rocky feet
 WET = ss(0.0, 0.006, DL) * (1.0 - ss(0.012, 0.026, DL)) * SAND
@@ -270,6 +299,7 @@ def coast_material():
     rock = mix(op('MULTIPLY', step(noise(150.0, 6.0), 0.55, 0.7), 0.5), rock, '#4b443e')
     land = mix(w_sand, floor, sand)
     land = mix(w_rock, land, rock)
+    land = mix(step(attr('road'), 0.4, 0.6), land, mix(step(noise(80.0), 0.3, 0.7), '#6f6d68', '#7b7973'))
     sh = jitter(attr('shallow'), (noise(5.0), 0.25))
     water = mix(step(sh, 0.05, 0.5), '#1f8fbc', '#31bfc6')
     water = mix(step(sh, 0.5, 0.95), water, '#86e2d3')
@@ -304,7 +334,7 @@ me = turf.data
 co = np.zeros(len(me.vertices) * 3)
 me.vertices.foreach_get('co', co)
 vx, vy = co[0::3], co[1::3]
-for name, F in (('land', LANDW), ('sand', SAND), ('rock', ROCK), ('wet', WET), ('shallow', SHALLOW), ('reef', REEF)):
+for name, F in (('land', LANDW), ('sand', SAND), ('rock', ROCK), ('wet', WET), ('shallow', SHALLOW), ('reef', REEF), ('road', ROADP)):
     at = me.attributes.new(name, 'FLOAT', 'POINT')
     at.data.foreach_set('value', sample_many(F.astype(np.float64), vx, vy).astype(np.float32))
 me.update()
@@ -344,7 +374,7 @@ class _Woodland:
 
     def clear(self, x, y, r=0.0, margin=0.03):
         return (math.hypot(x, y) + r < 1.45 - margin and field(SAND, x, y) < 0.05 and field(ROCK, x, y) < 0.2 and field(H, x, y) > 0.006
-                and field(CAY, x, y) < 0.0004 and free(x, y, 0.5 * r))
+                and (field(CAY, x, y) < 0.0004 or field(ROCK, x, y) < 0.2) and field(RDIST, x, y) > field(RW, x, y) + 0.012 + 0.6 * r and free(x, y, 0.5 * r))
 
     def occupy(self, x, y, r):
         take(x, y, r)
@@ -464,12 +494,12 @@ print('woods', round(time.time() - T0, 1))
 # ------------------------------------------------------------------ Trunk Cay: its scrub, the surf at its foot
 SCRUB = []
 for _ in range(3000):
-    if len(SCRUB) >= 140:
+    if len(SCRUB) >= 260:
         break
     u, v = CAY_AT[0] + rng.uniform(-0.24, 0.24), CAY_AT[1] + rng.uniform(-0.12, 0.12)
     x, y = to_xy(u, v)
-    if field(CAY, x, y) > 0.05 and field(SLOPE, x, y) < 1.0 and field(ROCK, x, y) < 0.5:
-        r = rng.uniform(0.008, 0.016)
+    if field(CAY, x, y) > 0.04 and field(ROCK, x, y) < 0.5:
+        r = rng.uniform(0.009, 0.02)
         SCRUB.append(((x, y, G + hgt(x, y) + 0.35 * r), r, 0.7))
 blob_cloud('tbCayScrub', material('tbScrub', '#5f7d36', 0.85, vary='#73893f', vary_scale=60, bump=0.4, bump_scale=200), SCRUB, subdivisions=2)
 SURF = []
@@ -633,7 +663,7 @@ def sloop(u, v, heading, L):
     finish('tbCabinWindows', win, material('tbBoatGlass', '#27323d', 0.2), smooth_sides=False)
     MET = material('tbAlloy', '#c9cdd1', 0.3, metallic=0.8)
     mx, my, _ = P(0.1 * L, 0.0, 0.0)
-    cylinder('tbMast', MET, 0.0022, 1.05 * L, (mx, my, zc), segs=10, r2=0.0015)
+    cylinder('tbMast', MET, 0.0035, 1.05 * L, (mx, my, zc), segs=10, r2=0.0024)
     bx0, by0, _ = P(0.1 * L, 0.0, 0.0)
     bx1, by1, _ = P(-0.4 * L, 0.0, 0.0)
     tube('tbBoom', MET, [(bx0, by0, zc + 0.1 * L), (bx1, by1, zc + 0.11 * L)], 0.0018, 1)

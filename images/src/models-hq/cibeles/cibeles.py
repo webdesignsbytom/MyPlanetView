@@ -40,7 +40,7 @@ M['cbLawn'] = material('cbLawn', '#6aa646', 0.85, vary='#5d9a3e', vary_scale=10,
 M['cbHedge'] = material('cbHedge', '#3f7a3a', 0.85, vary='#4a8742', vary_scale=30, bump=0.4, bump_scale=300)
 M['cbFlowerY'] = material('cbFlowerY', '#ecc53c', 0.7, vary='#f2d660', vary_scale=60, bump=0.4, bump_scale=400)
 M['cbFlowerW'] = material('cbFlowerW', '#f3f1e8', 0.7, vary='#e6e2d4', vary_scale=60, bump=0.4, bump_scale=400)
-M['cbFlowerV'] = material('cbFlowerV', '#8c74c4', 0.7, vary='#a08ad0', vary_scale=60, bump=0.4, bump_scale=400)
+M['cbFlowerV'] = material('cbFlowerV', '#5b62b8', 0.7, vary='#6a70c2', vary_scale=60, bump=0.4, bump_scale=400)
 M['cbPave'] = ashlar('cbPave', '#c2bcb0', '#a39d92', '#b8b2a5', 1.2, 1.2, S)
 M['cbAsphalt'] = material('cbAsphalt', '#5c5f63', 0.85, vary='#55585c', vary_scale=40, bump=0.15, bump_scale=500)
 M['cbLine'] = material('cbLine', '#f1f0ea', 0.6)

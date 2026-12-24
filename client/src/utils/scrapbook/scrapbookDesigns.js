@@ -1,20 +1,26 @@
-// The scrapbook's designs for a country's page (24 Dec 2026, the user's wishes: "we have page for
-// each country", "create 4 differnet style for ... a page, on the dev page. then a blank page will
-// just be whatever the style is with the images and names removed", "when we create a page we add
-// images, stamps, the poster, notes, dates", "the pages can be bigger then the cover"; the fourth,
-// Field atlas, deleted that day at the user's word). The scrapbook lab shows each
-// (pages/dev/ScrapbookLabPage.jsx); the scrapbook page draws DEFAULT_PAGE_DESIGN's till a design
-// can be chosen, and its search, sort and page buttons take the design's look too (the user: "these
-// parts will always need to match the scrapbook design the person selects"). `paper` is the card
-// under it (styles/scrapbook.css .scrap-page[data-paper]), `look` how its photos are held
-// (.scrap-print[data-look]), `tapes` the washi tapes it sticks things on with.
-export const PAGE_DESIGNS = Object.freeze([
+// The scrapbook's books (24 Dec 2026, the user's wishes: "we have page for each country", "create 4
+// differnet style for a front cover and a page", "a blank page will just be whatever the style is
+// with the images and names removed", "when we create a page we add images, stamps, the poster,
+// notes, dates", then "we are supposed to have 4 differnet book options where all the pages are the
+// same style but ... alternate between the amount of slihgly different layouts we can make", "4
+// cover designs and 4 page designs and then have the page designs have different arrangements").
+// A map's scrapbook is one book: its cover (components/scrapbook/ScrapbookCover.jsx), each
+// country's page (ScrapbookCountryPage.jsx) and each landmark's (ScrapbookEntry.jsx) all in the
+// book's design, the pages turning between its arrangements (`flip`); its search, sort and page
+// buttons take its look too (the user: "these parts will always need to match the scrapbook design
+// the person selects"). The scrapbook lab shows each (pages/dev/ScrapbookLabPage.jsx).
+// `paper` is the pages' card (styles/scrapbook.css .scrap-page[data-paper]), `look` how its photos
+// are held (.scrap-print[data-look]), `tapes` the washi tapes it sticks things on with. `value` is
+// the map's `scrapbookDesign` (docs/API.md "Maps"), the same list as the server's
+// utils/scrapbookDesigns.js.
+export const SCRAPBOOK_DESIGNS = Object.freeze([
   {
     id: 'collage',
+    value: 'COLLAGE',
     paper: 'postcard',
     look: 'postcard',
     name: 'Rose collage',
-    about: 'The cover’s look on a whole page: the poster taped down the left, the photos overlapping in the middle, the notes on a postcard’s back.',
+    about: 'Vintage postcard card with roses: posters and photos taped on, notes on a postcard’s back.',
     ribbon: 'Postcards from',
     notesHeading: 'Wish you were here',
     tapes: [
@@ -25,9 +31,10 @@ export const PAGE_DESIGNS = Object.freeze([
   {
     id: 'journal',
     paper: 'kraft',
+    value: 'JOURNAL',
     look: 'kraft',
     name: 'Kraft journal',
-    about: 'A travel journal on brown card: the name written big across the top, polaroids down the left, the poster clipped on in the middle, a sticky note for the notes.',
+    about: 'A travel journal on brown card: polaroids, a ticket for the dates, the poster clipped on, sticky notes.',
     ribbon: null,
     notesHeading: 'Notes',
     tapes: [
@@ -38,9 +45,10 @@ export const PAGE_DESIGNS = Object.freeze([
   {
     id: 'night',
     paper: 'chalk',
+    value: 'NIGHT',
     look: 'chalk',
     name: 'Black album',
-    about: 'A black album page written on in white pen: the photos across the page, the poster in white photo corners on the right, the notes written straight on.',
+    about: 'A black album written on in white pen: white-edged prints, the poster in white photo corners.',
     ribbon: null,
     notesHeading: 'Notes',
     tapes: [
@@ -48,10 +56,33 @@ export const PAGE_DESIGNS = Object.freeze([
       { tone: 'blush', pattern: 'gingham' },
     ],
   },
+  {
+    id: 'keepsake',
+    paper: 'corners',
+    value: 'KEEPSAKE',
+    look: 'corners',
+    name: 'Ivory keepsake',
+    about: 'Ivory card with black photo corners, a manila luggage tag for the dates and typed labels.',
+    ribbon: null,
+    notesHeading: 'Notes',
+    tapes: [
+      { tone: 'sky', pattern: 'plain' },
+      { tone: 'mustard', pattern: 'stripes' },
+    ],
+  },
 ]);
 
-// The cover's rose collage, the user's favourite ("i love the front cover")
-export const DEFAULT_PAGE_DESIGN = 'collage';
+// The cover's rose collage, the user's favourite ("i love the front cover"): the book a scrapbook
+// is till one is chosen
+export const DEFAULT_SCRAPBOOK_DESIGN = 'collage';
 
-/** A design by its id, else the default one. */
-export const pageDesign = (id) => PAGE_DESIGNS.find((design) => design.id === id) || PAGE_DESIGNS.find((design) => design.id === DEFAULT_PAGE_DESIGN);
+/** A book by its id ("collage") or the map's value ("COLLAGE"), else the default one. */
+export const scrapbookDesign = (idOrValue) =>
+  SCRAPBOOK_DESIGNS.find((design) => design.id === idOrValue || design.value === idOrValue) ||
+  SCRAPBOOK_DESIGNS.find((design) => design.id === DEFAULT_SCRAPBOOK_DESIGN);
+
+/**
+ * The arrangement of each page in a book, in the order they're shown: alternating, so no page is
+ * laid out as the one before it. `false` the design's own arrangement, `true` mirrored.
+ */
+export const pageArrangements = (count) => Array.from({ length: count }, (_, i) => i % 2 === 1);

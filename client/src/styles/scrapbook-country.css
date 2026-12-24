@@ -75,7 +75,7 @@
 }
 .cpage-dates {
   display: grid;
-  grid-template-columns: repeat(3, auto);
+  grid-auto-flow: column;
   justify-content: start;
   gap: 0.35rem 1.75rem;
   font-family: var(--typed);
@@ -266,11 +266,6 @@
 
 /* ── Phones: one column, the poster after the name ───────────────────────────────────────── */
 
-@media (width < 64rem) {
-  .cpage-dates {
-    grid-template-columns: repeat(auto-fit, minmax(7rem, auto));
-  }
-}
 
 /* ── Rose collage: the cover's vintage card, roses and a compass ─────────────────────────── */
 
@@ -399,6 +394,54 @@
   rotate: 18deg;
 }
 
+/* ── Ivory keepsake: black photo corners, a manila luggage tag for the dates, typed labels ──── */
+
+.cpage[data-design='keepsake'] .cpage-title {
+  font-family: var(--typed);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.5rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+/* The tag: corners cut at its eyelet's end, the eyelet reinforced */
+.cpage[data-design='keepsake'] .cpage-dates {
+  position: relative;
+  padding: 0.75rem 1.4rem 0.7rem 2.75rem;
+  background: var(--manila) var(--grain-dark);
+  color: var(--corner);
+  clip-path: polygon(1rem 0, 100% 0, 100% 100%, 1rem 100%, 0 calc(100% - 1rem), 0 1rem);
+  rotate: -1.5deg;
+}
+.cpage[data-design='keepsake'] .cpage-dates::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0.95rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background: var(--ivory);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--corner) 22%, var(--manila));
+  translate: 0 -50%;
+}
+.cpage[data-design='keepsake'] .cpage-notes-text {
+  font-family: var(--typed);
+  font-size: 1rem;
+}
+.cpage[data-design='keepsake'] .cpage-art-compass {
+  top: 1.5rem;
+  inset-inline-end: 24rem;
+  width: 7rem;
+  opacity: 0.35;
+}
+.cpage[data-design='keepsake'] .cpage-art-camera {
+  bottom: 2rem;
+  inset-inline-start: 46%;
+  width: 4rem;
+  opacity: 0.5;
+}
+
 /* ── Big screens: each design's layout ───────────────────────────────────────────────────── */
 
 @media (width >= 64rem) {
@@ -462,5 +505,48 @@
       'photos notes'
       'stamps map';
     column-gap: 3.5rem;
+  }
+
+  .cpage[data-design='keepsake'] .cpage-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 19rem);
+    grid-template-areas:
+      'title  title  poster'
+      'photos photos poster'
+      'photos photos map'
+      'notes  stamps stamps';
+    column-gap: 3rem;
+  }
+
+  /* Every other page the other way round (scrapbookDesigns.js pageArrangements) */
+  .cpage[data-design='collage'][data-flip] .cpage-grid {
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr) minmax(0, 19rem);
+    grid-template-areas:
+      'title  title  poster'
+      'notes  photos poster'
+      'notes  photos map'
+      'stamps stamps map';
+  }
+  .cpage[data-design='journal'][data-flip] .cpage-grid {
+    grid-template-areas:
+      'title  title  title'
+      'notes  poster photos'
+      'stamps poster photos'
+      'stamps map    photos';
+  }
+  .cpage[data-design='night'][data-flip] .cpage-grid {
+    grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+    grid-template-areas:
+      'poster title'
+      'poster photos'
+      'notes  photos'
+      'map    stamps';
+  }
+  .cpage[data-design='keepsake'][data-flip] .cpage-grid {
+    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'poster title  title'
+      'poster photos photos'
+      'map    photos photos'
+      'stamps stamps notes';
   }
 }

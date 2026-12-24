@@ -368,7 +368,7 @@ def boat_box(role, x0, y0, ux, uy, u0, u1, hw, z0, z1):
 
 
 # the tour boat: a long low hull, its gunwale, the glass canopy on its posts, the wheelhouse at the stern
-x0, y0, ux, uy = hull('lmTourHull', 7.2, -2.2, ALONG + 0.08, 9.6, 2.8, 0.7, 0.5, M['lmHullBlue'], M['lmDeck'])
+x0, y0, ux, uy = hull('lmTourHull', 6.5, -6.6, ALONG + 0.08, 9.0, 2.8, 0.7, 0.5, M['lmHullBlue'], M['lmDeck'])
 boat_box('trim', x0, y0, ux, uy, -4.6, 2.8, 1.43, 0.66, 0.76)
 boat_box('canopy', x0, y0, ux, uy, -3.1, 2.4, 1.2, 0.8, 1.85)
 for s_ in (-1, 1):                                       # the canopy's frame: its eaves and posts
@@ -386,6 +386,16 @@ x0, y0, ux, uy = hull('lmMotorHull', 8.4, 5.4, ALONG + math.pi - 0.25, 4.6, 1.8,
 boat_box('deck', x0, y0, ux, uy, -2.1, 0.9, 0.72, 0.5, 0.6)
 boat_box('canopy', x0, y0, ux, uy, 0.4, 0.55, 0.7, 0.6, 1.0)
 boat_box('trim', x0, y0, ux, uy, -1.6, -0.6, 0.5, 0.6, 0.95)
+# three swans out on the harbour: the body, the tail raised, the neck curving up to the head
+M['lmSwan'] = material('lmSwan', '#f3f1ea', 0.6)
+SW = Sculpt('lmSwans', M['lmSwan'], voxel=0.0012, soften=3)
+for c, a, h in ((9.6, -0.4, 2.4), (10.5, 0.7, 2.1), (9.1, 1.5, 2.7)):
+    f = Frame(*xy(c, a), 0.0, h, 1.5)
+    SW.ell(f, 0.0, 0.0, 0.16, 0.5, 0.28, 0.2)
+    SW.ell(f, -0.42, 0.0, 0.26, 0.16, 0.12, 0.08, pitch=0.5)
+    SW.chain(f, [(0.34, 0.0, 0.26), (0.5, 0.0, 0.58), (0.46, 0.0, 0.86), (0.56, 0.0, 0.98)], 0.07, 0.05)
+    SW.ell(f, 0.62, 0.0, 0.98, 0.1, 0.055, 0.06)
+SW.done()
 
 # ------------------------------------------------------------------ visitors
 K.people([(*xy(shore(-4.4) - 1.1, -4.4), 0.62), (*xy(shore(-5.4) - 0.3, -5.4), 0.3), (*xy(shore(-8.8) - 4.0, -8.8), TOP),
