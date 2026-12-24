@@ -158,20 +158,22 @@ def ring_band(uc, r0, r1, z):
 
 
 def colonnette(x, y, z0, z1, r=0.12):
-    """A colonnette: its moulded base, the slender shaft and the cushion capital."""
-    K.solid('trim', polygon(x, y, r * 1.6, 8), z0, z0 + 0.22)
-    K.solid('trim', polygon(x, y, r, 8), z0 + 0.2, z1 - 0.28)
-    K.solid('trim', polygon(x, y, r * 1.7, 8), z1 - 0.3, z1)
+    """A colonnette: its moulded base, the slender shaft and the cushion capital (both shallower on a short one)."""
+    hb, hc = min(0.22, 0.2 * (z1 - z0)), min(0.3, 0.25 * (z1 - z0))
+    K.solid('trim', polygon(x, y, r * 1.6, 8), z0, z0 + hb)
+    K.solid('trim', polygon(x, y, r, 8), z0 + hb - 0.02, z1 - hc + 0.02)
+    K.solid('trim', polygon(x, y, r * 1.7, 8), z1 - hc, z1)
 
 
-def carved_window(x, y, z, w, h, nx, ny):
+def carved_window(x, y, z, w, h, nx, ny, f=1.0):
     """A window set deep in a carved frame: the broad frame standing out with a roll round it, the reveal stepping in,
-    the dark of the opening set back, a sill under it."""
-    K.relief('trim', x, y, nx, ny, -0.1, 0.28, [(u, z + v) for u, v in K.arch_band(w + 0.6, h + 0.3, w + 0.16, h + 0.08, 'round')])
-    K.relief('trim', x, y, nx, ny, -0.1, 0.38, [(u, z + v) for u, v in K.arch_band(w + 0.8, h + 0.4, w + 0.6, h + 0.3, 'round')])
-    K.relief('stone', x, y, nx, ny, -0.1, 0.12, [(u, z + v) for u, v in K.arch_band(w + 0.16, h + 0.08, w, h, 'round')])
+    the dark of the opening set back, a sill under it. The frame's breadth goes with the window's width, its depth
+    with f."""
+    m = w / 0.5
+    for a0, b0, a1, b1, d, role in ((0.0, 0.0, 0.12, 0.06, 0.1, 'stone'), (0.12, 0.06, 0.4, 0.2, 0.24, 'trim'), (0.4, 0.2, 0.55, 0.28, 0.32, 'trim')):
+        K.relief(role, x, y, nx, ny, -0.1, d * f, [(u, z + v) for u, v in K.arch_band(w + a1 * m, h + b1 * m, w + a0 * m, h + b0 * m, 'round')])
     K.opening('dark', x, y, z, w, h, nx, ny, 'round', 0.06)
-    K.relief('trim', x, y, nx, ny, -0.1, 0.42, quad(-w / 2 - 0.45, z - 0.22, w / 2 + 0.45, z))
+    K.relief('trim', x, y, nx, ny, -0.1, 0.36 * f, quad(-(w + 0.55 * m) / 2, z - 0.2 * m, (w + 0.55 * m) / 2, z))
 
 
 def arcade(x0, y0, x1, y1, n, z0, zs, ztop, d=0.45, p=0.3, windows=(), win=(0.6, 2.2, 3.6), ext=(0.0, 0.0)):

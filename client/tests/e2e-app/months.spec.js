@@ -71,7 +71,9 @@ test.describe('Where to go, month by month', () => {
     await page.goto('/countries/japan');
     await expect(page.getByRole('heading', { level: 1, name: 'Japan' })).toBeVisible();
     const months = page.getByRole('navigation', { name: 'Where to go, month by month' });
-    await expect(months.getByRole('link')).toHaveText(['March', 'April', 'May', 'October', 'November']);
+    // Three letters on the pills, each link named with the whole month (24 Dec 2026, the user's wish)
+    await expect(months.getByRole('link')).toHaveText(['Mar', 'Apr', 'May', 'Oct', 'Nov']);
+    await expect(months.getByRole('link', { name: 'November', exact: true })).toBeVisible();
     await months.getByRole('link', { name: 'October' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Where to go in October' })).toBeVisible();
 

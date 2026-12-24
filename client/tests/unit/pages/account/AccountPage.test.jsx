@@ -33,7 +33,14 @@ describe('AccountPage', () => {
     expect(document.querySelector('pattern')).toBeNull();
     const layout = main.querySelector('[data-account-layout]');
     expect(layout.className).toContain('lg:grid-cols-[16rem_minmax(0,1fr)]');
-    expect(layout.className).toContain('lg:w-3/4');
+    // ...from xl only (24 Dec 2026, the user's wish: beside the index from lg the cards were far too
+    // thin on a 1024–1279px screen)
+    expect(layout.className).toContain('xl:w-3/4');
+    expect(layout.className).not.toContain('lg:w-3/4');
+    // Its title a size smaller below 350px (24 Dec 2026, the user's wish: at 320 "Account" ran past the screen)
+    const title = document.getElementById('account-title').className.split(' ');
+    expect(title).toEqual(expect.arrayContaining(['text-4xl', 'min-[350px]:text-5xl', 'sm:text-6xl']));
+    expect(title).not.toContain('text-5xl');
     // The top first, then the index, then the cards, as they're read
     const parts = [...layout.children];
     expect(parts[0].matches('header[data-account-header]')).toBe(true);

@@ -563,6 +563,9 @@ describe('PricingCompare', () => {
     const whatYouGet = container.querySelector('thead th[data-compare-heading] span span');
     expect(whatYouGet.textContent).toBe('What you get');
     expect(`block ${whatYouGet.className}`).toBe(heads[0].querySelector('span').className);
+    // On a phone narrower than about 385px only as small as "Economy" needs to fit its column
+    // (24 Dec 2026, the user's wish: at 320 it ran out)
+    expect(whatYouGet.className.split(' ')).toContain('text-[length:min(0.7rem,2.9vw)]');
     const rows = [...container.querySelectorAll('tbody tr')];
     expect(rows.map((tr) => tr.dataset.compareRow)).toEqual(compareRows.map((row) => row.id));
     for (const tr of rows) {
