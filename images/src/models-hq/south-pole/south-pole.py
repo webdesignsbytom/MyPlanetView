@@ -211,7 +211,7 @@ def bear(x, y, z, heading, k=0.28, look=0.55):
     tip = head + hdir * 0.47 - up * 0.05
     ellipsoid(bm, W, tuple(tip), (0.055, 0.065, 0.045), rot=Matrix.Rotation(-look * 0.55, 4, 'Y'))
     for sy in (-1.0, 1.0):
-        ellipsoid(bm, W, tuple(head + hdir * 0.2 + up * 0.075 + Vector((0.0, sy * 0.08, 0.0))), (0.028, 0.028, 0.028))
+        ellipsoid(bm, W, tuple(head + hdir * 0.13 + up * 0.06 + Vector((0.0, sy * 0.075, 0.0))), (0.028, 0.028, 0.028))
     finish('bearFace', bm, PM['black'], smooth_all=True)
     return ob
 
@@ -364,7 +364,7 @@ DESIGNS = [
     [(WHITE, R(0, 0.666, 1, 1), 0), (B_, R(0, 0.333, 1, 0.667), 0), (RED, R(0, 0, 1, 0.334), 0)]]                                           # Russia
 FLY = TA + math.radians(4.0)
 for k, design in enumerate(DESIGNS):
-    a = BA + math.pi / 2 + 2 * math.pi * k / len(DESIGNS)
+    a = math.radians(55.3) + 2 * math.pi * k / len(DESIGNS)        # turned so no flag hides behind the pole
     fx, fy = PX + 0.95 * math.cos(a), PY + 0.82 * math.sin(a)
     fz = G + land.z(fx, fy) - 0.02
     cylinder(f'flagPole{k}', PM['chrome'], 0.009, 0.68, (fx, fy, fz), segs=12)

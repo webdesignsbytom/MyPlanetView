@@ -5,7 +5,7 @@
 # with its gold hooked beak open, round bulging eyes under a heavy brow, his crown in tiers of gold leaves and
 # green stones; his wings sweeping out, up and back, rows of feathers laid along each wing's arm, flight
 # feathers behind and coverts over them, their tips flicking up like flames; Vishnu standing on Garuda's back in
-# a man's proportions, his face modelled, in his copper cloth with its folds and flying scarf, collar, belt and
+# a man's proportions, his face modelled, in his copper cloth with its folds and the long end hanging in front, collar, belt and
 # bands of gold, four arms, the discus raised on one finger and the conch in another hand, the tall tiered
 # crown. All on its rock, on the tall pedestal building in stepped tiers with their cornices, pilasters, carved
 # panels, corner ornaments and front stair; the plaza round it between the park's cut limestone cliff walls,
@@ -216,6 +216,26 @@ GEMS = []                                       # the verdigris-green stones set
 
 # ------------------------------------------------------------------ Garuda: a man's body crouched to spring, the eagle's head
 ZG = ZP + 5.0                                   # the level his talons grip, on the rock's crown
+LIFT = 1.8                                      # his body above the waist raised, for a man's long torso
+
+
+def gup(p):
+    """A point of Garuda's lifted with his torso: in full from his chest up, less down the waist, not at all below."""
+    return (p[0], p[1], p[2] + LIFT * min(1.0, max(0.0, (p[2] - ZG - 9.0) / 6.0)))
+
+
+def lifted(parts):
+    out = []
+    for p in parts:
+        if p[0] == 'ell':
+            out.append(('ell', gup(p[1]), p[2], p[3]))
+        elif p[0] == 'band':
+            out.append(('band', gup(p[1]), gup(p[2]), p[3], p[4]))
+        else:
+            out.append(('limb', gup(p[1]), gup(p[2]), p[3]))
+    return out
+
+
 GARUDA = [('ell', (0.0, 1.0, ZG + 7.6), (3.8, 3.0, 2.4), 0.0),                     # the pelvis
           ('ell', (0.0, 0.5, ZG + 10.6), (3.1, 2.4, 2.6), 0.0),                     # the narrow waist
           ('ell', (0.0, 0.3, ZG + 15.2), (5.0, 3.3, 4.2), (-8.0, 0.0, 0.0)),        # the broad ribcage
@@ -231,12 +251,12 @@ for s in (-1.0, 1.0):
                ('ell', (s * 3.9, -0.7, ZG + 12.2), (1.3, 2.0, 2.5), 0.0),                  # the flanks
                ('ell', (s * 3.7, 1.9, ZG + 15.4), (2.0, 2.0, 3.6), 0.0),                   # the lats
                ('ell', (s * 6.1, -0.1, ZG + 18.7), (2.2, 2.3, 2.3), 0.0),                  # the deltoids
-               ('limb', (s * 6.5, -0.6, ZG + 17.8), (s * 8.9, -5.4, ZG + 13.7), 1.6),      # the upper arm, reaching forward
-               ('limb', (s * 7.3, -2.2, ZG + 16.6), (s * 8.4, -4.4, ZG + 14.8), 1.85),     # the biceps
-               ('limb', (s * 8.9, -5.4, ZG + 13.7), (s * 8.5, -8.6, ZG + 14.6), 1.4),      # the forearm
-               ('limb', (s * 8.5, -8.6, ZG + 14.6), (s * 8.1, -11.2, ZG + 15.4), 1.05),
-               ('ell', (s * 8.0, -12.3, ZG + 15.6), (1.35, 1.15, 0.6), 0.0),                # the open hand
-               ('limb', (s * 6.9, -12.0, ZG + 15.3), (s * 6.3, -13.9, ZG + 15.9), 0.42),   # the thumb
+               ('limb', (s * 6.5, -0.6, ZG + 17.8), (s * 9.4, -4.8, ZG + 14.2), 1.6),      # the upper arm, reaching forward
+               ('limb', (s * 7.4, -2.0, ZG + 16.8), (s * 8.8, -3.9, ZG + 15.0), 1.85),     # the biceps
+               ('limb', (s * 9.4, -4.8, ZG + 14.2), (s * 10.0, -7.8, ZG + 15.6), 1.4),     # the forearm, raised
+               ('limb', (s * 10.0, -7.8, ZG + 15.6), (s * 10.4, -10.4, ZG + 17.0), 1.05),
+               ('ell', (s * 10.5, -11.5, ZG + 17.4), (1.35, 1.15, 0.6), 0.0),               # the open hand
+               ('limb', (s * 9.4, -11.2, ZG + 17.1), (s * 8.8, -13.1, ZG + 17.7), 0.42),   # the thumb
                ('limb', (s * 3.0, 0.6, ZG + 7.2), (s * 6.3, -5.6, ZG + 6.2), 2.1),        # the thigh, crouched
                ('limb', (s * 3.9, -0.9, ZG + 8.0), (s * 5.6, -4.6, ZG + 7.2), 2.3),        # the quadriceps
                ('ell', (s * 6.3, -6.0, ZG + 6.1), (1.5, 1.5, 1.5), 0.0),                   # the knee
@@ -249,10 +269,10 @@ for s in (-1.0, 1.0):
                ('limb', (s * 3.4, -10.0, ZG + 25.0), (s * 4.7, -6.0, ZG + 26.4), 0.6),     # the cheek's feathers, swept back
                ('limb', (s * 3.2, -9.4, ZG + 23.0), (s * 4.5, -5.4, ZG + 24.0), 0.6)]
     for f in range(4):                                                            # the fingers, spread
-        GARUDA.append(('limb', (s * (8.0 + (f - 1.5) * 0.62), -13.0, ZG + 15.6), (s * (8.0 + (f - 1.5)), -15.6, ZG + 15.1 - 0.25 * abs(f - 1.5)), 0.4))
+        GARUDA.append(('limb', (s * (10.5 + (f - 1.5) * 0.62), -12.2, ZG + 17.4), (s * (10.5 + (f - 1.5)), -14.8, ZG + 16.9 - 0.25 * abs(f - 1.5)), 0.4))
     for k in (-1.0, 0.0, 1.0):                                                    # the toes, gripping the rock's edge
         GARUDA.append(('limb', (s * 6.0 + k * 0.6, -5.6, ZG + 1.2), (s * 6.0 + k * 1.35, -7.5, ZG + 0.5), 0.6))
-GSURF = surface_of(mball('gwkGaruda', COPPER, GARUDA, res=0.18))
+GSURF = surface_of(mball('gwkGaruda', COPPER, lifted(GARUDA), res=0.18))
 
 # his gold: the talons, the nails, the collar of beads, the breast's pendant, the belt and its flap, the bands
 GG = []
@@ -261,45 +281,46 @@ for s in (-1.0, 1.0):
         GG += [('limb', (s * 6.0 + k * 1.35, -7.5, ZG + 0.5), (s * 6.0 + k * 1.5, -8.4, ZG - 0.9), 0.42),
                ('limb', (s * 6.0 + k * 1.5, -8.4, ZG - 0.9), (s * 6.0 + k * 1.45, -8.1, ZG - 2.0), 0.3)]
     for f in range(4):
-        tip = (s * (8.0 + (f - 1.5)), -15.6, ZG + 15.1 - 0.25 * abs(f - 1.5))
+        tip = (s * (10.5 + (f - 1.5)), -14.8, ZG + 16.9 - 0.25 * abs(f - 1.5))
         GG.append(('limb', tip, (tip[0], tip[1] - 0.9, tip[2] - 0.6), 0.26))
-    GG += [('band', (s * 7.4, -2.0, ZG + 16.6), (s * 8.4, -4.4, ZG + 14.8), 2.3, 0.5),         # the armband
-           ('band', (s * 8.2, -10.6, ZG + 15.2), (s * 8.1, -11.2, ZG + 15.4), 1.45, 0.45),     # the wristband
+    GG += [('band', (s * 7.6, -2.3, ZG + 16.5), (s * 8.8, -3.9, ZG + 15.0), 2.3, 0.5),         # the armband
+           ('band', (s * 10.3, -9.8, ZG + 16.7), (s * 10.4, -10.4, ZG + 17.0), 1.45, 0.45),    # the wristband
            ('band', (s * 6.1, -5.0, ZG + 2.8), (s * 6.0, -4.8, ZG + 1.7), 1.6, 0.4)]           # the anklet
+GG = lifted(GG)
 for k in range(22):                                                               # the collar of beads at the neck's root
     a = 2 * math.pi * k / 22
-    p = onto(GSURF, (4.4 * math.cos(a), -0.3 + 3.6 * math.sin(a), ZG + 20.3 + 1.1 * math.sin(a)), 0.3)
+    p = onto(GSURF, gup((4.4 * math.cos(a), -0.3 + 3.6 * math.sin(a), ZG + 20.3 + 1.1 * math.sin(a))), 0.3)
     GG.append(('ell', p, (0.85, 0.85, 0.7), 0.0))
     if k % 2 and math.sin(a) < 0.5:
         GEMS.append((onto(GSURF, p, 0.9), 0.4))
 for k in range(18):                                                               # the belt
     a = 2 * math.pi * k / 18
-    p = onto(GSURF, (3.6 * math.cos(a), 0.6 + 2.8 * math.sin(a), ZG + 8.9), 0.25)
+    p = onto(GSURF, gup((3.6 * math.cos(a), 0.6 + 2.8 * math.sin(a), ZG + 8.9)), 0.25)
     GG.append(('ell', p, (0.75, 0.75, 0.6), 0.0))
-PEND = onto(GSURF, (0.0, -4.0, ZG + 18.0), 0.2)
-FLAP = onto(GSURF, (0.0, -2.8, ZG + 6.8), 0.25)
+PEND = onto(GSURF, gup((0.0, -4.0, ZG + 18.0)), 0.2)
+FLAP = onto(GSURF, gup((0.0, -2.8, ZG + 6.8)), 0.25)
 GG += [('ell', PEND, (2.0, 0.55, 1.5), 0.0), ('ell', FLAP, (2.0, 0.55, 2.3), (12.0, 0.0, 0.0))]
 GEMS += [((PEND[0], PEND[1] - 0.55, PEND[2]), 0.7), ((FLAP[0], FLAP[1] - 0.6, FLAP[2] + 0.4), 0.55)]
 
 # his beak, gold, hooked and open, the nostrils on it; his eyes, gold, round and bulging, under the brow
-GG += [('ell', (0.0, -11.9, ZG + 26.2), (1.7, 1.5, 1.3), 0.0),                       # the beak's root
+GG += lifted([('ell', (0.0, -11.9, ZG + 26.2), (1.7, 1.5, 1.3), 0.0),                       # the beak's root
        ('limb', (0.0, -12.2, ZG + 27.4), (0.0, -15.4, ZG + 26.6), 0.7),               # its ridge
        ('limb', (0.0, -12.0, ZG + 26.4), (0.0, -15.8, ZG + 25.6), 1.3),               # the upper beak
        ('limb', (0.0, -15.8, ZG + 25.6), (0.0, -17.2, ZG + 23.8), 0.85),
        ('limb', (0.0, -17.2, ZG + 23.8), (0.0, -16.6, ZG + 22.5), 0.5),               # its hook
-       ('limb', (0.0, -11.6, ZG + 23.8), (0.0, -14.8, ZG + 22.6), 0.8)]               # the lower, the mouth open between
+       ('limb', (0.0, -11.6, ZG + 23.8), (0.0, -14.8, ZG + 22.6), 0.8)])              # the lower, the mouth open between
 mball('gwkGarudaGold', GOLD, GG, res=0.12)
-mball('gwkGarudaEyes', GOLD, [('ell', (s * 2.5, -10.9, ZG + 27.6), (1.45, 1.0, 1.35), 0.0) for s in (-1.0, 1.0)], res=0.1)
-K.blob('shade', 0.0, -12.9, ZG + 24.4, 0.85)                                       # the mouth
+mball('gwkGarudaEyes', GOLD, [('ell', gup((s * 2.5, -10.9, ZG + 27.6)), (1.45, 1.0, 1.35), 0.0) for s in (-1.0, 1.0)], res=0.1)
+K.blob('shade', 0.0, -12.9, ZG + LIFT + 24.4, 0.85)                                       # the mouth
 for s in (-1.0, 1.0):
-    K.blob('eye', s * 2.6, -11.85, ZG + 27.6, 0.72)
-    K.blob('shade', s * 0.85, -13.4, ZG + 27.5, 0.3)                                 # the nostrils
+    K.blob('eye', s * 2.6, -11.85, ZG + LIFT + 27.6, 0.72)
+    K.blob('shade', s * 0.85, -13.4, ZG + LIFT + 27.5, 0.3)                                 # the nostrils
 
 # his crown in tiers, each with its ring of gold leaves and its green stones
-GCB = (0.0, -7.0, ZG + 29.4)
+GCB = (0.0, -7.0, ZG + LIFT + 29.4)
 lathe('gwkGarudaCrown', GOLD, [(r * S, h * S) for r, h in (
     (3.5, 0.0), (3.75, 0.35), (3.75, 1.35), (3.45, 1.6), (2.95, 1.6), (3.1, 1.95), (3.1, 2.95), (2.8, 3.2), (2.3, 3.2),
-    (2.4, 3.55), (2.4, 4.45), (2.1, 4.7), (1.5, 4.7), (1.6, 5.05), (1.5, 5.8), (0.9, 6.2), (0.45, 7.3), (0.0, 8.0))],
+    (2.4, 3.55), (2.4, 4.3), (2.1, 4.5), (1.3, 4.5), (1.0, 5.1), (0.5, 5.8), (0.0, 6.3))],
       W(*GCB), segs=32, smooth=True)
 
 
@@ -317,7 +338,7 @@ def crown_rings(base, lips, bands, leaf):
     return parts
 
 
-GCROWN = crown_rings(GCB, ((3.4, 1.6, 16), (2.75, 3.2, 14), (2.05, 4.7, 12)), ((3.82, 0.85, 12, 0.3), (3.17, 2.45, 10, 0.28), (2.47, 4.0, 8, 0.26)), (0.5, 0.2, 0.75))
+GCROWN = crown_rings(GCB, ((3.4, 1.6, 16), (2.75, 3.2, 14), (2.05, 4.5, 12)), ((3.82, 0.85, 12, 0.3), (3.17, 2.45, 10, 0.28), (2.47, 3.9, 8, 0.26)), (0.5, 0.2, 0.75))
 
 # ------------------------------------------------------------------ the feathers: blades with a rib, laid in rows along the wings
 FEATHER_BM = {'gold': bmesh.new(), 'gold2': bmesh.new()}
@@ -382,7 +403,7 @@ for s in (-1.0, 1.0):
 
     def wperp(phi):
         return e2 * math.cos(phi) - e1 * math.sin(phi)
-    J0 = Vector((s * 6.2, 2.6, ZG + 19.6))
+    J0 = Vector((s * 6.2, 2.6, ZG + LIFT + 19.6))
     PA, LA = math.radians(40.0), 29.0
 
     def arm(u):
@@ -402,7 +423,7 @@ for s in (-1.0, 1.0):
     for k, a in enumerate((10.0, 35.0, 60.0)):                                     # the flaring ornaments at his ears
         d = Vector((s * math.cos(math.radians(a)), 0.35, math.sin(math.radians(a)))).normalized()
         nf = (FRONT - d * FRONT.dot(d)).normalized()
-        blade(FEATHER_BM['gold'], Vector((s * 4.2, -7.0, ZG + 27.2)) + d * 0.5, d, nf, 7.0 - 1.0 * k, 2.4, 0.5, 0.4, nf.cross(d) * s, 1.0)
+        blade(FEATHER_BM['gold'], Vector((s * 4.2, -7.0, ZG + LIFT + 27.2)) + d * 0.5, d, nf, 7.0 - 1.0 * k, 2.4, 0.5, 0.4, nf.cross(d) * s, 1.0)
 for k in range(7):                                                                # his tail, fanned behind him onto the rock
     b = math.radians(-36.0 + 12.0 * k)
     d = Vector((0.9 * math.sin(b), 0.72, -0.62)).normalized()
@@ -412,7 +433,7 @@ finish('gwkFeathers', FEATHER_BM['gold'], GOLD, smooth_all=True)
 finish('gwkFeathersDeep', FEATHER_BM['gold2'], GOLD2, smooth_all=True)
 
 # ------------------------------------------------------------------ Vishnu standing on Garuda's back, in brass
-ZV = ZG + 21.3                                  # his soles
+ZV = ZG + LIFT + 21.3                           # his soles
 VY = 3.2
 
 
@@ -429,7 +450,7 @@ VISHNU = [('ell', V(0.0, 0.1, 18.9), (3.5, 2.3, 2.4), 0.0),                     
           ('ell', V(0.0, -1.2, 33.7), (1.45, 1.2, 1.05), 0.0),                      # the jaw and chin
           ('limb', V(0.0, -2.3, 35.8), V(0.0, -2.85, 34.45), 0.36),                 # the nose's ridge
           ('ell', V(0.0, -2.85, 34.4), (0.5, 0.42, 0.38), 0.0),                     # its tip
-          ('limb', V(8.7, 0.4, 40.6), V(8.8, 0.35, 41.3), 0.32)]                    # the finger the discus spins on
+          ('limb', V(-8.7, 0.4, 40.6), V(-8.8, 0.35, 41.3), 0.32)]                    # the finger the discus spins on
 for s in (-1.0, 1.0):
     for k in range(3):
         VISHNU.append(('ell', V(s * 0.72, -1.7, 21.0 + 1.25 * k), (0.72, 0.55, 0.55), 0.0))   # the belly's muscles
@@ -444,29 +465,27 @@ for s in (-1.0, 1.0):
                ('limb', V(s * 2.15, -0.2, 10.4), V(s * 2.0, 0.0, 1.0), 1.0),             # the shin
                ('ell', V(s * 2.15, 0.5, 6.4), (1.2, 1.3, 2.4), 0.0),                     # the calf
                ('ell', V(s * 2.0, -1.3, 0.55), (0.95, 2.0, 0.6), 0.0)]                   # the foot
-# four arms: shoulder, elbow, wrist, the hand and its size. The upper pair raise the discus and the conch,
-# the lower right is held up in blessing, the lower left open, giving
-ARMS = ((V(4.9, 0.5, 30.4), V(8.0, 0.9, 34.0), V(8.6, 0.5, 39.2), V(8.7, 0.4, 40.2), (0.6, 0.45, 0.95)),
-        (V(-4.9, 0.5, 30.4), V(-8.4, 0.8, 32.6), V(-9.6, 0.2, 37.0), V(-9.7, 0.1, 37.9), (0.6, 0.45, 0.95)),
-        (V(4.6, -0.4, 29.2), V(6.0, -0.6, 23.8), V(6.4, -4.4, 25.2), V(6.5, -5.1, 26.3), (0.75, 0.32, 1.0)),
-        (V(-4.6, -0.4, 29.2), V(-6.2, -0.3, 23.6), V(-6.8, -3.6, 21.0), V(-6.9, -4.4, 20.6), (0.7, 0.85, 0.5)))
+# four arms: shoulder, elbow, wrist, the hand and its size. The upper right raises the discus, the upper left the
+# conch, the lower right is held up in blessing, the lower left open, giving
+ARMS = ((V(-4.9, 0.5, 30.4), V(-8.0, 0.9, 34.0), V(-8.6, 0.5, 39.2), V(-8.7, 0.4, 40.2), (0.6, 0.45, 0.95)),
+        (V(4.9, 0.5, 30.4), V(8.4, 0.8, 32.6), V(9.6, 0.2, 37.0), V(9.7, 0.1, 37.9), (0.6, 0.45, 0.95)),
+        (V(-4.6, -0.4, 29.2), V(-6.0, -0.6, 23.8), V(-6.4, -4.4, 25.2), V(-6.5, -5.1, 26.3), (0.75, 0.32, 1.0)),
+        (V(4.6, -0.4, 29.2), V(6.2, -0.3, 23.6), V(6.8, -3.6, 21.0), V(6.9, -4.4, 20.6), (0.7, 0.85, 0.5)))
 for sh, el, wr, hc, hax in ARMS:
     VISHNU += [('limb', sh, el, 1.15), ('limb', lerp(sh, el, 0.3), lerp(sh, el, 0.75), 1.3),   # the upper arm and its biceps
                ('limb', el, wr, 0.95), ('ell', hc, hax, 0.0)]
 VSURF = surface_of(mball('gwkVishnu', BRASS, VISHNU, res=0.15))
 
-# his cloth, copper: wound over the hips to the knees in folds, the long end hanging in front, the scarf's ends flying
+# his cloth, copper: wound over the hips to the ankles in folds, the long end hanging in front
 SKIRT = [('ell', V(0.0, 0.0, 17.2), (3.75, 2.6, 3.4), 0.0),
-         ('ell', V(0.0, -0.1, 13.2), (3.45, 2.45, 3.6), 0.0),
-         ('ell', V(0.0, -0.1, 10.2), (3.65, 2.65, 0.75), 0.0),                       # the hem
-         ('limb', V(0.0, -2.4, 19.2), V(0.0, -2.9, 4.2), 0.72),                      # the long cloth in front
-         ('ell', V(0.0, -3.0, 3.6), (1.35, 0.5, 1.4), 0.0)]
-for k in range(11):                                                                # the folds, standing ridges
-    a = math.radians(200.0 + 140.0 * k / 10)
-    SKIRT.append(('limb', V(3.5 * math.cos(a), -0.1 + 2.45 * math.sin(a), 18.6), V(3.75 * math.cos(a), -0.1 + 2.7 * math.sin(a), 10.6), 0.38))
-for s in (-1.0, 1.0):
-    pts = [V(s * 3.6, 0.4, 20.0), V(s * 5.8, 1.0, 16.0), V(s * 7.0, 1.8, 11.6), V(s * 7.8, 2.6, 8.6), V(s * 8.7, 3.0, 9.8)]
-    SKIRT += [('limb', pts[i], pts[i + 1], 0.62 - 0.06 * i) for i in range(4)]
+         ('ell', V(0.0, -0.1, 12.6), (3.45, 2.45, 4.2), 0.0),
+         ('ell', V(0.0, -0.1, 6.4), (3.3, 2.4, 4.4), 0.0),                           # falling to his ankles
+         ('ell', V(0.0, -0.1, 2.6), (3.6, 2.65, 0.75), 0.0),                         # the hem
+         ('limb', V(0.0, -2.5, 19.2), V(0.0, -3.0, 3.2), 0.72),                      # the long cloth in front
+         ('ell', V(0.0, -3.1, 2.4), (1.35, 0.5, 1.2), 0.0)]
+for k in range(7):                                                                 # the folds, standing ridges
+    a = math.radians(205.0 + 130.0 * k / 6)
+    SKIRT.append(('limb', V(3.5 * math.cos(a), -0.1 + 2.45 * math.sin(a), 18.6), V(3.6 * math.cos(a), -0.1 + 2.6 * math.sin(a), 3.0), 0.34))
 KSURF = surface_of(mball('gwkSkirt', COPPER, SKIRT, res=0.16))
 
 # his gold: the broad collar, the belt, bands on the arms and wrists and ankles, the ear rings, the crown's front plate
@@ -512,7 +531,7 @@ VCROWN = crown_rings(VCB, ((2.05, 1.4, 14), (1.7, 2.8, 12), (1.35, 4.1, 10)), ((
 mball('gwkCrownLeaves', GOLD, GCROWN + VCROWN, res=0.09)
 
 # the discus, raised on his finger: its ring, spokes and flames, the green hub
-DCM = V(8.8, 0.3, 43.4)
+DCM = V(-8.8, 0.3, 43.4)
 DISC = Matrix.Translation(W(*DCM)) @ Matrix.Rotation(math.radians(90.0), 4, 'X')
 annulus('gwkDiscus', GOLD, 2.6 * S, 1.95 * S, -0.25 * S, 0.25 * S, segs=48, matrix=DISC)
 cylinder('gwkDiscusHub', PATINA, 0.75 * S, 0.8 * S, (0.0, 0.0, -0.4 * S), segs=24, matrix=DISC)
@@ -522,12 +541,12 @@ for k in range(8):
 mball('gwkDiscusFlames', GOLD, [('ell', (DCM[0] + 2.95 * math.cos(a), DCM[1], DCM[2] + 2.95 * math.sin(a)), (0.6, 0.22, 0.32), (0.0, -math.degrees(a), 0.0))
                                 for a in (2 * math.pi * k / 16 for k in range(16))], res=0.08)
 # the conch in his other raised hand: its body, its spire wound round, the mouth green inside
-CCM = V(-9.8, -0.2, 39.8)
-mball('gwkConch', GOLD, [('ell', CCM, (1.0, 0.9, 1.7), (0.0, -15.0, 0.0)), ('ell', (CCM[0], CCM[1], CCM[2] + 1.7), (0.7, 0.65, 0.9), 0.0),
+CCM = V(9.8, -0.2, 39.8)
+mball('gwkConch', GOLD, [('ell', CCM, (1.0, 0.9, 1.7), (0.0, 15.0, 0.0)), ('ell', (CCM[0], CCM[1], CCM[2] + 1.7), (0.7, 0.65, 0.9), 0.0),
                          ('ell', (CCM[0], CCM[1], CCM[2] + 2.6), (0.4, 0.4, 0.7), 0.0)], res=0.08)
 tube('gwkConchWhorl', GOLD2, [W(CCM[0] + (0.95 * (1 - t) + 0.22) * math.cos(6 * math.pi * t), CCM[1] + (0.95 * (1 - t) + 0.22) * math.sin(6 * math.pi * t),
                                CCM[2] + 0.5 + 2.6 * t) for t in (i / 47 for i in range(48))], 0.17 * S)
-GEMS.append(((CCM[0] + 0.15, CCM[1] - 0.8, CCM[2] - 0.3), 0.5))
+GEMS.append(((CCM[0] - 0.15, CCM[1] - 0.8, CCM[2] - 0.3), 0.5))
 mball('gwkGems', PATINA, [('ell', c, (r, r, r), 0.0) for c, r in GEMS], res=0.07)
 
 # ------------------------------------------------------------------ the limestone cliffs round the plaza, sawn in courses, carved

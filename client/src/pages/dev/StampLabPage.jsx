@@ -247,6 +247,10 @@ const ONE_OF_EACH = {
   'site-stamps': { shows: 'Saved (forms, once saved)', ground: 'card', draw: () => <SavedStamp /> },
 };
 
+// A country stamp in the loading screen's cream ink is printed on the map's navy loading screen,
+// and all but vanishes on the cream paper: its tile is navy
+const inkGround = (stamp) => (stamp.loadingInk === 'cream' ? 'navy' : 'page');
+
 // The groups the one-of-each rows take a stamp from (not the trials); the worn row leaves out the
 // kinds that are always printed perfect, the gold postmarks and the round rubber stamps (24 Dec
 // 2026, the user's word: "they can always be perfect this type of stamp")
@@ -392,7 +396,7 @@ function StampLabPage() {
             note={`The map loading screen’s ${LOADING_STAMPS.length} country stamps (components/common/CountryStamp.jsx), each in its loading ink. Also on the pages’ photos: About, the bucket list, challenges, the country guides and their index, the FAQ, Pricing, the passport, the daily landmark, Vs mode, the month pages, the home page and a trip’s top.`}
           >
             {LOADING_STAMPS.map((stamp) => (
-              <StampTile key={stamp.code} name={countryName(stamp.code) || stamp.code} where={`${stamp.code} · ${stamp.loadingInk} ink`}>
+              <StampTile key={stamp.code} name={countryName(stamp.code) || stamp.code} where={`${stamp.code} · ${stamp.loadingInk} ink`} ground={inkGround(stamp)}>
                 <CountryStamp id={`lab-country-${stamp.code}`} code={stamp.code} className='block h-auto w-full' />
               </StampTile>
             ))}
@@ -411,7 +415,7 @@ function StampLabPage() {
             note='A trial: the same stamps with both borders a little thicker, the outer line 4 to 5.5 and the inner one 1.5 to 2.5. Not on the site yet.'
           >
             {LOADING_STAMPS.map((stamp) => (
-              <StampTile key={stamp.code} name={countryName(stamp.code) || stamp.code} where={`${stamp.code} · ${stamp.loadingInk} ink`} drawing={THICK_BORDERS}>
+              <StampTile key={stamp.code} name={countryName(stamp.code) || stamp.code} where={`${stamp.code} · ${stamp.loadingInk} ink`} ground={inkGround(stamp)} drawing={THICK_BORDERS}>
                 <CountryStamp id={`lab-thick-${stamp.code}`} code={stamp.code} className='block h-auto w-full' data-stamp-thick='' />
               </StampTile>
             ))}

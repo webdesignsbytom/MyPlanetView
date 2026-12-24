@@ -109,21 +109,14 @@ def path_d(xm, ym):
     return min(seg_d(xm, ym, *a, *b) for a, b in zip(HILL_PATH, HILL_PATH[1:]))
 
 
-def lane(xm, ym):
-    """Whether plan (xm, ym) lies behind the old town's houses, in the lane along their backs (or under them)."""
-    return any(seg[0] <= xm <= seg[1] and ym < seg[2] + 0.8 for seg in ROW)
-
-
 def paving(xm, ym, x, y):
-    """What paves plan (xm, ym), tile (x, y): the street's asphalt ('street') between its kerbs, the cobbles of the lane
-    behind the houses ('cobbles'), the square's granite ('flags') everywhere else south of the street, round the palace
-    and the arsenal; None on the hill and the river's bank."""
+    """What paves plan (xm, ym), tile (x, y): the street's asphalt ('street') between its kerbs, the square's granite
+    ('flags') everywhere south of it (the lane behind the houses too), round the palace and the arsenal; None on the hill
+    and the river's bank."""
     if hill_m(xm, ym, x, y) > 0.35 + 0.3 * scenery._nz(x * 2.5, y * 2.5, 7.7):
         return None
     if SXW < xm < SX1 and SY0 < ym < SY1:
         return 'street'
-    if lane(xm, ym):
-        return 'cobbles'
     if ym < SY0 + 0.5 or sdbox(xm, ym, AX0, AY0, AX1, AY1, 0.5) < 2.6 + 0.8 * scenery._nz(x * 2.0, y * 2.0, 8.1):
         return 'flags'
     if (xm >= SX1 and ym < SY1 + 3.0 + 1.5 * scenery._nz(x * 1.5, y * 1.5, 3.3)) or (xm <= SXW and ym < SY1 + 1.5 * scenery._nz(x * 1.5, y * 1.5, 4.4)):
@@ -132,13 +125,11 @@ def paving(xm, ym, x, y):
 
 
 class Site:
-    """The square's granite flags, the lane's cobbles, the street's asphalt and the gravel path up the hill; nothing
-    grows there."""
+    """The square's granite flags, the street's asphalt and the gravel path up the hill; nothing grows there."""
     order = 0
 
     def __init__(self, land_):
         self.mats = {'flags': land_.mat(ashlar('viFlags', '#b5afa4', '#948e84', '#aca69a', 1.4, 1.4, S)),
-                     'cobbles': land_.mat(ashlar('viCobbles', '#958d81', '#726b62', '#8b8377', 0.9, 0.6, S)),
                      'street': land_.mat(material('viAsphalt', '#5f6163', 0.85, vary='#57595c', vary_scale=1.0 / (3.0 * S), bump=0.15,
                                                   bump_scale=1.0 / (0.2 * S)))}
         self.gravel = land_.mat(material('viGravel', '#c9b98f', 0.95, vary='#bcab80', vary_scale=1.0 / S, bump=0.4, bump_scale=1.0 / (0.08 * S)))
@@ -160,7 +151,7 @@ class Site:
         return not near_built(xm, ym, rr + 2.5) and not paving(xm, ym, x, y) and path_d(xm, ym) > rr + 1.5
 
     def dress(self):
-        """Nothing to lay: the flags, the cobbles, the street and the gravel are their colours."""
+        """Nothing to lay: the flags, the street and the gravel are their colours."""
 
 
 land = Land(base=base, grass=('#5a8939', '#679641'))
@@ -749,7 +740,7 @@ SPOTS = []
 while len(SPOTS) < 60:
     x, y = pr.uniform(-86.0, 72.0), pr.uniform(-82.0, 23.0)
     if (PL.r(x, y) < PL.reach - 12.0 and not near_built(x, y, 1.5) and math.hypot(x - B[0], y - B[1]) > 8.5
-            and paving(x, y, *PL.xy(x, y)) in ('flags', 'cobbles')):
+            and paving(x, y, *PL.xy(x, y)) == 'flags'):
         SPOTS.append((x, y))
 K.people([(x, y, gz(x, y)) for x, y in SPOTS], PL.people_scale(1.5), seed=5426)
 

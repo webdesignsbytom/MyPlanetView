@@ -157,7 +157,7 @@ site = land.add(Site(land))
 def bank_clear(x, y, r):
     """Trees and grass may stand on the banks right down to the water: the willows lean out over it."""
     _, k, d = river.kd.find((x, y, 0.0))
-    return d > max(river.hwIn[k] + river.barW[k], river.hwOut[k]) + 0.35 * r
+    return d > max(river.hwIn[k], river.hwOut[k]) + 0.3 * r
 
 
 river.clear = bank_clear
@@ -427,11 +427,10 @@ def keep_clear(x, y, r):
 
 GUM = ('#6f805d', '#7d8c68', '#627350')
 WILLOW = ('#95ad58', '#a3b964', '#86a04c')
-GUMS = wood(land, groves([(-22.0, 9.0, 9.0), (-10.0, 25.0, 7.0), (5.0, 26.0, 7.0), (20.0, 21.0, 6.0), (22.0, -13.0, 7.0), (-23.0, -12.0, 7.0), (-9.0, 14.0, 4.0)]),
-     kind='broadleaf', size=0.1, density=1.6, cap=110, seed=61, colours=GUM, gaps=0.05, edge=0.1, avoid=keep_clear)
-WILLOWS = wood(land, groves([(-18.0, -20.0, 5.0), (-4.0, -27.0, 5.0), (16.0, -16.0, 5.0), (17.0, -25.0, 4.5), (-16.0, 6.0, 5.0), (-24.0, 19.0, 5.0), (3.0, 8.0, 3.5)]),
-     kind='broadleaf', size=0.08, density=1.8, cap=80, seed=62, colours=WILLOW, gaps=0.0, edge=0.1, avoid=keep_clear)
-print('BBDEBUG trees', len(GUMS), len(WILLOWS))
+wood(land, groves([(-22.0, 9.0, 9.0), (-10.0, 25.0, 7.0), (5.0, 26.0, 7.0), (20.0, 21.0, 6.0), (22.0, -13.0, 7.0), (-23.0, -12.0, 7.0), (-9.0, 14.0, 4.0)]),
+     kind='broadleaf', size=0.12, density=1.5, cap=110, seed=61, colours=GUM, gaps=0.05, edge=0.1, avoid=keep_clear)
+wood(land, groves([(-18.0, -20.0, 5.0), (-4.0, -27.0, 5.0), (15.0, -17.0, 5.0), (17.0, -25.0, 4.5), (-15.0, 8.0, 5.0), (-21.0, 17.0, 5.0), (3.5, 8.5, 3.5)]),
+     kind='broadleaf', size=0.095, density=1.8, cap=80, seed=62, colours=WILLOW, gaps=0.0, edge=0.1, avoid=keep_clear)
 grass_drifts(land, None, size=0.018, density=1.6, cap=600, seed=33, colours=('#748f42', '#82994b', '#6b863d'), avoid=keep_clear)
 
 

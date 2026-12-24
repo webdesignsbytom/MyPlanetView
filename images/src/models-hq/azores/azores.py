@@ -36,21 +36,20 @@ def nm(prefix):
 
 # ------------------------------------------------------------------ the plan, in metres (x east, y north, the sea to the south)
 # The gates and the church are drawn in their own frames, then set in place: the gates (drawn about x = 0, facing
-# south) moved to GATE_AT; the church (drawn with its front facing south at y = CY) turned to face west across
-# the square, its front at x = 7 and its tower to the south.
+# south) moved to GATE_AT, in front in the middle; the church (drawn with its front facing south at y = CY) a
+# little smaller, behind them to the west, so from the south-west the gates lead and hide none of its front.
 GY0, GY1 = -13.3, -10.5                              # the gates' front and back faces, in their frame
 GW = 9.0                                             # half the gates' width
 ZS, ZM, ZA = 7.0, 10.2, 12.6                         # the side sections' cornice, the middle's, the attic's top
-GATE_AT = (-7.5, 3.4)                                # the gates' move into place
+GATE_AT = (0.0, 3.9)                                 # the gates' move into place
 CY = 3.5                                             # the church's front, in its frame
 CH = (-10.0, CY, 10.0, 17.5)                         # the church and its aisles, in its frame
 TOWER = (10.0, CY, 15.0, CY + 5.0)
 CK = 0.85                                            # the church drawn a little smaller, so the gates lead
-FRONT_X = 7.0                                        # where its front stands in the square
-CHURCH_AT = (FRONT_X - CY * CK, 2.0)                 # the church's move once turned a quarter clockwise
+CHURCH_AT = (-9.0, 3.0 - CY * CK)                    # the church's move: its front's middle to (-9, 3)
 G_RECT = (-GW + GATE_AT[0], GY0 + GATE_AT[1], GW + GATE_AT[0], GY1 + GATE_AT[1])
-C_RECT = (FRONT_X, 2.0 - 10.0 * CK, CHURCH_AT[0] + (CH[3] + 0.5) * CK, 2.0 + 10.0 * CK)
-T_RECT = (FRONT_X, 2.0 - 15.0 * CK, FRONT_X + 5.0 * CK, 2.0 - 10.0 * CK)
+C_RECT = (CHURCH_AT[0] - 10.0 * CK, 3.0, CHURCH_AT[0] + 10.0 * CK, CHURCH_AT[1] + (CH[3] + 0.5) * CK)
+T_RECT = (CHURCH_AT[0] + 10.0 * CK, 3.0, CHURCH_AT[0] + 15.0 * CK, 3.0 + 5.0 * CK)
 R_SQ = 21.5                                          # the square's radius about the tile's centre
 SETT = 0.42
 
@@ -60,7 +59,7 @@ def in_rect(x, y, r, m=0.0):
 
 
 def on_square(x, y):
-    return PL.r(x, y) < R_SQ and not (x > FRONT_X - 0.4 and y > T_RECT[1] - 0.4)
+    return PL.r(x, y) < R_SQ and not in_rect(x, y, C_RECT, 0.4) and not in_rect(x, y, T_RECT, 0.4)
 
 
 def place(objs, angle, dx, dy, k=1.0):
@@ -85,7 +84,7 @@ class Site:
         if math.hypot(x, y) > scenery.RIM_IN:
             return None
         xm, ym = x / S + PL.ox, y / S + PL.oy
-        if PL.r(xm, ym) < R_SQ + 0.6 and not (xm > FRONT_X + 0.2 and ym > T_RECT[1] + 0.2):
+        if PL.r(xm, ym) < R_SQ + 0.6 and not in_rect(xm, ym, C_RECT, -0.2) and not in_rect(xm, ym, T_RECT, -0.2):
             return self.grout
         if (in_rect(xm, ym, C_RECT, 1.2) or in_rect(xm, ym, T_RECT, 1.2)) and PL.r(xm, ym) < PL.reach - 3.0:
             return self.gravel
@@ -306,14 +305,13 @@ K.relief('basalt', 0.0, CY, 0.0, -1.0, -0.1, 0.55, [(a, 8.3 + b) for a, b in K.a
 K.relief('shade', 0.0, CY, 0.0, -1.0, -0.1, 0.1, [(a, 8.3 + b) for a, b in window_outline(1.1, 2.1, 'round')])
 lathe_bm('statue', 0.0, CY - 0.55, 8.35, [(0.32, 0.0), (0.3, 0.9), (0.2, 1.25), (0.13, 1.4), (0.16, 1.55), (0.0, 1.75)], segs=10)
 lathe_bm('gilt', 0.0, CY - 0.6, 10.75, [(0.0, 0.0), (0.22, 0.1), (0.3, 0.32), (0.22, 0.54), (0.0, 0.64)], segs=12)
-# the south side of the aisle past the tower (towards the square once turned): its windows and pilaster strips;
-# the nave's clerestory over it
-for yy in (11.0, 14.6):
-    cwin(10.0, yy, 1.0, 0.0, 3.2, 1.1, 2.4)
-for yy in (9.2, 12.8, 16.2):
-    K.relief('basalt', 10.0, yy, 1.0, 0.0, -0.1, 0.24, quad(-0.35, 0.55, 0.35, 7.5))
+# the west side of the aisle: its windows and pilaster strips; the nave's clerestory over it
+for yy in (6.5, 10.6, 14.6):
+    cwin(-10.0, yy, -1.0, 0.0, 3.2, 1.1, 2.4)
+for yy in (4.3, 8.55, 12.6, 16.2):
+    K.relief('basalt', -10.0, yy, -1.0, 0.0, -0.1, 0.24, quad(-0.35, 0.55, 0.35, 7.5))
 for yy in (7.0, 11.0, 15.0):
-    cwin(6.0, yy, 1.0, 0.0, 11.4, 0.8, 0.95)
+    cwin(-6.0, yy, -1.0, 0.0, 11.4, 0.8, 0.95)
 # the tower
 tx0, ty0, tx1, ty1 = TOWER
 tcx, tcy = (tx0 + tx1) / 2, (ty0 + ty1) / 2
@@ -374,7 +372,7 @@ K.box('iron', tcx - 0.45, tcy - 0.06, tcx + 0.45, tcy + 0.06, 28.8, 28.95)
 
 
 K.build(MATS, 'azChurch')
-place(set(bpy.data.objects) - BEFORE, -math.pi / 2, *CHURCH_AT, k=CK)
+place(set(bpy.data.objects) - BEFORE, 0.0, *CHURCH_AT, k=CK)
 K = Kit(PL)
 
 
@@ -385,7 +383,7 @@ ARCHES = ((GX, 4.4), (GX - 6.25, 2.6), (GX + 6.25, 2.6))
 
 def black(x, y):
     """The pattern: a black border round the square, round the gates and along the church, black waves across the white."""
-    if PL.r(x, y) > R_SQ - 1.2 or (x > FRONT_X - 1.6 and y > T_RECT[1] - 1.6):
+    if PL.r(x, y) > R_SQ - 1.2 or in_rect(x, y, C_RECT, 1.6) or in_rect(x, y, T_RECT, 1.6):
         return True
     if in_rect(x, y, G_RECT, 1.6) and not in_rect(x, y, G_RECT, 0.8):
         return True
@@ -433,9 +431,9 @@ def bench(x, y, a):
         K.turned_box('iron', x + c * u, y + s_ * u, 0.08, 0.55, 0.0, 0.45, a)
 
 
-for x, y in ((-17.6, -10.2), (3.0, -11.6), (-12.0, 4.0), (3.2, 7.5), (3.2, -3.5)):
+for x, y in ((-10.6, -10.4), (10.6, -10.4), (5.0, 2.5), (-15.0, -2.0), (14.5, 1.5)):
     lamp(x, y)
-for x, y, a in ((-6.0, 7.0, 0.0), (-15.0, 0.5, -0.6), (5.5, -16.0, 0.9)):
+for x, y, a in ((12.5, -4.5, math.pi / 2), (6.0, 8.5, math.pi), (-6.0, -16.5, 0.0)):
     bench(x, y, a)
 K.build(MATS, 'az')
 K = Kit(PL)
@@ -457,7 +455,7 @@ for k in range(44):
     for rr, da in ((R_SQ + 1.6, 0.0), (R_SQ + 3.1, 0.07)):
         a = 2 * math.pi * (k + 0.5) / 44 + da
         x, y = rr * math.cos(a), rr * math.sin(a)
-        if y < 3.0 and not in_rect(x, y, C_RECT, 1.6) and not in_rect(x, y, T_RECT, 1.6) and PL.r(x, y) < PL.reach - 1.4 and scenery._nz(x * 0.22, y * 0.22, 4.1) > -0.2:
+        if y < 6.0 and not in_rect(x, y, C_RECT, 1.6) and not in_rect(x, y, T_RECT, 1.6) and PL.r(x, y) < PL.reach - 1.4 and scenery._nz(x * 0.22, y * 0.22, 4.1) > -0.2:
             BEDS.append((x, y))
 for k, (x, y) in enumerate(BEDS):
     bush(x, y, 0.95, 300 + k)
@@ -473,14 +471,14 @@ def avoid(x, y, r):
 def behind(x, y):
     """Trees in groups round the north of the square and behind the church."""
     xm, ym = x / S + PL.ox, y / S + PL.oy
-    return min(1.0, (ym - 2.0) / 4.0)
+    return min(1.0, (ym - 6.0) / 4.0)
 
 
 wood(land, behind, kind='mixed', size=0.06, density=1.0, cap=34, seed=19, edge=0.3, gaps=0.3, avoid=avoid)
 grass_drifts(land, None, size=0.02, density=1.0, cap=260, seed=29, colours=('#62833d', '#71904a', '#5a7a38'), avoid=avoid)
 
-SPOTS = [(-8.0, -12.0), (-6.7, -11.1), (-9.0, -15.0), (-5.5, -16.5), (-13.5, -12.3), (-1.3, -12.5), (-4.0, -4.0), (-1.0, -1.5), (2.5, 3.0),
-         (5.6, 1.4), (5.4, 2.8), (-11.0, -3.0), (-14.0, 3.5), (0.5, -9.0), (1.0, -17.5), (-3.5, 9.5)]
+SPOTS = [(0.5, -10.0), (-1.0, -9.3), (-2.5, -13.5), (2.5, -15.0), (-7.5, -11.2), (7.5, -11.6), (-9.0, 0.8), (-7.8, 0.2), (4.0, -2.0),
+         (9.0, 3.0), (-14.0, -4.0), (-4.0, -18.0), (12.0, 7.5), (15.0, -6.0), (-1.5, -4.5), (6.0, -18.5)]
 K.people(SPOTS, PL.people_scale(1.5), seed=1783)
 
 render('azores')

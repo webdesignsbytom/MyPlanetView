@@ -211,7 +211,7 @@ def bear(x, y, z, heading, k=0.28, look=0.55):
     tip = head + hdir * 0.47 - up * 0.05
     ellipsoid(bm, W, tuple(tip), (0.055, 0.065, 0.045), rot=Matrix.Rotation(-look * 0.55, 4, 'Y'))
     for sy in (-1.0, 1.0):
-        ellipsoid(bm, W, tuple(head + hdir * 0.2 + up * 0.075 + Vector((0.0, sy * 0.08, 0.0))), (0.028, 0.028, 0.028))
+        ellipsoid(bm, W, tuple(head + hdir * 0.13 + up * 0.06 + Vector((0.0, sy * 0.075, 0.0))), (0.028, 0.028, 0.028))
     finish('bearFace', bm, PM['black'], smooth_all=True)
     return ob
 
@@ -308,8 +308,8 @@ class Sea:
     order = 3
 
     def __init__(self, land):
-        self.i_sea = land.mat(material('msSea', '#1b4f72', 0.08, vary='#22608a', vary_scale=3.0, bump=0.05, bump_scale=40.0, coat=0.6))
-        self.i_skirt = land.mat(material('msSkirt', '#3f8fa6', 0.1, vary='#4c9db2', vary_scale=8.0, bump=0.03, bump_scale=40.0, coat=0.6))
+        self.i_sea = land.mat(material('msSea', '#1b4f72', 0.26, vary='#22608a', vary_scale=3.0, bump=0.08, bump_scale=40.0, coat=0.25))
+        self.i_skirt = land.mat(material('msSkirt', '#3f8fa6', 0.26, vary='#4c9db2', vary_scale=8.0, bump=0.05, bump_scale=40.0, coat=0.25))
         self.i_side = land.mat(material('msSide', '#b4dcec', 0.3, vary='#a3d1e6', vary_scale=20.0, bump=0.2, bump_scale=120.0, sss=0.15))
 
     def shape(self, x, y, z):
@@ -340,10 +340,10 @@ land.build()
 rng = random.Random(77)
 bm = bmesh.new()
 n = 0
-while n < 70:
+while n < 30:
     x, y = rng.uniform(-1.4, 1.4), rng.uniform(-1.4, 1.4)
     d, _ = floe_d(x, y)
-    if math.hypot(x, y) > 1.38 or not -0.16 < d < -0.03:
+    if math.hypot(x, y) > 1.38 or not -0.065 < d < -0.028:
         continue
     s = rng.uniform(0.012, 0.03)
     M = Matrix.Translation((x, y, G + SEA + s * 0.1)) @ Matrix.Rotation(rng.uniform(0, 6.3), 4, 'Z') @ Matrix.Rotation(rng.uniform(-0.25, 0.25), 4, 'X')

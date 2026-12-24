@@ -212,7 +212,7 @@ def bear(x, y, z, heading, k=0.28, look=0.55):
     tip = head + hdir * 0.47 - up * 0.05
     ellipsoid(bm, W, tuple(tip), (0.055, 0.065, 0.045), rot=Matrix.Rotation(-look * 0.55, 4, 'Y'))
     for sy in (-1.0, 1.0):
-        ellipsoid(bm, W, tuple(head + hdir * 0.2 + up * 0.075 + Vector((0.0, sy * 0.08, 0.0))), (0.028, 0.028, 0.028))
+        ellipsoid(bm, W, tuple(head + hdir * 0.13 + up * 0.06 + Vector((0.0, sy * 0.075, 0.0))), (0.028, 0.028, 0.028))
     finish('bearFace', bm, PM['black'], smooth_all=True)
     return ob
 

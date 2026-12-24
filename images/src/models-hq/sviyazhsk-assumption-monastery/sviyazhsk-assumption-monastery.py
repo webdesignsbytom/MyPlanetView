@@ -138,7 +138,7 @@ class River:
             return self.i_side if wet(X, Y) else None      # the river's colour down the side only where it meets the rim
         if z < LEVEL + 0.002:
             return self.i_bed
-        return None
+        return 0                                              # dry land: grass, never the earth shade on steep slopes
 
     def clear(self, x, y, r):
         X, Y = metres(x, y)

@@ -353,6 +353,7 @@ def tiled(cx, cy, z0, prof, sides, tile, pattern, roll):
 PL.set(CX, CY, CA)
 FL = max(gz(*PL.world(x, y)) for x in (-NW, 0.0, NW) for y in (P0 - 1.0, N0, 10.0, C1)) + 0.45
 PL.set(CX, CY, CA, FL)
+print('FLOORDIAG', FL, [round(gz(*PL.world(x, y)), 2) for x in (-NW, 0.0, NW) for y in (P0 - 1.6, P0 - 1.0, N0, 10.0, C1)])
 for x0, y0, x1, y1 in ((-NW, N0, NW, N1), (-TW, 0.0, TW, T1), (-CW, N1, CW, C1), (-PW, P0, PW, 0.0)):
     K.box('footing', x0 - 0.15, y0 - 0.15, x1 + 0.15, y1 + 0.15, -3.0, 0.02)
 K.box('board', -NW, N0, NW, N1, 0.0, EAVE)

@@ -38,7 +38,7 @@ SHELL = tex('pbShell', '#3a342c', 0.75, '#332e27', 0.4)
 SCUTE = tex('pbScute', '#5d5546', 0.7, '#4e4739', 0.3, bump=0.3, grain=0.02)
 SKIN = tex('pbSkin', '#6e685c', 0.85, '#615b50', 0.2, bump=0.5, grain=0.015)
 LION = tex('pbSeaLion', '#75624f', 0.55, '#86725c', 0.6, bump=0.05, grain=0.05)
-IGUANA = tex('pbIguana', '#77716a', 0.8, '#8a6656', 0.25, bump=0.6, grain=0.012)
+IGUANA = tex('pbIguana', '#5f5650', 0.8, '#8e4e3b', 0.25, bump=0.6, grain=0.012)
 SALT = material('pbSalt', '#cfc9bb', 0.9)
 DARK = material('pbDark', '#1d1a17', 0.35)
 DRIFT = tex('pbDrift', '#b8ad9a', 0.85, '#a89c88', 0.5, bump=0.3, grain=0.03)
@@ -445,7 +445,7 @@ def sea_lion(x, y, yaw):
     body(bm, T, spine, 1.18, 0.88, 18, belly=lambda p: 0.03 if p.x < 0.5 else -1.0)
     for e in (-1, 1):                            # its fore flippers on the sand, its hind flippers splayed behind
         ellipsoid(bm, T @ Matrix.Translation((0.3, e * 0.42, 0.05)) @ Matrix.Rotation(e * -0.6, 4, 'Z') @ Matrix.Rotation(e * 0.25, 4, 'X'), (0.3, 0.11, 0.035), 14, 8)
-        ellipsoid(bm, T @ Matrix.Translation((-1.2, e * 0.16, 0.04)) @ Matrix.Rotation(e * 0.45, 4, 'Z'), (0.24, 0.095, 0.03), 14, 8)
+        ellipsoid(bm, T @ Matrix.Translation((-1.18, e * 0.12, 0.05)) @ Matrix.Rotation(e * 0.35, 4, 'Z'), (0.22, 0.1, 0.045), 14, 8)
         ellipsoid(bmfor(DARK), T @ Matrix.Translation((1.03, e * 0.085, 0.72)), (0.028, 0.024, 0.026), 8, 6)
         bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.022, radius2=0.004, depth=0.06, matrix=W @ T @ Matrix.Translation((0.93, e * 0.12, 0.74)) @ Matrix.Rotation(-0.5, 4, 'Y'))
     ellipsoid(bmfor(DARK), T @ Matrix.Translation((1.19, 0.0, 0.645)), (0.03, 0.04, 0.025), 8, 6)
@@ -456,37 +456,37 @@ sea_lion(-0.6, -3.8, math.radians(-14))
 
 # ------------------------------------------------------------------ the marine iguanas on the rocks
 def iguana(k, x, y, yaw, s=1.25, bend=1.0):
-    spine = [(0.3, 0.0, 0.015), (0.27, 0.0, 0.035), (0.22, 0.0, 0.048), (0.16, 0.0, 0.045), (0.11, 0.0, 0.042), (0.04, 0.0, 0.06), (-0.06, 0.0, 0.07), (-0.16, 0.0, 0.065),
-             (-0.26, 0.0, 0.05), (-0.36, 0.015, 0.035), (-0.5, 0.05, 0.025), (-0.66, 0.1, 0.017), (-0.82, 0.12, 0.01), (-0.95, 0.1, 0.005)]
+    spine = [(0.3, 0.0, 0.025), (0.27, 0.0, 0.05), (0.22, 0.0, 0.066), (0.16, 0.0, 0.062), (0.11, 0.0, 0.06), (0.04, 0.0, 0.088), (-0.06, 0.0, 0.1), (-0.16, 0.0, 0.094),
+             (-0.26, 0.0, 0.072), (-0.36, 0.015, 0.05), (-0.5, 0.05, 0.036), (-0.66, 0.1, 0.025), (-0.82, 0.12, 0.015), (-0.95, 0.1, 0.007)]
     R = Matrix.Rotation(yaw, 3, 'Z')
     world = []
     for u, v, r in spine:                        # draped over the rock under it
         p = Vector((x, y, 0.0)) + R @ (Vector((u, v * bend, 0.0)) * s)
         world.append((p.x, p.y, surface(p.x, p.y) + r * s * 0.8, r * s))
-    body(bmfor(IGUANA), Matrix.Identity(4), world, 1.3, 0.8, 10)
+    body(bmfor(IGUANA), Matrix.Identity(4), world, 1.35, 0.75, 12)
     head = Vector(world[2][:3])
-    ellipsoid(bmfor(SALT), Matrix.Translation(head + Vector((0.0, 0.0, 0.035 * s))) @ Matrix.Rotation(yaw, 4, 'Z'), (0.055 * s, 0.04 * s, 0.018 * s), 10, 6)
+    ellipsoid(bmfor(SALT), Matrix.Translation(head + Vector((0.0, 0.0, 0.045 * s))) @ Matrix.Rotation(yaw, 4, 'Z'), (0.06 * s, 0.05 * s, 0.02 * s), 10, 6)
     for e in (-1, 1):
-        ellipsoid(bmfor(DARK), Matrix.Translation(head + R @ Vector((0.02, e * 0.045, 0.02)) * s), (0.012 * s, 0.01 * s, 0.01 * s), 6, 4)
+        ellipsoid(bmfor(DARK), Matrix.Translation(head + R @ Vector((0.02, e * 0.06, 0.025)) * s), (0.014 * s, 0.012 * s, 0.012 * s), 6, 4)
     for i in range(3, 11):                       # the spiky crest down its back
         a, b = Vector(world[i][:3]), Vector(world[i + 1][:3])
         for f in (0.0, 0.5):
             c = a + (b - a) * f
             r = world[i][3]
-            hgt = (0.05 if i < 9 else 0.03) * s
-            bmesh.ops.create_cone(bmfor(IGUANA), cap_ends=True, segments=5, radius1=0.012 * s, radius2=0.0, depth=hgt,
+            hgt = (0.065 if i < 9 else 0.04) * s
+            bmesh.ops.create_cone(bmfor(IGUANA), cap_ends=True, segments=5, radius1=0.016 * s, radius2=0.0, depth=hgt,
                                   matrix=W @ Matrix.Translation(c + Vector((0.0, 0.0, r * 0.8 + hgt / 2 - 0.006))))
     for u in (0.06, -0.22):                      # its legs splayed out, gripping
         for e in (-1, 1):
-            hip = Vector((x, y, 0.0)) + R @ (Vector((u, e * 0.06, 0.0)) * s)
-            knee = Vector((x, y, 0.0)) + R @ (Vector((u + 0.03, e * 0.16, 0.0)) * s)
-            foot = Vector((x, y, 0.0)) + R @ (Vector((u + 0.07, e * 0.2, 0.0)) * s)
+            hip = Vector((x, y, 0.0)) + R @ (Vector((u, e * 0.08, 0.0)) * s)
+            knee = Vector((x, y, 0.0)) + R @ (Vector((u + 0.03, e * 0.17, 0.0)) * s)
+            foot = Vector((x, y, 0.0)) + R @ (Vector((u + 0.07, e * 0.21, 0.0)) * s)
             pts = [hip + Vector((0.0, 0.0, surface(hip.x, hip.y) + 0.04 * s)), knee + Vector((0.0, 0.0, surface(knee.x, knee.y) + 0.06 * s)),
                    foot + Vector((0.0, 0.0, surface(foot.x, foot.y) + 0.01 * s))]
-            tube(f'pbIguanaLeg{k}{u}{e}', IGUANA, [W @ p for p in pts], 0.018 * s * S)
-            for t in (-0.5, 0.0, 0.5):
+            tube(f'pbIguanaLeg{k}{u}{e}', IGUANA, [W @ p for p in pts], 0.03 * s * S)
+            for t in (-0.4, 0.4):
                 tp = pts[2] + R @ (Vector((0.05 * math.cos(t), e * 0.04, 0.0)) * s)
-                tube(f'pbIguanaToe{k}{u}{e}{t}', IGUANA, [W @ pts[2], W @ Vector((tp.x + 0.02 * t * s, tp.y, surface(tp.x, tp.y) + 0.005))], 0.007 * s * S)
+                tube(f'pbIguanaToe{k}{u}{e}{t}', IGUANA, [W @ pts[2], W @ Vector((tp.x + 0.02 * t * s, tp.y, surface(tp.x, tp.y) + 0.008))], 0.013 * s * S)
 
 
 for k, (x, y, yaw, bend) in enumerate(((-2.95, -1.45, 0.4, 1.0), (-3.35, -1.9, 2.5, -1.0), (-2.65, 2.05, -0.4, 1.0), (-3.0, 2.5, 1.0, -1.0), (-3.4, 3.25, 2.1, 1.0))):
