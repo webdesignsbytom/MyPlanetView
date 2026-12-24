@@ -21,7 +21,7 @@ from mathutils import noise as mnoise
 setup(base=False)
 BEFORE = set(bpy.data.objects)
 rng = random.Random(1093)
-PL = Plan(0.0098, origin=(8.0, -4.0))
+PL = Plan(0.0115, origin=(13.5, -22.0))
 S = PL.S
 CR = 18.0               # the summit's height above the ground at the rock's foot, metres
 
@@ -37,8 +37,8 @@ M['carriage'] = material('gunCarriage', '#5a4636', 0.8)
 
 
 # ------------------------------------------------------------------ Castle Rock: the summit's outline, its cliffs, the Esplanade
-SUMMIT = [(100, 18), (84, 24), (74, 34), (56, 42), (30, 46), (0, 46), (-24, 44), (-50, 40), (-74, 36), (-96, 26), (-106, 10),
-          (-108, -10), (-100, -30), (-84, -52), (-60, -56), (-30, -56), (0, -52), (30, -40), (56, -34), (74, -24), (86, -14), (100, -10)]
+SUMMIT = [(100, 18), (84, 24), (74, 34), (56, 42), (30, 46), (0, 46), (-19, 44), (-40, 40), (-59, 36), (-77, 26), (-85, 10),
+          (-86, -10), (-80, -30), (-67, -52), (-48, -56), (-24, -56), (0, -52), (30, -40), (56, -34), (74, -24), (86, -14), (100, -10)]
 SEGS = []
 _c = 0.0
 for (ax, ay), (bx, by) in zip(SUMMIT, SUMMIT[1:] + SUMMIT[:1]):
@@ -72,7 +72,7 @@ W = 9.0                 # how far the cliffs reach out from the summit's edge
 
 
 def crag(X, Y):
-    if X < -125.0 or X > 140.0 or Y < -75.0 or Y > 65.0:
+    if X < -105.0 or X > 130.0 or Y < -75.0 or Y > 65.0:
         return 0.0
     d, s = sdf(X, Y)
     if d <= 0.0:
@@ -87,8 +87,8 @@ def crag(X, Y):
 
 def esplanade(X, Y):
     """The Esplanade: a short paved approach falling east from the gate, banked down at its sides and end."""
-    top = CR - 0.5 * CR * max(0.0, X - 100.0) / 24.0
-    dd = math.hypot(max(0.0, X - 124.0), max(0.0, Y - 22.0, -14.0 - Y))
+    top = CR - 0.4 * CR * max(0.0, X - 100.0) / 14.0
+    dd = math.hypot(max(0.0, X - 114.0), max(0.0, Y - 22.0, -14.0 - Y))
     if X < 92.0 or dd > 6.0:
         return 0.0
     return top * (1.0 - (dd / 6.0) ** 0.7)
@@ -116,7 +116,7 @@ def pick(zu, nz, x, y):
     if z > CR - 0.08 and nz > 0.9:
         return PAVE if 4.0 < X < 34.0 and -16.0 < Y < 8.0 else TOP                    # Crown Square paved
     if X > 99.0 and -14.0 < Y < 22.0 and nz > 0.85 and z > 2.0:
-        return PAVE                                                                   # the Esplanade
+        return TOP                                                                    # the Esplanade
     if nz < 0.62:
         return ROCK
     if z > 1.5:
@@ -191,19 +191,19 @@ for t in (-33.25, -4.75, 23.75):
     cannon(HC[0] + (HR - 3.0) * math.cos(a), HC[1] + (HR - 3.0) * math.sin(a), CR + 9.0, a)
 
 # ------------------------------------------------------------------ the gatehouse and its turrets, onto the Esplanade
-K.box('stone', 88.0, -4.0, 98.0, 14.0, CR - 3.0, CR + 12.0)
-K.band('trim', [(88.0, -4.0), (98.0, -4.0), (98.0, 14.0), (88.0, 14.0)], CR + 11.0, CR + 11.8, 0.5)
-K.merlons([(88.0, -4.0), (98.0, -4.0), (98.0, 14.0), (88.0, 14.0)], CR + 11.8, closed=True, w=1.2, h=1.4, step=2.3, depth=0.9, role='stone')
-K.hip('roof', 89.0, -3.0, 97.0, 13.0, CR + 11.5, 3.4, over=0.0)
+K.box('stone', 88.0, -4.0, 98.0, 14.0, CR - 3.0, CR + 14.0)
+K.band('trim', [(88.0, -4.0), (98.0, -4.0), (98.0, 14.0), (88.0, 14.0)], CR + 13.0, CR + 13.8, 0.5)
+K.merlons([(88.0, -4.0), (98.0, -4.0), (98.0, 14.0), (88.0, 14.0)], CR + 13.8, closed=True, w=1.2, h=1.4, step=2.3, depth=0.9, role='stone')
+K.hip('roof', 89.0, -3.0, 97.0, 13.0, CR + 13.5, 3.4, over=0.0)
 K.portal(98.0, 5.0, CR, 4.2, 6.0, 1.0, 0.0, orders=2, shape='round', frame='trim', inner='dark', door='door')
 for y in (1.5, 8.5):
-    K.window(98.0, y, CR + 8.0, 1.2, 2.0, 1.0, 0.0, frame='trim', glass='glass', depth=0.6)
-K.relief('trim', 98.0, 5.0, 1.0, 0.0, -0.1, 0.45, [(-1.3, CR + 7.8), (1.3, CR + 7.8), (1.3, CR + 10.3), (0.0, CR + 10.9), (-1.3, CR + 10.3)])
+    K.window(98.0, y, CR + 8.6, 1.3, 2.4, 1.0, 0.0, frame='trim', glass='glass', depth=0.6)
+K.relief('trim', 98.0, 5.0, 1.0, 0.0, -0.1, 0.45, [(-1.4, CR + 8.4), (1.4, CR + 8.4), (1.4, CR + 11.3), (0.0, CR + 12.0), (-1.4, CR + 11.3)])
 for k, y in enumerate((-3.6, 13.6)):
     base = PL.p(98.6, y, CR - 3.0)
-    lathe(f'gateTurret{k}', M['sandstoneE'], [(2.3 * S, 0.0), (2.3 * S, 15.0 * S), (2.8 * S, 15.7 * S), (2.8 * S, 16.2 * S), (0.0, 16.2 * S)], base, segs=24)
-    lathe(f'gateTurretCap{k}', M['slateE'], [(3.0 * S, 0.0), (1.2 * S, 3.5 * S), (0.0, 6.4 * S)], PL.p(98.6, y, CR + 13.2), segs=24)
-    for z in (CR + 3.5, CR + 8.0):
+    lathe(f'gateTurret{k}', M['sandstoneE'], [(2.3 * S, 0.0), (2.3 * S, 17.0 * S), (2.8 * S, 17.7 * S), (2.8 * S, 18.2 * S), (0.0, 18.2 * S)], base, segs=24)
+    lathe(f'gateTurretCap{k}', M['slateE'], [(3.0 * S, 0.0), (1.2 * S, 3.5 * S), (0.0, 6.4 * S)], PL.p(98.6, y, CR + 15.2), segs=24)
+    for z in (CR + 4.0, CR + 9.5):
         K.window(98.6 + 2.3 * math.cos(-0.5), y + 2.3 * math.sin(-0.5), z, 0.6, 1.3, math.cos(-0.5), math.sin(-0.5), frame='trim', glass='glass', bars=False, depth=0.5)
 
 
@@ -247,46 +247,50 @@ def building(x0, x1, y0, y1, h, ridge='x', rise=None, wall='stone', crow=True, h
         K.chimney(cx, cy, ze - 0.5, (rise or 4.0) + 2.8, w=1.5, role=wall, cap='trim')
 
 
-building(36.0, 54.0, -24.0, 10.0, 16.0, ridge='y', rise=8.5, floors=4, chim=((40.0, -14.0), (50.0, -2.0)))          # the Royal Palace
-building(4.0, 34.0, -30.0, -18.0, 11.0, ridge='x', floors=1, bay=4.2, faces=('n',), win=(1.9, 5.6), shape='round')   # the Great Hall
-building(4.0, 34.0, 8.0, 20.0, 12.0, ridge='x', wall='dark', floors=1, bay=4.6, win=(1.8, 6.0), shape='round')          # the War Memorial
-building(15.0, 23.0, 19.0, 27.0, 13.0, ridge='y', wall='dark', floors=1, faces=('n',), win=(2.6, 7.2), shape='round')    # its shrine
-building(-10.0, 0.0, -24.0, 4.0, 11.0, ridge='y', crow=False, floors=3, chim=((-5.0, -16.0), (-5.0, -4.0)))          # the Queen Anne Building
-building(-18.0, 2.0, -46.0, -36.0, 11.0, ridge='x', floors=3, chim=((-15.0, -41.0), (-1.0, -41.0)))                    # the Governor's House
-building(-80.0, -22.0, -50.0, -36.0, 20.0, hip=True, rise=5.0, floors=6, bay=3.0, chim=((-66.0, -43.0), (-51.0, -43.0), (-36.0, -43.0)))   # the New Barracks
-building(-64.0, -28.0, 20.0, 30.0, 11.0, ridge='x', crow=False, floors=3, chim=((-55.0, 25.0), (-37.0, 25.0)))       # the Military Hospital
-building(-100.0, -84.0, -8.0, 14.0, 10.0, hip=True, rise=4.5, floors=3, chim=((-92.0, -2.0), (-92.0, 8.0)))           # the Ordnance building
+building(36.0, 54.0, -24.0, 10.0, 18.5, ridge='y', rise=9.5, floors=4, chim=((40.0, -14.0), (50.0, -2.0)))          # the Royal Palace
+building(4.0, 34.0, -30.0, -18.0, 12.5, ridge='x', floors=1, bay=4.2, faces=('n',), win=(1.9, 6.6), shape='round')   # the Great Hall
+building(4.0, 34.0, 8.0, 20.0, 14.0, ridge='x', wall='dark', floors=1, bay=4.6, win=(1.8, 7.2), shape='round')          # the War Memorial
+building(15.0, 23.0, 19.0, 27.0, 15.0, ridge='y', wall='dark', floors=1, faces=('n',), win=(2.6, 8.6), shape='round')    # its shrine
+building(-10.0, 0.0, -24.0, 4.0, 12.5, ridge='y', crow=False, floors=3, chim=((-5.0, -16.0), (-5.0, -4.0)))          # the Queen Anne Building
+building(-16.0, 2.0, -46.0, -36.0, 12.5, ridge='x', floors=3, chim=((-13.0, -41.0), (-1.0, -41.0)))                    # the Governor's House
+building(-64.0, -18.0, -50.0, -36.0, 22.0, hip=True, rise=5.5, floors=6, bay=3.0, chim=((-52.0, -43.0), (-41.0, -43.0), (-30.0, -43.0)))   # the New Barracks
+building(-52.0, -24.0, 20.0, 30.0, 12.5, ridge='x', crow=False, floors=3, chim=((-45.0, 25.0), (-31.0, 25.0)))       # the Military Hospital
+building(-80.0, -67.0, -8.0, 14.0, 11.5, hip=True, rise=4.5, floors=3, chim=((-73.5, -2.0), (-73.5, 8.0)))           # the Ordnance building
 
 # the palace's tower: its corbelled parapet, the lead ogee cap, the flagpole and the saltire
-K.box('stone', 50.0, 4.0, 58.0, 12.0, CR - 1.0, CR + 26.0)
-K.string_course('trim', [(50.0, 4.0), (58.0, 4.0), (58.0, 12.0), (50.0, 12.0)], CR + 16.6, out=0.25, h=0.35)
-K.band('trim', [(50.0, 4.0), (58.0, 4.0), (58.0, 12.0), (50.0, 12.0)], CR + 25.0, CR + 26.0, 0.6)
-for z in (CR + 18.0, CR + 22.0):
+K.box('stone', 50.0, 4.0, 58.0, 12.0, CR - 1.0, CR + 30.0)
+K.string_course('trim', [(50.0, 4.0), (58.0, 4.0), (58.0, 12.0), (50.0, 12.0)], CR + 19.2, out=0.25, h=0.35)
+K.band('trim', [(50.0, 4.0), (58.0, 4.0), (58.0, 12.0), (50.0, 12.0)], CR + 29.0, CR + 30.0, 0.6)
+for z in (CR + 21.0, CR + 25.5):
     K.window(54.0, 12.0, z, 1.1, 2.0, 0.0, 1.0, frame='trim', glass='glass', depth=0.6)
     K.window(58.0, 8.0, z, 1.1, 2.0, 1.0, 0.0, frame='trim', glass='glass', depth=0.6)
 lathe('palaceTowerCap', M['lead'], [(v[0] * S, v[1] * S) for v in ((4.9, 0.0), (4.9, 0.5), (4.3, 1.6), (2.6, 3.6), (1.6, 5.0), (0.7, 6.6), (0.35, 7.4), (0.0, 7.6))],
-      PL.p(54.0, 8.0, CR + 26.0), segs=8)
-cylinder('flagpole', M['white'], 0.14 * S, 9.0 * S, PL.p(54.0, 8.0, CR + 33.4), segs=8)
-K.prism_y('blue', 7.9, 8.1, [(54.15, CR + 39.0), (58.9, CR + 39.0), (58.9, CR + 42.1), (54.15, CR + 42.1)])
-for (xa, za), (xb, zb) in (((54.15, 39.0), (58.9, 42.1)), ((54.15, 42.1), (58.9, 39.0))):        # the saltire's two bars
+      PL.p(54.0, 8.0, CR + 30.0), segs=8)
+cylinder('flagpole', M['white'], 0.14 * S, 9.0 * S, PL.p(54.0, 8.0, CR + 37.4), segs=8)
+K.prism_y('blue', 7.9, 8.1, [(54.15, CR + 43.0), (58.9, CR + 43.0), (58.9, CR + 46.1), (54.15, CR + 46.1)])
+for (xa, za), (xb, zb) in (((54.15, 43.0), (58.9, 46.1)), ((54.15, 46.1), (58.9, 43.0))):        # the saltire's two bars
     K.prism_y('white', 7.85, 8.15, [(xa, CR + za - 0.32), (xb, CR + zb - 0.32), (xb, CR + zb + 0.32), (xa, CR + za + 0.32)])
 
 # St Margaret's Chapel, its apse to the east, and Mons Meg beside it
-building(-24.0, -15.0, 30.0, 35.5, 5.5, ridge='x', crow=False, floors=1, bay=3.0, faces=('n',), win=(0.7, 1.5), shape='round', rise=3.4)
-lathe('chapelApse', M['sandstoneE'], [(2.75 * S, 0.0), (2.75 * S, 6.2 * S), (0.0, 6.2 * S)], PL.p(-15.0, 32.75, CR - 1.0), segs=24)
-lathe('chapelApseRoof', M['slateE'], [(3.1 * S, 0.0), (0.0, 2.8 * S)], PL.p(-15.0, 32.75, CR + 5.0), segs=24)
-cannon(-7.0, 38.6, CR, math.pi / 2 + 0.1, length=5.2, r=0.9)
+building(-20.0, -11.0, 30.0, 35.5, 6.0, ridge='x', crow=False, floors=1, bay=3.0, faces=('n',), win=(0.7, 1.5), shape='round', rise=3.4)
+lathe('chapelApse', M['sandstoneE'], [(2.75 * S, 0.0), (2.75 * S, 6.7 * S), (0.0, 6.7 * S)], PL.p(-11.0, 32.75, CR - 1.0), segs=24)
+lathe('chapelApseRoof', M['slateE'], [(3.1 * S, 0.0), (0.0, 2.8 * S)], PL.p(-11.0, 32.75, CR + 5.5), segs=24)
+cannon(-4.0, 38.6, CR, math.pi / 2 + 0.1, length=5.2, r=0.9)
 
+for y0, y1 in ((-14.0, -12.6), (20.6, 22.0)):                         # the Esplanade's low walls
+    for X0 in range(100, 114, 2):
+        X1 = X0 + 2.0
+        K.solid('dark', [(X0, y0), (X1, y0), (X1, y1), (X0, y1)], esplanade(X0, 4.0) - 2.0, max(esplanade(X0, 4.0), esplanade(X1, 4.0)) + 1.1)
 K.build({'stone': M['sandstoneE'], 'dark': M['sandstoneDark'], 'trim': M['edTrim'], 'roof': M['slateE'], 'glass': M['window'],
          'door': M['door'], 'carriage': M['carriage'], 'blue': M['blue'], 'white': M['white']}, name='edin')
 
 # ------------------------------------------------------------------ a few trees at the rock's foot, and people
-for k, (X, Y, h) in enumerate(((-96.0, 52.0, 11.0), (-62.0, 62.0, 10.0), (88.0, 50.0, 11.0), (116.0, 40.0, 9.0), (-122.0, -30.0, 10.0),
-                               (40.0, -70.0, 11.0), (-40.0, -78.0, 10.0))):
+for k, (X, Y, h) in enumerate(((-60.0, 50.0, 10.0), (-40.0, 57.0, 9.0), (70.0, 50.0, 10.0), (98.0, 34.0, 9.0), (-95.0, -24.0, 10.0),
+                               (40.0, -66.0, 11.0), (-36.0, -72.0, 10.0))):
     x, y = PL.xy(X, Y)
     tree(f'foot{k}', x, y, h=h * S, r=0.45 * h * S, z=G + H(x, y))
 SHIRTS = ('red', 'blue', 'yellow', 'green', 'white')
-for k, (X, Y) in enumerate(((106.0, 2.0), (110.0, 10.0), (114.0, -4.0), (118.0, 14.0), (102.0, 16.0), (14.0, -4.0), (24.0, 2.0), (28.0, -10.0), (-30.0, 0.0))):
+for k, (X, Y) in enumerate(((104.0, 2.0), (107.0, 10.0), (110.0, -4.0), (112.0, 14.0), (102.0, 16.0), (14.0, -4.0), (24.0, 2.0), (28.0, -10.0), (-24.0, 0.0))):
     x, y = PL.xy(X, Y)
     person(f'p{k}', x, y, rng.random() * 6, SHIRTS[k % 5], z=G + H(x, y), scale=PL.people_scale(2.0))
 

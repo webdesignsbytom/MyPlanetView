@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import CountryStamp from '@/components/common/CountryStamp';
 import { LOADING_STAMPS } from '@/components/common/passportStampArt';
+import { PLANE_ICON } from '@/utils/data/svgIcons';
 
 // 19 Dec 2026, the user's wish: "country stamps from the loading map page" on the passport's top
 describe('CountryStamp', () => {
@@ -30,5 +31,31 @@ describe('CountryStamp', () => {
   it('draws nothing for a country with no stamp', () => {
     const { container } = render(<CountryStamp id='stamp-xx' code='XX' />);
     expect(container.innerHTML).toBe('');
+  });
+
+  // 24 Dec 2026, the user's wish: "i like the thicker borders you can make it the standard"
+  it('draws every shape’s two borders a little thicker: the outer 5.5, the inner 2.5', () => {
+    for (const stamp of LOADING_STAMPS) {
+      const { container, unmount } = render(<CountryStamp id={`stamp-${stamp.code}`} code={stamp.code} />);
+      const outer = container.querySelectorAll('[data-stamp-border="outer"]');
+      const inner = container.querySelectorAll('[data-stamp-border="inner"]');
+      expect(outer, stamp.code).toHaveLength(1);
+      expect(inner, stamp.code).toHaveLength(1);
+      expect(outer[0].getAttribute('stroke-width'), stamp.code).toBe('5.5');
+      expect(inner[0].getAttribute('stroke-width'), stamp.code).toBe('2.5');
+      unmount();
+    }
+  });
+
+  // 24 Dec 2026, the user's word: the stamps' little planes "look like sharks not planes"
+  it('draws its little planes as the site’s plane icon', () => {
+    // Paris's hexagon: a plane either side
+    const { container } = render(<CountryStamp id='stamp-fr' code='FR' />);
+    const planes = [...container.querySelectorAll('[data-stamp-plane]')];
+    expect(planes).toHaveLength(2);
+    for (const plane of planes) expect(plane.querySelector('path').getAttribute('d')).toBe(PLANE_ICON.paths[0]);
+    // Turned apart, each about 15 units across round its own place
+    expect(planes[0].getAttribute('transform')).toBe('translate(-78 14) rotate(-30) scale(0.026) translate(-288 -256)');
+    expect(planes[1].getAttribute('transform')).toContain('rotate(30)');
   });
 });

@@ -156,7 +156,7 @@ TIMBER = cavity(material('anTimber', '#7d6f60', 0.85, vary='#716355', vary_scale
 TIN = cavity(material('anTin', '#4b4f54', 0.5, metallic=0.3), 0.02, 0.5)
 SNOW = material('anSnow', '#f3f6f8', 0.55, vary='#e6edf2', vary_scale=8.0, bump=0.15, bump_scale=60.0)
 ICE = material('anIce', '#e4f0f4', 0.3, vary='#d3e6ee', vary_scale=10.0, coat=0.4)
-ROCK = material('anRock', '#77736d', 0.9, vary='#6a665f', vary_scale=20.0, bump=0.4, bump_scale=80.0)
+ROCK = material('anRock', '#6c6862', 0.9, vary='#615d58', vary_scale=20.0, bump=0.4, bump_scale=80.0)
 PBLACK = material('anPenguinBlack', '#22252a', 0.6)
 PWHITE = material('anPenguinWhite', '#f4f4f2', 0.6)
 PORANGE = material('anPenguinOrange', '#e2552a', 0.5)
@@ -168,7 +168,7 @@ WHITEP = cavity(material('anWhitePaint', '#ecebe6', 0.6), 0.02, 0.5)
 ZODIAC = material('anZodiac', '#4a4f55', 0.6)
 
 # ------------------------------------------------------------------ the ground: the island's rocks and the sea
-land = Land(base=lambda x, y: height(*metres(x, y)) * S, grass=('#8a857c', '#7d786f'), earth='#7d786f', cut='#7d786f')
+land = Land(base=lambda x, y: height(*metres(x, y)) * S, grass=('#7f7b75', '#736f69'), earth='#736f69', cut='#736f69')
 land.add(Sea(land))
 land.build(rings=420, segs=1260)
 K = Kit(PL)
@@ -366,11 +366,13 @@ for k, (cx, cy, rr) in enumerate(((6.5, -15.5, 0.9), (7.3, -15.1, 0.6), (5.9, -1
     K.blob('ice', cx, cy, ZW + 0.1, rr, 0.8)
 ZC, ZA = (3.2, -15.4), 1.74                                           # the Zodiac's middle and its heading, its bow on the rocks
 za, zb = math.cos(ZA), math.sin(ZA)
+ZK = 1.3                                                              # drawn this much larger, to read at map size
 loop = [(-1.9, -0.75), (0.6, -0.75), (1.35, -0.55), (1.8, 0.0), (1.35, 0.55), (0.6, 0.75), (-1.9, 0.75)]
-tube('anZodiacTube', ZODIAC, [PL.p(ZC[0] + za * u - zb * v, ZC[1] + zb * u + za * v, ZW + 0.3) for u, v in loop], 0.28 * S)
-K.solid('zodiac', [(ZC[0] + za * u - zb * v, ZC[1] + zb * u + za * v) for u, v in ((-1.9, -0.55), (1.2, -0.45), (1.5, 0.0), (1.2, 0.45), (-1.9, 0.55))],
-        ZW - 0.05, ZW + 0.12)
-K.turned_box('black', ZC[0] - za * 2.05, ZC[1] - zb * 2.05, 0.4, 0.35, ZW + 0.2, ZW + 0.95, ZA)
+tube('anZodiacTube', ZODIAC, [PL.p(ZC[0] + ZK * (za * u - zb * v), ZC[1] + ZK * (zb * u + za * v), ZW + 0.38) for u, v in loop], 0.36 * S)
+K.solid('zodiac', [(ZC[0] + ZK * (za * u - zb * v), ZC[1] + ZK * (zb * u + za * v)) for u, v in ((-1.9, -0.55), (1.2, -0.45), (1.5, 0.0), (1.2, 0.45), (-1.9, 0.55))],
+        ZW - 0.05, ZW + 0.16)
+K.turned_box('black', ZC[0] - za * 2.05 * ZK, ZC[1] - zb * 2.05 * ZK, 0.3, 0.28, ZW + 0.1, ZW + 1.2, ZA)          # the motor's leg
+K.turned_box('black', ZC[0] - za * 2.1 * ZK, ZC[1] - zb * 2.1 * ZK, 0.75, 0.55, ZW + 1.05, ZW + 1.75, ZA)         # its cowling
 
 # ------------------------------------------------------------------ snow lying in soft drifts on the rocks, rounded at its edges
 BUSY = [(HX0 - 1.5, HY0 - 3.5, LX1 + 1.2, HY1 + 1.2), (NC[0] - 3.8, NC[1] - 3.2, NC[0] + 3.4, NC[1] + 3.2), (FX_ - 1.2, FY_ - 1.2, FX_ + 1.2, FY_ + 1.2)]

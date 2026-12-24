@@ -41,13 +41,14 @@ def nm(prefix):
 GY0, GY1 = -13.3, -10.5                              # the gates' front and back faces, in their frame
 GW = 9.0                                             # half the gates' width
 ZS, ZM, ZA = 7.0, 10.2, 12.6                         # the side sections' cornice, the middle's, the attic's top
-GATE_AT = (0.0, 3.9)                                 # the gates' move into place
+GK = 1.15                                            # the gates drawn a little larger than the life, to lead
+GATE_AT = (0.0, -8.0 + 11.9 * GK)                    # the gates' move into place: their middle to (0, -8)
 CY = 3.5                                             # the church's front, in its frame
 CH = (-10.0, CY, 10.0, 17.5)                         # the church and its aisles, in its frame
 TOWER = (10.0, CY, 15.0, CY + 5.0)
 CK = 0.85                                            # the church drawn a little smaller, so the gates lead
 CHURCH_AT = (-9.0, 3.0 - CY * CK)                    # the church's move: its front's middle to (-9, 3)
-G_RECT = (-GW + GATE_AT[0], GY0 + GATE_AT[1], GW + GATE_AT[0], GY1 + GATE_AT[1])
+G_RECT = (-GW * GK, -8.0 - 1.4 * GK, GW * GK, -8.0 + 1.4 * GK)
 C_RECT = (CHURCH_AT[0] - 10.0 * CK, 3.0, CHURCH_AT[0] + 10.0 * CK, CHURCH_AT[1] + (CH[3] + 0.5) * CK)
 T_RECT = (CHURCH_AT[0] + 10.0 * CK, 3.0, CHURCH_AT[0] + 15.0 * CK, 3.0 + 5.0 * CK)
 R_SQ = 21.5                                          # the square's radius about the tile's centre
@@ -235,7 +236,7 @@ K.box('basalt', -0.28, gm - 0.05, 0.28, gm + 0.05, ZA + 2.55, ZA + 2.67)
 
 
 K.build(MATS, 'azGate')
-place(set(bpy.data.objects) - BEFORE, 0.0, *GATE_AT)
+place(set(bpy.data.objects) - BEFORE, 0.0, *GATE_AT, k=GK)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 
@@ -378,7 +379,7 @@ K = Kit(PL)
 
 # ------------------------------------------------------------------ the calçada: every sett a block, black and white in waves
 GX = GATE_AT[0]
-ARCHES = ((GX, 4.4), (GX - 6.25, 2.6), (GX + 6.25, 2.6))
+ARCHES = ((GX, 4.4 * GK), (GX - 6.25 * GK, 2.6 * GK), (GX + 6.25 * GK, 2.6 * GK))
 
 
 def black(x, y):
@@ -431,7 +432,7 @@ def bench(x, y, a):
         K.turned_box('iron', x + c * u, y + s_ * u, 0.08, 0.55, 0.0, 0.45, a)
 
 
-for x, y in ((-10.6, -10.4), (10.6, -10.4), (5.0, 2.5), (-15.0, -2.0), (14.5, 1.5)):
+for x, y in ((-12.0, -10.6), (12.0, -10.6), (5.0, 2.5), (-15.0, -2.0), (14.5, 1.5)):
     lamp(x, y)
 for x, y, a in ((12.5, -4.5, math.pi / 2), (6.0, 8.5, math.pi), (-6.0, -16.5, 0.0)):
     bench(x, y, a)
@@ -477,7 +478,7 @@ def behind(x, y):
 wood(land, behind, kind='mixed', size=0.06, density=1.0, cap=34, seed=19, edge=0.3, gaps=0.3, avoid=avoid)
 grass_drifts(land, None, size=0.02, density=1.0, cap=260, seed=29, colours=('#62833d', '#71904a', '#5a7a38'), avoid=avoid)
 
-SPOTS = [(0.5, -10.0), (-1.0, -9.3), (-2.5, -13.5), (2.5, -15.0), (-7.5, -11.2), (7.5, -11.6), (-9.0, 0.8), (-7.8, 0.2), (4.0, -2.0),
+SPOTS = [(0.5, -10.4), (-1.0, -9.8), (-2.5, -13.8), (2.5, -15.0), (-8.3, -11.6), (8.3, -12.0), (-9.0, 0.8), (-7.8, 0.2), (4.0, -2.0),
          (9.0, 3.0), (-14.0, -4.0), (-4.0, -18.0), (12.0, 7.5), (15.0, -6.0), (-1.5, -4.5), (6.0, -18.5)]
 K.people(SPOTS, PL.people_scale(1.5), seed=1783)
 

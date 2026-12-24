@@ -3,7 +3,9 @@
 //
 // The little 3D landmark models the country maps draw (CountryMapView's LandmarkModels): each
 // stands with its grass tile's middle (`anchor`, fractions of the picture from its top left)
-// on `latitude`/`longitude`, on the country maps in `maps`. `aspect` is width over height,
+// on `latitude`/`longitude`, on the country maps in `maps`; `places` (only written when
+// there are some) names the places it stands for beyond those maps' countries: a region (Bali),
+// a pole, or a country with no map of its own, for their celebrations (celebrationModels.js). `aspect` is width over height,
 // `size` its height against Big Ben's (every model at one scale), `images` the picture by
 // its height in pixels. `landmark` is the Wikidata item of the
 // landmark it belongs to. `onMap: false` (only written then) marks a model the maps don't draw:
@@ -540,6 +542,7 @@ export const LANDMARK_MODELS = [
     latitude: 38.65528,
     longitude: -27.22111,
     maps: ['PT'],
+    places: ['XZ'],
     landmark: 'Q2945656',
     aspect: 1.9937,
     size: 0.547,
@@ -1046,6 +1049,7 @@ export const LANDMARK_MODELS = [
     latitude: -8.25917,
     longitude: 115.40278,
     maps: ['ID'],
+    places: ['XB'],
     landmark: 'Q17134727',
     aspect: 1.5271,
     size: 0.715,
@@ -5119,6 +5123,7 @@ export const LANDMARK_MODELS = [
     latitude: -0.63,
     longitude: -90.36,
     maps: ['EC'],
+    places: ['XA'],
     landmark: 'Q38095',
     aspect: 2.0653,
     size: 0.529,
@@ -6157,12 +6162,30 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'hawaii',
+    hq: true,
+    name: 'ʻIolani Palace',
+    latitude: 21.3069,
+    longitude: -157.859,
+    maps: ['US'],
+    places: ['XH'],
+    landmark: null,
+    aspect: 1.7535,
+    size: 0.622,
+    anchor: [0.5, 0.4956],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hawaii-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hawaii-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'hawaii-volcanoes',
     hq: true,
     name: 'Kīlauea',
     latitude: 19.40083,
     longitude: -155.12361,
     maps: ['US'],
+    places: ['XH'],
     landmark: 'Q205952',
     aspect: 1.4051,
     size: 0.777,
@@ -6351,6 +6374,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'historic-centre-of-diamantina',
+    hq: true,
+    name: 'Historic Centre of Diamantina',
+    latitude: -18.23333,
+    longitude: -43.6,
+    maps: ['BR'],
+    landmark: 'Q8343760',
+    aspect: 1.5054,
+    size: 0.725,
+    anchor: [0.5, 0.5672],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/historic-centre-of-diamantina-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/historic-centre-of-diamantina-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'historic-centre-of-guimaraes',
     hq: true,
     name: 'Historic Centre of Guimarães (Castle)',
@@ -6412,6 +6451,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/historic-centre-of-zacatecas-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/historic-centre-of-zacatecas-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'historic-city-of-ahmedabad',
+    hq: true,
+    name: 'Historic City of Ahmedabad',
+    latitude: 23.0256,
+    longitude: 72.5875,
+    maps: ['IN'],
+    landmark: 'Q5472448',
+    aspect: 1.9477,
+    size: 0.56,
+    anchor: [0.5, 0.4395],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/historic-city-of-ahmedabad-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/historic-city-of-ahmedabad-320.webp', import.meta.url).href,
     },
   },
   {
@@ -10393,6 +10448,23 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'new-caledonia',
+    hq: true,
+    name: 'Tjibaou Cultural Centre',
+    latitude: -22.256,
+    longitude: 166.4775,
+    maps: ['FR'],
+    places: ['NC'],
+    landmark: null,
+    aspect: 1.9299,
+    size: 0.566,
+    anchor: [0.5, 0.4442],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/new-caledonia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/new-caledonia-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'new-lanark',
     hq: true,
     name: 'New Lanark',
@@ -10503,6 +10575,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/nord-pas-de-calais-mining-basin-lewarde-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/nord-pas-de-calais-mining-basin-lewarde-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'north-pole',
+    hq: true,
+    name: 'North Pole',
+    latitude: 90,
+    longitude: 0,
+    maps: ['XN'],
+    landmark: null,
+    aspect: 1.2092,
+    size: 0.903,
+    anchor: [0.5, 0.6521],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/north-pole-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/north-pole-320.webp', import.meta.url).href,
     },
   },
   {
@@ -11422,6 +11510,7 @@ export const LANDMARK_MODELS = [
     latitude: 38.51333,
     longitude: -28.54111,
     maps: ['PT'],
+    places: ['XZ'],
     landmark: 'Q2448665',
     aspect: 1.9937,
     size: 0.547,
@@ -11745,6 +11834,7 @@ export const LANDMARK_MODELS = [
     latitude: -43.15639,
     longitude: 147.84722,
     maps: ['AU'],
+    places: ['XT'],
     landmark: 'Q999109',
     aspect: 1.6127,
     size: 0.677,
@@ -12360,9 +12450,9 @@ export const LANDMARK_MODELS = [
     longitude: 24.10685,
     maps: ['LV'],
     landmark: 'Q1026415',
-    aspect: 1.251,
-    size: 0.872,
-    anchor: [0.5, 0.6398],
+    aspect: 1.0881,
+    size: 1.005,
+    anchor: [0.5, 0.6873],
     images: {
       160: new URL('../../assets/map/landmarkModels/riga-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/riga-320.webp', import.meta.url).href,
@@ -12609,6 +12699,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/royal-saltworks-of-arc-et-senans-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/royal-saltworks-of-arc-et-senans-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'royal-tombs-of-joseon',
+    hq: true,
+    name: 'Royal Tombs of Joseon',
+    latitude: 37.50889,
+    longitude: 127.04917,
+    maps: ['KR'],
+    landmark: 'Q625330',
+    aspect: 1.9328,
+    size: 0.565,
+    anchor: [0.5, 0.4444],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/royal-tombs-of-joseon-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/royal-tombs-of-joseon-320.webp', import.meta.url).href,
     },
   },
   {

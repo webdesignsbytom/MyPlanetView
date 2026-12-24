@@ -252,6 +252,11 @@ const OVERRIDES = Object.freeze({
   'lower-german-limes': 'ancient-ruins',
   'mozu-furuichi-kofun-group': 'monument',
   ivrea: 'industry',
+  'north-pole': 'glacier',
+  'magnetic-north-pole': 'glacier',
+  'south-pole': 'glacier',
+  'royal-tombs-of-joseon': 'monument',
+  'wassu-stone-circles': 'ancient-ruins',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

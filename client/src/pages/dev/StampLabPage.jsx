@@ -130,7 +130,6 @@ const SECTIONS = [
   { id: 'gold-postmarks', name: 'Gold postmarks' },
   { id: 'rubber-stamps', name: 'Round rubber stamps' },
   { id: 'country-stamps', name: 'Country stamps' },
-  { id: 'country-stamps-thick', name: 'Country stamps, thicker borders' },
   { id: 'passport-stamps', name: 'Passport stamps' },
   { id: 'airport-stamps', name: 'Airport stamps' },
   { id: 'site-stamps', name: 'Site and notice stamps' },
@@ -251,16 +250,11 @@ const ONE_OF_EACH = {
 // and all but vanishes on the cream paper: its tile is navy
 const inkGround = (stamp) => (stamp.loadingInk === 'cream' ? 'navy' : 'page');
 
-// The groups the one-of-each rows take a stamp from (not the trials); the worn row leaves out the
+// The groups the one-of-each rows take a stamp from; the worn row leaves out the
 // kinds that are always printed perfect, the gold postmarks and the round rubber stamps (24 Dec
 // 2026, the user's word: "they can always be perfect this type of stamp")
 const SAMPLED_SECTIONS = SECTIONS.filter((section) => ONE_OF_EACH[section.id]);
 const WORN_SECTIONS = SAMPLED_SECTIONS.filter((section) => !ONE_OF_EACH[section.id].alwaysPerfect);
-
-// The country stamps' two borders drawn thicker, a trial (24 Dec 2026, the user's wish: "can i see
-// the country/city stamps with both borders a little thicker"): the outer line 4 -> 5.5 and the
-// inner one 1.5 -> 2.5 (passportStampArt.jsx marks them data-stamp-border)
-const THICK_BORDERS = '[&_[data-stamp-border=outer]]:[stroke-width:5.5px] [&_[data-stamp-border=inner]]:[stroke-width:2.5px]';
 
 /**
  * Dev server only (22 Dec 2026, the user's wish: "a dev page with all the stamps we have anywhere
@@ -405,23 +399,6 @@ function StampLabPage() {
             {cityStampsFor('AO').map((stamp, i) => (
               <StampTile key={stamp.place} name={`City stamp · ${stamp.place}`} where='A country guide’s top (two cities of its country)'>
                 <CountryStamp id={`lab-city-${i}`} stamp={stamp} ink={i ? 'orange' : 'deep'} className='block h-auto w-full' />
-              </StampTile>
-            ))}
-          </Section>
-
-          <Section
-            id='country-stamps-thick'
-            title='Country stamps, thicker borders'
-            note='A trial: the same stamps with both borders a little thicker, the outer line 4 to 5.5 and the inner one 1.5 to 2.5. Not on the site yet.'
-          >
-            {LOADING_STAMPS.map((stamp) => (
-              <StampTile key={stamp.code} name={countryName(stamp.code) || stamp.code} where={`${stamp.code} · ${stamp.loadingInk} ink`} ground={inkGround(stamp)} drawing={THICK_BORDERS}>
-                <CountryStamp id={`lab-thick-${stamp.code}`} code={stamp.code} className='block h-auto w-full' data-stamp-thick='' />
-              </StampTile>
-            ))}
-            {cityStampsFor('AO').map((stamp, i) => (
-              <StampTile key={stamp.place} name={`City stamp · ${stamp.place}`} where='A country guide’s top (two cities of its country)' drawing={THICK_BORDERS}>
-                <CountryStamp id={`lab-thick-city-${i}`} stamp={stamp} ink={i ? 'orange' : 'deep'} className='block h-auto w-full' data-stamp-thick='' />
               </StampTile>
             ))}
           </Section>

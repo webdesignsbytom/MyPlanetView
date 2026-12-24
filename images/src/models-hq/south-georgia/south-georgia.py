@@ -63,7 +63,7 @@ def sst(a, b, t):
 PL = HPlan(0.036)
 S = PL.S
 K = Kit(PL)
-CX, CY, CA = -5.0, -3.0, math.radians(-30.0)              # the church: its tower's front middle and its turn
+CX, CY, CA = -7.0, -4.0, math.radians(-30.0)              # the church: its tower's front middle and its turn
 TANKS = ((13.0, 6.5, 3.0, 5.6), (20.5, 2.0, 3.4, 6.2), (27.0, 9.0, 3.0, 5.2))     # the oil tanks: x, y, radius, height
 SHED = (30.0, -7.0, math.radians(12.0), 12.0, 6.0)                                 # the shed: x, y, turn, length, depth
 SHIP = (16.0, -16.0, math.radians(168.0), math.radians(-9.0), -1.4)                # the Petrel: x, y, heading, heel, keel
@@ -138,7 +138,7 @@ def gravel(X, Y):
 
 
 land = Land(base=base, grass=('#7d8a4a', '#87935a'), earth='#6e7650', cut='#7a8250')
-for (mx, my), rad, ht, sd in (((-0.45, 0.9), 0.37, 0.7, 5), ((0.55, 0.85), 0.36, 0.6, 13), ((0.05, 1.12), 0.25, 0.5, 9)):
+for (mx, my), rad, ht, sd in (((-0.45, 0.9), 0.37, 0.7, 5), ((0.62, 0.8), 0.36, 0.6, 13), ((0.05, 1.12), 0.25, 0.5, 9)):
     mountain(land, (mx, my), radius=rad, height=ht, seed=sd, snowline=0.12)
 SEA, SHINGLE = land.mat(cove('sgCove')), land.mat(material('sgShingle', '#7e7b74', 0.9, vary='#6f6c66', vary_scale=60, bump=0.5, bump_scale=500))
 
@@ -350,10 +350,8 @@ def tiled(cx, cy, z0, prof, sides, tile, pattern, roll):
 
 
 # ------------------------------------------------------------------ the church, in its own frame: x across, y from the tower's front back to the chancel
-PL.set(CX, CY, CA)
-FL = max(gz(*PL.world(x, y)) for x in (-NW, 0.0, NW) for y in (P0 - 1.0, N0, 10.0, C1)) + 0.45
+FL = PADZ + 0.45
 PL.set(CX, CY, CA, FL)
-print('FLOORDIAG', FL, [round(gz(*PL.world(x, y)), 2) for x in (-NW, 0.0, NW) for y in (P0 - 1.6, P0 - 1.0, N0, 10.0, C1)])
 for x0, y0, x1, y1 in ((-NW, N0, NW, N1), (-TW, 0.0, TW, T1), (-CW, N1, CW, C1), (-PW, P0, PW, 0.0)):
     K.box('footing', x0 - 0.15, y0 - 0.15, x1 + 0.15, y1 + 0.15, -3.0, 0.02)
 K.box('board', -NW, N0, NW, N1, 0.0, EAVE)

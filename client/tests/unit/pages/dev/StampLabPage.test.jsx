@@ -27,10 +27,7 @@ describe('StampLabPage (dev server only)', () => {
     renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
     const first = document.querySelector('[data-stamp-section]');
     expect(first.dataset.stampSection).toBe('one-of-each');
-    // Every group but the trial of thicker borders
-    const groupNames = [...document.querySelectorAll('nav[aria-label="Kinds of stamp"] button')]
-      .map((button) => button.textContent)
-      .filter((name) => name !== 'Country stamps, thicker borders');
+    const groupNames = [...document.querySelectorAll('nav[aria-label="Kinds of stamp"] button')].map((button) => button.textContent);
     const names = [...tiles('one-of-each')].map((tile) => tile.querySelector('figcaption strong').textContent);
     expect(names).toEqual(groupNames);
     // Each tile draws a stamp and says which one
@@ -65,21 +62,6 @@ describe('StampLabPage (dev server only)', () => {
     expect(section('one-of-each').querySelector('[data-stamp-worn]')).toBeNull();
   });
 
-  // 24 Dec 2026, the user's wish: "can i see the country/city stamps with both borders a little thicker"
-  it('draws the country stamps again with both borders thicker, the clean ones as they were', () => {
-    renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
-    expect(tiles('country-stamps-thick')).toHaveLength(tiles('country-stamps').length);
-    for (const tile of tiles('country-stamps-thick')) {
-      const drawing = tile.querySelector('figure > div > div');
-      expect(drawing.className).toContain('[&_[data-stamp-border=outer]]:[stroke-width:5.5px]');
-      expect(drawing.className).toContain('[&_[data-stamp-border=inner]]:[stroke-width:2.5px]');
-      // Each shape marks its two borders
-      expect(tile.querySelectorAll('[data-stamp-border="outer"]'), tile.dataset.stampTile).toHaveLength(1);
-      expect(tile.querySelectorAll('[data-stamp-border="inner"]'), tile.dataset.stampTile).toHaveLength(1);
-    }
-    for (const tile of tiles('country-stamps')) expect(tile.querySelector('figure > div > div').className).not.toContain('stroke-width');
-  });
-
   it('groups the stamps by kind, each named with where it is used, with a button to each group', () => {
     renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
     const groups = [...document.querySelectorAll('[data-stamp-section]')]
@@ -90,7 +72,6 @@ describe('StampLabPage (dev server only)', () => {
       'gold-postmarks',
       'rubber-stamps',
       'country-stamps',
-      'country-stamps-thick',
       'passport-stamps',
       'airport-stamps',
       'site-stamps',
