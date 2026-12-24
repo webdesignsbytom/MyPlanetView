@@ -5,8 +5,8 @@
 # bottom. Visitors stand waist-deep on the bar while southern stingrays glide round their legs, grey-brown
 # diamonds with whip tails, one held up at the surface; their shadows fall on the sand. Two boats lie at
 # anchor off the bar, bows into the trade wind: a white dive boat with a blue canopy and outboards, and a
-# white sailing catamaran with its mainsail up. The water's surface is gently rippled, and at the tile's
-# edge it shows in section above the sand and limestone.
+# white sailing catamaran with its mainsail up. The water's surface is gently rippled, level with the turf's
+# top at the tile's edge, where the sea wraps over the rim, matte, down to the wooden base.
 # Run: blender -b --factory-startup -P stingray-city.py -- stingray-city-1024.png 1024 stingray-city.blend [samples]
 import os, sys, random
 sys.dont_write_bytecode = True
@@ -19,8 +19,8 @@ setup(base=False)
 rng = random.Random(1986)
 PL = Plan(0.07, origin=(0.0, 0.0))
 S = PL.S
-ZW = 3.2                                                               # the water's level above the base
-R_EDGE = 1.495                                                         # the water's section at the tile's edge (units)
+ZW = 0.0                                                               # the water's level: the turf's top, so the sea meets the rim at the wood's height
+R_EDGE = 1.49                                                          # the water's surface out to the turf's edge ring (units)
 
 
 def smooth(t):
@@ -162,54 +162,10 @@ def clear_water(name, tint, haze, opacity):
     return mat
 
 
-def water_cut(name, top_colour, bottom_colour, deep, low):
-    """The water in section at the tile's edge, as in a museum model: glossy, pale turquoise under the
-    surface darkening to blue at the bottom, faintly mottled."""
-    mat = material(name, top_colour, 0.5, vary=top_colour, vary_scale=0.5 / S)
-    n, l = mat.node_tree.nodes, mat.node_tree.links
-    coord = [x for x in n if x.bl_idname == 'ShaderNodeTexCoord'][0]
-    bsdf = n['Principled BSDF']
-    sep = n.new('ShaderNodeSeparateXYZ')
-    l.new(coord.outputs['Object'], sep.inputs['Vector'])
-    span = n.new('ShaderNodeMapRange')
-    span.inputs['From Min'].default_value = G + low * S
-    span.inputs['From Max'].default_value = G + ZW * S
-    l.new(sep.outputs['Z'], span.inputs['Value'])
-    ramp = n.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].color = lin(bottom_colour)
-    ramp.color_ramp.elements[1].color = lin(top_colour)
-    l.new(span.outputs['Result'], ramp.inputs['Fac'])
-    mx = n.new('ShaderNodeMix')
-    mx.data_type = 'RGBA'
-    mx.blend_type = 'MULTIPLY'
-    mx.inputs['Factor'].default_value = 1.0
-    l.new(ramp.outputs['Color'], mx.inputs['A'])
-    l.new(bsdf.inputs['Base Color'].links[0].from_socket, mx.inputs['B'])
-    l.new(mx.outputs['Result'], bsdf.inputs['Base Color'])
-    geo = n.new('ShaderNodeNewGeometry')                               # from within the water, the deep sea going on beyond the edge
-    beyond = n.new('ShaderNodeBsdfDiffuse')
-    beyond.inputs['Color'].default_value = lin(deep)
-    face = n.new('ShaderNodeMixShader')
-    l.new(geo.outputs['Backfacing'], face.inputs[0])
-    l.new(bsdf.outputs[0], face.inputs[1])
-    l.new(beyond.outputs[0], face.inputs[2])
-    path = n.new('ShaderNodeLightPath')                                # and no shadow cast on the bottom
-    through = n.new('ShaderNodeBsdfTransparent')
-    top = n.new('ShaderNodeMixShader')
-    l.new(path.outputs['Is Shadow Ray'], top.inputs[0])
-    l.new(face.outputs[0], top.inputs[1])
-    l.new(through.outputs[0], top.inputs[2])
-    l.new(top.outputs[0], n['Material Output'].inputs['Surface'])
-    return mat
-
-
-M['srBed'] = seabed('srBed', [(0.0, '#eef2df'), (0.6, '#d9f1e2'), (0.95, '#bfeadf'), (1.4, '#8fdcd4'), (2.0, '#4fc1cb'), (2.7, '#2ea1c4'),
-                              (3.4, '#1f80b3')], 3.4)
+M['srBed'] = seabed('srBed', [(0.0, '#eef2df'), (0.6, '#d9f1e2'), (0.95, '#bfeadf'), (1.0, '#8fdcd4'), (1.04, '#4fc1cb'), (1.08, '#2ea1c4'),
+                              (1.13, '#1f80b3')], 1.13)
 M['srWater'] = clear_water('srWater', '#e8fbf6', '#47c4c6', 0.08)
-M['srWaterCut'] = water_cut('srWaterCut', '#56c6c9', '#1f7fae', '#2a98bf', 0.0)
-M['srSandCut'] = material('srSandCut', '#e6d9bb', 0.95, vary='#d8c9a6', vary_scale=0.4 / S, bump=0.4, bump_scale=1.0 / (0.06 * S))
-M['srLime'] = cavity(material('srLime', '#cbbd9c', 0.9, vary='#b9aa88', vary_scale=0.5 / S, bump=0.6, bump_scale=1.0 / (0.1 * S)), 0.04, 0.75)
-M['srLime2'] = cavity(material('srLime2', '#b8a988', 0.9, vary='#a99a79', vary_scale=0.5 / S, bump=0.6, bump_scale=1.0 / (0.1 * S)), 0.04, 0.75)
+M['srWaterSide'] = material('srWaterSide', '#2f95bf', 0.9, vary='#2b8ab3', vary_scale=0.5 / S)   # the sea over the rim and down the side: matte
 M['srRayTop'] = material('srRayTop', '#5f5849', 0.55, vary='#524b3e', vary_scale=1.0 / (0.25 * S), bump=0.2, bump_scale=1.0 / (0.05 * S), coat=0.3)
 M['srRayBelly'] = material('srRayBelly', '#e9e6dc', 0.5)
 M['srEye'] = material('srEye', '#24211c', 0.3, coat=0.5)
@@ -251,10 +207,10 @@ def bed(x, y):
     waves, the deep floor undulating; rippled all over by the current."""
     f = depth_out(x, y)
     crest = ZW - 0.95 + 0.17 * (1.0 - smooth(bar_q(x, y) / 0.9))
-    deep = 0.3 + 0.3 * nz(x * 0.09, y * 0.09, 2.0) + 0.12 * nz(x * 0.3, y * 0.3, 2.5)
+    deep = ZW - 1.08 + 0.04 * nz(x * 0.09, y * 0.09, 2.0) + 0.015 * nz(x * 0.3, y * 0.3, 2.5)   # kept above the wood: the turf is 1.2 m deep here
     rip = 0.045 * math.sin(2 * math.pi * (x + 0.9 * nz(x * 0.25, y * 0.25, 3.0)) / 0.95)
-    dunes = 0.16 * math.sin(2 * math.pi * (0.9 * x + 0.35 * y + 2.5 * nz(x * 0.06, y * 0.06, 4.0)) / 3.6)
-    return lerp(crest, deep, f) + rip * (1.0 - 0.4 * f) + dunes * 4.0 * f * (1.0 - f)
+    dunes = 0.04 * math.sin(2 * math.pi * (0.9 * x + 0.35 * y + 2.5 * nz(x * 0.06, y * 0.06, 4.0)) / 3.6)
+    return lerp(crest, deep, f) + rip * (1.0 - 0.8 * f) + dunes * 4.0 * f * (1.0 - f)
 
 
 def surf(x, y):
@@ -263,23 +219,11 @@ def surf(x, y):
     return ZW + calm * (0.045 * math.sin(0.95 * x + 0.35 * y + 0.3) + 0.03 * math.sin(-0.4 * x + 1.3 * y + 1.7) + 0.025 * nz(x * 0.45, y * 0.45, 8.0))
 
 
-def rim_side(z, x, y):
-    """The tile's side under the water: sand, then beds of coral limestone."""
-    zm = z / S
-    top = bed(x / S, y / S)
-    if top - zm < 0.14:                                                # the rounded lip, under the water's section: the bottom's own colour
-        return 0
-    if top - zm < 0.5 + 0.15 * nz(x / S * 0.3, y / S * 0.3, 5.0):
-        return 1
-    return 2 if math.floor((zm + 0.25 * nz(x / S * 0.2, y / S * 0.2, 6.0)) / 0.45) % 2 == 0 else 3
-
-
-ground_tile(lambda x, y: bed(x / S, y / S) * S, [M['srBed'], M['srSandCut'], M['srLime'], M['srLime2']], lambda z, n, x, y: 0,
-            rings=380, segs=1200, side=rim_side, side_rows=14)
+ground_tile(lambda x, y: bed(x / S, y / S) * S, [M['srBed'], M['srWaterSide']], lambda z, n, x, y: 0, rings=380, segs=1200, side_as={0: 1})
 K = Kit(PL)
 
 
-# ------------------------------------------------------------------ the water: the rippled surface, and its section at the edge
+# ------------------------------------------------------------------ the water: the rippled surface, and its rounded edge and side, matte, as the turf's
 def water():
     NR, NS = 110, 640
     Rm = R_EDGE / S
@@ -295,15 +239,19 @@ def water():
     for a, b in zip(rings, rings[1:]):
         for k in range(NS):
             bm.faces.new((a[k], b[k], b[(k + 1) % NS], a[(k + 1) % NS]))
-    foot = [bm.verts.new(PL.p(Rm * math.cos(2 * math.pi * k / NS), Rm * math.sin(2 * math.pi * k / NS),
-                              bed(Rm * math.cos(2 * math.pi * k / NS), Rm * math.sin(2 * math.pi * k / NS)) - 0.3)) for k in range(NS)]
     edge = rings[-1]
-    for k in range(NS):
-        f = bm.faces.new((edge[k], foot[k], foot[(k + 1) % NS], edge[(k + 1) % NS]))
-        f.material_index = 1
-    for k in range(NS):                                                # a crisp square corner where the surface meets the section
+    lip = []
+    for r, dz in ((PLINTH_R - 0.003, -0.004), (PLINTH_R, -0.011)):      # the turf's rounded edge, then straight down its side to meet the ground's
+        lip.append([bm.verts.new((r * math.cos(2 * math.pi * k / NS), r * math.sin(2 * math.pi * k / NS), G + ZW * S + dz)) for k in range(NS)])
+    lip.append([bm.verts.new((PLINTH_R * math.cos(2 * math.pi * k / NS), PLINTH_R * math.sin(2 * math.pi * k / NS),
+                              G + bed(Rm * math.cos(2 * math.pi * k / NS), Rm * math.sin(2 * math.pi * k / NS)) * S - 0.011)) for k in range(NS)])
+    for a, c in zip([edge] + lip, lip):
+        for k in range(NS):
+            f = bm.faces.new((a[k], c[k], c[(k + 1) % NS], a[(k + 1) % NS]))
+            f.material_index = 1
+    for k in range(NS):                                                # a crisp line where the clear surface meets the matte edge
         bm.edges.get((edge[k], edge[(k + 1) % NS])).smooth = False
-    multi('sea', bm, [M['srWater'], M['srWaterCut']], smooth=True)
+    multi('sea', bm, [M['srWater'], M['srWaterSide']], smooth=True)
 
 
 water()
@@ -316,8 +264,8 @@ for _ in range(4000):
     if len(CORALS) >= 10:
         break
     x, y = rng.uniform(-21.0, 21.0), rng.uniform(-21.0, 21.0)
-    r = rng.uniform(0.6, 1.3)
-    if PL.r(x, y) + 1.3 * r > PL.reach - 0.3 or ZW - bed(x, y) < 2.2 or any(math.hypot(x - cx, y - cy) < r + cr + 2.5 for cx, cy, cr in CORALS):
+    r = rng.uniform(0.55, 1.05)
+    if PL.r(x, y) + 1.3 * r > PL.reach - 0.3 or ZW - bed(x, y) < 1.02 or any(math.hypot(x - cx, y - cy) < r + cr + 2.5 for cx, cy, cr in CORALS):
         continue
     CORALS.append((x, y, r))
     z0 = bed(x, y)
@@ -331,13 +279,13 @@ for _ in range(4000):
         fx, fy = x + 1.1 * r * math.cos(a), y + 1.1 * r * math.sin(a)
         for k in range(rng.randint(6, 10)):
             ox, oy = fx + rng.uniform(-0.35, 0.35), fy + rng.uniform(-0.35, 0.35)
-            h = rng.uniform(0.35, 0.75)
+            h = rng.uniform(0.3, 0.6)
             tube(f'finger{len(CORALS)}_{k}', M['srFinger'], [PL.p(ox, oy, bed(ox, oy) - 0.05), PL.p(ox + rng.uniform(-0.08, 0.08), oy + rng.uniform(-0.08, 0.08), bed(ox, oy) + h)],
                  0.055 * S).data.use_fill_caps = True
     if rng.random() < 0.5:                                             # a sea fan, flat across the current
         a = rng.uniform(-0.4, 0.4)
         fx, fy = x - 1.0 * r * math.sin(a), y + 1.0 * r * math.cos(a)
-        FANS.append((fx, fy, a, rng.uniform(0.6, 0.95)))
+        FANS.append((fx, fy, a, rng.uniform(0.5, 0.75)))
 blob_cloud('brainCoral', M['srBrain'], BRAIN, subdivisions=3)
 for k, (fx, fy, a, h) in enumerate(FANS):
     bm = bmesh.new()

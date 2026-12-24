@@ -67,7 +67,9 @@ export const homeIntroduction = {
 export const homeFeatures = [
   {
     id: 'album',
-    postmark: { top: 'PHOTO', bottom: 'ALBUM', middle: 'globe', ink: 'red' },
+    // Its own place, further right and up, off the album's buttons (24 Dec 2026, the user's wish:
+    // "right and up a bit"; the other rows keep theirs)
+    postmark: { top: 'PHOTO', bottom: 'ALBUM', middle: 'globe', ink: 'red', place: 'right-[4%] -top-10 rotate-12' },
     // France's country stamp, as its second picture shows France (22 Dec 2026)
     stamp: { code: 'FR', ink: 'green' },
     kicker: 'Your photo album',
@@ -89,7 +91,8 @@ export const homeFeatures = [
   },
   {
     id: 'share',
-    postmark: { top: 'SENT WITH', bottom: 'LOVE', middle: 'plane', ink: 'blue' },
+    // Green (24 Dec 2026, the user's wish)
+    postmark: { top: 'SENT WITH', bottom: 'LOVE', middle: 'plane', ink: 'green' },
     kicker: 'Shared privately',
     title: 'Share it privately, with the people you choose',
     paragraphs: [

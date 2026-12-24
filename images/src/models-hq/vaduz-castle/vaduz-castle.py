@@ -3,14 +3,15 @@
 # its steep hipped roof of dark tiles; the wings round the courtyard in white render over walls of rough stone, the long
 # residential wing towards the town with its red-and-white shutters and its gate; the great round bastion at the front
 # corner and the round bastion at the back with their low tiled caps, the slim round tower at the other front corner,
-# the chapel's little turret with its onion. Under it the crag in two steps of natural rock with scrub and grass on the
-# ledge between; the forest of conifer and broadleaf groups on the mountainside rising behind and on its shoulders;
-# below, the Herawingert vineyard in blocks of vine rows across the slope with the soil between them, the valley road
-# fading out at both ends before the rim, and a few of the town's houses with their fronts to the camera. The crag is
+# the chapel's little turret with its onion. Under it the crag of blocky jointed rock in two steps, shrubs and grass in
+# its cracks and on the ledge between, the forest of conifer and broadleaf groups climbing both its ends and the
+# mountainside behind; on the slope below the castle the Herawingert, its rows of leafy hedges on stakes following the
+# contour with the soil between them; the valley road fading out before the rim at both ends, a few of the town's
+# houses with their fronts to the camera, a group of trees on the lawn. The crag is
 # far lower than the real one; St. Florin's and the Alps are left out.
 # The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P vaduz-castle.py -- vaduz-castle-1024.png 1024 vaduz-castle.blend [samples]
-import math, os, sys
+import math, os, random, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
@@ -298,7 +299,7 @@ def crag_scrub(rock, n, seed):
         r = rng.uniform(0.012, 0.024)
         d = bk - wf * (1.0 - t) ** 1.3 - 0.5 * r - 0.6 * rock.R
         cx, cy = x + nx * d, y + ny * d
-        if math.hypot(cx, cy) > REACH - 0.06:
+        if math.hypot(cx, cy) > PLINTH_R - 0.066:
             continue
         if rng.random() < 0.6:
             tone, a0 = rng.randrange(2), rng.uniform(0.0, 2 * math.pi)

@@ -54,7 +54,7 @@ def nz(x, y, f=1.0, s=0.29):
 
 
 TA = -math.pi / 4                                         # the frame whose x runs across the picture, -y toward the camera
-BA = TA + math.radians(30.0)                              # the street turned so the right-hand houses' fronts show
+BA = TA + math.radians(38.0)                              # the street turned so the right-hand houses' fronts show
 CB, SB = math.cos(BA), math.sin(BA)
 
 
@@ -113,7 +113,7 @@ land.build()
 ZC = land.z(0.0, 0.0) / S
 PL.set(0.0, 0.0, BA, ZC)
 
-MATS = {'tower': cavity(ashlar('ztStone', '#a6ac93', '#7e8473', '#9aa088', 1.1, 0.5, S), 0.02, 0.5),
+MATS = {'tower': cavity(ashlar('ztStone', '#a6ac93', '#959b83', '#9ea48b', 1.7, 0.8, S), 0.02, 0.5),
         'quoin': cavity(material('ztQuoin', '#bcc0a9', 0.8, vary='#b1b59e', vary_scale=40.0, bump=0.2, bump_scale=500.0), 0.02, 0.5),
         'tTrim': material('ztTrim', '#b6bba3', 0.8, vary='#adb29a', vary_scale=40.0),
         'archStone': material('ztArch', '#c5c8b2', 0.8),
@@ -139,8 +139,8 @@ MATS = {'tower': cavity(ashlar('ztStone', '#a6ac93', '#7e8473', '#9aa088', 1.1, 
         'banner': material('ztBanner', '#b33b2f', 0.7),
         'iron': material('ztIron', '#2f3133', 0.5, metallic=0.5),
         'lampGlass': material('ztLampGlass', '#f1e8c8', 0.4)}
-for k, (c, m, v) in enumerate((('#a9ae95', '#80857a', '#b4b9a0'), ('#b5b299', '#8a8775', '#c0bda5'), ('#a2a78f', '#7b8070', '#adb29a'))):
-    MATS[f'h{k}'] = cavity(ashlar(f'ztHouse{k}', c, m, v, 1.2, 0.45, S), 0.02, 0.5)
+for k, (c, v) in enumerate((('#a9ae95', '#a2a78e'), ('#b5b299', '#adaa91'), ('#a0a68e', '#999f87'))):   # smooth Bern sandstone
+    MATS[f'h{k}'] = cavity(material(f'ztHouse{k}', c, 0.85, vary=v, vary_scale=30.0, bump=0.15, bump_scale=500.0), 0.02, 0.5)
 for k, c in enumerate(('#e3d8bd', '#dcd2b8')):
     MATS[f'p{k}'] = cavity(material(f'ztRender{k}', c, 0.85, vary=c, vary_scale=40.0, bump=0.2, bump_scale=600.0), 0.02, 0.6)
 for k, c in enumerate(('#a6573e', '#9c5039', '#b06247')):
@@ -455,15 +455,19 @@ K.box('banner', FX + 0.7, FY - 0.03, FX + 1.75, FY + 0.03, 8.3, 9.3)
 K.blob('bear', FX - 0.55, FY - 0.25, 6.05, 0.2, 1.0)
 FOOT.append((FX - 3.0, FY - 3.0, FX + 3.0, FY + 3.0))
 
-for x, y in ((XS - 1.4, -9.0), (XS - 1.4, 9.5), (-XS + 1.4, 12.0)):   # lamps by the arcades
+for x, y in ((XS - 1.4, -9.0), (XS - 1.4, 9.5), (-XS + 1.4, 12.0), (-14.5, -9.0), (-21.0, -17.5)):   # lamps by the arcades and on the square
     K.lamp(x, y, 4.2, role='iron')
 
 # ------------------------------------------------------------------ grass and trees beyond the town, people in the street
 PL.set()
 
 
+CLUMPS = ((-27.0, -19.0, 7.0), (-31.0, 13.0, 4.5), (30.0, -13.0, 5.5), (15.0, -31.0, 4.0))   # four separate groups (frame x, y, radius)
+
+
 def trees(x, y):
-    return (math.hypot(x, y) - 1.1) * 5.0 + 1.3 * nz(x, y, 2.6, 6.3)
+    fx, fy = F(x, y)
+    return max((rc - math.hypot(fx - cx, fy - cy)) / 2.5 for cx, cy, rc in CLUMPS) + 0.5 * nz(x, y, 3.0, 6.3)
 
 
 def keep_off(x, y, r):
@@ -471,15 +475,13 @@ def keep_off(x, y, r):
     return in_foot(fx, fy, r / S + 0.8) or (abs(fx) < XS - 0.5 and math.hypot(x, y) < 1.3) or SETTS.paved(x, y)
 
 
-wood(land, trees, kind='broadleaf', size=0.05, density=2.0, cap=200, seed=29, gaps=0.35, colours=('#3f6a2c', '#4b7532', '#5a8238'), avoid=keep_off)
-grass_drifts(land, None, size=0.026, density=1.4, cap=300, seed=33, colours=('#6f9a42', '#7fa44c', '#66903d'), avoid=keep_off)
-for seed in (37, 41, 43):
-    grass_drifts(land, lambda x, y: (math.hypot(x, y) - 1.12) * 6.0, size=0.04, density=4.0, cap=200, seed=seed,
-                 colours=('#5d8836', '#8ea64c', '#a0a457'), avoid=keep_off)
+wood(land, trees, kind='broadleaf', size=0.05, density=2.2, cap=160, seed=29, gaps=0.1, colours=('#3f6a2c', '#4b7532', '#5a8238'), avoid=keep_off)
+grass_drifts(land, None, size=0.026, density=1.0, cap=200, seed=33, colours=('#6f9a42', '#7fa44c', '#66903d'), avoid=keep_off)
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = [(-1.0, -1.0), (1.2, 3.5), (7.5, -7.0), (8.4, -13.5), (-3.0, -11.0), (1.5, -15.5), (-6.5, -20.0), (8.0, -24.5),
-         (-2.5, -27.0), (3.0, -30.0), (8.6, 3.0), (-8.5, 13.0), (2.0, 15.0), (-9.0, -6.5)]
+         (-2.5, -27.0), (3.0, -30.0), (8.6, 3.0), (-8.5, 13.0), (2.0, 15.0), (-9.0, -6.5),
+         (-15.5, -12.5), (-22.5, -7.0), (-18.0, -22.0), (-13.0, -25.5), (-25.0, -12.0)]
 pts = []
 for x, y in spots:
     X, Y = T(x, y)

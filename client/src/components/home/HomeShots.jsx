@@ -17,9 +17,8 @@ const PLACES = {
   large: { plain: 'left-0 top-0 w-[86%] -rotate-2', flipped: 'right-0 top-0 w-[86%] rotate-2' },
   small: { plain: 'bottom-0 right-0 w-[50%] rotate-3', flipped: 'bottom-0 left-0 w-[50%] -rotate-3' },
 };
-// The postmark on the bigger print's outer top corner, mostly past it, clear of what the picture
-// shows there (24 Dec 2026, the user's wish: "right and up a bit", off the album's buttons)
-const POSTMARK = { plain: 'right-[4%] -top-10 rotate-12', flipped: 'left-[4%] -top-10 -rotate-12' };
+// The postmark on the bigger print's outer top corner; a row's own `postmark.place` moves its own
+const POSTMARK = { plain: 'right-[10%] -top-6 rotate-12', flipped: 'left-[10%] -top-6 -rotate-12' };
 // The country stamp under the bigger print, over the smaller one's inner bottom corner, half on the
 // page (so in the cream ink in dark mode, .stamp-cream-in-dark), and its tilt
 const STAMP = { plain: { place: 'left-[30%] bottom-[-5%]', rotate: -8 }, flipped: { place: 'right-[30%] bottom-[-5%]', rotate: 8 } };
@@ -50,7 +49,7 @@ export function HomePrint({ shot, size = 'large', className = '', tilt = '' }) {
  * A feature's two pictures of the site (21 Dec 2026, the user's wish: "lots of images to show off
  * features"): the first bigger, the second over its lower corner, tilted apart, and a postmark on
  * the first's top corner (`postmark`: Postmark's `top`, `bottom`, `middle`, `waves` and its `ink`,
- * styles/prints.css postmark-<ink>), and a country stamp under them where they show a country
+ * styles/prints.css postmark-<ink>, and a `place` of its own if its picture needs one), and a country stamp under them where they show a country
  * (`stamp`: CountryStamp's `code` and `ink`; 22 Dec 2026). `flip` lays them the other way round.
  */
 function HomeShots({ name, shots, postmark = null, stamp = null, flip = false }) {
@@ -61,7 +60,7 @@ function HomeShots({ name, shots, postmark = null, stamp = null, flip = false })
       {large ? <HomePrint shot={large} size='large' className={`absolute ${PLACES.large[side]}`} /> : null}
       {small ? <HomePrint shot={small} size='small' className={`absolute ${PLACES.small[side]}`} /> : null}
       {postmark ? (
-        <span aria-hidden='true' className={`absolute block w-[24%] ${POSTMARK[side]}`}>
+        <span aria-hidden='true' className={`absolute block w-[24%] ${postmark.place ?? POSTMARK[side]}`}>
           <Postmark
             id={`home-${name}-postmark`}
             top={postmark.top}

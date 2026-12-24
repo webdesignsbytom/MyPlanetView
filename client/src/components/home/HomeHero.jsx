@@ -154,7 +154,8 @@ function HeroStamps() {
       <Postmark id='home-postmark-picture' top='PICTURE' bottom='YOUR TRAVEL' middle='globe' className={`${ON_PHOTO} postmark-red right-[-1%] top-[22%] w-[14%] rotate-12`} data-home-stamp='picture' />
       <Postmark id='home-postmark-stories' top='TRAVEL' bottom='STORIES' middle='compass' waves='left' className={`${ON_PHOTO} postmark-blue left-[12%] top-[36%] w-[22%] -rotate-6`} data-home-stamp='stories' />
       <CountryStamp id='home-stamp-cusco' stamp={CUSCO} ink='orange' rotate={8} className={`${ON_PHOTO} left-[27%] top-[57%] w-[17%]`} data-home-stamp='cusco' />
-      <CountryStamp id='home-stamp-kyoto' stamp={KYOTO} ink='deep' rotate={6} className={`${ON_PHOTO} left-[52%] top-[34%] w-[17%]`} data-home-stamp='kyoto' />
+      {/* Across the beach photo's top corner and the map (24 Dec 2026, the user's wish) */}
+      <CountryStamp id='home-stamp-kyoto' stamp={KYOTO} ink='deep' rotate={6} className={`${ON_PHOTO} left-[49%] top-[53%] w-[17%]`} data-home-stamp='kyoto' />
     </>
   );
 }

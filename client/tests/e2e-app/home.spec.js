@@ -147,6 +147,8 @@ test.describe('The home page', () => {
     await signOut(page);
     await expect(hero(page).getByRole('link', { name: /Start Your Free Map/ })).toHaveAttribute('href', '/sign-up');
     await expect(hero(page).getByRole('link', { name: 'See how it works', exact: true })).toHaveAttribute('href', '/about');
+    // Both with the plane arrow after their words (24 Dec 2026, the user's wish)
+    await expect(hero(page).locator('a.btn-atlas svg[data-plane-arrow="right"], a.btn-paper svg[data-plane-arrow="right"]')).toHaveCount(2);
     await expect(hero(page).getByRole('link', { name: /Open Your Travel Map/ })).toHaveCount(0);
   });
 
@@ -197,6 +199,7 @@ test.describe('The home page', () => {
       await expect(page.locator('[data-home-plan="PREMIUM"] [data-home-plan-price]')).toHaveText('£5.34 a month, paid yearly');
       await expect(page.locator('[data-home-plan="FREE"] [data-home-plan-price]')).toHaveText('Free for good');
       await expect(page.locator('[data-home-plans-buttons]').getByRole('link', { name: 'Compare the plans' })).toHaveAttribute('href', '/pricing');
+      await expect(page.locator('[data-home-plans-buttons] a svg[data-plane-arrow="right"]')).toHaveCount(2);
       // The passport office stamp under "What it is"'s heading, on its left (the user's wish, 21 Dec 2026)
       const heading = await page.locator('#home-introduction-heading').boundingBox();
       const stamp = await page.locator('[data-home-introduction] [data-passport-office-stamp]').boundingBox();
@@ -333,7 +336,14 @@ test.describe('The home page', () => {
           return Math.abs(arrow.left - words.right);
         });
         expect(gap).toBeLessThanOrEqual(1);
-        await expect(link.locator('[aria-hidden="true"]')).toHaveCSS('display', 'inline');
+        const arrow = link.locator('[data-inline-plane-arrow]');
+        await expect(arrow).toHaveCSS('display', 'inline');
+        // The plane arrow (24 Dec 2026, the user's wish), drawn inside the link's box, over the
+        // spaces its underline runs under
+        const plane = await arrow.locator('svg[data-plane-arrow="right"]').boundingBox();
+        const box = await link.boundingBox();
+        expect(plane.width).toBeGreaterThan(8);
+        expect(plane.x + plane.width).toBeLessThanOrEqual(box.x + box.width + 1);
       }
     });
   });
@@ -366,8 +376,9 @@ test.describe('The home page', () => {
     await expect(menu).toBeFocused();
   });
 
-  // 24 Dec 2026, the user's wish: the album's postmark "right and up a bit", off its buttons
-  test('each row’s postmark sits over its bigger picture’s outer top corner, on the screen', async ({ page }) => {
+  // 24 Dec 2026, the user's wish: the album's postmark "right and up a bit", off its buttons (only
+  // the album's; the other rows keep theirs)
+  test('the album’s postmark sits past its bigger picture’s top corner, on the screen', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 900 });
     await openHome(page);
     const shots = page.locator('[data-home-shots="album"]');

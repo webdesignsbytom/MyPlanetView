@@ -83,13 +83,15 @@ describe('HomeSections', () => {
     const marks = [...sections().querySelectorAll('[data-home-postmark]')];
     expect(marks).toHaveLength(5);
     for (const mark of marks) expect(mark.closest('[aria-hidden="true"]')).not.toBeNull();
-    // over the bigger print's outer top corner, mostly past it (24 Dec 2026, the user's wish:
-    // "right and up a bit"), mirrored on a flipped row
-    for (const mark of marks) {
-      const place = mark.closest('[aria-hidden="true"]').getAttribute('class');
-      expect(place).toContain('-top-10');
-      expect(place).toMatch(/(^| )(right|left)-\[4%\]( |$)/);
+    // on the bigger print's outer top corner, mirrored on a flipped row; the album's further right
+    // and up, off its buttons, and only the album's (24 Dec 2026, the user's wish)
+    const placeOf = (row) => sections().querySelector(`[data-home-postmark="${row}"]`).closest('[aria-hidden="true"]').getAttribute('class');
+    expect(placeOf('album')).toContain('right-[4%] -top-10 rotate-12');
+    for (const row of ['share', 'plan', 'moments', 'keepsakes']) {
+      expect(placeOf(row)).toMatch(/(right|left)-\[10%\] -top-6 -?rotate-12/);
     }
+    // The share row's postmark is green (the same day, the user's wish)
+    expect(sections().querySelector('[data-home-postmark="share"]').getAttribute('class')).toContain('postmark-green');
     // and a country stamp where the pictures show a country (22 Dec 2026, the user's wish: "a
     // combination of these country stamps and the little stamps"): France on the album's, Kenya's
     // safari on the moments'
@@ -124,7 +126,9 @@ describe('HomeSections', () => {
     expect(linkTo('Compare plans').getAttribute('href')).toBe(PRICING_PAGE_URL);
     expect(linkTo('Compare the plans').getAttribute('href')).toBe(PRICING_PAGE_URL);
     // The plans' two buttons each end in the plane arrow (24 Dec 2026, the user's wish)
-    for (const link of sections().querySelectorAll('[data-home-plans-buttons] a')) expect(link.lastElementChild.getAttribute('data-plane-arrow')).toBe('right');
+    const planButtons = [...sections().querySelectorAll('[data-home-plans-buttons] a')];
+    expect(planButtons).toHaveLength(2);
+    for (const link of planButtons) expect(link.lastElementChild.getAttribute('data-plane-arrow')).toBe('right');
     expect(linkTo('Guess today’s landmark').getAttribute('href')).toBe(DAILY_LANDMARK_PAGE_URL);
     expect(linkTo('Read the full FAQ').getAttribute('href')).toBe(FAQ_PAGE_URL);
     // Nothing points at the map before signing in
