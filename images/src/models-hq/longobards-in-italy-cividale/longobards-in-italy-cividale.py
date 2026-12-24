@@ -323,7 +323,7 @@ def try_house(cx, cy, w, d):
     corners = [(cx + sx * w / 2, cy + sy * d / 2) for sx in (-1, 1) for sy in (-1, 1)]
     if any(PL.r(x, y) > PL.reach - 13.0 for x, y in corners):
         return False
-    if any(abs(side(x, y)) < GW + 1.0 for x, y in corners):            # right up to the brink, as Cividale's houses stand
+    if any(abs(side(x, y)) < GW - 2.0 for x, y in corners):            # right up to the brink, as Cividale's houses stand (the slope test keeps them on top)
         return False
     lo, hi = ground_under(cx, cy, 0.0, -w / 2, -d / 2, w / 2, d / 2)
     if hi - lo > 3.0 or lo < ZTOP * 0.6:
@@ -342,10 +342,14 @@ for y in [-84.0 + 9.5 * j for j in range(19)]:
     while x < 90.0:
         w, d = hr.uniform(7.0, 10.0), hr.uniform(6.5, 8.5)
         cx, cy = x + w / 2, y + hr.uniform(-1.0, 1.0)
-        town = side(cx, cy) > 0.0 or (-78.0 < cy < 12.0)
+        town = side(cx, cy) > 0.0 or (-60.0 < cy < 50.0)
         if town:
             try_house(cx, cy, w, d)
         x += w + hr.uniform(1.0, 2.2)
+for cy in [-64.0 + 4.0 * j for j in range(30)]:                    # smaller houses in the gaps the rows left
+    for cx in [-80.0 + 4.0 * i for i in range(41)]:
+        if math.hypot(cx, cy) < 80.0 and (side(cx, cy) > 0.0 or -60.0 < cy < 50.0):
+            try_house(cx + hr.uniform(-1.0, 1.0), cy + hr.uniform(-1.0, 1.0), hr.uniform(6.5, 8.5), hr.uniform(6.0, 7.5))
 for k, (cx, cy, w, d, lo) in enumerate(HOUSES):
     PL.set(cx, cy, 0.0, lo)
     K.house(-w / 2, -d / 2, w / 2, d / 2, hr.choice((7.5, 8.5, 9.5, 11.0)), f'w{k % 5}', roof=f'r{(k * 7) % 3}', trim='trim', front=(0.0, -1.0),

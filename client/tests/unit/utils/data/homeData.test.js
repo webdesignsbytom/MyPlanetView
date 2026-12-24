@@ -182,6 +182,8 @@ describe('the home page’s words', () => {
     // New York's a quarter bigger than first drawn, Marrakesh's and Havana's twice (the same day)
     expect(row('share').extras[0].place).toContain('w-[32.5%]');
     expect(row('plan').extras.map((mark) => mark.place.match(/w-\[(\d+)%\]/)[1])).toEqual(['44', '48']);
+    // and Rome's 75% bigger
+    expect(row('keepsakes').extras[0].place).toContain('w-[42%]');
   });
 
   // 24 Dec 2026, the user's pick: Japan's card in place of France's, and its words say so

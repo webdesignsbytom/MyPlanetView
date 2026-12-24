@@ -42,10 +42,11 @@ test.describe('The home page', () => {
     await expect(tickets.nth(2)).toContainText('Free for as long as you like');
     // Nothing under the buttons (24 Dec 2026, the user's word: "this text wasnt in the mock up")
     await expect(hero(page).locator('blockquote, figure, [data-community-count]')).toHaveCount(0);
-    // The world map's screenshot and three photos, loaded, and eight stamps round them
+    // The world map's screenshot and three photos, loaded, and nine stamps round them (Hakone's
+    // since 24 Dec 2026)
     await expect(hero(page).locator('[data-home-photo]')).toHaveCount(4);
     await expect.poll(() => collageLoaded(page)).toBe(true);
-    await expect(hero(page).locator('[data-home-stamp]')).toHaveCount(8);
+    await expect(hero(page).locator('[data-home-stamp]')).toHaveCount(9);
     // No globe, destination cards, photo dialog or picture behind
     await expect(page.locator('[data-home-page] canvas, [data-destination], [data-hero-picture], [role="dialog"]')).toHaveCount(0);
     // A desktop: the screen's height under the bar exactly, "YOUR TRAVEL PHOTO ALBUM" on two
@@ -376,8 +377,32 @@ test.describe('The home page', () => {
     await expect(menu).toBeFocused();
   });
 
+  // 24 Dec 2026, the user's wishes: city stamps and postmarks where the user marked them, the hero's
+  // Hakone over Fuji's photo
+  test('the stamps the user placed all show, none past the page’s edge', async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await openHome(page);
+    const marks = [
+      page.locator('[data-home-stamp="hakone"]'),
+      ...['NEW YORK', 'MARRAKESH', 'LA HABANA', 'ROME'].map((city) => page.locator(`[data-home-city-stamp="${city}"]`)),
+      page.locator('[data-home-extra-postmark="keepsakes-2"]'),
+    ];
+    for (const mark of marks) {
+      await mark.scrollIntoViewIfNeeded();
+      await expect(mark).toBeVisible();
+      const box = await mark.boundingBox();
+      expect(box.width).toBeGreaterThan(40);
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(1400);
+    }
+    // and the page never scrolls sideways for them
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1400);
+  });
+
   // 24 Dec 2026, the user's wish: "a row of 4 images just like this from the challenges page"
   // between the members' words and the questions
+  test.describe('with members’ words to show', () => {
+  test.use({ memberSamples: true });
   test('a row of four travel photos lies between the members’ words and the questions', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 900 });
     await openHome(page);
@@ -400,6 +425,7 @@ test.describe('The home page', () => {
     expect(band).toBe(sections / 2);
     await expect(row.locator('[data-home-row-stamp]')).toHaveCount(2);
     await expect(row.locator('[data-home-row-postmark]')).toHaveCount(3);
+  });
   });
 
   // 24 Dec 2026, the user's wish: the Kyoto stamp down "so it overlaps the image below it and the

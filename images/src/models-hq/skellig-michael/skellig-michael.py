@@ -6,18 +6,19 @@
 # boat-shaped oratory, the roofless medieval church, the cross-slabs of the monks' graveyard; the stone
 # steps zigzagging up from the lighthouse road, the road on its ledge along the cliff with its
 # parapet, the lower lighthouse and its keepers' house, the landing in Blind Man's Cove and a boat;
-# Little Skellig white with its gannets, puffins, the surf round the rocks, visitors.
+# Little Skellig white with its gannets, puffins, the surf round the rocks, visitors. The sea is one piece
+# with the base's rim, level with the turf's top, wrapping its edge, matte, down to the wood; Little
+# Skellig's far side drops into it inside the rim.
 # Run: blender -b --factory-startup -P skellig-michael.py -- skellig-michael-1024.png 1024 skellig-michael.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='water')
+setup(base=False)
 rng = random.Random(588)
 S = 0.034
 TURN = math.radians(-24.0)
-SEA = 0.5                                             # the sea's surface over the turf, in metres
 
 M['skRock'] = material('skelligRock', '#5d5955', 0.85, vary='#6c6762', vary_scale=7, bump=0.6, bump_scale=110)
 M['skRock2'] = material('skelligRock2', '#6e6862', 0.85, vary='#7b756e', vary_scale=7, bump=0.6, bump_scale=110)
@@ -41,11 +42,11 @@ M['hullS'] = material('boatHull', '#2f5f9c', 0.5)
 
 
 def P(x, y, z):
-    return Vector((x * S, y * S, G + (z + SEA) * S))
+    return Vector((x * S, y * S, G + z * S))           # z over the sea, whose surface is the turf's top
 
 
 def Z(z):
-    return G + (z + SEA) * S
+    return G + z * S
 
 
 def xy(x, y):
@@ -136,9 +137,13 @@ def rock(x, y):
     return -4.0 + inland * (13.0 + high + rough)
 
 
+LS_FADE = (40.5, 42.8)    # Little Skellig's far flank sinks into the sea between these distances from the middle, inside the rim
+
+
 def little_skellig(x, y):
     d = math.hypot((x - LSX) / 7.0, (y - LSY) / 5.5) * (1.0 + 0.08 * math.sin(5 * math.atan2(y - LSY, x - LSX)))
-    return -4.0 + smooth((1.0 - d) / 0.25) * (4.0 + 17.0 * max(0.0, 1.0 - d) ** 1.2 + 2.5 * (ridged(x, y, 3.0, 2.2) - 0.3))
+    keep = 1.0 - smooth((math.hypot(x, y) - LS_FADE[0]) / (LS_FADE[1] - LS_FADE[0]))
+    return -4.0 + keep * smooth((1.0 - d) / 0.25) * (4.0 + 17.0 * max(0.0, 1.0 - d) ** 1.2 + 2.5 * (ridged(x, y, 3.0, 2.2) - 0.3))
 
 
 def rect_d(x, y, cx, cy, w, d):
@@ -172,17 +177,19 @@ def on_ledge(x, y):
 
 def pick(z, nz, x, y):
     xm, ym = x / S, y / S
+    if height(xm, ym) <= 0.0 and z < 0.3 * S:      # the shoreline: the sea outside the rock's coast
+        return 5
     if nz > 0.75 and (path_place(xm, ym, ROAD)[0] < 1.8 or math.hypot(xm - LHX, ym - LHY) < 6.0):
         return 3
-    if little_skellig(xm, ym) > rock(xm, ym) and z > (SEA + 6.0) * S and nz > 0.55:
+    if little_skellig(xm, ym) > rock(xm, ym) and z > 6.0 * S and nz > 0.55:
         return 4
-    if nz > 0.42 + 0.3 * vnoise(xm / 3.0 + 7.0, ym / 3.0) and z > (SEA + 3.0) * S:
+    if nz > 0.42 + 0.3 * vnoise(xm / 3.0 + 7.0, ym / 3.0) and z > 3.0 * S:
         return 2
     return 1 if vnoise(xm / 4.0, ym / 4.0) > 0.25 else 0
 
 
-land = terrain('rock', lambda x, y: max(-0.004, (height(x / S, y / S) + SEA) * S), [M['skRock'], M['skRock2'], M['skGrass'], M['road'], M['guano']], pick, rings=240, segs=720)
-slab('sea', M['atlantic'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], G - 0.003, G + SEA * S, margin=0.015)
+land = ground_tile(lambda x, y: max(0.0, height(x / S, y / S)) * S, [M['skRock'], M['skRock2'], M['skGrass'], M['road'], M['guano'], M['atlantic']],
+                   pick, rings=240, segs=720)
 BEFORE = set(bpy.data.objects)
 DRY, MORT, STEP, WHITE, SLATE = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
 DARK, WIN = [], []

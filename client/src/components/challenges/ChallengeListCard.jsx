@@ -49,11 +49,13 @@ function ChallengeFields({ challenge, unit }) {
 
 // A finished challenge's medal (24 Dec 2026, the user's wish: under the status stamp it made the
 // ticket too tall): on a phone in the middle of the stub's strip, before the barcode (`where`
-// 'stub', hidden from sm by the stub); from sm right after the title (`where` 'title')
+// 'stub', hidden from sm by the stub); from sm right after the title (`where` 'title'), no taller
+// than the title's line, so the ticket is as tall as one with no medal
 function ChallengeMedal({ medal, where }) {
+  const onTitle = where === 'title';
   return (
-    <span data-challenge-medal={medal} data-medal-place={where} className={where === 'title' ? 'hidden sm:grid' : 'grid'}>
-      <Medal tier={medal.toLowerCase()} className='size-10' />
+    <span data-challenge-medal={medal} data-medal-place={where} className={onTitle ? 'hidden sm:grid' : 'grid'}>
+      <Medal tier={medal.toLowerCase()} className={onTitle ? 'size-8' : 'size-10'} />
     </span>
   );
 }

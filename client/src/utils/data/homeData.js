@@ -192,7 +192,8 @@ export const homeKeepsakes = {
   // Rome's city stamp in green under the poster, and an orange postmark between the poster and the
   // postcard (24 Dec 2026, the user's wish)
   extras: [
-    { city: { code: 'IT', place: 'ROME' }, ink: 'green', rotate: -6, place: 'left-[18%] bottom-[12%] w-[24%]' },
+    // (75% bigger than first drawn and a touch lower; the user's wish, the same day)
+    { city: { code: 'IT', place: 'ROME' }, ink: 'green', rotate: -6, place: 'left-[9%] bottom-[3%] w-[42%]' },
     { top: 'PAR AVION', bottom: 'AIR MAIL', middle: 'globe', ink: 'orange', place: 'right-[-1%] top-[37%] w-[18%] -rotate-12' },
   ],
   kicker: 'Keepsakes',

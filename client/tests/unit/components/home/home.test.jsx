@@ -71,12 +71,18 @@ describe('HomeHero', () => {
     expect(collage.querySelector('[data-home-photo="392"] img').getAttribute('src')).toMatch(/392\.jpg/);
   });
 
-  it('stamps the photos with four postmarks and four city stamps, each of a place in them', () => {
+  it('stamps the photos with four postmarks and five city stamps, each of a place in or by them', () => {
     const { container } = renderPage(<HomeHero />);
     const stamps = [...container.querySelectorAll('[data-home-stamp]')].map((stamp) => stamp.getAttribute('data-home-stamp'));
-    expect(stamps).toEqual(['wish', 'name', 'tokyo', 'chiang-mai', 'picture', 'stories', 'cusco', 'kyoto']);
+    expect(stamps).toEqual(['wish', 'name', 'tokyo', 'chiang-mai', 'picture', 'stories', 'cusco', 'hakone', 'kyoto']);
     const text = container.querySelector('[data-home-collage]').textContent;
-    for (const city of ['TOKYO', 'KYOTO', 'CUSCO', 'CHIANG MAI']) expect(text).toContain(city);
+    for (const city of ['TOKYO', 'KYOTO', 'CUSCO', 'CHIANG MAI', 'HAKONE']) expect(text).toContain(city);
+    // 24 Dec 2026, the user's wishes: Hakone's in a green that shows on the navy, Chiang Mai's
+    // yellow, the site's name's postmark green
+    const stamp = (id) => container.querySelector(`[data-home-stamp="${id}"]`);
+    expect(stamp('hakone').querySelector('[class*="fill-poster-sage"]')).not.toBeNull();
+    expect(stamp('chiang-mai').querySelector('[class*="fill-poster-gold-bright"]')).not.toBeNull();
+    expect(stamp('name').getAttribute('class')).toContain('text-poster-sage');
     // Each stamp's words on an arc of its own: no two share an id
     const ids = [...container.querySelectorAll('[data-home-collage] [id]')].map((node) => node.id);
     expect(new Set(ids).size).toBe(ids.length);

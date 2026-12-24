@@ -129,12 +129,12 @@ def summit_snow(nz, x, y):
     if mz < 0.02 * SUMMIT.Hh or WEST.field(x, y)[0] + EAST.field(x, y)[0] > mz:
         return None
     rel = mz / SUMMIT.Hh
-    if rel > 0.64 + 0.1 * _nz(x * 3.0, y * 3.0, 71.0) + 0.04 * _nz(x * 11.0, y * 11.0, 72.0) and nz > 0.3:
+    if rel > 0.64 + 0.1 * _nz(x * 3.0, y * 3.0, 71.0) + 0.04 * _nz(x * 11.0, y * 11.0, 72.0) and nz > 0.12:
         return SUMMIT.i_snow
-    patch = _nz(x * 5.0, y * 5.0, 73.0) + 0.5 * _nz(x * 13.0, y * 13.0, 74.0)
-    if rel > 0.3 and nz > 0.35 and patch > 0.18 - 0.4 * (rel - 0.3):
+    patch = _nz(x * 3.5, y * 3.5, 73.0) + 0.4 * _nz(x * 10.0, y * 10.0, 74.0)
+    if rel > 0.3 and nz > 0.1 and patch > 0.18 - 0.4 * (rel - 0.3):
         return SUMMIT.i_snow
-    if gully > 0.35 and rel > 0.22 and nz > 0.25:
+    if gully > 0.45 and rel > 0.34 and nz > 0.15 and _nz(x * 4.0, y * 4.0, 75.0) > 0.05:   # some couloirs, never every one
         return SUMMIT.i_snow
     if nz < 0.82:
         return SUMMIT.i_rock if _nz(x * 2.5, y * 2.5, 38.0) > -0.1 else SUMMIT.i_rock2

@@ -27,6 +27,9 @@ export const INK = {
   // 2026, the user's wish)
   green: { line: 'stroke-poster-green', text: 'fill-poster-green', fade: 'opacity-50' },
   orange: { line: 'stroke-poster-orange', text: 'fill-poster-orange', fade: 'opacity-50' },
+  // Yellow and a light green that show on the navy (the home page's top; 24 Dec 2026, the user's wish)
+  yellow: { line: 'stroke-poster-gold-bright', text: 'fill-poster-gold-bright', fade: 'opacity-50' },
+  sage: { line: 'stroke-poster-sage', text: 'fill-poster-sage', fade: 'opacity-50' },
 };
 
 const PLANE = 'M0-6 1.4-2 7 0 1.4 2 0 6-1 2-5 1.6-6.2 3.4-7.2 3.4-6.2 0-7.2-3.4-6.2-3.4-5-1.6-1-2Z';

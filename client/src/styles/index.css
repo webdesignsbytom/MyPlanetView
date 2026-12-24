@@ -763,6 +763,9 @@
   --color-poster-red-ink: var(--poster-red-ink);
   --color-poster-gold-bright: var(--poster-gold-bright);
   --color-poster-green: var(--poster-green);
+  /* The green lightened with the cream, as the postmarks' green is in dark mode (styles/prints.css),
+     so a green stamp shows on the navy (the home page's top; 24 Dec 2026, the user's wish) */
+  --color-poster-sage: color-mix(in srgb, var(--poster-green) 45%, var(--poster-cream));
   --color-poster-orange: var(--poster-orange);
   --color-poster-gold-dark: var(--poster-gold-dark);
   --color-poster-gold-light: var(--poster-gold-light);
