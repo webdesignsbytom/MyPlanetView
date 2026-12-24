@@ -106,7 +106,7 @@ K = Kit(PL)
 # ------------------------------------------------------------------ materials
 MATS = {
     'plaster': cavity(material('azPlaster', '#f3f1eb', 0.7, vary='#ebe8e0', vary_scale=1.0 / (1.2 * S), bump=0.08, bump_scale=1.0 / (0.06 * S)), 0.025, 0.55),
-    'basalt': cavity(ashlar('azBasalt', '#3a3c3f', '#242527', '#434548', 0.9, 0.42, S), 0.025, 0.5),
+    'basalt': cavity(material('azBasalt', '#3b3a3a', 0.62, vary='#403f3e', vary_scale=1.0 / (2.5 * S), bump=0.04, bump_scale=1.0 / (0.1 * S)), 0.02, 0.6),
     'tile': cavity(banded(material('azTile', '#ad5a3b', 0.7, vary='#9e5033', vary_scale=1.0 / (0.8 * S), bump=0.3, bump_scale=1.0 / (0.12 * S)),
                           'Y', 1.0 / (0.28 * S), strength=0.45), 0.02, 0.5),
     'glass': material('azGlass', '#2c3640', 0.22),
@@ -170,13 +170,13 @@ def arch_wall(x0, x1, ztop, h):
 
 def archivolt(x, y, nx, ny, w, h, z=0.0):
     """A basalt archivolt round an arch on a face: the band, the keystone, the imposts at the springing."""
-    K.relief('basalt', x, y, nx, ny, -0.1, 0.32, [(a, z + b) for a, b in K.arch_band(w + 1.1, h + 0.55, w, h, 'round')])
+    K.relief('basalt', x, y, nx, ny, -0.1, 0.32, [(a, z + b) for a, b in K.arch_band(w + 0.8, h + 0.4, w, h, 'round')])
     K.relief('basalt', x, y, nx, ny, -0.1, 0.48, [(-0.32, z + h - 0.12), (0.32, z + h - 0.12), (0.42, z + h + 0.75), (-0.42, z + h + 0.75)])
     for uc in (-w / 2, w / 2):
         K.relief('basalt', x, y, nx, ny, -0.1, 0.44, quad(uc - 0.62, z + h - w / 2 - 0.35, uc + 0.62, z + h - w / 2))
 
 
-def pilaster(x, y, nx, ny, z0, z1, w=0.9, out=0.34):
+def pilaster(x, y, nx, ny, z0, z1, w=0.7, out=0.3):
     """A basalt pilaster: its base, shaft and capital, standing proud of the white wall."""
     K.relief('basalt', x, y, nx, ny, -0.1, out, quad(-w / 2, z0, w / 2, z1))
     K.relief('basalt', x, y, nx, ny, -0.1, out + 0.14, quad(-w / 2 - 0.14, z0, w / 2 + 0.14, z0 + 0.55))
@@ -195,7 +195,7 @@ OL_S = [(-GW, GY0), (GW, GY0), (GW, GY1), (-GW, GY1)]
 OL_M = [(-3.6, GY0), (3.6, GY0), (3.6, GY1), (-3.6, GY1)]
 for ol, zt in ((OL_S, ZS), (OL_M, ZM)):
     K.band('basalt', ol, -0.3, 0.6, 0.3)                                                   # the plinth
-    K.band('basalt', ol, zt - 0.95, zt - 0.65, 0.22)                                         # the frieze's lower moulding
+    K.band('plaster', ol, zt - 0.95, zt - 0.65, 0.22)                                        # the frieze's lower moulding
     K.cornice('basalt', ol, zt + 0.02, out=0.75, h=0.62)
 for y, ny in ((GY0, -1.0), (GY1, 1.0)):                                                   # both faces: the arches' archivolts and the pilasters
     for xc, w, h in ((0.0, 4.4, 7.0), (-6.25, 2.6, 4.8), (6.25, 2.6, 4.8)):
@@ -212,7 +212,7 @@ for xa, xb in ((-8.55, -4.25), (4.25, 8.55)):
     K.box('plaster', xa, GY0 + 0.25, xb, GY1 - 0.25, ZS, ZS + 0.85)
     K.box('basalt', xa - 0.05, GY0 + 0.15, xb + 0.05, GY1 - 0.15, ZS + 0.85, ZS + 1.05)
     for y in (GY0 + 0.25, GY1 - 0.25):
-        K.relief('basalt', (xa + xb) / 2, y, 0.0, -1.0 if y < gm else 1.0, -0.1, 0.12, quad(-(xb - xa) / 2 + 0.6, ZS + 0.18, (xb - xa) / 2 - 0.6, ZS + 0.62))
+        K.relief('plaster', (xa + xb) / 2, y, 0.0, -1.0 if y < gm else 1.0, -0.1, 0.12, quad(-(xb - xa) / 2 + 0.6, ZS + 0.18, (xb - xa) / 2 - 0.6, ZS + 0.62))
 for xp in (-8.55, -4.25, 4.25, 8.55):
     pinnacle(xp, gm, ZS + 0.02, 1.0)
 for xp in (-3.05, 3.05):
@@ -250,7 +250,7 @@ def frame(x, y, nx, ny, z, w, h, out=0.3, t=0.3, role='basalt'):
 
 def cwin(x, y, nx, ny, z, w, h, shape='round'):
     """A church window: its basalt surround standing proud, the glass set back, a sill."""
-    K.relief('basalt', x, y, nx, ny, -0.1, 0.3, [(a, z + b) for a, b in K.arch_band(w + 0.6, h + 0.3, w, h, shape)])
+    K.relief('basalt', x, y, nx, ny, -0.1, 0.3, [(a, z + b) for a, b in K.arch_band(w + 0.44, h + 0.22, w, h, shape)])
     K.opening('glass', x, y, z, w, h, nx, ny, shape, 0.1)
     K.relief('basalt', x, y, nx, ny, -0.1, 0.42, quad(-w / 2 - 0.42, z - 0.2, w / 2 + 0.42, z + 0.02))
 
@@ -268,7 +268,7 @@ for s in (-1, 1):
 K.band('basalt', [(-10.0, CY), (10.0, CY), (10.0, CH[3] - 1.0), (-10.0, CH[3] - 1.0)], -0.3, 0.55, 0.22)
 # the front: pilasters, the curved gable with its coping, the aisles' scrolled tops
 for xp, z1 in ((-9.6, 7.5), (-6.0, 12.5), (6.0, 12.5), (9.6, 7.5)):
-    pilaster(xp, CY, 0.0, -1.0, 0.55, z1, w=0.85)
+    pilaster(xp, CY, 0.0, -1.0, 0.55, z1, w=0.7)
 GABLE = [(-6.4, 12.8), (6.4, 12.8), (6.4, 13.5), (5.3, 14.2), (4.95, 15.2), (4.35, 16.1), (3.45, 16.9), (2.4, 17.4), (2.4, 18.0), (0.0, 19.9),
          (-2.4, 18.0), (-2.4, 17.4), (-3.45, 16.9), (-4.35, 16.1), (-4.95, 15.2), (-5.3, 14.2), (-6.4, 13.5)]
 K.relief('plaster', 0.0, CY, 0.0, -1.0, -0.8, 0.0, GABLE)
@@ -322,12 +322,12 @@ K.band('basalt', TOL, -0.3, 0.6, 0.24)
 for z in (7.5, 12.5, 17.0):
     K.string_course('basalt', TOL, z, out=0.28, h=0.3)
 K.cornice('basalt', TOL, 22.0, out=0.7, h=0.75)
-for cx, cy in TOL:                                                                          # basalt quoins up the corners
+for cx, cy in TOL:                                                                          # long-and-short quoins, all but flush
     sx, sy = (1 if cx > tcx else -1), (1 if cy > tcy else -1)
     k, z = 0, 0.6
     while z < 21.0:
-        a, b = (0.95, 0.5) if k % 2 else (0.5, 0.95)
-        K.box('basalt', cx - sx * a, cy - sy * b, cx + sx * 0.16, cy + sy * 0.16, z + 0.03, z + 0.5)
+        a, b = (0.75, 0.42) if k % 2 else (0.42, 0.75)
+        K.box('basalt', cx - sx * a, cy - sy * b, cx + sx * 0.025, cy + sy * 0.025, z + 0.02, z + 0.53)
         z += 0.55
         k += 1
 for nx, ny, px, py in ((0.0, -1.0, tcx, ty0), (1.0, 0.0, tx1, tcy), (-1.0, 0.0, tx0, tcy), (0.0, 1.0, tcx, ty1)):
@@ -344,7 +344,7 @@ for nx, ny, px, py in ((0.0, -1.0, tcx, ty0), (1.0, 0.0, tx1, tcy), (-1.0, 0.0, 
     hcx, hcy = px + nx * 0.44, py + ny * 0.44
     bar(nm('azHand'), MATS['iron'], PL.p(hcx, hcy, 14.6), PL.p(hcx - ny * 0.25, hcy + nx * 0.25, 15.2), 0.1 * S)
     bar(nm('azHand'), MATS['iron'], PL.p(hcx, hcy, 14.6), PL.p(hcx + ny * 0.75, hcy - nx * 0.75, 14.8), 0.07 * S)
-    K.relief('basalt', px, py, nx, ny, -0.1, 0.34, [(a, 17.6 + b) for a, b in K.arch_band(2.4, 3.4, 1.6, 3.0, 'round')])
+    K.relief('basalt', px, py, nx, ny, -0.1, 0.34, [(a, 17.6 + b) for a, b in K.arch_band(2.1, 3.25, 1.6, 3.0, 'round')])
     K.opening('shade', px, py, 17.6, 1.6, 3.0, nx, ny, 'round', 0.1)
     K.relief('iron', px, py, nx, ny, -0.1, 0.12, quad(-0.8, 17.6, 0.8, 18.4))
 for cx, cy in TOL:                                                                          # the parapet's pinnacles

@@ -104,9 +104,9 @@ const POSTMARKS = [
   { id: 'album', top: 'PHOTO', bottom: 'ALBUM', middle: 'globe', ink: 'red', where: 'Home' },
   { id: 'love', top: 'SENT WITH', bottom: 'LOVE', ink: 'blue', where: 'Home' },
   { id: 'lifetime', top: 'ONCE IN A', bottom: 'LIFETIME', middle: 'mountains', ink: 'green', where: 'Home' },
-  { id: 'welcome', top: 'WELCOME', bottom: 'ABOARD', ink: 'gold', ground: 'card', where: 'The welcome dialog' },
-  { id: 'end-plane', waves: 'left', ink: 'gold', ground: 'navy', where: 'Slideshow end card' },
-  { id: 'end-place', middle: 'mountains', waves: 'right', ink: 'gold', ground: 'navy', where: 'Slideshow end card (the landmark’s kind, else mountains)' },
+  { id: 'welcome', thinRing: true, top: 'WELCOME', bottom: 'ABOARD', ink: 'gold', ground: 'card', where: 'The welcome dialog' },
+  { id: 'end-plane', thinRing: true, waves: 'left', ink: 'gold', ground: 'navy', where: 'Slideshow end card' },
+  { id: 'end-place', thinRing: true, middle: 'mountains', waves: 'right', ink: 'gold', ground: 'navy', where: 'Slideshow end card (the landmark’s kind, else mountains)' },
 ];
 
 // A landmark stamp's id for each shape the passport draws (its shape comes from its id)
@@ -186,13 +186,13 @@ const TILE_GROUNDS = {
   poster: 'bg-paper-cream text-atlas-night',
 };
 
-function StampTile({ name, where, ground = 'page', poster = false, wide = false, worn = null, drawing = '', children }) {
+function StampTile({ name, where, ground = 'page', poster = false, wide = false, worn = null, children }) {
   const tile = poster ? `poster-look rounded-lg border border-current/20 ${TILE_GROUNDS.poster}` : TILE_GROUNDS[ground];
   return (
     <figure className={`m-0 grid content-start gap-2 ${wide ? 'sm:col-span-2' : ''}`} data-stamp-tile={name}>
       <div className={`relative grid min-h-40 place-items-center overflow-hidden p-4 ${tile}`} data-keep-navy={ground === 'navy' ? '' : undefined}>
         <div
-          className={`grid w-full place-items-center ${wide ? 'max-w-80' : 'max-w-56'} [&>img]:max-h-36 [&>img]:object-contain [&>svg]:max-h-36 ${drawing}`}
+          className={`grid w-full place-items-center ${wide ? 'max-w-80' : 'max-w-56'} [&>img]:max-h-36 [&>img]:object-contain [&>svg]:max-h-36`}
           style={worn ? { filter: `url(#${worn})` } : undefined}
           data-stamp-worn={worn || undefined}
         >
@@ -319,6 +319,7 @@ function StampLabPage() {
                   bottom={mark.bottom}
                   middle={mark.middle}
                   waves={mark.waves}
+                thinRing={mark.thinRing}
                   aria-hidden='true'
                   className={`block h-auto w-full ${INKS[mark.ink]}`}
                 />

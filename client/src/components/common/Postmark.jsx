@@ -79,9 +79,12 @@ const MIDDLES = {
  * made for the ring's middle (about 64 across, round 100, 100). Its ink is its class's colour
  * (styles/prints.css .postmark-red, .postmark-brown). `id` names its two word paths, unique on
  * the page. Decorative, inside a hero's hidden prints; anything else given (a data-* mark) goes
- * on the drawing.
+ * on the drawing. Its outer ring is half as thick again as it was (7.5, was 5: 24 Dec 2026, the
+ * user's wish: "just the outside round border of these and only these 1 half thicker", the pages'
+ * postmarks); `thinRing` keeps the old one, for the postmarks outside that list (the welcome
+ * dialog's, the slideshow's end card's, a One Shot's "seen" stamp).
  */
-function Postmark({ id, top = '', bottom = '', middle = 'plane', waves = false, className = '', ...rest }) {
+function Postmark({ id, top = '', bottom = '', middle = 'plane', waves = false, thinRing = false, className = '', ...rest }) {
   const side = waves === 'left' ? 'left' : waves ? 'right' : 'none';
   const worded = Boolean(top || bottom);
   // A long word over the top is set smaller, so it stays on its arc
@@ -97,7 +100,7 @@ function Postmark({ id, top = '', bottom = '', middle = 'plane', waves = false, 
         </defs>
       ) : null}
       <g fill='none' stroke='currentColor' strokeLinecap='round'>
-        <circle cx='100' cy='100' r='84' strokeWidth='5' />
+        <circle cx='100' cy='100' r='84' strokeWidth={thinRing ? 5 : 7.5} data-postmark-ring='outer' />
         <circle cx='100' cy='100' r={worded ? 50 : 72} strokeWidth='2.5' />
         {side === 'none'
           ? null

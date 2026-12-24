@@ -22,6 +22,7 @@ function OneShotSeenStamp({ id, top = '', bottom = '', word, hang = false }) {
     >
       <Postmark
         id={id}
+        thinRing
         top={top}
         bottom={bottom}
         middle={

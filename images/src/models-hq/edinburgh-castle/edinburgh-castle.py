@@ -21,12 +21,13 @@ from mathutils import noise as mnoise
 setup(base=False)
 BEFORE = set(bpy.data.objects)
 rng = random.Random(1093)
-PL = Plan(0.0115, origin=(13.5, -22.0))
+PL = Plan(0.0115, origin=(10.0, -22.0))
 S = PL.S
-CR = 18.0               # the summit's height above the ground at the rock's foot, metres
+CR = 50.0               # the summit's height above the ground at the rock's foot, metres
 
 M['basalt'] = layered('castleRock', ['#5d5853', '#6a645d', '#524d49', '#64605a'], scale=22.0, distortion=2.5, rough=0.9, bump=0.6, bump_scale=60)
-M['crag'] = material('cragGrass', '#6f9a48', 0.9, vary='#628c3e', vary_scale=10, bump=0.25, bump_scale=200)
+M['ledge'] = material('ledgeRock', '#6f6a63', 0.9, vary='#605b55', vary_scale=30, bump=0.5, bump_scale=200)
+M['scrub'] = material('cragScrub', '#4c6b34', 0.9, vary='#5d7a3c', vary_scale=40, bump=0.4, bump_scale=300)
 M['sandstoneE'] = cavity(material('edinSandstone', '#b7aa93', 0.75, vary='#a89a82', vary_scale=22, bump=0.2, bump_scale=140), 0.01, 0.5)
 M['sandstoneDark'] = cavity(material('edinSandstoneDark', '#9c8f79', 0.8, vary='#8d806b', vary_scale=22, bump=0.25, bump_scale=140), 0.01, 0.5)
 M['edTrim'] = material('edinTrim', '#cfc4ad', 0.7, vary='#c2b69e', vary_scale=22, bump=0.15, bump_scale=140)
@@ -68,30 +69,46 @@ def sdf(X, Y):
     return (-best if inside(X, Y, SUMMIT) else best), s
 
 
-W = 9.0                 # how far the cliffs reach out from the summit's edge
+W, WE = 14.0, 11.0      # how far the cliffs reach out from the summit's edge, and from the Esplanade's
+FACE_KNOTS = ((0.0, 1.0), (0.2, 0.74), (0.33, 0.71), (0.55, 0.47), (0.68, 0.44), (0.9, 0.23), (1.0, 0.2))
 
 
-def crag(X, Y):
-    if X < -105.0 or X > 130.0 or Y < -75.0 or Y > 65.0:
-        return 0.0
-    d, s = sdf(X, Y)
-    if d <= 0.0:
-        return CR
-    w = W * (1.0 + 0.22 * math.sin(s / 2.1) + 0.14 * math.sin(s / 4.7 + 1.3) + 0.08 * math.sin(s / 1.1 + 0.4))    # ribs down the faces
+def face(u):
+    """The sheer face's height (a share of the top) a share u of the way out: steep drops with ledges between."""
+    u = max(0.0, min(1.0, u))
+    for (u0, h0), (u1, h1) in zip(FACE_KNOTS, FACE_KNOTS[1:]):
+        if u <= u1:
+            return h0 + (h1 - h0) * (u - u0) / (u1 - u0)
+    return FACE_KNOTS[-1][1]
+
+
+def cliff_z(d, s, top, w0):
+    """A basalt cliff d metres out from its top edge, s metres along it: ribbed and fluted from top to foot,
+    its ledges wandering, a steep apron of scree at the foot."""
+    w = w0 * (1.0 + 0.12 * math.sin(s / 2.3) + 0.07 * math.sin(s / 5.3 + 1.0) + 0.03 * math.sin(s / 1.15 + 0.4) + 0.025 * math.sin(s / 0.45))
     t = d / w
     if t >= 1.0:
         return 0.0
-    z = CR * (1.0 - t ** 0.55) + 1.1 * math.sin(math.pi * t) * math.sin(s / 3.3 + 2.0 * t)                       # ledges across them
-    return max(z, 0.0)
+    if t < 0.6:
+        return top * face(t / 0.6 + 0.06 * math.sin(s / 6.5) * math.sin(math.pi * t / 0.6))
+    return top * 0.2 * (1.0 - (t - 0.6) / 0.4) ** 1.5
+
+
+def crag(X, Y):
+    if X < -125.0 or X > 135.0 or Y < -80.0 or Y > 70.0:
+        return 0.0
+    d, s = sdf(X, Y)
+    return CR if d <= 0.0 else cliff_z(d, s, CR, W)
 
 
 def esplanade(X, Y):
-    """The Esplanade: a short paved approach falling east from the gate, banked down at its sides and end."""
-    top = CR - 0.4 * CR * max(0.0, X - 100.0) / 14.0
-    dd = math.hypot(max(0.0, X - 114.0), max(0.0, Y - 22.0, -14.0 - Y))
-    if X < 92.0 or dd > 6.0:
+    """The Esplanade: a short paved approach falling a little east from the gate, its sides and end the crag's cliffs."""
+    if X < 92.0 or X > 135.0 or Y < -35.0 or Y > 45.0:
         return 0.0
-    return top * (1.0 - (dd / 6.0) ** 0.7)
+    top = CR - 6.0 * min(1.0, max(0.0, X - 100.0) / 10.0)
+    dx, dy = max(0.0, X - 110.0), max(0.0, Y - 22.0, -14.0 - Y)
+    dd = math.hypot(dx, dy)
+    return top if dd <= 0.0 else cliff_z(dd, 1.3 * Y + 1.7 * X, top, WE)
 
 
 def to_plan(x, y):
@@ -107,7 +124,7 @@ def H(x, y):
     return max(0.0, Hm(*to_plan(x, y)) * S)
 
 
-ROCK, CRAG, LAWN, TOP, PAVE = range(5)
+ROCK, LEDGE, LAWN, TOP, PAVE = range(5)
 
 
 def pick(zu, nz, x, y):
@@ -115,16 +132,47 @@ def pick(zu, nz, x, y):
     z = zu / S
     if z > CR - 0.08 and nz > 0.9:
         return PAVE if 4.0 < X < 34.0 and -16.0 < Y < 8.0 else TOP                    # Crown Square paved
-    if X > 99.0 and -14.0 < Y < 22.0 and nz > 0.85 and z > 2.0:
+    if X > 99.0 and -14.0 < Y < 22.0 and nz > 0.85 and z > CR - 7.0:
         return TOP                                                                    # the Esplanade
-    if nz < 0.62:
-        return ROCK
-    if z > 1.5:
-        return CRAG
+    if z > 0.8 or nz < 0.62:
+        return ROCK if nz < 0.72 else LEDGE                                           # the cliffs, the ledges and the scree
     return LAWN
 
 
-ground_tile(H, [M['basalt'], M['crag'], M['lawn'], M['summitGround'], M['paving']], pick, rings=340, segs=1100)
+ground_tile(H, [M['basalt'], M['ledge'], M['lawn'], M['summitGround'], M['paving']], pick, rings=340, segs=1100)
+PERIM = SEGS[-1][5] + SEGS[-1][6]
+
+
+def edge_at(s):
+    """The summit's edge s metres along it, and the way out from it."""
+    s %= PERIM
+    for ax, ay, dx, dy, LL, c0, L in SEGS:
+        if s <= c0 + L:
+            t = (s - c0) / L
+            return ax + dx * t, ay + dy * t, dy / L, -dx / L
+    return SEGS[0][0], SEGS[0][1], 0.0, 1.0
+
+
+# scrub and tufts on the cliffs' ledges, in 3D
+TUFTS = []
+srng = random.Random(77)
+for i in range(5000):
+    if len(TUFTS) > 420:
+        break
+    ex, ey, nx, ny = edge_at(srng.uniform(0.0, PERIM))
+    dd = srng.uniform(1.0, 0.62 * W)
+    X, Y = ex + nx * dd, ey + ny * dd
+    z = Hm(X, Y)
+    if not 6.0 < z < CR - 4.0:
+        continue
+    e = 0.7
+    sl = math.hypot(Hm(X + e, Y) - Hm(X - e, Y), Hm(X, Y + e) - Hm(X, Y - e)) / (2 * e)
+    if sl > 0.85:
+        continue
+    for q in range(srng.randint(2, 4)):
+        r = srng.uniform(0.55, 1.1)
+        TUFTS.append((PL.p(X + srng.uniform(-1.0, 1.0), Y + srng.uniform(-1.0, 1.0), z + 0.3 * r), r * S, 0.75))
+blob_cloud('cragScrub', M['scrub'], TUFTS, subdivisions=1)
 
 K = Kit(PL)
 
@@ -155,7 +203,7 @@ for k in range(len(WALL) - 1):
         K.solid('trim', [OUT[k], OUT[k + 1], INN[k + 1], INN[k]], CR + wh, CR + wh + 0.2)
     else:
         K.merlons([MID[k], MID[k + 1]], CR + wh, closed=False, w=1.4, h=1.5, step=2.7, depth=1.0, role='dark')
-    if k not in LOW and k % 2 == 0:                                    # a string course along the wall's face
+    if k not in LOW:                                                   # a string course along the wall's face
         K.solid('trim', [FACE[k], FACE[k + 1], OUT[k + 1], OUT[k]], CR + 0.4, CR + 0.85)
 
 
@@ -278,19 +326,27 @@ lathe('chapelApseRoof', M['slateE'], [(3.1 * S, 0.0), (0.0, 2.8 * S)], PL.p(-11.
 cannon(-4.0, 38.6, CR, math.pi / 2 + 0.1, length=5.2, r=0.9)
 
 for y0, y1 in ((-14.0, -12.6), (20.6, 22.0)):                         # the Esplanade's low walls
-    for X0 in range(100, 114, 2):
+    for X0 in range(100, 110, 2):
         X1 = X0 + 2.0
         K.solid('dark', [(X0, y0), (X1, y0), (X1, y1), (X0, y1)], esplanade(X0, 4.0) - 2.0, max(esplanade(X0, 4.0), esplanade(X1, 4.0)) + 1.1)
 K.build({'stone': M['sandstoneE'], 'dark': M['sandstoneDark'], 'trim': M['edTrim'], 'roof': M['slateE'], 'glass': M['window'],
          'door': M['door'], 'carriage': M['carriage'], 'blue': M['blue'], 'white': M['white']}, name='edin')
 
 # ------------------------------------------------------------------ a few trees at the rock's foot, and people
-for k, (X, Y, h) in enumerate(((-60.0, 50.0, 10.0), (-40.0, 57.0, 9.0), (70.0, 50.0, 10.0), (98.0, 34.0, 9.0), (-95.0, -24.0, 10.0),
-                               (40.0, -66.0, 11.0), (-36.0, -72.0, 10.0))):
+FOOT = []
+for s0, n in ((22.0, 3), (70.0, 4), (150.0, 3), (205.0, 3), (300.0, 4), (390.0, 3)):      # clumps of trees hugging the rock's foot
+    ex, ey, nx, ny = edge_at(s0)
+    for q in range(n):
+        dd = W * 1.15 + srng.uniform(1.0, 5.0)
+        u = srng.uniform(-6.0, 6.0)
+        FOOT.append((ex + nx * dd - ny * u, ey + ny * dd + nx * u, srng.uniform(8.5, 12.0)))
+for k, (X, Y, h) in enumerate(FOOT):
     x, y = PL.xy(X, Y)
+    if math.hypot(x, y) + 0.45 * h * S > 1.3:
+        continue
     tree(f'foot{k}', x, y, h=h * S, r=0.45 * h * S, z=G + H(x, y))
 SHIRTS = ('red', 'blue', 'yellow', 'green', 'white')
-for k, (X, Y) in enumerate(((104.0, 2.0), (107.0, 10.0), (110.0, -4.0), (112.0, 14.0), (102.0, 16.0), (14.0, -4.0), (24.0, 2.0), (28.0, -10.0), (-24.0, 0.0))):
+for k, (X, Y) in enumerate(((102.0, 2.0), (104.0, 10.0), (106.0, -4.0), (108.0, 14.0), (101.0, 16.0), (14.0, -4.0), (24.0, 2.0), (28.0, -10.0), (-24.0, 0.0))):
     x, y = PL.xy(X, Y)
     person(f'p{k}', x, y, rng.random() * 6, SHIRTS[k % 5], z=G + H(x, y), scale=PL.people_scale(2.0))
 

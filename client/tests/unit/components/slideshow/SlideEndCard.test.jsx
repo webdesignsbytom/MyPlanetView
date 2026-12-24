@@ -43,6 +43,8 @@ describe('SlideEndCard', () => {
     expect(print.getAttribute('aria-hidden')).toBe('true');
     expect(print.querySelector('.deckle-print.deckle-print-aged img').getAttribute('src')).toBe('/display.jpg');
     expect(print.querySelector('[data-end-postmark="plane"]')).toBeTruthy();
+    // Their outer rings stay thin: only the pages' postmarks got the thicker one (24 Dec 2026)
+    for (const ring of print.querySelectorAll('[data-end-postmark] [data-postmark-ring="outer"]')) expect(ring.getAttribute('stroke-width')).toBe('5');
     // The first confirmed landmark's kind, its picture as a mask in the ink
     const place = print.querySelector('[data-end-postmark="landmark"]');
     expect(place.getAttribute('data-landmark-kind')).toBe('ancient-ruins');

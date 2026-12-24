@@ -90,9 +90,10 @@ function SlideEndCard({ photo = null, onPlayAgain, onShuffleAndPlay, onShare = n
                 </div>
               </div>
             </div>
-            <Postmark id={`${id}-plane`} waves='left' className={`${INK} right-0 top-0 rotate-6`} data-end-postmark='plane' />
+            <Postmark id={`${id}-plane`} waves='left' thinRing className={`${INK} right-0 top-0 rotate-6`} data-end-postmark='plane' />
             <Postmark
               id={`${id}-place`}
+              thinRing
               waves='right'
               middle={kind ? <LandmarkMiddle kind={kind} maskId={`${id}-mask`} /> : 'mountains'}
               className={`${INK} bottom-0 left-0 -rotate-6`}

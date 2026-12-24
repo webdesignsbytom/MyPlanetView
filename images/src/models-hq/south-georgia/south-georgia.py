@@ -190,7 +190,7 @@ MATS = {'board': mat('sgBoard', '#f2efe8', '#e8e4db', 0.7, 2.0, 0.08, 0.05),
         'shade': material('sgShade', '#1f1d1b', 0.9),
         'door': mat('sgDoor', '#5d4632', '#523d2b', 0.7, 0.3, 0.2, 0.03),
         'gold': material('sgGold', '#c9a23c', 0.35, metallic=0.85),
-        'rust': mat('sgRust', '#7a3f25', '#5e301c', 0.9, 0.6, 0.5, 0.05, True),
+        'rust': mat('sgRust', '#6e3a24', '#552c1b', 0.9, 0.6, 0.5, 0.05, True),
         'rust2': mat('sgRust2', '#8f4f2e', '#6e3a22', 0.9, 0.5, 0.5, 0.05, True),
         'rust3': mat('sgRust3', '#5e3424', '#4b2a1d', 0.9, 0.5, 0.5, 0.05, True),
         'iron': material('sgIron', '#2a2a2c', 0.55, metallic=0.5),
@@ -216,7 +216,7 @@ def boards(ax, ay, bx, by, nx, ny, z0, z1, holes=(), span=None):
     the part of a gable a course covers."""
     L = math.hypot(bx - ax, by - ay)
     tx, ty = (bx - ax) / L, (by - ay) / L
-    n = max(1, round((z1 - z0) / 0.36))
+    n = max(1, round((z1 - z0) / 0.42))
     hc = (z1 - z0) / n
     for c in range(n):
         za, zb = z0 + c * hc, z0 + (c + 1) * hc
@@ -229,7 +229,7 @@ def boards(ax, ay, bx, by, nx, ny, z0, z1, holes=(), span=None):
         for a, b in zip(cuts[::2], cuts[1::2]):
             if b - a > 0.05:
                 m = (a + b) / 2
-                K.side_prism('board', ax + tx * m, ay + ty * m, nx, ny, b - a, [(-0.02, za), (0.1, za), (0.1, za + 0.04), (0.0, zb)])
+                K.side_prism('board', ax + tx * m, ay + ty * m, nx, ny, b - a, [(-0.02, za), (0.16, za), (0.16, za + 0.05), (0.0, zb)])
 
 
 FR = 0.16                                                  # a window frame's width

@@ -96,4 +96,14 @@ describe('Postmark', () => {
     expect(svg.getAttribute('viewBox')).toBe('0 0 300 200');
     expect(svg.querySelector('g[stroke] path').getAttribute('d')).toMatch(/^M 186 70 q 7\.5/);
   });
+
+  // 24 Dec 2026, the user's wish: "just the outside round border of these and only these 1 half thicker"
+  it('draws its outer ring half as thick again, the inner as it was; thinRing keeps the old outer ring', () => {
+    const ringsOf = (container) => [...container.querySelectorAll('svg > g[stroke] > circle')].map((c) => c.getAttribute('stroke-width'));
+    const { container, unmount } = render(<Postmark id='mark' top='SAFE' bottom='TRAVELS' />);
+    expect(ringsOf(container)).toEqual(['7.5', '2.5']);
+    expect(container.querySelector('[data-postmark-ring="outer"]').getAttribute('r')).toBe('84');
+    unmount();
+    expect(ringsOf(render(<Postmark id='mark' top='WELCOME' bottom='ABOARD' thinRing />).container)).toEqual(['5', '2.5']);
+  });
 });
