@@ -50,6 +50,12 @@ const PHOTOS = {
 // The three on the home page's top (components/home/HomeHero.jsx; 24 Dec 2026, the user's pick from
 // the hero lab): Mount Fuji, Machu Picchu and Railay Beach, round your world map
 export const HOME_HERO_PHOTOS = Object.freeze(['392', '604', '764']);
+// The four in the row between the members' words and the questions (components/home/HomeTravelRow.jsx;
+// the same day, the user's wish: "a row of 4 images just like this from the challenges page"):
+// Cuernos del Paine, Hawa Mahal, Uluru and the Mamanuca Islands, none of them the top's
+export const HOME_ROW_PHOTOS = Object.freeze(['152', '356', '036', '242']);
+// Every one the home page shows, each credited on the credits page
+export const HOME_PAGE_PHOTOS = Object.freeze([...HOME_HERO_PHOTOS, ...HOME_ROW_PHOTOS]);
 
 // The licences the photos are under
 export const LICENCES = {

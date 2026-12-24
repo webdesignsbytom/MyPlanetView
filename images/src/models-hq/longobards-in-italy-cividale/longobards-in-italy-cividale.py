@@ -78,9 +78,9 @@ WEST = [(x - GW * e[0], y - GW * e[1]) for k, (x, y) in enumerate(CTR) for e in 
 ROCK = ('#a49d8c', '#ada694', '#9d9685', '#a8a190')
 land = Land(grass=('#5f9440', '#54873a'), earth='#5c9140', cut='#5a8c3e')
 cliff(land, [(x * S, y * S) for x, y in EAST], height=H_CL, seed=17, colours=ROCK, talus='#979080', fade=0.1, back=None)
-cliff(land, [(x * S, y * S) for x, y in reversed(WEST)], height=H_CL, seed=23, colours=ROCK, talus='#979080', fade=0.1, back=None)
+cliff(land, [(x * S, y * S) for x, y in reversed(WEST[:5])], height=H_CL, seed=23, colours=ROCK, talus='#979080', fade=0.12, back=None)   # it lies back to a slope inside the tile
 RIVER = meander_river(land, [(x * S, y * S) for x, y in CTR], width=0.17, depth=0.03, level=-0.025, wiggle=0.2, seed=8, bar='pebble', reeds=24,
-                      riffles=1, colour='#3f8a7e')
+                      riffles=0, colour='#3f8a7e')
 land.build()
 ZW = -0.025 / S                                               # the river's surface, metres
 ZTOP = H_CL / S                                               # the plateaus' height over the gorge's floor, metres
@@ -321,9 +321,9 @@ hr = random.Random(77)
 
 def try_house(cx, cy, w, d):
     corners = [(cx + sx * w / 2, cy + sy * d / 2) for sx in (-1, 1) for sy in (-1, 1)]
-    if any(PL.r(x, y) > PL.reach - 18.0 for x, y in corners):
+    if any(PL.r(x, y) > PL.reach - 13.0 for x, y in corners):
         return False
-    if any(abs(side(x, y)) < GW + 4.5 for x, y in corners):
+    if any(abs(side(x, y)) < GW + 1.0 for x, y in corners):            # right up to the brink, as Cividale's houses stand
         return False
     lo, hi = ground_under(cx, cy, 0.0, -w / 2, -d / 2, w / 2, d / 2)
     if hi - lo > 3.0 or lo < ZTOP * 0.6:
@@ -337,15 +337,15 @@ def try_house(cx, cy, w, d):
     return True
 
 
-for y in [-80.0 + 11.0 * j for j in range(16)]:
+for y in [-84.0 + 9.5 * j for j in range(19)]:
     x = -90.0 + hr.uniform(0.0, 5.0)
     while x < 90.0:
-        w, d = hr.uniform(8.0, 12.0), hr.uniform(7.5, 9.5)
+        w, d = hr.uniform(7.0, 10.0), hr.uniform(6.5, 8.5)
         cx, cy = x + w / 2, y + hr.uniform(-1.0, 1.0)
         town = side(cx, cy) > 0.0 or (-78.0 < cy < 12.0)
         if town:
             try_house(cx, cy, w, d)
-        x += w + hr.uniform(1.4, 3.0)
+        x += w + hr.uniform(1.0, 2.2)
 for k, (cx, cy, w, d, lo) in enumerate(HOUSES):
     PL.set(cx, cy, 0.0, lo)
     K.house(-w / 2, -d / 2, w / 2, d / 2, hr.choice((7.5, 8.5, 9.5, 11.0)), f'w{k % 5}', roof=f'r{(k * 7) % 3}', trim='trim', front=(0.0, -1.0),

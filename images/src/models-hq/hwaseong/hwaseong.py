@@ -65,6 +65,7 @@ WALL_H = 5.5                                  # the walls' walk over the ground 
 W = [(-60.0, 6.0), (-26.0, 1.0), (-12.0, 0.0), (12.0, 0.0), (26.0, 1.0), (60.0, 7.0)]     # the walls' middle line, west to east
 OC, R_OUT, R_IN = (0.0, -6.0), 16.0, 12.8     # the ongseong's middle and radii
 TOP2 = WALL_H + 0.1                           # the walks of the ongseong and the jeokdae, a step over the walls'
+WALL_END = 0.10                               # the walls, their plinth and the path in front end this far inside the rim
 
 
 def seg_normals(pts):
@@ -144,7 +145,7 @@ def pick(z, nz, x, y):
     s = wall_s(X, Y)
     if s > 2.0 and gh(X, Y) > 0.12:
         return RAMPART
-    if -4.6 < s < -1.8 or any(abs(X - hx) < hw / 2 + 1.6 and abs(Y - hy) < hd / 2 + 1.6 for hx, hy, hw, hd in HANOK):
+    if -4.6 < s < -1.8 and PL.r(X, Y) < (PLINTH_R - WALL_END) / S or any(abs(X - hx) < hw / 2 + 1.6 and abs(Y - hy) < hd / 2 + 1.6 for hx, hy, hw, hd in HANOK):
         return PATH
     return LAWN
 
@@ -211,8 +212,8 @@ for i in range(len(W) - 1):
     if i == 2:
         continue                                                           # the gate's base stands there
     quad = [OUTER[i], OUTER[i + 1], INNER[i + 1], INNER[i]]
-    K.clipped('granite', quad, -0.3, WALL_H, margin=0.055)                # ended just inside the rim, the grass running round in front
-    K.clipped('plinth', offset_line(W, 2.5)[i:i + 2] + [OUTER[i + 1], OUTER[i]], -0.3, 1.2, margin=0.055)       # the plinth course
+    K.clipped('granite', quad, -0.3, WALL_H, margin=WALL_END)             # ended inside the rim, plain grass running round in front
+    K.clipped('plinth', offset_line(W, 2.5)[i:i + 2] + [OUTER[i + 1], OUTER[i]], -0.3, 1.2, margin=WALL_END)    # the plinth course
     parapet_line(OUTER[i], OUTER[i + 1], WALL_H, skip=lambda x, y: in_ongseong(x, y) or by_jeokdae(x, y) or abs(x) < 12.4)
 
 # ------------------------------------------------------------------ the jeokdae guard platforms either side

@@ -94,7 +94,8 @@ export const homeFeatures = [
     // Yellow, and New York's city stamp in green across the slideshow's corner (24 Dec 2026, the
     // user's wishes)
     postmark: { top: 'SENT WITH', bottom: 'LOVE', middle: 'plane', ink: 'yellow', place: 'left-[4%] -top-10 -rotate-12' },
-    extras: [{ city: { code: 'US', place: 'NEW YORK' }, ink: 'green', rotate: 8, place: 'left-[46%] bottom-[6%] w-[26%]' }],
+    // (a quarter bigger than first drawn, round the same middle; the user's wish, the same day)
+    extras: [{ city: { code: 'US', place: 'NEW YORK' }, ink: 'green', rotate: 8, place: 'left-[43%] bottom-[4%] w-[32.5%]' }],
     kicker: 'Shared privately',
     title: 'Share it privately, with the people you choose',
     paragraphs: [
@@ -115,10 +116,11 @@ export const homeFeatures = [
   {
     id: 'plan',
     // City stamps of the trip's stops, Marrakesh's orange where the postmark was and Havana's red
-    // on the map's lower corner (24 Dec 2026, the user's wish)
+    // on the map's lower corner (24 Dec 2026, the user's wish), then twice as big round the same
+    // middles (the same day, the user's wish)
     extras: [
-      { city: { code: 'MA', place: 'MARRAKESH', shape: 'diamond' }, ink: 'orange', rotate: 10, place: 'right-[10%] -top-6 w-[22%]' },
-      { city: { code: 'CU', place: 'LA HABANA' }, ink: 'deep', rotate: -8, place: 'left-[3%] bottom-[4%] w-[24%]' },
+      { city: { code: 'MA', place: 'MARRAKESH', shape: 'diamond' }, ink: 'orange', rotate: 10, place: 'right-[-1%] -top-12 w-[44%]' },
+      { city: { code: 'CU', place: 'LA HABANA' }, ink: 'deep', rotate: -8, place: 'left-[-6%] bottom-[-8%] w-[48%]' },
     ],
     kicker: 'Trips and plans',
     title: 'Plan your next adventure',
@@ -185,7 +187,8 @@ export const homeCollect = {
 // Keepsakes, a feature row like the others
 export const homeKeepsakes = {
   id: 'keepsakes',
-  postmark: { top: 'WISH YOU', bottom: 'WERE HERE', middle: 'plane', ink: 'red' },
+  // Further up and right than the rows' own place (24 Dec 2026, the user's wish)
+  postmark: { top: 'WISH YOU', bottom: 'WERE HERE', middle: 'plane', ink: 'red', place: 'right-[4%] -top-10 rotate-12' },
   // Rome's city stamp in green under the poster, and an orange postmark between the poster and the
   // postcard (24 Dec 2026, the user's wish)
   extras: [

@@ -8,7 +8,7 @@ import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
 import { festivalGuidePhoto } from '@/utils/countries/guidePhotos';
 import { countryName } from '@/utils/map/countries';
 import { countryPagePath } from '@/utils/constants/routes';
-import { HOME_HERO_PHOTOS, HOME_PLACES } from '@/utils/home/destinations';
+import { HOME_PAGE_PHOTOS, HOME_PLACES } from '@/utils/home/destinations';
 import {
   ABOUT_BAND_PHOTOS,
   ABOUT_HERO_PHOTOS,
@@ -126,10 +126,11 @@ function byCountry(entries, prefix) {
     .sort((a, b) => (a.id.endsWith('-other') ? 1 : b.id.endsWith('-other') ? -1 : a.title.localeCompare(b.title, 'en')));
 }
 
-// The travel photos on the home page's top (components/home/HomeHero.jsx; the turning globe's
-// twenty cards and its picture of the Earth until 24 Dec 2026)
+// The travel photos on the home page: its top's three (components/home/HomeHero.jsx; the turning
+// globe's twenty cards and its picture of the Earth until 24 Dec 2026) and the row of four further
+// down (components/home/HomeTravelRow.jsx)
 function homeSection() {
-  const places = HOME_HERO_PHOTOS.map((id) => HOME_PLACES.find((place) => place.id === id)).map((place) =>
+  const places = HOME_PAGE_PHOTOS.map((id) => HOME_PLACES.find((place) => place.id === id)).map((place) =>
     entry(`home:${place.id}`, `${place.site}, ${place.country}`, 'The home page', place.credit, {
       picture: { avif: '', webp: '', src: place.image, full: place.image },
     }),

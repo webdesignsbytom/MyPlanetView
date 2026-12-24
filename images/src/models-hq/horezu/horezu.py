@@ -419,7 +419,7 @@ OX = PL.ox
 for (gx, gy, gr), seed in (((OX - 16.0, 25.0, 6.0), 51), ((OX - 3.0, 26.5, 6.5), 52), ((OX + 10.0, 25.5, 6.0), 53), ((OX + 21.0, 20.0, 5.0), 54),
                            ((OX - 26.0, 14.0, 5.5), 59), ((OX + 26.0, 9.0, 5.5), 60)):           # the wooded hills behind and at the sides
     cx, cy = PL.xy(gx, gy)
-    wood(land, area=(cx, cy, gr * S), kind='mixed', size=0.085, density=3.0, cap=90, seed=seed, gaps=0.04, edge=0.12, avoid=keep_clear)
+    wood(land, area=(cx, cy, gr * S), kind='mixed', size=0.1, density=3.2, cap=90, seed=seed, gaps=0.04, edge=0.12, avoid=keep_clear)
 for (gx, gy, gr), seed in (((OX + 26.0, -8.0, 4.5), 55), ((OX - 27.0, -10.0, 4.5), 56), ((OX + 13.0, -25.0, 4.0), 57), ((14.5, -13.5, 2.6), 58),
                            ((OX - 14.0, -25.0, 3.2), 66)):                                        # broadleaf groups on the lawns
     cx, cy = PL.xy(gx, gy)

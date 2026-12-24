@@ -178,7 +178,10 @@ describe('the home page’s words', () => {
     expect(marks('plan')).toEqual([['MARRAKESH', 'orange'], ['LA HABANA', 'deep']]);
     expect(marks('keepsakes')).toEqual([['ROME', 'green'], ['PAR AVION', 'orange']]);
     // Each where the user marked it: a place and a width of its own
-    for (const mark of rows.flatMap((item) => item.extras || [])) expect(mark.place).toMatch(/(^| )w-\[\d+%\]/);
+    for (const mark of rows.flatMap((item) => item.extras || [])) expect(mark.place).toMatch(/(^| )w-\[[\d.]+%\]/);
+    // New York's a quarter bigger than first drawn, Marrakesh's and Havana's twice (the same day)
+    expect(row('share').extras[0].place).toContain('w-[32.5%]');
+    expect(row('plan').extras.map((mark) => mark.place.match(/w-\[(\d+)%\]/)[1])).toEqual(['44', '48']);
   });
 
   // 24 Dec 2026, the user's pick: Japan's card in place of France's, and its words say so

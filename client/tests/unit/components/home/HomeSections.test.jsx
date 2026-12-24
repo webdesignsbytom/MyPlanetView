@@ -89,7 +89,9 @@ describe('HomeSections', () => {
     expect(placeOf('album')).toContain('right-[4%] -top-10 rotate-12');
     // and the share row's further left and up (the same day, the user's wish)
     expect(placeOf('share')).toContain('left-[4%] -top-10 -rotate-12');
-    for (const row of ['moments', 'keepsakes']) {
+    // and the keepsakes' further up and right (the same day)
+    expect(placeOf('keepsakes')).toContain('right-[4%] -top-10 rotate-12');
+    for (const row of ['moments']) {
       expect(placeOf(row)).toMatch(/(right|left)-\[10%\] -top-6 -?rotate-12/);
     }
     // The share row's postmark is yellow (the same day, the user's wish)
@@ -124,6 +126,19 @@ describe('HomeSections', () => {
 
   // 24 Dec 2026, the user's wishes: not a map (the planning row shows one), Thailand's celebration,
   // and the banner only as tall as its words
+  // 24 Dec 2026, the user's wishes: a row of four travel photos between the members' words and the
+  // questions, half the sections' gap either side of it
+  it('lays the travel photos between the members’ words and the questions, closer than the sections', () => {
+    open();
+    const band = sections().querySelector('[data-home-row-band]');
+    // (the members' words first, when there are any: none have loaded here)
+    const kids = [...band.children].slice(-2);
+    expect(kids[0].hasAttribute('data-home-row-prints')).toBe(true);
+    expect(kids[1].hasAttribute('data-home-questions')).toBe(true);
+    expect(band.getAttribute('class')).toContain('gap-10 sm:gap-12 lg:gap-14');
+    expect(band.parentElement.getAttribute('class')).toContain('gap-20 sm:gap-24 lg:gap-28');
+  });
+
   it('shows Thailand’s celebration on the free banner, cropped to its words’ height', () => {
     open();
     const photo = sections().querySelector('[data-home-free-photo]');

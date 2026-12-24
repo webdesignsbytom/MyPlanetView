@@ -150,7 +150,7 @@ class Fields:
     def __init__(self, land):
         self.i_road = land.mat(material('sgRoad', '#cdbf9f', 0.95, vary='#c2b493', vary_scale=60.0, bump=0.3, bump_scale=600.0))
         self.i_red = land.mat(material('sgEarth', '#a77b62', 0.95, vary='#9c735c', vary_scale=40.0, bump=0.3, bump_scale=500.0))
-        self.i_karst = land.mat(material('sgKarst', '#cdc6b3', 0.95, vary='#c0b9a6', vary_scale=40.0, bump=0.5, bump_scale=400.0))
+        self.i_karst = land.mat(scenery_rock('sgKarst', '#bcb29f', dark='#a69c89', scale=0.03, bump=0.8))   # warm pale grey rock, textured
         self.i_straw = land.mat(material('sgStraw', '#cdb877', 0.95, vary='#c3ad6c', vary_scale=40.0, bump=0.3, bump_scale=500.0))
 
     def shape(self, x, y, z):
@@ -168,7 +168,7 @@ class Fields:
         fx, fy = F(x, y)
         k = plot_at(fx, fy)
         if k is None:
-            if hill(fx, fy) > 5.0 and math.hypot(x, y) < 1.34 and nz(x, y, 5.0, 8.8) > 0.12:   # pale karst through the hills' grass
+            if hill(fx, fy) > 6.0 and math.hypot(x, y) < 1.33 and nz(x, y, 11.0, 8.8) + 0.45 * nz(x, y, 31.0, 2.7) > 0.34:   # small ragged karst outcrops in the hills' grass
                 return self.i_karst
             return None
         if KINDS[k] in ('vine', 'lavender', 'garden'):
@@ -204,7 +204,7 @@ MATS = {'wall': rubble('sgWall', '#a29b8b', '#787266', 0.45, 0.28, S, vary='#938
         'pile': rubble('sgPile', '#c4bdad', '#938d80', 0.4, 0.3, S, vary='#b0a999'),
         'vine': material('sgVine', '#5c8a35', 0.85, vary='#6a963c', vary_scale=60.0, bump=0.5, bump_scale=300.0),
         'lav': material('sgLavender', '#938eab', 0.85, vary='#8984a0', vary_scale=60.0, bump=0.5, bump_scale=300.0),
-        'karst': cavity(material('sgKarstRock', '#d3ccba', 0.9, vary='#c6bfac', vary_scale=30.0, bump=0.4, bump_scale=300.0), 0.02, 0.5),
+        'karst': scenery_rock('sgKarstRock', '#b7ad9a', dark='#a29885', scale=0.02, bump=0.7),
         'wheat': material('sgWheat', '#d8bf6e', 0.9, vary='#ccb062', vary_scale=60.0, bump=0.5, bump_scale=300.0),
         'veg': material('sgGarden', '#6f9e3e', 0.85, vary='#7aa846', vary_scale=60.0, bump=0.4, bump_scale=300.0),
         'chapel': cavity(material('sgChapel', '#ddd5c2', 0.85, vary='#d2c9b4', vary_scale=40.0, bump=0.2, bump_scale=500.0), 0.02, 0.5),
@@ -412,18 +412,43 @@ def hills(x, y):
 
 
 wood(land, hills, kind='broadleaf', size=0.05, density=2.4, cap=200, seed=37, gaps=0.1, colours=('#46612f', '#52703a', '#5d7a40'), avoid=keep_off)
-kr = random.Random(57)                                     # karst boulders out on the hills between the groups
-nb = 0
-for _ in range(400):
-    if nb >= 26:
+VIEW = (math.sin(math.radians(18.0)), math.cos(math.radians(18.0)))   # away from the camera, in the frame
+
+
+def open_grass(fx, fy, m):
+    """Clear of every tree group by m, and not just behind one, where it would show among the crowns."""
+    for cx, cy, rc in CLUMPS:
+        dx, dy = fx - cx, fy - cy
+        if math.hypot(dx, dy) < rc + m:
+            return False
+        along = dx * VIEW[0] + dy * VIEW[1]
+        if 0.0 < along < 45.0 and abs(dx * VIEW[1] - dy * VIEW[0]) < rc + 5.0:
+            return False
+    return True
+
+
+def stone_group(rnd, gx, gy, ok):
+    """Two or three karst stones lying together, one bigger."""
+    for k in range(rnd.choice((2, 3, 3))):
+        fx, fy = gx + rnd.uniform(-3.0, 3.0), gy + rnd.uniform(-3.0, 3.0)
+        X, Y = T(fx, fy)
+        if math.hypot(X, Y) > 1.3 or not ok(fx, fy):
+            continue
+        r = rnd.uniform(1.1, 2.2) if k == 0 else rnd.uniform(0.6, 1.2)
+        K.blob('karst', fx, fy, gz(fx, fy) + 0.2 * r, r, 0.6)
+
+
+kr = random.Random(57)                                     # karst stones in small groups on the hills' open grass
+GC = []
+for _ in range(600):
+    if len(GC) >= 8:
         break
-    fx, fy = kr.uniform(-95.0, 95.0), kr.uniform(HILL0 + 8.0, 100.0)
-    X, Y = T(fx, fy)
-    if math.hypot(X, Y) > 1.3 or hill(fx, fy) < 6.0 or any(math.hypot(fx - cx, fy - cy) < rc + 3.0 for cx, cy, rc in CLUMPS):
+    gx, gy = kr.uniform(-95.0, 95.0), kr.uniform(HILL0 + 8.0, 100.0)
+    X, Y = T(gx, gy)
+    if math.hypot(X, Y) > 1.27 or hill(gx, gy) < 6.0 or not open_grass(gx, gy, 9.0) or any(math.hypot(gx - a, gy - b) < 16.0 for a, b in GC):
         continue
-    r = kr.uniform(1.4, 3.0)
-    K.blob('karst', fx, fy, gz(fx, fy) + 0.2 * r, r, 0.6)
-    nb += 1
+    stone_group(kr, gx, gy, lambda fx, fy: open_grass(fx, fy, 8.0) and hill(fx, fy) > 5.0)
+    GC.append((gx, gy))
 
 
 def margin(x, y):
@@ -432,21 +457,19 @@ def margin(x, y):
         x0 - 3.0 < fx < x1 + 3.0 and y0 - 3.0 < fy < y1 + 3.0 for x0, y0, x1, y1 in PLOTS.values()) else -1.0
 
 
-wood(land, margin, kind='broadleaf', size=0.026, density=0.7, cap=60, seed=47, gaps=0.6, colours=('#5d7840', '#6a8547', '#53703a'), avoid=keep_off)
-mr = random.Random(61)                                     # stones lying out in the margin's grass
-ns = 0
+mr = random.Random(61)                                     # stones in small groups out in the margin's grass
+MC = []
 for _ in range(600):
-    if ns >= 22:
+    if len(MC) >= 8:
         break
     a = mr.uniform(0.0, 2 * math.pi)
-    rr = mr.uniform(R_M - 14.0, R_M - 4.0)
-    fx, fy = rr * math.cos(a), rr * math.sin(a)
-    X, Y = T(fx, fy)
-    if margin(X, Y) < 0.0 or not land.clear(X, Y, 0.02):
+    rr = mr.uniform(R_M - 13.0, R_M - 6.0)
+    gx, gy = rr * math.cos(a), rr * math.sin(a)
+    X, Y = T(gx, gy)
+    if margin(X, Y) < 0.0 or not land.clear(X, Y, 0.02) or any(math.hypot(gx - p, gy - q) < 20.0 for p, q in MC):
         continue
-    r = mr.uniform(0.7, 1.6)
-    K.blob('karst', fx, fy, gz(fx, fy) + 0.15 * r, r, 0.6)
-    ns += 1
+    stone_group(mr, gx, gy, lambda fx, fy: margin(*T(fx, fy)) > 0.0 and land.clear(*T(fx, fy), 0.02))
+    MC.append((gx, gy))
 
 
 def wild(x, y):

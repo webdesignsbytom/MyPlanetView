@@ -8,7 +8,7 @@ import { POSTCARD_PHOTOS } from '@/utils/postcards/postcardPhotos';
 import festivals from 'virtual:country-festival-photos';
 import { FESTIVAL_PHOTOS } from '@/content/countries/festivalPhotos.generated';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
-import { HOME_HERO_PHOTOS, HOME_PLACES } from '@/utils/home/destinations';
+import { HOME_HERO_PHOTOS, HOME_PAGE_PHOTOS, HOME_PLACES, HOME_ROW_PHOTOS } from '@/utils/home/destinations';
 import {
   BACK_TO_MAP_PLACES,
   CROPPED_WORDS,
@@ -54,7 +54,7 @@ describe('creditSections', () => {
     expect(festivals.length).toBeGreaterThan(100);
     expect(entriesOf(sectionOf(sections, 'one-shots'))).toHaveLength(ONE_SHOTS.filter((item) => oneShotPhotos.ONE_SHOT_PHOTOS[item.key]).length);
     expect(creditCount(sections)).toBe(
-      LANDMARK_COUNT + festivals.length + entriesOf(sectionOf(sections, 'one-shots')).length + HOME_HERO_PHOTOS.length + entriesOf(sectionOf(sections, 'pages')).length,
+      LANDMARK_COUNT + festivals.length + entriesOf(sectionOf(sections, 'one-shots')).length + HOME_PAGE_PHOTOS.length + entriesOf(sectionOf(sections, 'pages')).length,
     );
   });
 
@@ -119,10 +119,13 @@ describe('creditSections', () => {
 
   // 24 Dec 2026: the three on the home page's top; the globe's picture of the Earth and its twenty
   // cards' photos before
-  it('credits the three travel photos on the home page’s top, and no globe', () => {
+  it('credits the home page’s travel photos, its top’s three and the row’s four, and no globe', () => {
     const home = entriesOf(sectionOf(sections, 'home'));
-    expect(home.map((item) => item.id)).toEqual(HOME_HERO_PHOTOS.map((id) => `home:${id}`));
+    expect(home.map((item) => item.id)).toEqual(HOME_PAGE_PHOTOS.map((id) => `home:${id}`));
     expect(HOME_HERO_PHOTOS).toEqual(['392', '604', '764']);
+    // and the row of four further down (24 Dec 2026), none of them the top's
+    expect(HOME_ROW_PHOTOS).toEqual(['152', '356', '036', '242']);
+    expect(new Set(HOME_PAGE_PHOTOS).size).toBe(7);
     expect(find(sections, 'home:globe')).toBeUndefined();
     const fuji = find(sections, 'home:392');
     expect(fuji).toMatchObject({ name: 'Mount Fuji, Japan', author: 'Suicasmo', licence: 'CC BY-SA 4.0' });

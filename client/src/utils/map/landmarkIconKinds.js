@@ -237,6 +237,8 @@ const OVERRIDES = Object.freeze({
   'kladruby-nad-labem-stud': 'countryside',
   'orto-botanico-padua': 'garden',
   'seowon-academies-dosan-seowon': 'temple',
+  'berlin-modernist-estates-hufeisensiedlung': 'modern',
+  'stari-grad-plain': 'countryside',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

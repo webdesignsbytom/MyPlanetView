@@ -51,7 +51,7 @@ def plan_of(x, y):
 
 
 # ------------------------------------------------------------------ the ground: the yard's road and paving, the grass by the quay, the canal
-RIM_D0, RIM_D1, RIM_WZ = 4.6, 0.3, -0.15           # the canal rises to the rim over this band (metres in from the edge) to just under G
+RIM_D0, RIM_D1, RIM_WZ = 3.4, 0.3, -0.15           # the canal rises to the rim over this band (metres in from the edge) to just under G
 
 
 def gh(X, Y):
@@ -190,7 +190,7 @@ for x, za, zb in ((-20.0, 21.0, 8.4), (-2.0, 17.0, 8.4), (16.0, 12.0, 8.4)):
     bridge(x, za, zb)
 
 # ------------------------------------------------------------------ the quay on the Schie, a barge, trees, lamps and people
-QEND = math.sqrt((PL.reach - 2.5) ** 2 - (QY - 0.55 - PL.oy) ** 2)  # the quay wall stops 2.5 m inside the rim, where the canal has risen
+QEND = math.sqrt((PL.reach - 1.0) ** 2 - (QY - 0.55 - PL.oy) ** 2)  # the quay wall stops 1.0 m inside the rim, where the canal has risen
 QX0, QX1 = PL.ox - QEND, PL.ox + QEND
 K.clipped('quay', [(QX0, QY - 0.5), (QX1, QY - 0.5), (QX1, QY + 0.1), (QX0, QY + 0.1)], WZ - 0.6, 0.12)
 K.clipped('quay', [(QX0, QY - 0.55), (QX1, QY - 0.55), (QX1, QY + 0.25), (QX0, QY + 0.25)], 0.08, 0.3)

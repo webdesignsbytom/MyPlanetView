@@ -376,6 +376,32 @@ test.describe('The home page', () => {
     await expect(menu).toBeFocused();
   });
 
+  // 24 Dec 2026, the user's wish: "a row of 4 images just like this from the challenges page"
+  // between the members' words and the questions
+  test('a row of four travel photos lies between the members’ words and the questions', async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await openHome(page);
+    const row = page.locator('[data-home-row-prints]');
+    await row.scrollIntoViewIfNeeded();
+    const prints = row.locator('[data-home-row-print]');
+    await expect(prints).toHaveCount(4);
+    await expect.poll(() => prints.locator('img').evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0))).toBe(true);
+    // Under the quotes, over the questions
+    const [quotes, box, questions] = await Promise.all([
+      page.locator('[data-home-quote]').first().boundingBox(),
+      row.boundingBox(),
+      page.getByRole('heading', { name: 'Questions, answered' }).boundingBox(),
+    ]);
+    expect(box.y).toBeGreaterThan(quotes.y + quotes.height);
+    expect(box.y + box.height).toBeLessThan(questions.y);
+    // half the sections' gap either side of it (the same day, the user's wish)
+    const gapOf = (locator) => locator.evaluate((el) => parseFloat(getComputedStyle(el).rowGap));
+    const [band, sections] = await Promise.all([gapOf(page.locator('[data-home-row-band]')), gapOf(page.locator('[data-home-row-band]').locator('..'))]);
+    expect(band).toBe(sections / 2);
+    await expect(row.locator('[data-home-row-stamp]')).toHaveCount(2);
+    await expect(row.locator('[data-home-row-postmark]')).toHaveCount(3);
+  });
+
   // 24 Dec 2026, the user's wish: the Kyoto stamp down "so it overlaps the image below it and the
   // background map"
   test('the hero’s Kyoto stamp lies across the map and the beach photo’s corner', async ({ page }) => {

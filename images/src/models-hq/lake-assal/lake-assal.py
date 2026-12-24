@@ -6,7 +6,8 @@
 # are pushed up into pressure ridges: bright wet white near the water, creamy further out, dusty in
 # patches. On the left a rugged field of black basalt, piled blocks and pressure ridges with dark sand
 # between, sends a long tongue out into the water, its lower edges crusted white. Behind, a low scarp of
-# basalt ledges and scree rises to the rim and is cut there; the tile's side shows uneven beds. An Afar
+# basalt ledges and scree rises; it and the lava field ease down to the rim, where the top wraps over the
+# tile's edge in its own colour to the wood. An Afar
 # salt caravan crosses the flat, three dromedaries carrying bundles of salt slabs on wooden frames, led by
 # their herder; a white 4x4 stands at the end of its tracks, with a few visitors beside it and at the water.
 # Run: blender -b --factory-startup -P lake-assal.py -- lake-assal-1024.png 1024 lake-assal.blend [samples]
@@ -146,11 +147,6 @@ M['laCrust'] = cavity(material('laCrust', '#fbfaf5', 0.45, vary='#efece3', vary_
 M['laBasalt'] = salted('laBasalt', '#47423d', '#f4f2ec', ZW + 0.15)
 M['laSand'] = salted('laSand', '#45403b', '#efece4', ZW + 0.1)
 M['laScree'] = cavity(material('laScree', '#6c635a', 0.95, vary='#5d554d', vary_scale=1.0 / (0.6 * S), bump=0.8, bump_scale=1.0 / (0.05 * S)), 0.05, 0.7)
-M['laCutSalt'] = material('laCutSalt', '#ddd5c4', 0.9, vary='#d0c7b4', vary_scale=1.0 / (0.25 * S), bump=0.4, bump_scale=1.0 / (0.05 * S))
-M['laCutSilt'] = material('laCutSilt', '#a8a092', 0.95, vary='#9a9284', vary_scale=1.0 / (0.3 * S), bump=0.4, bump_scale=1.0 / (0.06 * S))
-M['laCutSand'] = material('laCutSand', '#bcb09a', 0.95, vary='#ada18b', vary_scale=1.0 / (0.25 * S), bump=0.4, bump_scale=1.0 / (0.05 * S))
-M['laCutAsh'] = material('laCutAsh', '#8f8171', 0.95, vary='#827565', vary_scale=1.0 / (0.3 * S), bump=0.5, bump_scale=1.0 / (0.06 * S))
-M['laCutBasalt'] = cavity(material('laCutBasalt', '#605a54', 0.9, vary='#534d48', vary_scale=1.0 / (0.3 * S), bump=0.7, bump_scale=1.0 / (0.08 * S)), 0.04, 0.75)
 M['laCrystal'] = material('laCrystal', '#fbfbf8', 0.3, vary='#eef0ee', vary_scale=1.0 / (0.1 * S), sss=0.15, coat=0.4)
 M['laPearl'] = material('laPearl', '#f7f6f0', 0.5)
 M['laRock'] = salted('laRock', '#4d4843', '#f4f2ec', ZW + 0.2)
@@ -216,7 +212,7 @@ def tongue(x, y):
     """How far inside the lava tongue (m, negative outside), and how far along it from its root (0 to 1)."""
     (t1, off1), (t2, off2) = along(x, y, TONGUE[0], TONGUE[1]), along(x, y, TONGUE[1], TONGUE[2])
     t, off = (0.5 * t1, off1) if off1 < off2 else (0.5 + 0.5 * t2, off2)
-    return 2.2 * (1.0 - t) + 0.7 * t + 0.6 * nz(x * 0.3, y * 0.3, 2.2) + 0.2 * nz(x * 1.0, y * 1.0, 2.3) - off, t
+    return 2.2 * (1.0 - t) + 0.7 * t + 0.6 * nz(x * 0.3, y * 0.3, 2.2) + 0.2 * nz(x, y, 2.3) - off, t
 
 
 def spit(x, y):
@@ -258,8 +254,8 @@ def polygons(x, y):
     return (second - best) / 2
 
 
-def cell(x, y, features=True):
-    """The ground's height at (x, y) and what it is; without features, only the lake's basin and the flat."""
+def raw_cell(x, y, features=True):
+    """The ground's height at (x, y) and what it is, before the ease to the rim; without features, only the lake's basin and the flat."""
     d, q = basin(x, y)
     if d < 0.0:                                                        # the lake floor: a white shelf, then the deep
         z, kind = ZW - 0.06 - 0.22 * smooth(-d / 2.5) - 1.9 * smooth((0.85 - q) / 0.55) * smooth(-d / 3.0) + 0.04 * nz(x * 0.5, y * 0.5, 4.0), 'bed'
@@ -309,42 +305,51 @@ def cell(x, y, features=True):
     return z, kind
 
 
+# the ease to the rim (23 Dec 2026, the user's rule): the flat, the lava field and the scarp come down to the base's
+# top at its edge over a band inside it, wider where the ground stands higher there; the lake stays well inside it
+RIN = (PLINTH_R - 0.01) / S                                            # where ground_tile's top meets its rounded edge, in metres
+EASE_N = 720
+EASE_W = []
+for k in range(EASE_N):
+    e = raw_cell(RIN * math.cos(2 * math.pi * k / EASE_N), RIN * math.sin(2 * math.pi * k / EASE_N))[0]
+    EASE_W.append(min(max(1.4 * e, 2.5), 4.2))
+
+
+def ease_band(x, y):
+    """How wide (m) the band is on this bearing over which the ground comes down to the rim."""
+    f = (math.atan2(y, x) / (2 * math.pi)) % 1.0 * EASE_N
+    k = int(f) % EASE_N
+    return EASE_W[k] + (EASE_W[(k + 1) % EASE_N] - EASE_W[k]) * (f - int(f))
+
+
+def cell(x, y, features=True):
+    """The ground's height at (x, y) and what it is, eased down to the rim."""
+    z, kind = raw_cell(x, y, features)
+    r = math.hypot(x, y)
+    w = ease_band(x, y)
+    if r > RIN - w and z > 0.0:
+        z *= smooth((RIN - r) / w)
+    return z, kind
+
+
 def g(x, y):
     return cell(x, y)[0]
 
 
-KINDS = ['bed', 'wet', 'salt', 'ridge', 'track', 'basalt', 'sand', 'scree', 'cutSalt', 'cutSilt', 'cutSand', 'cutAsh', 'cutBasalt']
-MATS = [M['laBed'], M['laWet'], M['laSalt'], M['laRidge'], M['laTrack'], M['laBasalt'], M['laSand'], M['laScree'], M['laCutSalt'],
-        M['laCutSilt'], M['laCutSand'], M['laCutAsh'], M['laCutBasalt']]
-SALTY = ('wet', 'salt', 'ridge', 'track')
-BEDS = [(2.7, 'cutBasalt'), (2.1, 'cutAsh'), (1.5, 'cutBasalt'), (0.95, 'cutSilt'), (0.5, 'cutSand'), (0.1, 'cutAsh'), (-0.3, 'cutSilt'),
-        (-0.65, 'cutBasalt'), (-9.0, 'cutSand')]                       # beds in the cut, top down: each above its floor (m), which wanders
+KINDS = ['bed', 'wet', 'salt', 'ridge', 'track', 'basalt', 'sand', 'scree']
+MATS = [M['laBed'], M['laWet'], M['laSalt'], M['laRidge'], M['laTrack'], M['laBasalt'], M['laSand'], M['laScree']]
 
 
 def pick(_z, nzv, x, y):
-    kind = cell(x / S, y / S)[1]
-    if nzv < 0.7 and kind in ('scree', 'sand'):
+    mx, my = x / S, y / S
+    kind = cell(mx, my)[1]
+    if nzv < 0.7 and kind in ('scree', 'sand') and math.hypot(mx, my) < RIN - ease_band(mx, my):   # the ease's slope keeps its scree
         kind = 'basalt'
     return KINDS.index(kind)
 
 
-def rim_side(z, x, y):
-    """The tile's side: the salt crust under the flat or the lava under the field, then uneven beds of silt, sand, ash and basalt."""
-    mx, my = x / S, y / S
-    top, kind = cell(mx, my)
-    zm = z / S
-    a = math.atan2(my, mx)
-    c, s = math.cos(a), math.sin(a)
-    field = lava(mx, my) > 0.35                                        # judged by the field's smooth outline, so the cut has no teeth
-    if not field and kind in SALTY and top - zm < 0.25 + 0.1 * nz(c * 5.0, s * 5.0, 12.0):
-        return KINDS.index('cutSalt')
-    if field and zm > ZW - 0.15 + 0.1 * nz(c * 7.0, s * 7.0, 12.5):
-        return KINDS.index('cutBasalt')
-    return KINDS.index(next(bed for k, (floor, bed) in enumerate(BEDS)
-                            if zm > floor + 0.2 * nz(c * 2.5, s * 2.5, 14.0 + k) + 0.08 * nz(c * 9.0, s * 9.0, 15.0 + k)))
 
-
-ground_tile(lambda x, y: g(x / S, y / S) * S, MATS, pick, rings=420, segs=1400, side=rim_side, side_rows=40)
+ground_tile(lambda x, y: g(x / S, y / S) * S, MATS, pick, rings=420, segs=1400)
 K = Kit(PL)
 
 

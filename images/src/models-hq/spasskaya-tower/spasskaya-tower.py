@@ -1,5 +1,5 @@
 # The Spasskaya Tower of the Moscow Kremlin, Russia, in the high-quality look (hq.py, parts.py, scenery.py), laid out in
-# metres and kept low, as a museum model, its gate to the camera across Red Square: the red brick gate stage with the
+# metres and kept low, as a museum model, its gate to the camera in the tile's middle: the red brick gate stage with the
 # gate arch open through it, its white-stone archivolt, frame and icon over the gate, white string courses, framed
 # windows and the arched frieze and balustrade at its top; the white-stone Gothic tier with its pointed niches, its
 # corner turrets under white spirelets, its little pinnacles and gables; the clock stage with its white corner shafts
@@ -8,8 +8,9 @@
 # in its gold frame. The Kremlin wall runs off either side in red brick with its swallowtail merlons and their arrow
 # slits, the little Tsarskaya Tower on it, to the Senate Tower and the Nabatnaya Tower at its ends under their green
 # tents; the blue spruces along it in groups; Lenin's Mausoleum, its red granite steps and black bands; behind the
-# wall the Senate's green dome and the Kremlin's trees; Red Square paved in panels of dark setts between light granite
-# bands, fraying into the grass before the rim, and people.
+# wall the Senate's green dome and the Kremlin's trees; before the gate a small fan of dark setts fraying into the
+# lawn well inside the rim, the Mausoleum on its own paved base with a light granite kerb, clumps of trees at the
+# front corners, and people.
 # The ground is one piece with the base (ground_tile, through scenery.py's Land), its own surface wrapping over
 # the rounded edge and down the side to the wooden band.
 # Run: blender -b --factory-startup -P spasskaya-tower.py -- spasskaya-tower-1024.png 1024 spasskaya-tower.blend [samples]
@@ -22,12 +23,12 @@ from scenery import *
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.031)
+PL = Plan(0.034, origin=(0.0, 12.0))             # the tower in the tile's middle
 S = PL.S
 TY = 12.0                                  # the tower's middle, on the wall's line, metres
 A, B, C = 6.8, 6.0, 5.0                    # half widths of the gate stage, the Gothic tier and the clock stage
 YW0, YW1, ZWALL = 9.5, 14.5, 12.0          # the wall's front and back, and its top under the merlons
-XS, XN = -39.0, 39.0                       # the Senate Tower and the Nabatnaya Tower at the wall's ends
+XS, XN = -37.5, 37.8                       # the Senate Tower and the Nabatnaya Tower at the wall's ends
 TX0 = 21.0                                 # the Tsarskaya Tower, a little pavilion on the wall
 
 # ------------------------------------------------------------------ materials
@@ -312,7 +313,7 @@ for k in range(12):
              sill=False, bars=False, depth=0.3)
 
 
-# ------------------------------------------------------------------ Red Square: panels of dark setts between light granite bands, fraying before the rim
+# ------------------------------------------------------------------ before the gate: a small fan of setts, the Mausoleum's own paved base
 def built(x, y, pad=0.0):
     """Whether (x, y) metres falls on a building or the wall."""
     rects = [(-A, TY - A, A, TY + A), (XS + 4.2, YW0 - 0.4, XN - 3.8, YW1), (XS - 4.6, TY - 4.6, XS + 4.6, TY + 4.6), (XN - 4.2, TY - 4.2, XN + 4.2, TY + 4.2),
@@ -320,67 +321,79 @@ def built(x, y, pad=0.0):
     return any(x0 - pad <= x <= x1 + pad and y0 - pad <= y <= y1 + pad for x0, y0, x1, y1 in rects)
 
 
+def apron(x, y):
+    """Metres inside the fan of setts before the gate (below 0 outside): it opens out from the gate stage to AF."""
+    return min(7.0 + 0.5 * (TY - A - y) - abs(x), y - AF)
+
+
 CELL, X0, Y0 = 1.2, -49.2, 5.4
+AF = -16.0                                                            # the fan's front edge, metres
+MB = (-33.6, -4.2, -12.0, 7.8)                                        # the Mausoleum's paved base, on the setts' grid
 rng = random.Random(1491)
 PAVED = set()
 for i in range(82):
-    for j in range(-12, 46):
+    for j in range(-16, 22):
         x0, y1 = X0 + CELL * i, Y0 - CELL * j
         x1, y0 = x0 + CELL, y1 - CELL
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-        if j < 0 and not (-2.4 <= cx <= 2.4 and cy < 24.0):                # through the gate only
-            continue
-        if cy > 1.0 and abs(cx) > 7.4 and j >= 0:                          # the lawns by the wall
-            continue
-        if j >= 0 and built(cx, cy, 0.3):
-            continue
-        r = math.hypot(cx, cy)
-        fray = sst(PL.reach - 11.0, PL.reach - 3.0, r)
-        if r > PL.reach - 2.5 or rng.random() < fray * (0.75 + 0.5 * rng.random()):
-            continue
+        if MB[0] < cx < MB[2] and MB[1] < cy < MB[3]:
+            ring = min(cx - MB[0], MB[2] - cx, cy - MB[1], MB[3] - cy) < CELL
+            tone = 's3' if ring else f's{rng.randrange(3)}'
+        elif j < 0:
+            if not (-2.4 <= cx <= 2.4 and cy < 24.0):                    # through the gate only
+                continue
+            tone = f's{rng.randrange(3)}'
+        else:
+            f = apron(cx, cy)
+            if f < -1.0 or rng.random() < sst(3.0, -1.0, f) * (0.75 + 0.5 * rng.random()):
+                continue
+            tone = f's{rng.randrange(3)}'
         PAVED.add((i, j))
         K.box('joint', x0, y0, x1, y1, -0.2, 0.03)
         top = 0.08 + 0.03 * rng.random()
-        pi, pj = i // 10, j // 10
-        if i % 10 == 0 or j % 10 == 0:                                    # the light granite bands
-            K.box('s3', x0 + 0.07, y0 + 0.07, x1 - 0.07, y1 - 0.07, -0.1, top)
-            continue
-        dark = f's{(pi * 3 + pj * 5 + rng.randrange(3)) % 3}'
-        if (pi + pj) % 2 == 0:
-            K.box(dark, x0 + 0.07, y0 + 0.07, x1 - 0.07, y1 - 0.07, -0.1, top)
-        elif pi % 2:
+        cut = rng.random()
+        if tone == 's3' or cut < 0.62:                                    # a whole sett, else two halves either way
+            K.box(tone, x0 + 0.07, y0 + 0.07, x1 - 0.07, y1 - 0.07, -0.1, top)
+        elif cut < 0.81:
             for h in (0, 1):
-                K.box(f's{(pi + pj + h + rng.randrange(2)) % 3}', x0 + 0.06 + 0.6 * h, y0 + 0.07, x0 + 0.6 * (h + 1) - 0.06, y1 - 0.07, -0.1, top)
+                K.box(f's{rng.randrange(3)}', x0 + 0.06 + 0.6 * h, y0 + 0.07, x0 + 0.6 * (h + 1) - 0.06, y1 - 0.07, -0.1, top)
         else:
             for h in (0, 1):
-                K.box(f's{(pi + pj + h + rng.randrange(2)) % 3}', x0 + 0.07, y0 + 0.06 + 0.6 * h, x1 - 0.07, y0 + 0.6 * (h + 1) - 0.06, -0.1, top)
+                K.box(f's{rng.randrange(3)}', x0 + 0.07, y0 + 0.06 + 0.6 * h, x1 - 0.07, y0 + 0.6 * (h + 1) - 0.06, -0.1, top)
 K.build(MATS, 'ks')
 
 
 def lawn(x, y):
     """Above 0 on the lawns: clear of the paving, the buildings and the wall (tile units in)."""
-    X, Y = x / S, y / S
+    X, Y = x / S + PL.ox, y / S + PL.oy
     if (int(math.floor((X - X0) / CELL)), int(math.floor((Y0 - Y) / CELL))) in PAVED or built(X, Y, 1.0):
         return -1.0
     return min((PL.reach * S - 0.01 - math.hypot(x, y)) / 0.02, 1.0)
 
 
-# ------------------------------------------------------------------ the blue spruces along the wall, the Kremlin's trees, the grass
+# ------------------------------------------------------------------ the blue spruces along the wall, the Kremlin's trees, the clumps at the front, the grass
 for k, (cx, r) in enumerate(((-11.0, 4.0), (11.5, 4.5), (20.5, 4.5), (31.0, 4.5))):
-    wood(land, lambda x, y, cx=cx, r=r: min(1.0 - math.hypot(x - cx * S, (y - 5.2 * S) * 1.4) / (r * S), (y / S - 1.8) * S / 0.01, lawn(x, y)),
+    tx, ty = PL.xy(cx, 5.2)
+    wood(land, lambda x, y, tx=tx, ty=ty, r=r: min(1.0 - math.hypot(x - tx, (y - ty) * 1.4) / (r * S), (y / S + PL.oy - 1.8) * S / 0.01, lawn(x, y)),
          kind='conifer', size=0.075, density=3.0, cap=10, gaps=0.02, edge=0.02, seed=210 + k, colours=('#4e7774', '#5b8582', '#44696a'))
-for k, (cx, cy, r) in enumerate(((6.0, 30.0, 7.0), (25.0, 27.0, 6.5), (-4.0, 41.0, 4.5), (36.0, 22.0, 4.0), (33.0, 31.0, 5.0), (18.0, 38.0, 4.5))):
-    wood(land, lambda x, y, cx=cx, cy=cy, r=r: min(1.0 - math.hypot(x - cx * S, y - cy * S) / (r * S), lawn(x, y)), kind='broadleaf', size=0.065,
+for k, (cx, cy, r) in enumerate(((6.0, 30.0, 7.0), (25.0, 27.0, 6.5), (-4.0, 41.0, 4.5), (36.0, 22.0, 4.0), (33.0, 31.0, 5.0), (18.0, 38.0, 4.5),
+                                 (-18.0, 42.0, 5.0), (8.0, 47.0, 4.5))):
+    tx, ty = PL.xy(cx, cy)
+    wood(land, lambda x, y, tx=tx, ty=ty, r=r: min(1.0 - math.hypot(x - tx, y - ty) / (r * S), lawn(x, y)), kind='broadleaf', size=0.065,
          density=3.0, cap=12, gaps=0.02, edge=0.02, seed=230 + k, colours=('#4a7634', '#55803a', '#5e8a3e'))
+for k, (cx, cy, r) in enumerate(((-17.0, -22.0, 5.0), (25.0, -14.0, 5.5))):     # the two clumps at the front corners
+    tx, ty = PL.xy(cx, cy)
+    wood(land, lambda x, y, tx=tx, ty=ty, r=r: min(1.0 - math.hypot(x - tx, y - ty) / (r * S), lawn(x, y)), kind='broadleaf', size=0.075,
+         density=3.0, cap=16, gaps=0.02, edge=0.02, seed=250 + k, colours=('#4a7634', '#55803a', '#5e8a3e'))
 grass_drifts(land, lawn, size=0.028, cap=2600, seed=71, density=12.0, colours=('#57893a', '#629640', '#4d7d33'))
 grass_drifts(land, lambda x, y: min(lawn(x, y), (math.hypot(x, y) - 1.3) / 0.03), size=0.018, cap=1200, seed=73, density=25.0,
              colours=('#57893a', '#629640', '#4d7d33'))                 # short tufts out to the rim and between the last setts
 
-# ------------------------------------------------------------------ people on Red Square
-SPOTS = [(-5.0, -3.0), (4.0, -5.5), (-10.0, -9.0), (9.0, -12.0), (-2.0, -15.0), (16.0, -4.0), (-18.0, -6.0), (21.0, -16.0), (-14.0, -20.0),
-         (5.0, -23.0), (-28.0, -4.5), (1.5, 2.5)]
+# ------------------------------------------------------------------ people on the setts before the gate and by the Mausoleum
+SPOTS = [(-5.0, -3.0), (4.0, -5.5), (-8.5, -9.0), (8.5, -11.0), (-2.0, -13.5), (10.0, -3.5), (-3.5, -8.0), (11.0, -12.0), (1.5, 2.5),
+         (-20.0, -3.4), (-27.0, -3.0)]
 K.people([(x, y, 0.11) for x, y in SPOTS], PL.people_scale(1.5), seed=1491)
-R_TURN = Matrix.Rotation(math.radians(-24.0), 4, 'Z')   # the gate and Red Square to the camera
+R_TURN = Matrix.Rotation(math.radians(-24.0), 4, 'Z')   # the gate to the camera
 for ob in set(bpy.data.objects) - BEFORE:
     ob.matrix_world = R_TURN @ ob.matrix_world
 render('spasskaya-tower')

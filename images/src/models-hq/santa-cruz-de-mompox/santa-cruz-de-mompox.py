@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
-from scenery import Land, meander_river, wood
+from scenery import Land, meander_river, wood, RIM_IN
 
 setup(base=False)
 rng = random.Random(2301)
@@ -55,20 +55,63 @@ M['mxGreen'] = material('mxGreen', '#4f7d3a', 0.9)
 M['mxPalm'] = material('mxPalm', '#4d7f34', 0.8)
 
 # ------------------------------------------------------------------ the ground and the river across the front
-land = Land(base=lambda x, y: 0.0, grass=('#6f9a43', '#79a34a'))
+# The town stands LIFT over the turf's top and the river's surface meets the rim there, so the river runs
+# off the front over one matte cut the wood's height; the rest of the ground is brought down to the rim
+# by the base. Everything placed is laid out as before and raised by LIFT at the end.
+LIFT = 0.0275
+WALL_B = -25.5
+WALK = (-36.0, 36.0, WALL_B + 0.3, -19.0)                            # the Albarrada's walk (a0, a1, b0, b1)
+
+
+RIM_W = 1.48                                                          # from here out the river's bed comes up under its surface
+
+
+class Ground(Land):
+    """The ground: the river's bed brought up under its surface at the rim, so the edge and side there are
+    the river's own matte colour down to the wood (a shoreline test, not the height, says which); grass
+    elsewhere at the rim, and the walk's paving where it runs off."""
+
+    def z(self, x, y):
+        z = Land.z(self, x, y)
+        return max(z, RIVER.level - 0.0006) if math.hypot(x, y) > RIM_W else z
+
+    def pick(self, z, nzv, x, y):
+        a, b = plan(x / S, y / S)
+        on_walk = WALK[0] < a < WALK[1] and WALK[2] < b < WALK[3]
+        if math.hypot(x, y) > RIM_IN:
+            k, d, _v = RIVER.local(x, y)
+            if d < max(RIVER.hwIn[k], RIVER.hwOut[k]) * 1.08 + 0.012:
+                return self.i_rim_water
+            return self.i_walk if on_walk else 0
+        if on_walk and all(f.pick(z, nzv, x, y) is None for f in self.feats):
+            return self.i_walk
+        return Land.pick(self, z, nzv, x, y)
+
+
+land = Ground(base=lambda x, y: LIFT, grass=('#6f9a43', '#79a34a'))
+land.i_walk = land.mat(M['mxPave'])
+M['mxRiverRim'] = material('mxRiverRim', '#62694a', 0.8)               # the river's colour, matte, where it wraps the edge
+land.i_rim_water = land.mat(M['mxRiverRim'])
 RIVER_B = -35.0
 P2t = lambda a, b: (P2(a, b)[0] * S, P2(a, b)[1] * S)
 meander_river(land, [P2t(-25.0, RIVER_B + 1.0), P2t(0.0, RIVER_B - 0.2), P2t(25.0, RIVER_B + 0.6)], width=0.6, depth=0.035,
-              level=-0.026, wiggle=0.05, seed=2302, bar='pebble', reeds=0, riffles=0, colour='#62694a')
+              level=LIFT - 0.026, wiggle=0.05, seed=2302, bar='pebble', reeds=0, riffles=0, colour='#62694a')
+RIVER = land.feats[-1]
 land.build()
+# the river's surface matte where it reaches the edge, in the colour the ground wears over the edge below it
+me = bpy.data.objects['scRiver1'].data
+me.materials.append(M['mxRiverRim'])
+for poly in me.polygons:
+    if poly.material_index == 0 and math.hypot(poly.center.x, poly.center.y) > PLINTH_R - 0.012:
+        poly.material_index = 2
+ON_GROUND = set(bpy.data.objects)                                     # the ground and the river, already at LIFT
 
 # ------------------------------------------------------------------ the Albarrada: its low white wall, the walk, the square
-WALL_B = -25.5
 K.solid('white', rect(-28.8, 28.8, WALL_B - 0.5, WALL_B + 0.3), -0.8, 0.85)
 K.solid('stone', rect(-29.0, 29.0, WALL_B - 0.6, WALL_B + 0.4), 0.85, 1.0)
 for a in (-12.0, 12.0):                                               # steps down to the water through the wall
     K.solid('stone', rect(a - 1.6, a + 1.6, WALL_B - 3.6, WALL_B + 0.4), -1.2, 0.02)
-slab('walk', M['mxPave'], [PL.xy(*p) for p in rect(-36.0, 36.0, WALL_B + 0.3, -19.0)], G - 0.003, G + 0.03 * S, margin=0.02, ground=False)
+slab('walk', M['mxPave'], [PL.xy(*p) for p in rect(*WALK)], G - 0.003, G + 0.03 * S, margin=0.06, ground=False)   # the ground's paving beyond
 slab('square', M['mxPave'], [PL.xy(*p) for p in rect(-12.0, 16.5, -19.0, -6.6)], G - 0.002, G + 0.034 * S, margin=0.02, ground=False)
 for a0, a1 in ((-10.5, -3.0), (3.0, 6.0)):
     K.solid('green', rect(a0, a1, -16.5, -10.5), -0.05, 0.14)
@@ -208,7 +251,9 @@ def grove_mask(x, y):
     return max(1.0 - math.hypot(a - ga, b - gb) / gr for ga, gb, gr in GROVES)
 
 
+BEFORE_TREES = set(bpy.data.objects)
 wood(land, grove_mask, kind='broadleaf', size=0.1, density=1.0, cap=40, seed=2303, gaps=0.15, avoid=lambda x, y, r: built(*plan(x / S, y / S), r / S))
+TREES = set(bpy.data.objects) - BEFORE_TREES                          # set on the ground's height already
 ALMONDS = [(-30.0, -22.0), (-22.0, -22.4), (-14.0, -21.8), (20.0, -22.2), (28.0, -21.6), (-8.0, -18.2), (10.0, -18.0)]
 for k, (a, b) in enumerate(ALMONDS):
     x, y = P2(a, b)
@@ -254,4 +299,7 @@ K.people(SPOTS, PL.people_scale(1.5), seed=2304)
 K.build({'yellow': M['mxYellow'], 'trim': M['mxTrim'], 'white': M['mxWhite'], 'tile': M['mxTile'], 'wood': M['mxWood'], 'door': M['mxDoor'],
          'dark': M['mxDark'], 'glass': M['mxGlass'], 'stone': M['mxStone'], 'green': M['mxGreen'], 'hull': M['mxHull'], 'hullIn': M['mxHullIn'],
          'palm': M['mxPalm']})
+for ob in set(bpy.data.objects) - ON_GROUND - TREES:
+    if ob.parent is None:
+        ob.location.z += LIFT
 render('santa-cruz-de-mompox')
