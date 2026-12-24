@@ -51,6 +51,7 @@ import {
   DEV_SHARE_CARD_LAB_PAGE_URL,
   DEV_PICTURE_LAB_PAGE_URL,
   DEV_STAMP_LAB_PAGE_URL,
+  DEV_SCRAPBOOK_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
@@ -139,6 +140,7 @@ import {
   ShareCardLabPage,
   PictureLabPage,
   StampLabPage,
+  ScrapbookLabPage,
   MapErrorDraftPage,
   ButtonColourLabPage,
   MapPage,
@@ -677,6 +679,7 @@ function App() {
             {ShareCardLabPage ? <Route path={DEV_SHARE_CARD_LAB_PAGE_URL} element={<ShareCardLabPage />} /> : null}
             {PictureLabPage ? <Route path={DEV_PICTURE_LAB_PAGE_URL} element={<PictureLabPage />} /> : null}
             {StampLabPage ? <Route path={DEV_STAMP_LAB_PAGE_URL} element={<StampLabPage />} /> : null}
+            {ScrapbookLabPage ? <Route path={DEV_SCRAPBOOK_LAB_PAGE_URL} element={<ScrapbookLabPage />} /> : null}
             {ButtonColourLabPage ? <Route path={DEV_BUTTON_COLOUR_LAB_PAGE_URL} element={<ButtonColourLabPage />} /> : null}
             {MapErrorDraftPage ? (
               <>

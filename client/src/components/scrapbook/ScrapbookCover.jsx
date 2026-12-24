@@ -17,9 +17,10 @@ const COVER_MODELS = 3;
  * ("Scrapbook", `headingId`), `subtitle`, and `children` (the count and the links) on the left,
  * and on the right the little models of the first sights seen (`seen`, in the page's order;
  * `landmarkById` the landmarks reply by id) stuck on as stickers, with the first one's country's
- * stamp and postmark. The art is decorative.
+ * stamp and postmark. The art is decorative. `titleAs` the heading it is ("h1"; the scrapbook lab's
+ * "h3", under its own h1).
  */
-function ScrapbookCover({ headingId, subtitle, seen = [], landmarkById, children }) {
+function ScrapbookCover({ headingId, subtitle, seen = [], landmarkById, children, titleAs = 'h1' }) {
   const models = [];
   for (const sight of seen) {
     const model = modelForLandmark(landmarkById?.get(sight.landmarkId) || null);
@@ -45,9 +46,7 @@ function ScrapbookCover({ headingId, subtitle, seen = [], landmarkById, children
           <p className='scrap-cover-ribbon' aria-hidden='true'>
             Travel memories
           </p>
-          <h1 id={headingId} className='scrap-cover-title'>
-            Scrapbook
-          </h1>
+          {React.createElement(titleAs, { id: headingId, className: 'scrap-cover-title' }, 'Scrapbook')}
           {subtitle ? <p className='scrap-cover-subtitle'>{subtitle}</p> : null}
           {children}
         </div>

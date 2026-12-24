@@ -40,6 +40,7 @@ import {
   DEV_SHARE_CARD_LAB_PAGE_URL,
   DEV_PICTURE_LAB_PAGE_URL,
   DEV_STAMP_LAB_PAGE_URL,
+  DEV_SCRAPBOOK_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
@@ -505,6 +506,11 @@ export const helmetData = {
     pageName: 'Design Lab (Dev)',
     indexing: 'noindex,nofollow',
     desc: 'Buttons, loading looks and cards drawn several ways, to pick a design from.',
+  },
+  [DEV_SCRAPBOOK_LAB_PAGE_URL]: {
+    pageName: 'Scrapbook Lab (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'The scrapbook’s cover and pages, its pages laid out several ways, to design with.',
   },
   [DEV_STAMP_LAB_PAGE_URL]: {
     pageName: 'Stamps (Dev)',
