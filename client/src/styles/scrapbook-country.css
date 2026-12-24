@@ -1,0 +1,515 @@
+/* The scrapbook lab's country pages (pages/dev/scrapbookLab/CountryPageDesign.jsx; 24 Dec 2026,
+   the user's wishes: a page for each country, in four designs to pick from, with "images, stamps,
+   the poster, notes, dates", bigger than the cover). Each is a .scrap-page on one of the
+   scrapbook's cards (styles/scrapbook.css), so it shares their paper, inks, tapes and prints;
+   here is only how a country page is laid out on each, and what each design adds. Inside
+   .scrap-book, whose variables they use. Imported by the scrapbook lab alone. */
+
+.cpage {
+  --rule: #a9c1d9;
+  --blank: color-mix(in oklab, var(--ink) 32%, transparent);
+  overflow: clip;
+}
+
+.cpage-grid {
+  position: relative;
+  display: grid;
+  gap: 2.25rem;
+}
+.cpage-grid > * {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+/* ── The drawings behind ─────────────────────────────────────────────────────────────────── */
+
+.cpage-art-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.cpage-art {
+  position: absolute;
+  color: var(--doodle);
+}
+
+/* ── The name and dates ──────────────────────────────────────────────────────────────────── */
+
+.cpage-title-area {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0.75rem;
+}
+.cpage-ribbon {
+  padding: 0.4rem 1.9rem 0.35rem;
+  background: var(--rose-deep);
+  color: var(--note);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.8rem) 50%, 100% 100%, 0 100%, 0.8rem 50%);
+  rotate: -2deg;
+}
+.cpage-title {
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: clamp(2.75rem, 1.75rem + 3.5vw, 4.75rem);
+  line-height: 0.9;
+  color: var(--accent);
+}
+.cpage-swoosh {
+  width: 11rem;
+  height: 1.25rem;
+  translate: 0 -0.5rem;
+  color: var(--accent);
+}
+.cpage-blank-line {
+  display: block;
+  width: min(20rem, 70vw);
+  height: 3.25rem;
+  border-block-end: 2px dashed var(--blank);
+}
+.cpage-dates {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: 0.35rem 1.75rem;
+  font-family: var(--typed);
+}
+.cpage-dates dt {
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.cpage-dates dd {
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+.cpage-blank-words {
+  display: block;
+  width: 6.5rem;
+  height: 1.3rem;
+  border-block-end: 1.5px dashed var(--blank);
+}
+
+/* ── The poster ──────────────────────────────────────────────────────────────────────────── */
+
+.cpage-poster-area {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+.cpage-poster {
+  position: relative;
+  display: grid;
+  width: min(100%, 19rem);
+  padding: 0.6rem;
+  background: var(--photo);
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.12),
+    0 14px 22px -10px rgb(0 0 0 / 0.6);
+  rotate: var(--turn, -2deg);
+}
+.cpage-poster-picture {
+  display: block;
+  aspect-ratio: var(--ratio, 2 / 3);
+  overflow: hidden;
+  background: rgb(0 0 0 / 0.06);
+}
+.cpage-poster-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cpage-poster-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--corner);
+  opacity: 0.22;
+}
+.cpage-poster-empty svg {
+  width: 55%;
+}
+.cpage-poster .scrap-corners > span {
+  width: 2rem;
+  height: 2rem;
+}
+.cpage-poster-tape {
+  top: -0.45rem;
+  inset-inline-start: -1.1rem;
+  width: 4.5rem;
+  height: 1.35rem;
+  --turn: -38deg;
+}
+.cpage-poster-tape-end {
+  inset-inline: auto -1.1rem;
+  --turn: 38deg;
+}
+.cpage-clip {
+  position: absolute;
+  top: -1.9rem;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  z-index: 3;
+  width: 3.25rem;
+  color: var(--corner);
+}
+
+/* ── The photos ──────────────────────────────────────────────────────────────────────────── */
+
+.cpage-photo-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 1.5rem;
+  padding-block-start: 0.75rem;
+}
+.cpage-photo-list > [data-empty] {
+  opacity: 0.55;
+}
+.cpage[data-blank] .cpage-photo-list > [data-empty] {
+  opacity: 1;
+}
+.cpage[data-blank] .scrap-print-picture {
+  background: color-mix(in oklab, var(--corner) 7%, transparent);
+}
+
+/* ── The notes ───────────────────────────────────────────────────────────────────────────── */
+
+.cpage-notes {
+  position: relative;
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.4rem 1.5rem 1.6rem;
+  background: var(--note);
+  color: var(--corner);
+  box-shadow: 0 8px 14px -8px rgb(0 0 0 / 0.5);
+  rotate: var(--turn, 1deg);
+}
+.cpage-notes-heading {
+  font-family: var(--typed);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+/* Ruled in pale blue, never red (the user's rule: no red lines) */
+.cpage-notes-text {
+  min-height: 12rem;
+  font-family: var(--hand);
+  font-size: 1.45rem;
+  line-height: 2rem;
+  white-space: pre-line;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px), var(--rule) calc(2rem - 1px) 2rem);
+}
+.cpage-notes-tape {
+  top: -0.6rem;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  width: 5rem;
+}
+
+/* ── The stamps ──────────────────────────────────────────────────────────────────────────── */
+
+.cpage-stamps-area {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: 1rem 0.75rem;
+}
+.cpage-postage {
+  width: 5.25rem;
+}
+.cpage-postmark {
+  width: 9rem;
+  color: color-mix(in oklab, var(--ink) 55%, transparent);
+}
+.cpage-landmark-stamp {
+  display: block;
+  width: 6.5rem;
+  rotate: var(--turn, 0deg);
+}
+.cpage-stamp-blank {
+  display: block;
+  width: 5.75rem;
+  aspect-ratio: 1;
+  border: 2px dashed var(--blank);
+  border-radius: 50%;
+}
+
+/* ── The map scrap ───────────────────────────────────────────────────────────────────────── */
+
+.cpage-map-area {
+  min-height: 12.5rem;
+}
+.cpage-map-area .scrap-map {
+  top: 0.75rem;
+  inset-inline-start: 0.5rem;
+  width: 11rem;
+  height: 11rem;
+}
+.cpage-map-blank {
+  position: absolute;
+  top: 0.75rem;
+  inset-inline-start: 0.5rem;
+  width: 11rem;
+  height: 11rem;
+  border: 2px dashed var(--blank);
+  rotate: var(--turn, 0deg);
+}
+.cpage-map-tape {
+  top: 0.2rem;
+  inset-inline-start: 3.25rem;
+  width: 4.5rem;
+  --turn: -9deg;
+}
+
+/* ── Phones: one column, the poster after the name ───────────────────────────────────────── */
+
+@media (width < 64rem) {
+  .cpage-dates {
+    grid-template-columns: repeat(auto-fit, minmax(7rem, auto));
+  }
+}
+
+/* ── Rose collage: the cover's vintage card, roses and a compass ─────────────────────────── */
+
+.cpage[data-design='collage'] .cpage-title {
+  color: var(--rose-deep);
+  text-shadow: 2px 2px 0 var(--note);
+}
+.cpage[data-design='collage'] .cpage-notes {
+  background:
+    linear-gradient(90deg, transparent calc(55% - 1px), color-mix(in oklab, var(--ink) 25%, transparent) calc(55% - 1px) 55%, transparent 55%),
+    var(--note);
+}
+.cpage[data-design='collage'] .cpage-notes-heading {
+  font-family: var(--hand);
+  font-size: 1.5rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--rose-deep);
+}
+.cpage[data-design='collage'] .cpage-art-compass {
+  top: 1.5rem;
+  inset-inline-end: 32%;
+  width: 8rem;
+  color: var(--ink);
+  opacity: 0.12;
+}
+.cpage[data-design='collage'] .scrap-collage-rose-bottom {
+  inset-inline: -1.75rem auto;
+}
+
+/* ── Kraft journal: a ticket for the dates, a sticky note, a plane across the top ───────── */
+
+.cpage[data-design='journal'] .cpage-title-area {
+  justify-items: center;
+  text-align: center;
+}
+.cpage[data-design='journal'] .cpage-title {
+  color: var(--note);
+  text-shadow: 3px 3px 0 color-mix(in oklab, var(--ink) 55%, transparent);
+}
+.cpage[data-design='journal'] .cpage-swoosh {
+  color: var(--note);
+}
+.cpage[data-design='journal'] .cpage-dates {
+  padding: 0.6rem 1.5rem 0.55rem;
+  background: var(--ticket);
+  color: var(--corner);
+  box-shadow: 0 4px 8px -4px rgb(0 0 0 / 0.5);
+  rotate: var(--turn, 0deg);
+  mask:
+    radial-gradient(circle at 0 50%, #0000 0.7rem, #000 0.75rem) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, #0000 0.7rem, #000 0.75rem) right / 51% 100% no-repeat;
+}
+.cpage[data-design='journal'] .cpage-notes {
+  background: var(--sticky);
+}
+.cpage[data-design='journal'] .cpage-notes-text {
+  --rule: color-mix(in oklab, var(--corner) 14%, transparent);
+}
+.cpage[data-design='journal'] .cpage-art-plane {
+  top: 2rem;
+  inset-inline-end: 8%;
+  width: 7rem;
+  rotate: -12deg;
+}
+.cpage[data-design='journal'] .cpage-art-sun {
+  top: 1.5rem;
+  inset-inline-start: 10%;
+  width: 4.5rem;
+}
+.cpage[data-design='journal'] .cpage-art-sparkles {
+  bottom: 2rem;
+  inset-inline-end: 4%;
+  width: 4rem;
+}
+
+/* ── Black album: white pen, white photo corners, the notes written straight on ──────────── */
+
+.cpage[data-design='night'] {
+  --rule: color-mix(in oklab, var(--ink) 22%, transparent);
+  --blank: color-mix(in oklab, var(--ink) 40%, transparent);
+}
+.cpage[data-design='night'] .cpage-title {
+  color: var(--ink);
+}
+.cpage[data-design='night'] .cpage-dates dt {
+  color: var(--accent);
+  opacity: 1;
+}
+.cpage[data-design='night'] .cpage-poster .scrap-corners {
+  --corner: var(--note);
+}
+.cpage[data-design='night'] .cpage-poster {
+  box-shadow: 0 16px 24px -10px rgb(0 0 0 / 0.9);
+}
+.cpage[data-design='night'] .cpage-notes {
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  box-shadow: none;
+  rotate: none;
+}
+.cpage[data-design='night'] .cpage-notes-heading {
+  color: var(--accent);
+}
+.cpage[data-design='night'] .cpage-landmark-stamp {
+  padding: 0.45rem;
+  border-radius: 50%;
+  background: var(--note);
+  box-shadow: 0 3px 6px rgb(0 0 0 / 0.5);
+}
+.cpage[data-design='night'] .cpage-art-sparkles {
+  top: 1.75rem;
+  inset-inline-start: 40%;
+  width: 4rem;
+}
+.cpage[data-design='night'] .cpage-art-star {
+  bottom: 2.5rem;
+  inset-inline-start: 46%;
+  width: 3rem;
+}
+.cpage[data-design='night'] .cpage-art-butterfly {
+  top: 45%;
+  inset-inline-end: 2%;
+  width: 4rem;
+  rotate: 18deg;
+}
+
+/* ── Field atlas: squared paper, typed in navy, a big faint compass ──────────────────────── */
+
+.cpage[data-design='atlas'] {
+  --accent: #2c4566;
+  --ink: #26344a;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--rule) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--rule) 45%, transparent) 1px, transparent 1px),
+    var(--grain);
+  background-size:
+    1.5rem 1.5rem,
+    1.5rem 1.5rem,
+    auto;
+}
+.cpage[data-design='atlas'] .cpage-title {
+  font-family: var(--typed);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.5rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.cpage[data-design='atlas'] .cpage-notes {
+  font-family: var(--typed);
+  rotate: none;
+}
+.cpage[data-design='atlas'] .cpage-notes-text {
+  font-family: var(--typed);
+  font-size: 1rem;
+  line-height: 2rem;
+}
+.cpage[data-design='atlas'] .cpage-art-compass {
+  top: -3rem;
+  inset-inline-end: -3rem;
+  width: 18rem;
+  color: var(--accent);
+  opacity: 0.1;
+}
+.cpage[data-design='atlas'] .cpage-art-plane {
+  bottom: 2rem;
+  inset-inline-start: 38%;
+  width: 6rem;
+  color: var(--accent);
+  opacity: 0.55;
+  rotate: 8deg;
+}
+
+/* ── Big screens: each design's layout ───────────────────────────────────────────────────── */
+
+@media (width >= 64rem) {
+  .cpage.scrap-page {
+    padding: 3.5rem 3.5rem 3.5rem 5.5rem;
+  }
+  .cpage-photo-list {
+    grid-template-columns: repeat(var(--photo-cols, 3), minmax(0, 1fr));
+  }
+
+  .cpage[data-design='collage'] .cpage-grid {
+    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) minmax(0, 20rem);
+    grid-template-areas:
+      'poster title  title'
+      'poster photos notes'
+      'map    photos notes'
+      'map    stamps stamps';
+    column-gap: 3rem;
+  }
+  .cpage[data-design='collage'] .cpage-photo-list {
+    gap: 1.5rem 0.75rem;
+  }
+
+  .cpage[data-design='journal'] .cpage-grid {
+    --photo-cols: 2;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 19rem) minmax(0, 1fr);
+    grid-template-areas:
+      'title  title  title'
+      'photos poster notes'
+      'photos poster stamps'
+      'photos map    stamps';
+    column-gap: 3rem;
+  }
+  .cpage[data-design='journal'] .cpage-poster-area {
+    padding-block-start: 1.5rem;
+  }
+
+  .cpage[data-design='night'] .cpage-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+    grid-template-areas:
+      'title  poster'
+      'photos poster'
+      'photos notes'
+      'stamps map';
+    column-gap: 3.5rem;
+  }
+
+  .cpage[data-design='atlas'] .cpage-grid {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 18rem);
+    grid-template-areas:
+      'title  title  title'
+      'map    photos poster'
+      'stamps photos poster'
+      'stamps notes  notes';
+    column-gap: 2.75rem;
+  }
+  .cpage[data-design='atlas'] .cpage-stamps-area {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+  }
+}
