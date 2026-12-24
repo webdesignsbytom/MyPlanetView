@@ -60,12 +60,16 @@ test.describe('The scrapbook page', () => {
     // No page drawn till a card is opened
     await expect(openPage(page)).toHaveCount(0);
 
-    // The oldest first: the United States' own card, then its Statue of Liberty, ticked on the
-    // couple's first trip in 2014
-    await expect(cards(page).first()).toHaveAttribute('data-scrapbook-card', 'country:US');
-    await expect(cards(page).first().locator('.scrap-card-name')).toHaveText('United States');
-    const first = cards(page).nth(1);
-    await expect(first.locator('.scrap-card-name')).toHaveText('Statue of Liberty');
+    // The passport's order, the first visited first: a country's own card, then its landmarks'
+    await expect(cards(page).first()).toHaveAttribute('data-scrapbook-country', /^[A-Z]{2}/);
+    const country = await cards(page).first().locator('.scrap-card-name').textContent();
+    await expect(cards(page).nth(1).locator('.scrap-card-meta')).toHaveText(new RegExp(`^${country} · `));
+    // The United States' card straight before its Statue of Liberty, ticked on the couple's first
+    // trip there in 2014
+    const ids = await cards(page).evaluateAll((all) => all.map((c) => c.getAttribute('data-scrapbook-card')));
+    const liberty = ids.indexOf(await card(page, 'Statue of Liberty').getAttribute('data-scrapbook-card'));
+    expect(ids[liberty - 1]).toBe('country:US');
+    const first = card(page, 'Statue of Liberty');
     await expect(first.locator('.scrap-card-meta')).toHaveText('United States · 21 Jun 2014');
     await expect(first.locator('.scrap-card-photos')).toHaveText('Been here');
     // Every card on the screen's width, on a phone too
@@ -79,12 +83,12 @@ test.describe('The scrapbook page', () => {
   test('a card opens its page in their place, Previous and Next turn through the rest, and back goes to the cards', { tag: '@phone' }, async ({ page }) => {
     await openScrapbook(page, '/maps/map-home/scrapbook');
     const total = await cards(page).count();
-    await sightCards(page).first().click();
+    await card(page, 'Statue of Liberty').click();
     await expect(page).toHaveURL(/\/maps\/map-home\/scrapbook$/);
     await expect(opened(page)).toHaveCount(1);
     await expect(cards(page)).toHaveCount(0);
     await expect(page.locator('[data-sight-tile]')).toHaveCount(0);
-    await expect(at(page)).toHaveText(`Page 2 of ${total}: Statue of Liberty`);
+    await expect(at(page)).toHaveText(new RegExp(`^Page \\d+ of ${total}: Statue of Liberty$`));
     const first = opened(page);
     await expect(first.getByRole('heading', { level: 3 })).toHaveText('Statue of Liberty');
     await expect(first.locator('[data-sight-seen]')).toContainText('United States');
@@ -100,13 +104,17 @@ test.describe('The scrapbook page', () => {
       expect(pieceBox.x).toBeGreaterThanOrEqual(box.x - 1);
     }
 
-    // Turning through: every page in the book's paper, laid out one way then the other in turn,
-    // the United States' own page first
+    // Turning through: every page in the book's paper, laid out one way then the other in turn;
+    // the United States' own page before its Statue of Liberty
     const previous = page.getByRole('navigation', { name: 'Scrapbook pages' }).getByRole('button', { name: 'Previous page' });
     const next = page.getByRole('navigation', { name: 'Scrapbook pages' }).getByRole('button', { name: 'Next page' });
     await previous.click();
-    await expect(at(page)).toHaveText(`Page 1 of ${total}: United States`);
+    await expect(at(page)).toHaveText(new RegExp(`^Page \\d+ of ${total}: United States$`));
     await expect(page.locator('[data-country-page="US"]')).toHaveAttribute('data-design', 'collage');
+    // From the first page
+    await page.getByRole('button', { name: 'Back to all pages' }).first().click();
+    await cards(page).first().click();
+    await expect(at(page)).toHaveText(new RegExp(`^Page 1 of ${total}: `));
     await expect(previous).toBeDisabled();
     const flips = [await openPage(page).getAttribute('data-flip')];
     for (let i = 2; i <= 6; i += 1) {
@@ -159,8 +167,8 @@ test.describe('The scrapbook page', () => {
   // jagged polygon (Bali in the celebration). A big country keeps its usual outline.
   test('a small place’s map scrap is its detailed outline, a big country’s its usual one', async ({ page }) => {
     await openScrapbook(page, '/maps/map-home/scrapbook');
-    // The first landmark's, in the United States: big
-    await sightCards(page).first().click();
+    // The Statue of Liberty's, in the United States: big
+    await card(page, 'Statue of Liberty').click();
     await expect(opened(page).locator('[data-map-scrap="US"]')).toHaveAttribute('data-outline-detail', 'usual');
     await page.getByRole('button', { name: 'Back to all pages' }).first().click();
     // Ireland's, Portugal's, Greece's or the Netherlands'

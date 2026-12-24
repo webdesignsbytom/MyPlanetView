@@ -44,7 +44,7 @@ export const placeOutline = (code) => bestCountryOutline(outlinePlace(code));
 const modelArt = (model) => (model ? { id: model.id, name: model.name, url: model.images[320], aspect: model.aspect } : null);
 
 /**
- * The place's most famous model (a UK nation's own, else its country's), or null: its landmark
+ * The place's most famous model (a UK nation's, region's or pole's own, else its country's), or null: its landmark
  * first in the country's well-known landmarks, as its guide lists them (Mount Fuji for Japan,
  * where every model is drawn at the same smallest size), then the tallest, then by name.
  */

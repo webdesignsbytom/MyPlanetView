@@ -7,16 +7,26 @@
    there. Gold rings go out, the stars burst, confetti falls over the screen, the landmarks pop up
    one by one, and the stamp comes down at 2.5 s. Each runs only when the device allows motion;
    with reduced motion everything stands where it ends up, and what only shows while moving (the
-   plane, the rings, the confetti) stays hidden. Colours come from the classes in the components. */
+   plane, the rings, the confetti) stays hidden. Colours come from the classes in the components.
+   The other celebrations open their own way in the same style (24 Dec 2026, the user's wish: "they
+   dont all need the plane landing, but we want the same basic style"; when each part comes in:
+   utils/map/celebrations.js CELEBRATION_TIMING): a One Shot with a camera flash, its print
+   dropping in and its photo developing; a bucket list tick with its picture popping up part by
+   part and a gold tick drawn over it; a place completed with its models popping up as the
+   country fills with gold to the top. */
 
 .celebration-plane,
 .celebration-ring,
-.celebration-confetti {
+.celebration-confetti,
+.celebration-flash,
+.celebration-tick,
+.celebration-gold-rise {
   opacity: 0;
 }
 
 /* The flight path, drawn as the plane goes: its mask's path's pathLength is 1 */
-.celebration-trail-draw {
+.celebration-trail-draw,
+.celebration-tick-draw {
   stroke-dasharray: 1;
 }
 
@@ -67,7 +77,31 @@
     animation: celebration-pass-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) 0.3s both;
   }
   .celebration-slam-late {
-    animation: celebration-slam 0.42s cubic-bezier(0.55, 0, 0.7, 1.35) 2.5s both;
+    animation: celebration-slam 0.42s cubic-bezier(0.55, 0, 0.7, 1.35) var(--slam-delay, 2.5s) both;
+  }
+
+  /* A One Shot: the camera's flash, the print dropping in, its photo developing from white */
+  .celebration-flash {
+    animation: celebration-flash 0.65s ease-out 0.1s both;
+  }
+  .celebration-print-drop {
+    animation: celebration-print-drop 0.65s cubic-bezier(0.25, 1.35, 0.5, 1) 0.2s both;
+  }
+  .celebration-develop {
+    animation: celebration-develop 1.3s ease-out 0.85s both;
+  }
+
+  /* A bucket list tick: the tick drawn over its picture, then going as the rings go out */
+  .celebration-tick {
+    animation: celebration-tick 1.25s ease-out 0.8s both;
+  }
+  .celebration-tick-draw {
+    animation: celebration-draw 0.5s cubic-bezier(0.5, 0, 0.3, 1) 0.85s both;
+  }
+
+  /* A place completed: gold filling the country to the top, then fading back to its colour */
+  .celebration-gold-rise {
+    animation: celebration-gold-rise 1.9s ease-in-out 0.3s both;
   }
   /* Confetti falling over the screen, each paper fluttering as it goes */
   .celebration-confetti {
@@ -227,5 +261,69 @@
   }
   to {
     transform: rotateX(80deg);
+  }
+}
+
+@keyframes celebration-flash {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes celebration-print-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4rem) rotate(-16deg) scale(1.2);
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes celebration-develop {
+  from {
+    filter: brightness(2.4) saturate(0) contrast(0.5);
+  }
+  to {
+    filter: none;
+  }
+}
+
+@keyframes celebration-tick {
+  0%,
+  45% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+@keyframes celebration-gold-rise {
+  0% {
+    opacity: 0.9;
+    clip-path: inset(100% 0 0 0);
+  }
+  55% {
+    opacity: 0.9;
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
   }
 }

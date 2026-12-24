@@ -187,3 +187,21 @@ export function confettiPieces(seed, count = 90) {
     ink: CONFETTI_INKS[id % CONFETTI_INKS.length],
   }));
 }
+
+/**
+ * When each part of a celebration comes in, in seconds from when it opens (24 Dec 2026: the
+ * landing, the user's pick from the celebration lab, for a country and a landmark; then "the
+ * last 3. obviously they dont all need the plane landing, but we want the same basic style").
+ * Each opens with its own move, the picture first: the plane landing (`picture`: when it lands),
+ * a One Shot's camera flash and its print dropping in, a bucket list tick drawn over its picture,
+ * a place completed filling with gold to the top. Then the rings go out from it (`rings`), the
+ * confetti falls (`confetti`), the stars burst (`stars`), and last the stamp, or the medal,
+ * comes down on the pass (`stamp`). styles/celebration.css draws each move.
+ */
+export const CELEBRATION_TIMING = Object.freeze({
+  country: Object.freeze({ picture: 1.6, rings: 1.55, confetti: 1.6, stars: 1.65, stamp: 2.5 }),
+  landmark: Object.freeze({ picture: 1.6, rings: 1.55, confetti: 1.6, stars: 1.65, stamp: 2.5 }),
+  oneShot: Object.freeze({ picture: 0.85, rings: 0.85, confetti: 0.9, stars: 0.95, stamp: 2 }),
+  bucket: Object.freeze({ picture: 1.35, rings: 1.35, confetti: 1.4, stars: 1.45, stamp: 2.2 }),
+  complete: Object.freeze({ picture: 1.35, rings: 1.35, confetti: 1.4, stars: 1.45, stamp: 2.3 }),
+});

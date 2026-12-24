@@ -41,10 +41,13 @@ describe('the place’s own art', () => {
     expect(placeModel('FR')).toMatchObject({ id: 'eiffel-tower' });
     expect(placeModel('FR').url).toBeTruthy();
     expect(placeModel('FR').aspect).toBeGreaterThan(0);
-    // A UK nation's own (Wales: Caernarfon Castle), a region's country's
+    // A UK nation's own (Wales: Caernarfon Castle); a region's or a pole's own since each has one
+    // (24 Dec 2026, the user's wish: Bali its Bali models, the North Pole its sign); none for nowhere
     expect(placeModel('XW').id).toMatch(/caernarfon/);
-    expect(placeModel('XB')).toEqual(placeModel('ID'));
-    expect(placeModel('XN')).toBeNull();
+    expect(placeModel('XB').id).toMatch(/^bali/);
+    expect(placeModel('XB')).not.toEqual(placeModel('ID'));
+    expect(placeModel('XN').id).toBe('north-pole');
+    expect(placeModel('ZZ')).toBeNull();
   });
 });
 

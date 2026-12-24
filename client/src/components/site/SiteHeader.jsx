@@ -13,6 +13,7 @@ import {
   MAP_PAGE_URL,
   PASSPORT_PAGE_URL,
   PRICING_PAGE_URL,
+  SCRAPBOOK_PAGE_URL,
   SIGN_UP_PAGE_URL,
 } from '@/utils/constants/routes';
 import { CompanyName } from '@/utils/constants/constants';
@@ -27,6 +28,7 @@ import {
   FLAG_CHECKERED_ICON,
   GLOBE_ICON,
   HOME_ICON,
+  IMAGE_ICON,
   INFO_CIRCLE_ICON,
   MAP_MARKED_ICON,
   PASSPORT_ICON,
@@ -67,6 +69,8 @@ const NAV_ICONS = {
   [COUNTRIES_SECTION.href]: GLOBE_ICON,
   [FAQ_PAGE_URL]: QUESTION_CIRCLE_ICON,
   [PASSPORT_PAGE_URL]: PASSPORT_ICON,
+  // A photo for the scrapbook of your photos (24 Dec 2026)
+  [SCRAPBOOK_PAGE_URL]: IMAGE_ICON,
   [PRICING_PAGE_URL]: TAGS_ICON,
   [CONTACT_PAGE_URL]: ENVELOPE_ICON,
   [ACCOUNT_PAGE_URL]: USER_CIRCLE_ICON,

@@ -33,10 +33,13 @@ describe('modelsOnMap', () => {
     expect(modelsOnMap(models, 'XE').map((m) => m.id)).toEqual(['big-ben']);
   });
 
-  it('draws every model in the list on at least one map unless it’s marked off the map', () => {
+  // A model with no map of its own stands only for places no map draws (the magnetic poles, in
+  // `places`; 24 Dec 2026, the user's wish that every place has a model): it's on no map
+  it('draws every model in the list on at least one map unless it’s marked off the map or has no map', () => {
     for (const model of LANDMARK_MODELS) {
       const shown = model.maps.some((code) => modelsOnMap(LANDMARK_MODELS, code).includes(model));
-      expect(shown, model.id).toBe(model.onMap !== false);
+      expect(shown, model.id).toBe(model.onMap !== false && model.maps.length > 0);
+      if (!model.maps.length) expect(model.places, model.id).not.toEqual([]);
     }
   });
 });

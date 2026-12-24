@@ -61,7 +61,7 @@ export const CELEBRATION_LAB_DESIGNS = Object.freeze([
     number: 7,
     name: 'Touchdown with confetti',
     about:
-      '1’s plane landing, with 2’s confetti falling over the screen as it lands, and the landmarks bigger: half as big again on a wide screen, where the picture is taller too, and a little bigger on a phone.',
+      '1’s plane landing, with 2’s confetti falling over the screen as it lands, and the landmarks bigger: half as big again on a wide screen, where the picture is taller too, and a little bigger on a phone. On the map since 24 Dec 2026, for a landmark too.',
   },
 ]);
 

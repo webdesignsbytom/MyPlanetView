@@ -1,7 +1,8 @@
 # Trunk Bay on St John, US Virgin Islands, in the high-quality look (hq.py, parts.py, scenery.py's woods): the
 # long crescent of white sand curving between two rocky headlands, sea grape sprawling along its back and
-# coconut palms leaning out over it; behind it the green hills of the national park, rounded and wooded to
-# their tops, rising inside the rim and falling to it. Out in front the turquoise bay, pale over the sand
+# coconut palms leaning out over it; behind it the green hills of the national park, three rounded shoulders
+# with their woods in groups, thickest in the hollows, open grass, scrub and grey outcrops between, rising
+# inside the rim and falling to it. Out in front the turquoise bay, pale over the sand
 # and deepening seawards, dark with reef round the little rocky Trunk Cay, its scrub on top and the surf at
 # its foot; the buoys marking its snorkel trail curving out from the beach round the cay, snorkellers
 # along it, swimmers in the shallows, and visitors on the sand by their towels and umbrellas.
@@ -142,25 +143,32 @@ def ridges(lines, rounding, rough, seed):
 def coast_v(u):
     """Where the waterline runs, as v for each u: the crescent of the beach, turning back past the headlands."""
     au = np.abs(u)
-    return np.where(au < 1.0, -0.28 - 0.30 * au * au, -0.58 + 1.1 * (au - 1.0))
+    return np.where(au < 1.0, -0.14 - 0.30 * au * au, -0.44 + 1.1 * (au - 1.0))
 
 
+SAND_DEPTH = 0.36                                                                  # the beach's depth from the waterline to the sea grape
 DL = (V - coast_v(U)) / np.sqrt(1.0 + (0.6 * np.minimum(np.abs(U), 1.0)) ** 2) + 0.006 * perlin(U * 30.0, V * 30.0, 11)   # how far inland
-BEACH = np.where(DL > 0.0, 0.021 * (1.0 - np.exp(-DL / 0.05)), -0.02) + 0.0025 * fbm(U * 9.0, V * 9.0, 2, 12) * ss(0.03, 0.08, DL)
-HILLS = ridges([([(-0.98, 0.36, 0.36), (-0.60, 0.70, 0.58), (-0.08, 0.84, 0.52), (0.42, 0.74, 0.62), (0.98, 0.32, 0.38)], 1.3),
-                ([(-0.60, 0.70, 0.58), (-0.48, 0.30, 0.24)], 1.3), ([(0.42, 0.74, 0.62), (0.30, 0.30, 0.24)], 1.3),
-                ([(-0.08, 0.84, 0.52), (0.02, 0.44, 0.22)], 1.3)], 0.08, 0.14, 300)
-HILLS = 0.85 * np.maximum(0.0, HILLS) * ss(0.36, 0.58, DL) * (1.0 - ss(1.12, 1.40, R))
-HEADS = ridges([([(-0.96, 0.22, 0.30), (-1.06, -0.30, 0.18), (-0.96, -0.74, 0.065)], 1.05),
-                ([(0.96, 0.20, 0.30), (1.07, -0.32, 0.17), (0.95, -0.73, 0.06)], 1.05)], 0.04, 0.16, 400)
+BEACH = (np.where(DL > 0.0, 0.021 * (1.0 - np.exp(-DL / 0.05)) + 0.012 * ss(0.15, 0.45, DL), -0.02)
+         + 0.0025 * fbm(U * 9.0, V * 9.0, 2, 12) * ss(0.03, 0.08, DL))
+# three hill shoulders: the left one, the high one in the middle and a lower one on the right, each with a spur running
+# down towards the beach and hollows between them, rounded on top
+HILLS = ridges([([(-1.04, 0.44, 0.26), (-0.66, 0.80, 0.44), (-0.28, 0.94, 0.30), (0.22, 1.00, 0.50), (0.72, 0.78, 0.40), (1.04, 0.44, 0.26)], 1.0),
+                ([(-0.66, 0.80, 0.44), (-0.56, 0.50, 0.20)], 1.0), ([(0.22, 1.00, 0.50), (0.10, 0.62, 0.22)], 1.0),
+                ([(0.72, 0.78, 0.40), (0.60, 0.50, 0.18)], 1.0)], 0.14, 0.14, 300)
+HILLS = np.maximum(0.0, HILLS) * ss(0.42, 0.68, DL) * (1.0 - ss(1.12, 1.40, R))
+HEADS = ridges([([(-0.96, 0.36, 0.30), (-1.06, -0.16, 0.18), (-0.96, -0.60, 0.065)], 1.05),
+                ([(0.96, 0.34, 0.30), (1.07, -0.18, 0.17), (0.95, -0.59, 0.06)], 1.05)], 0.04, 0.16, 400)
 HEADS = HEADS * (1.0 - ss(1.25, 1.44, R)) + 0.012 * (ridged(U * 14.0, V * 14.0, 4, 410) - 0.4) * ss(0.0, 0.03, HEADS)
-CAY_AT = (-0.32, -0.95)
-CAY = ridges([([(-0.61, -0.92, 0.11), (-0.47, -0.99, 0.19), (-0.31, -0.97, 0.165), (-0.15, -0.90, 0.10), (-0.04, -0.84, 0.035)], 1.7),
-              ([(-0.47, -0.99, 0.19), (-0.50, -1.09, 0.08)], 1.8), ([(-0.31, -0.97, 0.165), (-0.27, -0.86, 0.08)], 1.8)], 0.03, 0.28, 500)
-CAY = CAY + (0.02 * (ridged(U * 16.0, V * 16.0, 4, 510) - 0.4) + 0.008 * (ridged(U * 45.0, V * 45.0, 3, 520) - 0.4)) * ss(0.0, 0.03, CAY)
+# Trunk Cay: a rocky dome, highest in its middle, its faces ribbed and knobbly, spurs running down into the water
+CAY_AT = (-0.28, -0.92)
+CAY = ridges([([(-0.58, -0.91, 0.10), (-0.44, -0.95, 0.25), (-0.28, -0.93, 0.32), (-0.12, -0.87, 0.22), (0.02, -0.81, 0.06)], 1.8),
+              ([(-0.44, -0.95, 0.25), (-0.48, -1.06, 0.10)], 1.9), ([(-0.28, -0.93, 0.32), (-0.24, -0.79, 0.12)], 1.9),
+              ([(-0.20, -0.90, 0.28), (-0.16, -1.04, 0.10)], 1.9)], 0.05, 0.30, 500)
+CAY = CAY + (0.03 * (ridged(U * 12.0, V * 12.0, 4, 510) - 0.4) + 0.012 * (ridged(U * 35.0, V * 35.0, 3, 520) - 0.4)
+             + 0.02 * fbm(U * 6.0, V * 6.0, 2, 515)) * ss(0.0, 0.03, CAY)
 H = np.maximum.reduce([BEACH + HILLS, HEADS, CAY])
 # the North Shore Road winding along the hillside behind the bay, benched into the slope, with the overlook's pull-off
-ROAD_PTS = [(-1.50, -0.02), (-1.10, 0.16), (-0.72, 0.30), (-0.36, 0.40), (0.0, 0.44), (0.34, 0.41), (0.70, 0.30), (1.06, 0.14), (1.50, -0.04)]
+ROAD_PTS = [(-1.50, 0.12), (-1.10, 0.30), (-0.72, 0.44), (-0.36, 0.54), (0.0, 0.58), (0.34, 0.55), (0.70, 0.44), (1.06, 0.28), (1.50, 0.10)]
 ROAD_LINE, _ = sc._resample(sc._spline(ROAD_PTS, 12), 0.008)
 RDIST, RT_ = np.full(U.shape, 9.0), np.zeros(U.shape)
 for i, ((u0, v0), (u1, v1)) in enumerate(zip(ROAD_LINE, ROAD_LINE[1:])):
@@ -183,7 +191,7 @@ for u, v in ROAD_LINE:                                                        # 
     _rz.append(H[min(max(int(round((x + EXT) / DX)), 0), N - 1), min(max(int(round((y + EXT) / DX)), 0), N - 1)])
 _rz = np.convolve(np.pad(_rz, 12, mode='edge'), np.ones(25) / 25.0, mode='valid')
 ROADZ = np.interp(RT_, np.linspace(0.0, 1.0, len(_rz)), _rz)
-OVERLOOK = (-0.36, 0.40)
+OVERLOOK = (-0.36, 0.54)
 RW = 0.018 + 0.016 * np.exp(-((U - OVERLOOK[0]) ** 2 + (V - OVERLOOK[1] + 0.02) ** 2) / 0.004)   # wider at the overlook
 WROAD = ss(RW + 0.035, RW, RDIST) * (R < 1.47)
 H = H * (1.0 - WROAD) + (ROADZ + 0.002) * WROAD
@@ -223,11 +231,34 @@ NEAR = blur(LAND.astype(np.float64), 28)                                        
 SHALLOW = np.clip(1.4 * blur(LAND.astype(np.float64), 70) + 0.55 * ss(-1.35, -0.55, V), 0.0, 1.0) * (1.0 - LANDW) + LANDW   # a sandy bay, deepening seawards
 NEAR_ROCK = blur(((HEADS > 0.0004) | (CAY > 0.0004)).astype(np.float64), 22)
 REEF = np.clip(ss(0.04, 0.3, NEAR_ROCK) * ss(-0.05, 0.25, fbm(U * 7.0, V * 7.0, 3, 600) + 0.3 * NEAR_ROCK), 0.0, 1.0) * (1.0 - LANDW)
-SAND = ss(-0.05, 0.05, 0.21 + 0.02 * perlin(U * 8.0, V * 8.0, 610) - DL) * (np.abs(U) < 1.06) * (HEADS < 0.012) * (CAY < 0.0004)
+SAND = ss(-0.05, 0.05, SAND_DEPTH + 0.02 * perlin(U * 8.0, V * 8.0, 610) - DL) * (np.abs(U) < 1.06) * (HEADS < 0.012) * (CAY < 0.0004)
 ROCK = np.clip(np.maximum(ss(0.5, 0.9, SLOPE) * ss(0.0004, 0.004, HEADS) * (1.0 - ss(0.03, 0.06, HEADS)), ss(0.0004, 0.003, CAY) * (1.0 - ss(0.03, 0.05, CAY) * (1.0 - ss(1.4, 1.9, SLOPE))))
                * (1.0 - SAND), 0.0, 1.0)
 ROCK = np.maximum(ROCK, ss(0.0004, 0.002, HEADS) * (1.0 - ss(0.015, 0.035, HEADS)) * (BEACH + HILLS < HEADS))   # the headlands' rocky feet
 WET = ss(0.0, 0.006, DL) * (1.0 - ss(0.012, 0.026, DL)) * SAND
+# where the woods stand: groups of every size, thickest in the hollows between the shoulders and thinning on their
+# upper slopes to open grass and scrub
+HOLLOW = blur(H, 20) - H
+WM = fbm(U * 2.3, V * 2.3, 3, 700) + 0.02 + 10.0 * HOLLOW - 0.36 * ss(0.14, 0.38, HILLS) + 0.12 * ss(0.30, 0.42, DL) * (1.0 - ss(0.55, 0.75, DL))
+WM = np.where((H > 0.003) & (SAND < 0.05) & (CAY < 0.0004), WM, -1.0)
+# a few grey outcrops of rock on the open shoulders
+OUT = np.zeros(U.shape)
+OUTCROPS = []
+for _ in range(4000):
+    if len(OUTCROPS) >= 6:
+        break
+    x, y = rng.uniform(-1.3, 1.3), rng.uniform(-1.3, 1.3)
+    f = (min(max(int(round((x + EXT) / DX)), 0), N - 1), min(max(int(round((y + EXT) / DX)), 0), N - 1))
+    if math.hypot(x, y) > 1.25 or HILLS[f] < 0.10 or WM[f] > -0.06 or RDIST[f] < 0.08 or any(math.hypot(x - ox, y - oy) < 0.32 for ox, oy, _ in OUTCROPS):
+        continue
+    r = rng.uniform(0.045, 0.07)
+    OUTCROPS.append((x, y, r))
+    d = np.hypot(X - x, Y - y) / r + 0.35 * perlin(X * 30.0, Y * 30.0, 720 + len(OUTCROPS))
+    OUT = np.maximum(OUT, ss(1.0, 0.75, d))
+ROCK = np.maximum(ROCK, OUT)
+WM = np.where(OUT > 0.05, -1.0, WM)
+_hill = (H > 0.003) & (SAND < 0.05) & (CAY < 0.0004)
+print('wooded share', round(float((WM > 0)[_hill].mean()), 2), 'outcrops', len(OUTCROPS))
 FOREST = (1.0 - SAND) * ss(0.0004, 0.01, H) * (1.0 - ROCK)
 
 # ------------------------------------------------------------------ the one paint: water, sand, rock and the woods' floor
@@ -293,11 +324,14 @@ def coast_material():
     w_land = step(jitter(attr('land'), (noise(120.0), 0.08)), 0.46, 0.54)
     w_sand = step(jitter(attr('sand'), (noise(25.0), 0.3), (noise(90.0), 0.12)), 0.46, 0.54)
     w_rock = step(jitter(attr('rock'), (noise(30.0), 0.3), (noise(110.0), 0.15)), 0.46, 0.54)
-    floor = mix(step(noise(6.0), 0.4, 0.65), '#4d7a35', '#5e8642')
+    shade = mix(step(noise(6.0), 0.4, 0.65), '#4d7a35', '#5e8642')                 # the woods' floor
+    grass = mix(step(noise(5.0), 0.35, 0.7), '#86a44f', '#9ab35d')                  # the open slopes' grass
+    grass = mix(op('MULTIPLY', step(noise(28.0, 5.0), 0.55, 0.75), 0.6), grass, '#6f8f42')
+    floor = mix(step(jitter(attr('wood'), (noise(40.0), 0.3)), 0.3, 0.6), grass, shade)
     sand = mix(step(noise(60.0, 6.0), 0.4, 0.7), '#f2ecdb', '#e7dec7')
     sand = mix(op('MULTIPLY', attr('wet'), 0.9), sand, '#d8c9a6')
-    rock = mix(step(noise(9.0), 0.35, 0.65), '#6a5f55', '#7e7266')
-    rock = mix(op('MULTIPLY', step(noise(150.0, 6.0), 0.55, 0.7), 0.5), rock, '#4b443e')
+    rock = mix(step(noise(9.0), 0.35, 0.65), '#757069', '#8a857d')
+    rock = mix(op('MULTIPLY', step(noise(150.0, 6.0), 0.55, 0.7), 0.5), rock, '#57534e')
     land = mix(w_sand, floor, sand)
     land = mix(w_rock, land, rock)
     land = mix(step(attr('road'), 0.4, 0.6), land, mix(step(noise(80.0), 0.3, 0.7), '#6f6d68', '#7b7973'))
@@ -328,18 +362,21 @@ def coast_material():
     return cavity(mat, 0.025, 0.6)
 
 
-M['tbCoast'] = coast_material()
-RINGS, SEGS = (420, 1300) if hq.SIZE >= 700 else (230, 720)                   # a coarser ground for quick checks
-turf = ground_tile(hgt, [M['tbCoast']], lambda z, nz, x, y: 0, rings=RINGS, segs=SEGS)
-me = turf.data
-co = np.zeros(len(me.vertices) * 3)
-me.vertices.foreach_get('co', co)
-vx, vy = co[0::3], co[1::3]
-for name, F in (('land', LANDW), ('sand', SAND), ('rock', ROCK), ('wet', WET), ('shallow', SHALLOW), ('reef', REEF), ('road', ROADP)):
-    at = me.attributes.new(name, 'FLOAT', 'POINT')
-    at.data.foreach_set('value', sample_many(F.astype(np.float64), vx, vy).astype(np.float32))
-me.update()
-print('ground', round(time.time() - T0, 1))
+def build_ground(woodf):
+    M['tbCoast'] = coast_material()
+    RINGS, SEGS = (420, 1300) if hq.SIZE >= 700 else (230, 720)               # a coarser ground for quick checks
+    turf = ground_tile(hgt, [M['tbCoast']], lambda z, nz, x, y: 0, rings=RINGS, segs=SEGS)
+    me = turf.data
+    co = np.zeros(len(me.vertices) * 3)
+    me.vertices.foreach_get('co', co)
+    vx, vy = co[0::3], co[1::3]
+    for name, F in (('land', LANDW), ('sand', SAND), ('rock', ROCK), ('wet', WET), ('shallow', SHALLOW), ('reef', REEF), ('road', ROADP),
+                    ('wood', woodf)):
+        at = me.attributes.new(name, 'FLOAT', 'POINT')
+        at.data.foreach_set('value', sample_many(F.astype(np.float64), vx, vy).astype(np.float32))
+    me.update()
+    print('ground', round(time.time() - T0, 1))
+
 
 TAKEN = {}
 
@@ -445,10 +482,10 @@ def palm(x, y, h, lean_a, lean, prng):
 
 
 PALMS = []
-for k in range(15):
+for k in range(17):
     for _ in range(200):
-        u = -0.92 + 1.84 * (k + rng.uniform(0.1, 0.9)) / 15
-        dl = rng.uniform(0.14, 0.22)
+        u = -0.94 + 1.88 * (k + rng.uniform(0.1, 0.9)) / 17
+        dl = rng.uniform(SAND_DEPTH - 0.11, SAND_DEPTH - 0.01)
         v = float(coast_v(np.array(u))) + dl * math.sqrt(1.0 + (0.6 * min(abs(u), 1.0)) ** 2)
         x, y = to_xy(u, v)
         if field(SAND, x, y) > 0.3 and free(x, y, 0.03):
@@ -467,15 +504,15 @@ print('palms', len(PALMS), round(time.time() - T0, 1))
 # ------------------------------------------------------------------ sea grape sprawling along the back of the beach
 GRAPE = []
 for _ in range(9000):
-    if len(GRAPE) >= 720:
+    if len(GRAPE) >= 820:
         break
     u = rng.uniform(-1.0, 1.0)
-    dl = rng.uniform(0.18, 0.32)
+    dl = rng.uniform(SAND_DEPTH - 0.06, SAND_DEPTH + 0.10)
     if perlin(np.array(u * 5.0), np.array(dl * 5.0), 620) < -0.12:
         continue
     v = float(coast_v(np.array(u))) + dl * math.sqrt(1.0 + (0.6 * min(abs(u), 1.0)) ** 2)
     x, y = to_xy(u, v)
-    r = rng.uniform(0.016, 0.03) * (0.7 if dl < 0.21 else 1.0)
+    r = rng.uniform(0.016, 0.03) * (0.7 if dl < SAND_DEPTH - 0.02 else 1.0)
     if math.hypot(x, y) + r > 1.42 or not free(x, y, 0.35 * r) or field(HEADS, x, y) > 0.03:
         continue
     GRAPE.append(((x, y, G + on_ground(x, y, 0.5 * r) + 0.55 * r), r, rng.uniform(0.55, 0.75)))
@@ -486,25 +523,60 @@ for k in range(2):
     blob_cloud(f'tbSeaGrape{k}', gmats[k], GRAPE[k::2], subdivisions=2)
 
 # ------------------------------------------------------------------ the woods: rounded crowns over the hills and headlands
-sc.wood(WOODS, lambda x, y: 1.0 if field(H, x, y) > 0.003 and field(SAND, x, y) < 0.05 else -1.0, kind='broadleaf', size=0.05, density=1.6,
-        cap=1700, seed=631, colours=('#3d7530', '#4d8538', '#2f6128'), gaps=0.08, edge=0.15)
-sc.wood(WOODS, lambda x, y: 1.0 if field(H, x, y) > 0.003 and field(SAND, x, y) < 0.05 else -1.0, kind='broadleaf', size=0.04, density=1.2,
-        cap=420, seed=632, colours=('#6b9a3f', '#7aa648', '#5a8a36'), gaps=0.3, edge=0.15)   # paler crowns among them, gumbo limbo and genip
-sc.wood(WOODS, lambda x, y: 1.0 if field(H, x, y) > 0.03 and perlin(np.array(x * 4.0), np.array(y * 4.0), 633) > 0.05 else -1.0, kind='broadleaf',
-        size=0.045, density=1.0, cap=200, seed=634, colours=('#94b04e', '#a3bb5a', '#88a646'), gaps=0.4, edge=0.2)   # stands of yellow-green dry forest
-print('woods', round(time.time() - T0, 1))
+CROWNS = sc.wood(WOODS, lambda x, y: field(WM, x, y), kind='broadleaf', size=0.068, density=1.3,
+                 cap=900, seed=631, colours=('#3d7530', '#4d8538', '#2f6128'), gaps=0.06, edge=0.10)
+CROWNS += sc.wood(WOODS, lambda x, y: field(WM, x, y) - 0.08, kind='broadleaf', size=0.055, density=1.0,
+                  cap=170, seed=632, colours=('#6b9a3f', '#7aa648', '#5a8a36'), gaps=0.3, edge=0.10)   # paler crowns among them, gumbo limbo and genip
+CROWNS += sc.wood(WOODS, lambda x, y: field(WM, x, y) - 0.1 if field(H, x, y) > 0.03 and perlin(np.array(x * 4.0), np.array(y * 4.0), 633) > 0.05 else -1.0,
+                  kind='broadleaf', size=0.055, density=1.0, cap=90, seed=634, colours=('#94b04e', '#a3bb5a', '#88a646'), gaps=0.4, edge=0.15)   # yellow-green dry forest
+print('woods', len(CROWNS), round(time.time() - T0, 1))
+WOODF = np.zeros(U.shape)                                                       # the woods' shaded floor under the crowns
+for x, y, r in CROWNS:
+    rr = 1.15 * r
+    i0, i1 = max(0, int((x - rr + EXT) / DX)), min(N, int((x + rr + EXT) / DX) + 2)
+    j0, j1 = max(0, int((y - rr + EXT) / DX)), min(N, int((y + rr + EXT) / DX) + 2)
+    WOODF[i0:i1, j0:j1] = np.maximum(WOODF[i0:i1, j0:j1], np.hypot(X[i0:i1, j0:j1] - x, Y[i0:i1, j0:j1] - y) < rr)
+WOODF = blur(WOODF, 4)
+build_ground(WOODF)
+
+# ------------------------------------------------------------------ the open slopes: scrub in clumps over the grass, the grey outcrops
+HSCRUB = []
+for _ in range(20000):
+    if len(HSCRUB) >= 900:
+        break
+    x, y = rng.uniform(-1.42, 1.42), rng.uniform(-1.42, 1.42)
+    r = rng.uniform(0.008, 0.02)
+    if (math.hypot(x, y) + r > 1.42 or field(H, x, y) < 0.006 or field(SAND, x, y) > 0.02 or field(CAY, x, y) > 0.0 or field(WOODF, x, y) > 0.15
+            or field(ROCK, x, y) > 0.3 or field(RDIST, x, y) < field(RW, x, y) + 0.01 or perlin(np.array(x * 9.0), np.array(y * 9.0), 640) < 0.02):
+        continue
+    HSCRUB.append(((x, y, G + on_ground(x, y, 0.5 * r) + 0.3 * r), r, rng.uniform(0.5, 0.65)))
+hsm = [material('tbHillScrub0', '#6f8f3f', 0.85, vary='#7c9a46', vary_scale=60, bump=0.4, bump_scale=200),
+       material('tbHillScrub1', '#88a34b', 0.85, vary='#94ac55', vary_scale=60, bump=0.4, bump_scale=200)]
+for k in range(2):
+    blob_cloud(f'tbHillScrub{k}', hsm[k], HSCRUB[k::2], subdivisions=2)
+OV, OF = [], []
+for ox, oy, orad in OUTCROPS:
+    for _ in range(rng.randint(6, 9)):                                     # blocks breaking out of the slope, their tops well clear of it
+        a, d = rng.uniform(0, 2 * math.pi), rng.uniform(0.0, 0.7) * orad
+        x, y = ox + d * math.cos(a), oy + d * math.sin(a)
+        r = rng.uniform(0.028, 0.05) * (1.0 - 0.35 * d / orad)
+        sc._block(OV, OF, x, y, hgt(x, y) - 0.2 * r, r, rng)
+sc._mesh('tbOutcrops', OV, OF, [cavity(material('tbOutcrop', '#96918a', 0.85, vary='#7d7871', vary_scale=50, bump=0.5, bump_scale=300), 0.01, 0.55)], smooth=False)
 
 # ------------------------------------------------------------------ Trunk Cay: its scrub, the surf at its foot
 SCRUB = []
-for _ in range(3000):
-    if len(SCRUB) >= 480:
+for _ in range(6000):
+    if len(SCRUB) >= 520:
         break
-    u, v = CAY_AT[0] + rng.uniform(-0.24, 0.24), CAY_AT[1] + rng.uniform(-0.12, 0.12)
+    u, v = CAY_AT[0] + rng.uniform(-0.34, 0.34), CAY_AT[1] + rng.uniform(-0.2, 0.2)
     x, y = to_xy(u, v)
-    if field(CAY, x, y) > 0.03 and field(ROCK, x, y) < 0.5:
-        r = rng.uniform(0.010, 0.022)
+    if field(CAY, x, y) > 0.06 and field(ROCK, x, y) < 0.5 and perlin(np.array(x * 12.0), np.array(y * 12.0), 650) > -0.15:
+        r = rng.uniform(0.010, 0.024)
         SCRUB.append(((x, y, G + hgt(x, y) + 0.35 * r), r, 0.7))
-blob_cloud('tbCayScrub', material('tbScrub', '#5f7d36', 0.85, vary='#73893f', vary_scale=60, bump=0.4, bump_scale=200), SCRUB, subdivisions=2)
+scm = [material('tbScrub', '#5f7d36', 0.85, vary='#73893f', vary_scale=60, bump=0.4, bump_scale=200),
+       material('tbScrub1', '#738f3e', 0.85, vary='#829a48', vary_scale=60, bump=0.4, bump_scale=200)]
+for k in range(2):
+    blob_cloud(f'tbCayScrub{k}', scm[k], SCRUB[k::2], subdivisions=2)
 SURF = []
 for k in range(1300):
     x, y = rng.uniform(-1.45, 1.45), rng.uniform(-1.45, 1.45)
@@ -538,18 +610,34 @@ for _ in range(600):
         sc._block(BV, BF, x, y, max(0.0, on_ground(x, y, 0.5 * r)) - 0.3 * r, r, rng)
         take(x, y, r)
         rocks += 1
-sc._mesh('tbBoulders', BV, BF, [cavity(material('tbBoulder', '#7a6e63', 0.85, vary='#695f55', vary_scale=50, bump=0.5, bump_scale=300), 0.01, 0.55)], smooth=False)
+rocks = 0
+for _ in range(4000):                                                    # boulders round the cay's foot and on its shoulders
+    if rocks >= 30:
+        break
+    u, v = CAY_AT[0] + rng.uniform(-0.42, 0.42), CAY_AT[1] + rng.uniform(-0.24, 0.24)
+    x, y = to_xy(u, v)
+    c = field(CAY, x, y)
+    r = rng.uniform(0.012, 0.03)
+    if not (-0.02 < c < 0.012 or (0.03 < c < 0.2 and field(SLOPE, x, y) > 1.2)) or not free(x, y, 0.8 * r):
+        continue
+    if c <= 0.0 and field(NEAR, x, y) < 0.38:                                # in the water only right at its foot
+        continue
+    sc._block(BV, BF, x, y, max(0.0, hgt(x, y) if c > 0.03 else on_ground(x, y, 0.5 * r)) - 0.3 * r, r, rng)
+    take(x, y, 0.8 * r)
+    rocks += 1
+sc._mesh('tbBoulders', BV, BF, [cavity(material('tbBoulder', '#7f7a73', 0.85, vary='#6e6a64', vary_scale=50, bump=0.5, bump_scale=300), 0.01, 0.55)], smooth=False)
 
 # ------------------------------------------------------------------ the snorkel trail's buoys curving out round the cay
 BUOYS, BUOYS2 = [], []
-trail = sc._resample(sc._spline([(-0.70, -0.48), (-0.78, -0.80), (-0.70, -1.10), (-0.40, -1.22), (-0.08, -1.12), (0.06, -0.88), (0.05, -0.58)], 10), 0.06)[0]
+trail = sc._resample(sc._spline([(-0.66, -0.36), (-0.84, -0.62), (-0.90, -0.96), (-0.66, -1.22), (-0.30, -1.28), (0.04, -1.20), (0.20, -0.96), (0.18, -0.66),
+                                  (0.10, -0.42)], 10), 0.06)[0]
 for k, (u, v) in enumerate(trail):
     x, y = to_xy(u, v)
     if field(H, x, y) <= 0.0 and math.hypot(x, y) < 1.4:
         (BUOYS if k % 2 else BUOYS2).append(((x, y, G + 0.002), 0.0065, 0.8))
 blob_cloud('tbBuoysWhite', material('tbBuoyWhite', '#f3f1ea', 0.4), BUOYS, subdivisions=2)
 blob_cloud('tbBuoysYellow', material('tbBuoyYellow', '#f0b429', 0.4), BUOYS2, subdivisions=2)
-sx, sy = to_xy(-0.71, -0.53)                                            # the trail's marker at its start
+sx, sy = to_xy(-0.68, -0.40)                                            # the trail's marker at its start
 cylinder('tbMarkerFloat', bpy.data.materials['tbBuoyWhite'], 0.011, 0.012, (sx, sy, G - 0.004), segs=20)
 cylinder('tbMarkerPole', material('tbPole', '#6d6a66', 0.5, metallic=0.5), 0.0016, 0.03, (sx, sy, G + 0.008), segs=8)
 blob_cloud('tbMarkerTop', bpy.data.materials['tbBuoyYellow'], [((sx, sy, G + 0.04), 0.0045, 1.0)], subdivisions=2)
@@ -569,7 +657,7 @@ def lying(name, x, y, z, a, shirt, scale, face_down=False):
 PS = PL.people_scale(exaggerate=1.5)
 SNORKEL = material('tbSnorkel', '#f2c232', 0.4)
 MASK = material('tbMask', '#2c3e50', 0.3)
-for k, (u, v) in enumerate(((-0.74, -0.76), (-0.58, -1.18), (-0.16, -1.15), (0.03, -0.76))):
+for k, (u, v) in enumerate(((-0.86, -0.80), (-0.60, -1.22), (-0.10, -1.22), (0.16, -0.82))):
     x, y = to_xy(u, v)
     a = rng.uniform(0, 2 * math.pi)
     m = lying(f'tbSnork{k}', x, y, G - 0.0055 * PS, a, rng.choice(('blue', 'green', 'yellow')), PS, face_down=True)
@@ -583,7 +671,8 @@ for u, dl in ((-0.55, -0.05), (-0.18, -0.06), (0.05, -0.04), (0.42, -0.07), (0.6
     v = float(coast_v(np.array(u))) + dl
     x, y = to_xy(u, v)
     spots.append((x / S, y / S, -0.030 / S))
-for u, dl in ((-0.70, 0.04), (-0.33, 0.06), (-0.05, 0.025), (0.18, 0.08), (0.35, 0.035), (0.70, 0.06), (0.52, 0.12)):   # visitors on the sand
+for u, dl in ((-0.72, 0.05), (-0.40, 0.14), (-0.20, 0.04), (-0.02, 0.21), (0.16, 0.07), (0.36, 0.04), (0.50, 0.23), (0.72, 0.10),
+              (-0.60, 0.23), (0.26, 0.15)):   # visitors on the sand
     v = float(coast_v(np.array(u))) + dl
     x, y = to_xy(u, v)
     spots.append((x / S, y / S, hgt(x, y) / S))
@@ -591,7 +680,7 @@ for u, dl in ((-0.70, 0.04), (-0.33, 0.06), (-0.05, 0.025), (0.18, 0.08), (0.35,
 K = Kit(PL)
 K.people(spots, PS, seed=5521)
 TOWELS = [material(f'tbTowel{k}', c, 0.9) for k, c in enumerate(('#f0c03c', '#3e78b8', '#f1efe8', '#4fa88f'))]
-for k, (u, dl) in enumerate(((-0.50, 0.10), (-0.10, 0.11), (0.27, 0.10), (0.60, 0.11))):        # sunbathers on their towels
+for k, (u, dl) in enumerate(((-0.50, 0.17), (-0.10, 0.12), (0.30, 0.20), (0.60, 0.16))):        # sunbathers on their towels
     v = float(coast_v(np.array(u))) + dl
     x, y = to_xy(u, v)
     a = math.atan2(*reversed(to_xy(-0.6 * u, -1.0))) + rng.uniform(-0.4, 0.4)
@@ -600,7 +689,7 @@ for k, (u, dl) in enumerate(((-0.50, 0.10), (-0.10, 0.11), (0.27, 0.10), (0.60, 
     lying(f'tbSun{k}', x, y, z + 0.0012 + 0.0105 * PS, a, rng.choice(('red', 'white', 'blue', 'yellow')), PS)
     take(x, y, 0.04)
 CANOPIES = [material('tbShade0', '#f2c94c', 0.7), material('tbShade1', '#3f80c0', 0.7)]
-for k, (u, dl) in enumerate(((-0.42, 0.125), (0.32, 0.13))):          # two beach umbrellas by them
+for k, (u, dl) in enumerate(((-0.42, 0.20), (0.38, 0.23))):           # two beach umbrellas by them
     v = float(coast_v(np.array(u))) + dl
     x, y = to_xy(u, v)
     z = G + hgt(x, y) - 0.004
@@ -687,12 +776,12 @@ def sloop(u, v, heading, L):
         cylinder(f'tbStanchion{k}', MET, 0.0006, 0.022, (x, y, G + 0.030 * L + 0.035 * L * ((k % 11) / 11) ** 2.2), segs=6)
 
 
-sloop(0.52, -0.92, math.atan2(*reversed(to_xy(0.4, 1.0))) + 0.5, 0.30)
+sloop(0.56, -0.86, math.atan2(*reversed(to_xy(0.4, 1.0))) + 0.5, 0.30)
 
 # ------------------------------------------------------------------ the lifeguard's stand on the sand
 LG = bmesh.new()
 lu = 0.12
-lv = float(coast_v(np.array(lu))) + 0.11
+lv = float(coast_v(np.array(lu))) + 0.19
 lx, ly = to_xy(lu, lv)
 la = math.atan2(*reversed(to_xy(0.0, -1.0)))
 lz = G + hgt(lx, ly) - 0.003

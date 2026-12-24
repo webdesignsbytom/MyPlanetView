@@ -145,6 +145,17 @@ class Sculpt:
              @ Matrix.Rotation(roll, 4, 'X') @ Matrix.Diagonal((f.t(a), f.t(b), f.t(c), 1.0)))
         bmesh.ops.create_icosphere(self.bm, subdivisions=self.subdiv, radius=1.0, matrix=m)
 
+    def boulder(self, f, u, v, w, a, b, c, n=3.3, yaw=0.0):
+        """A rounded boulder: a superellipsoid (exponent n) at (u, v, w), half-sizes a, b, c, so its top is broad and
+        flattish, its sides full down to its widest at the centre's height, with no ledge anywhere."""
+        m = Matrix.Translation(f.p(u, v, w)) @ f.rot() @ Matrix.Rotation(yaw, 4, 'Z')
+        e = 2.0 / n
+        for vt in bmesh.ops.create_icosphere(self.bm, subdivisions=5, radius=1.0)['verts']:
+            x, y, z = vt.co
+            r = math.hypot(x, y)
+            k = r ** e / r if r > 1e-9 else 0.0
+            vt.co = m @ Vector((f.t(a) * x * k, f.t(b) * y * k, f.t(c) * math.copysign(abs(z) ** e, z)))
+
     def limb(self, f, a, b, r0, r1):
         p0, p1 = f.p(*a), f.p(*b)
         d = p1 - p0
@@ -187,20 +198,21 @@ def shore_frame(c, a, z=0.0):
 # ------------------------------------------------------------------ the mermaid's boulders
 MC, MA = 1.55, -0.6                  # her boulder at the water's edge off the steps
 SEAT = 3.08                          # where she sits on it
-ROCKS = Sculpt('lmBoulders', M['lmGranite'], voxel=0.0026, soften=2, relief=0.028, grain=0.055)
+ROCKS = Sculpt('lmBoulders', M['lmGranite'], voxel=0.0026, soften=4, relief=0.028, grain=0.055)
 F0 = shore_frame(MC, MA)
-for dc, da, z, a, b, c in ((0.0, 0.0, 1.2, 2.7, 2.35, 1.55), (0.0, 0.0, 0.25, 3.1, 2.7, 0.85), (0.4, 0.7, 0.15, 2.5, 2.2, 0.6), (-0.15, -0.1, 2.1, 1.75, 1.55, 0.7), (1.4, 2.1, 0.6, 1.8, 1.55, 1.1),
+for dc, da, z, a, b, c in ((1.4, 2.1, 0.6, 1.8, 1.55, 1.1),
                            (-1.2, -2.0, 0.4, 1.5, 1.35, 0.85), (1.9, -2.0, 0.2, 1.3, 1.15, 0.65), (-2.4, 0.6, 0.35, 1.2, 1.05, 0.7),
                            (0.7, 1.2, 1.65, 1.2, 1.05, 0.75), (-1.0, 1.6, 0.9, 1.1, 1.0, 0.7), (0.9, -1.2, 1.3, 1.2, 1.1, 0.7)):
     dc, da, z, a, b, c = (1.12 * q for q in (dc, da, z, a, b, c))       # the pile a little larger than life, like her
     ROCKS.ell(F0, dc * NX + da * DX, dc * NY + da * DY, z, a, b, c, yaw=rng.uniform(0, math.pi), pitch=rng.uniform(-0.15, 0.15))
+# her boulder, broadest at the waterline and rounding up to the seat, and the smaller one against it under her tail
+for dc, da, z, a, b, c in ((0.0, 0.0, 0.6, 4.6, 4.2, 2.52), (3.5, -2.4, 0.4, 2.3, 2.1, 2.55)):
+    ROCKS.boulder(F0, dc * NX + da * DX, dc * NY + da * DY, z, a, b, c, yaw=rng.uniform(0, math.pi))
 
 # ------------------------------------------------------------------ the mermaid
 HEAD = math.radians(183.0)           # she faces the shore, turned a little to the camera
 MF = Frame(*xy(MC + 0.3, MA - 0.15), SEAT, HEAD, 10.5)
 # the boulder's broad top under her, her hand and her folded legs, so nothing of her floats
-ROCKS.ell(MF, 0.06, 0.08, -0.12, 0.4, 0.42, 0.14, yaw=0.3)
-ROCKS.ell(MF, -0.04, 0.3, -0.11, 0.3, 0.22, 0.12, yaw=0.6)
 ROCKS.done()
 
 
@@ -216,9 +228,9 @@ def mermaid(sc, f):
     L((0.01, 0.05, 0.06), (0.2, 0.19, 0.055), 0.068, 0.046)
     L((0.24, 0.09, 0.1), (0.05, 0.29, 0.06), 0.046, 0.03)                # the shins drawn back along her left side
     L((0.2, 0.19, 0.055), (0.03, 0.33, 0.035), 0.046, 0.03)
-    L((0.04, 0.31, 0.048), (-0.1, 0.35, 0.05), 0.034, 0.02)              # the ankles together, narrowing into the tail
-    for yaw in (0.55, -0.35):                                            # the small forked fin at its end
-        E(-0.16, 0.35, 0.07, 0.065, 0.03, 0.01, yaw=math.pi + yaw, pitch=-0.35)
+    L((0.04, 0.31, 0.04), (-0.1, 0.35, 0.0), 0.034, 0.02)               # the ankles together, narrowing into the tail
+    for yaw in (0.55, -0.35):                                            # the small forked fin at its end, on the stone
+        E(-0.15, 0.355, -0.005, 0.06, 0.028, 0.01, yaw=math.pi + yaw, pitch=0.1)
     E(0.0, 0.0, 0.19, 0.065, 0.085, 0.09)                                # the slim waist
     E(0.025, 0.0, 0.31, 0.068, 0.098, 0.085, pitch=-0.12)                # the ribs
     for s in (-1, 1):
@@ -230,14 +242,14 @@ def mermaid(sc, f):
     E(0.088, 0.045, 0.565, 0.052, 0.047, 0.038, pitch=-0.3, yaw=0.6)     # the hair over the crown
     E(0.055, 0.02, 0.575, 0.03, 0.03, 0.028)                             # the bun
     L((0.02, -0.11, 0.395), (0.0, -0.155, 0.235), 0.025, 0.021)          # the right arm straight down to the rock
-    L((0.0, -0.155, 0.235), (0.025, -0.175, 0.06), 0.021, 0.017)
-    E(0.055, -0.18, 0.03, 0.04, 0.022, 0.011)                            # its hand flat on the stone
+    L((0.0, -0.155, 0.235), (0.025, -0.175, 0.0), 0.021, 0.017)
+    E(0.055, -0.18, -0.025, 0.04, 0.022, 0.011)                          # its hand flat on the stone
     L((0.03, 0.11, 0.395), (0.1, 0.165, 0.25), 0.025, 0.021)             # the left arm to her knee
     L((0.1, 0.165, 0.25), (0.2, 0.15, 0.135), 0.021, 0.017)
     E(0.225, 0.135, 0.12, 0.034, 0.02, 0.011, pitch=-0.3)
 
 
-MER = Sculpt('lmMermaid', M['lmBronze'], voxel=0.0011, soften=5, subdiv=5)
+MER = Sculpt('lmMermaid', M['lmBronze'], voxel=0.0011, soften=30, subdiv=5)
 mermaid(MER, MF)
 MER.done()
 
@@ -382,7 +394,7 @@ def boat_box(role, x0, y0, ux, uy, u0, u1, hw, z0, z1):
 
 
 # the open canal-tour boat: a long low open hull, its raised bow and rounded stern, rows of benches in its well
-x0, y0, ux, uy = hull('lmTourHull', 8.3, -5.2, ALONG + 0.08, 9.0, 2.8, 0.75, 0.5, M['lmHullBlue'], M['lmDeck'], open_=True)
+x0, y0, ux, uy = hull('lmTourHull', 9.0, -4.6, ALONG + 0.08, 9.0, 2.8, 0.75, 0.5, M['lmHullBlue'], M['lmDeck'], open_=True)
 for k in range(6):
     u0 = -2.9 + 0.72 * k
     fl = well_floor((u0 + 4.5) / 9.0, 0.75)
@@ -397,7 +409,7 @@ boat_box('trim', x0, y0, ux, uy, -1.6, -0.6, 0.5, 0.6, 0.95)
 # three swans out on the harbour: the body, the tail raised, the neck curving up to the head
 M['lmSwan'] = material('lmSwan', '#f3f1ea', 0.6)
 SW = Sculpt('lmSwans', M['lmSwan'], voxel=0.0012, soften=3, subdiv=4)
-for c, a, h in ((9.6, -0.4, 2.4), (10.5, 0.7, 2.1), (9.1, 1.5, 2.7)):
+for c, a, h in ((10.0, 0.9, 2.4), (10.9, 1.7, 2.1), (9.6, 1.9, 2.7)):
     f = Frame(*xy(c, a), 0.0, h, 1.5)
     SW.ell(f, 0.0, 0.0, 0.16, 0.5, 0.28, 0.2)
     SW.ell(f, -0.42, 0.0, 0.26, 0.16, 0.12, 0.08, pitch=0.5)
