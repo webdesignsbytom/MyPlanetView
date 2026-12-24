@@ -22,15 +22,54 @@ from scenery import *
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.022)
+PL = Plan(0.031)
 S = PL.S
 TY = 12.0                                  # the tower's middle, on the wall's line, metres
 A, B, C = 6.8, 6.0, 5.0                    # half widths of the gate stage, the Gothic tier and the clock stage
 YW0, YW1, ZWALL = 9.5, 14.5, 12.0          # the wall's front and back, and its top under the merlons
-XS, XN = -52.0, 52.0                       # the Senate Tower and the Nabatnaya Tower at the wall's ends
+XS, XN = -39.0, 39.0                       # the Senate Tower and the Nabatnaya Tower at the wall's ends
+TX0 = 21.0                                 # the Tsarskaya Tower, a little pavilion on the wall
 
 # ------------------------------------------------------------------ materials
-BRICK = banded(material('ksBrick', '#a63a2c', 0.85, vary='#97342a', vary_scale=200, bump=0.25, bump_scale=900), 'Z', 0.314 / (0.3 * S), strength=0.2)
+
+
+def brickwork(name, base, alt, mortar, w=1.4, h=0.55):
+    """Brick in courses, w x h metre bricks in two close tones over a slow mottle, the joints a shade darker and
+    pressed in, on walls facing either way (the bricks run along x + y, the courses up z)."""
+    mat = material(name, base, 0.85, vary=alt, vary_scale=8.0)
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    bsdf = n['Principled BSDF']
+    links = bsdf.inputs['Base Color'].links
+    coord, sep, add, comb = n.new('ShaderNodeTexCoord'), n.new('ShaderNodeSeparateXYZ'), n.new('ShaderNodeMath'), n.new('ShaderNodeCombineXYZ')
+    add.operation = 'ADD'
+    l.new(coord.outputs['Object'], sep.inputs['Vector'])
+    l.new(sep.outputs['X'], add.inputs[0])
+    l.new(sep.outputs['Y'], add.inputs[1])
+    l.new(add.outputs['Value'], comb.inputs['X'])
+    l.new(sep.outputs['Z'], comb.inputs['Y'])
+    tex = n.new('ShaderNodeTexBrick')
+    tex.offset = 0.5
+    l.new(comb.outputs['Vector'], tex.inputs['Vector'])
+    tex.inputs['Scale'].default_value = 1.0 / S
+    tex.inputs['Brick Width'].default_value = w
+    tex.inputs['Row Height'].default_value = h
+    tex.inputs['Mortar Size'].default_value = 0.06
+    tex.inputs['Color1'].default_value = lin(base)
+    if links:
+        l.new(links[0].from_socket, tex.inputs['Color1'])
+    tex.inputs['Color2'].default_value = lin(alt)
+    tex.inputs['Mortar'].default_value = lin(mortar)
+    l.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
+    bump = n.new('ShaderNodeBump')
+    bump.invert = True
+    bump.inputs['Strength'].default_value = 0.4
+    bump.inputs['Distance'].default_value = 0.002
+    l.new(tex.outputs['Fac'], bump.inputs['Height'])
+    l.new(bump.outputs['Normal'], bsdf.inputs['Normal'])
+    return mat
+
+
+BRICK = brickwork('ksBrick', '#8e3c30', '#82372d', '#704338')
 WHITE = material('ksWhite', '#f0ece2', 0.6, vary='#e6e0d4', vary_scale=40, bump=0.06, bump_scale=300)
 SHADE = material('ksShade', '#d3cdc0', 0.7)
 GREEN = material('ksTent', '#3f7a5b', 0.5, vary='#356b4f', vary_scale=30, metallic=0.2)
@@ -43,7 +82,7 @@ CREAM = material('ksCream', '#ecdfc0', 0.8, vary='#e3d4b0', vary_scale=60)
 ROOF = material('ksRoof', '#5c6b63', 0.6, vary='#54625a', vary_scale=60)
 JOINT = material('ksJoint', '#3f3c39', 0.95)
 SETTS = [material(f'ksSett{k}', c, 0.85, vary=v, vary_scale=400, bump=0.3, bump_scale=900)
-         for k, (c, v) in enumerate((('#66615b', '#5d5852'), ('#5c5752', '#534e4a'), ('#716b64', '#68625b'), ('#9a948a', '#8f897f')))]
+         for k, (c, v) in enumerate((('#66615b', '#5d5852'), ('#5c5752', '#534e4a'), ('#716b64', '#68625b'), ('#827c74', '#79736b')))]
 MATS = {'brick': BRICK, 'white': WHITE, 'shade': SHADE, 'green': GREEN, 'dark': DARK, 'ruby': RUBY, 'gold': M['gold'], 'granite': GRANITE,
         'black': BLACK, 'cream': CREAM, 'roof': ROOF, 'joint': JOINT, 'glass': M['glass'], 'door': M['door']}
 MATS.update({f's{k}': m for k, m in enumerate(SETTS)})
@@ -156,14 +195,13 @@ def tent_r(z):
 
 
 octagon('ksTent', GREEN, [(TR, 0.0), (TR, 0.3), (0.35, T1 - T0), (0.0, T1 - T0)], T0)
-for zb in (58.6, 62.6, 65.6):
+for zb in (58.6, 62.6):
     rb = tent_r(zb) + 0.12
     octagon(f'ksTentBand{zb:.0f}', M['gold'], [(0.0, 0.0), (rb, 0.0), (rb, 0.35), (0.0, 0.35)], zb)
-for k in range(8):                                                    # the lucarnes, four low and four high between them
-    a = math.pi * k / 4
-    z, w, h = (56.4, 1.1, 1.7) if k % 2 == 0 else (60.4, 0.8, 1.3)
-    ap = tent_r(z) * math.cos(math.pi / 8) - 0.15
-    K.dormer(ap * math.cos(a), TY + ap * math.sin(a), z, w, h, math.cos(a), math.sin(a), wall='white', roof='green', glass='dark', out=1.1)
+for k in range(4):                                                    # the lucarnes, one to each side
+    a = math.pi * k / 2
+    ap = tent_r(56.4) * math.cos(math.pi / 8) - 0.15
+    K.dormer(ap * math.cos(a), TY + ap * math.sin(a), 56.4, 1.1, 1.7, math.cos(a), math.sin(a), wall='white', roof='green', glass='dark', out=1.1)
 lathe('ksTentBall', M['gold'], [(0.0, 0.0), (0.6 * S, 0.25 * S), (0.6 * S, 0.75 * S), (0.0, 1.0 * S)], PL.p(0.0, TY, T1 - 0.3), segs=16, smooth=True)
 cylinder('ksStarStem', M['gold'], 0.18 * S, 1.2 * S, PL.p(0.0, TY, T1 + 0.6), segs=8)
 STAR = [(math.cos(math.pi / 2 + math.pi * k / 5) * (1.9 if k % 2 == 0 else 0.78), 69.7 + math.sin(math.pi / 2 + math.pi * k / 5) * (1.9 if k % 2 == 0 else 0.78))
@@ -180,11 +218,10 @@ for x0, x1 in ((XS + 4.2, -A), (A, XN - 3.8)):
     n = int((x1 - x0 - 1.0) / 3.0)
     for k in range(n):
         x = x0 + (x1 - x0) * (k + 0.5) / n
-        if abs(x - 27.0) < 3.2:                                           # under the Tsarskaya Tower
+        if abs(x - TX0) < 3.2:                                            # under the Tsarskaya Tower
             continue
         K.relief('brick', x, YW0 + 0.4, 0.0, -1.0, -0.4, 0.4, [(u, ZWALL + z) for u, z in FORK])
         K.opening('dark', x, YW0, ZWALL + 0.45, 0.22, 0.95, 0.0, -1.0, 'rect', 0.12)
-TX0 = 27.0                                                            # the Tsarskaya Tower, a little pavilion on the wall
 K.box('brick', TX0 - 2.4, YW0 - 0.5, TX0 + 2.4, YW0 + 4.3, ZWALL, ZWALL + 2.4)
 K.band('white', [(TX0 - 2.4, YW0 - 0.5), (TX0 + 2.4, YW0 - 0.5), (TX0 + 2.4, YW0 + 4.3), (TX0 - 2.4, YW0 + 4.3)], ZWALL + 2.0, ZWALL + 2.4, 0.2)
 TC = (TX0, YW0 + 1.9)
@@ -237,41 +274,41 @@ end_tower(XS, 20.0, 'square', 4.2, 'ksSenateTower')
 end_tower(XN, 19.0, 'octagon', 3.8, 'ksNabatnaya')
 
 # ------------------------------------------------------------------ Lenin's Mausoleum: red granite steps, black bands, the portico on top
-MX = -34.0
-K.box('granite', MX - 10.0, -2.0, MX + 10.0, 7.0, -0.3, 3.0)
-K.box('black', MX - 10.15, -2.15, MX + 10.15, 7.15, 3.0, 3.7)
-K.box('granite', MX - 8.0, -1.0, MX + 8.0, 6.0, 3.7, 6.0)
-K.box('granite', MX - 5.5, 0.0, MX + 5.5, 5.0, 6.0, 7.6)
-K.box('black', MX - 5.6, -0.1, MX + 5.6, 5.1, 7.6, 8.0)
+MX = -23.0
+K.box('granite', MX - 8.0, -1.5, MX + 8.0, 6.5, -0.3, 2.6)
+K.box('black', MX - 8.15, -1.65, MX + 8.15, 6.65, 2.6, 3.2)
+K.box('granite', MX - 6.4, -0.7, MX + 6.4, 5.7, 3.2, 5.0)
+K.box('granite', MX - 4.4, 0.1, MX + 4.4, 4.9, 5.0, 6.3)
+K.box('black', MX - 4.5, 0.0, MX + 4.5, 5.0, 6.3, 6.7)
 for k in range(7):                                                    # the portico's pillars, front and back
-    x = MX - 3.6 + 1.2 * k
-    for y in (0.9, 4.1):
-        K.box('granite', x - 0.25, y - 0.25, x + 0.25, y + 0.25, 8.0, 10.6)
-for y in (1.7, 2.5, 3.3):
-    for x in (MX - 3.6, MX + 3.6):
-        K.box('granite', x - 0.25, y - 0.25, x + 0.25, y + 0.25, 8.0, 10.6)
-K.box('granite', MX - 4.2, 0.4, MX + 4.2, 4.6, 10.6, 11.4)
-K.opening('dark', MX, -2.0, 0.0, 2.0, 2.4, 0.0, -1.0, 'rect', 0.4)
+    x = MX - 2.9 + 0.97 * k
+    for y in (0.8, 4.2):
+        K.box('granite', x - 0.22, y - 0.22, x + 0.22, y + 0.22, 6.7, 8.8)
+for y in (1.65, 2.5, 3.35):
+    for x in (MX - 2.9, MX + 2.9):
+        K.box('granite', x - 0.22, y - 0.22, x + 0.22, y + 0.22, 6.7, 8.8)
+K.box('granite', MX - 3.4, 0.4, MX + 3.4, 4.6, 8.8, 9.5)
+K.opening('dark', MX, -1.5, 0.0, 1.8, 2.2, 0.0, -1.0, 'rect', 0.4)
 
 # ------------------------------------------------------------------ behind the wall: the Senate's palace and its green dome
-SX0, SY0, SX1, SY1 = -44.0, 28.0, -14.0, 40.0
+SX0, SY0, SX1, SY1 = -31.0, 24.0, -11.0, 33.0
 K.box('cream', SX0, SY0, SX1, SY1, -0.3, 15.0)
 K.band('white', [(SX0, SY0), (SX1, SY0), (SX1, SY1), (SX0, SY1)], 14.3, 15.0, 0.45)
-K.pilasters(SX0, SY0, SX1, SY0, 10, 1.0, 14.3, w=0.7, out=0.25, role='white', capitals=False)
-for k in range(10):
-    x = SX0 + (SX1 - SX0) * (k + 0.5) / 10
+K.pilasters(SX0, SY0, SX1, SY0, 8, 1.0, 14.3, w=0.7, out=0.25, role='white', capitals=False)
+for k in range(8):
+    x = SX0 + (SX1 - SX0) * (k + 0.5) / 8
     for z in (3.0, 8.6):
         K.window(x, SY0, z, 1.2, 2.4, 0.0, -1.0, frame='white', glass='glass', sill=True, bars=False, depth=0.3)
 K.hip('roof', SX0, SY0, SX1, SY1, 15.0, 3.2, over=0.4)
-DCX, DCY = (SX0 + SX1) / 2, SY0 + 6.0
-lathe('ksSenateDrum', CREAM, [(0.0, 0.0), (5.4 * S, 0.0), (5.4 * S, 5.0 * S), (0.0, 5.0 * S)], PL.p(DCX, DCY, 15.0), segs=24)
-lathe('ksSenateDrumCornice', WHITE, [(0.0, 0.0), (5.8 * S, 0.0), (5.8 * S, 0.5 * S), (0.0, 0.5 * S)], PL.p(DCX, DCY, 19.8), segs=24)
-lathe('ksSenateDome', GREEN, [(5.6 * S, 0.0), (5.4 * S, 1.4 * S), (4.6 * S, 3.0 * S), (3.0 * S, 4.4 * S), (1.0 * S, 5.2 * S), (0.0, 5.3 * S)],
-      PL.p(DCX, DCY, 20.3), segs=32, smooth=True)
-lathe('ksSenateLantern', WHITE, [(0.0, 0.0), (0.9 * S, 0.0), (0.9 * S, 1.8 * S), (0.0, 1.8 * S)], PL.p(DCX, DCY, 25.4), segs=12)
+DCX, DCY = (SX0 + SX1) / 2, SY0 + 4.8
+lathe('ksSenateDrum', CREAM, [(0.0, 0.0), (4.4 * S, 0.0), (4.4 * S, 4.4 * S), (0.0, 4.4 * S)], PL.p(DCX, DCY, 15.0), segs=24)
+lathe('ksSenateDrumCornice', WHITE, [(0.0, 0.0), (4.8 * S, 0.0), (4.8 * S, 0.5 * S), (0.0, 0.5 * S)], PL.p(DCX, DCY, 19.2), segs=24)
+lathe('ksSenateDome', GREEN, [(4.6 * S, 0.0), (4.45 * S, 1.2 * S), (3.8 * S, 2.5 * S), (2.5 * S, 3.6 * S), (0.8 * S, 4.3 * S), (0.0, 4.4 * S)],
+      PL.p(DCX, DCY, 19.7), segs=32, smooth=True)
+lathe('ksSenateLantern', WHITE, [(0.0, 0.0), (0.9 * S, 0.0), (0.9 * S, 1.8 * S), (0.0, 1.8 * S)], PL.p(DCX, DCY, 23.9), segs=12)
 for k in range(12):
     a = 2 * math.pi * k / 12
-    K.window(DCX + 5.4 * math.cos(a), DCY + 5.4 * math.sin(a), 16.0, 0.9, 2.4, math.cos(a), math.sin(a), shape='round', frame='white', glass='glass',
+    K.window(DCX + 4.4 * math.cos(a), DCY + 4.4 * math.sin(a), 16.0, 0.8, 2.2, math.cos(a), math.sin(a), shape='round', frame='white', glass='glass',
              sill=False, bars=False, depth=0.3)
 
 
@@ -279,21 +316,21 @@ for k in range(12):
 def built(x, y, pad=0.0):
     """Whether (x, y) metres falls on a building or the wall."""
     rects = [(-A, TY - A, A, TY + A), (XS + 4.2, YW0 - 0.4, XN - 3.8, YW1), (XS - 4.6, TY - 4.6, XS + 4.6, TY + 4.6), (XN - 4.2, TY - 4.2, XN + 4.2, TY + 4.2),
-             (MX - 10.2, -2.2, MX + 10.2, 7.2), (SX0, SY0, SX1, SY1)]
+             (MX - 8.2, -1.7, MX + 8.2, 6.7), (SX0, SY0, SX1, SY1)]
     return any(x0 - pad <= x <= x1 + pad and y0 - pad <= y <= y1 + pad for x0, y0, x1, y1 in rects)
 
 
-CELL, X0, Y0 = 1.2, -67.2, 5.4
+CELL, X0, Y0 = 1.2, -49.2, 5.4
 rng = random.Random(1491)
 PAVED = set()
-for i in range(112):
-    for j in range(-12, 62):
+for i in range(82):
+    for j in range(-12, 46):
         x0, y1 = X0 + CELL * i, Y0 - CELL * j
         x1, y0 = x0 + CELL, y1 - CELL
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         if j < 0 and not (-2.4 <= cx <= 2.4 and cy < 24.0):                # through the gate only
             continue
-        if cy > 3.0 and abs(cx) > 7.4 and j >= 0:                          # the lawns by the wall
+        if cy > 1.0 and abs(cx) > 7.4 and j >= 0:                          # the lawns by the wall
             continue
         if j >= 0 and built(cx, cy, 0.3):
             continue
@@ -329,10 +366,10 @@ def lawn(x, y):
 
 
 # ------------------------------------------------------------------ the blue spruces along the wall, the Kremlin's trees, the grass
-for k, (cx, r) in enumerate(((-18.0, 7.0), (16.0, 7.5), (38.0, 6.5))):
-    wood(land, lambda x, y, cx=cx, r=r: min(1.0 - math.hypot(x - cx * S, (y - 6.2 * S) * 1.6) / (r * S), (y / S - 3.4) * S / 0.01, lawn(x, y)),
-         kind='conifer', size=0.05, density=3.0, cap=12, gaps=0.02, edge=0.02, seed=210 + k, colours=('#4e7774', '#5b8582', '#44696a'))
-for k, (cx, cy, r) in enumerate(((8.0, 38.0, 9.0), (34.0, 32.0, 9.0), (-6.0, 54.0, 7.0), (52.0, 28.0, 5.0), (-52.0, 28.0, 5.5))):
+for k, (cx, r) in enumerate(((-11.0, 4.0), (11.5, 4.5), (20.5, 4.5), (31.0, 4.5))):
+    wood(land, lambda x, y, cx=cx, r=r: min(1.0 - math.hypot(x - cx * S, (y - 5.2 * S) * 1.4) / (r * S), (y / S - 1.8) * S / 0.01, lawn(x, y)),
+         kind='conifer', size=0.075, density=3.0, cap=10, gaps=0.02, edge=0.02, seed=210 + k, colours=('#4e7774', '#5b8582', '#44696a'))
+for k, (cx, cy, r) in enumerate(((6.0, 30.0, 7.0), (25.0, 27.0, 6.5), (-4.0, 41.0, 4.5), (36.0, 22.0, 4.0), (33.0, 31.0, 5.0), (18.0, 38.0, 4.5))):
     wood(land, lambda x, y, cx=cx, cy=cy, r=r: min(1.0 - math.hypot(x - cx * S, y - cy * S) / (r * S), lawn(x, y)), kind='broadleaf', size=0.065,
          density=3.0, cap=12, gaps=0.02, edge=0.02, seed=230 + k, colours=('#4a7634', '#55803a', '#5e8a3e'))
 grass_drifts(land, lawn, size=0.028, cap=2600, seed=71, density=12.0, colours=('#57893a', '#629640', '#4d7d33'))
@@ -340,8 +377,8 @@ grass_drifts(land, lambda x, y: min(lawn(x, y), (math.hypot(x, y) - 1.3) / 0.03)
              colours=('#57893a', '#629640', '#4d7d33'))                 # short tufts out to the rim and between the last setts
 
 # ------------------------------------------------------------------ people on Red Square
-SPOTS = [(-6.0, -4.0), (5.0, -7.0), (-14.0, -12.0), (12.0, -16.0), (-2.0, -20.0), (22.0, -6.0), (-26.0, -9.0), (30.0, -22.0), (-20.0, -28.0),
-         (6.0, -32.0), (-36.0, -6.0), (1.5, 2.5)]
+SPOTS = [(-5.0, -3.0), (4.0, -5.5), (-10.0, -9.0), (9.0, -12.0), (-2.0, -15.0), (16.0, -4.0), (-18.0, -6.0), (21.0, -16.0), (-14.0, -20.0),
+         (5.0, -23.0), (-28.0, -4.5), (1.5, 2.5)]
 K.people([(x, y, 0.11) for x, y in SPOTS], PL.people_scale(1.5), seed=1491)
 R_TURN = Matrix.Rotation(math.radians(-24.0), 4, 'Z')   # the gate and Red Square to the camera
 for ob in set(bpy.data.objects) - BEFORE:

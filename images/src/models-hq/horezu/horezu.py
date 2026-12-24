@@ -377,12 +377,13 @@ def keep_clear(x, y, r):
 
 
 LEAF = ('#4f7d36', '#5e8c3e', '#456f30')
-for (gx, gy, gr), seed, kind in (((-9.0, 29.0, 9.0), 51, 'mixed'), ((12.0, 28.0, 8.0), 52, 'mixed'), ((-28.0, 18.0, 7.0), 53, 'mixed'),
-                                 ((28.0, 14.0, 7.0), 54, 'mixed'), ((29.0, -10.0, 5.0), 55, 'broadleaf'), ((-29.0, -14.0, 5.0), 56, 'broadleaf'),
-                                 ((12.0, -27.0, 4.5), 57, 'broadleaf'), ((9.5, -13.0, 3.2), 58, 'broadleaf')):
+for (gx, gy, gr), seed in (((-9.0, 29.0, 9.0), 51), ((12.0, 28.0, 8.0), 52), ((-28.0, 18.0, 7.0), 53), ((28.0, 14.0, 7.0), 54)):
     cx, cy = PL.xy(gx, gy)
-    wood(land, area=(cx, cy, gr * S), kind=kind, size=0.075, density=2.2, cap=60, seed=seed, gaps=0.05, edge=0.12,
-         colours=LEAF if kind == 'broadleaf' else None, avoid=keep_clear)
+    wood(land, area=(cx, cy, gr * S), kind='mixed', size=0.075, density=2.2, cap=60, seed=seed, gaps=0.05, edge=0.12, avoid=keep_clear)
+for (gx, gy, gr), seed in (((29.0, -10.0, 5.0), 55), ((-29.0, -14.0, 5.0), 56), ((12.0, -27.0, 4.5), 57), ((9.5, -13.0, 3.2), 58)):
+    cx, cy = PL.xy(gx, gy)
+    wood(land, area=(cx, cy, gr * S), kind='broadleaf', size=0.075, density=2.2, cap=60, seed=seed, gaps=0.05, edge=0.12, colours=LEAF,
+         avoid=keep_clear)
 for (gx, gy, gr), seed, cols in (((-9.5, -12.5, 3.2), 61, ('#f1ede0', '#e6cf5a', '#9b86c4')), ((10.0, 6.5, 3.0), 62, ('#f1ede0', '#e2c24f', '#8f7cc0')),
                                  ((-11.0, 7.0, 2.8), 63, ('#efeadc', '#9b86c4', '#e6cf5a')), ((-9.0, -27.0, 3.5), 64, ('#f1ede0', '#e6cf5a', '#9b86c4'))):
     cx, cy = PL.xy(gx, gy)

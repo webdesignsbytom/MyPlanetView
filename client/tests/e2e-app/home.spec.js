@@ -366,6 +366,24 @@ test.describe('The home page', () => {
     await expect(menu).toBeFocused();
   });
 
+  // 24 Dec 2026, the user's wish: the album's postmark "right and up a bit", off its buttons
+  test('each row’s postmark sits over its bigger picture’s outer top corner, on the screen', async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await openHome(page);
+    const shots = page.locator('[data-home-shots="album"]');
+    await shots.scrollIntoViewIfNeeded();
+    const [box, print, mark] = await Promise.all([
+      shots.boundingBox(),
+      shots.locator('[data-home-shot]').first().boundingBox(),
+      shots.locator('[data-home-postmark]').boundingBox(),
+    ]);
+    const middle = mark.x + mark.width / 2;
+    // Its middle at or past the picture's right edge, its top above the picture's
+    expect(middle).toBeGreaterThan(print.x + print.width - mark.width * 0.25);
+    expect(mark.y).toBeLessThan(print.y);
+    expect(mark.x + mark.width).toBeLessThanOrEqual(Math.min(1400, box.x + box.width + mark.width * 0.1));
+  });
+
   // 24 Dec 2026, the user's wishes: not a map (the planning row below shows one) but Thailand's
   // celebration, and no empty space below the buttons
   test('“Your map is free” shows Thailand’s celebration and is only as tall as its words', async ({ page }) => {

@@ -73,21 +73,21 @@ def to_m(x, y):
 # ------------------------------------------------------------------ the ground: the plaza, the Mount raised behind the wall and falling away before the back rim
 def mount(mx, my):
     """How far up the Mount a point stands, 0 on the plaza to 1 on the Mount."""
-    return smooth((my - (WY + 0.6)) / 1.4) * smooth((mx - (LX + 0.6)) / 1.4)
+    return smooth((my - (WY + 0.6)) / 1.4) * smooth((mx - (LX - 0.5)) / 0.9)
 
 
 def base(x, y):
     mx, my = to_m(x, y)
     fall = 1.0 - smooth((math.hypot(x, y) - 1.16) / 0.24)
     h = MT * mount(mx, my)
-    h += UP * smooth((mx - DX0 + 0.1) / 0.4) * smooth((DX1 + 0.1 - mx) / 0.4) * smooth((my - DY0 + 0.1) / 0.4) * smooth((DY1 + 0.1 - my) / 0.4)
+    h += UP * smooth((mx - DX0 + 0.5) / 0.4) * smooth((DX1 + 0.5 - mx) / 0.4) * smooth((my - DY0 + 0.5) / 0.4) * smooth((DY1 + 0.5 - my) / 0.4)
     return h * fall * S
 
 
 PARK = (31.0, -26.0, 44.0, -4.6)
-TREES = ((-17.0, 5.0, 3.5, 'broadleaf'), (12.0, 29.0, 4.0, 'broadleaf'), (24.0, 21.0, 3.6, 'broadleaf'), (-18.0, 24.0, 3.0, 'conifer'),
+TREES = ((-18.5, 3.5, 3.5, 'broadleaf'), (12.0, 29.0, 4.0, 'broadleaf'), (24.0, 21.0, 3.6, 'broadleaf'), (-19.0, 24.0, 3.0, 'conifer'),
          (8.0, 4.5, 2.6, 'conifer'), (36.0, -16.0, 4.0, 'broadleaf'), (-13.0, -35.0, 3.4, 'broadleaf'), (13.0, -37.0, 2.8, 'conifer'),
-         (30.0, 2.5, 2.4, 'conifer'))
+         (32.0, 6.0, 2.4, 'conifer'), (-37.5, -11.5, 2.6, 'olive'))
 
 
 class Ground(Land):
@@ -191,15 +191,16 @@ K.opening('shade', ACX, AY0, 0.0, 10.0, 10.5, 0.0, -1.0, 'round', 0.05)
 
 
 def arch_skip(x, z):
-    return abs(x - ACX) < 5.9 and z < 10.5 + 0.2 - max(0.0, 5.0 - math.sqrt(max(0.0, 36.0 - (x - ACX) ** 2)))
+    return abs(x - ACX) < 6.1 and z < 5.6 + math.sqrt(max(0.0, 37.2 - (x - ACX) ** 2))
 
 
 ashlar(AX0, AX1, AY0, arch_skip)
 K.relief('ash1', ACX, AY0, 0.0, -1.0, -0.1, 0.35, K.arch_band(12.0, 11.6, 10.0, 10.5, 'round'))
-K.box('stone', AX0 - 0.2, AY0 - 0.3, AX1, AY1 + 0.2, AH - 0.1, AH + 0.4)
+K.box('stone', AX0 - 0.15, AY0 + 0.05, AX0 + 0.5, AY1, -0.3, WH)                     # its west side in plain stone
+K.box('stone', AX0 - 0.35, AY0 - 0.3, AX1, AY1 + 0.2, WH - 0.05, AH + 0.4)
 for y in (-1.0, 2.0):
     for z in (5.0, 11.0, 15.5):
-        K.window(AX0, y, z, 0.9, 1.6, -1.0, 0.0, 'round', frame='stone', glass='glass', sill=False)
+        K.window(AX0 - 0.15, y, z, 0.9, 1.6, -1.0, 0.0, 'round', frame='stone', glass='glass', sill=False)
 dome('archDome', M['wwStone'], -27.0, 0.5, AH + 0.3, 2.2, HEMI)
 MX, MY = -33.5, 1.2
 K.box('stone', MX - 1.8, MY - 1.8, MX + 1.8, MY + 1.8, AH, AH + 9.0)
@@ -214,7 +215,7 @@ for nx, ny in ((0.0, -1.0), (-1.0, 0.0)):
 K.box('ash1', LX - 0.6, WY + 0.5, LX + 0.6, 24.0, -0.3, MT + 0.9)                  # the Mount's north-west retaining wall
 
 # ------------------------------------------------------------------ the Mughrabi Bridge: a covered wooden ramp on trestles to the gate
-RX0, RX1, RY0, RY1, RZ0 = 26.6, 29.9, -30.0, WY - 0.3, 2.2
+RX0, RX1, RY0, RY1, RZ0 = 26.6, 29.9, -29.0, WY - 0.3, 2.2
 
 
 def deck(y):
@@ -228,7 +229,7 @@ K.prism_x('roof', RX0 - 0.45, RX1 + 0.45, [(RY0 - 0.4, RZ0 + 2.45), (RY1, MT + 2
 for k in range(9):                                                                    # rails along the screens, posts and braces under the deck
     y = RY0 + 0.6 + k * 2.9
     for x in (RX0 - 0.22, RX1 + 0.22):
-        K.box('woodDark', x - 0.12, y - 0.12, x + 0.12, y + 0.12, 0.0 if y < RY1 - 1 else -0.2, deck(y) + 2.4)
+        K.box('woodDark', x - 0.12, y - 0.12, x + 0.12, y + 0.12, -0.2, deck(y) + 2.4)
     if deck(y) > 1.5:
         bar(f'brace{k}', M['wwWoodDark'], PL.p(RX0 - 0.22, y, 0.3), PL.p(RX0 - 0.22, y + 2.7, deck(y + 2.7) - 0.5), 0.12 * S)
 for z in (0.8, 1.6):
@@ -247,7 +248,7 @@ for k in range(9):
 
 # ------------------------------------------------------------------ the plaza: the prayer area's fence, the partition, lamps, stands
 for x0, x1 in ((-21.0, -2.0), (4.0, 27.0)):
-    K.box('iron', x0, -15.1, x1, -14.9, 0.0, 1.1)
+    K.box('stone2', x0, -15.12, x1, -14.88, 0.0, 0.8)
     K.box('stone', x0, -15.25, x1, -14.75, -0.2, 0.35)
 K.box('screen', 17.9, WY - 11.0, 18.1, WY - 0.4, 0.0, 2.3)
 for y in (-14.5, -11.0, -7.5):
@@ -256,12 +257,14 @@ for x in (-18.0, -8.0, 9.0, 23.0):
     K.lamp(x, -15.8, h=4.5)
 for k in range(10):
     x = -19.0 + 3.6 * k if k < 9 else 22.0
-    K.box('woodDark', x - 0.4, -7.8, x + 0.4, -7.0, 0.0, 0.95)
+    K.box('woodDark', x - 0.4, -9.6, x + 0.4, -8.8, 0.0, 0.95)
 
 # ------------------------------------------------------------------ the Temple Mount: the Dome of the Rock
 for k in range(6):                                                                    # the steps and the arcade at the head of the platform
-    K.box('stone', DCX - 6.5, DY0 - 0.5 - 0.45 * (5 - k), DCX + 6.5, DY0 + 0.1, MT - 0.3, MT + UP * (k + 1) / 6)
-K.band('stone', [(DX0, DY0), (DX1, DY0), (DX1, DY1), (DX0, DY1)], MT - 0.3, MT + UP + 0.35, 0.6)
+    K.box('stone', DCX - 6.5, DY0 - 0.6 - 0.45 * (5 - k), DCX + 6.5, DY0 + 0.3, MT - 0.3, MT + UP * (k + 1) / 6 + 0.05)
+for x0, y0, x1, y1 in ((DX0 - 0.6, DY0 - 0.6, DX0, DY1 + 0.6), (DX1, DY0 - 0.6, DX1 + 0.6, DY1 + 0.6), (DX0, DY1, DX1, DY1 + 0.6),
+                       (DX0, DY0 - 0.6, DCX - 6.5, DY0), (DCX + 6.5, DY0 - 0.6, DX1, DY0)):        # its edge walls
+    K.box('stone', x0, y0, x1, y1, MT - 0.3, MT + UP + 0.35)
 AZ = MT + UP
 for k in range(5):
     K.box('marble', DCX - 6.2 + k * 3.1 - 0.35, DY0 + 0.2, DCX - 6.2 + k * 3.1 + 0.35, DY0 + 0.9, AZ, AZ + 3.6)
@@ -272,10 +275,10 @@ K.box('marble', DCX - 6.6, DY0 + 0.15, DCX + 6.6, DY0 + 0.95, AZ + 3.6, AZ + 4.3
 RO = 9.5
 OCT = [(DCX + RO * math.cos(math.radians(22.5 + 45 * k)), DCY + RO * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)]
 K.solid('marble', OCT, AZ - 0.2, AZ + 3.4)
-K.solid('blue', OCT, AZ + 3.4, AZ + 7.2)
+K.solid('blue', OCT, AZ + 3.4, AZ + 7.3)
 K.band('blueTrim', OCT, AZ + 3.3, AZ + 3.6, 0.15)
 K.band('blueTrim', OCT, AZ + 7.0, AZ + 7.4, 0.2)
-K.band('blue', OCT, AZ + 7.4, AZ + 8.0, 0.0)
+K.band('blue', OCT, AZ + 7.25, AZ + 8.0, -0.4)
 AP = RO * math.cos(math.radians(22.5))
 HS = RO * math.sin(math.radians(22.5))
 for k in range(8):                                                                    # each face: blind arches below, tiled windows above
@@ -307,7 +310,7 @@ K.band('stone2', [(QX0, QY0), (QX1, QY0), (QX1, QY1), (QX0, QY1)], MT + QH - 0.5
 K.box('stone2', QX0 - 2.4, QY0 + 0.5, QX0 + 0.2, QY1 - 0.5, MT - 0.3, MT + 6.2)
 K.box('stone', QX0 - 2.6, QY0 + 0.3, QX0 + 0.2, QY1 - 0.3, MT + 6.2, MT + 6.7)
 for k in range(7):
-    K.window(QX0 - 2.4, QY0 + 1.4 + k * 1.53, MT + 0.0, 1.05, 4.3, -1.0, 0.0, 'round', frame='stone', glass='shade', sill=False, bars=False)
+    K.window(QX0 - 2.4, QY0 + 1.4 + k * 1.53, MT, 1.05, 4.3, -1.0, 0.0, 'round', frame='stone', glass='shade', sill=False, bars=False)
 for k in range(5):
     K.window(QX0 + 1.5 + k * 2.6, QY0, MT + 4.5, 0.9, 2.0, 0.0, -1.0, 'round', frame='stone2', glass='glass', sill=False)
 for y0, y1 in ((QY0, (QY0 + QY1) / 2), ((QY0 + QY1) / 2, QY1)):
@@ -323,21 +326,54 @@ cylinder('aqsaFinial', M['wwGold'], 0.1 * S, 1.6 * S, PL.p(QDX, QDY, MT + QH + 2
 
 
 # ------------------------------------------------------------------ the Old City round the sides: stone houses with flat roofs and little domes
+def mashrabiya(x, y, nx, ny, z):
+    """A wooden box window standing out from a wall, its lattice front and little roof."""
+    K.relief('wood', x, y, nx, ny, -0.1, 0.7, [(-0.8, z - 0.3), (0.8, z - 0.3), (0.8, z + 1.9), (-0.8, z + 1.9)])
+    K.relief('woodDark', x, y, nx, ny, -0.1, 0.85, [(-0.95, z + 1.9), (0.95, z + 1.9), (0.95, z + 2.1), (-0.95, z + 2.1)])
+    K.relief('woodDark', x, y, nx, ny, -0.1, 0.8, [(-0.9, z - 0.5), (0.9, z - 0.5), (0.9, z - 0.3), (-0.9, z - 0.3)])
+    fx, fy = x + nx * 0.7, y + ny * 0.7
+    K.opening('shade', fx, fy, z + 0.2, 1.2, 1.3, nx, ny, 'rect', 0.04)
+    for u in (-0.3, 0.3):
+        K.opening('wood', fx - ny * u, fy + nx * u, z + 0.2, 0.08, 1.3, nx, ny, 'rect', 0.08)
+    for dz in (0.63, 1.06):
+        K.opening('wood', fx, fy, z + dz, 1.2, 0.08, nx, ny, 'rect', 0.08)
+
+
+def shutters(x, y, nx, ny, z):
+    for s in (-1, 1):
+        u = s * 0.78
+        K.opening('door', x - ny * u, y + nx * u, z - 0.05, 0.42, 1.7, nx, ny, 'rect', 0.22)
+
+
 def town_house(x0, y0, x1, y1, h, role, domes=1, z=0.0):
+    trim = 'stone2' if role == 'stone' else 'stone'
+    outline = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     K.box(role, x0, y0, x1, y1, z - 0.3, z + h)
-    K.band('stone2' if role == 'stone' else 'stone', [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z + h - 0.1, z + h + 0.7, 0.0)
-    nfl = max(1, int(h / 3.4))
+    K.band(trim, outline, z + h - 0.1, z + h + 0.7, -0.3)
+    nfl, n, ns = max(1, int(h / 3.4)), max(1, int((x1 - x0) / 2.2)), max(1, int((y1 - y0) / 2.4))
+    for f in range(1, nfl):
+        K.string_course(trim, outline, z + f * 3.4 - 0.2, 0.15, 0.25)
     for f in range(nfl):
-        for j in range(max(1, int((x1 - x0) / 2.6))):
-            n = max(1, int((x1 - x0) / 2.6))
+        zf = z + 1.0 + f * 3.4
+        top = f == nfl - 1 and nfl > 1
+        for j in range(n):
             x = x0 + (x1 - x0) * (j + 0.5) / n
             if f == 0 and j == n // 2:
-                K.portal(x, y0, z, 1.2, 2.3, 0.0, -1.0, orders=1, shape='round', frame='stone2', inner='stone2', door='door')
-                continue
-            K.window(x, y0, z + 1.0 + f * 3.4, 0.9, 1.6, 0.0, -1.0, 'round' if f == nfl - 1 else 'rect', frame='stone2', glass='glass', sill=False)
-        for j in range(max(1, int((y1 - y0) / 3.0))):
-            n = max(1, int((y1 - y0) / 3.0))
-            K.window(x0, y0 + (y1 - y0) * (j + 0.5) / n, z + 1.0 + f * 3.4, 0.9, 1.6, -1.0, 0.0, 'rect', frame='stone2', glass='glass', sill=False)
+                K.portal(x, y0, z, 1.2, 2.3, 0.0, -1.0, orders=1, shape='round', frame=trim, inner=trim, door='door')
+            elif top and j == n // 2:
+                mashrabiya(x, y0, 0.0, -1.0, zf)
+            else:
+                K.window(x, y0, zf, 0.9, 1.6, 0.0, -1.0, 'round' if top else 'rect', frame=trim, glass='glass', sill=False)
+                if (j + f) % 3 == 1:
+                    shutters(x, y0, 0.0, -1.0, zf)
+        for j in range(ns):
+            y = y0 + (y1 - y0) * (j + 0.5) / ns
+            if top and j == ns // 2:
+                mashrabiya(x0, y, -1.0, 0.0, zf)
+            else:
+                K.window(x0, y, zf, 0.9, 1.6, -1.0, 0.0, 'rect', frame=trim, glass='glass', sill=False)
+                if (j + f) % 3 == 0:
+                    shutters(x0, y, -1.0, 0.0, zf)
     for k in range(domes):
         cx = x0 + (x1 - x0) * (k + 1) / (domes + 1)
         r = min(x1 - x0, y1 - y0) * 0.22
@@ -346,21 +382,23 @@ def town_house(x0, y0, x1, y1, h, role, domes=1, z=0.0):
 
 for x0, y0, x1, y1, h, role, domes in ((-41.0, -3.0, -36.4, 6.0, 12.0, 'stone', 1), (-39.5, 6.5, -36.0, 15.0, 15.0, 'stone2', 1),
                                        (-35.4, 4.6, -25.0, 14.0, 14.5, 'stone', 2), (-35.0, 15.0, -26.0, 23.0, 16.5, 'stone2', 1),
-                                       (-37.0, -15.0, -30.0, -7.0, 9.5, 'stone2', 1), (-29.5, -15.5, -23.5, -7.5, 11.0, 'stone', 1),
-                                       (-33.0, -24.0, -26.5, -17.0, 7.5, 'stone', 1), (-26.0, -29.0, -19.5, -20.0, 8.5, 'stone2', 1)):
+                                       (-33.0, -24.0, -26.5, -17.0, 6.5, 'stone', 1), (-26.0, -29.0, -19.5, -20.0, 8.5, 'stone2', 1)):
     town_house(x0, y0, x1, y1, h, role, domes)
 
 # ------------------------------------------------------------------ olives and cypresses in clumps, on the Mount and round the plaza
 for k, (cx, cy, r, kind) in enumerate(TREES):
     if kind == 'conifer':
         wood(land, (*PL.xy(cx, cy), r * S), kind='conifer', size=0.03, density=1.6, cap=9, seed=61 + k, colours=CYPRESS)
+    elif kind == 'olive':
+        wood(land, (*PL.xy(cx, cy), r * S), kind='broadleaf', size=0.026, density=1.5, cap=8, seed=61 + k, colours=OLIVES)
     else:
         wood(land, (*PL.xy(cx, cy), r * S), kind='broadleaf', size=0.034, density=1.5, cap=14, seed=61 + k, colours=OLIVES)
 
 PEOPLE = [(-20.0 + 1.25 * k + rng.uniform(-0.3, 0.3), -5.6 - rng.uniform(0.0, 2.2)) for k in range(30)]
 PEOPLE += [(19.0 + 1.1 * k + rng.uniform(-0.2, 0.2), -5.6 - rng.uniform(0.0, 2.0)) for k in range(7)]
 PEOPLE += [(-12.0, -11.0), (-3.0, -12.5), (7.0, -10.5), (13.0, -12.0), (0.5, -17.0), (-9.0, -21.0), (6.0, -24.0), (15.0, -19.5), (-4.0, -29.0),
-           (10.0, -31.0), (21.0, -25.0), (-15.0, -26.0), (1.0, -35.0), (-17.0, -17.5), (24.0, -18.0)]
+           (10.0, -31.0), (21.0, -25.0), (-15.0, -26.0), (1.0, -35.0), (-17.0, -17.5), (24.0, -18.0), (-32.0, -8.5), (-27.5, -10.5),
+           (-23.5, -13.0), (-33.5, -14.5), (-16.5, -22.5), (-12.0, -25.5)]
 K.people(PEOPLE, PL.people_scale(1.5), seed=1967)
 K.build({'joint': M['wwJoint'], 'ash0': M['wwAsh0'], 'ash1': M['wwAsh1'], 'ash2': M['wwAsh2'], 'ash3': M['wwAsh3'], 'stone': M['wwStone'],
          'stone2': M['wwStone2'], 'marble': M['wwMarble'], 'blue': M['wwBlue'], 'blueTrim': M['wwBlueTrim'], 'gold': M['wwGold'], 'lead': M['wwLead'],

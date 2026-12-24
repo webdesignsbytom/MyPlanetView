@@ -1,13 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 // Icons
-import { FiArrowRight, FiCalendar, FiMapPin } from 'react-icons/fi';
+import { FiCalendar, FiMapPin } from 'react-icons/fi';
 // Constants
 import { monthPagePath } from '@/utils/constants/routes';
 // Utils
 import { MONTH_LABELS } from '@/utils/months/monthContent';
 // Components
 import { MONTH_PILL } from './MonthLinks';
+import PlaneArrow from '@/components/common/PlaneArrow';
 // Styles
 import '@/styles/stubTicket.css';
 import '@/styles/countryGuide.css';
@@ -57,7 +58,7 @@ function MonthNav({ months, current }) {
             ) : (
               <Link to={monthPagePath(slug)} className={OTHER_PILL} data-month-link={month}>
                 <span>{MONTH_LABELS[month - 1]}</span>
-                <FiArrowRight aria-hidden='true' />
+                <PlaneArrow />
               </Link>
             )}
           </li>

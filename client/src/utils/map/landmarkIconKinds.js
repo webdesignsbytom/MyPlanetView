@@ -232,6 +232,11 @@ const OVERRIDES = Object.freeze({
   'ubeda-and-baeza': 'old-town',
   'koguryo-tombs': 'temple',
   queretaro: 'old-town',
+  bolgar: 'ancient-ruins',
+  'augsburg-water-management-system': 'water',
+  'kladruby-nad-labem-stud': 'countryside',
+  'orto-botanico-padua': 'garden',
+  'seowon-academies-dosan-seowon': 'temple',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

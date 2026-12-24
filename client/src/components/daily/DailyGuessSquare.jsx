@@ -1,5 +1,7 @@
 import React from 'react';
-import { FiArrowUp, FiCheck } from 'react-icons/fi';
+import { FiCheck } from 'react-icons/fi';
+// Components
+import PlaneArrow from '@/components/common/PlaneArrow';
 // Styles
 import '@/styles/daily.css';
 // Utils
@@ -19,7 +21,7 @@ function DailyGuessSquare({ kind, direction = null, small = false }) {
       {kind === 'right' ? (
         <FiCheck className={icon} strokeWidth={3.5} />
       ) : direction ? (
-        <FiArrowUp className={`${icon} ${ARROW_TURNS[direction]}`} strokeWidth={3} data-daily-square-way={direction} />
+        <PlaneArrow way='up' className={`${icon} ${ARROW_TURNS[direction]}`} data-daily-square-way={direction} />
       ) : null}
     </span>
   );

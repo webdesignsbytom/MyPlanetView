@@ -17,8 +17,9 @@ const PLACES = {
   large: { plain: 'left-0 top-0 w-[86%] -rotate-2', flipped: 'right-0 top-0 w-[86%] rotate-2' },
   small: { plain: 'bottom-0 right-0 w-[50%] rotate-3', flipped: 'bottom-0 left-0 w-[50%] -rotate-3' },
 };
-// The postmark on the bigger print's outer top corner
-const POSTMARK = { plain: 'right-[10%] -top-6 rotate-12', flipped: 'left-[10%] -top-6 -rotate-12' };
+// The postmark on the bigger print's outer top corner, mostly past it, clear of what the picture
+// shows there (24 Dec 2026, the user's wish: "right and up a bit", off the album's buttons)
+const POSTMARK = { plain: 'right-[4%] -top-10 rotate-12', flipped: 'left-[4%] -top-10 -rotate-12' };
 // The country stamp under the bigger print, over the smaller one's inner bottom corner, half on the
 // page (so in the cream ink in dark mode, .stamp-cream-in-dark), and its tilt
 const STAMP = { plain: { place: 'left-[30%] bottom-[-5%]', rotate: -8 }, flipped: { place: 'right-[30%] bottom-[-5%]', rotate: 8 } };

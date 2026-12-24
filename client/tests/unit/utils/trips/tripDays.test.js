@@ -28,15 +28,15 @@ describe('tripMomentDays', () => {
   it('puts each moment under its day of the trip, in order, with where the trip was', () => {
     const days = tripMomentDays(TRIP, [moment('safari', '2025-07-09'), moment('arrive', '2025-07-02'), moment('gelato', '2025-07-09')]);
     expect(days.map((d) => [d.key, d.title, d.where, d.moments.map((m) => m.id)])).toEqual([
-      ['2025-07-02', 'Day 1 · Wednesday 2 July 2025', 'Colosseum', ['arrive']],
-      ['2025-07-09', 'Day 8 · Wednesday 9 July 2025', 'Florence', ['safari', 'gelato']],
+      ['2025-07-02', 'Day 1 · Wednesday 2 July 2025', ['Colosseum'], ['arrive']],
+      ['2025-07-09', 'Day 8 · Wednesday 9 July 2025', ['Florence'], ['safari', 'gelato']],
     ]);
   });
 
   it('names both places on a day of travel, and the country for a stop with no name', () => {
     const [travel, late] = tripMomentDays(TRIP, [moment('a', '2025-07-07'), moment('b', '2025-07-14')]);
-    expect(travel.where).toBe('Colosseum → Florence');
-    expect(late.where).toBe('Italy');
+    expect(travel.where).toEqual(['Colosseum', 'Florence']);
+    expect(late.where).toEqual(['Italy']);
   });
 
   it('dates a moment outside the trip without a day number, and puts the rest last', () => {

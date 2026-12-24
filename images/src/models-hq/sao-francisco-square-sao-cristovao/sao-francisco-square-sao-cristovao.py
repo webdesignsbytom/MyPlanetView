@@ -56,7 +56,7 @@ def to_m(x, y):
 
 
 # ------------------------------------------------------------------ the ground: the square's setts and lawns, the streets fraying into earth
-SQ = (-20.0, -60.0, 22.0, 18.5)                                                       # the square runs on to the rim, fraying out
+SQ = (-20.0, -60.0, 22.0, 18.5)                                                       # the square runs on over the rim
 FORE = (-32.0, 18.0, 14.0, 21.0)                                                      # the pavement before the convent and the church
 LAWNS = ((-17.0, -27.0, -1.0, -5.0), (5.0, -27.0, 19.0, -5.0), (-17.0, 0.0, -1.0, 15.5), (5.0, 0.0, 19.0, 15.5))
 CROSS = (2.0, 8.0)
@@ -81,15 +81,10 @@ class Ground(Land):
         mx, my = to_m(x, y)
         if any(within(b, mx, my, -0.2) for b in LAWNS):
             return 0
-        t = math.hypot(x, y) + 0.07 * nz(mx * 0.15, my * 0.15, 5.0)
         if within(SQ, mx, my) or within(FORE, mx, my):
-            if t < 1.26:
-                return self.i['pave']
-            return self.i['dirt'] if t < 1.37 else 0
+            return self.i['pave']                                     # the setts run on over the rim in their own colour
         if on_road(mx, my):
-            if t < 1.22:
-                return self.i['road']
-            return self.i['dirt'] if t < 1.36 else 0
+            return self.i['road']
         return 0
 
 

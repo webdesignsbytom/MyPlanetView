@@ -4,11 +4,12 @@ import { Link } from 'react-router-dom';
 import HomeHeading from './HomeHeading';
 import HomePoints from './HomePoints';
 import HomeShots from './HomeShots';
+import { InlinePlaneArrow } from '../common/PlaneArrow';
 
 /**
  * A link drawn straight on the page under a feature's words: the ground's title colour, underlined,
- * with an arrow after it. Only ever to a public page (the SEO playbook's L rules: never into a
- * sign-in page). The arrow is inline text after a no-break space, so the one underline runs on under
+ * with the plane arrow after it. Only ever to a public page (the SEO playbook's L rules: never into a
+ * sign-in page). The arrow sits in the line after a no-break space, so the one underline runs on under
  * it with no break (23 Dec 2026, the user's wish) and it never wraps onto a line of its own.
  * `className` places it (centred on a phone where its words are left-aligned).
  */
@@ -21,7 +22,7 @@ export function HomeTextLink({ to, className = '', children, ...rest }) {
       {...rest}
     >
       {children}
-      <span aria-hidden='true'>{'\u00A0→'}</span>
+      <InlinePlaneArrow />
     </Link>
   );
 }

@@ -182,4 +182,6 @@ export const DAILY_ORDER = Object.freeze([
   'tokaj-wine-region', 'victor-horta-town-houses', 'goslar', 'harar-jugol', 'hoysala-temples',
   'nord-pas-de-calais-mining-basin-lewarde', 'sviyazhsk-assumption-monastery', 'ubeda-and-baeza',
   'wooden-hypostyle-mosques', 'jewish-quarter-of-trebic', 'koguryo-tombs', 'queretaro', 'tomioka-silk-mill',
+  'bolgar', 'augsburg-water-management-system', 'kladruby-nad-labem-stud', 'orto-botanico-padua',
+  'sao-francisco-square-sao-cristovao', 'seowon-academies-dosan-seowon', 'venetian-works-of-defence-bergamo',
 ]);

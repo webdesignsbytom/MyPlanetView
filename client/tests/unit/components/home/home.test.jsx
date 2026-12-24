@@ -51,6 +51,8 @@ describe('HomeHero', () => {
       ['Start Your Free Map', SIGN_UP_PAGE_URL, 'btn-atlas'],
       ['See how it works', ABOUT_PAGE_URL, 'btn-paper'],
     ]);
+    // Both with the plane arrow after their words (24 Dec 2026, the user's wish)
+    for (const link of container.querySelectorAll('a')) expect(link.lastElementChild.getAttribute('data-plane-arrow')).toBe('right');
     unmount();
     const again = renderPage(<HomeHero />, { auth: signedIn() });
     expect(again.container.querySelector('.btn-atlas').textContent).toBe('Open Your Travel Map');

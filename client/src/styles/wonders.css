@@ -949,9 +949,16 @@
 .scrap-page[data-paper='chalk'] .scrap-moments-heading {
   color: var(--accent);
 }
+/* Each moment after the site's plane arrow (components/common/PlaneArrow's shape), in the accent */
 .scrap-page[data-paper='chalk'] .scrap-moments-list li::before {
-  content: '→ ';
-  color: var(--accent);
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.3em;
+  vertical-align: middle;
+  background-color: var(--accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21.5 12C21.5 12.7 20.8 13 20 13H16L6.5 20.5H4.3L10.8 13H6.3L3.2 15.4H1.8L3.2 12L1.8 8.6H3.2L6.3 11H10.8L4.3 3.5H6.5L16 11H20C20.8 11 21.5 11.3 21.5 12Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* Ivory: each moment typed on a strip of paper and stuck on */

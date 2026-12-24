@@ -1,7 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-// Icons
-import { FiArrowRight } from 'react-icons/fi';
 // Constants
 import { monthPagePath } from '@/utils/constants/routes';
 // Utils
@@ -9,6 +7,7 @@ import { MONTH_LABELS } from '@/utils/months/monthContent';
 import { CHECKED_MONTH_PAGES } from '@/utils/months/monthPages';
 // Components
 import AppLink from '@/components/common/AppLink';
+import PlaneArrow from '@/components/common/PlaneArrow';
 
 // As many to a row as the room it's in holds (never more than six), each box wide enough for
 // "September": by the screen's width, a narrow panel on a wide screen (Where to go next)
@@ -48,7 +47,7 @@ function MonthLinks({ months = null, lead, look = 'box', columns = null }) {
             {pill ? (
               <Link to={monthPagePath(slug)} className={MONTH_PILL} data-month-link={month}>
                 <span>{MONTH_LABELS[month - 1]}</span>
-                <FiArrowRight aria-hidden='true' />
+                <PlaneArrow />
               </Link>
             ) : (
             <AppLink

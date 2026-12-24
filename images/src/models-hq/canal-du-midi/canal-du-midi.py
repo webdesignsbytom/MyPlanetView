@@ -80,7 +80,7 @@ HEAD, CL = 4.5, 12.0                       # a gate's straight head, a chamber's
 P = HEAD + CL
 GW, CW = 7.0, 14.0                         # the heads' width, the ovals' widest
 VO = CW / 2 + 2.2                          # the walls' backs
-TP, TB, BL = 3.2, 6.2, 9.0                 # the towpaths' width, the terraces' (towpath and lawn), the banks' blend into the hillside
+TP, TB = 3.2, 6.2                          # the towpaths' width, the terraces' (towpath and lawn) out to their side walls
 LIFT, FREE, ZL = 2.5, 1.2, -1.2            # each lock's lift, the walls above the water, the foot's water
 RAMP = 2.1                                 # the steps up each terrace's riser
 MITRE = math.radians(18.0)                 # how far the closed gates point up the flight
@@ -117,10 +117,6 @@ def wt(k):
 def terrace(u):
     """The terraces beside the walls, level with their tops, stepping up at each riser."""
     return wt(0) + LIFT * sum(sst(s_(k), s_(k) + 0.5, u) for k in range(NT))
-
-
-def terrace_soft(u):
-    return wt(0) + LIFT * sum(sst(s_(k) - 2.5, s_(k) + 3.0, u) for k in range(NT))
 
 
 def rise(u):
@@ -163,21 +159,24 @@ def in_vines(u, v, m=0.0):
     return False
 
 
+def hill_m(u, v, sd, t):
+    """The hillside: rising with the flight, easing down evenly from well inside the rim, never above the terraces beside it."""
+    even = 1.0 - sst(0.35, 1.47, math.hypot(u, v) * S)
+    h = rise(u) * even + 0.8 * mnoise.noise(Vector((u * 0.03, v * 0.03, 3.1)))
+    return h - max(0.0, h - t) * (1.0 - sst(TB, TB + 12.0, sd))
+
+
 def ground_m(u, v):
     sd = struct_sd(u, v)
     t = terrace(u)
     if sd < -0.7:
         return t - 6.0, sd                 # under the walls and the water
     g = t
-    if sd > TB - 0.2:
-        g = t + (terrace_soft(u) - t) * sst(TB - 0.2, TB + 1.6, sd)
-        if sd > TB:
-            even = 1.0 - sst(0.72, 1.47, math.hypot(u, v) * S)        # the hillside eases down evenly inside the rim
-            hill = rise(u) * even + 0.8 * mnoise.noise(Vector((u * 0.03, v * 0.03, 3.1)))
-            g = g + (hill - g) * sst(TB, TB + BL, sd)
-            hd = house_sd(u, v)
-            if hd < 4.5:
-                g = ZH + (g - ZH) * sst(1.5, 4.5, hd)
+    if sd > TB:                            # beyond the terraces' side walls, the hillside
+        g = t + (hill_m(u, v, sd, t) - t) * sst(TB, TB + 0.8, sd)
+        hd = house_sd(u, v)
+        if hd < 4.5:
+            g = ZH + (g - ZH) * sst(1.5, 4.5, hd)
     return g, sd
 
 
@@ -189,7 +188,7 @@ class Flight:
         g, sd = ground_m(x / S, y / S)
         if sd < -0.7:
             return g * S
-        return (g * S + z * sst(TB, TB + BL, sd)) * (1.0 - sst(1.44, 1.485, math.hypot(x, y)))
+        return (g * S + z * sst(TB, TB + 3.0, sd)) * (1.0 - sst(1.44, 1.485, math.hypot(x, y)))
 
     def pick(self, z, nzv, x, y):
         u, v = x / S, y / S
@@ -317,7 +316,7 @@ def riser(k):
     s, lo, hi, n = s_(k), wt(k), wt(k + 1), 6
     up, tread = (hi - lo) / n, RAMP / n
     for sv in (-1.0, 1.0):
-        y0, y1 = sorted((sv * VO, sv * (VO + TB + 1.6)))
+        y0, y1 = sorted((sv * VO, sv * (VO + TB)))
         K.box('stone', s, y0, s + 0.6, y1, lo - 0.8, hi + 0.08)
         K.box('coping', s - 0.15, y0, s + 0.6, y1, hi - 0.05, hi + 0.18)
     prof = [(s - RAMP - 0.3, lo - 0.4), (s - RAMP - 0.3, lo + 0.04)]
@@ -331,6 +330,32 @@ def riser(k):
 
 for k in range(NT):
     riser(k)
+
+
+# ------------------------------------------------------------------ the terraces' side walls, stepping up with them where they stand above the hillside
+def side_wall(pts, top):
+    """A stone side wall with its coping along (u, v) points on the terraces' edge (mirrored to both sides), its foot below the hillside."""
+    for (u0, v0), (u1, v1) in zip(pts, pts[1:]):
+        n = math.hypot(u1 - u0, v1 - v0)
+        nu, nv = (v1 - v0) / n, -(u1 - u0) / n
+        mu, mv = (u0 + u1) / 2, (v0 + v1) / 2
+        if struct_sd(mu + nu, mv + nv) < struct_sd(mu, mv):
+            nu, nv = -nu, -nv                                           # outwards, away from the flight
+        for sv in (-1.0, 1.0):
+            a, b = (u0, sv * v0), (u1, sv * v1)
+            ou, ov = nu, sv * nv
+            zb = min(ground_m(a[0] + (b[0] - a[0]) * i / 4 + ou * 1.2, a[1] + (b[1] - a[1]) * i / 4 + ov * 1.2)[0] for i in range(5)) - 0.6
+            if top - zb < 0.85:
+                continue                                                # level with the hillside: no wall
+            K.solid('stone', [a, b, (b[0] + ou * 0.8, b[1] + ov * 0.8), (a[0] + ou * 0.8, a[1] + ov * 0.8)], zb, top + 0.08)
+            K.solid('coping', [a, b, (b[0] + ou * 0.95, b[1] + ov * 0.95), (a[0] + ou * 0.95, a[1] + ov * 0.95)], top - 0.05, top + 0.2)
+
+
+EDGE = VO + TB
+for k in range(1, NT):
+    side_wall([(s_(k - 1), EDGE), (s_(k), EDGE)], wt(k))
+side_wall([(s_(N), EDGE), (UC, EDGE)], wt(NT))
+side_wall([(UC + EDGE * math.cos(math.pi / 2 * (1 - i / 10)), EDGE * math.sin(math.pi / 2 * (1 - i / 10))) for i in range(11)], wt(NT))
 
 
 # ------------------------------------------------------------------ the hump-backed bridge over the upper pound

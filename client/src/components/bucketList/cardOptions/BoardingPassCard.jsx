@@ -1,9 +1,9 @@
 import React from 'react';
 // Icons
 import { FaPlane } from 'react-icons/fa';
-import { FiArrowRight } from 'react-icons/fi';
 // Components
 import { AddButton, Way } from './cardParts';
+import PlaneArrow from '@/components/common/PlaneArrow';
 import { cardNumbers, cardWays } from './cardData';
 
 // "Add an experience" on the stub: the gold button, a little smaller to fit it
@@ -70,7 +70,7 @@ function BoardingPassCard({ progress, yours, ownMap, mapHref, onAdd = null, onSh
                 <Way way={way} className={WAY}>
                   <way.Icon className='h-5 w-auto text-atlas-gold' />
                   {way.label}
-                  <FiArrowRight aria-hidden='true' className='size-4 text-atlas-gold transition-transform group-hover:translate-x-1 motion-reduce:transition-none' />
+                  <PlaneArrow className='size-4 text-atlas-gold transition-transform group-hover:translate-x-1 motion-reduce:transition-none' />
                 </Way>
               </li>
             ))}

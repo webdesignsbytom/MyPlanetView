@@ -541,4 +541,6 @@ K.build({'render': M['bzRender'], 'blue': M['bzBlue'], 'ochre': M['bzOchre'], 'o
 # turned so the opening and its steps face the camera, the horseshoe's far side showing its blue loggias across the garden
 R = Matrix.Rotation(math.radians(-24.0), 4, 'Z')
 for ob in [land] + list(set(bpy.data.objects) - BEFORE):
-    ob.matrix_world = R @ ob.matri
+    ob.matrix_world = R @ ob.matrix_world
+
+render('berlin-modernist-estates-hufeisensiedlung')

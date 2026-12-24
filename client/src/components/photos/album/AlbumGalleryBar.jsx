@@ -1,6 +1,7 @@
 import React from 'react';
 // Icons
-import { FaArrowLeft, FaCheckSquare, FaChevronDown, FaList, FaSort, FaTh } from 'react-icons/fa';
+import { FaCheckSquare, FaChevronDown, FaList, FaSort, FaTh } from 'react-icons/fa';
+import PlaneArrow from '@/components/common/PlaneArrow';
 // Components
 import MapIconButton from '@/components/map/MapIconButton';
 import AlbumMenu from './AlbumMenu';
@@ -27,7 +28,7 @@ function AlbumGalleryBar({ back = null, title = null, sub = null, note = null, c
       <div className={`grid items-center gap-3 ${back ? 'grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]'}`}>
         {back ? (
           <MapIconButton quiet label={back.label} onClick={back.onBack} data-album-back=''>
-            <FaArrowLeft aria-hidden='true' />
+            <PlaneArrow way='left' className='size-[1.1em]' />
           </MapIconButton>
         ) : null}
         <div className='grid min-w-0'>

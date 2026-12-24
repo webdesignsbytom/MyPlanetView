@@ -2,7 +2,6 @@ import React, { useId } from 'react';
 import { Link, useParams } from 'react-router-dom';
 // Icons
 import { FaSuitcaseRolling } from 'react-icons/fa';
-import { FiArrowLeft } from 'react-icons/fi';
 // Constants
 import { MAP_PAGE_URL, MAP_TRIPS_PAGE_URL, TRIPS_PAGE_URL, WELCOME_PAGE_URL, mapPath } from '@/utils/constants/routes';
 // Hooks
@@ -16,6 +15,7 @@ import GoldSwash from '@/components/common/GoldSwash';
 import InlineAlert from '@/components/common/InlineAlert';
 import LinedKicker from '@/components/common/LinedKicker';
 import ListLoading from '@/components/common/ListLoading';
+import PlaneArrow from '@/components/common/PlaneArrow';
 import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
 import MapTripTicket from '@/components/trips/MapTripTicket';
 import TripsBackToMap from '@/components/trips/TripsBackToMap';
@@ -87,7 +87,7 @@ function MapTripsPage() {
         <div className={`grid gap-10 ${UNDER_HERO_WIDTH}`} data-map-trips=''>
           <header className='ground-inset grid justify-items-start gap-3 text-ground-ink' data-map-trips-header=''>
             <Link to={ownMap ? MAP_PAGE_URL : mapPath(mapId)} className={`${BACK_LINK} mb-2`} data-map-trips-back=''>
-              <FiArrowLeft aria-hidden='true' className={BACK_ICON} />
+              <PlaneArrow way='left' className={BACK_ICON} />
               Back to the map
             </Link>
             {map ? (

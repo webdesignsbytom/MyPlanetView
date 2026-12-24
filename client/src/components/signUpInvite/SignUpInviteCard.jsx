@@ -1,9 +1,9 @@
 import React, { useEffect, useId } from 'react';
 import { Link } from 'react-router-dom';
 import { FaGift } from 'react-icons/fa';
-import { FiArrowRight } from 'react-icons/fi';
 // Components
 import CloseStamp from '@/components/common/CloseStamp';
+import PlaneArrow from '@/components/common/PlaneArrow';
 import WorldMapIcon from '@/components/map/WorldMapIcon';
 // Utils
 import { CAP_CENTRED } from '@/utils/layout/capCentred';
@@ -66,7 +66,7 @@ function SignUpInviteCard({ kind = 'map', from = null, code = null, onClose, cla
         ) : null}
         <Link to={signUpInvitePath({ kind, code })} className='btn-poster grid-cols-[auto_auto] justify-center gap-2'>
           <span>Make my map</span>
-          <FiArrowRight aria-hidden='true' className='self-center' />
+          <PlaneArrow className='self-center' />
         </Link>
       </div>
     </aside>

@@ -2,9 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 // Icons
 import { FaPlane } from 'react-icons/fa';
-import { FiArrowRight } from 'react-icons/fi';
 // Components
 import { ChecklistIcon, MapIcon, PhotoIcon, PlusIcon } from './bucketIcons';
+import PlaneArrow from '../common/PlaneArrow';
 // Utils
 import { heroStats } from '@/utils/bucketList/bucketHero';
 
@@ -12,7 +12,7 @@ import { heroStats } from '@/utils/bucketList/bucketHero';
 const TILTS = ['-rotate-6', 'rotate-3', '-rotate-2'];
 const GOLD =
   'grid grid-flow-col items-center justify-center gap-3 whitespace-nowrap rounded-[0.7rem] bg-linear-to-b from-atlas-gold-bright to-atlas-gold px-6 py-3.5 text-lg font-bold leading-tight text-atlas-deep shadow-[0_6px_16px_var(--atlas-shadow)] transition hover:brightness-110 active:scale-[0.98] motion-reduce:transition-none';
-// A way on from the card: a slim row, its icon, its words and an arrow that nudges on a hover
+// A way on from the card: a slim row, its icon, its words and the plane arrow, which nudges on a hover
 const WAY =
   'group grid w-full grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-3 py-3 text-left text-lg leading-tight text-atlas-cream transition-colors hover:text-atlas-gold-bright';
 const WAY_ICON = 'h-6 w-auto justify-self-center text-atlas-gold';
@@ -69,21 +69,21 @@ function BucketJourney({ progress, yours, ownMap, mapHref, onAdd = null, onShowL
             <Link to={mapHref} state={{ openPanel: 'bucket' }} className={WAY} data-bucket-map-link=''>
               <MapIcon className={WAY_ICON} />
               View on map
-              <FiArrowRight aria-hidden='true' className={WAY_ARROW} />
+              <PlaneArrow className={WAY_ARROW} />
             </Link>
           </li>
           <li className='border-b border-atlas-gold/25'>
             <Link to={mapHref} state={{ openPanel: 'photos' }} className={WAY} data-bucket-photos-link=''>
               <PhotoIcon className={WAY_ICON} />
               {ownMap ? 'My photos' : 'Photos'}
-              <FiArrowRight aria-hidden='true' className={WAY_ARROW} />
+              <PlaneArrow className={WAY_ARROW} />
             </Link>
           </li>
           <li>
             <button type='button' className={WAY} onClick={onShowList} data-bucket-show-list=''>
               <ChecklistIcon className={WAY_ICON} />
               {yours ? 'Manage list' : 'See the list'}
-              <FiArrowRight aria-hidden='true' className={WAY_ARROW} />
+              <PlaneArrow className={WAY_ARROW} />
             </button>
           </li>
         </ul>

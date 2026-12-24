@@ -83,6 +83,13 @@ describe('HomeSections', () => {
     const marks = [...sections().querySelectorAll('[data-home-postmark]')];
     expect(marks).toHaveLength(5);
     for (const mark of marks) expect(mark.closest('[aria-hidden="true"]')).not.toBeNull();
+    // over the bigger print's outer top corner, mostly past it (24 Dec 2026, the user's wish:
+    // "right and up a bit"), mirrored on a flipped row
+    for (const mark of marks) {
+      const place = mark.closest('[aria-hidden="true"]').getAttribute('class');
+      expect(place).toContain('-top-10');
+      expect(place).toMatch(/(^| )(right|left)-\[4%\]( |$)/);
+    }
     // and a country stamp where the pictures show a country (22 Dec 2026, the user's wish: "a
     // combination of these country stamps and the little stamps"): France on the album's, Kenya's
     // safari on the moments'
@@ -116,6 +123,8 @@ describe('HomeSections', () => {
     expect(linkTo('Start your free map').getAttribute('href')).toBe(SIGN_UP_PAGE_URL);
     expect(linkTo('Compare plans').getAttribute('href')).toBe(PRICING_PAGE_URL);
     expect(linkTo('Compare the plans').getAttribute('href')).toBe(PRICING_PAGE_URL);
+    // The plans' two buttons each end in the plane arrow (24 Dec 2026, the user's wish)
+    for (const link of sections().querySelectorAll('[data-home-plans-buttons] a')) expect(link.lastElementChild.getAttribute('data-plane-arrow')).toBe('right');
     expect(linkTo('Guess today’s landmark').getAttribute('href')).toBe(DAILY_LANDMARK_PAGE_URL);
     expect(linkTo('Read the full FAQ').getAttribute('href')).toBe(FAQ_PAGE_URL);
     // Nothing points at the map before signing in
@@ -132,8 +141,11 @@ describe('HomeSections', () => {
       // Inline words, not a grid of two pieces with a gap between their underlines
       expect(link.className).not.toMatch(/\b(inline-grid|grid|gap-\d)\b/);
       expect(link.className).toContain('underline');
-      const arrow = link.querySelector('[aria-hidden="true"]');
-      expect(arrow.textContent).toBe('\u00A0→');
+      // The plane arrow (24 Dec 2026, the user's wish) over spaces the underline runs under
+      const arrow = link.querySelector('[data-inline-plane-arrow]');
+      expect(arrow.getAttribute('aria-hidden')).toBe('true');
+      expect(arrow.textContent).toBe('\u00A0\u2003\u2009');
+      expect(arrow.querySelector('svg[data-plane-arrow="right"]')).toBeTruthy();
       expect(link.lastChild).toBe(arrow);
     }
     const game = linkTo('Guess today’s landmark');

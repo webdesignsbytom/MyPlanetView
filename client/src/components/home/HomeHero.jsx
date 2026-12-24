@@ -1,7 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-// Icons
-import { FaArrowRight } from 'react-icons/fa';
 // Styles: the deckle-edged prints and the postmarks' inks
 import '@/styles/prints.css';
 // Context
@@ -9,6 +7,7 @@ import { useAuth } from '@/auth/AuthContext';
 // Components
 import CountryStamp from '@/components/common/CountryStamp';
 import GoldSwash from '@/components/common/GoldSwash';
+import PlaneArrow from '@/components/common/PlaneArrow';
 import Postmark from '@/components/common/Postmark';
 // Utils
 import { CompanyName } from '@/utils/constants/constants';
@@ -91,10 +90,11 @@ function HeroWords() {
       <div className='ground-inset grid gap-3 sm:grid-flow-col sm:justify-start'>
         <Link to={user ? MAP_PAGE_URL : SIGN_UP_PAGE_URL} className='btn-atlas grid grid-flow-col items-center justify-center gap-2 whitespace-nowrap [--btn-size:1.15rem]'>
           {user ? homeHero.ctaSignedIn : homeHero.cta}
-          <FaArrowRight aria-hidden='true' className='text-sm' />
+          <PlaneArrow />
         </Link>
-        <Link to={ABOUT_PAGE_URL} className='btn-paper grid place-items-center whitespace-nowrap [--btn-size:1.15rem]'>
+        <Link to={ABOUT_PAGE_URL} className='btn-paper grid grid-flow-col items-center justify-center gap-2 whitespace-nowrap [--btn-size:1.15rem]'>
           {homeHero.second}
+          <PlaneArrow />
         </Link>
       </div>
     </div>

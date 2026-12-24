@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 // Icons
 import { FaPen, FaPlus, FaShareAlt, FaTrashAlt } from 'react-icons/fa';
-import { FiArrowLeft, FiCalendar, FiCheck, FiClock, FiGlobe, FiList, FiMapPin, FiNavigation, FiUsers } from 'react-icons/fi';
+import { FiCalendar, FiCheck, FiClock, FiGlobe, FiList, FiMapPin, FiNavigation, FiUsers } from 'react-icons/fi';
 import { IoClose } from 'react-icons/io5';
 // Api
 import { putTripTravellers, updateTrip } from '@/api/travelApi';
@@ -20,6 +20,7 @@ import GoldSwash from '@/components/common/GoldSwash';
 import InlineAlert from '@/components/common/InlineAlert';
 import LinedKicker from '@/components/common/LinedKicker';
 import PaperCard from '@/components/common/PaperCard';
+import PlaneArrow from '@/components/common/PlaneArrow';
 import MapIconButton from '@/components/map/MapIconButton';
 import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 // Utils
@@ -133,7 +134,7 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
             {backLink ? (
               <nav aria-label='Trips' className='grid justify-items-start gap-x-3 gap-y-2 sm:grid-flow-col sm:justify-start' data-trip-nav=''>
                 <Link to={mapPath(trip.mapId)} className={TOP_LINK}>
-                  <FiArrowLeft aria-hidden='true' className={TOP_ICON} />
+                  <PlaneArrow way='left' className={TOP_ICON} />
                   Back to {trip.mapName}
                 </Link>
                 {tripsHref ? (

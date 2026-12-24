@@ -1,8 +1,7 @@
 import React from 'react';
-// Icons
-import { FiArrowRight } from 'react-icons/fi';
 // Components
 import { AddButton, Way } from './cardParts';
+import PlaneArrow from '@/components/common/PlaneArrow';
 import { cardNumbers, cardWays } from './cardData';
 import PassportCrest from '@/components/passport/PassportCrest';
 import PassportChipMark from '@/components/passport/PassportChipMark';
@@ -57,7 +56,7 @@ function PassportCoverCard({ progress, yours, ownMap, mapHref, onAdd = null, onS
               <Way way={way} className={WAY}>
                 <way.Icon className='h-6 w-auto justify-self-center' />
                 {way.label}
-                <FiArrowRight aria-hidden='true' className='size-5 transition-transform group-hover:translate-x-1 motion-reduce:transition-none' />
+                <PlaneArrow className='size-5 transition-transform group-hover:translate-x-1 motion-reduce:transition-none' />
               </Way>
             </li>
           ))}

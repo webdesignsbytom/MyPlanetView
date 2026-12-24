@@ -1,10 +1,9 @@
 import React from 'react';
-// Icons
-import { FiArrowRight } from 'react-icons/fi';
 // Utils
 import { backToMapPicture } from '@/utils/layout/backToMapPhoto';
 // Components
 import AppLink from './AppLink';
+import PlaneArrow from './PlaneArrow';
 // Styles
 import '@/styles/stubTicket.css';
 
@@ -16,7 +15,7 @@ const PHOTO_SIZES = '(min-width: 1024px) 40vw, 100vw';
 // over the dashed line drawn across the photo (stub-ticket-line, z 1)
 const NOTCH = 'absolute z-[2] size-5 rounded-full border border-atlas-gold atlas-leather';
 
-// A button's words with an arrow after them, as components/common/ButtonLink draws it. On a phone
+// A button's words with the plane arrow after them, as components/common/ButtonLink draws it. On a phone
 // the two buttons stack at one width: the words start at the left and the arrow sits at the right,
 // with the same padding on both (btn-paper's own is narrower), so the words start at one point and
 // the arrows line up (23 Dec 2026, the user's report)
@@ -24,7 +23,7 @@ const BUTTON = 'grid-flow-col justify-between gap-2 [--btn-pad-x:1.75rem] [--btn
 const withArrow = (label) => (
   <>
     <span>{label}</span>
-    <FiArrowRight aria-hidden='true' />
+    <PlaneArrow />
   </>
 );
 
