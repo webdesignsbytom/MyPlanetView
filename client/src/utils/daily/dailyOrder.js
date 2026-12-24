@@ -12,7 +12,7 @@ export const DAILY_GIVEAWAYS = Object.freeze([
   'berlin-modernist-estates-hufeisensiedlung',
   'botanic-gardens',
   'brasilia',
-  'camino-de-santiago-leon-cathedral',
+  'camino-de-santiago-leon-cathedral', 'cristo-rei-of-dili',
   'dutch-water-defence-lines',
   'first-coffee-plantations-of-cuba',
   'great-wall',
@@ -189,4 +189,5 @@ export const DAILY_ORDER = Object.freeze([
   'blaenavon-industrial-landscape', 'stari-grad-plain', 'takalik-abaj',
   'kazan-university-observatories', 'rock-mosques-of-mangystau', 'ruins-of-leon-viejo',
   'jewish-medieval-heritage-of-erfurt', 'las-medulas', 'sardis',
+  'bet-shearim', 'lavaux-vineyard-terraces', 'xidi-and-hongcun',
 ]);

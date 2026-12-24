@@ -30,6 +30,7 @@ OX, OY = 0.2, 0.1                       # the basilica's frame origin on the til
 CAMP = (-38.0, 17.0)                    # the campanile's centre
 BAPT = (-53.0, 0.0)                     # the baptistery's octagon
 FORUM_Y = -34.0
+STUMPS = (-21.0, -12.0, -3.0, 6.0, 15.0, 24.0)
 rng = random.Random(3575761)
 
 
@@ -68,7 +69,7 @@ def sd_rect(u, v, r):
 def lawn(x, y):
     """The lawn rolling a little, rising behind the basilica, down to the base's top at the rim."""
     u, v = to_local(x, y)
-    z = 0.35 * N(x * 2.2, y * 2.2, 1.0) + 0.2 * N(x * 5.0, y * 5.0, 2.0) + 0.9 * sst(30.0, 55.0, v)
+    z = 0.6 * N(x * 2.2, y * 2.2, 1.0) + 0.25 * N(x * 5.0, y * 5.0, 2.0) + 1.2 * sst(30.0, 55.0, v)
     return S * z * (1.0 - sst(1.15, 1.45, math.hypot(x, y)))
 
 
@@ -95,9 +96,15 @@ class Site:
             return None
         u, v = to_local(x, y)
         if sd_rect(u, v, FORUM) < -1.2:
-            return self.slabs
+            if abs(v - FORUM_Y) < 4.2 + 1.3 * N(u * 0.25, 1.0, 3.0) and abs(u) < 27.0 + 2.0 * N(v * 0.3, 2.0, 3.0):
+                return self.slabs                                                 # the paving left round the colonnade
+            if any(math.hypot(u - sx, v - (FORUM_Y - 12.0)) < 1.9 + 0.5 * N(u, v, 4.0) for sx in STUMPS):
+                return self.slabs
+            return None
         if sd_rect(u, v, HOUSES) < -1.2:
-            return self.dirt
+            if abs(v + 29.0) < 1.1 or (-56.4 < u < -46.6 and -37.4 < v < -30.6):
+                return self.dirt                                                  # the gravel walk through the dig, round the mosaic
+            return None
         if any(in_rect(u, v, r) for r in APRONS):
             return self.pave
         return None
@@ -138,11 +145,12 @@ ROMAN = cavity(material('aqRoman', '#e2dbcd', 0.75, vary='#d0c8b8', vary_scale=1
 ACANTHUS = cavity(material('aqAcanthus', '#d8d0bf', 0.8, vary='#c9c0ae', vary_scale=1.0 / (0.3 * S), bump=0.5, bump_scale=1.0 / (0.04 * S)), 0.04, 0.5)
 MOSAIC = mosaic('aqMosaic', ((0.34, '#e8e0cc'), (0.22, '#2f2d2a'), (0.18, '#b4553a'), (0.14, '#c9a35a'), (0.12, '#7f8f86')), scale=1.0 / (0.25 * S), mortar='#cfc6b4', rough=0.6)
 SHADE = material('aqShade', '#2b2724', 0.95)
+RECESS = cavity(material('aqRecess', '#9c8a6e', 0.9, vary='#917f64', vary_scale=1.0 / (0.6 * S)), 0.03, 0.5)
 GLASS = material('aqGlass', '#3a3a3c', 0.35)
 DOOR = material('aqDoor', '#5b4230', 0.8, vary='#4f3a2a', vary_scale=1.0 / (0.4 * S))
 IRON = material('aqIron', '#3b3a38', 0.5, metallic=0.6)
 MATS = {'stone': STONE, 'stone2': STONE2, 'tower': TOWER, 'ruin': RUIN, 'trim': TRIM, 'brick': BRICK, 'roofU': ROOF_U, 'roofV': ROOF_V,
-        'ridge': RIDGE, 'roman': ROMAN, 'acanthus': ACANTHUS, 'mosaic': MOSAIC, 'shade': SHADE, 'recess': SHADE, 'dark': SHADE,
+        'ridge': RIDGE, 'roman': ROMAN, 'acanthus': ACANTHUS, 'mosaic': MOSAIC, 'shade': SHADE, 'recess': RECESS, 'dark': SHADE,
         'glass': GLASS, 'door': DOOR, 'iron': IRON}
 
 
@@ -195,10 +203,8 @@ def spire(name, mat, cx, cy, z0, z1, R0, course, lip=0.12, segs=16):
 def basilica(K):
     NAVE, AS, AN = (-26.0, 20.0, -5.5, 5.5), (-26.0, 20.0, -11.0, -5.5), (-26.0, 20.0, 5.5, 11.0)
     TR = (20.0, 30.0, -16.0, 16.0)
-    K.box('stone', *NAVE[:2], NAVE[2], NAVE[3], -1.0, 19.5)
-    K.box('stone', *AS[:2], AS[2], AS[3], -1.0, 10.5)
-    K.box('stone', *AN[:2], AN[2], AN[3], -1.0, 10.5)
-    K.box('stone', *TR[:2], TR[2], TR[3], -1.0, 17.5)
+    for r, z1 in ((NAVE, 19.5), (AS, 10.5), (AN, 10.5), (TR, 17.5)):
+        K.box('stone', r[0], r[2], r[1], r[3], -1.0, z1)
     body = [(-26.0, -11.0), (20.0, -11.0), (20.0, -16.0), (30.0, -16.0), (30.0, 16.0), (20.0, 16.0), (20.0, 11.0), (-26.0, 11.0)]
     K.band('stone2', body, -0.2, 0.9, 0.28)
     # aisles: lesenes, a Lombard band under the eaves, windows framed, the lean-to roofs tiled with their ridges
@@ -207,7 +213,6 @@ def basilica(K):
         a, b = ((-26.0, 20.0) if s < 0 else (20.0, -26.0))
         lesenes(K, a, vw, b, vw, 10, 0.9, 9.6)
         K.arch_frieze(a, vw, b, vw, 10.2, 40, 0.7, 'brick', 'recess')
-        K.string_course('trim', [(a, vw), (b, vw)] if False else [(-26.0, -11.0 * 1), (20.0, -11.0)], 10.35, out=0.3, h=0.3) if s < 0 else None
         vc = 5.5 * s
         lesenes(K, a, vc, b, vc, 10, 10.6, 18.7)
         K.arch_frieze(a, vc, b, vc, 19.2, 40, 0.7, 'brick', 'recess')
@@ -227,7 +232,6 @@ def basilica(K):
     K.rose(-26.0, 0.0, 15.4, 1.7, -1.0, 0.0, TRIM, GLASS, spokes=12, name='aqRose')
     for s in (-1.0, 1.0):
         rwin(K, -26.0, 3.3 * s, 12.4, 0.9, 2.4, -1.0, 0.0)
-        rwin(K, -26.0, 8.3 * s, 7.6, 0.9, 2.0, -1.0, 0.0) if False else None
     # the transept: lesenes, its big windows and oculi, little arches under its eaves and up its gables
     for s in (-1.0, 1.0):
         vt = 16.0 * s
@@ -299,17 +303,16 @@ def campanile(K):
     sq = rect((cx - hw, cx + hw, cy - hw, cy + hw))
     K.box('tower', cx - hw, cy - hw, cx + hw, cy + hw, -1.0, 62.0)
     K.plinth('trim', sq, h=1.4, out=0.35)
-    for k in range(int(54 / 1.0)):                                                  # quoins: long and short blocks by turns
+    for k in range(53):                                                             # quoins: long and short blocks by turns
         z = 1.6 + k * 1.0
-        for (qx, qy) in ((cx - hw, cy - hw), (cx + hw, cy - hw), (cx + hw, cy + hw), (cx - hw, cy + hw)):
-            lx = 1.2 if k % 2 else 0.6
-            ly = 0.6 if k % 2 else 1.2
-            sx = 1.0 if qx > cx else -1.0
-            sy = 1.0 if qy > cy else -1.0
-            K.box('trim', min(qx, qx - sx * lx), min(qy, qy - sy * ly), max(qx, qx - sx * lx) + (0.08 if sx > 0 else 0.0) - (0.0 if sx > 0 else 0.0),
-                  max(qy, qy - sy * ly), z, z + 0.92) if False else None
-            K.box('trim', qx - sx * lx if sx > 0 else qx - 0.08, qy - sy * 0.0 - 0.0 if False else min(qy, qy - sy * ly), qx + 0.08 if sx > 0 else qx + lx,
-                  max(qy, qy - sy * ly), z, z + 0.92) if False else None
+        if any(sc - 1.4 < z < sc + 0.5 for sc in (13.0, 27.0, 41.0)):
+            continue                                                                # clear of the Lombard bands
+        lx, ly = (1.2, 0.6) if k % 2 else (0.6, 1.2)
+        for qx, qy in ((cx - hw, cy - hw), (cx + hw, cy - hw), (cx + hw, cy + hw), (cx - hw, cy + hw)):
+            sx, sy = (1.0 if qx > cx else -1.0), (1.0 if qy > cy else -1.0)
+            xa, xb = sorted((qx - sx * lx, qx + sx * 0.08))
+            ya, yb = sorted((qy - sy * ly, qy + sy * 0.08))
+            K.box('trim', xa, ya, xb, yb, z, z + 0.92)
     for z in (13.0, 27.0, 41.0):
         K.lombard(sq, z - 0.25, size=1.6, h=0.85, role='trim', recess='recess', course=False)
         K.string_course('trim', sq, z + 0.1, out=0.32, h=0.42)
@@ -354,7 +357,7 @@ def forum(K):
     for x0, x1 in ((-24.6, -11.4), (5.4, 18.6)):
         K.box('roman', x0, FORUM_Y - 0.85, x1, FORUM_Y + 0.85, -SINK + 8.75, -SINK + 9.7)
         K.box('roman', x0 - 0.15, FORUM_Y - 1.0, x1 + 0.15, FORUM_Y + 1.0, -SINK + 9.7, -SINK + 10.1)
-    for x in (-21.0, -12.0, -3.0, 6.0, 15.0, 24.0):                                       # the far colonnade's stumps
+    for x in STUMPS:                                                                     # the far colonnade's stumps
         h = rng.uniform(0.6, 1.8)
         K.box('roman', x - 0.75, FORUM_Y - 12.75, x + 0.75, FORUM_Y - 11.25, -SINK - 0.3, -SINK + 0.25)
         column(f'aqStump{x:.0f}', ROMAN, *PA.xy(x, FORUM_Y - 12.0), PA.p(0, 0, -SINK + 0.25).z, h * S, 0.45 * S, cap_mat=ROMAN, segs=14)
@@ -431,21 +434,19 @@ def groves(groups):
 
 BACK = [(-60.0, 34.0, 11.0), (44.0, 30.0, 10.0), (8.0, 47.0, 9.0)]
 SIDES = [(52.0, 8.0, 8.0), (-74.0, 14.0, 7.0), (44.0, -26.0, 6.0)]
-FRONT = [(-28.0, -60.0, 5.0)]
+FRONT = [(-26.0, -58.0, 6.0), (20.0, -55.0, 5.0)]
 wood(land, cypress_rows, kind='conifer', size=0.038, density=2.6, cap=60, seed=13, colours=('#2f4f2c', '#365a32', '#2a4728'), gaps=0.1, edge=0.0)
 wood(land, groves(BACK), kind='broadleaf', size=0.07, density=2.2, cap=150, seed=29, colours=('#4d7a36', '#5a873d', '#44702f'), gaps=0.05, edge=0.0)
 wood(land, groves(SIDES), kind='broadleaf', size=0.06, density=2.4, cap=90, seed=30, colours=('#567f38', '#628c40', '#4a7431'), gaps=0.05, edge=0.0)
-wood(land, groves(FRONT), kind='broadleaf', size=0.05, density=2.6, cap=25, seed=31, colours=('#567f38', '#628c40', '#4a7431'), gaps=0.05, edge=0.0)
+wood(land, groves(FRONT), kind='broadleaf', size=0.05, density=2.6, cap=50, seed=31, colours=('#567f38', '#628c40', '#4a7431'), gaps=0.05, edge=0.0)
 grass_drifts(land, None, size=0.02, density=2.0, cap=900, seed=5, colours=('#668a3c', '#7c9a48', '#5c8036'))
 
 KP = Kit(PA)
 spots = []
-for u, v, z in ((-30.0, -13.0, None), (-28.5, -14.0, None), (-12.0, -14.5, None), (8.0, -14.0, None), (-48.0, -10.0, None),
-                (-36.0, 10.5, None), (2.0, FORUM_Y - 5.0, -SINK), (-6.0, FORUM_Y - 7.0, -SINK), (14.0, FORUM_Y - 9.0, -SINK),
-                (-51.0, -28.0, -SINK), (-42.0, -34.0, -SINK)):
+for u, v in ((-30.0, -13.0), (-28.5, -14.0), (-12.0, -14.5), (8.0, -14.0), (-48.0, -10.0), (-36.0, 10.5), (2.0, FORUM_Y - 5.0),
+             (-6.0, FORUM_Y - 7.0), (14.0, FORUM_Y - 9.0), (-51.0, -28.0), (-42.0, -34.0)):
     x, y = to_tile(u, v)
-    zz = land.z(x, y) / S if z is None else land.z(x, y) / S
-    spots.append((x / S, y / S, zz))
+    spots.append((x / S, y / S, land.z(x, y) / S))
 KP.people(spots, PA.people_scale(1.5), seed=3575761)
 KP.build({'dark': SHADE}, 'aqPeople')
 

@@ -1,3 +1,3 @@
 STYLE florence-duomo X
 STYLE hildesheim-st-michael R2
-STYLE vilnius X
+PARKED vilnius X

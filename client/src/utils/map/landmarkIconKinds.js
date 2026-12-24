@@ -244,6 +244,8 @@ const OVERRIDES = Object.freeze({
   'jewish-medieval-heritage-of-erfurt': 'old-town',
   'las-medulas': 'mountain',
   sardis: 'ancient-ruins',
+  'bet-shearim': 'ancient-ruins',
+  'xidi-and-hongcun': 'old-town',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

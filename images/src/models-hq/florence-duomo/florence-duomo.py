@@ -47,7 +47,7 @@ TILES = banded(tex('fdTiles', '#c3613b', 0.7, '#ab5331', 3.0, bump=0.15, grain=0
 STEP = tex('fdStep', '#e1dbce', 0.55, '#d5cebf', 2.0, bump=0.06)
 MOSAIC = tex('fdMosaic', '#d6ad55', 0.35, '#c09846', 0.6, metallic=0.5)
 DARK = material('fdDark', '#302c29', 0.85)
-PAVING = masonry('fdPaving', '#a99d87', '#8d826e', scale=1.0 / (1.3 * S), rough=0.85, vary='#9f937d')
+PAVING = ashlar('fdPaving', '#c3b9a6', '#a59a87', '#cdc4b1', 3.2, 2.4, S, rough=0.8)      # smooth pale slabs, a fine joint grid
 MATS = {'white': WHITE, 'green': GREEN, 'pink': PINK, 'blue': BLUE, 'tiles': TILES, 'step': STEP, 'mosaic': MOSAIC, 'dark': DARK,
         'glass': M['window'], 'bronze': M['bronze']}
 

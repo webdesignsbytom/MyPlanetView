@@ -278,20 +278,27 @@ K.east_roof('wtPusaGateRoof', M['wtYellow'], SX, PY0 + 0.3, PZ + 4.2, 8.0, 3.2, 
 hall('wtPusaHall', SX, PY0 + 6.5, 12.0, 5.0, PZ, 0.8, 5.0, 3.8, 5, M['wtYellow'])
 
 # ------------------------------------------------------------------ Taihuai's grey-roofed houses on the left
-HOUSES = [(-35.0, -10.0, 8.0, 5.0), (-17.0, -12.0, 8.0, 5.0), (-34.0, -21.0, 8.0, 5.0), (-16.0, -23.0, 8.0, 5.0), (-23.0, -33.0, 8.0, 4.5),
-          (-9.0, -37.0, 8.0, 4.5)]
-for k, (x, y, w, d) in enumerate(HOUSES):
-    g = min(hz(x + i * w / 2, y + j * d / 2) for i in (-1.0, 1.0) for j in (-1.0, 1.0))
-    K.box('brick', x - w / 2, y - d / 2, x + w / 2, y + d / 2, g - 0.5, g + 3.4)
-    K.opening('lattice', x, y - d / 2, g + 0.1, 1.3, 2.2, 0.0, -1.0, 'rect', 0.12)
+HOUSES = [(-35.5, -8.5, 8.0, 5.0, 0.17), (-17.5, -13.5, 7.5, 5.0, -0.12), (-36.5, -20.0, 7.5, 5.0, -0.21), (-15.5, -25.0, 8.0, 5.0, 0.09),
+          (-22.5, -34.5, 7.5, 4.5, 0.26), (-8.0, -38.0, 8.0, 4.5, -0.16)]
+for k, (x, y, w, d, a) in enumerate(HOUSES):
+    ca, sa = math.cos(a), math.sin(a)
+    g = min(hz(x + i * w / 2 * ca - j * d / 2 * sa, y + i * w / 2 * sa + j * d / 2 * ca) for i in (-1.0, 1.0) for j in (-1.0, 1.0))
+    K.turned_box('brick', x, y, w, d, g - 0.5, g + 3.4, a)
+    fx, fy = x + d / 2 * sa, y - d / 2 * ca                                    # the front wall's middle, turned with the house
+    K.opening('lattice', fx, fy, g + 0.1, 1.3, 2.2, sa, -ca, 'rect', 0.12)
     for u in (-w / 3, w / 3):
-        K.opening('lattice', x + u, y - d / 2, g + 1.1, 1.3, 1.1, 0.0, -1.0, 'rect', 0.12)
+        K.opening('lattice', fx + u * ca, fy + u * sa, g + 1.1, 1.3, 1.1, sa, -ca, 'rect', 0.12)
+    before = set(bpy.data.objects)
     K.east_roof(f'wtHouse{k}', M['wtTile'], x, y, g + 3.4, w + 1.4, d + 2.0, w + 1.4, 2.0, 0.2, curve=1.3, ridge_h=0.5, roll_r=0.1, roll_step=0.5,
                 hips=False, gable=0.02, gable_mat=M['wtBrick'])
+    c = Vector((*PL.xy(x, y), 0.0))
+    turn = Matrix.Translation(c) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Translation(-c)
+    for ob in set(bpy.data.objects) - before:
+        ob.matrix_world = turn @ ob.matrix_world
 
 # ------------------------------------------------------------------ pine woods on the slopes, broadleaf groups, lawns, pilgrims
 BUILT = [(CTX0 - 1.0, CTY0 - 3.5, CTX1 + 1.0, CTY1 + 1.0), (PX0 + 1.0, PY0 - 1.0, PX1, PY1 - 1.0), (SX - 6.0, SY0 - 3.5, SX + 6.0, SY1 + 1.0),
-         (-4.0, -39.0, 6.0, -29.0), (20.0, -39.0, 30.0, -29.0)] + [(x - w / 2 - 1.5, y - d / 2 - 1.5, x + w / 2 + 1.5, y + d / 2 + 1.5) for x, y, w, d in HOUSES]
+         (-4.0, -39.0, 6.0, -29.0), (20.0, -39.0, 30.0, -29.0)] + [(x - w / 2 - 2.0, y - d / 2 - 2.0, x + w / 2 + 2.0, y + d / 2 + 2.0) for x, y, w, d, a in HOUSES]
 
 
 def keep_clear(x, y, r):
@@ -304,7 +311,7 @@ def keep_clear(x, y, r):
 
 PINE = ('#2f5536', '#38603d', '#294c30')
 for (gx, gy, gr), seed in (((-37.0, 20.0, 8.0), 31), ((-18.0, 38.0, 7.0), 32), ((2.0, 28.0, 9.0), 33), ((22.0, 30.0, 8.0), 34), ((36.0, 18.0, 7.0), 35),
-                           ((-38.0, 4.0, 5.0), 36)):
+                           ((-38.0, 4.0, 5.0), 36), ((-8.5, 18.0, 4.5), 37)):
     cx, cy = PL.xy(gx, gy)
     wood(land, area=(cx, cy, gr * S), kind='conifer', size=0.05, density=2.6, cap=90, seed=seed, gaps=0.05, edge=0.12, colours=PINE, avoid=keep_clear)
 LEAF = ('#4f7d36', '#5e8c3e', '#456f30')

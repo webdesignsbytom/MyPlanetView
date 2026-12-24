@@ -3,14 +3,17 @@
 # tent roof in a diamond pattern and little gold dome; round it four big and four small octagonal
 # towers, each with white pilasters and bands, gables, a drum and an onion dome in its own pattern
 # (spirals, zigzags, facets), every one with a gold Orthodox cross; the bell tower with its open
-# belfry and green tent; Minin and Pozharsky's monument in front, people, and lawns behind.
+# belfry and green tent; all on its raised terrace, a grey stone retaining wall with an iron railing on
+# top, small lawns and grouped trees on it; Red Square's grey cobbles all round, down over the base's
+# edge; Minin and Pozharsky's monument in front on the square, people.
 # Run: blender -b --factory-startup -P saint-basils.py -- saint-basils-1024.png 1024 saint-basils.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
+from scenery import *
 
-setup()
+setup(base=False)
 rng = random.Random(1561)
 M['basilBrick'] = banded(material('basilBrick', '#b4423a', 0.7, vary='#9e352e', vary_scale=24, bump=0.1, bump_scale=200), 'Z', 18.0, strength=0.12)
 M['trim'] = material('trim', '#f3eee2', 0.5, vary='#e7e0cf', vary_scale=20, bump=0.05, bump_scale=120)
@@ -164,10 +167,143 @@ def tower(name, x, y, r, h, z0, drum_h):
     return top + drum_h
 
 
-# ------------------------------------------------------------------ Red Square and the lawns
-slab('square', M['cobble'], rect(0, -0.05, 2.1, 2.05), G - 0.004, G + 0.002, margin=0.05)
-for k, (x, y, r) in enumerate(((-1.14, 0.6, 0.1), (-0.66, 1.14, 0.11), (0.25, 1.24, 0.1), (0.9, 0.98, 0.1), (-1.22, 0.2, 0.08))):
-    tree(f'lawnTree{k}', x, y, h=0.22, r=r)
+# ------------------------------------------------------------------ Red Square, the terrace with its wall and railing, its lawns and trees
+TH = 0.045                                                 # the terrace's height over the square (its top at G, where the church stands)
+GS = G - TH                                                # the square
+TC, TB, TR = (0.04, 0.08), (1.18, 1.01), 0.5               # the terrace: a rounded box (centre, half sizes, corner radius)
+
+
+def tsd(x, y):
+    """Signed distance to the terrace's edge (below 0 on the terrace)."""
+    qx, qy = abs(x - TC[0]) - (TB[0] - TR), abs(y - TC[1]) - (TB[1] - TR)
+    return math.hypot(max(qx, 0.0), max(qy, 0.0)) + min(max(qx, qy), 0.0) - TR
+
+
+def rbox_sd(x, y, x0, y0, x1, y1, r):
+    cx, cy, hx, hy = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+    qx, qy = abs(x - cx) - (hx - r), abs(y - cy) - (hy - r)
+    return math.hypot(max(qx, 0.0), max(qy, 0.0)) + min(max(qx, qy), 0.0) - r
+
+
+LAWNS = ((-1.11, -0.38, -0.85, 0.84), (0.86, -0.74, 1.17, 0.34), (-1.0, -0.88, -0.58, -0.72))   # small lawns on the terrace
+
+
+def lawn(x, y, m=0.0):
+    return any(rbox_sd(x, y, *b, 0.04) < -m for b in LAWNS) and tsd(x, y) < -0.03 - m
+
+
+class Square:
+    """Red Square's cobbles a step below the terrace (its rise hidden in the retaining wall), the terrace's
+    paving, the lawns."""
+    order = 5
+
+    def __init__(self, land):
+        self.cobble = land.mat(masonry('sbCobble', '#8a857e', '#57534f', scale=150.0, rough=0.88, vary='#7a756f'))
+        self.flags = land.mat(masonry('sbTerrace', '#a7a29a', '#75716b', scale=95.0, rough=0.85, vary='#9a958d'))
+
+    def shape(self, x, y, z):
+        return z if tsd(x, y) < 0.003 else z - TH
+
+    def pick(self, z, nzv, x, y):
+        if tsd(x, y) >= 0.003:
+            return self.cobble
+        return 0 if lawn(x, y) else self.flags
+
+    def clear(self, x, y, r):
+        return lawn(x, y, r * 0.5)
+
+    def dress(self):
+        pass
+
+
+land = Land(base=lambda x, y: 0.0, grass=('#6e9a45', '#78a24c'), earth='#8a857e', cut='#8a857e')
+SQ = land.add(Square(land))
+land.build()
+
+
+def outline(o, ds=0.004):
+    """The terrace's edge pushed out by o, as evenly spaced points (counter-clockwise)."""
+    pts = []
+    for k, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        cx, cy = TC[0] + sx * (TB[0] - TR), TC[1] + sy * (TB[1] - TR)
+        for j in range(25):
+            a = math.pi / 2 * (k + j / 24)
+            pts.append((cx + (TR + o) * math.cos(a), cy + (TR + o) * math.sin(a)))
+    out, acc = [pts[0]], 0.0
+    loop = pts + [pts[0]]
+    for (ax, ay), (bx, by) in zip(loop, loop[1:]):
+        L = math.hypot(bx - ax, by - ay)
+        t = ds - acc
+        while t <= L:
+            out.append((ax + (bx - ax) * t / L, ay + (by - ay) * t / L))
+            t += ds
+        acc = L - (t - ds)
+    return out[:-1] if math.hypot(out[-1][0] - out[0][0], out[-1][1] - out[0][1]) < ds * 0.5 else out
+
+
+def ring_band(bm, o0, o1, z0, z1, keep=None):
+    """A band round the terrace's edge between offsets o0 and o1, z0 to z1; keep(x, y) False leaves a gap."""
+    a, b = outline(o0, 0.006), outline(o1, 0.006)
+    n = min(len(a), len(b))
+    for i in range(n):
+        j = (i + 1) % n
+        if keep and not (keep(*a[i]) and keep(*a[j])):
+            continue
+        fa = [bm.verts.new(v) for v in ((*a[i], z0), (*b[i], z0), (*b[i], z1), (*a[i], z1))]
+        fb = [bm.verts.new(v) for v in ((*a[j], z0), (*b[j], z0), (*b[j], z1), (*a[j], z1))]
+        add_prism(bm, fa, fb)
+
+
+STEPS = (0.30, 0.46)                                       # the steps from the square up to the terrace, before the porch
+FRONT = TC[1] - TB[1]
+
+
+def off_steps(x, y):
+    return not (STEPS[0] - 0.012 < x < STEPS[1] + 0.012 and y < FRONT + 0.1)
+
+
+M['sbWall'] = ashlar('sbWall', '#a9a399', '#77726b', '#b4aea4', 1.2, 0.6, 0.023)
+M['sbIron'] = material('sbIron', '#303235', 0.5, metallic=0.5)
+bm = bmesh.new()
+ring_band(bm, -0.008, 0.014, GS - 0.004, G + 0.003, keep=off_steps)   # the retaining wall
+ring_band(bm, -0.01, 0.017, G + 0.001, G + 0.006, keep=off_steps)   # its coping
+finish('terraceWall', bm, M['sbWall'], smooth_sides=False)
+bm = bmesh.new()
+posts = outline(0.003, 0.02)
+for i, (x, y) in enumerate(posts):
+    if off_steps(x, y):
+        bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((x, y, G + 0.019)) @ Matrix.Diagonal((0.0035, 0.0035, 0.026, 1.0)))
+ring_band(bm, 0.0012, 0.0048, G + 0.027, G + 0.031, keep=off_steps)   # the top rail
+ring_band(bm, 0.0015, 0.0045, G + 0.01, G + 0.013, keep=off_steps)    # the bottom rail
+finish('terraceRailing', bm, M['sbIron'], smooth_sides=False)
+bm = bmesh.new()
+for i, (x, y) in enumerate(outline(0.003, 0.42)):
+    if off_steps(x, y):
+        bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((x, y, G + 0.022)) @ Matrix.Diagonal((0.012, 0.012, 0.032, 1.0)))   # stone piers in the railing
+
+
+def slab_box(bm, x0, y0, x1, y1, z0, z1):
+    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)) @ Matrix.Diagonal((x1 - x0, y1 - y0, z1 - z0, 1.0)))
+
+
+XM = (STEPS[0] + STEPS[1]) / 2
+slab_box(bm, STEPS[0] - 0.018, FRONT - 0.0146, STEPS[1] + 0.018, FRONT + 0.012, GS - 0.004, G + 0.0005)   # the threshold in the wall's gap
+for x in (STEPS[0] - 0.025, STEPS[1] + 0.025):             # the piers either side of it
+    slab_box(bm, x - 0.008, FRONT - 0.011, x + 0.008, FRONT + 0.005, G, G + 0.04)
+for k in range(3):                                         # the steps down to the square, outward from the wall
+    hw = 0.08 + 0.003 * k
+    slab_box(bm, XM - hw, FRONT - 0.014 - 0.02 * (k + 1), XM + hw, FRONT - 0.012, GS - 0.004, G - (k + 1) * TH / 4)
+finish('terracePiers', bm, M['sbWall'], smooth_sides=False)
+
+
+def keep_off(x, y, r):
+    """The church, its porch and stairs, and the bell tower stay clear of the trees."""
+    return (-0.8 - r < x < 0.8 + r and -0.84 - r < y < 0.9 + r) or (0.82 - r < x < 1.14 + r and 0.56 - r < y < 0.88 + r)
+
+
+CLUMPS = ((-0.98, 0.6, 0.2), (1.02, -0.42, 0.17))
+wood(land, lambda x, y: max((r - math.hypot(x - cx, y - cy)) / r for cx, cy, r in CLUMPS), kind='broadleaf', size=0.05, density=1.6, cap=26, seed=41,
+     gaps=0.0, colours=('#3f6a2c', '#4b7532', '#58803a'), avoid=keep_off)
 
 # ------------------------------------------------------------------ the arcaded gallery the church stands on
 TX, TY = 0.0, 0.1
@@ -251,11 +387,11 @@ patterned_lathe('bellTent', [DOME['green'], DOME['cream']], [(0.12, 0.0), (0.03,
 onion('bellDome', BX, BY, G + 0.8, 0.3, ('gold', 'gold'), lambda *a: 0)
 
 # ------------------------------------------------------------------ Minin and Pozharsky, and people
-MX, MY = -0.25, -1.08
-box('monPlinth', M['dkGranite'], (MX, MY, G + 0.02), (0.26, 0.18, 0.04), bevel=0.003)
-box('monPedestal', M['dkGranite'], (MX, MY, G + 0.12), (0.2, 0.12, 0.16), bevel=0.004)
-box('monRelief', M['bronze'], (MX, MY - 0.061, G + 0.12), (0.14, 0.004, 0.08), bevel=0.001)
-PZ = G + 0.2
+MX, MY = -0.25, -1.08                                      # on the square, before the terrace's wall
+box('monPlinth', M['dkGranite'], (MX, MY, GS + 0.02), (0.26, 0.18, 0.04), bevel=0.003)
+box('monPedestal', M['dkGranite'], (MX, MY, GS + 0.12), (0.2, 0.12, 0.16), bevel=0.004)
+box('monRelief', M['bronze'], (MX, MY - 0.061, GS + 0.12), (0.14, 0.004, 0.08), bevel=0.001)
+PZ = GS + 0.2
 cylinder('mininBody', M['bronze'], 0.022, 0.1, (MX - 0.03, MY, PZ), segs=12, r2=0.016)
 lathe('mininHead', M['bronze'], [(0.0, 0), (0.013, 0.006), (0.012, 0.018), (0.0, 0.026)], (MX - 0.03, MY, PZ + 0.1), segs=12, smooth=True)
 bar('mininArm', M['bronze'], (MX - 0.03, MY, PZ + 0.085), (MX - 0.06, MY - 0.02, PZ + 0.15), 0.01)
@@ -264,6 +400,6 @@ cylinder('pozharskyBody', M['bronze'], 0.02, 0.07, (MX + 0.045, MY, PZ + 0.03), 
 lathe('pozharskyHead', M['bronze'], [(0.0, 0), (0.012, 0.006), (0.011, 0.017), (0.0, 0.024)], (MX + 0.045, MY, PZ + 0.1), segs=12, smooth=True)
 box_m('pozharskyShield', M['bronze'], Matrix.Translation((MX + 0.07, MY - 0.01, PZ + 0.04)) @ Matrix.Rotation(0.3, 4, 'Z'), (0.006, 0.035, 0.05), bevel=0.002)
 for k, (x, y, shirt) in enumerate(((-0.6, -1.0, 'red'), (0.15, -0.98, 'blue'), (0.45, -1.1, 'yellow'), (-0.85, -0.7, 'green'), (0.75, -0.85, 'red'), (0.9, -0.3, 'blue'))):
-    person(f'p{k}', x, y, rng.random() * 6, shirt)
+    person(f'p{k}', x, y, rng.random() * 6, shirt, z=G + land.z(x, y))
 
 render('saint-basils')
