@@ -5,14 +5,15 @@ import '@/styles/celebration.css';
 import { confettiPieces } from '@/utils/map/celebrations';
 
 /**
- * Paper confetti falling over the whole screen from when the plane lands (24 Dec 2026, the
+ * Paper confetti falling over the whole screen from `start` seconds, when the plane lands, or the
+ * other celebrations' picture arrives (utils/map/celebrations.js CELEBRATION_TIMING) (24 Dec 2026, the
  * user's pick from the celebration lab: "adding the confetti from number 2"): each paper from its
  * own place along the top, fluttering and turning as it falls, in the site's gold and cream and
  * the map's colours (utils/map/celebrations.js confettiPieces, the same each time for `seed`).
  * Fills the celebration's screen behind its picture and ticket; decorative, and hidden with
  * reduced motion.
  */
-function CelebrationConfetti({ seed }) {
+function CelebrationConfetti({ seed, start }) {
   const pieces = useMemo(() => confettiPieces(seed), [seed]);
   return (
     <div aria-hidden='true' className='pointer-events-none absolute inset-0 overflow-hidden [perspective:40rem]' data-celebration-confetti=''>
@@ -22,7 +23,7 @@ function CelebrationConfetti({ seed }) {
           className='celebration-confetti absolute top-[-1.5rem] grid'
           style={{
             left: `${piece.left}%`,
-            '--confetti-delay': `${1600 + piece.delay}ms`,
+            '--confetti-delay': `${Math.round(start * 1000) + piece.delay}ms`,
             '--confetti-duration': `${piece.duration}ms`,
             '--confetti-drift': `${piece.drift}rem`,
             '--confetti-spin': `${piece.spin}deg`,
