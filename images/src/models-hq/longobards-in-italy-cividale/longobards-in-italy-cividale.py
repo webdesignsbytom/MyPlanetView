@@ -44,12 +44,12 @@ class HPlan(Plan):
         lst.append((q.x, q.y, q.z, w * self.S, h * self.S, (nx * self.c - ny * self.s, nx * self.s + ny * self.c), shape))
 
 
-PL = HPlan(0.0135)
+PL = HPlan(0.016)
 S = PL.S
 K = Kit(PL)
-CTR = [(-72.0, 140.0), (-35.0, 70.0), (-16.0, 28.0), (0.0, -12.0), (18.0, -50.0), (40.0, -90.0), (76.0, -150.0)]   # the Natisone's line, upstream to downstream
+CTR = [(-78.0, 140.0), (-46.0, 70.0), (-29.0, 28.0), (-14.0, -12.0), (-2.0, -50.0), (12.0, -90.0), (36.0, -150.0)]   # the Natisone's line, upstream to downstream
 GW = 30.0                                                     # half the gorge's width between its brinks, metres
-H_CL = 0.29                                                   # the cliffs' height, tile units
+H_CL = 0.34                                                   # the cliffs' height, tile units
 
 
 def east_of(pts, k):
@@ -79,7 +79,7 @@ ROCK = ('#a49d8c', '#ada694', '#9d9685', '#a8a190')
 land = Land(grass=('#5f9440', '#54873a'), earth='#5c9140', cut='#5a8c3e')
 cliff(land, [(x * S, y * S) for x, y in EAST], height=H_CL, seed=17, colours=ROCK, talus='#979080', fade=0.1, back=None)
 cliff(land, [(x * S, y * S) for x, y in reversed(WEST)], height=H_CL, seed=23, colours=ROCK, talus='#979080', fade=0.1, back=None)
-RIVER = meander_river(land, [(x * S, y * S) for x, y in CTR], width=0.15, depth=0.03, level=-0.025, wiggle=0.2, seed=8, bar='pebble', reeds=24,
+RIVER = meander_river(land, [(x * S, y * S) for x, y in CTR], width=0.17, depth=0.03, level=-0.025, wiggle=0.2, seed=8, bar='pebble', reeds=24,
                       riffles=1, colour='#3f8a7e')
 land.build()
 ZW = -0.025 / S                                               # the river's surface, metres
@@ -237,22 +237,22 @@ K.portal(0.0, -5.5, 0.0, 1.8, 3.2, 0.0, -1.0, orders=1, shape='round', frame='tr
 PL.set()
 reserve(TX, TY, AT, -4.5, -6.0, 4.5, 6.0)
 XD = max(brink(y, GW + 14.0) for y in (8.0, 20.0, 32.0)) + 2.5 - TU    # the long range on the cliff's edge, upstream
-WINGS = [(XD, 7.0, XD + 9.0, 32.0, 10.5, (-1.0, 0.0), 'w0', 'r0'),     # each (x0, y0, x1, y1, height, front, wall, roof) in the Tempietto's frame
-         (max(5.0, XD + 9.5), 6.5, 30.0, 14.5, 9.5, (0.0, -1.0), 'w2', 'r1'),
-         (21.5, -14.0, 30.0, 6.5, 9.5, (-1.0, 0.0), 'w0', 'r2'),
-         (5.0, -14.0, 21.5, -7.0, 8.5, (0.0, -1.0), 'w4', 'r0')]
+WINGS = [(XD, 7.0, XD + 9.0, 26.0, 10.5, (-1.0, 0.0), 'w0', 'r0'),     # each (x0, y0, x1, y1, height, front, wall, roof) in the Tempietto's frame
+         (max(5.0, XD + 9.5), 6.5, 24.0, 14.5, 9.5, (0.0, -1.0), 'w2', 'r1'),
+         (16.0, -13.0, 24.0, 6.5, 9.5, (-1.0, 0.0), 'w0', 'r2'),
+         (5.0, -13.0, 16.0, -7.0, 8.5, (0.0, -1.0), 'w4', 'r0')]
 for x0, y0, x1, y1, h, front, wall, roof in WINGS:
     PL.set(TX, TY, AT, ground_under(TX, TY, AT, x0, y0, x1, y1)[0])
     K.house(x0, y0, x1, y1, h, wall, roof=roof, trim='trim', front=front, roof_kind='hip', shutters='shut')
     PL.set()
     reserve(TX, TY, AT, x0 - 0.5, y0 - 0.5, x1 + 0.5, y1 + 0.5)
-CX, CY = framed(TX, TY, AT, 13.0, -0.5)                          # the cloister's well
+CX, CY = framed(TX, TY, AT, 10.5, -0.5)                          # the cloister's well
 PL.set(CX, CY, AT, gz(CX, CY))
 lathe('ldWell', TSTONE, [(0.0, 0.0), (1.1 * S, 0.0), (1.1 * S, 0.9 * S), (0.8 * S, 0.9 * S), (0.8 * S, 0.2 * S), (0.0, 0.2 * S)], PL.p(0.0, 0.0, 0.0), segs=20)
 PL.set()
 
 # ------------------------------------------------------------------ the cathedral: its stone front, the aisles, the campanile, the square
-DX, DY = 62.0, 14.0
+DX, DY = 48.0, 22.0
 PL.set(DX, DY, 0.0, ground_under(DX, DY, 0.0, -9.5, -18.0, 9.5, 18.0)[0])
 K.box('dstone', -4.6, -18.0, 4.6, 18.0, -1.0, 17.0)
 for sx in (-1, 1):
@@ -321,12 +321,12 @@ hr = random.Random(77)
 
 def try_house(cx, cy, w, d):
     corners = [(cx + sx * w / 2, cy + sy * d / 2) for sx in (-1, 1) for sy in (-1, 1)]
-    if any(PL.r(x, y) > PL.reach - 30.0 for x, y in corners):
+    if any(PL.r(x, y) > PL.reach - 18.0 for x, y in corners):
         return False
-    if any(abs(side(x, y)) < GW + 7.0 for x, y in corners):
+    if any(abs(side(x, y)) < GW + 4.5 for x, y in corners):
         return False
     lo, hi = ground_under(cx, cy, 0.0, -w / 2, -d / 2, w / 2, d / 2)
-    if hi - lo > 1.4 or lo < ZTOP * 0.85:
+    if hi - lo > 3.0 or lo < ZTOP * 0.6:
         return False
     rad = 0.5 * math.hypot(w, d)
     if any(math.hypot(cx - x, cy - y) < rad + r for x, y, r in RES):
@@ -342,7 +342,7 @@ for y in [-80.0 + 11.0 * j for j in range(16)]:
     while x < 90.0:
         w, d = hr.uniform(8.0, 12.0), hr.uniform(7.5, 9.5)
         cx, cy = x + w / 2, y + hr.uniform(-1.0, 1.0)
-        town = side(cx, cy) > 0.0 or (cx > -72.0 and -52.0 < cy < 6.0)
+        town = side(cx, cy) > 0.0 or (-78.0 < cy < 12.0)
         if town:
             try_house(cx, cy, w, d)
         x += w + hr.uniform(1.4, 3.0)
@@ -370,8 +370,8 @@ def open_ground(x, y):
     return min([(PL.reach * S - 0.01 - math.hypot(x, y)) / 0.02] + [(math.hypot(X - rx, Y - ry) - rr) * S / 0.02 for rx, ry, rr in near])
 
 
-for k, (cx, cy, r) in enumerate(((-70.0, 30.0, 14.0), (-38.0, 80.0, 11.0), (-82.0, -20.0, 9.0), (20.0, 92.0, 10.0), (80.0, 52.0, 9.0),
-                                 (88.0, -38.0, 8.0))):
+for k, (cx, cy, r) in enumerate(((-72.0, 30.0, 12.0), (-40.0, 74.0, 10.0), (12.0, 74.0, 9.0), (64.0, 50.0, 8.0),
+                                 (72.0, -40.0, 7.0))):
     wood(land, lambda x, y, cx=cx, cy=cy, r=r: min(1.0 - math.hypot(x - cx * S, y - cy * S) / (r * S), open_ground(x, y)), kind='broadleaf', size=0.08,
          density=3.0, cap=16, gaps=0.02, edge=0.02, seed=130 + k, colours=('#4a7634', '#55803a', '#5e8a3e'))
 grass_drifts(land, open_ground, size=0.03, cap=2600, seed=71, density=10.0, colours=('#57893a', '#629640', '#4d7d33'))

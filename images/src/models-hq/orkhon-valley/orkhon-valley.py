@@ -31,6 +31,7 @@ NSTUPA = 10                   # stupas along each side, the corners counted
 GATE_X, GATE_Y = 0.0, -4.0    # the gates: in the front wall (-y) at this x, in the left one (-x) at this y
 GW = 4.6                      # a gate's opening
 PH = 1.0                      # the temples' platforms
+RIM = (PLINTH_R - 0.01) / S   # the base's rim (m), where the ground meets the turf's top
 
 M['ezWhite'] = cavity(material('ezWhite', '#efeadf', 0.8, vary='#e5dfd1', vary_scale=12, bump=0.15, bump_scale=220), 0.02, 0.35)
 M['ezCoping'] = cavity(material('ezCoping', '#8d8a84', 0.8, vary='#807d77', vary_scale=20, bump=0.2, bump_scale=300), 0.02, 0.4)
@@ -82,7 +83,8 @@ def height(x, y):
         return Z0
     roll = 0.4 * math.sin(x / 17.0 + 1.0) * math.sin(y / 13.0 + 0.4) + 0.25 * math.sin(x / 7.3 - y / 9.1)
     edge = max(abs(x), abs(y)) - H
-    return Z0 + roll * min(1.0, max(0.0, (edge - 2.5) / 6.0))
+    rim = min(1.0, max(0.0, (RIM - math.hypot(x, y)) / 6.0))         # the roll dies away over the last 6 m, so the steppe meets the rim level
+    return Z0 + roll * min(1.0, max(0.0, (edge - 2.5) / 6.0)) * rim
 
 
 def pick(z, nz, x, y):

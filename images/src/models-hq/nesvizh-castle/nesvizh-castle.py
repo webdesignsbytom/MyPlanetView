@@ -33,9 +33,6 @@ M['nvBank'] = material('nvBank', '#5d8c38', 0.9, vary='#689742', vary_scale=8, b
 M['nvWater'] = material('nvWater', '#46707a', 0.05, vary='#4f7a82', vary_scale=6, coat=0.7, bump=0.03, bump_scale=40)
 M['nvCourt'] = cavity(rubble('nvCourt', '#b4ad9f', '#928b7e', 0.9, 0.9, S, vary='#a8a194', joint=0.05), 0.02, 0.6)
 M['nvGravel'] = material('nvGravel', '#cbc0a6', 0.95, vary='#bdb298', vary_scale=30, bump=0.4, bump_scale=400)
-M['nvSoil'] = material('nvSoil', '#5d4733', 0.95, vary='#6a523c', vary_scale=12, bump=0.4, bump_scale=120)
-M['nvSand'] = cavity(banded(material('nvSand', '#bfa375', 0.9, vary='#b39768', vary_scale=8, bump=0.5, bump_scale=70), 'Z', 0.314 / 0.006, strength=0.3), 0.03, 0.5)
-M['nvClay'] = banded(material('nvClay', '#9a8060', 0.92, vary='#8c7355', vary_scale=10, bump=0.4, bump_scale=90), 'Z', 0.314 / 0.005, strength=0.25)
 
 Z0 = 1.0                                          # the island's top
 ISLAND = (0.0, -1.5, 33.0, 28.5)                  # its middle and half sizes
@@ -49,6 +46,17 @@ def island_d(X, Y):
     return math.hypot(max(qx, 0.0), max(qy, 0.0)) + min(max(qx, qy), 0.0)
 
 
+MOAT_W, MOAT_RC, BANK_W = 9.0, 22.0, 2.0          # the moat's width, its outer corners' radius, the outer bank
+
+
+def moat_d(X, Y):
+    """How far outside the moat's outer edge a point is (metres; negative inside it): the island grown by the
+    moat's width, its corners rounded wide so the water and its bank come down well inside the rim."""
+    cx, cy, hx, hy = ISLAND
+    qx, qy = abs(X - cx) - (hx + MOAT_W - MOAT_RC), abs(Y - cy) - (hy + MOAT_W - MOAT_RC)
+    return math.hypot(max(qx, 0.0), max(qy, 0.0)) + min(max(qx, qy), 0.0) - MOAT_RC
+
+
 # ------------------------------------------------------------------ the ground: the island, its banks, the moat and the park beyond
 def gh(X, Y):
     d = island_d(X, Y)
@@ -56,15 +64,16 @@ def gh(X, Y):
         return Z0
     if d < 0.0:
         return Z0 + (WATER - Z0) * (d + 3.0) / 3.0
-    if d < 9.0:
+    m = moat_d(X, Y)
+    if m < 0.0:
         return WATER
-    if d < 11.0:
-        return WATER * (11.0 - d) / 2.0
+    if m < BANK_W:
+        return WATER * (BANK_W - m) / BANK_W
     return 0.0
 
 
-NAMES = ['nvGrass', 'nvBank', 'nvWater', 'nvCourt', 'nvGravel', 'nvSoil', 'nvSand', 'nvClay']
-GRASS, BANK, WATER_M, COURT, GRAVEL, SOIL, SAND, CLAY = range(len(NAMES))
+NAMES = ['nvGrass', 'nvBank', 'nvWater', 'nvCourt', 'nvGravel']
+GRASS, BANK, WATER_M, COURT, GRAVEL = range(len(NAMES))
 
 
 def plan_of(x, y):
@@ -73,10 +82,10 @@ def plan_of(x, y):
 
 def pick(z, nz, x, y):
     X, Y = plan_of(x, y)
-    d = island_d(X, Y)
-    if 0.1 < d < 8.9:
+    d, m = island_d(X, Y), moat_d(X, Y)
+    if 0.1 < d and m < -0.1:
         return WATER_M
-    if -3.0 <= d <= 0.1 or 8.9 <= d < 11.0:
+    if -3.0 <= d <= 0.1 or -0.1 <= m < BANK_W:
         return BANK
     if d < 0.0:
         if abs(X) < 15.0 and abs(Y) < 9.0:
@@ -89,18 +98,7 @@ def pick(z, nz, x, y):
     return GRASS
 
 
-def side(z, x, y):
-    """The cut down the base's edge: the ground's cover, its soil, then glacial sands and clays."""
-    top = gh(*plan_of(x, y)) * S
-    if z > top - 0.008:
-        return pick(z, 1.0, x, y)
-    if z > top - 0.022:
-        return SOIL
-    u = z + 0.01 * math.sin(math.atan2(y, x) * 3.0 + 0.8)
-    return CLAY if math.sin(u * 90.0) + 0.5 * math.sin(u * 215.0 + 1.3) > 0.6 else SAND
-
-
-land = ground_tile(lambda x, y: gh(*plan_of(x, y)) * S, [M[n] for n in NAMES], pick, rings=360, segs=1000, side=side, side_rows=40)
+land = ground_tile(lambda x, y: gh(*plan_of(x, y)) * S, [M[n] for n in NAMES], pick, rings=360, segs=1000)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 

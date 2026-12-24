@@ -376,6 +376,25 @@ test.describe('The home page', () => {
     await expect(menu).toBeFocused();
   });
 
+  // 24 Dec 2026, the user's wish: the Kyoto stamp down "so it overlaps the image below it and the
+  // background map"
+  test('the hero’s Kyoto stamp lies across the map and the beach photo’s corner', async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await openHome(page);
+    const collage = page.locator('[data-home-collage]');
+    const [kyoto, map, beach] = await Promise.all([
+      collage.locator('[data-home-stamp="kyoto"]').boundingBox(),
+      collage.locator('[data-home-photo="world"]').boundingBox(),
+      collage.locator('[data-home-photo="764"]').boundingBox(),
+    ]);
+    const overlap = (a, b) => Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+    const area = kyoto.width * kyoto.height;
+    expect(overlap(kyoto, beach)).toBeGreaterThan(area * 0.15);
+    // and part of it on the map beside the photo
+    expect(kyoto.x).toBeLessThan(beach.x);
+    expect(overlap(kyoto, map)).toBeGreaterThan(area * 0.5);
+  });
+
   // 24 Dec 2026, the user's wish: the album's postmark "right and up a bit", off its buttons (only
   // the album's; the other rows keep theirs)
   test('the album’s postmark sits past its bigger picture’s top corner, on the screen', async ({ page }) => {

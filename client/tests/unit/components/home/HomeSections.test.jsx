@@ -81,17 +81,31 @@ describe('HomeSections', () => {
     }
     // Each row's postmark is a drawing, hidden from screen readers
     const marks = [...sections().querySelectorAll('[data-home-postmark]')];
-    expect(marks).toHaveLength(5);
+    expect(marks).toHaveLength(4);
     for (const mark of marks) expect(mark.closest('[aria-hidden="true"]')).not.toBeNull();
     // on the bigger print's outer top corner, mirrored on a flipped row; the album's further right
     // and up, off its buttons, and only the album's (24 Dec 2026, the user's wish)
     const placeOf = (row) => sections().querySelector(`[data-home-postmark="${row}"]`).closest('[aria-hidden="true"]').getAttribute('class');
     expect(placeOf('album')).toContain('right-[4%] -top-10 rotate-12');
-    for (const row of ['share', 'plan', 'moments', 'keepsakes']) {
+    // and the share row's further left and up (the same day, the user's wish)
+    expect(placeOf('share')).toContain('left-[4%] -top-10 -rotate-12');
+    for (const row of ['moments', 'keepsakes']) {
       expect(placeOf(row)).toMatch(/(right|left)-\[10%\] -top-6 -?rotate-12/);
     }
-    // The share row's postmark is green (the same day, the user's wish)
-    expect(sections().querySelector('[data-home-postmark="share"]').getAttribute('class')).toContain('postmark-green');
+    // The share row's postmark is yellow (the same day, the user's wish)
+    expect(sections().querySelector('[data-home-postmark="share"]').getAttribute('class')).toContain('postmark-yellow');
+    // and the city stamps and the second postmark the user placed, each on its own row
+    const cities = [...sections().querySelectorAll('[data-home-city-stamp]')];
+    expect(cities.map((city) => [city.closest('[data-home-shots]').dataset.homeShots, city.dataset.homeCityStamp])).toEqual([
+      ['share', 'NEW YORK'],
+      ['plan', 'MARRAKESH'],
+      ['plan', 'LA HABANA'],
+      ['keepsakes', 'ROME'],
+    ]);
+    for (const city of cities) expect(city.textContent).toContain(city.dataset.homeCityStamp);
+    const airMail = sections().querySelector('[data-home-extra-postmark="keepsakes-2"]');
+    expect(airMail.getAttribute('class')).toContain('postmark-orange');
+    expect(airMail.closest('[aria-hidden="true"]')).not.toBeNull();
     // and a country stamp where the pictures show a country (22 Dec 2026, the user's wish: "a
     // combination of these country stamps and the little stamps"): France on the album's, Kenya's
     // safari on the moments'

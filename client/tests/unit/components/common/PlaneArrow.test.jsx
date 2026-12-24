@@ -1,8 +1,11 @@
 import React from 'react';
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import PlaneArrow, { InlinePlaneArrow, PLANE_ARROW_PATH } from '@/components/common/PlaneArrow';
+
+const css = readFileSync(path.resolve(import.meta.dirname, '../../../../src/styles/wonders.css'), 'utf8');
 
 // 24 Dec 2026, the user's pick ("D2"): every arrow on the site is a jet with swept-back wings
 describe('PlaneArrow', () => {
@@ -57,7 +60,6 @@ describe('PlaneArrow', () => {
   });
 
   it('is the same shape as the scrapbook’s chalk list draws through a mask', () => {
-    const css = readFileSync(new URL('../../../../src/styles/wonders.css', import.meta.url), 'utf8');
     const rule = css.slice(css.indexOf(".scrap-page[data-paper='chalk'] .scrap-moments-list li::before"));
     expect(rule.slice(0, rule.indexOf('}'))).toContain(`d='${PLANE_ARROW_PATH}'`);
     expect(css).not.toMatch(/content: '→/);

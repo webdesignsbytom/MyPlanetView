@@ -115,7 +115,8 @@ def gh(X, Y):
     s = wall_s(X, Y)
     if s <= 2.0:
         return 0.0
-    return WALL_H * max(0.0, 1.0 - (s - 2.0) / 12.0) * max(0.0, min(1.0, (abs(X) - 12.5) / 6.0))
+    t = max(0.0, min(1.0, ((PLINTH_R - 0.01) / S - PL.r(X, Y)) / 8.0))   # the rampart comes down over the last 8 m, to the rim's level
+    return WALL_H * max(0.0, 1.0 - (s - 2.0) / 12.0) * max(0.0, min(1.0, (abs(X) - 12.5) / 6.0)) * t * t * (3 - 2 * t)
 
 
 NAMES = ['hwLawn', 'hwRampart', 'hwFlags', 'hwRoad', 'hwPath', 'hwSoil', 'hwRock', 'hwRock2', 'hwPlaza', 'hwKerb']
@@ -210,8 +211,8 @@ for i in range(len(W) - 1):
     if i == 2:
         continue                                                           # the gate's base stands there
     quad = [OUTER[i], OUTER[i + 1], INNER[i + 1], INNER[i]]
-    K.clipped('granite', quad, -0.3, WALL_H, margin=0.008)
-    K.clipped('plinth', offset_line(W, 2.5)[i:i + 2] + [OUTER[i + 1], OUTER[i]], -0.3, 1.2, margin=0.008)       # the plinth course
+    K.clipped('granite', quad, -0.3, WALL_H, margin=0.055)                # ended just inside the rim, the grass running round in front
+    K.clipped('plinth', offset_line(W, 2.5)[i:i + 2] + [OUTER[i + 1], OUTER[i]], -0.3, 1.2, margin=0.055)       # the plinth course
     parapet_line(OUTER[i], OUTER[i + 1], WALL_H, skip=lambda x, y: in_ongseong(x, y) or by_jeokdae(x, y) or abs(x) < 12.4)
 
 # ------------------------------------------------------------------ the jeokdae guard platforms either side

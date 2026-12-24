@@ -33,9 +33,6 @@ M['vnRoad'] = material('vnRoad', '#5d5f61', 0.9, vary='#55575a', vary_scale=30, 
 M['vnPave'] = ashlar('vnPave', '#b9b4aa', '#9c978e', '#b1aca2', 0.8, 0.8, S)
 M['vnGrass'] = material('vnGrass', '#6e9f46', 0.9, vary='#62923f', vary_scale=12, bump=0.3, bump_scale=200)
 M['vnWater'] = material('vnWater', '#4f7f8c', 0.1, vary='#5a8a97', vary_scale=4, coat=0.8, bump=0.06, bump_scale=40)
-M['vnSoil'] = material('vnSoil', '#6e5640', 0.95, vary='#7a6249', vary_scale=12, bump=0.4, bump_scale=120)
-M['vnSideSand'] = cavity(banded(material('vnSideSand', '#c2a67a', 0.9, vary='#b5996c', vary_scale=8, bump=0.5, bump_scale=70), 'Z', 0.314 / 0.006, strength=0.3), 0.03, 0.5)
-M['vnClay'] = banded(material('vnClay', '#a07c5a', 0.92, vary='#926f4f', vary_scale=10, bump=0.4, bump_scale=90), 'Z', 0.314 / 0.005, strength=0.25)
 
 FL = 4.0                                         # a storey
 FY0, FY1 = 8.0, 28.0                             # the factory's front and back
@@ -54,12 +51,18 @@ def plan_of(x, y):
 
 
 # ------------------------------------------------------------------ the ground: the yard's road and paving, the grass by the quay, the canal
+RIM_D0, RIM_D1, RIM_WZ = 4.6, 0.3, -0.15           # the canal rises to the rim over this band (metres in from the edge) to just under G
+
+
 def gh(X, Y):
-    return WZ * smooth(QY, QY - 0.4, Y)
+    """The yard at G; the canal at WZ below the quay, rising in the last band to meet the base's edge at the wood's height."""
+    d = PL.reach - PL.r(X, Y)
+    level = WZ + (RIM_WZ - WZ) * smooth(RIM_D0, RIM_D1, d)
+    return level * smooth(QY, QY - 0.4, Y)
 
 
-NAMES = ['vnPave', 'vnRoad', 'vnGrass', 'vnWater', 'vnSoil', 'vnSideSand', 'vnClay']
-PAVE, ROAD, GRASS, WATER, SOIL, SIDESAND, CLAY = range(len(NAMES))
+NAMES = ['vnPave', 'vnRoad', 'vnGrass', 'vnWater']
+PAVE, ROAD, GRASS, WATER = range(len(NAMES))
 
 
 def pick(z, nz, x, y):
@@ -73,18 +76,7 @@ def pick(z, nz, x, y):
     return PAVE
 
 
-def side(z, x, y):
-    """The cut down the base's edge: the ground's cover, its soil, then sands and clays."""
-    top = gh(*plan_of(x, y)) * S
-    if z > top - 0.008:
-        return pick(z, 1.0, x, y)
-    if z > top - 0.022:
-        return SOIL
-    u = z + 0.01 * math.sin(math.atan2(y, x) * 3.0 + 0.8)
-    return CLAY if math.sin(u * 90.0) + 0.5 * math.sin(u * 215.0 + 1.3) > 0.6 else SIDESAND
-
-
-land = ground_tile(lambda x, y: gh(*plan_of(x, y)) * S, [M[n] for n in NAMES], pick, rings=320, segs=960, side=side, side_rows=40)
+land = ground_tile(lambda x, y: gh(*plan_of(x, y)) * S, [M[n] for n in NAMES], pick, rings=320, segs=960)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 
@@ -198,8 +190,10 @@ for x, za, zb in ((-20.0, 21.0, 8.4), (-2.0, 17.0, 8.4), (16.0, 12.0, 8.4)):
     bridge(x, za, zb)
 
 # ------------------------------------------------------------------ the quay on the Schie, a barge, trees, lamps and people
-K.clipped('quay', [(-60.0, QY - 0.5), (60.0, QY - 0.5), (60.0, QY + 0.1), (-60.0, QY + 0.1)], WZ - 0.6, 0.12)
-K.clipped('quay', [(-60.0, QY - 0.55), (60.0, QY - 0.55), (60.0, QY + 0.25), (-60.0, QY + 0.25)], 0.08, 0.3)
+QEND = math.sqrt((PL.reach - 2.5) ** 2 - (QY - 0.55 - PL.oy) ** 2)  # the quay wall stops 2.5 m inside the rim, where the canal has risen
+QX0, QX1 = PL.ox - QEND, PL.ox + QEND
+K.clipped('quay', [(QX0, QY - 0.5), (QX1, QY - 0.5), (QX1, QY + 0.1), (QX0, QY + 0.1)], WZ - 0.6, 0.12)
+K.clipped('quay', [(QX0, QY - 0.55), (QX1, QY - 0.55), (QX1, QY + 0.25), (QX0, QY + 0.25)], 0.08, 0.3)
 for x in (-30.0, -18.0, -6.0, 6.0, 18.0, 30.0):
     if PL.r(x, QY + 0.6) < PL.reach - 1.0:
         cylinder(f'bollard{x:+.0f}', M['vnIron'], 0.25 * S, 0.7 * S, PL.p(x, QY + 0.6, 0.0), segs=12)

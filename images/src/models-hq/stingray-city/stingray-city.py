@@ -20,7 +20,9 @@ rng = random.Random(1986)
 PL = Plan(0.07, origin=(0.0, 0.0))
 S = PL.S
 ZW = 0.0                                                               # the water's level: the turf's top, so the sea meets the rim at the wood's height
-R_EDGE = 1.49                                                          # the water's surface out to the turf's edge ring (units)
+ZW_V = 3.2                                                             # the water's level the bottom was drawn under
+KNEE, SQZ = 0.95, (1.13 - 0.95) / (3.4 - 0.95)                         # below the bar's edge the bottom is brought up, to stay above the wood
+R_EDGE = 1.49                                                          # the water's level surface out to here (units), then its rounded edge
 
 
 def smooth(t):
@@ -45,14 +47,12 @@ def seabed(name, stops, deepest):
     n, l = mat.node_tree.nodes, mat.node_tree.links
     coord = [x for x in n if x.bl_idname == 'ShaderNodeTexCoord'][0]
     bsdf = n['Principled BSDF']
-    sep = n.new('ShaderNodeSeparateXYZ')
-    l.new(coord.outputs['Object'], sep.inputs['Vector'])
+    att = n.new('ShaderNodeAttribute')                                 # the depth as drawn, kept on the bottom's points: out in the deep
+    att.attribute_name = 'vdepth'                                      # the bottom itself lies nearer the surface, to stay above the wood
     span = n.new('ShaderNodeMapRange')
-    span.inputs['From Min'].default_value = G + (ZW - deepest) * S
-    span.inputs['From Max'].default_value = G + ZW * S
-    span.inputs['To Min'].default_value = 1.0
-    span.inputs['To Max'].default_value = 0.0
-    l.new(sep.outputs['Z'], span.inputs['Value'])
+    span.inputs['From Min'].default_value = 0.0
+    span.inputs['From Max'].default_value = deepest
+    l.new(att.outputs['Fac'], span.inputs['Value'])
     ramp = n.new('ShaderNodeValToRGB')
     els = ramp.color_ramp.elements
     els[0].position, els[0].color = 0.0, lin(stops[0][1])
@@ -162,10 +162,10 @@ def clear_water(name, tint, haze, opacity):
     return mat
 
 
-M['srBed'] = seabed('srBed', [(0.0, '#eef2df'), (0.6, '#d9f1e2'), (0.95, '#bfeadf'), (1.0, '#8fdcd4'), (1.04, '#4fc1cb'), (1.08, '#2ea1c4'),
-                              (1.13, '#1f80b3')], 1.13)
+M['srBed'] = seabed('srBed', [(0.0, '#eef2df'), (0.6, '#d9f1e2'), (0.95, '#bfeadf'), (1.4, '#8fdcd4'), (2.0, '#4fc1cb'), (2.7, '#2ea1c4'),
+                              (3.4, '#1f80b3')], 3.4)
 M['srWater'] = clear_water('srWater', '#e8fbf6', '#47c4c6', 0.08)
-M['srWaterSide'] = material('srWaterSide', '#2f95bf', 0.9, vary='#2b8ab3', vary_scale=0.5 / S)   # the sea over the rim and down the side: matte
+M['srWaterSide'] = material('srWaterSide', '#2a86b6', 0.9, vary='#287fae', vary_scale=0.5 / S)   # the sea over the rim and down the side: matte
 M['srRayTop'] = material('srRayTop', '#5f5849', 0.55, vary='#524b3e', vary_scale=1.0 / (0.25 * S), bump=0.2, bump_scale=1.0 / (0.05 * S), coat=0.3)
 M['srRayBelly'] = material('srRayBelly', '#e9e6dc', 0.5)
 M['srEye'] = material('srEye', '#24211c', 0.3, coat=0.5)
@@ -202,15 +202,28 @@ def depth_out(x, y):
     return smooth((bar_q(x, y) - 0.92) / 0.75)
 
 
-def bed(x, y):
-    """The bottom's height: the bar waist-deep, a little shallower in its middle, its slopes in sand
-    waves, the deep floor undulating; rippled all over by the current."""
+def bed_v(x, y):
+    """The bottom's height as drawn, under ZW_V: the bar waist-deep, a little shallower in its middle, its
+    slopes in sand waves, the deep floor undulating; rippled all over by the current."""
     f = depth_out(x, y)
-    crest = ZW - 0.95 + 0.17 * (1.0 - smooth(bar_q(x, y) / 0.9))
-    deep = ZW - 1.08 + 0.04 * nz(x * 0.09, y * 0.09, 2.0) + 0.015 * nz(x * 0.3, y * 0.3, 2.5)   # kept above the wood: the turf is 1.2 m deep here
+    crest = ZW_V - 0.95 + 0.17 * (1.0 - smooth(bar_q(x, y) / 0.9))
+    deep = 0.3 + 0.3 * nz(x * 0.09, y * 0.09, 2.0) + 0.12 * nz(x * 0.3, y * 0.3, 2.5)
     rip = 0.045 * math.sin(2 * math.pi * (x + 0.9 * nz(x * 0.25, y * 0.25, 3.0)) / 0.95)
-    dunes = 0.04 * math.sin(2 * math.pi * (0.9 * x + 0.35 * y + 2.5 * nz(x * 0.06, y * 0.06, 4.0)) / 3.6)
-    return lerp(crest, deep, f) + rip * (1.0 - 0.8 * f) + dunes * 4.0 * f * (1.0 - f)
+    dunes = 0.16 * math.sin(2 * math.pi * (0.9 * x + 0.35 * y + 2.5 * nz(x * 0.06, y * 0.06, 4.0)) / 3.6)
+    return lerp(crest, deep, f) + rip * (1.0 - 0.4 * f) + dunes * 4.0 * f * (1.0 - f)
+
+
+def vdepth(x, y):
+    """The water's depth as drawn: what the bottom's colour, the corals, rays and waders go by."""
+    return ZW_V - bed_v(x, y)
+
+
+def bed(x, y):
+    """The bottom's height under the water: as drawn on the bar, and out past its edge brought up nearer
+    the surface (the deep floor 1.1 m down), so it stays above the wood under the turf."""
+    d = vdepth(x, y)
+    w = smooth((d - KNEE + 0.1) / 0.2)
+    return ZW - ((1.0 - w) * d + w * (KNEE + (d - KNEE) * SQZ))
 
 
 def surf(x, y):
@@ -219,11 +232,12 @@ def surf(x, y):
     return ZW + calm * (0.045 * math.sin(0.95 * x + 0.35 * y + 0.3) + 0.03 * math.sin(-0.4 * x + 1.3 * y + 1.7) + 0.025 * nz(x * 0.45, y * 0.45, 8.0))
 
 
-ground_tile(lambda x, y: bed(x / S, y / S) * S, [M['srBed'], M['srWaterSide']], lambda z, n, x, y: 0, rings=380, segs=1200, side_as={0: 1})
+BOTTOM = ground_tile(lambda x, y: bed(x / S, y / S) * S, [M['srBed'], M['srWaterSide']], lambda z, n, x, y: 0, rings=380, segs=1200, side_as={0: 1})
+BOTTOM.data.attributes.new('vdepth', 'FLOAT', 'POINT').data.foreach_set('value', [vdepth(v.co.x / S, v.co.y / S) for v in BOTTOM.data.vertices])
 K = Kit(PL)
 
 
-# ------------------------------------------------------------------ the water: the rippled surface, and its rounded edge and side, matte, as the turf's
+# ------------------------------------------------------------------ the water: the rippled surface, its rounded edge and side matte, as the turf's
 def water():
     NR, NS = 110, 640
     Rm = R_EDGE / S
@@ -240,11 +254,12 @@ def water():
         for k in range(NS):
             bm.faces.new((a[k], b[k], b[(k + 1) % NS], a[(k + 1) % NS]))
     edge = rings[-1]
+    RS = PLINTH_R * 0.9968                                             # the water's side, just inside the turf's (over its rounded edge, under the water)
     lip = []
-    for r, dz in ((PLINTH_R - 0.003, -0.004), (PLINTH_R, -0.011)):      # the turf's rounded edge, then straight down its side to meet the ground's
+    for r, dz in ((RS - 0.002, -0.003), (RS, -0.008)):                 # a rounded edge as the turf's, then straight down to the ground's edge
         lip.append([bm.verts.new((r * math.cos(2 * math.pi * k / NS), r * math.sin(2 * math.pi * k / NS), G + ZW * S + dz)) for k in range(NS)])
-    lip.append([bm.verts.new((PLINTH_R * math.cos(2 * math.pi * k / NS), PLINTH_R * math.sin(2 * math.pi * k / NS),
-                              G + bed(Rm * math.cos(2 * math.pi * k / NS), Rm * math.sin(2 * math.pi * k / NS)) * S - 0.011)) for k in range(NS)])
+    lip.append([bm.verts.new((RS * math.cos(2 * math.pi * k / NS), RS * math.sin(2 * math.pi * k / NS),
+                              G + bed(Rm * math.cos(2 * math.pi * k / NS), Rm * math.sin(2 * math.pi * k / NS)) * S - 0.004)) for k in range(NS)])
     for a, c in zip([edge] + lip, lip):
         for k in range(NS):
             f = bm.faces.new((a[k], c[k], c[(k + 1) % NS], a[(k + 1) % NS]))
@@ -264,12 +279,12 @@ for _ in range(4000):
     if len(CORALS) >= 10:
         break
     x, y = rng.uniform(-21.0, 21.0), rng.uniform(-21.0, 21.0)
-    r = rng.uniform(0.55, 1.05)
-    if PL.r(x, y) + 1.3 * r > PL.reach - 0.3 or ZW - bed(x, y) < 1.02 or any(math.hypot(x - cx, y - cy) < r + cr + 2.5 for cx, cy, cr in CORALS):
+    r = rng.uniform(0.6, 1.3)
+    if PL.r(x, y) + 1.3 * r > PL.reach - 0.3 or vdepth(x, y) < 2.2 or any(math.hypot(x - cx, y - cy) < r + cr + 2.5 for cx, cy, cr in CORALS):
         continue
     CORALS.append((x, y, r))
     z0 = bed(x, y)
-    BRAIN.append((PL.p(x, y, z0 + 0.15 * r), r * S, 0.62))
+    BRAIN.append((PL.p(x, y, z0 + 0.1 * r), r * S, 0.45))             # low, under the shallower deep water
     for _ in range(rng.randint(2, 4)):
         a = rng.uniform(0.0, 2 * math.pi)
         d = r * rng.uniform(0.5, 0.9)
@@ -279,19 +294,19 @@ for _ in range(4000):
         fx, fy = x + 1.1 * r * math.cos(a), y + 1.1 * r * math.sin(a)
         for k in range(rng.randint(6, 10)):
             ox, oy = fx + rng.uniform(-0.35, 0.35), fy + rng.uniform(-0.35, 0.35)
-            h = rng.uniform(0.3, 0.6)
+            h = rng.uniform(0.35, 0.75)
             tube(f'finger{len(CORALS)}_{k}', M['srFinger'], [PL.p(ox, oy, bed(ox, oy) - 0.05), PL.p(ox + rng.uniform(-0.08, 0.08), oy + rng.uniform(-0.08, 0.08), bed(ox, oy) + h)],
                  0.055 * S).data.use_fill_caps = True
     if rng.random() < 0.5:                                             # a sea fan, flat across the current
         a = rng.uniform(-0.4, 0.4)
         fx, fy = x - 1.0 * r * math.sin(a), y + 1.0 * r * math.cos(a)
-        FANS.append((fx, fy, a, rng.uniform(0.5, 0.75)))
+        FANS.append((fx, fy, a, rng.uniform(0.6, 0.95)))
 blob_cloud('brainCoral', M['srBrain'], BRAIN, subdivisions=3)
 for k, (fx, fy, a, h) in enumerate(FANS):
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0)
-    bmesh.ops.transform(bm, matrix=Matrix.Translation(PL.p(fx, fy, bed(fx, fy) + 0.45 * h)) @ Matrix.Rotation(a, 4, 'Z')
-                        @ Matrix.Diagonal((0.5 * h * S, 0.04 * S, 0.5 * h * S, 1.0)), verts=bm.verts)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(PL.p(fx, fy, bed(fx, fy) + 0.32 * h)) @ Matrix.Rotation(a, 4, 'Z')
+                        @ Matrix.Diagonal((0.5 * h * S, 0.04 * S, 0.35 * h * S, 1.0)), verts=bm.verts)
     finish(f'seaFan{k}', bm, M['srFan'], smooth_all=True)
 
 
@@ -500,7 +515,7 @@ for _ in range(5000):
         break
     gx, gy = rng.choice(((-5.2, 1.3), (1.3, 2.1), (-1.3, -3.4), (4.7, -1.3)))
     x, y = gx + rng.uniform(-2.3, 2.3), gy + rng.uniform(-2.0, 2.0)
-    if not 0.82 < ZW - bed(x, y) < 1.05 or any(math.hypot(x - wx, y - wy) < 1.1 for wx, wy in WADERS):
+    if not 0.82 < vdepth(x, y) < 1.05 or any(math.hypot(x - wx, y - wy) < 1.1 for wx, wy in WADERS):
         continue
     WADERS.append((x, y))
 SPOTS = [(x, y, bed(x, y)) for x, y in WADERS]
@@ -591,7 +606,7 @@ for _ in range(3000):                                                  # and a f
     if len(RAYS) >= 16:
         break
     x, y = rng.uniform(-17.0, 17.0), rng.uniform(-12.0, 12.0)
-    if not 1.0 < ZW - bed(x, y) < 2.4 or PL.r(x, y) > PL.reach - 3.0 or any(math.hypot(x - rx, y - ry) < 3.0 for rx, ry, _ in RAYS):
+    if not 1.0 < vdepth(x, y) < 2.4 or PL.r(x, y) > PL.reach - 3.0 or any(math.hypot(x - rx, y - ry) < 3.0 for rx, ry, _ in RAYS):
         continue
     span = rng.uniform(1.25, 1.6)
     RAYS.append((x, y, span))

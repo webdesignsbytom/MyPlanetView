@@ -13,7 +13,7 @@ from hq import *
 from parts import *
 from scenery import wood
 
-setup()
+setup(base=False)
 rng = random.Random(3111)
 PL = Plan(1.494 / 34.0)
 S = PL.S
@@ -73,7 +73,17 @@ M['scLamp'] = material('scLamp', '#f3ecd2', 0.4)
 Q = 14.0                                                              # the square's half-side
 R0 = Q + 6.0                                                          # the fronts across the streets
 R1 = R0 + 9.0                                                         # the houses' backs
-slab('streets', M['scStreet'], [PL.xy(*p) for p in rect(-60.0, R0 + 0.5, -60.0, R0 + 0.5)], G - 0.004, G + 0.025 * S, margin=0.03, ground=False)
+
+
+def on_street(x, y):
+    a, b = plan(x / S, y / S)
+    return a < R0 + 0.5 and b < R0 + 0.5
+
+
+# the ground one piece with its base: the streets the ground's own top, running on over the rim in their
+# own grey, the grass behind the houses wrapping the edge in green
+ground_tile(lambda x, y: 0.025 * S if on_street(x, y) else 0.0, [M['grass'], M['scStreet']],
+            lambda z, nzv, x, y: 1 if on_street(x, y) else 0, rings=400, segs=1400)
 slab('square', M['scPave'], [PL.xy(*p) for p in rect(-Q, Q, -Q, Q)], G - 0.003, G + 0.15 * S, margin=0.03, ground=False)
 K.band('trim', rect(-Q, Q, -Q, Q), 0.0, 0.3, 0.25)
 BI, BO = 1.6, Q - 2.0                                                 # a bed's inner and outer edges

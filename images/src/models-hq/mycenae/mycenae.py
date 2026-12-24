@@ -35,6 +35,8 @@ OUT_PATH = ((0.0, -19.0), (-4.5, -23.0))
 CYPRESSES = [(-19.5, -6.0, 10.5), (-18.2, -8.4, 8.5), (18.5, -8.0, 10.0), (19.8, -5.6, 8.0), (17.2, -10.6, 8.5)]
 ROCKS = [(-10.0, -19.0, 4), (15.5, -13.0, 4), (-8.5, 4.0, 4), (2.5, 16.5, 4), (9.5, 12.5, 3)]
 OLIVES = [(-13.0, -13.5, 4.5), (-21.0, 2.0, 3.0), (20.0, 6.0, 3.0), (-6.0, 20.5, 3.5), (5.0, 19.0, 3.0)]
+SCRUB = [(-22.0, -1.5, 1.6), (22.5, 0.5, 1.5), (3.5, -22.3, 1.3)]                   # low scrub on the front and flanks
+STONES = [(-12.5, -7.5), (9.5, -20.4), (-6.0, -21.5), (19.0, -12.5), (-17.0, -13.5)]   # fallen blocks, two or three each
 
 
 def to_tile(u, v):
@@ -117,6 +119,8 @@ class Site:
             return False
         if any(math.hypot(u - cu, v - cv) < 2.0 + m for cu, cv, _ in CYPRESSES):
             return False
+        if any(math.hypot(u - su, v - sv) < 2.0 + m for su, sv in STONES):
+            return False
         return all(math.hypot(u - cu, v - cv) > 3.6 + m for cu, cv, _ in ROCKS)
 
     def dress(self):
@@ -142,7 +146,6 @@ def gz(x, y):
 
 
 # ------------------------------------------------------------------ materials
-CONG = ashlar('myCong', '#bcac8f', '#857862', '#c6b79b', 1.9, 0.95, S)
 MONO = cavity(material('myMono', '#c4b496', 0.85, vary='#b4a487', vary_scale=1.0 / (0.6 * S), bump=0.35, bump_scale=1.0 / (0.07 * S)), 0.03, 0.6)
 SLABR = cavity(material('mySlabR', '#9f9a90', 0.85, vary='#959086', vary_scale=1.0 / (0.5 * S), bump=0.3, bump_scale=1.0 / (0.06 * S)), 0.03, 0.55)
 RELIEF = cavity(material('myRelief', '#c8c3b8', 0.8, vary='#bcb7ac', vary_scale=1.0 / (0.4 * S), bump=0.25, bump_scale=1.0 / (0.05 * S)), 0.03, 0.5)
@@ -159,14 +162,20 @@ ASH1 = stone('myAsh1', '#bcac8f', '#b1a185', bump=0.4)
 ASH2 = stone('myAsh2', '#b0a084', '#a59579', bump=0.4)
 ASH3 = stone('myAsh3', '#c6b79a', '#baab8f', bump=0.4)
 JOINT = stone('myJoint', '#6e6556', '#645b4d')
+TURF = stone('myTurf', '#9e9b5f', '#a9a566', rough=0.95, bump=0.5)
 CORE = stone('myCore', '#7b746a', '#6f695f')
 FOOT = stone('myFoot', '#9d9486', '#90887b')
 GSLAB = stone('myGSlab', '#d3cbb7', '#c6bea9')
 ROCK = scenery_rock('myRock', '#aea697', '#9a9284', scale=0.06, bump=0.6)
-CYPRESS = material('myCypress', '#2f4c2c', 0.85, vary='#29432a', vary_scale=1.0 / (0.5 * S), bump=0.5, bump_scale=1.0 / (0.1 * S))
+CYP1 = material('myCyp1', '#35542f', 0.9, vary='#2d4a29', vary_scale=1.0 / (0.3 * S), bump=0.8, bump_scale=1.0 / (0.07 * S))
+CYP2 = material('myCyp2', '#2c4728', 0.9, vary='#264023', vary_scale=1.0 / (0.3 * S), bump=0.8, bump_scale=1.0 / (0.07 * S))
+CYPCORE = material('myCypCore', '#1f321d', 0.95)
+SCR1 = material('myScr1', '#5f6b3e', 0.9, vary='#56623a', vary_scale=1.0 / (0.3 * S), bump=0.7, bump_scale=1.0 / (0.07 * S))
+SCR2 = material('myScr2', '#6b7745', 0.9, vary='#626e40', vary_scale=1.0 / (0.3 * S), bump=0.7, bump_scale=1.0 / (0.07 * S))
+SCR3 = material('myScr3', '#55613a', 0.9, vary='#4d5835', vary_scale=1.0 / (0.3 * S), bump=0.7, bump_scale=1.0 / (0.07 * S))
 SHADE = material('myShade', '#2b2724', 0.95)
-MATS = {'ash1': ASH1, 'ash2': ASH2, 'ash3': ASH3, 'joint': JOINT, 'cong': CONG, 'mono': MONO, 'slabr': SLABR, 'relief': RELIEF, 'cyc1': CYC1, 'cyc2': CYC2, 'cyc3': CYC3, 'core': CORE,
-        'foot': FOOT, 'gslab': GSLAB, 'rock': ROCK, 'shade': SHADE}
+MATS = {'ash1': ASH1, 'ash2': ASH2, 'ash3': ASH3, 'joint': JOINT, 'turf': TURF, 'mono': MONO, 'slabr': SLABR, 'relief': RELIEF, 'cyc1': CYC1, 'cyc2': CYC2, 'cyc3': CYC3, 'core': CORE,
+        'foot': FOOT, 'gslab': GSLAB, 'rock': ROCK, 'shade': SHADE, 'cyp1': CYP1, 'cyp2': CYP2, 'scr1': SCR1, 'scr2': SCR2, 'scr3': SCR3}
 
 
 def lathe_m(name, mat, prof, cx, cy, z0, segs=8, rot=22.5):
@@ -186,8 +195,9 @@ def place(build, u, v, z=0.0, sc=1.0):
 
 
 # ------------------------------------------------------------------ the Lion Gate and its court
-LION = [(-1.62, 0.02), (-1.12, 0.02), (-1.02, 0.42), (-0.86, 0.66), (-0.58, 0.86), (-0.52, 0.95), (-0.40, 0.66), (-0.30, 0.66),
-        (-0.34, 1.25), (-0.36, 1.95), (-0.58, 2.02), (-0.78, 1.70), (-1.02, 1.20), (-1.22, 0.86), (-1.42, 0.55)]
+LION = [(-1.60, 0.0), (-1.42, 0.0), (-1.36, 0.40), (-1.26, 0.40), (-1.22, 0.0), (-1.05, 0.0), (-1.00, 0.50), (-0.80, 0.84),
+        (-0.62, 0.92), (-0.50, 0.66), (-0.34, 0.66), (-0.40, 1.02), (-0.38, 1.46), (-0.30, 1.80), (-0.28, 2.08), (-0.38, 2.30),
+        (-0.50, 2.26), (-0.58, 2.04), (-0.72, 1.76), (-0.90, 1.40), (-1.10, 1.04), (-1.25, 0.80), (-1.42, 0.46)]   # the left lion: hind legs, belly, forelegs on the altar, chest, head, back
 ALTAR = [(-0.36, 0.0), (0.36, 0.0), (0.36, 0.56), (0.4, 0.56), (0.4, 0.66), (-0.4, 0.66), (-0.4, 0.56), (-0.36, 0.56)]
 COLUMN = [(-0.12, 0.66), (0.12, 0.66), (0.17, 2.5), (0.26, 2.66), (0.25, 2.8), (-0.25, 2.8), (-0.26, 2.66), (-0.17, 2.5)]
 GS = 1.5
@@ -206,7 +216,9 @@ def coursed(K, x0, x1, y0, y1, h_front, h_gate, seed):
     y = y0 + 0.3
     while y < y1 - 0.3:
         w = min(2.0, y1 - 0.3 - y)
-        K.box('joint', x0 + 0.3, y, x1 - 0.3, y + w, zb, min(top(x, yy) for x in (x0, x1) for yy in (y, y + w)) - 0.5)
+        zc = min(top(x, yy) for x in (x0, x1) for yy in (y, y + w)) - 0.5
+        K.box('joint', x0 + 0.3, y, x1 - 0.3, y + w, zb, zc)
+        K.box('turf', x0 + 0.7, y, x1 - 0.7, y + w, zc, zc + 0.14)                    # the grass grown over its top
         y += w
     courses, z = [], zb
     while z < max(top(x, y) for x in (x0, x1) for y in (y0, y1)) + 1.0:
@@ -247,18 +259,47 @@ def court():
 def gate():
     K = Kit(PK)
     zl = min(gz(x, y) for x in (-6.0, 0.0, 6.0) for y in (0.0, 3.0)) - 1.5
-    H, ZL, ZA, TOP = 4.65, 6.15, 11.05, 11.5                             # the opening's top, the lintel's top, the triangle's apex, the wall's top
+    H, ZL, ZA, TOP = 4.65, 6.15, 11.05, 11.95                            # the opening's top, the lintel's top, the triangle's apex, the wall's top
     K.prism_y('mono', 0.0, 3.0, [(-5.3, zl), (-2.33, zl), (-2.1, H), (-5.3, H)])      # the two monolith jambs, leaning in
     K.prism_y('mono', 0.0, 3.0, [(2.33, zl), (5.3, zl), (5.3, H), (2.1, H)])
     K.box('mono', -3.4, -0.12, 3.4, 3.0, H, ZL)                          # the lintel
     K.box('mono', -2.6, 0.0, 2.6, 3.0, -0.4, 0.06)                       # the threshold
-    K.box('cong', -5.3, 0.0, -3.4, 3.0, H, ZL)
-    K.box('cong', 3.4, 0.0, 5.3, 3.0, H, ZL)
-    K.box('cong', -6.0, 0.0, -5.3, 3.0, zl, TOP)
-    K.box('cong', 5.3, 0.0, 6.0, 3.0, zl, TOP)
-    K.prism_y('cong', 0.0, 3.0, [(-5.3, ZL), (-2.7, ZL), (-0.05, ZA), (-0.05, TOP), (-5.3, TOP)])
-    K.prism_y('cong', 0.0, 3.0, [(0.05, ZA), (2.7, ZL), (5.3, ZL), (5.3, TOP), (0.05, TOP)])
-    K.box('cong', -0.05, 0.0, 0.05, 3.0, ZA, TOP)
+    K.box('joint', -5.3, 0.3, -3.4, 3.0, H, ZL)                          # the wall's dark core, its joints
+    K.box('joint', 3.4, 0.3, 5.3, 3.0, H, ZL)
+    K.box('joint', -6.0, 0.3, -5.3, 3.0, zl, TOP - 0.5)
+    K.box('joint', 5.3, 0.3, 6.0, 3.0, zl, TOP - 0.5)
+    K.prism_y('joint', 0.3, 3.0, [(-5.3, ZL), (-2.7, ZL), (-0.05, ZA), (-0.05, TOP - 0.5), (-5.3, TOP - 0.5)])
+    K.prism_y('joint', 0.3, 3.0, [(0.05, ZA), (2.7, ZL), (5.3, ZL), (5.3, TOP - 0.5), (0.05, TOP - 0.5)])
+    K.box('joint', -0.05, 0.3, 0.05, 3.0, ZA, TOP - 0.5)
+    # its face over the lintel in real blocks, coursed, their inner ends following the relieving triangle's sides
+    rng = random.Random(9)
+
+    def e(z):
+        return 0.0 if z >= ZA - 1e-6 else 2.7 * (1.0 - (z - ZL) / (ZA - ZL))
+
+    K.box('ash2', -6.0, -0.05, -3.435, 0.6, H + 0.03, ZL - 0.03)
+    K.box('ash1', 3.435, -0.05, 6.0, 0.6, H + 0.03, ZL - 0.03)
+    n = 5
+    courses = [(ZL + (ZA - ZL) * k / n, ZL + (ZA - ZL) * (k + 1) / n) for k in range(n)] + [(ZA, TOP)]
+    for za, zz in courses:
+        ea, ez = e(za), e(zz)
+        x = -6.0 - rng.uniform(0.0, 1.0)
+        while x < 6.0:
+            bl = rng.uniform(1.2, 2.2)
+            b0, b1 = max(x, -6.0) + 0.035, min(x + bl, 6.0) - 0.035
+            x += bl
+            if b1 - b0 < 0.3 or (za >= ZA and rng.random() < 0.3):
+                continue                                                 # the broken top
+            role = rng.choice(('ash1', 'ash1', 'ash2', 'ash3'))
+            y0 = -0.05 - rng.uniform(-0.04, 0.05)
+            z0, z1 = za + 0.03, zz - 0.03
+            if b1 <= -ea or b0 >= ea:
+                K.box(role, b0, y0, b1, 0.6, z0, z1)
+                continue
+            if b0 < -ea:
+                K.prism_y(role, y0, 0.6, [(b0, z0), (-ea, z0), (-ez, z1), (b0, z1)])
+            if b1 > ea:
+                K.prism_y(role, y0, 0.6, [(ea, z0), (b1, z0), (b1, z1), (ez, z1)])
     K.box('shade', -2.4, 2.7, 2.4, 3.0, 0.0, H)                           # the dark of the passage beyond
     # the relief slab in the triangle, the lions and the column on its altars standing out from it
     K.prism_y('slabr', 0.35, 1.4, [(-2.62, ZL), (2.62, ZL), (0.0, ZA - 0.05)])
@@ -366,9 +407,9 @@ def palace():
     walls = [((-6.0, -3.5), (6.0, -3.5)), ((6.0, -3.5), (6.0, 3.5)), ((6.0, 3.5), (-6.0, 3.5)), ((-6.0, 3.5), (-6.0, -3.5)),
              ((-1.5, -3.5), (-1.5, 3.5)), ((-6.0, 0.5), (-1.5, 0.5)), ((-1.5, -1.6), (1.4, -1.6)), ((3.2, -1.6), (6.0, -1.6)),
              ((-1.5, -3.5), (-1.5, -5.8)), ((6.0, -3.5), (6.0, -5.8)), ((-4.0, 0.5), (-4.0, 3.5))]
-    for (ax, ay), (bx, by) in walls:
-        L = math.hypot(bx - ax, by - ay)
-        K.turned_box('foot', cx + (ax + bx) / 2, cy + (ay + by) / 2, L + 0.7, 0.7, z - 1.0, z + 1.1, math.atan2(by - ay, bx - ax))
+    for k, ((ax, ay), (bx, by)) in enumerate(walls):
+        L = math.hypot(bx - ax, by - ay) + (0.7 if k in (0, 2) else -0.7)        # only the outer long walls run past the corners: no faces lie on faces
+        K.turned_box('foot', cx + (ax + bx) / 2, cy + (ay + by) / 2, L, 0.7, z - 1.0, z + (1.1 if k < 4 else 0.85), math.atan2(by - ay, bx - ax))
     hx, hy = cx + 2.3, cy + 1.0
     for ex, ey in ((-1.7, -1.1), (1.7, -1.1), (1.7, 1.1), (-1.7, 1.1)):
         K.box('foot', hx + ex - 0.35, hy + ey - 0.35, hx + ex + 0.35, hy + ey + 0.35, z - 0.3, z + 0.35)
@@ -389,9 +430,57 @@ def rocks():
 
 
 def cypresses():
+    """Each cypress a dark spindle core clothed in rings of upright faceted tufts, smaller towards the tip, so its
+    outline is ragged foliage, not a cone."""
+    K = Kit(PK)
+    rng = random.Random(41)
     for k, (u, v, h) in enumerate(CYPRESSES):
-        lathe_m(f'myCypress{k}', CYPRESS, [(0.45, 0.0), (1.25, 0.12 * h), (1.4, 0.3 * h), (1.15, 0.55 * h), (0.7, 0.8 * h), (0.22, 0.97 * h), (0.0, h)],
-                u, v, zg(u, v) - 0.5, segs=8, rot=22.5 * k)
+        z0 = zg(u, v) - 0.3
+        lathe_m(f'myCypressCore{k}', CYPCORE, [(0.4, 0.0), (1.0, 0.15 * h), (1.0, 0.35 * h), (0.75, 0.6 * h), (0.35, 0.85 * h), (0.0, 0.97 * h)],
+                u, v, z0, segs=8, rot=22.5 * k)
+        z = 0.3
+        while z < h * 0.95:
+            f = z / h
+            r = 1.55 * sst(0.0, 0.18, f) ** 0.5 * (1.0 - f) ** 0.9 + 0.15
+            tr = 0.3 + 0.22 * r / 1.45
+            n = max(3, int(2 * math.pi * r / (tr * 1.4)))
+            a0 = rng.uniform(0.0, 2 * math.pi)
+            for j in range(n):
+                a = a0 + 2 * math.pi * j / n + rng.uniform(-0.25, 0.25)
+                q = max(r - tr * 0.55, 0.0) * rng.uniform(0.85, 1.05)
+                K.blob(rng.choice(('cyp1', 'cyp1', 'cyp2')), u + q * math.cos(a), v + q * math.sin(a), z0 + z + rng.uniform(-0.12, 0.12),
+                       tr * rng.uniform(0.85, 1.15), rng.uniform(1.1, 1.45))
+            z += tr * 1.05
+        K.blob('cyp1', u, v, z0 + h * 0.97, 0.22, 1.6)
+    K.build(MATS, 'myCypresses')
+
+
+def fallen():
+    """Blocks fallen from the walls lying about the slope in twos and threes, half sunk."""
+    K = Kit(PK)
+    rng = random.Random(57)
+    for su, sv in STONES:
+        for k in range(rng.choice((2, 3))):
+            u, v = su + rng.uniform(-1.1, 1.1), sv + rng.uniform(-0.9, 0.9)
+            w, d, h = rng.uniform(0.9, 1.6), rng.uniform(0.8, 1.2), rng.uniform(0.5, 0.85)
+            z = min(zg(u + i * w / 2, v + j * d / 2) for i in (-1, 1) for j in (-1, 1)) - 0.15
+            boulder(K, rng.choice(('cyc1', 'cyc2', 'cyc3')), u, v, w, d, z, z + h, rng.uniform(0.0, math.pi), rng)
+    K.build(MATS, 'myFallen')
+
+
+def scrub():
+    """Low scrub in tight groups, faceted lumps sitting on the ground."""
+    K = Kit(PK)
+    rng = random.Random(83)
+    for cu, cv, r in SCRUB:
+        for k in range(36):
+            a, q = rng.uniform(0.0, 2 * math.pi), r * math.sqrt(rng.random())
+            u, v = cu + q * math.cos(a), cv + q * math.sin(a)
+            br = rng.uniform(0.45, 0.85) * (1.0 - 0.35 * q / r)
+            if not site.clear(*to_tile(u, v), br * S):
+                continue
+            K.blob(rng.choice(('scr1', 'scr1', 'scr2', 'scr3')), u, v, zg(u, v) + 0.1 * br, br, rng.uniform(0.6, 0.8))
+    K.build(MATS, 'myScrub')
 
 
 place(gate, *GATE, z=land.z(*to_tile(*GATE)), sc=1.15)
@@ -402,6 +491,8 @@ place(grave_circle, 0.0, 0.0)
 place(palace, 0.0, 0.0)
 place(rocks, 0.0, 0.0)
 place(cypresses, 0.0, 0.0)
+place(fallen, 0.0, 0.0)
+place(scrub, 0.0, 0.0)
 
 
 # ------------------------------------------------------------------ olives in groups round the hill, scrub, dry grass, visitors
@@ -413,6 +504,15 @@ def olives(x, y):
 wood(land, olives, kind='broadleaf', size=0.048, density=2.6, cap=170, seed=71, colours=('#7d8a5a', '#8a9563', '#6f7d50'), gaps=0.05, edge=0.0)
 grass_drifts(land, None, size=0.034, density=1.5, cap=650, seed=29, colours=('#7a7744', '#88864e', '#6c6a3c'))
 grass_drifts(land, None, size=0.024, density=1.7, cap=750, seed=73, colours=('#b3a865', '#c2b674', '#a39a5b'))
+
+
+def front(x, y):
+    """The front third and the flanks, where the plain was bare."""
+    return max((-0.45 - y) * 1.6, (math.hypot(x, y) - 0.9) * 2.0) + 0.2 * mnoise.noise(Vector((x * 3.0, y * 3.0, 8.8)))
+
+
+grass_drifts(land, front, size=0.03, density=2.6, cap=900, seed=91, colours=('#bdb06c', '#c8bc79', '#aca160'))
+grass_drifts(land, front, size=0.022, density=2.2, cap=700, seed=93, colours=('#8d8a50', '#9a9658', '#7f7c47'))
 
 KP = Kit(PK)
 spots = []

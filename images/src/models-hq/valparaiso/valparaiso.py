@@ -4,18 +4,18 @@
 # cars on their inclined tracks, carried on a stone ramp from the station in the lower town to the
 # upper station with its lookout; a stairway climbing beside it; the lower town's old commercial
 # buildings and the Turri clock tower on the street along the quay, a green trolleybus, the harbour
-# with its pier and fishing boats; people.
+# with its pier and fishing boats; people. The ground is one piece with the base's rim: the sea at the turf's
+# top wraps over the edge, matte, down to the wood; the quay and the hill come down to it inside the rim.
 # Run: blender -b --factory-startup -P valparaiso.py -- valparaiso-1024.png 1024 valparaiso.blend [samples]
 import os, sys, random
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 
-setup(top='paving')
+setup(base=False)
 rng = random.Random(1536)
 M['vaEarth'] = material('vaEarth', '#9b8a64', 0.9, vary='#7f8a4c', vary_scale=7, bump=0.35, bump_scale=160)
 M['vaPave'] = masonry('vaPave', '#a59d90', '#80796d', scale=110.0, vary='#9a9285')
-bpy.data.objects['turf'].data.materials[0] = M['vaPave']
 M['vaQuay'] = masonry('vaQuay', '#a19a8c', '#7a7366', scale=40.0, vary='#958e80')
 M['vaConcrete'] = material('vaConcrete', '#b9b4aa', 0.85, vary='#aca79c', vary_scale=30, bump=0.15, bump_scale=200)
 M['vaTrim'] = material('vaTrim', '#f3efe6', 0.7)
@@ -62,21 +62,40 @@ def H(x, y):
 
 
 def P(x, y, z):
-    return Vector(((x - CX0) * S, (y - CY0) * S, G + z * S))
+    return Vector(((x - CX0) * S, (y - CY0) * S, G + (z - W) * S))   # the sea at the turf's top
 
 
 def rad(x, y):
     return math.hypot(x - CX0, y - CY0)
 
 
+QW = 0.35                # the quay wall's batter, in metres
+YW = YQ - 0.6            # the quay wall's top edge, where the pier meets it
+
+
+def ground_h(x, y):
+    """The ground's height above the sea: the sea, the quay wall, the lower town, the hill fading to the
+    town's level by the rim."""
+    s = smoothstep(YW - QW, YW, y)
+    return s * ((Q - W) + hill(x, y) * (1.0 - smoothstep(1.30, 1.47, rad(x, y) * S)))
+
+
+def Hg(x, y):
+    """The ground's height as drawn (H's heights), the hill's fade by the rim included."""
+    return W + ground_h(x, y)
+
+
 def ground(z, nz, x, y):
-    if z / S < W + 0.1:
+    ym = y / S + CY0
+    if ym < YW - QW:          # the shoreline: the sea in front of the quay
         return 1
-    return 2 if y / S + CY0 > Y0 - 1.0 else 0
+    if nz < 0.55 and ym < YW + 0.2:
+        return 3              # the quay wall
+    return 2 if ym > Y0 - 1.0 else 0
 
 
-land = terrain('hill', lambda xs, ys: (H(xs / S + CX0, ys / S + CY0) * (1.0 - smoothstep(1.30, 1.49, math.hypot(xs, ys)))) * S,
-               [M['vaPave'], M['water'], M['vaEarth']], ground, rings=140, segs=420)
+land = ground_tile(lambda xs, ys: ground_h(xs / S + CX0, ys / S + CY0) * S,
+                   [M['vaPave'], M['water'], M['vaEarth'], M['vaQuay']], ground, rings=460, segs=1400)
 BEFORE = set(bpy.data.objects)
 TRIM, CONC, RAIL, QUAY, STATION, WOOD, TRUNK = (bmesh.new() for _ in range(7))
 WALLBM = [bmesh.new() for _ in WALLS]
@@ -104,8 +123,6 @@ def window(x, y, z, w, h, shape='rect'):
 
 
 # ------------------------------------------------------------------ the quay, the harbour's pier, the boats
-slab('quayTop', M['vaPave'], clip_to_plinth([(P(x, y, 0).x, P(x, y, 0).y) for x, y in [(-60, YQ), (60, YQ), (60, -8.0), (-60, -8.0)]], 0.12), G + (Q - 0.05) * S, G + Q * S + 0.0008, margin=0.12)
-slab('quayWall', M['vaQuay'], clip_to_plinth([(P(x, y, 0).x, P(x, y, 0).y) for x, y in [(-60, YQ - 0.6), (60, YQ - 0.6), (60, YQ + 0.3), (-60, YQ + 0.3)]], 0.06), G + (W - 0.4) * S, G + (Q + 0.15) * S, margin=0.06)
 box(CONC, -17.0, YQ - 11.0, -13.5, YQ - 0.5, Q - 0.25, Q + 0.05)           # the pier
 for k in range(5):
     for sx in (-17.0, -13.5):
@@ -260,7 +277,7 @@ for yc in ROWS:
         elif rng.random() < 0.7 and rad(x + w / 2, yc) < RC - 4.0 and not (AX - 3.0 < x + w and x < AX + 3.0) and not (SX - 1.5 < x + w and x < SX + 1.5):
             for j in range(3):
                 xx, yy = x + rng.uniform(0.5, w - 0.5), yc + rng.uniform(-2.0, 2.0)
-                SCRUB.append((P(xx, yy, H(xx, yy) + 0.6).to_tuple(), rng.uniform(1.0, 1.6) * S, 0.8))
+                SCRUB.append((P(xx, yy, Hg(xx, yy) + 0.6).to_tuple(), rng.uniform(1.0, 1.6) * S, 0.8))
         x += w + rng.uniform(0.2, 1.4)
 
 # ------------------------------------------------------------------ the lower town: the old commercial buildings, the Turri clock tower
@@ -335,7 +352,7 @@ for _ in range(120):
         continue
     if any(a - 0.8 < x < b + 0.8 and c - 1.2 < y < d + 1.2 for a, b, c, d in HOUSES):
         continue
-    SCRUB.append((P(x, y, H(x, y) + 0.5).to_tuple(), rng.uniform(0.9, 1.5) * S, 0.8))
+    SCRUB.append((P(x, y, Hg(x, y) + 0.5).to_tuple(), rng.uniform(0.9, 1.5) * S, 0.8))
 blob_cloud('scrub', M['vaScrub'], SCRUB, subdivisions=2)
 SC = 1.75 * S / 0.075 * 1.5
 for k in range(16):

@@ -21,7 +21,7 @@ from mathutils import noise as mnoise
 setup(base=False)
 BEFORE = set(bpy.data.objects)
 rng = random.Random(436)
-PL = Plan(0.038, origin=(0.0, 0.0))
+PL = Plan(0.0437, origin=(-2.0, 0.0))
 S = PL.S
 M['hzRender'] = cavity(material('hzRender', '#f0ebe1', 0.85, vary='#e7e1d5', vary_scale=10, bump=0.05, bump_scale=220), 0.02, 0.45)
 M['hzTrim'] = cavity(material('hzTrim', '#e2d9c7', 0.7, vary='#d8cebb', vary_scale=14, bump=0.06, bump_scale=200), 0.02, 0.45)
@@ -29,12 +29,50 @@ M['hzPanel'] = material('hzPanel', '#d6cfc1', 0.9, vary='#cec6b7', vary_scale=14
 M['hzStone'] = cavity(material('hzStone', '#d9cfbc', 0.6, vary='#cfc4b0', vary_scale=20, bump=0.2, bump_scale=300), 0.02, 0.5)
 M['hzMetal'] = material('hzMetal', '#5a6066', 0.45, vary='#50565c', vary_scale=10, metallic=0.4)
 M['hzMetalY'] = banded(material('hzMetalY', '#5a6066', 0.45, vary='#50565c', vary_scale=10, metallic=0.4), 'Y', 1.0 / (0.5 * S), strength=0.3)
-M['hzShingle'] = banded(material('hzShingle', '#7c6c5a', 0.88, vary='#6a5b4b', vary_scale=9, bump=0.3, bump_scale=260), 'Z', 1.0 / (0.3 * S), strength=0.3)
+
+
+def coursed(mat, period, strength=0.4, gap=0.3):
+    """Shingle courses on a roof: bands up the slope (`period` the rise of one course in the tile's
+    units), each course's lower edge a dark line pressed in."""
+    nt = mat.node_tree
+    n, l = nt.nodes, nt.links
+    bsdf = n['Principled BSDF']
+    coord = n.new('ShaderNodeTexCoord')
+    wave = n.new('ShaderNodeTexWave')
+    wave.wave_type = 'BANDS'
+    wave.bands_direction = 'Z'
+    wave.wave_profile = 'SAW'
+    wave.inputs['Scale'].default_value = math.pi / 10.0 / period
+    l.new(coord.outputs['Object'], wave.inputs['Vector'])
+    edge = n.new('ShaderNodeMath')
+    edge.operation = 'LESS_THAN'
+    edge.inputs[1].default_value = 0.14
+    l.new(wave.outputs['Fac'], edge.inputs[0])
+    dark = n.new('ShaderNodeMath')
+    dark.operation = 'MULTIPLY'
+    dark.inputs[1].default_value = gap
+    l.new(edge.outputs['Value'], dark.inputs[0])
+    mix = n.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    mix.inputs['B'].default_value = (0.0, 0.0, 0.0, 1.0)
+    l.new(bsdf.inputs['Base Color'].links[0].from_socket, mix.inputs['A'])
+    l.new(dark.outputs['Value'], mix.inputs['Factor'])
+    l.new(mix.outputs['Result'], bsdf.inputs['Base Color'])
+    bnode = n.new('ShaderNodeBump')
+    bnode.inputs['Strength'].default_value = strength
+    bnode.inputs['Distance'].default_value = 0.002
+    l.new(wave.outputs['Fac'], bnode.inputs['Height'])
+    l.new(bsdf.inputs['Normal'].links[0].from_socket, bnode.inputs['Normal'])
+    l.new(bnode.outputs['Normal'], bsdf.inputs['Normal'])
+    return mat
+
+
+M['hzShingle'] = coursed(material('hzShingle', '#7c6c5a', 0.88, vary='#685a4a', vary_scale=9, bump=0.3, bump_scale=260), 0.55 * S, strength=0.4, gap=0.3)
 M['hzRidge'] = material('hzRidge', '#55493e', 0.85, vary='#4d4238', vary_scale=20)
 M['hzWood'] = material('hzWood', '#5f4330', 0.75, vary='#553b2a', vary_scale=30)
 M['hzWood2'] = material('hzWood2', '#8a6747', 0.75, vary='#7d5c3f', vary_scale=30)
 M['hzCable'] = material('hzCable', '#e4dbc9', 0.7, vary='#d9cfbb', vary_scale=14)
-FRESCO = ['#c4a46c', '#8d9fae', '#a9877a', '#a2a78b']
+FRESCO = ['#b5915a', '#7b8fa2', '#9c7667', '#90977a']
 for k, c in enumerate(FRESCO):
     M[f'hzFresco{k}'] = material(f'hzFresco{k}', c, 0.9, vary=c, vary_scale=8, bump=0.05, bump_scale=200)
 M['hzPath'] = material('hzPath', '#d6ccb6', 0.95, vary='#cabfa7', vary_scale=60, bump=0.2, bump_scale=500)
@@ -50,13 +88,14 @@ def to_m(x, y):
 
 
 def rim_blend(xm, ym):
-    return sst(30.0, 38.5, math.hypot(xm - PL.ox, ym - PL.oy))
+    return sst(27.0, 33.6, math.hypot(xm - PL.ox, ym - PL.oy))
 
 
 def ground_m(xm, ym):
-    hills = 9.0 * sst(22.5, 31.0, ym) + 4.0 * sst(26.0, 33.0, abs(xm)) * sst(-10.0, 10.0, ym)
-    rough = 0.4 * sst(22.0, 30.0, max(ym, abs(xm) - 4.0)) * mnoise.noise(Vector((xm * 0.09, ym * 0.09, 1.3)))
-    return hills * (1.0 - rim_blend(xm, ym)) + rough
+    u, v = xm - PL.ox, ym - PL.oy
+    hills = 7.0 * sst(18.0, 26.0, v) + 3.5 * sst(24.0, 29.5, abs(u)) * sst(-9.0, 9.0, v)    # the back rise starts under the north range
+    rough = 0.4 * sst(22.5, 28.5, max(v, abs(u) - 2.0)) * mnoise.noise(Vector((xm * 0.1, ym * 0.1, 1.3)))
+    return (hills + rough) * (1.0 - rim_blend(xm, ym))
 
 
 # ------------------------------------------------------------------ the plan
@@ -68,7 +107,7 @@ TYC = 0.0                                             # the naos: the side apses
 GD, H1, H2 = 2.4, 4.2, 8.0                            # the ranges: the gallery's depth, the floor, the eaves
 LX0, LX1, LY0, LY1 = -24.0, -16.0, -16.0, 13.0       # the west range, its gallery facing +x
 BX0, BX1, BY0, BY1 = -24.0, 20.0, 13.0, 21.0         # the north range, its gallery facing -y
-WY = -22.0                                            # the front wall
+WY = -21.0                                            # the front wall
 WX = 20.3                                             # the east wall
 TX0, TX1, TY0, TY1 = 15.0, 20.5, -3.5, 2.0           # the Dionisie Balasache bell tower
 
@@ -360,9 +399,8 @@ wall_y(WY + 0.3, LY0, LX0 + 0.3)
 wall_y(WY + 0.3, TY0, WX)
 wall_y(TY1, BY0 + 0.6, WX)
 for sx in (-1.0, 1.0):
-    K.box('render', CX + sx * 1.9 - 0.4, WY - 0.45, CX + sx * 1.9 + 0.4, WY + 0.45, -0.3, 3.2)
-K.box('render', CX - 2.3, WY - 0.45, CX + 2.3, WY + 0.45, 3.2, 3.7)
-K.hip('shingle', CX - 2.3, WY - 0.45, CX + 2.3, WY + 0.45, 3.7, 1.2, over=0.5)
+    K.box('render', CX + sx * 1.9 - 0.4, WY - 0.45, CX + sx * 1.9 + 0.4, WY + 0.45, -0.3, 2.9)
+    K.hip('shingle', CX + sx * 1.9 - 0.4, WY - 0.45, CX + sx * 1.9 + 0.4, WY + 0.45, 2.9, 0.6, over=0.15)
 
 # ------------------------------------------------------------------ tree groups, the wooded hills, lawns with drifts and flowers, people
 BUILT = [(CX - HW - 1.0, PY0 - 2.0, CX + HW + 1.0, NY1 + 5.5), (CX - HW - 4.5, TYC - 4.5, CX + HW + 4.5, TYC + 4.5), (LX0 - 1.0, LY0 - 1.0, LX1 + 2.0, LY1), (BX0 - 1.0, FY0 - 1.0, BX1 + 1.0, BY1 + 1.5),
@@ -377,17 +415,20 @@ def keep_clear(x, y, r):
 
 
 LEAF = ('#4f7d36', '#5e8c3e', '#456f30')
-for (gx, gy, gr), seed in (((-9.0, 29.0, 9.0), 51), ((12.0, 28.0, 8.0), 52), ((-28.0, 18.0, 7.0), 53), ((28.0, 14.0, 7.0), 54)):
+OX = PL.ox
+for (gx, gy, gr), seed in (((OX - 16.0, 25.0, 6.0), 51), ((OX - 3.0, 26.5, 6.5), 52), ((OX + 10.0, 25.5, 6.0), 53), ((OX + 21.0, 20.0, 5.0), 54),
+                           ((OX - 26.0, 14.0, 5.5), 59), ((OX + 26.0, 9.0, 5.5), 60)):           # the wooded hills behind and at the sides
     cx, cy = PL.xy(gx, gy)
-    wood(land, area=(cx, cy, gr * S), kind='mixed', size=0.075, density=2.2, cap=60, seed=seed, gaps=0.05, edge=0.12, avoid=keep_clear)
-for (gx, gy, gr), seed in (((29.0, -10.0, 5.0), 55), ((-29.0, -14.0, 5.0), 56), ((12.0, -27.0, 4.5), 57), ((9.5, -13.0, 3.2), 58)):
+    wood(land, area=(cx, cy, gr * S), kind='mixed', size=0.085, density=3.0, cap=90, seed=seed, gaps=0.04, edge=0.12, avoid=keep_clear)
+for (gx, gy, gr), seed in (((OX + 26.0, -8.0, 4.5), 55), ((OX - 27.0, -10.0, 4.5), 56), ((OX + 13.0, -25.0, 4.0), 57), ((14.5, -13.5, 2.6), 58),
+                           ((OX - 14.0, -25.0, 3.2), 66)):                                        # broadleaf groups on the lawns
     cx, cy = PL.xy(gx, gy)
-    wood(land, area=(cx, cy, gr * S), kind='broadleaf', size=0.075, density=2.2, cap=60, seed=seed, gaps=0.05, edge=0.12, colours=LEAF,
+    wood(land, area=(cx, cy, gr * S), kind='broadleaf', size=0.075, density=2.4, cap=60, seed=seed, gaps=0.05, edge=0.12, colours=LEAF,
          avoid=keep_clear)
-for (gx, gy, gr), seed, cols in (((-9.5, -12.5, 3.2), 61, ('#f1ede0', '#e6cf5a', '#9b86c4')), ((10.0, 6.5, 3.0), 62, ('#f1ede0', '#e2c24f', '#8f7cc0')),
-                                 ((-11.0, 7.0, 2.8), 63, ('#efeadc', '#9b86c4', '#e6cf5a')), ((-9.0, -27.0, 3.5), 64, ('#f1ede0', '#e6cf5a', '#9b86c4'))):
+for (gx, gy, gr), seed, cols in (((-10.5, -9.0, 2.4), 61, ('#f1ede0', '#e6cf5a', '#9b86c4')), ((11.0, 7.5, 2.2), 62, ('#f1ede0', '#e2c24f', '#8f7cc0')),
+                                 ((-6.5, -25.5, 2.6), 64, ('#f1ede0', '#e6cf5a', '#9b86c4'))):     # flower drifts, few and dense
     cx, cy = PL.xy(gx, gy)
-    grass_drifts(land, area=(cx, cy, gr * S), size=0.012, density=6.0, cap=160, seed=seed, colours=cols, avoid=keep_clear)
+    grass_drifts(land, area=(cx, cy, gr * S), size=0.013, density=12.0, cap=300, seed=seed, colours=cols, avoid=keep_clear)
 grass_drifts(land, area=None, size=0.022, density=2.8, cap=800, seed=65, colours=('#6a9440', '#7da64a', '#5e8536'), avoid=keep_clear)
 spots = [(CX - 0.6, -18.0), (CX + 0.8, -20.5), (CX - 1.0, -25.0), (CX + 2.6, -13.2), (CX - 2.8, -12.6), (-14.4, -6.0), (-14.6, 4.0), (-5.0, 11.8),
          (6.0, 11.6), (13.5, -9.0), (8.0, -18.0), (-9.0, -18.5), (14.0, 4.5)]

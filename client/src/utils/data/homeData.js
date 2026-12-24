@@ -91,8 +91,10 @@ export const homeFeatures = [
   },
   {
     id: 'share',
-    // Green (24 Dec 2026, the user's wish)
-    postmark: { top: 'SENT WITH', bottom: 'LOVE', middle: 'plane', ink: 'green' },
+    // Yellow, and New York's city stamp in green across the slideshow's corner (24 Dec 2026, the
+    // user's wishes)
+    postmark: { top: 'SENT WITH', bottom: 'LOVE', middle: 'plane', ink: 'yellow', place: 'left-[4%] -top-10 -rotate-12' },
+    extras: [{ city: { code: 'US', place: 'NEW YORK' }, ink: 'green', rotate: 8, place: 'left-[46%] bottom-[6%] w-[26%]' }],
     kicker: 'Shared privately',
     title: 'Share it privately, with the people you choose',
     paragraphs: [
@@ -112,7 +114,12 @@ export const homeFeatures = [
   },
   {
     id: 'plan',
-    postmark: { top: 'BON', bottom: 'VOYAGE', middle: 'ship', ink: 'brown' },
+    // City stamps of the trip's stops, Marrakesh's orange where the postmark was and Havana's red
+    // on the map's lower corner (24 Dec 2026, the user's wish)
+    extras: [
+      { city: { code: 'MA', place: 'MARRAKESH', shape: 'diamond' }, ink: 'orange', rotate: 10, place: 'right-[10%] -top-6 w-[22%]' },
+      { city: { code: 'CU', place: 'LA HABANA' }, ink: 'deep', rotate: -8, place: 'left-[3%] bottom-[4%] w-[24%]' },
+    ],
     kicker: 'Trips and plans',
     title: 'Plan your next adventure',
     paragraphs: [
@@ -179,6 +186,12 @@ export const homeCollect = {
 export const homeKeepsakes = {
   id: 'keepsakes',
   postmark: { top: 'WISH YOU', bottom: 'WERE HERE', middle: 'plane', ink: 'red' },
+  // Rome's city stamp in green under the poster, and an orange postmark between the poster and the
+  // postcard (24 Dec 2026, the user's wish)
+  extras: [
+    { city: { code: 'IT', place: 'ROME' }, ink: 'green', rotate: -6, place: 'left-[18%] bottom-[12%] w-[24%]' },
+    { top: 'PAR AVION', bottom: 'AIR MAIL', middle: 'globe', ink: 'orange', place: 'right-[-1%] top-[37%] w-[18%] -rotate-12' },
+  ],
   kicker: 'Keepsakes',
   title: 'Turn your travels into keepsakes',
   paragraphs: [
