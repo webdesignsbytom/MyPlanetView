@@ -284,7 +284,7 @@ TV, OV = -10.0, -10.5                                                 # their fr
 EAVE, OCT_TOP, TUR_TOP = ZP + 9.4, ZP + 13.2, ZP + 15.4
 front_box('brick', FW0, FW1, FV0, FV1, Z0, EAVE)
 K.cornice('stone', ccw([(FW0, FV0), (FW1, FV0), (FW1, FV1), (FW0, FV1)]), EAVE + 0.5, out=0.6, h=0.8)
-K.box('brick', FW0 + 0.3, FV0 + 0.3, FW1 - 0.3, FV1 - 0.3, EAVE, EAVE + 0.5)
+K.box('lead', FW0, FV0, FW1, FV1, EAVE, EAVE + 0.5)
 K.parapet([(FW0 - 0.2, FV1 + 0.2), (FW0 - 0.2, FV0 - 0.2), (T1[0], FV0 - 0.2)], EAVE + 0.5, h=1.0, spacing=0.55, role='stone')
 K.parapet([(T2[1], FV0 - 0.2), (FW1 + 0.2, FV0 - 0.2), (FW1 + 0.2, FV1 + 0.2), (FW0 - 0.2, FV1 + 0.2)], EAVE + 0.5, h=1.0, spacing=0.55, role='stone')
 K.string_course('stone', ccw([(FW0, FV0), (FW1, FV0), (FW1, FV1), (FW0, FV1)]), ZP + 4.6, out=0.28, h=0.32)
@@ -301,7 +301,7 @@ for cx_, cy_ in ((13.0, 1.0), (25.0, 1.0), (19.0, 3.6)):              # chimney 
 # the Octagon Room's tall front, its balustrade and its door
 front_box('brick', OC[0], OC[1], OV, -2.0, Z0, OCT_TOP, quoin=False)
 K.cornice('stone', ccw([(OC[0], OV), (OC[1], OV), (OC[1], -2.0), (OC[0], -2.0)]), OCT_TOP + 0.5, out=0.65, h=0.9)
-K.box('brick', OC[0] + 0.3, OV + 0.3, OC[1] - 0.3, -2.3, OCT_TOP, OCT_TOP + 0.5)
+K.box('lead', OC[0], OV, OC[1], -2.0, OCT_TOP, OCT_TOP + 0.5)
 K.parapet([(OC[0], OV - 0.25), (OC[1], OV - 0.25)], OCT_TOP + 0.5, h=1.05, spacing=0.55, role='stone')
 K.string_course('stone', ccw([(OC[0], OV), (OC[1], OV), (OC[1], -2.0), (OC[0], -2.0)]), ZP + 4.6, out=0.3, h=0.36)
 for k in range(3):
@@ -321,25 +321,25 @@ for (t0, t1), k in ((T1, 0), (T2, 1)):
     for zz, hh in ((ZP + 1.4, 2.2), (ZP + 5.6, 2.6), (ZP + 10.4, 2.4)):
         sash(tc[0], TV, zz, 0.95, hh, *NF, cols=2, rows=3)
     sash(t1 if k == 1 else t0, tc[1], ZP + 10.4, 0.85, 2.2, 1.0 if k == 1 else -1.0, 0.0, cols=2, rows=3)
-    K.box('lead', tc[0] - 1.15, tc[1] - 1.15, tc[0] + 1.15, tc[1] + 1.15, TUR_TOP + 0.5, TUR_TOP + 1.2)
-    tile_lathe(f'gwCupola{k}', M['gwLead'], [(1.05, 0.0), (1.05, 0.25), (1.18, 0.7), (1.12, 1.15), (0.85, 1.7), (0.45, 2.15), (0.22, 2.5),
-                                             (0.12, 2.9), (0.0, 2.95)], tc[0], tc[1], TUR_TOP + 1.2, segs=32)
-    tile_lathe(f'gwCupolaBand{k}', M['gwLead'], [(1.12, 0.0), (1.12, 0.18)], tc[0], tc[1], TUR_TOP + 1.2, segs=32)
+    K.box('lead', tc[0] - 1.2, tc[1] - 1.2, tc[0] + 1.2, tc[1] + 1.2, TUR_TOP + 0.5, TUR_TOP + 1.2)
+    tile_lathe(f'gwCupola{k}', M['gwLead'], [(1.05, 0.0), (1.05, 0.2), (1.2, 0.5), (1.26, 0.9), (1.2, 1.3), (1.0, 1.7), (0.7, 2.02),
+                                             (0.4, 2.25), (0.18, 2.4), (0.1, 2.55), (0.12, 2.7), (0.0, 2.8)], tc[0], tc[1], TUR_TOP + 1.2, segs=32)
+    tile_lathe(f'gwCupolaBand{k}', M['gwLead'], [(1.1, 0.0), (1.1, 0.18)], tc[0], tc[1], TUR_TOP + 1.2, segs=32)
     if k == 0:                                                        # the time ball: its mast and stays, the red ball, the vane
         TB = TUR_TOP + 1.2 + 2.9
         cylinder('gwMast', M['gwIron'], 0.1 * S, 5.6 * S, PL.p(tc[0], tc[1], TB - 0.3), segs=10)
         for a in range(4):
             ang = math.pi / 4 + a * math.pi / 2
             bar(f'gwStay{a}', M['gwIron'], PL.p(tc[0] + 1.2 * (1 if math.cos(ang) > 0 else -1), tc[1] + 1.7 * (1 if math.sin(ang) > 0 else -1), TUR_TOP + 0.5),
-                PL.p(tc[0], tc[1], TB + 1.6), 0.08 * S)
+                PL.p(tc[0], tc[1], TB + 1.8), 0.08 * S)
         bm = bmesh.new()
-        bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=0.85 * S)
-        bmesh.ops.translate(bm, vec=PL.p(tc[0], tc[1], TB + 2.6), verts=bm.verts)
+        bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=1.1 * S)
+        bmesh.ops.translate(bm, vec=PL.p(tc[0], tc[1], TB + 3.0), verts=bm.verts)
         finish('gwTimeBall', bm, M['gwBall'], smooth_sides=True)
         for a in range(2):
             ang = a * math.pi / 2
-            bar(f'gwVane{a}', M['gwIron'], PL.p(tc[0] - 0.8 * math.cos(ang), tc[1] - 0.8 * math.sin(ang), TB + 4.9),
-                PL.p(tc[0] + 0.8 * math.cos(ang), tc[1] + 0.8 * math.sin(ang), TB + 4.9), 0.07 * S)
+            bar(f'gwVane{a}', M['gwIron'], PL.p(tc[0] - 0.8 * math.cos(ang), tc[1] - 0.8 * math.sin(ang), TB + 5.1),
+                PL.p(tc[0] + 0.8 * math.cos(ang), tc[1] + 0.8 * math.sin(ang), TB + 5.1), 0.07 * S)
     else:
         cylinder('gwFinial', M['gwGilt'], 0.07 * S, 1.2 * S, PL.p(tc[0], tc[1], TUR_TOP + 4.0), segs=8)
 
@@ -399,7 +399,7 @@ GC = ((GE[0] + GE[1]) / 2, (GE[2] + GE[3]) / 2)
 GT = ZP + 13.0
 front_box('brick', GE[0], GE[1], GE[2], GE[3], Z0, GT)
 K.cornice('stone', ccw([(GE[0], GE[2]), (GE[1], GE[2]), (GE[1], GE[3]), (GE[0], GE[3])]), GT + 0.5, out=0.6, h=0.8)
-K.box('brick', GE[0] + 0.3, GE[2] + 0.3, GE[1] - 0.3, GE[3] - 0.3, GT, GT + 0.5)
+K.box('lead', GE[0], GE[2], GE[1], GE[3], GT, GT + 0.5)
 K.string_course('stone', ccw([(GE[0], GE[2]), (GE[1], GE[2]), (GE[1], GE[3]), (GE[0], GE[3])]), ZP + 9.4, out=0.26, h=0.3)
 for k in range(4):
     sash(GE[0] + 1.8 + k * (GE[1] - GE[0] - 3.6) / 3, GE[2], ZP + 10.0, 0.95, 2.2, *NF)
@@ -427,7 +427,7 @@ K.blob('gilt', GC[0], GC[1], DZ + 11.4, 0.3, 1.0)
 AP = (2.5, 10.0, 12.0, 18.0)
 front_box('brick', AP[0], AP[1], AP[2], AP[3], Z0, ZP + 7.2)
 K.cornice('stone', ccw([(AP[0], AP[2]), (AP[1], AP[2]), (AP[1], AP[3]), (AP[0], AP[3])]), ZP + 7.7, out=0.5, h=0.7)
-K.box('brick', AP[0] + 0.3, AP[2] + 0.3, AP[1] - 0.3, AP[3] - 0.3, ZP + 7.2, ZP + 7.7)
+K.box('lead', AP[0], AP[2], AP[1], AP[3], ZP + 7.2, ZP + 7.7)
 for uu in (4.4, 8.1):
     sash(uu, AP[2], ZP + 1.2, 0.9, 2.0, *NF)
     sash(uu, AP[2], ZP + 4.4, 0.9, 2.0, *NF)

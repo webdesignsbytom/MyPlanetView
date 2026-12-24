@@ -94,7 +94,7 @@ describe('CountryMapView', () => {
   it('draws a model lower down the map after, so in front of, the ones above it', () => {
     const { container } = render(<CountryMapView code='BE' source={{ mapId: 'map-1' }} canEdit onClose={() => {}} />);
     const models = [...container.querySelectorAll('svg[role="application"] [data-landmark-model]')];
-    expect(models.length).toBe(7);
+    expect(models.length).toBe(10);
     const spots = models.map((model) => Number(model.getAttribute('transform').match(/translate\(\S+ (\S+)\)/)[1]));
     expect(spots).toEqual([...spots].sort((a, b) => a - b));
     // Not merely the list's order, which is A to Z

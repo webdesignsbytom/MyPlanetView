@@ -109,8 +109,8 @@ CB = set(bpy.data.objects)
 K = Kit(PL)
 
 # ------------------------------------------------------------------ materials
-WALL = cavity(ashlar('waAshlar', '#cfc3a6', '#9d9174', '#c1b597', 1.4, 0.62, S), 0.015, 0.42)
-PIER = cavity(ashlar('waReigate', '#c2b89c', '#958b70', '#b4aa8e', 1.2, 0.55, S), 0.015, 0.42)
+WALL = cavity(ashlar('waAshlar', '#cfc3a6', '#bfb497', '#c5b99c', 1.4, 0.62, S), 0.015, 0.42)
+PIER = cavity(ashlar('waReigate', '#c2b89c', '#b2a88c', '#b8ae92', 1.2, 0.55, S), 0.015, 0.42)
 TRIM = cavity(material('waTrim', '#ddd3ba', 0.72, vary='#d0c6ac', vary_scale=1.0 / S, bump=0.2, bump_scale=1.0 / (0.1 * S)), 0.015, 0.55)
 REVEAL = material('waReveal', '#8c8270', 0.85, vary='#7f7664', vary_scale=1.0 / S)
 LEAD = cavity(banded(material('waLead', '#6e777f', 0.5, vary='#616a71', vary_scale=1.0 / (2.0 * S), metallic=0.35), 'X', 52.0, strength=0.25), 0.015, 0.6)

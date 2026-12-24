@@ -210,6 +210,9 @@ describe('MapExperience', () => {
     preloadCountryLists.mockImplementation(() => Promise.resolve());
     loadYearRecap.mockReset();
     loadRangeRecap.mockReset();
+    // A fixed, out-of-season day, so the Christmas pop-up and the year looks never depend on the real date
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 5, 15, 10));
   });
   afterEach(() => vi.useRealTimers());
 

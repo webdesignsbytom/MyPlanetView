@@ -24,21 +24,26 @@ setup(base=False)
 BEFORE = set(bpy.data.objects)
 PL = Plan(0.034, origin=(-6.0, 22.5))
 S = PL.S
-M['nvStone'] = cavity(ashlar('nvStone', '#dccfae', '#b9aa88', '#d0c29f', 1.2, 0.55, S), 0.02, 0.5)
-M['nvOld'] = cavity(ashlar('nvOld', '#d1c19c', '#a99a7a', '#c5b590', 0.9, 0.42, S), 0.02, 0.5)       # the west front's older, smaller blocks
+M['nvStone'] = cavity(ashlar('nvStone', '#dccfae', '#c8ba98', '#d0c29f', 1.2, 0.55, S), 0.02, 0.5)
+M['nvOld'] = cavity(ashlar('nvOld', '#d1c19c', '#b9aa89', '#c5b590', 0.9, 0.42, S), 0.02, 0.5)       # the west front's older, smaller blocks
 M['nvInfill'] = cavity(ashlar('nvInfill', '#c9b995', '#a39372', '#bead89', 0.5, 0.3, S), 0.02, 0.5)   # the blocked arch's small stones
 M['nvTrim'] = cavity(material('nvTrim', '#e6dcc4', 0.75, vary='#dad0b7', vary_scale=14, bump=0.08, bump_scale=200), 0.02, 0.45)
 M['nvVous'] = cavity(material('nvVous', '#c0ad87', 0.8, vary='#b4a17c', vary_scale=14, bump=0.12, bump_scale=220), 0.02, 0.45)
 M['nvLead'] = material('nvLead', '#939a9d', 0.5, vary='#8f979b', vary_scale=9, bump=0.04, bump_scale=200, metallic=0.25)
 M['nvSeam'] = material('nvSeam', '#aab0b2', 0.45, vary='#a0a6a8', vary_scale=9, metallic=0.25)
 M['nvDoor'] = material('nvDoor', '#4a3426', 0.7, vary='#3f2c20', vary_scale=30)
-M['nvPave'] = ashlar('nvPave', '#e0d6c1', '#b6a993', '#d4c9b2', 1.6, 1.6, S)
+M['nvPave'] = ashlar('nvPave', '#e0d6c1', '#cbbfa8', '#d4c9b2', 1.6, 1.6, S)
 M['nvPath'] = material('nvPath', '#d3c6a8', 0.95, vary='#c7b99a', vary_scale=60, bump=0.2, bump_scale=500)
 M['nvLawn'] = material('nvLawn', '#7f9a4c', 0.9, vary='#738f45', vary_scale=40, bump=0.2, bump_scale=300)
 M['nvHedge'] = material('nvHedge', '#4d6b35', 0.85, vary='#5a7a3c', vary_scale=20, bump=0.3, bump_scale=160)
 M['nvCypress'] = material('nvCypress', '#2f4a2c', 0.85, vary='#3b5734', vary_scale=7, bump=0.35, bump_scale=120)
 M['nvStatue'] = material('nvStatue', '#cfc7b3', 0.7, vary='#c3bba7', vary_scale=20)
 M['nvLampGlass'] = material('nvLampGlass', '#f1e4c0', 0.3)
+M['nvRoof'] = material('nvRoof', '#d3cab6', 0.9, vary='#c9bfaa', vary_scale=30, bump=0.1, bump_scale=300)   # the flat roofs' plaster
+for _m in ('nvStone', 'nvOld', 'nvInfill', 'nvPave'):                    # the joints pressed in more gently
+    for _n in M[_m].node_tree.nodes:
+        if _n.bl_idname == 'ShaderNodeBump' and abs(_n.inputs['Distance'].default_value - 0.0015) < 1e-6:
+            _n.inputs['Strength'].default_value = 0.28
 M['nvField'] = rubble('nvField', '#c9bb9b', '#9c8f74', 0.6, 0.4, S, vary='#bdae8d')
 
 
@@ -282,6 +287,7 @@ K.blob('statue', -20.5, 6.75, 3.3, 0.17, 1.15)
 
 K.box('stone', -33.5, -0.6, -27.5, 24.0, -0.2, 12.5)                      # the convent's west range
 K.box('trim', -27.5, -0.6, -27.25, 12.5, 9.15, 9.45)
+K.box('roof', -33.5, -0.15, -28.0, 24.0, 12.5, 12.56)
 parapet_x(-33.5, -27.5, -0.6, -0.15, 12.5)
 parapet_x(-28.0, -27.5, -0.15, 24.0, 12.5)
 for y in (1.5, 4.5, 7.5, 10.5):
@@ -336,6 +342,8 @@ for a, b, c, d in ((13.5, -0.3, 24.0, 4.5), (12.95, 4.5, 15.8, 21.0), (20.0, 4.5
 parapet_x(13.5, 24.0, -0.3, 0.15, AZ)
 parapet_x(23.55, 24.0, 0.15, 21.0, AZ)
 parapet_x(20.5, 23.55, 20.55, 21.0, AZ)
+for a, b, c, d in ((13.5, 0.15, 23.55, 4.5), (12.95, 4.5, 15.8, 21.0), (20.0, 4.5, 23.55, 20.55), (15.8, 17.0, 20.0, 21.0)):
+    K.box('roof', a, b, c, d, AZ, AZ + 0.06)
 K.box('trim', 13.5, -0.55, 24.25, -0.3, 4.45, 4.75)
 K.box('trim', 24.0, -0.3, 24.25, 21.0, 4.45, 4.75)
 K.portal(18.6, -0.3, 0.0, 1.6, 2.8, 0.0, -1.0, orders=1, shape='round', frame='trim', inner='vous', door='doorw', step=0.35)
@@ -359,6 +367,7 @@ for y in (7.0, 10.3, 13.6):
 
 K.box('stone', 12.95, 21.0, 20.5, 34.0, -0.2, 8.5)                        # the Greek Orthodox convent
 parapet_x(20.05, 20.5, 21.0, 34.0, 8.5)
+K.box('roof', 12.95, 21.0, 20.05, 34.0, 8.5, 8.56)
 K.box('trim', 20.5, 21.0, 20.75, 34.0, 4.05, 4.35)
 for y in (23.0, 26.0, 29.0, 32.0):
     win(20.5, y, 1.0, 0.0, 5.0, 0.9, 1.7, 'round')
@@ -443,7 +452,7 @@ K.people(spots, PL.people_scale(exaggerate=1.5), seed=194)
 
 K.build({'stone': M['nvStone'], 'old': M['nvOld'], 'infill': M['nvInfill'], 'trim': M['nvTrim'], 'vous': M['nvVous'], 'lead': M['nvLead'],
          'seam': M['nvSeam'], 'dark': M['shadow'], 'glass': M['glass'], 'doorw': M['nvDoor'], 'iron': M['iron'], 'lampGlass': M['nvLampGlass'],
-         'cypress': M['nvCypress'], 'trunk': M['trunk'], 'field': M['nvField'], 'bronze': M['bronze'], 'hedge': M['nvHedge'], 'statue': M['nvStatue']})
+         'cypress': M['nvCypress'], 'trunk': M['trunk'], 'field': M['nvField'], 'bronze': M['bronze'], 'hedge': M['nvHedge'], 'statue': M['nvStatue'], 'roof': M['nvRoof']})
 
 R = Matrix.Rotation(math.radians(-64.0), 4, 'Z')
 for ob in list(set(bpy.data.objects) - BEFORE):

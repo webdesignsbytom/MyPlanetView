@@ -1,15 +1,14 @@
 # The Grand Canal at Hangzhou, China, in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres and
-# kept low, as a museum model: Gongchen Bridge in the middle, its three round stone arches (the middle one the widest)
-# on two slender piers with their cutwaters, the arch rings of alternating voussoirs and their keystones, the humped
-# roadway climbing in steps to its crown between low stone parapets and their posts; the canal running straight
-# across the tile from the back left to the front right between quays of stone flags behind long kerbstones, with
-# their railings and flights of water steps, which end inside the rim; a barge under its tarpaulin and a black-awning
-# boat on it; along both
-# banks rows of lime-washed houses under dark tile roofs with their courses, rolls and ridges, between horse-head
-# walls climbing in steps under tiled copings with upturned ends, their doorways in stone frames under carved brick
-# canopies, their small windows and wooden lattices under little tiled hoods, a balcony or two, and a covered
-# walkway on wooden posts along one quay; willows in groups along the quays, the grass, and people on the bridge
-# and the quays.
+# kept low, as a museum model: Gongchen Bridge in the middle, its three round stone arches (the middle one the
+# widest) on two slender piers with their cutwaters, the arch rings of alternating voussoirs and their keystones,
+# the humped roadway climbing in steps to its crown between low stone parapets and their posts; the canal running
+# straight across the tile from the back left to the front right between quays of stone flags behind long
+# kerbstones, with their railings and flights of water steps, which end inside the rim; a barge under its tarpaulin
+# and a black-awning boat on it; along both banks rows of lime-washed houses under dark tile roofs with their
+# courses, rolls and ridges, between horse-head walls climbing in steps under tiled copings with upturned ends,
+# their doorways in stone frames under carved brick canopies, their small windows and wooden lattices under little
+# tiled hoods, a balcony or two, and a covered walkway on wooden posts along one quay; willows in groups along the
+# quays, the grass, and people on the bridge and the quays.
 # The ground is one piece with the base (ground_tile, through scenery.py's Land), its own surface wrapping over
 # the rounded edge and down the side to the wooden band.
 # Run: blender -b --factory-startup -P grand-canal.py -- grand-canal-1024.png 1024 grand-canal.blend [samples]
