@@ -33,7 +33,7 @@ def soften(mat, k):
     return mat
 
 
-M['spStone'] = cavity(soften(ashlar('spStone', '#c7896c', '#a9765f', '#d6a586', 1.8, 0.72, S), 0.3), 0.02, 0.5)
+M['spStone'] = cavity(soften(ashlar('spStone', '#c7896c', '#bc846a', '#d6a586', 1.8, 0.72, S), 0.3), 0.02, 0.5)
 M['spTrim'] = cavity(soften(ashlar('spTrim', '#d6a185', '#b98a72', '#ddac92', 1.2, 0.55, S), 0.25), 0.02, 0.45)
 M['spRecess'] = material('spRecess', '#a66c55', 0.85, vary='#9b634d', vary_scale=20)
 M['spCopper'] = material('spCopper', '#6c9f8a', 0.5, vary='#5f927d', vary_scale=18, bump=0.05, bump_scale=200, metallic=0.25)

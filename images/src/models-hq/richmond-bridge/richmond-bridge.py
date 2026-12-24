@@ -169,10 +169,10 @@ def zg(u, v):
 
 
 # ------------------------------------------------------------------ materials
-SAND = cavity(ashlar('rbSandstone', '#bf9f70', '#8a7256', '#ae8d61', 0.95, 0.42, S), 0.025, 0.55)
-SAND2 = cavity(ashlar('rbCutwater', '#b99a6c', '#857055', '#a98a5f', 0.8, 0.5, S), 0.025, 0.55)
+SAND = cavity(ashlar('rbSandstone', '#bf9f70', '#a48a68', '#ae8d61', 1.3, 0.55, S), 0.025, 0.55)
+SAND2 = cavity(ashlar('rbCutwater', '#b99a6c', '#9e8566', '#a98a5f', 1.1, 0.55, S), 0.025, 0.55)
 VOUSSOIRS = [cavity(material(f'rbVoussoir{k}', c, 0.85, vary=v, vary_scale=1.0 / (0.5 * S), bump=0.4, bump_scale=1.0 / (0.05 * S)), 0.02, 0.55)
-             for k, (c, v) in enumerate((('#c8a978', '#bea06f'), ('#b8986a', '#ad8e61'), ('#d0b488', '#c6aa7e')))]
+             for k, (c, v) in enumerate((('#dcc396', '#d3b98c'), ('#d2b788', '#c9ad7f'), ('#e3cca2', '#dac398')))]
 COPING = cavity(material('rbCoping', '#cdb58a', 0.85, vary='#bfa67b', vary_scale=1.0 / (0.6 * S), bump=0.4, bump_scale=1.0 / (0.05 * S)), 0.02, 0.55)
 ROAD = material('rbRoad', '#7d786f', 0.9, vary='#736e66', vary_scale=1.0 / (0.8 * S), bump=0.3, bump_scale=1.0 / (0.05 * S))
 CSTONE = cavity(rubble('rbChurchStone', '#c8ad80', '#8d7658', 0.8, 0.35, S, vary='#b99d70'), 0.025, 0.55)

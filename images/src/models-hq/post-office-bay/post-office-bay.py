@@ -38,7 +38,7 @@ SHELL = tex('pbShell', '#3a342c', 0.75, '#332e27', 0.4)
 SCUTE = tex('pbScute', '#5d5546', 0.7, '#4e4739', 0.3, bump=0.3, grain=0.02)
 SKIN = tex('pbSkin', '#6e685c', 0.85, '#615b50', 0.2, bump=0.5, grain=0.015)
 LION = tex('pbSeaLion', '#75624f', 0.55, '#86725c', 0.6, bump=0.05, grain=0.05)
-IGUANA = tex('pbIguana', '#5f5650', 0.8, '#8e4e3b', 0.25, bump=0.6, grain=0.012)
+IGUANA = tex('pbIguana', '#3b3633', 0.62, '#5a3a31', 0.3, bump=0.6, grain=0.012)
 SALT = material('pbSalt', '#cfc9bb', 0.9)
 DARK = material('pbDark', '#1d1a17', 0.35)
 DRIFT = tex('pbDrift', '#b8ad9a', 0.85, '#a89c88', 0.5, bump=0.3, grain=0.03)
@@ -454,43 +454,74 @@ def sea_lion(x, y, yaw):
 sea_lion(-0.6, -3.8, math.radians(-14))
 
 
-# ------------------------------------------------------------------ the marine iguanas on the rocks
-def iguana(k, x, y, yaw, s=1.25, bend=1.0):
-    spine = [(0.3, 0.0, 0.025), (0.27, 0.0, 0.05), (0.22, 0.0, 0.066), (0.16, 0.0, 0.062), (0.11, 0.0, 0.06), (0.04, 0.0, 0.088), (-0.06, 0.0, 0.1), (-0.16, 0.0, 0.094),
-             (-0.26, 0.0, 0.072), (-0.36, 0.015, 0.05), (-0.5, 0.05, 0.036), (-0.66, 0.1, 0.025), (-0.82, 0.12, 0.015), (-0.95, 0.1, 0.007)]
+# ------------------------------------------------------------------ the marine iguanas basking on the rocks
+IG_SPINE = [(0.3, 0.0, 0.03), (0.27, 0.0, 0.058), (0.22, 0.0, 0.075), (0.16, 0.0, 0.072), (0.11, 0.0, 0.076), (0.04, 0.0, 0.11), (-0.06, 0.0, 0.125),
+            (-0.16, 0.0, 0.118), (-0.26, 0.0, 0.09), (-0.35, 0.03, 0.066), (-0.45, 0.1, 0.05), (-0.52, 0.2, 0.038), (-0.55, 0.31, 0.028), (-0.53, 0.41, 0.019),
+            (-0.47, 0.49, 0.011), (-0.4, 0.53, 0.005)]
+IG_FEET = [(0.07, 1), (0.07, -1), (-0.2, 1), (-0.2, -1)]
+
+
+def on_rock(x, y):
+    z = ground(x, y)
+    for t in SURF:
+        hit = t.ray_cast(Vector((x, y, 30.0)), Vector((0.0, 0.0, -1.0)))
+        if hit[0] is not None and hit[0].z > z + 0.12:
+            return True
+    return False
+
+
+def iguana_fits(x, y, yaw, s, bend):
+    R = Matrix.Rotation(yaw, 3, 'Z')
+    pts = [(u, v * bend) for u, v, r in IG_SPINE] + [(u + 0.02, e * 0.17) for u, e in IG_FEET]
+    for u, v in pts:
+        q = Vector((x, y, 0.0)) + R @ (Vector((u, v, 0.0)) * s)
+        if not on_rock(q.x, q.y):
+            return False
+    return True
+
+
+def iguana(k, x, y, yaw, s=1.35, bend=1.0):
+    """A marine iguana basking on the rock: its chunky body draped over the rock's shape, its tail curled
+    along it, its short legs tucked in close, the spiny crest raised down its back, salt on its head."""
     R = Matrix.Rotation(yaw, 3, 'Z')
     world = []
-    for u, v, r in spine:                        # draped over the rock under it
+    for u, v, r in IG_SPINE:
         p = Vector((x, y, 0.0)) + R @ (Vector((u, v * bend, 0.0)) * s)
-        world.append((p.x, p.y, surface(p.x, p.y) + r * s * 0.8, r * s))
-    body(bmfor(IGUANA), Matrix.Identity(4), world, 1.35, 0.75, 12)
+        world.append((p.x, p.y, surface(p.x, p.y) + r * s * 0.72, r * s))
+    body(bmfor(IGUANA), Matrix.Identity(4), world, 1.45, 0.72, 12)
     head = Vector(world[2][:3])
-    ellipsoid(bmfor(SALT), Matrix.Translation(head + Vector((0.0, 0.0, 0.045 * s))) @ Matrix.Rotation(yaw, 4, 'Z'), (0.06 * s, 0.05 * s, 0.02 * s), 10, 6)
+    ellipsoid(bmfor(SALT), Matrix.Translation(head + Vector((0.0, 0.0, 0.05 * s))) @ Matrix.Rotation(yaw, 4, 'Z'), (0.065 * s, 0.055 * s, 0.022 * s), 10, 6)
     for e in (-1, 1):
-        ellipsoid(bmfor(DARK), Matrix.Translation(head + R @ Vector((0.02, e * 0.06, 0.025)) * s), (0.014 * s, 0.012 * s, 0.012 * s), 6, 4)
-    for i in range(3, 11):                       # the spiky crest down its back
-        a, b = Vector(world[i][:3]), Vector(world[i + 1][:3])
+        ellipsoid(bmfor(DARK), Matrix.Translation(head + R @ Vector((0.02, e * 0.075, 0.02)) * s), (0.015 * s, 0.013 * s, 0.013 * s), 6, 4)
+    for i in range(1, 12):                       # the crest, raised, tallest over the neck and shoulders
+        a, b_ = Vector(world[i][:3]), Vector(world[i + 1][:3])
         for f in (0.0, 0.5):
-            c = a + (b - a) * f
+            c = a + (b_ - a) * f
             r = world[i][3]
-            hgt = (0.065 if i < 9 else 0.04) * s
-            bmesh.ops.create_cone(bmfor(IGUANA), cap_ends=True, segments=5, radius1=0.016 * s, radius2=0.0, depth=hgt,
-                                  matrix=W @ Matrix.Translation(c + Vector((0.0, 0.0, r * 0.8 + hgt / 2 - 0.006))))
-    for u in (0.06, -0.22):                      # its legs splayed out, gripping
-        for e in (-1, 1):
-            hip = Vector((x, y, 0.0)) + R @ (Vector((u, e * 0.08, 0.0)) * s)
-            knee = Vector((x, y, 0.0)) + R @ (Vector((u + 0.03, e * 0.17, 0.0)) * s)
-            foot = Vector((x, y, 0.0)) + R @ (Vector((u + 0.07, e * 0.21, 0.0)) * s)
-            pts = [hip + Vector((0.0, 0.0, surface(hip.x, hip.y) + 0.04 * s)), knee + Vector((0.0, 0.0, surface(knee.x, knee.y) + 0.06 * s)),
-                   foot + Vector((0.0, 0.0, surface(foot.x, foot.y) + 0.01 * s))]
-            tube(f'pbIguanaLeg{k}{u}{e}', IGUANA, [W @ p for p in pts], 0.03 * s * S)
-            for t in (-0.4, 0.4):
-                tp = pts[2] + R @ (Vector((0.05 * math.cos(t), e * 0.04, 0.0)) * s)
-                tube(f'pbIguanaToe{k}{u}{e}{t}', IGUANA, [W @ pts[2], W @ Vector((tp.x + 0.02 * t * s, tp.y, surface(tp.x, tp.y) + 0.008))], 0.013 * s * S)
+            hgt = (0.1 if 3 <= i <= 6 else 0.07 if i < 10 else 0.045) * s
+            bmesh.ops.create_cone(bmfor(IGUANA), cap_ends=True, segments=5, radius1=0.022 * s, radius2=0.0, depth=hgt,
+                                  matrix=W @ Matrix.Translation(c + Vector((0.0, 0.0, r * 0.72 + hgt / 2 - 0.01))))
+    for u, e in IG_FEET:                         # short legs tucked in close, the feet stubby on the rock
+        hip = Vector((x, y, 0.0)) + R @ (Vector((u, e * 0.09, 0.0)) * s)
+        foot = Vector((x, y, 0.0)) + R @ (Vector((u + 0.03, e * 0.17, 0.0)) * s)
+        pts = [hip + Vector((0.0, 0.0, surface(hip.x, hip.y) + 0.06 * s)), foot + Vector((0.0, 0.0, surface(foot.x, foot.y) + 0.02 * s))]
+        rs = []
+        for i, p in enumerate(pts):
+            rr = (0.045 if i == 0 else 0.035) * s
+            rs.append([W @ (p + Vector((math.cos(2 * math.pi * j / 8) * rr, math.sin(2 * math.pi * j / 8) * rr, 0.0))) for j in range(8)])
+        rings_into(bmfor(IGUANA), rs)
+        ellipsoid(bmfor(IGUANA), Matrix.Translation(pts[1] + Vector((0.0, 0.0, -0.01 * s))) @ Matrix.Rotation(yaw, 4, 'Z'), (0.06 * s, 0.045 * s, 0.022 * s), 8, 6)
 
 
-for k, (x, y, yaw, bend) in enumerate(((-2.95, -1.45, 0.4, 1.0), (-3.35, -1.9, 2.5, -1.0), (-2.65, 2.05, -0.4, 1.0), (-3.0, 2.5, 1.0, -1.0), (-3.4, 3.25, 2.1, 1.0))):
-    iguana(k, x, y, yaw, bend=bend)
+IGUANAS = 0
+for k, (x, y, yaw0, bend, sz) in enumerate(((-3.0, -1.55, 0.4, 1.0, 1.35), (-2.75, 2.15, -0.5, 1.0, 1.35), (-3.4, 3.2, 2.0, -1.0, 1.1))):
+    for step in range(24):                       # turned until all of it lies on the rock
+        yaw = yaw0 + ((step + 1) // 2) * 0.26 * (1 if step % 2 else -1)
+        if iguana_fits(x, y, yaw, sz, bend):
+            iguana(k, x, y, yaw, s=sz, bend=bend)
+            IGUANAS += 1
+            break
+print(f'IGUANAS placed: {IGUANAS}')
 
 
 # ------------------------------------------------------------------ a driftwood log on the sand

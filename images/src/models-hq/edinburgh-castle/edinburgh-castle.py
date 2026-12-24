@@ -23,9 +23,9 @@ BEFORE = set(bpy.data.objects)
 rng = random.Random(1093)
 PL = Plan(0.0115, origin=(10.0, -22.0))
 S = PL.S
-CR = 50.0               # the summit's height above the ground at the rock's foot, metres
+CR = 48.0               # the summit's height above the ground at the rock's foot, metres
 
-M['basalt'] = layered('castleRock', ['#5d5853', '#6a645d', '#524d49', '#64605a'], scale=22.0, distortion=2.5, rough=0.9, bump=0.6, bump_scale=60)
+M['basalt'] = layered('castleRock', ['#4a4642', '#56514b', '#3f3c39', '#5d574f', '#4d4a43'], scale=34.0, distortion=3.0, rough=0.9, bump=0.7, bump_scale=60)
 M['ledge'] = material('ledgeRock', '#6f6a63', 0.9, vary='#605b55', vary_scale=30, bump=0.5, bump_scale=200)
 M['scrub'] = material('cragScrub', '#4c6b34', 0.9, vary='#5d7a3c', vary_scale=40, bump=0.4, bump_scale=300)
 M['sandstoneE'] = cavity(material('edinSandstone', '#b7aa93', 0.75, vary='#a89a82', vary_scale=22, bump=0.2, bump_scale=140), 0.01, 0.5)
@@ -69,8 +69,34 @@ def sdf(X, Y):
     return (-best if inside(X, Y, SUMMIT) else best), s
 
 
-W, WE = 14.0, 11.0      # how far the cliffs reach out from the summit's edge, and from the Esplanade's
-FACE_KNOTS = ((0.0, 1.0), (0.2, 0.74), (0.33, 0.71), (0.55, 0.47), (0.68, 0.44), (0.9, 0.23), (1.0, 0.2))
+WE = 11.0               # how far the cliffs reach out from the Esplanade's edge
+FACE_KNOTS = ((0.0, 1.0), (0.12, 0.78), (0.22, 0.74), (0.45, 0.5), (0.58, 0.46), (0.85, 0.24), (1.0, 0.2))
+PERIM = SEGS[-1][5] + SEGS[-1][6]
+REACH_M = 1.27 / S                  # how far from the tile's middle the rock's foot may come, metres
+
+
+def edge_at(s):
+    """The summit's edge s metres along it, and the way out from it."""
+    s %= PERIM
+    for ax, ay, dx, dy, LL, c0, L in SEGS:
+        if s <= c0 + L:
+            t = (s - c0) / L
+            return ax + dx * t, ay + dy * t, dy / L, -dx / L
+    return SEGS[0][0], SEGS[0][1], 0.0, 1.0
+
+
+def _reach(s):
+    """The cliff's reach here: wide and buttressed along the long north and south faces, tight at the ends,
+    and never so far that its foot leaves the tile."""
+    ex, ey, nx, ny = edge_at(s)
+    north = sum(abs(edge_at(s + k)[3]) for k in (-12.0, -6.0, 0.0, 6.0, 12.0)) / 5.0
+    px, py = ex - PL.ox, ey - PL.oy
+    b = px * nx + py * ny
+    dmax = -b + math.sqrt(max(0.0, b * b - (px * px + py * py) + REACH_M * REACH_M))
+    return 13.0 + 11.0 * max(0.0, (north - 0.55) / 0.45), dmax
+
+
+REACH_TAB = [_reach(0.5 * i) for i in range(int(PERIM / 0.5) + 2)]
 
 
 def face(u):
@@ -82,15 +108,22 @@ def face(u):
     return FACE_KNOTS[-1][1]
 
 
-def cliff_z(d, s, top, w0):
+def cliff_z(d, s, top, w0=None):
     """A basalt cliff d metres out from its top edge, s metres along it: ribbed and fluted from top to foot,
     its ledges wandering, a steep apron of scree at the foot."""
-    w = w0 * (1.0 + 0.12 * math.sin(s / 2.3) + 0.07 * math.sin(s / 5.3 + 1.0) + 0.03 * math.sin(s / 1.15 + 0.4) + 0.025 * math.sin(s / 0.45))
+    dmax = 1e9
+    if w0 is None:
+        w0, dmax = REACH_TAB[int((s % PERIM) / 0.5)]
+    gully = max(0.0, math.sin(s / 9.0 + 0.8 * math.sin(s / 23.0))) ** 2
+    spur = max(0.0, math.sin(s / 13.0 + 1.1)) ** 3
+    w = w0 * (1.08 + 0.3 * spur - 0.32 * gully - 0.05 * (1.0 + math.sin(s / 2.3)) - 0.025 * (1.0 + math.sin(s / 5.3 + 1.0)) - 0.02 * (1.0 + math.sin(s / 0.45)))
+    w = min(w, dmax)
     t = d / w
     if t >= 1.0:
         return 0.0
     if t < 0.6:
-        return top * face(t / 0.6 + 0.06 * math.sin(s / 6.5) * math.sin(math.pi * t / 0.6))
+        bend = math.sin(math.pi * t / 0.6)
+        return top * face(t / 0.6 + (0.14 * math.sin(s / 6.5) + 0.08 * math.sin(s / 2.9)) * bend)
     return top * 0.2 * (1.0 - (t - 0.6) / 0.4) ** 1.5
 
 
@@ -98,7 +131,7 @@ def crag(X, Y):
     if X < -125.0 or X > 135.0 or Y < -80.0 or Y > 70.0:
         return 0.0
     d, s = sdf(X, Y)
-    return CR if d <= 0.0 else cliff_z(d, s, CR, W)
+    return CR if d <= 0.0 else cliff_z(d, s, CR)
 
 
 def esplanade(X, Y):
@@ -140,37 +173,26 @@ def pick(zu, nz, x, y):
 
 
 ground_tile(H, [M['basalt'], M['ledge'], M['lawn'], M['summitGround'], M['paving']], pick, rings=340, segs=1100)
-PERIM = SEGS[-1][5] + SEGS[-1][6]
-
-
-def edge_at(s):
-    """The summit's edge s metres along it, and the way out from it."""
-    s %= PERIM
-    for ax, ay, dx, dy, LL, c0, L in SEGS:
-        if s <= c0 + L:
-            t = (s - c0) / L
-            return ax + dx * t, ay + dy * t, dy / L, -dx / L
-    return SEGS[0][0], SEGS[0][1], 0.0, 1.0
-
-
 # scrub and tufts on the cliffs' ledges, in 3D
 TUFTS = []
 srng = random.Random(77)
 for i in range(5000):
-    if len(TUFTS) > 420:
+    if len(TUFTS) > 900:
         break
-    ex, ey, nx, ny = edge_at(srng.uniform(0.0, PERIM))
-    dd = srng.uniform(1.0, 0.62 * W)
+    s0 = srng.uniform(0.0, PERIM)
+    ex, ey, nx, ny = edge_at(s0)
+    w0, dmax = REACH_TAB[int(s0 / 0.5)]
+    dd = srng.uniform(1.0, min(1.3 * w0, dmax))
     X, Y = ex + nx * dd, ey + ny * dd
     z = Hm(X, Y)
-    if not 6.0 < z < CR - 4.0:
+    if not 1.0 < z < CR - 4.0:
         continue
     e = 0.7
     sl = math.hypot(Hm(X + e, Y) - Hm(X - e, Y), Hm(X, Y + e) - Hm(X, Y - e)) / (2 * e)
-    if sl > 0.85:
+    if sl > (1.1 if z > 9.0 else 2.2):
         continue
     for q in range(srng.randint(2, 4)):
-        r = srng.uniform(0.55, 1.1)
+        r = srng.uniform(0.9, 1.8)
         TUFTS.append((PL.p(X + srng.uniform(-1.0, 1.0), Y + srng.uniform(-1.0, 1.0), z + 0.3 * r), r * S, 0.75))
 blob_cloud('cragScrub', M['scrub'], TUFTS, subdivisions=1)
 
@@ -334,10 +356,11 @@ K.build({'stone': M['sandstoneE'], 'dark': M['sandstoneDark'], 'trim': M['edTrim
 
 # ------------------------------------------------------------------ a few trees at the rock's foot, and people
 FOOT = []
-for s0, n in ((22.0, 3), (70.0, 4), (150.0, 3), (205.0, 3), (300.0, 4), (390.0, 3)):      # clumps of trees hugging the rock's foot
+for s0, n in ((22.0, 3), (58.0, 4), (110.0, 3), (165.0, 4), (205.0, 3), (260.0, 3), (320.0, 4), (390.0, 3)):      # clumps of trees hugging the rock's foot
     ex, ey, nx, ny = edge_at(s0)
     for q in range(n):
-        dd = W * 1.15 + srng.uniform(1.0, 5.0)
+        w0, dmax = REACH_TAB[int((s0 % PERIM) / 0.5)]
+        dd = min(1.1 * w0, dmax) + srng.uniform(1.0, 5.0)
         u = srng.uniform(-6.0, 6.0)
         FOOT.append((ex + nx * dd - ny * u, ey + ny * dd + nx * u, srng.uniform(8.5, 12.0)))
 for k, (X, Y, h) in enumerate(FOOT):

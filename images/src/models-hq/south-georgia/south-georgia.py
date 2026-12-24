@@ -34,19 +34,20 @@ class HPlan(Plan):
         super().__init__(scale)
         self.set()
 
-    def set(self, cx=0.0, cy=0.0, a=0.0, z=0.0):
-        self.cx, self.cy, self.c, self.s, self.zoff = cx, cy, math.cos(a), math.sin(a), z
+    def set(self, cx=0.0, cy=0.0, a=0.0, z=0.0, k=1.0):
+        self.cx, self.cy, self.c, self.s, self.zoff, self.k = cx, cy, math.cos(a), math.sin(a), z, k
 
     def xy(self, x, y):
-        return ((self.cx + x * self.c - y * self.s) * self.S, (self.cy + x * self.s + y * self.c) * self.S)
+        X, Y = self.world(x, y)
+        return X * self.S, Y * self.S
 
     def p(self, x, y, z=0.0):
         X, Y = self.xy(x, y)
-        return Vector((X, Y, G + (z + self.zoff) * self.S))
+        return Vector((X, Y, G + (z * self.k + self.zoff) * self.S))
 
     def world(self, x, y):
         """A point of the current frame in plan metres."""
-        return self.cx + x * self.c - y * self.s, self.cy + x * self.s + y * self.c
+        return self.cx + self.k * (x * self.c - y * self.s), self.cy + self.k * (x * self.s + y * self.c)
 
 
 def ccw(poly):
@@ -63,10 +64,10 @@ def sst(a, b, t):
 PL = HPlan(0.036)
 S = PL.S
 K = Kit(PL)
-CX, CY, CA = -7.0, -4.0, math.radians(-30.0)              # the church: its tower's front middle and its turn
-TANKS = ((13.0, 6.5, 3.0, 5.6), (20.5, 2.0, 3.4, 6.2), (27.0, 9.0, 3.0, 5.2))     # the oil tanks: x, y, radius, height
+CX, CY, CA, CK = -9.0, -6.0, math.radians(-30.0), 1.2    # the church: its tower's front middle, its turn, drawn a fifth larger
+TANKS = ((13.0, 6.5, 2.6, 5.2), (20.0, 2.5, 3.0, 5.8), (26.5, 9.5, 2.6, 4.8))     # the oil tanks: x, y, radius, height
 SHED = (30.0, -7.0, math.radians(12.0), 12.0, 6.0)                                 # the shed: x, y, turn, length, depth
-SHIP = (16.0, -16.0, math.radians(168.0), math.radians(-9.0), -1.4)                # the Petrel: x, y, heading, heel, keel
+SHIP = (16.0, -19.0, math.radians(168.0), math.radians(-9.0), -1.4)                # the Petrel: x, y, heading, heel, keel
 # the church, in its own frame: x across, y from the tower's front back to the chancel
 NW, N0, N1, EAVE, RIDGE = 4.6, 2.9, 19.0, 6.0, 11.8       # the nave
 TW, T1, TB, TH, SP = 2.5, 4.6, 12.6, 16.4, 10.5             # the tower: half-width, back, belfry floor, top, spire
@@ -77,7 +78,7 @@ PADZ = 1.7                                                 # its level terrace o
 
 # ------------------------------------------------------------------ the ground: the cove in front, the shingle shore, the tussock rising behind
 def shore(X):
-    return -15.0 + 2.5 * math.sin(X / 11.0 + 0.4) + 1.0 * math.sin(X / 4.3)
+    return -18.0 + 2.5 * math.sin(X / 11.0 + 0.4) + 1.0 * math.sin(X / 4.3)
 
 
 def sea_d(X, Y):
@@ -87,9 +88,9 @@ def sea_d(X, Y):
 
 def pad(X, Y):
     """1 on the church's terrace, falling to 0 three metres out from it."""
-    u = (X - CX) * math.cos(CA) + (Y - CY) * math.sin(CA)
-    v = -(X - CX) * math.sin(CA) + (Y - CY) * math.cos(CA)
-    return 1.0 - sst(0.0, 3.0, max(abs(u) - NW - 0.8, P0 - 2.4 - v, v - C1 - 0.8, 0.0))
+    u = ((X - CX) * math.cos(CA) + (Y - CY) * math.sin(CA)) / CK
+    v = (-(X - CX) * math.sin(CA) + (Y - CY) * math.cos(CA)) / CK
+    return 1.0 - sst(0.0, 3.0 / CK, max(abs(u) - NW - 0.8, P0 - 2.4 - v, v - C1 - 0.8, 0.0))
 
 
 def base(x, y):
@@ -131,7 +132,7 @@ def gravel(X, Y):
     u, v = (X - sx) * math.cos(sa) + (Y - sy) * math.sin(sa), -(X - sx) * math.sin(sa) + (Y - sy) * math.cos(sa)
     if abs(u) < sl / 2 + 2.0 and abs(v) < sd / 2 + 2.0:
         return True
-    ax, ay = CX + 3.2 * math.sin(CA), CY - 3.2 * math.cos(CA)          # the path from the porch's steps to the shore
+    ax, ay = CX + 3.2 * CK * math.sin(CA), CY - 3.2 * CK * math.cos(CA)          # the path from the porch's steps to the shore
     bx, by = ax - 1.5, shore(ax - 1.5)
     t = max(0.0, min(1.0, ((X - ax) * (bx - ax) + (Y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)))
     return math.hypot(X - ax - t * (bx - ax), Y - ay - t * (by - ay)) < 1.1 + 0.4 * noise.noise(Vector((X * 0.4, Y * 0.4, 5.0)))
@@ -351,7 +352,7 @@ def tiled(cx, cy, z0, prof, sides, tile, pattern, roll):
 
 # ------------------------------------------------------------------ the church, in its own frame: x across, y from the tower's front back to the chancel
 FL = PADZ + 0.45
-PL.set(CX, CY, CA, FL)
+PL.set(CX, CY, CA, FL, CK)
 for x0, y0, x1, y1 in ((-NW, N0, NW, N1), (-TW, 0.0, TW, T1), (-CW, N1, CW, C1), (-PW, P0, PW, 0.0)):
     K.box('footing', x0 - 0.15, y0 - 0.15, x1 + 0.15, y1 + 0.15, -3.0, 0.02)
 K.box('board', -NW, N0, NW, N1, 0.0, EAVE)
@@ -394,7 +395,7 @@ boards(-TW, 0.0, TW, 0.0, 0.0, -1.0, 0.0, TH - 0.6, [(TW + win[0], TW + win[1], 
 for s in (-1, 1):
     boards(s * TW, 0.0, s * TW, T1, s, 0.0, 0.0, TH - 0.6, [(T1 / 2 + bel[1][0], T1 / 2 + bel[1][1], bel[1][2], bel[1][3]), (0.0, T1, TB - 0.2, TB + 0.2)])
 tiled(0.0, T1 / 2, TH, [(TW + 0.3, 0.0), (TW - 0.2, 0.7), (0.08, SP)], 8, 0.55, lambda q, j: 'sp1' if (q * 3 + j * 5) % 7 == 0 else 'sp0', 'roofD')
-K.blob('gold', 0.0, T1 / 2, TH + SP + 0.3, 0.3)
+K.blob('gold', 0.0, T1 / 2, TH + SP + 0.3, 0.3 * CK)
 K.box('gold', -0.07, T1 / 2 - 0.07, 0.07, T1 / 2 + 0.07, TH + SP + 0.5, TH + SP + 2.1)
 K.box('gold', -0.5, T1 / 2 - 0.07, 0.5, T1 / 2 + 0.07, TH + SP + 1.4, TH + SP + 1.55)
 # the porch at the tower's foot, its doors, roof and steps
@@ -411,7 +412,7 @@ boards(-PW, P0, PW, P0, 0.0, -1.0, 0.0, PR - 0.3, [(PW + door[0], PW + door[1], 
 for s in (-1, 1):
     hole = gothic(s * PW, P0 / 2, s, 0.0, 1.2, 0.5, 1.0, 0.35)
     boards(s * PW, P0, s * PW, 0.0, s, 0.0, 0.0, PE - 0.1, [(-P0 / 2 + hole[0], -P0 / 2 + hole[1], hole[2], hole[3])])
-g = gz(*PL.world(0.0, P0 - 1.6)) - FL
+g = (gz(*PL.world(0.0, P0 - 1.6)) - FL) / CK
 n = max(1, math.ceil(-g / 0.2))
 for i in range(n):                                         # the steps up to the doors
     K.box('footing', -1.2, P0 - 0.35 * (n - i), 1.2, P0, g - 0.3, g + (-g) * (i + 1) / n - 0.02)
@@ -638,14 +639,14 @@ def open_ground(x, y):
     X, Y = x / S, y / S
     if sea_d(X, Y) > -5.5 or gravel(X, Y):
         return -1.0
-    cx, cy = CX - 10.0 * math.sin(CA), CY + 10.0 * math.cos(CA)
-    if math.hypot(X - cx, Y - cy) < 13.0:
+    cx, cy = CX - 10.0 * CK * math.sin(CA), CY + 10.0 * CK * math.cos(CA)
+    if math.hypot(X - cx, Y - cy) < 13.0 * CK:
         return -1.0
     return (PL.reach * S - 0.01 - math.hypot(x, y)) / 0.02
 
 
 grass_drifts(land, open_ground, size=0.03, density=2.2, cap=900, seed=31, colours=('#6f7d3e', '#7d8a47', '#66733a'))
-SPOTS = [(x, y, gz(x, y)) for x, y in ((-9.5, -9.0), (-6.8, -9.6), (0.5, -8.4), (-13.0, -5.5))]
+SPOTS = [(x, y, gz(x, y)) for x, y in ((-11.5, -13.0), (-8.5, -13.5), (-1.5, -12.0), (-15.0, -9.0))]
 K.people(SPOTS, PL.people_scale(1.5), seed=1913)
 R_TURN = Matrix.Rotation(math.radians(-36.0), 4, 'Z')   # the cove to the camera, the church three-quarters
 for ob in set(bpy.data.objects) - BEFORE:
