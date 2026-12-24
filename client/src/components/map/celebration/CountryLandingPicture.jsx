@@ -3,8 +3,8 @@ import React, { useMemo } from 'react';
 import '@/styles/celebration.css';
 // Components
 import CelebrationOutline from './CelebrationOutline';
+import CelebrationModelRow from './CelebrationModelRow';
 import LandingFlight from './LandingFlight';
-import LandmarkModelImage from './LandmarkModelImage';
 // Utils
 import { countryOutline } from '@/utils/map/countryOutline';
 
@@ -13,7 +13,6 @@ const LAYER = 'col-start-1 row-start-1 grid h-full w-full min-h-0';
 // The models' height for each unit of their size: a little bigger than the 4 they were on a
 // phone, half as big again on a wide screen, where the picture is taller (24 Dec 2026, the
 // user's wish: "making the models bigger where possible")
-const MODEL_SCALE = '[--celebration-model:4.6] sideways:[--celebration-model:4.2] shortphone:[--celebration-model:4.2] lg:nophone:[--celebration-model:6.6]';
 // Each model pops up this long after the one before it, the first once the plane has landed
 const FIRST_MODEL_S = 2;
 const MODEL_STEP_S = 0.15;
@@ -46,15 +45,7 @@ function CountryLandingPicture({ code, name, models }) {
         </div>
         <LandingFlight />
       </div>
-      {models.length ? (
-        <div className={`relative grid grid-flow-col items-end justify-center gap-1 ${MODEL_SCALE}`} data-celebration-models=''>
-          {models.map((model, i) => (
-            <span key={model.id} className='celebration-pop-late grid' style={{ '--pop-delay': `${FIRST_MODEL_S + i * MODEL_STEP_S}s` }}>
-              <LandmarkModelImage model={model} height={`calc(var(--celebration-model) * ${model.size}rem)`} />
-            </span>
-          ))}
-        </div>
-      ) : null}
+      <CelebrationModelRow models={models} first={FIRST_MODEL_S} step={MODEL_STEP_S} />
     </div>
   );
 }

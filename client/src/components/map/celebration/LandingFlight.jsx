@@ -3,12 +3,12 @@ import React, { useId } from 'react';
 import '@/styles/celebration.css';
 // Components
 import { PLANE_ARROW_PATH } from '@/components/common/PlaneArrow';
+import CelebrationRings from './CelebrationRings';
 
 // The flight: an arc of a circle 300 across round (-150, 259.8), from off the box's left to its
 // middle, (0, 0). The plane's group turns about the arc's middle from -20° to 30° (celebration-fly),
 // so the plane follows the arc nose first, as the trail is drawn behind it (celebration-trail-draw)
 const ARC = 'M -252.6 -22.1 A 300 300 0 0 1 0 0';
-const RING = 'celebration-ring absolute left-1/2 top-1/2 size-16 -translate-1/2 rounded-full border-2';
 
 /**
  * The celebration's landing (24 Dec 2026, the user's pick from the celebration lab): the site's
@@ -21,8 +21,7 @@ function LandingFlight() {
   const maskId = useId();
   return (
     <>
-      <span aria-hidden='true' className={`${RING} border-poster-gold-light`} />
-      <span aria-hidden='true' className={`${RING} border-poster-cream`} style={{ '--ring-delay': '1.8s' }} />
+      <CelebrationRings at={1.55} />
       <svg
         aria-hidden='true'
         viewBox='-150 -60 300 120'
