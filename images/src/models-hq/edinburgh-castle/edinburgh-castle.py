@@ -70,7 +70,7 @@ def sdf(X, Y):
 
 
 WE = 11.0               # how far the cliffs reach out from the Esplanade's edge
-FACE_KNOTS = ((0.0, 1.0), (0.12, 0.78), (0.22, 0.74), (0.45, 0.5), (0.58, 0.46), (0.85, 0.24), (1.0, 0.2))
+FACE_KNOTS = ((0.0, 1.0), (0.1, 0.8), (0.25, 0.77), (0.42, 0.55), (0.58, 0.52), (0.8, 0.28), (1.0, 0.2))
 PERIM = SEGS[-1][5] + SEGS[-1][6]
 REACH_M = 1.27 / S                  # how far from the tile's middle the rock's foot may come, metres
 
@@ -108,16 +108,25 @@ def face(u):
     return FACE_KNOTS[-1][1]
 
 
+def tri(x):
+    """A triangle wave, 0 to 1 and back, period 1."""
+    return 2.0 * abs(x - math.floor(x + 0.5))
+
+
 def cliff_z(d, s, top, w0=None):
     """A basalt cliff d metres out from its top edge, s metres along it: ribbed and fluted from top to foot,
     its ledges wandering, a steep apron of scree at the foot."""
     dmax = 1e9
     if w0 is None:
         w0, dmax = REACH_TAB[int((s % PERIM) / 0.5)]
-    gully = max(0.0, math.sin(s / 9.0 + 0.8 * math.sin(s / 23.0))) ** 2
+    shift = 1.5 * tri(s / 7.0) + 2.0 * tri(s / 19.0 + 0.3)              # the face standing out in faceted columns, a rock shelf above them
+    d -= shift
+    if d <= 0.0:
+        return top
+    gully = max(0.0, math.sin(s / 9.0 + 0.8 * math.sin(s / 23.0))) ** 6
     spur = max(0.0, math.sin(s / 13.0 + 1.1)) ** 3
-    w = w0 * (1.08 + 0.3 * spur - 0.32 * gully - 0.05 * (1.0 + math.sin(s / 2.3)) - 0.025 * (1.0 + math.sin(s / 5.3 + 1.0)) - 0.02 * (1.0 + math.sin(s / 0.45)))
-    w = min(w, dmax)
+    w = w0 * (1.08 + 0.3 * spur - 0.4 * gully - 0.05 * (1.0 + math.sin(s / 2.3)) - 0.025 * (1.0 + math.sin(s / 5.3 + 1.0)) - 0.02 * (1.0 + math.sin(s / 0.45)))
+    w = min(w, dmax - shift)
     t = d / w
     if t >= 1.0:
         return 0.0
@@ -164,6 +173,8 @@ def pick(zu, nz, x, y):
     X, Y = to_plan(x, y)
     z = zu / S
     if z > CR - 0.08 and nz > 0.9:
+        if sdf(X, Y)[0] > 0.4:
+            return LEDGE                                                              # the rock's shelves outside the walls
         return PAVE if 4.0 < X < 34.0 and -16.0 < Y < 8.0 else TOP                    # Crown Square paved
     if X > 99.0 and -14.0 < Y < 22.0 and nz > 0.85 and z > CR - 7.0:
         return TOP                                                                    # the Esplanade
