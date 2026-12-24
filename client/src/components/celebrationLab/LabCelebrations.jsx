@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useId, useMemo } from 'react';
 // Icons
 import { FaPencilAlt } from 'react-icons/fa';
 // Styles: the lab's animations
@@ -21,7 +21,7 @@ import { burstStars, countryCelebrationTitle, countryPassWords, destinationWords
 import { modelsForPlace } from '@/utils/map/celebrationModels';
 import { pastelFill, pastelNumberFor } from '@/utils/map/visitStatus';
 import { cityStampsFor } from '@/utils/countries/cityStamps';
-import { FIREWORKS, boardRows, confettiPieces, worldZoom } from '@/utils/celebrationLab/celebrationLabOptions';
+import { FIREWORKS, boardRows, confettiPieces } from '@/utils/celebrationLab/celebrationLabOptions';
 
 const NOTHING = () => {};
 
@@ -129,19 +129,6 @@ function ModelRow({ models, start, step = 0.15, scale = 4, className = '' }) {
       ))}
     </div>
   );
-}
-
-// The size of a box, kept up to date
-function useBoxSize(ref) {
-  const [size, setSize] = useState(null);
-  useEffect(() => {
-    const box = ref.current;
-    if (!box) return undefined;
-    const watch = new ResizeObserver(([entry]) => setSize({ width: entry.contentRect.width, height: entry.contentRect.height }));
-    watch.observe(box);
-    return () => watch.disconnect();
-  }, [ref]);
-  return size;
 }
 
 /* ---------- Today's, to compare ---------- */
@@ -253,51 +240,6 @@ function ConfettiStage({ code, start = 2.2 }) {
         </span>
       ))}
     </div>
-  );
-}
-
-/* ---------- 3 Zoom from the world ---------- */
-
-function WorldPicture({ code, outline, models }) {
-  const cellRef = useRef(null);
-  const size = useBoxSize(cellRef);
-  const zoom = outline && size?.width ? worldZoom(outline.viewBox, size.width, size.height) : null;
-  return (
-    <>
-      <LabStars seed={code} start={2.15} />
-      <div className={PICTURE_STACK}>
-        <div ref={cellRef} className={LAYERS}>
-          {/* The world map, as wide as the picture, the country in its colour in its place; it
-              grows about the country until the country is as big as its outline below, and fades */}
-          {zoom ? (
-            <div
-              className='cl-world pointer-events-none absolute inset-x-0 top-1/2 aspect-[2000/840] -translate-y-1/2'
-              style={{ '--ox': `${zoom.ox}%`, '--oy': `${zoom.oy}%`, '--zk': zoom.scale }}
-            >
-              <span className='absolute inset-0 rounded-md bg-map-sea shadow-paper' />
-              <span className='cl-world-mask cl-world-land absolute inset-0 bg-map-land' />
-              <span className='cl-world-mask cl-world-edges absolute inset-0 bg-map-land-edge' />
-              <svg viewBox='0 10 2000 840' className='absolute inset-0 h-full w-full overflow-visible'>
-                <g data-code={code} className={`${pastelFill(pastelNumberFor(code))} stroke-map-land-edge`}>
-                  {outline.paths.map((d, i) => (
-                    <path key={i} d={d} strokeWidth={1} vectorEffect='non-scaling-stroke' />
-                  ))}
-                </g>
-              </svg>
-              <span
-                className='cl-world-pulse absolute size-10 -translate-1/2 rounded-full border-2 border-poster-gold-light'
-                style={{ left: `${zoom.ox}%`, top: `${zoom.oy}%` }}
-              />
-            </div>
-          ) : null}
-          {/* The country drawn sharp at the size the zoom ends at (80% of the picture), lifting off */}
-          <div className='cl-land absolute inset-[10%] grid drop-shadow-xl'>
-            <OutlineSvg outline={outline} code={code} />
-          </div>
-        </div>
-        <ModelRow models={models} start={2.45} />
-      </div>
-    </>
   );
 }
 
@@ -446,7 +388,6 @@ const DESIGNS = {
   today: { Picture: TodayPicture },
   touchdown: { Picture: TouchdownPicture, slam: 2.5, pass: 'cl-pass-slide', passDelay: 0.3 },
   colourIn: { Picture: ColourInPicture, Stage: ConfettiStage, slam: 2.6, pass: 'cl-pass-rise' },
-  world: { Picture: WorldPicture, slam: 2.75, pass: 'cl-pass-unfold' },
   board: { Picture: BoardPicture, slam: (name) => boardTimes(name).slam, pass: 'cl-pass-slide' },
   passport: { Picture: PassportPicture, slam: 2.1, pass: 'cl-pass-slide' },
   fireworks: { Picture: FireworksPicture, Stage: FireworksStage, slam: 1.2, pass: 'cl-pass-rise' },

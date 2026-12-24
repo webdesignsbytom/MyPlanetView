@@ -29,15 +29,19 @@ const TAPE_FLIPPED = new Set([2, 4]);
  * says so, in the page's handwriting. With a `country` (a country's own page, 24 Dec 2026),
  * the map's photos of that country; `sight` is then the page (`{ id, name }`), and as how many
  * there are isn't known till they come, the empty frames stand in for a full set till then.
+ * `examples` (the book picker's made-up pages) are pictures to stick in instead, `{ id, avif,
+ * webp }`, fetching nothing and opening nothing.
  */
-function ScrapbookPrints({ mapId, sight, country = null, near, look = 'kraft', tapes = [] }) {
+function ScrapbookPrints({ mapId, sight, country = null, near, look = 'kraft', tapes = [], examples = null }) {
   const id = country ? sight.id : sight.landmarkId;
   // How many there are: a landmark's stamp says; a country's, null (not known)
   const count = country ? null : sight.photoCount || 0;
-  const { photos, nextCursor, loading, loaded, error, loadMore } = useScrapbookPhotos(mapId, country ? null : sight.landmarkId, {
-    enabled: near && (country ? true : count > 0),
+  const fetched = useScrapbookPhotos(mapId, country ? null : sight.landmarkId, {
+    enabled: !examples && near && (country ? true : count > 0),
     country,
   });
+  const { nextCursor, loading, loaded, error, loadMore } = fetched;
+  const photos = examples || fetched.photos;
   const [index, setIndex] = useState(null);
 
   if (count === 0 || (country && loaded && !photos.length)) {
@@ -50,8 +54,8 @@ function ScrapbookPrints({ mapId, sight, country = null, near, look = 'kraft', t
 
   const shown = photos.slice(0, SCRAPBOOK_PRINTS);
   const frames = shown.length ? shown : Array.from({ length: Math.min(count ?? SCRAPBOOK_PRINTS, SCRAPBOOK_PRINTS) }, () => null);
-  const more = country ? photos.length > SCRAPBOOK_PRINTS || Boolean(nextCursor) : count > SCRAPBOOK_PRINTS;
-  const busy = !shown.length && !error;
+  const more = examples ? false : country ? photos.length > SCRAPBOOK_PRINTS || Boolean(nextCursor) : count > SCRAPBOOK_PRINTS;
+  const busy = !examples && !shown.length && !error;
 
   return (
     <div className='scrap-prints' data-look={look} data-sight-prints={busy ? 'loading' : 'ready'} aria-busy={busy ? 'true' : undefined}>
@@ -72,7 +76,14 @@ function ScrapbookPrints({ mapId, sight, country = null, near, look = 'kraft', t
                 {look === 'postcard' ? <Tape {...tape} className='scrap-print-tape scrap-print-tape-end' /> : null}
                 {look === 'corners' ? <PhotoCorners /> : null}
                 <span className='scrap-print-picture'>
-                  {photo?.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' decoding='async' draggable={false} /> : null}
+                  {photo?.avif ? (
+                    <picture className='contents'>
+                      <source type='image/avif' srcSet={photo.avif} />
+                      <img src={photo.webp} alt='' loading='lazy' decoding='async' draggable={false} />
+                    </picture>
+                  ) : photo?.thumbUrl ? (
+                    <img src={photo.thumbUrl} alt='' loading='lazy' decoding='async' draggable={false} />
+                  ) : null}
                 </span>
                 {look === 'kraft' ? <span className='scrap-print-caption'>{caption}</span> : null}
                 {heart ? <Doodle name='hearts' className='scrap-print-heart' /> : null}
@@ -80,7 +91,11 @@ function ScrapbookPrints({ mapId, sight, country = null, near, look = 'kraft', t
             );
             return (
               <li key={photo?.id || `frame-${i}`} className='grid'>
-                {photo ? (
+                {examples ? (
+                  <span aria-hidden='true' className='grid'>
+                    {print}
+                  </span>
+                ) : photo ? (
                   <button
                     type='button'
                     className='scrap-print-button'

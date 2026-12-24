@@ -104,10 +104,10 @@ function CelebrationLabPage() {
         </div>
         <nav aria-label='Celebrations' className='pt-2'>
           <ul className='grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-2'>
-            {CELEBRATION_LAB_DESIGNS.map((design, i) => (
+            {CELEBRATION_LAB_DESIGNS.map((design) => (
               <li key={design.id} className='grid'>
                 <Link to={`${DEV_CELEBRATION_LAB_PAGE_URL}#celebration-${design.id}`} className='btn-paper [--btn-size:1rem]'>
-                  {i ? `${i}. ` : ''}
+                  {design.number ? `${design.number}. ` : ''}
                   {design.name}
                 </Link>
               </li>
@@ -116,8 +116,8 @@ function CelebrationLabPage() {
         </nav>
       </header>
       <ol className='grid gap-y-16 pt-10 sm:gap-y-20'>
-        {CELEBRATION_LAB_DESIGNS.map((design, i) => (
-          <LabDesign key={design.id} design={design} number={i} code={code} onFullScreen={() => setScreen(design.id)} />
+        {CELEBRATION_LAB_DESIGNS.map((design) => (
+          <LabDesign key={design.id} design={design} number={design.number} code={code} onFullScreen={() => setScreen(design.id)} />
         ))}
       </ol>
       {screen ? <LabCelebrationScreen key={`${screen}-${code}`} design={screen} code={code} onClose={() => setScreen(null)} /> : null}

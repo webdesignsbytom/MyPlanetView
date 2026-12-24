@@ -1,20 +1,18 @@
 /* Dev only: the celebration lab's animations (pages/dev/CelebrationLabPage.jsx,
    components/celebrationLab/LabCelebrations.jsx; 24 Dec 2026). Each runs only when the device
    allows motion; with reduced motion everything stands where it ends up, and what only shows
-   while moving (the plane, the rings, the pencil, the confetti, the fireworks, the world map
-   before the zoom) stays hidden. Colours come from the classes in the components. */
+   while moving (the plane, the rings, the pencil, the confetti, the fireworks) stays hidden. Colours come from the classes in the components. */
 
 .cl-plane,
 .cl-ring,
 .cl-pencil-sweep,
 .cl-confetti,
 .cl-rocket,
-.cl-firework,
-.cl-world {
+.cl-firework {
   opacity: 0;
 }
 
-/* The world map's land and edges, as the home page's top draws them (scripts/generate-home-world.mjs) */
+/* The world map's land behind each frame, as the home page's top draws it (scripts/generate-home-world.mjs) */
 .cl-world-mask {
   mask-position: center;
   mask-size: 100% 100%;
@@ -22,9 +20,6 @@
 }
 .cl-world-land {
   mask-image: url('../assets/home/world-land.svg');
-}
-.cl-world-edges {
-  mask-image: url('../assets/home/world-edges.svg');
 }
 
 /* A line drawn as it goes: its path's pathLength is 1 */
@@ -49,10 +44,6 @@
   }
   .cl-pass-rise {
     animation: cl-pass-rise 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) var(--pass-delay, 0.2s) both;
-  }
-  .cl-pass-unfold {
-    transform-origin: top center;
-    animation: cl-pass-unfold 0.75s cubic-bezier(0.3, 1.2, 0.5, 1) var(--pass-delay, 0.2s) both;
   }
 
   /* 1 Touchdown: the plane flies round an arc (its group turns about the arc's middle), the
@@ -92,19 +83,6 @@
   }
   .cl-flutter {
     animation: cl-flutter var(--c-flutter, 0.5s) ease-in-out 16 alternate;
-  }
-
-  /* 3 Zoom from the world: the map comes up, the country pulses in its place, the map grows
-     about it until it fills the picture and fades; the outline, drawn sharp, takes its place */
-  .cl-world {
-    transform-origin: var(--ox) var(--oy);
-    animation: cl-world 2.3s both;
-  }
-  .cl-world-pulse {
-    animation: cl-world-pulse 0.42s ease-out 0.12s 2 both;
-  }
-  .cl-land {
-    animation: cl-land 0.9s ease-out 1.85s both;
   }
 
   /* 5 Stamped in: the book jolts as each stamp comes down */
@@ -174,17 +152,6 @@
   from {
     opacity: 0;
     transform: translateY(2.5rem);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes cl-pass-unfold {
-  from {
-    opacity: 0;
-    transform: perspective(60rem) rotateX(-80deg);
   }
   to {
     opacity: 1;
@@ -303,55 +270,6 @@
   }
   to {
     transform: rotateX(80deg);
-  }
-}
-
-@keyframes cl-world {
-  0% {
-    opacity: 0;
-    transform: none;
-  }
-  12% {
-    opacity: 1;
-    transform: none;
-  }
-  40% {
-    opacity: 1;
-    transform: none;
-    animation-timing-function: cubic-bezier(0.7, 0, 0.85, 1);
-  }
-  86% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(50% - var(--ox)), calc(50% - var(--oy))) scale(var(--zk, 1));
-  }
-}
-
-@keyframes cl-world-pulse {
-  from {
-    opacity: 1;
-    transform: scale(0.4);
-  }
-  to {
-    opacity: 0;
-    transform: scale(2.2);
-  }
-}
-
-@keyframes cl-land {
-  from {
-    opacity: 0;
-    transform: none;
-  }
-  40% {
-    opacity: 1;
-    transform: none;
-  }
-  to {
-    opacity: 1;
-    transform: translateY(-0.4rem) scale(1.05);
   }
 }
 

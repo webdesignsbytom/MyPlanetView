@@ -227,7 +227,6 @@ SAND = ss(-0.05, 0.05, 0.15 + 0.02 * perlin(U * 8.0, V * 8.0, 610) - DL) * (np.a
 ROCK = np.clip(np.maximum(ss(0.5, 0.9, SLOPE) * ss(0.0004, 0.004, HEADS) * (1.0 - ss(0.03, 0.06, HEADS)), ss(0.0004, 0.003, CAY) * (1.0 - ss(0.04, 0.07, CAY) * (1.0 - ss(0.7, 1.1, SLOPE))))
                * (1.0 - SAND), 0.0, 1.0)
 ROCK = np.maximum(ROCK, ss(0.0004, 0.002, HEADS) * (1.0 - ss(0.015, 0.035, HEADS)) * (BEACH + HILLS < HEADS))   # the headlands' rocky feet
-ROCK = np.maximum(ROCK, ss(0.32, 0.44, HILLS + 0.08 * perlin(U * 8.0, V * 8.0, 651)) * ss(0.1, 0.3, perlin(U * 5.0, V * 5.0, 650)))   # outcrops near the tops
 WET = ss(0.0, 0.006, DL) * (1.0 - ss(0.012, 0.026, DL)) * SAND
 FOREST = (1.0 - SAND) * ss(0.0004, 0.01, H) * (1.0 - ROCK)
 
@@ -379,7 +378,7 @@ class _Woodland:
                 and field(CAY, x, y) < 0.0004 and field(RDIST, x, y) > field(RW, x, y) + 0.02 + 0.9 * r and free(x, y, 0.5 * r))
 
     def occupy(self, x, y, r):
-        take(x, y, r)
+        pass                                                            # crowns crowd each other as wood() lets them
 
 
 WOODS = _Woodland()
@@ -487,8 +486,8 @@ for k in range(2):
     blob_cloud(f'tbSeaGrape{k}', gmats[k], GRAPE[k::2], subdivisions=2)
 
 # ------------------------------------------------------------------ the woods: rounded crowns over the hills and headlands
-sc.wood(WOODS, lambda x, y: 1.0 if field(H, x, y) > 0.02 and field(SAND, x, y) < 0.05 else -1.0, kind='broadleaf', size=0.05, density=1.5,
-        cap=1100, seed=631, colours=('#3d7530', '#4d8538', '#2f6128'), gaps=0.08, edge=0.15)
+sc.wood(WOODS, lambda x, y: 1.0 if field(H, x, y) > 0.02 and field(SAND, x, y) < 0.05 else -1.0, kind='broadleaf', size=0.05, density=1.6,
+        cap=1700, seed=631, colours=('#3d7530', '#4d8538', '#2f6128'), gaps=0.08, edge=0.15)
 sc.wood(WOODS, lambda x, y: 1.0 if field(H, x, y) > 0.02 and field(SAND, x, y) < 0.05 else -1.0, kind='broadleaf', size=0.04, density=1.2,
         cap=260, seed=632, colours=('#6b9a3f', '#7aa648', '#5a8a36'), gaps=0.3, edge=0.15)   # paler crowns among them, gumbo limbo and genip
 print('woods', round(time.time() - T0, 1))
