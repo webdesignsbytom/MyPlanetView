@@ -140,6 +140,7 @@ export const EVENT_MESSAGES = {
   invalidChristmasSwapped: `christmasSwapped must be true or false.`,
   invalidPassportColour: `Choose one of the passport's cover colours.`,
   invalidPassportLettering: `Choose gold, silver or bronze lettering for the passport.`,
+  invalidScrapbookDesign: `Choose one of the scrapbook's designs.`,
   invalidVisitedLook: `Places you've been show as a badge, a colour, or both, and a metal is gold, silver or bronze.`,
   invalidName: `Give it a name of 1 to 80 characters.`,
   travellerNotFound: `That traveller isn't on this map.`,

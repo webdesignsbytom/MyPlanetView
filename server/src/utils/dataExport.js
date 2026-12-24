@@ -217,6 +217,8 @@ export function exportMapView(rows, { userId }) {
     // Its passport's cover colour and lettering (null: the plan's own)
     passportColour: map.passportColour ?? null,
     passportLettering: map.passportLettering ?? null,
+    // Its scrapbook's book (null: not chosen yet)
+    scrapbookDesign: map.scrapbookDesign ?? null,
     // How the places been to show, in every style (docs/API.md "The visited look")
     visitedLook: map.visitedLook ?? 'BADGE',
     visitedColour: map.visitedColour ?? null,

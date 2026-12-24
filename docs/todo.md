@@ -47,7 +47,7 @@ Last updated: 20 Dec 2026.
 15. The production database: the pooled address for the site, the direct one for updates (LAUNCH-CHECKLIST section 3).
 16. Vercel: the API on `api.myplanetview.me`, and every production key set (LAUNCH-CHECKLIST section 3).
 17. Resend: the domain verified and the sending address set (LAUNCH-CHECKLIST section 3).
-18. Stripe, live: the products and prices (founding and other currencies included), the webhook and its events, the customer portal, renewal reminders, failed payments ending in a cancel (LAUNCH-CHECKLIST section 3).
+18. Stripe, live: the products and prices (founding and other currencies included), the webhook and its events, the customer portal (with cancelling turned on: the account page's Economy ticket opens Stripe's cancel page), renewal reminders, failed payments ending in a cancel (LAUNCH-CHECKLIST section 3).
 19. Cloudflare Stream: turned on, with its keys, signing key and webhook (LAUNCH-CHECKLIST section 3).
 20. Cut the client's env example files down to `VITE_API_URL`, `VITE_MEDIA_CDN` and `VITE_ANALYTICS_ID` (Claude may not edit them).
 

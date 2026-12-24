@@ -27,6 +27,7 @@ import { planOf } from '../../utils/constants/plans.js';
 import { earliestOf, passportPageOrder } from '../../utils/passportOrder.js';
 import { passportTravellerOrder, travellingSince } from '../../utils/travellerPassport.js';
 import { isPassportColour, isPassportLettering } from '../../utils/passportCovers.js';
+import { isScrapbookDesign } from '../../utils/scrapbookDesigns.js';
 import { homeOf, travelExtras } from '../../utils/travelStats.js';
 import { unMembersVisited } from '../../utils/unMembers.js';
 import { capitalCounts } from '../../utils/capitals.js';
@@ -227,6 +228,10 @@ export async function buildPassport(mapId, role) {
       passportColour: isPassportColour(map.passportColour) ? map.passportColour : null,
       passportLettering: isPassportLettering(map.passportLettering) ? map.passportLettering : null,
       canChooseCover: canManage(role),
+      // The scrapbook's book (24 Dec 2026; null: not chosen yet) and whether the caller may
+      // choose it, as the cover
+      scrapbookDesign: isScrapbookDesign(map.scrapbookDesign) ? map.scrapbookDesign : null,
+      canChooseScrapbook: canManage(role),
     },
     // Each traveller's page (passportTravellerView), the owner and co-owners first, never the
     // account they're linked to

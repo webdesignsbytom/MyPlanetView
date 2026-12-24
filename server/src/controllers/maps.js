@@ -10,6 +10,7 @@ import { createMapEvent } from '../event/travelUtils.js';
 import { sanitizeText } from '../utils/sanitize.js';
 import { MAP_STYLES, mapStyleOf } from '../utils/mapSettings.js';
 import { isPassportColour, isPassportLettering } from '../utils/passportCovers.js';
+import { isScrapbookDesign } from '../utils/scrapbookDesigns.js';
 import { parseVisitedLook } from '../utils/mapDesigns.js';
 import { parseSeasonStyle, seasonStyleView } from '../utils/seasonStyles.js';
 import { parseQuickFill, quickFillPlaces } from '../utils/quickFill.js';
@@ -360,6 +361,11 @@ export const updateMapHandler = handler(D, 'Update map', async (req, res) => {
   if (body.passportLettering !== undefined) {
     if (!isPassportLettering(body.passportLettering)) return badRequest(req, res, D, EVENT_MESSAGES.invalidPassportLettering);
     data.passportLettering = body.passportLettering;
+  }
+  // The scrapbook's book, for everyone who opens it (24 Dec 2026): null is not chosen yet
+  if (body.scrapbookDesign !== undefined) {
+    if (!isScrapbookDesign(body.scrapbookDesign)) return badRequest(req, res, D, EVENT_MESSAGES.invalidScrapbookDesign);
+    data.scrapbookDesign = body.scrapbookDesign;
   }
   // How the places been to show, in every style (docs/API.md "The visited look")
   const visited = parseVisitedLook(body);

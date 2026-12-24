@@ -117,14 +117,15 @@ def ridges(lines, rounding, rough, seed):
             du, dv = u1 - u0, v1 - v0
             Lg = math.hypot(du, dv)
             a0, acc = acc, acc + Lg
-            t = np.clip(((U - u0) * du + (V - v0) * dv) / (Lg * Lg), 0.0, 1.0)
+            al = ((U - u0) * du + (V - v0) * dv) / Lg                             # along the line, running on past its ends
+            t = np.clip(al / Lg, 0.0, 1.0)
             d = np.hypot(U - u0 - t * du, V - v0 - t * dv)
             crest = h0 + (h1 - h0) * t
             m = 1.04 * crest + 0.05 - 0.3 * slope * d > best - 0.01            # only where this face may stand highest
             if not m.any():
                 continue
             t, d, crest = t[m], d[m], crest[m]
-            a = a0 + t * Lg
+            a = a0 + al[m]                                                      # so the ribs never ring a line's end
             sd = seed + 100 * ri + 10 * si
             crest = crest + 0.03 * crest * perlin(a * 6.0, np.full(a.shape, 0.4 + ri), sd + 1)
             p = np.where(d > rounding, d, d * d / (2 * rounding) + rounding / 2)
@@ -183,7 +184,7 @@ for u, v in ROAD_LINE:                                                        # 
 _rz = np.convolve(np.pad(_rz, 12, mode='edge'), np.ones(25) / 25.0, mode='valid')
 ROADZ = np.interp(RT_, np.linspace(0.0, 1.0, len(_rz)), _rz)
 OVERLOOK = (-0.36, 0.40)
-RW = 0.016 + 0.014 * np.exp(-((U - OVERLOOK[0]) ** 2 + (V - OVERLOOK[1] + 0.02) ** 2) / 0.004)   # wider at the overlook
+RW = 0.021 + 0.016 * np.exp(-((U - OVERLOOK[0]) ** 2 + (V - OVERLOOK[1] + 0.02) ** 2) / 0.004)   # wider at the overlook
 WROAD = ss(RW + 0.035, RW, RDIST) * (R < 1.47)
 H = H * (1.0 - WROAD) + (ROADZ + 0.002) * WROAD
 ROADP = ss(RW + 0.002, RW - 0.002, RDIST) * (H > 0.004)
@@ -226,6 +227,7 @@ SAND = ss(-0.05, 0.05, 0.15 + 0.02 * perlin(U * 8.0, V * 8.0, 610) - DL) * (np.a
 ROCK = np.clip(np.maximum(ss(0.5, 0.9, SLOPE) * ss(0.0004, 0.004, HEADS) * (1.0 - ss(0.03, 0.06, HEADS)), ss(0.0004, 0.003, CAY) * (1.0 - ss(0.04, 0.07, CAY) * (1.0 - ss(0.7, 1.1, SLOPE))))
                * (1.0 - SAND), 0.0, 1.0)
 ROCK = np.maximum(ROCK, ss(0.0004, 0.002, HEADS) * (1.0 - ss(0.015, 0.035, HEADS)) * (BEACH + HILLS < HEADS))   # the headlands' rocky feet
+ROCK = np.maximum(ROCK, ss(0.32, 0.44, HILLS + 0.08 * perlin(U * 8.0, V * 8.0, 651)) * ss(0.1, 0.3, perlin(U * 5.0, V * 5.0, 650)))   # outcrops near the tops
 WET = ss(0.0, 0.006, DL) * (1.0 - ss(0.012, 0.026, DL)) * SAND
 FOREST = (1.0 - SAND) * ss(0.0004, 0.01, H) * (1.0 - ROCK)
 
@@ -374,7 +376,7 @@ class _Woodland:
 
     def clear(self, x, y, r=0.0, margin=0.03):
         return (math.hypot(x, y) + r < 1.45 - margin and field(SAND, x, y) < 0.05 and field(ROCK, x, y) < 0.2 and field(H, x, y) > 0.006
-                and (field(CAY, x, y) < 0.0004 or field(ROCK, x, y) < 0.2) and field(RDIST, x, y) > field(RW, x, y) + 0.012 + 0.6 * r and free(x, y, 0.5 * r))
+                and field(CAY, x, y) < 0.0004 and field(RDIST, x, y) > field(RW, x, y) + 0.02 + 0.9 * r and free(x, y, 0.5 * r))
 
     def occupy(self, x, y, r):
         take(x, y, r)
@@ -619,11 +621,18 @@ def sloop(u, v, heading, L):
         return (cx + a * c - b * s_, cy + a * s_ + b * c, G + z)
     B, D = 0.17 * L, 0.11 * L
     st = 24
+
+    def half_beam(t):
+        """Half the hull's beam, t from the transom (0) to the bow (1): widest a little aft of the middle,
+        the transom most of that, the bow drawn to a point."""
+        if t < 0.5:
+            return B * (0.74 + 0.26 * math.sin(0.5 * math.pi * t / 0.5))
+        return B * math.cos(0.5 * math.pi * (t - 0.5) / 0.5) ** 0.75
     rings = []
     for i in range(st + 1):
         t = i / st                                                        # 0 the transom, 1 the bow
         a = -L / 2 + L * t
-        b = B * (0.72 + 0.28 * math.sin(math.pi * min(1.0, 0.55 + 0.6 * t))) * (1.0 - t ** 3.2)
+        b = half_beam(t)
         sheer = 0.030 * L + 0.035 * L * t ** 2.2
         keel = -D * (0.55 + 0.45 * math.sin(math.pi * min(1.0, t * 1.1))) * (1.0 - 0.6 * t ** 4)
         sec = [(b, sheer), (0.97 * b, 0.4 * sheer), (0.82 * b, 0.3 * keel), (0.5 * b, 0.8 * keel), (0.0, keel)]
@@ -637,16 +646,14 @@ def sloop(u, v, heading, L):
     bm.faces.new(list(reversed(vs[0])))                                  # the transom
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
     finish('tbHull', bm, material('tbHullWhite', '#f1f0ea', 0.35, coat=0.3), smooth_sides=False)
-    deck = [P(-L / 2 + L * i / st, side * B * (0.72 + 0.28 * math.sin(math.pi * min(1.0, 0.55 + 0.6 * i / st))) * (1.0 - (i / st) ** 3.2) * 0.93,
-              0.030 * L + 0.035 * L * (i / st) ** 2.2 - 0.0015) for side in (1,) for i in range(st + 1)]
-    deck += [P(-L / 2 + L * i / st, -B * (0.72 + 0.28 * math.sin(math.pi * min(1.0, 0.55 + 0.6 * i / st))) * (1.0 - (i / st) ** 3.2) * 0.93,
-               0.030 * L + 0.035 * L * (i / st) ** 2.2 - 0.0015) for i in range(st, -1, -1)]
+    deck = [P(-L / 2 + L * i / st, side * half_beam(i / st) * 0.93, 0.030 * L + 0.035 * L * (i / st) ** 2.2 - 0.0015)
+            for side, order in ((1, range(st + 1)), (-1, range(st, -1, -1))) for i in order]
     bm = bmesh.new()
     top = [bm.verts.new((x, y, z + 0.0022)) for x, y, z in deck]
     low = [bm.verts.new((x, y, z - 0.002)) for x, y, z in deck]
     add_prism(bm, low, top)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
-    finish('tbDeck', bm, material('tbTeak', '#b58c5c', 0.7, vary='#a27b4e', vary_scale=300), smooth_sides=False)
+    finish('tbDeck', bm, material('tbDeckPaint', '#e6e2d6', 0.7, vary='#dcd8cb', vary_scale=300), smooth_sides=False)
     cab = bmesh.new()
     zc = G + 0.030 * L + 0.035 * L * 0.25 ** 2.2
     for (a0, a1, w, h) in ((-0.22 * L, 0.12 * L, 0.11 * L, 0.05 * L), (-0.18 * L, 0.08 * L, 0.085 * L, 0.065 * L)):

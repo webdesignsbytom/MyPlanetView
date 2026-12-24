@@ -22,21 +22,22 @@ const TURN_KEYS = { ArrowLeft: -1, ArrowRight: 1 };
  * "click on and render a new component which has the page on it, not a new page ... then we have a
  * back button to the main section", and "click next and previous to see the other ones in the
  * list and have a page turning animation like in the passport"): "Back to all pages", then the
- * page bar ("Previous page", where it is in the list, "Next page"), the page (`renderPage(sight)`)
- * and the buttons again under it. `sights` is the list as the cards show it (sorted, searched),
+ * page bar ("Previous page", where it is in the list, "Next page"), the page (`renderPage(page)`)
+ * and the buttons again under it. `pages` is the list as the cards show it (sorted, searched; each
+ * with its `id` and `name`, a country's page or a landmark's: utils/scrapbook/countryPages.js),
  * `index` the page open; `onIndex(i)` turns to another, `onBack()` goes back to the cards. The
  * arrow keys turn the pages too. While a page turns, the page left is drawn too, hidden from
  * screen readers, turning away (next) or under the one turning in (previous). Opened, it's
  * scrolled to and focused; a page turned from the foot scrolls back to the top.
  */
-function ScrapbookViewer({ sights, index, onIndex, onBack, renderPage }) {
+function ScrapbookViewer({ pages, index, onIndex, onBack, renderPage }) {
   const statusId = useId();
   const sectionRef = useRef(null);
   const timer = useRef(0);
-  // While a page turns: { from (the sight left), dir ('next' | 'previous'), style, key }
+  // While a page turns: { from (the page left), dir ('next' | 'previous'), style, key }
   const [turn, setTurn] = useState(null);
-  const sight = sights[index];
-  const count = sights.length;
+  const page = pages[index];
+  const count = pages.length;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -50,13 +51,13 @@ function ScrapbookViewer({ sights, index, onIndex, onBack, renderPage }) {
       if (to < 0 || to >= count || to === index) return;
       const style = turnStyle();
       clearTimeout(timer.current);
-      setTurn(style ? { from: sights[index], dir: to > index ? 'next' : 'previous', style, key: `${index}-${to}` } : null);
+      setTurn(style ? { from: pages[index], dir: to > index ? 'next' : 'previous', style, key: `${index}-${to}` } : null);
       if (style) timer.current = setTimeout(() => setTurn(null), TURN_MS);
       onIndex(to);
       const section = sectionRef.current;
       if (section && section.getBoundingClientRect().top < 0) section.scrollIntoView?.({ block: 'start' });
     },
-    [count, index, onIndex, sights],
+    [count, index, onIndex, pages],
   );
 
   useEffect(() => {
@@ -72,7 +73,7 @@ function ScrapbookViewer({ sights, index, onIndex, onBack, renderPage }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [go, index]);
 
-  if (!sight) return null;
+  if (!page) return null;
   const left = turn ? turn.from : null;
 
   const previous = (
@@ -95,11 +96,11 @@ function ScrapbookViewer({ sights, index, onIndex, onBack, renderPage }) {
           <IoChevronBack aria-hidden='true' />
           Back to all pages
         </Button>
-        <nav aria-label='Scrapbook pages' className='paper-aged ticket-edge grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-3 py-3 text-poster-ink sm:px-4'>
+        <nav aria-label='Scrapbook pages' className='scrap-viewer-bar grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-3 py-3 sm:px-4'>
           {previous}
-          <p id={statusId} role='status' className='text-center font-travel text-sm' data-scrapbook-at={index + 1}>
+          <p id={statusId} role='status' className='scrap-viewer-at text-center text-sm' data-scrapbook-at={index + 1}>
             Page {index + 1} of {count}
-            <span className='sr-only'>: {sight.name}</span>
+            <span className='sr-only'>: {page.name}</span>
           </p>
           {next}
         </nav>
@@ -107,8 +108,8 @@ function ScrapbookViewer({ sights, index, onIndex, onBack, renderPage }) {
 
       <div className='scrap-book scrap-turn-stage' data-turn={turn?.style} data-dir={turn?.dir}>
         {/* The page open: the sheet turning in (previous), else what the turning sheet uncovers */}
-        <div key={sight.landmarkId} className='scrap-turn-page' data-role={turn?.dir === 'previous' ? 'sheet' : 'under'}>
-          {renderPage(sight)}
+        <div key={page.id} className='scrap-turn-page' data-role={turn?.dir === 'previous' ? 'sheet' : 'under'}>
+          {renderPage(page)}
         </div>
         {left ? (
           <div key={`left-${turn.key}`} className='scrap-turn-page' data-role={turn.dir === 'next' ? 'sheet' : 'under'} aria-hidden='true' inert>
@@ -117,7 +118,7 @@ function ScrapbookViewer({ sights, index, onIndex, onBack, renderPage }) {
         ) : null}
       </div>
 
-      <div className='paper-aged ticket-edge grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-3 py-3 text-poster-ink sm:px-4'>
+      <div className='scrap-viewer-bar grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-3 py-3 sm:px-4'>
         {previous}
         <Button quiet onClick={onBack} className='justify-self-center'>
           Back to all pages
