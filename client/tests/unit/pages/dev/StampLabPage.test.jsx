@@ -62,6 +62,30 @@ describe('StampLabPage (dev server only)', () => {
     expect(section('one-of-each').querySelector('[data-stamp-worn]')).toBeNull();
   });
 
+  // 24 Dec 2026, the user's word: "with the damaged/worn effect, never effect the name of the
+  // places or the dates on the stamps"
+  it('never wears a place’s name or a date: an unworn copy of just those lies over each worn stamp', () => {
+    renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
+    const kept = (tile, layer) => [...tile.querySelectorAll(`${layer} [data-stamp-keep]`)].map((text) => text.textContent);
+    const byName = new Map([...tiles('one-of-each-worn')].map((tile) => [tile.querySelector('figcaption strong').textContent, tile]));
+    for (const tile of byName.values()) {
+      const worn = tile.querySelector('[data-stamp-worn]');
+      const words = tile.querySelector('[data-stamp-kept]');
+      // The same stamp twice in the same place: the worn copy hides the marked words, the
+      // unworn one shows only them, and is hidden from screen readers
+      expect(worn.className).toContain('[&_[data-stamp-keep]]:invisible');
+      expect(words.className).toContain('[&_*]:invisible');
+      expect(words.className).toContain('[&_[data-stamp-keep]]:visible');
+      expect(words.getAttribute('aria-hidden')).toBe('true');
+      expect(words.style.filter).toBe('');
+      expect(kept(tile, '[data-stamp-kept]')).toEqual(kept(tile, '[data-stamp-worn]'));
+    }
+    // Paris's place and date, the passport's France and its day, Tokyo's code, city and day
+    expect(kept(byName.get('Country stamps'), '[data-stamp-kept]')).toEqual(expect.arrayContaining(['PARIS', '07.07.2017']));
+    expect(kept(byName.get('Passport stamps'), '[data-stamp-kept]')).toEqual(['FRANCE', '12 APR 2019']);
+    expect(kept(byName.get('Airport stamps'), '[data-stamp-kept]').slice(0, 2)).toEqual(['NRT', 'TOKYO']);
+  });
+
   it('groups the stamps by kind, each named with where it is used, with a button to each group', () => {
     renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
     const groups = [...document.querySelectorAll('[data-stamp-section]')]

@@ -5,20 +5,26 @@ import { stampCity, stampDay } from '@/utils/flights/flightLog';
 import { stampOwnName } from '@/utils/passport/stampOwnName';
 import { OWN_NAME_DOT, lettersJoin, notLatin, ownNameWidth, scriptScale, stampTextWidth } from '@/utils/passport/stampScripts';
 
-// The stamp's circle: 100 across, the edge at 47, the city on a curve above the middle (its
-// letters standing out from 37), the first day flown on one below (hanging in from 43), the
-// inner ring at 33 round a little plane and the airport's code
-const CITY_ARC = 'M13 50 A37 37 0 0 1 87 50';
-const DATE_ARC = 'M7 50 A43 43 0 0 0 93 50';
+// The stamp's circle: 100 across, the edge at 47, the inner ring at 30 round a little plane and
+// the airport's code, and between the two rings the city on a curve above the middle (its letters
+// standing out from 34) and the first day flown on one below (hanging in from 40), each in the
+// middle of the band, clear of both rings (24 Dec 2026, the user's wish: "add a little more space
+// between the inner and outer rings so the text is less squashed up"; the inner ring was at 33,
+// the city's curve at 37 and the day's at 43, against the edge)
+const INNER_RING = 30;
+const CITY_ARC = 'M16 50 A34 34 0 0 1 84 50';
+const DATE_ARC = 'M10 50 A40 40 0 0 0 90 50';
+// The stars either side, in the middle of the band
+const STAR_X = 12.3;
 // The room along the city's curve, and the letters' width for their size (with their spacing:
 // Gelasio semibold capitals, 4 Dec 2026; 0.72 in Poppins before)
-const CITY_ROOM = 96;
+const CITY_ROOM = 88;
 const LETTER_WIDTH = 0.8;
 // The date's line: its size, the smallest it may shrink to beside the country's own name, and
 // the room along its curve clear of the stars
 const DATE_SIZE = 6.5;
 const DATE_SMALLEST = 5;
-const DATE_ROOM = 88;
+const DATE_ROOM = 82;
 const DATE_SPACING = 0.08;
 
 /**
@@ -99,12 +105,12 @@ function AirportStamp({ airport, firstFlownOn = '' }) {
       </defs>
       <g fill='none' stroke='currentColor' className='opacity-90'>
         {scalloped ? <path d={SCALLOPED_EDGE} strokeWidth='2.5' strokeLinejoin='round' /> : <circle cx='50' cy='50' r='46.5' strokeWidth='3.5' />}
-        <circle cx='50' cy='50' r='33' strokeWidth='1.2' strokeDasharray={dashedRing ? '3 2' : undefined} />
+        <circle cx='50' cy='50' r={INNER_RING} strokeWidth='1.2' strokeDasharray={dashedRing ? '3 2' : undefined} />
       </g>
       <g fill='currentColor' className='opacity-90'>
         <path d={PLANE} transform={`translate(50 33) rotate(${heading}) scale(0.62)`} />
-        <polygon points={starPoints(8.5, 50, 2.6)} />
-        <polygon points={starPoints(91.5, 50, 2.6)} />
+        <polygon points={starPoints(STAR_X, 50, 2.6)} />
+        <polygon points={starPoints(100 - STAR_X, 50, 2.6)} />
         <text x='50' y='63' textAnchor='middle' fontSize='22' className='font-travel' data-stamp-keep='place'>
           {airport.code}
         </text>

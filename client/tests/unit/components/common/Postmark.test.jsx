@@ -35,12 +35,12 @@ describe('Postmark', () => {
 
   // The slideshow's end card (19 Dec 2026, the user's design): no words, lines to the left
   it('can have no words, its lines to its left and a drawing of its own in the middle, drawn bigger', () => {
-    const { container } = render(<Postmark id='end' waves='left' middle={<rect data-own='' x='68' y='68' width='64' height='64' />} />);
+    const { container } = render(<Postmark id='end' waves='left' thinRing middle={<rect data-own='' x='68' y='68' width='64' height='64' />} />);
     const svg = container.querySelector('svg');
     expect(svg.getAttribute('viewBox')).toBe('-100 0 300 200');
     expect(svg.querySelectorAll('textPath')).toHaveLength(0);
     expect(svg.querySelector('defs')).toBeNull();
-    // The rings close together, four lines running off to the left
+    // The rings close together (the end card's thin ring), four lines running off to the left
     expect([...svg.querySelectorAll('circle')].map((c) => c.getAttribute('r'))).toEqual(['84', '72']);
     const waves = [...svg.querySelectorAll('g[stroke] path')];
     expect(waves).toHaveLength(4);
@@ -97,13 +97,18 @@ describe('Postmark', () => {
     expect(svg.querySelector('g[stroke] path').getAttribute('d')).toMatch(/^M 186 70 q 7\.5/);
   });
 
-  // 24 Dec 2026, the user's wish: "just the outside round border of these and only these 1 half thicker"
-  it('draws its outer ring half as thick again, the inner as it was; thinRing keeps the old outer ring', () => {
+  // 24 Dec 2026, the user's wish: "just the outside round border of these and only these 1 half
+  // thicker", then "at lest another 1/2 wider"
+  it('draws its outer ring 11.25 thick, grown outward so the words keep their room; thinRing keeps the first ring', () => {
     const ringsOf = (container) => [...container.querySelectorAll('svg > g[stroke] > circle')].map((c) => c.getAttribute('stroke-width'));
     const { container, unmount } = render(<Postmark id='mark' top='SAFE' bottom='TRAVELS' />);
-    expect(ringsOf(container)).toEqual(['7.5', '2.5']);
-    expect(container.querySelector('[data-postmark-ring="outer"]').getAttribute('r')).toBe('84');
+    expect(ringsOf(container)).toEqual(['11.25', '2.5']);
+    const outer = container.querySelector('[data-postmark-ring="outer"]');
+    // Its inside edge where the 7.5 ring's was (84 less half of 7.5)
+    expect(Number(outer.getAttribute('r')) - 11.25 / 2).toBe(84 - 7.5 / 2);
     unmount();
-    expect(ringsOf(render(<Postmark id='mark' top='WELCOME' bottom='ABOARD' thinRing />).container)).toEqual(['5', '2.5']);
+    const thin = render(<Postmark id='mark' top='WELCOME' bottom='ABOARD' thinRing />).container;
+    expect(ringsOf(thin)).toEqual(['5', '2.5']);
+    expect(thin.querySelector('[data-postmark-ring="outer"]').getAttribute('r')).toBe('84');
   });
 });

@@ -122,13 +122,13 @@ CB = set(bpy.data.objects)
 K = Kit(PL)
 
 # ------------------------------------------------------------------ materials
-ROLES = {'stone': cavity(ashlar('glAshlar', '#d7b77b', '#c3a167', '#cfae72', 1.1, 0.5, S, rough=0.8), 0.02, 0.45),
-         'trim': cavity(material('glCarved', '#e2c992', 0.72, vary='#d6bb82', vary_scale=1.0 / S, bump=0.15, bump_scale=1.0 / (0.08 * S)), 0.02, 0.5),
+ROLES = {'stone': cavity(ashlar('glAshlar', '#d4b784', '#c9ad7c', '#cdaf7b', 1.6, 0.7, S, rough=0.8), 0.02, 0.45),
+         'trim': cavity(material('glCarved', '#dfc48c', 0.72, vary='#d5b981', vary_scale=1.0 / S, bump=0.15, bump_scale=1.0 / (0.08 * S)), 0.02, 0.5),
          'tiles': cavity(material('glTiles', '#b45c3b', 0.72, vary='#a35034', vary_scale=1.0 / (1.2 * S), bump=0.1, bump_scale=1.0 / (0.12 * S)),
                          0.02, 0.5),
          'ridge': material('glRidge', '#9b4a30', 0.7, vary='#8c4229', vary_scale=1.0 / (0.5 * S)),
-         'wall': cavity(rubble('glRubble', '#bcac89', '#8f836a', 0.6, 0.4, S, vary='#ac9c7b'), 0.02, 0.5),
-         'beam': material('glBeam', '#5a4030', 0.75), 'bronze': material('glBronze', '#8c6b34', 0.35, metallic=0.85),
+         'wall': cavity(rubble('glRubble', '#b6a686', '#7f745e', 3.5, 2.0, S, vary='#9e8e70', joint=0.07), 0.02, 0.5),   # stones about 0.7 x 0.4 m
+         'beam': material('glBeam', '#5a4030', 0.75), 'bronze': material('glBronze', '#b2873f', 0.35, metallic=0.4),
          'dark': M['shadow'], 'shade': M['shadow'], 'door': M['door'], 'iron': M['iron']}
 
 
@@ -420,11 +420,11 @@ K.cornice('trim', TB, 9.0, out=0.5, h=0.45)
 TROOF = offset_outline(TB, 0.5)
 tent(TROOF, BX, BY, 8.95, 3.2, 7, TROOF)
 K.spire(BX, BY, 8.95 + 3.2 * 0.95 - 0.25, 0.2, 0.7, M['iron'], sides=8, finial='cross', finial_mat=M['iron'], name='bellCross')
-K.box('beam', BX - 1.75, BY - 0.12, BX + 1.75, BY + 0.12, 8.15, 8.42)
 BELL = [(0.0, 0.0), (0.44, 0.0), (0.46, 0.06), (0.37, 0.22), (0.31, 0.45), (0.29, 0.68), (0.21, 0.8), (0.08, 0.85), (0.0, 0.86)]
-for x in (BX - 0.8, BX + 0.8):
-    lathe(nm('glBell'), ROLES['bronze'], [(r * S, z * S) for r, z in BELL], PL.p(x, BY, 7.29), segs=24, smooth=True)
-    K.blob('iron', x, BY, 7.25, 0.09)
+for x in (BX - 1.1, BX + 1.1):                                         # a bell hung in each south arch from a beam, a clapper in its mouth
+    K.box('beam', x - 0.85, BY - 2.04, x + 0.85, BY - 1.86, 7.08, 7.26)
+    lathe(nm('glBell'), ROLES['bronze'], [(1.1 * r * S, 1.1 * z * S) for r, z in BELL], PL.p(x, BY - 1.95, 6.14), segs=24, smooth=True)
+    K.blob('iron', x, BY - 1.95, 6.1, 0.1)
 
 # ------------------------------------------------------------------ the precinct's wall of rubble stone and the gate's piers
 K.box('wall', -12.0, WY0, 8.0, WY1, -0.2, 2.4)
@@ -453,10 +453,12 @@ def avoid(x, y, r):
     return not land.clear(x, y, r)
 
 
-for k, (x, y, r, cap) in enumerate(((-4.0, 20.0, 5.0, 7), (8.0, 21.0, 4.0, 5), (26.0, -5.0, 3.0, 3), (-24.0, -2.0, 4.0, 5), (16.0, 19.0, 4.0, 5),
-                                    (-25.0, -12.0, 3.0, 3))):
+for k, (x, y, r, cap) in enumerate(((-4.0, 20.0, 5.0, 7), (8.0, 21.0, 4.0, 5), (24.0, -4.0, 3.0, 3), (-21.0, 0.0, 3.5, 4), (16.0, 19.0, 4.0, 5),
+                                    (-19.0, -8.0, 3.0, 3))):
     wood(land, (*to_tile(x, y), r * S), kind='broadleaf', size=0.11, density=1.4, cap=cap, seed=7 + 3 * k, edge=0.1, gaps=0.1, avoid=avoid)
-wood(land, None, kind='broadleaf', size=0.04, density=0.6, cap=30, seed=41, edge=0.3, gaps=0.7, colours=('#4f7a34', '#5d8a3c', '#46702f'), avoid=avoid)
+for k, (x, y, r) in enumerate(((-9.0, -15.0, 3.0), (2.0, -22.0, 2.5), (22.0, -12.0, 2.5), (-18.0, 4.0, 3.0))):    # shrubs in clumps
+    wood(land, (*to_tile(x, y), r * S), kind='broadleaf', size=0.045, density=1.6, cap=9, seed=41 + 5 * k, edge=0.2, gaps=0.1,
+         colours=('#4f7a34', '#5d8a3c', '#46702f'), avoid=avoid)
 grass_drifts(land, None, size=0.028, density=1.5, cap=600, seed=23, avoid=avoid)
 
 render('gelati')

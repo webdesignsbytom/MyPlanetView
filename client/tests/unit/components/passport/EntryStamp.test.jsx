@@ -94,4 +94,16 @@ describe('EntryStamp', () => {
     expect(svg.getAttribute('class')).toContain(ink);
     expect(svg.style.transform).toBe(`rotate(${tilt}deg)`);
   });
+
+  // 24 Dec 2026, the user's word: "with the damaged/worn effect, never effect the name of the
+  // places or the dates on the stamps"
+  it('marks the names and the date to be kept whole when printed worn, never the heading or a greeting', () => {
+    const kept = (container) => [...container.querySelectorAll('[data-stamp-keep]')].map((text) => [text.textContent, text.getAttribute('data-stamp-keep')]);
+    expect(kept(render(<EntryStamp countryCode='GR' status='VISITED' enteredOn='2019-04-12' />).container)).toEqual([
+      ['GREECE', 'place'],
+      ['ΕΛΛΑΔΑ', 'place'],
+      ['12 APR 2019', 'date'],
+    ]);
+    expect(kept(render(<EntryStamp countryCode='AO' foot='OLÁ · BEM-VINDO' />).container)).toEqual([['ANGOLA', 'place']]);
+  });
 });

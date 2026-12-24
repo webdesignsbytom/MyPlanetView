@@ -62,4 +62,34 @@ describe('AirportStamp', () => {
     expect(size('Rome')).toBe(10);
     expect(size('Saint Petersburg Pulkovo Somewhere')).toBeLessThan(5);
   });
+
+  // 24 Dec 2026, the user's wish: "add a little more space between the inner and outer rings so
+  // the text is less squashed up"
+  it('leaves room between its rings: the inner at 30, the city and the day on curves in the band', () => {
+    for (const code of ['NRT', 'VCE']) {
+      const svg = stamp({ code, city: 'Tokyo' }, '2019-06-12');
+      const circles = [...svg.querySelectorAll('circle')];
+      expect(circles.at(-1).getAttribute('r'), code).toBe('30');
+      const radius = (textPath) => Number(/A([\d.]+)/.exec(svg.querySelector(`[id="${textPath.getAttribute('href').slice(1)}"]`).getAttribute('d'))[1]);
+      const [city, day] = [...svg.querySelectorAll('textPath')].map(radius);
+      // The city's capitals (10 at most, about 7 tall) stand out from 34; the day's (6.5, about 4.6
+      // tall) hang in from 40: both clear of the inner ring's outside (30.6) and of the edge's
+      // inside (44.25 at the scallops' dips) by more than 3
+      expect([city, day]).toEqual([34, 40]);
+      expect(city - 30.6).toBeGreaterThan(3);
+      expect(44.25 - (city + 7)).toBeGreaterThan(3);
+      expect(day - 4.6 - 30.6).toBeGreaterThan(3);
+      expect(44.25 - day).toBeGreaterThan(3);
+    }
+  });
+
+  // 24 Dec 2026, the user's word: a worn print never loses a bit of a place's name or a date
+  it('marks the code, the city and the day’s line to be kept whole when printed worn', () => {
+    const svg = stamp({ code: 'NRT', city: 'Tokyo', place: 'JP', nation: null }, '2019-06-12');
+    expect([...svg.querySelectorAll('[data-stamp-keep]')].map((text) => [text.textContent, text.getAttribute('data-stamp-keep')])).toEqual([
+      ['NRT', 'place'],
+      ['TOKYO', 'place'],
+      ['12 JUN 2019 • 日本', 'date'],
+    ]);
+  });
 });

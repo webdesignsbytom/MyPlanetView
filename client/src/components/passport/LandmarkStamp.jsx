@@ -16,7 +16,8 @@ const part = ({ tag, ...attrs }, extra = {}) => createElement(tag, { ...attrs, .
  * on a curve, its photo in the middle and the date it was stamped, with its country's own
  * name after it (`countryCode`: "12 APR 2019 • 日本"; 16 Dec 2026, the user's wish) where that
  * isn't the English one. UNESCO World Heritage Sites carry a small temple. Decorative: the
- * page says the same in words.
+ * page says the same in words. The name and the date's line are marked data-stamp-keep: a stamp
+ * printed worn never loses a bit of a place's name or a date (24 Dec 2026, the user's word).
  */
 function LandmarkStamp({ stamp, countryCode = null }) {
   const id = useId();
@@ -60,13 +61,13 @@ function LandmarkStamp({ stamp, countryCode = null }) {
       ) : null}
       {part(g.photo, { fill: 'none', stroke: 'currentColor', strokeWidth: 2 })}
       <g fill='currentColor' className='font-main font-semibold opacity-90' letterSpacing='0.06em'>
-        <text fontSize={name.size}>
+        <text fontSize={name.size} data-stamp-keep='place'>
           <textPath href={`#${id}-name`} startOffset='50%' textAnchor='middle'>
             {name.text}
           </textPath>
         </text>
         {line ? (
-          <text fontSize={line.size}>
+          <text fontSize={line.size} data-stamp-keep='date'>
             <textPath href={`#${id}-date`} startOffset='50%' textAnchor='middle'>
               {date}
               {date && line.own ? OWN_NAME_DOT : null}

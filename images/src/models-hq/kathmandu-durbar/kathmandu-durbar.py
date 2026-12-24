@@ -30,10 +30,10 @@ LIP = 0.18                                                             # how far
 # ------------------------------------------------------------------ materials
 BRICK = cavity(ashlar('kdBrick', '#a9573e', '#6f3e2d', '#984b33', 0.34, 0.12, S), 0.02, 0.6)
 STONE = cavity(material('kdStone', '#a29481', 0.85, vary='#968874', vary_scale=1.0 / (0.6 * S), bump=0.35, bump_scale=1.0 / (0.05 * S)), 0.02, 0.6)
-WOOD = cavity(material('kdWood', '#5b3b29', 0.75, vary='#4f3324', vary_scale=1.0 / (0.4 * S), bump=0.4, bump_scale=1.0 / (0.04 * S)), 0.02, 0.5)
-CARVE = cavity(material('kdCarve', '#76513a', 0.8, vary='#664431', vary_scale=1.0 / (0.2 * S), bump=0.7, bump_scale=1.0 / (0.03 * S)), 0.02, 0.5)
-TILE = cavity(material('kdTile', '#6c4636', 0.85, vary='#5e3c2e', vary_scale=1.0 / (0.5 * S), bump=0.4, bump_scale=1.0 / (0.06 * S)), 0.02, 0.55)
-SHADE = material('kdShade', '#4e3528', 0.9)
+WOOD = cavity(material('kdWood', '#704b33', 0.75, vary='#62412c', vary_scale=1.0 / (0.4 * S), bump=0.4, bump_scale=1.0 / (0.04 * S)), 0.02, 0.5)
+CARVE = cavity(material('kdCarve', '#946a4a', 0.8, vary='#835c40', vary_scale=1.0 / (0.2 * S), bump=0.7, bump_scale=1.0 / (0.03 * S)), 0.02, 0.5)
+TILE = cavity(material('kdTile', '#603c2f', 0.85, vary='#543428', vary_scale=1.0 / (0.5 * S), bump=0.4, bump_scale=1.0 / (0.06 * S)), 0.02, 0.55)
+SHADE = material('kdShade', '#5a3e2f', 0.9)
 WHITE = cavity(material('kdWhite', '#ebe6db', 0.7, vary='#e2dccf', vary_scale=1.0 / (1.0 * S), bump=0.15, bump_scale=1.0 / (0.05 * S)), 0.02, 0.7)
 WTRIM = cavity(material('kdWTrim', '#f3efe6', 0.65, vary='#ece7dc', vary_scale=1.0 / (0.8 * S)), 0.02, 0.7)
 GLASS = material('kdGlass', '#56646f', 0.3)
@@ -345,10 +345,10 @@ def temple(cx, cy, steps, a0, a1, rise, storeys, stairs=((0.0, -1.0),), sw=1.3, 
 
 
 MAJU = (-12.0, -4.0, 9, 7.4, 4.4, 0.5)
-temple(*MAJU, [(3.3, 3.4, 6.0, 3.0), (2.5, 2.0, 4.7, 2.4), (1.8, 1.8, 3.5, 2.9)], stairs=((0.0, -1.0), (1.0, 0.0)), sw=1.5)   # the Maju Deval
-temple(-15.0, 19.0, 12, 7.8, 4.4, 0.56, [(3.4, 3.8, 6.6, 3.1), (2.6, 2.5, 5.2, 2.6), (1.9, 2.1, 3.9, 3.2)], sw=1.3)       # the Taleju
-temple(8.0, -12.0, 5, 5.2, 3.9, 0.6, [(2.6, 3.0, 4.9, 2.5), (1.95, 1.9, 3.8, 2.1), (1.45, 1.6, 2.8, 2.4)], sw=1.2)         # the Trailokya Mohan Narayan
-temple(-23.0, -10.0, 3, 3.2, 2.5, 0.55, [(1.7, 2.5, 3.3, 1.9), (1.25, 1.4, 2.4, 1.9)], sw=0.8, doors=1)                  # a small Narayan shrine
+temple(*MAJU, [(3.3, 3.4, 6.0, 3.0), (2.5, 2.8, 4.4, 2.4), (1.8, 2.4, 3.3, 2.8)], stairs=((0.0, -1.0), (1.0, 0.0)), sw=1.5)   # the Maju Deval
+temple(-15.0, 19.0, 12, 7.8, 4.4, 0.56, [(3.4, 3.8, 6.6, 3.1), (2.6, 3.1, 4.9, 2.6), (1.9, 2.6, 3.6, 3.0)], sw=1.3)       # the Taleju
+temple(8.0, -12.0, 5, 5.2, 3.9, 0.6, [(2.6, 3.0, 4.9, 2.5), (1.95, 2.5, 3.6, 2.1), (1.45, 2.1, 2.6, 2.3)], sw=1.2)         # the Trailokya Mohan Narayan
+temple(-23.0, -10.0, 3, 3.2, 2.5, 0.55, [(1.7, 2.5, 3.3, 1.9), (1.25, 1.9, 2.3, 1.8)], sw=0.8, doors=1)                  # a small Narayan shrine
 
 # ------------------------------------------------------------------ the old palace's front
 PX0, PX1, PY0, PY1, PH = 0.0, 21.0, 15.0, 23.0, 10.5

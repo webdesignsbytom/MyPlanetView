@@ -735,9 +735,9 @@ def avoid(x, y, r):
 
 def hillside(x, y):
     X, Y = x / S, y / S
-    if Y < 13.0:
+    if Y < 9.0:
         return -1.0
-    return min(1.0, (gz(X, Y) - 1.5) / 2.0)
+    return min(1.0, (gz(X, Y) - 0.4) / 1.2)
 
 
 def ledge(x, y):
@@ -750,7 +750,7 @@ def far_bank(x, y):
     return min((YF - 8.0 - Y) / 2.0, (Y - (YF - 17.0)) / 2.0)
 
 
-wood(land, hillside, kind='broadleaf', size=0.048, density=2.2, cap=320, seed=31, edge=0.3, gaps=0.12, avoid=avoid)
+wood(land, hillside, kind='broadleaf', size=0.046, density=2.8, cap=420, seed=31, edge=0.25, gaps=0.05, avoid=avoid)
 wood(land, ledge, kind='broadleaf', size=0.036, density=2.6, cap=90, seed=37, edge=0.2, gaps=0.3, colours=('#55803a', '#4a7333', '#62893f'), avoid=avoid)
 for k, (x, y, r) in enumerate(((-62.0, 30.0, 6.0), (56.0, 34.0, 6.0), (-30.0, 76.0, 5.0), (40.0, 76.0, 5.0))):
     wood(land, (x * S, y * S, r * S), kind='conifer', size=0.04, density=2.4, cap=10, seed=60 + k, edge=0.1, gaps=0.0, avoid=avoid)

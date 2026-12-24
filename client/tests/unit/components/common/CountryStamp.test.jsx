@@ -58,4 +58,21 @@ describe('CountryStamp', () => {
     expect(planes[0].getAttribute('transform')).toBe('translate(-78 14) rotate(-30) scale(0.026) translate(-288 -256)');
     expect(planes[1].getAttribute('transform')).toContain('rotate(30)');
   });
+
+  // 24 Dec 2026, the user's word: "with the damaged/worn effect, never effect the name of the
+  // places or the dates on the stamps"
+  it('marks every place’s name and date, and only those, to be kept whole when printed worn', () => {
+    for (const stamp of LOADING_STAMPS) {
+      const { container, unmount } = render(<CountryStamp id={`keep-${stamp.code}`} code={stamp.code} />);
+      // The place, the country, the date, an airport's own name; the country's own name in its tspan
+      const names = [stamp.place, stamp.country, stamp.date, ...(stamp.lines ?? []), / AIRPORT$/.test(stamp.word ?? '') ? stamp.word : null].filter(Boolean);
+      const texts = [...container.querySelectorAll('text')];
+      for (const text of texts) {
+        const name = names.includes(text.textContent) || Boolean(text.querySelector('[data-own-name]'));
+        expect(text.getAttribute('data-stamp-keep'), `${stamp.code}: ${text.textContent}`).toBe(name ? (text.textContent === stamp.date ? 'date' : 'place') : null);
+      }
+      expect(texts.filter((text) => text.hasAttribute('data-stamp-keep')).map((text) => text.textContent), stamp.code).toContain(stamp.place);
+      unmount();
+    }
+  });
 });
