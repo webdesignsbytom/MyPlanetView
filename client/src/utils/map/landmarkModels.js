@@ -6906,6 +6906,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'jewish-medieval-heritage-of-erfurt',
+    hq: true,
+    name: 'Jewish-Medieval Heritage of Erfurt',
+    latitude: 50.97864,
+    longitude: 11.02925,
+    maps: ['DE'],
+    landmark: 'Q122745617',
+    aspect: 1.9066,
+    size: 0.572,
+    anchor: [0.5, 0.4506],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/jewish-medieval-heritage-of-erfurt-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/jewish-medieval-heritage-of-erfurt-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'jewish-quarter-of-trebic',
     hq: true,
     name: 'Jewish Quarter of Třebíč',
@@ -8110,6 +8126,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/lanse-aux-meadows-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/lanse-aux-meadows-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'las-medulas',
+    hq: true,
+    name: 'Las Médulas',
+    latitude: 42.4587,
+    longitude: -6.759,
+    maps: ['ES'],
+    landmark: 'Q696803',
+    aspect: 1.5905,
+    size: 0.686,
+    anchor: [0.5, 0.5423],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/las-medulas-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/las-medulas-320.webp', import.meta.url).href,
     },
   },
   {
@@ -12244,6 +12276,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'rock-mosques-of-mangystau',
+    hq: true,
+    name: 'Rock Mosques of Mangystau (Beket-Ata)',
+    latitude: 43.597,
+    longitude: 54.07,
+    maps: ['KZ'],
+    landmark: 'Q25490231',
+    aspect: 1.6399,
+    size: 0.666,
+    anchor: [0.5, 0.5281],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/rock-mosques-of-mangystau-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/rock-mosques-of-mangystau-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'rock-of-gibraltar',
     hq: true,
     name: 'Rock of Gibraltar',
@@ -12353,6 +12401,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/royal-saltworks-of-arc-et-senans-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/royal-saltworks-of-arc-et-senans-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'ruins-of-leon-viejo',
+    hq: true,
+    name: 'Ruins of León Viejo',
+    latitude: 12.40055,
+    longitude: -86.6178,
+    maps: ['NI'],
+    landmark: 'Q1422898',
+    aspect: 1.7756,
+    size: 0.615,
+    anchor: [0.5, 0.4889],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ruins-of-leon-viejo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ruins-of-leon-viejo-320.webp', import.meta.url).href,
     },
   },
   {
@@ -13048,6 +13112,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/sao-francisco-square-sao-cristovao-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/sao-francisco-square-sao-cristovao-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'sardis',
+    hq: true,
+    name: 'Sardis',
+    latitude: 38.48194,
+    longitude: 28.04528,
+    maps: ['TR'],
+    landmark: 'Q64735723',
+    aspect: 1.4912,
+    size: 0.732,
+    anchor: [0.5, 0.5705],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sardis-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sardis-320.webp', import.meta.url).href,
     },
   },
   {

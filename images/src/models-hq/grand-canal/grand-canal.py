@@ -54,10 +54,11 @@ K = Kit(PL)
 PHI = math.radians(35.0)                                   # the canal's line, turned from the view's axis
 DX, DY = math.sin(PHI), -math.cos(PHI)                     # downstream, towards the front right
 NX, NY = -DY, DX                                           # across it, towards the back-right bank
-LEVEL = -0.008                                             # the water, tile units under the ground
+LEVEL = -0.02                                              # the water, tile units under the ground
 ZW = LEVEL / S                                             # the water, metres
-CW = 39.0                                                  # the canal's width, metres
-QW = 6.0                                                   # the quays' depth, metres
+CW = 34.0                                                  # the canal's width, metres
+QW = 6.5                                                   # the quays' depth, metres
+QT = -0.35                                                 # the quays' top, metres
 
 # ------------------------------------------------------------------ the land and the canal
 land = Land(grass=('#618d47', '#568041'), earth='#5e8b46', cut='#5c8644')
@@ -196,17 +197,17 @@ for side in (1, -1):
                 continue
             ok = True
             flag = [(cx + (x - cx) * 0.97, cy + (y - cy) * 0.96) for x, y in quad]
-            K.solid('quay' if (k // STEP + row) % 3 else 'quay2', ccw(flag), ZW - 1.2 if row == 0 else -0.6, 0.22)
+            K.solid('quay' if (k // STEP + row) % 3 else 'quay2', ccw(flag), ZW - 1.2 if row == 0 else ZW - 0.6, QT)
             RES.append((cx, cy, 2.6))
         if ok and not on_bridge(*edge(k, side), 1.0):
             run.append(edge(k, side, 0.05))
         elif len(run) > 1:
-            K.parapet(run, 0.22, h=0.85, spacing=2.4, role='rail')
+            K.parapet(run, QT, h=0.85, spacing=2.4, role='rail')
             run = []
         else:
             run = []
     if len(run) > 1:
-        K.parapet(run, 0.22, h=0.85, spacing=2.4, role='rail')
+        K.parapet(run, QT, h=0.85, spacing=2.4, role='rail')
 
 # ------------------------------------------------------------------ the houses on both banks, their horse-head gables to the camera
 WILLOWS = ((-30.0, -1, 7.5), (-30.0, 1, 7.0), (32.0, 1, 6.5), (-6.0, 1, 5.0))   # (along, bank, radius)
@@ -215,7 +216,8 @@ for s, side, r in WILLOWS:
     hw = abs(across(*edge(CANAL.local(s * DX * S, s * DY * S)[0], side)))
     x, y = s * DX + side * (hw + QW + 2.5 + 0.5 * r) * NX, s * DY + side * (hw + QW + 2.5 + 0.5 * r) * NY
     WPOS.append((x, y, r))
-    RES.append((x, y, r))
+    RES.append((x, y, 0.7 * r))
+WRES = [(x, y, 0.7 * r) for x, y, r in WPOS]
 
 
 def jiangnan(k, w, d, h, tone):
@@ -248,17 +250,17 @@ def jiangnan(k, w, d, h, tone):
 
 def house_ok(x0, y0, x1, y1):
     corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-    if any(math.hypot(x, y) > PL.reach - 3.5 for x, y in corners):
+    if any(math.hypot(x, y) > PL.reach - 2.0 for x, y in corners):
         return False
     sides = [across(x, y) for x, y in corners]
     if min(sides) < 0.0 < max(sides):
         return False
     side = 1 if sides[0] > 0.0 else -1
     k = CANAL.local((x0 + x1) / 2 * S, (y0 + y1) / 2 * S)[0]
-    if min(abs(a) for a in sides) < abs(across(*edge(k, side))) + QW + 1.5:
+    if min(abs(a) for a in sides) < abs(across(*edge(k, side))) + QW + 0.5:
         return False
-    for t in range(0, 27, 3):                                  # nothing between the camera and the bridge
-        if any(on_bridge(x, y + t, 2.5) for x, y in corners):
+    for t in range(0, 13, 3):                                  # nothing just before the bridge, between it and the camera
+        if any(on_bridge(x, y + t, 1.5) for x, y in corners):
             return False
     cx, cy, rad = (x0 + x1) / 2, (y0 + y1) / 2, 0.5 * math.hypot(x1 - x0, y1 - y0)
     return not any(math.hypot(cx - x, cy - y) < rad + r * 0.8 for x, y, r in RES)
@@ -266,22 +268,22 @@ def house_ok(x0, y0, x1, y1):
 
 hr = random.Random(31)
 HOUSES = []
-for y in [-50.0 + 10.5 * j for j in range(10)]:
-    x, run = -56.0 + hr.uniform(0.0, 3.0), 0
-    while x < 56.0:
-        w, d = hr.uniform(6.0, 8.0), hr.uniform(8.0, 9.5)
-        if house_ok(x, y - d / 2, x + w, y + d / 2):
-            HOUSES.append((x + w / 2, y, w, d))
-            RES.append((x + w / 2, y, 0.5 * math.hypot(w, d)))
-            run += 1
-        if run >= hr.randint(3, 5):                                # a lane between the groups
-            x += 3.0
-            run = 0
-        x += w + hr.uniform(0.3, 0.7)
+for side in (1, -1):                                       # rows along the canal behind each quay, the houses stepping back with it
+    for j in range(3):
+        s = -75.0 + 5.75 * j + hr.uniform(-1.0, 1.0)
+        while s < 75.0:
+            w, d = hr.uniform(7.0, 8.6), hr.uniform(8.0, 9.2)
+            k = CANAL.local(s * DX * S, s * DY * S)[0]
+            a = abs(across(*edge(k, side))) + QW + 0.8 + 0.5 * (NX * w + NY * d) + j * 13.0
+            cx, cy = s * DX + side * a * NX, s * DY + side * a * NY
+            if house_ok(cx - w / 2, cy - d / 2, cx + w / 2, cy + d / 2):
+                HOUSES.append((cx, cy, w, d))
+                RES.append((cx, cy, 0.5 * math.hypot(w, d)))
+            s += 11.5 + hr.uniform(0.0, 1.5)
 for k, (cx, cy, w, d) in enumerate(HOUSES):
     lo = min(gz(cx + sx * w / 2, cy + sy * d / 2) for sx in (-1, 0, 1) for sy in (-1, 0, 1))
     PL.set(cx, cy, 0.0, lo)
-    jiangnan(k, w, d, hr.choice((6.4, 6.9, 7.4)), f'w{(k * 2 + k // 3) % 3}')
+    jiangnan(k, w, d, hr.choice((5.8, 6.2, 6.6)), f'w{(k * 2 + k // 3) % 3}')
 PL.set()
 print('HOUSES', len(HOUSES))
 
@@ -293,6 +295,26 @@ PL.set()
 K.build(MATS, 'gc')
 
 # ------------------------------------------------------------------ the willows in groups, the grass
+class Banks:
+    """The land as the willows and the grass see it: its own heights and slopes, but kept off the canal by the quays'
+    mask below rather than by the whole width of its valley, which on a canal this wide would leave the banks bare."""
+
+    def __init__(self, base, river):
+        self._land, self._river = base, river
+
+    def __getattr__(self, name):
+        return getattr(self._land, name)
+
+    def clear(self, x, y, r=0.0, margin=0.03):
+        feats = self._land.feats
+        self._land.feats = [f for f in feats if f is not self._river]
+        try:
+            return self._land.clear(x, y, r, margin)
+        finally:
+            self._land.feats = feats
+
+
+BANKS = Banks(land, CANAL)
 GRID = {}
 for rx, ry, rr in RES:
     for i in range(int((rx - rr) // 8.0), int((rx + rr) // 8.0) + 1):
@@ -306,23 +328,23 @@ def open_ground(x, y):
     k = CANAL.local(x, y)[0]
     side = 1 if across(X, Y) > 0.0 else -1
     q = abs(across(X, Y)) - abs(across(*edge(k, side))) - QW - 0.6
-    near = [(rx, ry, rr) for rx, ry, rr in GRID.get((int(X // 8.0), int(Y // 8.0)), ()) if (rx, ry, rr) not in WPOS]
+    near = [(rx, ry, rr) for rx, ry, rr in GRID.get((int(X // 8.0), int(Y // 8.0)), ()) if (rx, ry, rr) not in WRES]
     return min([(PL.reach * S - 0.01 - math.hypot(x, y)) / 0.02, q * S / 0.02, -1.0 if on_bridge(X, Y, 1.5) else 1.0] +
                [(math.hypot(X - rx, Y - ry) - rr) * S / 0.02 for rx, ry, rr in near])
 
 
 for k, (cx, cy, r) in enumerate(WPOS):
-    wood(land, lambda x, y, cx=cx, cy=cy, r=r: min(1.0 - math.hypot(x - cx * S, y - cy * S) / (r * S), open_ground(x, y)), kind='broadleaf', size=0.06,
+    wood(BANKS, lambda x, y, cx=cx, cy=cy, r=r: min(1.0 - math.hypot(x - cx * S, y - cy * S) / (r * S), open_ground(x, y)), kind='broadleaf', size=0.06,
          density=3.0, cap=12, gaps=0.02, edge=0.02, seed=140 + k, colours=('#8cad58', '#7ea24e', '#99b862'))
-grass_drifts(land, open_ground, size=0.028, cap=2600, seed=71, density=10.0, colours=('#598241', '#648e48', '#4f753b'))
-grass_drifts(land, lambda x, y: min(open_ground(x, y), (math.hypot(x, y) - 1.3) / 0.03), size=0.018, cap=1000, seed=73, density=25.0,
+grass_drifts(BANKS, open_ground, size=0.028, cap=2600, seed=71, density=10.0, colours=('#598241', '#648e48', '#4f753b'))
+grass_drifts(BANKS, lambda x, y: min(open_ground(x, y), (math.hypot(x, y) - 1.3) / 0.03), size=0.018, cap=1000, seed=73, density=25.0,
              colours=('#598241', '#648e48', '#4f753b'))                 # short tufts out to the rim
 
 # ------------------------------------------------------------------ people on the bridge and the quays
 SPOTS = [(BX + u * NX + v * -DX, BY + u * NY + v * -DY, deck(u) + 0.12) for u, v in ((-21.0, 1.0), (-9.0, -1.2), (2.5, 0.8), (13.0, -0.9), (24.0, 1.3))]
 for s, side in ((14.0, -1), (26.0, -1), (-16.0, 1), (18.0, 1)):
     x, y = edge(CANAL.local(s * DX * S, s * DY * S)[0], side, 2.0)
-    SPOTS.append((x, y, 0.22))
+    SPOTS.append((x, y, QT))
 K.people(SPOTS, PL.people_scale(1.5), seed=1631)
 R_TURN = Matrix.Rotation(math.radians(-32.0), 4, 'Z')   # the canal's downstream face of the bridge, and the houses' gables, to the camera
 for ob in set(bpy.data.objects) - BEFORE:

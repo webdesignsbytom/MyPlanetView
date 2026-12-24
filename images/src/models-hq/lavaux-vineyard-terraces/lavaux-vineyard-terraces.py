@@ -54,7 +54,7 @@ def m(p):
 
 
 # ------------------------------------------------------------------ the slope: the lake, the shore, the terraces stepping up to the top
-W_SHORE, W0, P, RISE, ZS = -0.72, -0.62, 0.07, 0.025, 0.022          # the quay's face, the first wall, a terrace's depth and rise, the shore's height
+W_SHORE, W0, P, RISE, ZS = -0.72, -0.62, 0.07, 0.03, 0.022          # the quay's face, the first wall, a terrace's depth and rise, the shore's height
 RA, RB = 0.006, 0.010                                                 # each wall's step in the ground, hidden in the wall
 KR = 4                                                                # the road's terrace (twice as deep)
 WALLS = [W0 + i * P + (P if i > KR else 0.0) for i in range(21)]
@@ -107,7 +107,7 @@ def beach(r):
 def h_land(x, y):
     r = math.hypot(x, y)
     u, w = uw(x, y)
-    rb = RB + 0.12 * beach(r)                                         # past the quay's end the shore lies back into a shingle beach
+    rb = RB + 0.06 * beach(r)                                         # past the quay's end the shore lies back into a shingle beach
     if w < W_SHORE + RA:
         return 0.0
     if w < W_SHORE + rb:
@@ -120,8 +120,8 @@ def h_land(x, y):
 
 # ------------------------------------------------------------------ materials
 M['lvLake'] = material('lvLake', '#3d7fa6', 0.06, vary='#4a8db4', vary_scale=4, coat=0.8, bump=0.05, bump_scale=40)
-M['lvWall'] = cavity(masonry('lvWall', '#b6aa94', '#958a76', scale=1.0 / (0.45 * S), vary='#aa9e88'), 0.02, 0.55)
-M['lvCope'] = material('lvCope', '#cdc4b2', 0.85, vary='#c3baa7', vary_scale=1.0 / (1.0 * S))
+M['lvWall'] = cavity(masonry('lvWall', '#a8a49a', '#8a867d', scale=1.0 / (0.45 * S), vary='#9f9b91'), 0.02, 0.55)
+M['lvCope'] = material('lvCope', '#bbb6aa', 0.85, vary='#b2ada1', vary_scale=1.0 / (1.0 * S))
 M['lvVineA'] = material('lvVineA', '#4b6a2b', 0.85, vary='#587733', vary_scale=1.0 / (1.5 * S), bump=0.5, bump_scale=1.0 / (0.12 * S))
 M['lvVineB'] = material('lvVineB', '#5d7a2f', 0.85, vary='#6a8737', vary_scale=1.0 / (1.5 * S), bump=0.5, bump_scale=1.0 / (0.12 * S))
 M['lvVineC'] = material('lvVineC', '#3f5d2a', 0.85, vary='#4b6a31', vary_scale=1.0 / (1.5 * S), bump=0.5, bump_scale=1.0 / (0.12 * S))
@@ -155,7 +155,7 @@ class Shore:
 
     def __init__(self):
         self.i_lake = land.mat(M['lvLake'])
-        self.i_shingle = land.mat(material('lvShingle', '#b9ae9b', 0.95, vary='#aca18e', vary_scale=60.0, bump=0.4, bump_scale=400.0))
+        self.i_shingle = land.mat(material('lvShingle', '#b3a47f', 0.95, vary='#a89974', vary_scale=60.0, bump=0.4, bump_scale=400.0))
         self.i_path = land.mat(material('lvPath', '#c9bfac', 0.95, vary='#bfb5a2', vary_scale=60.0, bump=0.3, bump_scale=300.0))
         self.i_ballast = land.mat(material('lvBallast', '#8e8780', 0.95, vary='#827b74', vary_scale=80.0, bump=0.4, bump_scale=500.0))
         self.i_road = land.mat(material('lvRoad', '#6f6e70', 0.8, vary='#666567', vary_scale=40.0))
@@ -178,7 +178,7 @@ class Shore:
         r = math.hypot(x, y)
         if w < W_SHORE + RA:
             return self.i_lake
-        if w < W_SHORE + RB + 0.12 * beach(r) and beach(r) > 0.05:
+        if w < W_SHORE + RB + 0.06 * beach(r) and beach(r) > 0.05:
             return self.i_shingle
         n = 0.15 * mnoise.noise(Vector((x * 30.0, y * 30.0, 0.7)))
         if w < W_RAIL[0] and r < 1.14 + n:
@@ -401,7 +401,8 @@ sailboat('boatC', at(0.05, -1.28), math.radians(160), 7.0)
 WOODS = [(-0.75, W_TOP + 0.16, 0.15), (-0.25, W_TOP + 0.20, 0.15), (0.30, W_TOP + 0.17, 0.15), (0.78, W_TOP + 0.05, 0.13), (-1.15, 0.25, 0.13),
          (-1.12, 0.62, 0.12), (1.14, 0.38, 0.13), (1.17, -0.05, 0.12), (-1.18, -0.20, 0.10)]
 for k, (u, w, r_) in enumerate(WOODS):
-    wood(land, (*at(u, w), r_), kind='mixed', size=0.035, density=1.1, cap=40, seed=3110 + k, edge=0.35, gaps=0.15, trunks=True)
+    wood(land, (*at(u, w), r_), kind='mixed', size=0.035, density=1.1, cap=40, seed=3110 + k, colours=('#4f7a38', '#5c8540', '#466b3a'), edge=0.35,
+         gaps=0.15, trunks=True)
 for k, (u, w) in enumerate(((0.13, -0.43), (-0.585, -0.44), (0.15, -0.555))):
     wood(land, (*at(u, w), 0.035), kind='broadleaf', size=0.03, density=1.2, cap=3, seed=3130 + k, edge=0.2, gaps=0.0, trunks=True)
 grass_drifts(land, None, size=0.018, density=0.8, cap=900, seed=3140, colours=('#738244', '#82904c', '#687a3e'))

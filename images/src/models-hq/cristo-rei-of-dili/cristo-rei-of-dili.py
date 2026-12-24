@@ -62,7 +62,7 @@ def patches(mat, size, lo, hi, amount):
 def sea(name):
     """The sea, its colour following the mesh's 'depth' attribute (0 at the shore, 1 far out): pale
     over the sand, turquoise, then the deep blue of the strait."""
-    mat = material(name, '#2f86b4', 0.12, bump=0.05, bump_scale=70, coat=0.25)
+    mat = material(name, '#2f86b4', 0.3, bump=0.05, bump_scale=70, coat=0.1)
     n, l = mat.node_tree.nodes, mat.node_tree.links
     att = n.new('ShaderNodeAttribute')
     att.attribute_name = 'depth'
@@ -70,7 +70,7 @@ def sea(name):
     l.new(att.outputs['Color'], sep.inputs['Color'])
     ramp = n.new('ShaderNodeValToRGB')
     els = ramp.color_ramp.elements
-    stops = ((0.0, '#cfeee2'), (0.05, '#8fd8cc'), (0.16, '#4fb6c6'), (0.34, '#2f8fbe'), (0.6, '#23709f'), (1.0, '#1c5687'))
+    stops = ((0.0, '#b4e4d8'), (0.05, '#86d2c9'), (0.16, '#4fb6c6'), (0.34, '#2f8fbe'), (0.6, '#23709f'), (1.0, '#1c5687'))
     els[0].position, els[0].color = stops[0][0], lin(stops[0][1])
     els[1].position, els[1].color = stops[-1][0], lin(stops[-1][1])
     for pos, col in stops[1:-1]:
@@ -86,7 +86,7 @@ M['crSandWet'] = material('crSandWet', '#cfbd96', 0.6, vary='#c6b48c', vary_scal
 M['crDry'] = material('crDry', '#b6a65e', 0.95, vary='#a69e5a', vary_scale=7, bump=0.4, bump_scale=350)
 M['crGreen'] = material('crGreen', '#929c50', 0.95, vary='#858f48', vary_scale=7, bump=0.4, bump_scale=350)
 M['crRock'] = cavity(material('crRock', '#8d5d42', 0.9, vary='#77503a', vary_scale=14, bump=0.7, bump_scale=200), 0.02, 0.5)
-M['crPave'] = masonry('crPave', '#cfc9bd', '#a9a397', scale=60.0, rough=0.8, vary='#c4beb2')
+M['crPave'] = masonry('crPave', '#c2bcb0', '#9f998d', scale=60.0, rough=0.8, vary='#b8b2a6')
 M['crStep'] = material('crStep', '#c8c2b6', 0.85, vary='#bab4a8', vary_scale=30)
 M['crMarble'] = material('crMarble', '#dedad1', 0.4, vary='#cbc6bb', vary_scale=18, bump=0.08, bump_scale=200)
 M['crBand'] = material('crBand', '#4b4c50', 0.4, vary='#3f4044', vary_scale=20)
@@ -106,7 +106,7 @@ M['crLamp'] = material('crLamp', '#f6f2e4', 0.3)
 
 # ------------------------------------------------------------------ the plan (x across, y away from the camera, before the turn)
 K = (0.0, 0.0)            # the knoll and the statue
-TOP = 0.26                # the summit plaza's height above G
+TOP = 0.28                # the summit plaza's height above G
 PLAZA = 0.405             # its radius
 SHORE = [(-0.95, 1.7), (-0.62, 0.92), (-0.36, 0.5), (-0.02, 0.3), (0.45, 0.16), (0.9, 0.0), (1.3, -0.22), (1.7, -0.45)]   # the mainland's front edge
 
@@ -159,10 +159,11 @@ def H(x, y):
     if d < PLAZA:
         return TOP - 0.006
     ribs = 0.012 * nz(x, y, 6.0, 3.0) * sst(PLAZA + 0.03, 0.6, d)
-    hk = TOP * (1.0 - sst(PLAZA, 0.74, d)) + ribs
+    hk = TOP * (1.0 - sst(PLAZA, 0.72, d)) + ribs
     inland = main_s(x, y)
-    hm = (0.17 * sst(0.1, 0.65, inland) + 0.09 * math.exp(-((x - 0.55) ** 2 + (y - 0.98) ** 2) / 0.12)
-          + 0.02 * nz(x, y, 2.5, 4.0) * sst(0.15, 0.4, inland))
+    hm = (0.05 * sst(0.08, 0.45, inland) + 0.17 * math.exp(-((x - 0.62) ** 2 + (y - 0.92) ** 2) / 0.13)
+          + 0.12 * math.exp(-((x + 0.3) ** 2 + (y - 1.05) ** 2) / 0.07) + 0.08 * math.exp(-((x - 1.05) ** 2 + (y - 0.3) ** 2) / 0.06)
+          + 0.02 * nz(x, y, 2.5, 4.0)) * sst(0.05, 0.3, inland)
     h = max(hk, hm)
     if beachy(x, y):
         h = 0.010 * sst(0.0, 0.07, s) + max(0.0, h - 0.010) * sst(0.07, 0.24, s)
@@ -182,9 +183,9 @@ def pick(z, nzv, x, y):
         return WET if s < 0.012 else SAND
     if math.hypot(x, y) > RIM_IN:
         return DRY
-    if not beachy(x, y) and s < 0.05 + 0.02 * nz(x, y, 7.0, 6.0):
+    if not beachy(x, y) and s < 0.03 + 0.012 * nz(x, y, 7.0, 6.0):
         return ROCK
-    if nzv < 0.78 and z > 0.03:
+    if nzv < 0.38 and z > 0.03:
         return ROCK
     return GREEN if nz(x, y, 2.2, 7.0) > 0.18 or z < 0.025 else DRY
 
@@ -300,7 +301,7 @@ finish('crGlobe', bm, M['crGlobe'], smooth_all=True)
 FACING = 125.0            # the longitude turned to the camera: Timor's
 LANDS = (                 # (lat, lon, half its height, half its width in degrees)
     (-25.0, 134.0, 12.0, 17.0), (-5.0, 141.0, 3.5, 9.0), (-42.0, 146.5, 2.0, 2.0),
-    (48.0, 95.0, 20.0, 55.0), (62.0, 120.0, 10.0, 40.0), (15.0, 103.0, 9.0, 6.0), (21.0, 78.0, 11.0, 8.0), (30.0, 110.0, 10.0, 15.0),
+    (48.0, 95.0, 17.0, 48.0), (63.0, 120.0, 8.0, 36.0), (15.0, 103.0, 9.0, 6.0), (21.0, 78.0, 11.0, 8.0), (30.0, 110.0, 10.0, 15.0),
     (23.0, 47.0, 8.0, 9.0), (5.0, 21.0, 30.0, 19.0), (22.0, 10.0, 10.0, 25.0), (50.0, 15.0, 9.0, 18.0), (64.0, 18.0, 6.0, 10.0),
     (0.0, 101.5, 5.0, 3.0), (0.5, 114.0, 4.0, 4.5), (-2.0, 121.0, 3.0, 2.0), (-7.3, 110.0, 1.3, 6.0), (-8.8, 125.2, 1.0, 3.2),
     (-8.6, 118.0, 0.8, 3.0), (36.0, 138.0, 5.0, 3.5), (12.0, 123.0, 6.0, 2.5), (24.0, 121.0, 1.8, 1.0), (7.5, 81.0, 1.7, 1.0),
@@ -326,6 +327,7 @@ def is_land(v):
     return False
 
 
+ON_GLOBE = set(bpy.data.objects)
 bm = bmesh.new()
 bmesh.ops.create_icosphere(bm, subdivisions=6, radius=1.0)
 bmesh.ops.delete(bm, geom=[f for f in bm.faces if not is_land(f.calc_center_median().normalized())], context='FACES')
@@ -349,6 +351,11 @@ for lat in (-60, -30, 0, 30, 60):
 for k in range(12):
     lon = FACING + 15.0 + 30.0 * k
     tube(f'crLon{k}', M['crGrid'], [tuple(Vector((K[0], K[1], ZC)) + direction(lat, lon) * (R + 0.003)) for lat in range(-88, 89, 4)], 0.0022)
+
+TILT = Matrix.Translation((K[0], K[1], ZC)) @ Matrix.Rotation(math.radians(-23.4), 4, 'X') @ Matrix.Translation((-K[0], -K[1], -ZC))
+for ob in bpy.data.objects:
+    if ob not in ON_GLOBE:
+        ob.matrix_world = TILT @ ob.matrix_world        # the globe's axis tilted, its north pole leaning away
 
 # ------------------------------------------------------------------ the statue: S its height, feet to the top of the head
 S = 0.66
@@ -376,7 +383,7 @@ def body_ring(z, a, b, n=120, folds=0.0, hem=False):
 
 
 # the robe to the waist, falling in folds and spreading a little on the globe
-ROBE = [(0.0, 0.11, 0.08, 0.012), (0.04, 0.104, 0.076, 0.012), (0.16, 0.093, 0.068, 0.011), (0.3, 0.085, 0.062, 0.009), (0.44, 0.08, 0.058, 0.006), (0.5, 0.079, 0.057, 0.004)]
+ROBE = [(0.0, 0.118, 0.084, 0.016), (0.04, 0.108, 0.078, 0.015), (0.16, 0.093, 0.068, 0.011), (0.3, 0.085, 0.062, 0.009), (0.44, 0.08, 0.058, 0.006), (0.5, 0.079, 0.057, 0.004)]
 loft('crRobe', BRONZE, [body_ring(z, a, b, folds=f, hem=(j == 0)) for j, (z, a, b, f) in enumerate(ROBE)])
 tube('crSash', BRONZE, [tuple(SP(0.084 * math.cos(2 * math.pi * k / 48), 0.061 * math.sin(2 * math.pi * k / 48), 0.495)) for k in range(49)], 0.008 * S)
 tube('crSashEnd', BRONZE, [tuple(SP(0.03, -0.062, 0.49)), tuple(SP(0.034, -0.066, 0.4)), tuple(SP(0.03, -0.063, 0.32))], 0.007 * S)
@@ -399,7 +406,7 @@ MANTLE = [(0.81, 0.104, 0.05), (0.78, 0.114, 0.058), (0.7, 0.104, 0.062), (0.58,
 loft('crMantle', BRONZE, [mantle_ring(z, a, b) for z, a, b in MANTLE], cap=False)
 
 
-def sheet(name, top, bottom, nu=10, nv=14, th=0.007, folds=0.012):
+def sheet(name, top, bottom, nu=12, nv=16, th=0.007, folds=0.02, bow=(0.0, 0.0, 0.0)):
     """A hanging drape between its top edge top(u) and its hem bottom(u) (u 0..1 across), a little
     thick, falling in folds that deepen towards the hem."""
     bm = bmesh.new()
@@ -412,7 +419,7 @@ def sheet(name, top, bottom, nu=10, nv=14, th=0.007, folds=0.012):
             for i in range(nu + 1):
                 u = i / nu
                 p = top(u).lerp(bottom(u), v)
-                p += Vector((0.0, (side * th + folds * v * math.sin(u * math.pi * 3.0 + 0.7)) * S, 0.0))
+                p += Vector((0.0, (side * th + folds * v * math.sin(u * math.pi * 3.0 + 0.7)) * S, 0.0)) + Vector(bow) * (S * u * math.sin(math.pi * v))
                 row.append(bm.verts.new(p))
             rows.append(row)
         grid.append(rows)
@@ -471,10 +478,10 @@ finish('crArms', bm, BRONZE, smooth_all=True)
 # the mantle hanging from each arm beside the body, to the knee on the raised side, the thigh on the other
 sh, el, wr = ARMS[-1]
 sheet('crDrapeRight', lambda u: SP(-0.09, 0.02, 0.76).lerp(el + Vector((0.0, 0.02 * S, -0.03 * S)), u),
-      lambda u: SP(-0.085 - 0.1 * u, 0.03, 0.3 - 0.04 * u))
+      lambda u: SP(-0.085 - 0.07 * u, 0.03, 0.3 - 0.03 * u), bow=(-0.03, 0.0, 0.0))
 sh, el, wr = ARMS[1]
 sheet('crDrapeLeft', lambda u: SP(0.09, 0.02, 0.76).lerp(el + Vector((0.0, 0.02 * S, -0.03 * S)), u),
-      lambda u: SP(0.085 + 0.085 * u, 0.03, 0.38 - 0.05 * u))
+      lambda u: SP(0.085 + 0.06 * u, 0.03, 0.4 + 0.08 * u), bow=(0.02, 0.0, -0.04))
 
 # the head lifted to the sky, the long hair falling behind to the shoulders, the beard
 hm = Matrix.Translation(SP(0, -0.005, 0.915)) @ Matrix.Rotation(-0.3, 4, 'X')
@@ -507,6 +514,14 @@ for _ in range(4000):
     r = rng.uniform(0.008, 0.02)
     blobs.append(((x, y, G + max(0.0, land.z(x, y)) + 0.2 * r), r, rng.uniform(0.5, 0.75)))
     land.occupy(x, y, r)
+for k, (ox, oy) in enumerate(((-0.55, -0.12), (-0.38, -0.42), (0.05, -0.6), (-0.6, 0.25), (0.5, -0.12))):   # outcrops on the knoll's slopes
+    for _ in range(rng.randint(5, 9)):
+        x, y = ox + rng.gauss(0.0, 0.03), oy + rng.gauss(0.0, 0.03)
+        if near_stair(x, y, 0.05) or land_s(x, y) < 0.05:
+            continue
+        r = rng.uniform(0.014, 0.03)
+        blobs.append(((x, y, G + land.ground(x, y, r) + 0.15 * r), r, rng.uniform(0.55, 0.8)))
+        land.occupy(x, y, r)
 blob_cloud('crBoulders', M['crRock'], blobs)
 
 
@@ -524,12 +539,18 @@ def keep_clear(x, y, r):
     return near_stair(x, y, 0.05 + r) or dk(x, y) < PLAZA + 0.03 + r
 
 
-wood(land, wooded, size=0.03, cap=320, seed=8, gaps=0.45, edge=0.4, colours=('#556f39', '#66793f', '#768547'), avoid=keep_clear)
+DRYWOOD = ('#556f39', '#66793f', '#768547')
+CLUMPS = ((-0.42, 0.62, 0.22, 60), (0.15, 0.62, 0.2, 50), (0.62, 0.6, 0.26, 80), (0.98, 0.32, 0.2, 50), (-0.15, 1.05, 0.22, 60),
+          (0.48, 1.08, 0.2, 50), (-0.52, -0.3, 0.16, 25), (0.36, -0.62, 0.12, 14), (-0.22, -0.56, 0.13, 18))
+for k, (cx, cy, r, n) in enumerate(CLUMPS):
+    wood(land, lambda x, y, cx=cx, cy=cy, r=r: min(1.0 - math.hypot(x - cx, y - cy) / r, wooded(x, y)), size=0.03, cap=n,
+         seed=8 + k, gaps=0.15, edge=0.3, colours=DRYWOOD, avoid=keep_clear)
+wood(land, wooded, size=0.026, cap=50, seed=40, gaps=0.7, colours=DRYWOOD, avoid=keep_clear)
 
 
 # ------------------------------------------------------------------ two outrigger boats on the bay
 def boat(name, x, y, rot):
-    m = Matrix.Translation((x, y, G)) @ Matrix.Rotation(rot, 4, 'Z')
+    m = Matrix.Translation((x, y, G)) @ Matrix.Rotation(rot, 4, 'Z') @ Matrix.Scale(1.5, 4)
     rings = []
     for j in range(9):
         u = -1.0 + 2.0 * j / 8

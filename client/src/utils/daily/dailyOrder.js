@@ -187,5 +187,6 @@ export const DAILY_ORDER = Object.freeze([
   'bolgar', 'augsburg-water-management-system', 'kladruby-nad-labem-stud', 'orto-botanico-padua',
   'sao-francisco-square-sao-cristovao', 'seowon-academies-dosan-seowon', 'venetian-works-of-defence-bergamo',
   'blaenavon-industrial-landscape', 'stari-grad-plain', 'takalik-abaj',
-  'kazan-university-observatories',
+  'kazan-university-observatories', 'rock-mosques-of-mangystau', 'ruins-of-leon-viejo',
+  'jewish-medieval-heritage-of-erfurt', 'las-medulas', 'sardis',
 ]);

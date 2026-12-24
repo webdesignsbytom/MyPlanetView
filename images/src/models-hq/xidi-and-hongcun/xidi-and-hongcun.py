@@ -176,7 +176,8 @@ def hill(x, y):
 
 
 def terrace(x, y):
-    return smooth((y - yv(x) - 13.5) / 1.2)
+    """The second row's terrace, a metre up, ending with the village (no step out in the meadows either side)."""
+    return smooth((y - yv(x) - 13.5) / 2.0) * smooth((31.0 - abs(x)) / 2.5)
 
 
 def ground_raw(x, y):
@@ -225,7 +226,7 @@ class Ground(Land):
             return self.i['path']
         if not back and d > -0.9:
             return self.i['mud']
-        if nzv < 0.55 and hill(mx, my) < 0.5:
+        if nzv < 0.45 and hill(mx, my) < 0.5:
             return 1
         return 0
 
@@ -556,9 +557,9 @@ for k, (cx, cy) in enumerate(((-33.5, -16.0), (-34.0, -8.5))):         # the two
 for k, (cx, cy, r) in enumerate(((31.5, -12.0, 4.0), (32.0, 1.0, 3.5), (-32.0, 3.0, 3.5))):
     wood(land, (*PL.xy(cx, cy), r * S), kind='broadleaf', size=0.08, density=1.3, cap=8, seed=81 + k, avoid=avoid)
 grass_drifts(land, in_tile(lambda x, y: 1.0 - abs(lake_d(x, y)[0] + 0.7) / 0.5 if not lake_d(x, y)[1] else -1.0), size=0.03, density=1.4, cap=260,
-             seed=33, colours=('#7d9446', '#8f9a4f', '#6b8a3c'), avoid=off_dyke)
+             seed=33, colours=('#6a9040', '#76984a', '#5f863a'), avoid=off_dyke)
 grass_drifts(land, in_tile(lambda x, y: 0.4 if not lake_d(x, y)[1] and lake_d(x, y)[0] < -4.0 else -1.0), size=0.026, density=0.5, cap=160, seed=35,
-             avoid=avoid)
+             avoid=avoid, colours=('#6a9040', '#76984a', '#5f863a'))
 
 
 # ------------------------------------------------------------------ people: on the path, at the easels, on the bridge and the dyke, on the embankment
