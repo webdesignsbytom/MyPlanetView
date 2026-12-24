@@ -15,7 +15,7 @@ describe('EntryStamp', () => {
   // 19 Dec 2026, the user's wish: a country guide's stamp is this one, its greeting in the day's place
   it('takes words in place of the day, shrunk to fit, and an ink of its own', () => {
     const { container } = render(<EntryStamp countryCode='AO' foot='OLÁ · BEM-VINDO' inkClass='guide-stamp-ink' />);
-    expect(texts(container)).toEqual(['MY PLANET VIEW · ENTRY', 'ANGOLA', 'OLÁ · BEM-VINDO']);
+    expect(texts(container)).toEqual(['MY PLANET VIEW · ENTRY', 'OLÁ · BEM-VINDO', 'ANGOLA']);
     expect(container.querySelector('svg').getAttribute('class')).toContain('guide-stamp-ink');
     expect(container.querySelector('svg').getAttribute('class')).not.toContain(stampLook('entry-AO').ink);
     const foot = container.querySelector('[data-stamp-foot]');
@@ -105,5 +105,20 @@ describe('EntryStamp', () => {
       ['12 APR 2019', 'date'],
     ]);
     expect(kept(render(<EntryStamp countryCode='AO' foot='OLÁ · BEM-VINDO' />).container)).toEqual([['ANGOLA', 'place']]);
+  });
+
+  // 24 Dec 2026, the user's wish: "apply the stamp changes from the dev page site wide"
+  it('prints worn through its own filter, the names and the date outside the wear; clean when asked', () => {
+    const { container, unmount } = render(<EntryStamp countryCode='GR' status='VISITED' enteredOn='2019-04-12' />);
+    const wear = container.querySelector('[data-stamp-wear]');
+    expect(wear.getAttribute('filter')).toBe(`url(#${container.querySelector('filter').id})`);
+    expect([...wear.querySelectorAll('text')].map((t) => t.textContent)).toEqual(['MY PLANET VIEW · ADMITTED']);
+    expect(wear.querySelectorAll('rect')).toHaveLength(2);
+    expect(wear.querySelector('[data-stamp-keep]')).toBeNull();
+    unmount();
+    // A guide's greeting is worn, its country not
+    const guide = render(<EntryStamp countryCode='AO' foot='OLÁ · BEM-VINDO' />).container;
+    expect([...guide.querySelectorAll('[data-stamp-wear] text')].map((t) => t.textContent)).toEqual(['MY PLANET VIEW · ENTRY', 'OLÁ · BEM-VINDO']);
+    expect(render(<EntryStamp countryCode='FR' status='VISITED' enteredOn='2019-04-12' worn={false} />).container.querySelector('[data-stamp-wear], filter')).toBeNull();
   });
 });

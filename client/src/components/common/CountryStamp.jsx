@@ -15,8 +15,10 @@ const BY_CODE = new Map(LOADING_STAMPS.map((stamp) => [stamp.code, stamp]));
  * it, and anything else given (a data-* mark) goes on the drawing. `id` names its words' arc,
  * unique on the page. Nothing for a code with no stamp. `stamp` draws another stamp of the same
  * kind instead, from its data (a country guide's city stamps, utils/countries/cityStamps.js).
+ * Printed worn (components/common/WornInk.jsx), its places' names and dates whole; `worn` false
+ * prints it clean (the stamps page's clean row).
  */
-function CountryStamp({ id, code, stamp: given = null, rotate = 0, ink, className = '', ...rest }) {
+function CountryStamp({ id, code, stamp: given = null, rotate = 0, ink, worn = true, className = '', ...rest }) {
   const stamp = given || BY_CODE.get(code);
   if (!stamp) return null;
   const arcId = `${id}-arc`;
@@ -25,7 +27,7 @@ function CountryStamp({ id, code, stamp: given = null, rotate = 0, ink, classNam
       <defs>
         <path id={arcId} d={ARC_PATH} />
       </defs>
-      {drawStamp({ ...stamp, x: 0, y: 0, rotate }, arcId, 'opacity-90', ink || stamp.loadingInk || stamp.ink)}
+      {drawStamp({ ...stamp, x: 0, y: 0, rotate }, arcId, 'opacity-90', ink || stamp.loadingInk || stamp.ink, worn)}
     </svg>
   );
 }

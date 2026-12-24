@@ -226,13 +226,14 @@ def ground(x, y):
     t = slope_t(x, y)
     h = height(x)
     c, c2 = ribs(x, y)
+    edge = smooth((1.40 - PL.r(x, y) * S) / 0.30)                  # the hills brought down inside the rim, to the turf's top at the edge
     if t > 0.0:
         hill = h * min(t, 1.0) ** 1.5 * (1.0 - 0.12 * smooth((t - 1.0) * 2.0))
         cut = smooth(t / 0.12) * (1.0 - 0.8 * smooth((t - 0.55) / 0.45))
         hill -= (h / 24.0) * cut * (7.0 * (1.0 - c * c) + 1.6 * (1.0 - c2 * c2))
-        z += max(0.0, hill) + 1.6 * (1.0 - c) * smooth(1.0 - t / 0.15)
+        z += (max(0.0, hill) + 1.6 * (1.0 - c) * smooth(1.0 - t / 0.15)) * edge
     else:
-        z += 1.6 * (1.0 - c) * smooth((y - foot(x) + 10.0) / 10.0)
+        z += 1.6 * (1.0 - c) * smooth((y - foot(x) + 10.0) / 10.0) * edge
     return z
 
 

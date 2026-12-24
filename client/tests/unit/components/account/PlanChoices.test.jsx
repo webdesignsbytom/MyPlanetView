@@ -49,6 +49,11 @@ describe('PlanChoices', () => {
       ['Videos per country', 'None'],
     ]);
     expect(rows(container.querySelector('li[data-plan-choice="PREMIUM"]'))[2]).toEqual(['Videos per country', '20']);
+    // A size smaller below 340px, their own sizes from there (24 Dec 2026, the user's wish: at 320
+    // "Photos per country" ran into its value)
+    const row = ticket.querySelector('dl[data-plan-fields] > div');
+    expect(row.querySelector('dt').className.split(' ')).toEqual(expect.arrayContaining(['text-[0.625rem]', 'min-[340px]:text-2xs']));
+    expect(row.querySelector('dd').className.split(' ')).toEqual(expect.arrayContaining(['text-xs', 'min-[340px]:text-sm']));
     // The stub: behind a dashed perforation, a notch at each end, its button across it, then
     // "Admit one" and a barcode for the eye
     const stub = ticket.querySelector('[data-plan-stub]');

@@ -75,4 +75,32 @@ describe('CountryStamp', () => {
       unmount();
     }
   });
+
+  // 24 Dec 2026, the user's wish: "apply the stamp changes from the dev page site wide"
+  it('prints worn through its own filter, its places’ names and dates outside the wear; clean when asked', () => {
+    const { container, unmount } = render(<CountryStamp id='stamp-fr' code='FR' />);
+    const wear = container.querySelector('[data-stamp-wear]');
+    expect(wear.getAttribute('filter')).toMatch(/^url\(#stamp-fr-arc-worn-\d+\)$/);
+    expect(container.querySelector(`filter${wear.getAttribute('filter').slice(4, -1)}`)).not.toBeNull();
+    // The borders, the planes and ARRIVAL worn; the country, the date and PARIS not
+    expect(wear.querySelector('[data-stamp-border="outer"]')).not.toBeNull();
+    expect(wear.querySelectorAll('[data-stamp-plane]')).toHaveLength(2);
+    expect([...wear.querySelectorAll('text')].map((t) => t.textContent)).toEqual(['ARRIVAL']);
+    expect([...container.querySelectorAll('[data-stamp-keep]')].map((t) => t.textContent)).toEqual(['REPUBLIQUE FRANCAISE', '07.07.2017', 'PARIS']);
+    expect(wear.querySelector('[data-stamp-keep]')).toBeNull();
+    unmount();
+    expect(render(<CountryStamp id='clean' code='FR' worn={false} />).container.querySelector('[data-stamp-wear], filter')).toBeNull();
+  });
+
+  it('wears every stamp its own way, the same every time', () => {
+    const seeds = LOADING_STAMPS.map((stamp) => {
+      const { container, unmount } = render(<CountryStamp id={`seed-${stamp.code}`} code={stamp.code} />);
+      const seed = container.querySelector('[data-stamp-wear]').getAttribute('data-stamp-wear');
+      unmount();
+      return seed;
+    });
+    expect(new Set(seeds).size).toBeGreaterThan(3);
+    const again = render(<CountryStamp id='again' code={LOADING_STAMPS[0].code} />).container;
+    expect(again.querySelector('[data-stamp-wear]').getAttribute('data-stamp-wear')).toBe(seeds[0]);
+  });
 });

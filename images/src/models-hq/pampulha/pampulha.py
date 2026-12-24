@@ -108,7 +108,8 @@ def inside(X, Y, box):
 # ------------------------------------------------------------------ the ground: lawns, Burle Marx's beds, the forecourt, the lakeside walk, the lake
 def gh(X, Y):
     d = math.hypot(X - LC[0], Y - LC[1])
-    return WZ * (1.0 - smooth(LR - 0.5, LR + 2.5, d))
+    rim = smooth(1.34, 1.47, math.hypot(X - PL.ox, Y - PL.oy) * S)   # the lake comes up to the turf's top at the rim: its band the wood's height
+    return WZ * (1.0 - smooth(LR - 0.5, LR + 2.5, d)) * (1.0 - rim)
 
 
 BEDS = [('pmViolet', lambda X, Y: abs(Y - (-20.0 + 2.5 * math.sin(0.22 * X))) < 1.6 and -36.0 < X < 4.0),

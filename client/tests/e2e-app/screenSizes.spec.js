@@ -37,6 +37,26 @@ test.describe('Screen sizes', () => {
     expect(await sideways(page)).toBe(0);
   });
 
+  test('the plan cards’ rows fit on a 320px phone, at their own sizes from 340px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/account');
+    const rows = page.locator('[data-plan-fields] > div');
+    await expect(rows.first()).toBeAttached({ timeout: PAGE_MS });
+    // Each label and its value side by side, the label never running into the value
+    const clear = () =>
+      rows.evaluateAll((divs) =>
+        divs.filter((row) => {
+          const label = row.querySelector('dt');
+          return label.scrollWidth > label.clientWidth + 1;
+        }).map((row) => row.textContent),
+      );
+    expect(await clear()).toEqual([]);
+    await page.setViewportSize({ width: 340, height: 640 });
+    expect(await clear()).toEqual([]);
+    const sizes = await rows.first().evaluate((row) => [row.querySelector('dt'), row.querySelector('dd')].map((el) => getComputedStyle(el).fontSize));
+    expect(sizes).toEqual(['11px', '14px']);
+  });
+
   test('the plans’ names fit their columns on a 320px phone, at their own size from about 385px', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/pricing');

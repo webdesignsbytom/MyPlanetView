@@ -34,13 +34,14 @@ def smooth(t):
 
 
 def ground(x, y):
-    """The hillside dropping towards us from the hall's terrace, rising again behind it."""
-    return TERR * smooth((y + 24.0) / 26.0) + 10.0 * smooth((y - 22.0) / 20.0)
+    """The hillside dropping towards us from the hall's terrace, rising again behind it, brought down inside the
+    rim to the turf's top at the edge."""
+    rim = smooth((1.42 - math.hypot(x, y) * S) / 0.36)
+    return (TERR * smooth((y + 24.0) / 26.0) + 10.0 * smooth((y - 22.0) / 20.0)) * rim
 
 
 def H(x, y):
-    rim = smooth((1.48 - math.hypot(x, y)) / 0.14)
-    return ground(x / S, y / S) * S * rim
+    return ground(x / S, y / S) * S
 
 
 land = terrain('hillside', H, [M['slopeK']], lambda z, nz, x, y: 0, rings=180, segs=440)

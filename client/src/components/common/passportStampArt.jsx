@@ -14,6 +14,9 @@ import React from 'react';
 // Utils
 import { OWN_NAME_DOT, notLatin, ownNameWidth, ownSpacing, scriptScale, stampCapitals, stampTextWidth } from '@/utils/passport/stampScripts';
 import { PLANE_ICON } from '@/utils/data/svgIcons';
+// The worn print
+import { WornPart } from '@/components/common/WornInk';
+import { wornHash, wornSeed } from '@/utils/passport/wornInk';
 
 // The tile the stamps repeat on (user units = CSS pixels)
 export const TILE_W = 880;
@@ -437,13 +440,26 @@ export const LOADING_STAMPS = STAMP_LIST.map((stamp, i) => ({ ...stamp, loadingI
 // The ring path a curved country follows, for a <defs>: give it the id passed as `arc`
 export const ARC_PATH = 'M-52 6A52 52 0 0 1 52 6';
 
+// The stamps page's pixels to one of a stamp's units (a country stamp there is 144 px tall for its
+// 240), for its worn print (WornInk.jsx)
+const WORN_SCALE = 0.6;
+
 // One stamp from the lists, placed and inked (`fade` replaces its ink's faintness, `inkKey`
-// its ink: deep red for every stamp on cream paper, where the cream ink wouldn't show)
-export function drawStamp(stamp, arc, fade, inkKey) {
+// its ink: deep red for every stamp on cream paper, where the cream ink wouldn't show), printed
+// worn (`worn`, components/common/WornInk.jsx), its wear by its place, but its places' names and
+// dates (data-stamp-keep) whole, drawn after the worn part. `arc` names its curved words' path; its
+// wear's filter is named from it too.
+export function drawStamp(stamp, arc, fade, inkKey, worn = true) {
   const ink = INK[inkKey || stamp.ink];
+  const parts = React.Children.toArray(SHAPES[stamp.shape](ink, stamp, arc, ownOf(stamp)).props.children);
+  const kept = parts.filter((part) => part.props?.['data-stamp-keep']);
+  const rest = parts.filter((part) => !part.props?.['data-stamp-keep']);
   return (
     <g transform={`translate(${stamp.x} ${stamp.y}) rotate(${stamp.rotate})`} className={fade ?? ink.fade}>
-      {SHAPES[stamp.shape](ink, stamp, arc, ownOf(stamp))}
+      <WornPart id={`${arc}-worn-${wornHash(stamp.place)}`} seed={wornSeed(stamp.place)} scale={WORN_SCALE} worn={worn}>
+        {rest}
+      </WornPart>
+      {kept}
     </g>
   );
 }

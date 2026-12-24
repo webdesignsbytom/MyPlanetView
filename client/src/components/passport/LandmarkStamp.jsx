@@ -6,6 +6,12 @@ import { STAMP_GEOMETRY, fitDateLine, fitName } from '@/utils/passport/stampShap
 import { stampDate, stampLook } from '@/utils/passport/passportBook';
 import { stampOwnName } from '@/utils/passport/stampOwnName';
 import { OWN_NAME_DOT, lettersJoin, notLatin } from '@/utils/passport/stampScripts';
+import { wornSeed } from '@/utils/passport/wornInk';
+// The worn print
+import { WornPart } from '@/components/common/WornInk';
+
+// The box a stamp is drawn in on the stamps page, in pixels, for its worn print's scale
+const WORN_ROOM = { width: 224, height: 144 };
 
 // One of the shape's parts as an SVG element ({ tag, ...attributes })
 const part = ({ tag, ...attrs }, extra = {}) => createElement(tag, { ...attrs, ...extra });
@@ -16,10 +22,12 @@ const part = ({ tag, ...attrs }, extra = {}) => createElement(tag, { ...attrs, .
  * on a curve, its photo in the middle and the date it was stamped, with its country's own
  * name after it (`countryCode`: "12 APR 2019 • 日本"; 16 Dec 2026, the user's wish) where that
  * isn't the English one. UNESCO World Heritage Sites carry a small temple. Decorative: the
- * page says the same in words. The name and the date's line are marked data-stamp-keep: a stamp
- * printed worn never loses a bit of a place's name or a date (24 Dec 2026, the user's word).
+ * page says the same in words. Printed worn (components/common/WornInk.jsx; 24 Dec 2026, the
+ * user's wish; `worn` false prints it clean), but never its photo, nor the name or the date's line,
+ * marked data-stamp-keep and drawn outside the worn part (the user's word: "never effect the name
+ * of the places or the dates on the stamps").
  */
-function LandmarkStamp({ stamp, countryCode = null }) {
+function LandmarkStamp({ stamp, countryCode = null, worn = true }) {
   const id = useId();
   const { shape, tilt, ink } = stampLook(stamp.landmarkId);
   const g = STAMP_GEOMETRY[shape];
@@ -42,10 +50,7 @@ function LandmarkStamp({ stamp, countryCode = null }) {
         <path id={`${id}-name`} d={g.name.d} />
         <path id={`${id}-date`} d={g.date.d} />
       </defs>
-      <g fill='none' stroke='currentColor' strokeLinejoin='round' className='opacity-90'>
-        {part(g.outer, { strokeWidth: 5 })}
-        {part(g.inner, { strokeWidth: 1.5 })}
-      </g>
+      {/* The photo, never worn (it's the traveller's own), under its frame */}
       {stamp.photo?.thumbUrl ? (
         <image
           href={stamp.photo.thumbUrl}
@@ -55,11 +60,18 @@ function LandmarkStamp({ stamp, countryCode = null }) {
           clipPath={`url(#${id}-photo)`}
           {...photoBox(g.photo)}
         />
-      ) : stamp.ticked ? (
-        // Ticked "been here" with no photo (23 Nov 2026): the frame says so
-        <BeenHere box={photoBox(g.photo)} />
       ) : null}
-      {part(g.photo, { fill: 'none', stroke: 'currentColor', strokeWidth: 2 })}
+      <WornPart id={`${id}-worn`} seed={wornSeed(stamp.landmarkId)} scale={Math.min(WORN_ROOM.width / g.width, WORN_ROOM.height / g.height)} worn={worn}>
+        <g fill='none' stroke='currentColor' strokeLinejoin='round' className='opacity-90'>
+          {part(g.outer, { strokeWidth: 5 })}
+          {part(g.inner, { strokeWidth: 1.5 })}
+        </g>
+        {/* Ticked "been here" with no photo (23 Nov 2026): the frame says so */}
+        {!stamp.photo?.thumbUrl && stamp.ticked ? <BeenHere box={photoBox(g.photo)} /> : null}
+        {part(g.photo, { fill: 'none', stroke: 'currentColor', strokeWidth: 2 })}
+        {stamp.isUnesco ? g.marks.map(([x, y]) => <UnescoMark key={`${x}-${y}`} x={x} y={y} />) : null}
+      </WornPart>
+      {/* The name and the date, never worn */}
       <g fill='currentColor' className='font-main font-semibold opacity-90' letterSpacing='0.06em'>
         <text fontSize={name.size} data-stamp-keep='place'>
           <textPath href={`#${id}-name`} startOffset='50%' textAnchor='middle'>
@@ -86,7 +98,6 @@ function LandmarkStamp({ stamp, countryCode = null }) {
           </text>
         ) : null}
       </g>
-      {stamp.isUnesco ? g.marks.map(([x, y]) => <UnescoMark key={`${x}-${y}`} x={x} y={y} />) : null}
     </svg>
   );
 }

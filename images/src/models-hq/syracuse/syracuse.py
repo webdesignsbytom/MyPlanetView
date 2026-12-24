@@ -258,7 +258,9 @@ def height_m(x, y):
         z = max(hill(u, w), top * (1 - smooth((e - 0.2) / (0.9 * top + 0.3))))
     if w < cliff_w(u) + 0.3:
         z *= 1 - smooth((u - 27.5) / 1.5)
-    z *= smooth((PL.reach - 0.3 - PL.r(x, y)) / 2.5)
+    # the hill comes down to the turf's top well inside the rim (24 Dec 2026, the user's base fix: it made a tall
+    # side at the edge); the slope starts past the Ear, so the cliff over the cave keeps its height
+    z *= smooth((PL.reach - 0.8 - PL.r(x, y)) / 8.0)
     if trench(d * math.cos(th), -d * math.sin(th)):
         z -= 0.7
     return z

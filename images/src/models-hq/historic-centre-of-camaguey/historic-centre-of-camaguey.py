@@ -60,7 +60,7 @@ for k, c in enumerate(COLOURS):
 
 # ------------------------------------------------------------------ the ground: the cobbled square and the streets round it
 Q = 15.0                                                              # the square's half-side
-slab('streets', M['cgStreet'], [PL.xy(*p) for p in rect(-40.0, Q + 6.0, -40.0, Q + 6.0)], G - 0.004, G + 0.025 * S, margin=0.03, ground=False)
+slab('streets', M['cgStreet'], [PL.xy(*p) for p in rect(-40.0, Q + 6.0, -40.0, Q + 6.0)], G - 0.004, G + 0.025 * S, margin=0.03)
 slab('square', M['cgCobble'], [PL.xy(*p) for p in rect(-Q, Q, -Q, Q)], G - 0.003, G + 0.12 * S, margin=0.03, ground=False)
 K.band('trim', rect(-Q, Q, -Q, Q), 0.0, 0.25, 0.25)
 

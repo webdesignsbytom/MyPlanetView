@@ -647,12 +647,12 @@ def round_tower(name, x, y, r, h, cap_rise, cap_over=0.7, segs=48, ports=0, wins
               PL.p(x, y, 0.0), segs=segs, smooth=True)
         lathe(f'{name}Base', ROLES['footing'], [((rc - 0.12) * S, zc * S), ((r + 0.5) * S, 3.0 * S)], PL.p(x, y, 0.0), segs=segs)
         zp = lo + 0.55 * (zc - lo)
-        rp = rb + (rc - rb) * (zp + 0.35 - lo) / (zc - lo)
+        rp = rb + (rc - rb) * (zp + 0.55 - lo) / (zc - lo)
         for k in range(plinth):
             a = math.radians(212.0 + 116.0 * k / max(1, plinth - 1))
             ca, sa = math.cos(a), math.sin(a)
-            KC.relief('trim', x + rp * ca, y + rp * sa, ca, sa, -0.6, 0.4, [(u, zp + v) for u, v in Kit.arch_band(1.5, 1.05, 0.95, 0.7, 'round')])
-            KC.relief('dark', x + rp * ca, y + rp * sa, ca, sa, -0.6, 0.12, [(u, zp + v) for u, v in hq.window_outline(0.95, 0.7, 'round')])
+            KC.relief('trim', x + rp * ca, y + rp * sa, ca, sa, -0.6, 0.4, [(u, zp + v) for u, v in Kit.arch_band(2.0, 1.5, 1.35, 1.1, 'round')])
+            KC.relief('dark', x + rp * ca, y + rp * sa, ca, sa, -0.6, 0.12, [(u, zp + v) for u, v in hq.window_outline(1.35, 1.1, 'round')])
     else:
         lathe(f'{name}Base', ROLES['footing'], [(rb * S, lo * S), ((r + 0.5) * S, 3.0 * S)], PL.p(x, y, 0.0), segs=segs)
     lathe(f'{name}Skirt', ROLES['rubble'], [((rb + 0.3) * S, lo * S), ((rb + 0.05) * S, min(3.0, lo + 2.5) * S)], PL.p(x, y, 0.0), segs=segs)

@@ -28,6 +28,10 @@ const NOTCH = 'stub-ticket-notch absolute -top-2 size-4 rounded-full';
 // The ticket's printed labels: the account's spaced capitals, spaced less, so they keep to one
 // line on a ticket half the card wide
 const LABEL = 'whitespace-nowrap text-2xs uppercase tracking-wider text-atlas-gold-muted';
+// The rows' labels and values a size smaller below 340px (24 Dec 2026, the user's wish: at 320
+// "Photos per country" ran into its value), their own sizes as soon as the widest pair fits
+const ROW_LABEL = 'whitespace-nowrap text-[0.625rem] uppercase tracking-wider text-atlas-gold-muted min-[340px]:text-2xs';
+const ROW_VALUE = 'text-right text-xs font-semibold min-[340px]:text-sm';
 
 // The plans the account can move to, on the `interval` chosen above. With a subscription
 // the plan line changes in place (change-plan, prorated by Stripe; the same plan on the
@@ -171,8 +175,8 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
                 >
                   {ticketFields(plan.id).map((field) => (
                     <div key={field.label} className='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-1.5'>
-                      <dt className={LABEL}>{field.label}</dt>
-                      <dd className='text-right text-sm font-semibold'>{field.value}</dd>
+                      <dt className={ROW_LABEL}>{field.label}</dt>
+                      <dd className={ROW_VALUE}>{field.value}</dd>
                     </div>
                   ))}
                 </dl>
