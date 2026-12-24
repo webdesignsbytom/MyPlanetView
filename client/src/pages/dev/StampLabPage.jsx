@@ -153,8 +153,8 @@ function WornInkFilters() {
           <filter key={seed} id={`stamp-worn-${seed}`} x='-5%' y='-5%' width='110%' height='110%' colorInterpolationFilters='sRGB'>
             {/* Ragged edges: every outline and letter nudged a pixel or two by fine noise, so its
                 edge is chewed as a rubber stamp's print is, the ink inside it left whole */}
-            <feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' seed={seed} result='rough' />
-            <feDisplacementMap in='SourceGraphic' in2='rough' scale='2.4' xChannelSelector='R' yChannelSelector='G' result='ragged' />
+            <feTurbulence type='fractalNoise' baseFrequency='0.28' numOctaves='3' seed={seed} result='rough' />
+            <feDisplacementMap in='SourceGraphic' in2='rough' scale='2.2' xChannelSelector='R' yChannelSelector='G' result='ragged' />
             {/* A faint texture in the ink: never a hole, at most a little lighter */}
             <feTurbulence type='fractalNoise' baseFrequency='0.35' numOctaves='2' seed={seed + 100} result='grain' />
             <feColorMatrix in='grain' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0.55' result='inkMask' />

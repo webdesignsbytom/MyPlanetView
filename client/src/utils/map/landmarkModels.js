@@ -16031,9 +16031,9 @@ export const LANDMARK_MODELS = [
     longitude: 14.5125,
     maps: ['MT'],
     landmark: 'Q23800',
-    aspect: 1.3791,
-    size: 0.791,
-    anchor: [0.5, 0.6034],
+    aspect: 1.3836,
+    size: 0.789,
+    anchor: [0.5, 0.6022],
     images: {
       160: new URL('../../assets/map/landmarkModels/valletta-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/valletta-320.webp', import.meta.url).href,
@@ -16047,9 +16047,9 @@ export const LANDMARK_MODELS = [
     longitude: -71.628,
     maps: ['CL'],
     landmark: 'Q16333721',
-    aspect: 1.437,
-    size: 0.76,
-    anchor: [0.5, 0.5868],
+    aspect: 1.5496,
+    size: 0.704,
+    anchor: [0.5, 0.5546],
     images: {
       160: new URL('../../assets/map/landmarkModels/valparaiso-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/valparaiso-320.webp', import.meta.url).href,
@@ -16655,6 +16655,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/wartburg-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/wartburg-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'wassu-stone-circles',
+    hq: true,
+    name: 'Wassu Stone Circles',
+    latitude: 13.7,
+    longitude: -14.87,
+    maps: ['GM'],
+    landmark: 'Q2946555',
+    aspect: 1.6768,
+    size: 0.651,
+    anchor: [0.5, 0.5175],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/wassu-stone-circles-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/wassu-stone-circles-320.webp', import.meta.url).href,
     },
   },
   {

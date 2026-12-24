@@ -17,8 +17,8 @@ from mathutils import Vector, noise as mnoise
 
 setup(base=False)
 rng = random.Random(1495)
-R = 40.0
-ORIGIN = (0.0, 8.0)                                                   # the plan point (metres) on the tile's middle
+R = 31.0
+ORIGIN = (0.0, 11.4)                                                  # the plan point (metres) on the tile's middle
 
 AV = math.atan2(0.73, 0.68)
 VX, VY = math.cos(AV), math.sin(AV)                                   # away from the camera
@@ -61,17 +61,17 @@ def rect(x0, y0, x1, y1):
 
 
 # ------------------------------------------------------------------ the ground: the lawn, the hill rising behind the shrine, the tomb's three terraces, the horseshoe bank
-MC = (0.0, 30.0)                                                      # the mound's centre
+MC = (0.0, 27.0)                                                      # the mound's centre
 T_LOW, T_MID, T_UP = 5.0, 5.6, 6.2                                    # the terraces' levels
-Y_LOW, Y_MID, Y_UP = 13.0, 16.5, 20.0                                 # where each begins
+Y_LOW, Y_MID, Y_UP = 10.0, 13.5, 17.0                                 # where each begins
 
 
 def h_m(x, y):
-    hill = T_UP * sst(5.0, 21.0, y) * (1.0 - sst(18.0, 30.0, abs(x)))
+    hill = T_UP * sst(4.0, 18.0, y) * (1.0 - sst(18.0, 30.0, abs(x)))
     if y > Y_LOW:
         terr = T_LOW + (T_MID - T_LOW) * sst(Y_MID - 0.15, Y_MID + 0.15, y) + (T_UP - T_MID) * sst(Y_UP - 0.15, Y_UP + 0.15, y)
     else:
-        terr = T_LOW * sst(5.0, Y_LOW, y)
+        terr = T_LOW * sst(4.0, Y_LOW, y)
     wx = 1.0 - sst(11.0, 15.0, abs(x))
     z = wx * terr + (1.0 - wx) * hill
     d = math.hypot(x - MC[0], y - MC[1])                              # the horseshoe bank round the mound's back and sides
@@ -81,10 +81,11 @@ def h_m(x, y):
 
 def h_land(x, y):
     u, v = loc(x, y)
-    return h_m(u, v) * S * (1.0 - sst(1.18, 1.44, math.hypot(x, y)))
+    return h_m(u, v) * S * (1.0 - sst(1.26, 1.44, math.hypot(x, y)))
 
 
-HG = -24.0                                                           # the hongsalmun gate
+HG = -17.0                                                           # the hongsalmun gate
+GH = (-12.0, -4.0)                                                    # the guard house, beside the shrine
 SHRINE_FRONT = -10.6                                                  # the shrine platform's front
 
 
@@ -98,7 +99,7 @@ def on_walk(x, y, u, v):
     fade = math.hypot(x, y) < 1.28 + 0.05 * nz(x, y, 8.0, 1.1)
     if v < HG and abs(u - 0.5 * (HG - v) * 0.18) < 2.2 + 0.3 * nz(x, y, 30.0, 0.3) and fade:
         return True
-    return abs(v - (HG + 3.0)) < 1.8 and -16.0 < u < -2.0
+    return abs(v - GH[1]) < 1.6 and -16.0 < u < -7.0
 
 
 # ------------------------------------------------------------------ materials
@@ -135,18 +136,18 @@ class Grounds:
             return self.i_path
         if on_walk(x, y, u, v):
             return self.i_walk
-        if abs(u) < 11.0 and Y_LOW <= v < 42.0:
+        if abs(u) < 11.0 and Y_LOW <= v < 41.0:
             return self.i_terr
-        return None
+        return 0                                                      # grass, never the earth shade, on the steep fall at the rim
 
     def clear(self, x, y, r):
         u, v = loc(x, y)
         rr = r / S
-        if abs(u) < 16.0 + rr and HG - 6.0 - rr < v < 46.0 + rr:
+        if abs(u) < 12.5 + rr and HG - 4.0 - rr < v < 41.0 + rr:
             return False
         if 6.0 - rr < u < 16.0 + rr and -12.0 - rr < v < 2.0 + rr:
             return False
-        if -18.0 - rr < u < -6.0 + rr and HG - rr < v < HG + 8.0 + rr:
+        if -18.0 - rr < u < -6.0 + rr and GH[1] - 4.0 - rr < v < GH[1] + 4.0 + rr:
             return False
         return not on_walk(x, y, u, v)
 
@@ -265,7 +266,6 @@ brackets(rect(BP[0] - 2.0, BP[1] - 2.0, BP[0] + 2.0, BP[1] + 2.0), 3.7, step=2.0
 K.box('green', BP[0] - 2.8, BP[1] - 2.8, BP[0] + 2.8, BP[1] + 2.8, 4.3, 4.42)
 K.east_roof('jsBiRoof', M['jsTile'], BP[0], BP[1], 4.42, 6.6, 6.2, 2.4, 2.6, 0.55, ridge_h=0.5, roll_r=0.09, roll_step=0.5, gable=0.55,
             gable_mat=M['jsGreen'])
-GH = (-12.0, HG + 4.0)
 K.box('granite', GH[0] - 3.6, GH[1] - 2.2, GH[0] + 3.6, GH[1] + 2.2, -0.4, 0.45)
 K.box('plaster', GH[0] - 3.0, GH[1] - 1.6, GH[0] + 3.0, GH[1] + 1.6, 0.45, 2.9)
 for gx in (-3.0, -1.0, 1.0, 3.0):
@@ -401,9 +401,9 @@ for k, a_deg in enumerate((10, 40, 70, 110, 140, 170)):
     beast(math.radians(a_deg), 'sheep' if k % 2 == 0 else 'tiger')
 
 # ------------------------------------------------------------------ visitors
-SPOTS = [(rng.uniform(-1.5, 1.5) + 3.5 * (k % 2) - 1.75, HG - 3.0 - 3.0 * k, 0.0) for k in range(2)]
-SPOTS += [(2.6, HG + 6.0, 0.0), (-2.8, HG + 12.0, 0.0), (3.0, -16.0, 0.0), (-4.5, SHRINE_FRONT - 2.2, 0.0), (5.2, SHRINE_FRONT - 2.8, 0.0),
-          (8.0, -10.0, 0.0), (-9.0, -4.0, 0.0), (13.0, -9.5, 0.0)]
+SPOTS = [(rng.uniform(1.0, 2.5), HG + 1.5, 0.0), (rng.uniform(-2.5, -1.0), HG + 4.0, 0.0)]
+SPOTS += [(2.6, HG + 6.0, 0.0), (-2.8, HG + 2.5, 0.0), (3.0, -14.0, 0.0), (-4.5, SHRINE_FRONT - 2.2, 0.0), (5.2, SHRINE_FRONT - 2.8, 0.0),
+          (8.0, -10.0, 0.0), (-9.0, -8.5, 0.0), (13.0, -9.5, 0.0)]
 K.people(SPOTS, PL.people_scale(1.5), seed=1496)
 
 K.build({'red': M['jsRed'], 'green': M['jsGreen'], 'blue': M['jsBlue'], 'ochre': M['jsOchre'], 'plaster': M['jsPlaster'], 'tile': M['jsTile'],
@@ -411,18 +411,22 @@ K.build({'red': M['jsRed'], 'green': M['jsGreen'], 'blue': M['jsBlue'], 'ochre':
 
 # ------------------------------------------------------------------ the pines round about, in groups; the wood over the hill behind the tomb; grass in drifts
 PINES = ('#3d6a34', '#4a783c', '#557f3f')
-for k, (cu, cv, rr) in enumerate(((-21.0, -14.0, 6.0), (20.0, -18.0, 5.5), (-22.0, 6.0, 6.5), (22.0, 8.0, 6.5), (-17.0, 27.0, 6.0), (17.0, 28.0, 6.0),
-                                  (-8.0, 42.0, 3.5), (8.0, 42.0, 3.5))):
+for k, (cu, cv, rr) in enumerate(((-15.0, -10.0, 3.5), (19.0, -6.0, 4.0), (-17.0, 9.8, 5.0), (17.0, 11.0, 5.0), (-15.5, 26.0, 4.0), (15.5, 27.0, 4.0),
+                                  (-21.0, 18.0, 3.5), (21.0, 19.0, 3.5))):
     x, y = PL.xy(cu, cv)
     wood(land, (x, y, rr * S), kind='broadleaf', size=0.06, density=1.0, cap=24, seed=1500 + k, colours=PINES, edge=0.4, gaps=0.2, trunks=True)
 
 
 def lawn(x, y):
     u, v = loc(x, y)
-    if abs(u) < 16.0 and HG - 6.0 < v < 42.0:
+    if abs(u) < 12.5 and HG - 4.0 < v < 41.0:
         return -1.0
     return 0.3 if nz(x, y, 7.0, 2.6) > -0.15 else -1.0
 
 
-grass_drifts(land, lawn, size=0.022, density=1.2, cap=700, seed=1501, colours=('#6f9a46', '#7ea551', '#5e8a3c'))
+grass_drifts(land, lawn, size=0.022, density=1.2, cap=350, seed=1501, colours=('#6f9a46', '#7ea551', '#5e8a3c'))
+for nm in ('jsHallRoof', 'jsBiRoof', 'jsGuardRoof'):         # east_roof lays its main ridge along the tile's x: turn it onto the roof's own
+    ob = bpy.data.objects[nm + 'Ridge']
+    c = sum((ob.matrix_world @ Vector(v) for v in ob.bound_box), Vector()) / 8
+    ob.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(math.atan2(AY, AX), 4, 'Z') @ Matrix.Translation(-c) @ ob.matrix_world
 render('royal-tombs-of-joseon')

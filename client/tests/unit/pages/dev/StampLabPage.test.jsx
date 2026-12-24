@@ -51,7 +51,7 @@ describe('StampLabPage (dev server only)', () => {
     expect(new Set(filters).size).toBe(filters.length);
     for (const [i, drawing] of worn.entries()) {
       expect(document.querySelector(`[data-worn-filters] filter#${filters[i]}`)).not.toBeNull();
-      expect(drawing.style.filter).toBe(`url(#${filters[i]})`);
+      expect(drawing.style.filter).toMatch(new RegExp(`^url\\("?#${filters[i]}"?\\)$`));
       expect(drawing.querySelector('svg, img')).not.toBeNull();
     }
     // The clean row is never worn

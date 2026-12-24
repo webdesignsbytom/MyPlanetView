@@ -454,7 +454,7 @@ print('WOODS', len(TREES))
 grass_drifts(land, open_ground, size=0.016, density=2.0, cap=800, seed=31, colours=('#62833d', '#71904a', '#5a7a38'))
 
 # ------------------------------------------------------------------ people in the streets
-SPOTS = [(x, y, gz(x, y)) for x, y in ((0.8, -7.0), (-1.2, 0.8), (1.3, 5.5), (-5.6, -6.6), (5.2, -6.2))]
+SPOTS = [(x, y, gz(x, y)) for x, y in ((0.8, -7.0), (2.2, -7.4), (1.3, 5.5), (-5.6, -6.6), (5.2, -6.2))]
 K.people(SPOTS, PL.people_scale(1.5), seed=1876)
 R_TURN = Matrix.Rotation(math.radians(-50.0), 4, 'Z')   # the bridge's face down the street and the Casa da Glória's street front to the camera
 for ob in set(bpy.data.objects) - BEFORE:
