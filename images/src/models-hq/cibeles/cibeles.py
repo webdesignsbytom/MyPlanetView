@@ -188,15 +188,17 @@ def lion(sc, f, step, look):
     E(-0.72, 0.0, 0.84, 0.36, 0.29, 0.34, pitch=-0.1)                   # the haunch
     E(-0.15, 0.0, 0.84, 0.68, 0.27, 0.28, pitch=0.06)                   # the body
     E(0.42, 0.0, 0.9, 0.36, 0.32, 0.4, pitch=0.25)                      # the chest
-    E(0.6, 0.0, 1.2, 0.36, 0.37, 0.46, pitch=0.5)                       # the mane's mass
+    E(0.58, 0.0, 1.2, 0.38, 0.38, 0.47, pitch=0.5)                      # the mane's mass
     lr = random.Random(int(f.x * 100) & 0xffff)
-    for ring, (ur, rr, n, ln) in enumerate(((0.8, 0.3, 18, 0.16), (0.64, 0.4, 20, 0.2), (0.46, 0.38, 14, 0.2))):
-        for j in range(n):                                              # its locks in flames round the face and down the neck
+    for ring, (ur, rr, n, ln) in enumerate(((0.78, 0.31, 16, 0.2), (0.6, 0.38, 18, 0.24), (0.4, 0.36, 14, 0.24))):
+        for j in range(n):                                              # its heavy locks, flowing back from the face and down the neck
             a = 2 * math.pi * (j + 0.5 * ring) / n + lr.uniform(-0.08, 0.08)
             if ring == 2 and math.sin(a) < -0.3:
                 continue
-            E(ur - 0.04 * math.sin(a), rr * math.cos(a), 1.3 + rr * 1.1 * math.sin(a), 0.09, 0.065, ln * lr.uniform(0.85, 1.15),
-              roll=a - math.pi / 2, pitch=0.25)
+            dv, dw = 0.5 * math.cos(a), 0.5 * math.sin(a) - 0.15
+            yaw, pitch = math.atan2(dv, -0.75), math.asin(dw / math.sqrt(0.5625 + dv * dv + dw * dw))
+            E(ur - 0.05, rr * math.cos(a), 1.3 + rr * 1.1 * math.sin(a), ln * lr.uniform(0.85, 1.15), 0.085, 0.065, yaw=yaw, pitch=pitch,
+              roll=a)
     hy = look * 0.12
     E(0.98, hy, 1.38, 0.27, 0.22, 0.23, pitch=0.15, yaw=look)          # the head
     E(1.08, hy - 0.1, 1.47, 0.08, 0.07, 0.05)                           # the brows
@@ -704,7 +706,7 @@ for x, y in ((-9.8, -8.6), (9.8, -8.6), (-12.6, 4.4), (12.6, 4.4), (-4.5, 13.0),
 
 def plane_tree(name, x, y, h, r):
     """A plane tree: its pale trunk forking into limbs, the crown a group of soft rounded masses."""
-    tr = random.Random(hash(name) & 0xffff)
+    tr = random.Random(sum(map(ord, name)))
     base = PL.p(x, y, 0.0)
     lathe(name + 'Trunk', M['cbBark'], [(0.45 * S, 0.0), (0.3 * S, 0.6 * S), (0.26 * S, h * 0.45 * S), (0.0, h * 0.5 * S)], base, segs=10, smooth=True)
     for k in range(3):

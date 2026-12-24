@@ -8,7 +8,6 @@
 .cpage {
   --rule: #a9c1d9;
   --blank: color-mix(in oklab, var(--ink) 32%, transparent);
-  overflow: clip;
 }
 
 .cpage-grid {
@@ -165,17 +164,11 @@
 
 /* ── The photos ──────────────────────────────────────────────────────────────────────────── */
 
-.cpage-photo-list {
+.cpage-photos-area .scrap-print-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.75rem 1.5rem;
   padding-block-start: 0.75rem;
-}
-.cpage-photo-list > [data-empty] {
-  opacity: 0.55;
-}
-.cpage[data-blank] .cpage-photo-list > [data-empty] {
-  opacity: 1;
 }
 .cpage[data-blank] .scrap-print-picture {
   background: color-mix(in oklab, var(--corner) 7%, transparent);
@@ -412,7 +405,7 @@
   .cpage.scrap-page {
     padding: 3.5rem 3.5rem 3.5rem 5.5rem;
   }
-  .cpage-photo-list {
+  .cpage-photos-area .scrap-print-list {
     grid-template-columns: repeat(var(--photo-cols, 3), minmax(0, 1fr));
   }
   .cpage-title-area {
@@ -443,7 +436,7 @@
       'map    stamps stamps';
     column-gap: 3rem;
   }
-  .cpage[data-design='collage'] .cpage-photo-list {
+  .cpage[data-design='collage'] .cpage-photos-area .scrap-print-list {
     gap: 1.5rem 0.75rem;
   }
 

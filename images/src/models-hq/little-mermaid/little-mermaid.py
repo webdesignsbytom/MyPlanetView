@@ -185,17 +185,18 @@ def shore_frame(c, a, z=0.0):
 
 # ------------------------------------------------------------------ the mermaid's boulders
 MC, MA = 1.55, -0.6                  # her boulder at the water's edge off the steps
-SEAT = 2.75                          # where she sits on it
+SEAT = 3.08                          # where she sits on it
 ROCKS = Sculpt('lmBoulders', M['lmGranite'], voxel=0.0026, soften=2, relief=0.028, grain=0.055)
 F0 = shore_frame(MC, MA)
-for dc, da, z, a, b, c in ((0.0, 0.0, 1.2, 2.7, 2.35, 1.55), (-0.15, -0.1, 2.1, 1.75, 1.55, 0.7), (1.4, 2.1, 0.6, 1.8, 1.55, 1.1),
+for dc, da, z, a, b, c in ((0.0, 0.0, 1.2, 2.7, 2.35, 1.55), (0.0, 0.0, 0.25, 3.1, 2.7, 0.85), (0.4, 0.7, 0.15, 2.5, 2.2, 0.6), (-0.15, -0.1, 2.1, 1.75, 1.55, 0.7), (1.4, 2.1, 0.6, 1.8, 1.55, 1.1),
                            (-1.2, -2.0, 0.4, 1.5, 1.35, 0.85), (1.9, -2.0, 0.2, 1.3, 1.15, 0.65), (-2.4, 0.6, 0.35, 1.2, 1.05, 0.7),
                            (0.7, 1.2, 1.65, 1.2, 1.05, 0.75), (-1.0, 1.6, 0.9, 1.1, 1.0, 0.7), (0.9, -1.2, 1.3, 1.2, 1.1, 0.7)):
+    dc, da, z, a, b, c = (1.12 * q for q in (dc, da, z, a, b, c))       # the pile a little larger than life, like her
     ROCKS.ell(F0, dc * NX + da * DX, dc * NY + da * DY, z, a, b, c, yaw=rng.uniform(0, math.pi), pitch=rng.uniform(-0.15, 0.15))
 
 # ------------------------------------------------------------------ the mermaid
 HEAD = math.radians(183.0)           # she faces the shore, turned a little to the camera
-MF = Frame(*xy(MC + 0.3, MA - 0.15), SEAT, HEAD, 8.0)
+MF = Frame(*xy(MC + 0.3, MA - 0.15), SEAT, HEAD, 9.5)
 # the boulder's broad top under her, her hand and her folded legs, so nothing of her floats
 ROCKS.ell(MF, 0.07, 0.08, -0.13, 0.42, 0.4, 0.145, yaw=0.3)
 ROCKS.ell(MF, -0.02, 0.3, -0.12, 0.3, 0.22, 0.13, yaw=0.6)
@@ -213,22 +214,19 @@ def mermaid(sc, f):
     E(0.17, 0.03, 0.13, 0.2, 0.08, 0.07, yaw=0.45)
     L((0.31, 0.22, 0.08), (0.05, 0.36, 0.03), 0.06, 0.04)                # the shins folded back
     L((0.33, 0.13, 0.14), (0.08, 0.29, 0.08), 0.06, 0.04)
-    for (u, v, w) in ((0.03, 0.37, 0.03), (0.06, 0.3, 0.08)):           # the fins at the ankles
-        E(u - 0.1, v + 0.05, w - 0.01, 0.13, 0.045, 0.02, yaw=0.75)
-        E(u - 0.11, v - 0.05, w, 0.13, 0.045, 0.02, yaw=-0.55)
-    for j in range(4):                                                   # the ridges of scales down the shins
-        t = (j + 1) / 5
-        E(0.31 + (0.05 - 0.31) * t, 0.22 + (0.36 - 0.22) * t, 0.08 + (0.03 - 0.08) * t + 0.02, 0.03, 0.055, 0.045, yaw=0.5)
+    for (u, v, w) in ((0.03, 0.37, 0.03), (0.06, 0.3, 0.08)):           # the broad fins at the ankles, spread apart
+        E(u - 0.13, v + 0.07, w - 0.01, 0.17, 0.065, 0.018, yaw=0.85)
+        E(u - 0.14, v - 0.06, w, 0.17, 0.065, 0.018, yaw=-0.6)
     E(0.01, 0.0, 0.26, 0.09, 0.115, 0.13)                                # the waist
     E(0.04, 0.0, 0.41, 0.1, 0.13, 0.1, pitch=-0.15)                      # the ribs
     for s in (-1, 1):
         E(0.11, s * 0.05, 0.41, 0.045, 0.05, 0.05)
     E(0.02, 0.0, 0.5, 0.075, 0.165, 0.05)                                # the shoulders
     L((0.03, 0.01, 0.52), (0.08, 0.03, 0.61), 0.037, 0.032)              # the neck
-    E(0.11, 0.045, 0.66, 0.075, 0.06, 0.085, pitch=-0.45, yaw=0.35)      # the head, bowed
-    E(0.16, 0.06, 0.63, 0.035, 0.035, 0.04, pitch=-0.45, yaw=0.35)       # the face
-    E(0.07, 0.04, 0.71, 0.065, 0.065, 0.05)                              # the hair
-    E(0.02, 0.03, 0.69, 0.045, 0.045, 0.045)                             # the knot
+    E(0.1, 0.04, 0.655, 0.07, 0.058, 0.08, pitch=-0.45, yaw=0.35)        # the head, bowed
+    E(0.15, 0.055, 0.625, 0.03, 0.03, 0.036, pitch=-0.45, yaw=0.35)      # the face and chin
+    E(0.075, 0.04, 0.695, 0.07, 0.064, 0.05, pitch=-0.3)                 # the hair over the crown
+    E(0.025, 0.035, 0.685, 0.04, 0.04, 0.04)                             # the knot
     E(-0.04, 0.0, 0.5, 0.035, 0.09, 0.12)                                # falling down her back
     L((0.01, -0.155, 0.5), (-0.02, -0.21, 0.3), 0.034, 0.028)            # the right arm to the rock
     L((-0.02, -0.21, 0.3), (0.0, -0.225, 0.07), 0.028, 0.022)
@@ -238,7 +236,7 @@ def mermaid(sc, f):
     E(0.28, 0.2, 0.17, 0.05, 0.03, 0.02, pitch=-0.4)
 
 
-MER = Sculpt('lmMermaid', M['lmBronze'], voxel=0.0014, soften=3)
+MER = Sculpt('lmMermaid', M['lmBronze'], voxel=0.0014, soften=4)
 mermaid(MER, MF)
 MER.done()
 
@@ -318,7 +316,7 @@ def lamp(c, a):
 
 def lime(name, c, a, h, r):
     """A lime tree: its trunk and limbs, the crown a group of soft rounded masses."""
-    tr = random.Random(hash(name) & 0xffff)
+    tr = random.Random(sum(map(ord, name)))
     z = gh(c, a)
     x, y = xy(c, a)
     lathe(name + 'Trunk', M['lmBark'], [(0.35 * S, 0.0), (0.24 * S, 0.5 * S), (0.2 * S, h * 0.45 * S), (0.0, h * 0.5 * S)], PL.p(x, y, z), segs=10, smooth=True)
@@ -339,7 +337,7 @@ for a in (-7.4, 2.6):
     bench(shore(a) - 6.6, a)
 for a in (-9.4, -1.6, 6.2):
     lamp(shore(a) - 6.8, a)
-for j, (c, a, h, r) in enumerate(((-9.4, -5.2, 5.6, 1.7), (-9.7, 0.2, 6.0, 1.8), (-9.2, 5.2, 5.6, 1.7))):
+for j, (c, a, h, r) in enumerate(((-9.0, -5.4, 4.9, 2.0), (-9.4, 0.0, 5.2, 2.1), (-8.8, 5.4, 4.9, 2.0))):
     lime(f'lmLime{j}', c, a, h, r)
 
 
@@ -370,7 +368,7 @@ def boat_box(role, x0, y0, ux, uy, u0, u1, hw, z0, z1):
 
 
 # the tour boat: a long low hull, its gunwale, the glass canopy on its posts, the wheelhouse at the stern
-x0, y0, ux, uy = hull('lmTourHull', 7.6, 3.2, ALONG + 0.08, 9.6, 2.8, 0.7, 0.5, M['lmHullBlue'], M['lmDeck'])
+x0, y0, ux, uy = hull('lmTourHull', 7.2, -2.2, ALONG + 0.08, 9.6, 2.8, 0.7, 0.5, M['lmHullBlue'], M['lmDeck'])
 boat_box('trim', x0, y0, ux, uy, -4.6, 2.8, 1.43, 0.66, 0.76)
 boat_box('canopy', x0, y0, ux, uy, -3.1, 2.4, 1.2, 0.8, 1.85)
 for s_ in (-1, 1):                                       # the canopy's frame: its eaves and posts
@@ -384,7 +382,7 @@ for k in range(6):                                       # the passengers' heads
         px, py = x0 + ux * (-2.6 + 0.9 * k) - uy * s_ * 0.6, y0 + uy * (-2.6 + 0.9 * k) + ux * s_ * 0.6
         K.blob('seat', px, py, 1.15, 0.2)
 # the little motor boat: white hull, wooden deck, windscreen
-x0, y0, ux, uy = hull('lmMotorHull', 6.9, -6.4, ALONG + math.pi - 0.25, 4.6, 1.8, 0.55, 0.35, M['lmHullWhite'], M['lmDeck'])
+x0, y0, ux, uy = hull('lmMotorHull', 8.4, 5.4, ALONG + math.pi - 0.25, 4.6, 1.8, 0.55, 0.35, M['lmHullWhite'], M['lmDeck'])
 boat_box('deck', x0, y0, ux, uy, -2.1, 0.9, 0.72, 0.5, 0.6)
 boat_box('canopy', x0, y0, ux, uy, 0.4, 0.55, 0.7, 0.6, 1.0)
 boat_box('trim', x0, y0, ux, uy, -1.6, -0.6, 0.5, 0.6, 0.95)

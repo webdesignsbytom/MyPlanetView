@@ -1150,6 +1150,14 @@
   bottom: -0.35rem;
   inset-inline: auto -0.9rem;
 }
+/* The 3rd and 5th taped at the other corners, top right and bottom left (ScrapbookPrints) */
+.scrap-print[data-look='postcard'][data-tape-flip] .scrap-print-tape {
+  inset-inline: auto -0.9rem;
+  --turn: 40deg;
+}
+.scrap-print[data-look='postcard'][data-tape-flip] .scrap-print-tape-end {
+  inset-inline: -0.9rem auto;
+}
 .scrap-prints[data-look='postcard'] .scrap-print-list {
   gap: 1.25rem 0.5rem;
 }
@@ -1725,8 +1733,11 @@
 .scrap-viewer {
   scroll-margin-block-start: 6rem;
 }
+/* Clipped so a page sliding off never scrolls the screen sideways, with room on its left for the
+   binder rings, which stand out past the page's edge (the user: rings "cut off half way") */
 .scrap-turn-stage {
   display: grid;
+  padding-inline-start: 1.25rem;
   overflow-x: clip;
   perspective: 2600px;
 }

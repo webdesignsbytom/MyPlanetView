@@ -145,7 +145,7 @@ def ranges():
             t = np.clip(((U - u0) * du + (V - v0) * dv) / (Lg * Lg), 0.0, 1.0)
             d = np.hypot(U - u0 - t * du, V - v0 - t * dv)
             crest0 = h0 + (h1 - h0) * t
-            m = crest0 + 0.06 - 0.95 * slope * d > best - 0.03                 # only where this face may stand highest
+            m = 1.06 * crest0 + 0.06 - 0.3 * slope * d > best - 0.01           # only where this face may stand highest
             if not m.any():
                 continue
             t, d, crest = t[m], d[m], crest0[m]
@@ -155,8 +155,8 @@ def ranges():
                 * ss(0.2, 0.45, crest)                                          # towers and notches along the crest
             w = 0.010 + 0.018 * ss(-0.2, 0.3, perlin(a * 5.0, np.full(a.shape, 1.7 + ri), sd + 2))
             p = np.where(d > w, d, d * d / (2 * w) + w / 2)                       # the crest rounded a little under its snow
-            rib = (0.36 * perlin(a * 15.0 + 2.0 * d, d * 6.0, sd + 3) * (0.6 + 0.8 * ss(-0.3, 0.3, perlin(a * 3.0, d * 3.0, sd + 4)))
-                   + 0.16 * perlin(a * 42.0, d * 12.0, sd + 5))                 # buttresses down the faces, branching and fading
+            rib = (0.30 * perlin(a * 13.0 + 2.0 * d, d * 5.0, sd + 3) * (0.6 + 0.8 * ss(-0.3, 0.3, perlin(a * 3.0, d * 3.0, sd + 4)))
+                   + 0.10 * perlin(a * 36.0, d * 10.0, sd + 5))                 # buttresses down the faces, branching and fading
             g = np.maximum(0.0, 1.0 - 4.0 * np.abs(perlin(a * 8.5, d * 1.6, sd + 6))) ** 2 * ss(0.03, 0.12, d)
             z = crest - slope * p * (1.45 - 0.8 * ss(0.0, 0.35, p)) * (1.0 - rib) - 0.10 * crest * g
             sub = best[m]
@@ -169,7 +169,7 @@ def ranges():
     k = 0.1
     z = 0.5 * (best + np.sqrt(best * best + k * k))                          # a scree apron at the foot, never a wall onto the meadow
     z = np.maximum(0.0, z - 0.016)
-    z = z + (0.05 * (ridged(U * 6.0, V * 6.0, 5, 50) - 0.45) + 0.018 * (ridged(U * 19.0, V * 19.0, 4, 60) - 0.45)) * ss(0.03, 0.3, z)   # rock relief branching over every face
+    z = z + (0.038 * (ridged(U * 6.0, V * 6.0, 5, 50) - 0.45) + 0.009 * (ridged(U * 17.0, V * 17.0, 3, 60) - 0.45)) * ss(0.03, 0.3, z)   # rock relief branching over every face
     z = np.maximum(0.0, z) * (1.0 - ss(1.12, 1.40, R))                         # down to the meadow before the rim
     return z, gully
 
@@ -186,7 +186,7 @@ CREV = ss(0.86, 0.95, np.abs(np.sin(GT * 52.0 + 2.5 * perlin(U * 6, V * 6, 95)))
     * (ss(0.12, 0.2, GT) * (1.0 - ss(0.4, 0.5, GT)) + ss(0.8, 0.9, GT))      # crevasses in the icefall and near the snout
 
 # ------------------------------------------------------------------ the valley floor, the river, the trail
-RIVER_PTS = [(0.12, 0.04), (0.08, -0.10), (0.17, -0.33), (0.06, -0.57), (-0.06, -0.80), (0.05, -1.02), (0.15, -1.23), (0.08, -1.45), (0.03, -1.80)]
+RIVER_PTS = [(0.11, -0.02), (0.08, -0.12), (0.17, -0.33), (0.06, -0.57), (-0.06, -0.80), (0.05, -1.02), (0.15, -1.23), (0.08, -1.45), (0.03, -1.80)]
 RD, RT, RIVER = polyline_field(RIVER_PTS, 0.006)
 RD = RD + 0.004 * perlin(U * 40.0, V * 40.0, 71)                              # ragged banks
 TRAIL_PTS = [(-0.50, -1.60), (-0.37, -1.25), (-0.30, -0.98), (-0.30, -0.72), (-0.22, -0.46), (-0.12, -0.25), (-0.06, -0.05),
@@ -197,7 +197,7 @@ YURT = (0.44, -0.74)
 SPUR_PTS = [(-0.30, -0.98), (-0.16, -0.94), (BRIDGE[0], BRIDGE[1]), (0.18, -0.86), (0.33, -0.79), (YURT[0] - 0.07, YURT[1] - 0.03)]
 SD_, ST_, SPUR = polyline_field(SPUR_PTS, 0.006)
 
-FLOOR = 0.012 + 0.085 * ss(-1.25, 0.2, V) + 0.006 * fbm(U * 4.0, V * 4.0, 3, 80) + 0.03 * ss(0.03, 0.4, RD) * (1.0 - ss(1.25, 1.45, R))
+FLOOR = 0.012 + 0.085 * ss(-1.25, 0.2, V) + 0.006 * fbm(U * 4.0, V * 4.0, 3, 80) + 0.03 * ss(0.03, 0.4, RD)
 H0 = FLOOR + MZ
 ICE_TOP = GZ + 0.016 * (1.0 - np.minimum(1.0, GD / GW) ** 2) + 0.004 * perlin(U * 12, V * 12, 91) - 0.003 * CREV   # bulging, crevassed
 WG = ss(1.2 * GW, 0.6 * GW, GD)                                                 # the ice filling the valley, its edges lapping the slopes
@@ -240,14 +240,13 @@ def huv(u, v):
 # ------------------------------------------------------------------ what lies where: fields the ground's paint reads
 NOISE1 = perlin(U * 6.0, V * 6.0, 201) + 0.5 * perlin(U * 15.0, V * 15.0, 202)
 ROCKP = np.maximum(ss(0.55, 1.05, SLOPE + 0.25 * NOISE1), ss(0.30, 0.44, H + 0.05 * NOISE1)) * ss(0.012, 0.05, MZ)
-ROCKP = ROCKP * (1.0 - WG)
 SNOWLINE = 0.44 + 0.06 * perlin(U * 3.0, V * 3.0, 203)
 SNOWP = ss(SNOWLINE - 0.05, SNOWLINE + 0.05, H) * (1.0 - ss(1.7, 2.8, SLOPE)) + 0.75 * GULLY * ss(0.28, 0.42, H) + 0.35 * ss(0.7, 0.95, H)
-SNOWP = np.clip(SNOWP + WG * (1.0 - ss(0.3, 0.5, GT)), 0.0, 1.0)             # the glacier's upper basin under snow
+SNOWP = np.clip(np.maximum(SNOWP, ss(0.2, 0.6, WG) * (1.0 - ss(0.3, 0.5, GT))), 0.0, 1.0)   # the glacier's upper basin under snow
 SCREEP = (ss(0.25, 0.5, SLOPE) * (1.0 - ss(0.22, 0.36, H)) * ss(0.01, 0.04, MZ) * ss(-0.1, 0.25, perlin(U * 9.0, V * 9.0, 204) + 0.5 * GULLY)
           + 1.0 * ss(0.3, 0.6, MOR) * (1.0 - ss(0.6, 0.9, WG)) + 1.0 * ((RD > HW_R - 0.002) & (RD < HW_R + 0.014 + 0.012 * perlin(U * 25, V * 25, 205) + 0.03 * (RT < 0.12))))
 SCREEP = np.clip(SCREEP, 0.0, 1.0)
-ICEP = ss(0.45, 0.7, WG + 0.15 * perlin(U * 40, V * 40, 206)) * ss(0.3, 0.45, GT)
+ICEP = ss(0.45, 0.7, WG + 0.15 * perlin(U * 40, V * 40, 206)) * ss(0.28, 0.42, GT)
 DIRT = ICEP * np.clip(ss(0.7, 1.0, GT) + 0.6 * ss(0.8, 1.0, GD / GW) * ss(0.5, 0.7, GT), 0.0, 1.0)   # grey with grit at its snout and edges, blue in its cracks
 FOREST = ss(0.02, 0.2, fbm(U * 3.4, V * 3.4, 3, 210) + 0.4 * ss(0.03, 0.12, MZ) - 0.12) * ss(0.005, 0.03, MZ + 0.04 * ss(0.12, 0.3, RD)) \
     * (1.0 - ss(0.3, 0.4, H)) * (R < 1.32)

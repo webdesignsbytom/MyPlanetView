@@ -16,6 +16,8 @@ const PhotoAlbumViewer = lazy(() => import('@/components/photos/PhotoAlbumViewer
 // on kraft, white-edged prints with heart stickers on black card, prints in black photo corners
 // on ivory, prints taped at their corners and overlapping on the vintage collage
 const TILTED = new Set(['kraft', 'chalk', 'postcard']);
+// The collage's prints taped at the other two corners: the 3rd and 5th (24 Dec 2026, the user's wish)
+const TAPE_FLIPPED = new Set([2, 4]);
 
 /**
  * A sight's photos stuck on its scrapbook page (the user: "Then your photos", "stuck in
@@ -65,7 +67,7 @@ function ScrapbookPrints({ mapId, sight, country = null, near, look = 'kraft', t
             const heart = look === 'chalk' && hashOf(`heart:${id}:${i}`) % 3 === 0;
             const caption = look === 'kraft' && photo ? photoCaption(photo) || formatDay(photo.takenAt || '') : '';
             const print = (
-              <span className='scrap-print' data-look={look} style={style}>
+              <span className='scrap-print' data-look={look} style={style} data-tape-flip={look === 'postcard' && TAPE_FLIPPED.has(i) ? '' : undefined}>
                 {look === 'kraft' || look === 'postcard' ? <Tape {...tape} className='scrap-print-tape' /> : null}
                 {look === 'postcard' ? <Tape {...tape} className='scrap-print-tape scrap-print-tape-end' /> : null}
                 {look === 'corners' ? <PhotoCorners /> : null}

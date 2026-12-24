@@ -120,7 +120,7 @@ def ridges(lines, rounding, rough, seed):
             t = np.clip(((U - u0) * du + (V - v0) * dv) / (Lg * Lg), 0.0, 1.0)
             d = np.hypot(U - u0 - t * du, V - v0 - t * dv)
             crest = h0 + (h1 - h0) * t
-            m = crest + 0.05 - 0.9 * slope * d > best - 0.03
+            m = 1.04 * crest + 0.05 - 0.3 * slope * d > best - 0.01            # only where this face may stand highest
             if not m.any():
                 continue
             t, d, crest = t[m], d[m], crest[m]
