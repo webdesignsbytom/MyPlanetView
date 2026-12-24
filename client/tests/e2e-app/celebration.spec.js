@@ -543,7 +543,7 @@ test.describe('with motion', () => {
     expect(await opacity(plane)).toBe(0);
     await expect(colour).toHaveCSS('clip-path', 'circle(75% at 50% 50%)');
     expect(await opacity(models.first())).toBe(1);
-    expect(await opacity(models.last())).toBeLessThan(1);
+    expect(await models.last().evaluate((el) => getComputedStyle(el).transform)).not.toBe('none');
     expect(await onScreen()).toBeGreaterThan(10);
     expect(await opacity(stamp)).toBe(0);
 

@@ -801,7 +801,7 @@ test.describe('with the celebration on', () => {
       await stopCelebrationAt(page, 1100);
       expect(await opacityOf(flash)).toBe(0);
       expect(await opacityOf(print)).toBe(1);
-      expect(await filter()).toContain('brightness');
+      expect(parseFloat(/brightness\(([\d.]+)\)/.exec(await filter())[1])).toBeGreaterThan(1.05);
       expect(await opacityOf(stamp)).toBe(0);
 
       // Developed, and the stamp down
