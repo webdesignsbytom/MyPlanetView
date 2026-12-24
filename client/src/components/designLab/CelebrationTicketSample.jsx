@@ -6,7 +6,6 @@ import '@/styles/prints.css';
 // Components
 import Button from '@/components/common/Button';
 import CloseStamp from '@/components/common/CloseStamp';
-import Postmark from '@/components/common/Postmark';
 import EntryStamp from '@/components/passport/EntryStamp';
 import LandmarkStamp from '@/components/passport/LandmarkStamp';
 import LoadingVehicle from '@/components/map/LoadingVehicle';
@@ -25,7 +24,6 @@ const SAMPLES = {
     kicker: '',
     label: 'New country',
     title: 'You visited Greenland!',
-    greeting: 'Greetings from',
     text: countryCelebrationText('Greenland', 'VISITED', false),
     short: 'Its own page is in your passport now, with its entry stamp.',
     stamp: <EntryStamp countryCode='GL' status='VISITED' enteredOn={null} />,
@@ -48,7 +46,6 @@ const SAMPLES = {
     kicker: 'Been here!',
     label: 'Been here!',
     title: 'Eiffel Tower',
-    greeting: 'Wish you were here',
     text: 'Stamped in your passport.',
     short: 'Stamped in your passport, on France’s page.',
     stamp: (
@@ -78,7 +75,7 @@ const LABEL = 'text-2xs uppercase tracking-xl text-atlas-gold-muted';
 const TICKET = 'ticket-edge relative grid w-full overflow-hidden rounded-xl bg-paper-cream text-colour4 shadow-paper';
 // A dashed line just inside the ticket's edge, as the site's tickets have
 const INNER_LINE = 'outline-1 outline-offset-[-8px] outline-dashed outline-atlas-gold-muted/70';
-// Cream paper (the postcard, the passport page): the site's cream card colours (its --cream-*
+// Cream paper (the passport page): the site's cream card colours (its --cream-*
 // tokens, dark mode's cards), navy words, its own darker gold
 const CREAM = 'atlas-tokens-cream relative grid w-full overflow-hidden rounded-xl bg-(--atlas-cream) text-(--atlas-deep) shadow-paper';
 // A punched notch where a tear line meets the edge, showing the dimmed page behind
@@ -309,52 +306,6 @@ function StepsTicket({ s, titleId }) {
   );
 }
 
-// 6. The back of a postcard home, on cream: the passport stamp its postage stamp, postmarked
-function PostcardTicket({ s, titleId, kind }) {
-  return (
-    <div className={CREAM}>
-      <div className='grid gap-4 px-5 pb-5 pt-4'>
-        <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3'>
-          <p className='text-2xs font-semibold uppercase tracking-xl text-(--cream-gold)'>Post card · Par avion</p>
-          <CloseStamp label='Close' onClick={NOTHING} small />
-        </div>
-        <div className='grid grid-cols-[minmax(0,1fr)_7.5rem] items-start gap-4'>
-          <div className='grid content-start gap-2'>
-            <p className='text-sm italic text-(--cream-gold)'>{s.greeting}</p>
-            <h3 id={titleId} className='text-2xl font-bold italic leading-tight'>
-              {kind === 'country' ? `${s.place}!` : s.title}
-            </h3>
-            <p className='text-sm italic'>{s.text}</p>
-          </div>
-          {/* The postage stamp: the passport's stamp on a white stamp with a dashed (perforated)
-              edge, a red postmark landing over its corner */}
-          <div aria-hidden='true' className='relative grid'>
-            <div className='grid rotate-2 border-2 border-dashed border-(--cream-edge) bg-photo-white p-1.5 shadow-paper'>
-              <Stamp s={s} paper />
-            </div>
-            <Postmark id={`lab-celebration-postmark-${kind}`} top='Arrived' bottom='22 Dec 2026' middle='plane' className='postmark-red absolute -bottom-9 right-0 w-16 -rotate-12' />
-          </div>
-        </div>
-        <dl className='grid gap-1 pt-2 text-sm'>
-          <div className='grid grid-cols-[4.5rem_minmax(0,1fr)] border-b border-dashed border-(--cream-edge) pb-1'>
-            <dt className='italic text-(--cream-gold)'>To</dt>
-            <dd className='font-semibold'>My passport</dd>
-          </div>
-          <div className='grid grid-cols-[4.5rem_minmax(0,1fr)] border-b border-dashed border-(--cream-edge) pb-1'>
-            <dt className='italic text-(--cream-gold)'>Page</dt>
-            <dd className='font-semibold'>{s.place}</dd>
-          </div>
-          <div className='grid grid-cols-[4.5rem_minmax(0,1fr)] border-b border-dashed border-(--cream-edge) pb-1'>
-            <dt className='italic text-(--cream-gold)'>Next</dt>
-            <dd className='font-semibold'>{s.progress}</dd>
-          </div>
-        </dl>
-        <Buttons />
-      </div>
-    </div>
-  );
-}
-
 // The passport page's fine engraved pattern (as a visa page's), in the cream's own gold
 const ENGRAVED = {
   backgroundImage:
@@ -372,7 +323,7 @@ function Waves() {
   );
 }
 
-// 7. A passport's visa page on cream: the stamp large in the middle
+// 6. A passport's visa page on cream: the stamp large in the middle
 function PageTicket({ s, titleId }) {
   return (
     <div className={CREAM} style={ENGRAVED}>
@@ -417,7 +368,7 @@ function Flaps({ text, width, className = '', delay = 0 }) {
   );
 }
 
-// 8. An arrivals board across the top, the place flapping in
+// 7. An arrivals board across the top, the place flapping in
 function BoardTicket({ s, titleId }) {
   return (
     <div className={TICKET}>
@@ -458,7 +409,6 @@ const DESIGNS = {
   strip: StripTicket,
   stub: StubTicket,
   steps: StepsTicket,
-  postcard: PostcardTicket,
   page: PageTicket,
   board: BoardTicket,
 };

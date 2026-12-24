@@ -32,11 +32,6 @@ export const CELEBRATION_TICKET_DESIGNS = Object.freeze([
     about: 'The heading and the stamp, then the words as steps: what’s done with a gold tick, what’s left in an empty ring (date the stamp, the landmarks to collect, by name when there are few), then the buttons.',
   },
   {
-    id: 'postcard',
-    name: 'Postcard home',
-    about: 'The back of a postcard on cream: “Greetings from Greenland!” as its message, the passport stamp as its postage stamp with a red postmark over it, addressed to your passport on dashed lines, then the buttons.',
-  },
-  {
     id: 'page',
     name: 'Passport page',
     about: 'A passport’s visa page on cream with its fine engraved pattern: “Visas” and the place’s code along the top, the stamp large and tilted in the middle, the heading and words under it, the engraved waves along its foot, then the buttons.',
