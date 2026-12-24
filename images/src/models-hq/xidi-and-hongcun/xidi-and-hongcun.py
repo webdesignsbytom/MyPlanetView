@@ -380,8 +380,8 @@ def horse_wall(cx, cy, nx, ny, half_w, foot, roofz, ridge, steps, t=0.5):
 def gate(x, y, w=1.4, h=2.4, tiers=1):
     """A doorway in its stone frame, its leaves, a stone step, and over it a carved brick canopy under a tiled hood."""
     K.opening('stone', x, y, -0.05, w + 0.5, h + 0.3, 0.0, -1.0, 'rect', 0.36)
-    K.opening('door', x, y, 0.0, w, h, 0.0, -1.0, 'rect', 0.28)
-    K.opening('shade', x, y, 0.0, 0.05, h, 0.0, -1.0, 'rect', 0.3)
+    K.opening('door', x, y, 0.0, w, h, 0.0, -1.0, 'rect', 0.44)
+    K.opening('shade', x, y, 0.0, 0.05, h, 0.0, -1.0, 'rect', 0.5)
     K.box('stone', x - w / 2 - 0.45, y - 0.7, x + w / 2 + 0.45, y + 0.3, -0.25, 0.16)
     hb = w / 2 + 0.55
     z = h + 0.3

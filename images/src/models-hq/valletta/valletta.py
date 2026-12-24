@@ -111,16 +111,16 @@ def face_at(z):
 
 
 rings, z = [], -1.2
-COURSE = 2.0
+COURSE = 1.4
 while z < ZC - 0.01:                              # courses of chamfered blocks, a groove at every joint
     zn = min(z + COURSE, ZC)
-    for zz, dd in ((z, -0.22), (z + 0.25, 0.0), (zn - 0.25, 0.0), (zn, -0.22)):
+    for zz, dd in ((z, -0.16), (z + 0.18, 0.0), (zn - 0.18, 0.0), (zn, -0.16))[(1 if rings else 0):]:
         rings.append([PL.p(x, y, zz) for x, y in offset(TOPLINE, face_at(zz) + dd)])
     z = zn
 loft('vlBastions', MATS['stone'], rings, cap=True, smooth=False)
 K.solid('walk', TOPLINE, ZC - 0.4, TOP)          # the walk on top, its face the band over the cordon
-FRONT_LINE = front[1:-1]
-tube('vlCordon', MATS['trim'], [PL.p(x, y, ZC) for x, y in offset(TOPLINE, 1.2)[len(back):len(back) + len(front)]], 0.75 * S)
+CORD = offset(TOPLINE, 1.2)
+tube('vlCordon', MATS['trim'], [PL.p(x, y, ZC) for x, y in CORD + CORD[:1]], 0.75 * S)
 for (ax, ay), (bx, by) in zip(front, front[1:]):  # the parapet and its rounded coping
     L = math.hypot(bx - ax, by - ay)
     a = math.atan2(by - ay, bx - ax)
@@ -160,6 +160,10 @@ for (x, y), a in (((-35.0, -18.0), -math.pi / 2), ((30.0, -16.0), -math.pi / 2),
 
 
 # ------------------------------------------------------------------ the houses: terraces of honey limestone
+def circ(r, zc, n=20, u=0.0):
+    return [(u + r * math.cos(2 * math.pi * k / n), zc + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+
+
 def window(xc, y, z, ww=1.1, wh=1.9, shut='shut0', closed=True, nx=0.0, ny=-1.0):
     """A window in a stone frame standing proud, sill and hood, the glass sunk behind, louvred shutters
     closed in the reveal or folded back against the wall."""
@@ -171,56 +175,57 @@ def window(xc, y, z, ww=1.1, wh=1.9, shut='shut0', closed=True, nx=0.0, ny=-1.0)
         u = s * ww / 4 if closed else s * (ww / 2 + 0.35 + ww / 4)
         d = 0.22 if closed else 0.16
         K.relief(shut, xc, y, nx, ny, -0.05, d, rect(ww / 2 - 0.05, z + 0.02, wh - 0.04, u))
-        for j in range(6):
-            K.relief(shut, xc, y, nx, ny, -0.05, d + 0.08, rect(ww / 2 - 0.18, z + 0.18 + j * (wh - 0.3) / 6, 0.08, u))
+        for j in range(4):
+            K.relief(shut, xc, y, nx, ny, -0.05, d + 0.1, rect(ww / 2 - 0.2, z + 0.2 + j * (wh - 0.3) / 4, 0.16, u))
 
 
 def doorway(xc, y, door):
     """A doorway: its moulded stone frame, the panelled door set back, the fanlight over, a step."""
-    frame('trim', xc, y, 0.0, -1.0, rect(2.5, TOP, 4.1), rect(1.6, TOP, 3.2), 0.5)
-    K.relief('trim', xc, y, 0.0, -1.0, -0.05, 0.7, rect(2.8, TOP + 4.1, 0.3))
+    frame('trim', xc, y, 0.0, -1.0, rect(2.5, TOP, 4.0), rect(1.6, TOP, 3.2), 0.5)
+    K.relief('trim', xc, y, 0.0, -1.0, -0.05, 0.7, rect(2.8, TOP + 4.0, 0.3))
     K.relief(door, xc, y, 0.0, -1.0, -0.05, 0.1, rect(1.6, TOP, 2.6))
     for s in (-1, 1):
-        for j, (z0, h) in enumerate(((TOP + 0.25, 0.9), (TOP + 1.35, 1.05))):
+        for z0, h in ((TOP + 0.3, 0.9), (TOP + 1.4, 1.0)):
             K.relief(door, xc, y, 0.0, -1.0, -0.05, 0.22, rect(0.55, z0, h, s * 0.4))
-    K.relief('glass', xc, y, 0.0, -1.0, -0.05, 0.08, rect(1.6, TOP + 2.7, 0.5))
-    K.relief('trim', xc, y, 0.0, -1.0, -0.05, 0.14, rect(0.1, TOP + 2.7, 0.5))
+    K.relief('glass', xc, y, 0.0, -1.0, -0.05, 0.08, rect(1.6, TOP + 2.65, 0.55))
+    K.relief('trim', xc, y, 0.0, -1.0, -0.05, 0.16, rect(0.12, TOP + 2.65, 0.55))
     K.box('trim', xc - 1.4, y - 0.7, xc + 1.4, y, TOP - 0.1, TOP + 0.2)
 
 
-def gallarija(xc, y, zf, gw, k):
+def gallarija(xc, y, zf, gw, k, avoid=(), corbels=True):
     """A closed wooden balcony: on its stone slab and corbels, a panelled lower band, glazing in a frame
     of posts, mullions and rails on its three sides, and a little sloping roof."""
     col = f'gal{k}'
     D = 1.3
     x0, x1 = xc - gw / 2, xc + gw / 2
     K.box('trim', x0 - 0.15, y - D - 0.15, x1 + 0.15, y, zf - 0.3, zf + 0.05)
-    for u in ([-gw / 2 + 0.35, gw / 2 - 0.35] + ([0.0] if gw > 2.6 else [])):
-        K.side_prism('trim', xc + u, y, 0.0, -1.0, 0.32, [(-0.1, zf - 1.4), (0.3, zf - 1.4), (D, zf - 0.45), (D, zf - 0.3), (-0.1, zf - 0.3)])
-    # the lower band, panelled
-    K.box(col, x0, y - D, x1, y - D + 0.14, zf + 0.05, zf + 1.0)
+    us_ = [u for u in (-gw / 2 + 0.3, 0.0, gw / 2 - 0.3) if all(abs(xc + u - a) > hw + 0.2 for a, hw in avoid)] or [0.0]
+    for u in (us_ if corbels else ()):             # its stone corbels, scrolled under the slab, clear of the openings below
+        K.side_prism('trim', xc + u, y, 0.0, -1.0, 0.34, [(-0.1, zf - 1.3), (0.25, zf - 1.3), (0.5, zf - 0.95), (D, zf - 0.55), (D, zf - 0.3), (-0.1, zf - 0.3)])
+    K.box(col, x0, y - D, x1, y - D + 0.14, zf + 0.05, zf + 1.0)                  # the lower band, panelled
     for sx in (x0, x1 - 0.14):
         K.box(col, sx, y - D, sx + 0.14, y, zf + 0.05, zf + 1.0)
-    n = max(2, int(gw / 0.7))
+    n = max(2, int(gw / 0.75))
     for j in range(n):
         u = -gw / 2 + gw * (j + 0.5) / n
-        K.relief(col, xc + u, y - D, 0.0, -1.0, -0.05, 0.1, rect(gw / n - 0.22, zf + 0.25, 0.55))
-    # the glazing set back, the frame standing out of it
-    K.box('glass', x0 + 0.1, y - D + 0.1, x1 - 0.1, y - D + 0.18, zf + 1.0, zf + 2.45)
+        K.relief(col, xc + u, y - D, 0.0, -1.0, -0.05, 0.12, rect(gw / n - 0.24, zf + 0.25, 0.55))
+    for sx in (x0, x1):
+        K.relief(col, sx, y - D / 2, -1.0 if sx == x0 else 1.0, 0.0, -0.05, 0.12, rect(D - 0.45, zf + 0.25, 0.55))
+    K.box('glass', x0 + 0.1, y - D + 0.1, x1 - 0.1, y - D + 0.18, zf + 1.0, zf + 2.45)          # the glazing, set back
     for sx0 in (x0 + 0.1, x1 - 0.18):
         K.box('glass', sx0, y - D + 0.1, sx0 + 0.08, y - 0.05, zf + 1.0, zf + 2.45)
-    for px in (x0, x1 - 0.18):                    # the corner posts
-        K.box(col, px, y - D - 0.04, px + 0.18, y - D + 0.16, zf + 0.05, zf + 2.6)
-    for j in range(1, n):                         # the mullions
+    for px in (x0, x1 - 0.18):                    # the frame standing out of it: corner posts, mullions, rails
+        K.box(col, px, y - D - 0.05, px + 0.18, y - D + 0.16, zf + 0.05, zf + 2.6)
+    for j in range(1, n):
         u = -gw / 2 + gw * j / n
-        K.box(col, xc + u - 0.05, y - D - 0.02, xc + u + 0.05, y - D + 0.12, zf + 1.0, zf + 2.45)
-    for zr, hr in ((zf + 0.95, 0.12), (zf + 1.95, 0.08), (zf + 2.45, 0.18)):     # the rails
-        K.box(col, x0, y - D - 0.03, x1, y - D + 0.13, zr, zr + hr)
+        K.box(col, xc + u - 0.06, y - D - 0.03, xc + u + 0.06, y - D + 0.12, zf + 1.0, zf + 2.45)
+    for zr, hr in ((zf + 0.95, 0.12), (zf + 1.95, 0.09), (zf + 2.45, 0.18)):
+        K.box(col, x0, y - D - 0.04, x1, y - D + 0.13, zr, zr + hr)
         for sx in (x0, x1 - 0.13):
             K.box(col, sx, y - D, sx + 0.13, y, zr, zr + hr)
-    for sx in (x0 + 0.18, x1 - 0.31):              # a mullion on each side
-        K.box(col, sx, y - D * 0.55 - 0.05, sx + 0.13, y - D * 0.55 + 0.05, zf + 1.0, zf + 2.45)
-    K.prism_x(col, x0 - 0.2, x1 + 0.2, [(y - D - 0.3, zf + 2.6), (y, zf + 2.6), (y, zf + 3.05), (y - D - 0.3, zf + 2.75)])
+    for sx in (x0 - 0.02, x1 - 0.11):
+        K.box(col, sx, y - D * 0.55 - 0.06, sx + 0.13, y - D * 0.55 + 0.06, zf + 1.0, zf + 2.45)
+    K.prism_x(col, x0 - 0.2, x1 + 0.2, [(y - D - 0.3, zf + 2.6), (y, zf + 2.6), (y, zf + 3.05), (y - D - 0.3, zf + 2.78)])
 
 
 HOUSES = []
@@ -228,12 +233,17 @@ HOUSES = []
 
 def house(x0, x1, y0, y1, storeys, wall, kamra):
     """A terraced house fronting south at y0: plinth, quoins, floor bands, a moulded cornice and the roof
-    terrace's parapet, the doorway and framed windows, gallariji on its upper floors."""
+    terrace's parapet, the doorway and framed windows, gallariji stacked over the door."""
     w, xm = x1 - x0, (x0 + x1) / 2
     h = 3.6 * storeys + 0.7
     zt = TOP + h
+    nw = max(2, int(round(w / 3.2)))
+    us = [-w / 2 + w * (j + 0.5) / nw for j in range(nw)]
+    door_u = us[rng.randrange(nw)]
     K.box(wall, x0, y0, x1, y1, TOP - 0.5, zt)
-    K.relief('trim', xm, y0, 0.0, -1.0, -0.05, 0.4, rect(w, TOP, 0.9))
+    for a, b in ((-w / 2, door_u - 1.25), (door_u + 1.25, w / 2)):    # the plinth, broken by the doorway
+        if b - a > 0.2:
+            K.relief('trim', xm + (a + b) / 2, y0, 0.0, -1.0, -0.05, 0.4, rect(b - a, TOP, 0.9))
     for s in (-1, 1):
         K.relief('trim', xm, y0, 0.0, -1.0, -0.05, 0.35, rect(0.6, TOP + 0.9, h - 2.0, s * (w / 2 - 0.3)))
     for f in range(1, storeys):
@@ -243,32 +253,38 @@ def house(x0, x1, y0, y1, storeys, wall, kamra):
         K.box(wall, bx0, by0, bx1, by1, zt - 0.15, zt + 1.0)
     K.box('trim', x0 - 0.05, y0 - 0.15, x1 + 0.05, y0 + 0.55, zt + 1.0, zt + 1.2)
     if kamra:                                      # the stair-head room on the roof terrace, a water tank
-        kx = rng.uniform(x0 + 1.6, x1 - 1.6)
+        kx = rng.uniform(x0 + 1.8, x1 - 1.8)
         ky = rng.uniform(y0 + 4.0, y1 - 3.0)
         K.box(wall, kx - 1.3, ky - 1.3, kx + 1.3, ky + 1.3, zt - 0.1, zt + 2.6)
         K.box('trim', kx - 1.45, ky - 1.45, kx + 1.45, ky + 1.45, zt + 2.6, zt + 2.85)
         K.relief(f'door{rng.randrange(3)}', kx, ky - 1.3, 0.0, -1.0, -0.05, 0.1, rect(0.9, zt, 2.0))
-        if rng.random() < 0.6:
-            cylinder(f'vlTank{len(HOUSES)}', MATS['tank'], 0.55 * S, 1.1 * S, PL.p(kx + rng.choice((-2.6, 2.6)), ky, zt), segs=12)
+        tx = kx + 2.4 if kx + 3.0 < x1 - 0.4 else kx - 2.4
+        if rng.random() < 0.6 and x0 + 0.95 < tx < x1 - 0.95:
+            cylinder(f'vlTank{len(HOUSES)}', MATS['tank'], 0.55 * S, 1.1 * S, PL.p(tx, ky, zt), segs=12)
     shut = f'shut{rng.randrange(3)}'
-    nw = max(1, int(round(w / 3.2)))
-    us = [-w / 2 + w * (j + 0.5) / nw for j in range(nw)]
-    door_u = us[rng.randrange(nw)] if nw > 1 else 0.0
+    edge = w / 2 - 0.6
+
+    def win(u, z, ww, wh, p_closed):
+        window(xm + u, y0, z, ww, wh, shut, rng.random() < p_closed or abs(u) + ww + 0.35 > edge)
     doorway(xm + door_u, y0, f'door{rng.randrange(3)}')
     for u in us:
         if abs(u - door_u) > 0.1:
-            window(xm + u, y0, TOP + 1.1, 1.0, 1.7, shut, rng.random() < 0.5)
-    gw = min(w - 1.8, 3.6)
+            win(u, TOP + 1.1, 1.0, 1.7, 0.5)
+    gw = min(3.4, w - 2.2)                         # the gallarija in the middle of the front, stacked up to two floors
+    gal_floors = (1, 2) if rng.random() < 0.55 else (1,)
+    colour = rng.randrange(len(GALS))
+    has_gal = rng.random() < 0.85
+    avoid = [(xm + u, 1.4 if abs(u - door_u) < 0.1 else 1.0) for u in us]
     for f in range(1, storeys):
         zf = TOP + 3.6 * f
-        if f <= 2 and gw > 1.8 and rng.random() < 0.72:
-            gallarija(xm, y0, zf, gw, rng.randrange(len(GALS)))
+        if has_gal and f in gal_floors:
+            gallarija(xm, y0, zf, gw, colour, avoid, f == 1)
             for u in us:
-                if abs(u) > gw / 2 + 1.0:
-                    window(xm + u, y0, zf + 0.8, 1.0, 1.9, shut, rng.random() < 0.6)
+                if abs(u) > gw / 2 + 0.9:
+                    win(u, zf + 0.8, 1.0, 1.9, 0.6)
         else:
             for u in us:
-                window(xm + u, y0, zf + 0.8, 1.1, 1.9, shut, rng.random() < 0.6)
+                win(u, zf + 0.8, 1.1, 1.9, 0.6)
     HOUSES.append((x0, x1, y0, y1))
 
 
@@ -284,6 +300,7 @@ BLOCKS_X = ((-58.0, -40.0), (-34.0, -12.0), (-6.0, 16.0), (22.0, 44.0), (50.0, 6
 BLOCKS_Y = ((5.0, 21.0), (27.0, 43.0), (49.0, 62.0))
 CHURCH = ((-6.0, 16.0), (27.0, 43.0))
 STPAUL = (24.0, 36.0)                              # St Paul's: its x range in the middle row's fourth block
+LOW = ((-6.0, 16.0), (22.0, 44.0))                 # the front row before the two churches kept low, so they show
 
 
 def inside(x, y, margin=3.0):
@@ -305,58 +322,71 @@ for bx0, bx1 in BLOCKS_X:
             if not all(inside(px, py) for px in (x, x + w) for py in (by0, by1)):
                 x += w
                 continue
-            storeys = rng.choice((3, 3, 4, 4, 5)) if by0 < 20 else rng.choice((4, 4, 5))
+            if by0 < 20:
+                storeys = 3 if (bx0, bx1) in LOW else rng.choice((3, 4, 4, 5))
+            else:
+                storeys = rng.choice((4, 4, 5))
             house(x, x + w, by0, by1, storeys, rng.choice(('honey', 'honey2', 'honey3')), rng.random() < 0.45)
-            if first and seen(-1.0, 0.0):
+            if first:
                 side_windows(x, by0, by1, storeys, f'shut{rng.randrange(3)}')
             first = False
             x += w
 
 # ------------------------------------------------------------------ the Carmelite church: its front, the drum, the ribbed dome and lantern
-K.box('honey2', -4.0, 29.0, 14.0, 43.0, TOP - 0.5, TOP + 20.0)
-K.box('honey2', -4.5, 27.4, 14.5, 29.0, TOP - 0.5, TOP + 21.0)
+ZF = TOP + 17.3                                    # the front's cornice
+K.box('honey2', -4.0, 29.0, 14.0, 46.0, TOP - 0.5, TOP + 16.5)
+K.box('honey2', -4.5, 27.4, 14.5, 29.0, TOP - 0.5, ZF)
+K.relief('trim', 5.0, 27.4, 0.0, -1.0, -0.05, 0.45, rect(19.0, TOP, 1.2))
 for u in (-8.6, -4.4, 4.4, 8.6):                   # its front's pilasters, door, windows, pediment
-    K.relief('trim', 5.0, 27.4, 0.0, -1.0, -0.05, 0.7, rect(1.2, TOP + 0.4, 17.4, u))
-    K.relief('trim', 5.0, 27.4, 0.0, -1.0, -0.05, 1.0, rect(1.6, TOP + 17.8, 0.8, u))
-K.side_prism('trim', 5.0, 27.4, 0.0, -1.0, 19.4, [(-0.1, TOP + 18.6), (0.6, TOP + 18.6), (0.9, TOP + 19.1), (1.4, TOP + 19.5), (1.4, TOP + 20.0), (-0.1, TOP + 20.0)])
-K.relief('honey2', 5.0, 27.4, 0.0, -1.0, -0.05, 0.3, [(-9.6, TOP + 21.0), (9.6, TOP + 21.0), (0.0, TOP + 25.5)])
-K.relief('trim', 5.0, 27.4, 0.0, -1.0, -0.05, 0.8, [(-10.2, TOP + 20.4), (10.2, TOP + 20.4), (0.0, TOP + 26.3), (0.0, TOP + 25.4), (-8.9, TOP + 21.0), (8.9, TOP + 21.0), (0.0, TOP + 25.4), (0.0, TOP + 26.3)][:3])
+    K.relief('trim', 5.0, 27.4, 0.0, -1.0, -0.05, 0.7, rect(1.2, TOP + 1.2, 13.8, u))
+    K.relief('trim', 5.0, 27.4, 0.0, -1.0, -0.05, 1.0, rect(1.6, TOP + 15.0, 0.8, u))
+K.side_prism('trim', 5.0, 27.4, 0.0, -1.0, 19.4, [(-0.1, ZF - 1.4), (0.6, ZF - 1.4), (0.9, ZF - 0.9), (1.4, ZF - 0.5), (1.4, ZF), (-0.1, ZF)])
+PED_O = [(-10.2, ZF), (10.2, ZF), (0.0, ZF + 5.4)]
+PED_I = [(-8.4, ZF + 0.6), (8.4, ZF + 0.6), (0.0, ZF + 4.3)]
+K.relief('honey2', 5.0, 27.4, 0.0, -1.0, -1.6, 0.3, PED_I)
+frame('trim', 5.0, 27.4, 0.0, -1.0, PED_O, PED_I, 0.9, d0=-1.6)
+frame('trim', 5.0, 27.4, 0.0, -1.0, circ(1.1, ZF + 2.2), circ(0.7, ZF + 2.2), 1.0)
+K.relief('glass', 5.0, 27.4, 0.0, -1.0, -0.05, 0.4, circ(0.7, ZF + 2.2))
 frame('trim', 5.0, 27.4, 0.0, -1.0, arch(3.6, TOP, TOP + 5.2), arch(2.4, TOP, TOP + 4.6), 0.6)
 K.relief('door2', 5.0, 27.4, 0.0, -1.0, -0.05, 0.12, arch(2.4, TOP, TOP + 4.6))
 for u in (-6.5, 6.5):
     frame('trim', 5.0 + u, 27.4, 0.0, -1.0, arch(1.9, TOP + 8.6, TOP + 11.6), arch(1.2, TOP + 8.9, TOP + 11.4), 0.5)
     K.relief('glass', 5.0 + u, 27.4, 0.0, -1.0, -0.05, 0.1, arch(1.2, TOP + 8.9, TOP + 11.4))
-frame('trim', 5.0, 27.4, 0.0, -1.0, ngon(20, 1.8, TOP + 13.0), ngon(20, 1.2, TOP + 13.0), 0.6) if False else None
-DX, DY, DZ = 5.0, 36.0, TOP + 20.0
-lathe('vlDrumBase', MATS['trim'], [(9.2 * S, 0.0), (9.2 * S, 1.4 * S), (8.6 * S, 1.6 * S)], PL.p(DX, DY, DZ), segs=48)
-cylinder('vlDrum', MATS['honey2'], 8.3 * S, 9.0 * S, PL.p(DX, DY, DZ + 1.5), segs=48)
-lathe('vlDrumCornice', MATS['trim'], [(8.3 * S, 0.0), (8.8 * S, 0.4 * S), (9.3 * S, 0.9 * S), (9.3 * S, 1.3 * S), (8.5 * S, 1.4 * S)], PL.p(DX, DY, DZ + 10.4), segs=48)
+frame('trim', 5.0, 27.4, 0.0, -1.0, arch(2.0, TOP + 8.6, TOP + 11.8), arch(1.3, TOP + 8.9, TOP + 11.6), 0.5)
+K.relief('glass', 5.0, 27.4, 0.0, -1.0, -0.05, 0.1, arch(1.3, TOP + 8.9, TOP + 11.6))
+DX, DY, DZ, DR = 5.0, 37.5, TOP + 18.0, 7.6
+TURN8 = Matrix.Translation(PL.p(DX, DY, 0.0)) @ Matrix.Rotation(math.pi / 8, 4, 'Z') @ Matrix.Translation(-PL.p(DX, DY, 0.0))
+lathe('vlDrumAttic', MATS['honey2'], [(8.9 * S, 0.0), (8.9 * S, 1.5 * S)], PL.p(DX, DY, TOP + 16.5), segs=8, matrix=TURN8)
+lathe('vlDrumBase', MATS['trim'], [(8.2 * S, 0.0), (8.2 * S, 1.2 * S), (DR * S, 1.5 * S)], PL.p(DX, DY, DZ), segs=48)
+cylinder('vlDrum', MATS['honey2'], DR * S, 8.1 * S, PL.p(DX, DY, DZ + 1.4), segs=48)
+lathe('vlDrumCornice', MATS['trim'], [(DR * S, 0.0), ((DR + 0.5) * S, 0.4 * S), ((DR + 1.0) * S, 0.9 * S), ((DR + 1.0) * S, 1.3 * S), ((DR + 0.2) * S, 1.4 * S)], PL.p(DX, DY, DZ + 9.4), segs=48)
 for k in range(16):                                # the drum's pilasters and its round-headed windows between them
     a = 2 * math.pi * (k + 0.5) / 16
     c, s_ = math.cos(a), math.sin(a)
-    K.relief('trim', DX + 8.25 * c, DY + 8.25 * s_, c, s_, -0.1, 0.55, rect(0.9, DZ + 1.6, 8.8))
+    K.relief('trim', DX + (DR - 0.05) * c, DY + (DR - 0.05) * s_, c, s_, -0.1, 0.55, rect(0.9, DZ + 1.5, 7.9))
     b = 2 * math.pi * k / 16
     cb, sb = math.cos(b), math.sin(b)
     if seen(cb, sb):
-        px, py = DX + 8.2 * cb, DY + 8.2 * sb
-        frame('trim', px, py, cb, sb, arch(1.9, DZ + 3.0, DZ + 7.4), arch(1.2, DZ + 3.3, DZ + 7.2), 0.45)
-        K.relief('glass', px, py, cb, sb, -0.1, 0.12, arch(1.2, DZ + 3.3, DZ + 7.2))
-        K.relief('trim', px, py, cb, sb, -0.1, 0.6, rect(2.1, DZ + 2.7, 0.3))
-DOME = [(8.9, 0.0), (8.7, 2.6), (7.9, 5.4), (6.5, 8.0), (4.5, 10.2), (2.3, 11.6), (1.7, 11.9)]
-lathe('vlDome', MATS['dome'], [(r * S, z * S) for r, z in DOME], PL.p(DX, DY, DZ + 11.7), segs=48, smooth=True)
+        px, py = DX + (DR - 0.1) * cb, DY + (DR - 0.1) * sb
+        frame('trim', px, py, cb, sb, arch(1.7, DZ + 2.6, DZ + 6.6), arch(1.1, DZ + 2.9, DZ + 6.4), 0.45, d0=-0.1)
+        K.relief('glass', px, py, cb, sb, -0.1, 0.12, arch(1.1, DZ + 2.9, DZ + 6.4))
+        K.relief('trim', px, py, cb, sb, -0.1, 0.6, rect(1.9, DZ + 2.3, 0.3))
+DOME = [(8.2, 0.0), (8.0, 2.4), (7.3, 5.0), (6.0, 7.4), (4.2, 9.4), (2.2, 10.7), (1.6, 11.0)]
+OZ = DZ + 10.7
+lathe('vlDome', MATS['dome'], [(r * S, z * S) for r, z in DOME], PL.p(DX, DY, OZ), segs=48, smooth=True)
 for k in range(12):                                # the ribs standing proud
     a = 2 * math.pi * k / 12
-    tube(f'vlDomeRib{k}', MATS['trim'], [PL.p(DX + (r + 0.25) * math.cos(a), DY + (r + 0.25) * math.sin(a), DZ + 11.7 + z) for r, z in DOME[:-1]], 0.45 * S)
-LZ = DZ + 23.4
-cylinder('vlLantern', MATS['honey2'], 1.7 * S, 3.6 * S, PL.p(DX, DY, LZ), segs=16)
+    tube(f'vlDomeRib{k}', MATS['trim'], [PL.p(DX + (r + 0.2) * math.cos(a), DY + (r + 0.2) * math.sin(a), OZ + z) for r, z in DOME[:-1]], 0.45 * S)
+LZ = OZ + 10.9
+cylinder('vlLantern', MATS['honey2'], 1.6 * S, 3.6 * S, PL.p(DX, DY, LZ), segs=16)
 for k in range(8):
     a = 2 * math.pi * k / 8
     c, s_ = math.cos(a), math.sin(a)
-    cylinder(f'vlLanternColumn{k}', MATS['trim'], 0.22 * S, 3.6 * S, PL.p(DX + 1.85 * c, DY + 1.85 * s_, LZ), segs=8)
+    cylinder(f'vlLanternColumn{k}', MATS['trim'], 0.22 * S, 3.6 * S, PL.p(DX + 1.8 * c, DY + 1.8 * s_, LZ), segs=8)
     b = a + math.pi / 8
     if seen(math.cos(b), math.sin(b)):
-        K.relief('dark', DX + 1.66 * math.cos(b), DY + 1.66 * math.sin(b), math.cos(b), math.sin(b), -0.1, 0.12, arch(0.5, LZ + 0.6, LZ + 2.6, 6))
-lathe('vlLanternCornice', MATS['trim'], [(1.8 * S, 0.0), (2.3 * S, 0.3 * S), (2.3 * S, 0.6 * S), (1.6 * S, 0.7 * S)], PL.p(DX, DY, LZ + 3.6), segs=16)
+        K.relief('dark', DX + 1.58 * math.cos(b), DY + 1.58 * math.sin(b), math.cos(b), math.sin(b), -0.1, 0.12, arch(0.5, LZ + 0.6, LZ + 2.6, 6))
+lathe('vlLanternCornice', MATS['trim'], [(1.7 * S, 0.0), (2.3 * S, 0.3 * S), (2.3 * S, 0.6 * S), (1.6 * S, 0.7 * S)], PL.p(DX, DY, LZ + 3.6), segs=16)
 lathe('vlLanternCap', MATS['dome'], [(1.7 * S, 0.0), (1.4 * S, 0.9 * S), (0.6 * S, 1.8 * S), (0.2 * S, 2.3 * S)], PL.p(DX, DY, LZ + 4.3), segs=16, smooth=True)
 lathe('vlLanternBall', MATS['gold'], [(0.0, 0.0), (0.35 * S, 0.15 * S), (0.38 * S, 0.5 * S), (0.0, 0.75 * S)], PL.p(DX, DY, LZ + 6.5), segs=12, smooth=True)
 bar('vlCrossV', MATS['gold'], PL.p(DX, DY, LZ + 7.2), PL.p(DX, DY, LZ + 9.2), 0.18 * S)
@@ -364,20 +394,23 @@ bar('vlCrossH', MATS['gold'], PL.p(DX - 0.6, DY, LZ + 8.6), PL.p(DX + 0.6, DY, L
 
 # ------------------------------------------------------------------ St Paul's: its nave, the tower, the belfry stage and the spire
 SX, SY = 30.0, 31.0
-K.box('honey2', 25.0, 33.0, 35.0, 43.0, TOP - 0.5, TOP + 14.0)
-K.prism_x('honey2', 25.0, 35.0, [(33.0, TOP + 14.0), (43.0, TOP + 14.0), (38.0, TOP + 18.0)])
+K.box('honey2', 25.0, 34.6, 35.0, 43.0, TOP - 0.5, TOP + 14.0)
+K.prism_x('honey2', 25.0, 35.0, [(34.6, TOP + 14.0), (43.0, TOP + 14.0), (38.8, TOP + 17.5)])
 K.box('honey2', SX - 3.6, SY - 3.6, SX + 3.6, SY + 3.6, TOP - 0.5, TOP + 24.0)
 TW = [(SX - 3.6, SY - 3.6), (SX + 3.6, SY - 3.6), (SX + 3.6, SY + 3.6), (SX - 3.6, SY + 3.6)]
-K.plinth('trim', TW, h=1.2, out=0.5)
+K.band('trim', TW, TOP - 0.2, TOP + 1.2, 0.5)
+K.band('trim', TW, TOP + 1.19, TOP + 1.4, 0.25)
 for z in (TOP + 8.0, TOP + 16.0):
     K.string_course('trim', TW, z, out=0.5, h=0.5)
 K.cornice('trim', TW, TOP + 24.0, out=1.1, h=1.0)
 for nx, ny in ((0.0, -1.0), (-1.0, 0.0)):         # its quoins, a door and windows on the faces seen
     fx, fy = SX + nx * 3.6, SY + ny * 3.6
     for s in (-1, 1):
-        K.relief('trim', fx, fy, nx, ny, -0.05, 0.4, rect(0.8, TOP + 1.2, 22.0, s * 3.2))
-    frame('trim', fx, fy, nx, ny, arch(1.9, TOP + 10.0, TOP + 13.0), arch(1.1, TOP + 10.3, TOP + 12.8), 0.45)
-    K.relief('glass', fx, fy, nx, ny, -0.05, 0.1, arch(1.1, TOP + 10.3, TOP + 12.8))
+        K.relief('trim', fx, fy, nx, ny, -0.05, 0.4, rect(0.8, TOP + 1.4, 21.6, s * 3.2))
+    for zw in (TOP + 10.0, TOP + 18.0):
+        frame('trim', fx, fy, nx, ny, arch(1.9, zw, zw + 3.0), arch(1.1, zw + 0.3, zw + 2.8), 0.45)
+        K.relief('glass', fx, fy, nx, ny, -0.05, 0.1, arch(1.1, zw + 0.3, zw + 2.8))
+        K.relief('trim', fx, fy, nx, ny, -0.05, 0.6, rect(2.1, zw - 0.3, 0.3))
     if ny < 0:
         frame('trim', fx, fy, nx, ny, arch(2.8, TOP, TOP + 3.2), arch(1.8, TOP, TOP + 2.9), 0.55)
         K.relief('door0', fx, fy, nx, ny, -0.05, 0.12, arch(1.8, TOP, TOP + 2.9))
@@ -393,10 +426,11 @@ for nx, ny in ((0.0, -1.0), (-1.0, 0.0), (1.0, 0.0), (0.0, 1.0)):
         K.relief('trim', fx, fy, nx, ny, -0.05, 0.5, rect(0.8, BZ, 6.1, s * 2.7))
     frame('trim', fx, fy, nx, ny, arch(2.7, BZ + 0.8, BZ + 4.6), arch(1.8, BZ + 1.0, BZ + 4.5), 0.5)
     K.relief('dark', fx, fy, nx, ny, -0.05, 0.08, arch(1.8, BZ + 1.0, BZ + 4.5))
-    for j in range(7):
-        K.relief('honey2', fx, fy, nx, ny, -0.05, 0.3, rect(1.7, BZ + 1.3 + j * 0.62, 0.14))
-lathe('vlSpireBase', MATS['trim'], [(3.0 * S, 0.0), (3.0 * S, 1.6 * S), (2.7 * S, 1.8 * S)], PL.p(SX, SY, BZ + 7.0), segs=8, matrix=Matrix.Translation(PL.p(SX, SY, BZ + 7.0)) @ Matrix.Rotation(math.pi / 8, 4, 'Z') @ Matrix.Translation(-PL.p(SX, SY, BZ + 7.0)))
-lathe('vlSpire', MATS['honey2'], [(2.7 * S, 0.0), (0.35 * S, 23.0 * S), (0.0, 23.6 * S)], PL.p(SX, SY, BZ + 8.8), segs=8, matrix=Matrix.Translation(PL.p(SX, SY, BZ + 8.8)) @ Matrix.Rotation(math.pi / 8, 4, 'Z') @ Matrix.Translation(-PL.p(SX, SY, BZ + 8.8)))
+    for j in range(6):
+        K.relief('honey2', fx, fy, nx, ny, -0.05, 0.3, rect(1.7, BZ + 1.3 + j * 0.62, 0.16))
+TURN_S = Matrix.Translation(PL.p(SX, SY, 0.0)) @ Matrix.Rotation(math.pi / 8, 4, 'Z') @ Matrix.Translation(-PL.p(SX, SY, 0.0))
+lathe('vlSpireBase', MATS['trim'], [(3.0 * S, 0.0), (3.0 * S, 1.6 * S), (2.7 * S, 1.8 * S)], PL.p(SX, SY, BZ + 7.0), segs=8, matrix=TURN_S)
+lathe('vlSpire', MATS['honey2'], [(2.7 * S, 0.0), (0.35 * S, 23.0 * S), (0.0, 23.6 * S)], PL.p(SX, SY, BZ + 8.8), segs=8, matrix=TURN_S)
 for k in range(4):                                 # the lucarnes at the spire's foot
     a = math.pi / 2 * k - math.pi / 2
     c, s_ = math.cos(a), math.sin(a)
@@ -404,55 +438,64 @@ for k in range(4):                                 # the lucarnes at the spire's
         px, py = SX + 2.35 * c, SY + 2.35 * s_
         K.relief('honey2', px, py, c, s_, -0.6, 0.6, [(-0.7, BZ + 9.2), (0.7, BZ + 9.2), (0.7, BZ + 11.0), (0.0, BZ + 12.0), (-0.7, BZ + 11.0)])
         K.relief('dark', px, py, c, s_, -0.6, 0.68, arch(0.6, BZ + 9.5, BZ + 10.6, 6))
+for z in (BZ + 15.0, BZ + 22.0):                   # bands up the spire
+    r = 2.7 - 2.35 * (z - BZ - 8.8) / 23.0
+    lathe(f'vlSpireBand{z:.0f}', MATS['trim'], [((r + 0.25) * S, 0.0), ((r + 0.25) * S, 0.45 * S), ((r - 0.3) * S, 0.5 * S)], PL.p(SX, SY, z), segs=8, matrix=TURN_S)
 lathe('vlSpireBall', MATS['gold'], [(0.0, 0.0), (0.3 * S, 0.15 * S), (0.32 * S, 0.45 * S), (0.0, 0.65 * S)], PL.p(SX, SY, BZ + 32.2), segs=12, smooth=True)
 bar('vlSpireCross', MATS['gold'], PL.p(SX, SY, BZ + 32.8), PL.p(SX, SY, BZ + 34.4), 0.16 * S)
 bar('vlSpireCrossH', MATS['gold'], PL.p(SX - 0.5, SY, BZ + 33.8), PL.p(SX + 0.5, SY, BZ + 33.8), 0.16 * S)
 
 
 # ------------------------------------------------------------------ the boats: a luzzu with its painted eye, a dgħajsa
-def hull(name, x, y, ang, L, B, D, rise, colours, scale=1.4, posts=1.0):
-    """A double-ended wooden hull lofted through its stations: its sheer rising to the ends, painted
-    strakes along its sides, the gunwale, thwarts, the stem and stern posts; returns its frame."""
+def hull(name, x, y, ang, L, B, D, rise, colours, scale=1.7, posts=1.0):
+    """A double-ended wooden hull lofted through its stations, open with its floor inside: its sheer
+    rising to the ends, painted strakes along its sides, the gunwale, thwarts, the stem and stern
+    posts. Returns its frame and the hull's shape, for things painted on its sides."""
     m = Matrix.Translation(PL.p(x, y, 0.0)) @ Matrix.Rotation(ang, 4, 'Z') @ Matrix.Scale(scale, 4)
     hull_col, band1, band2, rail = colours
-    rings_ = []
-    sts = [-0.97 + 1.94 * k / 18 for k in range(19)]
+    sts = [-0.97 + 1.94 * k / 20 for k in range(21)]
 
     def sheer(t):
         return 0.55 + rise * t ** 4
 
     def half(t):
         return B / 2 * max(0.02, 1 - t * t) ** 0.55
+
+    def keel(t):
+        return -D * (1 - 0.45 * t * t)
+    rings_ = []
     for t in sts:
-        b, zg, zk = half(t), sheer(t), -D * (1 - 0.45 * t * t)
-        ring = []
-        for j in range(9):
-            ph = math.pi * j / 8
-            ring.append(m @ Vector((t * L / 2 * S, b * math.cos(ph) * S, (zg - (zg - zk) * math.sin(ph)) * S)))
-        rings_.append(ring)
+        b, zg, zk = half(t), sheer(t), keel(t)
+        o1, o2, zf = min(0.1, b * 0.35), min(0.2, b * 0.6), zg - min(0.5, 0.45 * (zg - zk))
+        pts = [(b * math.cos(math.pi * j / 8), zg - (zg - zk) * math.sin(math.pi * j / 8)) for j in range(9)]
+        pts += [(-b + o1, zg), (-b + o2, zf), (0.0, zf - 0.04), (b - o2, zf), (b - o1, zg)]
+        rings_.append([m @ Vector((t * L / 2 * S, v * S, z * S)) for v, z in pts])
     loft(f'{name}Hull', hull_col, rings_, cap=True, smooth=True)
     for side in (-1, 1):
-        for mat_, dz, r in ((band1, -0.18, 0.09), (band2, -0.38, 0.08), (rail, 0.04, 0.1)):
+        for mat_, dz, r in ((band1, -0.2, 0.1), (band2, -0.42, 0.09), (rail, 0.03, 0.11)):
             tube(f'{name}Strake{side}{dz}', mat_, [m @ Vector((t * L / 2 * S, side * (half(t) + 0.02) * S, (sheer(t) + dz) * S)) for t in sts[1:-1]], r * S * scale)
-    for k in (-0.35, 0.0, 0.35):                   # the thwarts
-        b = half(k) - 0.1
+    for k in (-0.4, 0.0, 0.4):                     # the thwarts
+        b = half(k) - 0.12
         bm_ = bmesh.new()
-        bmesh.ops.create_cube(bm_, size=1.0, matrix=m @ Matrix.Translation((k * L / 2 * S, 0.0, (sheer(k) - 0.2) * S)) @ Matrix.Diagonal((0.35 * S, 2 * b * S, 0.08 * S, 1)))
+        bmesh.ops.create_cube(bm_, size=1.0, matrix=m @ Matrix.Translation((k * L / 2 * S, 0.0, (sheer(k) - 0.22) * S)) @ Matrix.Diagonal((0.4 * S, 2 * b * S, 0.1 * S, 1)))
         finish(f'{name}Thwart{k}', bm_, rail, smooth_sides=False)
     for e in (-1, 1):                              # the stem and stern posts
         t = e * 0.97
         bm_ = bmesh.new()
-        bmesh.ops.create_cube(bm_, size=1.0, matrix=m @ Matrix.Translation((t * L / 2 * S, 0.0, (sheer(t) + posts * 0.5) * S)) @ Matrix.Rotation(-e * 0.12, 4, 'Y') @ Matrix.Diagonal((0.22 * S, 0.2 * S, (posts + 0.4) * S, 1)))
+        bmesh.ops.create_cube(bm_, size=1.0, matrix=m @ Matrix.Translation((t * L / 2 * S, 0.0, (sheer(t) + posts * 0.5 - 0.2) * S)) @ Matrix.Rotation(-e * 0.12, 4, 'Y') @ Matrix.Diagonal((0.24 * S, 0.22 * S, (posts + 0.4) * S, 1)))
         finish(f'{name}Post{e}', bm_, band2, smooth_sides=False)
-    return m, half, sheer
+    return m, half, sheer, keel
 
 
-m, half, sheer = hull('vlLuzzu', -6.0, -36.0, 0.35, 8.4, 2.7, 1.0, 0.9, (MATS['gal2'], MATS['gal3'], MATS['gal1'], MATS['gal0']))
-for side in (-1, 1):                               # the eye of Osiris on its bow
-    t = 0.72
-    eye = m @ Matrix.Translation((t * 4.2 * S, side * (half(t) + 0.05) * S, (sheer(t) - 0.62) * S)) @ Matrix.Rotation(-side * math.pi / 2, 4, 'X')
-    lathe(f'vlLuzzuEye{side}', M['white'], [(0.0, 0.0), (0.38 * S, 0.0), (0.38 * S, 0.07 * S), (0.0, 0.07 * S)], (0, 0, 0), segs=16, matrix=eye @ Matrix.Diagonal((1.5, 1.0, 1.0, 1.0)))
-    lathe(f'vlLuzzuPupil{side}', M['hair'], [(0.0, 0.0), (0.17 * S, 0.0), (0.17 * S, 0.12 * S), (0.0, 0.12 * S)], (0, 0, 0), segs=12, matrix=eye)
+m, half, sheer, keel = hull('vlLuzzu', -6.0, -36.0, 0.35, 8.4, 2.7, 1.0, 0.9, (MATS['gal2'], MATS['gal3'], MATS['gal1'], MATS['gal0']))
+t = 0.74
+ze = sheer(t) - 0.62                               # the eye of Osiris on its bow, on the hull's side
+sn = (sheer(t) - ze) / (sheer(t) - keel(t))
+ye = half(t) * math.sqrt(1 - sn * sn)
+for side in (-1, 1):
+    eye = m @ Matrix.Translation((t * 4.2 * S, side * (ye - 0.02) * S, ze * S)) @ Matrix.Rotation(-side * math.pi / 2, 4, 'X')
+    lathe(f'vlLuzzuEye{side}', M['white'], [(0.0, 0.0), (0.38 * S, 0.0), (0.38 * S, 0.08 * S), (0.0, 0.08 * S)], (0, 0, 0), segs=16, matrix=eye @ Matrix.Diagonal((1.5, 1.0, 1.0, 1.0)))
+    lathe(f'vlLuzzuPupil{side}', M['hair'], [(0.0, 0.0), (0.17 * S, 0.0), (0.17 * S, 0.14 * S), (0.0, 0.14 * S)], (0, 0, 0), segs=12, matrix=eye)
 hull('vlDghajsa', 21.0, -31.0, -0.45, 7.2, 1.8, 0.75, 0.5, (MATS['gal1'], MATS['gal3'], MATS['gal2'], MATS['gal0']), posts=1.6)
 
 # ------------------------------------------------------------------ people on the walls

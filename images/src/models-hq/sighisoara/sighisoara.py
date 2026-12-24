@@ -248,15 +248,15 @@ face_blocks(('stone', 'stone2', 'stone3'), T2, YF, T2, WY + T2, 1.0, 0.0, TZ0, Z
             skip=lambda u0, u1, z0, z1: abs((u0 + u1) / 2 - 8.0) < 0.9 and abs((z0 + z1) / 2 - 6.6) < 1.0, ground=gz)
 K.string_course('stone2', OUT, ZB, out=0.22, h=0.4)
 K.string_course('stone2', OUT, 18.2, out=0.16, h=0.3)
-K.opening('shade', 0.0, YF, ZG, GW, GH, 0.0, -1.0, 'round', 1.6)                  # the gateway, its vault running back into the dark
+K.opening('shade', 0.0, YF, ZG, GW, GH, 0.0, -1.0, 'round', 0.4)                  # the gateway, set back in its deep arch
 RS = GW / 2
 for i in range(15):                                        # its ring of voussoirs and the keystone
     t0, t1 = math.pi * i / 15, math.pi * (i + 1) / 15
     zc = ZG + GH - RS
     q = [(RS * math.cos(t), zc + RS * math.sin(t)) for t in (t0, t1)] + [((RS + 0.8) * math.cos(t), zc + (RS + 0.8) * math.sin(t)) for t in (t1, t0)]
-    K.relief('stone3' if i == 7 else ('stone' if i % 2 else 'stone2'), 0.0, YF, 0.0, -1.0, -0.05, 0.22 if i == 7 else 0.16, ccw(q))
+    K.relief('stone3' if i == 7 else ('stone' if i % 2 else 'stone2'), 0.0, YF, 0.0, -1.0, -0.05, 0.8 if i == 7 else 0.7, ccw(q))
 for s in (-1, 1):                                          # its jambs
-    K.relief('stone2', s * (RS + 0.4), YF, 0.0, -1.0, -0.05, 0.16, [(-0.4, ZG), (0.4, ZG), (0.4, ZG + GH - RS), (-0.4, ZG + GH - RS)])
+    K.relief('stone2', s * (RS + 0.4), YF, 0.0, -1.0, -0.05, 0.7, [(-0.4, ZG - 0.3), (0.4, ZG - 0.3), (0.4, ZG + GH - RS), (-0.4, ZG + GH - RS)])
 for ex in (-1, 1):                                         # the quoins, long and short in turn up the shaft
     for ey in (-1, 1):
         for k in range(int((TOP - 0.4 - ZB) / 0.95)):
@@ -289,7 +289,7 @@ bar('sgHandMinute', GOLD, PL.p(0.0, YF - 0.68, ZK), PL.p(-1.45, YF - 0.68, ZK + 
 lathe('sgDialBoss', GOLD, [(0.0, 0.0), (0.22 * S, 0.0), (0.18 * S, 0.72 * S), (0.0, 0.78 * S)], (0, 0, 0), segs=16, matrix=FACE, smooth=True)
 for s in (-1, 1):                                          # the niches the figures turn out of, framed in gilt
     K.opening('gold', s * 3.85, YF, ZK - 2.1, 1.55, 4.1, 0.0, -1.0, 'round', 0.5)
-    K.opening('shade', s * 3.85, YF, ZK - 1.95, 1.2, 3.8, 0.0, -1.0, 'round', 0.3)
+    K.opening('shade', s * 3.85, YF, ZK - 1.95, 1.2, 3.8, 0.0, -1.0, 'round', 0.62)
     K.relief('stone3', s * 3.85, YF, 0.0, -1.0, -0.05, 0.4, [(-1.0, ZK - 2.45), (1.0, ZK - 2.45), (1.0, ZK - 2.1), (-1.0, ZK - 2.1)])
 
 # ------------------------------------------------------------------ the wooden gallery under the eaves, on its brackets
@@ -302,7 +302,7 @@ for nx, ny in ((0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)):
         u = -GO + 1.2 + i * (2 * GO - 2.4) / 5
         x, y = nx * (GO - 0.1) - ny * u, WY + ny * (GO - 0.1) + nx * u
         K.opening('wood', x, y, TOP + 0.8, 1.3, 1.85, nx, ny, 'round', 0.42)
-        K.opening('shade', x, y, TOP + 0.95, 1.0, 1.6, nx, ny, 'round', 0.3)
+        K.opening('shade', x, y, TOP + 0.95, 1.0, 1.6, nx, ny, 'round', 0.56)
     K.relief('wood', nx * (GO - 0.1), WY + ny * (GO - 0.1), nx, ny, -0.05, 0.3, [(-GO + 0.1, TOP + 0.7), (GO - 0.1, TOP + 0.7), (GO - 0.1, TOP + 0.95), (-GO + 0.1, TOP + 0.95)])
     for i in range(5):
         u = -T2 + 1.0 + i * (2 * T2 - 2.0) / 4
@@ -382,8 +382,8 @@ def saxon(wall, W, D, H, kind, gate, dormers, chimney):
     K.cornice('trim', out, H, out=0.4, h=0.55)
     xg = x0 + W * gate
     K.opening('stone', xg, y0, -0.05, 3.1, 3.3, 0.0, -1.0, 'round', 0.45)
-    K.opening('door', xg, y0, 0.0, 2.5, 2.95, 0.0, -1.0, 'round', 0.34)
-    K.opening('shade', xg, y0, 0.0, 0.06, 2.6, 0.0, -1.0, 'rect', 0.4)
+    K.opening('door', xg, y0, 0.0, 2.5, 2.95, 0.0, -1.0, 'round', 0.56)
+    K.opening('shade', xg, y0, 0.0, 0.06, 2.6, 0.0, -1.0, 'rect', 0.62)
     n = max(2, int(W / 2.5))
     for f, z, hood in ((0, 1.1, None), (1, 4.3, 'cornice')):
         for i in range(n):

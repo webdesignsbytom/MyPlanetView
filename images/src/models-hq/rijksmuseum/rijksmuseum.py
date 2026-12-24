@@ -1,34 +1,303 @@
-# The Rijksmuseum in the high-quality look (hq.py), laid out in metres and seen from the Museumplein:
-# Cuypers' great red-brick museum with its bands of pale stone, its two tall towers and their slate
-# spires either side of the central block and the arched passage cyclists ride through, the long wings
-# with their rows of tall arched windows and steep slate roofs with dormers, the corner pavilions under
-# their high pyramid roofs; the Museumplein in front, its long mirror pond on the axis and its lawns,
-# rows of trees, bicycles parked by the passage, and people.
+# The Rijksmuseum in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres and seen from the
+# Museumplein: Cuypers' great red-brick museum. Its walls of brick banded in pale stone, every band, plinth, sill and
+# cornice standing proud; tall windows set deep in stone surrounds and brick reveals under round arched heads, stone
+# mullions and transoms standing out of the glass; the frieze of tile tableaux under the cornice, each panel in its
+# stone frame. The two towers either side of the central block: louvred belfry openings, round corner turrets with
+# their caps, the tall slate spires flaring at their feet with a gabled dormer on every face, open lanterns, spirelets
+# and gilt vanes. The central block over the arched passage cyclists ride through, its ring of voussoirs, the bays
+# of arches down its sides; the three tall windows over it, the great arched window, the crow-stepped gable with its
+# coping and round window. The long wings under steep slate roofs with their dormers and iron cresting, the corner
+# pavilions under their high roofs with dormers, corner pinnacles and finials. The Museumplein in front: the long
+# pool on the axis in its stone kerb, gravel walks, lawns either side, plane trees grouped at the sides; bicycles
+# by the passage, visitors.
 # Run: blender -b --factory-startup -P rijksmuseum.py -- rijksmuseum-1024.png 1024 rijksmuseum.blend [samples]
-import os, sys
+import os, sys, math, random
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
+from hq import window_outline
+from parts import *
+from scenery import *
+import scenery
 
 setup(base=False)
 rng = random.Random(1885)
-M['brickR'] = masonry('rijksBrick', '#9a4b32', '#7a3a26', scale=260, rough=0.85, vary='#8c432c')
-M['slateR'] = banded(material('rijksSlate', '#4b5560', 0.5, vary='#434c57', vary_scale=14, metallic=0.15), 'Z', 300.0, strength=0.2)
-M['pond'] = material('mirrorPond', '#5f8ea3', 0.06, vary='#6c9ab0', vary_scale=6, bump=0.03, bump_scale=30)
-M['plane'] = material('planeTree', '#5a8a3a', 0.85, vary='#679944', vary_scale=14, bump=0.3, bump_scale=90)
-M['louvre'] = material('louvre', '#3c4650', 0.6)
-
-S = 0.019               # metres to the tile's units
-FY = 0.33               # the wings' front on the tile, before the turn
-Z0 = G + 0.004
+S = 0.019                                           # metres to the tile's units
+FY = 0.33                                           # the wings' front on the tile, before the turn
+PL = Plan(S, origin=(0.0, -FY / S))
+POND = (-10.0, 10.0, -81.0, -17.0)
+LAWNS = [(14.0, 70.0, -94.0, -14.0), (-70.0, -14.0, -94.0, -14.0)]
+BUILDING = [(-66.6, -3.6, 66.6, 18.6)]
 
 
-def P(x, y, z):
-    return Vector((x * S, FY + y * S, Z0 + z * S))
+def in_rect(x, y, r, m=0.0):
+    return r[0] - m < x < r[1] + m and r[2] - m < y < r[3] + m
 
 
-def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0006):
-    return box(name, mat, P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), ((x1 - x0) * S, (y1 - y0) * S, (z1 - z0) * S), bevel=bevel)
+class Site:
+    """The Museumplein's gravel before the museum and round the pool, its lawns either side."""
+    order = 0
+
+    def __init__(self, land_):
+        self.gravel = land_.mat(material('rkGravel', '#dcd2bd', 0.95, vary='#cfc4ad', vary_scale=1.0 / (1.5 * S), bump=0.5, bump_scale=1.0 / (0.05 * S)))
+        self.flags = land_.mat(ashlar('rkFlags', '#bdb5a6', '#99918a', '#c8c0b1', 1.2, 0.8, S))
+
+    def shape(self, x, y, z):
+        return z
+
+    def pick(self, z, nzv, xs, ys):
+        if math.hypot(xs, ys) > 1.38 + 0.03 * scenery._nz(xs * 3.0, ys * 3.0, 2.2):
+            return None                                               # grass all round the rim, the walks stopping short of it
+        x, y = xs / S, ys / S - FY / S
+        if any(in_rect(x, y, r) for r in LAWNS):
+            return None
+        if -5.0 < x < 5.0 and -3.0 < y < 18.0:
+            return self.flags
+        if -69.0 < x < 69.0 and -14.0 < y < 20.5:
+            return self.gravel                                        # the forecourt along the museum and round its ends
+        if abs(x) < 14.0 and -87.0 < y <= -14.0:
+            return self.gravel                                        # the walks round the pool
+        return None
+
+    def clear(self, xs, ys, r):
+        x, y, rr = xs / S, ys / S - FY / S, r / S
+        if not any(in_rect(x, y, q, -rr - 1.5) for q in LAWNS):
+            return False
+        return not any(in_rect(x, y, q, rr + 3.0) for q in BUILDING)
+
+    def dress(self):
+        """Nothing to lay: the gravel and lawns are their colour."""
+
+
+BEFORE = set(bpy.data.objects)
+land = Land(base=lambda xs, ys: 0.004 + 0.0008 * scenery._nz(xs * 2.0, ys * 2.0, 1.3), grass=('#64a043', '#70ab4b'))
+land.add(Site(land))
+land.build(rings=320, segs=1000)
+Z0 = land.z(0.0, FY) / S                             # the ground's height at the museum, in metres
+CB = set(bpy.data.objects)
+
+# ------------------------------------------------------------------ materials
+BRICK = cavity(rubble('rkBrick', '#9a4a31', '#c4ae94', 0.36, 0.12, S, vary='#a8563b', joint=0.1), 0.02, 0.5)
+REVEAL = cavity(material('rkReveal', '#6f3423', 0.85, vary='#653020', vary_scale=1.0 / S), 0.02, 0.5)
+STONE = cavity(material('rkStone', '#e7dfcc', 0.72, vary='#dbd2bd', vary_scale=1.0 / S, bump=0.2, bump_scale=1.0 / (0.08 * S)), 0.015, 0.5)
+SLATE = cavity(banded(material('rkSlate', '#4a535e', 0.5, vary='#424a54', vary_scale=1.0 / (2.0 * S), metallic=0.15, bump=0.2, bump_scale=1.0 / (0.2 * S)),
+                      'Z', 1.0 / (0.36 * S), strength=0.3), 0.015, 0.6)
+GLASS = material('rkGlass', '#2e3741', 0.25)
+LOUVRE = material('rkLouvre', '#3c4650', 0.6)
+SHADE = material('rkShade', '#2a2724', 0.95)
+DOOR = material('rkDoor', '#4a3426', 0.7, vary='#3e2b20', vary_scale=1.0 / (0.3 * S))
+TABLEAU = mosaic('rkTableau', ((0.3, '#c99a3e'), (0.26, '#2f5f8f'), (0.2, '#e6dabd'), (0.14, '#8a3b2c'), (0.1, '#3f6b45')), scale=1.0 / (0.35 * S),
+                 mortar='#d6c9ab', rough=0.45)
+WATER = material('rkWater', '#5d8da3', 0.06, vary='#6b9ab0', vary_scale=1.0 / (6.0 * S), bump=0.03, bump_scale=1.0 / (1.5 * S))
+GILT = material('rkGilt', '#c29b4a', 0.35, metallic=0.65)
+IRON = material('rkIron', '#2c2f33', 0.45, metallic=0.6)
+PAVE = ashlar('rkPassage', '#a59d90', '#837b70', '#b0a89b', 0.9, 0.6, S)
+ROLES = {'brick': BRICK, 'reveal': REVEAL, 'stone': STONE, 'slate': SLATE, 'glass': GLASS, 'louvre': LOUVRE, 'shade': SHADE, 'dark': SHADE,
+         'door': DOOR, 'tableau': TABLEAU, 'water': WATER, 'gilt': GILT, 'iron': IRON, 'pave': PAVE}
+K = Kit(PL)
+FIN = []
+
+
+def quad(u0, z0, u1, z1):
+    return [(u0, z0), (u1, z0), (u1, z1), (u0, z1)]
+
+
+def rect(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def rwin(x, y, z, w, h, nx, ny, lights=2, transom=0.6, shape='round', m=0.34):
+    """A window set deep: its stone surround standing 0.45 m proud, the brick reveal stepping in, the glass well back
+    behind them, stone mullions and a transom standing out of the glass, a sill, a keystone in the arch."""
+    K.relief('stone', x, y, nx, ny, -0.1, 0.45, [(a, z + b) for a, b in K.arch_band(w + 2 * m, h + m, w + 0.32, h + 0.16, shape)])
+    K.relief('reveal', x, y, nx, ny, -0.1, 0.26, [(a, z + b) for a, b in K.arch_band(w + 0.32, h + 0.16, w, h, shape)])
+    K.opening('glass', x, y, z, w, h, nx, ny, shape, 0.1)
+    spring = h - w / 2 if shape == 'round' else h
+    for k in range(1, lights):
+        u = -w / 2 + w * k / lights
+        K.relief('stone', x, y, nx, ny, -0.05, 0.3, quad(u - 0.11, z, u + 0.11, z + spring + (w / 2 * 0.8 if shape == 'round' and lights == 2 else 0.0)))
+    if transom:
+        K.relief('stone', x, y, nx, ny, -0.05, 0.3, quad(-w / 2, z + spring * transom - 0.1, w / 2, z + spring * transom + 0.1))
+    hw = w / 2 + m + 0.14
+    K.relief('stone', x, y, nx, ny, -0.1, 0.55, quad(-hw, z - 0.3, hw, z + 0.01))
+    if shape == 'round':
+        K.relief('stone', x, y, nx, ny, -0.1, 0.56, [(-0.22, z + h - 0.05), (0.22, z + h - 0.05), (0.3, z + h + m + 0.1), (-0.3, z + h + m + 0.1)])
+
+
+def tableau(x, y, z, w, h, nx, ny):
+    """A tile tableau in its stone frame: the frame standing 0.4 m proud, the coloured tiles set in it, proud of the brick."""
+    K.relief('stone', x, y, nx, ny, -0.1, 0.4, [(a, z + b) for a, b in K.arch_band(w + 0.5, h + 0.25, w, h, 'round')])
+    K.relief('stone', x, y, nx, ny, -0.1, 0.46, quad(-w / 2 - 0.35, z - 0.22, w / 2 + 0.35, z + 0.02))
+    K.relief('tableau', x, y, nx, ny, -0.1, 0.16, [(a, z + b) for a, b in window_outline(w, h, 'round')])
+
+
+def bands(outline, levels, cornice=None):
+    """The pale stone bands round a brick block, standing proud: (height, depth) pairs, and the cornice at the top."""
+    K.plinth('stone', outline, h=1.4, out=0.35)
+    for zz, hh in levels:
+        K.string_course('stone', outline, zz, out=0.28, h=hh)
+    if cornice:
+        K.cornice('stone', outline, cornice, out=0.75, h=0.9)
+
+
+def crest(x0, y0, x1, y1, z):
+    """Iron cresting along a ridge: a rail, little posts with balls, a finial at each end."""
+    K.box('iron', min(x0, x1) - 0.06, min(y0, y1) - 0.06, max(x0, x1) + 0.06, max(y0, y1) + 0.06, z - 0.1, z + 0.22)
+    L = math.hypot(x1 - x0, y1 - y0)
+    n = max(2, int(L / 0.8))
+    for k in range(n + 1):
+        px, py = x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n
+        K.box('iron', px - 0.05, py - 0.05, px + 0.05, py + 0.05, z, z + 0.85)
+        K.blob('iron', px, py, z + 0.9, 0.11)
+
+
+def row_windows(xa, xb, y, step, rows, ny=-1.0, panels=None):
+    n = max(1, int((xb - xa) / step))
+    for k in range(n):
+        x = xa + (xb - xa) * (k + 0.5) / n
+        for z, w, h, lights in rows:
+            rwin(x, y, z, w, h, 0.0, ny, lights=lights)
+        if panels:
+            tableau(x, y, panels[0], 2.4, panels[1], 0.0, ny)
+    return n
+
+
+# ------------------------------------------------------------------ the wings: bands, windows, tableaux, roofs, dormers, cresting
+for side in (-1, 1):
+    xa, xb = sorted((side * 18.5, side * 52.0))
+    K.box('brick', xa, 0.0, xb, 16.0, -0.3, 21.0)
+    bands(rect(xa, 0.0, xb, 16.0), ((7.9, 0.4), (17.2, 0.45)), cornice=21.0)
+    n = row_windows(xa, xb, 0.0, 4.2, ((2.4, 1.6, 4.0, 2), (9.0, 2.0, 7.4, 2)), panels=(17.8, 2.1))
+    K.prism_x('slate', xa, xb, coursed_profile(-0.5, 16.5, 21.05, 8.0, 31.6, 7, lip=0.12))
+    crest(xa + 0.5, 8.0, xb - 0.5, 8.0, 31.6)
+    for k in range(int((xb - xa) / 6.6)):
+        x = xa + 3.3 + 6.6 * k
+        K.dormer(x, 1.6, 21.5, 1.6, 2.6, 0.0, -1.0, wall='stone', roof='slate', glass='glass', out=1.65)
+
+# ------------------------------------------------------------------ the corner pavilions under their high roofs
+for side in (-1, 1):
+    xa, xb = sorted((side * 52.0, side * 66.0))
+    K.box('brick', xa, -3.0, xb, 13.0, -0.3, 24.0)
+    bands(rect(xa, -3.0, xb, 13.0), ((7.9, 0.4), (17.2, 0.45)), cornice=24.0)
+    row_windows(xa + 0.8, xb - 0.8, -3.0, 4.0, ((2.4, 1.6, 4.0, 2), (9.0, 2.0, 7.4, 2), (19.0, 1.4, 3.0, 0)))
+    xo = xa if side < 0 else xb                                         # the outer side, seen from the plein on the left
+    for yy in (1.0, 5.0, 9.0):
+        for z, w, h, lights in ((2.4, 1.6, 4.0, 2), (9.0, 2.0, 7.4, 2), (19.0, 1.4, 3.0, 0)):
+            rwin(xo, yy, z, w, h, float(side), 0.0, lights=lights)
+    K.hip('slate', xa, -3.0, xb, 13.0, 24.05, 14.0, over=0.5)
+    cx = (xa + xb) / 2
+    K.dormer(cx, -1.6, 24.6, 1.8, 2.8, 0.0, -1.0, wall='stone', roof='slate', glass='glass', out=2.0)
+    K.dormer(xo - side * 1.6, 5.0, 24.6, 1.8, 2.8, float(side), 0.0, wall='stone', roof='slate', glass='glass', out=2.0)
+    for px, py in ((xa, -3.0), (xb, -3.0), (xa, 13.0), (xb, 13.0)):
+        K.pinnacle(px, py, 24.0, 4.2, 0.9, shaft='stone', top='stone')
+    K.box('iron', cx - 0.08, 4.92, cx + 0.08, 5.08, 37.6, 40.6)
+    FIN.append((PL.p(cx, 5.0, 38.6), 0.4 * S, 1.2))
+    FIN.append((PL.p(cx, 5.0, 40.7), 0.22 * S, 1.0))
+
+# ------------------------------------------------------------------ the central block over the passage
+CY0, CY1 = -2.0, 18.0
+prof = [(-9.5, -0.3), (-4.4, -0.3), (-4.4, 5.5)] + [(4.4 * math.cos(t), 5.5 + 4.4 * math.sin(t)) for t in (math.pi * (1 - k / 16) for k in range(17))] + \
+       [(4.4, -0.3), (9.5, -0.3), (9.5, 26.0), (-9.5, 26.0)]
+K.prism_y('brick', CY0, CY1, prof)
+K.box('pave', -4.38, CY0 - 0.5, 4.38, CY1 + 0.5, -0.3, 0.03)
+for s in (-1, 1):                                                       # the bays of arches down the passage's sides
+    for yy in (1.5, 6.0, 10.5, 15.0):
+        K.relief('stone', s * 4.4, yy, -float(s), 0.0, -0.1, 0.3, [(a, 0.6 + b) for a, b in K.arch_band(3.4, 4.6, 2.7, 4.25, 'round')])
+        K.relief('reveal', s * 4.4, yy, -float(s), 0.0, -0.1, 0.08, [(a, 0.6 + b) for a, b in window_outline(2.7, 4.25, 'round')])
+K.relief('stone', 0.0, CY0, 0.0, -1.0, -0.1, 0.6, [(a, -0.3 + b) for a, b in K.arch_band(10.6, 11.4, 8.8, 10.2, 'round')])
+for k in range(15):                                                     # its ring of voussoirs, stone and brick by turns
+    t0, t1 = math.pi * (1 - (k + 0.05) / 15), math.pi * (1 - (k + 0.95) / 15)
+    r1 = 5.5 if k != 7 else 6.0
+    pts = [(4.42 * math.cos(t0), 5.5 + 4.42 * math.sin(t0)), (r1 * math.cos(t0), 5.5 + r1 * math.sin(t0)), (r1 * math.cos(t1), 5.5 + r1 * math.sin(t1)),
+           (4.42 * math.cos(t1), 5.5 + 4.42 * math.sin(t1))]
+    K.relief('stone' if k % 2 == 0 else 'brick', 0.0, CY0, 0.0, -1.0, 0.4, 0.78 if k == 7 else 0.7, pts[::-1])
+bands(rect(-9.5, CY0, 9.5, CY1), ((7.9, 0.4), (17.2, 0.45)), cornice=26.0)
+for x in (-5.0, 0.0, 5.0):
+    rwin(x, CY0, 11.4, 2.4, 5.4, 0.0, -1.0, lights=2)
+rwin(0.0, CY0, 18.6, 6.0, 5.4, 0.0, -1.0, lights=4, transom=0.55)
+for x in (-7.4, 7.4):
+    tableau(x, CY0, 18.9, 1.9, 4.6, 0.0, -1.0)
+K.stepped_gable('brick', -9.5, CY0, 9.5, CY0, 26.0, 13.6, steps=5, d0=-0.4, d1=1.4, coping='stone')
+K.prism_y('slate', CY0 + 1.0, CY1, coursed_profile(-9.9, 9.9, 26.05, 0.0, 38.4, 7, lip=0.12))
+K.relief('stone', 0.0, CY0 - 1.4, 0.0, -1.0, -0.1, 0.45, [(a, 28.0 + b) for a, b in K.arch_band(4.2, 4.8, 3.2, 4.3, 'round')])
+K.opening('glass', 0.0, CY0 - 1.4, 28.0, 3.2, 4.3, 0.0, -1.0, 'round', 0.1)
+K.relief('stone', 0.0, CY0 - 1.4, 0.0, -1.0, -0.05, 0.3, quad(-0.11, 28.0, 0.11, 30.8))
+crest(0.0, CY0 + 2.0, 0.0, CY1 - 0.5, 38.4)
+
+# ------------------------------------------------------------------ the two towers: belfries, corner turrets, spires with dormers, lanterns
+for side in (-1, 1):
+    tx = side * 14.0
+    x0, x1, y0, y1 = tx - 4.5, tx + 4.5, CY0 - 1.0, CY0 + 8.0
+    ty = (y0 + y1) / 2
+    K.box('brick', x0, y0, x1, y1, -0.3, 40.0)
+    bands(rect(x0, y0, x1, y1), ((7.9, 0.4), (17.2, 0.45), (26.0, 0.45), (31.6, 0.5)), cornice=40.0)
+    xo = x0 if side < 0 else x1
+    for fx, fy, nx, ny in ((tx, y0, 0.0, -1.0), (xo, ty, float(side), 0.0)):
+        if ny:
+            rwin(fx, fy, 1.0, 2.6, 4.6, nx, ny, lights=0, transom=0.0)
+            K.opening('door', fx, fy, 1.0, 2.6, 3.4, nx, ny, 'rect', 0.16)
+            rwin(fx, fy, 9.0, 1.9, 7.4, nx, ny, lights=2)
+        rwin(fx, fy, 19.8, 1.9, 4.8, nx, ny, lights=2)
+        for u in (-1.6, 1.6):                                           # the belfry's louvred openings
+            bx, by = fx - ny * u, fy + nx * u
+            K.relief('stone', bx, by, nx, ny, -0.1, 0.45, [(a, 32.6 + b) for a, b in K.arch_band(2.5, 6.0, 1.8, 5.6, 'round')])
+            K.opening('shade', bx, by, 32.6, 1.8, 5.6, nx, ny, 'round', 0.1)
+            for j in range(6):
+                K.relief('louvre', bx, by, nx, ny, -0.05, 0.22, quad(-0.9, 33.0 + 0.72 * j, 0.9, 33.18 + 0.72 * j))
+        tableau(fx, fy, 27.0, 3.0, 3.6, nx, ny)
+    for sx in (-1, 1):                                                  # round corner turrets with their caps
+        for sy in (-1, 1):
+            px, py = tx + sx * 4.3, ty + sy * 4.3
+            cylinder(f'rkTurret{side}{sx}{sy}', BRICK, 0.85 * S, 5.6 * S, PL.p(px, py, 37.0), segs=12)
+            lathe(f'rkTurretRing{side}{sx}{sy}', STONE, [(1.05 * S, 0.0), (1.05 * S, 0.4 * S)], PL.p(px, py, 42.2), segs=12)
+            lathe(f'rkTurretCap{side}{sx}{sy}', SLATE, [(1.1 * S, 0.0), (0.0, 4.2 * S)], PL.p(px, py, 42.6), segs=12)
+            FIN.append((PL.p(px, py, 47.0), 0.22 * S, 1.2))
+    # the spire: a tall slate pyramid flaring at its foot, a gabled dormer on each face, the open lantern, spirelet, vane
+    lathe(f'rkSpire{side}', SLATE, [(6.6 * S, 0.0), (5.0 * S, 1.6 * S), (2.0 * S, 14.0 * S), (1.2 * S, 18.0 * S)], (0, 0, 0), segs=4,
+          matrix=Matrix.Translation(PL.p(tx, ty, 40.2)) @ Matrix.Rotation(math.pi / 4, 4, 'Z'))
+    for nx, ny in ((0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)):
+        hs = (5.0 - 3.0 * (46.2 - 41.8) / 12.4) / 2 ** 0.5
+        K.dormer(tx + nx * hs, ty + ny * hs, 43.6, 1.3, 2.6, nx, ny, wall='stone', roof='slate', glass='shade', out=1.35)
+    for j in range(8):                                                  # the open lantern: its posts between rings
+        a = math.pi / 8 + 2 * math.pi * j / 8
+        K.box('stone', tx + 1.0 * math.cos(a) - 0.13, ty + 1.0 * math.sin(a) - 0.13, tx + 1.0 * math.cos(a) + 0.13, ty + 1.0 * math.sin(a) + 0.13, 58.4, 60.6)
+    lathe(f'rkLanternBase{side}', STONE, [(1.35 * S, 0.0), (1.35 * S, 0.3 * S), (0.0, 0.3 * S)], PL.p(tx, ty, 58.1), segs=8)
+    lathe(f'rkLanternCore{side}', SHADE, [(0.75 * S, 0.0), (0.75 * S, 2.2 * S), (0.0, 2.2 * S)], PL.p(tx, ty, 58.4), segs=8)
+    lathe(f'rkLanternTop{side}', STONE, [(1.4 * S, 0.0), (1.4 * S, 0.35 * S), (0.0, 0.35 * S)], PL.p(tx, ty, 60.6), segs=8)
+    lathe(f'rkSpirelet{side}', SLATE, [(1.2 * S, 0.0), (0.0, 6.0 * S)], PL.p(tx, ty, 60.95), segs=8)
+    K.box('gilt', tx - 0.07, ty - 0.07, tx + 0.07, ty + 0.07, 66.5, 69.4)
+    K.box('gilt', tx - 0.05, ty - 0.9, tx + 0.05, ty + 0.3, 68.0, 68.8)
+    FIN.append((PL.p(tx, ty, 67.2), 0.34 * S, 1.0))
+
+K.build(ROLES, 'rk')
+blob_cloud('rkGiltBalls', GILT, FIN, subdivisions=2)
+
+# ------------------------------------------------------------------ the pool in its stone kerb
+KP = Kit(PL)
+KP.band('stone', rect(POND[0], POND[2], POND[1], POND[3]), -0.4, 0.5, 0.7)
+KP.band('stone', rect(POND[0] - 0.7, POND[2] - 0.7, POND[1] + 0.7, POND[3] + 0.7), -0.4, 0.18, 0.3)
+KP.box('water', POND[0] + 0.02, POND[2] + 0.02, POND[1] - 0.02, POND[3] - 0.02, -0.4, 0.28)
+KP.build(ROLES, 'rkPool')
+
+MT = Matrix.Translation(Vector((0.0, 0.0, Z0 * S)))
+for ob in set(bpy.data.objects) - CB:
+    ob.matrix_world = MT @ ob.matrix_world
+
+
+# ------------------------------------------------------------------ plane trees grouped at the sides, bicycles, visitors
+def groves(groups):
+    pts = [(*PL.xy(x, y), r * S) for x, y, r in groups]
+
+    def mask(xs, ys):
+        return max(1.0 - math.hypot(xs - cx, ys - cy) / r for cx, cy, r in pts) + 0.22 * scenery._nz(xs * 2.4, ys * 2.4, 6.6)
+    return mask
+
+
+TREES = [(-44.0, -34.0, 10.0), (-50.0, -62.0, 9.0), (44.0, -34.0, 10.0), (50.0, -62.0, 9.0), (-30.0, -82.0, 6.0), (30.0, -82.0, 6.0)]
+wood(land, groves(TREES), kind='broadleaf', size=0.06, density=2.2, cap=110, seed=29, colours=('#4f8236', '#5b8f3e', '#467530'), gaps=0.06, edge=0.0)
+grass_drifts(land, None, size=0.02, density=1.2, cap=500, seed=5, colours=('#5f9a3c', '#74a648', '#558f36'))
+
+BIKES = {}
 
 
 def wires(name, mat, lines, radius):
@@ -48,134 +317,12 @@ def wires(name, mat, lines, radius):
     return ob
 
 
-BEFORE = set(bpy.data.objects)
-WIN, LOUVRES = [], []
-
-
-def bands(name, x0, x1, y0, y1, levels):
-    """Pale stone bands round a brick block, a little proud of its walls."""
-    for k, (z, t) in enumerate(levels):
-        block(f'{name}Band{k}', M['whiteStone'], x0 - 0.15, x1 + 0.15, y0 - 0.15, y1 + 0.15, z, z + t, bevel=0)
-
-
-def front_windows(x0, x1, y, rows, step=4.2):
-    n = int((x1 - x0) / step)
-    for k in range(n):
-        x = x0 + (x1 - x0) * (k + 0.5) / n
-        c = P(x, y - 0.05, 0)
-        for z, w, h, shape in rows:
-            WIN.append((c.x, c.y, Z0 + z * S, w * S, h * S, (0, -1), shape))
-
-
-# ------------------------------------------------------------------ the wings, their windows, bands, roofs and dormers
-for side in (-1, 1):
-    xa, xb = sorted((side * 18.5, side * 52.0))
-    block(f'wing{side}', M['brickR'], xa, xb, 0.0, 16.0, -0.3, 21.0)
-    bands(f'wing{side}', xa, xb, 0.0, 16.0, ((1.4, 0.5), (7.6, 0.4), (18.4, 0.4), (20.6, 0.7)))
-    gable_roof(f'wingRoof{side}', M['slateR'], xa * S, xb * S, FY + 0.0 * S, FY + 16.0 * S, Z0 + 21.25 * S, 10.5 * S, over=0.004)
-    front_windows(xa, xb, -0.15, ((2.6, 1.6, 4.0, 'round'), (9.2, 1.9, 7.6, 'round')))
-    for k in range(int((xb - xa) / 6.6)):
-        x = xa + 3.3 + 6.6 * k
-        block(f'dormer{side}{k}', M['brickR'], x - 1.0, x + 1.0, 2.0, 4.0, 21.0, 26.6)
-        gable_roof(f'dormerRoof{side}{k}', M['slateR'], (x - 1.3) * S, (x + 1.3) * S, FY + 1.7 * S, FY + 4.3 * S, Z0 + 26.55 * S, 1.8 * S, over=0.001, along='y')
-        c = P(x, 1.95, 0)
-        WIN.append((c.x, c.y, Z0 + 24.3 * S, 1.0 * S, 1.6 * S, (0, -1), 'round'))
-
-# ------------------------------------------------------------------ the corner pavilions under their high pyramid roofs
-for side in (-1, 1):
-    xa, xb = sorted((side * 52.0, side * 66.0))
-    block(f'pavilion{side}', M['brickR'], xa, xb, -3.0, 13.0, -0.3, 24.0)
-    bands(f'pavilion{side}', xa, xb, -3.0, 13.0, ((1.4, 0.5), (7.6, 0.4), (18.4, 0.4), (23.4, 0.8)))
-    hip_roof(f'pavilionRoof{side}', M['slateR'], (xa + xb) / 2 * S, FY + 5.0 * S, Z0 + 24.15 * S, 14.6 * S, 16.6 * S, 14.0 * S, over=0.0)
-    lathe(f'pavilionFinial{side}', M['gold'], [(0.0, 0.0), (0.35 * S, 0.6 * S), (0.0, 3.0 * S)], P((xa + xb) / 2, 5.0, 37.9), segs=8, smooth=True)
-    front_windows(xa + 1.0, xb - 1.0, -3.15, ((2.6, 1.6, 4.0, 'round'), (9.2, 1.9, 7.6, 'round'), (19.4, 1.4, 3.0, 'round')), step=4.0)
-
-# ------------------------------------------------------------------ the central block and its passage
-CY0, CY1 = -2.0, 18.0
-for side in (-1, 1):
-    xa, xb = sorted((side * 4.4, side * 9.5))
-    block(f'passagePier{side}', M['brickR'], xa, xb, CY0, CY1, -0.3, 5.5)
-arcade_path('passageArch', M['brickR'], [(-9.5 * S, FY + CY0 * S), (9.5 * S, FY + CY0 * S)], (CY1 - CY0) * S, Z0 + 5.5 * S, 20.5 * S, 4.4 * S)
-arcade_path('passageRing', M['whiteStone'], [(-5.4 * S, FY + (CY0 - 0.25) * S), (5.4 * S, FY + (CY0 - 0.25) * S)], 0.3 * S, Z0 + 5.5 * S, 5.5 * S, 4.4 * S)
-block('passageFloor', M['pavingDark'], -4.4, 4.4, CY0, CY1, -0.3, 0.02, bevel=0)
-bands('central', -9.5, 9.5, CY0, CY1, ((18.4, 0.4), (25.5, 0.6)))
-gable_roof('centralRoof', M['slateR'], -9.5 * S, 9.5 * S, FY + CY0 * S, FY + CY1 * S, Z0 + 26.05 * S, 12.0 * S, over=0.001, along='y')
-# its front gable, stepped, with stone copings and a round window
-steps = [(-9.5, 0.0), (-9.5, 3.0), (-7.6, 3.0), (-7.6, 6.0), (-5.2, 6.0), (-5.2, 8.8), (-2.8, 8.8), (-2.8, 11.6), (-1.2, 11.6), (-1.2, 13.6)]
-outline = steps + [(-u, v) for u, v in reversed(steps)]
-bm = bmesh.new()
-add_prism(bm, [bm.verts.new(P(u, CY0 - 0.2, 26.0 + v)) for u, v in outline], [bm.verts.new(P(u, CY0 + 1.4, 26.0 + v)) for u, v in outline])
-finish('centralGable', bm, M['brickR'], smooth_sides=False)
-tube('centralGableCoping', M['whiteStone'], [P(u, CY0 - 0.3, 26.0 + v + 0.1) for u, v in outline[1:-1]], 0.25 * S)
-for x in (-5.0, 0.0, 5.0):
-    c = P(x, CY0 - 0.05, 0)
-    WIN.append((c.x, c.y, Z0 + 11.8 * S, 2.4 * S, 6.2 * S, (0, -1), 'round'))
-c = P(0.0, CY0 - 0.25, 0)
-WIN.append((c.x, c.y, Z0 + 28.0 * S, 3.4 * S, 4.4 * S, (0, -1), 'round'))
-WIN.append((c.x, c.y, Z0 + 19.4 * S, 6.0 * S, 4.6 * S, (0, -1), 'round'))
-
-# ------------------------------------------------------------------ the two towers and their spires
-for side in (-1, 1):
-    tx = side * 14.0
-    block(f'tower{side}', M['brickR'], tx - 4.5, tx + 4.5, CY0 - 1.0, CY0 + 8.0, -0.3, 40.0)
-    bands(f'tower{side}', tx - 4.5, tx + 4.5, CY0 - 1.0, CY0 + 8.0, ((1.4, 0.5), (7.6, 0.4), (18.4, 0.4), (26.0, 0.5), (32.0, 0.6), (39.4, 0.9)))
-    ty = CY0 + 3.5
-    for nx, ny in ((0, -1), (-1, 0), (1, 0)):
-        cx, cy = tx + nx * 4.55, ty + ny * 4.55
-        c = P(cx, cy, 0)
-        for u in (-1.6, 1.6):
-            cu = P(cx + (u if ny else 0.0), cy + (u if nx else 0.0), 0)
-            LOUVRES.append((cu.x, cu.y, Z0 + 33.2 * S, 1.8 * S, 5.4 * S, (nx, ny), 'round'))
-        for z, h in ((9.2, 7.6), (20.0, 4.6)) if ny else ():
-            WIN.append((c.x, c.y, Z0 + z * S, 1.9 * S, h * S, (nx, ny), 'round'))
-    c = P(tx, CY0 - 1.05, 0)
-    WIN.append((c.x, c.y, Z0 + 1.0 * S, 2.6 * S, 4.6 * S, (0, -1), 'round'))
-    # the spire: a tall slate pyramid flared at its foot, with corner turrets, a lantern and a gilded vane
-    lathe(f'spire{side}', M['slateR'], [(6.6 * S, 0.0), (5.0 * S, 1.6 * S), (2.0 * S, 14.0 * S), (1.2 * S, 18.0 * S)], (0, 0, 0), segs=4,
-          matrix=Matrix.Translation(P(tx, ty, 40.2)) @ Matrix.Rotation(math.pi / 4, 4, 'Z'))
-    lathe(f'lantern{side}', M['whiteStone'], [(0.95 * S, 0.0), (0.95 * S, 2.2 * S), (1.2 * S, 2.4 * S), (1.2 * S, 2.7 * S)], P(tx, ty, 58.1), segs=8)
-    lathe(f'lanternSpire{side}', M['slateR'], [(1.2 * S, 0.0), (0.0, 6.0 * S)], P(tx, ty, 60.75), segs=8)
-    lathe(f'vane{side}', M['gold'], [(0.0, 0.0), (0.3 * S, 0.4 * S), (0.0, 2.6 * S)], P(tx, ty, 66.6), segs=8, smooth=True)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            px, py = tx + sx * 4.0, ty + sy * 4.0
-            cylinder(f'turret{side}{sx}{sy}', M['brickR'], 0.75 * S, 3.4 * S, P(px, py, 40.0), segs=10)
-            lathe(f'turretCap{side}{sx}{sy}', M['slateR'], [(0.95 * S, 0.0), (0.0, 3.6 * S)], P(px, py, 43.35), segs=10)
-glazed('windows', WIN, M['whiteStone'], depth=0.3 * S)
-glazed('louvres', LOUVRES, M['whiteStone'], glass=M['louvre'], depth=0.3 * S)
-
-# ------------------------------------------------------------------ the Museumplein: the mirror pond on the axis, lawns, paths and trees
-slab('pondRim', M['whiteStone'], [(x * S, FY + y * S) for x, y in ((-10.0, -17.0), (10.0, -17.0), (10.0, -86.0), (-10.0, -86.0))], G - 0.002, Z0 + 0.5 * S, margin=0.03)
-slab('pond', M['pond'], [(x * S, FY + y * S) for x, y in ((-9.0, -18.0), (9.0, -18.0), (9.0, -86.0), (-9.0, -86.0))], G - 0.002, Z0 + 0.62 * S, margin=0.035)
-
-
-def rk_pick(z, nz, x, y):
-    """The lawns either side of the pond, out over the edge; gravel elsewhere."""
-    return 1 if 18.0 * S <= abs(x) <= 90.0 * S and FY - 100.0 * S <= y <= FY - 14.0 * S else 0
-
-
-ground_tile(lambda x, y: Z0 - G, [M['gravel'], M['lawn']], rk_pick, rings=320, segs=900)     # one piece with the base
-TREES = []
-for side in (-1, 1):
-    for k in range(5):
-        for j in range(2):
-            x, y = side * (56.0 + 8.0 * j), -36.0 - 10.0 * k
-            p = P(x, y, 0)
-            if math.hypot(p.x, p.y) > 1.35:
-                continue
-            cylinder(f'treeTrunk{side}{k}{j}', M['trunk'], 0.35 * S, 5.5 * S, (p.x, p.y, Z0), segs=8)
-            TREES.append(((p.x, p.y, Z0 + 8.5 * S), 3.8 * S, 1.1))
-blob_cloud('trees', M['plane'], TREES)
-
-BIKES = {}
-
-
 def bicycle(x, y, ang, colour):
     """A city bike standing at (x, y) metres, pointing along ang (radians)."""
     d = Vector((math.cos(ang), math.sin(ang), 0.0))
 
     def at(u, v):
-        return P(x + d.x * u, y + d.y * u, v)
+        return PL.p(x + d.x * u, y + d.y * u, Z0 + v)
     rw = 0.55
     lines = BIKES.setdefault(colour, [])
     for cu in (-0.85, 0.85):
@@ -193,13 +340,14 @@ for side in (-1, 1):
 bicycle(-1.6, 3.0, math.pi / 2, 'red')
 bicycle(1.8, -9.0, -math.pi / 2, 'black')
 for colour, lines in BIKES.items():
-    wires('bikes' + colour.title(), M['iron'] if colour == 'black' else M[colour], lines, 0.05 * S)
-for k, (x, y, shirt) in enumerate(((-15.0, -12.0, 'red'), (-1.5, 1.5, 'blue'), (16.0, -10.0, 'yellow'), (-30.0, -30.0, 'green'), (32.0, -45.0, 'red'),
-                                   (-14.0, -50.0, 'blue'), (15.0, -28.0, 'green'), (-40.0, -64.0, 'yellow'), (40.0, -18.0, 'blue'))):
-    c = P(x, y, 0)
-    person(f'p{k}', c.x, c.y, rng.random() * 6, shirt, z=Z0 + (0.12 * S if abs(x) > 18 else 0.0), scale=0.7)
+    wires('rkBikes' + colour.title(), IRON if colour == 'black' else M[colour], lines, 0.05 * S)
+SPOTS = [(-15.0, -12.0), (-1.5, 1.5), (16.0, -10.0), (-12.5, -30.0), (12.6, -45.0), (-12.8, -55.0), (12.4, -24.0), (-26.0, -20.0), (30.0, -18.0),
+         (24.0, -48.0), (-3.0, -11.0), (3.5, -13.5)]
+KQ = Kit(PL)
+KQ.people([(x, y, Z0) for x, y in SPOTS], PL.people_scale(1.5), seed=1885)
+KQ.build({'dark': SHADE}, 'rkPeople')
 
-R = Matrix.Rotation(math.radians(-32.0 + 10.0), 4, 'Z')
+R = Matrix.Rotation(math.radians(-22.0), 4, 'Z')
 for ob in set(bpy.data.objects) - BEFORE:
     ob.matrix_world = R @ ob.matrix_world
 render('rijksmuseum')

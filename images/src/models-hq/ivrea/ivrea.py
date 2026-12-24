@@ -88,7 +88,7 @@ def pick(z, nzv, x, y):
     road = fy(X)
     if ROAD0 + road < Y < ROAD1 + road:
         return ASPHALT
-    if Y > ROAD1 + road or Y > ROAD0 + road - 2.4:
+    if ROAD0 + road - 2.4 < Y < ROAD0 + road or ROAD1 + road < Y < road + 0.5 or (-25.6 < X < 25.6 + 0.5 * road and road < Y < 28.0):
         return PAVE
     return LAWN
 
@@ -109,7 +109,7 @@ K.cornice('stone', RBF, RBH, out=0.55, h=0.7)
 parapet_ring('brick', RB0, 0.0, RB1, RBD, RBH, RBH + 0.9, t=0.35, over=0.0)
 K.box('stone', RB0 - 0.05, -0.05, RB1 + 0.05, RBD + 0.05, RBH + 0.9, RBH + 1.05)
 K.pilasters(RB0, 0.0, RB1, 0.0, 5, 0.9, RBH - 0.7, w=0.8, out=0.3, role='brick', capitals=False)       # the piers between its bays
-K.pilasters(RB0, 0.0, RB0, RBD, 5, 0.9, RBH - 0.7, w=0.8, out=0.3, role='brick', capitals=False)
+K.pilasters(RB0, RBD, RB0, 0.0, 5, 0.9, RBH - 0.7, w=0.8, out=0.3, role='brick', capitals=False)
 for k in range(4):
     X = RB0 + 1.75 + 3.5 * k
     for z0 in (1.4, 5.4):
@@ -159,4 +159,127 @@ for k in range(N2):
     nx, ny = math.sin(a), -math.cos(a)                                  # out to the street
     cx, cy = (ax + bx) / 2, (ay + by) / 2
     K.turned_box('glass', cx - nx * 0.05, cy - ny * 0.05, ln + 0.02, 0.1, 0.2, E2H - 0.5, a)
-# TODO (parked 24 Dec): the frames, the ends, the entrance, New ICO, the street, trees, people, the turn and render('ivrea')
+    for j in range(4):                                                  # the iron frames' uprights, every third one heavier
+        t = j / 3
+        px, py = ax + (bx - ax) * t, ay + (by - ay) * t
+        heavy = j in (0, 3)
+        K.turned_box('frame', px + nx * 0.06, py + ny * 0.06, 0.14 if heavy else 0.07, 0.22 if heavy else 0.14, 0.2, E2H - 0.5, a)
+    for f, zs in enumerate(SQ):
+        for j, z in enumerate(zs):                                      # the frames' rails
+            heavy = j in (0, 4)
+            K.turned_box('frame', cx + nx * 0.05, cy + ny * 0.05, ln, 0.14 if heavy else 0.1, z - (0.06 if heavy else 0.035), z + (0.06 if heavy else 0.035), a)
+        z = FLOORS[f]
+        K.turned_box('tile', cx + nx * 0.12, cy + ny * 0.12, ln + 0.04, 0.3, z + 0.1, z + 0.42, a)     # the floor band of grès tiles
+    K.turned_box('tile', cx + nx * 0.12, cy + ny * 0.12, ln + 0.04, 0.3, E2H - 0.5, E2H + 0.8, a)        # the band along its top
+    K.turned_box('tile', cx + nx * 0.02, cy + ny * 0.02, ln + 0.04, 0.12, -0.2, 0.2, a)
+# its ends in grès tiles, its roof and parapet, the entrance with its canopy
+K.box('tile', E21 - 0.1, fy(E21) - 0.3, E21 + 0.5, fy(E21) + E2D, -0.2, E2H + 0.8)
+K.solid('tile', [(x, y + E2D - 0.3) for x, y in FRONT] + list(reversed([(x, y + E2D) for x, y in FRONT])), E2H, E2H + 0.8)
+K.solid('roof', [(x, y + 0.3) for x, y in FRONT] + list(reversed([(x, y + E2D - 0.3) for x, y in FRONT])), E2H - 0.1, E2H + 0.02)
+EX = 7.5
+K.box('frame', EX - 2.2, fy(EX) - 2.6, EX + 2.2, fy(EX) + 0.1, 3.4, 3.62)            # the entrance canopy
+K.box('frame', EX - 2.05, fy(EX) - 2.5, EX - 1.95, fy(EX) - 2.4, -0.1, 3.4)
+K.box('frame', EX + 1.95, fy(EX) - 2.5, EX + 2.05, fy(EX) - 2.4, -0.1, 3.4)
+K.box('door', EX - 1.4, fy(EX) - 0.22, EX + 1.4, fy(EX) - 0.1, 0.0, 2.8)
+K.prism_x('roofGlass', 1.0, 18.0, [(4.0, E2H), (7.0, E2H), (5.5, E2H + 1.4)])        # the glazed rooflight, its ribs
+for k in range(10):
+    X = 1.0 + 17.0 * k / 9
+    K.prism_x('frame', X - 0.07, X + 0.07, [(3.9, E2H), (7.1, E2H), (5.5, E2H + 1.5)])
+K.box('concrete', 14.0, 8.0, 18.0, 11.0, E2H, E2H + 2.4)                              # the lift's motor room, its coping and door
+K.box('concrete', 13.85, 7.85, 18.15, 11.15, E2H + 2.4, E2H + 2.6)
+K.box('frame', 15.4, 7.92, 16.5, 8.0, E2H, E2H + 2.0)
+# New ICO behind: four storeys of glass, its stair tower in yellow and white grès
+K.box('concrete', NX0, NY0 + 0.3, NX1, NY1, -0.2, NH)
+for k in range(13):
+    X = NX0 + 0.5 + (NX1 - NX0 - 1.0) * k / 12
+    K.box('frame', X - 0.06, NY0 - 0.08, X + 0.06, NY0 + 0.3, 0.5, NH - 0.6)
+for z in (0.0, 4.4, 8.8, 13.2):
+    K.box('glass', NX0 + 0.4, NY0 + 0.05, NX1 - 0.4, NY0 + 0.32, z + 0.9, z + 3.9)
+    K.box('concrete', NX0, NY0 - 0.25, NX1, NY0 + 0.3, z + 3.9, z + 4.4)
+    K.box('concrete', NX0, NY0 - 0.7, NX1, NY0 - 0.25, z + 3.9, z + 4.6)
+K.box('concrete', NX0, NY0 - 0.1, NX1, NY1, NH - 0.6, NH + 0.6)
+TW0, TW1, TY0, TY1, TH = NX0 - 3.2, NX0 + 0.2, NY0 + 0.8, NY0 + 6.0, NH + 3.0
+K.box('yellow', TW0, TY0, TW1, TY1, -0.2, TH)
+for k in range(5):
+    Y = TY0 + 0.5 + (TY1 - TY0 - 1.0) * k / 4
+    K.box('white', TW0 - 0.12, Y - 0.22, TW0 + 0.05, Y + 0.22, 0.6, TH - 0.6)
+for k in range(3):
+    X = TW0 + 0.6 + (TW1 - TW0 - 1.2) * k / 2
+    K.box('white', X - 0.22, TY0 - 0.12, X + 0.22, TY0 + 0.05, 0.6, TH - 0.6)
+K.box('white', TW0 - 0.15, TY0 - 0.15, TW1 + 0.05, TY1 + 0.05, TH - 0.6, TH + 0.3)
+K.box('roof', TW0 + 0.15, TY0 + 0.15, TW1 - 0.25, TY1 - 0.25, TH + 0.3, TH + 0.4)
+for z in (2.4, 6.8, 11.2, 15.6):
+    K.box('glass', TW0 - 0.06, TY0 + 1.6, TW0 + 0.02, TY1 - 1.6, z, z + 1.6)
+# ------------------------------------------------------------------ Via Jervis: kerbs, the centre line, lamps
+def along(y_off, x0, x1, step):
+    out, x = [], x0
+    while x <= x1:
+        out.append((x, fy(x) + y_off))
+        x += step
+    return out
+
+
+for y_off, (w0, w1) in ((ROAD1, (0.0, 0.18)), (ROAD0, (-0.18, 0.0))):
+    pts = along(y_off, -32.0, 32.0, 1.5)
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        K.clipped('kerb', [(ax, ay + w0), (bx, by + w0), (bx, by + w1), (ax, ay + w1)], -0.1, 0.14)
+pts = along((ROAD0 + ROAD1) / 2, -32.0, 32.0, 1.0)
+for k, ((ax, ay), (bx, by)) in enumerate(zip(pts, pts[1:])):
+    if k % 4 < 2:
+        K.clipped('mark', [(ax, ay - 0.07), (bx, by - 0.07), (bx, by + 0.07), (ax, ay + 0.07)], -0.1, 0.012)
+for X in (-20.0, -10.0, 0.0, 10.0, 20.0):
+    K.lamp(X, fy(X) + ROAD1 + 0.6, h=6.0, role='frame')
+
+K.build({'brick': M['ivBrick'], 'stone': M['ivStone'], 'concrete': M['ivConcrete'], 'tile': M['ivTile'], 'yellow': M['ivYellow'],
+         'white': M['ivWhite'], 'frame': M['ivFrame'], 'glass': M['window'], 'roofGlass': M['window'], 'roof': M['ivRoof'],
+         'door': M['door'], 'kerb': M['ivKerb'], 'mark': M['ivMark'], 'lampGlass': M['whiteStone']}, name='iv')
+
+# ------------------------------------------------------------------ the trees across the street, people on the pavements
+crowns = {'ivLeaf': [], 'ivLeaf2': []}
+
+
+def street_tree(name, X, Y, h, r, seed, mat):
+    pr = random.Random(seed)
+    x, y = PL.xy(X, Y)
+    top = Vector((x, y, G + 0.45 * h * S))
+    tube(name + 'Trunk', M['ivBark'], [(x, y, G - 0.004), tuple(top)], 0.025 * h * S)
+    lobes = []
+    for k in range(4):
+        b = 1.57 * k + pr.uniform(-0.5, 0.5)
+        end = top + Vector((0.5 * r * math.cos(b) * S, 0.5 * r * math.sin(b) * S, pr.uniform(0.15, 0.25) * h * S))
+        tube(name + f'Branch{k}', M['ivBark'], [tuple(top), tuple(end)], 0.012 * h * S)
+        lobes.append(end)
+    lobes.append(top + Vector((0, 0, 0.35 * h * S)))
+    for k in range(26):
+        c = lobes[k % len(lobes)]
+        u = pr.uniform(0, 2 * math.pi)
+        d = pr.uniform(0.0, 0.5) * r
+        crowns[mat].append((c + Vector((d * math.cos(u) * S, d * math.sin(u) * S, pr.uniform(-0.05, 0.1) * h * S)), pr.uniform(0.26, 0.4) * r * S, pr.uniform(0.6, 0.8)))
+    land.occupy(x, y, r * S)
+
+
+for k, X in enumerate((-16.0, -8.0, 0.0, 8.0, 16.0)):
+    street_tree(f'ivTree{k}', X + rng.uniform(-0.8, 0.8), fy(X) + ROAD0 - 4.5, 6.5, 2.4, 40 + k, ('ivLeaf', 'ivLeaf2')[k % 2])
+for mat, blobs in crowns.items():
+    blob_cloud(f'{mat}Crowns', M[mat], blobs)
+
+
+def lawn(x, y):
+    X, Y = to_plan(x, y)
+    return 0.5 if pick(0, 1, x, y) == LAWN else -1.0
+
+
+grass_drifts(land, lawn, size=0.018, cap=360, seed=61, colours=('#6f8f3e', '#809a48', '#5e8237'))
+
+SHIRTS = ('red', 'blue', 'yellow', 'green', 'white')
+SPOTS = [(X, fy(X) + rng.uniform(-1.6, -0.6)) for X in (-22.0, -17.5, -6.0, 3.0, 4.2, 12.0, 19.0)]
+SPOTS += [(X, fy(X) + ROAD0 - rng.uniform(0.6, 1.8)) for X in (-12.0, 4.0, 13.0)]
+for k, (X, Y) in enumerate(SPOTS):
+    x, y = PL.xy(X, Y)
+    person(f'ivPerson{k}', x, y, rng.uniform(0, 6), SHIRTS[k % 5], z=G, scale=PL.people_scale())
+
+TURN = Matrix.Rotation(math.radians(-14.0), 4, 'Z')
+for ob in bpy.data.objects:
+    if ob not in BEFORE:
+        ob.matrix_world = TURN @ ob.matrix_world
+render('ivrea')

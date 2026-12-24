@@ -25,8 +25,8 @@ import scenery
 
 setup(base=False)
 rng = random.Random(1388)
-S = 0.021                                                          # metres to the tile's units
-CX0, CY0 = -4.0, 4.0
+S = 0.0225                                                         # metres to the tile's units
+CX0, CY0 = -3.0, 5.0
 PL = Plan(S, origin=(CX0, CY0))
 RC = PL.reach
 TOP = 14.0                                                         # the terrace's height over the valley
@@ -45,7 +45,7 @@ def rad(x, y):
 B0 = (-58.0, 6.0)                                                  # a point on the balustrade's line
 U = (-0.70711, 0.70711)                                            # along the street, to the north-west
 V = (0.70711, 0.70711)                                             # across it, towards the college
-SOUTH, EAST = -33.0, 56.0
+SOUTH, EAST = -38.0, 56.0
 
 
 def d_line(x, y):
@@ -118,8 +118,8 @@ class Site:
         """Nothing to lay: the flags are their colour."""
 
 
-CC = (B0[0] + 15.5 * V[0], B0[1] + 15.5 * V[1])                     # the college's middle
-HA, HB, CHT = 14.0, 6.5, 15.0                                       # its half length and width, its height
+CC = (B0[0] + 15.5 * V[0] - 4.0 * U[0], B0[1] + 15.5 * V[1] - 4.0 * U[1])   # the college's middle
+HA, HB, CHT = 13.0, 6.5, 15.0                                       # its half length and width, its height
 
 
 def W(a, b):
@@ -452,7 +452,7 @@ for zz in (5.0, 10.0):
 K.cornice('ctrim', OUTC, CHT, out=0.7, h=0.9)
 K.cornice('ctrim', RIS, CHT + 1.4, out=0.7, h=0.9)
 K.pediment(*W(4.2, -HB - 0.9), *W(-4.2, -HB - 0.9), CHT + 1.4, 2.6, out=0.6, role='ctrim', fill='render')
-BAYS = [-HA + 1.6 + (2 * HA - 3.2) * k / 10 for k in range(11)]
+BAYS = [-HA + 1.6 + (2 * HA - 3.2) * k / 9 for k in range(10)]
 for a in BAYS:
     if abs(a) < 4.6:
         continue
@@ -494,18 +494,18 @@ bm.faces.new((mid[0], mid[1], tp[1], tp[0]))
 bm.faces.new((mid[2], mid[3], tp[0], tp[1]))
 bm.faces.new((mid[1], mid[2], tp[1]))
 bm.faces.new((mid[3], mid[0], tp[0]))
-for a in (-11.0, -7.6, 7.6, 11.0):
+for a in (-10.0, -6.8, 6.8, 10.0):
     K.dormer(*W(a, -HB + 1.0), CHT + 0.9, 1.4, 1.9, *NSW, wall='ctrim', roof='tiles', glass='cglass', out=1.45)
 for a in (-1.5, 1.5):
     K.dormer(*W(a, -HB + 1.0), CHT + 1.9, 1.3, 1.7, *NSW, wall='ctrim', roof='tiles', glass='cglass', out=1.45)
-for a, b in ((-9.5, 1.5), (9.5, 1.5), (0.0, 3.5)):
+for a, b in ((-8.5, 1.5), (8.5, 1.5), (0.0, 3.5)):
     x, y = W(a, b)
     K.box('render', x - 0.7, y - 0.45, x + 0.7, y + 0.45, CHT + 3.0, CHT + 8.2)
     K.box('ctrim', x - 0.85, y - 0.6, x + 0.85, y + 0.6, CHT + 8.2, CHT + 8.5)
 
 # ------------------------------------------------------------------ the balustrade above the valley: balusters, pedestals, saints
 BALUSTER = [(0.13, 0.0), (0.13, 0.08), (0.09, 0.14), (0.11, 0.3), (0.16, 0.42), (0.11, 0.56), (0.08, 0.66), (0.11, 0.72), (0.11, 0.78)]
-t0, t1 = -30.0, 46.0
+t0, t1 = -30.0, (B0[1] - (SOUTH - 1.6)) / 0.70711 - 0.8
 PEDS = [t0 + (t1 - t0) * k / 12 for k in range(13)]
 
 
@@ -557,19 +557,25 @@ for ta, tb in zip(PEDS, PEDS[1:]):
 
 
 def terrace_wall(ax, ay, bx, by):
-    """A rubble retaining wall from (ax, ay) to (bx, by), its face to the right of that line: a stone coping, sloped
-    buttresses every 7 m."""
+    """A rubble retaining wall from (ax, ay) to (bx, by), its face to the right of that line: a moulded stone coping
+    and a string course standing well proud, bold sloped buttresses every 6 m with stone caps on their set-offs."""
     L = math.hypot(bx - ax, by - ay)
     ux, uy = (bx - ax) / L, (by - ay) / L
     nx, ny = uy, -ux
-    seg = [(ax - nx * 0.5, ay - ny * 0.5), (bx - nx * 0.5, by - ny * 0.5), (bx + nx * 1.6, by + ny * 1.6), (ax + nx * 1.6, ay + ny * 1.6)]
-    K.solid('mason', seg, -8.0, 0.6)
-    K.solid('trim', [(ax - nx * 0.6, ay - ny * 0.6), (bx - nx * 0.6, by - ny * 0.6), (bx + nx * 1.85, by + ny * 1.85), (ax + nx * 1.85, ay + ny * 1.85)], 0.6, 0.9)
-    n = int(L / 7.0)
+
+    def strip(o0, o1):
+        return [(ax + nx * o0, ay + ny * o0), (bx + nx * o0, by + ny * o0), (bx + nx * o1, by + ny * o1), (ax + nx * o1, ay + ny * o1)]
+    K.solid('mason', strip(-0.5, 1.6), -8.0, 0.6)
+    K.solid('trim', strip(-0.6, 2.05), 0.55, 0.85)
+    K.solid('trim', strip(-0.6, 2.2), 0.85, 1.15)
+    K.solid('trim', strip(1.0, 1.95), -3.4, -2.9)
+    n = int(L / 6.0)
     for k in range(1, n + 1):
         t = k * L / (n + 1)
         x, y = ax + ux * t + nx * 1.6, ay + uy * t + ny * 1.6
-        K.side_prism('mason', x, y, nx, ny, 1.4, [(-0.3, -8.0), (1.3, -8.0), (1.3, -4.0), (0.5, -1.5), (0.0, -0.5), (-0.3, -0.5)])
+        K.side_prism('mason', x, y, nx, ny, 2.0, [(-0.3, -8.0), (2.2, -8.0), (2.2, -5.0), (1.5, -3.6), (1.5, -2.2), (0.5, -0.6), (-0.3, -0.6)])
+        K.side_prism('trim', x, y, nx, ny, 2.2, [(1.4, -3.75), (2.4, -5.15), (2.4, -4.85), (1.6, -3.55)])
+        K.side_prism('trim', x, y, nx, ny, 2.2, [(0.4, -0.75), (1.6, -2.35), (1.6, -2.05), (0.6, -0.5)])
 
 
 def clip_wall(ax, ay, bx, by, step=2.0):
@@ -582,8 +588,7 @@ def clip_wall(ax, ay, bx, by, step=2.0):
         terrace_wall(*run[0], *run[-1])
 
 
-clip_wall(-24.0, SOUTH - 1.6, EAST + 1.6, SOUTH - 1.6)
-clip_wall(EAST + 1.6, SOUTH - 1.6, EAST + 1.6, 70.0)
+clip_wall(B0[0] + B0[1] - (SOUTH - 1.6) + 0.6, SOUTH - 1.6, EAST + 1.6, SOUTH - 1.6)      # the south wall; the east edge eases into a grassy bank
 
 K.build(ROLES, 'kh')
 blob_cloud('khGiltBalls', GILT, FIN, subdivisions=2)
@@ -607,13 +612,14 @@ NORTH = [(-36.0, 46.0, 10.0), (20.0, 46.0, 10.0), (54.0, 30.0, 8.0)]
 wood(land, groves(WEST), kind='broadleaf', size=0.05, density=2.0, cap=70, seed=29, colours=('#4d7a36', '#5a873d', '#44702f'), gaps=0.08, edge=0.0)
 wood(land, groves(SOUTHS), kind='broadleaf', size=0.05, density=2.0, cap=60, seed=30, colours=('#567f38', '#628c40', '#4a7431'), gaps=0.08, edge=0.0)
 wood(land, groves(NORTH), kind='broadleaf', size=0.055, density=2.0, cap=70, seed=31, colours=('#4d7a36', '#5a873d', '#44702f'), gaps=0.08, edge=0.0)
-grass_drifts(land, None, size=0.02, density=1.4, cap=600, seed=5, colours=('#668a3c', '#7c9a48', '#5c8036'))
+grass_drifts(land, None, size=0.016, density=2.0, cap=800, seed=31, colours=('#62833d', '#71904a', '#5a7a38'))
 
-WHERE = [(rng.uniform(-40.0, -25.0), rng.uniform(-18.0, 16.0)) for _ in range(8)]
+WHERE = [(rng.uniform(-34.0, -25.5), rng.uniform(-18.0, 2.0)) for _ in range(8)]
 for _ in range(7):
     t = rng.uniform(-14.0, 30.0)
     WHERE.append(on_line(t, rng.uniform(1.8, 7.5)))
-WHERE += [(rng.uniform(-18.0, 48.0), rng.uniform(-27.5, -25.0)) for _ in range(5)]
+WHERE += [(rng.uniform(-12.0, 40.0), rng.uniform(-34.0, -26.0)) for _ in range(6)]
+WHERE = [p for p in WHERE if not college_near(*p, 1.0)]
 K2 = Kit(PL)
 K2.people([(x, y, TOP) for x, y in WHERE], PL.people_scale(1.5), seed=1388)
 K2.build({'dark': SHADE}, 'khPeople')
