@@ -120,32 +120,44 @@ def polyline_field(pts, ds=0.008, reach=0.45):
 
 
 # ------------------------------------------------------------------ the ranges: ridge lines and the faces falling from them
-RIDGES = [  # (u, v, crest height): each line's crest, the faces falling from it on both sides
-    ([(-0.80, 0.46, 0.38), (-0.62, 0.62, 0.70), (-0.40, 0.70, 0.98), (-0.16, 0.78, 0.84), (0.08, 0.80, 0.90), (0.34, 0.72, 1.00),
-      (0.62, 0.58, 0.76), (0.84, 0.40, 0.50)], 2.1),                  # the main crest, Korona left of the cirque
-    ([(-0.62, 0.62, 0.70), (-0.92, 0.32, 0.60), (-1.02, -0.06, 0.50), (-0.96, -0.46, 0.32), (-0.80, -0.84, 0.12)], 1.9),   # the left wall
-    ([(0.62, 0.58, 0.76), (0.98, 0.28, 0.58), (1.04, -0.12, 0.46), (0.95, -0.50, 0.27), (0.76, -0.86, 0.10)], 1.9),         # the right wall
-    ([(-0.40, 0.70, 0.98), (-0.45, 0.44, 0.56), (-0.52, 0.16, 0.20)], 1.8),   # the spurs either side of the glacier
-    ([(0.34, 0.72, 1.00), (0.48, 0.44, 0.54), (0.58, 0.16, 0.18)], 1.8),
-    ([(-1.02, -0.06, 0.50), (-0.80, -0.20, 0.27), (-0.64, -0.28, 0.10)], 1.8),   # shorter spurs off the walls
-    ([(1.04, -0.12, 0.46), (0.82, -0.02, 0.25), (0.66, 0.02, 0.10)], 1.8),
-    ([(-0.47, 0.72, 0.99), (-0.40, 0.76, 1.06), (-0.33, 0.73, 1.02)], 2.4),   # Korona's crown of towers
+RIDGES = [  # (u, v, crest height): each line's crest, the faces falling from it on both sides; peaks and cols along it
+    ([(-0.82, 0.44, 0.34), (-0.64, 0.60, 0.58), (-0.52, 0.66, 0.50), (-0.40, 0.70, 1.00), (-0.26, 0.76, 0.62), (-0.08, 0.84, 0.80),
+      (0.10, 0.84, 0.64), (0.32, 0.74, 0.98), (0.50, 0.66, 0.60), (0.66, 0.56, 0.72), (0.84, 0.40, 0.40)], 2.3),   # the main crest
+    ([(-0.64, 0.60, 0.58), (-0.90, 0.32, 0.52), (-1.00, -0.02, 0.44), (-0.95, -0.42, 0.30), (-0.80, -0.84, 0.10)], 2.0),   # the left wall
+    ([(0.66, 0.56, 0.72), (0.97, 0.26, 0.55), (1.03, -0.12, 0.42), (0.94, -0.50, 0.26), (0.76, -0.86, 0.10)], 2.0),        # the right wall
+    ([(-0.40, 0.70, 1.00), (-0.46, 0.44, 0.50), (-0.52, 0.18, 0.18)], 2.0),   # the spurs either side of the glacier
+    ([(0.32, 0.74, 0.98), (0.46, 0.46, 0.48), (0.56, 0.18, 0.16)], 2.0),
+    ([(-1.00, -0.02, 0.44), (-0.80, -0.18, 0.24), (-0.64, -0.26, 0.09)], 2.0),   # shorter spurs off the walls
+    ([(1.03, -0.12, 0.42), (0.82, -0.02, 0.22), (0.66, 0.02, 0.09)], 2.0),
+    ([(-0.45, 0.71, 1.02), (-0.40, 0.74, 1.08), (-0.35, 0.72, 1.03)], 2.6),   # Korona's crown of towers
 ]
 
 
+def up2(c):
+    """A coarse grid (every other point) brought back to the full one, bilinearly."""
+    out = np.zeros((2 * c.shape[0] - 1, 2 * c.shape[1] - 1))
+    out[::2, ::2] = c
+    out[1::2, ::2] = 0.5 * (c[:-1] + c[1:])
+    out[:, 1::2] = 0.5 * (out[:, :-1:2] + out[:, 2::2])
+    return out
+
+
 def ranges():
-    best = np.full(U.shape, -2.0)
-    gully = np.zeros(U.shape)
+    """The ranges' height worked out on every other grid point (their shape needs no finer), then brought
+    to the full grid with the fine relief added there."""
+    Uc, Vc = U[::2, ::2], V[::2, ::2]
+    best = np.full(Uc.shape, -2.0)
+    gully = np.zeros(Uc.shape)
     for ri, (line, slope) in enumerate(RIDGES):
         acc = 0.0
         for si, ((u0, v0, h0), (u1, v1, h1)) in enumerate(zip(line, line[1:])):
             du, dv = u1 - u0, v1 - v0
             Lg = math.hypot(du, dv)
             a0, acc = acc, acc + Lg
-            t = np.clip(((U - u0) * du + (V - v0) * dv) / (Lg * Lg), 0.0, 1.0)
-            d = np.hypot(U - u0 - t * du, V - v0 - t * dv)
+            t = np.clip(((Uc - u0) * du + (Vc - v0) * dv) / (Lg * Lg), 0.0, 1.0)
+            d = np.hypot(Uc - u0 - t * du, Vc - v0 - t * dv)
             crest0 = h0 + (h1 - h0) * t
-            m = 1.06 * crest0 + 0.06 - 0.3 * slope * d > best - 0.01           # only where this face may stand highest
+            m = 1.06 * crest0 + 0.06 - 0.4 * slope * d > best - 0.01            # only where this face may stand highest
             if not m.any():
                 continue
             t, d, crest = t[m], d[m], crest0[m]
@@ -153,12 +165,12 @@ def ranges():
             sd = 100 * ri + 10 * si
             crest = crest + 0.055 * crest * ((1.0 - np.minimum(1.0, 1.4 * np.abs(perlin(a * 9.0, np.full(a.shape, 0.37 + ri), sd + 1)))) ** 2 - 0.42) \
                 * ss(0.2, 0.45, crest)                                          # towers and notches along the crest
-            w = 0.010 + 0.018 * ss(-0.2, 0.3, perlin(a * 5.0, np.full(a.shape, 1.7 + ri), sd + 2))
+            w = 0.010 + 0.016 * ss(-0.2, 0.3, perlin(a * 5.0, np.full(a.shape, 1.7 + ri), sd + 2))
             p = np.where(d > w, d, d * d / (2 * w) + w / 2)                       # the crest rounded a little under its snow
             rib = (0.30 * perlin(a * 13.0 + 2.0 * d, d * 5.0, sd + 3) * (0.6 + 0.8 * ss(-0.3, 0.3, perlin(a * 3.0, d * 3.0, sd + 4)))
                    + 0.10 * perlin(a * 36.0, d * 10.0, sd + 5))                 # buttresses down the faces, branching and fading
             g = np.maximum(0.0, 1.0 - 4.0 * np.abs(perlin(a * 8.5, d * 1.6, sd + 6))) ** 2 * ss(0.03, 0.12, d)
-            z = crest - slope * p * (1.45 - 0.8 * ss(0.0, 0.35, p)) * (1.0 - rib) - 0.10 * crest * g
+            z = crest - slope * p * (1.6 - 0.95 * ss(0.0, 0.3, p)) * (1.0 - rib) - 0.10 * crest * g   # steep high, a long foot
             sub = best[m]
             up = z > sub
             sub[up] = z[up]
@@ -166,6 +178,7 @@ def ranges():
             gs = gully[m]
             gs[up] = g[up]
             gully[m] = gs
+    best, gully = up2(best), up2(gully)
     k = 0.1
     z = 0.5 * (best + np.sqrt(best * best + k * k))                          # a scree apron at the foot, never a wall onto the meadow
     z = np.maximum(0.0, z - 0.016)
@@ -240,7 +253,7 @@ def huv(u, v):
 # ------------------------------------------------------------------ what lies where: fields the ground's paint reads
 NOISE1 = perlin(U * 6.0, V * 6.0, 201) + 0.5 * perlin(U * 15.0, V * 15.0, 202)
 ROCKP = np.maximum(ss(0.55, 1.05, SLOPE + 0.25 * NOISE1), ss(0.30, 0.44, H + 0.05 * NOISE1)) * ss(0.012, 0.05, MZ)
-SNOWLINE = 0.44 + 0.06 * perlin(U * 3.0, V * 3.0, 203)
+SNOWLINE = 0.50 + 0.06 * perlin(U * 3.0, V * 3.0, 203)
 SNOWP = ss(SNOWLINE - 0.05, SNOWLINE + 0.05, H) * (1.0 - ss(1.7, 2.8, SLOPE)) + 0.75 * GULLY * ss(0.28, 0.42, H) + 0.35 * ss(0.7, 0.95, H)
 SNOWP = np.clip(np.maximum(SNOWP, ss(0.2, 0.6, WG) * (1.0 - ss(0.3, 0.5, GT))), 0.0, 1.0)   # the glacier's upper basin under snow
 SCREEP = (ss(0.25, 0.5, SLOPE) * (1.0 - ss(0.22, 0.36, H)) * ss(0.01, 0.04, MZ) * ss(-0.1, 0.25, perlin(U * 9.0, V * 9.0, 204) + 0.5 * GULLY)

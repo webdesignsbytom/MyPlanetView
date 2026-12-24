@@ -18,6 +18,9 @@ import { seenWhen, SCRAPBOOK_PRINTS } from '@/utils/scrapbook/sights';
 
 // The passport stamps stuck on a page
 const STAMPS = 4;
+// What's drawn on each design's postage stamp (never the travel poster: the user, "dont use this
+// as the stamp")
+const POSTAGE_DOODLES = { collage: 'mountains', journal: 'balloon', night: 'star', keepsake: 'camera' };
 
 const tilt = (id, key, most) => ({ '--turn': `${artTilt(id, key, most).toFixed(2)}deg` });
 
@@ -25,17 +28,18 @@ const tilt = (id, key, most) => ({ '--turn': `${artTilt(id, key, most).toFixed(2
  * A country's own page of the scrapbook (24 Dec 2026, the user's wishes: "we have page for each
  * country", "when we create a page we add images, stamps, the poster, notes, dates", "the pages can
  * be bigger then the cover"), as a big landscape album page in one of the scrapbook's designs
- * (`design`, utils/scrapbook/pageDesigns.js; styles/scrapbook-country.css): the country's name
+ * (`design`, utils/scrapbook/scrapbookDesigns.js; styles/scrapbook-country.css): the country's name
  * and when it was first visited, its travel poster big enough to see (the user: "the poster
  * should be somewhere on the scrapbook page so you can see it"), the map's photos of it (fetched
  * once the page nears the screen; ScrapbookPrints), the notes (`note`; while there are none, the
  * landmarks seen there, as a postcard's lines), its passport stamps with a drawn postage stamp and
  * a postmark, and a scrap of the map. `page` is the scrapbook's page for the country
  * (utils/scrapbook/countryPages.js scrapbookPages). `blank` draws the design with the pictures and
- * names left out, as a new country's page starts (the scrapbook lab's). `titleAs` the name's
- * heading ("h3"; the lab's "h4").
+ * names left out, as a new country's page starts (the scrapbook lab's). `flip` lays it out the
+ * other way round (scrapbookDesigns.js pageArrangements). `titleAs` the name's heading ("h3"; the
+ * lab's "h4").
  */
-function ScrapbookCountryPage({ design, page, mapId, note = '', blank = false, titleAs = 'h3' }) {
+function ScrapbookCountryPage({ design, page, mapId, note = '', blank = false, flip = false, titleAs = 'h3' }) {
   const titleId = useId();
   const [ref, near] = useNearScreen();
   const code = page.countryCode;
@@ -59,6 +63,7 @@ function ScrapbookCountryPage({ design, page, mapId, note = '', blank = false, t
       data-paper={design.paper}
       data-design={design.id}
       data-blank={blank ? '' : undefined}
+      data-flip={flip ? '' : undefined}
       data-country-page={code}
     >
       <BinderRings />
@@ -129,7 +134,7 @@ function ScrapbookCountryPage({ design, page, mapId, note = '', blank = false, t
 
         <div className='cpage-notes-area'>
           <section className='cpage-notes' aria-label={`Notes on ${blank ? 'this page' : place}`} style={tilt(id, 'notes', 1.5)}>
-            {design.id === 'journal' || design.id === 'collage' ? <Tape {...tapeB} className='cpage-notes-tape' /> : null}
+            {design.id === 'night' ? null : <Tape {...tapeB} className='cpage-notes-tape' />}
             <p className='cpage-notes-heading'>{design.notesHeading}</p>
             {blank ? (
               <p className='cpage-notes-text' />
@@ -159,7 +164,7 @@ function ScrapbookCountryPage({ design, page, mapId, note = '', blank = false, t
           <span className='scrap-postage cpage-postage' style={tilt(id, 'postage', 6)}>
             <span className='scrap-postage-face'>
               <span className='scrap-postage-blank'>
-                <Doodle name={design.id === 'night' ? 'star' : design.id === 'journal' ? 'balloon' : 'mountains'} className='w-4/5' pen={1.4} />
+                <Doodle name={POSTAGE_DOODLES[design.id] || 'mountains'} className='w-4/5' pen={1.4} />
               </span>
               <span className='scrap-postage-name'>{blank ? '' : place}</span>
             </span>
@@ -211,7 +216,8 @@ function BlankPrints({ look }) {
   );
 }
 
-// What holds the poster on: two strips of tape, a bulldog clip, or white photo corners
+// What holds the poster on: two strips of tape, a bulldog clip, or photo corners (white on the
+// black album, black on ivory)
 function PosterHolder({ design, tapes }) {
   if (design === 'collage') {
     return (
@@ -255,6 +261,14 @@ function DesignArt({ design, words }) {
         <Doodle name='plane' className='cpage-art cpage-art-plane' pen={1.6} />
         <Doodle name='sun' className='cpage-art cpage-art-sun' pen={1.6} />
         <Doodle name='sparkles' className='cpage-art cpage-art-sparkles' pen={1.6} />
+      </span>
+    );
+  }
+  if (design === 'keepsake') {
+    return (
+      <span className='cpage-art-layer' aria-hidden='true'>
+        <Doodle name='compass' className='cpage-art cpage-art-compass' pen={1.2} />
+        <Doodle name='camera' className='cpage-art cpage-art-camera' pen={1.4} />
       </span>
     );
   }
