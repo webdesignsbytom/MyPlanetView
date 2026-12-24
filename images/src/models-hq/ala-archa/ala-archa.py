@@ -201,7 +201,7 @@ CREV = ss(0.86, 0.95, np.abs(np.sin(GT * 40.0 + 2.5 * perlin(U * 6, V * 6, 95)))
     * ss(0.4, 0.6, GT)                                                          # crevasses where it spills down from the hollow
 
 # ------------------------------------------------------------------ the valley floor, the river, the trail
-RIVER_PTS = [(0.12, 0.05), (0.09, -0.10), (0.17, -0.33), (0.06, -0.57), (-0.06, -0.80), (0.05, -1.02), (0.15, -1.23), (0.08, -1.45), (0.03, -1.80)]
+RIVER_PTS = [(0.00, 0.20), (-0.025, 0.13), (0.01, 0.03), (0.09, -0.10), (0.17, -0.33), (0.06, -0.57), (-0.06, -0.80), (0.05, -1.02), (0.15, -1.23), (0.08, -1.45), (0.03, -1.80)]
 RD, RT, RIVER = polyline_field(RIVER_PTS, 0.006)
 RD = RD + 0.004 * perlin(U * 40.0, V * 40.0, 71)                              # ragged banks
 TRAIL_PTS = [(-0.50, -1.60), (-0.37, -1.25), (-0.30, -0.98), (-0.30, -0.72), (-0.22, -0.46), (-0.12, -0.25), (-0.06, -0.05),
@@ -221,10 +221,10 @@ H = np.maximum(H0, (ICE_TOP - 1.2 * E) * (E < 0.12))                            
 WG = ss(1.04 * GW, 0.92 * GW, GD) * ss(0.0, 0.006, ICE_TOP - H0)                 # the ice itself
 MOR = ss(0.0, 0.006, E) * ss(0.002, 0.008, H - H0)                              # the moraine banked round its edge and snout
 H = H + 0.006 * MOR * (0.7 + 0.5 * perlin(U * 30, V * 30, 90))
-STREAM_PTS = [(0.04, 0.40), (0.02, 0.35), (-0.01, 0.29), (0.00, 0.21), (0.07, 0.12), (0.12, 0.05)]   # the meltwater tumbling down the gorge to the river
+STREAM_PTS = [(0.04, 0.40), (0.02, 0.35), (-0.01, 0.29), (0.00, 0.21)]   # the meltwater tumbling down the gorge to the river
 SDD, STT, STREAM = polyline_field(STREAM_PTS, 0.006)
 SDD = SDD + 0.002 * perlin(U * 50.0, V * 50.0, 72)
-STREAM_W = 0.007 + 0.009 * STT
+STREAM_W = 0.007 + 0.012 * STT
 CASC = ss(STREAM_W + 0.003, STREAM_W - 0.002, SDD) * (1.0 - ss(0.3, 0.6, WG))
 H = H - 0.007 * ss(STREAM_W + 0.012, STREAM_W, SDD) * (1.0 - ss(0.3, 0.6, WG))
 HW_R = 0.024 + 0.022 * RT                                                       # the river's half-width, widening downstream

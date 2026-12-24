@@ -106,7 +106,7 @@ Full rules in `docs/API.md` "Access".
 
 ## Migrations
 
-- One init (`20261204000000_init`) and the ones after it in `server/prisma/migrations/`.
+- One init (`20261224000000_init`, all 24 before it squashed on 24 Dec 2026 for a fresh database) and the ones after it in `server/prisma/migrations/`.
 - Make a new one without a database: from a scratch folder (above), `migrate diff --from-schema <copy of the old schema> --to-schema <server>/prisma/schema.prisma --script` into `prisma/migrations/<timestamp>_<name>/migration.sql`, then regenerate the client. CHECK constraints Prisma can't express go at the end by hand; Prisma drops partial indexes, so enforce such rules in code.
 - No migration loads data: countries and landmarks come from the seed or `npm run db:reference` (which never deletes).
 

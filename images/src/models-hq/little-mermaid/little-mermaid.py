@@ -197,95 +197,79 @@ for dc, da, z, a, b, c in ((0.0, 0.0, 1.2, 2.7, 2.35, 1.55), (0.0, 0.0, 0.25, 3.
 
 # ------------------------------------------------------------------ the mermaid
 HEAD = math.radians(183.0)           # she faces the shore, turned a little to the camera
-MF = Frame(*xy(MC + 0.3, MA - 0.15), SEAT, HEAD, 9.5)
+MF = Frame(*xy(MC + 0.3, MA - 0.15), SEAT, HEAD, 10.5)
 # the boulder's broad top under her, her hand and her folded legs, so nothing of her floats
-ROCKS.ell(MF, 0.07, 0.08, -0.13, 0.42, 0.4, 0.145, yaw=0.3)
-ROCKS.ell(MF, -0.02, 0.3, -0.12, 0.3, 0.22, 0.13, yaw=0.6)
+ROCKS.ell(MF, 0.06, 0.08, -0.12, 0.4, 0.42, 0.14, yaw=0.3)
+ROCKS.ell(MF, -0.04, 0.3, -0.11, 0.3, 0.22, 0.12, yaw=0.6)
 ROCKS.done()
 
 
 def mermaid(sc, f):
-    """Seated on the rock: hips, the thighs turned to her left, the shins folded back along her left side and ending
-    in fins; the slim body leaning forward, the shoulders, the right arm straight down to the rock, the left hand on
-    her knee; the neck and the bowed head turned down to her left, her hair gathered behind and falling down her back."""
+    """Seated on the rock like Eriksen's bronze: a slim young woman, her hips on the stone, her legs folded to her
+    left and drawn back along her side, narrowing past the ankles into the tail with one small forked fin; the
+    slender body upright and leaning a little forward, the right hand resting on the rock beside her, the left on
+    her knee; the neck and the head bowed and turned to her left towards the water, her hair gathered in a bun."""
     E = lambda *a, **k: sc.ell(f, *a, **k)
     L = lambda *a: sc.limb(f, *a)
-    E(0.0, 0.0, 0.1, 0.14, 0.17, 0.11)                                   # the hips
-    E(0.16, 0.11, 0.08, 0.2, 0.08, 0.07, yaw=0.5)                        # the thighs to the knees
-    E(0.17, 0.03, 0.13, 0.2, 0.08, 0.07, yaw=0.45)
-    L((0.31, 0.22, 0.08), (0.05, 0.36, 0.03), 0.06, 0.04)                # the shins folded back
-    L((0.33, 0.13, 0.14), (0.08, 0.29, 0.08), 0.06, 0.04)
-    for (u, v, w) in ((0.03, 0.37, 0.03), (0.06, 0.3, 0.08)):           # the broad fins at the ankles, spread apart
-        E(u - 0.13, v + 0.07, w - 0.01, 0.17, 0.065, 0.018, yaw=0.85)
-        E(u - 0.14, v - 0.06, w, 0.17, 0.065, 0.018, yaw=-0.6)
-    E(0.01, 0.0, 0.26, 0.09, 0.115, 0.13)                                # the waist
-    E(0.04, 0.0, 0.41, 0.1, 0.13, 0.1, pitch=-0.15)                      # the ribs
+    E(0.0, 0.0, 0.085, 0.11, 0.12, 0.08)                                 # the hips
+    L((0.03, -0.05, 0.08), (0.24, 0.09, 0.1), 0.068, 0.046)              # the thighs, to the knees ahead and to her left
+    L((0.01, 0.05, 0.06), (0.2, 0.19, 0.055), 0.068, 0.046)
+    L((0.24, 0.09, 0.1), (0.05, 0.29, 0.06), 0.046, 0.03)                # the shins drawn back along her left side
+    L((0.2, 0.19, 0.055), (0.03, 0.33, 0.035), 0.046, 0.03)
+    L((0.04, 0.31, 0.048), (-0.1, 0.35, 0.05), 0.034, 0.02)              # the ankles together, narrowing into the tail
+    for yaw in (0.55, -0.35):                                            # the small forked fin at its end
+        E(-0.16, 0.35, 0.07, 0.065, 0.03, 0.01, yaw=math.pi + yaw, pitch=-0.35)
+    E(0.0, 0.0, 0.19, 0.065, 0.085, 0.09)                                # the slim waist
+    E(0.025, 0.0, 0.31, 0.068, 0.098, 0.085, pitch=-0.12)                # the ribs
     for s in (-1, 1):
-        E(0.11, s * 0.05, 0.41, 0.045, 0.05, 0.05)
-    E(0.02, 0.0, 0.5, 0.075, 0.165, 0.05)                                # the shoulders
-    L((0.03, 0.01, 0.52), (0.08, 0.03, 0.61), 0.037, 0.032)              # the neck
-    E(0.1, 0.04, 0.655, 0.07, 0.058, 0.08, pitch=-0.45, yaw=0.35)        # the head, bowed
-    E(0.15, 0.055, 0.625, 0.03, 0.03, 0.036, pitch=-0.45, yaw=0.35)      # the face and chin
-    E(0.075, 0.04, 0.695, 0.07, 0.064, 0.05, pitch=-0.3)                 # the hair over the crown
-    E(0.025, 0.035, 0.685, 0.04, 0.04, 0.04)                             # the knot
-    E(-0.04, 0.0, 0.5, 0.035, 0.09, 0.12)                                # falling down her back
-    L((0.01, -0.155, 0.5), (-0.02, -0.21, 0.3), 0.034, 0.028)            # the right arm to the rock
-    L((-0.02, -0.21, 0.3), (0.0, -0.225, 0.07), 0.028, 0.022)
-    E(0.03, -0.23, 0.035, 0.05, 0.025, 0.02)
-    L((0.01, 0.155, 0.5), (0.1, 0.22, 0.33), 0.034, 0.028)               # the left arm to her knee
-    L((0.1, 0.22, 0.33), (0.24, 0.2, 0.19), 0.028, 0.022)
-    E(0.28, 0.2, 0.17, 0.05, 0.03, 0.02, pitch=-0.4)
+        E(0.085, s * 0.043, 0.315, 0.03, 0.034, 0.034)                   # the breasts
+    E(0.025, 0.0, 0.4, 0.05, 0.118, 0.035)                               # the shoulders
+    L((0.035, 0.01, 0.41), (0.075, 0.03, 0.49), 0.026, 0.023)            # the neck
+    E(0.1, 0.05, 0.54, 0.052, 0.044, 0.062, pitch=-0.5, yaw=0.6)         # the head, bowed and turned to her left
+    E(0.135, 0.072, 0.52, 0.022, 0.022, 0.03, pitch=-0.5, yaw=0.6)       # the face and chin
+    E(0.088, 0.045, 0.565, 0.052, 0.047, 0.038, pitch=-0.3, yaw=0.6)     # the hair over the crown
+    E(0.055, 0.02, 0.575, 0.03, 0.03, 0.028)                             # the bun
+    L((0.02, -0.11, 0.395), (0.0, -0.155, 0.235), 0.025, 0.021)          # the right arm straight down to the rock
+    L((0.0, -0.155, 0.235), (0.025, -0.175, 0.06), 0.021, 0.017)
+    E(0.055, -0.18, 0.03, 0.04, 0.022, 0.011)                            # its hand flat on the stone
+    L((0.03, 0.11, 0.395), (0.1, 0.165, 0.25), 0.025, 0.021)             # the left arm to her knee
+    L((0.1, 0.165, 0.25), (0.2, 0.15, 0.135), 0.021, 0.017)
+    E(0.225, 0.135, 0.12, 0.034, 0.02, 0.011, pitch=-0.3)
 
 
-MER = Sculpt('lmMermaid', M['lmBronze'], voxel=0.0012, soften=4, subdiv=5)
+MER = Sculpt('lmMermaid', M['lmBronze'], voxel=0.0011, soften=5, subdiv=5)
 mermaid(MER, MF)
 MER.done()
 
 
-# ------------------------------------------------------------------ the shore's stones, the coping, the steps down
-STEP_A = (-6.2, -3.6)                # the steps' reach along the shore
-
-
-def on_steps(c, a, m=0.0):
-    return STEP_A[0] - m < a < STEP_A[1] + m and c > shore(a) - 2.6
-
-
-RIP = Sculpt('lmShoreStones', M['lmStone'], voxel=0.003, soften=2, relief=0.022, grain=0.045)
+# ------------------------------------------------------------------ the promenade's granite kerb, the boulders below it
+# the kerb: one long smooth granite edge along the paved walk, its top rounded
+KERB = [(-0.27, TOP - 0.35), (0.27, TOP - 0.35), (0.27, TOP + 0.1), (0.24, TOP + 0.16), (0.17, TOP + 0.2), (0.06, TOP + 0.22),
+        (-0.06, TOP + 0.22), (-0.17, TOP + 0.2), (-0.24, TOP + 0.16), (-0.27, TOP + 0.1)]
+kr = []
+a = -12.5
+while a <= 12.5:
+    c = shore(a) - 2.5
+    if math.hypot(*xy(c, a)) < 11.9:
+        kr.append([P(c + v, a, z) for v, z in KERB])
+    a += 0.2
+loft('lmKerb', M['lmCoping'], kr, smooth=False)
+# rounded granite boulders of every size from under the kerb down into the water, clear of her own pile
+RIP = Sculpt('lmShoreStones', M['lmStone'], voxel=0.003, soften=2, relief=0.02, grain=0.05)
 a = -12.0
 while a < 12.0:
-    for row in range(3):
-        c = shore(a) - 2.2 + row * 1.05 + rng.uniform(-0.25, 0.25)
-        aa = a + rng.uniform(-0.3, 0.3) + row * 0.4
+    for j in range(3):
+        s0 = shore(a)
+        c = rng.uniform(s0 - 2.1, s0 + 1.3)
+        aa = a + rng.uniform(-0.35, 0.35)
         x, y = xy(c, aa)
-        if math.hypot(x, y) > 12.2 or on_steps(c, aa, 0.6) or math.hypot(c - MC, aa - MA) < 3.2:
+        if math.hypot(x, y) > 11.8 or math.hypot(c - MC, aa - MA) < 3.0:
             continue
-        r = rng.uniform(0.45, 0.75)
-        z = gh(c, aa) - r * 0.15
-        RIP.ell(shore_frame(c, aa), 0.0, 0.0, z, r * rng.uniform(1.0, 1.3), r, r * rng.uniform(0.5, 0.7), yaw=rng.uniform(0, math.pi))
-    a += 0.95
+        r = rng.uniform(0.35, 0.65) + 0.45 * rng.random() * (c - (s0 - 2.1)) / 3.4
+        z = gh(c, aa) - r * 0.3
+        RIP.ell(shore_frame(c, aa), 0.0, 0.0, z, r * rng.uniform(1.0, 1.35), r, r * rng.uniform(0.55, 0.75), yaw=rng.uniform(0, math.pi))
+    a += 0.75
 RIP.done()
-# the granite coping along the promenade's edge
-a = -12.0
-while a < 12.0:
-    c = shore(a) - 2.55
-    x, y = xy(c, a)
-    if math.hypot(x, y) < 12.0 and not (STEP_A[0] - 0.1 < a < STEP_A[1] + 0.1):
-        K.turned_box('coping', x, y, 0.55, 1.15, TOP - 0.4, TOP + 0.22, ALONG)
-    a += 1.2
-# the granite steps from the promenade down towards her, and the landing at their foot
-s_mid = shore((STEP_A[0] + STEP_A[1]) / 2)
-for k in range(5):
-    c0 = s_mid - 2.6 + 0.62 * k
-    x, y = xy(c0 + 0.31, (STEP_A[0] + STEP_A[1]) / 2)
-    K.turned_box('coping', x, y, 1.26, STEP_A[1] - STEP_A[0], -0.6, TOP + 0.08 - 0.22 * k, ACROSS)
-x, y = xy(s_mid + 0.75, (STEP_A[0] + STEP_A[1]) / 2)
-K.turned_box('coping', x, y, 1.6, STEP_A[1] - STEP_A[0] + 0.6, -0.6, 0.22, ACROSS)
-for s_ in (-1, 1):                                           # the cheeks either side of the steps
-    a_ = (STEP_A[0] - 0.25) if s_ < 0 else (STEP_A[1] + 0.25)
-    for k in range(5):
-        c0 = s_mid - 2.6 + 0.62 * k
-        x, y = xy(c0 + 0.31, a_)
-        K.turned_box('coping', x, y, 0.64, 0.5, -0.6, TOP + 0.3 - 0.22 * k, ACROSS)
 
 
 # ------------------------------------------------------------------ the promenade: benches, lamp posts, the lime trees
@@ -344,24 +328,52 @@ for j, (c, a, h, r) in enumerate(((-9.0, -5.4, 4.9, 2.0), (-9.4, 0.0, 5.2, 2.1),
 
 
 # ------------------------------------------------------------------ the harbour: a canal tour boat and a little motor boat
-def hull(name, c, a, ang, L, B, free, draft, mat, deck):
-    """A boat's hull lofted through its sections, from the rounded stern to the sharp bow: the sides flaring
-    to the bilge, the bottom rising to the stem, the sheer rising at the bow; its deck laid on top."""
+def hull_ends(t):
+    """How far into the bow and into the rounded stern a hull's station t (0 stern, 1 bow) lies, 0 to 1."""
+    return max(0.0, (t - 0.55) / 0.45), max(0.0, (0.1 - t) / 0.1)
+
+
+def hull_sheer(t, free):
+    """The sheer: low amidships, curving up a little to the stern and well up to the bow."""
+    return free + 0.1 * ((t - 0.45) / 0.55) ** 2 + 0.45 * hull_ends(t)[0] ** 2
+
+
+def well_floor(t, free):
+    """The floor of an open hull's well, shallower into the bow and the stern."""
+    bow, stern = hull_ends(t)
+    return hull_sheer(t, free) - 0.4 * (1.0 - max(bow, stern) ** 0.7)
+
+
+def hull(name, c, a, ang, L, B, free, draft, mat, deck, open_=False):
+    """A boat's hull lofted through its sections, from the rounded stern to the sharp raised bow: the sides flaring
+    to the bilge, the bottom rising to the stem, the sheer curving up to the bow and a little at the stern. An open
+    hull is a shell: its gunwale round a well whose floor (in the deck's wood) carries the benches."""
     x0, y0 = xy(c, a)
     ux, uy = math.cos(ang), math.sin(ang)
     rings = []
-    n = 18
+    n = 40
     for i in range(n + 1):
         t = i / n
-        bow = max(0.0, (t - 0.55) / 0.45)
-        hw = max(0.03, B / 2 * (1.0 - bow ** 1.7) * (0.82 + 0.18 * min(1.0, t / 0.1)))
-        keel = -draft * (1.0 - 0.75 * bow ** 1.4)
-        sheer = free + 0.35 * bow ** 2
+        bow, stern = hull_ends(t)
+        hw = max(0.03, B / 2 * (1.0 - bow ** 1.7) * math.sqrt(max(0.0, 1.0 - stern ** 2)))
+        keel = -draft * (1.0 - 0.75 * bow ** 1.4) * (1.0 - 0.4 * stern ** 2)
+        sheer = hull_sheer(t, free)
         u = -L / 2 + L * t
         sec = [(hw, sheer), (hw * 0.98, sheer * 0.4), (hw * 0.9, keel * 0.6), (hw * 0.55, keel * 0.95), (0.0, keel),
-               (-hw * 0.55, keel * 0.95), (-hw * 0.9, keel * 0.6), (-hw * 0.98, sheer * 0.4), (-hw, sheer), (0.0, sheer + 0.04)]
+               (-hw * 0.55, keel * 0.95), (-hw * 0.9, keel * 0.6), (-hw * 0.98, sheer * 0.4), (-hw, sheer)]
+        if open_:
+            wt = min(0.12, hw * 0.4)
+            well = sheer - well_floor(t, free)
+            sec += [(-(hw - wt), sheer), (-(hw - wt) * 0.95, sheer - well), ((hw - wt) * 0.95, sheer - well), (hw - wt, sheer)]
+        else:
+            sec += [(0.0, sheer + 0.04)]
         rings.append([PL.p(x0 + ux * u - uy * v, y0 + uy * u + ux * v, z) for v, z in sec])
-    loft(name, mat, rings)
+    ob = loft(name, mat, rings)
+    if open_:
+        ob.data.materials.append(deck)
+        for poly in ob.data.polygons:
+            if poly.normal.z > 0.85 and poly.center.z < PL.p(x0, y0, free - 0.2).z:
+                poly.material_index = 1
     return x0, y0, ux, uy
 
 
@@ -369,17 +381,14 @@ def boat_box(role, x0, y0, ux, uy, u0, u1, hw, z0, z1):
     K.turned_box(role, x0 + ux * (u0 + u1) / 2, y0 + uy * (u0 + u1) / 2, u1 - u0, 2 * hw, z0, z1, math.atan2(uy, ux))
 
 
-# the open canal-tour boat: a long low hull, its gunwale, rows of benches with their backs, the wheelhouse at the stern
-x0, y0, ux, uy = hull('lmTourHull', 8.3, -5.2, ALONG + 0.08, 9.0, 2.8, 0.7, 0.5, M['lmHullBlue'], M['lmDeck'])
-boat_box('trim', x0, y0, ux, uy, -4.3, 2.6, 1.4, 0.7, 0.86)
-for k in range(7):
+# the open canal-tour boat: a long low open hull, its raised bow and rounded stern, rows of benches in its well
+x0, y0, ux, uy = hull('lmTourHull', 8.3, -5.2, ALONG + 0.08, 9.0, 2.8, 0.75, 0.5, M['lmHullBlue'], M['lmDeck'], open_=True)
+for k in range(6):
     u0 = -2.9 + 0.72 * k
-    boat_box('seat', x0, y0, ux, uy, u0, u0 + 0.34, 1.0, 0.72, 0.96)
-    boat_box('seat', x0, y0, ux, uy, u0 - 0.06, u0, 1.0, 0.96, 1.26)
-boat_box('trim', x0, y0, ux, uy, -4.1, -3.3, 0.85, 0.7, 1.8)
-boat_box('canopy', x0, y0, ux, uy, -4.0, -3.4, 0.88, 1.25, 1.66)
-boat_box('trim', x0, y0, ux, uy, -4.2, -3.2, 0.95, 1.8, 1.88)
-BOAT_SPOTS = [(x0 + ux * 1.9 - uy * 0.5, y0 + uy * 1.9 + ux * 0.5, 0.74), (x0 - ux * 1.6 + uy * 0.55, y0 - uy * 1.6 - ux * 0.55, 0.74)]
+    fl = well_floor((u0 + 4.5) / 9.0, 0.75)
+    boat_box('seat', x0, y0, ux, uy, u0, u0 + 0.34, 1.0, fl - 0.05, fl + 0.32)
+    boat_box('seat', x0, y0, ux, uy, u0 - 0.06, u0, 1.0, fl + 0.32, fl + 0.58)
+BOAT_SPOTS = [(x0 + ux * 1.9, y0 + uy * 1.9, well_floor(6.4 / 9.0, 0.75)), (x0 - ux * 3.55, y0 - uy * 3.55, well_floor(0.95 / 9.0, 0.75))]
 # the little motor boat: white hull, wooden deck, windscreen
 x0, y0, ux, uy = hull('lmMotorHull', 8.4, 5.4, ALONG + math.pi - 0.25, 4.6, 1.8, 0.55, 0.35, M['lmHullWhite'], M['lmDeck'])
 boat_box('deck', x0, y0, ux, uy, -2.1, 0.9, 0.72, 0.5, 0.6)
@@ -399,7 +408,7 @@ for c, a, h in ((9.6, -0.4, 2.4), (10.5, 0.7, 2.1), (9.1, 1.5, 2.7)):
 SW.done()
 
 # ------------------------------------------------------------------ visitors
-K.people(BOAT_SPOTS + [(*xy(shore(-4.4) - 1.1, -4.4), 0.62), (*xy(shore(-5.4) - 0.3, -5.4), 0.3), (*xy(shore(-8.8) - 4.0, -8.8), TOP),
+K.people(BOAT_SPOTS + [(*xy(shore(-4.4) - 3.3, -4.4), TOP), (*xy(shore(-6.2) - 4.4, -6.2), TOP), (*xy(shore(-8.8) - 4.0, -8.8), TOP),
           (*xy(shore(-2.6) - 3.6, -2.6), TOP), (*xy(shore(1.6) - 4.2, 1.6), TOP), (*xy(shore(4.6) - 3.4, 4.6), TOP), (*xy(shore(8.2) - 4.6, 8.2), TOP),
           (*xy(shore(-1.2) - 8.4, -1.2), TOP + 0.05)],
          PL.people_scale(1.5), seed=1913)

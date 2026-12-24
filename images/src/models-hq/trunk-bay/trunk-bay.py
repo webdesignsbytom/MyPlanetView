@@ -293,7 +293,7 @@ def coast_material():
     w_land = step(jitter(attr('land'), (noise(120.0), 0.08)), 0.46, 0.54)
     w_sand = step(jitter(attr('sand'), (noise(25.0), 0.3), (noise(90.0), 0.12)), 0.46, 0.54)
     w_rock = step(jitter(attr('rock'), (noise(30.0), 0.3), (noise(110.0), 0.15)), 0.46, 0.54)
-    floor = mix(step(noise(6.0), 0.4, 0.65), '#365f28', '#476d33')
+    floor = mix(step(noise(6.0), 0.4, 0.65), '#4d7a35', '#5e8642')
     sand = mix(step(noise(60.0, 6.0), 0.4, 0.7), '#f2ecdb', '#e7dec7')
     sand = mix(op('MULTIPLY', attr('wet'), 0.9), sand, '#d8c9a6')
     rock = mix(step(noise(9.0), 0.35, 0.65), '#6a5f55', '#7e7266')
@@ -467,7 +467,7 @@ print('palms', len(PALMS), round(time.time() - T0, 1))
 # ------------------------------------------------------------------ sea grape sprawling along the back of the beach
 GRAPE = []
 for _ in range(9000):
-    if len(GRAPE) >= 520:
+    if len(GRAPE) >= 720:
         break
     u = rng.uniform(-1.0, 1.0)
     dl = rng.uniform(0.18, 0.32)

@@ -19,4 +19,26 @@ describe('CelebrationOutline', () => {
     expect(w / h).toBeGreaterThan(0.8);
     expect(w / h).toBeLessThan(1.4);
   });
+
+  it('pops up as it shows, but not when still (a landing times it)', () => {
+    const popping = render(<CelebrationOutline code='FR' name='France' />).container.querySelector('[data-celebration-outline="FR"]');
+    expect(popping.getAttribute('class')).toContain('motion-safe:animate-model-pop');
+    const still = render(<CelebrationOutline code='FR' name='France' still />).container.querySelector('[data-celebration-outline="FR"]');
+    expect(still.getAttribute('class')).not.toContain('animate-model-pop');
+  });
+
+  // 24 Dec 2026: a country waits for the plane to land in the map's plain land colour
+  it('draws a pale outline in the map’s plain land colour, marked apart, with no code for a map design to colour', () => {
+    const { container } = render(<CelebrationOutline code='FR' name='France' pale still />);
+    expect(container.querySelector('[data-celebration-outline]')).toBeNull();
+    const pale = container.querySelector('[data-celebration-outline-pale="FR"]');
+    expect(pale.querySelector('g').getAttribute('class')).toBe('fill-map-land stroke-map-land-edge');
+    expect(pale.querySelector('g').hasAttribute('data-code')).toBe(false);
+    expect(pale.querySelectorAll('path').length).toBeGreaterThan(0);
+  });
+
+  it('draws no pale one for a place with no shape (its card shows once the plane lands)', () => {
+    const { container } = render(<CelebrationOutline code='XN' name='North Pole' pale still />);
+    expect(container.firstChild).toBeNull();
+  });
 });

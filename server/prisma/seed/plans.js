@@ -30,8 +30,11 @@ export async function seedPlans() {
         currentPeriodEnd: new Date(Date.now() + INTERVAL_DAYS[interval] * DAY_MS),
       },
     });
+    // Started and paid at the same moment: left to the database's default, startedAt came a
+    // moment after Node's paidAt, which CHECK subscription_run_order refuses
+    const now = new Date();
     await prisma.subscriptionRun.create({
-      data: { userId: user.id, stripeSubscriptionId: `sub_seed_${slug}`, plan: account.plan, interval, paidAt: new Date() },
+      data: { userId: user.id, stripeSubscriptionId: `sub_seed_${slug}`, plan: account.plan, interval, startedAt: now, paidAt: now },
     });
     console.log(`✅ ${account.email} is on ${account.plan} (${interval === 'MONTH' ? 'monthly' : 'yearly'})`);
   }

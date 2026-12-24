@@ -821,12 +821,10 @@
   --animate-tip-in: tip-in 0.24s ease-out both;
   /* The "Make your own map" card rising from the foot of a shared map (SignUpInviteCard) */
   --animate-rise-in: rise-in 0.35s ease-out both;
-  /* The celebration screen (components/map/celebration/; only with motion-safe): each star
-     bursts out to its place (--star-x, --star-y, after --star-delay) and then twinkles, the
-     sunburst behind turns, the model pops up and the passport stamp comes down on the ticket */
-  --animate-star-burst:
-    star-burst 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) var(--star-delay, 0ms) both,
-    star-twinkle 1.8s ease-in-out calc(var(--star-delay, 0ms) + 0.9s) infinite;
+  /* The celebration screen (components/map/celebration/; only with motion-safe): the sunburst
+     behind turns, the model pops up and the passport stamp comes down on the ticket. Its stars
+     and its landing are in styles/celebration.css (a theme token here reads --star-delay where
+     the token is set, so every star burst at once, till 24 Dec 2026) */
   --animate-rays-turn: rays-turn 60s linear infinite;
   --animate-model-pop: model-pop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 0.15s both;
   --animate-stamp-slam: stamp-slam 0.42s cubic-bezier(0.55, 0, 0.7, 1.35) 0.75s both;
@@ -960,30 +958,6 @@
     to {
       opacity: 1;
       transform: translateY(0);
-    }
-  }
-
-  @keyframes star-burst {
-    from {
-      opacity: 0;
-      transform: translate(0, 0) scale(0.2) rotate(0deg);
-    }
-    20% {
-      opacity: 1;
-    }
-    to {
-      opacity: 1;
-      transform: translate(var(--star-x), var(--star-y)) scale(1) rotate(var(--star-spin));
-    }
-  }
-
-  @keyframes star-twinkle {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.35;
     }
   }
 

@@ -169,6 +169,18 @@ test('marking a country visited from its ticket celebrates its page in the passp
   await expect(party.locator('[data-celebration-outline="EG"]')).toBeVisible();
   await expect(party.locator('[data-celebration-poster]')).toHaveCount(0);
   await expect(party.locator('[data-celebration-model]')).toHaveCount(3);
+  // The landing (24 Dec 2026), with reduced motion: the country in its colour over its plain
+  // outline, the flight path drawn, and what only shows while moving hidden
+  const [colour, pale] = await Promise.all([
+    party.locator('[data-celebration-outline="EG"]').boundingBox(),
+    party.locator('[data-celebration-outline-pale="EG"]').boundingBox(),
+  ]);
+  expect(pale).toEqual(colour);
+  await expect(party.locator('[data-celebration-flight]')).toBeVisible();
+  await expect(party.locator('[data-celebration-plane]')).toHaveCSS('opacity', '0');
+  await expect(page.locator('[data-celebration-confetti] > *')).toHaveCount(90);
+  await expect(page.locator('[data-celebration-confetti] > *').first()).toHaveCSS('opacity', '0');
+  await expect(party.locator('[data-celebration-stamp]')).toHaveCSS('opacity', '1');
   await expect(party.getByRole('link', { name: 'Open passport' })).toBeVisible();
   await expect(party.getByRole('checkbox')).toHaveCount(0);
   // A boarding pass (22 Dec 2026, the user's pick from the design lab): "Boarding pass · Arrived"
@@ -271,6 +283,8 @@ test('on a wide screen the picture and its stars stand beside the ticket, in the
   const china = celebrationOf(page, 'You visited China!');
   await expect(china.locator('[data-celebration-outline="CN"]')).toBeVisible();
   await expectSideBySide(page, china);
+  // A country's picture taller than a landmark's, for its bigger models (24 Dec 2026)
+  const countryPicture = await china.locator('[data-celebration-picture]').boundingBox();
   await china.getByRole('button', { name: 'Carry on' }).click();
   await expect(china).toBeHidden();
 
@@ -280,6 +294,8 @@ test('on a wide screen the picture and its stars stand beside the ticket, in the
   const wall = celebrationOf(page, 'Great Wall of China (Badaling)');
   await expect(wall.locator('[data-celebration-model]')).toBeVisible();
   await expectSideBySide(page, wall);
+  const landmarkPicture = await wall.locator('[data-celebration-picture]').boundingBox();
+  expect(countryPicture.height).toBeGreaterThan(landmarkPicture.height * 1.3);
 });
 
 // 8 Dec 2026, the user's report: on a phone held sideways the picture sat over the ticket and
@@ -489,6 +505,85 @@ test.describe('with motion', () => {
     await expect(party.locator('[data-celebration-progress]')).toBeVisible();
     await expect(party.locator('[data-celebration-stamp]')).toHaveCSS('opacity', '1');
     expect(await measure()).toEqual(opening);
+  });
+
+  // 24 Dec 2026, the user's pick from the celebration lab ("the animation from number 1, adding
+  // the confetti from number 2. and making the models bigger where possible"), for a landmark too
+  // ("use the same sort of thing for the landmark seen animation"). Its animations are stopped
+  // at moments after the screen opens, to see each in turn
+  const stopAt = (page, ms) =>
+    page.evaluate((at) => {
+      for (const animation of document.getAnimations()) {
+        if (!animation.animationName?.startsWith('celebration-')) continue;
+        animation.pause();
+        animation.currentTime = at;
+      }
+    }, ms);
+  const opacity = (locator) => locator.evaluate((el) => Number(getComputedStyle(el).opacity));
+
+  test('a country lands: the plane flies in, its colour spreads over its plain outline, the confetti falls, its landmarks pop up, then the stamp comes down', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const ticket = await openCountry(page, 'Egypt');
+    await ticket.getByRole('combobox', { name: 'Been there?' }).selectOption('Visited');
+    const party = celebrationOf(page, 'You visited Egypt!');
+    await expect(party.locator('[data-celebration-outline="EG"]')).toBeVisible();
+    const plane = party.locator('[data-celebration-plane]');
+    const colour = party.locator('[data-celebration-outline="EG"]').locator('xpath=..');
+    const models = party.locator('[data-celebration-models] > *');
+    const stamp = party.locator('[data-celebration-stamp]');
+    const confetti = page.locator('[data-celebration-confetti] > *');
+    await expect(models).toHaveCount(3);
+
+    // In flight: the plane, the country plain, no landmarks, no confetti, no stamp
+    await stopAt(page, 800);
+    expect(await opacity(plane)).toBe(1);
+    await expect(colour).toHaveCSS('clip-path', 'circle(0% at 50% 50%)');
+    expect(await opacity(models.first())).toBe(0);
+    expect(await opacity(confetti.first())).toBe(0);
+    expect(await opacity(stamp)).toBe(0);
+
+    // Landed: the plane gone, the country in its colour, the confetti falling, the first
+    // landmark up and the last on its way, the stamp still to come
+    await stopAt(page, 2250);
+    expect(await opacity(plane)).toBe(0);
+    await expect(colour).toHaveCSS('clip-path', 'circle(75% at 50% 50%)');
+    expect(await opacity(models.first())).toBe(1);
+    expect(await opacity(models.last())).toBeLessThan(1);
+    const falling = await confetti.evaluateAll((pieces) => pieces.filter((piece) => getComputedStyle(piece).opacity === '1').length);
+    expect(falling).toBeGreaterThan(10);
+    expect(await opacity(stamp)).toBe(0);
+
+    // The stamp down, every landmark up
+    await stopAt(page, 3200);
+    expect(await opacity(stamp)).toBe(1);
+    for (const model of await models.all()) expect(await opacity(model)).toBe(1);
+  });
+
+  test('a landmark lands the same way: its model pops up where the plane lands, then the stamp comes down', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const ticket = await openCountry(page, 'Peru');
+    await ticket.getByRole('button', { name: /^Show all \d+ landmarks$/ }).click();
+    await tickLandmark(page, ticket, 'Machu Picchu');
+    const party = celebrationOf(page, 'Machu Picchu');
+    const model = party.locator('[data-celebration-model="machu-picchu"]');
+    await expect(model).toBeVisible();
+    const plane = party.locator('[data-celebration-plane]');
+    const stamp = party.locator('[data-celebration-stamp]');
+    const shown = model.locator('xpath=..');
+    await expect(page.locator('[data-celebration-confetti] > *')).toHaveCount(90);
+
+    await stopAt(page, 800);
+    expect(await opacity(plane)).toBe(1);
+    expect(await opacity(shown)).toBe(0);
+    expect(await opacity(stamp)).toBe(0);
+
+    await stopAt(page, 2400);
+    expect(await opacity(plane)).toBe(0);
+    expect(await opacity(shown)).toBe(1);
+    expect(await opacity(stamp)).toBe(0);
+
+    await stopAt(page, 3200);
+    expect(await opacity(stamp)).toBe(1);
   });
 });
 

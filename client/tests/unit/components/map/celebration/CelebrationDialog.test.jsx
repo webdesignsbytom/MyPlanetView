@@ -195,12 +195,17 @@ describe('CelebrationDialog', () => {
       ]);
     });
 
-    it('gives a place with no outline or models its placeholder card', () => {
+    it('gives a place with no outline its placeholder card, popping up as the plane lands, over its model', () => {
       const { dialog } = open(visit({ code: 'XN' }));
       expect(screen.getByRole('heading', { level: 2, name: 'You visited the North Pole!' })).toBeTruthy();
       expect(dialog.querySelector('[data-celebration-outline]')).toBeNull();
-      expect(dialog.querySelector('[data-celebration-poster]')).not.toBeNull();
-      expect(dialog.querySelector('[data-celebration-model]')).toBeNull();
+      // No plain outline waiting for the plane: the card pops up once it has landed
+      expect(dialog.querySelector('[data-celebration-outline-pale]')).toBeNull();
+      const poster = dialog.querySelector('[data-celebration-poster]');
+      expect(poster).not.toBeNull();
+      expect(poster.parentElement.className).toContain('celebration-pop-late');
+      // Its model (the North Pole's own, since 24 Dec 2026)
+      expect([...dialog.querySelectorAll('[data-celebration-model]')].map((img) => img.getAttribute('data-celebration-model'))).toEqual(modelsForPlace('XN').map((model) => model.id));
       expect(dialog.querySelector('[data-celebration-progress]')).toBeNull();
       // No landmarks to count, and no code of the map's own printed: its page takes a row alone
       expect(factsOf(dialog).map(([key, , value]) => [key, value])).toEqual([
@@ -644,6 +649,84 @@ describe('CelebrationDialog', () => {
     it('offers no skip with nothing waiting', () => {
       show({ passportHref: null, waiting: 0 });
       expect(document.querySelector('[data-celebration-skip]')).toBeNull();
+    });
+  });
+
+  // 24 Dec 2026, the user's pick from the celebration lab (its 7): a country's and a landmark's
+  // celebration is a landing, the plane flying in, confetti falling, the models bigger
+  describe('the landing', () => {
+    const visit = { kind: 'country', code: 'FR', status: 'VISITED', firstVisitedOn: null };
+    const starDelays = (dialog) => [...dialog.querySelectorAll('[data-celebration-stars] > span')].map((star) => parseInt(star.style.getPropertyValue('--star-delay'), 10));
+
+    it('lands a plane on a country, which waits in the map’s plain land colour under its own colour, spreading from where it lands', () => {
+      const { dialog } = open(visit);
+      const landing = dialog.querySelector('[data-celebration-landing="country"]');
+      expect(landing.querySelector('[data-celebration-plane]')).not.toBeNull();
+      expect(landing.querySelector('[data-celebration-flight]').getAttribute('aria-hidden')).toBe('true');
+      const pale = landing.querySelector('[data-celebration-outline-pale="FR"]');
+      const own = landing.querySelector('[data-celebration-outline="FR"]');
+      // The plain one under its own (first in the box), with no code a map design could colour
+      expect(pale.querySelector('g').getAttribute('class')).toContain('fill-map-land');
+      expect(pale.querySelector('g').hasAttribute('data-code')).toBe(false);
+      expect(pale.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(own.parentElement.className).toContain('celebration-flood');
+      // Neither pops up on its own: the landing times them
+      expect(own.getAttribute('class')).not.toContain('animate-model-pop');
+    });
+
+    it('pops a country’s models up one after another once it has landed, bigger on a wide screen, in a taller picture', () => {
+      const { dialog } = open(visit);
+      const row = dialog.querySelector('[data-celebration-models]');
+      expect(row.className).toContain('lg:nophone:[--celebration-model:6.6]');
+      expect(row.className).toContain('[--celebration-model:4.6]');
+      const models = modelsForPlace('FR');
+      const imgs = [...row.querySelectorAll('[data-celebration-model]')];
+      expect(imgs.map((img) => img.style.height)).toEqual(models.map((model) => `calc(var(--celebration-model) * ${model.size}rem)`));
+      // Their bigger pictures
+      expect(imgs.map((img) => img.getAttribute('src'))).toEqual(models.map((model) => model.images[320]));
+      expect(imgs.map((img) => img.parentElement.style.getPropertyValue('--pop-delay'))).toEqual(['2s', '2.15s', '2.3s']);
+      expect(dialog.querySelector('[data-celebration-picture]').className).toContain('lg:nophone:h-[26rem]');
+    });
+
+    it('lands a plane where a landmark’s model pops up, in its picture as tall as before', () => {
+      const { dialog } = open(tick('lm-eiffel'));
+      const landing = dialog.querySelector('[data-celebration-landing="landmark"]');
+      expect(landing.querySelector('[data-celebration-plane]')).not.toBeNull();
+      const model = landing.querySelector('[data-celebration-model="eiffel-tower"]');
+      expect(model.parentElement.className).toContain('celebration-pop-late');
+      expect(model.className).not.toContain('animate-model-pop');
+      expect(dialog.querySelector('[data-celebration-picture]').className).toContain('lg:nophone:h-72');
+    });
+
+    it('pops a landmark’s photo up where it lands, the print not popping up on its own', () => {
+      const { dialog } = open(tick('lm-louvre', { photoUrl: 'https://photos.example/p1.webp' }));
+      const print = dialog.querySelector('[data-celebration-landing="landmark"] figure');
+      expect(print.className).not.toContain('animate-model-pop');
+      expect(print.parentElement.className).toContain('celebration-pop-late');
+    });
+
+    it('has the stars wait for the plane, each after its own delay; confetti falls; the pass slides in; the stamp comes down after', () => {
+      for (const celebration of [visit, tick('lm-eiffel')]) {
+        const { dialog, unmount } = open(celebration);
+        const own = burstStars(celebration.kind === 'country' ? 'FR' : 'lm-eiffel').map((star) => star.delay + 1650);
+        expect(starDelays(dialog)).toEqual(own);
+        expect(dialog.parentElement.querySelector('[data-celebration-confetti]').children).toHaveLength(90);
+        expect(dialog.querySelector('[data-celebration-ticket]').className).toContain('celebration-pass-in');
+        expect(dialog.querySelector('[data-celebration-stamp]').className).toContain('celebration-slam-late');
+        unmount();
+      }
+    });
+
+    it('is only for a country and a landmark: a place completed and a bucket list tick keep their own', () => {
+      for (const celebration of [{ kind: 'complete', code: 'FR', total: 3 }, { kind: 'bucket', itemId: 'b1', title: 'Ride a gondola in Venice', countryCode: 'IT', photoUrl: null, progress: null }]) {
+        const { dialog, unmount } = open(celebration);
+        expect(dialog.querySelector('[data-celebration-plane]')).toBeNull();
+        expect(dialog.parentElement.querySelector('[data-celebration-confetti]')).toBeNull();
+        expect(dialog.querySelector('[data-celebration-ticket]').className).not.toContain('celebration-pass-in');
+        // Their stars burst as they open
+        expect(Math.min(...starDelays(dialog))).toBeLessThan(300);
+        unmount();
+      }
     });
   });
 });
