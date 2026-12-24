@@ -55,7 +55,7 @@ function ChallengeMedal({ medal, where }) {
   const onTitle = where === 'title';
   return (
     <span data-challenge-medal={medal} data-medal-place={where} className={onTitle ? 'hidden sm:grid' : 'grid'}>
-      <Medal tier={medal.toLowerCase()} className={onTitle ? 'size-8' : 'size-10'} />
+      <Medal tier={medal.toLowerCase()} className={onTitle ? 'size-7.5' : 'size-10'} />
     </span>
   );
 }

@@ -141,7 +141,8 @@ const KYOTO = { ...cityStampsFor('JP')[1], shape: 'triangle' };
 const CUSCO = { ...cityStampsFor('PE')[1], shape: 'rectangle' };
 const CHIANG_MAI = { ...cityStampsFor('TH')[1], shape: 'octagon' };
 // Hakone, the lake town at Fuji's foot, in Japan's stamp's look (24 Dec 2026, the user's wish: a
-// green city stamp on the navy over Fuji's photo)
+// green city stamp on the navy over Fuji's photo), in the site's one green (the user: "we have been
+// using the same colour throughout")
 const HAKONE = { ...cityStampsFor('JP')[1], place: 'HAKONE', shape: 'pill' };
 const STAMP = 'absolute block h-auto';
 const ON_NAVY = `${STAMP} text-atlas-gold opacity-90`;
@@ -151,15 +152,15 @@ function HeroStamps() {
   return (
     <>
       <Postmark id='home-postmark-wish' top='WISH YOU' bottom='WERE HERE' waves className={`${ON_NAVY} left-[1%] top-[2%] w-[24%] -rotate-12`} data-home-stamp='wish' />
-      {/* Green, a light one that shows on the navy (24 Dec 2026, the user's wish) */}
-      <Postmark id='home-postmark-name' top='MY PLANET' bottom='VIEW' middle='mountains' className={`${STAMP} text-poster-sage opacity-90 bottom-[-6%] left-[36%] w-[20%] rotate-6`} data-home-stamp='name' />
+      {/* Green, the other postmarks' green (24 Dec 2026, the user's wish) */}
+      <Postmark id='home-postmark-name' top='MY PLANET' bottom='VIEW' middle='mountains' className={`${STAMP} postmark-green bottom-[-6%] left-[36%] w-[20%] rotate-6`} data-home-stamp='name' />
       <CountryStamp id='home-stamp-tokyo' code='JP' ink='cream' rotate={-6} className={`${STAMP} left-[38%] top-[-8%] w-[21%]`} data-home-stamp='tokyo' />
       {/* Yellow (24 Dec 2026, the user's wish) */}
       <CountryStamp id='home-stamp-chiang-mai' stamp={CHIANG_MAI} ink='yellow' rotate={8} className={`${STAMP} right-[-6%] top-[40%] w-[17%]`} data-home-stamp='chiang-mai' />
       <Postmark id='home-postmark-picture' top='PICTURE' bottom='YOUR TRAVEL' middle='globe' className={`${ON_PHOTO} postmark-red right-[-1%] top-[22%] w-[14%] rotate-12`} data-home-stamp='picture' />
       <Postmark id='home-postmark-stories' top='TRAVEL' bottom='STORIES' middle='compass' waves='left' className={`${ON_PHOTO} postmark-blue left-[12%] top-[36%] w-[22%] -rotate-6`} data-home-stamp='stories' />
       <CountryStamp id='home-stamp-cusco' stamp={CUSCO} ink='orange' rotate={8} className={`${ON_PHOTO} left-[27%] top-[57%] w-[17%]`} data-home-stamp='cusco' />
-      <CountryStamp id='home-stamp-hakone' stamp={HAKONE} ink='sage' rotate={-6} className={`${STAMP} right-[-2%] top-[-14%] w-[20%]`} data-home-stamp='hakone' />
+      <CountryStamp id='home-stamp-hakone' stamp={HAKONE} ink='green' rotate={-6} className={`${STAMP} right-[-2%] top-[-14%] w-[20%]`} data-home-stamp='hakone' />
       {/* Across the beach photo's top corner and the map (24 Dec 2026, the user's wish) */}
       <CountryStamp id='home-stamp-kyoto' stamp={KYOTO} ink='deep' rotate={6} className={`${ON_PHOTO} left-[50%] top-[58%] w-[17%]`} data-home-stamp='kyoto' />
     </>

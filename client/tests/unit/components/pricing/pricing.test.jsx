@@ -315,7 +315,8 @@ describe("the founding members' price", () => {
     // The first render is the usual prices, as the pre-rendered page has them
     expect(container.querySelector('[data-founding-offer]')).toBe(null);
     await waitFor(() =>
-      expect(container.querySelector('[data-founding-offer]')?.textContent).toBe(
+      // Its words (the stamp beside them has its own lettering)
+      expect(container.querySelector('[data-founding-offer] p')?.textContent).toBe(
         'Founding members’ price 113 of 250 places left. For the first 250 members. Keep it for as long as you keep paying.',
       ),
     );
@@ -332,6 +333,14 @@ describe("the founding members' price", () => {
     expect(icon.getAttribute('class')).not.toMatch(/shadow|ring/);
     expect(icon.getAttribute('aria-hidden')).toBe('true');
     expect(icon.querySelector('svg')).not.toBe(null);
+    // 24 Dec 2026, the user's wish: "a big smart stamp like this on the left": the passport
+    // office's, in the card's gold, from tablets up, for the eye only
+    const stamp = offer.querySelector('[data-founding-stamp]');
+    expect(stamp.getAttribute('class').split(' ')).toEqual(expect.arrayContaining(['absolute', 'left-6', 'hidden', 'md:block', 'w-32', 'lg:w-36']));
+    const office = stamp.querySelector('svg[data-passport-office-stamp]');
+    expect(office.getAttribute('aria-hidden')).toBe('true');
+    expect(office.getAttribute('class')).toContain('text-atlas-gold');
+    expect(office.textContent).toContain('OFFICIAL');
     // Its name, then the places left on a line of their own, with no colon (the user's wish)
     expect(offer.querySelector('strong').textContent).toBe('Founding members’ price');
     expect(offer.querySelector('[data-founding-places]').textContent).toBe('113 of 250 places left.');

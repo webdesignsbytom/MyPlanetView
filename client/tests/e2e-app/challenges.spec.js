@@ -171,6 +171,39 @@ test.describe('Friends challenges', () => {
     await expect(page.getByRole('button', { name: 'Leave the challenge' })).toBeVisible();
   });
 
+  // 24 Dec 2026, the user's wish: the medal under the status stamp made a finished challenge's
+  // ticket too tall; on a phone it sits in the middle of the stub's strip before the barcode, on
+  // a big screen right after the name
+  test('a finished challenge’s medal: in the stub’s middle on a phone, after the name on a big screen, the ticket no taller', async ({ page }) => {
+    await page.setViewportSize({ width: 400, height: 900 });
+    await page.goto('/challenges');
+    const list = page.getByRole('region', { name: 'Your challenges' });
+    const finished = list.locator('[data-challenge-row]').filter({ hasText: 'Summer of 2025' });
+    const plain = list.locator('[data-challenge-row]').filter({ hasText: SEEDED });
+    await finished.scrollIntoViewIfNeeded();
+    const inStub = finished.locator('[data-medal-place="stub"] img[data-medal-art="gold"]');
+    const afterName = finished.locator('[data-medal-place="title"] img[data-medal-art="gold"]');
+    await expect(inStub).toBeVisible();
+    await expect(afterName).toBeHidden();
+    // Between the number and the barcode, near the strip's middle
+    const box = (locator) => locator.boundingBox();
+    const [stub, medal, barcode] = await Promise.all([box(finished.locator('[data-tear-off]')), box(inStub), box(finished.locator('[data-barcode]'))]);
+    expect(medal.y + medal.height / 2).toBeGreaterThan(stub.y);
+    expect(medal.y + medal.height).toBeLessThan(stub.y + stub.height);
+    expect(medal.x + medal.width).toBeLessThan(barcode.x);
+    expect(Math.abs(medal.x + medal.width / 2 - (stub.x + stub.width / 2))).toBeLessThan(4);
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await finished.scrollIntoViewIfNeeded();
+    await expect(afterName).toBeVisible();
+    await expect(inStub).toBeHidden();
+    const [title, onTitle] = await Promise.all([box(finished.locator('h3')), box(afterName)]);
+    expect(onTitle.x).toBeGreaterThan(title.x + title.width - 1);
+    expect(onTitle.x - (title.x + title.width)).toBeLessThan(20);
+    // As tall as a ticket with no medal
+    expect((await box(finished)).height).toBe((await box(plain)).height);
+  });
+
   test('start one, change it and delete it', async ({ page }) => {
     await page.goto('/challenges');
     const start = page.getByRole('region', { name: 'Start a challenge' });

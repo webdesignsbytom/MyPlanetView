@@ -31,6 +31,7 @@ __all__ = ['Land', 'meander_river', 'wood', 'grass_drifts', 'cliff', 'rock_wall'
 
 REACH = PLINTH_R - 0.006          # the base's edge, less a hair (render() flags anything past 0.997 of it)
 RIM_IN = PLINTH_R - 0.03          # the ground's outermost faces, whose material the base's side takes: only grass or water
+RIM_BED = PLINTH_R - 0.02         # from here out a river's bed comes up under its surface, so no lip of it shows at the rim
 _COUNT = {}
 
 
@@ -474,7 +475,9 @@ class _River:
             self.hwOut.append(hw * (1.0 + 0.06 * b))
             self.barW.append(bw)
             self.reach.append(hw + bw + 1.0 * width)
-        self.i_side = land.mat(material(_uid('scWaterSide'), _shade(colour, 0.85), 0.75))
+        side = material(_uid('scWaterSide'), _shade(colour, 0.85), 0.75)
+        side['own_cut'] = True                                         # the base's side keeps the river's colour, never merged into the grass's
+        self.i_side = land.mat(side)
         self.i_bed = land.mat(material(_uid('scBed'), '#5a5040', 0.9, vary='#4c4436', vary_scale=30.0))
         self.i_bank = land.mat(material(_uid('scBank'), '#6e5539', 0.95, vary='#5f4a33', vary_scale=60.0, bump=0.4, bump_scale=260.0))
         if bar == 'pebble':
@@ -487,6 +490,11 @@ class _River:
         _, k, d = self.kd.find((x, y, 0.0))
         f = self.F[k]
         return k, d, ((x - f[0]) * f[2] + (y - f[1]) * f[3]) * self.ins[k]
+
+    def wet(self, x, y):
+        """Whether (x, y) is under the water's surface (the water mesh's own test): the shoreline at the rim."""
+        _, k, d = self.kd.find((x, y, 0.0))
+        return d < max(self.hwIn[k], self.hwOut[k]) * 1.08 + 0.012
 
     def shape(self, x, y, zn):
         _, k, d = self.kd.find((x, y, 0.0))
@@ -509,14 +517,17 @@ class _River:
         else:                                                          # the outside: a cut bank, steep where the bend is tight
             e = -v - ho
             z = lv + (zn - lv) * sst(0.0, w * (0.8 - 0.65 * b), e)
-        return min(zn, z)
+        z = min(zn, z)
+        if z < lv - 0.0006 and math.hypot(x, y) > RIM_BED:            # at the rim the bed comes up under the water, so no lip of it shows
+            z = lv - 0.0006
+        return z
 
     def pick(self, z, nzv, x, y):
         k, d, v = self.local(x, y)
         if d > self.reach[k]:
             return None
-        if math.hypot(x, y) > RIM_IN:                                    # at the rim only water or grass, never a cut bank
-            return self.i_side if z < self.level + 0.004 else None
+        if math.hypot(x, y) > RIM_IN:                                    # at the rim only water or grass, never a cut bank: a shoreline test
+            return self.i_side if self.wet(x, y) else None
         if z < self.level + 0.0008:
             return self.i_bed
         e = v - self.hwIn[k]
@@ -555,8 +566,7 @@ class _River:
             return vid[key]
 
         def wet(r, a):
-            _, k, d = self.kd.find((r * math.cos(a), r * math.sin(a), 0.0))
-            return d < max(self.hwIn[k], self.hwOut[k]) * 1.08 + 0.012
+            return self.wet(r * math.cos(a), r * math.sin(a))
         edge = []
         for i in range(NR):
             r = R_EDGE * (i + 0.5) / NR
@@ -564,7 +574,7 @@ class _River:
                 if not wet(r, 2 * math.pi * (j + 0.5) / NS):
                     continue
                 F.append((vert(0, 0), vert(1, j), vert(1, j + 1)) if i == 0 else (vert(i, j), vert(i + 1, j), vert(i + 1, j + 1), vert(i, j + 1)))
-                idx.append(0)
+                idx.append(2 if i == NR - 1 else 0)                      # the last ring matte, as a glossy top is over the base's edge
                 if i == NR - 1:
                     edge.append(j)
         for j in edge:
@@ -573,7 +583,7 @@ class _River:
             V += [(R_EDGE * math.cos(a0), R_EDGE * math.sin(a0), G + bottom), (R_EDGE * math.cos(a1), R_EDGE * math.sin(a1), G + bottom)]
             F.append((vert(NR, j), b0, b0 + 1, vert(NR, j + 1)))
             idx.append(1)
-        _mesh(_uid('scRiver'), V, F, [mat, cut], idx, smooth=False)
+        _mesh(_uid('scRiver'), V, F, [mat, cut, hq.matte_twin(mat)], idx, smooth=False)
 
         # riffles on the straighter runs: a line of stones across, white water breaking over them, tongues trailing
         far = int(2.0 * w / self.ds)

@@ -76,7 +76,7 @@ def side(x, y):
 EAST = [(x + GW * e[0], y + GW * e[1]) for k, (x, y) in enumerate(CTR) for e in [east_of(CTR, k)]]
 WEST = [(x - GW * e[0], y - GW * e[1]) for k, (x, y) in enumerate(CTR) for e in [east_of(CTR, k)]]
 ROCK = ('#a49d8c', '#ada694', '#9d9685', '#a8a190')
-land = Land(grass=('#5f9440', '#54873a'), earth='#5c9140', cut='#5a8c3e')
+land = Land(grass=('#618d47', '#568041'), earth='#5e8b46', cut='#5c8644')
 cliff(land, [(x * S, y * S) for x, y in EAST], height=H_CL, seed=17, colours=ROCK, talus='#979080', fade=0.1, back=None)
 cliff(land, [(x * S, y * S) for x, y in reversed(WEST[:5])], height=H_CL, seed=23, colours=ROCK, talus='#979080', fade=0.12, back=None)   # it lies back to a slope inside the tile
 RIVER = meander_river(land, [(x * S, y * S) for x, y in CTR], width=0.17, depth=0.03, level=-0.025, wiggle=0.2, seed=8, bar='pebble', reeds=24,
@@ -117,7 +117,7 @@ def reserve(cx, cy, a, x0, y0, x1, y1, pad=1.5):
 
 
 # ------------------------------------------------------------------ materials
-BRIDGE = material('ldBridge', '#c3bcab', 0.88, vary='#b4ad9c', vary_scale=70, bump=0.5, bump_scale=700)
+BRIDGE = material('ldBridge', '#bdb29c', 0.88, vary='#b0a58f', vary_scale=70, bump=0.5, bump_scale=700)
 RING = material('ldRing', '#b2aa98', 0.88, vary='#a7a08e', vary_scale=60, bump=0.5, bump_scale=700)
 ROAD = material('ldRoad', '#8f897e', 0.9, vary='#847e73', vary_scale=90, bump=0.4, bump_scale=900)
 TSTONE = material('ldTempietto', '#cdbfa3', 0.88, vary='#c0b295', vary_scale=60, bump=0.4, bump_scale=600)
@@ -375,12 +375,12 @@ def open_ground(x, y):
 
 
 for k, (cx, cy, r) in enumerate(((-72.0, 30.0, 12.0), (-40.0, 74.0, 10.0), (12.0, 74.0, 9.0), (64.0, 50.0, 8.0),
-                                 (72.0, -40.0, 7.0))):
+                                 (72.0, -40.0, 7.0), (-56.0, -44.0, 7.0), (60.0, -54.0, 6.5))):
     wood(land, lambda x, y, cx=cx, cy=cy, r=r: min(1.0 - math.hypot(x - cx * S, y - cy * S) / (r * S), open_ground(x, y)), kind='broadleaf', size=0.08,
          density=3.0, cap=16, gaps=0.02, edge=0.02, seed=130 + k, colours=('#4a7634', '#55803a', '#5e8a3e'))
-grass_drifts(land, open_ground, size=0.03, cap=2600, seed=71, density=10.0, colours=('#57893a', '#629640', '#4d7d33'))
+grass_drifts(land, open_ground, size=0.03, cap=2600, seed=71, density=10.0, colours=('#598241', '#648e48', '#4f753b'))
 grass_drifts(land, lambda x, y: min(open_ground(x, y), (math.hypot(x, y) - 1.3) / 0.03), size=0.018, cap=1000, seed=73, density=25.0,
-             colours=('#57893a', '#629640', '#4d7d33'))                 # short tufts out to the rim
+             colours=('#598241', '#648e48', '#4f753b'))                 # short tufts out to the rim
 
 # ------------------------------------------------------------------ people on the bridge, in the square and by the Tempietto
 SPOTS = [(*on_bridge(u), deck(u) + 0.08) for u in (UP - 12.0, UP - 3.0, UP + 6.0, UP + 14.0)]

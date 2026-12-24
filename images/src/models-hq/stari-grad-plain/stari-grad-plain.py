@@ -201,8 +201,8 @@ MATS = {'wall': rubble('sgWall', '#a29b8b', '#787266', 0.45, 0.28, S, vary='#938
         'pile': rubble('sgPile', '#c4bdad', '#938d80', 0.4, 0.3, S, vary='#b0a999'),
         'vine': material('sgVine', '#5c8a35', 0.85, vary='#6a963c', vary_scale=60.0, bump=0.5, bump_scale=300.0),
         'lav': material('sgLavender', '#938eab', 0.85, vary='#8984a0', vary_scale=60.0, bump=0.5, bump_scale=300.0),
-        'karst': scenery_rock('sgKarstRock', '#aca290', dark='#958b78', scale=0.04, bump=0.9),
-        'slab': scenery_rock('sgKarstSlab', '#b1a794', dark='#998f7c', scale=0.05, bump=1.0),
+        'karst': scenery_rock('sgKarstRock', '#a49a86', dark='#8c8270', scale=0.04, bump=0.9),
+        'slab': scenery_rock('sgKarstSlab', '#a0967f', dark='#887e6a', scale=0.05, bump=1.0),
         'wheat': material('sgWheat', '#d8bf6e', 0.9, vary='#ccb062', vary_scale=60.0, bump=0.5, bump_scale=300.0),
         'veg': material('sgGarden', '#6f9e3e', 0.85, vary='#7aa846', vary_scale=60.0, bump=0.4, bump_scale=300.0),
         'chapel': cavity(material('sgChapel', '#ddd5c2', 0.85, vary='#d2c9b4', vary_scale=40.0, bump=0.2, bump_scale=500.0), 0.02, 0.5),
@@ -390,9 +390,13 @@ def plot_mask(kind, inset):
     return mask
 
 
+PATCH = []                                                 # the karst outcrops, laid later, kept clear of grass
+
+
 def keep_off(x, y, r):
     fx, fy = F(x, y)
-    return in_rect(fx, fy, CHAPEL, r / S) or any(math.hypot(fx - gx, fy - gy) < 9.0 + r / S for gx, gy in TRIMS)
+    return in_rect(fx, fy, CHAPEL, r / S) or any(math.hypot(fx - gx, fy - gy) < 9.0 + r / S for gx, gy in TRIMS) or \
+        any(math.hypot(fx - a, fy - b) < rb * 1.4 + 0.6 + r / S for a, b, rb in PATCH)
 
 
 wood(land, plot_mask('olive', 2.0), kind='broadleaf', size=0.036, density=2.4, cap=260, seed=29, gaps=0.05,
@@ -414,13 +418,13 @@ VIEW = (math.sin(math.radians(18.0)), math.cos(math.radians(18.0)))   # away fro
 
 
 def open_grass(fx, fy, m):
-    """Clear of every tree group by m, and not just behind one, where it would show among the crowns."""
+    """Clear of every tree group by m, and not in line with one, where it would show among the crowns."""
     for cx, cy, rc in CLUMPS:
         dx, dy = fx - cx, fy - cy
         if math.hypot(dx, dy) < rc + m:
             return False
         along = dx * VIEW[0] + dy * VIEW[1]
-        if 0.0 < along < 45.0 and abs(dx * VIEW[1] - dy * VIEW[0]) < rc + 5.0:
+        if -25.0 < along < 70.0 and abs(dx * VIEW[1] - dy * VIEW[0]) < rc + max(m, 5.0):   # behind a group, or just before it, where it shows against the crowns
             return False
     return True
 
@@ -436,6 +440,7 @@ def stone_group(rnd, gx, gy, ok):
         K.blob('karst', fx, fy, gz(fx, fy) + 0.2 * r, r, 0.6)
 
 
+PL.set(0.0, 0.0, BA, ZC)                                   # the stones and outcrops below are laid in the frame
 kr = random.Random(57)                                     # karst stones in small groups on the hills' open grass
 GC = []
 for _ in range(600):
@@ -469,29 +474,40 @@ for _ in range(600):
     stone_group(mr, gx, gy, lambda fx, fy: margin(*T(fx, fy)) > 0.0 and land.clear(*T(fx, fy), 0.02) and open_grass(fx, fy, 6.0))
     MC.append((gx, gy))
 
-NSL = []
-sr = random.Random(67)                                     # the karst showing through: small low outcrops of flat slabs on the hills
-OC = []
-for _ in range(800):
-    if len(OC) >= 10:
-        break
-    gx, gy = sr.uniform(-95.0, 95.0), sr.uniform(HILL0 + 6.0, 100.0)
-    X, Y = T(gx, gy)
-    if math.hypot(X, Y) > 1.27 or hill(gx, gy) < 5.0 or not open_grass(gx, gy, 7.0) or any(math.hypot(gx - a, gy - b) < 13.0 for a, b in OC + GC):
+def drape(role, cx, cy, r, sd):
+    """A karst outcrop lying on the slope: a ragged skin of rock following the ground, a little proud of it."""
+    bm, n = K.bm(role), 18
+    rim, mid, low = [], [], []
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        rk = r * (0.82 + 0.55 * nz(math.cos(a) * 1.4 + sd, math.sin(a) * 1.4 + sd, 1.0, 4.4) + 0.12 * nz(math.cos(a) * 5.0, math.sin(a) * 5.0 + sd, 1.0, 7.1))
+        ox, oy = cx + rk * math.cos(a), cy + rk * math.sin(a)
+        mx, my = cx + 0.55 * rk * math.cos(a), cy + 0.55 * rk * math.sin(a)
+        rim.append(bm.verts.new(PL.p(ox, oy, gz(ox, oy) + 0.14)))
+        mid.append(bm.verts.new(PL.p(mx, my, gz(mx, my) + 0.32 + 0.1 * nz(mx, my, 0.7, sd))))
+        low.append(bm.verts.new(PL.p(ox, oy, gz(ox, oy) - 0.4)))
+    c = bm.verts.new(PL.p(cx, cy, gz(cx, cy) + 0.42))
+    for k in range(n):
+        j = (k + 1) % n
+        bm.faces.new((c, mid[k], mid[j]))
+        bm.faces.new((mid[k], rim[k], rim[j], mid[j]))
+        bm.faces.new((rim[k], low[k], low[j], rim[j]))
+    bm.faces.new(low[::-1])
+
+
+kp = random.Random(67)                                     # the karst showing through the hills' grass in small ragged outcrops, on open slopes only
+for px, py in ((-29.0, 65.0), (-25.0, 79.0), (-31.0, 72.0), (-22.0, 71.0), (24.0, 68.0), (28.0, 63.0), (25.0, 65.0), (20.0, 80.0)):   # the open slopes between the groups
+    pr = kp.uniform(1.6, 2.6)
+    px, py = px + kp.uniform(-1.5, 1.5), py + kp.uniform(-1.5, 1.5)
+    X, Y = T(px, py)
+    if math.hypot(X, Y) > 1.3 - pr * 1.3 * S or hill(px, py) < 2.5 or not open_grass(px, py, 4.0 + pr):
         continue
-    for k in range(sr.randint(3, 5)):
-        fx, fy = gx + sr.uniform(-3.2, 3.2), gy + sr.uniform(-2.4, 2.4)
-        X, Y = T(fx, fy)
-        if math.hypot(X, Y) > 1.3 or not open_grass(fx, fy, 6.0):
-            continue
-        r = sr.uniform(1.2, 2.4) if k < 2 else sr.uniform(0.6, 1.2)
-        g = [gz(fx + dx, fy + dy) for dx, dy in ((0, 0), (r, 0), (-r, 0), (0, r), (0, -r), (0.7 * r, 0.7 * r), (-0.7 * r, -0.7 * r))]
-        if max(g) - min(g) > 0.22 * r:                     # only where the ground is gentle enough for a flat slab to sit
-            continue
-        K.blob('slab', fx, fy, (max(g) + min(g)) / 2 - 0.04 * r, r, 0.26)
-        NSL.append(r)
-    OC.append((gx, gy))
-print('STARI stone groups', len(GC), 'margin', len(MC), 'outcrops', len(OC), 'slabs', len(NSL))
+    if any(math.hypot(px - a, py - b) < pr + 4.0 for a, b in GC) or any(math.hypot(px - a, py - b) < pr + rb + 2.0 for a, b, rb in PATCH):
+        continue
+    drape('slab', px, py, pr, kp.uniform(0.0, 50.0))
+    PATCH.append((px, py, pr))
+print('STARI stone groups', len(GC), 'margin', len(MC), 'karst outcrops', len(PATCH), [(round(a), round(b)) for a, b, _ in PATCH], [(round(a), round(b)) for a, b in GC])
+PL.set()
 
 
 def wild(x, y):

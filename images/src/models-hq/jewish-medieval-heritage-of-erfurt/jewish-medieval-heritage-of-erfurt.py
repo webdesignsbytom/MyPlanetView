@@ -23,22 +23,22 @@ setup(base=False)
 BEFORE = set(bpy.data.objects)
 PL = Plan(0.031, origin=(0.0, 0.0))
 S = PL.S
-RIVER_X = 31.0                                       # the Gera's general line (metres), down the right of the tile
+RIVER_LINE = [(28.5, 62.0), (28.5, 32.0), (28.0, 6.0), (33.0, -14.0), (43.0, -32.0), (52.0, -46.0)]   # the Gera's general line (metres):
+# in at the back on the right, bending in towards the town, out at the front on the right
 SYN = (-7.0, -11.0, 7.0, 15.0)                       # the synagogue's hall, its west gable at the front
 SYN_H, SYN_PITCH = 13.5, 1.5                         # its walls' height and its roof's pitch (rise a metre)
 ANNEX = (-13.5, 3.5, -7.0, 15.0)
 STONE = (9.0, -14.0, 18.0, -5.0)                     # the Stone House
-MIKVEH = (18.0, -32.0, 25.0, -26.0)                  # the pavilion over the mikveh
 STREETS = [(-34.0, -29.5, 18.0, -25.5), (-37.0, -25.5, -15.0, -22.0), (-17.0, -14.0, -13.5, 25.0), (-42.0, -14.0, -13.5, -6.0),
            (-42.0, 2.0, -17.0, 10.0), (-36.0, 17.0, 20.0, 22.0), (-36.0, 22.0, -6.0, 25.0), (-4.0, 29.0, 16.0, 34.0),
            (-13.5, 15.0, 7.0, 17.0), (7.0, -11.0, 9.0, 17.0)]
-SQUARES = [(-15.0, -25.5, 9.0, -11.0), (-14.0, -40.0, -1.0, -29.5), (9.0, -25.5, 20.0, -14.0)]
+SQUARES = [(-20.0, -25.5, 9.0, -11.0), (-14.0, -40.0, -1.0, -29.5)]
 WALLS = ('#efe5cf', '#e9d6a4', '#dcc59e', '#dfe2d5', '#d3dad9', '#f3efe6', '#e6c896')
-ROOFS = ('#a4492f', '#9a4430', '#b05a3c', '#8c3f2b')
+ROOFS = ('#7c3b2b', '#9c4632', '#b5683e', '#a35a36')   # deep red-brown to a weathered light red
 ROWS = [  # each row of houses: its front and back (y), where it starts (x), and its houses (width, height, gable front, half-timbered)
-    (-36.0, -29.5, -24.0, [(5.0, 7.5, True, True), (5.0, 8.5, False, False)]),
+    (-36.0, -29.5, -24.0, [(5.0, 7.5, True, True), (5.0, 6.5, False, False)]),
     (-36.0, -29.5, -1.0, [(5.5, 6.5, False, True), (4.5, 7.0, True, False), (5.0, 6.5, False, False)]),
-    (-22.0, -14.0, -37.0, [(6.0, 8.5, False, False), (5.0, 7.5, True, True), (6.0, 9.0, False, True), (5.0, 7.0, True, False)]),
+    (-22.0, -14.0, -37.0, [(6.0, 8.5, False, False), (5.0, 7.5, True, True), (6.0, 9.0, False, True)]),
     (-6.0, 2.0, -43.0, [(6.0, 9.0, True, False), (7.0, 8.5, False, True), (5.0, 9.5, True, True), (8.0, 8.5, False, False)]),
     (10.0, 17.0, -40.0, [(6.0, 9.5, False, True), (5.5, 10.0, True, False), (6.0, 9.0, True, True), (5.5, 9.5, False, False)]),
     (25.0, 32.0, -29.0, [(6.0, 9.5, True, True), (5.0, 9.0, False, False), (7.0, 10.0, False, True), (5.0, 9.0, True, False)]),
@@ -90,8 +90,12 @@ class Town:
 
 land = Land(base=base)
 land.add(Town(land))
-RIVER = meander_river(land, [(RIVER_X * S, 62.0 * S), ((RIVER_X + 1.5) * S, 15.0 * S), ((RIVER_X - 1.0) * S, -20.0 * S), (RIVER_X * S, -62.0 * S)],
+RIVER = meander_river(land, [(x * S, y * S) for x, y in RIVER_LINE],
                       width=0.26, depth=0.03, level=-0.025, wiggle=0.2, seed=19, bar='pebble', reeds=30, riffles=0)
+INSIDE = [(px / S, py / S) for px, py in RIVER.P if math.hypot(px, py) < PLINTH_R]
+MX = min(INSIDE, key=lambda q: abs(q[1] + 23.0))[0] - 8.0           # the mikveh's pavilion on the river's bank, its river end
+MIKVEH = (MX - 7.0, -26.0, MX, -20.0)
+SQUARES.append((9.0, -25.5, MX - 7.0, -14.0))                            # the way to it past the Stone House
 land.build()
 K = Kit(PL)
 
@@ -182,7 +186,7 @@ ROLES = {'syn': rubble('erSyn', '#c2b08e', '#8a7d66', 1.0, 0.5, S, vary='#b3a17f
 for k, c in enumerate(WALLS):
     ROLES[f'wall{k}'] = material(f'erWall{k}', c, 0.85, vary=c, vary_scale=16, bump=0.06, bump_scale=220)
 for k, c in enumerate(ROOFS):
-    ROLES[f'roof{k}'] = cavity(material(f'erRoof{k}', c, 0.7, vary=c, vary_scale=14, bump=0.3, bump_scale=300), 0.02, 0.5)
+    ROLES[f'roof{k}'] = cavity(material(f'erRoof{k}', c, 0.7, vary=scenery._shade(c, 0.88), vary_scale=14, bump=0.3, bump_scale=300), 0.02, 0.5)
 
 # ------------------------------------------------------------------ the Old Synagogue and its annex
 X0, Y0, X1, Y1 = SYN
@@ -430,21 +434,28 @@ def avoid(x, y, r):
 def banks(x, y):
     """The river's banks, keeping clear of the mikveh's front."""
     X, Y = x / S, y / S
-    if 12.0 < X < 33.0 and Y < -20.0:
+    if MX - 9.0 < X < MX + 6.0 and Y < -25.0:
         return -1.0
     hit = RIVER.kd.find((x, y, 0.0))
-    return (RIVER.reach[hit[1]] + 6.0 * S - hit[2]) / (4.0 * S)
+    return (RIVER.reach[hit[1]] + 9.0 * S - hit[2]) / (4.0 * S)
 
 
-wood(land, banks, kind='broadleaf', size=0.05, density=2.0, cap=130, seed=31, edge=0.25, gaps=0.35, colours=('#5f8f3f', '#6e9c48', '#557f38'), avoid=avoid)
+wood(land, banks, kind='broadleaf', size=0.05, density=2.6, cap=170, seed=31, edge=0.25, gaps=0.3, colours=('#5f8f3f', '#6e9c48', '#557f38'), avoid=avoid)
 for k, (x, y, r, cap) in enumerate(((14.0, 5.0, 4.5, 10), (12.5, 14.0, 3.0, 6), (-18.0, 36.5, 3.5, 7), (-37.0, 21.0, 2.8, 5),
                                          (-27.0, -32.0, 2.5, 5), (6.0, -41.0, 2.5, 5))):
     wood(land, (x * S, y * S, r * S), kind='broadleaf', size=0.05, density=2.0, cap=cap, seed=41 + k, edge=0.05, gaps=0.0, avoid=avoid)
+for j, k in enumerate(range(20, len(RIVER.P), 48)):                   # groups of trees along the tops of both banks, side by side in turn
+    f, side = RIVER.F[k], 1 - 2 * (j % 2)
+    d = 0.85 * RIVER.reach[k] + 2.8 * S
+    cx, cy = f[0] + f[2] * d * side, f[1] + f[3] * d * side
+    if math.hypot(cx, cy) < 42.0 * S and banks(cx, cy) > -1.0:
+        wood(land, (cx, cy, 3.2 * S), kind='broadleaf', size=0.05, density=2.2, cap=5, seed=60 + j, edge=0.05, gaps=0.0,
+             colours=('#5f8f3f', '#6e9c48', '#557f38'), avoid=avoid)
 grass_drifts(land, None, size=0.026, density=1.6, cap=620, seed=47, avoid=avoid)
 
 # ------------------------------------------------------------------ people in the square and the streets
 SPOTS = [(-6.0, -18.0), (-2.5, -21.0), (3.0, -15.5), (5.0, -23.0), (-10.5, -13.0), (-22.0, -27.5), (8.0, -27.5), (-15.0, -3.0),
-         (16.2, -29.0), (-30.0, 6.0), (-25.0, 21.0)]
+         (MX - 8.5, -24.0), (-30.0, 6.0), (-25.0, 21.0)]
 K.people([(x, y, gz(x, y)) for x, y in SPOTS], PL.people_scale(1.5), seed=1207)
 K.build(ROLES)
 

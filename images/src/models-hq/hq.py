@@ -1266,7 +1266,11 @@ def even_cut(indices, mats, near=0.2):
     """The materials for a ground_tile's cut side under its outer faces (`indices` into mats): a
     material looking like a commoner one on the edge (two greens of a lawn's paint patches) takes that
     one's, so the side reads as one even cut and not a patchwork of segments (Tiger's Nest, 23 Dec
-    2026); a river, road or beach meeting the edge keeps its own colour down the side."""
+    2026); a river, road or beach meeting the edge keeps its own colour down the side. A material marked
+    `own_cut` (a river's section) always keeps its own and takes no other's."""
+    def own(m):
+        return m is not None and bool(m.get('own_cut', False))
+
     counts = {}
     for i in indices:
         counts[i] = counts.get(i, 0) + 1
@@ -1275,10 +1279,10 @@ def even_cut(indices, mats, near=0.2):
     for n, i in enumerate(order):
         to[i] = i
         a = base_colour(mats[i])
-        if a is None:
+        if a is None or own(mats[i]):
             continue
         for j in order[:n]:
-            b = base_colour(mats[j]) if to[j] == j else None
+            b = base_colour(mats[j]) if to[j] == j and not own(mats[j]) else None
             if b is not None and math.dist(a, b) < near:
                 to[i] = j
                 break

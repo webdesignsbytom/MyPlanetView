@@ -246,6 +246,29 @@ test.describe('The home page', () => {
           expect(ends.words).toBeLessThan(ends.ticket - 16);
         }
       });
+
+      // 24 Dec 2026, the user's wish: "a big smart stamp like this on the left of the founders
+      // member info component": the passport office's stamp, inside the banner on its left, clear
+      // of its words; on a phone the words fill the banner, so none
+      test('the founders’ banner has the passport office’s stamp on its left, clear of its words', async ({ page }) => {
+        await openHome(page);
+        const banner = page.locator('[data-home-plans] [data-founding-offer]');
+        await banner.scrollIntoViewIfNeeded();
+        const stamp = banner.locator('[data-founding-stamp] [data-passport-office-stamp]');
+        if (page.viewportSize().width < 768) {
+          await expect(stamp).toBeHidden();
+          return;
+        }
+        await expect(stamp).toBeVisible();
+        const box = await banner.boundingBox();
+        const mark = await stamp.boundingBox();
+        const words = await banner.locator('p').boundingBox();
+        expect(mark.width).toBeGreaterThanOrEqual(120);
+        expect(mark.x).toBeGreaterThan(box.x);
+        expect(mark.x + mark.width).toBeLessThan(words.x);
+        expect(mark.y).toBeGreaterThanOrEqual(box.y);
+        expect(mark.y + mark.height).toBeLessThanOrEqual(box.y + box.height);
+      });
     });
 
     test('opens one question at a time', async ({ page }) => {

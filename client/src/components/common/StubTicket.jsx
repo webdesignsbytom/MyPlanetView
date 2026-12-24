@@ -36,7 +36,7 @@ function StubTicket({ as = 'li', icon: Icon = null, number, mark = null, classNa
         <span className='grid size-14 -rotate-12 place-items-center rounded-full border-4 border-double border-atlas-gold text-2xl text-atlas-gold'>
           {Icon ? <Icon /> : null}
         </span>
-        <span className='whitespace-nowrap text-2xs font-bold uppercase tracking-xl text-atlas-gold'>No.{String(number).padStart(2, '0')}</span>
+        <span className='whitespace-nowrap text-2xs font-bold uppercase tracking-xl text-atlas-gold'>No. {String(number).padStart(2, '0')}</span>
         {mark ? (
           <span data-stub-mark='' className='grid sm:hidden'>
             {mark}

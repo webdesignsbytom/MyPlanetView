@@ -27,7 +27,8 @@ test.describe("The founding members' price", () => {
     await page.goto('/pricing');
     const business = page.getByRole('article', { name: 'Business' });
     const first = page.getByRole('article', { name: 'First Class' });
-    await expect(page.locator('[data-founding-offer]')).toHaveText(
+    // Its words (the stamp on its left has its own lettering)
+    await expect(page.locator('[data-founding-offer] p')).toHaveText(
       'Founding members’ price 1 of 250 places left. For the first 250 members. Keep it for as long as you keep paying.',
     );
     // The places left on a line of their own, under the name (the user's wish)

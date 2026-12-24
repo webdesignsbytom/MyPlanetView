@@ -30,7 +30,9 @@ SQUARE = (-23.5, -8.0)                        # the small square one
 MERID = (10.5, 17.5, -16.0, -10.5)            # the meridian-circle hall
 PATHS = [[(0.0, -5.6), (0.0, -11.5)], [(0.0, -11.5), (-11.2, -13.6)], [(-14.0, -11.6), (-23.5, -11.4)], [(0.0, -11.5), (6.0, -17.2), (11.6, -17.2)]]
 APPROACH = ((0.0, -11.5), (-1.5, -27.0))
-PINES = [(-17.0, 21.0, 6.0), (15.0, 20.0, 6.0), (-26.0, 3.0, 3.6), (26.0, 8.0, 3.6)]
+BACK_WOOD = [(-17.0, 21.0, 6.0), (15.0, 20.0, 6.0)]                # tall pines and birch behind, over the wings
+SIDE_WOOD = [(-26.5, 5.0, 4.0), (26.5, 5.0, 4.0), (25.5, -6.5, 3.0)]  # beside the end towers, clear of them
+FRONT_WOOD = [(-19.5, -18.0, 2.5), (21.0, -17.0, 2.5)]              # low birch at the front corners, clear of the pavilions' view
 
 
 def to_tile(u, v):
@@ -265,13 +267,19 @@ place(pavilions, 0.0)
 
 
 # ------------------------------------------------------------------ birch and pine round the clearing in groups, the lawn, the visitors
-def groves(x, y):
-    u, v = to_local(x, y)
-    return max(1.0 - math.hypot(u - cu, v - cv) / r for cu, cv, r in PINES) + 0.25 * mnoise.noise(Vector((x * 2.4, y * 2.4, 6.6)))
+def groves(groups):
+    def mask(x, y):
+        u, v = to_local(x, y)
+        return max(1.0 - math.hypot(u - cu, v - cv) / r for cu, cv, r in groups) + 0.25 * mnoise.noise(Vector((x * 2.4, y * 2.4, 6.6)))
+    return mask
 
 
-wood(land, groves, kind='conifer', size=0.07, density=1.6, cap=120, seed=55, colours=('#38593a', '#2f4f33', '#41633f'), gaps=0.05, edge=0.0)
-wood(land, groves, kind='broadleaf', size=0.06, density=2.2, cap=140, seed=57, colours=('#7da650', '#8cb35a', '#6f9a48'), gaps=0.05, edge=0.0)
+PINE = ('#38593a', '#2f4f33', '#41633f')
+BIRCH = ('#7da650', '#8cb35a', '#6f9a48')
+wood(land, groves(BACK_WOOD), kind='conifer', size=0.13, density=1.4, cap=60, seed=55, colours=PINE, gaps=0.05, edge=0.0)
+wood(land, groves(SIDE_WOOD), kind='conifer', size=0.1, density=1.4, cap=50, seed=56, colours=PINE, gaps=0.05, edge=0.0)
+wood(land, groves(BACK_WOOD + SIDE_WOOD), kind='broadleaf', size=0.07, density=1.8, cap=120, seed=57, colours=BIRCH, gaps=0.05, edge=0.0)
+wood(land, groves(FRONT_WOOD), kind='broadleaf', size=0.05, density=2.6, cap=50, seed=58, colours=BIRCH, gaps=0.05, edge=0.0)
 grass_drifts(land, None, size=0.016, density=2.2, cap=900, seed=29, colours=('#62833d', '#71904a', '#5a7a38'))
 
 KP = Kit(PK)

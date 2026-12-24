@@ -239,6 +239,7 @@ const OVERRIDES = Object.freeze({
   'seowon-academies-dosan-seowon': 'temple',
   'berlin-modernist-estates-hufeisensiedlung': 'modern',
   'stari-grad-plain': 'countryside',
+  'takalik-abaj': 'ancient-ruins',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

@@ -77,12 +77,14 @@ describe('HomeHero', () => {
     expect(stamps).toEqual(['wish', 'name', 'tokyo', 'chiang-mai', 'picture', 'stories', 'cusco', 'hakone', 'kyoto']);
     const text = container.querySelector('[data-home-collage]').textContent;
     for (const city of ['TOKYO', 'KYOTO', 'CUSCO', 'CHIANG MAI', 'HAKONE']) expect(text).toContain(city);
-    // 24 Dec 2026, the user's wishes: Hakone's in a green that shows on the navy, Chiang Mai's
-    // yellow, the site's name's postmark green
+    // 24 Dec 2026, the user's wishes: Hakone's green, Chiang Mai's yellow, the site's name's
+    // postmark green; the greens the site's one green, as every other green stamp's (the user: "we
+    // have been using the same colour throughout")
     const stamp = (id) => container.querySelector(`[data-home-stamp="${id}"]`);
-    expect(stamp('hakone').querySelector('[class*="fill-poster-sage"]')).not.toBeNull();
+    expect(stamp('hakone').querySelector('[class*="fill-poster-green"]')).not.toBeNull();
     expect(stamp('chiang-mai').querySelector('[class*="fill-poster-gold-bright"]')).not.toBeNull();
-    expect(stamp('name').getAttribute('class')).toContain('text-poster-sage');
+    expect(stamp('name').getAttribute('class').split(' ')).toContain('postmark-green');
+    expect(container.querySelector('[data-home-collage] [class*="sage"]')).toBeNull();
     // Each stamp's words on an arc of its own: no two share an id
     const ids = [...container.querySelectorAll('[data-home-collage] [id]')].map((node) => node.id);
     expect(new Set(ids).size).toBe(ids.length);
