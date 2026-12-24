@@ -19,9 +19,13 @@ const COVER_MODELS = 3;
  * and on the right the little models of the first sights seen (`seen`, in the page's order;
  * `landmarkById` the landmarks reply by id) stuck on as stickers, with the first one's country's
  * stamp and postmark. The art is decorative. `titleAs` the heading it is ("h1"; the scrapbook lab's
- * "h3", under its own h1).
+ * "h3", under its own h1). `design` the book's (utils/scrapbook/scrapbookDesigns.js; 24 Dec 2026,
+ * the user's wish: "4 cover designs and 4 page designs"): the rose collage's vintage card and
+ * roses, the kraft journal's brown board, the black album's, or the ivory keepsake's linen with a
+ * navy spine; the controls on it (the map picker) take its look too (styles/scrapbook.css
+ * [data-scrap-design]).
  */
-function ScrapbookCover({ headingId, subtitle, seen = [], landmarkById, children, titleAs = 'h1' }) {
+function ScrapbookCover({ headingId, subtitle, seen = [], landmarkById, children, titleAs = 'h1', design = 'collage' }) {
   const models = [];
   for (const sight of seen) {
     const model = modelForLandmark(landmarkById?.get(sight.landmarkId) || null);
@@ -31,16 +35,14 @@ function ScrapbookCover({ headingId, subtitle, seen = [], landmarkById, children
   const first = seen[0] || null;
 
   return (
-    <header className='scrap-cover poster-look' data-scrapbook-cover=''>
+    <header className='scrap-cover poster-look' data-scrapbook-cover='' data-design={design} data-scrap-design={design}>
       <span className='scrap-cover-spine' aria-hidden='true'>
         <span>My Planet View</span>
       </span>
       <div className='scrap-cover-face'>
         <span className='scrap-collage' aria-hidden='true'>
           <span className='scrap-collage-script'>{seen.length ? seen.map((sight) => sight.name).join(' · ') : 'Travel memories'}</span>
-          <Doodle name='rose' className='scrap-collage-rose scrap-cover-rose-top' />
-          <Doodle name='rose' className='scrap-collage-rose scrap-cover-rose-bottom' />
-          <Doodle name='compass' className='scrap-cover-compass' pen={1.4} />
+          <CoverArt design={design} />
         </span>
 
         <div className='scrap-cover-words'>
@@ -81,6 +83,42 @@ function ScrapbookCover({ headingId, subtitle, seen = [], landmarkById, children
         </div>
       </div>
     </header>
+  );
+}
+
+// Each book's drawings on its cover: roses and a compass, a plane and the sun, stars and a
+// butterfly, a compass and a camera
+function CoverArt({ design }) {
+  if (design === 'journal') {
+    return (
+      <>
+        <Doodle name='plane' className='scrap-cover-doodle scrap-cover-doodle-top' pen={1.6} />
+        <Doodle name='sun' className='scrap-cover-doodle scrap-cover-doodle-bottom' pen={1.6} />
+      </>
+    );
+  }
+  if (design === 'night') {
+    return (
+      <>
+        <Doodle name='sparkles' className='scrap-cover-doodle scrap-cover-doodle-top' pen={1.6} />
+        <Doodle name='butterfly' className='scrap-cover-doodle scrap-cover-doodle-bottom' pen={1.4} />
+      </>
+    );
+  }
+  if (design === 'keepsake') {
+    return (
+      <>
+        <Doodle name='compass' className='scrap-cover-compass' pen={1.2} />
+        <Doodle name='camera' className='scrap-cover-doodle scrap-cover-doodle-bottom' pen={1.4} />
+      </>
+    );
+  }
+  return (
+    <>
+      <Doodle name='rose' className='scrap-collage-rose scrap-cover-rose-top' />
+      <Doodle name='rose' className='scrap-collage-rose scrap-cover-rose-bottom' />
+      <Doodle name='compass' className='scrap-cover-compass' pen={1.4} />
+    </>
   );
 }
 

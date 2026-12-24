@@ -154,7 +154,8 @@ def ranges():
             du, dv = u1 - u0, v1 - v0
             Lg = math.hypot(du, dv)
             a0, acc = acc, acc + Lg
-            t = np.clip(((Uc - u0) * du + (Vc - v0) * dv) / (Lg * Lg), 0.0, 1.0)
+            al = ((Uc - u0) * du + (Vc - v0) * dv) / Lg                          # along the line, running on past its ends
+            t = np.clip(al / Lg, 0.0, 1.0)
             d = np.hypot(Uc - u0 - t * du, Vc - v0 - t * dv)
             crest0 = h0 + (h1 - h0) * t
             m = 1.06 * crest0 + 0.06 - 0.4 * slope * d > best - 0.01            # only where this face may stand highest
@@ -162,14 +163,15 @@ def ranges():
                 continue
             t, d, crest = t[m], d[m], crest0[m]
             a = a0 + t * Lg
+            an = a0 + al[m]                                                     # the ribs' run, never rings round a line's end
             sd = 100 * ri + 10 * si
             crest = crest + 0.055 * crest * ((1.0 - np.minimum(1.0, 1.4 * np.abs(perlin(a * 9.0, np.full(a.shape, 0.37 + ri), sd + 1)))) ** 2 - 0.42) \
                 * ss(0.2, 0.45, crest)                                          # towers and notches along the crest
             w = 0.010 + 0.016 * ss(-0.2, 0.3, perlin(a * 5.0, np.full(a.shape, 1.7 + ri), sd + 2))
             p = np.where(d > w, d, d * d / (2 * w) + w / 2)                       # the crest rounded a little under its snow
-            rib = (0.30 * perlin(a * 13.0 + 2.0 * d, d * 5.0, sd + 3) * (0.6 + 0.8 * ss(-0.3, 0.3, perlin(a * 3.0, d * 3.0, sd + 4)))
-                   + 0.10 * perlin(a * 36.0, d * 10.0, sd + 5))                 # buttresses down the faces, branching and fading
-            g = np.maximum(0.0, 1.0 - 4.0 * np.abs(perlin(a * 8.5, d * 1.6, sd + 6))) ** 2 * ss(0.03, 0.12, d)
+            rib = (0.30 * perlin(an * 13.0 + 2.0 * d, d * 5.0, sd + 3) * (0.6 + 0.8 * ss(-0.3, 0.3, perlin(an * 3.0, d * 3.0, sd + 4)))
+                   + 0.10 * perlin(an * 36.0, d * 10.0, sd + 5))                 # buttresses down the faces, branching and fading
+            g = np.maximum(0.0, 1.0 - 4.0 * np.abs(perlin(an * 8.5, d * 1.6, sd + 6))) ** 2 * ss(0.03, 0.12, d)
             z = crest - slope * p * (1.6 - 0.95 * ss(0.0, 0.3, p)) * (1.0 - rib) - 0.10 * crest * g   # steep high, a long foot
             sub = best[m]
             up = z > sub
