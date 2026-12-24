@@ -170,7 +170,7 @@ def foam_run(Y0, Y1, back, front, thick):
         Y = Y0 + (Y1 - Y0) * i / n
         X = shore(Y)
         wob = 0.12 * noise.noise(Vector((Y * 1.7, 3.1, 0.0)))
-        taper = math.sin(math.pi * i / n) ** 0.5
+        taper = max(0.0, math.sin(math.pi * i / n)) ** 0.5
         wd = max(0.12, (back + front) * taper + wob * taper)
         b = X + front
         a = b - wd
@@ -196,7 +196,7 @@ while Y < 8.0:                 # a broken line of surf farther out
         for i in range(n + 1):
             t = Y + run * i / n
             X = shore(t) - 1.5 + 0.15 * math.sin(t * 2.1)
-            w = 0.18 * math.sin(math.pi * i / n) ** 0.5 + 0.02
+            w = 0.18 * max(0.0, math.sin(math.pi * i / n)) ** 0.5 + 0.02
             rs.append([W @ Vector(p) for p in ((X - w, t, SEA_Z + 0.005), (X, t, SEA_Z + 0.045), (X + w, t, SEA_Z + 0.005))])
         rings_into(foam, rs)
     Y = Y1 + rng.uniform(0.4, 1.2)

@@ -57,6 +57,15 @@ CIRCLES = [(B[0], B[1], 7.2)]
 BUILT = RECTS + [(PX0, PY0, PX1, PY1), (AX0, AY0, AX1, AY1)]      # the houses join it as they are built
 HILL_PATH = [(22.0, 27.0), (31.0, 22.0), (44.0, 20.5), (55.0, 25.0), (56.0, 33.5), (48.0, 37.5)]
 RIVER_PLAN = [(-112.0, 40.0), (-84.0, 48.0), (-60.0, 53.0), (-42.0, 58.0), (-30.0, 66.0), (-24.0, 82.0), (-20.0, 110.0)]   # the Neris
+FRONT = -54.0                                      # the old town's houses' fronts on the square
+hr = random.Random(2207)
+ROW = []                                           # each run of houses: its ends, its back on the lane, its colour
+x0, colour = -46.0, 0
+while x0 < 31.0:
+    x1 = min(x0 + hr.uniform(7.5, 10.5), 38.0)
+    colour = (colour + hr.randrange(1, 7)) % 7
+    ROW.append((x0, x1, hr.uniform(0.0, 0.6) - math.sqrt(76.0 ** 2 - max(abs(x0 - T0[0]), abs(x1 - T0[0])) ** 2), colour))
+    x0 = x1
 
 
 def sdbox(xm, ym, x0, y0, x1, y1, r):
@@ -100,13 +109,21 @@ def path_d(xm, ym):
     return min(seg_d(xm, ym, *a, *b) for a, b in zip(HILL_PATH, HILL_PATH[1:]))
 
 
+def lane(xm, ym):
+    """Whether plan (xm, ym) lies behind the old town's houses, in the lane along their backs (or under them)."""
+    return any(seg[0] <= xm <= seg[1] and ym < seg[2] + 0.8 for seg in ROW)
+
+
 def paving(xm, ym, x, y):
-    """What paves plan (xm, ym), tile (x, y): the street's asphalt ('street') between its kerbs, the square's granite
-    ('flags') everywhere south of it, round the palace and the arsenal; None on the hill and the river's bank."""
+    """What paves plan (xm, ym), tile (x, y): the street's asphalt ('street') between its kerbs, the cobbles of the lane
+    behind the houses ('cobbles'), the square's granite ('flags') everywhere else south of the street, round the palace
+    and the arsenal; None on the hill and the river's bank."""
     if hill_m(xm, ym, x, y) > 0.35 + 0.3 * scenery._nz(x * 2.5, y * 2.5, 7.7):
         return None
     if SXW < xm < SX1 and SY0 < ym < SY1:
         return 'street'
+    if lane(xm, ym):
+        return 'cobbles'
     if ym < SY0 + 0.5 or sdbox(xm, ym, AX0, AY0, AX1, AY1, 0.5) < 2.6 + 0.8 * scenery._nz(x * 2.0, y * 2.0, 8.1):
         return 'flags'
     if (xm >= SX1 and ym < SY1 + 3.0 + 1.5 * scenery._nz(x * 1.5, y * 1.5, 3.3)) or (xm <= SXW and ym < SY1 + 1.5 * scenery._nz(x * 1.5, y * 1.5, 4.4)):
@@ -115,11 +132,13 @@ def paving(xm, ym, x, y):
 
 
 class Site:
-    """The square's granite flags, the street's asphalt and the gravel path up the hill; nothing grows there."""
+    """The square's granite flags, the lane's cobbles, the street's asphalt and the gravel path up the hill; nothing
+    grows there."""
     order = 0
 
     def __init__(self, land_):
-        self.mats = {'flags': land_.mat(ashlar('viFlags', '#c9c4b9', '#a59f93', '#bdb7ab', 1.4, 1.4, S)),
+        self.mats = {'flags': land_.mat(ashlar('viFlags', '#b5afa4', '#948e84', '#aca69a', 1.4, 1.4, S)),
+                     'cobbles': land_.mat(ashlar('viCobbles', '#958d81', '#726b62', '#8b8377', 0.9, 0.6, S)),
                      'street': land_.mat(material('viAsphalt', '#5f6163', 0.85, vary='#57595c', vary_scale=1.0 / (3.0 * S), bump=0.15,
                                                   bump_scale=1.0 / (0.2 * S)))}
         self.gravel = land_.mat(material('viGravel', '#c9b98f', 0.95, vary='#bcab80', vary_scale=1.0 / S, bump=0.4, bump_scale=1.0 / (0.08 * S)))
@@ -141,7 +160,7 @@ class Site:
         return not near_built(xm, ym, rr + 2.5) and not paving(xm, ym, x, y) and path_d(xm, ym) > rr + 1.5
 
     def dress(self):
-        """Nothing to lay: the flags, the street and the gravel are their colours."""
+        """Nothing to lay: the flags, the cobbles, the street and the gravel are their colours."""
 
 
 land = Land(base=base, grass=('#5a8939', '#679641'))
@@ -634,16 +653,12 @@ for x in (AX0 + 4.0, AX1 - 4.0):
     K.chimney(x, (AY0 + AY1) / 2, AH + ARISE - 0.8, 2.4, 0.9, role='brick', cap='ptrim')
 
 # ------------------------------------------------------------------ the old town's houses along the square's south side
-hr = random.Random(2207)
-
-
-def town_house(x0, x1, back, storeys, wall, tiles):
-    """A house of the old town, its back on the lane: plinth, string course, cornice, framed windows and its door
-    on steps, its tiled gable roof along the row with a dormer or two and a chimney."""
-    front = back + 10.0
+def town_house(x0, x1, y0, y1, storeys, wall, tiles, low):
+    """A house of the old town, its back (y0) on the lane: plinth, string course, cornice, framed windows on its back
+    above `low` metres and its door on steps, its tiled gable roof along the row with a dormer or two and a chimney."""
     h = 4.2 + 3.3 * (storeys - 1) + 0.8
-    ol = [(x0, back), (x1, back), (x1, front), (x0, front)]
-    K.box(wall, x0, back, x1, front, -0.8, h)
+    ol = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    K.box(wall, x0, y0, x1, y1, -0.8, h)
     K.band('trim', ol, -0.2, 0.6, 0.12)
     K.string_course('trim', ol, 4.0, out=0.15, h=0.25)
     K.cornice('trim', ol, h, out=0.55, h=0.6)
@@ -651,30 +666,37 @@ def town_house(x0, x1, back, storeys, wall, tiles):
     door = hr.randrange(n)
     for j in range(n):
         x = x0 + (x1 - x0) * (j + 0.5) / n
-        if j == door:
-            frame('trim', x, back, 0.0, -1.0, -0.65, 0.6, 0.65, 3.0, 0.3, 0.35)
-            K.opening('door', x, back, 0.6, 1.3, 2.4, 0.0, -1.0, 'rect', 0.2)
-            K.box('steps', x - 0.95, back - 0.6, x + 0.95, back, -0.3, 0.6)
-        else:
-            rwin(x, back, 1.1, 1.2, 1.8, 0.0, -1.0, 'rect', 'trim')
+        if low <= 0.0 and j == door:
+            frame('trim', x, y0, 0.0, -1.0, -0.65, 0.6, 0.65, 3.0, 0.3, 0.35)
+            K.opening('door', x, y0, 0.6, 1.3, 2.4, 0.0, -1.0, 'rect', 0.2)
+            K.box('steps', x - 0.95, y0 - 0.6, x + 0.95, y0, -0.3, 0.6)
+        elif low <= 0.0:
+            rwin(x, y0, 1.1, 1.2, 1.8, 0.0, -1.0, 'rect', 'trim')
         for f in range(1, storeys):
-            rwin(x, back, 5.0 + 3.3 * (f - 1), 1.1, 1.7, 0.0, -1.0, 'rect', 'trim')
-    rise = hr.uniform(3.8, 4.6)
-    gable_roof(wall, tiles, x0, back, x1, front, h, rise, True, 6, 0.45, 0.25)
+            if 5.0 + 3.3 * (f - 1) > low:
+                rwin(x, y0, 5.0 + 3.3 * (f - 1), 1.1, 1.7, 0.0, -1.0, 'rect', 'trim')
+    rise = (y1 - y0) * hr.uniform(0.38, 0.46)
+    gable_roof(wall, tiles, x0, y0, x1, y1, h, rise, True, 6, 0.45, 0.25)
     for j in range(n):
         if n == 2 or j % 2:
-            dormer(x0 + (x1 - x0) * (j + 0.5) / n, back + 2.6, h + rise * 1.5 / 5.0 + 0.3, 1.4, 1.3, 0.0, -1.0, wall, 'trim', tiles, rise / 5.0)
-    K.chimney(x0 + (x1 - x0) * hr.uniform(0.25, 0.75), back + 4.0, h + rise * 0.8 - 0.3, 1.8 + rise * 0.2, 0.8, role='brick', cap='trim')
-    BUILT.append((x0, back, x1, front))
+            dormer(x0 + (x1 - x0) * (j + 0.5) / n, y0 + 2.6, h + rise * 1.5 / ((y1 - y0) / 2) + 0.3, 1.4, 1.3, 0.0, -1.0, wall, 'trim', tiles,
+                   rise / ((y1 - y0) / 2))
+    K.chimney(x0 + (x1 - x0) * hr.uniform(0.25, 0.75), y0 + (y1 - y0) * 0.4, h + rise * 0.8 - 0.3, 1.8 + rise * 0.2, 0.8, role='brick', cap='trim')
+    BUILT.append((x0, y0, x1, y1))
+    return h
 
 
-x0, colour = -46.0, 0
-while x0 < 31.0:
-    x1 = min(x0 + hr.uniform(7.5, 10.5), 38.0)
-    far = max(abs(x0 - T0[0]), abs(x1 - T0[0]))
-    colour = (colour + hr.randrange(1, len(HOUSE_COLOURS))) % len(HOUSE_COLOURS)
-    town_house(x0, x1, hr.uniform(0.0, 0.8) - min(67.0, math.sqrt(76.0 ** 2 - far ** 2)), hr.choice((2, 3, 3)), f'house{colour}', f'tiles{len(BUILT) % 2}')
-    x0 = x1
+for k, (x0, x1, back, colour) in enumerate(ROW):    # one house deep at the row's ends, two (back to back) in its middle
+    if FRONT - back > 15.0:
+        mid = back + round((FRONT - back) / 2.0, 1)
+        eaves = town_house(x0, x1, back, mid, hr.choice((2, 3)), f'house{colour}', f'tiles{k % 2}', 0.0)
+        town_house(x0, x1, mid, FRONT, hr.choice((3, 4)), f'house{(colour + 3) % 7}', f'tiles{(k + 1) % 2}', eaves + 1.0)
+    else:
+        town_house(x0, x1, back, FRONT, hr.choice((2, 3, 3)), f'house{colour}', f'tiles{k % 2}', 0.0)
+west = ROW[0]                                       # the windows in the west end of the row
+for y in (west[2] + 2.6, FRONT - 2.6):
+    rwin(west[0], y, 1.1, 1.2, 1.8, -1.0, 0.0, 'rect', 'trim')
+    rwin(west[0], y, 5.0, 1.1, 1.7, -1.0, 0.0, 'rect', 'trim')
 
 # ------------------------------------------------------------------ the street's kerbs, lamps and benches on the square
 for y in (SY0, SY1):
@@ -726,7 +748,7 @@ pr = random.Random(5426)
 SPOTS = []
 while len(SPOTS) < 60:
     x, y = pr.uniform(-86.0, 72.0), pr.uniform(-82.0, 23.0)
-    if PL.r(x, y) < PL.reach - 12.0 and not near_built(x, y, 1.5) and math.hypot(x - B[0], y - B[1]) > 8.5 and paving(x, y, *PL.xy(x, y)) == 'flags':
+    if PL.r(x, y) < PL.reach - 12.0 and not near_built(x, y, 1.5) and math.hypot(x - B[0], y - B[1]) > 8.5 and paving(x, y, *PL.xy(x, y)) in ('flags', 'cobbles'):
         SPOTS.append((x, y))
 K.people([(x, y, gz(x, y)) for x, y in SPOTS], PL.people_scale(1.5), seed=5426)
 
