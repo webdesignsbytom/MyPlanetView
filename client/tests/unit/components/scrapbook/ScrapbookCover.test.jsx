@@ -59,6 +59,29 @@ describe('ScrapbookCover', () => {
     }
   });
 
+  // The book's cover design (24 Dec 2026, the user's wish: "4 cover designs and 4 page designs")
+  it('is the rose collage, roses and all, unless given another book', () => {
+    render(<ScrapbookCover headingId='h' seen={seen('lm-eiffel')} landmarkById={byId} />);
+    expect(cover().getAttribute('data-design')).toBe('collage');
+    expect(cover().getAttribute('data-scrap-design')).toBe('collage');
+    expect(cover().querySelectorAll('.scrap-collage [data-doodle="rose"]')).toHaveLength(2);
+    expect(cover().querySelector('.scrap-collage [data-doodle="compass"]')).toBeTruthy();
+  });
+
+  it('takes each book’s design and draws its own doodles, the roses only on the collage', () => {
+    const doodles = { collage: ['rose', 'rose', 'compass'], journal: ['plane', 'sun'], night: ['sparkles', 'butterfly'], keepsake: ['compass', 'camera'] };
+    for (const [design, names] of Object.entries(doodles)) {
+      const { unmount } = render(<ScrapbookCover headingId='h' seen={seen('lm-eiffel')} landmarkById={byId} design={design} />);
+      expect(cover().getAttribute('data-design'), design).toBe(design);
+      expect(cover().getAttribute('data-scrap-design'), design).toBe(design);
+      expect([...cover().querySelectorAll('.scrap-collage [data-doodle]')].map((d) => d.getAttribute('data-doodle')), design).toEqual(names);
+      // The same h1 and its art kept from screen readers whatever the book
+      expect(cover().querySelector('h1').textContent, design).toBe('Scrapbook');
+      expect(cover().querySelector('.scrap-collage').getAttribute('aria-hidden'), design).toBe('true');
+      unmount();
+    }
+  });
+
   it('is a plain cover before anything is seen, or before the landmarks arrive', () => {
     render(<ScrapbookCover headingId='h' seen={[]} landmarkById={new Map()} />);
     expect(cover().querySelector('[data-cover-model]')).toBeNull();

@@ -18,8 +18,12 @@
 
 /* ── The scrapbook's paper, inks, tapes and stickers ─────────────────────────────────────── */
 
+/* Also wherever a book's look reaches ([data-scrap-design]: the controls round it, at the end of
+   this file); only the book itself is set to the light scheme below, as the site's tokens follow
+   the scheme (light-dark()) and what's round the controls stays the page's */
 .scrap-book,
-.scrap-cover {
+.scrap-cover,
+[data-scrap-design] {
   --hand: 'Caveat', var(--font-signature);
   --typed: 'Special Elite', 'Courier New', Courier, monospace;
   --kraft: #c7a378;
@@ -49,6 +53,31 @@
   --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .32 -.1'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
   --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .32 -.1'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
   --fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .22' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 0 0 0 0 .32 -.13'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+/* The same paper and inks wherever a book's look reaches ([data-scrap-design], the controls round
+   it: the end of this file), but only the book itself is set to the light scheme, as the site's
+   tokens follow the scheme (light-dark()) and what's round the controls stays the page's */
+[data-scrap-design] {
+  --hand: 'Caveat', var(--font-signature);
+  --typed: 'Special Elite', 'Courier New', Courier, monospace;
+  --kraft: #c7a378;
+  --chalk: #27292c;
+  --ivory: #f8f4ea;
+  --vintage: #f3e5d6;
+  --note: #fffdf7;
+  --ticket: #f4ead3;
+  --manila: #e6cd98;
+  --corner: #1f1c1a;
+  --sea: #cfe3ea;
+  --rose: #eba7b3;
+  --rose-deep: #a94a63;
+  --washi-blush: #f4b9c4;
+  --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .32 -.1'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .32 -.1'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+  --fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .22' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 0 0 0 0 .32 -.13'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+.scrap-book,
+.scrap-cover {
   color-scheme: light;
 }
 
