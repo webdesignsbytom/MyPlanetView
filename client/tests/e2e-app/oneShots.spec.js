@@ -806,7 +806,8 @@ test.describe('with the celebration on', () => {
 
       // Developed, and the stamp down
       await stopCelebrationAt(page, 2700);
-      expect(await filter()).toBe('none');
+      // No filter left (the browser may give it as each part at its plain value)
+      expect(await filter()).toMatch(/^(none|brightness\(1\) saturate\(1\) contrast\(1\))$/);
       expect(await opacityOf(stamp)).toBe(1);
     });
   });

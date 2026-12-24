@@ -526,24 +526,25 @@ test.describe('with motion', () => {
     const stamp = party.locator('[data-celebration-stamp]');
     const confetti = page.locator('[data-celebration-confetti] > *');
     await expect(models).toHaveCount(3);
+    // How many papers are on the screen (each waits above its top till it falls)
+    const onScreen = () => confetti.evaluateAll((pieces) => pieces.filter((piece) => piece.getBoundingClientRect().bottom > 0).length);
 
     // In flight: the plane, the country plain, no landmarks, no confetti, no stamp
     await stopAt(page, 800);
     expect(await opacity(plane)).toBe(1);
     await expect(colour).toHaveCSS('clip-path', 'circle(0% at 50% 50%)');
     expect(await opacity(models.first())).toBe(0);
-    expect(await opacity(confetti.first())).toBe(0);
+    expect(await onScreen()).toBe(0);
     expect(await opacity(stamp)).toBe(0);
 
     // Landed: the plane gone, the country in its colour, the confetti falling, the first
     // landmark up and the last on its way, the stamp still to come
-    await stopAt(page, 2250);
+    await stopAt(page, 2480);
     expect(await opacity(plane)).toBe(0);
     await expect(colour).toHaveCSS('clip-path', 'circle(75% at 50% 50%)');
     expect(await opacity(models.first())).toBe(1);
     expect(await opacity(models.last())).toBeLessThan(1);
-    const falling = await confetti.evaluateAll((pieces) => pieces.filter((piece) => getComputedStyle(piece).opacity === '1').length);
-    expect(falling).toBeGreaterThan(10);
+    expect(await onScreen()).toBeGreaterThan(10);
     expect(await opacity(stamp)).toBe(0);
 
     // The stamp down, every landmark up

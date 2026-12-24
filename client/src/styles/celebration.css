@@ -91,9 +91,10 @@
     animation: celebration-develop 1.3s ease-out 0.85s both;
   }
 
-  /* A bucket list tick: the tick drawn over its picture, then going as the rings go out */
+  /* A bucket list tick: the tick drawn over its picture, held a moment as the rings go out,
+     then going as the stamp comes down */
   .celebration-tick {
-    animation: celebration-tick 1.25s ease-out 0.8s both;
+    animation: celebration-tick 1.6s ease-out 0.8s both;
   }
   .celebration-tick-draw {
     animation: celebration-draw 0.5s cubic-bezier(0.5, 0, 0.3, 1) 0.85s both;
@@ -303,7 +304,7 @@
 
 @keyframes celebration-tick {
   0%,
-  45% {
+  55% {
     opacity: 1;
     transform: none;
   }
