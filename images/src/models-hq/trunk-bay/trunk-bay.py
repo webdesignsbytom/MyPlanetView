@@ -141,21 +141,21 @@ def ridges(lines, rounding, rough, seed):
 def coast_v(u):
     """Where the waterline runs, as v for each u: the crescent of the beach, turning back past the headlands."""
     au = np.abs(u)
-    return np.where(au < 1.0, 0.08 - 0.30 * au * au, -0.22 + 1.1 * (au - 1.0))
+    return np.where(au < 1.0, -0.30 - 0.30 * au * au, -0.60 + 1.1 * (au - 1.0))
 
 
 DL = (V - coast_v(U)) / np.sqrt(1.0 + (0.6 * np.minimum(np.abs(U), 1.0)) ** 2) + 0.006 * perlin(U * 30.0, V * 30.0, 11)   # how far inland
 BEACH = np.where(DL > 0.0, 0.021 * (1.0 - np.exp(-DL / 0.05)), -0.02) + 0.0025 * fbm(U * 9.0, V * 9.0, 2, 12) * ss(0.03, 0.08, DL)
-HILLS = ridges([([(-0.95, 0.52, 0.30), (-0.55, 0.80, 0.44), (-0.05, 0.92, 0.40), (0.45, 0.84, 0.47), (0.95, 0.46, 0.32)], 1.0),
-                ([(-0.55, 0.80, 0.44), (-0.45, 0.52, 0.24)], 1.0), ([(0.45, 0.84, 0.47), (0.30, 0.55, 0.22)], 1.0),
-                ([(-0.05, 0.92, 0.40), (0.05, 0.62, 0.20)], 1.0)], 0.09, 0.12, 300)
+HILLS = ridges([([(-0.98, 0.40, 0.30), (-0.58, 0.72, 0.44), (-0.05, 0.86, 0.40), (0.45, 0.76, 0.47), (0.98, 0.36, 0.32)], 1.0),
+                ([(-0.58, 0.72, 0.44), (-0.45, 0.30, 0.22)], 1.0), ([(0.45, 0.76, 0.47), (0.30, 0.32, 0.22)], 1.0),
+                ([(-0.05, 0.86, 0.40), (0.05, 0.42, 0.20)], 1.0)], 0.09, 0.12, 300)
 HILLS = np.maximum(0.0, HILLS) * ss(0.2, 0.42, DL) * (1.0 - ss(1.12, 1.40, R))
-HEADS = ridges([([(-0.92, 0.45, 0.30), (-1.06, 0.02, 0.19), (-1.00, -0.34, 0.075)], 1.35),
-                ([(0.92, 0.42, 0.30), (1.07, -0.02, 0.18), (0.98, -0.33, 0.07)], 1.35)], 0.03, 0.18, 400)
-HEADS = HEADS * (1.0 - ss(1.12, 1.40, R)) + 0.012 * (ridged(U * 14.0, V * 14.0, 4, 410) - 0.4) * ss(0.0, 0.03, HEADS)
-CAY_AT = (-0.40, -0.74)
-CAY = ridges([([(-0.50, -0.71, 0.07), (-0.41, -0.75, 0.098), (-0.30, -0.72, 0.065), (-0.25, -0.67, 0.03)], 1.6),
-              ([(-0.41, -0.75, 0.098), (-0.43, -0.82, 0.05)], 1.8)], 0.02, 0.2, 500)
+HEADS = ridges([([(-0.96, 0.32, 0.30), (-1.07, -0.18, 0.19), (-0.98, -0.62, 0.07)], 1.35),
+                ([(0.96, 0.30, 0.30), (1.08, -0.20, 0.18), (0.97, -0.60, 0.065)], 1.35)], 0.03, 0.18, 400)
+HEADS = HEADS * (1.0 - ss(1.2, 1.42, R)) + 0.012 * (ridged(U * 14.0, V * 14.0, 4, 410) - 0.4) * ss(0.0, 0.03, HEADS)
+CAY_AT = (-0.34, -0.95)
+CAY = ridges([([(-0.56, -0.92, 0.07), (-0.44, -0.97, 0.11), (-0.31, -0.95, 0.085), (-0.19, -0.90, 0.05), (-0.12, -0.86, 0.02)], 1.5),
+              ([(-0.44, -0.97, 0.11), (-0.46, -1.06, 0.05)], 1.7), ([(-0.31, -0.95, 0.085), (-0.27, -0.87, 0.04)], 1.7)], 0.02, 0.2, 500)
 CAY = CAY + 0.012 * (ridged(U * 22.0, V * 22.0, 4, 510) - 0.4) * ss(0.0, 0.03, CAY)
 H = np.maximum.reduce([BEACH + HILLS, HEADS, CAY])
 H = np.where(H > 0.0, H, 0.0)
@@ -190,7 +190,7 @@ def field(F, x, y):
 # ------------------------------------------------------------------ what lies where: the fields the ground's paint reads
 LANDW = ss(0.0002, 0.0012, H)                                                      # 0 on the water, 1 on land
 NEAR = blur(LAND.astype(np.float64), 28)                                            # how near the shore, out on the water
-SHALLOW = np.clip(1.6 * NEAR, 0.0, 1.0) * (1.0 - LANDW) + LANDW
+SHALLOW = np.clip(1.4 * blur(LAND.astype(np.float64), 70) + 0.55 * ss(-1.35, -0.55, V), 0.0, 1.0) * (1.0 - LANDW) + LANDW   # a sandy bay, deepening seawards
 NEAR_ROCK = blur(((HEADS > 0.0004) | (CAY > 0.0004)).astype(np.float64), 22)
 REEF = np.clip(ss(0.04, 0.3, NEAR_ROCK) * ss(-0.05, 0.25, fbm(U * 7.0, V * 7.0, 3, 600) + 0.3 * NEAR_ROCK), 0.0, 1.0) * (1.0 - LANDW)
 SAND = ss(-0.05, 0.05, 0.15 + 0.02 * perlin(U * 8.0, V * 8.0, 610) - DL) * (np.abs(U) < 1.06) * (HEADS < 0.012) * (CAY < 0.0004)
@@ -271,10 +271,10 @@ def coast_material():
     land = mix(w_sand, floor, sand)
     land = mix(w_rock, land, rock)
     sh = jitter(attr('shallow'), (noise(5.0), 0.25))
-    water = mix(step(sh, 0.05, 0.55), '#1c7fae', '#2bb5c4')
-    water = mix(step(sh, 0.55, 0.95), water, '#7fdcd0')
+    water = mix(step(sh, 0.05, 0.5), '#1f8fbc', '#31bfc6')
+    water = mix(step(sh, 0.5, 0.95), water, '#86e2d3')
     water = mix(op('MULTIPLY', step(jitter(attr('reef'), (noise(14.0, 5.0), 0.6)), 0.45, 0.6), 0.75), water, '#3b8582')
-    water = mix(op('MULTIPLY', step(noise(4.0), 0.6, 0.75), op('SUBTRACT', 1.0, attr('reef'))), water, '#8fe3d6')
+    water = mix(op('MULTIPLY', op('MULTIPLY', step(noise(3.0), 0.55, 0.75), 0.35), op('SUBTRACT', 1.0, attr('reef'))), water, '#9ce6d9')
     col = mix(w_land, water, land)
     l.new(col, bsdf.inputs['Base Color'])
     # matte over the base's rounded edge and down its side, as a glossy top always is (matte_twin)
@@ -507,14 +507,14 @@ sc._mesh('tbBoulders', BV, BF, [cavity(material('tbBoulder', '#7a6e63', 0.85, va
 
 # ------------------------------------------------------------------ the snorkel trail's buoys curving out round the cay
 BUOYS, BUOYS2 = [], []
-trail = sc._resample(sc._spline([(-0.62, -0.30), (-0.66, -0.55), (-0.58, -0.88), (-0.38, -0.95), (-0.18, -0.86), (-0.14, -0.62), (-0.08, -0.40)], 10), 0.06)[0]
+trail = sc._resample(sc._spline([(-0.66, -0.44), (-0.72, -0.72), (-0.64, -1.06), (-0.40, -1.17), (-0.12, -1.08), (-0.02, -0.84), (0.0, -0.56)], 10), 0.06)[0]
 for k, (u, v) in enumerate(trail):
     x, y = to_xy(u, v)
     if field(H, x, y) <= 0.0 and math.hypot(x, y) < 1.4:
         (BUOYS if k % 2 else BUOYS2).append(((x, y, G + 0.002), 0.0065, 0.8))
 blob_cloud('tbBuoysWhite', material('tbBuoyWhite', '#f3f1ea', 0.4), BUOYS, subdivisions=2)
 blob_cloud('tbBuoysYellow', material('tbBuoyYellow', '#f0b429', 0.4), BUOYS2, subdivisions=2)
-sx, sy = to_xy(-0.64, -0.36)                                            # the trail's marker at its start
+sx, sy = to_xy(-0.68, -0.50)                                            # the trail's marker at its start
 cylinder('tbMarkerFloat', bpy.data.materials['tbBuoyWhite'], 0.011, 0.012, (sx, sy, G - 0.004), segs=20)
 cylinder('tbMarkerPole', material('tbPole', '#6d6a66', 0.5, metallic=0.5), 0.0016, 0.03, (sx, sy, G + 0.008), segs=8)
 blob_cloud('tbMarkerTop', bpy.data.materials['tbBuoyYellow'], [((sx, sy, G + 0.04), 0.0045, 1.0)], subdivisions=2)
@@ -534,7 +534,7 @@ def lying(name, x, y, z, a, shirt, scale, face_down=False):
 PS = PL.people_scale(exaggerate=1.5)
 SNORKEL = material('tbSnorkel', '#f2c232', 0.4)
 MASK = material('tbMask', '#2c3e50', 0.3)
-for k, (u, v) in enumerate(((-0.60, -0.70), (-0.48, -0.93), (-0.22, -0.90), (-0.12, -0.52))):
+for k, (u, v) in enumerate(((-0.66, -0.82), (-0.52, -1.10), (-0.20, -1.12), (-0.06, -0.72))):
     x, y = to_xy(u, v)
     a = rng.uniform(0, 2 * math.pi)
     m = lying(f'tbSnork{k}', x, y, G - 0.0055 * PS, a, rng.choice(('blue', 'green', 'yellow')), PS, face_down=True)
@@ -576,6 +576,79 @@ for k, (u, dl) in enumerate(((-0.42, 0.085), (0.32, 0.09))):          # two beac
     for j in range(8):                                                 # its ribs under the canopy's seams
         a = 2 * math.pi * j / 8
         tube(f'tbRib{k}{j}', bpy.data.materials['tbPole'], [(x, y, z + 0.072), (x + UR * 0.98 * math.cos(a), y + UR * 0.98 * math.sin(a), z + 0.0592)], 0.0007, 1)
+# ------------------------------------------------------------------ a sloop riding at anchor outside the swimming area
+def sloop(u, v, heading, L):
+    """A sailing sloop: a lofted hull with its sheer rising to the bow and a transom stern, a teak deck,
+    the cabin with its windows, the mast with its boom, the mainsail furled on it and the stays."""
+    cx, cy = to_xy(u, v)
+    c, s_ = math.cos(heading), math.sin(heading)
+
+    def P(a, b, z):
+        return (cx + a * c - b * s_, cy + a * s_ + b * c, G + z)
+    B, D = 0.17 * L, 0.11 * L
+    st = 24
+    rings = []
+    for i in range(st + 1):
+        t = i / st                                                        # 0 the transom, 1 the bow
+        a = -L / 2 + L * t
+        b = B * (0.72 + 0.28 * math.sin(math.pi * min(1.0, 0.55 + 0.6 * t))) * (1.0 - t ** 3.2)
+        sheer = 0.030 * L + 0.035 * L * t ** 2.2
+        keel = -D * (0.55 + 0.45 * math.sin(math.pi * min(1.0, t * 1.1))) * (1.0 - 0.6 * t ** 4)
+        sec = [(b, sheer), (0.97 * b, 0.4 * sheer), (0.82 * b, 0.3 * keel), (0.5 * b, 0.8 * keel), (0.0, keel)]
+        rings.append([P(a, side * w, z) for side in (-1, 1) for (w, z) in (sec if side == 1 else reversed(sec))])
+    bm = bmesh.new()
+    vs = [[bm.verts.new(p) for p in ring] for ring in rings]
+    n = len(vs[0])
+    for ra, rb in zip(vs, vs[1:]):
+        for k in range(n - 1):
+            bm.faces.new((ra[k], ra[k + 1], rb[k + 1], rb[k]))
+    bm.faces.new(list(reversed(vs[0])))                                  # the transom
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    finish('tbHull', bm, material('tbHullWhite', '#f1f0ea', 0.35, coat=0.3), smooth_sides=False)
+    deck = [P(-L / 2 + L * i / st, side * B * (0.72 + 0.28 * math.sin(math.pi * min(1.0, 0.55 + 0.6 * i / st))) * (1.0 - (i / st) ** 3.2) * 0.93,
+              0.030 * L + 0.035 * L * (i / st) ** 2.2 - 0.0015) for side in (1,) for i in range(st + 1)]
+    deck += [P(-L / 2 + L * i / st, -B * (0.72 + 0.28 * math.sin(math.pi * min(1.0, 0.55 + 0.6 * i / st))) * (1.0 - (i / st) ** 3.2) * 0.93,
+               0.030 * L + 0.035 * L * (i / st) ** 2.2 - 0.0015) for i in range(st, -1, -1)]
+    bm = bmesh.new()
+    top = [bm.verts.new((x, y, z + 0.0022)) for x, y, z in deck]
+    low = [bm.verts.new((x, y, z - 0.002)) for x, y, z in deck]
+    add_prism(bm, low, top)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    finish('tbDeck', bm, material('tbTeak', '#b58c5c', 0.7, vary='#a27b4e', vary_scale=300), smooth_sides=False)
+    cab = bmesh.new()
+    zc = G + 0.030 * L + 0.035 * L * 0.25 ** 2.2
+    for (a0, a1, w, h) in ((-0.22 * L, 0.12 * L, 0.11 * L, 0.05 * L), (-0.18 * L, 0.08 * L, 0.085 * L, 0.065 * L)):
+        flat_c = P((a0 + a1) / 2, 0.0, 0.0)
+        m = Matrix.Translation((flat_c[0], flat_c[1], zc + h / 2)) @ Matrix.Rotation(heading, 4, 'Z')
+        bmesh.ops.create_cube(cab, size=1.0, matrix=m @ Matrix.Diagonal((a1 - a0, 2 * w, h, 1.0)))
+    finish('tbCabin', cab, material('tbCabinWhite', '#f4f3ee', 0.45), smooth_sides=False)
+    win = bmesh.new()
+    for side in (-1, 1):
+        for k in range(3):
+            a = -0.15 * L + k * 0.07 * L
+            m = Matrix.Translation(P(a, side * 0.0855 * L, 0.0)[:2] + (zc + 0.045 * L,)) @ Matrix.Rotation(heading, 4, 'Z')
+            bmesh.ops.create_cube(win, size=1.0, matrix=m @ Matrix.Diagonal((0.045 * L, 0.004, 0.014 * L, 1.0)))
+    finish('tbCabinWindows', win, material('tbBoatGlass', '#27323d', 0.2), smooth_sides=False)
+    MET = material('tbAlloy', '#c9cdd1', 0.3, metallic=0.8)
+    mx, my, _ = P(0.1 * L, 0.0, 0.0)
+    cylinder('tbMast', MET, 0.0022, 1.05 * L, (mx, my, zc), segs=10, r2=0.0015)
+    bx0, by0, _ = P(0.1 * L, 0.0, 0.0)
+    bx1, by1, _ = P(-0.4 * L, 0.0, 0.0)
+    tube('tbBoom', MET, [(bx0, by0, zc + 0.1 * L), (bx1, by1, zc + 0.11 * L)], 0.0018, 1)
+    tube('tbSailCover', material('tbSailBag', '#2d5f8c', 0.8), [P(0.08 * L, 0.0, 0.0)[:2] + (zc + 0.115 * L,), P(-0.36 * L, 0.0, 0.0)[:2] + (zc + 0.123 * L,)],
+         0.0042, 2)
+    fx, fy, fz = P(0.5 * L, 0.0, 0.065 * L)
+    WIRE = material('tbWire', '#9ea3a8', 0.4, metallic=0.6)
+    tube('tbForestay', WIRE, [(fx, fy, fz), (mx, my, zc + 1.02 * L)], 0.0005, 1)
+    sx_, sy_, sz_ = P(-0.5 * L, 0.0, 0.03 * L)
+    tube('tbBackstay', WIRE, [(sx_, sy_, sz_ + 0.01), (mx, my, zc + 1.02 * L)], 0.0005, 1)
+    rail = [P(-0.48 * L + 0.9 * L * i / 10, side * 0.15 * L * math.sin(math.pi * (0.15 + 0.8 * i / 10)), 0.0) for side in (1, -1) for i in range(11)]
+    for k, (x, y, _) in enumerate(rail):                                # stanchions round the deck
+        cylinder(f'tbStanchion{k}', MET, 0.0006, 0.022, (x, y, G + 0.030 * L + 0.035 * L * ((k % 11) / 11) ** 2.2), segs=6)
+
+
+sloop(0.62, -1.02, math.atan2(*reversed(to_xy(0.4, 1.0))) + 0.5, 0.21)
+
 K.build({})
 print('scene', round(time.time() - T0, 1))
 render('trunk-bay')

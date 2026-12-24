@@ -32,7 +32,7 @@ def nm(prefix):
 
 # ------------------------------------------------------------------ materials
 M['cbMarble'] = cavity(material('cbMarble', '#ece7db', 0.5, vary='#dfd8c8', vary_scale=9, bump=0.15, bump_scale=180, sss=0.03), 0.015, 0.5)
-M['cbRock'] = cavity(material('cbRock', '#cbc4b4', 0.8, vary='#b5ad9c', vary_scale=6, bump=0.45, bump_scale=90), 0.02, 0.55)
+M['cbRock'] = cavity(material('cbRock', '#a9a192', 0.85, vary='#968e7f', vary_scale=6, bump=0.45, bump_scale=90), 0.02, 0.55)
 M['cbGranite'] = cavity(material('cbGranite', '#b9b5ac', 0.7, vary='#a9a59b', vary_scale=40, bump=0.12, bump_scale=300), 0.02, 0.6)
 M['cbWater'] = material('cbWater', '#3d8fb8', 0.06, vary='#4fa2c8', vary_scale=4, bump=0.05, bump_scale=40, coat=0.8)
 M['cbSpray'] = material('cbSpray', '#eef5f8', 0.35, vary='#dcebf2', vary_scale=30, coat=0.3)
@@ -41,7 +41,7 @@ M['cbHedge'] = material('cbHedge', '#3f7a3a', 0.85, vary='#4a8742', vary_scale=3
 M['cbFlowerY'] = material('cbFlowerY', '#ecc53c', 0.7, vary='#f2d660', vary_scale=60, bump=0.4, bump_scale=400)
 M['cbFlowerW'] = material('cbFlowerW', '#f3f1e8', 0.7, vary='#e6e2d4', vary_scale=60, bump=0.4, bump_scale=400)
 M['cbFlowerV'] = material('cbFlowerV', '#8c74c4', 0.7, vary='#a08ad0', vary_scale=60, bump=0.4, bump_scale=400)
-M['cbPave'] = ashlar('cbPave', '#dad3c3', '#bdb5a5', '#d2cab9', 1.2, 1.2, S)
+M['cbPave'] = ashlar('cbPave', '#c2bcb0', '#a39d92', '#b8b2a5', 1.2, 1.2, S)
 M['cbAsphalt'] = material('cbAsphalt', '#5c5f63', 0.85, vary='#55585c', vary_scale=40, bump=0.15, bump_scale=500)
 M['cbLine'] = material('cbLine', '#f1f0ea', 0.6)
 M['cbKerb'] = cavity(material('cbKerb', '#c4c0b7', 0.7, vary='#b5b1a8', vary_scale=60), 0.01, 0.6)
@@ -72,7 +72,7 @@ turf.data.materials[0] = M['cbPave']
 # ------------------------------------------------------------------ the plan (metres; x east, y north, the fountain at the origin)
 R_BASIN, R_WALL, R_LAWN, R_KERB, R_RING = 7.02, 7.8, 8.8, 9.1, 12.8
 WATER = 0.6
-HD = math.radians(-160.0)            # the way the lions stride: towards the near left
+HD = math.radians(-145.0)            # the way the lions stride: towards the near left
 GS = 2.0                             # the sculpture drawn this much larger than life
 ROCK = 2.3                           # the mound's top, where the chariot and the lions stand
 ROADS = [(-1.0, 0.0), (1.0, 0.0)]                  # Calle de Alcala running off west and east
@@ -404,7 +404,7 @@ cylinder('cbWater', M['cbWater'], 7.08 * S, 0.25 * S, PL.p(0, 0, WATER - 0.25), 
 # the jets arching in from the rim, and the foam where they fall
 def jet(name, a):
     c, s_ = math.cos(a), math.sin(a)
-    r0, r1, z0, z1, peak = 6.95, 5.95, 1.02, WATER, 1.6
+    r0, r1, z0, z1, peak = 6.95, 5.05, 1.12, WATER, 1.05
     rings = []
     n = 14
     for i in range(n + 1):
@@ -416,15 +416,15 @@ def jet(name, a):
         tang = Vector((c * dr, s_ * dr, dz)).normalized()
         side = Vector((-s_, c, 0.0))
         up = tang.cross(side).normalized()
-        rad = 0.07 + 0.08 * t
+        rad = 0.05 + 0.07 * t * t
         rings.append([PL.p(r * c, r * s_, z) + (side * math.cos(2 * math.pi * k / 10) + up * math.sin(2 * math.pi * k / 10)) * rad * S for k in range(10)])
     loft(name, M['cbSpray'], rings)
     lathe(name + 'Foam', M['cbSpray'], [(0.42 * S, 0.0), (0.36 * S, 0.08 * S), (0.18 * S, 0.16 * S), (0.0, 0.18 * S)], PL.p(r1 * c, r1 * s_, WATER - 0.04),
           segs=16, smooth=True)
 
 
-for k in range(20):
-    jet(f'cbJet{k}', 2 * math.pi * (k + 0.5) / 20)
+for k in range(16):
+    jet(f'cbJet{k}', 2 * math.pi * (k + 0.5) / 16)
 
 
 # ------------------------------------------------------------------ the island: lawn, flower beds, the granite kerb
@@ -505,8 +505,8 @@ for j, (rr, a, paint) in enumerate(((10.0, 205.0, 'carWhite'), (11.9, 285.0, 'ca
 
 
 # ------------------------------------------------------------------ the Palacio de Cibeles
-# laid out in its own metres on a plan seven tenths the scale, so it stands behind the fountain without outgrowing it
-PLP = Plan(S * 0.7, origin=(0.0, 4.886))
+# laid out in its own metres on a plan two thirds the scale, so it stands behind the fountain without outgrowing it
+PLP = Plan(S * 0.66, origin=(0.0, 3.994))
 SP = PLP.S
 KP = Kit(PLP)
 XC, XW, XP = 6.0, 11.5, 15.0          # the centre's, the wings' and the pavilions' half-widths

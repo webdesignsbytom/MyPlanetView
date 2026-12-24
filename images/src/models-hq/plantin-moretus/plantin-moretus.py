@@ -101,10 +101,10 @@ SETT = setts('pmSett', ('#8f877d', '#9a9186', '#867f77', '#a1978a', '#938a80', '
 FLAG = soften(ashlar('pmFlag', '#9c9b96', '#72716c', '#93928c', 1.3, 0.9, S), 0.3)
 GRAVEL = material('pmGravel', '#cfc2a3', 0.95, vary='#bfb292', vary_scale=60, bump=0.3, bump_scale=600)
 BRICK = cavity(soften(ashlar('pmBrick', '#ab573b', '#d7cbb2', '#9b4b33', 0.7, 0.3, S), 0.35), 0.02, 0.5)
-SAND = cavity(soften(ashlar('pmSand', '#d7c69f', '#b9a981', '#cfbe95', 1.3, 0.55, S), 0.3), 0.02, 0.45)
-TRIM = cavity(material('pmTrim', '#e7ddc5', 0.72, vary='#ddd2b8', vary_scale=14, bump=0.1, bump_scale=200), 0.02, 0.45)
+SAND = cavity(soften(ashlar('pmSand', '#d4c296', '#b6a57c', '#cbb88c', 1.3, 0.55, S), 0.3), 0.02, 0.45)
+TRIM = cavity(material('pmTrim', '#ece4ce', 0.72, vary='#e2d9c1', vary_scale=14, bump=0.1, bump_scale=200), 0.02, 0.45)
 BLUE = cavity(material('pmBlue', '#72767b', 0.7, vary='#696d72', vary_scale=14, bump=0.15, bump_scale=200), 0.02, 0.5)
-SLATE = cavity(material('pmSlate', '#56606c', 0.55, vary='#4c5561', vary_scale=12, bump=0.12, bump_scale=220), 0.02, 0.55)
+SLATE = cavity(material('pmSlate', '#525c69', 0.55, vary='#48515d', vary_scale=12, bump=0.12, bump_scale=220), 0.02, 0.55)
 GLASS = ashlar('pmGlass', '#3c4955', '#23282e', '#46545f', 0.42, 0.42, S, rough=0.28)
 for nd in GLASS.node_tree.nodes:
     if nd.bl_idname == 'ShaderNodeTexBrick':

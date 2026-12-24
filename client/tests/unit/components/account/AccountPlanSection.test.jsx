@@ -25,13 +25,16 @@ vi.mock('@/utils/plans/billing', async (importOriginal) => ({ ...(await importOr
 // The cards it holds have their own tests: stand-ins that hand back their choices
 vi.mock('@/components/account/PlanSummary', () => ({ default: ({ billing }) => <p data-plan-summary>{billing.plan}</p> }));
 vi.mock('@/components/account/PlanChoices', () => ({
-  default: ({ onChoose, onTry, interval, busy }) => (
+  default: ({ onChoose, onTry, onEconomy, interval, busy }) => (
     <>
       <button type='button' data-choose-plan={interval} disabled={busy} onClick={() => onChoose('PREMIUM')}>
         Choose First Class
       </button>
       <button type='button' disabled={busy} onClick={() => onTry('REGULAR')}>
         Try Business free
+      </button>
+      <button type='button' disabled={busy} onClick={onEconomy}>
+        Change to Economy
       </button>
     </>
   ),
@@ -229,6 +232,29 @@ describe('AccountPlanSection', () => {
     open();
     expect(await screen.findByText('Payments aren’t set up yet.')).toBeTruthy();
     expect(screen.queryByText('Manage billing')).toBeNull();
+  });
+
+  // 24 Dec 2026, the user's wish: Economy as a ticket (PlanChoices asks first)
+  it('takes a paying member to Economy: Stripe’s cancel page, or at once with extra maps paid for', async () => {
+    const paying = { ...BASE, plan: 'PREMIUM', source: 'STRIPE', status: 'active', interval: 'YEAR' };
+    getBilling.mockResolvedValue(paying);
+    openBillingPortal.mockResolvedValue({ url: 'https://billing.stripe.test/cancel' });
+    const { unmount } = open();
+    await screen.findByText('Change to Economy');
+    await act(async () => fireEvent.click(screen.getByText('Change to Economy')));
+    expect(openBillingPortal).toHaveBeenCalledWith({ flow: 'cancel' });
+    expect(goToUrl).toHaveBeenCalledWith('https://billing.stripe.test/cancel');
+    expect(changePlan).not.toHaveBeenCalled();
+    unmount();
+
+    // With extra maps, the plan line goes and they carry on, on the interval they're paid on
+    getBilling.mockResolvedValue({ ...paying, extraMapsPaid: 2 });
+    changePlan.mockResolvedValue({ billing: { ...paying, plan: 'FREE', extraMapsPaid: 2 } });
+    open();
+    await screen.findByText('Change to Economy');
+    await act(async () => fireEvent.click(screen.getByText('Change to Economy')));
+    expect(changePlan).toHaveBeenCalledWith({ plan: 'FREE', interval: 'YEAR' });
+    expect(screen.getByText('Done: you’re on Economy, and your extra maps carry on.')).toBeTruthy();
   });
 
   it('back from Checkout: thanks them and reads the plan again after 3 s and 8 s', async () => {

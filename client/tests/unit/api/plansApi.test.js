@@ -28,6 +28,7 @@ const CASES = [
   // The currency kept on the account (docs/API.md "Prices in your currency")
   ['saveCurrency', () => api.saveCurrency('AUD'), 'put', ['/api/billing/currency', { currency: 'AUD' }]],
   ['openBillingPortal', () => api.openBillingPortal(), 'post', ['/api/billing/portal', {}]],
+  ['openBillingPortal on cancelling', () => api.openBillingPortal({ flow: 'cancel' }), 'post', ['/api/billing/portal', { flow: 'cancel' }]],
   // Free trials (docs/API.md "Free trials")
   ['startTrial', () => api.startTrial('PREMIUM'), 'post', ['/api/billing/trials', { plan: 'PREMIUM', interval: 'MONTH', ...SAY }]],
   // Paid yearly once the trial ends
