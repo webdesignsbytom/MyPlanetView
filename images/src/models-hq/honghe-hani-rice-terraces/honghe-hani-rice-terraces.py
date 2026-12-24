@@ -20,7 +20,7 @@ PL = Plan(S)
 K = Kit(PL)
 RIN = PLINTH_R - 0.01           # as ground_tile lays its rings
 R = RIN / S                     # the tile's radius in metres
-RISE, WALL, LIP, BUND_H = 3.4, 1.6, 1.4, 0.4      # a terrace's height, its wall's lean, the lip's width, the bunds' height
+RISE, WALL, LIP, BUND_H = 3.4, 1.0, 1.4, 0.4      # a terrace's height, its wall's lean, the lip's width, the bunds' height
 RISE_V = 2.4                    # the village's platforms
 rng = random.Random(1111)
 
@@ -59,7 +59,7 @@ def raw(x, y):
     spur = (0.11 * np.cos(2 * np.pi * (xn - 0.18) / 0.74) + 0.04 * np.cos(2 * np.pi * (xn + 0.21) / 0.31)
             + 0.03 * np.sin(2 * np.pi * (0.9 * xn + 0.6 * yn) / 0.27))
     t = yn + spur * np.exp(-((yn + 0.1) / 0.8) ** 2)
-    return 84.0 * sstep(-1.08, 0.95, t) + 2.5 * np.sin(7.3 * xn + 1.2) * np.cos(6.1 * yn - 0.4)
+    return 84.0 * sstep(-1.08, 0.95, t) + 2.5 * np.sin(7.3 * xn + 1.2) * np.cos(6.1 * yn - 0.4) * sstep(-0.85, -0.55, yn)    # no bumps on the valley's floor
 
 
 def village_w(x, y):

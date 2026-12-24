@@ -92,8 +92,8 @@ def along(x, y):
 
 # ------------------------------------------------------------------ materials
 MATS = {'bridge': material('gcBridge', '#a9a597', 0.88, vary='#9e9a8c', vary_scale=70, bump=0.5, bump_scale=700),
-        'ringA': material('gcRingA', '#b3ae9f', 0.88, vary='#a8a394', vary_scale=60, bump=0.4, bump_scale=700),
-        'ringB': material('gcRingB', '#9f9a8c', 0.88, vary='#959083', vary_scale=60, bump=0.4, bump_scale=700),
+        'ringA': material('gcRingA', '#9a9586', 0.88, vary='#908b7d', vary_scale=60, bump=0.4, bump_scale=700),
+        'ringB': material('gcRingB', '#8c877a', 0.88, vary='#837e71', vary_scale=60, bump=0.4, bump_scale=700),
         'key': material('gcKey', '#bdb8a9', 0.85),
         'para': material('gcParapet', '#b8b3a5', 0.88, vary='#aca799', vary_scale=60, bump=0.3, bump_scale=600),
         'step': material('gcStep', '#aeaa9c', 0.9, vary='#a29e90', vary_scale=60, bump=0.3, bump_scale=600),
@@ -109,6 +109,8 @@ MATS = {'bridge': material('gcBridge', '#a9a597', 0.88, vary='#9e9a8c', vary_sca
         'lattice': material('gcLattice', '#2f2a26', 0.9),
         'door': material('gcDoor', '#4a3222', 0.8),
         'hull': material('gcHull', '#3b3f42', 0.7),
+        'cabin': material('gcCabin', '#d6d1c6', 0.8),
+        'deckline': material('gcDeckline', '#9a9078', 0.8),
         'dark': material('gcDark', '#262423', 0.95)}
 for k, c in enumerate(('#ebe7de', '#e2ddd2', '#d8d3c8')):
     MATS[f'w{k}'] = material(f'gcWall{k}', c, 0.85, vary=c, vary_scale=40, bump=0.15, bump_scale=600)
@@ -151,8 +153,8 @@ for cu, r, zs in ARCHES:                                   # the rings of vousso
         t0, t1 = math.pi * i / n, math.pi * (i + 1) / n
         q = [(cu + r * math.cos(t), zs + r * math.sin(t)) for t in (t0, t1)] + [(cu + (r + RT) * math.cos(t), zs + (r + RT) * math.sin(t)) for t in (t1, t0)]
         role = 'key' if i == n // 2 else ('ringA' if i % 2 else 'ringB')
-        K.relief(role, 0.0, -W / 2, 0.0, -1.0, -0.06, 0.1, ccw(q))
-        K.relief(role, 0.0, W / 2, 0.0, 1.0, -0.06, 0.1, ccw([(-u, z) for u, z in q]))
+        K.relief(role, 0.0, -W / 2, 0.0, -1.0, -0.06, 0.18, ccw(q))
+        K.relief(role, 0.0, W / 2, 0.0, 1.0, -0.06, 0.18, ccw([(-u, z) for u, z in q]))
 for sx in (-1, 1):                                         # the piers' cutwaters, in the darker stone of the waterline
     a, b = sorted((sx * RC, sx * (RC + PW)))
     for fy in (-1, 1):
@@ -193,7 +195,7 @@ for side in (1, -1):
             o0, o1 = -0.3 + row * QW / 2, -0.3 + (row + 1) * QW / 2
             quad = [edge(k, side, o0), edge(k + STEP, side, o0), edge(k + STEP, side, o1), edge(k, side, o1)]
             cx, cy = sum(x for x, _ in quad) / 4, sum(y for _, y in quad) / 4
-            if any(math.hypot(x, y) > PL.reach - 5.0 for x, y in quad) or on_bridge(cx, cy, 0.4):
+            if any(math.hypot(x, y) > PL.reach - 3.5 for x, y in quad) or on_bridge(cx, cy, 0.4):
                 continue
             ok = True
             flag = [(cx + (x - cx) * 0.97, cy + (y - cy) * 0.96) for x, y in quad]
@@ -288,8 +290,9 @@ print('HOUSES', len(HOUSES))
 
 # ------------------------------------------------------------------ boats on the canal
 PL.set(0.0, 0.0, 0.0, ZW)
-for s, off, length, cabin in ((22.0, -5.0, 15.0, 'hull'), (-24.0, 6.0, 7.0, 'wood')):
+for s, off, length, cabin in ((22.0, -5.0, 15.0, 'cabin'), (-24.0, 6.0, 7.0, 'wood')):
     K.boat(s * DX + off * NX, s * DY + off * NY, math.atan2(DY, DX), length=length, hull='hull', cabin=cabin)
+K.turned_box('deckline', 22.0 * DX - 5.0 * NX, 22.0 * DY - 5.0 * NY, 15.1, 15.0 * 0.34 + 0.1, 0.72, 0.92, math.atan2(DY, DX))   # the barge's rubbing strake
 PL.set()
 K.build(MATS, 'gc')
 
