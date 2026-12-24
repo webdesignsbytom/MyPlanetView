@@ -357,7 +357,7 @@ for sx in (-1.0, 1.0):
             small_window(fo, 2.5 + (k + 0.5) * (fo.L - 5.0) / 14, z)
     fo2 = Face(OX, OY0, OX, OY1) if sx > 0 else Face(-OX, OY1, -OX, OY0)
     for k in range(14):
-        small_window(fo2, 2.5 + (k + 0.5) * (fo2.L - 5.0) / 14, 8.2, w=0.8, h=1.2, frame='wood')
+        small_window(fo2, 2.5 + (k + 0.5) * (fo2.L - 5.0) / 14, 8.2, w=0.8, h=1.2, frame='white')
     FOOT.append((xa - 1.0, OY0 - 1.5, xb + 1.0, OY1 + 1.0))
 
 # the front wing, kept low, its gate
@@ -376,7 +376,7 @@ ffu = Face(-OX, OY0, OX, OY0)
 for u in (3.25, ff.L - 3.25):
     for z in (2.4, 5.4):
         small_window(ff, u, z)
-    small_window(ffu, u - 0.3, 8.2, w=0.8, h=1.2, frame='wood')
+    small_window(ffu, u - 0.3, 8.2, w=0.8, h=1.2, frame='white')
 ff.rel('shade', -0.1, 0.05, [(UG - 1.7, 0.0), (UG + 1.7, 0.0)] + arc(UG, 1.7, 2.3, 0.0, math.pi, 12))
 striped_arch(ff, UG, 2.3, 1.7, 0.55, -0.1, 0.32, n=9)
 ff.rel('course', -0.1, 0.24, rect(UG - 2.75, 0.0, UG - 1.64, 2.3))

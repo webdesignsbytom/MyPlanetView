@@ -300,7 +300,7 @@ x0, x1, y0, y1 = PCX - PA, PCX + PA, PCY - PA, PCY + PA
 K.parapet([(x0, y0), (PCX - SW - 0.4, y0)], PZ + 0.08, h=1.0, spacing=1.75, role='stone')
 K.parapet([(PCX + SW + 0.4, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], PZ + 0.08, h=1.0, spacing=1.75, role='stone')
 for i in range(14):
-    K.box('stone', PCX - SW, Y_STAIR + 0.5 * i, PCX + SW, PCY - PA + 0.2, -0.1, (PZ + 0.08) * (i + 1) / 14)
+    K.box('stone', PCX - SW, Y_STAIR + 0.5 * i, PCX + SW, PCY - PA + 0.2, -0.1, (PZ + 0.04) * (i + 1) / 14)    # the top tread 4 cm under the coping, never level with it
 for s in (-1, 1):
     xa, xb = sorted((PCX + s * SW, PCX + s * (SW + 0.8)))
     K.prism_x('stone', xa, xb, [(Y_STAIR - 0.3, -0.1), (PCY - PA + 0.2, -0.1), (PCY - PA + 0.2, PZ + 1.0), (PCY - PA - 0.9, PZ + 1.0), (Y_STAIR - 0.3, 0.9)])
@@ -312,7 +312,7 @@ sqbox('stone', PCX, PCY, 13.4, PZ - 0.2, PZ + 1.0)
 K.band('stone', square(PCX, PCY, 13.4), PZ - 0.2, PZ + 0.25, 0.25)
 K.band('stone', square(PCX, PCY, 13.4), PZ + 0.75, PZ + 1.0, 0.3)
 for i in range(3):
-    K.box('stone', PCX - 2.8, PCY - 13.7 - 1.5 + 0.5 * i, PCX + 2.8, PCY - 13.2, PZ - 0.1, PZ + 0.1 + 0.3 * (i + 1))
+    K.box('stone', PCX - 2.8, PCY - 13.7 - 1.5 + 0.5 * i, PCX + 2.8, PCY - 13.2, PZ - 0.1, PZ + 0.07 + 0.3 * (i + 1))
 
 
 # ------------------------------------------------------------------ the seven storeys
@@ -398,7 +398,7 @@ K.parapet([(HCX + 3.5, ty0), (tx1, ty0), (tx1, ty1), (tx0, ty1), (tx0, ty0)], T 
 ys = HCY - TD - 0.25
 yf = ys - 5 * 0.45
 for i in range(5):
-    K.box('stone', HCX - 3.0, yf + 0.45 * i, HCX + 3.0, HCY - TD + 0.3, -0.1, (T + 0.05) * (i + 1) / 5)
+    K.box('stone', HCX - 3.0, yf + 0.45 * i, HCX + 3.0, HCY - TD + 0.3, -0.1, (T + 0.01) * (i + 1) / 5)
 for s in (-1, 1):
     xa, xb = sorted((HCX + s * 3.0, HCX + s * 3.6))
     K.prism_x('stone', xa, xb, [(yf - 0.25, -0.1), (HCY - TD + 0.3, -0.1), (HCY - TD + 0.3, T + 0.75), (ys - 0.3, T + 0.75), (yf - 0.25, 0.55)])
@@ -506,7 +506,7 @@ grass_drifts(land, in_tile(lambda x, y: 0.4 if on_lawn(x, y) else -1.0), size=0.
 
 # ------------------------------------------------------------------ visitors: in the court, on the stair, on the platform, at the hall
 def stair_z(y):
-    return (PZ + 0.08) * (min(13, max(0, int((y - Y_STAIR) / 0.5))) + 1) / 14
+    return (PZ + 0.04) * (min(13, max(0, int((y - Y_STAIR) / 0.5))) + 1) / 14
 
 
 SPOTS = [(-6.5, -22.5, 0.12), (-1.5, -24.5, 0.12), (-8.5, -30.5, 0.12), (0.8, -31.5, 0.12), (-2.5, -37.5, 0.12), (-11.0, -19.5, 0.12),

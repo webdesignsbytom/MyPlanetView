@@ -133,25 +133,27 @@ for (ax, ay), (bx, by) in zip(front, front[1:]):  # the parapet and its rounded 
             K.relief('dark', ax + (bx - ax) * t, ay + (by - ay) * t, nx, ny, -0.05, 0.12, rect(0.5, TOP - 0.9, 0.4))
 
 
-def gardjola(x, y, a):
+def gardjola(x, y, a, g=1.4):
     """A sentry box corbelled out at a bastion's angle: its moulded corbel, the six-sided box with eye
-    slits under a cornice, and its dome and finial."""
+    slits under a cornice, and its dome and finial (g: drawn larger than life, to read on the map)."""
     c, s_ = math.cos(a), math.sin(a)
-    cx, cy = x + c * 1.0, y + s_ * 1.0
-    lathe(f'vlGardjolaCorbel{x:.0f}{y:.0f}', MATS['trim'], [(r * S, z * S) for r, z in ((0.3, 0.0), (0.9, 0.9), (1.25, 0.9), (1.25, 1.25), (1.55, 1.9), (1.75, 1.9), (1.75, 2.3))],
-          PL.p(cx, cy, TOP - 2.3), segs=6, matrix=None)
-    lathe(f'vlGardjola{x:.0f}{y:.0f}', MATS['honey'], [(1.55 * S, 0.0), (1.55 * S, 2.7 * S)], PL.p(cx, cy, TOP), segs=6)
-    lathe(f'vlGardjolaCornice{x:.0f}{y:.0f}', MATS['trim'], [(1.6 * S, 0.0), (1.85 * S, 0.25 * S), (1.85 * S, 0.5 * S), (1.5 * S, 0.5 * S)], PL.p(cx, cy, TOP + 2.7), segs=6)
-    lathe(f'vlGardjolaDome{x:.0f}{y:.0f}', MATS['trim'], [(1.5 * S, 0.0), (1.4 * S, 0.6 * S), (1.0 * S, 1.2 * S), (0.4 * S, 1.55 * S), (0.0, 1.62 * S)], PL.p(cx, cy, TOP + 3.2), segs=18, smooth=True)
-    lathe(f'vlGardjolaFinial{x:.0f}{y:.0f}', MATS['trim'], [(0.0, 0.0), (0.28 * S, 0.1 * S), (0.3 * S, 0.45 * S), (0.12 * S, 0.65 * S), (0.2 * S, 0.9 * S), (0.0, 1.05 * S)],
-          PL.p(cx, cy, TOP + 4.75), segs=10, smooth=True)
+    cx, cy = x + c * 1.0 * g, y + s_ * 1.0 * g
+    gS = g * S
+    nm = f'{x:.0f}{y:.0f}'
+    lathe(f'vlGardjolaCorbel{nm}', MATS['trim'], [(r * gS, z * gS) for r, z in ((0.3, 0.0), (0.9, 0.9), (1.25, 0.9), (1.25, 1.25), (1.55, 1.9), (1.75, 1.9), (1.75, 2.3))],
+          PL.p(cx, cy, TOP - 2.3 * g), segs=6)
+    lathe(f'vlGardjola{nm}', MATS['honey'], [(1.55 * gS, 0.0), (1.55 * gS, 2.7 * gS)], PL.p(cx, cy, TOP), segs=6)
+    lathe(f'vlGardjolaCornice{nm}', MATS['trim'], [(1.6 * gS, 0.0), (1.85 * gS, 0.25 * gS), (1.85 * gS, 0.5 * gS), (1.5 * gS, 0.5 * gS)], PL.p(cx, cy, TOP + 2.7 * g), segs=6)
+    lathe(f'vlGardjolaDome{nm}', MATS['trim'], [(1.5 * gS, 0.0), (1.4 * gS, 0.6 * gS), (1.0 * gS, 1.2 * gS), (0.4 * gS, 1.55 * gS), (0.0, 1.62 * gS)], PL.p(cx, cy, TOP + 3.2 * g), segs=18, smooth=True)
+    lathe(f'vlGardjolaFinial{nm}', MATS['trim'], [(0.0, 0.0), (0.28 * gS, 0.1 * gS), (0.3 * gS, 0.45 * gS), (0.12 * gS, 0.65 * gS), (0.2 * gS, 0.9 * gS), (0.0, 1.05 * gS)],
+          PL.p(cx, cy, TOP + 4.75 * g), segs=10, smooth=True)
     for k in range(6):                            # an eye slit in each outward face, in a frame
         f = math.radians(30.0 + 60.0 * k)
         nx, ny = math.cos(f), math.sin(f)
         if seen(nx, ny) and nx * c + ny * s_ > -0.2:
-            px, py = cx + 1.34 * nx, cy + 1.34 * ny
-            K.relief('trim', px, py, nx, ny, -0.05, 0.22, rect(0.55, TOP + 0.9, 1.3))
-            K.relief('dark', px, py, nx, ny, -0.05, 0.3, rect(0.16, TOP + 1.05, 1.0))
+            px, py = cx + 1.34 * g * nx, cy + 1.34 * g * ny
+            K.relief('trim', px, py, nx, ny, -0.05, 0.25, rect(0.6 * g, TOP + 0.9 * g, 1.3 * g))
+            K.relief('dark', px, py, nx, ny, -0.05, 0.33, rect(0.18 * g, TOP + 1.05 * g, 1.0 * g))
 
 
 for (x, y), a in (((-35.0, -18.0), -math.pi / 2), ((30.0, -16.0), -math.pi / 2), ((-46.0, -4.0), math.radians(-135)), ((-24.0, -4.0), math.radians(-45)),
@@ -319,16 +321,19 @@ for bx0, bx1 in BLOCKS_X:
             if (bx0, bx1) == BLOCKS_X[3] and (by0, by1) == BLOCKS_Y[1] and x < STPAUL[1] and x + w > STPAUL[0]:
                 x += w
                 continue
-            if not all(inside(px, py) for px in (x, x + w) for py in (by0, by1)):
+            xf = max(abs(x), abs(x + w))           # at the platform's curved back, a shallower house that fits
+            reach_y = CY + math.sqrt(max(0.0, (RAD - 3.0) ** 2 - xf ** 2))
+            yb = min(by1, reach_y)
+            if xf > RAD - 4.0 or yb - by0 < 7.0 or not inside(x, by0) or not inside(x + w, by0):
                 x += w
                 continue
             if by0 < 20:
                 storeys = 3 if (bx0, bx1) in LOW else rng.choice((3, 4, 4, 5))
             else:
                 storeys = rng.choice((4, 4, 5))
-            house(x, x + w, by0, by1, storeys, rng.choice(('honey', 'honey2', 'honey3')), rng.random() < 0.45)
+            house(x, x + w, by0, yb, storeys, rng.choice(('honey', 'honey2', 'honey3')), rng.random() < 0.45)
             if first:
-                side_windows(x, by0, by1, storeys, f'shut{rng.randrange(3)}')
+                side_windows(x, by0, yb, storeys, f'shut{rng.randrange(3)}')
             first = False
             x += w
 

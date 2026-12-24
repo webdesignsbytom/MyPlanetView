@@ -122,8 +122,8 @@ def star(cx, cy, r, n, inner=0.86):
 M['ahStone'] = cavity(material('ahStone', '#cfa874', 0.88, vary='#bf9967', vary_scale=1.0 / (1.2 * S), bump=0.35, bump_scale=1.0 / (0.1 * S)), 0.03, 0.7)
 M['ahTrim'] = cavity(material('ahTrim', '#dcbb8c', 0.85, vary='#d0ae7f', vary_scale=1.0 / (0.8 * S), bump=0.25, bump_scale=1.0 / (0.06 * S)), 0.02, 0.75)
 M['ahCarve'] = cavity(material('ahCarve', '#bf955f', 0.9, vary='#b18955', vary_scale=1.0 / (0.3 * S), bump=0.6, bump_scale=1.0 / (0.05 * S)), 0.03, 0.6)
-M['ahShade'] = material('ahShade', '#4d3828', 0.92)
-M['ahDark'] = material('ahDark', '#3f2e22', 0.92)
+M['ahShade'] = material('ahShade', '#6b5038', 0.92)
+M['ahDark'] = material('ahDark', '#4f3a2b', 0.92)
 M['ahDome'] = cavity(material('ahDome', '#d6b07c', 0.85, vary='#c9a370', vary_scale=1.0 / (1.0 * S), bump=0.3, bump_scale=1.0 / (0.1 * S)), 0.02, 0.75)
 M['ahWater'] = material('ahWater', '#4f7a76', 0.32, vary='#486f6b', vary_scale=1.0 / (3.0 * S), bump=0.03, bump_scale=1.0 / (0.8 * S))
 M['ahIron'] = material('ahIron', '#3f3a33', 0.5, metallic=0.4)
@@ -237,7 +237,7 @@ K.box('stone', -27.4, YF - 2.4, 27.4, YB, -0.2, PLZ)
 K.relief('trim', 0.0, YF - 2.4, 0.0, -1.0, -0.05, 0.2, [(-27.4, -0.2), (27.4, -0.2), (27.4, 0.3), (-27.4, 0.3)])
 K.relief('trim', 0.0, YF - 2.4, 0.0, -1.0, -0.05, 0.25, [(-27.4, PLZ - 0.22), (27.4, PLZ - 0.22), (27.4, PLZ + 0.02), (-27.4, PLZ + 0.02)])
 for i in range(4):                                                     # the steps up to the great arch
-    K.box('trim', -3.6, YF - 4.6 + 0.45 * i, 3.6, YF - 2.2, -0.1, PLZ * (i + 1) / 4)
+    K.box('trim', -3.6, YF - 4.6 + 0.45 * i, 3.6, YF - 2.2, -0.1, (PLZ - 0.03) * (i + 1) / 4)
 
 for x0, x1, H, roof, kind in SECTIONS:
     xc, L = (x0 + x1) / 2, x1 - x0
@@ -356,7 +356,7 @@ def cloister_run(x0, y0, x1, y1, inward, outward):
     wy0 = edge_out[1] - oy * 0.6 if along_x else y0
     wx1 = edge_out[0] if not along_x else x1
     wy1 = edge_out[1] if along_x else y1
-    K.box('stone', wx0, wy0, wx1, wy1, 0.4, 4.3)
+    K.box('stone', wx0, wy0, wx1, wy1, 0.5, 4.3)
     n = int(L / 2.6)
     for i in range(n + 1):
         t = -L / 2 + 0.4 + (L - 0.8) * i / n
@@ -386,9 +386,10 @@ for x in [-CX1 + 3.5 + 4.3 * i for i in range(16)]:
     if abs(x) > 6.0 and abs(x) < CX1 - 1.0:
         jali(x, CYF, 0.0, -1.0, 1.2, 1.8, 1.4)
 for s in (-1, 1):                                                      # the front range's end walls at the corners
-    K.box('stone', min(s * CX1, s * (CX1 - 0.6)), CYF, max(s * CX1, s * (CX1 - 0.6)), CY0, 0.4, 4.3)
-    K.relief('stone', s * CX1, (CYF + CY0) / 2, float(s), 0.0, -0.45, 0.0, [(-3.0, 4.7), (3.0, 4.7), (3.0, 5.4), (-3.0, 5.4)])
-    kangura(s * CX1, (CYF + CY0) / 2, float(s), 0.0, CY0 - CYF, 5.4, -0.4, -0.05)
+    ym, ln = (CYF + 0.6 + CY0) / 2, CY0 - CYF - 0.6                   # clear of the front wall's corner, so no two faces lie in one plane
+    K.box('stone', min(s * CX1, s * (CX1 - 0.6)), CYF + 0.6, max(s * CX1, s * (CX1 - 0.6)), CY0, 0.5, 4.3)
+    K.relief('stone', s * CX1, ym, float(s), 0.0, -0.45, 0.0, [(-ln / 2, 4.7), (ln / 2, 4.7), (ln / 2, 5.4), (-ln / 2, 5.4)])
+    kangura(s * CX1, ym, float(s), 0.0, ln, 5.4, -0.4, -0.05)
     jali(s * CX1, (CYF + CY0) / 2, float(s), 0.0, 1.2, 1.8, 1.4)
 
 
@@ -406,8 +407,8 @@ K.relief('trim', 0.0, GATE_Y, 0.0, -1.0, 0.45, 0.7, [(-2.95, 6.5), (2.95, 6.5), 
 chajja(0.0, GATE_Y - 0.5, 0.0, -1.0, 2 * GW + 0.4, 7.25, out=1.2)
 kangura(0.0, GATE_Y, 0.0, -1.0, 2 * GW, 8.0, 0.0, 0.5)
 for i in range(3):
-    K.box('trim', -2.3, GATE_Y - 2.0 + 0.5 * i, 2.3, GATE_Y + 0.2, -0.1, 0.6 * (i + 1) / 3)
-    K.box('trim', -2.3, CY0 - 0.2, 2.3, CY0 + 1.5 - 0.5 * i, -0.1, 0.6 * (i + 1) / 3)
+    K.box('trim', -2.3, GATE_Y - 2.0 + 0.5 * i, 2.3, GATE_Y + 0.2, -0.1, 0.57 * (i + 1) / 3)
+    K.box('trim', -2.3, CY0 - 0.2, 2.3, CY0 + 1.5 - 0.5 * i, -0.1, 0.57 * (i + 1) / 3)
 
 
 # ------------------------------------------------------------------ the raised south porch on the left range, its stairs at both ends
@@ -415,8 +416,8 @@ px0, py0, px1, py1 = PORCH
 K.box('stone', px0, py0, px1, py1, -0.1, PZP)
 K.relief('trim', px0, (py0 + py1) / 2, -1.0, 0.0, -0.05, 0.2, [(-(py1 - py0) / 2, PZP - 0.25), ((py1 - py0) / 2, PZP - 0.25), ((py1 - py0) / 2, PZP), (-(py1 - py0) / 2, PZP)])
 for i in range(5):
-    K.box('trim', px0 + 0.3, py0 - 2.2 + 0.44 * i, px1, py0 + 0.1, -0.1, PZP * (i + 1) / 5)
-    K.box('trim', px0 + 0.3, py1 - 0.1, px1, py1 + 2.2 - 0.44 * i, -0.1, PZP * (i + 1) / 5)
+    K.box('trim', px0 + 0.3, py0 - 2.2 + 0.44 * i, px1, py0 + 0.1, -0.1, (PZP - 0.03) * (i + 1) / 5)
+    K.box('trim', px0 + 0.3, py1 - 0.1, px1, py1 + 2.2 - 0.44 * i, -0.1, (PZP - 0.03) * (i + 1) / 5)
 for k in range(4):
     pillar(px0 + 0.45, py0 + 0.45 + (py1 - py0 - 0.9) * k / 3, PZP, PZP + 3.6, 0.5)
 K.box('stone', px0 - 0.2, py0 - 0.2, px1, py1 + 0.2, PZP + 3.6, PZP + 4.05)

@@ -18,14 +18,14 @@ from mathutils import noise as mnoise
 setup(base=False)
 BEFORE = set(bpy.data.objects)
 rng = random.Random(1226)
-PL = Plan(0.068, origin=(0.0, 0.0))
+PL = Plan(0.078, origin=(0.0, 0.0))
 S = PL.S
 
 M['wsLaterite'] = cavity(material('wsLaterite', '#8b4a2c', 0.95, vary='#6c3820', vary_scale=1.0 / (0.6 * S), bump=0.9, bump_scale=1.0 / (0.05 * S)), 0.03, 0.4)
 M['wsLaterite2'] = cavity(material('wsLaterite2', '#9a5a36', 0.95, vary='#7a4428', vary_scale=1.0 / (0.6 * S), bump=0.9, bump_scale=1.0 / (0.05 * S)), 0.03, 0.4)
 M['wsLaterite3'] = cavity(material('wsLaterite3', '#7a4430', 0.95, vary='#5f3322', vary_scale=1.0 / (0.6 * S), bump=0.9, bump_scale=1.0 / (0.05 * S)), 0.03, 0.4)
-M['wsSand'] = material('wsSand', '#b8805a', 0.95, vary='#a9714c', vary_scale=5, bump=0.3, bump_scale=1.0 / (0.08 * S))
-M['wsPath'] = material('wsPath', '#c49069', 0.95, vary='#b78360', vary_scale=8, bump=0.2, bump_scale=1.0 / (0.06 * S))
+M['wsSand'] = material('wsSand', '#b98a5e', 0.95, vary='#a9714c', vary_scale=5, bump=0.3, bump_scale=1.0 / (0.08 * S))
+M['wsPath'] = material('wsPath', '#a86e48', 0.95, vary='#9b6442', vary_scale=8, bump=0.2, bump_scale=1.0 / (0.06 * S))
 M['wsDry'] = material('wsDry', '#b7a467', 0.95, vary='#a8955a', vary_scale=6, bump=0.25, bump_scale=1.0 / (0.06 * S))
 M['wsBark'] = cavity(material('wsBark', '#8d8072', 0.85, vary='#7c7064', vary_scale=40, bump=0.6, bump_scale=1.0 / (0.15 * S)), 0.02, 0.5)
 M['wsTwig'] = material('wsTwig', '#5d4a3a', 0.9)
@@ -37,8 +37,8 @@ M['wsSignFace'] = material('wsSignFace', '#e9e2cf', 0.6)
 
 # ------------------------------------------------------------------ the plan, in metres (x west to east, y south to north)
 # the circles: centre, radius, stones, the stones' height, frontal stones to the east
-CIRCLES = [(-3.0, -2.0, 3.0, 16, 2.4, 2), (-12.0, 4.0, 2.6, 14, 1.6, 1), (5.5, 6.0, 2.5, 13, 1.8, 1), (8.0, -8.0, 2.2, 12, 1.3, 0),
-           (-11.0, -9.5, 2.4, 12, 1.5, 1), (-3.0, 12.0, 2.3, 12, 1.4, 0), (13.5, 2.0, 1.9, 10, 1.1, 1)]
+CIRCLES = [(-2.5, -1.7, 3.0, 16, 2.4, 2), (-10.2, 3.4, 2.6, 14, 1.6, 1), (4.7, 5.1, 2.5, 13, 1.8, 1), (6.8, -6.8, 2.2, 12, 1.3, 0),
+           (-9.35, -8.1, 2.4, 12, 1.5, 1), (-2.55, 10.2, 2.3, 12, 1.4, 0), (11.5, 1.7, 1.9, 10, 1.1, 1)]
 
 
 def to_plan(x, y):
@@ -47,7 +47,7 @@ def to_plan(x, y):
 
 def path_d(X, Y):
     """How far a point is from the worn paths between the circles (metres)."""
-    pts = [(-22.0, -14.0), (-11.0, -6.0), (-3.0, -2.0), (5.5, 6.0), (13.5, 2.0), (22.0, 10.0)]
+    pts = [(-20.0, -12.0), (-9.4, -5.2), (-2.5, -1.7), (4.7, 5.1), (11.5, 1.7), (20.0, 8.5)]
     best = 99.0
     for (ax, ay), (bx, by) in zip(pts, pts[1:]):
         dx, dy = bx - ax, by - ay
@@ -113,9 +113,9 @@ for c, (cx, cy, r, n, h, front) in enumerate(CIRCLES):
     for k in range(n):
         a = a0 + 2 * math.pi * k / n + pr.uniform(-0.06, 0.06)
         hh = h * pr.uniform(0.85, 1.1)
-        pillar(f'wsStone{c}_{k}', cx + r * math.cos(a), cy + r * math.sin(a), hh, pr.uniform(0.22, 0.32) * (1.0 + 0.15 * (h - 1.5)), pr, MATS[(c + k) % 3])
+        pillar(f'wsStone{c}_{k}', cx + r * math.cos(a), cy + r * math.sin(a), hh, pr.uniform(0.3, 0.42) * (1.0 + 0.15 * (h - 1.5)), pr, MATS[(c + k) % 3])
     for j in range(front):                                           # the frontal stones east of the circle
-        pillar(f'wsFront{c}_{j}', cx + r + 1.5, cy + (j - (front - 1) / 2) * 1.1, h * pr.uniform(1.0, 1.15), 0.36, pr, MATS[j % 3])
+        pillar(f'wsFront{c}_{j}', cx + r + 1.5, cy + (j - (front - 1) / 2) * 1.1, h * pr.uniform(1.0, 1.15), 0.48, pr, MATS[j % 3])
     land.occupy(*PL.xy(cx, cy), (r + 1.2) * S)
     if front:
         land.occupy(*PL.xy(cx + r + 1.5, cy), 1.4 * S)
@@ -140,14 +140,15 @@ def baobab(name, X, Y, h, girth, seed):
     top = Vector((x, y, z0 + 0.66 * h * S))
     for k in range(6):                                               # its stubby branches, a few leaves at their ends
         b = 2 * math.pi * k / 6 + pr.uniform(-0.3, 0.3)
-        reach = pr.uniform(0.25, 0.4) * h
+        reach = pr.uniform(0.2, 0.28) * h
         mid = top + Vector((0.5 * reach * math.cos(b) * S, 0.5 * reach * math.sin(b) * S, 0.12 * h * S))
         end = top + Vector((reach * math.cos(b) * S, reach * math.sin(b) * S, pr.uniform(0.16, 0.3) * h * S))
         tube(name + f'Branch{k}', M['wsBark'], [tuple(top), tuple(mid), tuple(end)], 0.05 * h * S)
         for j in range(3):
-            twig = end + Vector((pr.uniform(-0.12, 0.12) * h * S, pr.uniform(-0.12, 0.12) * h * S, pr.uniform(0.02, 0.1) * h * S))
+            twig = end + Vector((pr.uniform(-0.08, 0.08) * h * S, pr.uniform(-0.08, 0.08) * h * S, pr.uniform(0.02, 0.08) * h * S))
             tube(name + f'Twig{k}_{j}', M['wsTwig'], [tuple(end), tuple(twig)], 0.018 * h * S)
-            LEAVES['wsLeaf'].append((twig, pr.uniform(0.07, 0.1) * h * S, 0.7))
+            for q in range(3):
+                LEAVES['wsLeaf'].append((twig + Vector((pr.uniform(-0.6, 0.6) * S, pr.uniform(-0.6, 0.6) * S, pr.uniform(-0.2, 0.3) * S)), pr.uniform(0.45, 0.65) * S, 0.75))
     land.occupy(x, y, (girth + 1.0) * S)
 
 
@@ -167,22 +168,22 @@ def acacia(name, X, Y, h, r, seed):
     land.occupy(x, y, r * S)
 
 
-baobab('wsBaobab0', -15.0, 15.0, 15.0, 2.4, 11)
-baobab('wsBaobab1', 17.0, 12.5, 13.0, 2.0, 12)
-acacia('wsAcacia0', -20.0, 2.0, 7.0, 3.0, 21)
-acacia('wsAcacia1', 19.0, -6.0, 6.5, 2.8, 22)
-acacia('wsAcacia2', 6.0, 18.0, 7.5, 3.2, 23)
+baobab('wsBaobab0', -9.0, 9.5, 10.0, 1.8, 11)
+baobab('wsBaobab1', 9.0, 9.5, 9.0, 1.6, 12)
+acacia('wsAcacia0', -14.5, -4.0, 5.5, 2.4, 21)
+acacia('wsAcacia1', 13.0, -6.0, 6.0, 2.3, 22)
+acacia('wsAcacia2', 0.5, 14.5, 7.0, 2.4, 23)
 for k in range(30):                                                  # green shrubs in clumps
-    cx, cy = rng.choice(((-19.0, -6.0), (-17.0, 9.0), (16.0, -12.0), (12.0, 16.0), (-8.0, 19.0), (20.0, 4.0)))
+    cx, cy = rng.choice(((-15.0, -6.0), (-13.5, 8.0), (12.0, -10.5), (12.5, 8.0), (-6.0, 15.0), (15.5, 2.5)))
     X, Y = cx + rng.uniform(-2.0, 2.0), cy + rng.uniform(-2.0, 2.0)
-    if math.hypot(X, Y) < 20.5 and ring_d(X, Y) > 1.2:
+    if math.hypot(X, Y) < 16.8 and ring_d(X, Y) > 1.2:
         LEAVES['wsShrub'].append((PL.p(X, Y, gz(X, Y) / S + rng.uniform(0.2, 0.45)), rng.uniform(0.5, 0.9) * S, 0.7))
 for mat, blobs in LEAVES.items():
     blob_cloud(f'{mat}Blobs', M[mat], blobs)
 
 # ------------------------------------------------------------------ the site's sign by the path
 K = Kit(PL)
-SX, SY = -17.0, -13.5
+SX, SY = -13.0, -9.9
 K.box('sign', SX - 0.9, SY - 0.06, SX - 0.78, SY + 0.06, -0.2, 1.8)
 K.box('sign', SX + 0.78, SY - 0.06, SX + 0.9, SY + 0.06, -0.2, 1.8)
 K.box('sign', SX - 1.0, SY - 0.05, SX + 1.0, SY + 0.05, 1.0, 1.8)
@@ -200,11 +201,11 @@ def grass(x, y):
     return 0.5
 
 
-grass_drifts(land, grass, size=0.024, density=1.6, cap=700, seed=47, colours=('#c2a95f', '#b39a52', '#a89a5a'))
+grass_drifts(land, grass, size=0.03, density=2.0, cap=1100, seed=47, colours=('#c2a95f', '#b39a52', '#a89a5a'))
 
 # ------------------------------------------------------------------ visitors and their guide
 SHIRTS = ('red', 'blue', 'yellow', 'green', 'white')
-for k, (X, Y) in enumerate(((0.8, -3.0), (1.4, -1.6), (0.9, -0.4), (-7.0, -4.5), (9.0, 4.0), (-15.0, -11.0))):
+for k, (X, Y) in enumerate(((1.3, -2.6), (1.9, -1.2), (1.4, -0.1), (-6.2, -3.6), (8.4, 3.4), (-11.5, -10.4))):
     x, y = PL.xy(X, Y)
     person(f'wsPerson{k}', x, y, rng.uniform(0, 6), SHIRTS[k % 5], z=G + gz(X, Y), scale=PL.people_scale())
 

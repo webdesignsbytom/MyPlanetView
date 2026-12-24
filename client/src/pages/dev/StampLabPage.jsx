@@ -137,9 +137,42 @@ const SECTIONS = [
 
 const goToSection = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
+// The worn prints' look (24 Dec 2026, the user's wish: "a copy of these stamps but making them look a
+// little worn with little bits missing like a real stamp"): the ink only taken away, never a colour
+// added, in three layers of noise multiplied together: a fine grain of pin-prick gaps, a few
+// larger patches where the rubber missed the paper, and the ink a little uneven across the print.
+// Each print its own seed, so no two wear alike
+const WORN_SEEDS = [3, 11, 19, 27, 35, 43, 51];
+const wornId = (i) => `stamp-worn-${WORN_SEEDS[i % WORN_SEEDS.length]}`;
+
+function WornInkFilters() {
+  return (
+    <svg aria-hidden='true' focusable='false' width='0' height='0' className='absolute' data-worn-filters=''>
+      <defs>
+        {WORN_SEEDS.map((seed) => (
+          <filter key={seed} id={`stamp-worn-${seed}`} x='-5%' y='-5%' width='110%' height='110%' colorInterpolationFilters='sRGB'>
+            {/* Pin-prick gaps: the noise's low spots, cut out */}
+            <feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' seed={seed} result='grain' />
+            <feColorMatrix in='grain' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  14 0 0 0 -4.4' result='grainMask' />
+            {/* Larger patches the rubber missed */}
+            <feTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='3' seed={seed + 100} result='patches' />
+            <feColorMatrix in='patches' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -2.5' result='patchMask' />
+            {/* Uneven ink, lighter here and there */}
+            <feTurbulence type='fractalNoise' baseFrequency='0.12' numOctaves='2' seed={seed + 200} result='ink' />
+            <feColorMatrix in='ink' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -0.35' result='inkMask' />
+            <feComposite in='grainMask' in2='patchMask' operator='in' result='gaps' />
+            <feComposite in='gaps' in2='inkMask' operator='in' result='wear' />
+            <feComposite in='SourceGraphic' in2='wear' operator='in' />
+          </filter>
+        ))}
+      </defs>
+    </svg>
+  );
+}
+
 /**
  * One stamp: drawn on a tile of the ground it sits on (TILE_GROUNDS), its name under it and where
- * the site uses it. `poster` puts the
+ * the site uses it. `worn` names a WornInkFilters filter to print it worn. `poster` puts the
  * tile in the poster look, as the passport and the map's loading screen draw theirs.
  */
 // The ground under each stamp, as the site has it (the page is in the atlas look, so each is seen
@@ -153,12 +186,18 @@ const TILE_GROUNDS = {
   poster: 'bg-paper-cream text-atlas-night',
 };
 
-function StampTile({ name, where, ground = 'page', poster = false, wide = false, children }) {
+function StampTile({ name, where, ground = 'page', poster = false, wide = false, worn = null, children }) {
   const tile = poster ? `poster-look rounded-lg border border-current/20 ${TILE_GROUNDS.poster}` : TILE_GROUNDS[ground];
   return (
     <figure className={`m-0 grid content-start gap-2 ${wide ? 'sm:col-span-2' : ''}`} data-stamp-tile={name}>
       <div className={`relative grid min-h-40 place-items-center overflow-hidden p-4 ${tile}`} data-keep-navy={ground === 'navy' ? '' : undefined}>
-        <div className={`grid w-full place-items-center ${wide ? 'max-w-80' : 'max-w-56'} [&>img]:max-h-36 [&>img]:object-contain [&>svg]:max-h-36`}>{children}</div>
+        <div
+          className={`grid w-full place-items-center ${wide ? 'max-w-80' : 'max-w-56'} [&>img]:max-h-36 [&>img]:object-contain [&>svg]:max-h-36`}
+          style={worn ? { filter: `url(#${worn})` } : undefined}
+          data-stamp-worn={worn || undefined}
+        >
+          {children}
+        </div>
       </div>
       <figcaption className='grid gap-0.5'>
         <strong className='leading-snug'>{name}</strong>
@@ -190,13 +229,13 @@ function Section({ id, title, note, children }) {
 const ONE_OF_EACH = {
   postmarks: {
     shows: 'Bon voyage (About, Home, the passport, a trip’s photo)',
-    draw: () => <Postmark id='lab-one-postmark' top='BON' bottom='VOYAGE' middle='ship' waves aria-hidden='true' className='postmark-green block h-auto w-full' />,
+    draw: (suffix = '') => <Postmark id={`lab-one-postmark${suffix}`} top='BON' bottom='VOYAGE' middle='ship' waves aria-hidden='true' className='postmark-green block h-auto w-full' />,
   },
   'gold-postmarks': { shows: 'First Class (Pricing’s tickets)', ground: 'card', draw: () => <PlanStamp planId='PREMIUM' /> },
   'rubber-stamps': { shows: 'Passport office (Contact, the passport)', ground: 'card', draw: () => <PassportOfficeStamp /> },
   'country-stamps': {
     shows: 'France (the map’s loading screen, the pages’ photos)',
-    draw: () => <CountryStamp id='lab-one-country' code='FR' className='block h-auto w-full' />,
+    draw: (suffix = '') => <CountryStamp id={`lab-one-country${suffix}`} code='FR' className='block h-auto w-full' />,
   },
   'passport-stamps': {
     shows: 'Entry stamp, visited (the passport)',
@@ -220,6 +259,7 @@ function StampLabPage() {
       <HelmetItem PageName={pageHelmet.pageName} desc={pageHelmet.desc} indexing={pageHelmet.indexing} canonicalPath={DEV_STAMP_LAB_PAGE_URL} />
       <div className='atlas-page atlas-paperwork grid min-h-svh'>
         <main id='main-content' tabIndex={-1} aria-labelledby='stamp-lab-heading' className='grid gap-12 p-6' data-stamp-lab=''>
+          <WornInkFilters />
           <div className='grid gap-2'>
             <h1 id='stamp-lab-heading' className='font-atlas text-3xl'>
               Stamps
@@ -240,6 +280,17 @@ function StampLabPage() {
               return (
                 <StampTile key={section.id} name={section.name} where={sample.shows} ground={sample.ground} poster={sample.poster}>
                   {sample.draw()}
+                </StampTile>
+              );
+            })}
+          </Section>
+
+          <Section id='one-of-each-worn' title='One of each, worn' note='The same stamps printed worn, as a real rubber stamp is: pin-prick gaps, a few patches the stamp missed and uneven ink.'>
+            {SECTIONS.map((section, i) => {
+              const sample = ONE_OF_EACH[section.id];
+              return (
+                <StampTile key={section.id} name={section.name} where={sample.shows} ground={sample.ground} poster={sample.poster} worn={wornId(i)}>
+                  {sample.draw('-worn')}
                 </StampTile>
               );
             })}

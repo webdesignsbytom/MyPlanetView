@@ -37,11 +37,32 @@ describe('StampLabPage (dev server only)', () => {
     }
   });
 
+  // 24 Dec 2026, the user's wish: "a new row with a copy of these stamps but making them look a
+  // little worn with little bits missing like a real stamp"
+  it('prints the same stamps again worn, each with its own wear, after the clean row', () => {
+    renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
+    const order = [...document.querySelectorAll('[data-stamp-section]')].map((group) => group.dataset.stampSection);
+    expect(order.slice(0, 2)).toEqual(['one-of-each', 'one-of-each-worn']);
+    const names = (id) => [...tiles(id)].map((tile) => tile.querySelector('figcaption strong').textContent);
+    expect(names('one-of-each-worn')).toEqual(names('one-of-each'));
+    const worn = [...tiles('one-of-each-worn')].map((tile) => tile.querySelector('[data-stamp-worn]'));
+    const filters = worn.map((drawing) => drawing.dataset.stampWorn);
+    // Each its own filter, which is on the page, and set on the drawing
+    expect(new Set(filters).size).toBe(filters.length);
+    for (const [i, drawing] of worn.entries()) {
+      expect(document.querySelector(`[data-worn-filters] filter#${filters[i]}`)).not.toBeNull();
+      expect(drawing.style.filter).toBe(`url(#${filters[i]})`);
+      expect(drawing.querySelector('svg, img')).not.toBeNull();
+    }
+    // The clean row is never worn
+    expect(section('one-of-each').querySelector('[data-stamp-worn]')).toBeNull();
+  });
+
   it('groups the stamps by kind, each named with where it is used, with a button to each group', () => {
     renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
     const groups = [...document.querySelectorAll('[data-stamp-section]')]
       .map((group) => group.dataset.stampSection)
-      .filter((id) => id !== 'one-of-each');
+      .filter((id) => !id.startsWith('one-of-each'));
     expect(groups).toEqual([
       'postmarks',
       'gold-postmarks',

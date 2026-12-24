@@ -50,7 +50,7 @@ def cobbles(name, tones, joint, size):
     edge.feature = 'DISTANCE_TO_EDGE'
     for v in (cell, edge):
         v.inputs['Scale'].default_value = 1.0
-        v.inputs['Randomness'].default_value = 0.7
+        v.inputs['Randomness'].default_value = 0.3
         l.new(sc.outputs['Vector'], v.inputs['Vector'])
     sep = n.new('ShaderNodeSeparateColor')
     l.new(cell.outputs['Color'], sep.inputs['Color'])
@@ -65,7 +65,7 @@ def cobbles(name, tones, joint, size):
     l.new(sep.outputs['Red'], tone.inputs['Fac'])
     jr = n.new('ShaderNodeValToRGB')
     jr.color_ramp.elements[0].position, jr.color_ramp.elements[0].color = 0.0, lin(joint)
-    jr.color_ramp.elements[1].position, jr.color_ramp.elements[1].color = 0.1, (1, 1, 1, 1)
+    jr.color_ramp.elements[1].position, jr.color_ramp.elements[1].color = 0.07, (1, 1, 1, 1)
     l.new(edge.outputs['Distance'], jr.inputs['Fac'])
     mix = n.new('ShaderNodeMix')
     mix.data_type = 'RGBA'
@@ -109,10 +109,10 @@ M['rgGoodsC'] = material('rgGoodsC', '#e8dcc0', 0.7)
 M['rgIron'] = material('rgIron', '#2f2d2b', 0.5, metallic=0.5)
 M['rgLampGlass'] = material('rgLampGlass', '#f3e6c2', 0.3)
 M['rgStatue'] = material('rgStatue', '#c6bfb0', 0.75, vary='#b9b2a3', vary_scale=20)
-M['rgCobble'] = cobbles('rgCobble', ('#8e867e', '#a1978b', '#7b746d', '#ad9f8c', '#958877', '#86817c'), '#4b4641', 0.95)
+M['rgCobble'] = cobbles('rgCobble', ('#968d83', '#a0968a', '#8d857c', '#a69b8c', '#9a8f82', '#918a83'), '#5f5a54', 1.15)
 M['rgFlag'] = soften(ashlar('rgFlag', '#bdb5a8', '#8f877b', '#b2aa9c', 1.4, 0.9, S), 0.3)
 FRONTS = {'yellow': '#e5c66c', 'blue': '#a3c2d6', 'green': '#b8d2a6', 'pink': '#e8b9a6', 'cream': '#f0e2c0', 'ochre': '#dc9a62',
-          'sky': '#c6d6e4', 'schwab': '#e4b8a5'}
+          'sky': '#aecbe0', 'schwab': '#e4b8a5'}
 for key, col in FRONTS.items():
     M['rgF' + key] = cavity(material('rgF' + key, col, 0.85, vary=col, vary_scale=14, bump=0.1, bump_scale=160), 0.02, 0.45)
 
@@ -392,7 +392,7 @@ def townhouse(x, y, nx, ny, w, depth, floors, wall, kind, rise, ground='shop', p
         z = gh + 3.4 * (f - 1) + 0.95
         for i in range(n):
             u = -hw + 0.6 + (w - 1.2) * (i + 0.5) / n
-            win(*at(x, y, nx, ny, u), nx, ny, z, 1.05, 1.75, 'rect', hood=hoods.get(f))
+            win(*at(x, y, nx, ny, u), nx, ny, z, 1.05, 1.75, 'rect', hood=hoods.get(f), band=0.2)
         if 1 < f:
             slab('trim', x, y, nx, ny, 0.0, 0.16, -hw, z - 0.72, hw, z - 0.52)
     cornice('trim', x, y, nx, ny, -hw, hw, H, out=0.55, h=0.7)
@@ -435,10 +435,10 @@ K.relief('brick', BX, BY, 0.0, -1.0, -BD, 0.0, rect(-7.0, -0.2, 7.0, HB))
 bslab('stone', 0.0, 0.2, -7.0, -0.2, 7.0, 0.5)
 for s in (-1, 1):                                                       # corner pilasters, rusticated below
     for k in range(8):
-        wd = 0.95 if k % 2 == 0 else 0.7
+        wd = 0.75 if k % 2 == 0 else 0.5
         u0, u1 = (-7.0, -7.0 + wd) if s < 0 else (7.0 - wd, 7.0)
         bslab('trim', 0.0, 0.2, u0, 0.5 + 0.58 * k + 0.03, u1, 0.5 + 0.58 * (k + 1))
-    u0, u1 = (-7.0, -6.3) if s < 0 else (6.3, 7.0)
+    u0, u1 = (-7.0, -6.55) if s < 0 else (6.55, 7.0)
     bslab('trim', 0.0, 0.28, u0, H1 + 0.6, u1, HB - 1.0)
 cornice('trim', BX, BY, 0.0, -1.0, -7.0, 7.0, H1 + 0.6, out=0.5, h=0.6)
 bslab('trim', 0.0, 0.3, -7.0, H2 - 0.15, 7.0, H2 + 0.2)
@@ -446,14 +446,14 @@ cornice('trim', BX, BY, 0.0, -1.0, -7.0, 7.0, HB, out=0.8, h=1.0)
 BAYS = (-5.6, -2.8, 0.0, 2.8, 5.6)
 for u in (-4.2, -1.4, 1.4, 4.2):                                         # the pilasters between the bays
     for z0, z1 in ((H1 + 0.6, H2 - 0.15), (H2 + 0.2, HB - 1.0)):
-        bslab('trim', 0.0, 0.22, u - 0.24, z0 + 0.3, u + 0.24, z1 - 0.3)
-        bslab('trim', 0.0, 0.32, u - 0.33, z0, u + 0.33, z0 + 0.3)
-        bslab('trim', 0.0, 0.34, u - 0.36, z1 - 0.3, u + 0.36, z1)
+        bslab('trim', 0.0, 0.22, u - 0.17, z0 + 0.3, u + 0.17, z1 - 0.3)
+        bslab('trim', 0.0, 0.32, u - 0.26, z0, u + 0.26, z0 + 0.3)
+        bslab('trim', 0.0, 0.34, u - 0.29, z1 - 0.3, u + 0.29, z1)
 for u in BAYS:
     if u:
-        win(*B(u), 0.0, -1.0, 1.3, 1.3, 2.7, 'rect')
-    win(*B(u), 0.0, -1.0, H1 + 0.95, 1.3, 2.4, 'rect', hood='pediment')
-    win(*B(u), 0.0, -1.0, H2 + 0.75, 1.15, 2.45, 'rect', hood='cornice')
+        win(*B(u), 0.0, -1.0, 1.3, 1.3, 2.7, 'rect', band=0.2)
+    win(*B(u), 0.0, -1.0, H1 + 0.95, 1.3, 2.4, 'rect', hood='pediment', band=0.2)
+    win(*B(u), 0.0, -1.0, H2 + 0.75, 1.15, 2.45, 'rect', hood='cornice', band=0.2)
 # the portal: columns on pedestals, the entablature, a broken pediment with a gilded cartouche, steps
 K.relief('trim', BX, BY, 0.0, -1.0, 0.0, 0.36, [(u, 0.5 + v) for u, v in frame_outline(2.5, 3.45, 'round', 1.7, 3.1, 'round')])
 K.relief('trim', BX, BY, 0.0, -1.0, 0.0, 0.5, rect(-0.22, 3.45, 0.22, 4.0))
@@ -508,9 +508,8 @@ for w, z0, z1 in reversed(TIERS):
 K.relief('brick', BX, BY, 0.0, -1.0, -0.9, 0.0, outline)
 for k, (w, z0, z1) in enumerate(TIERS):
     bslab('trim', -1.02, 0.34, -w / 2 - 0.12, z1 - 0.3, w / 2 + 0.12, z1 + 0.04)
-    bslab('trim', 0.0, 0.16, -w / 2 + 0.1, z0 + 0.05, w / 2 - 0.1, z0 + 0.3)
     for s in (-1, 1):
-        bslab('trim', 0.0, 0.22, s * (w / 2 - 0.62), z0 + 0.3, s * (w / 2 - 0.2), z1 - 0.3)
+        bslab('trim', 0.0, 0.22, s * (w / 2 - 0.5), z0 + 0.3, s * (w / 2 - 0.2), z1 - 0.3)
         px, py = B(s * (w / 2 - 0.36), -0.45)
         K.box('trim', px - 0.3, py - 0.3, px + 0.3, py + 0.3, z1 + 0.04, z1 + 0.56)
         finial(nm('obelisk'), px, py, z1 + 0.56, 1.0, kind='obelisk')

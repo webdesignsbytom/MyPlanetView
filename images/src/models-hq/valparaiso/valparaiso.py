@@ -99,6 +99,8 @@ class Site:
         xm, ym = x / S + PL.ox, y / S + PL.oy
         if ym < YQ - 0.25:
             return self.sea
+        if math.hypot(x, y) > scenery.RIM_IN or PL.r(xm, ym) > PL.reach - 3.2 + 0.8 * scenery._nz(x * 3.0, y * 3.0, 1.3):
+            return None                                               # grass at the rim: the street and the walks stop short of it
         if ym < YK:
             return self.flags
         if ym < YS:
@@ -128,9 +130,9 @@ def mat(name, base, rough=0.6, vary_k=0.92, scale=2.0, bump=0.0, metallic=0.0):
                     bump_scale=1.0 / (0.15 * S), metallic=metallic)
 
 
-WALL_C = ('#e8c13a', '#3f7fc4', '#e46a9a', '#4fae6a', '#ef8a2f', '#8a5fb5', '#e0634f', '#3fb6b0', '#f2e6c4', '#9fc54a')
+WALL_C = ('#e8b92a', '#2f6fc0', '#e0558c', '#3fa25c', '#ee7d20', '#7d4fb0', '#dc5a40', '#2fb0a8', '#f2e2b4', '#94c03a')
 ROOF_C = ('#8e9399', '#a2593b', '#6f8f96', '#7d8a5c', '#b3aa9c')
-PLASTER_C = ('#efe2c4', '#e2b766', '#a9c6d8', '#e8a184', '#b9d3a8')
+PLASTER_C = ('#ead39a', '#e0a646', '#86b1cf', '#e3876a', '#9dc488')
 ROLES = {f'wall{k}': mat(f'Wall{k}', c) for k, c in enumerate(WALL_C)}
 ROLES.update({f'roof{k}': mat(f'Roof{k}', c, 0.42, 0.88, 1.5, metallic=0.35) for k, c in enumerate(ROOF_C)})
 ROLES.update({f'plaster{k}': mat(f'Plaster{k}', c, 0.75, 0.95, bump=0.05) for k, c in enumerate(PLASTER_C)})
@@ -293,18 +295,18 @@ def house(x0, y0, x1, y1, storeys, west):
 
 HOUSES = []
 KEEP_OUT = [(AX - 5.2, YB, AX + 5.2, TB + 7.5), (SX - 2.3, YB, SX + 2.3, Y1 + 9.0), (AX - 13.6, TB - 5.0, AX + 6.0, TB + 7.6)]
-for yc, top in ((5.0, 3), (11.0, 3), (17.0, 3), (23.0, 2), (29.0, 2), (35.0, 2)):
+for yc, top in ((4.2, 3), (9.4, 3), (14.6, 3), (19.8, 3), (25.0, 2), (30.2, 2), (35.4, 2)):
     x, last = -PL.reach, -1e9
     while x < PL.reach:
-        w, d = rng.uniform(4.6, 7.2), rng.uniform(5.0, 6.2)
+        w, d = rng.uniform(4.4, 6.6), rng.uniform(4.4, 5.2)
         y0 = yc - d / 2 + rng.uniform(-0.7, 0.7)
         corners = [(x, y0), (x + w, y0), (x, y0 + d), (x + w, y0 + d)]
-        ok = all(PL.r(cx, cy) < PL.reach - 7.5 for cx, cy in corners)
+        ok = all(PL.r(cx, cy) < PL.reach - 6.0 for cx, cy in corners)
         ok = ok and not any(a - 0.5 < x + w and x < c + 0.5 and b < y0 + d and y0 < e for a, b, c, e in KEEP_OUT)
-        if ok and rng.random() < 0.88:
-            HOUSES.append(house(x, y0, x + w, y0 + d, rng.randint(2, top), x - last > 1.2))
+        if ok and rng.random() < 0.95:
+            HOUSES.append(house(x, y0, x + w, y0 + d, rng.randint(2, top), x - last > 1.0))
             last = x + w
-        x += w + rng.uniform(0.3, 1.5)
+        x += w + rng.uniform(0.25, 1.0)
 
 
 # ------------------------------------------------------------------ the ascensor: its ramp, tracks, cars and stations
@@ -363,8 +365,8 @@ def car(tx, yc, role):
     K.prism_x('carRoof', tx - 0.75, tx + 0.75, [(ya, tz(ya) + 1.04 + hc), (yb, tz(yb) + 1.04 + hc), (yb, tz(yb) + 1.2 + hc), (ya, tz(ya) + 1.2 + hc)])
 
 
-car(AX - 1.45, TA + 0.66 * (TB - TA), 'carYellow')
-car(AX + 1.45, TA + 0.3 * (TB - TA), 'carBlue')
+car(AX - 1.45, TA + 0.7 * (TB - TA), 'carYellow')
+car(AX + 1.45, TA + 0.44 * (TB - TA), 'carBlue')
 
 
 # ------------------------------------------------------------------ the lower town: the old commercial buildings, the lower station, the Turri
@@ -418,21 +420,21 @@ def town_block(x0, x1, storeys, role, west):
     K.hip('tin', x0 + 0.4, y0 + 0.4, x1 - 0.4, y1 - 0.4, top - 0.1, 1.5, over=0.0)
 
 
-for x0, x1, storeys, k, west in ((-36.0, -29.2, 3, 2, True), (-17.0, -9.4, 3, 3, False), (-8.9, 1.6, 4, 4, False), (16.4, 24.8, 3, 1, True),
-                                 (25.3, 33.8, 3, 0, False)):
+for x0, x1, storeys, k, west in ((-36.0, -29.2, 2, 2, True), (-17.0, -9.4, 3, 3, False), (-8.9, 1.6, 2, 4, False), (16.4, 24.8, 3, 1, True),
+                                 (25.3, 33.8, 2, 0, False)):
     town_block(x0, x1, storeys, f'plaster{k}', west)
 
 # the Turri building and its clock tower
-town_block(-28.8, -17.4, 4, 'plasterT', False)
+town_block(-28.8, -17.4, 3, 'plasterT', False)
 TCX, TW, T0Y, T1Y = -23.0, 2.3, YF - 0.8, YF + 3.8
 TCY = (T0Y + T1Y) / 2
 TOL = [(TCX - TW, T0Y), (TCX + TW, T0Y), (TCX + TW, T1Y), (TCX - TW, T1Y)]
 K.box('plasterT', TCX - TW, T0Y, TCX + TW, T1Y, -0.5, 21.0)
 K.plinth('stone', TOL, h=0.7, out=0.25)
-for z in (4.4, 7.8, 11.2, 14.6, 16.6):
+for z in (4.4, 7.8, 11.2, 14.6, 16.4):
     K.string_course('trim', TOL, z, out=0.25, h=0.34)
 for u in (-TW + 0.3, TW - 0.3):                                                          # the quoins up its corners
-    for zq in range(1, 21, 1):
+    for zq in range(1, 17):
         wq = 0.62 if zq % 2 else 0.42
         K.relief('trim', TCX, T0Y, 0.0, -1.0, -0.1, 0.2, quad(u - wq / 2, zq - 0.45, u + wq / 2, zq + 0.4))
 arch('trim', TCX, T0Y, 0.7, 0.0, -1.0, 2.6, 3.8, 1.9, 3.4, 0.35)
@@ -503,6 +505,7 @@ K.relief('trim', AX, YF, 0.0, -1.0, -0.1, 0.32, [(0.6 * math.cos(k * math.pi / 8
 K.relief('glass', AX, YF, 0.0, -1.0, -0.1, 0.36, [(0.38 * math.cos(k * math.pi / 8), 7.0 + 0.38 * math.sin(k * math.pi / 8)) for k in range(16)])
 panel('roof0', (LX0 - 0.6, YB + 1.3, 6.1), (LX0 - 0.6, YF - 0.5, 6.1), (4.4 + 0.6, 0.0, 2.6))
 panel('roof0', (LX1 + 0.6, YF - 0.5, 6.1), (LX1 + 0.6, YB + 1.3, 6.1), (-4.4 - 0.6, 0.0, 2.6))
+K.prism_y('roof0', YF - 0.5, YB + 1.3, [(AX - 0.32, 8.6), (AX + 0.32, 8.6), (AX, 8.95)])                 # its ridge cap
 
 # the upper station and the lookout
 US0, US1, UY0, UY1 = AX - 4.6, AX + 4.6, TB - 0.4, TB + 6.2
@@ -552,6 +555,8 @@ lamp(MX0 + 4.0, MY0 + 1.0, ZB + 0.27, 3.4)
 # the stairway beside the ascensor: its steps, walls and handrails
 STEPS, zs, y = [], 0.0, YB - 0.4
 while y < Y1 and PL.r(SX, y + 0.4) < PL.reach - 8.0:
+    if ground_m(SX, y + 0.2) + 0.12 < zs - 0.05:
+        break                                                                            # over the crest: the stairway ends
     zs = max(zs, ground_m(SX, y + 0.2) + 0.12)
     K.box('conc', SX - 1.0, y, SX + 1.0, y + 0.42, zs - 1.3, zs)
     STEPS.append((y + 0.2, zs))
@@ -570,7 +575,7 @@ def chord(y, margin):
 
 
 for yk in (YK, YS):
-    hx = chord(yk, 2.5)
+    hx = chord(yk, 4.0)
     K.box('conc', -hx, yk - 0.15, hx, yk + 0.15, -0.2, 0.18)
 POLES = [-28.0, -14.0, 0.0, 14.0, 28.0]
 for x in POLES:
@@ -608,9 +613,9 @@ for dy in (-0.85, 0.85):
     K.blob('lampGlass', BX0 - 0.04, BUS_Y + dy, 1.0, 0.17, 1.0)
 for wx in (BX0 + 1.75, BX1 - 2.4):
     K.relief('dark', wx, BUS_Y - 1.25, 0.0, -1.0, -0.05, 0.015, [(0.7 * math.cos(k * math.pi / 10), 0.45 + 0.7 * math.sin(k * math.pi / 10)) for k in range(11)])
-    for yw, sgn in ((BUS_Y - 1.28, 1.0), (BUS_Y + 0.96, 1.0)):
+    for yw in (BUS_Y - 1.28, BUS_Y + 0.96):
         cylinder(nm('vpTyre'), TYRE, 0.52 * S, 0.32 * S, (0.0, 0.0, 0.0), segs=20,
-                 matrix=Matrix.Translation(PL.p(wx, yw, 0.52)) @ Matrix.Rotation(-sgn * math.pi / 2, 4, 'X'))
+                 matrix=Matrix.Translation(PL.p(wx, yw, 0.52)) @ Matrix.Rotation(-math.pi / 2, 4, 'X'))
     cylinder(nm('vpHub'), ROLES['chrome'], 0.26 * S, 0.06 * S, (0.0, 0.0, 0.0), segs=16,
              matrix=Matrix.Translation(PL.p(wx, BUS_Y - 1.33, 0.52)) @ Matrix.Rotation(-math.pi / 2, 4, 'X'))
 for dy in (-0.35, 0.35):                                                                 # its poles up to the wires
@@ -650,7 +655,7 @@ def palm(x, y, h, seed):
             bm.faces.new((mid[i], right[i], right[i + 1], mid[i + 1]))
 
 
-hx = chord(YQ, 1.5)
+hx = chord(YQ, 2.6)
 K.box('stone', -hx, YQ - 0.6, hx, YQ + 0.3, SEA - 0.8, 0.0)
 K.box('conc', -hx, YQ - 0.8, hx, YQ + 0.1, 0.0, 0.3)
 for k in range(10):
@@ -660,7 +665,7 @@ for k in range(10):
         K.blob('iron', x, YQ - 0.35, 0.88, 0.24, 0.7)
 for k in range(8):
     x = -30.0 + 8.0 * k
-    if abs(x) < chord(-19.6, 4.0):
+    if abs(x) < chord(-19.6, 4.0) and not BX0 - 1.0 < x < BX1 + 1.5:
         palm(x, -19.6, rng.uniform(7.0, 8.6), 70 + k)
         lamp(x + 4.0, -18.0, 0.0, 3.8)
         bench(x + 2.0, -20.6, 0.0, 0.0)
@@ -669,7 +674,7 @@ K.box('conc', -8.35, -33.15, -3.65, YQ - 0.8, -0.3, -0.05)
 y = -32.6
 while y < YQ - 1.0:
     for x in (-7.9, -4.1):
-        cylinder(nm('vpPile'), ROLES['conc'], 0.24 * S, (0.0 - SEA + 0.5) * S, PL.p(x, y, SEA - 0.5), segs=10)
+        cylinder(nm('vpPile'), ROLES['conc'], 0.24 * S, (0.2 - SEA) * S, PL.p(x, y, SEA - 0.5), segs=10)
     y += 2.6
 for x in (-8.1, -3.9):
     for i in range(16):
@@ -693,10 +698,11 @@ def hull(role, x, y, a, ln, bw, hh):
         top, keel, cut = hh + 0.38 * t * t, -0.6 * hh * (1.0 - t ** 3) - 0.05, 0.55 * hh + 0.12 * t
         bc = b * 0.96
         lower.append([(-bc, cut), (-0.6 * b, keel + 0.12), (0.0, keel), (0.6 * b, keel + 0.12), (bc, cut)])
-        upper.append([(-b, top), (-bc, cut), (bc, cut), (b, top)])
+        bi = b - 0.12 if b > 0.3 else 0.6 * b                                             # the bulwarks round the sunk deck
+        upper.append([(-b, top), (-bc, cut), (bc, cut), (b, top), (bi, top), (bi, hh - 0.15), (-bi, hh - 0.15), (-bi, top)])
         for ring in (lower[-1], upper[-1]):
             ring[:] = [(u, v, z) for v, z in ring]
-    for rings, r in ((lower, role), (upper, 'hullWhite' if role != 'hullWhite' else 'trim')):
+    for rings, r in ((lower, 'hullWhite' if role != 'hullWhite' else 'hullBlue'), (upper, role)):
         bm = K.bm(r)
         vs = [[bm.verts.new(PL.p(x + c * u - s_ * v, y + s_ * u + c * v, SEA + z)) for u, v, z in ring] for ring in rings]
         for r0, r1 in zip(vs, vs[1:]):
@@ -708,7 +714,7 @@ def hull(role, x, y, a, ln, bw, hh):
     deck = [(x + c * (t - 0.5) * ln - s_ * sg * 0.88 * bw / 2 * (1.0 - max(0.0, (t - 0.42) / 0.58) ** 1.7),
              y + s_ * (t - 0.5) * ln + c * sg * 0.88 * bw / 2 * (1.0 - max(0.0, (t - 0.42) / 0.58) ** 1.7))
             for sg, ts in ((-1.0, (0.02, 0.2, 0.4, 0.6, 0.75)), (1.0, (0.75, 0.6, 0.4, 0.2, 0.02))) for t in ts]
-    K.solid('deck', deck, SEA + hh - 0.1, SEA + hh + 0.04)
+    K.solid('deck', deck, SEA + hh - 0.2, SEA + hh - 0.12)
 
 
 def boat(role, kind, x, y, a, ln, bw):
@@ -716,7 +722,7 @@ def boat(role, kind, x, y, a, ln, bw):
     wheelhouse and mast."""
     hull(role, x, y, a, ln, bw, 0.8)
     c, s_ = math.cos(a), math.sin(a)
-    z0 = SEA + 0.84
+    z0 = SEA + 0.68
     if kind == 'launch':
         lc, wc, cx, cy = ln * 0.36, bw * 0.62, x + c * ln * 0.06, y + s_ * ln * 0.06
         K.turned_box('cabin', cx, cy, lc, wc, z0, z0 + 1.25, a)

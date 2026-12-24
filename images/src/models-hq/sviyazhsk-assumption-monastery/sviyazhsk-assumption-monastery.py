@@ -424,10 +424,10 @@ def ribbed(name, mat, prof, x, y, z, ribs, rib_r, segs=40):
 
 def onion(name, x, y, z, r, h, mat, ribs=12):
     """An onion dome on its moulded neck, ribbed, its cross on top."""
-    neck = r * 0.55
+    neck = r * 0.7
     lathe(name + 'Neck', TRIM, [(neck * S, 0.0), (neck * S, 0.18 * h * S), ((neck + 0.12) * S, 0.2 * h * S), ((neck + 0.12) * S, 0.26 * h * S)],
           PL.p(x, y, z), segs=24)
-    prof = [(r * 0.6, 0.0), (r * 0.95, 0.12 * h), (r, 0.24 * h), (r * 0.82, 0.42 * h), (r * 0.5, 0.6 * h), (r * 0.22, 0.75 * h), (r * 0.08, 0.86 * h),
+    prof = [(r * 0.72, 0.0), (r * 0.95, 0.12 * h), (r, 0.24 * h), (r * 0.82, 0.42 * h), (r * 0.5, 0.6 * h), (r * 0.22, 0.75 * h), (r * 0.08, 0.86 * h),
             (0.0, 0.9 * h)]
     ribbed(name, mat, prof, x, y, z + 0.24 * h, ribs, max(0.05, r * 0.05), segs=32)
     cross(name + 'Cross', x, y, z + 0.24 * h + 0.86 * h, max(1.2, h * 0.7))
@@ -805,7 +805,7 @@ for o in (-0.7, 0.0, 0.7):
 K.build({'white': WHITE, 'trim': TRIM, 'roof': ROOF, 'dark': DARK, 'door': M['door'], 'step': STEP, 'timber': TIMBER, 'hullW': HULLW}, 'sv')
 finish('svSeams', SEAMS, SEAM, smooth_sides=False)
 
-# ------------------------------------------------------------------ lime clumps on the slopes and in the grounds, a few soft tufts of grass
+# ------------------------------------------------------------------ lime clumps on the slopes and in the grounds
 BUILT = [(-17.0, 1.0, 11.0, 19.0), (5.5, -8.5, 20.0, 0.5), (MX0 - 0.5, MY0 - 0.5, MX1 + 0.5, MY1 + 0.5), (GX - 4.5, WY0 - 2.0, GX + 4.5, CY0),
          (PX - 8.5, PY0 - 8.5, PX + 2.0, PY0 + 1.0)]
 
@@ -840,7 +840,6 @@ for k, (cx, cy, r) in enumerate(((-28.0, 4.0, 6.0), (-25.0, 22.0, 6.0), (27.0, 3
 for k, (cx, cy, r) in enumerate(((-18.5, -5.0, 3.0), (17.0, 12.0, 4.0), (13.0, 21.5, 3.5))):
     wood(land, clump(cx, cy, r, open_ground), kind='broadleaf', size=0.055, density=2.6, cap=5, gaps=0.02, edge=0.02, seed=95 + k,
          colours=('#4a7634', '#55803a', '#3f6b2e'))
-grass_drifts(land, slopes, size=0.022, cap=260, seed=61, density=1.2, colours=('#5a8c3e', '#669646', '#4f8136'))
 
 # ------------------------------------------------------------------ people in the grounds, at the gate, on the stair, the beach and the landing stage
 SPOTS = [(-4.0, -5.0), (0.5, -2.0), (-8.0, -1.0), (12.0, 4.0), (-14.0, 21.0), (4.0, 22.0), (GX - 0.6, WY0 - 2.3)]
