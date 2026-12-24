@@ -38,7 +38,7 @@ SHELL = tex('pbShell', '#3a342c', 0.75, '#332e27', 0.4)
 SCUTE = tex('pbScute', '#5d5546', 0.7, '#4e4739', 0.3, bump=0.3, grain=0.02)
 SKIN = tex('pbSkin', '#6e685c', 0.85, '#615b50', 0.2, bump=0.5, grain=0.015)
 LION = tex('pbSeaLion', '#75624f', 0.55, '#86725c', 0.6, bump=0.05, grain=0.05)
-IGUANA = tex('pbIguana', '#585049', 0.8, '#7a4a3b', 0.25, bump=0.6, grain=0.012)
+IGUANA = tex('pbIguana', '#77716a', 0.8, '#8a6656', 0.25, bump=0.6, grain=0.012)
 SALT = material('pbSalt', '#cfc9bb', 0.9)
 DARK = material('pbDark', '#1d1a17', 0.35)
 DRIFT = tex('pbDrift', '#b8ad9a', 0.85, '#a89c88', 0.5, bump=0.3, grain=0.03)
@@ -59,7 +59,7 @@ WOODS = {
     'green': tex('pbBoardGreen', '#3b7a4b', 0.7, '#346d43', 0.4, bump=0.15, grain=0.02),
 }
 INK = {'black': material('pbInkBlack', '#211d1a', 0.6), 'white': material('pbInkWhite', '#f3efe4', 0.6), 'yellow': material('pbInkYellow', '#f0c845', 0.5)}
-INK_ON = {'grey': 'black', 'brown': 'white', 'dark': 'yellow', 'pale': 'black', 'blue': 'white', 'red': 'white', 'white': 'black', 'yellow': 'black', 'green': 'yellow'}
+INK_ON = {'grey': 'black', 'brown': 'yellow', 'dark': 'yellow', 'pale': 'black', 'blue': 'white', 'red': 'yellow', 'white': 'black', 'yellow': 'black', 'green': 'white'}
 
 # ------------------------------------------------------------------ the ground: the sea on the left, the beach rising from it
 SEA_Z = -0.3
@@ -181,25 +181,11 @@ def foam_run(Y0, Y1, back, front, thick):
 
 Y = -6.0
 while Y < 6.0:
-    run = rng.uniform(0.8, 2.2)
+    run = rng.uniform(1.6, 3.2)
     Y1 = Y + run
     if all(math.hypot(shore(t), t) < REACH - 0.6 for t in (Y, Y1)):
-        foam_run(Y, Y1, rng.uniform(0.25, 0.4), 0.05, 0.05)
-    Y = Y1 + rng.uniform(0.25, 0.8)
-Y = -5.5
-while Y < 5.5:                 # a broken line of surf farther out
-    run = rng.uniform(0.6, 1.8)
-    Y1 = Y + run
-    if all(math.hypot(shore(t) - 1.1, t) < REACH - 0.6 for t in (Y, Y1)):
-        n = max(2, int(run / 0.2))
-        rs = []
-        for i in range(n + 1):
-            t = Y + run * i / n
-            X = shore(t) - 1.1 + 0.12 * math.sin(t * 2.1)
-            w = 0.18 * max(0.0, math.sin(math.pi * i / n)) ** 0.5 + 0.02
-            rs.append([W @ Vector(p) for p in ((X - w, t, SEA_Z + 0.005), (X, t, SEA_Z + 0.045), (X + w, t, SEA_Z + 0.005))])
-        rings_into(foam, rs)
-    Y = Y1 + rng.uniform(0.4, 1.2)
+        foam_run(Y, Y1, rng.uniform(0.14, 0.24), 0.04, 0.035)
+    Y = Y1 + rng.uniform(0.15, 0.4)
 finish('pbFoam', foam, FOAM, smooth_all=True)
 
 # ------------------------------------------------------------------ the barrel post box
@@ -207,6 +193,9 @@ HX, HY = 0.35, 0.35
 HZ = ground(HX, HY)
 H0 = Vector((HX, HY, HZ))
 FACE = math.atan2(CAM.y, CAM.x)                 # the side towards the camera
+HS = 1.15                                        # the post box drawn larger than life, to stand out of its heap
+W_BEACH = W
+W = W @ Matrix.Translation(H0) @ Matrix.Scale(HS, 4) @ Matrix.Translation(-H0)
 cube(bmfor(POST), Matrix.Translation(H0 + Vector((0.0, 0.0, 0.62))) @ Matrix.Rotation(FACE, 4, 'Z'), (0.26, 0.26, 1.9))
 B0, BH = 1.56, 1.06                              # the barrel's foot and height above the beach
 
@@ -226,10 +215,10 @@ for k in range(N):                               # the staves, a groove between 
         am = (a0 + a1) / 2
         rs.append([H0 + Vector((math.cos(a) * rr, math.sin(a) * rr, z)) for a, rr in ((a0, r - 0.006), (am, r + 0.012), (a1, r - 0.006), (a1, r - 0.06), (a0, r - 0.06))])
     rings_into(bmfor(STAVE[k % 2]), [[W @ p for p in r] for r in rs])
-lathe('pbBarrelCore', CORE, [((barrel_r(t) - 0.045) * S, BH * t * S) for t in (0.0, 0.25, 0.5, 0.75, 1.0)], W @ (H0 + Vector((0.0, 0.0, B0))), segs=36)
+lathe('pbBarrelCore', CORE, [((barrel_r(t) - 0.045) * S * HS, BH * t * S * HS) for t in (0.0, 0.25, 0.5, 0.75, 1.0)], W @ (H0 + Vector((0.0, 0.0, B0))), segs=36)
 for t in (0.07, 0.27, 0.73, 0.93):               # the iron hoops, standing proud
     r, z = barrel_r(t) + 0.012, BH * t
-    lathe(f'pbHoop{t}', IRON, [(r * S, (z - 0.04) * S), ((r + 0.035) * S, (z - 0.04) * S), ((r + 0.035) * S, (z + 0.04) * S), (r * S, (z + 0.04) * S)],
+    lathe(f'pbHoop{t}', IRON, [(r * S * HS, (z - 0.04) * S * HS), ((r + 0.035) * S * HS, (z - 0.04) * S * HS), ((r + 0.035) * S * HS, (z + 0.04) * S * HS), (r * S * HS, (z + 0.04) * S * HS)],
           W @ (H0 + Vector((0.0, 0.0, B0))), segs=48)
 lid = Matrix.Translation(H0 + Vector((0.0, 0.0, B0 + BH - 0.02))) @ Matrix.Rotation(FACE + 0.3, 4, 'Z')
 for i in range(4):                               # the lid, of planks cut round, with its handle
@@ -242,7 +231,7 @@ for dz in (-0.09, 0.09):
     cube(bmfor(IRON), hatch @ Matrix.Translation((0.035, -0.05, dz)), (0.02, 0.3, 0.035))
 cube(bmfor(IRON), hatch @ Matrix.Translation((0.04, 0.15, 0.0)), (0.025, 0.04, 0.09))
 # its little gabled roof of planks, on two gable boards standing on the lid
-RY = FACE + 0.55                                 # the ridge's direction
+RY = FACE + math.pi / 2 + 0.3                    # the ridge's direction, across the view so its front slope shows
 ROOFM = Matrix.Translation(H0 + Vector((0.0, 0.0, B0 + BH + 0.03))) @ Matrix.Rotation(RY, 4, 'Z')
 SPAN, RISE, LEN, EAVE = 0.6, 0.42, 1.36, 0.3
 for e in (-1, 1):
@@ -260,6 +249,7 @@ for s in (-1, 1):                                # each slope: planks down it, g
         m = ROOFM @ Matrix.Translation((0.0, y_, z_)) @ Matrix.Rotation(-s * ang, 4, 'X')
         cube(bmfor(ROOF), m, (LEN + rng.uniform(-0.04, 0.04), 0.115, 0.04))
 cube(bmfor(STAVE[1]), ROOFM @ Matrix.Translation((0.0, 0.0, EAVE + RISE + 0.07)), (LEN + 0.06, 0.12, 0.07))
+W = W_BEACH
 
 
 # ------------------------------------------------------------------ the signboards piled round it
@@ -282,7 +272,7 @@ def board(c, xax, normal, L, Wd, T=0.045, kind=None, carve=True):
     kind = kind or rng.choice(('grey', 'grey', 'brown', 'brown', 'dark', 'pale', 'blue', 'red', 'white', 'yellow', 'green'))
     m = Matrix.Translation(c) @ axes(xax, normal)
     cube(bmfor(WOODS[kind]), m, (L, Wd, T))
-    if carve and Wd >= 0.16 and rng.random() < 0.75:
+    if carve and Wd >= 0.16 and rng.random() < 0.55:
         letters(m, L, Wd, T, INK_ON[kind])
 
 
@@ -326,7 +316,7 @@ for k, (dx, dy, hgt) in enumerate(SIGNPOSTS):    # posts standing out of the hea
 for j, (dz, dyaw) in enumerate(((1.05, 0.0), (1.32, 0.25))):    # names nailed to the post box's own post
     yaw = FACE + math.pi / 2 + dyaw
     nrm = outward(FACE)
-    board(H0 + Vector((0.0, 0.0, dz)) + nrm * 0.16, Vector((math.cos(yaw), math.sin(yaw), 0.05 * (j - 0.5))), nrm, 0.7, 0.2)
+    board(H0 + Vector((0.0, 0.0, dz)) + nrm * 0.18, Vector((math.cos(yaw), math.sin(yaw), 0.05 * (j - 0.5))), nrm, 0.7, 0.2)
 
 
 # ------------------------------------------------------------------ the prickly-pear cactus trees
@@ -461,11 +451,11 @@ def sea_lion(x, y, yaw):
     ellipsoid(bmfor(DARK), T @ Matrix.Translation((1.19, 0.0, 0.645)), (0.03, 0.04, 0.025), 8, 6)
 
 
-sea_lion(-1.2, -3.5, math.radians(-18))
+sea_lion(-0.6, -3.8, math.radians(-14))
 
 
 # ------------------------------------------------------------------ the marine iguanas on the rocks
-def iguana(k, x, y, yaw, s=1.0, bend=1.0):
+def iguana(k, x, y, yaw, s=1.25, bend=1.0):
     spine = [(0.3, 0.0, 0.015), (0.27, 0.0, 0.035), (0.22, 0.0, 0.048), (0.16, 0.0, 0.045), (0.11, 0.0, 0.042), (0.04, 0.0, 0.06), (-0.06, 0.0, 0.07), (-0.16, 0.0, 0.065),
              (-0.26, 0.0, 0.05), (-0.36, 0.015, 0.035), (-0.5, 0.05, 0.025), (-0.66, 0.1, 0.017), (-0.82, 0.12, 0.01), (-0.95, 0.1, 0.005)]
     R = Matrix.Rotation(yaw, 3, 'Z')

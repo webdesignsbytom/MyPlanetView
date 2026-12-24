@@ -47,7 +47,11 @@ describe('StampLabPage (dev server only)', () => {
     const order = [...document.querySelectorAll('[data-stamp-section]')].map((group) => group.dataset.stampSection);
     expect(order.slice(0, 2)).toEqual(['one-of-each', 'one-of-each-worn']);
     const names = (id) => [...tiles(id)].map((tile) => tile.querySelector('figcaption strong').textContent);
-    expect(names('one-of-each-worn')).toEqual(names('one-of-each'));
+    // All but the kinds always printed perfect (24 Dec 2026, the user's word: "they can always be
+    // perfect this type of stamp")
+    const perfect = ['Gold postmarks', 'Round rubber stamps'];
+    expect(names('one-of-each-worn')).toEqual(names('one-of-each').filter((name) => !perfect.includes(name)));
+    expect(names('one-of-each')).toEqual(expect.arrayContaining(perfect));
     const worn = [...tiles('one-of-each-worn')].map((tile) => tile.querySelector('[data-stamp-worn]'));
     const filters = worn.map((drawing) => drawing.dataset.stampWorn);
     // Each its own filter, which is on the page, and set on the drawing

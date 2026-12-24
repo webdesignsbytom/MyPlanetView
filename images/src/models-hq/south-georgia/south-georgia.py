@@ -64,19 +64,32 @@ PL = HPlan(0.036)
 S = PL.S
 K = Kit(PL)
 CX, CY, CA = -5.0, -3.0, math.radians(-30.0)              # the church: its tower's front middle and its turn
-TANKS = ((13.0, 6.5, 3.5, 6.5), (21.0, 2.0, 4.0, 7.2), (28.0, 9.0, 3.4, 6.0))     # the oil tanks: x, y, radius, height
+TANKS = ((13.0, 6.5, 3.0, 5.6), (20.5, 2.0, 3.4, 6.2), (27.0, 9.0, 3.0, 5.2))     # the oil tanks: x, y, radius, height
 SHED = (30.0, -7.0, math.radians(12.0), 12.0, 6.0)                                 # the shed: x, y, turn, length, depth
-SHIP = (16.0, -14.0, math.radians(168.0), math.radians(-9.0), -1.4)                # the Petrel: x, y, heading, heel, keel
+SHIP = (16.0, -16.0, math.radians(168.0), math.radians(-9.0), -1.4)                # the Petrel: x, y, heading, heel, keel
+# the church, in its own frame: x across, y from the tower's front back to the chancel
+NW, N0, N1, EAVE, RIDGE = 4.6, 2.9, 19.0, 6.0, 11.8       # the nave
+TW, T1, TB, TH, SP = 2.5, 4.6, 12.6, 16.4, 10.5             # the tower: half-width, back, belfry floor, top, spire
+CW, C1, CE, CR = 3.0, 23.4, 4.2, 7.2                       # the chancel
+PW, P0, PE, PR = 1.6, -2.6, 3.2, 4.8                       # the porch
+PADZ = 1.7                                                 # its level terrace on the slope
 
 
 # ------------------------------------------------------------------ the ground: the cove in front, the shingle shore, the tussock rising behind
 def shore(X):
-    return -13.0 + 2.5 * math.sin(X / 11.0 + 0.4) + 1.0 * math.sin(X / 4.3)
+    return -15.0 + 2.5 * math.sin(X / 11.0 + 0.4) + 1.0 * math.sin(X / 4.3)
 
 
 def sea_d(X, Y):
     """Metres out into the cove from the shore (below 0 inland)."""
     return shore(X) - Y + 0.6 * noise.noise(Vector((X * 0.08, Y * 0.08, 3.0)))
+
+
+def pad(X, Y):
+    """1 on the church's terrace, falling to 0 three metres out from it."""
+    u = (X - CX) * math.cos(CA) + (Y - CY) * math.sin(CA)
+    v = -(X - CX) * math.sin(CA) + (Y - CY) * math.cos(CA)
+    return 1.0 - sst(0.0, 3.0, max(abs(u) - NW - 0.8, P0 - 2.4 - v, v - C1 - 0.8, 0.0))
 
 
 def base(x, y):
@@ -85,7 +98,9 @@ def base(x, y):
     if s > 0.0:
         return 0.0
     fade = 1.0 - sst(PL.reach - 7.0, PL.reach - 0.5, math.hypot(X, Y))
-    return (1.4 * sst(0.0, 7.0, -s) + 3.0 * sst(2.0, 24.0, Y) + 0.15 * sst(0.0, 4.0, -s) * noise.noise(Vector((X / 6.0, Y / 6.0, 1.0)))) * fade * S
+    h = 1.4 * sst(0.0, 7.0, -s) + 3.0 * sst(2.0, 24.0, Y) + 0.15 * sst(0.0, 4.0, -s) * noise.noise(Vector((X / 6.0, Y / 6.0, 1.0)))
+    w = pad(X, Y)
+    return (h * (1.0 - w) + PADZ * w) * fade * S
 
 
 def cove(name):
@@ -175,8 +190,8 @@ MATS = {'board': mat('sgBoard', '#f2efe8', '#e8e4db', 0.7, 2.0, 0.08, 0.05),
         'shade': material('sgShade', '#1f1d1b', 0.9),
         'door': mat('sgDoor', '#5d4632', '#523d2b', 0.7, 0.3, 0.2, 0.03),
         'gold': material('sgGold', '#c9a23c', 0.35, metallic=0.85),
-        'rust': mat('sgRust', '#8a4a2c', '#6a361f', 0.9, 0.6, 0.5, 0.05, True),
-        'rust2': mat('sgRust2', '#a15b35', '#7c4426', 0.9, 0.5, 0.5, 0.05, True),
+        'rust': mat('sgRust', '#7a3f25', '#5e301c', 0.9, 0.6, 0.5, 0.05, True),
+        'rust2': mat('sgRust2', '#8f4f2e', '#6e3a22', 0.9, 0.5, 0.5, 0.05, True),
         'rust3': mat('sgRust3', '#5e3424', '#4b2a1d', 0.9, 0.5, 0.5, 0.05, True),
         'iron': material('sgIron', '#2a2a2c', 0.55, metallic=0.5),
         'hull': mat('sgHull', '#3d2c24', '#6b3a22', 0.85, 0.8, 0.4, 0.05, True),
@@ -335,10 +350,6 @@ def tiled(cx, cy, z0, prof, sides, tile, pattern, roll):
 
 
 # ------------------------------------------------------------------ the church, in its own frame: x across, y from the tower's front back to the chancel
-NW, N0, N1, EAVE, RIDGE = 4.6, 2.9, 19.0, 6.0, 11.8       # the nave
-TW, T1, TB, TH, SP = 2.5, 4.6, 12.6, 16.4, 10.5             # the tower: half-width, back, belfry floor, top, spire
-CW, C1, CE, CR = 3.0, 23.4, 4.2, 7.2                       # the chancel
-PW, P0, PE, PR = 1.6, -2.6, 3.2, 4.8                       # the porch
 PL.set(CX, CY, CA)
 FL = max(gz(*PL.world(x, y)) for x in (-NW, 0.0, NW) for y in (P0 - 1.0, N0, 10.0, C1)) + 0.45
 PL.set(CX, CY, CA, FL)

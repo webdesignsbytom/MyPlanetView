@@ -41,15 +41,16 @@ def nm(prefix):
 GY0, GY1 = -13.3, -10.5                              # the gates' front and back faces, in their frame
 GW = 9.0                                             # half the gates' width
 ZS, ZM, ZA = 7.0, 10.2, 12.6                         # the side sections' cornice, the middle's, the attic's top
-GATE_AT = (-9.0, 2.9)                                # the gates' move into place
+GATE_AT = (-7.5, 3.4)                                # the gates' move into place
 CY = 3.5                                             # the church's front, in its frame
 CH = (-10.0, CY, 10.0, 17.5)                         # the church and its aisles, in its frame
 TOWER = (10.0, CY, 15.0, CY + 5.0)
-CHURCH_AT = (3.5, 2.0)                               # the church's move once turned a quarter clockwise
+CK = 0.85                                            # the church drawn a little smaller, so the gates lead
 FRONT_X = 7.0                                        # where its front stands in the square
+CHURCH_AT = (FRONT_X - CY * CK, 2.0)                 # the church's move once turned a quarter clockwise
 G_RECT = (-GW + GATE_AT[0], GY0 + GATE_AT[1], GW + GATE_AT[0], GY1 + GATE_AT[1])
-C_RECT = (FRONT_X, 2.0 - 10.0, 2.0 + 17.5 + 1.5, 12.0)
-T_RECT = (FRONT_X, -13.0, FRONT_X + 5.0, -8.0)
+C_RECT = (FRONT_X, 2.0 - 10.0 * CK, CHURCH_AT[0] + (CH[3] + 0.5) * CK, 2.0 + 10.0 * CK)
+T_RECT = (FRONT_X, 2.0 - 15.0 * CK, FRONT_X + 5.0 * CK, 2.0 - 10.0 * CK)
 R_SQ = 21.5                                          # the square's radius about the tile's centre
 SETT = 0.42
 
@@ -62,9 +63,9 @@ def on_square(x, y):
     return PL.r(x, y) < R_SQ and not (x > FRONT_X - 0.4 and y > T_RECT[1] - 0.4)
 
 
-def place(objs, angle, dx, dy):
-    """Turns objects about the tile's centre by `angle` and moves them dx, dy metres."""
-    m = Matrix.Translation((dx * S, dy * S, 0.0)) @ Matrix.Rotation(angle, 4, 'Z')
+def place(objs, angle, dx, dy, k=1.0):
+    """Scales objects by k about the tile's centre (at the ground), turns them by `angle`, moves them dx, dy metres."""
+    m = (Matrix.Translation((dx * S, dy * S, G * (1.0 - k))) @ Matrix.Rotation(angle, 4, 'Z') @ Matrix.Scale(k, 4))
     for ob in objs:
         ob.matrix_world = m @ ob.matrix_world
 
@@ -373,7 +374,7 @@ K.box('iron', tcx - 0.45, tcy - 0.06, tcx + 0.45, tcy + 0.06, 28.8, 28.95)
 
 
 K.build(MATS, 'azChurch')
-place(set(bpy.data.objects) - BEFORE, -math.pi / 2, *CHURCH_AT)
+place(set(bpy.data.objects) - BEFORE, -math.pi / 2, *CHURCH_AT, k=CK)
 K = Kit(PL)
 
 
@@ -432,7 +433,7 @@ def bench(x, y, a):
         K.turned_box('iron', x + c * u, y + s_ * u, 0.08, 0.55, 0.0, 0.45, a)
 
 
-for x, y in ((-19.6, -12.0), (1.6, -12.0), (-12.0, 4.0), (3.2, 7.5), (3.2, -3.5)):
+for x, y in ((-17.6, -10.2), (3.0, -11.6), (-12.0, 4.0), (3.2, 7.5), (3.2, -3.5)):
     lamp(x, y)
 for x, y, a in ((-6.0, 7.0, 0.0), (-15.0, 0.5, -0.6), (5.5, -16.0, 0.9)):
     bench(x, y, a)
@@ -478,7 +479,7 @@ def behind(x, y):
 wood(land, behind, kind='mixed', size=0.06, density=1.0, cap=34, seed=19, edge=0.3, gaps=0.3, avoid=avoid)
 grass_drifts(land, None, size=0.02, density=1.0, cap=260, seed=29, colours=('#62833d', '#71904a', '#5a7a38'), avoid=avoid)
 
-SPOTS = [(-9.5, -12.5), (-8.2, -11.6), (-10.5, -15.5), (-7.0, -17.0), (-15.0, -12.8), (-2.8, -13.0), (-4.0, -4.0), (-1.0, -1.5), (2.5, 3.0),
+SPOTS = [(-8.0, -12.0), (-6.7, -11.1), (-9.0, -15.0), (-5.5, -16.5), (-13.5, -12.3), (-1.3, -12.5), (-4.0, -4.0), (-1.0, -1.5), (2.5, 3.0),
          (5.6, 1.4), (5.4, 2.8), (-11.0, -3.0), (-14.0, 3.5), (0.5, -9.0), (1.0, -17.5), (-3.5, 9.5)]
 K.people(SPOTS, PL.people_scale(1.5), seed=1783)
 

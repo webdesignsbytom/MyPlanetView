@@ -232,8 +232,8 @@ const ONE_OF_EACH = {
     shows: 'Bon voyage (About, Home, the passport, a trip’s photo)',
     draw: (suffix = '') => <Postmark id={`lab-one-postmark${suffix}`} top='BON' bottom='VOYAGE' middle='ship' waves aria-hidden='true' className='postmark-green block h-auto w-full' />,
   },
-  'gold-postmarks': { shows: 'First Class (Pricing’s tickets)', ground: 'card', draw: () => <PlanStamp planId='PREMIUM' /> },
-  'rubber-stamps': { shows: 'Passport office (Contact, the passport)', ground: 'card', draw: () => <PassportOfficeStamp /> },
+  'gold-postmarks': { shows: 'First Class (Pricing’s tickets)', ground: 'card', alwaysPerfect: true, draw: () => <PlanStamp planId='PREMIUM' /> },
+  'rubber-stamps': { shows: 'Passport office (Contact, the passport)', ground: 'card', alwaysPerfect: true, draw: () => <PassportOfficeStamp /> },
   'country-stamps': {
     shows: 'France (the map’s loading screen, the pages’ photos)',
     draw: (suffix = '') => <CountryStamp id={`lab-one-country${suffix}`} code='FR' className='block h-auto w-full' />,
@@ -247,8 +247,11 @@ const ONE_OF_EACH = {
   'site-stamps': { shows: 'Saved (forms, once saved)', ground: 'card', draw: () => <SavedStamp /> },
 };
 
-// The groups the one-of-each rows take a stamp from (not the trials)
+// The groups the one-of-each rows take a stamp from (not the trials); the worn row leaves out the
+// kinds that are always printed perfect, the gold postmarks and the round rubber stamps (24 Dec
+// 2026, the user's word: "they can always be perfect this type of stamp")
 const SAMPLED_SECTIONS = SECTIONS.filter((section) => ONE_OF_EACH[section.id]);
+const WORN_SECTIONS = SAMPLED_SECTIONS.filter((section) => !ONE_OF_EACH[section.id].alwaysPerfect);
 
 // The country stamps' two borders drawn thicker, a trial (24 Dec 2026, the user's wish: "can i see
 // the country/city stamps with both borders a little thicker"): the outer line 4 -> 5.5 and the
@@ -295,7 +298,7 @@ function StampLabPage() {
           </Section>
 
           <Section id='one-of-each-worn' title='One of each, worn' note='The same stamps printed worn, as a real rubber stamp is: as sharp as the clean ones, with a few little bits missing where the ink didn’t take.'>
-            {SAMPLED_SECTIONS.map((section, i) => {
+            {WORN_SECTIONS.map((section, i) => {
               const sample = ONE_OF_EACH[section.id];
               return (
                 <StampTile key={section.id} name={section.name} where={sample.shows} ground={sample.ground} poster={sample.poster} worn={wornId(i)}>
