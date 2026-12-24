@@ -19,7 +19,7 @@ import hq
 from mathutils import Euler
 
 setup(base=False)
-S = 0.0145
+S = 0.025
 PL = Plan(S)
 THETA = math.radians(-24.0)                     # the statue's face turned to the camera, a little to one side
 TURN = Matrix.Rotation(THETA, 4, 'Z')
@@ -51,7 +51,7 @@ def W(x, y, z):
 
 # ------------------------------------------------------------------ the ground: the plaza's paving, lawn outside the cliffs
 def ground_pick(z, nz, x, y):
-    return 0 if math.hypot(x, y) / S < 63.0 else 1
+    return 0 if math.hypot(x, y) / S < 38.5 else 1
 
 
 ground_tile(lambda x, y: 0.0, [PAVE, LAWN], ground_pick, rings=300, segs=900)
@@ -281,14 +281,14 @@ mball('gwkConch', GOLD, [('ell', (-9.9, VY - 1.6, ZV + 40.2), (1.3, 1.1, 2.1), (
                          ('ell', (-9.6, VY - 1.6, ZV + 42.2), (0.6, 0.6, 1.0), 0.0)], res=0.2)
 
 # ------------------------------------------------------------------ the limestone cliffs round the plaza, sawn in courses, carved
-R0, R1 = 66.0, 73.0
-SEG = 9.0                                        # degrees each block of cliff spans
+R0, R1 = 40.5, 46.5
+SEG = 12.0                                       # degrees each block of cliff spans
 a = 18.0
 while a < 162.0:
     if any(abs(a + SEG / 2 - g) < SEG / 2 + 1.0 for g in (54.0, 126.0)):      # the passages through
         a += SEG
         continue
-    top = rng.uniform(20.0, 28.0)
+    top = rng.uniform(15.0, 22.0)
     a0, a1 = math.radians(a + 0.4), math.radians(a + SEG - 0.4)
     z, c = -0.5, 0
     while z < top - 0.5:
@@ -308,8 +308,8 @@ while a < 162.0:
     if rng.random() < 0.6:                                                # a carved panel on its face to the plaza
         nx, ny = -math.cos(am), -math.sin(am)
         px, py = math.cos(am) * (R0 - 0.3), math.sin(am) * (R0 - 0.3)
-        pw, z0 = 2 * R0 * math.sin((a1 - a0) / 2) - 2.4, rng.uniform(4.0, 7.0)
-        ph = min(top - z0 - 4.0, 11.0)
+        pw, z0 = 2 * R0 * math.sin((a1 - a0) / 2) - 2.4, rng.uniform(3.5, 5.0)
+        ph = min(top - z0 - 3.5, 10.0)
         K.relief('lime', px, py, nx, ny, -0.2, 0.7, [(uu, z0 + v) for uu, v in K.arch_band(pw, ph, pw - 1.0, ph - 0.8, 'rect')])
         for fx in (-0.25, 0.0, 0.25):                                     # figures standing out in it
             u = fx * pw
@@ -331,9 +331,9 @@ def outside(x, y):
     X, Y = x / S, y / S
     c, s_ = math.cos(-THETA), math.sin(-THETA)
     lx, ly = X * c - Y * s_, X * s_ + Y * c
-    return (math.hypot(lx, ly) - 76.0) / 8.0 if ly > -30.0 else -1.0
+    return (math.hypot(lx, ly) - 48.5) / 5.0 if ly > -22.0 else -1.0
 
 
-wood(area=outside, kind='broadleaf', size=4.0 * S, density=1.2, cap=140, seed=81, colours=('#3f7a32', '#4b8a3a', '#356a2b'),
+wood(area=outside, kind='broadleaf', size=3.2 * S, density=1.2, cap=140, seed=81, colours=('#3f7a32', '#4b8a3a', '#356a2b'),
      edge=0.2, gaps=0.05)
 render('bali')

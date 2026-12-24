@@ -95,6 +95,7 @@ M['rgRoof'] = material('rgRoof', '#a64a31', 0.8, vary='#97422b', vary_scale=10, 
 M['rgRoofB'] = material('rgRoofB', '#8f402d', 0.8, vary='#843a28', vary_scale=10, bump=0.12, bump_scale=240)
 M['rgCopper'] = material('rgCopper', '#5f9f87', 0.45, vary='#52907a', vary_scale=12, bump=0.05, bump_scale=200, metallic=0.3)
 M['rgDial'] = material('rgDial', '#213e7a', 0.4)
+M['rgGlass'] = material('rgGlass', '#34424f', 0.32, vary='#2d3945', vary_scale=40)
 M['rgDoor'] = material('rgDoor', '#4a3426', 0.7, vary='#3f2c20', vary_scale=30)
 M['rgShopG'] = material('rgShopG', '#3e5c4a', 0.6, vary='#375342', vary_scale=20)
 M['rgShopN'] = material('rgShopN', '#33415e', 0.6, vary='#2d3a54', vary_scale=20)
@@ -774,7 +775,7 @@ K.people(spots, PL.people_scale(exaggerate=1.5), seed=207)
 
 M['rgShell'] = material('rgShell', '#d9cfbd', 0.8)
 K.build({'brick': M['rgBrick'], 'brickD': M['rgBrickD'], 'trim': M['rgTrim'], 'stone': M['rgStone'], 'rgRoof': M['rgRoof'],
-         'rgRoofB': M['rgRoofB'], 'roof': M['rgRoof'], 'roofB': M['rgRoofB'], 'copper': M['rgCopper'], 'gold': M['gold'], 'glass': M['glass'],
+         'rgRoofB': M['rgRoofB'], 'roof': M['rgRoof'], 'roofB': M['rgRoofB'], 'copper': M['rgCopper'], 'gold': M['gold'], 'glass': M['rgGlass'],
          'doorw': M['rgDoor'], 'dark': M['shadow'], 'shopG': M['rgShopG'], 'shopN': M['rgShopN'], 'wood': M['rgWood'], 'woodD': M['rgWoodD'],
          'canvasA': M['rgCanvasA'], 'canvasB': M['rgCanvasB'], 'canvasC': M['rgCanvasC'], 'goodsA': M['rgGoodsA'], 'goodsB': M['rgGoodsB'],
          'goodsC': M['rgGoodsC'], 'iron': M['rgIron'], 'lampGlass': M['rgLampGlass'], 'rgShell': M['rgShell'],
