@@ -18,11 +18,62 @@ describe('special account passwords', () => {
     const passwords = Array.from({ length: 200 }, seedPassword);
     for (const password of passwords) {
       expect(isValidPassword(password)).toBe(true);
-      expect(password).toMatch(/^[A-Za-z2-9]{5}-[A-Za-z2-9]{5}-[A-Za-z2-9]{5}$/);
+      // 8 characters: one uppercase letter, one special character (never a hyphen), the rest
+      // lowercase letters and numbers, at least one of each
+      expect(password).toMatch(/^[A-Za-z2-9!@#$%&*?]{8}$/);
+      expect(password.match(/[A-Z]/g)).toHaveLength(1);
+      expect(password.match(/[!@#$%&*?]/g)).toHaveLength(1);
+      expect(password).toMatch(/[a-z]/);
+      expect(password).toMatch(/\d/);
+      expect(password).not.toContain('-');
       // Nothing easily mixed up when read out
       expect(password).not.toMatch(/[01OIlo]/);
     }
     expect(new Set(passwords).size).toBe(passwords.length);
+  });
+
+  it('puts the uppercase letter and the special character anywhere, not always in one place', () => {
+    const passwords = Array.from({ length: 200 }, seedPassword);
+    expect(new Set(passwords.map((p) => p.search(/[A-Z]/))).size).toBeGreaterThan(1);
+    expect(new Set(passwords.map((p) => p.search(/[!@#$%&*?]/))).size).toBeGreaterThan(1);
+  });
+});
+
+const BUSINESS_FOR_LIFE = [
+  ['mandy@myplanetview.com', 'Mandy'],
+  ['alexbrockington@myplanetview.com', 'Alex Brockington'],
+  ['vladana@myplanetview.com', 'Vladana'],
+  ['benhq@myplanetview.com', 'Ben HQ'],
+  ['ione@myplanetview.com', 'Ione'],
+  ['chloeg@myplanetview.com', 'Chloe G'],
+  ['jesssaunders@myplanetview.com', 'Jess Saunders'],
+  ['harper@myplanetview.com', 'Harper'],
+  ['josh@myplanetview.com', 'Josh'],
+  ['indigorose@myplanetview.com', 'Indigo Rose'],
+  ['mar@myplanetview.com', 'Mar'],
+  ['phoenix@myplanetview.com', 'Phoenix'],
+  ['asal@myplanetview.com', 'Asal'],
+  ['ellab@myplanetview.com', 'Ella B'],
+  ['alexb@myplanetview.com', 'Alex B'],
+  ['robb@myplanetview.com', 'Rob B'],
+];
+
+describe('the Business for life accounts', () => {
+  it('has each, Business free for life on a solo main map, as a paying Business member has it', () => {
+    for (const [email, name] of BUSINESS_FOR_LIFE) {
+      const written = SPECIAL_ACCOUNTS.find((a) => a.email === email);
+      const first = name.split(' ')[0];
+      expect(written).toMatchObject({ name, membership: { plan: 'REGULAR', forLife: true, extraMaps: 0 } });
+      expect(written.role).toBeUndefined();
+      expect(written.maps).toEqual([{ name: `${first}'s travels`, groupType: 'SOLO', travellers: [first] }]);
+    }
+  });
+
+  it('has no one else on Business, and Chloe, Sam and Laura on First Class', () => {
+    const business = SPECIAL_ACCOUNTS.filter((a) => a.membership?.plan === 'REGULAR').map((a) => a.email);
+    const firstClass = SPECIAL_ACCOUNTS.filter((a) => a.membership?.plan === 'PREMIUM').map((a) => a.email);
+    expect(business).toEqual(BUSINESS_FOR_LIFE.map(([email]) => email));
+    expect(firstClass).toEqual(['chloe@chloe.com', 'sam@sam.com', 'laura44b@aol.com']);
   });
 });
 

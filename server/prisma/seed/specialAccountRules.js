@@ -8,18 +8,30 @@ import { GROUP_TYPES, parseBirthDate } from '../../src/utils/travelValidation.js
 import { ROLES } from '../../src/utils/constants/userConstants.js';
 
 // No letters or digits that are easily confused (0 O o, 1 l I), so it can be read out or typed
-const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+const UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const LOWER = 'abcdefghijkmnpqrstuvwxyz';
+const DIGITS = '23456789';
+// Easy to type, none the site refuses (/ \ " '), never a hyphen (24 Dec 2026, the user's wish)
+export const SEED_PASSWORD_SPECIALS = '!@#$%&*?';
+export const SEED_PASSWORD_LENGTH = 8;
+
+const pick = (chars) => chars[randomInt(chars.length)];
 
 /**
- * A new random password the site's rules accept (utils/passwordRules.js): three groups of
- * five, joined by hyphens (the special character), with an uppercase letter and a number.
+ * A new random password the site's rules accept (utils/passwordRules.js), in the user's format
+ * (24 Dec 2026): 8 characters, exactly one uppercase letter and one special character, the rest
+ * lowercase letters and numbers, at least one of each, in a random order.
  */
 export function seedPassword() {
-  for (;;) {
-    const groups = Array.from({ length: 3 }, () => Array.from({ length: 5 }, () => LETTERS[randomInt(LETTERS.length)]).join(''));
-    const password = groups.join('-');
-    if (isValidPassword(password) && /[a-z]/.test(password)) return password;
+  const chars = [pick(UPPER), pick(SEED_PASSWORD_SPECIALS), pick(DIGITS), pick(LOWER)];
+  while (chars.length < SEED_PASSWORD_LENGTH) chars.push(pick(LOWER + DIGITS));
+  for (let i = chars.length - 1; i > 0; i -= 1) {
+    const j = randomInt(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
   }
+  const password = chars.join('');
+  if (!isValidPassword(password)) throw new Error('A seed password broke the site’s password rules');
+  return password;
 }
 
 /** A traveller as written: a first name, or `{ name, lastName, birthDate }`. */

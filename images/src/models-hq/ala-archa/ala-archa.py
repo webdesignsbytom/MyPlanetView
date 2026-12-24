@@ -12,7 +12,7 @@
 # The ground is one piece with the base (ground_tile); its rock, scree, snow and ice are painted from
 # fields worked out once on a grid, so their edges are crisp and never stepped.
 # Run: blender -b --factory-startup -P ala-archa.py -- ala-archa-1024.png 1024 ala-archa.blend [samples]
-import os, sys, math, random
+import os, sys, math, random, time
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
@@ -21,6 +21,7 @@ import scenery as sc
 import numpy as np
 
 setup(base=False)
+T0 = time.time()
 PL = Plan(0.022)
 S = PL.S
 rng = random.Random(7342)
@@ -165,6 +166,7 @@ def ranges():
 
 
 MZ, GULLY = ranges()
+print('ranges', round(time.time() - T0, 1))
 
 # ------------------------------------------------------------------ the glacier in its trough
 GLACIER = [(0.00, 0.64), (0.04, 0.47), (0.09, 0.31), (0.12, 0.17)]
@@ -362,6 +364,7 @@ for name, F in (('rockp', ROCKP), ('snowp', SNOWP), ('screep', SCREEP), ('icep',
     at = me.attributes.new(name, 'FLOAT', 'POINT')
     at.data.foreach_set('value', sample_many(F.astype(np.float64), vx, vy).astype(np.float32))
 me.update()
+print('ground', round(time.time() - T0, 1))
 
 
 # ------------------------------------------------------------------ helpers for things standing on the ground
@@ -428,7 +431,7 @@ for k, mat in enumerate(smats):
     if SV[k]:
         sc._mesh(f'aaSpruce{k}', SV[k], SF[k], [mat], smooth=True)
 sc._mesh('aaSpruceTrunks', TV, TF, [M['trunk']], smooth=True)
-print('spruce', trees)
+print('spruce', trees, round(time.time() - T0, 1))
 
 # ------------------------------------------------------------------ the river's stones and riffles
 STV, STF = [], []
@@ -708,4 +711,5 @@ for u, v in ((-0.16, 0.22), (-0.19, 0.25), (YURT[0] - 0.05, YURT[1] - 0.15)):
 spots.append((bx / S, by / S, (zb + 0.0025) / S))                       # one crossing the bridge
 K.people(spots, PL.people_scale(exaggerate=1.5), seed=7342)
 K.build({})
+print('scene', round(time.time() - T0, 1))
 render('ala-archa')

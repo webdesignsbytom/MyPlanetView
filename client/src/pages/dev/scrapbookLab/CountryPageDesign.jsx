@@ -69,7 +69,7 @@ function CountryPageDesign({ design, page, photos = [], note = '', blank = false
               {design.ribbon}
             </p>
           ) : null}
-          <h3 id={titleId} className='cpage-title'>
+          <h4 id={titleId} className='cpage-title'>
             {blank ? (
               <>
                 <span className='sr-only'>A blank page</span>
@@ -78,7 +78,7 @@ function CountryPageDesign({ design, page, photos = [], note = '', blank = false
             ) : (
               place
             )}
-          </h3>
+          </h4>
           {design.id === 'journal' || design.id === 'night' ? <Doodle name='swoosh' className='cpage-swoosh' pen={2.2} /> : null}
           <dl className='cpage-dates' style={tilt(id, 'dates', design.id === 'journal' ? 2 : 0)}>
             {dates.map(([label, words]) => (

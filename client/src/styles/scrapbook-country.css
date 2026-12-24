@@ -461,6 +461,24 @@
   .cpage-photo-list {
     grid-template-columns: repeat(var(--photo-cols, 3), minmax(0, 1fr));
   }
+  .cpage-title-area {
+    grid-area: title;
+  }
+  .cpage-poster-area {
+    grid-area: poster;
+  }
+  .cpage-photos-area {
+    grid-area: photos;
+  }
+  .cpage-notes-area {
+    grid-area: notes;
+  }
+  .cpage-stamps-area {
+    grid-area: stamps;
+  }
+  .cpage-map-area {
+    grid-area: map;
+  }
 
   .cpage[data-design='collage'] .cpage-grid {
     grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) minmax(0, 20rem);

@@ -40,11 +40,9 @@ const tilt = (id, key, most) => ({ '--turn': `${artTilt(id, key, most).toFixed(2
  * page nears the screen) and its passport stamp; the doodles, stickers, tape, the map scrap and
  * the postage stamp are drawn round them, the same each visit (scrapArt). `sight` is the
  * passport's stamp with its page's place (utils/scrapbook/sights.js seenSights); `landmark` the
- * landmarks reply's row, once loaded. `layout` (the postcard's 2 to 4, styles/scrapbook.css) moves
- * its parts round the page another way (24 Dec 2026, the user's wish: one look, laid out 3 or 4
- * ways); only the scrapbook lab asks for one yet.
+ * landmarks reply's row, once loaded.
  */
-function ScrapbookEntry({ sight, landmark, paper = 'kraft', flip = false, layout = null, mapId }) {
+function ScrapbookEntry({ sight, landmark, paper = 'kraft', flip = false, mapId }) {
   const titleId = useId();
   const [ref, near] = useNearScreen();
   const id = sight.landmarkId;
@@ -101,7 +99,6 @@ function ScrapbookEntry({ sight, landmark, paper = 'kraft', flip = false, layout
       className='scrap-page poster-look'
       data-paper={paper}
       data-flip={flip ? '' : undefined}
-      data-layout={layout || undefined}
       data-sight-entry={id}
       data-sight-paper={paper}
     >

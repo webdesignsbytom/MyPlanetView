@@ -300,63 +300,6 @@
     align-self: center;
   }
 
-  /* The postcard laid out other ways (24 Dec 2026, the user's wish: one look, its parts moved
-     round to make 3 or 4 pages; components/scrapbook/ScrapbookEntry.jsx `layout`, the scrapbook
-     lab's for now). 2: the postcard down one side beside the model, the map scrap and the moments,
-     the photos across the foot */
-  .scrap-page[data-paper='postcard'][data-layout='2'] .scrap-grid {
-    grid-template-columns: minmax(0, 10fr) minmax(0, 11fr);
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      'title title'
-      'model about'
-      'keep about'
-      'moments about'
-      'photos photos';
-  }
-  .scrap-page[data-paper='postcard'][data-layout='2'] .scrap-title-area {
-    justify-items: start;
-  }
-  /* 3: the photos first, under the name; the postcard down one side, the model, the map scrap
-     and the moments down the other */
-  .scrap-page[data-paper='postcard'][data-layout='3'] .scrap-grid {
-    grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
-    grid-template-rows: auto auto auto auto minmax(0, 1fr);
-    grid-template-areas:
-      'title title'
-      'photos photos'
-      'about model'
-      'about keep'
-      'about moments';
-  }
-  .scrap-page[data-paper='postcard'][data-layout='3'] .scrap-title-area {
-    justify-items: end;
-  }
-  /* 4: the model in the middle, the map scrap and the moments either side of it, the postcard
-     and then the photos across the page */
-  .scrap-page[data-paper='postcard'][data-layout='4'] .scrap-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
-    grid-template-areas:
-      'title title title'
-      'keep model moments'
-      'about about about'
-      'photos photos photos';
-  }
-  .scrap-page[data-paper='postcard'][data-layout='4'] :is(.scrap-keep-area, .scrap-moments-area) {
-    align-self: center;
-  }
-  /* A postcard down one side is too narrow for its message and address side by side: the stamp
-     and the address lines go under the message */
-  .scrap-page[data-paper='postcard']:is([data-layout='2'], [data-layout='3']) .scrap-about {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .scrap-page[data-paper='postcard']:is([data-layout='2'], [data-layout='3']) .scrap-postcard-corner {
-    padding-inline-start: 0;
-    padding-block-start: 1rem;
-    border-inline-start: 0;
-    border-block-start: 1px solid color-mix(in oklab, var(--ink) 30%, transparent);
-  }
-
   /* Beside a tall model, the name sits just above the middle and its card just below */
   .scrap-page:is([data-paper='kraft'], [data-paper='chalk'], [data-paper='corners']) .scrap-title-area {
     align-self: end;

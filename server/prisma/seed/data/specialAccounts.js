@@ -17,6 +17,19 @@
 //   travellers }`, `groupType` 'SOLO', 'COUPLE' or 'FAMILY'; a traveller is a first name, or
 //   `{ name, lastName, birthDate: 'YYYY-MM-DD' }`. The first traveller on every map is the
 //   account holder, linked to the login.
+
+// Business free for life on the main map, as a paying Business member has it; their other two
+// free maps are on Economy, as anyone's are (24 Dec 2026, the user's wish)
+const businessForLife = (email, name) => {
+  const first = name.split(' ')[0];
+  return {
+    email,
+    name,
+    membership: { plan: 'REGULAR', forLife: true, extraMaps: 0, reason: 'Business free for life' },
+    maps: [{ name: `${first}'s travels`, groupType: 'SOLO', travellers: [first] }],
+  };
+};
+
 export const SPECIAL_ACCOUNTS = [
   {
     email: 'chloe@chloe.com',
@@ -45,4 +58,20 @@ export const SPECIAL_ACCOUNTS = [
     membership: { plan: 'PREMIUM', forLife: true, extraMaps: 2, reason: 'First Class for life on all three maps' },
     maps: [{ name: "Laura's travels", groupType: 'SOLO', travellers: ['Laura'] }],
   },
+  businessForLife('mandy@myplanetview.com', 'Mandy'),
+  businessForLife('alexbrockington@myplanetview.com', 'Alex Brockington'),
+  businessForLife('vladana@myplanetview.com', 'Vladana'),
+  businessForLife('benhq@myplanetview.com', 'Ben HQ'),
+  businessForLife('ione@myplanetview.com', 'Ione'),
+  businessForLife('chloeg@myplanetview.com', 'Chloe G'),
+  businessForLife('jesssaunders@myplanetview.com', 'Jess Saunders'),
+  businessForLife('harper@myplanetview.com', 'Harper'),
+  businessForLife('josh@myplanetview.com', 'Josh'),
+  businessForLife('indigorose@myplanetview.com', 'Indigo Rose'),
+  businessForLife('mar@myplanetview.com', 'Mar'),
+  businessForLife('phoenix@myplanetview.com', 'Phoenix'),
+  businessForLife('asal@myplanetview.com', 'Asal'),
+  businessForLife('ellab@myplanetview.com', 'Ella B'),
+  businessForLife('alexb@myplanetview.com', 'Alex B'),
+  businessForLife('robb@myplanetview.com', 'Rob B'),
 ];
