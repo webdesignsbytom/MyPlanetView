@@ -27,7 +27,7 @@ rng = random.Random(8104)
 
 GOLD = material('gwkGold', '#d0a24c', 0.32, vary='#b88a3a', vary_scale=1.0 / (3.0 * S), bump=0.08, bump_scale=1.0 / (0.6 * S), metallic=0.7)
 GOLD2 = material('gwkGoldDeep', '#b98a3e', 0.36, vary='#a37532', vary_scale=1.0 / (3.0 * S), bump=0.08, bump_scale=1.0 / (0.6 * S), metallic=0.7)
-BRONZE = material('gwkBronze', '#a87a44', 0.4, vary='#946838', vary_scale=1.0 / (4.0 * S), bump=0.06, bump_scale=1.0 / (0.8 * S), metallic=0.6)
+BRONZE = material('gwkBronze', '#966b3f', 0.4, vary='#946838', vary_scale=1.0 / (4.0 * S), bump=0.06, bump_scale=1.0 / (0.8 * S), metallic=0.6)
 PATINA = material('gwkPatina', '#4f9488', 0.45, vary='#3f8077', vary_scale=1.0 / (3.0 * S), bump=0.05, bump_scale=1.0 / (0.8 * S), metallic=0.3)
 DARKEYE = material('gwkEye', '#2a2420', 0.5)
 ROCK = cavity(material('gwkRock', '#8e877a', 0.9, vary='#7b7468', vary_scale=1.0 / (2.0 * S), bump=0.4, bump_scale=1.0 / (0.5 * S)), 0.05, 0.5)
@@ -142,32 +142,45 @@ mball('gwkRockForm', ROCK, [('ell', c, ax, t) for c, ax, t in ROCKS], res=0.5)
 
 # Garuda: haunches, chest, arms, legs and claws, neck and head
 ZG = ZP + 5.0
-GARUDA = [('ell', (0.0, 1.5, ZG + 5.0), (7.0, 6.0, 6.0), 0.0),                     # haunches
-          ('ell', (0.0, -0.5, ZG + 14.0), (7.6, 5.8, 8.5), (-12.0, 0.0, 0.0)),      # chest
-          ('ell', (0.0, -4.5, ZG + 15.5), (5.0, 2.6, 5.5), (-12.0, 0.0, 0.0)),      # breast
-          ('limb', (0.0, -2.0, ZG + 21.5), (0.0, -5.0, ZG + 25.0), 3.0)]            # neck
+GARUDA = [('ell', (0.0, 2.5, ZG + 4.5), (6.0, 5.5, 5.0), 0.0),                     # haunches
+          ('ell', (0.0, -3.2, ZG + 9.0), (4.2, 3.2, 4.0), 0.0),                     # belly
+          ('ell', (0.0, -0.5, ZG + 14.0), (6.4, 5.0, 7.5), (-12.0, 0.0, 0.0)),      # chest
+          ('limb', (0.0, -2.0, ZG + 20.5), (0.0, -5.0, ZG + 24.5), 2.6)]            # neck
 for s in (-1.0, 1.0):
-    GARUDA += [('limb', (s * 4.5, 0.0, ZG + 4.5), (s * 6.0, -5.5, ZG + 2.5), 3.0),      # thigh
-               ('limb', (s * 6.0, -5.5, ZG + 2.5), (s * 5.5, -6.5, ZG - 2.0), 1.8),     # shank
-               ('limb', (s * 7.0, -1.0, ZG + 18.5), (s * 10.5, -4.0, ZG + 13.5), 2.2),  # upper arm
-               ('limb', (s * 10.5, -4.0, ZG + 13.5), (s * 8.0, -8.5, ZG + 11.0), 1.7),  # forearm
-               ('ell', (s * 7.6, -9.4, ZG + 10.6), (1.6, 1.4, 1.2), 0.0)]               # fist
+    GARUDA += [('ell', (s * 2.7, -4.4, ZG + 16.5), (3.2, 2.0, 2.6), 0.0),             # the breast's muscles
+               ('limb', (s * 4.5, 0.5, ZG + 4.5), (s * 6.5, -5.5, ZG + 3.5), 2.4),    # thigh
+               ('limb', (s * 6.5, -5.5, ZG + 3.5), (s * 5.8, -6.2, ZG - 1.6), 1.5),   # shank
+               ('limb', (s * 6.8, -1.0, ZG + 18.0), (s * 11.0, -3.5, ZG + 14.0), 1.9),  # upper arm
+               ('limb', (s * 11.0, -3.5, ZG + 14.0), (s * 9.5, -8.5, ZG + 12.5), 1.5),  # forearm
+               ('ell', (s * 9.2, -9.4, ZG + 12.3), (1.5, 1.4, 1.2), 0.0)]               # fist
     for k in (-1.0, 0.0, 1.0):                                                      # the claws gripping the rock
-        GARUDA.append(('limb', (s * 5.5 + k * 0.9, -6.8, ZG - 2.4), (s * 5.5 + k * 1.4, -9.0, ZG - 3.4), 0.55))
+        GARUDA.append(('limb', (s * 5.8 + k * 0.9, -6.6, ZG - 2.2), (s * 5.8 + k * 1.4, -8.8, ZG - 3.2), 0.55))
 mball('gwkGaruda', BRONZE, GARUDA)
-HEAD = [('ell', (0.0, -6.0, ZG + 27.0), (4.6, 4.8, 4.6), 0.0),                      # the head
-        ('ell', (0.0, -8.6, ZG + 25.2), (3.0, 2.4, 2.2), 0.0)]                       # the cheeks and jaw
+GGOLD = [('ell', (0.0, -3.0, ZG + 7.2), (5.0, 4.0, 0.8), 0.0)]                     # his belt
+for k in range(16):                                                                # the jewelled collar about his neck
+    a = 2 * math.pi * k / 16
+    GGOLD.append(('ell', (4.4 * math.cos(a), -2.0 + 3.6 * math.sin(a), ZG + 20.0 - 0.8 * math.sin(a)), (0.9, 0.9, 0.7), 0.0))
+for s in (-1.0, 1.0):
+    GGOLD += [('ell', (s * 8.9, -2.2, ZG + 16.0), (1.3, 1.6, 0.6), (0.0, s * 45.0, 0.0)),     # armbands
+              ('ell', (s * 10.2, -6.6, ZG + 13.2), (1.0, 1.3, 0.5), (0.0, 0.0, 0.0)),          # wristbands
+              ('ell', (s * 6.0, -6.0, ZG + 0.2), (1.2, 1.2, 0.45), 0.0)]                       # anklets
+mball('gwkGarudaGold', GOLD, GGOLD, res=0.25)
+HEAD = [('ell', (0.0, -6.2, ZG + 27.2), (5.2, 5.0, 5.0), 0.0),                      # the head
+        ('ell', (0.0, -9.2, ZG + 25.4), (3.2, 2.4, 2.4), 0.0)]                       # the cheeks and jaw
 mball('gwkGarudaHead', BRONZE, HEAD)
-BEAK = [('limb', (0.0, -9.0, ZG + 27.0), (0.0, -14.0, ZG + 25.8), 1.5),
-        ('limb', (0.0, -14.0, ZG + 25.8), (0.0, -15.0, ZG + 23.6), 0.9),                # the hook
-        ('limb', (0.0, -9.5, ZG + 24.6), (0.0, -12.6, ZG + 24.2), 0.9)]                 # the lower mandible
-mball('gwkBeak', GOLD, BEAK, res=0.25)
+BEAK = [('limb', (0.0, -9.5, ZG + 27.4), (0.0, -15.5, ZG + 26.0), 1.8),              # the upper beak, hooked
+        ('limb', (0.0, -15.5, ZG + 26.0), (0.0, -16.4, ZG + 23.4), 1.0),
+        ('limb', (0.0, -10.0, ZG + 23.6), (0.0, -13.6, ZG + 22.4), 1.0)]                # the lower, the mouth open between
+mball('gwkBeak', GOLD, BEAK, res=0.22)
 BROWS = []
 for s in (-1.0, 1.0):
-    BROWS += [('limb', (s * 0.6, -9.8, ZG + 29.4), (s * 3.6, -8.6, ZG + 30.0), 0.75)]
-mball('gwkBrows', GOLD, BROWS, res=0.25)
+    BROWS += [('limb', (s * 0.8, -10.2, ZG + 30.6), (s * 4.0, -8.6, ZG + 31.2), 0.9),           # the brow
+              ('ell', (s * 2.4, -9.7, ZG + 28.6), (1.6, 0.6, 1.6), 0.0)]                         # the ring round the eye
+mball('gwkBrows', GOLD, BROWS, res=0.22)
+K.blob('shade', 0.0, -11.8, ZG + 24.1, 1.0)                                          # the open mouth
 for s in (-1.0, 1.0):
-    K.blob('eye', s * 2.0, -10.0, ZG + 28.2, 0.85)
+    K.blob('eye', s * 2.4, -10.2, ZG + 28.6, 1.1)
+
 
 # Garuda's crown: tiers rising to a point, the flames standing round it, the ear ornaments
 CROWN_Z = ZG + 30.2
@@ -233,6 +246,11 @@ for s in (-1.0, 1.0):
     # the wing's arm, the bone the feathers spring from
     mball(f'gwkWingArm{int(s)}', GOLD, [('limb', (s * 4.5, 2.0, ZG + 17.0), (s * 10.5, 3.8, ZG + 21.0), 2.0),
                                          ('limb', (s * 10.5, 3.8, ZG + 21.0), (s * 13.0, 3.2, ZG + 27.5), 1.6)], res=0.3)
+for s in (-1.0, 1.0):
+    for k, a in enumerate((25.0, 50.0, 75.0)):                                     # the flaring ornaments at Garuda's ears
+        d = Vector((s * math.cos(math.radians(a)), 0.15, math.sin(math.radians(a)))).normalized()
+        nrm = (FRONT - d * FRONT.dot(d)).normalized()
+        blade(FEATHER_BM['gold'], Vector((s * 4.2, -6.8, ZG + 27.5)) + d * 0.5, d, nrm, 6.5 - 1.2 * k, 2.4, 0.5, 0.6)
 finish('gwkFeathers', FEATHER_BM['gold'], GOLD, smooth_all=True)
 finish('gwkFeathersDeep', FEATHER_BM['gold2'], GOLD2, smooth_all=True)
 
@@ -242,14 +260,15 @@ VY = 4.0
 VISHNU = [('ell', (0.0, VY, ZV + 25.0), (5.0, 3.2, 5.4), 0.0),                     # chest
           ('ell', (0.0, VY + 0.2, ZV + 19.6), (3.8, 2.7, 3.2), 0.0),               # waist
           ('limb', (0.0, VY, ZV + 29.5), (0.0, VY, ZV + 31.6), 1.6),                 # neck
-          ('ell', (0.0, VY - 0.2, ZV + 33.6), (2.2, 2.4, 2.9), 0.0)]                # head
+          ('ell', (0.0, VY - 0.3, ZV + 33.8), (2.6, 2.7, 3.3), 0.0),                # head
+          ('ell', (0.0, VY - 3.0, ZV + 33.5), (0.5, 0.8, 0.9), 0.0)]                # nose
 for s in (-1.0, 1.0):
     VISHNU += [('ell', (s * 5.4, VY, ZV + 28.0), (2.3, 2.1, 2.1), 0.0),                       # shoulder
-               ('limb', (s * 5.8, VY, ZV + 28.4), (s * 9.0, VY - 0.8, ZV + 32.0), 1.3),       # upper arm, raised
-               ('limb', (s * 9.0, VY - 0.8, ZV + 32.0), (s * 9.4, VY - 1.4, ZV + 37.0), 1.05),  # forearm
-               ('ell', (s * 9.5, VY - 1.5, ZV + 37.9), (0.9, 0.7, 1.1), 0.0),                 # hand
-               ('limb', (s * 5.2, VY, ZV + 26.8), (s * 7.4, VY - 1.5, ZV + 21.8), 1.25),     # lower arm, the upper part
-               ('limb', (s * 7.4, VY - 1.5, ZV + 21.8), (s * 7.0, VY - 4.2, ZV + 18.4), 1.0),  # forearm forward
+               ('limb', (s * 5.8, VY, ZV + 28.4), (s * 9.0, VY - 0.8, ZV + 32.0), 1.6),       # upper arm, raised
+               ('limb', (s * 9.0, VY - 0.8, ZV + 32.0), (s * 9.4, VY - 1.4, ZV + 37.0), 1.3),  # forearm
+               ('ell', (s * 9.5, VY - 1.5, ZV + 38.0), (1.1, 0.9, 1.3), 0.0),                 # hand
+               ('limb', (s * 5.2, VY, ZV + 26.8), (s * 7.4, VY - 1.5, ZV + 21.8), 1.5),      # lower arm, the upper part
+               ('limb', (s * 7.4, VY - 1.5, ZV + 21.8), (s * 7.0, VY - 4.2, ZV + 18.4), 1.25),  # forearm forward
                ('ell', (s * 6.9, VY - 4.8, ZV + 17.8), (0.9, 1.0, 0.8), 0.0),                 # hand
                ('limb', (s * 1.8, VY, ZV + 1.2), (s * 1.9, VY, ZV + 9.0), 1.25),              # shin
                ('ell', (s * 1.9, VY - 1.3, ZV + 0.6), (0.9, 1.9, 0.6), 0.0)]                  # foot
@@ -261,15 +280,17 @@ for s in (-1.0, 1.0):
     SKIRT += [('limb', (s * 4.3, VY + 0.3, ZV + 17.5), (s * 6.0, VY + 0.6, ZV + 5.0), 0.7)]   # the scarf's ends falling at his sides
 mball('gwkSkirt', GOLD, SKIRT, res=0.25)
 JEWELS = []
-for k in range(14):                                                                # the necklace round the chest
-    a = math.pi * (0.1 + 0.8 * k / 13)
-    JEWELS.append(('ell', (3.4 * math.cos(a) * -1, VY - 2.6 * math.sin(a) - 0.4, ZV + 28.2 - 2.0 * math.sin(a)), (0.6, 0.5, 0.5), 0.0))
+for k in range(12):                                                                # the broad collar over the chest
+    a = math.pi * (0.08 + 0.84 * k / 11)
+    JEWELS.append(('ell', (-3.7 * math.cos(a), VY - 3.1 * math.sin(a) - 0.6, ZV + 27.8 - 2.4 * math.sin(a)), (1.0, 0.7, 0.85), 0.0))
 for s in (-1.0, 1.0):
     JEWELS += [('ell', (s * 7.4, VY - 0.4, ZV + 30.2), (1.0, 1.0, 0.5), (0.0, s * 40.0, 0.0)),     # armbands
                ('ell', (s * 9.3, VY - 1.2, ZV + 35.6), (0.9, 0.9, 0.4), 0.0),                       # bracelets
                ('ell', (s * 2.4, VY - 0.3, ZV + 33.2), (0.5, 0.5, 1.1), 0.0)]                       # ear ornaments
 JEWELS += [('ell', (0.0, VY, ZV + 20.8), (4.2, 3.1, 0.7), 0.0)]                     # the belt
 mball('gwkJewels', GOLD, JEWELS, res=0.2)
+for s in (-1.0, 1.0):
+    K.blob('eye', s * 1.0, VY - 2.75, ZV + 34.5, 0.38)
 # his crown, tall and tiered, and the discus and conch he holds up
 lathe('gwkVishnuCrown', GOLD, [(2.3 * S, 0.0), (2.5 * S, 0.8 * S), (2.1 * S, 1.0 * S), (2.2 * S, 2.6 * S), (1.7 * S, 2.9 * S), (1.8 * S, 4.4 * S),
                                 (1.25 * S, 4.8 * S), (1.3 * S, 6.0 * S), (0.7 * S, 6.6 * S), (0.3 * S, 8.4 * S), (0.0, 9.0 * S)],

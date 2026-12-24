@@ -1,0 +1,7 @@
+{
+  "name": "South Pole",
+  "latitude": -90,
+  "longitude": 0,
+  "maps": ["XS", "AQ"],
+  "landmark": null
+}

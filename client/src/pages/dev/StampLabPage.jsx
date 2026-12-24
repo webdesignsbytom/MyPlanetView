@@ -153,13 +153,13 @@ function WornInkFilters() {
           <filter key={seed} id={`stamp-worn-${seed}`} x='-5%' y='-5%' width='110%' height='110%' colorInterpolationFilters='sRGB'>
             {/* Pin-prick gaps: the noise's low spots, cut out */}
             <feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' seed={seed} result='grain' />
-            <feColorMatrix in='grain' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  14 0 0 0 -4.4' result='grainMask' />
+            <feColorMatrix in='grain' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  30 0 0 0 -7.5' result='grainMask' />
             {/* Larger patches the rubber missed */}
             <feTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='3' seed={seed + 100} result='patches' />
-            <feColorMatrix in='patches' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -2.5' result='patchMask' />
+            <feColorMatrix in='patches' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  24 0 0 0 -5.3' result='patchMask' />
             {/* Uneven ink, lighter here and there */}
             <feTurbulence type='fractalNoise' baseFrequency='0.12' numOctaves='2' seed={seed + 200} result='ink' />
-            <feColorMatrix in='ink' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -0.35' result='inkMask' />
+            <feColorMatrix in='ink' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.8 0 0 0 0.2' result='inkMask' />
             <feComposite in='grainMask' in2='patchMask' operator='in' result='gaps' />
             <feComposite in='gaps' in2='inkMask' operator='in' result='wear' />
             <feComposite in='SourceGraphic' in2='wear' operator='in' />

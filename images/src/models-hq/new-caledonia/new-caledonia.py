@@ -19,12 +19,12 @@ from mathutils import noise as mnoise
 setup(base=False)
 BEFORE = set(bpy.data.objects)
 rng = random.Random(1998)
-PL = Plan(0.016, origin=(0.0, -6.0))
+PL = Plan(0.019, origin=(0.0, -2.0))
 S = PL.S
 LAND = 2.5 * S
 
-M['ncRib'] = cavity(material('ncRib', '#8c7c69', 0.8, vary='#7b6c5b', vary_scale=60, bump=0.3, bump_scale=600), 0.01, 0.5)
-M['ncSlat'] = cavity(material('ncSlat', '#a59683', 0.8, vary='#968775', vary_scale=60, bump=0.2, bump_scale=600), 0.01, 0.5)
+M['ncRib'] = cavity(material('ncRib', '#6c6153', 0.8, vary='#5f5548', vary_scale=60, bump=0.3, bump_scale=600), 0.01, 0.5)
+M['ncSlat'] = cavity(material('ncSlat', '#ada392', 0.8, vary='#9e9483', vary_scale=60, bump=0.2, bump_scale=600), 0.01, 0.5)
 M['ncStave'] = material('ncStave', '#6e6050', 0.85, vary='#615446', vary_scale=60)
 M['ncConcrete'] = cavity(material('ncConcrete', '#c9c4ba', 0.85, vary='#bdb8ae', vary_scale=20, bump=0.2, bump_scale=300), 0.01, 0.5)
 M['ncRoof'] = material('ncRoof', '#b9bcbd', 0.45, metallic=0.4)
@@ -63,16 +63,16 @@ M['ncLagoon'] = lagoon('ncLagoon')
 # ------------------------------------------------------------------ the plan, in metres (x along the spine, y from the bay inland)
 def spine(X):
     """The spine's line: the walkway runs along it, the cases stand on its bay side."""
-    return -14.0 + X * X / 400.0
+    return -10.0 + X * X / 260.0
 
 
 def spine_dir(X):
-    return Vector((1.0, X / 200.0)).normalized()
+    return Vector((1.0, X / 130.0)).normalized()
 
 
 # the cases: x along the spine, height, base radius (three sizes, in three villages)
-CASES = [(-70.0, 20.0, 5.4), (-56.0, 22.0, 5.8), (-42.0, 20.0, 5.4), (-28.0, 28.0, 6.8), (-6.0, 22.0, 5.8), (8.0, 28.0, 6.8), (22.0, 20.0, 5.4),
-         (44.0, 28.0, 6.8), (58.0, 22.0, 5.8), (71.0, 20.0, 5.4)]
+CASES = [(-63.0, 20.0, 5.4), (-51.0, 22.0, 5.8), (-39.0, 20.0, 5.4), (-24.0, 28.0, 6.8), (-8.0, 22.0, 5.8), (6.0, 28.0, 6.8), (19.0, 20.0, 5.4),
+         (36.0, 28.0, 6.8), (50.0, 22.0, 5.8), (62.0, 20.0, 5.4)]
 CASE_OFF = 7.0                    # how far the cases' centres stand out from the spine
 WALK = 6.0                        # the walkway's line behind the spine
 
@@ -84,7 +84,7 @@ def case_centre(X, R):
 
 
 def shore(X):
-    return -40.0 + 5.0 * math.sin(X / 28.0 + 0.6) + 2.0 * math.sin(X / 9.0)
+    return -35.0 + X * X / 420.0 + 3.0 * math.sin(X / 28.0 + 0.6) + 1.5 * math.sin(X / 9.0)
 
 
 def sea_d(X, Y):
@@ -169,32 +169,32 @@ def sweep(key, pts, ru, rv=None, sides=6, up=None):
 def case(k, X, Hc, R):
     cx, cy, phi = case_centre(X, R)
     z0 = gz(cx, cy) + 0.6
-    span = math.radians(118.0)
-    nr = int(R * 3.4)
+    span = math.radians(124.0)
+    nr = int(R * 3.0)
 
     def rad(z):
-        return R * (1.0 - 0.4 * (max(z, 0.0) / Hc) ** 1.7)
+        return R * (1.0 - 0.3 * (max(z, 0.0) / Hc) ** 2.2)
 
     def at(a, r, z):
         return (cx + r * math.cos(a), cy + r * math.sin(a), z0 + z)
 
     tops = []
-    for j in range(nr + 1):                                          # the ribs, curving in, their tips standing free
+    for j in range(nr + 1):                                          # the ribs, leaning in towards their tips, which stand free
         a = phi - span + 2 * span * j / nr
-        top = Hc * (0.62 + 0.38 * math.cos((a - phi) * 0.8))
+        top = Hc * (0.5 + 0.5 * math.cos((a - phi) * 0.78)) * rng.uniform(0.97, 1.03)
         tops.append(top)
-        zs = [0.0, 0.2, 0.4, 0.6, 0.75, 0.88, 1.0]
-        sweep('rib', [at(a, rad(f * top) + 0.05 * f, f * top) for f in zs], 0.2, 0.32, sides=4, up=(math.cos(a), math.sin(a), 0.0))
-    nsl = 16
-    for i in range(nsl):                                             # the slats: close at the foot, opening out above
-        z = 1.0 + (0.8 * Hc - 1.0) * (i / (nsl - 1)) ** 1.35
-        live = [j for j in range(nr + 1) if tops[j] * 0.86 > z]
+        zs = [0.0, 0.2, 0.4, 0.6, 0.75, 0.86, 0.94, 1.0]
+        sweep('rib', [at(a, rad(f * top) - 0.14 * R * f ** 5, f * top) for f in zs], 0.22, 0.42, sides=4, up=(math.cos(a), math.sin(a), 0.0))
+    nsl = 18
+    for i in range(nsl):                                             # the slats: close at the foot, opening out above, stopping short of the tips
+        z = 1.0 + (0.7 * Hc - 1.0) * (i / (nsl - 1)) ** 1.3
+        live = [j for j in range(nr + 1) if tops[j] * 0.72 > z]
         if len(live) < 3:
             continue
         a0 = phi - span + 2 * span * live[0] / nr
         a1 = phi - span + 2 * span * live[-1] / nr
         m = max(4, int((a1 - a0) / math.radians(5)))
-        sweep('slat', [at(a0 + (a1 - a0) * q / m, rad(z) + 0.28, z) for q in range(m + 1)], 0.06, 0.22, sides=4, up=(0, 0, 1))
+        sweep('slat', [at(a0 + (a1 - a0) * q / m, rad(z) + 0.32, z) for q in range(m + 1)], 0.07, 0.26, sides=4, up=(0, 0, 1))
     for j in range(nr):                                              # the inner staves
         a = phi - span * 0.92 + 1.84 * span * (j + 0.5) / nr
         h2 = 0.5 * Hc * (0.8 + 0.2 * math.cos(a - phi))
@@ -222,7 +222,7 @@ for X0, X1 in zip(XS, XS[1:]):
     xa, ya, a = along(WALK, (X0 + X1) / 2)
     ln = math.hypot(X1 - X0, spine(X1) - spine(X0)) + 0.1
     za = gz(xa, ya)
-    if math.hypot(xa - PL.ox, ya - PL.oy) < 86.0:
+    if -66.0 < (X0 + X1) / 2 < 66.0 and math.hypot(xa - PL.ox, ya - PL.oy) < 70.0:
         K.turned_box('roof', xa, ya, ln, 4.6, za + 3.8, za + 4.0, a)            # the walkway's roof
         K.turned_box('timber', xa, ya, ln, 4.2, za + 3.55, za + 3.8, a)
         K.turned_box('deck', xa, ya, ln, 3.4, za - 0.2, za + 0.25, a)
@@ -230,13 +230,13 @@ for X0, X1 in zip(XS, XS[1:]):
             px, py, _ = along(WALK + s_, X0)
             K.box('timber', px - 0.12, py - 0.12, px + 0.12, py + 0.12, gz(px, py) - 0.2, gz(px, py) + 3.6)
 # the low buildings: glass walls behind timber fins under their thin overhanging roofs
-BLOCKS = [(-76.0, -38.0), (-34.0, -12.0), (-2.0, 30.0), (38.0, 76.0)]
+BLOCKS = [(-62.0, -34.0), (-28.0, -6.0), (0.0, 26.0), (32.0, 60.0)]
 for b0, b1 in BLOCKS:
     n = int((b1 - b0) / 4.0)
     for k in range(n):
         Xm = b0 + (b1 - b0) * (k + 0.5) / n
         xa, ya, a = along(WALK + 9.0, Xm)
-        if math.hypot(xa - PL.ox, ya - PL.oy) > 80.0:
+        if math.hypot(xa - PL.ox, ya - PL.oy) > 66.0:
             continue
         za = gz(xa, ya)
         ln = (b1 - b0) / n + 0.08
@@ -246,7 +246,7 @@ for b0, b1 in BLOCKS:
         for j in range(3):                                           # the timber fins before the glass
             fx, fy, _ = along(WALK + 4.35, b0 + (b1 - b0) * (k + (j + 0.5) / 3) / n)
             K.turned_box('timber', fx, fy, 0.18, 0.7, za + 0.4, za + 4.6, a)
-for X in (-63.0, -35.0, -17.0, 1.0, 15.0, 33.0, 51.0, 64.0):           # decks from each case to the walkway
+for X in (-57.0, -45.0, -31.0, -16.0, -1.0, 12.5, 27.5, 43.0, 56.0):           # decks from each case to the walkway
     xa, ya, a = along(2.0, X)
     K.turned_box('deck', xa, ya, 2.4, 9.0, gz(xa, ya) - 0.2, gz(xa, ya) + 0.3, a + math.pi / 2)
 
@@ -274,8 +274,8 @@ def cook_pine(X, Y, h, seed):
     land.occupy(x, y, 2.5 * S)
 
 
-PINES = [(-60.0, 26.0, 34.0), (-55.0, 31.0, 30.0), (-20.0, 22.0, 36.0), (-14.0, 28.0, 31.0), (-9.0, 24.0, 33.0), (28.0, 24.0, 35.0),
-         (34.0, 30.0, 30.0), (62.0, 20.0, 32.0), (67.0, 26.0, 29.0), (-82.0, 4.0, 26.0), (80.0, 0.0, 27.0)]
+PINES = [(-48.0, 36.0, 30.0), (-43.0, 42.0, 27.0), (-18.0, 24.0, 32.0), (-12.0, 31.0, 29.0), (-7.0, 26.0, 31.0), (24.0, 28.0, 32.0),
+         (29.0, 35.0, 28.0), (50.0, 38.0, 28.0), (-60.0, 12.0, 24.0), (64.0, 16.0, 24.0)]
 for k, (X, Y, h) in enumerate(PINES):
     cook_pine(X, Y, h, 300 + k)
 blob_cloud('ncPineCrowns', M['ncPine'], PINE_BLOBS)
@@ -294,6 +294,12 @@ def keep_clear(x, y, r):
     return near_case(X, Y, 3.0 + r / S) or abs(Y - spine(X) - WALK) < 8.0 + r / S
 
 
+def forest(x, y):
+    X, Y = to_plan(x, y)
+    return (Y - spine(X) - WALK - 20.0) / 4.0
+
+
+wood(land, forest, kind='broadleaf', size=0.04, density=1.4, cap=160, seed=23, edge=0.4, gaps=0.25, colours=('#36602f', '#45703a', '#2f5429'))
 wood(land, scrub, kind='broadleaf', size=0.03, density=1.6, cap=120, seed=31, edge=0.3, gaps=0.3, colours=('#3f6a33', '#4f7a3a', '#34592c'), avoid=keep_clear)
 
 
