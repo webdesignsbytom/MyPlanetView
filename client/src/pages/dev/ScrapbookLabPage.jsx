@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useMemo, useState } from 'react';
 // Api
-import { getPassport, getPhotoPage } from '@/api/travelApi';
+import { getPassport } from '@/api/travelApi';
 // Constants
 import { DEV_SCRAPBOOK_LAB_PAGE_URL } from '@/utils/constants/routes';
 // Data
@@ -20,12 +20,15 @@ import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import SwitchInput from '@/components/ui/SwitchInput';
 import TextAreaInput from '@/components/ui/TextAreaInput';
+import ScrapbookBookPicker from '@/components/scrapbook/ScrapbookBookPicker';
+import ScrapbookCountryPage from '@/components/scrapbook/ScrapbookCountryPage';
 import ScrapbookCover from '@/components/scrapbook/ScrapbookCover';
-import CountryPageDesign from './scrapbookLab/CountryPageDesign';
+import ScrapbookEntry from '@/components/scrapbook/ScrapbookEntry';
 // Utils
-import { PAGE_DESIGNS } from './scrapbookLab/pageDesigns';
 import { countryName } from '@/utils/map/countries';
 import { postersFor } from '@/utils/map/posterData';
+import { scrapbookPages } from '@/utils/scrapbook/countryPages';
+import { SCRAPBOOK_DESIGNS } from '@/utils/scrapbook/scrapbookDesigns';
 import { momentNoteWords, seenCountWords, seenSights, sortSeen } from '@/utils/scrapbook/sights';
 // Styles
 import '@/styles/scrapbook.css';
@@ -33,8 +36,11 @@ import '@/styles/scrapbook-country.css';
 
 // In from the page's edge as a card's words are, below lg (ground-inset), as on the scrapbook
 const SECTION_HEADING = 'ground-inset text-xl uppercase tracking-wide text-ground-title sm:text-2xl';
-// The photos a country page shows
-const PHOTOS = 6;
+// Each page in both its arrangements
+const ARRANGEMENTS = [
+  [false, 'One way'],
+  [true, 'The other way'],
+];
 
 // Words for the notes until some are typed: the country's moments, else a sample
 function sampleNote(page) {
@@ -48,17 +54,19 @@ function sampleNote(page) {
  * types of design. scrapbook cover. and the pages", then "we have page for each country", "create
  * 4 differnet style for ... a page ... a blank page will just be whatever the style is with the
  * images and names removed", "i love the front cover. we need a better page (the pages can be
- * bigger then the cover, who cares)"): the scrapbook's cover, and one country's page (chosen at
- * the top of the pages, with its notes typed there) in each design in PAGE_DESIGNS, filled or
- * blank. Filled from your own map, as /scrapbook finds it (signed in, or mock mode). No tests, as
- * the design lab (the user's word).
+ * bigger then the cover, who cares)", then "4 cover designs and 4 page designs and then have the
+ * page designs have different arrangements"): the four books (utils/scrapbook/scrapbookDesigns.js),
+ * each its cover, one country's page (chosen at the top, with its notes typed there; filled or
+ * blank) and a landmark's page from that country, each page in both its arrangements, and the
+ * picker the scrapbook shows before a book is chosen. Filled from your own map, as /scrapbook finds
+ * it (signed in, or mock mode). No tests, as the design lab (the user's word).
  */
 function ScrapbookLabPage() {
   const pageHelmet = helmetData[DEV_SCRAPBOOK_LAB_PAGE_URL];
   const headingId = useId();
-  const coverId = useId();
   const coverTitleId = useId();
   const pagesId = useId();
+  const pickerId = useId();
   const pickId = useId();
   const blankId = useId();
   const noteId = useId();
@@ -69,7 +77,7 @@ function ScrapbookLabPage() {
   const [chosen, setChosen] = useState('');
   const [blank, setBlank] = useState(false);
   const [notes, setNotes] = useState({});
-  const [photos, setPhotos] = useState({ code: null, list: [] });
+  const [picked, setPicked] = useState(null);
   const { landmarks } = useLandmarks(null);
 
   useEffect(() => {
@@ -92,6 +100,7 @@ function ScrapbookLabPage() {
   const seen = useMemo(() => sortSeen(seenSights(passport)), [passport]);
   const landmarkById = useMemo(() => new Map(landmarks.map((landmark) => [landmark.id, landmark])), [landmarks]);
   const pages = useMemo(() => passport?.pages || [], [passport]);
+  const bookPages = useMemo(() => scrapbookPages(passport, 'date'), [passport]);
   const options = useMemo(() => pages.map((page) => ({ value: page.countryCode, label: countryName(page.countryCode) })), [pages]);
   // The country chosen, else the first with a poster and stamps to show off every part
   const page =
@@ -102,24 +111,12 @@ function ScrapbookLabPage() {
   const code = page?.countryCode || null;
   const note = code && code in notes ? notes[code] : sampleNote(page);
 
-  useEffect(() => {
-    if (!mapId || !code) return undefined;
-    let cancelled = false;
-    getPhotoPage({ mapId, country: code, limit: PHOTOS })
-      .then((loaded) => {
-        if (!cancelled) setPhotos({ code, list: loaded?.photos || [] });
-      })
-      .catch(() => {
-        if (!cancelled) setPhotos({ code, list: [] });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [mapId, code]);
+  // The country's page as the scrapbook makes it, and its first landmark's
+  const countryPage = bookPages.find((p) => p.kind === 'country' && p.countryCode === code) || null;
+  const sight = countryPage?.sights[0] || bookPages.find((p) => p.kind === 'sight') || null;
 
   const map = passport?.map || null;
   const shownError = defaultMap.noMap ? 'Sign in with a map (or use mock mode) to fill the lab.' : defaultMap.error || error;
-  const shownPhotos = photos.code === code ? photos.list : [];
 
   return (
     <>
@@ -130,7 +127,7 @@ function ScrapbookLabPage() {
             Scrapbook lab
           </h1>
           <p className='ground-inset max-w-3xl'>
-            The scrapbook’s cover, and a country’s page in four designs to pick from, filled or blank.
+            The four books to pick from: each its cover, a country’s page and a landmark’s, every page both ways round, and the picker.
             {map ? ` Filled from ${map.name}.` : ''}
           </p>
         </div>
@@ -143,30 +140,11 @@ function ScrapbookLabPage() {
           <PageLoading icon={<FaLandmark />} title='Opening the scrapbook…' />
         ) : (
           <>
-            <section aria-labelledby={coverId} className='grid gap-6'>
-              <h2 id={coverId} className={SECTION_HEADING}>
-                Cover
-              </h2>
-              <div className='scrap-book'>
-                <ScrapbookCover
-                  headingId={coverTitleId}
-                  titleAs='h3'
-                  seen={seen}
-                  landmarkById={landmarkById}
-                  subtitle={`Every country been to on ${map.name}, a page each with its photos.`}
-                >
-                  <p className='scrap-cover-count'>
-                    {landmarks.length ? seenCountWords(seen.length, landmarks.length) : `${seen.length.toLocaleString('en-GB')} seen`}
-                  </p>
-                </ScrapbookCover>
-              </div>
-            </section>
-
             <section aria-labelledby={pagesId} className='grid gap-6'>
               <h2 id={pagesId} className={SECTION_HEADING}>
-                Pages
+                Books
               </h2>
-              {page ? (
+              {countryPage ? (
                 <>
                   <PaperCard>
                     <div className='grid gap-6 md:grid-cols-[18rem_minmax(0,1fr)]'>
@@ -181,16 +159,45 @@ function ScrapbookLabPage() {
                       </FormField>
                     </div>
                   </PaperCard>
-                  <ol className='scrap-book grid gap-20'>
-                    {PAGE_DESIGNS.map((design, i) => (
-                      <li key={design.id} className='grid gap-5' data-lab-design={design.id}>
+                  <ol className='grid gap-24'>
+                    {SCRAPBOOK_DESIGNS.map((design, i) => (
+                      <li key={design.id} className='scrap-book grid gap-10' data-scrap-design={design.id} data-lab-design={design.id}>
                         <div className='grid gap-1'>
-                          <h3 className='ground-inset font-atlas text-xl text-ground-title'>
-                            Style {i + 1}: {design.name}
+                          <h3 className='ground-inset font-atlas text-2xl text-ground-title'>
+                            Book {i + 1}: {design.name}
                           </h3>
                           <p className='ground-inset max-w-3xl text-sm'>{design.about}</p>
                         </div>
-                        <CountryPageDesign design={design} page={page} photos={shownPhotos} note={note} blank={blank} />
+                        <ScrapbookCover
+                          headingId={`${coverTitleId}-${design.id}`}
+                          titleAs='h4'
+                          design={design.id}
+                          seen={seen}
+                          landmarkById={landmarkById}
+                          subtitle={`Every country and landmark seen on ${map.name}, a page each with its photos.`}
+                        >
+                          <p className='scrap-cover-count'>
+                            {landmarks.length ? seenCountWords(seen.length, landmarks.length) : `${seen.length.toLocaleString('en-GB')} seen`}
+                          </p>
+                        </ScrapbookCover>
+                        {ARRANGEMENTS.map(([flip, words]) => (
+                          <div key={`country-${code}-${words}`} className='grid gap-3'>
+                            <p className='ground-inset text-sm font-semibold uppercase tracking-wide'>
+                              {countryName(code)}’s page: {words.toLowerCase()}
+                            </p>
+                            <ScrapbookCountryPage design={design} page={countryPage} mapId={mapId} note={note} blank={blank} flip={flip} titleAs='h4' />
+                          </div>
+                        ))}
+                        {sight
+                          ? ARRANGEMENTS.map(([flip, words]) => (
+                              <div key={`sight-${sight.landmarkId}-${words}`} className='grid gap-3'>
+                                <p className='ground-inset text-sm font-semibold uppercase tracking-wide'>
+                                  {sight.name}’s page: {words.toLowerCase()}
+                                </p>
+                                <ScrapbookEntry sight={sight} landmark={landmarkById.get(sight.landmarkId) || null} paper={design.paper} flip={flip} mapId={mapId} />
+                              </div>
+                            ))
+                          : null}
                       </li>
                     ))}
                   </ol>
@@ -200,6 +207,13 @@ function ScrapbookLabPage() {
                   <p>No countries been to on this map yet, so there are no pages to design.</p>
                 </PaperCard>
               )}
+            </section>
+
+            <section aria-labelledby={pickerId} className='grid gap-6'>
+              <h2 id={pickerId} className={SECTION_HEADING}>
+                Book picker
+              </h2>
+              <ScrapbookBookPicker chosen={picked} onChoose={setPicked} onClose={picked ? () => setPicked(null) : null} />
             </section>
           </>
         )}

@@ -1,9 +1,9 @@
-/* The scrapbook lab's country pages (pages/dev/scrapbookLab/CountryPageDesign.jsx; 24 Dec 2026,
-   the user's wishes: a page for each country, in four designs to pick from, with "images, stamps,
-   the poster, notes, dates", bigger than the cover). Each is a .scrap-page on one of the
-   scrapbook's cards (styles/scrapbook.css), so it shares their paper, inks, tapes and prints;
-   here is only how a country page is laid out on each, and what each design adds. Inside
-   .scrap-book, whose variables they use. Imported by the scrapbook lab alone. */
+/* The scrapbook's country pages (components/scrapbook/ScrapbookCountryPage.jsx; 24 Dec 2026, the
+   user's wishes: a page for each country, in each of the four books, with "images, stamps, the
+   poster, notes, dates", bigger than the cover). Each is a .scrap-page on its book's paper
+   (styles/scrapbook.css), so it shares their inks, tapes and prints; here is only how a country
+   page is laid out in each book, both ways round, and what each book adds. Inside .scrap-book,
+   whose variables they use. Imported by the scrapbook page and the scrapbook lab. */
 
 .cpage {
   --rule: #a9c1d9;
@@ -548,5 +548,20 @@
       'poster photos photos'
       'map    photos photos'
       'stamps stamps notes';
+  }
+}
+
+/* The book picker's sample pages (components/scrapbook/ScrapbookBookPicker.jsx): a whole country
+   page drawn small, so a book's look shows at a glance. `zoom` lays the page out at its full
+   width and draws it smaller; it is only to look at, nothing in it opens. */
+.scrap-picker-sample {
+  zoom: 0.62;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (width >= 64rem) {
+  .scrap-picker-sample {
+    zoom: 0.5;
   }
 }

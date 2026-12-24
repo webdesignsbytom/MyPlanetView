@@ -7,15 +7,15 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import ScrapbookViewer from '@/components/scrapbook/ScrapbookViewer';
 
 const SIGHTS = [
-  { landmarkId: 'a', name: 'Alhambra' },
-  { landmarkId: 'b', name: 'Big Ben' },
-  { landmarkId: 'c', name: 'Colosseum' },
+  { id: 'a', name: 'Alhambra' },
+  { id: 'b', name: 'Big Ben' },
+  { id: 'c', name: 'Colosseum' },
 ];
-const renderPage = (sight) => <article data-page={sight.landmarkId}>{sight.name}</article>;
+const renderPage = (page) => <article data-page={page.id}>{page.name}</article>;
 
 function Viewer({ start = 1, onBack = () => {} }) {
   const [index, setIndex] = useState(start);
-  return <ScrapbookViewer sights={SIGHTS} index={index} onIndex={setIndex} onBack={onBack} renderPage={renderPage} />;
+  return <ScrapbookViewer pages={SIGHTS} index={index} onIndex={setIndex} onBack={onBack} renderPage={renderPage} />;
 }
 
 const pages = () => [...document.querySelectorAll('[data-page]')].map((p) => p.getAttribute('data-page'));

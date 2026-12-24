@@ -150,13 +150,13 @@ BEACH = np.where(DL > 0.0, 0.021 * (1.0 - np.exp(-DL / 0.05)), -0.02) + 0.0025 *
 HILLS = ridges([([(-0.98, 0.36, 0.36), (-0.60, 0.70, 0.58), (-0.08, 0.84, 0.52), (0.42, 0.74, 0.62), (0.98, 0.32, 0.38)], 1.3),
                 ([(-0.60, 0.70, 0.58), (-0.48, 0.30, 0.24)], 1.3), ([(0.42, 0.74, 0.62), (0.30, 0.30, 0.24)], 1.3),
                 ([(-0.08, 0.84, 0.52), (0.02, 0.44, 0.22)], 1.3)], 0.08, 0.14, 300)
-HILLS = np.maximum(0.0, HILLS) * ss(0.3, 0.52, DL) * (1.0 - ss(1.12, 1.40, R))
+HILLS = np.maximum(0.0, HILLS) * ss(0.36, 0.58, DL) * (1.0 - ss(1.12, 1.40, R))
 HEADS = ridges([([(-0.96, 0.22, 0.30), (-1.06, -0.30, 0.18), (-0.96, -0.74, 0.065)], 1.05),
                 ([(0.96, 0.20, 0.30), (1.07, -0.32, 0.17), (0.95, -0.73, 0.06)], 1.05)], 0.04, 0.16, 400)
 HEADS = HEADS * (1.0 - ss(1.25, 1.44, R)) + 0.012 * (ridged(U * 14.0, V * 14.0, 4, 410) - 0.4) * ss(0.0, 0.03, HEADS)
 CAY_AT = (-0.32, -1.05)
-CAY = ridges([([(-0.58, -1.02, 0.10), (-0.46, -1.08, 0.18), (-0.32, -1.06, 0.155), (-0.18, -1.00, 0.09), (-0.08, -0.95, 0.03)], 1.9),
-              ([(-0.46, -1.08, 0.18), (-0.49, -1.17, 0.07)], 2.0), ([(-0.32, -1.06, 0.155), (-0.28, -0.97, 0.07)], 2.0)], 0.03, 0.28, 500)
+CAY = ridges([([(-0.61, -1.02, 0.11), (-0.47, -1.09, 0.19), (-0.31, -1.07, 0.165), (-0.15, -1.00, 0.10), (-0.04, -0.94, 0.035)], 1.7),
+              ([(-0.47, -1.09, 0.19), (-0.50, -1.19, 0.08)], 1.8), ([(-0.31, -1.07, 0.165), (-0.27, -0.96, 0.08)], 1.8)], 0.03, 0.28, 500)
 CAY = CAY + (0.02 * (ridged(U * 16.0, V * 16.0, 4, 510) - 0.4) + 0.008 * (ridged(U * 45.0, V * 45.0, 3, 520) - 0.4)) * ss(0.0, 0.03, CAY)
 H = np.maximum.reduce([BEACH + HILLS, HEADS, CAY])
 # the North Shore Road winding along the hillside behind the bay, benched into the slope, with the overlook's pull-off
@@ -223,8 +223,8 @@ NEAR = blur(LAND.astype(np.float64), 28)                                        
 SHALLOW = np.clip(1.4 * blur(LAND.astype(np.float64), 70) + 0.55 * ss(-1.35, -0.55, V), 0.0, 1.0) * (1.0 - LANDW) + LANDW   # a sandy bay, deepening seawards
 NEAR_ROCK = blur(((HEADS > 0.0004) | (CAY > 0.0004)).astype(np.float64), 22)
 REEF = np.clip(ss(0.04, 0.3, NEAR_ROCK) * ss(-0.05, 0.25, fbm(U * 7.0, V * 7.0, 3, 600) + 0.3 * NEAR_ROCK), 0.0, 1.0) * (1.0 - LANDW)
-SAND = ss(-0.05, 0.05, 0.15 + 0.02 * perlin(U * 8.0, V * 8.0, 610) - DL) * (np.abs(U) < 1.06) * (HEADS < 0.012) * (CAY < 0.0004)
-ROCK = np.clip(np.maximum(ss(0.5, 0.9, SLOPE) * ss(0.0004, 0.004, HEADS) * (1.0 - ss(0.03, 0.06, HEADS)), ss(0.0004, 0.003, CAY) * (1.0 - ss(0.04, 0.07, CAY) * (1.0 - ss(0.7, 1.1, SLOPE))))
+SAND = ss(-0.05, 0.05, 0.21 + 0.02 * perlin(U * 8.0, V * 8.0, 610) - DL) * (np.abs(U) < 1.06) * (HEADS < 0.012) * (CAY < 0.0004)
+ROCK = np.clip(np.maximum(ss(0.5, 0.9, SLOPE) * ss(0.0004, 0.004, HEADS) * (1.0 - ss(0.03, 0.06, HEADS)), ss(0.0004, 0.003, CAY) * (1.0 - ss(0.03, 0.05, CAY) * (1.0 - ss(1.4, 1.9, SLOPE))))
                * (1.0 - SAND), 0.0, 1.0)
 ROCK = np.maximum(ROCK, ss(0.0004, 0.002, HEADS) * (1.0 - ss(0.015, 0.035, HEADS)) * (BEACH + HILLS < HEADS))   # the headlands' rocky feet
 WET = ss(0.0, 0.006, DL) * (1.0 - ss(0.012, 0.026, DL)) * SAND
@@ -448,7 +448,7 @@ PALMS = []
 for k in range(15):
     for _ in range(200):
         u = -0.92 + 1.84 * (k + rng.uniform(0.1, 0.9)) / 15
-        dl = rng.uniform(0.10, 0.17)
+        dl = rng.uniform(0.14, 0.22)
         v = float(coast_v(np.array(u))) + dl * math.sqrt(1.0 + (0.6 * min(abs(u), 1.0)) ** 2)
         x, y = to_xy(u, v)
         if field(SAND, x, y) > 0.3 and free(x, y, 0.03):
@@ -470,12 +470,12 @@ for _ in range(9000):
     if len(GRAPE) >= 520:
         break
     u = rng.uniform(-1.0, 1.0)
-    dl = rng.uniform(0.12, 0.26)
+    dl = rng.uniform(0.18, 0.32)
     if perlin(np.array(u * 5.0), np.array(dl * 5.0), 620) < -0.12:
         continue
     v = float(coast_v(np.array(u))) + dl * math.sqrt(1.0 + (0.6 * min(abs(u), 1.0)) ** 2)
     x, y = to_xy(u, v)
-    r = rng.uniform(0.016, 0.03) * (0.7 if dl < 0.15 else 1.0)
+    r = rng.uniform(0.016, 0.03) * (0.7 if dl < 0.21 else 1.0)
     if math.hypot(x, y) + r > 1.42 or not free(x, y, 0.35 * r) or field(HEADS, x, y) > 0.03:
         continue
     GRAPE.append(((x, y, G + on_ground(x, y, 0.5 * r) + 0.55 * r), r, rng.uniform(0.55, 0.75)))
@@ -495,12 +495,12 @@ print('woods', round(time.time() - T0, 1))
 # ------------------------------------------------------------------ Trunk Cay: its scrub, the surf at its foot
 SCRUB = []
 for _ in range(3000):
-    if len(SCRUB) >= 260:
+    if len(SCRUB) >= 480:
         break
     u, v = CAY_AT[0] + rng.uniform(-0.24, 0.24), CAY_AT[1] + rng.uniform(-0.12, 0.12)
     x, y = to_xy(u, v)
-    if field(CAY, x, y) > 0.04 and field(ROCK, x, y) < 0.5:
-        r = rng.uniform(0.009, 0.02)
+    if field(CAY, x, y) > 0.03 and field(ROCK, x, y) < 0.5:
+        r = rng.uniform(0.010, 0.022)
         SCRUB.append(((x, y, G + hgt(x, y) + 0.35 * r), r, 0.7))
 blob_cloud('tbCayScrub', material('tbScrub', '#5f7d36', 0.85, vary='#73893f', vary_scale=60, bump=0.4, bump_scale=200), SCRUB, subdivisions=2)
 SURF = []
@@ -581,7 +581,7 @@ for u, dl in ((-0.55, -0.05), (-0.18, -0.06), (0.05, -0.04), (0.42, -0.07), (0.6
     v = float(coast_v(np.array(u))) + dl
     x, y = to_xy(u, v)
     spots.append((x / S, y / S, -0.030 / S))
-for u, dl in ((-0.70, 0.035), (-0.33, 0.05), (-0.05, 0.02), (0.18, 0.06), (0.35, 0.03), (0.70, 0.05), (0.52, 0.09)):   # visitors on the sand
+for u, dl in ((-0.70, 0.04), (-0.33, 0.06), (-0.05, 0.025), (0.18, 0.08), (0.35, 0.035), (0.70, 0.06), (0.52, 0.12)):   # visitors on the sand
     v = float(coast_v(np.array(u))) + dl
     x, y = to_xy(u, v)
     spots.append((x / S, y / S, hgt(x, y) / S))
@@ -589,7 +589,7 @@ for u, dl in ((-0.70, 0.035), (-0.33, 0.05), (-0.05, 0.02), (0.18, 0.06), (0.35,
 K = Kit(PL)
 K.people(spots, PS, seed=5521)
 TOWELS = [material(f'tbTowel{k}', c, 0.9) for k, c in enumerate(('#f0c03c', '#3e78b8', '#f1efe8', '#4fa88f'))]
-for k, (u, dl) in enumerate(((-0.50, 0.07), (-0.10, 0.08), (0.27, 0.07), (0.60, 0.08))):        # sunbathers on their towels
+for k, (u, dl) in enumerate(((-0.50, 0.10), (-0.10, 0.11), (0.27, 0.10), (0.60, 0.11))):        # sunbathers on their towels
     v = float(coast_v(np.array(u))) + dl
     x, y = to_xy(u, v)
     a = math.atan2(*reversed(to_xy(-0.6 * u, -1.0))) + rng.uniform(-0.4, 0.4)
@@ -598,7 +598,7 @@ for k, (u, dl) in enumerate(((-0.50, 0.07), (-0.10, 0.08), (0.27, 0.07), (0.60, 
     lying(f'tbSun{k}', x, y, z + 0.0012 + 0.0105 * PS, a, rng.choice(('red', 'white', 'blue', 'yellow')), PS)
     take(x, y, 0.04)
 CANOPIES = [material('tbShade0', '#f2c94c', 0.7), material('tbShade1', '#3f80c0', 0.7)]
-for k, (u, dl) in enumerate(((-0.42, 0.085), (0.32, 0.09))):          # two beach umbrellas by them
+for k, (u, dl) in enumerate(((-0.42, 0.125), (0.32, 0.13))):          # two beach umbrellas by them
     v = float(coast_v(np.array(u))) + dl
     x, y = to_xy(u, v)
     z = G + hgt(x, y) - 0.004
@@ -690,7 +690,7 @@ sloop(0.52, -1.02, math.atan2(*reversed(to_xy(0.4, 1.0))) + 0.5, 0.30)
 # ------------------------------------------------------------------ the lifeguard's stand on the sand
 LG = bmesh.new()
 lu = 0.12
-lv = float(coast_v(np.array(lu))) + 0.075
+lv = float(coast_v(np.array(lu))) + 0.11
 lx, ly = to_xy(lu, lv)
 la = math.atan2(*reversed(to_xy(0.0, -1.0)))
 lz = G + hgt(lx, ly) - 0.003

@@ -367,20 +367,17 @@ def boat_box(role, x0, y0, ux, uy, u0, u1, hw, z0, z1):
     K.turned_box(role, x0 + ux * (u0 + u1) / 2, y0 + uy * (u0 + u1) / 2, u1 - u0, 2 * hw, z0, z1, math.atan2(uy, ux))
 
 
-# the tour boat: a long low hull, its gunwale, the glass canopy on its posts, the wheelhouse at the stern
+# the open canal-tour boat: a long low hull, its gunwale, rows of benches with their backs, the wheelhouse at the stern
 x0, y0, ux, uy = hull('lmTourHull', 6.5, -6.6, ALONG + 0.08, 9.0, 2.8, 0.7, 0.5, M['lmHullBlue'], M['lmDeck'])
-boat_box('trim', x0, y0, ux, uy, -4.6, 2.8, 1.43, 0.66, 0.76)
-boat_box('canopy', x0, y0, ux, uy, -3.1, 2.4, 1.2, 0.8, 1.85)
-for s_ in (-1, 1):                                       # the canopy's frame: its eaves and posts
-    for k in range(8):
-        boat_box('trim', x0 - uy * s_ * 1.18, y0 + ux * s_ * 1.18, ux, uy, -3.12 + 0.785 * k, -3.04 + 0.785 * k, 0.05, 0.8, 1.86)
-    boat_box('trim', x0 - uy * s_ * 1.2, y0 + ux * s_ * 1.2, ux, uy, -3.15, 2.45, 0.06, 1.82, 1.9)
-boat_box('trim', x0, y0, ux, uy, -4.4, -3.4, 0.85, 0.8, 1.8)
-boat_box('canopy', x0, y0, ux, uy, -4.3, -3.5, 0.9, 1.25, 1.72)
-for k in range(6):                                       # the passengers' heads under the glass
-    for s_ in (-1, 1):
-        px, py = x0 + ux * (-2.6 + 0.9 * k) - uy * s_ * 0.6, y0 + uy * (-2.6 + 0.9 * k) + ux * s_ * 0.6
-        K.blob('seat', px, py, 1.15, 0.2)
+boat_box('trim', x0, y0, ux, uy, -4.3, 2.6, 1.4, 0.7, 0.86)
+for k in range(7):
+    u0 = -2.9 + 0.72 * k
+    boat_box('seat', x0, y0, ux, uy, u0, u0 + 0.34, 1.0, 0.72, 0.96)
+    boat_box('seat', x0, y0, ux, uy, u0 - 0.06, u0, 1.0, 0.96, 1.26)
+boat_box('trim', x0, y0, ux, uy, -4.1, -3.3, 0.85, 0.7, 1.8)
+boat_box('canopy', x0, y0, ux, uy, -4.0, -3.4, 0.88, 1.25, 1.66)
+boat_box('trim', x0, y0, ux, uy, -4.2, -3.2, 0.95, 1.8, 1.88)
+BOAT_SPOTS = [(x0 + ux * 1.9 - uy * 0.5, y0 + uy * 1.9 + ux * 0.5, 0.74), (x0 - ux * 1.6 + uy * 0.55, y0 - uy * 1.6 - ux * 0.55, 0.74)]
 # the little motor boat: white hull, wooden deck, windscreen
 x0, y0, ux, uy = hull('lmMotorHull', 8.4, 5.4, ALONG + math.pi - 0.25, 4.6, 1.8, 0.55, 0.35, M['lmHullWhite'], M['lmDeck'])
 boat_box('deck', x0, y0, ux, uy, -2.1, 0.9, 0.72, 0.5, 0.6)
@@ -400,7 +397,7 @@ for c, a, h in ((9.6, -0.4, 2.4), (10.5, 0.7, 2.1), (9.1, 1.5, 2.7)):
 SW.done()
 
 # ------------------------------------------------------------------ visitors
-K.people([(*xy(shore(-4.4) - 1.1, -4.4), 0.62), (*xy(shore(-5.4) - 0.3, -5.4), 0.3), (*xy(shore(-8.8) - 4.0, -8.8), TOP),
+K.people(BOAT_SPOTS + [(*xy(shore(-4.4) - 1.1, -4.4), 0.62), (*xy(shore(-5.4) - 0.3, -5.4), 0.3), (*xy(shore(-8.8) - 4.0, -8.8), TOP),
           (*xy(shore(-2.6) - 3.6, -2.6), TOP), (*xy(shore(1.6) - 4.2, 1.6), TOP), (*xy(shore(4.6) - 3.4, 4.6), TOP), (*xy(shore(8.2) - 4.6, 8.2), TOP),
           (*xy(shore(-1.2) - 8.4, -1.2), TOP + 0.05)],
          PL.people_scale(1.5), seed=1913)
