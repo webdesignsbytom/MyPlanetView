@@ -406,52 +406,6 @@
   rotate: 18deg;
 }
 
-/* ── Field atlas: squared paper, typed in navy, a big faint compass ──────────────────────── */
-
-.cpage[data-design='atlas'] {
-  --accent: #2c4566;
-  --ink: #26344a;
-  background-image:
-    linear-gradient(color-mix(in oklab, var(--rule) 45%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--rule) 45%, transparent) 1px, transparent 1px),
-    var(--grain);
-  background-size:
-    1.5rem 1.5rem,
-    1.5rem 1.5rem,
-    auto;
-}
-.cpage[data-design='atlas'] .cpage-title {
-  font-family: var(--typed);
-  font-weight: 400;
-  font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.5rem);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.cpage[data-design='atlas'] .cpage-notes {
-  font-family: var(--typed);
-  rotate: none;
-}
-.cpage[data-design='atlas'] .cpage-notes-text {
-  font-family: var(--typed);
-  font-size: 1rem;
-  line-height: 2rem;
-}
-.cpage[data-design='atlas'] .cpage-art-compass {
-  top: -3rem;
-  inset-inline-end: -3rem;
-  width: 18rem;
-  color: var(--accent);
-  opacity: 0.1;
-}
-.cpage[data-design='atlas'] .cpage-art-plane {
-  bottom: 2rem;
-  inset-inline-start: 38%;
-  width: 6rem;
-  color: var(--accent);
-  opacity: 0.55;
-  rotate: 8deg;
-}
-
 /* ── Big screens: each design's layout ───────────────────────────────────────────────────── */
 
 @media (width >= 64rem) {
@@ -517,17 +471,4 @@
     column-gap: 3.5rem;
   }
 
-  .cpage[data-design='atlas'] .cpage-grid {
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 18rem);
-    grid-template-areas:
-      'title  title  title'
-      'map    photos poster'
-      'stamps photos poster'
-      'stamps notes  notes';
-    column-gap: 2.75rem;
-  }
-  .cpage[data-design='atlas'] .cpage-stamps-area {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: start;
-  }
 }

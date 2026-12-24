@@ -95,19 +95,27 @@ U, V = X * CA - Y * SA, X * SA + Y * CA
 R = np.hypot(X, Y)
 
 
-def polyline_field(pts, ds=0.01):
-    """Distance from each grid point to a polyline (through `pts`, smoothed), and how far along it (0..1)."""
+def polyline_field(pts, ds=0.008, reach=0.45):
+    """Distance from each grid point to a polyline (through `pts`, smoothed), and how far along it (0..1),
+    worked out within `reach` of it (9 beyond)."""
     line, _ = sc._resample(sc._spline(pts, 12), ds)
     D, T = np.full(U.shape, 9.0), np.zeros(U.shape)
     n = len(line) - 1
     for i, ((u0, v0), (u1, v1)) in enumerate(zip(line, line[1:])):
+        (x0, y0), (x1, y1) = to_xy(u0, v0), to_xy(u1, v1)
+        i0, i1 = max(0, int((min(x0, x1) - reach + EXT) / DX)), min(N, int((max(x0, x1) + reach + EXT) / DX) + 2)
+        j0, j1 = max(0, int((min(y0, y1) - reach + EXT) / DX)), min(N, int((max(y0, y1) + reach + EXT) / DX) + 2)
+        if i0 >= i1 or j0 >= j1:
+            continue
+        Us, Vs = U[i0:i1, j0:j1], V[i0:i1, j0:j1]
         du, dv = u1 - u0, v1 - v0
         L2 = du * du + dv * dv or 1e-12
-        t = np.clip(((U - u0) * du + (V - v0) * dv) / L2, 0.0, 1.0)
-        d = np.hypot(U - u0 - t * du, V - v0 - t * dv)
-        c = d < D
-        D[c] = d[c]
-        T[c] = (i + t[c]) / n
+        t = np.clip(((Us - u0) * du + (Vs - v0) * dv) / L2, 0.0, 1.0)
+        d = np.hypot(Us - u0 - t * du, Vs - v0 - t * dv)
+        Ds, Ts = D[i0:i1, j0:j1], T[i0:i1, j0:j1]
+        c = d < Ds
+        Ds[c] = d[c]
+        Ts[c] = (i + t[c]) / n
     return D, T, line
 
 
@@ -188,7 +196,7 @@ YURT = (0.44, -0.74)
 SPUR_PTS = [(-0.30, -0.98), (-0.16, -0.94), (BRIDGE[0], BRIDGE[1]), (0.18, -0.86), (0.33, -0.79), (YURT[0] - 0.07, YURT[1] - 0.03)]
 SD_, ST_, SPUR = polyline_field(SPUR_PTS, 0.006)
 
-FLOOR = 0.012 + 0.085 * ss(-1.25, 0.2, V) + 0.006 * fbm(U * 4.0, V * 4.0, 3, 80) + 0.03 * ss(0.03, 0.6, RD) * (1.0 - ss(1.25, 1.45, R))
+FLOOR = 0.012 + 0.085 * ss(-1.25, 0.2, V) + 0.006 * fbm(U * 4.0, V * 4.0, 3, 80) + 0.03 * ss(0.03, 0.4, RD) * (1.0 - ss(1.25, 1.45, R))
 H0 = FLOOR + MZ
 TROUGH = GZ + np.where(GD < GW, 0.014 * (1.0 - (GD / GW) ** 2), 2.4 * (GD - GW))
 H = np.where(GD < GW, TROUGH - 0.004 * CREV, np.minimum(H0, TROUGH))       # crevasses broken across the ice

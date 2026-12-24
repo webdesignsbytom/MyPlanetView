@@ -45,17 +45,4 @@ export const PAGE_DESIGNS = Object.freeze([
       { tone: 'blush', pattern: 'gingham' },
     ],
   },
-  {
-    id: 'atlas',
-    paper: 'corners',
-    look: 'corners',
-    name: 'Field atlas',
-    about: 'An explorer’s notebook on squared paper: typed in navy, the map scrap and stamps down the left, the photos in black corners, the poster pinned on the right.',
-    ribbon: null,
-    notesHeading: 'Field notes',
-    tapes: [
-      { tone: 'sky', pattern: 'plain' },
-      { tone: 'mustard', pattern: 'stripes' },
-    ],
-  },
 ]);

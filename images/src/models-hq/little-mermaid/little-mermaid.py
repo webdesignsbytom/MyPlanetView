@@ -19,7 +19,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(1913)
-PL = Plan(0.11, origin=(0.0, 0.0))
+PL = Plan(0.105, origin=(0.0, 0.0))
 S = PL.S
 K = Kit(PL)
 UID = itertools.count()
@@ -30,13 +30,13 @@ def nm(prefix):
 
 
 M['lmBronze'] = cavity(material('lmBronze', '#6f9e88', 0.42, vary='#5a8a74', vary_scale=7, bump=0.12, bump_scale=200, metallic=0.35), 0.012, 0.45)
-M['lmGranite'] = cavity(material('lmGranite', '#8e8983', 0.85, vary='#a39e97', vary_scale=9, bump=0.5, bump_scale=110), 0.02, 0.55)
+M['lmGranite'] = cavity(material('lmGranite', '#8f8a83', 0.85, vary='#a7a199', vary_scale=5, bump=0.6, bump_scale=90), 0.025, 0.5)
 M['lmStone'] = cavity(material('lmStone', '#9d968c', 0.85, vary='#878077', vary_scale=7, bump=0.5, bump_scale=110), 0.02, 0.55)
 M['lmCoping'] = cavity(material('lmCoping', '#b3aea6', 0.7, vary='#a5a098', vary_scale=40, bump=0.1, bump_scale=300), 0.01, 0.6)
 M['lmGrass'] = material('lmGrass', '#6da447', 0.9, vary='#5f963f', vary_scale=10, bump=0.3, bump_scale=200)
-M['lmPath'] = ashlar('lmPath', '#cfc8ba', '#aaa294', '#c4bcad', 1.2, 0.8, S)
+M['lmPath'] = material('lmPath', '#cdc5b3', 0.85, vary='#bdb3a0', vary_scale=30, bump=0.25, bump_scale=320)
 M['lmBank'] = material('lmBank', '#8b8274', 0.95, vary='#7a7264', vary_scale=14, bump=0.5, bump_scale=200)
-M['lmShallow'] = material('lmShallow', '#4f9db5', 0.08, vary='#5aa8bf', vary_scale=4, coat=0.7, bump=0.05, bump_scale=40)
+M['lmShallow'] = material('lmShallow', '#3a86ab', 0.08, vary='#4391b4', vary_scale=4, coat=0.7, bump=0.05, bump_scale=40)
 M['lmSea'] = material('lmSea', '#2f6f9c', 0.08, vary='#3a7ba7', vary_scale=4, coat=0.7, bump=0.05, bump_scale=40)
 M['lmLeaf'] = material('lmLeaf', '#5a9a3e', 0.8, vary='#4b8a34', vary_scale=12, bump=0.35, bump_scale=110)
 M['lmLeafDark'] = material('lmLeafDark', '#467f34', 0.8, vary='#3c712c', vary_scale=12, bump=0.35, bump_scale=110)
@@ -77,7 +77,7 @@ TOP = 1.1                            # the promenade above the water
 
 def shore(a):
     """Where the land's slope meets the water (c), along the shore."""
-    return -1.3 + 0.3 * math.sin(a * 0.42 + 0.6)
+    return -0.2 + 0.3 * math.sin(a * 0.42 + 0.6)
 
 
 def gh(c, a):
@@ -96,7 +96,7 @@ def pick(z, nz, x, y):
     c, a = ca(x / S, y / S)
     s = shore(a)
     if z < 0.02 * S:
-        return SHALLOW if c < s + 1.7 + 0.5 * math.sin(a * 0.7) else SEA
+        return SHALLOW if c < s + 1.1 + 0.3 * math.sin(a * 0.7) else SEA
     if c > s - 2.45:
         return BANK
     if c > s - 6.6:
@@ -184,19 +184,22 @@ def shore_frame(c, a, z=0.0):
 
 
 # ------------------------------------------------------------------ the mermaid's boulders
-MC, MA = 1.5, -0.4                   # her boulder in the water off the steps
-SEAT = 2.05                          # where she sits on it
-ROCKS = Sculpt('lmBoulders', M['lmGranite'], voxel=0.0024, soften=3, relief=0.016, grain=0.05)
+MC, MA = 1.55, -0.6                  # her boulder at the water's edge off the steps
+SEAT = 2.75                          # where she sits on it
+ROCKS = Sculpt('lmBoulders', M['lmGranite'], voxel=0.0026, soften=2, relief=0.028, grain=0.055)
 F0 = shore_frame(MC, MA)
-for dc, da, z, a, b, c in ((0.0, 0.0, 0.85, 2.0, 1.75, 1.2), (-0.1, -0.1, 1.55, 1.35, 1.2, 0.5), (0.95, 1.6, 0.45, 1.35, 1.2, 0.85),
-                           (-0.9, -1.55, 0.3, 1.15, 1.05, 0.62), (1.4, -1.5, 0.15, 1.0, 0.9, 0.5), (-1.85, 0.4, 0.15, 0.9, 0.8, 0.45),
-                           (0.5, 0.9, 1.25, 0.9, 0.8, 0.55)):
-    ROCKS.ell(F0, dc * NX + da * DX, dc * NY + da * DY, z, a, b, c, yaw=rng.uniform(0, math.pi))
-ROCKS.done()
+for dc, da, z, a, b, c in ((0.0, 0.0, 1.2, 2.7, 2.35, 1.55), (-0.15, -0.1, 2.1, 1.75, 1.55, 0.7), (1.4, 2.1, 0.6, 1.8, 1.55, 1.1),
+                           (-1.2, -2.0, 0.4, 1.5, 1.35, 0.85), (1.9, -2.0, 0.2, 1.3, 1.15, 0.65), (-2.4, 0.6, 0.35, 1.2, 1.05, 0.7),
+                           (0.7, 1.2, 1.65, 1.2, 1.05, 0.75), (-1.0, 1.6, 0.9, 1.1, 1.0, 0.7), (0.9, -1.2, 1.3, 1.2, 1.1, 0.7)):
+    ROCKS.ell(F0, dc * NX + da * DX, dc * NY + da * DY, z, a, b, c, yaw=rng.uniform(0, math.pi), pitch=rng.uniform(-0.15, 0.15))
 
 # ------------------------------------------------------------------ the mermaid
 HEAD = math.radians(183.0)           # she faces the shore, turned a little to the camera
-MF = Frame(*xy(MC + 0.25, MA - 0.1), SEAT, HEAD, 5.4)
+MF = Frame(*xy(MC + 0.3, MA - 0.15), SEAT, HEAD, 8.0)
+# the boulder's broad top under her, her hand and her folded legs, so nothing of her floats
+ROCKS.ell(MF, 0.07, 0.08, -0.13, 0.42, 0.4, 0.145, yaw=0.3)
+ROCKS.ell(MF, -0.02, 0.3, -0.12, 0.3, 0.22, 0.13, yaw=0.6)
+ROCKS.done()
 
 
 def mermaid(sc, f):
@@ -235,27 +238,27 @@ def mermaid(sc, f):
     E(0.28, 0.2, 0.17, 0.05, 0.03, 0.02, pitch=-0.4)
 
 
-MER = Sculpt('lmMermaid', M['lmBronze'], voxel=0.0016, soften=3)
+MER = Sculpt('lmMermaid', M['lmBronze'], voxel=0.0014, soften=3)
 mermaid(MER, MF)
 MER.done()
 
 
 # ------------------------------------------------------------------ the shore's stones, the coping, the steps down
-STEP_A = (-3.0, -0.2)                # the steps' reach along the shore
+STEP_A = (-6.2, -3.6)                # the steps' reach along the shore
 
 
 def on_steps(c, a, m=0.0):
     return STEP_A[0] - m < a < STEP_A[1] + m and c > shore(a) - 2.6
 
 
-RIP = Sculpt('lmShoreStones', M['lmStone'], voxel=0.003, soften=2, relief=0.014, grain=0.04)
+RIP = Sculpt('lmShoreStones', M['lmStone'], voxel=0.003, soften=2, relief=0.022, grain=0.045)
 a = -12.0
 while a < 12.0:
     for row in range(3):
         c = shore(a) - 2.2 + row * 1.05 + rng.uniform(-0.25, 0.25)
         aa = a + rng.uniform(-0.3, 0.3) + row * 0.4
         x, y = xy(c, aa)
-        if math.hypot(x, y) > 11.6 or on_steps(c, aa, 0.6) or math.hypot(c - MC, aa - MA) < 2.6:
+        if math.hypot(x, y) > 12.2 or on_steps(c, aa, 0.6) or math.hypot(c - MC, aa - MA) < 3.2:
             continue
         r = rng.uniform(0.45, 0.75)
         z = gh(c, aa) - r * 0.15
@@ -267,7 +270,7 @@ a = -12.0
 while a < 12.0:
     c = shore(a) - 2.55
     x, y = xy(c, a)
-    if math.hypot(x, y) < 11.3 and not (STEP_A[0] - 0.1 < a < STEP_A[1] + 0.1):
+    if math.hypot(x, y) < 12.0 and not (STEP_A[0] - 0.1 < a < STEP_A[1] + 0.1):
         K.turned_box('coping', x, y, 0.55, 1.15, TOP - 0.4, TOP + 0.22, ALONG)
     a += 1.2
 # the granite steps from the promenade down towards her, and the landing at their foot
@@ -332,11 +335,11 @@ def lime(name, c, a, h, r):
     blob_cloud(name, M['lmLeaf' if tr.random() < 0.5 else 'lmLeafDark'], blobs, subdivisions=3)
 
 
-for a in (-7.5, 3.5):
-    bench(shore(a) - 6.75, a)
-for a in (-10.0, -2.0, 6.5):
-    lamp(shore(a) - 6.9, a)
-for j, (c, a, h, r) in enumerate(((-9.6, -4.6, 6.5, 1.7), (-9.9, 0.6, 7.0, 1.8), (-9.3, 5.6, 6.5, 1.7), (-8.2, 9.2, 5.5, 1.4))):
+for a in (-7.4, 2.6):
+    bench(shore(a) - 6.6, a)
+for a in (-9.4, -1.6, 6.2):
+    lamp(shore(a) - 6.8, a)
+for j, (c, a, h, r) in enumerate(((-9.4, -5.2, 5.6, 1.7), (-9.7, 0.2, 6.0, 1.8), (-9.2, 5.2, 5.6, 1.7))):
     lime(f'lmLime{j}', c, a, h, r)
 
 
@@ -367,28 +370,29 @@ def boat_box(role, x0, y0, ux, uy, u0, u1, hw, z0, z1):
 
 
 # the tour boat: a long low hull, its gunwale, the glass canopy on its posts, the wheelhouse at the stern
-x0, y0, ux, uy = hull('lmTourHull', 7.2, 2.6, ALONG + 0.08, 10.5, 2.9, 0.7, 0.5, M['lmHullBlue'], M['lmDeck'])
-boat_box('trim', x0, y0, ux, uy, -5.0, 3.0, 1.47, 0.66, 0.78)
-boat_box('canopy', x0, y0, ux, uy, -3.4, 2.6, 1.25, 0.8, 1.95)
-boat_box('trim', x0, y0, ux, uy, -3.5, 2.7, 1.32, 1.95, 2.08)
-for k in range(9):
-    boat_box('trim', x0, y0, ux, uy, -3.42 + 0.75 * k, -3.32 + 0.75 * k, 1.27, 0.8, 1.96)
-boat_box('trim', x0, y0, ux, uy, -4.8, -3.6, 0.9, 0.8, 1.9)
-boat_box('canopy', x0, y0, ux, uy, -4.7, -3.7, 0.95, 1.3, 1.8)
+x0, y0, ux, uy = hull('lmTourHull', 7.6, 3.2, ALONG + 0.08, 9.6, 2.8, 0.7, 0.5, M['lmHullBlue'], M['lmDeck'])
+boat_box('trim', x0, y0, ux, uy, -4.6, 2.8, 1.43, 0.66, 0.76)
+boat_box('canopy', x0, y0, ux, uy, -3.1, 2.4, 1.2, 0.8, 1.85)
+for s_ in (-1, 1):                                       # the canopy's frame: its eaves and posts
+    for k in range(8):
+        boat_box('trim', x0 - uy * s_ * 1.18, y0 + ux * s_ * 1.18, ux, uy, -3.12 + 0.785 * k, -3.04 + 0.785 * k, 0.05, 0.8, 1.86)
+    boat_box('trim', x0 - uy * s_ * 1.2, y0 + ux * s_ * 1.2, ux, uy, -3.15, 2.45, 0.06, 1.82, 1.9)
+boat_box('trim', x0, y0, ux, uy, -4.4, -3.4, 0.85, 0.8, 1.8)
+boat_box('canopy', x0, y0, ux, uy, -4.3, -3.5, 0.9, 1.25, 1.72)
 for k in range(6):                                       # the passengers' heads under the glass
     for s_ in (-1, 1):
-        px, py = x0 + ux * (-2.8 + 0.95 * k) - uy * s_ * 0.6, y0 + uy * (-2.8 + 0.95 * k) + ux * s_ * 0.6
+        px, py = x0 + ux * (-2.6 + 0.9 * k) - uy * s_ * 0.6, y0 + uy * (-2.6 + 0.9 * k) + ux * s_ * 0.6
         K.blob('seat', px, py, 1.15, 0.2)
 # the little motor boat: white hull, wooden deck, windscreen
-x0, y0, ux, uy = hull('lmMotorHull', 5.6, -7.2, ALONG + math.pi - 0.25, 4.8, 1.8, 0.55, 0.35, M['lmHullWhite'], M['lmDeck'])
+x0, y0, ux, uy = hull('lmMotorHull', 6.9, -6.4, ALONG + math.pi - 0.25, 4.6, 1.8, 0.55, 0.35, M['lmHullWhite'], M['lmDeck'])
 boat_box('deck', x0, y0, ux, uy, -2.1, 0.9, 0.72, 0.5, 0.6)
 boat_box('canopy', x0, y0, ux, uy, 0.4, 0.55, 0.7, 0.6, 1.0)
 boat_box('trim', x0, y0, ux, uy, -1.6, -0.6, 0.5, 0.6, 0.95)
 
 # ------------------------------------------------------------------ visitors
-K.people([(*xy(shore(-1.6) - 1.0, -1.6), 0.56), (*xy(shore(-2.4) - 0.4, -2.4), 0.25), (*xy(shore(-0.8) - 1.6, -0.8), 0.78),
-          (*xy(shore(-5.5) - 4.2, -5.5), TOP), (*xy(shore(-3.8) - 3.4, -3.8), TOP), (*xy(shore(1.8) - 3.6, 1.8), TOP),
-          (*xy(shore(4.8) - 4.6, 4.8), TOP), (*xy(shore(7.6) - 3.2, 7.6), TOP), (*xy(shore(-8.6) - 5.2, -8.6), TOP)],
+K.people([(*xy(shore(-4.4) - 1.1, -4.4), 0.62), (*xy(shore(-5.4) - 0.3, -5.4), 0.3), (*xy(shore(-8.8) - 4.0, -8.8), TOP),
+          (*xy(shore(-2.6) - 3.6, -2.6), TOP), (*xy(shore(1.6) - 4.2, 1.6), TOP), (*xy(shore(4.6) - 3.4, 4.6), TOP), (*xy(shore(8.2) - 4.6, 8.2), TOP),
+          (*xy(shore(-1.2) - 8.4, -1.2), TOP + 0.05)],
          PL.people_scale(1.5), seed=1913)
 
 K.build({'coping': M['lmCoping'], 'wood': M['lmWood'], 'post': M['lmPost'], 'trim': M['lmTrim'], 'canopy': M['lmCanopy'], 'seat': M['lmSeat'],

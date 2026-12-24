@@ -147,7 +147,7 @@ function ScrapbookLabPage() {
               <h2 id={coverId} className={SECTION_HEADING}>
                 Cover
               </h2>
-              <div className='scrap-book max-w-5xl'>
+              <div className='scrap-book'>
                 <ScrapbookCover
                   headingId={coverTitleId}
                   titleAs='h3'

@@ -176,7 +176,7 @@ function CountryPageDesign({ design, page, photos = [], note = '', blank = false
   );
 }
 
-// What holds the poster on: two strips of tape, a bulldog clip, white or black photo corners
+// What holds the poster on: two strips of tape, a bulldog clip, or white photo corners
 function PosterHolder({ design, tapes }) {
   if (design === 'collage') {
     return (
@@ -223,19 +223,11 @@ function DesignArt({ design, words }) {
       </span>
     );
   }
-  if (design === 'night') {
-    return (
-      <span className='cpage-art-layer' aria-hidden='true'>
-        <Doodle name='sparkles' className='cpage-art cpage-art-sparkles' pen={1.6} />
-        <Doodle name='star' className='cpage-art cpage-art-star' />
-        <Doodle name='butterfly' className='cpage-art cpage-art-butterfly' pen={1.4} />
-      </span>
-    );
-  }
   return (
     <span className='cpage-art-layer' aria-hidden='true'>
-      <Doodle name='compass' className='cpage-art cpage-art-compass' pen={1.2} />
-      <Doodle name='plane' className='cpage-art cpage-art-plane' pen={1.4} />
+      <Doodle name='sparkles' className='cpage-art cpage-art-sparkles' pen={1.6} />
+      <Doodle name='star' className='cpage-art cpage-art-star' />
+      <Doodle name='butterfly' className='cpage-art cpage-art-butterfly' pen={1.4} />
     </span>
   );
 }

@@ -240,12 +240,13 @@ def cornice(role, x, y, nx, ny, u0, u1, z, out=0.6, h=0.75):
         slab(role, x, y, nx, ny, -0.1, o, u0, za, u1, zb)
 
 
-def quoins(x, y, nx, ny, u, z0, z1, side, role='trim', d1=0.14):
-    """Quoins up a corner at u, long and short blocks by turns, reaching in towards `side` (+1 or -1)."""
+def quoins(x, y, nx, ny, u, z0, z1, side, role='trim', d1=0.14, wrap=0.12):
+    """Quoins up a corner at u, long and short blocks by turns, reaching in towards `side` (+1 or -1) and wrapping
+    `wrap` metres round the corner, so no face of theirs lies on the return's."""
     k, z = 0, z0
     while z + 0.5 < z1:
         wd = 0.85 if k % 2 == 0 else 0.5
-        a, b = sorted((u, u + side * wd))
+        a, b = sorted((u - side * wrap, u + side * wd))
         slab(role, x, y, nx, ny, -0.1, d1, a, z + 0.03, b, z + 0.5)
         z += 0.53
         k += 1
@@ -383,11 +384,11 @@ slab('blue', *FC, *NF, -0.1, 0.16, -22.0, -0.3, 22.0, 0.85)
 slab('trim', *FC, *NF, -0.1, 0.2, -22.0, 5.0, 22.0, 5.35)
 cornice('trim', *FC, *NF, -22.05, 22.05, H_F, out=0.7, h=0.85)
 for s in (-1, 1):
-    quoins(*FC, *NF, s * 22.0, 0.85, H_F - 0.85, -s, role='trim', d1=0.12)
+    quoins(*FC, *NF, s * 22.0, 0.85, H_F - 0.85, -s, role='trim', d1=0.12, wrap=0.2)
 AC = at(*FC, *NF, 0.0, 0.45)                       # the middle frontispiece, standing 0.45 proud
 K.relief('sand', *FC, *NF, -0.1, 0.45, rect(-6.0, -0.4, 6.0, H_F - 0.05))
 slab('blue', *AC, *NF, -0.1, 0.16, -6.1, -0.3, 6.1, 0.85)
-for a, b in ((-6.0, -1.35), (1.35, 6.0)):
+for a, b in ((-6.1, -1.35), (1.35, 6.1)):
     slab('trim', *AC, *NF, -0.1, 0.2, a, 5.0, b, 5.35)
     cornice('trim', *AC, *NF, a if a < 0 else 2.25, b if b > 0 else -2.25, H_F, out=0.7, h=0.85)
 for s in (-1, 1):
@@ -466,7 +467,6 @@ for yc in (-12.0, 9.0):
 EC = ((FX0 + FX1) / 2, NY)
 NE = (0.0, -1.0)
 K.relief('brick', *EC, *NE, -0.1, 0.08, rect(-4.45, -0.3, 4.4, H_F - 0.3))
-quoins(*at(*EC, *NE, 0.0, 0.08), *NE, -4.5, 0.85, H_F - 0.3, 1, role='sand', d1=0.12)
 slab('blue', *EC, *NE, -0.1, 0.2, -4.6, -0.3, 4.45, 0.85)
 GF_F = roof_z(H_F, SL_F, 0.0, over=0.7) + 0.3
 stepped_gable(*EC, *NE, 4.5, H_F - 0.4, GF_F, 6.0, 5, d1=0.12)
