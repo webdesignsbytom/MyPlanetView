@@ -24,7 +24,8 @@ import scenery
 
 setup(base=False)
 OXO = -5.0                                        # the plan's point at the tile's middle, so the long church sits centred
-PL = Plan(0.0163, origin=(OXO, 0.0))
+OYO = 3.0                                         # and drawn a little forward, to give less lawn in front
+PL = Plan(0.0168, origin=(OXO, OYO))
 S = PL.S
 UID = itertools.count()
 
@@ -75,22 +76,22 @@ class Site:
         return z
 
     def pick(self, z, nzv, x, y):
-        xm, ym = x / S + OXO, y / S
+        xm, ym = x / S + OXO, y / S + OYO
         if near_church(xm, ym, 1.2):
             return self.flags
-        if path_d(xm, ym) < 0.12 * math.sin(0.5 * xm + 0.8 * ym) and math.hypot(x, y) / S < 80.0 + 3.0 * scenery._nz(x * 0.5, y * 0.5, 6.6):
+        if path_d(xm, ym) < 0.12 * math.sin(0.5 * xm + 0.8 * ym) and math.hypot(x, y) / S < PL.reach - 7.0 + 2.5 * scenery._nz(x * 0.5, y * 0.5, 6.6):
             return self.flags
         return None
 
     def clear(self, x, y, r):
-        xm, ym, rr = x / S + OXO, y / S, r / S
+        xm, ym, rr = x / S + OXO, y / S + OYO, r / S
         return not near_church(xm, ym, rr + 3.0) and path_d(xm, ym) > rr + 1.5
 
     def dress(self):
         """Nothing to lay: the flags are their colour."""
 
 
-land = Land(base=base, grass=('#62903c', '#6f9d45'))
+land = Land(base=base, grass=('#557f37', '#628c3e'))
 land.add(Site(land))
 land.build()
 
@@ -108,13 +109,13 @@ CB = set(bpy.data.objects)
 K = Kit(PL)
 
 # ------------------------------------------------------------------ materials
-WALL = cavity(ashlar('waAshlar', '#d6cfbc', '#aba28d', '#cac2ad', 1.4, 0.62, S), 0.015, 0.5)
-PIER = cavity(ashlar('waReigate', '#c8c2ac', '#9f9883', '#bcb59f', 1.2, 0.55, S), 0.015, 0.5)
-TRIM = cavity(material('waTrim', '#e4decf', 0.72, vary='#d6d0c0', vary_scale=1.0 / S, bump=0.2, bump_scale=1.0 / (0.1 * S)), 0.015, 0.55)
-REVEAL = material('waReveal', '#a1998a', 0.85, vary='#938b7c', vary_scale=1.0 / S)
-LEAD = cavity(banded(material('waLead', '#7a838b', 0.5, vary='#6c757d', vary_scale=1.0 / (2.0 * S), metallic=0.35), 'X', 52.0, strength=0.25), 0.015, 0.6)
-LEADY = cavity(banded(material('waLeadY', '#7a838b', 0.5, vary='#6c757d', vary_scale=1.0 / (2.0 * S), metallic=0.35), 'Y', 52.0, strength=0.25), 0.015, 0.6)
-LEAD2 = cavity(material('waLead2', '#788189', 0.5, vary='#6a737b', vary_scale=1.0 / (2.0 * S), metallic=0.35, bump=0.3, bump_scale=1.0 / (0.4 * S)), 0.015, 0.6)
+WALL = cavity(ashlar('waAshlar', '#cfc3a6', '#9d9174', '#c1b597', 1.4, 0.62, S), 0.015, 0.42)
+PIER = cavity(ashlar('waReigate', '#c2b89c', '#958b70', '#b4aa8e', 1.2, 0.55, S), 0.015, 0.42)
+TRIM = cavity(material('waTrim', '#ddd3ba', 0.72, vary='#d0c6ac', vary_scale=1.0 / S, bump=0.2, bump_scale=1.0 / (0.1 * S)), 0.015, 0.55)
+REVEAL = material('waReveal', '#8c8270', 0.85, vary='#7f7664', vary_scale=1.0 / S)
+LEAD = cavity(banded(material('waLead', '#6e777f', 0.5, vary='#616a71', vary_scale=1.0 / (2.0 * S), metallic=0.35), 'X', 52.0, strength=0.25), 0.015, 0.6)
+LEADY = cavity(banded(material('waLeadY', '#6e777f', 0.5, vary='#616a71', vary_scale=1.0 / (2.0 * S), metallic=0.35), 'Y', 52.0, strength=0.25), 0.015, 0.6)
+LEAD2 = cavity(material('waLead2', '#6c757d', 0.5, vary='#5f686f', vary_scale=1.0 / (2.0 * S), metallic=0.35, bump=0.3, bump_scale=1.0 / (0.4 * S)), 0.015, 0.6)
 SHADE = material('waShade', '#34322e', 0.95)
 GLASS = material('waGlass', '#2b313b', 0.3)
 DOOR = material('waDoor', '#4b3527', 0.7, vary='#3e2b20', vary_scale=1.0 / (0.3 * S))
@@ -534,11 +535,11 @@ def avoid(x, y, r):
 
 
 for k, (x, y, r, cap) in enumerate(((-52.0, -66.0, 15.0, 14), (22.0, -80.0, 11.0, 8), (58.0, -56.0, 14.0, 12), (-64.0, 50.0, 16.0, 14),
-                                    (55.0, 50.0, 14.0, 10), (-84.0, 30.0, 8.0, 5))):
+                                    (55.0, 50.0, 14.0, 10), (-84.0, 30.0, 8.0, 5), (-18.0, -82.0, 9.0, 6))):
     tx, ty = PL.xy(x, y)
     wood(land, (tx, ty, r * S), kind='broadleaf', size=0.055, density=1.6, cap=cap, seed=5 + 3 * k, edge=0.1, gaps=0.15, avoid=avoid)
-wood(land, None, kind='broadleaf', size=0.022, density=0.5, cap=30, seed=41, edge=0.3, gaps=0.7, colours=('#4f7a34', '#5d8a3c', '#46702f'), avoid=avoid)
-grass_drifts(land, None, size=0.024, density=1.4, cap=520, seed=23, avoid=avoid)
+wood(land, None, kind='broadleaf', size=0.024, density=0.6, cap=44, seed=41, edge=0.3, gaps=0.7, colours=('#4f7a34', '#5d8a3c', '#46702f'), avoid=avoid)
+grass_drifts(land, None, size=0.03, density=1.6, cap=700, seed=23, avoid=avoid)
 SPOTS = [(-86.0, -3.0), (-87.5, 3.5), (-85.0, 8.0), (-50.0, -21.5), (-33.0, -22.0), (-2.0, -38.5), (-4.5, -42.0), (1.0, -44.5),
          (-12.0, -58.0), (10.0, -60.0), (-20.0, -69.5)]
 K.people([(x, y, gz(x, y)) for x, y in SPOTS], PL.people_scale(1.5), seed=6200301)

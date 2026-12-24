@@ -12,7 +12,9 @@
 # lozenges of its base, the niches, the two-light windows growing storey by storey to the tall three-light ones
 # at the top, and the overhanging cornice and parapet. In front, the octagonal Baptistery on its steps: its
 # striped corner pilasters, panelled ground storey, arcaded middle storey with its windows, striped attic, the
-# white pyramid roof and lantern. People about the piazza.
+# white pyramid roof and lantern. People about the piazza. Every frame, inlay, order, cornice and tracery stands in
+# relief, its depth drawn larger than life so it reads at the map's size. The saints in the niches are the scanned
+# St John of Nepomuk in _sources/nepomuk/ (CC0) and the scanned Madonnina in _sources/madonnina/ (UBICA.srl, CC BY 4.0).
 # Run: blender -b --factory-startup -P florence-duomo.py -- florence-duomo-1024.png 1024 florence-duomo.blend [samples]
 import os, sys, math, random
 sys.dont_write_bytecode = True
@@ -694,6 +696,38 @@ for k in range(8):
     b = math.radians(22.5 + 45 * k)
     cylinder(f'fdBapColonnette{k}', WHITE, 0.24 * S, 4.0 * S, PL.p(BC[0] + 2.55 * math.cos(b), BC[1] + 2.55 * math.sin(b), 30.8), segs=8)
 lathe('fdBapBall', M['gold'], [(0.0, 0.0), (0.5 * S, 0.2 * S), (0.55 * S, 0.6 * S), (0.0, 1.1 * S)], PL.p(BC[0], BC[1], 37.7), segs=12, smooth=True)
+
+# ------------------------------------------------------------------ the saints in the niches: two scanned statues in white marble
+def scan_mesh(folder, cut):
+    src = import_model(folder, folder + 'Figure')
+    if src is None:
+        return None
+    stand_sourced(src, cut=cut, turn=0.0, height=S, z=0.0, mat=WHITE, report=False)
+    me = src.data
+    bpy.data.objects.remove(src, do_unlink=True)
+    return me
+
+
+FIGURES = [m for m in (scan_mesh('nepomuk', 0.2), scan_mesh('madonnina', 0.34)) if m is not None]
+SAINTS = []
+for k in range(6):                                  # the facade's gallery over the central portal
+    SAINTS.append((FX - 0.5, 7.1 - 14.2 * (k + 0.5) / 6, 22.7, 2.7, math.pi))
+for s in (-1, 1):                                   # and over the side portals
+    hi, lo = max(s * 19.6, s * 9.9), min(s * 19.6, s * 9.9)
+    for k in range(3):
+        SAINTS.append((FS - 0.5, hi - (hi - lo) * (k + 0.5) / 3, 22.7, 2.7, math.pi))
+for k in range(7):                                  # the little figures of the upper gallery
+    SAINTS.append((FX - 0.45, 7.1 - 14.2 * (k + 0.5) / 7, 39.5, 1.75, math.pi))
+for (x0, y0), (x1, y1) in ((SQ[3], SQ[0]), (SQ[0], SQ[1])):        # the prophets and sibyls of the campanile
+    L, ux, uy = along(x0, y0, x1, y1)
+    a0x, a0y = x0 + ux * 1.9, y0 + uy * 1.9
+    for k in range(4):
+        t = (L - 3.8) * (k + 0.5) / 4
+        SAINTS.append((a0x + ux * t + uy * 0.55, a0y + uy * t - ux * 0.55, 21.9, 5.2, math.atan2(-ux, uy)))
+for k, (x, y, z, h, facing) in enumerate(SAINTS if FIGURES else []):
+    ob = bpy.data.objects.new(f'fdSaint{k}', FIGURES[k % len(FIGURES)])
+    bpy.context.scene.collection.objects.link(ob)
+    ob.matrix_world = Matrix.Translation(PL.p(x, y, z)) @ Matrix.Rotation(facing + math.pi / 2, 4, 'Z') @ Matrix.Scale(h, 4)
 
 # ------------------------------------------------------------------ people about the piazza
 spots = [(-12.0, -8.0), (-10.5, 4.0), (-13.5, 12.0), (-9.0, -15.5), (-11.0, 18.0), (-6.5, -3.0, ZD), (-6.2, 9.5, ZD), (-14.0, -1.0),

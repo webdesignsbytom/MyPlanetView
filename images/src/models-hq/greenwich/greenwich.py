@@ -121,7 +121,7 @@ def brick(name, c1, c2, mortar, bw, rh, rough=0.85):
     br.inputs['Scale'].default_value = 1.0
     br.inputs['Brick Width'].default_value = bw
     br.inputs['Row Height'].default_value = rh
-    br.inputs['Mortar Size'].default_value = rh * 0.14
+    br.inputs['Mortar Size'].default_value = rh * 0.1
     br.inputs['Color1'].default_value = lin(c1)
     br.inputs['Color2'].default_value = lin(c2)
     br.inputs['Mortar'].default_value = lin(mortar)
@@ -136,8 +136,8 @@ def brick(name, c1, c2, mortar, bw, rh, rough=0.85):
     return mat
 
 
-M['gwBrick'] = cavity(brick('gwBrick', '#a8492f', '#b9583a', '#d9ccb8', 0.62 * S, 0.24 * S), 0.02, 0.6)
-M['gwBrickS'] = cavity(brick('gwBrickS', '#b8633f', '#c4704a', '#dccfbb', 0.62 * S, 0.24 * S), 0.02, 0.6)
+M['gwBrick'] = cavity(brick('gwBrick', '#97392a', '#a64530', '#b49c88', 0.62 * S, 0.24 * S), 0.02, 0.6)
+M['gwBrickS'] = cavity(brick('gwBrickS', '#a9543a', '#b66044', '#b9a28d', 0.62 * S, 0.24 * S), 0.02, 0.6)
 M['gwStone'] = cavity(material('gwStone', '#ece6d8', 0.75, vary='#e2dccd', vary_scale=1.0 / (1.0 * S), bump=0.1, bump_scale=1.0 / (0.1 * S)), 0.02, 0.6)
 M['gwLead'] = cavity(material('gwLead', '#7f8890', 0.55, vary='#88919a', vary_scale=1.0 / (1.0 * S), metallic=0.2), 0.02, 0.6)
 M['gwSlate'] = cavity(banded(material('gwSlate', '#6d747c', 0.7, vary='#646b73', vary_scale=1.0 / (1.0 * S)), 'Z', 0.314 / (0.35 * S), strength=0.25), 0.02, 0.6)

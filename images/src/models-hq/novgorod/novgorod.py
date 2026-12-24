@@ -33,7 +33,7 @@ RW0 = RW1 - 3.2                           # its inner face
 RM = (RW0 + RW1) / 2
 ZW = 8.5                                  # its walk
 
-M['soWall'] = cavity(masonry('soWall', '#f0ebe1', '#d8d0c0', scale=1 / (0.55 * S), rough=0.9, vary='#e4ddcf'), 0.05, 0.45)     # lime-wash over rubble: the stones show through
+M['soWall'] = cavity(masonry('soWall', '#f0ebe1', '#e6e0d4', scale=1 / (0.55 * S), rough=0.9, vary='#ebe5da'), 0.04, 0.62)     # clean lime-wash, the rubble under it faint
 M['soTrim'] = cavity(material('soTrim', '#f8f5ee', 0.7, vary='#efebe2', vary_scale=10, bump=0.12, bump_scale=120), 0.02, 0.6)
 M['soRecess'] = cavity(material('soRecess', '#cfc7b7', 0.85, vary='#c2b9a8', vary_scale=8, bump=0.3, bump_scale=60), 0.03, 0.5)
 M['soGlass'] = material('soGlass', '#38424e', 0.3, vary='#45515e', vary_scale=4)

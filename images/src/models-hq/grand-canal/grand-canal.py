@@ -3,7 +3,8 @@
 # on two slender piers with their cutwaters, the arch rings of alternating voussoirs and their keystones, the humped
 # roadway climbing in steps to its crown between low stone parapets and their posts; the canal running straight
 # across the tile from the back left to the front right between quays of stone flags behind long kerbstones, with
-# their railings and flights of water steps, which end inside the rim; a barge and a small boat on it; along both
+# their railings and flights of water steps, which end inside the rim; a barge under its tarpaulin and a black-awning
+# boat on it; along both
 # banks rows of lime-washed houses under dark tile roofs with their courses, rolls and ridges, between horse-head
 # walls climbing in steps under tiled copings with upturned ends, their doorways in stone frames under carved brick
 # canopies, their small windows and wooden lattices under little tiled hoods, a balcony or two, and a covered
@@ -118,8 +119,9 @@ MATS = {'bridge': material('gcBridge', '#a9a597', 0.88, vary='#9e9a8c', vary_sca
         'door': material('gcDoor', '#4d3a2b', 0.7, vary='#433226', vary_scale=1.0 / (0.3 * S)),
         'shade': material('gcShade', '#2e2b28', 0.8),
         'hull': material('gcHull', '#3b3f42', 0.7),
-        'cabin': material('gcCabin', '#d6d1c6', 0.8),
-        'deckline': material('gcDeckline', '#9a9078', 0.8)}
+        'cabin': material('gcCabin', '#b9b39f', 0.9, vary='#ada792', vary_scale=1.0 / (0.8 * S), bump=0.3, bump_scale=1.0 / (0.1 * S)),
+        'deckline': material('gcDeckline', '#8a6e52', 0.8, vary='#7b6249', vary_scale=1.0 / (0.3 * S)),
+        'awning': material('gcAwning', '#2d2c2a', 0.9, vary='#383633', vary_scale=1.0 / (0.15 * S), bump=0.4, bump_scale=1.0 / (0.04 * S))}
 for k, (c, v) in enumerate((('#efece4', '#d6d0c3'), ('#e9e5dc', '#d1cbbe'), ('#e2ded4', '#cac4b7'))):   # lime-wash, softly weathered
     MATS[f'w{k}'] = cavity(material(f'gcWall{k}', c, 0.9, vary=v, vary_scale=1.0 / (2.5 * S), bump=0.15, bump_scale=1.0 / (0.05 * S)), 0.03, 0.75)
 
@@ -470,11 +472,46 @@ for k, (cx, cy, w, d, kind, side, row, s) in enumerate(HOUSES):
 PL.set()
 print('HOUSES', len(HOUSES))
 
-# ------------------------------------------------------------------ boats on the canal
-PL.set(0.0, 0.0, 0.0, ZW)
-for s, off, length, cabin in ((22.0, -5.0, 15.0, 'cabin'), (-24.0, 6.0, 7.0, 'wood')):
-    K.boat(s * DX + off * NX, s * DY + off * NY, math.atan2(DY, DX), length=length, hull='hull', cabin=cabin)
-K.turned_box('deckline', 22.0 * DX - 5.0 * NX, 22.0 * DY - 5.0 * NY, 15.1, 15.0 * 0.34 + 0.1, 0.72, 0.92, math.atan2(DY, DX))   # the barge's rubbing strake
+# ------------------------------------------------------------------ boats on the canal: a barge under its tarpaulin, and a black-awning boat
+def hull_plan(L, B):
+    """A boat's plan about its own frame, x to the bow: the bow drawn to a blunt point, the stern rounded."""
+    side = []
+    for i in range(25):
+        x = -L / 2 + L * i / 24
+        side.append((x, B / 2 * min(1.0, (L / 2 - x) / (0.24 * L) + 0.04) ** 0.55 * min(1.0, (x + L / 2) / (0.07 * L) + 0.35) ** 0.5))
+    return ccw([(x, -b) for x, b in side] + [(x, b) for x, b in reversed(side)])
+
+
+def arch(r, z, h, n=12):
+    """A half-round across a boat, r out to each side, its foot at z, h high."""
+    return ccw([(r * math.cos(math.pi * i / n), z + h * math.sin(math.pi * i / n)) for i in range(n + 1)])
+
+
+def boat(hull, deck, L, B, top):
+    """A wooden hull, its deck of planks inside a gunwale, and a rubbing strake along its sides."""
+    plan = hull_plan(L, B)
+    K.solid(hull, plan, -0.4, top)
+    K.solid(deck, offset_outline(plan, -0.14), top, top + 0.05)
+    K.band(deck, plan, top - 0.02, top + 0.16, 0.07)
+    K.band(deck, plan, 0.28, 0.42, 0.06)
+
+
+A_BOAT = math.atan2(DY, DX)
+PL.set(22.0 * DX - 5.0 * NX, 22.0 * DY - 5.0 * NY, A_BOAT, ZW)       # the barge: its hold under a roped tarpaulin, the cabin at the stern
+boat('hull', 'deckline', 15.0, 5.1, 0.8)
+K.prism_x('cabin', -3.4, 4.2, arch(2.0, 0.84, 1.15))
+for x in (-2.6, -0.9, 0.8, 2.5, 4.0):
+    K.prism_x('hull', x - 0.07, x + 0.07, arch(2.04, 0.84, 1.19))
+K.box('wood', -6.4, -1.7, -4.0, 1.7, 0.84, 2.35)
+for x in (-5.6, -4.8):
+    K.window(x, -1.7, 1.25, 0.55, 0.6, 0.0, -1.0, frame='deckline', glass='shade', sill=False, bars=False, depth=0.16)
+K.prism_x('cap', -6.7, -3.7, ccw([(-2.0, 2.3), (2.0, 2.3), (1.4, 2.62), (0.0, 2.74), (-1.4, 2.62)]))
+PL.set(-24.0 * DX + 6.0 * NX, -24.0 * DY + 6.0 * NY, A_BOAT, ZW)     # the black-awning boat, its awnings of woven bamboo on hoops
+boat('wood', 'deckline', 7.0, 1.7, 0.5)
+for x0, x1 in ((-1.7, -0.2), (0.0, 1.0)):
+    K.prism_x('awning', x0, x1, arch(0.8, 0.52, 0.95))
+    for x in (x0, x1 - 0.08):
+        K.prism_x('deckline', x, x + 0.08, arch(0.84, 0.52, 0.99))
 PL.set()
 K.build(MATS, 'gc')
 
@@ -527,6 +564,7 @@ SPOTS = [(BX + u * NX + v * -DX, BY + u * NY + v * -DY, deck(u) + 0.12) for u, v
 for s, side in ((14.0, -1), (26.0, -1), (-16.0, 1), (18.0, 1)):
     x, y = edge(CANAL.local(s * DX * S, s * DY * S)[0], side, 2.0)
     SPOTS.append((x, y, QT))
+SPOTS.append((-26.8 * DX + 6.0 * NX, -26.8 * DY + 6.0 * NY, ZW + 0.55))      # the boatman at the black-awning boat's stern
 K.people(SPOTS, PL.people_scale(1.5), seed=1631)
 R_TURN = Matrix.Rotation(math.radians(-32.0), 4, 'Z')   # the bridge's downstream face, the houses' fronts and their ends to the camera
 for ob in set(bpy.data.objects) - BEFORE:

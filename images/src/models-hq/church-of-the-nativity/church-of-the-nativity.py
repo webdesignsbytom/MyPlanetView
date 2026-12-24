@@ -29,8 +29,8 @@ M['nvOld'] = cavity(ashlar('nvOld', '#d1c19c', '#a99a7a', '#c5b590', 0.9, 0.42, 
 M['nvInfill'] = cavity(ashlar('nvInfill', '#c9b995', '#a39372', '#bead89', 0.5, 0.3, S), 0.02, 0.5)   # the blocked arch's small stones
 M['nvTrim'] = cavity(material('nvTrim', '#e6dcc4', 0.75, vary='#dad0b7', vary_scale=14, bump=0.08, bump_scale=200), 0.02, 0.45)
 M['nvVous'] = cavity(material('nvVous', '#c0ad87', 0.8, vary='#b4a17c', vary_scale=14, bump=0.12, bump_scale=220), 0.02, 0.45)
-M['nvLead'] = material('nvLead', '#9ca3a6', 0.5, vary='#8f979b', vary_scale=9, bump=0.04, bump_scale=200, metallic=0.25)
-M['nvSeam'] = material('nvSeam', '#b3b8ba', 0.45, vary='#a8aeb0', vary_scale=9, metallic=0.25)
+M['nvLead'] = material('nvLead', '#939a9d', 0.5, vary='#8f979b', vary_scale=9, bump=0.04, bump_scale=200, metallic=0.25)
+M['nvSeam'] = material('nvSeam', '#aab0b2', 0.45, vary='#a0a6a8', vary_scale=9, metallic=0.25)
 M['nvDoor'] = material('nvDoor', '#4a3426', 0.7, vary='#3f2c20', vary_scale=30)
 M['nvPave'] = ashlar('nvPave', '#e0d6c1', '#b6a993', '#d4c9b2', 1.6, 1.6, S)
 M['nvPath'] = material('nvPath', '#d3c6a8', 0.95, vary='#c7b99a', vary_scale=60, bump=0.2, bump_scale=500)
@@ -109,7 +109,7 @@ class Ground(Land):
         return Land.pick(self, z, nzv, x, y)
 
 
-land = Ground(base=lambda x, y: ground_m(*to_m(x, y)) * S, grass=('#a1a35f', '#acab68'), earth='#9c7650', cut='#83623f')
+land = Ground(base=lambda x, y: ground_m(*to_m(x, y)) * S, grass=('#8f9d55', '#99a65c'), earth='#9c7650', cut='#83623f')
 IPAVE = land.mat(M['nvPave'])
 IPATH = land.mat(M['nvPath'])
 ILAWN = land.mat(M['nvLawn'])
@@ -221,7 +221,7 @@ K.box('trim', NX1 - 1.05, 1.05, NX1 + 0.15, 6.05, 11.4, 11.7)
 lean_to('x', NX0 + 0.9, NX1 - 0.9, (6.0, 11.1), (0.9, 10.2))
 for x, w, d, top in ((-11.3, 2.4, 2.8, 9.6), (-4.6, 2.3, 3.0, 8.8), (4.6, 2.3, 2.9, 9.2), (11.3, 2.2, 2.5, 8.4)):    # the great sloping buttresses
     K.side_prism('old', x, 0.0, 0.0, -1.0, w, [(-0.3, -0.2), (d, -0.2), (d, 0.6), (d * 0.55, 4.6), (d * 0.55, top - 1.9), (0.0, top), (-0.3, top)])
-    K.side_prism('trim', x, 0.0, 0.0, -1.0, w + 0.2, [(-0.3, top - 0.05), (0.12, top - 0.05), (d * 0.55 + 0.12, top - 1.95), (d * 0.55 + 0.12, top - 2.2),
+    K.side_prism('old', x, 0.0, 0.0, -1.0, w + 0.2, [(-0.3, top - 0.05), (0.12, top - 0.05), (d * 0.55 + 0.12, top - 1.95), (d * 0.55 + 0.12, top - 2.2),
                                                        (d * 0.55 - 0.1, top - 2.2), (-0.3, top - 0.35)])
 # Justinian's great doorway's outline, the Crusaders' pointed arch inside it, the stones that block it, the Door of Humility
 K.relief('vous', 0.0, 0.0, 0.0, -1.0, -0.1, 0.2, [(u, z) for u, z in frame_outline(6.8, 7.0, 'rect', 5.6, 6.4, 'rect')])
@@ -426,13 +426,13 @@ def clear_all(x, y, r):
     return keep_clear(x, y, r) or any(math.hypot(xm - p, ym - q) < 1.8 + r / S for p, q, h in CYPRESSES)
 
 
-OLIVE = ('#8c9670', '#7c8763', '#9aa27c')
-for (gx, gy, gr), seed in (((30.0, 16.0, 6.5), 41), ((20.5, -11.0, 4.5), 42), ((-38.5, 18.0, 5.0), 43), ((-30.0, 44.0, 7.0), 44),
-                           ((-5.0, 59.0, 6.0), 45), ((11.0, 55.0, 5.0), 46), ((27.0, 40.0, 5.5), 47), ((-26.0, -15.0, 4.0), 48)):
+OLIVE = ('#6f7d4f', '#7e8b5c', '#62714a')
+for (gx, gy, gr), seed in (((30.0, 16.0, 6.5), 41), ((21.0, -10.0, 5.0), 42), ((-38.5, 18.0, 5.0), 43), ((-30.0, 44.0, 7.0), 44),
+                           ((-5.0, 59.0, 6.0), 45), ((11.0, 55.0, 5.0), 46), ((27.0, 40.0, 5.5), 47), ((-26.5, -14.5, 5.0), 48), ((-38.0, 30.0, 4.5), 49)):
     cx, cy = PL.xy(gx, gy)
-    wood(land, area=(cx, cy, gr * S), kind='broadleaf', size=0.072, density=1.4, cap=30, seed=seed, gaps=0.15, edge=0.15, colours=OLIVE,
+    wood(land, area=(cx, cy, gr * S), kind='broadleaf', size=0.068, density=2.2, cap=45, seed=seed, gaps=0.08, edge=0.2, colours=OLIVE,
          avoid=clear_all)
-DRY = ('#a7a565', '#959a58', '#b3ad70')
+DRY = ('#9ea35f', '#8a9552', '#aaa96a')
 grass_drifts(land, area=None, size=0.022, density=3.4, cap=800, seed=51, colours=DRY, avoid=clear_all)
 
 # ------------------------------------------------------------------ visitors

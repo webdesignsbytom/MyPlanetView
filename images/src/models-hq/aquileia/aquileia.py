@@ -22,11 +22,11 @@ from scenery import RIM_IN
 from mathutils import noise as mnoise
 
 setup(base=False)
-S = 0.02
+S = 0.024
 PA = Plan(S)
 TH = math.radians(-20.0)
 CT, ST = math.cos(TH), math.sin(TH)
-OX, OY = 0.2, 0.1                       # the basilica's frame origin on the tile
+OX, OY = 0.38, 0.2                      # the basilica's frame origin on the tile
 CAMP = (-38.0, 17.0)                    # the campanile's centre
 BAPT = (-53.0, 0.0)                     # the baptistery's octagon
 FORUM_Y = -34.0
@@ -47,9 +47,9 @@ def N(x, y, z=0.0):
     return mnoise.noise(Vector((x, y, z)))
 
 
-APRONS = [(-63.0, 36.0, -16.0, 20.0), (CAMP[0] - 8.0, CAMP[0] + 8.0, 12.0, 26.0)]   # paving round the buildings
+APRONS = [(-61.0, 36.0, -16.0, 18.0), (CAMP[0] - 8.0, CAMP[0] + 8.0, 12.0, 26.0)]   # paving round the buildings
 FORUM = (-30.0, 30.0, FORUM_Y - 14.0, FORUM_Y + 4.0)                                   # the sunken forum
-HOUSES = (-66.0, -36.0, -40.0, -22.0)                                                  # the excavated houses, sunk too
+HOUSES = (-62.0, -36.0, -40.0, -22.0)                                                  # the excavated houses, sunk too
 SINK = 0.9                                                                             # metres below the lawn
 
 
@@ -147,10 +147,11 @@ MOSAIC = mosaic('aqMosaic', ((0.34, '#e8e0cc'), (0.22, '#2f2d2a'), (0.18, '#b455
 SHADE = material('aqShade', '#2b2724', 0.95)
 RECESS = cavity(material('aqRecess', '#9c8a6e', 0.9, vary='#917f64', vary_scale=1.0 / (0.6 * S)), 0.03, 0.5)
 GLASS = material('aqGlass', '#3a3a3c', 0.35)
+WATER = material('aqWater', '#6f8c92', 0.12, vary='#7f9a9c', vary_scale=1.0 / (0.8 * S))
 DOOR = material('aqDoor', '#5b4230', 0.8, vary='#4f3a2a', vary_scale=1.0 / (0.4 * S))
 IRON = material('aqIron', '#3b3a38', 0.5, metallic=0.6)
 MATS = {'stone': STONE, 'stone2': STONE2, 'tower': TOWER, 'ruin': RUIN, 'trim': TRIM, 'brick': BRICK, 'roofU': ROOF_U, 'roofV': ROOF_V,
-        'ridge': RIDGE, 'roman': ROMAN, 'acanthus': ACANTHUS, 'mosaic': MOSAIC, 'shade': SHADE, 'recess': RECESS, 'dark': SHADE,
+        'ridge': RIDGE, 'roman': ROMAN, 'acanthus': ACANTHUS, 'mosaic': MOSAIC, 'shade': SHADE, 'water': WATER, 'recess': RECESS, 'dark': SHADE,
         'glass': GLASS, 'door': DOOR, 'iron': IRON}
 
 
@@ -317,8 +318,11 @@ def baptistery(K):
         ca, sa = math.cos(a + math.radians(22.5)), math.sin(a + math.radians(22.5))
         K.box('trim', bx + R * ca - 0.45, by + R * sa - 0.45, bx + R * ca + 0.45, by + R * sa + 0.45, -1.0, h + 0.3)   # the corner piers
     hexa = [(bx + 2.6 * math.cos(math.radians(60 * k)), by + 2.6 * math.sin(math.radians(60 * k))) for k in range(6)]
-    K.band('trim', hexa, -1.0, 0.45, 0.45)
-    K.solid('shade', hexa, -0.6, 0.0)
+    step = [(bx + 3.08 * math.cos(math.radians(60 * k)), by + 3.08 * math.sin(math.radians(60 * k))) for k in range(6)]
+    K.band('roman', step, -1.0, 0.16, 0.55)                                    # the font's low stone step
+    K.band('trim', hexa, -1.0, 0.45, 0.45)                                     # its stone rim
+    inner = [(bx + 2.56 * math.cos(math.radians(60 * k)), by + 2.56 * math.sin(math.radians(60 * k))) for k in range(6)]
+    K.solid('water', inner, -0.6, 0.22)                                        # a little water inside
 
 
 def belfry(K, cx, cy, hw):
@@ -460,7 +464,7 @@ for ob in set(bpy.data.objects) - before:
 
 
 # ------------------------------------------------------------------ the cypress alley, groves, the lawn's drifts, visitors
-ALLEY = (-22.0, 34.0, 29.5, 34.5)              # the cypress alley's two rows behind the basilica: u from, u to, row, row
+ALLEY = (-22.0, 20.0, 29.5, 34.5)              # the cypress alley's two rows behind the basilica: u from, u to, row, row
 
 
 def cypress_rows(x, y):

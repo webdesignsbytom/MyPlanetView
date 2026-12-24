@@ -312,8 +312,8 @@ def cruiser(name, x, y, a):
             tube(name + f'Post{u}{s_}', M['adRail'], [tuple(m @ Vector((u, s_ * 0.015, 0.025))), tuple(m @ Vector((u, s_ * 0.015, 0.033)))], 0.0008)
 
 
-rabelo('adRabelo', -0.6, river_c(-0.6) - 0.02, math.atan(0.16 * 1.25 * math.cos(1.25 * -0.6 + 0.5) - 0.05) + math.pi)
-cruiser('adCruiser', 0.72, river_c(0.72) - 0.05, math.atan(0.16 * 1.25 * math.cos(1.25 * 0.72 + 0.5) - 0.05))
+rabelo('adRabelo', -0.6, river_c(-0.6) - 0.02, math.atan(0.22 * 1.3 * math.cos(1.3 * -0.6 + 0.3) - 0.04) + math.pi)
+cruiser('adCruiser', 0.72, river_c(0.72) - 0.05, math.atan(0.22 * 1.3 * math.cos(1.3 * 0.72 + 0.3) - 0.04))
 
 # ------------------------------------------------------------------ the quinta: the manor, its chapel, the armazém, its trees
 ON_QUINTA = set(bpy.data.objects)
