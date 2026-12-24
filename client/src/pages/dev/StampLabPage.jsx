@@ -271,7 +271,6 @@ const LAUREL_TRIAL = [
   {
     name: 'Guide stamp, with laurels',
     where: 'A country guide, under “Overview”',
-    wide: true,
     props: { countryCode: 'PT', foot: guideStampFoot('PT', ['Olá', 'Bem-vindo']), inkClass: 'guide-stamp-ink' },
   },
 ];

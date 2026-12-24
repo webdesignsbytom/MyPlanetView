@@ -3,7 +3,7 @@
 # curtain wall of coursed red sandstone, battered, its parapet carried out on stepped corbels over machicolations,
 # kangura merlons along it each pierced with a loophole, a string course under it; round bastions with their own
 # string courses, corbelled parapets, kanguras and chhatris; the lower outer curtain wall before it with its round
-# towers; the berm, the dry moat between its stone scarp and counterscarp. The bent entry: the stone bridge on its
+# towers; the berm, the dry moat with its stone scarp and grassy outer bank. The bent entry: the stone bridge on its
 # arches over the moat, the ramp climbing along the outer wall's face, the landing, the outer gate in its arched
 # frame between two turrets with chhatris; behind it the Amar Singh Gate, its deep pointed arch in a rectangular frame
 # outlined in white marble, roundels in its spandrels, the frieze of glazed tiles, the gallery of little arches, the
@@ -30,9 +30,10 @@ ROT = math.radians(-18.0)                           # the gate turned a little t
 K = Kit(PL)
 
 # ------------------------------------------------------------------ the plan, in metres, about the fort's middle
-RH, RO, RB, RC = 32.0, 44.0, 50.0, 60.0             # the high wall's face, the outer wall's, the scarp's, the counterscarp's
+RH, RO, RB = 32.0, 44.0, 50.0                       # the high wall's face, the outer wall's, the scarp's
+RS0, RS1 = 55.5, 61.0                               # the moat's outer bank, from its foot to its top
 YB = 20.0                                           # the river wall's face at the back
-ZI, ZF = 1.5, -4.0                                  # the floor within the high wall; the moat's and the river bank's
+ZI, ZF = 1.5, -2.5                                  # the floor within the high wall; the moat's and the river bank's
 WH, OH = 20.0, 10.0                                 # the high wall's walk, the outer wall's
 TZ = ZI + 5.0                                       # the palaces' terrace on the river wall
 TB = -121.0                                         # the bridge's bearing (degrees)
@@ -53,8 +54,11 @@ def to_tile(xm, ym):
 def level(xm, ym):
     """The ground's height in metres: the land round about, the moat and the river bank sunk, the fort's floor raised."""
     r = math.hypot(xm, ym)
-    if r > RC + 0.3:
+    if r > RS1:
         return 0.0
+    if r > RS0:
+        t = (r - RS0) / (RS1 - RS0)
+        return ZF * (1.0 - t * t * (3.0 - 2.0 * t))
     if ym > YB - 0.5 or r > RB - 0.5:
         return ZF
     if r < RH - 3.0:
@@ -72,8 +76,17 @@ def bagh(xm, ym):
     return 1.0 < xm < 21.0 and -1.0 < ym < 9.0 and abs(xm - 11.0) > 1.0 and abs(ym - 4.0) > 1.0
 
 
+def lane(xm, ym, x, y):
+    """The paved apron before the bridge, fading out on the grass."""
+    a = math.radians(TB)
+    along = xm * math.cos(a) + ym * math.sin(a)
+    across = abs(-xm * math.sin(a) + ym * math.cos(a))
+    return across < 2.9 + 0.3 * math.sin(along) and along < RS1 + 3.0 + 1.5 * scenery._nz(x, y, 4.4)
+
+
 class Site:
-    """The fort's grounds: flags within the walls, sand on the river bank, the paved apron before the bridge."""
+    """The fort's grounds: flags within the walls, sand on the river bank, the paved apron before the bridge; grass in
+    the moat and on its bank, kept clear of drifts."""
     order = 0
 
     def __init__(self, land_):
@@ -87,14 +100,11 @@ class Site:
     def pick(self, z, nzv, x, y):
         xm, ym = to_plan(x, y)
         r = math.hypot(xm, ym)
-        if r > RC + 0.3:
-            a = math.radians(TB)
-            along = xm * math.cos(a) + ym * math.sin(a)
-            across = abs(-xm * math.sin(a) + ym * math.cos(a))
-            if across < 2.9 + 0.3 * math.sin(along) and along < RC + 3.5 + 1.5 * scenery._nz(x, y, 4.4):
+        if r > RS1 - 0.4:
+            if lane(xm, ym, x, y):
                 return self.lane
             return None
-        if ym > YB - 0.5 + 1.2 * scenery._nz(x * 4.0, y * 4.0, 1.7) and r < RC + 0.3:
+        if ym > YB - 0.5 + 1.2 * scenery._nz(x * 4.0, y * 4.0, 1.7) and r < RS0 + 1.0:
             return self.sand
         if r < RH - 3.0 and not bagh(xm, ym):
             return self.court
@@ -103,9 +113,9 @@ class Site:
     def clear(self, x, y, r):
         xm, ym = to_plan(x, y)
         rr, rm = math.hypot(xm, ym), r / S
-        moat = RB + 1.0 + rm < rr < RC - 1.2 - rm and ym < YB - 1.0
-        bank = ym > YB + 2.0 + rm and rr < RC - 1.2 - rm
-        return moat or bank
+        bank = ym > YB + 2.0 + rm and rr < RS0 - rm
+        beyond = rr > RS1 + 0.5 + rm and not lane(xm, ym, x, y)
+        return bank or beyond
 
     def dress(self):
         """Nothing to lay."""
@@ -333,10 +343,20 @@ def niche(role, x, y, nx, ny, d, w, z0, h, deep=0.35, dark=False):
         K.relief('shade', x, y, nx, ny, d - 0.1, d + 0.04, [(-w * 0.28, z0 + 0.3)] + pointed(0.0, w * 0.56, zs + 0.1)[:-1] + [(w * 0.28, z0 + 0.3)])
 
 
-def wall_run(ax, ay, bx, by, nx, ny, sec):
-    """A stretch of wall from a to b, its face on the line, its section (u in from the face, z) carried along."""
+def mitres(V):
+    """For a chain of points on a circle about the middle, each stretch's mitres at its two ends: the radial direction,
+    stretched so that a course set out from the face keeps its distance, and the stretches meet without overlapping."""
+    c = math.cos(math.asin(math.dist(V[0], V[1]) / (2.0 * math.hypot(*V[0]))))
+    unit = [(x / math.hypot(x, y) / c, y / math.hypot(x, y) / c) for x, y in V]
+    return list(zip(unit, unit[1:]))
+
+
+def wall_run(ax, ay, bx, by, nx, ny, sec, ma=None, mb=None):
+    """A stretch of wall from a to b, its face on the line, its section (u in from the face, z) carried along; its ends
+    cut along the mitres ma and mb (square when none)."""
+    (pa, qa), (pb, qb) = ma or (nx, ny), mb or (nx, ny)
     bm = K.bm('red')
-    add_prism(bm, [bm.verts.new(PL.p(ax - nx * u, ay - ny * u, z)) for u, z in sec], [bm.verts.new(PL.p(bx - nx * u, by - ny * u, z)) for u, z in sec])
+    add_prism(bm, [bm.verts.new(PL.p(ax - pa * u, ay - qa * u, z)) for u, z in sec], [bm.verts.new(PL.p(bx - pb * u, by - qb * u, z)) for u, z in sec])
 
 
 def arc_band(role, r0, r1, a0, a1, za, zb, n):
@@ -352,27 +372,31 @@ def arc_band(role, r0, r1, a0, a1, za, zb, n):
         add_prism(bm, *loops)
 
 
-def crown(ax, ay, bx, by, nx, ny, top, batter, machicolated, mw, mh, step):
+def crown(ax, ay, bx, by, nx, ny, top, batter, machicolated, mw, mh, step, ma=None, mb=None):
     """The top of a stretch of wall: the string course, the parapet (carried out on corbels over machicolations on the
-    high wall), and the kangura merlons each with its loophole."""
+    high wall), and the kangura merlons each with its loophole; the courses' ends cut along the wall's mitres."""
     x, y, length = face(ax, ay, bx, by, nx, ny)
     ux, uy = -ny, nx
+    (pa, qa), (pb, qb) = ma or (nx, ny), mb or (nx, ny)
 
     def at(u):
         return x + ux * u, y + uy * u
 
+    def course(d0, d1, z0, z1):
+        K.solid('red', [(ax + pa * d0, ay + qa * d0), (ax + pa * d1, ay + qa * d1), (bx + pb * d1, by + qb * d1), (bx + pb * d0, by + qb * d0)], z0, z1)
+
     zc = top - (3.1 if machicolated else 2.2)
     fs = -batter * (zc - ZF + 0.5) / (top - ZF + 0.5)
-    K.relief('red', x, y, nx, ny, fs - 0.25, fs + 0.32, quad(0.0, zc - 0.22, length, zc + 0.22))
+    course(fs - 0.25, fs + 0.32, zc - 0.22, zc + 0.22)
     if machicolated:
         m = max(1, int(length / 1.6))
         for i in range(m):
             corbel(*at((i + 0.5) * length / m), nx, ny, -batter, top - 0.85)
-        K.relief('red', x, y, nx, ny, -0.5, 0.0, quad(0.0, top - 0.85, length, top - 0.4))
-        K.relief('red', x, y, nx, ny, -batter - 0.1, 0.0, quad(0.0, top - 0.4, length, top + 0.6))
+        course(-0.5, 0.0, top - 0.85, top - 0.4)
+        course(-batter - 0.1, 0.0, top - 0.4, top + 0.6)
         zm, dm = top + 0.6, (-0.6, 0.0)
     else:
-        K.relief('red', x, y, nx, ny, -batter - 0.1, -batter + 0.45, quad(0.0, top - 0.3, length, top + 0.5))
+        course(-batter - 0.1, -batter + 0.45, top - 0.3, top + 0.5)
         zm, dm = top + 0.5, (-batter - 0.05, -batter + 0.4)
     m = max(1, int(length / step))
     for i in range(m):
@@ -467,13 +491,14 @@ def pavilion(role, x0, y0, x1, y1, z0, h, bays, roof='flat', corners=(), deep=2.
 A0 = math.degrees(math.asin(YB / RH))
 HV = arc_chain(RH, A0, A0 - 360.0 + 2 * (90.0 - A0), 18)       # round the front from the back corner on the right to the one on the left
 HSEC = [(0.0, ZF - 0.5), (6.5, ZF - 0.5), (6.5, WH), (1.0, WH)]
+MH = mitres(HV)
 for k in range(18):
     (ax, ay), (bx, by) = HV[k], HV[k + 1]
     mx, my = (ax + bx) / 2, (ay + by) / 2
     nx, ny = mx / math.hypot(mx, my), my / math.hypot(mx, my)
-    wall_run(ax, ay, bx, by, nx, ny, HSEC)
+    wall_run(ax, ay, bx, by, nx, ny, HSEC, *MH[k])
     if k not in (7, 8, 9, 10):                                   # behind the gate and its towers
-        crown(ax, ay, bx, by, nx, ny, WH, 1.0, True, 1.25, 1.2, 2.0)
+        crown(ax, ay, bx, by, nx, ny, WH, 1.0, True, 1.25, 1.2, 2.0, *MH[k])
 for k in (0, 3, 6, 12, 15, 18):
     vx, vy = HV[k]
     rr = math.hypot(vx, vy)
@@ -488,13 +513,14 @@ for x0, x1 in ((-24.0, -8.0), (22.0, 24.5)):
 B0 = math.degrees(math.asin(YB / RO))
 OV = arc_chain(RO, B0, B0 - 360.0 + 2 * (90.0 - B0), 24)
 OSEC = [(0.0, ZF - 0.5), (3.0, ZF - 0.5), (3.0, OH), (0.35, OH)]
+MO = mitres(OV)
 for k in range(24):
     (ax, ay), (bx, by) = OV[k], OV[k + 1]
     mx, my = (ax + bx) / 2, (ay + by) / 2
     nx, ny = mx / math.hypot(mx, my), my / math.hypot(mx, my)
-    wall_run(ax, ay, bx, by, nx, ny, OSEC)
+    wall_run(ax, ay, bx, by, nx, ny, OSEC, *MO[k])
     if k not in (11, 12):                                        # behind the outer gate
-        crown(ax, ay, bx, by, nx, ny, OH, 0.35, False, 1.1, 0.95, 1.9)
+        crown(ax, ay, bx, by, nx, ny, OH, 0.35, False, 1.1, 0.95, 1.9, *MO[k])
 for s_ in (-1.0, 1.0):                                           # the outer wall closing on the river bank, on its retaining wall
     wall_run(s_ * 26.0, YB, s_ * OV[0][0], YB, 0.0, 1.0, OSEC)
     crown(s_ * 26.0, YB, s_ * OV[0][0], YB, 0.0, 1.0, OH, 0.35, False, 1.1, 0.95, 1.9)
@@ -510,23 +536,18 @@ for (ax, ay), (bx, by) in zip(SV, SV[1:]):                       # the scarp, th
     ra, rb_ = math.hypot(ax, ay), math.hypot(bx, by)
     for r0, r1, z0, z1 in ((49.0, RB, ZF - 0.5, 0.0), (48.85, 50.2, 0.0, 0.3)):
         K.solid('red', [(ax * r0 / ra, ay * r0 / ra), (ax * r1 / ra, ay * r1 / ra), (bx * r1 / rb_, by * r1 / rb_), (bx * r0 / rb_, by * r0 / rb_)], z0, z1)
-CV = ring(0.0, 0.0, 1.0, 128)
-for (ax, ay), (bx, by) in zip(CV, CV[1:] + CV[:1]):              # the counterscarp, all round, with its coping
-    K.solid('red', [(ax * 59.8, ay * 59.8), (ax * 60.8, ay * 60.8), (bx * 60.8, by * 60.8), (bx * 59.8, by * 59.8)], ZF - 0.5, 0.25)
-    K.solid('red', [(ax * 59.65, ay * 59.65), (ax * 60.9, ay * 60.9), (bx * 60.9, by * 60.9), (bx * 59.65, by * 59.65)], 0.25, 0.5)
 
 # ------------------------------------------------------------------ the bent entry: the bridge on its arches, the ramp along the wall, the landing
 bx_, by_ = math.cos(math.radians(TB)), math.sin(math.radians(TB))
 BX0, BY0 = 48.9 * bx_, 48.9 * by_
-BL = 60.95 - 48.9
-for k in range(3):                                               # the abutments and pier, the wall over the two arches
-    K.relief('red', BX0, BY0, by_, -bx_, -2.75, 2.75, quad(k * (BL - 1.4) / 2, ZF - 0.5, k * (BL - 1.4) / 2 + 1.4, ZF + 1.5))
-for k in range(2):
-    uc = 0.7 + (BL - 1.4) / 2 * (k + 0.5)
-    span = (BL - 1.4) / 2 - 1.4
-    K.relief('red', BX0, BY0, by_, -bx_, -2.75, 2.75, spandrel(semi(uc, span, ZF + 1.5), uc - span / 2 - 0.7, uc + span / 2 + 0.7, 0.3))
+BL = RS1 - 0.05 - 48.9
+ZA = -1.4                                                        # the arches' springing
+for u0, u1 in ((0.0, 1.3), (3.9, 5.1), (7.7, BL)):              # the abutment against the scarp, the pier, the one in the bank
+    K.relief('red', BX0, BY0, by_, -bx_, -2.75, 2.75, quad(u0, ZF - 0.5, u1, ZA))
+for uc, left, right in ((2.6, 0.0, 4.5), (6.4, 4.5, BL)):         # the two arches, the walling over them, their roll mouldings
+    K.relief('red', BX0, BY0, by_, -bx_, -2.75, 2.75, spandrel(semi(uc, 2.6, ZA), left, right, 0.3))
     for s_ in (-1.0, 1.0):
-        K.relief('red', BX0, BY0, by_, -bx_, s_ * 2.75, s_ * 2.95, semi(uc, span + 0.6, ZF + 1.5) + semi(uc, span, ZF + 1.5)[::-1])
+        K.relief('red', BX0, BY0, by_, -bx_, s_ * 2.75, s_ * 2.95, semi(uc, 3.2, ZA) + semi(uc, 2.6, ZA)[::-1])
 K.relief('pave', BX0, BY0, by_, -bx_, -2.4, 2.4, quad(-0.3, 0.2, BL + 0.3, 0.32))
 for s_ in (-1.0, 1.0):
     K.relief('red', BX0, BY0, by_, -bx_, s_ * 2.35, s_ * 2.8, quad(0.0, 0.3, BL, 1.25))
@@ -682,8 +703,9 @@ def avoid(x, y, r):
     return to_plan(x, y)[1] < YB + 3.0
 
 
-for k, (x, y, r, cap) in enumerate(((-36.0, 33.0, 6.0, 6), (-21.0, 43.0, 5.0, 5), (35.0, 34.0, 6.0, 6), (19.0, 45.0, 5.0, 5), (0.0, 49.0, 4.0, 4))):
+for k, (x, y, r, cap) in enumerate(((-36.0, 33.0, 6.0, 6), (-21.0, 43.0, 5.0, 5), (35.0, 34.0, 6.0, 6), (19.0, 45.0, 5.0, 5), (0.0, 49.0, 4.0, 4),
+                                   (-44.0, 28.0, 5.0, 5), (44.0, 28.0, 5.0, 5))):
     wood(land, (*to_tile(x, y), r * S), kind='broadleaf', size=0.06, density=1.4, cap=cap, seed=11 + 3 * k, edge=0.1, gaps=0.1, avoid=avoid)
-grass_drifts(land, None, size=0.014, density=1.0, cap=420, seed=23)
+grass_drifts(land, None, size=0.014, density=1.0, cap=300, seed=23)
 
 render('agra-fort')

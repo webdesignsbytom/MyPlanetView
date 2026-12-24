@@ -26,12 +26,13 @@ FACES = ((0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0))            # north (t
 # ------------------------------------------------------------------ materials
 LIME = cavity(ashlar('ciLime', '#cfc6ae', '#b9af96', '#c3b9a0', 1.4, 0.55, S), 0.02, 0.6)
 STONE = cavity(material('ciStone', '#d0c7af', 0.88, vary='#c1b79e', vary_scale=1.0 / (2.5 * S), bump=0.35, bump_scale=1.0 / (0.06 * S)), 0.02, 0.6)
+RUBBLE = rubble('ciRubble', '#c2b79d', '#958b75', 0.55, 0.35, S)
 PANEL = cavity(material('ciPanel', '#a79b83', 0.9, vary='#9a8f78', vary_scale=1.0 / (1.0 * S), bump=0.35, bump_scale=1.0 / (0.05 * S)), 0.02, 0.6)
 CARVED = cavity(material('ciCarved', '#cbc0a5', 0.85, vary='#b7ac92', vary_scale=1.0 / (0.3 * S), bump=0.5, bump_scale=1.0 / (0.04 * S)), 0.02, 0.55)
 LINTEL = material('ciLintel', '#735540', 0.8, vary='#644835', vary_scale=1.0 / (0.3 * S), bump=0.4, bump_scale=1.0 / (0.04 * S))
 SHADE = material('ciShade', '#6c6354', 0.9)
 RISER = cavity(material('ciRiser', '#ada28a', 0.9, vary='#a09580', vary_scale=1.0 / (1.5 * S), bump=0.35, bump_scale=1.0 / (0.05 * S)), 0.02, 0.6)
-MATS = {'lime': LIME, 'stone': STONE, 'riser': RISER, 'panel': PANEL, 'carved': CARVED, 'lintel': LINTEL, 'shade': SHADE}
+MATS = {'rubble': RUBBLE, 'lime': LIME, 'stone': STONE, 'riser': RISER, 'panel': PANEL, 'carved': CARVED, 'lintel': LINTEL, 'shade': SHADE}
 
 
 def N(x, y, z=0.0):
@@ -68,7 +69,7 @@ TW, WALL = 6.6, 1.2                           # the temple's half-width, its wal
 TZ = HT
 
 # ------------------------------------------------------------------ the ground: the plaza's lawn and the sacbe
-SAC_HW, SAC_H = 3.6, 0.25
+SAC_HW, SAC_H = 3.3, 0.25
 SAC_Y0 = -(D_FOOT - 0.3)
 SAC_END = OY - (PL.reach - 3.5)
 
@@ -86,7 +87,7 @@ def near_pyramid(X, Y, m):
         return True
     for nx, ny in FACES:
         d, u = X * nx + Y * ny, -X * ny + Y * nx
-        reach = D_FOOT + (3.6 if ny < 0 else 1.2)
+        reach = D_FOOT + (4.4 if ny < 0 else 1.2)
         if 0.0 < d < reach + m and abs(u) < SW + BW + 1.0 + m:
             return True
     return False
@@ -116,7 +117,7 @@ class Sacbe:
         pass
 
 
-land = Land(base=lambda x, y: S * 0.12 * N(x * 2.6, y * 2.6, 1.7), grass=('#7d9b49', '#87a452'), earth='#8a7458')
+land = Land(base=lambda x, y: S * 0.04 * N(x * 2.6, y * 2.6, 1.7), grass=('#7d9b49', '#87a452'), earth='#8a7458')
 land.add(Sacbe(land))
 land.build(rings=320, segs=960)
 
@@ -181,28 +182,39 @@ for nx, ny in FACES:
 
 
 # ------------------------------------------------------------------ the feathered serpent heads at the foot of the north stairs
-def serpent_head(u, nx, ny, d0):
+def serpent_head(u, nx, ny, d0, k=1.3):
+    """A feathered serpent's head on the ground at a balustrade's foot, k times life size: the skull and upper jaw,
+    the lower jaw dropped open on the dark mouth, fangs, the tongue out, cheeks, brows, eyes, the curled nose and
+    the plumes laid back over its head."""
     x, y = -ny * u, nx * u
-    K.side_prism('carved', x, y, nx, ny, 1.2, [(d0, 0.5), (d0 + 2.55, 0.6), (d0 + 2.75, 0.95), (d0 + 2.35, 1.4), (d0 + 1.3, 1.7), (d0, 1.85)])   # skull, upper jaw
-    K.side_prism('carved', x, y, nx, ny, 1.1, [(d0, -0.1), (d0 + 2.55, -0.1), (d0 + 2.6, 0.16), (d0 + 0.6, 0.42), (d0, 0.46)])                 # lower jaw
-    K.side_prism('shade', x, y, nx, ny, 1.02, [(d0 + 0.2, 0.3), (d0 + 2.25, 0.12), (d0 + 2.3, 0.72), (d0 + 0.2, 0.72)])                       # the open mouth
-    K.side_prism('carved', x, y, nx, ny, 0.3, [(d0 + 1.8, 0.2), (d0 + 3.05, 0.02), (d0 + 3.05, 0.1), (d0 + 1.8, 0.3)])                         # the tongue
-    K.side_prism('carved', x, y, nx, ny, 1.36, [(d0 + 1.0, 1.52), (d0 + 2.05, 1.38), (d0 + 2.1, 1.6), (d0 + 1.0, 1.8)])                       # the brows
+
+    def P(pts):
+        return [(d0 + k * d, k * z) for d, z in pts]
+
+    def at(d, a):
+        return fpt(nx, ny, d0 + k * d, u + k * a)
+    K.side_prism('carved', x, y, nx, ny, 1.2 * k, P([(0.0, 0.5), (1.6, 0.55), (2.55, 0.6), (2.75, 0.8), (2.7, 1.05), (2.35, 1.35), (1.8, 1.55), (1.0, 1.72), (0.0, 1.85)]))
+    K.side_prism('carved', x, y, nx, ny, 1.1 * k, P([(0.0, -0.08), (2.55, -0.08), (2.62, 0.08), (2.5, 0.2), (0.6, 0.42), (0.0, 0.46)]))
+    K.side_prism('shade', x, y, nx, ny, 1.02 * k, P([(0.2, 0.3), (2.25, 0.12), (2.3, 0.72), (0.2, 0.72)]))
+    K.side_prism('carved', x, y, nx, ny, 0.3 * k, P([(1.8, 0.2), (3.05, 0.04), (3.05, 0.12), (1.8, 0.3)]))
+    K.side_prism('carved', x, y, nx, ny, 1.36 * k, P([(1.0, 1.52), (2.05, 1.38), (2.1, 1.6), (1.0, 1.8)]))
     for a in (-0.38, 0.38):
-        cone('carved', *fpt(nx, ny, d0 + 2.4, u + a), 0.47, 0.0, 0.08, 0.32)                                                                  # fangs
+        cone('carved', *at(2.4, a), 0.47 * k, 0.0, 0.08 * k, 0.32 * k)
     for a in (-0.2, 0.2):
-        cone('carved', *fpt(nx, ny, d0 + 2.3, u + a), 0.3, 0.07, 0.0, 0.26)
+        cone('carved', *at(2.3, a), 0.3 * k, 0.07 * k, 0.0, 0.26 * k)
     for a in (-1.0, 1.0):
-        K.blob('carved', *fpt(nx, ny, d0 + 1.45, u + a * 0.56), 1.32, 0.2, 1.0)                                                               # eyes
-        K.blob('shade', *fpt(nx, ny, d0 + 1.5, u + a * 0.7), 1.32, 0.09, 1.0)
-    K.blob('carved', *fpt(nx, ny, d0 + 2.4, u), 1.22, 0.24, 1.3)                                                                              # the nose scroll
-    for i in range(4):                                                                                                                        # the plumes
-        K.side_prism('carved', x, y, nx, ny, 1.32 - 0.12 * i, [(d0 - 0.15 + 0.3 * i, 1.6), (d0 + 0.25 + 0.3 * i, 1.6),
-                                                                (d0 + 0.05 + 0.26 * i, 2.35 - 0.12 * i), (d0 - 0.3 + 0.26 * i, 2.25 - 0.12 * i)])
+        K.blob('carved', *at(1.45, a * 0.56), 1.32 * k, 0.2 * k, 1.0)
+        K.blob('shade', *at(1.5, a * 0.7), 1.32 * k, 0.09 * k, 1.0)
+        K.blob('carved', *at(1.9, a * 0.5), 0.95 * k, 0.28 * k, 1.3)
+        K.blob('carved', *at(2.55, a * 0.25), 1.12 * k, 0.13 * k, 1.0)
+    K.blob('carved', *at(2.4, 0.0), 1.22 * k, 0.24 * k, 1.3)
+    for i in range(4):
+        K.side_prism('carved', x, y, nx, ny, (1.32 - 0.12 * i) * k, P([(-0.15 + 0.3 * i, 1.6), (0.25 + 0.3 * i, 1.6), (0.05 + 0.26 * i, 2.35 - 0.12 * i), (-0.3 + 0.26 * i, 2.25 - 0.12 * i)]))
 
 
 for e in (-1.0, 1.0):
     serpent_head(e * (SW - 0.05 + BW / 2), 0.0, -1.0, D_FOOT + 0.3)
+    K.box('rubble', e * (SAC_HW + 0.05), SAC_END + 1.2, e * (SAC_HW + 0.45), SAC_Y0 - 0.28, -0.4, SAC_H + 0.08)     # the sacbe's kerb walls
 
 # ------------------------------------------------------------------ the temple on top
 K.band('lime', sq(TW), TZ - 0.2, TZ + 0.5, 0.3)                                                 # its base moulding

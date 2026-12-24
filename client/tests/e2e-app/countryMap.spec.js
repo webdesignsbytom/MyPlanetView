@@ -5,14 +5,24 @@ import { LANDMARK_MODELS } from '../../src/utils/map/landmarkModels.js';
 import AQ_MAP from '../../src/utils/map/countryMaps/AQ.js';
 import XN_MAP from '../../src/utils/map/countryMaps/XN.js';
 
-// Every landmark model's model.json (images/src/models/<id>/), as the export reads them: the maps
-// each is on (`maps`), and whether a more famous one's picture keeps it off them (`onMap: false`;
-// 23 Nov 2026, the user's decision)
-const MODELS_DIR = new URL('../../../images/src/models/', import.meta.url);
-const MODEL_INFO = fs
-  .readdirSync(MODELS_DIR, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && fs.existsSync(new URL(`${entry.name}/model.json`, MODELS_DIR)))
-  .map((entry) => ({ id: entry.name, ...JSON.parse(fs.readFileSync(new URL(`${entry.name}/model.json`, MODELS_DIR), 'utf8')) }));
+// Every landmark model's model.json, as the export reads them: the maps each is on (`maps`), and
+// whether a more famous one's picture keeps it off them (`onMap: false`; 23 Nov 2026, the user's
+// decision). A model is a folder with its render in images/src/models-hq/ (or, until the last are
+// remade, an old one in images/src/models/; 24 Dec 2026 the rest went to the user's models-old
+// folder); its model.json is beside the old render if there is one, else beside the HQ render.
+const HQ_DIR = new URL('../../../images/src/models-hq/', import.meta.url);
+const OLD_DIR = new URL('../../../images/src/models/', import.meta.url);
+const renderedIn = (dir) =>
+  fs.existsSync(dir)
+    ? fs
+        .readdirSync(dir, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && fs.existsSync(new URL(`${entry.name}/${entry.name}-1024.png`, dir)))
+        .map((entry) => entry.name)
+    : [];
+const MODEL_INFO = [...new Set([...renderedIn(HQ_DIR), ...renderedIn(OLD_DIR)])].map((id) => {
+  const dir = fs.existsSync(new URL(`${id}/model.json`, OLD_DIR)) ? OLD_DIR : HQ_DIR;
+  return { id, ...JSON.parse(fs.readFileSync(new URL(`${id}/model.json`, dir), 'utf8')) };
+});
 const CODE_BY_NAME = new Map(COUNTRIES.map((place) => [place.name, place.code]));
 
 // A country opened on its own (docs/API.md "Country maps"; 18 Nov 2026, the user's wish): its
