@@ -22,6 +22,7 @@ export const DAILY_GIVEAWAYS = Object.freeze([
   'kasbah-of-algiers',
   'kourou-space-centre',
   'kuwait-towers',
+  'longobards-in-italy-cividale',
   'luxembourg-old-quarters',
   'medina-of-tunis',
   'medinas-of-the-comoros-sultanates',
@@ -186,4 +187,5 @@ export const DAILY_ORDER = Object.freeze([
   'bolgar', 'augsburg-water-management-system', 'kladruby-nad-labem-stud', 'orto-botanico-padua',
   'sao-francisco-square-sao-cristovao', 'seowon-academies-dosan-seowon', 'venetian-works-of-defence-bergamo',
   'blaenavon-industrial-landscape', 'stari-grad-plain', 'takalik-abaj',
+  'kazan-university-observatories',
 ]);

@@ -83,7 +83,7 @@ describe('HomeHero', () => {
     const stamp = (id) => container.querySelector(`[data-home-stamp="${id}"]`);
     expect(stamp('hakone').querySelector('[class*="fill-poster-green"]')).not.toBeNull();
     expect(stamp('chiang-mai').querySelector('[class*="fill-poster-gold-bright"]')).not.toBeNull();
-    expect(stamp('name').getAttribute('class').split(' ')).toContain('postmark-green');
+    expect(stamp('name').getAttribute('class').split(' ')).toContain('text-poster-green');
     expect(container.querySelector('[data-home-collage] [class*="sage"]')).toBeNull();
     // Each stamp's words on an arc of its own: no two share an id
     const ids = [...container.querySelectorAll('[data-home-collage] [id]')].map((node) => node.id);

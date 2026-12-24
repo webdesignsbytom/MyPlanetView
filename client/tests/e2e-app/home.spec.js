@@ -422,6 +422,18 @@ test.describe('The home page', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1400);
   });
 
+  // 24 Dec 2026, the user: "wrong green colour for stamps in the hero, we have been using the same
+  // colour throughout": the hero's Hakone and its site's-name postmark in the green of the page's
+  // other green stamps (Rome's), never a green of their own
+  test('the hero’s green stamps are the page’s one green', async ({ page }) => {
+    await openHome(page);
+    const ink = (selector, pick) => page.locator(selector).first().evaluate((el, which) => getComputedStyle(el)[which], pick);
+    const rome = await ink('[data-home-city-stamp="ROME"] [class*="stroke-poster-green"]', 'stroke');
+    expect(rome).toMatch(/^rgb/);
+    expect(await ink('[data-home-stamp="hakone"] [class*="stroke-poster-green"]', 'stroke')).toBe(rome);
+    expect(await ink('[data-home-stamp="name"]', 'color')).toBe(rome);
+  });
+
   // 24 Dec 2026, the user's wish: "a row of 4 images just like this from the challenges page"
   // between the members' words and the questions
   test.describe('with members’ words to show', () => {

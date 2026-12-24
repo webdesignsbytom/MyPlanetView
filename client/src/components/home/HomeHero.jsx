@@ -152,8 +152,9 @@ function HeroStamps() {
   return (
     <>
       <Postmark id='home-postmark-wish' top='WISH YOU' bottom='WERE HERE' waves className={`${ON_NAVY} left-[1%] top-[2%] w-[24%] -rotate-12`} data-home-stamp='wish' />
-      {/* Green, the other postmarks' green (24 Dec 2026, the user's wish) */}
-      <Postmark id='home-postmark-name' top='MY PLANET' bottom='VIEW' middle='mountains' className={`${STAMP} postmark-green bottom-[-6%] left-[36%] w-[20%] rotate-6`} data-home-stamp='name' />
+      {/* Green, the other green stamps' green (24 Dec 2026, the user's wish), laid on flat: the
+          postmarks' multiply blend, made for the cream paper, turns it near black on the navy */}
+      <Postmark id='home-postmark-name' top='MY PLANET' bottom='VIEW' middle='mountains' className={`${STAMP} text-poster-green opacity-90 bottom-[-6%] left-[36%] w-[20%] rotate-6`} data-home-stamp='name' />
       <CountryStamp id='home-stamp-tokyo' code='JP' ink='cream' rotate={-6} className={`${STAMP} left-[38%] top-[-8%] w-[21%]`} data-home-stamp='tokyo' />
       {/* Yellow (24 Dec 2026, the user's wish) */}
       <CountryStamp id='home-stamp-chiang-mai' stamp={CHIANG_MAI} ink='yellow' rotate={8} className={`${STAMP} right-[-6%] top-[40%] w-[17%]`} data-home-stamp='chiang-mai' />

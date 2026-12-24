@@ -7245,6 +7245,22 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'kazan-university-observatories',
+    hq: true,
+    name: 'Kazan University Observatories',
+    latitude: 55.79091,
+    longitude: 49.1191,
+    maps: ['RU'],
+    landmark: 'Q122730525',
+    aspect: 1.7706,
+    size: 0.616,
+    anchor: [0.5, 0.4901],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kazan-university-observatories-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kazan-university-observatories-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'kazanlak',
     hq: true,
     name: 'Thracian Tomb of Kazanlak',
@@ -8384,6 +8400,22 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/longmen-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/longmen-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'longobards-in-italy-cividale',
+    hq: true,
+    name: 'Longobards in Italy (Cividale)',
+    latitude: 46.09417,
+    longitude: 13.43306,
+    maps: ['IT'],
+    landmark: 'Q65028465',
+    aspect: 1.859,
+    size: 0.587,
+    anchor: [0.5, 0.4654],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/longobards-in-italy-cividale-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/longobards-in-italy-cividale-320.webp', import.meta.url).href,
     },
   },
   {
@@ -13660,9 +13692,9 @@ export const LANDMARK_MODELS = [
     longitude: -10.54056,
     maps: ['IE'],
     landmark: 'Q207193',
-    aspect: 1.4161,
-    size: 0.771,
-    anchor: [0.5, 0.5923],
+    aspect: 1.4225,
+    size: 0.767,
+    anchor: [0.5, 0.5902],
     images: {
       160: new URL('../../assets/map/landmarkModels/skellig-michael-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/skellig-michael-320.webp', import.meta.url).href,

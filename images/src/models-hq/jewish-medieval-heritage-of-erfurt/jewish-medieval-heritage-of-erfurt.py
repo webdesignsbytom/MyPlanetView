@@ -23,7 +23,7 @@ setup(base=False)
 BEFORE = set(bpy.data.objects)
 PL = Plan(0.031, origin=(0.0, 0.0))
 S = PL.S
-RIVER_LINE = [(28.5, 62.0), (28.5, 32.0), (28.0, 6.0), (33.0, -14.0), (43.0, -32.0), (52.0, -46.0)]   # the Gera's general line (metres):
+RIVER_LINE = [(28.5, 62.0), (28.5, 32.0), (26.5, 6.0), (31.0, -14.0), (42.0, -32.0), (51.0, -46.0)]   # the Gera's general line (metres):
 # in at the back on the right, bending in towards the town, out at the front on the right
 SYN = (-7.0, -11.0, 7.0, 15.0)                       # the synagogue's hall, its west gable at the front
 SYN_H, SYN_PITCH = 13.5, 1.5                         # its walls' height and its roof's pitch (rise a metre)
@@ -91,7 +91,7 @@ class Town:
 land = Land(base=base)
 land.add(Town(land))
 RIVER = meander_river(land, [(x * S, y * S) for x, y in RIVER_LINE],
-                      width=0.26, depth=0.03, level=-0.025, wiggle=0.2, seed=19, bar='pebble', reeds=30, riffles=0)
+                      width=0.24, depth=0.03, level=-0.025, wiggle=0.2, seed=19, bar='pebble', reeds=30, riffles=0)
 INSIDE = [(px / S, py / S) for px, py in RIVER.P if math.hypot(px, py) < PLINTH_R]
 MX = min(INSIDE, key=lambda q: abs(q[1] + 23.0))[0] - 8.0           # the mikveh's pavilion on the river's bank, its river end
 MIKVEH = (MX - 7.0, -26.0, MX, -20.0)
@@ -440,17 +440,17 @@ def banks(x, y):
     return (RIVER.reach[hit[1]] + 9.0 * S - hit[2]) / (4.0 * S)
 
 
-wood(land, banks, kind='broadleaf', size=0.05, density=2.6, cap=170, seed=31, edge=0.25, gaps=0.3, colours=('#5f8f3f', '#6e9c48', '#557f38'), avoid=avoid)
+wood(land, banks, kind='broadleaf', size=0.05, density=2.6, cap=170, seed=31, edge=0.25, gaps=0.3, colours=('#5f8f3f', '#6e9c48', '#557f38'))
 for k, (x, y, r, cap) in enumerate(((14.0, 5.0, 4.5, 10), (12.5, 14.0, 3.0, 6), (-18.0, 36.5, 3.5, 7), (-37.0, 21.0, 2.8, 5),
                                          (-27.0, -32.0, 2.5, 5), (6.0, -41.0, 2.5, 5))):
     wood(land, (x * S, y * S, r * S), kind='broadleaf', size=0.05, density=2.0, cap=cap, seed=41 + k, edge=0.05, gaps=0.0, avoid=avoid)
 for j, k in enumerate(range(20, len(RIVER.P), 48)):                   # groups of trees along the tops of both banks, side by side in turn
     f, side = RIVER.F[k], 1 - 2 * (j % 2)
-    d = 0.85 * RIVER.reach[k] + 2.8 * S
+    d = 0.85 * RIVER.reach[k] + 1.8 * S
     cx, cy = f[0] + f[2] * d * side, f[1] + f[3] * d * side
-    if math.hypot(cx, cy) < 42.0 * S and banks(cx, cy) > -1.0:
+    if math.hypot(cx, cy) < 45.0 * S and banks(cx, cy) > -1.0:
         wood(land, (cx, cy, 3.2 * S), kind='broadleaf', size=0.05, density=2.2, cap=5, seed=60 + j, edge=0.05, gaps=0.0,
-             colours=('#5f8f3f', '#6e9c48', '#557f38'), avoid=avoid)
+             colours=('#5f8f3f', '#6e9c48', '#557f38'))
 grass_drifts(land, None, size=0.026, density=1.6, cap=620, seed=47, avoid=avoid)
 
 # ------------------------------------------------------------------ people in the square and the streets

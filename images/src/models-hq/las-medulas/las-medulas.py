@@ -38,16 +38,16 @@ class Peak:
     """A peak of the mine's clay: an uneven outline stretched along its axis, near-vertical walls fluted
     from top to foot with gullies notched down them, a jagged crest with teeth, a debris fan at its foot."""
 
-    def __init__(self, l, d, r, h, e, turn, seed):
+    def __init__(self, l, d, r, h, e, turn, seed, sharp=0.0):
         self.cx, self.cy = ld(l, d)
         a = math.atan2(LY, LX) + math.radians(turn)
         self.ca, self.sa = math.cos(a), math.sin(a)
-        self.r, self.h, self.e, self.sd = r, h, e, seed * 7.31
+        self.r, self.h, self.e, self.sd, self.sharp = r, h, e, seed * 7.31, sharp
         rng = random.Random(seed)
         self.gullies = [(rng.uniform(-math.pi, math.pi), rng.uniform(0.2, 0.38), rng.uniform(0.12, 0.22)) for _ in range(rng.randint(3, 5))]
         self.reach = r * e * 1.85
         self.f1 = 18.0 * r
-        self.fj = 3.0 / r
+        self.fj = 2.4 / r
 
     def z(self, x, y):
         dx, dy = x - self.cx, y - self.cy
@@ -71,8 +71,8 @@ class Peak:
         core = 0.0
         if t < 1.0:
             teeth = (1.0 - abs(N(x * self.fj, y * self.fj, sd + 4.0))) ** 2
-            core = (1.0 - t * t) ** 0.5 * (0.72 + 0.32 * teeth + 0.06 * u / self.r) + 0.2 * (1.0 - t) ** 4
-        fan = 0.2 * (1.0 - sst(0.85, 1.7, rho + 0.12 * N(x * 9.0, y * 9.0, sd + 6.0))) ** 1.5
+            core = (1.0 - t ** 2.6) ** 0.45 * (0.64 + 0.44 * teeth + 0.06 * u / self.r) + self.sharp * (1.0 - t) ** 3
+        fan = 0.14 * (1.0 - sst(0.85, 1.7, rho + 0.12 * N(x * 9.0, y * 9.0, sd + 6.0))) ** 1.5
         z = self.h * max(core, fan)
         return z + 0.01 * self.h * N(x * 45.0, y * 45.0, sd + 5.0) * sst(0.02, 0.1, z / self.h)
 
@@ -102,19 +102,22 @@ class Ridge:
         if q < 1.0:
             teeth = (1.0 - abs(N(x * 16.0, y * 16.0, sd + 4.0))) ** 2
             core = (1.0 - q * q) ** 0.5 * (0.78 + 0.3 * teeth)
-        fan = 0.25 * (1.0 - sst(0.85, 1.8, abs(d) / self.w + 0.1 * N(x * 9.0, y * 9.0, sd + 6.0))) ** 1.5
+        fan = 0.2 * (1.0 - sst(0.85, 1.8, abs(d) / self.w + 0.1 * N(x * 9.0, y * 9.0, sd + 6.0))) ** 1.5
         return crest * max(core, fan)
 
 
-A = Peak(0.0, 0.55, 0.24, 0.95, 1.55, 0, 1)
-B = Peak(-0.66, 0.42, 0.19, 0.74, 1.3, 25, 2)
-C = Peak(0.64, 0.36, 0.18, 0.7, 1.35, -20, 3)
-BACK = Peak(0.3, 0.9, 0.14, 0.62, 1.4, 10, 7)
-D = Peak(-0.26, -0.02, 0.11, 0.46, 1.15, 40, 4)
-E = Peak(0.82, -0.28, 0.12, 0.4, 1.2, 10, 5)
-F = Peak(-0.95, 0.02, 0.13, 0.48, 1.25, -30, 6)
-PEAKS = [A, B, C, BACK, D, E, F]
-RIDGES = [Ridge(A, B, 0.5, 0.44, 0.075, 1), Ridge(A, C, 0.48, 0.42, 0.075, 2), Ridge(A, BACK, 0.52, 0.46, 0.07, 3)]
+A = Peak(0.02, 0.5, 0.27, 1.0, 1.5, 0, 1, 0.3)             # the tallest, in the middle of the amphitheatre
+B = Peak(-0.52, 0.62, 0.2, 0.78, 1.3, 25, 2, 0.12)
+C = Peak(0.7, 0.3, 0.19, 0.74, 1.35, -20, 3, 0.2)
+BACK = Peak(0.4, 0.88, 0.14, 0.66, 1.4, 10, 7, 0.1)
+F = Peak(-0.9, 0.38, 0.15, 0.58, 1.3, -30, 6)
+CR = Peak(0.98, -0.12, 0.12, 0.45, 1.25, 15, 8, 0.1)
+D = Peak(-0.3, 0.0, 0.11, 0.5, 1.15, 40, 4, 0.45)          # the lone needle in front
+E = Peak(0.45, -0.3, 0.1, 0.36, 1.2, 10, 5)
+H = Peak(-0.98, -0.12, 0.12, 0.42, 1.25, -10, 9, 0.05)
+PEAKS = [A, B, C, BACK, F, CR, D, E, H]
+RIDGES = [Ridge(A, B, 0.52, 0.46, 0.075, 1), Ridge(A, C, 0.5, 0.44, 0.075, 2), Ridge(A, BACK, 0.55, 0.48, 0.07, 3),
+          Ridge(B, F, 0.42, 0.36, 0.065, 4)]
 
 
 def field(x, y):
@@ -127,9 +130,9 @@ SPUR = [ld(-0.28, -1.02), ld(-0.05, -0.62), ld(-0.12, -0.3)]
 VC = ld(-0.62, -0.74)
 HOUSES = [  # (offset right, offset back) in metres from VC, width, depth, eave, roof rise, turn (degrees), balcony
     (0.0, 0.0, 9.0, 7.0, 5.6, 2.6, -8.0, True),
-    (-12.0, 5.0, 7.5, 6.0, 4.8, 2.3, 12.0, False),
-    (10.5, 7.5, 8.0, 6.5, 5.2, 2.4, -22.0, True),
-    (-6.0, -11.0, 6.5, 5.0, 3.8, 2.0, 25.0, False),
+    (-15.0, 6.0, 7.5, 6.0, 4.8, 2.3, 12.0, False),
+    (13.5, 9.5, 8.0, 6.5, 5.2, 2.4, -22.0, True),
+    (-7.5, -14.0, 6.5, 5.0, 3.8, 2.0, 25.0, False),
 ]
 
 
@@ -162,7 +165,7 @@ def track_w(x, y):
 def in_village(x, y, m=0.0):
     for h in HOUSES:
         hx, hy = house_spot(h)
-        if math.hypot(x - hx, y - hy) < 0.6 * math.hypot(h[2], h[3]) * S + m:
+        if math.hypot(x - hx, y - hy) < 0.6 * math.hypot(h[2], h[3]) * S * 1.35 + m:
             return True
     return False
 
@@ -173,11 +176,11 @@ class Mine:
     order = 0
 
     def __init__(self, land):
-        self.rock = [land.mat(scenery_rock('mdRockA', '#ad7c5b', dark='#a07254', scale=0.06, bump=0.6)),
-                     land.mat(scenery_rock('mdRockB', '#a06f52', dark='#94684d', scale=0.06, bump=0.6)),
-                     land.mat(scenery_rock('mdRockPale', '#bb9374', dark='#b08869', scale=0.05, bump=0.5))]
+        self.rock = [land.mat(scenery_rock('mdRockA', '#ae7a50', dark='#a26f4b', scale=0.06, bump=0.6)),
+                     land.mat(scenery_rock('mdRockB', '#a26b4a', dark='#96644a', scale=0.06, bump=0.6)),
+                     land.mat(scenery_rock('mdRockPale', '#c09672', dark='#b48a68', scale=0.05, bump=0.5))]
         self.scrub = land.mat(material('mdHeath', '#5e7238', 0.93, vary='#6b7d40', vary_scale=30.0, bump=0.4, bump_scale=300.0))
-        self.scree = land.mat(scenery_rock('mdScree', '#b18c6d', dark='#a7835f', scale=0.03, bump=0.8, ao=0.015))
+        self.scree = land.mat(scenery_rock('mdScree', '#b38b68', dark='#a8825f', scale=0.03, bump=0.8, ao=0.015))
         self.track = land.mat(material('mdTrack', '#ac8a6c', 0.95, vary='#a28064', vary_scale=60.0, bump=0.35, bump_scale=400.0))
 
     def shape(self, x, y, z):
@@ -194,13 +197,13 @@ class Mine:
                 return self.rock[2]
             return self.rock[1] if N(x * 7.0, y * 7.0, 11.0) > 0.05 else self.rock[0]
         if fz > 0.09:
-            return self.scrub if nzv > 0.8 else self.rock[0]
-        if nzv < 0.93 and N(x * 5.0, y * 5.0, 13.0) > -0.25:
+            return self.scrub if nzv > (0.62 if fz > 0.3 else 0.8) else self.rock[0]
+        if fz > 0.03 and nzv < 0.93 and N(x * 5.0, y * 5.0, 13.0) > 0.05:
             return self.scree
         return None
 
     def clear(self, x, y, r):
-        return field(x, y) < 0.03 and track_w(x, y) < -(r + 0.01) and not in_village(x, y, r + 0.03)
+        return field(x, y) < 0.05 and track_w(x, y) < -(r + 0.01) and not in_village(x, y, r + 0.03)
 
     def dress(self):
         pass
@@ -227,9 +230,13 @@ DOOR = material('mdDoor', '#5a3d28', 0.8)
 MATS = {'wall': STONE, 'roof': SLATE, 'wood': WOOD, 'glass': GLASS, 'door': DOOR}
 
 
+HSC = 1.35                                  # the houses drawn a little larger, so they read beside the peaks
+PKH = Plan(S * HSC)
+
+
 def house(w, dp, eave, rise, balcony):
     def build():
-        K = Kit(PK)
+        K = Kit(PKH)
         K.box('wall', -w / 2, -dp / 2, w / 2, dp / 2, -1.0, eave)
         K.prism_x('roof', -w / 2 - 0.45, w / 2 + 0.45, [(-dp / 2 - 0.55, eave - 0.35), (dp / 2 + 0.55, eave - 0.35), (0.0, eave + rise)])
         K.box('wall', w * 0.22, 0.5, w * 0.22 + 0.9, 1.4, eave, eave + rise + 0.8)
@@ -260,8 +267,39 @@ def place_at(build, x, y, z, ang):
 
 for h in HOUSES:
     hx, hy = house_spot(h)
-    zg = min(land.z(hx + i * h[2] * 0.5 * S, hy + j * h[3] * 0.5 * S) for i in (-1, 1) for j in (-1, 1))
+    zg = min(land.z(hx + i * h[2] * 0.5 * S * HSC, hy + j * h[3] * 0.5 * S * HSC) for i in (-1, 1) for j in (-1, 1))
     place_at(house(h[2], h[3], h[4], h[5], h[7]), hx, hy, zg, -AZ + math.radians(h[6]))
+
+
+# ------------------------------------------------------------------ heath and scrub on the gentler shelves high on the peaks
+HEATH = [material('mdHeathBush', c, 0.9, vary=v, vary_scale=60.0, bump=0.4, bump_scale=200.0) for c, v in (('#4f6a31', '#5a7536'), ('#5d7738', '#687f3e'))]
+
+
+def heath():
+    rng = random.Random(4141)
+    blobs = [[], []]
+    for p in PEAKS:
+        spots = []
+        for _ in range(500):
+            if len(spots) >= 8:
+                break
+            rho, phi = rng.uniform(0.0, 0.8) * p.r, rng.uniform(-math.pi, math.pi)
+            u, v = rho * p.e * math.cos(phi), rho * math.sin(phi)
+            x, y = p.cx + u * p.ca - v * p.sa, p.cy + u * p.sa + v * p.ca
+            if field(x, y) < 0.5 * p.h or land.slope(x, y) > 1.7 or any(math.hypot(x - a, y - b) < 0.06 for a, b in spots):
+                continue
+            spots.append((x, y))
+            for k in range(rng.randint(4, 6)):
+                bx, by = x + rng.uniform(-0.03, 0.03), y + rng.uniform(-0.03, 0.03)
+                r = rng.uniform(0.018, 0.03)
+                blobs[k % 2].append((Vector((bx, by, G + land.ground(bx, by, r) + 0.35 * r)), r, 0.7))
+    for mat, b in zip(HEATH, blobs):
+        if b:
+            blob_cloud('mdHeathClumps', mat, b, subdivisions=2)
+    print('HEATH', sum(len(b) for b in blobs))
+
+
+heath()
 
 
 # ------------------------------------------------------------------ chestnut groves on the floor, the meadow, the visitors
@@ -273,10 +311,10 @@ def groves(groups):
     return mask
 
 
-GROVES = [(0.1, -0.85, 0.3), (0.72, -0.62, 0.22), (-0.62, -0.18, 0.26), (-0.36, 0.3, 0.2), (0.34, 0.06, 0.24),
-          (-0.38, 0.98, 0.18), (0.7, 0.72, 0.17), (-0.98, -0.52, 0.17), (-0.25, -1.12, 0.15)]
+GROVES = [(0.1, -0.82, 0.3), (0.75, -0.55, 0.2), (-0.6, -0.15, 0.24), (-0.25, 0.3, 0.18), (0.35, 0.05, 0.22),
+          (0.12, 0.98, 0.15), (-0.25, 1.02, 0.15), (-1.0, -0.55, 0.15), (-0.25, -1.12, 0.15), (1.0, 0.35, 0.14)]
 CHESTNUT = ('#4d7431', '#5b8238', '#41672b')
-wood(land, groves(GROVES), kind='broadleaf', size=0.055, density=1.8, cap=320, seed=61, colours=CHESTNUT, gaps=0.12, edge=0.0)
+wood(land, groves(GROVES), kind='broadleaf', size=0.06, density=1.9, cap=480, seed=61, colours=CHESTNUT, gaps=0.12, edge=0.0)
 grass_drifts(land, None, size=0.016, density=2.2, cap=900, seed=29, colours=('#62813d', '#71904a', '#5a7a38'))
 
 KP = Kit(PK)

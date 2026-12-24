@@ -18,7 +18,7 @@ from mathutils import noise as mnoise
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.05, origin=(0.0, -1.0))
+PL = Plan(0.05, origin=(2.5, -1.0))
 S = PL.S
 M['bsRock'] = scenery_rock('bsRock', '#cbbd9d', dark='#b2a485', scale=0.06)
 M['bsAshlar'] = cavity(ashlar('bsAshlar', '#e0d6bd', '#a99c81', '#d5caae', 1.1, 0.5, S), 0.02, 0.5)
@@ -41,7 +41,8 @@ def to_m(x, y):
 def natural(xm, ym):
     """The hillside before anything is cut: low in front, rising through the courtyards to a wooded crest,
     a little lower at the flanks, and down to the base's edge all round."""
-    hill = (0.8 + 11.5 * sst(-24.0, 8.0, ym)) * (1.0 - 0.35 * sst(16.0, 27.0, abs(xm - PL.ox)))
+    xr = xm - PL.ox
+    hill = (0.6 + 8.5 * sst(-24.0, 8.0, ym)) * (1.0 - sst(18.5, 29.5, xr)) * (1.0 - sst(23.3, 29.6, -xr))   # the right flank long and gentle
     rough = 0.35 * sst(8.0, 14.0, ym) * mnoise.noise(Vector((xm * 0.12, ym * 0.12, 2.1)))
     r0 = 25.0 - 6.0 * sst(4.0, 18.0, ym)              # the crest falls away sooner at the back, out of sight
     return (hill + rough) * (1.0 - sst(r0, 29.2, PL.r(xm, ym)))
@@ -68,8 +69,8 @@ class Court:
         return min(xm - X0, X1 - xm, ym - Y0, Y1 - ym)
 
 
-A = Court(-19.2, -2.8, -12.0, 0.0, 1.4, [(3.6, 5.9), (3.6, 5.9), (3.6, 5.9)], 6.8, 6.3)              # the Cave of the Coffins
-B = Court(2.8, 19.2, -16.5, -4.0, 1.3, [(3.3, 5.3), (4.2, 6.1), (3.3, 5.3)], 6.9, 6.4)               # the Cave of Rabbi Judah
+A = Court(-19.2, -2.8, -12.0, 0.0, 2.4, [(3.6, 5.9), (3.6, 5.9), (3.6, 5.9)], 6.8, 6.3)              # the Cave of the Coffins
+B = Court(2.8, 19.2, -16.5, -4.0, 2.3, [(3.3, 5.3), (4.2, 6.1), (3.3, 5.3)], 6.9, 6.4)               # the Cave of Rabbi Judah
 COURTS = (A, B)
 
 
@@ -145,12 +146,15 @@ def cut_rock(c):
     xs = steps_between(c.x0, c.x1, 8)
     top = [(y, rock_top(xs, y)) for y in steps_between(yb + 3.2, yb, 6)]
     K.prism_x('rock', c.x0, c.x1, [(yb + V, f - 0.3), (yb + 3.2, f - 0.3)] + top + [(yb, f + c.ceil), (yb + V, f + c.ceil)])
+    ys = steps_between(yb + 0.45, yb + 3.4, 8)                                 # the hill's turf over the rock, behind the facade's top
+    lift = steps_between(0.1, -0.12, 8)
+    K.prism_x('turf', c.x0 - 0.8, c.x1 + 0.8, [(y, rock_top(xs, y) - 0.25) for y in ys] + [(y, rock_top(xs, y) + d) for y, d in reversed(list(zip(ys, lift)))])
     SW = 3.5                                          # the stair's width
     for xa, xb in ((c.x0, c.xc - SW / 2), (c.xc + SW / 2, c.x1)):
         xs = steps_between(xb, xa, 12)
         K.prism_y('rock', c.yf - 0.6, c.yf + 0.6, [(xa, f - 0.3), (xb, f - 0.3)] + [(x, rock_top((x,), c.yf + 0.6)) for x in xs])
     depth = natural(c.xc, c.yf - 0.6) - f              # the stair down from the path to the floor
-    n, tread = 7, 0.42
+    n, tread = 12, 0.36
     edges = [c.yf - 0.6] + [c.yf - 0.2 + tread * (k + 1) for k in range(n)]
     for k in range(n):
         K.box('stone', c.xc - SW / 2, edges[k], c.xc + SW / 2, edges[k + 1], f - 0.3, f + depth - depth / n * k)
@@ -303,7 +307,7 @@ K.people(pts, PL.people_scale(exaggerate=1.5), seed=830)
 
 K.build({'rock': M['bsRock'], 'ashlar': M['bsAshlar'], 'trim': M['bsTrim'], 'stone': M['bsStone'], 'sarc': M['bsSarc'],
          'carve': M['bsCarve'], 'carve2': M['bsCarve'], 'sdoor': M['bsDoor'], 'dpanel': M['bsPanel'], 'dark': M['shadow'],
-         'pine': M['bsPine']})
+         'pine': M['bsPine'], 'turf': land.mats[0]})
 
 R = Matrix.Rotation(math.radians(-44.0), 4, 'Z')
 for ob in list(set(bpy.data.objects) - BEFORE):

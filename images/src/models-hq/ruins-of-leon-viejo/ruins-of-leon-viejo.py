@@ -5,9 +5,10 @@
 # naves and the raised brick presbytery with the altar's base; in front of it the Plaza Mayor, a lawn framed and
 # crossed by gravel walks. Round them the low adobe footings of the town's houses, room by room; on the right the
 # ruins of La Merced, its church and the pier bases of its cloister, the modern shelter roofed over its sanctuary
-# and the small modern monument before its door. Guanacaste and mango trees in groups at the back, visitors on the
-# walks; behind, Momotombo, a rough faceted cone ribbed with ravines, scrub on its foot and a notch in its crater's
-# rim, coming down inside the rim. The ground is one piece with the base.
+# and the small modern monument before its door. Guanacaste trees at the sides at the back, visitors on the
+# walks, a low grove and a broken footing out on the front lawn; behind, Momotombo, a broad massif, forest-green on
+# its lower flanks with two groves, a rough faceted cone above ribbed with ravines and a notch in its crater's rim,
+# coming down inside the rim. The ground is one piece with the base.
 # Run: blender -b --factory-startup -P ruins-of-leon-viejo.py -- ruins-of-leon-viejo-1024.png 1024 ruins-of-leon-viejo.blend [samples]
 import os, sys, math, random
 sys.dont_write_bytecode = True
@@ -36,12 +37,13 @@ HOUSES = [((-23.0, -15.0, -8.5, 2.5), (-19.0,), (-3.0,), {'right': [(6.5, 1.4)],
           ((-17.0, -11.0, -17.5, -12.0), (-14.0,), (), {'right': [(2.6, 1.3)], 'back': [(1.8, 1.2)]}, 12),     # room walls across u and v, doors, seed
           ((10.5, 14.0, -20.0, -15.5), (), (-17.2,), {'left': [(1.4, 1.2)]}, 13),
           ((-20.0, -13.0, 5.0, 11.0), (-16.6,), (), {'front': [(4.5, 1.3)], 'right': [(3.0, 1.2)]}, 14)]
-VOLCANO = (2.0, 15.5, 9.5, 11.5)             # Momotombo: its middle, the radius of its foot and its height
+VOLCANO = (3.0, 16.5, 16.0, 10.0, 9.0, 11.5)  # Momotombo: its summit, its foot's half-width and depth in front and behind, its height
 PATHS = [[(8.5, -13.0), (14.0, -12.6), (16.75, -10.6)], [(-3.0, -10.5), (-3.0, -8.2)], [(-8.5, -14.9), (-11.6, -14.9)],
          [(-12.6, -2.0), (-15.6, -2.0)], [(-8.5, -11.5), (-13.6, -9.0), (-13.6, -2.0)], [(8.5, -18.6), (10.4, -18.6)]]
 APPROACH = ((0.0, -20.5), (0.0, -26.0))
-GUANACASTE = [(-8.5, 12.5, 7.0, 5.0), (17.0, 10.5, 6.4, 3.8)]        # u, v, the crown's height and radius
-MANGOES = [(-14.5, 13.0, 3.6), (11.5, 9.5, 2.6)]                   # mango groups: u, v, radius
+GUANACASTE = [(-14.5, 14.0, 6.6, 3.6), (17.5, 10.5, 6.4, 3.6)]       # u, v, the crown's height and radius, at the massif's sides
+GROVES = [(-6.5, 12.5, 3.6), (10.5, 11.0, 3.2)]                     # the groves on the massif's lower flanks: u, v, radius
+FRONT_GROVE = (6.2, -22.6, 2.2)                                      # the low grove on the front lawn
 
 
 def to_tile(u, v):
@@ -79,24 +81,24 @@ RUINS = [CATH, MERCED, CLOISTER] + [h[0] for h in HOUSES]
 
 
 class Volcano:
-    """Momotombo: a cone of concave flanks cut into a dozen facets that meet in creases, ribbed and gullied by
-    ravines running down from the summit, rough all over; its crater a shallow dish behind a jagged rim notched
-    towards the camera; scrub-green on its foot and up the ravines, bare grey-brown rock and scree above, rusty
-    near the top. Its foot comes down to the lawn well inside the rim."""
+    """Momotombo: a broad massif behind the ruins, its foot two thirds of the tile wide, the concave flanks rising
+    gently and steepening into a cone cut into nine facets that meet in creases, gullied by broad ravines with spurs
+    between and lumpy all over; its crater a dish behind a jagged rim notched towards the camera, a pale fumarole in
+    it. Forest-green scrub on the lower flanks and up the ravines, bare grey-brown rock and scree above, rusty near
+    the top. Its far side comes down to the lawn well inside the rim."""
     order = 0
 
     def __init__(self, land, seed=1610):
-        u, v, rm, hm = VOLCANO
-        self.c = to_tile(u, v)
-        self.R, self.H, self.seed = rm * S, hm * S, seed
+        self.u, self.v, self.a, self.bf, self.bb, hm = VOLCANO
+        self.H, self.seed = hm * S, seed
         rng = random.Random(seed)
         self.n = 9
         self.phase = rng.uniform(0.0, 2 * math.pi)
-        self.rad = [1.0 + rng.uniform(-0.11, 0.06) for _ in range(self.n)]
+        self.rad = [1.0 + rng.uniform(-0.1, 0.05) for _ in range(self.n)]
         self.lean = [rng.uniform(-1.0, 1.0) for _ in range(self.n)]
-        self.front = math.atan2(-math.cos(math.radians(32)), -math.sin(math.radians(32)))   # towards the camera
-        self.i_veg = land.mat(material('lvScrub', '#5a7f3a', 0.92, vary='#4d7032', vary_scale=1.0 / (0.6 * S), bump=0.35, bump_scale=1.0 / (0.08 * S)))
-        self.i_veg2 = land.mat(material('lvScrub2', '#6a8a42', 0.92, vary='#5e7d3b', vary_scale=1.0 / (0.6 * S), bump=0.35, bump_scale=1.0 / (0.08 * S)))
+        self.front = -0.5 * math.pi                                                  # towards the camera, in the site's frame
+        self.i_veg = land.mat(material('lvScrub', '#557c37', 0.92, vary='#4b6f31', vary_scale=1.0 / (0.6 * S), bump=0.35, bump_scale=1.0 / (0.08 * S)))
+        self.i_veg2 = land.mat(material('lvScrub2', '#63853f', 0.92, vary='#587a39', vary_scale=1.0 / (0.6 * S), bump=0.35, bump_scale=1.0 / (0.08 * S)))
         self.i_rock = land.mat(scenery_rock('lvCone', '#6f635a', '#62574f', scale=0.05, bump=0.8))
         self.i_rock2 = land.mat(scenery_rock('lvCone2', '#7e7064', '#6f6257', scale=0.05, bump=0.8))
         self.i_scree = land.mat(scenery_rock('lvScree', '#8d7f70', '#7f7264', scale=0.03, bump=0.9, ao=0.015))
@@ -105,57 +107,61 @@ class Volcano:
         self.i_fume = land.mat(material('lvFume', '#d8cf9e', 0.9, vary='#cdbf8a', vary_scale=1.0 / (0.3 * S), bump=0.3, bump_scale=1.0 / (0.05 * S)))
 
     def polar(self, x, y):
-        dx, dy = x - self.c[0], y - self.c[1]
-        a = math.atan2(dy, dx)
+        """Bearing round the summit, how far out to the foot (0 to 1) and the facet's tilt, in the site's frame,
+        and the distance from the tile's middle (m)."""
+        u, v = to_local(x, y)
+        du, dv = (u - self.u) / self.a, (v - self.v) / (self.bf if v < self.v else self.bb)
+        a = math.atan2(dv, du)
         f = ((a - self.phase) / (2 * math.pi) * self.n) % self.n
         i = int(f)
         w, j = f - i, (i + 1) % self.n
-        t = math.hypot(dx, dy) / (self.R * (self.rad[i] * (1.0 - w) + self.rad[j] * w))
-        return a, t, self.lean[i] * (1.0 - w) + self.lean[j] * w
+        t = math.hypot(du, dv) / (self.rad[i] * (1.0 - w) + self.rad[j] * w)
+        return a, t, self.lean[i] * (1.0 - w) + self.lean[j] * w, math.hypot(u, v)
 
     def field(self, x, y):
-        """The cone's height here (tile units) and how deep in a ravine."""
-        a, t, lean = self.polar(x, y)
-        if t >= 1.0:
+        """The massif's height here (tile units) and how deep in a ravine."""
+        a, t, lean, r = self.polar(x, y)
+        keep = 1.0 - sst(20.5, 24.8, r)                                                  # the far side down inside the rim
+        if t >= 1.0 or keep <= 0.0:
             return 0.0, 0.0
-        sd, tc = self.seed, 0.16
+        sd, tc = self.seed, 0.1
         da = math.atan2(math.sin(a - self.front), math.cos(a - self.front))
-        rim = 1.0 - 0.12 * math.exp(-(da / 0.4) ** 2) + 0.045 * _nz(a * 3.0, 0.0, sd + 1.0)      # the rim jagged, notched to the front
+        rim = 1.0 - 0.1 * math.exp(-(da / 0.4) ** 2) + 0.04 * _nz(a * 3.0, 0.0, sd + 1.0)        # the rim jagged, notched to the front
         if t > tc:
             s = (t - tc) / (1.0 - tc)
-            z = rim * (1.0 - s) ** 1.4 + 0.08 * lean * s * (1.0 - s) * 4.0                       # concave flanks, each facet tilted its own way
+            z = rim * (1.0 - s) ** 1.5 + 0.06 * lean * s * (1.0 - s) * 4.0                         # concave flanks, each facet tilted its own way
         else:
             s = t / tc
-            z = rim - 0.15 * (1.0 - s * s) ** 1.5                                                # the crater's dish
-        gully = max(0.0, 1.0 - 2.6 * abs(_nz(a * 2.4, t * 1.1, sd + 2.0))) ** 2 * sst(0.2, 0.4, t) * (1.0 - sst(0.8, 0.98, t))
-        rib = 1.0 - abs(_nz(a * 6.0, t * 2.0, sd + 3.0))
-        z -= (0.10 * gully - 0.03 * rib * sst(0.22, 0.42, t)) * (1.0 - t) ** 0.5             # broad ravines, the spurs between
-        fade = sst(0.12, 0.3, t) * (1.0 - sst(0.85, 1.0, t))
-        z += (0.03 * _nz(x * 11.0, y * 11.0, sd + 4.0) + 0.012 * _nz(x * 26.0, y * 26.0, sd + 5.0)) * fade        # lumpy, rough all over
-        return max(0.0, z) * self.H, gully
+            z = rim - 0.12 * (1.0 - s * s) ** 1.5                                                  # the crater's dish
+        gully = max(0.0, 1.0 - 2.6 * abs(_nz(a * 2.6, t * 1.1, sd + 2.0))) ** 2 * sst(0.14, 0.32, t) * (1.0 - sst(0.75, 0.97, t))
+        rib = 1.0 - abs(_nz(a * 6.5, t * 2.0, sd + 3.0))
+        z -= (0.08 * gully - 0.025 * rib * sst(0.16, 0.36, t)) * (1.0 - t) ** 0.5                # broad ravines, the spurs between
+        fade = sst(0.08, 0.25, t) * (1.0 - sst(0.85, 1.0, t))
+        z += (0.025 * _nz(x * 11.0, y * 11.0, sd + 4.0) + 0.01 * _nz(x * 26.0, y * 26.0, sd + 5.0)) * fade         # lumpy, rough all over
+        return max(0.0, z) * self.H * keep, gully
 
     def shape(self, x, y, z):
         return z + self.field(x, y)[0]
 
     def pick(self, z, nzv, x, y):
         mz, gully = self.field(x, y)
-        if mz < 0.01 * self.H:
-            return None
-        a, t, lean = self.polar(x, y)
         rel = mz / self.H
-        if t < 0.12:
+        if rel < 0.035 + 0.025 * _nz(x * 8.0, y * 8.0, self.seed + 10.0):
+            return None                                                                  # the foot runs out into the lawn
+        a, t, lean, r = self.polar(x, y)
+        if t < 0.1:
             return self.i_fume if _nz(x * 30.0, y * 30.0, self.seed + 9.0) > 0.35 else self.i_crater
-        veg = 0.2 + 0.07 * _nz(x * 6.0, y * 6.0, self.seed + 5.0) + 0.22 * gully
+        veg = 0.34 + 0.08 * _nz(x * 6.0, y * 6.0, self.seed + 5.0) + 0.25 * gully
         if rel < veg:
             return self.i_veg if _nz(x * 9.0, y * 9.0, self.seed + 6.0) > -0.15 else self.i_veg2
-        if rel > 0.72 and _nz(x * 7.0, y * 7.0, self.seed + 7.0) > 0.2:
+        if rel > 0.74 and _nz(x * 7.0, y * 7.0, self.seed + 7.0) > 0.2:
             return self.i_rust
         if nzv < 0.8:
             return self.i_rock if _nz(x * 3.0, y * 3.0, self.seed + 8.0) > -0.1 else self.i_rock2
         return self.i_scree
 
     def clear(self, x, y, r):
-        return self.field(x, y)[0] < 0.14 * self.H
+        return self.field(x, y)[0] < 0.36 * self.H
 
     def dress(self):
         pass
@@ -396,6 +402,16 @@ def modern():
     K.build(MATS, 'lvModern')
 
 
+def fragments():
+    """Out on the lawn at the front left: a short broken length of a house's footing and stones fallen from it."""
+    K = Kit(PK)
+    rng = random.Random(15)
+    footing(K, (-13.6, -19.6), (-11.0, -20.2), 'stone2', 0.6, 0.75, rng, ext=(False, False), stones=0.8)
+    for u, v in ((-14.6, -18.6), (-12.2, -21.4), (-10.2, -21.0), (-9.5, -19.2), (-12.9, -18.6), (-14.4, -20.8)):
+        K.blob('stone2', u, v, zg(u, v) + 0.04, rng.uniform(0.22, 0.34), 0.6)
+    K.build(MATS, 'lvFragments')
+
+
 def guanacastes():
     """The guanacastes: a short stout trunk forking into heavy limbs, a very broad, flat-topped umbrella of a crown."""
     K = Kit(PK)
@@ -420,21 +436,28 @@ place(merced)
 place(houses)
 place(modern)
 place(guanacastes)
+place(fragments)
 
 
-# ------------------------------------------------------------------ mango groups, scrub on the volcano's foot, the visitors
-def mango_groups(x, y):
+# ------------------------------------------------------------------ the groves, scrub on the massif's foot, the visitors
+def groves(x, y):
     u, v = to_local(x, y)
-    return max(1.0 - math.hypot(u - cu, v - cv) / r for cu, cv, r in MANGOES) + 0.2 * _nz(x * 2.4, y * 2.4, 6.6)
+    return max(1.0 - math.hypot(u - cu, v - cv) / r for cu, cv, r in GROVES) + 0.2 * _nz(x * 2.4, y * 2.4, 6.6)
+
+
+def front_grove(x, y):
+    u, v = to_local(x, y)
+    return 1.0 - math.hypot(u - FRONT_GROVE[0], v - FRONT_GROVE[1]) / FRONT_GROVE[2] + 0.15 * _nz(x * 3.0, y * 3.0, 7.7)
 
 
 def volcano_foot(x, y):
     rel = volcano.field(x, y)[0] / volcano.H
-    return min(rel - 0.012, 0.12 - rel) * 9.0 + 0.25 * _nz(x * 3.0, y * 3.0, 8.8)
+    return min(rel - 0.05, 0.3 - rel) * 6.0 + 0.25 * _nz(x * 3.0, y * 3.0, 8.8)
 
 
-wood(land, mango_groups, kind='broadleaf', size=0.095, density=2.2, cap=40, seed=91, colours=('#2f5a2a', '#386630', '#2b5226'), gaps=0.05, edge=0.0)
-wood(land, volcano_foot, kind='broadleaf', size=0.034, density=1.6, cap=120, seed=93, colours=('#4f7434', '#5a7d3a', '#466b2f'), gaps=0.3, edge=0.0)
+wood(land, groves, kind='broadleaf', size=0.085, density=2.2, cap=44, seed=91, colours=('#2f5a2a', '#386630', '#2b5226'), gaps=0.05, edge=0.0)
+wood(land, front_grove, kind='broadleaf', size=0.05, density=2.0, cap=8, seed=95, colours=('#3a6630', '#447236', '#355d2c'), gaps=0.0, edge=0.0)
+wood(land, volcano_foot, kind='broadleaf', size=0.036, density=1.4, cap=150, seed=93, colours=('#4f7434', '#5a7d3a', '#466b2f'), gaps=0.35, edge=0.0)
 
 KP = Kit(PK)
 spots = []

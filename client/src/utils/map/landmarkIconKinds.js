@@ -240,6 +240,7 @@ const OVERRIDES = Object.freeze({
   'berlin-modernist-estates-hufeisensiedlung': 'modern',
   'stari-grad-plain': 'countryside',
   'takalik-abaj': 'ancient-ruins',
+  'longobards-in-italy-cividale': 'bridge',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

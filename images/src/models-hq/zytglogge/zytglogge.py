@@ -8,8 +8,8 @@
 # the carved swag under it and two small windows over it; the pierced band under the wide eaves; the
 # steep, flared red-brown hipped roof with its dormer; the small dark open belfry with its bell and the
 # gilded striker, and the slender green copper spire with its gilded ball. Down the street from it the
-# south row's houses with the Lauben at street level, the first one's corner oriel under a dark dome; the
-# row running on behind the tower; houses on the right beyond the lane past the tower; the Zahringer
+# south row's houses with the Lauben at street level, the one by the tower with its corner oriel under a
+# dark dome, the last joined to the tower's side; the tower's right side open, as in the photographs; the Zahringer
 # fountain's bear in the street; people; a little sett paving in front, grass and trees round about.
 # Run: blender -b --factory-startup -P zytglogge.py -- zytglogge-1024.png 1024 zytglogge.blend [samples]
 import os, sys, random
@@ -86,7 +86,7 @@ def in_foot(x, y, m):
 
 
 class Setts:
-    """A little sett paving: the street before the tower, the Lauben's pavement, the lane on the right."""
+    """A little sett paving: the street before the tower and round its foot, the Lauben's pavement."""
     order = 5
 
     def __init__(self, land):
@@ -100,11 +100,9 @@ class Setts:
             return False
         fx, fy = F(x, y)
         n = 2.0 * nz(x, y, 2.6, 3.1) + 0.8 * nz(x, y, 9.0)
-        if XL - 3.6 < fx < 9.5 + n and -20.0 + n < fy < 30.0:          # the street before the tower, the gate, the street behind
+        if XL - 3.6 < fx < 9.5 + n and -20.0 + n < fy < 9.5 + n:       # the street before the tower, round its foot and out of the gate
             return True
-        if XL - 3.6 < fx < XL + 1.4 and -27.5 + n < fy < 30.0:          # the pavement under and before the south row's Lauben
-            return True
-        return TW < fx < 31.0 + n and -2.4 + 0.5 * n < fy < 7.6          # the lane before the houses on the right, and their Lauben
+        return XL - 3.6 < fx < XL + 1.4 and -27.5 + n < fy < 7.5          # the pavement under and before the south row's Lauben
 
     def pick(self, z, nzv, x, y):
         return self.i if self.paved(x, y) else None
@@ -520,12 +518,9 @@ def build_row(O, u, plan, hidden=(), bay=None, walls=None, eaves=None):
     PL.set(0.0, 0.0, BA, ZC)
 
 
-# the south row: down the street toward the camera from the tower, the house joined to the tower's side, on behind it
-build_row((XL, -36.0), (0.0, 1.0), [(9.5, 16.5, 11.0, 3), (16.5, 24.0, 13.0, 4), (24.0, 32.0, 15.0, 4), (32.0, 43.0, 15.0, 4),
-                                    (43.0, 50.5, 15.0, 3), (50.5, 57.5, 13.0, 4), (57.5, 64.5, 11.0, 3)],
+# the south row: down the street toward the camera from the tower, ending in the house joined to the tower's side
+build_row((XL, -36.0), (0.0, 1.0), [(9.5, 16.5, 11.0, 3), (16.5, 24.0, 13.0, 4), (24.0, 32.0, 15.0, 4), (32.0, 43.0, 15.0, 4)],
           hidden=(3,), bay=(2, 27.6), walls={2: 'h1'}, eaves={2: 0.3, 3: 0.3})
-# the houses on the right, beyond the lane past the tower, their fronts and Lauben to the camera
-build_row((9.5, 4.0), (1.0, 0.0), [(0.0, 7.0, 13.0, 4), (7.0, 14.0, 11.0, 3), (14.0, 20.5, 11.0, 4)])
 
 # ------------------------------------------------------------------ the Zahringer fountain in the street
 FX, FY = 3.8, -16.5
@@ -551,14 +546,14 @@ K.box('banner', FX + 0.7, FY - 0.03, FX + 1.75, FY + 0.03, 8.3, 9.3)
 K.blob('bear', FX - 0.55, FY - 0.25, 6.05, 0.2, 1.0)
 FOOT.append((FX - 3.0, FY - 3.0, FX + 3.0, FY + 3.0))
 
-for x, y in ((XL + 1.6, -13.5), (XL + 1.6, -22.0), (8.6, -7.5), (12.5, 2.4), (21.0, 2.4)):   # lamps by the Lauben and the lane
+for x, y in ((XL + 1.6, -13.5), (XL + 1.6, -22.0), (8.6, -7.5), (8.2, 4.5)):   # lamps by the Lauben and round the tower
     K.lamp(x, y, 4.2, role='iron')
 
 # ------------------------------------------------------------------ grass and trees round about, people in the street
 PL.set()
 
 
-CLUMPS = ((19.0, -17.0, 6.0), (31.0, -7.0, 3.5), (-3.0, -30.0, 4.0), (-25.0, -16.0, 4.5))   # four separate groups (frame x, y, radius)
+CLUMPS = ((20.0, -14.0, 6.0), (24.0, 12.0, 5.5), (-6.0, 21.0, 5.0), (-3.0, -30.0, 4.0), (-25.0, -16.0, 4.5))   # separate groups (frame x, y, radius)
 
 
 def trees(x, y):
@@ -577,7 +572,7 @@ grass_drifts(land, lambda x, y: math.hypot(x, y) - 1.12, size=0.024, density=1.2
 
 SC = PL.people_scale(exaggerate=1.5)
 spots = [(-0.8, -1.5), (1.0, 4.2), (0.5, -7.5), (4.4, -6.2), (-2.6, -10.5), (7.6, -10.8), (0.8, -13.0), (-3.8, -16.2), (7.9, -19.0),
-         (0.2, -19.5), (-5.2, -24.5), (10.5, -0.6), (15.5, 0.6), (20.0, -0.9), (25.5, 0.4), (8.2, -2.6)]
+         (0.2, -19.5), (-5.2, -24.5), (8.2, -2.6), (7.6, 1.5), (1.5, 8.8)]
 pts = []
 for x, y in spots:
     X, Y = T(x, y)
