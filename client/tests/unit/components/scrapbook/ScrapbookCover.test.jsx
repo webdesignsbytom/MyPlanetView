@@ -1,10 +1,10 @@
-// The Wonders page's top as a scrapbook album's cover (src/components/wonders/WondersCover.jsx;
+// The scrapbook page's top as a scrapbook album's cover (src/components/scrapbook/ScrapbookCover.jsx;
 // 15 Dec 2026, the user's photo of one: a cloth spine, roses, stamps, a postmark, "Travel
 // memories").
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
-import WondersCover from '@/components/wonders/WondersCover';
+import ScrapbookCover from '@/components/scrapbook/ScrapbookCover';
 import { modelForLandmark } from '@/utils/map/celebrationModels';
 
 const LANDMARKS = [
@@ -16,27 +16,27 @@ const LANDMARKS = [
 ];
 const byId = new Map(LANDMARKS.map((l) => [l.id, l]));
 const seen = (...ids) => ids.map((id) => ({ landmarkId: id, name: byId.get(id).name, countryCode: byId.get(id).countryCode, stampedOn: '2019-04-12' }));
-const cover = () => document.querySelector('[data-wonders-cover]');
+const cover = () => document.querySelector('[data-scrapbook-cover]');
 
-describe('WondersCover', () => {
+describe('ScrapbookCover', () => {
   it('holds the page’s h1, the subtitle and what it’s given, on the poster look', () => {
     render(
-      <WondersCover headingId='wonders-h1' subtitle='Every landmark seen on Our map.' seen={seen('lm-eiffel')} landmarkById={byId}>
+      <ScrapbookCover headingId='scrapbook-h1' subtitle='Every landmark seen on Our map.' seen={seen('lm-eiffel')} landmarkById={byId}>
         <p data-extra=''>3 of 4 seen</p>
-      </WondersCover>
+      </ScrapbookCover>
     );
     expect(cover().tagName).toBe('HEADER');
     expect(cover().classList.contains('poster-look')).toBe(true);
     const h1 = cover().querySelector('h1');
-    expect(h1.id).toBe('wonders-h1');
-    expect(h1.textContent).toBe('Wonders');
+    expect(h1.id).toBe('scrapbook-h1');
+    expect(h1.textContent).toBe('Scrapbook');
     expect(cover().textContent).toContain('Every landmark seen on Our map.');
     expect(cover().querySelector('[data-extra]').textContent).toBe('3 of 4 seen');
   });
 
-  it('sticks on the models of the first wonders seen that have one, three at most, the first the biggest', () => {
+  it('sticks on the models of the first sights seen that have one, three at most, the first the biggest', () => {
     for (const l of LANDMARKS.slice(0, 4)) expect(modelForLandmark(l), l.name).toBeTruthy();
-    render(<WondersCover headingId='h' seen={seen('lm-x', 'lm-eiffel', 'lm-colosseum', 'lm-liberty', 'lm-taj')} landmarkById={byId} />);
+    render(<ScrapbookCover headingId='h' seen={seen('lm-x', 'lm-eiffel', 'lm-colosseum', 'lm-liberty', 'lm-taj')} landmarkById={byId} />);
     const models = [...cover().querySelectorAll('[data-cover-model]')];
     expect(models).toHaveLength(3);
     expect(models[0].getAttribute('src')).toBe(modelForLandmark(byId.get('lm-eiffel')).images[320]);
@@ -45,21 +45,21 @@ describe('WondersCover', () => {
     for (const model of models) expect(model.getAttribute('alt')).toBe('');
   });
 
-  it('franks the first wonder’s country, its stamp loaded at once as it’s at the top', () => {
-    render(<WondersCover headingId='h' seen={seen('lm-colosseum', 'lm-eiffel')} landmarkById={byId} />);
+  it('franks the first sight’s country, its stamp loaded at once as it’s at the top', () => {
+    render(<ScrapbookCover headingId='h' seen={seen('lm-colosseum', 'lm-eiffel')} landmarkById={byId} />);
     expect(cover().querySelector('[data-postmark] textPath').textContent).toBe('ITALY');
     expect(cover().querySelector('[data-postage-stamp] img').getAttribute('loading')).toBe('eager');
   });
 
   it('keeps its art from screen readers, and the ribbon’s words too, as the h1 says it', () => {
-    render(<WondersCover headingId='h' seen={seen('lm-eiffel')} landmarkById={byId} />);
+    render(<ScrapbookCover headingId='h' seen={seen('lm-eiffel')} landmarkById={byId} />);
     for (const art of cover().querySelectorAll('.scrap-cover-spine, .scrap-collage, .scrap-cover-art, .scrap-cover-ribbon')) {
       expect(art.getAttribute('aria-hidden')).toBe('true');
     }
   });
 
   it('is a plain cover before anything is seen, or before the landmarks arrive', () => {
-    render(<WondersCover headingId='h' seen={[]} landmarkById={new Map()} />);
+    render(<ScrapbookCover headingId='h' seen={[]} landmarkById={new Map()} />);
     expect(cover().querySelector('[data-cover-model]')).toBeNull();
     expect(cover().querySelector('[data-postage-stamp]')).toBeNull();
     expect(cover().querySelector('.scrap-collage-script').textContent).toBe('Travel memories');

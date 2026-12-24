@@ -40,11 +40,11 @@ import PlanStamp from '@/components/plans/PlanStamp';
 import { AdFreeStamp, ExtraMapsStamp, GiftStamp } from '@/components/pricing/PricingStamps';
 import SiteStamp from '@/components/site/SiteStamp';
 import VsModeStamp from '@/components/vs/VsModeStamp';
-import WondersPostmark from '@/components/wonders/art/Postmark';
+import ScrapbookPostmark from '@/components/scrapbook/art/Postmark';
 // Styles: the stamps' inks and looks, which their pages load
 import '@/styles/prints.css';
 import '@/styles/countryGuide.css';
-import '@/styles/wonders.css';
+import '@/styles/scrapbook.css';
 
 // A postmark's ink, by the name each entry below gives it (styles/prints.css, the gold token, a
 // country guide's red)
@@ -368,7 +368,7 @@ function StampLabPage() {
               <MapPostmark>Visited</MapPostmark>
             </StampTile>
             <StampTile name='Wonders postmark' where='Wonders, a wonder’s page and the cover' poster>
-              <WondersPostmark place='France' day='12 Apr 2019' />
+              <ScrapbookPostmark place='France' day='12 Apr 2019' />
             </StampTile>
           </Section>
 

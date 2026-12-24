@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, configure, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { preloadMomentPage } from '@/hooks/useMomentPage';
 import MapExperience from '@/components/map/MapExperience';
 import { preloadCountryLists } from '@/utils/map/preloadCountryLists';
@@ -102,6 +102,15 @@ vi.mock('@/utils/map/preloadCountryLists', () => ({
 vi.mock('@/utils/sharing/sharingCache', () => ({ preloadSharing: vi.fn(() => Promise.resolve()) }));
 vi.mock('@/utils/shows/showsCache', () => ({ preloadPhotoShows: vi.fn(() => Promise.resolve()) }));
 vi.mock('@/hooks/useReferral', () => ({ preloadReferral: vi.fn(() => Promise.resolve()) }));
+// The rest of the loading screen's jobs, answered at once: unmocked they'd call the network, and how
+// long that takes to fail depends on the machine, so the loading screen lifted late (or not at all)
+vi.mock('@/hooks/usePhotoGroups', async (importOriginal) => ({ ...(await importOriginal()), preloadPhotoGroups: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/hooks/usePhotoTags', async (importOriginal) => ({ ...(await importOriginal()), preloadPhotoTags: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/utils/achievements/badgeStoryCache', async (importOriginal) => ({ ...(await importOriginal()), preloadBadgeStories: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/hooks/useBucketList', async (importOriginal) => ({ ...(await importOriginal()), preloadBucketList: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/utils/map/pinDetailCache', async (importOriginal) => ({ ...(await importOriginal()), preloadPinDetails: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/utils/flights/flightLogCache', async (importOriginal) => ({ ...(await importOriginal()), preloadFlightLog: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/utils/travelCopies/travelCopyCache', async (importOriginal) => ({ ...(await importOriginal()), preloadTravelCopies: vi.fn(() => Promise.resolve()) }));
 vi.mock('@/components/map/WorldMap', async () => {
   // It reads the page's One Shots context too, as a country's ticket does
   const { useOneShotsHere } = await vi.importActual('@/hooks/useOneShots');
@@ -202,9 +211,6 @@ const seenDialogs = () => {
   sessionStorage.setItem(QUICK_FILL_SHOWN_KEY, '1');
   sessionStorage.setItem(TIPS_SHOWN_KEY, '1');
 };
-
-// Lazy panels load on first use; a busy machine takes longer than waitFor's 1 s
-configure({ asyncUtilTimeout: 10000 });
 
 describe('MapExperience', () => {
   beforeEach(() => {

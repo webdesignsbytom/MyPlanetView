@@ -1,4 +1,4 @@
-// The map scrap on a Wonders page (components/wonders/art/MapScrap.jsx): a place's outline and
+// The map scrap on a scrapbook page (components/scrapbook/art/MapScrap.jsx): a place's outline and
 // a pin where its landmark stands, boxed for an SVG. Pure.
 // A small place's outline is its detailed one once fetched (17 Dec 2026, the user's report: Bali
 // was a jagged polygon drawn big; MapScrap passes useCountryOutline's, padded by SCRAP_PAD).

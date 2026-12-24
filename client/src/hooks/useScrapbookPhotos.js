@@ -7,18 +7,18 @@ import { ask, recall, remember } from '@/utils/data/panelCache';
 // Enough for a page's prints and the first stretch of its viewer; the viewer asks for more
 const PAGE = 30;
 
-const cacheKey = (mapId, landmarkId) => `wonderPhotos:${mapId}:${landmarkId}`;
+const cacheKey = (mapId, landmarkId) => `scrapbookPhotos:${mapId}:${landmarkId}`;
 const asList = (page) => ({ photos: page.photos || [], nextCursor: page.nextCursor || null });
 const empty = { photos: [], nextCursor: null, loading: false, error: null };
 
 /**
- * A wonder's photos on its map (the photos confirmed as that landmark, oldest first, with
+ * A sight's photos on its map (the photos confirmed as that landmark, oldest first, with
  * their screen-sized copies for the full-screen viewer; docs/API.md "Photos", `landmark`), for
- * its page on the Wonders page. Nothing is fetched while `enabled` is false (the page isn't
+ * its page on the scrapbook page. Nothing is fetched while `enabled` is false (the page isn't
  * near the screen yet); once fetched it's kept for the visit's panel cache, so sorting again
  * or coming back shows it at once. `loadMore()` adds the next page (the viewer, near the end).
  */
-export default function useWonderPhotos(mapId, landmarkId, { enabled = true } = {}) {
+export default function useScrapbookPhotos(mapId, landmarkId, { enabled = true } = {}) {
   const key = mapId && landmarkId ? cacheKey(mapId, landmarkId) : null;
   const [state, setState] = useState(() => {
     const kept = key ? recall(key) : null;

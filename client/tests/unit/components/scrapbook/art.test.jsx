@@ -1,4 +1,4 @@
-// The Wonders page's art (src/components/wonders/art/; 15 Dec 2026, the user's wish: "random art
+// The scrapbook page's art (src/components/scrapbook/art/; 15 Dec 2026, the user's wish: "random art
 // work, stuck in images"): pen doodles and stickers, washi tape, a postmark, a postage stamp, a
 // scrap of the map and the binder's rings. All of it decorative.
 import React from 'react';
@@ -6,17 +6,17 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { render, waitFor } from '@testing-library/react';
-import BinderRings from '@/components/wonders/art/BinderRings';
-import Doodle from '@/components/wonders/art/Doodle';
-import MapScrap from '@/components/wonders/art/MapScrap';
-import PostageStamp from '@/components/wonders/art/PostageStamp';
-import Postmark from '@/components/wonders/art/Postmark';
-import Tape from '@/components/wonders/art/Tape';
-import { DOODLES, DOODLE_NAMES } from '@/components/wonders/art/doodleArt';
+import BinderRings from '@/components/scrapbook/art/BinderRings';
+import Doodle from '@/components/scrapbook/art/Doodle';
+import MapScrap from '@/components/scrapbook/art/MapScrap';
+import PostageStamp from '@/components/scrapbook/art/PostageStamp';
+import Postmark from '@/components/scrapbook/art/Postmark';
+import Tape from '@/components/scrapbook/art/Tape';
+import { DOODLES, DOODLE_NAMES } from '@/components/scrapbook/art/doodleArt';
 import { posterUrl, postersFor } from '@/utils/map/posterData';
-import { scrapDrawing } from '@/utils/wonders/mapScrap';
+import { scrapDrawing } from '@/utils/scrapbook/mapScrap';
 
-const STYLES = readFileSync(path.resolve(import.meta.dirname, '../../../../src/styles/wonders.css'), 'utf8');
+const STYLES = readFileSync(path.resolve(import.meta.dirname, '../../../../src/styles/scrapbook.css'), 'utf8');
 
 describe('Doodle', () => {
   it('draws every doodle, hidden from screen readers, its pen lines the same width at any size', () => {
@@ -129,7 +129,7 @@ describe('MapScrap', () => {
   });
 
   // 17 Dec 2026, the user's report: Bali was a jagged polygon drawn big. Fetched only once the
-  // card nears the screen, so a long Wonders page doesn't fetch every place at once.
+  // card nears the screen, so a long scrapbook page doesn't fetch every place at once.
   it('draws a small place’s detailed outline once its card is near the screen, a big country’s usual one', async () => {
     const away = render(<MapScrap code='JM' near={false} />);
     await new Promise((resolve) => setTimeout(resolve, 50));

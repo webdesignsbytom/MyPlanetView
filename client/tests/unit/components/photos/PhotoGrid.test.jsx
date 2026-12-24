@@ -1,7 +1,7 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { install, observed, reach, uninstall } from '../wonders/observer';
+import { install, observed, reach, uninstall } from '../scrapbook/observer';
 import PhotoGrid from '@/components/photos/PhotoGrid';
 import PhotoThumb from '@/components/photos/PhotoThumb';
 import PhotoThumbFace from '@/components/photos/PhotoThumbFace';

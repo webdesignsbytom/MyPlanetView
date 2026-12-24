@@ -57,7 +57,7 @@ describe('StampLabPage (dev server only)', () => {
       expect(byName.get(name).querySelector('[data-stamp-worn]'), name).toBeNull();
     }
     // Worn by the page (not worn on the site): each its own filter, on the page, set on the drawing
-    const paged = ['Airport stamps', 'Site stamps'].map((name) => byName.get(name).querySelector('[data-stamp-worn]'));
+    const paged = ['Airport stamps', 'Site and notice stamps'].map((name) => byName.get(name).querySelector('[data-stamp-worn]'));
     const filters = paged.map((drawing) => drawing.dataset.stampWorn);
     expect(new Set(filters).size).toBe(filters.length);
     for (const [i, drawing] of paged.entries()) {

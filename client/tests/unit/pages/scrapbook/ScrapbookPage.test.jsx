@@ -1,17 +1,17 @@
-// The Wonders page (src/pages/wonders/WondersPage.jsx; 15 Dec 2026, the user's wishes: a page
+// The scrapbook page (src/pages/scrapbook/ScrapbookPage.jsx; 15 Dec 2026, the user's wishes: a page
 // outside the map of every landmark seen, a scrapbook page each on fine card under an album's
 // cover, sorted by date, name or country, and the rest in a grey grid at the bottom).
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import WondersPage from '@/pages/wonders/WondersPage';
+import ScrapbookPage from '@/pages/scrapbook/ScrapbookPage';
 import { getPassport, getPhotoPage } from '@/api/travelApi';
 import useDefaultMap from '@/hooks/useDefaultMap';
 import useLandmarks from '@/hooks/useLandmarks';
 import { clearPanelCache } from '@/utils/data/panelCache';
-import { MAP_WONDERS_PAGE_URL, WONDERS_PAGE_URL } from '@/utils/constants/routes';
+import { MAP_SCRAPBOOK_PAGE_URL, SCRAPBOOK_PAGE_URL } from '@/utils/constants/routes';
 import { headings, onlyMain, renderPage, signedIn } from '../renderPage';
-import { install, uninstall } from '../../components/wonders/observer';
+import { install, uninstall } from '../../components/scrapbook/observer';
 
 vi.mock('@/api/travelApi', () => ({ getPassport: vi.fn(), getPhotoPage: vi.fn() }));
 vi.mock('@/hooks/useDefaultMap', () => ({ default: vi.fn() }));
@@ -36,11 +36,11 @@ const PASSPORT = {
     { countryCode: 'DE', stamps: [stamp('lm-aachen', 'Aachen Cathedral', '2021-05-02')] },
   ],
 };
-const entries = () => [...document.querySelectorAll('[data-wonder-entry]')].map((e) => e.getAttribute('data-wonder-entry'));
-const tiles = () => [...document.querySelectorAll('[data-wonder-tile]')].map((t) => t.getAttribute('data-wonder-tile'));
+const entries = () => [...document.querySelectorAll('[data-sight-entry]')].map((e) => e.getAttribute('data-sight-entry'));
+const tiles = () => [...document.querySelectorAll('[data-sight-tile]')].map((t) => t.getAttribute('data-sight-tile'));
 
-const openMap = () => renderPage(<WondersPage />, { path: MAP_WONDERS_PAGE_URL, at: '/maps/map-1/wonders', auth: signedIn() });
-const openOwn = () => renderPage(<WondersPage />, { path: WONDERS_PAGE_URL, at: '/wonders', auth: signedIn() });
+const openMap = () => renderPage(<ScrapbookPage />, { path: MAP_SCRAPBOOK_PAGE_URL, at: '/maps/map-1/scrapbook', auth: signedIn() });
+const openOwn = () => renderPage(<ScrapbookPage />, { path: SCRAPBOOK_PAGE_URL, at: '/scrapbook', auth: signedIn() });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -53,38 +53,38 @@ beforeEach(() => {
 });
 afterEach(uninstall);
 
-describe('WondersPage', () => {
+describe('ScrapbookPage', () => {
   it('has one main labelled by its one h1, busy while the passport opens', () => {
     getPassport.mockReturnValue(new Promise(() => {}));
     openMap();
     const { count, main } = onlyMain();
     expect(count).toBe(1);
-    expect(headings()).toEqual(['Wonders']);
+    expect(headings()).toEqual(['Scrapbook']);
     expect(main.getAttribute('aria-busy')).toBe('true');
-    expect(screen.getByText('Opening the wonders…')).toBeTruthy();
+    expect(screen.getByText('Opening the scrapbook…')).toBeTruthy();
   });
 
-  it('opens the map’s wonders from its passport, a binder page each in the order first seen, with the count', async () => {
+  it('opens the map’s sights from its passport, a binder page each in the order first seen, with the count', async () => {
     openMap();
     await waitFor(() => expect(entries()).toEqual(['lm-colosseum', 'lm-eiffel', 'lm-aachen']));
     expect(getPassport).toHaveBeenCalledWith({ mapId: 'map-1' });
-    expect(document.querySelector('[data-wonders-count]').textContent).toBe('3 of 4 seen');
+    expect(document.querySelector('[data-scrapbook-count]').textContent).toBe('3 of 4 seen');
     expect(screen.getByText(/Every landmark seen on Charlie & Alex’s travels/)).toBeTruthy();
-    expect(document.querySelector('[data-wonders-passport-link]').getAttribute('href')).toBe('/maps/map-1/passport');
+    expect(document.querySelector('[data-scrapbook-passport-link]').getAttribute('href')).toBe('/maps/map-1/passport');
     expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/maps/map-1');
     // Never the same card twice in a row
-    const papers = [...document.querySelectorAll('[data-wonder-entry]')].map((e) => e.getAttribute('data-wonder-paper'));
+    const papers = [...document.querySelectorAll('[data-sight-entry]')].map((e) => e.getAttribute('data-sight-paper'));
     for (const paper of papers) expect(['kraft', 'chalk', 'corners', 'postcard']).toContain(paper);
     for (let i = 1; i < papers.length; i += 1) expect(papers[i]).not.toBe(papers[i - 1]);
   });
 
-  it('opens under an album’s cover holding the h1, the count and the links, with the first wonders’ models stuck on it', async () => {
+  it('opens under an album’s cover holding the h1, the count and the links, with the first sights’ models stuck on it', async () => {
     openMap();
     await waitFor(() => expect(entries()).toHaveLength(3));
-    const cover = document.querySelector('[data-wonders-cover]');
-    expect(cover.querySelector('h1').textContent).toBe('Wonders');
-    expect(cover.contains(document.querySelector('[data-wonders-count]'))).toBe(true);
-    expect(cover.contains(document.querySelector('[data-wonders-passport-link]'))).toBe(true);
+    const cover = document.querySelector('[data-scrapbook-cover]');
+    expect(cover.querySelector('h1').textContent).toBe('Scrapbook');
+    expect(cover.contains(document.querySelector('[data-scrapbook-count]'))).toBe(true);
+    expect(cover.contains(document.querySelector('[data-scrapbook-passport-link]'))).toBe(true);
     expect(cover.querySelectorAll('[data-cover-model]').length).toBeGreaterThan(0);
     expect(cover.querySelector('[data-postage-stamp]')).toBeTruthy();
   });
@@ -104,13 +104,13 @@ describe('WondersPage', () => {
     openMap();
     await waitFor(() => expect(tiles()).toEqual(['lm-alhambra']));
     expect(screen.getByText('Still to see (1)')).toBeTruthy();
-    expect(screen.getByText('Wonders you’ve seen')).toBeTruthy();
+    expect(screen.getByText('Your pages')).toBeTruthy();
   });
 
   it('says how to start when nothing has been seen yet', async () => {
     getPassport.mockResolvedValue({ passport: { ...PASSPORT, pages: [] } });
     openMap();
-    await waitFor(() => expect(document.querySelector('[data-wonders-empty]')).toBeTruthy());
+    await waitFor(() => expect(document.querySelector('[data-scrapbook-empty]')).toBeTruthy());
     expect(entries()).toEqual([]);
     expect(tiles()).toHaveLength(4);
     // Nothing to sort
@@ -121,7 +121,7 @@ describe('WondersPage', () => {
     getPassport.mockRejectedValue(Object.assign(new Error('Not found'), { response: { status: 404 } }));
     openMap();
     expect(await screen.findByText('This map doesn’t exist, or it hasn’t been shared with you.')).toBeTruthy();
-    expect(document.querySelector('[data-wonders-passport-link]')).toBeNull();
+    expect(document.querySelector('[data-scrapbook-passport-link]')).toBeNull();
   });
 
   it('waits for the landmarks with a spinner for the grid, the pages already showing', async () => {
@@ -129,17 +129,17 @@ describe('WondersPage', () => {
     openMap();
     await waitFor(() => expect(entries()).toHaveLength(3));
     expect(screen.getByText('Loading the landmarks…')).toBeTruthy();
-    expect(document.querySelector('[data-wonders-count]').textContent).toBe('3 seen');
+    expect(document.querySelector('[data-scrapbook-count]').textContent).toBe('3 seen');
   });
 
   // 16 Dec 2026, the user's wish: one map site wide
-  it('remembers the map whose wonders are open as the last map', async () => {
+  it('remembers the map whose sights are open as the last map', async () => {
     localStorage.clear();
     openMap();
     await waitFor(() => expect(JSON.parse(localStorage.getItem('mpv:lastMap'))).toEqual({ userId: 'user-1', mapId: 'map-1' }));
   });
 
-  describe('your own map’s, at /wonders', () => {
+  describe('your own map’s, at /scrapbook', () => {
     it('opens your map, found as /map finds it, back to /map', async () => {
       useDefaultMap.mockReturnValue({ mapId: 'map-1', noMap: false, error: null });
       openOwn();

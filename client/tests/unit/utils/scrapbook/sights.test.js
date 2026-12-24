@@ -1,22 +1,22 @@
-// The Wonders page's rules (src/utils/wonders/wonders.js; 15 Dec 2026, the user's wish: a page of
-// the wonders seen, a scrapbook card each, and the rest in a grey grid).
+// The scrapbook page's rules (src/utils/scrapbook/sights.js; 15 Dec 2026, the user's wish: a page of
+// the sights seen, a scrapbook card each, and the rest in a grey grid).
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import {
-  DEFAULT_WONDER_SORT,
-  WONDER_SORTS,
-  isWonderSort,
+  DEFAULT_SCRAPBOOK_SORT,
+  SCRAPBOOK_SORTS,
+  isScrapbookSort,
   momentNoteWords,
   printTilt,
   seenCountWords,
   seenWhen,
-  seenWonders,
+  seenSights,
   sheetSpot,
   sortSeen,
   stillToSee,
-  wonderSheet,
-} from '@/utils/wonders/wonders';
-import { WONDER_SPOTS, WONDER_TILE } from '@/utils/wonders/wonderSheets';
+  scrapbookSheet,
+} from '@/utils/scrapbook/sights';
+import { SCRAPBOOK_SPOTS, SCRAPBOOK_TILE } from '@/utils/scrapbook/scrapbookSheets';
 
 const stamp = (landmarkId, name, stampedOn, extra = {}) => ({ landmarkId, name, isUnesco: false, stampedOn, photoCount: 1, ticked: false, photo: null, moments: [], ...extra });
 
@@ -28,9 +28,9 @@ const PASSPORT = {
   ],
 };
 
-describe('the wonders seen', () => {
+describe('the sights seen', () => {
   it('are every stamp in the passport, with its page’s place and its place in the passport’s order', () => {
-    const seen = seenWonders(PASSPORT);
+    const seen = seenSights(PASSPORT);
     expect(seen.map((w) => [w.landmarkId, w.countryCode, w.order])).toEqual([
       ['eiffel', 'FR', 0],
       ['mont', 'FR', 1],
@@ -41,35 +41,35 @@ describe('the wonders seen', () => {
 
   it('list a landmark once, and nothing without a passport', () => {
     const twice = { pages: [...PASSPORT.pages, { countryCode: 'XE', stamps: [stamp('eiffel', 'Eiffel Tower', '2019-04-12')] }] };
-    expect(seenWonders(twice)).toHaveLength(4);
-    expect(seenWonders(null)).toEqual([]);
-    expect(seenWonders({ pages: [{ countryCode: 'FR' }] })).toEqual([]);
+    expect(seenSights(twice)).toHaveLength(4);
+    expect(seenSights(null)).toEqual([]);
+    expect(seenSights({ pages: [{ countryCode: 'FR' }] })).toEqual([]);
   });
 
   it('go in the order first seen, oldest first, a day’s in the passport’s order, the undated last', () => {
-    expect(sortSeen(seenWonders(PASSPORT), 'date').map((w) => w.landmarkId)).toEqual(['colosseum', 'eiffel', 'aachen', 'mont']);
-    expect(DEFAULT_WONDER_SORT).toBe('date');
-    expect(sortSeen(seenWonders(PASSPORT)).map((w) => w.landmarkId)).toEqual(['colosseum', 'eiffel', 'aachen', 'mont']);
+    expect(sortSeen(seenSights(PASSPORT), 'date').map((w) => w.landmarkId)).toEqual(['colosseum', 'eiffel', 'aachen', 'mont']);
+    expect(DEFAULT_SCRAPBOOK_SORT).toBe('date');
+    expect(sortSeen(seenSights(PASSPORT)).map((w) => w.landmarkId)).toEqual(['colosseum', 'eiffel', 'aachen', 'mont']);
   });
 
   it('go A to Z by name, or by their place’s name then by date', () => {
-    expect(sortSeen(seenWonders(PASSPORT), 'name').map((w) => w.name)).toEqual(['Aachen Cathedral', 'Colosseum', 'Eiffel Tower', 'Mont-Saint-Michel']);
+    expect(sortSeen(seenSights(PASSPORT), 'name').map((w) => w.name)).toEqual(['Aachen Cathedral', 'Colosseum', 'Eiffel Tower', 'Mont-Saint-Michel']);
     // France, Germany, Italy
-    expect(sortSeen(seenWonders(PASSPORT), 'country').map((w) => w.landmarkId)).toEqual(['eiffel', 'mont', 'aachen', 'colosseum']);
+    expect(sortSeen(seenSights(PASSPORT), 'country').map((w) => w.landmarkId)).toEqual(['eiffel', 'mont', 'aachen', 'colosseum']);
   });
 
   it('leave the list they’re given as it was', () => {
-    const seen = seenWonders(PASSPORT);
+    const seen = seenSights(PASSPORT);
     const before = seen.map((w) => w.landmarkId);
     sortSeen(seen, 'name');
     expect(seen.map((w) => w.landmarkId)).toEqual(before);
   });
 
   it('offer three ways to sort, the date first', () => {
-    expect(WONDER_SORTS.map((s) => s.value)).toEqual(['date', 'name', 'country']);
-    expect(WONDER_SORTS[0].label).toBe('Date seen');
-    expect(isWonderSort('name')).toBe(true);
-    expect(isWonderSort('size')).toBe(false);
+    expect(SCRAPBOOK_SORTS.map((s) => s.value)).toEqual(['date', 'name', 'country']);
+    expect(SCRAPBOOK_SORTS[0].label).toBe('Date seen');
+    expect(isScrapbookSort('name')).toBe(true);
+    expect(isScrapbookSort('size')).toBe(false);
   });
 });
 
@@ -105,7 +105,7 @@ describe('the words and looks', () => {
     expect(seenCountWords(25, 1366)).toBe('25 of 1,366 seen');
   });
 
-  it('say when a wonder was first seen (its first photo), or ticked “been here”', () => {
+  it('say when a sight was first seen (its first photo), or ticked “been here”', () => {
     expect(seenWhen(stamp('eiffel', 'Eiffel Tower', '2019-04-12'))).toEqual({ label: 'First seen', day: '12 Apr 2019' });
     expect(seenWhen(stamp('mont', 'Mont-Saint-Michel', '2026-12-03T10:00:00.000Z', { photoCount: 0, ticked: true }))).toEqual({ label: 'Been here', day: '3 Dec 2026' });
     expect(seenWhen(stamp('x', 'X', null))).toBeNull();
@@ -120,14 +120,14 @@ describe('the words and looks', () => {
 
 describe('a landmark’s grey tile', () => {
   it('is its spot on a sheet, in the sheet’s pixels', () => {
-    const [wikidataId, [modelId, sheet, column, row]] = Object.entries(WONDER_SPOTS)[1];
-    expect(sheetSpot(wikidataId)).toEqual({ modelId, sheet, x: column * WONDER_TILE.width, y: row * WONDER_TILE.height, width: WONDER_TILE.width, height: WONDER_TILE.height });
-    expect(wonderSheet(sheet).width).toBeGreaterThan(0);
+    const [wikidataId, [modelId, sheet, column, row]] = Object.entries(SCRAPBOOK_SPOTS)[1];
+    expect(sheetSpot(wikidataId)).toEqual({ modelId, sheet, x: column * SCRAPBOOK_TILE.width, y: row * SCRAPBOOK_TILE.height, width: SCRAPBOOK_TILE.width, height: SCRAPBOOK_TILE.height });
+    expect(scrapbookSheet(sheet).width).toBeGreaterThan(0);
   });
 
   it('is none for a landmark with no model yet', () => {
     expect(sheetSpot('Q0')).toBeNull();
     expect(sheetSpot(null)).toBeNull();
-    expect(wonderSheet(99)).toBeNull();
+    expect(scrapbookSheet(99)).toBeNull();
   });
 });

@@ -87,9 +87,9 @@ export const BUCKET_LIST_PAGE_URL = '/bucket-list';
 export const mapBucketListPath = (mapId) => `${mapPath(mapId)}/bucket-list`;
 // The wonders seen on a map (15 Dec 2026, the user's wish: a page outside the map, a link on the
 // passport page): a map's, and your own map's (found as /map finds it)
-export const MAP_WONDERS_PAGE_URL = '/maps/:mapId/wonders';
-export const WONDERS_PAGE_URL = '/wonders';
-export const mapWondersPath = (mapId) => `${mapPath(mapId)}/wonders`;
+export const MAP_SCRAPBOOK_PAGE_URL = '/maps/:mapId/scrapbook';
+export const SCRAPBOOK_PAGE_URL = '/scrapbook';
+export const mapScrapbookPath = (mapId) => `${mapPath(mapId)}/scrapbook`;
 // Every trip on a map, a page of its own (21 Dec 2026, the user's wish: the trip page's "All trips"
 // opens it, and the map's trips panel has a button to it): a map's, and your own map's (found as
 // /map finds it; the footer's "Trips", the same day)
@@ -219,7 +219,7 @@ export const CLIENT_ONLY_ROUTE_PREFIXES = [
   MAP_BY_ID_PAGE_URL.split('/:')[0],
   PASSPORT_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
-  WONDERS_PAGE_URL,
+  SCRAPBOOK_PAGE_URL,
   TRIP_PAGE_URL.split('/:')[0],
   WELCOME_PAGE_URL,
   SHARED_PAGE_URL.split('/:')[0],
@@ -298,7 +298,7 @@ export const ANALYTICS_REDACTED_ROUTES = [
   SHOP_ORDER_PAGE_URL,
   MAP_PASSPORT_PAGE_URL,
   MAP_BUCKET_LIST_PAGE_URL,
-  MAP_WONDERS_PAGE_URL,
+  MAP_SCRAPBOOK_PAGE_URL,
   MAP_TRIPS_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
   SHARED_PAGE_URL,

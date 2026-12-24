@@ -4,7 +4,7 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import useLoadNearEnd, { scrollParentOf } from '@/hooks/useLoadNearEnd';
-import { install, observed, reach, uninstall } from '../components/wonders/observer';
+import { install, observed, reach, uninstall } from '../components/scrapbook/observer';
 
 function Probe({ enabled, onLoad, margin }) {
   const ref = useLoadNearEnd({ enabled, onLoad, ...(margin ? { margin } : {}) });

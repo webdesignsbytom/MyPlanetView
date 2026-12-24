@@ -1,5 +1,5 @@
 /* Caveat (handwriting) and Special Elite (typing), self-hosted (assets/fonts/, their licences beside them).
-   The Wonders page's scrapbook uses them, and so do the postcards' pens (utils/postcards/drawPostcard.js,
+   The scrapbook page's scrapbook uses them, and so do the postcards' pens (utils/postcards/drawPostcard.js,
    22 Dec 2026), so they are declared here once; each loads only when something draws in it. */
 
 @font-face {

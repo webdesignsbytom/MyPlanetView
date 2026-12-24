@@ -3,14 +3,14 @@ import React, { useMemo } from 'react';
 import useCountryOutline from '@/hooks/useCountryOutline';
 // Utils
 import { pastelFill, pastelNumberFor } from '@/utils/map/visitStatus';
-import { SCRAP_PAD, scrapDrawing } from '@/utils/wonders/mapScrap';
+import { SCRAP_PAD, scrapDrawing } from '@/utils/scrapbook/mapScrap';
 
 /**
  * A scrap torn from a map, stuck on the page: the place's outline in its pastel (the world map's
  * own colour for it) on the sea, and a pin where the landmark stands. Null for a place with no
  * outline (a micro-state's dot, a pole). A small place's outline is its detailed one (17 Dec
  * 2026, the user's report: Bali was a jagged polygon), fetched once the card is `near` the
- * screen (WonderEntry's useNearScreen), the usual one till then. Decorative: the page says where
+ * screen (ScrapbookEntry's useNearScreen), the usual one till then. Decorative: the page says where
  * in words.
  */
 function MapScrap({ code, latitude, longitude, near = true, className = '', style }) {

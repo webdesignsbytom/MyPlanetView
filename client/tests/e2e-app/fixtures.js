@@ -372,7 +372,7 @@ export async function openTrips(page) {
 /**
  * A trip's page opened from its address, waiting for its title. On the dev server its code is
  * about 590 files, which took past 10 seconds on a busy machine (15 Dec 2026), so the first
- * wait is 30, as the Wonders page's tests'.
+ * wait is 30, as the scrapbook page's tests'.
  */
 export async function openTrip(page, id) {
   await page.goto(`/trips/${id}`);

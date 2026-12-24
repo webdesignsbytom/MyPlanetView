@@ -1,8 +1,8 @@
-// The map scrap on a Wonders page (src/utils/wonders/mapScrap.js): the place's outline and the
+// The map scrap on a scrapbook page (src/utils/scrapbook/mapScrap.js): the place's outline and the
 // landmark's pin, in a square box with room for the pin's head.
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { PIN_ROOM, SCRAP_PAD, scrapDrawing } from '@/utils/wonders/mapScrap';
+import { PIN_ROOM, SCRAP_PAD, scrapDrawing } from '@/utils/scrapbook/mapScrap';
 import { countryOutline } from '@/utils/map/countryOutline';
 import BALI_DETAIL from '@/utils/map/detailShapes/XB.js';
 import { projectToMap } from '@/utils/map/projection';

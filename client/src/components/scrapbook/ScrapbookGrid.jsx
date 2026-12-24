@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 // Utils
-import { sheetSpot, wonderSheet } from '@/utils/wonders/wonders';
+import { sheetSpot, scrapbookSheet } from '@/utils/scrapbook/sights';
 
 // The tiles are drawn at this share of their size on the sheets (120 × 96 there, 90 × 72 here)
 const SCALE = 0.75;
@@ -10,16 +10,16 @@ const AHEAD = '400px 0px';
 const allSheets = (landmarks) => new Set(landmarks.map((landmark) => sheetSpot(landmark.wikidataId)?.sheet).filter((sheet) => sheet !== undefined));
 
 /**
- * The landmarks still to see, under the wonders seen (15 Dec 2026, the user's wish: "the greyed
+ * The landmarks still to see, under the sights seen (15 Dec 2026, the user's wish: "the greyed
  * out ones in a grid like this", a collector's poster of every character, small and named): a
- * grey tile each, its little model cut from one of a few shared sheets (utils/wonders/
- * wonderSheets.js, made by images/src/tools/wonder-sheets.mjs), so the grid fetches a handful of
+ * grey tile each, its little model cut from one of a few shared sheets (utils/scrapbook/
+ * scrapbookSheets.js, made by images/src/tools/scrapbook-sheets.mjs), so the grid fetches a handful of
  * files, never one per landmark. A sheet is fetched only once one of its tiles nears the screen
  * (one IntersectionObserver for every tile), so someone who never scrolls down fetches none. A
  * landmark with no model yet is an empty slot. Not interactive: each tile is its name, the
  * picture decorative.
  */
-function WonderGrid({ landmarks }) {
+function ScrapbookGrid({ landmarks }) {
   // The sheets wanted so far (by index); every one at once where the browser can't tell
   const [wanted, setWanted] = useState(() => (typeof IntersectionObserver === 'undefined' ? allSheets(landmarks) : new Set()));
   const observerRef = useRef(null);
@@ -60,23 +60,23 @@ function WonderGrid({ landmarks }) {
   }, []);
 
   return (
-    <ul className='grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-x-2 gap-y-4' data-wonder-grid=''>
+    <ul className='grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-x-2 gap-y-4' data-sight-grid=''>
       {landmarks.map((landmark) => {
         const spot = sheetSpot(landmark.wikidataId);
-        const sheet = spot ? wonderSheet(spot.sheet) : null;
+        const sheet = spot ? scrapbookSheet(spot.sheet) : null;
         const ready = Boolean(sheet) && wanted.has(spot.sheet);
         return (
           <li
             key={landmark.id}
             ref={sheet ? watch : undefined}
             className='grid justify-items-center content-start gap-1 text-center'
-            data-wonder-tile={landmark.id}
+            data-sight-tile={landmark.id}
             data-sheet={sheet ? spot.sheet : undefined}
             data-ready={ready ? 'true' : undefined}
           >
             <span
               aria-hidden='true'
-              className='wonder-tile-picture'
+              className='scrap-tile-picture'
               data-ready={ready ? '' : undefined}
               style={
                 sheet
@@ -89,7 +89,7 @@ function WonderGrid({ landmarks }) {
                   : undefined
               }
             >
-              {sheet ? null : <span className='wonder-tile-empty'>?</span>}
+              {sheet ? null : <span className='scrap-tile-empty'>?</span>}
             </span>
             <span className='line-clamp-2 text-2xs leading-snug opacity-80 [overflow-wrap:anywhere]'>{landmark.name}</span>
           </li>
@@ -99,4 +99,4 @@ function WonderGrid({ landmarks }) {
   );
 }
 
-export default WonderGrid;
+export default ScrapbookGrid;

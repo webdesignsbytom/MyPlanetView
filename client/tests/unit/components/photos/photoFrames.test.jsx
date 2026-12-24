@@ -108,7 +108,7 @@ describe('the photo frames off the map page', () => {
     expectWhiteFrame(container.querySelector('[data-guide-photo-frame]'));
   });
 
-  it('a landmark’s print (the daily landmark’s, the Wonders page’s), never the atlas look’s cream', () => {
+  it('a landmark’s print (the daily landmark’s, the scrapbook page’s), never the atlas look’s cream', () => {
     const { container } = render(<LandmarkPhotoPrint slug='eiffel-tower' photoUrl='/eiffel.jpg' pop={false} />);
     const print = container.querySelector('[data-landmark-photo-print]').className;
     expect(print).toContain('bg-photo-white');

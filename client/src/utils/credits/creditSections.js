@@ -56,7 +56,7 @@ export const CREDIT_SECTIONS = Object.freeze([
     id: 'landmarks',
     title: 'Landmarks',
     where:
-      'On the map’s landmark cards, in the country guides, on the Wonders page and in the daily landmark. Some are also on postcard fronts, cropped.',
+      'On the map’s landmark cards, in the country guides, on the scrapbook page and in the daily landmark. Some are also on postcard fronts, cropped.',
   },
   { id: 'festivals', title: 'Festivals', where: 'In the country guides’ “When to go”.' },
   { id: 'one-shots', title: ONE_SHOTS_NAME, where: `In ${ONE_SHOTS_NAME} on the map, until a photo of your own takes its place.` },

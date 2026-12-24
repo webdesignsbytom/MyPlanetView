@@ -67,7 +67,7 @@ describe('CLIENT_ONLY_ROUTE_PREFIXES', () => {
         '/admin', '/account', '/login', '/sign-up', '/forgot-password', '/verify-email-address', '/reset-password',
         '/down-for-maintenance', '/map', '/maps', '/passport', '/trips', '/welcome', '/shared', '/invite', '/challenges', '/gifts',
         '/gift', '/import', '/scan', '/unsubscribe', '/compare', '/embed', '/guess', '/show', '/postcard', '/travel-showdown',
-        '/bucket-list', '/wonders', '/shop', '/credits',
+        '/bucket-list', '/scrapbook', '/shop', '/credits',
       ].sort(),
     );
   });

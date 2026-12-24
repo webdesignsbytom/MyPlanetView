@@ -1,10 +1,10 @@
-// The Wonders page's drawings (15 Dec 2026, the user's wish: "some random art work", as in the
+// The scrapbook page's drawings (15 Dec 2026, the user's wish: "some random art work", as in the
 // photos of real scrapbooks they sent): pen doodles drawn on the card in its ink (a butterfly, a
 // paper plane looping on a dotted trail, a hot air balloon, a compass, sprigs and leaves,
 // sparkles) and stuck-on stickers in colour (a rose, a paper flower, a gold star, hearts, a
 // paper clip). Each is a viewBox and its parts: `lines` stroked in the ink, `dashed` stroked in
 // dots, `dots` small filled circles, `rings` stroked circles, and `shapes` filled and stroked in
-// a tone (styles/wonders.css .art-<tone>). Drawn by Doodle.jsx; never a colour here.
+// a tone (styles/scrapbook.css .art-<tone>). Drawn by Doodle.jsx; never a colour here.
 
 // A leaf from (x, y), `len` long at `angle` degrees, `width` across at its widest
 function leaf(x, y, angle, len, width = len * 0.42) {

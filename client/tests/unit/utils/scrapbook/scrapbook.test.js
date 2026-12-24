@@ -1,42 +1,42 @@
-// The Wonders page's scrapbook (src/utils/wonders/scrapbook.js; 15 Dec 2026, the user's wishes:
+// The scrapbook page's scrapbook (src/utils/scrapbook/scrapbook.js; 15 Dec 2026, the user's wishes:
 // "fine quality card pages", "random art work, stuck in images"): each page's card and what's
 // drawn and stuck on it, picked from its landmark's id.
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { TAPE_PATTERNS, TAPE_TONES, WONDER_PAPERS, artTilt, scrapArt, wonderPapers } from '@/utils/wonders/scrapbook';
-import { DOODLE_NAMES } from '@/components/wonders/art/doodleArt';
+import { TAPE_PATTERNS, TAPE_TONES, SCRAPBOOK_PAPERS, artTilt, scrapArt, scrapbookPapers } from '@/utils/scrapbook/scrapbook';
+import { DOODLE_NAMES } from '@/components/scrapbook/art/doodleArt';
 
 const many = Array.from({ length: 80 }, (_, i) => ({ landmarkId: `landmark-${i}` }));
 
-describe('a wonder’s card', () => {
+describe('a sight’s card', () => {
   it('is one of the four, never the same as the page above, and the same every visit', () => {
-    const papers = wonderPapers(many);
+    const papers = scrapbookPapers(many);
     expect(papers).toHaveLength(80);
     for (const { paper, flip } of papers) {
-      expect(WONDER_PAPERS).toContain(paper);
+      expect(SCRAPBOOK_PAPERS).toContain(paper);
       expect(typeof flip).toBe('boolean');
     }
     for (let i = 1; i < papers.length; i += 1) expect(papers[i].paper).not.toBe(papers[i - 1].paper);
-    expect(wonderPapers(many)).toEqual(papers);
+    expect(scrapbookPapers(many)).toEqual(papers);
   });
 
   it('comes in every card, each both ways round', () => {
-    const papers = wonderPapers(many);
-    expect(new Set(papers.map((p) => p.paper))).toEqual(new Set(WONDER_PAPERS));
+    const papers = scrapbookPapers(many);
+    expect(new Set(papers.map((p) => p.paper))).toEqual(new Set(SCRAPBOOK_PAPERS));
     expect(new Set(papers.map((p) => `${p.paper}-${p.flip}`)).size).toBe(8);
   });
 
   it('stays the same for a landmark wherever the page above lets it', () => {
     // The first page has nothing above it, so its card is its own
-    const alone = wonderPapers([{ landmarkId: 'eiffel' }])[0];
-    expect(wonderPapers([{ landmarkId: 'eiffel' }, { landmarkId: 'colosseum' }])[0]).toEqual(alone);
-    expect(wonderPapers([])).toEqual([]);
+    const alone = scrapbookPapers([{ landmarkId: 'eiffel' }])[0];
+    expect(scrapbookPapers([{ landmarkId: 'eiffel' }, { landmarkId: 'colosseum' }])[0]).toEqual(alone);
+    expect(scrapbookPapers([])).toEqual([]);
   });
 });
 
 describe('what’s drawn and stuck on a card', () => {
   it('is doodles the pen can draw, washi tape and stickers, the same every visit', () => {
-    for (const paper of WONDER_PAPERS) {
+    for (const paper of SCRAPBOOK_PAPERS) {
       for (const { landmarkId } of many.slice(0, 20)) {
         const art = scrapArt(landmarkId, paper);
         expect(DOODLE_NAMES).toContain(art.corner);

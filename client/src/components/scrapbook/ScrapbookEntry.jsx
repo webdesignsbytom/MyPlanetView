@@ -11,24 +11,24 @@ import MapScrap from './art/MapScrap';
 import PostageStamp from './art/PostageStamp';
 import Postmark from './art/Postmark';
 import Tape from './art/Tape';
-import WonderPrints from './WonderPrints';
+import ScrapbookPrints from './ScrapbookPrints';
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { modelForLandmark } from '@/utils/map/celebrationModels';
 import { articleUrl, modelFactRows, wikipediaUrlFor } from '@/utils/map/landmarkModelInfo';
 import { stampDate } from '@/utils/passport/passportBook';
-import { artTilt, scrapArt } from '@/utils/wonders/scrapbook';
-import { momentNoteWords, seenWhen } from '@/utils/wonders/wonders';
+import { artTilt, scrapArt } from '@/utils/scrapbook/scrapbook';
+import { momentNoteWords, seenWhen } from '@/utils/scrapbook/sights';
 import NewTabHint from '@/components/common/NewTabHint';
 
 const tilt = (id, key, most) => ({ '--turn': `${artTilt(id, key, most).toFixed(2)}deg` });
 
 /**
- * One wonder seen, as a scrapbook page on fine card in a ring binder (15 Dec 2026, the user's
+ * One sight seen, as a scrapbook page on fine card in a ring binder (15 Dec 2026, the user's
  * wishes: "The model as the main image. Some information about it. Then your photos", then
  * "fine quality card pages ... more personal and designed a bit more fun. with some random art
  * work, stuck in images, well laid out infomation areas", with six photos of real scrapbooks).
- * `paper` is the card (utils/wonders/scrapbook.js WONDER_PAPERS): kraft, with the model as a
+ * `paper` is the card (utils/scrapbook/scrapbook.js SCRAPBOOK_PAPERS): kraft, with the model as a
  * die-cut sticker, a ticket for when and where, a note card clipped on and polaroids taped
  * under; black card written on in white pen; ivory with the model mounted on patterned papers
  * in photo corners, a luggage tag and the photos in corners; or a vintage postcard collage with
@@ -36,33 +36,33 @@ const tilt = (id, key, most) => ({ '--turn': `${artTilt(id, key, most).toFixed(2
  * the layout. Every card
  * has the same parts in the same order for screen readers: the name, when and where, the model
  * (its Commons photo, credited, while it has none), what its model's card says (Wikipedia's
- * words and its facts), the moments there, the map's photos of it (WonderPrints, fetched as the
+ * words and its facts), the moments there, the map's photos of it (ScrapbookPrints, fetched as the
  * page nears the screen) and its passport stamp; the doodles, stickers, tape, the map scrap and
- * the postage stamp are drawn round them, the same each visit (scrapArt). `wonder` is the
- * passport's stamp with its page's place (utils/wonders/wonders.js seenWonders); `landmark` the
+ * the postage stamp are drawn round them, the same each visit (scrapArt). `sight` is the
+ * passport's stamp with its page's place (utils/scrapbook/sights.js seenSights); `landmark` the
  * landmarks reply's row, once loaded.
  */
-function WonderEntry({ wonder, landmark, paper = 'kraft', flip = false, mapId }) {
+function ScrapbookEntry({ sight, landmark, paper = 'kraft', flip = false, mapId }) {
   const titleId = useId();
   const [ref, near] = useNearScreen();
-  const id = wonder.landmarkId;
+  const id = sight.landmarkId;
   const art = scrapArt(id, paper);
   const model = modelForLandmark(landmark);
   const factsData = useModelFacts();
   const facts = model ? factsData?.MODEL_FACTS?.[model.id] || null : null;
   const textLicence = factsData?.TEXT_LICENCE;
-  const place = countryName(wonder.countryCode);
+  const place = countryName(sight.countryCode);
   const rows = modelFactRows({
     model,
     facts,
     countryName: place,
-    landmark: landmark || { name: wonder.name, isUnesco: wonder.isUnesco },
+    landmark: landmark || { name: sight.name, isUnesco: sight.isUnesco },
   });
   const where = rows.find(([label]) => label === 'Where')?.[1] || place;
   const factRows = rows.filter(([label]) => label !== 'Where');
   const readMore = facts ? articleUrl(facts.article) : wikipediaUrlFor(landmark?.wikidataId);
-  const when = seenWhen(wonder);
-  const moments = wonder.moments || [];
+  const when = seenWhen(sight);
+  const moments = sight.moments || [];
   const latitude = landmark?.latitude ?? model?.latitude;
   const longitude = landmark?.longitude ?? model?.longitude;
   const postcard = paper === 'postcard';
@@ -70,7 +70,7 @@ function WonderEntry({ wonder, landmark, paper = 'kraft', flip = false, mapId })
 
   // When and where it was seen
   const seenList = (
-    <dl className='scrap-seen-list' data-wonder-seen=''>
+    <dl className='scrap-seen-list' data-sight-seen=''>
       <div>
         <dt>Where</dt>
         <dd>{where}</dd>
@@ -81,16 +81,16 @@ function WonderEntry({ wonder, landmark, paper = 'kraft', flip = false, mapId })
           <dd>{when.day}</dd>
         </div>
       ) : null}
-      {wonder.photoCount ? (
+      {sight.photoCount ? (
         <div>
           <dt>Photos</dt>
-          <dd>{wonder.photoCount}</dd>
+          <dd>{sight.photoCount}</dd>
         </div>
       ) : null}
     </dl>
   );
-  const postage = <PostageStamp code={wonder.countryCode} place={place} className='scrap-keep-postage' style={tilt(id, 'postage', 6)} />;
-  const postmark = <Postmark place={place} day={stampDate(wonder.stampedOn)} className='scrap-keep-postmark' />;
+  const postage = <PostageStamp code={sight.countryCode} place={place} className='scrap-keep-postage' style={tilt(id, 'postage', 6)} />;
+  const postmark = <Postmark place={place} day={stampDate(sight.stampedOn)} className='scrap-keep-postmark' />;
 
   return (
     <article
@@ -99,16 +99,16 @@ function WonderEntry({ wonder, landmark, paper = 'kraft', flip = false, mapId })
       className='scrap-page poster-look'
       data-paper={paper}
       data-flip={flip ? '' : undefined}
-      data-wonder-entry={id}
-      data-wonder-paper={paper}
+      data-sight-entry={id}
+      data-sight-paper={paper}
     >
       <BinderRings />
-      {postcard ? <PostcardCollage text={facts?.text || wonder.name} /> : <Doodle name={art.corner} className='scrap-corner-doodle' pen={chalk ? 1.6 : 1.5} />}
+      {postcard ? <PostcardCollage text={facts?.text || sight.name} /> : <Doodle name={art.corner} className='scrap-corner-doodle' pen={chalk ? 1.6 : 1.5} />}
 
       <div className='scrap-grid'>
         <header className='scrap-title-area'>
           <h3 id={titleId} className='scrap-title'>
-            {wonder.name}
+            {sight.name}
           </h3>
           {paper === 'kraft' || chalk ? <Doodle name='swoosh' className='scrap-swoosh' pen={2.2} /> : null}
         </header>
@@ -125,7 +125,7 @@ function WonderEntry({ wonder, landmark, paper = 'kraft', flip = false, mapId })
           </div>
         )}
 
-        <div className='scrap-model-area' data-wonder-picture={model ? 'model' : 'photo'}>
+        <div className='scrap-model-area' data-sight-picture={model ? 'model' : 'photo'}>
           {paper === 'corners' ? (
             <span className='scrap-mount' aria-hidden='true' style={tilt(id, 'mount', 3)}>
               <span className='scrap-mount-under' />
@@ -151,7 +151,7 @@ function WonderEntry({ wonder, landmark, paper = 'kraft', flip = false, mapId })
               decoding='async'
               draggable='false'
               className='scrap-model'
-              data-wonder-model={model.id}
+              data-sight-model={model.id}
             />
           ) : landmark ? (
             <span className='scrap-model-photo'>
@@ -165,7 +165,7 @@ function WonderEntry({ wonder, landmark, paper = 'kraft', flip = false, mapId })
         {/* What its model's card says: a note card clipped on, a box drawn in pen, a typed card or a
             postcard's back (with its stamp and postmark) */}
         <div className='scrap-about-area'>
-          <section className='scrap-about' aria-label={`About ${wonder.name}`} style={tilt(id, 'about', 1.2)}>
+          <section className='scrap-about' aria-label={`About ${sight.name}`} style={tilt(id, 'about', 1.2)}>
             {paper === 'kraft' ? <Doodle name='clip' className='scrap-clip' /> : null}
             {paper === 'corners' ? <Tape {...art.tape2} className='scrap-about-tape' /> : null}
             <div className='scrap-about-words'>
@@ -215,7 +215,7 @@ function WonderEntry({ wonder, landmark, paper = 'kraft', flip = false, mapId })
         {/* Things stuck on: a scrap of the map with a pin where it stands, the place's stamp */}
         <div className='scrap-keep-area' aria-hidden='true'>
           <MapScrap
-            code={wonder.countryCode}
+            code={sight.countryCode}
             latitude={latitude}
             longitude={longitude}
             near={near}
@@ -233,7 +233,7 @@ function WonderEntry({ wonder, landmark, paper = 'kraft', flip = false, mapId })
 
         {moments.length ? (
           <div className='scrap-moments-area'>
-            <div className='scrap-moments' data-wonder-moments='' style={tilt(id, 'moments', 3)}>
+            <div className='scrap-moments' data-sight-moments='' style={tilt(id, 'moments', 3)}>
               {paper === 'kraft' || postcard ? <Tape {...art.tape2} className='scrap-moments-tape' /> : null}
               <p className='scrap-moments-heading'>Moments here</p>
               <ul className='scrap-moments-list'>
@@ -246,9 +246,9 @@ function WonderEntry({ wonder, landmark, paper = 'kraft', flip = false, mapId })
         ) : null}
 
         <div className='scrap-photos-area'>
-          <WonderPrints mapId={mapId} wonder={wonder} near={near} look={paper} tapes={[art.tape, art.tape2]} />
-          <div className='scrap-stamp' data-wonder-stamp=''>
-            <LandmarkStamp stamp={wonder} countryCode={wonder.countryCode} />
+          <ScrapbookPrints mapId={mapId} sight={sight} near={near} look={paper} tapes={[art.tape, art.tape2]} />
+          <div className='scrap-stamp' data-sight-stamp=''>
+            <LandmarkStamp stamp={sight} countryCode={sight.countryCode} />
           </div>
         </div>
       </div>
@@ -295,4 +295,4 @@ function PostcardCollage({ text }) {
   );
 }
 
-export default memo(WonderEntry);
+export default memo(ScrapbookEntry);

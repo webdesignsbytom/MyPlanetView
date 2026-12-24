@@ -1,10 +1,10 @@
-// A wonder's photos stuck on its scrapbook page (src/components/wonders/WonderPrints.jsx;
+// A sight's photos stuck on its scrapbook page (src/components/scrapbook/ScrapbookPrints.jsx;
 // 15 Dec 2026): fetched only as the page nears the screen, a few as prints held as its card holds
 // them, the rest behind "All N photos".
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import WonderPrints from '@/components/wonders/WonderPrints';
+import ScrapbookPrints from '@/components/scrapbook/ScrapbookPrints';
 import { getPhotoPage } from '@/api/travelApi';
 import { clearPanelCache } from '@/utils/data/panelCache';
 import { hashOf } from '@/utils/passport/passportBook';
@@ -29,7 +29,7 @@ const TAPES = [
   { tone: 'mint', pattern: 'dots' },
   { tone: 'blush', pattern: 'stripes' },
 ];
-const wonder = (photoCount) => ({ landmarkId: 'lm-eiffel', name: 'Eiffel Tower', photoCount, stampedOn: '2019-04-12', moments: [] });
+const sight = (photoCount) => ({ landmarkId: 'lm-eiffel', name: 'Eiffel Tower', photoCount, stampedOn: '2019-04-12', moments: [] });
 // The viewer, once its code (lazy) has arrived
 const viewerShown = () =>
   waitFor(() => {
@@ -37,7 +37,7 @@ const viewerShown = () =>
     if (!viewer) throw new Error('No viewer yet');
     return viewer;
   });
-const prints = () => [...document.querySelectorAll('[data-wonder-print]')].map((b) => b.getAttribute('data-wonder-print'));
+const prints = () => [...document.querySelectorAll('[data-sight-print]')].map((b) => b.getAttribute('data-sight-print'));
 const printsShown = () => [...document.querySelectorAll('.scrap-print')];
 
 beforeEach(() => {
@@ -45,24 +45,24 @@ beforeEach(() => {
   clearPanelCache();
 });
 
-describe('WonderPrints', () => {
+describe('ScrapbookPrints', () => {
   it('fetches nothing until the page is near the screen, holding the prints’ room meanwhile', async () => {
     getPhotoPage.mockResolvedValue({ photos: [photo(1), photo(2)], nextCursor: null });
-    const { rerender } = render(<WonderPrints mapId='map-1' wonder={wonder(2)} near={false} />);
+    const { rerender } = render(<ScrapbookPrints mapId='map-1' sight={sight(2)} near={false} />);
     expect(getPhotoPage).not.toHaveBeenCalled();
-    expect(document.querySelector('[data-wonder-prints]').getAttribute('data-wonder-prints')).toBe('loading');
+    expect(document.querySelector('[data-sight-prints]').getAttribute('data-sight-prints')).toBe('loading');
     expect(printsShown()).toHaveLength(2);
 
-    rerender(<WonderPrints mapId='map-1' wonder={wonder(2)} near />);
+    rerender(<ScrapbookPrints mapId='map-1' sight={sight(2)} near />);
     await waitFor(() => expect(prints()).toEqual(['p1', 'p2']));
     expect(getPhotoPage).toHaveBeenCalledWith({ mapId: 'map-1', landmark: 'lm-eiffel', limit: 30, display: true });
     expect(screen.getByLabelText('Open photo 1 of 2 of Eiffel Tower: Sunset')).toBeTruthy();
-    expect(document.querySelector('[data-wonder-all-photos]')).toBeNull();
+    expect(document.querySelector('[data-sight-all-photos]')).toBeNull();
   });
 
   it('shows six prints and the rest behind “All N photos”', async () => {
     getPhotoPage.mockResolvedValue({ photos: Array.from({ length: 8 }, (_, i) => photo(i + 1)), nextCursor: 'next' });
-    render(<WonderPrints mapId='map-1' wonder={wonder(40)} near />);
+    render(<ScrapbookPrints mapId='map-1' sight={sight(40)} near />);
     await waitFor(() => expect(prints()).toHaveLength(6));
     fireEvent.click(screen.getByText('All 40 photos'));
     const viewer = await viewerShown();
@@ -73,9 +73,9 @@ describe('WonderPrints', () => {
 
   it('holds them as its card does: polaroids taped on kraft with a caption, tilted', async () => {
     getPhotoPage.mockResolvedValue({ photos: [photo(1), photo(2)], nextCursor: null });
-    render(<WonderPrints mapId='map-1' wonder={wonder(2)} near look='kraft' tapes={TAPES} />);
+    render(<ScrapbookPrints mapId='map-1' sight={sight(2)} near look='kraft' tapes={TAPES} />);
     await waitFor(() => expect(prints()).toHaveLength(2));
-    expect(document.querySelector('[data-wonder-prints]').getAttribute('data-look')).toBe('kraft');
+    expect(document.querySelector('[data-sight-prints]').getAttribute('data-look')).toBe('kraft');
     const [first, second] = printsShown();
     expect(first.getAttribute('data-look')).toBe('kraft');
     expect(first.querySelector('.scrap-tape').getAttribute('data-tone')).toBe('mint');
@@ -87,7 +87,7 @@ describe('WonderPrints', () => {
 
   it('puts the prints in black photo corners on ivory, straight and with no tape', async () => {
     getPhotoPage.mockResolvedValue({ photos: [photo(1), photo(2)], nextCursor: null });
-    render(<WonderPrints mapId='map-1' wonder={wonder(2)} near look='corners' tapes={TAPES} />);
+    render(<ScrapbookPrints mapId='map-1' sight={sight(2)} near look='corners' tapes={TAPES} />);
     await waitFor(() => expect(prints()).toHaveLength(2));
     for (const print of printsShown()) {
       expect(print.querySelectorAll('.scrap-corners [data-corner]')).toHaveLength(4);
@@ -99,14 +99,14 @@ describe('WonderPrints', () => {
 
   it('tapes the vintage card’s prints at both ends, and puts hearts on some of the black card’s', async () => {
     getPhotoPage.mockResolvedValue({ photos: [photo(1)], nextCursor: null });
-    const { unmount } = render(<WonderPrints mapId='map-1' wonder={wonder(1)} near look='postcard' tapes={TAPES} />);
+    const { unmount } = render(<ScrapbookPrints mapId='map-1' sight={sight(1)} near look='postcard' tapes={TAPES} />);
     await waitFor(() => expect(prints()).toHaveLength(1));
     expect(printsShown()[0].querySelectorAll('.scrap-tape')).toHaveLength(2);
     unmount();
 
     clearPanelCache();
     getPhotoPage.mockResolvedValue({ photos: Array.from({ length: 6 }, (_, i) => photo(i + 1)), nextCursor: null });
-    render(<WonderPrints mapId='map-1' wonder={wonder(6)} near look='chalk' />);
+    render(<ScrapbookPrints mapId='map-1' sight={sight(6)} near look='chalk' />);
     await waitFor(() => expect(prints()).toHaveLength(6));
     expect(document.querySelector('.scrap-tape')).toBeNull();
     // About one in three, chosen by the landmark and the print, the same every visit
@@ -116,31 +116,31 @@ describe('WonderPrints', () => {
 
   it('opens the photo pressed full screen', async () => {
     getPhotoPage.mockResolvedValue({ photos: [photo(1), photo(2), photo(3)], nextCursor: null });
-    render(<WonderPrints mapId='map-1' wonder={wonder(3)} near />);
+    render(<ScrapbookPrints mapId='map-1' sight={sight(3)} near />);
     await waitFor(() => expect(prints()).toHaveLength(3));
     fireEvent.click(screen.getByLabelText('Open photo 3 of 3 of Eiffel Tower'));
     const viewer = await viewerShown();
     expect(viewer.textContent).toBe('p3');
   });
 
-  it('says a wonder ticked with no photo has none, and asks for nothing', () => {
-    render(<WonderPrints mapId='map-1' wonder={wonder(0)} near />);
-    expect(document.querySelector('[data-wonder-prints="none"]').textContent).toBe('Been here, no photos of it on the map yet.');
+  it('says a sight ticked with no photo has none, and asks for nothing', () => {
+    render(<ScrapbookPrints mapId='map-1' sight={sight(0)} near />);
+    expect(document.querySelector('[data-sight-prints="none"]').textContent).toBe('Been here, no photos of it on the map yet.');
     expect(getPhotoPage).not.toHaveBeenCalled();
   });
 
   it('says so when the photos can’t be loaded', async () => {
     getPhotoPage.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'No response from the server.' }));
-    render(<WonderPrints mapId='map-1' wonder={wonder(2)} near />);
+    render(<ScrapbookPrints mapId='map-1' sight={sight(2)} near />);
     expect((await screen.findByRole('alert')).textContent).toBe('No response from the server.');
   });
 
-  it('keeps a wonder’s photos for the visit, so it shows them at once next time', async () => {
+  it('keeps a sight’s photos for the visit, so it shows them at once next time', async () => {
     getPhotoPage.mockResolvedValue({ photos: [photo(1)], nextCursor: null });
-    const { unmount } = render(<WonderPrints mapId='map-1' wonder={wonder(1)} near />);
+    const { unmount } = render(<ScrapbookPrints mapId='map-1' sight={sight(1)} near />);
     await waitFor(() => expect(prints()).toEqual(['p1']));
     unmount();
-    render(<WonderPrints mapId='map-1' wonder={wonder(1)} near />);
+    render(<ScrapbookPrints mapId='map-1' sight={sight(1)} near />);
     expect(prints()).toEqual(['p1']);
     expect(getPhotoPage).toHaveBeenCalledTimes(1);
   });

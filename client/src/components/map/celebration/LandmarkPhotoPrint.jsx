@@ -13,11 +13,11 @@ const CREDIT_LINK = 'underline underline-offset-2 hover:text-colour6';
  * a little. `photoUrl` is the map's own photo that stamped it (a confirmed match); else the
  * landmark's photo from Wikimedia Commons, with the credit its licence asks for on the
  * print's foot (as on the landmark cards); else the landmark icon. The picture is decorative
- * (the screen names the landmark). `pop` false: no pop as it shows (the Wonders page's pages,
+ * (the screen names the landmark). `pop` false: no pop as it shows (the scrapbook page's pages,
  * which scroll in by the dozen). The credit is in `photo-ink`, dark on any page (the atlas
  * look's poster-ink is its cream, as its poster-cream is: the credit didn't show). Its edge is
  * always white, never the atlas look's cream (a landmark's own card and the celebration's from 15
- * and 19 Dec 2026, then every one, the daily landmark's and the Wonders page's too: 21 Dec 2026,
+ * and 19 Dec 2026, then every one, the daily landmark's and the scrapbook page's too: 21 Dec 2026,
  * the user's wish, "The border for all photos is white"). `width`: its widths, by screen (the
  * celebration's smaller on a phone, so the print fits its picture's box whole).
  */

@@ -43,7 +43,7 @@ const startingMap = (userId) => lastMapOf(userId) || rememberedDefault(userId);
 
 /**
  * Your map, for the pages with no map in their address: /map, /passport (3 Dec 2026, the user's
- * wish: the site bar's "Passport"), /bucket-list, /wonders, the daily landmark's tick. The map
+ * wish: the site bar's "Passport"), /bucket-list, /scrapbook, the daily landmark's tick. The map
  * you last had open, while you can still open it (16 Dec 2026, the user's wish: one map site
  * wide), else your default map, else the first you own, else the first you can open
  * (pickYourMap); the one remembered to start with, checked against the map list. Each visit

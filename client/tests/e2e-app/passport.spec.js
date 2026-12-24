@@ -46,7 +46,7 @@ test.describe('The passport', () => {
     const picker = hero.getByRole('combobox', { name: 'Switch passport' });
     await expect(picker).toBeVisible();
     await expect(hero.getByRole('link', { name: 'Back to the map' })).toBeVisible();
-    await expect(hero.getByRole('link', { name: 'Wonders: every landmark seen' })).toBeVisible();
+    await expect(hero.getByRole('link', { name: 'Scrapbook: every landmark seen' })).toBeVisible();
     const prints = hero.locator('[data-passport-print]');
     await expect(prints).toHaveCount(3);
     // Four of the map's loading screen's country stamps (19 Dec 2026, the user's wishes: "add more
@@ -839,7 +839,7 @@ test.describe('The passport', () => {
   test('the links are navy pills, and the stamps are smaller on a phone', { tag: '@phone' }, async ({ page }) => {
     await openPassport(page);
     const back = page.getByRole('link', { name: 'Back to the map' });
-    const wonders = page.getByRole('link', { name: 'Wonders: every landmark seen' });
+    const wonders = page.getByRole('link', { name: 'Scrapbook: every landmark seen' });
     // A pill: rounded-full's radius, which Chrome gives as 3.35544e+07px
     expect(parseFloat(await back.evaluate((el) => getComputedStyle(el).borderTopLeftRadius))).toBeGreaterThan(100);
     await expect(back.locator('svg')).toHaveCount(1);

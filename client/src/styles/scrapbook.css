@@ -1,10 +1,10 @@
-/* The Wonders page (15 Dec 2026, the user's wishes: "a ring binder scrap book kinda vibe", then
+/* The scrapbook page (15 Dec 2026, the user's wishes: "a ring binder scrap book kinda vibe", then
    "fine quality card pages ... more personal and designed a bit more fun. with some random art
    work, stuck in images, well laid out infomation areas", with six photos of real scrapbooks).
-   Each wonder seen is a page of fine card in a ring binder (components/wonders/WonderEntry.jsx),
+   Each sight seen is a page of fine card in a ring binder (components/scrapbook/ScrapbookEntry.jsx),
    on one of four cards: kraft, black card written on in white pen, ivory with photo corners,
-   and a vintage postcard collage; the page's top is the album's cover (WondersCover.jsx), and
-   the wonders still to see a grey grid like a collector's poster (WonderGrid.jsx).
+   and a vintage postcard collage; the page's top is the album's cover (ScrapbookCover.jsx), and
+   the sights still to see a grey grid like a collector's poster (ScrapbookGrid.jsx).
 
    Real paper is the colour it is whatever the device's theme, so the cards, tapes and stickers
    have their own colours here, as the home page's stylesheet does; they're scoped to the
@@ -1267,7 +1267,7 @@
   background-image: var(--grain-dark);
 }
 
-/* ── The stickers' colours (components/wonders/art/doodleArt.js) ───────────────────────────── */
+/* ── The stickers' colours (components/scrapbook/art/doodleArt.js) ───────────────────────────── */
 
 .art-line {
   stroke-width: 3;
@@ -1578,7 +1578,7 @@
   }
 }
 
-/* ── The wonders still to see: a collector's poster ────────────────────────────────────────── */
+/* ── The sights still to see: a collector's poster ────────────────────────────────────────── */
 
 .scrap-poster {
   padding: 1.75rem 1.25rem;
@@ -1596,9 +1596,9 @@
   }
 }
 
-/* Each tile a window onto its landmark's spot on a grey sheet (WonderGrid sets --sheet-* once
+/* Each tile a window onto its landmark's spot on a grey sheet (ScrapbookGrid sets --sheet-* once
    the sheet is wanted, `data-ready`) */
-.wonder-tile-picture {
+.scrap-tile-picture {
   display: grid;
   width: 5.625rem;
   height: 4.5rem;
@@ -1607,20 +1607,20 @@
   opacity: 0.7;
 }
 
-.wonder-tile-picture[data-ready] {
+.scrap-tile-picture[data-ready] {
   background-image: var(--sheet-webp);
   background-size: var(--sheet-size);
   background-position: var(--sheet-at);
 }
 
 @supports (background-image: image-set(linear-gradient(transparent, transparent) type('image/avif'))) {
-  .wonder-tile-picture[data-ready] {
+  .scrap-tile-picture[data-ready] {
     background-image: image-set(var(--sheet-avif) type('image/avif'), var(--sheet-webp) type('image/webp'));
   }
 }
 
 /* A landmark with no model yet: an empty slot, its base drawn dashed */
-.wonder-tile-empty {
+.scrap-tile-empty {
   display: grid;
   place-items: center;
   align-self: end;

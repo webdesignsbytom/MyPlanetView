@@ -3,9 +3,9 @@ import React, { memo } from 'react';
 import { DOODLES } from './doodleArt';
 
 /**
- * One of the Wonders page's drawings (doodleArt.js): a pen doodle in the card's ink
+ * One of the scrapbook page's drawings (doodleArt.js): a pen doodle in the card's ink
  * (`currentColor`, its lines `pen` pixels wide at any size), or a sticker in its own colours
- * (styles/wonders.css .art-<tone>). Decorative: hidden from screen readers. `className` sizes
+ * (styles/scrapbook.css .art-<tone>). Decorative: hidden from screen readers. `className` sizes
  * and places it.
  */
 function Doodle({ name, className = '', pen = 1.8, ...rest }) {

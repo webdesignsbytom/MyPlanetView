@@ -1,10 +1,10 @@
 // Whether an element has come near the screen (src/hooks/useNearScreen.js; 15 Dec 2026, the
-// Wonders page: a wonder's photos are fetched only then).
+// scrapbook page: a wonder's photos are fetched only then).
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import useNearScreen from '@/hooks/useNearScreen';
-import { install, observed, reach, uninstall } from '../components/wonders/observer';
+import { install, observed, reach, uninstall } from '../components/scrapbook/observer';
 
 function Probe({ margin }) {
   const [ref, near] = useNearScreen(margin ? { margin } : undefined);

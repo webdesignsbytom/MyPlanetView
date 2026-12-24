@@ -1,8 +1,8 @@
-// The Wonders page's scrapbook (15 Dec 2026, the user's wishes, with six photos of real
+// The scrapbook page's scrapbook (15 Dec 2026, the user's wishes, with six photos of real
 // scrapbooks: "fine quality card pages", "more personal and designed a bit more fun. with some
-// random art work, stuck in images, well laid out infomation areas"): which card each wonder's
+// random art work, stuck in images, well laid out infomation areas"): which card each sight's
 // page is, and what's drawn and stuck on it, picked from its landmark's id so a page looks the
-// same at every visit. Pure; the art is components/wonders/art/, the looks styles/wonders.css.
+// same at every visit. Pure; the art is components/scrapbook/art/, the looks styles/scrapbook.css.
 // Utils
 import { hashOf } from '@/utils/passport/passportBook';
 
@@ -10,9 +10,9 @@ import { hashOf } from '@/utils/passport/passportBook';
  * The cards: kraft with polaroids and a clipped note card, black card written on in white pen,
  * ivory with photo corners and a luggage tag, and a vintage postcard collage with roses.
  */
-export const WONDER_PAPERS = Object.freeze(['kraft', 'chalk', 'corners', 'postcard']);
+export const SCRAPBOOK_PAPERS = Object.freeze(['kraft', 'chalk', 'corners', 'postcard']);
 
-// Washi tape, in its colours and patterns (styles/wonders.css .scrap-tape)
+// Washi tape, in its colours and patterns (styles/scrapbook.css .scrap-tape)
 export const TAPE_TONES = Object.freeze(['mint', 'blush', 'mustard', 'sky', 'lilac']);
 export const TAPE_PATTERNS = Object.freeze(['stripes', 'dots', 'grid', 'plain', 'gingham']);
 
@@ -35,17 +35,17 @@ const STICKERS = Object.freeze({
 const pick = (id, key, list) => list[hashOf(`${key}:${id}`) % list.length];
 
 /**
- * Each wonder's card in the order shown, `{ paper, flip }`: picked from its landmark's id, never
+ * Each sight's card in the order shown, `{ paper, flip }`: picked from its landmark's id, never
  * the same card as the page above it; `flip` mirrors the card's layout, so the same card can
  * come round the other way.
  */
-export function wonderPapers(wonders) {
+export function scrapbookPapers(sights) {
   const out = [];
-  for (const wonder of wonders) {
-    const hash = hashOf(`paper:${wonder.landmarkId}`);
-    let paper = WONDER_PAPERS[hash % WONDER_PAPERS.length];
+  for (const sight of sights) {
+    const hash = hashOf(`paper:${sight.landmarkId}`);
+    let paper = SCRAPBOOK_PAPERS[hash % SCRAPBOOK_PAPERS.length];
     const above = out[out.length - 1]?.paper;
-    if (paper === above) paper = WONDER_PAPERS[(WONDER_PAPERS.indexOf(paper) + 1 + ((hash >>> 8) % (WONDER_PAPERS.length - 1))) % WONDER_PAPERS.length];
+    if (paper === above) paper = SCRAPBOOK_PAPERS[(SCRAPBOOK_PAPERS.indexOf(paper) + 1 + ((hash >>> 8) % (SCRAPBOOK_PAPERS.length - 1))) % SCRAPBOOK_PAPERS.length];
     out.push({ paper, flip: Boolean((hash >>> 4) % 2) });
   }
   return out;
@@ -55,7 +55,7 @@ export function wonderPapers(wonders) {
 export const artTilt = (id, key, most = 3) => ((hashOf(`tilt:${key}:${id}`) % 201) / 100 - 1) * most;
 
 /**
- * What a wonder's card has drawn and stuck on it: `corner` and `model`, its two doodles; `tape`
+ * What a sight's card has drawn and stuck on it: `corner` and `model`, its two doodles; `tape`
  * and `tape2`, two strips of washi tape (`{ tone, pattern }`); `sticker`, the stickers by its
  * dates; `dots`, the dot stickers' colours.
  */

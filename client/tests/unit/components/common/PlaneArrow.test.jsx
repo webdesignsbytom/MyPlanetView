@@ -5,7 +5,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import PlaneArrow, { InlinePlaneArrow, PLANE_ARROW_PATH } from '@/components/common/PlaneArrow';
 
-const css = readFileSync(path.resolve(import.meta.dirname, '../../../../src/styles/wonders.css'), 'utf8');
+const css = readFileSync(path.resolve(import.meta.dirname, '../../../../src/styles/scrapbook.css'), 'utf8');
 
 // 24 Dec 2026, the user's pick ("D2"): every arrow on the site is a jet with swept-back wings
 describe('PlaneArrow', () => {

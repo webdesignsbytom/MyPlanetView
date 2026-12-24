@@ -47,7 +47,7 @@ import {
   MAP_PAGE_URL,
   PASSPORT_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
-  WONDERS_PAGE_URL,
+  SCRAPBOOK_PAGE_URL,
   TRIPS_PAGE_URL,
   WELCOME_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
@@ -55,7 +55,7 @@ import {
   MAP_PASSPORT_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
   MAP_BUCKET_LIST_PAGE_URL,
-  MAP_WONDERS_PAGE_URL,
+  MAP_SCRAPBOOK_PAGE_URL,
   MAP_TRIPS_PAGE_URL,
   TRIP_PAGE_URL,
   SHARED_PAGE_URL,
@@ -157,8 +157,8 @@ export const CreditsPage = lazyPage(() => import('@/pages/credits/CreditsPage'))
 export const PassportPage = lazyPage(() => import('@/pages/passport/PassportPage'));
 // A map's bucket list, written and changed (/maps/:mapId/bucket-list, and your own at /bucket-list)
 export const BucketListPage = lazyPage(() => import('@/pages/bucketList/BucketListPage'));
-// The wonders seen on a map (/maps/:mapId/wonders, and your own at /wonders)
-export const WondersPage = lazyPage(() => import('@/pages/wonders/WondersPage'));
+// The wonders seen on a map (/maps/:mapId/scrapbook, and your own at /scrapbook)
+export const ScrapbookPage = lazyPage(() => import('@/pages/scrapbook/ScrapbookPage'));
 // Every trip on a map (/maps/:mapId/trips, and your own at /trips)
 export const MapTripsPage = lazyPage(() => import('@/pages/trips/MapTripsPage'));
 // Dev server only: null in production builds, so the page isn't bundled
@@ -238,7 +238,7 @@ const PAGES_BY_PATH = {
   [MAP_PAGE_URL]: MapPage,
   [PASSPORT_PAGE_URL]: PassportPage,
   [BUCKET_LIST_PAGE_URL]: BucketListPage,
-  [WONDERS_PAGE_URL]: WondersPage,
+  [SCRAPBOOK_PAGE_URL]: ScrapbookPage,
   [TRIPS_PAGE_URL]: MapTripsPage,
   [WELCOME_PAGE_URL]: WelcomePage,
   [UNSUBSCRIBE_PAGE_URL]: UnsubscribePage,
@@ -277,7 +277,7 @@ const PAGES_BY_PATTERN = [
   [MAP_PASSPORT_PAGE_URL, PassportPage],
   [SHARED_PASSPORT_PAGE_URL, PassportPage],
   [MAP_BUCKET_LIST_PAGE_URL, BucketListPage],
-  [MAP_WONDERS_PAGE_URL, WondersPage],
+  [MAP_SCRAPBOOK_PAGE_URL, ScrapbookPage],
   [MAP_TRIPS_PAGE_URL, MapTripsPage],
   [TRIP_PAGE_URL, TripPage],
   [SHARED_PAGE_URL, SharedPage],

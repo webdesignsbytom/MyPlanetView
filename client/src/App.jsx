@@ -87,8 +87,8 @@ import {
   SHARED_PASSPORT_PAGE_URL,
   MAP_BUCKET_LIST_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
-  MAP_WONDERS_PAGE_URL,
-  WONDERS_PAGE_URL,
+  MAP_SCRAPBOOK_PAGE_URL,
+  SCRAPBOOK_PAGE_URL,
   MAP_TRIPS_PAGE_URL,
   TRIPS_PAGE_URL,
 } from '@/utils/constants/routes';
@@ -169,7 +169,7 @@ import {
   CreditsPage,
   PassportPage,
   BucketListPage,
-  WondersPage,
+  ScrapbookPage,
   MapTripsPage,
   CountriesIndexPage,
   COUNTRY_GUIDE_PAGES,
@@ -473,18 +473,18 @@ function App() {
             />
             {/* The wonders seen on a map, a scrapbook page each (15 Dec 2026), and your own map's */}
             <Route
-              path={MAP_WONDERS_PAGE_URL}
+              path={MAP_SCRAPBOOK_PAGE_URL}
               element={
                 <AuthenticateUser>
-                  <WondersPage />
+                  <ScrapbookPage />
                 </AuthenticateUser>
               }
             />
             <Route
-              path={WONDERS_PAGE_URL}
+              path={SCRAPBOOK_PAGE_URL}
               element={
                 <AuthenticateUser>
-                  <WondersPage />
+                  <ScrapbookPage />
                 </AuthenticateUser>
               }
             />

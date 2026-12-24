@@ -1,35 +1,35 @@
-// The Wonders page (15 Dec 2026, the user's wish: "a page with a list of the wonders you have
+// The scrapbook page (15 Dec 2026, the user's wish: "a page with a list of the sights you have
 // seen. The model as the main image. Some information about it. Then your photos"): the rules,
-// kept pure. The wonders seen are the map's passport stamps (a confirmed photo or a "been here"
+// kept pure. The sights seen are the map's passport stamps (a confirmed photo or a "been here"
 // tick; docs/API.md "Passport"), each a ring binder scrapbook page; the rest are the landmarks
-// still to see, in a grey grid under them (components/wonders/).
+// still to see, in a grey grid under them (components/scrapbook/).
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { hashOf } from '@/utils/passport/passportBook';
 import { formatDay } from '@/utils/functions/dates';
 import { formatMomentDate } from '@/utils/moments/momentDates';
-import { WONDER_SHEETS, WONDER_SPOTS, WONDER_TILE } from './wonderSheets';
+import { SCRAPBOOK_SHEETS, SCRAPBOOK_SPOTS, SCRAPBOOK_TILE } from './scrapbookSheets';
 
 /** The page's "Sort by" choices: the order of visit first (the user: "In order of visit"). */
-export const WONDER_SORTS = Object.freeze([
+export const SCRAPBOOK_SORTS = Object.freeze([
   { value: 'date', label: 'Date seen' },
   { value: 'name', label: 'Name' },
   { value: 'country', label: 'Country' },
 ]);
-export const DEFAULT_WONDER_SORT = 'date';
-export const isWonderSort = (value) => WONDER_SORTS.some((sort) => sort.value === value);
+export const DEFAULT_SCRAPBOOK_SORT = 'date';
+export const isScrapbookSort = (value) => SCRAPBOOK_SORTS.some((sort) => sort.value === value);
 
 // The photos a page shows as prints; "All N photos" opens the rest
-export const WONDER_PRINTS = 6;
+export const SCRAPBOOK_PRINTS = 6;
 
 const byName = new Intl.Collator('en', { sensitivity: 'base' });
 
 /**
- * The wonders seen on a map, from its passport: every stamp, with its page's place
+ * The sights seen on a map, from its passport: every stamp, with its page's place
  * (`countryCode`) and its place in the passport's order (`order`: pages by first visit, stamps
  * in the order stamped). A landmark is on one page only.
  */
-export function seenWonders(passport) {
+export function seenSights(passport) {
   const seen = [];
   const ids = new Set();
   for (const page of passport?.pages || []) {
@@ -42,8 +42,8 @@ export function seenWonders(passport) {
   return seen;
 }
 
-// The day a wonder was first seen, comparable as text ('2019-04-12'), or null
-const seenDay = (wonder) => (wonder.stampedOn ? String(wonder.stampedOn).slice(0, 10) : null);
+// The day a sight was first seen, comparable as text ('2019-04-12'), or null
+const seenDay = (sight) => (sight.stampedOn ? String(sight.stampedOn).slice(0, 10) : null);
 
 function byDateSeen(a, b) {
   const dayA = seenDay(a);
@@ -55,12 +55,12 @@ function byDateSeen(a, b) {
 }
 
 /**
- * The wonders seen in the order chosen: `date` the day each was first seen (its earliest photo,
+ * The sights seen in the order chosen: `date` the day each was first seen (its earliest photo,
  * else the day it was ticked), oldest first, undated last; `name` A to Z; `country` by the
  * place's name, then by date. A new array.
  */
-export function sortSeen(wonders, by = DEFAULT_WONDER_SORT) {
-  const list = [...wonders];
+export function sortSeen(sights, by = DEFAULT_SCRAPBOOK_SORT) {
+  const list = [...sights];
   if (by === 'name') return list.sort((a, b) => byName.compare(a.name, b.name) || byDateSeen(a, b));
   if (by === 'country') return list.sort((a, b) => byName.compare(countryName(a.countryCode), countryName(b.countryCode)) || byDateSeen(a, b));
   return list.sort(byDateSeen);
@@ -71,7 +71,7 @@ export function sortSeen(wonders, by = DEFAULT_WONDER_SORT) {
  * `country` by the country's name, then the landmark's; otherwise by name (they have no date),
  * which is the order of the grid's sheets, so they load one after another as it scrolls.
  */
-export function stillToSee(landmarks, seenIds, by = DEFAULT_WONDER_SORT) {
+export function stillToSee(landmarks, seenIds, by = DEFAULT_SCRAPBOOK_SORT) {
   const list = (landmarks || []).filter((landmark) => !seenIds.has(landmark.id));
   if (by === 'country') {
     return list.sort((a, b) => byName.compare(countryName(a.countryCode), countryName(b.countryCode)) || byName.compare(a.name, b.name));
@@ -86,33 +86,33 @@ export const printTilt = (landmarkId, index) => (hashOf(`print:${landmarkId}:${i
 export const seenCountWords = (seen, total) => `${seen.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} seen`;
 
 /**
- * When a wonder was first seen, as its page's card says it: `{ label, day }`, `label` "First seen"
+ * When a sight was first seen, as its page's card says it: `{ label, day }`, `label` "First seen"
  * for a photo's stamp (its earliest photo) or "Been here" for a tick (the day it was ticked),
  * `day` "12 Apr 2019"; null when it has no date.
  */
-export function seenWhen(wonder) {
-  const day = formatDay(wonder?.stampedOn ? String(wonder.stampedOn) : '');
+export function seenWhen(sight) {
+  const day = formatDay(sight?.stampedOn ? String(sight.stampedOn) : '');
   if (!day) return null;
-  return { label: wonder.photoCount ? 'First seen' : 'Been here', day };
+  return { label: sight.photoCount ? 'First seen' : 'Been here', day };
 }
 
-/** A moment at the wonder, as the page's note lists it: "Engaged, Apr 2019". */
+/** A moment at the sight, as the page's note lists it: "Engaged, Apr 2019". */
 export const momentNoteWords = (moment) => {
   const when = formatMomentDate(moment);
   return when ? `${moment.title}, ${when}` : moment.title;
 };
 
 /**
- * A landmark's tile on the grey sheets (utils/wonders/wonderSheets.js, generated), or null when
+ * A landmark's tile on the grey sheets (utils/scrapbook/scrapbookSheets.js, generated), or null when
  * it has no model yet: `{ modelId, sheet, x, y, width, height }`, `x`/`y` its corner on the sheet
  * in the sheet's pixels.
  */
 export function sheetSpot(wikidataId) {
-  const spot = wikidataId ? WONDER_SPOTS[wikidataId] : null;
+  const spot = wikidataId ? SCRAPBOOK_SPOTS[wikidataId] : null;
   if (!spot) return null;
   const [modelId, sheet, column, row] = spot;
-  return { modelId, sheet, x: column * WONDER_TILE.width, y: row * WONDER_TILE.height, width: WONDER_TILE.width, height: WONDER_TILE.height };
+  return { modelId, sheet, x: column * SCRAPBOOK_TILE.width, y: row * SCRAPBOOK_TILE.height, width: SCRAPBOOK_TILE.width, height: SCRAPBOOK_TILE.height };
 }
 
 /** A sheet's pictures and size, by its index, or null. */
-export const wonderSheet = (index) => WONDER_SHEETS[index] || null;
+export const scrapbookSheet = (index) => SCRAPBOOK_SHEETS[index] || null;

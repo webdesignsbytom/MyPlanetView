@@ -75,8 +75,8 @@ import {
   SHARED_PASSPORT_PAGE_URL,
   MAP_BUCKET_LIST_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
-  MAP_WONDERS_PAGE_URL,
-  WONDERS_PAGE_URL,
+  MAP_SCRAPBOOK_PAGE_URL,
+  SCRAPBOOK_PAGE_URL,
   MAP_TRIPS_PAGE_URL,
   TRIPS_PAGE_URL,
 } from '../constants/routes.js';
@@ -350,13 +350,13 @@ export const helmetData = {
   },
 
   // The wonders seen on a map (15 Dec 2026): its own address, and your own map's
-  [MAP_WONDERS_PAGE_URL]: {
+  [MAP_SCRAPBOOK_PAGE_URL]: {
     pageName: 'Wonders',
     desc: `A ${CompanyName} map's wonders: every landmark seen, a scrapbook page each with its model and photos.`,
     indexing: 'noindex,nofollow',
   },
 
-  [WONDERS_PAGE_URL]: {
+  [SCRAPBOOK_PAGE_URL]: {
     pageName: 'Wonders',
     desc: `Your ${CompanyName} wonders: every landmark you've seen, a scrapbook page each with its model and your photos.`,
     indexing: 'noindex,nofollow',

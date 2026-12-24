@@ -81,7 +81,7 @@ describe('lazyPages', () => {
   // (main.jsx), never waiting for the map page's code
   it('knows a map’s own address from its passport’s, its bucket list’s and other pages', () => {
     for (const path of ['/map', '/map/', '/Map', '/maps/map-1', '/maps/map-1/']) expect(isMapPagePath(path)).toBe(true);
-    for (const path of ['/', '/maps', '/maps/map-1/passport', '/maps/map-1/bucket-list', '/maps/map-1/wonders', '/maps/map-1/trips', '/mapping', '/shared/ABCD', '/passport']) {
+    for (const path of ['/', '/maps', '/maps/map-1/passport', '/maps/map-1/bucket-list', '/maps/map-1/scrapbook', '/maps/map-1/trips', '/mapping', '/shared/ABCD', '/passport']) {
       expect(isMapPagePath(path)).toBe(false);
     }
   });

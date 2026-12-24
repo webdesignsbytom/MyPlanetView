@@ -1,4 +1,4 @@
-// A stand-in for the browser's IntersectionObserver (jsdom has none), for the Wonders page's
+// A stand-in for the browser's IntersectionObserver (jsdom has none), for the scrapbook page's
 // tests: `install()` puts it on the window, `reach(element)` says the element has come near the
 // screen, `observed()` the elements watched now.
 import { act } from '@testing-library/react';
