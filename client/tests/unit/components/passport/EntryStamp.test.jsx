@@ -128,9 +128,10 @@ describe('EntryStamp', () => {
     const { container } = render(<EntryStamp countryCode='CF' status='VISITED' enteredOn='2021-03-08' laurels />);
     const sprigs = [...container.querySelectorAll('[data-stamp-laurel]')];
     expect(sprigs.map((sprig) => sprig.dataset.stampLaurel)).toEqual(['left', 'right']);
-    // The right one the left's mirror, the two either side of the middle
-    expect(sprigs[0].getAttribute('transform')).toBe('translate(42 68)');
-    expect(sprigs[1].getAttribute('transform')).toBe('translate(238 68) scale(-1 1)');
+    // The right one the left's mirror, the two either side of the middle, at three quarters of the
+    // size first tried (the user's word: "make them smaller")
+    expect(sprigs[0].getAttribute('transform')).toBe('translate(39 68) scale(0.75)');
+    expect(sprigs[1].getAttribute('transform')).toBe('translate(241 68) scale(-0.75 0.75)');
     for (const sprig of sprigs) {
       expect(sprig.closest('[data-stamp-wear]')).not.toBeNull();
       // A stem and eleven leaves
@@ -140,6 +141,6 @@ describe('EntryStamp', () => {
     const sizeOf = (svg) => Number(svg.querySelector('[data-stamp-keep="place"]').getAttribute('font-size'));
     const plain = render(<EntryStamp countryCode='CF' status='VISITED' enteredOn='2021-03-08' />).container;
     expect(sizeOf(container)).toBeLessThan(sizeOf(plain));
-    expect(sizeOf(container) * 'CENTRAL AFRICAN REPUBLIC'.length * 0.74).toBeLessThanOrEqual(164.01);
+    expect(sizeOf(container) * 'CENTRAL AFRICAN REPUBLIC'.length * 0.74).toBeLessThanOrEqual(160.01);
   });
 });

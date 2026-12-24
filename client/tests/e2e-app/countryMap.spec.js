@@ -581,7 +581,7 @@ const LAST_MODELS = [
   ['Somalia', 'laas-geel', 'SOL+00?', 'Somaliland'],
   ['South Sudan', 'boma', 'SS-JG', 'Jonglei'],
   ['Suriname', 'paramaribo', 'SR-PM', 'Paramaribo'],
-  ['Timor-Leste', 'cristo-rei-dili', 'TL-DI', 'Dili', true],
+  ['Timor-Leste', 'cristo-rei-of-dili', 'TL-DI', 'Dili', true],
   ['Trinidad and Tobago', 'pitch-lake', 'TT-SIP', 'Siparia'],
   ['Turks and Caicos Islands', 'grace-bay', 'TC-X03', 'Providenciales and West Caicos'],
   ['Tuvalu', 'funafuti', 'TV-X01', 'Tuvalu', true],

@@ -44,6 +44,11 @@
 // map, about 55 px at zoom 1, and a taller one stands taller. They have no floor: a diorama's
 // base is nearly twice as wide as a toon tile at the toon set's scale, so even the lowest (about
 // 33 px tall) reads.
+//
+// The old toon models left the repo on 24 Dec 2026 (the user's wish): every one with an HQ remake
+// went, folder and all, to the user's Design Files/MyPlanetView/models-old/toon/ for the record, its
+// model.json kept beside its HQ render. images/src/models/ holds only the last few toon models
+// until their remakes land.
 import { readdir, readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';

@@ -24,14 +24,15 @@ from scenery import *
 import scenery
 
 setup(base=False)
-S = 0.0215
+S = 0.0247
 PL = Plan(S, origin=(0.0, 0.0))
 ROT = math.radians(-18.0)                           # the gate turned a little to the viewer
 K = Kit(PL)
 
 # ------------------------------------------------------------------ the plan, in metres, about the fort's middle
-RH, RO, RB = 32.0, 44.0, 50.0                       # the high wall's face, the outer wall's, the scarp's
-RS0, RS1 = 55.5, 61.0                               # the moat's outer bank, from its foot to its top
+RH, RO, RB = 32.0, 43.0, 49.0                       # the high wall's face, the outer wall's, the scarp's
+RS0, RS1 = 52.5, 57.0                               # the moat's outer bank, from its foot to its top
+BE = 53.4                                           # the bridge's outer end, the causeway on from it
 YB = 20.0                                           # the river wall's face at the back
 ZI, ZF = 1.5, -2.5                                  # the floor within the high wall; the moat's and the river bank's
 WH, OH = 20.0, 10.0                                 # the high wall's walk, the outer wall's
@@ -51,14 +52,30 @@ def to_tile(xm, ym):
     return (c * xm - s_ * ym) * S, (s_ * xm + c * ym) * S
 
 
+def smooth(t):
+    t = min(1.0, max(0.0, t))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def axis(xm, ym):
+    """Along and across the approach's bearing."""
+    a = math.radians(TB)
+    return xm * math.cos(a) + ym * math.sin(a), abs(-xm * math.sin(a) + ym * math.cos(a))
+
+
 def level(xm, ym):
-    """The ground's height in metres: the land round about, the moat and the river bank sunk, the fort's floor raised."""
+    """The ground's height in metres: the land round about, the moat and the river bank sunk, the fort's floor raised;
+    the earth causeway from the bridge's end across the moat's outer bank."""
     r = math.hypot(xm, ym)
     if r > RS1:
         return 0.0
     if r > RS0:
-        t = (r - RS0) / (RS1 - RS0)
-        return ZF * (1.0 - t * t * (3.0 - 2.0 * t))
+        z = ZF * (1.0 - smooth((r - RS0) / (RS1 - RS0)))
+        along, across = axis(xm, ym)
+        if along < 0.0:
+            return z
+        top = 0.3 * (1.0 - smooth((r - BE + 0.5) / (RS1 - BE + 0.5)))
+        return z + (top - z) * smooth((r - BE + 0.5) / 0.4) * smooth((5.0 - across) / 2.4)
     if ym > YB - 0.5 or r > RB - 0.5:
         return ZF
     if r < RH - 3.0:
@@ -77,11 +94,19 @@ def bagh(xm, ym):
 
 
 def lane(xm, ym, x, y):
-    """The paved apron before the bridge, fading out on the grass."""
-    a = math.radians(TB)
-    along = xm * math.cos(a) + ym * math.sin(a)
-    across = abs(-xm * math.sin(a) + ym * math.cos(a))
-    return across < 2.9 + 0.3 * math.sin(along) and along < RS1 + 3.0 + 1.5 * scenery._nz(x, y, 4.4)
+    """The paved causeway and the apron before the bridge, fading out on the grass."""
+    along, across = axis(xm, ym)
+    return along > 0.0 and across < 2.7 + 0.25 * math.sin(along) and along < RS1 + 2.5 + 1.2 * scenery._nz(x, y, 4.4)
+
+
+def soften(mat):
+    """Coursed stone that reads smooth at the map's size: the blocks' alternate tint near the first, the joints shallow."""
+    for node in mat.node_tree.nodes:
+        if node.bl_idname == 'ShaderNodeTexBrick':
+            node.inputs['Color2'].default_value = (0.95, 0.95, 0.95, 1.0)
+        elif node.bl_idname == 'ShaderNodeBump':
+            node.inputs['Strength'].default_value = 0.22
+    return mat
 
 
 class Site:
@@ -90,9 +115,9 @@ class Site:
     order = 0
 
     def __init__(self, land_):
-        self.court = land_.mat(ashlar('afCourt', '#cdb491', '#a99273', '#c3a986', 1.4, 1.0, S))
+        self.court = land_.mat(soften(ashlar('afCourt', '#cdb491', '#e2d8cc', '#c3a986', 1.4, 1.0, S)))
         self.sand = land_.mat(material('afSand', '#d8c295', 0.95, vary='#cbb282', vary_scale=40.0, bump=0.2, bump_scale=500.0))
-        self.lane = land_.mat(ashlar('afLane', '#c4a283', '#a07f63', '#b99677', 1.0, 0.7, S))
+        self.lane = land_.mat(soften(ashlar('afLane', '#c4a283', '#e0d6cc', '#b99677', 1.0, 0.7, S)))
 
     def shape(self, x, y, z):
         return z
@@ -100,9 +125,9 @@ class Site:
     def pick(self, z, nzv, x, y):
         xm, ym = to_plan(x, y)
         r = math.hypot(xm, ym)
+        if r > BE - 0.5 and lane(xm, ym, x, y):
+            return self.lane
         if r > RS1 - 0.4:
-            if lane(xm, ym, x, y):
-                return self.lane
             return None
         if ym > YB - 0.5 + 1.2 * scenery._nz(x * 4.0, y * 4.0, 1.7) and r < RS0 + 1.0:
             return self.sand
@@ -126,10 +151,10 @@ land.add(Site(land))
 land.build()
 BEFORE = set(bpy.data.objects)
 
-ROLES = {'red': cavity(ashlar('afRed', '#b85a40', '#9e4b35', '#ad543b', 1.5, 0.62, S), 0.02, 0.5),
+ROLES = {'red': cavity(soften(ashlar('afRed', '#b85a40', '#e3d3c8', '#ad543b', 1.1, 0.45, S)), 0.02, 0.5),
          'marble': cavity(material('afMarble', '#f2eee6', 0.35, vary='#e8e2d6', vary_scale=40, bump=0.05, bump_scale=300), 0.02, 0.6),
          'plaster': cavity(material('afPlaster', '#eee6d6', 0.6, vary='#e5dccb', vary_scale=24), 0.02, 0.6),
-         'pave': ashlar('afPave', '#c4a081', '#a07e62', '#b99576', 1.0, 0.6, S),
+         'pave': soften(ashlar('afPave', '#c4a081', '#e0d6cc', '#b99576', 1.0, 0.6, S)),
          'tileBlue': material('afTileBlue', '#2d5fa6', 0.3, vary='#285797', vary_scale=200),
          'tileWhite': material('afTileWhite', '#efe9db', 0.3),
          'gold': material('afGold', '#d6a94a', 0.28, metallic=0.9),
@@ -524,7 +549,7 @@ for k in range(24):
 for s_ in (-1.0, 1.0):                                           # the outer wall closing on the river bank, on its retaining wall
     wall_run(s_ * 26.0, YB, s_ * OV[0][0], YB, 0.0, 1.0, OSEC)
     crown(s_ * 26.0, YB, s_ * OV[0][0], YB, 0.0, 1.0, OH, 0.35, False, 1.1, 0.95, 1.9)
-    lo, hi = sorted((s_ * 25.5, s_ * 45.8))
+    lo, hi = sorted((s_ * 25.5, s_ * math.sqrt(RB * RB - YB * YB)))
     K.box('red', lo, YB - 1.0, hi, YB, ZF - 0.5, 0.3)
 for k in (0, 3, 6, 9, 18, 21, 24):
     vx, vy = OV[k]
@@ -534,53 +559,53 @@ C0 = math.degrees(math.asin(YB / RB))
 SV = arc_chain(RB, C0, C0 - 360.0 + 2 * (90.0 - C0), 64)
 for (ax, ay), (bx, by) in zip(SV, SV[1:]):                       # the scarp, the moat's inner side, with its coping
     ra, rb_ = math.hypot(ax, ay), math.hypot(bx, by)
-    for r0, r1, z0, z1 in ((49.0, RB, ZF - 0.5, 0.0), (48.85, 50.2, 0.0, 0.3)):
+    for r0, r1, z0, z1 in ((RB - 1.0, RB, ZF - 0.5, 0.0), (RB - 1.15, RB + 0.2, 0.0, 0.3)):
         K.solid('red', [(ax * r0 / ra, ay * r0 / ra), (ax * r1 / ra, ay * r1 / ra), (bx * r1 / rb_, by * r1 / rb_), (bx * r0 / rb_, by * r0 / rb_)], z0, z1)
 
 # ------------------------------------------------------------------ the bent entry: the bridge on its arches, the ramp along the wall, the landing
 bx_, by_ = math.cos(math.radians(TB)), math.sin(math.radians(TB))
-BX0, BY0 = 48.9 * bx_, 48.9 * by_
-BL = RS1 - 0.05 - 48.9
-ZA = -1.4                                                        # the arches' springing
-for u0, u1 in ((0.0, 1.3), (3.9, 5.1), (7.7, BL)):              # the abutment against the scarp, the pier, the one in the bank
+BX0, BY0 = (RB - 1.1) * bx_, (RB - 1.1) * by_
+BL = BE - RB + 1.1
+ZA = -0.95                                                       # the arches' springing
+for u0, u1 in ((0.0, 1.0), (2.7, 3.5), (5.2, BL)):              # the abutment against the scarp, the pier, the one in the bank
     K.relief('red', BX0, BY0, by_, -bx_, -2.75, 2.75, quad(u0, ZF - 0.5, u1, ZA))
-for uc, left, right in ((2.6, 0.0, 4.5), (6.4, 4.5, BL)):         # the two arches, the walling over them, their roll mouldings
-    K.relief('red', BX0, BY0, by_, -bx_, -2.75, 2.75, spandrel(semi(uc, 2.6, ZA), left, right, 0.3))
+for uc, left, right in ((1.85, 0.0, 3.1), (4.35, 3.1, BL)):       # the two arches, the walling over them, their roll mouldings
+    K.relief('red', BX0, BY0, by_, -bx_, -2.75, 2.75, spandrel(semi(uc, 1.7, ZA), left, right, 0.3))
     for s_ in (-1.0, 1.0):
-        K.relief('red', BX0, BY0, by_, -bx_, s_ * 2.75, s_ * 2.95, semi(uc, 3.2, ZA) + semi(uc, 2.6, ZA)[::-1])
+        K.relief('red', BX0, BY0, by_, -bx_, s_ * 2.75, s_ * 2.95, semi(uc, 2.3, ZA) + semi(uc, 1.7, ZA)[::-1])
 K.relief('pave', BX0, BY0, by_, -bx_, -2.4, 2.4, quad(-0.3, 0.2, BL + 0.3, 0.32))
 for s_ in (-1.0, 1.0):
     K.relief('red', BX0, BY0, by_, -bx_, s_ * 2.35, s_ * 2.8, quad(0.0, 0.3, BL, 1.25))
     K.relief('red', BX0, BY0, by_, -bx_, s_ * 2.3, s_ * 2.85, quad(-0.1, 1.25, BL + 0.1, 1.4))
 GZ = RAMP[2]
 STEPS = 24
-arc_band('red', 44.2, 48.85, RAMP[0], RAMP[1], (-0.6, -0.1), (-0.6, GZ - 0.1), STEPS)          # the ramp, its paving ribbed across, its parapet
-arc_band('pave', 44.3, 48.4, RAMP[0], RAMP[1], (-0.12, 0.0), (GZ - 0.12, GZ), STEPS)
-arc_band('red', 48.4, 48.9, RAMP[0], RAMP[1], (-0.2, 1.0), (GZ - 0.2, GZ + 1.0), STEPS)
+arc_band('red', 43.2, 47.85, RAMP[0], RAMP[1], (-0.6, -0.1), (-0.6, GZ - 0.1), STEPS)          # the ramp, its paving ribbed across, its parapet
+arc_band('pave', 43.3, 47.4, RAMP[0], RAMP[1], (-0.12, 0.0), (GZ - 0.12, GZ), STEPS)
+arc_band('red', 47.4, 47.9, RAMP[0], RAMP[1], (-0.2, 1.0), (GZ - 0.2, GZ + 1.0), STEPS)
 for k in range(STEPS):
     am = math.radians(RAMP[0] + (RAMP[1] - RAMP[0]) * (k + 0.5) / STEPS)
     zm = GZ * (k + 0.5) / STEPS
-    K.relief('pave', 44.3 * math.cos(am), 44.3 * math.sin(am), math.sin(am), -math.cos(am), -0.07, 0.07, quad(0.0, zm - 0.05, 4.1, zm + 0.08))
-arc_band('red', 43.6, 48.85, RAMP[1] - 0.5, -78.0, (-0.6, GZ - 0.1), (-0.6, GZ - 0.1), 12)      # the landing along the wall to the gate
-arc_band('pave', 43.6, 48.4, RAMP[1] - 0.5, -78.0, (GZ - 0.12, GZ), (GZ - 0.12, GZ), 12)
-arc_band('red', 48.4, 48.9, RAMP[1] - 0.5, -78.0, (GZ - 0.2, GZ + 1.0), (GZ - 0.2, GZ + 1.0), 12)
-arc_band('red', 43.6, 48.9, -78.6, -78.0, (GZ - 0.1, GZ + 1.0), (GZ - 0.1, GZ + 1.0), 1)
+    K.relief('pave', 43.3 * math.cos(am), 43.3 * math.sin(am), math.sin(am), -math.cos(am), -0.07, 0.07, quad(0.0, zm - 0.05, 4.1, zm + 0.08))
+arc_band('red', 42.6, 47.85, RAMP[1] - 0.5, -78.0, (-0.6, GZ - 0.1), (-0.6, GZ - 0.1), 12)      # the landing along the wall to the gate
+arc_band('pave', 42.6, 47.4, RAMP[1] - 0.5, -78.0, (GZ - 0.12, GZ), (GZ - 0.12, GZ), 12)
+arc_band('red', 47.4, 47.9, RAMP[1] - 0.5, -78.0, (GZ - 0.2, GZ + 1.0), (GZ - 0.2, GZ + 1.0), 12)
+arc_band('red', 42.6, 47.9, -78.6, -78.0, (GZ - 0.1, GZ + 1.0), (GZ - 0.1, GZ + 1.0), 1)
 
 # ------------------------------------------------------------------ the outer gate: its arch in a rectangular frame between two turrets
-K.box('red', -6.5, -45.5, 6.5, -39.0, ZF - 0.5, 13.2)
-K.relief('red', 0.0, -45.5, 0.0, -1.0, -0.1, 1.0, arch_frame(pointed(0.0, 4.8, GZ + 4.0), GZ, -4.4, 4.4, GZ + 9.4))
-K.relief('red', 0.0, -45.5, 0.0, -1.0, -0.1, 0.5, arch_frame(pointed(0.0, 4.0, GZ + 4.0), GZ, -2.4, 2.4, GZ + 7.8))
-K.opening('door', 0.0, -45.5, GZ, 2.8, 5.4, 0.0, -1.0, 'pointed', 0.1)
+K.box('red', -6.5, -44.5, 6.5, -38.0, ZF - 0.5, 13.2)
+K.relief('red', 0.0, -44.5, 0.0, -1.0, -0.1, 1.0, arch_frame(pointed(0.0, 4.8, GZ + 4.0), GZ, -4.4, 4.4, GZ + 9.4))
+K.relief('red', 0.0, -44.5, 0.0, -1.0, -0.1, 0.5, arch_frame(pointed(0.0, 4.0, GZ + 4.0), GZ, -2.4, 2.4, GZ + 7.8))
+K.opening('door', 0.0, -44.5, GZ, 2.8, 5.4, 0.0, -1.0, 'pointed', 0.1)
 for q in (quad(-4.25, GZ + 9.1, 4.25, GZ + 9.25), quad(-4.25, GZ, -4.1, GZ + 9.25), quad(4.1, GZ, 4.25, GZ + 9.25)):
-    K.relief('marble', 0.0, -45.5, 0.0, -1.0, 0.9, 1.05, q)
+    K.relief('marble', 0.0, -44.5, 0.0, -1.0, 0.9, 1.05, q)
 for s_ in (-1.0, 1.0):
-    K.relief('marble', 0.0, -45.5, 0.0, -1.0, 0.9, 1.06, ring(s_ * 3.3, GZ + 8.1, 0.38, 10))
-K.relief('red', 0.0, -45.5, 0.0, -1.0, -0.1, 1.15, quad(-6.6, GZ + 9.4, 6.6, GZ + 9.8))
-chajja('red', rect(-6.5, -45.5, 6.5, -39.0), 12.8, 1.0, 0.4, 0.25, 1.3)
+    K.relief('marble', 0.0, -44.5, 0.0, -1.0, 0.9, 1.06, ring(s_ * 3.3, GZ + 8.1, 0.38, 10))
+K.relief('red', 0.0, -44.5, 0.0, -1.0, -0.1, 1.15, quad(-6.6, GZ + 9.4, 6.6, GZ + 9.8))
+chajja('red', rect(-6.5, -44.5, 6.5, -38.0), 12.8, 1.0, 0.4, 0.25, 1.3)
 for k in range(6):
-    merlon('red', -5.4 + 2.16 * k, -45.3, 0.0, -1.0, 13.2, 1.1, 0.95, -0.5, 0.0)
+    merlon('red', -5.4 + 2.16 * k, -44.3, 0.0, -1.0, 13.2, 1.1, 0.95, -0.5, 0.0)
 for s_ in (-1.0, 1.0):
-    tx, ty = s_ * 7.4, -44.3
+    tx, ty = s_ * 7.4, -43.3
     K.solid('red', octagon(tx, ty, 2.4), ZF - 0.5, 15.4)
     for z in (6.0, 11.0):
         K.band('red', octagon(tx, ty, 2.4), z, z + 0.35, 0.25)
@@ -684,15 +709,16 @@ for ob in set(bpy.data.objects) - BEFORE:
 # ------------------------------------------------------------------ people on the bridge, the ramp, the landing, the berm and the terraces; trees on the bank
 P0 = set(bpy.data.objects)
 SPOTS = []
-for r, off in ((51.5, 0.9), (54.5, -1.0), (57.8, 0.4)):
+for r, off in ((49.6, 0.9), (52.0, -1.0), (54.6, 0.4)):
     a = math.radians(TB)
-    SPOTS.append((r * math.cos(a) - off * math.sin(a), r * math.sin(a) + off * math.cos(a), 0.32))
+    xm, ym = r * math.cos(a) - off * math.sin(a), r * math.sin(a) + off * math.cos(a)
+    SPOTS.append((xm, ym, level(xm, ym) if r > BE else 0.32))
 for deg in (-115.5, -111.5, -107.5):
     t = (deg - RAMP[0]) / (RAMP[1] - RAMP[0])
-    SPOTS.append((46.3 * math.cos(math.radians(deg)), 46.3 * math.sin(math.radians(deg)), RAMP[2] * t))
-for r, deg, z in ((46.2, -100.0, GZ), (46.8, -133.0, 0.0), (46.8, -58.0, 0.0)):
+    SPOTS.append((45.3 * math.cos(math.radians(deg)), 45.3 * math.sin(math.radians(deg)), RAMP[2] * t))
+for r, deg, z in ((45.2, -100.0, GZ), (45.8, -133.0, 0.0), (45.8, -58.0, 0.0)):
     SPOTS.append((r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)), z))
-SPOTS += [(-2.5, -47.4, GZ), (2.8, -46.9, GZ), (2.5, 12.8, TZ), (8.5, 12.8, TZ), (11.0, 1.5, ZI),
+SPOTS += [(-2.5, -46.4, GZ), (2.8, -45.9, GZ), (2.5, 12.8, TZ), (8.5, 12.8, TZ), (11.0, 1.5, ZI),
           (6.0, 4.0, ZI), (11.0, 7.0, ZI), (-12.0, -6.0, ZI), (-17.0, -7.5, ZI), (-3.0, -16.0, ZI), (3.0, -19.0, ZI)]
 K.people(SPOTS, PL.people_scale(1.5), seed=1565)
 for ob in set(bpy.data.objects) - P0:
@@ -703,8 +729,8 @@ def avoid(x, y, r):
     return to_plan(x, y)[1] < YB + 3.0
 
 
-for k, (x, y, r, cap) in enumerate(((-36.0, 33.0, 6.0, 6), (-21.0, 43.0, 5.0, 5), (35.0, 34.0, 6.0, 6), (19.0, 45.0, 5.0, 5), (0.0, 49.0, 4.0, 4),
-                                   (-44.0, 28.0, 5.0, 5), (44.0, 28.0, 5.0, 5))):
+for k, (x, y, r, cap) in enumerate(((-34.0, 32.0, 6.0, 6), (-20.0, 41.0, 5.0, 5), (34.0, 32.0, 6.0, 6), (17.0, 43.0, 5.0, 5), (0.0, 45.0, 4.0, 4),
+                                   (-42.0, 27.0, 5.0, 5), (42.0, 27.0, 5.0, 5))):
     wood(land, (*to_tile(x, y), r * S), kind='broadleaf', size=0.06, density=1.4, cap=cap, seed=11 + 3 * k, edge=0.1, gaps=0.1, avoid=avoid)
 grass_drifts(land, None, size=0.014, density=1.0, cap=300, seed=23)
 

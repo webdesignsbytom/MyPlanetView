@@ -38,10 +38,12 @@ const HEADING = { LIVED: 'RESIDENT', VISITED: 'ADMITTED' };
 // stamps page: the user's wish, "need some symbols on the rectangular stamps ... we have done
 // planes and anchors and i dont want boats or stars", then "try the laurel sprigs"). The left one
 // is drawn round its middle: its stem bowed out like a bracket, five pairs of leaves pointing up
-// it, smaller towards the tip, and one at the tip; the right one is its mirror. Between them the
-// name has less room, so a long one is set smaller.
-const LAUREL_NAME_ROOM = 164;
-const LAUREL_AT = { left: 'translate(42 68)', right: 'translate(238 68) scale(-1 1)' };
+// it, smaller towards the tip, and one at the tip; the right one is its mirror. Drawn at three
+// quarters of the size first tried, out by the rules' ends (the user's word: "make them
+// smaller"). Between them the name has less room, so a long one is set smaller.
+const LAUREL_SIZE = 0.75;
+const LAUREL_NAME_ROOM = 160;
+const LAUREL_AT = { left: `translate(39 68) scale(${LAUREL_SIZE})`, right: `translate(241 68) scale(${-LAUREL_SIZE} ${LAUREL_SIZE})` };
 const LEAF = 'M0 0Q5.5 -2.3 11 0Q5.5 2.3 0 0Z';
 const LAUREL = (() => {
   const [from, bow, to] = [
@@ -65,7 +67,7 @@ const LAUREL = (() => {
 function LaurelSprig({ side }) {
   return (
     <g transform={LAUREL_AT[side]} data-stamp-laurel={side}>
-      <path d={LAUREL.stem} fill='none' stroke='currentColor' strokeWidth='1.4' strokeLinecap='round' />
+      <path d={LAUREL.stem} fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' />
       {LAUREL.leaves.map((leaf) => (
         <path key={leaf} d={LEAF} transform={leaf} fill='currentColor' />
       ))}

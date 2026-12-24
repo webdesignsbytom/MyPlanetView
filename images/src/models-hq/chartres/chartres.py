@@ -427,12 +427,12 @@ for d in (26, 58, 90, 122, 154):
 # ================================================================== the west front
 K.box('stone', -7.6, FY, 7.6, NY0 + 1.0, -0.2, 46.0)
 K.prism_y('stone', FY, NY0 + 1.0, [(-7.6, 45.9), (7.6, 45.9), (0.0, 55.0)])
-portal(0.0, FY, 0.0, 3.0, 8.6, 0.0, -1.0, orders=3, step=0.38)       # the Royal Portal
+portal(0.0, FY, 0.0, 2.8, 10.0, 0.0, -1.0, orders=3, step=0.45)       # the Royal Portal
 for sx in (-1.0, 1.0):
-    portal(sx * 4.95, FY, 0.0, 2.3, 7.2, 0.0, -1.0, orders=3, step=0.38)
-K.box('trim', -7.6, FY - 0.6, 7.6, FY, 10.4, 11.2)
-for x, w, h in ((-4.6, 2.3, 8.6), (0.0, 2.7, 9.6), (4.6, 2.3, 8.6)):    # the three lancets
-    lancet(x, FY, 12.2, w, h, 0.0, -1.0, depth=0.8, orders=2, t=0.32)
+    portal(sx * 5.15, FY, 0.0, 2.1, 8.4, 0.0, -1.0, orders=3, step=0.45)
+K.box('trim', -7.6, FY - 0.6, 7.6, FY, 11.7, 12.5)
+for x, w, h in ((-4.6, 2.3, 7.6), (0.0, 2.7, 8.6), (4.6, 2.3, 7.6)):    # the three lancets
+    lancet(x, FY, 13.4, w, h, 0.0, -1.0, depth=0.8, orders=2, t=0.32)
 rose_window('chWestRose', 0.0, FY, 30.0, 5.2, 0.0, -1.0)
 K.box('trim', -7.6, FY - 0.6, 7.6, FY, 36.6, 37.2)                     # the gallery of kings
 K.box('trim', -7.6, FY - 0.6, 7.6, FY, 40.3, 40.9)
@@ -498,7 +498,7 @@ for j in range(4):
 for j in range(4):
     a = j * math.pi / 2
     ap = r_at(SPROF, 2.0) * math.cos(math.pi / 8)
-    K.dormer(tx + ap * math.cos(a), ty + ap * math.sin(a), 48.0, 2.4, 6.0, math.cos(a), math.sin(a), wall='old', roof='old', glass='dark', out=1.4)
+    K.dormer(tx + ap * math.cos(a), ty + ap * math.sin(a), 48.0, 3.2, 7.5, math.cos(a), math.sin(a), wall='old', roof='old', glass='dark', out=1.4)
     b = math.pi / 4 + a
     ap = r_at(SPROF, 20.0) * math.cos(math.pi / 8)
     K.dormer(tx + ap * math.cos(b), ty + ap * math.sin(b), 66.0, 1.2, 2.8, math.cos(b), math.sin(b), wall='old', roof='old', glass='dark', out=0.9)

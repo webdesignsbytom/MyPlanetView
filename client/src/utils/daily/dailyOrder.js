@@ -61,7 +61,7 @@ export const DAILY_ORDER = Object.freeze([
   'konark', 'shirakawa-go', 'vlkolinec', 'macao', 'hercules-kassel', 'matterhorn',
   'marrakesh', 'kaesong', 'mount-pelee', 'fagus-factory', 'el-tajin', 'cologne-cathedral',
   'skellig-michael', 'rock-islands', 'bahla-fort', 'cesky-krumlov', 'suomenlinna', 'alamo',
-  'chogha-zanbil', 'cristo-rei-dili', 'torres-del-paine', 'carcassonne', 'abu-simbel', 'terracotta-army',
+  'chogha-zanbil', 'torres-del-paine', 'carcassonne', 'abu-simbel', 'terracotta-army',
   'tarraco', 'grand-place', 'catalhoyuk', 'quseir-amra', 'coimbra', 'loango',
   'san-cristobal-de-la-laguna', 'saint-emilion', 'agrigento', 'skara-brae', 'leptis-magna', 'potala-palace',
   'aapravasi-ghat', 'christ-the-redeemer', 'holstentor', 'fourviere', 'bahai-gardens', 'port-royal',

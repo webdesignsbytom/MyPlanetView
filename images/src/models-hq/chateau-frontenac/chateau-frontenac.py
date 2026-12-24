@@ -7,7 +7,7 @@
 # dormers in the great tower's; the central pavilion with its arched doorway; the central tower rising behind under
 # its tall copper roof, a bartizan at each corner. Dufferin Terrace before it: the boardwalk on its stone retaining
 # wall, the cast-iron railing along the cliff's edge, the green-roofed kiosks on their white columns, lamps, benches,
-# the Champlain monument, the stair down at its west end, people. Below, Cap Diamant's cliff of grey shale, its hard
+# the Champlain monument, people. Below, Cap Diamant's cliff of grey shale, its hard
 # beds standing out as ledges between faces, talus at its foot, dying away inside the rim; the Petit-Champlain
 # quarter's stone houses with steep roofs, firewalls, chimneys and dormers among clumps of trees; the quay and its
 # promenade; the St Lawrence with the Québec-Lévis ferry and its wake.
@@ -41,7 +41,6 @@ YQ = -58.5                                           # the quay's face
 QX = 48.0                                            # the quay's half length
 CLIFF = [(-1.48, -0.3), (-1.05, -0.47), (-0.35, -0.47), (0.35, -0.47), (0.9, -0.47), (1.48, -0.3)]
 TX_W, TX_E, TY_F, TY_B = -58.0, 47.5, -26.6, -10.9  # the terrace
-STAIR = (-20.5, -15.5)                               # the stair down from the terrace's west end
 
 # the château's wings: x0, y0, x1, y1, the walls' height and the roof's rise
 FRONT = (-30.0, -11.0, 26.0, 3.0, 24.0, 13.0)
@@ -88,13 +87,18 @@ def ground_m(xm, ym):
     return SEA + (land_h - SEA) * sst(YQ - bw, YQ + bw, ym)
 
 
-def flat_w(xm, ym, r):
-    """How far the ground is levelled to the clifftop: under the terrace (from just inside its wall) and round the
-    château, fading out towards the rim and away from the terrace's ends."""
+def flat_w(xm, ym):
+    """How far the ground takes the clifftop's shape: all of it under the terrace (from just inside its wall); behind
+    the brink everywhere else, starting further back past the terrace's ends where the cliff dies away."""
     if TX_W + 0.5 < xm < TX_E - 0.5 and TY_F + 0.3 < ym < TY_B + 2.0:
         return 1.0
-    return (sst(-66.0, -58.0, xm) * (1.0 - sst(49.0, 56.0, xm)) * sst(-22.0, -17.0, ym) * (1.0 - sst(48.0, 58.0, ym))
-            * (1.0 - sst(1.02, 1.16, r)))
+    ya = -22.0 + 12.0 * ((1.0 - sst(-76.0, -60.0, xm)) + sst(50.0, 66.0, xm))
+    return sst(ya, ya + 6.0, ym)
+
+
+def top_m(r):
+    """The clifftop's height in metres: level round the château, falling away in a long grassy slope to the rim."""
+    return Z0 * (1.0 - sst(1.06, 1.47, r))
 
 
 class Site:
@@ -108,8 +112,8 @@ class Site:
         self.shingle = land_.mat(material('cfShingle', '#9a9286', 0.9, vary='#8a8377', vary_scale=1.0 / (0.6 * S), bump=0.4, bump_scale=1.0 / (0.15 * S)))
 
     def shape(self, x, y, z):
-        w = flat_w(x / S, y / S, math.hypot(x, y))
-        return z + (Z0 * S - z) * w
+        w = flat_w(x / S, y / S)
+        return z + (top_m(math.hypot(x, y)) * S - z) * w
 
     def pick(self, z, nzv, x, y):
         xm, ym = x / S, y / S
@@ -129,8 +133,8 @@ class Site:
             return self.flags
         if -49.5 < xm < 43.5 and -11.0 < ym < 37.5:
             return self.flags
-        if xm < TX_W and STAIR[0] - 0.3 < ym < STAIR[1] + 0.3 and xm > -74.0 + 3.0 * scenery._nz(x * 3.0, y * 3.0, 4.1):
-            return self.flags
+        if ym > -20.0 and nzv < 0.5:
+            return 0                                                  # the clifftop's long slopes grassed, never bare earth
         return None
 
     def clear(self, x, y, r):
@@ -517,8 +521,7 @@ chimney(33.0, 8.0, hip_z(33.0, 8.0, *EAST[:4], Z0 + EAST[4], EAST[5]) - 1.5, Z0 
 K.box('quay', TX_W, TY_F, TX_E, TY_B, Z0 - 9.0, DECK - 0.25)
 K.box('deck', TX_W + 0.3, TY_F + 0.5, TX_E - 0.3, TY_B, DECK - 0.3, DECK)
 K.box('stone', TX_W - 0.15, TY_F - 0.3, TX_E + 0.15, TY_F + 0.55, DECK - 0.55, DECK + 0.15)
-for ya, yb in ((TY_F + 0.55, STAIR[0] - 0.5), (STAIR[1] + 0.5, TY_B)):
-    K.box('stone', TX_W - 0.15, ya, TX_W + 0.35, yb, DECK - 0.55, DECK + 0.14)
+K.box('stone', TX_W - 0.15, TY_F + 0.55, TX_W + 0.35, TY_B, DECK - 0.55, DECK + 0.14)
 K.box('stone', TX_E - 0.35, TY_F + 0.55, TX_E + 0.15, TY_B, DECK - 0.55, DECK + 0.14)
 for zc in (Z0 - 3.0, Z0 - 6.0):
     K.box('quay', TX_W - 0.1, TY_F - 0.35, TX_E + 0.1, TY_F + 0.3, zc, zc + 0.45)
@@ -542,17 +545,7 @@ def railing(ax, ay, bx, by, z):
 
 
 railing(TX_W + 0.1, TY_F - 0.05, TX_E - 0.1, TY_F - 0.05, DECK + 0.15)
-railing(TX_W + 0.1, TY_F + 0.3, TX_W + 0.1, STAIR[0] - 0.6, DECK + 0.14)
-railing(TX_W + 0.1, STAIR[1] + 0.6, TX_W + 0.1, TY_B - 1.0, DECK + 0.14)
-
-# the stair down from the west end to the walk
-zw_ = zg(TX_W - 4.0, (STAIR[0] + STAIR[1]) / 2)
-NST = max(1, int(math.ceil((DECK - zw_) / 0.3)))
-RISE = (DECK - zw_) / NST
-for i in range(NST):
-    K.box('stone', TX_W - 0.42 * (i + 1), STAIR[0], TX_W - 0.42 * i, STAIR[1], zw_ - 1.6, DECK - RISE * (i + 1))
-for ya, yb in ((STAIR[0] - 0.5, STAIR[0]), (STAIR[1], STAIR[1] + 0.5)):
-    K.prism_y('stone', ya, yb, [(TX_W - 0.42 * NST - 0.2, zw_ - 1.6), (TX_W + 0.35, zw_ - 1.6), (TX_W + 0.35, DECK + 0.75), (TX_W - 0.42 * NST - 0.2, zw_ + 0.45)])
+railing(TX_W + 0.1, TY_F + 0.3, TX_W + 0.1, TY_B - 1.0, DECK + 0.14)
 
 
 def kiosk(x, y, z):
@@ -723,10 +716,10 @@ for outline, z in ((offset_outline(CAB, 0.05), SEA + 5.9), (offset_outline(UPPER
         for k in range(max(1, int(ln / 1.4)) + 1):
             t = k / max(1, int(ln / 1.4))
             K.box('white', ax + (bx - ax) * t - 0.04, ay + (by - ay) * t - 0.04, ax + (bx - ax) * t + 0.04, ay + (by - ay) * t + 0.04, z, z + 1.0)
-for k in range(6):
+for k in range(5):
     for s in (-1, 1):
-        px, py = fw(-16.0 - 2.2 * k, s * (1.8 + 0.6 * k))
-        K.blob('foam', px, py, SEA + 0.02, 0.9 + 0.15 * k, 0.16)
+        px, py = fw(-15.8 - 2.0 * k, s * (1.6 + 0.45 * k))
+        K.blob('foam', px, py, SEA + 0.02, 0.75 + 0.1 * k, 0.14)
 for s in (-1, 1):
     px, py = fw(14.0, s * 1.6)
     K.blob('foam', px, py, SEA + 0.02, 0.9, 0.18)
@@ -745,20 +738,21 @@ def avoid(x, y, r):
         return True
     if -68.0 - rr < xm < 52.0 + rr and -29.0 - rr < ym < 40.0 + rr:
         return True
-    if xm < TX_W and STAIR[0] - 3.0 - rr < ym < STAIR[1] + 3.0 + rr:
-        return True
     return any(a - rr - 1.5 < xm < c + rr + 1.5 and b - rr - 1.5 < ym < d_ + rr + 1.5 for a, b, c, d_ in HBOX)
 
 
 wood(land, lambda x, y: min((y / S + 52.0) / 5.0, (-28.0 - y / S) / 5.0), kind='mixed', size=0.06, density=1.0, cap=34, seed=11, edge=0.3, gaps=0.3, avoid=avoid)
 wood(land, lambda x, y: (y / S + 26.0) / 6.0, kind='mixed', size=0.065, density=1.0, cap=60, seed=23, edge=0.3, gaps=0.3, avoid=avoid)
+for k, (cx, cy, rr_) in enumerate(((-18.0, -48.5, 7.5), (23.0, -48.5, 6.5), (-57.0, -46.0, 7.0), (55.0, -45.0, 7.0), (-38.0, -42.0, 5.5), (3.0, -42.0, 5.5),
+                                    (40.0, -42.0, 5.5), (-74.0, 6.0, 7.5), (-66.0, 36.0, 7.0))):
+    wood(land, (cx * S, cy * S, rr_ * S), kind='broadleaf', size=0.05, density=1.4, cap=9, seed=40 + k, edge=0.2, gaps=0.0,
+         colours=('#4a7a32', '#57883a', '#3f6c2c'), avoid=avoid)
 grass_drifts(land, None, size=0.018, density=1.1, cap=320, seed=29, colours=('#62833d', '#71904a', '#5a7a38'), avoid=avoid)
 
 # ------------------------------------------------------------------ people: on the terrace, the stair, the promenade, the ferry
 TERRACE = [(-52.0, -19.0), (-41.5, -17.0), (-37.0, -23.5), (-33.5, -17.5), (-24.0, -20.0), (-19.5, -15.5), (-10.0, -24.0), (-6.5, -18.5),
            (0.5, -21.0), (2.5, -16.0), (8.0, -19.5), (17.0, -21.5), (21.5, -16.5), (26.5, -23.8), (34.5, -19.0), (39.0, -23.0), (46.0, -22.5)]
 PEOPLE = [(x, y, DECK) for x, y in TERRACE]
-PEOPLE += [(TX_W - 0.42 * NST * 0.4, -17.5, zw_ + (DECK - zw_) * 0.6), (TX_W - 0.42 * NST - 4.0, -18.5, zg(TX_W - 0.42 * NST - 4.0, -18.5))]
 for x, y in ((-44.0, -56.2), (-31.0, -55.0), (-17.0, -56.5), (-5.0, -55.4), (6.0, -57.0), (21.0, -55.8), (28.5, -56.6), (41.0, -55.5)):
     PEOPLE.append((x, y, zg(x, y)))
 for u, v, z in ((-13.0, -1.6, SEA + 3.1), (-12.0, 1.4, SEA + 3.1), (-4.0, -2.2, SEA + 8.0), (0.5, 1.8, SEA + 8.0)):
