@@ -16,8 +16,6 @@ from scenery import *
 from scenery import RIM_IN
 from mathutils import noise as mnoise
 
-import time
-T0 = time.time()
 setup(base=False)
 S = 0.04
 PK = Plan(S)
@@ -48,7 +46,7 @@ def N(x, y, z=0.0):
 
 def deck(u):
     """The deck's height: a hump over each arch, dipping over the piers, ramping down onto the banks."""
-    hump = max(z - 2.3 * ((u - c) / r) ** 2 for c, r, z in ARCHES)
+    hump = max(z - 3.0 * ((u - c) / r) ** 2 for c, r, z in ARCHES)
     return max(hump, 6.4 + (END - abs(u)) * 0.15)
 
 
@@ -57,7 +55,7 @@ def bank(u, v):
     """Metres above the base's top: the pebble bed, the rocky banks where the abutments sit, the slopes above."""
     d = abs(u) + 3.5 * N(v * 0.05, u * 0.01, 1.0) * sst(6.0, 20.0, abs(v))
     w = 4.0 + 9.0 * sst(8.0, 22.0, abs(v))                # steep and rocky where the abutments sit, softer slopes away from them
-    z = 0.6 + 6.0 * sst(23.5, 23.5 + w, d) + 2.5 * sst(27.0, 36.0, d) + 0.25 * N(u * 0.15, v * 0.15, 2.0) * sst(20.0, 30.0, d)
+    z = 0.6 + 6.0 * sst(23.5, 23.5 + w, d) + 0.8 * sst(27.0, 33.0, d) + 0.25 * N(u * 0.15, v * 0.15, 2.0) * sst(20.0, 30.0, d)
     return z
 
 
@@ -99,8 +97,8 @@ class Site:
         u, v = to_local(x, y)
         if path_in(u, v, x, y) > 0.0:
             return self.cobble
-        if nzv < 0.72:
-            return self.rock
+        if nzv < 0.72 and abs(v) < 12.0 + 3.0 * N(u * 0.2, 5.0, 5.0) and abs(u) < 29.0:
+            return self.rock                              # the rocky banks the abutments sit on
         if z < S * 1.1 and river.local(x, y)[1] < 0.3 + 0.05 * N(x * 4.0, y * 4.0, 4.0):
             return self.pebble
         return None
@@ -121,9 +119,8 @@ class Site:
 land = Land(base=base, grass=('#6f8f45', '#7b9a4f'), earth='#7d6a52')
 site = land.add(Site(land))
 river = meander_river(land, [to_tile(4.0, 45.0), to_tile(1.0, 14.0), to_tile(0.0, 0.0), to_tile(-2.0, -16.0), to_tile(-6.0, -45.0)],
-                      width=0.3, depth=0.03, level=-0.02, wiggle=0.45, seed=27, bar='pebble', reeds=30, riffles=2, colour='#4f9089')
+                      width=0.3, depth=0.03, level=-0.02, wiggle=0.45, seed=27, bar='pebble', reeds=16, riffles=2, colour='#4f9089')
 land.build(rings=340, segs=1100)
-print('STAGE built', round(time.time() - T0, 1))
 
 
 def zg(u, v):
@@ -199,7 +196,6 @@ def bridge():
 
 
 place(bridge)
-print('STAGE bridge', round(time.time() - T0, 1))
 
 
 # ------------------------------------------------------------------ a stone house with its slate roof on the left bank, behind
@@ -219,7 +215,6 @@ def house():
 
 
 place(house)
-print('STAGE house', round(time.time() - T0, 1))
 
 
 # ------------------------------------------------------------------ boulders in groups in the bed
@@ -265,7 +260,6 @@ wood(land, groves([(-31.0, 3.0, 3.5), (-5.0, 28.0, 6.0), (10.0, 27.0, 5.0), (29.
 wood(land, groves([(-16.0, 26.0, 4.5), (21.0, 22.0, 4.5)]), kind='conifer', size=0.08, density=1.6, cap=40, seed=73, colours=PINE, gaps=0.05, edge=0.0)
 wood(land, groves([(-28.0, -12.0, 3.0), (26.0, -14.0, 3.0)]), kind='broadleaf', size=0.06, density=2.2, cap=40, seed=74, colours=OAK, gaps=0.05, edge=0.0)
 grass_drifts(land, None, size=0.016, density=2.0, cap=800, seed=31, colours=('#62833d', '#71904a', '#5a7a38'))
-print('STAGE woods', round(time.time() - T0, 1))
 
 KP = Kit(PK)
 spots = []

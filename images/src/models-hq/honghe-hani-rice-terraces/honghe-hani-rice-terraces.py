@@ -20,21 +20,21 @@ PL = Plan(S)
 K = Kit(PL)
 RIN = PLINTH_R - 0.01           # as ground_tile lays its rings
 R = RIN / S                     # the tile's radius in metres
-RISE, WALL, LIP, BUND_H = 3.0, 1.7, 1.3, 0.35      # a terrace's height, its wall's lean, the lip's width, the bunds' height
+RISE, WALL, LIP, BUND_H = 3.4, 1.6, 1.4, 0.4      # a terrace's height, its wall's lean, the lip's width, the bunds' height
 RISE_V = 2.4                    # the village's platforms
 rng = random.Random(1111)
 
-M['hnSilver'] = material('haniFloodedSilver', '#a9c0cc', 0.05, vary='#9bb4c2', vary_scale=20, coat=0.7, bump=0.02, bump_scale=60)
-M['hnBlue'] = material('haniFloodedBlue', '#7ea4bd', 0.05, vary='#7299b3', vary_scale=20, coat=0.7, bump=0.02, bump_scale=60)
-M['hnMud'] = material('haniFloodedMud', '#a99f83', 0.12, vary='#9b9276', vary_scale=20, coat=0.5, bump=0.03, bump_scale=60)
+M['hnSilver'] = material('haniFloodedSilver', '#86aec6', 0.05, vary='#7aa4bd', vary_scale=20, coat=0.35, bump=0.02, bump_scale=60)
+M['hnBlue'] = material('haniFloodedBlue', '#5a8db5', 0.05, vary='#5083ab', vary_scale=20, coat=0.35, bump=0.02, bump_scale=60)
+M['hnMud'] = material('haniFloodedMud', '#9c8b66', 0.12, vary='#8e7e5b', vary_scale=20, coat=0.3, bump=0.03, bump_scale=60)
 M['hnYoung'] = material('haniYoungRice', '#94bf4f', 0.8, vary='#86b346', vary_scale=40, bump=0.25, bump_scale=300)
 M['hnSeed'] = material('haniSeedBed', '#5e9a39', 0.8, vary='#548e32', vary_scale=40, bump=0.25, bump_scale=300)
-M['hnRiser'] = cavity(material('haniTerraceWall', '#75693f', 0.9, vary='#5f6a37', vary_scale=6, bump=0.45, bump_scale=60), 0.02, 0.55)
+M['hnRiser'] = cavity(material('haniTerraceWall', '#6a5d39', 0.9, vary='#56602f', vary_scale=6, bump=0.45, bump_scale=60), 0.02, 0.55)
 M['hnBund'] = material('haniBund', '#6a9638', 0.85, vary='#5d8a31', vary_scale=10, bump=0.3, bump_scale=200)
 M['hnForest'] = material('haniForestFloor', '#33572a', 0.9, vary='#2c4d24', vary_scale=10, bump=0.3, bump_scale=120)
 M['hnYard'] = material('haniYard', '#b08b5f', 0.9, vary='#a07d53', vary_scale=20, bump=0.2, bump_scale=200)
 M['hnStone'] = cavity(material('haniStoneWall', '#8f8675', 0.9, vary='#7a7262', vary_scale=8, bump=0.5, bump_scale=60), 0.02, 0.5)
-M['hnPath'] = material('haniPath', '#bcae92', 0.85, vary='#ab9e83', vary_scale=30, bump=0.3, bump_scale=200)
+M['hnPath'] = material('haniPath', '#a6987c', 0.85, vary='#968a70', vary_scale=30, bump=0.3, bump_scale=200)
 M['hnWall'] = cavity(material('haniRammedEarth', '#bb9263', 0.9, vary='#a98157', vary_scale=25, bump=0.25, bump_scale=200), 0.02, 0.6)
 M['hnEarthRoof'] = material('haniEarthRoof', '#a3825a', 0.92, vary='#93754f', vary_scale=25, bump=0.3, bump_scale=200)
 M['hnThatch'] = thatch('haniThatch', '#a08a5f', '#6f5e43')
@@ -59,7 +59,7 @@ def raw(x, y):
     spur = (0.11 * np.cos(2 * np.pi * (xn - 0.18) / 0.74) + 0.04 * np.cos(2 * np.pi * (xn + 0.21) / 0.31)
             + 0.03 * np.sin(2 * np.pi * (0.9 * xn + 0.6 * yn) / 0.27))
     t = yn + spur * np.exp(-((yn + 0.1) / 0.8) ** 2)
-    return 104.0 * sstep(-1.08, 0.95, t) + 2.5 * np.sin(7.3 * xn + 1.2) * np.cos(6.1 * yn - 0.4)
+    return 84.0 * sstep(-1.08, 0.95, t) + 2.5 * np.sin(7.3 * xn + 1.2) * np.cos(6.1 * yn - 0.4)
 
 
 def village_w(x, y):
@@ -92,7 +92,7 @@ def wobble(x, y):
 
 def forestness(x, y, h, g):
     """Above 0 the forest: over the crest and on the steepest ground."""
-    return np.maximum((g - 1.25) / 0.35, (h - 91.0) / 5.0) + 0.45 * wobble(x, y)
+    return np.maximum((g - 1.25) / 0.35, (h - 74.0) / 4.5) + 0.45 * wobble(x, y)
 
 
 def stepped(h, g, rise):
@@ -160,6 +160,7 @@ def surface(x, y):
     z = z + np.where(lip | cross, BUND_H, 0.0) * (1.0 - sstep(0.95, 0.975, r))
     v = ((n.astype(np.int64) * 73856093) ^ (bi * 19349663) ^ (bj * 83492791)) % 1000 / 1000.0
     kind = np.select([v < top for _, top in KIND_SHARES], [k for k, _ in KIND_SHARES])
+    kind = np.where((n < 1) | (r > 0.955), 3, kind)                  # the valley's floor and the rim's edge one green
     info = dict(F=F, inV=inV, riser=paddy & (f > 1.0 - tw), bund=lip | cross, kind=kind, path=path_d(x, y) < 1.3)
     return z, info
 
@@ -169,7 +170,7 @@ def ground_at(x, y):
 
 
 # ------------------------------------------------------------------ the ground and the rim one piece, worked out over ground_tile's grid at once
-TR, TS = 480, 2400
+TR, TS = 420, 2100
 _rad = RIN * np.arange(1, TR + 1) / TR
 _ang = 2 * np.pi * np.arange(TS) / TS
 _vx, _vy = _rad[:, None] * np.cos(_ang), _rad[:, None] * np.sin(_ang)

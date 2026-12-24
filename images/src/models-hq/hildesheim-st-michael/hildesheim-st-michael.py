@@ -218,7 +218,7 @@ for k, ((xa, xb), (top, rise)) in enumerate(zip(((-24, -14), (14, 24)), ((31.0, 
     xc = (xa + xb) / 2
     block(xa, -18, xb, 18, 17.0)
     K.prism_y('wall', -18, 18, [(X(xa), 16.95), (X(xb), 16.95), (X(xc), 23.8)])
-    K.prism_y('roof', -18.6, 18.6, coursed_profile(X(xa) - 0.7, X(xb) + 0.7, 16.8, X(xc), 24.2, 14, lip=0.14))
+    K.prism_y('roof', -17.7, 17.7, coursed_profile(X(xa) - 0.7, X(xb) + 0.7, 16.8, X(xc), 24.2, 14, lip=0.14))
     K.arch_frieze(X(xa), 18.0, X(xa), -18.0, 16.3, 30, 0.7, 'trim', 'reveal')            # down its west side
     K.arch_frieze(X(xa), -18.0, X(xb), -18.0, 16.3, 8, 0.7, 'trim', 'reveal')            # along its south gable's foot
     for y in (-17.6, -11.5, 11.5, 17.6):
@@ -262,7 +262,7 @@ for k, ((xa, xb), (top, rise)) in enumerate(zip(((-24, -14), (14, 24)), ((31.0, 
 # ------------------------------------------------------------------ the west choir over its crypt, its apse in the ambulatory; the east choir
 block(-34, -6, -24, 6, 15.0)
 K.prism_x('wall', X(-34), X(-24), [(-6.0, 14.95), (6.0, 14.95), (0.0, 20.8)])
-K.prism_x('roof', X(-34), X(-24), coursed_profile(-6.7, 6.7, 14.8, 0.0, 21.2, 10, lip=0.14))
+K.prism_x('roof', X(-33.7), X(-24), coursed_profile(-6.7, 6.7, 14.8, 0.0, 21.2, 10, lip=0.14))
 K.arch_frieze(X(-34), -6.0, X(-24), -6.0, 14.3, 8, 0.7, 'trim', 'reveal')
 lesene(X(-29.0), -6.0, 0.0, -1.0, 0.9, 13.6)
 for x in (-31.5, -26.5):
@@ -276,7 +276,7 @@ K.apse(X(-34), 0.0, 9.3, 6.8, 2.6, 180.0, wall='wall', roof='roof', trim='trim',
        windows=(-60.0, -20.0, 20.0, 60.0), window_w=1.0, window_h=1.8, plinth=0.9)
 block(24, -5, 28, 5, 13.0)
 K.prism_x('wall', X(24), X(28), [(-5.0, 12.95), (5.0, 12.95), (0.0, 17.8)])
-K.prism_x('roof', X(24), X(28), coursed_profile(-5.6, 5.6, 12.8, 0.0, 18.2, 8, lip=0.14))
+K.prism_x('roof', X(24), X(27.7), coursed_profile(-5.6, 5.6, 12.8, 0.0, 18.2, 8, lip=0.14))
 K.arch_frieze(X(24), -5.0, X(28), -5.0, 12.3, 3, 0.7, 'trim', 'reveal')
 K.apse(X(28), 0.0, 4.2, 12.0, 3.2, 0.0, wall='wall', roof='roof', trim='trim', recess='reveal', bays=3, frieze=2, windows=(-40.0, 0.0, 40.0),
        window_w=1.0, window_h=2.6, plinth=0.9)

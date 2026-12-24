@@ -209,14 +209,14 @@ for side in (1, -1):
         K.parapet(run, QT, h=0.85, spacing=2.4, role='rail')
 
 # ------------------------------------------------------------------ the houses on both banks, their horse-head gables to the camera
-WILLOWS = ((-30.0, -1, 7.5), (-30.0, 1, 7.0), (32.0, 1, 6.5), (-6.0, 1, 5.0))   # (along, bank, radius)
+WILLOWS = ((-41.0, -1, 6.0), (-41.0, 1, 6.0), (39.0, 1, 5.5))   # (along, bank, radius): at the rows' ends, upstream and downstream
 WPOS = []
 for s, side, r in WILLOWS:
     hw = abs(across(*edge(CANAL.local(s * DX * S, s * DY * S)[0], side)))
     x, y = s * DX + side * (hw + QW + 2.5 + 0.5 * r) * NX, s * DY + side * (hw + QW + 2.5 + 0.5 * r) * NY
     WPOS.append((x, y, r))
-    RES.append((x, y, 0.7 * r))
-WRES = [(x, y, 0.7 * r) for x, y, r in WPOS]
+    RES.append((x, y, 0.5 * r))
+WRES = [(x, y, 0.5 * r) for x, y, r in WPOS]
 
 
 def jiangnan(k, w, d, h, tone):
@@ -258,8 +258,8 @@ def house_ok(x0, y0, x1, y1):
     k = CANAL.local((x0 + x1) / 2 * S, (y0 + y1) / 2 * S)[0]
     if min(abs(a) for a in sides) < abs(across(*edge(k, side))) + QW + 0.5:
         return False
-    for t in range(0, 13, 3):                                  # nothing just before the bridge, between it and the camera
-        if any(on_bridge(x, y + t, 1.5) for x, y in corners):
+    for t in range(0, 25, 3):                                  # nothing between the camera and the arches, nor just before the ramps
+        if any(on_bridge(x, y + t, 1.5) and (t < 13 or abs(across(x - BX, y + t - BY)) < T / 2 + 3.0) for x, y in corners):
             return False
     cx, cy, rad = (x0 + x1) / 2, (y0 + y1) / 2, 0.5 * math.hypot(x1 - x0, y1 - y0)
     return not any(math.hypot(cx - x, cy - y) < rad + r * 0.8 for x, y, r in RES)

@@ -78,7 +78,7 @@ def h_land(x, y):
 
 # ------------------------------------------------------------------ materials
 M['pcSea'] = material('pcSea', '#2d6a90', 0.06, vary='#3a7aa0', vary_scale=4, coat=0.8, bump=0.08, bump_scale=30)
-M['pcWall'] = cavity(rubble('pcWall', '#57524d', '#44403c', 0.7, 0.4, S, vary='#4e4a45'), 0.02, 0.6)
+M['pcWall'] = cavity(rubble('pcWall', '#46423e', '#383431', 0.7, 0.4, S, vary='#403c38'), 0.02, 0.6)
 M['pcAdega'] = cavity(rubble('pcAdega', '#5c5752', '#47433f', 0.8, 0.45, S, vary='#544f4a'), 0.02, 0.6)
 M['pcBasalt'] = cavity(material('pcBasalt', '#4a4642', 0.85, vary='#433f3b', vary_scale=1.0 / (0.5 * S)), 0.02, 0.6)
 M['pcWhite'] = cavity(material('pcWhite', '#f3f0e8', 0.85, vary='#ebe7dd', vary_scale=1.0 / (1.5 * S)), 0.02, 0.6)
@@ -107,7 +107,7 @@ while u < 1.36:
     LONG.append(u)
     u += rng.uniform(0.17, 0.23)
 LANES = (3, 8)                                                        # the strips that are lanes (canadas)
-LANE_W = 0.045
+LANE_W = 0.035
 
 
 def long_u(j, v):
@@ -135,7 +135,7 @@ class Coast:
         self.i_sea = land.mat(M['pcSea'])
         self.i_foam = land.mat(material('pcFoam', '#d8e7ec', 0.6, vary='#c6dbe2', vary_scale=60.0))
         self.i_rock = land.mat(scenery_rock('pcLava', '#4d4844', dark='#45403c', scale=0.03, bump=0.8, ao=0.015))
-        self.i_lane = land.mat(material('pcLane', '#7a736b', 0.95, vary='#6e675f', vary_scale=60.0, bump=0.4, bump_scale=400.0))
+        self.i_lane = land.mat(material('pcLane', '#6c665e', 0.95, vary='#625c55', vary_scale=60.0, bump=0.4, bump_scale=400.0))
         self.i_road = land.mat(material('pcRoad', '#5f5e60', 0.8, vary='#575658', vary_scale=40.0))
         self.i_grass = land.mat(material('pcPasture', '#6c8e43', 0.92, vary='#77994a', vary_scale=5.0, bump=0.15, bump_scale=320.0))
 
@@ -169,7 +169,7 @@ class Coast:
         return None
 
 
-land = Land(base=h_land, grass=('#58524c', '#605953'), earth='#524c47', cut='#4d4843')
+land = Land(base=h_land, grass=('#6a6259', '#726a60'), earth='#635b53', cut='#5d564e')
 land.add(Coast())
 land.build(rings=420, segs=1260)
 taken = []                                                            # (x, y, r) spots the walls and vines keep out of
@@ -332,13 +332,13 @@ for j, a, b in CELLS:
     role = f'vine{rng.randrange(3)}'
     if b - a < 0.05:
         continue
-    for _ in range(rng.randint(3, 6)):
+    for _ in range(rng.randint(6, 10)):
         v = rng.uniform(a + 0.022, b - 0.022)
         u0, u1 = long_u(j, v) + 0.022, long_u(j + 1, v) - 0.022
         if u1 <= u0:
             continue
         p = T(rng.uniform(u0, u1), v)
-        rr = rng.uniform(0.9, 1.6)
+        rr = rng.uniform(1.0, 1.8)
         if math.hypot(*p) > 1.26 or not free(p, rr * S):
             continue
         x, y = m(p)
