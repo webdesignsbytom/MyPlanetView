@@ -81,8 +81,8 @@ def H(a, b):
 
 
 land = Land(base=lambda x, y: H(*plan(x / S, y / S)) * S, grass=('#5f8f3a', '#6a9a41'), earth='#5f8f3a', cut='#5a8a37')
-riv = meander_river(land, [P2t(-52.0, -12.0), P2t(-32.0, -18.0), P2t(-14.0, -25.0), P2t(4.0, -23.0), P2t(20.0, -20.0), P2t(32.0, -10.0),
-                           P2t(50.0, 2.0)], width=0.15, depth=0.03, level=-0.006, wiggle=0.25, seed=4314, bar='pebble', reeds=40, riffles=1,
+riv = meander_river(land, [P2t(-26.0, -36.0), P2t(-16.0, -24.0), P2t(-2.0, -18.0), P2t(14.0, -16.0), P2t(26.0, -10.0), P2t(40.0, -2.0),
+                           P2t(52.0, 4.0)], width=0.15, depth=0.03, level=-0.006, wiggle=0.25, seed=4314, bar='pebble', reeds=40, riffles=1,
                     colour='#4f8f88')
 land.mats[riv.i_bank] = land.mats[0]                                  # grass down to the water's edge: no bare cut banks or bars
 land.mats[riv.i_bar] = land.mats[0]
@@ -289,7 +289,7 @@ def lawn_d(a, b):
     return min(max(a0 - a, a - a1, b0 - b, b - b1) for a0, a1, b0, b1 in BUILT)
 
 
-CLUMPS = [(20.0, -13.0, 3.0), (26.0, 20.0, 3.0), (-6.0, -16.0, 3.0), (-29.0, -10.0, 2.8)]
+CLUMPS = [(14.0, -10.0, 3.0), (26.0, 20.0, 3.0), (-8.0, -12.0, 3.0), (-6.0, -27.0, 2.8)]
 for k, (ga, gb, gr) in enumerate(CLUMPS):
     cx, cy = PL.xy(*P2(ga, gb))
     wood(land, (cx, cy, gr * S), kind='broadleaf', size=0.07, density=3.0, cap=max(3, int(gr * 1.6)), seed=4320 + k, gaps=0.0, edge=0.1,

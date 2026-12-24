@@ -165,6 +165,13 @@ describe('the home page’s words', () => {
     expect(homeFeatures.find((row) => row.id === 'album').stamp).toEqual({ code: 'FR', ink: 'green' });
   });
 
+  // 24 Dec 2026, the user's pick: Japan's card in place of France's, and its words say so
+  it('shows Japan’s postcard among the keepsakes', () => {
+    const postcard = rows.find((row) => row.id === 'keepsakes').shots.find((shot) => shot.key === 'postcard');
+    expect(postcard.alt).toMatch(/^A postcard from Japan/);
+    expect(postcard.alt).not.toMatch(/France/);
+  });
+
   it('asks five questions, each with its own id', () => {
     expect(homeQuestions.items.map((item) => item.id)).toEqual(['free', 'private', 'install', 'family', 'stop-paying']);
     expect(homeQuestions.items.find((item) => item.id === 'install').answer).toContain('is a website');

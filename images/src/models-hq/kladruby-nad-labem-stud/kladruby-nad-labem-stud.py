@@ -39,7 +39,7 @@ class HPlan(Plan):
         lst.append((q.x, q.y, q.z, w * self.S, h * self.S, (nx * self.c - ny * self.s, nx * self.s + ny * self.c), shape))
 
 
-PL = HPlan(0.027)
+PL = HPlan(0.028)
 S = PL.S
 K = Kit(PL)
 
@@ -66,8 +66,9 @@ def F(x, y):
 
 CY0 = 20.0                                                # the château's centre
 CW, CD, CH = 23.0, 7.0, 11.0                              # its half length, half depth, eaves
-WX0, WX1, WY0, WY1, WH = 22.0, 33.0, -24.0, 13.0, 6.8     # the stable wings (x mirrored), their eaves
-PY0, PY1, PX0, PX1 = -44.0, -29.0, 4.5, 23.0              # the paddocks (x mirrored)
+WX0, WX1, WY0, WY1, WH = 22.0, 33.0, -20.0, 13.0, 6.8     # the stable wings (x mirrored), their eaves
+PY0, PY1, PX0, PX1 = -46.0, -26.0, 4.0, 21.0              # the paddocks (x mirrored)
+LX0, LX1, LY0, LY1 = 3.5, 18.5, -14.0, 8.5               # the courtyard's two hedged lawns (x mirrored)
 FOOT = []                                                 # (x0, y0, x1, y1) in the frame, kept clear
 
 
@@ -89,12 +90,19 @@ class Ground:
         return z
 
     def gravel(self, x, y):
-        if math.hypot(x, y) > 1.32 + 0.05 * nz(x, y, 9.0):
+        if math.hypot(x, y) > 1.34 + 0.05 * nz(x, y, 9.0):
             return False
         fx, fy = F(x, y)
-        if abs(fx) < WX0 and WY0 - 2.5 < fy < CY0 - CD:
+        ax = abs(fx)
+        if ax < 3.0 and fy < CY0 - CD:                        # the drive, out between the paddocks
             return True
-        return abs(fx) < 2.6 and fy < WY0
+        if ax < WX0 and WY0 - 2.5 < fy < WY0 + 5.5:           # across the courtyard's mouth
+            return True
+        if ax < CW + 1.0 and CY0 - CD - 4.5 < fy < CY0 - CD:  # along the château's front
+            return True
+        if WX0 - 3.5 < ax < WX0 and WY0 - 2.5 < fy < CY0 - CD:  # along the stables' courtyard sides
+            return True
+        return WX0 - 1.0 < ax < WX1 + 1.0 and WY0 - 3.5 < fy < WY0   # before the stables' gables
 
     def pick(self, z, nzv, x, y):
         return self.i_gravel if self.gravel(x, y) else None
@@ -113,13 +121,16 @@ MATS = {'white': cavity(material('klWhite', '#eee9dd', 0.85, vary='#e6e0d2', var
         'roof': material('klRoof', '#8c5644', 0.7, vary='#7f4d3d', vary_scale=60.0, bump=0.5, bump_scale=700.0),
         'glass': material('klGlass', '#3d4850', 0.25),
         'dark': material('klDark', '#2b2825', 0.9),
-        'grey': material('klGrey', '#ebe9e3', 0.7),
-        'greyDark': material('klGreyDark', '#a9a59c', 0.75),
+        'grey': material('klGrey', '#cfcac0', 0.7, vary='#b9b3a8', vary_scale=420.0),
+        'greyDark': material('klGreyDark', '#7f7b74', 0.75),
+        'barge': material('klBarge', '#9a958c', 0.8),
         'black': material('klBlack', '#2a2827', 0.5),
         'hoof': material('klHoof', '#3a3633', 0.8),
         'coach': material('klCoach', '#263028', 0.4, coat=0.4),
         'wheel': material('klWheel', '#e0c060', 0.6),
         'rail': material('klRail', '#f2efe7', 0.7),
+        'hedge': material('klHedge', '#3f6b2d', 0.9, vary='#47752f', vary_scale=40.0, bump=0.4, bump_scale=300.0),
+        'bed': material('klBed', '#d9c9a0', 0.9),
         'oak': material('klOak', '#4d7a32', 0.9, vary='#456f2d', vary_scale=30.0),
         'oak2': material('klOak2', '#5a8738', 0.9, vary='#517d33', vary_scale=30.0),
         'trunk': material('klTrunk', '#5a4634', 0.9)}
@@ -179,6 +190,9 @@ def gable_roof_y(y0, y1, x0, x1, h, rise, over=0.7, t=0.35):
     e = hw + over
     drop = rise * over / hw
     K.prism_y('roof', y0 - over, y1 + over, [(xc - e, h - drop), (xc, h + rise), (xc + e, h - drop), (xc + e, h - drop + t), (xc, h + rise + t), (xc - e, h - drop + t)])
+    g, eb = 0.05, e + 0.05                                # grey barge boards over both gable ends, a hair proud of the roof
+    for ya, yb in ((y0 - over - 0.06, y0 - over + 0.12), (y1 + over - 0.12, y1 + over + 0.06)):
+        K.prism_y('barge', ya, yb, [(xc - eb, h - drop - g), (xc, h + rise - g), (xc + eb, h - drop - g), (xc + eb, h - drop + t + g), (xc, h + rise + t + g), (xc - eb, h - drop + t + g)])
 
 
 for sx in (-1.0, 1.0):
@@ -201,7 +215,7 @@ for sx in (-1.0, 1.0):
     FOOT.append((x0 - 1.5, WY0 - 1.5, x1 + 1.5, WY1))
 
 # ------------------------------------------------------------------ the church of St Wenceslas and Leopold, its tower
-NX0, NX1, NY0, NY1 = -45.0, -37.0, 4.0, 19.0
+NX0, NX1, NY0, NY1 = -42.0, -35.0, 3.0, 16.0
 K.box('white', NX0, NY0, NX1, NY1, -0.3, 8.0)
 nl = [(NX0, NY0), (NX1, NY0), (NX1, NY1), (NX0, NY1)]
 K.plinth('ochre', nl, h=0.7, out=0.15)
@@ -209,7 +223,7 @@ K.cornice('trim', nl, 8.0, out=0.45, h=0.6)
 windows_on(NX1, NY0, NX1, NY1, 1.0, 0.0, 1, 0.0, 2.4, 3, 1.3, 3.2, shape='round')
 windows_on(NX0, NY1, NX0, NY0, -1.0, 0.0, 1, 0.0, 2.4, 3, 1.3, 3.2, shape='round')
 gable_roof_y(NY0, NY1, NX0, NX1, 8.0, 4.0)
-TX0, TX1, TY0, TY1 = -43.4, -38.6, -0.6, 4.2
+TX0, TX1, TY0, TY1 = -40.7, -36.3, -1.4, 3.0
 K.box('white', TX0, TY0, TX1, TY1, -0.3, 16.0)
 tl = [(TX0, TY0), (TX1, TY0), (TX1, TY1), (TX0, TY1)]
 K.plinth('ochre', tl, h=0.7, out=0.15)
@@ -225,21 +239,27 @@ print('KLADRUBY reach', round(max(math.hypot(*T(x, y)) for x, y in ((-CW, yB), (
 
 # ------------------------------------------------------------------ the horses
 def horse(x, y, a, c=1.5, coat='grey'):
-    """A carriage horse (frame metres, facing a), grey or black."""
+    """A carriage horse (frame metres, facing a), grey or black: a long barrel, a tapered neck and a long head."""
     X, Y = T(x, y)
     PL.set(X / S, Y / S, BA + a, land.z(X, Y) / S)
-    leg = 'greyDark' if coat == 'grey' else coat
-    K.blob(coat, -0.5 * c, 0.0, 1.35 * c, 0.5 * c, 0.78)
-    K.blob(coat, 0.35 * c, 0.0, 1.4 * c, 0.54 * c, 0.78)
-    K.blob(coat, 0.95 * c, 0.0, 1.85 * c, 0.3 * c, 1.0)
-    K.blob(coat, 1.22 * c, 0.0, 2.2 * c, 0.25 * c, 0.9)
-    K.blob(coat, 1.45 * c, 0.0, 2.0 * c, 0.17 * c, 1.0)
-    for lx in (-0.68, 0.55):
-        for ly in (-0.19, 0.19):
-            K.box(leg, (lx - 0.08) * c, (ly - 0.08) * c, (lx + 0.08) * c, (ly + 0.08) * c, 0.12 * c, 1.0 * c)
-            K.box('hoof', (lx - 0.09) * c, (ly - 0.09) * c, (lx + 0.09) * c, (ly + 0.09) * c, -0.1, 0.14 * c)
-    K.box(leg, -1.05 * c, -0.06 * c, -0.92 * c, 0.06 * c, 0.6 * c, 1.35 * c)
+    dark = 'greyDark' if coat == 'grey' else coat
+    for bx in (-0.55, -0.08, 0.38):                                         # the barrel, long and slim
+        K.blob(coat, bx * c, 0.0, 1.38 * c, 0.42 * c, 0.82)
+    K.prism_y(coat, -0.14 * c, 0.14 * c, [(0.45 * c, 1.15 * c), (0.85 * c, 1.25 * c), (1.25 * c, 1.95 * c), (1.62 * c, 1.72 * c),
+                                         (1.72 * c, 1.86 * c), (1.38 * c, 2.3 * c), (1.25 * c, 2.42 * c), (1.12 * c, 2.36 * c),
+                                         (0.95 * c, 2.05 * c), (0.6 * c, 1.65 * c)])          # the neck and head, side on
+    K.prism_y(dark, -0.07 * c, 0.07 * c, [(0.58 * c, 1.62 * c), (0.95 * c, 2.0 * c), (1.12 * c, 2.3 * c), (1.18 * c, 2.44 * c),
+                                         (1.08 * c, 2.42 * c), (0.9 * c, 2.12 * c), (0.52 * c, 1.72 * c)])   # the mane
+    K.box(dark, 1.56 * c, -0.15 * c, 1.74 * c, 0.15 * c, 1.72 * c, 1.9 * c)                                      # the muzzle
+    for lx in (-0.72, 0.5):
+        for ly in (-0.18, 0.18):
+            K.box(dark, (lx - 0.07) * c, (ly - 0.07) * c, (lx + 0.07) * c, (ly + 0.07) * c, 0.12 * c, 1.05 * c)
+            K.box('hoof', (lx - 0.085) * c, (ly - 0.085) * c, (lx + 0.085) * c, (ly + 0.085) * c, -0.1, 0.14 * c)
+    K.prism_y(dark, -0.06 * c, 0.06 * c, [(-1.02 * c, 1.5 * c), (-0.9 * c, 1.45 * c), (-1.05 * c, 0.55 * c), (-1.2 * c, 0.6 * c)])   # the tail
     PL.set(0.0, 0.0, BA, ZC)
+
+
+HORSES = []
 
 
 def paddock(x0, x1, coat, n, seed):
@@ -252,39 +272,56 @@ def paddock(x0, x1, coat, n, seed):
         m = max(1, int(L / 3.0))
         for k in range(m + 1):
             px, py = ax + (bx - ax) * k / m, ay + (by - ay) * k / m
-            K.box('rail', px - 0.15, py - 0.15, px + 0.15, py + 0.15, -0.2, 1.55)
-        for zr in (0.7, 1.3):
-            K.box('rail', min(ax, bx) - 0.08, min(ay, by) - 0.08, max(ax, bx) + 0.08, max(ay, by) + 0.08, zr, zr + 0.16)
+            K.box('rail', px - 0.18, py - 0.18, px + 0.18, py + 0.18, -0.2, 2.3)
+        for zr in (1.0, 1.9):
+            K.box('rail', min(ax, bx) - 0.1, min(ay, by) - 0.1, max(ax, bx) + 0.1, max(ay, by) + 0.1, zr, zr + 0.2)
     hr = random.Random(seed)
     got = []
     tries = 0
     while len(got) < n and tries < 4000:
         tries += 1
-        x, y = hr.uniform(x0 + 2.5, x1 - 2.5), hr.uniform(PY0 + 2.5, PY1 - 2.5)
-        if math.hypot(*T(x, y)) > 1.3 or any(math.hypot(x - ox, y - oy) < 4.2 for ox, oy in got):
+        x, y = hr.uniform(x0 + 3.2, x1 - 3.2), hr.uniform(PY0 + 3.2, PY1 - 3.2)
+        if math.hypot(*T(x, y)) > 1.38 or any(math.hypot(x - ox, y - oy) < 5.4 for ox, oy in got):
             continue
         got.append((x, y))
-        horse(x, y, hr.uniform(0.0, 2 * math.pi), 1.5, coat)
-    FOOT.append((x0 - 0.5, PY0 - 0.5, x1 + 0.5, PY1 + 0.5))
+        a = hr.uniform(-0.9, 0.9) + (0.0 if hr.random() < 0.5 else math.pi)   # mostly side-on, so they read as horses
+        horse(x, y, a, 2.0, coat)
+        HORSES.append((x, y))
+    PADS.append((x0 - 0.5, PY0 - 0.5, x1 + 0.5, PY1 + 0.5))
     return len(got)
 
 
-print('KLADRUBY greys', paddock(-PX1, -PX0, 'grey', 9, 3), 'blacks', paddock(PX0, PX1, 'black', 8, 4))
+PADS = []
+print('KLADRUBY greys', paddock(-PX1, -PX0, 'grey', 7, 3), 'blacks', paddock(PX0, PX1, 'black', 7, 4))
 
-# a coach and four greys in the courtyard, coming out toward the paddocks
-CX, CYc = -7.0, -4.0
-K.box('coach', CX - 0.95, CYc, CX + 0.95, CYc + 3.6, 1.1, 2.9)
-K.box('coach', CX - 1.1, CYc - 0.15, CX + 1.1, CYc + 3.75, 2.9, 3.15)
-for yy, zz in ((CYc + 0.8, 1.6), (CYc + 2.6, 1.6)):
-    for sx in (-1.0, 1.0):
-        K.box('glass', CX + sx * 0.97 - 0.02, yy - 0.45, CX + sx * 0.97 + 0.02, yy + 0.45, zz + 0.2, zz + 1.0)
-K.box('coach', CX - 0.8, CYc - 1.4, CX + 0.8, CYc, 1.6, 2.2)                    # the coachman's box
-for wy, wr in ((CYc - 0.7, 0.65), (CYc + 3.0, 0.85)):
-    for sx in (-1.0, 1.0):
-        K.prism_x('wheel', CX + sx * 1.05 - 0.09, CX + sx * 1.05 + 0.09, [(wy + wr * math.cos(2 * math.pi * k / 14), wr + wr * math.sin(2 * math.pi * k / 14)) for k in range(14)])
-for k, (dx, dy) in enumerate(((-0.75, -4.6), (0.75, -4.6), (-0.75, -8.4), (0.75, -8.4))):
-    horse(CX + dx, CYc + dy, -math.pi / 2, 1.3, 'grey')
-FOOT.append((CX - 2.0, CYc - 11.0, CX + 2.0, CYc + 4.5))
+# a coach and four greys across the courtyard's mouth, side-on, heading out to the right
+CS = 1.35
+XB, CY = -12.0, -17.5                                     # the coach body's back, its centre line
+XF = XB + 3.6 * CS
+K.box('coach', XB, CY - 0.95 * CS, XF, CY + 0.95 * CS, 1.1 * CS, 2.9 * CS)
+K.box('coach', XB - 0.15 * CS, CY - 1.1 * CS, XF + 0.15 * CS, CY + 1.1 * CS, 2.9 * CS, 3.15 * CS)
+for xx in (XB + 0.8 * CS, XB + 2.6 * CS):
+    for sy in (-1.0, 1.0):
+        K.box('glass', xx - 0.45 * CS, CY + sy * 0.97 * CS - 0.02, xx + 0.45 * CS, CY + sy * 0.97 * CS + 0.02, 1.8 * CS, 2.6 * CS)
+K.box('coach', XF, CY - 0.8 * CS, XF + 1.4 * CS, CY + 0.8 * CS, 1.6 * CS, 2.2 * CS)       # the coachman's box
+for wx, wr in ((XF + 0.7 * CS, 0.65 * CS), (XF - 3.0 * CS, 0.85 * CS)):
+    for sy in (-1.0, 1.0):
+        K.prism_y('wheel', CY + sy * 1.05 * CS - 0.1, CY + sy * 1.05 * CS + 0.1, [(wx + wr * math.cos(2 * math.pi * k / 14), wr + wr * math.sin(2 * math.pi * k / 14)) for k in range(14)])
+HX1 = XF + 1.4 * CS + 2.2
+for hx in (HX1, HX1 + 5.6):
+    for sy in (-1.0, 1.0):
+        horse(hx, CY + sy * 1.1, 0.0, 1.8, 'grey')
+FOOT.append((XB - 1.0, CY - 2.5, HX1 + 9.0, CY + 2.5))
+
+# the courtyard's two lawns, each in a clipped hedge, a round bed and a clipped bush in its middle
+for sx in (-1.0, 1.0):
+    x0, x1 = sorted((sx * LX0, sx * LX1))
+    for a, b, c, d in ((x0, LY0, x1, LY0 + 0.9), (x0, LY1 - 0.9, x1, LY1), (x0, LY0, x0 + 0.9, LY1), (x1 - 0.9, LY0, x1, LY1)):
+        K.box('hedge', a, b, c, d, -0.2, 1.1)
+    xc, yc = (x0 + x1) / 2, (LY0 + LY1) / 2
+    K.solid('bed', [(xc + 3.2 * math.cos(2 * math.pi * k / 24), yc + 3.2 * math.sin(2 * math.pi * k / 24)) for k in range(24)], -0.2, 0.12)
+    K.blob('hedge', xc, yc, 1.3, 1.9, 0.8)
+    FOOT.append((x0, LY0, x1, LY1))
 
 land.build()
 
@@ -317,16 +354,26 @@ def woods(x, y):
     fx, fy = F(x, y)
     back = (fy - 31.0) / 4.0
     sides = (abs(fx) - 37.0) / 4.0 if fy > -22.0 else -9.0
+    if fx < 0.0 and fy < NY1 + 2.0:                       # the church's front and side stay open
+        sides = (-fx - 46.0) / 3.0
     corner = min((abs(fx) - 27.0) / 3.0, (-fy - 28.0) / 3.0)
     return max(back, sides, corner) + 0.7 * nz(x, y, 2.8, 3.3) + 0.05
 
 
+def in_pad(x, y, m):
+    for x0, y0, x1, y1 in PADS:
+        if x0 - m < x < x1 + m and y0 - m < y < y1 + m:
+            return True
+    return False
+
+
 wood(land, woods, kind='broadleaf', size=0.055, density=2.2, cap=260, seed=29, gaps=0.08, colours=('#3f6a2c', '#4b7532', '#5a8238'),
-     avoid=lambda x, y, r: in_foot(*F(x, y), r / S + 0.5))
+     avoid=lambda x, y, r: in_foot(*F(x, y), r / S + 0.5) or in_pad(*F(x, y), r / S + 0.5))
 
 
 def keep_off(x, y, r):
-    return GROUND.gravel(x, y) or in_foot(*F(x, y), r / S + 0.3)
+    fx, fy = F(x, y)
+    return GROUND.gravel(x, y) or in_foot(fx, fy, r / S + 0.3) or any(math.hypot(fx - hx, fy - hy) < 3.5 for hx, hy in HORSES)
 
 
 grass_drifts(land, None, size=0.026, density=1.4, cap=320, seed=31, colours=('#6f9a42', '#7fa44c', '#66903d'), avoid=keep_off)
@@ -336,11 +383,21 @@ def rim_band(x, y):
     return (math.hypot(x, y) - 1.12) * 6.0
 
 
-for seed in (37, 41, 43):                                 # three passes by the rim, their drifts falling in different places
+for seed in (37, 41, 43, 47, 53):                         # five passes by the rim, their drifts falling in different places
     grass_drifts(land, rim_band, size=0.045, density=4.0, cap=220, seed=seed, colours=('#5d8836', '#8ea64c', '#a0a457'), avoid=keep_off)
 
+
+
+def front_shrubs(x, y):
+    fx, fy = F(x, y)
+    return (math.hypot(x, y) - 1.3) * 8.0 + 1.3 * nz(x, y, 4.2, 7.7) - (0.0 if fy < -24.0 else 9.0)   # clumps, broken apart
+
+
+wood(land, front_shrubs, kind='broadleaf', size=0.024, density=2.4, cap=160, seed=59, gaps=0.3, colours=('#4b7532', '#5a8238', '#668c3e'),
+     avoid=lambda x, y, r: GROUND.gravel(x, y) or in_pad(*F(x, y), r / S + 1.5) or in_foot(*F(x, y), r / S + 0.5))
+
 SC = PL.people_scale(exaggerate=1.5)
-spots = [(CX + 1.6, CYc - 9.5), (4.0, 2.0), (-12.0, 6.0), (1.5, -27.0), (-4.0, -40.0), (12.0, -27.5)]
+spots = [(-1.5, 10.0), (2.5, -10.0), (-20.0, 2.0), (1.2, -30.0), (-25.0, -22.0), (24.0, -24.5)]
 pts = []
 for x, y in spots:
     X, Y = T(x, y)

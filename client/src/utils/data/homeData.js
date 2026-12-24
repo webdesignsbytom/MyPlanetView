@@ -190,7 +190,8 @@ export const homeKeepsakes = {
   ],
   shots: [
     { key: 'poster', alt: 'A poster of the map, ready to download and print' },
-    { key: 'postcard', alt: 'A postcard from France, sent by link' },
+    // Japan's card, on the user's photo of Fuji and the Chureito pagoda (24 Dec 2026, the user's pick)
+    { key: 'postcard', alt: 'A postcard from Japan, Mount Fuji behind a pagoda in cherry blossom, sent by link' },
   ],
 };
 

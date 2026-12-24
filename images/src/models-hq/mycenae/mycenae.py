@@ -1,288 +1,330 @@
-# Mycenae in the high-quality look (hq.py), laid out in metres (the citadel drawn smaller than it is):
-# the Lion Gate at the head of its court, its two great jambs and lintel of conglomerate, the
-# relieving triangle above filled by the relief slab (the column on its altars between the two
-# lions, their heads long lost); the court's ashlar walls, the bastion on its right; the citadel's
-# Cyclopean walls running away from it round the rocky hill, their tops broken; inside, the ramp
-# climbing past Grave Circle A's double ring of upright slabs and its shaft graves, the foundations of
-# houses on the slope and the palace's on the summit; the approach ramp up from the plain, dry grass,
-# scrub, rocks, olives and a few cypresses, and people.
+# Mycenae in the high-quality look (hq.py, parts.py, scenery.py), the Lion Gate the hero: its two great
+# monolith jambs and lintel of dressed conglomerate, the relieving triangle above them filled by the grey
+# relief slab, the two lions rearing at the column on its altars carved standing out from it; before it the
+# approach court between the ashlar wall on its left and the bastion on its right. From the gate the
+# Cyclopean walls run back round the rocky hill, huge irregular blocks stacked dry, their tops broken, dying
+# into the slope; inside, Grave Circle A's double ring of upright slabs and its shaft graves, and on the summit
+# the palace's foundations, the megaron's hearth. Dry grass, scrub, olives in groups, a few cypresses; the hill
+# comes down inside the rim. The gate drawn half as large again as it is, so it leads.
 # Run: blender -b --factory-startup -P mycenae.py -- mycenae-1024.png 1024 mycenae.blend [samples]
-import os, sys
+import os, sys, math, random
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
+from parts import *
+from scenery import *
+from scenery import RIM_IN
+from mathutils import noise as mnoise
 
-setup()
-rng = random.Random(1250)
-S = 0.0375              # metres to the tile's units
-RC = 1.48 / S
-
-M['myGrass'] = material('myGrass', '#b9a46c', 0.9, vary='#a99760', vary_scale=18, bump=0.3, bump_scale=200)
-M['myScrub'] = material('myScrub', '#7f8550', 0.9, vary='#6f7745', vary_scale=30, bump=0.5, bump_scale=200)
-M['myRock'] = layered('myRock', ['#9c968a', '#8a857a', '#aaa498'], scale=8.0, distortion=2.5, rough=0.9, bump=0.6, bump_scale=90, axis='Z')
-M['myPath'] = material('myPath', '#d2c3a2', 0.9, vary='#c4b493', vary_scale=40, bump=0.3, bump_scale=400)
-M['myCyclop'] = cavity(masonry('myCyclop', '#bdb5a3', '#8a8273', scale=26.0, rough=0.9, vary='#aea694'), 0.02, 0.55)
-M['myRubble'] = masonry('myRubble', '#b7ae9a', '#8d8574', scale=60.0, rough=0.9, vary='#a9a08c')
-M['myAshlar'] = cavity(ashlar('myAshlar', '#b0a28c', '#998d7a', '#a4967f', 2.9, 1.3, S, rough=0.85), 0.015, 0.55)
-M['myRelief'] = cavity(material('myRelief', '#c4bba6', 0.8, vary='#b8af99', vary_scale=40, bump=0.3, bump_scale=600), 0.008, 0.5)
-M['myOlive'] = material('myOlive', '#8b9b64', 0.8, vary='#7d8d58', vary_scale=20, bump=0.4, bump_scale=90)
-
-
-def smooth(t):
-    t = min(1.0, max(0.0, t))
-    return t * t * (3 - 2 * t)
-
-
-GC = (13.0, 15.0)       # Grave Circle A's middle
+setup(base=False)
+S = 0.05
+PK = Plan(S)
+TH = math.radians(-10.0)
+CT, ST = math.cos(TH), math.sin(TH)
+OX, OY = 0.0, 0.0
+GATE = (0.0, -4.0)                            # the threshold's middle, the gate's face to -v
+GS = 1.5                                      # the gate drawn half as large again
+LEFT = [(-18.0, 18.0), (-19.5, 10.0), (-14.5, 4.0), (-7.6, 1.2)]      # the walls' lines, the inside on their left
+RIGHT = [(7.0, -1.0), (13.5, -3.0), (18.5, 5.0), (19.5, 14.0)]
+GC = (7.0, 8.0)                               # Grave Circle A
+PALACE = (-4.0, 16.0)
+COURT = (-4.7, 4.7, -21.0, -4.0)
+INSIDE_PATH = [(0.0, -1.0), (2.0, 4.0), (0.0, 10.0), (-3.0, 12.5)]
+OUT_PATH = ((0.0, -20.0), (-7.0, -26.5))
+CYPRESSES = [(-22.0, -3.0, 11.0), (-20.6, -5.6, 9.0), (22.5, -7.5, 10.5), (23.6, -4.6, 8.5), (21.4, -10.0, 9.0)]
 
 
-def ground(x, y):
-    """The hill rising from the plain at the front to the summit behind, levelled at Grave Circle A."""
-    g = 0.09 * (y + 46.0) + 3.0 * math.exp(-((x - 4.0) ** 2 + (y - 30.0) ** 2) / 260.0)
-    d = math.hypot(x - GC[0], y - GC[1])
-    if d < 11.5:
-        lv = 0.09 * (GC[1] + 46.0) + 3.0 * math.exp(-((GC[0] - 4.0) ** 2 + (GC[1] - 30.0) ** 2) / 260.0)
-        g += (lv - g) * smooth((11.5 - d) / 2.5)
-    return max(0.0, g)
+def to_tile(u, v):
+    return (OX + (u * CT - v * ST) * S, OY + (u * ST + v * CT) * S)
 
 
-def H(x, y):
-    rim = smooth((1.48 - math.hypot(x, y)) / 0.34)
-    return ground(x / S, y / S) * S * rim
+def to_local(x, y):
+    u, v = (x - OX) / S, (y - OY) / S
+    return (u * CT + v * ST, -u * ST + v * CT)
 
 
-def HG(x, y):
-    return H(x * S, y * S) / S
+def in_rect(u, v, r, m=0.0):
+    return r[0] - m < u < r[1] + m and r[2] - m < v < r[3] + m
 
 
-PATH = [(-22.0, -28.5), (-9.0, -18.0), (0.0, -10.0), (0.0, 2.0), (4.0, 7.0), (5.0, 14.0), (3.0, 24.0)]
+def seg_d(u, v, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((u - a[0]) * dx + (v - a[1]) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(u - a[0] - t * dx, v - a[1] - t * dy)
 
 
-def near_path(x, y, w=2.6):
-    for (ax, ay), (bx, by) in zip(PATH, PATH[1:]):
-        dx, dy = bx - ax, by - ay
-        t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
-        if math.hypot(x - ax - t * dx, y - ay - t * dy) < w:
-            return True
-    return abs(x) < 4.6 and -9.5 < y < 0.5
+def poly_d(u, v, pts):
+    return min(seg_d(u, v, a, b) for a, b in zip(pts, pts[1:]))
 
 
-def pick(z, nz, x, y):
-    mx, my = x / S, y / S
-    return 1 if nz < 0.55 else 0
+def hill(x, y):
+    """The citadel's rocky hill rising to its summit behind the gate, coming down inside the rim."""
+    u, v = to_local(x, y)
+    z = 3.0 * sst(-30.0, -6.0, v) + 9.0 * sst(-2.0, 21.0, v + 3.0 * mnoise.noise(Vector((x * 2.0, y * 2.0, 1.3))))
+    return S * z * (1.0 - sst(1.12, 1.42, math.hypot(x, y))) + 0.006 * mnoise.noise(Vector((x * 1.6, y * 1.6, 3.7)))
 
 
-bpy.data.objects['turf'].data.materials[0] = M['myGrass']
-land = terrain('hill', H, [M['myGrass'], M['myRock'], M['myPath'], M['myScrub']], pick, rings=180, segs=420)
-BEFORE = set(bpy.data.objects)
+def zg(u, v):
+    """The ground's height in metres."""
+    return land.z(*to_tile(u, v)) / S
 
 
-def P(x, y, z):
-    return Vector((x * S, y * S, G + z * S))
+class Site:
+    """The court's beaten floor, the ramp up inside, the path out down the slope."""
+    order = 0
+
+    def __init__(self, land):
+        self.floor = land.mat(material('myFloor', '#c4b394', 0.95, vary='#b5a486', vary_scale=1.0 / (0.8 * S), bump=0.4, bump_scale=1.0 / (0.08 * S)))
+
+    def shape(self, x, y, z):
+        return z
+
+    def pick(self, z, nzv, x, y):
+        if math.hypot(x, y) > RIM_IN:
+            return None
+        u, v = to_local(x, y)
+        if in_rect(u, v, COURT) or poly_d(u, v, INSIDE_PATH) < 1.8:
+            return self.floor
+        a, b = OUT_PATH
+        t = max(0.0, min(1.0, ((u - a[0]) * (b[0] - a[0]) + (v - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2)))
+        if seg_d(u, v, a, b) < 2.2 * (1.0 - t):
+            return self.floor
+        return 0                                                         # dry grass even where steep: never a brown cut face
+
+    def clear(self, x, y, r):
+        u, v = to_local(x, y)
+        m = r / S + 1.0
+        if in_rect(u, v, (-8.0, 15.0, -22.0, 3.0), m) or poly_d(u, v, LEFT) < 3.5 + m or poly_d(u, v, RIGHT) < 3.5 + m:
+            return False
+        if math.hypot(u - GC[0], v - GC[1]) < 6.0 + m or in_rect(u, v, (PALACE[0] - 9.0, PALACE[0] + 9.0, PALACE[1] - 6.0, PALACE[1] + 6.0), m):
+            return False
+        if poly_d(u, v, INSIDE_PATH) < 2.0 + m or seg_d(u, v, *OUT_PATH) < 2.5 + m:
+            return False
+        return all(math.hypot(u - cu, v - cv) > 2.2 + m for cu, cv, _ in CYPRESSES)
+
+    def dress(self):
+        pass
 
 
-CYC, ASH, REL, DARK, STONES = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+land = Land(base=hill, grass=('#a8a364', '#b8b173'), earth='#9c8766')
+site = land.add(Site(land))
+land.build(rings=340, segs=1080)
+
+# ------------------------------------------------------------------ materials
+CONG = ashlar('myCong', '#bfae90', '#a39477', '#c8b89a', 1.3, 0.65, S)
+RELIEF = cavity(material('myRelief', '#b9b3a7', 0.8, vary='#aea89c', vary_scale=1.0 / (0.5 * S), bump=0.3, bump_scale=1.0 / (0.06 * S)), 0.03, 0.55)
 
 
-def box3(bm, x0, y0, x1, y1, z0, z1):
-    pts = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-    add_prism(bm, [bm.verts.new(P(x, y, z0)) for x, y in pts], [bm.verts.new(P(x, y, z1)) for x, y in pts])
+def boulder_mat(name, hexa, hexb):
+    return cavity(material(name, hexa, 0.9, vary=hexb, vary_scale=1.0 / (0.7 * S), bump=0.6, bump_scale=1.0 / (0.12 * S)), 0.03, 0.6)
 
 
-def xz_prism(bm, pts, y0, y1):
-    """A solid from an outline in the x-z plane, between y0 and y1."""
-    add_prism(bm, [bm.verts.new(P(x, y0, z)) for x, z in pts], [bm.verts.new(P(x, y1, z)) for x, z in pts])
+CYC1 = boulder_mat('myCyc1', '#b8aa90', '#a99b82')
+CYC2 = boulder_mat('myCyc2', '#a99c85', '#9a8e78')
+CYC3 = boulder_mat('myCyc3', '#c3b59b', '#b3a68d')
+CORE = boulder_mat('myCore', '#8d8371', '#7f7666')
+SLAB = boulder_mat('mySlab', '#d0c6b0', '#c2b8a2')
+ROCK = scenery_rock('myRock', '#aea392', '#998f7f', scale=0.06, bump=0.6)
+CYPRESS = material('myCypress', '#2f4c2c', 0.85, vary='#29432a', vary_scale=1.0 / (0.5 * S), bump=0.5, bump_scale=1.0 / (0.1 * S))
+SHADE = material('myShade', '#2b2724', 0.95)
+MATS = {'cong': CONG, 'relief': RELIEF, 'cyc1': CYC1, 'cyc2': CYC2, 'cyc3': CYC3, 'core': CORE, 'slab': SLAB, 'rock': ROCK,
+        'shade': SHADE, 'dark': SHADE, 'trim': CONG, 'glass': SHADE}
 
 
-def wall(bm, pts, thick, h0, h1, inward='right', piece=1.7, rough=0.7):
-    """A wall along pts (its outer face), `thick` deep on the inner side, standing h0 above the ground
-    at its start and h1 at its end, its top broken: a smoothed random walk."""
-    segs = list(zip(pts, pts[1:]))
-    total = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in segs)
-    s = 0.0
-    walk = 0.0
-    for a, b in segs:
-        L = math.hypot(b[0] - a[0], b[1] - a[1])
-        dx, dy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
-        nx, ny = (dy, -dx) if inward == 'right' else (-dy, dx)
-        ext = thick / 2
-        n = max(1, int((L + 2 * ext) / piece))
-        tops = []
-        for k in range(n + 1):
-            walk = 0.7 * walk + rng.uniform(-1.0, 1.0) * rough
-            tops.append(walk)
-        for k in range(n):
-            t0, t1 = -ext + (L + 2 * ext) * k / n, -ext + (L + 2 * ext) * (k + 1) / n
-            o0 = (a[0] + dx * t0, a[1] + dy * t0)
-            o1 = (a[0] + dx * t1, a[1] + dy * t1)
-            i0 = (o0[0] + nx * thick, o0[1] + ny * thick)
-            i1 = (o1[0] + nx * thick, o1[1] + ny * thick)
-            f0 = (s + t0) / total
-            f1 = (s + t1) / total
-            z0 = HG(*o0) + h0 + (h1 - h0) * f0 + tops[k]
-            z1 = HG(*o1) + h0 + (h1 - h0) * f1 + tops[k + 1]
-            zb = min(HG(*o0), HG(*o1), HG(*i0), HG(*i1)) - 1.5
-            quad = [o0, o1, i1, i0]
-            add_prism(bm, [bm.verts.new(P(x, y, zb)) for x, y in quad], [bm.verts.new(P(x, y, zz)) for (x, y), zz in zip(quad, (z0, z1, z1, z0))])
-        s += L
+def lathe_m(name, mat, prof, cx, cy, z0, segs=8, rot=22.5):
+    base = PK.p(cx, cy, z0)
+    m = Matrix.Translation(base) @ Matrix.Rotation(math.radians(rot), 4, 'Z') @ Matrix.Translation(-base)
+    lathe(name, mat, [(r * S, z * S) for r, z in prof], base, segs=segs, matrix=m, smooth=False)
 
 
-# ------------------------------------------------------------------ the Lion Gate
-Z0 = HG(0.0, 0.0)
-GS = 1.3                # the gate drawn a little larger than it is, to read on the tile
-GY0, GY1 = -0.4, 4.0    # the gate wall's front and back
-GW = 3.6 * GS           # the gate wall's half width
+def place(build, u, v, a=0.0, z=0.0):
+    """Builds a piece round its own origin, turns it by a in the scene's frame and sets it at (u, v), z (tile units) up."""
+    before = set(bpy.data.objects)
+    build()
+    x, y = to_tile(u, v)
+    mw = Matrix.Translation((x, y, z)) @ Matrix.Rotation(TH + a, 4, 'Z')
+    for ob in set(bpy.data.objects) - before:
+        ob.matrix_world = mw @ ob.matrix_world
 
 
-def gp(pts):
-    return [(u * GS, Z0 + v * GS) for u, v in pts]
-
-
-box3(ASH, -GW, GY0, -1.55 * GS, GY1, Z0 - 1.5, Z0 + 4.1 * GS)          # the jambs' walls
-box3(ASH, 1.55 * GS, GY0, GW, GY1, Z0 - 1.5, Z0 + 4.1 * GS)
-box3(ASH, -2.45 * GS, GY0 - 0.15, 2.45 * GS, GY1, Z0 + 3.1 * GS, Z0 + 4.1 * GS)   # the lintel
-box3(ASH, -1.65 * GS, GY0, 1.65 * GS, GY1, Z0 - 0.4, Z0 + 0.06)        # the threshold
-xz_prism(ASH, gp([(-3.6, 4.1), (-1.8, 4.1), (-0.05, 7.45), (-0.05, 8.2), (-3.6, 8.2)]), GY0, GY1)
-xz_prism(ASH, gp([(0.05, 7.45), (1.8, 4.1), (3.6, 4.1), (3.6, 8.2), (0.05, 8.2)]), GY0, GY1)
-xz_prism(ASH, gp([(-0.06, 7.45), (0.06, 7.45), (0.06, 8.2), (-0.06, 8.2)]), GY0, GY1)
-# the relief slab, set back a little in the triangle, and the relief on it
-xz_prism(REL, gp([(-1.74, 4.12), (1.74, 4.12), (0.0, 7.36)]), 0.0, 0.7)
+# ------------------------------------------------------------------ the Lion Gate and its court
 LION = [(-1.62, 0.02), (-1.12, 0.02), (-1.02, 0.42), (-0.86, 0.66), (-0.58, 0.86), (-0.52, 0.95), (-0.40, 0.66), (-0.30, 0.66),
         (-0.34, 1.25), (-0.36, 1.95), (-0.58, 2.02), (-0.78, 1.70), (-1.02, 1.20), (-1.22, 0.86), (-1.42, 0.55)]
-for sx in (-1, 1):
-    pts = [(sx * u, 4.12 + v) for u, v in LION]
-    if sx > 0:
-        pts.reverse()
-    xz_prism(REL, gp(pts), -0.16, 0.02)
-xz_prism(REL, gp([(-0.36, 4.12), (0.36, 4.12), (0.36, 4.68), (0.4, 4.68), (0.4, 4.78), (-0.4, 4.78), (-0.4, 4.68), (-0.36, 4.68)]), -0.16, 0.02)
-xz_prism(REL, gp([(-0.12, 4.78), (0.12, 4.78), (0.17, 6.62), (0.26, 6.78), (0.25, 6.92), (-0.25, 6.92), (-0.26, 6.78), (-0.17, 6.62)]), -0.16, 0.02)
-
-# the court: the ashlar wall on its left, the bastion on its right
-wall(ASH, [(-GW, 4.0), (-GW, -4.5)], 5.0, 7.6, 6.6, inward='right', rough=0.2)
-BZ = HG(9.0, -4.0) + 7.2
-pts = [(GW, -9.5), (13.0, -9.5), (13.0, 1.5), (GW, 1.5)]
-add_prism(ASH, [ASH.verts.new(P(x, y, min(HG(x, y) for x, y in pts) - 1.5)) for x, y in pts], [ASH.verts.new(P(x, y, BZ)) for x, y in pts])
-# the circuit's Cyclopean walls, running away round the hill
-wall(CYC, [(-GW, -4.5), (-14.0, -3.0), (-23.0, 3.0), (-28.0, 14.0), (-28.5, 22.0)], 5.0, 6.4, 3.2, inward='right')
-wall(CYC, [(13.0, 1.5), (20.0, 2.5), (27.0, 10.0), (29.5, 20.0)], 5.0, 6.0, 3.0, inward='left')
-wall(CYC, [(-22.0, 27.0), (-14.0, 33.5), (-4.0, 36.0)], 3.5, 2.6, 1.6, inward='right')
-
-# ------------------------------------------------------------------ Grave Circle A: a double ring of upright slabs, the shaft graves
-for ring_r in (8.4, 9.5):
-    n = int(2 * math.pi * ring_r / 0.9)
-    for k in range(n):
-        t = 2 * math.pi * k / n
-        if abs(((t - math.radians(215.0)) + math.pi) % (2 * math.pi) - math.pi) < 0.22:
-            continue                                    # the entrance, towards the gate
-        x, y = GC[0] + ring_r * math.cos(t), GC[1] + ring_r * math.sin(t)
-        tx, ty = -math.sin(t), math.cos(t)
-        quad = [(x - tx * 0.42 - math.cos(t) * 0.14, y - ty * 0.42 - math.sin(t) * 0.14), (x + tx * 0.42 - math.cos(t) * 0.14, y + ty * 0.42 - math.sin(t) * 0.14),
-                (x + tx * 0.42 + math.cos(t) * 0.14, y + ty * 0.42 + math.sin(t) * 0.14), (x - tx * 0.42 + math.cos(t) * 0.14, y - ty * 0.42 + math.sin(t) * 0.14)]
-        zg = HG(x, y)
-        add_prism(STONES, [STONES.verts.new(P(qx, qy, zg - 0.4)) for qx, qy in quad], [STONES.verts.new(P(qx, qy, zg + 1.15 + rng.uniform(-0.1, 0.1))) for qx, qy in quad])
-for k, (dx, dy, w, d, a) in enumerate(((-3.0, 2.0, 2.4, 3.6, 0.3), (2.6, 3.0, 2.0, 3.2, -0.2), (-1.0, -3.4, 2.6, 3.0, 0.1), (3.6, -2.0, 1.8, 2.6, 0.5))):
-    c, s_ = math.cos(a), math.sin(a)
-    quad = [(GC[0] + dx + c * u - s_ * v, GC[1] + dy + s_ * u + c * v) for u, v in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2))]
-    zg = HG(GC[0], GC[1])
-    add_prism(STONES, [STONES.verts.new(P(x, y, zg - 0.05)) for x, y in quad], [STONES.verts.new(P(x, y, zg + 0.35)) for x, y in quad])
-    inner = [(GC[0] + dx + c * u - s_ * v, GC[1] + dy + s_ * u + c * v) for u, v in ((-w / 2 + 0.35, -d / 2 + 0.35), (w / 2 - 0.35, -d / 2 + 0.35), (w / 2 - 0.35, d / 2 - 0.35), (-w / 2 + 0.35, d / 2 - 0.35))]
-    DARK_BM = bmesh.new()
-    add_prism(DARK_BM, [DARK_BM.verts.new(P(x, y, zg + 0.3)) for x, y in inner], [DARK_BM.verts.new(P(x, y, zg + 0.38)) for x, y in inner])
-    finish(f'shaft{k}', DARK_BM, M['shadow'], smooth_sides=False)
-
-# ------------------------------------------------------------------ the foundations of houses and the palace inside
-def footings(cx, cy, w, d, a=0.0, rooms=1, h=1.1):
-    c, s_ = math.cos(a), math.sin(a)
-
-    def at(u, v):
-        return (cx + c * u - s_ * v, cy + s_ * u + c * v)
-    lines = [((-w / 2, -d / 2), (w / 2, -d / 2)), ((w / 2, -d / 2), (w / 2, d / 2)), ((w / 2, d / 2), (-w / 2, d / 2)), ((-w / 2, d / 2), (-w / 2, -d / 2))]
-    for r in range(1, rooms):
-        u = -w / 2 + w * r / rooms
-        lines.append(((u, -d / 2), (u, d / 2)))
-    for (u0, v0), (u1, v1) in lines:
-        L = math.hypot(u1 - u0, v1 - v0)
-        du, dv = (u1 - u0) / L * 0.4, (v1 - v0) / L * 0.4
-        nu, nv = -dv, du
-        quad = [at(u0 - du - nu, v0 - dv - nv), at(u1 + du - nu, v1 + dv - nv), at(u1 + du + nu, v1 + dv + nv), at(u0 - du + nu, v0 - dv + nv)]
-        hh = h * rng.uniform(0.7, 1.1)
-        add_prism(STONES, [STONES.verts.new(P(x, y, min(HG(x, y) for x, y in quad) - 0.8)) for x, y in quad], [STONES.verts.new(P(x, y, HG(x, y) + hh)) for x, y in quad])
+ALTAR = [(-0.36, 0.0), (0.36, 0.0), (0.36, 0.56), (0.4, 0.56), (0.4, 0.66), (-0.4, 0.66), (-0.4, 0.56), (-0.36, 0.56)]
+COLUMN = [(-0.12, 0.66), (0.12, 0.66), (0.17, 2.5), (0.26, 2.66), (0.25, 2.8), (-0.25, 2.8), (-0.26, 2.66), (-0.17, 2.5)]
 
 
-footings(-12.0, 11.0, 9.0, 6.0, 0.2, rooms=2)
-footings(-17.0, 22.0, 8.0, 6.0, 0.4, rooms=2)
-footings(-6.0, 20.0, 6.0, 6.0, -0.1)
-footings(22.0, 22.0, 7.0, 5.0, -0.4, rooms=2)
-footings(5.0, 26.0, 15.0, 9.0, 0.05, rooms=3, h=0.9)
-cylinder('hearth', M['myAshlar'], 1.6 * S, 0.5 * S, P(8.5, 26.0, HG(8.5, 26.0) - 0.1), segs=24)
-footings(-3.5, 7.5, 5.0, 4.0, 0.0)
+def gate():
+    K = Kit(PK)
+    zl = -4.0
+    H, ZL, ZT, ZA = 4.65, 6.15, 6.15, 11.05                              # the opening's top, the lintel's top, the triangle's foot and apex
+    K.prism_y('cong', 0.0, 3.0, [(-5.3, zl), (-2.33, zl), (-2.1, H), (-5.3, H)])      # the two jambs, leaning in
+    K.prism_y('cong', 0.0, 3.0, [(2.33, zl), (5.3, zl), (5.3, H), (2.1, H)])
+    K.box('cong', -3.4, -0.12, 3.4, 3.0, H, ZL)                          # the lintel
+    K.box('cong', -5.3, 0.0, -3.4, 3.0, H, ZL)
+    K.box('cong', 3.4, 0.0, 5.3, 3.0, H, ZL)
+    K.box('cong', -7.6, 0.0, -5.3, 3.0, zl, 12.4)
+    K.box('cong', 5.3, 0.0, 7.6, 3.0, zl, 12.4)
+    K.prism_y('cong', 0.0, 3.0, [(-5.3, ZT), (-2.7, ZT), (-0.05, ZA), (-0.05, 12.4), (-5.3, 12.4)])
+    K.prism_y('cong', 0.0, 3.0, [(0.05, ZA), (2.7, ZT), (5.3, ZT), (5.3, 12.4), (0.05, 12.4)])
+    K.box('cong', -0.05, 0.0, 0.05, 3.0, ZA, 12.4)
+    K.box('cong', -2.6, 0.0, 2.6, 3.0, -0.4, 0.06)                       # the threshold
+    K.box('shade', -2.4, 2.8, 2.4, 3.0, 0.0, H)                           # the dark of the passage beyond
+    # the relief slab set back in the triangle, the lions and the column standing out from it
+    K.prism_y('relief', 0.45, 1.4, [(-2.62, ZT), (2.62, ZT), (0.0, ZA - 0.05)])
+    for sx in (-1.0, 1.0):
+        pts = [(sx * u * GS, ZT + v * GS) for u, v in LION]
+        if sx > 0:
+            pts.reverse()
+        K.prism_y('relief', 0.1, 0.45, pts)
+    for prof in (ALTAR, COLUMN):
+        K.prism_y('relief', 0.1, 0.45, [(u * GS, ZT + v * GS) for u, v in prof])
+    # the court: the ashlar wall on its left, the bastion on its right, their tops a little broken
+    K.box('cong', -7.6, -15.0, -4.7, 0.0, zl, 10.0)
+    K.box('cong', 4.7, -17.0, 14.0, 0.0, zl, 11.0)
+    rng = random.Random(5)
+    for x0, x1, y0, y1, z in ((-7.6, -4.7, -15.0, 0.0, 10.0), (4.7, 14.0, -17.0, 0.0, 11.0)):
+        y = y0
+        while y < y1 - 0.5:
+            w = rng.uniform(1.4, 2.6)
+            K.box('cong', x0 + 0.1, y, x1 - 0.1, min(y + w, y1), z, z + rng.uniform(0.0, 0.7))
+            y += w
+    K.build(MATS, 'myGate')
 
-# ------------------------------------------------------------------ the paths, draped on the ground
-RIB = bmesh.new()
-pts = []
-for (ax, ay), (bx, by) in zip(PATH, PATH[1:]):
-    n = max(1, int(math.hypot(bx - ax, by - ay) / 0.8))
-    pts += [(ax + (bx - ax) * k / n, ay + (by - ay) * k / n) for k in range(n)]
-pts.append(PATH[-1])
-prev = None
-for k, (x, y) in enumerate(pts):
-    a, b = pts[max(0, k - 1)], pts[min(len(pts) - 1, k + 1)]
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    L = math.hypot(dx, dy)
-    nx, ny = -dy / L, dx / L
-    w = 2.3 if y < -9.0 or y > 1.0 else 4.3
-    row = [RIB.verts.new(P(x + nx * w * u, y + ny * w * u, HG(x + nx * w * u, y + ny * w * u) + 0.07)) for u in (-1.0, -0.5, 0.0, 0.5, 1.0)]
-    if prev:
-        for j in range(4):
-            RIB.faces.new((prev[j], prev[j + 1], row[j + 1], row[j]))
-    prev = row
-finish('path', RIB, M['myPath'], smooth_sides=False)
-BUSH = []
-for k in range(70):
-    x, y = rng.uniform(-36.0, 36.0), rng.uniform(-36.0, 36.0)
-    if math.hypot(x, y) > RC - 3.0 or near_path(x, y, 4.0) or (abs(x) < 16.0 and -40.0 < y < 4.0) or math.hypot(x - GC[0], y - GC[1]) < 11.0:
-        continue
-    for j in range(3):
-        r = rng.uniform(0.7, 1.2)
-        BUSH.append((P(x + rng.uniform(-0.9, 0.9), y + rng.uniform(-0.9, 0.9), HG(x, y) + r * 0.3).to_tuple(), r * S, 0.75))
-blob_cloud('scrub', M['myScrub'], BUSH)
 
-# ------------------------------------------------------------------ rocks, olives, cypresses, people
-ROCKS = []
-for (cx, cy, n) in ((-31.0, -10.0, 7), (22.0, -22.0, 6), (31.0, -4.0, 6), (-12.0, 34.0, 5), (20.0, 30.0, 5), (-20.0, -24.0, 4)):
-    for k in range(n):
-        x, y = cx + rng.uniform(-4.0, 4.0), cy + rng.uniform(-4.0, 4.0)
-        if math.hypot(x, y) > RC - 2.5 or near_path(x, y, 3.2):
-            continue
-        r = rng.uniform(0.8, 2.0)
-        ROCKS.append((P(x, y, HG(x, y) + r * 0.2).to_tuple(), r * S, rng.uniform(0.55, 0.8)))
-blob_cloud('rocks', M['myRock'], ROCKS)
-OLIVES = []
-for k, (x, y) in enumerate(((16.0, -28.0), (24.0, -27.0), (30.0, -16.0), (10.0, -33.0), (-32.0, -18.0), (-34.0, -4.0), (-24.0, -14.0))):
-    if math.hypot(x, y) > RC - 3.0:
-        continue
-    z = HG(x, y)
-    cylinder(f'oliveTrunk{k}', M['trunk'], 0.35 * S, 2.6 * S, P(x, y, z - 0.2), segs=8, r2=0.25 * S)
-    for j in range(4):
-        OLIVES.append((P(x + rng.uniform(-1.3, 1.3), y + rng.uniform(-1.3, 1.3), z + 3.2 + rng.uniform(-0.3, 0.5)).to_tuple(), rng.uniform(1.4, 2.0) * S, 0.7))
-blob_cloud('olives', M['myOlive'], OLIVES)
-for k, (x, y) in enumerate(((-24.0, 30.0), (26.0, 26.0))):
-    q = P(x, y, HG(x, y) - 0.2)
-    cypress(f'cyp{k}', q.x, q.y, h=11.0 * S, r=1.4 * S, z=q.z)
-SC = 1.75 * S / 0.075 * 1.5
-SPOTS = [(-18.0, -25.5), (-13.0, -21.5), (-5.0, -15.0), (-1.5, -7.0), (2.0, -4.5), (-1.0, -2.5), (4.0, 9.0), (5.5, 16.0), (3.0, 22.0), (9.0, 9.5), (-10.0, 15.0), (14.0, 4.5)]
-for k, (x, y) in enumerate(SPOTS):
-    x, y = x + rng.uniform(-0.6, 0.6), y + rng.uniform(-0.6, 0.6)
-    q = P(x, y, HG(x, y))
-    person(f'visitor{k}', q.x, q.y, rng.uniform(0, 2 * math.pi), rng.choice(('red', 'white', 'blue', 'yellow', 'green', 'denim')), scale=SC, z=q.z + 0.001)
+# ------------------------------------------------------------------ the Cyclopean walls: huge irregular blocks, stacked dry
+def cyclopean(pts, thick, h_near, h_far, seed):
+    """Blocks along both faces of the walls' line (its first point the far end), each column of them set on the
+    ground under it, their courses at random so no joint runs on; the rubble core between; the top broken and
+    falling away to nothing at the far end."""
+    def build():
+        K = Kit(PK)
+        rng = random.Random(seed)
+        lens = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:])]
+        total = sum(lens)
+        s0 = 0.0
+        for (a, b), L in zip(zip(pts, pts[1:]), lens):
+            dx, dy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+            nx, ny = dy, -dx                                             # outward
+            ang = math.atan2(dy, dx)
+            tops = []
+            for face in (1.0, -1.0):
+                t = rng.uniform(-0.6, 0.0)
+                while t < L:
+                    w = rng.uniform(1.2, 2.5)
+                    c = min(max(t + w / 2, 0.3), L - 0.3)
+                    f = (s0 + c) / total
+                    px, py = a[0] + dx * c, a[1] + dy * c
+                    zo = zg(px + nx * (thick / 2 + 1.0), py + ny * (thick / 2 + 1.0))
+                    zi = zg(px - nx * (thick / 2 + 1.0), py - ny * (thick / 2 + 1.0))
+                    top = max(zo + h_far + (h_near - h_far) * f ** 1.4, zi + 0.4 + 1.2 * f) + rng.uniform(-0.5, 0.4)
+                    tops.append(top)
+                    z = min(zo, zi) - 1.0 if face > 0 else zi - 1.0
+                    zbase = zo if face > 0 else zi
+                    if top - zbase < 0.5:
+                        t += w
+                        continue
+                    while z < top - 0.25:
+                        h = min(rng.uniform(0.8, 1.6), top - z)
+                        dep = rng.uniform(1.0, 1.6)
+                        off = face * (thick / 2 - dep / 2 + rng.uniform(-0.05, 0.2))
+                        K.turned_box(rng.choice(('cyc1', 'cyc1', 'cyc2', 'cyc3')), px + nx * off, py + ny * off, w * 0.95, dep,
+                                     z, z + h * 0.95, ang + rng.uniform(-0.07, 0.07))
+                        z += h
+                    t += w
+            mid = (a[0] + dx * L / 2, a[1] + dy * L / 2)
+            zc = min(zg(a[0], a[1]), zg(b[0], b[1])) - 1.5
+            K.turned_box('core', mid[0], mid[1], L + 0.6, thick - 0.9, zc, max(sum(tops) / len(tops) - 0.6, zc + 0.5), ang)
+            s0 += L
+        K.build(MATS, f'myCyc{seed}')
+    return build
 
-finish('cyclopean', CYC, M['myCyclop'], smooth_sides=False)
-finish('ashlar', ASH, M['myAshlar'], smooth_sides=False)
-finish('relief', REL, M['myRelief'], smooth_sides=False)
-finish('stones', STONES, M['myRubble'], smooth_sides=False)
 
-R = Matrix.Rotation(math.radians(-28.0), 4, 'Z')
-for ob in list(set(bpy.data.objects) - BEFORE):
-    ob.matrix_world = R @ ob.matrix_world
-land.matrix_world = R @ land.matrix_world
+# ------------------------------------------------------------------ Grave Circle A, the palace's foundations, rocks, cypresses
+def grave_circle():
+    K = Kit(PK)
+    rng = random.Random(11)
+    for R in (4.0, 4.7):
+        n = int(2 * math.pi * R / 0.85)
+        for k in range(n):
+            t = 2 * math.pi * k / n
+            if abs(((t - math.radians(215.0)) + math.pi) % (2 * math.pi) - math.pi) < 0.25:
+                continue                                                 # its entrance, towards the gate
+            x, y = GC[0] + R * math.cos(t), GC[1] + R * math.sin(t)
+            z = zg(x, y)
+            K.turned_box('slab', x, y, 0.78, 0.26, z - 0.5, z + 1.1 + rng.uniform(-0.1, 0.1), t + math.pi / 2)
+    zc = zg(*GC)
+    for dx, dy, w, d, a in ((-1.6, 1.0, 1.6, 2.2, 0.3), (1.4, 1.4, 1.3, 2.0, -0.2), (-0.6, -1.8, 1.7, 1.8, 0.1), (1.8, -1.0, 1.2, 1.6, 0.5)):
+        x, y = GC[0] + dx, GC[1] + dy
+        K.turned_box('slab', x, y, w, d, zc - 0.3, zc + 0.25, a)
+        K.turned_box('shade', x, y, w - 0.45, d - 0.45, zc + 0.2, zc + 0.27, a)
+    K.build(MATS, 'myGraveCircle')
+
+
+def palace():
+    """The palace's footings on the summit: the megaron, its porch and hearth, rooms round a court."""
+    K = Kit(PK)
+    cx, cy = PALACE
+    z = zg(cx, cy)
+    walls = [((-7.0, -4.0), (7.0, -4.0)), ((7.0, -4.0), (7.0, 4.0)), ((7.0, 4.0), (-7.0, 4.0)), ((-7.0, 4.0), (-7.0, -4.0)),
+             ((-2.0, -4.0), (-2.0, 4.0)), ((2.5, -4.0), (2.5, 1.0)), ((-7.0, 0.5), (-2.0, 0.5)), ((-1.0, -4.0), (-1.0, -6.5)),
+             ((-6.0, -4.0), (-6.0, -6.5))]
+    for (ax, ay), (bx, by) in walls:
+        L = math.hypot(bx - ax, by - ay)
+        K.turned_box('core', cx + (ax + bx) / 2, cy + (ay + by) / 2, L + 0.7, 0.7, z - 1.0, z + 0.9, math.atan2(by - ay, bx - ax))
+    lathe_m('myHearth', CYC3, [(1.3, -0.6), (1.3, 0.35), (0.0, 0.35)], cx + 4.6, cy, z, segs=12, rot=0.0)
+    K.build(MATS, 'myPalace')
+
+
+def rocks():
+    """Outcrops of the hill's rock in groups, never dots: a few big boulders each, half sunk."""
+    K = Kit(PK)
+    rng = random.Random(23)
+    for gu, gv, n in ((-15.0, -12.0, 5), (17.5, -17.0, 4), (-21.0, 20.0, 4), (11.0, 22.0, 5)):
+        for k in range(n):
+            u, v = gu + rng.uniform(-2.5, 2.5), gv + rng.uniform(-2.0, 2.0)
+            r = rng.uniform(0.9, 1.8)
+            K.blob('rock', u, v, zg(u, v) - 0.25 * r, r, rng.uniform(0.55, 0.8))
+    K.build(MATS, 'myRocks')
+
+
+def cypresses():
+    for k, (u, v, h) in enumerate(CYPRESSES):
+        z = zg(u, v) - 0.5
+        lathe_m(f'myCypress{k}', CYPRESS, [(0.5, 0.0), (1.3, 0.12 * h), (1.45, 0.3 * h), (1.2, 0.55 * h), (0.75, 0.8 * h), (0.25, 0.97 * h), (0.0, h)],
+                u, v, z, segs=8, rot=22.5 * k)
+
+
+place(gate, *GATE, 0.0, z=land.z(*to_tile(*GATE)))
+place(cyclopean(LEFT, 4.5, 8.5, 0.6, 1), 0.0, 0.0)
+place(cyclopean(RIGHT[::-1], 4.5, 8.0, 0.6, 2), 0.0, 0.0)
+place(grave_circle, 0.0, 0.0)
+place(palace, 0.0, 0.0)
+place(rocks, 0.0, 0.0)
+place(cypresses, 0.0, 0.0)
+
+
+# ------------------------------------------------------------------ olives in groups round the hill, scrub, dry grass, visitors
+GROUPS = [100.0, 155.0, 205.0, 330.0, 30.0]
+
+
+def olives(x, y):
+    a = math.degrees(math.atan2(y, x)) % 360.0
+    if not any(abs((a - g + 180.0) % 360.0 - 180.0) < 12.0 for g in GROUPS) or math.hypot(x, y) < 0.95:
+        return -1.0
+    return (mnoise.noise(Vector((x * 1.4, y * 1.4, 6.6))) + 0.5) * 7.0
+
+
+wood(land, olives, kind='broadleaf', size=0.065, density=3.0, cap=200, seed=71, colours=('#7d8a5a', '#8a9563', '#6f7d50'), gaps=0.05, edge=0.0)
+grass_drifts(land, None, size=0.034, density=1.6, cap=700, seed=29, colours=('#7d7a45', '#8c8a50', '#6e6d3d'))
+grass_drifts(land, None, size=0.024, density=1.8, cap=800, seed=73, colours=('#b3a865', '#c2b674', '#a39a5b'))
+
+KP = Kit(PK)
+spots = []
+for u, v in ((-1.5, -10.0), (0.5, -11.5), (2.0, -16.0), (-3.5, -21.5), (1.5, 3.0), (3.0, 8.5), (-2.0, 12.0)):
+    x, y = to_tile(u, v)
+    spots.append((x / S, y / S, land.z(x, y) / S))
+KP.people(spots, PK.people_scale(1.5), seed=16945635)
+KP.build({'dark': SHADE}, 'myPeople')
+
 render('mycenae')
