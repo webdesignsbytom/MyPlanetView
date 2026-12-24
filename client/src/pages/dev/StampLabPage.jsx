@@ -186,18 +186,39 @@ const TILE_GROUNDS = {
   poster: 'bg-paper-cream text-atlas-night',
 };
 
-function StampTile({ name, where, ground = 'page', poster = false, wide = false, worn = null, children }) {
+// The drawing's box in a tile, a stamp's picture or drawing in its middle
+const DRAWING = 'grid w-full place-items-center [&>img]:max-h-36 [&>img]:object-contain [&>svg]:max-h-36';
+
+function StampTile({ name, where, ground = 'page', poster = false, wide = false, worn = null, words = null, children }) {
   const tile = poster ? `poster-look rounded-lg border border-current/20 ${TILE_GROUNDS.poster}` : TILE_GROUNDS[ground];
+  const width = wide ? 'max-w-80' : 'max-w-56';
   return (
     <figure className={`m-0 grid content-start gap-2 ${wide ? 'sm:col-span-2' : ''}`} data-stamp-tile={name}>
       <div className={`relative grid min-h-40 place-items-center overflow-hidden p-4 ${tile}`} data-keep-navy={ground === 'navy' ? '' : undefined}>
-        <div
-          className={`grid w-full place-items-center ${wide ? 'max-w-80' : 'max-w-56'} [&>img]:max-h-36 [&>img]:object-contain [&>svg]:max-h-36`}
-          style={worn ? { filter: `url(#${worn})` } : undefined}
-          data-stamp-worn={worn || undefined}
-        >
-          {children}
-        </div>
+        {worn ? (
+          // Printed worn, but never a bit missing from a place's name or a date (24 Dec 2026, the
+          // user's word: "with the damaged/worn effect, never effect the name of the places or the
+          // dates on the stamps"): the worn copy leaves out the words marked data-stamp-keep, and
+          // `words`, a second copy of the same stamp, lays just those words over it, unworn
+          <div className={`grid w-full ${width}`}>
+            <div
+              className={`${DRAWING} col-start-1 row-start-1 [&_[data-stamp-keep]]:invisible`}
+              style={{ filter: `url(#${worn})` }}
+              data-stamp-worn={worn}
+            >
+              {children}
+            </div>
+            <div
+              aria-hidden='true'
+              className={`${DRAWING} col-start-1 row-start-1 [&_*]:invisible [&_[data-stamp-keep]]:visible [&_[data-stamp-keep]_*]:visible`}
+              data-stamp-kept=''
+            >
+              {words}
+            </div>
+          </div>
+        ) : (
+          <div className={`${DRAWING} ${width}`}>{children}</div>
+        )}
       </div>
       <figcaption className='grid gap-0.5'>
         <strong className='leading-snug'>{name}</strong>
@@ -299,7 +320,15 @@ function StampLabPage() {
             {WORN_SECTIONS.map((section, i) => {
               const sample = ONE_OF_EACH[section.id];
               return (
-                <StampTile key={section.id} name={section.name} where={sample.shows} ground={sample.ground} poster={sample.poster} worn={wornId(i)}>
+                <StampTile
+                  key={section.id}
+                  name={section.name}
+                  where={sample.shows}
+                  ground={sample.ground}
+                  poster={sample.poster}
+                  worn={wornId(i)}
+                  words={sample.draw('-worn-words')}
+                >
                   {sample.draw('-worn')}
                 </StampTile>
               );

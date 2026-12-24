@@ -69,7 +69,7 @@ describe('PageTitleCard', () => {
   // 24 Dec 2026, the user's wish: at 320 "Dashboard" and "Polarsteps" ran past the screen, so a size
   // smaller there, back to normal from 360px
   it('steps its title down a size on the narrowest phones', () => {
-    render(<PageTitleCard page='Head office' title='Admin Dashboard' />);
+    inAtlas(<PageTitleCard page='Head office' title='Admin Dashboard' />);
     const title = document.querySelector('h1').className.split(' ');
     expect(title).toEqual(expect.arrayContaining(['text-3xl', 'min-[360px]:text-4xl', 'sm:text-5xl']));
     expect(title).not.toContain('text-4xl');

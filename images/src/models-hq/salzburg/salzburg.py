@@ -34,8 +34,8 @@ XQ, XF = 70.0, 44.0                             # how far each wall runs either 
 FX, DX, DY = -40.0, 4.0, -12.0                  # the cathedral: its front, the crossing's middle
 KX, KY = -68.0, 4.0                             # the Kollegienkirche
 BX = 22.0                                       # the Makartsteg
-CL_LO = [(-30.0, 20.0), (-12.0, 18.5), (8.0, 19.5)]                                          # the lower step of cliff
-CL_HI = [(-52.0, 32.0), (-30.0, 29.5), (-8.0, 29.0), (14.0, 29.5), (34.0, 31.0), (50.0, 36.0)]   # the upper, the fortress above it
+CL_LO = [(-24.0, 20.0), (-9.0, 18.8), (6.0, 19.6)]                                           # the lower step of cliff
+CL_HI = [(-40.0, 31.0), (-22.0, 29.5), (-4.0, 29.0), (14.0, 29.5), (30.0, 31.0), (40.0, 34.0)]   # the upper, the fortress above it
 ROCKS, TALUS = ('#8e8676', '#82796a', '#988f7f'), '#8a8273'                                 # Nagelfluh, a grey-brown conglomerate
 
 
@@ -146,6 +146,7 @@ def ring(x0, y0, x1, y1):
 TILE = cavity(banded(material('sbTile', '#a6533c', 0.72, vary='#954a35', vary_scale=14, bump=0.3, bump_scale=300), 'Z', 0.314 / (0.45 * S), strength=0.35), 0.02, 0.5)
 ROLES = {'render': cavity(material('sbRender', '#f0ebe0', 0.9, vary='#e3ddcf', vary_scale=4, bump=0.3, bump_scale=1.0 / (0.12 * S)), 0.02, 0.5),
          'rubble': rubble('sbRubble', '#a19a8c', '#6c665b', 1.2, 0.7, S, vary='#8e877a'),
+         'footing': cavity(material('sbFooting', '#e0dbcf', 0.9, vary='#d2ccbe', vary_scale=4, bump=0.35, bump_scale=1.0 / (0.12 * S)), 0.03, 0.5),
          'trim': cavity(material('sbTrim', '#d8d1c2', 0.7, vary='#cbc4b4', vary_scale=24, bump=0.1, bump_scale=260), 0.015, 0.5),
          'white': material('sbWhiteTrim', '#f7f4ec', 0.6),
          'tile': TILE,
@@ -600,7 +601,7 @@ def footing(x0, y0, x1, y1, top=3.0):
     lo = low(x0, y0, x1, y1) - 1.0
     for k, o in enumerate((1.2, 0.8, 0.4)):
         za = lo if k == 0 else lo + (top - lo) * k / 3
-        KC.box('rubble', x0 - o, y0 - o, x1 + o, y1 + o, za, lo + (top - lo) * (k + 1) / 3)
+        KC.box('rubble' if k == 0 else 'footing', x0 - o, y0 - o, x1 + o, y1 + o, za, lo + (top - lo) * (k + 1) / 3)
     KC.band('trim', ring(x0, y0, x1, y1), top - 0.2, top + 0.3, 0.55)
 
 
@@ -633,7 +634,9 @@ def round_tower(name, x, y, r, h, cap_rise, cap_over=0.7, segs=48, ports=0, wins
     """A round tower or bastion: rough stone below, white render above, cordon and eaves, gun ports and windows,
     its tiled cap and finial."""
     lo = low(x - r, y - r, x + r, y + r) - 1.0
-    lathe(f'{name}Base', ROLES['rubble'], [((r + 0.5 + 0.12 * (3.0 - lo)) * S, lo * S), ((r + 0.5) * S, 3.0 * S)], PL.p(x, y, 0.0), segs=segs)   # battered
+    rb = r + 0.5 + 0.12 * (3.0 - lo)                                   # battered
+    lathe(f'{name}Base', ROLES['footing'], [(rb * S, lo * S), ((r + 0.5) * S, 3.0 * S)], PL.p(x, y, 0.0), segs=segs)
+    lathe(f'{name}Skirt', ROLES['rubble'], [((rb + 0.3) * S, lo * S), ((rb + 0.05) * S, min(3.0, lo + 2.5) * S)], PL.p(x, y, 0.0), segs=segs)
     lathe(f'{name}', ROLES['render'], [(r * S, 3.0 * S), (r * S, h * S)], PL.p(x, y, 0.0), segs=segs)
     for z0, z1, o in ((2.8, 3.4, 0.75), (h - 0.5, h, 0.35)):
         annulus(f'{name}Band{z0:.0f}', ROLES['trim'], (r + o) * S, (r - 0.3) * S, G + z0 * S, G + z1 * S, segs=segs, center=PL.xy(x, y))
@@ -654,7 +657,7 @@ def round_tower(name, x, y, r, h, cap_rise, cap_over=0.7, segs=48, ports=0, wins
 NX0, NX1, NY0, NY1 = -38.0, 32.0, 34.0, 44.0
 block(NX0, NY0, NX1, NY1, 20.0, 6.5, 'north', faces=((0.0, -1.0), (1.0, 0.0)), rows=(5.5, 9.0, 12.5, 16.0), wstep=3.5, dormers=6)
 for k, x in enumerate((-33.0, -21.0, -9.0, 3.0, 15.0, 27.0)):
-    KC.side_prism('rubble', x, NY0, 0.0, -1.0, 3.4, [(-0.5, 7.0), (0.9, 7.0), (5.5, -20.0), (-0.5, -20.0)])
+    KC.side_prism('footing', x, NY0, 0.0, -1.0, 3.4, [(-0.5, 7.0), (0.9, 7.0), (5.5, -20.0), (-0.5, -20.0)])
     KC.side_prism('trim', x, NY0, 0.0, -1.0, 3.8, [(-0.5, 7.0), (1.1, 7.0), (1.1, 7.5), (-0.5, 7.9)])
 # the Hoher Stock behind it, the palace, tallest of all
 block(-8.0, 48.0, 14.0, 62.0, 31.0, 9.0, 'hoherStock', roof='tile2', faces=((0.0, -1.0), (1.0, 0.0)), rows=(13.0, 17.0, 21.0, 25.0), wstep=3.0,
@@ -704,7 +707,7 @@ CUR = [(-38.0, 44.5), (-53.0, 47.0), (-57.0, 57.0), (-52.0, 67.0), (-24.0, 73.0)
 inner = offset_outline(CUR, -2.4)
 lo_c = min(gz(x, y) for x, y in CUR) - FL - 1.0
 KC.band('render', inner, lo_c, 11.0, 2.4)
-KC.band('rubble', CUR, lo_c, 2.6, 0.6)
+KC.band('footing', CUR, lo_c, 2.6, 0.6)
 for (ax, ay), (bx, by) in zip(CUR, CUR[1:] + CUR[:1]):
     L = math.hypot(bx - ax, by - ay)
     tx, ty = (bx - ax) / L, (by - ay) / L
@@ -751,7 +754,8 @@ wood(land, hillside, kind='broadleaf', size=0.048, density=2.2, cap=320, seed=31
 wood(land, ledge, kind='broadleaf', size=0.036, density=2.6, cap=90, seed=37, edge=0.2, gaps=0.3, colours=('#55803a', '#4a7333', '#62893f'), avoid=avoid)
 for k, (x, y, r) in enumerate(((-62.0, 30.0, 6.0), (56.0, 34.0, 6.0), (-30.0, 76.0, 5.0), (40.0, 76.0, 5.0))):
     wood(land, (x * S, y * S, r * S), kind='conifer', size=0.04, density=2.4, cap=10, seed=60 + k, edge=0.1, gaps=0.0, avoid=avoid)
-wood(land, far_bank, kind='broadleaf', size=0.042, density=1.4, cap=30, seed=41, edge=0.05, gaps=0.0, colours=('#4f8a3a', '#5a9442', '#46803a'), avoid=avoid)
+wood(None, lambda x, y: min(far_bank(x, y), (38.0 - abs(x / S)) / 2.0), kind='broadleaf', size=0.042, density=1.4, cap=30, seed=41, edge=0.05, gaps=0.0,
+     colours=('#4f8a3a', '#5a9442', '#46803a'))
 grass_drifts(land, lambda x, y: (YF - 18.0 - y / S) / 2.0, size=0.026, density=1.0, cap=200, seed=47, avoid=avoid)
 
 # ------------------------------------------------------------------ people on the quays, the squares and the bridge

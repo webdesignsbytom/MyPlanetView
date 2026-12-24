@@ -491,40 +491,41 @@ for ob in set(bpy.data.objects) - CHURCH0:
 
 # ================================================================== the Pont-Vieux
 K = Kit(PL)
-BX0, BX1 = 13.0, 18.0
+BX0, BX1 = 12.3, 18.7
+PT = 0.6                                                              # the parapets' thickness
 BXC = (BX0 + BX1) / 2
 YB = yc(BXC)
 NA, SPAN, PIER = 4, 3.4, 1.6
 LB = NA * SPAN + (NA - 1) * PIER
 Y0 = YB - LB / 2
-ZS, RISE, DZ, BED = -0.25, 2.05, 2.75, -1.6                          # the arches' springing and rise, the roadway's top, the bed
+ZS, RISE, DZ, BED = -0.25, 2.05, 3.1, -1.6                          # the arches' springing and rise, the roadway's top, the bed
 ARCHES = [Y0 + SPAN / 2 + k * (SPAN + PIER) for k in range(NA)]
 PIERS = [Y0 + SPAN + PIER / 2 + k * (SPAN + PIER) for k in range(NA - 1)]
 YN0, YN1 = Y0 - 1.2, Y0 + LB + 1.2                                    # the abutments' ends
 for yk in ARCHES:
     K.prism_x('bridge', BX0, BX1, [(yk - SPAN / 2, DZ)] + [(yk + u, z) for u, z in arc_pts(SPAN, ZS, RISE, 18)] + [(yk + SPAN / 2, DZ)])
     for x, nx in ((BX0, -1.0), (BX1, 1.0)):
-        voussoirs(K, 'coping', x, yk, nx, 0.0, SPAN, ZS, RISE, 0.55, 14, -0.05, 0.16)
+        voussoirs(K, 'coping', x, yk, nx, 0.0, SPAN, ZS, RISE, 0.75, 14, -0.05, 0.24)
 for yp in PIERS:
     K.box('bridge', BX0, yp - PIER / 2, BX1, yp + PIER / 2, BED, DZ)
     for x, sx in ((BX0, -1.0), (BX1, 1.0)):                           # the cutwaters, pointed upstream and down, under their hoods
-        tri = [(x - sx * 0.1, yp - PIER / 2), (x + sx * 1.9, yp), (x - sx * 0.1, yp + PIER / 2)]
-        K.solid('bridge', tri, BED, 1.4)
-        K.polygon_roof('coping', tri, (x - sx * 0.1, yp, 2.45), 1.4)
+        tri = [(x - sx * 0.1, yp - PIER / 2), (x + sx * 2.4, yp), (x - sx * 0.1, yp + PIER / 2)]
+        K.solid('bridge', tri, BED, 1.3)
+        K.polygon_roof('coping', tri, (x - sx * 0.1, yp, 2.85), 1.3)
 for ya, yb in ((YN0, Y0), (Y0 + LB, YN1)):
     K.box('bridge', BX0, ya, BX1, yb, BED, DZ)
-for x0, x1 in ((BX0, BX0 + 0.45), (BX1 - 0.45, BX1)):                 # the parapets, their copings, the string course under them
+for x0, x1 in ((BX0, BX0 + PT), (BX1 - PT, BX1)):                     # the parapets, their copings, the string course under them
     K.box('bridge', x0, YN0, x1, YN1, DZ, DZ + 0.9)
     K.box('coping', x0 - 0.08, YN0, x1 + 0.08, YN1, DZ + 0.9, DZ + 1.08)
 for x, sx in ((BX0, -1.0), (BX1, 1.0)):
-    K.box('coping', min(x, x + sx * 0.18), YN0, max(x, x + sx * 0.18), YN1, DZ - 0.3, DZ - 0.02)
-K.box('road', BX0 + 0.45, YN0, BX1 - 0.45, YN1, DZ - 0.1, DZ + 0.04)
+    K.box('coping', min(x, x + sx * 0.24), YN0, max(x, x + sx * 0.24), YN1, DZ - 0.38, DZ - 0.02)
+K.box('road', BX0 + PT, YN0, BX1 - PT, YN1, DZ - 0.1, DZ + 0.04)
 RAMP = 3.4
 for ya, s_ in ((YN0, -1.0), (YN1, 1.0)):                              # the ramps down onto each bank
     yb = ya + s_ * RAMP
     K.prism_x('bridge', BX0, BX1, [(ya, H - 0.9), (yb, H - 0.9), (yb, H - 0.05), (ya, DZ)])
-    K.prism_x('road', BX0 + 0.45, BX1 - 0.45, [(ya, DZ - 0.3), (yb, H - 0.3), (yb, H + 0.04), (ya, DZ + 0.04)])
-    for x0, x1 in ((BX0, BX0 + 0.45), (BX1 - 0.45, BX1)):
+    K.prism_x('road', BX0 + PT, BX1 - PT, [(ya, DZ - 0.3), (yb, H - 0.3), (yb, H + 0.04), (ya, DZ + 0.04)])
+    for x0, x1 in ((BX0, BX0 + PT), (BX1 - PT, BX1)):
         K.prism_x('bridge', x0, x1, [(ya, DZ - 0.1), (yb, H - 0.1), (yb, H + 0.7), (ya, DZ + 0.9)])
         K.prism_x('coping', x0 - 0.08, x1 + 0.08, [(ya, DZ + 0.9), (yb, H + 0.7), (yb, H + 0.88), (ya, DZ + 1.08)])
         K.box('coping', x0 - 0.1, min(yb, yb - s_ * 0.6), x1 + 0.1, max(yb, yb - s_ * 0.6), H - 0.1, H + 1.05)   # a block at each end

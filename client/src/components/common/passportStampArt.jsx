@@ -128,6 +128,10 @@ const label = (ink, { y, size, spacing = 1, x = 0, max, keep }, word, own = null
 
 const lines = (ink) => `fill-none ${ink.line}`;
 
+// A stamp's `word` names a place when it's an airport's own name (INCHEON AIRPORT), not the
+// plain INTERNATIONAL AIRPORT or a word such as ARRIVAL: then it's kept whole when worn
+const placeWord = (word) => (word && / AIRPORT$/.test(word) && word !== 'INTERNATIONAL AIRPORT' ? 'place' : undefined);
+
 // Each shape's two borders, marked data-stamp-border ('outer', 'inner'), are a little thicker than
 // they were: the outer 5.5 (4; the rosette's scallops 3.5) and the inner 2.5 (1.5) (24 Dec 2026, the
 // user's wish: "the country/city stamps with both borders a little thicker", tried on the stamps
@@ -159,7 +163,7 @@ const SHAPES = {
       <>
         <circle r={70} strokeWidth={5.5} className={lines(c)} data-stamp-border='outer' />
         <circle r={61} strokeWidth={2.5} className={lines(c)} data-stamp-border='inner' />
-        <text fontSize={curved.size} letterSpacing={curved.spacing} className={`font-travel ${c.text}`}>
+        <text fontSize={curved.size} letterSpacing={curved.spacing} className={`font-travel ${c.text}`} data-stamp-keep='place'>
           <textPath href={`#${arc}`} startOffset='50%' textAnchor='middle'>
             {s.country}
           </textPath>
@@ -192,7 +196,7 @@ const SHAPES = {
       <rect x={-95} y={-85} width={190} height={170} rx={16} strokeWidth={5.5} className={lines(c)} data-stamp-border='outer' />
       <rect x={-86} y={-76} width={172} height={152} rx={10} strokeWidth={2.5} className={lines(c)} data-stamp-border='inner' />
       {own ? label(c, { y: -60, size: 10, spacing: 2, max: 150, keep: 'place' }, '', own) : null}
-      {label(c, own ? { y: -41, size: 18, spacing: 3, max: 160 } : { y: -46, size: 20, spacing: 3, max: 160, keep: 'place' }, s.place)}
+      {label(c, own ? { y: -41, size: 18, spacing: 3, max: 160, keep: 'place' } : { y: -46, size: 20, spacing: 3, max: 160, keep: 'place' }, s.place)}
       <rect x={-62} y={-34} width={124} height={30} strokeWidth={1.5} strokeDasharray='4 3' className={lines(c)} />
       {label(c, { y: -13, size: 16, spacing: 2, max: 120, keep: 'date' }, s.date)}
       {label(c, { y: 18, size: 13, spacing: 4, max: 160, keep: placeWord(s.word) }, s.word ?? 'ARRIVAL')}

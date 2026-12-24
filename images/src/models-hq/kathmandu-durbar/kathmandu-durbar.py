@@ -29,7 +29,7 @@ LIP = 0.18                                                             # how far
 
 # ------------------------------------------------------------------ materials
 BRICK = cavity(ashlar('kdBrick', '#a9573e', '#6f3e2d', '#984b33', 0.34, 0.12, S), 0.02, 0.6)
-STONE = cavity(material('kdStone', '#ab9d89', 0.85, vary='#9f907c', vary_scale=1.0 / (0.6 * S), bump=0.35, bump_scale=1.0 / (0.05 * S)), 0.02, 0.6)
+STONE = cavity(material('kdStone', '#a29481', 0.85, vary='#968874', vary_scale=1.0 / (0.6 * S), bump=0.35, bump_scale=1.0 / (0.05 * S)), 0.02, 0.6)
 WOOD = cavity(material('kdWood', '#5b3b29', 0.75, vary='#4f3324', vary_scale=1.0 / (0.4 * S), bump=0.4, bump_scale=1.0 / (0.04 * S)), 0.02, 0.5)
 CARVE = cavity(material('kdCarve', '#76513a', 0.8, vary='#664431', vary_scale=1.0 / (0.2 * S), bump=0.7, bump_scale=1.0 / (0.03 * S)), 0.02, 0.5)
 TILE = cavity(material('kdTile', '#6c4636', 0.85, vary='#5e3c2e', vary_scale=1.0 / (0.5 * S), bump=0.4, bump_scale=1.0 / (0.06 * S)), 0.02, 0.55)
@@ -41,7 +41,7 @@ LION = cavity(material('kdLion', '#a59a88', 0.85, vary='#988d7b', vary_scale=1.0
 MATS = {'brick': BRICK, 'stone': STONE, 'wood': WOOD, 'carve': CARVE, 'tile': TILE, 'shade': SHADE, 'white': WHITE, 'wtrim': WTRIM,
         'glass': GLASS, 'lion': LION, 'gold': M['gold'], 'door': WOOD,
         'pigeon': material('kdPigeon', '#858892', 0.7), 'pigeonh': material('kdPigeonHead', '#646b78', 0.6)}
-for k, (c, v) in enumerate((('#b06c52', '#a46248'), ('#a3604a', '#975640'), ('#bb785b', '#ae6d51'))):
+for k, (c, v) in enumerate((('#a0604a', '#945842'), ('#94573f', '#894f39'), ('#aa6a51', '#9e6249'))):
     MATS[f'p{k}'] = material(f'kdPaver{k}', c, 0.9, vary=v, vary_scale=1.0 / (0.4 * S), bump=0.3, bump_scale=1.0 / (0.05 * S))
 for k, (c, v) in enumerate((('#aba08f', '#a09584'), ('#a19685', '#968b7a'), ('#b4a998', '#a99e8d'))):
     MATS[f's{k}'] = material(f'kdSlab{k}', c, 0.9, vary=v, vary_scale=1.0 / (0.6 * S), bump=0.3, bump_scale=1.0 / (0.05 * S))

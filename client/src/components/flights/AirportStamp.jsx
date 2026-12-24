@@ -68,7 +68,8 @@ function starPoints(x, y, r) {
  * below, with a star either side, and after the day the country's own name where it isn't the
  * English one (a nation's: ALBA for Edinburgh); tilted and inked as the passport's stamps are, by the
  * airport's code (stampLook), so each always looks the same. Decorative: the list item says
- * the same in words.
+ * the same in words. The code, the city and the date's line are marked data-stamp-keep: a stamp
+ * printed worn never loses a bit of a place's name or a date (24 Dec 2026, the user's word).
  */
 function AirportStamp({ airport, firstFlownOn = '' }) {
   const id = useId();
@@ -104,17 +105,17 @@ function AirportStamp({ airport, firstFlownOn = '' }) {
         <path d={PLANE} transform={`translate(50 33) rotate(${heading}) scale(0.62)`} />
         <polygon points={starPoints(8.5, 50, 2.6)} />
         <polygon points={starPoints(91.5, 50, 2.6)} />
-        <text x='50' y='63' textAnchor='middle' fontSize='22' className='font-travel'>
+        <text x='50' y='63' textAnchor='middle' fontSize='22' className='font-travel' data-stamp-keep='place'>
           {airport.code}
         </text>
         <g className='font-main font-semibold' letterSpacing='0.08em'>
-          <text fontSize={citySize}>
+          <text fontSize={citySize} data-stamp-keep='place'>
             <textPath href={`#${id}-city`} startOffset='50%' textAnchor='middle'>
               {city}
             </textPath>
           </text>
           {line ? (
-            <text fontSize={line.size}>
+            <text fontSize={line.size} data-stamp-keep='date'>
               <textPath href={`#${id}-date`} startOffset='50%' textAnchor='middle'>
                 {date}
                 {date && line.own ? OWN_NAME_DOT : null}

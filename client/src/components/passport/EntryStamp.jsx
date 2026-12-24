@@ -50,7 +50,9 @@ function entryStampLines(name, own) {
  * entered (its earliest photo, else the first visit's date), tilted and inked as the
  * country's code decides. Under the name, the country's own name for itself, in its own
  * script (日本, ΕΛΛΑΔΑ, DEUTSCHLAND; 16 Dec 2026, the user's wish), where it isn't the English
- * one. Decorative: the page says the same in words.
+ * one. Decorative: the page says the same in words. The names and the date are marked
+ * data-stamp-keep: a stamp printed worn never loses a bit of a place's name or a date (24 Dec
+ * 2026, the user's word).
  *
  * A country guide's (components/countries/CountryStamp.jsx; 19 Dec 2026, the user's wish: "a
  * proper stamp design like the one you get for visiting a country") gives `foot`, its greeting in
@@ -81,7 +83,7 @@ function EntryStamp({ countryCode, status, enteredOn, foot = null, inkClass = nu
         <text x={WIDTH / 2} y='32' fontSize='10'>
           {CompanyName.toUpperCase()} · {HEADING[status] || 'ENTRY'}
         </text>
-        <text x={WIDTH / 2} y={lines.nameY} fontSize={lines.nameSize} className='font-bold'>
+        <text x={WIDTH / 2} y={lines.nameY} fontSize={lines.nameSize} className='font-bold' data-stamp-keep='place'>
           {name}
         </text>
         {own ? (
@@ -92,11 +94,12 @@ function EntryStamp({ countryCode, status, enteredOn, foot = null, inkClass = nu
             lang={own.lang}
             letterSpacing={lettersJoin(own.name) ? 0 : `${OWN_SPACING}em`}
             data-own-name=''
+            data-stamp-keep='place'
           >
             {own.name}
           </text>
         ) : null}
-        <text x={WIDTH / 2} y='124' fontSize={footSize} {...(foot ? { 'data-stamp-foot': '' } : {})}>
+        <text x={WIDTH / 2} y='124' fontSize={footSize} {...(foot ? { 'data-stamp-foot': '' } : { 'data-stamp-keep': 'date' })}>
           {date || 'DATE NOT KNOWN'}
         </text>
       </g>
