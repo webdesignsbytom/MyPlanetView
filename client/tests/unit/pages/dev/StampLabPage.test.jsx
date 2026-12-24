@@ -98,7 +98,7 @@ describe('StampLabPage (dev server only)', () => {
     renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
     const groups = [...document.querySelectorAll('[data-stamp-section]')]
       .map((group) => group.dataset.stampSection)
-      .filter((id) => !id.startsWith('one-of-each') && !id.startsWith('trial-'));
+      .filter((id) => !id.startsWith('one-of-each'));
     expect(groups).toEqual([
       'postmarks',
       'gold-postmarks',
@@ -191,24 +191,12 @@ describe('StampLabPage (dev server only)', () => {
     expect(kept('postmarks', 'BON · VOYAGE')).toEqual([]);
     expect(kept('passport-stamps', `Landmark stamp · ${STAMP_SHAPES[0]}`)).toEqual(['EIFFEL TOWER', '12 APR 2019']);
     expect(kept('passport-stamps', 'Guide stamp')).toEqual(['PORTUGAL']);
+    // The entry stamps and the guide's with their laurel sprigs, the standard since 24 Dec 2026 ("make
+    // them the standard across the site")
+    for (const name of ['Entry stamp · visited', 'Entry stamp · lived', 'Guide stamp']) {
+      expect([...tiles('passport-stamps')].find((tile) => nameOf(tile) === name).querySelectorAll('[data-stamp-laurel]'), name).toHaveLength(2);
+    }
     expect(kept('country-stamps', 'City stamp · LUANDA')).toEqual(expect.arrayContaining(['LUANDA']));
     expect(document.querySelector('[data-stamp-wear] [data-stamp-keep]')).toBeNull();
-  });
-
-  // 24 Dec 2026, the user's wish: "try the laurel sprigs on the stamps page"
-  it('tries the rectangular stamps with laurel sprigs, after the worn row, beside France as it is now', () => {
-    renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
-    const order = [...document.querySelectorAll('[data-stamp-section]')].map((group) => group.dataset.stampSection);
-    expect(order.slice(0, 3)).toEqual(['one-of-each', 'one-of-each-worn', 'trial-laurels']);
-    const laurels = [...tiles('trial-laurels')].map((tile) => [tile.querySelector('figcaption strong').textContent, tile.querySelectorAll('[data-stamp-laurel]').length]);
-    expect(laurels).toEqual([
-      ['France, as now', 0],
-      ['France, with laurels', 2],
-      ['Japan, with laurels', 2],
-      ['A long name, with laurels', 2],
-      ['Guide stamp, with laurels', 2],
-    ]);
-    // Not on the site's stamps yet
-    expect(section('passport-stamps').querySelector('[data-stamp-laurel]')).toBeNull();
   });
 });

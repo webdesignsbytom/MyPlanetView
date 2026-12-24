@@ -34,9 +34,10 @@ const FOOT_MAX = 15;
 // A country lived in is a residence stamp; one visited, or only stamped, an entry stamp
 const HEADING = { LIVED: 'RESIDENT', VISITED: 'ADMITTED' };
 
-// A laurel sprig either side of the country's name (`laurels`; 24 Dec 2026, on trial on the
-// stamps page: the user's wish, "need some symbols on the rectangular stamps ... we have done
-// planes and anchors and i dont want boats or stars", then "try the laurel sprigs"). The left one
+// A laurel sprig either side of the country's name (24 Dec 2026, the user's wishes: "need some
+// symbols on the rectangular stamps ... we have done planes and anchors and i dont want boats or
+// stars", then "try the laurel sprigs", tried on the stamps page, then "make them the standard
+// across the site"; `laurels` false leaves them off). The left one
 // is drawn round its middle: its stem bowed out like a bracket, five pairs of leaves pointing up
 // it, smaller towards the tip, and one at the tip; the right one is its mirror. Drawn at three
 // quarters of the size first tried, out by the rules' ends (the user's word: "make them
@@ -107,10 +108,10 @@ function entryStampLines(name, own, room = NAME_ROOM) {
  * A country guide's (components/countries/CountryStamp.jsx; 19 Dec 2026, the user's wish: "a
  * proper stamp design like the one you get for visiting a country") gives `foot`, its greeting in
  * place of the day, shrunk to fit the stamp, and `inkClass`, an ink for the page's ground in place
- * of the passport's. `laurels` puts a laurel sprig either side of the name (on trial on the stamps
- * page).
+ * of the passport's. A laurel sprig either side of the name (LaurelSprig); `laurels` false leaves
+ * them off.
  */
-function EntryStamp({ countryCode, status, enteredOn, foot = null, inkClass = null, worn = true, laurels = false }) {
+function EntryStamp({ countryCode, status, enteredOn, foot = null, inkClass = null, worn = true, laurels = true }) {
   const id = useId();
   const { tilt, ink } = stampLook(`entry-${countryCode}`);
   const name = countryName(countryCode).toUpperCase();

@@ -122,10 +122,10 @@ describe('EntryStamp', () => {
     expect(render(<EntryStamp countryCode='FR' status='VISITED' enteredOn='2019-04-12' worn={false} />).container.querySelector('[data-stamp-wear], filter')).toBeNull();
   });
 
-  // 24 Dec 2026, the user's wish: "try the laurel sprigs on the stamps page"
-  it('puts a laurel sprig either side of the name when asked, worn with the rules, the name fitted between them', () => {
-    expect(render(<EntryStamp countryCode='FR' status='VISITED' enteredOn='2019-04-12' />).container.querySelector('[data-stamp-laurel]')).toBeNull();
-    const { container } = render(<EntryStamp countryCode='CF' status='VISITED' enteredOn='2021-03-08' laurels />);
+  // 24 Dec 2026, the user's wishes: "try the laurel sprigs on the stamps page", then "make them the
+  // standard across the site"
+  it('puts a laurel sprig either side of the name, worn with the rules, the name fitted between them', () => {
+    const { container } = render(<EntryStamp countryCode='CF' status='VISITED' enteredOn='2021-03-08' />);
     const sprigs = [...container.querySelectorAll('[data-stamp-laurel]')];
     expect(sprigs.map((sprig) => sprig.dataset.stampLaurel)).toEqual(['left', 'right']);
     // The right one the left's mirror, the two either side of the middle, at three quarters of the
@@ -137,9 +137,10 @@ describe('EntryStamp', () => {
       // A stem and eleven leaves
       expect(sprig.querySelectorAll('path')).toHaveLength(12);
     }
-    // A long name set smaller between them
+    // A long name set smaller between them; `laurels` false leaves them off, the name its full room
     const sizeOf = (svg) => Number(svg.querySelector('[data-stamp-keep="place"]').getAttribute('font-size'));
-    const plain = render(<EntryStamp countryCode='CF' status='VISITED' enteredOn='2021-03-08' />).container;
+    const plain = render(<EntryStamp countryCode='CF' status='VISITED' enteredOn='2021-03-08' laurels={false} />).container;
+    expect(plain.querySelector('[data-stamp-laurel]')).toBeNull();
     expect(sizeOf(container)).toBeLessThan(sizeOf(plain));
     expect(sizeOf(container) * 'CENTRAL AFRICAN REPUBLIC'.length * 0.74).toBeLessThanOrEqual(160.01);
   });
