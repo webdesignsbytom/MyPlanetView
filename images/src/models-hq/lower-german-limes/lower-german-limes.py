@@ -20,10 +20,10 @@ PL = Plan(0.056, origin=(0.0, -0.9))
 S = PL.S
 rng = random.Random(1281)
 
-M['lgAshlar'] = cavity(ashlar('lgAshlar', '#d3ccbd', '#b5ad9d', '#cbc3b3', 1.3, 0.62, S), 0.02, 0.6)
+M['lgAshlar'] = cavity(ashlar('lgAshlar', '#d3ccbd', '#b9b1a1', '#cbc3b3', 1.9, 0.8, S), 0.02, 0.6)
 M['lgTrim'] = cavity(material('lgTrim', '#e2dccf', 0.6, vary='#d6cfc1', vary_scale=40, bump=0.08, bump_scale=300), 0.02, 0.55)
 M['lgColumn'] = cavity(material('lgColumn', '#e7e1d5', 0.55, vary='#dbd4c7', vary_scale=50, bump=0.06, bump_scale=300), 0.015, 0.55)
-M['lgPave'] = cavity(ashlar('lgPave', '#cfc8b9', '#aea596', '#c6bfb0', 1.6, 1.1, S), 0.02, 0.6)
+M['lgPave'] = cavity(ashlar('lgPave', '#d2cbbc', '#b7af9f', '#c9c2b3', 1.1, 0.8, S), 0.02, 0.6)
 M['lgRuin'] = cavity(material('lgRuin', '#bdb4a3', 0.85, vary='#aca391', vary_scale=20, bump=0.35, bump_scale=120), 0.02, 0.5)
 M['lgLawn'] = material('lgLawn', '#6c9e45', 0.9, vary='#7aab50', vary_scale=4, bump=0.35, bump_scale=200)
 M['lgGravel'] = material('lgGravel', '#c9bea6', 0.95, vary='#b9ae96', vary_scale=40, bump=0.35, bump_scale=400)
@@ -55,12 +55,12 @@ OUTLINE = [(X0, Y1), (X0, YS), (-XS, YS), (-XS, Y0), (XS, Y0), (XS, YS), (X1, YS
 for out, z0, z1, role in ((0.5, -0.3, 0.26, 'trim'), (0.34, 0.25, 0.52, 'trim'), (0.18, 0.51, 0.72, 'trim'), (0.0, 0.71, 2.71, 'ashlar'),
                           (0.14, 2.7, 2.9, 'trim'), (0.3, 2.89, 3.1, 'trim'), (0.44, 3.09, ZP, 'pave')):
     K.solid(role, offset_outline(OUTLINE, out), z0, z1)
-STEPS = 18
-prof = [(Y0 + 0.3, -0.3), (YS - 0.02, -0.3)]
-for k in range(STEPS):
-    y = YS - 0.02 + (Y0 + 0.3 - YS) * k / STEPS
-    prof += [(y, ZP * (k + 1) / STEPS - 0.01), (y + (Y0 + 0.3 - YS) / STEPS, ZP * (k + 1) / STEPS - 0.01)]
-K.prism_x('trim', -XS - 0.05, XS + 0.05, prof[:-1] + [(Y0 + 0.3, ZP - 0.01)])
+STEPS = 11
+RUN = (Y0 + 0.3 - YS) / STEPS
+for k in range(STEPS):                                         # the stair: each step's block, its tread's nosing casting a line on the riser below
+    y, z = YS + RUN * k, ZP * (k + 1) / STEPS - 0.01
+    K.box('trim', -XS - 0.05, y, XS + 0.05, Y0 + 0.3, -0.3 if k == 0 else z - ZP / STEPS - 0.02, z)
+    K.box('trim', -XS - 0.04, y - 0.07, XS + 0.04, y + 0.12, z - 0.07, z + 0.012)
 
 
 # ------------------------------------------------------------------ the columns
@@ -151,11 +151,11 @@ for x in COLS_X:
         if (x, y) in STOOD:
             column(x, y, ZP, HC, CR)
         else:
-            stump(x, y, ZP, CR, rng.choice((0.0, 0.0, 0.5, 0.9, 1.4, 2.1)))
+            stump(x, y, ZP, CR, rng.choice((0.0, 0.6, 1.1, 1.8, 2.6, 3.6)))
 
 # the cella's foundations, laid low on the podium, and its door's threshold
 CX, CY0, CY1 = 6.3, COLS_Y[1] + 1.4, COLS_Y[-1] - 2.6
-for xa, ya, xb, yb in ((-CX, CY0, -CX + 1.0, CY1), (CX - 1.0, CY0, CX, CY1), (-CX, CY1 - 1.0, CX, CY1), (-CX, CY0, -1.6, CY0 + 1.0), (1.6, CY0, CX, CY0 + 1.0)):
+for xa, ya, xb, yb in ((-CX, CY0, -CX + 1.0, CY1 - 1.0), (CX - 1.0, CY0, CX, CY1 - 1.0), (-CX, CY1 - 1.0, CX, CY1), (-CX + 1.0, CY0, -1.6, CY0 + 1.0), (1.6, CY0, CX - 1.0, CY0 + 1.0)):
     K.box('ruin', xa, ya, xb, yb, ZP - 0.05, ZP + 0.55)
 K.box('trim', -1.62, CY0 - 0.1, 1.62, CY0 + 1.1, ZP - 0.05, ZP + 0.18)
 
@@ -194,7 +194,7 @@ def ground_pick(z, nz, x, y):
     X, Y = x / S, y / S - 0.9
     if abs(X) < 4.2 and Y < YS + 0.2:
         return 1
-    if X0 - 2.6 < X < X1 + 2.6 and YS - 2.6 < Y < Y1 + 2.6:
+    if X0 - 1.3 < X < X1 + 1.3 and YS - 1.3 < Y < Y1 + 1.3:
         return 1
     return 0
 
@@ -212,7 +212,7 @@ for (X, Y, rr), seed in (((-19.5, 10.0, 5.0), 31), ((19.5, 8.0, 5.5), 32), ((18.
          edge=0.25, gaps=0.0, avoid=built)
 
 def stair_z(y):
-    return ZP * (int((y - YS + 0.02) / ((Y0 + 0.3 - YS) / STEPS)) + 1) / STEPS
+    return ZP * (int((y - YS) / RUN) + 1) / STEPS
 
 
 SPOTS = [(-2.5, YS + 1.4, stair_z(YS + 1.4)), (3.0, YS + 3.3, stair_z(YS + 3.3)), (0.5, Y0 + 2.5, ZP), (-7.5, Y0 + 3.0, ZP), (6.0, 2.0, ZP), (-3.0, 9.0, ZP),

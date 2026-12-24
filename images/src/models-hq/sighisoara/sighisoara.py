@@ -1,319 +1,492 @@
-# Sighișoara's Clock Tower in the high-quality look (hq.py), laid out in metres and turned a little to
-# the camera: the 64 m gate tower of the Saxon citadel, its plastered shaft with stone quoins and the
-# vaulted gateway through its foot, the clock faces, the wooden gallery running round under the eaves,
-# the steep roof of coloured glazed tiles with its four little corner turrets and the spire with its
-# gilded ball; the citadel's wall either side on its retaining wall with another of the guilds' towers,
-# the pastel houses of the citadel round the square behind under their steep red roofs, the lower
-# town's houses below the gate, the covered Scholars' Stairs climbing the wooded hill towards the
-# Church on the Hill (left out, as it stands well beyond), trees, people.
+# Sighișoara's Clock Tower in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres and turned
+# three-quarters to the camera: the 64 m gate tower of the Saxon citadel, its foot faced in coursed stone round the
+# vaulted gateway with its ring of voussoirs, the plastered shaft above with its stone quoins, string courses and
+# framed windows, the clock with its dial, numerals and hands in a stone surround between the round-headed niches
+# of the figures, the wooden gallery running round under the eaves on its brackets with its arched openings, and
+# the steep roof laid tile by tile in coloured glazed tiles, green lines drawing lozenges over the red with yellow
+# at their hearts, its hips rolled, the four corner turrets with their own tiled spires and gilded balls, and the
+# spire's ball and vane; the citadel's wall either side in coursed stone with its arrow slits under a shingled
+# roof, turning back at both ends into the trees; the burgher houses of the citadel above the wall and of the
+# lower town in front, plastered in their colours on stone plinths, with string courses and cornices, framed
+# windows, round-arched cart gates, steep roofs in tile courses with their eyebrow dormers and chimneys; the
+# cobbled lane climbing to the gate and its little square, woods on the hill behind, the grass, people.
+# The ground is one piece with the base (ground_tile, through scenery.py's Land), its own surface wrapping over
+# the rounded edge and down the side to the wooden band.
 # Run: blender -b --factory-startup -P sighisoara.py -- sighisoara-1024.png 1024 sighisoara.blend [samples]
-import os, sys
+import math, os, random, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
-from hq import wood_material
+from parts import *
+from scenery import *
+from mathutils import noise
 
-setup(top='paving')
-rng = random.Random(1556)
-S = 0.0252
-TURN = math.radians(-20.0)
-ZC = 8.0                # the citadel above the lower town
-ZH = 17.0               # the hill of the church above the lower town
-
-M['plaster'] = material('towerPlaster', '#f0e7d3', 0.85, vary='#e4dbc6', vary_scale=18, bump=0.08, bump_scale=240)
-M['quoin'] = cavity(ashlar('towerQuoins', '#b8ad97', '#8e8471', '#a99f89', 0.9, 0.45, S, rough=0.85), 0.02, 0.4)
-M['wall'] = cavity(masonry('citadelWall', '#b3aa98', '#8a8273', scale=55, rough=0.88, vary='#a59c8a'), 0.02, 0.45)
-M['cobbles'] = masonry('citadelCobbles', '#a8a092', '#837c6f', scale=150, rough=0.9, vary='#9c9486')
-M['glazed'] = banded(striped('glazedTiles', ['#c45a2e', '#c45a2e', '#4d8a48', '#e0b23f', '#4d8a48', '#c45a2e', '#c45a2e', '#7b4a2a'], 'Z', 0.314 / (4.8 * 0.0252), rough=0.25), 'Z', 0.314 / (0.3 * 0.0252), strength=0.45)
-M['shingle'] = banded(material('shingles', '#7a5a3e', 0.8, vary='#6b4d34', vary_scale=20, bump=0.2, bump_scale=300), 'Z', 0.314 / (0.35 * S), strength=0.4)
-M['gallery'] = wood_material('galleryWood', '#9a6a40', '#6e4a2a')
-M['roofTile'] = banded(material('saxonTile', '#b85a3a', 0.7, vary='#a44e32', vary_scale=14, bump=0.12, bump_scale=200), 'Z', 0.314 / (0.45 * S), strength=0.3)
-M['frame'] = material('windowFrame', '#f4f1e8', 0.45)
-M['hillGrass'] = material('hillGrass', '#73a44a', 0.85, vary='#679942', vary_scale=20, bump=0.15, bump_scale=200)
-HOUSE = [material(f'saxonHouse{k}', c, 0.85, vary=v, vary_scale=16, bump=0.08, bump_scale=200) for k, (c, v) in enumerate((
-    ('#f1d27a', '#e5c56d'), ('#e9a7a0', '#dc9a93'), ('#b9d4a2', '#acc795'), ('#a9c5dc', '#9cb8cf'), ('#f0b27a', '#e3a56d'), ('#efe2c4', '#e2d5b7'), ('#d7b4d4', '#caa7c7'), ('#f4e6a2', '#e7d995')))]
-bpy.data.objects['turf'].data.materials[0] = M['cobbles']
-
-WALL_Y = -7.0           # the citadel's wall and retaining wall, through the tower's middle
-
-
-def P(x, y, z):
-    return Vector((x * S, y * S, G + z * S))
-
-
-def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0):
-    return box(name, mat, P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), ((x1 - x0) * S, (y1 - y0) * S, (z1 - z0) * S), bevel=bevel)
-
-
+setup(base=False)
 BEFORE = set(bpy.data.objects)
 
-# ------------------------------------------------------------------ the ground: the lower town, the citadel's terrace, the church's hill
-slab('citadel', M['wall'], [(-2.0, WALL_Y * S), (2.0, WALL_Y * S), (2.0, 2.0), (-2.0, 2.0)], G - 0.05, G + ZC * S, margin=-0.0015)
-slab('citadelPaving', M['cobbles'], [(-2.0, (WALL_Y + 0.6) * S), (2.0, (WALL_Y + 0.6) * S), (2.0, 2.0), (-2.0, 2.0)], G + ZC * S, G + ZC * S + 0.001, margin=0.004)
-HILL = [(0.0, 41.0), (75.0, 41.0), (75.0, 80.0), (0.0, 80.0)]
-slab('churchHill', M['wall'], [(x * S, y * S) for x, y in HILL], G + ZC * S - 0.002, G + ZH * S, margin=-0.0015)
-slab('churchHillGrass', M['hillGrass'], [(x * S, y * S) for x, y in ((1.0, 42.0), (75.0, 42.0), (75.0, 80.0), (1.0, 80.0))], G + ZH * S, G + ZH * S + 0.0012, margin=0.004)
 
-# ------------------------------------------------------------------ the citadel's wall either side of the tower, and another guild's tower on it
-WALL = bmesh.new()
-for x0, x1 in ((-80.0, -6.0), (6.0, 80.0)):
-    n = int((x1 - x0) / 2.0)
-    for i in range(n):
-        xa, xb = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
-        if max(math.hypot(xa * S, WALL_Y * S), math.hypot(xb * S, WALL_Y * S)) > 1.45:
-            continue
-        bmesh.ops.create_cube(WALL, size=1.0, matrix=Matrix.Translation(P((xa + xb) / 2, WALL_Y + 0.4, ZC + 2.8)) @ Matrix.Diagonal(((xb - xa) * S, 1.6 * S, 5.6 * S, 1)))
-finish('citadelWall', WALL, M['wall'], smooth_sides=False)
-ROOF = bmesh.new()                                      # its covered walkway's lean-to roof of shingles
-for x0, x1 in ((-80.0, -6.0), (6.0, 80.0)):
-    xa, xb = x0, x1
-    while math.hypot(xa * S, WALL_Y * S) > 1.42:
-        xa += 1.0
-    while math.hypot(xb * S, WALL_Y * S) > 1.42:
-        xb -= 1.0
-    prof = [(WALL_Y - 0.6, ZC + 5.6), (WALL_Y + 4.0, ZC + 5.6), (WALL_Y + 4.0, ZC + 6.0), (WALL_Y - 0.6, ZC + 8.0)]
-    add_prism(ROOF, [ROOF.verts.new(P(xa, y, z)) for y, z in prof], [ROOF.verts.new(P(xb, y, z)) for y, z in prof])
-finish('walkwayRoof', ROOF, M['shingle'], smooth_sides=False)
-POSTS = bmesh.new()
-for x in range(-60, 61, 4):
-    if abs(x) < 8 or math.hypot(x * S, (WALL_Y + 3.6) * S) > 1.4:
-        continue
-    bmesh.ops.create_cube(POSTS, size=1.0, matrix=Matrix.Translation(P(x, WALL_Y + 3.6, ZC + 2.8)) @ Matrix.Diagonal((0.3 * S, 0.3 * S, 5.6 * S, 1)))
-finish('walkwayPosts', POSTS, M['gallery'], smooth_sides=False)
-GX = 44.0               # a guild tower on the wall
-block('guildTower', M['wall'], GX - 5.0, GX + 5.0, WALL_Y - 4.0, WALL_Y + 5.0, -0.5, ZC + 15.0)
-hip_roof('guildTowerRoof', M['roofTile'], P(GX, 0, 0).x, P(0, WALL_Y + 0.5, 0).y, G + (ZC + 15.0) * S, 11.4 * S, 10.4 * S, 9.0 * S, over=0.0)
-GW = []
-for z in (ZC + 4.0, ZC + 10.0):
-    for u in (-2.0, 2.0):
-        c = P(GX + u, WALL_Y - 4.02, 0)
-        GW.append((c.x, c.y, G + z * S, 0.6 * S, 1.8 * S, (0, -1), 'rect'))
-c = P(GX, WALL_Y - 4.02, 0)
-GW.append((c.x, c.y, G, 3.2 * S, 4.8 * S, (0, -1), 'round'))
-glazed('guildTowerOpenings', GW, M['quoin'], glass=M['shadow'], depth=0.3 * S, bars=False)
+class HPlan(Plan):
+    """A Plan in metres from the tile's centre; set() puts a building's own frame (centre, turn, floor) in place."""
 
-# ------------------------------------------------------------------ the Clock Tower: the shaft, its quoins and gateway, windows, clock faces
-TW = 11.0               # the shaft's width
-TOP = 36.0              # the shaft's top, where the gallery runs round
-T2 = TW / 2
-block('towerShaft', M['plaster'], -T2, T2, WALL_Y - T2, WALL_Y + T2, -0.5, TOP)
-block('towerPlinth', M['quoin'], -T2 - 0.4, T2 + 0.4, WALL_Y - T2 - 0.4, WALL_Y + T2 + 0.4, -0.5, 2.2)
-Q = bmesh.new()
+    def __init__(self, scale):
+        super().__init__(scale)
+        self.set()
+
+    def set(self, cx=0.0, cy=0.0, a=0.0, z=0.0):
+        self.cx, self.cy, self.c, self.s, self.zoff = cx, cy, math.cos(a), math.sin(a), z
+
+    def xy(self, x, y):
+        return ((self.cx + x * self.c - y * self.s) * self.S, (self.cy + x * self.s + y * self.c) * self.S)
+
+    def p(self, x, y, z=0.0):
+        X, Y = self.xy(x, y)
+        return Vector((X, Y, G + (z + self.zoff) * self.S))
+
+    def opening(self, lst, x, y, z, w, h, nx, ny, shape='rect'):
+        q = self.p(x, y, z)
+        lst.append((q.x, q.y, q.z, w * self.S, h * self.S, (nx * self.c - ny * self.s, nx * self.s + ny * self.c), shape))
+
+
+def ccw(poly):
+    """The outline turned anticlockwise."""
+    a = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]))
+    return poly if a > 0 else poly[::-1]
+
+
+def sst(a, b, t):
+    t = min(1.0, max(0.0, (t - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+PL = HPlan(0.033)
+S = PL.S
+K = Kit(PL)
+WY = 4.0                                                   # the citadel's wall, through the tower's middle
+ZC = 5.0                                                   # the citadel's terrace over the lower town
+ZT = ZC + 3.8                                              # the wall's top
+XW = 33.0                                                  # where the wall turns back
+T2 = 5.0                                                   # the tower's half-width
+TOP = 30.0                                                 # the shaft's top, where the gallery runs round
+GO = T2 + 1.3                                              # the gallery's half-width
+RZ = TOP + 3.2                                             # the roof's eaves
+RB = GO + 0.8                                              # the eaves' half-width
+
+
+# ------------------------------------------------------------------ the ground: the lower town, the citadel's terrace, the wooded hill behind
+def base(x, y):
+    X, Y = x / S, y / S
+    h = ZC * sst(WY - 10.0, WY + 4.0, Y) + 4.0 * sst(WY + 18.0, WY + 34.0, Y)
+    return (h * (1.0 - sst(PL.reach - 14.0, PL.reach - 2.0, math.hypot(X, Y))) + 0.12 * noise.noise(Vector((X / 9.0, Y / 9.0, 1.7)))) * S
+
+
+land = Land(base=base, grass=('#6f8f45', '#7b9a4f'), earth='#6c8c44', cut='#688842')
+land.build()
+
+
+def gz(x, y):
+    """The ground's height in metres under (x, y) metres."""
+    return land.z(x * S, y * S) / S
+
+
+# ------------------------------------------------------------------ materials
+def mat(name, c, v, rough=0.85, scale=1.0, bump=0.3, bscale=0.05, hollow=False):
+    m = material(name, c, rough, vary=v, vary_scale=1.0 / (scale * S), bump=bump, bump_scale=1.0 / (bscale * S))
+    return cavity(m, 0.03, 0.7) if hollow else m
+
+
+GOLD = material('sgGold', '#c9a23c', 0.35, metallic=0.85)
+MATS = {'plaster': mat('sgPlaster', '#efe6d2', '#e0d6c0', 0.88, 2.0, 0.12, 0.05, True),
+        'stone': mat('sgStone', '#b7ad98', '#aaa08b', 0.85, 0.5, 0.4, 0.05, True),
+        'stone2': mat('sgStone2', '#a89e89', '#9b917d', 0.85, 0.5, 0.4, 0.05, True),
+        'stone3': mat('sgStone3', '#c3b9a4', '#b6ac97', 0.85, 0.5, 0.4, 0.05, True),
+        'shade': material('sgShade', '#2b2724', 0.85),
+        'gold': GOLD,
+        'wood': mat('sgWood', '#6b4a2e', '#5e4128', 0.75, 0.3, 0.2, 0.03),
+        'gallery': mat('sgGallery', '#8a6240', '#7b5738', 0.75, 0.4, 0.25, 0.03),
+        'joint': material('sgJoint', '#3a2a22', 0.9),
+        'gR': mat('sgTileRed', '#b4532e', '#a84c2a', 0.55, 0.4, 0.2, 0.04),
+        'gR2': mat('sgTileBrown', '#8c3f26', '#813a23', 0.55, 0.4, 0.2, 0.04),
+        'gG': mat('sgTileGreen', '#3f7a4a', '#386e43', 0.55, 0.4, 0.2, 0.04),
+        'gY': mat('sgTileYellow', '#d8a93e', '#cc9d37', 0.55, 0.4, 0.2, 0.04),
+        'wallA': mat('sgWallA', '#a9a08e', '#9d9482', 0.9, 0.4, 0.45, 0.04, True),
+        'wallB': mat('sgWallB', '#9b927f', '#8f8674', 0.9, 0.4, 0.45, 0.04, True),
+        'wallC': mat('sgWallC', '#b5ac9a', '#a9a08e', 0.9, 0.4, 0.45, 0.04, True),
+        'mortar': material('sgMortar', '#8a8374', 0.95),
+        'shingle': mat('sgShingle', '#6e5640', '#614b38', 0.85, 0.3, 0.35, 0.03, True),
+        'trim': mat('sgTrim', '#f2ede2', '#e6e0d3', 0.8, 1.0, 0.1, 0.05),
+        'glass': material('sgGlass', '#34404a', 0.25, coat=0.3),
+        'door': mat('sgDoor', '#5a3b25', '#4e3320', 0.75, 0.25, 0.25, 0.03),
+        'roof': mat('sgRoof', '#a5533a', '#974a33', 0.8, 0.8, 0.35, 0.05, True),
+        'cap': mat('sgCap', '#8a4430', '#7d3d2b', 0.8, 0.5, 0.3, 0.05),
+        'chimney': mat('sgChimney', '#d9d0bf', '#ccc3b2', 0.9, 0.6, 0.2, 0.04),
+        's0': mat('sgSett0', '#9d968a', '#918a7e', 0.9, 0.2, 0.5, 0.03),
+        's1': mat('sgSett1', '#8e877b', '#827b70', 0.9, 0.2, 0.5, 0.03),
+        's2': mat('sgSett2', '#aaa396', '#9e978a', 0.9, 0.2, 0.5, 0.03)}
+TONES = (('#e7c766', '#d9b95a'), ('#d98c7a', '#cc7f6d'), ('#a9c98f', '#9cbc82'), ('#93b6d3', '#86a9c6'), ('#ead9b8', '#ddccab'),
+         ('#e3a86b', '#d69b5e'), ('#c9a3c6', '#bc96b9'))
+for k, (c, v) in enumerate(TONES):
+    MATS[f'h{k}'] = mat(f'sgHouse{k}', c, v, 0.88, 2.0, 0.12, 0.05, True)
+
+
+# ------------------------------------------------------------------ helpers: coursed stones on a face, glazed-tile roofs
+def face_blocks(roles, ax, ay, bx, by, nx, ny, z0, z1, seed, skip=None, ground=None, course=0.6):
+    """Stones laid in courses on a wall's face from (ax, ay) to (bx, by), normal (nx, ny), from z0 to z1: their lengths
+    and tones mixed, the joints staggered, each standing a little proud of the wall; skip(u0, u1, z0, z1) leaves one out
+    (an opening), and with ground(x, y) those under the ground are left out."""
+    r = random.Random(seed)
+    L = math.hypot(bx - ax, by - ay)
+    tx, ty = (bx - ax) / L, (by - ay) / L
+    n = max(1, round((z1 - z0) / course))
+    hc = (z1 - z0) / n
+    for c in range(n):
+        za, zb = z0 + c * hc + 0.03, z0 + (c + 1) * hc - 0.03
+        u = -r.uniform(0.0, 0.9)
+        while u < L:
+            step = r.uniform(0.8, 1.7)
+            ua, ub = max(0.0, u) + 0.03, min(L, u + step) - 0.03
+            u += step
+            mx, my = ax + tx * (ua + ub) / 2, ay + ty * (ua + ub) / 2
+            if ub - ua < 0.2 or (skip and skip(ua, ub, za, zb)) or (ground and zb < ground(mx, my) - 0.05):
+                continue
+            hw = (ub - ua) / 2
+            K.relief(r.choice(roles), mx, my, nx, ny, -0.05, r.uniform(0.05, 0.11), [(-hw, za), (hw, za), (hw, zb), (-hw, zb)])
+
+
+def section(prof):
+    """A roof's section [(apothem, height)] as a function of slant length: (apothem, height, normal's r, normal's z)."""
+    seg = [0.0]
+    for (r0, h0), (r1, h1) in zip(prof, prof[1:]):
+        seg.append(seg[-1] + math.hypot(r1 - r0, h1 - h0))
+
+    def at(l):
+        i = 0
+        while i < len(prof) - 2 and l > seg[i + 1]:
+            i += 1
+        (r0, h0), (r1, h1) = prof[i], prof[i + 1]
+        d = seg[i + 1] - seg[i]
+        f = (l - seg[i]) / d
+        return r0 + (r1 - r0) * f, h0 + (h1 - h0) * f, (h1 - h0) / d, -(r1 - r0) / d
+    return at, seg[-1]
+
+
+def tiled(cx, cy, z0, prof, sides, tile, pattern, roll='gG'):
+    """A roof of `sides` faces about (cx, cy) from z0, its section prof [(apothem, height)] from the eaves up, laid tile by
+    tile: each course's lower edge standing out over the one below, the colours by pattern(column, course), a dark body
+    under them showing in the joints, and rolls of tile up the hips."""
+    at, L = section(prof)
+    tn = math.tan(math.pi / sides)
+    cr = 1.0 / math.cos(math.pi / sides)
+    body = K.bm('joint')
+    rings = []
+    for r, h in prof:
+        rings.append([body.verts.new(PL.p(cx + r * cr * math.cos(a), cy + r * cr * math.sin(a), z0 + h))
+                      for a in [math.pi / sides + 2 * math.pi * k / sides for k in range(sides)]])
+    for lo, hi in zip(rings, rings[1:]):
+        add_prism(body, lo, hi)
+    courses = max(1, round(L / tile))
+    lc = L / courses
+    for k in range(sides):
+        th = 2 * math.pi * k / sides
+        ex, ey, tx, ty = math.cos(th), math.sin(th), -math.sin(th), math.cos(th)
+
+        def pt(r, h, u, out, nr, nh):
+            return PL.p(cx + ex * (r + nr * out) + tx * u, cy + ey * (r + nr * out) + ty * u, z0 + h + nh * out)
+        for j in range(courses):
+            r0, h0, nr0, nh0 = at(j * lc + 0.03)
+            r1, h1, nr1, nh1 = at((j + 1) * lc - 0.03)
+            w0, w1 = r0 * tn, r1 * tn
+            n = max(1, round(2 * w0 / tile))
+            for i in range(n):
+                f0, f1 = i / n, (i + 1) / n
+                ub = (-w0 + 2 * w0 * f0 + 0.03, -w0 + 2 * w0 * f1 - 0.03)
+                ut = (-w1 + 2 * w1 * f0 + 0.03 * w1 / w0, -w1 + 2 * w1 * f1 - 0.03 * w1 / w0)
+                bm = K.bm(pattern(i - n // 2, j))
+                inner = [bm.verts.new(pt(r0, h0, ub[0], 0.0, nr0, nh0)), bm.verts.new(pt(r0, h0, ub[1], 0.0, nr0, nh0)),
+                         bm.verts.new(pt(r1, h1, ut[1], 0.0, nr1, nh1)), bm.verts.new(pt(r1, h1, ut[0], 0.0, nr1, nh1))]
+                outer = [bm.verts.new(pt(r0, h0, ub[0], 0.13, nr0, nh0)), bm.verts.new(pt(r0, h0, ub[1], 0.13, nr0, nh0)),
+                         bm.verts.new(pt(r1, h1, ut[1], 0.03, nr1, nh1)), bm.verts.new(pt(r1, h1, ut[0], 0.03, nr1, nh1))]
+                add_prism(bm, inner, outer)
+        a = th + math.pi / sides                           # the hip after this face, rolled in tile
+        hx, hy = math.cos(a), math.sin(a)
+        bm = K.bm(roll)
+        prev = None
+        for r, h in prof:
+            R = r * cr
+            ring = [bm.verts.new(PL.p(cx + hx * (R + dr) - hy * du, cy + hy * (R + dr) + hx * du, z0 + h + dz))
+                    for du, dr, dz in ((-0.16, 0.0, 0.05), (0.0, 0.1, 0.2), (0.16, 0.0, 0.05), (0.0, -0.1, -0.05))]
+            if prev:
+                add_prism(bm, prev, ring)
+            prev = ring
+
+
+def roof_pattern(q, j):
+    """The great roof's tiles: a checked band along the eaves, then green lines drawing lozenges over the red, each
+    with a yellow heart in a ring of brown."""
+    if j < 2:
+        return 'gY' if (q + j) % 2 else 'gG'
+    a, b = (q + j) % 6, (q - j) % 6
+    if a == 0 or b == 0:
+        return 'gG'
+    if a == 3 and b == 3:
+        return 'gY'
+    if abs(a - 3) + abs(b - 3) == 2:
+        return 'gR2'
+    return 'gR'
+
+
+def turret_pattern(q, j):
+    return ('gG', 'gR', 'gY', 'gR')[(q + j) % 4] if j % 3 else 'gR2'
+
+
+# ------------------------------------------------------------------ the Clock Tower: its stone foot and gateway, the plastered shaft, quoins, windows
+FOOT = [(x, y) for x in (-T2, 0.0, T2) for y in (WY - T2, WY, WY + T2)]
+TZ0 = min(gz(x, y) for x, y in FOOT) - 0.4
+ZG = gz(0.0, WY - T2 - 0.5)                                # the lane's height at the gateway
+YF = WY - T2                                               # the town face
+ZB = 9.2                                                   # the top of the stone foot
+OUT = [(-T2, YF), (T2, YF), (T2, WY + T2), (-T2, WY + T2)]
+K.box('plaster', -T2, YF, T2, WY + T2, TZ0, TOP)
+GW, GH = 4.2, 6.2                                          # the gateway's width and height
+gate_skip = lambda u0, u1, z0, z1: u1 > T2 - GW / 2 - 0.9 and u0 < T2 + GW / 2 + 0.9 and z0 < ZG + GH + 0.9
+face_blocks(('stone', 'stone2', 'stone3'), -T2, YF, T2, YF, 0.0, -1.0, TZ0, ZB, 11, skip=gate_skip)
+face_blocks(('stone', 'stone2', 'stone3'), T2, YF, T2, WY + T2, 1.0, 0.0, TZ0, ZB, 12,
+            skip=lambda u0, u1, z0, z1: abs((u0 + u1) / 2 - 3.0) < 0.9 and abs((z0 + z1) / 2 - 6.6) < 1.0, ground=gz)
+K.string_course('stone2', OUT, ZB, out=0.22, h=0.4)
+K.string_course('stone2', OUT, 18.2, out=0.16, h=0.3)
+K.opening('shade', 0.0, YF, ZG, GW, GH, 0.0, -1.0, 'round', 1.6)                  # the gateway, its vault running back into the dark
+RS = GW / 2
+for i in range(15):                                        # its ring of voussoirs and the keystone
+    t0, t1 = math.pi * i / 15, math.pi * (i + 1) / 15
+    zc = ZG + GH - RS
+    q = [(RS * math.cos(t), zc + RS * math.sin(t)) for t in (t0, t1)] + [((RS + 0.8) * math.cos(t), zc + (RS + 0.8) * math.sin(t)) for t in (t1, t0)]
+    K.relief('stone3' if i == 7 else ('stone' if i % 2 else 'stone2'), 0.0, YF, 0.0, -1.0, -0.05, 0.22 if i == 7 else 0.16, ccw(q))
+for s in (-1, 1):                                          # its jambs
+    K.relief('stone2', s * (RS + 0.4), YF, 0.0, -1.0, -0.05, 0.16, [(-0.4, ZG), (0.4, ZG), (0.4, ZG + GH - RS), (-0.4, ZG + GH - RS)])
+for ex in (-1, 1):                                         # the quoins, long and short in turn up the shaft
+    for ey in (-1, 1):
+        for k in range(int((TOP - 0.4 - ZB) / 0.95)):
+            z = ZB + 0.3 + k * 0.95
+            sx, sy = (1.7, 0.85) if k % 2 == 0 else (0.85, 1.7)
+            x0, x1 = sorted((ex * (T2 + 0.09), ex * (T2 + 0.09 - sx)))
+            y0, y1 = sorted((WY + ey * (T2 + 0.09), WY + ey * (T2 + 0.09 - sy)))
+            K.box('stone2' if k % 3 else 'stone', x0, y0, x1, y1, z, z + 0.85)
+for x, z, w, h in ((-2.3, 11.0, 0.8, 1.2), (2.3, 11.0, 0.8, 1.2), (-2.3, 14.4, 0.95, 1.5), (2.3, 14.4, 0.95, 1.5)):
+    K.window(x, YF, z, w, h, 0.0, -1.0, frame='stone2', glass='shade', sill=True, bars=True, depth=0.35)
+for y, z, w, h in ((WY - 2.0, 11.0, 0.8, 1.2), (WY + 2.0, 11.0, 0.8, 1.2), (WY - 2.0, 14.4, 0.95, 1.5), (WY + 2.0, 14.4, 0.95, 1.5),
+                   (WY - 2.0, 20.0, 0.95, 1.5), (WY + 2.0, 20.0, 0.95, 1.5), (WY, 24.2, 1.0, 1.6)):
+    K.window(T2, y, z, w, h, 1.0, 0.0, frame='stone2', glass='shade', sill=True, bars=True, depth=0.35)
+K.window(T2, WY + 3.0, 6.1, 0.3, 1.1, 1.0, 0.0, frame='stone2', glass='shade', sill=False, bars=False, depth=0.35)   # a slit in the foot
+
+# ------------------------------------------------------------------ the clock and the figures' niches on the town face
+ZK = 23.4                                                  # the clock's centre
+K.relief('stone2', 0.0, YF, 0.0, -1.0, -0.05, 0.14, [(-2.7, ZK - 2.65), (2.7, ZK - 2.65), (2.7, ZK + 2.65), (-2.7, ZK + 2.65)])
+K.relief('stone3', 0.0, YF, 0.0, -1.0, -0.05, 0.2, [(-2.95, ZK + 2.65), (2.95, ZK + 2.65), (2.95, ZK + 3.0), (-2.95, ZK + 3.0)])
+C = PL.p(0.0, YF - 0.14, ZK)
+FACE = Matrix.Translation(C) @ Matrix.Rotation(math.pi / 2, 4, 'X')                # the dial's own z out of the face, to the town
+DIAL = material('sgDial', '#22304d', 0.6)
+cylinder('sgDial', DIAL, 2.05 * S, 0.2 * S, (0, 0, 0), segs=48, matrix=FACE)
+lathe('sgDialRim', GOLD, [(2.0 * S, 0.0), (2.35 * S, 0.0), (2.35 * S, 0.32 * S), (2.0 * S, 0.32 * S)], (0, 0, 0), segs=48, matrix=FACE)
+for h in range(12):                                        # the hours, in gilt
+    a = 2 * math.pi * h / 12
+    K.box('gold', 1.65 * math.sin(a) - 0.13, YF - 0.44, 1.65 * math.sin(a) + 0.13, YF - 0.34, ZK + 1.65 * math.cos(a) - 0.2, ZK + 1.65 * math.cos(a) + 0.2)
+bar('sgHandHour', GOLD, PL.p(0.0, YF - 0.46, ZK), PL.p(0.75, YF - 0.46, ZK + 0.95), 0.2 * S)
+bar('sgHandMinute', GOLD, PL.p(0.0, YF - 0.52, ZK), PL.p(-1.45, YF - 0.52, ZK + 0.45), 0.14 * S)
+lathe('sgDialBoss', GOLD, [(0.0, 0.0), (0.22 * S, 0.0), (0.18 * S, 0.5 * S), (0.0, 0.55 * S)], (0, 0, 0), segs=16, matrix=FACE, smooth=True)
+for s in (-1, 1):                                          # the niches the figures turn out of, framed in gilt
+    K.opening('gold', s * 3.85, YF, ZK - 2.1, 1.55, 4.1, 0.0, -1.0, 'round', 0.5)
+    K.opening('shade', s * 3.85, YF, ZK - 1.95, 1.2, 3.8, 0.0, -1.0, 'round', 0.3)
+    K.relief('stone3', s * 3.85, YF, 0.0, -1.0, -0.05, 0.4, [(-1.0, ZK - 2.45), (1.0, ZK - 2.45), (1.0, ZK - 2.1), (-1.0, ZK - 2.1)])
+
+# ------------------------------------------------------------------ the wooden gallery under the eaves, on its brackets
+GOUT = [(-GO, WY - GO), (GO, WY - GO), (GO, WY + GO), (-GO, WY + GO)]
+K.box('wood', -GO, WY - GO, GO, WY + GO, TOP - 0.4, TOP)
+K.box('gallery', -GO + 0.1, WY - GO + 0.1, GO - 0.1, WY + GO - 0.1, TOP, RZ)
+K.band('wood', GOUT, RZ - 0.3, RZ, 0.85)                   # the soffit out to the eaves
+for nx, ny in ((0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)):
+    for i in range(6):
+        u = -GO + 1.2 + i * (2 * GO - 2.4) / 5
+        x, y = nx * (GO - 0.1) - ny * u, WY + ny * (GO - 0.1) + nx * u
+        K.opening('wood', x, y, TOP + 0.8, 1.3, 1.85, nx, ny, 'round', 0.42)
+        K.opening('shade', x, y, TOP + 0.95, 1.0, 1.6, nx, ny, 'round', 0.3)
+    K.relief('wood', nx * (GO - 0.1), WY + ny * (GO - 0.1), nx, ny, -0.05, 0.3, [(-GO + 0.1, TOP + 0.7), (GO - 0.1, TOP + 0.7), (GO - 0.1, TOP + 0.95), (-GO + 0.1, TOP + 0.95)])
+    for i in range(5):
+        u = -T2 + 1.0 + i * (2 * T2 - 2.0) / 4
+        K.side_prism('wood', nx * T2 - ny * u, WY + ny * T2 + nx * u, nx, ny, 0.35, [(0.0, TOP - 2.5), (0.25, TOP - 2.5), (GO - T2, TOP - 0.4), (0.0, TOP - 0.4)])
+
+# ------------------------------------------------------------------ the glazed roof, its corner turrets, the spire's ball and vane
+RH = 26.0                                                  # the roof's height to its tip
+tiled(0.0, WY, RZ, [(RB * (1 - i / 24) ** 1.35 + 0.3 * i / 24, RH * i / 24) for i in range(25)], 4, 0.85, roof_pattern)
+lathe('sgSpireBall', GOLD, [(0.0, 0.0), (0.5 * S, 0.25 * S), (0.5 * S, 0.7 * S), (0.0, 1.0 * S)], PL.p(0.0, WY, RZ + RH - 0.1), segs=16, smooth=True)
+cylinder('sgSpireRod', GOLD, 0.07 * S, 2.6 * S, PL.p(0.0, WY, RZ + RH + 0.8), segs=8)
+K.box('gold', 0.05, WY - 0.03, 1.25, WY + 0.03, RZ + RH + 2.3, RZ + RH + 2.85)    # the vane
+TR = 1.0                                                   # the turrets' apothem
+OCT = [(TR / math.cos(math.pi / 8) * math.cos(math.pi / 8 + k * math.pi / 4), TR / math.cos(math.pi / 8) * math.sin(math.pi / 8 + k * math.pi / 4)) for k in range(8)]
 for ex in (-1, 1):
     for ey in (-1, 1):
-        for k in range(int(TOP / 1.2)):
-            z = 2.2 + k * 1.2
-            if z + 1.0 > TOP:
-                break
-            long = k % 2 == 0
-            sx, sy = (1.8, 0.9) if long else (0.9, 1.8)
-            cx, cy = ex * (T2 - sx / 2 + 0.08), WALL_Y + ey * (T2 - sy / 2 + 0.08)
-            bmesh.ops.create_cube(Q, size=1.0, matrix=Matrix.Translation(P(cx, cy, z + 0.5)) @ Matrix.Diagonal((sx * S, sy * S, 1.0 * S, 1)))
-finish('towerQuoins', Q, M['quoin'], smooth_sides=False)
-for zc in (14.0, 26.0):
-    block(f'towerString{zc}', M['quoin'], -T2 - 0.15, T2 + 0.15, WALL_Y - T2 - 0.15, WALL_Y + T2 + 0.15, zc, zc + 0.6)
-OPEN = []
-for sy in (-1, 1):                                       # the gateway through the foot
-    c = P(0.0, WALL_Y + sy * (T2 + 0.42), 0)
-    OPEN.append((c.x, c.y, G + (0.0 if sy < 0 else ZC) * S, 4.2 * S, (6.4 if sy < 0 else 4.8) * S, (0, sy), 'round'))
-glazed('towerGateway', OPEN, M['quoin'], glass=M['shadow'], depth=0.9 * S, bars=False)
-TWIN = []
-for nx, ny in ((0, -1), (0, 1), (-1, 0), (1, 0)):
-    for z, h, w in ((9.0, 1.8, 0.5), (16.0, 2.2, 1.2), (20.5, 2.2, 1.2), (28.5, 2.0, 1.2)):
-        if ny == 1 and z < ZC + 2.0:
-            continue
-        for u in ((-2.2, 2.2) if z > 15 else (0.0,)):
-            x = nx * (T2 + 0.02) + (u if ny else 0.0)
-            y = WALL_Y + ny * (T2 + 0.02) + (u if nx else 0.0)
-            c = P(x, y, 0)
-            TWIN.append((c.x, c.y, G + z * S, w * S, h * S, (nx, ny), 'rect'))
-glazed('towerWindows', TWIN, M['frame'], depth=0.3 * S)
-for ny in (-1, 1):                                       # the clock faces, with the figures' niches beside them
-    c = P(0.0, WALL_Y + ny * (T2 + 0.1), 31.6)
-    m = Matrix.Translation(c) @ Matrix.Rotation(math.pi / 2, 4, 'X')
-    cylinder(f'clockRim{ny}', M['gold'], 2.5 * S, 0.3 * S, (0, 0, -0.15 * S), segs=32, matrix=m)
-    cylinder(f'clockFace{ny}', M['shadow'], 2.2 * S, 0.36 * S, (0, 0, -0.18 * S), segs=32, matrix=m)
-    for h in range(12):
-        a = 2 * math.pi * h / 12
-        c2 = c + Vector((1.75 * math.cos(a) * S, ny * 0.22 * S, 1.75 * math.sin(a) * S))
-        box(f'clockMark{ny}{h}', M['gold'], c2, (0.3 * S, 0.1 * S, 0.3 * S), bevel=0.0)
-    bar(f'clockHand{ny}a', M['gold'], c + Vector((0, ny * 0.26 * S, 0)), c + Vector((0.9 * S, ny * 0.26 * S, 1.2 * S)), 0.22 * S)
-    bar(f'clockHand{ny}b', M['gold'], c + Vector((0, ny * 0.26 * S, 0)), c + Vector((-1.5 * S, ny * 0.26 * S, 0.3 * S)), 0.16 * S)
-    NICHE = []
-    for u in (-4.0, 4.0):
-        c2 = P(u, WALL_Y + ny * (T2 + 0.02), 0)
-        NICHE.append((c2.x, c2.y, G + 29.6 * S, 1.6 * S, 3.6 * S, (0, ny), 'round'))
-    glazed(f'figureNiches{ny}', NICHE, M['gold'], glass=M['gallery'], depth=0.4 * S, bars=False)
+        cx, cy = ex * (RB - 0.4), WY + ey * (RB - 0.4)
+        ring = [(cx + x, cy + y) for x, y in OCT]
+        K.solid('plaster', ring, RZ - 1.6, RZ + 3.2)
+        K.band('stone2', ring, RZ - 1.8, RZ - 1.4, 0.12)
+        K.band('stone2', ring, RZ + 3.0, RZ + 3.35, 0.14)
+        for k in range(8):
+            a = 2 * math.pi * k / 8
+            if math.cos(a) * ex + math.sin(a) * ey > 0.6:
+                K.opening('shade', cx + TR * math.cos(a), cy + TR * math.sin(a), RZ + 0.9, 0.34, 1.0, math.cos(a), math.sin(a), 'round', 0.2)
+        tiled(cx, cy, RZ + 3.35, [(1.25 * (1 - i / 12) ** 1.15 + 0.05 * i / 12, 8.2 * i / 12) for i in range(13)], 8, 0.5, turret_pattern, 'gR2')
+        lathe(f'sgTurretBall{ex}{ey}', GOLD, [(0.0, 0.0), (0.3 * S, 0.15 * S), (0.3 * S, 0.45 * S), (0.0, 0.62 * S)], PL.p(cx, cy, RZ + 11.5), segs=12, smooth=True)
 
-# ------------------------------------------------------------------ the gallery round under the eaves
-GO = T2 + 1.5
-block('galleryFloor', M['gallery'], -GO, GO, WALL_Y - GO, WALL_Y + GO, TOP - 0.4, TOP + 0.2)
-block('galleryBody', M['gallery'], -GO + 0.1, GO - 0.1, WALL_Y - GO + 0.1, WALL_Y + GO - 0.1, TOP + 0.2, TOP + 3.6)
-GAL = []
-for nx, ny in ((0, -1), (0, 1), (-1, 0), (1, 0)):
-    for i in range(6):
-        u = -GO + 1.4 + i * (2 * GO - 2.8) / 5
-        x = nx * (GO - 0.08) + (u if ny else 0.0)
-        y = WALL_Y + ny * (GO - 0.08) + (u if nx else 0.0)
-        c = P(x, y, 0)
-        GAL.append((c.x, c.y, G + (TOP + 1.0) * S, 1.3 * S, 1.6 * S, (nx, ny), 'rect'))
-glazed('galleryOpenings', GAL, M['gallery'], glass=M['shadow'], depth=0.2 * S, bars=False)
-BR = bmesh.new()                                         # the brackets under the gallery's floor
-for nx, ny in ((0, -1), (0, 1), (-1, 0), (1, 0)):
-    for i in range(5):
-        u = -T2 + 1.2 + i * (TW - 2.4) / 4
-        x = nx * T2 + (u if ny else 0.0)
-        y = WALL_Y + ny * T2 + (u if nx else 0.0)
-        p0, p1 = P(x, y, TOP - 2.6), P(x + nx * 1.4, y + ny * 1.4, TOP - 0.4)
-        d = p1 - p0
-        rot = d.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()
-        bmesh.ops.create_cube(BR, size=1.0, matrix=Matrix.Translation((p0 + p1) / 2) @ rot @ Matrix.Diagonal((0.35 * S, 0.35 * S, d.length, 1)))
-finish('galleryBrackets', BR, M['gallery'], smooth_sides=False)
+# ------------------------------------------------------------------ the citadel's wall either side, in coursed stone under its shingled roof
+ARMS = (((T2, WY - 1.0), (XW + 1.0, WY - 1.0)), ((-XW - 1.0, WY - 1.0), (-T2, WY - 1.0)))
+SLITS = [x for x in (-29.0, -24.0, -19.0, -14.0, -9.0, 9.0, 14.0, 19.0, 24.0, 29.0)]
+ZS = ZT - 1.8                                              # the arrow slits' sills
+for (ax, ay), (bx, by) in ARMS:
+    K.box('mortar', ax, WY - 1.0, bx, WY + 1.0, -0.6, ZT)
+    face_blocks(('wallA', 'wallB', 'wallC'), ax, ay, bx, by, 0.0, -1.0, -0.6, ZT - 0.05, int(ax),
+                skip=lambda u0, u1, z0, z1, ax=ax: z1 > ZS - 0.1 and z0 < ZS + 1.0 and any(u1 > sx - ax - 0.35 and u0 < sx - ax + 0.35 for sx in SLITS),
+                ground=gz, course=0.55)
+    K.prism_x('shingle', ax - (0.4 if ax < 0 else 0.0), bx + (0.4 if bx > 0 else 0.0), coursed_profile(WY - 1.6, WY + 1.6, ZT, WY, ZT + 1.9, 5, 0.08))
+for sx in SLITS:
+    K.opening('shade', sx, WY - 1.0, ZS, 0.28, 1.0, 0.0, -1.0, 'rect', 0.06)
+for s in (-1, 1):                                          # the wall turning back into the trees at both ends
+    xa, xb = sorted((s * (XW - 1.0), s * (XW + 1.0)))
+    K.box('mortar', xa, WY + 1.0, xb, WY + 14.0, -0.6, ZT)
+    face_blocks(('wallA', 'wallB', 'wallC'), xb, WY - 1.0 if s > 0 else WY + 1.0, xb, WY + 14.0, 1.0, 0.0, -0.6, ZT - 0.05, 40 + s, ground=gz, course=0.55)
+    K.prism_y('shingle', WY - 1.6, WY + 14.3, coursed_profile(s * XW - 1.6, s * XW + 1.6, ZT, s * XW, ZT + 1.9, 5, 0.08))
 
-# ------------------------------------------------------------------ the glazed roof, its corner turrets, the spire and its gilded ball
-RB = GO + 1.0           # the eaves' half-width
-RZ = TOP + 3.6
-prof = [(RB * 1.4142 * S, 0.0)]
-for k in range(1, 11):
-    t = k / 10
-    hw = RB * (1 - t) ** 1.25 + 0.6 * t
-    prof.append((hw * 1.4142 * S, 19.0 * t * S))
-lathe('glazedRoof', M['glazed'], prof, (0.0, 0.0, P(0, 0, RZ).z), segs=4, matrix=Matrix.Translation((0.0, WALL_Y * S, 0.0)) @ Matrix.Rotation(math.pi / 4, 4, 'Z'))
-EAV = bmesh.new()
-for nx, ny in ((0, -1), (0, 1), (-1, 0), (1, 0)):
-    x, y = nx * RB, WALL_Y + ny * RB
-    sx, sy = (2 * RB + 0.6, 0.5) if ny else (0.5, 2 * RB + 0.6)
-    bmesh.ops.create_cube(EAV, size=1.0, matrix=Matrix.Translation(P(x, y, RZ + 0.1)) @ Matrix.Diagonal((sx * S, sy * S, 0.5 * S, 1)))
-finish('roofEaves', EAV, M['gallery'], smooth_sides=False)
-C8 = math.cos(math.pi / 8)
-for ex in (-1, 1):                                       # the four little turrets at the roof's corners
-    for ey in (-1, 1):
-        cx, cy = ex * (RB - 1.0), WALL_Y + ey * (RB - 1.0)
-        m = Matrix.Translation((0, 0, 0)) @ Matrix.Rotation(math.pi / 8, 4, 'Z')
-        lathe(f'turret{ex}{ey}', M['plaster'], [(1.0 / C8 * S, 0.0), (1.0 / C8 * S, 5.4 * S), (1.25 / C8 * S, 5.8 * S)], (0, 0, 0), segs=8, matrix=Matrix.Translation(P(cx, cy, RZ)) @ m)
-        lathe(f'turretCap{ex}{ey}', M['glazed'], [(1.3 / C8 * S, 0.0), (0.8 / C8 * S, 2.0 * S), (0.0, 7.2 * S)], (0, 0, 0), segs=8, matrix=Matrix.Translation(P(cx, cy, RZ + 5.8)) @ m)
-        lathe(f'turretBall{ex}{ey}', M['gold'], [(0.0, 0.0), (0.32 * S, 0.3 * S), (0.0, 0.7 * S)], P(cx, cy, RZ + 12.9), segs=10, smooth=True)
-        TWIN2 = []
-        for f in range(8):
-            a = 2 * math.pi * (f + 0.5) / 8
-            if (math.cos(a) * ex < -0.2) and (math.sin(a) * ey < -0.2):
+
+# ------------------------------------------------------------------ the burgher houses
+def eyebrow(x, y, z, w, h, nx, ny, slope):
+    """An eyebrow dormer in a roof's slope at (x, y), its foot at z: the tiles lifted in a low wave over a dark slit."""
+    back = h / slope + 0.4
+    outer = [(-w / 2 + w * i / 12, z + h * math.sin(math.pi * i / 12)) for i in range(13)]
+    inner = [(0.36 * w - 0.72 * w * i / 12, z + 0.06 + 0.55 * h * math.sin(math.pi * i / 12)) for i in range(13)]
+    K.relief('roof', x, y, nx, ny, -back, 0.16, ccw(outer + inner))
+    K.relief('shade', x, y, nx, ny, -back, 0.06, ccw(inner))
+
+
+def saxon(wall, W, D, H, kind, gate, dormers, chimney):
+    """A Saxon burgher house about its own frame, its front to -y: plastered walls on a stone plinth, a string course and
+    a cornice, framed windows on both floors, a round-arched cart gate at `gate` across the front, and a steep roof in
+    tile courses: kind 'eave' its ridge along the front with `dormers` eyebrow dormers in the front slope and a window in
+    its east gable, 'gable' its gable to the front with attic windows and the eyebrows in its east slope."""
+    x0, x1, y0, y1 = -W / 2, W / 2, -D / 2, D / 2
+    out = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    K.box(wall, x0, y0, x1, y1, -1.2, H)
+    K.band('stone', out, -1.2, 0.7, 0.12)
+    K.string_course('trim', out, 3.55, out=0.12, h=0.24)
+    K.cornice('trim', out, H, out=0.4, h=0.55)
+    xg = x0 + W * gate
+    K.opening('stone', xg, y0, -0.05, 3.1, 3.3, 0.0, -1.0, 'round', 0.45)
+    K.opening('door', xg, y0, 0.0, 2.5, 2.95, 0.0, -1.0, 'round', 0.34)
+    K.opening('shade', xg, y0, 0.0, 0.06, 2.6, 0.0, -1.0, 'rect', 0.4)
+    n = max(2, int(W / 2.5))
+    for f, z in ((0, 1.1), (1, 4.3)):
+        for i in range(n):
+            x = x0 + W * (i + 0.5) / n
+            if f == 0 and abs(x - xg) < 2.4:
                 continue
-            c = P(cx + 1.0 * math.cos(a), cy + 1.0 * math.sin(a), 0)
-            TWIN2.append((c.x, c.y, G + (RZ + 2.4) * S, 0.5 * S, 1.6 * S, (math.cos(a), math.sin(a)), 'round'))
-        glazed(f'turretWindows{ex}{ey}', TWIN2, M['frame'], glass=M['shadow'], depth=0.15 * S, bars=False)
-SZ = RZ + 19.0
-lathe('spireLantern', M['plaster'], [(0.9 * S, 0.0), (0.9 * S, 1.4 * S), (1.1 * S, 1.6 * S)], P(0.0, WALL_Y, SZ - 0.2), segs=8)
-lathe('spire', M['glazed'], [(1.1 * S, 0.0), (0.7 * S, 1.2 * S), (0.15 * S, 4.6 * S), (0.0, 5.2 * S)], P(0.0, WALL_Y, SZ + 1.4), segs=8)
-lathe('spireBall', M['gold'], [(0.0, 0.0), (0.6 * S, 0.2 * S), (0.75 * S, 0.7 * S), (0.6 * S, 1.2 * S), (0.0, 1.4 * S)], P(0.0, WALL_Y, SZ + 5.6), segs=16, smooth=True)
-cylinder('spireRod', M['gold'], 0.08 * S, 2.2 * S, P(0.0, WALL_Y, SZ + 7.0), segs=6)
-bm = bmesh.new()
-cock = [(-0.7, 0.0), (0.5, 0.0), (0.8, 0.4), (0.6, 1.1), (0.2, 0.6), (-0.2, 0.7), (-0.8, 1.2), (-0.6, 0.4)]
-add_prism(bm, [bm.verts.new(P(x, WALL_Y - 0.06, SZ + 8.6 + z)) for x, z in cock], [bm.verts.new(P(x, WALL_Y + 0.06, SZ + 8.6 + z)) for x, z in cock])
-finish('weathercock', bm, M['gold'], smooth_sides=False)
-
-# ------------------------------------------------------------------ the houses: the citadel's round its square, the lower town's below the gate
-R_EDGE = 1.43
-WIN, DOORS = [], []
-
-
-def house(k, x0, x1, y0, y1, z, h, mat, facing):
-    c = P((x0 + x1) / 2, (y0 + y1) / 2, z)
-    box(f'house{k}', mat, (c.x, c.y, c.z - 0.25 * S + h * S / 2), ((x1 - x0) * S, (y1 - y0) * S, (h + 0.5) * S), bevel=0.0015)
-    rise = 0.75 * min(x1 - x0, y1 - y0)
-    if facing[0] == 0:
-        gable_roof(f'houseRoof{k}', M['roofTile'], x0 * S, x1 * S, y0 * S, y1 * S, c.z + h * S, rise * S, over=0.45 * S, along='x')
+            K.window(x, y0, z, 0.95, 1.45, 0.0, -1.0, frame='trim', glass='glass', sill=True, hood='cornice' if f else None, bars=True, depth=0.3)
+    K.window(x1, -D / 4, 4.3, 0.95, 1.45, 1.0, 0.0, frame='trim', glass='glass', sill=True, hood='cornice', bars=True, depth=0.3)
+    if kind == 'eave':
+        R = 0.78 * D
+        K.prism_x('roof', x0 - 0.45, x1 + 0.45, coursed_profile(y0 - 0.55, y1 + 0.55, H - 0.05, 0.0, H + R, 12, 0.09))
+        K.prism_x('cap', x0 - 0.45, x1 + 0.45, ccw([(-0.25, H + R - 0.15), (0.25, H + R - 0.15), (0.0, H + R + 0.22)]))
+        for xe, nx in ((x0, -1.0), (x1, 1.0)):
+            K.relief(wall, xe, 0.0, nx, 0.0, -0.3, 0.02, [(-D / 2, H - 0.05), (D / 2, H - 0.05), (0.0, H + R - 0.35)])
+        K.window(x1 + 0.02, 0.0, H + 1.0, 0.7, 1.0, 1.0, 0.0, frame='trim', glass='glass', sill=True, bars=True, depth=0.25)
+        slope = R / (D / 2 + 0.55)
+        for i in range(dormers):
+            zb = H + R * (0.28 if i % 2 == 0 else 0.5)
+            x = x0 + W * (i + 0.5) / dormers
+            eyebrow(x, (y0 - 0.55) + (zb - H + 0.05) / slope + 0.06, zb, 1.7, 0.5, 0.0, -1.0, slope)
+        top = (H + R, 0.0)
     else:
-        gable_roof(f'houseRoof{k}', M['roofTile'], x0 * S, x1 * S, y0 * S, y1 * S, c.z + h * S, rise * S, over=0.45 * S, along='y')
-    floors = int(h / 3.1)
-    for nx, ny in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-        length = (y1 - y0) if nx else (x1 - x0)
-        n = max(1, int(length / 3.0))
-        for f in range(floors):
-            for i in range(n):
-                u = (y0 if nx else x0) + length * (i + 0.5) / n
-                xx = ((x1 if nx > 0 else x0) + nx * 0.03) if nx else u
-                yy = u if nx else ((y1 if ny > 0 else y0) + ny * 0.03)
-                c2 = P(xx, yy, 0)
-                if f == 0 and (nx, ny) == facing:
-                    if i == n // 2:
-                        DOORS.append((c2.x, c2.y, G + z * S, 1.6 * S, 2.6 * S, facing, 'round'))
-                    continue
-                WIN.append((c2.x, c2.y, G + (z + f * 3.1 + 0.8) * S, 1.0 * S, 1.5 * S, (nx, ny), 'rect'))
+        R = 0.85 * W
+        K.prism_y('roof', y0 - 0.45, y1 + 0.45, coursed_profile(x0 - 0.55, x1 + 0.55, H - 0.05, 0.0, H + R, 12, 0.09))
+        K.prism_y('cap', y0 - 0.45, y1 + 0.45, ccw([(-0.25, H + R - 0.15), (0.25, H + R - 0.15), (0.0, H + R + 0.22)]))
+        for ye, ny in ((y0, -1.0), (y1, 1.0)):
+            K.relief(wall, 0.0, ye, 0.0, ny, -0.3, 0.02, [(-W / 2, H - 0.05), (W / 2, H - 0.05), (0.0, H + R - 0.35)])
+        for x, z in ((-W / 5, H + 0.9), (W / 5, H + 0.9), (0.0, H + 0.5 * R)):
+            K.window(x, y0 - 0.02, z, 0.7, 1.0, 0.0, -1.0, frame='trim', glass='glass', sill=True, bars=True, depth=0.25)
+        slope = R / (W / 2 + 0.55)
+        for i in range(dormers):
+            zb = H + R * (0.3 if i % 2 == 0 else 0.48)
+            y = y0 + D * (i + 0.5) / dormers
+            eyebrow((x1 + 0.55) - (zb - H + 0.05) / slope - 0.06, y, zb, 1.7, 0.5, 1.0, 0.0, slope)
+        top = (0.0, H + R)
+    if chimney:
+        cz = top[0] if kind == 'eave' else top[1]
+        K.chimney(W * 0.22, 0.6 if kind == 'eave' else D * 0.2, cz - 1.4, 2.6, 0.8, 'chimney', 'cap')
 
 
-k = 0
-ROWS = (  # (y0, y1, z, facing): the citadel's rows behind the wall, round the square, and the lower town's
-    (WALL_Y + 2.0, WALL_Y + 12.0, ZC, (0, 1)),
-    (28.0, 38.0, ZC, (0, -1)),
-    (42.0, 52.0, ZC, (0, -1)),
-    (-22.0, -12.0, 0.0, (0, 1)),
-    (-46.0, -34.0, 0.0, (0, 1)),
-    (-64.0, -54.0, 0.0, (0, 1)),
-)
-for y0, y1, z, facing in ROWS:
-    x = -80.0 + rng.uniform(0.0, 4.0)
-    while x < 80.0:
-        w = rng.uniform(8.0, 12.0)
-        xa, xb = x, x + w - 0.6
+HOUSES = []                                                # (x, y, w, d, kind)
+hr = random.Random(1191)
+for xa, xb, y0 in ((-28.0, -7.5, -30.5), (8.0, 31.0, -30.5), (-33.0, -12.5, WY + 7.0), (4.0, 31.0, WY + 7.0)):
+    x = xa
+    while True:
+        kind = 'eave' if hr.random() < 0.65 else 'gable'
+        w = hr.uniform(8.0, 11.0) if kind == 'eave' else hr.uniform(7.0, 8.4)
+        if x + w > xb:
+            break
+        d = hr.uniform(9.0, 10.5)
+        if all(math.hypot(cx, cy) < PL.reach - 3.0 for cx in (x, x + w) for cy in (y0, y0 + d)):
+            HOUSES.append((x + w / 2, y0 + d / 2, w, d, kind))
+        x += w + hr.uniform(0.3, 1.2)
+for k, (cx, cy, w, d, kind) in enumerate(HOUSES):
+    PL.set(cx, cy, 0.0, min(gz(cx + sx * w / 2, cy + sy * d / 2) for sx in (-1, 0, 1) for sy in (-1, 0, 1)))
+    saxon(f'h{(k * 3) % len(TONES)}', w, d, hr.uniform(6.6, 7.4), kind, hr.choice((0.25, 0.75)) if w > 9.0 else 0.5,
+          3 if kind == 'eave' and w > 9.5 else 2, k % 2 == 0)
+PL.set()
+print('HOUSES', len(HOUSES))
+
+# ------------------------------------------------------------------ the cobbled lane climbing to the gate, and its little square
+SQ = -11.0                                                 # where the lane opens into the square
+
+
+def in_lane(x, y):
+    return -41.0 < y < YF and abs(x) < (7.5 if y > SQ else 3.2)
+
+
+sr = random.Random(77)
+y = -41.0
+while y < YF - 0.05:
+    hy = min(sr.uniform(0.5, 0.62), YF - y)
+    half = 7.5 if y > SQ else 3.2
+    x = -half - sr.uniform(0.0, 0.5)
+    while x < half:
+        w = sr.uniform(0.5, 0.8)
+        xa, xb = max(x, -half) + 0.04, min(x + w, half) - 0.04
         x += w
-        corners = [(xx * S, yy * S) for xx in (xa, xb) for yy in (y0, y1)]
-        if max(math.hypot(*c) for c in corners) > R_EDGE - 0.02:
+        fray = max(0.0, 0.8 - (half - max(abs(xa), abs(xb)))) + max(0.0, -36.0 - y) * 0.2
+        if xb - xa < 0.15 or sr.random() < fray * 0.6 or math.hypot(xb, y) > PL.reach - 3.0:
             continue
-        if y0 > WALL_Y and y0 < 20.0 and (xb > -GO - 2.0 and xa < GO + 2.0):
-            continue                                     # the square behind the tower
-        if y0 > WALL_Y and (xb > GX - 7.0 and xa < GX + 7.0) and y0 < 10.0:
-            continue
-        if z == 0.0 and (xb > -9.0 and xa < 9.0):
-            continue                                     # the street up to the gate
-        if y0 >= 40.0 and xb > -1.0:
-            continue                                     # the church's hill
-        h = rng.choice((6.5, 7.0, 8.0, 9.0)) if z == 0.0 and y1 < -30.0 else rng.choice((7.0, 8.0, 9.5))
-        house(k, xa, xb, y0, y1, z, h, HOUSE[k % len(HOUSE)], facing)
-        k += 1
-glazed('houseWindows', WIN, M['frame'], depth=0.25 * S)
-glazed('houseDoors', DOORS, M['frame'], glass=M['door'], depth=0.3 * S, bars=False)
+        g = gz((xa + xb) / 2, y + hy / 2)
+        K.box(sr.choice(('s0', 's0', 's1', 's2')), xa, y + 0.04, xb, y + hy - 0.04, g - 0.25, g + sr.uniform(0.06, 0.1))
+    y += hy
+K.build(MATS, 'sg')
 
-# ------------------------------------------------------------------ the covered Scholars' Stairs, climbing to the Church on the Hill
-CHX, CHY = 999.0, 999.0
-for i in range(16):                                      # the covered stairs, climbing the hill in steps
-    y0 = 24.0 + i * 1.2
-    z0 = ZC + (ZH - ZC) * i / 16
-    block(f'stairStep{i}', M['gallery'], 2.0, 6.0, y0, y0 + 1.2, ZC - 0.3, z0 + 0.4)
-bm = bmesh.new()
-prof = [(1.4, ZC + 2.8), (6.6, ZC + 2.8), (6.6, ZC + 3.2), (4.0, ZC + 5.0), (1.4, ZC + 3.2)]
-add_prism(bm, [bm.verts.new(P(x, 24.0, z)) for x, z in prof], [bm.verts.new(P(x, 43.2, z + ZH - ZC)) for x, z in prof])
-finish('stairRoof', bm, M['shingle'], smooth_sides=False)
-SP = bmesh.new()
-for i in range(9):
-    y = 24.4 + i * 2.35
-    z0 = ZC + (ZH - ZC) * (y - 24.0) / 19.2
-    for x in (1.8, 6.2):
-        bmesh.ops.create_cube(SP, size=1.0, matrix=Matrix.Translation(P(x, y, z0 + 1.6)) @ Matrix.Diagonal((0.3 * S, 0.3 * S, 3.4 * S, 1)))
-finish('stairPosts', SP, M['gallery'], smooth_sides=False)
+# ------------------------------------------------------------------ woods on the hill and at the sides, the grass
+RES = [(cx, cy, 0.5 * math.hypot(w, d) + 1.0) for cx, cy, w, d, _ in HOUSES] + [(0.0, WY, RB * 1.42 + 0.8)]
 
-# ------------------------------------------------------------------ trees on the hill and in the square, people
-blobs, blobs2 = [], []
-for k2 in range(1400):
-    x, y = rng.uniform(8.0, 75.0), rng.uniform(41.0, 80.0)
-    if math.hypot(x * S, y * S) > 1.36 or (CHX - 16.0 < x < CHX + 11.0 and CHY - 7.0 < y < CHY + 7.0) or x < 8.0 or rng.random() > 0.3:
-        continue
-    r = rng.uniform(2.4, 3.4)
-    (blobs if rng.random() < 0.55 else blobs2).append(((x * S, y * S, G + (ZH + r * 0.9) * S), r * S, 0.95))
-for x, y in ((-9.0, 18.0), (11.0, 20.0)):
-    r = 2.8
-    blobs.append(((x * S, y * S, G + (ZC + 2.4 + r * 0.9) * S), r * S, 0.95))
-    cylinder(f'squareTrunk{x}', M['trunk'], 0.3 * S, 2.6 * S, P(x, y, ZC), segs=8)
-blob_cloud('hillTrees', M['leaf'], blobs)
-blob_cloud('hillTreesDark', M['leafDark'], blobs2)
-for k2 in range(18):
-    if k2 < 9:
-        x, y, z = rng.uniform(-14.0, 14.0), rng.uniform(WALL_Y + 7.0, 24.0), ZC
-    else:
-        x, y, z = rng.uniform(-7.0, 7.0), rng.uniform(-40.0, WALL_Y - T2 - 1.0), 0.0
-    c = P(x, y, z)
-    person(f'p{k2}', c.x, c.y, rng.random() * 6, ('red', 'blue', 'yellow', 'green', 'white', 'denim')[k2 % 6], z=c.z, scale=0.4)
 
-R = Matrix.Rotation(TURN, 4, 'Z')
+def open_ground(x, y):
+    """Above 0 on open grass, clear of the lane, the wall, the tower and the houses (tile units in)."""
+    X, Y = x / S, y / S
+    near_wall = (abs(Y - WY) < 2.6 and T2 < abs(X) < XW + 2.6) or (abs(abs(X) - XW) < 2.6 and WY < Y < WY + 15.6)
+    if near_wall or in_lane(X, Y) or in_lane(X - 0.8, Y) or in_lane(X + 0.8, Y):
+        return -1.0
+    return min([(PL.reach * S - 0.01 - math.hypot(x, y)) / 0.02] + [(math.hypot(X - hx, Y - hy) - hr_) * S / 0.02 for hx, hy, hr_ in RES])
+
+
+for k, (cx, cy, r) in enumerate(((-24.0, 31.0, 10.0), (20.0, 31.0, 9.0), (-38.0, -7.0, 6.0), (35.0, -14.0, 5.0))):
+    wood(land, lambda x, y, cx=cx, cy=cy, r=r: min(1.0 - math.hypot(x - cx * S, y - cy * S) / (r * S), open_ground(x, y)), kind='broadleaf', size=0.05,
+         density=2.5, cap=40, gaps=0.1, edge=0.15, seed=180 + k, colours=('#6f9a48', '#628c40', '#7aa552'))
+grass_drifts(land, open_ground, size=0.016, density=2.0, cap=800, seed=31, colours=('#62833d', '#71904a', '#5a7a38'))
+
+# ------------------------------------------------------------------ people in the lane and the square
+SPOTS = [(x, y, gz(x, y)) for x, y in ((-1.4, -33.0), (1.6, -26.0), (-0.6, -19.0), (2.2, -13.5), (-4.6, -7.5), (4.8, -5.0), (1.0, -3.0), (-2.2, -2.2))]
+K.people(SPOTS, PL.people_scale(1.5), seed=1191)
+R_TURN = Matrix.Rotation(math.radians(-54.0), 4, 'Z')   # the tower's town face and its east face to the camera, three-quarters
 for ob in set(bpy.data.objects) - BEFORE:
-    ob.matrix_world = R @ ob.matrix_world
+    ob.matrix_world = R_TURN @ ob.matrix_world
 render('sighisoara')

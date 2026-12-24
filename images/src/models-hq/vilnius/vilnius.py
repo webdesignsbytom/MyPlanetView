@@ -1,519 +1,493 @@
-# Vilnius Cathedral in the high-quality look (hq.py), laid out in metres with north up: the white
-# neoclassical cathedral on Cathedral Square, its west portico of six Doric columns under the pediment,
-# St Helena with her gilded cross on the top and St Stanislaus and St Casimir on the corners, saints in
-# the niches; the Doric colonnades down both long sides with statues in the wall behind them, the low
-# grey roof behind the attic, St Casimir's chapel at the south-east corner under its green copper dome,
-# lantern and gilded crown; the bell tower standing apart in the square, its round lower part, the
-# octagonal belfry and clock stages with their skirts of roof, the spire and cross; the Palace of the
-# Grand Dukes behind, white round its courtyard under red tiles, the Old Arsenal to the north; Gediminas
-# Hill rising behind them with the path up it, the trees on its slopes, the Upper Castle's ruined walls
-# and Gediminas Tower in red brick with the flag on top; the old town's houses along the square's south
-# side, the street to the north, the park, lamps and people. The statues are the scanned St John of
-# Nepomuk in _sources/nepomuk/ (CC0) and the scanned Madonnina in _sources/madonnina/ (UBICA.srl,
-# CC BY 4.0), in white stone. The hill is drawn lower than the real one (30 metres, not 48) and nearer.
+# Vilnius Cathedral, its bell tower and Gediminas Hill in the high-quality look (hq.py, parts.py, scenery.py),
+# laid out in metres with north up and seen from the south-west: the white neoclassical cathedral big in the
+# tile, its west portico of six Doric columns on their steps under the triglyph frieze and the pediment, the
+# group of Noah's sacrifice in the tympanum, St Helena with her gilded cross on the top and St Stanislaus and
+# St Casimir on the corners, the doors and saints in their niches in the wall behind; the Doric colonnade down
+# the south side with the saints in the niches behind it and panels over them; the low tin roof behind the
+# attic; St Casimir's chapel at the south-east corner, its drum with windows and pilasters, the green copper
+# dome, the lantern and the gilded crown; the white bell tower standing apart in the square, its round lower
+# part with bands, the three octagonal tiers with pilasters, arched openings and the clocks, their skirts of
+# roof, the spire and cross; Gediminas Hill behind, wooded all over its steep slopes, the path up it, the
+# Upper Castle's ruined walls and Gediminas Tower on the top in red brick with the flag; the Neris running past
+# behind, grassy banks and groups of trees, a square of granite flags round the portico and the bell tower and
+# lawns beyond, people. Every pilaster, frame, panel, niche, triglyph, cornice and opening stands proud or is
+# set back in real depth. The statues are the scanned St John of Nepomuk in _sources/nepomuk/ (CC0) and the
+# scanned Madonnina in _sources/madonnina/ (UBICA.srl, CC BY 4.0), in white stone. The hill is drawn lower than
+# the real one (18 metres, not 48) and nearer, the bell tower a little nearer the portico.
+# The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P vilnius.py -- vilnius-1024.png 1024 vilnius.blend [samples]
-import os, sys
+import itertools, math, os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
+from hq import window_outline, import_model, stand_sourced
+from parts import *
+from scenery import *
+import scenery
 
 setup(base=False)
+T0 = (-6.2, 16.8)                                 # the plan's point at the tile's middle (metres, the cathedral's middle at 0, 0)
+PL = Plan(0.0179, origin=T0)
+S = PL.S
+UID = itertools.count()
 rng = random.Random(1387)
-S = 0.0135              # metres to the tile's units
-TURN = 45.0             # seen from the west-south-west, across the square to the portico, the hill behind
-RC = PLINTH_R * 0.995 / S
-PS = 1.7 * S / 0.077    # a person's scale
-
-M['white'] = cavity(material('cathedralPlaster', '#f1eee6', 0.65, vary='#e6e2d8', vary_scale=22, bump=0.06, bump_scale=160), 0.02, 0.45)
-M['relief'] = cavity(material('cathedralRelief', '#f8f6f0', 0.55, vary='#eeebe2', vary_scale=22, bump=0.05, bump_scale=160), 0.015, 0.5)
-M['steps'] = banded(material('cathedralSteps', '#cdc7ba', 0.75, vary='#c1bbad', vary_scale=20, bump=0.1, bump_scale=200), 'Z', 0.314 / (0.4 * S), strength=0.4)
-M['statueStone'] = material('vilniusStatue', '#e6e1d4', 0.7, vary='#d8d2c3', vary_scale=20, bump=0.1, bump_scale=200)
-M['tin'] = cavity(banded(material('vilniusTin', '#7d8487', 0.45, vary='#737a7d', vary_scale=14, metallic=0.3), 'Z', 0.314 / (0.5 * S), strength=0.3), 0.02, 0.6)
-M['slate'] = cavity(banded(material('bellSpire', '#4a5056', 0.45, vary='#535a60', vary_scale=14, metallic=0.3), 'Z', 0.314 / (0.5 * S), strength=0.3), 0.02, 0.6)
-M['copper'] = material('casimirCopper', '#4f9a7f', 0.45, vary='#5aa88b', vary_scale=18, bump=0.05, bump_scale=200, metallic=0.2)
-M['gold'] = material('vilniusGold', '#e3ae36', 0.3, metallic=0.9)
-M['dial'] = material('bellDial', '#2b2d31', 0.4)
-M['palace'] = cavity(material('palacePlaster', '#efe8d8', 0.7, vary='#e4dcca', vary_scale=22, bump=0.06, bump_scale=160), 0.02, 0.45)
-M['tiles'] = banded(material('vilniusTiles', '#ab543a', 0.7, vary='#bd664b', vary_scale=24, bump=0.1, bump_scale=200), 'Z', 0.314 / (0.35 * S), strength=0.45)
-M['brick'] = cavity(ashlar('gediminasBrick', '#a8503a', '#c4ad98', '#b9604a', 0.8, 0.4, S, rough=0.85), 0.02, 0.5)
-M['brickDark'] = material('gediminasBrickDark', '#8c4232', 0.85, vary='#7f3a2b', vary_scale=20, bump=0.2, bump_scale=200)
-M['frame'] = material('vilniusFrame', '#f5f1e8', 0.5)
-M['glass'] = material('vilniusGlass', '#2c3540', 0.22, vary='#38434f', vary_scale=30)
-M['dark'] = material('vilniusOpening', '#24221f', 0.85)
-M['yellow'] = material('flagYellowLT', '#f2bf1b', 0.6)
-M['green'] = material('flagGreenLT', '#1f7a3e', 0.6)
-M['red'] = material('flagRedLT', '#c1272d', 0.6)
-M['square'] = ashlar('cathedralSquare', '#cbc4b7', '#b3ab9d', '#d4cec2', 1.0, 1.0, S, rough=0.85)
-M['cobbles'] = ashlar('vilniusCobbles', '#8f877c', '#7c756b', '#9a9287', 0.5, 0.5, S, rough=0.9)
-M['road'] = material('vilniusRoad', '#5d5e60', 0.85, vary='#56575a', vary_scale=30, bump=0.1, bump_scale=300)
-M['path'] = material('hillPath', '#c9b98f', 0.9, vary='#bcab80', vary_scale=20, bump=0.2, bump_scale=300)
-M['earth'] = material('hillEarth', '#8a6f4d', 0.9, vary='#7b6142', vary_scale=14, bump=0.4, bump_scale=120)
-M['river'] = material('neris', '#2f6f8c', 0.06, vary='#3a7f9c', vary_scale=3, coat=0.7, bump=0.1, bump_scale=40)
-M['quay'] = ashlar('nerisQuay', '#b3aa9a', '#9a917f', '#bdb5a5', 1.2, 0.6, S, rough=0.85)
-M['pole'] = material('lampIron', '#2d2f30', 0.5, metallic=0.6)
-M['lamp'] = material('lampGlass', '#f4ecd0', 0.3)
-HOUSE_COLOURS = ['#e7b65a', '#e3a19a', '#a8c49a', '#9fbad4', '#f0e2bf', '#cd7a4f', '#efe9dc', '#f1d27a', '#c9a6cf', '#e8c9a0']
-HOUSE_MATS = [cavity(material(f'vilniusHouse{k}', c, 0.75, vary=c, vary_scale=30, bump=0.06, bump_scale=300), 0.02, 0.5) for k, c in enumerate(HOUSE_COLOURS)]
 
 
-def smooth(t):
-    t = min(1.0, max(0.0, t))
-    return t * t * (3 - 2 * t)
+def nm(prefix):
+    return f'{prefix}{next(UID)}'
 
 
-# ------------------------------------------------------------------ the ground: the square, and Gediminas Hill behind
-HC = (50.0, 46.0)       # the hill's middle
-HILL_TOP = 30.0         # its plateau over the square
-PALACE = (2.0, 48.0, -38.0, 6.0)               # the palace's ground, cut level into the hill's foot
-PATH = [(20.0, 12.0), (34.0, 20.0), (28.0, 30.0), (36.0, 36.0), (38.5, 41.0)]
+# ------------------------------------------------------------------ the plan, in metres (x east, y north)
+CW, CE, CS, CN = -32.0, 20.0, -15.0, 15.0        # the cathedral's walls
+B = (-68.0, -18.0)                                 # the bell tower
+H = (35.0, 40.0)                                   # Gediminas Hill's middle
+HILL_H, HILL_P, HILL_R = 18.0, 8.0, 30.0           # its height over the square, its flat top's radius, its foot's
+TG = (33.0, 41.5)                                  # Gediminas Tower
+RECTS = [(-43.6, -14.7, CW, 14.7), (CW, -21.7, CE, CN), (6.0, -25.0, CE, CS)]
+CIRCLES = [(B[0], B[1], 7.2)]
+HILL_PATH = [(12.0, 22.0), (22.0, 16.5), (34.0, 17.5), (44.0, 23.5), (43.5, 30.5), (36.0, 32.5)]
+RIVER_TILE = [(-100.0, -5.0), (-62.0, 18.0), (-36.0, 40.0), (-14.0, 62.0), (-2.0, 100.0)]    # the Neris (tile metres)
 
 
-def hill(x, y):
-    dx, dy = x - HC[0], (y - HC[1]) / 1.15
-    d = math.hypot(dx, dy) * (1.0 + 0.05 * math.sin(3.0 * math.atan2(dy, dx) + 0.7))
-    return HILL_TOP * smooth((42.0 - d) / 30.0)
+def sdbox(xm, ym, x0, y0, x1, y1, r):
+    """The signed distance from a box with rounded corners (below 0 inside)."""
+    cx, cy, hx, hy = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 - r, (y1 - y0) / 2 - r
+    dx, dy = abs(xm - cx) - hx, abs(ym - cy) - hy
+    return math.hypot(max(dx, 0.0), max(dy, 0.0)) + min(max(dx, dy), 0.0) - r
 
 
-RA, RB = (-117.1, 41.0), (-7.9, 90.8)         # the Neris' middle line, past the park and round behind the hill
-RIVER = 13.0                                    # its half-width to the embankment's wall
+def hill_d(xm, ym):
+    dx, dy = xm - H[0], (ym - H[1]) / 1.1
+    return math.hypot(dx, dy) * (1.0 + 0.05 * math.sin(3.0 * math.atan2(dy, dx) + 0.7))
 
 
-def across(x, y):
-    """How far (x, y) is from the river's middle line, in metres."""
-    tx, ty = RB[0] - RA[0], RB[1] - RA[1]
-    return abs(tx * (y - RA[1]) - ty * (x - RA[0])) / math.hypot(tx, ty)
+def base(x, y):
+    """The square's level ground and Gediminas Hill rising steeply from it, its top flat, its foot back to the
+    square's level short of the rim (tile units in and out)."""
+    xm, ym = x / S + T0[0], y / S + T0[1]
+    h = HILL_H * (1.0 - sst(HILL_P, HILL_R, hill_d(xm, ym) + 1.5 * scenery._nz(x * 1.2, y * 1.2, 2.2)))
+    rim = 1.0 - sst(PLINTH_R - 0.17, PLINTH_R - 0.03, math.hypot(x, y))
+    return h * S * rim + 0.0015 * scenery._nz(x * 2.0, y * 2.0, 1.3)
 
 
-def ground(x, y):
-    x0, x1, y0, y1 = PALACE
-    out = max(x0 - x, x - x1, y0 - y, y - y1)
-    s = across(x, y)
-    bank = 1.4 * smooth((s - RIVER + 0.2) / 1.0) * smooth((RIVER + 9.0 - s) / 4.0)    # the embankment, its wall to the water
-    return hill(x, y) * (1.0 - smooth(1.0 - out / 6.0)) + bank - 3.0 * smooth((RIVER - s) / 1.0)
+def seg_d(px, py, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(px - ax - t * dx, py - ay - t * dy)
 
 
-def seg_dist(px, py, a, b):
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    t = max(0.0, min(1.0, ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy)))
-    return math.hypot(px - a[0] - t * dx, py - a[1] - t * dy)
+def near_church(xm, ym, m):
+    return (any(x0 - m < xm < x1 + m and y0 - m < ym < y1 + m for x0, y0, x1, y1 in RECTS)
+            or any(math.hypot(xm - cx, ym - cy) < r + m for cx, cy, r in CIRCLES))
 
 
-def on_path(x, y):
-    return min(seg_dist(x, y, a, b) for a, b in zip(PATH, PATH[1:])) < 1.8
+def on_square(xm, ym, x, y):
+    """The square of granite flags round the portico and the bell tower, and a walk along the south side, its edge
+    wandering into the lawns."""
+    e = 1.4 * scenery._nz(x * 0.9, y * 0.9, 5.1)
+    return min(sdbox(xm, ym, -84.0, -36.0, -34.0, 13.0, 10.0), sdbox(xm, ym, -40.0, -31.0, 23.0, -20.0, 4.0)) < e
 
 
-def pick(z, nz, x, y):
-    X, Y = x / S, y / S
-    s = across(X, Y)
-    if s < RIVER + 2.0 and nz < 0.8:
-        return 3
-    if RIVER + 1.2 < s < RIVER + 4.2:
-        return 2
-    if z > 0.004 and on_path(X, Y):
-        return 2
-    if nz < 0.55:
-        return 1
-    return 0
+def path_d(xm, ym):
+    return min(seg_d(xm, ym, *a, *b) for a, b in zip(HILL_PATH, HILL_PATH[1:]))
 
 
-def vil_ground(x, y):
-    """What lies at the tile's (x, y), one piece with the base out to the rim: the square, the street and
-    the pavements, the Neris, else the ground's own (None); and the height above the turf."""
-    X, Y = x / S, y / S
-    h = ground(X, Y) * S + 0.0006
-    if -140.0 < X < 2.0 and -76.0 < Y < 10.0:
-        return 4, max(h, 0.0018)
-    if -140.0 < X < 6.0 and 10.0 < Y < 19.0:
-        return 5, max(h, 0.0016)
-    if Y < -76.0:
-        return 6, max(h, 0.0012)
-    if across(X, Y) < RIVER + 0.6 and h <= 0.3 * S:
-        return 7, 0.3 * S
-    return None, h
+class Site:
+    """The square's granite flags, the flags at the buildings' feet and the gravel path up the hill; nothing grows
+    there."""
+    order = 0
+
+    def __init__(self, land_):
+        self.flags = land_.mat(ashlar('viFlags', '#c9c4b9', '#a59f93', '#bdb7ab', 1.4, 1.4, S))
+        self.gravel = land_.mat(material('viGravel', '#c9b98f', 0.95, vary='#bcab80', vary_scale=1.0 / S, bump=0.4, bump_scale=1.0 / (0.08 * S)))
+
+    def shape(self, x, y, z):
+        return z
+
+    def pick(self, z, nzv, x, y):
+        xm, ym = x / S + T0[0], y / S + T0[1]
+        if math.hypot(x, y) / S > PL.reach - 6.0 + 2.0 * scenery._nz(x * 0.5, y * 0.5, 6.6):
+            return None
+        if near_church(xm, ym, 1.2) or on_square(xm, ym, x, y):
+            return self.flags
+        if path_d(xm, ym) < 1.2 + 0.15 * math.sin(0.5 * xm + 0.8 * ym):
+            return self.gravel
+        return None
+
+    def clear(self, x, y, r):
+        xm, ym, rr = x / S + T0[0], y / S + T0[1], r / S
+        return not near_church(xm, ym, rr + 3.0) and not on_square(xm, ym, x, y) and path_d(xm, ym) > rr + 1.5
+
+    def dress(self):
+        """Nothing to lay: the flags and the gravel are their colours."""
 
 
-def vil_pick(z, nz, x, y):
-    k = vil_ground(x, y)[0]
-    return pick(z, nz, x, y) if k is None else k
+land = Land(base=base, grass=('#5a8939', '#679641'))
+land.add(Site(land))
+RIVER = meander_river(land, [(x * S, y * S) for x, y in RIVER_TILE], width=0.3, depth=0.03, level=-0.025, wiggle=0.6, seed=11, bar='pebble',
+                      reeds=40, riffles=0)
+land.build()
 
 
-land = ground_tile(lambda x, y: vil_ground(x, y)[1], [M['lawn'], M['earth'], M['path'], M['quay'], M['square'], M['road'], M['cobbles'], M['river']],
-                   vil_pick, rings=360, segs=1200)
-
-BEFORE = set(bpy.data.objects)
-
-
-def P(x, y, z):
-    return Vector((x * S, y * S, G + z * S))
+def gz(x, y):
+    """The ground's height in metres at plan (x, y)."""
+    tx, ty = PL.xy(x, y)
+    return land.z(tx, ty) / S
 
 
-def plan(pts):
-    return [(x * S, y * S) for x, y in pts]
+SAMPLES = [(x0 + (x1 - x0) * i / 4, y0 + (y1 - y0) * j / 4) for x0, y0, x1, y1 in RECTS for i in range(5) for j in range(5)]
+SAMPLES += [(cx + r * math.cos(a * math.pi / 4), cy + r * math.sin(a * math.pi / 4)) for cx, cy, r in CIRCLES for a in range(8)]
+FLOOR = max(gz(x, y) for x, y in SAMPLES) + 0.05
+TOWER_Z = min(gz(TG[0] + 6.0 * math.cos(a * math.pi / 4), TG[1] + 6.0 * math.sin(a * math.pi / 4)) for a in range(8)) - FLOOR
+CB = set(bpy.data.objects)
+K = Kit(PL)
+
+# ------------------------------------------------------------------ materials
+WALL = cavity(material('viPlaster', '#ece7dc', 0.68, vary='#e1dccf', vary_scale=1.0 / (2.0 * S), bump=0.06, bump_scale=1.0 / (0.2 * S)), 0.02, 0.42)
+RELIEF = cavity(material('viRelief', '#f6f3ec', 0.55, vary='#ece8df', vary_scale=1.0 / (2.0 * S), bump=0.05, bump_scale=1.0 / (0.2 * S)), 0.015, 0.45)
+RECESS = material('viRecess', '#c2bcae', 0.8, vary='#b5afa1', vary_scale=1.0 / S)
+STEPS = cavity(material('viSteps', '#cdc7ba', 0.75, vary='#c1bbad', vary_scale=1.0 / S, bump=0.1, bump_scale=1.0 / (0.1 * S)), 0.015, 0.5)
+STONE = material('viStatue', '#e6e1d4', 0.7, vary='#d8d2c3', vary_scale=1.0 / S, bump=0.1, bump_scale=1.0 / (0.05 * S))
+TIN = cavity(banded(material('viTin', '#7d8487', 0.45, vary='#737a7d', vary_scale=1.0 / (2.0 * S), metallic=0.3), 'X', 50.0, strength=0.25), 0.015, 0.6)
+SPIRE = cavity(material('viSpire', '#4a5056', 0.45, vary='#535a60', vary_scale=1.0 / (2.0 * S), metallic=0.3, bump=0.2, bump_scale=1.0 / (0.3 * S)), 0.015, 0.6)
+COPPER = cavity(material('viCopper', '#4f9a7f', 0.45, vary='#5aa88b', vary_scale=1.0 / (2.0 * S), bump=0.05, bump_scale=1.0 / (0.2 * S), metallic=0.2), 0.015, 0.6)
+GOLD = material('viGold', '#e3ae36', 0.3, metallic=0.9)
+DIAL = material('viDial', '#2b2d31', 0.4)
+BRICK = cavity(ashlar('viBrick', '#a8503a', '#b98f78', '#b45c46', 0.8, 0.4, S, rough=0.85), 0.02, 0.5)
+BRICKD = cavity(material('viBrickDark', '#8c4232', 0.85, vary='#7f3a2b', vary_scale=1.0 / S, bump=0.2, bump_scale=1.0 / (0.1 * S)), 0.02, 0.55)
+GLASS = material('viGlass', '#2c3540', 0.22, vary='#38434f', vary_scale=1.0 / (2.0 * S))
+DARK = material('viDark', '#24221f', 0.85)
+DOOR = material('viDoor', '#4b3527', 0.7, vary='#3e2b20', vary_scale=1.0 / (0.3 * S))
+POLE = material('viPole', '#2d2f30', 0.5, metallic=0.6)
+ROLES = {'wall': WALL, 'relief': RELIEF, 'trim': RELIEF, 'recess': RECESS, 'steps': STEPS, 'tin': TIN, 'spire': SPIRE, 'copper': COPPER,
+         'gold': GOLD, 'brick': BRICK, 'brickD': BRICKD, 'glass': GLASS, 'dark': DARK, 'shade': DARK, 'door': DOOR}
 
 
-def spec(x, y, z, w, h, normal, shape='rect'):
-    q = P(x, y, z)
-    return (q.x, q.y, q.z, w * S, h * S, normal, shape)
-
-
-def prism(bm, pts, z0, z1):
-    add_prism(bm, [bm.verts.new(P(x, y, z0)) for x, y in pts], [bm.verts.new(P(x, y, z1)) for x, y in pts])
-
-
-def yz_prism(bm, pts, x0, x1):
-    """A prism of an outline in the y-z plane (metres), from x0 to x1."""
-    add_prism(bm, [bm.verts.new(P(x0, y, z)) for y, z in pts], [bm.verts.new(P(x1, y, z)) for y, z in pts])
-
-
-def corners(x0, x1, y0, y1):
-    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+def quad(u0, z0, u1, z1):
+    return [(u0, z0), (u1, z0), (u1, z1), (u0, z1)]
 
 
 def octagon(cx, cy, r):
     return [(cx + r * math.cos(math.pi / 8 + k * math.pi / 4), cy + r * math.sin(math.pi / 8 + k * math.pi / 4)) for k in range(8)]
 
 
-class Front:
-    """A façade's line from a to b (metres): u along it, v out of it on its right-hand side, z up."""
-
-    def __init__(self, a, b):
-        self.a = a
-        self.length = math.hypot(b[0] - a[0], b[1] - a[1])
-        self.t = ((b[0] - a[0]) / self.length, (b[1] - a[1]) / self.length)
-        self.n = (self.t[1], -self.t[0])
-
-    def at(self, u, v):
-        return (self.a[0] + self.t[0] * u + self.n[0] * v, self.a[1] + self.t[1] * u + self.n[1] * v)
-
-    def piece(self, bm, u0, u1, v0, v1, z0, z1):
-        prism(bm, [self.at(u, v) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))], z0, z1)
+def arch(role, x, y, z, nx, ny, wo, ho, wi, hi, d1, shape='round'):
+    K.relief(role, x, y, nx, ny, -0.15, d1, [(u, z + v) for u, v in K.arch_band(wo, ho, wi, hi, shape)])
 
 
-def sides(pts):
-    return [Front(a, b) for a, b in zip(pts, pts[1:] + pts[:1])]
+def frame(role, x, y, nx, ny, u0, z0, u1, z1, t, d1):
+    """A rectangular frame t wide standing d1 proud of a wall: four bars round (u0, z0)-(u1, z1)."""
+    for a, b, c, d in ((u0 - t, z0 - t, u1 + t, z0), (u0 - t, z1, u1 + t, z1 + t), (u0 - t, z0, u0, z1), (u1, z0, u1 + t, z1)):
+        K.relief(role, x, y, nx, ny, -0.1, d1, quad(a, b, c, d))
 
 
-WHITE, REL, STEPS, PAL, BRICK, BRICKD = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
-TILES = bmesh.new()
-WIN, ARCHED, DARK, NICHES = [], [], [], []
-
-# ------------------------------------------------------------------ the paving: the square, the street to the north, the old town's lanes
-slab('palaceLane', M['cobbles'], plan(corners(2.0, 70.0, -46.0, -38.0)), G - 0.001, G + 0.0012, margin=0.006)
+def rwin(x, y, z, w, h, nx, ny, shape='round', role='relief', glass='glass'):
+    """A window in real depth: its frame standing proud, the reveal stepping in, the glass set back, a sill under it
+    and a keystone or a little cornice over it."""
+    if shape == 'rect':
+        frame(role, x, y, nx, ny, -w / 2, z, w / 2, z + h, 0.35, 0.4)
+        K.relief(role, x, y, nx, ny, -0.1, 0.55, quad(-w / 2 - 0.55, z + h + 0.4, w / 2 + 0.55, z + h + 0.75))
+    else:
+        arch(role, x, y, z, nx, ny, w + 0.7, h + 0.35, w, h, 0.4, shape)
+        K.blob(role, x + nx * 0.35, y + ny * 0.35, z + h + 0.05, 0.3, 1.3)
+    K.relief('recess', x, y, nx, ny, -0.1, 0.18, [(u, z + v) for u, v in K.arch_band(w, h, w - 0.3, h - 0.15, shape)])
+    K.opening(glass, x, y, z, w - 0.3, h - 0.15, nx, ny, shape, 0.08)
+    K.relief(role, x, y, nx, ny, -0.1, 0.5, quad(-w / 2 - 0.45, z - 0.35, w / 2 + 0.45, z))
 
 
 # ------------------------------------------------------------------ the statues: two scans, their meshes shared
-def scan_mesh(folder, cut, height):
+def scan_mesh(folder, cut):
     src = import_model(folder, folder + 'Figure')
-    stand_sourced(src, cut=cut, turn=0.0, height=height * S, z=0.0, mat=M['statueStone'], report=False)
+    stand_sourced(src, cut=cut, turn=0.0, height=S, z=0.0, mat=STONE, report=False)
     me = src.data
     bpy.data.objects.remove(src, do_unlink=True)
     return me
 
 
-FIGURES = {'nepomuk': scan_mesh('nepomuk', 0.2, 1.0), 'madonnina': scan_mesh('madonnina', 0.34, 1.0)}
-STATUES = []
+FIGURES = {'nepomuk': scan_mesh('nepomuk', 0.2), 'madonnina': scan_mesh('madonnina', 0.34)}
 
 
 def statue(figure, x, y, z, height, facing):
     """A statue `height` metres tall standing at (x, y, z), facing `facing` radians (0 east)."""
-    ob = bpy.data.objects.new(f'statue{len(STATUES)}', FIGURES[figure])
+    ob = bpy.data.objects.new(nm('viStatue'), FIGURES[figure])
     bpy.context.scene.collection.objects.link(ob)
-    ob.matrix_world = Matrix.Translation(P(x, y, z)) @ Matrix.Rotation(facing + math.pi / 2, 4, 'Z') @ Matrix.Scale(height, 4)
-    STATUES.append(ob)
+    ob.matrix_world = Matrix.Translation(PL.p(x, y, z)) @ Matrix.Rotation(facing + math.pi / 2, 4, 'Z') @ Matrix.Scale(height, 4)
 
 
-# ------------------------------------------------------------------ the cathedral
-CW, CE, CS, CN = -58.0, -6.0, -34.0, 0.0      # its walls: west, east, south, north
-CY = (CS + CN) / 2
-CH = 20.4                                       # the cornice's top
-BODY = corners(CW, CE, CS, CN)
-prism(WHITE, BODY, 0.0, CH)
-for f in sides(BODY):
-    L = f.length
-    f.piece(REL, -0.4, L + 0.4, -0.01, 0.4, 0.0, 1.2)                               # the base course
-    for u in (0.0, L - 1.8):
-        f.piece(REL, u - 0.4, u + 2.2, -0.01, 0.5, 1.2, CH - 1.6)                     # the corner pilasters
-    f.piece(REL, -0.6, L + 0.6, -0.01, 0.6, CH - 1.6, CH - 0.8)                      # the cornice
-    f.piece(REL, -1.0, L + 1.0, -0.01, 1.0, CH - 0.8, CH)
-    f.piece(WHITE, 0.0, L, -0.6, 0.0, CH, CH + 1.8)                                  # the attic
-    f.piece(REL, -0.2, L + 0.2, -0.8, 0.2, CH + 1.8, CH + 2.1)
-hip_roof('cathedralRoof', M['tin'], (CW + CE) / 2 * S, CY * S, G + CH * S, (CE - CW - 1.6) * S, (CN - CS - 1.6) * S, 5.0 * S, over=0.004)
+def niche(x, y, z, w, h, nx, ny, figure, sh):
+    """A round-headed niche set back in its frame, a console in it and a saint on the console."""
+    arch('relief', x, y, z, nx, ny, w + 0.7, h + 0.35, w, h, 0.35)
+    K.relief('relief', x, y, nx, ny, -0.1, 0.35, quad(-w / 2 - 0.35, z - 0.3, w / 2 + 0.35, z))
+    K.relief('recess', x, y, nx, ny, -0.1, 0.05, [(u, z + v) for u, v in window_outline(w, h, 'round')])
+    K.relief('relief', x, y, nx, ny, -0.1, 0.6, quad(-w * 0.32, z, w * 0.32, z + 0.3))
+    statue(figure, x + nx * 0.45, y + ny * 0.45, z + 0.3, sh, math.atan2(ny, nx))
 
-# the west portico: steps, six Doric columns, the entablature, the pediment and its three saints
-for x0, y0, y1, z in ((-69.6, CS + 3.4, CN - 3.4, 0.4), (-68.8, CS + 3.9, CN - 3.9, 0.8), (-68.0, CS + 4.4, CN - 4.4, 1.2)):
-    prism(STEPS, corners(x0, CW, y0, y1), 0.0, z)
-PX = -65.0
+
+def column(x, y, z0, h, r):
+    """A Doric column: its base, the shaft swelling and tapering, the necking, the echinus and the square abacus."""
+    prof = [(1.3, 0.0), (1.3, 0.22), (1.18, 0.3), (1.12, 0.42), (1.02, 0.52), (1.0, 0.62), (0.99, 0.35 * h), (0.86, h - 1.05), (0.9, h - 1.0),
+            (0.9, h - 0.88), (0.86, h - 0.84), (0.92, h - 0.76), (1.14, h - 0.5), (1.18, h - 0.42)]
+    lathe(nm('viColumn'), RELIEF, [(a * r * S, b * S) for a, b in prof], PL.p(x, y, z0), segs=24, smooth=True)
+    K.box('relief', x - 1.3 * r, y - 1.3 * r, x + 1.3 * r, y + 1.3 * r, z0 + h - 0.44, z0 + h)
+    K.box('relief', x - 1.35 * r, y - 1.35 * r, x + 1.35 * r, y + 1.35 * r, z0 - 0.3, z0 + 0.02)
+
+
+def triglyphs(x, y, nx, ny, u0, u1, z0, z1, step):
+    """The triglyphs along a frieze: each three upright bars standing out, the frieze showing between them."""
+    n = int(round((u1 - u0) / step))
+    for k in range(n + 1):
+        u = u0 + (u1 - u0) * k / n
+        for du in (-0.36, 0.0, 0.36):
+            K.relief('relief', x, y, nx, ny, -0.1, 0.22, quad(u + du - 0.13, z0, u + du + 0.13, z1))
+        K.relief('relief', x, y, nx, ny, -0.1, 0.28, quad(u - 0.55, z1 - 0.12, u + 0.55, z1 + 0.05))
+        if k < n:
+            K.blob('relief', x - ny * (u + (u1 - u0) / n / 2) + nx * 0.12, y + nx * (u + (u1 - u0) / n / 2) + ny * 0.12, (z0 + z1) / 2, 0.24, 1.0)
+
+
+def entablature(ol, z0, z1):
+    """An entablature round a building: the architrave stepping out, the frieze, the cornice in three mouldings."""
+    K.band('relief', ol, z0, z0 + 0.5, 0.12)
+    K.band('relief', ol, z0 + 0.5, z0 + 1.0, 0.2)
+    K.band('relief', ol, z0 + 1.0, z0 + 1.2, 0.28)
+    K.cornice('relief', ol, z1, out=0.9, h=1.0)
+
+
+# ------------------------------------------------------------------ the cathedral's body, roof and attic
+CH, AT = 19.4, 21.6
+BODY = [(CW, CS), (CE, CS), (CE, CN), (CW, CN)]
+K.box('wall', CW, CS, CE, CN, -0.8, AT)
+K.plinth('relief', BODY, h=1.2, out=0.35)
+entablature(BODY, 16.4, CH)
+K.band('relief', BODY, AT - 0.35, AT, 0.3)
+K.hip('tin', CW + 0.8, CS + 0.8, CE - 0.8, CN - 0.8, AT - 0.5, 4.6, over=0.0)
+triglyphs(CW, CS, 0.0, -1.0, CW + 1.2, CE - 0.8, 17.6, 18.4, 2.6)
+triglyphs(CW, CN, -1.0, 0.0, CN - 1.2, CS + 1.2, 17.6, 18.4, 2.6)
+for x in (CW + 0.9, 4.6):                           # the corner pilasters of the south front
+    K.relief('relief', x, CS, 0.0, -1.0, -0.1, 0.4, quad(-0.9, 1.2, 0.9, 16.4))
+for y in (CS + 0.9, CN - 0.9):
+    K.relief('relief', CW, y, -1.0, 0.0, -0.1, 0.4, quad(-0.9, 1.2, 0.9, 16.4))
+
+# the west portico: its steps, six columns, entablature and pediment, its sculpture and saints
+for k, (x0, half, z) in enumerate(((-43.6, 14.6, 0.4), (-42.8, 14.1, 0.8), (-42.0, 13.6, 1.2))):
+    K.box('steps', x0, -half, CW, half, -0.8 if k == 0 else 0.0, z)
+PX = -38.8
 for k in range(6):
-    y = CY + (k - 2.5) * 4.2
-    cylinder(f'porticoColumn{k}', M['relief'], 0.92 * S, 15.4 * S, P(PX, y, 1.5), segs=20, r2=0.78 * S)
-    prism(REL, corners(PX - 1.0, PX + 1.0, y - 1.0, y + 1.0), 1.2, 1.5)
-    cylinder(f'porticoEchinus{k}', M['relief'], 0.82 * S, 0.6 * S, P(PX, y, 16.9), segs=20, r2=1.1 * S)
-    prism(REL, corners(PX - 1.2, PX + 1.2, y - 1.2, y + 1.2), 17.5, 17.9)
-prism(REL, corners(-66.3, CW, CY - 12.0, CY + 12.0), 17.9, 19.3)                  # the architrave and frieze
-prism(REL, corners(-66.9, CW, CY - 12.6, CY + 12.6), 19.3, 20.4)                  # the cornice
-for k in range(12):                                                                 # the triglyphs
-    y = CY - 11.0 + k * 2.0
-    prism(WHITE, corners(-66.45, -66.25, y - 0.35, y + 0.35), 18.6, 19.25)
-APEX = 26.2
-yz_prism(WHITE, [(CY - 12.0, 20.4), (CY + 12.0, 20.4), (CY, APEX)], -65.9, CW + 1.0)   # the tympanum
-for s in (-1, 1):                                                                   # the raking cornices
-    yz_prism(REL, [(CY + s * 12.8, 20.3), (CY, APEX + 0.8), (CY, APEX - 0.1), (CY + s * 11.2, 20.3)], -66.9, -65.4)
-for dy, h, figure in ((0.0, 4.2, 'nepomuk'), (-4.4, 3.2, 'madonnina'), (4.4, 3.2, 'madonnina'), (-8.2, 1.6, 'nepomuk'), (8.2, 1.6, 'nepomuk')):
-    statue(figure, -66.15, CY + dy, 20.4, h, math.pi)                              # the tympanum's group, Noah's sacrifice
-prism(REL, corners(-67.0, -65.4, CY - 0.7, CY + 0.7), APEX - 0.2, APEX + 1.1)       # the saints' pedestals
-statue('nepomuk', -66.2, CY, APEX + 1.1, 4.4, math.pi)                              # St Helena
-box_m('helenaCross', M['gold'], Matrix.Translation(P(-66.2, CY + 1.3, APEX + 3.8)), (0.3 * S, 0.3 * S, 5.6 * S))
-box_m('helenaCrossBar', M['gold'], Matrix.Translation(P(-66.2, CY + 1.3, APEX + 5.3)), (0.3 * S, 2.2 * S, 0.3 * S))
-for y, figure in ((CY - 11.6, 'madonnina'), (CY + 11.6, 'nepomuk')):           # St Casimir to the south, St Stanislaus to the north
-    prism(REL, corners(-67.0, -65.2, y - 0.9, y + 0.9), 20.4, 21.6)
-    statue(figure, -66.1, y, 21.6, 4.0, math.pi)
-# the west wall in the portico: the great door, the side doors, the saints in their niches; and the corners outside it
-DARK.append(spec(CW, CY, 1.2, 3.8, 7.6, (-1.0, 0.0), 'round'))
-prism(REL, corners(CW - 0.4, CW, CY - 2.8, CY + 2.8), 9.0, 9.8)
-for s in (-1, 1):
-    DARK.append(spec(CW, CY + s * 8.4, 1.2, 2.2, 5.0, (-1.0, 0.0), 'round'))
-    for y, figure in ((CY + s * 4.2, 'nepomuk'), (CY + s * 13.8, 'madonnina')):
-        NICHES.append(spec(CW, y, 3.0, 1.9, 4.8, (-1.0, 0.0), 'round'))
-        prism(REL, corners(CW - 0.7, CW, y - 1.1, y + 1.1), 2.6, 3.0)
-        statue(figure, CW - 0.45, y, 3.0, 3.4, math.pi)
-    WIN.append(spec(CW, CY + s * 8.4, 9.6, 1.8, 3.0, (-1.0, 0.0)))
+    column(PX, (k - 2.5) * 4.8, 1.2, 15.2, 0.95)
+K.box('relief', -40.0, -13.2, CW, 13.2, 16.4, 17.6)                 # the architrave
+K.box('wall', -39.8, -13.0, CW, 13.0, 17.6, 18.7)                   # the frieze
+triglyphs(-39.8, 0.0, -1.0, 0.0, 12.0, -12.0, 17.6, 18.5, 2.4)
+triglyphs(CW, -13.0, 0.0, -1.0, -39.0 - CW, -1.2, 17.6, 18.5, 2.4)
+K.box('relief', -40.4, -13.6, CW, 13.6, 18.7, 19.2)                 # the cornice
+K.box('relief', -40.9, -14.1, CW, 14.1, 19.2, 19.6)
+K.prism_x('wall', -39.5, CW, [(-13.0, 19.55), (13.0, 19.55), (0.0, 25.6)])            # the tympanum
+K.prism_x('relief', -40.9, -39.0, [(-14.1, 19.5), (0.0, 26.4), (14.1, 19.5), (12.8, 19.5), (0.0, 25.5), (-12.8, 19.5)])   # the raking cornices
+K.prism_x('tin', -39.0, CW, [(-13.8, 19.55), (0.0, 26.0), (13.8, 19.55)])
+for dy, h, figure in ((0.0, 3.8, 'nepomuk'), (-3.6, 3.0, 'madonnina'), (3.6, 3.0, 'madonnina'), (-6.9, 2.1, 'nepomuk'), (6.9, 2.1, 'nepomuk'),
+                      (-9.6, 1.3, 'madonnina'), (9.6, 1.3, 'madonnina')):
+    statue(figure, -39.25, dy, 19.6, h, math.pi)                     # Noah's sacrifice in the tympanum
+K.box('relief', -41.0, -0.8, -39.4, 0.8, 25.3, 27.2)                # St Helena's pedestal, her and her cross
+statue('nepomuk', -40.2, 0.0, 27.2, 4.4, math.pi)
+K.box('gold', -40.35, 1.15, -40.05, 1.45, 28.0, 33.6)
+K.box('gold', -40.35, 0.2, -40.05, 2.4, 32.0, 32.3)
+for y, figure in ((-12.6, 'madonnina'), (12.6, 'nepomuk')):        # St Casimir to the south, St Stanislaus to the north
+    K.box('relief', -41.0, y - 0.9, -39.2, y + 0.9, 19.6, 20.9)
+    statue(figure, -40.1, y, 20.9, 4.0, math.pi)
+# the west wall in the portico: the great door, the side doors and the saints in their niches
+for y, w, h in ((0.0, 3.6, 7.4), (-8.6, 2.2, 5.0), (8.6, 2.2, 5.0)):
+    arch('relief', CW, y, 1.2, -1.0, 0.0, w + 1.0, h + 0.5, w, h, 0.4)
+    K.opening('door', CW, y, 1.2, w, h, -1.0, 0.0, 'round', 0.2)
+    K.relief('relief', CW, y, -1.0, 0.0, -0.1, 0.6, quad(-w / 2 - 0.8, 1.2 + h + 0.7, w / 2 + 0.8, 1.2 + h + 1.1))
+    rwin(CW, y, 10.0 if y else 11.0, 1.8 if y else 1.6, 3.0 if y else 2.6, -1.0, 0.0, shape='rect')
+for y, figure in ((-4.8, 'nepomuk'), (4.8, 'nepomuk'), (-12.0, 'madonnina'), (12.0, 'madonnina')):
+    niche(CW, y, 3.0, 1.9, 4.8, -1.0, 0.0, figure, 3.4)
+frame('relief', CW, 0.0, -1.0, 0.0, -3.2, 13.3, 3.2, 15.6, 0.3, 0.35)
+K.relief('recess', CW, 0.0, -1.0, 0.0, -0.1, 0.06, quad(-3.2, 13.3, 3.2, 15.6))
 
-# the colonnades down both long sides, the saints in the wall behind them, the windows above
-for side, wall in ((-1, CS), (1, CN)):
-    yo = wall + side * 3.8
-    prism(STEPS, corners(-54.0, -22.0, min(wall, wall + side * 5.0), max(wall, wall + side * 5.0)), 0.0, 0.6)
-    for k in range(8):
-        x = -52.0 + 4.0 * k
-        cylinder(f'colonnade{side}{k}', M['relief'], 0.68 * S, 11.0 * S, P(x, yo, 0.6), segs=16, r2=0.58 * S)
-        cylinder(f'colonnadeEchinus{side}{k}', M['relief'], 0.62 * S, 0.4 * S, P(x, yo, 11.6), segs=16, r2=0.82 * S)
-        prism(REL, corners(x - 0.9, x + 0.9, yo - 0.9, yo + 0.9), 12.0, 12.3)
-    prism(REL, corners(-54.0, -22.0, min(wall, yo + side * 0.9), max(wall, yo + side * 0.9)), 12.3, 13.5)
-    prism(REL, corners(-54.4, -21.6, min(wall, wall + side * 5.4), max(wall, wall + side * 5.4)), 13.5, 14.3)
-    for k in range(7):
-        x = -50.0 + 4.0 * k
-        NICHES.append(spec(x, wall, 1.8, 1.7, 4.4, (0.0, side), 'round'))
-        statue(('nepomuk', 'madonnina')[k % 2], x, wall + side * 0.4, 1.8, 3.0, side * math.pi / 2)
-        WIN.append(spec(x, wall, 15.2, 1.7, 3.2, (0.0, side)))
-for y in (CY - 9.0, CY, CY + 9.0):                                                  # the east end
-    ARCHED.append(spec(CE, y, 7.0, 2.2, 6.0, (1.0, 0.0), 'round'))
+# the Doric colonnade down the south side, the saints in the wall behind it, the panels over them
+K.box('steps', -28.6, -21.7, 4.6, CS, -0.8, 0.3)
+K.box('steps', -28.1, -21.2, 4.1, CS, 0.3, 0.6)
+for k in range(8):
+    column(-26.0 + 4.0 * k, -19.2, 0.6, 11.4, 0.62)
+K.box('relief', -27.4, -20.0, 3.4, CS, 12.0, 12.8)
+K.box('wall', -27.3, -19.9, 3.3, CS, 12.8, 13.7)
+triglyphs(-27.3, -19.9, 0.0, -1.0, -26.0 - (-27.3), 2.0 - (-27.3), 12.8, 13.6, 2.0)
+K.box('relief', -27.8, -20.4, 3.8, CS, 13.7, 14.1)
+K.box('relief', -28.1, -20.7, 4.1, CS, 14.1, 14.4)
+K.prism_x('tin', -28.0, 4.0, [(-20.6, 14.35), (CS + 0.05, 15.5), (CS + 0.05, 14.35)])
+K.pilasters(-26.0, CS, 2.0, CS, 7, 1.2, 11.8, w=0.9, out=0.3, role='relief')
+for k in range(7):
+    x = -24.0 + 4.0 * k
+    niche(x, CS, 1.8, 1.7, 4.4, 0.0, -1.0, ('nepomuk', 'madonnina')[k % 2], 3.0)
+    frame('relief', x, CS, 0.0, -1.0, -1.1, 7.6, 1.1, 10.6, 0.25, 0.32)
+    K.relief('recess', x, CS, 0.0, -1.0, -0.1, 0.06, quad(-1.1, 7.6, 1.1, 10.6))
+for x in (-30.0, 4.0):
+    rwin(x, CS, 5.0, 1.6, 4.4, 0.0, -1.0)
 
-# St Casimir's chapel at the south-east corner: its drum, green copper dome, lantern and gilded crown
-KX0, KX1, KY0 = -20.0, -6.0, -46.0
+# St Casimir's chapel at the south-east corner: its walls, drum, copper dome, lantern and crown
+KX0, KX1, KY0 = 6.0, CE, -25.0
 KC = ((KX0 + KX1) / 2, (KY0 + CS) / 2)
-prism(WHITE, corners(KX0, KX1, KY0, CS + 0.5), 0.0, 17.0)
-for f in sides(corners(KX0, KX1, KY0, CS + 0.5)):
-    L = f.length
-    f.piece(REL, -0.4, L + 0.4, -0.01, 0.4, 0.0, 1.2)
-    for u in (0.0, L - 1.6):
-        f.piece(REL, u - 0.3, u + 1.9, -0.01, 0.45, 1.2, 15.6)
-    f.piece(REL, -0.8, L + 0.8, -0.01, 0.8, 15.6, 17.0)
-for x in (KX0 + 4.0, KX1 - 4.0):
-    ARCHED.append(spec(x, KY0, 5.5, 2.0, 6.5, (0.0, -1.0), 'round'))
-ARCHED.append(spec(KX1, KC[1], 5.5, 2.0, 6.5, (1.0, 0.0), 'round'))
-cylinder('casimirDrum', M['white'], 5.0 * S, 6.0 * S, P(KC[0], KC[1], 17.0), segs=48)
-annulus('casimirDrumBase', M['relief'], 5.5 * S, 4.6 * S, G + 17.0 * S, G + 17.8 * S, segs=48, center=(KC[0] * S, KC[1] * S))
-annulus('casimirDrumCornice', M['relief'], 5.6 * S, 4.6 * S, G + 22.6 * S, G + 23.4 * S, segs=48, center=(KC[0] * S, KC[1] * S))
+CHAPEL = [(KX0, KY0), (KX1, KY0), (KX1, CS), (KX0, CS)]
+K.box('wall', KX0, KY0, KX1, CS + 0.5, -0.8, 17.2)
+K.plinth('relief', CHAPEL, h=1.2, out=0.35)
+entablature(CHAPEL, 14.0, 16.6)
+K.band('relief', CHAPEL, 16.9, 17.2, 0.25)
+for u in (KX0 + 0.9, KC[0], KX1 - 0.9):
+    K.relief('relief', u, KY0, 0.0, -1.0, -0.1, 0.4, quad(-0.8, 1.2, 0.8, 14.0))
+for u in (KY0 + 0.9, KC[1]):
+    K.relief('relief', KX0, u, -1.0, 0.0, -0.1, 0.4, quad(-0.8, 1.2, 0.8, 14.0))
+for x in (KX0 + 3.6, KX1 - 3.6):
+    rwin(x, KY0, 4.6, 2.1, 6.4, 0.0, -1.0)
+rwin(KX0, KY0 + 3.2, 4.6, 2.0, 6.4, -1.0, 0.0)
+DRUM_R = 5.0
+lathe('viDrum', WALL, [(DRUM_R * S, 0.0), (DRUM_R * S, 6.2 * S)], PL.p(KC[0], KC[1], 17.0), segs=48)
+lathe('viDrumBase', RELIEF, [((DRUM_R + 0.5) * S, 0.0), ((DRUM_R + 0.5) * S, 0.8 * S), ((DRUM_R + 0.2) * S, 0.8 * S)], PL.p(KC[0], KC[1], 17.0), segs=48)
+lathe('viDrumCornice', RELIEF, [((DRUM_R + 0.15) * S, 0.0), ((DRUM_R + 0.6) * S, 0.5 * S), ((DRUM_R + 0.6) * S, 0.9 * S), (DRUM_R * S, 0.9 * S)],
+      PL.p(KC[0], KC[1], 22.4), segs=48)
 for k in range(8):
     a = k * math.pi / 4 + math.pi / 8
-    ARCHED.append(spec(KC[0] + 5.0 * math.cos(a), KC[1] + 5.0 * math.sin(a), 18.6, 1.3, 3.0, (math.cos(a), math.sin(a)), 'round'))
-lathe('casimirDome', M['copper'], [(r * S, z * S) for r, z in ((5.4, 0.0), (5.25, 1.2), (4.6, 3.0), (3.4, 4.6), (1.9, 5.7), (1.1, 6.1))], P(KC[0], KC[1], 23.4), segs=48, smooth=True)
-cylinder('casimirLantern', M['white'], 1.1 * S, 2.4 * S, P(KC[0], KC[1], 29.4), segs=12)
+    c, s_ = math.cos(a), math.sin(a)
+    rwin(KC[0] + DRUM_R * c, KC[1] + DRUM_R * s_, 18.8, 1.2, 2.8, c, s_)
+    b = a + math.pi / 8
+    K.relief('relief', KC[0] + DRUM_R * math.cos(b), KC[1] + DRUM_R * math.sin(b), math.cos(b), math.sin(b), -0.1, 0.3, quad(-0.35, 17.8, 0.35, 22.4))
+lathe('viDome', COPPER, [(r * S, z * S) for r, z in ((5.5, 0.0), (5.35, 1.2), (4.7, 3.0), (3.5, 4.6), (2.0, 5.7), (1.2, 6.1))], PL.p(KC[0], KC[1], 23.3), segs=48, smooth=True)
+for k in range(8):                                  # the dome's ribs
+    a = k * math.pi / 4
+    pts = [(5.45, 0.1), (5.3, 1.2), (4.65, 3.0), (3.45, 4.6), (1.95, 5.7), (1.2, 6.05)]
+    for (r0, z0), (r1, z1) in zip(pts, pts[1:]):
+        bar(nm('viRib'), COPPER, PL.p(KC[0] + r0 * math.cos(a), KC[1] + r0 * math.sin(a), 23.3 + z0),
+            PL.p(KC[0] + r1 * math.cos(a), KC[1] + r1 * math.sin(a), 23.3 + z1), 0.3 * S)
+cylinder('viLantern', WALL, 1.15 * S, 2.4 * S, PL.p(KC[0], KC[1], 29.3), segs=16)
 for k in range(6):
     a = k * math.pi / 3
-    DARK.append(spec(KC[0] + 1.05 * math.cos(a), KC[1] + 1.05 * math.sin(a), 29.8, 0.4, 1.4, (math.cos(a), math.sin(a)), 'round'))
-lathe('casimirLanternDome', M['copper'], [(r * S, z * S) for r, z in ((1.4, 0.0), (1.2, 0.5), (0.6, 1.0), (0.2, 1.3))], P(KC[0], KC[1], 31.8), segs=24, smooth=True)
-annulus('casimirCrown', M['gold'], 0.75 * S, 0.55 * S, G + 33.0 * S, G + 33.5 * S, segs=24, center=(KC[0] * S, KC[1] * S))
+    c, s_ = math.cos(a), math.sin(a)
+    K.relief('relief', KC[0] + 1.15 * c, KC[1] + 1.15 * s_, c, s_, -0.1, 0.18, [(u, 29.7 + v) for u, v in K.arch_band(0.75, 1.65, 0.45, 1.45, 'round')])
+    K.opening('dark', KC[0] + 1.15 * c, KC[1] + 1.15 * s_, 29.7, 0.45, 1.45, c, s_, 'round', 0.1)
+lathe('viLanternDome', COPPER, [(r * S, z * S) for r, z in ((1.45, 0.0), (1.25, 0.5), (0.65, 1.0), (0.2, 1.3))], PL.p(KC[0], KC[1], 31.7), segs=24, smooth=True)
+annulus('viCrown', GOLD, 0.78 * S, 0.55 * S, PL.p(0, 0, 32.9).z, PL.p(0, 0, 33.45).z, segs=24, center=PL.xy(*KC))
 for k in range(8):
     a = k * math.pi / 4
-    cylinder(f'crownPoint{k}', M['gold'], 0.13 * S, 0.55 * S, P(KC[0] + 0.65 * math.cos(a), KC[1] + 0.65 * math.sin(a), 33.5), segs=6, r2=0.02 * S)
-cylinder('crownBall', M['gold'], 0.3 * S, 0.6 * S, P(KC[0], KC[1], 33.5), segs=12)
-box_m('crownCross', M['gold'], Matrix.Translation(P(KC[0], KC[1], 34.9)), (0.18 * S, 0.18 * S, 1.8 * S))
-box_m('crownCrossBar', M['gold'], Matrix.Translation(P(KC[0], KC[1], 35.3)), (1.0 * S, 0.18 * S, 0.18 * S))
-# the Valavičiai chapel at the north-east corner
-prism(WHITE, corners(KX0, KX1, CN - 0.5, CN + 9.0), 0.0, 15.0)
-for f in sides(corners(KX0, KX1, CN - 0.5, CN + 9.0)):
-    f.piece(REL, -0.6, f.length + 0.6, -0.01, 0.6, 14.0, 15.0)
-hip_roof('valaviciaiRoof', M['tin'], (KX0 + KX1) / 2 * S, (CN + 4.25) * S, G + 15.0 * S, 14.6 * S, 10.1 * S, 4.0 * S, over=0.002)
-ARCHED.append(spec(KX1, CN + 4.25, 5.0, 2.0, 5.5, (1.0, 0.0), 'round'))
+    cylinder(nm('viCrownPoint'), GOLD, 0.13 * S, 0.55 * S, PL.p(KC[0] + 0.66 * math.cos(a), KC[1] + 0.66 * math.sin(a), 33.45), segs=6, r2=0.02 * S)
+cylinder('viCrownBall', GOLD, 0.3 * S, 0.6 * S, PL.p(KC[0], KC[1], 33.4), segs=12)
+K.box('gold', KC[0] - 0.09, KC[1] - 0.09, KC[0] + 0.09, KC[1] + 0.09, 34.0, 35.8)
+K.box('gold', KC[0] - 0.5, KC[1] - 0.09, KC[0] + 0.5, KC[1] + 0.09, 35.1, 35.3)
 
-# ------------------------------------------------------------------ the bell tower, standing apart in the square
-BX, BY = -80.0, -50.0
-cylinder('bellBase', M['white'], 6.2 * S, 20.0 * S, P(BX, BY, 0.0), segs=48)
-for z0, z1, r in ((0.0, 1.0, 6.6), (9.6, 10.2, 6.5), (19.2, 20.2, 7.0)):
-    annulus(f'bellBand{z0}', M['relief'], r * S, 5.6 * S, G + z0 * S, G + z1 * S, segs=48, center=(BX * S, BY * S))
+# ------------------------------------------------------------------ the bell tower standing apart in the square
+BX, BY = B
+lathe('viBellBase', WALL, [(6.3 * S, 0.0), (6.3 * S, 21.8 * S)], PL.p(BX, BY, -0.8), segs=48)
+for z0, z1, r in ((-0.8, 1.0, 6.7), (10.0, 10.6, 6.6), (20.4, 21.4, 6.9)):
+    lathe(nm('viBellBand'), RELIEF, [(r * S, 0.0), (r * S, (z1 - z0) * S)], PL.p(BX, BY, z0), segs=48)
 for k in range(6):
     a = k * math.pi / 3 + 0.3
+    c, s_ = math.cos(a), math.sin(a)
     for z in (3.6, 13.0):
-        DARK.append(spec(BX + 6.2 * math.cos(a), BY + 6.2 * math.sin(a), z, 0.6, 2.6, (math.cos(a), math.sin(a)), 'round'))
-DARK.append(spec(BX + 6.2 * math.cos(1.2), BY + 6.2 * math.sin(1.2), 1.0, 2.2, 4.0, (math.cos(1.2), math.sin(1.2)), 'round'))
-TIERS = [(20.2, 31.0, 5.0, 'openings'), (32.4, 40.4, 4.0, 'clocks'), (41.6, 45.6, 2.9, 'little')]
-SKIRTS = [(20.2, 6.8, 4.6, 1.6, 48, 0.0), (31.4, 5.6, 3.7, 1.2, 8, math.pi / 8), (40.8, 4.6, 2.6, 1.0, 8, math.pi / 8)]
-for k, (z, r0, r1, rise, segs, phase) in enumerate(SKIRTS):
-    lathe(f'bellSkirt{k}', M['slate'], [(r0 * S, 0.0), (r1 * S, rise * S)], (0, 0, 0), segs=segs, matrix=Matrix.Translation(P(BX, BY, z)) @ Matrix.Rotation(phase, 4, 'Z'))
+        rwin(BX + 6.3 * c, BY + 6.3 * s_, z, 0.8, 2.6, c, s_, glass='dark')
+a = math.radians(225.0)
+arch('relief', BX + 6.3 * math.cos(a), BY + 6.3 * math.sin(a), 1.0, math.cos(a), math.sin(a), 3.0, 4.5, 2.2, 4.0, 0.4)
+K.opening('door', BX + 6.3 * math.cos(a), BY + 6.3 * math.sin(a), 1.0, 2.2, 4.0, math.cos(a), math.sin(a), 'round', 0.2)
+SKIRTS = [(21.4, 6.9, 4.9, 1.6, 48, 0.0), (31.7, 5.7, 3.7, 1.2, 8, math.pi / 8), (40.9, 4.6, 2.6, 1.0, 8, math.pi / 8)]
+for z, r0, r1, rise, segs, phase in SKIRTS:
+    lathe(nm('viSkirt'), SPIRE, [(r0 * S, 0.0), (r0 * S, 0.15 * S), (r1 * S, rise * S), (r1 * S, (rise + 0.15) * S)], (0.0, 0.0, 0.0), segs=segs,
+          matrix=Matrix.Translation(PL.p(BX, BY, z)) @ Matrix.Rotation(phase, 4, 'Z'))
+TIERS = [(21.4, 31.4, 5.0, 'openings'), (31.7, 40.6, 4.0, 'clocks'), (40.9, 45.6, 2.9, 'little')]
 for k, (z0, z1, r, kind) in enumerate(TIERS):
-    prism(WHITE, octagon(BX, BY, r), z0, z1)
-    prism(REL, octagon(BX, BY, r * 1.12), z1 - 0.6, z1 + 0.4)
-    apothem = r * math.cos(math.pi / 8)
+    K.solid('wall', octagon(BX, BY, r), z0, z1)
+    K.band('relief', octagon(BX, BY, r), z1 - 0.7, z1 - 0.35, 0.25)
+    K.band('relief', octagon(BX, BY, r), z1 - 0.35, z1, 0.5)
+    ap = r * math.cos(math.pi / 8)
     for j in range(8):
         a = j * math.pi / 4
-        n = (math.cos(a), math.sin(a))
-        cx, cy = BX + apothem * n[0], BY + apothem * n[1]
-        c = octagon(BX, BY, r)[j]
-        cylinder(f'bellPilaster{k}{j}', M['relief'], 0.28 * S, (z1 - z0 - 0.6) * S, P(c[0], c[1], z0), segs=8)
+        c, s_ = math.cos(a), math.sin(a)
+        cx, cy = BX + ap * c, BY + ap * s_
+        q = octagon(BX, BY, r)[j]
+        cylinder(nm('viBellColumn'), RELIEF, 0.3 * S, (z1 - z0 - 0.7) * S, PL.p(q[0], q[1], z0), segs=10)
         if kind == 'openings':
-            DARK.append(spec(cx, cy, z0 + 2.6, 1.7, 5.4, n, 'round'))
+            arch('relief', cx, cy, z0 + 2.6, c, s_, 2.4, 5.8, 1.7, 5.4, 0.35)
+            K.relief('recess', cx, cy, c, s_, -0.1, 0.12, [(u, z0 + 2.6 + v) for u, v in K.arch_band(1.7, 5.4, 1.4, 5.25, 'round')])
+            K.opening('dark', cx, cy, z0 + 2.6, 1.4, 5.25, c, s_, 'round', 0.1)
+            K.relief('relief', cx, cy, c, s_, -0.1, 0.45, quad(-1.3, z0 + 2.2, 1.3, z0 + 2.6))
         elif kind == 'clocks' and j % 2 == 0:
-            m = Matrix.Translation(P(cx + 0.15 * n[0], cy + 0.15 * n[1], z0 + 4.2)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y')
-            cylinder(f'bellDial{j}', M['dial'], 1.25 * S, 0.3 * S, (0, 0, 0), segs=40, matrix=m)
-            annulus(f'bellDialRim{j}', M['gold'], 1.38 * S, 1.2 * S, -0.1 * S, 0.45 * S, segs=40, matrix=m)
-            hand = (cx + 0.5 * n[0], cy + 0.5 * n[1])
-            box_m(f'bellHour{j}', M['gold'], Matrix.Translation(P(hand[0], hand[1], z0 + 4.6)) @ Matrix.Rotation(a, 4, 'Z'), (0.1 * S, 0.16 * S, 0.8 * S))
-            box_m(f'bellMinute{j}', M['gold'], Matrix.Translation(P(hand[0] - 0.5 * n[1], hand[1] + 0.5 * n[0], z0 + 4.2)) @ Matrix.Rotation(a, 4, 'Z'), (0.1 * S, 1.0 * S, 0.14 * S))
+            m = Matrix.Translation(PL.p(cx, cy, z0 + 4.4)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y')
+            K.relief('relief', cx, cy, c, s_, -0.1, 0.25, quad(-1.7, z0 + 2.7, 1.7, z0 + 6.1))
+            cylinder(nm('viDial'), DIAL, 1.25 * S, 0.5 * S, (0.0, 0.0, 0.0), segs=40, matrix=m)
+            annulus(nm('viDialRim'), GOLD, 1.4 * S, 1.15 * S, 0.0, 0.6 * S, segs=40, matrix=m)
+            hc = (cx + 0.62 * c, cy + 0.62 * s_)
+            bar(nm('viHand'), GOLD, PL.p(hc[0], hc[1], z0 + 4.4), PL.p(hc[0], hc[1], z0 + 5.15), 0.14 * S)
+            bar(nm('viHand'), GOLD, PL.p(hc[0], hc[1], z0 + 4.4), PL.p(hc[0] - 0.95 * s_, hc[1] + 0.95 * c, z0 + 4.4), 0.11 * S)
         elif kind == 'clocks':
-            DARK.append(spec(cx, cy, z0 + 3.0, 0.9, 2.6, n, 'round'))
+            arch('relief', cx, cy, z0 + 3.0, c, s_, 1.5, 2.9, 0.9, 2.6, 0.3)
+            K.opening('dark', cx, cy, z0 + 3.0, 0.9, 2.6, c, s_, 'round', 0.1)
         else:
-            DARK.append(spec(cx, cy, z0 + 1.0, 0.8, 2.2, n, 'round'))
-lathe('bellSpire', M['slate'], [(r * S, z * S) for r, z in ((3.2, 0.0), (2.5, 1.0), (1.3, 3.8), (0.35, 8.6), (0.08, 9.8))], (0, 0, 0), segs=8,
-      matrix=Matrix.Translation(P(BX, BY, 46.0)) @ Matrix.Rotation(math.pi / 8, 4, 'Z'))
-cylinder('bellBall', M['gold'], 0.35 * S, 0.7 * S, P(BX, BY, 55.6), segs=12)
-box_m('bellCross', M['gold'], Matrix.Translation(P(BX, BY, 57.2)), (0.16 * S, 0.16 * S, 2.4 * S))
-box_m('bellCrossBar', M['gold'], Matrix.Translation(P(BX, BY, 57.7)), (1.2 * S, 0.16 * S, 0.16 * S))
-
-# ------------------------------------------------------------------ the Palace of the Grand Dukes round its courtyard
-QX0, QX1, QY0, QY1, QD, QH = 4.0, 46.0, -36.0, 2.0, 12.0, 17.0
-QWINGS = [(QX0, QX1, QY0, QY0 + QD, 'x'), (QX0, QX1, QY1 - QD, QY1, 'x'), (QX0, QX0 + QD, QY0 + QD, QY1 - QD, 'y'), (QX1 - QD, QX1, QY0 + QD, QY1 - QD, 'y')]
-for k, (x0, x1, y0, y1, along) in enumerate(QWINGS):
-    prism(PAL, corners(x0, x1, y0, y1), 0.0, QH)
-    gable_roof(f'palaceRoof{k}', M['tiles'], x0 * S, x1 * S, y0 * S, y1 * S, G + (QH + 0.2) * S, min(x1 - x0, y1 - y0) * 0.42 * S, over=0.004, along=along)
-for outline in (corners(QX0, QX1, QY0, QY1), list(reversed(corners(QX0 + QD, QX1 - QD, QY0 + QD, QY1 - QD)))):
-    for f in sides(outline):
-        L = f.length
-        f.piece(REL, -0.3, L + 0.3, -0.01, 0.35, 0.0, 1.0)
-        f.piece(REL, -0.5, L + 0.5, -0.01, 0.6, QH - 0.8, QH + 0.2)
-        f.piece(REL, -0.3, L + 0.3, -0.01, 0.3, 5.0, 5.4)
-        n = max(2, int(L / 4.2))
-        for j in range(n):
-            q = f.at(L * (j + 0.5) / n, 0.0)
-            ARCHED.append(spec(q[0], q[1], 1.4, 1.6, 2.8, f.n, 'round'))
-            for z in (6.4, 11.2):
-                WIN.append(spec(q[0], q[1], z, 1.4, 2.6, f.n))
-f = Front((QX0, QY1), (QX0, QY0))                                                   # the west front's portal, facing the cathedral
-f.piece(REL, f.length / 2 - 2.6, f.length / 2 + 2.6, -0.01, 0.6, 0.0, 6.0)
-DARK.append(spec(*f.at(f.length / 2, 0.6), 0.0, 2.6, 4.6, f.n, 'round'))
-
-# the Old Arsenal to the north, under the hill
-AX0, AX1, AY0, AY1 = -36.0, -4.0, 22.0, 34.0
-prism(PAL, corners(AX0, AX1, AY0, AY1), 0.0, 11.0)
-gable_roof('arsenalRoof', M['tiles'], AX0 * S, AX1 * S, AY0 * S, AY1 * S, G + 11.2 * S, 5.2 * S, over=0.004, along='x')
-for f in sides(corners(AX0, AX1, AY0, AY1)):
-    L = f.length
-    f.piece(REL, -0.3, L + 0.3, -0.01, 0.3, 0.0, 0.8)
-    f.piece(REL, -0.4, L + 0.4, -0.01, 0.5, 10.4, 11.2)
-    n = max(2, int(L / 4.0))
-    for j in range(n):
-        q = f.at(L * (j + 0.5) / n, 0.0)
-        ARCHED.append(spec(q[0], q[1], 1.4, 1.4, 2.6, f.n, 'round'))
-        WIN.append(spec(q[0], q[1], 6.4, 1.3, 2.4, f.n))
+            arch('relief', cx, cy, z0 + 1.0, c, s_, 1.3, 2.5, 0.8, 2.2, 0.3)
+            K.opening('dark', cx, cy, z0 + 1.0, 0.8, 2.2, c, s_, 'round', 0.1)
+lathe('viBellSpire', SPIRE, [(r * S, z * S) for r, z in ((3.2, 0.0), (2.5, 1.0), (1.3, 3.8), (0.35, 8.6), (0.08, 9.8))], (0.0, 0.0, 0.0), segs=8,
+      matrix=Matrix.Translation(PL.p(BX, BY, 45.6)) @ Matrix.Rotation(math.pi / 8, 4, 'Z'))
+cylinder('viBellBall', GOLD, 0.35 * S, 0.7 * S, PL.p(BX, BY, 55.2), segs=12)
+K.box('gold', BX - 0.08, BY - 0.08, BX + 0.08, BY + 0.08, 55.8, 58.2)
+K.box('gold', BX - 0.6, BY - 0.08, BX + 0.6, BY + 0.08, 57.3, 57.46)
 
 # ------------------------------------------------------------------ the Upper Castle on the hill: Gediminas Tower and the ruined walls
-TX, TY = 44.0, 47.0
-TZ = ground(TX, TY)
-prism(BRICK, corners(TX - 4.6, TX + 4.6, TY - 4.6, TY + 4.6), TZ - 2.0, TZ + 7.0)    # the square lower storey
-for f in sides(corners(TX - 4.6, TX + 4.6, TY - 4.6, TY + 4.6)):
-    f.piece(BRICKD, -0.3, f.length + 0.3, -0.01, 0.3, TZ + 6.4, TZ + 7.0)
-    q = f.at(f.length / 2, 0.0)
-    ARCHED.append(spec(q[0], q[1], TZ + 2.6, 1.0, 2.2, f.n, 'round'))
-prism(BRICK, octagon(TX, TY, 5.2), TZ + 7.0, TZ + 19.0)                              # the two octagonal storeys
+GX, GY = TG
+Z = TOWER_Z
+SQ = [(GX - 4.7, GY - 4.7), (GX + 4.7, GY - 4.7), (GX + 4.7, GY + 4.7), (GX - 4.7, GY + 4.7)]
+K.box('brick', GX - 4.7, GY - 4.7, GX + 4.7, GY + 4.7, Z - 2.0, Z + 7.0)               # the square lower storey
+K.band('brickD', SQ, Z + 6.3, Z + 7.0, 0.3)
+K.band('brickD', SQ, Z - 2.0, Z + 0.6, 0.25)
+for nx, ny in ((0.0, -1.0), (-1.0, 0.0), (1.0, 0.0), (0.0, 1.0)):
+    x, y = GX + nx * 4.7, GY + ny * 4.7
+    arch('brickD', x, y, Z + 2.4, nx, ny, 1.9, 3.0, 1.1, 2.6, 0.3)
+    K.opening('dark', x, y, Z + 2.4, 1.1, 2.6, nx, ny, 'round', 0.1)
+OCT = octagon(GX, GY, 5.2)
+K.solid('brick', OCT, Z + 7.0, Z + 19.0)                                                # the two octagonal storeys
 for z0, z1 in ((7.0, 13.2), (13.2, 19.0)):
-    for f in sides(octagon(TX, TY, 5.2)):
-        f.piece(BRICKD, -0.2, f.length + 0.2, -0.01, 0.25, TZ + z1 - 0.6, TZ + z1)
-        q = f.at(f.length / 2, 0.0)
-        ARCHED.append(spec(q[0], q[1], TZ + z0 + 1.6, 1.0, 2.6, f.n, 'round'))
-for f in sides(octagon(TX, TY, 5.4)):                                                # the parapet round the lookout
-    f.piece(BRICK, 0.0, f.length, -0.6, 0.0, TZ + 19.0, TZ + 20.4)
-    f.piece(BRICKD, -0.15, f.length + 0.15, -0.75, 0.15, TZ + 20.4, TZ + 20.7)
-cylinder('flagpole', M['pole'], 0.12 * S, 9.0 * S, P(TX, TY, TZ + 19.0), segs=8)
-for k, c in enumerate(('yellow', 'green', 'red')):
-    box_m(f'flag{k}', M[c], Matrix.Translation(P(TX, TY - 2.2, TZ + 27.3 - k * 1.0)), (0.1 * S, 4.0 * S, 1.0 * S))
-for x0, x1, y0, y1 in ((52.0, 64.0, 40.0, 41.6), (62.4, 64.0, 41.6, 54.0), (54.0, 62.4, 52.4, 54.0), (50.0, 51.6, 46.0, 52.0)):   # the palace's ruined walls
-    z = min(ground(x, y) for x in (x0, x1) for y in (y0, y1))
-    prism(BRICK, corners(x0, x1, y0, y1), z - 1.0, z + rng.uniform(2.5, 4.0))
+    K.band('brickD', OCT, Z + z1 - 0.6, Z + z1, 0.25)
+    ap = 5.2 * math.cos(math.pi / 8)
+    for j in range(8):
+        a = j * math.pi / 4
+        c, s_ = math.cos(a), math.sin(a)
+        arch('brickD', GX + ap * c, GY + ap * s_, Z + z0 + 1.6, c, s_, 1.7, 3.1, 0.95, 2.7, 0.28, 'pointed')
+        K.opening('glass', GX + ap * c, GY + ap * s_, Z + z0 + 1.6, 0.95, 2.7, c, s_, 'pointed', 0.1)
+K.merlons(octagon(GX, GY, 5.0), Z + 19.0, closed=True, w=1.0, h=1.4, step=1.6, depth=0.6, role='brick')
+K.band('brickD', OCT, Z + 18.6, Z + 19.0, 0.3)
+cylinder('viFlagpole', POLE, 0.12 * S, 9.0 * S, PL.p(GX, GY, Z + 19.0), segs=8)
+for k, colour in enumerate(('#f2bf1b', '#1f7a3e', '#c1272d')):
+    K.box(f'flag{k}', GX - 0.05, GY - 4.2, GX + 0.05, GY - 0.1, Z + 26.3 - k * 1.0, Z + 27.3 - k * 1.0)
+    ROLES[f'flag{k}'] = material(f'viFlag{k}', colour, 0.6)
+for a0, a1 in ((20.0, 75.0), (100.0, 150.0), (205.0, 245.0)):                            # the Upper Castle's ruined walls on the hill's top
+    n = int((a1 - a0) / 6.0)
+    for k in range(n):
+        a, b = math.radians(a0 + (a1 - a0) * k / n), math.radians(a0 + (a1 - a0) * (k + 1) / n)
+        p0 = (H[0] + 7.6 * math.cos(a), H[1] + 1.1 * 7.6 * math.sin(a))
+        p1 = (H[0] + 7.6 * math.cos(b), H[1] + 1.1 * 7.6 * math.sin(b))
+        zb = min(gz(*p0), gz(*p1)) - FLOOR - 1.0
+        top = zb + 1.0 + rng.uniform(1.6, 4.4)
+        K.turned_box('brick', (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + 0.1, 1.4, zb, top,
+                     math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
 
-# ------------------------------------------------------------------ the old town's houses along the square's south side
-BODIES = [bmesh.new() for _ in HOUSE_MATS]
-
-
-def house(x, y, w, d, storeys, k):
-    """A house w wide (along x) and d deep, its fronts north and south, under a red tiled gable."""
-    H = 4.6 + 3.4 * (storeys - 1) + 0.8
-    prism(BODIES[k], corners(x - w / 2, x + w / 2, y - d / 2, y + d / 2), 0.0, H)
-    for f in sides(corners(x - w / 2, x + w / 2, y - d / 2, y + d / 2)):
-        f.piece(REL, -0.2, f.length + 0.2, -0.01, 0.35, H - 0.6, H - 0.1)
-    for face in (Front((x - w / 2, y - d / 2), (x + w / 2, y - d / 2)), Front((x + w / 2, y + d / 2), (x - w / 2, y + d / 2))):
-        n = max(2, int(w / 3.0))
-        for j in range(n):
-            q = face.at(w * (j + 0.5) / n, 0.0)
-            ARCHED.append(spec(q[0], q[1], 0.8, 1.4, 3.0, face.n, 'round'))
-            for s in range(1, storeys):
-                WIN.append(spec(q[0], q[1], 5.2 + 3.4 * (s - 1), 1.2, 2.1, face.n))
-    yz_prism(TILES, [(y - d / 2 - 0.3, H), (y + d / 2 + 0.3, H), (y, H + d * 0.42)], x - w / 2 - 0.2, x + w / 2 + 0.2)
+K.build(ROLES, 'vi')
+M_ = Matrix.Translation(Vector((0.0, 0.0, FLOOR * S)))         # everything set on the square's floor
+for ob in set(bpy.data.objects) - CB:
+    ob.matrix_world = M_ @ ob.matrix_world
 
 
-def fits(x, y, w, d):
-    for u in (-w / 2, 0.0, w / 2):
-        for v in (-d / 2, 0.0, d / 2):
-            if math.hypot(x + u, y + v) > RC - 1.2 or y + v > -80.0:
-                return False
-    return True
+# ------------------------------------------------------------------ the wooded hill, groups of trees by the river and in the park, grass, people
+def avoid(x, y, r):
+    return not land.clear(x, y, r) or math.hypot(x / S + T0[0] - TG[0], y / S + T0[1] - TG[1]) < r / S + 7.5
 
 
-for gy in range(-90, -130, -13):
-    gx = -120.0
-    while gx < 120.0:
-        w = rng.uniform(8.5, 13.0)
-        if fits(gx + w / 2, gy, w, 11.0):
-            house(gx + w / 2, gy, w - 0.4, 11.0, rng.choice((3, 3, 4)), rng.randrange(len(HOUSE_MATS)))
-        gx += w
-for k, bm in enumerate(BODIES):
-    finish(f'houses{k}', bm, HOUSE_MATS[k], smooth_sides=False)
+def hill_slopes(x, y):
+    """The band of the hill's slopes, under its flat top down to its foot."""
+    d = hill_d(x / S + T0[0], y / S + T0[1])
+    return min(d - HILL_P - 1.0, HILL_R - 2.0 - d) / 6.0
 
-# ------------------------------------------------------------------ everything gathered by material, the windows
-finish('cathedralWalls', WHITE, M['white'], smooth_sides=False)
-finish('reliefWork', REL, M['relief'], smooth_sides=False)
-finish('steps', STEPS, M['steps'], smooth_sides=False)
-finish('palaceWalls', PAL, M['palace'], smooth_sides=False)
-finish('gediminasBrick', BRICK, M['brick'], smooth_sides=False)
-finish('gediminasBands', BRICKD, M['brickDark'], smooth_sides=False)
-finish('tileRoofs', TILES, M['tiles'], smooth_sides=False)
-glazed('windows', WIN, M['frame'], glass=M['glass'], depth=0.25 * S)
-glazed('arches', ARCHED, M['frame'], glass=M['glass'], depth=0.25 * S, bars=False)
-windows('openings', M['dark'], DARK, depth=0.5 * S)
-windows('niches', M['dark'], NICHES, depth=0.5 * S)
 
-# ------------------------------------------------------------------ trees on the hill and in the park, lamps and people on the square
-for k in range(26):
-    a = rng.uniform(-1.4, 2.8) if k < 22 else rng.uniform(3.5, 4.4)
-    r = rng.uniform(22.0, 38.0)
-    x, y = HC[0] + r * math.cos(a), HC[1] + 1.15 * r * math.sin(a)
-    if math.hypot(x, y) < RC - 5.0 and not on_path(x, y) and ground(x, y) > 1.0 and math.hypot(x - TX, y - TY) > 14.0:
-        tree(f'hillTree{k}', x * S, y * S, rng.uniform(9.0, 12.0) * S, rng.uniform(3.4, 4.4) * S, mat=('leaf', 'leafDark')[k % 2], z=P(x, y, ground(x, y)).z - 0.3 * S)
-for k, (x, y) in enumerate(((-72.0, 26.0), (-90.0, 24.0), (-56.0, 32.0), (-46.0, 44.0), (-26.0, 46.0), (-12.0, 58.0), (2.0, 64.0), (-40.0, 96.0), (-62.0, 88.0), (-8.0, 104.0),
-                            (20.0, -58.0), (36.0, -64.0), (52.0, -56.0), (64.0, -66.0), (28.0, -72.0))):
-    if math.hypot(x, y) < RC - 6.0 and across(x, y) > RIVER + 5.0:
-        tree(f'parkTree{k}', x * S, y * S, 10.0 * S, 4.0 * S, mat=('leaf', 'leafDark')[k % 2], z=P(x, y, ground(x, y)).z - 0.2 * S)
-for k, (x, y) in enumerate(((-90.0, -20.0), (-90.0, -2.0), (-50.0, -64.0), (-28.0, -64.0), (-6.0, -64.0), (-96.0, -40.0))):
-    cylinder(f'lampPost{k}', M['pole'], 0.12 * S, 4.2 * S, P(x, y, 0.0), segs=8)
-    cylinder(f'lampHead{k}', M['lamp'], 0.32 * S, 0.7 * S, P(x, y, 4.2), segs=8, r2=0.42 * S)
-SHIRTS = ('red', 'blue', 'yellow', 'white', 'green')
-k = 0
-while k < 40:
-    x, y = rng.uniform(-110.0, 0.0), rng.uniform(-74.0, 4.0)
-    if math.hypot(x, y) > RC - 4.0 or (-70.0 < x < -4.0 and -48.0 < y < 10.0) or math.hypot(x - BX, y - BY) < 8.0:
-        continue
-    person(f'p{k}', x * S, y * S, rng.random() * 6.28, SHIRTS[k % 5], scale=PS, z=G + 0.0018)
-    k += 1
+wood(land, hill_slopes, kind='broadleaf', size=0.05, density=2.2, cap=150, seed=17, edge=0.15, gaps=0.08, avoid=avoid)
+for k, (x, y, r, cap) in enumerate(((55.0, -45.0, 14.0, 12), (25.0, -72.0, 9.0, 6), (70.0, -10.0, 9.0, 6), (-70.0, 30.0, 9.0, 6),
+                                    (-40.0, 58.0, 10.0, 8), (-10.0, 75.0, 9.0, 6), (5.0, 45.0, 10.0, 8))):
+    wood(land, (x * S, y * S, r * S), kind='broadleaf', size=0.05, density=1.6, cap=cap, seed=31 + 3 * k, edge=0.1, gaps=0.15, avoid=avoid)
+wood(land, None, kind='broadleaf', size=0.022, density=0.6, cap=36, seed=41, edge=0.3, gaps=0.7, colours=('#4f7a34', '#5d8a3c', '#46702f'), avoid=avoid)
+grass_drifts(land, None, size=0.028, density=1.5, cap=600, seed=23, avoid=avoid)
+SPOTS = [(-46.0, -6.0), (-48.5, 3.0), (-51.0, -12.0), (-56.0, 6.0), (-58.0, -24.0), (-62.0, -30.0), (-76.0, -10.0), (-78.0, -28.0),
+         (-70.0, -4.0), (-46.0, -24.0), (-36.0, -26.0), (-20.0, -25.5), (-8.0, -26.5), (8.0, -28.5), (-64.0, 4.0), (-82.0, -18.0)]
+K.people([(x, y, gz(x, y)) for x, y in SPOTS], PL.people_scale(1.5), seed=5426)
 
-R = Matrix.Rotation(math.radians(TURN), 4, 'Z')
-for ob in [land] + list(set(bpy.data.objects) - BEFORE):
-    ob.matrix_world = R @ ob.matrix_world
 render('vilnius')

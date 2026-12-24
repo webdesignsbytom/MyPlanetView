@@ -1,3 +1,2 @@
 STYLE florence-duomo X
 STYLE hildesheim-st-michael R2
-NEW condominio-theatres-of-central-italy-fermo X

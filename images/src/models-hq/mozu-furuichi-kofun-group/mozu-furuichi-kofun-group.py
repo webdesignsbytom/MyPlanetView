@@ -20,7 +20,7 @@ R = 360.0
 AV = math.atan2(0.73, 0.68)
 VX, VY = math.cos(AV), math.sin(AV)                                   # away from the camera
 UX, UY = VY, -VX                                                      # to the right on screen
-PHI = math.radians(20.0)                                              # the mound's axis, its front turned to the camera's left
+PHI = math.radians(72.0)                                              # the mound's axis, its front towards the camera
 AX, AY = math.cos(PHI) * UX + math.sin(PHI) * VX, math.cos(PHI) * UY + math.sin(PHI) * VY
 BX, BY = -AY, AX
 
@@ -77,13 +77,14 @@ def platform(a, b):
 
 WATER = -1.6                                                          # the moat's water, metres under the park
 MOAT = 40.0                                                           # its width
+TIER = 1.5                                                            # the mound's height drawn half as high again, so its tiers read
 
 
 def h_m(a, b, x, y):
     d = inside(a, b)
     dp = platform(a, b)
     if d >= 0.0 or dp >= 0.0:
-        zm = WATER + 11.0 * sst(0.0, 13.0, d) + 11.0 * sst(21.0, 34.0, d) + 12.0 * sst(42.0, 62.0, d) + 2.0 * sst(62.0, 115.0, d)
+        zm = WATER + TIER * (11.0 * sst(0.0, 13.0, d) + 11.0 * sst(21.0, 34.0, d) + 12.0 * sst(42.0, 62.0, d) + 2.0 * sst(62.0, 115.0, d))
         return max(zm if d >= 0.0 else WATER, WATER + 7.0 * sst(0.0, 6.0, dp))
     if d > -MOAT:
         return WATER
@@ -120,7 +121,7 @@ class Grounds:
         self.i_edge = land.mat(cavity(masonry('kfRevet', '#9b978a', '#7f7b70', scale=1.0 / (1.2 * S), rough=0.85, vary='#a19d90'), 0.02, 0.6))
         self.i_gravel = land.mat(material('kfGravel', '#d2cab5', 0.95, vary='#c6bea8', vary_scale=1.0 / (2.0 * S), bump=0.4, bump_scale=1.0 / (0.08 * S)))
         self.i_path = land.mat(material('kfPath', '#b9ae95', 0.95, vary='#ab9f87', vary_scale=1.0 / (3.0 * S), bump=0.3, bump_scale=1.0 / (0.1 * S)))
-        self.i_litter = land.mat(material('kfLitter', '#5a5a35', 0.95, vary='#64633b', vary_scale=1.0 / (3.0 * S), bump=0.3, bump_scale=1.0 / (0.2 * S)))
+        self.i_litter = land.mat(material('kfLitter', '#46592f', 0.95, vary='#4f6234', vary_scale=1.0 / (3.0 * S), bump=0.3, bump_scale=1.0 / (0.2 * S)))
 
     def shape(self, x, y, z):
         return z
@@ -230,8 +231,8 @@ def on_mound(x, y):
     return max(inside(a, b), platform(a, b)) - 3.0
 
 
-wood(land, lambda x, y: 0.6 if on_mound(x, y) > 0.0 else -1.0, kind='mixed', size=0.03, density=1.8, cap=1400, seed=4870,
-     colours=('#3a6630', '#467536', '#55823e'), edge=0.05, gaps=0.04, trunks=False)
+wood(land, lambda x, y: 0.6 if on_mound(x, y) > 0.0 else -1.0, kind='broadleaf', size=0.034, density=1.9, cap=1900, seed=4870,
+     colours=('#3a6430', '#457237', '#52803e'), edge=0.05, gaps=0.04, trunks=False)
 
 
 def bank(x, y):
@@ -240,7 +241,7 @@ def bank(x, y):
     return 0.4 if -MOAT - 4.0 > d > PROM + 6.0 else -1.0
 
 
-wood(land, bank, kind='broadleaf', size=0.026, density=1.3, cap=700, seed=4871, colours=('#4c7b38', '#588841', '#456f33'), edge=0.3, gaps=0.25,
+wood(land, bank, kind='broadleaf', size=0.026, density=0.75, cap=380, seed=4871, colours=('#4c7b38', '#588841', '#456f33'), edge=0.3, gaps=0.25,
      trunks=True)
 
 
@@ -249,7 +250,7 @@ def park(x, y):
     return 0.3 if inside(a, b) < PROM - 7.0 else -1.0
 
 
-wood(land, park, kind='broadleaf', size=0.028, density=0.8, cap=260, seed=4872, colours=('#4f7e3a', '#5b8b43', '#47733a'), edge=0.5, gaps=0.45,
+wood(land, park, kind='broadleaf', size=0.028, density=0.4, cap=80, seed=4872, colours=('#4f7e3a', '#5b8b43', '#47733a'), edge=0.5, gaps=0.45,
      trunks=True)
 grass_drifts(land, lambda x, y: 0.3 if park(x, y) > 0.0 and nz(x, y, 6.0, 4.4) > -0.1 else -1.0, size=0.02, density=1.2, cap=700, seed=4873,
              colours=('#6f9a46', '#7ea551', '#5e8a3c'))

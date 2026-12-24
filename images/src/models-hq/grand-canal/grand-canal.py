@@ -68,6 +68,8 @@ land = Land(grass=('#6f8f45', '#7b9a4f'), earth='#6c8c44', cut='#688842')
 CANAL = meander_river(land, [(-2.0 * DX, -2.0 * DY), (2.0 * DX, 2.0 * DY)], width=CW * S, depth=0.03, level=LEVEL, wiggle=0.0, seed=5,
                       bar='pebble', reeds=0, riffles=0, colour='#4d837c')
 land.build()
+for ob in [o for o in bpy.data.objects if o.name.startswith('scRiverStones')]:
+    bpy.data.objects.remove(ob, do_unlink=True)            # a canal between stone quays has no boulders half in the water at its edges
 
 
 def gz(x, y):

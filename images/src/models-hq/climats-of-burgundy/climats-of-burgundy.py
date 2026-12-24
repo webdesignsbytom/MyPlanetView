@@ -191,7 +191,7 @@ def corners(box, z0, z1):
         quoins(cx, cy, nx, 0.0, z0, z1, int(dy * nx), 1)
 
 
-def coursed_hip(role, box, z, rise, over=0.5, courses=12, lip=0.12, ridge='ridge'):
+def coursed_hip(role, box, z, rise, over=0.5, courses=12, lip=0.25, ridge='ridge'):
     """A hipped roof (a pyramid on a square) of flat tiles laid in courses, each course's lower edge
     standing `lip` proud of the one above, so every course casts its own shadow line; tiles along
     the ridge."""
@@ -252,7 +252,7 @@ def block(box, h, role, roof, rise, courses, front_faces=()):
 
 # ------------------------------------------------------------------ the Renaissance logis
 ZL = 10.5
-zr = block(LOGIS, ZL, 'stone', 'roofA', 8.5, 15)
+zr = block(LOGIS, ZL, 'stone', 'roofA', 8.5, 12)
 K.band('trim', rect(*LOGIS), 5.0, 5.35, 0.22)                         # the string course between the floors
 BAYS = [-12.0, -8.0, -4.0, 0.0, 4.0, 8.0, 12.0]
 for x in BAYS:
@@ -272,7 +272,7 @@ for k, x in enumerate((-9.0, -3.0, 3.0, 9.0)):
 
 # the pavilion tower at its corner, under its pyramid roof
 ZT = 12.0
-zt = block(TOWER, ZT, 'stone', 'roofA', 9.0, 14)
+zt = block(TOWER, ZT, 'stone', 'roofA', 9.0, 12)
 K.band('trim', rect(*TOWER), 5.0, 5.35, 0.22)
 TX, TY = (TOWER[0] + TOWER[2]) / 2, (TOWER[1] + TOWER[3]) / 2
 for z in (1.4, 6.3):
@@ -283,7 +283,7 @@ cylinder('towerFinial', M['cvLead'], 0.14 * S, 2.4 * S, PL.p(TX, TY, zt - 0.4), 
 lathe('towerFinialBall', M['cvLead'], [(0.0, 0.0), (0.32 * S, 0.2 * S), (0.32 * S, 0.5 * S), (0.0, 0.7 * S)], PL.p(TX, TY, zt + 0.7), segs=12, smooth=True)
 
 # ------------------------------------------------------------------ the old monastic buildings round the court
-zc = block(CELLIER, 6.0, 'old', 'roofB', 7.5, 12)
+zc = block(CELLIER, 6.0, 'old', 'roofB', 7.5, 11)
 for x in (16.5, 20.5, 24.5, 28.5, 32.0):                               # the cellier's buttresses and lancets
     K.buttress(x, CELLIER[1], 0.0, -1.0, 0.9, 1.1, 5.2, steps=2, role='old')
 for x in (18.5, 22.5, 30.5):
@@ -292,10 +292,10 @@ K.opening('door', 26.5, CELLIER[1], 0.0, 2.6, 3.4, 0.0, -1.0, 'round', 0.3)
 K.relief('trim', 26.5, CELLIER[1], 0.0, -1.0, -0.2, 0.34, [(u, v) for u, v in Kit.arch_band(3.3, 3.8, 2.6, 3.4, 'round')])
 for y in (1.5, 5.0):
     lancet(CELLIER[2], y, 2.0, 0.55, 2.4, 1.0, 0.0)
-block(CUVERIE, 6.5, 'old', 'roofB', 10.0, 15)
+block(CUVERIE, 6.5, 'old', 'roofB', 10.0, 12)
 for y in (13.0, 18.0, 23.0):
     lancet(CUVERIE[2], y, 2.2, 0.6, 2.4, 1.0, 0.0)
-block(WEST, 8.0, 'old', 'roofB', 7.0, 12)
+block(WEST, 8.0, 'old', 'roofB', 7.0, 11)
 for y in (10.0, 15.0, 20.0, 24.0):
     croisee(WEST[0], y, 1.6, 1.2, 2.2, -1.0, 0.0)
     croisee(WEST[0], y, 5.0, 1.2, 1.8, -1.0, 0.0, sill=False)
@@ -344,17 +344,22 @@ for k in range(int(2 * RIN / ROW) + 1):
               and y < 34.0 + 3.0 * nz(x * 0.1, 0.0, 5.0))
         if ok:
             run.append(y)
-        if run and (not ok or y + 0.7 >= OY + RIN):
+        if run and (not ok or y + 1.15 >= OY + RIN):
             if len(run) > 3:
                 tone = (sum(1 for tx in TRACKS_X if x > tx) + (1 if run[0] < TRACK_Y else 0)) % 3
-                for j, yy in enumerate(run):
+                for yy in run:                                         # each vine its own rounded plant on its stock, a gap to the next
                     z = ground(x, yy)
-                    K.blob(f'vine{tone}', x + 0.08 * nz(x, yy, 1.0), yy, z + 0.92 + 0.08 * nz(x * 0.7, yy * 0.7, 3.0), 0.5, 0.85)
-                for yy in run[::8] + [run[-1]]:
+                    jx, jy = 0.06 * nz(x, yy, 1.0), 0.08 * nz(yy, x, 2.0)
+                    K.box('post', x + jx - 0.04, yy + jy - 0.04, x + jx + 0.04, yy + jy + 0.04, z - 0.1, z + 0.62)
+                    lift = 0.07 * nz(x * 0.7, yy * 0.7, 3.0)
+                    K.blob(f'vine{tone}', x + jx, yy + jy, z + 0.98 + lift, 0.4, 0.92)
+                    K.blob(f'vine{tone}', x + jx + 0.1 * nz(yy, 0.5, 4.0), yy + jy - 0.24, z + 0.78 + lift, 0.28, 0.9)
+                    K.blob(f'vine{(tone + 1) % 3}', x + jx - 0.08, yy + jy + 0.2, z + 1.22 + lift, 0.24, 0.9)
+                for yy in run[::4] + [run[-1]]:
                     z = ground(x, yy)
-                    K.box('post', x - 0.06, yy - 0.06, x + 0.06, yy + 0.06, z - 0.2, z + 1.5)
+                    K.box('post', x - 0.05, yy - 0.665, x + 0.05, yy - 0.565, z - 0.2, z + 1.55)    # a post in the gap
             run = []
-        y += 0.7
+        y += 1.15
 
 
 # ------------------------------------------------------------------ trees in groups: by the château, at the vineyard's back
@@ -380,7 +385,7 @@ grass_drifts(land, in_tile(lambda x, y: 0.35 if encl_d(x, y) < -1.0 and not near
 
 # ------------------------------------------------------------------ people: in the forecourt, at the gate, on the drive, at work in the vines
 SPOTS = [(-8.5, -7.5), (-5.0, -6.5), (3.5, -7.0), (8.0, -8.0), (12.5, -6.0), (0.8, -11.0), (-1.2, -16.0), (1.0, -22.0), (-0.8, -29.0),
-         (-13.8, -19.0), (10.2, -27.5), (26.2, -16.0), (-29.8, -12.0), (39.2, 4.0), (18.2, -31.0)]
+         (-13.4, -19.0), (10.6, -27.5), (26.6, -16.0), (-29.4, -12.0), (39.2, 4.0), (18.6, -31.0)]
 SPOTS = [(x, y, ground(x, y)) for x, y in SPOTS]
 K.people(SPOTS, PL.people_scale(1.5), seed=1551)
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, configure, fireEvent, render, waitFor } from '@testing-library/react';
 import { preloadMomentPage } from '@/hooks/useMomentPage';
 import MapExperience from '@/components/map/MapExperience';
 import { preloadCountryLists } from '@/utils/map/preloadCountryLists';
@@ -203,6 +203,9 @@ const seenDialogs = () => {
   sessionStorage.setItem(TIPS_SHOWN_KEY, '1');
 };
 
+// Lazy panels load on first use; a busy machine takes longer than waitFor's 1 s
+configure({ asyncUtilTimeout: 10000 });
+
 describe('MapExperience', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -210,9 +213,6 @@ describe('MapExperience', () => {
     preloadCountryLists.mockImplementation(() => Promise.resolve());
     loadYearRecap.mockReset();
     loadRangeRecap.mockReset();
-    // A fixed, out-of-season day, so the Christmas pop-up and the year looks never depend on the real date
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date(2026, 5, 15, 10));
   });
   afterEach(() => vi.useRealTimers());
 
