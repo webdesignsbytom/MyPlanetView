@@ -8,6 +8,7 @@ import ScrapbookPage from '@/pages/scrapbook/ScrapbookPage';
 import { getPassport, getPhotoPage } from '@/api/travelApi';
 import useDefaultMap from '@/hooks/useDefaultMap';
 import useLandmarks from '@/hooks/useLandmarks';
+import { myMaps } from '@/utils/map/mapListCache';
 import { clearPanelCache } from '@/utils/data/panelCache';
 import { MAP_SCRAPBOOK_PAGE_URL, SCRAPBOOK_PAGE_URL } from '@/utils/constants/routes';
 import { headings, onlyMain, renderPage, signedIn } from '../renderPage';
@@ -17,6 +18,8 @@ vi.mock('@/api/travelApi', () => ({ getPassport: vi.fn(), getPhotoPage: vi.fn() 
 vi.mock('@/hooks/useDefaultMap', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/useModelFacts', () => ({ default: () => null }));
 vi.mock('@/hooks/useLandmarks', () => ({ default: vi.fn() }));
+// The maps you can open, for "Switch scrapbook"
+vi.mock('@/utils/map/mapListCache', () => ({ myMaps: { load: vi.fn() } }));
 vi.mock('@/components/map/celebration/LandmarkPhotoPrint', () => ({ default: () => <div data-commons-print='' /> }));
 
 
@@ -36,7 +39,13 @@ const PASSPORT = {
     { countryCode: 'DE', stamps: [stamp('lm-aachen', 'Aachen Cathedral', '2021-05-02')] },
   ],
 };
-const entries = () => [...document.querySelectorAll('[data-sight-entry]')].map((e) => e.getAttribute('data-sight-entry'));
+// The maps you can open: two of yours and one shared with you
+const MAPS = [
+  { id: 'map-1', name: 'Charlie & Alex’s travels', role: 'OWNER', isDefault: true },
+  { id: 'map-2', name: 'Charlie’s world', role: 'OWNER' },
+  { id: 'map-3', name: 'Sam’s trips', role: 'VIEWER', ownerName: 'Sam' },
+];
+const entries = () =>[...document.querySelectorAll('[data-sight-entry]')].map((e) => e.getAttribute('data-sight-entry'));
 const tiles = () => [...document.querySelectorAll('[data-sight-tile]')].map((t) => t.getAttribute('data-sight-tile'));
 
 const openMap = () => renderPage(<ScrapbookPage />, { path: MAP_SCRAPBOOK_PAGE_URL, at: '/maps/map-1/scrapbook', auth: signedIn() });
@@ -50,6 +59,7 @@ beforeEach(() => {
   useLandmarks.mockReturnValue({ landmarks: LANDMARKS, loading: false, error: null });
   getPassport.mockResolvedValue({ passport: PASSPORT });
   getPhotoPage.mockResolvedValue({ photos: [], nextCursor: null });
+  myMaps.load.mockReturnValue(new Promise(() => {}));
 });
 afterEach(uninstall);
 
@@ -132,6 +142,16 @@ describe('ScrapbookPage', () => {
     expect(document.querySelector('[data-scrapbook-count]').textContent).toBe('3 seen');
   });
 
+  // On a map's own address, "Switch scrapbook" goes to the other map's own address
+  it('switches to another map’s scrapbook at its own address', async () => {
+    myMaps.load.mockResolvedValue(MAPS);
+    openMap();
+    await waitFor(() => expect(screen.getByLabelText('Switch scrapbook').value).toBe('map-1'));
+    fireEvent.change(screen.getByLabelText('Switch scrapbook'), { target: { value: 'map-2' } });
+    await waitFor(() => expect(document.querySelector('[data-here]').getAttribute('data-here')).toBe('/maps/map-2/scrapbook'));
+    await waitFor(() => expect(getPassport).toHaveBeenLastCalledWith({ mapId: 'map-2' }));
+  });
+
   // 16 Dec 2026, the user's wish: one map site wide
   it('remembers the map whose sights are open as the last map', async () => {
     localStorage.clear();
@@ -146,6 +166,38 @@ describe('ScrapbookPage', () => {
       await waitFor(() => expect(entries()).toHaveLength(3));
       expect(getPassport).toHaveBeenCalledWith({ mapId: 'map-1' });
       expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/map');
+    });
+
+    // 24 Dec 2026, the user's wish: another map's scrapbook without going back to the map
+    it('switches to another map’s scrapbook in place, and remembers it as the last map', async () => {
+      localStorage.clear();
+      useDefaultMap.mockReturnValue({ mapId: 'map-1', noMap: false, error: null });
+      myMaps.load.mockResolvedValue(MAPS);
+      getPassport.mockImplementation(({ mapId }) => Promise.resolve({ passport: { ...PASSPORT, map: { id: mapId, name: `Map ${mapId}` } } }));
+      openOwn();
+      await waitFor(() => expect(screen.getByLabelText('Switch scrapbook').value).toBe('map-1'));
+      const picker = screen.getByLabelText('Switch scrapbook');
+      expect(document.querySelector('[data-scrapbook-cover]').contains(picker)).toBe(true);
+      // Yours first, then those shared with you, saying whose
+      const groups = [...picker.querySelectorAll('optgroup')].map((group) => [group.label, [...group.querySelectorAll('option')].map((o) => o.textContent)]);
+      expect(groups).toEqual([
+        ['Your maps', ['Charlie & Alex’s travels', 'Charlie’s world']],
+        ['Shared with you', ['Sam’s trips (Sam’s)']],
+      ]);
+      fireEvent.change(picker, { target: { value: 'map-3' } });
+      await waitFor(() => expect(screen.getByText(/Every landmark seen on Map map-3/)).toBeTruthy());
+      expect(getPassport).toHaveBeenLastCalledWith({ mapId: 'map-3' });
+      expect(document.querySelector('[data-here]').getAttribute('data-here')).toBe('/scrapbook');
+      expect(JSON.parse(localStorage.getItem('mpv:lastMap'))).toEqual({ userId: 'user-1', mapId: 'map-3' });
+    });
+
+    it('shows no picker with only one map', async () => {
+      useDefaultMap.mockReturnValue({ mapId: 'map-1', noMap: false, error: null });
+      myMaps.load.mockResolvedValue([MAPS[0]]);
+      openOwn();
+      await waitFor(() => expect(entries()).toHaveLength(3));
+      await waitFor(() => expect(myMaps.load).toHaveBeenCalledWith('user-1'));
+      expect(screen.queryByLabelText('Switch scrapbook')).toBeNull();
     });
 
     it('with no map at all, offers to set one up', async () => {
