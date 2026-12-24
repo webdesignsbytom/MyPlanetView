@@ -100,7 +100,7 @@ def in_terrace(x, y, u, v):
 # ------------------------------------------------------------------ materials
 def brick(name, c1, c2, mortar, bw, rh, rough=0.85):
     """Brick courses on every wall whichever way the plan turns it (the coordinate runs along u and v alike)."""
-    mat = material(name, c1, rough, vary=c2, vary_scale=1.0 / (2.0 * S))
+    mat = material(name, c1, rough)
     n, l = mat.node_tree.nodes, mat.node_tree.links
     tc = [x for x in n if x.bl_idname == 'ShaderNodeTexCoord'][0]
     sep = n.new('ShaderNodeSeparateXYZ')
@@ -127,20 +127,7 @@ def brick(name, c1, c2, mortar, bw, rh, rough=0.85):
     br.inputs['Mortar'].default_value = lin(mortar)
     l.new(comb.outputs['Vector'], br.inputs['Vector'])
     bsdf = n['Principled BSDF']
-    mul = n.new('ShaderNodeMix')
-    mul.data_type = 'RGBA'
-    mul.blend_type = 'MULTIPLY'
-    mul.inputs['Factor'].default_value = 1.0
-    src = bsdf.inputs['Base Color'].links[0].from_socket
-    l.new(src, mul.inputs['A'])
-    l.new(br.outputs['Color'], mul.inputs['B'])
-    mul2 = n.new('ShaderNodeMix')
-    mul2.data_type = 'RGBA'
-    mul2.blend_type = 'MIX'
-    l.new(br.outputs['Fac'], mul2.inputs['Factor'])
-    l.new(br.outputs['Color'], mul2.inputs['A'])
-    l.new(mul.outputs['Result'], mul2.inputs['B'])
-    l.new(mul2.outputs['Result'], bsdf.inputs['Base Color'])
+    l.new(br.outputs['Color'], bsdf.inputs['Base Color'])
     bump = n.new('ShaderNodeBump')
     bump.inputs['Strength'].default_value = 0.3
     bump.inputs['Distance'].default_value = 0.0008
@@ -255,11 +242,16 @@ def door(x, y, z, w, h, nx, ny):
             K.opening('door', x + ax * o, y + ay * o, zz, w / 2 - 0.25, hh, nx, ny, 'rect', 0.14)
 
 
+PLINTHS = []
+
+
 def front_box(role, u0, u1, v0, v1, z0, z1, quoin=True, plinth=True):
-    """A block of the plan with its plinth and its corner quoins."""
+    """A block of the plan with its plinth (each a little taller than the last, so no two tops meet in
+    one plane) and its corner quoins."""
     K.box(role, u0, v0, u1, v1, z0, z1)
     if plinth:
-        K.band('stone', ccw([(u0, v0), (u1, v0), (u1, v1), (u0, v1)]), z0, ZP + 0.7, 0.18)
+        PLINTHS.append(1)
+        K.band('stone', ccw([(u0, v0), (u1, v0), (u1, v1), (u0, v1)]), z0, ZP + 0.62 + 0.023 * len(PLINTHS), 0.18)
     if quoin:
         for x, y, sx, sy in ((u0, v0, -1, -1), (u1, v0, 1, -1), (u0, v1, -1, 1), (u1, v1, 1, 1)):
             quoins(x, y, sx, sy, ZP + 0.7, z1 - 0.1)
@@ -324,7 +316,7 @@ for (t0, t1), k in ((T1, 0), (T2, 1)):
     front_box('brick', t0, t1, TV, FV0 + 2.5, Z0, TUR_TOP, quoin=True)
     K.cornice('stone', ccw([(t0, TV), (t1, TV), (t1, FV0 + 2.5), (t0, FV0 + 2.5)]), TUR_TOP + 0.5, out=0.5, h=0.7)
     K.box('stone', t0 + 0.15, TV + 0.15, t1 - 0.15, FV0 + 2.35, TUR_TOP, TUR_TOP + 0.5)
-    K.string_course('stone', ccw([(t0, TV), (t1, TV), (t1, FV0 + 2.5), (t0, FV0 + 2.5)]), ZP + 4.6, out=0.28, h=0.32)
+    K.string_course('stone', ccw([(t0, TV), (t1, TV), (t1, FV0 + 2.5), (t0, FV0 + 2.5)]), ZP + 4.6, out=0.28, h=0.34)
     tc = ((t0 + t1) / 2, (TV + FV0 + 2.5) / 2)
     for zz, hh in ((ZP + 1.4, 2.2), (ZP + 5.6, 2.6), (ZP + 10.4, 2.4)):
         sash(tc[0], TV, zz, 0.95, hh, *NF, cols=2, rows=3)
@@ -338,9 +330,8 @@ for (t0, t1), k in ((T1, 0), (T2, 1)):
         cylinder('gwMast', M['gwIron'], 0.1 * S, 5.6 * S, PL.p(tc[0], tc[1], TB - 0.3), segs=10)
         for a in range(4):
             ang = math.pi / 4 + a * math.pi / 2
-            bar(f'gwStay{a}', M['gwIron'], PL.p(tc[0] + 0.95 * math.cos(ang), tc[1] + 0.95 * math.sin(ang), TUR_TOP + 1.3),
-                PL.p(tc[0], tc[1], TB + 2.0), 0.08 * S)
-        ball = bpy.data.objects.new('gwTimeBall', None)
+            bar(f'gwStay{a}', M['gwIron'], PL.p(tc[0] + 1.2 * (1 if math.cos(ang) > 0 else -1), tc[1] + 1.7 * (1 if math.sin(ang) > 0 else -1), TUR_TOP + 0.5),
+                PL.p(tc[0], tc[1], TB + 1.6), 0.08 * S)
         bm = bmesh.new()
         bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=0.85 * S)
         bmesh.ops.translate(bm, vec=PL.p(tc[0], tc[1], TB + 2.6), verts=bm.verts)
@@ -367,7 +358,7 @@ for k in range(9):                                                    # the iron
 K.box('iron', -5.8, CW - 0.05, -3.0, CW + 0.05, ZP + 2.2, ZP + 2.3)
 K.box('iron', -5.8, CW - 0.05, -3.0, CW + 0.05, ZP + 0.3, ZP + 0.4)
 CK = (4.0, CW)                                                        # the clock's panel on the wall, the dial standing out
-K.box('brick', CK[0] - 1.3, CW - 0.45, CK[0] + 1.3, CW + 0.25, Z0, ZP + 3.6)
+K.box('brick', CK[0] - 1.3, CW - 0.45, CK[0] + 1.3, CW + 0.3, Z0, ZP + 3.6)
 K.box('stone', CK[0] - 1.42, CW - 0.57, CK[0] + 1.42, CW + 0.35, ZP + 3.6, ZP + 3.85)
 disc('gwClockRim', M['gwStone'], CK[0], CW - 0.45, ZP + 2.3, 1.0, *NF, -0.05, 0.12)
 disc('gwClockDial', M['gwDial'], CK[0], CW - 0.45, ZP + 2.3, 0.86, *NF, -0.05, 0.18)
@@ -379,8 +370,8 @@ for k in range(24):                                                   # its hour
                                                           (0.7 * math.cos(a) - 0.04, ZP + 2.3 + 0.7 * math.sin(a) + 0.04)])
 K.relief('gilt', CK[0], CW - 0.45, *NF, 0.15, 0.28, [(-0.04, ZP + 2.25), (0.04, ZP + 2.25), (0.04, ZP + 2.9), (-0.04, ZP + 2.9)])
 K.relief('gilt', CK[0], CW - 0.45, *NF, 0.15, 0.3, [(-0.03, ZP + 2.27), (0.45, ZP + 2.0), (0.48, ZP + 2.05), (0.03, ZP + 2.33)])
-for k in range(4):                                                    # the standard measures below it, brass rods on stone
-    K.box('stone', CK[0] - 1.2, CW - 0.55, CK[0] + 1.2, CW - 0.45, ZP + 0.5, ZP + 1.0)
+K.box('stone', CK[0] - 1.2, CW - 0.55, CK[0] + 1.2, CW - 0.45, ZP + 0.5, ZP + 1.0)   # the standard measures below it, brass rods on stone
+for k in range(4):
     K.box('brass', CK[0] - 1.0, CW - 0.6, CK[0] + 1.0, CW - 0.55, ZP + 0.62 + k * 0.1, ZP + 0.66 + k * 0.1)
 K.box('brass', -0.13, CW - 0.2, 0.13, 12.0, ZP - 0.05, ZP + 0.035)   # the prime meridian across the courtyard
 K.box('brass', -0.13, brow(0.0) + 0.5, 0.13, CW - 0.6, ZP - 0.05, ZP + 0.035)   # and on over the terrace
@@ -390,7 +381,7 @@ MB = (-30.0, -10.0, -8.0, 3.0)
 front_box('brick', MB[0], MB[1], MB[2], MB[3], Z0, ZP + 8.6)
 K.cornice('stone', ccw([(MB[0], MB[2]), (MB[1], MB[2]), (MB[1], MB[3]), (MB[0], MB[3])]), ZP + 9.1, out=0.55, h=0.75)
 K.string_course('stone', ccw([(MB[0], MB[2]), (MB[1], MB[2]), (MB[1], MB[3]), (MB[0], MB[3])]), ZP + 4.3, out=0.26, h=0.3)
-K.hip('slate', MB[0], MB[2], MB[1], MB[3], ZP + 9.1, 2.6, over=0.5)
+K.hip('slate', MB[0], MB[2], MB[1], MB[3], ZP + 9.13, 2.6, over=0.5)
 for k in range(7):
     uu = MB[0] + 1.6 + k * (MB[1] - MB[0] - 3.2) / 6
     sash(uu, MB[2], ZP + 1.3, 1.0, 2.2, *NF)
@@ -422,7 +413,7 @@ tile_lathe('gwDrum', M['gwBrick'], [(DR, 0.0), (DR, 2.2)], GC[0], GC[1], DZ, seg
 tile_lathe('gwDrumBand', M['gwStone'], [(DR + 0.25, 0.0), (DR + 0.25, 0.4)], GC[0], GC[1], DZ + 1.9, segs=48)
 for k in range(8):
     a = 2 * math.pi * (k + 0.5) / 8
-    sash(GC[0] + DR * 0.985 * math.cos(a), GC[1] + DR * 0.985 * math.sin(a), DZ + 0.4, 0.7, 1.2, math.cos(a), math.sin(a), key=False, t=0.2)
+    sash(GC[0] + (DR + 0.03) * math.cos(a), GC[1] + (DR + 0.03) * math.sin(a), DZ + 0.4, 0.7, 1.2, math.cos(a), math.sin(a), key=False, t=0.2)
 ONION = [(4.45, 0.0), (4.85, 0.8), (5.15, 1.9), (5.1, 3.0), (4.6, 4.1), (3.7, 5.1), (2.6, 6.0), (1.5, 6.8), (0.7, 7.5), (0.32, 8.2), (0.15, 8.8)]
 tile_lathe('gwOnion', M['gwOnion'], ONION + [(0.0, 8.85)], GC[0], GC[1], DZ + 2.4, segs=64)
 for k in range(16):                                                   # the ribs standing proud over the dome
@@ -450,7 +441,7 @@ SB = (-9.0, 1.5, 13.5, 24.0)
 front_box('brickS', SB[0], SB[1], SB[2], SB[3], Z0, ZP + 9.0)
 K.cornice('stone', ccw([(SB[0], SB[2]), (SB[1], SB[2]), (SB[1], SB[3]), (SB[0], SB[3])]), ZP + 9.5, out=0.55, h=0.75)
 K.string_course('stone', ccw([(SB[0], SB[2]), (SB[1], SB[2]), (SB[1], SB[3]), (SB[0], SB[3])]), ZP + 4.6, out=0.26, h=0.3)
-K.hip('slate', SB[0], SB[2], SB[1], SB[3], ZP + 9.5, 2.4, over=0.5)
+K.hip('slate', SB[0], SB[2], SB[1], SB[3], ZP + 9.53, 2.4, over=0.5)
 for k in range(4):
     uu = SB[0] + 1.6 + k * (SB[1] - SB[0] - 3.2) / 3
     sash(uu, SB[2], ZP + 1.4, 1.0, 2.3, *NF)
@@ -513,7 +504,7 @@ K.people(SPOTS, PL.people_scale(1.5), seed=1884)
 
 roles = {'brick': M['gwBrick'], 'brickS': M['gwBrickS'], 'stone': M['gwStone'], 'lead': M['gwLead'], 'slate': M['gwSlate'], 'iron': M['gwIron'],
          'glass': M['gwGlass'], 'sash': M['gwSash'], 'door': M['gwDoor'], 'gilt': M['gwGilt'], 'brass': M['gwBrass'], 'bronze': M['gwBronze'],
-         'bench': M['gwBench']}
+         'bench': M['gwBench'], 'lampGlass': material('gwLampGlass', '#f3e6c0', 0.3)}
 K.build(roles)
 
 # ------------------------------------------------------------------ the park: old chestnuts in groups on the escarpment, woods round the hilltop, grass in drifts

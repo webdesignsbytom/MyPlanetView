@@ -28,7 +28,7 @@ def nz(x, y, f, seed):
     return mnoise.noise(Vector((x * f, y * f, seed)))
 
 
-M['adRiver'] = material('adRiver', '#3f6a68', 0.14, vary='#46736f', vary_scale=6, bump=0.04, bump_scale=80, coat=0.2)
+M['adRiver'] = material('adRiver', '#2f5754', 0.25, vary='#365f5b', vary_scale=6, bump=0.04, bump_scale=80, coat=0.15)
 M['adSoil'] = material('adSoil', '#a07b52', 0.95, vary='#946f49', vary_scale=40, bump=0.4, bump_scale=400)
 M['adWall'] = cavity(material('adWall', '#7a7064', 0.9, vary='#6a6157', vary_scale=60, bump=0.8, bump_scale=600), 0.01, 0.5)
 M['adScrub'] = material('adScrub', '#8e8a56', 0.95, vary='#7f7c4c', vary_scale=12, bump=0.4, bump_scale=350)
@@ -48,7 +48,7 @@ M['adCask'] = material('adCask', '#7b5434', 0.7, vary='#6a472b', vary_scale=40)
 M['adCruise'] = material('adCruise', '#f2f2ee', 0.45)
 M['adCruiseGlass'] = material('adCruiseGlass', '#2c3a48', 0.2, coat=0.4)
 M['adCanopy'] = material('adCanopy', '#2f5f8f', 0.7)
-PLS = 0.012               # the quinta's plan, tile units to the metre
+PLS = 0.018               # the quinta's plan, tile units to the metre
 QS = 1.0 / PLS
 M['adWhite'] = material('adWhite', '#f3f1ea', 0.8, vary='#e8e5dc', vary_scale=1.0 / (3.0 * PLS), bump=0.08, bump_scale=1.0 / (0.4 * PLS))
 M['adGranite'] = material('adGranite', '#8f8b84', 0.8, vary='#83807a', vary_scale=1.0 / (1.0 * PLS), bump=0.2, bump_scale=1.0 / (0.2 * PLS))
@@ -62,14 +62,14 @@ M['adFruit'] = material('adFruit', '#e8892a', 0.6)
 
 # ------------------------------------------------------------------ the plan (x across, y away from the camera, before the turn)
 BANK, FBANK = 0.022, 0.018     # the road along each bank, above the river
-TERRACE = 0.034                # a terrace's rise
+TERRACE = 0.04                 # a terrace's rise
 Q = (0.3, 0.14)                # the quinta's terrace
 QA = math.radians(22)          # turned so its front and its left side show
-QW, QD = 0.4, 0.27             # its size
+QW, QD = 0.56, 0.4             # its size
 
 
 def river_c(x):
-    return -0.6 + 0.16 * math.sin(1.25 * x + 0.5) - 0.05 * x
+    return -0.55 + 0.22 * math.sin(1.3 * x + 0.3) - 0.04 * x
 
 
 def river_w(x):
@@ -106,7 +106,8 @@ def hill(x, y):
     if db >= 0.0:
         if db < 0.09:
             return BANK * sst(0.0, 0.008, db), BANK, 0.0
-        rise = 0.4 * (1.0 - math.exp(-(db - 0.09) / 0.42)) * (1.0 + 0.12 * math.sin(3.1 * x + 0.7)) + 0.012 * nz(x, y, 3.0, 2.0) * sst(0.1, 0.3, db)
+        rise = (0.4 * (1.0 - math.exp(-(db - 0.09) / 0.42)) * (1.0 + 0.12 * math.sin(3.1 * x + 0.7))
+                + 0.07 * math.sin(4.4 * x + 1.3 + 2.5 * db) * sst(0.12, 0.5, db) + 0.012 * nz(x, y, 3.0, 2.0) * sst(0.1, 0.3, db))
         h = BANK + rise
         crest = sst(0.3, 0.34, rise + 0.03 * nz(x, y, 2.5, 3.0))
         ravine = 1.0 - sst(0.05, 0.09, abs(x + 0.55 + 0.25 * (db - 0.1) + 0.03 * nz(x, y, 4.0, 4.0)))
@@ -125,7 +126,7 @@ def terraced(h, base):
     u = (h - base) / TERRACE
     n = math.floor(u)
     f = u - n
-    return base + TERRACE * (n + 0.12 * f + 0.88 * sst(0.7, 1.0, f)), f
+    return base + TERRACE * (n + 0.1 * f + 0.9 * sst(0.8, 1.0, f)), f
 
 
 def H(x, y):
@@ -167,7 +168,7 @@ def ground_at(z, nzv, x, y):
         return WALL
     if w > 0.5:
         _h, f = terraced(h0, base)
-        return WALL if f > 0.68 else SOIL
+        return WALL if f > 0.8 else SOIL
     if nzv < 0.5:
         return WALL
     return SCRUB if h0 - base > 0.25 else GRASS
@@ -212,7 +213,7 @@ for _ in range(60000):
     if w < 0.95 or nz(x, y, 3.0, 9.0) < 0.15:
         continue
     _h, f = terraced(h0, base)
-    if not 0.55 < f < 0.64:
+    if not 0.66 < f < 0.76:
         continue
     r = rng.uniform(0.011, 0.016)
     if not land.clear(x, y, r * 1.2):
@@ -241,7 +242,7 @@ while gx < 1.42:
         if w < 0.95:
             continue
         _h, f = terraced(h0, base)
-        if not (0.14 < f < 0.22 or 0.4 < f < 0.48):
+        if not (0.17 < f < 0.25 or 0.48 < f < 0.56):
             continue
         cx, cy = int(x // SP_), int(y // SP_)
         if any(math.hypot(x - ox, y - oy) < SP_ for i in (-1, 0, 1) for j in (-1, 0, 1) for ox, oy in grid.get((cx + i, cy + j), ())):
@@ -251,7 +252,7 @@ while gx < 1.42:
         grid.setdefault((cx, cy), []).append((x, y))
         tone = nz(x, y, 2.0, 11.0) + rng.uniform(-0.06, 0.06)
         k = 0 if tone < -0.12 else (2 if tone > 0.15 else 1)
-        rows[k].append(((x, y, G + land.z(x, y) + 0.0052), 0.0058, rng.uniform(0.8, 0.95)))
+        rows[k].append(((x, y, G + land.z(x, y) + 0.006), 0.0066, rng.uniform(0.95, 1.1)))
     gx += 0.0045
 print('VINES', sum(len(r) for r in rows))
 for k, blobs in enumerate(rows):
@@ -364,13 +365,13 @@ for xx in (-13.0, 2.0, 5.0):
 FRONT = -QD / 2 * QS
 K.box('white', -QW / 2 * QS + 0.6, FRONT + 0.3, QW / 2 * QS - 0.6, FRONT + 0.75, -0.2, 0.9)         # the terrace's parapet
 K.box('granite', -QW / 2 * QS + 0.5, FRONT + 0.2, QW / 2 * QS - 0.5, FRONT + 0.85, 0.9, 1.05)
-K.palm(-13.5, -5.5, 9.0)
+K.palm(-13.0, -6.5, 9.0)
 K.orange_tree(-3.0, -8.0, 4.5, 1.8, name='adOrange1')
 K.orange_tree(3.0, -8.2, 4.2, 1.7, name='adOrange2')
 K.people([(-1.0, -7.0), (6.0, -6.5), (12.0, -6.0)], PL.people_scale(1.5), seed=7)
 K.build({'white': M['adWhite'], 'granite': M['adGranite'], 'roof': M['adRoof'], 'shutter': M['adShutter'], 'glass': M['adGlass'],
          'door': M['adDoor'], 'dark': M['adDark'], 'brick': M['adWhite'], 'trim': M['adGranite'], 'palm': M['leaf'], 'fruit': M['adFruit']})
-for k, (cx, cy, h) in enumerate(((15.6, 7.5, 12.0), (16.2, 5.0, 10.5), (-16.0, 2.0, 11.0), (-16.2, -2.0, 9.5))):
+for k, (cx, cy, h) in enumerate(((14.4, 8.0, 12.0), (14.6, 5.6, 10.5), (-14.6, 2.0, 11.0), (-14.8, -1.5, 9.5))):
     cypress(f'adCypress{k}', *PL.xy(cx, cy), h=h * PLS, r=1.2 * PLS)
 QM = Matrix.Translation((Q[0], Q[1], QZ)) @ Matrix.Rotation(QA, 4, 'Z')
 for ob in bpy.data.objects:

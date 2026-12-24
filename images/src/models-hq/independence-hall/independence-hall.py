@@ -116,11 +116,11 @@ def flemish(n=512, courses=20):
     fv = V * courses - c
     h = (np.sin((k * 2 + header) * 12.9898 + c * 78.233) * 43758.5453) % 1.0
     img = np.empty((n, n, 3))
-    img[:] = rgb('#a64e39')
+    img[:] = rgb('#9a3f2e')
     img *= (0.88 + 0.2 * h)[..., None]
-    img[header] = rgb('#6f3a31') * (0.85 + 0.3 * h[header])[..., None]
-    joint = (fu < 0.07) | (fu > 0.93) | (fv < 0.12) | (fv > 0.88)
-    img[joint] = rgb('#d3c4ab')
+    img[header] = rgb('#5e2f28') * (0.85 + 0.3 * h[header])[..., None]
+    joint = (fu < 0.045) | (fu > 0.955) | (fv < 0.08) | (fv > 0.92)
+    img[joint] = rgb('#bcad96')
     height = np.where(joint, 0.0, 0.85 + 0.15 * h)
     return img, np.repeat(height[..., None], 3, axis=2)
 
@@ -527,14 +527,14 @@ def on_walk(x, y, m=0.0):
 
 def bench(x, y, a):
     """A park bench: its slatted seat and back on iron ends."""
-    c, s_ = math.cos(a), math.sin(a)
-    for u in (-1.0, 1.0):
-        K.turned_box('iron', x + c * u, y + s_ * u, 0.12, 0.7, 0.0, 0.62, a)
+    c, s_ = math.cos(a), math.sin(a)                       # drawn half as big again, as the people are
+    for u in (-1.5, 1.5):
+        K.turned_box('iron', x + c * u, y + s_ * u, 0.18, 1.0, 0.0, 0.9, a)
     for k in range(3):
-        d = -0.25 + k * 0.22
-        K.turned_box('wood', x - s_ * d, y + c * d, 2.6, 0.16, 0.6, 0.68, a)
+        d = -0.36 + k * 0.32
+        K.turned_box('wood', x - s_ * d, y + c * d, 3.8, 0.24, 0.86, 0.98, a)
     for k in range(2):
-        K.turned_box('wood', x - s_ * 0.36, y + c * 0.36, 2.6, 0.08, 0.85 + k * 0.28, 1.0 + k * 0.28, a)
+        K.turned_box('wood', x - s_ * 0.52, y + c * 0.52, 3.8, 0.12, 1.25 + k * 0.4, 1.45 + k * 0.4, a)
 
 
 for x, y, a in ((-4.2, -16.0, math.pi / 2), (4.2, -18.0, -math.pi / 2), (-4.2, -31.0, math.pi / 2), (4.2, -33.0, -math.pi / 2),
