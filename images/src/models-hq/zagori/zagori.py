@@ -19,7 +19,7 @@ from mathutils import noise as mnoise
 import time
 T0 = time.time()
 setup(base=False)
-S = 0.034
+S = 0.04
 PK = Plan(S)
 TH = math.radians(-18.0)                      # the bridge's line, its downstream face turned to the camera
 CT, ST = math.cos(TH), math.sin(TH)
@@ -30,7 +30,7 @@ RING = 0.9                                    # the voussoirs' depth
 HALF_W = 1.5                                  # half the bridge's width
 ARCHES = [(-17.2, 6.75, 9.75), (0.0, 7.25, 10.25), (17.2, 6.75, 9.75)]   # middle, half span, deck height over its crown
 PIERS = [(-10.45, -7.25), (7.25, 10.45)]
-END = 31.0                                    # the bridge's body runs into the banks to here
+END = 27.5                                    # the bridge's body runs into the banks to here
 
 
 def to_tile(u, v):
@@ -56,8 +56,8 @@ def deck(u):
 def bank(u, v):
     """Metres above the base's top: the pebble bed, the rocky banks where the abutments sit, the slopes above."""
     d = abs(u) + 3.5 * N(v * 0.05, u * 0.01, 1.0) * sst(6.0, 20.0, abs(v))
-    w = 5.5 + 9.0 * sst(8.0, 25.0, abs(v))                # steep and rocky where the abutments sit, softer slopes away from them
-    z = 0.6 + 6.0 * sst(23.5, 23.5 + w, d) + 3.5 * sst(29.0, 40.0, d) + 0.25 * N(u * 0.15, v * 0.15, 2.0) * sst(20.0, 30.0, d)
+    w = 4.0 + 9.0 * sst(8.0, 22.0, abs(v))                # steep and rocky where the abutments sit, softer slopes away from them
+    z = 0.6 + 6.0 * sst(23.5, 23.5 + w, d) + 2.5 * sst(27.0, 36.0, d) + 0.25 * N(u * 0.15, v * 0.15, 2.0) * sst(20.0, 30.0, d)
     return z
 
 
@@ -66,7 +66,7 @@ def base(x, y):
     return S * bank(u, v) * (1.0 - sst(1.2, 1.45, math.hypot(x, y)))
 
 
-PATHS = [[(-END + 1.0, 0.0), (-36.0, 1.5), (-41.0, 6.0)], [(END - 1.0, 0.0), (36.0, -1.0), (42.0, -6.5)]]
+PATHS = [[(-END + 1.0, 0.0), (-31.0, 1.5), (-36.0, 5.0)], [(END - 1.0, 0.0), (31.0, -1.0), (36.0, -5.5)]]
 
 
 def seg_d(u, v, a, b):
@@ -205,7 +205,7 @@ print('STAGE bridge', round(time.time() - T0, 1))
 # ------------------------------------------------------------------ a stone house with its slate roof on the left bank, behind
 def house():
     K = Kit(PK)
-    u0, u1, v0, v1 = -33.5, -27.5, 10.0, 15.0
+    u0, u1, v0, v1 = -26.0, -20.5, 14.0, 18.5
     z0 = min(zg(u, v) for u in (u0, u1) for v in (v0, v1)) - 0.8
     eave = max(zg(u, v) for u in (u0, u1) for v in (v0, v1)) + 5.2
     K.box('rubble', u0, v0, u1, v1, z0, eave)
@@ -238,7 +238,7 @@ def boulder(bm, u, v, s):
     bmesh.ops.delete(bm, geom=list(spare), context='VERTS')
 
 
-for gu, gv, n in ((-16.0, 12.0, 5), (14.0, -11.0, 4), (19.0, 15.0, 4), (-19.0, -13.0, 5), (-5.0, 22.0, 3)):
+for gu, gv, n in ((-13.5, 10.0, 5), (12.0, -9.5, 4), (16.0, 12.5, 4), (-16.0, -11.0, 5), (-4.0, 19.0, 3)):
     for k in range(n):
         u, v = gu + rng.uniform(-3.0, 3.0), gv + rng.uniform(-2.5, 2.5)
         x, y = to_tile(u, v)
@@ -260,16 +260,16 @@ def groves(groups):
 PLANE = ('#6e9a45', '#7ea84f', '#5f8a3d')
 OAK = ('#46682f', '#557637', '#3c5c2a')
 PINE = ('#2f4b30', '#38573a', '#2a4334')
-wood(land, groves([(-25.0, 21.0, 5.0), (27.0, 15.0, 5.0), (-14.0, 24.0, 5.0), (16.0, 22.0, 4.5), (-20.0, -29.0, 4.0), (18.0, -30.0, 4.0)]), kind='broadleaf', size=0.1, density=1.6, cap=90, seed=71, colours=PLANE, gaps=0.05, edge=0.0)
-wood(land, groves([(-36.0, 4.0, 4.0), (-6.0, 32.0, 7.0), (12.0, 31.0, 6.0), (34.0, 6.0, 4.0)]), kind='broadleaf', size=0.08, density=1.8, cap=90, seed=72, colours=OAK, gaps=0.05, edge=0.0)
-wood(land, groves([(-18.0, 30.0, 5.0), (24.0, 26.0, 5.0)]), kind='conifer', size=0.08, density=1.6, cap=40, seed=73, colours=PINE, gaps=0.05, edge=0.0)
-wood(land, groves([(-33.0, -14.0, 3.5), (30.0, -16.0, 3.5)]), kind='broadleaf', size=0.06, density=2.2, cap=40, seed=74, colours=OAK, gaps=0.05, edge=0.0)
+wood(land, groves([(-14.0, 14.0, 4.0), (23.0, 13.0, 4.5), (-10.0, 22.0, 4.0), (14.0, 19.0, 4.0), (-17.0, -25.0, 3.5), (15.0, -26.0, 3.5)]), kind='broadleaf', size=0.1, density=1.6, cap=90, seed=71, colours=PLANE, gaps=0.05, edge=0.0)
+wood(land, groves([(-31.0, 3.0, 3.5), (-5.0, 28.0, 6.0), (10.0, 27.0, 5.0), (29.0, 5.0, 3.5)]), kind='broadleaf', size=0.08, density=1.8, cap=90, seed=72, colours=OAK, gaps=0.05, edge=0.0)
+wood(land, groves([(-16.0, 26.0, 4.5), (21.0, 22.0, 4.5)]), kind='conifer', size=0.08, density=1.6, cap=40, seed=73, colours=PINE, gaps=0.05, edge=0.0)
+wood(land, groves([(-28.0, -12.0, 3.0), (26.0, -14.0, 3.0)]), kind='broadleaf', size=0.06, density=2.2, cap=40, seed=74, colours=OAK, gaps=0.05, edge=0.0)
 grass_drifts(land, None, size=0.016, density=2.0, cap=800, seed=31, colours=('#62833d', '#71904a', '#5a7a38'))
 print('STAGE woods', round(time.time() - T0, 1))
 
 KP = Kit(PK)
 spots = []
-for u, v in ((-1.5, 0.3), (1.0, -0.4), (-17.5, 0.2), (-36.0, 1.5), (35.5, -0.8), (-24.0, -9.0)):
+for u, v in ((-1.5, 0.3), (1.0, -0.4), (-17.5, 0.2), (-31.0, 1.5), (30.5, -0.8), (-20.0, -8.0)):
     x, y = to_tile(u, v)
     z = deck(u) - 0.05 if abs(u) < END - 2.5 else land.z(x, y) / S
     spots.append((x / S, y / S, z))

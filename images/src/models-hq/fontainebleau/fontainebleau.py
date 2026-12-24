@@ -108,7 +108,7 @@ class Court:
     order = 5
 
     def __init__(self, land):
-        self.i = land.mat(cavity(material('fbGravel', '#d0c3a5', 0.92, vary='#c2b496', vary_scale=120.0, bump=0.4, bump_scale=1400.0), 0.01, 0.8))
+        self.i = land.mat(cavity(material('fbGravel', '#c3b192', 0.92, vary='#b2a081', vary_scale=120.0, bump=0.45, bump_scale=1400.0), 0.01, 0.8))
 
     def shape(self, x, y, z):
         return z
@@ -141,6 +141,7 @@ PL.set(YC * SB, -YC * CB, BA, ZC)
 
 MATS = {'brick': cavity(material('fbBrick', '#c2765b', 0.85, vary='#b2674f', vary_scale=90.0, bump=0.2, bump_scale=700.0), 0.02, 0.6),
         'stone': cavity(material('fbStone', '#ebe2cc', 0.8, vary='#e2d8bf', vary_scale=40.0, bump=0.15, bump_scale=500.0), 0.02, 0.55),
+        'step': cavity(material('fbStep', '#d6ccb5', 0.85, vary='#cbc0a8', vary_scale=40.0, bump=0.15, bump_scale=500.0), 0.03, 0.45),
         'quoin': cavity(material('fbQuoin', '#f2ead7', 0.8, vary='#e9e0ca', vary_scale=40.0, bump=0.15, bump_scale=500.0), 0.02, 0.55),
         'slate': cavity(banded(material('fbSlate', '#56606e', 0.55, vary='#4b5563', vary_scale=14.0, bump=0.12, bump_scale=220.0), 'Z', 0.314 / (0.45 * S), strength=0.3), 0.02, 0.55),
         'lead': material('fbLead', '#6d7480', 0.45, metallic=0.4),
@@ -347,7 +348,7 @@ def flight_path(sx):
     return pts
 
 
-bmS = K.bm('stone')
+bmS = K.bm('quoin')
 
 
 def sloped(bm, pa, pb, k0, k1, za0, za1, zb0, zb1, na, nb):
@@ -369,7 +370,7 @@ for sx in (-1.0, 1.0):
     for i in range(n):                                     # the steps, each a tread a little lower than the last
         quad = [(pts[i][0] + nrm[i][0] * k, pts[i][1] + nrm[i][1] * k) for k in (-FW / 2, FW / 2)]
         quad += [(pts[i + 1][0] + nrm[i + 1][0] * k, pts[i + 1][1] + nrm[i + 1][1] * k) for k in (FW / 2, -FW / 2)]
-        K.solid('stone', quad, -0.3, zt[i] - 0.02)
+        K.solid('step', quad, -0.3, zt[i] - 0.02)
     for side in (-1.0, 1.0):                               # the strings and the balustrades on them
         k0, k1 = sorted((side * (FW / 2 - 0.05), side * (FW / 2 + 0.3)))
         for i in range(n):

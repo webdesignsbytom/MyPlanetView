@@ -198,7 +198,6 @@ for side in (1, -1):
             ok = True
             flag = [(cx + (x - cx) * 0.97, cy + (y - cy) * 0.96) for x, y in quad]
             K.solid('quay' if (k // STEP + row) % 3 else 'quay2', ccw(flag), ZW - 1.2 if row == 0 else ZW - 0.6, QT)
-            RES.append((cx, cy, 2.6))
         if ok and not on_bridge(*edge(k, side), 1.0):
             run.append(edge(k, side, 0.05))
         elif len(run) > 1:

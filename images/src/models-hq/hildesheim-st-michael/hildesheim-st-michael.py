@@ -23,7 +23,7 @@ setup(base=False)
 PL = Plan(0.033, origin=(0.0, 0.0))
 S = PL.S
 OX = 3.5                                          # the church's plan shifted east, so its long length sits centred
-HILL = 2.6                                        # the hill's top over the town (metres)
+HILL = 4.0                                        # the hill's top over the town (metres)
 
 
 def X(x):
@@ -41,7 +41,7 @@ def base(x, y):
     the rim (tile units in and out)."""
     e = math.hypot(x / S / 44.0, y / S / 29.0) + 0.05 * scenery._nz(x * 1.1, y * 1.1, 4.4)
     rim = 1.0 - sst(PLINTH_R - 0.17, PLINTH_R - 0.03, math.hypot(x, y))
-    return HILL * S * (1.0 - sst(0.9, 1.25, e)) * rim + 0.002 * scenery._nz(x * 2.0, y * 2.0, 1.3)
+    return HILL * S * (1.0 - sst(0.92, 1.28, e)) * rim + 0.002 * scenery._nz(x * 2.0, y * 2.0, 1.3)
 
 
 def seg_d(px, py, ax, ay, bx, by):
