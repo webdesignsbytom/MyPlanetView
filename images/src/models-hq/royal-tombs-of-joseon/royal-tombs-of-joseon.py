@@ -17,7 +17,8 @@ from mathutils import Vector, noise as mnoise
 
 setup(base=False)
 rng = random.Random(1495)
-R = 62.0
+R = 46.0
+ORIGIN = (0.0, 6.0)                                                   # the plan point (metres) on the tile's middle
 
 AV = math.atan2(0.73, 0.68)
 VX, VY = math.cos(AV), math.sin(AV)                                   # away from the camera
@@ -31,9 +32,11 @@ class RPlan(Plan):
     """The plan laid out in metres across the axis (x) and up it to the tomb (y), turned onto the tile."""
 
     def p(self, x, y, z=0.0):
+        x, y = x - ORIGIN[0], y - ORIGIN[1]
         return Vector(((x * AX + y * BX) * self.S, (x * AY + y * BY) * self.S, G + z * self.S))
 
     def xy(self, x, y):
+        x, y = x - ORIGIN[0], y - ORIGIN[1]
         return ((x * AX + y * BX) * self.S, (x * AY + y * BY) * self.S)
 
     def opening(self, lst, x, y, z, w, h, nx, ny, shape='rect'):
@@ -46,7 +49,7 @@ K = Kit(PL)
 
 
 def loc(x, y):
-    return ((x * AX + y * AY) / S, (x * BX + y * BY) / S)
+    return ((x * AX + y * AY) / S + ORIGIN[0], (x * BX + y * BY) / S + ORIGIN[1])
 
 
 def nz(x, y, f, s):
@@ -58,17 +61,17 @@ def rect(x0, y0, x1, y1):
 
 
 # ------------------------------------------------------------------ the ground: the lawn, the hill rising behind the shrine, the tomb's three terraces, the horseshoe bank
-MC = (0.0, 39.0)                                                      # the mound's centre
+MC = (0.0, 33.0)                                                      # the mound's centre
 T_LOW, T_MID, T_UP = 5.0, 5.6, 6.2                                    # the terraces' levels
-Y_LOW, Y_MID, Y_UP = 22.0, 25.5, 29.0                                 # where each begins
+Y_LOW, Y_MID, Y_UP = 16.0, 19.5, 23.0                                 # where each begins
 
 
 def h_m(x, y):
-    hill = T_UP * sst(8.0, 30.0, y) * (1.0 - sst(20.0, 34.0, abs(x)))
+    hill = T_UP * sst(6.0, 24.0, y) * (1.0 - sst(18.0, 30.0, abs(x)))
     if y > Y_LOW:
         terr = T_LOW + (T_MID - T_LOW) * sst(Y_MID - 0.15, Y_MID + 0.15, y) + (T_UP - T_MID) * sst(Y_UP - 0.15, Y_UP + 0.15, y)
     else:
-        terr = T_LOW * sst(8.0, Y_LOW, y)
+        terr = T_LOW * sst(5.0, Y_LOW, y)
     wx = 1.0 - sst(11.0, 15.0, abs(x))
     z = wx * terr + (1.0 - wx) * hill
     d = math.hypot(x - MC[0], y - MC[1])                              # the horseshoe bank round the mound's back and sides
@@ -81,7 +84,7 @@ def h_land(x, y):
     return h_m(u, v) * S * (1.0 - sst(1.18, 1.44, math.hypot(x, y)))
 
 
-HG = -40.0                                                            # the hongsalmun gate
+HG = -30.0                                                           # the hongsalmun gate
 SHRINE_FRONT = -10.6                                                  # the shrine platform's front
 
 
@@ -132,14 +135,14 @@ class Grounds:
             return self.i_path
         if on_walk(x, y, u, v):
             return self.i_walk
-        if abs(u) < 11.0 and Y_LOW <= v < 50.0:
+        if abs(u) < 11.0 and Y_LOW <= v < 44.0:
             return self.i_terr
         return None
 
     def clear(self, x, y, r):
         u, v = loc(x, y)
         rr = r / S
-        if abs(u) < 16.0 + rr and HG - 6.0 - rr < v < 54.0 + rr:
+        if abs(u) < 16.0 + rr and HG - 6.0 - rr < v < 48.0 + rr:
             return False
         if 6.0 - rr < u < 16.0 + rr and -12.0 - rr < v < 2.0 + rr:
             return False
@@ -398,7 +401,7 @@ for k, a_deg in enumerate((10, 40, 70, 110, 140, 170)):
     beast(math.radians(a_deg), 'sheep' if k % 2 == 0 else 'tiger')
 
 # ------------------------------------------------------------------ visitors
-SPOTS = [(rng.uniform(-1.5, 1.5) + 3.5 * (k % 2) - 1.75, HG - 4.0 - 4.0 * k, 0.0) for k in range(4)]
+SPOTS = [(rng.uniform(-1.5, 1.5) + 3.5 * (k % 2) - 1.75, HG - 3.0 - 3.0 * k, 0.0) for k in range(3)]
 SPOTS += [(2.6, HG + 6.0, 0.0), (-2.8, HG + 12.0, 0.0), (3.0, -16.0, 0.0), (-4.5, SHRINE_FRONT - 2.2, 0.0), (5.2, SHRINE_FRONT - 2.8, 0.0),
           (8.0, -10.0, 0.0), (-9.0, -4.0, 0.0), (13.0, -9.5, 0.0)]
 K.people(SPOTS, PL.people_scale(1.5), seed=1496)
@@ -408,15 +411,15 @@ K.build({'red': M['jsRed'], 'green': M['jsGreen'], 'blue': M['jsBlue'], 'ochre':
 
 # ------------------------------------------------------------------ the pines round about, in groups; the wood over the hill behind the tomb; grass in drifts
 PINES = ('#3d6a34', '#4a783c', '#557f3f')
-for k, (cu, cv, rr) in enumerate(((-26.0, -24.0, 8.0), (25.0, -28.0, 7.0), (-30.0, 6.0, 9.0), (28.0, 10.0, 9.0), (-20.0, 34.0, 8.0), (20.0, 36.0, 8.0),
-                                  (0.0, 56.0, 7.0), (-12.0, -46.0, 4.5))):
+for k, (cu, cv, rr) in enumerate(((-24.0, -18.0, 7.0), (23.0, -22.0, 6.5), (-26.0, 6.0, 7.5), (25.0, 8.0, 7.5), (-19.0, 30.0, 7.0), (19.0, 31.0, 7.0),
+                                  (-9.0, 47.0, 4.0), (9.0, 47.0, 4.0), (-14.0, -34.0, 3.5))):
     x, y = PL.xy(cu, cv)
-    wood(land, (x, y, rr * S), kind='broadleaf', size=0.05, density=1.0, cap=28, seed=1500 + k, colours=PINES, edge=0.4, gaps=0.2, trunks=True)
+    wood(land, (x, y, rr * S), kind='broadleaf', size=0.06, density=1.0, cap=24, seed=1500 + k, colours=PINES, edge=0.4, gaps=0.2, trunks=True)
 
 
 def lawn(x, y):
     u, v = loc(x, y)
-    if abs(u) < 16.0 and HG - 6.0 < v < 50.0:
+    if abs(u) < 16.0 and HG - 6.0 < v < 44.0:
         return -1.0
     return 0.3 if nz(x, y, 7.0, 2.6) > -0.15 else -1.0
 

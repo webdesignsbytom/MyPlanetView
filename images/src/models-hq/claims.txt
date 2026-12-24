@@ -2,3 +2,4 @@ STYLE florence-duomo X
 STYLE hildesheim-st-michael R2
 STYLE provins R3
 STYLE tikal R3
+STYLE rila P2

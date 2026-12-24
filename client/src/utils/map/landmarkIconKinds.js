@@ -251,6 +251,7 @@ const OVERRIDES = Object.freeze({
   'champagne-hillsides': 'palace',
   'lower-german-limes': 'ancient-ruins',
   'mozu-furuichi-kofun-group': 'monument',
+  ivrea: 'industry',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

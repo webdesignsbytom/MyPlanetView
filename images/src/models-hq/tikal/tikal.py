@@ -1,146 +1,236 @@
-# Tikal in the high-quality look (hq.py), laid out in metres round the Great Plaza and seen from the
-# south-west: Temple I, the Temple of the Great Jaguar, rising steeply in nine sloping terraces with its
-# stairway up the west face, the temple on top with its one doorway and the tall roof comb above it;
-# Temple II's lower bulk across the plaza; the plaza's lawn with its row of stelae and round altars; the
-# small temples crowding the North Acropolis and the long palaces of the Central Acropolis; the
-# rainforest canopy all round, the temples rising above it, and people.
+# Tikal in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres round the Great Plaza and
+# seen from the south-west. Temple I, the Temple of the Great Jaguar, on the plaza's east side: its nine
+# terraces each sloping in, their corners set in and an apron moulding standing out round each, the steep
+# stair up its west face to the temple on top, the doorway set deep in its orders under a wooden lintel,
+# the medial moulding, the upper façade and cornice, and the roof comb in two stepped tiers of stone with
+# its framed panels and the seated ruler standing out on its face. Temple II facing it across the plaza in
+# three great terraces, its stair on the east face, its temple and comb. Between them at the back the North
+# Acropolis: its platform in two stepped stages, the broad stair, and its small temples on top, each on its
+# terraces with its stair, doorway and comb. On the plaza the row of stelae, carved in relief, with their
+# round altars, two under thatched shelters; a sascab path; visitors. The rainforest only at the back and
+# the sides, lower than the temples.
 # Run: blender -b --factory-startup -P tikal.py -- tikal-1024.png 1024 tikal.blend [samples]
-import os, sys
+import math, os, random, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
+from parts import *
+from scenery import wood
 
-setup()
-rng = random.Random(732)
-M['mayaStone'] = masonry('mayaStone', '#aaa190', '#7c7465', scale=280, rough=0.9, vary='#9a917f')
-M['mayaWeathered'] = material('mayaWeathered', '#8f877a', 0.9, vary='#7f786c', vary_scale=30, bump=0.4, bump_scale=200)
-M['plazaLawn'] = material('plazaLawn', '#6f9e48', 0.85, vary='#7caa53', vary_scale=12, bump=0.3, bump_scale=200)
-M['canopy'] = material('peténCanopy', '#2f5a2c', 0.85, vary='#3c6b36', vary_scale=14, bump=0.3, bump_scale=90)
-M['canopyLight'] = material('peténCanopyLight', '#4a7a35', 0.85, vary='#578842', vary_scale=14, bump=0.3, bump_scale=90)
-M['doorDark'] = material('templeDoorway', '#3a332c', 0.9)
+setup(base=False)
+S = 0.024
+OY = 10.0                                       # the layout moved forward on the tile, so the back has room for the forest
+PL = Plan(S, origin=(0.0, OY))
+THETA = math.radians(-6.0)                      # the plaza's axis turned so Temple I's stair shows and Temple II clears the acropolis
+TURN = Matrix.Rotation(THETA, 4, 'Z')
 
-S = 0.016               # metres to the tile's units
-Z0 = G + 0.004
+STONE = cavity(masonry('tkStone', '#b4ac9a', '#8c8474', scale=1.0 / (0.5 * S), rough=0.9, vary='#a39b89'), 0.04, 0.55)
+TRIM = cavity(material('tkTrim', '#c6beac', 0.85, vary='#b5ad9a', vary_scale=1.0 / (1.5 * S), bump=0.2, bump_scale=1.0 / (0.2 * S)), 0.03, 0.55)
+STAIR = cavity(material('tkStair', '#aea693', 0.9, vary='#9c9482', vary_scale=1.0 / (2.0 * S), bump=0.25, bump_scale=1.0 / (0.25 * S)), 0.03, 0.5)
+COMB = cavity(material('tkComb', '#a29a89', 0.9, vary='#8f8777', vary_scale=1.0 / (1.0 * S), bump=0.3, bump_scale=1.0 / (0.2 * S)), 0.04, 0.5)
+SHADE = material('tkShade', '#29241f', 0.95)
+WOOD = material('tkWood', '#5a4030', 0.8)
+STELA = cavity(material('tkStela', '#aaa291', 0.9, vary='#968e7d', vary_scale=1.0 / (0.6 * S), bump=0.3, bump_scale=1.0 / (0.1 * S)), 0.03, 0.5)
+THATCH = thatch('tkThatch', '#b99c62', '#8b7042')
+LAWN = material('tkLawn', '#6c9b45', 0.9, vary='#79a852', vary_scale=4, bump=0.3, bump_scale=200)
+FLOOR = material('tkForestFloor', '#557238', 0.95, vary='#4b6631', vary_scale=6, bump=0.35, bump_scale=200)
+PATH = material('tkSascab', '#c8bda3', 0.95, vary='#b9ae95', vary_scale=40, bump=0.3, bump_scale=400)
+MATS = {'stone': STONE, 'trim': TRIM, 'stair': STAIR, 'comb': COMB, 'shade': SHADE, 'wood': WOOD, 'stela': STELA, 'thatch': THATCH}
+
+T1X, T1Y = 35.0, -1.0                           # Temple I
+T2X, T2Y = -35.0, 1.0                           # Temple II
+NAX, NAY = 2.0, 33.0                            # the North Acropolis
 
 
-def P(x, y, z):
-    return Vector((x * S, y * S, Z0 + z * S))
+def local(x, y):
+    """A tile point back in the layout's metres."""
+    c, s = math.cos(-THETA), math.sin(-THETA)
+    X, Y = x / S, y / S
+    return X * c - Y * s, X * s + Y * c + OY
 
 
-def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0004):
-    return box(name, mat, P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), ((x1 - x0) * S, (y1 - y0) * S, (z1 - z0) * S), bevel=bevel)
+# ------------------------------------------------------------------ the ground: the plaza's lawn, the forest floor, the sascab path
+def ground_pick(z, nz, x, y):
+    X, Y = local(x, y)
+    if (abs(X - 1.0) < 2.2 and Y < 0.0) or (abs(Y) < 1.6 and -13.5 < X < 16.0):
+        return 2
+    if Y > 46.0 or abs(X) > 58.0:
+        return 1
+    return 0
 
 
-slab('ground', M['plazaLawn'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], G - 0.003, Z0, margin=0.02)
+ground_tile(lambda x, y: 0.0, [LAWN, FLOOR, PATH], ground_pick, rings=300, segs=900)
 BEFORE = set(bpy.data.objects)
+K = Kit(PL)
 
 
-def terraces(name, cx, cy, hx, hy, n, height, inset, setback, front=None):
-    """A Maya temple pyramid: n sloping terraces, each a frustum set back on the one below, with an
-    apron moulding round its top. Returns the summit's half widths and height."""
-    z0 = -0.5
-    step = height / n
+# ------------------------------------------------------------------ the parts of a Maya temple
+def notched(cx, cy, hx, hy, n):
+    """A rectangle's outline with its corners set in by n."""
+    return [(cx - hx + n, cy - hy), (cx + hx - n, cy - hy), (cx + hx - n, cy - hy + n), (cx + hx, cy - hy + n), (cx + hx, cy + hy - n),
+            (cx + hx - n, cy + hy - n), (cx + hx - n, cy + hy), (cx - hx + n, cy + hy), (cx - hx + n, cy + hy - n), (cx - hx, cy + hy - n),
+            (cx - hx, cy - hy + n), (cx - hx + n, cy - hy + n)]
+
+
+def rect(cx, cy, hx, hy):
+    return [(cx - hx, cy - hy), (cx + hx, cy - hy), (cx + hx, cy + hy), (cx - hx, cy + hy)]
+
+
+def frustum(role, lo, hi, z0, z1):
+    bm = K.bm(role)
+    add_prism(bm, [bm.verts.new(PL.p(x, y, z0)) for x, y in lo], [bm.verts.new(PL.p(x, y, z1)) for x, y in hi])
+
+
+def terraces(cx, cy, hx, hy, n, height, batter, ledge, notch, z0=0.0, apron=0.4):
+    """A pyramid in n terraces, each sloping in by `batter`, its corners set in, an apron moulding standing
+    out round its upper part, the next set back by `ledge`. Returns the summit's half sizes."""
+    H = height / n
     for k in range(n):
-        z1 = step * (k + 1)
-        tx, ty = hx - inset, hy - inset
-        bm_ = bmesh.new()
-        lo = [bm_.verts.new(P(cx + sx * hx, cy + sy * hy, z0)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        hi = [bm_.verts.new(P(cx + sx * tx, cy + sy * ty, z1)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        add_prism(bm_, lo, hi)
-        finish(f'{name}Terrace{k}', bm_, M['mayaStone'], smooth_sides=False)
-        block(f'{name}Apron{k}', M['mayaWeathered'], cx - tx - 0.3, cx + tx + 0.3, cy - ty - 0.3, cy + ty + 0.3, z1 - 0.9, z1 - 0.3, bevel=0)
-        hx, hy = tx - setback, ty - setback
-        z0 = z1 - 0.1
-    return hx + setback, hy + setback, height
+        za, zb = z0 + H * k, z0 + H * (k + 1)
+        frustum('stone', notched(cx, cy, hx, hy, notch), notched(cx, cy, hx - batter, hy - batter, notch), za - (0.6 if k == 0 else 0.05), zb)
+        a0, a1 = zb - min(1.4, 0.4 * H), zb - min(0.5, 0.15 * H)
+        f = (a1 - za) / H
+        K.solid('trim', notched(cx, cy, hx - batter * f + apron, hy - batter * f + apron, notch), a0, a1)
+        hx, hy = hx - batter - ledge, hy - batter - ledge
+    return hx + ledge, hy + ledge
 
 
-def stairway(name, x_foot, x_top, cy, half_w, z0, z1):
-    """A steep stairway climbing along x from x_foot (at z0) to x_top (at z1)."""
-    n = max(6, int((z1 - z0) / 0.8))
-    bm_ = bmesh.new()
+def stair(cx, cy, nx, ny, half_w, d_foot, d_top, z0, z1, step=0.75):
+    """A stair up a pyramid's face (outward normal nx, ny along an axis), its foot d_foot out from the
+    centre at z0, its head d_top out at z1: every step a riser and a tread."""
+    z1 += 0.03                                                # its last tread a hair above the summit, never in its plane
+    n = max(4, int(round((z1 - z0) / step)))
+    dd = (d_top - d_foot) / n
+    prof = [(d_foot, z0 - 0.6)]
     for k in range(n):
-        t0, t1 = k / n, (k + 1) / n
-        xa = x_foot + (x_top - x_foot) * t0
-        zt = z0 + (z1 - z0) * t1
-        lo, hi = sorted((xa, x_top))
-        bmesh.ops.create_cube(bm_, size=1.0, matrix=Matrix.Translation(P((lo + hi) / 2, cy, (z0 + zt) / 2)) @ Matrix.Diagonal(((hi - lo) * S, 2 * half_w * S, (zt - z0) * S, 1)))
-    finish(name, bm_, M['mayaWeathered'], smooth_sides=False)
-
-
-def temple(name, cx, cy, hx, hy, z, h, comb_h, face):
-    """The temple on the summit, its one doorway towards `face` ('east', 'west' or 'south'), the roof comb
-    above it, set towards the back."""
-    block(name, M['mayaStone'], cx - hx, cx + hx, cy - hy, cy + hy, z - 0.2, z + h)
-    block(name + 'Cornice', M['mayaWeathered'], cx - hx - 0.3, cx + hx + 0.3, cy - hy - 0.3, cy + hy + 0.3, z + h - 0.8, z + h)
-    if face == 'south':
-        dy = cy - hy - 0.02
-        block(name + 'Door', M['doorDark'], cx - 1.0, cx + 1.0, dy - 0.15, dy + 0.15, z, z + 2.6, bevel=0)
-        cy2 = cy + hy * 0.35
-        comb = (cx - hx * 0.85, cx + hx * 0.85, cy2 - 1.2, cy2 + 1.2)
+        d, zb = d_foot + dd * k, z0 + (z1 - z0) * (k + 1) / n
+        prof += [(d, zb), (d + dd, zb)]
+    prof += [(d_top - 1.5, z1), (d_top - 1.5, z0 - 0.6)]
+    if nx:
+        K.prism_y('stair', cy - half_w, cy + half_w, [(cx + nx * d, z) for d, z in prof])
     else:
-        fx = 1 if face == 'east' else -1
-        dx = cx + fx * (hx + 0.02)
-        block(name + 'Door', M['doorDark'], dx - 0.15, dx + 0.15, cy - 1.0, cy + 1.0, z, z + 2.8, bevel=0)
-        cx2 = cx - fx * hx * 0.35
-        comb = (cx2 - 1.4, cx2 + 1.4, cy - hy * 0.85, cy + hy * 0.85)
-    block(name + 'Comb', M['mayaStone'], comb[0], comb[1], comb[2], comb[3], z + h - 0.1, z + h + comb_h)
-    for k in range(3 if comb_h > 3.0 else 0):
-        zz = z + h + comb_h * (k + 0.5) / 3.4
-        block(f'{name}CombBand{k}', M['mayaWeathered'], comb[0] - 0.2, comb[1] + 0.2, comb[2] - 0.2, comb[3] + 0.2, zz, zz + 0.7, bevel=0)
+        K.prism_x('stair', cx - half_w, cx + half_w, [(cy + ny * d, z) for d, z in prof])
+    return n
 
 
-# ------------------------------------------------------------------ Temple I on the plaza's east side, its stairway up the west face
-T1X, T1Y = 46.0, 0.0
-thx, thy, tz = terraces('templeI', T1X, T1Y, 17.0, 15.0, 9, 32.0, 1.2, 0.0)
-stairway('templeIStair', T1X - 17.0, T1X - thx + 0.5, T1Y, 3.6, -0.5, tz)
-temple('templeIShrine', T1X + 0.5, T1Y, thx - 0.8, thy - 0.6, tz, 6.0, 12.0, 'west')
-# Temple II on the west side, its stairway up the east face
-T2X, T2Y = -44.0, 4.0
-uhx, uhy, uz = terraces('templeII', T2X, T2Y, 18.0, 17.0, 3, 20.0, 3.0, 1.0)
-stairway('templeIIStair', T2X + 18.0, T2X + uhx - 0.5, T2Y, 4.0, -0.5, uz)
-temple('templeIIShrine', T2X - 0.5, T2Y, uhx - 1.0, uhy - 1.0, uz, 6.0, 12.0, 'east')
+def obox(role, cx, cy, nx, ny, hd, hw, z0, z1):
+    """A box hd deep along the normal (nx, ny) and hw wide across it."""
+    if nx:
+        K.box(role, cx - hd, cy - hw, cx + hd, cy + hw, z0, z1)
+    else:
+        K.box(role, cx - hw, cy - hd, cx + hw, cy + hd, z0, z1)
 
-# ------------------------------------------------------------------ the North Acropolis's small temples and the Central Acropolis's palaces
-for k, (x, y, hx, h) in enumerate(((-16.0, 46.0, 9.0, 14.0), (2.0, 52.0, 10.0, 18.0), (20.0, 46.0, 9.0, 14.0), (-4.0, 34.0, 7.0, 9.0), (12.0, 34.0, 7.0, 9.0))):
-    block(f'acropolisPlatform{k}', M['mayaStone'], x - hx - 3.0, x + hx + 3.0, y - hx - 3.0, y + hx + 3.0, -0.5, 4.0)
-    ax, ay, az = terraces(f'northTemple{k}', x, y, hx, hx, 4, h, 1.0, 0.4)
-    temple(f'northShrine{k}', x, y + 0.4, ax - 0.6, ax - 0.6, az, 3.6, 5.0 if k == 1 else 0.0, 'south')
-for k, (x0, x1, y0, y1, h) in enumerate(((-30.0, 6.0, -44.0, -36.0, 8.0), (10.0, 34.0, -48.0, -40.0, 7.0), (-20.0, 22.0, -60.0, -52.0, 9.0))):
-    block(f'palacePlatform{k}', M['mayaStone'], x0 - 2.0, x1 + 2.0, y0 - 2.0, y1 + 2.0, -0.5, 3.0)
-    block(f'palace{k}', M['mayaStone'], x0, x1, y0, y1, 3.0, 3.0 + h)
-    block(f'palaceCornice{k}', M['mayaWeathered'], x0 - 0.3, x1 + 0.3, y0 - 0.3, y1 + 0.3, 3.0 + h - 1.0, 3.0 + h, bevel=0)
-    for j in range(int((x1 - x0) / 5.0)):
-        x = x0 + 2.5 + 5.0 * j
-        block(f'palaceDoor{k}_{j}', M['doorDark'], x - 0.8, x + 0.8, y1 - 0.05, y1 + 0.05, 3.0, 5.4, bevel=0)
-# the stelae and round altars along the plaza's north side
-for k in range(7):
-    x = -26.0 + 8.0 * k
-    block(f'stela{k}', M['mayaWeathered'], x - 0.6, x + 0.6, 22.0, 22.6, 0.0, 3.4, bevel=0.0003)
-    cylinder(f'altar{k}', M['mayaWeathered'], 1.0 * S, 0.8 * S, P(x, 20.0, 0.0), segs=16)
 
-# ------------------------------------------------------------------ the rainforest canopy all round, the temples rising above it; people
-CANOPY, LIGHT = [], []
-CLEARED = ((-32.0, 30.0, -36.0, 30.0), (26.0, 68.0, -21.0, 21.0), (-66.0, -22.0, -18.0, 26.0), (-30.0, 36.0, 26.0, 68.0), (-36.0, 40.0, -66.0, -32.0))
-for k in range(1600):
-    x, y = rng.uniform(-95.0, 95.0), rng.uniform(-95.0, 95.0)
-    r = math.hypot(x, y)
-    if r * S > 1.32:
-        continue
-    rr = rng.uniform(5.0, 8.0)
-    if any(x0 - rr < x < x1 + rr and y0 - rr < y < y1 + rr for x0, x1, y0, y1 in CLEARED):      # the forest right up to the plaza and the temples, never over them
-        continue
-    h = rng.uniform(18.0, 30.0)
-    (LIGHT if rng.random() < 0.3 else CANOPY).append((P(x, y, h).to_tuple(), rr * S, 0.75))
-    CANOPY.append((P(x, y, h * 0.45).to_tuple(), rr * 0.95 * S, 1.1))     # the understorey beneath, so the forest is solid to the ground
-    if len(CANOPY) + len(LIGHT) > 1000:
-        break
-blob_cloud('canopy', M['canopy'], CANOPY)
-blob_cloud('canopyLight', M['canopyLight'], LIGHT)
-for k, (x, y, z) in enumerate(((0.0, -10.0, 0.0), (8.0, 6.0, 0.0), (-12.0, 2.0, 0.0), (20.0, -4.0, 0.0), (T1X - 12.0, 0.6, 12.0), (-4.0, 18.0, 0.0))):
-    c = P(x, y, z)
-    person(f'p{k}', c.x, c.y, rng.random() * 6, ('red', 'blue', 'yellow', 'green')[k % 4], z=c.z, scale=0.7)
+def panel(x, y, nx, ny, u0, u1, z0, z1, out, role='trim'):
+    K.relief(role, x, y, nx, ny, -0.1, out, [(u0, z0), (u1, z0), (u1, z1), (u0, z1)])
 
-R = Matrix.Rotation(math.radians(-32.0 + 35.0), 4, 'Z')
+
+def comb_face(x, y, nx, ny, hw, z0, z1, figure):
+    """A roof comb tier's face: its panel framed by a moulding standing out, the seated figure on it."""
+    w, h = 2 * hw - 0.9, z1 - z0 - 0.9
+    K.relief('comb', x, y, nx, ny, -0.1, 0.3, [(u, z0 + 0.45 + v) for u, v in K.arch_band(w, h, w - 0.7, h - 0.5, 'rect')])
+    panel(x, y, nx, ny, -w / 2, w / 2, z0 + 0.35, z0 + 0.62, 0.34, 'comb')
+    if figure:                                                # the ruler seated, his headdress spread over him
+        hb = min(1.0, hw * 0.3)
+        panel(x, y, nx, ny, -hb * 1.5, hb * 1.5, z0 + 0.65, z0 + 0.65 + h * 0.18, 0.55, 'comb')     # the throne
+        panel(x, y, nx, ny, -hb, hb, z0 + 0.65 + h * 0.18, z0 + 0.65 + h * 0.58, 0.7, 'comb')       # the body
+        for s in (-1.0, 1.0):
+            panel(x, y, nx, ny, s * hb, s * hb * 1.7, z0 + 0.65 + h * 0.3, z0 + 0.65 + h * 0.46, 0.6, 'comb')   # the arms
+        panel(x, y, nx, ny, -hb * 0.55, hb * 0.55, z0 + 0.65 + h * 0.58, z0 + 0.65 + h * 0.8, 0.8, 'comb')  # the head
+        panel(x, y, nx, ny, -hb * 1.4, hb * 1.4, z0 + 0.65 + h * 0.8, z0 + 0.65 + h * 0.95, 0.65, 'comb')  # the headdress
+
+
+def temple(cx, cy, nx, ny, hd, hw, z, wall, frieze, door, tiers=(), back=0.0):
+    """The temple on a summit, its doorway to (nx, ny): the basal platform, the walls up to the medial
+    moulding, the upper façade leaning out to the cornice, and the roof comb over the back in stepped tiers."""
+    ex, ey = (hd, hw) if nx else (hw, hd)
+    K.solid('stone', notched(cx, cy, ex + 0.9, ey + 0.9, 0.5), z - 0.05, z + 1.2)
+    K.band('trim', rect(cx, cy, ex + 0.9, ey + 0.9), z + 0.85, z + 1.25, 0.22)
+    zw = z + 1.2
+    zm = zw + wall
+    K.box('stone', cx - ex, cy - ey, cx + ex, cy + ey, zw - 0.05, zm)
+    K.band('trim', rect(cx, cy, ex, ey), zm - 0.3, zm + 0.25, 0.38)
+    zf = zm + frieze
+    frustum('stone', rect(cx, cy, ex + 0.02, ey + 0.02), rect(cx, cy, ex + 0.3, ey + 0.3), zm + 0.2, zf)
+    K.band('trim', rect(cx, cy, ex + 0.3, ey + 0.3), zf - 0.5, zf, 0.4)
+    K.box('trim', cx - ex - 0.2, cy - ey - 0.2, cx + ex + 0.2, cy + ey + 0.2, zf - 0.1, zf + 0.3)
+    dw, dh = door
+    px, py = cx + nx * hd, cy + ny * hd
+    K.portal(px, py, zw, dw, dh, nx, ny, orders=2, shape='rect', frame='trim', inner='stone', door='shade', step=0.45)
+    panel(px, py, nx, ny, -dw / 2 - 0.25, dw / 2 + 0.25, zw + dh, zw + dh + 0.32, 0.46, 'wood')      # the wooden lintel
+    z0 = zf + 0.25
+    for k, (cw, cd, h) in enumerate(tiers):                   # the comb: tiers stepping back and in, framed on both faces
+        ccx, ccy = cx - nx * back, cy - ny * back
+        obox('comb', ccx, ccy, nx, ny, cd, cw, z0 - 0.05, z0 + h)
+        ex2, ey2 = (cd, cw) if nx else (cw, cd)
+        K.band('trim', rect(ccx, ccy, ex2, ey2), z0 + h - 0.35, z0 + h + 0.05, 0.25)
+        comb_face(ccx + nx * cd, ccy + ny * cd, nx, ny, cw, z0, z0 + h - 0.4, figure=(k == 0))
+        comb_face(ccx - nx * cd, ccy - ny * cd, -nx, -ny, cw, z0, z0 + h - 0.4, figure=False)
+        z0 += h
+
+
+# ------------------------------------------------------------------ Temple I, the Great Jaguar, its stair up the west face
+tx, ty = terraces(T1X, T1Y, 15.0, 16.0, 9, 30.0, 0.45, 0.55, 1.4)
+stair(T1X, T1Y, -1.0, 0.0, 4.2, 15.0 + 4.5, tx - 0.55, 0.0, 30.0)
+temple(T1X + 0.6, T1Y, -1.0, 0.0, 4.2, 5.2, 30.0, 3.8, 2.2, (2.0, 2.9), tiers=((4.5, 1.6, 5.6), (3.5, 1.2, 4.6)), back=1.7)
+
+# Temple II, facing it from the west, its stair up the east face
+ux, uy = terraces(T2X, T2Y, 17.0, 16.0, 3, 21.0, 1.4, 1.6, 2.0)
+stair(T2X, T2Y, 1.0, 0.0, 4.5, 17.0 + 5.0, ux - 0.5, 0.0, 21.0)
+temple(T2X - 0.4, T2Y, 1.0, 0.0, 3.8, 5.0, 21.0, 3.6, 2.0, (2.0, 2.7), tiers=((4.3, 1.5, 5.0), (3.3, 1.1, 3.6)), back=1.3)
+
+# ------------------------------------------------------------------ the North Acropolis: its platform, stair and temples
+terraces(NAX, NAY, 27.0, 13.0, 1, 2.6, 0.3, 0.0, 1.0)
+terraces(NAX, NAY + 1.0, 24.0, 10.5, 2, 7.0, 0.6, 0.5, 1.2, z0=2.5)
+stair(NAX, NAY, 0.0, -1.0, 6.0, 13.0 + 3.5, 9.0, 0.0, 9.5, step=0.7)
+for (x, y, hx, hy, n, h, tiers) in ((NAX - 13.0, NAY - 3.5, 5.0, 4.4, 3, 8.0, ((2.4, 0.7, 2.6),)),
+                                    (NAX + 13.0, NAY - 3.5, 5.4, 4.6, 3, 9.0, ((2.6, 0.7, 3.0),)),
+                                    (NAX, NAY + 4.5, 7.0, 5.4, 4, 12.5, ((3.4, 1.0, 3.8), (2.6, 0.8, 2.8))),
+                                    (NAX - 15.5, NAY + 6.0, 4.6, 4.0, 3, 7.0, ()),
+                                    (NAX + 16.0, NAY + 6.0, 5.0, 4.2, 3, 7.5, ((2.2, 0.6, 2.4),))):
+    sx, sy = terraces(x, y, hx, hy, n, h, 0.4, max(0.1, (min(hx, hy) - 2.9) / n - 0.4), 0.8, z0=9.5, apron=0.3)
+    stair(x, y, 0.0, -1.0, 1.4, hy + 1.6, sy - 0.4, 9.5, 9.5 + h, step=0.6)
+    temple(x, y + 0.3, 0.0, -1.0, sy - 1.3, sx - 1.1, 9.5 + h, 2.4, 1.3, (1.1, 1.9), tiers=tiers, back=0.6)
+
+# ------------------------------------------------------------------ the stelae and their altars before the acropolis, two under shelters
+SY = NAY - 13.0 - 3.2
+for x in (-15.5, -11.5, -7.5, 11.0, 14.5, 18.0):
+    K.box('stela', x - 0.55, SY - 0.28, x + 0.55, SY + 0.28, -0.3, 3.0)
+    K.relief('stela', x, SY - 0.28, 0.0, -1.0, -0.1, 0.12, [(u, 0.4 + v) for u, v in K.arch_band(1.0, 2.5, 0.72, 2.25, 'rect')])
+    panel(x, SY - 0.28, 0.0, -1.0, -0.24, 0.24, 0.9, 2.05, 0.16, 'stela')            # the ruler carved on its face
+    panel(x, SY - 0.28, 0.0, -1.0, -0.15, 0.15, 2.05, 2.4, 0.2, 'stela')
+    panel(x, SY - 0.28, 0.0, -1.0, -0.3, 0.3, 2.4, 2.58, 0.15, 'stela')
+    ring = [(x + 0.85 * math.cos(2 * math.pi * k / 20), SY - 1.7 + 0.85 * math.sin(2 * math.pi * k / 20)) for k in range(20)]
+    K.solid('stela', ring, -0.2, 0.6)                                                  # the round altar and its rim
+    K.solid('trim', [(x + 0.93 * math.cos(2 * math.pi * k / 20), SY - 1.7 + 0.93 * math.sin(2 * math.pi * k / 20)) for k in range(20)], 0.5, 0.68)
+    if x in (-11.5, 14.5):                                                             # a thatched shelter over it
+        for px in (x - 1.5, x + 1.5):
+            for py in (SY - 2.9, SY + 0.9):
+                K.box('wood', px - 0.09, py - 0.09, px + 0.09, py + 0.09, -0.2, 2.7)
+        K.hip('thatch', x - 1.5, SY - 2.9, x + 1.5, SY + 0.9, 2.65, 1.5, over=0.55)
+
+K.build(MATS, 'tikal')
+KP = Kit(PL)
+KP.people([(-4.0, 4.0), (6.0, -4.0), (8.5, -3.0), (-8.0, -8.0), (2.0, -20.0), (12.0, 8.0), (-6.0, 12.0), (T1X - 5.6, T1Y + 4.8, 30.0)],
+          PL.people_scale(1.4), seed=732)
 for ob in set(bpy.data.objects) - BEFORE:
-    ob.matrix_world = R @ ob.matrix_world
+    if ob.type in ('MESH', 'CURVE'):
+        ob.matrix_world = TURN @ ob.matrix_world
+
+
+# ------------------------------------------------------------------ the rainforest at the back and the sides only, lower than the temples
+def forest(x, y):
+    X, Y = local(x, y)
+    return max(Y - 47.0, abs(X) - 53.0) / 9.0
+
+
+def built(x, y, r):
+    X, Y = local(x, y)
+    m = r / S + 1.5
+    return ((abs(X - T1X) < 15.0 + m and abs(Y - T1Y) < 16.0 + m) or (abs(X - T2X) < 22.0 + m and abs(Y - T2Y) < 16.0 + m)
+            or (abs(X - NAX) < 27.0 + m and abs(Y - NAY) < 13.0 + m))
+
+
+wood(area=forest, kind='broadleaf', size=4.6 * S, density=1.1, cap=300, seed=73, colours=('#2f5a2c', '#3d6b33', '#4d7c3a'),
+     edge=0.25, gaps=0.05, avoid=built)
 render('tikal')

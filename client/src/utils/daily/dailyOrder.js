@@ -193,5 +193,5 @@ export const DAILY_ORDER = Object.freeze([
   'bet-shearim', 'lavaux-vineyard-terraces', 'xidi-and-hongcun', 'grand-canal',
   'honghe-hani-rice-terraces', 'zagori', 'mount-wutai', 'pico-island-vineyards',
   'climats-of-burgundy', 'champagne-hillsides', 'luis-barragan-house',
-  'mozu-furuichi-kofun-group',
+  'mozu-furuichi-kofun-group', 'ivrea',
 ]);

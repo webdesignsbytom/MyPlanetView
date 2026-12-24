@@ -19,6 +19,7 @@ from parts import *
 from scenery import *
 import scenery as sc
 import hq
+from hq import window_outline
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
@@ -544,7 +545,7 @@ cross('svDomeCross', DX, DY, DB + 14.85, 3.4)
 # ------------------------------------------------------------------ the tented belfry of St Nicholas: square base, open octagon of arches with its bells, kokoshniki, tent
 BZ = foot(BX - 3.0, BY - 3.0, BX + 3.0, BY + 3.0)
 BO = [(BX - 3.0, BY - 3.0), (BX + 3.0, BY - 3.0), (BX + 3.0, BY + 3.0), (BX - 3.0, BY + 3.0)]
-K.box('white', BX - 3.0, BY - 3.0, BX + 3.0, BY + 3.0, BZ - 1.5, BZ + 9.0)
+K.box('white', BX - 3.0, BY - 3.0, BX + 3.0, BY + 3.0, BZ - 1.5, BZ + 9.38)
 K.plinth('trim', BO, h=BZ + 0.8, out=0.3)
 K.cornice('trim', BO, BZ + 9.4, out=0.45, h=0.7)
 K.string_course('trim', BO, BZ + 4.6, out=0.22, h=0.28)

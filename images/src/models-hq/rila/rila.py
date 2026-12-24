@@ -108,7 +108,7 @@ class Court:
         return z
 
     def paved(self, fx, fy):
-        return in_court(fx, fy, -0.5) or (abs(fx) < 3.2 + 0.4 * nz(fx, fy, 0.5) and fy < OY0 + 0.5)
+        return in_court(fx, fy, -0.5) or (abs(fx) < 3.2 + 0.4 * nz(fx, fy, 0.5) and OY0 + 0.5 > fy and not BR0 > fy > BR1)
 
     def pick(self, z, nzv, x, y):
         return self.i if self.paved(*F(x, y)) else None
@@ -121,8 +121,12 @@ class Court:
         pass
 
 
+BR0, BR1 = -39.6, -46.0                                    # the bridge over the Rilska, its ends
 land = Land(base=lambda x, y: ground(*F(x, y)) * S, grass=('#6f9442', '#79a04a'), earth='#6f9442', cut='#6f9442')
 COURT = land.add(Court(land))
+riv = meander_river(land, [T(-80.0, -40.5), T(-40.0, -42.5), T(0.0, -42.8), T(40.0, -42.0), T(80.0, -39.5)], width=0.1, depth=0.03, level=-0.012,
+                    wiggle=0.25, seed=61, bar='pebble', reeds=30, riffles=2, colour='#4f8a90')
+land.mats[riv.i_bank] = land.mats[0]                       # grass down to the water's edge
 land.build()
 PL.set(YC * SB, -YC * CB, BA, 0.0)
 
@@ -485,10 +489,10 @@ def dome(cx, cy, R, zb, dh, rise, lantern=1.4):
     cross(cx, cy, zl + lantern + 0.9, 1.4 + 0.15 * R)
 
 
-dome(0.0, -1.0, 3.7, 14.2, 4.2, 3.4)
+dome(0.0, -1.0, 3.7, 14.2, 4.8, 3.8)
 for sx in (-1.0, 1.0):
-    dome(sx * 7.6, -1.0, 2.5, 13.4, 3.0, 2.3, 1.1)
-    dome(sx * 10.6, -5.4, 1.5, 12.7, 2.0, 1.5, 0.8)
+    dome(sx * 7.6, -1.0, 2.5, 13.4, 3.4, 2.5, 1.1)
+    dome(sx * 10.6, -5.4, 1.5, 12.7, 2.2, 1.6, 0.8)
 
 
 # ------------------------------------------------------------------ Hrelyo's Tower
@@ -531,6 +535,17 @@ lathe_into('water', [(0.57, 1.45), (0.57, 1.57)], FX, FY, 0.0, segs=24)
 FOOT.append((FX - 2.0, FY - 2.0, FX + 2.0, FY + 2.0))
 
 
+# ------------------------------------------------------------------ the bridge over the Rilska: one stone arch, its parapets
+fbr = Face(0.0, BR0, 0.0, BR1)
+LB = fbr.L
+fbr.rel('course', -2.0, 2.0, [(-0.4, -1.4), (-0.4, 0.05), (1.4, 1.2), (LB - 1.4, 1.2), (LB + 0.4, 0.05), (LB + 0.4, -1.4), (LB / 2 + 2.0, -1.4)] +
+        arc(LB / 2, 2.0, -0.9, 0.0, math.pi, 14) + [(LB / 2 - 2.0, -1.4)])
+for d0, d1 in ((-2.35, -1.95), (1.95, 2.35)):
+    fbr.rel('course', d0, d1, [(-0.4, 0.05), (1.4, 1.2), (LB - 1.4, 1.2), (LB + 0.4, 0.05), (LB + 0.4, 0.65), (LB - 1.4, 1.8), (1.4, 1.8), (-0.4, 0.65)])
+    fbr.rel('stone', d0 - 0.05, d1 + 0.05, arc(LB / 2, 2.55, -0.9, 0.0, math.pi, 14) + list(reversed(arc(LB / 2, 2.0, -0.9, 0.0, math.pi, 14))))
+FOOT.append((-2.6, BR1 - 0.6, 2.6, BR0 + 0.6))
+
+
 # ------------------------------------------------------------------ the cobbles, each stone standing up from its joints
 def stone(bm, x, y, a, t, z0, z1, rot):
     c, s_ = math.cos(rot), math.sin(rot)
@@ -542,7 +557,7 @@ def stone(bm, x, y, a, t, z0, z1, rot):
 
 
 def setts_here(fx, fy):
-    if not (in_court(fx, fy, 0.35) or (abs(fx) < 3.0 and fy < OY0 - 0.4)):
+    if not (in_court(fx, fy, 0.35) or (abs(fx) < 3.0 and OY0 - 0.4 > fy and not BR0 + 0.3 > fy > BR1 - 0.3)):
         return False
     if abs(fx) < PX + 0.6 and PY - 1.3 < fy < EY1 + 0.6:
         return False
@@ -573,7 +588,7 @@ PL.set()
 def forest(x, y):
     fx, fy = F(x, y)
     back = (fy - OY1 - 4.0) / 3.0
-    sides = min((abs(fx) - OX - 4.0) / 3.0, (fy - 2.0) / 6.0)
+    sides = min((abs(fx) - OX - 5.0) / 3.0, (fy + 18.0) / 6.0)
     return min(1.0, max(back, sides)) + 0.45 * nz(x, y, 3.0, 4.1)
 
 
@@ -582,25 +597,25 @@ def keep_off(x, y, r):
     return in_foot(fx, fy, r / S + 0.8) or COURT.paved(fx, fy)
 
 
-wood(land, forest, kind='conifer', size=0.05, density=1.6, cap=240, seed=29, gaps=0.25, avoid=keep_off)
+wood(land, forest, kind='mixed', size=0.05, density=1.6, cap=240, seed=29, gaps=0.25, avoid=keep_off)
 
 
 def meadow(x, y):
     fx, fy = F(x, y)
-    return 1.0 if fy < OY0 - 2.5 and abs(fx) > 4.5 else -1.0
+    return 1.0 if fy < OY0 - 2.5 and abs(fx) > 4.5 and riv.local(x, y)[1] > 0.07 else -1.0
 
 
 grass_drifts(land, meadow, size=0.026, density=0.9, cap=200, seed=33, avoid=keep_off)
 
 SC = PL.people_scale(exaggerate=1.5)
-spots = [(-3.0, -14.0, 0), (2.5, -15.5, 0), (-8.0, -17.0, 0), (9.0, -16.0, 0), (-18.5, -12.5, 0), (-22.0, -4.0, 0), (17.5, -14.5, 0),
-         (21.5, 2.0, 0), (-21.0, 10.0, 0), (5.0, 12.0, 0), (-6.0, 15.0, 0), (-0.8, -37.0, 0), (1.2, -42.0, 0), (-1.5, -47.0, 0),
-         (-6.0, -10.4, 1), (4.5, -10.2, 1), (14.6, -3.0, 1)]
+spots = [(-3.0, -14.0, None), (2.5, -15.5, None), (-8.0, -17.0, None), (9.0, -16.0, None), (-18.5, -12.5, None), (-22.0, -4.0, None),
+         (17.5, -14.5, None), (21.5, 2.0, None), (-21.0, 10.0, None), (5.0, 12.0, None), (-6.0, 15.0, None), (-0.8, -36.5, None),
+         (1.0, -42.8, 1.2), (-1.2, -48.0, None), (-6.0, -10.4, ZP), (4.5, -10.2, ZP), (14.6, -3.0, ZP)]
 pts = []
-for x, y, on_porch in spots:
+for x, y, z in spots:
     X, Y = T(x, y)
     if math.hypot(X, Y) < 1.38:
-        pts.append((X / S, Y / S, ZP if on_porch else land.z(X, Y) / S + 0.08))
+        pts.append((X / S, Y / S, z if z is not None else land.z(X, Y) / S + 0.08))
 K.people(pts, SC, seed=23)
 K.build(MATS)
 render('rila')
