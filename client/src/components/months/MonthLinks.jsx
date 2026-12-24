@@ -45,8 +45,10 @@ function MonthLinks({ months = null, lead, look = 'box', columns = null }) {
         {pages.map(({ month, slug }) => (
           <li key={slug}>
             {pill ? (
-              <Link to={monthPagePath(slug)} className={MONTH_PILL} data-month-link={month}>
-                <span>{MONTH_LABELS[month - 1]}</span>
+              // Three letters (24 Dec 2026, the user's wish: "September" ran under the arrow); the
+              // link's name is the whole month
+              <Link to={monthPagePath(slug)} className={MONTH_PILL} aria-label={MONTH_LABELS[month - 1]} data-month-link={month}>
+                <span>{MONTH_LABELS[month - 1].slice(0, 3)}</span>
                 <PlaneArrow />
               </Link>
             ) : (

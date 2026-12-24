@@ -257,6 +257,11 @@ const OVERRIDES = Object.freeze({
   'south-pole': 'glacier',
   'royal-tombs-of-joseon': 'monument',
   'wassu-stone-circles': 'ancient-ruins',
+  antarctica: 'glacier',
+  'magnetic-south-pole': 'glacier',
+  azores: 'gate',
+  bali: 'monument',
+  'post-office-bay': 'island',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

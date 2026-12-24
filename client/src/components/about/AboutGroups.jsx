@@ -47,7 +47,8 @@ function AboutGroups() {
           {aboutGroups.title}
         </h2>
       </header>
-      <ul className='grid gap-6 md:grid-cols-3'>
+      {/* A third of the gap below lg (24 Dec 2026, the user's wish), so the cards have the room */}
+      <ul className='grid gap-2 md:grid-cols-3 lg:gap-6'>
         {aboutGroups.items.map(({ id, who, title, text }, index) => {
           const Icon = GROUP_ICONS[id];
           const picture = travellerPicture(id);

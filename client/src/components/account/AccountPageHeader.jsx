@@ -20,7 +20,8 @@ function AccountPageHeader({ className = '' }) {
       <LinedKicker size='small' line='bg-ground-gold'>
         Passport office
       </LinedKicker>
-      <h1 id='account-title' className='text-5xl font-bold uppercase leading-none tracking-wide text-ground-title focus:outline-none sm:text-6xl'>
+      {/* One size smaller below 350px (24 Dec 2026, the user's wish): at 320 "Account" ran past the screen */}
+      <h1 id='account-title' className='text-4xl font-bold uppercase leading-none tracking-wide text-ground-title focus:outline-none min-[350px]:text-5xl sm:text-6xl'>
         Your account
       </h1>
       <GoldSwash className='h-4 w-44 text-ground-gold sm:w-56' />

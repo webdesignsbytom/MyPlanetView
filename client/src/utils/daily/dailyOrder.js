@@ -195,4 +195,5 @@ export const DAILY_ORDER = Object.freeze([
   'climats-of-burgundy', 'champagne-hillsides', 'luis-barragan-house',
   'mozu-furuichi-kofun-group', 'ivrea', 'hawaii', 'historic-centre-of-diamantina',
   'historic-city-of-ahmedabad', 'new-caledonia', 'royal-tombs-of-joseon', 'wassu-stone-circles',
+  'azores', 'bali', 'post-office-bay',
 ]);

@@ -132,7 +132,9 @@ def cliff_z(d, s, top, w0=None):
         return 0.0
     if t < 0.6:
         bend = math.sin(math.pi * t / 0.6)
-        return top * face(t / 0.6 + (0.14 * math.sin(s / 6.5) + 0.08 * math.sin(s / 2.9)) * bend)
+        u = t / 0.6 + (0.14 * math.sin(s / 6.5) + 0.08 * math.sin(s / 2.9)) * bend
+        k = max(0.0, min(1.0, 0.5 + 0.9 * math.sin(s / 11.0 + 0.5)))       # the ledges come and go along the face
+        return top * (k * face(u) + (1.0 - k) * (1.0 - 0.8 * max(0.0, min(1.0, u))))
     return top * 0.2 * (1.0 - (t - 0.6) / 0.4) ** 1.5
 
 
@@ -187,8 +189,8 @@ ground_tile(H, [M['basalt'], M['ledge'], M['lawn'], M['summitGround'], M['paving
 # scrub and tufts on the cliffs' ledges, in 3D
 TUFTS = []
 srng = random.Random(77)
-for i in range(5000):
-    if len(TUFTS) > 900:
+for i in range(9000):
+    if len(TUFTS) > 1400:
         break
     s0 = srng.uniform(0.0, PERIM)
     ex, ey, nx, ny = edge_at(s0)

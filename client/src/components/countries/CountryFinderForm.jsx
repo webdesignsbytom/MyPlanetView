@@ -60,8 +60,9 @@ function CountryFinderForm({ query, onQuery, letter, onLetter, letters, when, on
         <p id='country-finder-letters-label' className='text-sm font-medium'>
           First letter
         </p>
-        {/* As many to a row as fit on smaller screens; from lg all in one row, "All" as wide as it needs */}
-        <div className='grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-1.5 lg:grid-cols-[auto_repeat(26,minmax(0,1fr))]'>
+        {/* As many to a row as fit on smaller screens; from lg two rows, "All" and A to M over N to Z
+            (24 Dec 2026, the user's wish: in one row the wide letters ran out of their buttons) */}
+        <div className='grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-1.5 lg:grid-cols-[repeat(14,minmax(0,1fr))]'>
           <button type='button' aria-pressed={!letter} onClick={() => onLetter('')} className={letterClass(!letter)} data-letter='all'>
             All
           </button>
