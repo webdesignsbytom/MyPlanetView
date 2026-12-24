@@ -29,14 +29,14 @@ S = PL.S
 YR, HWR = -68.0, 11.0                           # the Salzach's line and half its width (metres)
 LEVEL = -0.045                                  # the water, tile units below the town
 ZWm = LEVEL / S                                 # the water, metres
-YQ, YF = YR + HWR + 0.2, YR - HWR - 0.2         # the faces of the town's and the far bank's embankment walls
+YQ, YF = YR + HWR - 1.2, YR - HWR + 1.2         # the faces of the town's and the far bank's embankment walls, standing in the water
 XQ, XF = 70.0, 44.0                             # how far each wall runs either way from the middle
 FX, DX, DY = -40.0, 4.0, -12.0                  # the cathedral: its front, the crossing's middle
 KX, KY = -68.0, 4.0                             # the Kollegienkirche
 BX = 22.0                                       # the Makartsteg
-CL_LO = [(-38.0, 20.0), (-16.0, 18.5), (6.0, 19.0), (26.0, 21.0)]                         # the lower step of cliff
+CL_LO = [(-30.0, 20.0), (-12.0, 18.5), (8.0, 19.5)]                                          # the lower step of cliff
 CL_HI = [(-52.0, 32.0), (-30.0, 29.5), (-8.0, 29.0), (14.0, 29.5), (34.0, 31.0), (50.0, 36.0)]   # the upper, the fortress above it
-ROCKS, TALUS = ('#a39b8b', '#988f7f', '#aca494'), '#9c9484'                                 # Nagelfluh, a grey-buff conglomerate
+ROCKS, TALUS = ('#8e8676', '#82796a', '#988f7f'), '#8a8273'                                 # Nagelfluh, a grey-brown conglomerate
 
 
 def base(x, y):
@@ -393,7 +393,8 @@ for k, (ax, ay, r) in enumerate(((DX, DY - 18.0, 8.6), (DX, DY + 18.0, 8.6), (DX
     lathe(f'domApse{k}', ROLES['marble'], [(r * S, -1.0 * S), (r * S, NH * S)], PL.p(ax, ay, 0.0), segs=40)
     annulus(f'domApseCornice{k}', ROLES['marbleT'], (r + 0.9) * S, (r - 0.5) * S, G + (NH - 0.7) * S, G + NH * S, segs=40, center=PL.xy(ax, ay))
     annulus(f'domApsePlinth{k}', ROLES['marbleT'], (r + 0.4) * S, (r - 0.5) * S, G - 0.2 * S, G + 1.2 * S, segs=40, center=PL.xy(ax, ay))
-    lathe(f'domApseRoof{k}', ROLES['slate'], [(a * S, b * S) for a, b in ((r + 1.0, 0.0), (r + 0.6, 2.6), (r * 0.7, 5.6), (r * 0.35, 7.2), (0.0, 7.6))], PL.p(ax, ay, NH), segs=40, smooth=True)
+    lathe(f'domApseRoof{k}', ROLES['slate'], [(a * S, b * S) for a, b in ((r + 1.0, -0.2), (r + 1.0, 0.1)) + tuple((r + 0.8 - (r + 0.8) * i / 6 + 0.15 * (i % 2), 0.1 + 4.4 * i / 6) for i in range(1, 6)) + ((0.0, 4.6),)],
+          PL.p(ax, ay, NH), segs=40)
     out_a = math.atan2(ay - DY, ax - DX)
     for j in (-1, 0, 1):
         a = out_a + j * 0.6
@@ -632,7 +633,7 @@ def round_tower(name, x, y, r, h, cap_rise, cap_over=0.7, segs=48, ports=0, wins
     """A round tower or bastion: rough stone below, white render above, cordon and eaves, gun ports and windows,
     its tiled cap and finial."""
     lo = low(x - r, y - r, x + r, y + r) - 1.0
-    lathe(f'{name}Base', ROLES['rubble'], [((r + 0.5) * S, lo * S), ((r + 0.5) * S, 3.0 * S)], PL.p(x, y, 0.0), segs=segs)
+    lathe(f'{name}Base', ROLES['rubble'], [((r + 0.5 + 0.12 * (3.0 - lo)) * S, lo * S), ((r + 0.5) * S, 3.0 * S)], PL.p(x, y, 0.0), segs=segs)   # battered
     lathe(f'{name}', ROLES['render'], [(r * S, 3.0 * S), (r * S, h * S)], PL.p(x, y, 0.0), segs=segs)
     for z0, z1, o in ((2.8, 3.4, 0.75), (h - 0.5, h, 0.35)):
         annulus(f'{name}Band{z0:.0f}', ROLES['trim'], (r + o) * S, (r - 0.3) * S, G + z0 * S, G + z1 * S, segs=segs, center=PL.xy(x, y))
@@ -731,28 +732,27 @@ def avoid(x, y, r):
 
 def hillside(x, y):
     X, Y = x / S, y / S
-    if Y < 14.0:
+    if Y < 13.0:
         return -1.0
-    h = gz(X, Y)
-    return min(1.0, (h - 2.0) / 3.0)
+    return min(1.0, (gz(X, Y) - 1.5) / 2.0)
 
 
 def ledge(x, y):
     X, Y = x / S, y / S
-    return min((Y - 22.5) / 2.0, (28.0 - Y) / 2.0, (34.0 - abs(X + 4.0)) / 4.0)
+    return min((Y - 21.5) / 2.0, (28.5 - Y) / 2.0, (44.0 - abs(X)) / 4.0)
 
 
 def far_bank(x, y):
     X, Y = x / S, y / S
-    return min((YF - 8.0 - Y) / 1.5, (Y - (YF - 12.0)) / 1.5)
+    return min((YF - 8.0 - Y) / 2.0, (Y - (YF - 17.0)) / 2.0)
 
 
-wood(land, hillside, kind='broadleaf', size=0.05, density=1.6, cap=220, seed=31, edge=0.3, gaps=0.2, avoid=avoid)
-wood(land, ledge, kind='broadleaf', size=0.035, density=2.0, cap=60, seed=37, edge=0.2, gaps=0.3, colours=('#55803a', '#4a7333', '#62893f'), avoid=avoid)
+wood(land, hillside, kind='broadleaf', size=0.048, density=2.2, cap=320, seed=31, edge=0.3, gaps=0.12, avoid=avoid)
+wood(land, ledge, kind='broadleaf', size=0.036, density=2.6, cap=90, seed=37, edge=0.2, gaps=0.3, colours=('#55803a', '#4a7333', '#62893f'), avoid=avoid)
 for k, (x, y, r) in enumerate(((-62.0, 30.0, 6.0), (56.0, 34.0, 6.0), (-30.0, 76.0, 5.0), (40.0, 76.0, 5.0))):
     wood(land, (x * S, y * S, r * S), kind='conifer', size=0.04, density=2.4, cap=10, seed=60 + k, edge=0.1, gaps=0.0, avoid=avoid)
-wood(land, far_bank, kind='broadleaf', size=0.042, density=1.0, cap=24, seed=41, edge=0.05, gaps=0.0, colours=('#4f8a3a', '#5a9442', '#46803a'), avoid=avoid)
-grass_drifts(land, lambda x, y: (YF - 13.0 - y / S) / 2.0, size=0.026, density=1.0, cap=200, seed=47, avoid=avoid)
+wood(land, far_bank, kind='broadleaf', size=0.042, density=1.4, cap=30, seed=41, edge=0.05, gaps=0.0, colours=('#4f8a3a', '#5a9442', '#46803a'), avoid=avoid)
+grass_drifts(land, lambda x, y: (YF - 18.0 - y / S) / 2.0, size=0.026, density=1.0, cap=200, seed=47, avoid=avoid)
 
 # ------------------------------------------------------------------ people on the quays, the squares and the bridge
 KP = Kit(PL)

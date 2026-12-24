@@ -262,6 +262,7 @@ const OVERRIDES = Object.freeze({
   azores: 'gate',
   bali: 'monument',
   'post-office-bay': 'island',
+  'south-georgia': 'cathedral',
 });
 
 /** The kind of place a landmark model is (`model.id`, `model.name`): a key of LANDMARK_KINDS. */

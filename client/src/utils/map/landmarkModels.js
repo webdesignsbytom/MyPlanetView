@@ -11993,6 +11993,23 @@ export const LANDMARK_MODELS = [
     },
   },
   {
+    id: 'post-office-bay',
+    hq: true,
+    name: 'Post Office Bay',
+    latitude: -1.2328,
+    longitude: -90.4497,
+    maps: ['EC'],
+    places: ['XA'],
+    landmark: null,
+    aspect: 1.6993,
+    size: 0.642,
+    anchor: [0.5, 0.5114],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/post-office-bay-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/post-office-bay-320.webp', import.meta.url).href,
+    },
+  },
+  {
     id: 'potala-palace',
     hq: true,
     name: 'Potala Palace',
@@ -12475,6 +12492,23 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/rialto-bridge-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/rialto-bridge-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'richmond-bridge',
+    hq: true,
+    name: 'Richmond Bridge',
+    latitude: -42.7346,
+    longitude: 147.4384,
+    maps: ['AU'],
+    places: ['XT'],
+    landmark: null,
+    aspect: 1.5089,
+    size: 0.723,
+    anchor: [0.5, 0.5657],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/richmond-bridge-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/richmond-bridge-320.webp', import.meta.url).href,
     },
   },
   {
@@ -14289,6 +14323,23 @@ export const LANDMARK_MODELS = [
     images: {
       160: new URL('../../assets/map/landmarkModels/sousse-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/sousse-320.webp', import.meta.url).href,
+    },
+  },
+  {
+    id: 'south-georgia',
+    hq: true,
+    name: 'Grytviken',
+    latitude: -54.2811,
+    longitude: -36.5092,
+    maps: ['GB'],
+    places: ['GS'],
+    landmark: null,
+    aspect: 1.6813,
+    size: 0.649,
+    anchor: [0.5, 0.5166],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/south-georgia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/south-georgia-320.webp', import.meta.url).href,
     },
   },
   {

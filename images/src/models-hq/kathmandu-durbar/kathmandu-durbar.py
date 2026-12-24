@@ -247,7 +247,7 @@ def finial(cx, cy, z):
 def pagoda(cx, cy, z0, storeys, doors=3, banner=True):
     """A Newar pagoda: for each storey its brick walls with doorways or lattice windows on every side, a carved cornice
     beam and frieze, the tiled roof over it on its struts, bells on its eaves; a gilded finial and banner on the last."""
-    z = z0
+    z, tiers = z0, []
     for k, (wh, h, eh, rise) in enumerate(storeys):
         last = k == len(storeys) - 1
         K.box('brick', cx - wh, cy - wh, cx + wh, cy + wh, z - 0.25, z + h)
@@ -270,13 +270,26 @@ def pagoda(cx, cy, z0, storeys, doors=3, banner=True):
         roof(cx, cy, eh, eh, ze, top, top, rise)
         struts(cx, cy, wh, wh, eh, eh, z + max(0.3, h - 2.0), ze)
         bells(cx, cy, eh + LIP, eh + LIP, ze - 0.3)
-        if last and banner:
-            bm = K.bm('gold')
-            a, b = (cx, cy - top - 0.15, ze + rise + 0.12), (cx, cy - eh - LIP - 0.08, ze + 0.2)
-            beam(bm, a, b, 1.0, 0.0, 0.42, 0.06)
-            beam(bm, (b[0], b[1], b[2] + 0.1), (b[0], b[1], ze - 2.6), 1.0, 0.0, 0.42, 0.06)
+        tiers.append((ze, rise, eh, top))
         z = ze + rise - 0.25
     finial(cx, cy, z + 0.15)
+    if banner:
+        # the gilded patāka: from under the finial down the front of every roof, dropping from each eave onto the
+        # roof below and hanging free a little under the lowest
+        bm = K.bm('gold')
+
+        def over(k, d):
+            ze_, rise_, eh_, top_ = tiers[k]
+            return ze_ + 0.06 + (rise_ - 0.06) * (eh_ + LIP - d) / (eh_ + LIP - top_) + 0.28
+
+        d = tiers[-1][3] + 0.1
+        for k in range(len(tiers) - 1, -1, -1):
+            ze_, rise_, eh_, top_ = tiers[k]
+            de = eh_ + LIP + 0.08
+            beam(bm, (cx, cy - d, over(k, d)), (cx, cy - de, ze_ + 0.3), 1.0, 0.0, 0.5, 0.06)
+            low = over(k - 1, de) if k else ze_ - 1.0
+            beam(bm, (cx, cy - de, ze_ + 0.36), (cx, cy - de, low), 1.0, 0.0, 0.5, 0.06)
+            d = de
 
 
 # ------------------------------------------------------------------ the stepped plinths, their stairs, rails and guardian lions
@@ -331,10 +344,11 @@ def temple(cx, cy, steps, a0, a1, rise, storeys, stairs=((0.0, -1.0),), sw=1.3, 
     pagoda(cx, cy, plinth(cx, cy, steps, a0, a1, rise, stairs, sw), storeys, doors)
 
 
-temple(-12.0, -4.0, 9, 8.0, 4.4, 0.55, [(3.3, 3.4, 6.0, 2.4), (2.5, 2.0, 4.7, 1.9), (1.8, 1.8, 3.5, 2.4)], stairs=((0.0, -1.0), (1.0, 0.0)), sw=1.5)   # the Maju Deval
-temple(-15.0, 19.0, 12, 8.6, 4.4, 0.62, [(3.4, 3.8, 6.6, 2.5), (2.6, 2.5, 5.2, 2.1), (1.9, 2.1, 3.9, 2.7)], sw=1.3)                             # the Taleju
-temple(8.0, -12.0, 5, 5.6, 3.9, 0.6, [(2.6, 3.0, 4.9, 2.0), (1.95, 1.9, 3.8, 1.7), (1.45, 1.6, 2.8, 2.0)], sw=1.2)                               # the Trailokya Mohan Narayan
-temple(-23.0, -10.0, 3, 3.2, 2.5, 0.55, [(1.7, 2.5, 3.3, 1.5), (1.25, 1.4, 2.4, 1.6)], sw=0.8, doors=1)                                        # a small Narayan shrine
+MAJU = (-12.0, -4.0, 9, 7.4, 4.4, 0.5)
+temple(*MAJU, [(3.3, 3.4, 6.0, 3.0), (2.5, 2.0, 4.7, 2.4), (1.8, 1.8, 3.5, 2.9)], stairs=((0.0, -1.0), (1.0, 0.0)), sw=1.5)   # the Maju Deval
+temple(-15.0, 19.0, 12, 7.8, 4.4, 0.56, [(3.4, 3.8, 6.6, 3.1), (2.6, 2.5, 5.2, 2.6), (1.9, 2.1, 3.9, 3.2)], sw=1.3)       # the Taleju
+temple(8.0, -12.0, 5, 5.2, 3.9, 0.6, [(2.6, 3.0, 4.9, 2.5), (1.95, 1.9, 3.8, 2.1), (1.45, 1.6, 2.8, 2.4)], sw=1.2)         # the Trailokya Mohan Narayan
+temple(-23.0, -10.0, 3, 3.2, 2.5, 0.55, [(1.7, 2.5, 3.3, 1.9), (1.25, 1.4, 2.4, 1.9)], sw=0.8, doors=1)                  # a small Narayan shrine
 
 # ------------------------------------------------------------------ the old palace's front
 PX0, PX1, PY0, PY1, PH = 0.0, 21.0, 15.0, 23.0, 10.5
@@ -468,8 +482,8 @@ def on_stair(cx, cy, nx, ny, steps, a0, a1, rise, d, s):
     return (*fpt(cx, cy, nx, ny, d, s), steps * rise * (j + 1) / T - 0.03)
 
 
-SPOTS = [on_stair(-12.0, -4.0, nx, ny, 9, 8.0, 4.4, 0.55, d, s) for nx, ny, d, s in ((0.0, -1.0, 8.1, -0.8), (0.0, -1.0, 6.9, 0.7), (0.0, -1.0, 5.6, -0.4),
-                                                                                    (1.0, 0.0, 7.6, 0.6), (1.0, 0.0, 6.1, -0.7))]
+SPOTS = [on_stair(MAJU[0], MAJU[1], nx, ny, *MAJU[2:], d, s) for nx, ny, d, s in ((0.0, -1.0, 7.5, -0.8), (0.0, -1.0, 6.5, 0.7), (0.0, -1.0, 5.4, -0.4),
+                                                                                    (1.0, 0.0, 7.1, 0.6), (1.0, 0.0, 5.9, -0.7))]
 SPOTS +=[(x, y, 0.1) for x, y in ((-4.0, -21.0), (2.0, -24.0), (-18.0, -20.0), (13.0, -1.0), (-2.0, 5.0), (19.0, -16.0), (-27.0, 4.0), (5.0, 9.0),
                                     (-8.0, 10.0), (12.0, 11.5), (3.5, -2.0), (-21.0, 9.0), (16.0, -5.0), (25.0, -14.0), (8.5, -20.5), (-30.0, -2.0))]
 K.people(SPOTS, PL.people_scale(1.5), seed=2313)

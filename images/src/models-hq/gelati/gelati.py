@@ -41,7 +41,7 @@ NX, NY = -16.0, 11.0                               # St Nicholas's church
 BX, BY, BH = 14.0, -14.0, 2.2                      # the bell tower over the gate
 WY0, WY1 = -19.8, -19.0                            # the precinct's wall
 RECTS = [(X0 - AR - 0.2, -HW, NX1, HW), (PX0, PY0, PX1, -HW), (GX0 - 2.4, GY0, GX1, GY1), (NX - 3.0, NY - 3.0, NX + 3.0, NY + 3.0),
-         (BX - BH, BY - BH, BX + BH, BY + BH), (-12.0, WY0, 9.2, WY1), (19.4, WY0 - 0.2, 20.6, WY1 + 0.2)]
+         (BX - BH, BY - BH, BX + BH, BY + BH), (-12.0, WY0, 9.2, WY1), (19.0, WY0 - 0.2, 20.2, WY1 + 0.2)]
 YARD = (-3.0, WY1, 17.0, PY0)
 PATH = ((14.0, -34.0), (14.0, WY0), 2.0)
 
@@ -95,7 +95,9 @@ class Site:
 
     def pick(self, z, nzv, x, y):
         xm, ym = to_plan(x, y)
-        return self.flags if paved(xm, ym, x, y) else None
+        if paved(xm, ym, x, y):
+            return self.flags
+        return None
 
     def clear(self, x, y, r):
         xm, ym = to_plan(x, y)
@@ -187,25 +189,26 @@ def arcade(x0, y0, x1, y1, n, z0, zs, ztop, d=0.45, p=0.3, windows=(), win=(0.6,
     nx, ny = uy, -ux
     w = length / n
     r = w / 2 - p
+    jw, cr = min(0.2, 0.3 * r), min(0.11, 0.16 * r)                     # the jambs' second order, the colonnettes
     for k in range(n + 1):
         u0 = k * w - p if k else -ext[0]
         u1 = k * w + p if k < n else length + ext[1]
         K.relief('stone', x0, y0, nx, ny, -0.1, d, quad(u0, z0, u1, zs))
-        K.relief('trim', x0, y0, nx, ny, -0.1, d + 0.08, quad(u0 - 0.06, zs - 0.2, u1 + 0.06, zs))
+        K.relief('trim', x0, y0, nx, ny, -0.1, d + 0.08, quad(u0 - jw - 0.04, zs - 0.2, u1 + jw + 0.04, zs))
     for k in range(n):
         uc = (k + 0.5) * w
         left = uc - w / 2 if k else -ext[0]
         right = uc + w / 2 if k < n - 1 else length + ext[1]
         K.relief('stone', x0, y0, nx, ny, -0.1, d, [(left, zs)] + semi(uc, r, zs) + [(right, zs), (right, ztop), (left, ztop)])
-        K.relief('stone', x0, y0, nx, ny, -0.1, d - 0.16, ring_band(uc, r - 0.2, r, zs))
-        K.relief('stone', x0, y0, nx, ny, -0.1, d - 0.16, quad(uc - r, z0, uc - r + 0.2, zs - 0.2))
-        K.relief('stone', x0, y0, nx, ny, -0.1, d - 0.16, quad(uc + r - 0.2, z0, uc + r, zs - 0.2))
-        K.relief('trim', x0, y0, nx, ny, d - 0.05, d + 0.12, ring_band(uc, r, r + 0.2, zs))
-        for s in (-1.0, 1.0):
-            u = uc + s * (r - 0.1)
-            colonnette(x0 + ux * u + nx * (d - 0.12), y0 + uy * u + ny * (d - 0.12), z0, zs - 0.2, 0.11)
+        K.relief('stone', x0, y0, nx, ny, -0.1, d - 0.16, ring_band(uc, r - jw, r, zs))
+        K.relief('stone', x0, y0, nx, ny, -0.1, d - 0.16, quad(uc - r, z0, uc - r + jw, zs))
+        K.relief('stone', x0, y0, nx, ny, -0.1, d - 0.16, quad(uc + r - jw, z0, uc + r, zs))
+        K.relief('trim', x0, y0, nx, ny, d - 0.05, d + 0.12, ring_band(uc, r, r + jw, zs))
+        for side in (-1.0, 1.0):
+            u = uc + side * (r - jw / 2)
+            colonnette(x0 + ux * u + nx * (d - 0.12), y0 + uy * u + ny * (d - 0.12), z0, zs - 0.2, cr)
         if k in windows:
-            carved_window(x0 + ux * uc, y0 + uy * uc, win[2], win[0], win[1], nx, ny)
+            carved_window(x0 + ux * uc, y0 + uy * uc, win[2], win[0], win[1], nx, ny, min(1.0, d / 0.45))
 
 
 def open_arcade(x0, y0, x1, y1, n, z0, zs, ztop, t, p):
@@ -220,14 +223,14 @@ def open_arcade(x0, y0, x1, y1, n, z0, zs, ztop, t, p):
     for k in range(n + 1):
         u0, u1 = max(0.0, k * w - p), min(length, k * w + p)
         K.relief('stone', x0, y0, nx, ny, -t, 0.0, quad(u0, z0, u1, zs))
-        K.relief('trim', x0, y0, nx, ny, -t - 0.05, 0.1, quad(u0 - 0.06, zs - 0.2, u1 + 0.06, zs))
+        K.relief('trim', x0, y0, nx, ny, -t - 0.05, 0.1, quad(u0 - 0.2 if k else -0.1, zs - 0.2, u1 + 0.2 if k < n else length + 0.1, zs))
     for k in range(n):
         uc = (k + 0.5) * w
         K.relief('stone', x0, y0, nx, ny, -t, 0.0, [(uc - w / 2, zs)] + semi(uc, r, zs) + [(uc + w / 2, zs), (uc + w / 2, ztop), (uc - w / 2, ztop)])
         K.relief('trim', x0, y0, nx, ny, -0.05, 0.14, ring_band(uc, r, r + 0.2, zs))
-        for s in (-1.0, 1.0):
-            u = uc + s * (r - 0.1)
-            colonnette(x0 + ux * u + nx * 0.02, y0 + uy * u + ny * 0.02, z0, zs - 0.2, 0.11)
+        for side in (-1.0, 1.0):
+            u = uc + side * (r - 0.06)
+            colonnette(x0 + ux * u + nx * 0.05, y0 + uy * u + ny * 0.05, z0, zs - 0.2, 0.11)
 
 
 def plinth(ol, d=0.45):
@@ -301,7 +304,7 @@ def drum(cx, cy, r, n, z0, z1, rise, win, name):
     pts = polygon(cx, cy, r, n, 180.0 / n, 180.0 / n + 360.0)
     K.solid('stone', pts, z0, z1)
     K.band('trim', pts, z0, z0 + 0.6, 0.45)
-    ext = 0.4 * math.tan(math.pi / n)
+    ext = 0.3 * math.tan(math.pi / n)
     for k in range(n):
         arcade(*pts[k], *pts[(k + 1) % n], 1, z0 + 0.6, z1 - 1.7 * win[1] / 2.6, z1 - 0.5, d=0.3, p=0.22, windows=(0,) if k % 2 == 0 else (),
                win=(win[0], win[1], z0 + 0.6 + 0.45 * win[1]), ext=(ext, ext))
@@ -321,7 +324,7 @@ def apse(cx, cy, r, az, rise, z0, zs, win, d=0.4):
     e = d * math.tan(math.radians(18.0))
     for k in range(5):
         arcade(*pts[k], *pts[k + 1], 1, 0.8, zs, az - 0.3, d=d, p=0.25 * r / AR, windows=(0,) if 0 < k < 4 else (),
-               win=(win[0] * (1.0 if k == 2 else 0.8), win[1] * (1.0 if k == 2 else 0.75), z0), ext=(e if k else 0.0, e if k < 4 else 0.0))
+               win=(win[0] * (1.0 if k == 2 else 0.85), win[1] * (1.0 if k == 2 else 0.8), z0), ext=(e if k else 0.0, e if k < 4 else 0.0))
     K.cornice('trim', full, az, out=0.6, h=0.5)
     roof = offset_outline(full, 0.4)
     tent(roof, cx, cy, az - 0.05, rise, 7, roof[1:5])
@@ -342,21 +345,21 @@ for xa, xb in ((X0, CX - ARM), (CX + ARM, X1)):                         # the co
     for sy in (-1.0, 1.0):
         K.prism_x('tiles', xa - 0.4, xb + 0.4, coursed_lean(sy * (HW + 0.6), LOW - 0.2, sy * ARM, LOW + 1.6, 6, 0.1, 0.28))
 # the south side: the corners' arcades with their windows, the arm's over the porch, a little arcade over the lean-tos
-arcade(X0, -HW, CX - ARM, -HW, 2, 0.8, 7.4, LOW - 0.3, windows=(0, 1), win=(0.6, 2.2, 3.6), ext=(0.45, 0.0))
-arcade(CX + ARM, -HW, X1, -HW, 3, 0.8, 7.4, LOW - 0.3, windows=(1,), win=(0.6, 2.2, 3.6))
+arcade(X0, -HW, CX - ARM, -HW, 2, 0.8, 7.4, LOW - 0.3, windows=(0, 1), win=(0.45, 2.2, 3.6), ext=(0.45, 0.0))
+arcade(CX + ARM, -HW, X1, -HW, 3, 0.8, 7.4, LOW - 0.3, windows=(1,), win=(0.45, 2.2, 3.6))
 arcade(CX - ARM, -HW, CX + ARM, -HW, 3, LOW + 0.1, 12.0, HIGH - 0.3, windows=(1,), win=(0.5, 1.3, 10.5), ext=(0.25, 0.25))
-arcade(X0, -ARM, CX - ARM, -ARM, 4, LOW + 1.75, HIGH - 1.0, HIGH - 0.3, d=0.25, p=0.18, ext=(0.25, 0.0))
-arcade(CX + ARM, -ARM, X1, -ARM, 6, LOW + 1.75, HIGH - 1.0, HIGH - 0.3, d=0.25, p=0.18, ext=(0.0, 0.25))
-arcade(CX - ARM, -ARM, CX - ARM, -HW, 3, LOW + 1.75, HIGH - 1.0, HIGH - 0.3, d=0.25, p=0.18, ext=(0.0, 0.25))
+arcade(X0, -ARM, CX - ARM, -ARM, 4, LOW + 1.7, HIGH - 1.15, HIGH - 0.55, d=0.25, p=0.18, ext=(0.25, 0.0))
+arcade(CX + ARM, -ARM, X1, -ARM, 6, LOW + 1.7, HIGH - 1.15, HIGH - 0.55, d=0.25, p=0.18, ext=(0.0, 0.25))
+arcade(CX - ARM, -ARM, CX - ARM, -HW, 3, LOW + 1.7, HIGH - 1.15, HIGH - 0.55, d=0.25, p=0.18, ext=(0.0, 0.25))
 # the east side: the corners' arcades beside the apse, the window in the gable over it
 arcade(X0, -ARM, X0, -HW, 1, 0.8, 7.4, LOW - 0.3, windows=(0,), win=(0.6, 2.2, 3.6), ext=(0.0, 0.45))
 arcade(X0, HW, X0, ARM, 1, 0.8, 7.4, LOW - 0.3, windows=(0,), win=(0.6, 2.2, 3.6), ext=(0.45, 0.0))
 for x, y, nx, ny in ((X0, 0.0, -1.0, 0.0), (CX, -HW, 0.0, -1.0)):
     carved_window(x, y, HIGH + 0.25, 0.55, 1.4, nx, ny)
-apse(X0, 0.0, AR, AZ, 2.8, 3.0, 6.6, (0.6, 2.6))
+apse(X0, 0.0, AR, AZ, 2.8, 3.0, 6.6, (0.45, 2.6))
 K.box('stone', CX - 3.6, -3.6, CX + 3.6, 3.6, HIGH, HIGH + 3.6)          # the drum's square foot among the roofs
 K.cornice('trim', ring4(CX - 3.6, -3.6, CX + 3.6, 3.6), HIGH + 3.6, out=0.45, h=0.5)
-drum(CX, 0.0, 3.35, 12, HIGH + 3.5, HIGH + 11.5, 3.6, (0.42, 2.6), 'dome')
+drum(CX, 0.0, 3.35, 12, HIGH + 3.5, HIGH + 11.5, 3.6, (0.32, 2.6), 'dome')
 # the south porch: its door in three orders on its steps, an arch on its side, the cross in its gable
 PORCH = ring4(PX0, PY0, PX1, -HW)
 K.box('stone', PX0, PY0, PX1, -HW, -0.2, 7.0)
@@ -374,7 +377,7 @@ K.box('stone', X1, -HW, NX1, HW, -0.2, 8.0)
 plinth(NAR)
 K.cornice('trim', NAR, 8.0, out=0.6, h=0.5)
 K.prism_y('tiles', -HW - 0.5, HW + 0.5, coursed_lean(NX1 + 0.6, 7.75, X1 - 0.3, 9.6, 6, 0.1, 0.28))
-arcade(X1, -HW, NX1, -HW, 2, 0.8, 5.0, 7.7, d=0.4, windows=(0, 1), win=(0.5, 1.8, 2.2), ext=(0.0, 0.45))
+arcade(X1, -HW, NX1, -HW, 2, 0.8, 5.0, 7.7, d=0.4, windows=(0, 1), win=(0.36, 1.8, 2.2), ext=(0.0, 0.45))
 
 # ------------------------------------------------------------------ St George's church: its arcade, apse and drum
 GEO = ring4(GX0, GY0, GX1, GY1)
@@ -382,12 +385,12 @@ K.box('stone', GX0, GY0, GX1, GY1, -0.2, 7.0)
 plinth(GEO, 0.4)
 K.cornice('trim', GEO, 7.0, out=0.6, h=0.5)
 tile_gable(GX0, GY0, GX1, GY1, 7.0, 2.4, True, 6, 0.5, 0.4)
-arcade(GX0, GY0, GX1, GY0, 4, 0.8, 4.6, 6.7, d=0.4, windows=(1, 2), win=(0.45, 1.8, 2.0), ext=(0.4, 0.0))
-apse(GX0, (GY0 + GY1) / 2, 2.2, 5.8, 1.6, 1.8, 4.0, (0.35, 1.5), d=0.3)
+arcade(GX0, GY0, GX1, GY0, 4, 0.8, 4.6, 6.7, d=0.4, windows=(1, 2), win=(0.36, 1.8, 2.0), ext=(0.4, 0.0))
+apse(GX0, (GY0 + GY1) / 2, 2.2, 5.8, 1.6, 1.8, 4.0, (0.26, 1.5), d=0.3)
 cross(GX0, (GY0 + GY1) / 2, 7.55, 0.8, -1.0, 0.0)
 K.box('stone', 19.4, 5.4, 22.6, 8.6, 8.2, 9.8)
 K.cornice('trim', ring4(19.4, 5.4, 22.6, 8.6), 9.8, out=0.35, h=0.4)
-drum(21.0, 7.0, 1.6, 8, 9.6, 13.4, 1.9, (0.3, 1.4), 'george')
+drum(21.0, 7.0, 1.6, 8, 9.6, 13.4, 1.9, (0.2, 1.4), 'george')
 
 # ------------------------------------------------------------------ St Nicholas's church raised on its open arcade
 NB = ring4(NX - 3.0, NY - 3.0, NX + 3.0, NY + 3.0)
@@ -400,8 +403,8 @@ K.box('stone', NX - 2.0, NY - 2.0, NX + 2.0, NY + 2.0, 4.1, 8.0)
 K.cornice('trim', ring4(NX - 2.0, NY - 2.0, NX + 2.0, NY + 2.0), 8.0, out=0.5, h=0.45)
 tile_gable(NX - 2.0, NY - 2.0, NX + 2.0, NY + 2.0, 8.0, 1.6, True, 4, 0.4, 0.35)
 tile_gable(NX - 2.0, NY - 2.0, NX + 2.0, NY + 2.0, 8.0, 1.6, False, 4, 0.4, 0.35)
-arcade(NX - 2.0, NY - 2.0, NX + 2.0, NY - 2.0, 3, 4.6, 6.5, 7.6, d=0.3, p=0.2, windows=(1,), win=(0.35, 1.2, 5.0), ext=(0.3, 0.0))
-arcade(NX - 2.0, NY + 2.0, NX - 2.0, NY - 2.0, 3, 4.6, 6.5, 7.6, d=0.3, p=0.2, windows=(1,), win=(0.35, 1.2, 5.0), ext=(0.0, 0.3))
+arcade(NX - 2.0, NY - 2.0, NX + 2.0, NY - 2.0, 3, 4.6, 6.5, 7.6, d=0.3, p=0.2, windows=(1,), win=(0.24, 1.2, 5.0), ext=(0.3, 0.0))
+arcade(NX - 2.0, NY + 2.0, NX - 2.0, NY - 2.0, 3, 4.6, 6.5, 7.6, d=0.3, p=0.2, windows=(1,), win=(0.24, 1.2, 5.0), ext=(0.0, 0.3))
 K.spire(NX, NY, 9.5, 0.05, 1.3, M['iron'], sides=4, finial='cross', finial_mat=M['iron'], name='nicholasCross')
 
 # ------------------------------------------------------------------ the bell tower over the gate: its passage, the belfry and its bells
@@ -409,7 +412,6 @@ TB = ring4(BX - BH, BY - BH, BX + BH, BY + BH)
 for k in range(4):
     open_arcade(*TB[k], *TB[(k + 1) % 4], 1, -0.2, 2.3, 4.3, 0.8, 0.7)
     open_arcade(*TB[k], *TB[(k + 1) % 4], 2, 5.6, 7.2, 8.7, 0.5, 0.3)
-K.band('trim', TB, -0.2, 0.35, 0.3)
 K.box('stone', BX - BH, BY - BH, BX + BH, BY + BH, 4.3, 5.6)
 K.string_course('trim', TB, 4.45, out=0.3, h=0.3)
 K.band('trim', TB, 5.35, 5.65, 0.35)
@@ -425,10 +427,9 @@ for x in (BX - 0.8, BX + 0.8):
     K.blob('iron', x, BY, 7.25, 0.09)
 
 # ------------------------------------------------------------------ the precinct's wall of rubble stone and the gate's piers
-for x0, x1 in ((-12.0, 8.0),):
-    K.box('wall', x0, WY0, x1, WY1, -0.2, 2.4)
-    K.prism_x('trim', x0 - 0.05, x1 + 0.05, [(WY0 - 0.12, 2.38), (WY1 + 0.12, 2.38), (WY1 + 0.12, 2.52), ((WY0 + WY1) / 2, 2.75), (WY0 - 0.12, 2.52)])
-for x in (8.6, 20.0):
+K.box('wall', -12.0, WY0, 8.0, WY1, -0.2, 2.4)
+K.prism_x('trim', -12.05, 8.05, [(WY0 - 0.12, 2.38), (WY1 + 0.12, 2.38), (WY1 + 0.12, 2.52), ((WY0 + WY1) / 2, 2.75), (WY0 - 0.12, 2.52)])
+for x in (8.6, 19.6):
     K.box('stone', x - 0.6, WY0 - 0.2, x + 0.6, WY1 + 0.2, -0.2, 3.2)
     K.box('trim', x - 0.75, WY0 - 0.35, x + 0.75, WY1 + 0.35, 3.2, 3.45)
     K.hip('trim', x - 0.7, WY0 - 0.3, x + 0.7, WY1 + 0.3, 3.45, 0.55, over=0.0)
