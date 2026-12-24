@@ -1,10 +1,13 @@
-// The scrapbook lab's country page designs (24 Dec 2026, the user's wishes: "we have page for each
-// country", "create 4 differnet style for ... a page, on the dev page. then a blank page will just
-// be whatever the style is with the images and names removed", "when we create a page we add
-// images, stamps, the poster, notes, dates", "the pages can be bigger then the cover").
-// `paper` is the card under it (styles/scrapbook.css .scrap-page[data-paper]), `look` how its
-// photos are held (.scrap-print[data-look]), `tapes` the washi tapes it sticks things on with.
-// Dev server only; no tests, as the design lab.
+// The scrapbook's designs for a country's page (24 Dec 2026, the user's wishes: "we have page for
+// each country", "create 4 differnet style for ... a page, on the dev page. then a blank page will
+// just be whatever the style is with the images and names removed", "when we create a page we add
+// images, stamps, the poster, notes, dates", "the pages can be bigger then the cover"; the fourth,
+// Field atlas, deleted that day at the user's word). The scrapbook lab shows each
+// (pages/dev/ScrapbookLabPage.jsx); the scrapbook page draws DEFAULT_PAGE_DESIGN's till a design
+// can be chosen, and its search, sort and page buttons take the design's look too (the user: "these
+// parts will always need to match the scrapbook design the person selects"). `paper` is the card
+// under it (styles/scrapbook.css .scrap-page[data-paper]), `look` how its photos are held
+// (.scrap-print[data-look]), `tapes` the washi tapes it sticks things on with.
 export const PAGE_DESIGNS = Object.freeze([
   {
     id: 'collage',
@@ -46,3 +49,9 @@ export const PAGE_DESIGNS = Object.freeze([
     ],
   },
 ]);
+
+// The cover's rose collage, the user's favourite ("i love the front cover")
+export const DEFAULT_PAGE_DESIGN = 'collage';
+
+/** A design by its id, else the default one. */
+export const pageDesign = (id) => PAGE_DESIGNS.find((design) => design.id === id) || PAGE_DESIGNS.find((design) => design.id === DEFAULT_PAGE_DESIGN);

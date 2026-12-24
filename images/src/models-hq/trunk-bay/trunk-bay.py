@@ -141,22 +141,22 @@ def ridges(lines, rounding, rough, seed):
 def coast_v(u):
     """Where the waterline runs, as v for each u: the crescent of the beach, turning back past the headlands."""
     au = np.abs(u)
-    return np.where(au < 1.0, -0.30 - 0.30 * au * au, -0.60 + 1.1 * (au - 1.0))
+    return np.where(au < 1.0, -0.42 - 0.30 * au * au, -0.72 + 1.1 * (au - 1.0))
 
 
 DL = (V - coast_v(U)) / np.sqrt(1.0 + (0.6 * np.minimum(np.abs(U), 1.0)) ** 2) + 0.006 * perlin(U * 30.0, V * 30.0, 11)   # how far inland
 BEACH = np.where(DL > 0.0, 0.021 * (1.0 - np.exp(-DL / 0.05)), -0.02) + 0.0025 * fbm(U * 9.0, V * 9.0, 2, 12) * ss(0.03, 0.08, DL)
-HILLS = ridges([([(-0.98, 0.40, 0.30), (-0.58, 0.72, 0.44), (-0.05, 0.86, 0.40), (0.45, 0.76, 0.47), (0.98, 0.36, 0.32)], 1.0),
-                ([(-0.58, 0.72, 0.44), (-0.45, 0.30, 0.22)], 1.0), ([(0.45, 0.76, 0.47), (0.30, 0.32, 0.22)], 1.0),
-                ([(-0.05, 0.86, 0.40), (0.05, 0.42, 0.20)], 1.0)], 0.09, 0.12, 300)
-HILLS = np.maximum(0.0, HILLS) * ss(0.2, 0.42, DL) * (1.0 - ss(1.12, 1.40, R))
-HEADS = ridges([([(-0.96, 0.32, 0.30), (-1.07, -0.18, 0.19), (-0.98, -0.62, 0.07)], 1.35),
-                ([(0.96, 0.30, 0.30), (1.08, -0.20, 0.18), (0.97, -0.60, 0.065)], 1.35)], 0.03, 0.18, 400)
-HEADS = HEADS * (1.0 - ss(1.2, 1.42, R)) + 0.012 * (ridged(U * 14.0, V * 14.0, 4, 410) - 0.4) * ss(0.0, 0.03, HEADS)
-CAY_AT = (-0.34, -0.95)
-CAY = ridges([([(-0.56, -0.92, 0.07), (-0.44, -0.97, 0.11), (-0.31, -0.95, 0.085), (-0.19, -0.90, 0.05), (-0.12, -0.86, 0.02)], 1.5),
-              ([(-0.44, -0.97, 0.11), (-0.46, -1.06, 0.05)], 1.7), ([(-0.31, -0.95, 0.085), (-0.27, -0.87, 0.04)], 1.7)], 0.02, 0.2, 500)
-CAY = CAY + 0.012 * (ridged(U * 22.0, V * 22.0, 4, 510) - 0.4) * ss(0.0, 0.03, CAY)
+HILLS = ridges([([(-0.98, 0.36, 0.36), (-0.60, 0.70, 0.58), (-0.08, 0.84, 0.52), (0.42, 0.74, 0.62), (0.98, 0.32, 0.38)], 1.3),
+                ([(-0.60, 0.70, 0.58), (-0.48, 0.30, 0.24)], 1.3), ([(0.42, 0.74, 0.62), (0.30, 0.30, 0.24)], 1.3),
+                ([(-0.08, 0.84, 0.52), (0.02, 0.44, 0.22)], 1.3)], 0.08, 0.14, 300)
+HILLS = np.maximum(0.0, HILLS) * ss(0.3, 0.52, DL) * (1.0 - ss(1.12, 1.40, R))
+HEADS = ridges([([(-0.96, 0.22, 0.30), (-1.06, -0.30, 0.18), (-0.96, -0.74, 0.065)], 1.05),
+                ([(0.96, 0.20, 0.30), (1.07, -0.32, 0.17), (0.95, -0.73, 0.06)], 1.05)], 0.04, 0.16, 400)
+HEADS = HEADS * (1.0 - ss(1.25, 1.44, R)) + 0.012 * (ridged(U * 14.0, V * 14.0, 4, 410) - 0.4) * ss(0.0, 0.03, HEADS)
+CAY_AT = (-0.32, -1.05)
+CAY = ridges([([(-0.58, -1.02, 0.10), (-0.46, -1.08, 0.18), (-0.32, -1.06, 0.155), (-0.18, -1.00, 0.09), (-0.08, -0.95, 0.03)], 1.9),
+              ([(-0.46, -1.08, 0.18), (-0.49, -1.17, 0.07)], 2.0), ([(-0.32, -1.06, 0.155), (-0.28, -0.97, 0.07)], 2.0)], 0.03, 0.28, 500)
+CAY = CAY + (0.02 * (ridged(U * 16.0, V * 16.0, 4, 510) - 0.4) + 0.008 * (ridged(U * 45.0, V * 45.0, 3, 520) - 0.4)) * ss(0.0, 0.03, CAY)
 H = np.maximum.reduce([BEACH + HILLS, HEADS, CAY])
 H = np.where(H > 0.0, H, 0.0)
 LAND = H > 0.0004
@@ -194,7 +194,7 @@ SHALLOW = np.clip(1.4 * blur(LAND.astype(np.float64), 70) + 0.55 * ss(-1.35, -0.
 NEAR_ROCK = blur(((HEADS > 0.0004) | (CAY > 0.0004)).astype(np.float64), 22)
 REEF = np.clip(ss(0.04, 0.3, NEAR_ROCK) * ss(-0.05, 0.25, fbm(U * 7.0, V * 7.0, 3, 600) + 0.3 * NEAR_ROCK), 0.0, 1.0) * (1.0 - LANDW)
 SAND = ss(-0.05, 0.05, 0.15 + 0.02 * perlin(U * 8.0, V * 8.0, 610) - DL) * (np.abs(U) < 1.06) * (HEADS < 0.012) * (CAY < 0.0004)
-ROCK = np.clip(np.maximum(ss(0.5, 0.9, SLOPE) * ss(0.0004, 0.004, np.maximum(HEADS, CAY)), ss(0.0004, 0.003, CAY) * (1.0 - ss(0.07, 0.09, CAY)))
+ROCK = np.clip(np.maximum(ss(0.5, 0.9, SLOPE) * ss(0.0004, 0.004, HEADS) * (1.0 - ss(0.03, 0.06, HEADS)), ss(0.0004, 0.003, CAY) * (1.0 - ss(0.12, 0.15, CAY) * (1.0 - ss(0.5, 0.9, SLOPE))))
                * (1.0 - SAND), 0.0, 1.0)
 ROCK = np.maximum(ROCK, ss(0.0004, 0.002, HEADS) * (1.0 - ss(0.015, 0.035, HEADS)) * (BEACH + HILLS < HEADS))   # the headlands' rocky feet
 WET = ss(0.0, 0.006, DL) * (1.0 - ss(0.012, 0.026, DL)) * SAND
@@ -340,7 +340,7 @@ class _Woodland:
         return on_ground(x, y, r)
 
     def slope(self, x, y, e=0.008):
-        return field(SLOPE, x, y)
+        return min(field(SLOPE, x, y), 1.3)                         # the woods climb the steepest of these hills
 
     def clear(self, x, y, r=0.0, margin=0.03):
         return (math.hypot(x, y) + r < 1.45 - margin and field(SAND, x, y) < 0.05 and field(ROCK, x, y) < 0.2 and field(H, x, y) > 0.006
@@ -456,17 +456,19 @@ for k in range(2):
 
 # ------------------------------------------------------------------ the woods: rounded crowns over the hills and headlands
 sc.wood(WOODS, lambda x, y: 1.0 if field(H, x, y) > 0.02 and field(SAND, x, y) < 0.05 else -1.0, kind='broadleaf', size=0.05, density=1.5,
-        cap=1200, seed=631, colours=('#3d7530', '#4d8538', '#2f6128'), gaps=0.08, edge=0.15)
+        cap=1100, seed=631, colours=('#3d7530', '#4d8538', '#2f6128'), gaps=0.08, edge=0.15)
+sc.wood(WOODS, lambda x, y: 1.0 if field(H, x, y) > 0.02 and field(SAND, x, y) < 0.05 else -1.0, kind='broadleaf', size=0.04, density=1.2,
+        cap=260, seed=632, colours=('#6b9a3f', '#7aa648', '#5a8a36'), gaps=0.3, edge=0.15)   # paler crowns among them, gumbo limbo and genip
 print('woods', round(time.time() - T0, 1))
 
 # ------------------------------------------------------------------ Trunk Cay: its scrub, the surf at its foot
 SCRUB = []
 for _ in range(3000):
-    if len(SCRUB) >= 70:
+    if len(SCRUB) >= 140:
         break
-    u, v = CAY_AT[0] + rng.uniform(-0.16, 0.16), CAY_AT[1] + rng.uniform(-0.1, 0.1)
+    u, v = CAY_AT[0] + rng.uniform(-0.24, 0.24), CAY_AT[1] + rng.uniform(-0.12, 0.12)
     x, y = to_xy(u, v)
-    if field(CAY, x, y) > 0.03 and field(SLOPE, x, y) < 0.9:
+    if field(CAY, x, y) > 0.05 and field(SLOPE, x, y) < 1.0 and field(ROCK, x, y) < 0.5:
         r = rng.uniform(0.008, 0.016)
         SCRUB.append(((x, y, G + hgt(x, y) + 0.35 * r), r, 0.7))
 blob_cloud('tbCayScrub', material('tbScrub', '#5f7d36', 0.85, vary='#73893f', vary_scale=60, bump=0.4, bump_scale=200), SCRUB, subdivisions=2)
@@ -507,14 +509,14 @@ sc._mesh('tbBoulders', BV, BF, [cavity(material('tbBoulder', '#7a6e63', 0.85, va
 
 # ------------------------------------------------------------------ the snorkel trail's buoys curving out round the cay
 BUOYS, BUOYS2 = [], []
-trail = sc._resample(sc._spline([(-0.66, -0.44), (-0.72, -0.72), (-0.64, -1.06), (-0.40, -1.17), (-0.12, -1.08), (-0.02, -0.84), (0.0, -0.56)], 10), 0.06)[0]
+trail = sc._resample(sc._spline([(-0.70, -0.58), (-0.78, -0.90), (-0.70, -1.20), (-0.40, -1.32), (-0.08, -1.22), (0.06, -0.98), (0.05, -0.68)], 10), 0.06)[0]
 for k, (u, v) in enumerate(trail):
     x, y = to_xy(u, v)
     if field(H, x, y) <= 0.0 and math.hypot(x, y) < 1.4:
         (BUOYS if k % 2 else BUOYS2).append(((x, y, G + 0.002), 0.0065, 0.8))
 blob_cloud('tbBuoysWhite', material('tbBuoyWhite', '#f3f1ea', 0.4), BUOYS, subdivisions=2)
 blob_cloud('tbBuoysYellow', material('tbBuoyYellow', '#f0b429', 0.4), BUOYS2, subdivisions=2)
-sx, sy = to_xy(-0.68, -0.50)                                            # the trail's marker at its start
+sx, sy = to_xy(-0.71, -0.63)                                            # the trail's marker at its start
 cylinder('tbMarkerFloat', bpy.data.materials['tbBuoyWhite'], 0.011, 0.012, (sx, sy, G - 0.004), segs=20)
 cylinder('tbMarkerPole', material('tbPole', '#6d6a66', 0.5, metallic=0.5), 0.0016, 0.03, (sx, sy, G + 0.008), segs=8)
 blob_cloud('tbMarkerTop', bpy.data.materials['tbBuoyYellow'], [((sx, sy, G + 0.04), 0.0045, 1.0)], subdivisions=2)
@@ -534,7 +536,7 @@ def lying(name, x, y, z, a, shirt, scale, face_down=False):
 PS = PL.people_scale(exaggerate=1.5)
 SNORKEL = material('tbSnorkel', '#f2c232', 0.4)
 MASK = material('tbMask', '#2c3e50', 0.3)
-for k, (u, v) in enumerate(((-0.66, -0.82), (-0.52, -1.10), (-0.20, -1.12), (-0.06, -0.72))):
+for k, (u, v) in enumerate(((-0.74, -0.86), (-0.58, -1.28), (-0.16, -1.25), (0.03, -0.86))):
     x, y = to_xy(u, v)
     a = rng.uniform(0, 2 * math.pi)
     m = lying(f'tbSnork{k}', x, y, G - 0.0055 * PS, a, rng.choice(('blue', 'green', 'yellow')), PS, face_down=True)
@@ -647,7 +649,37 @@ def sloop(u, v, heading, L):
         cylinder(f'tbStanchion{k}', MET, 0.0006, 0.022, (x, y, G + 0.030 * L + 0.035 * L * ((k % 11) / 11) ** 2.2), segs=6)
 
 
-sloop(0.62, -1.02, math.atan2(*reversed(to_xy(0.4, 1.0))) + 0.5, 0.21)
+sloop(0.52, -1.02, math.atan2(*reversed(to_xy(0.4, 1.0))) + 0.5, 0.30)
+
+# ------------------------------------------------------------------ the lifeguard's stand on the sand
+LG = bmesh.new()
+lu = 0.12
+lv = float(coast_v(np.array(lu))) + 0.075
+lx, ly = to_xy(lu, lv)
+la = math.atan2(*reversed(to_xy(0.0, -1.0)))
+lz = G + hgt(lx, ly) - 0.003
+
+
+def lg_box(a, b, z0, z1, w, d):
+    c, s_ = math.cos(la), math.sin(la)
+    m = Matrix.Translation((lx + a * c - b * s_, ly + a * s_ + b * c, lz + (z0 + z1) / 2)) @ Matrix.Rotation(la, 4, 'Z')
+    bmesh.ops.create_cube(LG, size=1.0, matrix=m @ Matrix.Diagonal((w, d, z1 - z0, 1.0)))
+
+
+for a in (-0.014, 0.014):
+    for b in (-0.014, 0.014):
+        lg_box(a, b, 0.0, 0.05, 0.003, 0.003)                            # its four legs
+lg_box(0.0, 0.0, 0.048, 0.052, 0.036, 0.036)                             # the platform
+lg_box(-0.01, 0.0, 0.052, 0.062, 0.012, 0.026)                           # the seat
+lg_box(-0.017, 0.0, 0.062, 0.082, 0.003, 0.026)                          # its back
+for b in (-0.016, 0.016):
+    lg_box(0.0, b, 0.052, 0.062, 0.032, 0.002)                           # the side rails
+    lg_box(-0.016, b, 0.052, 0.098, 0.002, 0.002)                        # the roof's posts
+lg_box(0.012, 0.0, 0.03, 0.033, 0.004, 0.02)                             # a rung of the ladder
+lg_box(0.02, 0.0, 0.015, 0.018, 0.004, 0.02)
+lg_box(-0.006, 0.0, 0.098, 0.102, 0.044, 0.044)                          # the sunshade roof
+finish('tbLifeguard', LG, material('tbLifeguardWood', '#f1efe6', 0.6), smooth_sides=False)
+K.people([(lx / S, ly / S, (lz - G + 0.052) / S)], PS, seed=77)            # the lifeguard on watch
 
 K.build({})
 print('scene', round(time.time() - T0, 1))

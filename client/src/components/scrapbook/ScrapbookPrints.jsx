@@ -24,23 +24,31 @@ const TILTED = new Set(['kraft', 'chalk', 'postcard']);
  * rest. A print opens the photos full screen (PhotoAlbumViewer), stepping through them all.
  * They're fetched only once the page comes near the screen (`near`); until then, and while they
  * load, the prints' empty frames hold their room. A sight ticked "been here" with no photo
- * says so, in the page's handwriting.
+ * says so, in the page's handwriting. With a `country` (a country's own page, 24 Dec 2026),
+ * the map's photos of that country; `sight` is then the page (`{ id, name }`), and as how many
+ * there are isn't known till they come, the empty frames stand in for a full set till then.
  */
-function ScrapbookPrints({ mapId, sight, near, look = 'kraft', tapes = [] }) {
-  const count = sight.photoCount || 0;
-  const { photos, nextCursor, loading, error, loadMore } = useScrapbookPhotos(mapId, sight.landmarkId, { enabled: near && count > 0 });
+function ScrapbookPrints({ mapId, sight, country = null, near, look = 'kraft', tapes = [] }) {
+  const id = country ? sight.id : sight.landmarkId;
+  // How many there are: a landmark's stamp says; a country's, null (not known)
+  const count = country ? null : sight.photoCount || 0;
+  const { photos, nextCursor, loading, loaded, error, loadMore } = useScrapbookPhotos(mapId, country ? null : sight.landmarkId, {
+    enabled: near && (country ? true : count > 0),
+    country,
+  });
   const [index, setIndex] = useState(null);
 
-  if (!count) {
+  if (count === 0 || (country && loaded && !photos.length)) {
     return (
       <p className='scrap-no-photos' data-sight-prints='none'>
-        Been here, no photos of it on the map yet.
+        {country ? `No photos of ${sight.name} on the map yet.` : 'Been here, no photos of it on the map yet.'}
       </p>
     );
   }
 
   const shown = photos.slice(0, SCRAPBOOK_PRINTS);
-  const frames = shown.length ? shown : Array.from({ length: Math.min(count, SCRAPBOOK_PRINTS) }, () => null);
+  const frames = shown.length ? shown : Array.from({ length: Math.min(count ?? SCRAPBOOK_PRINTS, SCRAPBOOK_PRINTS) }, () => null);
+  const more = country ? photos.length > SCRAPBOOK_PRINTS || Boolean(nextCursor) : count > SCRAPBOOK_PRINTS;
   const busy = !shown.length && !error;
 
   return (
@@ -52,9 +60,9 @@ function ScrapbookPrints({ mapId, sight, near, look = 'kraft', tapes = [] }) {
       ) : (
         <ul className='scrap-print-list'>
           {frames.map((photo, i) => {
-            const style = { '--tilt': `${TILTED.has(look) ? printTilt(sight.landmarkId, i) : 0}deg` };
+            const style = { '--tilt': `${TILTED.has(look) ? printTilt(id, i) : 0}deg` };
             const tape = tapes[i % Math.max(tapes.length, 1)] || { tone: 'mustard', pattern: 'plain' };
-            const heart = look === 'chalk' && hashOf(`heart:${sight.landmarkId}:${i}`) % 3 === 0;
+            const heart = look === 'chalk' && hashOf(`heart:${id}:${i}`) % 3 === 0;
             const caption = look === 'kraft' && photo ? photoCaption(photo) || formatDay(photo.takenAt || '') : '';
             const print = (
               <span className='scrap-print' data-look={look} style={style}>
@@ -74,7 +82,7 @@ function ScrapbookPrints({ mapId, sight, near, look = 'kraft', tapes = [] }) {
                   <button
                     type='button'
                     className='scrap-print-button'
-                    aria-label={`Open photo ${i + 1} of ${count} of ${sight.name}${photoCaption(photo) ? `: ${photoCaption(photo)}` : ''}`}
+                    aria-label={`Open photo ${i + 1}${count ? ` of ${count}` : ''} of ${sight.name}${photoCaption(photo) ? `: ${photoCaption(photo)}` : ''}`}
                     onClick={() => setIndex(i)}
                     data-sight-print={photo.id}
                   >
@@ -91,9 +99,9 @@ function ScrapbookPrints({ mapId, sight, near, look = 'kraft', tapes = [] }) {
         </ul>
       )}
       {busy && loading ? <span className='sr-only'>Loading the photos of {sight.name}…</span> : null}
-      {count > SCRAPBOOK_PRINTS && shown.length ? (
+      {more && shown.length ? (
         <button type='button' className='scrap-all-photos' onClick={() => setIndex(0)} data-sight-all-photos=''>
-          All {count} photos
+          {count ? `All ${count} photos` : 'All the photos'}
         </button>
       ) : null}
 

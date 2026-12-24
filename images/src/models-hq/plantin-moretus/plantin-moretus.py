@@ -164,7 +164,8 @@ land = Ground(base=lambda x, y: 0.0, grass=('#5d8a3b', '#679442'))
 ISETT = land.mat(SETT)
 IFLAG = land.mat(FLAG)
 IGRAV = land.mat(GRAVEL)
-land.build()
+ISIDE = land.mat(material('pmSettSide', '#878077', 0.9, vary='#807970', vary_scale=60, bump=0.15, bump_scale=300))
+land.ob = ground_tile(land.z, land.mats, land.pick, rings=300, segs=900, side_as={ISETT: ISIDE})   # the setts' own colour, plain, over the edge
 K = Kit(PL)
 
 

@@ -181,6 +181,9 @@ export const DEV_OLD_BUTTON_LAB_PAGE_URL = '/dev/button-lab';
 // The hero lab: the home page's top drawn radically different ways, to pick from (22 Dec 2026, the
 // user's wish)
 export const DEV_HERO_LAB_PAGE_URL = '/dev/hero-lab';
+// The celebration lab: the screen a country marked visited plays, drawn new ways, to pick from (24
+// Dec 2026, the user's wish)
+export const DEV_CELEBRATION_LAB_PAGE_URL = '/dev/celebration-lab';
 // New looks for the medal, share and social images, to pick from (22 Dec 2026)
 export const DEV_SHARE_CARD_LAB_PAGE_URL = '/dev/share-cards';
 // The site's other pictures, as drawn today (24 Dec 2026): the poster, postcards, stories, videos

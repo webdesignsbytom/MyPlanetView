@@ -20,7 +20,7 @@ from parts import *
 
 setup(top='paving')
 rng = random.Random(1782)
-PL = Plan(0.075, origin=(0.0, 4.5))
+PL = Plan(0.09, origin=(0.0, 2.0))
 S = PL.S
 K = Kit(PL)
 UID = itertools.count()
@@ -68,9 +68,15 @@ M['carTyre'] = material('carTyre', '#26272a', 0.8)
 
 turf = bpy.data.objects['turf']
 turf.data.materials[0] = M['cbPave']
+# the base's rounded edge and side in the paving's own colour, plain, so no courses of blocks show there
+M['cbPaveSide'] = material('cbPaveSide', '#bbb5a9', 0.7, vary='#b3ada1', vary_scale=14, bump=0.05, bump_scale=200)
+turf.data.materials.append(M['cbPaveSide'])
+for poly in turf.data.polygons:
+    if math.hypot(poly.center.x, poly.center.y) > PLINTH_R - 0.012:
+        poly.material_index = 1
 
 # ------------------------------------------------------------------ the plan (metres; x east, y north, the fountain at the origin)
-R_BASIN, R_WALL, R_LAWN, R_KERB, R_RING = 7.02, 7.8, 8.8, 9.1, 12.8
+R_BASIN, R_WALL, R_LAWN, R_KERB, R_RING = 7.02, 7.8, 8.8, 9.1, 12.3
 WATER = 0.6
 HD = math.radians(-145.0)            # the way the lions stride: towards the near left
 GS = 2.0                             # the sculpture drawn this much larger than life
@@ -182,18 +188,22 @@ def lion(sc, f, step, look):
     E(-0.72, 0.0, 0.84, 0.36, 0.29, 0.34, pitch=-0.1)                   # the haunch
     E(-0.15, 0.0, 0.84, 0.68, 0.27, 0.28, pitch=0.06)                   # the body
     E(0.42, 0.0, 0.9, 0.36, 0.32, 0.4, pitch=0.25)                      # the chest
-    E(0.62, 0.0, 1.2, 0.36, 0.38, 0.46, pitch=0.5)                      # the mane's mass
-    for j in range(16):                                                 # its locks round the face
-        a = 2 * math.pi * j / 16
-        E(0.74 - 0.05 * math.sin(a), 0.36 * math.cos(a), 1.26 + 0.4 * math.sin(a), 0.15, 0.12, 0.13, roll=a, pitch=0.4)
-    for j in range(7):                                                  # and down the neck
-        E(0.38 - 0.06 * j, 0.0 + 0.12 * ((-1) ** j), 1.32 - 0.05 * j, 0.16, 0.16, 0.12, pitch=0.3)
+    E(0.6, 0.0, 1.2, 0.36, 0.37, 0.46, pitch=0.5)                       # the mane's mass
+    lr = random.Random(int(f.x * 100) & 0xffff)
+    for ring, (ur, rr, n, ln) in enumerate(((0.8, 0.3, 18, 0.16), (0.64, 0.4, 20, 0.2), (0.46, 0.38, 14, 0.2))):
+        for j in range(n):                                              # its locks in flames round the face and down the neck
+            a = 2 * math.pi * (j + 0.5 * ring) / n + lr.uniform(-0.08, 0.08)
+            if ring == 2 and math.sin(a) < -0.3:
+                continue
+            E(ur - 0.04 * math.sin(a), rr * math.cos(a), 1.3 + rr * 1.1 * math.sin(a), 0.09, 0.065, ln * lr.uniform(0.85, 1.15),
+              roll=a - math.pi / 2, pitch=0.25)
     hy = look * 0.12
     E(0.98, hy, 1.38, 0.27, 0.22, 0.23, pitch=0.15, yaw=look)          # the head
     E(1.08, hy - 0.1, 1.47, 0.08, 0.07, 0.05)                           # the brows
     E(1.08, hy + 0.1, 1.47, 0.08, 0.07, 0.05)
-    E(1.23, hy * 1.2, 1.28, 0.17, 0.14, 0.12, pitch=-0.1, yaw=look)    # the muzzle
-    E(1.36, hy * 1.3, 1.33, 0.07, 0.075, 0.05)                          # the nose
+    E(1.12, hy * 1.1, 1.43, 0.17, 0.08, 0.06, pitch=-0.35, yaw=look)   # the bridge of the nose
+    E(1.24, hy * 1.2, 1.28, 0.2, 0.16, 0.13, pitch=-0.1, yaw=look)     # the muzzle
+    E(1.4, hy * 1.3, 1.34, 0.07, 0.085, 0.055)                          # the nose
     E(1.18, hy * 1.2, 1.13, 0.15, 0.1, 0.07, pitch=0.1, yaw=look)      # the jaw
     for s in (-1, 1):
         E(0.84, hy + s * 0.18, 1.6, 0.06, 0.06, 0.08)                   # the ears
@@ -242,33 +252,95 @@ def wheel(name, f, u, v, w, r):
             f.t(0.05))
 
 
-# the car: its floor, the sides sweeping up into the scrolled prow, the low back; carved panels on its sides
-BODY = [(-1.8, 0.5), (0.2, 0.5), (0.48, 0.66), (0.62, 0.95), (0.64, 1.3), (0.55, 1.56), (0.4, 1.66), (0.28, 1.58), (0.22, 1.4),
-        (0.05, 1.15), (-0.4, 1.06), (-1.2, 1.06), (-1.62, 1.1), (-1.82, 1.2), (-1.9, 1.1)]
-side_solid('marble', G0, BODY, -0.7, 0.7)
+# the car: a carved tub lofted through its sections, bulging at its sides and sweeping up at the front into the prow,
+# softened; a rolled rim round its top, scrolled volutes either side of the prow with a shell between them, and on each
+# side a moulded panel with three rosettes and garlands swagged between them
+CAR = [(-1.86, 0.8, 1.16, 0.56), (-1.76, 0.6, 1.15, 0.7), (-1.45, 0.5, 1.1, 0.77), (-0.9, 0.47, 1.06, 0.79), (-0.35, 0.48, 1.08, 0.79),
+       (0.05, 0.53, 1.2, 0.75), (0.3, 0.62, 1.38, 0.65), (0.47, 0.78, 1.56, 0.5), (0.58, 0.98, 1.68, 0.34), (0.64, 1.2, 1.74, 0.18)]
+
+
+def car_w(u, frac):
+    """The tub's half-width at u, at `frac` of its height."""
+    for (u0, _, _, w0), (u1, _, _, w1) in zip(CAR, CAR[1:]):
+        if u0 <= u <= u1:
+            w = w0 + (w1 - w0) * (u - u0) / (u1 - u0)
+            return w * (0.9 + 0.1 * math.sin(math.pi * min(1.0, frac / 0.55) / 2)) if frac < 0.55 else w * (1.0 - 0.1 * (frac - 0.55) / 0.45)
+    return CAR[-1][3]
+
+
+def car_z(u, frac):
+    for (u0, b0, t0, _), (u1, b1, t1, _) in zip(CAR, CAR[1:]):
+        if u0 <= u <= u1:
+            k = (u - u0) / (u1 - u0)
+            return b0 + (b1 - b0) * k + ((t0 + (t1 - t0) * k) - (b0 + (b1 - b0) * k)) * frac
+    return CAR[-1][2]
+
+
+rings = []
+for u, wb, wt, W in CAR:
+    sec = [(W * 0.9, wt), (W, wb + (wt - wb) * 0.55), (W * 0.92, wb + (wt - wb) * 0.2), (W * 0.62, wb + 0.03), (0.0, wb),
+           (-W * 0.62, wb + 0.03), (-W * 0.92, wb + (wt - wb) * 0.2), (-W, wb + (wt - wb) * 0.55), (-W * 0.9, wt), (0.0, wt - 0.05)]
+    rings.append([G0.p(u, v, w) for v, w in sec])
+subsurf(loft('cbCar', M['cbMarble'], rings), 2)
+rim = [G0.p(u, s * W * 0.86, wt + 0.02) for s in (1, -1) for u, wb, wt, W in (CAR[1:] if s > 0 else list(reversed(CAR[1:])))]
+tube('cbCarRim', M['cbMarble'], rim + [rim[0]], G0.t(0.055), resolution=3)
 for s in (-1, 1):
-    v = s * 0.7
-    vo = s * 0.76
-    side_solid('marble', G0, [(-1.55, 0.6), (0.05, 0.6), (0.05, 0.98), (-1.55, 0.98)], v, s * 0.72)           # the panel's field
-    for (ua, wa), (ub, wb) in (((-1.6, 0.56), (0.1, 0.64)), ((-1.6, 0.94), (0.1, 1.02)), ((-1.6, 0.56), (-1.52, 1.02)), ((0.02, 0.56), (0.1, 1.02))):
-        side_solid('marble', G0, [(ua, wa), (ub, wa), (ub, wb), (ua, wb)], v, vo)                              # its moulded frame
-    for k in range(3):                                                                                         # garlands and a medallion
-        uc = -1.25 + 0.55 * k
+    # the volute either side of the prow, and the moulded panel, rosettes and garlands on the side
+    vol = []
+    for i in range(30):
+        th = 3.2 * math.pi * i / 29
+        r = 0.2 * (1.0 - th / (3.7 * math.pi))
+        vol.append(G0.p(0.5 + r * math.cos(th), s * 0.36, 1.46 + r * math.sin(th)))
+    tube(nm('cbVolute'), M['cbMarble'], vol, G0.t(0.045), resolution=3)
+    frame = []
+    for u, fr in ((-1.45, 0.25), (-0.05, 0.25), (-0.05, 0.82), (-1.45, 0.82)):
+        frame.append((u, fr))
+    pts = []
+    for (ua, fa), (ub, fb) in zip(frame, frame[1:] + frame[:1]):
+        for j in range(8):
+            t = j / 8
+            u, fr = ua + (ub - ua) * t, fa + (fb - fa) * t
+            pts.append(G0.p(u, s * (car_w(u, fr) + 0.012), car_z(u, fr)))
+    tube(nm('cbPanel'), M['cbMarble'], pts + [pts[0]], G0.t(0.035), resolution=2)
+    for k in range(3):
+        u = -1.2 + 0.46 * k
+        fr = 0.5
+        c = G0.p(u, s * (car_w(u, fr) + 0.02), car_z(u, fr))
+        rm = Matrix.Translation(c) @ G0.rot() @ Matrix.Rotation(-s * math.pi / 2, 4, 'X')
+        cylinder(nm('cbRosette'), M['cbMarble'], G0.t(0.13), G0.t(0.05), (0, 0, 0), segs=20, matrix=rm, bevel=G0.t(0.012))
+        lathe(nm('cbBoss'), M['cbMarble'], [(G0.t(0.07), 0.0), (G0.t(0.05), G0.t(0.05)), (0.0, G0.t(0.07))], (0, 0, G0.t(0.05)), segs=12, matrix=rm, smooth=True)
         bm = K.bm('marble')
-        bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0, matrix=Matrix.Translation(G0.p(uc, s * 0.73, 0.79)) @ G0.rot()
-                                   @ Matrix.Diagonal((G0.t(0.13), G0.t(0.06), G0.t(0.13), 1.0)))
-    side_solid('marble', G0, [(0.3, 1.0), (0.66, 1.0), (0.66, 1.08), (0.3, 1.08)], -0.74, 0.74)                # a band round the prow
-# the scroll at the prow's top, across its width
-cyl_m = Matrix.Translation(G0.p(0.46, 0.0, 1.52)) @ G0.rot() @ Matrix.Rotation(math.pi / 2, 4, 'X')
-cylinder('cbScroll', M['cbMarble'], G0.t(0.16), G0.t(1.5), (0, 0, -G0.t(0.75)), segs=24, matrix=cyl_m, bevel=G0.t(0.02))
-for s in (-1, 1):
-    cylinder(nm('cbScrollEye'), M['cbMarble'], G0.t(0.2), G0.t(0.06), (0, 0, s * G0.t(0.76) - G0.t(0.03)), segs=24, matrix=cyl_m)
+        for j in range(8):
+            a = 2 * math.pi * j / 8
+            bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0, matrix=rm @ Matrix.Translation((G0.t(0.12) * math.cos(a), G0.t(0.12) * math.sin(a), G0.t(0.04)))
+                                       @ Matrix.Diagonal((G0.t(0.045), G0.t(0.045), G0.t(0.025), 1.0)))
+        if k < 2:
+            sw = []
+            for j in range(9):
+                t = j / 8
+                uu = u + 0.46 * t
+                ff = 0.72 - 0.28 * math.sin(math.pi * t)
+                sw.append(G0.p(uu, s * (car_w(uu, ff) + 0.03), car_z(uu, ff)))
+            tube(nm('cbGarland'), M['cbMarble'], sw, G0.t(0.04), resolution=2)
+SHELL = Sculpt('cbShell', M['cbMarble'], voxel=0.0013, soften=2)
+for j in range(7):
+    a = math.pi * (j + 0.5) / 7
+    SHELL.limb(G0, (0.66, 0.0, 1.18), (0.66 + 0.04 * math.sin(a), 0.22 * math.cos(a), 1.18 + 0.24 * math.sin(a)), 0.03, 0.045)
+SHELL.ell(G0, 0.64, 0.0, 1.2, 0.06, 0.16, 0.12)
+SHELL.done()
 # the throne in the car, its back rising behind the goddess with a moulded top
 K_TH = [(-1.62, 1.0), (-0.62, 1.0), (-0.62, 1.48), (-1.62, 1.48)]
 side_solid('marble', G0, K_TH, -0.5, 0.5)
 side_solid('marble', G0, [(-0.66, 1.44), (-0.55, 1.5), (-0.6, 1.56), (-1.66, 1.56), (-1.66, 1.44)], -0.54, 0.54)
 side_solid('marble', G0, [(-1.72, 1.0), (-1.42, 1.0), (-1.42, 2.3), (-1.5, 2.42), (-1.66, 2.46), (-1.76, 2.38), (-1.72, 2.25)], -0.46, 0.46)
 side_solid('marble', G0, [(-1.8, 2.3), (-1.38, 2.3), (-1.38, 2.38), (-1.8, 2.38)], -0.52, 0.52)
+crest = Matrix.Translation(G0.p(-1.6, 0.0, 2.45)) @ G0.rot() @ Matrix.Rotation(math.pi / 2, 4, 'X')
+cylinder('cbCrest', M['cbMarble'], G0.t(0.1), G0.t(1.0), (0, 0, -G0.t(0.5)), segs=20, matrix=crest, bevel=G0.t(0.015))
+for s in (-1, 1):                                   # the throne's arms, scrolled at their ends, on their supports
+    arm = [G0.p(-1.5, s * 0.5, 1.82), G0.p(-1.1, s * 0.52, 1.8), G0.p(-0.8, s * 0.52, 1.78), G0.p(-0.66, s * 0.52, 1.72), G0.p(-0.66, s * 0.52, 1.62),
+           G0.p(-0.75, s * 0.52, 1.6), G0.p(-0.76, s * 0.52, 1.68)]
+    tube(nm('cbArm'), M['cbMarble'], arm, G0.t(0.065), resolution=3)
+    bar(nm('cbArmPost'), M['cbMarble'], G0.p(-0.8, s * 0.52, 1.5), G0.p(-0.8, s * 0.52, 1.72), G0.t(0.08))
 # the axle, the wheels, the pole running forward between the lions to the yoke on their necks
 for s in (-1, 1):
     wheel(f'cbWheel{s}', G0, -0.86, s * 0.86, 0.7, 0.7)
@@ -452,7 +524,7 @@ for dx, dy in ROADS:
                            (dx * a1 + px * (o + 0.15), dy * a1 + py * (o + 0.15)), (dx * a0 + px * (o + 0.15), dy * a0 + py * (o + 0.15))], -0.05, 0.15)
     for k in range(6):                                  # the zebra crossing
         o = -ROAD_W / 2 + 0.85 + k * 1.06
-        a0, a1 = R_RING + 1.6, R_RING + 4.0
+        a0, a1 = R_RING + 1.0, R_RING + 3.2
         K.clipped('zebra', [(dx * a0 + px * (o - 0.27), dy * a0 + py * (o - 0.27)), (dx * a1 + px * (o - 0.27), dy * a1 + py * (o - 0.27)),
                             (dx * a1 + px * (o + 0.27), dy * a1 + py * (o + 0.27)), (dx * a0 + px * (o + 0.27), dy * a0 + py * (o + 0.27))], 0.0, 0.045)
 N = 240
@@ -467,7 +539,7 @@ for k in range(N):                                      # the ring's outer kerb,
 for k in range(36):                                     # the lanes round the ring
     if k % 2:
         continue
-    for rr in (10.95,):
+    for rr in (10.7,):
         a0, a1 = 2 * math.pi * k / 36, 2 * math.pi * (k + 0.55) / 36
         pts = []
         for j in range(5):
@@ -498,15 +570,15 @@ def car(name, x, y, a, paint):
         box_m(name + f'Lamp{sy}', M['cpLampGlass'], m @ Matrix.Translation((2.1, sy * 0.6, 0.8)), (0.06, 0.34, 0.14))
 
 
-for j, (rr, a, paint) in enumerate(((10.0, 205.0, 'carWhite'), (11.9, 285.0, 'carBlue'), (10.0, 335.0, 'carSilver'), (11.9, 40.0, 'carWhite'),
-                                    (10.0, 125.0, 'carSilver'))):
+for j, (rr, a, paint) in enumerate(((9.95, 205.0, 'carWhite'), (11.45, 285.0, 'carBlue'), (9.95, 335.0, 'carSilver'), (11.45, 40.0, 'carWhite'),
+                                    (9.95, 125.0, 'carSilver'))):
     ar = math.radians(a)
     car(f'car{j}', rr * math.cos(ar), rr * math.sin(ar), ar + math.pi / 2, paint)
 
 
 # ------------------------------------------------------------------ the Palacio de Cibeles
-# laid out in its own metres on a plan two thirds the scale, so it stands behind the fountain without outgrowing it
-PLP = Plan(S * 0.66, origin=(0.0, 3.994))
+# laid out in its own metres on a plan under half the scale, so it stands behind the fountain without outgrowing it
+PLP = Plan(S * 0.45, origin=(0.0, -7.07))
 SP = PLP.S
 KP = Kit(PLP)
 XC, XW, XP = 6.0, 11.5, 15.0          # the centre's, the wings' and the pavilions' half-widths
@@ -626,7 +698,7 @@ def lamp(x, y):
     lathe(nm('cbLanternCap'), M['cpIron'], [(0.25 * S, 0.0), (0.0, 0.3 * S)], PL.p(x, y, 4.4), segs=6)
 
 
-for x, y in ((-10.5, -8.6), (10.5, -8.6), (-12.7, 4.9), (12.7, 4.9), (-6.5, 12.4), (6.5, 12.4), (-12.7, -4.9), (12.7, -4.9)):
+for x, y in ((-9.8, -8.6), (9.8, -8.6), (-12.6, 4.4), (12.6, 4.4), (-4.5, 13.0), (4.5, 13.0), (-12.6, -4.4), (12.6, -4.4)):
     lamp(x, y)
 
 
@@ -649,11 +721,11 @@ def plane_tree(name, x, y, h, r):
     blob_cloud(name, M['cbLeaf' if tr.random() < 0.5 else 'cbLeafDark'], blobs, subdivisions=3)
 
 
-for j, (x, y, h, r) in enumerate(((-13.5, 10.6, 7.0, 2.6), (-16.4, 6.9, 6.5, 2.2), (13.5, 10.6, 7.0, 2.6), (16.4, 6.9, 6.5, 2.2))):
+for j, (x, y, h, r) in enumerate(((-11.6, 9.4, 6.5, 2.0), (-13.4, 5.8, 6.0, 1.8), (11.6, 9.4, 6.5, 2.0), (13.4, 5.8, 6.0, 1.8))):
     plane_tree(f'cbTree{j}', x, y, h, r)
 
-K.people([(-12.4, -6.9), (-11.4, -8.9), (-13.7, -5.6), (12.6, -6.6), (11.2, -9.2), (-14.2, 5.2), (14.6, 5.4), (-9.4, 11.2), (-3.0, 13.6),
-          (2.6, 13.5), (9.6, 11.0), (-11.6, 7.9), (11.8, 8.0)],
+K.people([(-10.6, -7.3), (-12.3, -5.6), (10.8, -7.0), (12.2, 5.6), (-9.2, 9.0), (9.2, 9.0), (-8.5, -9.6), (8.5, -9.6), (-3.2, 12.95),
+          (3.6, 12.9)],
          PL.people_scale(1.5), seed=1782)
 
 K.build({'marble': M['cbMarble'], 'kerb': M['cbKerb'], 'white': M['cbLine'], 'zebra': M['cbLine'], 'stone': M['cpStone'], 'trim': M['cpTrim'],

@@ -30,6 +30,7 @@ import {
   DEV_SELECT_LAB_PAGE_URL,
   DEV_DESIGN_LAB_PAGE_URL,
   DEV_HERO_LAB_PAGE_URL,
+  DEV_CELEBRATION_LAB_PAGE_URL,
   DEV_SHARE_CARD_LAB_PAGE_URL,
   DEV_PICTURE_LAB_PAGE_URL,
   DEV_STAMP_LAB_PAGE_URL,
@@ -166,6 +167,7 @@ export const MapTripsPage = lazyPage(() => import('@/pages/trips/MapTripsPage'))
 export const SelectLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/SelectLabPage')) : null;
 export const DesignLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/DesignLabPage')) : null;
 export const HeroLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/HeroLabPage')) : null;
+export const CelebrationLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/CelebrationLabPage')) : null;
 export const ShareCardLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/ShareCardLabPage')) : null;
 export const PictureLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/PictureLabPage')) : null;
 export const StampLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/StampLabPage')) : null;
@@ -247,6 +249,7 @@ const PAGES_BY_PATH = {
   ...(SelectLabPage ? { [DEV_SELECT_LAB_PAGE_URL]: SelectLabPage } : {}),
   ...(DesignLabPage ? { [DEV_DESIGN_LAB_PAGE_URL]: DesignLabPage } : {}),
   ...(HeroLabPage ? { [DEV_HERO_LAB_PAGE_URL]: HeroLabPage } : {}),
+  ...(CelebrationLabPage ? { [DEV_CELEBRATION_LAB_PAGE_URL]: CelebrationLabPage } : {}),
   ...(ShareCardLabPage ? { [DEV_SHARE_CARD_LAB_PAGE_URL]: ShareCardLabPage } : {}),
   ...(PictureLabPage ? { [DEV_PICTURE_LAB_PAGE_URL]: PictureLabPage } : {}),
   ...(StampLabPage ? { [DEV_STAMP_LAB_PAGE_URL]: StampLabPage } : {}),

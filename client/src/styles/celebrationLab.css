@@ -91,7 +91,7 @@
     animation: cl-confetti var(--c-dur, 3s) cubic-bezier(0.25, 0.4, 0.5, 1) var(--c-delay, 0s) both;
   }
   .cl-flutter {
-    animation: cl-flutter var(--c-flutter, 0.5s) ease-in-out 10 alternate;
+    animation: cl-flutter var(--c-flutter, 0.5s) ease-in-out 16 alternate;
   }
 
   /* 3 Zoom from the world: the map comes up, the country pulses in its place, the map grows

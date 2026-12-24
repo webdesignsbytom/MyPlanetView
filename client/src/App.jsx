@@ -46,6 +46,7 @@ import {
   DEV_SELECT_LAB_PAGE_URL,
   DEV_DESIGN_LAB_PAGE_URL,
   DEV_HERO_LAB_PAGE_URL,
+  DEV_CELEBRATION_LAB_PAGE_URL,
   DEV_OLD_BUTTON_LAB_PAGE_URL,
   DEV_BUTTON_COLOUR_LAB_PAGE_URL,
   DEV_SHARE_CARD_LAB_PAGE_URL,
@@ -137,6 +138,7 @@ import {
   SelectLabPage,
   DesignLabPage,
   HeroLabPage,
+  CelebrationLabPage,
   ShareCardLabPage,
   PictureLabPage,
   StampLabPage,
@@ -674,6 +676,7 @@ function App() {
             {SelectLabPage ? <Route path={DEV_SELECT_LAB_PAGE_URL} element={<SelectLabPage />} /> : null}
             {DesignLabPage ? <Route path={DEV_DESIGN_LAB_PAGE_URL} element={<DesignLabPage />} /> : null}
             {HeroLabPage ? <Route path={DEV_HERO_LAB_PAGE_URL} element={<HeroLabPage />} /> : null}
+            {CelebrationLabPage ? <Route path={DEV_CELEBRATION_LAB_PAGE_URL} element={<CelebrationLabPage />} /> : null}
             {/* Its old name's address (the button lab until 16 Dec 2026) */}
             {DesignLabPage ? <Route path={DEV_OLD_BUTTON_LAB_PAGE_URL} element={<Navigate to={DEV_DESIGN_LAB_PAGE_URL} replace />} /> : null}
             {ShareCardLabPage ? <Route path={DEV_SHARE_CARD_LAB_PAGE_URL} element={<ShareCardLabPage />} /> : null}

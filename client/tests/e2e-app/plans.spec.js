@@ -121,7 +121,9 @@ test.describe('Plans', () => {
     const card = planCard(page);
     await card.locator('[data-interval-choice="YEAR"]').click();
     const tickets = card.locator('li[data-plan-choice]');
-    await expect(tickets).toHaveCount(2);
+    // Business yearly, First Class, and Economy last (24 Dec 2026)
+    await expect(tickets).toHaveCount(3);
+    await expect(tickets.last()).toHaveAttribute('data-plan-choice', 'FREE');
     const business = card.locator('li[data-plan-choice="REGULAR"]');
     await expect(business.locator('[data-plan-ticket-label]')).toHaveText('Boarding passFare class J');
     await expect(business.locator('[data-ticket-stamp="J"]')).toBeVisible();
@@ -135,6 +137,47 @@ test.describe('Plans', () => {
     await expect(card.locator('li[data-plan-choice="PREMIUM"] [data-plan-stub] button')).toHaveCount(2);
     const tops = await tickets.evaluateAll((items) => items.map((item) => Math.round(item.querySelector('[data-plan-stub]').getBoundingClientRect().top)));
     expect(tops[0]).toBe(tops[1]);
+  });
+
+  // 24 Dec 2026, the user's wishes: "a card for both options of other tiers", and "an are you sure
+  // modal" before a downgrade with what happens to content over the lower plan's limits
+  test('a paying member can move down: each lower plan asks first and says what happens over its limits', async ({ page }) => {
+    await page.goto('/account');
+    await chooseInBadge(page, 'Plan', 'First Class');
+    const card = planCard(page);
+    await expect(card.locator('li[data-plan-choice]')).toHaveCount(2);
+
+    // Business asks first; keeping First Class changes nothing
+    await card.getByRole('button', { name: 'Change to Business' }).click();
+    const business = page.getByRole('dialog', { name: 'Change to Business?' });
+    await expect(business).toContainText('You’re on Business from now, and Stripe takes the time left on First Class off your next payment. Nothing is deleted.');
+    await expect(business.locator('[data-downgrade-limits] li')).toHaveCount(4);
+    await expect(business).toContainText('A country with more than 200 photos on a map keeps them all, but takes no new ones until it has fewer than 200.');
+    await business.getByRole('button', { name: 'Keep First Class' }).click();
+    await expect(business).toBeHidden();
+    await expect(card.getByRole('status').filter({ hasText: /^Done:/ })).toHaveCount(0);
+
+    // With an extra map paid for, Economy is at once and the extra map carries on
+    await card.getByRole('button', { name: 'Change to Economy' }).click();
+    const atOnce = page.getByRole('dialog', { name: 'Change to Economy?' });
+    await expect(atOnce).toContainText('You’re on Economy from now');
+    await expect(atOnce).toContainText('Your extra maps carry on.');
+    await atOnce.getByRole('button', { name: 'Change to Economy' }).click();
+    await expect(card.getByRole('status').filter({ hasText: 'Done: you’re on Economy, and your extra maps carry on.' })).toBeVisible();
+    await expect(card.locator('li[data-plan-choice="FREE"]')).toHaveCount(0);
+
+    // Without, Stripe's page cancels First Class at the end of the time paid for (the account
+    // page itself in mock mode)
+    await chooseInBadge(page, 'Plan', 'First Class');
+    await chooseInBadge(page, 'Extra maps paid', '0');
+    await expect(card.locator('li[data-plan-choice="FREE"] [data-plan-fare]')).toHaveText(/^Free, from .+, when the time you’ve paid for ends\.$/);
+    await card.getByRole('button', { name: 'Change to Economy' }).click();
+    const cancel = page.getByRole('dialog', { name: 'Change to Economy?' });
+    await expect(cancel).toContainText(/Stripe’s page opens to cancel First Class\. You keep it until .+, the end of the time you’ve paid for, and then you’re on Economy\./);
+    await expect(cancel).toContainText('The full-size originals you’ve uploaded stay; new photos are kept as print copies, good up to A4.');
+    await cancel.getByRole('button', { name: 'Change to Economy' }).click();
+    await expect(planCard(page).getByText(/^Cancelled: it stops on /)).toBeVisible();
+    await expect(planCard(page).locator('li[data-plan-choice="FREE"]')).toHaveCount(0);
   });
 
   test('on Economy, an upgrade goes through Checkout and comes back to the account page', async ({ page }) => {
