@@ -63,9 +63,9 @@ def sst(a, b, t):
 PL = HPlan(0.036)
 S = PL.S
 K = Kit(PL)
-CX, CY, CA = -4.0, -3.0, math.radians(-30.0)              # the church: its tower's front middle and its turn
-TANKS = ((15.0, 12.0, 3.8, 6.5), (23.0, 6.0, 4.5, 7.2), (30.0, 14.0, 3.6, 6.0))     # the oil tanks: x, y, radius, height
-SHED = (29.0, -3.0, math.radians(12.0), 15.0, 7.0)                                 # the shed: x, y, turn, length, depth
+CX, CY, CA = -5.0, -3.0, math.radians(-30.0)              # the church: its tower's front middle and its turn
+TANKS = ((13.0, 6.5, 3.5, 6.5), (21.0, 2.0, 4.0, 7.2), (28.0, 9.0, 3.4, 6.0))     # the oil tanks: x, y, radius, height
+SHED = (30.0, -7.0, math.radians(12.0), 12.0, 6.0)                                 # the shed: x, y, turn, length, depth
 SHIP = (16.0, -14.0, math.radians(168.0), math.radians(-9.0), -1.4)                # the Petrel: x, y, heading, heel, keel
 
 
@@ -123,8 +123,8 @@ def gravel(X, Y):
 
 
 land = Land(base=base, grass=('#7d8a4a', '#87935a'), earth='#6e7650', cut='#7a8250')
-for ang, rad, ht, sd in ((122.0, 0.33, 1.05, 5), (90.0, 0.31, 0.9, 9), (58.0, 0.33, 0.95, 13)):
-    mountain(land, (1.15 * math.cos(math.radians(ang)), 1.15 * math.sin(math.radians(ang))), radius=rad, height=ht, seed=sd, snowline=0.3)
+for (mx, my), rad, ht, sd in (((-0.45, 0.9), 0.37, 0.7, 5), ((0.55, 0.85), 0.36, 0.6, 13), ((0.05, 1.12), 0.25, 0.5, 9)):
+    mountain(land, (mx, my), radius=rad, height=ht, seed=sd, snowline=0.12)
 SEA, SHINGLE = land.mat(cove('sgCove')), land.mat(material('sgShingle', '#7e7b74', 0.9, vary='#6f6c66', vary_scale=60, bump=0.5, bump_scale=500))
 
 
@@ -149,7 +149,7 @@ land.build(rings=340, segs=1100)
 depth = land.ob.data.color_attributes.new('depth', 'FLOAT_COLOR', 'POINT')
 for vert, c in zip(land.ob.data.vertices, depth.data):
     s = sea_d(vert.co.x / S, vert.co.y / S)
-    c.color = (sst(0.0, 20.0, s) if s > 0.0 else 0.0, 0.0, 0.0, 1.0)
+    c.color = (sst(0.0, 20.0, max(s, 0.0)), 0.0, 0.0, 1.0)
 
 
 def gz(x, y):
@@ -183,8 +183,8 @@ MATS = {'board': mat('sgBoard', '#f2efe8', '#e8e4db', 0.7, 2.0, 0.08, 0.05),
         'deck': mat('sgDeck', '#6e5a48', '#5e4a3a', 0.9, 0.5, 0.4, 0.05),
         'upper': mat('sgUpper', '#c4b39c', '#9a6f4c', 0.85, 0.5, 0.35, 0.05, True),
         'black': material('sgBlack', '#24272b', 0.6),
-        'seal0': mat('sgSeal0', '#7d6f62', '#6c5f53', 0.55, 0.4, 0.2, 0.05),
-        'seal1': mat('sgSeal1', '#6a5d52', '#5c5046', 0.55, 0.4, 0.2, 0.05),
+        'seal0': mat('sgSeal0', '#8f7864', '#7f6a58', 0.55, 0.4, 0.2, 0.05),
+        'seal1': mat('sgSeal1', '#7d6a5a', '#6e5d4f', 0.55, 0.4, 0.2, 0.05),
         'pBlack': material('sgPenguinBlack', '#22262c', 0.5),
         'pWhite': material('sgPenguinWhite', '#f3f1ea', 0.5),
         'pOrange': material('sgPenguinOrange', '#eb9a2a', 0.45)}
@@ -335,10 +335,10 @@ def tiled(cx, cy, z0, prof, sides, tile, pattern, roll):
 
 
 # ------------------------------------------------------------------ the church, in its own frame: x across, y from the tower's front back to the chancel
-NW, N0, N1, EAVE, RIDGE = 4.2, 2.6, 17.6, 5.4, 10.6       # the nave
-TW, T1, TB, TH, SP = 2.3, 4.2, 11.4, 15.0, 9.5             # the tower: half-width, back, belfry floor, top, spire
-CW, C1, CE, CR = 2.8, 21.6, 3.8, 6.6                       # the chancel
-PW, P0, PE, PR = 1.5, -2.4, 3.0, 4.5                       # the porch
+NW, N0, N1, EAVE, RIDGE = 4.6, 2.9, 19.0, 6.0, 11.8       # the nave
+TW, T1, TB, TH, SP = 2.5, 4.6, 12.6, 16.4, 10.5             # the tower: half-width, back, belfry floor, top, spire
+CW, C1, CE, CR = 3.0, 23.4, 4.2, 7.2                       # the chancel
+PW, P0, PE, PR = 1.6, -2.6, 3.2, 4.8                       # the porch
 PL.set(CX, CY, CA)
 FL = max(gz(*PL.world(x, y)) for x in (-NW, 0.0, NW) for y in (P0 - 1.0, N0, 10.0, C1)) + 0.45
 PL.set(CX, CY, CA, FL)
@@ -355,11 +355,11 @@ for s in (-1, 1):
 for yy in (N0 - 0.62, N1 + 0.5):                           # the barge boards
     K.prism_y('trim', yy, yy + 0.12, [(-NW - 0.72, EAVE - 0.5), (-NW - 0.56, EAVE - 0.5), (0.0, RIDGE - 0.12), (NW + 0.56, EAVE - 0.5),
                                        (NW + 0.72, EAVE - 0.5), (0.0, RIDGE + 0.24)])
-WV = (5.2, 8.0, 10.8, 13.6, 16.0)                          # the nave's windows down both sides
+WV = (5.8, 8.8, 11.8, 14.8, 17.5)                          # the nave's windows down both sides
 for s in (-1, 1):
-    holes = [(yy - N0 + a, yy - N0 + b, c, d) for yy in WV for a, b, c, d in (gothic(s * NW, yy, s, 0.0, 1.7, 1.0, 2.0, 0.75),)]
+    holes = [(yy - N0 + a, yy - N0 + b, c, d) for yy in WV for a, b, c, d in (gothic(s * NW, yy, s, 0.0, 1.8, 1.1, 2.3, 0.8),)]
     boards(s * NW, N0, s * NW, N1, s, 0.0, 0.0, EAVE - 0.1, holes)
-holes = [(NW + x + a, NW + x + b, c, d) for x in (-3.25, 3.25) for a, b, c, d in (gothic(x, N0, 0.0, -1.0, 1.9, 0.7, 1.6, 0.5),)]
+holes = [(NW + x + a, NW + x + b, c, d) for x in (-3.55, 3.55) for a, b, c, d in (gothic(x, N0, 0.0, -1.0, 2.0, 0.75, 1.8, 0.5),)]
 boards(-NW, N0, NW, N0, 0.0, -1.0, 0.0, RIDGE - 0.35, holes,
        lambda z: (0.0, 2 * NW) if z < EAVE else (NW - NW * (RIDGE - z) / (RIDGE - EAVE), NW + NW * (RIDGE - z) / (RIDGE - EAVE)))
 # the chancel
@@ -368,8 +368,8 @@ K.prism_y('board', N1, C1, [(-CW, CE - 0.05), (CW, CE - 0.05), (0.0, CR - 0.25)]
 K.prism_y('roof', N1, C1 + 0.45, coursed_profile(-CW - 0.45, CW + 0.45, CE - 0.1, 0.0, CR, 8, 0.1))
 for s in (-1, 1):
     K.box('trim', s * CW - 0.12, C1 - 0.12, s * CW + 0.12, C1 + 0.12, 0.0, CE - 0.1)
-    hole = gothic(s * CW, 19.6, s, 0.0, 1.3, 0.8, 1.4, 0.55)
-    boards(s * CW, N1, s * CW, C1, s, 0.0, 0.0, CE - 0.1, [(2.0 + hole[0], 2.0 + hole[1], hole[2], hole[3])])
+    hole = gothic(s * CW, 21.2, s, 0.0, 1.4, 0.85, 1.5, 0.55)
+    boards(s * CW, N1, s * CW, C1, s, 0.0, 0.0, CE - 0.1, [(2.2 + hole[0], 2.2 + hole[1], hole[2], hole[3])])
 # the tower: boarded, its window, the belfry, the cornice, the spire
 K.box('board', -TW, 0.0, TW, T1, 0.0, TH)
 OUT = [(-TW, 0.0), (TW, 0.0), (TW, T1), (-TW, T1)]
@@ -377,8 +377,8 @@ for s in (-1, 1):
     K.box('trim', s * TW - 0.14, -0.14, s * TW + 0.14, 0.14, 0.0, TB - 0.15)
 K.string_course('trim', OUT, TB, out=0.22, h=0.3)
 K.cornice('trim', OUT, TH, out=0.4, h=0.6)
-win = gothic(0.0, 0.0, 0.0, -1.0, 5.4, 0.9, 2.1, 0.6)
-bel = [louvred(x, y, nx, ny, TB + 0.4, 1.4, 1.4, 0.8) for x, y, nx, ny in ((0.0, 0.0, 0.0, -1.0), (-TW, T1 / 2, -1.0, 0.0), (TW, T1 / 2, 1.0, 0.0))]
+win = gothic(0.0, 0.0, 0.0, -1.0, 6.0, 1.0, 2.3, 0.65)
+bel = [louvred(x, y, nx, ny, TB + 0.4, 1.5, 1.5, 0.85) for x, y, nx, ny in ((0.0, 0.0, 0.0, -1.0), (-TW, T1 / 2, -1.0, 0.0), (TW, T1 / 2, 1.0, 0.0))]
 boards(-TW, 0.0, TW, 0.0, 0.0, -1.0, 0.0, TH - 0.6, [(TW + win[0], TW + win[1], win[2], win[3]), (TW + bel[0][0], TW + bel[0][1], bel[0][2], bel[0][3]),
                                                        (0.0, 2 * TW, TB - 0.2, TB + 0.2)])
 for s in (-1, 1):
@@ -607,11 +607,11 @@ def penguin(x, y, a, s=1.6):
     K.blob('pOrange', x + fx * 0.17 * s, y + fy * 0.17 * s, g + 0.85 * s, 0.06 * s, 0.5)
 
 
-for x, off, a, bull in ((-16.5, 3.2, 0.3, True), (-11.0, 2.6, 2.6, False), (-7.5, 3.6, 1.2, False), (-2.0, 2.4, 3.4, True), (7.0, 3.0, 0.2, False),
-                        (9.5, 4.6, 2.9, False)):
-    seal(x, shore(x) + off, a, 1.35, bull)
+for x, off, a, bull in ((-16.5, 3.2, 0.3, True), (-13.0, 4.8, 3.3, False), (-10.5, 2.6, 2.6, False), (-7.0, 3.8, 1.2, False), (-3.5, 2.4, 3.4, True),
+                        (0.5, 3.4, 0.4, False), (7.0, 3.0, 0.2, False), (9.5, 4.6, 2.9, False)):
+    seal(x, shore(x) + off, a, 1.6, bull)
 PENGUINS = []
-while len(PENGUINS) < 34:
+while len(PENGUINS) < 40:
     x, y = sr.uniform(-27.0, -18.0), sr.uniform(0.0, 5.0)
     y += shore(x) + 1.2
     if all(math.hypot(x - px, y - py) > 0.62 for px, py in PENGUINS) and math.hypot(x, y) < PL.reach - 4.0:

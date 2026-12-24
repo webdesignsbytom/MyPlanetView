@@ -2,6 +2,6 @@
   "name": "Magnetic South Pole",
   "latitude": -63.8,
   "longitude": 135.8,
-  "maps": ["QS"],
+  "maps": [], "places": ["QS"],
   "landmark": null
 }

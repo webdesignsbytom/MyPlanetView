@@ -2,6 +2,6 @@
   "name": "Portas da Cidade",
   "latitude": 37.7395,
   "longitude": -25.6687,
-  "maps": ["XZ", "PT"],
+  "maps": ["PT"], "places": ["XZ"],
   "landmark": null
 }

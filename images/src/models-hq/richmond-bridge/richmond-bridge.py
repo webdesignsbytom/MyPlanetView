@@ -131,6 +131,8 @@ class Site:
                 return self.verge
         if path_in(u, v) > 0.0:
             return self.gravel
+        if z > -0.006:
+            return 0                                      # grassy banks down to the water's muddy edge
         return None
 
     def clear(self, x, y, r):
@@ -148,7 +150,7 @@ class Site:
 
 land = Land(base=base, grass=('#7f9a49', '#89a351'), earth='#7a6548')
 river = meander_river(land, [to_tile(-31.0, 36.0), to_tile(-16.0, 19.0), to_tile(-3.5, 6.0), to_tile(0.5, -6.0), to_tile(5.0, -20.0), to_tile(9.5, -40.0)],
-                      width=0.8, depth=0.03, level=-0.02, wiggle=0.15, seed=18, bar='sand', reeds=60, riffles=0, colour='#57867b')
+                      width=0.8, depth=0.03, level=-0.02, wiggle=0.15, seed=18, bar='pebble', reeds=50, riffles=0, colour='#57867b', reed_h=0.05)
 site = land.add(Site(land))
 
 
@@ -338,7 +340,7 @@ def church():
     grounds = [zg(u, v) for u, v in pts]
     floor = max(grounds) + 0.25
     z0 = min(grounds) - 0.8
-    eave, ridge = floor + 5.6, floor + 9.2
+    eave, ridge = floor + 4.9, floor + 8.1
     # the nave: walls and gables in one, its roof a slab of slate, the east gable coped and crossed
     K.prism_x('cstone', NU0, NU1, [(NV0, z0), (NV1, z0), (NV1, eave), (VC, ridge - 0.25), (NV0, eave)])
     K.band('ctrim', [(NU0, NV0), (NU1, NV0), (NU1, NV1), (NU0, NV1)], z0, floor + 0.2, 0.25)
@@ -359,42 +361,42 @@ def church():
     for k in range(4):
         u = (bays[k] + bays[k + 1]) / 2
         for s, v in ((-1.0, NV0), (1.0, NV1)):
-            K.gothic_window(u, v, floor + 1.6, 0.95, 2.9, 0.0, s, lights=1, frame='ctrim', glass='glass', depth=0.4)
+            K.gothic_window(u, v, floor + 1.4, 0.9, 2.5, 0.0, s, lights=1, frame='ctrim', glass='glass', depth=0.4)
     # the chancel, lower, with its own roof and lancet
-    ce, cr = floor + 4.4, floor + 6.9
+    ce, cr = floor + 3.9, floor + 6.1
     K.prism_x('cstone', CU0, CU1, [(CV0, z0), (CV1, z0), (CV1, ce), ((CV0 + CV1) / 2, cr - 0.2), (CV0, ce)])
     K.prism_x('slate', NU1 - 0.1, CU1 + 0.3, [(CV0 - 0.35, ce - 0.3), ((CV0 + CV1) / 2, cr), (CV1 + 0.35, ce - 0.3), (CV1 + 0.35, ce - 0.55),
                                              ((CV0 + CV1) / 2, cr - 0.27), (CV0 - 0.35, ce - 0.55)])
-    K.gothic_window((CU0 + CU1) / 2 + 0.2, CV0, floor + 1.4, 0.8, 2.3, 0.0, -1.0, lights=1, frame='ctrim', glass='glass', depth=0.4)
+    K.gothic_window((CU0 + CU1) / 2 + 0.2, CV0, floor + 1.2, 0.8, 2.0, 0.0, -1.0, lights=1, frame='ctrim', glass='glass', depth=0.4)
     for s, v in ((-1.0, CV0), (1.0, CV1)):
         K.buttress(CU1 - 0.35, v, 0.0, s, 0.6, 0.8, ce - 0.4, steps=2, role='ctrim', z0=z0)
     K.buttress(CU1, CV0 + 0.4, 1.0, 0.0, 0.6, 0.8, ce - 0.4, steps=2, role='ctrim', z0=z0)
     K.buttress(CU1, CV1 - 0.4, 1.0, 0.0, 0.6, 0.8, ce - 0.4, steps=2, role='ctrim', z0=z0)
     # the west tower: angle buttresses, string courses, the door, a lancet, the belfry's louvred openings
-    top = floor + 13.0
+    top = floor + 10.6
     K.box('cstone', TU0, TV0, TU1, TV1, z0, top)
     sq = [(TU0, TV0), (TU1, TV0), (TU1, TV1), (TU0, TV1)]
     K.band('ctrim', sq, z0, floor + 0.2, 0.25)
-    for zz in (floor + 4.8, floor + 9.2):
+    for zz in (floor + 4.0, floor + 7.4):
         K.band('ctrim', sq, zz, zz + 0.3, 0.16)
     for cu, cv, su, sv in ((TU0, TV0, -1.0, -1.0), (TU1, TV0, 1.0, -1.0), (TU0, TV1, -1.0, 1.0)):
-        K.buttress(cu - su * 0.5, cv, 0.0, sv, 0.7, 0.85, floor + 9.0, steps=3, role='ctrim', z0=z0)
-        K.buttress(cu, cv - sv * 0.5, su, 0.0, 0.7, 0.85, floor + 9.0, steps=3, role='ctrim', z0=z0)
+        K.buttress(cu - su * 0.5, cv, 0.0, sv, 0.7, 0.85, floor + 7.2, steps=3, role='ctrim', z0=z0)
+        K.buttress(cu, cv - sv * 0.5, su, 0.0, 0.7, 0.85, floor + 7.2, steps=3, role='ctrim', z0=z0)
     tc = (TV0 + TV1) / 2
     K.portal(TU0, tc, floor, 1.4, 2.7, -1.0, 0.0, orders=2, shape='pointed', frame='ctrim', inner='cstone', door='door', step=0.3)
-    K.gothic_window(TU0, tc, floor + 5.6, 0.9, 2.4, -1.0, 0.0, lights=1, frame='ctrim', glass='glass', depth=0.4)
+    K.gothic_window(TU0, tc, floor + 4.6, 0.8, 2.0, -1.0, 0.0, lights=1, frame='ctrim', glass='glass', depth=0.4)
     for nx, ny, x, y in ((-1.0, 0.0, TU0, tc), (0.0, -1.0, (TU0 + TU1) / 2, TV0), (1.0, 0.0, TU1, tc), (0.0, 1.0, (TU0 + TU1) / 2, TV1)):
-        K.opening('ctrim', x, y, floor + 9.75, 1.5, 2.75, nx, ny, 'pointed', 0.55)
-        K.opening('shade', x, y, floor + 9.9, 1.05, 2.35, nx, ny, 'pointed', 0.36)
-        for j in range(5):
-            K.opening('ctrim', x, y, floor + 10.1 + 0.32 * j, 1.05, 0.09, nx, ny, 'rect', 0.46)
+        K.opening('ctrim', x, y, floor + 7.85, 1.4, 2.45, nx, ny, 'pointed', 0.55)
+        K.opening('shade', x, y, floor + 8.0, 0.95, 2.05, nx, ny, 'pointed', 0.36)
+        for j in range(4):
+            K.opening('ctrim', x, y, floor + 8.2 + 0.34 * j, 0.95, 0.09, nx, ny, 'rect', 0.46)
     # the parapet, corner pinnacles and the spire with its cross
     K.band('ctrim', sq, top - 0.05, top + 0.35, 0.22)
     for x0, y0, x1, y1 in ((TU0, TV0, TU1, TV0 + 0.35), (TU0, TV1 - 0.35, TU1, TV1), (TU0, TV0 + 0.35, TU0 + 0.35, TV1 - 0.35), (TU1 - 0.35, TV0 + 0.35, TU1, TV1 - 0.35)):
         K.box('cstone', x0, y0, x1, y1, top + 0.3, top + 1.15)
     for cu, cv in sq:
         K.pinnacle(cu + (0.25 if cu == TU0 else -0.25), cv + (0.25 if cv == TV0 else -0.25), top + 0.3, 2.6, 0.6, shaft='ctrim', top='ctrim')
-    K.spire((TU0 + TU1) / 2, tc, top + 0.1, 1.95, 12.5, SLATE, sides=8, finial='cross', finial_mat=IRON, name='rbSpire')
+    K.spire((TU0 + TU1) / 2, tc, top + 0.1, 1.95, 9.5, SLATE, sides=8, finial='cross', finial_mat=IRON, name='rbSpire')
     K.build(MATS, name='rbChurch')
     return floor
 
@@ -425,11 +427,12 @@ def keep_clear(x, y, r):
 
 GUM = ('#6f805d', '#7d8c68', '#627350')
 WILLOW = ('#95ad58', '#a3b964', '#86a04c')
-wood(land, groves([(-23.0, -8.0, 4.5), (-24.0, 7.0, 4.0), (19.0, -18.0, 4.5), (1.0, 24.0, 4.0), (15.0, 22.0, 3.5), (-14.0, -24.0, 3.5)]),
-     kind='broadleaf', size=0.085, density=1.3, cap=40, seed=61, colours=GUM, gaps=0.1, edge=0.1, avoid=keep_clear)
-wood(land, groves([(-9.0, -17.0, 3.5), (15.5, -15.0, 3.0), (-18.0, 11.0, 3.5), (3.0, 8.5, 2.2), (-3.0, -27.0, 3.0), (13.0, -27.0, 3.0)]),
-     kind='broadleaf', size=0.07, density=1.6, cap=40, seed=62, colours=WILLOW, gaps=0.0, edge=0.1, avoid=keep_clear)
-grass_drifts(land, None, size=0.018, density=1.2, cap=420, seed=33, colours=('#748f42', '#82994b', '#6b863d'), avoid=keep_clear)
+GUMS = wood(land, groves([(-22.0, 9.0, 9.0), (-10.0, 25.0, 7.0), (5.0, 26.0, 7.0), (20.0, 21.0, 6.0), (22.0, -13.0, 7.0), (-23.0, -12.0, 7.0), (-9.0, 14.0, 4.0)]),
+     kind='broadleaf', size=0.1, density=1.6, cap=110, seed=61, colours=GUM, gaps=0.05, edge=0.1, avoid=keep_clear)
+WILLOWS = wood(land, groves([(-18.0, -20.0, 5.0), (-4.0, -27.0, 5.0), (16.0, -16.0, 5.0), (17.0, -25.0, 4.5), (-16.0, 6.0, 5.0), (-24.0, 19.0, 5.0), (3.0, 8.0, 3.5)]),
+     kind='broadleaf', size=0.08, density=1.8, cap=80, seed=62, colours=WILLOW, gaps=0.0, edge=0.1, avoid=keep_clear)
+print('BBDEBUG trees', len(GUMS), len(WILLOWS))
+grass_drifts(land, None, size=0.018, density=1.6, cap=600, seed=33, colours=('#748f42', '#82994b', '#6b863d'), avoid=keep_clear)
 
 
 # ------------------------------------------------------------------ ducks on the water: mallard drakes and hens

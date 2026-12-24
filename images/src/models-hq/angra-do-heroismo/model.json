@@ -2,6 +2,6 @@
   "name": "Angra do Heroísmo",
   "latitude": 38.65528,
   "longitude": -27.22111,
-  "maps": ["PT"],
+  "maps": ["PT"], "places": ["XZ"],
   "landmark": "Q2945656"
 }

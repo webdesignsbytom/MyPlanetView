@@ -130,6 +130,7 @@ const SECTIONS = [
   { id: 'gold-postmarks', name: 'Gold postmarks' },
   { id: 'rubber-stamps', name: 'Round rubber stamps' },
   { id: 'country-stamps', name: 'Country stamps' },
+  { id: 'country-stamps-thick', name: 'Country stamps, thicker borders' },
   { id: 'passport-stamps', name: 'Passport stamps' },
   { id: 'airport-stamps', name: 'Airport stamps' },
   { id: 'site-stamps', name: 'Site and notice stamps' },
@@ -153,12 +154,14 @@ function WornInkFilters() {
         {WORN_SEEDS.map((seed) => (
           <filter key={seed} id={`stamp-worn-${seed}`} x='-5%' y='-5%' width='110%' height='110%' colorInterpolationFilters='sRGB'>
             {/* The drawing is never moved or softened, only bits of its ink cut away, each with a
-                hard edge (the steep step from the noise to the cut): a few gaps where the ink missed */}
+                hard edge (the steep step from the noise to the cut): a few gaps where the ink missed,
+                about 2.5% of the ink in all (the user's word: "far too much done you cant read half of
+                them" at about 16%) */}
             <feTurbulence type='fractalNoise' baseFrequency='0.07' numOctaves='4' seed={seed} result='gapNoise' />
-            <feColorMatrix in='gapNoise' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  40 0 0 0 -13.6' result='gaps' />
+            <feColorMatrix in='gapNoise' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  40 0 0 0 -9.6' result='gaps' />
             {/* and some smaller nicks */}
             <feTurbulence type='fractalNoise' baseFrequency='0.2' numOctaves='2' seed={seed + 100} result='nickNoise' />
-            <feColorMatrix in='nickNoise' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  40 0 0 0 -11.6' result='nicks' />
+            <feColorMatrix in='nickNoise' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  40 0 0 0 -8' result='nicks' />
             <feComposite in='gaps' in2='nicks' operator='in' result='wear' />
             <feComposite in='SourceGraphic' in2='wear' operator='in' />
           </filter>
@@ -184,13 +187,13 @@ const TILE_GROUNDS = {
   poster: 'bg-paper-cream text-atlas-night',
 };
 
-function StampTile({ name, where, ground = 'page', poster = false, wide = false, worn = null, children }) {
+function StampTile({ name, where, ground = 'page', poster = false, wide = false, worn = null, drawing = '', children }) {
   const tile = poster ? `poster-look rounded-lg border border-current/20 ${TILE_GROUNDS.poster}` : TILE_GROUNDS[ground];
   return (
     <figure className={`m-0 grid content-start gap-2 ${wide ? 'sm:col-span-2' : ''}`} data-stamp-tile={name}>
       <div className={`relative grid min-h-40 place-items-center overflow-hidden p-4 ${tile}`} data-keep-navy={ground === 'navy' ? '' : undefined}>
         <div
-          className={`grid w-full place-items-center ${wide ? 'max-w-80' : 'max-w-56'} [&>img]:max-h-36 [&>img]:object-contain [&>svg]:max-h-36`}
+          className={`grid w-full place-items-center ${wide ? 'max-w-80' : 'max-w-56'} [&>img]:max-h-36 [&>img]:object-contain [&>svg]:max-h-36 ${drawing}`}
           style={worn ? { filter: `url(#${worn})` } : undefined}
           data-stamp-worn={worn || undefined}
         >
@@ -244,6 +247,14 @@ const ONE_OF_EACH = {
   'site-stamps': { shows: 'Saved (forms, once saved)', ground: 'card', draw: () => <SavedStamp /> },
 };
 
+// The groups the one-of-each rows take a stamp from (not the trials)
+const SAMPLED_SECTIONS = SECTIONS.filter((section) => ONE_OF_EACH[section.id]);
+
+// The country stamps' two borders drawn thicker, a trial (24 Dec 2026, the user's wish: "can i see
+// the country/city stamps with both borders a little thicker"): the outer line 4 -> 5.5 and the
+// inner one 1.5 -> 2.5 (passportStampArt.jsx marks them data-stamp-border)
+const THICK_BORDERS = '[&_[data-stamp-border=outer]]:[stroke-width:5.5px] [&_[data-stamp-border=inner]]:[stroke-width:2.5px]';
+
 /**
  * Dev server only (22 Dec 2026, the user's wish: "a dev page with all the stamps we have anywhere
  * on the site grouped by type"): every stamp the site draws, grouped by kind, each with its name
@@ -273,7 +284,7 @@ function StampLabPage() {
           </nav>
 
           <Section id='one-of-each' title='One of each' note='A stamp from every group below, to review them side by side. The buttons above go to each whole group.'>
-            {SECTIONS.map((section) => {
+            {SAMPLED_SECTIONS.map((section) => {
               const sample = ONE_OF_EACH[section.id];
               return (
                 <StampTile key={section.id} name={section.name} where={sample.shows} ground={sample.ground} poster={sample.poster}>
@@ -284,7 +295,7 @@ function StampLabPage() {
           </Section>
 
           <Section id='one-of-each-worn' title='One of each, worn' note='The same stamps printed worn, as a real rubber stamp is: as sharp as the clean ones, with a few little bits missing where the ink didn’t take.'>
-            {SECTIONS.map((section, i) => {
+            {SAMPLED_SECTIONS.map((section, i) => {
               const sample = ONE_OF_EACH[section.id];
               return (
                 <StampTile key={section.id} name={section.name} where={sample.shows} ground={sample.ground} poster={sample.poster} worn={wornId(i)}>
@@ -387,6 +398,23 @@ function StampLabPage() {
             {cityStampsFor('AO').map((stamp, i) => (
               <StampTile key={stamp.place} name={`City stamp · ${stamp.place}`} where='A country guide’s top (two cities of its country)'>
                 <CountryStamp id={`lab-city-${i}`} stamp={stamp} ink={i ? 'orange' : 'deep'} className='block h-auto w-full' />
+              </StampTile>
+            ))}
+          </Section>
+
+          <Section
+            id='country-stamps-thick'
+            title='Country stamps, thicker borders'
+            note='A trial: the same stamps with both borders a little thicker, the outer line 4 to 5.5 and the inner one 1.5 to 2.5. Not on the site yet.'
+          >
+            {LOADING_STAMPS.map((stamp) => (
+              <StampTile key={stamp.code} name={countryName(stamp.code) || stamp.code} where={`${stamp.code} · ${stamp.loadingInk} ink`} drawing={THICK_BORDERS}>
+                <CountryStamp id={`lab-thick-${stamp.code}`} code={stamp.code} className='block h-auto w-full' data-stamp-thick='' />
+              </StampTile>
+            ))}
+            {cityStampsFor('AO').map((stamp, i) => (
+              <StampTile key={stamp.place} name={`City stamp · ${stamp.place}`} where='A country guide’s top (two cities of its country)' drawing={THICK_BORDERS}>
+                <CountryStamp id={`lab-thick-city-${i}`} stamp={stamp} ink={i ? 'orange' : 'deep'} className='block h-auto w-full' data-stamp-thick='' />
               </StampTile>
             ))}
           </Section>

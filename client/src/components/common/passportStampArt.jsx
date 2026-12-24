@@ -114,6 +114,9 @@ const label = (ink, { y, size, spacing = 1, x = 0, max }, word, own = null) => {
 
 const lines = (ink) => `fill-none ${ink.line}`;
 
+// Each shape's two borders are marked data-stamp-border ('outer', 'inner'), so a page can draw
+// them thicker (the stamps page's trial, 24 Dec 2026, the user's wish: "the country/city stamps with
+// both borders a little thicker").
 // The shapes, each drawn round 0,0 from its ink, its words (`s`: country, place, date and
 // a word such as ARRIVAL, as the shape uses them), `arc`, the id of the ring path a
 // curved word follows, and `own`, the country's own name: after the country where its line
@@ -122,8 +125,8 @@ const SHAPES = {
   // A double oval with planes either side (Tokyo)
   oval: (c, s, arc, own) => (
     <>
-      <ellipse rx={120} ry={62} strokeWidth={4} className={lines(c)} />
-      <ellipse rx={110} ry={53} strokeWidth={1.5} className={lines(c)} />
+      <ellipse rx={120} ry={62} strokeWidth={4} className={lines(c)} data-stamp-border='outer' />
+      <ellipse rx={110} ry={53} strokeWidth={1.5} className={lines(c)} data-stamp-border='inner' />
       {label(c, { y: -26, size: 11, spacing: 3, max: own ? 160 : 140 }, s.country, own)}
       {label(c, { y: 6, size: 34, spacing: 6, max: 150 }, s.place)}
       <line x1={-70} x2={70} y1={14} y2={14} strokeWidth={1.5} className={lines(c)} />
@@ -139,8 +142,8 @@ const SHAPES = {
     const curved = fitted(s.country, 12, 2, 160);
     return (
       <>
-        <circle r={70} strokeWidth={4} className={lines(c)} />
-        <circle r={61} strokeWidth={1.5} className={lines(c)} />
+        <circle r={70} strokeWidth={4} className={lines(c)} data-stamp-border='outer' />
+        <circle r={61} strokeWidth={1.5} className={lines(c)} data-stamp-border='inner' />
         <text fontSize={curved.size} letterSpacing={curved.spacing} className={`font-travel ${c.text}`}>
           <textPath href={`#${arc}`} startOffset='50%' textAnchor='middle'>
             {s.country}
@@ -157,8 +160,8 @@ const SHAPES = {
   // An elongated hexagon (Rome)
   hexagon: (c, s, arc, own) => (
     <>
-      <polygon points='-120,0 -96,-58 96,-58 120,0 96,58 -96,58' strokeWidth={4} className={lines(c)} />
-      <polygon points='-110,0 -90,-49 90,-49 110,0 90,49 -90,49' strokeWidth={1.5} className={lines(c)} />
+      <polygon points='-120,0 -96,-58 96,-58 120,0 96,58 -96,58' strokeWidth={4} className={lines(c)} data-stamp-border='outer' />
+      <polygon points='-110,0 -90,-49 90,-49 110,0 90,49 -90,49' strokeWidth={1.5} className={lines(c)} data-stamp-border='inner' />
       {label(c, { y: -30, size: 9, spacing: 2, max: own ? 184 : 176 }, s.country, own)}
       {label(c, { y: -10, size: 14, spacing: 3, max: 176 }, s.word ?? 'ARRIVAL')}
       {label(c, { y: 8, size: 12, spacing: 2, max: 176 }, s.date)}
@@ -171,8 +174,8 @@ const SHAPES = {
   // place is the country: its own name goes over it, the place a little smaller and lower
   square: (c, s, arc, own) => (
     <>
-      <rect x={-95} y={-85} width={190} height={170} rx={16} strokeWidth={4} className={lines(c)} />
-      <rect x={-86} y={-76} width={172} height={152} rx={10} strokeWidth={1.5} className={lines(c)} />
+      <rect x={-95} y={-85} width={190} height={170} rx={16} strokeWidth={4} className={lines(c)} data-stamp-border='outer' />
+      <rect x={-86} y={-76} width={172} height={152} rx={10} strokeWidth={1.5} className={lines(c)} data-stamp-border='inner' />
       {own ? label(c, { y: -60, size: 10, spacing: 2, max: 150 }, '', own) : null}
       {label(c, own ? { y: -41, size: 18, spacing: 3, max: 160 } : { y: -46, size: 20, spacing: 3, max: 160 }, s.place)}
       <rect x={-62} y={-34} width={124} height={30} strokeWidth={1.5} strokeDasharray='4 3' className={lines(c)} />
@@ -187,8 +190,8 @@ const SHAPES = {
   // A double rectangle (Ulaanbaatar)
   rectangle: (c, s, arc, own) => (
     <>
-      <rect x={-140} y={-70} width={280} height={140} rx={6} strokeWidth={4} className={lines(c)} />
-      <rect x={-130} y={-60} width={260} height={120} rx={3} strokeWidth={1.5} className={lines(c)} />
+      <rect x={-140} y={-70} width={280} height={140} rx={6} strokeWidth={4} className={lines(c)} data-stamp-border='outer' />
+      <rect x={-130} y={-60} width={260} height={120} rx={3} strokeWidth={1.5} className={lines(c)} data-stamp-border='inner' />
       {label(c, { y: -38, size: 10, spacing: 2, max: 240 }, s.country, own)}
       {label(c, { y: -12, size: 22, spacing: 3, max: 240 }, s.date)}
       {label(c, { y: 22, size: 32, spacing: 4, max: 240 }, s.place)}
@@ -198,8 +201,8 @@ const SHAPES = {
   // A double octagon with an anchor, for a port (Kotor)
   octagon: (c, s, arc, own) => (
     <>
-      <polygon points='-33,-80 33,-80 80,-33 80,33 33,80 -33,80 -80,33 -80,-33' strokeWidth={4} className={lines(c)} />
-      <polygon points='-29,-70 29,-70 70,-29 70,29 29,70 -29,70 -70,29 -70,-29' strokeWidth={1.5} className={lines(c)} />
+      <polygon points='-33,-80 33,-80 80,-33 80,33 33,80 -33,80 -80,33 -80,-33' strokeWidth={4} className={lines(c)} data-stamp-border='outer' />
+      <polygon points='-29,-70 29,-70 70,-29 70,29 29,70 -29,70 -70,29 -70,-29' strokeWidth={1.5} className={lines(c)} data-stamp-border='inner' />
       {label(c, { y: -4, size: 24, spacing: 3, max: 132 }, s.place)}
       {label(c, { y: 24, size: 20, spacing: 4, max: 120 }, s.country)}
       {own ? label(c, { y: 50, size: 12, spacing: 2, max: 90 }, '', own) : null}
@@ -209,8 +212,8 @@ const SHAPES = {
   // A wide oval with anchors either side, for a port (San Francisco)
   anchors: (c, s, arc, own) => (
     <>
-      <ellipse rx={130} ry={58} strokeWidth={4} className={lines(c)} />
-      <ellipse rx={120} ry={49} strokeWidth={1.5} className={lines(c)} />
+      <ellipse rx={130} ry={58} strokeWidth={4} className={lines(c)} data-stamp-border='outer' />
+      <ellipse rx={120} ry={49} strokeWidth={1.5} className={lines(c)} data-stamp-border='inner' />
       {label(c, { y: -24, size: 13, spacing: 3, max: 150 }, s.word ?? 'ARRIVAL')}
       {label(c, { y: -4, size: 15, spacing: 2, max: 150 }, s.date)}
       {label(c, { y: 22, size: 20, spacing: 2, max: 176 }, s.place)}
@@ -222,8 +225,8 @@ const SHAPES = {
   // A double triangle with a star at its peak (Cairo; 19 Nov 2026, the user's wish)
   triangle: (c, s, arc, own) => (
     <>
-      <polygon points='0,-92 106,76 -106,76' strokeWidth={4} className={lines(c)} />
-      <polygon points='0,-75 89.7,67 -89.7,67' strokeWidth={1.5} className={lines(c)} />
+      <polygon points='0,-92 106,76 -106,76' strokeWidth={4} className={lines(c)} data-stamp-border='outer' />
+      <polygon points='0,-75 89.7,67 -89.7,67' strokeWidth={1.5} className={lines(c)} data-stamp-border='inner' />
       <polygon points={STAR} transform='translate(0 -44) scale(0.8)' className={c.text} />
       {label(c, { y: -14, size: 11, spacing: 2, max: 62 }, s.word ?? 'ARRIVAL')}
       {label(c, { y: 20, size: 22, spacing: 2, max: 96 }, s.place)}
@@ -235,8 +238,8 @@ const SHAPES = {
   // A scalloped rosette with a star (Sydney), or the country's own name in the star's place
   rosette: (c, s, arc, own) => (
     <>
-      <path d={SCALLOP} strokeWidth={3.5} className={lines(c)} />
-      <circle r={56} strokeWidth={1.5} className={lines(c)} />
+      <path d={SCALLOP} strokeWidth={3.5} className={lines(c)} data-stamp-border='outer' />
+      <circle r={56} strokeWidth={1.5} className={lines(c)} data-stamp-border='inner' />
       {own ? label(c, { y: -33, size: 9, spacing: 1, max: 72 }, '', own) : <polygon points={STAR} transform='translate(0 -40) scale(0.75)' className={c.text} />}
       {label(c, { y: -18, size: 11, spacing: 3, max: 96 }, s.country)}
       {label(c, { y: 8, size: 22, spacing: 3, max: 92 }, s.place)}
@@ -247,8 +250,8 @@ const SHAPES = {
   // A double diamond with a star at its top
   diamond: (c, s, arc, own) => (
     <>
-      <polygon points='0,-92 124,0 0,92 -124,0' strokeWidth={4} className={lines(c)} />
-      <polygon points='0,-81 109,0 0,81 -109,0' strokeWidth={1.5} className={lines(c)} />
+      <polygon points='0,-92 124,0 0,92 -124,0' strokeWidth={4} className={lines(c)} data-stamp-border='outer' />
+      <polygon points='0,-81 109,0 0,81 -109,0' strokeWidth={1.5} className={lines(c)} data-stamp-border='inner' />
       <polygon points={STAR} transform='translate(0 -50) scale(0.6)' className={c.text} />
       {label(c, { y: -22, size: 11, spacing: 2, max: 116 }, s.country)}
       {label(c, { y: 10, size: 24, spacing: 3, max: 164 }, s.place)}
@@ -259,8 +262,8 @@ const SHAPES = {
   // A double ring with a swallowtail banner across it, the place on the banner
   band: (c, s, arc, own) => (
     <>
-      <path d='M-69.7-18A72 72 0 0 1 69.7-18M69.7 18A72 72 0 0 1-69.7 18' strokeWidth={4} className={lines(c)} />
-      <path d='M-60.4-18A63 63 0 0 1 60.4-18M60.4 18A63 63 0 0 1-60.4 18' strokeWidth={1.5} className={lines(c)} />
+      <path d='M-69.7-18A72 72 0 0 1 69.7-18M69.7 18A72 72 0 0 1-69.7 18' strokeWidth={4} className={lines(c)} data-stamp-border='outer' />
+      <path d='M-60.4-18A63 63 0 0 1 60.4-18M60.4 18A63 63 0 0 1-60.4 18' strokeWidth={1.5} className={lines(c)} data-stamp-border='inner' />
       <polygon points='-114,-18 114,-18 102,0 114,18 -114,18 -102,0' strokeWidth={3} className={lines(c)} />
       {label(c, { y: -40, size: 9, spacing: 2, max: 76 }, s.word ?? 'ARRIVAL')}
       {label(c, { y: -26, size: 12, spacing: 1.5, max: 98 }, s.date)}
@@ -272,8 +275,8 @@ const SHAPES = {
   // A long double pill with a star at each end
   pill: (c, s, arc, own) => (
     <>
-      <rect x={-140} y={-46} width={280} height={92} rx={46} strokeWidth={4} className={lines(c)} />
-      <rect x={-131} y={-37} width={262} height={74} rx={37} strokeWidth={1.5} className={lines(c)} />
+      <rect x={-140} y={-46} width={280} height={92} rx={46} strokeWidth={4} className={lines(c)} data-stamp-border='outer' />
+      <rect x={-131} y={-37} width={262} height={74} rx={37} strokeWidth={1.5} className={lines(c)} data-stamp-border='inner' />
       {label(c, { y: -14, size: 12, spacing: 4, max: own ? 196 : 190 }, s.country, own)}
       {label(c, { y: 11, size: 22, spacing: 3, max: 186 }, s.place)}
       {label(c, { x: -44, y: 28, size: 9, spacing: 2, max: 70 }, s.word ?? 'ARRIVAL')}

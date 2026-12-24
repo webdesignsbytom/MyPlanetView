@@ -14,7 +14,11 @@
 //     optionally `scale` (see below) and `onMap`: false for a model the country maps don't
 //     draw, as its picture would overlap a more famous one's in the map's opening view (23 Nov
 //     2026, the user's decision: every landmark gets its model, for other uses, but a crowded
-//     map shows the most famous). `maps` still names its country's maps.
+//     map shows the most famous). `maps` still names its country's maps. `landmark` may be
+//     null for a model that stands for a place with no landmark of its own (the poles, Bali; 24
+//     Dec 2026, the user's wish that every place has a model), and `places` (optional) names
+//     the places it stands for beyond its maps': a region (Bali's XB, its map Indonesia's), a
+//     pole, or a country with no map of its own (New Caledonia), for their celebrations.
 //
 // Then, from the repo root: node images/src/tools/landmark-models.mjs (`--only id,id` or `--hq`
 // to make only those models' pictures, the rest kept as they are)
@@ -113,6 +117,7 @@ async function buildModel(id, makePictures) {
     latitude: info.latitude,
     longitude: info.longitude,
     maps: info.maps,
+    places: info.places ?? [],
     landmark: info.landmark ?? null,
     onMap: info.onMap !== false,
     aspect: Number((width / height).toFixed(4)),
@@ -185,7 +190,7 @@ for (const entry of await readdir(hqDir, { withFileTypes: true })) {
 const pictureUrl = (file) => `new URL('../../assets/map/landmarkModels/${file}', import.meta.url).href`;
 const rows = models.map(
   (m) =>
-    `  {\n    id: '${m.id}',\n${m.hq ? '    hq: true,\n' : ''}    name: ${quote(m.name)},\n    latitude: ${m.latitude},\n    longitude: ${m.longitude},\n    maps: ${list(m.maps.map(quote))},\n    landmark: ${m.landmark ? quote(m.landmark) : 'null'},\n${m.onMap ? '' : '    onMap: false,\n'}    aspect: ${m.aspect},\n    size: ${m.size},\n    anchor: [${m.anchor.join(', ')}],\n    images: {\n${HEIGHTS.map((h) => `      ${h}: ${pictureUrl(m.files[h])},`).join('\n')}\n    },\n  },`,
+    `  {\n    id: '${m.id}',\n${m.hq ? '    hq: true,\n' : ''}    name: ${quote(m.name)},\n    latitude: ${m.latitude},\n    longitude: ${m.longitude},\n    maps: ${list(m.maps.map(quote))},\n${m.places.length ? `    places: ${list(m.places.map(quote))},\n` : ''}    landmark: ${m.landmark ? quote(m.landmark) : 'null'},\n${m.onMap ? '' : '    onMap: false,\n'}    aspect: ${m.aspect},\n    size: ${m.size},\n    anchor: [${m.anchor.join(', ')}],\n    images: {\n${HEIGHTS.map((h) => `      ${h}: ${pictureUrl(m.files[h])},`).join('\n')}\n    },\n  },`,
 );
 await writeFile(
   listFile,
@@ -194,7 +199,9 @@ await writeFile(
 //
 // The little 3D landmark models the country maps draw (CountryMapView's LandmarkModels): each
 // stands with its grass tile's middle (\`anchor\`, fractions of the picture from its top left)
-// on \`latitude\`/\`longitude\`, on the country maps in \`maps\`. \`aspect\` is width over height,
+// on \`latitude\`/\`longitude\`, on the country maps in \`maps\`; \`places\` (only written when
+// there are some) names the places it stands for beyond those maps' countries: a region (Bali),
+// a pole, or a country with no map of its own, for their celebrations (celebrationModels.js). \`aspect\` is width over height,
 // \`size\` its height against Big Ben's (every model at one scale), \`images\` the picture by
 // its height in pixels. \`landmark\` is the Wikidata item of the
 // landmark it belongs to. \`onMap: false\` (only written then) marks a model the maps don't draw:

@@ -142,31 +142,78 @@ def board_matrix(x, y, z, a, off, upside=False, along=0.0):
     return Matrix.Translation(c) @ R @ (Matrix.Rotation(math.pi, 4, 'Y') if upside else Matrix.Identity(4))
 
 
-def bear(x, y, z, heading, size=0.5, look=0.6):
-    """A polar bear standing four-square, its head raised `look` radians toward what it's looking at."""
-    m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(heading, 4, 'Z') @ Matrix.Diagonal((size, size, size, 1.0))
-    bm = bmesh.new()
-    ellipsoid(bm, m, (0.0, 0.0, 0.56), (0.42, 0.23, 0.25))
-    ellipsoid(bm, m, (-0.3, 0.0, 0.57), (0.25, 0.22, 0.26))
-    ellipsoid(bm, m, (0.24, 0.0, 0.6), (0.24, 0.21, 0.27))
-    up = Matrix.Rotation(-look, 4, 'Y')
-    hx, hz = 0.5 + 0.12 * math.cos(look), 0.72 + 0.16 * math.sin(look)
-    ellipsoid(bm, m, (0.46, 0.0, 0.7), (0.2, 0.14, 0.16), rot=Matrix.Rotation(-look * 0.6, 4, 'Y'))
-    ellipsoid(bm, m, (hx + 0.08 * math.cos(look), 0.0, hz + 0.08 * math.sin(look)), (0.15, 0.12, 0.12), rot=up)
-    sx, sz = hx + 0.21 * math.cos(look), hz + 0.21 * math.sin(look)
-    ellipsoid(bm, m, (sx, 0.0, sz), (0.1, 0.065, 0.065), rot=up)
+def bear(x, y, z, heading, k=0.28, look=0.55):
+    """A polar bear sculpted as one smooth body (metaball elements melting into one another), in metres
+    and drawn k tile units to the metre: the long tapering neck raised `look` radians, the low wedge of a
+    head with its long muzzle, small round ears set back, the shoulders' hump, the rump higher than the
+    shoulders, a short tail; four thick legs walking, the near front paw forward, broad flat paws planted
+    on the snow. A black nose pad and dark eyes. Warm cream-white fur with a sheen."""
+    mb = bpy.data.metaballs.new('bear')
+    mb.resolution = 0.05
+    mb.render_resolution = 0.022
+    mb.threshold = 0.6
+
+    def ball(p, r, stiff=2.0):
+        e = mb.elements.new(type='BALL')
+        e.co, e.radius, e.stiffness = p, r, stiff
+        return e
+
+    def capsule(p0, p1, r, stiff=2.0):
+        p0, p1 = Vector(p0), Vector(p1)
+        d = p1 - p0
+        e = mb.elements.new(type='CAPSULE')
+        e.co, e.radius, e.stiffness = (p0 + p1) / 2, r, stiff
+        e.size_x = d.length / 2
+        e.rotation = d.normalized().to_track_quat('X', 'Z')
+        return e
+
+    # the body: rump, barrel, shoulders with their hump, the belly
+    ball((-0.62, 0.0, 0.9), 0.5)
+    capsule((-0.5, 0.0, 0.82), (0.3, 0.0, 0.8), 0.5)
+    ball((0.28, 0.0, 0.84), 0.5)
+    ball((0.16, 0.0, 1.0), 0.3)
+    ball((-0.15, 0.0, 0.66), 0.44)
+    ball((-0.98, 0.0, 0.96), 0.12)                          # the tail
+    # the neck, raised, tapering to the head; the head a low wedge running into a long muzzle
+    c, s_ = math.cos(look), math.sin(look)
+    base = Vector((0.5, 0.0, 0.92))
+    along = Vector((c, 0.0, s_))
+    capsule(base, base + along * 0.45, 0.32, 1.6)
+    neck_end = base + along * 0.5
+    hc, hs = math.cos(look * 0.55), math.sin(look * 0.55)
+    hdir = Vector((hc, 0.0, hs))
+    up = Vector((-hs, 0.0, hc))
+    head = neck_end + hdir * 0.12 + up * 0.03
+    ball(head, 0.3)
+    capsule(head + hdir * 0.08 - up * 0.03, head + hdir * 0.36 - up * 0.06, 0.15)
     for sy in (-1.0, 1.0):
-        ellipsoid(bm, m, (hx + 0.02, sy * 0.08, hz + 0.13), (0.035, 0.03, 0.035))
-        for lx in (0.3, -0.32):
-            ellipsoid(bm, m, (lx, sy * 0.12, 0.3), (0.085, 0.075, 0.3))
-            ellipsoid(bm, m, (lx + 0.04, sy * 0.12, 0.04), (0.12, 0.08, 0.045))
-    ellipsoid(bm, m, (-0.55, 0.0, 0.62), (0.05, 0.04, 0.04))
-    finish('bear', bm, PM['bear'], smooth_all=True)
+        ball(head - hdir * 0.06 + up * 0.17 + Vector((0.0, sy * 0.11, 0.0)), 0.085)
+    # the legs: walking, the near front paw forward
+    LEGS = ((0.42, 0.17, 0.14), (0.22, -0.17, -0.06), (-0.62, 0.17, -0.1), (-0.48, -0.17, 0.1))
+    for lx, ly, step in LEGS:
+        top = Vector((lx, ly, 0.72))
+        foot = Vector((lx + step, ly, 0.1))
+        capsule(top, foot, 0.19, 2.2)
+        ball((top + foot) / 2 + Vector((0.0, 0.0, 0.08)), 0.24)
+        capsule(foot + Vector((-0.06, 0.0, -0.03)), foot + Vector((0.16, 0.0, -0.03)), 0.12, 2.5)
+    ob = bpy.data.objects.new('bear', mb)
+    bpy.context.scene.collection.objects.link(ob)
+    fur = material('poFur', '#f4ecd9', 0.75, vary='#ece0c6', vary_scale=60.0, bump=0.3, bump_scale=420.0, sss=0.12)
+    bsdf = fur.node_tree.nodes['Principled BSDF']
+    if 'Sheen Weight' in bsdf.inputs:
+        bsdf.inputs['Sheen Weight'].default_value = 0.6
+        bsdf.inputs['Sheen Roughness'].default_value = 0.4
+    mb.materials.append(fur)
+    W = Matrix.Translation((x, y, z)) @ Matrix.Rotation(heading, 4, 'Z') @ Matrix.Diagonal((k, k, k, 1.0))
+    ob.matrix_world = W
+    # the nose pad and the eyes
     bm = bmesh.new()
-    ellipsoid(bm, m, (sx + 0.09 * math.cos(look), 0.0, sz + 0.09 * math.sin(look)), (0.03, 0.035, 0.028), rot=up)
+    tip = head + hdir * 0.47 - up * 0.05
+    ellipsoid(bm, W, tuple(tip), (0.055, 0.065, 0.045), rot=Matrix.Rotation(-look * 0.55, 4, 'Y'))
     for sy in (-1.0, 1.0):
-        ellipsoid(bm, m, (hx + 0.1 * math.cos(look) + 0.03, sy * 0.07, hz + 0.1 * math.sin(look) + 0.05), (0.016, 0.016, 0.016))
-    finish('bearNose', bm, PM['black'], smooth_all=True)
+        ellipsoid(bm, W, tuple(head + hdir * 0.2 + up * 0.075 + Vector((0.0, sy * 0.08, 0.0))), (0.028, 0.028, 0.028))
+    finish('bearFace', bm, PM['black'], smooth_all=True)
+    return ob
 
 
 def ice_blocks(name, lines, land, seed, size=(0.025, 0.06), step=0.032, keep=None):

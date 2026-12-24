@@ -10,6 +10,11 @@ import { modelById } from '@/utils/daily/dailyModels';
 
 const BY_ID = new Map(LANDMARK_MODELS.map((model) => [model.id, model]));
 const ON_MAP = LANDMARK_MODELS.filter((model) => model.onMap !== false);
+// A model no player can name the place of (Antarctica's, a pole's, one on no map) sits the game out
+const PLAYABLE = ON_MAP.filter((model) => {
+  const codes = answerCodes(model);
+  return codes.length > 0 && codes.every(isGuessable);
+});
 const giveaways = new Set(DAILY_GIVEAWAYS);
 
 describe('the daily order', () => {
@@ -25,8 +30,8 @@ describe('the daily order', () => {
     expect(offMap).toEqual([]);
   });
 
-  it('has every model on the maps but the giveaways (add a missing one to the end)', () => {
-    const missing = ON_MAP.filter((model) => !giveaways.has(model.id) && !DAILY_ORDER.includes(model.id)).map((model) => model.id);
+  it('has every model on the maps a player can answer but the giveaways (add a missing one to the end)', () => {
+    const missing = PLAYABLE.filter((model) => !giveaways.has(model.id) && !DAILY_ORDER.includes(model.id)).map((model) => model.id);
     expect(missing).toEqual([]);
   });
 

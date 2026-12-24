@@ -15,7 +15,7 @@ from mathutils import noise
 from mathutils.bvhtree import BVHTree
 
 setup(base=False)
-S = 0.15                       # metres to the tile's units
+S = 0.24                       # metres to the tile's units
 REACH = (PLINTH_R - 0.006) / S
 W = Matrix.Translation((0.0, 0.0, G)) @ Matrix.Scale(S, 4)     # a point in metres onto the tile
 rng = random.Random(1793)
@@ -27,8 +27,8 @@ def tex(name, base, rough, vary, size, bump=0.08, grain=0.05, **kw):
 
 
 SEAM = material('pbSea', '#2c8ba3', 0.06, vary='#3aa0b2', vary_scale=4, coat=0.6, bump=0.06, bump_scale=40)
-WET = tex('pbWetSand', '#d8cbaa', 0.55, '#cfc19e', 1.2, bump=0.1, grain=0.08)
-SAND = tex('pbSand', '#efe5c9', 0.95, '#e6dabb', 1.5, bump=0.25, grain=0.06)
+WET = tex('pbWetSand', '#cdb991', 0.55, '#c3ae86', 1.2, bump=0.1, grain=0.08)
+SAND = tex('pbSand', '#e9d7ae', 0.95, '#dfcb9f', 1.5, bump=0.25, grain=0.06)
 FOAM = tex('pbFoam', '#f5f7f3', 0.6, '#e9efee', 0.4, bump=0.3, grain=0.05)
 LAVA = tex('pbLava', '#2b2825', 0.92, '#3a342e', 0.5, bump=0.9, grain=0.03)
 BARK = tex('pbBark', '#8c5a3e', 0.85, '#7a4c33', 0.3, bump=0.4, grain=0.04)
@@ -62,18 +62,18 @@ INK = {'black': material('pbInkBlack', '#211d1a', 0.6), 'white': material('pbInk
 INK_ON = {'grey': 'black', 'brown': 'white', 'dark': 'yellow', 'pale': 'black', 'blue': 'white', 'red': 'white', 'white': 'black', 'yellow': 'black', 'green': 'yellow'}
 
 # ------------------------------------------------------------------ the ground: the sea on the left, the beach rising from it
-SEA_Z = -0.45
+SEA_Z = -0.3
 
 
 def shore(Y):
-    return -4.6 + 0.8 * math.sin(Y / 2.6 + 0.6) + 0.25 * math.sin(Y * 1.3)
+    return -3.0 + 0.4 * math.sin(Y / 1.6 + 0.6) + 0.15 * math.sin(Y * 2.1)
 
 
 def ground(X, Y):
     d = X - shore(Y)
     if d < 0.0:
         return SEA_Z
-    return SEA_Z * (1.0 - sst(0.0, 3.2, d)) + 0.22 * sst(3.0, 11.0, d) + 0.05 * math.sin(X * 0.9) * math.sin(Y * 0.7) * sst(2.0, 4.0, d)
+    return SEA_Z * (1.0 - sst(0.0, 1.8, d)) + 0.12 * sst(2.0, 7.0, d) + 0.03 * math.sin(X * 1.3) * math.sin(Y * 1.1) * sst(1.5, 3.0, d)
 
 
 def pick(z, nz, x, y):
@@ -81,7 +81,7 @@ def pick(z, nz, x, y):
     d = X - shore(Y)
     if d < 0.02:
         return 0
-    if d < 1.1:
+    if d < 0.7:
         return 1
     return 2
 
@@ -153,9 +153,9 @@ def lava_rock(k, x, y, rx, ry, h, yaw):
     finish(f'pbLava{k}', bm, LAVA, smooth_sides=False)
 
 
-ROCKS = [(-4.9, -2.6, 1.5, 1.1, 0.9, 0.4), (-4.0, -3.7, 0.8, 0.7, 0.5, 1.1), (-5.7, -1.0, 0.9, 0.8, 0.5, 2.0), (-4.3, 3.8, 1.6, 1.2, 1.0, -0.5),
-         (-5.4, 5.2, 1.0, 0.8, 0.6, 0.9), (-6.6, 1.5, 0.7, 0.6, 0.35, 0.2), (-3.1, 6.4, 0.9, 0.7, 0.5, 1.7), (-3.5, -1.3, 0.35, 0.3, 0.2, 0.0),
-         (-3.2, 2.5, 0.4, 0.32, 0.22, 0.6), (-6.3, -3.1, 0.5, 0.4, 0.25, 1.3), (5.0, -1.6, 0.55, 0.45, 0.3, 0.8), (3.2, 3.2, 0.4, 0.35, 0.2, 2.2)]
+ROCKS = [(-3.1, -1.6, 0.95, 0.75, 0.6, 0.4), (-2.5, -2.5, 0.5, 0.45, 0.35, 1.1), (-3.6, -0.5, 0.55, 0.5, 0.3, 2.0), (-2.8, 2.2, 1.0, 0.8, 0.65, -0.5),
+         (-3.4, 3.2, 0.6, 0.5, 0.4, 0.9), (-4.1, 1.0, 0.45, 0.4, 0.22, 0.2), (-2.1, -0.5, 0.25, 0.22, 0.14, 0.0), (-4.0, -2.4, 0.4, 0.35, 0.2, 1.3),
+         (3.3, -1.3, 0.35, 0.3, 0.2, 0.8), (-1.9, 3.0, 0.28, 0.24, 0.15, 2.2)]
 for k, (x, y, rx, ry, h, a) in enumerate(ROCKS):
     lava_rock(k, x, y, rx, ry, h, a)
 
@@ -179,23 +179,23 @@ def foam_run(Y0, Y1, back, front, thick):
     rings_into(foam, [[W @ Vector(p) for p in r] for r in top])
 
 
-Y = -9.0
-while Y < 9.0:
-    run = rng.uniform(1.0, 3.0)
+Y = -6.0
+while Y < 6.0:
+    run = rng.uniform(0.8, 2.2)
     Y1 = Y + run
-    if all(math.hypot(shore(t), t) < REACH - 0.8 for t in (Y, Y1)):
-        foam_run(Y, Y1, rng.uniform(0.3, 0.5), 0.06, 0.06)
+    if all(math.hypot(shore(t), t) < REACH - 0.6 for t in (Y, Y1)):
+        foam_run(Y, Y1, rng.uniform(0.25, 0.4), 0.05, 0.05)
     Y = Y1 + rng.uniform(0.25, 0.8)
-Y = -8.0
-while Y < 8.0:                 # a broken line of surf farther out
+Y = -5.5
+while Y < 5.5:                 # a broken line of surf farther out
     run = rng.uniform(0.6, 1.8)
     Y1 = Y + run
-    if all(math.hypot(shore(t) - 1.5, t) < REACH - 0.8 for t in (Y, Y1)):
+    if all(math.hypot(shore(t) - 1.1, t) < REACH - 0.6 for t in (Y, Y1)):
         n = max(2, int(run / 0.2))
         rs = []
         for i in range(n + 1):
             t = Y + run * i / n
-            X = shore(t) - 1.5 + 0.15 * math.sin(t * 2.1)
+            X = shore(t) - 1.1 + 0.12 * math.sin(t * 2.1)
             w = 0.18 * max(0.0, math.sin(math.pi * i / n)) ** 0.5 + 0.02
             rs.append([W @ Vector(p) for p in ((X - w, t, SEA_Z + 0.005), (X, t, SEA_Z + 0.045), (X + w, t, SEA_Z + 0.005))])
         rings_into(foam, rs)
@@ -203,7 +203,7 @@ while Y < 8.0:                 # a broken line of surf farther out
 finish('pbFoam', foam, FOAM, smooth_all=True)
 
 # ------------------------------------------------------------------ the barrel post box
-HX, HY = 0.4, 0.5
+HX, HY = 0.35, 0.35
 HZ = ground(HX, HY)
 H0 = Vector((HX, HY, HZ))
 FACE = math.atan2(CAM.y, CAM.x)                 # the side towards the camera
@@ -292,15 +292,15 @@ def outward(th):
 
 for i in range(6):                               # boards lying piled in layers
     for _ in range(18 - 2 * i):
-        rho = rng.uniform(0.3, 1.9 - 0.27 * i)
+        rho = rng.uniform(0.3, 1.6 - 0.22 * i)
         th = rng.uniform(0, 2 * math.pi)
-        c = H0 + outward(th) * rho + Vector((0.0, 0.0, 0.04 + 0.13 * i + (1.9 - rho) * 0.04))
+        c = H0 + outward(th) * rho + Vector((0.0, 0.0, 0.04 + 0.13 * i + (1.6 - rho) * 0.05))
         yaw = rng.uniform(0, 2 * math.pi)
         xax = Vector((math.cos(yaw), math.sin(yaw), rng.uniform(-0.2, 0.2)))
         board(c, xax, Vector((rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), 1.0)), rng.uniform(0.6, 1.1), rng.uniform(0.14, 0.26))
 for _ in range(22):                              # boards leaning in on the heap
     th = rng.uniform(0, 2 * math.pi)
-    r0, r1 = rng.uniform(1.3, 1.9), rng.uniform(0.35, 0.65)
+    r0, r1 = rng.uniform(1.15, 1.6), rng.uniform(0.35, 0.6)
     z1 = rng.uniform(0.9, 1.35)
     th1 = th + rng.uniform(-0.25, 0.25)
     p0 = H0 + outward(th) * r0 + Vector((0.0, 0.0, 0.05))
@@ -333,40 +333,43 @@ for j, (dz, dyaw) in enumerate(((1.05, 0.0), (1.32, 0.25))):    # names nailed t
 def opuntia(k, x, y, h):
     r = random.Random(400 + k)
     z0 = ground(x, y)
-    n = int(h / 0.2)
-    prof = [((0.26 - 0.09 * i / n + (0.035 if i % 2 else 0.0)) * S, (h * i / n + 0.1) * S) for i in range(n + 1)]
-    lathe(f'pbTrunk{k}', BARK, [(0.3 * S, 0.0)] + prof, W @ Vector((x, y, z0 - 0.1)), segs=12)
+    n = int(h / 0.16)
+    prof = [((0.2 - 0.06 * i / n + (0.03 if i % 2 else 0.0)) * S, (h * i / n + 0.1) * S) for i in range(n + 1)]
+    lathe(f'pbTrunk{k}', BARK, [(0.24 * S, 0.0)] + prof, W @ Vector((x, y, z0 - 0.1)), segs=12)
     top = Vector((x, y, z0 + h))
-    chains = r.randint(8, 11)
-    for c in range(chains):
-        az = 2 * math.pi * c / chains + r.uniform(-0.3, 0.3)
-        el = r.uniform(0.15, 0.8)
+
+    def grow(p, d, depth):
+        L = r.uniform(0.42, 0.62)
+        m = Matrix.Translation(p + d * (L / 2 - 0.05)) @ axes(d, Vector((-d.y, d.x, 0.0))) @ Matrix.Rotation(r.uniform(-0.7, 0.7), 4, 'X')
+        ellipsoid(bmfor(PAD), m, (L / 2, L * 0.37, 0.07), 16, 10)
+        if r.random() < 0.3:                     # a flower or two on the pad's rim
+            for s_ in (-1, 1)[: r.randint(1, 2)]:
+                fm = m @ Matrix.Translation((L * 0.3, s_ * L * 0.28, 0.0)) @ axes(Vector((0.4, s_ * 1.0, 0.3)), Vector((0.0, 0.0, 1.0))) @ Matrix.Rotation(math.pi / 2, 4, 'Y')
+                bmesh.ops.create_cone(bmfor(FLOWER), cap_ends=True, segments=10, radius1=0.03, radius2=0.1, depth=0.09, matrix=W @ fm)
+        tip = p + d * (L * 0.84)
+        kids = (r.choice((1, 2, 2)) if depth < 2 else r.choice((0, 1, 1))) if depth < 3 else 0
+        for _ in range(kids):
+            d2 = (d + Vector((r.uniform(-0.7, 0.7), r.uniform(-0.7, 0.7), r.uniform(-0.5, 0.45)))).normalized()
+            grow(tip, d2, depth + 1)
+    branches = r.randint(5, 7)
+    for c in range(branches):                    # short woody branches off the trunk's head, each starting a chain of pads
+        az = 2 * math.pi * c / branches + r.uniform(-0.3, 0.3)
+        el = r.uniform(0.25, 0.85)
         d = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)))
-        p = top + Vector((0.0, 0.0, r.uniform(-0.5, 0.0)))
-        bl = r.uniform(0.35, 0.6)                # a woody branch, then its chain of pads
-        q = p + d * bl
+        p = top + Vector((0.0, 0.0, r.uniform(-0.35, 0.0)))
+        q = p + d * r.uniform(0.25, 0.45)
         rs = []
         for i in range(5):
             t = i / 4
             cc = p + (q - p) * t
-            rr = 0.13 - 0.05 * t
+            rr = 0.11 - 0.04 * t
             m = axes(d, Vector((0.0, 0.0, 1.0)))
             rs.append([W @ (cc + m.to_3x3() @ Vector((0.0, math.cos(2 * math.pi * j / 8) * rr, math.sin(2 * math.pi * j / 8) * rr))) for j in range(8)])
         rings_into(bmfor(BARK), rs)
-        p = q
-        for j in range(r.randint(2, 4)):
-            L = r.uniform(0.55, 0.78)
-            m = Matrix.Translation(p + d * (L / 2 - 0.06)) @ axes(d, Vector((-d.y, d.x, 0.0))) @ Matrix.Rotation(r.uniform(-0.6, 0.6), 4, 'X')
-            ellipsoid(bmfor(PAD), m, (L / 2, L * 0.36, 0.075), 16, 10)
-            if r.random() < 0.45:                # a flower or two on the pad's rim
-                for s in (-1, 1)[: r.randint(1, 2)]:
-                    fm = m @ Matrix.Translation((L * 0.3, s * L * 0.28, 0.0)) @ axes(Vector((0.4, s * 1.0, 0.3)), Vector((0.0, 0.0, 1.0))) @ Matrix.Rotation(math.pi / 2, 4, 'Y')
-                    bmesh.ops.create_cone(bmfor(FLOWER), cap_ends=True, segments=10, radius1=0.035, radius2=0.11, depth=0.1, matrix=W @ fm)
-            p = p + d * (L * 0.82)
-            d = (d + Vector((r.uniform(-0.45, 0.45), r.uniform(-0.45, 0.45), r.uniform(-0.55, 0.35)))).normalized()
+        grow(q, d, 0)
 
 
-for k, (x, y, h) in enumerate(((4.2, 4.6, 3.0), (6.3, 1.4, 2.5), (1.6, 6.2, 3.3))):
+for k, (x, y, h) in enumerate(((2.9, 2.6, 1.8), (4.0, 0.2, 1.5), (-1.3, 3.9, 2.0))):
     opuntia(k, x, y, h)
 
 
@@ -417,7 +420,7 @@ def tortoise(x, y, yaw, s=1.2):
     bmesh.ops.create_cone(sk, cap_ends=True, segments=8, radius1=0.05, radius2=0.01, depth=0.14, matrix=W @ T @ Matrix.Translation((-0.66, 0.0, 0.22)) @ Matrix.Rotation(-math.pi / 2 - 0.4, 4, 'Y'))
 
 
-tortoise(3.1, -3.3, math.radians(200))
+tortoise(2.4, -2.3, math.radians(205), 1.1)
 
 
 # ------------------------------------------------------------------ the sea lion lying on the sand
@@ -458,11 +461,11 @@ def sea_lion(x, y, yaw):
     ellipsoid(bmfor(DARK), T @ Matrix.Translation((1.19, 0.0, 0.645)), (0.03, 0.04, 0.025), 8, 6)
 
 
-sea_lion(-2.4, -4.5, math.radians(-20))
+sea_lion(-1.2, -3.5, math.radians(-18))
 
 
 # ------------------------------------------------------------------ the marine iguanas on the rocks
-def iguana(k, x, y, yaw, s=1.15, bend=1.0):
+def iguana(k, x, y, yaw, s=1.0, bend=1.0):
     spine = [(0.3, 0.0, 0.015), (0.27, 0.0, 0.035), (0.22, 0.0, 0.048), (0.16, 0.0, 0.045), (0.11, 0.0, 0.042), (0.04, 0.0, 0.06), (-0.06, 0.0, 0.07), (-0.16, 0.0, 0.065),
              (-0.26, 0.0, 0.05), (-0.36, 0.015, 0.035), (-0.5, 0.05, 0.025), (-0.66, 0.1, 0.017), (-0.82, 0.12, 0.01), (-0.95, 0.1, 0.005)]
     R = Matrix.Rotation(yaw, 3, 'Z')
@@ -496,7 +499,7 @@ def iguana(k, x, y, yaw, s=1.15, bend=1.0):
                 tube(f'pbIguanaToe{k}{u}{e}{t}', IGUANA, [W @ pts[2], W @ Vector((tp.x + 0.02 * t * s, tp.y, surface(tp.x, tp.y) + 0.005))], 0.007 * s * S)
 
 
-for k, (x, y, yaw, bend) in enumerate(((-4.7, -2.4, 0.5, 1.0), (-5.2, -2.9, 2.4, -1.0), (-4.2, 3.6, -0.3, 1.0), (-4.6, 4.3, 0.9, -1.0), (-5.3, 5.2, 2.0, 1.0))):
+for k, (x, y, yaw, bend) in enumerate(((-2.95, -1.45, 0.4, 1.0), (-3.35, -1.9, 2.5, -1.0), (-2.65, 2.05, -0.4, 1.0), (-3.0, 2.5, 1.0, -1.0), (-3.4, 3.25, 2.1, 1.0))):
     iguana(k, x, y, yaw, bend=bend)
 
 
@@ -515,7 +518,7 @@ def log(name, pts, r0, r1):
     rings_into(bmfor(DRIFT), rs)
 
 
-lp = [(1.4 + 0.45 * i, -5.6 - 0.12 * i + 0.08 * math.sin(i), 0.0) for i in range(6)]
+lp = [(1.2 + 0.4 * i, -4.0 - 0.1 * i + 0.06 * math.sin(i), 0.0) for i in range(5)]
 lp = [(x, y, ground(x, y) + 0.1) for x, y, _ in lp]
 log('pbLog', lp, 0.13, 0.08)
 log('pbLogBranch', [lp[2], (lp[2][0] + 0.25, lp[2][1] - 0.4, lp[2][2] + 0.02), (lp[2][0] + 0.35, lp[2][1] - 0.75, lp[2][2])], 0.06, 0.03)

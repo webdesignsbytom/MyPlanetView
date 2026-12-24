@@ -2,6 +2,6 @@
   "name": "Magnetic North Pole",
   "latitude": 86.3,
   "longitude": 152,
-  "maps": ["QN"],
+  "maps": [], "places": ["QN"],
   "landmark": null
 }

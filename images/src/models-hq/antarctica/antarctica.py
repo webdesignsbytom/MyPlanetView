@@ -67,7 +67,10 @@ def height(x, y):
     """The ground, metres: the island's low rocky hump, levelled where the huts stand, the sea's bed round it; at
     the rim the land comes down to the turf top and the bed up to just under the water."""
     t = tin(x, y)
-    z = -0.9 + 1.15 * smooth((t + 1.4) / 2.0) + 2.0 * smooth(t / 7.0) + (0.45 * nz(x, y, 0.35, 1.7) + 0.15 * nz(x, y, 1.3, 4.2)) * smooth(t / 2.5)
+    z = -0.9 + 1.15 * smooth((t + 1.4) / 2.0) + 2.0 * smooth(t / 7.0) + (0.8 * nz(x, y, 0.3, 1.7) + 0.3 * nz(x, y, 1.1, 4.2)) * smooth(t / 2.5)
+    z += 0.7 * (1.0 - abs(nz(x, y, 0.22, 7.3))) ** 4 * smooth(t / 3.0)                        # rocky ridges
+    kd = math.hypot((x - 2.0) / 10.0, (y - 15.0) / 5.5)
+    z += (7.5 * smooth(1.0 - kd) + 0.8 * nz(x, y, 0.5, 9.1) * smooth(1.2 - kd)) * smooth(t / 3.5)   # the snowy knoll behind the huts
     for x0, y0, x1, y1, lv in SITES:
         e = max(x0 - x, x - x1, y0 - y, y - y1)
         if e < 2.5:
@@ -383,6 +386,15 @@ for k, a in enumerate((0.25, 0.95, 1.55, 2.2, 2.85, 3.55, 4.3, 5.0, 5.65)):
     cx, cy = IC[0] + (coast(a) - rr - 1.8) * math.cos(a), IC[1] + (coast(a) - rr - 1.8) * math.sin(a)
     if not busy(cx, cy, rr + 0.4) and PL.r(cx, cy) + rr < PL.reach - 1.5:
         SNOWS.append((cx, cy, rr, 0.7 * k))
+SNOWS.append((2.0, 15.0, 6.2, 0.4))                                   # the knoll's cap
+tries = 0
+while len(SNOWS) < 22 and tries < 2000:
+    tries += 1
+    x, y, rr = rng.uniform(-16.0, 16.0), rng.uniform(-14.0, 20.0), rng.uniform(0.9, 1.8)
+    if (tin(x, y) > rr + 1.2 and not busy(x, y, rr + 0.6) and PL.r(x, y) + rr < PL.reach - 1.8
+            and all(math.hypot(x - sn[0], y - sn[1]) > rr + sn[2] + 0.8 for sn in SNOWS)
+            and all(math.hypot(x - c[0], y - c[1]) > c[2] * 0.6 + rr for c in ((-10.5, -4.5, 3.2), (10.5, -4.0, 2.8), (-1.5, -8.5, 2.2)))):
+        SNOWS.append((x, y, rr, rng.uniform(0, 6)))
 
 
 def snow_r(sn, a):

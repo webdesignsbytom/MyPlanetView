@@ -11,3 +11,4 @@ bali R3 (Bali)
 royal-tombs-of-joseon P1 (Q625330)
 STYLE sviyazhsk-assumption-monastery P1
 antarctica P1 (place)
+FIX salzburg R3

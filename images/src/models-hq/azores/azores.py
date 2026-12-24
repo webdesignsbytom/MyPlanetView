@@ -23,7 +23,7 @@ from scenery import *
 import scenery
 
 setup(base=False)
-PL = Plan(0.046, origin=(0.0, 2.0))
+PL = Plan(0.054, origin=(0.0, 0.0))
 S = PL.S
 rng = random.Random(1783)
 UID = [0]
@@ -35,13 +35,22 @@ def nm(prefix):
 
 
 # ------------------------------------------------------------------ the plan, in metres (x east, y north, the sea to the south)
-GY0, GY1 = -13.3, -10.5                              # the gates' front and back faces
+# The gates and the church are drawn in their own frames, then set in place: the gates (drawn about x = 0, facing
+# south) moved to GATE_AT; the church (drawn with its front facing south at y = CY) turned to face west across
+# the square, its front at x = 7 and its tower to the south.
+GY0, GY1 = -13.3, -10.5                              # the gates' front and back faces, in their frame
 GW = 9.0                                             # half the gates' width
 ZS, ZM, ZA = 7.0, 10.2, 12.6                         # the side sections' cornice, the middle's, the attic's top
-CY = 3.5                                             # the church's front
-CH = (-10.0, CY, 10.0, 21.5)                         # the church and its aisles
+GATE_AT = (-9.0, 2.9)                                # the gates' move into place
+CY = 3.5                                             # the church's front, in its frame
+CH = (-10.0, CY, 10.0, 17.5)                         # the church and its aisles, in its frame
 TOWER = (10.0, CY, 15.0, CY + 5.0)
-R_SQ = 24.0                                          # the square's radius about the tile's centre
+CHURCH_AT = (3.5, 2.0)                               # the church's move once turned a quarter clockwise
+FRONT_X = 7.0                                        # where its front stands in the square
+G_RECT = (-GW + GATE_AT[0], GY0 + GATE_AT[1], GW + GATE_AT[0], GY1 + GATE_AT[1])
+C_RECT = (FRONT_X, 2.0 - 10.0, 2.0 + 17.5 + 1.5, 12.0)
+T_RECT = (FRONT_X, -13.0, FRONT_X + 5.0, -8.0)
+R_SQ = 21.5                                          # the square's radius about the tile's centre
 SETT = 0.42
 
 
@@ -50,7 +59,14 @@ def in_rect(x, y, r, m=0.0):
 
 
 def on_square(x, y):
-    return PL.r(x, y) < R_SQ and y < CY - 0.4
+    return PL.r(x, y) < R_SQ and not (x > FRONT_X - 0.4 and y > T_RECT[1] - 0.4)
+
+
+def place(objs, angle, dx, dy):
+    """Turns objects about the tile's centre by `angle` and moves them dx, dy metres."""
+    m = Matrix.Translation((dx * S, dy * S, 0.0)) @ Matrix.Rotation(angle, 4, 'Z')
+    for ob in objs:
+        ob.matrix_world = m @ ob.matrix_world
 
 
 class Site:
@@ -68,9 +84,9 @@ class Site:
         if math.hypot(x, y) > scenery.RIM_IN:
             return None
         xm, ym = x / S + PL.ox, y / S + PL.oy
-        if PL.r(xm, ym) < R_SQ + 0.6 and ym < CY - 0.4:
+        if PL.r(xm, ym) < R_SQ + 0.6 and not (xm > FRONT_X + 0.2 and ym > T_RECT[1] + 0.2):
             return self.grout
-        if in_rect(xm, ym, (CH[0] - 1.5, CY - 1.0, TOWER[2] + 1.5, CH[3] + 1.5)) and PL.r(xm, ym) < PL.reach - 4.0:
+        if (in_rect(xm, ym, C_RECT, 1.2) or in_rect(xm, ym, T_RECT, 1.2)) and PL.r(xm, ym) < PL.reach - 3.0:
             return self.gravel
         return None
 
@@ -155,8 +171,8 @@ def archivolt(x, y, nx, ny, w, h, z=0.0):
     """A basalt archivolt round an arch on a face: the band, the keystone, the imposts at the springing."""
     K.relief('basalt', x, y, nx, ny, -0.1, 0.32, [(a, z + b) for a, b in K.arch_band(w + 1.1, h + 0.55, w, h, 'round')])
     K.relief('basalt', x, y, nx, ny, -0.1, 0.48, [(-0.32, z + h - 0.12), (0.32, z + h - 0.12), (0.42, z + h + 0.75), (-0.42, z + h + 0.75)])
-    for s in (-1, 1):
-        K.relief('basalt', x, y, nx, ny, -0.1, 0.44, quad(s * w / 2 - 0.62 if s > 0 else -w / 2 - 0.62 + 0.0, z + h - w / 2 - 0.35, s * w / 2 + 0.62 if s > 0 else -w / 2 + 0.62, z + h - w / 2))
+    for uc in (-w / 2, w / 2):
+        K.relief('basalt', x, y, nx, ny, -0.1, 0.44, quad(uc - 0.62, z + h - w / 2 - 0.35, uc + 0.62, z + h - w / 2))
 
 
 def pilaster(x, y, nx, ny, z0, z1, w=0.9, out=0.34):
@@ -167,6 +183,7 @@ def pilaster(x, y, nx, ny, z0, z1, w=0.9, out=0.34):
 
 
 # ------------------------------------------------------------------ the gates
+BEFORE = set(bpy.data.objects)
 gm = (GY0 + GY1) / 2
 PIECES = [(-GW, -7.55, ZS, None), (-7.55, -4.95, ZS, 4.8), (-4.95, -3.6, ZS, None), (-3.6, -2.2, ZM, None), (-2.2, 2.2, ZM, 7.0)]
 PIECES += [(-x1, -x0, zt, h) for x0, x1, zt, h in PIECES[:4]]
@@ -217,6 +234,12 @@ lathe_bm('basalt', 0.0, gm, ZA + 2.2, [(0.05, 0.0), (0.05, 0.6), (0.0, 0.7)], se
 K.box('basalt', -0.28, gm - 0.05, 0.28, gm + 0.05, ZA + 2.55, ZA + 2.67)
 
 
+K.build(MATS, 'azGate')
+place(set(bpy.data.objects) - BEFORE, 0.0, *GATE_AT)
+BEFORE = set(bpy.data.objects)
+K = Kit(PL)
+
+
 # ------------------------------------------------------------------ the Igreja Matriz de São Sebastião
 def frame(x, y, nx, ny, z, w, h, out=0.3, t=0.3, role='basalt'):
     """A rectangular basalt frame round a door or window, the glass or the door set in it."""
@@ -235,9 +258,8 @@ def cwin(x, y, nx, ny, z, w, h, shape='round'):
 K.box('plaster', -6.0, CY, 6.0, CH[3], -0.3, 13.0)
 for s in (-1, 1):
     K.box('plaster', min(s * 6.0, s * 10.0), CY, max(s * 6.0, s * 10.0), CH[3] - 1.0, -0.3, 8.0)
-    K.prism_y('tile', CY + 0.1, CH[3] - 0.6, [(s * 10.6, 7.75), (s * 10.6, 7.95), (s * 5.9, 11.2), (s * 5.9, 11.0)] if s > 0 else
-              [(s * 10.6, 7.95), (s * 10.6, 7.75), (s * 5.9, 11.0), (s * 5.9, 11.2)][::-1])
-K.prism_y('tile', CY + 0.1, CH[3] + 0.5, [(-6.7, 12.75), (0.0, 18.6), (6.7, 12.75), (6.7, 12.95), (0.0, 18.82), (-6.7, 12.95)][::-1])
+    K.prism_y('tile', CY + 0.1, CH[3] - 0.6, [(s * 10.6, 7.75), (s * 10.6, 7.95), (s * 5.9, 11.2), (s * 5.9, 11.0)])
+K.prism_y('tile', CY + 0.1, CH[3] + 0.5, [(-6.7, 12.95), (0.0, 18.82), (6.7, 12.95), (6.7, 12.75), (0.0, 18.6), (-6.7, 12.75)])
 K.prism_y('tile', CY + 0.1, CH[3] + 0.5, [(-0.3, 18.55), (0.3, 18.55), (0.0, 18.95)])
 K.band('basalt', [(-6.0, CY), (6.0, CY), (6.0, CH[3]), (-6.0, CH[3])], 12.5, 12.8, 0.3)
 for s in (-1, 1):
@@ -249,7 +271,6 @@ for xp, z1 in ((-9.6, 7.5), (-6.0, 12.5), (6.0, 12.5), (9.6, 7.5)):
 GABLE = [(-6.4, 12.8), (6.4, 12.8), (6.4, 13.5), (5.3, 14.2), (4.95, 15.2), (4.35, 16.1), (3.45, 16.9), (2.4, 17.4), (2.4, 18.0), (0.0, 19.9),
          (-2.4, 18.0), (-2.4, 17.4), (-3.45, 16.9), (-4.35, 16.1), (-4.95, 15.2), (-5.3, 14.2), (-6.4, 13.5)]
 K.relief('plaster', 0.0, CY, 0.0, -1.0, -0.8, 0.0, GABLE)
-inner = offset_outline(GABLE[2:], 0.0)
 cop_out = [(u + (0.0 if abs(u) < 0.01 else 0.18 * (1 if u > 0 else -1)), z + 0.2) for u, z in GABLE[2:]]
 cop_in = [(u, z - 0.12) for u, z in GABLE[2:]]
 K.relief('basalt', 0.0, CY, 0.0, -1.0, -0.7, 0.28, cop_out + cop_in[::-1])
@@ -260,8 +281,8 @@ K.box('basalt', -0.09, CY - 0.4, 0.09, CY - 0.1, 19.9, 21.6)
 K.box('basalt', -0.5, CY - 0.4, 0.5, CY - 0.1, 20.9, 21.1)
 for s in (-1, 1):
     pinnacle(s * 6.2, CY - 0.1, 12.85, 0.85)
-    K.relief('plaster', s * 8.0, CY, 0.0, -1.0, -0.8, 0.0, [(-2.2 * s, 7.8), (2.2 * s, 7.8), (2.2 * s, 8.3), (0.4 * s, 9.6), (-1.2 * s, 10.5), (-2.2 * s, 11.3)][::(1 if s > 0 else -1)])
-    K.relief('basalt', s * 8.0, CY, 0.0, -1.0, -0.7, 0.24, [(2.3 * s, 8.4), (0.45 * s, 9.75), (-1.15 * s, 10.65), (-2.15 * s, 11.45), (-2.15 * s, 11.2), (-1.25 * s, 10.4), (0.35 * s, 9.5), (2.3 * s, 8.15)][::(1 if s > 0 else -1)])
+    K.relief('plaster', s * 8.0, CY, 0.0, -1.0, -0.8, 0.0, [(-2.2 * s, 7.8), (2.2 * s, 7.8), (2.2 * s, 8.3), (0.4 * s, 9.6), (-1.2 * s, 10.5), (-2.2 * s, 11.3)])
+    K.relief('basalt', s * 8.0, CY, 0.0, -1.0, -0.7, 0.24, [(2.3 * s, 8.4), (0.45 * s, 9.75), (-1.15 * s, 10.65), (-2.15 * s, 11.45), (-2.15 * s, 11.2), (-1.25 * s, 10.4), (0.35 * s, 9.5), (2.3 * s, 8.15)])
     pinnacle(s * 9.7, CY - 0.1, 7.8, 0.7)
     # the aisle's door in its basalt frame under a little pediment, and its window
     frame(s * 8.0, CY, 0.0, -1.0, 0.55, 1.6, 3.0)
@@ -284,26 +305,27 @@ K.relief('basalt', 0.0, CY, 0.0, -1.0, -0.1, 0.55, [(a, 8.3 + b) for a, b in K.a
 K.relief('shade', 0.0, CY, 0.0, -1.0, -0.1, 0.1, [(a, 8.3 + b) for a, b in window_outline(1.1, 2.1, 'round')])
 lathe_bm('statue', 0.0, CY - 0.55, 8.35, [(0.32, 0.0), (0.3, 0.9), (0.2, 1.25), (0.13, 1.4), (0.16, 1.55), (0.0, 1.75)], segs=10)
 lathe_bm('gilt', 0.0, CY - 0.6, 10.75, [(0.0, 0.0), (0.22, 0.1), (0.3, 0.32), (0.22, 0.54), (0.0, 0.64)], segs=12)
-# the west side of the aisle: its windows and pilaster strips; the nave's clerestory over it
-for yy in (6.5, 11.0, 15.5):
-    cwin(-10.0, yy, -1.0, 0.0, 3.2, 1.1, 2.4)
-for yy in (4.2, 8.75, 13.25, 17.75):
-    K.relief('basalt', -10.0, yy, -1.0, 0.0, -0.1, 0.24, quad(-0.35, 0.55, 0.35, 7.5))
-for yy in (7.0, 11.0, 15.0, 19.0):
-    cwin(-6.0, yy, -1.0, 0.0, 11.4, 0.8, 0.95)
+# the south side of the aisle past the tower (towards the square once turned): its windows and pilaster strips;
+# the nave's clerestory over it
+for yy in (11.0, 14.6):
+    cwin(10.0, yy, 1.0, 0.0, 3.2, 1.1, 2.4)
+for yy in (9.2, 12.8, 16.2):
+    K.relief('basalt', 10.0, yy, 1.0, 0.0, -0.1, 0.24, quad(-0.35, 0.55, 0.35, 7.5))
+for yy in (7.0, 11.0, 15.0):
+    cwin(6.0, yy, 1.0, 0.0, 11.4, 0.8, 0.95)
 # the tower
 tx0, ty0, tx1, ty1 = TOWER
 tcx, tcy = (tx0 + tx1) / 2, (ty0 + ty1) / 2
 TOL = [(tx0, ty0), (tx1, ty0), (tx1, ty1), (tx0, ty1)]
-K.box('plaster', tx0, ty0, tx1, ty1, -0.3, 24.0)
+K.box('plaster', tx0, ty0, tx1, ty1, -0.3, 22.0)
 K.band('basalt', TOL, -0.3, 0.6, 0.24)
-for z in (8.0, 14.0, 19.0):
+for z in (7.5, 12.5, 17.0):
     K.string_course('basalt', TOL, z, out=0.28, h=0.3)
-K.cornice('basalt', TOL, 24.0, out=0.7, h=0.75)
+K.cornice('basalt', TOL, 22.0, out=0.7, h=0.75)
 for cx, cy in TOL:                                                                          # basalt quoins up the corners
     sx, sy = (1 if cx > tcx else -1), (1 if cy > tcy else -1)
     k, z = 0, 0.6
-    while z < 23.0:
+    while z < 21.0:
         a, b = (0.95, 0.5) if k % 2 else (0.5, 0.95)
         K.box('basalt', cx - sx * a, cy - sy * b, cx + sx * 0.16, cy + sy * 0.16, z + 0.03, z + 0.5)
         z += 0.55
@@ -311,74 +333,83 @@ for cx, cy in TOL:                                                              
 for nx, ny, px, py in ((0.0, -1.0, tcx, ty0), (1.0, 0.0, tx1, tcy), (-1.0, 0.0, tx0, tcy), (0.0, 1.0, tcx, ty1)):
     if (nx, ny) != (-1.0, 0.0):
         cwin(px, py, nx, ny, 10.0, 0.75, 1.6, 'rect')
-    cwin(px, py, nx, ny, 3.5, 0.75, 1.5, 'rect') if (nx, ny) == (1.0, 0.0) else None
-    if (nx, ny) != (-1.0, 0.0) or True:
-        m = Matrix.Translation(PL.p(px + nx * 0.2, py + ny * 0.2, 16.4)) @ Matrix.Rotation(math.atan2(ny, nx), 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y')
-        cylinder(nm('azDial'), MATS['dial'], 1.05 * S, 0.2 * S, (0.0, 0.0, 0.0), segs=32, matrix=m)
-        annulus(nm('azDialRim'), MATS['basalt'], 1.35 * S, 1.02 * S, 0.0, 0.34 * S, segs=32, matrix=m)
-        for k in range(12):
-            a = k * math.pi / 6
-            K.blob('basalt', px + nx * 0.42 - ny * 0.82 * math.sin(a), py + ny * 0.42 + nx * 0.82 * math.sin(a), 16.4 + 0.82 * math.cos(a), 0.07)
-        hcx, hcy = px + nx * 0.44, py + ny * 0.44
-        bar(nm('azHand'), MATS['iron'], PL.p(hcx, hcy, 16.4), PL.p(hcx - ny * 0.25, hcy + nx * 0.25, 17.0), 0.1 * S)
-        bar(nm('azHand'), MATS['iron'], PL.p(hcx, hcy, 16.4), PL.p(hcx + ny * 0.75, hcy - nx * 0.75, 16.6), 0.07 * S)
-    K.relief('basalt', px, py, nx, ny, -0.1, 0.34, [(a, 19.6 + b) for a, b in K.arch_band(2.4, 3.4, 1.6, 3.0, 'round')])
-    K.opening('shade', px, py, 19.6, 1.6, 3.0, nx, ny, 'round', 0.1)
-    K.relief('iron', px, py, nx, ny, -0.1, 0.12, quad(-0.8, 19.6, 0.8, 20.4))
+    if (nx, ny) == (1.0, 0.0):
+        cwin(px, py, nx, ny, 3.5, 0.75, 1.5, 'rect')
+    m = Matrix.Translation(PL.p(px + nx * 0.2, py + ny * 0.2, 14.6)) @ Matrix.Rotation(math.atan2(ny, nx), 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y')
+    cylinder(nm('azDial'), MATS['dial'], 1.05 * S, 0.2 * S, (0.0, 0.0, 0.0), segs=32, matrix=m)
+    annulus(nm('azDialRim'), MATS['basalt'], 1.35 * S, 1.02 * S, 0.0, 0.34 * S, segs=32, matrix=m)
+    for k in range(12):
+        a = k * math.pi / 6
+        K.blob('basalt', px + nx * 0.42 - ny * 0.82 * math.sin(a), py + ny * 0.42 + nx * 0.82 * math.sin(a), 14.6 + 0.82 * math.cos(a), 0.07)
+    hcx, hcy = px + nx * 0.44, py + ny * 0.44
+    bar(nm('azHand'), MATS['iron'], PL.p(hcx, hcy, 14.6), PL.p(hcx - ny * 0.25, hcy + nx * 0.25, 15.2), 0.1 * S)
+    bar(nm('azHand'), MATS['iron'], PL.p(hcx, hcy, 14.6), PL.p(hcx + ny * 0.75, hcy - nx * 0.75, 14.8), 0.07 * S)
+    K.relief('basalt', px, py, nx, ny, -0.1, 0.34, [(a, 17.6 + b) for a, b in K.arch_band(2.4, 3.4, 1.6, 3.0, 'round')])
+    K.opening('shade', px, py, 17.6, 1.6, 3.0, nx, ny, 'round', 0.1)
+    K.relief('iron', px, py, nx, ny, -0.1, 0.12, quad(-0.8, 17.6, 0.8, 18.4))
 for cx, cy in TOL:                                                                          # the parapet's pinnacles
-    pinnacle(cx - (0.4 if cx > tcx else -0.4), cy - (0.4 if cy > tcy else -0.4), 24.0, 0.8)
+    pinnacle(cx - (0.4 if cx > tcx else -0.4), cy - (0.4 if cy > tcy else -0.4), 22.0, 0.8)
 for (ax, ay), (bx, by) in zip(TOL, TOL[1:] + TOL[:1]):
     mx_, my_ = (ax + bx) / 2, (ay + by) / 2
-    K.turned_box('plaster', mx_ + (tcx - mx_) * 0.08, my_ + (tcy - my_) * 0.08, math.hypot(bx - ax, by - ay) - 1.6, 0.35, 24.0, 24.75, math.atan2(by - ay, bx - ax))
-    K.turned_box('basalt', mx_ + (tcx - mx_) * 0.08, my_ + (tcy - my_) * 0.08, math.hypot(bx - ax, by - ay) - 1.5, 0.45, 24.75, 24.95, math.atan2(by - ay, bx - ax))
+    K.turned_box('plaster', mx_ + (tcx - mx_) * 0.08, my_ + (tcy - my_) * 0.08, math.hypot(bx - ax, by - ay) - 1.6, 0.35, 22.0, 22.75, math.atan2(by - ay, bx - ax))
+    K.turned_box('basalt', mx_ + (tcx - mx_) * 0.08, my_ + (tcy - my_) * 0.08, math.hypot(bx - ax, by - ay) - 1.5, 0.45, 22.75, 22.95, math.atan2(by - ay, bx - ax))
 OCT = [(tcx + 1.75 * math.cos(math.pi / 8 + k * math.pi / 4), tcy + 1.75 * math.sin(math.pi / 8 + k * math.pi / 4)) for k in range(8)]
-K.solid('plaster', OCT, 24.0, 26.0)
-K.band('basalt', OCT, 25.7, 26.0, 0.22)
+K.solid('plaster', OCT, 22.0, 24.0)
+K.band('basalt', OCT, 23.7, 24.0, 0.22)
 for k in range(8):
     a = k * math.pi / 4
     ap = 1.75 * math.cos(math.pi / 8)
-    K.relief('shade', tcx + ap * math.cos(a), tcy + ap * math.sin(a), math.cos(a), math.sin(a), -0.05, 0.06, [(u, 24.3 + v) for u, v in window_outline(0.45, 1.1, 'round')])
+    K.relief('shade', tcx + ap * math.cos(a), tcy + ap * math.sin(a), math.cos(a), math.sin(a), -0.05, 0.06, [(u, 22.3 + v) for u, v in window_outline(0.45, 1.1, 'round')])
 DOME = ((1.95, 0.0), (1.9, 0.5), (1.6, 1.4), (1.1, 2.1), (0.5, 2.55), (0.0, 2.7))
-lathe('azTowerDome', MATS['plaster'], [(r * S, z * S) for r, z in DOME], PL.p(tcx, tcy, 26.0), segs=32, smooth=True)
+lathe('azTowerDome', MATS['plaster'], [(r * S, z * S) for r, z in DOME], PL.p(tcx, tcy, 24.0), segs=32, smooth=True)
 for k in range(8):
     a = math.pi / 8 + k * math.pi / 4
-    pts = [PL.p(tcx + (r + 0.05) * math.cos(a), tcy + (r + 0.05) * math.sin(a), 26.0 + z) for r, z in DOME[:-1]]
+    pts = [PL.p(tcx + (r + 0.05) * math.cos(a), tcy + (r + 0.05) * math.sin(a), 24.0 + z) for r, z in DOME[:-1]]
     tube(nm('azDomeRib'), MATS['basalt'], pts, 0.1 * S)
-lathe_bm('plaster', tcx, tcy, 28.5, [(0.4, 0.0), (0.4, 0.9), (0.0, 0.9)], segs=8)
-lathe_bm('basalt', tcx, tcy, 29.4, [(0.55, 0.0), (0.45, 0.15), (0.0, 0.6)], segs=8)
-K.box('iron', tcx - 0.06, tcy - 0.06, tcx + 0.06, tcy + 0.06, 29.9, 31.6)
-K.box('iron', tcx - 0.45, tcy - 0.06, tcx + 0.45, tcy + 0.06, 30.8, 30.95)
+lathe_bm('plaster', tcx, tcy, 26.5, [(0.4, 0.0), (0.4, 0.9), (0.0, 0.9)], segs=8)
+lathe_bm('basalt', tcx, tcy, 27.4, [(0.55, 0.0), (0.45, 0.15), (0.0, 0.6)], segs=8)
+K.box('iron', tcx - 0.06, tcy - 0.06, tcx + 0.06, tcy + 0.06, 27.9, 29.6)
+K.box('iron', tcx - 0.45, tcy - 0.06, tcx + 0.45, tcy + 0.06, 28.8, 28.95)
+
+
+K.build(MATS, 'azChurch')
+place(set(bpy.data.objects) - BEFORE, -math.pi / 2, *CHURCH_AT)
+K = Kit(PL)
 
 
 # ------------------------------------------------------------------ the calçada: every sett a block, black and white in waves
+GX = GATE_AT[0]
+ARCHES = ((GX, 4.4), (GX - 6.25, 2.6), (GX + 6.25, 2.6))
+
+
 def black(x, y):
-    """The pattern: a black border round the square and round the gates, black waves across the white."""
-    if PL.r(x, y) > R_SQ - 1.2 or y > CY - 1.5:
+    """The pattern: a black border round the square, round the gates and along the church, black waves across the white."""
+    if PL.r(x, y) > R_SQ - 1.2 or (x > FRONT_X - 1.6 and y > T_RECT[1] - 1.6):
         return True
-    if in_rect(x, y, (-GW - 1.6, GY0 - 1.6, GW + 1.6, GY1 + 1.6)) and not in_rect(x, y, (-GW - 0.8, GY0 - 0.8, GW + 0.8, GY1 + 0.8)):
+    if in_rect(x, y, G_RECT, 1.6) and not in_rect(x, y, G_RECT, 0.8):
         return True
     v = (y + 1.1 * math.sin(x / 2.1)) / 2.8
     return v - math.floor(v) < 0.38
 
 
-for i in range(int(-R_SQ / SETT) - 1, int(R_SQ / SETT) + 2):
-    for j in range(int((PL.oy - R_SQ) / SETT) - 1, int(CY / SETT) + 1):
+n = int(R_SQ / SETT) + 2
+for i in range(-n, n):
+    for j in range(-n, n):
         x, y = (i + 0.5) * SETT, (j + 0.5) * SETT
         if not on_square(x, y) or PL.r(x, y) > R_SQ - 0.3:
             continue
-        if in_rect(x, y, (-GW - 0.3, GY0 - 0.3, GW + 0.3, GY1 + 0.3)):
-            if not (any(abs(x - xc) < w / 2 - 0.1 for xc, w in ((0.0, 4.4), (-6.25, 2.6), (6.25, 2.6)))):
-                continue
+        if in_rect(x, y, G_RECT, 0.3) and not any(abs(x - xc) < w / 2 - 0.1 for xc, w in ARCHES):
+            continue
         jx, jy = rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03)
         hs = SETT / 2 - 0.045
         K.box('settB' if black(x, y) else 'settW', x + jx - hs, y + jy - hs, x + jx + hs, y + jy + hs, -0.05, 0.1 + rng.uniform(0.0, 0.04))
 # the basalt kerb round the square's edge
-for k in range(180):
-    a0, a1 = 2 * math.pi * k / 180, 2 * math.pi * (k + 1) / 180
-    pts = [(PL.ox + R_SQ * math.cos(a), PL.oy + R_SQ * math.sin(a)) for a in (a0, a1)]
-    if max(p[1] for p in pts) > CY - 0.4:
+for k in range(200):
+    a0, a1 = 2 * math.pi * k / 200, 2 * math.pi * (k + 1) / 200
+    pts = [(R_SQ * math.cos(a), R_SQ * math.sin(a)) for a in (a0, a1)]
+    if not all(on_square(px_ * 0.97, py_ * 0.97) for px_, py_ in pts):
         continue
-    outer = [(PL.ox + (R_SQ + 0.55) * math.cos(a), PL.oy + (R_SQ + 0.55) * math.sin(a)) for a in (a1, a0)]
+    outer = [((R_SQ + 0.55) * math.cos(a), (R_SQ + 0.55) * math.sin(a)) for a in (a1, a0)]
     K.solid('basalt', pts + outer, -0.2, 0.2)
 
 
@@ -401,9 +432,9 @@ def bench(x, y, a):
         K.turned_box('iron', x + c * u, y + s_ * u, 0.08, 0.55, 0.0, 0.45, a)
 
 
-for x, y in ((-12.5, -15.5), (12.5, -15.5), (-12.5, -3.5), (12.5, -3.5), (-4.0, -1.5), (4.0, -1.5)):
+for x, y in ((-19.6, -12.0), (1.6, -12.0), (-12.0, 4.0), (3.2, 7.5), (3.2, -3.5)):
     lamp(x, y)
-for x, y, a in ((-15.5, -9.0, -math.pi / 2), (15.5, -9.0, math.pi / 2), (-9.0, -19.0, 0.0), (9.0, -19.0, 0.0)):
+for x, y, a in ((-6.0, 7.0, 0.0), (-15.0, 0.5, -0.6), (5.5, -16.0, 0.9)):
     bench(x, y, a)
 K.build(MATS, 'az')
 K = Kit(PL)
@@ -421,34 +452,34 @@ def bush(x, y, r, seed):
 
 
 BEDS = []
-for k in range(36):
-    a = 2 * math.pi * (k + 0.5) / 36
-    for rr in (R_SQ + 1.7, R_SQ + 3.2):
-        x, y = PL.ox + rr * math.cos(a + (0.04 if rr > R_SQ + 2 else 0.0)), PL.oy + rr * math.sin(a + (0.04 if rr > R_SQ + 2 else 0.0))
-        if y < CY - 1.0 and PL.r(x, y) < PL.reach - 1.6 and scenery._nz(x * 0.22, y * 0.22, 4.1) > -0.15:
+for k in range(44):
+    for rr, da in ((R_SQ + 1.6, 0.0), (R_SQ + 3.1, 0.07)):
+        a = 2 * math.pi * (k + 0.5) / 44 + da
+        x, y = rr * math.cos(a), rr * math.sin(a)
+        if y < 3.0 and not in_rect(x, y, C_RECT, 1.6) and not in_rect(x, y, T_RECT, 1.6) and PL.r(x, y) < PL.reach - 1.4 and scenery._nz(x * 0.22, y * 0.22, 4.1) > -0.2:
             BEDS.append((x, y))
 for k, (x, y) in enumerate(BEDS):
     bush(x, y, 0.95, 300 + k)
 K.build(MATS, 'azBeds')
-STRUCT = [(CH[0] - 1.5, CY - 1.5, TOWER[2] + 1.5, CH[3] + 1.5)]
+STRUCT = [C_RECT, T_RECT]
 
 
 def avoid(x, y, r):
     xm, ym, rr = x / S + PL.ox, y / S + PL.oy, r / S + 0.6
-    return (PL.r(xm, ym) < R_SQ + 4.0 + rr and ym < CY + 1.0) or any(a - rr < xm < c + rr and b - rr < ym < d + rr for a, b, c, d in STRUCT)
+    return PL.r(xm, ym) < R_SQ + 1.0 + rr or any(a - rr < xm < c + rr and b - rr < ym < d + rr for a, b, c, d in STRUCT)
 
 
 def behind(x, y):
-    """Trees in groups behind the church and at the square's back corners."""
+    """Trees in groups round the north of the square and behind the church."""
     xm, ym = x / S + PL.ox, y / S + PL.oy
-    return min(1.0, (ym - 0.0) / 4.0)
+    return min(1.0, (ym - 2.0) / 4.0)
 
 
 wood(land, behind, kind='mixed', size=0.06, density=1.0, cap=34, seed=19, edge=0.3, gaps=0.3, avoid=avoid)
 grass_drifts(land, None, size=0.02, density=1.0, cap=260, seed=29, colours=('#62833d', '#71904a', '#5a7a38'), avoid=avoid)
 
-SPOTS = [(-1.0, -18.0), (1.5, -16.5), (-0.5, -11.9), (0.8, -12.4), (-6.0, -15.5), (6.8, -16.0), (-10.0, -8.0), (9.5, -6.5), (-3.5, -4.0), (2.5, -2.0),
-         (-14.0, -12.0), (14.5, -11.0), (0.5, 1.0), (-1.4, 1.6), (-7.5, 1.2), (12.0, 1.0)]
+SPOTS = [(-9.5, -12.5), (-8.2, -11.6), (-10.5, -15.5), (-7.0, -17.0), (-15.0, -12.8), (-2.8, -13.0), (-4.0, -4.0), (-1.0, -1.5), (2.5, 3.0),
+         (5.6, 1.4), (5.4, 2.8), (-11.0, -3.0), (-14.0, 3.5), (0.5, -9.0), (1.0, -17.5), (-3.5, 9.5)]
 K.people(SPOTS, PL.people_scale(1.5), seed=1783)
 
 render('azores')

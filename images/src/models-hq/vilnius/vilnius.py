@@ -748,7 +748,8 @@ pr = random.Random(5426)
 SPOTS = []
 while len(SPOTS) < 60:
     x, y = pr.uniform(-86.0, 72.0), pr.uniform(-82.0, 23.0)
-    if PL.r(x, y) < PL.reach - 12.0 and not near_built(x, y, 1.5) and math.hypot(x - B[0], y - B[1]) > 8.5 and paving(x, y, *PL.xy(x, y)) in ('flags', 'cobbles'):
+    if (PL.r(x, y) < PL.reach - 12.0 and not near_built(x, y, 1.5) and math.hypot(x - B[0], y - B[1]) > 8.5
+            and paving(x, y, *PL.xy(x, y)) in ('flags', 'cobbles')):
         SPOTS.append((x, y))
 K.people([(x, y, gz(x, y)) for x, y in SPOTS], PL.people_scale(1.5), seed=5426)
 
