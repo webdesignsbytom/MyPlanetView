@@ -30,6 +30,14 @@ describe('the landmark models', () => {
     expect(file.match(/new URL\('\.\.\/\.\.\/assets\/map\/landmarkModels\/[a-z0-9-]+\.webp', import\.meta\.url\)\.href/g)).toHaveLength(LANDMARK_MODELS.length * LANDMARK_MODEL_HEIGHTS.length);
   });
 
+  // 24 Dec 2026, the user's wish: every model also without the shadow under its base, in a folder
+  // of its own, for pictures where the shadow looks wrong
+  it('each have their pictures without the shadow too, named alike in a folder of their own', () => {
+    const plainDir = path.resolve(process.cwd(), 'src/assets/map/landmarkModelsNoShadow');
+    const missing = LANDMARK_MODELS.flatMap((model) => LANDMARK_MODEL_HEIGHTS.map((height) => `${model.id}-${height}.webp`)).filter((file) => !fs.existsSync(path.join(plainDir, file)));
+    expect(missing).toEqual([]);
+  });
+
   it('are well formed: a name, a Wikidata item, a size no smaller than its look’s floor, an anchor in the picture', () => {
     for (const model of LANDMARK_MODELS) {
       expect(model.name, model.id).toBeTruthy();

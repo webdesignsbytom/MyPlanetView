@@ -121,4 +121,25 @@ describe('EntryStamp', () => {
     expect([...guide.querySelectorAll('[data-stamp-wear] text')].map((t) => t.textContent)).toEqual(['MY PLANET VIEW · ENTRY', 'OLÁ · BEM-VINDO']);
     expect(render(<EntryStamp countryCode='FR' status='VISITED' enteredOn='2019-04-12' worn={false} />).container.querySelector('[data-stamp-wear], filter')).toBeNull();
   });
+
+  // 24 Dec 2026, the user's wish: "try the laurel sprigs on the stamps page"
+  it('puts a laurel sprig either side of the name when asked, worn with the rules, the name fitted between them', () => {
+    expect(render(<EntryStamp countryCode='FR' status='VISITED' enteredOn='2019-04-12' />).container.querySelector('[data-stamp-laurel]')).toBeNull();
+    const { container } = render(<EntryStamp countryCode='CF' status='VISITED' enteredOn='2021-03-08' laurels />);
+    const sprigs = [...container.querySelectorAll('[data-stamp-laurel]')];
+    expect(sprigs.map((sprig) => sprig.dataset.stampLaurel)).toEqual(['left', 'right']);
+    // The right one the left's mirror, the two either side of the middle
+    expect(sprigs[0].getAttribute('transform')).toBe('translate(42 68)');
+    expect(sprigs[1].getAttribute('transform')).toBe('translate(238 68) scale(-1 1)');
+    for (const sprig of sprigs) {
+      expect(sprig.closest('[data-stamp-wear]')).not.toBeNull();
+      // A stem and eleven leaves
+      expect(sprig.querySelectorAll('path')).toHaveLength(12);
+    }
+    // A long name set smaller between them
+    const sizeOf = (svg) => Number(svg.querySelector('[data-stamp-keep="place"]').getAttribute('font-size'));
+    const plain = render(<EntryStamp countryCode='CF' status='VISITED' enteredOn='2021-03-08' />).container;
+    expect(sizeOf(container)).toBeLessThan(sizeOf(plain));
+    expect(sizeOf(container) * 'CENTRAL AFRICAN REPUBLIC'.length * 0.74).toBeLessThanOrEqual(164.01);
+  });
 });

@@ -1689,3 +1689,161 @@
   color: rgb(42 36 32 / 0.6);
   font-weight: 700;
 }
+
+/* ── The pages as little cards (24 Dec 2026, the user's wish: "little cards load first with a
+   preview of each page", the page itself opened from one; ScrapbookCard.jsx) ─────────────── */
+
+.scrap-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 1.75rem 1.25rem;
+  padding: 0.5rem 0.25rem;
+  list-style: none;
+}
+.scrap-cards > li {
+  display: grid;
+}
+.scrap-card {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  justify-items: center;
+  align-content: start;
+  gap: 0.3rem;
+  padding: 0.9rem 0.7rem 0.85rem;
+  border-radius: 0.3rem;
+  background: var(--vintage) var(--grain-dark);
+  color: #3a2923;
+  font-family: var(--font-atlas);
+  text-align: center;
+  rotate: var(--turn, 0deg);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.25),
+    0 1px 0 rgb(0 0 0 / 0.18),
+    0 3px 0 -1px #d9c4ae,
+    0 4px 0 -1px rgb(0 0 0 / 0.18),
+    0 14px 20px -12px rgb(0 0 0 / 0.55);
+  cursor: pointer;
+  transition:
+    translate 0.15s ease,
+    rotate 0.15s ease,
+    box-shadow 0.15s ease;
+  color-scheme: light;
+}
+.scrap-card:hover {
+  translate: 0 -3px;
+  rotate: 0deg;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.25),
+    0 1px 0 rgb(0 0 0 / 0.18),
+    0 3px 0 -1px #d9c4ae,
+    0 4px 0 -1px rgb(0 0 0 / 0.18),
+    0 20px 26px -12px rgb(0 0 0 / 0.6);
+}
+.scrap-card-picture {
+  display: grid;
+  place-items: center;
+  height: 6.5rem;
+}
+.scrap-card .scrap-model {
+  height: 6.25rem;
+}
+.scrap-card-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--rose-deep);
+  opacity: 0.55;
+}
+.scrap-card-name {
+  font-family: var(--hand);
+  font-size: 1.45rem;
+  line-height: 1.05;
+  color: var(--rose-deep);
+  overflow-wrap: anywhere;
+}
+.scrap-card-meta,
+.scrap-card-photos {
+  font-family: var(--typed);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+}
+.scrap-card-photos {
+  align-self: end;
+  opacity: 0.75;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scrap-card {
+    transition: none;
+  }
+}
+
+/* ── A page open, turning to the next or the one before (ScrapbookViewer.jsx), as the passport's
+   pages turn: over on the page's left edge on wide screens, a slide on phones ───────────────── */
+
+.scrap-viewer {
+  scroll-margin-block-start: 6rem;
+}
+.scrap-turn-stage {
+  display: grid;
+  overflow-x: clip;
+  perspective: 2600px;
+}
+.scrap-turn-page {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.scrap-turn-page[data-role='sheet'] {
+  z-index: 2;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  animation-fill-mode: both;
+}
+.scrap-turn-stage[data-turn='turn'][data-dir='next'] [data-role='sheet'] {
+  animation-name: scrap-turn-away;
+}
+.scrap-turn-stage[data-turn='turn'][data-dir='previous'] [data-role='sheet'] {
+  animation-name: scrap-turn-back;
+}
+.scrap-turn-stage[data-turn='slide'][data-dir='next'] [data-role='sheet'] {
+  animation-name: scrap-slide-away;
+}
+.scrap-turn-stage[data-turn='slide'][data-dir='previous'] [data-role='sheet'] {
+  animation-name: scrap-slide-back;
+}
+@keyframes scrap-turn-away {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+@keyframes scrap-turn-back {
+  from {
+    transform: rotateY(-180deg);
+  }
+  to {
+    transform: rotateY(0deg);
+  }
+}
+@keyframes scrap-slide-away {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-105%);
+    opacity: 0;
+  }
+}
+@keyframes scrap-slide-back {
+  from {
+    transform: translateX(-105%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}

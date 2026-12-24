@@ -18,3 +18,4 @@ BASE trinidad-cuba P1
 BASE spa P2
 BASE syracuse P2
 FIX louvre P3
+FIX chartres P1

@@ -125,7 +125,8 @@ describe('CountryPage', { timeout: 20000 }, () => {
     const stamp = content.querySelector('[data-guide-overview] [data-guide-aside] [data-guide-stamp] svg');
     expect(stamp.getAttribute('aria-hidden')).toBe('true');
     expect(stamp.getAttribute('class')).toContain('guide-stamp-ink');
-    expect([...stamp.querySelectorAll('text')].slice(0, 2).map((line) => line.textContent)).toEqual(['MY PLANET VIEW · ENTRY', 'FRANCE']);
+    expect(stamp.querySelector('text').textContent).toBe('MY PLANET VIEW · ENTRY');
+    expect(stamp.querySelector('[data-stamp-keep="place"]').textContent).toBe('FRANCE');
     expect(stamp.querySelector('[data-stamp-foot]').textContent).toBe(guideStampFoot('FR', page.stamp));
     expect(content.querySelector('[data-guide-divider]').getAttribute('aria-hidden')).toBe('true');
     // The closing banner is every banner back to the map's ticket (20 Dec 2026, the user's wish)

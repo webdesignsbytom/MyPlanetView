@@ -98,7 +98,7 @@ describe('StampLabPage (dev server only)', () => {
     renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
     const groups = [...document.querySelectorAll('[data-stamp-section]')]
       .map((group) => group.dataset.stampSection)
-      .filter((id) => !id.startsWith('one-of-each'));
+      .filter((id) => !id.startsWith('one-of-each') && !id.startsWith('trial-'));
     expect(groups).toEqual([
       'postmarks',
       'gold-postmarks',
@@ -193,5 +193,22 @@ describe('StampLabPage (dev server only)', () => {
     expect(kept('passport-stamps', 'Guide stamp')).toEqual(['PORTUGAL']);
     expect(kept('country-stamps', 'City stamp · LUANDA')).toEqual(expect.arrayContaining(['LUANDA']));
     expect(document.querySelector('[data-stamp-wear] [data-stamp-keep]')).toBeNull();
+  });
+
+  // 24 Dec 2026, the user's wish: "try the laurel sprigs on the stamps page"
+  it('tries the rectangular stamps with laurel sprigs, after the worn row, beside France as it is now', () => {
+    renderPage(<StampLabPage />, { path: DEV_STAMP_LAB_PAGE_URL });
+    const order = [...document.querySelectorAll('[data-stamp-section]')].map((group) => group.dataset.stampSection);
+    expect(order.slice(0, 3)).toEqual(['one-of-each', 'one-of-each-worn', 'trial-laurels']);
+    const laurels = [...tiles('trial-laurels')].map((tile) => [tile.querySelector('figcaption strong').textContent, tile.querySelectorAll('[data-stamp-laurel]').length]);
+    expect(laurels).toEqual([
+      ['France, as now', 0],
+      ['France, with laurels', 2],
+      ['Japan, with laurels', 2],
+      ['A long name, with laurels', 2],
+      ['Guide stamp, with laurels', 2],
+    ]);
+    // Not on the site's stamps yet
+    expect(section('passport-stamps').querySelector('[data-stamp-laurel]')).toBeNull();
   });
 });

@@ -28,6 +28,7 @@ import TicketVisitStamp from '@/components/map/TicketVisitStamp';
 import WorldCoverageStamp from '@/components/map/stats/WorldCoverageStamp';
 import { worldShare } from '@/utils/map/travelStatWords';
 import { cityStampsFor } from '@/utils/countries/cityStamps';
+import { guideStampFoot } from '@/utils/countries/guideStamp';
 import AdStamp from '@/components/offers/AdStamp';
 import OneShotSeenStamp from '@/components/oneShots/OneShotSeenStamp';
 import OneShotStamp from '@/components/oneShots/OneShotStamp';
@@ -260,6 +261,21 @@ const ONE_OF_EACH = {
   'site-stamps': { shows: 'Saved (forms, once saved)', ground: 'card', draw: () => <SavedStamp /> },
 };
 
+// The rectangular stamps tried with a laurel sprig either side of the name (24 Dec 2026, the
+// user's wish: "try the laurel sprigs on the stamps page"): a visit, a home with its own name, the
+// longest name, and a guide's stamp
+const LAUREL_TRIAL = [
+  { name: 'France, with laurels', where: 'Entry stamp · visited', poster: true, props: { countryCode: 'FR', status: 'VISITED', enteredOn: '2019-04-12' } },
+  { name: 'Japan, with laurels', where: 'Entry stamp · lived', poster: true, props: { countryCode: 'JP', status: 'LIVED', enteredOn: '2015-09-01' } },
+  { name: 'A long name, with laurels', where: 'Entry stamp · visited', poster: true, props: { countryCode: 'CF', status: 'VISITED', enteredOn: '2021-03-08' } },
+  {
+    name: 'Guide stamp, with laurels',
+    where: 'A country guide, under “Overview”',
+    wide: true,
+    props: { countryCode: 'PT', foot: guideStampFoot('PT', ['Olá', 'Bem-vindo']), inkClass: 'guide-stamp-ink' },
+  },
+];
+
 // A country stamp in the loading screen's cream ink is printed on the map's navy loading screen,
 // and all but vanishes on the cream paper: its tile is navy
 const inkGround = (stamp) => (stamp.loadingInk === 'cream' ? 'navy' : 'page');
@@ -330,6 +346,21 @@ function StampLabPage() {
                 />
               );
             })}
+          </Section>
+
+          <Section
+            id='trial-laurels'
+            title='Trial: laurel sprigs'
+            note='The rectangular stamps with a laurel sprig either side of the country’s name, beside France as it is now. Between the sprigs the name has less room, so a long name is set smaller.'
+          >
+            <StampTile name='France, as now' where='Entry stamp · visited' poster>
+              <EntryStamp countryCode='FR' status='VISITED' enteredOn='2019-04-12' />
+            </StampTile>
+            {LAUREL_TRIAL.map((stamp) => (
+              <StampTile key={stamp.name} name={stamp.name} where={stamp.where} poster={stamp.poster} wide={stamp.wide}>
+                <EntryStamp {...stamp.props} laurels />
+              </StampTile>
+            ))}
           </Section>
 
           <Section

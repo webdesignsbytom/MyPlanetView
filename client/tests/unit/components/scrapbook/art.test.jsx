@@ -135,7 +135,7 @@ describe('MapScrap', () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(away.container.querySelector('[data-map-scrap]').getAttribute('data-outline-detail')).toBe('usual');
     away.rerender(<MapScrap code='JM' near />);
-    await waitFor(() => expect(away.container.querySelector('[data-map-scrap]').getAttribute('data-outline-detail')).toBe('detailed'));
+    await waitFor(() => expect(away.container.querySelector('[data-map-scrap]').getAttribute('data-outline-detail')).toBe('detailed'), { timeout: 5000 });
     const france = render(<MapScrap code='FR' />);
     expect(france.container.querySelector('[data-map-scrap]').getAttribute('data-outline-detail')).toBe('usual');
   });

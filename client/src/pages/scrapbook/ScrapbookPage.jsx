@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 // Api
 import { getPassport } from '@/api/travelApi';
@@ -23,11 +23,14 @@ import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import ScrapbookEntry from '@/components/scrapbook/ScrapbookEntry';
 import ScrapbookGrid from '@/components/scrapbook/ScrapbookGrid';
 import ScrapbookCover from '@/components/scrapbook/ScrapbookCover';
+import ScrapbookCard from '@/components/scrapbook/ScrapbookCard';
+import ScrapbookViewer from '@/components/scrapbook/ScrapbookViewer';
+import TextInput from '@/components/ui/TextInput';
 import PassportMapPicker from '@/components/passport/PassportMapPicker';
 // Utils
 import { myMaps } from '@/utils/map/mapListCache';
 import { rememberLastMap } from '@/utils/map/lastMap';
-import { DEFAULT_SCRAPBOOK_SORT, SCRAPBOOK_SORTS, isScrapbookSort, seenCountWords, seenSights, sortSeen, stillToSee } from '@/utils/scrapbook/sights';
+import { DEFAULT_SCRAPBOOK_SORT, SCRAPBOOK_SORTS, isScrapbookSort, matchesSearch, seenCountWords, seenSights, sortSeen, stillToSee } from '@/utils/scrapbook/sights';
 import { scrapbookPapers } from '@/utils/scrapbook/scrapbook';
 // Styles
 import '@/styles/scrapbook.css';
@@ -48,7 +51,11 @@ const SECTION_HEADING = 'ground-inset text-xl uppercase tracking-wide text-groun
  * to. Anyone who can open the map reads it, as they see its passport. "Switch scrapbook" on the
  * cover (24 Dec 2026, the user's wish: another map's without going back to the map) moves to any
  * map you can open, as the passport's "Switch passport" does: on /scrapbook in place, remembered
- * as the last map, on a map's own address to that map's scrapbook.
+ * as the last map, on a map's own address to that map's scrapbook. The pages are little cards
+ * first (24 Dec 2026, the user's wish: 120 full pages made the page "huge, slow to load and hard
+ * to navigate"), with a search over them (utils/scrapbook/sights.js matchesSearch); a card opens
+ * its page in the cards' place (ScrapbookViewer), Previous and Next turning through the cards as
+ * searched and sorted, "Back to all pages" back to the cards, its card focused.
  */
 function ScrapbookPage() {
   const { mapId: routeMapId } = useParams();
@@ -82,6 +89,12 @@ function ScrapbookPage() {
   const [passport, setPassport] = useState(null);
   const [error, setError] = useState(null);
   const [sort, setSort] = useState(DEFAULT_SCRAPBOOK_SORT);
+  const searchId = useId();
+  const [query, setQuery] = useState('');
+  // The page open (its landmark's id), else the cards
+  const [openId, setOpenId] = useState(null);
+  // The card to give focus back to once the cards are drawn again
+  const backTo = useRef(null);
   const { landmarks, loading: landmarksLoading, error: landmarksError } = useLandmarks(null);
 
   useEffect(() => {
@@ -89,6 +102,8 @@ function ScrapbookPage() {
     let cancelled = false;
     setPassport(null);
     setError(null);
+    setOpenId(null);
+    setQuery('');
     getPassport({ mapId })
       .then(({ passport: loaded }) => {
         if (!cancelled) setPassport(loaded);
@@ -105,6 +120,11 @@ function ScrapbookPage() {
   const seen = useMemo(() => seenSights(passport), [passport]);
   const sorted = useMemo(() => sortSeen(seen, sort), [seen, sort]);
   const papers = useMemo(() => scrapbookPapers(sorted), [sorted]);
+  // Each page's card (by the whole list, so a search never changes a page's look)
+  const paperById = useMemo(() => new Map(sorted.map((sight, i) => [sight.landmarkId, papers[i]])), [sorted, papers]);
+  // The cards as searched, and the pages Previous and Next step through
+  const shown = useMemo(() => sorted.filter((sight) => matchesSearch(sight, query)), [sorted, query]);
+  const openIndex = openId ? shown.findIndex((sight) => sight.landmarkId === openId) : -1;
   const landmarkById = useMemo(() => new Map(landmarks.map((landmark) => [landmark.id, landmark])), [landmarks]);
   const seenIds = useMemo(() => new Set(seen.map((sight) => sight.landmarkId)), [seen]);
   const toSee = useMemo(() => (passport ? stillToSee(landmarks, seenIds, sort) : []), [passport, landmarks, seenIds, sort]);
@@ -124,6 +144,29 @@ function ScrapbookPage() {
       else setChosen(id);
     },
     [mapId, userId, routeMapId, navigate],
+  );
+
+  const openPage = useCallback((id) => setOpenId(id), []);
+  const turnTo = useCallback((i) => setOpenId(shown[i]?.landmarkId ?? null), [shown]);
+  const backToCards = useCallback(() => {
+    backTo.current = openId;
+    setOpenId(null);
+  }, [openId]);
+  // Back at the cards: the card of the page last open, in view and focused
+  useEffect(() => {
+    if (openId || !backTo.current) return;
+    const id = backTo.current;
+    backTo.current = null;
+    const card = [...document.querySelectorAll('[data-scrapbook-card]')].find((el) => el.getAttribute('data-scrapbook-card') === id);
+    card?.scrollIntoView?.({ block: 'center' });
+    card?.focus({ preventScroll: true });
+  }, [openId]);
+  const renderPage = useCallback(
+    (sight) => {
+      const paper = paperById.get(sight.landmarkId) || { paper: 'kraft', flip: false };
+      return <ScrapbookEntry sight={sight} landmark={landmarkById.get(sight.landmarkId) || null} paper={paper.paper} flip={paper.flip} mapId={mapId} />;
+    },
+    [paperById, landmarkById, mapId],
   );
 
   return (
@@ -163,15 +206,26 @@ function ScrapbookPage() {
           </PaperCard>
         ) : !passport ? (
           <PageLoading icon={<FaLandmark />} title='Opening the scrapbook…' />
+        ) : openIndex >= 0 ? (
+          <ScrapbookViewer sights={shown} index={openIndex} onIndex={turnTo} onBack={backToCards} renderPage={renderPage} />
         ) : (
           <>
             {seen.length > 1 ? (
-              <div className='grid justify-items-end'>
-                <div className='w-full sm:w-56'>
-                  <FormField id={sortId} label='Sort by' align='start'>
-                    <PlainOptionSelect value={sort} onChange={(e) => isScrapbookSort(e.target.value) && setSort(e.target.value)} options={SCRAPBOOK_SORTS} />
-                  </FormField>
-                </div>
+              <div className='grid gap-4 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-end'>
+                <FormField id={searchId} label='Search your pages' align='start'>
+                  <TextInput
+                    id={searchId}
+                    type='search'
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder='A landmark or a country'
+                    autoComplete='off'
+                    spellCheck={false}
+                  />
+                </FormField>
+                <FormField id={sortId} label='Sort by' align='start'>
+                  <PlainOptionSelect value={sort} onChange={(e) => isScrapbookSort(e.target.value) && setSort(e.target.value)} options={SCRAPBOOK_SORTS} />
+                </FormField>
               </div>
             ) : null}
 
@@ -179,14 +233,19 @@ function ScrapbookPage() {
               <h2 id={seenHeadingId} className={SECTION_HEADING}>
                 Your pages
               </h2>
+              {query.trim() ? (
+                <p role='status' className='ground-inset' data-scrapbook-found={shown.length}>
+                  {shown.length ? `${shown.length.toLocaleString('en-GB')} of ${sorted.length.toLocaleString('en-GB')} pages` : `No pages match “${query.trim()}”.`}
+                </p>
+              ) : null}
               {sorted.length ? (
-                <ol className='scrap-book grid gap-12' data-scrapbook-seen=''>
-                  {sorted.map((sight, i) => (
-                    <li key={sight.landmarkId} className='scrap-slot'>
-                      <ScrapbookEntry sight={sight} landmark={landmarkById.get(sight.landmarkId) || null} paper={papers[i].paper} flip={papers[i].flip} mapId={map.id} />
+                <ul className='scrap-book scrap-cards' data-scrapbook-seen=''>
+                  {shown.map((sight) => (
+                    <li key={sight.landmarkId}>
+                      <ScrapbookCard sight={sight} landmark={landmarkById.get(sight.landmarkId) || null} onOpen={openPage} />
                     </li>
                   ))}
-                </ol>
+                </ul>
               ) : (
                 <PaperCard>
                   <p data-scrapbook-empty=''>

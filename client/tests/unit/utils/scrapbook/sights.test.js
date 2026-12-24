@@ -6,6 +6,7 @@ import {
   DEFAULT_SCRAPBOOK_SORT,
   SCRAPBOOK_SORTS,
   isScrapbookSort,
+  matchesSearch,
   momentNoteWords,
   printTilt,
   seenCountWords,
@@ -129,5 +130,36 @@ describe('a landmark’s grey tile', () => {
     expect(sheetSpot('Q0')).toBeNull();
     expect(sheetSpot(null)).toBeNull();
     expect(scrapbookSheet(99)).toBeNull();
+  });
+});
+
+// 24 Dec 2026, the user's wish: "a search bar at the top to help find the card they want"
+describe('the search', () => {
+  const eiffel = { landmarkId: 'eiffel', name: 'Eiffel Tower', countryCode: 'FR' };
+  const sacre = { landmarkId: 'sacre', name: 'Sacré-Cœur', countryCode: 'FR' };
+
+  it('finds a sight by its name or its country’s, any case', () => {
+    expect(matchesSearch(eiffel, 'eiffel')).toBe(true);
+    expect(matchesSearch(eiffel, 'TOWER')).toBe(true);
+    expect(matchesSearch(eiffel, 'france')).toBe(true);
+    expect(matchesSearch(eiffel, 'colosseum')).toBe(false);
+  });
+
+  it('needs every word typed, in any order', () => {
+    expect(matchesSearch(eiffel, 'tower france')).toBe(true);
+    expect(matchesSearch(eiffel, 'tower italy')).toBe(false);
+  });
+
+  it('reads past accents, either way', () => {
+    expect(matchesSearch(sacre, 'sacre coeur')).toBe(true);
+    expect(matchesSearch(sacre, 'SACRÉ-CŒUR')).toBe(true);
+    expect(matchesSearch(sacre, 'sacre')).toBe(true);
+    expect(matchesSearch({ ...eiffel, name: 'Eiffel Tower' }, 'éiffel')).toBe(true);
+  });
+
+  it('finds every sight when nothing is typed', () => {
+    expect(matchesSearch(eiffel, '')).toBe(true);
+    expect(matchesSearch(eiffel, '   ')).toBe(true);
+    expect(matchesSearch(eiffel, undefined)).toBe(true);
   });
 });

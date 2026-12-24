@@ -15,7 +15,16 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(975)
-PL = Plan(0.04, origin=(0.0, 3.0))
+class LakePlan(Plan):
+    """The plan with every height raised by the lake's depth below the turf top, so the lake (WZ) lies
+    level with the base's turf top: the water runs over the edge at the wood band's height, as the land
+    beside it does, and no step shows at the rim (24 Dec 2026, the user's base fix)."""
+
+    def p(self, x, y, z=0.0):
+        return super().p(x, y, z - WZ)
+
+
+PL = LakePlan(0.04, origin=(0.0, 3.0))
 S = PL.S
 
 
@@ -113,18 +122,7 @@ def pick(z, nz, x, y):
     return GRASS
 
 
-def side(z, x, y):
-    """The cut down the base's edge: the ground's cover, its soil, then sands and clays."""
-    top = gh(*plan_of(x, y)) * S
-    if z > top - 0.008:
-        return pick(z, 1.0, x, y)
-    if z > top - 0.022:
-        return SOIL
-    u = z + 0.01 * math.sin(math.atan2(y, x) * 3.0 + 0.8)
-    return CLAY if math.sin(u * 90.0) + 0.5 * math.sin(u * 215.0 + 1.3) > 0.6 else SIDESAND
-
-
-land = ground_tile(lambda x, y: gh(*plan_of(x, y)) * S, [M[n] for n in NAMES], pick, rings=320, segs=960, side=side, side_rows=40)
+land = ground_tile(lambda x, y: (gh(*plan_of(x, y)) - WZ) * S, [M[n] for n in NAMES], pick, rings=320, segs=960)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 COLS = bmesh.new()

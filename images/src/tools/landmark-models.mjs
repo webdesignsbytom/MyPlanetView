@@ -24,7 +24,9 @@
 // to make only those models' pictures, the rest kept as they are)
 // For each model it trims the render, puts a soft shadow under the tile (baked in, so the
 // map draws no blur filter while it pans), and writes client/src/assets/map/landmarkModels/
-// <id>-<height>.webp at two heights; then client/src/utils/map/landmarkModels.js, the list
+// <id>-<height>.webp at two heights, and the same pictures with no shadow (just the trimmed
+// render, for pictures where the shadow looks wrong; 24 Dec 2026, the user's wish) in
+// client/src/assets/map/landmarkModelsNoShadow/; then client/src/utils/map/landmarkModels.js, the list
 // the country map draws (CountryMapView's LandmarkModels). Every model is drawn at one scale:
 // its `size` is its picture's height in the scene's units over Big Ben's (REFERENCE_UNITS),
 // so every grass tile is the same size on the map and a taller model stands taller. A low,
@@ -51,6 +53,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const modelsDir = resolve(root, 'images/src/models');
 const hqDir = resolve(root, 'images/src/models-hq');
 const assetsDir = resolve(root, 'client/src/assets/map/landmarkModels');
+// The same pictures with no shadow under the tile, named alike
+const plainDir = resolve(root, 'client/src/assets/map/landmarkModelsNoShadow');
 const listFile = resolve(root, 'client/src/utils/map/landmarkModels.js');
 
 // The heights written: the small one for the usual view, the big one once zoomed in
@@ -90,9 +94,10 @@ async function buildModel(id, makePictures) {
   const files = Object.fromEntries(HEIGHTS.map((h) => [h, `${id}-${h}.webp`]));
   // A model whose pictures are kept (--only, --hq) is still measured from its render
   const make = makePictures || !(await Promise.all(HEIGHTS.map((h) => exists(join(assetsDir, files[h]))))).every(Boolean);
+  const makePlain = make || !(await Promise.all(HEIGHTS.map((h) => exists(join(plainDir, files[h]))))).every(Boolean);
   const source = await sharp(render).metadata();
   const trimmedRender = sharp(render).trim({ threshold: 1 });
-  const { data: trimmed, info: trim } = await (make ? trimmedRender.png() : trimmedRender.raw()).toBuffer({ resolveWithObject: true });
+  const { data: trimmed, info: trim } = await (make || makePlain ? trimmedRender.png() : trimmedRender.raw()).toBuffer({ resolveWithObject: true });
   // The anchor in the trimmed picture (trimOffset* are the crop's corner, negative)
   const ax = anchor[0] * source.width + trim.trimOffsetLeft;
   const ay = anchor[1] * source.height + trim.trimOffsetTop;
@@ -108,6 +113,7 @@ async function buildModel(id, makePictures) {
   const width = trim.width + padX * 2;
   const height = trim.height + padBottom;
   if (make) await writePictures(files, { width, height, ax, padX, shadowY, rx, ry, blur, trimmed });
+  if (makePlain) await writePlainPictures(files, trimmed);
   const units = height * unitsPerPixel;
   return {
     id,
@@ -145,7 +151,15 @@ async function writePictures(files, { width, height, ax, padX, shadowY, rx, ry, 
   }
 }
 
+/** The trimmed render alone, no shadow, at each height. */
+async function writePlainPictures(files, trimmed) {
+  for (const h of HEIGHTS) {
+    await sharp(trimmed).resize({ height: h, kernel: 'lanczos3' }).webp({ quality: 88, alphaQuality: 100, effort: 6 }).toFile(join(plainDir, files[h]));
+  }
+}
+
 await mkdir(assetsDir, { recursive: true });
+await mkdir(plainDir, { recursive: true });
 const ids = [];
 for (const entry of await readdir(modelsDir, { withFileTypes: true })) {
   if (!entry.isDirectory()) continue;

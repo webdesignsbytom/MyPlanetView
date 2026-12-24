@@ -1,209 +1,689 @@
-# Agra Fort in the high-quality look (hq.py), laid out in metres (a stretch of the fort, drawn closer
-# together, to fit): the high red sandstone walls with their rounded battlements and round bastions,
-# the lower outer wall and the dry moat before them; the Amar Singh Gate between its two great round
-# towers, its pointed arch and its bands of blue glazed tiles, kiosks on top; inside, the white
-# arcade of the Diwan-i-Am across its courtyard, the Anguri Bagh's lawns, and on the river wall at
-# the back the white marble Khas Mahal with its two golden Bangla roofs and the octagonal Musamman Burj
-# with its dome; and people.
+# Agra Fort in the high-quality look (hq.py, parts.py, scenery.py), laid out in metres with the Amar Singh Gate to
+# the front: Akbar's fort of red sandstone, its round sweep drawn small enough to close inside the tile. The high
+# curtain wall of coursed red sandstone, battered, its parapet carried out on stepped corbels over machicolations,
+# kangura merlons along it each pierced with a loophole, a string course under it; round bastions with their own
+# string courses, corbelled parapets, kanguras and chhatris; the lower outer curtain wall before it with its round
+# towers; the berm, the dry moat between its stone scarp and counterscarp. The bent entry: the stone bridge on its
+# arches over the moat, the ramp climbing along the outer wall's face, the landing, the outer gate in its arched
+# frame between two turrets with chhatris; behind it the Amar Singh Gate, its deep pointed arch in a rectangular frame
+# outlined in white marble, roundels in its spandrels, the frieze of glazed tiles, the gallery of little arches, the
+# chhajja on brackets, the kanguras and three chhatris on columns along its top; the two octagonal towers either side
+# with their blind arches, string courses and panels of blue and white tiles set in as raised inlay, each crowned with
+# a great chhatri. Inside: the white Diwan-i-Am with its colonnade of cusped arches; the Anguri Bagh's lawns; on the
+# river wall at the back the terrace with its cusped arcade, the white marble Khas Mahal between the two golden
+# pavilions under their gilded bangla roofs, the octagonal Musamman Burj with its cusped arcade and gilded dome; the
+# dry river bank behind with groups of trees; people on the bridge, the ramp and the terraces.
+# The ground is one piece with the base (ground_tile).
 # Run: blender -b --factory-startup -P agra-fort.py -- agra-fort-1024.png 1024 agra-fort.blend [samples]
-import os, sys
+import math, os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
+from parts import *
+from scenery import *
+import scenery
 
-setup()
-rng = random.Random(1565)
-M['redStone'] = material('agraStone', '#b4503a', 0.85, vary='#a54632', vary_scale=30, bump=0.1, bump_scale=200)
-M['redDeep'] = material('agraDeep', '#8f3a29', 0.85, vary='#833424', vary_scale=30)
-M['marbleA'] = material('agraMarble', '#f4f1ea', 0.4, vary='#e9e4da', vary_scale=18, sss=0.04)
-M['plaster'] = material('diwanPlaster', '#efe8da', 0.6, vary='#e5ddce', vary_scale=24)
-M['tiles'] = chequer('agraTiles', '#2a64ad', '#ece4cf', scale=110.0, rough=0.3)
-M['goldRoof'] = material('bangla', '#d9a83e', 0.25, vary='#c8962f', vary_scale=20, metallic=0.85)
-M['moatGrass'] = material('agraMoat', '#6fa046', 0.85, vary='#7cad51', vary_scale=12, bump=0.3, bump_scale=200)
-M['court'] = masonry('agraCourt', '#d4c7b0', '#b6a990', scale=110, rough=0.8, vary='#cbbea6')
-M['arch'] = material('agraRecess', '#5a2a20', 0.85)
-M['lawnA'] = material('anguriBagh', '#66ad42', 0.85, vary='#71b84c', vary_scale=10)
+setup(base=False)
+S = 0.0215
+PL = Plan(S, origin=(0.0, 0.0))
+ROT = math.radians(-18.0)                           # the gate turned a little to the viewer
+K = Kit(PL)
 
-S = 0.0195              # metres to the tile's units
-FY = 8.0                # the plan's middle on the tile's
-Z0 = G + 0.004
-WH = 20.0               # the high wall
-
-
-def P(x, y, z):
-    return Vector((x * S, (y - FY) * S, Z0 + z * S))
+# ------------------------------------------------------------------ the plan, in metres, about the fort's middle
+RH, RO, RB, RC = 32.0, 44.0, 50.0, 60.0             # the high wall's face, the outer wall's, the scarp's, the counterscarp's
+YB = 20.0                                           # the river wall's face at the back
+ZI, ZF = 1.5, -4.0                                  # the floor within the high wall; the moat's and the river bank's
+WH, OH = 20.0, 10.0                                 # the high wall's walk, the outer wall's
+TZ = ZI + 5.0                                       # the palaces' terrace on the river wall
+TB = -121.0                                         # the bridge's bearing (degrees)
+RAMP = (-117.5, -104.0, 2.0)                        # the ramp from its foot to the landing, and the landing's height
 
 
-def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0004):
-    return box(name, mat, P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), ((x1 - x0) * S, (y1 - y0) * S, (z1 - z0) * S), bevel=bevel)
+def to_plan(x, y):
+    """The plan's metres at the tile's (x, y), undoing the fort's turn."""
+    c, s_ = math.cos(ROT), math.sin(ROT)
+    return (c * x + s_ * y) / S, (c * y - s_ * x) / S
 
 
-def merlons(name, xa, ya, xb, yb, z, step=2.4):
-    """Battlements along a wall top: rounded-topped merlons."""
-    n = max(1, int(math.hypot(xb - xa, yb - ya) / step))
-    ang = math.atan2(yb - ya, xb - xa)
-    bm = bmesh.new()
-    for k in range(n):
-        t = (k + 0.5) / n
-        x, y = xa + (xb - xa) * t, ya + (yb - ya) * t
-        bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(P(x, y, z + 0.7)) @ Matrix.Rotation(ang, 4, 'Z') @ Matrix.Diagonal((1.4 * S, 0.8 * S, 1.4 * S, 1)))
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=0.7 * S, radius2=0.7 * S, depth=0.8 * S,
-                              matrix=Matrix.Translation(P(x, y, z + 1.4)) @ Matrix.Rotation(ang, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'X'))
-    finish(name, bm, M['redStone'], smooth_sides=False)
+def to_tile(xm, ym):
+    c, s_ = math.cos(ROT), math.sin(ROT)
+    return (c * xm - s_ * ym) * S, (s_ * xm + c * ym) * S
 
 
-def chhatri(name, x, y, z, r, h, dome='marbleA'):
-    """A little domed pavilion: eight posts, an eave, a dome and finial."""
-    for j in range(8):
-        a = 2 * math.pi * (j + 0.5) / 8
-        bar(f'{name}Post{j}', M['redStone'], P(x + r * 0.8 * math.cos(a), y + r * 0.8 * math.sin(a), z), P(x + r * 0.8 * math.cos(a), y + r * 0.8 * math.sin(a), z + h), 0.22 * r * S)
-    cylinder(f'{name}Floor', M['redDeep'], r * S, 0.3 * S, P(x, y, z - 0.3), segs=16)
-    cylinder(f'{name}Eave', M['redDeep'], r * 1.15 * S, 0.35 * S, P(x, y, z + h), segs=16)
-    lathe(f'{name}Dome', M[dome], [(r * 0.95 * S, 0.0), (r * 1.0 * S, r * 0.35 * S), (r * 0.7 * S, r * 0.9 * S), (r * 0.2 * S, r * 1.25 * S), (0.0, r * 1.35 * S)], P(x, y, z + h + 0.35), segs=20, smooth=True)
-    lathe(f'{name}Finial', M['goldRoof'], [(0.12 * r * S, 0.0), (0.18 * r * S, 0.2 * r * S), (0.0, 0.7 * r * S)], P(x, y, z + h + 0.35 + r * 1.35), segs=8)
+def level(xm, ym):
+    """The ground's height in metres: the land round about, the moat and the river bank sunk, the fort's floor raised."""
+    r = math.hypot(xm, ym)
+    if r > RC + 0.3:
+        return 0.0
+    if ym > YB - 0.5 or r > RB - 0.5:
+        return ZF
+    if r < RH - 3.0:
+        return ZI
+    return 0.0
 
 
-def wall(name, xa, ya, xb, yb, h, thick, battle=True):
-    """A battered stretch of wall from a to b, its outer face on the line, thickening inwards (to the left)."""
-    bm = bmesh.new()
-    sec = [(0.0, 0.0), (thick, 0.0), (thick, h), (1.2, h)]
-    ang = math.atan2(yb - ya, xb - xa)
-    nx, ny = -math.sin(ang), math.cos(ang)
-    a = [bm.verts.new(P(xa + nx * u, ya + ny * u, z)) for u, z in sec]
-    b = [bm.verts.new(P(xb + nx * u, yb + ny * u, z)) for u, z in sec]
-    add_prism(bm, a, b)
-    finish(name, bm, M['redStone'], smooth_sides=False)
-    if battle:
-        merlons(name + 'Merlons', xa + nx * 1.8, ya + ny * 1.8, xb + nx * 1.8, yb + ny * 1.8, h)
+def base(x, y):
+    xm, ym = to_plan(x, y)
+    return level(xm, ym) * S + 0.0005 * scenery._nz(x * 3.0, y * 3.0, 2.1)
 
 
-def bastion(name, x, y, r, h, kiosk=True):
-    cylinder(name, M['redStone'], r * S, h * S, P(x, y, 0.0), segs=40, r2=(r - 0.8) * S)
-    bm = bmesh.new()
-    n = int(2 * math.pi * r / 2.6)
-    for j in range(n):
-        a = 2 * math.pi * j / n
-        bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(P(x + (r - 1.4) * math.cos(a), y + (r - 1.4) * math.sin(a), h + 0.7)) @ Matrix.Rotation(a + math.pi / 2, 4, 'Z') @ Matrix.Diagonal((1.4 * S, 0.8 * S, 1.4 * S, 1)))
-    finish(name + 'Merlons', bm, M['redStone'], smooth_sides=False)
-    if kiosk:
-        chhatri(name + 'Kiosk', x, y, h + 0.3, 2.6, 3.0)
+def bagh(xm, ym):
+    """The Anguri Bagh's four lawns, between its paths."""
+    return 1.0 < xm < 21.0 and -1.0 < ym < 9.0 and abs(xm - 11.0) > 1.0 and abs(ym - 4.0) > 1.0
 
 
+class Site:
+    """The fort's grounds: flags within the walls, sand on the river bank, the paved apron before the bridge."""
+    order = 0
+
+    def __init__(self, land_):
+        self.court = land_.mat(ashlar('afCourt', '#cdb491', '#a99273', '#c3a986', 1.4, 1.0, S))
+        self.sand = land_.mat(material('afSand', '#d8c295', 0.95, vary='#cbb282', vary_scale=40.0, bump=0.2, bump_scale=500.0))
+        self.lane = land_.mat(ashlar('afLane', '#c4a283', '#a07f63', '#b99677', 1.0, 0.7, S))
+
+    def shape(self, x, y, z):
+        return z
+
+    def pick(self, z, nzv, x, y):
+        xm, ym = to_plan(x, y)
+        r = math.hypot(xm, ym)
+        if r > RC + 0.3:
+            a = math.radians(TB)
+            along = xm * math.cos(a) + ym * math.sin(a)
+            across = abs(-xm * math.sin(a) + ym * math.cos(a))
+            if across < 2.9 + 0.3 * math.sin(along) and along < RC + 3.5 + 1.5 * scenery._nz(x, y, 4.4):
+                return self.lane
+            return None
+        if ym > YB - 0.5 + 1.2 * scenery._nz(x * 4.0, y * 4.0, 1.7) and r < RC + 0.3:
+            return self.sand
+        if r < RH - 3.0 and not bagh(xm, ym):
+            return self.court
+        return None
+
+    def clear(self, x, y, r):
+        xm, ym = to_plan(x, y)
+        rr, rm = math.hypot(xm, ym), r / S
+        moat = RB + 1.0 + rm < rr < RC - 1.2 - rm and ym < YB - 1.0
+        bank = ym > YB + 2.0 + rm and rr < RC - 1.2 - rm
+        return moat or bank
+
+    def dress(self):
+        """Nothing to lay."""
+
+
+land = Land(base=base, grass=('#6c9a42', '#77a54a'))
+land.add(Site(land))
+land.build()
 BEFORE = set(bpy.data.objects)
-WIN = []
-# ------------------------------------------------------------------ the ground: the plaza before the moat, the moat, the courtyard and the garden inside
-FRONT = -20.0           # the high wall's outer face
-slab('plaza', M['court'], [(-2.0, -2.0), (2.0, -2.0), (2.0, (-40.0 - FY) * S), (-2.0, (-40.0 - FY) * S)], Z0 - 0.003, Z0, margin=0.02)
-slab('moat', M['moatGrass'], [(-2.0, (-40.0 - FY) * S), (2.0, (-40.0 - FY) * S), (2.0, (FRONT - FY) * S), (-2.0, (FRONT - FY) * S)], Z0 - 0.003, Z0 + 0.1 * S, margin=0.02)
-slab('court', M['court'], [(-2.0, (FRONT + 4.0 - FY) * S), (2.0, (FRONT + 4.0 - FY) * S), (2.0, 2.0), (-2.0, 2.0)], Z0 - 0.003, Z0, margin=0.02)
-for k, (cx, cy) in enumerate(((-30.0, 26.0), (-10.0, 26.0))):
-    slab(f'garden{k}', M['lawnA'], rect(cx * S, (cy - FY) * S, 16.0 * S, 10.0 * S), Z0, Z0 + 0.15 * S, margin=0.03)
-    slab(f'gardenPath{k}', M['court'], rect(cx * S, (cy - FY) * S, 16.0 * S, 1.2 * S), Z0 + 0.1 * S, Z0 + 0.2 * S, margin=0.03)
-    slab(f'gardenPathX{k}', M['court'], rect(cx * S, (cy - FY) * S, 1.2 * S, 10.0 * S), Z0 + 0.1 * S, Z0 + 0.2 * S, margin=0.03)
 
-# ------------------------------------------------------------------ the walls: the high wall round three sides, the river wall at the back, the bastions
-BACK = 38.0
-wall('wallFrontL', -50.0, FRONT, -17.0, FRONT, WH, 9.0)
-wall('wallFrontR', 17.0, FRONT, 50.0, FRONT, WH, 9.0)
-wall('wallLeft', -56.0, BACK - 4.0, -56.0, FRONT + 6.0, WH, 9.0)
-wall('wallRight', 56.0, FRONT + 6.0, 56.0, BACK - 4.0, WH, 9.0)
-wall('wallBack', 50.0, BACK, -50.0, BACK, WH - 2.0, 9.0, battle=False)
-for k, (bx, by) in enumerate(((-54.0, FRONT + 2.0), (54.0, FRONT + 2.0), (-54.0, BACK - 1.0), (54.0, BACK - 1.0))):
-    bastion(f'bastion{k}', bx, by, 8.0, WH + 1.0)
-# the lower outer wall in front, broken for the gate's way
-wall('outerL', -48.0, FRONT - 7.0, -10.0, FRONT - 7.0, 9.0, 3.0)
-wall('outerR', 10.0, FRONT - 7.0, 48.0, FRONT - 7.0, 9.0, 3.0)
-for s in (-1, 1):
-    cylinder(f'outerTower{s}', M['redStone'], 3.0 * S, 10.0 * S, P(s * 10.5, FRONT - 6.0, 0.0), segs=24)
+ROLES = {'red': cavity(ashlar('afRed', '#b85a40', '#9e4b35', '#ad543b', 1.5, 0.62, S), 0.02, 0.5),
+         'marble': cavity(material('afMarble', '#f2eee6', 0.35, vary='#e8e2d6', vary_scale=40, bump=0.05, bump_scale=300), 0.02, 0.6),
+         'plaster': cavity(material('afPlaster', '#eee6d6', 0.6, vary='#e5dccb', vary_scale=24), 0.02, 0.6),
+         'pave': ashlar('afPave', '#c4a081', '#a07e62', '#b99576', 1.0, 0.6, S),
+         'tileBlue': material('afTileBlue', '#2d5fa6', 0.3, vary='#285797', vary_scale=200),
+         'tileWhite': material('afTileWhite', '#efe9db', 0.3),
+         'gold': material('afGold', '#d6a94a', 0.28, metallic=0.9),
+         'shade': material('afShade', '#3b2a24', 0.9), 'door': M['door'], 'iron': M['iron']}
+DOMES = {}
+ROUND = bmesh.new()                                 # the bastions' round bodies, smooth
 
-# ------------------------------------------------------------------ the Amar Singh Gate: two round towers, the arch, the tiled bands, the kiosks
-GH = 26.0
-block('gate', M['redStone'], -9.0, 9.0, FRONT - 2.0, FRONT + 9.0, -0.3, GH - 0.1)
-block('gateCornice', M['redDeep'], -9.4, 9.4, FRONT - 2.4, FRONT + 9.0, GH - 0.6, GH, bevel=0)
-for z in (GH - 5.5, GH - 9.5):
-    block(f'gateTiles{z:.0f}', M['tiles'], -8.8, 8.8, FRONT - 2.15, FRONT + 8.0, z, z + 2.2, bevel=0)
-arcade_path('gateArchFrame', M['redDeep'], [(-5.6 * S, (FRONT - 2.2 - FY) * S), (5.6 * S, (FRONT - 2.2 - FY) * S)], 0.4 * S, Z0 + 7.0 * S, 6.0 * S, 4.6 * S, pointed=0.6)
-c = P(0.0, FRONT - 2.05, 0)
-WIN.append((c.x, c.y, Z0 + 0.0, 8.6 * S, 12.6 * S, (0, -1), 'pointed'))
-for s in (-1, 1):
-    tx = s * 12.0
-    cylinder(f'gateTower{s}', M['redStone'], 6.4 * S, (GH + 2.0) * S, P(tx, FRONT + 1.0, -0.3), segs=40, r2=5.8 * S)
-    for z in (GH - 9.5, GH - 5.5):
-        rz = lambda zz: 6.4 - 0.6 * (zz + 0.3) / (GH + 2.0) + 0.08
-        cylinder(f'gateTowerTiles{s}{z:.0f}', M['tiles'], rz(z) * S, 2.2 * S, P(tx, FRONT + 1.0, z), segs=40, r2=rz(z + 2.2) * S)
-    cylinder(f'gateTowerTop{s}', M['redDeep'], 6.1 * S, 0.6 * S, P(tx, FRONT + 1.0, GH + 1.7), segs=40)
-    chhatri(f'gateTowerKiosk{s}', tx, FRONT + 1.0, GH + 2.3, 3.4, 3.8)
-for j in range(3):
-    chhatri(f'gateKiosk{j}', -5.0 + 5.0 * j, FRONT + 2.0, GH + 0.3, 1.5, 2.2)
-merlons('gateMerlons', -8.6, FRONT - 1.0, 8.6, FRONT - 1.0, GH)
 
-# ------------------------------------------------------------------ the Diwan-i-Am: its white arcade of cusped arches across the courtyard
-DX0, DX1, DY0, DY1, DH = -24.0, 20.0, 6.0, 18.0, 11.0
-block('diwanBack', M['plaster'], DX0, DX1, DY1 - 2.0, DY1, 0.0, DH)
-block('diwanRoof', M['plaster'], DX0 - 0.4, DX1 + 0.4, DY0 - 0.4, DY1, DH, DH + 1.2, bevel=0)
-block('diwanFloor', M['plaster'], DX0 - 0.6, DX1 + 0.6, DY0 - 1.2, DY1, -0.3, 0.9, bevel=0)
-for row, y in enumerate((DY0, DY0 + 5.0)):
-    pts = [(x * S, (y - FY) * S) for x in [DX0 + (DX1 - DX0) * k / 9 for k in range(10)]]
-    arcade_path(f'diwanArcade{row}', M['plaster'], pts, 0.9 * S, Z0 + 6.4 * S, (DH - 6.4) * S, 1.9 * S, pointed=0.35)
-    for k in range(10):
-        x = DX0 + (DX1 - DX0) * k / 9
-        cylinder(f'diwanPier{row}{k}', M['plaster'], 0.55 * S, 5.6 * S, P(x, y + 0.45, 0.9), segs=12)
-for x in (DX0, DX1):
-    chhatri(f'diwanKiosk{x:.0f}', x, DY0 + 1.0, DH + 1.5, 1.6, 2.4)
+# ------------------------------------------------------------------ outlines and arches
+def quad(u0, z0, u1, z1):
+    return [(u0, z0), (u1, z0), (u1, z1), (u0, z1)]
 
-# ------------------------------------------------------------------ the white marble palaces on the river wall: Khas Mahal, the golden pavilions, the Musamman Burj
-TZ = WH - 2.0
-block('palaceTerrace', M['marbleA'], -26.0, 34.0, BACK - 6.0, BACK + 1.0, TZ - 0.4, TZ + 0.3, bevel=0)
-# the Khas Mahal between its two golden pavilions
-block('khasMahal', M['marbleA'], -8.0, 8.0, BACK - 5.0, BACK, TZ, TZ + 8.0)
-block('khasMahalCornice', M['marbleA'], -8.5, 8.5, BACK - 5.5, BACK + 0.2, TZ + 7.6, TZ + 8.4, bevel=0)
-arcade_path('khasMahalArches', M['marbleA'], [(x * S, (BACK - 5.6 - FY) * S) for x in (-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)], 0.6 * S, Z0 + (TZ + 3.2) * S, 3.8 * S, 1.2 * S, pointed=0.35)
-for x in (-7.5, -4.5, -1.5, 1.5, 4.5, 7.5):
-    cylinder(f'khasPier{x:.0f}', M['marbleA'], 0.35 * S, 3.2 * S, P(x, BACK - 5.3, TZ), segs=10)
-for s in (-1, 1):
-    px = s * 14.5
-    block(f'goldenPavilion{s}', M['marbleA'], px - 3.5, px + 3.5, BACK - 5.0, BACK, TZ, TZ + 5.5)
-    bm = bmesh.new()
-    # the curved Bangla roof: a vault arched along its length, drooping at the ends
-    rows = []
-    for i in range(13):
-        u = -1 + 2 * i / 12
-        row = []
-        for j in range(9):
-            v = -1 + 2 * j / 8
-            x = px + 4.2 * u
-            y = BACK - 2.5 + 3.2 * v
-            z = TZ + 5.5 + 2.6 * (1 - v * v) - 0.9 * u * u
-            row.append(bm.verts.new(P(x, y, z)))
-        rows.append(row)
-    for a, b in zip(rows, rows[1:]):
-        for j in range(8):
-            bm.faces.new((a[j], b[j], b[j + 1], a[j + 1]))
-    finish(f'banglaRoof{s}', bm, M['goldRoof'], smooth_all=True)
-    lathe(f'banglaFinial{s}', M['goldRoof'], [(0.3 * S, 0.0), (0.2 * S, 1.0 * S), (0.0, 1.6 * S)], P(px, BACK - 2.5, TZ + 8.0), segs=8)
-# the octagonal Musamman Burj on its bastion, its arcade and dome
-MX, MY = 30.0, BACK - 2.0
-lathe('burjBastion', M['redStone'], [(9.0 * S, 0.0), (8.4 * S, TZ * S)], (0, 0, 0), segs=8, matrix=Matrix.Translation(P(MX, MY, 0.0)) @ Matrix.Rotation(math.pi / 8, 4, 'Z'))
-lathe('burj', M['marbleA'], [(6.4 * S, 0.0), (6.4 * S, 6.5 * S)], (0, 0, 0), segs=8, matrix=Matrix.Translation(P(MX, MY, TZ)) @ Matrix.Rotation(math.pi / 8, 4, 'Z'))
+
+def rect(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def ring(x, y, r, n, rot=0.0):
+    return [(x + r * math.cos(rot + 2 * math.pi * k / n), y + r * math.sin(rot + 2 * math.pi * k / n)) for k in range(n)]
+
+
+def octagon(x, y, r):
+    """An octagon with a face to each of the four quarters."""
+    return ring(x, y, r, 8, math.pi / 8)
+
+
+def arc_chain(r, a0, a1, n):
+    return [(r * math.cos(math.radians(a0 + (a1 - a0) * k / n)), r * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
+
+
+def pointed(uc, w, zs, n=6):
+    """A pointed arch's curve w wide from its left springing at zs over the apex to its right springing."""
+    rho, top = 0.8 * w, math.acos(-0.375)
+    left = [(uc + 0.3 * w + rho * math.cos(math.pi + (top - math.pi) * k / n), zs + rho * math.sin(math.pi + (top - math.pi) * k / n))
+            for k in range(n + 1)]
+    return left + [(2 * uc - u, z) for u, z in reversed(left[:-1])]
+
+
+def cusped(uc, w, zs, n=30, lobes=5):
+    """A cusped pointed arch's curve: its lobes between little cusps pointing in, the middle lobe under the apex."""
+    pts = pointed(uc, w, zs, n // 2)
+    out = []
+    for i, (u, z) in enumerate(pts):
+        t = i / (len(pts) - 1)
+        b = 0.1 * w * (1.0 - abs(math.sin(math.pi * lobes * t))) ** 3 * math.sin(math.pi * t) ** 0.5
+        du, dz = uc - u, zs + 0.2 * w - z
+        m = math.hypot(du, dz)
+        out.append((u + du / m * b, z + dz / m * b))
+    return out
+
+
+def semi(uc, w, zs, n=12):
+    return [(uc - w / 2 * math.cos(math.pi * k / n), zs + w / 2 * math.sin(math.pi * k / n)) for k in range(n + 1)]
+
+
+def arch_frame(curve, z0, left, right, ztop):
+    """The face round an arched opening (u, z) from left to right and z0 to ztop: up the jambs from z0, round the arch
+    (`curve`, springing to springing), to the top."""
+    return [(left, z0), (curve[0][0], z0)] + curve + [(curve[-1][0], z0), (right, z0), (right, ztop), (left, ztop)]
+
+
+def spandrel(curve, left, right, ztop):
+    """The wall over an arch that springs from columns: from its springing up to ztop."""
+    zs = curve[0][1]
+    return [(left, zs)] + curve + [(right, zs), (right, ztop), (left, ztop)]
+
+
+def edges(outline):
+    """Each edge of a polygon with its outward normal and length."""
+    area = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1]))
+    pts = outline if area > 0 else list(reversed(outline))
+    out = []
+    for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
+        length = math.hypot(bx - ax, by - ay)
+        out.append((ax, ay, bx, by, (by - ay) / length, -(bx - ax) / length, length))
+    return out
+
+
+def face(ax, ay, bx, by, nx, ny):
+    """The end of a wall's face from which a relief's u runs towards the other end: (x, y, length)."""
+    length = math.hypot(bx - ax, by - ay)
+    if (-ny * (bx - ax) + nx * (by - ay)) > 0:
+        return ax, ay, length
+    return bx, by, length
+
+
+# ------------------------------------------------------------------ the parts
+def merlon(role, x, y, nx, ny, z, w, h, d0, d1):
+    """A kangura merlon standing at (x, y) on a parapet: its pointed cap, a loophole slit right through it."""
+    cap = [(-w / 2, z + h), (-0.42 * w, z + h + 0.18 * w), (-0.26 * w, z + h + 0.34 * w), (-0.1 * w, z + h + 0.44 * w), (0.0, z + h + 0.48 * w)]
+    s, a, b = 0.09, z + 0.25 * h, z + 0.85 * h
+    left = [(-w / 2, z), (0.0, z), (0.0, a), (-s, a), (-s, b), (0.0, b)] + list(reversed(cap))
+    K.relief(role, x, y, nx, ny, d0, d1, left)
+    K.relief(role, x, y, nx, ny, d0, d1, [(-u, v) for u, v in left])
+
+
+def corbel(x, y, nx, ny, f, zt, w=0.45):
+    """A corbel stepping out in three courses from the wall's face (at f) under a parapet whose foot is at zt."""
+    K.side_prism('red', x, y, nx, ny, w, [(f - 0.2, zt - 1.25), (f + 0.35, zt - 1.25), (f + 0.35, zt - 0.85), (f + 0.7, zt - 0.85), (f + 0.7, zt - 0.45),
+                                          (f + 1.0, zt - 0.45), (f + 1.0, zt), (f - 0.2, zt)])
+
+
+def bracket(role, x, y, nx, ny, z, out, w=0.3):
+    """A carved bracket under an eave: its foot on the wall, curving out to carry the chhajja at z."""
+    K.side_prism(role, x, y, nx, ny, w, [(-0.1, z - out * 1.1), (0.12, z - out * 1.1), (0.3 * out, z - out * 0.72), (0.6 * out, z - out * 0.42),
+                                         (0.85 * out, z - out * 0.22), (0.9 * out, z), (-0.1, z)])
+
+
+def chajja(role, outline, z, out=1.2, drop=0.45, t=0.28, step=1.4):
+    """The chhajja: a thin stone eave sloping out round a building, on brackets."""
+    bm = K.bm(role)
+    outer = offset_outline(outline, out)
+    n = len(outline)
+    for k in range(n):
+        j = (k + 1) % n
+        loop = ((outline[k], z), (outer[k], z - drop), (outer[j], z - drop), (outline[j], z))
+        add_prism(bm, [bm.verts.new(PL.p(px, py, zz)) for (px, py), zz in loop], [bm.verts.new(PL.p(px, py, zz + t)) for (px, py), zz in loop])
+    for ax, ay, bx, by, nx, ny, length in edges(outline):
+        m = max(1, int(length / step))
+        for i in range(m):
+            f = (i + 0.5) / m
+            bracket(role, ax + (bx - ax) * f, ay + (by - ay) * f, nx, ny, z - 0.02, min(out * 0.8, 0.9), min(0.3, out * 0.3))
+
+
+def column(role, x, y, z0, z1, r):
+    """A column: its moulded base, the octagonal shaft, the capital."""
+    hb, hc = min(0.3, 0.12 * (z1 - z0)), min(0.4, 0.15 * (z1 - z0))
+    K.solid(role, octagon(x, y, r * 1.6), z0, z0 + hb)
+    K.solid(role, octagon(x, y, r), z0 + hb - 0.02, z1 - hc + 0.02)
+    K.solid(role, octagon(x, y, r * 1.3), z1 - hc, z1 - 0.45 * hc)
+    K.solid(role, octagon(x, y, r * 1.75), z1 - 0.47 * hc, z1)
+
+
+def revolve(bm, x, y, z, prof, segs):
+    rings = []
+    for r, zz in prof:
+        if r < 1e-6:
+            rings.append([bm.verts.new(PL.p(x, y, z + zz))])
+        else:
+            rings.append([bm.verts.new(PL.p(x + r * math.cos(2 * math.pi * k / segs), y + r * math.sin(2 * math.pi * k / segs), z + zz)) for k in range(segs)])
+    for a, b in zip(rings, rings[1:]):
+        if len(a) == 1:
+            for k in range(segs):
+                bm.faces.new((a[0], b[(k + 1) % segs], b[k]))
+        elif len(b) == 1:
+            for k in range(segs):
+                bm.faces.new((a[k], a[(k + 1) % segs], b[0]))
+        else:
+            for k in range(segs):
+                bm.faces.new((a[k], a[(k + 1) % segs], b[(k + 1) % segs], b[k]))
+
+
+def dome(role, x, y, z, r):
+    """A Mughal dome swelling from its neck to a lotus-bud point, with its kalash finial."""
+    prof = [(0.0, 0.0), (0.84, 0.0), (0.97, 0.16), (1.02, 0.4), (0.95, 0.68), (0.75, 0.96), (0.47, 1.2), (0.2, 1.4), (0.06, 1.53), (0.0, 1.57)]
+    revolve(DOMES.setdefault(role, bmesh.new()), x, y, z, [(a * r, b * r) for a, b in prof], 24)
+    K.blob('gold', x, y, z + 1.6 * r + 0.2, max(0.16, 0.11 * r), 1.3)
+    K.blob('gold', x, y, z + 1.6 * r + 0.62, max(0.12, 0.075 * r), 1.1)
+    K.box('gold', x - 0.05, y - 0.05, x + 0.05, y + 0.05, z + 1.5 * r, z + 1.6 * r + 0.6 + 0.25 * r)
+
+
+def chhatri(x, y, z, r, h, dome_role='marble', post='red'):
+    """A chhatri: its octagonal plinth, eight columns, brackets under the chhajja, the drum and the dome."""
+    K.solid(post, octagon(x, y, r * 1.12), z - 0.4, z + 0.05)
+    cr = max(0.12, 0.085 * r)
+    for k in range(8):
+        a = math.pi / 8 + 2 * math.pi * k / 8
+        c, s_ = math.cos(a), math.sin(a)
+        column(post, x + 0.86 * r * c, y + 0.86 * r * s_, z + 0.05, z + h, cr)
+        bracket(post, x + (0.86 * r + cr) * c, y + (0.86 * r + cr) * s_, c, s_, z + h + 0.3, 0.3 * r, 0.16)
+    K.solid(post, octagon(x, y, r * 0.98), z + h, z + h + 0.32)
+    bm = K.bm(post)
+    lo = [bm.verts.new(PL.p(px, py, z + h + 0.05)) for px, py in octagon(x, y, r * 1.38)]
+    hi = [bm.verts.new(PL.p(px, py, z + h + 0.42)) for px, py in octagon(x, y, r * 0.95)]
+    add_prism(bm, lo, hi)
+    K.solid(post, octagon(x, y, r * 0.84), z + h + 0.3, z + h + 0.8)
+    dome(dome_role, x, y, z + h + 0.8, 0.8 * r)
+
+
+def tile_panel(x, y, nx, ny, d, u0, u1, z0, z1):
+    """A panel of glazed tiles set into the stone as raised inlay: its blue ground in a white border, white lozenges along it."""
+    K.relief('tileBlue', x, y, nx, ny, d - 0.1, d + 0.1, quad(u0, z0, u1, z1))
+    b = 0.13
+    for q in (quad(u0, z0, u1, z0 + b), quad(u0, z1 - b, u1, z1), quad(u0, z0, u0 + b, z1), quad(u1 - b, z0, u1, z1)):
+        K.relief('tileWhite', x, y, nx, ny, d, d + 0.15, q)
+    n = max(1, int((u1 - u0 - 0.3) / 0.75))
+    w = (u1 - u0 - 0.3) / n
+    zc, hh = (z0 + z1) / 2, (z1 - z0) / 2 - 0.24
+    for k in range(n):
+        uc = u0 + 0.15 + (k + 0.5) * w
+        K.relief('tileWhite', x, y, nx, ny, d, d + 0.16, [(uc, zc - hh), (uc + 0.34 * w, zc), (uc, zc + hh), (uc - 0.34 * w, zc)])
+
+
+def arcade_band(role, ax, ay, bx, by, nx, ny, n, z0, zs, ztop, d0, d1, p, kind=pointed):
+    """A band of n arches on a wall's face (outward normal nx, ny) from a to b: piers and the wall over the arches
+    standing from d0 to d1, each arch's field left at the face behind."""
+    x, y, length = face(ax, ay, bx, by, nx, ny)
+    w = length / n
+    for k in range(n):
+        uc = (k + 0.5) * w
+        K.relief(role, x, y, nx, ny, d0, d1, arch_frame(kind(uc, w - 2 * p, zs), z0, k * w, (k + 1) * w, ztop))
+
+
+def niche(role, x, y, nx, ny, d, w, z0, h, deep=0.35, dark=False):
+    """A blind arch on a face at (x, y): its frame standing out `deep`, a band of moulding round it, the field set
+    back; with `dark` a window's dark at its heart."""
+    zs = z0 + h - 0.74 * w
+    K.relief(role, x, y, nx, ny, d - 0.1, d + deep, arch_frame(pointed(0.0, w, zs), z0, -w / 2 - 0.45, w / 2 + 0.45, z0 + h + 0.45))
+    K.relief(role, x, y, nx, ny, d - 0.1, d + deep * 0.5, arch_frame(pointed(0.0, w - 0.36, zs), z0, -w / 2, w / 2, z0 + h))
+    if dark:
+        K.relief('shade', x, y, nx, ny, d - 0.1, d + 0.04, [(-w * 0.28, z0 + 0.3)] + pointed(0.0, w * 0.56, zs + 0.1)[:-1] + [(w * 0.28, z0 + 0.3)])
+
+
+def wall_run(ax, ay, bx, by, nx, ny, sec):
+    """A stretch of wall from a to b, its face on the line, its section (u in from the face, z) carried along."""
+    bm = K.bm('red')
+    add_prism(bm, [bm.verts.new(PL.p(ax - nx * u, ay - ny * u, z)) for u, z in sec], [bm.verts.new(PL.p(bx - nx * u, by - ny * u, z)) for u, z in sec])
+
+
+def arc_band(role, r0, r1, a0, a1, za, zb, n):
+    """Masonry between radii r0 and r1 from bearing a0 to a1 (degrees), its foot and top (za at the start, zb at the end)
+    rising evenly along it."""
+    bm = K.bm(role)
+    for k in range(n):
+        loops = []
+        for t in (k / n, (k + 1) / n):
+            a = math.radians(a0 + (a1 - a0) * t)
+            lo, hi = za[0] + (zb[0] - za[0]) * t, za[1] + (zb[1] - za[1]) * t
+            loops.append([bm.verts.new(PL.p(r * math.cos(a), r * math.sin(a), z)) for r, z in ((r0, lo), (r1, lo), (r1, hi), (r0, hi))])
+        add_prism(bm, *loops)
+
+
+def crown(ax, ay, bx, by, nx, ny, top, batter, machicolated, mw, mh, step):
+    """The top of a stretch of wall: the string course, the parapet (carried out on corbels over machicolations on the
+    high wall), and the kangura merlons each with its loophole."""
+    x, y, length = face(ax, ay, bx, by, nx, ny)
+    ux, uy = -ny, nx
+
+    def at(u):
+        return x + ux * u, y + uy * u
+
+    zc = top - (3.1 if machicolated else 2.2)
+    fs = -batter * (zc - ZF + 0.5) / (top - ZF + 0.5)
+    K.relief('red', x, y, nx, ny, fs - 0.25, fs + 0.32, quad(0.0, zc - 0.22, length, zc + 0.22))
+    if machicolated:
+        m = max(1, int(length / 1.6))
+        for i in range(m):
+            corbel(*at((i + 0.5) * length / m), nx, ny, -batter, top - 0.85)
+        K.relief('red', x, y, nx, ny, -0.5, 0.0, quad(0.0, top - 0.85, length, top - 0.4))
+        K.relief('red', x, y, nx, ny, -batter - 0.1, 0.0, quad(0.0, top - 0.4, length, top + 0.6))
+        zm, dm = top + 0.6, (-0.6, 0.0)
+    else:
+        K.relief('red', x, y, nx, ny, -batter - 0.1, -batter + 0.45, quad(0.0, top - 0.3, length, top + 0.5))
+        zm, dm = top + 0.5, (-batter - 0.05, -batter + 0.4)
+    m = max(1, int(length / step))
+    for i in range(m):
+        merlon('red', *at((i + 0.5) * length / m), nx, ny, zm, mw, mh, *dm)
+
+
+def round_tower(cx, cy, r, top, machicolated, kiosk):
+    """A round bastion: its battered body, string courses, the parapet ring (on corbels when machicolated), kanguras
+    pierced with loopholes, a chhatri on top."""
+    rb = r + 0.6 * (top - ZF) / 24.5
+    revolve(ROUND, cx, cy, ZF - 0.5, [(0.0, 0.0), (rb, 0.0), (r, top + 0.4 - ZF + 0.5), (0.0, top + 0.4 - ZF + 0.5)], 40)
+    courses = [6.0, top - 3.1] if machicolated else [top - 2.2]
+    for z in courses:
+        rz = rb - (rb - r) * (z - ZF + 0.5) / (top + 0.4 - ZF + 0.5)
+        revolve(ROUND, cx, cy, z - 0.22, [(0.0, 0.0), (rz + 0.32, 0.0), (rz + 0.32, 0.44), (0.0, 0.44)], 40)
+    if machicolated:
+        m = int(2 * math.pi * r / 1.6)
+        for j in range(m):
+            a = 2 * math.pi * (j + 0.5) / m
+            corbel(cx + r * math.cos(a), cy + r * math.sin(a), math.cos(a), math.sin(a), 0.0, top - 0.85)
+        K.band('red', ring(cx, cy, r + 0.5, 40), top - 0.85, top - 0.4, 0.5)
+        K.band('red', ring(cx, cy, r - 0.1, 40), top - 0.4, top + 0.6, 1.1)
+        rm, zm, mw, mh, md, step = r + 1.0, top + 0.6, 1.2, 1.15, -0.6, 2.0
+    else:
+        K.band('red', ring(cx, cy, r - 0.1, 32), top + 0.1, top + 0.9, 0.55)
+        rm, zm, mw, mh, md, step = r + 0.45, top + 0.9, 1.0, 0.9, -0.45, 1.8
+    m = int(2 * math.pi * rm / step)
+    for j in range(m):
+        a = 2 * math.pi * (j + 0.5) / m
+        merlon('red', cx + rm * math.cos(a), cy + rm * math.sin(a), math.cos(a), math.sin(a), zm, mw, mh, md, 0.0)
+    if kiosk:
+        chhatri(cx, cy, top + 0.4, kiosk, kiosk * 1.25)
+
+
+def bangla(cx, cy, z0, length, width, rise, droop, ribs=9, t=0.22):
+    """A gilded bangla roof: a vault curving down to its long eaves, its ridge drooping to the ends, ribs over it,
+    and a marble infill under each end."""
+    bm = DOMES.setdefault('gold', bmesh.new())
+    nu, nv = 8 * ribs, 12
+
+    def zt(u, v):
+        return z0 + rise * (1.0 - v * v) - droop * u * u + 0.07 * max(0.0, math.cos(math.pi * ribs * u)) ** 12
+
+    us = [-1.0 + 2.0 * i / nu for i in range(nu + 1)]
+    vs = [-1.0 + 2.0 * j / nv for j in range(nv + 1)]
+    top = [[bm.verts.new(PL.p(cx + length / 2 * u, cy + width / 2 * v, zt(u, v))) for v in vs] for u in us]
+    bot = [[bm.verts.new(PL.p(cx + length / 2 * u, cy + width / 2 * v, zt(u, v) - t)) for v in vs] for u in us]
+    for i in range(nu):
+        for j in range(nv):
+            bm.faces.new((top[i][j], top[i + 1][j], top[i + 1][j + 1], top[i][j + 1]))
+            bm.faces.new((bot[i][j + 1], bot[i + 1][j + 1], bot[i + 1][j], bot[i][j]))
+    rim = [(i, 0) for i in range(nu)] + [(nu, j) for j in range(nv)] + [(i, nv) for i in range(nu, 0, -1)] + [(0, j) for j in range(nv, 0, -1)]
+    for (i0, j0), (i1, j1) in zip(rim, rim[1:] + rim[:1]):
+        bm.faces.new((top[i0][j0], bot[i0][j0], bot[i1][j1], top[i1][j1]))
+    for s_ in (-1.0, 1.0):
+        K.prism_x('marble', cx + s_ * (length / 2 - 0.9) - 0.15, cx + s_ * (length / 2 - 0.9) + 0.15,
+                  [(cy + width / 2 * v * 0.8, z0 - 0.05) for v in (-1.0, 1.0)]
+                  + [(cy + width / 2 * v, zt(s_ * (1.0 - 1.8 / length), v) - t) for v in vs[::-1] if abs(v) < 0.8])
+
+
+def pavilion(role, x0, y0, x1, y1, z0, h, bays, roof='flat', corners=(), deep=2.0):
+    """A pavilion of the palaces facing -y: its plinth, the colonnade of cusped arches across its verandah, the hall
+    behind with its cusped doorways, the chhajja on brackets, then a balustrade and chhatris, or a gilded bangla roof."""
+    hc = h * 0.6
+    K.box(role, x0 - 0.4, y0 - 0.4, x1 + 0.4, y1 + 0.4, z0 - 0.6, z0)
+    K.box(role, x0 + 0.3, y0 + deep, x1 - 0.3, y1, z0, z0 + h)
+    K.box(role, x0, y0, x1, y1, z0 + h - 0.05, z0 + h + 0.35)
+    w = (x1 - x0) / bays
+    for k in range(bays + 1):
+        column(role, x0 + min(max(k * w, 0.35), x1 - x0 - 0.35), y0 + 0.35, z0, z0 + hc, 0.26)
+    for k in range(bays):
+        uc = (k + 0.5) * w
+        K.relief(role, x0, y0, 0.0, -1.0, -0.7, 0.0, spandrel(cusped(uc, w - 0.75, z0 + hc), k * w, (k + 1) * w, z0 + h))
+        K.relief('shade', x0, y0 + deep, 0.0, -1.0, -0.05, 0.05, [(uc - 0.55, z0)] + cusped(uc, 1.1, z0 + hc * 0.75)[1:-1] + [(uc + 0.55, z0)])
+    K.relief(role, x0, 0.0, -1.0, 0.0, -0.7, 0.0, spandrel(cusped(-y0 - deep / 2, deep - 0.75, z0 + hc), -y0 - deep, -y0, z0 + h))
+    column(role, x0 + 0.35, y0 + deep - 0.35, z0, z0 + hc, 0.26)
+    m = max(1, int((y1 - y0 - deep) / 2.6))
+    span = (y1 - y0 - deep) / m
+    for k in range(m):
+        niche(role, x0 + 0.3, y0 + deep + (k + 0.5) * span, -1.0, 0.0, 0.0, min(1.4, span - 1.0), z0 + 0.4, hc + 0.6, 0.25)
+    if roof == 'bangla':
+        bangla((x0 + x1) / 2, (y0 + y1) / 2, z0 + h + 0.35, x1 - x0 + 1.4, y1 - y0 + 1.6, 2.4, 0.8)
+        return
+    chajja(role, rect(x0, y0, x1, y1), z0 + h + 0.3, 1.0, 0.4, 0.22, 1.6)
+    K.parapet([(x0 + 0.2, y0 + 0.2), (x1 - 0.2, y0 + 0.2), (x1 - 0.2, y1 - 0.2), (x0 + 0.2, y1 - 0.2)], z0 + h + 0.35, closed=True, h=0.8, spacing=0.55,
+              role=role)
+    for cx, cy in corners:
+        chhatri(cx, cy, z0 + h + 0.35, 1.3, 1.9, 'marble', role)
+
+
+# ------------------------------------------------------------------ the high curtain wall, its bastions
+A0 = math.degrees(math.asin(YB / RH))
+HV = arc_chain(RH, A0, A0 - 360.0 + 2 * (90.0 - A0), 18)       # round the front from the back corner on the right to the one on the left
+HSEC = [(0.0, ZF - 0.5), (6.5, ZF - 0.5), (6.5, WH), (1.0, WH)]
+for k in range(18):
+    (ax, ay), (bx, by) = HV[k], HV[k + 1]
+    mx, my = (ax + bx) / 2, (ay + by) / 2
+    nx, ny = mx / math.hypot(mx, my), my / math.hypot(mx, my)
+    wall_run(ax, ay, bx, by, nx, ny, HSEC)
+    if k not in (7, 8, 9, 10):                                   # behind the gate and its towers
+        crown(ax, ay, bx, by, nx, ny, WH, 1.0, True, 1.25, 1.2, 2.0)
+for k in (0, 3, 6, 12, 15, 18):
+    vx, vy = HV[k]
+    rr = math.hypot(vx, vy)
+    round_tower(vx + vx / rr * 1.5, vy + vy / rr * 1.5, 5.5, WH, True, 2.3)
+
+# ------------------------------------------------------------------ the river wall at the back, under the palaces' terrace
+K.box('red', -25.0, YB - 6.5, 25.0, YB, ZF - 0.5, TZ)
+for x0, x1 in ((-24.0, -8.0), (22.0, 24.5)):
+    crown(x0, YB, x1, YB, 0.0, 1.0, TZ, 0.0, False, 1.0, 0.9, 1.8)
+
+# ------------------------------------------------------------------ the outer curtain wall, its towers, the berm and the moat
+B0 = math.degrees(math.asin(YB / RO))
+OV = arc_chain(RO, B0, B0 - 360.0 + 2 * (90.0 - B0), 24)
+OSEC = [(0.0, ZF - 0.5), (3.0, ZF - 0.5), (3.0, OH), (0.35, OH)]
+for k in range(24):
+    (ax, ay), (bx, by) = OV[k], OV[k + 1]
+    mx, my = (ax + bx) / 2, (ay + by) / 2
+    nx, ny = mx / math.hypot(mx, my), my / math.hypot(mx, my)
+    wall_run(ax, ay, bx, by, nx, ny, OSEC)
+    if k not in (11, 12):                                        # behind the outer gate
+        crown(ax, ay, bx, by, nx, ny, OH, 0.35, False, 1.1, 0.95, 1.9)
+for s_ in (-1.0, 1.0):                                           # the outer wall closing on the river bank, on its retaining wall
+    wall_run(s_ * 26.0, YB, s_ * OV[0][0], YB, 0.0, 1.0, OSEC)
+    crown(s_ * 26.0, YB, s_ * OV[0][0], YB, 0.0, 1.0, OH, 0.35, False, 1.1, 0.95, 1.9)
+    lo, hi = sorted((s_ * 25.5, s_ * 45.8))
+    K.box('red', lo, YB - 1.0, hi, YB, ZF - 0.5, 0.3)
+for k in (0, 3, 6, 9, 18, 21, 24):
+    vx, vy = OV[k]
+    rr = math.hypot(vx, vy)
+    round_tower(vx + vx / rr, vy + vy / rr, 3.0, OH, False, 0.0)
+C0 = math.degrees(math.asin(YB / RB))
+SV = arc_chain(RB, C0, C0 - 360.0 + 2 * (90.0 - C0), 64)
+for (ax, ay), (bx, by) in zip(SV, SV[1:]):                       # the scarp, the moat's inner side, with its coping
+    ra, rb_ = math.hypot(ax, ay), math.hypot(bx, by)
+    for r0, r1, z0, z1 in ((49.0, RB, ZF - 0.5, 0.0), (48.85, 50.2, 0.0, 0.3)):
+        K.solid('red', [(ax * r0 / ra, ay * r0 / ra), (ax * r1 / ra, ay * r1 / ra), (bx * r1 / rb_, by * r1 / rb_), (bx * r0 / rb_, by * r0 / rb_)], z0, z1)
+CV = ring(0.0, 0.0, 1.0, 128)
+for (ax, ay), (bx, by) in zip(CV, CV[1:] + CV[:1]):              # the counterscarp, all round, with its coping
+    K.solid('red', [(ax * 59.8, ay * 59.8), (ax * 60.8, ay * 60.8), (bx * 60.8, by * 60.8), (bx * 59.8, by * 59.8)], ZF - 0.5, 0.25)
+    K.solid('red', [(ax * 59.65, ay * 59.65), (ax * 60.9, ay * 60.9), (bx * 60.9, by * 60.9), (bx * 59.65, by * 59.65)], 0.25, 0.5)
+
+# ------------------------------------------------------------------ the bent entry: the bridge on its arches, the ramp along the wall, the landing
+bx_, by_ = math.cos(math.radians(TB)), math.sin(math.radians(TB))
+BX0, BY0 = 48.9 * bx_, 48.9 * by_
+BL = 60.95 - 48.9
+for k in range(3):                                               # the abutments and pier, the wall over the two arches
+    K.relief('red', BX0, BY0, by_, -bx_, -2.75, 2.75, quad(k * (BL - 1.4) / 2, ZF - 0.5, k * (BL - 1.4) / 2 + 1.4, ZF + 1.5))
+for k in range(2):
+    uc = 0.7 + (BL - 1.4) / 2 * (k + 0.5)
+    span = (BL - 1.4) / 2 - 1.4
+    K.relief('red', BX0, BY0, by_, -bx_, -2.75, 2.75, spandrel(semi(uc, span, ZF + 1.5), uc - span / 2 - 0.7, uc + span / 2 + 0.7, 0.3))
+    for s_ in (-1.0, 1.0):
+        K.relief('red', BX0, BY0, by_, -bx_, s_ * 2.75, s_ * 2.95, semi(uc, span + 0.6, ZF + 1.5) + semi(uc, span, ZF + 1.5)[::-1])
+K.relief('pave', BX0, BY0, by_, -bx_, -2.4, 2.4, quad(-0.3, 0.2, BL + 0.3, 0.32))
+for s_ in (-1.0, 1.0):
+    K.relief('red', BX0, BY0, by_, -bx_, s_ * 2.35, s_ * 2.8, quad(0.0, 0.3, BL, 1.25))
+    K.relief('red', BX0, BY0, by_, -bx_, s_ * 2.3, s_ * 2.85, quad(-0.1, 1.25, BL + 0.1, 1.4))
+GZ = RAMP[2]
+STEPS = 24
+arc_band('red', 44.2, 48.85, RAMP[0], RAMP[1], (-0.6, -0.1), (-0.6, GZ - 0.1), STEPS)          # the ramp, its paving ribbed across, its parapet
+arc_band('pave', 44.3, 48.4, RAMP[0], RAMP[1], (-0.12, 0.0), (GZ - 0.12, GZ), STEPS)
+arc_band('red', 48.4, 48.9, RAMP[0], RAMP[1], (-0.2, 1.0), (GZ - 0.2, GZ + 1.0), STEPS)
+for k in range(STEPS):
+    am = math.radians(RAMP[0] + (RAMP[1] - RAMP[0]) * (k + 0.5) / STEPS)
+    zm = GZ * (k + 0.5) / STEPS
+    K.relief('pave', 44.3 * math.cos(am), 44.3 * math.sin(am), math.sin(am), -math.cos(am), -0.07, 0.07, quad(0.0, zm - 0.05, 4.1, zm + 0.08))
+arc_band('red', 43.6, 48.85, RAMP[1] - 0.5, -78.0, (-0.6, GZ - 0.1), (-0.6, GZ - 0.1), 12)      # the landing along the wall to the gate
+arc_band('pave', 43.6, 48.4, RAMP[1] - 0.5, -78.0, (GZ - 0.12, GZ), (GZ - 0.12, GZ), 12)
+arc_band('red', 48.4, 48.9, RAMP[1] - 0.5, -78.0, (GZ - 0.2, GZ + 1.0), (GZ - 0.2, GZ + 1.0), 12)
+arc_band('red', 43.6, 48.9, -78.6, -78.0, (GZ - 0.1, GZ + 1.0), (GZ - 0.1, GZ + 1.0), 1)
+
+# ------------------------------------------------------------------ the outer gate: its arch in a rectangular frame between two turrets
+K.box('red', -6.5, -45.5, 6.5, -39.0, ZF - 0.5, 13.2)
+K.relief('red', 0.0, -45.5, 0.0, -1.0, -0.1, 1.0, arch_frame(pointed(0.0, 4.8, GZ + 4.0), GZ, -4.4, 4.4, GZ + 9.4))
+K.relief('red', 0.0, -45.5, 0.0, -1.0, -0.1, 0.5, arch_frame(pointed(0.0, 4.0, GZ + 4.0), GZ, -2.4, 2.4, GZ + 7.8))
+K.opening('door', 0.0, -45.5, GZ, 2.8, 5.4, 0.0, -1.0, 'pointed', 0.1)
+for q in (quad(-4.25, GZ + 9.1, 4.25, GZ + 9.25), quad(-4.25, GZ, -4.1, GZ + 9.25), quad(4.1, GZ, 4.25, GZ + 9.25)):
+    K.relief('marble', 0.0, -45.5, 0.0, -1.0, 0.9, 1.05, q)
+for s_ in (-1.0, 1.0):
+    K.relief('marble', 0.0, -45.5, 0.0, -1.0, 0.9, 1.06, ring(s_ * 3.3, GZ + 8.1, 0.38, 10))
+K.relief('red', 0.0, -45.5, 0.0, -1.0, -0.1, 1.15, quad(-6.6, GZ + 9.4, 6.6, GZ + 9.8))
+chajja('red', rect(-6.5, -45.5, 6.5, -39.0), 12.8, 1.0, 0.4, 0.25, 1.3)
+for k in range(6):
+    merlon('red', -5.4 + 2.16 * k, -45.3, 0.0, -1.0, 13.2, 1.1, 0.95, -0.5, 0.0)
+for s_ in (-1.0, 1.0):
+    tx, ty = s_ * 7.4, -44.3
+    K.solid('red', octagon(tx, ty, 2.4), ZF - 0.5, 15.4)
+    for z in (6.0, 11.0):
+        K.band('red', octagon(tx, ty, 2.4), z, z + 0.35, 0.25)
+    for a in (-135.0, -90.0, -45.0):
+        c, s2 = math.cos(math.radians(a)), math.sin(math.radians(a))
+        niche('red', tx + 2.22 * c, ty + 2.22 * s2, c, s2, 0.0, 0.9, GZ + 0.9, 3.0, 0.25)
+        niche('red', tx + 2.22 * c, ty + 2.22 * s2, c, s2, 0.0, 0.8, 11.7, 2.2, 0.22, True)
+    chajja('red', octagon(tx, ty, 2.4), 15.2, 0.8, 0.35, 0.22, 1.0)
+    chhatri(tx, ty, 15.4, 1.5, 2.1)
+
+# ------------------------------------------------------------------ the Amar Singh Gate between its octagonal towers
+GF, GB, GH = -34.0, -22.0, 24.0
+K.box('red', -9.0, GF, 9.0, GB, ZF - 0.5, GH)
+K.relief('red', 0.0, GF, 0.0, -1.0, -0.1, 1.6, arch_frame(pointed(0.0, 7.6, 9.0), 0.0, -6.2, 6.2, 19.5))     # the pishtaq round its deep arch
+K.relief('red', 0.0, GF, 0.0, -1.0, -0.1, 0.8, arch_frame(pointed(0.0, 6.6, 9.0), 0.0, -3.8, 3.8, 15.2))
+K.opening('door', 0.0, GF, 0.0, 4.2, 7.6, 0.0, -1.0, 'pointed', 0.1)
+niche('red', 0.0, GF, 0.0, -1.0, 0.0, 2.2, 8.6, 4.4, 0.3, True)
+for q in (quad(-6.0, 19.15, 6.0, 19.35), quad(-6.0, 0.0, -5.8, 19.35), quad(5.8, 0.0, 6.0, 19.35)):
+    K.relief('marble', 0.0, GF, 0.0, -1.0, 1.5, 1.66, q)
+K.relief('marble', 0.0, GF, 0.0, -1.0, 1.5, 1.66, pointed(0.0, 8.1, 9.0) + pointed(0.0, 7.75, 9.0)[::-1])
+for s_ in (-1.0, 1.0):
+    K.relief('marble', 0.0, GF, 0.0, -1.0, 1.5, 1.68, ring(s_ * 4.9, 16.6, 0.62, 12))
+    K.relief('tileBlue', 0.0, GF, 0.0, -1.0, 1.6, 1.74, ring(s_ * 4.9, 16.6, 0.36, 12))
+tile_panel(0.0, GF, 0.0, -1.0, 0.0, -8.6, 8.6, 19.9, 21.5)
+arcade_band('red', -9.0, GF, 9.0, GF, 0.0, -1.0, 7, 21.7, 22.4, 23.3, -0.1, 0.45, 0.32)
+chajja('red', rect(-9.0, GF, 9.0, GB), 23.6, 1.3, 0.45, 0.28, 1.4)
+for k in range(8):
+    merlon('red', -7.9 + 2.257 * k, GF + 0.3, 0.0, -1.0, GH, 1.25, 1.15, -0.6, 0.0)
+for x in (-5.0, 0.0, 5.0):
+    chhatri(x, GF + 5.5, GH, 1.6, 2.4)
+for s_ in (-1.0, 1.0):
+    tx, ty = s_ * 14.0, -30.5
+    K.solid('red', octagon(tx, ty, 6.0), ZF - 0.5, 27.0)
+    for z in (8.0, 13.2, 22.0):
+        K.band('red', octagon(tx, ty, 6.0), z, z + 0.45, 0.32)
+    ap = 6.0 * math.cos(math.pi / 8)
+    half = 6.0 * math.sin(math.pi / 8) - 0.3
+    for a in ((180.0, -135.0, -90.0, -45.0) if s_ < 0 else (-135.0, -90.0, -45.0, 0.0)):
+        c, s2 = math.cos(math.radians(a)), math.sin(math.radians(a))
+        fx, fy = tx + ap * c, ty + ap * s2
+        niche('red', fx, fy, c, s2, 0.0, 2.3, 1.2, 5.6, 0.35)
+        tile_panel(fx, fy, c, s2, 0.0, -half, half, 9.2, 11.6)
+        tile_panel(fx, fy, c, s2, 0.0, -half, half, 14.6, 17.0)
+        niche('red', fx, fy, c, s2, 0.0, 1.6, 17.8, 3.4, 0.3, True)
+    K.band('red', octagon(tx, ty, 6.0), 26.4, 27.0, 0.6)
+    chajja('red', octagon(tx, ty, 6.0), 26.3, 1.1, 0.45, 0.26, 1.4)
+    for j in range(8):
+        c, s2 = math.cos(math.pi * j / 4), math.sin(math.pi * j / 4)
+        for f in (-1.05, 1.05):
+            merlon('red', tx + (ap + 0.6) * c - s2 * f, ty + (ap + 0.6) * s2 + c * f, c, s2, 27.0, 1.1, 1.0, -0.5, 0.0)
+    chhatri(tx, ty, 27.0, 3.0, 3.4)
+
+# ------------------------------------------------------------------ the Diwan-i-Am, the Anguri Bagh
+pavilion('plaster', -22.0, -4.0, -6.0, 6.0, ZI + 0.6, 8.5, 7, 'flat', ((-21.0, -3.0), (-7.0, -3.0), (-21.0, 5.0), (-7.0, 5.0)), deep=3.0)
+K.band('marble', rect(1.0, -1.0, 21.0, 9.0), ZI - 0.2, ZI + 0.25, 0.3)
+K.solid('marble', octagon(11.0, 4.0, 2.0), ZI - 0.2, ZI + 0.45)
+K.solid('marble', octagon(11.0, 4.0, 1.2), ZI + 0.45, ZI + 0.7)
+
+# ------------------------------------------------------------------ the palaces on the river wall: the terrace, the Khas Mahal, the golden pavilions
+K.box('marble', -8.0, 12.0, 22.0, YB - 0.5, ZI - 0.3, TZ)
+arcade_band('marble', -8.0, 12.0, 22.0, 12.0, 0.0, -1.0, 11, ZI, TZ - 2.0, TZ - 0.45, -0.1, 0.45, 0.32, cusped)
+arcade_band('marble', -8.0, 12.0, -8.0, YB - 0.5, -1.0, 0.0, 3, ZI, TZ - 2.0, TZ - 0.45, -0.1, 0.45, 0.32, cusped)
+K.band('marble', rect(-8.0, 12.0, 22.0, YB - 0.5), TZ - 0.45, TZ, 0.55)
+K.parapet([(22.0, 12.3), (-7.7, 12.3), (-7.7, YB - 0.8)], TZ, h=0.8, spacing=0.55, role='marble')
+pavilion('marble', -1.0, 13.6, 13.0, YB - 0.6, TZ, 6.5, 5, 'flat', ((-0.2, 14.4), (12.2, 14.4)))
+for x0 in (-7.0, 15.0):
+    pavilion('marble', x0, 14.2, x0 + 6.0, YB - 0.6, TZ, 4.4, 3, 'bangla')
+
+# ------------------------------------------------------------------ the Musamman Burj: its tower, its pavilion of cusped arches, the gilded dome
+MX, MY, MR = -14.5, 21.0, 5.2
+K.solid('red', octagon(MX, MY, MR), ZF - 0.5, TZ)
+K.band('red', octagon(MX, MY, MR), TZ - 2.6, TZ - 2.2, 0.3)
+K.solid('marble', octagon(MX, MY, MR + 0.3), TZ - 0.3, TZ + 0.2)
+K.solid('marble', octagon(MX, MY, 2.9), TZ + 0.2, TZ + 5.2)
+mv = octagon(MX, MY, 4.6)
 for j in range(8):
-    a = 2 * math.pi * j / 8
-    c = P(MX + 6.45 * math.cos(a), MY + 6.45 * math.sin(a), 0)
-    WIN.append((c.x, c.y, Z0 + (TZ + 0.5) * S, 2.6 * S, 4.4 * S, (math.cos(a), math.sin(a)), 'pointed'))
-lathe('burjCornice', M['marbleA'], [(7.0 * S, 0.0), (7.0 * S, 0.7 * S)], (0, 0, 0), segs=8, matrix=Matrix.Translation(P(MX, MY, TZ + 6.5)) @ Matrix.Rotation(math.pi / 8, 4, 'Z'))
-cylinder('burjDrum', M['marbleA'], 3.6 * S, 1.6 * S, P(MX, MY, TZ + 7.2), segs=24)
-lathe('burjDome', M['goldRoof'], [(3.8 * S, 0.0), (4.0 * S, 1.4 * S), (3.0 * S, 3.4 * S), (1.0 * S, 4.6 * S), (0.0, 4.8 * S)], P(MX, MY, TZ + 8.8), segs=24, smooth=True)
-lathe('burjFinial', M['goldRoof'], [(0.35 * S, 0.0), (0.25 * S, 1.0 * S), (0.0, 1.8 * S)], P(MX, MY, TZ + 13.6), segs=8)
-glazed('recesses', WIN, M['redDeep'], glass=M['arch'], depth=0.6 * S, bars=False)
+    (ax, ay), (bx, by) = mv[j], mv[(j + 1) % 8]
+    a = math.atan2((ay + by) / 2 - MY, (ax + bx) / 2 - MX)
+    nx, ny = math.cos(a), math.sin(a)
+    x, y, length = face(ax, ay, bx, by, nx, ny)
+    K.relief('marble', x, y, nx, ny, -0.35, 0.15, spandrel(cusped(length / 2, length - 0.9, TZ + 3.4), 0.0, length, TZ + 5.2))
+    tx, ty = -ny, nx
+    for f in (0.3, length - 0.3):
+        column('marble', x + tx * f - nx * 0.1, y + ty * f - ny * 0.1, TZ + 0.2, TZ + 3.4, 0.18)
+    K.relief('shade', MX + 2.68 * nx, MY + 2.68 * ny, nx, ny, -0.05, 0.05, [(-0.5, TZ + 0.2)] + cusped(0.0, 1.0, TZ + 2.0)[1:-1] + [(0.5, TZ + 0.2)])
+K.solid('marble', octagon(MX, MY, MR), TZ + 5.1, TZ + 5.5)
+chajja('marble', octagon(MX, MY, MR), TZ + 5.4, 0.9, 0.35, 0.22, 1.3)
+K.band('marble', octagon(MX, MY, MR - 0.35), TZ + 5.5, TZ + 6.2, 0.3)
+K.solid('marble', octagon(MX, MY, 3.1), TZ + 5.5, TZ + 6.8)
+dome('gold', MX, MY, TZ + 6.8, 3.0)
 
-# ------------------------------------------------------------------ the causeway over the moat, people
-block('causeway', M['redDeep'], -5.0, 5.0, -40.0, FRONT - 2.0, -0.3, 0.6, bevel=0)
-for s in (-1, 1):
-    block(f'causewayWall{s}', M['redStone'], *sorted((s * 5.0, s * 4.2)), -38.0, FRONT - 8.0, 0.6, 1.6, bevel=0)
-for k, (x, y, shirt) in enumerate(((-2.0, -46.0, 'red'), (2.5, -48.0, 'blue'), (-14.0, -50.0, 'yellow'), (-6.0, 10.0, 'green'), (8.0, -2.0, 'red'), (-30.0, 0.0, 'blue'))):
-    c = P(x, y, 0.0)
-    person(f'p{k}', c.x, c.y, rng.random() * 6, shirt, z=c.z, scale=0.95)
-
-R = Matrix.Rotation(math.radians(-32.0 + 14.0), 4, 'Z')
+# ------------------------------------------------------------------ build, then turn the fort on its tile
+K.build(ROLES, 'af')
+finish('afRound', ROUND, ROLES['red'], smooth_sides=True)
+for role, bm in DOMES.items():
+    finish(f'afDome{role}', bm, ROLES[role], smooth_all=True)
+R = Matrix.Rotation(ROT, 4, 'Z')
 for ob in set(bpy.data.objects) - BEFORE:
     ob.matrix_world = R @ ob.matrix_world
+
+# ------------------------------------------------------------------ people on the bridge, the ramp, the landing, the berm and the terraces; trees on the bank
+P0 = set(bpy.data.objects)
+SPOTS = []
+for r, off in ((51.5, 0.9), (54.5, -1.0), (57.8, 0.4)):
+    a = math.radians(TB)
+    SPOTS.append((r * math.cos(a) - off * math.sin(a), r * math.sin(a) + off * math.cos(a), 0.32))
+for deg in (-115.5, -111.5, -107.5):
+    t = (deg - RAMP[0]) / (RAMP[1] - RAMP[0])
+    SPOTS.append((46.3 * math.cos(math.radians(deg)), 46.3 * math.sin(math.radians(deg)), RAMP[2] * t))
+for r, deg, z in ((46.2, -100.0, GZ), (46.8, -133.0, 0.0), (46.8, -58.0, 0.0)):
+    SPOTS.append((r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)), z))
+SPOTS += [(-2.5, -47.4, GZ), (2.8, -46.9, GZ), (2.5, 12.8, TZ), (8.5, 12.8, TZ), (11.0, 1.5, ZI),
+          (6.0, 4.0, ZI), (11.0, 7.0, ZI), (-12.0, -6.0, ZI), (-17.0, -7.5, ZI), (-3.0, -16.0, ZI), (3.0, -19.0, ZI)]
+K.people(SPOTS, PL.people_scale(1.5), seed=1565)
+for ob in set(bpy.data.objects) - P0:
+    ob.matrix_world = R @ ob.matrix_world
+
+
+def avoid(x, y, r):
+    return to_plan(x, y)[1] < YB + 3.0
+
+
+for k, (x, y, r, cap) in enumerate(((-36.0, 33.0, 6.0, 6), (-21.0, 43.0, 5.0, 5), (35.0, 34.0, 6.0, 6), (19.0, 45.0, 5.0, 5), (0.0, 49.0, 4.0, 4))):
+    wood(land, (*to_tile(x, y), r * S), kind='broadleaf', size=0.06, density=1.4, cap=cap, seed=11 + 3 * k, edge=0.1, gaps=0.1, avoid=avoid)
+grass_drifts(land, None, size=0.014, density=1.0, cap=420, seed=23)
+
 render('agra-fort')

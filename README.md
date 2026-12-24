@@ -100,3 +100,19 @@ A private travel map of the world. People mark the countries they've been to, ad
 - `docs/SITE-DESIGN.md` and `docs/API.md`.
 - `docs/seo/SEO-PLAYBOOK.md`: the SEO rules.
 - `server/README.md`: uploads and bucket CORS.
+
+Here are the new addresses. The old /wonders ones no longer exist.
+
+Scrapbook, your own map (also linked from "Scrapbook" in the site bar when signed in)
+http://localhost:5173/scrapbook
+
+Each of Hannah's maps
+
+Hannah's world: http://localhost:5173/maps/4ea4d5b0-c76a-4733-91f1-4218d72c2ed9/scrapbook
+Hannah & Ben's travels: http://localhost:5173/maps/0e0e170c-640e-4069-88a8-4b4dad471ae2/scrapbook
+The Taylors: http://localhost:5173/maps/9b379d23-9a3d-416c-8d67-6f1e131c09fc/scrapbook
+Chloe's world (Hannah can edit): http://localhost:5173/maps/a69de1d9-94a4-4092-a5a2-f4f520458557/scrapbook
+Priya's passport (Hannah can only view): http://localhost:5173/maps/f879352f-162e-4a32-916f-cf27f89ba4c5/scrapbook
+Tom's travels (Hannah can only view): http://localhost:5173/maps/bd229dbe-4651-4963-a4b8-ae53fd1301c2/scrapbook
+Design lab (dev server only)
+http://localhost:5173/dev/scrapbook-lab

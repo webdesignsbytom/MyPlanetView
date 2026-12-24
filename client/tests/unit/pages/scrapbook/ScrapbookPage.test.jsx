@@ -2,7 +2,7 @@
 // outside the map of every landmark seen, a scrapbook page each on fine card under an album's
 // cover, sorted by date, name or country, and the rest in a grey grid at the bottom).
 import React from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import ScrapbookPage from '@/pages/scrapbook/ScrapbookPage';
 import { getPassport, getPhotoPage } from '@/api/travelApi';
@@ -45,7 +45,8 @@ const MAPS = [
   { id: 'map-2', name: 'Charlie’s world', role: 'OWNER' },
   { id: 'map-3', name: 'Sam’s trips', role: 'VIEWER', ownerName: 'Sam' },
 ];
-const entries = () =>[...document.querySelectorAll('[data-sight-entry]')].map((e) => e.getAttribute('data-sight-entry'));
+const cards = () => [...document.querySelectorAll('[data-scrapbook-card]')].map((c) => c.getAttribute('data-scrapbook-card'));
+const pages = () => [...document.querySelectorAll('[data-sight-entry]')].map((e) => e.getAttribute('data-sight-entry'));
 const tiles = () => [...document.querySelectorAll('[data-sight-tile]')].map((t) => t.getAttribute('data-sight-tile'));
 
 const openMap = () => renderPage(<ScrapbookPage />, { path: MAP_SCRAPBOOK_PAGE_URL, at: '/maps/map-1/scrapbook', auth: signedIn() });
@@ -74,23 +75,91 @@ describe('ScrapbookPage', () => {
     expect(screen.getByText('Opening the scrapbook…')).toBeTruthy();
   });
 
-  it('opens the map’s sights from its passport, a binder page each in the order first seen, with the count', async () => {
+  // 24 Dec 2026, the user's wish: little cards first, not 120 full pages
+  it('opens the map’s sights from its passport as little cards in the order first seen, no page drawn, with the count', async () => {
     openMap();
-    await waitFor(() => expect(entries()).toEqual(['lm-colosseum', 'lm-eiffel', 'lm-aachen']));
+    await waitFor(() => expect(cards()).toEqual(['lm-colosseum', 'lm-eiffel', 'lm-aachen']));
+    expect(pages()).toEqual([]);
     expect(getPassport).toHaveBeenCalledWith({ mapId: 'map-1' });
     expect(document.querySelector('[data-scrapbook-count]').textContent).toBe('3 of 4 seen');
     expect(screen.getByText(/Every landmark seen on Charlie & Alex’s travels/)).toBeTruthy();
     expect(document.querySelector('[data-scrapbook-passport-link]').getAttribute('href')).toBe('/maps/map-1/passport');
     expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/maps/map-1');
-    // Never the same card twice in a row
-    const papers = [...document.querySelectorAll('[data-sight-entry]')].map((e) => e.getAttribute('data-sight-paper'));
-    for (const paper of papers) expect(['kraft', 'chalk', 'corners', 'postcard']).toContain(paper);
-    for (let i = 1; i < papers.length; i += 1) expect(papers[i]).not.toBe(papers[i - 1]);
+    // A card says where and when, and its photos
+    const eiffel = document.querySelector('[data-scrapbook-card="lm-eiffel"]');
+    expect(eiffel.tagName).toBe('BUTTON');
+    expect(eiffel.textContent).toContain('Eiffel Tower');
+    expect(eiffel.textContent).toContain('France');
+    expect(eiffel.textContent).toContain('Been here');
+  });
+
+  it('opens a card’s page in the cards’ place, turns through the others and goes back to the cards', async () => {
+    // Reduced motion: a page changes at once (the turn itself: ScrapbookViewer.test.jsx)
+    const matchMedia = window.matchMedia;
+    window.matchMedia = (query) => ({ matches: query.includes('reduced-motion'), media: query });
+    onTestFinished(() => {
+      window.matchMedia = matchMedia;
+    });
+    openMap();
+    await waitFor(() => expect(cards()).toHaveLength(3));
+    fireEvent.click(document.querySelector('[data-scrapbook-card="lm-eiffel"]'));
+    // The page alone, on its card, the cards and the grid gone; the cover stays
+    expect(pages()).toEqual(['lm-eiffel']);
+    expect(cards()).toEqual([]);
+    expect(tiles()).toEqual([]);
+    expect(headings()).toEqual(['Scrapbook']);
+    const at = () => document.querySelector('[data-scrapbook-at]');
+    expect(at().textContent).toBe('Page 2 of 3: Eiffel Tower');
+    expect(document.querySelector('[data-scrapbook-viewer]')).toBe(document.activeElement);
+    const paper = document.querySelector('[data-sight-entry]').getAttribute('data-sight-paper');
+    expect(['kraft', 'chalk', 'corners', 'postcard']).toContain(paper);
+
+    // Next and Previous, at the top or the foot, in the cards' order
+    fireEvent.click(screen.getAllByText('Next page')[0]);
+    expect(pages()).toEqual(['lm-aachen']);
+    expect(at().textContent).toBe('Page 3 of 3: Aachen Cathedral');
+    for (const button of screen.getAllByText('Next page')) expect(button.closest('button').disabled).toBe(true);
+    fireEvent.click(screen.getAllByText('Previous page')[1]);
+    fireEvent.click(screen.getAllByText('Previous page')[0]);
+    expect(pages()).toEqual(['lm-colosseum']);
+    for (const button of screen.getAllByText('Previous page')) expect(button.closest('button').disabled).toBe(true);
+    // The arrow keys too
+    fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+    expect(pages()).toEqual(['lm-eiffel']);
+    fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
+    expect(pages()).toEqual(['lm-colosseum']);
+
+    // Back to the cards, the last page's card focused
+    fireEvent.click(screen.getAllByText('Back to all pages')[0]);
+    expect(pages()).toEqual([]);
+    expect(cards()).toEqual(['lm-colosseum', 'lm-eiffel', 'lm-aachen']);
+    await waitFor(() => expect(document.activeElement.getAttribute('data-scrapbook-card')).toBe('lm-colosseum'));
+  });
+
+  // 24 Dec 2026, the user's wish: "a search bar at the top to help find the card they want"
+  it('finds cards by a landmark’s name or its country, and turns through only those', async () => {
+    openMap();
+    await waitFor(() => expect(cards()).toHaveLength(3));
+    const search = screen.getByLabelText('Search your pages');
+    fireEvent.change(search, { target: { value: 'an' } });
+    // France's Eiffel Tower and Germany's Aachen Cathedral
+    expect(cards()).toEqual(['lm-eiffel', 'lm-aachen']);
+    expect(document.querySelector('[data-scrapbook-found]').textContent).toBe('2 of 3 pages');
+    fireEvent.change(search, { target: { value: 'italy' } });
+    expect(cards()).toEqual(['lm-colosseum']);
+    fireEvent.click(document.querySelector('[data-scrapbook-card="lm-colosseum"]'));
+    expect(document.querySelector('[data-scrapbook-at]').textContent).toBe('Page 1 of 1: Colosseum');
+    fireEvent.click(screen.getAllByText('Back to all pages')[0]);
+    // The search kept
+    expect(screen.getByLabelText('Search your pages').value).toBe('italy');
+    fireEvent.change(screen.getByLabelText('Search your pages'), { target: { value: 'atlantis' } });
+    expect(cards()).toEqual([]);
+    expect(document.querySelector('[data-scrapbook-found]').textContent).toBe('No pages match “atlantis”.');
   });
 
   it('opens under an album’s cover holding the h1, the count and the links, with the first sights’ models stuck on it', async () => {
     openMap();
-    await waitFor(() => expect(entries()).toHaveLength(3));
+    await waitFor(() => expect(cards()).toHaveLength(3));
     const cover = document.querySelector('[data-scrapbook-cover]');
     expect(cover.querySelector('h1').textContent).toBe('Scrapbook');
     expect(cover.contains(document.querySelector('[data-scrapbook-count]'))).toBe(true);
@@ -101,13 +170,13 @@ describe('ScrapbookPage', () => {
 
   it('sorts the pages by name or by country', async () => {
     openMap();
-    await waitFor(() => expect(entries()).toHaveLength(3));
+    await waitFor(() => expect(cards()).toHaveLength(3));
     const sort = screen.getByLabelText('Sort by');
     fireEvent.change(sort, { target: { value: 'name' } });
-    expect(entries()).toEqual(['lm-aachen', 'lm-colosseum', 'lm-eiffel']);
+    expect(cards()).toEqual(['lm-aachen', 'lm-colosseum', 'lm-eiffel']);
     // France, Germany, Italy
     fireEvent.change(sort, { target: { value: 'country' } });
-    expect(entries()).toEqual(['lm-eiffel', 'lm-aachen', 'lm-colosseum']);
+    expect(cards()).toEqual(['lm-eiffel', 'lm-aachen', 'lm-colosseum']);
   });
 
   it('lists every landmark still to see in the grey grid under them', async () => {
@@ -121,7 +190,7 @@ describe('ScrapbookPage', () => {
     getPassport.mockResolvedValue({ passport: { ...PASSPORT, pages: [] } });
     openMap();
     await waitFor(() => expect(document.querySelector('[data-scrapbook-empty]')).toBeTruthy());
-    expect(entries()).toEqual([]);
+    expect(cards()).toEqual([]);
     expect(tiles()).toHaveLength(4);
     // Nothing to sort
     expect(screen.queryByLabelText('Sort by')).toBeNull();
@@ -137,7 +206,7 @@ describe('ScrapbookPage', () => {
   it('waits for the landmarks with a spinner for the grid, the pages already showing', async () => {
     useLandmarks.mockReturnValue({ landmarks: [], loading: true, error: null });
     openMap();
-    await waitFor(() => expect(entries()).toHaveLength(3));
+    await waitFor(() => expect(cards()).toHaveLength(3));
     expect(screen.getByText('Loading the landmarks…')).toBeTruthy();
     expect(document.querySelector('[data-scrapbook-count]').textContent).toBe('3 seen');
   });
@@ -163,7 +232,7 @@ describe('ScrapbookPage', () => {
     it('opens your map, found as /map finds it, back to /map', async () => {
       useDefaultMap.mockReturnValue({ mapId: 'map-1', noMap: false, error: null });
       openOwn();
-      await waitFor(() => expect(entries()).toHaveLength(3));
+      await waitFor(() => expect(cards()).toHaveLength(3));
       expect(getPassport).toHaveBeenCalledWith({ mapId: 'map-1' });
       expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/map');
     });
@@ -195,7 +264,7 @@ describe('ScrapbookPage', () => {
       useDefaultMap.mockReturnValue({ mapId: 'map-1', noMap: false, error: null });
       myMaps.load.mockResolvedValue([MAPS[0]]);
       openOwn();
-      await waitFor(() => expect(entries()).toHaveLength(3));
+      await waitFor(() => expect(cards()).toHaveLength(3));
       await waitFor(() => expect(myMaps.load).toHaveBeenCalledWith('user-1'));
       expect(screen.queryByLabelText('Switch scrapbook')).toBeNull();
     });

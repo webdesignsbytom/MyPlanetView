@@ -83,7 +83,30 @@ export function stillToSee(landmarks, seenIds, by = DEFAULT_SCRAPBOOK_SORT) {
 export const printTilt = (landmarkId, index) => (hashOf(`print:${landmarkId}:${index}`) % 61) / 10 - 3;
 
 /** "25 of 1,366 seen". */
-export const seenCountWords = (seen, total) => `${seen.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} seen`;
+// Words compared without case or accents, the joined letters spelt out: "sacre coeur" finds
+// Sacré-Cœur, "cote" Côte d'Ivoire
+const fold = (text) =>
+  String(text || '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    .replace(/ß/g, 'ss');
+
+/**
+ * Whether a sight is one the scrapbook's search asks for (24 Dec 2026, the user's wish: "a search
+ * bar at the top to help find the card they want"): every word typed is in its name or its
+ * country's, without case or accents. Nothing typed finds every sight.
+ */
+export function matchesSearch(sight, query) {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const said = fold(`${sight.name} ${countryName(sight.countryCode)}`);
+  return words.every((word) => said.includes(word));
+}
+
+export const seenCountWords = (seen, total) =>`${seen.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} seen`;
 
 /**
  * When a sight was first seen, as its page's card says it: `{ label, day }`, `label` "First seen"

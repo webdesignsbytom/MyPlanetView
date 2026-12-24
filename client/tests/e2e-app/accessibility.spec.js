@@ -21,7 +21,7 @@ const PAGES = [
   ['gifts', '/gifts', 'h1'],
   // The bucket list's own page (10 Dec 2026): the list, its progress and the form
   ['bucket list', '/bucket-list', '[data-bucket-row]'],
-  // The scrapbook page (15 Dec 2026): its binder pages and the grey grid still to see
+  // The scrapbook page (15 Dec 2026): its little cards and the grey grid still to see (its pages: below)
   // The print shop (11 Dec 2026, JOBS.md job 20): its products, and your orders
   ['print shop', '/shop', '[data-shop-from]'],
   ['print shop orders', '/shop/orders', '[data-shop-order-item]'],
@@ -134,20 +134,30 @@ test.describe('Accessibility', () => {
     });
   }
 
-  // The scrapbook page (15 Dec 2026): the whole page, then each of its four cards in turn with its
-  // photos drawn, as a card off the screen isn't drawn (content-visibility) and axe can't judge
-  // its colours there; its models' list takes a while on the dev server
-  test('the scrapbook page has no WCAG AA problems, on every card', { tag: '@phone' }, async ({ page }) => {
+  // The scrapbook page (15 Dec 2026): the whole page with its little cards (24 Dec 2026), then a
+  // page open on each of its four papers in turn with its photos drawn, turned to with Next; its
+  // models' list takes a while on the dev server
+  test('the scrapbook page has no WCAG AA problems, its cards and a page on every paper', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/scrapbook');
-    await expect(page.locator('[data-sight-entry]').first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-scrapbook-card]').first()).toBeVisible({ timeout: 30_000 });
     await page.waitForLoadState('networkidle');
     await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
-    for (const paper of ['kraft', 'chalk', 'corners', 'postcard']) {
-      const card = page.locator(`[data-sight-paper="${paper}"]`).first();
-      await card.scrollIntoViewIfNeeded();
-      await expect(card.locator('[data-sight-prints]')).not.toHaveAttribute('data-sight-prints', 'loading');
-      await expect.poll(() => problems(page, `[data-sight-paper="${paper}"]`), { timeout: 15_000 }).toEqual([]);
+    await page.locator('[data-scrapbook-card]').first().click();
+    const opened = page.locator('[data-sight-entry]');
+    await expect(opened).toHaveCount(1);
+    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+    const next = page.getByRole('navigation', { name: 'Scrapbook pages' }).getByRole('button', { name: 'Next page' });
+    const papers = new Set();
+    for (let turns = 0; papers.size < 4 && turns < 12; turns += 1) {
+      const paper = await opened.getAttribute('data-sight-paper');
+      if (!papers.has(paper)) {
+        papers.add(paper);
+        await expect(opened.locator('[data-sight-prints]')).not.toHaveAttribute('data-sight-prints', 'loading');
+        await expect.poll(() => problems(page, '[data-sight-entry]'), { timeout: 15_000 }).toEqual([]);
+      }
+      await next.click();
     }
+    expect([...papers].sort()).toEqual(['chalk', 'corners', 'kraft', 'postcard']);
   });
 
   // Signed out, as mock mode signs the test user in on every load (3 Dec 2026: the first page in
