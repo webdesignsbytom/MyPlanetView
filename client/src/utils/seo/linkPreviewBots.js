@@ -2,9 +2,8 @@
 // the user's wish): a share link pasted into a chat shows its own title and picture. Chat apps and
 // social sites fetch the page with a bot that reads its og: tags and never runs its code, so the
 // site's host sends only those bots, on only the share links' pages, to the API's preview page:
-// netlify/edge-functions/link-preview.js on Netlify, and on Apache the .htaccess rule and
-// link-preview.php that scripts/prerender.mjs writes. Everyone else gets the site as ever. One
-// list for both; the server knows the same pages (server/src/utils/linkPreviews.js, compared by
+// the .htaccess rule and link-preview.php that scripts/prerender.mjs writes. Everyone else gets
+// the site as ever. The server knows the same pages (server/src/utils/linkPreviews.js, compared by
 // tests/unit/utils/seo/linkPreviewBots.test.js).
 
 /**
@@ -39,14 +38,6 @@ export const LINK_PREVIEW_BOTS = Object.freeze([
 export const LINK_PREVIEW_PREFIXES = Object.freeze(['shared', 'challenges/join', 'travel-showdown/join', 'show', 'postcard', 'guess']);
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const BOT_PATTERN = new RegExp(LINK_PREVIEW_BOTS.map(escapeRegex).join('|'), 'i');
-const PATH_PATTERN = new RegExp(`^/(?:${LINK_PREVIEW_PREFIXES.map(escapeRegex).join('|')})/[^/]+/?$`);
-
-/** Is this User-Agent a preview bot's? */
-export const isLinkPreviewBot = (userAgent) => typeof userAgent === 'string' && BOT_PATTERN.test(userAgent);
-
-/** Is this page one with a preview (`/shared/<code>`, not `/shared/<code>/passport`)? */
-export const isLinkPreviewPath = (pathname) => typeof pathname === 'string' && PATH_PATTERN.test(pathname);
 
 /**
  * The API that link-preview.php asks (scripts/prerender.mjs): the build's VITE_API_URL's origin,
@@ -60,9 +51,6 @@ export function linkPreviewApiOrigin(apiUrl, fallback) {
   }
   return String(fallback).replace(/\/+$/, '').replace(/'/g, '');
 }
-
-/** The API's preview page for a page (the API answers 404 when there's nothing to show). */
-export const previewPageAddress = (apiOrigin, pathname) => `${apiOrigin.replace(/\/+$/, '')}/api/previews/page?path=${encodeURIComponent(pathname)}`;
 
 /**
  * Apache's rule (written into .htaccess by scripts/prerender.mjs, before the browser-only

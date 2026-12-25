@@ -25,7 +25,7 @@ describe('the rules, as the server’s', () => {
   it('has the same exports, every rule but the words', () => {
     const words = ['FOUNDING_NAME', 'FOUNDING_PROMISE', 'foundingMemberText', 'foundingOffered', 'foundingPrice', 'foundingPriceWords', 'hasFoundingPrice', 'placesLeftText'];
     expect(Object.keys(client).filter((name) => !words.includes(name)).sort()).toEqual(Object.keys(server).sort());
-    for (const name of ['FOUNDING_CHECKOUT_MINUTES', 'FOUNDING_HOLD_SLACK_MINUTES', 'FOUNDING_RETRY_DAYS']) expect(client[name]).toBe(server[name]);
+    for (const name of ['FOUNDING_CHECKOUT_MINUTES', 'FOUNDING_HOLD_SLACK_MINUTES', 'FOUNDING_COUNT_KEPT_SECONDS', 'FOUNDING_RETRY_DAYS']) expect(client[name]).toBe(server[name]);
   });
 
   const places = [

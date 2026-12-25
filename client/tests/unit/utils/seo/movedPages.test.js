@@ -1,18 +1,10 @@
 // The hosts' permanent redirects for pages that moved, written into the build by
 // scripts/prerender.mjs.
 import { describe, expect, it } from 'vitest';
-import { htaccessMoveRules, netlifyMoveRules } from '@/utils/seo/movedPages';
+import { htaccessMoveRules } from '@/utils/seo/movedPages';
 
 describe('the moved pages’ redirects', () => {
-  it('sends /daily on to the daily landmark game’s address, and /vs and every page under it on to Vs mode’s, on Netlify, as 301s', () => {
-    expect(netlifyMoveRules()).toEqual([
-      '/daily  /daily-landmark-game  301',
-      '/vs  /travel-showdown  301',
-      '/vs/*  /travel-showdown/:splat  301',
-    ]);
-  });
-
-  it('does the same on Apache, with or without the slash', () => {
+  it('sends /daily on to the daily landmark game’s address, and /vs and every page under it on to Vs mode’s, as 301s, with or without the slash', () => {
     expect(htaccessMoveRules()).toBe(
       'RewriteRule ^daily/?$ /daily-landmark-game [R=301,L]\n  RewriteRule ^vs(/.*)?$ /travel-showdown$1 [R=301,L]',
     );
@@ -33,6 +25,5 @@ describe('the moved pages’ redirects', () => {
     expect(htaccessMoveRules(moved)).toBe('RewriteRule ^a\\.b/?$ /new-a [R=301,L]\n  RewriteRule ^old/page/?$ /new-page [R=301,L]');
     expect(new RegExp(htaccessMoveRules(moved).split(' ')[1]).test('aXb')).toBe(false);
     expect(htaccessMoveRules([])).toBe('');
-    expect(netlifyMoveRules([])).toEqual([]);
   });
 });

@@ -113,7 +113,11 @@ test.describe('The credits page', () => {
     await searchFor(page, 'colosseum');
     const colosseum = credit(page, 'landmark:colosseum');
     const open = colosseum.getByRole('button', { name: 'Show the photo of Colosseum full screen' });
-    // The tile's whole width (17rem or more, or the card's width on a phone), a photo's shape
+    // The tile's whole width (17rem or more, or the card's width on a phone), a photo's shape. Read
+    // once the search's list has settled: straight after it, the two were measured mid-layout on a
+    // phone (384 against 330, 26 Dec 2026)
+    const widths = async () => [(await open.boundingBox())?.width ?? 0, (await colosseum.boundingBox())?.width ?? -1].map(Math.round);
+    await expect.poll(async () => new Set(await widths()).size).toBe(1);
     const [thumb, tile] = [await open.boundingBox(), await colosseum.boundingBox()];
     expect(Math.round(thumb.width)).toBe(Math.round(tile.width));
     expect(thumb.width).toBeGreaterThan(240);

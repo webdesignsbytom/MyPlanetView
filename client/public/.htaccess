@@ -71,8 +71,8 @@ ErrorDocument 404 /404.html
 # CSP: no inline script anywhere (the pages' only inline <script>s are JSON-LD, which is
 # data, not code), so script-src has no 'unsafe-inline'. style-src keeps it for React's
 # style attributes. Forms only post to this site (the app sends its data with fetch/XHR).
-# Outside hosts (26 Dec 2026, the real addresses; client/netlify.toml sends the same, kept in
-# step by tests/unit/utils/seo/securityPolicy.test.js): the API on api.myplanetview.me; the
+# Outside hosts (26 Dec 2026, the real addresses, checked by
+# tests/unit/utils/seo/securityPolicy.test.js): the API on api.myplanetview.me; the
 # public bucket on media.myplanetview.me (posters, landmark and festival photos, avatars; some
 # read with fetch()); the private bucket's R2 endpoint, EU only (signed photo links and
 # presigned uploads; the whole EU R2 domain until the account's own host is written here,

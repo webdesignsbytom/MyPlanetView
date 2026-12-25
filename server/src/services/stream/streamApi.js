@@ -65,10 +65,10 @@ export async function createDirectUpload({ passthrough, corsOrigin, timeoutS }) 
   return { uploadId: upload.id, uploadUrl: upload.url };
 }
 
-// Where the browser may send a video: the hosts in the CSP's connect-src (client/public/.htaccess,
-// client/netlify.toml). Mux's upload links are Google Cloud Storage ones; a host outside these
-// would be blocked in the browser with nothing to say why, so it's refused here instead, and
-// the logged error names it. Add it to both CSP files and here.
+// Where the browser may send a video: the hosts in the CSP's connect-src
+// (client/public/.htaccess). Mux's upload links are Google Cloud Storage ones; a host outside
+// these would be blocked in the browser with nothing to say why, so it's refused here instead,
+// and the logged error names it. Add it to the CSP and here.
 const UPLOAD_HOSTS = [/^storage\.googleapis\.com$/, /(^|\.)mux\.com$/];
 const uploadHostOf = (url) => {
   try {

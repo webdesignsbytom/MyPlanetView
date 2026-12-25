@@ -95,9 +95,8 @@ export const disableAuthEmails = () => {
 
 // SameSite=Lax everywhere (26 Dec 2026): the API is on api.<domain>, the same site as the
 // pages, so the browser sends these cookies with the site's own calls and keeps them as the
-// site's (a cookie on another site, as my-planet-view.vercel.app was for the Netlify test
-// site, is third-party, which Safari and many phone browsers never keep: "No valid session
-// found", 17 Nov 2026). Lax also keeps them off another site's cross-site posts, beside
+// site's (a cookie on another site is third-party, which Safari and many phone browsers never
+// keep: "No valid session found", 17 Nov 2026). Lax also keeps them off another site's cross-site posts, beside
 // middleware/originCheck.js.
 const cookieAttributes = {
   httpOnly: true,

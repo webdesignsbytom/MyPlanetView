@@ -28,7 +28,7 @@ export const BLOCKER_LISTS = Object.freeze({
 });
 
 // Where the site's requests go: the dev server, the sites and the API, the media bucket, the domain
-export const OUR_HOSTS = Object.freeze(['localhost', 'myplanetview.netlify.app', 'my-planet-view.vercel.app', 'r2.dev', 'myplanetview.me', 'www.myplanetview.me', 'api.myplanetview.me']);
+export const OUR_HOSTS = Object.freeze(['localhost', 'myplanetview.me', 'www.myplanetview.me', 'api.myplanetview.me', 'media.myplanetview.me']);
 
 // One list, with node:https rather than fetch: twelve big downloads at once through fetch
 // (undici) killed the process on CI with an assertion inside it that nothing can catch (27 Nov

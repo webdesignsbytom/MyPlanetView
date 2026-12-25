@@ -19,7 +19,7 @@ import { publishedMonthRoutes } from './month-pages.mjs';
 // Link previews: the chat apps' bots on a share link get its own title and picture
 import { htaccessPreviewRules, linkPreviewApiOrigin } from '../src/utils/seo/linkPreviewBots.js';
 // Public pages that moved: a permanent redirect from each old address (/daily, 19 Dec 2026)
-import { htaccessMoveRules, netlifyMoveRules } from '../src/utils/seo/movedPages.js';
+import { htaccessMoveRules } from '../src/utils/seo/movedPages.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
@@ -30,10 +30,6 @@ const APP_SHELL = 'app-shell.html';
 const HTACCESS_MARKER = '#__CLIENT_ONLY_REWRITES__';
 const HTACCESS_MOVED_MARKER = '#__MOVED_PAGES__';
 const LINK_PREVIEW_PHP = 'link-preview.php';
-
-// The API is on api.<domain> (26 Dec 2026), the same site as the pages, so its sign-in cookie
-// is the site's own: the Netlify test site's pass-through of /api and /go to the API (17 Nov
-// 2026) is gone, and the browser calls VITE_API_URL straight.
 
 // Head tags react-head owns; marked so it swaps them for its own when the page loads
 const HEAD_TAGS = [
@@ -48,20 +44,12 @@ const HEAD_TAGS = [
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// Netlify (_redirects) and Apache (.htaccess) rules for pages that aren't files. On Apache a
-// share link's page sends the chat apps' preview bots to link-preview.php first (docs/API.md
-// "Link previews"; Netlify's twin is netlify/edge-functions/link-preview.js), which asks
-// `apiUrl` (the build's VITE_API_URL, else the API's own address) for the page
+// The host's (Apache's .htaccess) rules for pages that aren't files. A share link's page sends
+// the chat apps' preview bots to link-preview.php first (docs/API.md "Link previews"), which
+// asks `apiUrl` (the build's VITE_API_URL, else the API's own address) for the page
 async function writeHostingRules(shell, apiUrl) {
   const prefixes = CLIENT_ONLY_ROUTE_PREFIXES.map((prefix) => prefix.replace(/^\//, ''));
   const spaOnly = shell === 'index.html';
-
-  // The pages that moved first (no file answers an old address), then the pages
-  const pages = spaOnly
-    ? ['/*  /index.html  200']
-    : prefixes.flatMap((prefix) => [`/${prefix}  /${shell}  200`, `/${prefix}/*  /${shell}  200`]);
-  const redirects = [...netlifyMoveRules(), ...pages];
-  await writeFile(resolve(dist, '_redirects'), `# Written by scripts/prerender.mjs\n${redirects.join('\n')}\n`);
 
   const htaccessPath = resolve(dist, '.htaccess');
   if (!existsSync(htaccessPath)) return;

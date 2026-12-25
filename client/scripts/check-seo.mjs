@@ -317,10 +317,9 @@ async function checkDist() {
   if (!/<meta[^>]*name="robots"[^>]*content="noindex/i.test(notFound)) fail('404.html', 'not noindex');
   if (/rel="canonical"/i.test(notFound)) fail('404.html', 'has a canonical');
   if (!/name="robots" content="noindex/i.test(await read('app-shell.html'))) fail('app-shell.html', 'not noindex');
-  if (!(await read('_redirects')).includes('/app-shell.html')) fail('_redirects', 'no app shell rules');
-  if (existsSync(resolve(dist, '.htaccess')) && (await read('.htaccess')).includes('#__CLIENT_ONLY_REWRITES__')) {
-    fail('.htaccess', 'browser-only rewrites were never filled in');
-  }
+  const htaccess = existsSync(resolve(dist, '.htaccess')) ? await read('.htaccess') : '';
+  if (!htaccess.includes('/app-shell.html')) fail('.htaccess', 'no app shell rules');
+  if (htaccess.includes('#__CLIENT_ONLY_REWRITES__')) fail('.htaccess', 'browser-only rewrites were never filled in');
   checkRobots('robots.txt', await read('robots.txt'), FULL_BUSINESS_URL);
 
   return pages.length;

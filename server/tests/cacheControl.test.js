@@ -1,6 +1,5 @@
-// No reply is kept by a cache unless its route says so (server.js): the Netlify site passes
-// /api and /go through to the API, and its CDN must never keep one person's reply for
-// another. Public reference data sets its own (controllers/places.js).
+// No reply is kept by a cache unless its route says so (server.js), so no cache on the way
+// ever keeps one person's reply for another. Public reference data sets its own (controllers/places.js).
 import { describe, it, expect, vi } from 'vitest';
 import request from 'supertest';
 // No DB writes or reads from the app under test

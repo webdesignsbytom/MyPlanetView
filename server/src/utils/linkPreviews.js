@@ -2,8 +2,8 @@
 // "Link previews"; 29 Nov 2026, the user's wish). A chat app or social site sent a share link
 // fetches the page and reads its og: and twitter: tags; it never runs the page's code, and our
 // share pages are drawn in the browser, so every one showed the site's own title and picture.
-// The site's host sends only those bots here (client/netlify/edge-functions/link-preview.js,
-// the .htaccess rule and link-preview.php the build writes), and the API answers the app shell
+// The site's host sends only those bots here (the .htaccess rule and link-preview.php the
+// client's build writes), and the API answers the app shell
 // with that link's own tags. Pure and tested (tests/linkPreviews.test.js).
 import crypto from 'node:crypto';
 import { normaliseShareCode } from './shareCodes.js';

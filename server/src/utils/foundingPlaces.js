@@ -9,7 +9,7 @@
 // PayPal's would do the same). The client keeps a copy (utils/plans/foundingPlaces.js),
 // compared by a test.
 import { FOUNDING_PLACES } from './constants/plans.js';
-import { MINUTE_MS } from './time.js';
+import { DAY_MS, MINUTE_MS } from './time.js';
 
 // A Checkout on the founding price expires after this, and its place is held a little longer,
 // so a payment made in its last minute still finds the place
@@ -24,7 +24,6 @@ export const FOUNDING_COUNT_KEPT_SECONDS = 60;
 // after while the payment is retried
 export const FOUNDING_RETRY_DAYS = 30;
 
-const DAY_MS = 24 * 60 * MINUTE_MS;
 const time = (value) => (value instanceof Date ? value.getTime() : new Date(value).getTime());
 
 /** Does a place count among the FOUNDING_PLACES: paid for (for good), or held and not lapsed? */

@@ -4,18 +4,21 @@
 // the mock answers with them), compared by a test; the words, below them, are the site's.
 import { DEFAULT_CURRENCY, FOUNDING_PLACES, PAID_PLAN_IDS, currencyOf, formatPrice, planPrice } from '@/utils/constants/plans';
 import { formatDay } from '@/utils/functions/dates';
-import { MINUTE_MS } from '@/utils/functions/time';
+import { DAY_MS, MINUTE_MS } from '@/utils/functions/time';
 
 // A Checkout on the founding price expires after this, and its place is held a little longer,
 // so a payment made in its last minute still finds the place
 export const FOUNDING_CHECKOUT_MINUTES = 60;
 export const FOUNDING_HOLD_SLACK_MINUTES = 10;
+// The public count of places left is kept this long (each server instance, and the browser), so
+// a place taken, or one given back when a Checkout lapses, shows within a minute (26 Dec 2026, the
+// user: it was kept an hour)
+export const FOUNDING_COUNT_KEPT_SECONDS = 60;
 // A subscription on the founding price that hasn't paid yet (a free trial, or a first payment
 // the provider is still trying to take) holds its place until its period ends, and this long
 // after while the payment is retried
 export const FOUNDING_RETRY_DAYS = 30;
 
-const DAY_MS = 24 * 60 * MINUTE_MS;
 const time = (value) => (value instanceof Date ? value.getTime() : new Date(value).getTime());
 
 /** Does a place count among the FOUNDING_PLACES: paid for (for good), or held and not lapsed? */

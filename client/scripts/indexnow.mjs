@@ -5,7 +5,7 @@
 //   npm run indexnow                 the pages changed in the last 8 days, on the real domain
 //   npm run indexnow -- --all        every page in the sitemap (the first send after launch)
 //   npm run indexnow -- --days 30    the pages changed in the last 30 days
-//   npm run indexnow -- --live https://<the Netlify site>   another address
+//   npm run indexnow -- --live <address>   another address
 //   npm run indexnow -- --dry-run    say what would go, send nothing
 //   npm run indexnow -- --quiet-if-not-live   a site that isn't up yet is a note, not a failure
 //
